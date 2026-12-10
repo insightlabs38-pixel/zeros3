@@ -1,0 +1,83 @@
+=== RUN   TestMA798NativeSSTRangeCursor
+=== RUN   TestMA798NativeSSTRangeCursor/lz4
+    ma798_test.go:105: MA798 shape=lz4 cp=false r=0 mode=0 cpu=3980 wall=3102 B=3937400 N=4188
+    ma798_test.go:105: MA798 shape=lz4 cp=false r=0 mode=1 cpu=3185 wall=2517 B=3751736 N=4128
+    ma798_test.go:105: MA798 shape=lz4 cp=false r=1 mode=1 cpu=4397 wall=3247 B=3825256 N=4127
+    ma798_test.go:105: MA798 shape=lz4 cp=false r=1 mode=0 cpu=3924 wall=3081 B=3937560 N=4190
+    ma798_test.go:105: MA798 shape=lz4 cp=false r=2 mode=0 cpu=3357 wall=2681 B=3789912 N=4186
+    ma798_test.go:105: MA798 shape=lz4 cp=false r=2 mode=1 cpu=4262 wall=3207 B=3825256 N=4127
+    ma798_test.go:105: MA798 shape=lz4 cp=false r=3 mode=1 cpu=3667 wall=2925 B=3825368 N=4128
+    ma798_test.go:105: MA798 shape=lz4 cp=false r=3 mode=0 cpu=4151 wall=3337 B=3863656 N=4187
+    ma798_test.go:105: MA798 shape=lz4 cp=false r=4 mode=0 cpu=3227 wall=2585 B=3790136 N=4188
+    ma798_test.go:105: MA798 shape=lz4 cp=false r=4 mode=1 cpu=3142 wall=2516 B=3751736 N=4128
+    ma798_test.go:105: MA798 shape=lz4 cp=false r=5 mode=1 cpu=3058 wall=2450 B=3751736 N=4128
+    ma798_test.go:105: MA798 shape=lz4 cp=false r=5 mode=0 cpu=3497 wall=2810 B=3863656 N=4187
+    ma798_test.go:105: MA798 shape=lz4 cp=false r=6 mode=0 cpu=3428 wall=2797 B=3863656 N=4187
+    ma798_test.go:105: MA798 shape=lz4 cp=false r=6 mode=1 cpu=3232 wall=2628 B=3751512 N=4126
+    ma798_test.go:105: MA798 shape=lz4 cp=false r=7 mode=1 cpu=3242 wall=2540 B=3825240 N=4127
+    ma798_test.go:105: MA798 shape=lz4 cp=false r=7 mode=0 cpu=3587 wall=2971 B=3789912 N=4186
+    ma798_test.go:105: MA798 shape=lz4 cp=false r=8 mode=0 cpu=3304 wall=2684 B=3790040 N=4187
+    ma798_test.go:105: MA798 shape=lz4 cp=false r=8 mode=1 cpu=3790 wall=3038 B=3825432 N=4129
+=== RUN   TestMA798NativeSSTRangeCursor/lz4hc
+    ma798_test.go:105: MA798 shape=lz4hc cp=false r=0 mode=0 cpu=6641 wall=5800 B=3926192 N=4228
+    ma798_test.go:105: MA798 shape=lz4hc cp=false r=0 mode=1 cpu=7318 wall=6449 B=3887528 N=4166
+    ma798_test.go:105: MA798 shape=lz4hc cp=false r=1 mode=1 cpu=8275 wall=7136 B=4289200 N=4169
+    ma798_test.go:105: MA798 shape=lz4hc cp=false r=1 mode=0 cpu=7250 wall=6049 B=3926192 N=4228
+    ma798_test.go:105: MA798 shape=lz4hc cp=false r=2 mode=0 cpu=8192 wall=7004 B=3926208 N=4228
+    ma798_test.go:105: MA798 shape=lz4hc cp=false r=2 mode=1 cpu=9326 wall=7558 B=4289200 N=4169
+    ma798_test.go:105: MA798 shape=lz4hc cp=false r=3 mode=1 cpu=8426 wall=7070 B=4289200 N=4169
+    ma798_test.go:105: MA798 shape=lz4hc cp=false r=3 mode=0 cpu=8370 wall=7412 B=4327336 N=4227
+    ma798_test.go:105: MA798 shape=lz4hc cp=false r=4 mode=0 cpu=7412 wall=6316 B=3926176 N=4228
+    ma798_test.go:105: MA798 shape=lz4hc cp=false r=4 mode=1 cpu=7094 wall=6186 B=3887512 N=4166
+    ma798_test.go:105: MA798 shape=lz4hc cp=false r=5 mode=1 cpu=7045 wall=6096 B=4289200 N=4169
+    ma798_test.go:105: MA798 shape=lz4hc cp=false r=5 mode=0 cpu=7817 wall=7018 B=3925928 N=4226
+    ma798_test.go:105: MA798 shape=lz4hc cp=false r=6 mode=0 cpu=7122 wall=5907 B=3926192 N=4228
+    ma798_test.go:105: MA798 shape=lz4hc cp=false r=6 mode=1 cpu=6004 wall=5338 B=3887528 N=4166
+    ma798_test.go:105: MA798 shape=lz4hc cp=false r=7 mode=1 cpu=6147 wall=5525 B=3887528 N=4166
+    ma798_test.go:105: MA798 shape=lz4hc cp=false r=7 mode=0 cpu=6476 wall=5849 B=3925912 N=4226
+    ma798_test.go:105: MA798 shape=lz4hc cp=false r=8 mode=0 cpu=8224 wall=6896 B=4729024 N=4230
+    ma798_test.go:105: MA798 shape=lz4hc cp=false r=8 mode=1 cpu=6963 wall=6045 B=3887792 N=4168
+=== RUN   TestMA798NativeSSTRangeCursor/rocks
+    ma798_test.go:105: MA798 shape=rocks cp=false r=0 mode=0 cpu=67650 wall=47183 B=275561600 N=16860
+    ma798_test.go:105: MA798 shape=rocks cp=false r=0 mode=1 cpu=70893 wall=46954 B=275561600 N=16860
+    ma798_test.go:105: MA798 shape=rocks cp=false r=1 mode=1 cpu=66072 wall=43916 B=275561600 N=16860
+    ma798_test.go:105: MA798 shape=rocks cp=false r=1 mode=0 cpu=141916 wall=79890 B=275561600 N=16860
+    ma798_test.go:105: MA798 shape=rocks cp=false r=2 mode=0 cpu=71746 wall=49548 B=275561600 N=16860
+    ma798_test.go:105: MA798 shape=rocks cp=false r=2 mode=1 cpu=79117 wall=51878 B=275561600 N=16860
+    ma798_test.go:105: MA798 shape=rocks cp=false r=3 mode=1 cpu=60273 wall=40484 B=275561600 N=16860
+    ma798_test.go:105: MA798 shape=rocks cp=false r=3 mode=0 cpu=803956 wall=534114 B=275561600 N=16860
+    ma798_test.go:105: MA798 shape=rocks cp=false r=4 mode=0 cpu=112217 wall=80276 B=275561728 N=16861
+    ma798_test.go:105: MA798 shape=rocks cp=false r=4 mode=1 cpu=75551 wall=52640 B=275561600 N=16860
+    ma798_test.go:105: MA798 shape=rocks cp=false r=5 mode=1 cpu=90792 wall=58308 B=275561600 N=16860
+    ma798_test.go:105: MA798 shape=rocks cp=false r=5 mode=0 cpu=66372 wall=45906 B=275561600 N=16860
+    ma798_test.go:105: MA798 shape=rocks cp=false r=6 mode=0 cpu=96881 wall=61462 B=275561600 N=16860
+    ma798_test.go:105: MA798 shape=rocks cp=false r=6 mode=1 cpu=102732 wall=68454 B=275561584 N=16860
+    ma798_test.go:105: MA798 shape=rocks cp=false r=7 mode=1 cpu=139314 wall=82866 B=275561616 N=16860
+    ma798_test.go:105: MA798 shape=rocks cp=false r=7 mode=0 cpu=70079 wall=47611 B=275561600 N=16860
+    ma798_test.go:105: MA798 shape=rocks cp=false r=8 mode=0 cpu=61313 wall=42314 B=275561600 N=16860
+    ma798_test.go:105: MA798 shape=rocks cp=false r=8 mode=1 cpu=76345 wall=47894 B=275561600 N=16860
+=== RUN   TestMA798NativeSSTRangeCursor/pebble
+    ma798_test.go:105: MA798 shape=pebble cp=false r=0 mode=0 cpu=230225 wall=169002 B=2789580336 N=17000
+    ma798_test.go:105: MA798 shape=pebble cp=false r=0 mode=1 cpu=232720 wall=166581 B=2789580336 N=17000
+    ma798_test.go:105: MA798 shape=pebble cp=false r=1 mode=1 cpu=232077 wall=167107 B=2789580336 N=17000
+    ma798_test.go:105: MA798 shape=pebble cp=false r=1 mode=0 cpu=261438 wall=175935 B=2789580448 N=17001
+    ma798_test.go:105: MA798 shape=pebble cp=false r=2 mode=0 cpu=271253 wall=182684 B=2789580336 N=17000
+    ma798_test.go:105: MA798 shape=pebble cp=false r=2 mode=1 cpu=238847 wall=174365 B=2789580560 N=17002
+    ma798_test.go:105: MA798 shape=pebble cp=false r=3 mode=1 cpu=196815 wall=145533 B=2789580336 N=17000
+    ma798_test.go:105: MA798 shape=pebble cp=false r=3 mode=0 cpu=946547 wall=842443 B=2789580448 N=17001
+    ma798_test.go:105: MA798 shape=pebble cp=false r=4 mode=0 cpu=229010 wall=168355 B=2789580336 N=17000
+    ma798_test.go:105: MA798 shape=pebble cp=false r=4 mode=1 cpu=258275 wall=181394 B=2789580336 N=17000
+    ma798_test.go:105: MA798 shape=pebble cp=false r=5 mode=1 cpu=203627 wall=149862 B=2789580336 N=17000
+    ma798_test.go:105: MA798 shape=pebble cp=false r=5 mode=0 cpu=208852 wall=152759 B=2789580336 N=17000
+    ma798_test.go:105: MA798 shape=pebble cp=false r=6 mode=0 cpu=197711 wall=145807 B=2789580336 N=17000
+    ma798_test.go:105: MA798 shape=pebble cp=false r=6 mode=1 cpu=225732 wall=163625 B=2789580336 N=17000
+    ma798_test.go:105: MA798 shape=pebble cp=false r=7 mode=1 cpu=228926 wall=165844 B=2789580336 N=17000
+    ma798_test.go:105: MA798 shape=pebble cp=false r=7 mode=0 cpu=236666 wall=170307 B=2789580336 N=17000
+    ma798_test.go:105: MA798 shape=pebble cp=false r=8 mode=0 cpu=211060 wall=153246 B=2789580336 N=17000
+    ma798_test.go:105: MA798 shape=pebble cp=false r=8 mode=1 cpu=225967 wall=164500 B=2789580336 N=17000
+--- PASS: TestMA798NativeSSTRangeCursor (5.56s)
+    --- PASS: TestMA798NativeSSTRangeCursor/lz4 (0.07s)
+    --- PASS: TestMA798NativeSSTRangeCursor/lz4hc (0.15s)
+    --- PASS: TestMA798NativeSSTRangeCursor/rocks (1.55s)
+    --- PASS: TestMA798NativeSSTRangeCursor/pebble (3.79s)
+PASS

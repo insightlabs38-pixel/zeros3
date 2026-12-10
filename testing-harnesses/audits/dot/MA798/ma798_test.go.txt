@@ -1,0 +1,111 @@
+package main
+
+import (
+	"bytes"
+	"fmt"
+	"io"
+	"os"
+	"reflect"
+	"runtime"
+	"syscall"
+	"testing"
+	"time"
+)
+
+func ma798CPU() int64 {
+	var r syscall.Rusage
+	if err := syscall.Getrusage(syscall.RUSAGE_SELF, &r); err != nil {
+		panic(err)
+	}
+	return (r.Utime.Sec+r.Stime.Sec)*1000000 + r.Utime.Usec + r.Stime.Usec
+}
+func TestMA798NativeSSTRangeCursor(t *testing.T) {
+	for _, f := range []struct{ name, path string }{
+		{"lz4", "testdata/p7/rocksdb_lz4_small.sst"},
+		{"lz4hc", "testdata/p7/rocksdb_lz4hc_small.sst"},
+		{"rocks", "testing-harnesses/z3/sstz3/testdata/rocksdb-zstd.sst"},
+		{"pebble", "testing-harnesses/z3/sstz3/testdata/pebble-zstd.sst"},
+	} {
+		t.Run(f.name, func(t *testing.T) {
+			data, e := os.ReadFile(f.path)
+			mustOK(t, e)
+			limit := repStructuredSSTLimits()
+			limit.Hard = true
+			mem := map[repSSID][]byte{}
+			r, _, _, e := repSSEncode(bytes.NewReader(data), int64(len(data)), repSSOptions{Form: repSSFormUKV, Cutter: &repSSHashCutter{Target: 64 << 10, Max: 64 << 10}, Limits: limit}, func(_ string, id repSSID, b []byte) error { mem[id] = bytes.Clone(b); return nil })
+			mustOK(t, e)
+			recipe, e := repSSParseRecipe(r, limit)
+			mustOK(t, e)
+			var seq []repSSID
+			get := func(id repSSID) ([]byte, error) {
+				b, ok := mem[id]
+				if !ok {
+					return nil, fmt.Errorf("missing pinned member")
+				}
+				seq = append(seq, id)
+				return b, nil
+			}
+			type rq struct{ off, n int64 }
+			var qs []rq
+			s := int64(len(data))
+			de := s - recipe.TailLen
+			for _, off := range []int64{0, 1, de / 8, de / 2, de - 1, de, de + 1, s - 1, s} {
+				if off < 0 || off > s {
+					continue
+				}
+				for _, n := range []int64{0, 1, 123, 4096} {
+					qs = append(qs, rq{off, n})
+				}
+			}
+			p := int64(0)
+			for _, b := range recipe.Blocks {
+				p += int64(b.CSize) + repSStrailerLen
+				qs = append(qs, rq{p - 1, 2}, rq{p, min(128, s-p)})
+			}
+			for _, qq := range qs {
+				ma798Cursor = false
+				seq = nil
+				var old bytes.Buffer
+				x, e := repSSDecodeRange(&old, r, get, qq.off, qq.n, limit)
+				mustOK(t, e)
+				prev := append([]repSSID(nil), seq...)
+				ma798Cursor = true
+				seq = nil
+				var new bytes.Buffer
+				y, e := repSSDecodeRange(&new, r, get, qq.off, qq.n, limit)
+				mustOK(t, e)
+				if !bytes.Equal(old.Bytes(), new.Bytes()) || !bytes.Equal(data[qq.off:qq.off+min(qq.n, s-qq.off)], new.Bytes()) || !reflect.DeepEqual(x, y) || !reflect.DeepEqual(prev, seq) {
+					t.Fatal("range/counters/component order changed")
+				}
+			}
+			pick := []rq{{0, min(4096, s)}, {de / 2, min(4096, s-de/2)}, {de, min(4096, s-de)}}
+			getTimed := func(id repSSID) ([]byte, error) {
+				b, ok := mem[id]
+				if !ok {
+					return nil, fmt.Errorf("missing pinned member")
+				}
+				return b, nil
+			}
+			for r0 := range 9 {
+				for j := range 2 {
+					m := (r0 + j) % 2
+					ma798Cursor = m == 1
+					runtime.GC()
+					var a, b runtime.MemStats
+					runtime.ReadMemStats(&a)
+					at, c := time.Now(), ma798CPU()
+					for range 20 {
+						for _, q := range pick {
+							_, e := repSSDecodeRange(io.Discard, r, getTimed, q.off, q.n, limit)
+							mustOK(t, e)
+						}
+					}
+					wall, cpu := time.Since(at), ma798CPU()-c
+					runtime.ReadMemStats(&b)
+					t.Logf("MA798 shape=%s cp=false r=%d mode=%d cpu=%d wall=%d B=%d N=%d", f.name, r0, m, cpu, wall.Microseconds(), b.TotalAlloc-a.TotalAlloc, b.Mallocs-a.Mallocs)
+				}
+			}
+			ma798Cursor = false
+		})
+	}
+}
