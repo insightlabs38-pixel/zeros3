@@ -1,0 +1,6 @@
+# MA796: qualified capacity bound after MA793
+Qualified on the exact closed DF63 engine plus MA787 and MA793. The known short decoded size now bounds speculative **spare** history capacity on the short SST proof path in both parse and proof replay; it does not reduce required allocation, the decoder window, output limits, checksums, exact-byte proof, or fallback. A zero/low hint preserves required storage. No disk or producer identity change.
+
+Incremental paired scale versus MA793, nine pairs each: RocksDB Zstd scan CPU **0.353×** and allocated bytes **0.214×**; Pebble Zstd **0.291×** and **0.094×**. All nine won in both Zstd cases; allocation counts were ~0.997× and LZ4 allocated bytes were unchanged. These are exact native SST scans, not end-to-end range or service results. See [screen](SCREEN.md) for workload, command and raw evidence.
+
+[Apply the patch](short-zstd-history-cap-after-ma793.patch) only after MA793; reapplied at fuzz zero and byte-compared to the tested clean source. Five scoped race tests passed: direct history-hint invariant, short SST Zstd proof/fallback, SST kind ranges, producer identity, Parquet replay. Producer regeneration made no per-kind hash changes. Qualification test source and verbatim logs are adjacent. No full-suite claim.

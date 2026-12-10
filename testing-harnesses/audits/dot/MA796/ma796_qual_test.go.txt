@@ -1,0 +1,17 @@
+package main
+
+import (
+	"bytes"
+	"testing"
+)
+
+func TestMA796HistoryHintPreservesNeededStorage(t *testing.T) {
+	original := bytes.Repeat([]byte{0x12, 0x48}, 20000)
+	for _, hint := range []int64{0, 16000, 64000} {
+		h := repZShistory{buf: bytes.Clone(original), window: 32000, capHint: hint}
+		h.reserve(64000)
+		if cap(h.buf) < len(h.buf)+64000 || !bytes.Equal(h.buf, original[len(original)-len(h.buf):]) || h.window != 32000 {
+			t.Fatal("history reservation changed required window bytes")
+		}
+	}
+}

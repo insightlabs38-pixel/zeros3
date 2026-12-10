@@ -1,0 +1,122 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -80258,9 +80258,10 @@
+ // Port source: zeros3-z3/zstdz3/block.go
+ // history is the sliding window of one frame's decoded output.
+ type repZShistory struct {
+-	buf    []byte
+-	window int64
+-	total  int64 // bytes of the frame decoded before the current block
++	capHint int64
++	buf     []byte
++	window  int64
++	total   int64 // bytes of the frame decoded before the current block
+ }
+ 
+ // Port source: zeros3-z3/zstdz3/block.go
+@@ -80277,7 +80278,13 @@
+ 		h.buf = h.buf[:keep]
+ 		return
+ 	}
+-	nb := make([]byte, keep, need+min(h.window, 16<<20)+4*repZSmaxBlock)
++	c := need + min(h.window, 16<<20) + 4*repZSmaxBlock
++	if h.capHint > 0 {
++		// Bound spare capacity only; keep the original window and
++		// always reserve every byte required by the decoder.
++		c = max(need, min(c, h.capHint))
++	}
++	nb := make([]byte, keep, c)
+ 	copy(nb, h.buf[int64(len(h.buf))-keep:])
+ 	h.buf = nb
+ }
+@@ -81376,6 +81383,7 @@
+ // Port source: zeros3-z3/zstdz3/parse.go
+ // Options configure Parse.
+ type repZSOptions struct {
++	historyCapHint int64
+ 	repZSLimits
+ 	// NoSeqModel keeps every block's sequences as explicit varints instead of the
+ 	// plaintext-derived match model (model.go).
+@@ -81413,6 +81421,7 @@
+ 		plain = io.Discard
+ 	}
+ 	p := &repZSparser{br: bufio.NewReaderSize(r, size), plain: plain, units: units, lim: lim, noModel: opt.NoSeqModel, ckEvery: opt.CheckpointEvery}
++	p.hist.capHint = opt.historyCapHint
+ 	if err := p.run(); err != nil {
+ 		return nil, err
+ 	}
+@@ -82399,6 +82408,9 @@
+ // repZSReplayObserved is the replay with a hook after every block: the frame and
+ // block index, and the frame offset the block starts at (B3: measuring reach).
+ func repZSReplayObserved(w io.Writer, s *repZSSkeleton, unitStream io.Reader, plain io.Reader, after func(rf *repZSreplayFrame, fi, bi int, start int64) error) (int64, error) {
++	return repZSReplayObservedWithHistoryHint(w, s, unitStream, plain, after, 0)
++}
++func repZSReplayObservedWithHistoryHint(w io.Writer, s *repZSSkeleton, unitStream io.Reader, plain io.Reader, after func(rf *repZSreplayFrame, fi, bi int, start int64) error, hint int64) (int64, error) {
+ 	units := bufio.NewReaderSize(unitStream, 1<<16)
+ 	var n int64
+ 	put := func(b ...[]byte) error {
+@@ -82432,7 +82444,7 @@
+ 		if err := put(m[:], f.Header); err != nil {
+ 			return n, err
+ 		}
+-		rf := &repZSreplayFrame{bmax: min(fh.blockMax(), repZSmaxBlock), hist: repZShistory{window: fh.window}}
++		rf := &repZSreplayFrame{bmax: min(fh.blockMax(), repZSmaxBlock), hist: repZShistory{window: fh.window, capHint: hint}}
+ 		for bi := range f.Blocks {
+ 			if f.Blocks[bi].Model {
+ 				rf.model = repZSnewMatchModel(fh.window)
+@@ -102723,7 +102735,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "049b72221755a1ed72e94e031071328f1072587fff67120d8581352b1ae6abaf"
++const rgProducerSource = "898a735f989d0bb990f8a09245450bb741dfbb21ef239cad02ac1d9cb2e463da"
+ 
+ // END rgProducerSource
+ 
+@@ -133206,7 +133218,11 @@
+ 
+ func repSSanalyzeZstdFrameMode(payload []byte, want int64, lim repSSLimits, explicit bool, buf int) ([]byte, []byte, error) {
+ 	var plain, units bytes.Buffer
+-	res, err := repZSParseWithBuffer(bytes.NewReader(payload), &plain, &units, repZSOptions{repZSLimits: repSSzstdLimits(lim), NoSeqModel: explicit}, buf)
++	var hint int64
++	if explicit {
++		hint = want
++	} // already bounded by the SST short-read guard
++	res, err := repZSParseWithBuffer(bytes.NewReader(payload), &plain, &units, repZSOptions{repZSLimits: repSSzstdLimits(lim), NoSeqModel: explicit, historyCapHint: hint}, buf)
+ 	if err != nil {
+ 		return nil, nil, repSScorrupt("zstd block: %v", err)
+ 	}
+@@ -133217,7 +133233,7 @@
+ 	z = append(append(z, res.Raw...), units.Bytes()...)
+ 	recipe := z
+ 	var out bytes.Buffer
+-	if err := repSSreplayZstdFrame(&out, recipe, plain.Bytes(), lim); err != nil || !bytes.Equal(out.Bytes(), payload) {
++	if err := repSSreplayZstdFrameWithHint(&out, recipe, plain.Bytes(), lim, hint); err != nil || !bytes.Equal(out.Bytes(), payload) {
+ 		return nil, nil, fmt.Errorf("%w: zstd replay differs from the block (%v)", repSSErrUnsupported, err)
+ 	}
+ 	return plain.Bytes(), recipe, nil
+@@ -133225,12 +133241,24 @@
+ 
+ // Port source: zeros3-z3/sstz3/zstd.go
+ func repSSreplayZstdFrame(w io.Writer, recipe []byte, body []byte, lim repSSLimits) error {
++	return repSSreplayZstdFrameWithHint(w, recipe, body, lim, 0)
++}
++func repSSreplayZstdFrameWithHint(w io.Writer, recipe []byte, body []byte, lim repSSLimits, hint int64) error {
++
+ 	n, k := binary.Uvarint(recipe)
+ 	if k <= 0 || n > uint64(len(recipe)-k) {
+ 		return repSSrecipeErr("zstd recipe")
+ 	}
+ 	skel := recipe[k : k+int(n)]
+ 	units := recipe[k+int(n):]
++	if hint > 0 {
++		s, err := repZSUnmarshal(skel, repSSzstdLimits(lim))
++		if err != nil {
++			return err
++		}
++		_, err = repZSReplayObservedWithHistoryHint(w, s, bytes.NewReader(units), bytes.NewReader(body), nil, hint)
++		return err
++	}
+ 	_, err := repZSReplay(w, skel, bytes.NewReader(units), bytes.NewReader(body), repSSzstdLimits(lim))
+ 	return err
+ }
