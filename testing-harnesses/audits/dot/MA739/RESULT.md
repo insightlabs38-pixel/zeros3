@@ -1,0 +1,4 @@
+# MA739: Bounded allocation grouping reduced object count, not cost
+- Exact full and sought native checkpoint snapshots over real path names, retained pointers still identical after later decodes, and replay control passed. Twice-ineligible checkpoint rows 1/20 and real rows 3/8 preserved output, interval, and IDs.
+- Allocated object count ratios 0.858 (3 histories per key) and 0.795 (8), with identical allocated bytes. Native warm snapshot CPU 1.000 and 0.993 respectively. Ineligible 20-history CPU 1.052 (broad dispersion), so the control also missed narrowly. No candidate from this data; fewer objects were insufficient without measured downstream improvement.
+- Ordinary archived versions use an independent UUID; the decoder forces a temporary backing buffer for its UUID text. Price that allocation separately instead of grouping live lifetimes from an allocation-count-only result.

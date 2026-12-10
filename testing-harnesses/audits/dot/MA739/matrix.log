@@ -1,0 +1,116 @@
+=== RUN   TestMA739DecodeCapacity
+=== RUN   TestMA739DecodeCapacity/1
+    ma739_test.go:117: MA739 checkpoint=true depth=1 round=0 slot=0 fast=false cpu_us=12276 wall_us=8989 alloc_B=6201856 mallocs=69824
+    ma739_test.go:117: MA739 checkpoint=true depth=1 round=0 slot=1 fast=true cpu_us=9432 wall_us=6595 alloc_B=6201968 mallocs=69825
+    ma739_test.go:117: MA739 checkpoint=true depth=1 round=0 slot=2 fast=false cpu_us=7222 wall_us=5308 alloc_B=6201856 mallocs=69824
+    ma739_test.go:117: MA739 checkpoint=true depth=1 round=1 slot=0 fast=true cpu_us=7050 wall_us=5086 alloc_B=6201856 mallocs=69824
+    ma739_test.go:117: MA739 checkpoint=true depth=1 round=1 slot=1 fast=false cpu_us=7306 wall_us=5619 alloc_B=6201968 mallocs=69825
+    ma739_test.go:117: MA739 checkpoint=true depth=1 round=1 slot=2 fast=true cpu_us=6899 wall_us=5061 alloc_B=6201856 mallocs=69824
+    ma739_test.go:117: MA739 checkpoint=true depth=1 round=2 slot=0 fast=false cpu_us=7628 wall_us=5679 alloc_B=6201856 mallocs=69824
+    ma739_test.go:117: MA739 checkpoint=true depth=1 round=2 slot=1 fast=true cpu_us=7337 wall_us=5348 alloc_B=6201856 mallocs=69824
+    ma739_test.go:117: MA739 checkpoint=true depth=1 round=2 slot=2 fast=false cpu_us=7145 wall_us=5169 alloc_B=6201856 mallocs=69824
+    ma739_test.go:117: MA739 checkpoint=true depth=1 round=3 slot=0 fast=true cpu_us=6617 wall_us=4887 alloc_B=6202080 mallocs=69826
+    ma739_test.go:117: MA739 checkpoint=true depth=1 round=3 slot=1 fast=false cpu_us=6689 wall_us=5076 alloc_B=6201856 mallocs=69824
+    ma739_test.go:117: MA739 checkpoint=true depth=1 round=3 slot=2 fast=true cpu_us=7445 wall_us=5615 alloc_B=6201856 mallocs=69824
+    ma739_test.go:117: MA739 checkpoint=true depth=1 round=4 slot=0 fast=false cpu_us=6514 wall_us=4890 alloc_B=6201968 mallocs=69825
+    ma739_test.go:117: MA739 checkpoint=true depth=1 round=4 slot=1 fast=true cpu_us=7099 wall_us=5199 alloc_B=6201856 mallocs=69824
+    ma739_test.go:117: MA739 checkpoint=true depth=1 round=4 slot=2 fast=false cpu_us=6743 wall_us=5208 alloc_B=6201856 mallocs=69824
+    ma739_test.go:117: MA739 checkpoint=true depth=1 round=5 slot=0 fast=true cpu_us=6779 wall_us=4925 alloc_B=6201856 mallocs=69824
+    ma739_test.go:117: MA739 checkpoint=true depth=1 round=5 slot=1 fast=false cpu_us=7201 wall_us=5202 alloc_B=6201856 mallocs=69824
+    ma739_test.go:117: MA739 checkpoint=true depth=1 round=5 slot=2 fast=true cpu_us=7340 wall_us=5342 alloc_B=6201856 mallocs=69824
+    ma739_test.go:117: MA739 checkpoint=true depth=1 round=6 slot=0 fast=false cpu_us=7176 wall_us=5194 alloc_B=6201856 mallocs=69824
+    ma739_test.go:117: MA739 checkpoint=true depth=1 round=6 slot=1 fast=true cpu_us=7374 wall_us=5429 alloc_B=6201968 mallocs=69825
+    ma739_test.go:117: MA739 checkpoint=true depth=1 round=6 slot=2 fast=false cpu_us=7906 wall_us=5723 alloc_B=6201856 mallocs=69824
+=== RUN   TestMA739DecodeCapacity/3
+    ma739_test.go:117: MA739 checkpoint=true depth=3 round=0 slot=0 fast=false cpu_us=21438 wall_us=14774 alloc_B=17536384 mallocs=162056
+    ma739_test.go:117: MA739 checkpoint=true depth=3 round=0 slot=1 fast=true cpu_us=19520 wall_us=13597 alloc_B=17535488 mallocs=139008
+    ma739_test.go:117: MA739 checkpoint=true depth=3 round=0 slot=2 fast=false cpu_us=26286 wall_us=17445 alloc_B=17535488 mallocs=162048
+    ma739_test.go:117: MA739 checkpoint=true depth=3 round=1 slot=0 fast=true cpu_us=28934 wall_us=18595 alloc_B=17535712 mallocs=139010
+    ma739_test.go:117: MA739 checkpoint=true depth=3 round=1 slot=1 fast=false cpu_us=31167 wall_us=21571 alloc_B=17535824 mallocs=162051
+    ma739_test.go:117: MA739 checkpoint=true depth=3 round=1 slot=2 fast=true cpu_us=27844 wall_us=18076 alloc_B=17536608 mallocs=139018
+    ma739_test.go:117: MA739 checkpoint=true depth=3 round=2 slot=0 fast=false cpu_us=27932 wall_us=18268 alloc_B=17536272 mallocs=162055
+    ma739_test.go:117: MA739 checkpoint=true depth=3 round=2 slot=1 fast=true cpu_us=29128 wall_us=19009 alloc_B=17536496 mallocs=139017
+    ma739_test.go:117: MA739 checkpoint=true depth=3 round=2 slot=2 fast=false cpu_us=26700 wall_us=18883 alloc_B=17535824 mallocs=162051
+    ma739_test.go:117: MA739 checkpoint=true depth=3 round=3 slot=0 fast=true cpu_us=21734 wall_us=15283 alloc_B=17535488 mallocs=139008
+    ma739_test.go:117: MA739 checkpoint=true depth=3 round=3 slot=1 fast=false cpu_us=21061 wall_us=14568 alloc_B=17535488 mallocs=162048
+    ma739_test.go:117: MA739 checkpoint=true depth=3 round=3 slot=2 fast=true cpu_us=23309 wall_us=16294 alloc_B=17535936 mallocs=139012
+    ma739_test.go:117: MA739 checkpoint=true depth=3 round=4 slot=0 fast=false cpu_us=31051 wall_us=20673 alloc_B=17535936 mallocs=162052
+    ma739_test.go:117: MA739 checkpoint=true depth=3 round=4 slot=1 fast=true cpu_us=30735 wall_us=20245 alloc_B=17535600 mallocs=139009
+    ma739_test.go:117: MA739 checkpoint=true depth=3 round=4 slot=2 fast=false cpu_us=27700 wall_us=19454 alloc_B=17535824 mallocs=162051
+    ma739_test.go:117: MA739 checkpoint=true depth=3 round=5 slot=0 fast=true cpu_us=23105 wall_us=16185 alloc_B=17535936 mallocs=139012
+    ma739_test.go:117: MA739 checkpoint=true depth=3 round=5 slot=1 fast=false cpu_us=22397 wall_us=16405 alloc_B=17536944 mallocs=162061
+    ma739_test.go:117: MA739 checkpoint=true depth=3 round=5 slot=2 fast=true cpu_us=21689 wall_us=15147 alloc_B=17535936 mallocs=139012
+    ma739_test.go:117: MA739 checkpoint=true depth=3 round=6 slot=0 fast=false cpu_us=23485 wall_us=16095 alloc_B=17535824 mallocs=162051
+    ma739_test.go:117: MA739 checkpoint=true depth=3 round=6 slot=1 fast=true cpu_us=20156 wall_us=13752 alloc_B=17536608 mallocs=139018
+    ma739_test.go:117: MA739 checkpoint=true depth=3 round=6 slot=2 fast=false cpu_us=22276 wall_us=15594 alloc_B=17536496 mallocs=162057
+    ma739_test.go:117: MA739 checkpoint=false depth=3 round=0 slot=0 fast=false cpu_us=6649 wall_us=3979 alloc_B=5638768 mallocs=12129
+    ma739_test.go:117: MA739 checkpoint=false depth=3 round=0 slot=1 fast=true cpu_us=6251 wall_us=3822 alloc_B=5638656 mallocs=12128
+    ma739_test.go:117: MA739 checkpoint=false depth=3 round=0 slot=2 fast=false cpu_us=6555 wall_us=4081 alloc_B=5638656 mallocs=12128
+    ma739_test.go:117: MA739 checkpoint=false depth=3 round=1 slot=0 fast=true cpu_us=6275 wall_us=4130 alloc_B=5638656 mallocs=12128
+    ma739_test.go:117: MA739 checkpoint=false depth=3 round=1 slot=1 fast=false cpu_us=6440 wall_us=3936 alloc_B=5638656 mallocs=12128
+    ma739_test.go:117: MA739 checkpoint=false depth=3 round=1 slot=2 fast=true cpu_us=6690 wall_us=4142 alloc_B=5638656 mallocs=12128
+    ma739_test.go:117: MA739 checkpoint=false depth=3 round=2 slot=0 fast=false cpu_us=6328 wall_us=3996 alloc_B=5638656 mallocs=12128
+    ma739_test.go:117: MA739 checkpoint=false depth=3 round=2 slot=1 fast=true cpu_us=6707 wall_us=4031 alloc_B=5638656 mallocs=12128
+    ma739_test.go:117: MA739 checkpoint=false depth=3 round=2 slot=2 fast=false cpu_us=5788 wall_us=3725 alloc_B=5638656 mallocs=12128
+    ma739_test.go:117: MA739 checkpoint=false depth=3 round=3 slot=0 fast=true cpu_us=6291 wall_us=3829 alloc_B=5638656 mallocs=12128
+    ma739_test.go:117: MA739 checkpoint=false depth=3 round=3 slot=1 fast=false cpu_us=6342 wall_us=4004 alloc_B=5638768 mallocs=12129
+    ma739_test.go:117: MA739 checkpoint=false depth=3 round=3 slot=2 fast=true cpu_us=6186 wall_us=3761 alloc_B=5638656 mallocs=12128
+    ma739_test.go:117: MA739 checkpoint=false depth=3 round=4 slot=0 fast=false cpu_us=6672 wall_us=4493 alloc_B=5638656 mallocs=12128
+    ma739_test.go:117: MA739 checkpoint=false depth=3 round=4 slot=1 fast=true cpu_us=7148 wall_us=4371 alloc_B=5638656 mallocs=12128
+    ma739_test.go:117: MA739 checkpoint=false depth=3 round=4 slot=2 fast=false cpu_us=5880 wall_us=3933 alloc_B=5638768 mallocs=12129
+    ma739_test.go:117: MA739 checkpoint=false depth=3 round=5 slot=0 fast=true cpu_us=6440 wall_us=4114 alloc_B=5638656 mallocs=12128
+    ma739_test.go:117: MA739 checkpoint=false depth=3 round=5 slot=1 fast=false cpu_us=7732 wall_us=4337 alloc_B=5638656 mallocs=12128
+    ma739_test.go:117: MA739 checkpoint=false depth=3 round=5 slot=2 fast=true cpu_us=8040 wall_us=4647 alloc_B=5638656 mallocs=12128
+    ma739_test.go:117: MA739 checkpoint=false depth=3 round=6 slot=0 fast=false cpu_us=6696 wall_us=3948 alloc_B=5638656 mallocs=12128
+    ma739_test.go:117: MA739 checkpoint=false depth=3 round=6 slot=1 fast=true cpu_us=8615 wall_us=4800 alloc_B=5638656 mallocs=12128
+    ma739_test.go:117: MA739 checkpoint=false depth=3 round=6 slot=2 fast=false cpu_us=7421 wall_us=4223 alloc_B=5638656 mallocs=12128
+=== RUN   TestMA739DecodeCapacity/8
+    ma739_test.go:117: MA739 checkpoint=true depth=8 round=0 slot=0 fast=false cpu_us=54135 wall_us=36993 alloc_B=44165632 mallocs=392512
+    ma739_test.go:117: MA739 checkpoint=true depth=8 round=0 slot=1 fast=true cpu_us=67562 wall_us=47677 alloc_B=44166192 mallocs=311877
+    ma739_test.go:117: MA739 checkpoint=true depth=8 round=0 slot=2 fast=false cpu_us=90830 wall_us=63703 alloc_B=44166528 mallocs=392520
+    ma739_test.go:117: MA739 checkpoint=true depth=8 round=1 slot=0 fast=true cpu_us=80088 wall_us=54962 alloc_B=44165968 mallocs=311875
+    ma739_test.go:117: MA739 checkpoint=true depth=8 round=1 slot=1 fast=false cpu_us=49870 wall_us=33453 alloc_B=44165632 mallocs=392512
+    ma739_test.go:117: MA739 checkpoint=true depth=8 round=1 slot=2 fast=true cpu_us=55401 wall_us=36346 alloc_B=44165632 mallocs=311872
+    ma739_test.go:117: MA739 checkpoint=true depth=8 round=2 slot=0 fast=false cpu_us=52411 wall_us=35373 alloc_B=44165632 mallocs=392512
+    ma739_test.go:117: MA739 checkpoint=true depth=8 round=2 slot=1 fast=true cpu_us=50542 wall_us=33716 alloc_B=44165632 mallocs=311872
+    ma739_test.go:117: MA739 checkpoint=true depth=8 round=2 slot=2 fast=false cpu_us=49387 wall_us=33406 alloc_B=44165632 mallocs=392512
+    ma739_test.go:117: MA739 checkpoint=true depth=8 round=3 slot=0 fast=true cpu_us=51702 wall_us=34052 alloc_B=44165632 mallocs=311872
+    ma739_test.go:117: MA739 checkpoint=true depth=8 round=3 slot=1 fast=false cpu_us=53555 wall_us=36236 alloc_B=44165632 mallocs=392512
+    ma739_test.go:117: MA739 checkpoint=true depth=8 round=3 slot=2 fast=true cpu_us=50558 wall_us=33495 alloc_B=44165632 mallocs=311872
+    ma739_test.go:117: MA739 checkpoint=true depth=8 round=4 slot=0 fast=false cpu_us=50999 wall_us=34201 alloc_B=44165632 mallocs=392512
+    ma739_test.go:117: MA739 checkpoint=true depth=8 round=4 slot=1 fast=true cpu_us=52482 wall_us=34692 alloc_B=44165632 mallocs=311872
+    ma739_test.go:117: MA739 checkpoint=true depth=8 round=4 slot=2 fast=false cpu_us=52464 wall_us=35676 alloc_B=44165632 mallocs=392512
+    ma739_test.go:117: MA739 checkpoint=true depth=8 round=5 slot=0 fast=true cpu_us=65068 wall_us=45081 alloc_B=44165632 mallocs=311872
+    ma739_test.go:117: MA739 checkpoint=true depth=8 round=5 slot=1 fast=false cpu_us=67360 wall_us=43331 alloc_B=44165632 mallocs=392512
+    ma739_test.go:117: MA739 checkpoint=true depth=8 round=5 slot=2 fast=true cpu_us=72560 wall_us=46294 alloc_B=44165744 mallocs=311873
+    ma739_test.go:117: MA739 checkpoint=true depth=8 round=6 slot=0 fast=false cpu_us=56616 wall_us=37520 alloc_B=44165744 mallocs=392513
+    ma739_test.go:117: MA739 checkpoint=true depth=8 round=6 slot=1 fast=true cpu_us=55230 wall_us=36285 alloc_B=44165632 mallocs=311872
+    ma739_test.go:117: MA739 checkpoint=true depth=8 round=6 slot=2 fast=false cpu_us=77819 wall_us=53310 alloc_B=44165632 mallocs=392512
+=== RUN   TestMA739DecodeCapacity/20
+    ma739_test.go:117: MA739 checkpoint=true depth=20 round=0 slot=0 fast=false cpu_us=147604 wall_us=99420 alloc_B=124226048 mallocs=945600
+    ma739_test.go:117: MA739 checkpoint=true depth=20 round=0 slot=1 fast=true cpu_us=167392 wall_us=113198 alloc_B=124226048 mallocs=945600
+    ma739_test.go:117: MA739 checkpoint=true depth=20 round=0 slot=2 fast=false cpu_us=158330 wall_us=105613 alloc_B=124226048 mallocs=945600
+    ma739_test.go:117: MA739 checkpoint=true depth=20 round=1 slot=0 fast=true cpu_us=176526 wall_us=113425 alloc_B=124226048 mallocs=945600
+    ma739_test.go:117: MA739 checkpoint=true depth=20 round=1 slot=1 fast=false cpu_us=147404 wall_us=101013 alloc_B=124226048 mallocs=945600
+    ma739_test.go:117: MA739 checkpoint=true depth=20 round=1 slot=2 fast=true cpu_us=141958 wall_us=93051 alloc_B=124226048 mallocs=945600
+    ma739_test.go:117: MA739 checkpoint=true depth=20 round=2 slot=0 fast=false cpu_us=142073 wall_us=96506 alloc_B=124226048 mallocs=945600
+    ma739_test.go:117: MA739 checkpoint=true depth=20 round=2 slot=1 fast=true cpu_us=134764 wall_us=91607 alloc_B=124226048 mallocs=945600
+    ma739_test.go:117: MA739 checkpoint=true depth=20 round=2 slot=2 fast=false cpu_us=137146 wall_us=93011 alloc_B=124226048 mallocs=945600
+    ma739_test.go:117: MA739 checkpoint=true depth=20 round=3 slot=0 fast=true cpu_us=142063 wall_us=96736 alloc_B=124226048 mallocs=945600
+    ma739_test.go:117: MA739 checkpoint=true depth=20 round=3 slot=1 fast=false cpu_us=133021 wall_us=90820 alloc_B=124226048 mallocs=945600
+    ma739_test.go:117: MA739 checkpoint=true depth=20 round=3 slot=2 fast=true cpu_us=259193 wall_us=169378 alloc_B=124226048 mallocs=945600
+    ma739_test.go:117: MA739 checkpoint=true depth=20 round=4 slot=0 fast=false cpu_us=404777 wall_us=273547 alloc_B=124226048 mallocs=945600
+    ma739_test.go:117: MA739 checkpoint=true depth=20 round=4 slot=1 fast=true cpu_us=161236 wall_us=114391 alloc_B=124226048 mallocs=945600
+    ma739_test.go:117: MA739 checkpoint=true depth=20 round=4 slot=2 fast=false cpu_us=151340 wall_us=103890 alloc_B=124226048 mallocs=945600
+    ma739_test.go:117: MA739 checkpoint=true depth=20 round=5 slot=0 fast=true cpu_us=140595 wall_us=94808 alloc_B=124226160 mallocs=945601
+    ma739_test.go:117: MA739 checkpoint=true depth=20 round=5 slot=1 fast=false cpu_us=132836 wall_us=91296 alloc_B=124226048 mallocs=945600
+    ma739_test.go:117: MA739 checkpoint=true depth=20 round=5 slot=2 fast=true cpu_us=139020 wall_us=93767 alloc_B=124226272 mallocs=945602
+    ma739_test.go:117: MA739 checkpoint=true depth=20 round=6 slot=0 fast=false cpu_us=140412 wall_us=94116 alloc_B=124226048 mallocs=945600
+    ma739_test.go:117: MA739 checkpoint=true depth=20 round=6 slot=1 fast=true cpu_us=139520 wall_us=94443 alloc_B=124226048 mallocs=945600
+    ma739_test.go:117: MA739 checkpoint=true depth=20 round=6 slot=2 fast=false cpu_us=150152 wall_us=102425 alloc_B=124226048 mallocs=945600
+--- PASS: TestMA739DecodeCapacity (18.58s)
+    --- PASS: TestMA739DecodeCapacity/1 (0.85s)
+    --- PASS: TestMA739DecodeCapacity/3 (2.05s)
+    --- PASS: TestMA739DecodeCapacity/8 (4.59s)
+    --- PASS: TestMA739DecodeCapacity/20 (11.09s)
+PASS
