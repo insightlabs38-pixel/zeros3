@@ -1,0 +1,38 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -102834,7 +102834,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "e89711e6d8d7c71b1b4cfaa1b89c7ca2daacd280664665e15400b5265ea9e243"
++const rgProducerSource = "8f33f4ca02c26211029b61ff50cb8e5d0db987437cebb3ed0f63af470d7e6c5e"
+ 
+ // END rgProducerSource
+ 
+@@ -108875,6 +108875,7 @@
+ 	flights     map[winKey]*winFlight
+ 	ghost       map[winKey]struct{} // keys touched once, not decoded whole (bounded, FIFO)
+ 	ghostQ      []winKey
++	ghostHead   int // oldest slot once ghostQ is full
+ }
+ 
+ const winGhost = 4096 // remembered first touches per shard
+@@ -108943,12 +108944,14 @@
+ 	if _, ok := sh.ghost[k]; ok {
+ 		return true
+ 	}
+-	if len(sh.ghostQ) >= winGhost {
+-		delete(sh.ghost, sh.ghostQ[0])
+-		sh.ghostQ = sh.ghostQ[1:]
++	if len(sh.ghostQ) == winGhost {
++		delete(sh.ghost, sh.ghostQ[sh.ghostHead])
++		sh.ghostQ[sh.ghostHead] = k
++		sh.ghostHead = (sh.ghostHead + 1) % winGhost
++	} else {
++		sh.ghostQ = append(sh.ghostQ, k)
+ 	}
+ 	sh.ghost[k] = struct{}{}
+-	sh.ghostQ = append(sh.ghostQ, k)
+ 	c.st.bypass.Add(1)
+ 	return false
+ }
