@@ -1,0 +1,21 @@
+# strict root-qualify on final engine (zeros3.go sha256 72712a9530bacd21…) at 69b16370 + skip policy (2 env-gated DF64 rows); validate.sh root-qualify, Q_UPDATE_COSTS=1; preceded by validate.sh fast: PASS 95s
+# run 1 (20261210T012715Z-8237621a1065): 2140 pass, 258 skip, 2 unexpected skips (TestDF64Cold, TestDF64Cumulative: env-gated, not yet in skip policy) -> strict FAIL; no test failed
+== root-qualify: PASS
+# vs DF59 Q2 baseline (2130 pass + 251 skip): status changes of existing tests: none; new tests:
+pass	FuzzDF61SegmentScan
+pass	FuzzDF62IndexParsers
+skip	TestDF60Memory
+pass	TestDF60PipelineKnownSpans
+skip	TestDF61CostMap
+pass	TestDF61MixedSegmentsAndUpgrade
+pass	TestDF61SegmentFormat2
+skip	TestDF62CostMap
+pass	TestDF62IndexParsers
+skip	TestDF62Native
+pass	TestDF63GroupLocRecs
+pass	TestDF63LocatorRunTruncatedUnderMapping
+skip	TestDF63Native
+skip	TestDF64Cold
+skip	TestDF64Cumulative
+pass	TestDF64HandlesBounded
+pass	TestDF64SpanDescriptor
