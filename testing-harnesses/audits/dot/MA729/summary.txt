@@ -1,0 +1,32 @@
+profile cohort=go pages=30 queries=2882 enabled=2613 probes=10878 reused=39996 matched=174554
+profile cohort=z pages=30 queries=2882 enabled=2880 probes=10719 reused=99812 matched=350951
+profile cohort=s pages=30 queries=2882 enabled=0 probes=11326 reused=22818 matched=66323
+profile cohort=l pages=30 queries=2882 enabled=2880 probes=11236 reused=644818 matched=1831805
+go 1 0 cpu_us 0.874 6 0.85 1.231
+go 1 0 wall_us 0.875 6 0.85 1.246
+go 2 0 cpu_us 0.864 7 0.809 0.95
+go 2 0 wall_us 0.865 7 0.811 0.96
+go 2 1 cpu_us 0.94 6 0.772 1.074
+go 2 1 wall_us 0.942 6 0.77 1.075
+go max allocated B 0
+z 1 0 cpu_us 0.695 7 0.609 0.723
+z 1 0 wall_us 0.692 7 0.607 0.721
+z 2 0 cpu_us 0.668 7 0.571 0.686
+z 2 0 wall_us 0.671 7 0.57 0.686
+z 2 1 cpu_us 0.956 7 0.937 0.991
+z 2 1 wall_us 0.956 7 0.939 0.995
+z max allocated B 0
+s 1 0 cpu_us 1.139 1 0.787 1.176
+s 1 0 wall_us 1.136 1 0.787 1.175
+s 2 0 cpu_us 1.138 1 0.797 1.179
+s 2 0 wall_us 1.135 1 0.797 1.182
+s 2 1 cpu_us 1.006 3 0.967 1.032
+s 2 1 wall_us 1.008 3 0.966 1.034
+s max allocated B 0
+l 1 0 cpu_us 0.536 7 0.209 0.582
+l 1 0 wall_us 0.536 7 0.216 0.582
+l 2 0 cpu_us 0.438 7 0.179 0.452
+l 2 0 wall_us 0.438 7 0.185 0.452
+l 2 1 cpu_us 0.8 7 0.777 0.859
+l 2 1 wall_us 0.8 7 0.776 0.859
+l max allocated B 0
