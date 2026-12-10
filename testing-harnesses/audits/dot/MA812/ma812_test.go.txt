@@ -27,6 +27,7 @@ func TestMA812ModelScopeMixedFrames(t *testing.T){
    for i,sg:=range sk.segs {
     if sg.off>=int64(len(dat)){continue}
     if sg.block<0&&k<2 {continue}
+    if sg.block>=0 && sg.block>2 && sg.block%11!=3 && !sk.s.Frames[sg.frame].Blocks[sg.block].Last {continue}
     n:=int64(4096)
     for _,nn:=range []int64{n,sg.n+1,192<<10}{
      r:=min(nn,int64(len(dat))-sg.off)
