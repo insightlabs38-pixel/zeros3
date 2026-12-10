@@ -24,4 +24,12 @@ for name,cond,guard in [
     assert q.count(cond)==1, (name,q)
     join=f'{guard} || {cond}' if name=='repCachedObjectCharge' else f'{cond} && {guard}'
     s=s[:a]+q.replace(cond,join,1)+s[b:]
+for name,guard,counter in [
+ ('func repSCParquetRangePlan(', 'if hit, ok := cache.getDerived(c.ID).(*repPQRecipe); ok && hit.projectedRows != nil {', 'ma1128PQHits'),
+ ('func repSCSSTReadPlan(', 'if r, ok := cache.getDerived(c.ID).(*repSSRecipe); ok {', 'ma1128SSTHits'),
+ ('func (c *repReadCache) getRoot(', 'if e, ok := c.roots[uuid]; ok && e.sig == sig {', 'ma1128RootHits'),
+]:
+    a=s.index(name);b=s.index('\n}',a)+2;t=s[a:b]
+    assert t.count(guard)==1, (name,t[:400])
+    s=s[:a]+t.replace(guard,guard+'\n'+counter+'.Add(1)',1)+s[b:]
 target.write_text(s)

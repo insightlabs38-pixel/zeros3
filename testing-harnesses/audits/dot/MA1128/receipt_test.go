@@ -12,6 +12,7 @@ import (
  "time"
 )
 var ma1128Mode atomic.Int64
+var ma1128PQHits,ma1128SSTHits,ma1128RootHits atomic.Uint64
 func ma1128CPU()int64{
  var r syscall.Rusage
  if syscall.Getrusage(syscall.RUSAGE_SELF,&r)!=nil{return 0}
@@ -54,6 +55,7 @@ func TestMA1128SharedRootPressure(t *testing.T){
   for r,order:=range [][]int64{{0,1,2,3,0},{3,2,0,1,0},{0,3,1,2,0}}{
    for _,m:=range order{
     c.purge();ma1128Mode.Store(m);runtime.GC()
+    qp,qs,qr:=ma1128PQHits.Load(),ma1128SSTHits.Load(),ma1128RootHits.Load()
     var a,b runtime.MemStats;runtime.ReadMemStats(&a);cpu,wall:=ma1128CPU(),time.Now()
     peakRoots:=int64(0)
     for pass:=0;pass<3;pass++{
@@ -80,7 +82,7 @@ func TestMA1128SharedRootPressure(t *testing.T){
     }
     tot:=c.cost;c.mu.Unlock()
     if tot>4<<20||roots+wrappers+pq+ss!=tot||n>0&&peakRoots==0{t.Fatal("no actual root pressure or wrong accounting",n,m,peakRoots,tot)}
-    t.Logf("aux=%d rotate=%d mode=%d signed=%d pq=%d sst=%d pq_charge=%d sst_charge=%d roots=%d peak_roots=%d wrappers=%d total=%d cpu=%d wall=%d alloc=%d",n,r,m,3*(n+18),nq,nt,pq,ss,roots,peakRoots,wrappers,tot,co,ns,b.TotalAlloc-a.TotalAlloc)
+    t.Logf("aux=%d rotate=%d mode=%d signed=%d pq=%d sst=%d pq_charge=%d sst_charge=%d roots=%d peak_roots=%d pq_hits=%d sst_hits=%d root_hits=%d wrappers=%d total=%d cpu=%d wall=%d alloc=%d",n,r,m,3*(n+18),nq,nt,pq,ss,roots,peakRoots,ma1128PQHits.Load()-qp,ma1128SSTHits.Load()-qs,ma1128RootHits.Load()-qr,wrappers,tot,co,ns,b.TotalAlloc-a.TotalAlloc)
    }
   }
  }
