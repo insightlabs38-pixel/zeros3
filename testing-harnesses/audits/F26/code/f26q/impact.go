@@ -235,15 +235,16 @@ func callingInit(root string) map[string]bool {
 
 type impactResult struct {
 	Base, Head      string         `json:"-"`
-	Changed         []string       `json:"changed"`          // changed/added/removed decl keys
-	ImpactedProd    []string       `json:"impacted_prod"`    // production decls whose behaviour may differ
-	ImpactedTestDec []string       `json:"impacted_test"`    // test decls whose behaviour may differ
-	All             string         `json:"all,omitempty"`    // reason every test is selected
-	Selected        int            `json:"selected"`         // of Candidates
-	Candidates      int            `json:"candidates"`       // tests in head
-	Why             map[string]int `json:"why"`              // reason -> count (first reason per test)
-	SelectedNames   []string       `json:"selected_names"`   // the selection
-	Unselected      []string       `json:"reused,omitempty"` // tests whose base evidence carries over
+	Changed         []string       `json:"changed"`             // changed/added/removed decl keys
+	ImpactedProd    []string       `json:"impacted_prod"`       // production decls whose behaviour may differ
+	ImpactedTestDec []string       `json:"impacted_test"`       // test decls whose behaviour may differ
+	All             string         `json:"all,omitempty"`       // reason every test is selected
+	Selected        int            `json:"selected"`            // of Candidates
+	Candidates      int            `json:"candidates"`          // tests in head
+	Why             map[string]int `json:"why"`                 // reason -> count (first reason per test)
+	SelectedNames   []string       `json:"selected_names"`      // the selection
+	Unselected      []string       `json:"reused,omitempty"`    // tests whose base evidence carries over
+	Invariant       []string       `json:"invariant,omitempty"` // changed keys dropped as a regenerated identity pair (-invariant)
 }
 
 func cmdImpact(args []string) {
@@ -256,7 +257,17 @@ func cmdImpact(args []string) {
 	extra := fs.String("nongo", "", "comma-separated non-Go paths changed between base and head (relative to the package)")
 	out := fs.String("out", "", "selected test names")
 	js := fs.String("json", "", "summary JSON")
+	inv := fs.String("invariant", "", "post-holdout option (off by default): comma-separated declaration keys generated as one\n"+
+		"identity pair that the regeneration gate keeps equal (e.g. var rgEmbeddedSource,const rgProducerSource). When all\n"+
+		"of them changed, production code reading them is not impacted; tests whose own code names them still are.\n"+
+		"The caller asserts the regeneration step ran and its identity test passed at base and head")
+	lab := fs.String("label-literals", "", "post-holdout option (off by default): comma-separated declaration keys whose\n"+
+		"file-name string literals label data and never read the file (e.g. func rgSourceDigest names a token.FileSet entry)")
 	fs.Parse(args)
+	invariantKeys, labelOnly = splitNonEmpty(*inv), map[string]bool{}
+	for _, k := range splitNonEmpty(*lab) {
+		labelOnly[k] = true
+	}
 	r := impact(*base, *head, *cmf, readLines(*testsF), optLines(*opaqueF), splitNonEmpty(*extra))
 	if *out != "" {
 		writeLines(*out, r.SelectedNames)
@@ -280,6 +291,12 @@ func splitNonEmpty(s string) []string {
 	}
 	return out
 }
+
+// invariantKeys: see the -invariant flag. Empty (the frozen, pre-registered behaviour) unless set.
+var invariantKeys []string
+
+// labelOnly: see the -label-literals flag. Empty unless set.
+var labelOnly map[string]bool
 
 func impact(baseDir, headDir, covFile string, tests, opaque []string, nongo []string) *impactResult {
 	bm, err := loadPkg(baseDir)
@@ -337,6 +354,22 @@ func impact(baseDir, headDir, covFile string, tests, opaque []string, nongo []st
 				if hit && mdl.byKey["var "+v] != nil {
 					changed["var "+v] = true
 				}
+			}
+		}
+	}
+	invNames := map[string]bool{} // names of a dropped identity pair: still selected through test code
+	if len(invariantKeys) > 0 {
+		all := true
+		for _, k := range invariantKeys {
+			all = all && changed[k]
+		}
+		if all {
+			for _, k := range invariantKeys {
+				delete(changed, k)
+				if d, _ := hm.byKey[k]; d != nil {
+					invNames[d.Name] = true
+				}
+				r.Invariant = append(r.Invariant, k)
 			}
 		}
 	}
@@ -412,6 +445,9 @@ func impact(baseDir, headDir, covFile string, tests, opaque []string, nongo []st
 		for _, d := range mdl.Decls {
 			hit := false
 			for _, f := range d.Files {
+				if labelOnly[d.Key] {
+					break
+				}
 				if changedFiles[f] {
 					hit = true
 				}
@@ -472,6 +508,11 @@ func impact(baseDir, headDir, covFile string, tests, opaque []string, nongo []st
 			why = "new test"
 		case failed[t]:
 			why = "coverage run did not pass"
+		}
+		if why == "" && len(invNames) > 0 {
+			if refsChanged(hm.closure([]*decl{td}, func(d *decl) bool { return d.Test }), invNames, nil) {
+				why = "test code names a regenerated identity"
+			}
 		}
 		if why == "" && len(impTest) > 0 {
 			c := hm.closure([]*decl{td}, func(d *decl) bool { return d.Test })

@@ -384,3 +384,60 @@ func TestLocalNamedH(t *testing.T) { h := 3; _ = h; _ = helperA() }
 		t.Fatalf("selected %v, want %v (why %v)", got, want, r.Why)
 	}
 }
+
+// -invariant (post-holdout option): a regenerated identity pair that changed together is not a production change;
+// tests naming it in their own code stay selected; when only one of the pair changed nothing is dropped; and with
+// the option unset the frozen behaviour is unchanged.
+func TestImpactInvariantPair(t *testing.T) {
+	prod := strings.Replace(toyProd, "package main\n", "package main\n\nimport _ \"embed\"\n", 1) + `
+//go:embed zeros3.go
+var ownSource []byte
+
+const genID = "x"
+
+func digest(b []byte) int { _ = "zeros3.go"; return len(b) }
+
+func verified() bool { return digest(ownSource) > 0 && genID != "" }
+`
+	tst := strings.Replace(toyTest, `import "testing"`, `import ("os"; "testing")`, 1) + `
+func TestTrust(t *testing.T)  { _ = verified() }
+func TestReader(t *testing.T) { b, _ := os.ReadFile("zeros3.go"); _ = b }
+func TestNames(t *testing.T)  { _ = genID }
+func TestOther(t *testing.T)  { _ = helperA() }
+`
+	cm := covMap{Tests: map[string][]string{"TestTrust": {"func verified", "func digest"}, "TestReader": {}, "TestNames": {}, "TestOther": {"func helperA"},
+		"TestPut": {"method Store.Put"}, "TestGet": {"method Store.Get"}, "TestHelper": {"func helperA"}, "TestLimit": {}}}
+	p := filepath.Join(t.TempDir(), "cov.json")
+	b, _ := json.Marshal(cm)
+	os.WriteFile(p, b, 0o644)
+	base := writePkg(t, map[string]string{"zeros3.go": prod, "z_test.go": tst})
+	all := []string{"TestGet", "TestHelper", "TestLimit", "TestNames", "TestOther", "TestPut", "TestReader", "TestTrust"}
+	edit := strings.Replace(prod, "func unused()              {}", "func unused()              { _ = 1 }", 1)
+	both := writePkg(t, map[string]string{"zeros3.go": strings.Replace(edit, `genID = "x"`, `genID = "y"`, 1), "z_test.go": tst})
+	one := writePkg(t, map[string]string{"zeros3.go": edit, "z_test.go": tst})
+	defer func() { invariantKeys, labelOnly = nil, nil }()
+	for _, c := range []struct {
+		name string
+		inv  []string
+		head string
+		want []string
+	}{
+		{"frozen", nil, both, []string{"TestNames", "TestReader", "TestTrust"}},
+		{"pair kept by a file-name literal", []string{"var ownSource", "const genID"}, both, []string{"TestNames", "TestReader", "TestTrust"}},
+		{"pair dropped", []string{"var ownSource", "const genID", "label"}, both, []string{"TestNames", "TestReader"}},
+		{"half a pair", []string{"var ownSource", "const genID"}, one, []string{"TestReader", "TestTrust"}},
+	} {
+		invariantKeys, labelOnly = nil, nil
+		for _, k := range c.inv {
+			if k == "label" {
+				labelOnly = map[string]bool{"func digest": true}
+			} else {
+				invariantKeys = append(invariantKeys, k)
+			}
+		}
+		r := impact(base, c.head, p, all, nil, nil)
+		if got := names(r); !reflect.DeepEqual(got, c.want) {
+			t.Fatalf("%s: selected %v, want %v (why %v, changed %v)", c.name, got, c.want, r.Why, r.Changed)
+		}
+	}
+}
