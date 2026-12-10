@@ -1,0 +1,10 @@
+=== RUN   TestMA1046Exact
+--- PASS: TestMA1046Exact (0.69s)
+=== RUN   TestAuthorityWindowedDelta
+    zeros3_authority_test.go:3425: windowed=3 cdc=9439442 final=3447865 (0.365x)
+--- PASS: TestAuthorityWindowedDelta (4.84s)
+=== RUN   TestFB12WindowedDryAllocationMatchesPublication
+    zeros3_fb12_delta_test.go:368: dry writer predicted exactly 65536 local allocated bytes across 3 independent aligned pieces
+--- PASS: TestFB12WindowedDryAllocationMatchesPublication (0.02s)
+PASS
+ok  	zeros3	6.591s

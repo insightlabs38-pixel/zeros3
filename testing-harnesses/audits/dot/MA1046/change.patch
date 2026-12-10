@@ -1,0 +1,33 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -113782,7 +113782,11 @@
+ // writeTable writes a windowed record's frame table (base identity, target identity, frames) and trailer;
+ // the frame payloads end at offset. It returns the bytes written.
+ func dwDcore_writeTable(dst io.Writer, al dwDcore_aligner, trailer string, baseSHA [32]byte, bsize, tsize int64, sum [32]byte, recs []dwDcore_frameRec, offset int64) (int64, error) {
+-	var tbl []byte
++	length := 64 + dwDcore_uvLen(uint64(bsize)) + dwDcore_uvLen(uint64(tsize)) + dwDcore_uvLen(uint64(len(recs)))
++	for _, r := range recs {
++		length += 33 + dwDcore_uvLen(uint64(r.tlen)) + dwDcore_uvLen(uint64(r.plen))
++	}
++	tbl := make([]byte, 0, length)
+ 	tbl = append(tbl, baseSHA[:]...)
+ 	tbl = binary.AppendUvarint(tbl, uint64(bsize))
+ 	tbl = binary.AppendUvarint(tbl, uint64(tsize))
+@@ -114091,6 +114095,17 @@
+ 	if c.err != nil || n != count || rec.BaseSize < 0 || rec.Size < 0 {
+ 		return nil, dwDcoreErrWindowFormat
+ 	}
++	if n != 0 {
++		// Each frame record contains two nonempty varints, one mode byte,
++		// and a 32-byte digest. Size indexes only after the checked table.
++		if n > uint64(len(c.b))/35 {
++			return nil, dwDcoreErrWindowFormat
++		}
++		k := int(n)
++		rec.frames = make([]dwDcore_frameRec, 0, k)
++		offsets := make([]int64, 2*k)
++		rec.tstart, rec.pstart = offsets[:0:k], offsets[k:k:2*k]
++	}
+ 	var tpos int64
+ 	ppos := int64(len(dwDcore_wMagic))
+ 	for i := uint64(0); i < n; i++ {
