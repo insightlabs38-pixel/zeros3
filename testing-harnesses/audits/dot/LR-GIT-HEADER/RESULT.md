@@ -1,0 +1,6 @@
+# LR-GIT-HEADER: exact zlib wrapper splitting buys nothing in ordinary history
+15 already hash-pinned packs parsed and verified, including 3 natural release histories and deliberately recompressed versions of identical latest graphs. Restore every exact original zlib stream from unchanged remainder and its original first two bytes. Charge packed component record pricing and two side bytes per occurrence; exclude top-level metadata and real allocated disk. No format or default change.
+
+- Natural retained histories: zero newly merged components; net price slightly larger in every family (+0.05–0.10%). Latest single snapshots essentially flat. No general value from splitting existing incoming Git pack streams.
+- Artificial producer-level drift: curl 18.8%, nginx 5.1%, jq 9.4% lower paid component cost. Header-only merging is a tractable *exact* mechanism there, substantially less than the earlier unattainable 67% plaintext comparator. The same latest objects were intentionally packaged at several compression levels.
+- Keep as a niche revisit only if actual deployed duplicate inventories contain different producer headers at the same payload. The native mode currently has header codes already described but still stores full compressed streams; no new capability marker or compatibility handling was designed here.

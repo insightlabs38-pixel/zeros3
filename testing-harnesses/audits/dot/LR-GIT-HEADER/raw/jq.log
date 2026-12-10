@@ -1,0 +1,14 @@
+=== RUN   TestLRGitHeader
+=== RUN   TestLRGitHeader/jq
+    lrgithdr_test.go:67: LRGITHDR input=../../lr-git-path/data/jq-0-ordinary.pack bytes=349467 digest=d9b6d4689e98cc7d87d7e85d70a35d7cb9f1641ba2675056d055fdb2ba84c6ef
+    lrgithdr_test.go:67: LRGITHDR input=../../lr-git-path/data/jq-1-ordinary.pack bytes=1299531 digest=dd3677c52a50d106defa53cf02169f212f12c69775ec8a92ebf9b7acdf40ab0f
+    lrgithdr_test.go:67: LRGITHDR input=../../lr-git-path/data/jq-2-ordinary.pack bytes=1430783 digest=108af03d982f0615ea48ca3fca2f230450ffbbf306087e36afc2a6bbe2396623
+    lrgithdr_test.go:67: LRGITHDR input=../../lr-git-semantic/data/jq-lvl1.pack bytes=1590003 digest=ef91e19e58f22e36402d4da2ef63be51d8cbbe86f5beeb3fccba30d2e9a5e281
+    lrgithdr_test.go:67: LRGITHDR input=../../lr-git-semantic/data/jq-lvl9.pack bytes=1414460 digest=7484f89707f5334f133577e7bdeb14098b4aae652dd7b13aa82962dd77b9ae9d
+    lrgithdr_test.go:116: LRGITHDR family=jq cohort=0 native=2108709 split=2107195 side=2534 paid=2109729 nativeChunks=766 tailChunks=766 aliasGroups=0 aliases=0
+    lrgithdr_test.go:116: LRGITHDR family=jq cohort=1 native=4607203 split=4169628 side=3792 paid=4173420 nativeChunks=1918 tailChunks=1032 aliasGroups=531 aliases=1417
+    lrgithdr_test.go:116: LRGITHDR family=jq cohort=2 native=1487796 split=1486534 side=1264 paid=1487798 nativeChunks=640 tailChunks=640 aliasGroups=0 aliases=0
+--- PASS: TestLRGitHeader (0.21s)
+    --- PASS: TestLRGitHeader/jq (0.21s)
+PASS
+ok  	zeros3	0.214s

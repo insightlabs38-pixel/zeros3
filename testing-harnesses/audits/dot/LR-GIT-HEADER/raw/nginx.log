@@ -1,0 +1,14 @@
+=== RUN   TestLRGitHeader
+=== RUN   TestLRGitHeader/nginx
+    lrgithdr_test.go:67: LRGITHDR input=../../lr-git-path/data/nginx-0-ordinary.pack bytes=1320512 digest=032f9030c2a5c7c44a1252159aa23701da0590f9cde5f99a4b4cf344eb3a57fb
+    lrgithdr_test.go:67: LRGITHDR input=../../lr-git-path/data/nginx-1-ordinary.pack bytes=1368155 digest=f07829c5da797b9744ef6fc0763141154276b880f55b5cbe9c85e6b3cf3bb143
+    lrgithdr_test.go:67: LRGITHDR input=../../lr-git-path/data/nginx-2-ordinary.pack bytes=1412735 digest=d5e795682f33608b1aa08bea770f2c4a031d4839c2cd65ec1105e8c3b94aeb06
+    lrgithdr_test.go:67: LRGITHDR input=../../lr-git-semantic/data/nginx-lvl1.pack bytes=1743041 digest=bcf8de31503f6699823cf8c78565302bb8a409309a9e3fb908a31a919bca882d
+    lrgithdr_test.go:67: LRGITHDR input=../../lr-git-semantic/data/nginx-lvl9.pack bytes=1394106 digest=7196fad069edf7867bb85943544dc6716248edb236ae09de7f29aaf51e8d911d
+    lrgithdr_test.go:116: LRGITHDR family=nginx cohort=0 native=2735101 split=2733037 side=4034 paid=2737071 nativeChunks=1032 tailChunks=1032 aliasGroups=0 aliases=0
+    lrgithdr_test.go:116: LRGITHDR family=nginx cohort=1 native=4766288 split=4518505 side=4788 paid=4523293 nativeChunks=2394 tailChunks=1674 aliasGroups=474 aliases=1194
+    lrgithdr_test.go:116: LRGITHDR family=nginx cohort=2 native=1486566 split=1484970 side=1596 paid=1486566 nativeChunks=798 tailChunks=798 aliasGroups=0 aliases=0
+--- PASS: TestLRGitHeader (0.73s)
+    --- PASS: TestLRGitHeader/nginx (0.73s)
+PASS
+ok  	zeros3	0.748s

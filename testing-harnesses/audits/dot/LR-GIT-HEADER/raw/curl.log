@@ -1,0 +1,14 @@
+=== RUN   TestLRGitHeader
+=== RUN   TestLRGitHeader/curl
+    lrgithdr_test.go:67: LRGITHDR input=../../lr-git-path/data/curl-0-ordinary.pack bytes=4882221 digest=8469ddc02643dbe2b61ae5d40135428278bb711f0c6e72c64a3be9b80992ab2a
+    lrgithdr_test.go:67: LRGITHDR input=../../lr-git-path/data/curl-1-ordinary.pack bytes=6048164 digest=3e09cb50a82146bafa97241361986449f8552c860c436ccea1d68d8c0c22f0b2
+    lrgithdr_test.go:67: LRGITHDR input=../../lr-git-path/data/curl-2-ordinary.pack bytes=6796323 digest=dcee0154942d9fd5f154699ec006e6bcd6113cbbe25a60232ee4e74b2612d3c4
+    lrgithdr_test.go:67: LRGITHDR input=../../lr-git-semantic/data/curl-lvl1.pack bytes=7420913 digest=103f78acf5a3ab0f29b31790a0fcbb2b79791a923fadbe278451961a39a52726
+    lrgithdr_test.go:67: LRGITHDR input=../../lr-git-semantic/data/curl-lvl9.pack bytes=6780029 digest=5cd814f5c1d78e0f282a3d62c6d5f114447135825b24503b44604c186ea6b49c
+    lrgithdr_test.go:116: LRGITHDR family=curl cohort=0 native=13336151 split=13309140 side=40452 paid=13349592 nativeChunks=13562 tailChunks=13562 aliasGroups=0 aliases=0
+    lrgithdr_test.go:116: LRGITHDR family=curl cohort=1 native=23622760 split=19129874 side=57456 paid=19187330 nativeChunks=28635 tailChunks=16154 aliasGroups=8440 aliases=20921
+    lrgithdr_test.go:116: LRGITHDR family=curl cohort=2 native=7671681 split=7652667 side=19152 paid=7671819 nativeChunks=9545 tailChunks=9545 aliasGroups=0 aliases=0
+--- PASS: TestLRGitHeader (2.24s)
+    --- PASS: TestLRGitHeader/curl (2.24s)
+PASS
+ok  	zeros3	2.246s
