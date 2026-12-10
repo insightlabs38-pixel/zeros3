@@ -1,0 +1,2280 @@
+# t1run t1run-v4 mode=authority scope=subset strict=true run=20261210T021304Z-b7b14f3df168 identity=bc9ece1d517bdb772493ccea test_binary=acb1f085b5993330f2cb97dd54def95fb18982c11a28fe03eb9f879b58276a17 production_binary=c17c32e9aa477cc711dce3c2503711f49e51ae67a4a92664d1f72970f82edde5 git=06d7c3202426d8b4112c3f5214fdefdeec433842 selection=1946579d81a35845 exit=0
+# status	test	seconds	attempts	run	skip_rule	skip_reason
+pass	FuzzDF10BucketReplay	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	FuzzDF13Threshold	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	FuzzDF14OrdinalFile	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	FuzzDF16Frame	0.04	1	20261210T021304Z-b7b14f3df168		
+pass	FuzzDF19Inflate	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	FuzzDF1CanonicalVarintCompatibility	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	FuzzDF21LocatorRun	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	FuzzDF22ContentRange	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	FuzzDF22Sidecar	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	FuzzDF23LZRCDecode	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	FuzzDF23ReadIndex	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	FuzzDF24PlanEntry	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	FuzzDF25ResidualFrame	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	FuzzDF29XDLZRC	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	FuzzDF2RelativeFrame	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	FuzzDF30ZW3	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	FuzzDF33NativeDict	0.12	1	20261210T021304Z-b7b14f3df168		
+pass	FuzzDF33SelectNativeDict	0.07	1	20261210T021304Z-b7b14f3df168		
+pass	FuzzDF35SmallContext	0.04	1	20261210T021304Z-b7b14f3df168		
+pass	FuzzDF36AuthRange	0.14	1	20261210T021304Z-b7b14f3df168		
+pass	FuzzDF36DecodeHexSHA256	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	FuzzDF37ContinueGap	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	FuzzDF38BackupRecord	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	FuzzDF38Inventory	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	FuzzDF38Registry	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	FuzzDF38RootManifest	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	FuzzDF40SealBlock	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	FuzzDF40SealDesc	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	FuzzDF40SealSegment	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	FuzzDF42Compile	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	FuzzDF43ProtectedDecode	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	FuzzDF44PreparedDeflate	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	FuzzDF48BinaryManifestRows	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	FuzzDF52PackLayout	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	FuzzDF55QueryRefusal	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	FuzzDF56Unit	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	FuzzDF57BinaryManifest	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	FuzzDF57SigV4Canonical	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	FuzzDF58Cut	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	FuzzDF61SegmentScan	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	FuzzDF62IndexParsers	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	FuzzFB01CheckpointReaders	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	FuzzFB01JournalScan	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	FuzzFB01RDesignBRecover	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	FuzzFB01RJudgeTail	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	FuzzFB01RWatermarkSlot	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	FuzzFB02AWSChunkTrailer	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	FuzzFB02PayloadCheck	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	FuzzFB02SnapshotIndex	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	FuzzFB02SyncIdentity	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	FuzzFB08NativeStreamPlan	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	FuzzFB09BinaryManifest	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	FuzzFB09MetadataPage	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	FuzzFB10JournalBinPut	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	FuzzFB10PartPage	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	FuzzFB11SnapshotDelta	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	FuzzFB11SnapshotPageIndex	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	FuzzFB14ChunkDeltaRecord	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	FuzzFB16ProjectionQuery	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	FuzzFBJ2GroupedDecode	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	FuzzGF2FrameProgram	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	FuzzGF5TensorWire	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	FuzzGF7TranslatedFrame	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	FuzzGF8TranslateIndex	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	FuzzModelMetadata	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	FuzzNSPage	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	FuzzNSPayload	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	FuzzRepCodecAnalysis	0.32	1	20261210T021304Z-b7b14f3df168		
+pass	FuzzRepCodecDecode	0.06	1	20261210T021304Z-b7b14f3df168		
+pass	FuzzRepDecoders	1.61	1	20261210T021304Z-b7b14f3df168		
+pass	FuzzRepGitDecode	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	FuzzRepGitReaderAt	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	FuzzRepHardRecipes	0.10	1	20261210T021304Z-b7b14f3df168		
+pass	FuzzRepRootUnmarshal	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	FuzzRepStructuredRecipes	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	FuzzRepUnmarshal	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	FuzzRepZ4ManagedDecode	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	FuzzRepZ4ModelDecode	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	FuzzServedManifestParse	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestA4QualificationForkCommitRace	0.04	1	20261210T021304Z-b7b14f3df168		
+pass	TestAWSChunkReader_Fragmentation	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestAWSChunked_AWSDocumentationVector	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestAWSChunked_ConditionalHistoryRestart	0.19	1	20261210T021304Z-b7b14f3df168		
+pass	TestAWSChunked_FailureKeepsExistingObject	0.05	1	20261210T021304Z-b7b14f3df168		
+pass	TestAWSChunked_LargeObjectBoundedMemory	2.30	1	20261210T021304Z-b7b14f3df168		
+pass	TestAWSChunked_Matrix	0.68	1	20261210T021304Z-b7b14f3df168		
+pass	TestAWSChunked_UploadPart	0.04	1	20261210T021304Z-b7b14f3df168		
+pass	TestApplyCredentialEnvFallback_AllThreeFromEnv	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestApplyCredentialEnvFallback_ExplicitFlagsWinOverEnvForAllThree	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestApplyCredentialEnvFallback_MissingAccessKeyLeavesAccessAtDefault	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestApplyCredentialEnvFallback_PartialPairLeavesOtherFlagAtDefault	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestAuthDigestTable	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestAuthGroupEconomicsAreReported	0.25	1	20261210T021304Z-b7b14f3df168		
+pass	TestAuthHelperProcess	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestAuthPriceIsThePackWritersChoice	0.42	1	20261210T021304Z-b7b14f3df168		
+pass	TestAuthPriceMatchesPackedBytes	0.30	1	20261210T021304Z-b7b14f3df168		
+pass	TestAuthRangeExecutor	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestAuthRootsSortAndStream	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestAuthWindowedProgramValidation	0.06	1	20261210T021304Z-b7b14f3df168		
+pass	TestB10GroupStaleViews	1.30	1	20261210T021304Z-b7b14f3df168		
+pass	TestB10GroupedDamagedRecordRefusesGC	1.94	1	20261210T021304Z-b7b14f3df168		
+pass	TestB10GroupedMissingBase	1.18	1	20261210T021304Z-b7b14f3df168		
+pass	TestB10IncumbentNoWorse	30.49	1	20261210T021304Z-b7b14f3df168		
+pass	TestB10SSTKindRanges	0.64	1	20261210T021304Z-b7b14f3df168		
+pass	TestB10SpliceConcurrentReads	15.26	1	20261210T021304Z-b7b14f3df168		
+pass	TestB10SpliceCrashMatrix	584.15	1	20261210T021304Z-b7b14f3df168		
+pass	TestB10SpliceDamage	10.77	1	20261210T021304Z-b7b14f3df168		
+pass	TestB10SpliceExact	14.82	1	20261210T021304Z-b7b14f3df168		
+pass	TestB10SpliceOptimize	101.77	1	20261210T021304Z-b7b14f3df168		
+pass	TestB10SpliceRefusals	1.84	1	20261210T021304Z-b7b14f3df168		
+pass	TestB10SpliceSharedChild	5.93	1	20261210T021304Z-b7b14f3df168		
+pass	TestB10SpliceTableFuzz	0.75	1	20261210T021304Z-b7b14f3df168		
+pass	TestB10SpliceWindowCache	10.60	1	20261210T021304Z-b7b14f3df168		
+skip	TestB2Economics	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:16	research harness: set ZEROS3_B2_CORPUS
+skip	TestB2RepBreakdown	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:17	research harness: set ZEROS3_B2_CORPUS
+skip	TestB3AdmissionProbe	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:18	set ZEROS3_B3_TGZ
+skip	TestB3AppendFixture	0.01	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:19	set ZEROS3_B3_APPEND
+skip	TestB3BuildFixture	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:20	set ZEROS3_B3_BUILD
+skip	TestB3Probe	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:21	set ZEROS3_B3_PROBE
+skip	TestB3ReachProbe	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:22	set ZEROS3_B3_ZST
+skip	TestB3RootsProbe	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:23	set ZEROS3_B3_ROOTS
+pass	TestB4AuthorityClosuresSurvivePasses	0.76	1	20261210T021304Z-b7b14f3df168		
+pass	TestB4BadReplacementRemovesNothing	1.11	1	20261210T021304Z-b7b14f3df168		
+pass	TestB4CancelledPass	2.31	1	20261210T021304Z-b7b14f3df168		
+pass	TestB4ConcurrentWorkloadDuringPasses	6.72	1	20261210T021304Z-b7b14f3df168		
+pass	TestB4CrashCutsRecover	21.40	1	20261210T021304Z-b7b14f3df168		
+pass	TestB4DeadDigestReusedDuringPass	1.74	1	20261210T021304Z-b7b14f3df168		
+pass	TestB4HelperProcess	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestB4InFlightPutAcrossPass	0.84	1	20261210T021304Z-b7b14f3df168		
+skip	TestB4LatencyUnderMaintenance	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:24	set ZEROS3_B4_BENCH to the output file
+pass	TestB4OldReadersSurviveRetirement	0.59	1	20261210T021304Z-b7b14f3df168		
+pass	TestB4OnlineReclaimsDeadData	0.19	1	20261210T021304Z-b7b14f3df168		
+pass	TestB4OpGateWaitsForEarlierOperations	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestB4PinTableCondemnReviveHold	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestB4ServeMaintenanceWorkflow	0.37	1	20261210T021304Z-b7b14f3df168		
+pass	TestB4SharedReaderProcessDefersUnlink	0.41	1	20261210T021304Z-b7b14f3df168		
+pass	TestB4WriterExclusion	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestB5BlockedCorruption	0.94	1	20261210T021304Z-b7b14f3df168		
+pass	TestB5BlockedRoundTrip	0.37	1	20261210T021304Z-b7b14f3df168		
+pass	TestB5CrashCutsRecover	22.73	1	20261210T021304Z-b7b14f3df168		
+pass	TestB5DamagedStagedPackRefused	0.10	1	20261210T021304Z-b7b14f3df168		
+pass	TestB5DictionaryCopy	0.18	1	20261210T021304Z-b7b14f3df168		
+pass	TestB5EncodeBlockedRule	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestB5FeatureGate	0.15	1	20261210T021304Z-b7b14f3df168		
+pass	TestB5HelperProcess	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestB5OnlineRelayoutUnderLoad	3.07	1	20261210T021304Z-b7b14f3df168		
+pass	TestB5ReconRelayout	1.54	1	20261210T021304Z-b7b14f3df168		
+pass	TestB5RecordBlocksFlag	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestB5RepeatedSpanAdmits	0.17	1	20261210T021304Z-b7b14f3df168		
+pass	TestB5RepeatedSpanAdmitsAuthority	0.53	1	20261210T021304Z-b7b14f3df168		
+pass	TestB5RevertAllKeepsPackFeature	1.56	1	20261210T021304Z-b7b14f3df168		
+pass	TestB6BridgedTransition	0.66	1	20261210T021304Z-b7b14f3df168		
+pass	TestB6ClosureIncremental	1.91	1	20261210T021304Z-b7b14f3df168		
+pass	TestB6DeterministicPlan	0.89	1	20261210T021304Z-b7b14f3df168		
+pass	TestB6EdmondsBruteForce	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestB6HistoryApplyConverges	2.26	1	20261210T021304Z-b7b14f3df168		
+pass	TestB6InterruptedRecovers	3.30	1	20261210T021304Z-b7b14f3df168		
+pass	TestB6JointMoveOnly	0.53	1	20261210T021304Z-b7b14f3df168		
+pass	TestB6JointSelection	2.93	1	20261210T021304Z-b7b14f3df168		
+pass	TestB6LocalityMatcherExact	2.97	1	20261210T021304Z-b7b14f3df168		
+pass	TestB6MaintenanceAndBlocks	1.90	1	20261210T021304Z-b7b14f3df168		
+pass	TestB6NoBenefitKeepsCDC	0.07	1	20261210T021304Z-b7b14f3df168		
+pass	TestB6OracleGap	0.59	1	20261210T021304Z-b7b14f3df168		
+pass	TestB6RebaseRaisesBase	0.40	1	20261210T021304Z-b7b14f3df168		
+pass	TestB6ScopedRun	0.54	1	20261210T021304Z-b7b14f3df168		
+pass	TestB7ComplementaryRetrieval	0.04	1	20261210T021304Z-b7b14f3df168		
+pass	TestB7DiscoveryDeterministic	1.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestB7FeaturesBounded	0.23	1	20261210T021304Z-b7b14f3df168		
+pass	TestB7FeaturesDeterministic	0.50	1	20261210T021304Z-b7b14f3df168		
+pass	TestB7IndexReference	0.32	1	20261210T021304Z-b7b14f3df168		
+pass	TestB7LazyRepCandidates	14.92	1	20261210T021304Z-b7b14f3df168		
+pass	TestB7NegativeControls	0.26	1	20261210T021304Z-b7b14f3df168		
+pass	TestB7OptimizeMultiBase	3.96	1	20261210T021304Z-b7b14f3df168		
+pass	TestB7UnionProgramsExact	0.18	1	20261210T021304Z-b7b14f3df168		
+pass	TestB8CanonicalCrossFormat	45.23	1	20261210T021304Z-b7b14f3df168		
+pass	TestB8ConcurrentReads	27.80	1	20261210T021304Z-b7b14f3df168		
+pass	TestB8CrashMatrix	508.77	1	20261210T021304Z-b7b14f3df168		
+pass	TestB8EvalCycles	8.20	1	20261210T021304Z-b7b14f3df168		
+pass	TestB8IncumbentAndProfiles	22.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestB8OnlineMaintenance	21.70	1	20261210T021304Z-b7b14f3df168		
+pass	TestB8RecordShape	1.44	1	20261210T021304Z-b7b14f3df168		
+pass	TestB8ZipExact	22.56	1	20261210T021304Z-b7b14f3df168		
+pass	TestB8ZipTableFuzz	0.42	1	20261210T021304Z-b7b14f3df168		
+pass	TestB9ActiveGroupReclaimed	0.16	1	20261210T021304Z-b7b14f3df168		
+pass	TestB9ConcurrentGrouped	2.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestB9CrashMatrix	29.60	1	20261210T021304Z-b7b14f3df168		
+pass	TestB9CrossProcess	0.30	1	20261210T021304Z-b7b14f3df168		
+pass	TestB9ExeMalformed	21.60	1	20261210T021304Z-b7b14f3df168		
+pass	TestB9ExeNormalizeExact	3.08	1	20261210T021304Z-b7b14f3df168		
+pass	TestB9ExeRepresentation	83.67	1	20261210T021304Z-b7b14f3df168		
+pass	TestB9ExeRestoreEdges	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestB9FrameScan	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestB9GroupFaults	0.29	1	20261210T021304Z-b7b14f3df168		
+pass	TestB9GroupedLifecycle	1.56	1	20261210T021304Z-b7b14f3df168		
+pass	TestB9MixedLegacyAndGrouped	0.67	1	20261210T021304Z-b7b14f3df168		
+pass	TestB9OldBinaryRefuses	0.26	1	20261210T021304Z-b7b14f3df168		
+pass	TestB9OnlineMaintenance	0.89	1	20261210T021304Z-b7b14f3df168		
+pass	TestB9WindowCache	78.94	1	20261210T021304Z-b7b14f3df168		
+pass	TestBulkBudget_BoundsConcurrentBytesRegardlessOfWorkers	0.05	1	20261210T021304Z-b7b14f3df168		
+pass	TestBulkDiscovery_AdvertisedAdditivelyAndWithdrawable	0.33	1	20261210T021304Z-b7b14f3df168		
+pass	TestBulkFetch_ClientRejectsDishonestResponses	0.40	1	20261210T021304Z-b7b14f3df168		
+pass	TestBulkFetch_SendsOnlyLogicalBytesFromAnyRepresentation	0.42	1	20261210T021304Z-b7b14f3df168		
+pass	TestBulkFetch_ServerSideFailures	0.85	1	20261210T021304Z-b7b14f3df168		
+pass	TestBulkFraming_BoundaryBatchesParse	0.87	1	20261210T021304Z-b7b14f3df168		
+pass	TestBulkFraming_RejectsMalformedFrames	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestBulkNegotiate_MatchesV1ForEveryPhysicalState	0.36	1	20261210T021304Z-b7b14f3df168		
+pass	TestBulkNegotiate_SplitsLargeSetsAndStaysReadOnly	0.43	1	20261210T021304Z-b7b14f3df168		
+pass	TestBulkPlanner_BoundsBothAxesAndKeepsOrder	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestBulkRepair_PartialSuccessSurvivesBatchFailure	1.12	1	20261210T021304Z-b7b14f3df168		
+pass	TestBulkReplicate_AdvertisedBulkFailureIsReportedNotHidden	0.79	1	20261210T021304Z-b7b14f3df168		
+pass	TestBulkReplicate_FallsBackToV1WhenEitherEndLacksBulk	0.91	1	20261210T021304Z-b7b14f3df168		
+pass	TestBulkReplicate_InterruptedTransferResumesThroughNegotiation	1.19	1	20261210T021304Z-b7b14f3df168		
+pass	TestBulkReplicate_NewToNewUsesBulkAndCollapsesRequests	1.87	1	20261210T021304Z-b7b14f3df168		
+pass	TestBulkReplicate_PhysicalSourceRepresentationDoesNotChangeWireBytes	0.44	1	20261210T021304Z-b7b14f3df168		
+pass	TestBulkReplicate_ThroughStandardReverseProxy	0.94	1	20261210T021304Z-b7b14f3df168		
+pass	TestBulkRestore_UsesBulkAcrossServers	0.51	1	20261210T021304Z-b7b14f3df168		
+pass	TestBulkSync_ChunkChangedAfterScanIsNeverSent	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestBulkSync_UsesBulkAndMatchesV1Stats	0.55	1	20261210T021304Z-b7b14f3df168		
+pass	TestBulkUpload_FailuresPublishNoPartialBatchAndNeverCommit	0.08	1	20261210T021304Z-b7b14f3df168		
+pass	TestBulkUpload_NearByteLimit	1.37	1	20261210T021304Z-b7b14f3df168		
+pass	TestBulkUpload_PresentAndPackedChunksAreNoOps	0.23	1	20261210T021304Z-b7b14f3df168		
+pass	TestBulkUpload_PublishesThroughCASAndIsIdempotent	4.12	1	20261210T021304Z-b7b14f3df168		
+pass	TestBulkUpload_WaitsForTransportToReleaseFrame	0.10	1	20261210T021304Z-b7b14f3df168		
+pass	TestBundleDeltaLife_BrowserSiteRevision	0.57	1	20261210T021304Z-b7b14f3df168		
+pass	TestBundleDeltaLife_CDCShiftResynchronises	6.84	1	20261210T021304Z-b7b14f3df168		
+pass	TestBundleDeltaLife_CheckpointChain	30.75	1	20261210T021304Z-b7b14f3df168		
+pass	TestBundleDeltaLife_RealProcessKillDuringDeltaImport	18.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestBundleDeltaScale_MergeOneMillionChunks	2.16	1	20261210T021304Z-b7b14f3df168		
+pass	TestBundleDelta_BaseIdentityFailsClosed	0.42	1	20261210T021304Z-b7b14f3df168		
+pass	TestBundleDelta_CLI	0.32	1	20261210T021304Z-b7b14f3df168		
+pass	TestBundleDelta_ChainOfDeltasAndOutOfOrderFailure	0.60	1	20261210T021304Z-b7b14f3df168		
+pass	TestBundleDelta_CorruptBaseReferenceFailsThenConverges	0.55	1	20261210T021304Z-b7b14f3df168		
+pass	TestBundleDelta_ExportDeterministicAndIndependentOfPhysicalRepresentation	0.84	1	20261210T021304Z-b7b14f3df168		
+pass	TestBundleDelta_ExportImportRestoresTargetOverBase	0.44	1	20261210T021304Z-b7b14f3df168		
+pass	TestBundleDelta_FormatValidSyntheticDelta	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestBundleDelta_ImportCrashMatrix	2.52	1	20261210T021304Z-b7b14f3df168		
+pass	TestBundleDelta_ImportIsIdempotentAndNeverTouchesNamespaceOrFormat	0.42	1	20261210T021304Z-b7b14f3df168		
+pass	TestBundleDelta_ImportUsesGroupedCASPublication	2.73	1	20261210T021304Z-b7b14f3df168		
+pass	TestBundleDelta_ParserMutationMatrix	0.12	1	20261210T021304Z-b7b14f3df168		
+pass	TestBundleDelta_PayloadRepairsCorruptDestinationCopyAndReusesExisting	0.20	1	20261210T021304Z-b7b14f3df168		
+pass	TestBundleDelta_PlannerClassification	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestBundleDelta_SemanticsMetadataNewObjectsDeletesAndSameSnapshot	0.32	1	20261210T021304Z-b7b14f3df168		
+pass	TestBundleLife_BrowserSiteRoundTrip	0.89	1	20261210T021304Z-b7b14f3df168		
+pass	TestBundleLife_BundleSurvivesSourceDeletionAndGC	0.27	1	20261210T021304Z-b7b14f3df168		
+pass	TestBundleLife_CheckpointSharesChunksOnce	2.40	1	20261210T021304Z-b7b14f3df168		
+pass	TestBundleLife_RealProcessKillDuringImport	20.74	1	20261210T021304Z-b7b14f3df168		
+pass	TestBundleScale_PlannerOneMillionChunks	1.62	1	20261210T021304Z-b7b14f3df168		
+pass	TestBundle_CLI	0.37	1	20261210T021304Z-b7b14f3df168		
+pass	TestBundle_CorruptBundleNeverPublishesSnapshot	0.78	1	20261210T021304Z-b7b14f3df168		
+pass	TestBundle_CorruptExistingChunkIsRepairedFromVerifiedPayload	0.07	1	20261210T021304Z-b7b14f3df168		
+pass	TestBundle_ExportIndependentOfPhysicalRepresentation	0.53	1	20261210T021304Z-b7b14f3df168		
+pass	TestBundle_ExportIsDeterministicAndAtomic	0.14	1	20261210T021304Z-b7b14f3df168		
+pass	TestBundle_FormatValidSyntheticBundle	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestBundle_ImportCrashMatrix	1.54	1	20261210T021304Z-b7b14f3df168		
+pass	TestBundle_ImportIsIdempotentAndCollisionsFail	0.23	1	20261210T021304Z-b7b14f3df168		
+pass	TestBundle_ImportNeverTouchesNamespaceOrFormat	0.32	1	20261210T021304Z-b7b14f3df168		
+pass	TestBundle_ImportRequiresExclusiveStore	0.18	1	20261210T021304Z-b7b14f3df168		
+pass	TestBundle_ImportUsesGroupedCASPublication	2.62	1	20261210T021304Z-b7b14f3df168		
+pass	TestBundle_InspectDistinguishesParsedFromVerified	0.08	1	20261210T021304Z-b7b14f3df168		
+pass	TestBundle_ParserMutationMatrix	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestBundle_PartialOverlapImportsOnlyMissingContent	0.09	1	20261210T021304Z-b7b14f3df168		
+pass	TestBundle_RoundTripPreservesIdentityAndDeduplicates	0.17	1	20261210T021304Z-b7b14f3df168		
+pass	TestC11BackgroundYield	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestC11GzipProofCheckpoint	0.23	1	20261210T021304Z-b7b14f3df168		
+pass	TestC12FastReencodeMatchesAndPublishes	1.24	1	20261210T021304Z-b7b14f3df168		
+pass	TestC12FastReencodeRejectsLargeGap	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestC12RetainedPlanBudget	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestC12RetainedPlanPrunesAlternates	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestC13PresetPackAdmissionAndReopen	0.05	1	20261210T021304Z-b7b14f3df168		
+pass	TestC13PresetPackPublication	0.71	1	20261210T021304Z-b7b14f3df168		
+pass	TestC13PresetPackRejectsUnpaidContext	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestC14SparseXDDenseAndZeroControls	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestC14SparseXDInNativeGraph	0.94	1	20261210T021304Z-b7b14f3df168		
+pass	TestC15SimilarityRunGeometry	0.15	1	20261210T021304Z-b7b14f3df168		
+pass	TestC16DerivedBaseImportCuts	1.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestC16NamedBaseChecksScopeAndFrame	0.49	1	20261210T021304Z-b7b14f3df168		
+pass	TestC16NamedBaseDecodedBudget	0.20	1	20261210T021304Z-b7b14f3df168		
+pass	TestC16NamedBaseDiscoveryAuthentication	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestC16NamedBaseReplication	0.61	1	20261210T021304Z-b7b14f3df168		
+pass	TestC17CanonicalBudgetAndDigest	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestC17FusedIngestKeepsFailedPacksPrivate	0.08	1	20261210T021304Z-b7b14f3df168		
+pass	TestC17RetainedCanonicalPlan	4.73	1	20261210T021304Z-b7b14f3df168		
+pass	TestC18PackDictionaryRepair	0.24	1	20261210T021304Z-b7b14f3df168		
+pass	TestC18PackDictionaryRepairCuts	0.19	1	20261210T021304Z-b7b14f3df168		
+pass	TestC2ArchiveFinishFailsClosed	0.60	1	20261210T021304Z-b7b14f3df168		
+pass	TestC2ArchiveFinishProcessKill	0.95	1	20261210T021304Z-b7b14f3df168		
+pass	TestC2ArchiveFinishReopensAndRepeats	0.82	1	20261210T021304Z-b7b14f3df168		
+pass	TestC2BoundedTargetsPreserveCurrent	0.61	1	20261210T021304Z-b7b14f3df168		
+pass	TestC2CurrentPricingChargesLooseBlocks	0.27	1	20261210T021304Z-b7b14f3df168		
+pass	TestC2GenericIncumbentWithSharedComponents	1.13	1	20261210T021304Z-b7b14f3df168		
+pass	TestC2NoChangeMemoInvalidates	0.94	1	20261210T021304Z-b7b14f3df168		
+pass	TestC2SpliceWindowReuseAndExactFailure	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestC2StructuredDeltaBasesUseNativeRanges	0.11	1	20261210T021304Z-b7b14f3df168		
+pass	TestCASBatch_BatchLocalDuplicatesStageOnce	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestCASBatch_BulkUploadPublishesFullBatchesOnly	0.39	1	20261210T021304Z-b7b14f3df168		
+pass	TestCASBatch_ConcurrentWritersOfOneDigest	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestCASBatch_ExistingChunksInAnyTierStageNothing	0.24	1	20261210T021304Z-b7b14f3df168		
+pass	TestCASBatch_FlushFailureLeavesNothingPublished	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestCASBatch_IngestDuplicateAndLocalizedEdit	0.28	1	20261210T021304Z-b7b14f3df168		
+pass	TestCASBatch_IngestIsBoundedAndHandlesTinyObjects	2.31	1	20261210T021304Z-b7b14f3df168		
+pass	TestCASBatch_InterruptionMatrix	58.30	1	20261210T021304Z-b7b14f3df168		
+pass	TestCASBatch_PublicationBarrier	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestCASBatch_RealProcessKillMidIngest	3.91	1	20261210T021304Z-b7b14f3df168		
+pass	TestCASShardDirs_ConcurrentFirstUseOfOneShard	0.21	1	20261210T021304Z-b7b14f3df168		
+pass	TestCASShardDirs_FailedPublishRemovesItsNewDirs	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestCASShardDirs_ParentDurabilityOrdering	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestCAS_ChunkPathMatchesSHA256	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestCAS_CorruptExistingChunkDetected	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestCAS_DedupNoDuplication	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestCAS_RoundTrip	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestCDC_Deterministic	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestCDC_EditLocalityBeatsFixedSizeChunking	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestCDC_EmptyInput	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestCDC_ExactBoundarySizeInputs	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestCDC_ForcedMaximumOccurs	0.58	1	20261210T021304Z-b7b14f3df168		
+pass	TestCDC_MeanChunkSizePlausible	0.14	1	20261210T021304Z-b7b14f3df168		
+pass	TestCDC_MinMaxBounds	0.05	1	20261210T021304Z-b7b14f3df168		
+pass	TestCDC_RepetitiveData	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestCDC_TinyInput	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestCDC_V1GoldenBoundaries	0.44	1	20261210T021304Z-b7b14f3df168		
+pass	TestCLI_Fork_DestinationConflictNonzeroExit	0.07	1	20261210T021304Z-b7b14f3df168		
+pass	TestCLI_Fork_OverlapRejectedNonzeroExitNoObjectsTouched	0.11	1	20261210T021304Z-b7b14f3df168		
+pass	TestCLI_Fork_RestartThenDeepVerifyGreen	0.12	1	20261210T021304Z-b7b14f3df168		
+pass	TestCLI_Fork_ResumeAcrossRealProcessKill	0.99	1	20261210T021304Z-b7b14f3df168		
+pass	TestCLI_Fork_WholeBucketToWholeBucket	0.09	1	20261210T021304Z-b7b14f3df168		
+pass	TestCLI_Repair_EndToEndSmoke	0.24	1	20261210T021304Z-b7b14f3df168		
+pass	TestCLI_Repair_ExitCodeNonzeroWhenUnresolved	0.06	1	20261210T021304Z-b7b14f3df168		
+pass	TestCLI_Repair_RealProcessKillThenResume	2.86	1	20261210T021304Z-b7b14f3df168		
+pass	TestCLI_Replicate_NonRecursiveSingleObjectUnaffectedByM8C	0.15	1	20261210T021304Z-b7b14f3df168		
+pass	TestCLI_Replicate_RecursiveExitCodeNonzeroOnPartialFailure	0.12	1	20261210T021304Z-b7b14f3df168		
+pass	TestCLI_Replicate_RecursiveWholeBucket	0.14	1	20261210T021304Z-b7b14f3df168		
+pass	TestCLI_SnapshotRestore_EndToEnd	0.13	1	20261210T021304Z-b7b14f3df168		
+pass	TestCLI_SnapshotRestore_ResumeAcrossRealProcessKill	0.28	1	20261210T021304Z-b7b14f3df168		
+pass	TestCLI_Snapshot_CreateListShowDelete	0.11	1	20261210T021304Z-b7b14f3df168		
+pass	TestCLI_Snapshot_GC_PinsAcrossRestart	0.11	1	20261210T021304Z-b7b14f3df168		
+pass	TestCLI_Sync_DirectoryAndSingleFile_Smoke	0.19	1	20261210T021304Z-b7b14f3df168		
+pass	TestCLI_VerifyRepairFrom_OneCommandDetectRepairReverify	0.14	1	20261210T021304Z-b7b14f3df168		
+pass	TestCLI_VerifyRepairFrom_UnsetPreservesOrdinaryVerifyBehavior	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestCLI_VersionsRestoreGCDoctor_Smoke	0.14	1	20261210T021304Z-b7b14f3df168		
+pass	TestCLI_WorkersFlagValidation	0.22	1	20261210T021304Z-b7b14f3df168		
+pass	TestCRC32_FailedChecksumLeavesNoVisibleObject	0.06	1	20261210T021304Z-b7b14f3df168		
+pass	TestCRC32_InvalidRejected	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestCRC32_ValidAccepted	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestCommitHistoryLookupFailsBeforeJournal	0.77	1	20261210T021304Z-b7b14f3df168		
+pass	TestConcurrency_DeleteBucketVsPutObjectResolvesCoherently	0.67	1	20261210T021304Z-b7b14f3df168		
+pass	TestConcurrency_GetDuringOverwriteSeesCompleteObject	0.09	1	20261210T021304Z-b7b14f3df168		
+pass	TestConcurrency_RestoreRacingCopyObject	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestConcurrency_RestoreRacingDelete	0.05	1	20261210T021304Z-b7b14f3df168		
+pass	TestConcurrency_RestoreRacingPut	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestConcurrency_SameKeyPutPutSerializesToOneCompleteVersion	0.24	1	20261210T021304Z-b7b14f3df168		
+pass	TestConcurrency_SameKeyPutVsDeleteNeverMixed	0.13	1	20261210T021304Z-b7b14f3df168		
+pass	TestConcurrency_StatsDuringWrites	0.06	1	20261210T021304Z-b7b14f3df168		
+pass	TestConcurrency_TwoOverwritesSameKey_HistoryDeterministic	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestConcurrency_VerifyDuringWrites	0.04	1	20261210T021304Z-b7b14f3df168		
+pass	TestConditionalGetHTTP_HistoricalETagIsNotCurrentForIfMatch	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestConditionalGetHTTP_IfMatch_MatchSucceeds	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestConditionalGetHTTP_IfMatch_MismatchFailsWith412	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestConditionalGetHTTP_IfNoneMatch_MatchReturns304	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestConditionalGetHTTP_IfNoneMatch_MismatchServesNormally	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestConditionalGetHTTP_MalformedAndUnsupportedHeaderValuesRejected	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestConditionalGetHTTP_MissingObjectIgnoresCondition	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestConditionalGetHTTP_MultipartCurrentETag	0.98	1	20261210T021304Z-b7b14f3df168		
+pass	TestConditionalGetHTTP_QuotedUnquotedAndCaseInsensitive	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestConditionalGetHTTP_RangeInteraction	0.05	1	20261210T021304Z-b7b14f3df168		
+pass	TestConditionalHeadHTTP_IfMatch_MatchAndMismatch	0.06	1	20261210T021304Z-b7b14f3df168		
+pass	TestConditionalHeadHTTP_IfNoneMatch_MatchAndMismatch	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestConditionalPutHTTP_ConcurrentCreateOnly_ExactlyOneWinnerOverRealHTTP	0.05	1	20261210T021304Z-b7b14f3df168		
+pass	TestConditionalPutHTTP_IfMatch_CASUpdateThenStaleRejectWith412	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestConditionalPutHTTP_IfMatch_MultipartCurrentETag	0.85	1	20261210T021304Z-b7b14f3df168		
+pass	TestConditionalPutHTTP_IfMatch_QuotedUnquotedAndCaseInsensitive	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestConditionalPutHTTP_IfNoneMatchStar_CreateThenRejectWith412	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestConditionalPutHTTP_MalformedAndUnsupportedHeaderValuesRejected	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestConditionalPutHTTP_UnconditionalPUTUnaffectedByM8F	0.05	1	20261210T021304Z-b7b14f3df168		
+pass	TestConditionalPutHTTP_WhitespaceAroundStarTolerated	0.04	1	20261210T021304Z-b7b14f3df168		
+pass	TestConditionalPut_ConcurrentCreateOnly_ExactlyOneWinner	0.06	1	20261210T021304Z-b7b14f3df168		
+pass	TestConditionalPut_ConcurrentIfMatchSameOldETag_ExactlyOneWinner	0.05	1	20261210T021304Z-b7b14f3df168		
+pass	TestConditionalPut_IfMatch_ABASameETagAfterDeleteRecreateSucceeds	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestConditionalPut_IfMatch_AbsentKeyFails	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestConditionalPut_IfMatch_HistoricalETagDoesNotMatchCurrent	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestConditionalPut_IfMatch_MatchingETagSucceeds	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestConditionalPut_IfMatch_MismatchingETagFails	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestConditionalPut_IfMatch_SpeculativeCASBecomesGCCollectibleAfterFailure	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestConditionalPut_IfNoneMatchStar_AbsentKeySucceeds	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestConditionalPut_IfNoneMatchStar_DeletedKeySucceeds	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestConditionalPut_IfNoneMatchStar_ExistingKeyFails	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestConditionalPut_IfNoneMatchStar_FailedWriteLeavesContentMetadataAndVersionsUnchanged	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestConditionalPut_StaleIfMatchLosesAfterDeleteRecreate	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestConditionalPut_StaleIfMatchLosesAfterInterveningOrdinaryPut	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestContentMD5_CoexistsWithValidCRC32	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestContentMD5_FailedDigestLeavesNoVisibleObjectOverRealHTTP	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestContentMD5_MalformedBase64RejectedAsInvalidDigest	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestContentMD5_MismatchedRejectedAsBadDigest	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestContentMD5_MissingHeaderUnchangedBehavior	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestContentMD5_ValidAccepted	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestContentMD5_ValidPUTOverRealHTTPSucceedsAndETagUnaffected	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestContentMD5_WrongLengthDecodedDigestRejectedAsInvalidDigest	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestCopyObjectHTTP_SourceConditionMalformedRejected	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestCopyObjectHTTP_SourceIfMatch_MatchSucceeds	0.04	1	20261210T021304Z-b7b14f3df168		
+pass	TestCopyObjectHTTP_SourceIfMatch_MismatchFailsWith412	0.06	1	20261210T021304Z-b7b14f3df168		
+pass	TestCopyObjectHTTP_SourceIfMatch_SupersededHistoricalETagFails	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestCopyObjectHTTP_SourceIfMatch_WithMetadataReplaceDirective	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestCopyObjectHTTP_SourceIfNoneMatch_MatchFailsWith412	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestCopyObjectHTTP_SourceIfNoneMatch_MismatchSucceeds	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestCopyObject_CrossBucket	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestCopyObject_DestinationGetsNewManifestIdentityAndTimestamp	0.09	1	20261210T021304Z-b7b14f3df168		
+pass	TestCopyObject_MetadataDirectiveCopyPreservesSourceMetadata	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestCopyObject_MetadataDirectiveReplaceUsesNewMetadataZeroNewChunkBytes	0.06	1	20261210T021304Z-b7b14f3df168		
+pass	TestCopyObject_MissingDestinationBucket	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestCopyObject_MissingSource	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestCopyObject_OverwritesExistingDestination	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestCopyObject_SameBucketZeroNewCASChunkBytes	0.49	1	20261210T021304Z-b7b14f3df168		
+pass	TestCopyObject_SourceConditionUsesAtomicallyCapturedRevision	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestCopyObject_TrickySourceKeys	0.08	1	20261210T021304Z-b7b14f3df168		
+pass	TestCrash_AfterAck	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestCrash_AfterChunksBeforeManifest	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestCrash_AfterJournalSyncBeforeResponse	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestCrash_AfterJournalWriteBeforeSync	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestCrash_AfterManifestBeforeJournal	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestCrash_CopyObjectAfterJournalSyncIsDurable	0.10	1	20261210T021304Z-b7b14f3df168		
+pass	TestCrash_CopyObjectReplaceBeforeJournalLeavesOldState	0.04	1	20261210T021304Z-b7b14f3df168		
+pass	TestCrash_DuringChunkStaging	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestCrash_DuringPartialJournalFrame	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestCrash_JournalReplay_HistoryRecordTypesDeterministic	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestCrash_Restart_MultipartOverwritePreviousVersionPreserved	0.82	1	20261210T021304Z-b7b14f3df168		
+pass	TestCrash_SyncFailureRecoveryIsHonest	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF0Diagnostics	9.99	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF0GenericRepairDiscovery	0.26	1	20261210T021304Z-b7b14f3df168		
+skip	TestDF0Independent	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:25	set ZEROS3_DF0_SPLIT to one registered partition
+pass	TestDF0LiveReadCostProbe	0.43	1	20261210T021304Z-b7b14f3df168		
+skip	TestDF0LoadAndProfile	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:26	set ZEROS3_DF0_FIXTURES to the pinned release directory
+skip	TestDF0TailSamples	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:27	set ZEROS3_DF0_FIXTURES to the pinned release directory
+skip	TestDF10ArchiveScheduleProfile	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:28	set ZEROS3_DF10_PROFILES
+skip	TestDF10ArchiveSparseGeometry	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:29	set ZEROS3_DF10_DF0 and ZEROS3_DF10_DF9
+skip	TestDF10ArchiveUnitFailure	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:30	set ZEROS3_DF10_DF0
+skip	TestDF10Confirmation	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:31	set ZEROS3_DF10_CONFIRM
+pass	TestDF10ExactChainDifferential	0.98	1	20261210T021304Z-b7b14f3df168		
+skip	TestDF10ExplicitArchiveHeaders	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:32	set ZEROS3_DF10_DF0 and ZEROS3_DF10_DF9
+skip	TestDF10IncumbentProfile	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:33	set ZEROS3_DF10_PROFILES
+skip	TestDF10LargeStreamingControl	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:34	set ZEROS3_DF10_CONFIRM
+skip	TestDF11Confirmation	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:35	provide verified DF11 files
+skip	TestDF11Development	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:36	set ZEROS3_DF10_DF0 and ZEROS3_DF10_DF9
+skip	TestDF11NativeConfiguration	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:37	set ZEROS3_DF10_DF0
+skip	TestDF12CatalogInventory	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:38	set ZEROS3_DF12_CONFIRM to a verified public fixture checkout
+pass	TestDF12ClosureOracle	0.00	1	20261210T021304Z-b7b14f3df168		
+skip	TestDF12Confirmation	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:39	set ZEROS3_DF12_CONFIRM to a verified public fixture checkout
+skip	TestDF12Development	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:40	set ZEROS3_DF12_DEVELOPMENT to the extracted Lua source tar pins
+pass	TestDF12LandmarkNeighborhood	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF12NativeTreeClosure	1.12	1	20261210T021304Z-b7b14f3df168		
+skip	TestDF12RangePathCost	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:41	set ZEROS3_DF12_DEVELOPMENT to the extracted Lua source tar pins
+pass	TestDF12TreeRangeDisjointDamage	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF13Audit	29.66	1	20261210T021304Z-b7b14f3df168		
+skip	TestDF13Cohort	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:42	set ZEROS3_DF13_COHORT to acquired ripgrep fixture directory
+skip	TestDF13Confirmation	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:43	set ZEROS3_DF13_CONFIRM to acquired fixture directory
+pass	TestDF13ContextualSignature	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF13Development	23.84	1	20261210T021304Z-b7b14f3df168		
+skip	TestDF13DiagnosedQuery	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:44	set ZEROS3_DF13_CONFIRM to acquired fixture directory
+pass	TestDF13NativeSkew	17.96	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF13ResidualCoverage	0.00	1	20261210T021304Z-b7b14f3df168		
+skip	TestDF13RetentionRecovery	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:45	set ZEROS3_DF13_CONFIRM to acquired fixture directory
+pass	TestDF13Scale	0.06	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF13ThresholdOracle	0.04	1	20261210T021304Z-b7b14f3df168		
+skip	TestDF14Alternatives	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:46	set DF14 MDN corpus path
+skip	TestDF14Confirmation	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:47	set ZEROS3_DF14_CONFIRM to pinned extracted tar files
+skip	TestDF14Inventory	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:48	set DF14 MDN and DF10 Lua corpus paths
+skip	TestDF14MDNOpportunity	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:49	set DF14 MDN corpus path
+pass	TestDF14NamespaceAccounting	0.13	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF14NativeGC	0.50	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF14OrdinalExact	0.15	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF14OrdinalFallbackAndPublication	0.45	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF14OrdinalInterrupted	0.25	1	20261210T021304Z-b7b14f3df168		
+skip	TestDF14OrdinalOldReader	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:50	set ZEROS3_DF14_OLD to the DF13 executable
+pass	TestDF14OrdinalPackRowCorruption	0.03	1	20261210T021304Z-b7b14f3df168		
+skip	TestDF14Scale	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:51	set ZEROS3_DF14_SCALE to enable native metadata-scale panels
+pass	TestDF14UpdateLifecycle	0.80	1	20261210T021304Z-b7b14f3df168		
+skip	TestDF15AlignedDelta	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:52	set ZEROS3_DF15_DIR
+skip	TestDF15Catalog	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:53	set ZEROS3_DF15_DIR and ZEROS3_DF15_OUT
+skip	TestDF15Confirmation	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:54	set ZEROS3_DF15_CONFIRM to a verified fetch.py output
+skip	TestDF15ContextModel	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:55	set ZEROS3_DF15_DIR
+skip	TestDF15Decomposition	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:56	set ZEROS3_DF15_DIR to the fetched DF12 fixtures
+skip	TestDF15FramePlans	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:57	set ZEROS3_DF15_DIR
+pass	TestDF15GearMatchesNative	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF15MemberBytes	0.00	1	20261210T021304Z-b7b14f3df168		
+skip	TestDF15NativeDevelopment	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:58	set ZEROS3_DF15_DIR
+skip	TestDF15OracleNative	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:59	set ZEROS3_DF15_CATALOGS and ZEROS3_DF15_SOLUTIONS
+skip	TestDF15Replan	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:60	set ZEROS3_DF15_DIR
+skip	TestDF15RetentionGranularity	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:61	set ZEROS3_DF15_DIR
+skip	TestDF15SyntheticCatalog	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:62	set ZEROS3_DF15_OUT
+skip	TestDF16Anatomy	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:63	set ZEROS3_DF16_ROOT
+skip	TestDF16CDCContext	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:64	set ZEROS3_DF16_ROOT
+skip	TestDF16Combined	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:65	set ZEROS3_DF16_ROOT
+skip	TestDF16Confirmation	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:66	set ZEROS3_DF16_CONFIRM
+pass	TestDF16DefaultEnvelopeUnchanged	2.61	1	20261210T021304Z-b7b14f3df168		
+skip	TestDF16Dump	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:67	set ZEROS3_DF16_OUT
+skip	TestDF16EncodeCost	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:68	set ZEROS3_DF16_ROOT
+pass	TestDF16FeatureFence	0.00	1	20261210T021304Z-b7b14f3df168		
+skip	TestDF16FramingEquivalence	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:69	set ZEROS3_DF16_ROOT
+skip	TestDF16NativeDevelopment	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:70	set ZEROS3_DF16_ROOT
+pass	TestDF16NativePrimedLifecycle	407.14	1	20261210T021304Z-b7b14f3df168		
+skip	TestDF16Oracle	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:71	set ZEROS3_DF16_ROOT
+skip	TestDF16PlanProfile	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:72	set ZEROS3_DF16_ROOT
+pass	TestDF16PrimedRejectsCorruption	2.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF16PrimedRoundTrip	29.59	1	20261210T021304Z-b7b14f3df168		
+skip	TestDF16Program	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:73	set ZEROS3_DF16_ROOT
+skip	TestDF16Select	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:74	set ZEROS3_DF16_ROOT
+skip	TestDF16Shared	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:75	set ZEROS3_DF16_ROOT
+pass	TestDF16TransferTierRepair	179.70	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF17DefaultPlanUnchanged	1.79	1	20261210T021304Z-b7b14f3df168		
+skip	TestDF17Frontier	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:76	set ZEROS3_DF17_ROOT or ZEROS3_DF17_CONFIRM
+skip	TestDF17Native	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:77	set ZEROS3_DF17_ROOT or ZEROS3_DF17_CONFIRM
+pass	TestDF17ReadMemoExact	0.33	1	20261210T021304Z-b7b14f3df168		
+skip	TestDF17Store	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:78	set ZEROS3_DF17_ROOT or ZEROS3_DF17_CONFIRM
+pass	TestDF17SurvivorFamilies	0.72	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF17SurvivorMaskCoversClosure	0.40	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF17SurvivorShadow	0.31	1	20261210T021304Z-b7b14f3df168		
+skip	TestDF18Admission	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:79	set ZEROS3_DF18_CORPUS to the fetch.py output directory
+pass	TestDF18RunsHostilePrefixes	0.18	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF18RunsIntegrity	0.27	1	20261210T021304Z-b7b14f3df168		
+skip	TestDF18Scale	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:80	set ZEROS3_DF18_DIR (outside Git) and ZEROS3_DF18_RECORDS for the native scale panel
+skip	TestDF19Build	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:81	set ZEROS3_DF19_BUILD and ZEROS3_DF19_ROOT
+pass	TestDF19InflateCorruptAgrees	6.91	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF19InflateMatchesFlate	1.64	1	20261210T021304Z-b7b14f3df168		
+skip	TestDF19InflateStoreRecords	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:82	set ZEROS3_DF19_PACKS to a store directory
+skip	TestDF19Load	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:83	set ZEROS3_DF19_STORE and ZEROS3_DF19_ROOT
+pass	TestDF19YieldExactConcurrent	475.46	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF1BitWriterEquivalent	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF1CanonicalVarintNoAllocation	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF1CanonicalVarints	0.12	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF1HuffmanRefillEquivalent	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF1PackedTokensEquivalent	0.04	1	20261210T021304Z-b7b14f3df168		
+skip	TestDF1SignedReplay	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:84	set ZEROS3_DF1_FAMILY to run the signed research probe
+skip	TestDF20DiskFull	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:85	set ZEROS3_DF20_FULL and ZEROS3_DF20_ROOT
+skip	TestDF20Ingest	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:86	set ZEROS3_DF20_ROOT
+skip	TestDF20Lifecycle	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:87	set ZEROS3_DF20_ROOT
+pass	TestDF20MultipartPartReuse	7.33	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF20MultipartSpans	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF20OnlineCompactionShardReadiness	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF20RepackMinBenefit	0.13	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF21ConsolidateSmallPacks	0.00	1	20261210T021304Z-b7b14f3df168		
+skip	TestDF21LocatorCorpusDedup	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:88	set ZEROS3_DF21_CORPUS to the DF20 fetch.py output
+pass	TestDF21LocatorRunRowFormat	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF21LocatorRunsCrashBeforeRename	0.05	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF21LocatorRunsDifferential	1.53	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF21LocatorRunsHostilePrefixes	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF21LocatorRunsLifecycle	77.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF21LocatorRunsStalePack	0.04	1	20261210T021304Z-b7b14f3df168		
+skip	TestDF21ReadPanel	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:89	the child process of df21TraceReads
+skip	TestDF21Scale	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:90	set ZEROS3_DF21_DIR (outside Git) and ZEROS3_DF18_RECORDS for the native scale panel
+skip	TestDF22BenchOpen	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:91	set ZEROS3_DF22_BENCH=1
+skip	TestDF22BenchRemoteReads	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:92	set ZEROS3_DF22_BENCH=1
+skip	TestDF22BenchReplication	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:93	set ZEROS3_DF22_BENCH=1
+skip	TestDF22BenchSizing	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:94	set ZEROS3_DF22_BENCH=1 and ZEROS3_DF22_CORPUS
+pass	TestDF22NativeWindowFallsBackPerObject	0.82	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF22RemoteMultipartAndCredentials	4.43	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF22RemoteOffloadCrashes	16.57	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF22RemoteOffloadReadRecallCollect	11.71	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF22RemoteRangeFaults	4.85	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF22RemoteRetireThroughGC	3.95	1	20261210T021304Z-b7b14f3df168		
+skip	TestDF23BenchCodecs	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:95	set ZEROS3_DF23_BENCH=1
+skip	TestDF23BenchCold	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:96	set ZEROS3_DF23_COLD=1
+skip	TestDF23BenchConcurrent	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:97	set ZEROS3_DF23_CONC=1
+skip	TestDF23BenchDict	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:98	set ZEROS3_DF23_BENCH=1
+skip	TestDF23BenchDiskCache	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:99	set ZEROS3_DF23_DISK=1
+skip	TestDF23BenchEntropy	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:100	set ZEROS3_DF23_BENCH=1
+pass	TestDF23ColdManifestsSeparate	12.34	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF23DiskCacheCorruption	0.41	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF23DiskCacheEviction	0.50	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF23DiskCacheRestart	3.15	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF23DiskCacheTorn	2.65	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF23HelperProcess	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF23LZRCRefusesDamage	6.29	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF23LZRCRoundTrip	0.27	1	20261210T021304Z-b7b14f3df168		
+skip	TestDF23MakeStore	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:101	set ZS3_DF23_MAKE
+pass	TestDF23NativeColdRoundTrip	8.66	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF23NativeDamage	27.83	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF23NativeFeatureGate	1.29	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF23NativePricedByDeflate	0.08	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF23NativeRemoteSpans	4.79	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF23ReadIndexParse	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF23RebalanceRecodeOffload	11.94	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF23RecodeCrashCuts	78.49	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF23RemoteSpanBlocked	0.91	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF23RemoteSpanFaults	0.32	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF23RemoteSpanRaw	0.41	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF24IncrementalLifecycle	12.80	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF24PlanCacheApplyEquivalent	3.11	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF24PlanCacheCannotHideRot	1.68	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF24PlanCacheDamage	3.23	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF24PlanCacheEvict	1.09	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF24PlanCacheExact	4.30	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF24PlanCacheIncremental	4.94	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF24PlanCacheParams	1.49	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF24PlanCacheRestart	0.68	1	20261210T021304Z-b7b14f3df168		
+skip	TestDF24Scale	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:102	set ZEROS3_DF24_SCALE
+pass	TestDF24WorkBudget	3.28	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF25FeatureFence	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF25NativeLifecycle	5.65	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF25ResidualNeverLarger	2.89	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF25ResidualRejectsMalformed	0.07	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF25ResidualRoundTrip	3.40	1	20261210T021304Z-b7b14f3df168		
+skip	TestDF26DiskFullRecovery	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:103	set ZEROS3_DF26_FULL to an empty directory on a small dedicated filesystem
+skip	TestDF26FullChurn	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:104	set ZEROS3_DF26_FULL to an empty directory on a small dedicated filesystem
+pass	TestDF26InsufficientStorage	0.08	1	20261210T021304Z-b7b14f3df168		
+skip	TestDF26MemoryBound	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:105	set ZEROS3_DF26_MEM=1
+skip	TestDF26RemoteLowDisk	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:106	set ZEROS3_DF26_FULL to an empty directory on a small dedicated filesystem
+pass	TestDF26SlotGate	0.06	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF26SpaceGateAdmission	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF26SpaceGateConcurrent	0.00	1	20261210T021304Z-b7b14f3df168		
+skip	TestDF27Foreground	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:107	set ZEROS3_DF27_ROOT
+pass	TestDF27KeptRecordDepth	24.94	1	20261210T021304Z-b7b14f3df168		
+skip	TestDF27Lifecycle	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:108	set ZEROS3_DF27_ROOT
+pass	TestDF27OnlineOptimizeChurn	24.28	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF27SchedulerRules	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF27ShutdownDuringSlice	0.81	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF27SweepRemoteStaging	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF28PlanCacheRetention	6.20	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF28PlanCacheScopedKeeps	3.51	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF28PlanCacheUpgrade	18.93	1	20261210T021304Z-b7b14f3df168		
+skip	TestDF28PlanCacheYieldsToPayload	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:109	set ZEROS3_DF26_FULL to an empty small filesystem
+pass	TestDF28RSIndexExact	0.04	1	20261210T021304Z-b7b14f3df168		
+skip	TestDF28Scale	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:110	set ZEROS3_DF28_SCALE
+pass	TestDF28SpaceGateTrimsPlanCache	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF28WarmVerifyExact	19.72	1	20261210T021304Z-b7b14f3df168		
+skip	TestDF29BlockDecodePanel	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:111	DF29_DIR not set (DF29 block decode panel)
+skip	TestDF29CodecPanel	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:112	DF29_DIR not set (DF29 codec panel)
+pass	TestDF29EncoderBlocksIndependent	0.42	1	20261210T021304Z-b7b14f3df168		
+skip	TestDF29FrameGains	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:113	DF29_FRAMES not set
+pass	TestDF29LZRCFrameLifecycle	111.55	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF29LZRCFrameRejectsMalformed	0.30	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF29LZRCFrameRoundTrip	6.08	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF29ParallelBlockDecode	0.24	1	20261210T021304Z-b7b14f3df168		
+skip	TestDF29ReplayPanel	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:114	DF29_REPLAY not set
+pass	TestDF2CompactAuthorityEdges	0.17	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF2CompactBasis	0.02	1	20261210T021304Z-b7b14f3df168		
+skip	TestDF2ComposedBasis	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:115	requires the pinned DF0 fixture directory
+pass	TestDF2Corrections	0.00	1	20261210T021304Z-b7b14f3df168		
+skip	TestDF2ExternalControls	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:116	requires the pinned DF0 fixture directory
+pass	TestDF2LargeLegalFrame	0.46	1	20261210T021304Z-b7b14f3df168		
+skip	TestDF2NativeHistory	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:117	set ZEROS3_DF0_INPUT to the DF0 fixture directory
+skip	TestDF2ProgramPanel	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:118	requires pinned DF0 fixture roots
+skip	TestDF2RelativeAuthorityNegotiation	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:119	requires the pinned curl pair
+pass	TestDF2RelativeDistanceCodes	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF2RelativeFrames	0.00	1	20261210T021304Z-b7b14f3df168		
+skip	TestDF30ApproxProbe	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:120	DF30_PAIRS not set (lab probe)
+pass	TestDF30CanonCache	27.69	1	20261210T021304Z-b7b14f3df168		
+skip	TestDF30CanonPasses	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:121	DF30_CANON not set (lab)
+pass	TestDF30CanonRejectCache	2.48	1	20261210T021304Z-b7b14f3df168		
+skip	TestDF30WindowPanel	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:122	DF30_PAIRS not set (lab panel)
+pass	TestDF30WindowedAblation	20.91	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF30WindowedLifecycle	23.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF30ZW3Malformed	3.86	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF30ZW3RoundTrip	2.23	1	20261210T021304Z-b7b14f3df168		
+skip	TestDF31BenchServiceContinuity	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:123	set ZEROS3_DF31_BENCH=1 (DF31 lanes)
+pass	TestDF31OffloadCuts	2.74	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF31OnlinePlacementLifecycle	2.41	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF31RemoteCompaction	1.62	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF31SharedOpenerDefersStubs	0.17	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF32OnlineSerial	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF32ParallelApplyExact	21.64	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF32ParallelCancel	1.99	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF32ParallelGenerateExact	49.55	1	20261210T021304Z-b7b14f3df168		
+skip	TestDF32Profile	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:250	set ZEROS3_DF32_PROFILE_STORE to a scratch store
+pass	TestDF32ResidualCopyBound	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF32SoftLimitPolicy	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF33BigDictDamage	104.13	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF33BigDictLifecycle	10.58	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF33BigDictPublicationKill	19.64	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF33ColdDictSmallObjects	4.88	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF33CoverPackDict	0.18	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF33NativeDictLengthRule	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF33RemoteIndexCitedDict	3.26	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF33SelectNativeDict	3.46	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF34GraceKeepsTimedOutEpoch	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF34RootCandidate	0.84	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF35SmallContextFallsBackWithoutMembers	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF35SmallContextRefusesUnpaid	0.16	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF35SmallContextStagesPaidContext	0.08	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF35SmallContextStoreLifecycle	20.27	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF36AuthRangeReader	0.20	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF36DecodeHexSHA256Parity	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF36PrefetchChargesResidentBytes	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF36RepCachedHitLength	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF37ClassifyOneWalk	0.85	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF37ContinuationRule	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF37RotateActiveSegmentPlacesHistory	1.80	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF37RotateConcurrentCommits	5.23	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF37RotateCrash	0.32	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF37RotateQuarterRule	0.06	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF37RotateSealFailure	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF37RotateThreshold	0.10	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF37RotateWaitsForQuiet	0.39	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF37RunnerContinuesBacklog	0.31	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF37SealedPackKeyFNV	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF38ArtifactTamper	2.33	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF38BundleRetainedWhole	12.82	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF38CollectFailsClosed	14.64	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF38CollectLostUnprotectedStub	4.39	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF38CollectRemoteFaults	4.57	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF38CreateCrashTable	11.52	1	20261210T021304Z-b7b14f3df168		
+skip	TestDF38Economics	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:124	set ZEROS3_DF38_ECON=1 (DF38 economics lane)
+pass	TestDF38LegacyAdoption	0.84	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF38ManagedBackupSurvivesCollect	6.67	1	20261210T021304Z-b7b14f3df168		
+skip	TestDF38MetadataScale	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:125	set ZEROS3_DF38_SCALE=1 (DF38 metadata scale lane)
+pass	TestDF38OnlineMaintenanceCollect	0.99	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF38OverlappingRootsRelease	1.53	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF38OwnerRestore	6.99	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF38ProbeRefusesUnconditionalEndpoint	0.55	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF38RegistryValidation	3.57	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF38ReleaseAndInitCrashes	2.66	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF38RolesAndCopies	4.90	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF38TakeoverCrashes	2.14	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF38UnmanagedRefusesCollect	2.93	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF39BatchedIndexEqualsSerial	0.25	1	20261210T021304Z-b7b14f3df168		
+skip	TestDF39IntegratedProfile	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:251	set ZEROS3_DF39_PROFILE=seed[,scale] for the integrated profile
+pass	TestDF39OrphanBodyReusedDuringPass	1.97	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF39_G1HookKeepsChunksOfCDCAuthoritativeVersions	0.31	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF39_G1HookOracleSequence	9.26	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF39_NativeWireChooserBudget	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF39_PublishJoinsOverlappedFlushOnCrash	0.33	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF3AllocationThreshold	0.00	1	20261210T021304Z-b7b14f3df168		
+skip	TestDF3CmarkLoosePlacement	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:126	requires known cmark fixtures
+pass	TestDF3CompiledOptimizer	0.49	1	20261210T021304Z-b7b14f3df168		
+skip	TestDF3FixedBaselines	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:127	requires fixtures
+skip	TestDF3NativePanel	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:128	requires pinned fixtures
+skip	TestDF3PlacementOrder	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:129	requires known curl fixtures
+skip	TestDF3ReadMatchedControls	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:130	requires confirmation fixtures
+skip	TestDF3RetentionSequence	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:131	requires known curl fixtures
+skip	TestDF3Scale	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:132	research panel
+skip	TestDF3ServiceControls	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:133	requires frozen confirmation inputs
+pass	TestDF40CompactFrames	2.40	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF40Compat	15.82	1	20261210T021304Z-b7b14f3df168		
+skip	TestDF40IntegratedProfile	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:252	set DF40_PROFILE to an input for the integrated A/B profile
+pass	TestDF40ManagedBackupSealed	7.49	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF40PrefeatureBinaryManifests	0.07	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF40ReopenReadsLittle	5.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF40SealConcurrent	1.14	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF40SealDamageRefuses	216.09	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF40SealKill	148.33	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF40SealRoundTrip	16.10	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF40SealWriteFault	200.67	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF41PruneNotes	0.23	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF41ReleaseAfterCollection	0.14	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF41ReleaseRules	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF41SharedOpenAfterFormatRaise	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF42Admission	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF42CompileMatchesDecoder	0.33	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF42Flight	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF42KeyIdentity	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF42PrimedAndResidualFrames	452.53	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF42ScanAdmission	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF42ServedReadsExact	0.72	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF42VerifyIgnoresProgramCache	0.29	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF42WindowedShared	25.41	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF43BaseMajorCanceled	30.61	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF43BaseMajorTrialsExact	13.56	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF43OptimizeOutcomeExact	4.83	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF43ProtectedMergeOracle	0.39	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF43ProtectedSetValidatesEveryRoot	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF43RecycledIndexEqualsFresh	0.10	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF43TableAdmission	0.18	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF44HuffmanLengthsComplete	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF44PackCompressorPreparedContext	0.15	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF44PreparedDeflateRoundtrip	8.94	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF44SingleDistanceCode	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF44TranslationAtNativePrices	0.09	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF45ModifiedBuildFallsBack	0.82	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF45PolicyDefaults	0.26	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF45ProducerChangeInvalidates	1.18	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF45ProducerIdentity	15.10	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF45ProducerMutations	65.44	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF45UpgradeKeepsProducerKinds	2.20	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF45ValueAdmission	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF46ColdCarryKill	16.39	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF46ColdCarryRefusesDamage	6.48	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF46ColdCarryTransports	11.49	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF46ColdLayoutDeterministic	1.93	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF46ConsolidationNotSplit	5.98	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF46Families	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF46PackLead	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF46SelectKeep	7.88	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF47CtxCover	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF47KeepRefusedForDeletedBytes	6.38	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF47PlainCarry	0.59	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF47PlainCarryKill	7.58	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF47PlainCarryRefusesDamage	0.12	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF47PresetKeep	0.58	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF47RawCarry	0.25	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF48GateOutOfJournalInputs	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF48MemoBudget	0.54	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF48MemoDamageDetectedWithinRotation	1.11	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF48MemoForgetsPrunedVersions	0.30	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF48MemoMarkMatchesFullScan	5.50	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF49ExplicitAuditCatchesDrift	0.04	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF49GraphConcurrentWrites	0.29	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF49GraphDamageWithinRotation	0.11	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF49GraphLooseChunkCheckedEveryMark	0.05	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF49GraphMatchesFullScan	2.38	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF49GraphRebuildsOnBrokenPremise	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF49GraphSnapshotDelete	0.06	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF49GraphTransientRoots	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF49UsageFollowsFlips	0.16	1	20261210T021304Z-b7b14f3df168		
+skip	TestDF4Confirmation	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:134	requires independently fetched DF4 confirmation releases
+skip	TestDF4DeferredFinalization	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:135	requires pinned DF3 libevent development releases
+pass	TestDF4HindsightOracle	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF4OverlayChargePinnedReader	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF4RangeReuseTracksSignedRevision	0.19	1	20261210T021304Z-b7b14f3df168		
+skip	TestDF4ShiftPanel	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:136	requires the pinned DF3 libevent development releases
+skip	TestDF4TransitionCosts	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:137	requires pinned DF3 libevent development releases
+pass	TestDF4VerifiedTierLimits	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF50AuthorityAndPresence	0.07	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF50ConcurrentPurge	1.48	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF50GuardFallsBack	1.51	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF50PrecisePurgeOnPrune	0.47	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF50ProgramsAcrossPrune	0.56	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF50PurgeFences	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF50PurgePointsKeepUnrelated	0.26	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF50RestoreSharesDigest	0.20	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF50SourceDigest	2.24	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF51EncoderGolden	0.32	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF51StagedTrials	14.30	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF51TrialReuseExact	16.45	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF52HeaderAndIndexDamage	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF52LocatorRunKeepsFormat	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF52MigrationCrashMatrix	2.77	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF52MigrationMixedPacks	0.31	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF52NewStoreWritesFormat2	5.80	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF52OldBuildRefuses	3.40	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF52RemoteStubKeepsFormat	4.95	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF53PredictedTrialsExact	16.30	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF53ProgOpsBounds	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF53ProgramBudget	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF53ProgramReuseExact	4.66	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF53TamperedProgramFallsBack	15.73	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF54ScopedSliceKeepsOtherFamilies	1.32	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF54SweepAfterRemoval	0.49	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF55AbandonedPackStagingRemovedAtOpen	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF55DeepVerifyFaults	238.78	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF55DeepVerifyFewGetsAndExact	45.90	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF55DeepVerifyIndependentOfRemoteCache	6.69	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF55DeepVerifyPayloadColdControl	0.76	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF55DeepVerifyPayloadIndependentOfRemoteCache	0.76	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF55DeepVerifySeedsDiskCache	3.84	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF55DeepVerifyWarmMemoryCache	0.68	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF55ForwardReaderAnyOrder	3.26	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF55MalformedQueryRefused	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF55ManifestReadsReuseDescriptors	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF55ObjectVersionIDRefused	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF55OfflineSealFailureFails	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF55ResourceLimitNotCorruption	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF55ScanBudgetBounded	5.69	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF55ScanWindowFaults	60.57	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF55ScanWindowRecallExactAndFewGets	65.85	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF55ScanWindowSeekAndCancel	4.41	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF55SpaceBallastLifecycle	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF55UnsupportedSubresourcesRefused	0.07	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF56FenceAndMixedStore	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF56ForgedUnitIgnored	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF56FrameWriteFailure	0.04	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF56KillDuringPuts	17.79	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF56OneBarrier	0.78	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF56PanicReleasesSegment	0.06	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF56RedoLostJournal	8.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF56RedoRefusesGap	3.73	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF56RefusesInconsistentJournal	3.31	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF56SealBinding	3.41	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF56SealWaitsForFrames	0.23	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF56SegmentFaults	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF56SharedViewDegraded	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF56SplitReopenSealSyncs	3.92	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF56TornInflightUnit	0.69	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF56UnitCodec	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF57BinaryManifestDifferential	0.05	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF57HMACMatchesCryptoHMAC	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF57ParseAuthorizationHeader	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF57SigV4CanonicalDifferential	0.48	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF57SignatureCaseAndLength	0.01	1	20261210T021304Z-b7b14f3df168		
+skip	TestDF58BoundaryDigest	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:254	DF58_DIGEST unset
+pass	TestDF58ExactBoundaries	3.24	1	20261210T021304Z-b7b14f3df168		
+skip	TestDF58InflightMemory	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:253	DF58_INFLIGHT unset
+pass	TestDF58IngestPaths	0.36	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF58ReaderEdges	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF58ResumeState	0.95	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF59BufClasses	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF59ChunkPathJoin	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF59IngestDigests	0.73	1	20261210T021304Z-b7b14f3df168		
+skip	TestDF59Memory	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:255	DF59_MEMORY unset
+pass	TestDF59PubQuiet	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF59ReadPeerBody	0.04	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF59SegBuffersRecycledAfterCommit	0.35	1	20261210T021304Z-b7b14f3df168		
+skip	TestDF5AuthenticConfirmation	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:138	requires the independently fetched DF5 archives
+pass	TestDF5DiscoveryMatchesBruteClosure	0.42	1	20261210T021304Z-b7b14f3df168		
+skip	TestDF5DiscoveryScale	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:139	set ZEROS3_DF5_SCALE=1 for native metadata scale
+pass	TestDF5IncumbentCompiledRepair	1.31	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF5MetadataLastControl	1.05	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF5ScopedCompiledRepair	1.49	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF5ScopedMultiBaseSnapshot	0.32	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF5ScopedRepairProcessCuts	1.48	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF5ScopedStreamRefusesInvalidBody	0.14	1	20261210T021304Z-b7b14f3df168		
+skip	TestDF60Memory	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:256	DF60_MEMORY unset
+pass	TestDF60PipelineKnownSpans	1.62	1	20261210T021304Z-b7b14f3df168		
+skip	TestDF61CostMap	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:257	set ZEROS3_DF61_CORPUS
+pass	TestDF61MixedSegmentsAndUpgrade	0.34	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF61SegmentFormat2	0.39	1	20261210T021304Z-b7b14f3df168		
+skip	TestDF62CostMap	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:258	set ZEROS3_DF62_COSTMAP=1
+pass	TestDF62IndexParsers	0.01	1	20261210T021304Z-b7b14f3df168		
+skip	TestDF62Native	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:259	set ZEROS3_DF62_STORE
+pass	TestDF63GroupLocRecs	1.83	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF63LocatorRunTruncatedUnderMapping	0.24	1	20261210T021304Z-b7b14f3df168		
+skip	TestDF63Native	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:260	set ZEROS3_DF63_STORE
+skip	TestDF64Cold	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:261	set ZEROS3_DF64_COLD
+skip	TestDF64Cumulative	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:262	set ZEROS3_DF64_CUM
+pass	TestDF64HandlesBounded	0.20	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF64SpanDescriptor	0.30	1	20261210T021304Z-b7b14f3df168		
+skip	TestDF6AnchoredWireCandidates	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:140	requires DF6 development package archives
+skip	TestDF6DevelopmentHistories	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:141	requires pinned DF6 package archives
+skip	TestDF6IndependentHistories	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:142	requires independent DF6 package archives
+skip	TestDF6ModeledUnitChunking	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:143	requires DF6 development package archives
+skip	TestDF6NativeParsePanel	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:144	requires DF6 development package archives
+skip	TestDF6NormalizedDecisionResiduals	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:145	requires DF6 development package archives
+skip	TestDF6ProjectedAuthority	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:146	requires DF6 development package archives
+skip	TestDF6ProjectedEntropyRefusal	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:147	requires a pinned DF6 development archive
+skip	TestDF6ProjectedOldReader	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:148	requires DF6 development files and the before-DF6 reader
+skip	TestDF6ProjectedOptimizerEligibility	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:149	requires DF6 development archive pins
+skip	TestDF6RepackPairFrontier	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:150	requires DF6 development package archives
+skip	TestDF6UnwrappedProjectionControl	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:151	requires DF6 development package archives
+pass	TestDF6WindowProjectionBounds	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF7CompactNumericSlots	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF7CompactedNumericRetainsImportanceMatrix	2.67	1	20261210T021304Z-b7b14f3df168		
+skip	TestDF7CompactedOldReader	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:152	requires DF7 development samples and the previous single-file reader
+pass	TestDF7DetachedNumericPublication	0.16	1	20261210T021304Z-b7b14f3df168		
+skip	TestDF7DevelopmentClosure	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:153	requires the pinned DF7 development samples
+skip	TestDF7DevelopmentControls	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:154	requires the pinned DF7 development sample set
+skip	TestDF7DevelopmentNumericLanes	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:155	requires the pinned DF7 development samples
+pass	TestDF7ExactCoarsePlanes	0.50	1	20261210T021304Z-b7b14f3df168		
+skip	TestDF7IndependentHistories	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:156	requires frozen DF7 confirmation samples
+pass	TestDF8CatalogRejectsMalformedRecords	0.00	1	20261210T021304Z-b7b14f3df168		
+skip	TestDF8CrossBlockSensitivity	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:157	requires pinned DF8 inputs
+skip	TestDF8DetachedTapeDevelopment	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:158	requires pinned DF8 input
+skip	TestDF8DetachedTapeExactTransfer	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:159	requires pinned Lua archives
+skip	TestDF8DevelopmentCatalog	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:160	requires pinned curl and Lua archives
+skip	TestDF8DevelopmentCharacterization	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:161	requires pinned curl and Lua archives
+skip	TestDF8DevelopmentClosureCut	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:162	requires pinned curl and Lua archives
+skip	TestDF8DevelopmentDistanceConditioning	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:163	requires pinned curl and Lua archives
+skip	TestDF8DevelopmentNativeControls	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:164	requires pinned curl and Lua archives
+pass	TestDF8ExactTokenFactoring	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF8FixedClosureCut	0.01	1	20261210T021304Z-b7b14f3df168		
+skip	TestDF8FrozenConfirmation	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:165	requires independently pinned DF8 confirmation inputs
+skip	TestDF8NativeDetachedCompilerEquivalence	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:166	requires pinned DF8 development fixtures
+skip	TestDF8NativeDetachedLimits	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:167	requires the pinned M4 boundary control
+skip	TestDF8NativeDetachedReserve	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:168	requires independently pinned DF8 reserve
+skip	TestDF8PriorBytePhrasesConfirmation	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:169	requires pinned DF8 input
+skip	TestDF8PriorBytePhrasesDevelopment	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:170	requires pinned DF8 input
+skip	TestDF8ReserveConfirmation	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:171	requires independently pinned DF8 confirmation inputs
+skip	TestDF9BoundedPublication	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:172	requires pinned tzdata releases
+pass	TestDF9CatalogPageDiagnostics	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestDF9ClosureExhaustive	0.03	1	20261210T021304Z-b7b14f3df168		
+skip	TestDF9IsolatedReadHeap	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:173	requires pinned GNU libiconv history
+skip	TestDF9PageAwareConfirmation	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:174	requires pinned DF9 confirmation inputs
+skip	TestDF9PageAwareDevelopment	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:175	requires pinned DF9 development inputs
+skip	TestDF9PerTargetParseFallback	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:176	requires pinned tzdata and M4 bounds fixture
+skip	TestDF9SelectedClosureTransfer	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:177	requires pinned tzdata releases
+pass	TestDF9SharedPageRebate	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestDFSatChannelAdmissionCancellation	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestDFSatFlightCancellationAndCapacity	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestDFSatReplayContextBeforeFetch	0.00	1	20261210T021304Z-b7b14f3df168		
+skip	TestDFSatSigned	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:178	set ZEROS3_SAT_FAMILY for a saturation experiment
+pass	TestDFSatSignedScopeAndCorruption	0.14	1	20261210T021304Z-b7b14f3df168		
+pass	TestDedup_EditedObjectReuseBeatsFixedSizeChunking	0.51	1	20261210T021304Z-b7b14f3df168		
+pass	TestDedup_IdenticalObjectReuseAcrossBuckets	0.42	1	20261210T021304Z-b7b14f3df168		
+pass	TestDedup_IdenticalObjectReuseAcrossKeys	1.23	1	20261210T021304Z-b7b14f3df168		
+pass	TestDeleteBucket_EmptySucceeds	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestDeleteBucket_MissingIsNoSuchBucket	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestDeleteBucket_NonEmptyFails	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestDeleteBucket_SurvivesRestartAndRecreate	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestDeleteObject_ExistingThenMissingIdempotent	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestDeleteObject_MissingBucketErrors	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestDeleteObject_SharedChunksRemainReadableThroughAnotherObject	0.08	1	20261210T021304Z-b7b14f3df168		
+pass	TestDeleteObject_SurvivesRestart	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestDeleteObjects_BucketVersionAndBounds	0.07	1	20261210T021304Z-b7b14f3df168		
+pass	TestDeleteObjects_HistoryPruneGC	0.05	1	20261210T021304Z-b7b14f3df168		
+pass	TestDeleteObjects_Table	1.32	1	20261210T021304Z-b7b14f3df168		
+pass	TestDiff_CLI_SameServer_EndToEnd	0.04	1	20261210T021304Z-b7b14f3df168		
+pass	TestDirSync_AggregateStatsExactMatchSumOfPerFileStats	0.13	1	20261210T021304Z-b7b14f3df168		
+pass	TestDirSync_DeterministicOrdering	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestDirSync_DuplicateLookingPathsRemainDistinct	0.04	1	20261210T021304Z-b7b14f3df168		
+pass	TestDirSync_EmptyDirectory	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestDirSync_ExistingIdenticalRemoteFile	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestDirSync_FileDisappearsBeforeBeingProcessed	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestDirSync_HiddenDotPrefixedFiles	0.04	1	20261210T021304Z-b7b14f3df168		
+pass	TestDirSync_LocalDeletionDoesNotDeleteRemoteObject	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestDirSync_NestedDirectories	0.06	1	20261210T021304Z-b7b14f3df168		
+pass	TestDirSync_NewlyAddedFileAfterInitialSync	0.04	1	20261210T021304Z-b7b14f3df168		
+pass	TestDirSync_OneFile	0.04	1	20261210T021304Z-b7b14f3df168		
+pass	TestDirSync_OneModifiedFileAmongMany	0.05	1	20261210T021304Z-b7b14f3df168		
+pass	TestDirSync_PartialFailureMultipleFailureModesSuccessfulSiblingsRetained	0.04	1	20261210T021304Z-b7b14f3df168		
+pass	TestDirSync_PrefixNormalization	0.05	1	20261210T021304Z-b7b14f3df168		
+pass	TestDirSync_PrintSummaryFormat	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestDirSync_RemoteConflictForOneFileOthersSucceed	0.05	1	20261210T021304Z-b7b14f3df168		
+pass	TestDirSync_ResultOKReflectsFailureCount	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestDirSync_ResumeAfterPartialPriorUploadOfOneFile	0.08	1	20261210T021304Z-b7b14f3df168		
+pass	TestDirSync_SameBasenameInDifferentDirectories	0.07	1	20261210T021304Z-b7b14f3df168		
+pass	TestDirSync_ServerRestart	0.04	1	20261210T021304Z-b7b14f3df168		
+pass	TestDirSync_SourcePathTrailingSeparator	0.05	1	20261210T021304Z-b7b14f3df168		
+pass	TestDirSync_SpacesInPaths	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestDirSync_SpecialFileSkipped	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestDirSync_SymlinkSkippedNotFollowed	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestDirSync_UnicodePaths	0.04	1	20261210T021304Z-b7b14f3df168		
+pass	TestDirectPackLife_AbortedMultipartLeavesGCableDeadPacks	0.42	1	20261210T021304Z-b7b14f3df168		
+pass	TestDirectPackLife_BodyReadFailureCleansStagingKeepsPublishedPacks	1.36	1	20261210T021304Z-b7b14f3df168		
+pass	TestDirectPackLife_CrashMatrixConverges	2.23	1	20261210T021304Z-b7b14f3df168		
+pass	TestDirectPackLife_RealProcessKillAfterFirstPackBeforeRoot	5.98	1	20261210T021304Z-b7b14f3df168		
+pass	TestDirectPackLife_RepackCompressesRawDirectPacksPreservingOrder	0.16	1	20261210T021304Z-b7b14f3df168		
+pass	TestDirectPackLife_RequestFailuresPublishNoObjectAndOrphansAreGCSafe	0.69	1	20261210T021304Z-b7b14f3df168		
+pass	TestDirectPackLife_TierRebalanceBundlesAndLogicalHistoryUnchanged	0.54	1	20261210T021304Z-b7b14f3df168		
+pass	TestDirectPack_AWSChunkedUsesDecodedSize	0.40	1	20261210T021304Z-b7b14f3df168		
+pass	TestDirectPack_AdaptiveCompressionOptionStillValidPackV1	0.07	1	20261210T021304Z-b7b14f3df168		
+pass	TestDirectPack_BuilderAbortRemovesStaging	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestDirectPack_BuilderEmitsSpecPackBytes	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestDirectPack_ConcurrentPutsAndIdenticalDuplicates	3.77	1	20261210T021304Z-b7b14f3df168		
+pass	TestDirectPack_ExistingCopiesInAnyTierAreReused	0.68	1	20261210T021304Z-b7b14f3df168		
+pass	TestDirectPack_IdenticalAndShiftedUploadsWriteNoPayload	0.20	1	20261210T021304Z-b7b14f3df168		
+pass	TestDirectPack_ManyPublishedPacksKeepLocatorBounded	2.73	1	20261210T021304Z-b7b14f3df168		
+pass	TestDirectPack_MultipartPartsAndCompleteAreCanonical	1.86	1	20261210T021304Z-b7b14f3df168		
+pass	TestDirectPack_MultiplePacksAndPackSizes	0.16	1	20261210T021304Z-b7b14f3df168		
+pass	TestDirectPack_RecordOrderFollowsObjectAndRepeatsWriteOnce	0.12	1	20261210T021304Z-b7b14f3df168		
+pass	TestDirectPack_SelectionByKnownSize	0.63	1	20261210T021304Z-b7b14f3df168		
+pass	TestDirectPack_SinkRepeatedDigestWrittenOnce	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestDirectPack_TailBelowMinimumStaysLoose	0.10	1	20261210T021304Z-b7b14f3df168		
+pass	TestDryRun_CLI_SingleObject_EndToEnd	0.09	1	20261210T021304Z-b7b14f3df168		
+pass	TestDryRun_PredictionMatchesActualExecution	1.11	1	20261210T021304Z-b7b14f3df168		
+pass	TestDryRun_PredictionMatchesActualExecution_Recursive	0.09	1	20261210T021304Z-b7b14f3df168		
+pass	TestDryRun_ReadOnly_FullStoreFingerprintUnchanged	0.08	1	20261210T021304Z-b7b14f3df168		
+pass	TestDryRun_Recursive_EmptyPrefix	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestDryRun_Recursive_PartialConflicts	0.04	1	20261210T021304Z-b7b14f3df168		
+pass	TestDryRun_Recursive_SeveralObjectsAndCrossObjectReuse	0.14	1	20261210T021304Z-b7b14f3df168		
+pass	TestDryRun_SingleObject_AllChunksMissing	0.49	1	20261210T021304Z-b7b14f3df168		
+pass	TestDryRun_SingleObject_AllChunksPresent_AlreadyEquivalent	0.16	1	20261210T021304Z-b7b14f3df168		
+pass	TestDryRun_SingleObject_DestinationConflict	0.11	1	20261210T021304Z-b7b14f3df168		
+pass	TestDryRun_SingleObject_DuplicateChunkReferences	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestDryRun_SingleObject_EmptyObject	0.09	1	20261210T021304Z-b7b14f3df168		
+pass	TestDryRun_SingleObject_PartialOverlap_ExactAccounting	0.08	1	20261210T021304Z-b7b14f3df168		
+pass	TestDryRun_SingleObject_WeirdKeys	0.11	1	20261210T021304Z-b7b14f3df168		
+pass	TestE2E_BinaryObject	0.45	1	20261210T021304Z-b7b14f3df168		
+pass	TestE2E_FailedPutNeverVisible	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestE2E_FullLifecycle	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestE2E_OverwriteThenRestart	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestE2E_ZeroByteObject	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestEnvCredentials_Inspect_ExplicitFlagOverridesWrongEnv	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestEnvCredentials_Inspect_UsesEnvWhenFlagsOmitted	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestEnvCredentials_Presign_UsesEnvWhenFlagsOmitted	0.06	1	20261210T021304Z-b7b14f3df168		
+pass	TestEnvCredentials_Replicate_FromToFlagsNeverFallBackToEnv_RealProcess	0.09	1	20261210T021304Z-b7b14f3df168		
+pass	TestEnvCredentials_Replicate_RegionFromEnvButFromToNeverFallBack	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestEnvCredentials_Serve_AuthenticatesFromEnv	0.06	1	20261210T021304Z-b7b14f3df168		
+pass	TestEnvOverride_DefaultWhenBothAbsent	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestEnvOverride_EmptyEnvIsASetOverride	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestEnvOverride_EnvUsedWhenFlagAbsent	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestEnvOverride_FlagExplicitWinsOverEnv	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestEnvOverride_RegionDefaultWhenBothAbsent	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestEnvOverride_UnsetEnvNeverOverridesExplicitFlagEitherWay	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestEnvOverride_UsageStringNeverContainsEnvValue	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestF12CloseReleasesRemoteClient	14.67	1	20261210T021304Z-b7b14f3df168		
+pass	TestF12PriceMemoPlansIdentical	17.10	1	20261210T021304Z-b7b14f3df168		
+pass	TestF12RemoteDiskCacheHandleBound	1.51	1	20261210T021304Z-b7b14f3df168		
+pass	TestF12ScopedSliceReusesPrices	9.70	1	20261210T021304Z-b7b14f3df168		
+pass	TestF14RemoteCollectLostStub	7.13	1	20261210T021304Z-b7b14f3df168		
+pass	TestF15DictWindowPool	0.31	1	20261210T021304Z-b7b14f3df168		
+pass	TestF7FeatureFloorTransientRead	10.31	1	20261210T021304Z-b7b14f3df168		
+pass	TestF8RemoteCollectFailsClosed	13.45	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB01CleanJournalReopensUnchanged	0.07	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB01ConflictingCheckpoint	0.64	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB01FaultSeams	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB01FlipSweep	13.14	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB01InspectReportsEvidence	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB01PartialMultiframeGroup	0.08	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB01RDegradedViews	1.21	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB01RDesignBMatrix	0.09	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB01RDesignBWriter	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB01RHelperProcess	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB01RInspect	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB01RInterruptedGroupMatrix	0.87	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB01RKill	5.31	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB01RKillHelper	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB01RKillWithoutWatermark	0.03	1	20261210T021304Z-b7b14f3df168		
+skip	TestFB01RMeasure	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:179	set FB01R_MEASURE=1 to measure
+skip	TestFB01RMeasureHelper	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:180	helper process
+pass	TestFB01RTailDiscardInterrupted	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB01RWatermarkEncoding	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB01RWatermarkLifecycle	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB01RWatermarkWriteFailure	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB01RWithoutWatermark	0.07	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB01RX14Engine	13.67	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB01ReproF4JNL01	0.83	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB01ReproF6JNL01	0.07	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB01ReproFlipAfterCheckpoint	0.09	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB01SalvageNeedsOfflineStore	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB01SharedOpenDuringWrites	3.12	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB01WriterRollback	0.12	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB01X14Engine	13.13	1	20261210T021304Z-b7b14f3df168		
+skip	TestFB02SnapshotProfile	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:181	set FB02_PROFILE='mode=fresh|session n=N case=ok|deleted|corrupt|describe|heap'
+pass	TestFB02_AuthorityImportRetryWritesNoManifest	0.73	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB02_BulkRequiresSignedPayload	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB02_CRC64NVMEMatchesBitwiseReference	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB02_ChecksumCheckValues	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB02_ChecksumHeaderRules	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB02_CommitIfUnchanged	0.24	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB02_ConcurrentIfUnchangedCommits	0.11	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB02_CreateOnlyRefusesETagEqualContentDifferent	0.18	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB02_DeleteObjectsBodyChecksum	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB02_FaultIfUnchangedCommit	2.25	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB02_FaultPartRecordAtCap	2.56	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB02_HeaderChecksumMatrix	1.22	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB02_IfUnchangedCrashCuts	0.28	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB02_LargePartsHTTP	138.86	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB02_MultipartChecksums	9.86	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB02_MultipartOriginEquivalence	0.80	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB02_NamespaceRerunWritesNothing	1.09	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB02_PartRecordBoundary	0.53	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB02_PeerResponsesAreBounded	0.08	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB02_ReplicateEquivalenceCases	3.04	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB02_SnapshotDescribeAndRestoreEquivalence	0.86	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB02_SnapshotSessionBounds	0.09	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB02_SnapshotSessionCorruptDescriptor	0.05	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB02_SnapshotSessionCost	1.90	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB02_SnapshotSessionDeletedMidRestore	0.21	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB02_SnapshotSessionDescribeEqualsFresh	0.33	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB02_SnapshotSessionMissingManifest	0.04	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB02_SnapshotSessionOldServer	0.17	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB02_SnapshotSessionRestoreDecodesOnce	0.32	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB02_TrailerAWSDocumentationVector	0.04	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB02_TrailerModes	2.83	1	20261210T021304Z-b7b14f3df168		
+skip	TestFB03Scale_Get	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:182	set FB03_GET
+skip	TestFB03Scale_Growth	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:183	set FB03_GROWTH
+skip	TestFB03Scale_Lookup	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:184	set FB03_LOOKUP to a comma-separated list of record counts
+skip	TestFB03Scale_MergeCost	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:185	set FB03_MERGE
+skip	TestFB03Scale_Open	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:186	set FB03_OPEN_DIR and FB03_N
+skip	TestFB03Scale_Retire	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:187	set FB03_RETIRE
+pass	TestFB03_CasStatCost	0.56	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB03_ConcurrentSinksLinearizable	1.94	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB03_IdleRecheckHorizon	1.13	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB03_IdleStoreRunsNoMark	1.84	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB03_LocBackgroundMerge	3.11	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB03_LocForcedCollision	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB03_LocMergeLinear	0.20	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB03_LocMergeModel	48.96	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB03_LocMergeSegments	0.56	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB03_LocOpenAllocs	0.04	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB03_LocOpenEquivalence	0.26	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB03_LocPlanQuietPurge	0.08	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB03_MaintAuthorityDamageIsReference	1.99	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB03_MaintCrashDuringIsolatedPass	2.35	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB03_MaintIsolatesCorruptRecord	0.35	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB03_MaintModel	2.21	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB03_MaintProceedsAroundMissingLeaf	0.52	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB03_PackFDCacheConcurrent	0.07	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB03_PackFDCacheRetirement	0.15	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB03_PackFDCacheSealAndMove	0.05	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB03_PackFDCacheUnit	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB03_PresenceWaitsForPublication	0.28	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB03_RetiredPackIsAbsent	0.30	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB03_SegmentDedupAgainstLooseChunks	2.11	1	20261210T021304Z-b7b14f3df168		
+skip	TestFB04Bench_ReadTailUnderMutations	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:188	set ZEROS3_FB04_BENCH=1
+pass	TestFB04ConcurrentRootLinearizability	0.13	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB04DeleteGroupPublication	0.46	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB04DeleteGroupSyncError	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB04SerialMutationSyncLeavesReadersUnlocked	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB04X_FaultMatrix	1.90	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB04X_LinearizableMixedHistories	0.34	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB04X_NoJournalFsyncUnderStoreMu	0.31	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB04_DeleteObjectsSyncCount	0.41	1	20261210T021304Z-b7b14f3df168		
+skip	TestFB05MixedCorpusDebt	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:189	set ZEROS3_FB05_MIXED_CORPUS to the C14 corpus directory
+pass	TestFB05MultipartExpiryScopeAndRetry	0.04	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB05RawCompressionAdmission	0.16	1	20261210T021304Z-b7b14f3df168		
+skip	TestFB05ReplayX9	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:190	set ZEROS3_FB05_X9_CORPUS to the verified X9 versioned series
+pass	TestFB05RewriteBudgetRetiresDeadSeparately	0.15	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB05StageCheckpointCancelsLargePack	0.01	1	20261210T021304Z-b7b14f3df168		
+skip	TestFB06DedupIngest	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:191	set ZEROS3_FB06_INGEST=1 for paired native ingest timings
+pass	TestFB06GenerationCannotResurrectRetiredPacks	0.30	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB06GenerationPublishCut	0.21	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB06GenerationRoundTripAndFallback	0.14	1	20261210T021304Z-b7b14f3df168		
+skip	TestFB06ScaleOpen	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:192	set ZEROS3_FB06_SCALE to the generated record count
+pass	TestFB06TagLevelCollisionAndReadFailure	0.85	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB07PhysicalRepairPublicationCut	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB07PhysicalRepairRecode	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB07ScrubPhysicalDamageAndResume	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB07SealedRawCarry	0.06	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB07TargetedPhysicalRepair	0.05	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB08NativeControlSignedAndBounded	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB08NativeNamespaceThousandObjects	70.55	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB08NativeNegotiationFallsBackToOldPeer	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB08NativeResumeWaitsForMatchingStream	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB08NativeStreamKeepsVerifiedPrefix	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB08NativeStreamRejectsMalformedFrames	0.04	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB08NativeWireSelection	4.84	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB09BinaryManifestGolden	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB09LegacyCopy	0.34	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB09LegacyCopyRefusesHistory	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB09MetadataBranchGolden	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB09MetadataLeafGolden	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB09MetadataPageCanonicalOrderAndLimit	0.02	1	20261210T021304Z-b7b14f3df168		
+skip	TestFB09MetadataPageScale	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:193	set ZEROS3_TEST_METADATA_SCALE=1 for generated metadata scaling
+pass	TestFB09MetadataPagesMatchCheckpoint	0.04	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB09MixedManifestsAndBundle	0.36	1	20261210T021304Z-b7b14f3df168		
+skip	TestFB10JournalBinCutWorker	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:194	standalone process-cut worker
+pass	TestFB10JournalBinGolden	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB10JournalBinProcessCuts	0.10	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB10JournalBinUpgradeReplay	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB10JournalCursorAndBenignX14	0.27	1	20261210T021304Z-b7b14f3df168		
+skip	TestFB10JournalSignedMixed	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:195	set FB10_SIGNED_ARCHIVE to the pinned C19 urllib3 archive
+pass	TestFB10MultipartCopyProvenance	0.74	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB10MultipartFrontierExact	0.69	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB10MultipartReplacedPredecessorUsesReader	0.53	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB10MultipartVerifiedManifestGolden	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB10PartPageGoldens	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB10PartPageMultipleLeaves	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB10PartPageReplayAndReconciliation	1.23	1	20261210T021304Z-b7b14f3df168		
+skip	TestFB10PartPagesScale	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:196	set ZEROS3_TEST_PARTS_SCALE=1 for the 10,000-part comparison
+pass	TestFB10PublishExactlyOnce	0.04	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB11BundlePreservesBinaryProvenanceMarker	0.04	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB11DeltaChangesOnly	1.21	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB11DeltaMetadataScalesWithChanges	0.44	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB11SnapshotDeltaGolden	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB11SnapshotPageIndexGolden	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB11SnapshotPageSweepRandomized	0.27	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB11SnapshotPagesAndPortableCompatibility	0.58	1	20261210T021304Z-b7b14f3df168		
+skip	TestFB11SnapshotPagesPhysicalScale	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:197	set ZEROS3_TEST_SNAPSHOT_PAGES_SCALE=1 for generated one-million-entry metadata
+skip	TestFB12ExportRecordCorpora	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:198	set ZEROS3_FB12_INPUTS and ZEROS3_FB12_RECORDS to export native record corpora
+skip	TestFB12NativeDeltaMatcherMatrix	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:199	set FB12 delta inputs and program output for the native comparison
+pass	TestFB12SharedWindowConfiguration	0.00	1	20261210T021304Z-b7b14f3df168		
+skip	TestFB12StructuralAllocation	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:200	set ZEROS3_FB12_STRUCTURED to the C14 final corpus
+pass	TestFB12WindowedDryAllocationMatchesPublication	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB13FrozenCDCControl	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB13LocalizedRebaseRecovery	2.41	1	20261210T021304Z-b7b14f3df168		
+skip	TestFB13NativeChunkEconomics	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:201	set ZEROS3_FB13_SERIES to the fixture manifest
+skip	TestFB13X9RetentionReplay	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:202	set ZEROS3_FB13_X9 to the eight archived tree revisions
+skip	TestFB14ChunkDeltaDepth	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:203	set ZEROS3_FB14_SERIES to the fixture manifest
+skip	TestFB14ChunkDeltaPanel	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:204	set ZEROS3_FB14_SERIES to the fixture manifest
+skip	TestFB14NativeOptimizedBaselines	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:205	set ZEROS3_FB14_SERIES to the fixture manifest
+pass	TestFB14PatchBounds	0.01	1	20261210T021304Z-b7b14f3df168		
+skip	TestFB14WindowedMigrationControl	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:206	set ZEROS3_FB14_SERIES to the fixture manifest
+pass	TestFB15CheckedJournalSuffix	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB15ExactCandidateModel	0.02	1	20261210T021304Z-b7b14f3df168		
+skip	TestFB15GeneratedMarkScale	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:207	set ZEROS3_FB15_SCALE to between 1M and 25M roots
+skip	TestFB15NativeJournalTrace	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:208	set ZEROS3_FB15_X9 to the X9 tree-series directory
+skip	TestFB15ReconstructedX10Trace	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:209	set ZEROS3_FB15_X10 to the F6 corpus and ZEROS3_FB15_TOOLS to regenerated toolchain archives
+skip	TestFB16ActualOlderPeer	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:210	set ZEROS3_TEST_PRE_FB16 to the verified pre-projection binary
+pass	TestFB16IntegratedSignedProjectionScoreboard	40.60	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB16ProjectionRandomized	0.33	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB16ProjectionShortHintCollision	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestFB16ProjectionTransportTamperAndOldPeer	0.05	1	20261210T021304Z-b7b14f3df168		
+skip	TestFB16ProjectionWireScale	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:211	set ZEROS3_FB16_SCALE=1000000
+pass	TestFB16SignedProjectionReplication	0.09	1	20261210T021304Z-b7b14f3df168		
+pass	TestFBJ2GroupedCheckpointAheadRefuses	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestFBJ2GroupedDamageRefuses	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestFBJ2GroupedFeatureGate	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestFBJ2GroupedGolden	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestFBJ2GroupedReplay	0.08	1	20261210T021304Z-b7b14f3df168		
+pass	TestFBJ2GroupedSyncFailure	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestFBJ2IncompleteWatermarkEvidence	0.08	1	20261210T021304Z-b7b14f3df168		
+skip	TestFBJ2JournalMicro	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:212	opt-in paired microbenchmark
+pass	TestFBJ2PrototypeRecovery	0.02	1	20261210T021304Z-b7b14f3df168		
+skip	TestFBJ2SignedEngine	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:213	set FBJ2_ARCHIVE to a pinned C19 gzip input
+pass	TestFetchRepairChunk_AuthFailureRejected	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestFetchRepairChunk_MalformedDigestRejected	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestFetchRepairChunk_OversizedResponseRejected	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestFetchRepairChunk_PeerHasChunkSucceeds	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestFetchRepairChunk_PeerMissingChunkFailsClearly	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestFetchRepairChunk_TruncatedBytesRejected	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestFetchRepairChunk_WrongBytesRejectedBeforePublication	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestFirstTransferError_FallsBackToCancellationWhenNoGenuineError	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestFirstTransferError_LowestIndexGenuineErrorWins	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestFirstTransferError_NoErrorsReturnsNil	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestFixtureImageEqualsBuildingInPlace	0.06	1	20261210T021304Z-b7b14f3df168		
+pass	TestForkNamespacesOverlap_BothWholeBucketOverlaps	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestForkNamespacesOverlap_DeeplyNestedSiblingsDoNotOverlap	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestForkNamespacesOverlap_DestNestedInsideSource	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestForkNamespacesOverlap_EqualPrefixesOverlap	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestForkNamespacesOverlap_SharedStringPrefixDifferentBoundaryDoesNotOverlap	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestForkNamespacesOverlap_SiblingPrefixesDoNotOverlap	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestForkNamespacesOverlap_SourceNestedInsideDest	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestForkNamespacesOverlap_WholeBucketDestAlwaysOverlaps	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestForkNamespacesOverlap_WholeBucketSourceAlwaysOverlaps	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestFork_DeepVerifyGreenAfterFork	0.08	1	20261210T021304Z-b7b14f3df168		
+pass	TestFork_DestinationConflictOneObjectFailsOthersSucceed	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestFork_DestinationDeletedAfterFork_SourceSurvives	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestFork_DestinationEditedAfterFork_SourceUnchanged_OnlyNewChunksAdded	0.18	1	20261210T021304Z-b7b14f3df168		
+pass	TestFork_DestinationKeyCreatedConcurrentlyDuringOperationIsNotOverwritten	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestFork_DestinationOnlyObjectSurvives	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestFork_ETagContentEqualityAndIndependentLastModified	0.05	1	20261210T021304Z-b7b14f3df168		
+pass	TestFork_EmptySourceNamespace	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestFork_GCPreservesBothNamespacesAfterDivergence	0.11	1	20261210T021304Z-b7b14f3df168		
+pass	TestFork_LargeMultiChunkObject_ZeroPayload	0.85	1	20261210T021304Z-b7b14f3df168		
+pass	TestFork_MetadataAndContentTypePreserved	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestFork_OneObject_ZeroPayload	0.06	1	20261210T021304Z-b7b14f3df168		
+pass	TestFork_PaginationBoundary_1500Objects	3.95	1	20261210T021304Z-b7b14f3df168		
+pass	TestFork_PrefixToPrefix_SameBucketNonOverlapping	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestFork_RepairComposesAcrossSharedCorruptChunk	0.08	1	20261210T021304Z-b7b14f3df168		
+pass	TestFork_SeveralObjectsSharingChunks_ZeroPayload	0.14	1	20261210T021304Z-b7b14f3df168		
+pass	TestFork_SourceDeletedAfterFork_DestinationSurvives	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestFork_SourceEditedAfterFork_DestinationUnchanged	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestFork_SourceObjectChangesAfterListingBeforeFetch_ForksOneCleanRevisionNotMixed	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestFork_SourceObjectDisappearsBetweenListingAndFetch_ReportsFailureContinues	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestFork_UnrelatedObjects_ZeroPayload	0.14	1	20261210T021304Z-b7b14f3df168		
+pass	TestFork_WeirdKeysUnicodePercentHashQuestionSpacesRepeatedSlashesPreserved	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestFork_WholeBucketToWholeBucket_DifferentBuckets	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestGC_AbortedMultipartBecomesCollectible	0.16	1	20261210T021304Z-b7b14f3df168		
+pass	TestGC_AdversarialMatrix_K1toK5	0.55	1	20261210T021304Z-b7b14f3df168		
+pass	TestGC_DryRunDeletesNothing	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestGC_ExclusivityRefusesWhileStoreInUse	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestGC_InterruptedSweep_K6	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestGC_MissingLiveChunkKeepsLiveData_K7	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestGC_MultipartSurvivesGC_ThenCompletes	1.06	1	20261210T021304Z-b7b14f3df168		
+skip	TestGF0NativeBaseline	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:214	set ZEROS3_GF0_CORPUS to the pinned corpus manifest
+skip	TestGF1NativeCatalog	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:215	set ZEROS3_GF0_CORPUS to the pinned corpus manifest
+skip	TestGF1PhysicalCompiledSelection	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:216	set ZEROS3_GF0_CORPUS to the pinned corpus manifest
+pass	TestGF1SharedClosureOracle	0.00	1	20261210T021304Z-b7b14f3df168		
+skip	TestGF2BudgetedOverlay	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:217	set ZEROS3_GF0_CORPUS to the pinned corpus manifest
+pass	TestGF2FastWitness	0.16	1	20261210T021304Z-b7b14f3df168		
+pass	TestGF2NativeAuthority	0.33	1	20261210T021304Z-b7b14f3df168		
+skip	TestGF2NativeAuthorityPanel	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:218	set ZEROS3_GF0_CORPUS to the pinned corpus manifest
+pass	TestGF2NativeCrashBoundaries	0.56	1	20261210T021304Z-b7b14f3df168		
+skip	TestGF2NativePatchPanel	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:219	set ZEROS3_GF0_CORPUS to the pinned corpus manifest
+pass	TestGF2ShiftedProgram	0.01	1	20261210T021304Z-b7b14f3df168		
+skip	TestGF2WitnessPanel	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:220	set ZEROS3_GF0_CORPUS to the pinned corpus manifest
+pass	TestGF3NativeDiscoveryOracle	9.61	1	20261210T021304Z-b7b14f3df168		
+skip	TestGF3NativePhrasePanel	3.97	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:221	set ZEROS3_GF0_CORPUS to the pinned corpus manifest
+skip	TestGF3SmallBankSweep	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:222	set ZEROS3_GF0_CORPUS to the pinned corpus manifest
+skip	TestGF4NativePolicyReplay	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:223	set ZEROS3_GF0_CORPUS to the pinned corpus manifest
+pass	TestGF4OfflineOptimality	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestGF4WorkloadReplay	0.02	1	20261210T021304Z-b7b14f3df168		
+skip	TestGF5CheckpointIncumbent	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:224	set ZEROS3_GF5_FIXTURES to pinned public checkpoints
+skip	TestGF5CheckpointPanel	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:225	set ZEROS3_GF5_FIXTURES to pinned public checkpoints
+pass	TestGF5LayoutAndDTypeControls	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestGF5TensorResiduals	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestGF6ShapedSignedNegotiation	12.33	1	20261210T021304Z-b7b14f3df168		
+pass	TestGF6SignedNegotiation	2.72	1	20261210T021304Z-b7b14f3df168		
+skip	TestGF7NativeTranslationPanel	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:226	set ZEROS3_GF0_CORPUS to the pinned corpus manifest
+pass	TestGF7PublicationCuts	0.20	1	20261210T021304Z-b7b14f3df168		
+skip	TestGF7SignedAuthorityPanel	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:227	set ZEROS3_GF0_CORPUS to the pinned corpus manifest
+pass	TestGF7TranslatedAuthority	0.14	1	20261210T021304Z-b7b14f3df168		
+pass	TestGF7TranslatedControl	0.06	1	20261210T021304Z-b7b14f3df168		
+pass	TestGF8BitPatchBoundaries	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestGF8CompiledSnapshotRepair	0.36	1	20261210T021304Z-b7b14f3df168		
+skip	TestGF8SignedMixed	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:228	set ZEROS3_GF0_CORPUS to the pinned corpus manifest
+pass	TestGetBucketLocation	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestGetObject_MetadataAndContentTypeRoundTrip	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestHardBrotliConcurrentEncodersAreIndependent	0.57	1	20261210T021304Z-b7b14f3df168		
+pass	TestHardBrotliMatchesPinnedProducerOutput	27.23	1	20261210T021304Z-b7b14f3df168		
+pass	TestHardBrotliStreamingProducers	10.60	1	20261210T021304Z-b7b14f3df168		
+pass	TestHardLZ4MatchesPinnedProducerOutput	0.36	1	20261210T021304Z-b7b14f3df168		
+pass	TestHeadBucket_PresentMissing	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestHeadObject_HeadersNoBody	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestHeadObject_Missing	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestIngestCrash_Matrix	0.23	1	20261210T021304Z-b7b14f3df168		
+pass	TestIngest_Matrix	2.71	1	20261210T021304Z-b7b14f3df168		
+pass	TestIngest_StreamsLazily	0.10	1	20261210T021304Z-b7b14f3df168		
+pass	TestInspect_CLI_EndToEnd	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestInspect_ChunksListing_OffsetsAndDigestsExact	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestInspect_ChunksListing_TruncatedByDefault	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestInspect_CopyObjectSharing	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestInspect_CurrentVersionSemantics	0.04	1	20261210T021304Z-b7b14f3df168		
+pass	TestInspect_DeletionChangesReachabilityCorrectly	0.04	1	20261210T021304Z-b7b14f3df168		
+pass	TestInspect_EmptyObject	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestInspect_ForkSharing_BeforeAndAfter	0.04	1	20261210T021304Z-b7b14f3df168		
+pass	TestInspect_ForkThenLocalizedMutation_HistoricalRootStillShares	0.06	1	20261210T021304Z-b7b14f3df168		
+pass	TestInspect_GCDoesNotChangeValidReportedSemantics	0.04	1	20261210T021304Z-b7b14f3df168		
+pass	TestInspect_ManyChunks_MinAvgMaxExact	0.57	1	20261210T021304Z-b7b14f3df168		
+pass	TestInspect_ObjectUniqueInStore_SolelyReachable	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestInspect_OneChunk	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestInspect_PartialChunkSharing_ExactSplit	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestInspect_ReadOnly_NoStoreMutation	0.04	1	20261210T021304Z-b7b14f3df168		
+pass	TestInspect_RepeatedChunkIDs_ExactDedup	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestInspect_RetainedVersionSharing	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestInspect_SnapshotPinnedSharing_SurvivesLiveDeletion	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestInspect_TwoKeysIdenticalContent_FullySharedElsewhere	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestInspect_WeirdKeys	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestJournal_CRC32C	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestJournal_CorruptionInEarlierFrameFails	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestJournal_CreateBucketReplay	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestJournal_DeleteBucketReplay	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestJournal_DeleteObjectRootReplay	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestJournal_FrameEncodeDecodeRoundTrip	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestJournal_GenuinelyUnknownRecordTypeStillFailsClosed	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestJournal_IncompleteFinalFrameIsTornTail	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestJournal_InvalidVersionAndTypeRejected	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestJournal_MixedCreatePutDeleteRecreateSequence	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestJournal_MultiFrameReplay	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestJournal_PayloadLengthBound	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestJournal_PoisonedAfterWriteFailure	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestJournal_PutObjectRootReplay	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestJournal_SequenceEnforcement	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestLayoutMatrix_ConcurrentPutGetSameAndDifferentKeys	46.82	1	20261210T021304Z-b7b14f3df168		
+pass	TestLayoutMatrix_GCReclaimsUnreferencedDataKeepsLiveData	0.79	1	20261210T021304Z-b7b14f3df168		
+pass	TestLayoutMatrix_HistoryRestoreAndDeleteSurviveMaintenance	1.73	1	20261210T021304Z-b7b14f3df168		
+pass	TestLayoutMatrix_RepairFindingsClassifyMissingAndCorrupt	0.39	1	20261210T021304Z-b7b14f3df168		
+pass	TestLayoutMatrix_RestartDurabilityAndUncleanReopen	1.11	1	20261210T021304Z-b7b14f3df168		
+pass	TestLayoutMatrix_VerifyDetectsMissingAndCorruptChunks	0.67	1	20261210T021304Z-b7b14f3df168		
+pass	TestListBuckets_EmptyNonEmptyOrder	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestListMultipartUploads_Delimiter_Dedup	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestListMultipartUploads_Delimiter_DeterministicOrdering	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestListMultipartUploads_Delimiter_DocumentedFixture	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestListMultipartUploads_Delimiter_EmptyPreservesFlatListing	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestListMultipartUploads_Delimiter_MultiCharacter	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestListMultipartUploads_Delimiter_NestedGrouping	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestListMultipartUploads_Delimiter_NoMatch	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestListMultipartUploads_Delimiter_UnicodeAndRepeatedSlashes	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestListMultipartUploads_Pagination_CommonPrefixBoundary	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestListMultipartUploads_Pagination_CompletedAndAbortedAreAbsent	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestListMultipartUploads_Pagination_MarkerNearCommonPrefixBoundary	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestListMultipartUploads_Pagination_Matrix	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestListMultipartUploads_Pagination_NoUploads	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestListMultipartUploads_Pagination_OneUpload	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestListMultipartUploads_Pagination_PrefixMarkerPositions	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestListMultipartUploads_Pagination_RestartStableOrdering	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestListMultipartUploads_Pagination_SameKeyBehindGroup	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestListMultipartUploads_Pagination_SameKeyMultipleUploadIDs_PageSplit	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestListMultipartUploads_Prefix_Basic	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestListMultipartUploads_Prefix_PartialKeyBoundary	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestListMultipartUploads_Prefix_UnusualCharacters	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestListMultipartUploads_Prefix_WithPagination	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestListMultipartUploads_ReadOnly_NoStorageMutation	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestListMultipartUploads_Scale_1200Traversal	0.14	1	20261210T021304Z-b7b14f3df168		
+pass	TestListMultipartUploads_XMLSpecialCharactersAndLongKeys	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestListObjectsV2_DefaultAndLargeMaxKeysClamped	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestListObjectsV2_Empty	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestListObjectsV2_EncodingTypeURL	0.05	1	20261210T021304Z-b7b14f3df168		
+pass	TestListObjectsV2_InvalidContinuationToken	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestListObjectsV2_LexicalOrderingAndUnicode	0.04	1	20261210T021304Z-b7b14f3df168		
+pass	TestListObjectsV2_MaxKeysOnePagination	0.04	1	20261210T021304Z-b7b14f3df168		
+pass	TestListObjectsV2_MaxKeysZero	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestListObjectsV2_PaginationNoDuplicateOrSkipWithDelimiter	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestListObjectsV2_PrefixDelimiterCommonPrefixes	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestListObjectsV2_XMLEscaping	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestListParts_Pagination	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestListParts_Pagination_InvalidQueryValues	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestListParts_Pagination_OverwrittenPartNoDuplicate	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestListParts_Pagination_RestartThenPaginate	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestListSmallPagesOverLargeOverlay	0.62	1	20261210T021304Z-b7b14f3df168		
+pass	TestListSourceObjects_EmptyBucket	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestListSourceObjects_ExactlyPageLimit	0.40	1	20261210T021304Z-b7b14f3df168		
+pass	TestListSourceObjects_MultiPageOver1000	0.54	1	20261210T021304Z-b7b14f3df168		
+pass	TestListSourceObjects_MultipleDeterministicOrder	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestListSourceObjects_OneObject	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestListSourceObjects_PrefixFiltering	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestListSourceObjects_WeirdKeys	0.01	1	20261210T021304Z-b7b14f3df168		
+skip	TestLocalityBench_CompactOverhead	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:229	set ZEROS3_LOCALITY_BENCH=1
+skip	TestLocalityBench_RunWindows	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:230	set ZEROS3_LOCALITY_BENCH=1
+pass	TestLocalityScale_Planner	2.52	1	20261210T021304Z-b7b14f3df168		
+pass	TestLocality_CompactLayoutsEndToEnd	0.50	1	20261210T021304Z-b7b14f3df168		
+pass	TestLocality_DeterministicAcrossBuildOrder	0.62	1	20261210T021304Z-b7b14f3df168		
+pass	TestLocality_FirstReferenceRanking	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestLocality_PackBoundariesAndTailFolding	0.18	1	20261210T021304Z-b7b14f3df168		
+pass	TestLocality_RebalanceSplitKeepsSourceOrderPerTier	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestLocality_RepackCombinesPacksInPackOrderAndDedups	0.04	1	20261210T021304Z-b7b14f3df168		
+pass	TestLocality_RepackKeepsSurvivorsInSourceOrder	0.05	1	20261210T021304Z-b7b14f3df168		
+pass	TestLocality_RootObservationOrder	0.07	1	20261210T021304Z-b7b14f3df168		
+pass	TestLocality_SingleChunkEmptyAndSharedObjects	0.04	1	20261210T021304Z-b7b14f3df168		
+skip	TestLocatorScale	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:231	set ZEROS3_LOCATOR_SCALE to a comma-separated list of record counts
+pass	TestLocator_DifferentialAgainstReferenceMap	0.10	1	20261210T021304Z-b7b14f3df168		
+pass	TestLocator_PackedOnlyChunksDeduplicateAfterRestart	0.16	1	20261210T021304Z-b7b14f3df168		
+pass	TestLocator_PublishedLevelsStayBounded	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestLocator_ReloadNeverExposesPartialIndex	0.24	1	20261210T021304Z-b7b14f3df168		
+pass	TestLocator_TableCases	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestM8G_CredentialSeparation_Diff	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestM8G_HostileAudit_CombinedFingerprint	0.12	1	20261210T021304Z-b7b14f3df168		
+pass	TestM8G_HostileAudit_NoMutatingHTTPMethods	0.09	1	20261210T021304Z-b7b14f3df168		
+pass	TestM8G_HostileEndpoint_MalformedDescriptorDoesNotPanic	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestM8G_HugeNamespace_1500Objects_RecursiveDryRun	1.67	1	20261210T021304Z-b7b14f3df168		
+pass	TestManifest_ByteSHA256MatchesJournalReference	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestManifest_CorruptOrMissingDetected	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestManifest_MetadataDeterministicOrdering	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestManifest_RoundTrip	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestModelAggregateByteReservationOverflow	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestModelAggregateZeroReplayBound	0.74	1	20261210T021304Z-b7b14f3df168		
+pass	TestModelEmptyMembersStillVerifyDependencies	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestModelNestedPublicationRaisesFloor	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestModelOrdinaryPutCrashPublication	0.27	1	20261210T021304Z-b7b14f3df168		
+pass	TestModelRangeWorkChargesWindowNotWholeTensor	0.11	1	20261210T021304Z-b7b14f3df168		
+pass	TestMultipart_CompletedObjectDedupsAgainstOrdinaryPutOfSameBytes	0.97	1	20261210T021304Z-b7b14f3df168		
+pass	TestMultipart_CompletionValidation	1.66	1	20261210T021304Z-b7b14f3df168		
+pass	TestMultipart_Concurrency_AbortRacingUploadPartIsRaceFree	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestMultipart_Concurrency_CompleteRacingUploadPartIsRaceFree	0.59	1	20261210T021304Z-b7b14f3df168		
+pass	TestMultipart_Concurrency_DifferentPartNumbersAllSurvive	0.21	1	20261210T021304Z-b7b14f3df168		
+pass	TestMultipart_Concurrency_SamePartNumberRaceIsDeterministicAndRaceFree	0.30	1	20261210T021304Z-b7b14f3df168		
+pass	TestMultipart_Concurrency_TwoAbortCallsOnlyOneWins	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestMultipart_Concurrency_TwoCompleteCallsOnlyOneWins	0.05	1	20261210T021304Z-b7b14f3df168		
+pass	TestMultipart_Crash_G1_RestartMidUploadThenResumeAndComplete	1.42	1	20261210T021304Z-b7b14f3df168		
+pass	TestMultipart_Crash_G2_ReplacePartThenRestartThenComplete	0.83	1	20261210T021304Z-b7b14f3df168		
+pass	TestMultipart_Crash_G3_AbortThenRestartUploadIDStaysInvalid	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestMultipart_Crash_G4_CompleteThenRestartObjectVisibleSessionGone	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestMultipart_Crash_G5_CrashAfterJournalCommitLeavesFullyCommittedObject	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestMultipart_Crash_G5_CrashBeforeJournalCommitLeavesOldStateResumable	0.04	1	20261210T021304Z-b7b14f3df168		
+pass	TestMultipart_DeepVerifyAfterCompletion	0.58	1	20261210T021304Z-b7b14f3df168		
+pass	TestMultipart_DeleteBucketRefusedWithActiveUpload	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestMultipart_ETag_DiffersFromOrdinarySinglePutETag	0.06	1	20261210T021304Z-b7b14f3df168		
+pass	TestMultipart_HappyPath_TwoParts_GetHeadRangeCopy	0.99	1	20261210T021304Z-b7b14f3df168		
+pass	TestMultipart_IncompleteUploadInvisibleToOrdinaryOperations	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestMultipart_InvalidPartNumberRejected	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestMultipart_LifecycleAfterAbortOrComplete	0.17	1	20261210T021304Z-b7b14f3df168		
+pass	TestMultipart_ListMultipartUploads	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestMultipart_NonexistentUploadIDRejected	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestMultipart_ReplacedPartUsesLatestUpload	0.04	1	20261210T021304Z-b7b14f3df168		
+pass	TestMultipart_SinglePart	0.04	1	20261210T021304Z-b7b14f3df168		
+pass	TestMultipart_UploadIDForWrongBucketOrKeyRejected	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestNSGenerationEncodesEveryRowShape	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestNSOverlayMatchesMap	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestNSOverlaySnapshotsAreImmutable	0.12	1	20261210T021304Z-b7b14f3df168		
+pass	TestNSPageRejectsMalformedStructure	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestNSPayloadDecodersAgree	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestNSPrefixEnd	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestNamespaceAutoConsolidation	0.08	1	20261210T021304Z-b7b14f3df168		
+pass	TestNamespaceCheckpointCompactHistoryAndLegacyFallback	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestNamespaceCheckpointJournalFaultModel	2.69	1	20261210T021304Z-b7b14f3df168		
+pass	TestNamespaceCheckpointMatchesHistoryMultipartAndTail	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestNamespaceCheckpointPublicationCuts	0.11	1	20261210T021304Z-b7b14f3df168		
+pass	TestNamespaceCheckpointRejectsInvalidFramesAndPrefix	0.29	1	20261210T021304Z-b7b14f3df168		
+pass	TestNamespaceCheckpointRejectsInvalidInterior	0.78	1	20261210T021304Z-b7b14f3df168		
+skip	TestNamespaceCheckpointScaleState	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:232	set ZEROS3_P3_STORE and ZEROS3_P9_OBJECT_MANIFEST for an offline scale fixture
+pass	TestNamespaceCloseDuringConsolidation	0.07	1	20261210T021304Z-b7b14f3df168		
+pass	TestNamespaceConcurrentConsolidation	0.22	1	20261210T021304Z-b7b14f3df168		
+pass	TestNamespaceConsolidationFailureKeepsState	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestNamespaceDestKey_KeyExactlyEqualsPrefixMapsToEmptyRelative	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestNamespaceDestKey_KeyNotCarryingPrefixRejected	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestNamespaceDestKey_NestedRelative	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestNamespaceDestKey_PrefixSourceWholeBucketDest	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestNamespaceDestKey_PrefixToPrefix	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestNamespaceDestKey_RepeatedSlashesInRelativeSuffixPreserved	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestNamespaceDestKey_SpacesAndUnicodePreserved	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestNamespaceDestKey_TwoDistinctSourceKeysNeverCollide	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestNamespaceDestKey_WeirdCharactersPassedThroughUnaltered	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestNamespaceDestKey_WholeBucket	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestNamespaceDestKey_WholeBucketSourcePrefixDest	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestNamespaceGenerationAgainstModel	0.36	1	20261210T021304Z-b7b14f3df168		
+pass	TestNamespaceGenerationBlockHashes	0.07	1	20261210T021304Z-b7b14f3df168		
+pass	TestNamespaceGenerationDamage	0.84	1	20261210T021304Z-b7b14f3df168		
+pass	TestNamespaceGenerationHashChain	0.05	1	20261210T021304Z-b7b14f3df168		
+pass	TestNamespaceGenerationOpensLazily	2.51	1	20261210T021304Z-b7b14f3df168		
+pass	TestNamespaceOnlinePublicationCuts	0.33	1	20261210T021304Z-b7b14f3df168		
+skip	TestNamespaceOpenLiveHeap	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:233	set ZEROS3_P3_STORE and ZEROS3_P9_HEAP_PROFILE to profile an offline fixture
+pass	TestNamespaceReplaySpills	0.09	1	20261210T021304Z-b7b14f3df168		
+pass	TestNewHardenedHTTPServer_FieldsExact	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestNoInsecureSkipVerifyInSource	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestObjectDiff_AuthFailure	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestObjectDiff_CrossCheckAgainstIndependentComputation	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestObjectDiff_EmptyObjects	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestObjectDiff_IdenticalObjects_ExactMatch	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestObjectDiff_LocalizedDeletion	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestObjectDiff_LocalizedInsertion	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestObjectDiff_LocalizedMutation	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestObjectDiff_MetadataOnlyDifference	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestObjectDiff_MissingObjectA	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestObjectDiff_MissingObjectB	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestObjectDiff_PartialOverlap_ExactAccounting	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestObjectDiff_RepeatedIdenticalChunks_DuplicateHandling	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestObjectDiff_SameChunkSetDifferentOrder_NotExactMatch	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestObjectDiff_SameServer_TwoKeys	0.07	1	20261210T021304Z-b7b14f3df168		
+pass	TestObjectDiff_TwoServers	0.07	1	20261210T021304Z-b7b14f3df168		
+pass	TestObjectDiff_WeirdKeys	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestObjectDiff_WhollyUnrelatedObjects	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestOrdinaryOpenUsesNamespaceCheckpoint	0.14	1	20261210T021304Z-b7b14f3df168		
+pass	TestP1A_BackgroundJobCrashPropagatesToRequest	0.17	1	20261210T021304Z-b7b14f3df168		
+pass	TestP1A_CDCBoundaryMatchesReference	0.67	1	20261210T021304Z-b7b14f3df168		
+pass	TestP1A_ConcurrentPipelinedPutsRoundTrip	5.66	1	20261210T021304Z-b7b14f3df168		
+pass	TestP1A_PackPublishFailureFailsRequestAndCleansUp	0.05	1	20261210T021304Z-b7b14f3df168		
+pass	TestP1A_PackWriterEarlySyncErrorIsSticky	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestP1A_PackWriterMatchesReferenceAndReportsErrors	2.80	1	20261210T021304Z-b7b14f3df168		
+pass	TestP1A_PipelinedCancellationMidChunk	0.10	1	20261210T021304Z-b7b14f3df168		
+pass	TestP1A_PipelinedIngestMatchesSerial	3.09	1	20261210T021304Z-b7b14f3df168		
+pass	TestP1A_PipelinedIngestReadErrorAndCleanup	0.18	1	20261210T021304Z-b7b14f3df168		
+pass	TestP1A_PipelinedPrematureEOFAndSlowReaders	0.20	1	20261210T021304Z-b7b14f3df168		
+pass	TestP1A_PipelinedSinkFailureStopsEverything	0.26	1	20261210T021304Z-b7b14f3df168		
+pass	TestP1A_RepeatedChunksAcrossInFlightPacksWrittenOnce	0.09	1	20261210T021304Z-b7b14f3df168		
+pass	TestP1A_StagedPackCorruptionIsCaughtByBackgroundVerify	0.10	1	20261210T021304Z-b7b14f3df168		
+pass	TestP1A_VerifyPackExactEquivalentToFull	12.54	1	20261210T021304Z-b7b14f3df168		
+pass	TestP1A_VerifyPackExactRejectsOtherValidPack	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestP1B_ConcurrentOverlappingBatches	0.13	1	20261210T021304Z-b7b14f3df168		
+pass	TestP1B_CrashMatrix_ConcurrentGroups	33.27	1	20261210T021304Z-b7b14f3df168		
+pass	TestP1B_DirSync_CoalescesAndOrders	0.05	1	20261210T021304Z-b7b14f3df168		
+pass	TestP1B_DirSync_ErrorReachesEveryRoundMember	0.05	1	20261210T021304Z-b7b14f3df168		
+pass	TestP1B_DirSync_PanicDoesNotStrandJoiners	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestP1B_DuplicateWriterTakesOverAfterFailure	0.06	1	20261210T021304Z-b7b14f3df168		
+pass	TestP1B_GroupCommit_ConcurrentPutsReplayIdentically	1.63	1	20261210T021304Z-b7b14f3df168		
+pass	TestP1B_GroupCommit_ConditionalCreateRace	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestP1B_GroupCommit_JournalFailureFailsWholeBatch	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestP1B_GroupCommit_LeaderPanicDoesNotStrandFollowers	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestP1B_MediumPack_DeadPacksCollectedByGC	0.13	1	20261210T021304Z-b7b14f3df168		
+pass	TestP1B_MediumPack_DedupAndRevisions	0.36	1	20261210T021304Z-b7b14f3df168		
+pass	TestP1B_MediumPack_MultipartPartsAndCompletion	1.56	1	20261210T021304Z-b7b14f3df168		
+pass	TestP1B_MediumPack_RestartKeepsEverything	2.49	1	20261210T021304Z-b7b14f3df168		
+pass	TestP1B_MediumPack_SameManifestAsLoose	1.09	1	20261210T021304Z-b7b14f3df168		
+pass	TestP1B_MediumPack_ValveFallsBackToLoose	0.25	1	20261210T021304Z-b7b14f3df168		
+pass	TestP1B_ObserverWaitsForDuplicateWriter	0.11	1	20261210T021304Z-b7b14f3df168		
+pass	TestP1B_PackLocatorPublishDoesNotCopyAllPacks	2.23	1	20261210T021304Z-b7b14f3df168		
+skip	TestP1B_PopulatedStoreThroughput	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:234	set ZEROS3_P1B_BENCH=1
+pass	TestP1B_PubRegistry_ClaimWaitRelease	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestP1B_RealKill_AckedObjectsSurviveConcurrentKill	38.20	1	20261210T021304Z-b7b14f3df168		
+pass	TestP1B_ShardDirsCreatedOnceUnderConcurrency	0.73	1	20261210T021304Z-b7b14f3df168		
+pass	TestP1B_StaleShardCacheRecovers	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestP1C_BatchFailureLeavesAcknowledgedDataAndNoPartialState	0.31	1	20261210T021304Z-b7b14f3df168		
+pass	TestP1C_BundleExportRefusesCorruptChunk	0.13	1	20261210T021304Z-b7b14f3df168		
+pass	TestP1C_CLIReadersAgainstALiveServer	0.25	1	20261210T021304Z-b7b14f3df168		
+pass	TestP1C_CrashMatrix_Segments	80.30	1	20261210T021304Z-b7b14f3df168		
+pass	TestP1C_CrashStateModel	28.75	1	20261210T021304Z-b7b14f3df168		
+pass	TestP1C_DuplicateContentWrittenOnce	0.04	1	20261210T021304Z-b7b14f3df168		
+pass	TestP1C_FailedBatchFailsEveryMemberAndOnlyThem	0.18	1	20261210T021304Z-b7b14f3df168		
+pass	TestP1C_FormatRaiseIsRaceFreeAgainstReaders	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestP1C_Format_FirstSmallWriteRaisesLevelPolicyOffDoesNot	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestP1C_GCAndRepackReclaimDeadRecordsAndKeepLiveOnes	0.48	1	20261210T021304Z-b7b14f3df168		
+pass	TestP1C_GroupCommitSharesOneWriteAndFsync	0.41	1	20261210T021304Z-b7b14f3df168		
+pass	TestP1C_HardCapRollsBeforeWriting	0.13	1	20261210T021304Z-b7b14f3df168		
+pass	TestP1C_LargeManifestStaysAFile	0.05	1	20261210T021304Z-b7b14f3df168		
+pass	TestP1C_MaintenanceRefusesCorruptLiveRecord	0.14	1	20261210T021304Z-b7b14f3df168		
+pass	TestP1C_MultipartCopyAndBundleRoundTripThroughSegments	0.05	1	20261210T021304Z-b7b14f3df168		
+pass	TestP1C_OldStoreAndPolicyChangesCoexist	0.07	1	20261210T021304Z-b7b14f3df168		
+pass	TestP1C_ReadersNeverSeeMissingOffsetsAcrossSeal	5.74	1	20261210T021304Z-b7b14f3df168		
+pass	TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords	0.93	1	20261210T021304Z-b7b14f3df168		
+pass	TestP1C_RecoveryDropsUnusedAndBadSegments	0.07	1	20261210T021304Z-b7b14f3df168		
+skip	TestP1C_RecoveryLatency	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:235	set ZEROS3_P1C_BENCH=1
+pass	TestP1C_RolloverSealsIntoVerifiablePacks	1.92	1	20261210T021304Z-b7b14f3df168		
+pass	TestP1C_SharedOpenerNeverDisturbsALiveWriter	0.15	1	20261210T021304Z-b7b14f3df168		
+pass	TestP1C_SharedReaderSurvivesSealByOwner	0.35	1	20261210T021304Z-b7b14f3df168		
+pass	TestP1C_SmallPutUsesSegmentAndSurvivesRestart	0.03	1	20261210T021304Z-b7b14f3df168		
+skip	TestP1C_StoreLayerPutThroughput	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:236	set ZEROS3_P1C_BENCH=1
+pass	TestP1C_TierMoveAllSealsAndSkipsOpenSegments	0.23	1	20261210T021304Z-b7b14f3df168		
+pass	TestP1C_TierMoveCarriesInlineManifests	0.70	1	20261210T021304Z-b7b14f3df168		
+pass	TestP2_CacheClockKeepsReferencedEntries	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestP2_CacheDisabledAndNilAreTransparent	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestP2_CacheIsBoundedAndEvictsWithClock	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestP2_CacheNameMismatchAndPurgeFence	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestP2_CacheSingleFlightAndErrorsAreNotCached	0.05	1	20261210T021304Z-b7b14f3df168		
+pass	TestP2_CachedEntriesAreRevalidatedAgainstStorage	0.54	1	20261210T021304Z-b7b14f3df168		
+pass	TestP2_CachedManifestSurvivesSegmentSealAndRepack	0.68	1	20261210T021304Z-b7b14f3df168		
+pass	TestP2_ChunkCacheAdmissionAdaptsToTheWorkingSet	0.41	1	20261210T021304Z-b7b14f3df168		
+pass	TestP2_ChunkCacheBoundedAndScanResistant	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestP2_ChunkCacheNeverMasksCorruptionFromDiagnostics	0.16	1	20261210T021304Z-b7b14f3df168		
+pass	TestP2_ConcurrentFirstLoadsShareOneRead	0.14	1	20261210T021304Z-b7b14f3df168		
+pass	TestP2_ConditionalAndVersionSemanticsWithWarmCache	0.18	1	20261210T021304Z-b7b14f3df168		
+pass	TestP2_DamagedOrMissingManifestBeforeFirstLoad	0.08	1	20261210T021304Z-b7b14f3df168		
+pass	TestP2_IndexHandlesOffsetsBeyond32Bits	0.14	1	20261210T021304Z-b7b14f3df168		
+pass	TestP2_ListingUsesCachedManifestsWithoutFillingTheCache	0.29	1	20261210T021304Z-b7b14f3df168		
+pass	TestP2_LocateMatchesLinearScan	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestP2_ManifestCacheIntegrityContract	0.17	1	20261210T021304Z-b7b14f3df168		
+pass	TestP2_ParseServedAgreesOnMutations	0.10	1	20261210T021304Z-b7b14f3df168		
+pass	TestP2_ParseServedMatchesEncodingJSON	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestP2_PipeReaderCloseSemantics	0.93	1	20261210T021304Z-b7b14f3df168		
+pass	TestP2_PipelinedStreamsFailSafeAndLeakNothing	1.75	1	20261210T021304Z-b7b14f3df168		
+pass	TestP2_PipeliningIsAdaptiveToActiveStreams	0.33	1	20261210T021304Z-b7b14f3df168		
+pass	TestP2_RangeReadsMatchReferenceOnEveryLayout	344.28	1	20261210T021304Z-b7b14f3df168		
+pass	TestP2_ReadsDuringWritesSealsAndOverwrites	7.26	1	20261210T021304Z-b7b14f3df168		
+pass	TestP2_ServedManifestRejectsInvalid	0.00	1	20261210T021304Z-b7b14f3df168		
+skip	TestP3_ChurnFixture	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:237	fixture tool
+pass	TestP3_DeepVerifyFindsCorruptionBetweenPasses	0.61	1	20261210T021304Z-b7b14f3df168		
+pass	TestP3_DeepVerifyFindsCorruptionInjectedMidScan	3.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestP3_FastJournalDecodeMatchesJSON	0.54	1	20261210T021304Z-b7b14f3df168		
+pass	TestP3_GCFailsClosedOnCorruptManifest	5.13	1	20261210T021304Z-b7b14f3df168		
+skip	TestP3_HistoryFixture	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:238	fixture tool
+pass	TestP3_JournalApplyErrorYieldsToJournalError	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestP3_JournalReplayMatchesReference	19.50	1	20261210T021304Z-b7b14f3df168		
+skip	TestP3_MaintHelper	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:239	child process of TestP3_RealKillDuringMaintenance
+pass	TestP3_ManifestJudgementMatchesReference	0.21	1	20261210T021304Z-b7b14f3df168		
+pass	TestP3_ReachabilityMatchesReference_Damage	6.69	1	20261210T021304Z-b7b14f3df168		
+pass	TestP3_ReachabilityMatchesReference_Healthy	1.50	1	20261210T021304Z-b7b14f3df168		
+pass	TestP3_ReadOnlyToolsAgainstALiveWriterNeverLoseAcknowledgedFrames	423.56	1	20261210T021304Z-b7b14f3df168		
+pass	TestP3_RealKillDuringMaintenance	264.42	1	20261210T021304Z-b7b14f3df168		
+pass	TestP3_RepackCrashPointsWithPipelinedStaging	13.26	1	20261210T021304Z-b7b14f3df168		
+pass	TestP3_RepackPipelineWritesIdenticalPacks	139.24	1	20261210T021304Z-b7b14f3df168		
+pass	TestP3_SharedOpenerFindsSegmentDuringSeal	0.25	1	20261210T021304Z-b7b14f3df168		
+pass	TestP3_SharedOpenerNeverTruncatesALiveJournal	0.16	1	20261210T021304Z-b7b14f3df168		
+pass	TestP4DeepVerifyParallelEqualsSerial	5.31	1	20261210T021304Z-b7b14f3df168		
+pass	TestP4DeferredBuildsAfterAcknowledgement	2.75	1	20261210T021304Z-b7b14f3df168		
+pass	TestP4DeferredCoalescesIdenticalContent	0.48	1	20261210T021304Z-b7b14f3df168		
+pass	TestP4DeferredConcurrentWritersRace	3.21	1	20261210T021304Z-b7b14f3df168		
+pass	TestP4DeferredCrashImagesAtEveryPhase	35.73	1	20261210T021304Z-b7b14f3df168		
+pass	TestP4DeferredNeverPublishesForAnotherVersion	0.37	1	20261210T021304Z-b7b14f3df168		
+pass	TestP4DeferredQueueIsBoundedAndNeverBlocksPuts	0.94	1	20261210T021304Z-b7b14f3df168		
+pass	TestP4DeferredShutdownAbandonsWorkWithoutLeaks	0.69	1	20261210T021304Z-b7b14f3df168		
+pass	TestP4DeferredSkipsManifestsThatLeftTheNamespace	0.26	1	20261210T021304Z-b7b14f3df168		
+pass	TestP4DeferredYieldsToForegroundThenRuns	0.81	1	20261210T021304Z-b7b14f3df168		
+pass	TestP4FSEInverseEqualsBinarySearch	0.02	1	20261210T021304Z-b7b14f3df168		
+skip	TestP4Interference	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:240	ZEROS3_P4_INTERFERE not set
+pass	TestP4PrefixIndexMatchesReference	0.02	1	20261210T021304Z-b7b14f3df168		
+skip	TestP4Probe	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:241	ZEROS3_P4_FILES not set
+pass	TestP4ReadCacheServesExactBytesAndStillVerifiesData	1.57	1	20261210T021304Z-b7b14f3df168		
+pass	TestP4SmallObjectComponentsShareTheSegmentAndSurviveMaintenance	0.46	1	20261210T021304Z-b7b14f3df168		
+pass	TestP4_PreP4BinaryUnderstandsDeferredStore	1.93	1	20261210T021304Z-b7b14f3df168		
+pass	TestP4_RealKill_DeferredBuildsNeverHurtAcknowledgedData	67.18	1	20261210T021304Z-b7b14f3df168		
+pass	TestP8IndexCacheConcurrentEviction	0.02	1	20261210T021304Z-b7b14f3df168		
+skip	TestP8Matcher	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:242	research harness: set ZEROS3_B2_CORPUS
+skip	TestP8Migration	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:243	research harness: set ZEROS3_B2_CORPUS
+skip	TestP8Rep	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:244	research harness: set ZEROS3_P8_FILES
+pass	TestP8SharedMatcherExactAndDeterministic	0.26	1	20261210T021304Z-b7b14f3df168		
+pass	TestP8SketchSlicedEqualsSequential	0.24	1	20261210T021304Z-b7b14f3df168		
+pass	TestP8WinCache	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestPackCompression_AdaptivePolicyByDataClass	0.87	1	20261210T021304Z-b7b14f3df168		
+pass	TestPackCompression_CLI	0.31	1	20261210T021304Z-b7b14f3df168		
+pass	TestPackCompression_CompactOffWritesRawAndRerunIsStable	0.29	1	20261210T021304Z-b7b14f3df168		
+pass	TestPackCompression_CorruptCompressedRecordsFailSafely	0.09	1	20261210T021304Z-b7b14f3df168		
+pass	TestPackCompression_CrashPoints	2.88	1	20261210T021304Z-b7b14f3df168		
+pass	TestPackCompression_DeepVerifyDetectsCompressedPayloadCorruption	0.11	1	20261210T021304Z-b7b14f3df168		
+pass	TestPackCompression_InvalidRecordLengthsRejectedAtOpen	0.12	1	20261210T021304Z-b7b14f3df168		
+pass	TestPackCompression_MixedObjectReadsAndRanges	0.13	1	20261210T021304Z-b7b14f3df168		
+pass	TestPackCompression_MixedRepresentationsOfOneChunk	0.06	1	20261210T021304Z-b7b14f3df168		
+pass	TestPackCompression_PhysicalAccounting	13.83	1	20261210T021304Z-b7b14f3df168		
+pass	TestPackCompression_RecordIndexCodecDisagreement	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestPackCompression_RepackAbortsOnDamagedCompressedData	0.52	1	20261210T021304Z-b7b14f3df168		
+pass	TestPackCompression_RepackMatrix	59.55	1	20261210T021304Z-b7b14f3df168		
+pass	TestPackCompression_RepackSelectionUsesPhysicalBytes	0.09	1	20261210T021304Z-b7b14f3df168		
+pass	TestPackCompression_StoreFormatBoundary	0.17	1	20261210T021304Z-b7b14f3df168		
+pass	TestPackCompressor_EncodeRule	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestPackRun_BadPackStopsFurtherRuns	0.07	1	20261210T021304Z-b7b14f3df168		
+pass	TestPackRun_BoundsAndFileReuse	1.70	1	20261210T021304Z-b7b14f3df168		
+pass	TestPackRun_ConcurrentReadersAndHTTP	0.42	1	20261210T021304Z-b7b14f3df168		
+pass	TestPackRun_CorruptionFallsBackOrFailsWithoutLeakingBytes	2.99	1	20261210T021304Z-b7b14f3df168		
+pass	TestPackRun_HTTPCorruptionNeverReachesClient	0.05	1	20261210T021304Z-b7b14f3df168		
+pass	TestPackRun_LocalityCoalescesDigestDoesNot	0.20	1	20261210T021304Z-b7b14f3df168		
+pass	TestPackRun_NoncontiguousAndSingleChunk	0.11	1	20261210T021304Z-b7b14f3df168		
+pass	TestPackRun_RangeFetchesOnlyNeededChunks	0.06	1	20261210T021304Z-b7b14f3df168		
+pass	TestPackRun_RangesMatchOrdinaryReads	0.55	1	20261210T021304Z-b7b14f3df168		
+pass	TestPackRun_TiersAndLooseCopyPreference	0.22	1	20261210T021304Z-b7b14f3df168		
+pass	TestPack_CompactCLI	0.25	1	20261210T021304Z-b7b14f3df168		
+pass	TestPack_CompactCrashPoints	2.96	1	20261210T021304Z-b7b14f3df168		
+pass	TestPack_CompactIsDeterministicAndRepeatedHashesPackOnce	1.51	1	20261210T021304Z-b7b14f3df168		
+pass	TestPack_CompactPreservesLogicalState	0.99	1	20261210T021304Z-b7b14f3df168		
+pass	TestPack_CompactRefusesWhileStoreInUse	0.25	1	20261210T021304Z-b7b14f3df168		
+pass	TestPack_DryRunAndZeroCandidatesWriteNothing	0.30	1	20261210T021304Z-b7b14f3df168		
+pass	TestPack_DuplicateCopiesCorruptionPreference	0.05	1	20261210T021304Z-b7b14f3df168		
+pass	TestPack_GCNeverTouchesPacks	0.18	1	20261210T021304Z-b7b14f3df168		
+pass	TestPack_LogicalFeaturesOverPackedStore	0.19	1	20261210T021304Z-b7b14f3df168		
+pass	TestPack_MalformedPacksRejectedSafely	0.17	1	20261210T021304Z-b7b14f3df168		
+pass	TestPack_MixedManifestSpansLooseAndPacked	0.20	1	20261210T021304Z-b7b14f3df168		
+pass	TestPack_ParityRestoresExactPackAndRefusesMultipleLoss	0.88	1	20261210T021304Z-b7b14f3df168		
+pass	TestPack_PayloadAndRecordHeaderDamageFailSafely	0.07	1	20261210T021304Z-b7b14f3df168		
+pass	TestPack_PhysicalMatrix	0.80	1	20261210T021304Z-b7b14f3df168		
+pass	TestPack_PlanBatchesBoundaries	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestPack_RepairReplacesCorruptPackedChunkFromPeer	0.09	1	20261210T021304Z-b7b14f3df168		
+pass	TestPack_StatsAndVerifyReportPhysicalLayout	0.54	1	20261210T021304Z-b7b14f3df168		
+pass	TestPack_StoreFormatVersionGate	0.09	1	20261210T021304Z-b7b14f3df168		
+pass	TestPack_UnpublishedArtifactsIgnored	0.07	1	20261210T021304Z-b7b14f3df168		
+pass	TestParseCopySource_TrickyKeys	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestPayloadMode_ClassifySigV4Payload	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestPayloadMode_ExcludedModesRejectCleanly	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestPayloadMode_FixedSHA256_CorrectDigestAndBodyAccepted	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestPayloadMode_FixedSHA256_EmptyBodyCorrectDigestAccepted	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestPayloadMode_FixedSHA256_EmptyBodyDigestWithNonEmptyBodyRejected	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestPayloadMode_FixedSHA256_WrongDigestRejected	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestPayloadMode_LowercaseOrMisspelledSentinelsRejected	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestPayloadMode_MalformedDigestVariantsRejected	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestPayloadMode_PresignedBehaviorUnchanged	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestPayloadMode_TrailerModesNeedChunkedFraming	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestPayloadMode_UnsignedPayload_ModifiedBodyAloneDoesNotInvalidateSignature	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestPayloadMode_UnsignedPayload_TamperedAuthorizationRejected	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestPayloadMode_UnsignedPayload_ValidSigButWrongCRC32Fails	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestPayloadMode_UnsignedPayload_ValidSigButWrongContentMD5Fails	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestPayloadMode_UnsignedPayload_ValidSignedPUTAccepted	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestPresignAuth_CaseChangedParamNameNotAuthenticated	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestPresignAuth_DuplicateQueryParameterRejected	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestPresignAuth_ExactExpiryBoundaryAccepted	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestPresignAuth_ExpiresBoundsAccepted	0.04	1	20261210T021304Z-b7b14f3df168		
+pass	TestPresignAuth_ExpiresMalformedRejected	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestPresignAuth_ExtraUnsignedQueryParamAfterGenerationRejected	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestPresignAuth_FutureDateBeyondSkewRejected	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestPresignAuth_HostNotSignedRejected	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestPresignAuth_ImmediatelyPastExpiryRejected	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestPresignAuth_LongLivedButUnexpiredAccepted	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestPresignAuth_MalformedCredentialScopeRejected	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestPresignAuth_MalformedTimestampRejected	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestPresignAuth_MissingRequiredParameterRejected	0.07	1	20261210T021304Z-b7b14f3df168		
+pass	TestPresignAuth_MissingSignatureFallsThroughToHeaderPathAndFails	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestPresignAuth_ModifiedBucketAfterGenerationRejected	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestPresignAuth_ModifiedHostAfterGenerationRejected	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestPresignAuth_ModifiedPathAfterGenerationRejected	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestPresignAuth_ModifiedSignedQueryParameterRejected	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestPresignAuth_SecurityTokenRejected	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestPresignAuth_TamperedSignatureRejected	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestPresignAuth_TrickyPathsAccepted	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestPresignAuth_UnsupportedAlgorithmRejected	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestPresignAuth_ValidAccepted	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestPresignAuth_ValidPUTAccepted	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestPresignAuth_WrongAccessKeyRejected	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestPresignAuth_WrongRegionRejected	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestPresignAuth_WrongServiceRejected	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestPresign_BucketAndKeyRequired	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestPresign_ExpiresOutOfRangeRejectedAtGenerationTime	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestPresign_GeneratedURLPassesServerVerifier	0.08	1	20261210T021304Z-b7b14f3df168		
+pass	TestPresign_NeverLogsOrEmbedsSecretKey	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestPresign_TrickyKeysRoundTripThroughServerVerifier	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestPresign_UnsupportedMethodRejected	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestPresignedGET_TamperedSignatureRejectedOverRealHTTP	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestPresignedPUT_ExpiredURLLeavesNoVisibleObject	0.05	1	20261210T021304Z-b7b14f3df168		
+pass	TestPresignedPUT_MissingDestinationBucketLeavesNoMutation	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestPresignedPUT_TamperedSignatureLeavesNoVisibleObject	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestProbe	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestPrune_ApplyBatchedFramesMatchReplay	0.05	1	20261210T021304Z-b7b14f3df168		
+pass	TestPrune_CrashBoundaries	0.34	1	20261210T021304Z-b7b14f3df168		
+pass	TestPrune_DeletedBucketHistoryIsPruneable	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestPrune_DryRunMakesNoChange	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestPrune_ExclusiveStoreOwnership	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestPrune_PackedHistoryReclaimedByRepack	0.17	1	20261210T021304Z-b7b14f3df168		
+pass	TestPrune_ParseRetentionAge	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestPrune_PlanScopeAndValidation	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestPrune_ReplayRejectsMalformedAndToleratesAbsent	0.14	1	20261210T021304Z-b7b14f3df168		
+pass	TestPrune_SelectTable	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestPrune_SharedAndRestoredRootsStayPinned	0.11	1	20261210T021304Z-b7b14f3df168		
+pass	TestPrune_SnapshotSurvivesPruneThenGC	0.06	1	20261210T021304Z-b7b14f3df168		
+pass	TestPrune_StoreFormatVersions	0.15	1	20261210T021304Z-b7b14f3df168		
+pass	TestRange_EmptyObjectUnsatisfiable	0.04	1	20261210T021304Z-b7b14f3df168		
+pass	TestRange_MalformedHeaderIgnoredServesFullObject	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestRange_MultiRangeUnsupportedIgnoredServesFullObject	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestRange_ReadsOnlyOverlappingChunks	0.04	1	20261210T021304Z-b7b14f3df168		
+pass	TestRange_Unsatisfiable	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestRange_VariousForms	0.14	1	20261210T021304Z-b7b14f3df168		
+pass	TestReachability_CoversAllThreeRootCategories	0.09	1	20261210T021304Z-b7b14f3df168		
+pass	TestReachability_DetectsCorruptionAmongLiveRoots	0.23	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepAnalysisBudgets	0.12	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepBundleBackfillFailureAndCLI	0.11	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepBundleBackfillFullDeltaAndReuse	0.14	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepBundlesCarryOnlyAuthoritativeState	3.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepCatalogAmbiguityAndOrderIndependence	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepChildCausePreserved	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepCodecAnalysisDepth	0.05	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepCodecConcurrentFirstUse	0.12	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepCodecCrashAndOptionalFailure	2.96	1	20261210T021304Z-b7b14f3df168		
+skip	TestRepCodecEconomics	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:245	set ZEROS3_Z3_I1B_MEASURE=1
+pass	TestRepCodecLabWireFidelity	0.10	1	20261210T021304Z-b7b14f3df168		
+skip	TestRepCodecLargeStreaming	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:246	set ZEROS3_Z3_I1B_MEASURE=1
+pass	TestRepCodecMetadataCountsBounded	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepCodecMissingChildFailsClosed	0.56	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepCodecNestedProduction	0.69	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepCodecSeekIndexIntegrity	0.49	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepCodecSeekableRanges	437.58	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepCodecTemporaryWritesRespectDiskReserve	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepCodecUnsupportedFallsBack	0.34	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepConcurrentPutsAndReads	0.51	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepConcurrentReadsMixedTiers	1.34	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepCopyObjectAndMultipart	0.55	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepCrashAfterFormatRaiseBeforeFirstRoot	0.36	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepCrashMatrix	19.83	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepCyclesTerminate	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepDepthConsistentAcrossSubsystems	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepELFSectionsPreserveGapsAndOverlaps	0.04	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepFailureAfterOutputStartsDoesNotPanic	1.14	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepGitHostileFallback	0.11	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepGitLabWireAndReaderAt	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepGitProductionPackAndIdx	0.71	1	20261210T021304Z-b7b14f3df168		
+skip	TestRepGitRealReexports	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:247	set ZEROS3_Z3_I1C_REAL_GIT to cached public Git reexports
+pass	TestRepGitRecipeBoundaries	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepHostileObjectsNeverFailPut	0.84	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepIRMatchLengthBoundaries	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepKindLifecycleMatrix	2.78	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepKindMatrixRoundTrip	2.74	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepLargeObjectComponentsGoToPacks	3.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepLateCreationAndRetirementLeaveNamespaceUntouched	0.32	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepLifecycleChain	1.44	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepLiveRootFaultsFailClosed	16.29	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepManagedComponentLengthOverflow	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepManagedCumulativeCompatibility	0.60	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepManagedDependencyAndWriterFailures	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepManagedNestedGroupWorkBudget	2.66	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepManagedNestedPublicationFloor	0.37	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepManagedOrdinaryPutCrashFloor	2.16	1	20261210T021304Z-b7b14f3df168		
+skip	TestRepMeasure	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:248	set ZEROS3_Z3_I0_MEASURE=1
+pass	TestRepMerkleRevisionChainSections	7.10	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepMerkleVirtualSectionReuse	2.15	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepModesAndFallbackCounters	0.15	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepNegativeFormatControls	0.08	1	20261210T021304Z-b7b14f3df168		
+skip	TestRepOCIRealRegistryComposition	0.00	1	20261210T021304Z-b7b14f3df168	skip-policy.tsv:249	set ZEROS3_Z3_I1C_REAL_OCI to the hash-verified registry cache
+pass	TestRepONNXInlineTensorLayout	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepOffModeMaintenanceKeepsRoots	0.33	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepOptionalFailureNeverFailsPut	2.60	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepOversizedRootReadBounded	0.14	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepPackedCopyFallback	0.32	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepParquetParallelReplayIsExact	2.25	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepReconstructFraming	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepRootFormatAndCorruptionMatrix	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepRootNamesAndTemp	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepS3TranscriptIdenticalInEveryMode	7.41	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepSharedChildAcrossFormatsAndRootLifecycle	0.32	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepSharedChildHeightIndependentOfRootOrder	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepSharedChildStoredOnceAndLiveness	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepSharedVirtualComponentAcrossRoots	0.11	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepSmokeSQLiteRoundTrip	0.97	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepSnapshotRetainsRepresentation	0.21	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepSourceCorruptionClassified	0.18	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepStatsFields	0.34	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepStreamWriterBatching	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepStructuredCumulativeModelCompatibility	0.29	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepStructuredEncoderLabIdentity	1.25	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepStructuredFallbackAndLifecycle	2.40	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepStructuredLabWireFidelity	0.17	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepStructuredLayoutDetachesPageBacking	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepStructuredNodeItemTotalOverflow	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepStructuredOrdinaryPutCrashFloor	2.40	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepStructuredPreallocationAndRecipeGuards	0.04	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepStructuredPrefixExpansionBudget	0.09	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepStructuredRetainedMetadataBudget	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepStructuredZstdAdmissionBounds	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepStructuredZstdWindowBeforeAllocation	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepSubstrateStoreRoundTrip	0.04	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepTempFilesAreNeverRootsOrLiveness	0.05	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepTransferBackfill	0.60	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepTransferCrashAfterAuthoritativeCommit	0.46	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepUpgradeLevelsDoNotMoveUntilFirstRoot	2.66	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepVirtualComponentDescriptor	0.12	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepWireCorruptionMatrix	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepWireGoldenAndRoundTrip	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepWireKindNumbers	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepWriterFailureIsNotCorruption	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepZ4ManagedDefaultAndMalformedFallback	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepZ4ManagedEncoderFidelity	0.12	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepZ4ManagedLabWireFidelity	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepZ4ManagedLifecycleAndCapability	0.31	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepZ4ModelBaseSurvivesRootRetirement	0.09	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepZ4ModelGGUFAndUnsupportedModel	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepZ4ModelLabWireFidelity	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepZ4ModelModelGiBBounded	39.73	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepZ4ModelShortWriterAndAmbiguousNames	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepZ4ModelStreamingModelLifecycle	0.38	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepack_AbortsWhenASourcePackIsUnusable	0.50	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepack_AbortsWhenReplacementFailsValidation	0.57	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepack_CLI	0.31	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepack_ConflictingPackedCopiesBlockDestructiveWork	0.09	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepack_ControlledUtilizationMatrix	0.78	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepack_CorruptPrimaryFallsBackToDuplicate	0.27	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepack_CrashPoints	6.09	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepack_DefaultPolicyLeavesHealthyPacksAlone	1.75	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepack_DuplicatePackedLocations	0.48	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepack_FullyRedundantPackRemovedByGC	0.40	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepack_GCCrashDuringDeadPackRemoval	0.13	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepack_GCReportsAndRemovesDeadPacks	0.32	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepack_IsolatesCorruptLiveSource	0.21	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepack_KeepUnchangedChecksReplacement	0.66	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepack_LiveDataSpanningPacksAndMultipleOutputs	0.22	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepack_LooseCopyCountsAsSurvivingCopy	0.63	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepack_NoPacksAndLooseOnlyStores	0.24	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepack_RefusesUnsafeLiveSet	0.30	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepack_RefusesWhileStoreInUse	0.16	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepack_RejectsBadOptions	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepack_RespectsEveryLiveRootType	0.61	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepack_SourcePackLimitAcrossReopen	0.12	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepack_StatsExposePackLiveness	0.35	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepack_UtilizationProfiles	2.36	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepairFromPeer_IncompatiblePeerFailsClearly	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepair_ConcurrentGetOnUnrelatedObjectDuringRepair	0.78	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepair_CorruptChunkContentMismatchDetected	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepair_CorruptExistingChunkAtomicallyReplaced	0.08	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepair_HealthyChunkNeverRewritten	0.18	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepair_HealthyStoreNoFindings	0.06	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepair_HighWorkerCount_RaceAndCorrectness	0.25	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepair_LocalRestartResumesNaturally	0.09	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepair_ManyCorruptChunks_WorkerCountsProduceIdenticalStats	3.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepair_ManyMissingChunks_Concurrent	0.34	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepair_MissingChunkDetected	0.04	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepair_MissingChunkRestoredEndToEnd	0.08	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepair_MixedCorruptAndMissing_Concurrent	0.35	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepair_MultipartInProgressPartChunkRepaired	0.12	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepair_MultipleCorruptChunksDetected	0.09	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepair_OnePeerFailureAmongManySuccesses_Concurrent	0.51	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepair_PartialRepairPeerMissingSomeChunksReportsHonestly	0.09	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepair_PeerRestartBetweenAttempts	0.07	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepair_RestartThenGetExact	0.33	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepair_ResumeAfterPartialRunOnlyFetchesRemaining	0.07	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepair_RetainedHistoricalVersionChunkRepaired	0.09	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepair_SharedCorruptDigestAffectsAllReferencingObjects	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepair_SharedDigestSingleRepairJob_Concurrent	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepair_StatsExactAccounting	0.08	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepair_UnreachableOrphanChunkNeverTriggersRepair	0.05	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepair_VersionsMetadataAndETagUnchanged	0.24	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepair_WrongLengthChunkDetectedAsCorrupt	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestRepair_WrongPeerBytesAmongMany_Concurrent	0.22	1	20261210T021304Z-b7b14f3df168		
+pass	TestReplicateNamespace_DestinationConflictOneObjectFailsOthersSucceed	0.12	1	20261210T021304Z-b7b14f3df168		
+pass	TestReplicateNamespace_DestinationOnlyObjectSurvives	0.09	1	20261210T021304Z-b7b14f3df168		
+pass	TestReplicateNamespace_DestinationPrepopulatedCASReuse	0.95	1	20261210T021304Z-b7b14f3df168		
+pass	TestReplicateNamespace_DestinationRestartThenRerunIsCleanAndDeepVerifies	0.16	1	20261210T021304Z-b7b14f3df168		
+pass	TestReplicateNamespace_EmptyObject	0.09	1	20261210T021304Z-b7b14f3df168		
+pass	TestReplicateNamespace_MetadataPreservedPerObject	0.11	1	20261210T021304Z-b7b14f3df168		
+pass	TestReplicateNamespace_PrefixMappingEndToEnd	0.04	1	20261210T021304Z-b7b14f3df168		
+pass	TestReplicateNamespace_ResumeAcrossRealProcessInterruption	1.40	1	20261210T021304Z-b7b14f3df168		
+pass	TestReplicateNamespace_SharedChunksAcrossObjectsAccountingExact	0.21	1	20261210T021304Z-b7b14f3df168		
+pass	TestReplicateNamespace_SourceChunkCorruptOneObjectFailsOthersSucceed	0.07	1	20261210T021304Z-b7b14f3df168		
+pass	TestReplicateNamespace_SourceObjectDisappearsBetweenListingAndFetchReportsFailureContinues	0.08	1	20261210T021304Z-b7b14f3df168		
+pass	TestReplicateNamespace_SourceRemovalAfterReplicationDoesNotRemoveDestination	0.12	1	20261210T021304Z-b7b14f3df168		
+pass	TestReplicateNamespace_StatsExactAccounting	0.17	1	20261210T021304Z-b7b14f3df168		
+pass	TestReplicateNamespace_WholeBucketAllChunksMissing	0.14	1	20261210T021304Z-b7b14f3df168		
+pass	TestReplicate_AuthFailureDestinationRejected	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestReplicate_AuthFailureSourceRejected	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestReplicate_CancellationStopsUnnecessaryWorkOnFailure	0.79	1	20261210T021304Z-b7b14f3df168		
+pass	TestReplicate_ClientRehashDetectsSourceReturningWrongBytes	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestReplicate_ConcurrentChunkFetchesActuallyOverlap	0.77	1	20261210T021304Z-b7b14f3df168		
+pass	TestReplicate_ConnectionResetOnOneChunkIsHandledAsFailure	0.45	1	20261210T021304Z-b7b14f3df168		
+pass	TestReplicate_DestinationConflict_AbsentBecomesPresentDuringReplication	0.07	1	20261210T021304Z-b7b14f3df168		
+pass	TestReplicate_DestinationConflict_ConcurrentWriteDuringReplicationRejectedSafely	0.16	1	20261210T021304Z-b7b14f3df168		
+pass	TestReplicate_DestinationServerRestartBetweenAttempts	0.75	1	20261210T021304Z-b7b14f3df168		
+pass	TestReplicate_DestinationUploadRejectsAmongMany	0.62	1	20261210T021304Z-b7b14f3df168		
+pass	TestReplicate_DuplicateDigestReferencesTransferOnce	0.08	1	20261210T021304Z-b7b14f3df168		
+pass	TestReplicate_EndToEnd_NewDestinationOrdinaryObject	1.18	1	20261210T021304Z-b7b14f3df168		
+pass	TestReplicate_FailureLeavesUploadedChunksReusable_RerunTransfersOnlyRemaining	0.95	1	20261210T021304Z-b7b14f3df168		
+pass	TestReplicate_IncompatibleDestinationFailsClearly	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestReplicate_IncompatibleSourceFailsClearly	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestReplicate_M8ADemonstrationFixture	4.80	1	20261210T021304Z-b7b14f3df168		
+pass	TestReplicate_Negotiate_AllMissing	0.65	1	20261210T021304Z-b7b14f3df168		
+pass	TestReplicate_Negotiate_MixedPartialReuseExactStats	1.77	1	20261210T021304Z-b7b14f3df168		
+pass	TestReplicate_Negotiate_ZeroMissingFullReuse	1.12	1	20261210T021304Z-b7b14f3df168		
+pass	TestReplicate_NewEndpointsRejectUnauthenticatedRequests	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestReplicate_OrdinaryS3AndM6SyncUnaffected	0.05	1	20261210T021304Z-b7b14f3df168		
+pass	TestReplicate_ParallelTransferFasterThanSequentialUnderLatency	0.49	1	20261210T021304Z-b7b14f3df168		
+pass	TestReplicate_PartialAndZeroMissing_WithWorkers	0.50	1	20261210T021304Z-b7b14f3df168		
+pass	TestReplicate_RepeatedTransfersDoNotLeakGoroutines	1.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestReplicate_ResumeAcrossRealProcessInterruption	1.20	1	20261210T021304Z-b7b14f3df168		
+pass	TestReplicate_ResumeAfterPartialPriorUpload	0.57	1	20261210T021304Z-b7b14f3df168		
+pass	TestReplicate_SourceChunkDownload_CorruptChunkOnDiskDetected	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestReplicate_SourceChunkDownload_MalformedDigest	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestReplicate_SourceChunkDownload_MissingChunk	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestReplicate_SourceChunkDownload_Valid	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestReplicate_SourceDescriptor_EmptyObjectEndToEnd	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestReplicate_SourceDescriptor_MetadataAndContentTypePreserved	0.04	1	20261210T021304Z-b7b14f3df168		
+pass	TestReplicate_SourceDescriptor_MissingBucket	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestReplicate_SourceDescriptor_MissingObject	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestReplicate_SourceDescriptor_MissingQueryParamsRejected	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestReplicate_SourceDescriptor_ObjectExists	0.07	1	20261210T021304Z-b7b14f3df168		
+pass	TestReplicate_SourceDescriptor_WeirdKeyCharacters	0.11	1	20261210T021304Z-b7b14f3df168		
+pass	TestReplicate_SourceMissingOneChunkAmongMany	0.36	1	20261210T021304Z-b7b14f3df168		
+pass	TestReplicate_SourceOverwrittenDuringReplicationDoesNotProduceMixedRevision	0.17	1	20261210T021304Z-b7b14f3df168		
+pass	TestReplicate_SourceReturnsWrongDigestAmongMany	0.94	1	20261210T021304Z-b7b14f3df168		
+pass	TestReplicate_SourceServerRestartBetweenDescriptorAndChunkFetch	0.19	1	20261210T021304Z-b7b14f3df168		
+pass	TestReplicate_StatsExactAccounting	0.23	1	20261210T021304Z-b7b14f3df168		
+pass	TestReplicate_Stats_DuplicateChunkReferencesNotDoubleCounted	0.04	1	20261210T021304Z-b7b14f3df168		
+pass	TestReplicate_SuccessfulTransferCommitsExactlyOnce	0.40	1	20261210T021304Z-b7b14f3df168		
+pass	TestReplicate_UnknownExtensionPathStillNotBucketParsed	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestReplicate_WorkerCountsProduceByteIdenticalStats	3.82	1	20261210T021304Z-b7b14f3df168		
+pass	TestReplicate_WorkersGreaterThanChunkCount	0.04	1	20261210T021304Z-b7b14f3df168		
+pass	TestResolveTransferWorkers_ZeroMeansDefault	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestRestore_AfterCurrentObjectDeletion	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestRestore_CorruptedHistoricalManifest_NoPartialMutation	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestRestore_InvalidVersionID	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestRestore_MissingHistoricalChunk_NoPartialMutation	0.05	1	20261210T021304Z-b7b14f3df168		
+pass	TestRestore_WrongBucketOrKey	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestRestore_ZeroCopy_OverExistingCurrent	0.31	1	20261210T021304Z-b7b14f3df168		
+pass	TestRunTransferWorkers_BoundedConcurrency	0.13	1	20261210T021304Z-b7b14f3df168		
+pass	TestRunTransferWorkers_CancelOnErrorStopsUnstartedWork	0.20	1	20261210T021304Z-b7b14f3df168		
+pass	TestRunTransferWorkers_ExternalContextCancellationSkipsEveryItem	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestRunTransferWorkers_NoCancelOnErrorRunsEveryItem	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestRunTransferWorkers_ResultsPreserveInputOrderRegardlessOfCompletionOrder	0.11	1	20261210T021304Z-b7b14f3df168		
+pass	TestRunTransferWorkers_ZeroItems	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestServe_GracefulShutdown_ReplicateWorkersTerminateCleanly_RealProcess	1.46	1	20261210T021304Z-b7b14f3df168		
+pass	TestServe_SIGINT_IdleGracefulShutdown_RealProcess	0.07	1	20261210T021304Z-b7b14f3df168		
+pass	TestServe_SIGTERM_ActiveGET_CompletesWithinGrace_RealProcess	1.26	1	20261210T021304Z-b7b14f3df168		
+pass	TestServe_SIGTERM_ActivePUT_CompletesWithinGrace_RealProcess	8.40	1	20261210T021304Z-b7b14f3df168		
+pass	TestServe_SIGTERM_IdleGracefulShutdown_RealProcess	0.06	1	20261210T021304Z-b7b14f3df168		
+pass	TestServe_SIGTERM_SecondSignalForcesImmediateExit_RealProcess	1.57	1	20261210T021304Z-b7b14f3df168		
+pass	TestServe_SIGTERM_SlowRequestExceedsGrace_RealProcess	32.11	1	20261210T021304Z-b7b14f3df168		
+pass	TestServe_TLS_BadCertKeyFails_RealProcess	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestServe_TLS_HTTPS_SigV4_PresignAndGracefulShutdown_RealProcess	0.07	1	20261210T021304Z-b7b14f3df168		
+pass	TestServe_TLS_MissingCertOrKeyFails_RealProcess	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestServe_TLS_Replicate_RealProcess	0.40	1	20261210T021304Z-b7b14f3df168		
+pass	TestSigV4_AlteredPayloadRejected	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestSigV4_CanonicalQuery	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestSigV4_CanonicalQueryExcludingSignature	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestSigV4_CanonicalURI	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestSigV4_IncorrectSecretRejected	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestSigV4_MissingSignedHeaderRejected	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestSigV4_QueryEdgeCases	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestSigV4_RawPathIsNotCleaned	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestSigV4_ValidSignedRequestsAcrossRawPathShapes	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestSigV4_WrongAccessKeyRejected	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestSigV4_WrongRegionServiceScopeRejected	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestSnapshotCreate_CapturedRootsMatchLiveManifest	0.04	1	20261210T021304Z-b7b14f3df168		
+pass	TestSnapshotCreate_ConcurrentPutsDuringCaptureYieldsCoherentSnapshot	0.04	1	20261210T021304Z-b7b14f3df168		
+pass	TestSnapshotCreate_DeletedAfterCaptureStillListedInSnapshot	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestSnapshotCreate_EmptyBucketZeroObjects	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestSnapshotCreate_EmptyPrefix_WholeBucket	0.06	1	20261210T021304Z-b7b14f3df168		
+pass	TestSnapshotCreate_IncompleteTempFileNeverObservedAsPublished	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestSnapshotCreate_ManyObjects	0.14	1	20261210T021304Z-b7b14f3df168		
+pass	TestSnapshotCreate_MutationAfterCaptureNotReflected	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestSnapshotCreate_NoStrayTempFilesLeftInSnapshotsDir	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestSnapshotCreate_NoSuchBucket	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestSnapshotCreate_ObjectAddedAfterCaptureExcluded	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestSnapshotCreate_OneObject	0.04	1	20261210T021304Z-b7b14f3df168		
+pass	TestSnapshotCreate_OverOneThousandObjects	0.52	1	20261210T021304Z-b7b14f3df168		
+pass	TestSnapshotCreate_PrefixScoping	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestSnapshotCreate_WeirdKeys	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestSnapshotCreate_WritesZeroNewCASPayload	0.14	1	20261210T021304Z-b7b14f3df168		
+pass	TestSnapshotDelete_ConcurrentDeletesOneWinsOneGetsCleanError	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestSnapshotDelete_InvalidID	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestSnapshotDelete_RemovesDescriptorOnly	0.04	1	20261210T021304Z-b7b14f3df168		
+pass	TestSnapshotDelete_SurvivesRestart	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestSnapshotDelete_UnknownID	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestSnapshotFormat_BadCRC	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestSnapshotFormat_BadMagic	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestSnapshotFormat_DeterministicEncode	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestSnapshotFormat_DuplicateEntryKey	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestSnapshotFormat_EmptyEntriesValid	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestSnapshotFormat_InvalidSnapshotID	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestSnapshotFormat_MalformedLength	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestSnapshotFormat_MalformedManifestSHA256	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestSnapshotFormat_MalformedManifestUUID	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestSnapshotFormat_OversizedDeclaredLength	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestSnapshotFormat_Truncated	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestSnapshotFormat_UnsortedEntries	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestSnapshotFormat_UnsupportedVersion	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestSnapshotFormat_ValidRoundTrip	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestSnapshotGC_CorruptDescriptorRefusesToSweep	0.04	1	20261210T021304Z-b7b14f3df168		
+pass	TestSnapshotGC_DeleteFinalSnapshotAllowsEventualCollection	0.05	1	20261210T021304Z-b7b14f3df168		
+pass	TestSnapshotGC_MultipleSnapshotsSharingChunks_DeleteOneKeepsOther	0.20	1	20261210T021304Z-b7b14f3df168		
+pass	TestSnapshotGC_NoSnapshotsUnchangedBehavior	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestSnapshotGC_PinsContentWithNoOtherRoot	0.10	1	20261210T021304Z-b7b14f3df168		
+pass	TestSnapshotGC_PinsOtherwiseUnreachableChunks	0.05	1	20261210T021304Z-b7b14f3df168		
+pass	TestSnapshotGC_UnexpectedFileNameInSnapshotsDirCausesRefusal	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestSnapshotList_EmptyStore	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestSnapshotList_MultipleSnapshotsOrderedByID	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestSnapshotRestore_DeepVerifyGreenAfterRestore	0.50	1	20261210T021304Z-b7b14f3df168		
+pass	TestSnapshotRestore_DeleteOriginalNamespaceDoesNotAffectRestoredCopy	0.04	1	20261210T021304Z-b7b14f3df168		
+pass	TestSnapshotRestore_DestinationBucketMissingFailsClearly	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestSnapshotRestore_EmptySnapshot	0.04	1	20261210T021304Z-b7b14f3df168		
+pass	TestSnapshotRestore_LaterObjectsContinueAfterOneConflict	0.04	1	20261210T021304Z-b7b14f3df168		
+pass	TestSnapshotRestore_MetadataAndContentTypePreserved	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestSnapshotRestore_NestedPrefix	0.07	1	20261210T021304Z-b7b14f3df168		
+pass	TestSnapshotRestore_OneObject	0.05	1	20261210T021304Z-b7b14f3df168		
+pass	TestSnapshotRestore_OverOneThousandObjects	3.13	1	20261210T021304Z-b7b14f3df168		
+pass	TestSnapshotRestore_PreexistingDifferentDestinationConflict	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestSnapshotRestore_RestoredDeletionDoesNotAffectSnapshot	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestSnapshotRestore_RestoredMutationDoesNotAffectSnapshot	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestSnapshotRestore_ResumeMatchingPriorRestoreIsNoOp	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestSnapshotRestore_SnapshotDeletionAfterRestoreDoesNotBreakRestoredNamespace	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestSnapshotRestore_SourceDeletedThenGC_StillRestoresExactly	0.13	1	20261210T021304Z-b7b14f3df168		
+pass	TestSnapshotRestore_SourceMutatedAfterSnapshot_RestoresOldVersion	0.04	1	20261210T021304Z-b7b14f3df168		
+pass	TestSnapshotRestore_TwoRestoresFromSameSnapshotToDistinctDestinations	0.04	1	20261210T021304Z-b7b14f3df168		
+pass	TestSnapshotRestore_WeirdKeys	0.05	1	20261210T021304Z-b7b14f3df168		
+pass	TestSnapshotRestore_ZeroNewCASPayload	0.19	1	20261210T021304Z-b7b14f3df168		
+pass	TestSnapshotShow_EntriesOmittedByDefault	0.04	1	20261210T021304Z-b7b14f3df168		
+pass	TestSnapshotShow_InvalidID	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestSnapshotShow_UnknownID	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestSnapshot_SurvivesRestart	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestSnapshot_VerifyReportsCorruptSnapshot	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestStats_ExactSharingArrangement	0.06	1	20261210T021304Z-b7b14f3df168		
+pass	TestStats_JSONFieldNamesMatchSpec	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestStats_ReclaimableAfterDelete	0.05	1	20261210T021304Z-b7b14f3df168		
+pass	TestStorageEfficiencyProof_VersionHistoryIsCheap	0.80	1	20261210T021304Z-b7b14f3df168		
+pass	TestStore_FormatJSONContents	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestStore_NewInitialization	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestStore_StableV1Constants	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestStore_UnsupportedFormatRejected	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestStreamingGet_Corruption	0.22	1	20261210T021304Z-b7b14f3df168		
+pass	TestStreamingGet_HeadAndConditionalsSkipPayload	0.06	1	20261210T021304Z-b7b14f3df168		
+pass	TestStreamingGet_Matrix	470.43	1	20261210T021304Z-b7b14f3df168		
+pass	TestStreamingMultipart_UploadPart	0.81	1	20261210T021304Z-b7b14f3df168		
+pass	TestStreamingPut_ConcurrentCreateOnly	0.14	1	20261210T021304Z-b7b14f3df168		
+pass	TestStreamingPut_ConditionalHistory	0.24	1	20261210T021304Z-b7b14f3df168		
+pass	TestStreamingPut_HTTPMatrix	0.86	1	20261210T021304Z-b7b14f3df168		
+pass	TestStreamingPut_InterruptedBodies	0.13	1	20261210T021304Z-b7b14f3df168		
+pass	TestStreamingPut_LargeObjectBoundedMemory	12.40	1	20261210T021304Z-b7b14f3df168		
+pass	TestStreamingPut_RejectedBeforeIngest	0.54	1	20261210T021304Z-b7b14f3df168		
+pass	TestStreamingPut_RestartCompatibility	0.43	1	20261210T021304Z-b7b14f3df168		
+pass	TestSyncChunkUpload_DigestMismatchRejected	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestSyncChunkUpload_IdempotentRetry	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestSyncChunkUpload_InvalidDigestInURLRejected	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestSyncChunkUpload_OversizedBodyRejected	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestSyncChunkUpload_Success	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestSyncCommit_CorruptChunkRejected	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestSyncCommit_MalformedJSONRejected	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestSyncCommit_MissingBucketOrKeyRejected	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestSyncCommit_MissingChunkRejected	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestSyncCommit_UnknownBucketRejected	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestSyncCommit_UnsupportedProtocolCDCHash	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestSyncCommit_WrongLengthRejected	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestSyncNegotiate_AllMissing	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestSyncNegotiate_BatchSizeBoundary	0.06	1	20261210T021304Z-b7b14f3df168		
+pass	TestSyncNegotiate_DuplicatedDigestsReportedOnce	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestSyncNegotiate_InvalidDigest	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestSyncNegotiate_InvalidLength	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestSyncNegotiate_MalformedJSONRejected	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestSyncNegotiate_MultiBatchViaClient	2.64	1	20261210T021304Z-b7b14f3df168		
+pass	TestSyncNegotiate_NeverMutatesStore	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestSyncNegotiate_OneMissingAmongMany	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestSyncNegotiate_OversizedRequestRejected	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestSyncNegotiate_SomeMissing	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestSyncNegotiate_UnsupportedProtocolCDCHash	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestSyncNegotiate_ZeroMissing	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestSyncStats_FirstSyncAllNew	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestSyncStats_ResyncIdenticalContentToNewKeyIsFullyReused	0.04	1	20261210T021304Z-b7b14f3df168		
+pass	TestSync_AllEndpointsRejectUnauthenticatedRequests	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestSync_CDCEquivalenceWithOrdinaryPut	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestSync_ConcurrentNormalPutAndSyncDifferentKeys	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestSync_ConflictAbsentDestinationStaysAbsentUntilCommit	0.04	1	20261210T021304Z-b7b14f3df168		
+pass	TestSync_ConflictConcurrentPUTDuringSyncCausesCommitConflict	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestSync_ConflictRetryAfterConflictSucceeds	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestSync_ConflictTwoConcurrentSyncsToSameKeySecondFails	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestSync_ConflictUnchangedDestinationCommitsCleanly	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestSync_CriticalAcceptanceProof	0.19	1	20261210T021304Z-b7b14f3df168		
+pass	TestSync_Discovery_AuthFailureRejected	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestSync_Discovery_Supported	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestSync_Discovery_UnknownExtensionPathNotBucketParsed	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestSync_KeyWithHashCharacterDoesNotMisroute	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestSync_KeyWithPercentCharacterFallsBackCorrectly	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestSync_KeyWithQuestionMarkResyncsCleanly	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestSync_LocalMutationDuringConcurrentUploadStillDetected	0.11	1	20261210T021304Z-b7b14f3df168		
+pass	TestSync_LocalMutationDuringOperationAborts	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestSync_M6ADemonstrationFixture	0.49	1	20261210T021304Z-b7b14f3df168		
+pass	TestSync_NonZeroS3Endpoint_FallsBackToPlainPut	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestSync_NormalS3RoutesUnaffectedByExtension	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestSync_ParallelChunkUploadWithWorkers	0.11	1	20261210T021304Z-b7b14f3df168		
+pass	TestSync_RepeatedCommitFailsCleanlyRatherThanDuplicating	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestSync_RepeatedFullSyncOfIdenticalContentUploadsNothing	0.06	1	20261210T021304Z-b7b14f3df168		
+pass	TestSync_ResumeAfterPartialPriorUpload	0.07	1	20261210T021304Z-b7b14f3df168		
+pass	TestSync_ServerRestartAfterPartialUploadThenResume	0.08	1	20261210T021304Z-b7b14f3df168		
+pass	TestSync_TwoConcurrentSyncsToDifferentKeysBothSucceed	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestSync_UnmodifiedFileCommitsNormally	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestSync_WorkersOneMatchesSequentialBaseline	0.04	1	20261210T021304Z-b7b14f3df168		
+pass	TestTierPolicy_DeletedBucketHistoryKeepsPolicy	0.18	1	20261210T021304Z-b7b14f3df168		
+pass	TestTierPolicy_HottestReferenceWins	0.13	1	20261210T021304Z-b7b14f3df168		
+pass	TestTierPolicy_MalformedFileOnlyBlocksAdministration	1.38	1	20261210T021304Z-b7b14f3df168		
+pass	TestTierPolicy_MutationNeedsExclusiveStore	0.17	1	20261210T021304Z-b7b14f3df168		
+pass	TestTierPolicy_Persistence	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestTierPolicy_RuleResolution	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestTierRebalance_CLI	0.48	1	20261210T021304Z-b7b14f3df168		
+pass	TestTierRebalance_CrashPointsConverge	6.94	1	20261210T021304Z-b7b14f3df168		
+pass	TestTierRebalance_DriftAndDuplicatesConverge	0.14	1	20261210T021304Z-b7b14f3df168		
+pass	TestTierRebalance_DryRunThenApplyOnLooseChunks	0.15	1	20261210T021304Z-b7b14f3df168		
+pass	TestTierRebalance_HistoryPruneChangesTargets	0.29	1	20261210T021304Z-b7b14f3df168		
+pass	TestTierRebalance_MinMisplacedDefersCostlyRewrites	0.12	1	20261210T021304Z-b7b14f3df168		
+pass	TestTierRebalance_MixedPacksAreRewritten	0.13	1	20261210T021304Z-b7b14f3df168		
+pass	TestTierRebalance_MultipartRootsStaySafe	0.25	1	20261210T021304Z-b7b14f3df168		
+pass	TestTierRebalance_RefusesUnsafeStates	0.67	1	20261210T021304Z-b7b14f3df168		
+pass	TestTierRebalance_SharedCheckpointBlocksStayHot	0.04	1	20261210T021304Z-b7b14f3df168		
+pass	TestTierRebalance_WholeMoveCrashConverges	0.87	1	20261210T021304Z-b7b14f3df168		
+pass	TestTierRebalance_WholePackMoveKeepsBytes	0.06	1	20261210T021304Z-b7b14f3df168		
+pass	TestTier_CLI	0.16	1	20261210T021304Z-b7b14f3df168		
+pass	TestTier_ColdOnlyStoreMovesToHot	0.18	1	20261210T021304Z-b7b14f3df168		
+pass	TestTier_CompactIntoColdCrashPoints	2.98	1	20261210T021304Z-b7b14f3df168		
+pass	TestTier_FallbackAcrossTiers	0.24	1	20261210T021304Z-b7b14f3df168		
+pass	TestTier_GCRemovesDeadPackFromItsTier	0.12	1	20261210T021304Z-b7b14f3df168		
+pass	TestTier_InitSafety	2.60	1	20261210T021304Z-b7b14f3df168		
+pass	TestTier_LifecycleCompactMoveReads	1.11	1	20261210T021304Z-b7b14f3df168		
+pass	TestTier_LocatorPreferenceDifferential	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestTier_MoveCrashPoints	2.84	1	20261210T021304Z-b7b14f3df168		
+pass	TestTier_MoveExistingTarget	0.18	1	20261210T021304Z-b7b14f3df168		
+pass	TestTier_RepackGCPreserveTiersAndPaths	0.23	1	20261210T021304Z-b7b14f3df168		
+pass	TestTier_RootSafety	1.62	1	20261210T021304Z-b7b14f3df168		
+pass	TestTier_TransferFromColdSource	0.18	1	20261210T021304Z-b7b14f3df168		
+pass	TestTransferHTTPTransport_PoolSizedForMaxWorkers	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestUUID_CanonicalStringForm	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestUUID_IsVersion7Variant10	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestUUID_RoundTripsThroughStdlibParse	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestUUID_SuitableAsManifestAndVersionID	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestUUID_Unique	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestUploadPartCopy_ProtocolAndFailures	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestVHost_BucketFromHost	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestVHost_DisabledByDefaultFallsBackToPathStyle	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestVHost_EndToEndCreateBucketPutGetListDelete	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestVHost_ListBucketsStillWorksOnBareHost	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestVHost_PathStyleStillWorksWhenVHostConfigured	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestVHost_PresignedURLWithVHostAddressing	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestValidSnapshotID	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestValidateWorkers_Range	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestVectors_Presign	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestVectors_SigV4	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestVectors_WireShapes	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestVerify_CleanStoreOK	0.07	1	20261210T021304Z-b7b14f3df168		
+pass	TestVerify_DeepWholeObjectDigest_EmptyObject	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestVerify_DeepWholeObjectDigest_MalformedReportedInvalid	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestVerify_DeepWholeObjectDigest_MismatchDetected	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestVerify_DeepWholeObjectDigest_MultiChunkObject	0.16	1	20261210T021304Z-b7b14f3df168		
+pass	TestVerify_DetectsChunkLengthMismatch	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestVerify_DetectsCorruptChunkOnlyUnderDeep	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestVerify_DetectsCorruptManifestHashMismatch	0.03	1	20261210T021304Z-b7b14f3df168		
+pass	TestVerify_DetectsManifestLengthSumMismatch	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestVerify_DetectsMissingChunk	0.04	1	20261210T021304Z-b7b14f3df168		
+pass	TestVerify_DetectsUnparsableManifestJSON	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestVerify_PerRootManifestHashCheckedEvenWhenUUIDCached	0.09	1	20261210T021304Z-b7b14f3df168		
+pass	TestVersionGC_Interaction	0.10	1	20261210T021304Z-b7b14f3df168		
+pass	TestVersions_CopyObjectOverwriteCreatesHistory	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestVersions_DeleteArchivesHistoryGetNotFound	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestVersions_FirstPutCreatesNoHistory	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestVersions_FullLifecycleAcrossRestart	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestVersions_MultipartOverwriteCreatesHistory	0.53	1	20261210T021304Z-b7b14f3df168		
+pass	TestVersions_PutOverwriteCreatesHistory	0.02	1	20261210T021304Z-b7b14f3df168		
+pass	TestXDHeaderRejectsWrappedSizes	0.01	1	20261210T021304Z-b7b14f3df168		
+pass	TestZN7EncoderStoresNonportableWindowsAsBytes	0.00	1	20261210T021304Z-b7b14f3df168		
+pass	TestZstdReachIsAStoreFeature	1.84	1	20261210T021304Z-b7b14f3df168		
+pass	TestZstdReachRestartsAreExact	160.57	1	20261210T021304Z-b7b14f3df168		
+pass	TestZstdReachTableIsProven	2.90	1	20261210T021304Z-b7b14f3df168		

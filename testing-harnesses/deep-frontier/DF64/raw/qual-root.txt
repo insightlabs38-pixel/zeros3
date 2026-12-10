@@ -19,3 +19,5 @@ skip	TestDF64Cold
 skip	TestDF64Cumulative
 pass	TestDF64HandlesBounded
 pass	TestDF64SpanDescriptor
+t1run normal (full, strict): 2398 selected of 2398, 2398 fresh, 0 reused: 2140 pass, 258 skip; 0 unexpected skips, 0 failing; build 2.5s wall 540.6s (test wall 5330s, cpu 2061s = 96% of 4 jobs, idle slots 0s, peak rss 2575 MiB, scratch 1860 MiB) bin=acb1f085b599 id=51fdd545 run=20261210T020403Z-38946fe83917
+== root-qualify rerun on final tests (zeros3_df64_test.go layout exemption): PASS, all fresh
