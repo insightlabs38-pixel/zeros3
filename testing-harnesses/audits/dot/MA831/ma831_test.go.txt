@@ -1,0 +1,75 @@
+package main
+
+import(
+ "bytes"
+ "encoding/binary"
+ "os"
+ "runtime"
+ "sort"
+ "syscall"
+ "testing"
+ "time"
+ "fmt"
+)
+func ma831CPU()int64{var u syscall.Rusage;if e:=syscall.Getrusage(syscall.RUSAGE_SELF,&u);e!=nil{panic(e)};return (u.Utime.Sec+u.Stime.Sec)*1000000+u.Utime.Usec+u.Stime.Usec}
+func TestMA831NativeSkipRangeGeometry(t *testing.T){
+ base,e:=os.ReadFile("testing-harnesses/testdata/b2-seek/reach.l3.zst");mustOK(t,e)
+ for _,skips:=range []int{0,16,3072}{
+  t.Run(fmt.Sprint(skips),func(t *testing.T){
+   l:=newAuthLab(t);src:=append([]byte(nil),base...)
+   for k:=range skips{
+    tag:=uint32(repZSmagicSkip)|uint32(k&15)
+    src=binary.LittleEndian.AppendUint32(src,tag)
+    src=binary.LittleEndian.AppendUint32(src,400)
+    for i:=range 400{src=append(src,byte(i+k))}
+   }
+   src=append(src,base...)
+   l.put("scope.zst",src);root,_:=reachRoot(t,l,"scope.zst")
+   z:=seekOf(t,l.s,root).(*zsSeek)
+   if len(z.s.Frames)!=skips+2{t.Fatal("not the expected native frame layout")}
+   type span struct{a,b int}
+   var spans []span
+   var rs []int64
+   for i:=0;i<len(z.segs);{
+    if z.segs[i].block>=0{rs=append(rs,z.segs[i].off);i++;continue}
+    j:=i+1
+    for j<len(z.segs)&&z.segs[j].block<0{j++}
+    if j-i>=64{spans=append(spans,span{i,j})};i=j
+   }
+   jump:=func(off int64)(int64,bool){
+    i:=sort.Search(len(z.segs),func(i int)bool{return z.segs[i].off>=off})
+    if k:=sort.Search(len(spans),func(k int)bool{return spans[k].b>i});k<len(spans)&&spans[k].a<=i{i=spans[k].b}
+    for i<len(z.segs)&&z.segs[i].block<0{i++}
+    if i==len(z.segs){return 0,false}
+    return z.segs[i].off,true
+   }
+   old:=func(off int64)(int64,bool){
+    i:=sort.Search(len(rs),func(i int)bool{return rs[i]>=off})
+    if i==len(rs){return 0,false}
+    return rs[i],true
+   }
+   type lookup func(int64)(int64,bool)
+   fs:=[]lookup{z.nextRestart,jump,old}
+   qs:=[]int64{int64(len(base))-1,int64(len(base)),int64(len(base))+1,int64(len(src))/2,int64(len(src))-1}
+   for _,g:=range z.segs{qs=append(qs,g.off-1,g.off,g.off+1)}
+   for _,q:=range qs{
+    a,b:=old(q)
+    for _,f:=range fs[:2]{x,y:=f(q);if x!=a||y!=b{t.Fatalf("changed restart at %d",q)}}
+   }
+   for _,q:=range []int64{0,int64(len(base))-77,int64(len(src))/3}{
+    n:=min(int64(len(src))-q,1536<<10)
+    got,e:=seekRead(t,l.s,root,q,n);mustOK(t,e);if !bytes.Equal(got,src[q:q+n]){t.Fatal("native mixed metadata range changed")}
+   }
+   t.Logf("LAYOUT skips=%d segs=%d blocks=%d sparseRuns=%d",skips,len(z.segs),len(rs),len(spans))
+   for r:=range 7{for j:=range 3{
+    m:=(r+j)%3;f:=fs[m]
+    runtime.GC()
+    w,c:=time.Now(),ma831CPU()
+    var sum int64
+    for i:=range 16000{x,_:=f(qs[(i*17)%len(qs)]);sum+=x}
+    wall,cpu:=time.Since(w),ma831CPU()-c
+    t.Logf("LOOKUP skips=%d r=%d mode=%d cpu=%d wall=%d sum=%d",skips,r,m,cpu,wall.Microseconds(),sum)
+   }}
+  })
+ }
+}
