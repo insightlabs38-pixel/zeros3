@@ -1,0 +1,3 @@
+# MA994: qualify the executable reader's single validated unit lookup
+
+Scope only the MA993 roster result, not either scratch option. Retain the same Go map and cache charge, and the same full ordered parsing and duplicate checks. Remove the unused field and its redundant accumulator from native replay; preserve its ordered output for the existing byte-level unit-table check. Test stock Go ELF and Windows PE native full and signed range reads with fresh/warm representation cache, exact count and map equality, producer-identity and pack-descriptor contracts, and standalone builds. Compare functionally on the current integrated pin; do not transfer wall timing from MA993.

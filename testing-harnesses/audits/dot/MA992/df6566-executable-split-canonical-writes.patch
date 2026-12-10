@@ -1,0 +1,26 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -102834,7 +102834,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "e89711e6d8d7c71b1b4cfaa1b89c7ca2daacd280664665e15400b5265ea9e243"
++const rgProducerSource = "048481f528be889cc68d0e5f4c6a8f9fbe016abc25c79c98e45c8b036cac37c4"
+ 
+ // END rgProducerSource
+ 
+@@ -108667,7 +108667,13 @@
+ 		}
+ 	}()
+ 	digest := sha256.New()
+-	if _, err := io.MultiWriter(f, digest).Write(append(data, ut...)); err != nil {
++	// The canonical stream is the normalized image followed by its unit roster.
++	// Write them without allocating a second copy of the entire image.
++	w := io.MultiWriter(f, digest)
++	if _, err := w.Write(data); err != nil {
++		return nil, err
++	}
++	if _, err := w.Write(ut); err != nil {
+ 		return nil, err
+ 	}
+ 	members, err := b.codecTable(t.marshal())
