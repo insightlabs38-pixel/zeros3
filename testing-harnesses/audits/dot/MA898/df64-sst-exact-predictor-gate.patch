@@ -1,0 +1,240 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -102757,7 +102757,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "69b33a4fc39cf78927640b758087524f234df64bbb3d93fadf8280702dd41453"
++const rgProducerSource = "f0fca38ad9b9a7d1e73086e4602f0f1444cd54fd326fc2c9d97deb50df1e696a"
+ 
+ // END rgProducerSource
+ 
+@@ -131783,6 +131783,25 @@
+ // recipe are held in memory. A table or feature the representation does not express
+ // returns an error wrapping ErrUnsupported (the caller keeps ordinary CDC): there is
+ // never a partial result.
++// A table-local bounded history, not a file-format marker. The common first
++// predictor is not charged frequent prefix checks unless later predictors
++// dominate the prior eligible window.
++type repSNPredictWindow struct {
++	seen, late uint8
++	active     bool
++}
++
++func (w *repSNPredictWindow) observe(pred uint8) {
++	w.seen++
++	if pred == repSSPredCPP15 {
++		w.late++
++	}
++	if w.seen == 64 {
++		w.active = w.late >= 56
++		w.seen, w.late = 0, 0
++	}
++}
++
+ func repSSEncode(r io.ReaderAt, size int64, opt repSSOptions, emit repSSEmit) ([]byte, repSSSizes, repSSStats, error) {
+ 	lim := opt.Limits.norm()
+ 	var st repSSStats
+@@ -131811,6 +131830,7 @@
+ 		rec.RestartInterval = uint32(ri)
+ 		st.RestartInterval = ri
+ 	}
++	var predictorWindow repSNPredictWindow
+ 	lz4an := &hcLz4z3Analyzer{GiveUp: 16} // one producer profile per table
+ 	gb := &repSSgroupBuilder{form: opt.Form, emit: emit, rec: rec, st: &st}
+ 	var (
+@@ -131851,9 +131871,27 @@
+ 		}
+ 		if rb.Comp() == repSSCompSnappy {
+ 			st.SnappyCmds += int64(len(cmds))
+-			if !opt.NoPredict && len(dec) <= repSNMaxPredict {
++			eligible := !opt.NoPredict && len(dec) <= repSNMaxPredict
++			if eligible {
+ 				for p, f := range [...]func([]byte) []byte{repSSPredGo: repSNEncodeRef, repSSPredCPP: repSNEncodeCPP, repSSPredCPP15: repSNEncodeCPP15} {
+-					if f != nil && bytes.Equal(f(dec), rb.Payload) {
++					if f == nil {
++						continue
++					}
++
++					var guess []byte
++					switch {
++					case p == repSSPredGo && predictorWindow.active:
++						guess = repSNencodeRefExpected(dec, rb.Payload)
++					case (p == repSSPredCPP || p == repSSPredCPP15) && predictorWindow.active:
++						top := uint(14)
++						if p == repSSPredCPP15 {
++							top = 15
++						}
++						guess = repSNencodeCPPExpected(dec, rb.Payload, top)
++					default:
++						guess = f(dec)
++					}
++					if guess != nil && bytes.Equal(guess, rb.Payload) {
+ 						bl.Pred = uint8(p)
+ 						break
+ 					}
+@@ -131869,6 +131907,9 @@
+ 				}
+ 			}
+ 			st.PredBlocks[bl.Pred]++
++			if eligible {
++				predictorWindow.observe(bl.Pred)
++			}
+ 		}
+ 		if !logical {
+ 			bl.Decoded = uint64(len(dec))
+@@ -137882,7 +137923,30 @@
+ }
+ 
+ // Port source: zeros3-z3/snappyz3/predict.go
++type repSNPredictProbe struct {
++	want    []byte
++	checked int
++}
++
++func (p *repSNPredictProbe) check(b []byte, n int) bool {
++	if n > len(p.want) {
++		return false
++	}
++	if n-p.checked < 512 {
++		return true
++	}
++	if !bytes.Equal(b[p.checked:n], p.want[p.checked:n]) {
++		return false
++	}
++	p.checked = n
++	return true
++}
++
+ func repSNencodeBlock(dst, src []byte) (d int) {
++	return repSNencodeBlockExpected(dst, src, nil)
++}
++func repSNencodeBlockExpected(dst, src []byte, p *repSNPredictProbe) (d int) {
++
+ 	const (
+ 		inputMargin            = 16 - 1
+ 		minNonLiteralBlockSize = 1 + 1 + inputMargin
+@@ -137921,12 +137985,20 @@
+ 			}
+ 		}
+ 		d += repSNemitLiteral(dst[d:], src[nextEmit:s])
++		if p != nil && !p.check(dst, d) {
++
++			return -1
++		}
+ 		for {
+ 			base := s
+ 			s += 4
+ 			for i := candidate + 4; s < len(src) && src[i] == src[s]; i, s = i+1, s+1 {
+ 			}
+ 			d += repSNemitCopy(dst[d:], base-candidate, s-base)
++			if p != nil && !p.check(dst, d) {
++
++				return -1
++			}
+ 			nextEmit = s
+ 			if s >= sLimit {
+ 				goto emitRemainder
+@@ -137947,10 +138019,32 @@
+ emitRemainder:
+ 	if nextEmit < len(src) {
+ 		d += repSNemitLiteral(dst[d:], src[nextEmit:])
++		if p != nil && !p.check(dst, d) {
++
++			return -1
++		}
+ 	}
+ 	return d
+ }
+ 
++func repSNencodeRefExpected(src, want []byte) []byte {
++	if len(src) == 0 {
++		return []byte{0}
++	}
++	dst := make([]byte, binary.MaxVarintLen32+len(src)+len(src)/6+32)
++	k := binary.PutUvarint(dst, uint64(len(src)))
++	if len(want) < k || !bytes.Equal(dst[:k], want[:k]) {
++
++		return nil
++	}
++	p := repSNPredictProbe{want: want[k:]}
++	n := repSNencodeBlockExpected(dst[k:], src, &p)
++	if n < 0 {
++		return nil
++	}
++	return dst[:k+n]
++}
++
+ // Port source: zeros3-z3/snappyz3/predict.go
+ // EncodeRef compresses src with the reference algorithm as one block (the callers'
+ // blocks are below the 64 KiB fragment size of the C++ encoder; larger inputs are not
+@@ -137997,6 +138091,14 @@
+ // encodeCPPHash is encodeCPP with the hash-table index function supplied (u is the four
+ // bytes, mask the table size minus one).
+ func repSNencodeCPPHash(src []byte, top uint, hf func(u, mask uint32) uint32) []byte {
++	return repSNencodeCPPHashExpected(src, top, hf, nil)
++}
++func repSNencodeCPPExpected(src, want []byte, top uint) []byte {
++	p := repSNPredictProbe{want: want}
++	return repSNencodeCPPHashExpected(src, top, func(u, mask uint32) uint32 { return repSNhashMask(u, mask, top) }, &p)
++}
++func repSNencodeCPPHashExpected(src []byte, top uint, hf func(u, mask uint32) uint32, p *repSNPredictProbe) []byte {
++
+ 	n := len(src)
+ 	dst := make([]byte, binary.MaxVarintLen32+n+n/6+64)
+ 	d := binary.PutUvarint(dst, uint64(n))
+@@ -138005,6 +138107,10 @@
+ 	}
+ 	if n < 15 {
+ 		d += repSNemitLiteral(dst[d:], src)
++		if p != nil && !p.check(dst, d) {
++
++			return nil
++		}
+ 		return dst[:d]
+ 	}
+ 	tableSize := 256
+@@ -138039,6 +138145,10 @@
+ 					table[h] = uint16(delta + i)
+ 					if repSNload32(buf, cand) == dword {
+ 						d += repSNemitLiteral(dst[d:], src[nextEmit:ip+i])
++						if p != nil && !p.check(dst, d) {
++
++							return nil
++						}
+ 						ip += i
+ 						found = true
+ 						break scan
+@@ -138071,6 +138181,10 @@
+ 				ip = nextIP
+ 			}
+ 			d += repSNemitLiteral(dst[d:], src[nextEmit:ip])
++			if p != nil && !p.check(dst, d) {
++
++				return nil
++			}
+ 		}
+ 		for {
+ 			base := ip
+@@ -138080,6 +138194,10 @@
+ 			}
+ 			ip += l
+ 			d += repSNemitCopy(dst[d:], base-cand, l)
++			if p != nil && !p.check(dst, d) {
++
++				return nil
++			}
+ 			if ip >= ipLimit {
+ 				goto remainder
+ 			}
+@@ -138097,6 +138215,10 @@
+ remainder:
+ 	if ip < n {
+ 		d += repSNemitLiteral(dst[d:], src[ip:])
++		if p != nil && !p.check(dst, d) {
++
++			return nil
++		}
+ 	}
+ 	return dst[:d]
+ }

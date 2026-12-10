@@ -1,0 +1,6 @@
+# MA898: qualified exact table-local Snappy predictor gate on DF64
+Exact closed DF64 3089901d308b78e293f0abfff2a24fd3626db12c. The optional audit patch enables coarse prefix checks only after a 64-block window of eligible native SST blocks in which at least 56 matched the last (CPP15) candidate. The first window is off, later windows can turn it off. Changes how soon a known different output can return, not original encoding priority, accepted bytes, format or any cache/configuration. A matching prefix is never sufficient at success.
+
+Five scoped race groups passed in 64 s: old/new exact comparator classification against valid predictor outputs, gate rollover and recovery boundaries, all nine incumbent native recipe IDs with exact whole/ranges and deep verify, hard-codec SST range neighbors, and producer identity. Reapplied the complete patch at zero fuzz with one regenerated stamp and verified both standalone Linux builds; arm64 was cross-built, not executed.
+
+[MA895](../MA895/RESULT.md) provides separate timing evidence (9–20% lower CPU in the three new real-source cases, guarded off on wide and raw controls). This patch does not include [MA892](../MA892/RESULT.md) ownership/scratch edits, and shared constructor code means those stamped artifacts must not be stacked casually. No combined timing or production integration.
