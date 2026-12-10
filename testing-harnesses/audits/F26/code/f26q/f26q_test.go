@@ -364,3 +364,23 @@ func TestOther(t *testing.T)  { _ = helperA() }
 		t.Fatalf("embed %v files %v", m.Embed, m.byKey["func TestReader"].Files)
 	}
 }
+
+// A changed struct's field names propagate only through field uses (selectors and literal keys): a bare local
+// variable that shares a field's name is not a use of the field.
+func TestImpactFieldPropagation(t *testing.T) {
+	prod := toyProd + "\ntype cfg struct{ lim int }\n\nfunc newCfg() *cfg { return &cfg{lim: 1} }\n"
+	tst := toyTest + `
+func TestUsesField(t *testing.T) { c := newCfg(); _ = c.lim }
+func TestLocalNamedH(t *testing.T) { h := 3; _ = h; _ = helperA() }
+`
+	cm := covMap{Tests: map[string][]string{"TestUsesField": {}, "TestLocalNamedH": {}, "TestPut": {}, "TestGet": {}, "TestHelper": {}, "TestLimit": {}}}
+	p := filepath.Join(t.TempDir(), "cov.json")
+	b, _ := json.Marshal(cm)
+	os.WriteFile(p, b, 0o644)
+	base := writePkg(t, map[string]string{"zeros3.go": prod, "z_test.go": tst})
+	head := writePkg(t, map[string]string{"zeros3.go": strings.Replace(prod, "struct{ lim int }", "struct{ lim, h int }", 1), "z_test.go": tst})
+	r := impact(base, head, p, []string{"TestGet", "TestHelper", "TestLimit", "TestLocalNamedH", "TestPut", "TestUsesField"}, nil, nil)
+	if got, want := names(r), []string{"TestUsesField"}; !reflect.DeepEqual(got, want) {
+		t.Fatalf("selected %v, want %v (why %v)", got, want, r.Why)
+	}
+}

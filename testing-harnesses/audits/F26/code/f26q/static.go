@@ -33,6 +33,7 @@ type decl struct {
 	Refs  []string `json:"-"`    // referenced names (deduplicated)
 	Field []string `json:"-"`    // struct field names (type decls)
 	Files []string `json:"-"`    // string literals naming a file of the package directory ("zeros3.go", "go.mod")
+	Sels  []string `json:"-"`    // names used as a selector (x.f) or a composite-literal key (T{f: v}): field uses
 }
 
 type pkgModel struct {
@@ -82,6 +83,34 @@ func refsOf(n ast.Node) []string {
 			seen[v.Name] = true
 		case *ast.SelectorExpr:
 			seen[v.Sel.Name] = true
+		}
+		return true
+	})
+	out := make([]string, 0, len(seen))
+	for k := range seen {
+		out = append(out, k)
+	}
+	sort.Strings(out)
+	return out
+}
+
+// selsOf returns the names n uses where a struct field can be named: selectors and composite-literal keys. A field
+// is reachable only that way (a positional literal names its type), so a changed field set propagates through these
+// and not through every identifier that happens to share a field's name.
+func selsOf(n ast.Node) []string {
+	seen := map[string]bool{}
+	ast.Inspect(n, func(x ast.Node) bool {
+		switch v := x.(type) {
+		case *ast.SelectorExpr:
+			seen[v.Sel.Name] = true
+		case *ast.CompositeLit:
+			for _, e := range v.Elts {
+				if kv, ok := e.(*ast.KeyValueExpr); ok {
+					if id, ok := kv.Key.(*ast.Ident); ok {
+						seen[id.Name] = true
+					}
+				}
+			}
 		}
 		return true
 	})
@@ -172,6 +201,7 @@ func loadPkg(dir string) (*pkgModel, error) {
 			d.Start, d.End = fset.Position(n.Pos()).Line, fset.Position(n.End()).Line
 			d.Hash = nodeHash(fset, n)
 			d.Refs = refsOf(n)
+			d.Sels = selsOf(n)
 			d.Files = fileLits(n, files)
 			if prev := m.byKey[d.Key]; prev != nil { // duplicate key (should not happen in one package): merge
 				d.Key += fmt.Sprintf("@%s:%d", name, d.Start)

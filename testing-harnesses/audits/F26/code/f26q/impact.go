@@ -360,7 +360,8 @@ func impact(baseDir, headDir, covFile string, tests, opaque []string, nongo []st
 		return bm.byKey[k], false
 	}
 	// names whose change propagates to their referencers (non-function declarations and added methods)
-	propNames := map[string]bool{}
+	propNames := map[string]bool{}  // identifiers: types, vars, consts, receivers of added/removed methods
+	propFields := map[string]bool{} // field names of changed struct types: matched only as selectors and literal keys
 	propTestNames := map[string]bool{}
 	for k := range changed {
 		d, _ := declOf(k)
@@ -396,11 +397,11 @@ func impact(baseDir, headDir, covFile string, tests, opaque []string, nongo []st
 		default:
 			propNames[d.Name] = true
 			for _, f := range d.Field {
-				propNames[f] = true
+				propFields[f] = true
 			}
 			if o := bm.byKey[k]; o != nil {
 				for _, f := range o.Field {
-					propNames[f] = true
+					propFields[f] = true
 				}
 			}
 		}
@@ -419,6 +420,11 @@ func impact(baseDir, headDir, covFile string, tests, opaque []string, nongo []st
 				if propNames[n] || (d.Test && propTestNames[n]) {
 					hit = true
 					break
+				}
+			}
+			for _, n := range d.Sels {
+				if propFields[n] {
+					hit = true
 				}
 			}
 			if !hit {
@@ -479,31 +485,13 @@ func impact(baseDir, headDir, covFile string, tests, opaque []string, nongo []st
 				}
 			}
 			// test code referencing an impacted production declaration by name (constants, types)
-			if why == "" {
-				for d := range c {
-					for _, n := range d.Refs {
-						if propNames[n] {
-							why = "test code references a changed declaration"
-							break
-						}
-					}
-					if why != "" {
-						break
-					}
-				}
+			if why == "" && refsChanged(c, propNames, propFields) {
+				why = "test code references a changed declaration"
 			}
-		} else if why == "" && len(propNames) > 0 {
+		} else if why == "" && len(propNames)+len(propFields) > 0 {
 			c := hm.closure([]*decl{td}, func(d *decl) bool { return d.Test })
-			for d := range c {
-				for _, n := range d.Refs {
-					if propNames[n] {
-						why = "test code references a changed declaration"
-						break
-					}
-				}
-				if why != "" {
-					break
-				}
+			if refsChanged(c, propNames, propFields) {
+				why = "test code references a changed declaration"
 			}
 		}
 		if why == "" && prodChanged {
@@ -531,4 +519,22 @@ func impact(baseDir, headDir, covFile string, tests, opaque []string, nongo []st
 	}
 	r.Selected = len(r.SelectedNames)
 	return r
+}
+
+// refsChanged reports whether any declaration of c names a changed identifier, or uses a changed field name as a
+// selector or literal key.
+func refsChanged(c map[*decl]bool, names, fields map[string]bool) bool {
+	for d := range c {
+		for _, n := range d.Refs {
+			if names[n] {
+				return true
+			}
+		}
+		for _, n := range d.Sels {
+			if fields[n] {
+				return true
+			}
+		}
+	}
+	return false
 }
