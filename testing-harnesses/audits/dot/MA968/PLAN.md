@@ -1,0 +1,2 @@
+# MA968: disambiguate a genuinely blocked STORED-range lane
+MA964's store packs retained 177 initially raw records and only five adopted the requested block codec. Repeat with the fixture built in loose mode and assert that the individual 4 KiB request starts in a verified blocked canonical body record. Compare exact signed outputs, local file ReadAts including descriptor and block reads, and raw/whole codec controls. Do not infer results for remote packs or storage devices.
