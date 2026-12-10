@@ -1,0 +1,3 @@
+# MA1030: validate the two-percent raw-block budget off development pairs
+
+Keep MA1028's exact same candidate and predicted-tail grid with no threshold retuning. New independent release transitions for jq, nginx, and curl. Test 2% estimated closure-budget mix versus relative stock, regular unrepresented storage, and stock A/A. Verify every native body and record actual returned pack bytes and ext4 allocation; an ordinary path can bypass the instrumented pack ReadAt (zero is not zero I/O). Add the cost of the mix selector as a distinct diagnostic, not request latency. This is an audit comparison and not a format or default.

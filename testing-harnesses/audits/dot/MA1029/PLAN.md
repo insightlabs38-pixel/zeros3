@@ -1,0 +1,3 @@
+# MA1029: avoid unused speculative reads in verified deep-range replay
+
+Independent modes: (1) bypass deep-body read-ahead if at most one eligible non-child segment is touched; (2) cap speculative reads at the final requested eligible plaintext byte (where a replayed page still needs its complete plain bytes); (4) compare 64 vs 128 KiB maximum speculative window. Existing exact-read fallback, nested child isolation, body checks, and full-write semantics are preserved. Native packed/reopened signed reads, mixed and wide child TAR, A/A and short/4 KiB/64 KiB ranges. Count actual local pack ReadAt returned bytes/calls, not native device or WAN traffic. Only advance if bandwidth reduction survives balanced width controls.
