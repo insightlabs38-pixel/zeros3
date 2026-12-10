@@ -1,0 +1,2 @@
+# MA802 exploratory only
+The two actual paired control/treatment rounds on each of five stock late-start shapes yielded 0.723–0.838× allocation in the ring prototype, with exact output and trace. The pilot accidentally rotated modulo four with two positions, and used a non-model-prefix lane absent on these fixtures. Modes 1–3 are the same treatment; do not count the other receipts as paired. Replaced by [complete factorial MA805](../MA805/RESULT.md), not counted twice.

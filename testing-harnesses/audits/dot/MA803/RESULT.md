@@ -1,0 +1,2 @@
+# MA803 exploratory only
+The early harness copied the MA802 pilot pairing and coverage error. In the two actual late pairs per fixture, two text cases reduced allocation by roughly 11–12%, two reach cases were flat, and one decreased ~0.8%. No timing inference. [MA805](../MA805/RESULT.md) correctly compares scope-limited owned history and ring independently and together on stock native ranges.
