@@ -1,0 +1,6 @@
+# MA944: native ZIP stored ranges replay only tiny slices but fetch a large window
+Pristine DF64, 4,032 exact direct native ranges and eight whole replay controls, two ZIP mixes with real release bytes, verified canonical plaintext file. Count requested canonical bytes, not physical pack reads, WAN, signed latency, or disk-cold behavior. Some small CPU cells are below useful timer resolution.
+
+- Large early STORED range, 4 KiB: existing path requests about 3.48 MB of canonical file bytes per read. Either single-segment bypass or final stored span cap brings it down to exactly 4,096 bytes. Large middle and the 64 KiB-entry controls also move to exact requested bytes.
+- Header-to-STORED crossing: only the span cap applies. Native canonical request falls from about 3.48 MB to 4,073 bytes (23 original header bytes don't read the body). Raw directory continues to request nothing and the DEFLATE control retains its original read geometry.
+- Keep the candidate independent from the archive format, DEFLATE parser and body existence checks. The [signed held-out native authority test](../MA945/PLAN.md) verifies this at the entry point users actually use before a production-compatible patch is selected.

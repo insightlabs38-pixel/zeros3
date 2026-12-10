@@ -93,7 +93,7 @@ func TestMA945StoredRange(t *testing.T) {
 				}
 				return canon.File, nil
 			}}
-			mustOK(t, l.s.authPublish(&authRecord{SHA: sha256.Sum256(data), Size: int64(len(data)), Gen: 1, Form: authFormRep, Root: root, Sketch: make([]uint64, 16)}))
+			mustOK(t, l.s.authPublish(&authRecord{SHA: sha256.Sum256(data), Size: int64(len(data)), Gen: 1, Form: authFormRep, Root: root, Depth: 1, Bases: []xdBaseRef{{SHA: canon.SHA, Size: canon.Size}}, Sketch: make([]uint64, 16)}))
 			cr := Credentials{AccessKeyID: "MA945_LOCAL", SecretAccessKey: "local-fixture-only"}
 			sg := testSigner{accessKey: cr.AccessKeyID, secretKey: cr.SecretAccessKey, region: "us-east-1"}
 			srv := httptest.NewServer(NewServer(l.s, cr, "us-east-1"))
