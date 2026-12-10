@@ -19,7 +19,25 @@ s=s[:i]+'''l.offline(func(){
      })
      l.exact("all retained after cold recompress")
      l.verifyOK("after explicit cold recompress")
-     report("cold")'''+s[j:]
+     report("cold")
+     for _,key:=range tags[:2] {
+      mustOK(t,l.s.DeleteObject("b",key))
+      payload-=int64(len(l.want[key]))
+      delete(l.want,key)
+     }
+     keep:=0
+     hp,e:=l.s.PlanHistoryPrune(historyPruneOptions{Bucket:"b",KeepLast:&keep});mustOK(t,e)
+     if hp.HistoricalSelected!=2 {t.Fatalf("expected two old roots, planned %d",hp.HistoricalSelected)}
+     mustOK(t,l.s.ApplyHistoryPrune(&hp))
+     if hp.VersionsPruned!=2 {t.Fatalf("expected two actual history removals, got %d",hp.VersionsPruned)}
+     l.reclaim()
+     l.offline(func(){
+      _,e:=repackStore(l.dir,repackOptions{TargetBytes:defaultPackTargetBytes,MaxLivePercent:100,Compress:true,Recompress:true,KeepUnchanged:true}); mustOK(t,e)
+      if _,e=gcCollect(l.dir,true);e!=nil{t.Fatal(e)}
+     })
+     l.exact("after cold retained root expiration")
+     l.verifyOK("retained after cold reclamation")
+     report("latest-cold")'''+s[j:]
 s=s[:s.index("func repSCsstRecipeAuditMA878(")]
 s=s.replace("TestMA878VersionedSSTStorage","TestMA878CurrentAndRecompressedStorage")
 assert 'PriceCurrentStorage:' in s and 'PackedRawRecords' in s and 'repSCsstRecipeAudit' not in s

@@ -51,14 +51,14 @@ a+='''func ma880RestartFromBlock(rb *repSSRawBlock,lim repSSLimits)(int,error) {
 
 '''
 s=s[:i]+a+s[j:]
-i=s.index("} else if k == repKindSST {",s.index("func (b *repBuilder) encodeStructured("));j=s.index("\n\t} else {",i);a=s[i:j]
+i=s.index("if k == repKindSST {",s.index("func (b *repBuilder) encodeStructured("));j=s.index("\n\t} else {",i);a=s[i:j]
 old="\t\tfor _, h := range t.Blocks {"
 assert a.count(old)==1
 a=a.replace(old,"""repeat:=ma880Mode.Load()
   interval,visited:=0,int64(0)
   var restartErr error
 """+old,1)
-old='''			if e := b.budget.inspect(n); e != nil {
+old='''			if e = b.budget.inspect(n); e != nil {
 				return nil, e
 			}'''
 assert a.count(old)==1
