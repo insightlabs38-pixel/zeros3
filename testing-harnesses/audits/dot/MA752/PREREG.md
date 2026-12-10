@@ -1,0 +1,2 @@
+# MA752: Qualify the exact 256-byte graph fingerprint stage
+Only change graphSnapPrint on pristine DF63. SHA-256 input order, separators and returned digest must remain byte-for-byte identical; no storage, graph admission or deletion change. Test independent concatenation digest, native graph delta/rebuild parity, snapshot deletion/transient refs/concurrent graph, and standalone build. Preserve MA750 separately, leave DF64 untouched.
