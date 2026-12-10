@@ -1,0 +1,25 @@
+=== RUN   TestMA912CARCacheMemory
+    ma912_test.go:111: limit=2097152 tail=false pass=0 entries=17 reportedTotal=1978698 carCharged=1755610 carBaseOwned=1946424 carIndexOwned=0
+    ma912_test.go:111: limit=2097152 tail=false pass=1 entries=17 reportedTotal=1978698 carCharged=1755610 carBaseOwned=1946424 carIndexOwned=0
+    ma912_test.go:111: limit=2097152 tail=false pass=2 entries=17 reportedTotal=1978698 carCharged=1755610 carBaseOwned=1946424 carIndexOwned=0
+    ma912_test.go:111: limit=2097152 tail=true pass=0 entries=17 reportedTotal=1978698 carCharged=1755610 carBaseOwned=1946424 carIndexOwned=860160
+    ma912_test.go:111: limit=2097152 tail=true pass=1 entries=17 reportedTotal=1978698 carCharged=1755610 carBaseOwned=1946424 carIndexOwned=860160
+    ma912_test.go:111: limit=2097152 tail=true pass=2 entries=17 reportedTotal=1978698 carCharged=1755610 carBaseOwned=1946424 carIndexOwned=860160
+    ma912_test.go:130: limit=2097152 sameIDs=17 matchedUnchargedIndexCapacity=860160
+    ma912_test.go:111: limit=4194304 tail=false pass=0 entries=24 reportedTotal=2823332 carCharged=2505072 carBaseOwned=2775856 carIndexOwned=0
+    ma912_test.go:111: limit=4194304 tail=false pass=1 entries=24 reportedTotal=2823332 carCharged=2505072 carBaseOwned=2775856 carIndexOwned=0
+    ma912_test.go:111: limit=4194304 tail=false pass=2 entries=24 reportedTotal=2823332 carCharged=2505072 carBaseOwned=2775856 carIndexOwned=0
+    ma912_test.go:111: limit=4194304 tail=true pass=0 entries=24 reportedTotal=2823332 carCharged=2505072 carBaseOwned=2775856 carIndexOwned=1228800
+    ma912_test.go:111: limit=4194304 tail=true pass=1 entries=24 reportedTotal=2823332 carCharged=2505072 carBaseOwned=2775856 carIndexOwned=1228800
+    ma912_test.go:111: limit=4194304 tail=true pass=2 entries=24 reportedTotal=2823332 carCharged=2505072 carBaseOwned=2775856 carIndexOwned=1228800
+    ma912_test.go:130: limit=4194304 sameIDs=24 matchedUnchargedIndexCapacity=1228800
+    ma912_test.go:111: limit=100663296 tail=false pass=0 entries=24 reportedTotal=2823332 carCharged=2505072 carBaseOwned=2775856 carIndexOwned=0
+    ma912_test.go:111: limit=100663296 tail=false pass=1 entries=24 reportedTotal=2823332 carCharged=2505072 carBaseOwned=2775856 carIndexOwned=0
+    ma912_test.go:111: limit=100663296 tail=false pass=2 entries=24 reportedTotal=2823332 carCharged=2505072 carBaseOwned=2775856 carIndexOwned=0
+    ma912_test.go:111: limit=100663296 tail=true pass=0 entries=24 reportedTotal=2823332 carCharged=2505072 carBaseOwned=2775856 carIndexOwned=1228800
+    ma912_test.go:111: limit=100663296 tail=true pass=1 entries=24 reportedTotal=2823332 carCharged=2505072 carBaseOwned=2775856 carIndexOwned=1228800
+    ma912_test.go:111: limit=100663296 tail=true pass=2 entries=24 reportedTotal=2823332 carCharged=2505072 carBaseOwned=2775856 carIndexOwned=1228800
+    ma912_test.go:130: limit=100663296 sameIDs=24 matchedUnchargedIndexCapacity=1228800
+--- PASS: TestMA912CARCacheMemory (0.81s)
+PASS
+ok  	zeros3	0.821s
