@@ -1,0 +1,10 @@
+=== RUN   TestMA1025DetachedScratch
+=== RUN   TestMA1025DetachedScratch/jq-1.6.tar.gz
+    ma1025_test.go:84: MA1025 exact cells=179 packets=122 archived_restores=3
+=== RUN   TestMA1025DetachedScratch/curl-8_10_1.tar.gz
+    ma1025_test.go:84: MA1025 exact cells=1463 packets=336 archived_restores=3
+--- PASS: TestMA1025DetachedScratch (24.03s)
+    --- PASS: TestMA1025DetachedScratch/jq-1.6.tar.gz (4.34s)
+    --- PASS: TestMA1025DetachedScratch/curl-8_10_1.tar.gz (19.69s)
+PASS
+ok  	zeros3	25.078s

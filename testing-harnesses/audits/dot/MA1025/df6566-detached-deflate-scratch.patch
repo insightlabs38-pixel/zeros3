@@ -1,0 +1,46 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -102834,7 +102834,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "e89711e6d8d7c71b1b4cfaa1b89c7ca2daacd280664665e15400b5265ea9e243"
++const rgProducerSource = "2bf298d0980f7ab6614f5400f9c226593c248ffa014c9fc69c6e7794602fa405"
+ 
+ // END rgProducerSource
+ 
+@@ -110318,7 +110318,13 @@
+ }
+ 
+ func detachedDeflateCellKey(tokens []repDFToken) ([32]byte, int) {
+-	data := make([]byte, 1, 2*len(tokens)+1)
++
++	// Each uint32 token needs at most five bytes as a uvarint.
++	var scratch [1 + 5*detachedDeflateCellTokens]byte
++	data := scratch[:1]
++	if len(tokens) > detachedDeflateCellTokens {
++		data = make([]byte, 1, 2*len(tokens)+1)
++	}
+ 	data[0] = 1
+ 	for _, token := range tokens {
+ 		data = binary.AppendUvarint(data, uint64(token))
+@@ -110498,7 +110504,9 @@
+ }
+ 
+ func detachedDeflatePacket(block detachedDeflateBlock, offsets map[int]int) []byte {
++
+ 	packet := []byte{1}
++	var events []byte
+ 	for _, use := range block.uses {
+ 		count := len(use.target)
+ 		if use.cell == nil {
+@@ -110514,7 +110522,8 @@
+ 		packet = append(packet, 0)
+ 		packet = binary.AppendUvarint(packet, uint64(offsets[cell.page]+cell.bit+begin))
+ 		packet = binary.AppendUvarint(packet, uint64(end-begin))
+-		var events []byte
++
++		events = events[:0]
+ 		var eventCount, gap, priorDelta int
+ 		for i, target := range use.target {
+ 			if target.IsLiteral() {

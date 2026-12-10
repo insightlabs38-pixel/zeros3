@@ -1,0 +1,5 @@
+# MA1025: qualify detached-DEFLATE cell-key and correction scratch
+
+Standalone exact patch against integrated DF65/66. Bounded per-cell stack staging hashes the exact old varint representation; larger callers fall back to the existing allocation. Local correction scratch is reset only after each packet copies it. Both preserve selected cells, version/page placement, checks, and stored description. No reusable page buffer or new decoder.
+
+MA1023 screening observed 17–23% less total allocation from cell keys on real jq/nginx cohorts, and 27–34% fewer allocation events from correction scratch. CPU was noisy against A/A; no full-compiler latency claim. Clean scoped race validation compared 1,642 exact keys and 458 exact packets against the extracted stock encoders on jq and independent curl releases, and completed all six archived restores exactly. Producer, span descriptor, exact patch application, and standalone linux/amd64 and linux/arm64 builds passed. Audit-only, no full suite or production change.

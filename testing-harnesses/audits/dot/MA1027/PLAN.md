@@ -1,0 +1,3 @@
+# MA1027: sparse deep-stream tables and repeated COPY work
+
+Continue sequentially into B10 splice replay, not the previously audited nested constructor. Test three independent resource changes: (1) parse a single verified table member directly from its own allocated immutable bytes; (2) reserve declared segment capacity only when plausible from the table length and bounded; (4) reuse an exact COPY scratch buffer within one sequential request. Preserve all table/member/body checks, bounds, child views and decoded page verification, and never reuse scratch across nested decoders or concurrent users. Test warm versus fresh native signed mixed TAR data and a wide many-child TAR control, full replay, exact route and A/A, retaining independent receipts.
