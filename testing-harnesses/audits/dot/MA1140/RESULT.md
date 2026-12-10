@@ -1,0 +1,8 @@
+# MA1140: compact after the normal native Concat range open
+
+**Qualified standalone audit patch** against closed DF67/68 `12935983542a73d42cc53c696f36db25150b46e1`; alternative to MA1136, MA1137 and MA1138, not a stack. Zero-fuzz reconstruction matched the tested source.
+
+- Following the existing successful native range setup (no dedicated probe), legacy manifest serving may publish a sparse clone for a top-level all-stored Concat. A mutex-protected pointer comparison prevents a stale reader replacing a newer cache incarnation; old descriptors remain immutable for existing reads. FIFO and cost do not change. The current first request keeps its dense offsets, and a whole-only stream does not promote. Bounds of 16 descriptors and 4,096 checkpoints cap the copy under the shared lock; authority serving keeps its old entry point.
+- Both normal and race ran 144 exact signed packed ranges and six exact signed whole reads. Deep Verify and fallback guard passed. Retained table bytes at 48/128/640 refs: 392/32/160. The stale-reader test checks pointer replacement without altering old offsets. No object wire change.
+- Strict producer identity passed both builds. Comparing the complete source outside the whole-source generated stamp was byte-identical before/after stamp refresh, so C/O/P stay at the incumbent fingerprints, unlike MA1136. No optimizer-cache rekey or cache-cap change.
+- This proof is functional. Counted comparison of ordinary opens, extra opens, sparse publications and allocation under hot, cache-purged, and nonadmitted regimes is MA1141. Do not infer physical disk or throughput wins.
