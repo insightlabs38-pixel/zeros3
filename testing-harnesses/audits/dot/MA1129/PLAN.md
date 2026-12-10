@@ -1,0 +1,5 @@
+# MA1129: one-descriptor root charge, conditional holdout
+
+Staging only. LR422 found 6,608 B parsed live against a 27,506 B stock charge for the calibrated one-descriptor, 128-reference shape. MA1127 confirmed its real signed route charges 27,530 B. If MA1128 demonstrates actual displacement, compare its full typed/wrapper geometry with the same geometry plus narrowly guarded root charging at the unchanged 4 MiB limit.
+
+Prototype uses actual allocated ref and offset capacities plus headroom for root, map, cache entry and allocation size-class overhead. Restrict to validated single-descriptor roots with 128–1,024 refs; every other root retains the original charge. The warm trace currently exercises the calibrated 128 case only. Do not select a default until the whole eligible range is measured and cold/native mixed controls confirm actual benefits. Run 8/12/16 root cohorts, same FIFO, exact signed output and race; record live-vs-charged scope and misses. A no-native-benefit result means hold rather than broaden the change.
