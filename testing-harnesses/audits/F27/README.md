@@ -45,7 +45,13 @@ flushes, no PMU). Toolchain go1.27.5. Verdict and qualification status: see STAT
 
    - T1 (txn bytes <= 0.85x split on c1, c16) PASS: 0.719, 0.792. This replicates DF56 at the pin.
    - txn is a distinct regime: cheaper writes, but the store is 1.7-7.0% larger after the run. On c1, 308 KB of it
-     (257 B per object) are units left in packs as dead records until repack; the v4 excess was not attributed.
+     (257 B per object) are units left in packs as dead records. Follow-up (raw/maint, rule M1 frozen in
+     raw/maint-prereg.md): default `gc -apply` then `repack -apply` reclaim none of it (c1 1.0325x, v4 1.074x after),
+     because the pack stays far above the 50% live threshold. Post hoc, a full rewrite (`repack -recompress
+     -max-live-percent 100`) brings txn within 0.03% of split, and both verify. So the cost is permanent under defaults.
+   - The same follow-up shows deferred compression never happens by default: ingest writes raw records ("repack
+     compresses later", zeros3.go:2076), but default repack skips fully live packs. `-recompress` shrinks c1 from
+     12.0 to 3.06 MB (3.9x) and v4 from 2.81 to 1.23 MB, a larger footprint lever than any mode choice (IDEAS R11).
    - loose is dominated by split under rule D1 (2.3-4.0x device bytes, 2.4-3.8x p50 on small objects). It is 0.7-1.4%
      smaller on disk, which D1 did not cover.
    - J2 is not dominated under the frozen rule, only because on the 2 MiB control it is 0.02% lower on bytes and 0.9%
