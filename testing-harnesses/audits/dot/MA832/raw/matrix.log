@@ -1,0 +1,275 @@
+=== RUN   TestMA832ResolveScratchRealPacks
+=== RUN   TestMA832ResolveScratchRealPacks/sha1-ofs
+    ma832_test.go:41: PACK sha1-ofs entries=12 stored=1893 ofs=2 ref=0
+    ma832_test.go:56: USES shape=sha1-ofs mode=1 program=2 leaf=0
+    ma832_test.go:56: USES shape=sha1-ofs mode=2 program=0 leaf=2
+    ma832_test.go:56: USES shape=sha1-ofs mode=3 program=2 leaf=2
+    ma832_test.go:90: MA832 shape=sha1-ofs cp=true r=0 mode=0 cpu=848 wall=752 B=316968 N=2535
+    ma832_test.go:90: MA832 shape=sha1-ofs cp=true r=0 mode=1 cpu=864 wall=689 B=269096 N=2483
+    ma832_test.go:90: MA832 shape=sha1-ofs cp=true r=0 mode=2 cpu=907 wall=724 B=317032 N=2537
+    ma832_test.go:90: MA832 shape=sha1-ofs cp=true r=0 mode=3 cpu=889 wall=776 B=269064 N=2482
+    ma832_test.go:90: MA832 shape=sha1-ofs cp=true r=1 mode=1 cpu=1079 wall=877 B=314408 N=2487
+    ma832_test.go:90: MA832 shape=sha1-ofs cp=true r=1 mode=2 cpu=862 wall=733 B=316968 N=2535
+    ma832_test.go:90: MA832 shape=sha1-ofs cp=true r=1 mode=3 cpu=780 wall=689 B=314408 N=2487
+    ma832_test.go:90: MA832 shape=sha1-ofs cp=true r=1 mode=0 cpu=1073 wall=835 B=271672 N=2531
+    ma832_test.go:90: MA832 shape=sha1-ofs cp=true r=2 mode=2 cpu=988 wall=866 B=316968 N=2535
+    ma832_test.go:90: MA832 shape=sha1-ofs cp=true r=2 mode=3 cpu=1892 wall=1672 B=314408 N=2487
+    ma832_test.go:90: MA832 shape=sha1-ofs cp=true r=2 mode=0 cpu=1186 wall=1041 B=316968 N=2535
+    ma832_test.go:90: MA832 shape=sha1-ofs cp=true r=2 mode=1 cpu=806 wall=700 B=269112 N=2483
+    ma832_test.go:90: MA832 shape=sha1-ofs cp=true r=3 mode=3 cpu=1131 wall=975 B=314408 N=2487
+    ma832_test.go:90: MA832 shape=sha1-ofs cp=true r=3 mode=0 cpu=847 wall=746 B=316968 N=2535
+    ma832_test.go:90: MA832 shape=sha1-ofs cp=true r=3 mode=1 cpu=803 wall=706 B=269064 N=2482
+    ma832_test.go:90: MA832 shape=sha1-ofs cp=true r=3 mode=2 cpu=759 wall=700 B=316968 N=2535
+    ma832_test.go:90: MA832 shape=sha1-ofs cp=true r=4 mode=0 cpu=752 wall=699 B=316968 N=2535
+    ma832_test.go:90: MA832 shape=sha1-ofs cp=true r=4 mode=1 cpu=1018 wall=979 B=269064 N=2482
+    ma832_test.go:90: MA832 shape=sha1-ofs cp=true r=4 mode=2 cpu=743 wall=741 B=317016 N=2536
+    ma832_test.go:90: MA832 shape=sha1-ofs cp=true r=4 mode=3 cpu=773 wall=740 B=269064 N=2482
+    ma832_test.go:90: MA832 shape=sha1-ofs cp=true r=5 mode=1 cpu=762 wall=759 B=269064 N=2482
+    ma832_test.go:90: MA832 shape=sha1-ofs cp=true r=5 mode=2 cpu=695 wall=693 B=271672 N=2531
+    ma832_test.go:90: MA832 shape=sha1-ofs cp=true r=5 mode=3 cpu=619 wall=617 B=269064 N=2482
+    ma832_test.go:90: MA832 shape=sha1-ofs cp=true r=5 mode=0 cpu=611 wall=609 B=271624 N=2530
+    ma832_test.go:90: MA832 shape=sha1-ofs cp=true r=6 mode=2 cpu=703 wall=623 B=271624 N=2530
+    ma832_test.go:90: MA832 shape=sha1-ofs cp=true r=6 mode=3 cpu=808 wall=720 B=314408 N=2487
+    ma832_test.go:90: MA832 shape=sha1-ofs cp=true r=6 mode=0 cpu=780 wall=668 B=316968 N=2535
+    ma832_test.go:90: MA832 shape=sha1-ofs cp=true r=6 mode=1 cpu=842 wall=739 B=269064 N=2482
+=== RUN   TestMA832ResolveScratchRealPacks/sha1-ref
+    ma832_test.go:41: PACK sha1-ref entries=12 stored=1929 ofs=0 ref=2
+    ma832_test.go:56: USES shape=sha1-ref mode=1 program=2 leaf=0
+    ma832_test.go:56: USES shape=sha1-ref mode=2 program=0 leaf=2
+    ma832_test.go:56: USES shape=sha1-ref mode=3 program=2 leaf=2
+    ma832_test.go:90: MA832 shape=sha1-ref cp=true r=0 mode=0 cpu=828 wall=802 B=317736 N=2567
+    ma832_test.go:90: MA832 shape=sha1-ref cp=true r=0 mode=1 cpu=880 wall=755 B=315176 N=2519
+    ma832_test.go:90: MA832 shape=sha1-ref cp=true r=0 mode=2 cpu=769 wall=766 B=317736 N=2567
+    ma832_test.go:90: MA832 shape=sha1-ref cp=true r=0 mode=3 cpu=637 wall=636 B=269832 N=2514
+    ma832_test.go:90: MA832 shape=sha1-ref cp=true r=1 mode=1 cpu=699 wall=695 B=315176 N=2519
+    ma832_test.go:90: MA832 shape=sha1-ref cp=true r=1 mode=2 cpu=741 wall=739 B=272392 N=2562
+    ma832_test.go:90: MA832 shape=sha1-ref cp=true r=1 mode=3 cpu=631 wall=628 B=269832 N=2514
+    ma832_test.go:90: MA832 shape=sha1-ref cp=true r=1 mode=0 cpu=620 wall=617 B=272392 N=2562
+    ma832_test.go:90: MA832 shape=sha1-ref cp=true r=2 mode=2 cpu=615 wall=612 B=272392 N=2562
+    ma832_test.go:90: MA832 shape=sha1-ref cp=true r=2 mode=3 cpu=817 wall=813 B=315176 N=2519
+    ma832_test.go:90: MA832 shape=sha1-ref cp=true r=2 mode=0 cpu=626 wall=624 B=272392 N=2562
+    ma832_test.go:90: MA832 shape=sha1-ref cp=true r=2 mode=1 cpu=662 wall=660 B=269832 N=2514
+    ma832_test.go:90: MA832 shape=sha1-ref cp=true r=3 mode=3 cpu=649 wall=647 B=269832 N=2514
+    ma832_test.go:90: MA832 shape=sha1-ref cp=true r=3 mode=0 cpu=795 wall=792 B=272392 N=2562
+    ma832_test.go:90: MA832 shape=sha1-ref cp=true r=3 mode=1 cpu=722 wall=718 B=269832 N=2514
+    ma832_test.go:90: MA832 shape=sha1-ref cp=true r=3 mode=2 cpu=683 wall=678 B=272392 N=2562
+    ma832_test.go:90: MA832 shape=sha1-ref cp=true r=4 mode=0 cpu=673 wall=671 B=317736 N=2567
+    ma832_test.go:90: MA832 shape=sha1-ref cp=true r=4 mode=1 cpu=602 wall=600 B=269832 N=2514
+    ma832_test.go:90: MA832 shape=sha1-ref cp=true r=4 mode=2 cpu=672 wall=669 B=272392 N=2562
+    ma832_test.go:90: MA832 shape=sha1-ref cp=true r=4 mode=3 cpu=696 wall=694 B=315176 N=2519
+    ma832_test.go:90: MA832 shape=sha1-ref cp=true r=5 mode=1 cpu=643 wall=639 B=315176 N=2519
+    ma832_test.go:90: MA832 shape=sha1-ref cp=true r=5 mode=2 cpu=763 wall=760 B=317736 N=2567
+    ma832_test.go:90: MA832 shape=sha1-ref cp=true r=5 mode=3 cpu=663 wall=661 B=269832 N=2514
+    ma832_test.go:90: MA832 shape=sha1-ref cp=true r=5 mode=0 cpu=670 wall=668 B=272392 N=2562
+    ma832_test.go:90: MA832 shape=sha1-ref cp=true r=6 mode=2 cpu=681 wall=678 B=272392 N=2562
+    ma832_test.go:90: MA832 shape=sha1-ref cp=true r=6 mode=3 cpu=646 wall=643 B=269832 N=2514
+    ma832_test.go:90: MA832 shape=sha1-ref cp=true r=6 mode=0 cpu=640 wall=637 B=272392 N=2562
+    ma832_test.go:90: MA832 shape=sha1-ref cp=true r=6 mode=1 cpu=638 wall=634 B=269832 N=2514
+=== RUN   TestMA832ResolveScratchRealPacks/sha256-ofs
+    ma832_test.go:41: PACK sha256-ofs entries=12 stored=2084 ofs=2 ref=0
+    ma832_test.go:56: USES shape=sha256-ofs mode=1 program=2 leaf=0
+    ma832_test.go:56: USES shape=sha256-ofs mode=2 program=0 leaf=2
+    ma832_test.go:56: USES shape=sha256-ofs mode=3 program=2 leaf=2
+    ma832_test.go:90: MA832 shape=sha256-ofs cp=true r=0 mode=0 cpu=811 wall=807 B=330792 N=2535
+    ma832_test.go:90: MA832 shape=sha256-ofs cp=true r=0 mode=1 cpu=724 wall=722 B=328232 N=2487
+    ma832_test.go:90: MA832 shape=sha256-ofs cp=true r=0 mode=2 cpu=681 wall=679 B=330792 N=2535
+    ma832_test.go:90: MA832 shape=sha256-ofs cp=true r=0 mode=3 cpu=1002 wall=1000 B=328232 N=2487
+    ma832_test.go:90: MA832 shape=sha256-ofs cp=true r=1 mode=1 cpu=1295 wall=1292 B=328232 N=2487
+    ma832_test.go:90: MA832 shape=sha256-ofs cp=true r=1 mode=2 cpu=791 wall=789 B=285448 N=2530
+    ma832_test.go:90: MA832 shape=sha256-ofs cp=true r=1 mode=3 cpu=885 wall=855 B=282888 N=2482
+    ma832_test.go:90: MA832 shape=sha256-ofs cp=true r=1 mode=0 cpu=691 wall=689 B=285448 N=2530
+    ma832_test.go:90: MA832 shape=sha256-ofs cp=true r=2 mode=2 cpu=701 wall=697 B=285448 N=2530
+    ma832_test.go:90: MA832 shape=sha256-ofs cp=true r=2 mode=3 cpu=740 wall=738 B=328232 N=2487
+    ma832_test.go:90: MA832 shape=sha256-ofs cp=true r=2 mode=0 cpu=707 wall=703 B=285448 N=2530
+    ma832_test.go:90: MA832 shape=sha256-ofs cp=true r=2 mode=1 cpu=703 wall=700 B=282888 N=2482
+    ma832_test.go:90: MA832 shape=sha256-ofs cp=true r=3 mode=3 cpu=774 wall=772 B=328232 N=2487
+    ma832_test.go:90: MA832 shape=sha256-ofs cp=true r=3 mode=0 cpu=751 wall=749 B=285448 N=2530
+    ma832_test.go:90: MA832 shape=sha256-ofs cp=true r=3 mode=1 cpu=740 wall=737 B=282888 N=2482
+    ma832_test.go:90: MA832 shape=sha256-ofs cp=true r=3 mode=2 cpu=786 wall=782 B=285448 N=2530
+    ma832_test.go:90: MA832 shape=sha256-ofs cp=true r=4 mode=0 cpu=766 wall=764 B=330792 N=2535
+    ma832_test.go:90: MA832 shape=sha256-ofs cp=true r=4 mode=1 cpu=707 wall=703 B=282888 N=2482
+    ma832_test.go:90: MA832 shape=sha256-ofs cp=true r=4 mode=2 cpu=734 wall=730 B=285448 N=2530
+    ma832_test.go:90: MA832 shape=sha256-ofs cp=true r=4 mode=3 cpu=753 wall=749 B=282888 N=2482
+    ma832_test.go:90: MA832 shape=sha256-ofs cp=true r=5 mode=1 cpu=675 wall=673 B=282888 N=2482
+    ma832_test.go:90: MA832 shape=sha256-ofs cp=true r=5 mode=2 cpu=774 wall=771 B=330792 N=2535
+    ma832_test.go:90: MA832 shape=sha256-ofs cp=true r=5 mode=3 cpu=784 wall=781 B=282888 N=2482
+    ma832_test.go:90: MA832 shape=sha256-ofs cp=true r=5 mode=0 cpu=706 wall=703 B=285448 N=2530
+    ma832_test.go:90: MA832 shape=sha256-ofs cp=true r=6 mode=2 cpu=719 wall=716 B=285448 N=2530
+    ma832_test.go:90: MA832 shape=sha256-ofs cp=true r=6 mode=3 cpu=2049 wall=2046 B=282888 N=2482
+    ma832_test.go:90: MA832 shape=sha256-ofs cp=true r=6 mode=0 cpu=970 wall=966 B=285496 N=2531
+    ma832_test.go:90: MA832 shape=sha256-ofs cp=true r=6 mode=1 cpu=820 wall=817 B=328232 N=2487
+=== RUN   TestMA832ResolveScratchRealPacks/sha256-ref
+    ma832_test.go:41: PACK sha256-ref entries=12 stored=2144 ofs=0 ref=2
+    ma832_test.go:56: USES shape=sha256-ref mode=1 program=2 leaf=0
+    ma832_test.go:56: USES shape=sha256-ref mode=2 program=0 leaf=2
+    ma832_test.go:56: USES shape=sha256-ref mode=3 program=2 leaf=2
+    ma832_test.go:90: MA832 shape=sha256-ref cp=true r=0 mode=0 cpu=1094 wall=1090 B=331816 N=2567
+    ma832_test.go:90: MA832 shape=sha256-ref cp=true r=0 mode=1 cpu=810 wall=807 B=329256 N=2519
+    ma832_test.go:90: MA832 shape=sha256-ref cp=true r=0 mode=2 cpu=701 wall=697 B=286472 N=2562
+    ma832_test.go:90: MA832 shape=sha256-ref cp=true r=0 mode=3 cpu=725 wall=722 B=329256 N=2519
+    ma832_test.go:90: MA832 shape=sha256-ref cp=true r=1 mode=1 cpu=812 wall=810 B=329256 N=2519
+    ma832_test.go:90: MA832 shape=sha256-ref cp=true r=1 mode=2 cpu=1169 wall=1166 B=331816 N=2567
+    ma832_test.go:90: MA832 shape=sha256-ref cp=true r=1 mode=3 cpu=908 wall=905 B=283912 N=2514
+    ma832_test.go:90: MA832 shape=sha256-ref cp=true r=1 mode=0 cpu=822 wall=819 B=286472 N=2562
+    ma832_test.go:90: MA832 shape=sha256-ref cp=true r=2 mode=2 cpu=5977 wall=5932 B=331816 N=2567
+    ma832_test.go:90: MA832 shape=sha256-ref cp=true r=2 mode=3 cpu=699 wall=697 B=283912 N=2514
+    ma832_test.go:90: MA832 shape=sha256-ref cp=true r=2 mode=0 cpu=658 wall=656 B=286472 N=2562
+    ma832_test.go:90: MA832 shape=sha256-ref cp=true r=2 mode=1 cpu=719 wall=716 B=329256 N=2519
+    ma832_test.go:90: MA832 shape=sha256-ref cp=true r=3 mode=3 cpu=671 wall=669 B=329256 N=2519
+    ma832_test.go:90: MA832 shape=sha256-ref cp=true r=3 mode=0 cpu=627 wall=625 B=286472 N=2562
+    ma832_test.go:90: MA832 shape=sha256-ref cp=true r=3 mode=1 cpu=629 wall=628 B=283912 N=2514
+    ma832_test.go:90: MA832 shape=sha256-ref cp=true r=3 mode=2 cpu=792 wall=759 B=331816 N=2567
+    ma832_test.go:90: MA832 shape=sha256-ref cp=true r=4 mode=0 cpu=664 wall=662 B=331816 N=2567
+    ma832_test.go:90: MA832 shape=sha256-ref cp=true r=4 mode=1 cpu=632 wall=629 B=283912 N=2514
+    ma832_test.go:90: MA832 shape=sha256-ref cp=true r=4 mode=2 cpu=698 wall=695 B=286472 N=2562
+    ma832_test.go:90: MA832 shape=sha256-ref cp=true r=4 mode=3 cpu=962 wall=960 B=283912 N=2514
+    ma832_test.go:90: MA832 shape=sha256-ref cp=true r=5 mode=1 cpu=795 wall=793 B=329256 N=2519
+    ma832_test.go:90: MA832 shape=sha256-ref cp=true r=5 mode=2 cpu=800 wall=797 B=286472 N=2562
+    ma832_test.go:90: MA832 shape=sha256-ref cp=true r=5 mode=3 cpu=859 wall=856 B=329304 N=2520
+    ma832_test.go:90: MA832 shape=sha256-ref cp=true r=5 mode=0 cpu=750 wall=748 B=331816 N=2567
+    ma832_test.go:90: MA832 shape=sha256-ref cp=true r=6 mode=2 cpu=742 wall=740 B=331816 N=2567
+    ma832_test.go:90: MA832 shape=sha256-ref cp=true r=6 mode=3 cpu=750 wall=747 B=283912 N=2514
+    ma832_test.go:90: MA832 shape=sha256-ref cp=true r=6 mode=0 cpu=718 wall=715 B=286472 N=2562
+    ma832_test.go:90: MA832 shape=sha256-ref cp=true r=6 mode=1 cpu=688 wall=683 B=283912 N=2514
+=== RUN   TestMA832ResolveScratchRealPacks/git-ofs
+    ma832_test.go:41: PACK git-ofs entries=1024 stored=436765 ofs=960 ref=0
+    ma832_test.go:56: USES shape=git-ofs mode=1 program=960 leaf=0
+    ma832_test.go:56: USES shape=git-ofs mode=2 program=0 leaf=915
+    ma832_test.go:56: USES shape=git-ofs mode=3 program=960 leaf=915
+    ma832_test.go:90: MA832 shape=git-ofs cp=true r=0 mode=0 cpu=43767 wall=32419 B=25053336 N=14606
+    ma832_test.go:90: MA832 shape=git-ofs cp=true r=0 mode=1 cpu=53521 wall=40799 B=24946024 N=12689
+    ma832_test.go:90: MA832 shape=git-ofs cp=true r=0 mode=2 cpu=31902 wall=27095 B=4733896 N=13638
+    ma832_test.go:90: MA832 shape=git-ofs cp=true r=0 mode=3 cpu=26951 wall=25100 B=4535752 N=11710
+    ma832_test.go:90: MA832 shape=git-ofs cp=true r=1 mode=1 cpu=39052 wall=30492 B=24945472 N=12684
+    ma832_test.go:90: MA832 shape=git-ofs cp=true r=1 mode=2 cpu=28059 wall=25927 B=4643160 N=13628
+    ma832_test.go:90: MA832 shape=git-ofs cp=true r=1 mode=3 cpu=38919 wall=36847 B=4671768 N=11725
+    ma832_test.go:90: MA832 shape=git-ofs cp=true r=1 mode=0 cpu=44396 wall=34239 B=25098784 N=14612
+    ma832_test.go:90: MA832 shape=git-ofs cp=true r=2 mode=2 cpu=25169 wall=22801 B=4688632 N=13634
+    ma832_test.go:90: MA832 shape=git-ofs cp=true r=2 mode=3 cpu=25984 wall=22978 B=4626440 N=11720
+    ma832_test.go:90: MA832 shape=git-ofs cp=true r=2 mode=0 cpu=66510 wall=55367 B=25052888 N=14602
+    ma832_test.go:90: MA832 shape=git-ofs cp=true r=2 mode=1 cpu=40016 wall=31622 B=24810032 N=12675
+    ma832_test.go:90: MA832 shape=git-ofs cp=true r=3 mode=3 cpu=23682 wall=22012 B=4535832 N=11711
+    ma832_test.go:90: MA832 shape=git-ofs cp=true r=3 mode=0 cpu=35077 wall=27648 B=25098784 N=14612
+    ma832_test.go:90: MA832 shape=git-ofs cp=true r=3 mode=1 cpu=40183 wall=29930 B=24856048 N=12686
+    ma832_test.go:90: MA832 shape=git-ofs cp=true r=3 mode=2 cpu=22952 wall=21282 B=4643288 N=13629
+    ma832_test.go:90: MA832 shape=git-ofs cp=true r=4 mode=0 cpu=37263 wall=29158 B=25189192 N=14619
+    ma832_test.go:90: MA832 shape=git-ofs cp=true r=4 mode=1 cpu=36338 wall=29115 B=24854912 N=12676
+    ma832_test.go:90: MA832 shape=git-ofs cp=true r=4 mode=2 cpu=23964 wall=22129 B=4643176 N=13628
+    ma832_test.go:90: MA832 shape=git-ofs cp=true r=4 mode=3 cpu=23155 wall=21626 B=4626440 N=11720
+    ma832_test.go:90: MA832 shape=git-ofs cp=true r=5 mode=1 cpu=35642 wall=28362 B=24809648 N=12672
+    ma832_test.go:90: MA832 shape=git-ofs cp=true r=5 mode=2 cpu=24057 wall=22179 B=4733880 N=13638
+    ma832_test.go:90: MA832 shape=git-ofs cp=true r=5 mode=3 cpu=23504 wall=21944 B=4581080 N=11715
+    ma832_test.go:90: MA832 shape=git-ofs cp=true r=5 mode=0 cpu=36115 wall=28718 B=24962272 N=14593
+    ma832_test.go:90: MA832 shape=git-ofs cp=true r=6 mode=2 cpu=23069 wall=21323 B=4688488 N=13633
+    ma832_test.go:90: MA832 shape=git-ofs cp=true r=6 mode=3 cpu=23491 wall=21693 B=4581096 N=11715
+    ma832_test.go:90: MA832 shape=git-ofs cp=true r=6 mode=0 cpu=36167 wall=28066 B=25053192 N=14604
+    ma832_test.go:90: MA832 shape=git-ofs cp=true r=6 mode=1 cpu=41089 wall=31487 B=24900080 N=12679
+=== RUN   TestMA832ResolveScratchRealPacks/git-ref
+    ma832_test.go:41: PACK git-ref entries=1024 stored=454033 ofs=0 ref=960
+    ma832_test.go:56: USES shape=git-ref mode=1 program=960 leaf=0
+    ma832_test.go:56: USES shape=git-ref mode=2 program=0 leaf=13
+    ma832_test.go:56: USES shape=git-ref mode=3 program=960 leaf=13
+    ma832_test.go:90: MA832 shape=git-ref cp=true r=0 mode=0 cpu=37992 wall=29171 B=25122576 N=15567
+    ma832_test.go:90: MA832 shape=git-ref cp=true r=0 mode=1 cpu=40612 wall=31544 B=24969920 N=13646
+    ma832_test.go:90: MA832 shape=git-ref cp=true r=0 mode=2 cpu=38447 wall=29427 B=23904984 N=15539
+    ma832_test.go:90: MA832 shape=git-ref cp=true r=0 mode=3 cpu=41928 wall=30684 B=23797512 N=13621
+    ma832_test.go:90: MA832 shape=git-ref cp=true r=1 mode=1 cpu=42817 wall=31425 B=24879008 N=13634
+    ma832_test.go:90: MA832 shape=git-ref cp=true r=1 mode=2 cpu=41781 wall=31092 B=23904872 N=15538
+    ma832_test.go:90: MA832 shape=git-ref cp=true r=1 mode=3 cpu=40426 wall=30196 B=23661120 N=13603
+    ma832_test.go:90: MA832 shape=git-ref cp=true r=1 mode=0 cpu=40562 wall=30172 B=24986184 N=15550
+    ma832_test.go:90: MA832 shape=git-ref cp=true r=2 mode=2 cpu=41853 wall=30489 B=23904888 N=15538
+    ma832_test.go:90: MA832 shape=git-ref cp=true r=2 mode=3 cpu=44504 wall=33103 B=23706728 N=13610
+    ma832_test.go:90: MA832 shape=git-ref cp=true r=2 mode=0 cpu=44788 wall=33854 B=24986232 N=15550
+    ma832_test.go:90: MA832 shape=git-ref cp=true r=2 mode=1 cpu=45144 wall=33302 B=24878792 N=13632
+    ma832_test.go:90: MA832 shape=git-ref cp=true r=3 mode=3 cpu=58985 wall=44880 B=23842968 N=13627
+    ma832_test.go:90: MA832 shape=git-ref cp=true r=3 mode=0 cpu=102135 wall=74358 B=25031920 N=15557
+    ma832_test.go:90: MA832 shape=git-ref cp=true r=3 mode=1 cpu=447465 wall=336749 B=24924608 N=13641
+    ma832_test.go:90: MA832 shape=git-ref cp=true r=3 mode=2 cpu=52512 wall=39110 B=24040968 N=15553
+    ma832_test.go:90: MA832 shape=git-ref cp=true r=4 mode=0 cpu=67679 wall=50881 B=25122576 N=15567
+    ma832_test.go:90: MA832 shape=git-ref cp=true r=4 mode=1 cpu=45305 wall=35439 B=24878920 N=13634
+    ma832_test.go:90: MA832 shape=git-ref cp=true r=4 mode=2 cpu=43472 wall=32394 B=23768560 N=15521
+    ma832_test.go:90: MA832 shape=git-ref cp=true r=4 mode=3 cpu=46312 wall=34896 B=23751840 N=13613
+    ma832_test.go:90: MA832 shape=git-ref cp=true r=5 mode=1 cpu=43824 wall=32830 B=24924328 N=13639
+    ma832_test.go:90: MA832 shape=git-ref cp=true r=5 mode=2 cpu=47145 wall=35345 B=23950248 N=15543
+    ma832_test.go:90: MA832 shape=git-ref cp=true r=5 mode=3 cpu=36379 wall=28470 B=23797496 N=13621
+    ma832_test.go:90: MA832 shape=git-ref cp=true r=5 mode=0 cpu=37563 wall=29341 B=25032240 N=15561
+    ma832_test.go:90: MA832 shape=git-ref cp=true r=6 mode=2 cpu=40869 wall=31862 B=23950248 N=15543
+    ma832_test.go:90: MA832 shape=git-ref cp=true r=6 mode=3 cpu=43137 wall=35211 B=23751856 N=13613
+    ma832_test.go:90: MA832 shape=git-ref cp=true r=6 mode=0 cpu=44964 wall=34407 B=25031888 N=15557
+    ma832_test.go:90: MA832 shape=git-ref cp=true r=6 mode=1 cpu=41280 wall=31869 B=24878776 N=13632
+=== RUN   TestMA832ResolveScratchRealPacks/libarchive-ofs
+    ma832_test.go:41: PACK libarchive-ofs entries=1024 stored=326343 ofs=962 ref=0
+    ma832_test.go:56: USES shape=libarchive-ofs mode=1 program=962 leaf=0
+    ma832_test.go:56: USES shape=libarchive-ofs mode=2 program=0 leaf=872
+    ma832_test.go:56: USES shape=libarchive-ofs mode=3 program=962 leaf=872
+    ma832_test.go:90: MA832 shape=libarchive-ofs cp=true r=0 mode=0 cpu=32213 wall=25102 B=21328952 N=14667
+    ma832_test.go:90: MA832 shape=libarchive-ofs cp=true r=0 mode=1 cpu=29872 wall=23332 B=21309864 N=12756
+    ma832_test.go:90: MA832 shape=libarchive-ofs cp=true r=0 mode=2 cpu=21063 wall=18995 B=4687440 N=13761
+    ma832_test.go:90: MA832 shape=libarchive-ofs cp=true r=0 mode=3 cpu=20005 wall=18297 B=4577648 N=11840
+    ma832_test.go:90: MA832 shape=libarchive-ofs cp=true r=1 mode=1 cpu=30833 wall=23954 B=21173568 N=12739
+    ma832_test.go:90: MA832 shape=libarchive-ofs cp=true r=1 mode=2 cpu=20885 wall=19169 B=4732816 N=13766
+    ma832_test.go:90: MA832 shape=libarchive-ofs cp=true r=1 mode=3 cpu=23121 wall=21382 B=4577664 N=11840
+    ma832_test.go:90: MA832 shape=libarchive-ofs cp=true r=1 mode=0 cpu=31337 wall=25199 B=21373568 N=14666
+    ma832_test.go:90: MA832 shape=libarchive-ofs cp=true r=2 mode=2 cpu=23895 wall=20760 B=4642112 N=13756
+    ma832_test.go:90: MA832 shape=libarchive-ofs cp=true r=2 mode=3 cpu=35304 wall=30400 B=4622992 N=11845
+    ma832_test.go:90: MA832 shape=libarchive-ofs cp=true r=2 mode=0 cpu=50523 wall=42091 B=21419880 N=14679
+    ma832_test.go:90: MA832 shape=libarchive-ofs cp=true r=2 mode=1 cpu=36600 wall=28066 B=21309632 N=12754
+    ma832_test.go:90: MA832 shape=libarchive-ofs cp=true r=3 mode=3 cpu=23591 wall=20436 B=4577648 N=11840
+    ma832_test.go:90: MA832 shape=libarchive-ofs cp=true r=3 mode=0 cpu=38604 wall=28988 B=21328720 N=14665
+    ma832_test.go:90: MA832 shape=libarchive-ofs cp=true r=3 mode=1 cpu=47854 wall=36022 B=21264304 N=12749
+    ma832_test.go:90: MA832 shape=libarchive-ofs cp=true r=3 mode=2 cpu=22900 wall=19759 B=4642272 N=13758
+    ma832_test.go:90: MA832 shape=libarchive-ofs cp=true r=4 mode=0 cpu=35344 wall=26189 B=21328720 N=14665
+    ma832_test.go:90: MA832 shape=libarchive-ofs cp=true r=4 mode=1 cpu=44569 wall=32931 B=21264320 N=12749
+    ma832_test.go:90: MA832 shape=libarchive-ofs cp=true r=4 mode=2 cpu=21900 wall=19148 B=4687440 N=13761
+    ma832_test.go:90: MA832 shape=libarchive-ofs cp=true r=4 mode=3 cpu=21052 wall=19233 B=4532464 N=11837
+    ma832_test.go:90: MA832 shape=libarchive-ofs cp=true r=5 mode=1 cpu=30440 wall=23753 B=21218912 N=12744
+    ma832_test.go:90: MA832 shape=libarchive-ofs cp=true r=5 mode=2 cpu=24128 wall=21834 B=4687456 N=13761
+    ma832_test.go:90: MA832 shape=libarchive-ofs cp=true r=5 mode=3 cpu=24864 wall=22654 B=4532304 N=11835
+    ma832_test.go:90: MA832 shape=libarchive-ofs cp=true r=5 mode=0 cpu=49026 wall=38122 B=21464784 N=14680
+    ma832_test.go:90: MA832 shape=libarchive-ofs cp=true r=6 mode=2 cpu=21278 wall=18721 B=4642128 N=13756
+    ma832_test.go:90: MA832 shape=libarchive-ofs cp=true r=6 mode=3 cpu=20478 wall=18478 B=4577616 N=11840
+    ma832_test.go:90: MA832 shape=libarchive-ofs cp=true r=6 mode=0 cpu=32633 wall=24959 B=21419424 N=14675
+    ma832_test.go:90: MA832 shape=libarchive-ofs cp=true r=6 mode=1 cpu=31785 wall=24245 B=21400304 N=12764
+=== RUN   TestMA832ResolveScratchRealPacks/libarchive-ref
+    ma832_test.go:41: PACK libarchive-ref entries=1024 stored=343672 ofs=0 ref=962
+    ma832_test.go:56: USES shape=libarchive-ref mode=1 program=962 leaf=0
+    ma832_test.go:56: USES shape=libarchive-ref mode=2 program=0 leaf=11
+    ma832_test.go:56: USES shape=libarchive-ref mode=3 program=962 leaf=11
+    ma832_test.go:90: MA832 shape=libarchive-ref cp=true r=0 mode=0 cpu=33703 wall=25759 B=21399840 N=15632
+    ma832_test.go:90: MA832 shape=libarchive-ref cp=true r=0 mode=1 cpu=35646 wall=26946 B=21290096 N=13711
+    ma832_test.go:90: MA832 shape=libarchive-ref cp=true r=0 mode=2 cpu=37545 wall=27817 B=21158512 N=15627
+    ma832_test.go:90: MA832 shape=libarchive-ref cp=true r=0 mode=3 cpu=50252 wall=38761 B=21048720 N=13706
+    ma832_test.go:90: MA832 shape=libarchive-ref cp=true r=1 mode=1 cpu=40671 wall=30401 B=21289752 N=13709
+    ma832_test.go:90: MA832 shape=libarchive-ref cp=true r=1 mode=2 cpu=38340 wall=28793 B=21067760 N=15617
+    ma832_test.go:90: MA832 shape=libarchive-ref cp=true r=1 mode=3 cpu=34442 wall=25210 B=21048408 N=13704
+    ma832_test.go:90: MA832 shape=libarchive-ref cp=true r=1 mode=0 cpu=36259 wall=26344 B=21399840 N=15632
+    ma832_test.go:90: MA832 shape=libarchive-ref cp=true r=2 mode=2 cpu=35381 wall=26799 B=21158408 N=15627
+    ma832_test.go:90: MA832 shape=libarchive-ref cp=true r=2 mode=3 cpu=30255 wall=23503 B=21093928 N=13711
+    ma832_test.go:90: MA832 shape=libarchive-ref cp=true r=2 mode=0 cpu=32309 wall=24792 B=21445112 N=15637
+    ma832_test.go:90: MA832 shape=libarchive-ref cp=true r=2 mode=1 cpu=31482 wall=25082 B=21198816 N=13697
+    ma832_test.go:90: MA832 shape=libarchive-ref cp=true r=3 mode=3 cpu=35048 wall=25624 B=20957688 N=13694
+    ma832_test.go:90: MA832 shape=libarchive-ref cp=true r=3 mode=0 cpu=30801 wall=23820 B=21399752 N=15632
+    ma832_test.go:90: MA832 shape=libarchive-ref cp=true r=3 mode=1 cpu=29829 wall=23219 B=21153944 N=13696
+    ma832_test.go:90: MA832 shape=libarchive-ref cp=true r=3 mode=2 cpu=34215 wall=26462 B=21112936 N=15620
+    ma832_test.go:90: MA832 shape=libarchive-ref cp=true r=4 mode=0 cpu=32518 wall=25291 B=21399888 N=15632
+    ma832_test.go:90: MA832 shape=libarchive-ref cp=true r=4 mode=1 cpu=34891 wall=26913 B=21426304 N=13728
+    ma832_test.go:90: MA832 shape=libarchive-ref cp=true r=4 mode=2 cpu=31998 wall=24721 B=21158200 N=15625
+    ma832_test.go:90: MA832 shape=libarchive-ref cp=true r=4 mode=3 cpu=31651 wall=25129 B=21003344 N=13701
+    ma832_test.go:90: MA832 shape=libarchive-ref cp=true r=5 mode=1 cpu=30327 wall=23496 B=21290016 N=13711
+    ma832_test.go:90: MA832 shape=libarchive-ref cp=true r=5 mode=2 cpu=30316 wall=23293 B=21113200 N=15622
+    ma832_test.go:90: MA832 shape=libarchive-ref cp=true r=5 mode=3 cpu=183200 wall=143731 B=20957632 N=13694
+    ma832_test.go:90: MA832 shape=libarchive-ref cp=true r=5 mode=0 cpu=357558 wall=276330 B=21400104 N=15634
+    ma832_test.go:90: MA832 shape=libarchive-ref cp=true r=6 mode=2 cpu=48224 wall=36798 B=21113120 N=15622
+    ma832_test.go:90: MA832 shape=libarchive-ref cp=true r=6 mode=3 cpu=45872 wall=35116 B=21093800 N=13709
+    ma832_test.go:90: MA832 shape=libarchive-ref cp=true r=6 mode=0 cpu=33155 wall=25392 B=21490560 N=15642
+    ma832_test.go:90: MA832 shape=libarchive-ref cp=true r=6 mode=1 cpu=33945 wall=25784 B=21244408 N=13704
+--- PASS: TestMA832ResolveScratchRealPacks (4.61s)
+    --- PASS: TestMA832ResolveScratchRealPacks/sha1-ofs (0.04s)
+    --- PASS: TestMA832ResolveScratchRealPacks/sha1-ref (0.03s)
+    --- PASS: TestMA832ResolveScratchRealPacks/sha256-ofs (0.04s)
+    --- PASS: TestMA832ResolveScratchRealPacks/sha256-ref (0.04s)
+    --- PASS: TestMA832ResolveScratchRealPacks/git-ofs (0.94s)
+    --- PASS: TestMA832ResolveScratchRealPacks/git-ref (1.44s)
+    --- PASS: TestMA832ResolveScratchRealPacks/libarchive-ofs (0.82s)
+    --- PASS: TestMA832ResolveScratchRealPacks/libarchive-ref (1.26s)
+PASS

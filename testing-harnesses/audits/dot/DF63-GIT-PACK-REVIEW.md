@@ -3,3 +3,5 @@
 - [MA820](MA820/RESULT.md) holds child-list borrowing and retired-frame clearing as possible further work: tested roots, sample outputs and CRC/identity receipts, no material aggregate allocation result.
 - [MA830](MA830/RESULT.md) shows Resolve dominates the remaining parse+resolve cost. [MA832](MA832/PLAN.md) tests reuse only where the program or resolved payload cannot remain reachable. [LR380](LR380/PLAN.md) records the storage literature and pinned Git pack fixture process.
 - Exact DF63 source stamp included. Recompute the one stamp and verify per-kind producer fingerprints when composing with [the independent Zstd portfolio](DF63-ZSTD-READ-REVIEW.md). Audit branch only.
+
+- [MA832](MA832/RESULT.md) found a second, OFS-specific memory improvement after inflater reuse. [MA833](MA833/PLAN.md) exact clean qualification underway; no REF-general or additive lifetime claims.
