@@ -1,0 +1,4 @@
+# MA755: Paged entry preallocation saved memory but failed CPU controls
+- Exact selected native snapshots, page reads, empty representations and portable frames match the MA754 control. Four rotated arms on 0/32/960/6,144 paged entries and legacy 960. All initial capacities bounded even if a page index claims a larger row count.
+- Cap 2,048 allocated bytes 0.842 at 960 entries, 0.898 at 6,144. Cap 4,096 ratios 0.812 and 0.878. Cap 256 missed the memory objective. These are cumulative scan allocations rather than peak heap.
+- No candidate yet. At 6,144 entries CPU medians 1.089 / 1.159 for the two larger caps, and one inactive control for each cap also exceeded 1.05. Recheck unchanged binary restricted to the inactive and heavy guards, with no exclusions. If the large penalty persists, retain the negative result rather than silently increasing the cap or tuning only for the favorable size.
