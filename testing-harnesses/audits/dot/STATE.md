@@ -1,5 +1,5 @@
 # Audit checkpoint
-- Status active; owner 5eced915-f85b-414f-b053-88a1e9284d20; heartbeat 2026-12-10T06:06:00.000Z; lease until 2026-12-10T06:51:00.000Z.
+- Status active; owner 5eced915-f85b-414f-b053-88a1e9284d20; heartbeat 2026-12-10T06:15:00.000Z; lease until 2026-12-10T07:00:00.000Z.
 - Closed read-only DF63 `ed7845dbe22cbea82ff60203d6208f77333a4e24`, engine SHA-256 `e137843626b324328c956f558a4ed58688935976419c7b8b9aba12062610bc8d`. DF64 still explicitly active on local packed reads. Audit publication only.
 - [MA745 namespace/reachability base](MA745/RESULT.md) plus [MA749 optional checkpoint projection](MA749/RESULT.md) remains separate from [MA764 snapshot+graph portfolio](MA764/RESULT.md). MA764 composes MA750/752/754/759/760; 12 scoped amd64 race tests, exact reapplication and standalone amd64/arm64 builds passed. No decoded memo, serving-pack changes, full-suite claim or production integration.
 - [MA761](MA761/RESULT.md) key allocation missed real-name threshold. [MA762](MA762/RESULT.md) delayed memo missed incremental spread gate. [MA763](MA763/RESULT.md) adjacent memo met shared allocation gates but failed wide retained heap (+437 KiB, zero hits). Do not default any memo from these runs.
@@ -78,3 +78,7 @@
 
 - [MA892](MA892/RESULT.md) qualifies a separate DF64 SST constructor-only scratch patch, with exact old predictor and native recipe proof plus both Linux builds. [MA889](MA889/RESULT.md) measured 15–41% less construction allocation; timings were mixed within ~+1% worst measured median for the chosen stack. No range changes or predictor priority change.
 - [MA890](MA890/RESULT.md) found real-source failed predictions usually differ later than 64/256 bytes; [MA893](MA893/PLAN.md) compares bounded coarse output checkpoints, retaining exact final equality. [MA891](MA891/RESULT.md) found mostly flat other-kind p95 but one worse peer median under concurrent closed-loop arrivals. [MA894](MA894/PLAN.md) tests fixed timed offers with explicit queue/service latency; default remains unchanged.
+
+- [MA894](MA894/RESULT.md) did not reproduce a large peer slowdown under fixed offers, but [MA896](MA896/RESULT.md) newly seeded cyclic peers held both typed cache defaults. Existing unshared DF64 SST ranges remain the simple qualified option.
+- [MA893](MA893/RESULT.md) global early rejection lost on the generated wide control; [MA895](MA895/RESULT.md) native per-table gating retained exact bytes and improved three new source-derived controls while staying off on wide and raw controls. [MA898](MA898/PLAN.md) is qualifying the clean independent gate, not stacked with MA892.
+- [MA897](MA897/RESULT.md) pivots into native SQLite range preparation. Keep node projection out, and retest the separate body-side split page path on signed requests with [MA899](MA899/PLAN.md), against exact pristine DF64 independent of short-stream sizing. Upstream branch writes remain prohibited.
