@@ -1,0 +1,37 @@
+=== RUN   TestMA903SQLitePageOneHistoryPrice
+=== RUN   TestMA903SQLitePageOneHistoryPrice/small-updates
+    ma903_test.go:112: MA903 family=small-updates keep=24 arm=0 objects=116 price=197878 exact_snapshots=24
+    ma903_test.go:112: MA903 family=small-updates keep=24 arm=1 objects=93 price=192389 exact_snapshots=24
+    ma903_test.go:112: MA903 family=small-updates keep=24 arm=2 objects=93 price=192665 exact_snapshots=24
+    ma903_test.go:112: MA903 family=small-updates keep=4 arm=0 objects=36 price=95206 exact_snapshots=24
+    ma903_test.go:112: MA903 family=small-updates keep=4 arm=1 objects=33 price=94489 exact_snapshots=24
+    ma903_test.go:112: MA903 family=small-updates keep=4 arm=2 objects=33 price=94534 exact_snapshots=24
+    ma903_test.go:112: MA903 family=small-updates keep=1 arm=0 objects=24 price=80074 exact_snapshots=24
+    ma903_test.go:112: MA903 family=small-updates keep=1 arm=1 objects=24 price=80082 exact_snapshots=24
+    ma903_test.go:112: MA903 family=small-updates keep=1 arm=2 objects=24 price=80084 exact_snapshots=24
+=== RUN   TestMA903SQLitePageOneHistoryPrice/overflow-updates
+    ma903_test.go:112: MA903 family=overflow-updates keep=16 arm=0 objects=120 price=4508652 exact_snapshots=16
+    ma903_test.go:112: MA903 family=overflow-updates keep=16 arm=1 objects=105 price=4503857 exact_snapshots=16
+    ma903_test.go:112: MA903 family=overflow-updates keep=16 arm=2 objects=105 price=4504064 exact_snapshots=16
+    ma903_test.go:112: MA903 family=overflow-updates keep=4 arm=0 objects=48 price=2304709 exact_snapshots=16
+    ma903_test.go:112: MA903 family=overflow-updates keep=4 arm=1 objects=45 price=2303751 exact_snapshots=16
+    ma903_test.go:112: MA903 family=overflow-updates keep=4 arm=2 objects=45 price=2303797 exact_snapshots=16
+    ma903_test.go:112: MA903 family=overflow-updates keep=1 arm=0 objects=30 price=1733297 exact_snapshots=16
+    ma903_test.go:112: MA903 family=overflow-updates keep=1 arm=1 objects=30 price=1733302 exact_snapshots=16
+    ma903_test.go:112: MA903 family=overflow-updates keep=1 arm=2 objects=30 price=1733305 exact_snapshots=16
+=== RUN   TestMA903SQLitePageOneHistoryPrice/vacuum-churn
+    ma903_test.go:112: MA903 family=vacuum-churn keep=16 arm=0 objects=231 price=652751 exact_snapshots=16
+    ma903_test.go:112: MA903 family=vacuum-churn keep=16 arm=1 objects=219 price=649924 exact_snapshots=16
+    ma903_test.go:112: MA903 family=vacuum-churn keep=16 arm=2 objects=216 price=649423 exact_snapshots=16
+    ma903_test.go:112: MA903 family=vacuum-churn keep=4 arm=0 objects=100 price=313693 exact_snapshots=16
+    ma903_test.go:112: MA903 family=vacuum-churn keep=4 arm=1 objects=97 price=312987 exact_snapshots=16
+    ma903_test.go:112: MA903 family=vacuum-churn keep=4 arm=2 objects=97 price=313035 exact_snapshots=16
+    ma903_test.go:112: MA903 family=vacuum-churn keep=1 arm=0 objects=71 price=245532 exact_snapshots=16
+    ma903_test.go:112: MA903 family=vacuum-churn keep=1 arm=1 objects=71 price=245541 exact_snapshots=16
+    ma903_test.go:112: MA903 family=vacuum-churn keep=1 arm=2 objects=71 price=245547 exact_snapshots=16
+--- PASS: TestMA903SQLitePageOneHistoryPrice (0.90s)
+    --- PASS: TestMA903SQLitePageOneHistoryPrice/small-updates (0.04s)
+    --- PASS: TestMA903SQLitePageOneHistoryPrice/overflow-updates (0.76s)
+    --- PASS: TestMA903SQLitePageOneHistoryPrice/vacuum-churn (0.10s)
+PASS
+ok  	zeros3	0.915s

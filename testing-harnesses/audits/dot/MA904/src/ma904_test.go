@@ -22,7 +22,7 @@ func ma904CPU() int64 {
 	return (u.Utime.Sec+u.Stime.Sec)*1000000 + u.Utime.Usec + u.Stime.Usec
 }
 func TestMA904NativeSQLiteLongGate(t *testing.T) {
-	for _, name := range []string{"ordinary4k","plain16k","plain64k","overflow16k","overflow64k"} {
+	for _, name := range []string{"ordinary4k", "plain16k", "plain64k", "overflow16k", "overflow64k"} {
 		t.Run(name, func(t *testing.T) {
 			data, e := os.ReadFile("../data/" + name + ".db")
 			mustOK(t, e)
@@ -97,9 +97,11 @@ func TestMA904NativeSQLiteLongGate(t *testing.T) {
 						ec, et := ma904CPU()-cpu, time.Since(w0).Microseconds()
 						runtime.ReadMemStats(&b)
 						n, m, f := l.s.rep.rangeReads.Load()-n0, l.s.rep.reads.Load()-m0, ma904Reuse.Load()-f0
-						active:=arm==1 && (name=="overflow16k"||name=="overflow64k") && (whole||w>=512<<10)
- if (whole && (m!=int64(len(ranges))||n!=0)) || (!whole&&(m!=0||n!=int64(len(ranges)))) || (active!=(f>0)){t.Fatalf("unexpected native scratch route: expected=%v reuse=%d",active,f)}
- t.Logf("MA904 name=%s ps=%d width=%d whole=%t r=%d arm=%d reuse=%d calls=%d cpu=%d wall=%d B=%d N=%d", name, p.pageSize, w, whole, r, arm, f, len(ranges), ec, et, b.TotalAlloc-a.TotalAlloc, b.Mallocs-a.Mallocs)
+						active := arm == 1 && (name == "overflow16k" || name == "overflow64k") && (whole || w >= 512<<10)
+						if (whole && (m != int64(len(ranges)) || n != 0)) || (!whole && (m != 0 || n != int64(len(ranges)))) || (active != (f > 0)) {
+							t.Fatalf("unexpected native scratch route: expected=%v reuse=%d", active, f)
+						}
+						t.Logf("MA904 name=%s ps=%d width=%d whole=%t r=%d arm=%d reuse=%d calls=%d cpu=%d wall=%d B=%d N=%d", name, p.pageSize, w, whole, r, arm, f, len(ranges), ec, et, b.TotalAlloc-a.TotalAlloc, b.Mallocs-a.Mallocs)
 					}
 				}
 			}
