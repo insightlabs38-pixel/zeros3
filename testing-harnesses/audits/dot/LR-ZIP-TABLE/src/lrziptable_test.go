@@ -184,7 +184,7 @@ func TestLRZipTable(t *testing.T) {
 					members = append(members, base.Rep.Members[len(base.Rep.Members)-1])
 					adjusted := *base.Rep
 					adjusted.Members = members
-					adjusted.Recipe = binary.AppendUvarint(nil, uint64(len(members)))
+					adjusted.Recipe = binary.AppendUvarint(nil, uint64(len(members)-1))
 					wire, e := adjusted.marshal()
 					mustOK(t, e)
 					id := add(wire)
