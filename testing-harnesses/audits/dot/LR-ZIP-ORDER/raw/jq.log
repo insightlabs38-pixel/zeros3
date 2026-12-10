@@ -1,0 +1,58 @@
+=== RUN   TestLRZipCanonicalOrder
+=== RUN   TestLRZipCanonicalOrder/jq/false
+=== RUN   TestLRZipCanonicalOrder/jq/false/jq-1.6
+    lrziporder_test.go:186: LRZIP fixture=jq-1.6 family=jq drift=false entries=41 arm=0 plaintext=692044 position=0 exact=bc6b87f837334c685df438ae91c22837f1c0086c65d6765957d73e35fa961beb
+    lrziporder_test.go:186: LRZIP fixture=jq-1.6 family=jq drift=false entries=41 arm=1 plaintext=692044 position=121 exact=bc6b87f837334c685df438ae91c22837f1c0086c65d6765957d73e35fa961beb
+    lrziporder_test.go:186: LRZIP fixture=jq-1.6 family=jq drift=false entries=41 arm=2 plaintext=692044 position=117 exact=bc6b87f837334c685df438ae91c22837f1c0086c65d6765957d73e35fa961beb
+=== RUN   TestLRZipCanonicalOrder/jq/false/jq-1.7
+    lrziporder_test.go:186: LRZIP fixture=jq-1.7 family=jq drift=false entries=76 arm=0 plaintext=1420379 position=0 exact=d83f86ee5eb471537494e9901f9b363f720316b41fa907b0dabec52e11b5f9a1
+    lrziporder_test.go:186: LRZIP fixture=jq-1.7 family=jq drift=false entries=76 arm=1 plaintext=1420379 position=226 exact=d83f86ee5eb471537494e9901f9b363f720316b41fa907b0dabec52e11b5f9a1
+    lrziporder_test.go:186: LRZIP fixture=jq-1.7 family=jq drift=false entries=76 arm=2 plaintext=1420379 position=225 exact=d83f86ee5eb471537494e9901f9b363f720316b41fa907b0dabec52e11b5f9a1
+=== RUN   TestLRZipCanonicalOrder/jq/false/jq-1.8.1
+    lrziporder_test.go:186: LRZIP fixture=jq-1.8.1 family=jq drift=false entries=45 arm=0 plaintext=783325 position=0 exact=c30aec8a90671db05bb281ff4acd2f09cbae1785d536e2dd2e5ee8f14cb81362
+    lrziporder_test.go:186: LRZIP fixture=jq-1.8.1 family=jq drift=false entries=45 arm=1 plaintext=783325 position=133 exact=c30aec8a90671db05bb281ff4acd2f09cbae1785d536e2dd2e5ee8f14cb81362
+    lrziporder_test.go:186: LRZIP fixture=jq-1.8.1 family=jq drift=false entries=45 arm=2 plaintext=783325 position=132 exact=c30aec8a90671db05bb281ff4acd2f09cbae1785d536e2dd2e5ee8f14cb81362
+=== NAME  TestLRZipCanonicalOrder/jq/false
+    lrziporder_test.go:205: LRZIP family=jq drift=false keep=1 arm=0 estimated=202068 unique=11
+    lrziporder_test.go:205: LRZIP family=jq drift=false keep=1 arm=1 estimated=202224 unique=11
+    lrziporder_test.go:205: LRZIP family=jq drift=false keep=1 arm=2 estimated=202041 unique=11
+    lrziporder_test.go:205: LRZIP family=jq drift=false keep=2 arm=0 estimated=537496 unique=27
+    lrziporder_test.go:205: LRZIP family=jq drift=false keep=2 arm=1 estimated=537898 unique=27
+    lrziporder_test.go:205: LRZIP family=jq drift=false keep=2 arm=2 estimated=552008 unique=27
+    lrziporder_test.go:205: LRZIP family=jq drift=false keep=3 arm=0 estimated=713149 unique=38
+    lrziporder_test.go:205: LRZIP family=jq drift=false keep=3 arm=1 estimated=713689 unique=38
+    lrziporder_test.go:205: LRZIP family=jq drift=false keep=3 arm=2 estimated=730162 unique=37
+=== RUN   TestLRZipCanonicalOrder/jq/true
+=== RUN   TestLRZipCanonicalOrder/jq/true/jq-1.6
+    lrziporder_test.go:186: LRZIP fixture=jq-1.6 family=jq drift=true entries=41 arm=0 plaintext=692044 position=0 exact=d829530270523d2a71376912bdcbd7706a874666c0d0136f8732b8ba8e595719
+    lrziporder_test.go:186: LRZIP fixture=jq-1.6 family=jq drift=true entries=41 arm=1 plaintext=692044 position=121 exact=d829530270523d2a71376912bdcbd7706a874666c0d0136f8732b8ba8e595719
+    lrziporder_test.go:186: LRZIP fixture=jq-1.6 family=jq drift=true entries=41 arm=2 plaintext=692044 position=117 exact=d829530270523d2a71376912bdcbd7706a874666c0d0136f8732b8ba8e595719
+=== RUN   TestLRZipCanonicalOrder/jq/true/jq-1.7
+    lrziporder_test.go:186: LRZIP fixture=jq-1.7 family=jq drift=true entries=76 arm=0 plaintext=1420379 position=0 exact=ff2a976aaba3d7a652d285cbd87c143392d0eb6f2486c932a8c9274ed9770c8c
+    lrziporder_test.go:186: LRZIP fixture=jq-1.7 family=jq drift=true entries=76 arm=1 plaintext=1420379 position=226 exact=ff2a976aaba3d7a652d285cbd87c143392d0eb6f2486c932a8c9274ed9770c8c
+    lrziporder_test.go:186: LRZIP fixture=jq-1.7 family=jq drift=true entries=76 arm=2 plaintext=1420379 position=225 exact=ff2a976aaba3d7a652d285cbd87c143392d0eb6f2486c932a8c9274ed9770c8c
+=== RUN   TestLRZipCanonicalOrder/jq/true/jq-1.8.1
+    lrziporder_test.go:186: LRZIP fixture=jq-1.8.1 family=jq drift=true entries=45 arm=0 plaintext=783325 position=0 exact=5cbcd6cfb8da022cb8995e6f7f3dc3e0b4be608f0925614312d546a8963af14d
+    lrziporder_test.go:186: LRZIP fixture=jq-1.8.1 family=jq drift=true entries=45 arm=1 plaintext=783325 position=133 exact=5cbcd6cfb8da022cb8995e6f7f3dc3e0b4be608f0925614312d546a8963af14d
+    lrziporder_test.go:186: LRZIP fixture=jq-1.8.1 family=jq drift=true entries=45 arm=2 plaintext=783325 position=132 exact=5cbcd6cfb8da022cb8995e6f7f3dc3e0b4be608f0925614312d546a8963af14d
+=== NAME  TestLRZipCanonicalOrder/jq/true
+    lrziporder_test.go:205: LRZIP family=jq drift=true keep=1 arm=0 estimated=203580 unique=10
+    lrziporder_test.go:205: LRZIP family=jq drift=true keep=1 arm=1 estimated=202285 unique=11
+    lrziporder_test.go:205: LRZIP family=jq drift=true keep=1 arm=2 estimated=202102 unique=11
+    lrziporder_test.go:205: LRZIP family=jq drift=true keep=2 arm=0 estimated=557289 unique=27
+    lrziporder_test.go:205: LRZIP family=jq drift=true keep=2 arm=1 estimated=538133 unique=27
+    lrziporder_test.go:205: LRZIP family=jq drift=true keep=2 arm=2 estimated=552240 unique=27
+    lrziporder_test.go:205: LRZIP family=jq drift=true keep=3 arm=0 estimated=733487 unique=37
+    lrziporder_test.go:205: LRZIP family=jq drift=true keep=3 arm=1 estimated=714011 unique=38
+    lrziporder_test.go:205: LRZIP family=jq drift=true keep=3 arm=2 estimated=730482 unique=37
+--- PASS: TestLRZipCanonicalOrder (0.53s)
+    --- PASS: TestLRZipCanonicalOrder/jq/false (0.27s)
+        --- PASS: TestLRZipCanonicalOrder/jq/false/jq-1.6 (0.07s)
+        --- PASS: TestLRZipCanonicalOrder/jq/false/jq-1.7 (0.08s)
+        --- PASS: TestLRZipCanonicalOrder/jq/false/jq-1.8.1 (0.05s)
+    --- PASS: TestLRZipCanonicalOrder/jq/true (0.26s)
+        --- PASS: TestLRZipCanonicalOrder/jq/true/jq-1.6 (0.05s)
+        --- PASS: TestLRZipCanonicalOrder/jq/true/jq-1.7 (0.09s)
+        --- PASS: TestLRZipCanonicalOrder/jq/true/jq-1.8.1 (0.06s)
+PASS
+ok  	zeros3	0.533s

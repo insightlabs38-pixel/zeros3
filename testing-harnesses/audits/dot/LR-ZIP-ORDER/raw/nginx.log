@@ -1,0 +1,58 @@
+=== RUN   TestLRZipCanonicalOrder
+=== RUN   TestLRZipCanonicalOrder/nginx/false
+=== RUN   TestLRZipCanonicalOrder/nginx/false/release-1.26.3
+    lrziporder_test.go:186: LRZIP fixture=release-1.26.3 family=nginx drift=false entries=406 arm=0 plaintext=6134782 position=0 exact=8b0848d5b9297e1cf1be025840f349394ccd97ff0f154823d514cf5dee765e01
+    lrziporder_test.go:186: LRZIP fixture=release-1.26.3 family=nginx drift=false entries=406 arm=1 plaintext=6134782 position=1469 exact=8b0848d5b9297e1cf1be025840f349394ccd97ff0f154823d514cf5dee765e01
+    lrziporder_test.go:186: LRZIP fixture=release-1.26.3 family=nginx drift=false entries=406 arm=2 plaintext=6134782 position=1481 exact=8b0848d5b9297e1cf1be025840f349394ccd97ff0f154823d514cf5dee765e01
+=== RUN   TestLRZipCanonicalOrder/nginx/false/release-1.28.0
+    lrziporder_test.go:186: LRZIP fixture=release-1.28.0 family=nginx drift=false entries=407 arm=0 plaintext=6279831 position=0 exact=04e2eb77b9b9a82208c146716974b357df5e57ff84299897008fa0ebdd0262ab
+    lrziporder_test.go:186: LRZIP fixture=release-1.28.0 family=nginx drift=false entries=407 arm=1 plaintext=6279831 position=1472 exact=04e2eb77b9b9a82208c146716974b357df5e57ff84299897008fa0ebdd0262ab
+    lrziporder_test.go:186: LRZIP fixture=release-1.28.0 family=nginx drift=false entries=407 arm=2 plaintext=6279831 position=1476 exact=04e2eb77b9b9a82208c146716974b357df5e57ff84299897008fa0ebdd0262ab
+=== RUN   TestLRZipCanonicalOrder/nginx/false/release-1.29.4
+    lrziporder_test.go:186: LRZIP fixture=release-1.29.4 family=nginx drift=false entries=409 arm=0 plaintext=6472143 position=0 exact=1fc28418c26ff8990c7d440394b9835b9e7cd2d1be2a04920f2e5f625ec4e8b5
+    lrziporder_test.go:186: LRZIP fixture=release-1.29.4 family=nginx drift=false entries=409 arm=1 plaintext=6472143 position=1482 exact=1fc28418c26ff8990c7d440394b9835b9e7cd2d1be2a04920f2e5f625ec4e8b5
+    lrziporder_test.go:186: LRZIP fixture=release-1.29.4 family=nginx drift=false entries=409 arm=2 plaintext=6472143 position=1490 exact=1fc28418c26ff8990c7d440394b9835b9e7cd2d1be2a04920f2e5f625ec4e8b5
+=== NAME  TestLRZipCanonicalOrder/nginx/false
+    lrziporder_test.go:205: LRZIP family=nginx drift=false keep=1 arm=0 estimated=1126445 unique=46
+    lrziporder_test.go:205: LRZIP family=nginx drift=false keep=1 arm=1 estimated=1128001 unique=46
+    lrziporder_test.go:205: LRZIP family=nginx drift=false keep=1 arm=2 estimated=1177281 unique=45
+    lrziporder_test.go:205: LRZIP family=nginx drift=false keep=2 arm=0 estimated=2109491 unique=82
+    lrziporder_test.go:205: LRZIP family=nginx drift=false keep=2 arm=1 estimated=2112586 unique=82
+    lrziporder_test.go:205: LRZIP family=nginx drift=false keep=2 arm=2 estimated=2299145 unique=85
+    lrziporder_test.go:205: LRZIP family=nginx drift=false keep=3 arm=0 estimated=2992994 unique=115
+    lrziporder_test.go:205: LRZIP family=nginx drift=false keep=3 arm=1 estimated=2997625 unique=115
+    lrziporder_test.go:205: LRZIP family=nginx drift=false keep=3 arm=2 estimated=3392216 unique=125
+=== RUN   TestLRZipCanonicalOrder/nginx/true
+=== RUN   TestLRZipCanonicalOrder/nginx/true/release-1.26.3
+    lrziporder_test.go:186: LRZIP fixture=release-1.26.3 family=nginx drift=true entries=406 arm=0 plaintext=6134782 position=0 exact=0e9195ed7a32475ddd3d2821d16de36c586baa314ad34ee378b0a8c5bf400ee8
+    lrziporder_test.go:186: LRZIP fixture=release-1.26.3 family=nginx drift=true entries=406 arm=1 plaintext=6134782 position=1469 exact=0e9195ed7a32475ddd3d2821d16de36c586baa314ad34ee378b0a8c5bf400ee8
+    lrziporder_test.go:186: LRZIP fixture=release-1.26.3 family=nginx drift=true entries=406 arm=2 plaintext=6134782 position=1481 exact=0e9195ed7a32475ddd3d2821d16de36c586baa314ad34ee378b0a8c5bf400ee8
+=== RUN   TestLRZipCanonicalOrder/nginx/true/release-1.28.0
+    lrziporder_test.go:186: LRZIP fixture=release-1.28.0 family=nginx drift=true entries=407 arm=0 plaintext=6279831 position=0 exact=61456ee108e263c488116f33e4ecd164807ce0e7acd0ed1d568b6b7989a9248c
+    lrziporder_test.go:186: LRZIP fixture=release-1.28.0 family=nginx drift=true entries=407 arm=1 plaintext=6279831 position=1472 exact=61456ee108e263c488116f33e4ecd164807ce0e7acd0ed1d568b6b7989a9248c
+    lrziporder_test.go:186: LRZIP fixture=release-1.28.0 family=nginx drift=true entries=407 arm=2 plaintext=6279831 position=1476 exact=61456ee108e263c488116f33e4ecd164807ce0e7acd0ed1d568b6b7989a9248c
+=== RUN   TestLRZipCanonicalOrder/nginx/true/release-1.29.4
+    lrziporder_test.go:186: LRZIP fixture=release-1.29.4 family=nginx drift=true entries=409 arm=0 plaintext=6472143 position=0 exact=b7944713baffe1e8fa6057828e81f3d3a92f5a7146ef854bb48a2fa510d10dbd
+    lrziporder_test.go:186: LRZIP fixture=release-1.29.4 family=nginx drift=true entries=409 arm=1 plaintext=6472143 position=1482 exact=b7944713baffe1e8fa6057828e81f3d3a92f5a7146ef854bb48a2fa510d10dbd
+    lrziporder_test.go:186: LRZIP fixture=release-1.29.4 family=nginx drift=true entries=409 arm=2 plaintext=6472143 position=1490 exact=b7944713baffe1e8fa6057828e81f3d3a92f5a7146ef854bb48a2fa510d10dbd
+=== NAME  TestLRZipCanonicalOrder/nginx/true
+    lrziporder_test.go:205: LRZIP family=nginx drift=true keep=1 arm=0 estimated=1174033 unique=43
+    lrziporder_test.go:205: LRZIP family=nginx drift=true keep=1 arm=1 estimated=1129659 unique=46
+    lrziporder_test.go:205: LRZIP family=nginx drift=true keep=1 arm=2 estimated=1178937 unique=45
+    lrziporder_test.go:205: LRZIP family=nginx drift=true keep=2 arm=0 estimated=2297282 unique=83
+    lrziporder_test.go:205: LRZIP family=nginx drift=true keep=2 arm=1 estimated=2116190 unique=82
+    lrziporder_test.go:205: LRZIP family=nginx drift=true keep=2 arm=2 estimated=2302741 unique=85
+    lrziporder_test.go:205: LRZIP family=nginx drift=true keep=3 arm=0 estimated=3395197 unique=122
+    lrziporder_test.go:205: LRZIP family=nginx drift=true keep=3 arm=1 estimated=3002371 unique=115
+    lrziporder_test.go:205: LRZIP family=nginx drift=true keep=3 arm=2 estimated=3396958 unique=125
+--- PASS: TestLRZipCanonicalOrder (2.09s)
+    --- PASS: TestLRZipCanonicalOrder/nginx/false (1.17s)
+        --- PASS: TestLRZipCanonicalOrder/nginx/false/release-1.26.3 (0.55s)
+        --- PASS: TestLRZipCanonicalOrder/nginx/false/release-1.28.0 (0.21s)
+        --- PASS: TestLRZipCanonicalOrder/nginx/false/release-1.29.4 (0.25s)
+    --- PASS: TestLRZipCanonicalOrder/nginx/true (0.92s)
+        --- PASS: TestLRZipCanonicalOrder/nginx/true/release-1.26.3 (0.27s)
+        --- PASS: TestLRZipCanonicalOrder/nginx/true/release-1.28.0 (0.25s)
+        --- PASS: TestLRZipCanonicalOrder/nginx/true/release-1.29.4 (0.27s)
+PASS
+ok  	zeros3	2.102s

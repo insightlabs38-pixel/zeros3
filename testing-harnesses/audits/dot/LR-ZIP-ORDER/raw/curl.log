@@ -1,0 +1,58 @@
+=== RUN   TestLRZipCanonicalOrder
+=== RUN   TestLRZipCanonicalOrder/curl/false
+=== RUN   TestLRZipCanonicalOrder/curl/false/curl-8_10_1
+    lrziporder_test.go:186: LRZIP fixture=curl-8_10_1 family=curl drift=false entries=358 arm=0 plaintext=5217890 position=0 exact=3ed8cb001c3e21873b2a486a0ab277653c5d6d0085866ba124111bd7be1eb794
+    lrziporder_test.go:186: LRZIP fixture=curl-8_10_1 family=curl drift=false entries=358 arm=1 plaintext=5217890 position=1237 exact=3ed8cb001c3e21873b2a486a0ab277653c5d6d0085866ba124111bd7be1eb794
+    lrziporder_test.go:186: LRZIP fixture=curl-8_10_1 family=curl drift=false entries=358 arm=2 plaintext=5217890 position=1296 exact=3ed8cb001c3e21873b2a486a0ab277653c5d6d0085866ba124111bd7be1eb794
+=== RUN   TestLRZipCanonicalOrder/curl/false/curl-8_15_0
+    lrziporder_test.go:186: LRZIP fixture=curl-8_15_0 family=curl drift=false entries=372 arm=0 plaintext=5305128 position=0 exact=8718a99438f3f639221a17205518bd8f2be08e4e6c7b58b18a3dcdd047f14239
+    lrziporder_test.go:186: LRZIP fixture=curl-8_15_0 family=curl drift=false entries=372 arm=1 plaintext=5305128 position=1288 exact=8718a99438f3f639221a17205518bd8f2be08e4e6c7b58b18a3dcdd047f14239
+    lrziporder_test.go:186: LRZIP fixture=curl-8_15_0 family=curl drift=false entries=372 arm=2 plaintext=5305128 position=1327 exact=8718a99438f3f639221a17205518bd8f2be08e4e6c7b58b18a3dcdd047f14239
+=== RUN   TestLRZipCanonicalOrder/curl/false/curl-8_17_0
+    lrziporder_test.go:186: LRZIP fixture=curl-8_17_0 family=curl drift=false entries=370 arm=0 plaintext=5296746 position=0 exact=3362f297fe6a2a3bd028e31f11d01843674fde560959950567f055c25d4dda10
+    lrziporder_test.go:186: LRZIP fixture=curl-8_17_0 family=curl drift=false entries=370 arm=1 plaintext=5296746 position=1280 exact=3362f297fe6a2a3bd028e31f11d01843674fde560959950567f055c25d4dda10
+    lrziporder_test.go:186: LRZIP fixture=curl-8_17_0 family=curl drift=false entries=370 arm=2 plaintext=5296746 position=1302 exact=3362f297fe6a2a3bd028e31f11d01843674fde560959950567f055c25d4dda10
+=== NAME  TestLRZipCanonicalOrder/curl/false
+    lrziporder_test.go:205: LRZIP family=curl drift=false keep=1 arm=0 estimated=1263210 unique=54
+    lrziporder_test.go:205: LRZIP family=curl drift=false keep=1 arm=1 estimated=1264568 unique=54
+    lrziporder_test.go:205: LRZIP family=curl drift=false keep=1 arm=2 estimated=1296846 unique=54
+    lrziporder_test.go:205: LRZIP family=curl drift=false keep=2 arm=0 estimated=2533193 unique=109
+    lrziporder_test.go:205: LRZIP family=curl drift=false keep=2 arm=1 estimated=2535921 unique=109
+    lrziporder_test.go:205: LRZIP family=curl drift=false keep=2 arm=2 estimated=2600966 unique=106
+    lrziporder_test.go:205: LRZIP family=curl drift=false keep=3 arm=0 estimated=3789916 unique=164
+    lrziporder_test.go:205: LRZIP family=curl drift=false keep=3 arm=1 estimated=3793961 unique=164
+    lrziporder_test.go:205: LRZIP family=curl drift=false keep=3 arm=2 estimated=3893321 unique=162
+=== RUN   TestLRZipCanonicalOrder/curl/true
+=== RUN   TestLRZipCanonicalOrder/curl/true/curl-8_10_1
+    lrziporder_test.go:186: LRZIP fixture=curl-8_10_1 family=curl drift=true entries=358 arm=0 plaintext=5217890 position=0 exact=a528327bde1787c6f8dae47bcd0bd96db200d5d6d73bf3da9bc295f004c11eaa
+    lrziporder_test.go:186: LRZIP fixture=curl-8_10_1 family=curl drift=true entries=358 arm=1 plaintext=5217890 position=1237 exact=a528327bde1787c6f8dae47bcd0bd96db200d5d6d73bf3da9bc295f004c11eaa
+    lrziporder_test.go:186: LRZIP fixture=curl-8_10_1 family=curl drift=true entries=358 arm=2 plaintext=5217890 position=1296 exact=a528327bde1787c6f8dae47bcd0bd96db200d5d6d73bf3da9bc295f004c11eaa
+=== RUN   TestLRZipCanonicalOrder/curl/true/curl-8_15_0
+    lrziporder_test.go:186: LRZIP fixture=curl-8_15_0 family=curl drift=true entries=372 arm=0 plaintext=5305128 position=0 exact=013aaf67dacfb66807a425c309a7da08d39d3cc6e0cf07e3a3ec224b9e1f88e9
+    lrziporder_test.go:186: LRZIP fixture=curl-8_15_0 family=curl drift=true entries=372 arm=1 plaintext=5305128 position=1288 exact=013aaf67dacfb66807a425c309a7da08d39d3cc6e0cf07e3a3ec224b9e1f88e9
+    lrziporder_test.go:186: LRZIP fixture=curl-8_15_0 family=curl drift=true entries=372 arm=2 plaintext=5305128 position=1327 exact=013aaf67dacfb66807a425c309a7da08d39d3cc6e0cf07e3a3ec224b9e1f88e9
+=== RUN   TestLRZipCanonicalOrder/curl/true/curl-8_17_0
+    lrziporder_test.go:186: LRZIP fixture=curl-8_17_0 family=curl drift=true entries=370 arm=0 plaintext=5296746 position=0 exact=569003b51f2fd11b19fae50da91c31cfd0dc9fc8cc0f8c9e898e080a9c0dee43
+    lrziporder_test.go:186: LRZIP fixture=curl-8_17_0 family=curl drift=true entries=370 arm=1 plaintext=5296746 position=1280 exact=569003b51f2fd11b19fae50da91c31cfd0dc9fc8cc0f8c9e898e080a9c0dee43
+    lrziporder_test.go:186: LRZIP fixture=curl-8_17_0 family=curl drift=true entries=370 arm=2 plaintext=5296746 position=1302 exact=569003b51f2fd11b19fae50da91c31cfd0dc9fc8cc0f8c9e898e080a9c0dee43
+=== NAME  TestLRZipCanonicalOrder/curl/true
+    lrziporder_test.go:205: LRZIP family=curl drift=true keep=1 arm=0 estimated=1301695 unique=56
+    lrziporder_test.go:205: LRZIP family=curl drift=true keep=1 arm=1 estimated=1265774 unique=54
+    lrziporder_test.go:205: LRZIP family=curl drift=true keep=1 arm=2 estimated=1298050 unique=54
+    lrziporder_test.go:205: LRZIP family=curl drift=true keep=2 arm=0 estimated=2609317 unique=113
+    lrziporder_test.go:205: LRZIP family=curl drift=true keep=2 arm=1 estimated=2538263 unique=109
+    lrziporder_test.go:205: LRZIP family=curl drift=true keep=2 arm=2 estimated=2603303 unique=106
+    lrziporder_test.go:205: LRZIP family=curl drift=true keep=3 arm=0 estimated=3899271 unique=168
+    lrziporder_test.go:205: LRZIP family=curl drift=true keep=3 arm=1 estimated=3797363 unique=164
+    lrziporder_test.go:205: LRZIP family=curl drift=true keep=3 arm=2 estimated=3896722 unique=162
+--- PASS: TestLRZipCanonicalOrder (2.63s)
+    --- PASS: TestLRZipCanonicalOrder/curl/false (0.97s)
+        --- PASS: TestLRZipCanonicalOrder/curl/false/curl-8_10_1 (0.26s)
+        --- PASS: TestLRZipCanonicalOrder/curl/false/curl-8_15_0 (0.21s)
+        --- PASS: TestLRZipCanonicalOrder/curl/false/curl-8_17_0 (0.22s)
+    --- PASS: TestLRZipCanonicalOrder/curl/true (1.66s)
+        --- PASS: TestLRZipCanonicalOrder/curl/true/curl-8_10_1 (0.27s)
+        --- PASS: TestLRZipCanonicalOrder/curl/true/curl-8_15_0 (0.25s)
+        --- PASS: TestLRZipCanonicalOrder/curl/true/curl-8_17_0 (0.86s)
+PASS
+ok  	zeros3	2.644s
