@@ -1,0 +1,18 @@
+=== RUN   TestMA781NativeArchiveLinearAdmission
+=== RUN   TestMA781NativeArchiveLinearAdmission/rows0_b1
+    ma781_test.go:129: MA781 rows=0 pages=1 leaves=1 highest_level=0 peak_pending=1 archive_bytes=94
+=== RUN   TestMA781NativeArchiveLinearAdmission/rows96_b1
+    ma781_test.go:129: MA781 rows=96 pages=3 leaves=2 highest_level=1 peak_pending=2 archive_bytes=8811
+=== RUN   TestMA781NativeArchiveLinearAdmission/rows960_b1
+    ma781_test.go:129: MA781 rows=960 pages=18 leaves=17 highest_level=1 peak_pending=17 archive_bytes=86201
+=== RUN   TestMA781NativeArchiveLinearAdmission/rows2880_b32
+    ma781_test.go:129: MA781 rows=2880 pages=52 leaves=49 highest_level=2 peak_pending=49 archive_bytes=298788
+=== RUN   TestMA781NativeArchiveLinearAdmission/rows6144_b5
+    ma781_test.go:129: MA781 rows=6144 pages=107 leaves=104 highest_level=2 peak_pending=104 archive_bytes=596568
+--- PASS: TestMA781NativeArchiveLinearAdmission (12.97s)
+    --- PASS: TestMA781NativeArchiveLinearAdmission/rows0_b1 (0.01s)
+    --- PASS: TestMA781NativeArchiveLinearAdmission/rows96_b1 (0.11s)
+    --- PASS: TestMA781NativeArchiveLinearAdmission/rows960_b1 (1.80s)
+    --- PASS: TestMA781NativeArchiveLinearAdmission/rows2880_b32 (3.89s)
+    --- PASS: TestMA781NativeArchiveLinearAdmission/rows6144_b5 (7.16s)
+PASS

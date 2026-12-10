@@ -1,0 +1,5 @@
+# LR374 — Layout determines the memory cost of streaming verification
+
+[The Bao specification](https://github.com/oconnor663/bao/blob/master/docs/spec.md) chooses a preorder tree representation for verified streaming: a parent precedes its descendant stream. [RFC 9162](https://www.rfc-editor.org/rfc/rfc9162.html) gives a stack-oriented verification algorithm for an ordered binary tree of a known size. Neither implies a logarithmic frontier for an arbitrary content-defined page tree or physical archive order.
+
+[MA781](../MA781/RESULT.md) found that ZeroS3’s writer emits the leaves first, then parents. A verifier may therefore retain essentially the entire leaf frontier before combining it. That rules out a blanket memory-win claim for taking out the second file pass. The compatible prototype must bound the frontier and fall back to the incumbent for valid alternative orderings. Preserve exact SHA, leaf/checkpoint agreement, parent counts and coverage, and reject incomplete results. Do not replace SHA or change the container to mirror a proof format used elsewhere.

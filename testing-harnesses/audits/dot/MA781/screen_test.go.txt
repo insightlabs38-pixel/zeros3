@@ -1,0 +1,132 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/binary"
+	"fmt"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+type ma781Node struct {
+	level        uint8
+	first        string
+	lo, hi, rows uint64
+}
+
+func ma781Analyze(t *testing.T, file string, want metadataArchiveReport) {
+	t.Helper()
+	b, e := os.ReadFile(file)
+	mustOK(t, e)
+	if len(b) < len(metadataArchiveMagic)+metadataArchiveFooter || !bytes.HasPrefix(b, []byte(metadataArchiveMagic)) {
+		t.Fatal("bad native frame")
+	}
+	finish := len(b) - metadataArchiveFooter
+	root := ([32]byte)(b[finish : finish+32])
+	all := map[[32]byte]bool{}
+	front := map[[32]byte]ma781Node{}
+	var leaf, page, maxFront uint64
+	firstBranch := false
+	var lastKey []byte
+	for at := len(metadataArchiveMagic); at < finish; {
+		if finish-at < 4 {
+			t.Fatal("header")
+		}
+		sz := int(binary.LittleEndian.Uint32(b[at : at+4]))
+		at += 4
+		if sz < metaPageHeader || sz > metaPageLimit || sz > finish-at {
+			t.Fatal("native size")
+		}
+		raw := b[at : at+sz]
+		at += sz
+		sum := sha256.Sum256(raw)
+		if all[sum] {
+			t.Fatal("duplicate native frame")
+		}
+		all[sum] = true
+		l, x, e := decodeMetadataPage(raw)
+		mustOK(t, e)
+		var here ma781Node
+		here.level = l
+		if len(x) > 0 {
+			here.first = string(x[0].key)
+		}
+		if l == 0 {
+			if firstBranch {
+				t.Fatal("leaf after branch is ineligible")
+			}
+			here.lo, here.hi, here.rows = leaf, leaf+1, uint64(len(x))
+			leaf++
+			if len(x) > 0 {
+				if bytes.Compare(lastKey, x[0].key) >= 0 {
+					t.Fatal("unordered physical leaves")
+				}
+				lastKey = append(lastKey[:0], x[len(x)-1].key...)
+			}
+		} else {
+			firstBranch = true
+			for i, entry := range x {
+				child, ok := front[entry.child]
+				if !ok || int(child.level)+1 != int(l) || child.rows != entry.count || child.first != string(entry.key) {
+					t.Fatal("ineligible postorder parent")
+				}
+				if i == 0 {
+					here.lo = child.lo
+				} else if here.hi != child.lo {
+					t.Fatal("noncontiguous leaf intervals")
+				}
+				here.hi = child.hi
+				here.rows += child.rows
+				delete(front, entry.child)
+			}
+		}
+		front[sum] = here
+		page++
+		maxFront = max(maxFront, uint64(len(front)))
+	}
+	r, ok := front[root]
+	if !ok || len(front) != 1 || r.lo != 0 || r.hi != leaf || r.rows != want.Rows || page != uint64(want.Pages) {
+		t.Fatal("physical proof disagrees with exact oracle")
+	}
+	t.Logf("MA781 rows=%d pages=%d leaves=%d highest_level=%d peak_pending=%d archive_bytes=%d", want.Rows, page, leaf, r.level, maxFront, want.Bytes)
+}
+
+func TestMA781NativeArchiveLinearAdmission(t *testing.T) {
+	body, e := os.ReadFile(os.Getenv("MA781_NAMES"))
+	mustOK(t, e)
+	names := strings.Split(strings.TrimSpace(string(body)), "\n")
+	if len(names) != 2880 {
+		t.Fatal("native names")
+	}
+	for _, slot := range []struct{ n, b int }{{0, 1}, {96, 1}, {960, 1}, {2880, 32}, {6144, 5}} {
+		t.Run(fmt.Sprintf("rows%d_b%d", slot.n, slot.b), func(t *testing.T) {
+			root := t.TempDir()
+			s, e := OpenStore(root)
+			mustOK(t, e)
+			defer s.Close()
+			key := sha256.Sum256([]byte("MA781 native sequential archive"))
+			mustOK(t, os.WriteFile(filepath.Join(root, "journal", "metadata-page-key"), key[:], 0600))
+			s.writeMetadataPages = true
+			bs := make([]string, slot.b)
+			for i := range bs {
+				bs[i] = fmt.Sprintf("bucket-%03d", i)
+				mustOK(t, s.CreateBucket(bs[i]))
+			}
+			for i := range slot.n {
+				name := fmt.Sprintf("generation-%02d/%s", i/len(names), names[i%len(names)])
+				_, e := s.PutObject(bs[i%len(bs)], name, p1cBody(i, 153), "application/x-test", nil)
+				mustOK(t, e)
+			}
+			mustOK(t, s.nsConsolidate(true))
+			want, e := s.verifyMetadataPages()
+			mustOK(t, e)
+			if want.Rows != uint64(slot.n) {
+				t.Fatal("exact oracle rows")
+			}
+			ma781Analyze(t, filepath.Join(root, "journal", metadataArchiveName), want)
+		})
+	}
+}
