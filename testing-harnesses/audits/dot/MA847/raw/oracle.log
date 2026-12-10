@@ -1,0 +1,58 @@
+=== RUN   TestMA847GitWorkingSetCachePricing
+=== RUN   TestMA847GitWorkingSetCachePricing/uniform/131072/whole
+    ma847_test.go:151: MA847 uniform budget=131072 arm=whole count=192 hits=0 misses=192 retained_peak=0 logical=81039486 stored=79535694 chunks=197054
+=== RUN   TestMA847GitWorkingSetCachePricing/uniform/131072/compact
+    ma847_test.go:151: MA847 uniform budget=131072 arm=compact count=192 hits=47 misses=145 retained_peak=106904 logical=10426425 stored=5809341 chunks=2450
+=== RUN   TestMA847GitWorkingSetCachePricing/uniform/524288/whole
+    ma847_test.go:151: MA847 uniform budget=524288 arm=whole count=192 hits=0 misses=192 retained_peak=0 logical=81038742 stored=79535194 chunks=197046
+=== RUN   TestMA847GitWorkingSetCachePricing/uniform/524288/compact
+    ma847_test.go:151: MA847 uniform budget=524288 arm=compact count=192 hits=165 misses=27 retained_peak=488852 logical=3915680 stored=3289014 chunks=2285
+=== RUN   TestMA847GitWorkingSetCachePricing/uniform/2097152/whole
+    ma847_test.go:151: MA847 uniform budget=2097152 arm=whole count=192 hits=115 misses=77 retained_peak=2055263 logical=32856741 stored=32369987 chunks=79021
+=== RUN   TestMA847GitWorkingSetCachePricing/uniform/2097152/compact
+    ma847_test.go:151: MA847 uniform budget=2097152 arm=compact count=192 hits=184 misses=8 retained_peak=542304 logical=2965158 stored=2811410 chunks=2261
+=== RUN   TestMA847GitWorkingSetCachePricing/hot/131072/whole
+    ma847_test.go:151: MA847 hot budget=131072 arm=whole count=192 hits=0 misses=192 retained_peak=0 logical=89473494 stored=91778180 chunks=197001
+=== RUN   TestMA847GitWorkingSetCachePricing/hot/131072/compact
+    ma847_test.go:151: MA847 hot budget=131072 arm=compact count=192 hits=163 misses=29 retained_peak=106904 logical=4478359 stored=3663557 chunks=2033
+=== RUN   TestMA847GitWorkingSetCachePricing/hot/524288/whole
+    ma847_test.go:151: MA847 hot budget=524288 arm=whole count=192 hits=0 misses=192 retained_peak=0 logical=89473494 stored=91778180 chunks=197001
+=== RUN   TestMA847GitWorkingSetCachePricing/hot/524288/compact
+    ma847_test.go:151: MA847 hot budget=524288 arm=compact count=192 hits=181 misses=11 retained_peak=488852 logical=3416973 stored=3142927 chunks=2009
+=== RUN   TestMA847GitWorkingSetCachePricing/hot/2097152/whole
+    ma847_test.go:151: MA847 hot budget=2097152 arm=whole count=192 hits=177 misses=15 retained_peak=2037934 logical=6701711 stored=6586577 chunks=15393
+=== RUN   TestMA847GitWorkingSetCachePricing/hot/2097152/compact
+    ma847_test.go:151: MA847 hot budget=2097152 arm=compact count=192 hits=184 misses=8 retained_peak=542304 logical=3254944 stored=3104920 chunks=2005
+=== RUN   TestMA847GitWorkingSetCachePricing/rotating/131072/whole
+    ma847_test.go:151: MA847 rotating budget=131072 arm=whole count=192 hits=0 misses=192 retained_peak=0 logical=82854371 stored=81692117 chunks=197039
+=== RUN   TestMA847GitWorkingSetCachePricing/rotating/131072/compact
+    ma847_test.go:151: MA847 rotating budget=131072 arm=compact count=192 hits=81 misses=111 retained_peak=106904 logical=9206532 stored=4930502 chunks=2428
+=== RUN   TestMA847GitWorkingSetCachePricing/rotating/524288/whole
+    ma847_test.go:151: MA847 rotating budget=524288 arm=whole count=192 hits=0 misses=192 retained_peak=0 logical=82854371 stored=81692117 chunks=197039
+=== RUN   TestMA847GitWorkingSetCachePricing/rotating/524288/compact
+    ma847_test.go:151: MA847 rotating budget=524288 arm=compact count=192 hits=181 misses=11 retained_peak=488852 logical=3149534 stored=2872720 chunks=2284
+=== RUN   TestMA847GitWorkingSetCachePricing/rotating/2097152/whole
+    ma847_test.go:151: MA847 rotating budget=2097152 arm=whole count=192 hits=172 misses=20 retained_peak=2055275 logical=8691848 stored=8534422 chunks=20525
+=== RUN   TestMA847GitWorkingSetCachePricing/rotating/2097152/compact
+    ma847_test.go:151: MA847 rotating budget=2097152 arm=compact count=192 hits=184 misses=8 retained_peak=542304 logical=2987505 stored=2834713 chunks=2280
+--- PASS: TestMA847GitWorkingSetCachePricing (4.54s)
+    --- PASS: TestMA847GitWorkingSetCachePricing/uniform/131072/whole (0.44s)
+    --- PASS: TestMA847GitWorkingSetCachePricing/uniform/131072/compact (0.02s)
+    --- PASS: TestMA847GitWorkingSetCachePricing/uniform/524288/whole (0.44s)
+    --- PASS: TestMA847GitWorkingSetCachePricing/uniform/524288/compact (0.01s)
+    --- PASS: TestMA847GitWorkingSetCachePricing/uniform/2097152/whole (0.18s)
+    --- PASS: TestMA847GitWorkingSetCachePricing/uniform/2097152/compact (0.01s)
+    --- PASS: TestMA847GitWorkingSetCachePricing/hot/131072/whole (0.44s)
+    --- PASS: TestMA847GitWorkingSetCachePricing/hot/131072/compact (0.02s)
+    --- PASS: TestMA847GitWorkingSetCachePricing/hot/524288/whole (0.98s)
+    --- PASS: TestMA847GitWorkingSetCachePricing/hot/524288/compact (0.01s)
+    --- PASS: TestMA847GitWorkingSetCachePricing/hot/2097152/whole (0.05s)
+    --- PASS: TestMA847GitWorkingSetCachePricing/hot/2097152/compact (0.01s)
+    --- PASS: TestMA847GitWorkingSetCachePricing/rotating/131072/whole (0.48s)
+    --- PASS: TestMA847GitWorkingSetCachePricing/rotating/131072/compact (0.04s)
+    --- PASS: TestMA847GitWorkingSetCachePricing/rotating/524288/whole (0.52s)
+    --- PASS: TestMA847GitWorkingSetCachePricing/rotating/524288/compact (0.01s)
+    --- PASS: TestMA847GitWorkingSetCachePricing/rotating/2097152/whole (0.05s)
+    --- PASS: TestMA847GitWorkingSetCachePricing/rotating/2097152/compact (0.01s)
+PASS
+ok  	zeros3	4.550s
