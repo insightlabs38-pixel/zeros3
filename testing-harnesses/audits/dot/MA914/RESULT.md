@@ -1,0 +1,4 @@
+# MA914: bounded capacity hints dominate CAR cache-miss parse cost
+Native exact DF64 with the qualified MA907 lazy-only change common to all arms. 3,680 measured signed ranges in 23 cells, exact bytes and Content-Range. "Cold" bypasses only parsed CAR recipe caching.
+
+For the 16,384-section fixture, bounded capacity hints alone on cold early/late body reduced CPU .529/.589, allocated bytes .487/.508. Cold index-only .786 CPU and .646 allocated. Keeping the original digest slice copy on those paths makes this sizing a clean independent candidate. Direct copy alone cut allocation calls strongly (early wide .512), but bytes moved only ~3–4%; narrow late/index CPU 1.145/1.184 did not clear. Do not stack either result with MA911 timing. Hold direct-copy policy pending large-only screening or a path measured without timing artifacts. Add independent varied-width real byte archives for a clean capacity-only qualification.
