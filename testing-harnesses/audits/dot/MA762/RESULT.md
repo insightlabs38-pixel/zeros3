@@ -1,0 +1,5 @@
+# MA762: Delayed decoded reuse helps, but misses the incremental spread gate
+- Every raw page still opened, read, and SHA-verified; evaluated one/cluster/spread/wide on native fixtures with exact descriptors and equal visit counts. A separate forced-GC pre-return fence priced retained heap while outputs and memo were live; not a peak RSS sample.
+- Both vs original: allocated bytes 0.720 clustered / 0.800 scattered / 0.852 wide. **Both vs raw scratch:** 0.817 clustered, **0.928 scattered**, 0.982 wide, 1.001 single bypass. Scatter missed the prespecified 0.92 incremental gate. Control CPU held; do not ship the memo by adding independent component percentages.
+- Net held heap vs raw scratch approximately -27 KiB clustered, +52 KiB scattered, +9 KiB wide and zero median single. The retention guard held, but tails are broad and are not a true peak.
+- Keep raw scratch clean qualification independent. For a next experiment, recover second-read benefits without a larger cache by bounding eager decode storage to one adjacent descriptor of reuse, while still re-reading/hashing every page.
