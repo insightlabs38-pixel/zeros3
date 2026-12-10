@@ -1,0 +1,162 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -102834,7 +102834,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "e89711e6d8d7c71b1b4cfaa1b89c7ca2daacd280664665e15400b5265ea9e243"
++const rgProducerSource = "f14f1445d35a5f54833e25d707ab7f7c55dc88c209713e75916f37eda06d6319"
+ 
+ // END rgProducerSource
+ 
+@@ -108357,14 +108357,13 @@
+ 	restart  [][]uint16 // per region, per block: restart point minus the block start
+ 	except   map[int64]bool
+ 	units    map[uint32]uint64
+-	hashes   []exeUnit // address order (the unit table of the canonical stream)
+-	unitOff  int64     // the unit table's offset in the canonical stream (the original size)
++	unitOff  int64 // the unit table's offset in the canonical stream (the original size)
+ 	unitSize int64
+ }
+ 
+ // exeNormalize rewrites b (the whole file) in place into the canonical payload and returns the tables.
+ func exeNormalize(b []byte, im *exeImage) (*exeTables, error) {
+-	t := &exeTables{regions: im.regions, except: map[int64]bool{}, units: make(map[uint32]uint64, len(im.units)), hashes: im.units, unitOff: int64(len(b))}
++	t := &exeTables{regions: im.regions, except: map[int64]bool{}, units: make(map[uint32]uint64, len(im.units)), unitOff: int64(len(b))}
+ 	byVA := make(map[uint64]uint32, len(im.units))
+ 	for _, u := range im.units {
+ 		t.units[u.hash] = u.va
+@@ -108380,7 +108379,7 @@
+ 		}
+ 		reg := slices.Clone(b[r.off : r.off+r.size]) // candidates are tested on original bytes, as the decoder sees them
+ 		out := b[r.off : r.off+r.size]
+-		var spans [][2]int64 // rewritten instructions, region indexes [candidate, slot end)
++		rs := exeRestartBuilder{offsets: make([]uint16, (r.size+exeBlock-1)/exeBlock)}
+ 		for i := int64(0); i < r.size; {
+ 			slot, bias, ok := exeCandidate(reg, 0, i, r.size)
+ 			if !ok {
+@@ -108391,7 +108390,7 @@
+ 			target := r.va + uint64(slot) + 4 + uint64(bias) + uint64(int64(int32(raw)))
+ 			if h, ok := byVA[target]; ok {
+ 				binary.LittleEndian.PutUint32(out[slot:], h)
+-				spans = append(spans, [2]int64{i, slot + 4})
++				rs.add(i, slot+4)
+ 				i = slot + 4
+ 				continue
+ 			}
+@@ -108403,7 +108402,8 @@
+ 			}
+ 			i++
+ 		}
+-		t.restart = append(t.restart, exeRestarts(spans, r.size))
++		rs.flush()
++		t.restart = append(t.restart, rs.offsets)
+ 	}
+ 	return t, nil
+ }
+@@ -108466,6 +108466,36 @@
+ 	return out
+ }
+ 
++// exeRestartBuilder constructs the same offsets as exeRestarts without storing
++// one record per rewritten instruction. A boundary moves if it lies strictly
++// between a rewritten instruction's start and its end plus look-back.
++type exeRestartBuilder struct {
++	offsets    []uint16
++	start, end int64
++}
++
++func (r *exeRestartBuilder) add(start, end int64) {
++	end += exeLookBack
++	if r.end != 0 && start < r.end {
++		r.end = max(r.end, end)
++		return
++	}
++	r.flush()
++	r.start, r.end = start, end
++}
++func (r *exeRestartBuilder) flush() {
++	if r.end == 0 {
++		return
++	}
++	// The stock span cursor consumes the interval during the first advance.
++	// Later boundaries in the same interval therefore do not revisit it.
++	i := r.start/exeBlock + 1
++	if i < int64(len(r.offsets)) && i*exeBlock < r.end {
++		r.offsets[i] = uint16(min(r.end-i*exeBlock, 0xffff))
++	}
++	r.start, r.end = 0, 0
++}
++
+ // exeRestore rewrites canonical bytes of one region back to the original, from region index p (a restart
+ // point) up to index end. buf holds region bytes from index base (base <= p - exeLookBack when possible);
+ // slots that start before end are completed even if they extend past it, so buf must reach end + 4.
+@@ -108505,12 +108535,21 @@
+ }
+ 
+ func exeParseUnits(b []byte) ([]exeUnit, map[uint32]uint64, error) {
++	return exeParseUnitsMode(b, true)
++}
++
++// exeParseUnitsMode validates all rows and builds the replay lookup. Only callers
++// that need the canonical address-ordered listing allocate its second copy.
++func exeParseUnitsMode(b []byte, keepOrder bool) ([]exeUnit, map[uint32]uint64, error) {
+ 	n, k := binary.Uvarint(b)
+ 	if k <= 0 || n > exeMaxUnits || n > uint64(len(b)) {
+ 		return nil, nil, errExe
+ 	}
+ 	b = b[k:]
+-	units := make([]exeUnit, 0, n)
++	var units []exeUnit
++	if keepOrder {
++		units = make([]exeUnit, 0, n)
++	}
+ 	m := make(map[uint32]uint64, n)
+ 	va := uint64(0)
+ 	for i := uint64(0); i < n; i++ {
+@@ -108525,7 +108564,9 @@
+ 			return nil, nil, errExe
+ 		}
+ 		m[h] = va
+-		units = append(units, exeUnit{va, h})
++		if keepOrder {
++			units = append(units, exeUnit{va, h})
++		}
+ 	}
+ 	if len(b) != 0 {
+ 		return nil, nil, errExe
+@@ -108667,7 +108708,13 @@
+ 		}
+ 	}()
+ 	digest := sha256.New()
+-	if _, err := io.MultiWriter(f, digest).Write(append(data, ut...)); err != nil {
++	// The canonical stream is the normalized image followed by its unit roster.
++	// Write them without allocating a second copy of the entire image.
++	w := io.MultiWriter(f, digest)
++	if _, err := w.Write(data); err != nil {
++		return nil, err
++	}
++	if _, err := w.Write(ut); err != nil {
+ 		return nil, err
+ 	}
+ 	members, err := b.codecTable(t.marshal())
+@@ -108713,7 +108760,7 @@
+ 	if err := repReadFullAt(body, ub, t.unitOff); err != nil {
+ 		return nil, nil, err
+ 	}
+-	if t.hashes, t.units, err = exeParseUnits(ub); err != nil {
++	if _, t.units, err = exeParseUnitsMode(ub, false); err != nil {
+ 		return nil, nil, repCorrupt("executable unit table")
+ 	}
+ 	if c.env.Cache != nil {
+--- a/zeros3_b9_test.go
++++ b/zeros3_b9_test.go
+@@ -774,7 +774,7 @@
+ 			}
+ 			t2, err := exeParseTables(tb.marshal(), int64(len(raw)))
+ 			mustOK(t, err)
+-			t2.units, t2.hashes = m, units
++			t2.units = m
+ 			if bytes.Equal(canon, raw) {
+ 				t.Fatalf("%s v%d: nothing normalized", goos, v)
+ 			}

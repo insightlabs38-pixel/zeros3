@@ -1,0 +1,3 @@
+# MA1004: qualify the compact executable symbol-selection pass
+
+Independently apply just MA1001's four symbol parsing changes on the pristine integrated DF65/66 engine. Preserve the exact sorted address/hash tie-breaking order and cross-table conflict rules. A repeated hash can only name distinct addresses after identical rows were compacted. Keep the previous executable selection as a generated independent test oracle and compare on 300 seeded legal symbol sets. Verify native whole and signed range output and pinned stock representation IDs for independent ELF and PE fixtures, plus producer identity, descriptor race groups and both standalone builds. No persistent format or cache change.

@@ -1,0 +1,26 @@
+=== RUN   TestMA992ExeSplitWrites
+=== RUN   TestMA992ExeSplitWrites/link-linux
+=== RUN   TestMA992ExeSplitWrites/asm-windows.exe
+--- PASS: TestMA992ExeSplitWrites (3.45s)
+    --- PASS: TestMA992ExeSplitWrites/link-linux (1.92s)
+    --- PASS: TestMA992ExeSplitWrites/asm-windows.exe (1.53s)
+=== RUN   TestMA994ExecutableReplay
+=== RUN   TestMA994ExecutableReplay/go-linux
+    ma994_test.go:75: MA994 units fixture=go-linux n=20751 canonical=84f8d0aedaec45c8069dcaeacc9ec30a8e9a62c37c2bcc4e474af5940357b89f
+=== RUN   TestMA994ExecutableReplay/gofmt-windows.exe
+    ma994_test.go:75: MA994 units fixture=gofmt-windows.exe n=4546 canonical=69f85dc85d827984bfb12a220ba382ac9a2a165f2181427bd9ac5c3548a82f13
+--- PASS: TestMA994ExecutableReplay (6.40s)
+    --- PASS: TestMA994ExecutableReplay/go-linux (4.29s)
+    --- PASS: TestMA994ExecutableReplay/gofmt-windows.exe (2.11s)
+=== RUN   TestMA998ExeRestartBuilder
+=== RUN   TestMA998ExeRestartBuilder/go-linux
+=== RUN   TestMA998ExeRestartBuilder/gofmt-windows.exe
+--- PASS: TestMA998ExeRestartBuilder (4.65s)
+    --- PASS: TestMA998ExeRestartBuilder/go-linux (3.41s)
+    --- PASS: TestMA998ExeRestartBuilder/gofmt-windows.exe (1.25s)
+=== RUN   TestMA998RestartParity
+--- PASS: TestMA998RestartParity (0.01s)
+=== RUN   TestB9ExeRestoreEdges
+--- PASS: TestB9ExeRestoreEdges (0.00s)
+PASS
+ok  	zeros3	15.564s

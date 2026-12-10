@@ -80,6 +80,8 @@ func TestMA1003Windows(t *testing.T){
     t.Fatal("signed cached range differs")
    }
   }
+  l.s.SetWindowCache(0)
+  read(code.off+1024,4096) // prewarm representation metadata outside the window-cache matrix
   type statsTuple [8]int64
   expected:=map[[2]int]statsTuple{}
   seq:=[]int64{0,1,2,3,4,7,8}
