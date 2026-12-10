@@ -1,0 +1,24 @@
+=== RUN   TestMA1031EstimatorExact
+    ma1031_test.go:118: jq-1.8.1.tar.gz ops=259 stats={Copies:131 Lits:128 CopyBytes:524160 LitBytes:128 CopyProg:909 LitProg:384 Bases:1}
+    ma1031_test.go:118: release-1.29.4.tar.gz ops=259 stats={Copies:131 Lits:128 CopyBytes:524160 LitBytes:128 CopyProg:909 LitProg:384 Bases:1}
+    ma1031_test.go:118: curl-8_17_0.tar.gz ops=259 stats={Copies:131 Lits:128 CopyBytes:524160 LitBytes:128 CopyProg:909 LitProg:384 Bases:1}
+--- PASS: TestMA1031EstimatorExact (0.09s)
+=== RUN   TestMA1035RefineExact
+--- PASS: TestMA1035RefineExact (0.02s)
+=== RUN   TestMA1035GraphExact
+    ma1035_test.go:134: MA1035 f=jq-1.8.1.tar.gz apply=false bytes=82646576 allocs=411923 ns=247840325 hash=ffbd204ccc190b0c803b4d480b6a92a51fd18c9b598ff3600bb00bc8e883e190
+    ma1035_test.go:134: MA1035 f=jq-1.8.1.tar.gz apply=true bytes=66003336 allocs=16552 ns=160791292 hash=7bf8d824d1cef8637216cb1060739848052e51d02d1e409f2fc7209ab0fd323f
+    ma1035_test.go:134: MA1035 f=release-1.29.4.tar.gz apply=false bytes=66160984 allocs=13055 ns=118678573 hash=c3ddc62e925d0ddc9ce10c6fbfcc705f529e3de1b4b68666c3417065c23e7220
+    ma1035_test.go:134: MA1035 f=release-1.29.4.tar.gz apply=true bytes=75131480 allocs=16695 ns=152034462 hash=9f29a48d4e06123d7ecca8ca2a0e0320d80810fdfb0cf9f288f13f56bd8094da
+    ma1035_test.go:134: MA1035 f=curl-8_17_0.tar.gz apply=false bytes=64929880 allocs=13006 ns=128833921 hash=c9bf136acc5006ce7a88ab9e578bcc4d4af8b2467283b64362c142fe50fa2c88
+    ma1035_test.go:134: MA1035 f=curl-8_17_0.tar.gz apply=true bytes=69329224 allocs=16597 ns=718184260 hash=efe995e87df95e47d3082b02d13f1cd0650e016534e3f93d45751535fbc8a98e
+--- PASS: TestMA1035GraphExact (1.70s)
+=== RUN   TestAuthorityWindowedDelta
+    zeros3_authority_test.go:3425: windowed=3 cdc=9439443 final=3447866 (0.365x)
+--- PASS: TestAuthorityWindowedDelta (0.74s)
+=== RUN   TestC14SparseXDInNativeGraph
+--- PASS: TestC14SparseXDInNativeGraph (0.32s)
+=== RUN   TestDF42WindowedShared
+--- PASS: TestDF42WindowedShared (6.00s)
+PASS
+ok  	zeros3	8.879s

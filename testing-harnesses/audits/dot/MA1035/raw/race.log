@@ -1,0 +1,20 @@
+=== RUN   TestMA1031EstimatorExact
+    ma1031_test.go:118: jq-1.8.1.tar.gz ops=259 stats={Copies:131 Lits:128 CopyBytes:524160 LitBytes:128 CopyProg:909 LitProg:384 Bases:1}
+    ma1031_test.go:118: release-1.29.4.tar.gz ops=259 stats={Copies:131 Lits:128 CopyBytes:524160 LitBytes:128 CopyProg:909 LitProg:384 Bases:1}
+    ma1031_test.go:118: curl-8_17_0.tar.gz ops=259 stats={Copies:131 Lits:128 CopyBytes:524160 LitBytes:128 CopyProg:909 LitProg:384 Bases:1}
+--- PASS: TestMA1031EstimatorExact (1.55s)
+=== RUN   TestMA1035RefineExact
+--- PASS: TestMA1035RefineExact (0.14s)
+=== RUN   TestMA1035GraphExact
+    ma1035_test.go:134: MA1035 f=jq-1.8.1.tar.gz apply=false bytes=133218984 allocs=544020 ns=2832232535 hash=ffbd204ccc190b0c803b4d480b6a92a51fd18c9b598ff3600bb00bc8e883e190
+    ma1035_test.go:134: MA1035 f=jq-1.8.1.tar.gz apply=true bytes=119081920 allocs=19096 ns=1827517080 hash=7bf8d824d1cef8637216cb1060739848052e51d02d1e409f2fc7209ab0fd323f
+    ma1035_test.go:134: MA1035 f=release-1.29.4.tar.gz apply=false bytes=106087024 allocs=15268 ns=1803661464 hash=c3ddc62e925d0ddc9ce10c6fbfcc705f529e3de1b4b68666c3417065c23e7220
+    ma1035_test.go:134: MA1035 f=release-1.29.4.tar.gz apply=true bytes=125045152 allocs=19171 ns=1468994214 hash=9f29a48d4e06123d7ecca8ca2a0e0320d80810fdfb0cf9f288f13f56bd8094da
+    ma1035_test.go:134: MA1035 f=curl-8_17_0.tar.gz apply=false bytes=106353136 allocs=15315 ns=1351737269 hash=c9bf136acc5006ce7a88ab9e578bcc4d4af8b2467283b64362c142fe50fa2c88
+    ma1035_test.go:134: MA1035 f=curl-8_17_0.tar.gz apply=true bytes=116284416 allocs=18993 ns=1664603310 hash=efe995e87df95e47d3082b02d13f1cd0650e016534e3f93d45751535fbc8a98e
+--- PASS: TestMA1035GraphExact (11.79s)
+=== RUN   TestAuthorityWindowedDelta
+    zeros3_authority_test.go:3425: windowed=3 cdc=9439442 final=3447865 (0.365x)
+--- PASS: TestAuthorityWindowedDelta (4.63s)
+PASS
+ok  	zeros3	19.158s
