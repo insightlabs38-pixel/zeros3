@@ -1,0 +1,52 @@
+=== RUN   TestMA1102ServingAdmission
+    ma1102_test.go:111: shape=cold r=0 m=0 n=12 hit=0 miss=0 admitted=0 deferred=0 rejected=0 typed=0 charge=0 total=3974616 cpu=259494000 ns=239189749 alloc=35532648
+    ma1102_test.go:111: shape=cold r=0 m=3 n=12 hit=0 miss=12 admitted=12 deferred=0 rejected=0 typed=3 charge=2290272 total=3615144 cpu=223692000 ns=217270132 alloc=26926720
+    ma1102_test.go:111: shape=cold r=0 m=4 n=12 hit=0 miss=12 admitted=0 deferred=12 rejected=0 typed=0 charge=0 total=3974616 cpu=233854000 ns=227332802 alloc=25885632
+    ma1102_test.go:111: shape=cold r=0 m=0 n=12 hit=0 miss=0 admitted=0 deferred=0 rejected=0 typed=0 charge=0 total=3974616 cpu=461890000 ns=432146862 alloc=34037016
+    ma1102_test.go:111: shape=cold r=1 m=4 n=12 hit=0 miss=12 admitted=0 deferred=12 rejected=0 typed=0 charge=0 total=3974616 cpu=303947000 ns=294400352 alloc=27871968
+    ma1102_test.go:111: shape=cold r=1 m=0 n=12 hit=0 miss=0 admitted=0 deferred=0 rejected=0 typed=0 charge=0 total=3974616 cpu=241561000 ns=228616144 alloc=35728736
+    ma1102_test.go:111: shape=cold r=1 m=3 n=12 hit=0 miss=12 admitted=12 deferred=0 rejected=0 typed=3 charge=2290272 total=3615144 cpu=221763000 ns=213877470 alloc=27397928
+    ma1102_test.go:111: shape=cold r=1 m=0 n=12 hit=0 miss=0 admitted=0 deferred=0 rejected=0 typed=0 charge=0 total=3974616 cpu=245173000 ns=231801867 alloc=35389048
+    ma1102_test.go:111: shape=cold r=2 m=0 n=12 hit=0 miss=0 admitted=0 deferred=0 rejected=0 typed=0 charge=0 total=3974616 cpu=261332000 ns=246141625 alloc=35563712
+    ma1102_test.go:111: shape=cold r=2 m=4 n=12 hit=0 miss=12 admitted=0 deferred=12 rejected=0 typed=0 charge=0 total=3974616 cpu=213559000 ns=205890873 alloc=27840208
+    ma1102_test.go:111: shape=cold r=2 m=3 n=12 hit=0 miss=12 admitted=12 deferred=0 rejected=0 typed=3 charge=2290272 total=3615144 cpu=196032000 ns=189857076 alloc=27064728
+    ma1102_test.go:111: shape=cold r=2 m=0 n=12 hit=0 miss=0 admitted=0 deferred=0 rejected=0 typed=0 charge=0 total=3974616 cpu=229590000 ns=218605892 alloc=35160240
+    ma1102_test.go:111: shape=hot-pair r=0 m=0 n=36 hit=0 miss=0 admitted=0 deferred=0 rejected=0 typed=0 charge=0 total=1324872 cpu=894466000 ns=848944735 alloc=86681784
+    ma1102_test.go:111: shape=hot-pair r=0 m=3 n=36 hit=34 miss=2 admitted=2 deferred=0 rejected=0 typed=2 charge=1526848 total=2851720 cpu=159062000 ns=143579253 alloc=33545504
+    ma1102_test.go:111: shape=hot-pair r=0 m=4 n=36 hit=32 miss=4 admitted=2 deferred=2 rejected=0 typed=2 charge=1526848 total=2851720 cpu=214633000 ns=198323074 alloc=36684664
+    ma1102_test.go:111: shape=hot-pair r=0 m=0 n=36 hit=0 miss=0 admitted=0 deferred=0 rejected=0 typed=0 charge=0 total=1324872 cpu=688049000 ns=648419073 alloc=87203104
+    ma1102_test.go:111: shape=hot-pair r=1 m=4 n=36 hit=32 miss=4 admitted=2 deferred=2 rejected=0 typed=2 charge=1526848 total=2851720 cpu=189661000 ns=177276742 alloc=36036592
+    ma1102_test.go:111: shape=hot-pair r=1 m=0 n=36 hit=0 miss=0 admitted=0 deferred=0 rejected=0 typed=0 charge=0 total=1324872 cpu=688464000 ns=657195871 alloc=88653704
+    ma1102_test.go:111: shape=hot-pair r=1 m=3 n=36 hit=34 miss=2 admitted=2 deferred=0 rejected=0 typed=2 charge=1526848 total=2851720 cpu=150682000 ns=140342213 alloc=35062152
+    ma1102_test.go:111: shape=hot-pair r=1 m=0 n=36 hit=0 miss=0 admitted=0 deferred=0 rejected=0 typed=0 charge=0 total=1324872 cpu=703690000 ns=677013191 alloc=88503816
+    ma1102_test.go:111: shape=hot-pair r=2 m=0 n=36 hit=0 miss=0 admitted=0 deferred=0 rejected=0 typed=0 charge=0 total=1324872 cpu=610586000 ns=588295254 alloc=88035048
+    ma1102_test.go:111: shape=hot-pair r=2 m=4 n=36 hit=32 miss=4 admitted=2 deferred=2 rejected=0 typed=2 charge=1526848 total=2851720 cpu=193760000 ns=182044068 alloc=35867472
+    ma1102_test.go:111: shape=hot-pair r=2 m=3 n=36 hit=34 miss=2 admitted=2 deferred=0 rejected=0 typed=2 charge=1526848 total=2851720 cpu=195035000 ns=187379763 alloc=34868560
+    ma1102_test.go:111: shape=hot-pair r=2 m=0 n=36 hit=0 miss=0 admitted=0 deferred=0 rejected=0 typed=0 charge=0 total=1324872 cpu=631644000 ns=601189244 alloc=88234184
+    ma1102_test.go:111: shape=scan-return r=0 m=0 n=58 hit=0 miss=0 admitted=0 deferred=0 rejected=0 typed=0 charge=0 total=3974616 cpu=1026028000 ns=993273451 alloc=145496744
+    ma1102_test.go:111: shape=scan-return r=0 m=3 n=58 hit=44 miss=14 admitted=14 deferred=0 rejected=0 typed=3 charge=2290272 total=3615144 cpu=413789000 ns=404647578 alloc=67292504
+    ma1102_test.go:111: shape=scan-return r=0 m=4 n=58 hit=42 miss=16 admitted=4 deferred=12 rejected=0 typed=2 charge=1526848 total=4176592 cpu=424286000 ns=404521873 alloc=72002272
+    ma1102_test.go:111: shape=scan-return r=0 m=0 n=58 hit=0 miss=0 admitted=0 deferred=0 rejected=0 typed=0 charge=0 total=3974616 cpu=1085772000 ns=1044891684 alloc=145702488
+    ma1102_test.go:111: shape=scan-return r=1 m=4 n=58 hit=42 miss=16 admitted=4 deferred=12 rejected=0 typed=2 charge=1526848 total=4176592 cpu=447067000 ns=424536118 alloc=72882136
+    ma1102_test.go:111: shape=scan-return r=1 m=0 n=58 hit=0 miss=0 admitted=0 deferred=0 rejected=0 typed=0 charge=0 total=3974616 cpu=1082018000 ns=1052455297 alloc=145696032
+    ma1102_test.go:111: shape=scan-return r=1 m=3 n=58 hit=44 miss=14 admitted=14 deferred=0 rejected=0 typed=3 charge=2290272 total=3615144 cpu=405794000 ns=381827492 alloc=70036544
+    ma1102_test.go:111: shape=scan-return r=1 m=0 n=58 hit=0 miss=0 admitted=0 deferred=0 rejected=0 typed=0 charge=0 total=3974616 cpu=1065553000 ns=1025591017 alloc=145588192
+    ma1102_test.go:111: shape=scan-return r=2 m=0 n=58 hit=0 miss=0 admitted=0 deferred=0 rejected=0 typed=0 charge=0 total=3974616 cpu=1103756000 ns=1058369694 alloc=144876600
+    ma1102_test.go:111: shape=scan-return r=2 m=4 n=58 hit=42 miss=16 admitted=4 deferred=12 rejected=0 typed=2 charge=1526848 total=4176592 cpu=443644000 ns=416660538 alloc=70706504
+    ma1102_test.go:111: shape=scan-return r=2 m=3 n=58 hit=44 miss=14 admitted=14 deferred=0 rejected=0 typed=3 charge=2290272 total=3615144 cpu=441746000 ns=415195893 alloc=72926512
+    ma1102_test.go:111: shape=scan-return r=2 m=0 n=58 hit=0 miss=0 admitted=0 deferred=0 rejected=0 typed=0 charge=0 total=3974616 cpu=1088839000 ns=1036607136 alloc=143385232
+    ma1102_test.go:111: shape=mixed r=0 m=0 n=48 hit=0 miss=0 admitted=0 deferred=0 rejected=0 typed=0 charge=0 total=3974616 cpu=861572000 ns=822301171 alloc=124506552
+    ma1102_test.go:111: shape=mixed r=0 m=3 n=48 hit=16 miss=32 admitted=32 deferred=0 rejected=0 typed=3 charge=2290272 total=3615144 cpu=652420000 ns=625107088 alloc=85507504
+    ma1102_test.go:111: shape=mixed r=0 m=4 n=48 hit=28 miss=20 admitted=8 deferred=12 rejected=0 typed=2 charge=1526848 total=4176592 cpu=458366000 ns=436188667 alloc=66889624
+    ma1102_test.go:111: shape=mixed r=0 m=0 n=48 hit=0 miss=0 admitted=0 deferred=0 rejected=0 typed=0 charge=0 total=3974616 cpu=846173000 ns=809826264 alloc=124930744
+    ma1102_test.go:111: shape=mixed r=1 m=4 n=48 hit=28 miss=20 admitted=8 deferred=12 rejected=0 typed=2 charge=1526848 total=4176592 cpu=458293000 ns=440050018 alloc=68007392
+    ma1102_test.go:111: shape=mixed r=1 m=0 n=48 hit=0 miss=0 admitted=0 deferred=0 rejected=0 typed=0 charge=0 total=3974616 cpu=892252000 ns=851915619 alloc=123506824
+    ma1102_test.go:111: shape=mixed r=1 m=3 n=48 hit=16 miss=32 admitted=32 deferred=0 rejected=0 typed=3 charge=2290272 total=3615144 cpu=658692000 ns=619689215 alloc=85467560
+    ma1102_test.go:111: shape=mixed r=1 m=0 n=48 hit=0 miss=0 admitted=0 deferred=0 rejected=0 typed=0 charge=0 total=3974616 cpu=858640000 ns=832765751 alloc=122230056
+    ma1102_test.go:111: shape=mixed r=2 m=0 n=48 hit=0 miss=0 admitted=0 deferred=0 rejected=0 typed=0 charge=0 total=3974616 cpu=855232000 ns=823204770 alloc=123691328
+    ma1102_test.go:111: shape=mixed r=2 m=4 n=48 hit=28 miss=20 admitted=8 deferred=12 rejected=0 typed=2 charge=1526848 total=4176592 cpu=474561000 ns=453225437 alloc=68037360
+    ma1102_test.go:111: shape=mixed r=2 m=3 n=48 hit=16 miss=32 admitted=32 deferred=0 rejected=0 typed=3 charge=2290272 total=3615144 cpu=649876000 ns=621256442 alloc=84927688
+    ma1102_test.go:111: shape=mixed r=2 m=0 n=48 hit=0 miss=0 admitted=0 deferred=0 rejected=0 typed=0 charge=0 total=3974616 cpu=874959000 ns=836434943 alloc=124367528
+--- PASS: TestMA1102ServingAdmission (64.29s)
+PASS
+ok  	zeros3	65.328s

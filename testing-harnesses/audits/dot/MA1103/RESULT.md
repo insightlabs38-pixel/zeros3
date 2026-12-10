@@ -1,0 +1,5 @@
+# MA1103: clean compact Parquet serving candidate
+
+[Clean add-on patch](compact-cache-after-ma1085.patch) applies to the qualified MA1085 source, not bare DF65/66. Zero-fuzz reconstruction matched tested SHA. This removes all experiment helpers. Direct compact parse and selective replay are wired only through the established verified read cache; normal parser, proof, ingestion and Verify retain the old route. Existing shared and per-entry limits are unchanged. No duplicate fill/recency policy included.
+
+Thirty-six signed range reads across two wide roots and actual V2 Brotli rebuilt exact data after packing/reopen. All three compact entries fit in 4 MiB of shared cache with **1,533,984 B typed / 2,860,048 B total charge**. Explicit valid producer-layout cases and strict identity also passed, both normally and under race. MA1098 and MA1099 supply timing and allocation evidence; no new performance claim from this qualification. Not integrated into production. MA1106 is qualifying the single patch composed with the independent replay allocation changes.
