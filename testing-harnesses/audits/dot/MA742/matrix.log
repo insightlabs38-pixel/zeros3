@@ -1,0 +1,45 @@
+=== RUN   TestMA742ProjectedHistory
+    ma742_test.go:215: MA742 cohort=native_compact round=0 slot=0 fast=false rows=480 versions=2240 cpu_us=25593 wall_us=19370 alloc_B=24658592 mallocs=302086
+    ma742_test.go:215: MA742 cohort=native_compact round=0 slot=1 fast=true rows=480 versions=2240 cpu_us=12023 wall_us=9787 alloc_B=6881504 mallocs=143362
+    ma742_test.go:215: MA742 cohort=native_compact round=0 slot=2 fast=false rows=480 versions=2240 cpu_us=25796 wall_us=19313 alloc_B=24658032 mallocs=302081
+    ma742_test.go:215: MA742 cohort=native_compact round=1 slot=0 fast=true rows=480 versions=2240 cpu_us=12014 wall_us=9865 alloc_B=6881280 mallocs=143360
+    ma742_test.go:215: MA742 cohort=native_compact round=1 slot=1 fast=false rows=480 versions=2240 cpu_us=24424 wall_us=18447 alloc_B=24657920 mallocs=302080
+    ma742_test.go:215: MA742 cohort=native_compact round=1 slot=2 fast=true rows=480 versions=2240 cpu_us=11096 wall_us=9111 alloc_B=6881280 mallocs=143360
+    ma742_test.go:215: MA742 cohort=native_compact round=2 slot=0 fast=false rows=480 versions=2240 cpu_us=24844 wall_us=18728 alloc_B=24658592 mallocs=302086
+    ma742_test.go:215: MA742 cohort=native_compact round=2 slot=1 fast=true rows=480 versions=2240 cpu_us=13475 wall_us=10952 alloc_B=6881280 mallocs=143360
+    ma742_test.go:215: MA742 cohort=native_compact round=2 slot=2 fast=false rows=480 versions=2240 cpu_us=24765 wall_us=18898 alloc_B=24659040 mallocs=302090
+    ma742_test.go:215: MA742 cohort=native_compact round=3 slot=0 fast=true rows=480 versions=2240 cpu_us=11452 wall_us=9639 alloc_B=6881728 mallocs=143364
+    ma742_test.go:215: MA742 cohort=native_compact round=3 slot=1 fast=false rows=480 versions=2240 cpu_us=25486 wall_us=19727 alloc_B=24659152 mallocs=302091
+    ma742_test.go:215: MA742 cohort=native_compact round=3 slot=2 fast=true rows=480 versions=2240 cpu_us=14190 wall_us=12040 alloc_B=6881504 mallocs=143362
+    ma742_test.go:215: MA742 cohort=native_compact round=4 slot=0 fast=false rows=480 versions=2240 cpu_us=25620 wall_us=19472 alloc_B=24657920 mallocs=302080
+    ma742_test.go:215: MA742 cohort=native_compact round=4 slot=1 fast=true rows=480 versions=2240 cpu_us=11771 wall_us=9616 alloc_B=6881280 mallocs=143360
+    ma742_test.go:215: MA742 cohort=native_compact round=4 slot=2 fast=false rows=480 versions=2240 cpu_us=24283 wall_us=18297 alloc_B=24658144 mallocs=302082
+    ma742_test.go:215: MA742 cohort=native_compact round=5 slot=0 fast=true rows=480 versions=2240 cpu_us=11579 wall_us=9508 alloc_B=6881280 mallocs=143360
+    ma742_test.go:215: MA742 cohort=native_compact round=5 slot=1 fast=false rows=480 versions=2240 cpu_us=23585 wall_us=18063 alloc_B=24659264 mallocs=302092
+    ma742_test.go:215: MA742 cohort=native_compact round=5 slot=2 fast=true rows=480 versions=2240 cpu_us=11105 wall_us=9326 alloc_B=6881728 mallocs=143364
+    ma742_test.go:215: MA742 cohort=native_compact round=6 slot=0 fast=false rows=480 versions=2240 cpu_us=23856 wall_us=18434 alloc_B=24659376 mallocs=302093
+    ma742_test.go:215: MA742 cohort=native_compact round=6 slot=1 fast=true rows=480 versions=2240 cpu_us=11733 wall_us=9625 alloc_B=6881280 mallocs=143360
+    ma742_test.go:215: MA742 cohort=native_compact round=6 slot=2 fast=false rows=480 versions=2240 cpu_us=24417 wall_us=18477 alloc_B=24658816 mallocs=302088
+    ma742_test.go:215: MA742 cohort=inline_control round=0 slot=0 fast=false rows=480 versions=2400 cpu_us=20497 wall_us=15465 alloc_B=19293168 mallocs=245769
+    ma742_test.go:215: MA742 cohort=inline_control round=0 slot=1 fast=true rows=480 versions=2400 cpu_us=8740 wall_us=7699 alloc_B=4300912 mallocs=138241
+    ma742_test.go:215: MA742 cohort=inline_control round=0 slot=2 fast=false rows=480 versions=2400 cpu_us=20012 wall_us=15236 alloc_B=19292160 mallocs=245760
+    ma742_test.go:215: MA742 cohort=inline_control round=1 slot=0 fast=true rows=480 versions=2400 cpu_us=9602 wall_us=8281 alloc_B=4300800 mallocs=138240
+    ma742_test.go:215: MA742 cohort=inline_control round=1 slot=1 fast=false rows=480 versions=2400 cpu_us=19933 wall_us=15197 alloc_B=19292272 mallocs=245761
+    ma742_test.go:215: MA742 cohort=inline_control round=1 slot=2 fast=true rows=480 versions=2400 cpu_us=9578 wall_us=8021 alloc_B=4300800 mallocs=138240
+    ma742_test.go:215: MA742 cohort=inline_control round=2 slot=0 fast=false rows=480 versions=2400 cpu_us=21194 wall_us=16511 alloc_B=19292160 mallocs=245760
+    ma742_test.go:215: MA742 cohort=inline_control round=2 slot=1 fast=true rows=480 versions=2400 cpu_us=9479 wall_us=8279 alloc_B=4300800 mallocs=138240
+    ma742_test.go:215: MA742 cohort=inline_control round=2 slot=2 fast=false rows=480 versions=2400 cpu_us=20678 wall_us=15700 alloc_B=19292160 mallocs=245760
+    ma742_test.go:215: MA742 cohort=inline_control round=3 slot=0 fast=true rows=480 versions=2400 cpu_us=10748 wall_us=9134 alloc_B=4300800 mallocs=138240
+    ma742_test.go:215: MA742 cohort=inline_control round=3 slot=1 fast=false rows=480 versions=2400 cpu_us=22915 wall_us=17561 alloc_B=19292160 mallocs=245760
+    ma742_test.go:215: MA742 cohort=inline_control round=3 slot=2 fast=true rows=480 versions=2400 cpu_us=9236 wall_us=7987 alloc_B=4300800 mallocs=138240
+    ma742_test.go:215: MA742 cohort=inline_control round=4 slot=0 fast=false rows=480 versions=2400 cpu_us=20055 wall_us=15392 alloc_B=19292160 mallocs=245760
+    ma742_test.go:215: MA742 cohort=inline_control round=4 slot=1 fast=true rows=480 versions=2400 cpu_us=8920 wall_us=7798 alloc_B=4300800 mallocs=138240
+    ma742_test.go:215: MA742 cohort=inline_control round=4 slot=2 fast=false rows=480 versions=2400 cpu_us=21854 wall_us=16456 alloc_B=19292160 mallocs=245760
+    ma742_test.go:215: MA742 cohort=inline_control round=5 slot=0 fast=true rows=480 versions=2400 cpu_us=9103 wall_us=7921 alloc_B=4300800 mallocs=138240
+    ma742_test.go:215: MA742 cohort=inline_control round=5 slot=1 fast=false rows=480 versions=2400 cpu_us=28146 wall_us=19952 alloc_B=19292160 mallocs=245760
+    ma742_test.go:215: MA742 cohort=inline_control round=5 slot=2 fast=true rows=480 versions=2400 cpu_us=9929 wall_us=8315 alloc_B=4300800 mallocs=138240
+    ma742_test.go:215: MA742 cohort=inline_control round=6 slot=0 fast=false rows=480 versions=2400 cpu_us=27732 wall_us=19662 alloc_B=19292160 mallocs=245760
+    ma742_test.go:215: MA742 cohort=inline_control round=6 slot=1 fast=true rows=480 versions=2400 cpu_us=10177 wall_us=8444 alloc_B=4300800 mallocs=138240
+    ma742_test.go:215: MA742 cohort=inline_control round=6 slot=2 fast=false rows=480 versions=2400 cpu_us=26884 wall_us=19019 alloc_B=19292160 mallocs=245760
+--- PASS: TestMA742ProjectedHistory (3.52s)
+PASS
