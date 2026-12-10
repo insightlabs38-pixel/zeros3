@@ -1,0 +1,13 @@
+=== RUN   TestMA1018ReachableSeeds
+--- PASS: TestMA1018ReachableSeeds (0.27s)
+=== RUN   TestMA1018ReleasedBitPlanner
+=== RUN   TestMA1018ReleasedBitPlanner/jq-1.7.tar.gz
+=== RUN   TestMA1018ReleasedBitPlanner/release-1.26.3.tar.gz
+--- PASS: TestMA1018ReleasedBitPlanner (5.33s)
+    --- PASS: TestMA1018ReleasedBitPlanner/jq-1.7.tar.gz (2.77s)
+    --- PASS: TestMA1018ReleasedBitPlanner/release-1.26.3.tar.gz (2.56s)
+=== RUN   TestGF2ShiftedProgram
+    zeros3_gf2_test.go:223: verified 131047 shifted bytes of 131071 compressed bytes
+--- PASS: TestGF2ShiftedProgram (0.06s)
+PASS
+ok  	zeros3	6.710s

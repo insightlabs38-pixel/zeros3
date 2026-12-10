@@ -1,0 +1,3 @@
+# MA1021: authority profile residual costs after exact filtering
+
+Hold the verified bit-patch prefilter fixed. Within native authority-candidate profiling, compare three resource-only mechanisms: (1) scan the first few ordered dependencies in their existing slice and allocate a hash set only for wider frames; (2) reserve the known verified COPY join length on actual multi-member spans; (4) exact capacity for parsed per-object frame and source lists. Record A/A and combined lanes, exact record/root, frame edges and dependency order/component IDs, plus CPU/bytes in the complete authority-candidate preparation scope. Use actual jq and curl gzip releases. No profile score, read-work, storage, or codec change.
