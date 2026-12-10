@@ -1,0 +1,20 @@
+=== RUN   TestMA1135SignedVariableVirtualOffsets
+    ma1135_test.go:83: native_packs=1
+    ma1135_test.go:141: round=0 stride=0 signed=144 small_table=392 medium_table=1032 wide_table=5128 cpu=41166000 alloc=56014312
+    ma1135_test.go:141: round=0 stride=8 signed=144 small_table=392 medium_table=128 wide_table=640 cpu=42412000 alloc=56276328
+    ma1135_test.go:141: round=0 stride=16 signed=144 small_table=392 medium_table=64 wide_table=320 cpu=41439000 alloc=56006968
+    ma1135_test.go:141: round=0 stride=32 signed=144 small_table=392 medium_table=32 wide_table=160 cpu=35802000 alloc=55461680
+    ma1135_test.go:141: round=0 stride=0 signed=144 small_table=392 medium_table=1032 wide_table=5128 cpu=41716000 alloc=56585648
+    ma1135_test.go:141: round=1 stride=32 signed=144 small_table=392 medium_table=32 wide_table=160 cpu=35634000 alloc=55680168
+    ma1135_test.go:141: round=1 stride=16 signed=144 small_table=392 medium_table=64 wide_table=320 cpu=32676000 alloc=55681640
+    ma1135_test.go:141: round=1 stride=0 signed=144 small_table=392 medium_table=1032 wide_table=5128 cpu=36154000 alloc=55413528
+    ma1135_test.go:141: round=1 stride=8 signed=144 small_table=392 medium_table=128 wide_table=640 cpu=43762000 alloc=56804312
+    ma1135_test.go:141: round=1 stride=0 signed=144 small_table=392 medium_table=1032 wide_table=5128 cpu=44767000 alloc=55406592
+    ma1135_test.go:141: round=2 stride=0 signed=144 small_table=392 medium_table=1032 wide_table=5128 cpu=37373000 alloc=56533960
+    ma1135_test.go:141: round=2 stride=16 signed=144 small_table=392 medium_table=64 wide_table=320 cpu=45204000 alloc=56269264
+    ma1135_test.go:141: round=2 stride=8 signed=144 small_table=392 medium_table=128 wide_table=640 cpu=39389000 alloc=55925984
+    ma1135_test.go:141: round=2 stride=32 signed=144 small_table=392 medium_table=32 wide_table=160 cpu=33303000 alloc=55922512
+    ma1135_test.go:141: round=2 stride=0 signed=144 small_table=392 medium_table=1032 wide_table=5128 cpu=33059000 alloc=55923120
+--- PASS: TestMA1135SignedVariableVirtualOffsets (2.93s)
+PASS
+ok  	zeros3	2.942s

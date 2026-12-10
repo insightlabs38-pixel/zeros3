@@ -1,0 +1,3 @@
+# MA1136: standalone sparse descriptor offsets, pending native qualification
+
+Extract the signed-proven stride-32 geometry on stock DF67/68, with guard at 128 refs, no test-only runtime switch, unchanged exact component verification and original cache pricing. Check all three real signed packed fixtures, no fallback/format change, boundary above 4 GiB, deep Verify, strict producer identity and zero-fuzz reconstruction. This is independent from MA1130/MA1132: the latter intentionally require a dense offset array to use scoped charge. Do not combine or promote a new default using the local lab CPU numbers.
