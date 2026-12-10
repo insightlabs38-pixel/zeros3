@@ -1,0 +1,45 @@
+# F26 triage reruns at the pin, one test per process, strict t1run, same binary (queue11, queue12)
+TestAuthorityPersistenceLossModel: scratch on disk (ext4) 0/10 failed; scratch on tmpfs (/dev/shm) 10/10 failed
+  tmpfs failure (every run): zeros3_authority_test.go:4665 the replayed trace does not reproduce the traced store; the strace replay model diverges from the real tree on tmpfs. Deterministic, so not a flake; not root-caused (test model or engine path)
+TestB4InFlightPutAcrossPass: plain 0/10, shadow counters 0/10 failed; its one shadow-lane failure matches the registry flake (DF64 race 6/40), not the shadow
+
+# disk 1 0
+# disk 2 0
+# disk 3 0
+# disk 4 0
+# disk 5 0
+# disk 6 0
+# disk 7 0
+# disk 8 0
+# disk 9 0
+# disk 10 0
+# tmpfs 1 1
+# tmpfs 2 1
+# tmpfs 3 1
+# tmpfs 4 1
+# tmpfs 5 1
+# tmpfs 6 1
+# tmpfs 7 1
+# tmpfs 8 1
+# tmpfs 9 1
+# tmpfs 10 1
+# plain 1 0
+# plain 2 0
+# plain 3 0
+# plain 4 0
+# plain 5 0
+# plain 6 0
+# plain 7 0
+# plain 8 0
+# plain 9 0
+# plain 10 0
+# shadow 1 0
+# shadow 2 0
+# shadow 3 0
+# shadow 4 0
+# shadow 5 0
+# shadow 6 0
+# shadow 7 0
+# shadow 8 0
+# shadow 9 0
+# shadow 10 0
