@@ -5,6 +5,9 @@
 # when C1 detects nothing does the complement run, to learn whether the incumbent root suite detects it.
 # Env: ENG (pin + F26 test patch tree), F26Q, T1RUN, COVMAP, TESTS (all root tests), OPAQUE, CACHE.
 set -u
+IMPACT_FLAGS=${IMPACT_FLAGS:-}
+IMPACT_FLAGS_ARR=()
+[ "$IMPACT_FLAGS" = 1 ] && IMPACT_FLAGS_ARR=(-invariant "var rgEmbeddedSource,const rgProducerSource" -label-literals "func rgSourceDigest")
 name=$1 diff=$2 out=$3
 mkdir -p "$out"
 work=$(mktemp -d /home/user/scratch/mutwt/XXXX)
@@ -30,7 +33,8 @@ fi
 if ! (cd "$work" && ZEROS3_PRODUCER_UPDATE=1 go test -count=1 -run '^TestDF45ProducerIdentity$' . >"$out/regen.txt" 2>&1); then
 	echo -e "$name\tREGEN_FAILED" > "$out/result.tsv"; exit 0
 fi
-"$F26Q" impact -base "$ENG" -head "$work" -covmap "$COVMAP" -tests "$TESTS" -opaque "$OPAQUE" \
+# IMPACT_FLAGS (amendment 6, holdout 2 only): extra selector options; empty reproduces the frozen C1
+"$F26Q" impact ${IMPACT_FLAGS:+"${IMPACT_FLAGS_ARR[@]}"} -base "$ENG" -head "$work" -covmap "$COVMAP" -tests "$TESTS" -opaque "$OPAQUE" \
 	-out "$out/c1.txt" -json "$out/impact.json" > /dev/null
 nsel=$(grep -c . "$out/c1.txt" || true)
 run() { # run LIST TAG

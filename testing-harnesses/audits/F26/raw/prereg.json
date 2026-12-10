@@ -68,5 +68,13 @@
   "found_on": "TestP4_PreP4BinaryUnderstandsDeferredStore failed in dev F24M4, F24M5 and holdout H01. It skips when git cannot show the pre-P4 source; the disposable copy (git init, one commit) had no history, and the strict gate counts an unexpected skip as a failure. F24M5's only 'detection' was this skip, so its verdict was an environment artifact",
   "change": "eval-mutant.sh gives the copy the engine's object store through .git/objects/info/alternates, so tests that build historical binaries (git show <commit>:<file>) run as they do in the root lane's real checkout. No change to selection logic, covmap, generator, mutants, gate, timeout or claim rule",
   "effect_on_claim": "the fix can only remove failures caused by the copy lacking history, and it applies to C1 and the incumbent alike. The holdout is rerun from H01 under the fixed harness; the first H01 row (BOTH, TestFB08NativeWireSelection real, P4 skip spurious) is kept in raw/holdout/v1-H01.tsv. Dev F24M4 and F24M5 are rerun"
+ },
+ "amendment_6": {
+  "registered": "in the commit that adds this entry, after holdout 1 was complete and before holdout 2 exists",
+  "why": "holdout 1 showed every C1 selection keeps at least 539 tests (48% of root test seconds): any edit of zeros3.go changes the embedded source and the regenerated rgProducerSource, and about 470 tests execute rgSourceVerified/rgSourceDigest. Their observable output is one bool that the regeneration step keeps true. A post-hoc rule (C1+) kept every detecting test of the 6 detected holdout-1 mutants with 90-1874 tests; that is not a claim, because the holdout was seen",
+  "suite_C1plus": "f26q impact from code/f26q at commit 3a7166746 with -invariant 'var rgEmbeddedSource,const rgProducerSource' -label-literals 'func rgSourceDigest' (eval-mutant.sh with IMPACT_FLAGS=1); everything else as C1, including fail-closed rules, the pin covmap (v1+v2 union), opaque list, strict gate, 30m timeout, amendment 4 cap and amendment 5 history",
+  "holdout_2": "f26q mutate -root <pin> -covmap <the v1 generation map, sha256 c3af5d32...> -seed 2612 -skip 24 -n 12, generated after this commit; non-compiling mutants are reported and not replaced",
+  "procedure": "as for holdout 1: C1+ first; if it detects nothing, the complement (every other root test) runs; a complement detection is a C1+ miss",
+  "claim_rule": "C1+ is reported safe at the routine level only if it misses no holdout-2 mutant the incumbent detects. Selection logic is frozen from this commit; any change after holdout-2 results are seen voids the claim"
  }
 }
