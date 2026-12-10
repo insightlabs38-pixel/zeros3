@@ -1,5 +1,5 @@
 package main
-import("bytes";"crypto/sha256";"encoding/binary";"fmt";"os";"testing")
+import("bytes";"crypto/sha256";"encoding/binary";"fmt";"os";"testing";"maps")
 type ma1136Case struct{key,uuid string;data []byte;n int}
 func ma1136Publish(t *testing.T,s *Store,n,seed int)ma1136Case{
  t.Helper()
@@ -80,4 +80,24 @@ func TestMA1136OffsetBeyondFourGiB(t *testing.T){
   j,pos:=d.seekOffset(off)
   if j!=int(off/repDirectMax)||pos!=off-off%repDirectMax{t.Fatal("wrong offset above 32 bits",off,j,pos)}
  }
+}
+
+func TestMA1136ProducerCacheTransition(t *testing.T){
+ l:=df24Lab(t)
+ want:=df24Sig(df24Graph(t,l.s,df24NoCache(OptimizePolicy{})))
+ current:=rgProducerSums
+ defer func(){rgProducerSums=current}()
+ old:=maps.Clone(current)
+ old['C']="1335fb93cf22023153d44de8278f943b99482e704019c974968c2ef053f3f4cc"
+ old['O']="8e66bc57519eeb77d32de34a1746395067745f5770dcced119b8572008b60f4e"
+ old['P']=old['O']
+ rgProducerSums=old
+ seed:=df24Graph(t,l.s,OptimizePolicy{})
+ if df24Sig(seed)!=want||seed.pc.st.OptionMisses==0{t.Fatal("old namespace did not seed expected graph",seed.pc.st)}
+ rgProducerSums=current
+ cold:=df24Graph(t,l.s,OptimizePolicy{})
+ if df24Sig(cold)!=want||cold.pc.st.OptionMisses==0||cold.pc.st.OptionHits!=0||cold.pc.st.ShortlistHits==0{t.Fatal("unexpected upgrade invalidation",cold.pc.st)}
+ warm:=df24Graph(t,l.s,OptimizePolicy{})
+ if df24Sig(warm)!=want||warm.pc.st.OptionMisses!=0||warm.pc.st.OptionHits==0{t.Fatal("new namespace does not warm",warm.pc.st)}
+ t.Logf("upgrade_option_misses=%d upgrade_shortlist_hits=%d next_option_hits=%d identical_graph=true",cold.pc.st.OptionMisses,cold.pc.st.ShortlistHits,warm.pc.st.OptionHits)
 }

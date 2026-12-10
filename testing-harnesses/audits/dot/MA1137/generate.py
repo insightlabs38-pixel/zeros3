@@ -6,7 +6,7 @@ f=p/'src/zeros3.go'
 f.write_bytes((r/'ma1132/src/zeros3.go').read_bytes())
 h=re.split(r'(?m)(?=^@@ )',(r/'ma1136/sparse-virtual-offsets-df6768.patch').read_text())
 assert sum('rgProducerSource' in x for x in h[1:])==1
-run(['patch','--batch','--fuzz=0','-p1','-d',str(f.parent)],input=h[0]+''.join(x for x in h[1:] if 'rgProducerSource' not in x),text=True,check=True)
+run(['patch','--batch','--fuzz=0','-p1','-d',str(f.parent)],input=h[0]+''.join(x for x in h[1:] if 'rgProducerSource' not in x and 'rgProducerSums' not in x),text=True,check=True)
 s=f.read_text()
 a=s.index('func repCachedRootCharge(')
 b=s.index('\n}',a)+2
