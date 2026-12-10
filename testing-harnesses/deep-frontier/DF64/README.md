@@ -1,7 +1,7 @@
 # DF64 · Local packed-record reads: I/O, data movement, verification
 
 **Source:** `research/next` ed7845db (DF63 close); incumbent engine `zeros3.go` e1378436…; Q2 baseline DF59 `dbfb305b…`.
-**Final engine:** `zeros3.go` 636ba787…. Host: 4 vCPU Xeon @2.1 GHz Firecracker guest with SHA-NI and no CPU PMU, so cache and
+**Final engine:** `zeros3.go` 72712a95… (source map and `rgProducerSource` regenerated; producer sums unchanged). Host: 4 vCPU Xeon @2.1 GHz Firecracker guest with SHA-NI and no CPU PMU, so cache and
 coherence causes are inferred from profiles and controlled experiments, not counted. Go 1.27.0. The fixtures are native stores
 (`df64Fixture`): n objects are PUT, repacked with compression, and each chunk's primary copy is pre-resolved. Random bodies stay
 raw, text bodies become DEFLATE, and `blk` bodies become restartable 16 KiB-block records. The chunk cache is off unless stated.
