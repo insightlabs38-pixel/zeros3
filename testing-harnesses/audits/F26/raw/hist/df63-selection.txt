@@ -1,0 +1,5 @@
+# DF63 selection (selection only): base DF62 9e8b6d6d (+F26 test patch, covmap from a DF62 -cover run), head the pin ed7845db (+ same patch)
+C1 selected 2394 of 2394; why {'coverage run did not pass': 1, 'new test': 3, 'test code changed': 2390}
+changed 52 declarations, incl. locator core: packState.addRecords, packState.bestMany, locRun*, locRowCache*, Store.writeLocRunOp
+C1+ selected 2394 why {'coverage run did not pass': 1, 'new test': 3, 'test code changed': 2389, 'test code names a regenerated identity': 1}
+reading: DF63 changed the locator core that nearly every test executes, and test helpers that reach it; change-aware selection saves nothing on such a commit.
