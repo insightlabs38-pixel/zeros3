@@ -1,0 +1,2 @@
+# MA985: SQLite-only tested patch for integrated DF65/DF66
+Combine only the async 16 KiB-gated short range stage (MA974) and immutable digest roster borrowing (MA980) on the new DF65/66 pin. No ZIP or other structural readers changed, no sizing/writer changes for long or whole streams. Exact signed and native cases, producer, scoped races, one stamp and both Linux targets. This allows SQLite-only adoption without selecting an unrelated archive patch or assuming cumulative timings.

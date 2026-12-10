@@ -1,0 +1,39 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -69705,12 +69705,12 @@
+ 	pageSize, fanout int
+ 	size, pages      int64
+ 	tail             []byte
+-	nodes            [][32]byte
++	nodes            []repMember
+ }
+ 
+ // parseSQLiteRecipe validates the recipe head and the node list against the
+ // declared geometry. Nothing is allocated from a declared count.
+-func parseSQLiteRecipe(head []byte, nodes [][32]byte) (*sqliteRecipe, error) {
++func parseSQLiteRecipe(head []byte, nodes []repMember) (*sqliteRecipe, error) {
+ 	if len(head) < len(sqliteRecipeTag) || string(head[:4]) != sqliteRecipeTag {
+ 		return nil, repCorrupt("SQLite recipe magic")
+ 	}
+@@ -69803,18 +69803,17 @@
+ type repSQLiteDecoder struct{}
+ 
+ func sqliteOf(c *repCall) (*sqliteRecipe, error) {
+-	nodes := make([][32]byte, 0, len(c.Rep.Members))
++	// The representation and its validated member roster are immutable.
+ 	for i := range c.Rep.Members {
+ 		if c.Rep.Members[i].Role != repStored {
+ 			return nil, repCorrupt("SQLite member %d is not a stored node", i)
+ 		}
+-		nodes = append(nodes, c.Rep.Members[i].SHA)
+ 	}
+-	return parseSQLiteRecipe(c.Rep.Recipe, nodes)
++	return parseSQLiteRecipe(c.Rep.Recipe, c.Rep.Members)
+ }
+ 
+ func (rc *sqliteRecipe) loadNode(c *repCall, k int64) ([]sqliteEntry, error) {
+-	nb, err := c.get(rc.nodes[k])
++	nb, err := c.get(rc.nodes[k].SHA)
+ 	if err != nil {
+ 		return nil, err
+ 	}
