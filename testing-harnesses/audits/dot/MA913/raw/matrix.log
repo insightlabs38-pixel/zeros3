@@ -1,0 +1,160 @@
+=== RUN   TestMA913CARTableHistory
+=== RUN   TestMA913CARTableHistory/0/4096
+    ma913_test.go:147: input=curl-8_10_1 blockWidth=4096 blocks=6804 tableLen=228927 bits=0 members=4 rootLen=20513 archiveHash=6ad220fb607aaf67c2a57aff4325bd20a92e72b2f248cfe1dc5b88ee3378b843
+    ma913_test.go:147: input=curl-8_10_1 blockWidth=4096 blocks=6804 tableLen=228927 bits=3 members=9 rootLen=20693 archiveHash=6ad220fb607aaf67c2a57aff4325bd20a92e72b2f248cfe1dc5b88ee3378b843
+    ma913_test.go:147: input=curl-8_10_1 blockWidth=4096 blocks=6804 tableLen=228927 bits=5 members=32 rootLen=21490 archiveHash=6ad220fb607aaf67c2a57aff4325bd20a92e72b2f248cfe1dc5b88ee3378b843
+    ma913_test.go:147: input=curl-8_10_1 blockWidth=4096 blocks=6804 tableLen=228927 bits=7 members=128 rootLen=24851 archiveHash=6ad220fb607aaf67c2a57aff4325bd20a92e72b2f248cfe1dc5b88ee3378b843
+    ma913_test.go:147: input=curl-8_15_0 blockWidth=4096 blocks=6967 tableLen=235094 bits=0 members=5 rootLen=21039 archiveHash=0dcc9061ef89f0bf49de89cc11aaa7c687b16034e11cba3856533bf68ea47e90
+    ma913_test.go:147: input=curl-8_15_0 blockWidth=4096 blocks=6967 tableLen=235094 bits=3 members=11 rootLen=21252 archiveHash=0dcc9061ef89f0bf49de89cc11aaa7c687b16034e11cba3856533bf68ea47e90
+    ma913_test.go:147: input=curl-8_15_0 blockWidth=4096 blocks=6967 tableLen=235094 bits=5 members=32 rootLen=21979 archiveHash=0dcc9061ef89f0bf49de89cc11aaa7c687b16034e11cba3856533bf68ea47e90
+    ma913_test.go:147: input=curl-8_15_0 blockWidth=4096 blocks=6967 tableLen=235094 bits=7 members=128 rootLen=25340 archiveHash=0dcc9061ef89f0bf49de89cc11aaa7c687b16034e11cba3856533bf68ea47e90
+    ma913_test.go:147: input=curl-8_17_0 blockWidth=4096 blocks=6809 tableLen=231250 bits=0 members=3 rootLen=20493 archiveHash=950e164b7e5138f52c14457e62a72670e0843af170453ea64666d00ffaf72859
+    ma913_test.go:147: input=curl-8_17_0 blockWidth=4096 blocks=6809 tableLen=231250 bits=3 members=8 rootLen=20673 archiveHash=950e164b7e5138f52c14457e62a72670e0843af170453ea64666d00ffaf72859
+    ma913_test.go:147: input=curl-8_17_0 blockWidth=4096 blocks=6809 tableLen=231250 bits=5 members=32 rootLen=21505 archiveHash=950e164b7e5138f52c14457e62a72670e0843af170453ea64666d00ffaf72859
+    ma913_test.go:147: input=curl-8_17_0 blockWidth=4096 blocks=6809 tableLen=231250 bits=7 members=128 rootLen=24866 archiveHash=950e164b7e5138f52c14457e62a72670e0843af170453ea64666d00ffaf72859
+    ma913_test.go:167: MA913 family=0 width=4096 keep=1 bits=0 metadata=252127 full=7136206 metaObjects=4 totalObjects=6807
+    ma913_test.go:167: MA913 family=0 width=4096 keep=1 bits=3 metadata=252787 full=7136866 metaObjects=9 totalObjects=6812
+    ma913_test.go:167: MA913 family=0 width=4096 keep=1 bits=5 metadata=255923 full=7140002 metaObjects=33 totalObjects=6836
+    ma913_test.go:167: MA913 family=0 width=4096 keep=1 bits=7 metadata=268500 full=7152579 metaObjects=129 totalObjects=6932
+    ma913_test.go:167: MA913 family=0 width=4096 keep=2 bits=0 metadata=508836 full=12751521 metaObjects=10 totalObjects=12097
+    ma913_test.go:167: MA913 family=0 width=4096 keep=2 bits=3 metadata=504862 full=12747547 metaObjects=21 totalObjects=12108
+    ma913_test.go:167: MA913 family=0 width=4096 keep=2 bits=5 metadata=516164 full=12758849 metaObjects=66 totalObjects=12153
+    ma913_test.go:167: MA913 family=0 width=4096 keep=2 bits=7 metadata=541318 full=12784003 metaObjects=258 totalObjects=12345
+    ma913_test.go:167: MA913 family=0 width=4096 keep=3 bits=0 metadata=758756 full=18500082 metaObjects=15 totalObjects=17048
+    ma913_test.go:167: MA913 family=0 width=4096 keep=3 bits=3 metadata=755442 full=18496768 metaObjects=31 totalObjects=17064
+    ma913_test.go:167: MA913 family=0 width=4096 keep=3 bits=5 metadata=769749 full=18511075 metaObjects=99 totalObjects=17132
+    ma913_test.go:167: MA913 family=0 width=4096 keep=3 bits=7 metadata=807480 full=18548806 metaObjects=387 totalObjects=17420
+=== RUN   TestMA913CARTableHistory/0/32768
+    ma913_test.go:147: input=curl-8_10_1 blockWidth=32768 blocks=4151 tableLen=140667 bits=0 members=2 rootLen=12482 archiveHash=0054143f87c036fb419710370012acc94963e0bfdf3710d19314420324ca1751
+    ma913_test.go:147: input=curl-8_10_1 blockWidth=32768 blocks=4151 tableLen=140667 bits=3 members=8 rootLen=12697 archiveHash=0054143f87c036fb419710370012acc94963e0bfdf3710d19314420324ca1751
+    ma913_test.go:147: input=curl-8_10_1 blockWidth=32768 blocks=4151 tableLen=140667 bits=5 members=32 rootLen=13530 archiveHash=0054143f87c036fb419710370012acc94963e0bfdf3710d19314420324ca1751
+    ma913_test.go:147: input=curl-8_10_1 blockWidth=32768 blocks=4151 tableLen=140667 bits=7 members=128 rootLen=16891 archiveHash=0054143f87c036fb419710370012acc94963e0bfdf3710d19314420324ca1751
+    ma913_test.go:147: input=curl-8_15_0 blockWidth=32768 blocks=4263 tableLen=144782 bits=0 members=3 rootLen=12854 archiveHash=db47d411aab16472f78c5577f55964b2c1a58f612c818a3b2c3a1de2aa316d53
+    ma913_test.go:147: input=curl-8_15_0 blockWidth=32768 blocks=4263 tableLen=144782 bits=3 members=8 rootLen=13034 archiveHash=db47d411aab16472f78c5577f55964b2c1a58f612c818a3b2c3a1de2aa316d53
+    ma913_test.go:147: input=curl-8_15_0 blockWidth=32768 blocks=4263 tableLen=144782 bits=5 members=32 rootLen=13866 archiveHash=db47d411aab16472f78c5577f55964b2c1a58f612c818a3b2c3a1de2aa316d53
+    ma913_test.go:147: input=curl-8_15_0 blockWidth=32768 blocks=4263 tableLen=144782 bits=7 members=128 rootLen=17227 archiveHash=db47d411aab16472f78c5577f55964b2c1a58f612c818a3b2c3a1de2aa316d53
+    ma913_test.go:147: input=curl-8_17_0 blockWidth=32768 blocks=4298 tableLen=146246 bits=0 members=3 rootLen=12959 archiveHash=21cbfe281965d5c17516c4d8b23cafd895b4acc8680e3380e2de91a5f06ebde4
+    ma913_test.go:147: input=curl-8_17_0 blockWidth=32768 blocks=4298 tableLen=146246 bits=3 members=8 rootLen=13139 archiveHash=21cbfe281965d5c17516c4d8b23cafd895b4acc8680e3380e2de91a5f06ebde4
+    ma913_test.go:147: input=curl-8_17_0 blockWidth=32768 blocks=4298 tableLen=146246 bits=5 members=32 rootLen=13971 archiveHash=21cbfe281965d5c17516c4d8b23cafd895b4acc8680e3380e2de91a5f06ebde4
+    ma913_test.go:147: input=curl-8_17_0 blockWidth=32768 blocks=4298 tableLen=146246 bits=7 members=128 rootLen=17332 archiveHash=21cbfe281965d5c17516c4d8b23cafd895b4acc8680e3380e2de91a5f06ebde4
+    ma913_test.go:167: MA913 family=0 width=32768 keep=1 bits=0 metadata=159589 full=6136525 metaObjects=4 totalObjects=4298
+    ma913_test.go:167: MA913 family=0 width=32768 keep=1 bits=3 metadata=160249 full=6137185 metaObjects=9 totalObjects=4303
+    ma913_test.go:167: MA913 family=0 width=32768 keep=1 bits=5 metadata=163385 full=6140321 metaObjects=33 totalObjects=4327
+    ma913_test.go:167: MA913 family=0 width=32768 keep=1 bits=7 metadata=175962 full=6152898 metaObjects=129 totalObjects=4423
+    ma913_test.go:167: MA913 family=0 width=32768 keep=2 bits=0 metadata=317609 full=10950803 metaObjects=8 totalObjects=7305
+    ma913_test.go:167: MA913 family=0 width=32768 keep=2 bits=3 metadata=318929 full=10952123 metaObjects=18 totalObjects=7315
+    ma913_test.go:167: MA913 family=0 width=32768 keep=2 bits=5 metadata=325201 full=10958395 metaObjects=66 totalObjects=7363
+    ma913_test.go:167: MA913 family=0 width=32768 keep=2 bits=7 metadata=350355 full=10983549 metaObjects=258 totalObjects=7555
+    ma913_test.go:167: MA913 family=0 width=32768 keep=3 bits=0 metadata=471046 full=15822741 metaObjects=11 totalObjects=9890
+    ma913_test.go:167: MA913 family=0 width=32768 keep=3 bits=3 metadata=473157 full=15824852 metaObjects=27 totalObjects=9906
+    ma913_test.go:167: MA913 family=0 width=32768 keep=3 bits=5 metadata=482566 full=15834261 metaObjects=99 totalObjects=9978
+    ma913_test.go:167: MA913 family=0 width=32768 keep=3 bits=7 metadata=520297 full=15871992 metaObjects=387 totalObjects=10266
+=== RUN   TestMA913CARTableHistory/1/4096
+    ma913_test.go:147: input=release-1.26.3 blockWidth=4096 blocks=2104 tableLen=71524 bits=0 members=2 rootLen=6341 archiveHash=a9840dd4588c0bb3719714bfd635322e3a662819430dad11f793fe0ef14df3be
+    ma913_test.go:147: input=release-1.26.3 blockWidth=4096 blocks=2104 tableLen=71524 bits=3 members=8 rootLen=6549 archiveHash=a9840dd4588c0bb3719714bfd635322e3a662819430dad11f793fe0ef14df3be
+    ma913_test.go:147: input=release-1.26.3 blockWidth=4096 blocks=2104 tableLen=71524 bits=5 members=32 rootLen=7389 archiveHash=a9840dd4588c0bb3719714bfd635322e3a662819430dad11f793fe0ef14df3be
+    ma913_test.go:147: input=release-1.26.3 blockWidth=4096 blocks=2104 tableLen=71524 bits=7 members=128 rootLen=10750 archiveHash=a9840dd4588c0bb3719714bfd635322e3a662819430dad11f793fe0ef14df3be
+    ma913_test.go:147: input=release-1.28.0 blockWidth=4096 blocks=2151 tableLen=73125 bits=0 members=2 rootLen=6482 archiveHash=39c7c6a350740c462e291485526e0f18ba127d8f7b814d975b41c1b82742c905
+    ma913_test.go:147: input=release-1.28.0 blockWidth=4096 blocks=2151 tableLen=73125 bits=3 members=8 rootLen=6690 archiveHash=39c7c6a350740c462e291485526e0f18ba127d8f7b814d975b41c1b82742c905
+    ma913_test.go:147: input=release-1.28.0 blockWidth=4096 blocks=2151 tableLen=73125 bits=5 members=32 rootLen=7530 archiveHash=39c7c6a350740c462e291485526e0f18ba127d8f7b814d975b41c1b82742c905
+    ma913_test.go:147: input=release-1.28.0 blockWidth=4096 blocks=2151 tableLen=73125 bits=7 members=128 rootLen=10891 archiveHash=39c7c6a350740c462e291485526e0f18ba127d8f7b814d975b41c1b82742c905
+    ma913_test.go:147: input=release-1.29.4 blockWidth=4096 blocks=2211 tableLen=75164 bits=0 members=2 rootLen=6662 archiveHash=268e41dcd633498a6a1221ea2faf3311cacbce3d5f079326d2efc2c3f1f3e296
+    ma913_test.go:147: input=release-1.29.4 blockWidth=4096 blocks=2211 tableLen=75164 bits=3 members=8 rootLen=6870 archiveHash=268e41dcd633498a6a1221ea2faf3311cacbce3d5f079326d2efc2c3f1f3e296
+    ma913_test.go:147: input=release-1.29.4 blockWidth=4096 blocks=2211 tableLen=75164 bits=5 members=32 rootLen=7710 archiveHash=268e41dcd633498a6a1221ea2faf3311cacbce3d5f079326d2efc2c3f1f3e296
+    ma913_test.go:147: input=release-1.29.4 blockWidth=4096 blocks=2211 tableLen=75164 bits=7 members=128 rootLen=11071 archiveHash=268e41dcd633498a6a1221ea2faf3311cacbce3d5f079326d2efc2c3f1f3e296
+    ma913_test.go:167: MA913 family=1 width=4096 keep=1 bits=0 metadata=82114 full=2372184 metaObjects=3 totalObjects=2214
+    ma913_test.go:167: MA913 family=1 width=4096 keep=1 bits=3 metadata=82898 full=2372968 metaObjects=9 totalObjects=2220
+    ma913_test.go:167: MA913 family=1 width=4096 keep=1 bits=5 metadata=86042 full=2376112 metaObjects=33 totalObjects=2244
+    ma913_test.go:167: MA913 family=1 width=4096 keep=1 bits=7 metadata=98619 full=2388689 metaObjects=129 totalObjects=2340
+    ma913_test.go:167: MA913 family=1 width=4096 keep=2 bits=0 metadata=162009 full=3455541 metaObjects=6 totalObjects=3069
+    ma913_test.go:167: MA913 family=1 width=4096 keep=2 bits=3 metadata=163577 full=3457109 metaObjects=18 totalObjects=3081
+    ma913_test.go:167: MA913 family=1 width=4096 keep=2 bits=5 metadata=169865 full=3463397 metaObjects=66 totalObjects=3129
+    ma913_test.go:167: MA913 family=1 width=4096 keep=2 bits=7 metadata=195019 full=3488551 metaObjects=258 totalObjects=3321
+    ma913_test.go:167: MA913 family=1 width=4096 keep=3 bits=0 metadata=240162 full=4442677 metaObjects=9 totalObjects=3834
+    ma913_test.go:167: MA913 family=1 width=4096 keep=3 bits=3 metadata=242514 full=4445029 metaObjects=27 totalObjects=3852
+    ma913_test.go:167: MA913 family=1 width=4096 keep=3 bits=5 metadata=251946 full=4454461 metaObjects=99 totalObjects=3924
+    ma913_test.go:167: MA913 family=1 width=4096 keep=3 bits=7 metadata=289677 full=4492192 metaObjects=387 totalObjects=4212
+=== RUN   TestMA913CARTableHistory/1/32768
+    ma913_test.go:147: input=release-1.26.3 blockWidth=32768 blocks=615 tableLen=21094 bits=0 members=1 rootLen=1838 archiveHash=96bc27bfe45407bc117de8fd17e13bc4fdee9fd59e747bc63c07752e772d5d8b
+    ma913_test.go:147: input=release-1.26.3 blockWidth=32768 blocks=615 tableLen=21094 bits=3 members=8 rootLen=2082 archiveHash=96bc27bfe45407bc117de8fd17e13bc4fdee9fd59e747bc63c07752e772d5d8b
+    ma913_test.go:147: input=release-1.26.3 blockWidth=32768 blocks=615 tableLen=21094 bits=5 members=32 rootLen=2922 archiveHash=96bc27bfe45407bc117de8fd17e13bc4fdee9fd59e747bc63c07752e772d5d8b
+    ma913_test.go:147: input=release-1.26.3 blockWidth=32768 blocks=615 tableLen=21094 bits=7 members=127 rootLen=6211 archiveHash=96bc27bfe45407bc117de8fd17e13bc4fdee9fd59e747bc63c07752e772d5d8b
+    ma913_test.go:147: input=release-1.28.0 blockWidth=32768 blocks=626 tableLen=21473 bits=0 members=1 rootLen=1871 archiveHash=c8ee722bdfa35c718f8983f7030b77bf793686866fb9416b9d3a0420bc284df9
+    ma913_test.go:147: input=release-1.28.0 blockWidth=32768 blocks=626 tableLen=21473 bits=3 members=8 rootLen=2115 archiveHash=c8ee722bdfa35c718f8983f7030b77bf793686866fb9416b9d3a0420bc284df9
+    ma913_test.go:147: input=release-1.28.0 blockWidth=32768 blocks=626 tableLen=21473 bits=5 members=32 rootLen=2955 archiveHash=c8ee722bdfa35c718f8983f7030b77bf793686866fb9416b9d3a0420bc284df9
+    ma913_test.go:147: input=release-1.28.0 blockWidth=32768 blocks=626 tableLen=21473 bits=7 members=127 rootLen=6240 archiveHash=c8ee722bdfa35c718f8983f7030b77bf793686866fb9416b9d3a0420bc284df9
+    ma913_test.go:147: input=release-1.29.4 blockWidth=32768 blocks=639 tableLen=21924 bits=0 members=1 rootLen=1910 archiveHash=fc2590bc9abf04d2fdc15f0f4bd7cfdb839e84529302df02b79740f7bb1356b8
+    ma913_test.go:147: input=release-1.29.4 blockWidth=32768 blocks=639 tableLen=21924 bits=3 members=8 rootLen=2154 archiveHash=fc2590bc9abf04d2fdc15f0f4bd7cfdb839e84529302df02b79740f7bb1356b8
+    ma913_test.go:147: input=release-1.29.4 blockWidth=32768 blocks=639 tableLen=21924 bits=5 members=32 rootLen=2994 archiveHash=fc2590bc9abf04d2fdc15f0f4bd7cfdb839e84529302df02b79740f7bb1356b8
+    ma913_test.go:147: input=release-1.29.4 blockWidth=32768 blocks=639 tableLen=21924 bits=7 members=127 rootLen=6285 archiveHash=fc2590bc9abf04d2fdc15f0f4bd7cfdb839e84529302df02b79740f7bb1356b8
+    ma913_test.go:167: MA913 family=1 width=32768 keep=1 bits=0 metadata=23345 full=1671085 metaObjects=2 totalObjects=641
+    ma913_test.go:167: MA913 family=1 width=32768 keep=1 bits=3 metadata=24317 full=1672057 metaObjects=9 totalObjects=648
+    ma913_test.go:167: MA913 family=1 width=32768 keep=1 bits=5 metadata=27509 full=1675249 metaObjects=33 totalObjects=672
+    ma913_test.go:167: MA913 family=1 width=32768 keep=1 bits=7 metadata=40497 full=1688237 metaObjects=128 totalObjects=767
+    ma913_test.go:167: MA913 family=1 width=32768 keep=2 bits=0 metadata=46211 full=2461808 metaObjects=4 totalObjects=818
+    ma913_test.go:167: MA913 family=1 width=32768 keep=2 bits=3 metadata=48160 full=2463757 metaObjects=18 totalObjects=832
+    ma913_test.go:167: MA913 family=1 width=32768 keep=2 bits=5 metadata=54542 full=2470139 metaObjects=66 totalObjects=880
+    ma913_test.go:167: MA913 family=1 width=32768 keep=2 bits=7 metadata=79083 full=2494680 metaObjects=251 totalObjects=1065
+    ma913_test.go:167: MA913 family=1 width=32768 keep=3 bits=0 metadata=68680 full=3159350 metaObjects=6 totalObjects=969
+    ma913_test.go:167: MA913 family=1 width=32768 keep=3 bits=3 metadata=71606 full=3162276 metaObjects=27 totalObjects=990
+    ma913_test.go:167: MA913 family=1 width=32768 keep=3 bits=5 metadata=81167 full=3171837 metaObjects=99 totalObjects=1062
+    ma913_test.go:167: MA913 family=1 width=32768 keep=3 bits=7 metadata=116656 full=3207326 metaObjects=369 totalObjects=1332
+=== RUN   TestMA913CARTableHistory/2/4096
+    ma913_test.go:147: input=jq-1.6 blockWidth=4096 blocks=479 tableLen=16265 bits=0 members=1 rootLen=1428 archiveHash=618f9e823da2d8b11356fdfff1eca9049722e9e2cc5b5d4c3d3b051a15502521
+    ma913_test.go:147: input=jq-1.6 blockWidth=4096 blocks=479 tableLen=16265 bits=3 members=8 rootLen=1673 archiveHash=618f9e823da2d8b11356fdfff1eca9049722e9e2cc5b5d4c3d3b051a15502521
+    ma913_test.go:147: input=jq-1.6 blockWidth=4096 blocks=479 tableLen=16265 bits=5 members=32 rootLen=2513 archiveHash=618f9e823da2d8b11356fdfff1eca9049722e9e2cc5b5d4c3d3b051a15502521
+    ma913_test.go:147: input=jq-1.6 blockWidth=4096 blocks=479 tableLen=16265 bits=7 members=128 rootLen=5814 archiveHash=618f9e823da2d8b11356fdfff1eca9049722e9e2cc5b5d4c3d3b051a15502521
+    ma913_test.go:147: input=jq-1.7 blockWidth=4096 blocks=1226 tableLen=41658 bits=0 members=1 rootLen=3671 archiveHash=be1cf0dfd87468178de015f7ae092dbc8e1ea8adbda3d9b73d481e0878e55cc6
+    ma913_test.go:147: input=jq-1.7 blockWidth=4096 blocks=1226 tableLen=41658 bits=3 members=8 rootLen=3915 archiveHash=be1cf0dfd87468178de015f7ae092dbc8e1ea8adbda3d9b73d481e0878e55cc6
+    ma913_test.go:147: input=jq-1.7 blockWidth=4096 blocks=1226 tableLen=41658 bits=5 members=32 rootLen=4755 archiveHash=be1cf0dfd87468178de015f7ae092dbc8e1ea8adbda3d9b73d481e0878e55cc6
+    ma913_test.go:147: input=jq-1.7 blockWidth=4096 blocks=1226 tableLen=41658 bits=7 members=128 rootLen=8115 archiveHash=be1cf0dfd87468178de015f7ae092dbc8e1ea8adbda3d9b73d481e0878e55cc6
+    ma913_test.go:147: input=jq-1.8.1 blockWidth=4096 blocks=1398 tableLen=47366 bits=0 members=1 rootLen=4187 archiveHash=42a52656883f6408e0a58c4f79f3ef3c93c71cd8f923ba0547843f6754c62dc8
+    ma913_test.go:147: input=jq-1.8.1 blockWidth=4096 blocks=1398 tableLen=47366 bits=3 members=8 rootLen=4431 archiveHash=42a52656883f6408e0a58c4f79f3ef3c93c71cd8f923ba0547843f6754c62dc8
+    ma913_test.go:147: input=jq-1.8.1 blockWidth=4096 blocks=1398 tableLen=47366 bits=5 members=32 rootLen=5271 archiveHash=42a52656883f6408e0a58c4f79f3ef3c93c71cd8f923ba0547843f6754c62dc8
+    ma913_test.go:147: input=jq-1.8.1 blockWidth=4096 blocks=1398 tableLen=47366 bits=7 members=128 rootLen=8632 archiveHash=42a52656883f6408e0a58c4f79f3ef3c93c71cd8f923ba0547843f6754c62dc8
+    ma913_test.go:167: MA913 family=2 width=4096 keep=1 bits=0 metadata=50352 full=1880337 metaObjects=2 totalObjects=1396
+    ma913_test.go:167: MA913 family=2 width=4096 keep=1 bits=3 metadata=52661 full=1882646 metaObjects=9 totalObjects=1403
+    ma913_test.go:167: MA913 family=2 width=4096 keep=1 bits=5 metadata=55805 full=1885790 metaObjects=33 totalObjects=1427
+    ma913_test.go:167: MA913 family=2 width=4096 keep=1 bits=7 metadata=68382 full=1898367 metaObjects=129 totalObjects=1523
+    ma913_test.go:167: MA913 family=2 width=4096 keep=2 bits=0 metadata=94630 full=2657846 metaObjects=4 totalObjects=1943
+    ma913_test.go:167: MA913 family=2 width=4096 keep=2 bits=3 metadata=97916 full=2661132 metaObjects=18 totalObjects=1957
+    ma913_test.go:167: MA913 family=2 width=4096 keep=2 bits=5 metadata=105386 full=2668602 metaObjects=66 totalObjects=2005
+    ma913_test.go:167: MA913 family=2 width=4096 keep=2 bits=7 metadata=130539 full=2693755 metaObjects=258 totalObjects=2197
+    ma913_test.go:167: MA913 family=2 width=4096 keep=3 bits=0 metadata=112001 full=3189363 metaObjects=6 totalObjects=2338
+    ma913_test.go:167: MA913 family=2 width=4096 keep=3 bits=3 metadata=116256 full=3193618 metaObjects=27 totalObjects=2359
+    ma913_test.go:167: MA913 family=2 width=4096 keep=3 bits=5 metadata=126901 full=3204263 metaObjects=99 totalObjects=2431
+    ma913_test.go:167: MA913 family=2 width=4096 keep=3 bits=7 metadata=165002 full=3242364 metaObjects=387 totalObjects=2719
+=== RUN   TestMA913CARTableHistory/2/32768
+    ma913_test.go:147: input=jq-1.6 blockWidth=32768 blocks=190 tableLen=6480 bits=0 members=1 rootLen=561 archiveHash=146bb2e6a7e0d6a04483f98b76ec825501cb94a63c9e89e7718d48fed0d93f40
+    ma913_test.go:147: input=jq-1.6 blockWidth=32768 blocks=190 tableLen=6480 bits=3 members=8 rootLen=806 archiveHash=146bb2e6a7e0d6a04483f98b76ec825501cb94a63c9e89e7718d48fed0d93f40
+    ma913_test.go:147: input=jq-1.6 blockWidth=32768 blocks=190 tableLen=6480 bits=5 members=32 rootLen=1643 archiveHash=146bb2e6a7e0d6a04483f98b76ec825501cb94a63c9e89e7718d48fed0d93f40
+    ma913_test.go:147: input=jq-1.6 blockWidth=32768 blocks=190 tableLen=6480 bits=7 members=104 rootLen=4070 archiveHash=146bb2e6a7e0d6a04483f98b76ec825501cb94a63c9e89e7718d48fed0d93f40
+    ma913_test.go:147: input=jq-1.7 blockWidth=32768 blocks=368 tableLen=12605 bits=0 members=1 rootLen=1096 archiveHash=9fd68de392f7ff60dc8705ed4369283a468faba86bb7122e95ff88feb0afe242
+    ma913_test.go:147: input=jq-1.7 blockWidth=32768 blocks=368 tableLen=12605 bits=3 members=8 rootLen=1341 archiveHash=9fd68de392f7ff60dc8705ed4369283a468faba86bb7122e95ff88feb0afe242
+    ma913_test.go:147: input=jq-1.7 blockWidth=32768 blocks=368 tableLen=12605 bits=5 members=32 rootLen=2181 archiveHash=9fd68de392f7ff60dc8705ed4369283a468faba86bb7122e95ff88feb0afe242
+    ma913_test.go:147: input=jq-1.7 blockWidth=32768 blocks=368 tableLen=12605 bits=7 members=117 rootLen=5084 archiveHash=9fd68de392f7ff60dc8705ed4369283a468faba86bb7122e95ff88feb0afe242
+    ma913_test.go:147: input=jq-1.8.1 blockWidth=32768 blocks=464 tableLen=15773 bits=0 members=1 rootLen=1384 archiveHash=c2905fbbf38b597fc6a768367ef6028997387d8c3879c794496f17083ad61728
+    ma913_test.go:147: input=jq-1.8.1 blockWidth=32768 blocks=464 tableLen=15773 bits=3 members=8 rootLen=1629 archiveHash=c2905fbbf38b597fc6a768367ef6028997387d8c3879c794496f17083ad61728
+    ma913_test.go:147: input=jq-1.8.1 blockWidth=32768 blocks=464 tableLen=15773 bits=5 members=32 rootLen=2469 archiveHash=c2905fbbf38b597fc6a768367ef6028997387d8c3879c794496f17083ad61728
+    ma913_test.go:147: input=jq-1.8.1 blockWidth=32768 blocks=464 tableLen=15773 bits=7 members=125 rootLen=5665 archiveHash=c2905fbbf38b597fc6a768367ef6028997387d8c3879c794496f17083ad61728
+    ma913_test.go:167: MA913 family=2 width=32768 keep=1 bits=0 metadata=16854 full=1593312 metaObjects=2 totalObjects=463
+    ma913_test.go:167: MA913 family=2 width=32768 keep=1 bits=3 metadata=17822 full=1594280 metaObjects=9 totalObjects=470
+    ma913_test.go:167: MA913 family=2 width=32768 keep=1 bits=5 metadata=21004 full=1597462 metaObjects=33 totalObjects=494
+    ma913_test.go:167: MA913 family=2 width=32768 keep=1 bits=7 metadata=33534 full=1609992 metaObjects=126 totalObjects=587
+    ma913_test.go:167: MA913 family=2 width=32768 keep=2 bits=0 metadata=30371 full=2228116 metaObjects=4 totalObjects=595
+    ma913_test.go:167: MA913 family=2 width=32768 keep=2 bits=3 metadata=32287 full=2230032 metaObjects=18 totalObjects=609
+    ma913_test.go:167: MA913 family=2 width=32768 keep=2 bits=5 metadata=38638 full=2236383 metaObjects=66 totalObjects=657
+    ma913_test.go:167: MA913 family=2 width=32768 keep=2 bits=7 metadata=60935 full=2258680 metaObjects=235 totalObjects=826
+    ma913_test.go:167: MA913 family=2 width=32768 keep=3 bits=0 metadata=37456 full=2663972 metaObjects=6 totalObjects=708
+    ma913_test.go:167: MA913 family=2 width=32768 keep=3 bits=3 metadata=40314 full=2666830 metaObjects=27 totalObjects=729
+    ma913_test.go:167: MA913 family=2 width=32768 keep=3 bits=5 metadata=49815 full=2676331 metaObjects=99 totalObjects=801
+    ma913_test.go:167: MA913 family=2 width=32768 keep=3 bits=7 metadata=81271 full=2707787 metaObjects=338 totalObjects=1040
+--- PASS: TestMA913CARTableHistory (7.41s)
+    --- PASS: TestMA913CARTableHistory/0/4096 (2.56s)
+    --- PASS: TestMA913CARTableHistory/0/32768 (2.33s)
+    --- PASS: TestMA913CARTableHistory/1/4096 (0.71s)
+    --- PASS: TestMA913CARTableHistory/1/32768 (1.02s)
+    --- PASS: TestMA913CARTableHistory/2/4096 (0.42s)
+    --- PASS: TestMA913CARTableHistory/2/32768 (0.37s)
+PASS
+ok  	zeros3	7.420s
