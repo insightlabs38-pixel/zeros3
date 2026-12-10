@@ -1,0 +1,62 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -85938,6 +85938,10 @@
+ 	return b
+ }
+ func repGitRebuildSeq(meta []byte, pieces []gitEntry, get func([32]byte) ([]byte, error), w io.Writer) error {
++	return repGitRebuildEntries(meta, pieces, func(e gitEntry) ([]byte, error) { return get(e.sha) }, w)
++}
++
++func repGitRebuildEntries(meta []byte, pieces []gitEntry, get func(gitEntry) ([]byte, error), w io.Writer) error {
+ 	m := &repGTmreader{b: meta}
+ 	if m.byte() != repGTmetaMagic {
+ 		return repGTcorrupt("recipe magic")
+@@ -86019,14 +86023,20 @@
+ 				return err
+ 			}
+ 			for _, pc := range ps {
+-				b, err := get(pc.sha)
++				b, err := get(pc)
+ 				if err != nil {
+ 					return err
+ 				}
+ 				if len(b) > 64<<20-len(z) {
+ 					return repGTlimit("compressed entry exceeds 64 MiB")
+ 				}
+-				z = append(z, b...)
++				// A lone verified stream can be written directly. The next fetch
++				// occurs only after the synchronous writer has finished with these bytes.
++				if len(ps) == 1 {
++					z = b
++				} else {
++					z = append(z, b...)
++				}
+ 			}
+ 		} else {
+ 			return repGTErrUnsupported // plaintext/set forms remain research-only
+@@ -86110,14 +86120,10 @@
+ 		return err
+ 	}
+ 	pieces := tab
+-	size := map[[32]byte]int64{}
+-	for _, e := range tab {
+-		size[e.sha] = e.size
+-	}
+ 	fetched := 0
+-	err = repGitRebuildSeq(meta, pieces, func(id [32]byte) ([]byte, error) {
++	err = repGitRebuildEntries(meta, pieces, func(e gitEntry) ([]byte, error) {
+ 		fetched++
+-		return c.getExact([32]byte(id), size[id])
++		return c.getExact(e.sha, e.size)
+ 	}, c.W)
+ 	if err == nil && fetched != len(pieces) {
+ 		return fmt.Errorf("%w: Git recipe consumed %d of %d streams", errRepCorrupt, fetched, len(pieces))
+@@ -102757,7 +102763,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "69b33a4fc39cf78927640b758087524f234df64bbb3d93fadf8280702dd41453"
++const rgProducerSource = "8af3c63757ad6a2e970e8b65b18297a86fb9979e621fa52cbc9b52d907388cd1"
+ 
+ // END rgProducerSource
+ 
