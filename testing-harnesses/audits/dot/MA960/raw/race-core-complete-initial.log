@@ -1,0 +1,104 @@
+=== RUN   TestMA960ZipRetainedBudget
+    ma960_test.go:187: MA960 budget=2097152 round=0 retained=15 lower=1982048 charged=1982648 reported=1993504 peerp95=62810947
+    ma960_test.go:187: MA960 budget=2097152 round=1 retained=15 lower=1982048 charged=1982648 reported=1993504 peerp95=1388692
+    ma960_test.go:187: MA960 budget=4194304 round=0 retained=20 lower=2742528 charged=2743328 reported=2757904 peerp95=959335
+    ma960_test.go:187: MA960 budget=4194304 round=1 retained=20 lower=2742528 charged=2743328 reported=2757904 peerp95=1451050
+    ma960_test.go:187: MA960 budget=100663296 round=0 retained=20 lower=2742528 charged=2743328 reported=2757904 peerp95=903351
+    ma960_test.go:187: MA960 budget=100663296 round=1 retained=20 lower=2742528 charged=2743328 reported=2757904 peerp95=1007798
+--- PASS: TestMA960ZipRetainedBudget (227.83s)
+=== RUN   TestDF45ProducerIdentity
+panic: test timed out after 4m0s
+	running tests:
+		TestDF45ProducerIdentity (12s)
+
+goroutine 2629 [running]:
+testing.(*M).startAlarm.func1()
+	/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/src/testing/testing.go:2959 +0x605
+created by time.goFunc
+	/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/src/time/sleep.go:182 +0x45
+
+goroutine 1 [chan receive]:
+testing.(*T).Run(0xc0000dd448, {0x260a3cb, 0x18}, 0x38a9148)
+	/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/src/testing/testing.go:2266 +0xb3e
+testing.runTests.func1(0xc0000dd448)
+	/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/src/testing/testing.go:2742 +0x85
+testing.tRunner(0xc0000dd448, 0xc0001c99f8)
+	/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/src/testing/testing.go:2193 +0x21d
+testing.runTests({0x25d76ef, 0x6}, {0x25d76ef, 0x6}, 0xc000016f18, {0x3dca7b0, 0x90d, 0x90d}, {0xc2beb61f080f050d, 0x37e16854fd, ...})
+	/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/src/testing/testing.go:2740 +0x9ea
+testing.(*M).Run(0xc000194a00)
+	/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/src/testing/testing.go:2600 +0xf45
+zeros3.TestMain(0xc000194a00)
+	/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/resume0216/ma960/source/zeros3_test.go:135 +0xba
+main.main()
+	_testmain.go:4986 +0x172
+
+goroutine 1409 [runnable]:
+go/scanner.(*Scanner).next(0xc003baa2e0)
+	/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/src/go/scanner/scanner.go:62 +0x6dc
+go/scanner.(*Scanner).scanComment(0xc003baa2e0)
+	/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/src/go/scanner/scanner.go:191 +0x8d9
+go/scanner.(*Scanner).Scan(0xc003baa2e0)
+	/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/src/go/scanner/scanner.go:931 +0x334
+go/parser.(*parser).next0(0xc003baa2c0)
+	/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/src/go/parser/parser.go:160 +0x31c
+go/parser.(*parser).next(0xc003baa2c0)
+	/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/src/go/parser/parser.go:241 +0x105
+go/parser.(*parser).init(0xc003baa2c0, 0xc003b852c0, {0xc0040e2000, 0xcb, 0x100}, 0x46)
+	/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/src/go/parser/parser.go:85 +0x16a
+go/parser.ParseFile(0xc007b15830, {0xc000665770, 0x4f}, {0x36b3768, 0xc004000840}, 0x46)
+	/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/src/go/parser/interface.go:130 +0x258
+go/build.readGoInfo({0x389da98, 0xc005a5ebf8}, 0xc003bb0090)
+	/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/src/go/build/read.go:314 +0x537
+go/build.(*Context).matchFile(0x3ddb780, {0xc001849130, 0x43}, {0xc005ef3b75, 0xb}, 0xc007b15800, 0xc0051f49e8, 0xc007b15830)
+	/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/src/go/build/build.go:1483 +0xc2b
+go/build.(*Context).Import(0x3ddb780, {0xc0038e599b, 0x4}, {0xc006592540, 0x47}, 0x0)
+	/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/src/go/build/build.go:900 +0x49e8
+go/internal/srcimporter.(*Importer).ImportFrom(0xc001c9b8c0, {0xc0038e599b, 0x4}, {0xc006592540, 0x47}, 0x0)
+	/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/src/go/internal/srcimporter/srcimporter.go:71 +0x10f
+go/types.(*Checker).importPackage(0xc006bd8e00, {0x389fd58, 0xc0069deed0}, {0xc0038e599b, 0x4}, {0xc006592540, 0x47})
+	/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/src/go/types/resolver.go:162 +0x912
+go/types.(*Checker).collectObjects.func1({0x389fe78, 0xc0069deea0})
+	/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/src/go/types/resolver.go:274 +0x1c6
+go/types.(*Checker).walkDecl(0xc006bd8e00, {0x38a39e8, 0xc0060bc2c0}, 0xc0086fd3f0)
+	/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/src/go/types/decl.go:352 +0x59c
+go/types.(*Checker).walkDecls(...)
+	/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/src/go/types/decl.go:339
+go/types.(*Checker).collectObjects(0xc006bd8e00)
+	/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/src/go/types/resolver.go:261 +0xc65
+go/types.(*Checker).checkFiles(0xc006bd8e00, {0xc0045ca3c0, 0x1d, 0x1d})
+	/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/src/go/types/check.go:442 +0x212
+go/types.(*Checker).Files(0xc006bd8e00, {0xc0045ca3c0, 0x1d, 0x1d})
+	/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/src/go/types/check.go:422 +0x12a
+go/types.(*Config).Check(0xc0069675c0, {0xc0021fd577, 0x8}, 0xc00062a960, {0xc0045ca3c0, 0x1d, 0x1d}, 0x0)
+	/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/src/go/types/api.go:486 +0x3bf
+go/internal/srcimporter.(*Importer).ImportFrom(0xc001c9b8c0, {0xc0021fd577, 0x8}, {0x26d92b0, 0x1}, 0x0)
+	/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/src/go/internal/srcimporter/srcimporter.go:145 +0xd38
+go/types.(*Checker).importPackage(0xc001d74600, {0x389fd58, 0xc00062bb30}, {0xc0021fd577, 0x8}, {0x26d92b0, 0x1})
+	/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/src/go/types/resolver.go:162 +0x912
+go/types.(*Checker).collectObjects.func1({0x389fe78, 0xc00062bb00})
+	/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/src/go/types/resolver.go:274 +0x1c6
+go/types.(*Checker).walkDecl(0xc001d74600, {0x38a39e8, 0xc0001048c0}, 0xc0086fe4b8)
+	/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/src/go/types/decl.go:352 +0x59c
+go/types.(*Checker).walkDecls(...)
+	/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/src/go/types/decl.go:339
+go/types.(*Checker).collectObjects(0xc001d74600)
+	/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/src/go/types/resolver.go:261 +0xc65
+go/types.(*Checker).checkFiles(0xc001d74600, {0xc0002675a8, 0x1, 0x1})
+	/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/src/go/types/check.go:442 +0x212
+go/types.(*Checker).Files(0xc001d74600, {0xc0002675a8, 0x1, 0x1})
+	/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/src/go/types/check.go:422 +0x12a
+go/types.(*Config).Check(0xc0028d8c60, {0x25d60ee, 0x4}, 0xc00062a960, {0xc0002675a8, 0x1, 0x1}, 0xc0028d8cc0)
+	/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/src/go/types/api.go:486 +0x3bf
+zeros3.df45Analyze({0xc002ba4000, 0x49fb83, 0x49fb84}, 0xc0086ff8a8, 0xc00062a930)
+	/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/resume0216/ma960/source/zeros3_df45_test.go:244 +0x447
+zeros3.df45ProducerSums({0xc002ba4000, 0x49fb83, 0x49fb84})
+	/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/resume0216/ma960/source/zeros3_df45_test.go:65 +0x2af
+zeros3.TestDF45ProducerIdentity(0xc0005c6b48)
+	/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/resume0216/ma960/source/zeros3_df45_test.go:147 +0x109
+testing.tRunner(0xc0005c6b48, 0x38a9148)
+	/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/src/testing/testing.go:2193 +0x21d
+created by testing.(*T).Run in goroutine 1
+	/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/toolchain/go/src/testing/testing.go:2258 +0xb13
+exit status 2
+FAIL	zeros3	240.060s
