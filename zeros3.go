@@ -16201,8 +16201,15 @@ func appendManifestString(out []byte, text string) []byte {
 }
 
 func manifestChunkListID(rows []byte) (clid [32]byte) {
+	const tag = "zeros3/chunk-list/v1\x00"
+	if len(rows) <= 32*manifestBinChunk { // small lists: one stack buffer, no hasher allocation
+		var buf [len(tag) + 32*manifestBinChunk]byte
+		n := copy(buf[:], tag)
+		n += copy(buf[n:], rows)
+		return sha256.Sum256(buf[:n])
+	}
 	h := sha256.New()
-	io.WriteString(h, "zeros3/chunk-list/v1\x00")
+	io.WriteString(h, tag)
 	h.Write(rows)
 	h.Sum(clid[:0])
 	return
@@ -16214,11 +16221,18 @@ func encodeBinaryManifest(m manifestV1) ([]byte, error) {
 		len(m.Metadata) > 1<<20 || len(m.Chunks) > maxManifestBin/manifestBinChunk {
 		return nil, errors.New("manifest binary: unsupported manifest schema or size")
 	}
-	at, err := m.CreatedAt.MarshalText()
+	var scratch [64]byte
+	at, err := m.CreatedAt.AppendText(scratch[:0])
 	if err != nil {
 		return nil, err
 	}
-	out := make([]byte, manifestBinHeader, manifestBinHeader+len(m.Chunks)*manifestBinChunk+256)
+	// Exact capacity (varints at their maximum): the record is built without regrowth.
+	size := manifestBinHeader + 7*binary.MaxVarintLen64 + len(m.ManifestUUID) + len(m.VersionID) + len(m.ContentType) +
+		len(m.ETag) + len(at) + 2*sha256.Size + len(m.Chunks)*manifestBinChunk
+	for _, item := range m.Metadata {
+		size += 2*binary.MaxVarintLen64 + len(item.Key) + len(item.Value)
+	}
+	out := make([]byte, manifestBinHeader, size)
 	copy(out, manifestBinMagic)
 	if m.Chunks == nil {
 		out[4] |= 1
@@ -16329,14 +16343,17 @@ func decodeBinaryManifest(data []byte) (manifestV1, error) {
 // decodeBinaryManifestRows applies decodeBinaryManifest's rules to data and also returns the validated chunk
 // rows (32-byte digest, 4-byte length). With refs false, m.Chunks stays nil (DF48: the mark reads the rows).
 func decodeBinaryManifestRows(data []byte, refs bool) (manifestV1, []byte, error) {
-	m, rows, err := decodeBinaryManifestCore(data, refs)
+	m, rows, err := decodeBinaryManifestCore(data, refs, true)
 	if err != nil {
 		rows = nil
 	}
 	return m, rows, err
 }
 
-func decodeBinaryManifestCore(data []byte, refs bool) (manifestV1, []byte, error) {
+// decodeBinaryManifestCore validates data completely. With text false it
+// materialises no string field, metadata or chunk reference: only the
+// numeric fields, the creation time and the validated rows are returned.
+func decodeBinaryManifestCore(data []byte, refs, text bool) (manifestV1, []byte, error) {
 	m := manifestV1{ManifestFormatVersion: manifestFormatVersion, CDCFormatVersion: cdcFormatVersion, HashAlgorithm: "sha256"}
 	if len(data) < manifestBinHeader || len(data) > maxManifestBin || string(data[:4]) != manifestBinMagic ||
 		data[4]&^15 != 0 || !allZero(data[5:8]) || binary.LittleEndian.Uint64(data[8:]) > math.MaxInt64 {
@@ -16363,32 +16380,39 @@ func decodeBinaryManifestCore(data []byte, refs bool) (manifestV1, []byte, error
 	}
 	nm := r.count(min(len(r.rest)/2, 1<<20))
 	var kvs [][2][]byte
-	if flags&2 == 0 || nm != 0 {
-		kvs = make([][2][]byte, nm)
+	if text && (flags&2 == 0 || nm != 0) {
+		kvs = make([][2][]byte, 0, nm)
 	}
-	for i := range kvs {
-		kvs[i] = [2][]byte{r.textBytes(), r.textBytes()}
-		if i > 0 && bytes.Compare(kvs[i-1][0], kvs[i][0]) >= 0 { // read errors leave empty keys: unordered
+	var prev []byte
+	for i := range nm {
+		k, v := r.textBytes(), r.textBytes()
+		if i > 0 && bytes.Compare(prev, k) >= 0 { // read errors leave empty keys: unordered
 			return m, nil, errors.New("manifest binary: unordered metadata")
+		}
+		prev = k
+		if kvs != nil {
+			kvs = append(kvs, [2][]byte{k, v})
 		}
 	}
 	if r.err != nil {
 		return m, nil, r.err
 	}
-	textEnd := len(data) - len(r.rest)
-	region := string(data[manifestBinHeader:textEnd])
-	str := func(b []byte) string { // b lies in data[manifestBinHeader:textEnd]
-		off := cap(data) - cap(b) - manifestBinHeader
-		return region[off : off+len(b)]
-	}
-	m.ManifestUUID, m.VersionID, m.ContentType, m.ETag = str(uuid), str(version), str(ctype), str(etag)
-	if objectSum != nil {
-		m.ObjectSHA256 = hex.EncodeToString(objectSum)
-	}
-	if kvs != nil {
-		m.Metadata = make([]metadataKV, len(kvs))
-		for i, kv := range kvs {
-			m.Metadata[i] = metadataKV{Key: str(kv[0]), Value: str(kv[1])}
+	if text {
+		textEnd := len(data) - len(r.rest)
+		region := string(data[manifestBinHeader:textEnd])
+		str := func(b []byte) string { // b lies in data[manifestBinHeader:textEnd]
+			off := cap(data) - cap(b) - manifestBinHeader
+			return region[off : off+len(b)]
+		}
+		m.ManifestUUID, m.VersionID, m.ContentType, m.ETag = str(uuid), str(version), str(ctype), str(etag)
+		if objectSum != nil {
+			m.ObjectSHA256 = hex.EncodeToString(objectSum)
+		}
+		if kvs != nil {
+			m.Metadata = make([]metadataKV, len(kvs))
+			for i, kv := range kvs {
+				m.Metadata[i] = metadataKV{Key: str(kv[0]), Value: str(kv[1])}
+			}
 		}
 	}
 	n := r.count(len(r.rest) / manifestBinChunk)
@@ -26517,13 +26541,20 @@ func (s *Store) readVerifiedManifest(id string, wantSHA [32]byte) (manifestV1, e
 // file is hashed again. With refs false a binary manifest's chunk list is
 // validated but not materialised (Chunks stays nil).
 func (s *Store) readVerifiedManifestH(id string, wantSHA [32]byte, h *packHandles, refs bool) (manifestV1, error) {
+	return s.readVerifiedManifestAs(id, wantSHA, h, refs, true)
+}
+
+// readVerifiedManifestAs is readVerifiedManifestH; with text false a binary
+// manifest is validated the same way but only its numeric fields and creation
+// time are returned (decodeBinaryManifestCore).
+func (s *Store) readVerifiedManifestAs(id string, wantSHA [32]byte, h *packHandles, refs, text bool) (manifestV1, error) {
 	data, proven, err := s.loadManifestBytesV(id, wantSHA, h)
 	if err != nil {
 		return manifestV1{}, manifestUnavailable(err)
 	}
 	var man manifestV1
 	if bytes.HasPrefix(data, []byte(manifestBinMagic)) {
-		man, _, err = decodeBinaryManifestRows(data, refs)
+		man, _, err = decodeBinaryManifestCore(data, refs, text)
 	} else {
 		err = json.Unmarshal(data, &man)
 	}
@@ -26544,7 +26575,7 @@ func (s *Store) manifestCreatedAt(obj *objectEntry, h *packHandles) (time.Time, 
 	if sm := s.mcache.peek(obj.manifestSHA256, obj.manifestUUID); sm != nil {
 		return sm.man.CreatedAt, nil
 	}
-	man, err := s.readVerifiedManifestH(obj.manifestUUID, obj.manifestSHA256, h, false)
+	man, err := s.readVerifiedManifestAs(obj.manifestUUID, obj.manifestSHA256, h, false, false)
 	h.close()
 	return man.CreatedAt, err
 }
