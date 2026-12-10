@@ -1,0 +1,19 @@
+# POST HOC (holdout 1 was seen): C1+ = f26q impact -invariant "var rgEmbeddedSource,const rgProducerSource" -label-literals "func rgSourceDigest" (code 3a7166746).
+# The same binary without the options reproduced every frozen C1 count. Shares: root = pin cover-run test seconds; race = DF64 authority-race test seconds (modeled).
+# detecting tests = status fail/timeout in the C1 run (holdout 1 rerun, dev2 rerun, dev F24M3 cut run)
+mutant	c1_selected	c1plus_selected	c1_root_share	c1plus_root_share	c1plus_race_share	detecting_tests	kept_by_c1plus
+H01	815	363	49.1%	8.8%	6.4%	1	1/1
+H02	539	123	48.2%	38.6%	32.2%	2	2/2
+H03	642	190	48.4%	8.1%	5.3%	0	0/0
+H04	628	176	48.5%	8.2%	5.3%	3	3/3
+H05	2037	1874	61.4%	25.2%	38.2%	1	1/1
+H06	683	683	50.3%	50.3%	61.5%	7	7/7
+H07	791	407	58.6%	49.2%	37.8%	0	0/0
+H08	699	283	49.6%	9.9%	6.4%	0	0/0
+H09	541	90	48.7%	9.7%	6.4%	0	0/0
+H10	1235	869	51.5%	11.6%	10.9%	3	3/3
+H11	697	280	49.2%	9.3%	6.0%	0	0/0
+H12	1591	1235	50.6%	10.7%	11.2%	0	0/0
+F24M3	2345	2345	93.9%	93.9%	95.9%	12	12/12
+F24M4	627	175	49.6%	9.3%	7.4%	1	1/1
+F24M5	591	251	48.5%	9.2%	6.8%	0	0/0
