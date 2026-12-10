@@ -1,8 +1,8 @@
 # F27 state
 
-Status: ACTIVE (claimed 2026-12-10T14:24Z). Run token 4dbaca53bde8f78f649c33dab8c05200.
-Lease until: 2026-12-10T17:21:41Z (45 min, renewed at each checkpoint).
-Owner: F27 thread session (Duet). Branch audit/f27-consolidation (from audit/df-f7-f14 71678f1d), directory testing-harnesses/audits/F27 only.
+Status: F27_COMPLETE (claimed 2026-12-10T14:24Z, closed 2026-12-10T16:39Z). Run token 4dbaca53bde8f78f649c33dab8c05200.
+Lease until: released at close.
+Owner: none (released). Was: F27 thread session (Duet). Branch audit/f27-consolidation (from audit/df-f7-f14 71678f1d), directory testing-harnesses/audits/F27 only.
 Engine pin: research/next 097a411a (DF65_COMPLETE DF66_COMPLETE DF65_DF66_INTEGRATED), zeros3.go sha256 971ed414.
 Integration qualification at that pin: validate.sh fast, joint regression, targeted race, static; strict root, authority
 and authority-race lanes not run. Latest fully qualified engine (root + authority + authority-race): DF64 close 3089901d.
@@ -17,7 +17,7 @@ Done: static inventory and dead set (raw/inventory), coverage in three writer mo
 follow-up (raw/maint), patches P1-P5 (patches/; each applies to 097a411a alone).
 
 Qualification (raw/qual): validate.sh fast PASS on each of P1-P5 alone and on P1-P3, P1-P4, P1-P5 together.
-root-qualify full strict: P1-P3 2144 pass / 259 skip / 0 failures; P1-P4 2145 / 259 / 0; P1-P5 RQ5_RESULT.
+root-qualify full strict: P1-P3 2144 pass / 259 skip / 0 failures; P1-P4 2145 / 259 / 0; P1-P5 2145 / 259 / 0.
 Every run exits 1 on one unexpected skip, TestDF65Phases: the pin's skip-policy.tsv has no DF65 entry (pin debt,
 not caused by the patches). P4 J2-mode comparison: identical outcomes to the pin on 181 tests plus its own.
 Not run: authority and authority-race lanes, race detector on the patches, any lane under ZEROS3_PUBLICATION=txn

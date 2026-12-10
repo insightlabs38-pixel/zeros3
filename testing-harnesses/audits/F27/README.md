@@ -1,7 +1,7 @@
 # F27 architectural consolidation audit
 
 Engine: research/next `097a411a` (zeros3.go `971ed414`, 147,990 lines). Host: 4 vCPU, 15 GiB, ext4 on virtio (no device
-flushes, no PMU). Toolchain go1.27.5. Verdict and qualification status: see STATE.md.
+flushes, no PMU). Toolchain go1.27.5. Verdict: F27_COMPLETE (STATE.md).
 
 ## Findings
 1. **Almost everything is reachable; very little is exercised.** A type-checked reachability pass (code/inv) finds 110,496
@@ -100,4 +100,4 @@ on J2 at the pin), plus its own pass. Authority and authority-race lanes were no
 
 ## Reproduce
 `code/inv` (inventory: `go build`, `f27inv -dir ENGINE > inv.tsv`), `code/probe/workload.sh`, `code/lanes/run.sh`,
-`code/ab/ab.sh OUT SCRATCH` then `code/ab/ab_eval.py OUT/put.jsonl OUT/foot.jsonl` (iobench: F22 code on audit/df-f7-f14).
+`code/ab/ab.sh OUT SCRATCH` then `code/ab/ab_eval.py OUT/put.jsonl OUT/foot.jsonl`, `code/ab/maint.sh OUT SCRATCH` (iobench: F22 code on audit/df-f7-f14).
