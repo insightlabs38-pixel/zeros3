@@ -1,0 +1,26 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -102757,7 +102757,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "69b33a4fc39cf78927640b758087524f234df64bbb3d93fadf8280702dd41453"
++const rgProducerSource = "818c430461bfddf7d74cb4d965503a37e1e604ec432d7afeb12be33186185fa8"
+ 
+ // END rgProducerSource
+ 
+@@ -106577,7 +106577,13 @@
+ 	var plain io.ReaderAt = body
+ 	if j > i {
+ 		last := &segs[j-1]
+-		plain = &zipAhead{ra: body, size: last.plain + last.plainLen} // never past what the range replays
++		limit := last.plain + last.plainLen
++		if last.kind == zipSegStored && last.plainLen >= 256<<10 {
++			// Stored bytes directly address plaintext. Do not read the otherwise
++			// untouched remainder of a large final stored entry for a short range.
++			limit = last.plain + min(last.plainLen, end-last.out)
++		}
++		plain = &zipAhead{ra: body, size: limit}
+ 	}
+ 	clip := func(k int, w io.Writer) error {
+ 		s := &segs[k]

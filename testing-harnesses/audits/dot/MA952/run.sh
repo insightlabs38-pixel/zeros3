@@ -15,6 +15,7 @@ fi
 sha256sum ma952/data/*.pack >ma952/raw/fixture-pins.txt
 export PATH="$d/toolchain/go/bin:$PATH" GOMAXPROCS=2 GOGC=72 GOMEMLIMIT=2400MiB GOFLAGS="-p=1 -buildvcs=false" GOTOOLCHAIN=local GOCACHE="$d/cache" TMPDIR="$PWD/ma952/tmp"
 for arm in base candidate;do
+ if [ -s "ma952/raw/$arm.bin-sha" ] && sha256sum -c "ma952/raw/$arm.bin-sha" >/dev/null 2>&1;then continue;fi
  cp ma879/pristine/{go.mod,*_test.go} ma952/"$arm"/
  cp ma952/ma952_test.go ma952/"$arm"/
  if [ "$arm" = base ];then cp ma939/source/zeros3.go ma952/"$arm"/;else
@@ -23,6 +24,8 @@ for arm in base candidate;do
   patch --batch --fuzz=0 -s -d ma952/"$arm" -p1 <ma952/raw/ma948-without-stamp.patch
  fi
  (cd ma952/"$arm";go test -c -o "../$arm.test")>"ma952/raw/$arm.build.log" 2>&1
+ sha256sum "ma952/$arm.test" >"ma952/raw/$arm.bin-sha.pending"
+ mv "ma952/raw/$arm.bin-sha.pending" "ma952/raw/$arm.bin-sha"
 done
 for r in $(seq 0 3);do
  if (( r % 2 == 0 ));then arms=(base candidate);else arms=(candidate base);fi
