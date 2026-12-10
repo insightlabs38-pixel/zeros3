@@ -1,0 +1,88 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -20724,7 +20724,20 @@
+ 
+ func nsCmpBS(b []byte, s string) int {
+ 	n := min(len(b), len(s))
+-	for i := 0; i < n; i++ {
++	i := 0
++	if n >= 24 && b[0] == s[0] {
++		for ; i+8 <= n; i += 8 {
++			x := binary.BigEndian.Uint64(b[i:])
++			y := binary.BigEndian.Uint64([]byte(s[i : i+8]))
++			if x < y {
++				return -1
++			}
++			if x > y {
++				return 1
++			}
++		}
++	}
++	for ; i < n; i++ {
+ 		if b[i] != s[i] {
+ 			if b[i] < s[i] {
+ 				return -1
+@@ -21495,7 +21508,8 @@
+ 			v.versionID = v.manifestUUID
+ 		case flags&nsFlagIDUUID != 0:
+ 			if raw := r.take(16); r.err == nil {
+-				v.versionID = string(nsAppendUUID(nil, raw))
++				var text [36]byte
++				v.versionID = string(nsAppendUUID(text[:0], raw))
+ 			}
+ 		default:
+ 			v.versionID = string(r.lenBytes())
+@@ -26597,6 +26611,36 @@
+ // collectHistory lists every retained version of a history view.
+ func (s *Store) collectHistory(v *nsView[[]*historyVersionEntry]) ([]historyNamespaceObject, error) {
+ 	var out []historyNamespaceObject
++	if v.base.t == nil && len(v.layers) == 1 {
++		// An immutable replay-only layer has no disk rows or overlapping keys.
++		// The hint does not replace value decoding or iteration checks.
++		it := v.layers[0]
++		n := 0
++		for bi := it.bi; bi < len(it.blocks); bi++ {
++			first := 0
++			if bi == it.bi {
++				first = it.i
++			}
++			for _, row := range it.blocks[bi][first:] {
++				n += len(row.v)
++			}
++		}
++		if n > 0 {
++			out = make([]historyNamespaceObject, 0, n)
++		}
++		for it.valid() {
++			row := it.cur()
++			it.next()
++			if v.dead(row.v) {
++				continue
++			}
++			bucket, key, _ := strings.Cut(row.k, "\x00")
++			for _, e := range row.v {
++				out = append(out, historyNamespaceObject{bucket: bucket, key: key, entry: e})
++			}
++		}
++		return out, s.nsFailed(v.err)
++	}
+ 	for v.next() {
+ 		list, err := v.value()
+ 		if err != nil {
+@@ -34654,6 +34698,7 @@
+ 			return cmp.Or(cmp.Compare(a.bucket, b.bucket), cmp.Compare(a.key, b.key), cmp.Compare(b.entry.seq, a.entry.seq)) < 0
+ 		})
+ 	}
++	steps = slices.Grow(steps, len(histObjs))
+ 	for _, o := range histObjs {
+ 		steps = append(steps, reachStep{kind: stepManifest, scope: scopeHistory, bucket: o.bucket, key: o.key, key2: o.entry.versionID, uuid: o.entry.manifestUUID, sha: o.entry.manifestSHA256})
+ 	}
+@@ -102719,7 +102764,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "ab9119125dd5a36e40f14e099d91704efa1aa62cde6da87fecca9ac044afd90e"
++const rgProducerSource = "192a46162d463922c662d70d79de34c050596492fac2de13b4be39d643d7feb1"
+ 
+ // END rgProducerSource
+ 
