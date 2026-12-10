@@ -1,0 +1,166 @@
+--- a/zeros3.go	2026-12-10 05:12:31.326746886 +0000
++++ zeros3.go	2026-12-10 07:43:18.295070430 +0000
+@@ -1818,10 +1818,14 @@
+ 
+ func (s *Store) chunkRevive(sum [32]byte) {
+ 	if r := retiredChunks.Load(); r != nil {
+-		r.Delete(retiredKey{s.root, sum})
++		if _, ok := r.LoadAndDelete(retiredKey{s.root, sum}); ok && diagNote != nil {
++			diagNote("revive", sum)
++		}
+ 	}
+ }
+ 
++var diagNote func(ev string, sum [32]byte)
++
+ // casStatLocked is the presence check of a publisher that already holds the
+ // digest's claim: packed first, then the loose path, with no claim taken.
+ func (s *Store) casStatLocked(sum [32]byte) (int64, error) {
+@@ -42163,6 +42167,8 @@
+ 	}
+ 	comp := newBlockCompressor(opt.Compress, opt.BlockLog)
+ 	read := func(sum [32]byte) ([]byte, error) { return s.casReadExcluding(sum, nil) }
++	diagStaged := map[[32]byte]bool{}
++	diagByT := ""
+ 	var bad []carryFailure
+ 	abort := func(c compactCandidate, err error) error {
+ 		bad = append(bad, carryFailure{c.sum, err})
+@@ -42180,7 +42186,12 @@
+ 		if err != nil {
+ 			return n, err
+ 		}
++		for _, e := range entries {
++			diagStaged[e.sha] = true
++		}
++		diagByT += fmt.Sprintf("t%d:%d/%d ", t, len(entries), len(by[t]))
+ 		if path == "" {
++			diagByT += "nopath "
+ 			continue
+ 		}
+ 		info, err := s.publishPack(t, path, entries)
+@@ -42203,7 +42214,20 @@
+ 			continue
+ 		}
+ 		if _, err := s.casReadH(c.sum, carry.skip, h); err != nil {
+-			return n, fmt.Errorf("maintenance: chunk %x is not readable outside the retired packs: %w", c.sum, err)
++			inBy := false
++			for _, cc := range by[c.t] {
++				if cc.sum == c.sum {
++					inBy = true
++				}
++			}
++			_, lerr := os.Stat(s.chunkPath(c.sum))
++			dst := s.packSnap()
++			var dl []string
++			for _, l := range dst.appendLocs(nil, c.sum) {
++				dl = append(dl, fmt.Sprintf("p%d/t%d/skip=%v/open=%v", l.pack, l.tier, carry.skip[l.pack], int(l.pack) < len(dst.packs) && dst.packs[l.pack].open))
++			}
++			diagByT += fmt.Sprintf(" locs=%v best=%v", dl, func() string { l, ok := dst.lookup(c.sum); return fmt.Sprintf("%v/%v", l.pack, ok) }())
++			return n, fmt.Errorf("maintenance: chunk %x is not readable outside the retired packs: %w [DIAG inBy=%v staged=%v retired=%v stageBytes=%d byT=%s loose=%v skip=%d]", c.sum, err, inBy, diagStaged[c.sum], s.chunkRetired(c.sum), stageBytes, diagByT, lerr, len(carry.skip))
+ 		}
+ 	}
+ 	return n, nil
+--- a/zeros3_authority_test.go	2026-12-10 05:52:20.971343931 +0000
++++ zeros3_authority_test.go	2026-12-10 07:41:07.790238135 +0000
+@@ -2839,6 +2839,9 @@
+ 			continue
+ 		}
+ 		r.Store(retiredKey{s.root, sum}, struct{}{})
++		if diagNote != nil {
++			diagNote(fmt.Sprintf("retire(fg=%d,pass=%v)", s.fg.n.Load(), s.maint.Load() != nil), sum)
++		}
+ 		n++
+ 	}
+ 	return n, nil
+@@ -3016,6 +3019,10 @@
+ 	if !s.authClosureHeld(sha, nil) {
+ 		return nil // as production reclaim: a body that cannot be served leaves the chunks as roots
+ 	}
++	if !s.maintMu.TryLock() {
++		return nil
++	}
++	defer s.maintMu.Unlock()
+ 	_, err = g1RetireUnreachable(s, man.Chunks)
+ 	return err
+ }
+--- a/zeros3_fb03_cas_test.go	2026-12-10 05:42:24.296490732 +0000
++++ zeros3_fb03_cas_test.go	2026-12-10 07:37:44.805678708 +0000
+@@ -22,6 +22,7 @@
+ 	"net/http/httptest"
+ 	"os"
+ 	"path/filepath"
++	"regexp"
+ 	"sync"
+ 	"sync/atomic"
+ 	"testing"
+@@ -524,7 +525,11 @@
+ 			}
+ 			if err == nil {
+ 				var rep MaintReport
++				passStart := time.Now()
+ 				rep, err = s.maintainOnline(context.Background(), opt)
++				if err != nil && !errors.Is(err, errMaintBusy) {
++					diagPass.Store(fmt.Sprintf("failing pass %v..%v", passStart.Sub(diagT0).Milliseconds(), time.Since(diagT0).Milliseconds()))
++				}
+ 				passes++
+ 				retired += int64(rep.PacksRetired)
+ 				reclaimed += rep.BytesReclaimed
+@@ -536,9 +541,36 @@
+ 			}
+ 		}
+ 	}()
++	var diagMu sync.Mutex
++	diagLog := map[[32]byte][]string{}
++	t0d := diagT0
++	diagNote = func(ev string, sum [32]byte) {
++		diagMu.Lock()
++		diagLog[sum] = append(diagLog[sum], fmt.Sprintf("%s@%dms", ev, time.Since(t0d).Milliseconds()))
++		diagMu.Unlock()
++	}
++	defer func() { diagNote = nil }()
+ 	wg.Wait()
+ 	close(stop)
+-	mustOK(t, <-passErr)
++	if err := <-passErr; err != nil {
++		if m := regexp.MustCompile(`chunk ([0-9a-f]{64})`).FindStringSubmatch(err.Error()); m != nil {
++			var sum [32]byte
++			hex.Decode(sum[:], []byte(m[1]))
++			diagMu.Lock()
++			t.Logf("DIAG events for %s: %v (now %dms) %v", m[1][:12], diagLog[sum], time.Since(t0d).Milliseconds(), diagPass.Load())
++			diagMu.Unlock()
++			rr, rerr := s.computeReachability(false)
++			t.Logf("DIAG referenced now: %v (%v); retired now: %v", rerr == nil && rr.ReferencedChunks[m[1]], rerr, s.chunkRetired(sum))
++			for i, b := range pool {
++				for _, p := range mustChunks(b) {
++					if p == m[1] {
++						t.Logf("DIAG chunk belongs to pool[%d] (seed generation content)", i)
++					}
++				}
++			}
++		}
++		t.Fatal(err)
++	}
+ 	if failures.Load() > 0 {
+ 		t.Fatalf("%d failed requests", failures.Load())
+ 	}
+@@ -561,3 +593,20 @@
+ 	mustOK(t, s.Close())
+ 	b4Verify(t, dir, final)
+ }
++
++func mustChunks(b []byte) []string {
++	ps, err := chunkData(bytes.NewReader(b))
++	if err != nil {
++		return nil
++	}
++	var out []string
++	for _, p := range ps {
++		out = append(out, hex.EncodeToString(p.sha[:]))
++	}
++	return out
++}
++
++var (
++	diagT0   = time.Now()
++	diagPass atomic.Value
++)

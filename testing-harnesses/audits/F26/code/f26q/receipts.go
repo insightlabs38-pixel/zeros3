@@ -253,7 +253,7 @@ func cmdReceipt(args []string) {
 	}
 	if ev.Exit != 0 || ev.Interrupted || len(ev.Failed) > 0 || len(ev.NotRun) > 0 || len(ev.Unexpected) > 0 {
 		problems = append(problems, fmt.Sprintf("run not green: exit %d interrupted %t failed %v notrun %v unexpected skips %v",
-			ev.Exit, ev.Interrupted, ev.Failed, ev.NotRun, ev.Unexpected))
+			ev.Exit, ev.Interrupted, few(ev.Failed), few(ev.NotRun), few(ev.Unexpected)))
 	}
 	switch {
 	case p.Source == "":
@@ -450,4 +450,12 @@ func short(s string) string {
 		return s[:12]
 	}
 	return s
+}
+
+// few names at most five tests and counts the rest, so a refusal stays readable.
+func few(ts []string) string {
+	if len(ts) <= 5 {
+		return fmt.Sprint(ts)
+	}
+	return fmt.Sprintf("%v and %d more", ts[:5], len(ts)-5)
 }

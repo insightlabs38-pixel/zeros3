@@ -1,0 +1,17 @@
+# TestFB03_ConcurrentSinksLinearizable, t1run -fresh -batch 0 -tests <one>, 4-CPU host, otherwise idle except where noted
+# variant	engine	mode	failures/runs	note
+pin	DF63 ed7845db	authority (retire-all hook)	19/60	6/20 then 13/40; every failure at zeros3_fb03_cas_test.go:541 "maintenance: chunk X is not readable outside the retired packs"
+pin	DF63 ed7845db	normal (no hook)	0/20	the failure needs the hook
+df64	DF64 3089901d	authority	6/20	the latest fully qualified engine fails the same way; DF64 Q2 passed it on a rerun under a prior-failure ack
+exclude	pin + hook skips retirement while an online pass holds maintMu	authority	16/80	hypothesis 1, partial
+undo	pin + hook undoes its retirement if a request is in flight after marking	authority	13/60	hypothesis 2: no effect
+diag	pin + patches/fb03-diagnostic.patch (events, no exclusion)	authority	39/80	instrumented: retire/revive events per chunk, the failing pass window, the carry's state at the check
+diag+exclude	pin + diagnostic + exclusion	authority	11/60	all exclusion runs together: 27/140 (19%) vs 19/60 (32%) at the pin
+# findings (diagnostic runs)
+- the failing chunk always belongs to the dead seed generation (pool content the workload re-PUTs) and no live object references it at the end (computeReachability)
+- maintCarryExtra had staged it and published it in a new pack (staged=true in every failure), then its own readability check failed
+- mechanism 1 (no exclusion): the hook marked the chunk retired during that very pass (retire events with an online pass active), after the pass carried it as a pinned/revived chunk; production reclaim runs only inside a pass, which never reclaims a chunk it has pinned, so this is the retire-all stand-in, not a production path
+- mechanism 2 (with exclusion, no retirement during the pass): at the check the locator held only the doomed copy (locs=[pN skip=true], best=pN) and no loose file; the carried copy in the new pack was not indexed as a live record. The chunk had been retired and revived (rewritten by a writer whose presence check the retired set answered "absent" while the packed record stayed indexed) before the pass. Production presence checks consult the locator first, so a writer does not rewrite a chunk whose record is indexed; this state needs the seam. Not proven unreachable in production: the last step (why the new record is not live) is not traced
+# conclusion
+- a hook-lane failure at roughly 1 in 3 runs alone, acknowledged as a prior failure in DF59-DF64 qualification; F26 attributes it to the G1 retire-all seam, which hides chunks from presence checks and reads but leaves their records indexed and ignores online-pass pins
+- the hook lane cannot certify a change to online maintenance while this test fails a third of the time; a faithful seam (retire inside a maintenance pass, or drop the records from the locator) belongs to a DF; F26 does not change it

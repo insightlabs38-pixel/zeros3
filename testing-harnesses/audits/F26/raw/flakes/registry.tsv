@@ -1,6 +1,6 @@
 # known intermittent failures by signature (test, lane, file:line of the first failing assertion) and measured rates
 # test	lane	signature	rates (engine: failures/runs, conditions)	source
-TestFB03_ConcurrentSinksLinearizable	authority, authority-race	zeros3_fb03_cas_test.go:541 chunk not readable outside the retired packs	DF58 11/40, DF59 11/40 (hook + 2 hogs); race: DF59 3/20, DF63 10/20, DF64 3/20; F26 pin: 1/1 hook timing run (613 tests, 4 jobs)	DF59 README, DF64 README, F26 raw/authprobe
+TestFB03_ConcurrentSinksLinearizable	authority, authority-race	zeros3_fb03_cas_test.go:541 chunk not readable outside the retired packs	DF58 11/40, DF59 11/40 (hook + 2 hogs); race: DF59 3/20, DF63 10/20, DF64 3/20; F26 alone: pin 19/60, DF64 6/20, no hook 0/20 (raw/flakes/fb03-triage.txt); cause: G1 retire-all seam (test infrastructure)	DF59 README, DF64 README, F26 raw/authprobe
 TestB4InFlightPutAcrossPass	authority, authority-race	(not recorded)	DF58 10/100 vs DF59 6/100 (hook + 2 hogs); race: DF59 5/40, DF63 7/40, DF64 6/40	DF59 README, DF64 README
 TestP3_RepackCrashPointsWithPipelinedStaging	authority-race	Q60-1 heap fault	GOGC=5: DF59 3/6, DF64 2/6	DF64 README
 TestDF55ScanWindowSeekAndCancel	authority-race	(not recorded)	DF58 9/40 vs DF59 5/40	DF59 README
