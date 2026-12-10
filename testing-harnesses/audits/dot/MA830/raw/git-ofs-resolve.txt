@@ -1,0 +1,32 @@
+File: screen.test
+Build ID: 76caf0a4419ece6cb92b9c126b1e932d794ff3fb
+Type: cpu
+Time: 2026-12-09 23:03:44 EST
+Duration: 1.34s, Total samples = 1.67s (124.74%)
+Showing nodes accounting for 1.38s, 82.63% of 1.67s total
+Showing top 24 nodes out of 190
+      flat  flat%   sum%        cum   cum%
+     0.54s 32.34% 32.34%      0.54s 32.34%  crypto/sha1.blockSHANI
+     0.13s  7.78% 40.12%      0.13s  7.78%  runtime.memclrNoHeapPointers
+     0.10s  5.99% 46.11%      0.12s  7.19%  compress/flate.(*decompressor).huffSym
+     0.09s  5.39% 51.50%      0.30s 17.96%  compress/flate.(*decompressor).huffmanBlock
+     0.09s  5.39% 56.89%      0.09s  5.39%  runtime.memmove
+     0.06s  3.59% 60.48%      0.07s  4.19%  runtime.tryDeferToSpanScan
+     0.05s  2.99% 63.47%      0.05s  2.99%  runtime.typePointers.nextFast (inline)
+     0.03s  1.80% 65.27%      0.03s  1.80%  compress/flate.(*decompressor).moreBits
+     0.03s  1.80% 67.07%      0.08s  4.79%  runtime.scanblock
+     0.03s  1.80% 68.86%      0.07s  4.19%  runtime.typePointers.next
+     0.02s  1.20% 70.06%      0.02s  1.20%  compress/flate.(*dictDecoder).histSize (inline)
+     0.02s  1.20% 71.26%      0.02s  1.20%  internal/runtime/atomic.(*UnsafePointer).Load (inline)
+     0.02s  1.20% 72.46%      0.04s  2.40%  runtime.(*spanSet).reset
+     0.02s  1.20% 73.65%      0.02s  1.20%  runtime.(*unwinder).resolveInternal
+     0.02s  1.20% 74.85%      0.02s  1.20%  runtime.arenaIndex (inline)
+     0.02s  1.20% 76.05%      0.35s 20.96%  runtime.mallocgc
+     0.02s  1.20% 77.25%      0.02s  1.20%  runtime.pageIndexOf
+     0.02s  1.20% 78.44%      0.16s  9.58%  runtime.scanObject
+     0.02s  1.20% 79.64%      0.03s  1.80%  zeros3.(*repGTzreader).ReadByte
+     0.01s   0.6% 80.24%      0.01s   0.6%  bytes.(*Reader).ReadAt
+     0.01s   0.6% 80.84%      0.02s  1.20%  compress/flate.(*dictDecoder).tryWriteCopy (inline)
+     0.01s   0.6% 81.44%      0.01s   0.6%  compress/flate.(*dictDecoder).writeByte (inline)
+     0.01s   0.6% 82.04%      0.01s   0.6%  compress/flate.(*huffmanDecoder).init
+     0.01s   0.6% 82.63%      0.01s   0.6%  crypto/internal/boring/sig.StandardCrypto

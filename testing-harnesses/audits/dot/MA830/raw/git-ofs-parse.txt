@@ -1,0 +1,32 @@
+File: screen.test
+Build ID: 76caf0a4419ece6cb92b9c126b1e932d794ff3fb
+Type: cpu
+Time: 2026-12-09 23:03:43 EST
+Duration: 321.03ms, Total samples = 340ms (105.91%)
+Showing nodes accounting for 340ms, 100% of 340ms total
+Showing top 24 nodes out of 51
+      flat  flat%   sum%        cum   cum%
+     100ms 29.41% 29.41%      130ms 38.24%  compress/flate.(*decompressor).huffSym
+      70ms 20.59% 50.00%      240ms 70.59%  compress/flate.(*decompressor).huffmanBlock
+      30ms  8.82% 58.82%       40ms 11.76%  zeros3.(*repGTzreader).ReadByte
+      20ms  5.88% 64.71%       20ms  5.88%  crypto/sha1.blockSHANI
+      20ms  5.88% 70.59%       20ms  5.88%  runtime.memmove
+      10ms  2.94% 73.53%      260ms 76.47%  compress/flate.(*decompressor).Read
+      10ms  2.94% 76.47%       20ms  5.88%  compress/flate.(*decompressor).Reset
+      10ms  2.94% 79.41%       10ms  2.94%  compress/flate.(*decompressor).makeReader
+      10ms  2.94% 82.35%       10ms  2.94%  compress/flate.(*decompressor).moreBits
+      10ms  2.94% 85.29%       10ms  2.94%  compress/flate.(*decompressor).readHuffman
+      10ms  2.94% 88.24%       10ms  2.94%  compress/flate.(*dictDecoder).availWrite (inline)
+      10ms  2.94% 91.18%       20ms  5.88%  compress/flate.(*dictDecoder).tryWriteCopy (inline)
+      10ms  2.94% 94.12%       10ms  2.94%  internal/runtime/atomic.(*Uint32).Add (inline)
+      10ms  2.94% 97.06%       10ms  2.94%  runtime.findObject
+      10ms  2.94%   100%       10ms  2.94%  runtime.futex
+         0     0%   100%       10ms  2.94%  bytes.(*Reader).ReadAt
+         0     0%   100%      130ms 38.24%  compress/flate.(*decompressor).nextBlock
+         0     0%   100%       20ms  5.88%  crypto/sha1.(*digest).Write
+         0     0%   100%       20ms  5.88%  crypto/sha1.block
+         0     0%   100%      260ms 76.47%  io.(*LimitedReader).Read
+         0     0%   100%       10ms  2.94%  io.(*SectionReader).ReadAt
+         0     0%   100%      280ms 82.35%  io.Copy
+         0     0%   100%      280ms 82.35%  io.copyBuffer
+         0     0%   100%       10ms  2.94%  runtime.(*mheap).nextSpanForSweep

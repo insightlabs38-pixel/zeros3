@@ -1,0 +1,32 @@
+File: screen.test
+Build ID: 76caf0a4419ece6cb92b9c126b1e932d794ff3fb
+Type: cpu
+Time: 2026-12-09 23:03:46 EST
+Duration: 850.13ms, Total samples = 1.07s (125.86%)
+Showing nodes accounting for 1.01s, 94.39% of 1.07s total
+Showing top 24 nodes out of 116
+      flat  flat%   sum%        cum   cum%
+     0.39s 36.45% 36.45%      0.39s 36.45%  crypto/sha1.blockSHANI
+     0.11s 10.28% 46.73%      0.14s 13.08%  compress/flate.(*decompressor).huffSym
+     0.08s  7.48% 54.21%      0.08s  7.48%  runtime.memmove
+     0.05s  4.67% 58.88%      0.06s  5.61%  runtime.typePointers.next
+     0.04s  3.74% 62.62%      0.21s 19.63%  compress/flate.(*decompressor).huffmanBlock
+     0.04s  3.74% 66.36%      0.05s  4.67%  runtime.heapArenaOf (inline)
+     0.04s  3.74% 70.09%      0.04s  3.74%  runtime.osyield
+     0.04s  3.74% 73.83%      0.09s  8.41%  runtime.tryDeferToSpanScan
+     0.03s  2.80% 76.64%      0.03s  2.80%  zeros3.(*repGTzreader).ReadByte
+     0.02s  1.87% 78.50%      0.02s  1.87%  runtime.futex
+     0.02s  1.87% 80.37%      0.02s  1.87%  runtime.getGCMask (inline)
+     0.02s  1.87% 82.24%      0.04s  3.74%  runtime.scanblock
+     0.02s  1.87% 84.11%      0.02s  1.87%  runtime.typePointers.nextFast
+     0.01s  0.93% 85.05%      0.01s  0.93%  compress/flate.(*dictDecoder).availWrite (inline)
+     0.01s  0.93% 85.98%      0.01s  0.93%  compress/flate.(*dictDecoder).init
+     0.01s  0.93% 86.92%      0.01s  0.93%  compress/flate.(*dictDecoder).writeByte (inline)
+     0.01s  0.93% 87.85%      0.02s  1.87%  compress/flate.(*huffmanDecoder).init
+     0.01s  0.93% 88.79%      0.01s  0.93%  hash/adler32.update
+     0.01s  0.93% 89.72%      0.01s  0.93%  internal/runtime/maps.ctrlGroup.matchH2
+     0.01s  0.93% 90.65%      0.01s  0.93%  runtime.(*atomicHeadTailIndex).load
+     0.01s  0.93% 91.59%      0.01s  0.93%  runtime.(*gcBitsArena).tryAlloc
+     0.01s  0.93% 92.52%      0.01s  0.93%  runtime.arenaIndex (inline)
+     0.01s  0.93% 93.46%      0.01s  0.93%  runtime.bulkBarrierPreWrite
+     0.01s  0.93% 94.39%      0.01s  0.93%  runtime.gcStart

@@ -1,0 +1,75 @@
+=== RUN   TestMA831NativeSkipRangeGeometry
+=== RUN   TestMA831NativeSkipRangeGeometry/0
+    ma831_test.go:63: LAYOUT skips=0 segs=66 blocks=64 sparseRuns=0
+    ma831_test.go:71: LOOKUP skips=0 r=0 mode=0 cpu=121 wall=124 sum=12658598711
+    ma831_test.go:71: LOOKUP skips=0 r=0 mode=1 cpu=251 wall=251 sum=12658598711
+    ma831_test.go:71: LOOKUP skips=0 r=0 mode=2 cpu=123 wall=123 sum=12658598711
+    ma831_test.go:71: LOOKUP skips=0 r=1 mode=1 cpu=252 wall=252 sum=12658598711
+    ma831_test.go:71: LOOKUP skips=0 r=1 mode=2 cpu=120 wall=120 sum=12658598711
+    ma831_test.go:71: LOOKUP skips=0 r=1 mode=0 cpu=256 wall=255 sum=12658598711
+    ma831_test.go:71: LOOKUP skips=0 r=2 mode=2 cpu=123 wall=123 sum=12658598711
+    ma831_test.go:71: LOOKUP skips=0 r=2 mode=0 cpu=245 wall=245 sum=12658598711
+    ma831_test.go:71: LOOKUP skips=0 r=2 mode=1 cpu=175 wall=175 sum=12658598711
+    ma831_test.go:71: LOOKUP skips=0 r=3 mode=0 cpu=288 wall=288 sum=12658598711
+    ma831_test.go:71: LOOKUP skips=0 r=3 mode=1 cpu=254 wall=254 sum=12658598711
+    ma831_test.go:71: LOOKUP skips=0 r=3 mode=2 cpu=129 wall=128 sum=12658598711
+    ma831_test.go:71: LOOKUP skips=0 r=4 mode=1 cpu=397 wall=397 sum=12658598711
+    ma831_test.go:71: LOOKUP skips=0 r=4 mode=2 cpu=285 wall=292 sum=12658598711
+    ma831_test.go:71: LOOKUP skips=0 r=4 mode=0 cpu=300 wall=300 sum=12658598711
+    ma831_test.go:71: LOOKUP skips=0 r=5 mode=2 cpu=113 wall=113 sum=12658598711
+    ma831_test.go:71: LOOKUP skips=0 r=5 mode=0 cpu=253 wall=248 sum=12658598711
+    ma831_test.go:71: LOOKUP skips=0 r=5 mode=1 cpu=137 wall=137 sum=12658598711
+    ma831_test.go:71: LOOKUP skips=0 r=6 mode=0 cpu=1055 wall=512 sum=12658598711
+    ma831_test.go:71: LOOKUP skips=0 r=6 mode=1 cpu=242 wall=242 sum=12658598711
+    ma831_test.go:71: LOOKUP skips=0 r=6 mode=2 cpu=116 wall=116 sum=12658598711
+=== RUN   TestMA831NativeSkipRangeGeometry/16
+    ma831_test.go:63: LAYOUT skips=16 segs=82 blocks=64 sparseRuns=0
+    ma831_test.go:71: LOOKUP skips=16 r=0 mode=0 cpu=153 wall=155 sum=12732881174
+    ma831_test.go:71: LOOKUP skips=16 r=0 mode=1 cpu=335 wall=329 sum=12732881174
+    ma831_test.go:71: LOOKUP skips=16 r=0 mode=2 cpu=448 wall=207 sum=12732881174
+    ma831_test.go:71: LOOKUP skips=16 r=1 mode=1 cpu=286 wall=287 sum=12732881174
+    ma831_test.go:71: LOOKUP skips=16 r=1 mode=2 cpu=115 wall=116 sum=12732881174
+    ma831_test.go:71: LOOKUP skips=16 r=1 mode=0 cpu=275 wall=275 sum=12732881174
+    ma831_test.go:71: LOOKUP skips=16 r=2 mode=2 cpu=117 wall=117 sum=12732881174
+    ma831_test.go:71: LOOKUP skips=16 r=2 mode=0 cpu=253 wall=253 sum=12732881174
+    ma831_test.go:71: LOOKUP skips=16 r=2 mode=1 cpu=182 wall=182 sum=12732881174
+    ma831_test.go:71: LOOKUP skips=16 r=3 mode=0 cpu=429 wall=429 sum=12732881174
+    ma831_test.go:71: LOOKUP skips=16 r=3 mode=1 cpu=164 wall=164 sum=12732881174
+    ma831_test.go:71: LOOKUP skips=16 r=3 mode=2 cpu=210 wall=210 sum=12732881174
+    ma831_test.go:71: LOOKUP skips=16 r=4 mode=1 cpu=170 wall=169 sum=12732881174
+    ma831_test.go:71: LOOKUP skips=16 r=4 mode=2 cpu=208 wall=208 sum=12732881174
+    ma831_test.go:71: LOOKUP skips=16 r=4 mode=0 cpu=154 wall=154 sum=12732881174
+    ma831_test.go:71: LOOKUP skips=16 r=5 mode=2 cpu=208 wall=208 sum=12732881174
+    ma831_test.go:71: LOOKUP skips=16 r=5 mode=0 cpu=194 wall=194 sum=12732881174
+    ma831_test.go:71: LOOKUP skips=16 r=5 mode=1 cpu=312 wall=299 sum=12732881174
+    ma831_test.go:71: LOOKUP skips=16 r=6 mode=0 cpu=184 wall=183 sum=12732881174
+    ma831_test.go:71: LOOKUP skips=16 r=6 mode=1 cpu=313 wall=313 sum=12732881174
+    ma831_test.go:71: LOOKUP skips=16 r=6 mode=2 cpu=180 wall=180 sum=12732881174
+=== RUN   TestMA831NativeSkipRangeGeometry/3072
+    ma831_test.go:63: LAYOUT skips=3072 segs=3138 blocks=64 sparseRuns=1
+    ma831_test.go:71: LOOKUP skips=3072 r=0 mode=0 cpu=16241 wall=14891 sum=32559561967
+    ma831_test.go:71: LOOKUP skips=3072 r=0 mode=1 cpu=1002 wall=707 sum=32559561967
+    ma831_test.go:71: LOOKUP skips=3072 r=0 mode=2 cpu=101 wall=101 sum=32559561967
+    ma831_test.go:71: LOOKUP skips=3072 r=1 mode=1 cpu=862 wall=713 sum=32559561967
+    ma831_test.go:71: LOOKUP skips=3072 r=1 mode=2 cpu=92 wall=92 sum=32559561967
+    ma831_test.go:71: LOOKUP skips=3072 r=1 mode=0 cpu=16408 wall=15340 sum=32559561967
+    ma831_test.go:71: LOOKUP skips=3072 r=2 mode=2 cpu=348 wall=138 sum=32559561967
+    ma831_test.go:71: LOOKUP skips=3072 r=2 mode=0 cpu=17687 wall=16035 sum=32559561967
+    ma831_test.go:71: LOOKUP skips=3072 r=2 mode=1 cpu=1096 wall=769 sum=32559561967
+    ma831_test.go:71: LOOKUP skips=3072 r=3 mode=0 cpu=17137 wall=15579 sum=32559561967
+    ma831_test.go:71: LOOKUP skips=3072 r=3 mode=1 cpu=816 wall=680 sum=32559561967
+    ma831_test.go:71: LOOKUP skips=3072 r=3 mode=2 cpu=246 wall=106 sum=32559561967
+    ma831_test.go:71: LOOKUP skips=3072 r=4 mode=1 cpu=952 wall=721 sum=32559561967
+    ma831_test.go:71: LOOKUP skips=3072 r=4 mode=2 cpu=161 wall=160 sum=32559561967
+    ma831_test.go:71: LOOKUP skips=3072 r=4 mode=0 cpu=15846 wall=14743 sum=32559561967
+    ma831_test.go:71: LOOKUP skips=3072 r=5 mode=2 cpu=173 wall=174 sum=32559561967
+    ma831_test.go:71: LOOKUP skips=3072 r=5 mode=0 cpu=16295 wall=14942 sum=32559561967
+    ma831_test.go:71: LOOKUP skips=3072 r=5 mode=1 cpu=1136 wall=787 sum=32559561967
+    ma831_test.go:71: LOOKUP skips=3072 r=6 mode=0 cpu=16112 wall=15061 sum=32559561967
+    ma831_test.go:71: LOOKUP skips=3072 r=6 mode=1 cpu=911 wall=708 sum=32559561967
+    ma831_test.go:71: LOOKUP skips=3072 r=6 mode=2 cpu=187 wall=187 sum=32559561967
+--- PASS: TestMA831NativeSkipRangeGeometry (5.40s)
+    --- PASS: TestMA831NativeSkipRangeGeometry/0 (2.19s)
+    --- PASS: TestMA831NativeSkipRangeGeometry/16 (1.85s)
+    --- PASS: TestMA831NativeSkipRangeGeometry/3072 (1.35s)
+PASS

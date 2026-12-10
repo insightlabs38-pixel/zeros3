@@ -15,3 +15,5 @@ MA806 now carries the verified DF63 source stamp. Do not stack independently sta
 - [MA827](MA827/RESULT.md) qualifies the exact read-ahead cap only after MA818. Tests and CPU gate differ from the held original-base experiment, so keep it as a distinct optional add-on. [MA824](MA824/RESULT.md) records the post-stack effect.
 
 - [MA828](MA828/RESULT.md) is an independent retained restart-storage patch with exact split semantics and a separately recorded skip-heavy CPU question. Not part of MA818/827.
+
+- [MA831](MA831/RESULT.md) verified real legal skip-rich objects. Worst short lookup was ~1 μs in an enriched scenario, without evidence of material end-to-end impact. Keep simple MA828; do not add a sparse map now.
