@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"fmt"
 	"os"
+	"runtime"
 	"strconv"
 	"testing"
 )
@@ -80,4 +81,22 @@ func BenchmarkDF69Replay(b *testing.B) {
 		frames = sc.Frames
 	}
 	b.ReportMetric(float64(frames)*float64(b.N)/b.Elapsed().Seconds(), "frames/s")
+}
+
+// TestDF69OpenRetained reports the live heap held by one open store.
+func TestDF69OpenRetained(t *testing.T) {
+	dir := os.Getenv("ZEROS3_DF69_STORE")
+	if dir == "" {
+		t.Skip()
+	}
+	var before, after runtime.MemStats
+	runtime.GC()
+	runtime.ReadMemStats(&before)
+	s, err := openStore(dir, false, false)
+	mustOK(t, err)
+	runtime.GC()
+	runtime.ReadMemStats(&after)
+	t.Logf("retained %d bytes %d objects", after.HeapAlloc-before.HeapAlloc, after.HeapObjects-before.HeapObjects)
+	runtime.KeepAlive(s)
+	s.Close()
 }

@@ -17928,25 +17928,33 @@ func readJournalBinRoot(r *binaryManifestReader, in *strIntern, id, version, eta
 		r.err = errors.New("journalbin: invalid identity flags")
 		return digest
 	}
-	*id = string(nsAppendUUID(nil, header[1:17]))
+	// The UUID and an MD5 ETag share one allocation; the UUID text is
+	// formatted in a stack buffer.
+	var buf [36 + 2*16]byte
+	text := nsAppendUUID(buf[:0], header[1:17])
 	copy(digest[:], header[17:])
 	*size = int64(r.count(math.MaxInt))
-	*version = *id
+	var versionRaw []byte
 	if flags&journalBinVersion != 0 {
-		if raw := r.take(16); raw != nil {
-			*version = string(nsAppendUUID(nil, raw))
-		}
-		if *version == *id && r.err == nil {
+		versionRaw = r.take(16)
+		if bytes.Equal(versionRaw, header[1:17]) && r.err == nil {
 			r.err = errors.New("journalbin: redundant version UUID")
 		}
 	}
 	if flags&journalBinMD5 != 0 {
-		*etag = hex.EncodeToString(r.take(16))
+		s := string(hex.AppendEncode(text, r.take(16)))
+		*id, *etag = s[:36], s[36:]
 	} else {
+		*id = string(text)
 		*etag = r.text()
 		if _, ok := nsParseETag(*etag); ok {
 			r.err = errors.New("journalbin: noncanonical ETag")
 		}
+	}
+	*version = *id
+	if versionRaw != nil {
+		var v [36]byte
+		*version = string(nsAppendUUID(v[:0], versionRaw))
 	}
 	*contentType = in.get(r.textBytes())
 	return digest
