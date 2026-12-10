@@ -1,0 +1,2 @@
+# MA950: qualify bounded Git pump scratch independently
+Only reuse the private copy buffer already needed to pump one verified flate stream. Bound to the same size as ordinary io.Copy (min requested limit, 32 KiB; at least one byte). No io.Discard specialization, inflater Reset, parser read window, feature or I/O cap change. Recheck each exact length, CRC, Adler, trailer and object identity on pinned fixture and concurrent reader controls. The allocation experiment measured incremental value above MA939; independently qualified patch is not a claim of combined timing.

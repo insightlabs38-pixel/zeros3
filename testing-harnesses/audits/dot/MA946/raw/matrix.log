@@ -1,0 +1,19 @@
+=== RUN   TestMA946ZipCacheAccounting
+=== RUN   TestMA946ZipCacheAccounting/small-mixed
+    ma946_test.go:111: MA946 name=small-mixed cap=2097152 admit=true charge=1267 reportedCache=1859 tableSize=1368 tableCapacity=1408 roster=560 unitBytes=995 unitHeaders=96 retainedLB=2064 deflated=1
+    ma946_test.go:111: MA946 name=small-mixed cap=8388608 admit=true charge=1267 reportedCache=1859 tableSize=1368 tableCapacity=1408 roster=560 unitBytes=995 unitHeaders=96 retainedLB=2064 deflated=1
+    ma946_test.go:111: MA946 name=small-mixed cap=100663296 admit=true charge=1267 reportedCache=1859 tableSize=1368 tableCapacity=1408 roster=560 unitBytes=995 unitHeaders=96 retainedLB=2064 deflated=1
+=== RUN   TestMA946ZipCacheAccounting/entry-fanout
+    ma946_test.go:111: MA946 name=entry-fanout cap=2097152 admit=true charge=72975 reportedCache=73863 tableSize=95040 tableCapacity=114688 roster=28784 unitBytes=67765 unitHeaders=5136 retainedLB=148608 deflated=113
+    ma946_test.go:111: MA946 name=entry-fanout cap=8388608 admit=true charge=72975 reportedCache=73863 tableSize=95040 tableCapacity=114688 roster=28784 unitBytes=67765 unitHeaders=5136 retainedLB=148608 deflated=113
+    ma946_test.go:111: MA946 name=entry-fanout cap=100663296 admit=true charge=72975 reportedCache=73863 tableSize=95040 tableCapacity=114688 roster=28784 unitBytes=67765 unitHeaders=5136 retainedLB=148608 deflated=113
+=== RUN   TestMA946ZipCacheAccounting/wide-deflate
+    ma946_test.go:111: MA946 name=wide-deflate cap=2097152 admit=true charge=6678 reportedCache=7562 tableSize=97297 tableCapacity=122880 roster=560 unitBytes=91252 unitHeaders=4080 retainedLB=127520 deflated=1
+    ma946_test.go:111: MA946 name=wide-deflate cap=8388608 admit=true charge=6678 reportedCache=7562 tableSize=97297 tableCapacity=122880 roster=560 unitBytes=91252 unitHeaders=4080 retainedLB=127520 deflated=1
+    ma946_test.go:111: MA946 name=wide-deflate cap=100663296 admit=true charge=6678 reportedCache=7562 tableSize=97297 tableCapacity=122880 roster=560 unitBytes=91252 unitHeaders=4080 retainedLB=127520 deflated=1
+--- PASS: TestMA946ZipCacheAccounting (3.35s)
+    --- PASS: TestMA946ZipCacheAccounting/small-mixed (0.08s)
+    --- PASS: TestMA946ZipCacheAccounting/entry-fanout (1.72s)
+    --- PASS: TestMA946ZipCacheAccounting/wide-deflate (1.55s)
+PASS
+ok  	zeros3	3.360s

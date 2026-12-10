@@ -1,0 +1,98 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -72798,6 +72798,62 @@
+ 	return repGTLimits{MaxObjects: 1 << 18, MaxObjectSize: 64 << 20, MaxInflated: 512 << 20, MaxDeltaDepth: 64, MaxDeltaOut: 512 << 20, MaxPack: repMaxInspect}
+ }
+ 
++const repGitPageSize = 32 << 10
++
++type repGitPage struct {
++	start int64
++	b     []byte
++	valid bool
++}
++type repGitParseReader struct {
++	r     *manifestReaderAt
++	size  int64
++	pages [2]repGitPage
++	next  int
++}
++
++func (r *repGitParseReader) ReadAt(dst []byte, off int64) (int, error) {
++	if r.r.s.rep.stopping.Load() {
++		return 0, errRepBuildStopped
++	}
++	if off < 0 || len(dst) == 0 || len(dst) > repGitPageSize/2 || off >= r.size || int64(len(dst)) > r.size-off {
++		return r.r.ReadAt(dst, off)
++	}
++	copied := 0
++	for copied < len(dst) {
++		start := off & ^int64(repGitPageSize-1)
++		slot := -1
++		for i := range r.pages {
++			if r.pages[i].valid && r.pages[i].start == start {
++				slot = i
++				break
++			}
++		}
++		if slot == -1 {
++			slot = r.next
++			page := &r.pages[slot]
++			if page.b == nil {
++				page.b = make([]byte, repGitPageSize)
++			}
++			page.b = page.b[:min(r.size-start, repGitPageSize)]
++			n, err := r.r.ReadAt(page.b, start)
++			if n != len(page.b) {
++				page.valid = false
++				if err == nil {
++					err = io.ErrUnexpectedEOF
++				}
++				return copied, err
++			}
++			page.start, page.valid = start, true
++		}
++		r.next = (slot + 1) % len(r.pages)
++		n := copy(dst[copied:], r.pages[slot].b[off-start:])
++		off += int64(n)
++		copied += n
++	}
++	return copied, nil
++}
++
+ func (b *repBuilder) encodeGit(src io.ReaderAt, size int64) (*repObject, error) {
+ 	var magic [4]byte
+ 	if err := repReadFullAt(src, magic[:], 0); err != nil {
+@@ -72807,11 +72863,22 @@
+ 	if bytes.Equal(magic[:], []byte{0xff, 't', 'O', 'c'}) {
+ 		return b.encodeGitIdx(input, size)
+ 	}
++	parseInput := io.ReaderAt(input)
++	windowed := false
++	if m, ok := src.(*manifestReaderAt); ok && size >= 4<<20 {
++		parseInput = repGitBudgetSource{src: &repGitParseReader{r: m, size: size}, budget: &b.budget}
++		windowed = true
++	}
+ 	var pack *repGTPack
+ 	var err error
+ 	for _, algo := range []repGTAlgo{repGTSHA1, repGTSHA256} {
+-		pack, err = repGTParsePackAt(input, size, algo, repGitLimits())
++		pack, err = repGTParsePackAt(parseInput, size, algo, repGitLimits())
+ 		if err == nil {
++			// Only the structural parse has monotone enough reads for this window.
++			// Keep the ordinary input and budget for subsequent random resolution.
++			if windowed {
++				pack.src = io.NewSectionReader(input, 0, size)
++			}
+ 			var decoded int64
+ 			for _, entry := range pack.Entries {
+ 				decoded += entry.Size
+@@ -102757,7 +102824,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "69b33a4fc39cf78927640b758087524f234df64bbb3d93fadf8280702dd41453"
++const rgProducerSource = "2adc363d8bfabb818b2acd89bb797abd63b617e5bfe3836404b79ff9cb80008f"
+ 
+ // END rgProducerSource
+ 

@@ -1,0 +1,12 @@
+curl-2-ordinary reported parse calls/bytes 19863 48656523 base combined alloc 97192368
+1 {'backingParse': 1.0, 'backingParseBytes': 1.0, 'parseCPU': 0.879, 'parseWall': 0.915, 'backingResolve': 1.0, 'backingResolveBytes': 1.0, 'resolveCPU': 0.782, 'resolveWall': 0.785, 'B': 0.656, 'N': 0.92}
+2 {'backingParse': 1.0, 'backingParseBytes': 1.0, 'parseCPU': 0.957, 'parseWall': 0.961, 'backingResolve': 1.0, 'backingResolveBytes': 1.0, 'resolveCPU': 1.095, 'resolveWall': 1.059, 'B': 0.993, 'N': 0.92}
+3 {'backingParse': 1.0, 'backingParseBytes': 1.0, 'parseCPU': 0.914, 'parseWall': 1.008, 'backingResolve': 1.0, 'backingResolveBytes': 1.0, 'resolveCPU': 0.796, 'resolveWall': 0.804, 'B': 0.648, 'N': 0.841}
+jq-2-ordinary reported parse calls/bytes 1559 5043872 base combined alloc 13451168
+1 {'backingParse': 1.0, 'backingParseBytes': 1.0, 'parseCPU': 0.89, 'parseWall': 0.886, 'backingResolve': 1.0, 'backingResolveBytes': 1.0, 'resolveCPU': 0.902, 'resolveWall': 0.937, 'B': 0.743, 'N': 0.928}
+2 {'backingParse': 1.0, 'backingParseBytes': 1.0, 'parseCPU': 0.993, 'parseWall': 0.999, 'backingResolve': 1.0, 'backingResolveBytes': 1.0, 'resolveCPU': 0.914, 'resolveWall': 0.927, 'B': 0.997, 'N': 0.928}
+3 {'backingParse': 1.0, 'backingParseBytes': 1.0, 'parseCPU': 0.898, 'parseWall': 0.914, 'backingResolve': 1.0, 'backingResolveBytes': 1.0, 'resolveCPU': 1.001, 'resolveWall': 1.111, 'B': 0.744, 'N': 0.856}
+nginx-2-ordinary reported parse calls/bytes 1818 5393807 base combined alloc 26590968
+1 {'backingParse': 1.0, 'backingParseBytes': 1.0, 'parseCPU': 0.778, 'parseWall': 0.852, 'backingResolve': 1.0, 'backingResolveBytes': 1.0, 'resolveCPU': 0.946, 'resolveWall': 0.95, 'B': 0.665, 'N': 0.934}
+2 {'backingParse': 1.0, 'backingParseBytes': 1.0, 'parseCPU': 0.998, 'parseWall': 0.98, 'backingResolve': 1.0, 'backingResolveBytes': 1.0, 'resolveCPU': 0.983, 'resolveWall': 0.996, 'B': 0.998, 'N': 0.934}
+3 {'backingParse': 1.0, 'backingParseBytes': 1.0, 'parseCPU': 0.844, 'parseWall': 0.892, 'backingResolve': 1.0, 'backingResolveBytes': 1.0, 'resolveCPU': 0.964, 'resolveWall': 0.933, 'B': 0.664, 'N': 0.868}
