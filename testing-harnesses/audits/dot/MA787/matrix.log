@@ -1,0 +1,66 @@
+=== RUN   TestMA787NativeTablePayload
+=== RUN   TestMA787NativeTablePayload/lz4
+    ma787_test.go:78: FIXTURE shape=lz4 rows=600 lz4_blocks=74 bytes=51702
+    ma787_test.go:95: MA787 shape=lz4 cp=false r=0 mode=0 cpu=23260 wall=15337 B=24368984 N=52480
+    ma787_test.go:95: MA787 shape=lz4 cp=false r=0 mode=1 cpu=8720 wall=7069 B=5938704 N=31602
+    ma787_test.go:95: MA787 shape=lz4 cp=false r=1 mode=1 cpu=8110 wall=6788 B=5938560 N=31601
+    ma787_test.go:95: MA787 shape=lz4 cp=false r=1 mode=0 cpu=19411 wall=14068 B=24369456 N=52488
+    ma787_test.go:95: MA787 shape=lz4 cp=false r=2 mode=0 cpu=16643 wall=12146 B=24367920 N=52467
+    ma787_test.go:95: MA787 shape=lz4 cp=false r=2 mode=1 cpu=8425 wall=7133 B=5939160 N=31607
+    ma787_test.go:95: MA787 shape=lz4 cp=false r=3 mode=1 cpu=8773 wall=7288 B=5938360 N=31598
+    ma787_test.go:95: MA787 shape=lz4 cp=false r=3 mode=0 cpu=20506 wall=14084 B=24368408 N=52474
+    ma787_test.go:95: MA787 shape=lz4 cp=false r=4 mode=0 cpu=18440 wall=13203 B=24368736 N=52479
+    ma787_test.go:95: MA787 shape=lz4 cp=false r=4 mode=1 cpu=7503 wall=6498 B=5938112 N=31595
+    ma787_test.go:95: MA787 shape=lz4 cp=false r=5 mode=1 cpu=8111 wall=6975 B=5938344 N=31598
+    ma787_test.go:95: MA787 shape=lz4 cp=false r=5 mode=0 cpu=17698 wall=12997 B=24368752 N=52478
+    ma787_test.go:95: MA787 shape=lz4 cp=false r=6 mode=0 cpu=20095 wall=15032 B=24369440 N=52488
+    ma787_test.go:95: MA787 shape=lz4 cp=false r=6 mode=1 cpu=8770 wall=7561 B=5938704 N=31602
+    ma787_test.go:95: MA787 shape=lz4 cp=false r=7 mode=1 cpu=8232 wall=7118 B=5938000 N=31594
+    ma787_test.go:95: MA787 shape=lz4 cp=false r=7 mode=0 cpu=17167 wall=13068 B=24367344 N=52462
+    ma787_test.go:95: MA787 shape=lz4 cp=false r=8 mode=0 cpu=17507 wall=12888 B=24368048 N=52470
+    ma787_test.go:95: MA787 shape=lz4 cp=false r=8 mode=1 cpu=8557 wall=7179 B=5938344 N=31598
+=== RUN   TestMA787NativeTablePayload/lz4hc
+    ma787_test.go:78: FIXTURE shape=lz4hc rows=600 lz4_blocks=75 bytes=49592
+    ma787_test.go:95: MA787 shape=lz4hc cp=false r=0 mode=0 cpu=21369 wall=15879 B=26557776 N=53425
+    ma787_test.go:95: MA787 shape=lz4hc cp=false r=0 mode=1 cpu=8757 wall=7619 B=5935408 N=31945
+    ma787_test.go:95: MA787 shape=lz4hc cp=false r=1 mode=1 cpu=8343 wall=7227 B=5934800 N=31937
+    ma787_test.go:95: MA787 shape=lz4hc cp=false r=1 mode=0 cpu=20304 wall=15099 B=26559048 N=53441
+    ma787_test.go:95: MA787 shape=lz4hc cp=false r=2 mode=0 cpu=19242 wall=13924 B=26556664 N=53416
+    ma787_test.go:95: MA787 shape=lz4hc cp=false r=2 mode=1 cpu=8936 wall=7803 B=5934808 N=31938
+    ma787_test.go:95: MA787 shape=lz4hc cp=false r=3 mode=1 cpu=8714 wall=7438 B=5935200 N=31944
+    ma787_test.go:95: MA787 shape=lz4hc cp=false r=3 mode=0 cpu=19006 wall=13982 B=26557056 N=53421
+    ma787_test.go:95: MA787 shape=lz4hc cp=false r=4 mode=0 cpu=20254 wall=14599 B=26557040 N=53421
+    ma787_test.go:95: MA787 shape=lz4hc cp=false r=4 mode=1 cpu=8734 wall=7613 B=5934808 N=31938
+    ma787_test.go:95: MA787 shape=lz4hc cp=false r=5 mode=1 cpu=8027 wall=6806 B=5934808 N=31938
+    ma787_test.go:95: MA787 shape=lz4hc cp=false r=5 mode=0 cpu=20168 wall=14506 B=26557056 N=53421
+    ma787_test.go:95: MA787 shape=lz4hc cp=false r=6 mode=0 cpu=20641 wall=14694 B=26557368 N=53424
+    ma787_test.go:95: MA787 shape=lz4hc cp=false r=6 mode=1 cpu=8943 wall=7579 B=5935152 N=31942
+    ma787_test.go:95: MA787 shape=lz4hc cp=false r=7 mode=1 cpu=8881 wall=7799 B=5935152 N=31942
+    ma787_test.go:95: MA787 shape=lz4hc cp=false r=7 mode=0 cpu=21307 wall=15405 B=26558040 N=53432
+    ma787_test.go:95: MA787 shape=lz4hc cp=false r=8 mode=0 cpu=19400 wall=14424 B=26556944 N=53418
+    ma787_test.go:95: MA787 shape=lz4hc cp=false r=8 mode=1 cpu=8006 wall=6937 B=5934480 N=31934
+=== RUN   TestMA787NativeTablePayload/zstd
+    ma787_test.go:78: FIXTURE shape=zstd rows=31 lz4_blocks=0 bytes=6059
+    ma787_test.go:95: MA787 shape=zstd cp=false r=0 mode=0 cpu=302558 wall=183712 B=663749416 N=70039
+    ma787_test.go:95: MA787 shape=zstd cp=false r=0 mode=1 cpu=326910 wall=195978 B=663736712 N=70048
+    ma787_test.go:95: MA787 shape=zstd cp=false r=1 mode=1 cpu=283098 wall=174408 B=663736144 N=70038
+    ma787_test.go:95: MA787 shape=zstd cp=false r=1 mode=0 cpu=296577 wall=179190 B=663735984 N=70039
+    ma787_test.go:95: MA787 shape=zstd cp=false r=2 mode=0 cpu=307671 wall=183533 B=663736640 N=70045
+    ma787_test.go:95: MA787 shape=zstd cp=false r=2 mode=1 cpu=407428 wall=246513 B=663736336 N=70045
+    ma787_test.go:95: MA787 shape=zstd cp=false r=3 mode=1 cpu=1026755 wall=736605 B=663736832 N=70050
+    ma787_test.go:95: MA787 shape=zstd cp=false r=3 mode=0 cpu=338845 wall=214147 B=663735912 N=70036
+    ma787_test.go:95: MA787 shape=zstd cp=false r=4 mode=0 cpu=348913 wall=203206 B=663736200 N=70042
+    ma787_test.go:95: MA787 shape=zstd cp=false r=4 mode=1 cpu=283830 wall=175196 B=663737248 N=70049
+    ma787_test.go:95: MA787 shape=zstd cp=false r=5 mode=1 cpu=293204 wall=180222 B=663735800 N=70036
+    ma787_test.go:95: MA787 shape=zstd cp=false r=5 mode=0 cpu=304272 wall=191639 B=663736584 N=70048
+    ma787_test.go:95: MA787 shape=zstd cp=false r=6 mode=0 cpu=288264 wall=173473 B=663736344 N=70040
+    ma787_test.go:95: MA787 shape=zstd cp=false r=6 mode=1 cpu=301130 wall=182337 B=663736344 N=70043
+    ma787_test.go:95: MA787 shape=zstd cp=false r=7 mode=1 cpu=283356 wall=176336 B=663737704 N=70057
+    ma787_test.go:95: MA787 shape=zstd cp=false r=7 mode=0 cpu=394904 wall=245159 B=663735752 N=70036
+    ma787_test.go:95: MA787 shape=zstd cp=false r=8 mode=0 cpu=708651 wall=486095 B=663737576 N=70056
+    ma787_test.go:95: MA787 shape=zstd cp=false r=8 mode=1 cpu=376587 wall=228616 B=663736104 N=70043
+--- PASS: TestMA787NativeTablePayload (4.82s)
+    --- PASS: TestMA787NativeTablePayload/lz4 (0.20s)
+    --- PASS: TestMA787NativeTablePayload/lz4hc (0.23s)
+    --- PASS: TestMA787NativeTablePayload/zstd (4.39s)
+PASS
