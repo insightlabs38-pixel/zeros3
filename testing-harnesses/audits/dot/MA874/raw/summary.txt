@@ -1,0 +1,6 @@
+rocksdb_lz4hc_small range blocks 75 plain 0 ratio CPU/wall/B/N 0.945 0.959 0.966 1.0 CPU wins 6
+rocksdb_lz4hc_small whole blocks 75 plain 0 ratio CPU/wall/B/N 0.997 0.967 1.0 1.0 CPU wins 5
+wide_plain range blocks 8192 plain 162 ratio CPU/wall/B/N 1.039 1.027 1.003 0.993 CPU wins 4
+wide_plain whole blocks 8192 plain 8192 ratio CPU/wall/B/N 1.051 1.038 1.0 1.0 CPU wins 4
+wide_snappy range blocks 8192 plain 0 ratio CPU/wall/B/N 1.029 1.028 1.0 1.0 CPU wins 3
+wide_snappy whole blocks 8192 plain 0 ratio CPU/wall/B/N 0.987 1.009 1.0 1.0 CPU wins 5

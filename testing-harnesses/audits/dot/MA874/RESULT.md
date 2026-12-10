@@ -1,0 +1,4 @@
+# MA874: no evidence to borrow the reconstructed uncompressed block
+The owned-buffer-only variant retained exact response bytes, checked lengths and the existing read routes. At zero extra copy the whole plain test hit the intended path for all 8,192 blocks; the short read panel hit it for 162 block rebuilds per arm. Both Snappy and LZ4HC were negative routes. 108 scored native arms (54 × 32 ranges, 54 whole SHA receipts) validated output and normal route counts. No bytes from shared CAS components were modified.
+
+Whole plain candidate CPU/wall were 1.051×/1.038× with essentially identical allocations, 4/9 paired CPU wins. Range plain ratios were 1.039× CPU and 1.003× allocation. These do not imply that the underlying copy is always costly or that the variant truly regresses production by 5%; they do show no benefit under the native measured workload. Hold the incumbent. The private uncompressed scratch alternative is not part of MA877 or MA870.
