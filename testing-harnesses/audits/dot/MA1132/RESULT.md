@@ -1,0 +1,5 @@
+# MA1132: clean composition of root charge and live-incarnation FIFO
+
+The [standalone combined patch](scoped-root-charge-and-fifo.patch) applies with zero fuzz to bare DF67/68 at `12935983542a73d42cc53c696f36db25150b46e1` (engine blob `69fe59f69f83f946e624d04e9aa0627115785280`). This is an **alternative** to separately layering MA1130 and MA29/MA1131, not a third add-on. Keeps the narrowed charge guard and the queue's generation matching; root wire format and signature checks are unchanged. Strict producer identity and zero-fuzz byte-identical reconstruction passed.
+
+Normal and race each read eight exact signed ranges after an actual atomic root replacement and verified the scratch store without fallback. At a 37,200 B diagnostic pressure cap, four priced roots plus surviving wrappers charged 37,008 B. The latest incarnation stayed cached; the oldest other root was evicted. This validates interaction, not performance at that artificially small cap. The separate MA1129 workload supplies the 4 MiB evidence. No default or development branch changed. MA1133 standalone builds are a separate pending receipt.
