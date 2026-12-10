@@ -1,0 +1,4 @@
+# MA728: Singleton replay iterator, positive but held
+- Exact diff on empty/seek/tombstone/owned scratch passed. Native pages matched independently enumerated keys on real ZeroS3 and Go names and a short-name control. Timeout not reached.
+- Seven alternating triples on DF62. Replay fast/scalar median CPU page 1 / page 20: Go 0.866 / 0.956; ZeroS3 0.856 / 0.915; short 0.901 / 0.838. Exact replay full object snapshots 0.819 CPU and 0.780 wall (7/7 each). Listing allocation bytes essentially unchanged; the snapshot row does not measure alloc.
+- Frozen checkpoint guard missed: ZeroS3 page 20 1.052, short page 20 1.086; the fast path is ineligible there, but its flag/shape can affect timing and noise is broad. Do not publish a release patch from this run. Confirm checkpoint first, then compare against MA726 rather than presuming additive gains.
