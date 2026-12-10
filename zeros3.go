@@ -14368,7 +14368,10 @@ const (
 	hookTxnRedone          = "txn-redone"
 )
 
-var errSegClosed = errors.New("segments: store is closed")
+var (
+	errSegClosed = errors.New("segments: store is closed")
+	errSegLead   = errors.New("segments: lead the next batch") // never returned
+)
 
 // segRecord is one record to append: a chunk or a manifest, named by the
 // SHA-256 of data.
@@ -14380,8 +14383,9 @@ type segRecord struct {
 
 type segReq struct {
 	recs []segRecord
+	// done receives exactly one value: the batch's result, or errSegLead when
+	// the request reaches the head of the queue and must lead a batch itself.
 	done chan error
-	lead chan struct{}
 	// rotate, when set, makes the request a rotation (section 4d, DF37): run
 	// alone under batch leadership, it retires the active segment when the
 	// predicate accepts its entries and size; the caller then seals it.
@@ -14441,6 +14445,8 @@ type segMgr struct {
 	mu      sync.Mutex
 	cond    *sync.Cond
 	queue   []*segReq
+	batch   []*segReq             // the leader's batch storage
+	pend    map[[32]byte]struct{} // the leader's in-batch digest set
 	leading bool
 	paused  bool
 	closed  bool
@@ -14548,7 +14554,7 @@ func (m *segMgr) commit(recs []segRecord) error {
 	if len(recs) == 0 {
 		return nil
 	}
-	r := &segReq{recs: recs, done: make(chan error, 1), lead: make(chan struct{}, 1)}
+	r := &segReq{recs: recs, done: make(chan error, 1)}
 	m.mu.Lock()
 	for (m.paused || len(m.queue) >= segMaxQueue) && !m.closed {
 		m.cond.Wait()
@@ -14560,10 +14566,8 @@ func (m *segMgr) commit(recs []segRecord) error {
 	m.queue = append(m.queue, r)
 	if m.leading {
 		m.mu.Unlock()
-		select {
-		case err := <-r.done:
+		if err := <-r.done; err != errSegLead {
 			return err
-		case <-r.lead:
 		}
 	} else {
 		m.leading = true
@@ -14595,8 +14599,12 @@ func (m *segMgr) lead(self *segReq) (err error) {
 		bytes += b
 		n++
 	}
-	batch := append([]*segReq(nil), m.queue[:n]...)
-	m.queue = append(m.queue[:0:0], m.queue[n:]...)
+	// Only the leader uses the batch storage, and it is done with it before it
+	// hands leadership on.
+	batch := append(m.batch[:0], m.queue[:n]...)
+	m.batch = batch
+	clear(m.queue[copy(m.queue, m.queue[n:]):])
+	m.queue = m.queue[:len(m.queue)-n]
 	m.cond.Broadcast()
 	m.mu.Unlock()
 	defer func() {
@@ -14610,11 +14618,12 @@ func (m *segMgr) lead(self *segReq) (err error) {
 				b.done <- err
 			}
 		}
+		clear(batch)
 		m.mu.Lock()
 		if len(m.queue) > 0 {
 			next := m.queue[0]
 			m.mu.Unlock()
-			next.lead <- struct{}{}
+			next.done <- errSegLead
 		} else {
 			m.leading = false
 			m.cond.Broadcast()
@@ -14640,7 +14649,7 @@ func (m *segMgr) rotate(accept func(seq uint64, entries []packEntry, size int64)
 	if m.readOnly {
 		return 0, nil
 	}
-	r := &segReq{rotate: accept, done: make(chan error, 1), lead: make(chan struct{}, 1)}
+	r := &segReq{rotate: accept, done: make(chan error, 1)}
 	m.mu.Lock()
 	for (m.paused || len(m.queue) >= segMaxQueue) && !m.closed {
 		m.cond.Wait()
@@ -14653,9 +14662,7 @@ func (m *segMgr) rotate(accept func(seq uint64, entries []packEntry, size int64)
 	var err error
 	if m.leading {
 		m.mu.Unlock()
-		select {
-		case err = <-r.done:
-		case <-r.lead:
+		if err = <-r.done; err == errSegLead {
 			err = m.lead(r)
 		}
 	} else {
@@ -14777,10 +14784,18 @@ func (m *segMgr) runBatch(batch []*segReq) error {
 	}
 	buf := m.getBuf(int(est))
 	defer func() { m.putBuf(buf) }()
-	var placed []packEntry
 	var pend map[[32]byte]struct{}
 	if len(batch) > 1 || len(batch[0].recs) > 1 {
-		pend = make(map[[32]byte]struct{}, 8)
+		if m.pend == nil {
+			m.pend = make(map[[32]byte]struct{}, 64)
+		}
+		pend = m.pend
+		defer func() {
+			if len(pend) > 1024 {
+				m.pend = nil // do not keep (and clear) a set grown by one huge batch
+			}
+			clear(pend)
+		}()
 	}
 	// One interleaved locator pass over the batch's digests (F3-LOC-07).
 	var sumBuf [64][32]byte
@@ -14791,6 +14806,7 @@ func (m *segMgr) runBatch(batch []*segReq) error {
 			sums = append(sums, rec.sum)
 		}
 	}
+	seg.entries = slices.Grow(seg.entries, len(sums))
 	held := heldBuf[:0]
 	if len(sums) > len(heldBuf) {
 		held = make([]*locRec, len(sums))
@@ -14798,6 +14814,9 @@ func (m *segMgr) runBatch(batch []*segReq) error {
 		held = heldBuf[:len(sums)]
 	}
 	m.s.packSnap().bestMany(sums, held)
+	// placed is staged in the segment's spare capacity: seg.entries covers it
+	// only once the batch is durable.
+	placed := seg.entries[len(seg.entries):]
 	off := uint64(seg.size)
 	i := -1
 	for _, r := range batch {
@@ -14857,7 +14876,7 @@ func (m *segMgr) runBatch(batch []*segReq) error {
 	}
 	fireTestHook(hookSegAfterSync)
 	seg.size += int64(len(buf))
-	seg.entries = append(seg.entries, placed...)
+	seg.entries = seg.entries[:len(seg.entries)+len(placed)]
 	if err := m.s.segPublish(seg, placed); err != nil {
 		return m.failActive(seg, err)
 	}
@@ -15466,15 +15485,32 @@ func scanSegmentFile(path string) (segScan, error) {
 		return sc, nil
 	}
 	sc.valid = packHeaderSize
-	r := newSectionReader(f, packHeaderSize, sc.size-packHeaderSize, 1<<20)
-	payload := make([]byte, min(maxPackedChunkBytes, sc.size)) // a record is never larger than the file
-	seen := map[[32]byte]struct{}{}
 	rh := packRecHdr(sc.v2)
-	var hb [packRecordHeaderSize]byte
-	for {
-		if _, err := io.ReadFull(r, hb[:rh]); err != nil {
-			break
+	// Records are parsed and hashed in place from file reads of up to 512 KiB,
+	// which hold a record header and the largest payload.
+	bp := getClassBuf(int(min(sc.size, 2*cdcMaxChunkSize)))
+	defer putClassBuf(bp)
+	buf := *bp
+	lo, hi, pos := 0, 0, int64(packHeaderSize) // buf[lo:hi] holds the file bytes [sc.valid,pos)
+	fill := func(need int) bool {
+		if hi-lo >= need {
+			return true
 		}
+		if need > len(buf) {
+			return false
+		}
+		hi, lo = copy(buf, buf[lo:hi]), 0
+		for hi < need && pos < sc.size {
+			n, err := f.ReadAt(buf[hi:min(int64(len(buf)), int64(hi)+sc.size-pos)], pos)
+			hi, pos = hi+n, pos+int64(n)
+			if err != nil {
+				break
+			}
+		}
+		return hi-lo >= need
+	}
+	for fill(int(rh)) {
+		hb := buf[lo : lo+int(rh)]
 		e := packEntry{v2: sc.v2}
 		if sc.v2 {
 			e.logical, e.stored, e.codec = getU24(hb[8:11]), getU24(hb[11:14]), hb[14]
@@ -15489,14 +15525,11 @@ func scanSegmentFile(path string) (segScan, error) {
 		if e.codec != packCodecRaw || e.logical != e.stored || e.logical > maxPackedChunkBytes {
 			break
 		}
-		if int64(e.stored) > sc.size-sc.valid-rh {
+		if int64(e.stored) > sc.size-sc.valid-rh || !fill(int(rh)+int(e.stored)) {
 			break
 		}
-		buf := payload[:e.stored]
-		if _, err := io.ReadFull(r, buf); err != nil {
-			break
-		}
-		sum := sha256.Sum256(buf)
+		hb = buf[lo : lo+int(rh)]
+		sum := sha256.Sum256(buf[lo+int(rh) : lo+int(rh)+int(e.stored)])
 		if sc.v2 {
 			e.sha = sum
 		}
@@ -15505,16 +15538,30 @@ func scanSegmentFile(path string) (segScan, error) {
 		}
 		var want [packRecordHeaderSize]byte
 		putPackRecordHeader(want[:], e)
-		if hb != want {
+		if !bytes.Equal(hb, want[:rh]) {
 			break // a reserved byte or (format 2) the digest anchor disagrees
 		}
-		if _, dup := seen[e.sha]; dup {
-			break // a pack index cannot repeat a digest; the writer never emits one
-		}
-		seen[e.sha] = struct{}{}
 		e.off = uint64(sc.valid) + uint64(rh)
 		sc.entries = append(sc.entries, e)
 		sc.valid += rh + int64(e.stored)
+		lo += int(rh) + int(e.stored)
+	}
+	// A pack index cannot repeat a digest and the writer never emits one: a
+	// repeated digest ends the valid prefix like any other invalid record.
+	var set packDigestSet
+	set.reset(uint64(len(sc.entries)))
+	for i := range sc.entries {
+		set.add(&sc.entries[i].sha)
+	}
+	if set.hits > 0 {
+		seen := make(map[[32]byte]struct{}, len(sc.entries))
+		for i, e := range sc.entries {
+			if _, dup := seen[e.sha]; dup {
+				sc.entries, sc.valid = sc.entries[:i], int64(e.off)-rh
+				break
+			}
+			seen[e.sha] = struct{}{}
+		}
 	}
 	return sc, nil
 }
@@ -15777,9 +15824,12 @@ func checkOpenSegment(path string, deep bool) error {
 // in one group commit (commitWith). A body larger than segSinkMaxBytes is an
 // error (the declared size was a lie).
 type segSink struct {
-	s     *Store
-	recs  []segRecord
+	s    *Store
+	recs []segRecord
+	// seen indexes the pending digests once there are more than a few; below
+	// that recs is searched.
 	seen  map[[32]byte]struct{}
+	small [2]segRecord // recs of a one-chunk object and its manifest
 	bytes int
 	// own, when set, is the owned chunker whose views Put receives: they are
 	// kept, not copied, and its buffers go back to the pool once the last
@@ -15788,11 +15838,26 @@ type segSink struct {
 }
 
 func (s *Store) newSegSink() *segSink {
-	return &segSink{s: s, seen: map[[32]byte]struct{}{}}
+	k := &segSink{s: s}
+	k.recs = k.small[:0]
+	return k
+}
+
+func (k *segSink) pending(sum [32]byte) bool {
+	if k.seen != nil {
+		_, ok := k.seen[sum]
+		return ok
+	}
+	for i := range k.recs {
+		if k.recs[i].sum == sum {
+			return true
+		}
+	}
+	return false
 }
 
 func (k *segSink) Put(sum [32]byte, chunk []byte) error {
-	if _, ok := k.seen[sum]; ok {
+	if k.pending(sum) {
 		return nil
 	}
 	k.s.mpin(sum)
@@ -15807,7 +15872,15 @@ func (k *segSink) Put(sum [32]byte, chunk []byte) error {
 	if k.bytes+len(chunk) > segSinkMaxBytes {
 		return fmt.Errorf("request body exceeds its declared size by more than %d bytes", segSinkMaxBytes)
 	}
-	k.seen[sum] = struct{}{}
+	if k.seen == nil && len(k.recs) >= 16 {
+		k.seen = make(map[[32]byte]struct{}, 64)
+		for _, r := range k.recs {
+			k.seen[r.sum] = struct{}{}
+		}
+	}
+	if k.seen != nil {
+		k.seen[sum] = struct{}{}
+	}
 	if k.own == nil {
 		chunk = append([]byte(nil), chunk...)
 	}
