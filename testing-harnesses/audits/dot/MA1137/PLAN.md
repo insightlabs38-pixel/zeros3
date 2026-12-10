@@ -1,0 +1,5 @@
+# MA1137: optional conservative composition of the root and sparse read patches
+
+Staging only, after MA1136 qualification. The standalone root-price + FIFO patch requires dense descriptor offsets for its existing charge rule. If sparse metadata is used, silently falling back to the old 6× rule would discard the measured mixed-cache improvement, while charging only the new sparse point capacity would introduce an unmeasured policy. Preserve the previously qualified **dense-equivalent** charge only when the sparse checkpoint geometry matches the validated ref count; do not reduce charge further.
+
+Compose the exact DF67/68 root patch and standalone sparse source. Require exact signed packed reads at 48/128/640 refs without fallback, 4 GiB offset behavior, explicit same 8,804 B for the 128-ref calibrated root, outside-guard stock charges, real root replacement FIFO order, deep Verify, strict producer identity and a zero-fuzz patch. No new performance claim or wider default. Publish only in audit/dot.
