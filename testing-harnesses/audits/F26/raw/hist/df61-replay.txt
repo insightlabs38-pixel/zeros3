@@ -1,0 +1,15 @@
+# DF61 historical replay: base DF60 e4d55324 (+F26 test patch), head DF61 first candidate 8bfe45dc (+F26 test patch), covmap from a DF60 -cover run
+df60 cover run failures (not selected away: fail closed): TestDF40SealWriteFault TestP3_RepackCrashPointsWithPipelinedStaging
+candidates: 2306 Test functions (go test -list; Fuzz targets not candidates)
+C1 selected 2306 why {'coverage run did not pass': 2, 'new test': 3, 'test code changed': 2301} changed declarations 49
+C1+ selected 2306 why {'coverage run did not pass': 2, 'new test': 3, 'test code changed': 2301}
+t1run normal (subset, strict): 2306 selected of 2387, 2306 fresh, 0 reused: 2047 pass, 254 skip, 5 fail; 2 unexpected skips, 7 failing; build 10.5s wall 515.1s (test wall 4697s, cpu 1942s = 96% of 4 jobs, idle slots 0s, peak rss 2523 MiB, scratch 1773 MiB) bin=20c595829d0b id=6fe7e64d run=20261210T113015Z-6a12eaeb0505
+FAIL   11.32s TestDF45ProducerIdentity
+FAIL    0.43s TestAuthorityOldBinaryRefusesAndLeavesStoreUntouched
+FAIL    0.05s TestDF40PrefeatureBinaryManifests
+FAIL    0.64s TestDF45ProducerChangeInvalidates
+FAIL    0.75s TestDF45UpgradeKeepsProducerKinds
+note: unexpected skip of TestDF50GuardFallsBack: not in the skip policy (printed: this test binary is not trusted (modified checkout or stale table))
+note: unexpected skip of TestDF61CostMap: not in the skip policy (printed: set ZEROS3_DF61_CORPUS)
+recorded DF61 failures (DF61 README): TestDF40PrefeatureBinaryManifests, TestAuthorityOldBinary*: both in the C1 failures above; the DF45 producer-table failures passed at DF60 (cover run), so they are the candidate's own.
+complement: empty (every candidate selected), so the incumbent cannot detect more; DF60 same-selection control refused by t1run (3 DF61-only tests absent).
