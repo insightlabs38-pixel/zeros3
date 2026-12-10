@@ -1,6 +1,6 @@
 # F26 state
 
-Status: ACTIVE (claimed 2026-12-10T05:12:56Z). Run token 01ea565ccecb7b3fb9e29099bdffddc6.
+Status: COMPLETE (F26_COMPLETE). Claimed 2026-12-10T05:12:56Z. Run token 01ea565ccecb7b3fb9e29099bdffddc6.
 Lease until: 2026-12-10T14:46:25Z (45 min, renewed at each checkpoint, at most every 15 min).
 Owner: F26 thread session (Duet). Branch audit/f26-qualification (from audit/df-f7-f14 71678f1d), directory testing-harnesses/audits/F26 only.
 Engine pin: DF63 close ed7845db (DF63_COMPLETE, root-qualify only), zeros3.go sha256 e1378436. Latest fully qualified
@@ -10,13 +10,11 @@ at claim (root + authority + authority-race): DF59 close 9fae41d3. After the cla
 DF63 pin so every measurement shares one engine. The engine test patch applies at DF64 (git apply -3).
 Toolchain: go1.27.0 linux/amd64 (go.mod pin), golang.org/toolchain v0.0.1-go1.27.0 via GOTOOLCHAIN, h1:fVts2HjY.
 
-Last completed experiment: receipts
-Next step: race probe, close
+Last completed experiment: race relevance probe; close
+Next step: none in this run; ranked follow-ups in IDEAS.md
 Done: cost map, authority probe and hook timing, GORACE A/B (rejected), coverage maps, C1 with amendments 1-6,
-receipts bound to source, patches/ (apply at the pin), runner and selector unit tests, dev set, holdout 1 (12
-mutants, 0 C1 misses), post-hoc C1+ frozen at 3a7166746, lanes aa1/aa2/tmpfs/shadow, DF61 replay, DF63 selection,
-shard interrupt/resume demo, FB03 triage, null mutant control (0 failures).
-Remaining obligations (scratch queues in /home/user/scratch/eval, log queue.log): holdout 2 G01-G12 under C1+
-(queue9, results eval/holdout2); triage reruns P3 heap fault, persistence-loss tmpfs/disk, B4 shadow (queue10-12);
-corrected race probe on the DF64 race-lane passing tests (queue13); README verdict and tables, raw/receipts.tsv;
-F26_COMPLETE close and lease release. Not closed: no completion marker exists yet.
+receipts bound to source, patches/ (both apply at the pin; t1run and f26q tests pass at close), dev set, holdout 1
+(C1: 0 misses), holdout 2 (C1+: 0 misses), plain C1 vs C1+ on holdout-2 heads, null mutant, lanes aa1/aa2/tmpfs/
+shadow, DF61 replay, DF63 selection, shard demo, triage (FB03, P3, persistence-loss, B4), race relevance probe,
+raw/receipts.tsv (55 runs). Remaining obligations: none. Not done by design: holdout mutants were not run through
+the hook lanes (pre-registered as too costly), so authority and race savings are modeled.

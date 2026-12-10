@@ -1,6 +1,8 @@
 # F26: qualification architecture
 
-Verdict: **VERDICT**
+Verdict: **COMPLETE.** C1+ change-aware root selection kept every detection on a frozen holdout (0 misses, 6
+detected of 12) at 27.5% of the incumbent's test CPU, 5.6-6x faster wall on off-core edits; authority and race
+savings are modeled, and real DF closes still select everything.
 Engine pin DF63 close ed7845db (root-qualified). DF64 3089901d closed 7 min after the claim and is now both the
 latest closed and the latest fully qualified engine (STATE.md). Host: 4 vCPU Xeon @2.30GHz, 15 GiB, no PMU.
 Rules were pre-registered before any holdout existed (raw/prereg.json, 6 amendments, each with its commit).
@@ -27,7 +29,7 @@ Rules were pre-registered before any holdout existed (raw/prereg.json, 6 amendme
 |---|---|---|---|---|---|
 | Holdout 1 (C1, seed 2612) | 12 | 6 | **0** | 6 | 58.2% of incumbent |
 | Holdout 2 (C1+, seed 2612 skip 24) | 12 | 6 | **0** | 6 | 27.5% of incumbent |
-| Dev reruns (C1) | 4 | 3 | 0 | 1 (M5) | ~57% |
+| Dev reruns (C1) | 4 | 3 | 0 | 1 (M5) | ~57% (M4, M5) |
 
 - Both claim rules are met: no holdout mutant that the full root lane detects escapes the selection (prereg
   amendment 6 for C1+). With 6 detected mutants per set, the 95% upper bound on the miss rate is still 39%.
@@ -48,7 +50,9 @@ Rules were pre-registered before any holdout existed (raw/prereg.json, 6 amendme
   authority-race test seconds on the off-core mutants (9x and 15-19x). Selection was not validated inside the
   hook lanes (pre-registered as too costly), and DF closes select everything, so the 5-10x authority target is
   met only on a model of between-close runs. Sharded receipts: 3-host root wall ~240 s vs 540 s (modeled).
-- RACEPROBE
+- **Race relevance, measured probe, modeled saving** (raw/race-relevance.txt): 592 of 2026 race-lane tests never
+  start a goroutine of their own, but they hold only 3.5% of authority-race test seconds. Dropping them from the race
+  build saves ~2.9% of qualification wall: the race lane's cost is in genuinely concurrent tests.
 
 ## Findings for the engine and its harness
 - **Real engine commits select everything.** DF61 and DF63 change shared test helpers (2301 and 2390 tests with
@@ -68,6 +72,7 @@ Rules were pre-registered before any holdout existed (raw/prereg.json, 6 amendme
 
 ## Limits and what is left
 - Amendment 5 (history in the copy) came after H01 was seen; the holdout was rerun from H01 and v1 kept.
+  Dev M3 ran under the amendment-2 selector and was cut by hand (4 fail, 8 timeout before the cut).
 - C1+ was designed after holdout 1 was seen; only holdout 2 is its validation, and it holds 6 detected mutants.
 - Mutants are single-site edits in executed code; DF61 and DF63 replays show real closes select everything.
 - The pin is DF63; DF64 closed after the claim and is the latest fully qualified engine. Not rerun at DF64.

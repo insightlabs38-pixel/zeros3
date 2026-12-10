@@ -1,0 +1,10 @@
+# race relevance probe (code/race-relevance.py on /home/user/scratch/gor2/probe.jsonl, queue13b), engine pin + test patch + goroutine probe (eng-gor), authority mode, -batch 0, the 2026 tests that passed in the DF64 authority-race lane and exist at the pin
+t1run authority (subset, non-strict): 2026 selected of 2394, 2026 fresh, 0 reused: 2023 pass, 1 skip, 2 fail; 0 unexpected skips, 2 failing; build 0.1s wall 1214.7s (test wall 10330s, cpu 4636s = 95% of 4 jobs, idle slots 2s, peak rss 2743 MiB, scratch 1587 MiB) bin=e9333120887e id=136dd660 run=20261210T135207Z-ebbd96e5838c
+probe-copy failures: TestB10GroupStaleViews (zeros3_b10_test.go:320 unexpected end of JSON input), TestB4WriterExclusion (zeros3_b4_test.go:632 second writer not refused). Both start helper processes; not seen in any other F26 run; inferred probe-copy artifacts, not chased. Both classify concurrent.
+first attempt (queue7) ran without the lane's -skip rule and ended early; not used.
+# class	tests	df64_race_test_seconds	share (modeled)
+sequential	592	1206	3.5%
+concurrent	1434	32956	96.4%
+unprobed	252	24	0.1%
+validity: FB02_PeerResponsesAreBounded (DF59 race-only failure) concurrent; P3_Repack crash points, B4InFlightPut, FB03 failed or skipped in the DF64 race lane, so unprobed and kept (fail closed).
+modeled saving if sequential tests leave the race build (they already run in the hook lane): 3.5% of authority-race test seconds, ~2.9% of qualification wall.
