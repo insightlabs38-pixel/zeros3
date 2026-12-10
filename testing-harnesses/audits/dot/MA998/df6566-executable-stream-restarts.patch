@@ -1,0 +1,76 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -102834,7 +102834,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "e89711e6d8d7c71b1b4cfaa1b89c7ca2daacd280664665e15400b5265ea9e243"
++const rgProducerSource = "6f0f2f1ebb77b77172ff91eb7daaa7f53487e1c1c3bed9112a0dec9c5ea5c799"
+ 
+ // END rgProducerSource
+ 
+@@ -108380,7 +108380,7 @@
+ 		}
+ 		reg := slices.Clone(b[r.off : r.off+r.size]) // candidates are tested on original bytes, as the decoder sees them
+ 		out := b[r.off : r.off+r.size]
+-		var spans [][2]int64 // rewritten instructions, region indexes [candidate, slot end)
++		rs := exeRestartBuilder{offsets: make([]uint16, (r.size+exeBlock-1)/exeBlock)}
+ 		for i := int64(0); i < r.size; {
+ 			slot, bias, ok := exeCandidate(reg, 0, i, r.size)
+ 			if !ok {
+@@ -108391,7 +108391,7 @@
+ 			target := r.va + uint64(slot) + 4 + uint64(bias) + uint64(int64(int32(raw)))
+ 			if h, ok := byVA[target]; ok {
+ 				binary.LittleEndian.PutUint32(out[slot:], h)
+-				spans = append(spans, [2]int64{i, slot + 4})
++				rs.add(i, slot+4)
+ 				i = slot + 4
+ 				continue
+ 			}
+@@ -108403,7 +108403,8 @@
+ 			}
+ 			i++
+ 		}
+-		t.restart = append(t.restart, exeRestarts(spans, r.size))
++		rs.flush()
++		t.restart = append(t.restart, rs.offsets)
+ 	}
+ 	return t, nil
+ }
+@@ -108466,6 +108467,36 @@
+ 	return out
+ }
+ 
++// exeRestartBuilder constructs the same offsets as exeRestarts without storing
++// one record per rewritten instruction. A boundary moves if it lies strictly
++// between a rewritten instruction's start and its end plus look-back.
++type exeRestartBuilder struct {
++	offsets    []uint16
++	start, end int64
++}
++
++func (r *exeRestartBuilder) add(start, end int64) {
++	end += exeLookBack
++	if r.end != 0 && start < r.end {
++		r.end = max(r.end, end)
++		return
++	}
++	r.flush()
++	r.start, r.end = start, end
++}
++func (r *exeRestartBuilder) flush() {
++	if r.end == 0 {
++		return
++	}
++	// The stock span cursor consumes the interval during the first advance.
++	// Later boundaries in the same interval therefore do not revisit it.
++	i := r.start/exeBlock + 1
++	if i < int64(len(r.offsets)) && i*exeBlock < r.end {
++		r.offsets[i] = uint16(min(r.end-i*exeBlock, 0xffff))
++	}
++	r.start, r.end = 0, 0
++}
++
+ // exeRestore rewrites canonical bytes of one region back to the original, from region index p (a restart
+ // point) up to index end. buf holds region bytes from index base (base <= p - exeLookBack when possible);
+ // slots that start before end are completed even if they extend past it, so buf must reach end + 4.

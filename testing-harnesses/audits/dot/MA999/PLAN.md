@@ -1,0 +1,5 @@
+# MA999: compact executable cache residency and independent wide control
+
+Compare stock against MA997's bounded flat exact lookup with incumbent cache charge, and the same layout charged by row capacity plus its structural allowance. Include stock A/A; preserve full-key matching, exact fallback, immutable publication and all read verification. Compare cache-entry counts, derived table parses, actual process allocation and post-GC heap separately from declared cache charge. Small and ample cache budgets bound the result, which does not change the engine's 96 MiB setting.
+
+Use independent stock Go linker ELF and Windows assembler PE. To get distinct native representation roots with a fixed known unit mix, append fixed benign unique per-object provenance trailers. Object/range bytes are checked exactly, and execution asserts that requests went through the native decoder. A separate wide control resets the representation cache per read and times two 2 MiB native ranges per image. The fixture is a cache-capacity diagnostic, not an archive savings or production-throughput claim.
