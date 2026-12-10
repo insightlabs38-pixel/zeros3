@@ -1,0 +1,6 @@
+# MA725: Qualified replay-history sizing patch
+- Base: closed DF62 `9e8b6d6d4546c9e28f7e8242ecf89af5226ab933`. Preserve this independent candidate; do not merge it automatically.
+- In MA723 the exact native history result required 899,312 → 334,416 allocated B with 4,500 versions; current-only result unchanged. Timing did not reliably improve. This change applies to the no-disk, singleton-overlay history snapshot only. Checkpoint and overlapping layers still take the original path.
+- Clean Go 1.27 candidate: seven focused tests passed under the race detector. Coverage includes independent namespace model, immutable snapshots, concurrent consolidation, native checkpoint history/tail, ordinary open and producer identity. Vet and standalone build succeeded.
+- The generated whole-source producer identity changed normally; bytes of the per-kind producer table were unchanged. No persistent format change. `git apply --check` and a fresh reapplication on exact DF62 restored the qualified source byte-for-byte. No full suite, cold workload or other architecture claim.
+- To reproduce the qualification layout, copy the exact DF62 root Go files and module into `ma725/source`, apply `history-sizing.patch` there, and retain a separate `df62/zeros3.go` plus `ma725/raw` and `ma725/tmp`; use the pinned Go toolchain or adapt its path in the script.
