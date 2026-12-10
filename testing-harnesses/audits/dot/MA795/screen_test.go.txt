@@ -1,0 +1,109 @@
+package main
+
+import (
+	"bytes"
+	"fmt"
+	"maps"
+	"os"
+	"runtime"
+	"syscall"
+	"testing"
+	"time"
+)
+
+func ma795CPU() int64 {
+	var r syscall.Rusage
+	if err := syscall.Getrusage(syscall.RUSAGE_SELF, &r); err != nil {
+		panic(err)
+	}
+	return (r.Utime.Sec+r.Stime.Sec)*1000000 + r.Utime.Usec + r.Stime.Usec
+}
+func TestMA795ActualSSTRepresentation(t *testing.T) {
+	for _, f := range []struct{ name, path string }{
+		{"lz4", "testdata/p7/rocksdb_lz4_small.sst"},
+		{"lz4hc", "testdata/p7/rocksdb_lz4hc_small.sst"},
+		{"rocks", "testing-harnesses/z3/sstz3/testdata/rocksdb-zstd.sst"},
+		{"pebble", "testing-harnesses/z3/sstz3/testdata/pebble-zstd.sst"},
+	} {
+		t.Run(f.name, func(t *testing.T) {
+			file, e := os.ReadFile(f.path)
+			mustOK(t, e)
+			lim := repStructuredSSTLimits()
+			lim.Hard = true
+			encode := func() ([]byte, map[repSSID][]byte) {
+				items := map[repSSID][]byte{}
+				r, _, _, e := repSSEncode(bytes.NewReader(file), int64(len(file)), repSSOptions{Form: repSSFormUKV, Cutter: &repSSHashCutter{Target: 64 << 10, Max: 64 << 10}, Limits: lim}, func(_ string, id repSSID, data []byte) error {
+					items[id] = bytes.Clone(data)
+					return nil
+				})
+				mustOK(t, e)
+				return r, items
+			}
+			mode := func(m int) {
+				ma787PayloadOnly = m != 0
+				ma793Mode = 2 * m
+			}
+			defer mode(0)
+			mode(0)
+			r0, items0 := encode()
+			mode(1)
+			r1, items1 := encode()
+			if !bytes.Equal(r0, r1) || !maps.EqualFunc(items0, items1, bytes.Equal) {
+				t.Fatal("recipe or components differ")
+			}
+			decode := func(summary bool) {
+				get := func(id repSSID) ([]byte, error) {
+					d, ok := items0[id]
+					if !ok {
+						return nil, fmt.Errorf("unavailable recipe member")
+					}
+					return d, nil
+				}
+				var full bytes.Buffer
+				mustOK(t, repSSDecode(&full, r0, get, lim))
+				if full.Len() != len(file) || summary && !bytes.Equal(file, full.Bytes()) {
+					t.Fatal("complete replay differs")
+				}
+				for _, off := range []int{0, len(file) / 3, len(file) / 2, max(0, len(file)-1030)} {
+					var part bytes.Buffer
+					n := min(4096, len(file)-off)
+					_, e := repSSDecodeRange(&part, r0, get, int64(off), int64(n), lim)
+					mustOK(t, e)
+					if part.Len() != n || summary && !bytes.Equal(part.Bytes(), file[off:off+n]) {
+						t.Fatal("range replay differs")
+					}
+				}
+			}
+			mode(0)
+			decode(true)
+			mode(1)
+			decode(true)
+			for _, job := range []string{"encode", "replay"} {
+				for r := range 9 {
+					for j := range 2 {
+						i := (r + j) % 2
+						mode(i)
+						runtime.GC()
+						var a, b runtime.MemStats
+						runtime.ReadMemStats(&a)
+						l, z := ma795LZ4Calls.Load(), ma793Used.Load()
+						at, c := time.Now(), ma795CPU()
+						for range 3 {
+							if job == "encode" {
+								r, m := encode()
+								if len(r) != len(r0) || len(m) != len(items0) {
+									t.Fatal("timed shape")
+								}
+							} else {
+								decode(false)
+							}
+						}
+						wall, cpu := time.Since(at), ma795CPU()-c
+						runtime.ReadMemStats(&b)
+						t.Logf("MA795 shape=%s_%s cp=false r=%d mode=%d cpu=%d wall=%d B=%d N=%d lz4_reads=%d zstd_reads=%d", f.name, job, r, i, cpu, wall.Microseconds(), b.TotalAlloc-a.TotalAlloc, b.Mallocs-a.Mallocs, ma795LZ4Calls.Load()-l, ma793Used.Load()-z)
+					}
+				}
+			}
+		})
+	}
+}
