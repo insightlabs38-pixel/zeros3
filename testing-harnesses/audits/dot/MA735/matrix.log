@@ -1,0 +1,35 @@
+=== RUN   TestMA735CheckpointLocality
+    ma735_test.go:118: MA735 cap_mib=1 workers=1 shape=one_page phase=initial pages=127 lookups=6800 hits=6799 front=6799 reads=1
+    ma735_test.go:118: MA735 cap_mib=1 workers=1 shape=one_page phase=steady pages=127 lookups=6800 hits=6800 front=6800 reads=0
+    ma735_test.go:118: MA735 cap_mib=1 workers=1 shape=neighborhood phase=initial pages=127 lookups=6800 hits=6799 front=6799 reads=1
+    ma735_test.go:118: MA735 cap_mib=1 workers=1 shape=neighborhood phase=steady pages=127 lookups=6800 hits=6800 front=6800 reads=0
+    ma735_test.go:118: MA735 cap_mib=1 workers=1 shape=wide phase=initial pages=127 lookups=7637 hits=1368 front=477 reads=6269
+    ma735_test.go:118: MA735 cap_mib=1 workers=1 shape=wide phase=steady pages=127 lookups=7605 hits=1374 front=466 reads=6231
+    ma735_test.go:118: MA735 cap_mib=1 workers=1 shape=ordered phase=initial pages=127 lookups=7636 hits=7597 front=7597 reads=39
+    ma735_test.go:118: MA735 cap_mib=1 workers=1 shape=ordered phase=steady pages=127 lookups=7610 hits=7572 front=7572 reads=38
+    ma735_test.go:118: MA735 cap_mib=1 workers=4 shape=one_page phase=initial pages=127 lookups=6800 hits=6799 front=6799 reads=1
+    ma735_test.go:118: MA735 cap_mib=1 workers=4 shape=one_page phase=steady pages=127 lookups=6800 hits=6800 front=6800 reads=0
+    ma735_test.go:118: MA735 cap_mib=1 workers=4 shape=neighborhood phase=initial pages=127 lookups=6800 hits=6799 front=6799 reads=1
+    ma735_test.go:118: MA735 cap_mib=1 workers=4 shape=neighborhood phase=steady pages=127 lookups=6800 hits=6800 front=6800 reads=0
+    ma735_test.go:118: MA735 cap_mib=1 workers=4 shape=wide phase=initial pages=127 lookups=7637 hits=2537 front=593 reads=5100
+    ma735_test.go:118: MA735 cap_mib=1 workers=4 shape=wide phase=steady pages=127 lookups=7605 hits=2474 front=579 reads=5131
+    ma735_test.go:118: MA735 cap_mib=1 workers=4 shape=ordered phase=initial pages=127 lookups=7636 hits=7591 front=6651 reads=45
+    ma735_test.go:118: MA735 cap_mib=1 workers=4 shape=ordered phase=steady pages=127 lookups=7610 hits=7516 front=5783 reads=94
+    ma735_test.go:118: MA735 cap_mib=32 workers=1 shape=one_page phase=initial pages=127 lookups=6800 hits=6799 front=6799 reads=1
+    ma735_test.go:118: MA735 cap_mib=32 workers=1 shape=one_page phase=steady pages=127 lookups=6800 hits=6800 front=6800 reads=0
+    ma735_test.go:118: MA735 cap_mib=32 workers=1 shape=neighborhood phase=initial pages=127 lookups=6800 hits=6799 front=6799 reads=1
+    ma735_test.go:118: MA735 cap_mib=32 workers=1 shape=neighborhood phase=steady pages=127 lookups=6800 hits=6800 front=6800 reads=0
+    ma735_test.go:118: MA735 cap_mib=32 workers=1 shape=wide phase=initial pages=127 lookups=7637 hits=7510 front=473 reads=127
+    ma735_test.go:118: MA735 cap_mib=32 workers=1 shape=wide phase=steady pages=127 lookups=7605 hits=7605 front=463 reads=0
+    ma735_test.go:118: MA735 cap_mib=32 workers=1 shape=ordered phase=initial pages=127 lookups=7636 hits=7597 front=7597 reads=39
+    ma735_test.go:118: MA735 cap_mib=32 workers=1 shape=ordered phase=steady pages=127 lookups=7610 hits=7572 front=7572 reads=38
+    ma735_test.go:118: MA735 cap_mib=32 workers=4 shape=one_page phase=initial pages=127 lookups=6800 hits=6799 front=6799 reads=1
+    ma735_test.go:118: MA735 cap_mib=32 workers=4 shape=one_page phase=steady pages=127 lookups=6800 hits=6800 front=6800 reads=0
+    ma735_test.go:118: MA735 cap_mib=32 workers=4 shape=neighborhood phase=initial pages=127 lookups=6800 hits=6799 front=6799 reads=1
+    ma735_test.go:118: MA735 cap_mib=32 workers=4 shape=neighborhood phase=steady pages=127 lookups=6800 hits=6800 front=6800 reads=0
+    ma735_test.go:118: MA735 cap_mib=32 workers=4 shape=wide phase=initial pages=127 lookups=7637 hits=7510 front=674 reads=127
+    ma735_test.go:118: MA735 cap_mib=32 workers=4 shape=wide phase=steady pages=127 lookups=7605 hits=7605 front=716 reads=0
+    ma735_test.go:118: MA735 cap_mib=32 workers=4 shape=ordered phase=initial pages=127 lookups=7636 hits=7597 front=6298 reads=39
+    ma735_test.go:118: MA735 cap_mib=32 workers=4 shape=ordered phase=steady pages=127 lookups=7610 hits=7572 front=5967 reads=38
+--- PASS: TestMA735CheckpointLocality (29.93s)
+PASS
