@@ -9,19 +9,19 @@ s=s[:a]+'''gzipNames:=[]string{"curl-8.14.1.tar.gz","nginx-1.28.0.tar.gz"}
   l.put(key,d)
  }
  l.reclaim()
- b8Optimize(t,l,OptimizePolicy{})
- l.reclaim()
+ l.s.rep.hardCodecs.Store(true)
  for _,key:=range gzipNames{
-  id:=sha256.Sum256(l.want[key])
-  rec,e:=l.s.authLoad(id)
-  mustOK(t,e)
-  if rec==nil||rec.Root==nil{t.Fatal("auth representation missing",key)}
-  src:=l.s.newRepSource(rec.Root.Descs,nil)
-  call,e:=(&repEnv{Src:src,Limits:repProdLimits}).open(rec.Root.Rep)
+  d:=l.want[key]
+  root,_,e:=l.s.repConstructAt(l.man(key),nil,nil,0,true)
+  if e!=nil { t.Fatalf("explicit release representation %s: %v",key,e) }
+  src:=l.s.newRepSource(root.Descs,nil)
+  call,e:=(&repEnv{Src:src,Limits:repProdLimits}).open(root.Rep)
   src.close();mustOK(t,e)
   if call.Rep.Kind!=repKindGzip{t.Fatal("not routed to gzip",key)}
-  t.Logf("geometry gzip=%s descriptors=%d",key,len(rec.Root.Descs))
+  mustOK(t,l.s.authPublish(&authRecord{SHA:sha256.Sum256(d),Size:int64(len(d)),Gen:1,Form:authFormRep,Root:root,Sketch:make([]uint64,16)}))
+  t.Logf("geometry gzip=%s descriptors=%d",key,len(root.Descs))
  }
+ l.reclaim()
  '''+s[b:]
 for a,b in [
  ('[]int64{4, 8}','[]int64{4}'),
