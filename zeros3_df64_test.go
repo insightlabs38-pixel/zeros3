@@ -62,6 +62,7 @@ func df64Refs(c *packFDCache) (refs int) {
 // descriptor from the store cache for its table and block reads, returns it, answers the
 // exact bytes, and refuses a damaged block.
 func TestDF64SpanDescriptor(t *testing.T) {
+	g1CDCSpecific(t, "layout") // reads CDC chunks from their packs
 	s, sums, locs, _ := df64Store(t, 24, 64<<10, 64<<20, 14)
 	st := s.packSnap()
 	var spans []int
@@ -131,6 +132,7 @@ func TestDF64SpanDescriptor(t *testing.T) {
 // TestDF64HandlesBounded: a serving handle reading records of many packs holds at most
 // packHandleSlots cached descriptors and releases all of them on close.
 func TestDF64HandlesBounded(t *testing.T) {
+	g1CDCSpecific(t, "layout")
 	s, sums, locs, _ := df64Store(t, 64, 16<<10, 32<<10, 0)
 	st := s.packSnap()
 	if len(st.packs) <= packHandleSlots {
