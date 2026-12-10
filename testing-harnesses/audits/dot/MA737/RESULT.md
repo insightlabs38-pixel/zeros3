@@ -1,0 +1,4 @@
+# MA737: A one-line reservation beat streaming on allocation
+- Same native closed-DF63 fixtures as MA736, nine rotated four-arm blocks, exact root/manifest/chunk fingerprints and unchanged observer events. Full-scan timing used 4 calls/sample and no nesting of phase probes.
+- Adding exact work-list reservation to MA733 lowered history phase bytes **991,576 → 418,136** (replay) and **1,931,136 → 1,357,696** (checkpoint). Whole-scan allocated B ratios 0.910 and 0.923, all 9/9. Both exceed the memory target. Heavy-case median CPU ratios 0.940/0.955.
+- Zero history retained identical history-phase allocation. Empty-case whole-scan CPU medians both-vs-MA733 1.066 and 1.073 exceed the 1.05 guard (only 3/9 and 4/9 wins). Hold before source qualification and repeat unchanged binary. No need to assume that a capacity no-op automatically passes a timing guard.
