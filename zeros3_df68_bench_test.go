@@ -12,7 +12,9 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strconv"
+	"sync"
 	"testing"
 	"time"
 )
@@ -67,20 +69,64 @@ func BenchmarkDF68(b *testing.B) {
 				b.Fatal(err)
 			}
 			client := ts.Client()
+			var lat []time.Duration
 			b.ReportAllocs()
 			for b.Loop() {
-				resp, err := client.Do(q.Clone(q.Context()))
-				if err != nil {
-					b.Fatal(err)
-				}
-				_, _ = io.Copy(io.Discard, resp.Body)
-				resp.Body.Close()
-				if resp.StatusCode != http.StatusOK {
-					b.Fatal(resp.Status)
-				}
+				t0 := time.Now()
+				df68Get(b, client, q)
+				lat = append(lat, time.Since(t0))
 			}
+			df68Percentiles(b, lat)
 		})
 	}
+	// Four concurrent clients: GC and allocation pressure show in the tail.
+	b.Run("wire-par4/1000", func(b *testing.B) {
+		q, err := http.NewRequest(http.MethodGet, ts.URL+"/bkt?list-type=2", nil)
+		if err != nil {
+			b.Fatal(err)
+		}
+		if err := signSigV4Request(q, creds, "us-east-1", hex.EncodeToString(sum[:]), now); err != nil {
+			b.Fatal(err)
+		}
+		client := ts.Client()
+		var mu sync.Mutex
+		var lat []time.Duration
+		b.ReportAllocs()
+		b.SetParallelism(1) // GOMAXPROCS goroutines (4 here)
+		b.RunParallel(func(pb *testing.PB) {
+			var mine []time.Duration
+			for pb.Next() {
+				t0 := time.Now()
+				df68Get(b, client, q)
+				mine = append(mine, time.Since(t0))
+			}
+			mu.Lock()
+			lat = append(lat, mine...)
+			mu.Unlock()
+		})
+		df68Percentiles(b, lat)
+	})
+}
+
+func df68Get(b *testing.B, client *http.Client, q *http.Request) {
+	resp, err := client.Do(q.Clone(q.Context()))
+	if err != nil {
+		b.Fatal(err)
+	}
+	_, _ = io.Copy(io.Discard, resp.Body)
+	resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		b.Fatal(resp.Status)
+	}
+}
+
+func df68Percentiles(b *testing.B, lat []time.Duration) {
+	if len(lat) == 0 {
+		return
+	}
+	slices.Sort(lat)
+	b.ReportMetric(float64(lat[len(lat)/2].Nanoseconds()), "p50-ns")
+	b.ReportMetric(float64(lat[len(lat)*99/100].Nanoseconds()), "p99-ns")
 }
 
 // df68Counter counts the Write calls a response makes.
