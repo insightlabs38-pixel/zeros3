@@ -1,0 +1,29 @@
+// Serving recipes can keep a checked fixed-width projection of trailer values.
+// The stored recipe and non-serving parser keep their original representation.
+func (r *repSSRecipe) ma1148TrailerCount()int{
+ if r.servTrailerN!=0{return r.servTrailerN}
+ return len(r.Trailers)
+}
+func (r *repSSRecipe) ma1148Trailer(i int)uint64{
+ if r.servTrailerN==0{return r.Trailers[i]}
+ if r.servTrailer16!=nil{return r.servTrailerBase+uint64(r.servTrailer16[i])}
+ if r.servTrailer32!=nil{return r.servTrailerBase+uint64(r.servTrailer32[i])}
+ return r.servTrailerBase
+}
+func (r *repSSRecipe) ma1148CompactTrailers(){
+ tr:=r.Trailers
+ if len(tr)<128{return}
+ lo,hi:=tr[0],tr[0]
+ for _,t:=range tr[1:]{lo=min(lo,t);hi=max(hi,t)}
+ switch delta:=hi-lo;{
+ case delta==0:
+ case delta<=uint64(^uint16(0)):
+  r.servTrailer16=make([]uint16,len(tr))
+  for i,t:=range tr{r.servTrailer16[i]=uint16(t-lo)}
+ case delta<=uint64(^uint32(0)):
+  r.servTrailer32=make([]uint32,len(tr))
+  for i,t:=range tr{r.servTrailer32[i]=uint32(t-lo)}
+ default:return
+ }
+ r.servTrailerN,r.servTrailerBase,r.Trailers=len(tr),lo,nil
+}
