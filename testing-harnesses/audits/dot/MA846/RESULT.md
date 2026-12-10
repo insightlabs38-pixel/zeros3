@@ -1,0 +1,6 @@
+# MA846: compact Git span projection preserves exact data
+The private proof-only plan uses one verified raw table and three 32-bit offset arrays. It reconstructs selected Git entry headers from the immutable table and already-verified ordered offsets. Compared with [MA844](../MA844/RESULT.md), **8,192 entry headers/starts and 3,072 sampled ranges** matched exactly, including two Git hash widths and both delta types in two independent families.
+
+- Explicit retained structures across the eight 1,024-entry packs: **53–94 kB** compact vs **98–137 kB** eager; about **31–46%** smaller by fixture. A whole-object cache retained **326–466 kB** of pack content. Weighed raw backing-table capacity, offsets and plan objects for the compact case; eager uses its entry array and the header buffer capacities. No estimate of real RSS, allocation churn, writer or map overhead.
+- No serving change. Exact paths for unsupported layouts or trailer-containing ranges were not modified. Full-root verification and per-component checks remain necessary. Next price compact and whole-object caches under equal budgets across mixed native requests.
+[Native proof and structural receipts](raw/oracle.log), [same source](ma846_test.go).

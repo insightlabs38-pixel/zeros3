@@ -1,0 +1,28 @@
+=== RUN   TestMA846CompactVerifiedGitSpanPlan
+=== RUN   TestMA846CompactVerifiedGitSpanPlan/git-ofs
+    ma846_test.go:230: MA846 git-ofs parts=1024 sample_ranges=384 eager_structural=98392 compact_structural=53452 full_object=436765
+=== RUN   TestMA846CompactVerifiedGitSpanPlan/git-ref
+    ma846_test.go:230: MA846 git-ref parts=1024 sample_ranges=384 eager_structural=113752 compact_structural=69836 full_object=454033
+=== RUN   TestMA846CompactVerifiedGitSpanPlan/libarchive-ofs
+    ma846_test.go:230: MA846 libarchive-ofs parts=1024 sample_ranges=384 eager_structural=98392 compact_structural=53452 full_object=326343
+=== RUN   TestMA846CompactVerifiedGitSpanPlan/libarchive-ref
+    ma846_test.go:230: MA846 libarchive-ref parts=1024 sample_ranges=384 eager_structural=113784 compact_structural=78028 full_object=343672
+=== RUN   TestMA846CompactVerifiedGitSpanPlan/git-h256-ofs
+    ma846_test.go:230: MA846 git-h256-ofs parts=1024 sample_ranges=384 eager_structural=98392 compact_structural=53452 full_object=436777
+=== RUN   TestMA846CompactVerifiedGitSpanPlan/git-h256-ref
+    ma846_test.go:230: MA846 git-h256-ref parts=1024 sample_ranges=384 eager_structural=136792 compact_structural=86220 full_object=465565
+=== RUN   TestMA846CompactVerifiedGitSpanPlan/libarchive-h256-ofs
+    ma846_test.go:230: MA846 libarchive-h256-ofs parts=1024 sample_ranges=384 eager_structural=98392 compact_structural=53452 full_object=326355
+=== RUN   TestMA846CompactVerifiedGitSpanPlan/libarchive-h256-ref
+    ma846_test.go:230: MA846 libarchive-h256-ref parts=1024 sample_ranges=384 eager_structural=136872 compact_structural=94412 full_object=355228
+--- PASS: TestMA846CompactVerifiedGitSpanPlan (1.15s)
+    --- PASS: TestMA846CompactVerifiedGitSpanPlan/git-ofs (0.16s)
+    --- PASS: TestMA846CompactVerifiedGitSpanPlan/git-ref (0.13s)
+    --- PASS: TestMA846CompactVerifiedGitSpanPlan/libarchive-ofs (0.14s)
+    --- PASS: TestMA846CompactVerifiedGitSpanPlan/libarchive-ref (0.14s)
+    --- PASS: TestMA846CompactVerifiedGitSpanPlan/git-h256-ofs (0.14s)
+    --- PASS: TestMA846CompactVerifiedGitSpanPlan/git-h256-ref (0.15s)
+    --- PASS: TestMA846CompactVerifiedGitSpanPlan/libarchive-h256-ofs (0.15s)
+    --- PASS: TestMA846CompactVerifiedGitSpanPlan/libarchive-h256-ref (0.14s)
+PASS
+ok  	zeros3	1.160s
