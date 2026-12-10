@@ -1,0 +1,2 @@
+# MA799: Reusable SST payload proof bundle on exact closed DF63
+If MA796 qualifies, combine its actual tested source on top of MA793 and MA787 into a single review patch against pristine DF63. No experimental range cursor, metadata traversal, seal, or compressed-journal designs included. Verify required patch order, exact reapplication, producer identity, LZ4 producer recipes, native LZ4/Zstd SST and Parquet range/replay controls, Linux amd64/arm64 standalone builds. No combined speed or service claim; use MA795 for actual construction-vs-replay attribution.

@@ -1,0 +1,87 @@
+=== RUN   TestMA797NativeSealDescriptor
+=== RUN   TestMA797NativeSealDescriptor/many
+    ma797_test.go:71: SIZE shape=many sealed_segments=32 max_segment=8574
+    ma797_test.go:96: MA797 shape=many cp=false r=0 mode=0 cpu=53834 wall=50537 B=52236616 N=156645
+    ma797_test.go:96: MA797 shape=many cp=false r=0 mode=1 cpu=57006 wall=54086 B=52204024 N=156081
+    ma797_test.go:96: MA797 shape=many cp=false r=1 mode=1 cpu=56368 wall=53108 B=52197808 N=156063
+    ma797_test.go:96: MA797 shape=many cp=false r=1 mode=0 cpu=53446 wall=50251 B=52289496 N=156690
+    ma797_test.go:96: MA797 shape=many cp=false r=2 mode=0 cpu=53026 wall=49886 B=52262408 N=156666
+    ma797_test.go:96: MA797 shape=many cp=false r=2 mode=1 cpu=54843 wall=52012 B=52181112 N=156058
+    ma797_test.go:96: MA797 shape=many cp=false r=3 mode=1 cpu=200045 wall=190451 B=52190520 N=156061
+    ma797_test.go:96: MA797 shape=many cp=false r=3 mode=0 cpu=270457 wall=246187 B=52256528 N=156644
+    ma797_test.go:96: MA797 shape=many cp=false r=4 mode=0 cpu=59604 wall=56313 B=52273312 N=156648
+    ma797_test.go:96: MA797 shape=many cp=false r=4 mode=1 cpu=60721 wall=57504 B=52213944 N=156067
+    ma797_test.go:96: MA797 shape=many cp=false r=5 mode=1 cpu=58675 wall=55599 B=52197712 N=156064
+    ma797_test.go:96: MA797 shape=many cp=false r=5 mode=0 cpu=52491 wall=49754 B=52265128 N=156659
+    ma797_test.go:96: MA797 shape=many cp=false r=6 mode=0 cpu=53512 wall=50804 B=52278496 N=156666
+    ma797_test.go:96: MA797 shape=many cp=false r=6 mode=1 cpu=53894 wall=51251 B=52194544 N=156066
+    ma797_test.go:96: MA797 shape=many cp=false r=7 mode=1 cpu=94384 wall=89966 B=52201024 N=156080
+    ma797_test.go:96: MA797 shape=many cp=false r=7 mode=0 cpu=70151 wall=66585 B=52258536 N=156658
+    ma797_test.go:96: MA797 shape=many cp=false r=8 mode=0 cpu=53781 wall=50810 B=52252544 N=156640
+    ma797_test.go:96: MA797 shape=many cp=false r=8 mode=1 cpu=57885 wall=55148 B=52203136 N=156081
+=== RUN   TestMA797NativeSealDescriptor/multi
+    ma797_test.go:71: SIZE shape=multi sealed_segments=8 max_segment=11338
+    ma797_test.go:96: MA797 shape=multi cp=false r=0 mode=0 cpu=24021 wall=22041 B=19600784 N=53098
+    ma797_test.go:96: MA797 shape=multi cp=false r=0 mode=1 cpu=20699 wall=19029 B=19571880 N=52936
+    ma797_test.go:96: MA797 shape=multi cp=false r=1 mode=1 cpu=22815 wall=20960 B=19585624 N=52954
+    ma797_test.go:96: MA797 shape=multi cp=false r=1 mode=0 cpu=220171 wall=187688 B=19600240 N=53092
+    ma797_test.go:96: MA797 shape=multi cp=false r=2 mode=0 cpu=86722 wall=78537 B=19585496 N=53081
+    ma797_test.go:96: MA797 shape=multi cp=false r=2 mode=1 cpu=185841 wall=163058 B=19570072 N=52944
+    ma797_test.go:96: MA797 shape=multi cp=false r=3 mode=1 cpu=38210 wall=36314 B=19582520 N=52954
+    ma797_test.go:96: MA797 shape=multi cp=false r=3 mode=0 cpu=19765 wall=18316 B=19599128 N=53099
+    ma797_test.go:96: MA797 shape=multi cp=false r=4 mode=0 cpu=20150 wall=18586 B=19563992 N=53057
+    ma797_test.go:96: MA797 shape=multi cp=false r=4 mode=1 cpu=20656 wall=19104 B=19566232 N=52935
+    ma797_test.go:96: MA797 shape=multi cp=false r=5 mode=1 cpu=36619 wall=34518 B=19578432 N=52955
+    ma797_test.go:96: MA797 shape=multi cp=false r=5 mode=0 cpu=50073 wall=48432 B=19612672 N=53114
+    ma797_test.go:96: MA797 shape=multi cp=false r=6 mode=0 cpu=28948 wall=27080 B=19591376 N=53096
+    ma797_test.go:96: MA797 shape=multi cp=false r=6 mode=1 cpu=33023 wall=31561 B=19563320 N=52924
+    ma797_test.go:96: MA797 shape=multi cp=false r=7 mode=1 cpu=24349 wall=22190 B=19590504 N=52960
+    ma797_test.go:96: MA797 shape=multi cp=false r=7 mode=0 cpu=21952 wall=21230 B=19603864 N=53098
+    ma797_test.go:96: MA797 shape=multi cp=false r=8 mode=0 cpu=22074 wall=19969 B=19612144 N=53106
+    ma797_test.go:96: MA797 shape=multi cp=false r=8 mode=1 cpu=24664 wall=22972 B=19577424 N=52952
+=== RUN   TestMA797NativeSealDescriptor/single
+    ma797_test.go:71: SIZE shape=single sealed_segments=1 max_segment=1781665
+    ma797_test.go:96: MA797 shape=single cp=false r=0 mode=0 cpu=260433 wall=188775 B=103316496 N=160895
+    ma797_test.go:96: MA797 shape=single cp=false r=0 mode=1 cpu=233233 wall=165768 B=103298432 N=160874
+    ma797_test.go:96: MA797 shape=single cp=false r=1 mode=1 cpu=247001 wall=176278 B=103328544 N=160893
+    ma797_test.go:96: MA797 shape=single cp=false r=1 mode=0 cpu=248635 wall=178212 B=103317008 N=160903
+    ma797_test.go:96: MA797 shape=single cp=false r=2 mode=0 cpu=238435 wall=169144 B=103317136 N=160904
+    ma797_test.go:96: MA797 shape=single cp=false r=2 mode=1 cpu=290780 wall=196126 B=103298376 N=160872
+    ma797_test.go:96: MA797 shape=single cp=false r=3 mode=1 cpu=266866 wall=183280 B=103315696 N=160889
+    ma797_test.go:96: MA797 shape=single cp=false r=3 mode=0 cpu=293465 wall=192522 B=103300208 N=160893
+    ma797_test.go:96: MA797 shape=single cp=false r=4 mode=0 cpu=239640 wall=166465 B=103326728 N=160903
+    ma797_test.go:96: MA797 shape=single cp=false r=4 mode=1 cpu=282165 wall=190538 B=103306960 N=160880
+    ma797_test.go:96: MA797 shape=single cp=false r=5 mode=1 cpu=660701 wall=507895 B=103315672 N=160888
+    ma797_test.go:96: MA797 shape=single cp=false r=5 mode=0 cpu=303108 wall=215486 B=103296864 N=160890
+    ma797_test.go:96: MA797 shape=single cp=false r=6 mode=0 cpu=256137 wall=178788 B=103325688 N=160912
+    ma797_test.go:96: MA797 shape=single cp=false r=6 mode=1 cpu=244087 wall=173990 B=103298760 N=160878
+    ma797_test.go:96: MA797 shape=single cp=false r=7 mode=1 cpu=251962 wall=179457 B=103312456 N=160884
+    ma797_test.go:96: MA797 shape=single cp=false r=7 mode=0 cpu=242967 wall=172045 B=103316744 N=160899
+    ma797_test.go:96: MA797 shape=single cp=false r=8 mode=0 cpu=240992 wall=169763 B=103318104 N=160883
+    ma797_test.go:96: MA797 shape=single cp=false r=8 mode=1 cpu=242329 wall=173431 B=103306616 N=160876
+=== RUN   TestMA797NativeSealDescriptor/raw
+    ma797_test.go:71: SIZE shape=raw sealed_segments=0 max_segment=0
+    ma797_test.go:96: MA797 shape=raw cp=false r=0 mode=0 cpu=3726 wall=2948 B=3541568 N=7961
+    ma797_test.go:96: MA797 shape=raw cp=false r=0 mode=1 cpu=4610 wall=3304 B=3569616 N=7993
+    ma797_test.go:96: MA797 shape=raw cp=false r=1 mode=1 cpu=4368 wall=3259 B=3556200 N=7989
+    ma797_test.go:96: MA797 shape=raw cp=false r=1 mode=0 cpu=4466 wall=3280 B=3564568 N=7989
+    ma797_test.go:96: MA797 shape=raw cp=false r=2 mode=0 cpu=4040 wall=3122 B=3551040 N=7975
+    ma797_test.go:96: MA797 shape=raw cp=false r=2 mode=1 cpu=4220 wall=3265 B=3550824 N=7972
+    ma797_test.go:96: MA797 shape=raw cp=false r=3 mode=1 cpu=4150 wall=3134 B=3550824 N=7972
+    ma797_test.go:96: MA797 shape=raw cp=false r=3 mode=0 cpu=4125 wall=3212 B=3550824 N=7972
+    ma797_test.go:96: MA797 shape=raw cp=false r=4 mode=0 cpu=5318 wall=3297 B=3572552 N=7988
+    ma797_test.go:96: MA797 shape=raw cp=false r=4 mode=1 cpu=4314 wall=3151 B=3542592 N=7970
+    ma797_test.go:96: MA797 shape=raw cp=false r=5 mode=1 cpu=4669 wall=3306 B=3572552 N=7988
+    ma797_test.go:96: MA797 shape=raw cp=false r=5 mode=0 cpu=4797 wall=3499 B=3542824 N=7973
+    ma797_test.go:96: MA797 shape=raw cp=false r=6 mode=0 cpu=4030 wall=2972 B=3542392 N=7967
+    ma797_test.go:96: MA797 shape=raw cp=false r=6 mode=1 cpu=4428 wall=3180 B=3528664 N=7950
+    ma797_test.go:96: MA797 shape=raw cp=false r=7 mode=1 cpu=4356 wall=3247 B=3556120 N=7984
+    ma797_test.go:96: MA797 shape=raw cp=false r=7 mode=0 cpu=4127 wall=3081 B=3550824 N=7972
+    ma797_test.go:96: MA797 shape=raw cp=false r=8 mode=0 cpu=3978 wall=3047 B=3550824 N=7972
+    ma797_test.go:96: MA797 shape=raw cp=false r=8 mode=1 cpu=4183 wall=3156 B=3550824 N=7972
+--- PASS: TestMA797NativeSealDescriptor (15.18s)
+    --- PASS: TestMA797NativeSealDescriptor/many (4.81s)
+    --- PASS: TestMA797NativeSealDescriptor/multi (2.15s)
+    --- PASS: TestMA797NativeSealDescriptor/single (8.00s)
+    --- PASS: TestMA797NativeSealDescriptor/raw (0.22s)
+PASS
