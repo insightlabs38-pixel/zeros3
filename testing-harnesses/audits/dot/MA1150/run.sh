@@ -6,7 +6,7 @@ test "$(cat ma1149/run.exit)" = 0
 test "$(cat ma1125/run.exit)" = 0
 test "$(sha256sum ma1125/src/zeros3.go | cut -d' ' -f1)" = 24367e41e2c92f09fcd8331b5496aa338c5c57c949b98aba52d266a405059cec
 sha256sum -c ma1149/raw/input-pins.txt
-cp recovery-df67/src/{go.mod,*.go} ma1150/src/
+cp ma1125/src/{go.mod,*.go} ma1150/src/
 cp ma1125/src/ma1125_test.go ma1150/src/
 python3 ma1150/generate.py
 export PATH="$d/toolchain/go/bin:$PATH" GOMAXPROCS=2 GOGC=72 GOMEMLIMIT=2400MiB GOFLAGS="-p=1 -buildvcs=false" GOTOOLCHAIN=local GOCACHE="$d/cache" TMPDIR="$PWD/ma1150/tmp"
