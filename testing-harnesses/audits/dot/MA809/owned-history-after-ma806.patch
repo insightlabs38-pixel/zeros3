@@ -1,0 +1,52 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -84472,10 +84472,9 @@
+ 			return nil, err
+ 		}
+ 	}
+-	lo := sg.plain
++	lo, span := sg.plain, int64(0)
+ 	for j := sg.block; j < len(f.Blocks); j++ {
+ 		if f.Blocks[j].Model {
+-			span := int64(0)
+ 			if sg.plain > fplain {
+ 				lo = z.windowStart(f, fh, sg, at, last, fplain)
+ 			}
+@@ -84496,12 +84495,23 @@
+ 		}
+ 	}
+ 	rf.hist.total = sg.plain - fplain
+-	if rf.model != nil && sg.plain > fplain {
+-		wb, err := pw.at(lo, sg.plain)
+-		if err != nil {
+-			return nil, err
++	if rf.model != nil {
++		var wb []byte
++		if sg.plain > fplain {
++			var err error
++			wb, err = pw.at(lo, sg.plain)
++			if err != nil {
++				return nil, err
++			}
++		}
++		// Short verified reads can own the seed and space for all later
++		// appended plaintext in one allocation, without borrowing from pw.
++		if span > int64(len(wb)) && span <= 1<<20 {
++			rf.hist.buf = make([]byte, len(wb), int(span))
++			copy(rf.hist.buf, wb)
++		} else {
++			rf.hist.buf = append([]byte(nil), wb...)
+ 		}
+-		rf.hist.buf = append([]byte(nil), wb...)
+ 	}
+ 	return rf, nil
+ }
+@@ -102743,7 +102753,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "b6d10f7fbf44983b1e42567efd73ddae3647ccb8362618f1ad11ebddbc1663de"
++const rgProducerSource = "3dd326d89bc781ce57eb7fc0ef9e34d3ddc912cda6d41b450f324a6b437e530b"
+ 
+ // END rgProducerSource
+ 

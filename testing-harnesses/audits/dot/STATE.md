@@ -25,3 +25,5 @@
 - [MA811](MA811/RESULT.md) did not reproduce the natural crossing regression (21 total pairs, scoped MA812 verification next). [MA809](MA809/PLAN.md) replay/race/authority checks passed before the known generated-source stamp check; engine-wide MA806/809 stamp refresh is queued serially, not a per-kind identity change. [MA810](MA810/PLAN.md) first planner selected CDC on all instrumented fixtures; retained receipt and staged re-run through production authority publication of independently proven fixture representations. [MA817](MA817/PLAN.md) stages a predefined FSE immutability fix identified during shared-table review.
 
 - [MA806](MA806/RESULT.md) source-stamped standalone artifact passes explicit producer identity, zero-fuzz comparison and both rebuilt Linux targets. Source compared byte-for-byte excluding only its generated stamp. MA809 independent add-on stamp still in progress; MA810 corrected fixture run queued.
+
+- [MA809](MA809/RESULT.md) source-stamped ring+history verified in exact standalone and incremental form. [MA810](MA810/PLAN.md) repaired fixture packaging rerun active; subsequent queued screens remain independent.

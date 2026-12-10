@@ -1,7 +1,7 @@
 # DF63 native Zstd range review
 - [MA806](MA806/RESULT.md): standalone validated predecessor ring bound, zero-format change. [MA805](MA805/RESULT.md) isolates its memory savings from the optional owned-history cap and records early, late, crossing and no-reach results.
-- [MA809](MA809/PLAN.md): owned history composes only after MA806, focused qualification in flight. [MA810](MA810/PLAN.md) checks signed authority attribution before any serving-path speed claim.
-- [MA808](MA808/RESULT.md): selective model admission showed large conditional benefit in normal tar streams, but one crossing control was slower. [MA811](MA811/PLAN.md) repeats it; do not port that factor yet. Reverse entropy-state prefix held.
+- [MA809](MA809/RESULT.md): independently qualified owned history, with one standalone ring+history patch and a separate after-MA806 increment. [MA810](MA810/PLAN.md) checks signed authority attribution before any serving-path speed claim.
+- [MA808](MA808/RESULT.md): selective model admission showed large conditional benefit in normal tar streams, but one crossing control was slower. [MA811](MA811/RESULT.md) repeated the control; [MA812](MA812/PLAN.md) is a separate clean candidate undergoing qualification. Do not port it yet. Reverse entropy-state prefix held.
 - [LR376](LR376/PLAN.md) restart/workspace research, [LR377](LR377/PLAN.md) sparse head geometry, and [LR378](LR378/PLAN.md) exact entropy/sequence reuse. The helper in [MA800](MA800/RESULT.md) has no production caller.
 - Only `audit/dot` was written. These are reviewed, pinned patch files, not deployment or integration with active DF64.
 
