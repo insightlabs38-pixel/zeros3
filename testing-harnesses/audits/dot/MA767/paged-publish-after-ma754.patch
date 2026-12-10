@@ -1,0 +1,126 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -60985,11 +60985,15 @@
+ 	if err != nil {
+ 		return nil, err
+ 	}
++	return snapshotFrameFromPayload(payload), nil
++}
++
++func snapshotFrameFromPayload(payload []byte) []byte {
+ 	header := snapshotFrameHeader(len(payload))
+ 	frame := make([]byte, snapshotHeaderSize, snapshotHeaderSize+len(payload)+4)
+ 	copy(frame, header[:])
+ 	frame = append(frame, payload...)
+-	return binary.BigEndian.AppendUint32(frame, crc32.Checksum(frame, castagnoliTable)), nil
++	return binary.BigEndian.AppendUint32(frame, crc32.Checksum(frame, castagnoliTable))
+ }
+ 
+ // snapshotDescriptorPayload is the same canonical representation for both
+@@ -61210,6 +61214,30 @@
+ }
+ 
+ func (s *Store) buildSnapshotPages(d snapshotDescriptorV1, legacy []byte) ([]byte, error) {
++	return s.buildSnapshotPagesFrom(d, snapshotPortableSource{frame: legacy})
++}
++
++// Exactly one of frame (validated import or already materialized) and payload
++// (canonical native JSON) is present. The import path never re-encodes its bytes.
++type snapshotPortableSource struct {
++	frame, payload []byte
++}
++
++func (x snapshotPortableSource) bytes() []byte {
++	if x.frame != nil {
++		return x.frame
++	}
++	return snapshotFrameFromPayload(x.payload)
++}
++
++func (x snapshotPortableSource) digest() [32]byte {
++	if x.frame != nil {
++		return sha256.Sum256(x.frame)
++	}
++	return snapshotDigestFromPayload(x.payload)
++}
++
++func (s *Store) buildSnapshotPagesFrom(d snapshotDescriptorV1, portable snapshotPortableSource) ([]byte, error) {
+ 	entries := d.Entries
+ 	if len(entries) != 0 {
+ 		d.Entries = nil
+@@ -61219,13 +61247,13 @@
+ 		return nil, err
+ 	}
+ 	if len(head) > snapshotPagesMaxHead || len(entries) > maxSnapshotEntries {
+-		return legacy, nil
++		return portable.bytes(), nil
+ 	}
+ 	for _, entry := range entries {
+ 		if len(entry.Key) > metaPageKeyMax || len(entry.Key)+len(entry.ContentType)+len(entry.ETag)+256 > metaPageLimit ||
+ 			!utf8.ValidString(entry.Key) || !utf8.ValidString(entry.ETag) || !utf8.ValidString(entry.ContentType) ||
+ 			entry.ManifestSHA256 != strings.ToLower(entry.ManifestSHA256) {
+-			return legacy, nil
++			return portable.bytes(), nil
+ 		}
+ 	}
+ 	key, err := s.metadataPageKey()
+@@ -61264,7 +61292,7 @@
+ 	if err := syncDir(dir); err != nil {
+ 		return nil, err
+ 	}
+-	return encodeSnapshotPageIndex(snapshotPageIndex{root: root.sum, legacy: sha256.Sum256(legacy), rows: root.rows, head: head}), nil
++	return encodeSnapshotPageIndex(snapshotPageIndex{root: root.sum, legacy: portable.digest(), rows: root.rows, head: head}), nil
+ }
+ 
+ // snapshotDescriptorDigest hashes the exact framed bytes without allocating the frame.
+@@ -61274,6 +61302,11 @@
+ 	if e != nil {
+ 		return out, e
+ 	}
++	return snapshotDigestFromPayload(payload), nil
++}
++
++func snapshotDigestFromPayload(payload []byte) [32]byte {
++	var out [32]byte
+ 	header := snapshotFrameHeader(len(payload))
+ 	crc := crc32.Update(crc32.Checksum(header[:], castagnoliTable), castagnoliTable, payload)
+ 	var trailer [4]byte
+@@ -61283,7 +61316,7 @@
+ 	h.Write(payload)
+ 	h.Write(trailer[:])
+ 	h.Sum(out[:0])
+-	return out, nil
++	return out
+ }
+ 
+ func (s *Store) decodeStoredSnapshot(data []byte, notePage func([32]byte)) (snapshotDescriptorV1, []byte, error) {
+@@ -61339,15 +61372,18 @@
+ }
+ 
+ func (s *Store) publishSnapshot(d snapshotDescriptorV1) error {
+-	data, err := encodeSnapshotDescriptor(d)
++	payload, err := snapshotDescriptorPayload(d)
+ 	if err != nil {
+ 		return err
+ 	}
++	var data []byte
+ 	if s.writeSnapshotPages {
+-		data, err = s.buildSnapshotPages(d, data)
++		data, err = s.buildSnapshotPagesFrom(d, snapshotPortableSource{payload: payload})
+ 		if err != nil {
+ 			return err
+ 		}
++	} else {
++		data = snapshotFrameFromPayload(payload)
+ 	}
+ 	s.snapshotMu.Lock()
+ 	defer s.snapshotMu.Unlock()
+@@ -102763,7 +102799,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "55d0eb0ea47f67214a0e89966325879256ec7f8c8abc419a7a84e206af7875fb"
++const rgProducerSource = "28abe09da349cd46817c0740be2b56691ec2cb4c44dcbaf98d4a9fc7cac89e55"
+ 
+ // END rgProducerSource
+ 

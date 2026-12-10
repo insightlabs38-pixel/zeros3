@@ -1,0 +1,67 @@
+=== RUN   TestMA767PublishFrameSource
+=== RUN   TestMA767PublishFrameSource/repeat
+    ma767_test.go:133: MA767 shape=repeat r=0 fast=false cpu=8902 wall=11045 B=3341328 N=6314
+    ma767_test.go:133: MA767 shape=repeat r=0 fast=true cpu=8152 wall=11083 B=2325424 N=6312
+    ma767_test.go:133: MA767 shape=repeat r=1 fast=true cpu=9079 wall=11676 B=2325488 N=6312
+    ma767_test.go:133: MA767 shape=repeat r=1 fast=false cpu=10119 wall=12551 B=3341232 N=6312
+    ma767_test.go:133: MA767 shape=repeat r=2 fast=false cpu=9562 wall=11754 B=3341216 N=6312
+    ma767_test.go:133: MA767 shape=repeat r=2 fast=true cpu=8505 wall=11018 B=2325504 N=6312
+    ma767_test.go:133: MA767 shape=repeat r=3 fast=true cpu=8502 wall=10529 B=2325472 N=6312
+    ma767_test.go:133: MA767 shape=repeat r=3 fast=false cpu=8601 wall=11824 B=3341248 N=6312
+    ma767_test.go:133: MA767 shape=repeat r=4 fast=false cpu=8211 wall=10762 B=3341248 N=6312
+    ma767_test.go:133: MA767 shape=repeat r=4 fast=true cpu=8599 wall=11332 B=2325504 N=6312
+    ma767_test.go:133: MA767 shape=repeat r=5 fast=true cpu=8276 wall=10943 B=2325504 N=6312
+    ma767_test.go:133: MA767 shape=repeat r=5 fast=false cpu=9409 wall=11860 B=3341200 N=6312
+    ma767_test.go:133: MA767 shape=repeat r=6 fast=false cpu=8716 wall=11306 B=3341216 N=6312
+    ma767_test.go:133: MA767 shape=repeat r=6 fast=true cpu=10131 wall=12823 B=2325472 N=6312
+    ma767_test.go:133: MA767 shape=repeat r=7 fast=true cpu=8209 wall=11328 B=2325504 N=6312
+    ma767_test.go:133: MA767 shape=repeat r=7 fast=false cpu=8407 wall=11053 B=3341232 N=6312
+    ma767_test.go:133: MA767 shape=repeat r=8 fast=false cpu=14078 wall=16252 B=3341248 N=6312
+    ma767_test.go:133: MA767 shape=repeat r=8 fast=true cpu=10790 wall=14239 B=2325488 N=6312
+=== RUN   TestMA767PublishFrameSource/fresh
+    ma767_test.go:133: MA767 shape=fresh r=0 fast=false cpu=256722 wall=308977 B=2871320 N=6426
+    ma767_test.go:133: MA767 shape=fresh r=0 fast=true cpu=40075 wall=89035 B=1822664 N=6426
+    ma767_test.go:133: MA767 shape=fresh r=1 fast=true cpu=25230 wall=65005 B=1815368 N=6426
+    ma767_test.go:133: MA767 shape=fresh r=1 fast=false cpu=21061 wall=66486 B=2863848 N=6426
+    ma767_test.go:133: MA767 shape=fresh r=2 fast=false cpu=18012 wall=60934 B=2869336 N=6464
+    ma767_test.go:133: MA767 shape=fresh r=2 fast=true cpu=19447 wall=68161 B=1821032 N=6464
+    ma767_test.go:133: MA767 shape=fresh r=3 fast=true cpu=19290 wall=64313 B=1819048 N=6444
+    ma767_test.go:133: MA767 shape=fresh r=3 fast=false cpu=17286 wall=51064 B=2867512 N=6444
+    ma767_test.go:133: MA767 shape=fresh r=4 fast=false cpu=16658 wall=50028 B=2851920 N=6395
+    ma767_test.go:133: MA767 shape=fresh r=4 fast=true cpu=17933 wall=50108 B=1803360 N=6395
+    ma767_test.go:133: MA767 shape=fresh r=5 fast=true cpu=14994 wall=46507 B=1815424 N=6474
+    ma767_test.go:133: MA767 shape=fresh r=5 fast=false cpu=19303 wall=57547 B=2864176 N=6474
+    ma767_test.go:133: MA767 shape=fresh r=6 fast=false cpu=18320 wall=56128 B=2876088 N=6442
+    ma767_test.go:133: MA767 shape=fresh r=6 fast=true cpu=21038 wall=54555 B=1827448 N=6442
+    ma767_test.go:133: MA767 shape=fresh r=7 fast=true cpu=19607 wall=58073 B=1814568 N=6392
+    ma767_test.go:133: MA767 shape=fresh r=7 fast=false cpu=19124 wall=57232 B=2863112 N=6392
+    ma767_test.go:133: MA767 shape=fresh r=8 fast=false cpu=18384 wall=63011 B=2870632 N=6437
+    ma767_test.go:133: MA767 shape=fresh r=8 fast=true cpu=17634 wall=55169 B=1822088 N=6437
+=== RUN   TestMA767PublishFrameSource/legacy
+    ma767_test.go:133: MA767 shape=legacy r=0 fast=false cpu=5701 wall=12318 B=2040064 N=84
+    ma767_test.go:133: MA767 shape=legacy r=0 fast=true cpu=4383 wall=9556 B=2040064 N=84
+    ma767_test.go:133: MA767 shape=legacy r=1 fast=true cpu=4670 wall=12579 B=2040032 N=84
+    ma767_test.go:133: MA767 shape=legacy r=1 fast=false cpu=4586 wall=12383 B=2040048 N=84
+    ma767_test.go:133: MA767 shape=legacy r=2 fast=false cpu=3892 wall=16200 B=2040016 N=84
+    ma767_test.go:133: MA767 shape=legacy r=2 fast=true cpu=4060 wall=12958 B=2040064 N=84
+    ma767_test.go:133: MA767 shape=legacy r=3 fast=true cpu=4912 wall=14969 B=2040048 N=84
+    ma767_test.go:133: MA767 shape=legacy r=3 fast=false cpu=4476 wall=28470 B=2040032 N=84
+    ma767_test.go:133: MA767 shape=legacy r=4 fast=false cpu=6493 wall=13210 B=2040048 N=84
+    ma767_test.go:133: MA767 shape=legacy r=4 fast=true cpu=5908 wall=12865 B=2040048 N=84
+    ma767_test.go:133: MA767 shape=legacy r=5 fast=true cpu=6009 wall=16884 B=2040048 N=84
+    ma767_test.go:133: MA767 shape=legacy r=5 fast=false cpu=5595 wall=11355 B=2040064 N=84
+    ma767_test.go:133: MA767 shape=legacy r=6 fast=false cpu=4739 wall=9887 B=2040032 N=84
+    ma767_test.go:133: MA767 shape=legacy r=6 fast=true cpu=4503 wall=7418 B=2040064 N=84
+    ma767_test.go:133: MA767 shape=legacy r=7 fast=true cpu=5500 wall=8403 B=2040064 N=84
+    ma767_test.go:133: MA767 shape=legacy r=7 fast=false cpu=3262 wall=6804 B=2040048 N=84
+    ma767_test.go:133: MA767 shape=legacy r=8 fast=false cpu=3645 wall=13734 B=2040048 N=84
+    ma767_test.go:133: MA767 shape=legacy r=8 fast=true cpu=3605 wall=24551 B=2040064 N=84
+=== RUN   TestMA767PublishFrameSource/fallback
+=== RUN   TestMA767PublishFrameSource/empty
+--- PASS: TestMA767PublishFrameSource (3.26s)
+    --- PASS: TestMA767PublishFrameSource/repeat (0.28s)
+    --- PASS: TestMA767PublishFrameSource/fresh (1.53s)
+    --- PASS: TestMA767PublishFrameSource/legacy (0.32s)
+    --- PASS: TestMA767PublishFrameSource/fallback (0.01s)
+    --- PASS: TestMA767PublishFrameSource/empty (0.00s)
+PASS
