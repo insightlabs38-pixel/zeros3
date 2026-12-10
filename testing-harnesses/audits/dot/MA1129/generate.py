@@ -26,4 +26,8 @@ var repMA1129RefSize=int64(reflect.TypeOf(repChunkRef{}).Size())
 m=(r/'ma1128/receipt_test.go').read_text().replace('ma1128','ma1129').replace('MA1128','MA1129')
 m=m.replace('[]int{0,8,16}','[]int{8,12,16}')
 m=m.replace('[][]int64{{0,1,2,3,0},{3,2,0,1,0},{0,3,1,2,0}}','[][]int64{{3,7,3},{7,3,7},{3,7,3},{7,3,7}}')
+m=m.replace('t.Logf("aux=', 'runtime.GC();var post runtime.MemStats;runtime.ReadMemStats(&post)\n    t.Logf("aux=')
+m=m.replace('wall=%d alloc=%d",', 'wall=%d alloc=%d live_pre=%d live_post=%d",')
+m=m.replace('wrappers,tot,co,ns,b.TotalAlloc-a.TotalAlloc)', 'wrappers,tot,co,ns,b.TotalAlloc-a.TotalAlloc,a.HeapAlloc,post.HeapAlloc)')
+
 (p/'src/ma1129_test.go').write_text(m)

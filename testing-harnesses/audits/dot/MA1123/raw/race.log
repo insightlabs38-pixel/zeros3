@@ -1,0 +1,43 @@
+=== RUN   TestMA1123ReuseProjected
+    ma1123_test.go:65: i=0 local_ranges=24 row_reads_control=532 row_reads_reuse=266
+    ma1123_test.go:65: i=1 local_ranges=24 row_reads_control=892 row_reads_reuse=446
+    ma1123_test.go:65: i=2 local_ranges=24 row_reads_control=90 row_reads_reuse=45
+    ma1123_test.go:106: i=0 r=0 reuse=false alloc=42721184 cpu=128876000
+    ma1123_test.go:106: i=0 r=0 reuse=true alloc=41790280 cpu=131545000
+    ma1123_test.go:106: i=0 r=0 reuse=false alloc=42167928 cpu=129680000
+    ma1123_test.go:106: i=0 r=1 reuse=true alloc=40437848 cpu=128844000
+    ma1123_test.go:106: i=0 r=1 reuse=false alloc=41223592 cpu=127515000
+    ma1123_test.go:106: i=0 r=1 reuse=true alloc=41392704 cpu=146831000
+    ma1123_test.go:106: i=0 r=2 reuse=false alloc=41207232 cpu=124540000
+    ma1123_test.go:106: i=0 r=2 reuse=true alloc=40497216 cpu=136779000
+    ma1123_test.go:106: i=0 r=2 reuse=false alloc=43219576 cpu=433196000
+    ma1123_test.go:106: i=0 r=3 reuse=true alloc=42547040 cpu=135900000
+    ma1123_test.go:106: i=0 r=3 reuse=false alloc=42769952 cpu=133888000
+    ma1123_test.go:106: i=0 r=3 reuse=true alloc=41612208 cpu=136438000
+    ma1123_test.go:106: i=1 r=0 reuse=false alloc=52336976 cpu=191760000
+    ma1123_test.go:106: i=1 r=0 reuse=true alloc=51641400 cpu=184726000
+    ma1123_test.go:106: i=1 r=0 reuse=false alloc=51351216 cpu=202995000
+    ma1123_test.go:106: i=1 r=1 reuse=true alloc=50826384 cpu=189294000
+    ma1123_test.go:106: i=1 r=1 reuse=false alloc=51762256 cpu=205158000
+    ma1123_test.go:106: i=1 r=1 reuse=true alloc=52538072 cpu=335668000
+    ma1123_test.go:106: i=1 r=2 reuse=false alloc=52623496 cpu=376261000
+    ma1123_test.go:106: i=1 r=2 reuse=true alloc=52917936 cpu=188268000
+    ma1123_test.go:106: i=1 r=2 reuse=false alloc=53850040 cpu=182152000
+    ma1123_test.go:106: i=1 r=3 reuse=true alloc=53012064 cpu=196900000
+    ma1123_test.go:106: i=1 r=3 reuse=false alloc=51490960 cpu=204752000
+    ma1123_test.go:106: i=1 r=3 reuse=true alloc=51780112 cpu=194901000
+    ma1123_test.go:106: i=2 r=0 reuse=false alloc=69170160 cpu=1161751000
+    ma1123_test.go:106: i=2 r=0 reuse=true alloc=68185936 cpu=980737000
+    ma1123_test.go:106: i=2 r=0 reuse=false alloc=68880888 cpu=923256000
+    ma1123_test.go:106: i=2 r=1 reuse=true alloc=65343264 cpu=1199021000
+    ma1123_test.go:106: i=2 r=1 reuse=false alloc=69573688 cpu=925208000
+    ma1123_test.go:106: i=2 r=1 reuse=true alloc=60381432 cpu=859920000
+    ma1123_test.go:106: i=2 r=2 reuse=false alloc=67492824 cpu=1202701000
+    ma1123_test.go:106: i=2 r=2 reuse=true alloc=62166344 cpu=891064000
+    ma1123_test.go:106: i=2 r=2 reuse=false alloc=62797296 cpu=897285000
+    ma1123_test.go:106: i=2 r=3 reuse=true alloc=66255304 cpu=911032000
+    ma1123_test.go:106: i=2 r=3 reuse=false alloc=64629984 cpu=1131544000
+    ma1123_test.go:106: i=2 r=3 reuse=true alloc=71714856 cpu=936313000
+--- PASS: TestMA1123ReuseProjected (23.49s)
+PASS
+ok  	zeros3	24.524s
