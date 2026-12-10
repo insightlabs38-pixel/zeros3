@@ -10,6 +10,7 @@ import (
 	"runtime"
 	"strconv"
 	"sync"
+	"syscall"
 	"testing"
 	"time"
 )
@@ -210,6 +211,17 @@ func TestDF63Native(t *testing.T) {
 		t.Logf("DF63BUILD %+v", s.LocatorStats())
 		mustOK(t, s.Close())
 		return
+	}
+	if os.Getenv("ZEROS3_DF63_COLD") != "" {
+		// Evict the run files from the page cache: rows are then read cold.
+		names, _ := filepath.Glob(filepath.Join(dir, locRunDirName, "*"+locRunSuffix))
+		for _, name := range names {
+			f, err := os.Open(name)
+			mustOK(t, err)
+			mustOK(t, f.Sync())
+			syscall.Syscall6(syscall.SYS_FADVISE64, f.Fd(), 0, 0, 4, 0, 0) // POSIX_FADV_DONTNEED
+			f.Close()
+		}
 	}
 	c0, w0 := df61CPU(), time.Now()
 	s, err := OpenStore(dir)
