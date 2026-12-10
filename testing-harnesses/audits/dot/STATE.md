@@ -1,5 +1,5 @@
 # Audit checkpoint
-- Status active; owner 5eced915-f85b-414f-b053-88a1e9284d20; heartbeat 2026-12-10T02:42:52.000Z; lease until 2026-12-10T03:27:52.000Z.
+- Status active; owner 5eced915-f85b-414f-b053-88a1e9284d20; heartbeat 2026-12-10T02:44:47.000Z; lease until 2026-12-10T03:29:47.000Z.
 - Closed read-only DF63 `ed7845dbe22cbea82ff60203d6208f77333a4e24`, engine SHA-256 `e137843626b324328c956f558a4ed58688935976419c7b8b9aba12062610bc8d`. DF64 still explicitly active on local packed reads. Audit publication only.
 - [MA745 namespace/reachability base](MA745/RESULT.md) plus [MA749 optional checkpoint projection](MA749/RESULT.md) remains separate from [MA764 snapshot+graph portfolio](MA764/RESULT.md). MA764 composes MA750/752/754/759/760; 12 scoped amd64 race tests, exact reapplication and standalone amd64/arm64 builds passed. No decoded memo, serving-pack changes, full-suite claim or production integration.
 - [MA761](MA761/RESULT.md) key allocation missed real-name threshold. [MA762](MA762/RESULT.md) delayed memo missed incremental spread gate. [MA763](MA763/RESULT.md) adjacent memo met shared allocation gates but failed wide retained heap (+437 KiB, zero hits). Do not default any memo from these runs.
@@ -11,4 +11,4 @@
 - [MA785](MA785/RESULT.md) linear archive confirmation held. [MA784](MA784/RESULT.md) payload-only LZ4 cleared the isolated gate, not yet full replay.
 - [MA786](MA786/RESULT.md) full compressed-input native replay passed versus raw. [MA789](MA789/RESULT.md) stock sealed comparison and [MA792](MA792/RESULT.md) shadow trial show a CPU/bytes tradeoff; no codec promotion. [MA790](MA790/RESULT.md) bounded zero-format-change seal scratch qualified.
 - [DF63 SST portfolio](DF63-SST-REVIEW.md) includes qualified MA787/MA793 and [MA795](MA795/RESULT.md) real construction/replay attribution. [MA794](MA794/RESULT.md) inflater pooling held.
-- Active: [MA796](MA796/PLAN.md) bounded short Zstd history scratch after explicit proof, then [MA797](MA797/PLAN.md) sealed segment descriptor reuse. DF64 latest 85bd5f8f2f31db86356bcbd2dd55191ae121becb remains active (see exact ref for latest); no repin before explicit closure and no other branch writes.
+- [MA796](MA796/SCREEN.md) bounded short Zstd proof history passed native gates; separate race qualification after [MA797](MA797/PLAN.md) sealed descriptor reuse. [MA798](MA798/PLAN.md) SST range routing probe queued after that. DF64 still explicitly active at last read 85bd5f8f2f31db86356bcbd2dd55191ae121becb, so use closed DF63. No writes outside audit/dot.
