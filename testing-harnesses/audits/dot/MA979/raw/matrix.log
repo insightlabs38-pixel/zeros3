@@ -1,0 +1,34 @@
+=== RUN   TestMA979SQLiteConcurrent
+    ma979_test.go:138: MA979 workers=2 round=0 arm=0 short=32 wide=8 short95=660430 wide95=1168796 wall=8911467 cpu=16607 B=15314152 N=9653
+    ma979_test.go:138: MA979 workers=2 round=0 arm=1 short=32 wide=8 short95=907448 wide95=1536416 wall=8190170 cpu=15192 B=7026112 N=9428
+    ma979_test.go:138: MA979 workers=2 round=0 arm=2 short=32 wide=8 short95=691218 wide95=1152968 wall=6986737 cpu=13236 B=6920648 N=9272
+    ma979_test.go:138: MA979 workers=2 round=1 arm=1 short=32 wide=8 short95=642428 wide95=1186999 wall=6858562 cpu=13469 B=6956864 N=9421
+    ma979_test.go:138: MA979 workers=2 round=1 arm=2 short=32 wide=8 short95=561612 wide95=1161817 wall=7756106 cpu=14743 B=6981880 N=9247
+    ma979_test.go:138: MA979 workers=2 round=1 arm=0 short=32 wide=8 short95=663941 wide95=1421918 wall=10376459 cpu=19412 B=15266944 N=9479
+    ma979_test.go:138: MA979 workers=2 round=2 arm=2 short=32 wide=8 short95=653379 wide95=1707434 wall=7232011 cpu=13512 B=6916336 N=9250
+    ma979_test.go:138: MA979 workers=2 round=2 arm=0 short=32 wide=8 short95=2410869 wide95=2865680 wall=13942045 cpu=24880 B=15297040 N=9473
+    ma979_test.go:138: MA979 workers=2 round=2 arm=1 short=32 wide=8 short95=748848 wide95=1395523 wall=9151453 cpu=17773 B=7061320 N=9432
+    ma979_test.go:138: MA979 workers=2 round=3 arm=0 short=32 wide=8 short95=1009061 wide95=1551649 wall=11298755 cpu=20213 B=15263656 N=9473
+    ma979_test.go:138: MA979 workers=2 round=3 arm=1 short=32 wide=8 short95=631502 wide95=1181395 wall=7457706 cpu=13655 B=7025048 N=9431
+    ma979_test.go:138: MA979 workers=2 round=3 arm=2 short=32 wide=8 short95=687291 wide95=930102 wall=6628160 cpu=12161 B=6989840 N=9272
+    ma979_test.go:138: MA979 workers=2 round=4 arm=1 short=32 wide=8 short95=824708 wide95=1192722 wall=6595711 cpu=12570 B=6956024 N=9415
+    ma979_test.go:138: MA979 workers=2 round=4 arm=2 short=32 wide=8 short95=560415 wide95=1041390 wall=7353564 cpu=14448 B=6920072 N=9261
+    ma979_test.go:138: MA979 workers=2 round=4 arm=0 short=32 wide=8 short95=770977 wide95=1871841 wall=9668493 cpu=18567 B=15196016 N=9451
+    ma979_test.go:138: MA979 workers=8 round=0 arm=0 short=128 wide=32 short95=3423571 wide95=3282807 wall=38763617 cpu=74722 B=61066824 N=38055
+    ma979_test.go:138: MA979 workers=8 round=0 arm=1 short=128 wide=32 short95=2415952 wide95=2955228 wall=28185153 cpu=53018 B=28032376 N=38150
+    ma979_test.go:138: MA979 workers=8 round=0 arm=2 short=128 wide=32 short95=3831775 wide95=4780841 wall=28966866 cpu=52629 B=27942848 N=37505
+    ma979_test.go:138: MA979 workers=8 round=1 arm=1 short=128 wide=32 short95=2591751 wide95=4000816 wall=26358283 cpu=49121 B=27933568 N=37842
+    ma979_test.go:138: MA979 workers=8 round=1 arm=2 short=128 wide=32 short95=2852970 wide95=3833969 wall=28104100 cpu=53018 B=27864248 N=37621
+    ma979_test.go:138: MA979 workers=8 round=1 arm=0 short=128 wide=32 short95=3117167 wide95=3501457 wall=37008887 cpu=68149 B=61031440 N=38044
+    ma979_test.go:138: MA979 workers=8 round=2 arm=2 short=128 wide=32 short95=2002128 wide95=2986982 wall=27257830 cpu=50917 B=27803464 N=37243
+    ma979_test.go:138: MA979 workers=8 round=2 arm=0 short=128 wide=32 short95=4174878 wide95=5499919 wall=39726492 cpu=72384 B=61130664 N=38284
+    ma979_test.go:138: MA979 workers=8 round=2 arm=1 short=128 wide=32 short95=2222074 wide95=2834988 wall=24496898 cpu=46414 B=27991904 N=38105
+    ma979_test.go:138: MA979 workers=8 round=3 arm=0 short=128 wide=32 short95=5332388 wide95=7106977 wall=47988486 cpu=84394 B=61026336 N=38324
+    ma979_test.go:138: MA979 workers=8 round=3 arm=1 short=128 wide=32 short95=2155609 wide95=2562307 wall=25521702 cpu=48406 B=27979944 N=37822
+    ma979_test.go:138: MA979 workers=8 round=3 arm=2 short=128 wide=32 short95=2046515 wide95=3283905 wall=23097529 cpu=43938 B=27702616 N=37137
+    ma979_test.go:138: MA979 workers=8 round=4 arm=1 short=128 wide=32 short95=2689213 wide95=3404066 wall=28212353 cpu=51874 B=28012712 N=38021
+    ma979_test.go:138: MA979 workers=8 round=4 arm=2 short=128 wide=32 short95=1975718 wide95=2686870 wall=22597415 cpu=42630 B=27716560 N=37149
+    ma979_test.go:138: MA979 workers=8 round=4 arm=0 short=128 wide=32 short95=3890119 wide95=4430929 wall=36628844 cpu=66331 B=61235040 N=38312
+--- PASS: TestMA979SQLiteConcurrent (0.88s)
+PASS
+ok  	zeros3	0.889s
