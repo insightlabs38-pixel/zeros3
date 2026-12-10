@@ -1,0 +1,39 @@
+=== RUN   TestMA770ConsolidationWorkload
+=== RUN   TestMA770ConsolidationWorkload/round0/floor64/widefalse
+    ma770_test.go:130: MA770 floor=64 effective=256 wide=false epochs=0 generation_bytes=0 journal_bytes=624516 peak_rows=16 peak_hist_keys=8 peak_mutable_versions=1280 write_p95_us=3389 listing_p95_us=1078 suffix_records=1280 warm_reopen_us=14951
+=== RUN   TestMA770ConsolidationWorkload/round0/floor64/widetrue
+    ma770_test.go:130: MA770 floor=64 effective=256 wide=true epochs=10 generation_bytes=2292441 journal_bytes=624487 peak_rows=256 peak_hist_keys=128 peak_mutable_versions=128 write_p95_us=2209 listing_p95_us=866 suffix_records=0 warm_reopen_us=12696
+=== RUN   TestMA770ConsolidationWorkload/round0/floor256/widefalse
+    ma770_test.go:130: MA770 floor=256 effective=512 wide=false epochs=0 generation_bytes=0 journal_bytes=624374 peak_rows=16 peak_hist_keys=8 peak_mutable_versions=1280 write_p95_us=3952 listing_p95_us=1232 suffix_records=1280 warm_reopen_us=32128
+=== RUN   TestMA770ConsolidationWorkload/round0/floor256/widetrue
+    ma770_test.go:130: MA770 floor=256 effective=512 wide=true epochs=4 generation_bytes=925745 journal_bytes=624470 peak_rows=696 peak_hist_keys=348 peak_mutable_versions=348 write_p95_us=1169 listing_p95_us=395 suffix_records=47 warm_reopen_us=9771
+=== RUN   TestMA770ConsolidationWorkload/round0/floor1024/widefalse
+    ma770_test.go:130: MA770 floor=1024 effective=1024 wide=false epochs=0 generation_bytes=0 journal_bytes=624238 peak_rows=16 peak_hist_keys=8 peak_mutable_versions=1280 write_p95_us=2057 listing_p95_us=2272 suffix_records=1280 warm_reopen_us=21441
+=== RUN   TestMA770ConsolidationWorkload/round0/floor1024/widetrue
+    ma770_test.go:130: MA770 floor=1024 effective=1024 wide=true epochs=2 generation_bytes=471732 journal_bytes=624435 peak_rows=1024 peak_hist_keys=512 peak_mutable_versions=512 write_p95_us=2122 listing_p95_us=500 suffix_records=256 warm_reopen_us=53228
+=== RUN   TestMA770ConsolidationWorkload/round1/floor64/widetrue
+    ma770_test.go:130: MA770 floor=64 effective=256 wide=true epochs=10 generation_bytes=2290758 journal_bytes=624144 peak_rows=256 peak_hist_keys=128 peak_mutable_versions=128 write_p95_us=2243 listing_p95_us=372 suffix_records=0 warm_reopen_us=8163
+=== RUN   TestMA770ConsolidationWorkload/round1/floor256/widefalse
+    ma770_test.go:130: MA770 floor=256 effective=512 wide=false epochs=0 generation_bytes=0 journal_bytes=624483 peak_rows=16 peak_hist_keys=8 peak_mutable_versions=1280 write_p95_us=1833 listing_p95_us=946 suffix_records=1280 warm_reopen_us=20097
+=== RUN   TestMA770ConsolidationWorkload/round1/floor256/widetrue
+    ma770_test.go:130: MA770 floor=256 effective=512 wide=true epochs=4 generation_bytes=925374 journal_bytes=624376 peak_rows=696 peak_hist_keys=348 peak_mutable_versions=348 write_p95_us=1175 listing_p95_us=117 suffix_records=47 warm_reopen_us=7393
+=== RUN   TestMA770ConsolidationWorkload/round1/floor1024/widefalse
+    ma770_test.go:130: MA770 floor=1024 effective=1024 wide=false epochs=0 generation_bytes=0 journal_bytes=624316 peak_rows=16 peak_hist_keys=8 peak_mutable_versions=1280 write_p95_us=4000 listing_p95_us=761 suffix_records=1280 warm_reopen_us=13993
+=== RUN   TestMA770ConsolidationWorkload/round1/floor1024/widetrue
+    ma770_test.go:130: MA770 floor=1024 effective=1024 wide=true epochs=2 generation_bytes=471744 journal_bytes=624406 peak_rows=1024 peak_hist_keys=512 peak_mutable_versions=512 write_p95_us=2085 listing_p95_us=1244 suffix_records=256 warm_reopen_us=18796
+=== RUN   TestMA770ConsolidationWorkload/round1/floor64/widefalse
+    ma770_test.go:130: MA770 floor=64 effective=256 wide=false epochs=0 generation_bytes=0 journal_bytes=624095 peak_rows=16 peak_hist_keys=8 peak_mutable_versions=1280 write_p95_us=2040 listing_p95_us=123 suffix_records=1280 warm_reopen_us=11041
+--- PASS: TestMA770ConsolidationWorkload (21.12s)
+    --- PASS: TestMA770ConsolidationWorkload/round0/floor64/widefalse (1.98s)
+    --- PASS: TestMA770ConsolidationWorkload/round0/floor64/widetrue (1.50s)
+    --- PASS: TestMA770ConsolidationWorkload/round0/floor256/widefalse (1.77s)
+    --- PASS: TestMA770ConsolidationWorkload/round0/floor256/widetrue (1.18s)
+    --- PASS: TestMA770ConsolidationWorkload/round0/floor1024/widefalse (1.44s)
+    --- PASS: TestMA770ConsolidationWorkload/round0/floor1024/widetrue (1.54s)
+    --- PASS: TestMA770ConsolidationWorkload/round1/floor64/widetrue (1.59s)
+    --- PASS: TestMA770ConsolidationWorkload/round1/floor256/widefalse (1.37s)
+    --- PASS: TestMA770ConsolidationWorkload/round1/floor256/widetrue (1.11s)
+    --- PASS: TestMA770ConsolidationWorkload/round1/floor1024/widefalse (1.63s)
+    --- PASS: TestMA770ConsolidationWorkload/round1/floor1024/widetrue (1.49s)
+    --- PASS: TestMA770ConsolidationWorkload/round1/floor64/widefalse (1.33s)
+PASS
