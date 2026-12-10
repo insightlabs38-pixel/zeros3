@@ -1,0 +1,4 @@
+# MA741: Fixed UUID scratch eliminates a real heap allocation
+- Closed DF63 same-binary native checkpoint history at 1/3/8/20 retained versions per key. Full exact/sought snapshots and held entries matched. The formatter still returns owned text; wire format and inline IDs unchanged. Seven alternating triples in all lanes.
+- Checkpoint allocated bytes fell 8.9% / 9.5% / 10.0% / 8.9% and allocation count fell 16.5% / 21.3% / 23.5% / 24.4%. All 28/28 memory comparisons favored the smaller scratch path. Native median CPU ratios 0.891, 0.950, 0.867, 0.948; deepest lane timing was noisy. Replay controls show no memory difference.
+- Gate passed, unlike grouping allocations without saving bytes. Proceed to independent clean DF63 qualification in MA743; do not extrapolate the timings to network GETs or peak RSS.

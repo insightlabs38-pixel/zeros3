@@ -1,0 +1,116 @@
+=== RUN   TestMA741DecodeCapacity
+=== RUN   TestMA741DecodeCapacity/1
+    ma741_test.go:117: MA741 checkpoint=true depth=1 round=0 slot=0 fast=false cpu_us=9432 wall_us=6705 alloc_B=6201856 mallocs=69824
+    ma741_test.go:117: MA741 checkpoint=true depth=1 round=0 slot=1 fast=true cpu_us=7016 wall_us=5170 alloc_B=5649008 mallocs=58305
+    ma741_test.go:117: MA741 checkpoint=true depth=1 round=0 slot=2 fast=false cpu_us=7591 wall_us=5656 alloc_B=6202080 mallocs=69826
+    ma741_test.go:117: MA741 checkpoint=true depth=1 round=1 slot=0 fast=true cpu_us=7905 wall_us=5982 alloc_B=5649008 mallocs=58305
+    ma741_test.go:117: MA741 checkpoint=true depth=1 round=1 slot=1 fast=false cpu_us=7291 wall_us=5512 alloc_B=6201856 mallocs=69824
+    ma741_test.go:117: MA741 checkpoint=true depth=1 round=1 slot=2 fast=true cpu_us=6601 wall_us=4781 alloc_B=5648896 mallocs=58304
+    ma741_test.go:117: MA741 checkpoint=true depth=1 round=2 slot=0 fast=false cpu_us=7371 wall_us=5592 alloc_B=6201856 mallocs=69824
+    ma741_test.go:117: MA741 checkpoint=true depth=1 round=2 slot=1 fast=true cpu_us=6557 wall_us=4837 alloc_B=5648896 mallocs=58304
+    ma741_test.go:117: MA741 checkpoint=true depth=1 round=2 slot=2 fast=false cpu_us=7769 wall_us=5657 alloc_B=6201856 mallocs=69824
+    ma741_test.go:117: MA741 checkpoint=true depth=1 round=3 slot=0 fast=true cpu_us=6280 wall_us=4682 alloc_B=5649008 mallocs=58305
+    ma741_test.go:117: MA741 checkpoint=true depth=1 round=3 slot=1 fast=false cpu_us=7182 wall_us=5250 alloc_B=6201856 mallocs=69824
+    ma741_test.go:117: MA741 checkpoint=true depth=1 round=3 slot=2 fast=true cpu_us=6515 wall_us=4846 alloc_B=5648896 mallocs=58304
+    ma741_test.go:117: MA741 checkpoint=true depth=1 round=4 slot=0 fast=false cpu_us=7520 wall_us=5392 alloc_B=6201856 mallocs=69824
+    ma741_test.go:117: MA741 checkpoint=true depth=1 round=4 slot=1 fast=true cpu_us=6522 wall_us=4819 alloc_B=5649008 mallocs=58305
+    ma741_test.go:117: MA741 checkpoint=true depth=1 round=4 slot=2 fast=false cpu_us=6907 wall_us=5021 alloc_B=6201856 mallocs=69824
+    ma741_test.go:117: MA741 checkpoint=true depth=1 round=5 slot=0 fast=true cpu_us=5976 wall_us=4409 alloc_B=5648896 mallocs=58304
+    ma741_test.go:117: MA741 checkpoint=true depth=1 round=5 slot=1 fast=false cpu_us=7040 wall_us=5209 alloc_B=6201856 mallocs=69824
+    ma741_test.go:117: MA741 checkpoint=true depth=1 round=5 slot=2 fast=true cpu_us=6919 wall_us=5033 alloc_B=5648896 mallocs=58304
+    ma741_test.go:117: MA741 checkpoint=true depth=1 round=6 slot=0 fast=false cpu_us=7275 wall_us=5524 alloc_B=6201856 mallocs=69824
+    ma741_test.go:117: MA741 checkpoint=true depth=1 round=6 slot=1 fast=true cpu_us=6281 wall_us=4781 alloc_B=5649232 mallocs=58307
+    ma741_test.go:117: MA741 checkpoint=true depth=1 round=6 slot=2 fast=false cpu_us=7574 wall_us=5583 alloc_B=6201856 mallocs=69824
+=== RUN   TestMA741DecodeCapacity/3
+    ma741_test.go:117: MA741 checkpoint=true depth=3 round=0 slot=0 fast=false cpu_us=30617 wall_us=20146 alloc_B=17535488 mallocs=162048
+    ma741_test.go:117: MA741 checkpoint=true depth=3 round=0 slot=1 fast=true cpu_us=24369 wall_us=16634 alloc_B=15876608 mallocs=127488
+    ma741_test.go:117: MA741 checkpoint=true depth=3 round=0 slot=2 fast=false cpu_us=20945 wall_us=14720 alloc_B=17535488 mallocs=162048
+    ma741_test.go:117: MA741 checkpoint=true depth=3 round=1 slot=0 fast=true cpu_us=20724 wall_us=14132 alloc_B=15876608 mallocs=127488
+    ma741_test.go:117: MA741 checkpoint=true depth=3 round=1 slot=1 fast=false cpu_us=21954 wall_us=14911 alloc_B=17535488 mallocs=162048
+    ma741_test.go:117: MA741 checkpoint=true depth=3 round=1 slot=2 fast=true cpu_us=23394 wall_us=16213 alloc_B=15876608 mallocs=127488
+    ma741_test.go:117: MA741 checkpoint=true depth=3 round=2 slot=0 fast=false cpu_us=23881 wall_us=16795 alloc_B=17535488 mallocs=162048
+    ma741_test.go:117: MA741 checkpoint=true depth=3 round=2 slot=1 fast=true cpu_us=21314 wall_us=14616 alloc_B=15876608 mallocs=127488
+    ma741_test.go:117: MA741 checkpoint=true depth=3 round=2 slot=2 fast=false cpu_us=21001 wall_us=14630 alloc_B=17535488 mallocs=162048
+    ma741_test.go:117: MA741 checkpoint=true depth=3 round=3 slot=0 fast=true cpu_us=20764 wall_us=14135 alloc_B=15876608 mallocs=127488
+    ma741_test.go:117: MA741 checkpoint=true depth=3 round=3 slot=1 fast=false cpu_us=22978 wall_us=15664 alloc_B=17535488 mallocs=162048
+    ma741_test.go:117: MA741 checkpoint=true depth=3 round=3 slot=2 fast=true cpu_us=22938 wall_us=15865 alloc_B=15876608 mallocs=127488
+    ma741_test.go:117: MA741 checkpoint=true depth=3 round=4 slot=0 fast=false cpu_us=21414 wall_us=14851 alloc_B=17536608 mallocs=162058
+    ma741_test.go:117: MA741 checkpoint=true depth=3 round=4 slot=1 fast=true cpu_us=21953 wall_us=15004 alloc_B=15877168 mallocs=127493
+    ma741_test.go:117: MA741 checkpoint=true depth=3 round=4 slot=2 fast=false cpu_us=22550 wall_us=15535 alloc_B=17535824 mallocs=162051
+    ma741_test.go:117: MA741 checkpoint=true depth=3 round=5 slot=0 fast=true cpu_us=20999 wall_us=14372 alloc_B=15876944 mallocs=127491
+    ma741_test.go:117: MA741 checkpoint=true depth=3 round=5 slot=1 fast=false cpu_us=24043 wall_us=16509 alloc_B=17535488 mallocs=162048
+    ma741_test.go:117: MA741 checkpoint=true depth=3 round=5 slot=2 fast=true cpu_us=21024 wall_us=14261 alloc_B=15876720 mallocs=127489
+    ma741_test.go:117: MA741 checkpoint=true depth=3 round=6 slot=0 fast=false cpu_us=23293 wall_us=16174 alloc_B=17535488 mallocs=162048
+    ma741_test.go:117: MA741 checkpoint=true depth=3 round=6 slot=1 fast=true cpu_us=20663 wall_us=14056 alloc_B=15876608 mallocs=127488
+    ma741_test.go:117: MA741 checkpoint=true depth=3 round=6 slot=2 fast=false cpu_us=21402 wall_us=14814 alloc_B=17535824 mallocs=162051
+    ma741_test.go:117: MA741 checkpoint=false depth=3 round=0 slot=0 fast=false cpu_us=6907 wall_us=4224 alloc_B=5638768 mallocs=12129
+    ma741_test.go:117: MA741 checkpoint=false depth=3 round=0 slot=1 fast=true cpu_us=6352 wall_us=3965 alloc_B=5638656 mallocs=12128
+    ma741_test.go:117: MA741 checkpoint=false depth=3 round=0 slot=2 fast=false cpu_us=6147 wall_us=3943 alloc_B=5638656 mallocs=12128
+    ma741_test.go:117: MA741 checkpoint=false depth=3 round=1 slot=0 fast=true cpu_us=5928 wall_us=3769 alloc_B=5638656 mallocs=12128
+    ma741_test.go:117: MA741 checkpoint=false depth=3 round=1 slot=1 fast=false cpu_us=6923 wall_us=4361 alloc_B=5638656 mallocs=12128
+    ma741_test.go:117: MA741 checkpoint=false depth=3 round=1 slot=2 fast=true cpu_us=6448 wall_us=4058 alloc_B=5638656 mallocs=12128
+    ma741_test.go:117: MA741 checkpoint=false depth=3 round=2 slot=0 fast=false cpu_us=7190 wall_us=4547 alloc_B=5638656 mallocs=12128
+    ma741_test.go:117: MA741 checkpoint=false depth=3 round=2 slot=1 fast=true cpu_us=7212 wall_us=4583 alloc_B=5638656 mallocs=12128
+    ma741_test.go:117: MA741 checkpoint=false depth=3 round=2 slot=2 fast=false cpu_us=5597 wall_us=3530 alloc_B=5638656 mallocs=12128
+    ma741_test.go:117: MA741 checkpoint=false depth=3 round=3 slot=0 fast=true cpu_us=7070 wall_us=4329 alloc_B=5638656 mallocs=12128
+    ma741_test.go:117: MA741 checkpoint=false depth=3 round=3 slot=1 fast=false cpu_us=7102 wall_us=4271 alloc_B=5638656 mallocs=12128
+    ma741_test.go:117: MA741 checkpoint=false depth=3 round=3 slot=2 fast=true cpu_us=5993 wall_us=3734 alloc_B=5638656 mallocs=12128
+    ma741_test.go:117: MA741 checkpoint=false depth=3 round=4 slot=0 fast=false cpu_us=6345 wall_us=3890 alloc_B=5638656 mallocs=12128
+    ma741_test.go:117: MA741 checkpoint=false depth=3 round=4 slot=1 fast=true cpu_us=6213 wall_us=3978 alloc_B=5638656 mallocs=12128
+    ma741_test.go:117: MA741 checkpoint=false depth=3 round=4 slot=2 fast=false cpu_us=6500 wall_us=4188 alloc_B=5638656 mallocs=12128
+    ma741_test.go:117: MA741 checkpoint=false depth=3 round=5 slot=0 fast=true cpu_us=6836 wall_us=4137 alloc_B=5638656 mallocs=12128
+    ma741_test.go:117: MA741 checkpoint=false depth=3 round=5 slot=1 fast=false cpu_us=7027 wall_us=4303 alloc_B=5638656 mallocs=12128
+    ma741_test.go:117: MA741 checkpoint=false depth=3 round=5 slot=2 fast=true cpu_us=7056 wall_us=4240 alloc_B=5638656 mallocs=12128
+    ma741_test.go:117: MA741 checkpoint=false depth=3 round=6 slot=0 fast=false cpu_us=6943 wall_us=4592 alloc_B=5638656 mallocs=12128
+    ma741_test.go:117: MA741 checkpoint=false depth=3 round=6 slot=1 fast=true cpu_us=6530 wall_us=4053 alloc_B=5638656 mallocs=12128
+    ma741_test.go:117: MA741 checkpoint=false depth=3 round=6 slot=2 fast=false cpu_us=6748 wall_us=4239 alloc_B=5638656 mallocs=12128
+=== RUN   TestMA741DecodeCapacity/8
+    ma741_test.go:117: MA741 checkpoint=true depth=8 round=0 slot=0 fast=false cpu_us=67558 wall_us=46301 alloc_B=44165632 mallocs=392512
+    ma741_test.go:117: MA741 checkpoint=true depth=8 round=0 slot=1 fast=true cpu_us=63874 wall_us=41700 alloc_B=39741952 mallocs=300352
+    ma741_test.go:117: MA741 checkpoint=true depth=8 round=0 slot=2 fast=false cpu_us=78533 wall_us=53837 alloc_B=44165632 mallocs=392512
+    ma741_test.go:117: MA741 checkpoint=true depth=8 round=1 slot=0 fast=true cpu_us=119290 wall_us=81972 alloc_B=39741952 mallocs=300352
+    ma741_test.go:117: MA741 checkpoint=true depth=8 round=1 slot=1 fast=false cpu_us=178976 wall_us=124259 alloc_B=44165632 mallocs=392512
+    ma741_test.go:117: MA741 checkpoint=true depth=8 round=1 slot=2 fast=true cpu_us=118266 wall_us=84863 alloc_B=39741952 mallocs=300352
+    ma741_test.go:117: MA741 checkpoint=true depth=8 round=2 slot=0 fast=false cpu_us=73310 wall_us=52020 alloc_B=44165632 mallocs=392512
+    ma741_test.go:117: MA741 checkpoint=true depth=8 round=2 slot=1 fast=true cpu_us=60675 wall_us=41151 alloc_B=39741952 mallocs=300352
+    ma741_test.go:117: MA741 checkpoint=true depth=8 round=2 slot=2 fast=false cpu_us=66610 wall_us=45714 alloc_B=44165632 mallocs=392512
+    ma741_test.go:117: MA741 checkpoint=true depth=8 round=3 slot=0 fast=true cpu_us=67400 wall_us=46744 alloc_B=39741952 mallocs=300352
+    ma741_test.go:117: MA741 checkpoint=true depth=8 round=3 slot=1 fast=false cpu_us=67160 wall_us=46627 alloc_B=44165632 mallocs=392512
+    ma741_test.go:117: MA741 checkpoint=true depth=8 round=3 slot=2 fast=true cpu_us=54251 wall_us=36733 alloc_B=39741952 mallocs=300352
+    ma741_test.go:117: MA741 checkpoint=true depth=8 round=4 slot=0 fast=false cpu_us=65195 wall_us=42817 alloc_B=44165632 mallocs=392512
+    ma741_test.go:117: MA741 checkpoint=true depth=8 round=4 slot=1 fast=true cpu_us=61246 wall_us=40691 alloc_B=39741952 mallocs=300352
+    ma741_test.go:117: MA741 checkpoint=true depth=8 round=4 slot=2 fast=false cpu_us=61837 wall_us=41209 alloc_B=44165632 mallocs=392512
+    ma741_test.go:117: MA741 checkpoint=true depth=8 round=5 slot=0 fast=true cpu_us=54583 wall_us=36532 alloc_B=39741952 mallocs=300352
+    ma741_test.go:117: MA741 checkpoint=true depth=8 round=5 slot=1 fast=false cpu_us=69344 wall_us=48519 alloc_B=44165632 mallocs=392512
+    ma741_test.go:117: MA741 checkpoint=true depth=8 round=5 slot=2 fast=true cpu_us=58258 wall_us=39267 alloc_B=39741952 mallocs=300352
+    ma741_test.go:117: MA741 checkpoint=true depth=8 round=6 slot=0 fast=false cpu_us=64861 wall_us=43253 alloc_B=44165632 mallocs=392512
+    ma741_test.go:117: MA741 checkpoint=true depth=8 round=6 slot=1 fast=true cpu_us=58962 wall_us=39736 alloc_B=39741952 mallocs=300352
+    ma741_test.go:117: MA741 checkpoint=true depth=8 round=6 slot=2 fast=false cpu_us=81326 wall_us=45748 alloc_B=44165632 mallocs=392512
+=== RUN   TestMA741DecodeCapacity/20
+    ma741_test.go:117: MA741 checkpoint=true depth=20 round=0 slot=0 fast=false cpu_us=473111 wall_us=311266 alloc_B=124226048 mallocs=945600
+    ma741_test.go:117: MA741 checkpoint=true depth=20 round=0 slot=1 fast=true cpu_us=134948 wall_us=92507 alloc_B=113166848 mallocs=715200
+    ma741_test.go:117: MA741 checkpoint=true depth=20 round=0 slot=2 fast=false cpu_us=147370 wall_us=103641 alloc_B=124226048 mallocs=945600
+    ma741_test.go:117: MA741 checkpoint=true depth=20 round=1 slot=0 fast=true cpu_us=138707 wall_us=95251 alloc_B=113166848 mallocs=715200
+    ma741_test.go:117: MA741 checkpoint=true depth=20 round=1 slot=1 fast=false cpu_us=173884 wall_us=113485 alloc_B=124226048 mallocs=945600
+    ma741_test.go:117: MA741 checkpoint=true depth=20 round=1 slot=2 fast=true cpu_us=133074 wall_us=92455 alloc_B=113166848 mallocs=715200
+    ma741_test.go:117: MA741 checkpoint=true depth=20 round=2 slot=0 fast=false cpu_us=133417 wall_us=91389 alloc_B=124226048 mallocs=945600
+    ma741_test.go:117: MA741 checkpoint=true depth=20 round=2 slot=1 fast=true cpu_us=146764 wall_us=101727 alloc_B=113167408 mallocs=715205
+    ma741_test.go:117: MA741 checkpoint=true depth=20 round=2 slot=2 fast=false cpu_us=168881 wall_us=115783 alloc_B=124226384 mallocs=945603
+    ma741_test.go:117: MA741 checkpoint=true depth=20 round=3 slot=0 fast=true cpu_us=169895 wall_us=107953 alloc_B=113167072 mallocs=715202
+    ma741_test.go:117: MA741 checkpoint=true depth=20 round=3 slot=1 fast=false cpu_us=160240 wall_us=106595 alloc_B=124226272 mallocs=945602
+    ma741_test.go:117: MA741 checkpoint=true depth=20 round=3 slot=2 fast=true cpu_us=172835 wall_us=115487 alloc_B=113167072 mallocs=715202
+    ma741_test.go:117: MA741 checkpoint=true depth=20 round=4 slot=0 fast=false cpu_us=173496 wall_us=124992 alloc_B=124227504 mallocs=945613
+    ma741_test.go:117: MA741 checkpoint=true depth=20 round=4 slot=1 fast=true cpu_us=154028 wall_us=101458 alloc_B=113166848 mallocs=715200
+    ma741_test.go:117: MA741 checkpoint=true depth=20 round=4 slot=2 fast=false cpu_us=151335 wall_us=101025 alloc_B=124227056 mallocs=945609
+    ma741_test.go:117: MA741 checkpoint=true depth=20 round=5 slot=0 fast=true cpu_us=127963 wall_us=86303 alloc_B=113167072 mallocs=715202
+    ma741_test.go:117: MA741 checkpoint=true depth=20 round=5 slot=1 fast=false cpu_us=181014 wall_us=116113 alloc_B=124226832 mallocs=945607
+    ma741_test.go:117: MA741 checkpoint=true depth=20 round=5 slot=2 fast=true cpu_us=173131 wall_us=109254 alloc_B=113167408 mallocs=715205
+    ma741_test.go:117: MA741 checkpoint=true depth=20 round=6 slot=0 fast=false cpu_us=154731 wall_us=105779 alloc_B=124226944 mallocs=945608
+    ma741_test.go:117: MA741 checkpoint=true depth=20 round=6 slot=1 fast=true cpu_us=540143 wall_us=385320 alloc_B=113166960 mallocs=715201
+    ma741_test.go:117: MA741 checkpoint=true depth=20 round=6 slot=2 fast=false cpu_us=183110 wall_us=134482 alloc_B=124226720 mallocs=945606
+--- PASS: TestMA741DecodeCapacity (21.78s)
+    --- PASS: TestMA741DecodeCapacity/1 (0.76s)
+    --- PASS: TestMA741DecodeCapacity/3 (2.34s)
+    --- PASS: TestMA741DecodeCapacity/8 (5.64s)
+    --- PASS: TestMA741DecodeCapacity/20 (13.03s)
+PASS
