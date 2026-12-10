@@ -1,4 +1,5 @@
 from pathlib import Path
+import re
 p=Path(__file__).resolve().parent
 r=p.parent
 s=(r/'ma1115/src/zeros3.go').read_text()

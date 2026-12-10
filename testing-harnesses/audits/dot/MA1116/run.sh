@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/..";d=$(dirname "$PWD")
 exec 9>native-stage-0329.lock;flock -w 1200 9
-if [ -f ma1116/run.exit ] && [ "$(cat ma1116/run.exit)" = 0 ];then exit 0;fi
+if [ -f ma1116/run.exit ] && [ "$(cat ma1116/run.exit)" = 0 ] && grep -q "^--- PASS: TestMA1116ServingCompact " ma1116/raw/focused.log && grep -q "^--- PASS: TestMA1116ServingCompact " ma1116/raw/race.log;then exit 0;fi
 exit_path="$PWD/ma1116/run.exit"
 trap 'r=$?;printf "%s\n" "$r" >"$exit_path.tmp";mv "$exit_path.tmp" "$exit_path"' EXIT
 test "$(cat ma1115/run.exit)" = 0
@@ -27,6 +27,11 @@ diff -u --label a/zeros3.go --label b/zeros3.go ma1103/src/zeros3.go ma1116/src/
 . ./resume-native-test/run_phase.sh
 export AUDIT_INPUT_KEY="$(go version);$GOMAXPROCS;$GOGC;$GOMEMLIMIT;$GOFLAGS;$(sha256sum ma1116/src/*.go ma1116/raw/input-pins.txt)"
 cd ma1116/src
-pat='^Test(MA1103(ServingCompact|ExplicitLayouts)|DF45ProducerIdentity)$'
+pat='^Test(MA1116(ServingCompact|ExplicitLayouts)|DF45ProducerIdentity)$'
 run_phase focused ../raw/focused.log go test -short -v -run "$pat" -count=1 -timeout=150s
 run_phase race ../raw/race.log go test -race -short -v -run "$pat" -count=1 -timeout=180s
+
+grep -q "^--- PASS: TestMA1116ServingCompact " ../raw/focused.log
+grep -q "^--- PASS: TestMA1116ExplicitLayouts " ../raw/focused.log
+grep -q "^--- PASS: TestMA1116ServingCompact " ../raw/race.log
+grep -q "^--- PASS: TestMA1116ExplicitLayouts " ../raw/race.log
