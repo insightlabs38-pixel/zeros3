@@ -1,0 +1,22 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -80586,8 +80586,9 @@
+ 			panic("zstdz3: predefined table: " + err.Error())
+ 		}
+ 		// Predefined tables are shared across concurrent parser/replay calls.
+-		// Publish their encoding indexes fully initialized.
++		// Publish both indexes so prev never mutates them after init.
+ 		t.initEnc()
++		t.initInv()
+ 		repZSpredTables[i] = t
+ 	}
+ }
+@@ -102719,7 +102720,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "ab9119125dd5a36e40f14e099d91704efa1aa62cde6da87fecca9ac044afd90e"
++const rgProducerSource = "92be3b09447d7168bfc7482ca98ee9f025f5d52f35173f01d12a7b3854a006e0"
+ 
+ // END rgProducerSource
+ 

@@ -7,3 +7,5 @@
 
 ## Patch source identity
 MA806 now carries the verified DF63 source stamp. Do not stack independently stamped patches verbatim: after composing logic, regenerate one stamp on the final source, compare all per-kind fingerprints, and rerun producer identity and the targeted behavior scope. This is required again when moving to a different upstream baseline.
+
+- [MA817](MA817/RESULT.md) is a separate table-immutability correction with exact concurrent replay, strict source identity and two builds. Not part of the ring/history performance ratios. Regenerate one producer source stamp if combining them.
