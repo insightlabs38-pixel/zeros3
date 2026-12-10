@@ -1,0 +1,59 @@
+
+ aux:=ma1127PublishRoots(t,l.s,12,128)
+ read:=gf2SignedReader(t,l)
+ c:=l.s.repCache()
+ before:=l.s.rep.fallbacks.Load()
+ lr426Mode.Store(7)
+ defer lr426Mode.Store(0)
+ for _,total:=range []int64{4,8}{
+  for _,regime:=range []string{"meta","windows","switch"}{
+   for r,order:=range [3][3]int64{{0,1,2},{1,2,0},{2,0,1}}{
+    for _,ws:=range order{
+     c.purge()
+     c.mu.Lock()
+     c.max=(total-ws)<<20
+     c.mu.Unlock()
+     l.s.SetWindowCache(ws<<20)
+     runtime.GC()
+     var a,b runtime.MemStats;runtime.ReadMemStats(&a)
+     prevPQ,prevSST,prevRoot:=lr426PQHits.Load(),lr426SSTHits.Load(),lr426RootHits.Load()
+     cpu:=lr426CPU()
+     signed:=0
+     var maxCap int64
+     for pass:=0;pass<6;pass++{
+      roots,recipes,nw:=12,18,6
+      if regime=="windows"||regime=="switch"&&pass>=3{roots,recipes,nw=4,6,36}
+      for i,x:=range aux[:roots]{
+       p:=19+(i*6827+pass*16787)%(len(x.source)-4096-19)
+       if b:=read(x.key,p,4096);!bytes.Equal(b,x.source[p:p+4096]){t.Fatal("root bytes changed")}
+       signed++
+      }
+      for j:=0;j<recipes;j++{
+       i:=j%len(set);want:=data[i];p:=(17+pass*40271+j*8741+r*59)%(len(want)-4096)
+       if b:=read(fmt.Sprintf("m%d.%s",i,set[i].ext),p,4096);!bytes.Equal(b,want[p:p+4096]){t.Fatal("recipe bytes changed")}
+       signed++
+      }
+      for j:=0;j<nw;j++{
+       key:=gzipNames[j%3];want:=l.want[key]
+       p:=2097+((j/3+(r%2)*2)%max(1,min(15,(len(want)-8192)/16384)))*16384
+       if b:=read(key,p,4096);!bytes.Equal(b,want[p:p+4096]){t.Fatal("window bytes changed")}
+       signed++
+      }
+      c.mu.Lock(); metadata:=c.cost;c.mu.Unlock()
+      maxCap=max(maxCap,metadata+l.s.WindowCacheStats().Bytes)
+      if maxCap>total<<20{t.Fatal("nominal cap exceeded",regime,ws,maxCap)}
+     }
+     cpu=lr426CPU()-cpu
+     runtime.ReadMemStats(&b)
+     win:=l.s.WindowCacheStats()
+     if ws==0&&win.Hits!=0||ws!=0&&win.Hits==0{t.Fatal("window path not reached",regime,ws,win)}
+     t.Logf("cap=%d regime=%s round=%d window=%d signed=%d pqt=%d sst=%d roots=%d winhits=%d windecode=%d charges=%d cpu=%d alloc=%d",
+      total,regime,r,ws,signed,lr426PQHits.Load()-prevPQ,lr426SSTHits.Load()-prevSST,lr426RootHits.Load()-prevRoot,win.Hits,win.DecodeNS,maxCap,cpu,b.TotalAlloc-a.TotalAlloc)
+    }
+   }
+  }
+ }
+ l.s.SetWindowCache(0)
+ if l.s.rep.fallbacks.Load()!=before{t.Fatal("reader fell back")}
+ l.verifyOK("shared cap pressure")
+}
