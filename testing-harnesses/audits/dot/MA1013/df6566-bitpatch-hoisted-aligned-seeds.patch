@@ -1,0 +1,37 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -102834,7 +102834,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "e89711e6d8d7c71b1b4cfaa1b89c7ca2daacd280664665e15400b5265ea9e243"
++const rgProducerSource = "5476711a54aa36bd5c2f8ee0562377b0b8a2251c16f691b21c0407b46d785bab"
+ 
+ // END rgProducerSource
+ 
+@@ -109280,9 +109280,24 @@
+ 
+ func gf2IndexSourceRange(index gf2Index, base []byte, lo, hi int, cfg gf2MatchConfig) {
+ 	for start := lo; start+8 < hi; start += cfg.stride {
++		// The common case asks for several aligned views of the same nine
++		// source bytes. Load that group once, retaining the exact seeds.
++		batched := cfg.alignments > 0 && cfg.alignments <= 8
++		var word, after uint64
++		if batched {
++			word = binary.LittleEndian.Uint64(base[start:])
++			if cfg.alignments > 1 {
++				after = uint64(base[start+8])
++			}
++		}
+ 		for shift := 0; shift < cfg.alignments; shift++ {
+ 			bit := start*8 + shift
+-			key := gf2Word(base, bit)
++			key := word
++			if !batched {
++				key = gf2Word(base, bit)
++			} else if shift != 0 {
++				key = word>>uint(shift) | after<<uint(64-shift)
++			}
+ 			hit := index[key]
+ 			if hit[0] == 0 {
+ 				hit[0] = uint32(bit) + 1

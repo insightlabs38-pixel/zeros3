@@ -1,0 +1,5 @@
+# MA1013: qualify hoisting common source bytes in the bit-patch seed index
+
+Standalone exact patch against integrated DF65/66 `097a411a83bf7e7a323ddc16d3c9f05e929b0b40`. Each group of overlapping aligned seeds uses a common 64-bit source word plus the next byte, with the exact old keys and source order. Existing fallback remains for nonstandard alignments. No target filter, match policy, or serialized program change.
+
+The MA1008 screen measured ~7.5–7.7% lower paired planner CPU across two public release pairs and a shifted control. This clean patch matched the stock catalogue, including both offsets, across 16 alignment/stride controls; decoded every frame of two independent held-out jq/nginx release targets exactly; and matched the stock complete planner records and frame programs. Existing shifted-program verification, scoped race, producer and DF64 descriptor passed in addition to exact patch replay and both Linux builds. No new full-engine or combined-with-filter performance claim.
