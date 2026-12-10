@@ -1,0 +1,3 @@
+# MA1139: measure the recurring cost of preserving warm producer keys
+
+After MA1138 passes race, toggle only the serving adapter in one instrumented binary. Exact packed signed reads over the same 48/128/640-ref sources, four order rotations, two regimes: normally warm root/wrapper cache, and purge between each request with a warm underlying store. Count extra verified representation opens separately from CPU/allocation and test exact table capacity. Cold sparse Concat loads are expected to need forty extra opens per sixty reads; warm reads should not. Compare that recurring cost and narrower coverage against MA1136's one-time rewarm of disposable option entries. This is queued code, not a result.

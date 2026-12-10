@@ -1,0 +1,3 @@
+# MA1138 ordinary checkpoint
+
+The Concat-only serving alternative left the regenerated producer-fingerprint block byte-identical to stock DF67/68. Normal packed signed verification passed (all 144 ranges, no fallback, deep Verify, strict identity). Offset arrays retained the same 392/32/160 B for 48/128/640 refs. Race is still pending. This is narrower than the shared-source patch and may pay a repeat cold-open cost; it is not selected or promoted by fingerprint stability alone.

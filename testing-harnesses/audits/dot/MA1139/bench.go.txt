@@ -1,0 +1,62 @@
+var ma1139Sparse atomic.Bool
+var ma1139Probes atomic.Uint64
+func ma1139CPU()int64{
+ var r syscall.Rusage
+ if syscall.Getrusage(syscall.RUSAGE_SELF,&r)!=nil{return 0}
+ return int64(r.Utime.Sec+r.Stime.Sec)*1e9+int64(r.Utime.Usec+r.Stime.Usec)*1000
+}
+func TestMA1139ServingColdWarmTradeoff(t *testing.T){
+ useLooseLayout(t,"separate the manifest serving cache from the optimizer")
+ l:=newAuthLab(t);defer l.close()
+ l.s.setRepMode(repModePrefer)
+ bank:=[]ma1139Case{ma1139Publish(t,l.s,48,25),ma1139Publish(t,l.s,128,44),ma1139Publish(t,l.s,640,131)}
+ l.reclaim();l.s.setRepMode(repModePrefer)
+ ps:=l.s.newRepSource(nil,nil);packs:=len(ps.snapshot().packs);ps.close()
+ if packs==0{t.Fatal("fixture lost packs")}
+ read:=gf2SignedReader(t,l)
+ c:=l.s.repCache()
+ defer func(){c.purge();ma1139Sparse.Store(false)}()
+ before:=l.s.rep.fallbacks.Load()
+ for _,cold:=range []bool{false,true}{
+  for r,order:=range [][]bool{{false,true,false},{true,false,true},{false,true,false},{true,false,true}}{
+   for _,sparse:=range order{
+    ma1139Sparse.Store(sparse);c.purge()
+    signed:=func(i,p,n int){
+     d:=bank[i].data
+     if b:=read(bank[i].key,p,n);!bytes.Equal(b,d[p:p+n]){t.Fatal("signed bytes differ",i,p,n)}
+    }
+    // Both modes run over warm underlying packs. Only virtual root/wrapper
+    // caches are cleared on each cold arm request.
+    for i:=range bank{signed(i,211,8192)}
+    if cold{c.purge()}
+    runtime.GC()
+    var a,b runtime.MemStats;runtime.ReadMemStats(&a);cpu:=ma1139CPU();probes:=ma1139Probes.Load()
+    for j:=0;j<60;j++{
+     i:=j%3;x:=bank[i];n:=4096;if j%9==0{n=16384}
+     p:=(j*63887+r*541)%(len(x.data)-n)
+     if cold{c.purge()}
+     signed(i,p,n)
+    }
+    ns:=ma1139CPU()-cpu;runtime.ReadMemStats(&b)
+    c.mu.Lock()
+    var tables [3]int
+    for i,x:=range bank{
+     e,ok:=c.roots[x.uuid]
+     if !ok{
+      if !cold||i==2{c.mu.Unlock();t.Fatal("root absent from expected trace",cold,i)}
+      continue
+     }
+     for _,d:=range e.root.Descs{tables[i]+=cap(d.offs)*8}
+    }
+    c.mu.Unlock()
+    if tables[2]!=map[bool]int{false:5128,true:160}[sparse]{t.Fatal("wide variant not active",sparse,tables)}
+    gotProbes:=ma1139Probes.Load()-probes
+    wantProbes:=uint64(0);if cold&&sparse{wantProbes=40}
+    if gotProbes!=wantProbes{t.Fatal("unexpected number of additional verified cold opens",cold,sparse,gotProbes)}
+    t.Logf("cold=%v r=%d sparse=%v signed=60 cpu=%d alloc=%d wide_table=%d extra_opens=%d",cold,r,sparse,ns,b.TotalAlloc-a.TotalAlloc,tables[2],gotProbes)
+   }
+  }
+ }
+ if l.s.rep.fallbacks.Load()!=before{t.Fatal("manifest reader fell back")}
+ l.verifyOK("serve-only cold and warm comparison")
+}
