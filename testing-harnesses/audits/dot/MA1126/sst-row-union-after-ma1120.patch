@@ -1,0 +1,56 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -102834,7 +102834,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "134cbf6e90cd2b82f5814e0ba42dc80bf745af35bbf2a8e2490069cf439df0b7"
++const rgProducerSource = "e9fd50654bc9e30e97c7893f5254064c1db242219ee2e08871ffe6585bb0e576"
+ 
+ // END rgProducerSource
+ 
+@@ -132416,10 +132416,10 @@
+ // Port source: zeros3-z3/sstz3/recipe.go
+ // Recipe is the decoded serialized description of one table.
+ type repSSRangeBlock struct {
+-	csize, entries, decoded uint32
+-	side                    uint32
+-	trailer                 [repSStrailerLen]byte
+-	pred                    uint8
++	csize, amount uint32
++	side          uint32
++	trailer       [repSStrailerLen]byte
++	pred          uint8
+ }
+ type repSSRangeExtra struct {
+ 	zstd, lz4, cmds []byte
+@@ -132437,7 +132437,12 @@
+ 		return &r.Blocks[i]
+ 	}
+ 	v := &r.rangeRows[i]
+-	b := &repSSBlockRec{CSize: uint64(v.csize), Entries: v.entries, Decoded: uint64(v.decoded), Trailer: v.trailer, Pred: v.pred}
++	b := &repSSBlockRec{CSize: uint64(v.csize), Trailer: v.trailer, Pred: v.pred}
++	if r.Form == repSSFormBlocks {
++		b.Decoded = uint64(v.amount)
++	} else {
++		b.Entries = v.amount
++	}
+ 	if v.side != 0 {
+ 		e := &r.rangeExtras[v.side-1]
+ 		b.Zstd, b.LZ4, b.Cmds, b.Explicit = e.zstd, e.lz4, e.cmds, e.explicit
+@@ -132500,7 +132505,14 @@
+ 			return
+ 		}
+ 		b := &rows[i]
+-		b.csize, b.entries, b.decoded = uint32(v.CSize), v.Entries, uint32(v.Decoded)
++		// In portable block form the parser reads a decoded byte length;
++		// in record forms it reads an entry count. They are mutually exclusive.
++		b.csize = uint32(v.CSize)
++		if r.Form == repSSFormBlocks {
++			b.amount = uint32(v.Decoded)
++		} else {
++			b.amount = v.Entries
++		}
+ 		b.trailer, b.pred = v.Trailer, v.Pred
+ 		if v.Zstd != nil || v.LZ4 != nil || v.Cmds != nil || v.Explicit != nil {
+ 			extras = append(extras, repSSRangeExtra{v.Zstd, v.LZ4, v.Cmds, v.Explicit})
