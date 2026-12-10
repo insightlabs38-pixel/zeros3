@@ -5,13 +5,11 @@ package main
 //
 //	go test -run 'DF68' .
 //	go test -run '^$' -fuzz FuzzDF68XMLText -fuzztime 60s .
-//	go test -run '^$' -bench 'DF68' -benchmem .
 
 import (
 	"bytes"
 	"encoding/xml"
 	"errors"
-	"fmt"
 	"io"
 	"math/rand/v2"
 	"net/http"
@@ -381,57 +379,44 @@ func TestDF68ListObjectsV2ManifestError(t *testing.T) {
 	}
 }
 
-// BenchmarkDF68 runs handleListObjectsV2 (query, store page, manifest
-// created-at reads, encoding) and writeS3Error with no signing or transport;
-// CPU profiles attribute the encoder's share.
-func BenchmarkDF68(b *testing.B) {
-	srv, _ := df68BenchStore(b, 1000)
-	for _, c := range []struct{ name, q string }{
-		{"1000", "list-type=2"},
-		{"1000-url", "list-type=2&encoding-type=url"},
-		{"100", "list-type=2&max-keys=100"},
-		{"grouped", "list-type=2&delimiter=/"},
-		{"empty", "list-type=2&prefix=zz"},
-	} {
-		b.Run("handler/"+c.name, func(b *testing.B) {
-			d := &df57Discard{h: http.Header{}}
-			b.ReportAllocs()
-			for b.Loop() {
-				clear(d.h)
-				d.n = 0
-				srv.handleListObjectsV2(d, "bkt", c.q)
-			}
-			b.ReportMetric(float64(d.n), "resp-bytes")
-		})
+// df68IncumbentObjectHeaders is writeObjectHeaders as of 097a411a.
+func df68IncumbentObjectHeaders(w http.ResponseWriter, entry *objectEntry, man manifestV1) {
+	h := w.Header()
+	v := []string{entry.contentType, `"` + entry.etag + `"`, strconv.FormatInt(entry.size, 10), man.CreatedAt.UTC().Format(http.TimeFormat), "bytes"}
+	if entry.contentType != "" {
+		h["Content-Type"] = v[0:1:1]
 	}
-	b.Run("error", func(b *testing.B) {
-		d := &df57Discard{h: http.Header{}}
-		b.ReportAllocs()
-		for b.Loop() {
-			clear(d.h)
-			writeS3Error(d, "NoSuchKey", "the specified key does not exist", "/bkt/some/key")
-		}
-	})
+	h["Etag"], h["Content-Length"], h["Last-Modified"], h["Accept-Ranges"] = v[1:2:2], v[2:3:3], v[3:4:4], v[4:5:5]
+	for _, kv := range man.Metadata {
+		h.Set("x-amz-meta-"+kv.Key, kv.Value)
+	}
 }
 
-func df68BenchStore(b *testing.B, n int) (*Server, []string) {
-	store, err := OpenStore(b.TempDir())
-	if err != nil {
-		b.Fatal(err)
+func TestDF68ObjectHeaders(t *testing.T) {
+	r := rand.New(rand.NewPCG(68, 6))
+	zones := []*time.Location{time.UTC, time.FixedZone("x", -11*3600-1800), time.FixedZone("y", 14*3600)}
+	times := []time.Time{{}, time.Unix(0, 0), time.Date(9999, 12, 31, 23, 59, 59, 999999999, time.UTC),
+		time.Date(10000, 1, 1, 0, 0, 0, 0, time.UTC), time.Date(-5, 3, 1, 0, 0, 0, 0, time.UTC), time.Now()}
+	for range 20000 {
+		times = append(times, time.Unix(r.Int64N(400e9)-62e9, r.Int64N(1e9)).In(zones[r.IntN(len(zones))]))
 	}
-	b.Cleanup(func() { store.Close() })
-	if err := store.CreateBucket("bkt"); err != nil {
-		b.Fatal(err)
-	}
-	keys := make([]string, n)
-	for i := range n {
-		keys[i] = fmt.Sprintf("d%02d/sub-%d/object-key-%05d.dat", i%10, i%3, i)
-		if i%7 == 0 {
-			keys[i] = fmt.Sprintf("d%02d/naïve & <odd> 'key' %05d", i%10, i)
+	for i, tm := range times {
+		if got, want := string(appendHTTPDate(nil, tm)), tm.UTC().Format(http.TimeFormat); got != want {
+			t.Fatalf("%v: got %q want %q", tm, got, want)
 		}
-		if _, err := store.PutObject("bkt", keys[i], []byte(strconv.Itoa(i)), "application/octet-stream", nil); err != nil {
-			b.Fatal(err)
+		entry := &objectEntry{etag: strings.Repeat("0123456789abcdef", r.IntN(9)) + "-" + strconv.Itoa(i), size: r.Int64N(1 << uint(r.IntN(63)))}
+		if r.IntN(3) > 0 {
+			entry.contentType = "text/x-" + strconv.Itoa(i)
+		}
+		man := manifestV1{CreatedAt: tm}
+		for j := range r.IntN(3) {
+			man.Metadata = append(man.Metadata, metadataKV{Key: "k" + strconv.Itoa(j), Value: df68Text(r, 8)})
+		}
+		got, want := httptest.NewRecorder(), httptest.NewRecorder()
+		writeObjectHeaders(got, entry, man)
+		df68IncumbentObjectHeaders(want, entry, man)
+		if !reflect.DeepEqual(got.Header(), want.Header()) {
+			t.Fatalf("%d:\n got %v\nwant %v", i, got.Header(), want.Header())
 		}
 	}
-	return NewServer(store, Credentials{}, "us-east-1"), keys
 }

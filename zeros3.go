@@ -30292,8 +30292,16 @@ func (srv *Server) handlePutObject(w http.ResponseWriter, r *http.Request, bucke
 // and creation time carried in the object's manifest.
 func writeObjectHeaders(w http.ResponseWriter, entry *objectEntry, man manifestV1) {
 	h := w.Header()
-	// Header.Set with canonical keys, the values sharing one backing array.
-	v := []string{entry.contentType, `"` + entry.etag + `"`, strconv.FormatInt(entry.size, 10), man.CreatedAt.UTC().Format(http.TimeFormat), "bytes"}
+	// Header.Set with canonical keys; the values share one backing array and
+	// the quoted ETag, length and date one string.
+	var a [96]byte
+	b := append(append(append(a[:0], '"'), entry.etag...), '"')
+	e1 := len(b)
+	b = strconv.AppendInt(b, entry.size, 10)
+	e2 := len(b)
+	b = appendHTTPDate(b, man.CreatedAt)
+	t := string(b)
+	v := []string{entry.contentType, t[:e1], t[e1:e2], t[e2:], "bytes"}
 	if entry.contentType != "" {
 		h["Content-Type"] = v[0:1:1]
 	}
@@ -30301,6 +30309,22 @@ func writeObjectHeaders(w http.ResponseWriter, entry *objectEntry, man manifestV
 	for _, kv := range man.Metadata {
 		h.Set("x-amz-meta-"+kv.Key, kv.Value)
 	}
+}
+
+// appendHTTPDate appends t in http.TimeFormat (RFC 7231 IMF-fixdate, GMT).
+func appendHTTPDate(b []byte, t time.Time) []byte {
+	t = t.UTC()
+	year, month, day := t.Date()
+	if year < 0 || year > 9999 {
+		return t.AppendFormat(b, http.TimeFormat)
+	}
+	hour, minute, sec := t.Clock()
+	wd := "SunMonTueWedThuFriSat"[3*t.Weekday():][:3]
+	mo := "JanFebMarAprMayJunJulAugSepOctNovDec"[3*(month-1):][:3]
+	return append(b, wd[0], wd[1], wd[2], ',', ' ', byte('0'+day/10), byte('0'+day%10), ' ', mo[0], mo[1], mo[2], ' ',
+		byte('0'+year/1000), byte('0'+year/100%10), byte('0'+year/10%10), byte('0'+year%10), ' ',
+		byte('0'+hour/10), byte('0'+hour%10), ':', byte('0'+minute/10), byte('0'+minute%10), ':',
+		byte('0'+sec/10), byte('0'+sec%10), ' ', 'G', 'M', 'T')
 }
 
 // writeGetObjectError renders the S3-shaped error for a GET that fails
@@ -31272,12 +31296,14 @@ func (srv *Server) handleListObjectsV2(w http.ResponseWriter, bucket, rawQuery s
 	// The body is the ListBucketResult schema above, appended directly; a
 	// manifest error discards it before any status is written.
 	urlKeys := encodingType == "url"
+	// Capacity: fixed markup, the values, 20 size digits and an eighth of each
+	// key for escapes; only an escape-heavy page grows the buffer.
 	size := 512 + len(bucket) + 3*(len(prefix)+len(delimiter)) + 2*len(continuationToken)
 	for _, obj := range page.contents {
-		size += 160 + len(obj.key) + len(obj.entry.etag)
+		size += 176 + len(obj.key) + len(obj.key)/8 + len(obj.entry.etag)
 	}
 	for _, cp := range page.commonPrefixes {
-		size += 48 + len(cp)
+		size += 48 + len(cp) + len(cp)/8
 	}
 	b := append(make([]byte, 0, size), xml.Header+"<ListBucketResult>"...)
 	b = xmlAppendElem(b, "Name", bucket)
