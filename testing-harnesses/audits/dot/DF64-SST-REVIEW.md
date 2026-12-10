@@ -4,4 +4,4 @@
 - **Keep defaults:** [whole SST](MA872/RESULT.md), [raw buffer copy](MA874/RESULT.md), [construction pure metadata](MA875/RESULT.md), and [shared cache policy](MA876/RESULT.md) did not clear the full scope. None is included in MA879.
 - **Storage:** [MA869](MA869/RESULT.md) measures ordinary retained disk; [MA878](MA878/RESULT.md) observes the actual cold endpoint, and shorter history lowers eventual gains. [MA882](MA882/PLAN.md) independently measures bounded physical writes at the wider fixture target.
 
-An [optional combined range portfolio](MA887/PLAN.md) is being qualified from exact existing short/Parquet and SST changes on this baseline. It is not yet a release recommendation or additive speed claim.
+The [optional combined range portfolio](MA887/RESULT.md) now has full scoped compatibility and two-architecture build evidence on this baseline. It includes short-stream sizing plus Parquet and SST reuse, but is not an additive speed claim or a merged release.
