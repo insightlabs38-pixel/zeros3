@@ -1,0 +1,106 @@
+=== RUN   TestLRBitPatchGranularity
+=== RUN   TestLRBitPatchGranularity/jq
+    lr_bit_granularity_test.go:93: LRBP storage=jq stride=4 frame=32768 frames=44 bytes=3609 owned=1154077
+    lr_bit_granularity_test.go:130: LRBP query=jq stride=4 frame=32768 lane=0 leaf95=259790 program95=65503 replay95=65536 reads95=3
+    lr_bit_granularity_test.go:130: LRBP query=jq stride=4 frame=32768 lane=1 leaf95=259790 program95=65537 replay95=65536 reads95=3
+    lr_bit_granularity_test.go:130: LRBP query=jq stride=4 frame=32768 lane=2 leaf95=312846 program95=98307 replay95=98304 reads95=4
+    lr_bit_granularity_test.go:93: LRBP storage=jq stride=4 frame=16384 frames=87 bytes=6485 owned=1160839
+    lr_bit_granularity_test.go:130: LRBP query=jq stride=4 frame=16384 lane=0 leaf95=220628 program95=32770 replay95=32768 reads95=3
+    lr_bit_granularity_test.go:130: LRBP query=jq stride=4 frame=16384 lane=1 leaf95=220628 program95=32770 replay95=32768 reads95=3
+    lr_bit_granularity_test.go:130: LRBP query=jq stride=4 frame=16384 lane=2 leaf95=301336 program95=81925 replay95=81920 reads95=3
+    lr_bit_granularity_test.go:93: LRBP storage=jq stride=4 frame=8192 frames=173 bytes=12206 owned=1174013
+    lr_bit_granularity_test.go:130: LRBP query=jq stride=4 frame=8192 lane=0 leaf95=216916 program95=16386 replay95=16384 reads95=2
+    lr_bit_granularity_test.go:130: LRBP query=jq stride=4 frame=8192 lane=1 leaf95=220628 program95=16386 replay95=16384 reads95=3
+    lr_bit_granularity_test.go:130: LRBP query=jq stride=4 frame=8192 lane=2 leaf95=259790 program95=73736 replay95=73728 reads95=3
+    lr_bit_granularity_test.go:93: LRBP storage=jq stride=4 frame=4096 frames=345 bytes=23711 owned=1201903
+    lr_bit_granularity_test.go:130: LRBP query=jq stride=4 frame=4096 lane=0 leaf95=179697 program95=8194 replay95=8192 reads95=2
+    lr_bit_granularity_test.go:130: LRBP query=jq stride=4 frame=4096 lane=1 leaf95=185394 program95=8194 replay95=8192 reads95=2
+    lr_bit_granularity_test.go:130: LRBP query=jq stride=4 frame=4096 lane=2 leaf95=259790 program95=69649 replay95=69632 reads95=3
+    lr_bit_granularity_test.go:93: LRBP storage=jq stride=2 frame=32768 frames=44 bytes=3609 owned=1149959
+    lr_bit_granularity_test.go:130: LRBP query=jq stride=2 frame=32768 lane=0 leaf95=259790 program95=65477 replay95=65536 reads95=3
+    lr_bit_granularity_test.go:130: LRBP query=jq stride=2 frame=32768 lane=1 leaf95=259790 program95=65537 replay95=65536 reads95=3
+    lr_bit_granularity_test.go:130: LRBP query=jq stride=2 frame=32768 lane=2 leaf95=312846 program95=98306 replay95=98304 reads95=4
+    lr_bit_granularity_test.go:93: LRBP storage=jq stride=2 frame=16384 frames=87 bytes=6482 owned=1156566
+    lr_bit_granularity_test.go:130: LRBP query=jq stride=2 frame=16384 lane=0 leaf95=220628 program95=32763 replay95=32768 reads95=3
+    lr_bit_granularity_test.go:130: LRBP query=jq stride=2 frame=16384 lane=1 leaf95=220628 program95=32770 replay95=32768 reads95=3
+    lr_bit_granularity_test.go:130: LRBP query=jq stride=2 frame=16384 lane=2 leaf95=301336 program95=81925 replay95=81920 reads95=3
+    lr_bit_granularity_test.go:93: LRBP storage=jq stride=2 frame=8192 frames=173 bytes=12206 owned=1167423
+    lr_bit_granularity_test.go:130: LRBP query=jq stride=2 frame=8192 lane=0 leaf95=216916 program95=16386 replay95=16384 reads95=2
+    lr_bit_granularity_test.go:130: LRBP query=jq stride=2 frame=8192 lane=1 leaf95=220628 program95=16386 replay95=16384 reads95=3
+    lr_bit_granularity_test.go:130: LRBP query=jq stride=2 frame=8192 lane=2 leaf95=259790 program95=73736 replay95=73728 reads95=3
+    lr_bit_granularity_test.go:93: LRBP storage=jq stride=2 frame=4096 frames=345 bytes=23711 owned=1195298
+    lr_bit_granularity_test.go:130: LRBP query=jq stride=2 frame=4096 lane=0 leaf95=179697 program95=8194 replay95=8192 reads95=2
+    lr_bit_granularity_test.go:130: LRBP query=jq stride=2 frame=4096 lane=1 leaf95=185394 program95=8194 replay95=8192 reads95=2
+    lr_bit_granularity_test.go:130: LRBP query=jq stride=2 frame=4096 lane=2 leaf95=259790 program95=69649 replay95=69632 reads95=3
+=== RUN   TestLRBitPatchGranularity/nginx
+    lr_bit_granularity_test.go:93: LRBP storage=nginx stride=4 frame=32768 frames=40 bytes=3345 owned=1125270
+    lr_bit_granularity_test.go:130: LRBP query=nginx stride=4 frame=32768 lane=0 leaf95=463848 program95=65196 replay95=65536 reads95=4
+    lr_bit_granularity_test.go:130: LRBP query=nginx stride=4 frame=32768 lane=1 leaf95=507440 program95=63817 replay95=65536 reads95=5
+    lr_bit_granularity_test.go:130: LRBP query=nginx stride=4 frame=32768 lane=2 leaf95=622043 program95=98248 replay95=98304 reads95=6
+    lr_bit_granularity_test.go:93: LRBP storage=nginx stride=4 frame=16384 frames=79 bytes=5936 owned=1131799
+    lr_bit_granularity_test.go:130: LRBP query=nginx stride=4 frame=16384 lane=0 leaf95=382683 program95=32762 replay95=32768 reads95=3
+    lr_bit_granularity_test.go:130: LRBP query=nginx stride=4 frame=16384 lane=1 leaf95=406864 program95=32769 replay95=32768 reads95=3
+    lr_bit_granularity_test.go:130: LRBP query=nginx stride=4 frame=16384 lane=2 leaf95=622043 program95=81925 replay95=81920 reads95=6
+    lr_bit_granularity_test.go:93: LRBP storage=nginx stride=4 frame=8192 frames=158 bytes=11213 owned=1145007
+    lr_bit_granularity_test.go:130: LRBP query=nginx stride=4 frame=8192 lane=0 leaf95=329184 program95=16386 replay95=16384 reads95=2
+    lr_bit_granularity_test.go:130: LRBP query=nginx stride=4 frame=8192 lane=1 leaf95=362720 program95=16386 replay95=16384 reads95=3
+    lr_bit_granularity_test.go:130: LRBP query=nginx stride=4 frame=8192 lane=2 leaf95=544141 program95=73737 replay95=73728 reads95=6
+    lr_bit_granularity_test.go:93: LRBP storage=nginx stride=4 frame=4096 frames=316 bytes=21799 owned=1171483
+    lr_bit_granularity_test.go:130: LRBP query=nginx stride=4 frame=4096 lane=0 leaf95=272440 program95=8194 replay95=8192 reads95=2
+    lr_bit_granularity_test.go:130: LRBP query=nginx stride=4 frame=4096 lane=1 leaf95=329184 program95=8194 replay95=8192 reads95=2
+    lr_bit_granularity_test.go:130: LRBP query=nginx stride=4 frame=4096 lane=2 leaf95=544141 program95=69649 replay95=69632 reads95=6
+    lr_bit_granularity_test.go:93: LRBP storage=nginx stride=2 frame=32768 frames=40 bytes=3345 owned=1111816
+    lr_bit_granularity_test.go:130: LRBP query=nginx stride=2 frame=32768 lane=0 leaf95=508214 program95=65124 replay95=65536 reads95=5
+    lr_bit_granularity_test.go:130: LRBP query=nginx stride=2 frame=32768 lane=1 leaf95=541750 program95=63565 replay95=65536 reads95=5
+    lr_bit_granularity_test.go:130: LRBP query=nginx stride=2 frame=32768 lane=2 leaf95=676354 program95=98200 replay95=98304 reads95=8
+    lr_bit_granularity_test.go:93: LRBP storage=nginx stride=2 frame=16384 frames=79 bytes=5932 owned=1118345
+    lr_bit_granularity_test.go:130: LRBP query=nginx stride=2 frame=16384 lane=0 leaf95=450268 program95=32759 replay95=32768 reads95=4
+    lr_bit_granularity_test.go:130: LRBP query=nginx stride=2 frame=16384 lane=1 leaf95=450268 program95=32762 replay95=32768 reads95=4
+    lr_bit_granularity_test.go:130: LRBP query=nginx stride=2 frame=16384 lane=2 leaf95=632009 program95=81919 replay95=81920 reads95=7
+    lr_bit_granularity_test.go:93: LRBP storage=nginx stride=2 frame=8192 frames=158 bytes=11213 owned=1131568
+    lr_bit_granularity_test.go:130: LRBP query=nginx stride=2 frame=8192 lane=0 leaf95=329184 program95=16386 replay95=16384 reads95=2
+    lr_bit_granularity_test.go:130: LRBP query=nginx stride=2 frame=8192 lane=1 leaf95=362720 program95=16386 replay95=16384 reads95=3
+    lr_bit_granularity_test.go:130: LRBP query=nginx stride=2 frame=8192 lane=2 leaf95=632009 program95=73737 replay95=73728 reads95=7
+    lr_bit_granularity_test.go:93: LRBP storage=nginx stride=2 frame=4096 frames=316 bytes=21799 owned=1158026
+    lr_bit_granularity_test.go:130: LRBP query=nginx stride=2 frame=4096 lane=0 leaf95=272440 program95=8194 replay95=8192 reads95=2
+    lr_bit_granularity_test.go:130: LRBP query=nginx stride=2 frame=4096 lane=1 leaf95=362720 program95=8194 replay95=8192 reads95=3
+    lr_bit_granularity_test.go:130: LRBP query=nginx stride=2 frame=4096 lane=2 leaf95=564125 program95=69649 replay95=69632 reads95=7
+=== RUN   TestLRBitPatchGranularity/curl
+    lr_bit_granularity_test.go:93: LRBP storage=curl stride=4 frame=32768 frames=107 bytes=9342 owned=3490179
+    lr_bit_granularity_test.go:130: LRBP query=curl stride=4 frame=32768 lane=0 leaf95=434996 program95=65537 replay95=65536 reads95=6
+    lr_bit_granularity_test.go:130: LRBP query=curl stride=4 frame=32768 lane=1 leaf95=548351 program95=65538 replay95=65536 reads95=6
+    lr_bit_granularity_test.go:130: LRBP query=curl stride=4 frame=32768 lane=2 leaf95=575722 program95=98307 replay95=98304 reads95=7
+    lr_bit_granularity_test.go:93: LRBP storage=curl stride=4 frame=16384 frames=213 bytes=16452 owned=3507702
+    lr_bit_granularity_test.go:130: LRBP query=curl stride=4 frame=16384 lane=0 leaf95=316923 program95=32770 replay95=32768 reads95=4
+    lr_bit_granularity_test.go:130: LRBP query=curl stride=4 frame=16384 lane=1 leaf95=369486 program95=32770 replay95=32768 reads95=4
+    lr_bit_granularity_test.go:130: LRBP query=curl stride=4 frame=16384 lane=2 leaf95=531144 program95=81925 replay95=81920 reads95=6
+    lr_bit_granularity_test.go:93: LRBP storage=curl stride=4 frame=8192 frames=425 bytes=30542 owned=3542493
+    lr_bit_granularity_test.go:130: LRBP query=curl stride=4 frame=8192 lane=0 leaf95=265660 program95=16386 replay95=16384 reads95=3
+    lr_bit_granularity_test.go:130: LRBP query=curl stride=4 frame=8192 lane=1 leaf95=283223 program95=16386 replay95=16384 reads95=4
+    lr_bit_granularity_test.go:130: LRBP query=curl stride=4 frame=8192 lane=2 leaf95=505181 program95=73737 replay95=73728 reads95=6
+    lr_bit_granularity_test.go:93: LRBP storage=curl stride=4 frame=4096 frames=850 bytes=59018 owned=3611222
+    lr_bit_granularity_test.go:130: LRBP query=curl stride=4 frame=4096 lane=0 leaf95=186572 program95=8194 replay95=8192 reads95=2
+    lr_bit_granularity_test.go:130: LRBP query=curl stride=4 frame=4096 lane=1 leaf95=243202 program95=8194 replay95=8192 reads95=3
+    lr_bit_granularity_test.go:130: LRBP query=curl stride=4 frame=4096 lane=2 leaf95=437353 program95=69649 replay95=69632 reads95=6
+    lr_bit_granularity_test.go:93: LRBP storage=curl stride=2 frame=32768 frames=107 bytes=9342 owned=3488598
+    lr_bit_granularity_test.go:130: LRBP query=curl stride=2 frame=32768 lane=0 leaf95=446975 program95=65533 replay95=65536 reads95=7
+    lr_bit_granularity_test.go:130: LRBP query=curl stride=2 frame=32768 lane=1 leaf95=548351 program95=65538 replay95=65536 reads95=7
+    lr_bit_granularity_test.go:130: LRBP query=curl stride=2 frame=32768 lane=2 leaf95=621788 program95=98307 replay95=98304 reads95=7
+    lr_bit_granularity_test.go:93: LRBP storage=curl stride=2 frame=16384 frames=213 bytes=16448 owned=3506124
+    lr_bit_granularity_test.go:130: LRBP query=curl stride=2 frame=16384 lane=0 leaf95=330595 program95=32770 replay95=32768 reads95=5
+    lr_bit_granularity_test.go:130: LRBP query=curl stride=2 frame=16384 lane=1 leaf95=369486 program95=32770 replay95=32768 reads95=5
+    lr_bit_granularity_test.go:130: LRBP query=curl stride=2 frame=16384 lane=2 leaf95=548351 program95=81925 replay95=81920 reads95=6
+    lr_bit_granularity_test.go:93: LRBP storage=curl stride=2 frame=8192 frames=425 bytes=30542 owned=3540931
+    lr_bit_granularity_test.go:130: LRBP query=curl stride=2 frame=8192 lane=0 leaf95=245182 program95=16386 replay95=16384 reads95=3
+    lr_bit_granularity_test.go:130: LRBP query=curl stride=2 frame=8192 lane=1 leaf95=330595 program95=16386 replay95=16384 reads95=4
+    lr_bit_granularity_test.go:130: LRBP query=curl stride=2 frame=8192 lane=2 leaf95=517160 program95=73737 replay95=73728 reads95=6
+    lr_bit_granularity_test.go:93: LRBP storage=curl stride=2 frame=4096 frames=850 bytes=59018 owned=3609692
+    lr_bit_granularity_test.go:130: LRBP query=curl stride=2 frame=4096 lane=0 leaf95=186572 program95=8194 replay95=8192 reads95=2
+    lr_bit_granularity_test.go:130: LRBP query=curl stride=2 frame=4096 lane=1 leaf95=265660 program95=8194 replay95=8192 reads95=3
+    lr_bit_granularity_test.go:130: LRBP query=curl stride=2 frame=4096 lane=2 leaf95=491721 program95=69649 replay95=69632 reads95=6
+--- PASS: TestLRBitPatchGranularity (5.00s)
+    --- PASS: TestLRBitPatchGranularity/jq (0.77s)
+    --- PASS: TestLRBitPatchGranularity/nginx (1.27s)
+    --- PASS: TestLRBitPatchGranularity/curl (2.96s)
+PASS
+ok  	zeros3	5.012s

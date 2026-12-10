@@ -1,0 +1,5 @@
+# MA1020: native 16/32 KiB bit-patch frame research comparison
+
+LR-BITPATCH-GRANULARITY found promising 16 KiB source-work and replay reductions for roughly half a percent higher modeled own bytes. Build separate 32 KiB and 16 KiB experimental engines with fresh disposable stores; never open one engine's bit-patch records in the other or imply wire compatibility. The only compared engine choice is fixed frame length. Both use the same two-probe prefilter, source stride and verified original manifestations.
+
+Publish native bit-patch bodies for actual jq/nginx/curl release pairs, archive/repack, reopen with the exact corresponding binary, and verify full signed output plus cold/warm representation-cache native ranges. Alternate 32/16/16/32. Record file-level ext4 allocation and actual pack ReadAt count/bytes returned, not physical-device or WAN reads. Track hundreds of exact short/4 KiB/wider ranges and local timing, with fixed common offsets. Only broaden if the source-work/larger-shard tradeoff survives native validation.
