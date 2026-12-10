@@ -1,0 +1,40 @@
+=== RUN   TestMA1051NativeWhole
+    receipt_test.go:80: MA1051 shape=nginx round=0 mode=0 frames=8 sorts=0 logical=36997120 calls=79 pack=1498096 allocated=17329808 ns=53698989
+    receipt_test.go:80: MA1051 shape=nginx round=0 mode=1 frames=8 sorts=8 logical=25856000 calls=79 pack=1498096 allocated=17391216 ns=42730896
+    receipt_test.go:80: MA1051 shape=nginx round=0 mode=2 frames=8 sorts=8 logical=25856000 calls=79 pack=1498096 allocated=17456984 ns=39972331
+    receipt_test.go:80: MA1051 shape=nginx round=0 mode=0 frames=8 sorts=0 logical=36997120 calls=79 pack=1498096 allocated=17329960 ns=39150991
+    receipt_test.go:80: MA1051 shape=nginx round=1 mode=2 frames=8 sorts=8 logical=25856000 calls=79 pack=1498096 allocated=17391184 ns=37527925
+    receipt_test.go:80: MA1051 shape=nginx round=1 mode=0 frames=8 sorts=0 logical=36997120 calls=79 pack=1498096 allocated=17264160 ns=42272619
+    receipt_test.go:80: MA1051 shape=nginx round=1 mode=0 frames=8 sorts=0 logical=36997120 calls=79 pack=1498096 allocated=17263896 ns=38966742
+    receipt_test.go:80: MA1051 shape=nginx round=1 mode=1 frames=8 sorts=8 logical=25856000 calls=79 pack=1498096 allocated=17391472 ns=37836276
+    receipt_test.go:80: MA1051 shape=nginx round=2 mode=1 frames=8 sorts=8 logical=25856000 calls=79 pack=1498096 allocated=17391448 ns=684178781
+    receipt_test.go:80: MA1051 shape=nginx round=2 mode=0 frames=8 sorts=0 logical=36997120 calls=79 pack=1498096 allocated=17264160 ns=44018791
+    receipt_test.go:80: MA1051 shape=nginx round=2 mode=2 frames=8 sorts=8 logical=25856000 calls=79 pack=1498096 allocated=17391360 ns=66822947
+    receipt_test.go:80: MA1051 shape=nginx round=2 mode=0 frames=8 sorts=0 logical=36997120 calls=79 pack=1498096 allocated=17329696 ns=43151892
+    receipt_test.go:80: MA1051 shape=curl round=0 mode=0 frames=13 sorts=0 logical=109510656 calls=187 pack=3377463 allocated=34818816 ns=84580396
+    receipt_test.go:80: MA1051 shape=curl round=0 mode=1 frames=13 sorts=13 logical=69599232 calls=187 pack=3377463 allocated=35097752 ns=72182000
+    receipt_test.go:80: MA1051 shape=curl round=0 mode=2 frames=13 sorts=13 logical=69599232 calls=187 pack=3377463 allocated=35098016 ns=76727303
+    receipt_test.go:80: MA1051 shape=curl round=0 mode=0 frames=13 sorts=0 logical=109510656 calls=187 pack=3377463 allocated=34818568 ns=513612396
+    receipt_test.go:80: MA1051 shape=curl round=1 mode=2 frames=13 sorts=13 logical=69599232 calls=187 pack=3377463 allocated=35097752 ns=74747857
+    receipt_test.go:80: MA1051 shape=curl round=1 mode=0 frames=13 sorts=0 logical=109510656 calls=187 pack=3377463 allocated=34818832 ns=72633503
+    receipt_test.go:80: MA1051 shape=curl round=1 mode=0 frames=13 sorts=0 logical=109510656 calls=187 pack=3377463 allocated=34818744 ns=71131131
+    receipt_test.go:80: MA1051 shape=curl round=1 mode=1 frames=13 sorts=13 logical=69599232 calls=187 pack=3377463 allocated=35163552 ns=74058426
+    receipt_test.go:80: MA1051 shape=curl round=2 mode=1 frames=13 sorts=13 logical=69599232 calls=187 pack=3377463 allocated=35097768 ns=73192763
+    receipt_test.go:80: MA1051 shape=curl round=2 mode=0 frames=13 sorts=0 logical=109510656 calls=187 pack=3377463 allocated=34818552 ns=71888929
+    receipt_test.go:80: MA1051 shape=curl round=2 mode=2 frames=13 sorts=13 logical=69599232 calls=187 pack=3377463 allocated=35097768 ns=82272033
+    receipt_test.go:80: MA1051 shape=curl round=2 mode=0 frames=13 sorts=0 logical=109510656 calls=187 pack=3377463 allocated=34818552 ns=72723590
+    receipt_test.go:80: MA1051 shape=jq round=0 mode=0 frames=5 sorts=0 logical=5795840 calls=68 pack=1460122 allocated=12198736 ns=51526423
+    receipt_test.go:80: MA1051 shape=jq round=0 mode=1 frames=5 sorts=5 logical=5599232 calls=68 pack=1460122 allocated=12442912 ns=28422497
+    receipt_test.go:80: MA1051 shape=jq round=0 mode=2 frames=5 sorts=3 logical=5664768 calls=68 pack=1460122 allocated=12443008 ns=24827358
+    receipt_test.go:80: MA1051 shape=jq round=0 mode=0 frames=5 sorts=0 logical=5795840 calls=68 pack=1460122 allocated=12198976 ns=26999718
+    receipt_test.go:80: MA1051 shape=jq round=1 mode=2 frames=5 sorts=3 logical=5664768 calls=68 pack=1460122 allocated=12443184 ns=23944214
+    receipt_test.go:80: MA1051 shape=jq round=1 mode=0 frames=5 sorts=0 logical=5795840 calls=68 pack=1460122 allocated=12198800 ns=22206131
+    receipt_test.go:80: MA1051 shape=jq round=1 mode=0 frames=5 sorts=0 logical=5795840 calls=68 pack=1460122 allocated=12198800 ns=23539413
+    receipt_test.go:80: MA1051 shape=jq round=1 mode=1 frames=5 sorts=5 logical=5599232 calls=68 pack=1460122 allocated=12442912 ns=22182796
+    receipt_test.go:80: MA1051 shape=jq round=2 mode=1 frames=5 sorts=5 logical=5599232 calls=68 pack=1460122 allocated=12442912 ns=22445072
+    receipt_test.go:80: MA1051 shape=jq round=2 mode=0 frames=5 sorts=0 logical=5795840 calls=68 pack=1460122 allocated=12198976 ns=22588236
+    receipt_test.go:80: MA1051 shape=jq round=2 mode=2 frames=5 sorts=3 logical=5664768 calls=68 pack=1460122 allocated=12443008 ns=23589479
+    receipt_test.go:80: MA1051 shape=jq round=2 mode=0 frames=5 sorts=0 logical=5795840 calls=68 pack=1460122 allocated=12198800 ns=25240072
+--- PASS: TestMA1051NativeWhole (7.11s)
+PASS
+ok  	zeros3	7.142s

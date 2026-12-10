@@ -1,0 +1,3 @@
+# LR404: prefix entropy while keeping incumbent exponent shift
+
+LR403 held fixed ULPack-style unshifted contexts on actual early and late Pythia windows. Here keep ZeroS3 NRC's existing reference-exponent shift in the bit-length symbol and vary only prefix depth (0/1/2) plus contexts. Charge exact per-window table/stream headers; report both fixed modes and a best-size bound, never imply the oracle costs nothing to choose. Same actual immutable four checkpoint files as LR403. The primary source is [ULPack, October 2026](https://arxiv.org/pdf/2610.14184); current NRC is the comparison, not XOR alone.

@@ -1,0 +1,211 @@
+=== RUN   TestMA1058ProxyExact
+--- PASS: TestMA1058ProxyExact (0.02s)
+=== RUN   TestMA1058NarrowExact
+--- PASS: TestMA1058NarrowExact (0.32s)
+=== RUN   TestMA1058ProxyExact
+--- PASS: TestMA1058ProxyExact (0.02s)
+=== RUN   TestMA1058NarrowExact
+--- PASS: TestMA1058NarrowExact (0.30s)
+=== RUN   TestMA1058ProxyExact
+--- PASS: TestMA1058ProxyExact (0.02s)
+=== RUN   TestMA1058NarrowExact
+--- PASS: TestMA1058NarrowExact (0.50s)
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA1058
+BenchmarkMA1058/proxy/2/2048/0-m0
+BenchmarkMA1058/proxy/2/2048/0-m0-2         	    5497	     18944 ns/op	 216.22 MB/s	    6145 B/op	       2 allocs/op
+BenchmarkMA1058/proxy/2/2048/0-m0-2         	    6332	     18131 ns/op	 225.91 MB/s	    6144 B/op	       2 allocs/op
+BenchmarkMA1058/proxy/2/2048/0-m0-2         	    7549	     16062 ns/op	 255.01 MB/s	    6144 B/op	       2 allocs/op
+BenchmarkMA1058/proxy/2/2048/1-m1
+BenchmarkMA1058/proxy/2/2048/1-m1-2         	    9826	      9850 ns/op	 415.82 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1058/proxy/2/2048/1-m1-2         	    8913	      9647 ns/op	 424.57 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1058/proxy/2/2048/1-m1-2         	    9958	      9889 ns/op	 414.20 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1058/proxy/2/2048/2-m0
+BenchmarkMA1058/proxy/2/2048/2-m0-2         	    6633	     15830 ns/op	 258.76 MB/s	    6144 B/op	       2 allocs/op
+BenchmarkMA1058/proxy/2/2048/2-m0-2         	    6814	     14081 ns/op	 290.90 MB/s	    6144 B/op	       2 allocs/op
+BenchmarkMA1058/proxy/2/2048/2-m0-2         	    6156	     14592 ns/op	 280.69 MB/s	    6144 B/op	       2 allocs/op
+BenchmarkMA1058/proxy/2/65536/0-m0
+BenchmarkMA1058/proxy/2/65536/0-m0-2        	     219	    419414 ns/op	 312.51 MB/s	  196608 B/op	       2 allocs/op
+BenchmarkMA1058/proxy/2/65536/0-m0-2        	     218	    436792 ns/op	 300.08 MB/s	  196608 B/op	       2 allocs/op
+BenchmarkMA1058/proxy/2/65536/0-m0-2        	     223	    437221 ns/op	 299.78 MB/s	  196608 B/op	       2 allocs/op
+BenchmarkMA1058/proxy/2/65536/1-m1
+BenchmarkMA1058/proxy/2/65536/1-m1-2        	     163	    580465 ns/op	 225.80 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1058/proxy/2/65536/1-m1-2        	     168	    571696 ns/op	 229.27 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1058/proxy/2/65536/1-m1-2        	     172	    558998 ns/op	 234.48 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1058/proxy/2/65536/2-m0
+BenchmarkMA1058/proxy/2/65536/2-m0-2        	     174	    504299 ns/op	 259.91 MB/s	  196608 B/op	       2 allocs/op
+BenchmarkMA1058/proxy/2/65536/2-m0-2        	     220	    427562 ns/op	 306.56 MB/s	  196608 B/op	       2 allocs/op
+BenchmarkMA1058/proxy/2/65536/2-m0-2        	     223	    431356 ns/op	 303.86 MB/s	  196608 B/op	       2 allocs/op
+BenchmarkMA1058/proxy/3/2048/0-m0
+BenchmarkMA1058/proxy/3/2048/0-m0-2         	    5562	     15304 ns/op	 267.65 MB/s	    6144 B/op	       2 allocs/op
+BenchmarkMA1058/proxy/3/2048/0-m0-2         	    7156	     54179 ns/op	  75.60 MB/s	    6144 B/op	       2 allocs/op
+BenchmarkMA1058/proxy/3/2048/0-m0-2         	    6243	     16579 ns/op	 247.06 MB/s	    6144 B/op	       2 allocs/op
+BenchmarkMA1058/proxy/3/2048/1-m1
+BenchmarkMA1058/proxy/3/2048/1-m1-2         	    9385	     10274 ns/op	 398.69 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1058/proxy/3/2048/1-m1-2         	    9262	     10110 ns/op	 405.14 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1058/proxy/3/2048/1-m1-2         	    9217	     10404 ns/op	 393.69 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1058/proxy/3/2048/2-m0
+BenchmarkMA1058/proxy/3/2048/2-m0-2         	    5937	     16447 ns/op	 249.05 MB/s	    6144 B/op	       2 allocs/op
+BenchmarkMA1058/proxy/3/2048/2-m0-2         	    5552	     15012 ns/op	 272.85 MB/s	    6144 B/op	       2 allocs/op
+BenchmarkMA1058/proxy/3/2048/2-m0-2         	    7179	     16572 ns/op	 247.17 MB/s	    6144 B/op	       2 allocs/op
+BenchmarkMA1058/proxy/3/65536/0-m0
+BenchmarkMA1058/proxy/3/65536/0-m0-2        	     214	    472774 ns/op	 277.24 MB/s	  196608 B/op	       2 allocs/op
+BenchmarkMA1058/proxy/3/65536/0-m0-2        	     198	    490641 ns/op	 267.14 MB/s	  196608 B/op	       2 allocs/op
+BenchmarkMA1058/proxy/3/65536/0-m0-2        	     190	    474103 ns/op	 276.46 MB/s	  196608 B/op	       2 allocs/op
+BenchmarkMA1058/proxy/3/65536/1-m1
+BenchmarkMA1058/proxy/3/65536/1-m1-2        	     152	    624431 ns/op	 209.91 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1058/proxy/3/65536/1-m1-2        	     153	    621740 ns/op	 210.81 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1058/proxy/3/65536/1-m1-2        	     132	    720820 ns/op	 181.84 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1058/proxy/3/65536/2-m0
+BenchmarkMA1058/proxy/3/65536/2-m0-2        	     181	    509745 ns/op	 257.13 MB/s	  196608 B/op	       2 allocs/op
+BenchmarkMA1058/proxy/3/65536/2-m0-2        	     225	    423060 ns/op	 309.82 MB/s	  196608 B/op	       2 allocs/op
+BenchmarkMA1058/proxy/3/65536/2-m0-2        	     196	    450566 ns/op	 290.91 MB/s	  196608 B/op	       2 allocs/op
+BenchmarkMA1058/proxy/1/2048/0-m0
+BenchmarkMA1058/proxy/1/2048/0-m0-2         	    6290	     16603 ns/op	 493.41 MB/s	   10240 B/op	       2 allocs/op
+BenchmarkMA1058/proxy/1/2048/0-m0-2         	    6327	     15671 ns/op	 522.77 MB/s	   10240 B/op	       2 allocs/op
+BenchmarkMA1058/proxy/1/2048/0-m0-2         	    6048	     18239 ns/op	 449.15 MB/s	   10240 B/op	       2 allocs/op
+BenchmarkMA1058/proxy/1/2048/1-m1
+BenchmarkMA1058/proxy/1/2048/1-m1-2         	    8971	     10440 ns/op	 784.67 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1058/proxy/1/2048/1-m1-2         	    9177	     12227 ns/op	 669.99 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1058/proxy/1/2048/1-m1-2         	    6705	     13079 ns/op	 626.34 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1058/proxy/1/2048/2-m0
+BenchmarkMA1058/proxy/1/2048/2-m0-2         	    3399	     26177 ns/op	 312.95 MB/s	   10240 B/op	       2 allocs/op
+BenchmarkMA1058/proxy/1/2048/2-m0-2         	    6447	     18546 ns/op	 441.72 MB/s	   10240 B/op	       2 allocs/op
+BenchmarkMA1058/proxy/1/2048/2-m0-2         	    6832	     20193 ns/op	 405.68 MB/s	   10240 B/op	       2 allocs/op
+BenchmarkMA1058/proxy/1/65536/0-m0
+BenchmarkMA1058/proxy/1/65536/0-m0-2        	     160	    557445 ns/op	 470.26 MB/s	  327680 B/op	       2 allocs/op
+BenchmarkMA1058/proxy/1/65536/0-m0-2        	     182	    520474 ns/op	 503.66 MB/s	  327680 B/op	       2 allocs/op
+BenchmarkMA1058/proxy/1/65536/0-m0-2        	     163	    586122 ns/op	 447.25 MB/s	  327680 B/op	       2 allocs/op
+BenchmarkMA1058/proxy/1/65536/1-m1
+BenchmarkMA1058/proxy/1/65536/1-m1-2        	     136	    711328 ns/op	 368.53 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1058/proxy/1/65536/1-m1-2        	     135	    699636 ns/op	 374.69 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1058/proxy/1/65536/1-m1-2        	     126	    759377 ns/op	 345.21 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1058/proxy/1/65536/2-m0
+BenchmarkMA1058/proxy/1/65536/2-m0-2        	     182	    512216 ns/op	 511.78 MB/s	  327680 B/op	       2 allocs/op
+BenchmarkMA1058/proxy/1/65536/2-m0-2        	     193	    496726 ns/op	 527.74 MB/s	  327680 B/op	       2 allocs/op
+BenchmarkMA1058/proxy/1/65536/2-m0-2        	     199	    495655 ns/op	 528.88 MB/s	  327680 B/op	       2 allocs/op
+BenchmarkMA1058/narrow/3/0/0-m0
+BenchmarkMA1058/narrow/3/0/0-m0-2           	    2754	     33487 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA1058/narrow/3/0/0-m0-2           	    2479	     37767 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA1058/narrow/3/0/0-m0-2           	    2941	     32284 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA1058/narrow/3/0/1-m1
+BenchmarkMA1058/narrow/3/0/1-m1-2           	    1419	     63249 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA1058/narrow/3/0/1-m1-2           	    1712	     55124 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA1058/narrow/3/0/1-m1-2           	    1842	     55021 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA1058/narrow/3/0/2-m2
+BenchmarkMA1058/narrow/3/0/2-m2-2           	    1740	     58233 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA1058/narrow/3/0/2-m2-2           	    1784	    135631 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA1058/narrow/3/0/2-m2-2           	    1105	     79284 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA1058/narrow/3/0/3-m3
+BenchmarkMA1058/narrow/3/0/3-m3-2           	    1735	     54723 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA1058/narrow/3/0/3-m3-2           	    1396	     67181 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA1058/narrow/3/0/3-m3-2           	    1770	     54801 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA1058/narrow/3/0/4-m0
+BenchmarkMA1058/narrow/3/0/4-m0-2           	    3298	     31185 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA1058/narrow/3/0/4-m0-2           	    3214	     29557 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA1058/narrow/3/0/4-m0-2           	    3180	     32271 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA1058/narrow/3/1/0-m0
+BenchmarkMA1058/narrow/3/1/0-m0-2           	   19255	      4788 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA1058/narrow/3/1/0-m0-2           	   22851	      4388 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA1058/narrow/3/1/0-m0-2           	   21476	      4343 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA1058/narrow/3/1/1-m1
+BenchmarkMA1058/narrow/3/1/1-m1-2           	17209914	         5.487 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1058/narrow/3/1/1-m1-2           	18199558	         5.342 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1058/narrow/3/1/1-m1-2           	18789802	         5.297 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1058/narrow/3/1/2-m2
+BenchmarkMA1058/narrow/3/1/2-m2-2           	   23041	      3931 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA1058/narrow/3/1/2-m2-2           	   18895	      4628 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA1058/narrow/3/1/2-m2-2           	   22484	      4199 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA1058/narrow/3/1/3-m3
+BenchmarkMA1058/narrow/3/1/3-m3-2           	17249929	         5.412 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1058/narrow/3/1/3-m3-2           	17711055	         5.420 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1058/narrow/3/1/3-m3-2           	18569976	         5.530 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1058/narrow/3/1/4-m0
+BenchmarkMA1058/narrow/3/1/4-m0-2           	   17790	      4883 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA1058/narrow/3/1/4-m0-2           	   23365	      4087 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA1058/narrow/3/1/4-m0-2           	   23484	     14212 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA1058/narrow/3/2/0-m0
+BenchmarkMA1058/narrow/3/2/0-m0-2           	    1419	     82194 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA1058/narrow/3/2/0-m0-2           	    2799	     36685 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA1058/narrow/3/2/0-m0-2           	    3032	     34139 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA1058/narrow/3/2/1-m1
+BenchmarkMA1058/narrow/3/2/1-m1-2           	    1066	     81184 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA1058/narrow/3/2/1-m1-2           	    1786	     56117 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA1058/narrow/3/2/1-m1-2           	    1728	     55694 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA1058/narrow/3/2/2-m2
+BenchmarkMA1058/narrow/3/2/2-m2-2           	    1681	     55176 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA1058/narrow/3/2/2-m2-2           	    1785	     56130 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA1058/narrow/3/2/2-m2-2           	    1748	     55029 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA1058/narrow/3/2/3-m3
+BenchmarkMA1058/narrow/3/2/3-m3-2           	    1762	     55976 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA1058/narrow/3/2/3-m3-2           	    1694	     62986 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA1058/narrow/3/2/3-m3-2           	    1616	     61388 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA1058/narrow/3/2/4-m0
+BenchmarkMA1058/narrow/3/2/4-m0-2           	    3457	     32005 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA1058/narrow/3/2/4-m0-2           	    3306	     30868 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA1058/narrow/3/2/4-m0-2           	    3470	     32313 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA1058/narrow/2/0/0-m0
+BenchmarkMA1058/narrow/2/0/0-m0-2           	     261	    363721 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA1058/narrow/2/0/0-m0-2           	     265	    358269 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA1058/narrow/2/0/0-m0-2           	     268	    354125 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA1058/narrow/2/0/1-m1
+BenchmarkMA1058/narrow/2/0/1-m1-2           	     277	    347622 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA1058/narrow/2/0/1-m1-2           	     260	    371112 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA1058/narrow/2/0/1-m1-2           	     168	   1033316 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA1058/narrow/2/0/2-m2
+BenchmarkMA1058/narrow/2/0/2-m2-2           	     360	    327166 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA1058/narrow/2/0/2-m2-2           	    1143	     82911 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA1058/narrow/2/0/2-m2-2           	    1220	     75607 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA1058/narrow/2/0/3-m3
+BenchmarkMA1058/narrow/2/0/3-m3-2           	    1449	     68065 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA1058/narrow/2/0/3-m3-2           	    1344	     70573 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA1058/narrow/2/0/3-m3-2           	    1425	     67825 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA1058/narrow/2/0/4-m0
+BenchmarkMA1058/narrow/2/0/4-m0-2           	     213	    391573 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA1058/narrow/2/0/4-m0-2           	     278	    342590 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA1058/narrow/2/0/4-m0-2           	     283	    341711 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA1058/narrow/2/1/0-m0
+BenchmarkMA1058/narrow/2/1/0-m0-2           	   20630	      4085 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA1058/narrow/2/1/0-m0-2           	   21604	      4347 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA1058/narrow/2/1/0-m0-2           	   24867	      4299 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA1058/narrow/2/1/1-m1
+BenchmarkMA1058/narrow/2/1/1-m1-2           	 3617244	        26.73 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1058/narrow/2/1/1-m1-2           	 3736332	        24.74 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1058/narrow/2/1/1-m1-2           	 3555320	        26.37 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1058/narrow/2/1/2-m2
+BenchmarkMA1058/narrow/2/1/2-m2-2           	   18867	      4775 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA1058/narrow/2/1/2-m2-2           	   18091	      5182 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA1058/narrow/2/1/2-m2-2           	   20078	      4830 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA1058/narrow/2/1/3-m3
+BenchmarkMA1058/narrow/2/1/3-m3-2           	16508238	         6.025 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1058/narrow/2/1/3-m3-2           	16841085	         5.797 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1058/narrow/2/1/3-m3-2           	15402150	         5.908 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1058/narrow/2/1/4-m0
+BenchmarkMA1058/narrow/2/1/4-m0-2           	   19687	      5152 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA1058/narrow/2/1/4-m0-2           	   10000	     20369 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA1058/narrow/2/1/4-m0-2           	   18102	      4752 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA1058/narrow/2/2/0-m0
+BenchmarkMA1058/narrow/2/2/0-m0-2           	     232	    395523 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA1058/narrow/2/2/0-m0-2           	     189	    434123 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA1058/narrow/2/2/0-m0-2           	     180	    466679 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA1058/narrow/2/2/1-m1
+BenchmarkMA1058/narrow/2/2/1-m1-2           	     255	    376035 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA1058/narrow/2/2/1-m1-2           	     244	    421697 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA1058/narrow/2/2/1-m1-2           	     242	    384584 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA1058/narrow/2/2/2-m2
+BenchmarkMA1058/narrow/2/2/2-m2-2           	    1365	     74445 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA1058/narrow/2/2/2-m2-2           	    1177	     77980 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA1058/narrow/2/2/2-m2-2           	    1023	     80060 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA1058/narrow/2/2/3-m3
+BenchmarkMA1058/narrow/2/2/3-m3-2           	    1290	     80533 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA1058/narrow/2/2/3-m3-2           	    1270	     83737 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA1058/narrow/2/2/3-m3-2           	    1386	     72046 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA1058/narrow/2/2/4-m0
+BenchmarkMA1058/narrow/2/2/4-m0-2           	     213	    415041 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA1058/narrow/2/2/4-m0-2           	     261	    379070 ns/op	   32768 B/op	       1 allocs/op
+BenchmarkMA1058/narrow/2/2/4-m0-2           	     230	    387572 ns/op	   32768 B/op	       1 allocs/op
+PASS
+ok  	zeros3	16.212s

@@ -1,0 +1,113 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -119339,15 +119339,54 @@
+ 	return bitsTotal/8 + float64(tab)
+ }
+ 
++func ncNumcore_nrcScores(w int, r []byte, er []uint8, n int) [4]float64 {
++	const S = ncNumcoreNRCSyms
++	var h [2][4][S]int
++	var counts [4]int
++	raw := 0
++	for i := range n {
++		z := ncNumcoreBitlen(ncNumcoreLE(r, w, i))
++		e := int(er[i])
++		c := e >> 4
++		h[0][c][z+e]++
++		h[1][c][z]++
++		counts[c]++
++		raw += max(z-1, 0)
++	}
++	var score [4]float64
++	for j, c := range [...]ncNumcore_nrcCfg{{true, 1}, {false, 1}, {true, 4}, {false, 4}} {
++		idx := j % 2
++		bits, tab := float64(raw), 0
++		for i := range c.nc {
++			for k := range S {
++				v, tot := h[idx][i][k], counts[i]
++				if c.nc == 1 {
++					v += h[idx][1][k] + h[idx][2][k] + h[idx][3][k]
++					tot = n
++				}
++				if v > 0 {
++					bits -= float64(v) * math.Log2(float64(v)/float64(tot))
++					tab += 3
++				}
++			}
++		}
++		score[j] = bits/8 + float64(tab)
++	}
++	return score
++}
++
+ // NRCEncode codes residual words against prediction exponents with the best configuration.
+ func ncNumcoreNRCEncode(d ncNumcoreDType, resid, pred []byte) []byte {
+ 	w := d.Width()
+ 	n := len(resid) / w
+ 	er, eb := ncNumcoreExps(d, pred)
+ 	best, bestE := ncNumcore_nrcCfg{true, 1}, math.Inf(1)
+-	for _, c := range []ncNumcore_nrcCfg{{true, 1}, {false, 1}, {true, 4}, {false, 4}} {
+-		if e := ncNumcore_nrcEstimate(c, w, resid, er, n); e < bestE {
+-			best, bestE = c, e
++	// Sum the same histograms in the original order so that roundoff
++	// cannot change which configuration wins.
++	cfgs := [...]ncNumcore_nrcCfg{{true, 1}, {false, 1}, {true, 4}, {false, 4}}
++	for i, e := range ncNumcore_nrcScores(w, resid, er, n) {
++		if e < bestE {
++			best, bestE = cfgs[i], e
+ 		}
+ 	}
+ 	return ncNumcore_nrcEncodeCfg(best, w, resid, er, eb, n)
+@@ -119360,14 +119399,12 @@
+ 	}
+ 	var rawBits int
+ 	syms := make([]uint8, n)
+-	ctxAt := make([]uint8, n)
+ 	for i := 0; i < n; i++ {
+ 		r := ncNumcoreLE(resid, w, i)
+ 		s := ncNumcoreBitlen(r)
+ 		sy := ncNumcore_nrcSym(c, s, er[i])
+ 		syms[i] = uint8(sy)
+ 		x := ncNumcore_nrcCtx(c, er[i])
+-		ctxAt[i] = uint8(x)
+ 		cnt[x][sy]++
+ 		if s > 1 {
+ 			rawBits += s - 1
+@@ -119401,7 +119438,7 @@
+ 	}
+ 	enc := ncNumcore_newRansEnc()
+ 	for i := n - 1; i >= 0; i-- {
+-		t := tabs[ctxAt[i]]
++		t := tabs[ncNumcore_nrcCtx(c, er[i])]
+ 		sy := int(syms[i])
+ 		enc.put(i&1, uint32(t.freq[sy]), uint32(t.start[sy]))
+ 	}
+@@ -119431,13 +119468,22 @@
+ 			return nil, err
+ 		}
+ 		pos += k
+-		t, err := ncNumcore_newTab(f)
+-		if err != nil {
+-			return nil, err
++		slot := 0
++		for sy, n := range f {
++			if slot+int(n) > ncNumcore_ransM {
++				return nil, ncNumcoreErrCorrupt
++			}
++			for bias := range int(n) {
++				flat[i][slot+bias] = uint32(n)<<19 | uint32(bias)<<7 | uint32(sy)
++			}
++			slot += int(n)
+ 		}
+-		for slot := 0; slot < ncNumcore_ransM; slot++ {
+-			sy := uint32(t.dec[slot])
+-			flat[i][slot] = uint32(t.freq[sy])<<19 | (uint32(slot)-uint32(t.start[sy]))<<7 | sy
++		if slot == 0 {
++			for k := range flat[i] {
++				flat[i][k] = uint32(k) << 7
++			}
++		} else if slot != ncNumcore_ransM {
++			return nil, ncNumcoreErrCorrupt
+ 		}
+ 	}
+ 	rl, k := binary.Uvarint(payload[pos:])
