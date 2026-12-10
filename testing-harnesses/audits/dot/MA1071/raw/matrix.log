@@ -1,0 +1,62 @@
+=== RUN   TestMA1071RealPages
+--- PASS: TestMA1071RealPages (0.80s)
+=== RUN   TestMA1071ValidLZ4OverlapTrace
+--- PASS: TestMA1071ValidLZ4OverlapTrace (0.00s)
+=== RUN   TestMA1071NativeCost
+    ma1071_test.go:146: MA1071 file=pa_brotli r=0 mode=0 n=315 fast_l=0 fast_b=0 miss_l=0 miss_b=0 alloc=41833368 ns=106562031
+    ma1071_test.go:146: MA1071 file=pa_brotli r=0 mode=1 n=315 fast_l=0 fast_b=0 miss_l=0 miss_b=0 alloc=24990024 ns=95352008
+    ma1071_test.go:146: MA1071 file=pa_brotli r=0 mode=2 n=315 fast_l=0 fast_b=0 miss_l=0 miss_b=0 alloc=24990152 ns=91090692
+    ma1071_test.go:146: MA1071 file=pa_brotli r=0 mode=4 n=315 fast_l=0 fast_b=301 miss_l=0 miss_b=0 alloc=23818760 ns=83137390
+    ma1071_test.go:146: MA1071 file=pa_brotli r=0 mode=7 n=315 fast_l=0 fast_b=301 miss_l=0 miss_b=0 alloc=23818728 ns=80852772
+    ma1071_test.go:146: MA1071 file=pa_brotli r=0 mode=0 n=315 fast_l=0 fast_b=0 miss_l=0 miss_b=0 alloc=24990024 ns=85791206
+    ma1071_test.go:146: MA1071 file=pa_brotli r=1 mode=7 n=315 fast_l=0 fast_b=301 miss_l=0 miss_b=0 alloc=23818856 ns=96501548
+    ma1071_test.go:146: MA1071 file=pa_brotli r=1 mode=0 n=315 fast_l=0 fast_b=0 miss_l=0 miss_b=0 alloc=24990024 ns=99621811
+    ma1071_test.go:146: MA1071 file=pa_brotli r=1 mode=2 n=315 fast_l=0 fast_b=0 miss_l=0 miss_b=0 alloc=24990152 ns=94922454
+    ma1071_test.go:146: MA1071 file=pa_brotli r=1 mode=0 n=315 fast_l=0 fast_b=0 miss_l=0 miss_b=0 alloc=24990040 ns=86920600
+    ma1071_test.go:146: MA1071 file=pa_brotli r=1 mode=1 n=315 fast_l=0 fast_b=0 miss_l=0 miss_b=0 alloc=24990288 ns=88205284
+    ma1071_test.go:146: MA1071 file=pa_brotli r=1 mode=4 n=315 fast_l=0 fast_b=301 miss_l=0 miss_b=0 alloc=40661528 ns=102168412
+    ma1071_test.go:146: MA1071 file=pa_brotli r=2 mode=0 n=315 fast_l=0 fast_b=0 miss_l=0 miss_b=0 alloc=24990040 ns=83704585
+    ma1071_test.go:146: MA1071 file=pa_brotli r=2 mode=4 n=315 fast_l=0 fast_b=301 miss_l=0 miss_b=0 alloc=23818744 ns=93002845
+    ma1071_test.go:146: MA1071 file=pa_brotli r=2 mode=2 n=315 fast_l=0 fast_b=0 miss_l=0 miss_b=0 alloc=24990040 ns=89154619
+    ma1071_test.go:146: MA1071 file=pa_brotli r=2 mode=1 n=315 fast_l=0 fast_b=0 miss_l=0 miss_b=0 alloc=41833088 ns=87784149
+    ma1071_test.go:146: MA1071 file=pa_brotli r=2 mode=7 n=315 fast_l=0 fast_b=301 miss_l=0 miss_b=0 alloc=23818464 ns=92161316
+    ma1071_test.go:146: MA1071 file=pa_brotli r=2 mode=0 n=315 fast_l=0 fast_b=0 miss_l=0 miss_b=0 alloc=24989776 ns=91451085
+    ma1071_test.go:146: MA1071 file=pa_brotli_q6 r=0 mode=0 n=315 fast_l=0 fast_b=0 miss_l=0 miss_b=0 alloc=388331216 ns=125231800
+    ma1071_test.go:146: MA1071 file=pa_brotli_q6 r=0 mode=1 n=315 fast_l=0 fast_b=0 miss_l=0 miss_b=0 alloc=405174280 ns=441468936
+    ma1071_test.go:146: MA1071 file=pa_brotli_q6 r=0 mode=2 n=315 fast_l=0 fast_b=0 miss_l=0 miss_b=0 alloc=405174280 ns=114904040
+    ma1071_test.go:146: MA1071 file=pa_brotli_q6 r=0 mode=4 n=315 fast_l=0 fast_b=287 miss_l=0 miss_b=7 alloc=406596456 ns=124412355
+    ma1071_test.go:146: MA1071 file=pa_brotli_q6 r=0 mode=7 n=315 fast_l=0 fast_b=287 miss_l=0 miss_b=7 alloc=406596456 ns=130097393
+    ma1071_test.go:146: MA1071 file=pa_brotli_q6 r=0 mode=0 n=315 fast_l=0 fast_b=0 miss_l=0 miss_b=0 alloc=422017360 ns=127905018
+    ma1071_test.go:146: MA1071 file=pa_brotli_q6 r=1 mode=7 n=315 fast_l=0 fast_b=287 miss_l=0 miss_b=7 alloc=406596472 ns=129946539
+    ma1071_test.go:146: MA1071 file=pa_brotli_q6 r=1 mode=0 n=315 fast_l=0 fast_b=0 miss_l=0 miss_b=0 alloc=405174296 ns=117536274
+    ma1071_test.go:146: MA1071 file=pa_brotli_q6 r=1 mode=2 n=315 fast_l=0 fast_b=0 miss_l=0 miss_b=0 alloc=405174280 ns=144293144
+    ma1071_test.go:146: MA1071 file=pa_brotli_q6 r=1 mode=0 n=315 fast_l=0 fast_b=0 miss_l=0 miss_b=0 alloc=405174280 ns=118577702
+    ma1071_test.go:146: MA1071 file=pa_brotli_q6 r=1 mode=1 n=315 fast_l=0 fast_b=0 miss_l=0 miss_b=0 alloc=405174296 ns=118343751
+    ma1071_test.go:146: MA1071 file=pa_brotli_q6 r=1 mode=4 n=315 fast_l=0 fast_b=287 miss_l=0 miss_b=7 alloc=406596456 ns=126339251
+    ma1071_test.go:146: MA1071 file=pa_brotli_q6 r=2 mode=0 n=315 fast_l=0 fast_b=0 miss_l=0 miss_b=0 alloc=405174280 ns=113234137
+    ma1071_test.go:146: MA1071 file=pa_brotli_q6 r=2 mode=4 n=315 fast_l=0 fast_b=287 miss_l=0 miss_b=7 alloc=406602048 ns=141788458
+    ma1071_test.go:146: MA1071 file=pa_brotli_q6 r=2 mode=2 n=315 fast_l=0 fast_b=0 miss_l=0 miss_b=0 alloc=405174392 ns=131646485
+    ma1071_test.go:146: MA1071 file=pa_brotli_q6 r=2 mode=1 n=315 fast_l=0 fast_b=0 miss_l=0 miss_b=0 alloc=405174296 ns=118073974
+    ma1071_test.go:146: MA1071 file=pa_brotli_q6 r=2 mode=7 n=315 fast_l=0 fast_b=287 miss_l=0 miss_b=7 alloc=406596488 ns=141306980
+    ma1071_test.go:146: MA1071 file=pa_brotli_q6 r=2 mode=0 n=315 fast_l=0 fast_b=0 miss_l=0 miss_b=0 alloc=422017360 ns=578986229
+    ma1071_test.go:146: MA1071 file=pa_lz4_raw r=0 mode=0 n=315 fast_l=0 fast_b=0 miss_l=0 miss_b=0 alloc=10051088 ns=11179681
+    ma1071_test.go:146: MA1071 file=pa_lz4_raw r=0 mode=1 n=315 fast_l=0 fast_b=0 miss_l=0 miss_b=0 alloc=10051592 ns=8267655
+    ma1071_test.go:146: MA1071 file=pa_lz4_raw r=0 mode=2 n=315 fast_l=301 fast_b=0 miss_l=0 miss_b=0 alloc=7069392 ns=8939742
+    ma1071_test.go:146: MA1071 file=pa_lz4_raw r=0 mode=4 n=315 fast_l=0 fast_b=0 miss_l=0 miss_b=0 alloc=10052648 ns=12635318
+    ma1071_test.go:146: MA1071 file=pa_lz4_raw r=0 mode=7 n=315 fast_l=301 fast_b=0 miss_l=0 miss_b=0 alloc=7069504 ns=9289423
+    ma1071_test.go:146: MA1071 file=pa_lz4_raw r=0 mode=0 n=315 fast_l=0 fast_b=0 miss_l=0 miss_b=0 alloc=10200328 ns=10656723
+    ma1071_test.go:146: MA1071 file=pa_lz4_raw r=1 mode=7 n=315 fast_l=301 fast_b=0 miss_l=0 miss_b=0 alloc=7069392 ns=8478761
+    ma1071_test.go:146: MA1071 file=pa_lz4_raw r=1 mode=0 n=315 fast_l=0 fast_b=0 miss_l=0 miss_b=0 alloc=10273944 ns=7219446
+    ma1071_test.go:146: MA1071 file=pa_lz4_raw r=1 mode=2 n=315 fast_l=301 fast_b=0 miss_l=0 miss_b=0 alloc=7069392 ns=6351857
+    ma1071_test.go:146: MA1071 file=pa_lz4_raw r=1 mode=0 n=315 fast_l=0 fast_b=0 miss_l=0 miss_b=0 alloc=10052912 ns=6850942
+    ma1071_test.go:146: MA1071 file=pa_lz4_raw r=1 mode=1 n=315 fast_l=0 fast_b=0 miss_l=0 miss_b=0 alloc=10273832 ns=6235768
+    ma1071_test.go:146: MA1071 file=pa_lz4_raw r=1 mode=4 n=315 fast_l=0 fast_b=0 miss_l=0 miss_b=0 alloc=10126552 ns=6132058
+    ma1071_test.go:146: MA1071 file=pa_lz4_raw r=2 mode=0 n=315 fast_l=0 fast_b=0 miss_l=0 miss_b=0 alloc=10200216 ns=6404789
+    ma1071_test.go:146: MA1071 file=pa_lz4_raw r=2 mode=4 n=315 fast_l=0 fast_b=0 miss_l=0 miss_b=0 alloc=10126664 ns=6504052
+    ma1071_test.go:146: MA1071 file=pa_lz4_raw r=2 mode=2 n=315 fast_l=301 fast_b=0 miss_l=0 miss_b=0 alloc=7143560 ns=5973733
+    ma1071_test.go:146: MA1071 file=pa_lz4_raw r=2 mode=1 n=315 fast_l=0 fast_b=0 miss_l=0 miss_b=0 alloc=10052384 ns=9050864
+    ma1071_test.go:146: MA1071 file=pa_lz4_raw r=2 mode=7 n=315 fast_l=301 fast_b=0 miss_l=0 miss_b=0 alloc=6995776 ns=7911445
+    ma1071_test.go:146: MA1071 file=pa_lz4_raw r=2 mode=0 n=315 fast_l=0 fast_b=0 miss_l=0 miss_b=0 alloc=10052648 ns=9340035
+--- PASS: TestMA1071NativeCost (4.85s)
+PASS
+ok  	zeros3	5.663s

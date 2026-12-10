@@ -1,0 +1,157 @@
+=== RUN   TestMA1070DecodeTraceExact
+--- PASS: TestMA1070DecodeTraceExact (0.28s)
+=== RUN   TestMA1070DecodeTraceExact
+--- PASS: TestMA1070DecodeTraceExact (0.19s)
+=== RUN   TestMA1070DecodeTraceExact
+--- PASS: TestMA1070DecodeTraceExact (0.75s)
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA1070
+BenchmarkMA1070/git/0-mode0
+BenchmarkMA1070/git/0-mode0-2         	      32	   4916401 ns/op	 106.64 MB/s	 4518315 B/op	     148 allocs/op
+BenchmarkMA1070/git/0-mode0-2         	      22	   5172556 ns/op	 101.36 MB/s	 4518309 B/op	     148 allocs/op
+BenchmarkMA1070/git/0-mode0-2         	      27	   5111931 ns/op	 102.56 MB/s	 4518305 B/op	     148 allocs/op
+BenchmarkMA1070/git/1-mode1
+BenchmarkMA1070/git/1-mode1-2         	      32	   5011640 ns/op	 104.61 MB/s	 4518304 B/op	     148 allocs/op
+BenchmarkMA1070/git/1-mode1-2         	      25	   4733332 ns/op	 110.77 MB/s	 4518304 B/op	     148 allocs/op
+BenchmarkMA1070/git/1-mode1-2         	      25	   4612209 ns/op	 113.67 MB/s	 4518304 B/op	     148 allocs/op
+BenchmarkMA1070/git/2-mode2
+BenchmarkMA1070/git/2-mode2-2         	      26	   4678854 ns/op	 112.05 MB/s	 4518321 B/op	     148 allocs/op
+BenchmarkMA1070/git/2-mode2-2         	      25	   4745031 ns/op	 110.49 MB/s	 4518304 B/op	     148 allocs/op
+BenchmarkMA1070/git/2-mode2-2         	      27	   4506332 ns/op	 116.34 MB/s	 4518304 B/op	     148 allocs/op
+BenchmarkMA1070/git/3-mode4
+BenchmarkMA1070/git/3-mode4-2         	      31	   4062706 ns/op	 129.05 MB/s	 2563224 B/op	     122 allocs/op
+BenchmarkMA1070/git/3-mode4-2         	      38	   3679893 ns/op	 142.47 MB/s	 2563224 B/op	     122 allocs/op
+BenchmarkMA1070/git/3-mode4-2         	      36	   3918580 ns/op	 133.80 MB/s	 2563225 B/op	     122 allocs/op
+BenchmarkMA1070/git/4-mode7
+BenchmarkMA1070/git/4-mode7-2         	      37	   9230108 ns/op	  56.80 MB/s	 2563228 B/op	     122 allocs/op
+BenchmarkMA1070/git/4-mode7-2         	      20	   5794460 ns/op	  90.48 MB/s	 2563246 B/op	     122 allocs/op
+BenchmarkMA1070/git/4-mode7-2         	      24	   5011857 ns/op	 104.61 MB/s	 2563230 B/op	     122 allocs/op
+BenchmarkMA1070/git/5-mode0
+BenchmarkMA1070/git/5-mode0-2         	      19	   6110565 ns/op	  85.80 MB/s	 4518310 B/op	     148 allocs/op
+BenchmarkMA1070/git/5-mode0-2         	      28	   4465743 ns/op	 117.40 MB/s	 4518304 B/op	     148 allocs/op
+BenchmarkMA1070/git/5-mode0-2         	      30	   4744883 ns/op	 110.50 MB/s	 4518305 B/op	     148 allocs/op
+BenchmarkMA1070/libarchive/0-mode0
+BenchmarkMA1070/libarchive/0-mode0-2  	      54	   3788751 ns/op	 138.38 MB/s	 3729240 B/op	     164 allocs/op
+BenchmarkMA1070/libarchive/0-mode0-2  	      36	   3717636 ns/op	 141.03 MB/s	 3729240 B/op	     164 allocs/op
+BenchmarkMA1070/libarchive/0-mode0-2  	      42	   3462130 ns/op	 151.44 MB/s	 3729240 B/op	     164 allocs/op
+BenchmarkMA1070/libarchive/1-mode1
+BenchmarkMA1070/libarchive/1-mode1-2  	      43	   3507750 ns/op	 149.47 MB/s	 3729240 B/op	     164 allocs/op
+BenchmarkMA1070/libarchive/1-mode1-2  	      38	   3377152 ns/op	 155.25 MB/s	 3729240 B/op	     164 allocs/op
+BenchmarkMA1070/libarchive/1-mode1-2  	      40	   3205607 ns/op	 163.55 MB/s	 3729240 B/op	     164 allocs/op
+BenchmarkMA1070/libarchive/2-mode2
+BenchmarkMA1070/libarchive/2-mode2-2  	      38	   3238418 ns/op	 161.90 MB/s	 3729240 B/op	     164 allocs/op
+BenchmarkMA1070/libarchive/2-mode2-2  	      39	   3080628 ns/op	 170.19 MB/s	 3729240 B/op	     164 allocs/op
+BenchmarkMA1070/libarchive/2-mode2-2  	      40	   3181221 ns/op	 164.81 MB/s	 3729242 B/op	     164 allocs/op
+BenchmarkMA1070/libarchive/3-mode4
+BenchmarkMA1070/libarchive/3-mode4-2  	      31	  14663387 ns/op	  35.75 MB/s	 2568788 B/op	     140 allocs/op
+BenchmarkMA1070/libarchive/3-mode4-2  	      39	   3210978 ns/op	 163.28 MB/s	 2568784 B/op	     140 allocs/op
+BenchmarkMA1070/libarchive/3-mode4-2  	      37	   3179880 ns/op	 164.88 MB/s	 2568784 B/op	     140 allocs/op
+BenchmarkMA1070/libarchive/4-mode7
+BenchmarkMA1070/libarchive/4-mode7-2  	      46	   2692609 ns/op	 194.71 MB/s	 2568784 B/op	     140 allocs/op
+BenchmarkMA1070/libarchive/4-mode7-2  	      37	   3253356 ns/op	 161.15 MB/s	 2568784 B/op	     140 allocs/op
+BenchmarkMA1070/libarchive/4-mode7-2  	      54	   3023577 ns/op	 173.40 MB/s	 2568784 B/op	     140 allocs/op
+BenchmarkMA1070/libarchive/5-mode0
+BenchmarkMA1070/libarchive/5-mode0-2  	      34	   3878035 ns/op	 135.19 MB/s	 3729240 B/op	     164 allocs/op
+BenchmarkMA1070/libarchive/5-mode0-2  	      39	   3520547 ns/op	 148.92 MB/s	 3729245 B/op	     164 allocs/op
+BenchmarkMA1070/libarchive/5-mode0-2  	      36	   3534549 ns/op	 148.33 MB/s	 3729240 B/op	     164 allocs/op
+BenchmarkMA1070/random/0-mode0
+BenchmarkMA1070/random/0-mode0-2      	      49	   3121642 ns/op	 167.95 MB/s	 2538265 B/op	      31 allocs/op
+BenchmarkMA1070/random/0-mode0-2      	      48	   3099504 ns/op	 169.15 MB/s	 2538264 B/op	      31 allocs/op
+BenchmarkMA1070/random/0-mode0-2      	      45	   3105937 ns/op	 168.80 MB/s	 2538264 B/op	      31 allocs/op
+BenchmarkMA1070/random/1-mode1
+BenchmarkMA1070/random/1-mode1-2      	      49	   2519172 ns/op	 208.12 MB/s	 2538264 B/op	      31 allocs/op
+BenchmarkMA1070/random/1-mode1-2      	      54	   2683833 ns/op	 195.35 MB/s	 2538266 B/op	      31 allocs/op
+BenchmarkMA1070/random/1-mode1-2      	      55	   2671516 ns/op	 196.25 MB/s	 2538268 B/op	      31 allocs/op
+BenchmarkMA1070/random/2-mode2
+BenchmarkMA1070/random/2-mode2-2      	      45	   8517524 ns/op	  61.55 MB/s	 2538278 B/op	      31 allocs/op
+BenchmarkMA1070/random/2-mode2-2      	      44	   3053405 ns/op	 171.71 MB/s	 2538264 B/op	      31 allocs/op
+BenchmarkMA1070/random/2-mode2-2      	      43	   3089309 ns/op	 169.71 MB/s	 2538274 B/op	      31 allocs/op
+BenchmarkMA1070/random/3-mode4
+BenchmarkMA1070/random/3-mode4-2      	      44	   3545481 ns/op	 147.87 MB/s	 2538240 B/op	      30 allocs/op
+BenchmarkMA1070/random/3-mode4-2      	      40	   3150322 ns/op	 166.42 MB/s	 2538240 B/op	      30 allocs/op
+BenchmarkMA1070/random/3-mode4-2      	      43	   3398757 ns/op	 154.26 MB/s	 2538242 B/op	      30 allocs/op
+BenchmarkMA1070/random/4-mode7
+BenchmarkMA1070/random/4-mode7-2      	      43	   3026816 ns/op	 173.21 MB/s	 2538245 B/op	      30 allocs/op
+BenchmarkMA1070/random/4-mode7-2      	      48	   2692109 ns/op	 194.75 MB/s	 2538240 B/op	      30 allocs/op
+BenchmarkMA1070/random/4-mode7-2      	      49	   3089901 ns/op	 169.68 MB/s	 2538240 B/op	      30 allocs/op
+BenchmarkMA1070/random/5-mode0
+BenchmarkMA1070/random/5-mode0-2      	      49	   2854689 ns/op	 183.66 MB/s	 2538264 B/op	      31 allocs/op
+BenchmarkMA1070/random/5-mode0-2      	      51	   3185659 ns/op	 164.58 MB/s	 2538264 B/op	      31 allocs/op
+BenchmarkMA1070/random/5-mode0-2      	      42	   3182454 ns/op	 164.74 MB/s	 2538264 B/op	      31 allocs/op
+BenchmarkMA1070/text/0-mode0
+BenchmarkMA1070/text/0-mode0-2        	     100	   1504326 ns/op	 348.52 MB/s	 2541872 B/op	      51 allocs/op
+BenchmarkMA1070/text/0-mode0-2        	     100	   1174206 ns/op	 446.50 MB/s	 2541872 B/op	      51 allocs/op
+BenchmarkMA1070/text/0-mode0-2        	      87	   5193511 ns/op	 100.95 MB/s	 2541872 B/op	      51 allocs/op
+BenchmarkMA1070/text/1-mode1
+BenchmarkMA1070/text/1-mode1-2        	      56	   2352995 ns/op	 222.82 MB/s	 2541872 B/op	      51 allocs/op
+BenchmarkMA1070/text/1-mode1-2        	      74	   1803313 ns/op	 290.74 MB/s	 2541872 B/op	      51 allocs/op
+BenchmarkMA1070/text/1-mode1-2        	     100	   1515707 ns/op	 345.90 MB/s	 2541872 B/op	      51 allocs/op
+BenchmarkMA1070/text/2-mode2
+BenchmarkMA1070/text/2-mode2-2        	     150	    762968 ns/op	 687.17 MB/s	 1704112 B/op	      40 allocs/op
+BenchmarkMA1070/text/2-mode2-2        	     172	    693512 ns/op	 755.99 MB/s	 1704112 B/op	      40 allocs/op
+BenchmarkMA1070/text/2-mode2-2        	     216	    588647 ns/op	 890.67 MB/s	 1704112 B/op	      40 allocs/op
+BenchmarkMA1070/text/3-mode4
+BenchmarkMA1070/text/3-mode4-2        	     100	   1370618 ns/op	 382.52 MB/s	 2541352 B/op	      44 allocs/op
+BenchmarkMA1070/text/3-mode4-2        	     100	   1228214 ns/op	 426.87 MB/s	 2541352 B/op	      44 allocs/op
+BenchmarkMA1070/text/3-mode4-2        	     100	   1409295 ns/op	 372.02 MB/s	 2541352 B/op	      44 allocs/op
+BenchmarkMA1070/text/4-mode7
+BenchmarkMA1070/text/4-mode7-2        	     225	    544619 ns/op	 962.67 MB/s	 1703592 B/op	      33 allocs/op
+BenchmarkMA1070/text/4-mode7-2        	     222	    537776 ns/op	 974.92 MB/s	 1703592 B/op	      33 allocs/op
+BenchmarkMA1070/text/4-mode7-2        	     254	    554005 ns/op	 946.36 MB/s	 1703592 B/op	      33 allocs/op
+BenchmarkMA1070/text/5-mode0
+BenchmarkMA1070/text/5-mode0-2        	     104	   1328291 ns/op	 394.71 MB/s	 2541872 B/op	      51 allocs/op
+BenchmarkMA1070/text/5-mode0-2        	      76	   1819338 ns/op	 288.18 MB/s	 2541872 B/op	      51 allocs/op
+BenchmarkMA1070/text/5-mode0-2        	      92	   5606279 ns/op	  93.52 MB/s	 2541872 B/op	      51 allocs/op
+BenchmarkMA1070/periodic/0-mode0
+BenchmarkMA1070/periodic/0-mode0-2    	     100	   1542227 ns/op	 339.96 MB/s	 2541304 B/op	      42 allocs/op
+BenchmarkMA1070/periodic/0-mode0-2    	     106	   1188272 ns/op	 441.22 MB/s	 2541304 B/op	      42 allocs/op
+BenchmarkMA1070/periodic/0-mode0-2    	      97	   1204024 ns/op	 435.45 MB/s	 2541304 B/op	      42 allocs/op
+BenchmarkMA1070/periodic/1-mode1
+BenchmarkMA1070/periodic/1-mode1-2    	      98	   1394234 ns/op	 376.04 MB/s	 2541304 B/op	      42 allocs/op
+BenchmarkMA1070/periodic/1-mode1-2    	     100	   1168073 ns/op	 448.85 MB/s	 2541304 B/op	      42 allocs/op
+BenchmarkMA1070/periodic/1-mode1-2    	     100	   1389048 ns/op	 377.44 MB/s	 2541304 B/op	      42 allocs/op
+BenchmarkMA1070/periodic/2-mode2
+BenchmarkMA1070/periodic/2-mode2-2    	     266	    425220 ns/op	1232.98 MB/s	 1482360 B/op	      30 allocs/op
+BenchmarkMA1070/periodic/2-mode2-2    	     452	    290473 ns/op	1804.94 MB/s	 1482360 B/op	      30 allocs/op
+BenchmarkMA1070/periodic/2-mode2-2    	     470	    258517 ns/op	2028.06 MB/s	 1482360 B/op	      30 allocs/op
+BenchmarkMA1070/periodic/3-mode4
+BenchmarkMA1070/periodic/3-mode4-2    	     104	   1273040 ns/op	 411.84 MB/s	 2541280 B/op	      40 allocs/op
+BenchmarkMA1070/periodic/3-mode4-2    	      86	   1302025 ns/op	 402.67 MB/s	 2541279 B/op	      40 allocs/op
+BenchmarkMA1070/periodic/3-mode4-2    	     100	   1214674 ns/op	 431.63 MB/s	 2541280 B/op	      40 allocs/op
+BenchmarkMA1070/periodic/4-mode7
+BenchmarkMA1070/periodic/4-mode7-2    	     340	    333373 ns/op	1572.68 MB/s	 1482336 B/op	      28 allocs/op
+BenchmarkMA1070/periodic/4-mode7-2    	     459	    302263 ns/op	1734.54 MB/s	 1482336 B/op	      28 allocs/op
+BenchmarkMA1070/periodic/4-mode7-2    	     524	    372712 ns/op	1406.68 MB/s	 1482336 B/op	      28 allocs/op
+BenchmarkMA1070/periodic/5-mode0
+BenchmarkMA1070/periodic/5-mode0-2    	      13	   8621812 ns/op	  60.81 MB/s	 2541304 B/op	      42 allocs/op
+BenchmarkMA1070/periodic/5-mode0-2    	      80	   1757205 ns/op	 298.36 MB/s	 2541304 B/op	      42 allocs/op
+BenchmarkMA1070/periodic/5-mode0-2    	      80	   1647258 ns/op	 318.28 MB/s	 2541304 B/op	      42 allocs/op
+BenchmarkMA1070/ranged/0-mode0
+BenchmarkMA1070/ranged/0-mode0-2      	      54	   2779134 ns/op	 188.65 MB/s	 2542824 B/op	      50 allocs/op
+BenchmarkMA1070/ranged/0-mode0-2      	      50	   2620108 ns/op	 200.10 MB/s	 2542824 B/op	      50 allocs/op
+BenchmarkMA1070/ranged/0-mode0-2      	      49	   2894105 ns/op	 181.16 MB/s	 2542828 B/op	      50 allocs/op
+BenchmarkMA1070/ranged/1-mode1
+BenchmarkMA1070/ranged/1-mode1-2      	      51	   2644586 ns/op	 198.25 MB/s	 2542824 B/op	      50 allocs/op
+BenchmarkMA1070/ranged/1-mode1-2      	      46	   2597212 ns/op	 201.87 MB/s	 2542828 B/op	      50 allocs/op
+BenchmarkMA1070/ranged/1-mode1-2      	      46	   2513423 ns/op	 208.60 MB/s	 2542833 B/op	      50 allocs/op
+BenchmarkMA1070/ranged/2-mode2
+BenchmarkMA1070/ranged/2-mode2-2      	      56	   2504798 ns/op	 209.31 MB/s	 2788588 B/op	      50 allocs/op
+BenchmarkMA1070/ranged/2-mode2-2      	      63	   2398938 ns/op	 218.55 MB/s	 2788591 B/op	      50 allocs/op
+BenchmarkMA1070/ranged/2-mode2-2      	      50	   2505220 ns/op	 209.28 MB/s	 2788592 B/op	      50 allocs/op
+BenchmarkMA1070/ranged/3-mode4
+BenchmarkMA1070/ranged/3-mode4-2      	      48	   2918401 ns/op	 179.65 MB/s	 2541794 B/op	      42 allocs/op
+BenchmarkMA1070/ranged/3-mode4-2      	      51	   2781071 ns/op	 188.52 MB/s	 2541794 B/op	      42 allocs/op
+BenchmarkMA1070/ranged/3-mode4-2      	      49	   2709345 ns/op	 193.51 MB/s	 2541792 B/op	      42 allocs/op
+BenchmarkMA1070/ranged/4-mode7
+BenchmarkMA1070/ranged/4-mode7-2      	      37	  11358909 ns/op	  46.16 MB/s	 2787552 B/op	      42 allocs/op
+BenchmarkMA1070/ranged/4-mode7-2      	      25	   4405859 ns/op	 119.00 MB/s	 2787552 B/op	      42 allocs/op
+BenchmarkMA1070/ranged/4-mode7-2      	      43	   3347647 ns/op	 156.61 MB/s	 2787552 B/op	      42 allocs/op
+BenchmarkMA1070/ranged/5-mode0
+BenchmarkMA1070/ranged/5-mode0-2      	      46	   2647040 ns/op	 198.07 MB/s	 2542831 B/op	      50 allocs/op
+BenchmarkMA1070/ranged/5-mode0-2      	      44	   3048044 ns/op	 172.01 MB/s	 2542824 B/op	      50 allocs/op
+BenchmarkMA1070/ranged/5-mode0-2      	      45	   3022083 ns/op	 173.49 MB/s	 2542824 B/op	      50 allocs/op
+PASS
+ok  	zeros3	17.735s
