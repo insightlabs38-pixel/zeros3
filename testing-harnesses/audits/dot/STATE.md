@@ -1,5 +1,5 @@
 # Audit checkpoint
-- Status active; owner 5eced915-f85b-414f-b053-88a1e9284d20; heartbeat 2026-12-10T08:01:00.000Z; lease until 2026-12-10T08:46:00.000Z.
+- Status active; owner 5eced915-f85b-414f-b053-88a1e9284d20; heartbeat 2026-12-10T08:08:00.000Z; lease until 2026-12-10T08:53:00.000Z.
 - Closed read-only DF63 `ed7845dbe22cbea82ff60203d6208f77333a4e24`, engine SHA-256 `e137843626b324328c956f558a4ed58688935976419c7b8b9aba12062610bc8d`. DF64 is closed at `3089901d308b78e293f0abfff2a24fd3626db12c`; active tests pin its pristine source. Audit publication only.
 - [MA745 namespace/reachability base](MA745/RESULT.md) plus [MA749 optional checkpoint projection](MA749/RESULT.md) remains separate from [MA764 snapshot+graph portfolio](MA764/RESULT.md). MA764 composes MA750/752/754/759/760; 12 scoped amd64 race tests, exact reapplication and standalone amd64/arm64 builds passed. No decoded memo, serving-pack changes, full-suite claim or production integration.
 - [MA761](MA761/RESULT.md) key allocation missed real-name threshold. [MA762](MA762/RESULT.md) delayed memo missed incremental spread gate. [MA763](MA763/RESULT.md) adjacent memo met shared allocation gates but failed wide retained heap (+437 KiB, zero hits). Do not default any memo from these runs.
@@ -117,3 +117,5 @@
 
 - [MA949](MA949/RESULT.md) exact qualified large STORED ZIP cap, independent of other runtime changes. [MA954](MA954/PLAN.md) checks real local packed I/O. [MA950](MA950/RESULT.md) independently qualifies bounded Git copy scratch; reproducible artifact sources and exact stamps remain preserved. [Combined handoff](DF64-AUDIT-HANDOFF.md) indexes reusable scopes, not branch applications.
 - Still active: [MA947](MA947/PLAN.md) ZIP worker work gates, [MA951](MA951/PLAN.md) ZIP typed memory/peers, [MA952](MA952/PLAN.md) independent large native Git inputs, [LR-ZIP-ORDER](LR-ZIP-ORDER/PLAN.md) retention pricing in natural and producer-drift cases, [MA953](MA953/PLAN.md) reproducible test-harness footprint. Keep scoped native waits serialized and continue hosted work if the device pauses.
+
+- [MA952](MA952/RESULT.md) and [MA955](MA955/RESULT.md) isolated the manifest-only Git read window using two held-out release roots and fresh-process controls. [MA947](MA947/RESULT.md) selected only a STORED-only worker screen for signed follow-up. [LR-ZIP-ORDER](LR-ZIP-ORDER/RESULT.md) rejected reordering stable producer output. MA954 repeats with the actual local pack read hook, and MA956/957 separate front clipping from parallel scheduling.
