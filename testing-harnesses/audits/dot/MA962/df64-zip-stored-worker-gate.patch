@@ -1,0 +1,31 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -102757,7 +102757,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "69b33a4fc39cf78927640b758087524f234df64bbb3d93fadf8280702dd41453"
++const rgProducerSource = "d7c57ac735e7e1a48ad3825c3767d95049757b98e5bc96a9e1d2d79665dd47b1"
+ 
+ // END rgProducerSource
+ 
+@@ -106584,7 +106584,18 @@
+ 		return zipWrite(s, plain, max(off, s.out)-s.out, min(end, s.out+s.outLen)-s.out, w)
+ 	}
+ 	workers := min(runtime.GOMAXPROCS(0), 4)
+-	if j-i < 8 || workers < 2 {
++	parallel := j-i >= 8 && workers >= 2
++	if parallel {
++		// Raw headers and STORED copies need no DEFLATE worker batch.
++		parallel = false
++		for k := i; k < j; k++ {
++			if segs[k].kind == zipSegDeflate {
++				parallel = true
++				break
++			}
++		}
++	}
++	if !parallel {
+ 		for k := i; k < j; k++ {
+ 			if err := clip(k, w); err != nil {
+ 				return err
