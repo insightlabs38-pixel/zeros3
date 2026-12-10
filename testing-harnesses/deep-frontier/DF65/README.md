@@ -42,6 +42,10 @@ Large-tail policy (D65-T): a packed 6 MiB tail is about 35% faster than a loose 
 changes. §8.3: lazy buffers and right-sized entries cut memory held per request, not CPU. §13.2: the writer, hash and fsync goroutines already
 overlap, and SHA bounds a single pack, so adding parallelism inside one pack has no headroom.
 
+## Integration with DF66 (raw/integration/)
+The combined engine 971ed414… is DF65 plus DF66 with only generated content regenerated. The combined panel keeps both sets of gains
+without regression. `validate.sh fast`, 930 joint regression runs, targeted race and static all pass (STATE.md).
+
 ## Qualification and reproduction
 See STATE.md and raw/qual-*.txt. `go test -run '^$' -bench 'DF65(Publish|Large|Abort)' .`; `ZEROS3_DF65_PHASES=1 go test -run TestDF65Phases -v .`;
 `DF60_MEMORY=32 go test -run TestDF60Memory -v .`; Q60-1: `GOGC=5 go test -run TestP3_RepackCrashPointsWithPipelinedStaging -count=1 .` (raw/q60/run.sh).

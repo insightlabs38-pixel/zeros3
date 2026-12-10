@@ -1,0 +1,11 @@
+# scripts/validate.sh fast on integrated engine 971ed414… (b57a988c5), 2026-12-10T07:59:59Z
+== fast: running (log /tmp/zeros3-validate/fast.log)
+== fast: PASS (97s)
+== summary
+  PASS  97s  fast
+== all requested stages passed
+## tail of /tmp/zeros3-validate/fast.log
+PASS: Source map in ../zeros3.go -- all 55 entries point at their claimed lines
+PASS: Test map in ../zeros3_test.go -- all 40 entries point at their claimed lines
+t1run: 3 of 2079 selected tests have no recorded cost in /home/user/integ/testing-harnesses/z4/t1/costs-normal.json (refresh: -update-costs on a full run)
+t1run normal (subset, non-strict): 2079 selected of 2401, 2079 fresh, 0 reused: 1821 pass, 258 skip; 0 unexpected skips, 0 failing; build 15.5s wall 93.8s (test wall 306s, cpu 271s = 87% of 4 jobs, idle slots 0s, peak rss 1406 MiB, scratch 329 MiB) bin=053b958447db id=5c603cc2 run=20261210T075822Z-413866705b53

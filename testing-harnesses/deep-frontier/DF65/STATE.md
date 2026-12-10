@@ -2,11 +2,11 @@
 
 - Owner token: 12ab82e3a5bd10a479e9c859c2b579ec
 - Baseline: research/next 3089901d (DF64 close: DF64_COMPLETE); engine zeros3.go 72712a95…
-- Lease until: 2026-12-10T09:30Z (UTC); integration lease (research/df65-66-integration)
-- Status: integrating (DF65_READY 3b01e784 + DF66_READY ba3a7b49 on 3089901d)
-- Changes: direct-pack tail route (a provably loose tail skips the staging pack), verified-layout publish (no post-rename re-read, feature scans in one pass), lazy packWriter buffers, right-sized builder entries. No format, wire, policy or verification-contract change. Source map and rgProducerSource regenerated; producer sums unchanged.
-- Results (raw/ab3-summary.txt, A/E/A2): 70 MiB PUT wall −13%, CPU −6%, writes 1.086 → 1.001 B/B; 66/134 MiB −3/−4% wall; held heap per novel 2–8 MiB PUT −58%; publish and DF60Store lanes within the A/A band.
-- Qualification: focused (raw/qual-focused.txt: direct-pack, direct-pack-life, P1A/P1B, FB03 CAS, FB10, layout, repack/P3/compact, pack writer/CAS batch/B4, plus 316 C17/DF50–64/DF52/rep/authority-crash tests) PASS; targeted -race over 70 tests PASS, no race (raw/qual-race.txt); static PASS (raw/static.txt).
-- Q60-1: pre-existing, open. Candidate 5/8 vs base 6/8 faulting at GOGC=5 (raw/q60-candidate.txt); evidence in README and IDEAS D65-Q.
-- Limits/risks: the tail route depends on the declared size (`ingestOptions.size`); unknown-size streams keep the old path. A repeat PUT whose tail is all duplicates allocates one empty CAS batch. Not run: full root/authority lanes (per protocol).
-- Remaining: merge DF66, semantic review, maps, combined panel, validate.sh fast, static, publication to research/next
+- Lease: released
+- Status: closed, DF65_COMPLETE DF66_COMPLETE DF65_DF66_INTEGRATED
+- Candidates: DF65_READY 3b01e784 (code e8b8ef33, engine a8df57d9…); DF66_READY ba3a7b49 (code 329939f5, engine 82a2b00a…; DF66 recovered by this owner, no DF66 session was scheduled)
+- Integrated: research/df65-66-integration merges of both READY SHAs on 3089901d; combined engine zeros3.go 971ed414…. Conflicts only in generated content (source map, rgProducerSource), regenerated; producer sums unchanged; combined code = DF65 delta ∪ DF66 delta (checked line-for-line).
+- Combined panel vs 3089901d (raw/integration/panel-summary.txt, A/I/A2): 70 MiB PUT wall −5/−12%, CPU −3/−5%; LIST/1000 allocations −45%; held heap per novel 2–8 MiB PUT −58%; publish, DF60Store and 4 KiB PUT within A/A.
+- Qualification (integrated engine): scripts/validate.sh fast PASS (2079 tests: 1821 pass, 258 policy skip, 0 failing); impacted joint regression 930 test runs PASS (raw/integration/qual-joint.txt); targeted -race 50 tests PASS, no race; static PASS (gofmt, vet, standalone linux/amd64+arm64, no requirements, source/test maps, producer identity). Not run (per protocol): strict root, authority, authority-race lanes.
+- Prior debt, unresolved: Q60-1 heap fault (base 5/6, integrated 3/6 faulting at GOGC=5; IDEAS D65-Q); TestB4InFlightPutAcrossPass and TestFB03_ConcurrentSinksLinearizable flakes not reopened (unchanged paths; their focused groups passed).
+- Next: DF67/DF68 may pin the research/next commit carrying DF65_DF66_INTEGRATED. Handoffs in DF65/IDEAS.md and DF66/IDEAS.md.

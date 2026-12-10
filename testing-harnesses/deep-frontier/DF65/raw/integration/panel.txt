@@ -1,0 +1,45 @@
+A BenchmarkDF65Large/70MiB-4         	       4	 146353254 ns/op	 501.53 MB/s	 417625750 cpu-ns/op	         1.002 rbytes/B	         1.086 wbytes/B	       381.0 writes/op	12313130 B/op	   12918 allocs/op
+I BenchmarkDF65Large/70MiB-4         	       4	 145841838 ns/op	 503.29 MB/s	 414254750 cpu-ns/op	         0.9158 rbytes/B	         1.001 wbytes/B	       356.5 writes/op	 4985182 B/op	   12374 allocs/op
+A2 BenchmarkDF65Large/70MiB-4         	       4	 158623779 ns/op	 462.73 MB/s	 432133500 cpu-ns/op	         1.002 rbytes/B	         1.086 wbytes/B	       381.0 writes/op	12300894 B/op	   12921 allocs/op
+A BenchmarkDF65Large/70MiB-4         	       4	 171244586 ns/op	 428.63 MB/s	 447594500 cpu-ns/op	         1.002 rbytes/B	         1.086 wbytes/B	       381.0 writes/op	12305288 B/op	   12919 allocs/op
+I BenchmarkDF65Large/70MiB-4         	       4	 159737153 ns/op	 459.51 MB/s	 434228250 cpu-ns/op	         0.9158 rbytes/B	         1.001 wbytes/B	       356.5 writes/op	 4980156 B/op	   12365 allocs/op
+A2 BenchmarkDF65Large/70MiB-4         	       4	 188770587 ns/op	 388.83 MB/s	 466614750 cpu-ns/op	         1.002 rbytes/B	         1.086 wbytes/B	       381.0 writes/op	12310440 B/op	   12922 allocs/op
+A BenchmarkDF65Large/70MiB-4         	       4	 193269663 ns/op	 379.78 MB/s	 476922250 cpu-ns/op	         1.002 rbytes/B	         1.086 wbytes/B	       381.0 writes/op	12423724 B/op	   12923 allocs/op
+I BenchmarkDF65Large/70MiB-4         	       4	 178353179 ns/op	 411.54 MB/s	 455382750 cpu-ns/op	         0.9158 rbytes/B	         1.001 wbytes/B	       356.5 writes/op	 5047288 B/op	   12374 allocs/op
+A2 BenchmarkDF65Large/70MiB-4         	       4	 202072574 ns/op	 363.24 MB/s	 479517250 cpu-ns/op	         1.002 rbytes/B	         1.086 wbytes/B	       381.0 writes/op	12309150 B/op	   12921 allocs/op
+A BenchmarkDF65Publish/1MiB/16KiB/c1-4         	     300	   2420558 ns/op	 433.20 MB/s	   2945727 cpu-ns/op	  159331 B/op	     120 allocs/op
+I BenchmarkDF65Publish/1MiB/16KiB/c1-4         	     300	   2427854 ns/op	 431.89 MB/s	   2877943 cpu-ns/op	  159881 B/op	     102 allocs/op
+A2 BenchmarkDF65Publish/1MiB/16KiB/c1-4         	     300	   2409433 ns/op	 435.20 MB/s	   2919703 cpu-ns/op	  160220 B/op	     120 allocs/op
+A BenchmarkDF65Publish/1MiB/16KiB/c1-4         	     300	   2482202 ns/op	 422.44 MB/s	   3021413 cpu-ns/op	  158819 B/op	     120 allocs/op
+I BenchmarkDF65Publish/1MiB/16KiB/c1-4         	     300	   2407586 ns/op	 435.53 MB/s	   2907490 cpu-ns/op	  154528 B/op	     102 allocs/op
+A2 BenchmarkDF65Publish/1MiB/16KiB/c1-4         	     300	   2517438 ns/op	 416.52 MB/s	   3030800 cpu-ns/op	  158482 B/op	     120 allocs/op
+A BenchmarkDF65Publish/1MiB/16KiB/c1-4         	     300	   2541909 ns/op	 412.52 MB/s	   3007207 cpu-ns/op	  157584 B/op	     120 allocs/op
+I BenchmarkDF65Publish/1MiB/16KiB/c1-4         	     300	   2470260 ns/op	 424.48 MB/s	   2960110 cpu-ns/op	  162708 B/op	     102 allocs/op
+A2 BenchmarkDF65Publish/1MiB/16KiB/c1-4         	     300	   2429674 ns/op	 431.57 MB/s	   2894653 cpu-ns/op	  158504 B/op	     120 allocs/op
+A BenchmarkDF60Store/8MiB/novel/c1-4         	      70	  15404057 ns/op	 544.57 MB/s	  36262629 cpu-ns/op	  330826 B/op	     613 allocs/op
+I BenchmarkDF60Store/8MiB/novel/c1-4         	      74	  15404353 ns/op	 544.56 MB/s	  36331892 cpu-ns/op	  296818 B/op	     590 allocs/op
+A2 BenchmarkDF60Store/8MiB/novel/c1-4         	      73	  15314360 ns/op	 547.76 MB/s	  36124945 cpu-ns/op	  318242 B/op	     601 allocs/op
+A BenchmarkDF60Store/8MiB/novel/c1-4         	      73	  15813452 ns/op	 530.47 MB/s	  36402260 cpu-ns/op	  329000 B/op	     602 allocs/op
+I BenchmarkDF60Store/8MiB/novel/c1-4         	      69	  15855117 ns/op	 529.08 MB/s	  37625174 cpu-ns/op	  293645 B/op	     608 allocs/op
+A2 BenchmarkDF60Store/8MiB/novel/c1-4         	      72	  15649318 ns/op	 536.04 MB/s	  36544222 cpu-ns/op	  322167 B/op	     604 allocs/op
+A BenchmarkDF60Store/8MiB/novel/c1-4         	      70	  15865864 ns/op	 528.72 MB/s	  37008714 cpu-ns/op	  330813 B/op	     613 allocs/op
+I BenchmarkDF60Store/8MiB/novel/c1-4         	      73	  15941418 ns/op	 526.21 MB/s	  36550329 cpu-ns/op	  293564 B/op	     594 allocs/op
+A2 BenchmarkDF60Store/8MiB/novel/c1-4         	      70	  15829076 ns/op	 529.95 MB/s	  36979814 cpu-ns/op	  330769 B/op	     612 allocs/op
+A BenchmarkDF59Put/4KiB/novel-4         	    5000	    252145 ns/op	  16.24 MB/s	    140072 cpu-ns/op	   12611 B/op	     105 allocs/op
+I BenchmarkDF59Put/4KiB/novel-4         	    5000	    206330 ns/op	  19.85 MB/s	    126754 cpu-ns/op	   12493 B/op	     103 allocs/op
+A2 BenchmarkDF59Put/4KiB/novel-4         	    5000	    272265 ns/op	  15.04 MB/s	    152751 cpu-ns/op	   12640 B/op	     105 allocs/op
+A BenchmarkDF59Put/4KiB/novel-4         	    5000	    230335 ns/op	  17.78 MB/s	    129125 cpu-ns/op	   12627 B/op	     105 allocs/op
+I BenchmarkDF59Put/4KiB/novel-4         	    5000	    265796 ns/op	  15.41 MB/s	    144996 cpu-ns/op	   12506 B/op	     103 allocs/op
+A2 BenchmarkDF59Put/4KiB/novel-4         	    5000	    200756 ns/op	  20.40 MB/s	    127753 cpu-ns/op	   12612 B/op	     105 allocs/op
+A BenchmarkDF59Put/4KiB/novel-4         	    5000	    221448 ns/op	  18.50 MB/s	    124402 cpu-ns/op	   12628 B/op	     105 allocs/op
+I BenchmarkDF59Put/4KiB/novel-4         	    5000	    215713 ns/op	  18.99 MB/s	    128787 cpu-ns/op	   12492 B/op	     103 allocs/op
+A2 BenchmarkDF59Put/4KiB/novel-4         	    5000	    214434 ns/op	  19.10 MB/s	    127246 cpu-ns/op	   12626 B/op	     105 allocs/op
+A BenchmarkDF57Engine/list/1000-4         	     300	   5197517 ns/op	 2027784 B/op	   11076 allocs/op
+I BenchmarkDF57Engine/list/1000-4         	     300	   4498607 ns/op	 1539787 B/op	    6076 allocs/op
+A2 BenchmarkDF57Engine/list/1000-4         	     300	   4969622 ns/op	 2027781 B/op	   11076 allocs/op
+A BenchmarkDF57Engine/list/1000-4         	     300	   4371164 ns/op	 2027784 B/op	   11076 allocs/op
+I BenchmarkDF57Engine/list/1000-4         	     300	   4694329 ns/op	 1539786 B/op	    6076 allocs/op
+A2 BenchmarkDF57Engine/list/1000-4         	     300	   5050783 ns/op	 2027783 B/op	   11076 allocs/op
+A BenchmarkDF57Engine/list/1000-4         	     300	   5818134 ns/op	 2027782 B/op	   11076 allocs/op
+I BenchmarkDF57Engine/list/1000-4         	     300	   5336800 ns/op	 1539786 B/op	    6076 allocs/op
+A2 BenchmarkDF57Engine/list/1000-4         	     300	   4848786 ns/op	 2027781 B/op	   11076 allocs/op

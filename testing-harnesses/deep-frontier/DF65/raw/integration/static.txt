@@ -1,0 +1,10 @@
+# static, integrated engine 971ed414ae91b1d2
+gofmt -l: []
+go vet: ok
+standalone linux/amd64: ok
+standalone linux/arm64: ok
+go.mod requires: [0]
+PASS: Source map in ../zeros3.go -- all 55 entries point at their claimed lines
+PASS: Test map in ../zeros3_test.go -- all 40 entries point at their claimed lines
+ok  	zeros3	3.929s
+rgProducerSums vs 3089901d: 0 entry lines changed (only rgProducerSource regenerated)
