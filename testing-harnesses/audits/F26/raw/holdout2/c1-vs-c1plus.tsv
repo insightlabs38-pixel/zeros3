@@ -1,0 +1,16 @@
+# holdout 2: plain C1 (frozen, no options) vs C1+ on the same regenerated heads (code/posthoc-invariant.sh).
+# share = sum of aa2 per-test seconds over the selection / all root tests (modeled from the A/A run); C1+ counts equal the holdout-2 runs.
+mutant	c1_selected	c1plus_selected	c1_share	c1plus_share
+G01	2278	2253	72.3%	66.8%
+G02	867	415	59.3%	22.8%
+G03	748	296	47.3%	10.8%
+G04	551	99	46.9%	10.4%
+G05	626	174	45.6%	9.1%
+G06	2301	2279	89.0%	84.7%
+G07	700	700	48.4%	48.4%
+G08	747	295	46.6%	10.1%
+G09	706	254	46.0%	9.5%
+G10	564	145	54.9%	44.6%
+G11	617	165	46.1%	9.6%
+G12	581	165	46.2%	10.3%
+MEAN	-	-	54.1%	28.1%
