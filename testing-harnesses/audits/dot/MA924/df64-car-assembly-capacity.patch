@@ -1,0 +1,35 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -71007,7 +71007,22 @@
+ 		return nil, repCorrupt("CAR recipe head")
+ 	}
+ 	head, tail := c.Rep.Recipe[n:n+int(hl)], c.Rep.Recipe[n+int(hl):]
+-	buf := append([]byte(nil), head...)
++	// The verified member sizes provide only a private allocation hint.
++	// Keep the later checks against the bytes that were actually fetched.
++	hint := int64(len(head)) + int64(len(tail))
++	const maxHint = 8 << 20
++	for _, m := range c.Rep.Members {
++		if m.Size < 0 || hint > maxHint || m.Size > maxHint-hint {
++			hint = 0
++			break
++		}
++		hint += m.Size
++	}
++	var buf []byte
++	if hint >= 128<<10 && hint <= maxHint {
++		buf = make([]byte, 0, int(hint))
++	}
++	buf = append(buf, head...)
+ 	for i := range c.Rep.Members {
+ 		if i%16 == 0 {
+ 			c.prefetchFrom(i, 16)
+@@ -102757,7 +102772,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "69b33a4fc39cf78927640b758087524f234df64bbb3d93fadf8280702dd41453"
++const rgProducerSource = "cfd958e7aa671c7a62c35b19210c7669cea4495fdcfb018f2e393e3518b8ac04"
+ 
+ // END rgProducerSource
+ 

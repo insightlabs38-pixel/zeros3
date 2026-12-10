@@ -1,0 +1,5 @@
+# Primary source and transfer limits
+- [Git 2.56 release notes](https://github.com/git/git/blob/master/Documentation/RelNotes/2.56.0.adoc): path-walk now composes with bitmap traversal and delta islands; benchmark excludes both to isolate grouping.
+- [git-pack-objects official documentation](https://git-scm.com/docs/git-pack-objects): pack construction can reuse compressed object data, while path walking groups discovered objects by path to find better delta bases.
+- [Git pack format](https://git-scm.com/docs/gitformat-pack): independently compressed objects, REF/OFS delta bases, original pack trailer, and v2 external index checks. Same object graph can have different valid byte encodings.
+- [Rottnest, ICDE 2025](https://theory.stanford.edu/~aiken/publications/papers/icde25.pdf): separates an index's storage and access considerations. We likewise separate raw pack size, cross-version stored representation bytes and replay CPU. Nothing implies that useful delta groups preserve compressed-body identities across snapshots.
