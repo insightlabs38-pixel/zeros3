@@ -230,5 +230,32 @@ func TestDF67Open(t *testing.T) {
 			s2.Close()
 			t.Logf("DF67OPEN objects=%d segfiles=%d segbytes=%d round=%d open-ms=%.2f cpu-ms=%.2f", n, len(ents), segBytes, round, float64(wall.Microseconds())/1e3, float64(cpu)/1e6)
 		}
+		// sealing the re-adopted segment (pause: maintenance, reload), on a copy each round
+		for round := range 3 {
+			cp := t.TempDir()
+			mustOKTB(t, os.CopyFS(cp, os.DirFS(dir)))
+			s2, err := OpenStore(cp)
+			if err != nil {
+				t.Fatal(err)
+			}
+			runtime.GC()
+			c0 := df59CPU()
+			t0 := time.Now()
+			s2.sealSegments()
+			t.Logf("DF67SEAL objects=%d round=%d seal-ms=%.2f cpu-ms=%.2f", n, round, float64(time.Since(t0).Microseconds())/1e3, float64(df59CPU()-c0)/1e6)
+			s2.Close()
+		}
+		// the scan alone, as a read-only opener (stats, verify, doctor) runs it
+		for round := range 5 {
+			for _, e := range ents {
+				c0 := df59CPU()
+				t0 := time.Now()
+				sc, err := scanSegmentFile(filepath.Join(dir, segDirName, e.Name()))
+				if err != nil {
+					t.Fatal(err)
+				}
+				t.Logf("DF67SCAN objects=%d records=%d round=%d scan-ms=%.2f cpu-ms=%.2f", n, len(sc.entries), round, float64(time.Since(t0).Microseconds())/1e3, float64(df59CPU()-c0)/1e6)
+			}
+		}
 	}
 }

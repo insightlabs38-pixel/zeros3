@@ -15095,8 +15095,9 @@ func (s *Store) segReplaceInfo(oldID string, info packInfo) error {
 // seal turns a segment that nobody appends to into an ordinary pack-v1 file:
 // prove the durable body and take its digest (segBodyProof), append index and
 // footer, fsync, prove them, rename into packs/, fsync both directories, swap
-// the locator descriptor. A segment with no records is removed. The only copy of a record is never removed: the pack
-// name is a hard link to the very file the locator already reads.
+// the locator descriptor. A segment with no records is removed. The only copy
+// of a record is never removed: the pack name is a hard link to the very file
+// the locator already reads.
 func (m *segMgr) seal(seg *segment) error {
 	err := m.sealOnce(seg)
 	if err != nil {
