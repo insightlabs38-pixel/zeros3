@@ -1,0 +1,64 @@
+=== RUN   TestMA982SQLiteConstructor
+=== RUN   TestMA982SQLiteConstructor/current-512/false
+    ma982_test.go:76: MA982 native fixture=current-512 arm=0 id=650af5a567b1edda183925b48628b54b47156f3ea4c94ebe1477da8a04a782a8 bytes=9104384
+    ma982_test.go:76: MA982 native fixture=current-512 arm=65536 id=650af5a567b1edda183925b48628b54b47156f3ea4c94ebe1477da8a04a782a8 bytes=9104384
+    ma982_test.go:127: MA982 fixture=current-512 small=false route=file round=0 arm=0 input=9104384 proof=1264fe731ea7f25b9b391600dbea30aed64857b5e0cf7dd5590f8f503ce0ac17 calls=17783 read=9104484 B=40464 wall=13123 cpu=14555
+    ma982_test.go:127: MA982 fixture=current-512 small=false route=file round=0 arm=65536 input=9104384 proof=1264fe731ea7f25b9b391600dbea30aed64857b5e0cf7dd5590f8f503ce0ac17 calls=140 read=9104484 B=106000 wall=12017 cpu=13163
+    ma982_test.go:127: MA982 fixture=current-512 small=false route=file round=1 arm=65536 input=9104384 proof=1264fe731ea7f25b9b391600dbea30aed64857b5e0cf7dd5590f8f503ce0ac17 calls=140 read=9104484 B=106000 wall=9932 cpu=11108
+    ma982_test.go:127: MA982 fixture=current-512 small=false route=file round=1 arm=0 input=9104384 proof=1264fe731ea7f25b9b391600dbea30aed64857b5e0cf7dd5590f8f503ce0ac17 calls=17783 read=9104484 B=40464 wall=13643 cpu=15558
+    ma982_test.go:127: MA982 fixture=current-512 small=false route=file round=2 arm=0 input=9104384 proof=1264fe731ea7f25b9b391600dbea30aed64857b5e0cf7dd5590f8f503ce0ac17 calls=17783 read=9104484 B=40464 wall=13007 cpu=14917
+    ma982_test.go:127: MA982 fixture=current-512 small=false route=file round=2 arm=65536 input=9104384 proof=1264fe731ea7f25b9b391600dbea30aed64857b5e0cf7dd5590f8f503ce0ac17 calls=140 read=9104484 B=106000 wall=10449 cpu=11386
+    ma982_test.go:127: MA982 fixture=current-512 small=false route=file round=3 arm=65536 input=9104384 proof=1264fe731ea7f25b9b391600dbea30aed64857b5e0cf7dd5590f8f503ce0ac17 calls=140 read=9104484 B=106000 wall=10681 cpu=10800
+    ma982_test.go:127: MA982 fixture=current-512 small=false route=file round=3 arm=0 input=9104384 proof=1264fe731ea7f25b9b391600dbea30aed64857b5e0cf7dd5590f8f503ce0ac17 calls=17783 read=9104484 B=40464 wall=12348 cpu=12499
+    ma982_test.go:127: MA982 fixture=current-512 small=false route=manifest round=0 arm=0 input=9104384 proof=1264fe731ea7f25b9b391600dbea30aed64857b5e0cf7dd5590f8f503ce0ac17 calls=17783 read=9104484 B=4261352 wall=17132 cpu=17274
+    ma982_test.go:127: MA982 fixture=current-512 small=false route=manifest round=0 arm=65536 input=9104384 proof=1264fe731ea7f25b9b391600dbea30aed64857b5e0cf7dd5590f8f503ce0ac17 calls=140 read=9104484 B=4326888 wall=14603 cpu=14695
+    ma982_test.go:127: MA982 fixture=current-512 small=false route=manifest round=1 arm=65536 input=9104384 proof=1264fe731ea7f25b9b391600dbea30aed64857b5e0cf7dd5590f8f503ce0ac17 calls=140 read=9104484 B=4326888 wall=15273 cpu=15571
+    ma982_test.go:127: MA982 fixture=current-512 small=false route=manifest round=1 arm=0 input=9104384 proof=1264fe731ea7f25b9b391600dbea30aed64857b5e0cf7dd5590f8f503ce0ac17 calls=17783 read=9104484 B=67048 wall=17032 cpu=17481
+    ma982_test.go:127: MA982 fixture=current-512 small=false route=manifest round=2 arm=0 input=9104384 proof=1264fe731ea7f25b9b391600dbea30aed64857b5e0cf7dd5590f8f503ce0ac17 calls=17783 read=9104484 B=67592 wall=18013 cpu=19416
+    ma982_test.go:127: MA982 fixture=current-512 small=false route=manifest round=2 arm=65536 input=9104384 proof=1264fe731ea7f25b9b391600dbea30aed64857b5e0cf7dd5590f8f503ce0ac17 calls=140 read=9104484 B=132584 wall=16231 cpu=16443
+    ma982_test.go:127: MA982 fixture=current-512 small=false route=manifest round=3 arm=65536 input=9104384 proof=1264fe731ea7f25b9b391600dbea30aed64857b5e0cf7dd5590f8f503ce0ac17 calls=140 read=9104484 B=4326888 wall=15682 cpu=15952
+    ma982_test.go:127: MA982 fixture=current-512 small=false route=manifest round=3 arm=0 input=9104384 proof=1264fe731ea7f25b9b391600dbea30aed64857b5e0cf7dd5590f8f503ce0ac17 calls=17783 read=9104484 B=4261352 wall=15363 cpu=15486
+=== RUN   TestMA982SQLiteConstructor/current-1024/false
+    ma982_test.go:76: MA982 native fixture=current-1024 arm=0 id=0ae02d460d60af7d075157ac075c41adaedd4b2381a45899d04eaa6bb85eb071 bytes=5339136
+    ma982_test.go:76: MA982 native fixture=current-1024 arm=65536 id=0ae02d460d60af7d075157ac075c41adaedd4b2381a45899d04eaa6bb85eb071 bytes=5339136
+    ma982_test.go:127: MA982 fixture=current-1024 small=false route=file round=0 arm=0 input=5339136 proof=e92b7c324b0d11ce5377c0eb31159c29124996400a23b57cbfd579484e3420dc calls=5215 read=5339236 B=16400 wall=6191 cpu=7254
+    ma982_test.go:127: MA982 fixture=current-1024 small=false route=file round=0 arm=65536 input=5339136 proof=e92b7c324b0d11ce5377c0eb31159c29124996400a23b57cbfd579484e3420dc calls=83 read=5339236 B=81936 wall=5882 cpu=6955
+    ma982_test.go:127: MA982 fixture=current-1024 small=false route=file round=1 arm=65536 input=5339136 proof=e92b7c324b0d11ce5377c0eb31159c29124996400a23b57cbfd579484e3420dc calls=83 read=5339236 B=81936 wall=5050 cpu=5052
+    ma982_test.go:127: MA982 fixture=current-1024 small=false route=file round=1 arm=0 input=5339136 proof=e92b7c324b0d11ce5377c0eb31159c29124996400a23b57cbfd579484e3420dc calls=5215 read=5339236 B=16400 wall=6364 cpu=7426
+    ma982_test.go:127: MA982 fixture=current-1024 small=false route=file round=2 arm=0 input=5339136 proof=e92b7c324b0d11ce5377c0eb31159c29124996400a23b57cbfd579484e3420dc calls=5215 read=5339236 B=16400 wall=6172 cpu=6839
+    ma982_test.go:127: MA982 fixture=current-1024 small=false route=file round=2 arm=65536 input=5339136 proof=e92b7c324b0d11ce5377c0eb31159c29124996400a23b57cbfd579484e3420dc calls=83 read=5339236 B=81936 wall=5123 cpu=5251
+    ma982_test.go:127: MA982 fixture=current-1024 small=false route=file round=3 arm=65536 input=5339136 proof=e92b7c324b0d11ce5377c0eb31159c29124996400a23b57cbfd579484e3420dc calls=83 read=5339236 B=81936 wall=4720 cpu=4723
+    ma982_test.go:127: MA982 fixture=current-1024 small=false route=file round=3 arm=0 input=5339136 proof=e92b7c324b0d11ce5377c0eb31159c29124996400a23b57cbfd579484e3420dc calls=5215 read=5339236 B=16400 wall=5492 cpu=5652
+    ma982_test.go:127: MA982 fixture=current-1024 small=false route=manifest round=0 arm=0 input=5339136 proof=e92b7c324b0d11ce5377c0eb31159c29124996400a23b57cbfd579484e3420dc calls=5215 read=5339236 B=39224 wall=7822 cpu=7826
+    ma982_test.go:127: MA982 fixture=current-1024 small=false route=manifest round=0 arm=65536 input=5339136 proof=e92b7c324b0d11ce5377c0eb31159c29124996400a23b57cbfd579484e3420dc calls=83 read=5339236 B=4299064 wall=8620 cpu=8662
+    ma982_test.go:127: MA982 fixture=current-1024 small=false route=manifest round=1 arm=65536 input=5339136 proof=e92b7c324b0d11ce5377c0eb31159c29124996400a23b57cbfd579484e3420dc calls=83 read=5339236 B=104760 wall=7245 cpu=7286
+    ma982_test.go:127: MA982 fixture=current-1024 small=false route=manifest round=1 arm=0 input=5339136 proof=e92b7c324b0d11ce5377c0eb31159c29124996400a23b57cbfd579484e3420dc calls=5215 read=5339236 B=4233528 wall=8478 cpu=8693
+    ma982_test.go:127: MA982 fixture=current-1024 small=false route=manifest round=2 arm=0 input=5339136 proof=e92b7c324b0d11ce5377c0eb31159c29124996400a23b57cbfd579484e3420dc calls=5215 read=5339236 B=4233528 wall=8096 cpu=8152
+    ma982_test.go:127: MA982 fixture=current-1024 small=false route=manifest round=2 arm=65536 input=5339136 proof=e92b7c324b0d11ce5377c0eb31159c29124996400a23b57cbfd579484e3420dc calls=83 read=5339236 B=104760 wall=7674 cpu=8169
+    ma982_test.go:127: MA982 fixture=current-1024 small=false route=manifest round=3 arm=65536 input=5339136 proof=e92b7c324b0d11ce5377c0eb31159c29124996400a23b57cbfd579484e3420dc calls=83 read=5339236 B=104760 wall=7848 cpu=7803
+    ma982_test.go:127: MA982 fixture=current-1024 small=false route=manifest round=3 arm=0 input=5339136 proof=e92b7c324b0d11ce5377c0eb31159c29124996400a23b57cbfd579484e3420dc calls=5215 read=5339236 B=39224 wall=8523 cpu=8527
+=== RUN   TestMA982SQLiteConstructor/current-4096/false
+    ma982_test.go:76: MA982 native fixture=current-4096 arm=0 id=e34c510d98883f51210d0d995e1e134951f9cb7a390cf5bb3b26e55c35a8c611 bytes=2560000
+    ma982_test.go:76: MA982 native fixture=current-4096 arm=65536 id=e34c510d98883f51210d0d995e1e134951f9cb7a390cf5bb3b26e55c35a8c611 bytes=2560000
+    ma982_test.go:127: MA982 fixture=current-4096 small=false route=file round=0 arm=0 input=2560000 proof=7c55efa72ec82ee71bb4e1b5c4b86f29a581abf687eb5b456c12d6f03c2d3d5d calls=626 read=2560100 B=12304 wall=2454 cpu=2692
+    ma982_test.go:127: MA982 fixture=current-4096 small=false route=file round=0 arm=65536 input=2560000 proof=7c55efa72ec82ee71bb4e1b5c4b86f29a581abf687eb5b456c12d6f03c2d3d5d calls=626 read=2560100 B=12304 wall=2100 cpu=2316
+    ma982_test.go:127: MA982 fixture=current-4096 small=false route=file round=1 arm=65536 input=2560000 proof=7c55efa72ec82ee71bb4e1b5c4b86f29a581abf687eb5b456c12d6f03c2d3d5d calls=626 read=2560100 B=12304 wall=2012 cpu=2301
+    ma982_test.go:127: MA982 fixture=current-4096 small=false route=file round=1 arm=0 input=2560000 proof=7c55efa72ec82ee71bb4e1b5c4b86f29a581abf687eb5b456c12d6f03c2d3d5d calls=626 read=2560100 B=12304 wall=1800 cpu=1802
+    ma982_test.go:127: MA982 fixture=current-4096 small=false route=file round=2 arm=0 input=2560000 proof=7c55efa72ec82ee71bb4e1b5c4b86f29a581abf687eb5b456c12d6f03c2d3d5d calls=626 read=2560100 B=12304 wall=2796 cpu=2798
+    ma982_test.go:127: MA982 fixture=current-4096 small=false route=file round=2 arm=65536 input=2560000 proof=7c55efa72ec82ee71bb4e1b5c4b86f29a581abf687eb5b456c12d6f03c2d3d5d calls=626 read=2560100 B=12304 wall=1764 cpu=1766
+    ma982_test.go:127: MA982 fixture=current-4096 small=false route=file round=3 arm=65536 input=2560000 proof=7c55efa72ec82ee71bb4e1b5c4b86f29a581abf687eb5b456c12d6f03c2d3d5d calls=626 read=2560100 B=12304 wall=2009 cpu=2009
+    ma982_test.go:127: MA982 fixture=current-4096 small=false route=file round=3 arm=0 input=2560000 proof=7c55efa72ec82ee71bb4e1b5c4b86f29a581abf687eb5b456c12d6f03c2d3d5d calls=626 read=2560100 B=12304 wall=3829 cpu=3831
+    ma982_test.go:127: MA982 fixture=current-4096 small=false route=manifest round=0 arm=0 input=2560000 proof=7c55efa72ec82ee71bb4e1b5c4b86f29a581abf687eb5b456c12d6f03c2d3d5d calls=626 read=2560100 B=19208 wall=4843 cpu=4912
+    ma982_test.go:127: MA982 fixture=current-4096 small=false route=manifest round=0 arm=65536 input=2560000 proof=7c55efa72ec82ee71bb4e1b5c4b86f29a581abf687eb5b456c12d6f03c2d3d5d calls=626 read=2560100 B=19208 wall=3800 cpu=3802
+    ma982_test.go:127: MA982 fixture=current-4096 small=false route=manifest round=1 arm=65536 input=2560000 proof=7c55efa72ec82ee71bb4e1b5c4b86f29a581abf687eb5b456c12d6f03c2d3d5d calls=626 read=2560100 B=19208 wall=2161 cpu=2199
+    ma982_test.go:127: MA982 fixture=current-4096 small=false route=manifest round=1 arm=0 input=2560000 proof=7c55efa72ec82ee71bb4e1b5c4b86f29a581abf687eb5b456c12d6f03c2d3d5d calls=626 read=2560100 B=19208 wall=4206 cpu=4209
+    ma982_test.go:127: MA982 fixture=current-4096 small=false route=manifest round=2 arm=0 input=2560000 proof=7c55efa72ec82ee71bb4e1b5c4b86f29a581abf687eb5b456c12d6f03c2d3d5d calls=626 read=2560100 B=19208 wall=3617 cpu=3620
+    ma982_test.go:127: MA982 fixture=current-4096 small=false route=manifest round=2 arm=65536 input=2560000 proof=7c55efa72ec82ee71bb4e1b5c4b86f29a581abf687eb5b456c12d6f03c2d3d5d calls=626 read=2560100 B=19208 wall=2837 cpu=2843
+    ma982_test.go:127: MA982 fixture=current-4096 small=false route=manifest round=3 arm=65536 input=2560000 proof=7c55efa72ec82ee71bb4e1b5c4b86f29a581abf687eb5b456c12d6f03c2d3d5d calls=626 read=2560100 B=19208 wall=2734 cpu=2739
+    ma982_test.go:127: MA982 fixture=current-4096 small=false route=manifest round=3 arm=0 input=2560000 proof=7c55efa72ec82ee71bb4e1b5c4b86f29a581abf687eb5b456c12d6f03c2d3d5d calls=626 read=2560100 B=1329928 wall=2817 cpu=2819
+--- PASS: TestMA982SQLiteConstructor (1.20s)
+    --- PASS: TestMA982SQLiteConstructor/current-512/false (0.70s)
+    --- PASS: TestMA982SQLiteConstructor/current-1024/false (0.33s)
+    --- PASS: TestMA982SQLiteConstructor/current-4096/false (0.17s)
+PASS
+ok  	zeros3	1.211s
