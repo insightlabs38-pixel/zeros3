@@ -1,0 +1,87 @@
+=== RUN   TestMA790NativeSealSizing
+=== RUN   TestMA790NativeSealSizing/tiny
+    ma790_test.go:71: SIZE shape=tiny sealed_segments=1 max_segment=11368
+    ma790_test.go:96: MA790 shape=tiny cp=false r=0 mode=0 cpu=6662 wall=5437 B=10336792 N=8325
+    ma790_test.go:96: MA790 shape=tiny cp=false r=0 mode=1 cpu=5736 wall=4511 B=4120480 N=8309
+    ma790_test.go:96: MA790 shape=tiny cp=false r=1 mode=1 cpu=5224 wall=4396 B=4111656 N=8305
+    ma790_test.go:96: MA790 shape=tiny cp=false r=1 mode=0 cpu=6141 wall=4968 B=10322568 N=8311
+    ma790_test.go:96: MA790 shape=tiny cp=false r=2 mode=0 cpu=5162 wall=4147 B=10323144 N=8313
+    ma790_test.go:96: MA790 shape=tiny cp=false r=2 mode=1 cpu=4557 wall=3784 B=4103176 N=8299
+    ma790_test.go:96: MA790 shape=tiny cp=false r=3 mode=1 cpu=4802 wall=3909 B=4125464 N=8324
+    ma790_test.go:96: MA790 shape=tiny cp=false r=3 mode=0 cpu=6700 wall=5226 B=10349824 N=8339
+    ma790_test.go:96: MA790 shape=tiny cp=false r=4 mode=0 cpu=5965 wall=4795 B=10322352 N=8308
+    ma790_test.go:96: MA790 shape=tiny cp=false r=4 mode=1 cpu=6555 wall=5816 B=4125200 N=8320
+    ma790_test.go:96: MA790 shape=tiny cp=false r=5 mode=1 cpu=4706 wall=3847 B=4113456 N=8312
+    ma790_test.go:96: MA790 shape=tiny cp=false r=5 mode=0 cpu=6552 wall=5113 B=10318192 N=8313
+    ma790_test.go:96: MA790 shape=tiny cp=false r=6 mode=0 cpu=9084 wall=7347 B=10344792 N=8335
+    ma790_test.go:96: MA790 shape=tiny cp=false r=6 mode=1 cpu=5545 wall=4584 B=4126264 N=8320
+    ma790_test.go:96: MA790 shape=tiny cp=false r=7 mode=1 cpu=4821 wall=4050 B=4124936 N=8316
+    ma790_test.go:96: MA790 shape=tiny cp=false r=7 mode=0 cpu=8430 wall=7072 B=10322568 N=8311
+    ma790_test.go:96: MA790 shape=tiny cp=false r=8 mode=0 cpu=8037 wall=6397 B=10336344 N=8330
+    ma790_test.go:96: MA790 shape=tiny cp=false r=8 mode=1 cpu=5919 wall=5038 B=4103424 N=8303
+=== RUN   TestMA790NativeSealSizing/multi
+    ma790_test.go:71: SIZE shape=multi sealed_segments=8 max_segment=11354
+    ma790_test.go:96: MA790 shape=multi cp=false r=0 mode=0 cpu=25677 wall=22930 B=32013176 N=53091
+    ma790_test.go:96: MA790 shape=multi cp=false r=0 mode=1 cpu=20399 wall=18794 B=19575768 N=53080
+    ma790_test.go:96: MA790 shape=multi cp=false r=1 mode=1 cpu=21872 wall=20070 B=19611352 N=53116
+    ma790_test.go:96: MA790 shape=multi cp=false r=1 mode=0 cpu=23529 wall=21633 B=32047472 N=53120
+    ma790_test.go:96: MA790 shape=multi cp=false r=2 mode=0 cpu=30863 wall=28132 B=32041200 N=53099
+    ma790_test.go:96: MA790 shape=multi cp=false r=2 mode=1 cpu=21741 wall=20188 B=19595152 N=53114
+    ma790_test.go:96: MA790 shape=multi cp=false r=3 mode=1 cpu=21655 wall=19947 B=19603304 N=53112
+    ma790_test.go:96: MA790 shape=multi cp=false r=3 mode=0 cpu=28804 wall=26731 B=32025744 N=53104
+    ma790_test.go:96: MA790 shape=multi cp=false r=4 mode=0 cpu=22010 wall=20091 B=32057848 N=53135
+    ma790_test.go:96: MA790 shape=multi cp=false r=4 mode=1 cpu=20091 wall=18427 B=19603008 N=53107
+    ma790_test.go:96: MA790 shape=multi cp=false r=5 mode=1 cpu=19368 wall=17986 B=19562936 N=53076
+    ma790_test.go:96: MA790 shape=multi cp=false r=5 mode=0 cpu=20964 wall=19184 B=32031328 N=53119
+    ma790_test.go:96: MA790 shape=multi cp=false r=6 mode=0 cpu=22441 wall=20631 B=32038400 N=53106
+    ma790_test.go:96: MA790 shape=multi cp=false r=6 mode=1 cpu=20211 wall=18634 B=19597808 N=53101
+    ma790_test.go:96: MA790 shape=multi cp=false r=7 mode=1 cpu=19840 wall=18297 B=19563816 N=53081
+    ma790_test.go:96: MA790 shape=multi cp=false r=7 mode=0 cpu=21667 wall=19721 B=32048048 N=53117
+    ma790_test.go:96: MA790 shape=multi cp=false r=8 mode=0 cpu=23652 wall=21180 B=32033760 N=53109
+    ma790_test.go:96: MA790 shape=multi cp=false r=8 mode=1 cpu=20675 wall=19156 B=19576080 N=53084
+=== RUN   TestMA790NativeSealSizing/large
+    ma790_test.go:71: SIZE shape=large sealed_segments=1 max_segment=1781655
+    ma790_test.go:96: MA790 shape=large cp=false r=0 mode=0 cpu=233773 wall=165526 B=103245216 N=160544
+    ma790_test.go:96: MA790 shape=large cp=false r=0 mode=1 cpu=238224 wall=168015 B=103254112 N=160550
+    ma790_test.go:96: MA790 shape=large cp=false r=1 mode=1 cpu=243544 wall=173618 B=103257352 N=160555
+    ma790_test.go:96: MA790 shape=large cp=false r=1 mode=0 cpu=239112 wall=169247 B=103244488 N=160532
+    ma790_test.go:96: MA790 shape=large cp=false r=2 mode=0 cpu=315135 wall=208627 B=103224896 N=160521
+    ma790_test.go:96: MA790 shape=large cp=false r=2 mode=1 cpu=285616 wall=191065 B=103236736 N=160538
+    ma790_test.go:96: MA790 shape=large cp=false r=3 mode=1 cpu=275148 wall=196087 B=103245200 N=160544
+    ma790_test.go:96: MA790 shape=large cp=false r=3 mode=0 cpu=245931 wall=172571 B=103253320 N=160544
+    ma790_test.go:96: MA790 shape=large cp=false r=4 mode=0 cpu=281853 wall=208428 B=103272192 N=160565
+    ma790_test.go:96: MA790 shape=large cp=false r=4 mode=1 cpu=778310 wall=593846 B=103258976 N=160562
+    ma790_test.go:96: MA790 shape=large cp=false r=5 mode=1 cpu=260548 wall=183268 B=103236504 N=160534
+    ma790_test.go:96: MA790 shape=large cp=false r=5 mode=0 cpu=246392 wall=175029 B=103269712 N=160546
+    ma790_test.go:96: MA790 shape=large cp=false r=6 mode=0 cpu=256621 wall=178803 B=103246208 N=160546
+    ma790_test.go:96: MA790 shape=large cp=false r=6 mode=1 cpu=259331 wall=184562 B=103245168 N=160543
+    ma790_test.go:96: MA790 shape=large cp=false r=7 mode=1 cpu=271483 wall=194939 B=103244968 N=160540
+    ma790_test.go:96: MA790 shape=large cp=false r=7 mode=0 cpu=249982 wall=175828 B=103258480 N=160554
+    ma790_test.go:96: MA790 shape=large cp=false r=8 mode=0 cpu=243129 wall=175387 B=103255496 N=160557
+    ma790_test.go:96: MA790 shape=large cp=false r=8 mode=1 cpu=253337 wall=178460 B=103258448 N=160547
+=== RUN   TestMA790NativeSealSizing/raw
+    ma790_test.go:71: SIZE shape=raw sealed_segments=0 max_segment=0
+    ma790_test.go:96: MA790 shape=raw cp=false r=0 mode=0 cpu=5142 wall=3598 B=3562928 N=7986
+    ma790_test.go:96: MA790 shape=raw cp=false r=0 mode=1 cpu=4375 wall=3340 B=3549600 N=7975
+    ma790_test.go:96: MA790 shape=raw cp=false r=1 mode=1 cpu=4255 wall=3309 B=3540952 N=7967
+    ma790_test.go:96: MA790 shape=raw cp=false r=1 mode=0 cpu=4145 wall=3202 B=3554680 N=7984
+    ma790_test.go:96: MA790 shape=raw cp=false r=2 mode=0 cpu=4560 wall=3326 B=3576376 N=7995
+    ma790_test.go:96: MA790 shape=raw cp=false r=2 mode=1 cpu=4628 wall=3437 B=3549632 N=7980
+    ma790_test.go:96: MA790 shape=raw cp=false r=3 mode=1 cpu=4267 wall=3290 B=3540952 N=7967
+    ma790_test.go:96: MA790 shape=raw cp=false r=3 mode=0 cpu=4200 wall=3165 B=3540952 N=7967
+    ma790_test.go:96: MA790 shape=raw cp=false r=4 mode=0 cpu=4137 wall=3177 B=3554696 N=7984
+    ma790_test.go:96: MA790 shape=raw cp=false r=4 mode=1 cpu=4474 wall=3244 B=3549384 N=7972
+    ma790_test.go:96: MA790 shape=raw cp=false r=5 mode=1 cpu=4152 wall=3214 B=3549368 N=7972
+    ma790_test.go:96: MA790 shape=raw cp=false r=5 mode=0 cpu=4272 wall=3277 B=3557800 N=7977
+    ma790_test.go:96: MA790 shape=raw cp=false r=6 mode=0 cpu=4006 wall=2949 B=3540952 N=7967
+    ma790_test.go:96: MA790 shape=raw cp=false r=6 mode=1 cpu=4217 wall=3257 B=3549384 N=7972
+    ma790_test.go:96: MA790 shape=raw cp=false r=7 mode=1 cpu=4521 wall=3516 B=3527224 N=7950
+    ma790_test.go:96: MA790 shape=raw cp=false r=7 mode=0 cpu=4926 wall=3797 B=3563112 N=7989
+    ma790_test.go:96: MA790 shape=raw cp=false r=8 mode=0 cpu=4412 wall=3321 B=3549600 N=7975
+    ma790_test.go:96: MA790 shape=raw cp=false r=8 mode=1 cpu=5598 wall=4094 B=3540952 N=7967
+--- PASS: TestMA790NativeSealSizing (10.19s)
+    --- PASS: TestMA790NativeSealSizing/tiny (0.26s)
+    --- PASS: TestMA790NativeSealSizing/multi (1.75s)
+    --- PASS: TestMA790NativeSealSizing/large (7.97s)
+    --- PASS: TestMA790NativeSealSizing/raw (0.22s)
+PASS

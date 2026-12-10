@@ -1,0 +1,102 @@
+package main
+
+import (
+	"encoding/hex"
+	"fmt"
+	"os"
+	"runtime"
+	"strings"
+	"syscall"
+	"testing"
+	"time"
+)
+
+func ma790CPU() int64 {
+	var r syscall.Rusage
+	if err := syscall.Getrusage(syscall.RUSAGE_SELF, &r); err != nil {
+		panic(err)
+	}
+	return (r.Utime.Sec+r.Stime.Sec)*1000000 + r.Utime.Usec + r.Stime.Usec
+}
+func TestMA790NativeSealSizing(t *testing.T) {
+	body, e := os.ReadFile(os.Getenv("MA790_NAMES"))
+	mustOK(t, e)
+	names := strings.Split(strings.TrimSpace(string(body)), "\n")
+	if len(names) != 2880 {
+		t.Fatal("native names")
+	}
+	t.Setenv("ZEROS3_NAMESPACE_CHECKPOINT", "off")
+	t.Setenv("ZEROS3_JOURNAL_FORMAT", "j1")
+	for _, sh := range []struct {
+		name          string
+		batches, rows int
+		large, seal   bool
+	}{{"tiny", 1, 128, false, true}, {"multi", 8, 128, false, true}, {"large", 1, 2880, true, true}, {"raw", 1, 128, false, false}} {
+		t.Run(sh.name, func(t *testing.T) {
+			dir := t.TempDir()
+			s, e := OpenStore(dir)
+			mustOK(t, e)
+			mustOK(t, s.CreateBucket("b"))
+			for j := range sh.batches {
+				for i := range sh.rows {
+					key := fmt.Sprintf("wave/%02d/%s", j, names[i])
+					ct := "application/x-test"
+					if sh.large {
+						ct = "application/x-" + hex.EncodeToString(p1cBody(i, 448))
+					}
+					_, e := s.PutObject("b", key, p1cBody(i+j*sh.rows, 151), ct, nil)
+					mustOK(t, e)
+				}
+				if sh.seal {
+					r := df40Seal(t, s)
+					if !r.Punched {
+						t.Fatalf("native seal did not punch: %+v", r)
+					}
+				}
+			}
+			want := nsDump(t, s)
+			st := s.journal.log.st.Load()
+			var largest int64
+			count := 0
+			if st != nil {
+				count = len(st.segs)
+				for _, seg := range st.segs {
+					largest = max(largest, seg.meta.Size)
+				}
+			}
+			if sh.seal && count != sh.batches || sh.large && largest <= 1<<20 || !sh.large && largest >= 1<<20 {
+				t.Fatalf("sealed shape did not exercise the intended cap (%d,%d)", count, largest)
+			}
+			mustOK(t, s.Close())
+			t.Logf("SIZE shape=%s sealed_segments=%d max_segment=%d", sh.name, count, largest)
+			for _, on := range []bool{false, true} {
+				ma790Bound = on
+				a, e := openStore(dir, false, false)
+				mustOK(t, e)
+				if a.ns.gen != nil || nsDump(t, a) != want {
+					t.Fatal("checkpoint-free replay differs")
+				}
+				mustOK(t, a.Close())
+			}
+			for r := range 9 {
+				for j := range 2 {
+					i := (r + j) % 2
+					ma790Bound = i == 1
+					runtime.GC()
+					var x, y runtime.MemStats
+					runtime.ReadMemStats(&x)
+					at, c := time.Now(), ma790CPU()
+					for range 6 {
+						y, e := openStore(dir, false, false)
+						mustOK(t, e)
+						mustOK(t, y.Close())
+					}
+					wall, cpu := time.Since(at), ma790CPU()-c
+					runtime.ReadMemStats(&y)
+					t.Logf("MA790 shape=%s cp=false r=%d mode=%d cpu=%d wall=%d B=%d N=%d", sh.name, r, i, cpu, wall.Microseconds(), y.TotalAlloc-x.TotalAlloc, y.Mallocs-x.Mallocs)
+				}
+			}
+			ma790Bound = false
+		})
+	}
+}

@@ -1,0 +1,139 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"os"
+	"path/filepath"
+	"runtime"
+	"strings"
+	"syscall"
+	"testing"
+	"time"
+)
+
+func ma789CPU() int64 {
+	var r syscall.Rusage
+	if err := syscall.Getrusage(syscall.RUSAGE_SELF, &r); err != nil {
+		panic(err)
+	}
+	return (r.Utime.Sec+r.Stime.Sec)*1000000 + r.Utime.Usec + r.Stime.Usec
+}
+func ma789Disk(t *testing.T, path string) int64 {
+	t.Helper()
+	f, e := os.Stat(path)
+	mustOK(t, e)
+	st, ok := f.Sys().(*syscall.Stat_t)
+	if !ok {
+		t.Fatal("Linux stat blocks")
+	}
+	return st.Blocks * 512
+}
+func TestMA789ExistingSealTradeoff(t *testing.T) {
+	rawnames, e := os.ReadFile(os.Getenv("MA789_NAMES"))
+	mustOK(t, e)
+	names := strings.Split(strings.TrimSpace(string(rawnames)), "\n")
+	if len(names) != 2880 {
+		t.Fatal("native names")
+	}
+	t.Setenv("ZEROS3_NAMESPACE_CHECKPOINT", "off")
+	t.Setenv("ZEROS3_JOURNAL_FORMAT", "j1")
+	for _, fixture := range []struct {
+		name, compact string
+		n, reps       int
+	}{{"insert", "auto", 2880, 1}, {"history", "auto", 960, 4}, {"json", "off", 960, 4}} {
+		t.Run(fixture.name, func(t *testing.T) {
+			t.Setenv("ZEROS3_JOURNAL_COMPACT", fixture.compact)
+			a := t.TempDir()
+			s, e := OpenStore(a)
+			mustOK(t, e)
+			mustOK(t, s.CreateBucket("b"))
+			for j := range fixture.reps {
+				for i := range fixture.n {
+					key := names[(len(names)/fixture.n)*i]
+					_, e := s.PutObject("b", key, p1cBody(j*fixture.n+i, 130), []string{"text/plain", "application/x-test", "application/json"}[i%3], nil)
+					mustOK(t, e)
+				}
+			}
+			want := nsDump(t, s)
+			mustOK(t, s.Close())
+			rawPath := filepath.Join(a, "journal", "visibility.log")
+			raw, e := os.ReadFile(rawPath)
+			mustOK(t, e)
+			b := t.TempDir()
+			mustOK(t, os.CopyFS(b, os.DirFS(a)))
+			s, e = OpenStore(b)
+			mustOK(t, e)
+			r := df40Seal(t, s)
+			if !r.Punched {
+				t.Fatalf("native seal did not punch the prefix: %+v", r)
+			}
+			sealed := s.journal.log.sealedEnd()
+			f := s.formatSnapshot()
+			mustOK(t, s.Close())
+			if sealed <= 0 || sealed > int64(len(raw)) {
+				t.Fatal("invalid sealed extent")
+			}
+			dir := filepath.Join(b, "journal")
+			plan, e := loadSealState(dir, f.StoreID)
+			mustOK(t, e)
+			desc := filepath.Join(dir, journalSealDesc)
+			di, e := os.Stat(desc)
+			mustOK(t, e)
+			actual := di.Size()
+			compare := di.Size()
+			disk := ma789Disk(t, desc) + ma789Disk(t, filepath.Join(dir, "visibility.log"))
+			blocks := 0
+			for _, seg := range plan.segs {
+				disk += ma789Disk(t, seg.path)
+				actual += seg.meta.Size
+				idx, e := seg.index(plan.desc.Store)
+				mustOK(t, e)
+				compare += int64(sealSegHeaderSize+sha256.Size) + int64(len(idx))*sealIndexEntrySize
+				for _, entry := range idx {
+					blocks++
+					block := raw[entry.logOff : entry.logOff+entry.logLen]
+					enc, ok := hcLz4z3PredictBlock(hcLz4z3PredDefault, block, 1)
+					if !ok || len(enc) >= len(block) {
+						compare += entry.logLen
+						continue
+					}
+					back, _, e := hcLz4z3Decode(enc, len(block), hcLz4z3Limits{})
+					mustOK(t, e)
+					if !bytes.Equal(back, block) {
+						t.Fatal("same-boundary LZ4 compare loses bytes")
+					}
+					compare += int64(len(enc))
+				}
+			}
+			tail := int64(len(raw)) - sealed
+			t.Logf("SIZE shape=%s raw_logical=%d raw_disk=%d sealed_cover=%d blocks=%d stock_segment_descriptor=%d stock_total_logical=%d stock_total_disk=%d staged_lz4_total=%d", fixture.name, len(raw), ma789Disk(t, rawPath), sealed, blocks, actual, actual+tail, disk, compare+tail)
+			for _, path := range []string{a, b} {
+				x, e := openStore(path, false, false)
+				mustOK(t, e)
+				if x.ns.gen != nil || nsDump(t, x) != want {
+					t.Fatal("cold-path namespace differs")
+				}
+				mustOK(t, x.Close())
+			}
+			for r := range 9 {
+				for j := range 2 {
+					mode := (j + r) % 2
+					path := [2]string{a, b}[mode]
+					runtime.GC()
+					var x, y runtime.MemStats
+					runtime.ReadMemStats(&x)
+					start, c := time.Now(), ma789CPU()
+					for range 5 {
+						z, e := openStore(path, false, false)
+						mustOK(t, e)
+						mustOK(t, z.Close())
+					}
+					wall, cpu := time.Since(start), ma789CPU()-c
+					runtime.ReadMemStats(&y)
+					t.Logf("MA789 shape=%s cp=false r=%d mode=%d cpu=%d wall=%d B=%d N=%d", fixture.name, r, mode, cpu, wall.Microseconds(), y.TotalAlloc-x.TotalAlloc, y.Mallocs-x.Mallocs)
+				}
+			}
+		})
+	}
+}

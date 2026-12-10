@@ -1,0 +1,66 @@
+=== RUN   TestMA789ExistingSealTradeoff
+=== RUN   TestMA789ExistingSealTradeoff/insert
+    ma789_test.go:110: SIZE shape=insert raw_logical=466253 raw_disk=471040 sealed_cover=466253 blocks=2 stock_segment_descriptor=248813 stock_total_logical=248813 stock_total_disk=258048 staged_lz4_total=270278
+    ma789_test.go:134: MA789 shape=insert cp=false r=0 mode=0 cpu=31957 wall=30525 B=30541640 N=117063
+    ma789_test.go:134: MA789 shape=insert cp=false r=0 mode=1 cpu=41926 wall=40476 B=39826264 N=117562
+    ma789_test.go:134: MA789 shape=insert cp=false r=1 mode=1 cpu=40783 wall=39289 B=39825952 N=117563
+    ma789_test.go:134: MA789 shape=insert cp=false r=1 mode=0 cpu=29635 wall=28322 B=30527896 N=117046
+    ma789_test.go:134: MA789 shape=insert cp=false r=2 mode=0 cpu=37862 wall=35018 B=30541640 N=117063
+    ma789_test.go:134: MA789 shape=insert cp=false r=2 mode=1 cpu=46471 wall=44775 B=39812160 N=117544
+    ma789_test.go:134: MA789 shape=insert cp=false r=3 mode=1 cpu=40236 wall=38591 B=39812160 N=117544
+    ma789_test.go:134: MA789 shape=insert cp=false r=3 mode=0 cpu=30001 wall=27926 B=30541640 N=117063
+    ma789_test.go:134: MA789 shape=insert cp=false r=4 mode=0 cpu=29163 wall=27509 B=30528112 N=117049
+    ma789_test.go:134: MA789 shape=insert cp=false r=4 mode=1 cpu=45076 wall=43116 B=39798368 N=117525
+    ma789_test.go:134: MA789 shape=insert cp=false r=5 mode=1 cpu=38554 wall=37001 B=39798616 N=117529
+    ma789_test.go:134: MA789 shape=insert cp=false r=5 mode=0 cpu=29032 wall=27334 B=30541640 N=117063
+    ma789_test.go:134: MA789 shape=insert cp=false r=6 mode=0 cpu=32182 wall=30608 B=30528112 N=117049
+    ma789_test.go:134: MA789 shape=insert cp=false r=6 mode=1 cpu=41850 wall=40146 B=39798368 N=117525
+    ma789_test.go:134: MA789 shape=insert cp=false r=7 mode=1 cpu=39691 wall=38050 B=39812160 N=117544
+    ma789_test.go:134: MA789 shape=insert cp=false r=7 mode=0 cpu=29638 wall=27653 B=30527896 N=117046
+    ma789_test.go:134: MA789 shape=insert cp=false r=8 mode=0 cpu=29775 wall=28614 B=30569296 N=117095
+    ma789_test.go:134: MA789 shape=insert cp=false r=8 mode=1 cpu=45564 wall=46339 B=39812360 N=117542
+=== RUN   TestMA789ExistingSealTradeoff/history
+    ma789_test.go:110: SIZE shape=history raw_logical=934468 raw_disk=942080 sealed_cover=934468 blocks=4 stock_segment_descriptor=581884 stock_total_logical=581884 stock_total_disk=589824 staged_lz4_total=633605
+    ma789_test.go:134: MA789 shape=history cp=false r=0 mode=0 cpu=203065 wall=188277 B=53257072 N=342883
+    ma789_test.go:134: MA789 shape=history cp=false r=0 mode=1 cpu=100201 wall=97745 B=67005944 N=343595
+    ma789_test.go:134: MA789 shape=history cp=false r=1 mode=1 cpu=80265 wall=79368 B=67005168 N=343584
+    ma789_test.go:134: MA789 shape=history cp=false r=1 mode=0 cpu=54241 wall=51719 B=53153128 N=342860
+    ma789_test.go:134: MA789 shape=history cp=false r=2 mode=0 cpu=56121 wall=53886 B=53245720 N=342886
+    ma789_test.go:134: MA789 shape=history cp=false r=2 mode=1 cpu=76838 wall=74420 B=67073656 N=343579
+    ma789_test.go:134: MA789 shape=history cp=false r=3 mode=1 cpu=82172 wall=79193 B=67087312 N=343595
+    ma789_test.go:134: MA789 shape=history cp=false r=3 mode=0 cpu=51070 wall=48569 B=53249072 N=342884
+    ma789_test.go:134: MA789 shape=history cp=false r=4 mode=0 cpu=52256 wall=50198 B=53249072 N=342884
+    ma789_test.go:134: MA789 shape=history cp=false r=4 mode=1 cpu=76016 wall=73714 B=67109376 N=343612
+    ma789_test.go:134: MA789 shape=history cp=false r=5 mode=1 cpu=76937 wall=74191 B=67005576 N=343595
+    ma789_test.go:134: MA789 shape=history cp=false r=5 mode=0 cpu=48140 wall=45668 B=53016648 N=342886
+    ma789_test.go:134: MA789 shape=history cp=false r=6 mode=0 cpu=47040 wall=45569 B=53167040 N=342875
+    ma789_test.go:134: MA789 shape=history cp=false r=6 mode=1 cpu=79273 wall=76792 B=67115144 N=343637
+    ma789_test.go:134: MA789 shape=history cp=false r=7 mode=1 cpu=76056 wall=73226 B=67005416 N=343588
+    ma789_test.go:134: MA789 shape=history cp=false r=7 mode=0 cpu=50057 wall=47384 B=53249072 N=342884
+    ma789_test.go:134: MA789 shape=history cp=false r=8 mode=0 cpu=54837 wall=52414 B=53262816 N=342901
+    ma789_test.go:134: MA789 shape=history cp=false r=8 mode=1 cpu=89109 wall=86299 B=66991672 N=343575
+=== RUN   TestMA789ExistingSealTradeoff/json
+    ma789_test.go:110: SIZE shape=json raw_logical=2466900 raw_disk=2473984 sealed_cover=2466900 blocks=10 stock_segment_descriptor=724241 stock_total_logical=724241 stock_total_disk=733184 staged_lz4_total=1210557
+    ma789_test.go:134: MA789 shape=json cp=false r=0 mode=0 cpu=81848 wall=77419 B=52455848 N=299687
+    ma789_test.go:134: MA789 shape=json cp=false r=0 mode=1 cpu=177134 wall=134653 B=78178128 N=305390
+    ma789_test.go:134: MA789 shape=json cp=false r=1 mode=1 cpu=183220 wall=140687 B=78178888 N=305396
+    ma789_test.go:134: MA789 shape=json cp=false r=1 mode=0 cpu=73640 wall=69207 B=52570552 N=299730
+    ma789_test.go:134: MA789 shape=json cp=false r=2 mode=0 cpu=74634 wall=72274 B=52551560 N=299707
+    ma789_test.go:134: MA789 shape=json cp=false r=2 mode=1 cpu=146595 wall=116313 B=78012568 N=305377
+    ma789_test.go:134: MA789 shape=json cp=false r=3 mode=1 cpu=141888 wall=111003 B=78151672 N=305375
+    ma789_test.go:134: MA789 shape=json cp=false r=3 mode=0 cpu=117532 wall=110311 B=52483272 N=299715
+    ma789_test.go:134: MA789 shape=json cp=false r=4 mode=0 cpu=81276 wall=78597 B=52455632 N=299684
+    ma789_test.go:134: MA789 shape=json cp=false r=4 mode=1 cpu=154384 wall=122184 B=78164480 N=305368
+    ma789_test.go:134: MA789 shape=json cp=false r=5 mode=1 cpu=149735 wall=112625 B=78178376 N=305394
+    ma789_test.go:134: MA789 shape=json cp=false r=5 mode=0 cpu=75203 wall=70884 B=52556824 N=299714
+    ma789_test.go:134: MA789 shape=json cp=false r=6 mode=0 cpu=71022 wall=68768 B=52469576 N=299703
+    ma789_test.go:134: MA789 shape=json cp=false r=6 mode=1 cpu=163186 wall=128684 B=78186440 N=305400
+    ma789_test.go:134: MA789 shape=json cp=false r=7 mode=1 cpu=177961 wall=135870 B=78069528 N=305365
+    ma789_test.go:134: MA789 shape=json cp=false r=7 mode=0 cpu=81039 wall=75212 B=52529400 N=299686
+    ma789_test.go:134: MA789 shape=json cp=false r=8 mode=0 cpu=559162 wall=509382 B=52565256 N=299723
+    ma789_test.go:134: MA789 shape=json cp=false r=8 mode=1 cpu=186163 wall=149595 B=78083088 N=305379
+--- PASS: TestMA789ExistingSealTradeoff (22.41s)
+    --- PASS: TestMA789ExistingSealTradeoff/insert (4.24s)
+    --- PASS: TestMA789ExistingSealTradeoff/history (9.63s)
+    --- PASS: TestMA789ExistingSealTradeoff/json (8.54s)
+PASS
