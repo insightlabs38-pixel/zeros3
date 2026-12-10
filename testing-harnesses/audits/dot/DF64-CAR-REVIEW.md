@@ -7,7 +7,7 @@ Baseline `3089901d308b78e293f0abfff2a24fd3626db12c`, pristine `zeros3.go` Git bl
 | Qualified | [MA909](MA909/RESULT.md) | In-place sorting of exclusively owned derived index rows and exact output capacity. Both index codecs and existing representation modes checked. |
 | Qualified | [MA911](MA911/RESULT.md) | Stateless base-128 varint width counting instead of materializing throwaway bytes. Warm wide CPU benefit is measured independently in MA908. |
 | Scope: warm tail | [MA915](MA915/RESULT.md) | Skip payload iteration for post-data ranges without a directory; cold and peer controls do not justify universal defaults. |
-| Independent parser work | [MA914 results](MA914/RESULT.md), [MA919 qualifier plan](MA919/PLAN.md) | Allocate bounded private parser slices using verified packed row counts. Leave the separate direct-copy optimization out of the recommendation. |
+| Qualified | [MA919](MA919/RESULT.md), [MA914 measured screen](MA914/RESULT.md) | Allocate bounded private parser slices using verified packed row counts. Leave the separate direct-copy optimization out of the recommendation. |
 | Cache constraint measured | [MA912](MA912/RESULT.md), [MA918](MA918/RESULT.md), [MA922](MA922/RESULT.md) | Materialized index capacities were uncharged; accurate FIFO changed resident peers. No replacement policy selected. |
 | Storage policy held | [MA913](MA913/RESULT.md) | Native table CDC outperformed fixed digest-prefix splitting except negligible savings with more objects. |
 

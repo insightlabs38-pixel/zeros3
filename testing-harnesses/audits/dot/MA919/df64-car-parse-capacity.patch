@@ -1,0 +1,32 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -70925,6 +70925,10 @@
+ 		ln  int64
+ 	}
+ 	var tbl []tableEntry
++	// Bound private capacity by both the maximum hint and the minimum encoded row size.
++	if n >= 2048 {
++		tbl = make([]tableEntry, 0, int(min(n, uint64((len(b)-p)/33), uint64(32768))))
++	}
+ 	for i := uint64(0); i < n; i++ {
+ 		s, err := take(32)
+ 		if err != nil {
+@@ -70948,6 +70952,9 @@
+ 	if n > carMaxBlocks {
+ 		return nil, fmt.Errorf("%w: %d CAR blocks", errRepLimit, n)
+ 	}
++	if n >= 2048 {
++		rep.refs = make([]carRef, 0, int(min(n, uint64((len(b)-p)/2), uint64(32768))))
++	}
+ 	for i := uint64(0); i < n; i++ {
+ 		var r carRef
+ 		k, err := u()
+@@ -102757,7 +102764,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "69b33a4fc39cf78927640b758087524f234df64bbb3d93fadf8280702dd41453"
++const rgProducerSource = "b25d9f66ee6182947cf8dbdbf61ea2cae82f69987a2477bffed6d4b3a96d9983"
+ 
+ // END rgProducerSource
+ 
