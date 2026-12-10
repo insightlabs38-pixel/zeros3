@@ -1,7 +1,7 @@
 # F26 state
 
 Status: ACTIVE (claimed 2026-12-10T05:12:56Z). Run token 01ea565ccecb7b3fb9e29099bdffddc6.
-Lease until: 2026-12-10T09:05:28Z (45 min, renewed at each checkpoint, at most every 15 min).
+Lease until: 2026-12-10T09:20:52Z (45 min, renewed at each checkpoint, at most every 15 min).
 Owner: F26 thread session (Duet). Branch audit/f26-qualification (from audit/df-f7-f14 71678f1d), directory testing-harnesses/audits/F26 only.
 Engine pin: DF63 close ed7845db (DF63_COMPLETE, root-qualify only), zeros3.go sha256 e1378436. Latest fully qualified
 at claim (root + authority + authority-race): DF59 close 9fae41d3. After the claim, DF64 closed at 3089901d
@@ -10,8 +10,8 @@ at claim (root + authority + authority-race): DF59 close 9fae41d3. After the cla
 DF63 pin so every measurement shares one engine. The engine test patch applies at DF64 (git apply -3).
 Toolchain: go1.27.0 linux/amd64 (go.mod pin), golang.org/toolchain v0.0.1-go1.27.0 via GOTOOLCHAIN, h1:fVts2HjY.
 
-Last completed experiment: amendment 4 committed
-Next step: cut dev F24M3, then M4-M5 and holdout
+Last completed experiment: dev mutants M2-M5
+Next step: holdout H01-H12
 Done: cost map, authority probe and hook timing, GORACE A/B (rejected), coverage maps v1+v2, selector with amendments
 1-3, receipts bound to source, patches/ (both apply cleanly at the pin), t1run and f26q unit tests pass.
 Remaining obligations: dev M3-M5 and 12 frozen holdout mutants (queue4, /home/user/scratch/eval); DF61 historical
