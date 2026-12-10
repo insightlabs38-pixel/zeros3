@@ -89441,7 +89441,7 @@ func (c *authCtx) readPieceSpanVia(p authPiece, lo, n int64, probe bool) ([]byte
 var authPackWindows = os.Getenv("ZEROS3_PACK_WINDOWS") == "1"
 
 // authPrefetch lets served reads prefetch pin pieces (a variable so benchmarks can compare it off).
-var authPrefetch = os.Getenv("ZEROS3_DF70_NOPF") == ""
+var authPrefetch = true
 
 const (
 	authSpanReadMax        = 1 << 20  // longest served range that reads restartable pieces in part
@@ -91161,22 +91161,11 @@ type authObjReader struct {
 	off   int64
 	end   int64
 	whole bool
-	h     hash.Hash // whole reads: the object digest checked at the end
+	h     hash.Hash // whole reads only: the object digest checked at the end
 	want  [32]byte
 	buf   []byte
 	done  bool
-	// async (whole reads with cores to spare): h runs on a goroutine of its own over the pieces already
-	// handed out, so the digest overlaps reconstruction; the mismatch is still reported in place of io.EOF.
-	async bool
-	hq    chan []byte // pieces to hash, in order
-	free  chan []byte // hashed pieces the reader may reuse
-	nbuf  int
-	hdone chan struct{}
 }
-
-// authHashBufs is how many pieces an async whole read may have in flight: the one the caller holds, the
-// one being hashed and one queued.
-const authHashBufs = 3
 
 func (r *authObjReader) next() ([]byte, error) {
 	if r.done {
@@ -91185,7 +91174,6 @@ func (r *authObjReader) next() ([]byte, error) {
 	if r.off > r.end {
 		r.done = true
 		if r.whole {
-			r.stopHash()
 			var got [32]byte
 			copy(got[:], r.h.Sum(nil))
 			if got != r.want {
@@ -91197,9 +91185,6 @@ func (r *authObjReader) next() ([]byte, error) {
 	n := int(min(int64(authReadPiece), r.end-r.off+1))
 	if pf, ok := r.body.(authPrefetcher); ok {
 		pf.prefetch(r.off, min(2*authReadPiece, r.end+1-r.off)) // this step and the next
-	}
-	if r.async {
-		r.buf = r.nextBuf(n)
 	}
 	if cap(r.buf) < n {
 		// n only shrinks after the first piece, so a short range allocates what it returns, not a whole piece.
@@ -91213,52 +91198,13 @@ func (r *authObjReader) next() ([]byte, error) {
 		return nil, err
 	}
 	r.off += int64(n)
-	if r.async {
-		r.hq <- buf // never blocks: at most authHashBufs pieces exist
-	} else if r.whole {
+	if r.whole {
 		r.h.Write(buf)
 	}
 	return buf, nil
 }
 
-// nextBuf returns a piece buffer no piece still to be hashed or held by the caller uses, starting the
-// hasher on first use.
-func (r *authObjReader) nextBuf(n int) []byte {
-	if r.hq == nil {
-		r.hq, r.free, r.hdone = make(chan []byte, authHashBufs), make(chan []byte, authHashBufs), make(chan struct{})
-		go func(h hash.Hash, hq <-chan []byte, free chan<- []byte, done chan<- struct{}) {
-			defer close(done)
-			for b := range hq {
-				h.Write(b)
-				free <- b
-			}
-		}(r.h, r.hq, r.free, r.hdone)
-	}
-	select {
-	case b := <-r.free:
-		return b
-	default:
-	}
-	if r.nbuf < authHashBufs {
-		r.nbuf++
-		return make([]byte, n)
-	}
-	return <-r.free
-}
-
-// stopHash ends the hasher once it has hashed every queued piece.
-func (r *authObjReader) stopHash() {
-	if r.hq != nil {
-		close(r.hq)
-		<-r.hdone
-		r.hq = nil
-	}
-}
-
-func (r *authObjReader) close() {
-	r.stopHash()
-	r.ctx.close()
-}
+func (r *authObjReader) close() { r.ctx.close() }
 
 // authOpenReader serves a manifest's bytes from its committed body record.
 // (nil, nil) means the content has no record. Errors before the first byte let
@@ -91336,8 +91282,7 @@ func (s *Store) authOpenServed(man manifestV1, tag [32]byte, rng byteRange) (obj
 	}
 	rd := &authObjReader{ctx: ctx, body: body, off: rng.start, end: rng.end, whole: whole, want: sha}
 	if whole {
-		rd.h = sha256.New()
-		rd.async = os.Getenv("ZEROS3_DF70_NOASYNC") == "" && (ctx.prefetch || os.Getenv("ZEROS3_DF70_ASYNCALWAYS") != "") && runtime.GOMAXPROCS(0) > 1 && man.TotalLength > authReadPiece
+		rd.h = sha256.New() // a range read has no object digest to check (dot MA45-001)
 	}
 	first, err := rd.next()
 	if err != nil && err != io.EOF {
