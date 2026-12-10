@@ -1,0 +1,4 @@
+# MA738: Checkpoint single-source branch did not justify the extra dispatch
+- Native DF63 with the MA726 comparator in both arms; exact keys and overwritten sizes under a real journal tail, valid clean checkpoints without tail, and replay fallback. Seven alternating triples. No measured allocation change.
+- Clean checkpoint CPU ratios page 1 / 20: Go 0.953 / 0.979; ZeroS3 0.960 / 0.982. None hit the frozen 0.92 target. One mixed ZeroS3 page-20 lane hit 0.914 (7/7) but the short mixed control was 1.051. Not a default candidate. First compile log preserves correction to access the listed object's size through its entry.
+- Existing comparator and independently qualified history collection remain the evidence-backed candidates. End this narrow shape experiment; subsequent work should price decoding and work-list construction instead of dropping merge branches speculatively.
