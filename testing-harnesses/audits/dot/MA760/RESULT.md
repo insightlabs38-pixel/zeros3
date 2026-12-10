@@ -1,0 +1,5 @@
+# MA760: Qualified single-tree raw snapshot read buffer
+- **Base is exact qualified MA754**, independent sibling of MA759, not bare DF63. Reuse one byte buffer only while reading pages of the same snapshot. Still open every file and read at most `metaPageLimit+1` bytes, then perform the identical full SHA and per-tree validation. The buffer is never cached across trees. Decoded data owns its memory.
+- Repeated native MA757 paged-scan allocated bytes 0.854 (27/27), no legacy byte difference, noisy CPU medians; not peak memory or physical I/O. No decoded-page memo in this patch.
+- Six focused amd64 race tests passed including native leaf/branch content retained after clearing read bytes, exact public portable and scan-only descriptors, pinned FB11 golden, mixed compatibility, scratch sweep and graph parity/deletion. Vet, static standalone build, per-kind identity and exact reapplication passed.
+- Apply MA754 first, then this separate patch from its exact expected source. Test selection and direct native ownership test included. Combine with MA759 only by resolving source hunks and retesting, not copying two producer hashes.

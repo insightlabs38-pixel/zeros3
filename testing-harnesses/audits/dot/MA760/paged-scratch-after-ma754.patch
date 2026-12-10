@@ -1,0 +1,34 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -61308,11 +61308,21 @@
+ 		return d, nil, fmt.Errorf("%w: invalid paged snapshot metadata", errSnapshotCorrupt)
+ 	}
+ 	dir := filepath.Join(s.root, snapshotPagesDir)
++	// The walker consumes raw bytes before its next read; decoded metadata owns its data.
++	var pageScratch bytes.Buffer
+ 	rows, _, err := walkMetadataTree(i.root, func(sum [32]byte) ([]byte, error) {
+ 		if notePage != nil {
+ 			notePage(sum)
+ 		}
+-		return readBoundedFile(filepath.Join(dir, hex.EncodeToString(sum[:])), metaPageLimit)
++		path := filepath.Join(dir, hex.EncodeToString(sum[:]))
++		f, e := os.Open(path)
++		if e != nil {
++			return nil, e
++		}
++		defer f.Close()
++		pageScratch.Reset()
++		_, e = pageScratch.ReadFrom(io.LimitReader(f, metaPageLimit+1))
++		return pageScratch.Bytes(), e
+ 	}, func(key []byte, entry *objectEntry) error {
+ 		if uint64(len(d.Entries)) >= i.rows || !validSnapshotUUID(entry.manifestUUID) || entry.seq != 0 {
+ 			return errors.New("invalid snapshot page row")
+@@ -102763,7 +102773,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "55d0eb0ea47f67214a0e89966325879256ec7f8c8abc419a7a84e206af7875fb"
++const rgProducerSource = "96285f5d7bafb67e0f9cbc3b771be832dfaf3f557f3fd32d959044a2d4d2acb2"
+ 
+ // END rgProducerSource
+ 
