@@ -22,7 +22,7 @@ func ma900CPU() int64 {
 	return (u.Utime.Sec+u.Stime.Sec)*1000000 + u.Utime.Usec + u.Stime.Usec
 }
 func TestMA900SignedSQLiteRoster(t *testing.T) {
-	for _, name := range []string{"small_pages_wide","ordinary_wide","small_control"} {
+	for _, name := range []string{"small_pages_wide", "ordinary_wide", "small_control"} {
 		t.Run(name, func(t *testing.T) {
 			data, e := os.ReadFile("../data/" + name + ".db")
 			mustOK(t, e)
@@ -52,15 +52,17 @@ func TestMA900SignedSQLiteRoster(t *testing.T) {
 				}
 			}
 			src.close()
-			if len(plain)==0 {t.Fatal("no ordinary pages")}
-d := sha256.Sum256(data)
+			if len(plain) == 0 {
+				t.Fatal("no ordinary pages")
+			}
+			d := sha256.Sum256(data)
 			mustOK(t, l.s.authPublish(&authRecord{SHA: d, Size: int64(len(data)), Gen: 1, Form: authFormRep, Root: root, Sketch: make([]uint64, 16)}))
 			cr := Credentials{AccessKeyID: "MA900_LOCAL_FIXTURE", SecretAccessKey: "local-generated-fixture-secret-only"}
 			sg := testSigner{accessKey: cr.AccessKeyID, secretKey: cr.SecretAccessKey, region: "us-east-1"}
 			srv := httptest.NewServer(NewServer(l.s, cr, "us-east-1"))
 			defer srv.Close()
 			client := srv.Client()
-			for _, lane := range []string{"small4k","large64k"} {
+			for _, lane := range []string{"small4k", "large64k"} {
 				w := 4096
 				if lane == "large64k" {
 					w = 65536
@@ -111,8 +113,10 @@ d := sha256.Sum256(data)
 						et, ec := time.Since(w0).Microseconds(), ma900CPU()-cpu
 						runtime.ReadMemStats(&b)
 						body := ma900Roster.Load() - bs
-						if l.s.rep.rangeReads.Load()-nr!=16 || (arm==0 && body!=0) || (arm==1&&body!=16){t.Fatalf("range roster calls %d",body)}
-    t.Logf("MA900 name=%s lane=%s r=%d arm=%d pages=%d split=%d ps=%d roster=%d nodes=%d cpu=%d wall=%d B=%d N=%d", name, lane, r, arm, p.pages, len(split), p.pageSize, body,len(p.nodes),ec, et, b.TotalAlloc-a.TotalAlloc, b.Mallocs-a.Mallocs)
+						if l.s.rep.rangeReads.Load()-nr != 16 || (arm == 0 && body != 0) || (arm == 1 && body != 16) {
+							t.Fatalf("range roster calls %d", body)
+						}
+						t.Logf("MA900 name=%s lane=%s r=%d arm=%d pages=%d split=%d ps=%d roster=%d nodes=%d cpu=%d wall=%d B=%d N=%d", name, lane, r, arm, p.pages, len(split), p.pageSize, body, len(p.nodes), ec, et, b.TotalAlloc-a.TotalAlloc, b.Mallocs-a.Mallocs)
 					}
 				}
 			}

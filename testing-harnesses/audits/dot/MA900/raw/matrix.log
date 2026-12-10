@@ -1,0 +1,94 @@
+=== RUN   TestMA900SignedSQLiteRoster
+=== RUN   TestMA900SignedSQLiteRoster/small_pages_wide
+    ma900_test.go:119: MA900 name=small_pages_wide lane=small4k r=0 arm=0 pages=45622 split=35874 ps=512 roster=0 nodes=713 cpu=4646 wall=4040 B=6811608 N=5356
+    ma900_test.go:119: MA900 name=small_pages_wide lane=small4k r=0 arm=1 pages=45622 split=35874 ps=512 roster=16 nodes=713 cpu=4780 wall=4198 B=5872744 N=5327
+    ma900_test.go:119: MA900 name=small_pages_wide lane=small4k r=1 arm=1 pages=45622 split=35874 ps=512 roster=16 nodes=713 cpu=5232 wall=4435 B=5873256 N=5332
+    ma900_test.go:119: MA900 name=small_pages_wide lane=small4k r=1 arm=0 pages=45622 split=35874 ps=512 roster=0 nodes=713 cpu=4498 wall=3835 B=6265960 N=5343
+    ma900_test.go:119: MA900 name=small_pages_wide lane=small4k r=2 arm=0 pages=45622 split=35874 ps=512 roster=0 nodes=713 cpu=4462 wall=3780 B=6265960 N=5343
+    ma900_test.go:119: MA900 name=small_pages_wide lane=small4k r=2 arm=1 pages=45622 split=35874 ps=512 roster=16 nodes=713 cpu=4434 wall=3687 B=5872760 N=5327
+    ma900_test.go:119: MA900 name=small_pages_wide lane=small4k r=3 arm=1 pages=45622 split=35874 ps=512 roster=16 nodes=713 cpu=4256 wall=3660 B=5873528 N=5334
+    ma900_test.go:119: MA900 name=small_pages_wide lane=small4k r=3 arm=0 pages=45622 split=35874 ps=512 roster=0 nodes=713 cpu=4516 wall=3848 B=6266408 N=5347
+    ma900_test.go:119: MA900 name=small_pages_wide lane=small4k r=4 arm=0 pages=45622 split=35874 ps=512 roster=0 nodes=713 cpu=4627 wall=4007 B=6266024 N=5343
+    ma900_test.go:119: MA900 name=small_pages_wide lane=small4k r=4 arm=1 pages=45622 split=35874 ps=512 roster=16 nodes=713 cpu=3211 wall=2889 B=5872760 N=5327
+    ma900_test.go:119: MA900 name=small_pages_wide lane=small4k r=5 arm=1 pages=45622 split=35874 ps=512 roster=16 nodes=713 cpu=2617 wall=2555 B=5872728 N=5327
+    ma900_test.go:119: MA900 name=small_pages_wide lane=small4k r=5 arm=0 pages=45622 split=35874 ps=512 roster=0 nodes=713 cpu=2640 wall=2569 B=6265960 N=5343
+    ma900_test.go:119: MA900 name=small_pages_wide lane=small4k r=6 arm=0 pages=45622 split=35874 ps=512 roster=0 nodes=713 cpu=3734 wall=3363 B=6267864 N=5363
+    ma900_test.go:119: MA900 name=small_pages_wide lane=small4k r=6 arm=1 pages=45622 split=35874 ps=512 roster=16 nodes=713 cpu=3137 wall=2963 B=5873632 N=5331
+    ma900_test.go:119: MA900 name=small_pages_wide lane=large64k r=0 arm=0 pages=45622 split=35874 ps=512 roster=0 nodes=713 cpu=9991 wall=8249 B=13178928 N=19417
+    ma900_test.go:119: MA900 name=small_pages_wide lane=large64k r=0 arm=1 pages=45622 split=35874 ps=512 roster=16 nodes=713 cpu=9521 wall=7814 B=12212656 N=19401
+    ma900_test.go:119: MA900 name=small_pages_wide lane=large64k r=1 arm=1 pages=45622 split=35874 ps=512 roster=16 nodes=713 cpu=6797 wall=6226 B=12212208 N=19397
+    ma900_test.go:119: MA900 name=small_pages_wide lane=large64k r=1 arm=0 pages=45622 split=35874 ps=512 roster=0 nodes=713 cpu=8357 wall=6896 B=12605408 N=19413
+    ma900_test.go:119: MA900 name=small_pages_wide lane=large64k r=2 arm=0 pages=45622 split=35874 ps=512 roster=0 nodes=713 cpu=7210 wall=6684 B=12605360 N=19412
+    ma900_test.go:119: MA900 name=small_pages_wide lane=large64k r=2 arm=1 pages=45622 split=35874 ps=512 roster=16 nodes=713 cpu=8410 wall=6895 B=12213248 N=19406
+    ma900_test.go:119: MA900 name=small_pages_wide lane=large64k r=3 arm=1 pages=45622 split=35874 ps=512 roster=16 nodes=713 cpu=9474 wall=7654 B=12212160 N=19396
+    ma900_test.go:119: MA900 name=small_pages_wide lane=large64k r=3 arm=0 pages=45622 split=35874 ps=512 roster=0 nodes=713 cpu=10600 wall=8959 B=12605424 N=19412
+    ma900_test.go:119: MA900 name=small_pages_wide lane=large64k r=4 arm=0 pages=45622 split=35874 ps=512 roster=0 nodes=713 cpu=10430 wall=8700 B=12605424 N=19412
+    ma900_test.go:119: MA900 name=small_pages_wide lane=large64k r=4 arm=1 pages=45622 split=35874 ps=512 roster=16 nodes=713 cpu=6978 wall=6448 B=12212144 N=19396
+    ma900_test.go:119: MA900 name=small_pages_wide lane=large64k r=5 arm=1 pages=45622 split=35874 ps=512 roster=16 nodes=713 cpu=8786 wall=7266 B=12212176 N=19396
+    ma900_test.go:119: MA900 name=small_pages_wide lane=large64k r=5 arm=0 pages=45622 split=35874 ps=512 roster=0 nodes=713 cpu=9076 wall=7528 B=12605408 N=19412
+    ma900_test.go:119: MA900 name=small_pages_wide lane=large64k r=6 arm=0 pages=45622 split=35874 ps=512 roster=0 nodes=713 cpu=7050 wall=6647 B=12605392 N=19412
+    ma900_test.go:119: MA900 name=small_pages_wide lane=large64k r=6 arm=1 pages=45622 split=35874 ps=512 roster=16 nodes=713 cpu=9252 wall=7625 B=12212176 N=19396
+=== RUN   TestMA900SignedSQLiteRoster/ordinary_wide
+    ma900_test.go:119: MA900 name=ordinary_wide lane=small4k r=0 arm=0 pages=13032 split=0 ps=4096 roster=0 nodes=204 cpu=3441 wall=2917 B=5344496 N=4409
+    ma900_test.go:119: MA900 name=ordinary_wide lane=small4k r=0 arm=1 pages=13032 split=0 ps=4096 roster=16 nodes=204 cpu=5714 wall=3671 B=5240848 N=4400
+    ma900_test.go:119: MA900 name=ordinary_wide lane=small4k r=1 arm=1 pages=13032 split=0 ps=4096 roster=16 nodes=204 cpu=5579 wall=3644 B=5240624 N=4398
+    ma900_test.go:119: MA900 name=ordinary_wide lane=small4k r=1 arm=0 pages=13032 split=0 ps=4096 roster=0 nodes=204 cpu=4526 wall=3814 B=5345936 N=4412
+    ma900_test.go:119: MA900 name=ordinary_wide lane=small4k r=2 arm=0 pages=13032 split=0 ps=4096 roster=0 nodes=204 cpu=3577 wall=2879 B=5344496 N=4409
+    ma900_test.go:119: MA900 name=ordinary_wide lane=small4k r=2 arm=1 pages=13032 split=0 ps=4096 roster=16 nodes=204 cpu=3275 wall=2673 B=5240064 N=4393
+    ma900_test.go:119: MA900 name=ordinary_wide lane=small4k r=3 arm=1 pages=13032 split=0 ps=4096 roster=16 nodes=204 cpu=4434 wall=3136 B=5241056 N=4402
+    ma900_test.go:119: MA900 name=ordinary_wide lane=small4k r=3 arm=0 pages=13032 split=0 ps=4096 roster=0 nodes=204 cpu=4264 wall=3412 B=5344512 N=4409
+    ma900_test.go:119: MA900 name=ordinary_wide lane=small4k r=4 arm=0 pages=13032 split=0 ps=4096 roster=0 nodes=204 cpu=4050 wall=3436 B=5344496 N=4409
+    ma900_test.go:119: MA900 name=ordinary_wide lane=small4k r=4 arm=1 pages=13032 split=0 ps=4096 roster=16 nodes=204 cpu=3740 wall=3264 B=5240048 N=4393
+    ma900_test.go:119: MA900 name=ordinary_wide lane=small4k r=5 arm=1 pages=13032 split=0 ps=4096 roster=16 nodes=204 cpu=3391 wall=2923 B=5240912 N=4394
+    ma900_test.go:119: MA900 name=ordinary_wide lane=small4k r=5 arm=0 pages=13032 split=0 ps=4096 roster=0 nodes=204 cpu=3692 wall=3090 B=5344496 N=4409
+    ma900_test.go:119: MA900 name=ordinary_wide lane=small4k r=6 arm=0 pages=13032 split=0 ps=4096 roster=0 nodes=204 cpu=4410 wall=3692 B=5344496 N=4409
+    ma900_test.go:119: MA900 name=ordinary_wide lane=small4k r=6 arm=1 pages=13032 split=0 ps=4096 roster=16 nodes=204 cpu=3712 wall=3144 B=5240048 N=4393
+    ma900_test.go:119: MA900 name=ordinary_wide lane=large64k r=0 arm=0 pages=13032 split=0 ps=4096 roster=0 nodes=204 cpu=5357 wall=4752 B=9549624 N=6218
+    ma900_test.go:119: MA900 name=ordinary_wide lane=large64k r=0 arm=1 pages=13032 split=0 ps=4096 roster=16 nodes=204 cpu=5209 wall=4632 B=9445144 N=6201
+    ma900_test.go:119: MA900 name=ordinary_wide lane=large64k r=1 arm=1 pages=13032 split=0 ps=4096 roster=16 nodes=204 cpu=5421 wall=4786 B=9445512 N=6204
+    ma900_test.go:119: MA900 name=ordinary_wide lane=large64k r=1 arm=0 pages=13032 split=0 ps=4096 roster=0 nodes=204 cpu=5343 wall=5124 B=9549496 N=6216
+    ma900_test.go:119: MA900 name=ordinary_wide lane=large64k r=2 arm=0 pages=13032 split=0 ps=4096 roster=0 nodes=204 cpu=5272 wall=4596 B=9549496 N=6216
+    ma900_test.go:119: MA900 name=ordinary_wide lane=large64k r=2 arm=1 pages=13032 split=0 ps=4096 roster=16 nodes=204 cpu=5211 wall=4574 B=9445032 N=6200
+    ma900_test.go:119: MA900 name=ordinary_wide lane=large64k r=3 arm=1 pages=13032 split=0 ps=4096 roster=16 nodes=204 cpu=5259 wall=4700 B=9445016 N=6200
+    ma900_test.go:119: MA900 name=ordinary_wide lane=large64k r=3 arm=0 pages=13032 split=0 ps=4096 roster=0 nodes=204 cpu=5128 wall=4511 B=9549480 N=6216
+    ma900_test.go:119: MA900 name=ordinary_wide lane=large64k r=4 arm=0 pages=13032 split=0 ps=4096 roster=0 nodes=204 cpu=5049 wall=4430 B=9549480 N=6216
+    ma900_test.go:119: MA900 name=ordinary_wide lane=large64k r=4 arm=1 pages=13032 split=0 ps=4096 roster=16 nodes=204 cpu=4957 wall=4323 B=9445016 N=6200
+    ma900_test.go:119: MA900 name=ordinary_wide lane=large64k r=5 arm=1 pages=13032 split=0 ps=4096 roster=16 nodes=204 cpu=5005 wall=4393 B=9445032 N=6200
+    ma900_test.go:119: MA900 name=ordinary_wide lane=large64k r=5 arm=0 pages=13032 split=0 ps=4096 roster=0 nodes=204 cpu=6125 wall=5143 B=9549480 N=6216
+    ma900_test.go:119: MA900 name=ordinary_wide lane=large64k r=6 arm=0 pages=13032 split=0 ps=4096 roster=0 nodes=204 cpu=4898 wall=4254 B=9549480 N=6216
+    ma900_test.go:119: MA900 name=ordinary_wide lane=large64k r=6 arm=1 pages=13032 split=0 ps=4096 roster=16 nodes=204 cpu=4702 wall=4136 B=9445016 N=6200
+=== RUN   TestMA900SignedSQLiteRoster/small_control
+    ma900_test.go:119: MA900 name=small_control lane=small4k r=0 arm=0 pages=83 split=0 ps=4096 roster=0 nodes=2 cpu=4188 wall=3207 B=5056872 N=4384
+    ma900_test.go:119: MA900 name=small_control lane=small4k r=0 arm=1 pages=83 split=0 ps=4096 roster=16 nodes=2 cpu=6234 wall=4513 B=5121960 N=4373
+    ma900_test.go:119: MA900 name=small_control lane=small4k r=1 arm=1 pages=83 split=0 ps=4096 roster=16 nodes=2 cpu=5774 wall=3729 B=5056456 N=4371
+    ma900_test.go:119: MA900 name=small_control lane=small4k r=1 arm=0 pages=83 split=0 ps=4096 roster=0 nodes=2 cpu=5673 wall=3899 B=5057624 N=4389
+    ma900_test.go:119: MA900 name=small_control lane=small4k r=2 arm=0 pages=83 split=0 ps=4096 roster=0 nodes=2 cpu=8125 wall=4900 B=5398728 N=4418
+    ma900_test.go:119: MA900 name=small_control lane=small4k r=2 arm=1 pages=83 split=0 ps=4096 roster=16 nodes=2 cpu=5189 wall=3859 B=5091808 N=4392
+    ma900_test.go:119: MA900 name=small_control lane=small4k r=3 arm=1 pages=83 split=0 ps=4096 roster=16 nodes=2 cpu=7103 wall=4754 B=5641704 N=4433
+    ma900_test.go:119: MA900 name=small_control lane=small4k r=3 arm=0 pages=83 split=0 ps=4096 roster=0 nodes=2 cpu=7188 wall=4938 B=5705744 N=4427
+    ma900_test.go:119: MA900 name=small_control lane=small4k r=4 arm=0 pages=83 split=0 ps=4096 roster=0 nodes=2 cpu=5858 wall=4066 B=5366504 N=4418
+    ma900_test.go:119: MA900 name=small_control lane=small4k r=4 arm=1 pages=83 split=0 ps=4096 roster=16 nodes=2 cpu=5760 wall=4022 B=5398040 N=4399
+    ma900_test.go:119: MA900 name=small_control lane=small4k r=5 arm=1 pages=83 split=0 ps=4096 roster=16 nodes=2 cpu=6406 wall=4425 B=5061248 N=4402
+    ma900_test.go:119: MA900 name=small_control lane=small4k r=5 arm=0 pages=83 split=0 ps=4096 roster=0 nodes=2 cpu=6826 wall=4696 B=5097312 N=4437
+    ma900_test.go:119: MA900 name=small_control lane=small4k r=6 arm=0 pages=83 split=0 ps=4096 roster=0 nodes=2 cpu=7022 wall=4889 B=5367824 N=4424
+    ma900_test.go:119: MA900 name=small_control lane=small4k r=6 arm=1 pages=83 split=0 ps=4096 roster=16 nodes=2 cpu=6723 wall=4784 B=5334368 N=4410
+    ma900_test.go:119: MA900 name=small_control lane=large64k r=0 arm=0 pages=83 split=0 ps=4096 roster=0 nodes=2 cpu=13688 wall=9589 B=10428856 N=6296
+    ma900_test.go:119: MA900 name=small_control lane=large64k r=0 arm=1 pages=83 split=0 ps=4096 roster=16 nodes=2 cpu=11849 wall=8044 B=10832136 N=6297
+    ma900_test.go:119: MA900 name=small_control lane=large64k r=1 arm=1 pages=83 split=0 ps=4096 roster=16 nodes=2 cpu=14709 wall=10131 B=10829664 N=6286
+    ma900_test.go:119: MA900 name=small_control lane=large64k r=1 arm=0 pages=83 split=0 ps=4096 roster=0 nodes=2 cpu=11373 wall=7848 B=10189024 N=6284
+    ma900_test.go:119: MA900 name=small_control lane=large64k r=2 arm=0 pages=83 split=0 ps=4096 roster=0 nodes=2 cpu=14232 wall=10068 B=11311120 N=6316
+    ma900_test.go:119: MA900 name=small_control lane=large64k r=2 arm=1 pages=83 split=0 ps=4096 roster=16 nodes=2 cpu=17442 wall=12677 B=10828168 N=6279
+    ma900_test.go:119: MA900 name=small_control lane=large64k r=3 arm=1 pages=83 split=0 ps=4096 roster=16 nodes=2 cpu=12631 wall=8809 B=10801400 N=6295
+    ma900_test.go:119: MA900 name=small_control lane=large64k r=3 arm=0 pages=83 split=0 ps=4096 roster=0 nodes=2 cpu=12212 wall=8443 B=10693864 N=6269
+    ma900_test.go:119: MA900 name=small_control lane=large64k r=4 arm=0 pages=83 split=0 ps=4096 roster=0 nodes=2 cpu=11359 wall=7170 B=9914384 N=6278
+    ma900_test.go:119: MA900 name=small_control lane=large64k r=4 arm=1 pages=83 split=0 ps=4096 roster=16 nodes=2 cpu=12936 wall=8504 B=10764664 N=6276
+    ma900_test.go:119: MA900 name=small_control lane=large64k r=5 arm=1 pages=83 split=0 ps=4096 roster=16 nodes=2 cpu=12977 wall=8953 B=11378704 N=6314
+    ma900_test.go:119: MA900 name=small_control lane=large64k r=5 arm=0 pages=83 split=0 ps=4096 roster=0 nodes=2 cpu=11492 wall=7907 B=10188864 N=6295
+    ma900_test.go:119: MA900 name=small_control lane=large64k r=6 arm=0 pages=83 split=0 ps=4096 roster=0 nodes=2 cpu=12588 wall=8745 B=10255824 N=6310
+    ma900_test.go:119: MA900 name=small_control lane=large64k r=6 arm=1 pages=83 split=0 ps=4096 roster=16 nodes=2 cpu=11439 wall=7846 B=10457800 N=6276
+--- PASS: TestMA900SignedSQLiteRoster (2.53s)
+    --- PASS: TestMA900SignedSQLiteRoster/small_pages_wide (1.34s)
+    --- PASS: TestMA900SignedSQLiteRoster/ordinary_wide (0.80s)
+    --- PASS: TestMA900SignedSQLiteRoster/small_control (0.39s)
+PASS
+ok  	zeros3	2.534s
