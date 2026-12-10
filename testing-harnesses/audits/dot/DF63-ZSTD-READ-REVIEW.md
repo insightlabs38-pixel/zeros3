@@ -4,3 +4,6 @@
 - [MA808](MA808/RESULT.md): selective model admission showed large conditional benefit in normal tar streams, but one crossing control was slower. [MA811](MA811/PLAN.md) repeats it; do not port that factor yet. Reverse entropy-state prefix held.
 - [LR376](LR376/PLAN.md) restart/workspace research, [LR377](LR377/PLAN.md) sparse head geometry, and [LR378](LR378/PLAN.md) exact entropy/sequence reuse. The helper in [MA800](MA800/RESULT.md) has no production caller.
 - Only `audit/dot` was written. These are reviewed, pinned patch files, not deployment or integration with active DF64.
+
+## Patch source identity
+MA806 now carries the verified DF63 source stamp. Do not stack independently stamped patches verbatim: after composing logic, regenerate one stamp on the final source, compare all per-kind fingerprints, and rerun producer identity and the targeted behavior scope. This is required again when moving to a different upstream baseline.
