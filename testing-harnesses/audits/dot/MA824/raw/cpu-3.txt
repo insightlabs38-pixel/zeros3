@@ -1,0 +1,28 @@
+File: screen.test
+Build ID: 4a8ef96c0704f145d402cf6a9ca3d472518c491a
+Type: cpu
+Time: 2026-12-09 22:44:36 EST
+Duration: 395.85ms, Total samples = 560ms (141.47%)
+Showing nodes accounting for 500ms, 89.29% of 560ms total
+Showing top 20 nodes out of 115
+      flat  flat%   sum%        cum   cum%
+     150ms 26.79% 26.79%      150ms 26.79%  runtime.memclrNoHeapPointers
+      50ms  8.93% 35.71%       60ms 10.71%  zeros3.(*repZSmatchModel).advance
+      40ms  7.14% 42.86%       40ms  7.14%  runtime.tgkill
+      40ms  7.14% 50.00%       40ms  7.14%  runtime.typePointers.next
+      30ms  5.36% 55.36%       60ms 10.71%  runtime.scanblock
+      20ms  3.57% 58.93%       20ms  3.57%  crypto/internal/fips140/sha256.blockSHANI
+      20ms  3.57% 62.50%       20ms  3.57%  runtime.heapArenaOf (inline)
+      20ms  3.57% 66.07%       20ms  3.57%  runtime.procyieldAsm
+      20ms  3.57% 69.64%       50ms  8.93%  runtime.tryDeferToSpanScan
+      10ms  1.79% 71.43%       10ms  1.79%  internal/runtime/atomic.(*Uint32).Add
+      10ms  1.79% 73.21%       10ms  1.79%  runtime.(*pageAlloc).find
+      10ms  1.79% 75.00%       10ms  1.79%  runtime.(*pallocBits).summarize
+      10ms  1.79% 76.79%       10ms  1.79%  runtime.(*spanSet).reset
+      10ms  1.79% 78.57%       10ms  1.79%  runtime.findfunc
+      10ms  1.79% 80.36%       10ms  1.79%  runtime.isSystemGoroutine
+      10ms  1.79% 82.14%       10ms  1.79%  runtime.madvise
+      10ms  1.79% 83.93%       10ms  1.79%  runtime.memmove
+      10ms  1.79% 85.71%       60ms 10.71%  runtime.scanObject
+      10ms  1.79% 87.50%       30ms  5.36%  runtime.scanSpan
+      10ms  1.79% 89.29%       10ms  1.79%  runtime.spanClass.sizeclass (inline)

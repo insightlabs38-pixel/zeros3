@@ -1,0 +1,28 @@
+File: screen.test
+Build ID: 4a8ef96c0704f145d402cf6a9ca3d472518c491a
+Type: cpu
+Time: 2026-12-09 22:44:35 EST
+Duration: 344.54ms, Total samples = 440ms (127.71%)
+Showing nodes accounting for 400ms, 90.91% of 440ms total
+Showing top 20 nodes out of 128
+      flat  flat%   sum%        cum   cum%
+     110ms 25.00% 25.00%      110ms 25.00%  zeros3.(*repZSmatchModel).advance
+      50ms 11.36% 36.36%       50ms 11.36%  runtime.memclrNoHeapPointers
+      30ms  6.82% 43.18%       30ms  6.82%  crypto/internal/fips140/sha256.blockSHANI
+      30ms  6.82% 50.00%       30ms  6.82%  runtime.futex
+      20ms  4.55% 54.55%       40ms  9.09%  runtime.tryDeferToSpanScan
+      20ms  4.55% 59.09%       20ms  4.55%  runtime.typePointers.next
+      10ms  2.27% 61.36%       10ms  2.27%  internal/runtime/atomic.(*UnsafePointer).Load
+      10ms  2.27% 63.64%       10ms  2.27%  internal/runtime/syscall/linux.Syscall6
+      10ms  2.27% 65.91%       10ms  2.27%  runtime.(*gcWork).putObjFast (inline)
+      10ms  2.27% 68.18%       10ms  2.27%  runtime.(*spanInlineMarkBits).tryAcquire
+      10ms  2.27% 70.45%       10ms  2.27%  runtime.(*stkframe).getStackMap
+      10ms  2.27% 72.73%       10ms  2.27%  runtime.heapArenaOf (inline)
+      10ms  2.27% 75.00%       10ms  2.27%  runtime.madvise
+      10ms  2.27% 77.27%       10ms  2.27%  runtime.pageIndexOf (inline)
+      10ms  2.27% 79.55%       50ms 11.36%  runtime.scanObject
+      10ms  2.27% 81.82%       30ms  6.82%  runtime.scanSpan
+      10ms  2.27% 84.09%       40ms  9.09%  runtime.scanblock
+      10ms  2.27% 86.36%       10ms  2.27%  runtime.step
+      10ms  2.27% 88.64%       10ms  2.27%  runtime.typePointers.nextFast (inline)
+      10ms  2.27% 90.91%       10ms  2.27%  sort.insertionSort_func

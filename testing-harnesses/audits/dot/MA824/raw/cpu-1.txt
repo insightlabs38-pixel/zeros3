@@ -1,0 +1,28 @@
+File: screen.test
+Build ID: 4a8ef96c0704f145d402cf6a9ca3d472518c491a
+Type: cpu
+Time: 2026-12-09 22:44:34 EST
+Duration: 292.36ms, Total samples = 380ms (129.98%)
+Showing nodes accounting for 320ms, 84.21% of 380ms total
+Showing top 20 nodes out of 139
+      flat  flat%   sum%        cum   cum%
+      40ms 10.53% 10.53%       40ms 10.53%  runtime.memclrNoHeapPointers
+      40ms 10.53% 21.05%       40ms 10.53%  zeros3.(*repZSmatchModel).advance
+      30ms  7.89% 28.95%       30ms  7.89%  runtime.futex
+      20ms  5.26% 34.21%       20ms  5.26%  crypto/internal/fips140/sha256.blockSHANI
+      20ms  5.26% 39.47%       30ms  7.89%  runtime.pcvalue
+      20ms  5.26% 44.74%       20ms  5.26%  zeros3.(*repZSfseTable).initInv
+      20ms  5.26% 50.00%       90ms 23.68%  zeros3.repZSencodeSeqs
+      10ms  2.63% 52.63%       10ms  2.63%  runtime.(*lfstack).pop
+      10ms  2.63% 55.26%       10ms  2.63%  runtime.(*pageAlloc).update
+      10ms  2.63% 57.89%       10ms  2.63%  runtime.findObject
+      10ms  2.63% 60.53%       10ms  2.63%  runtime.madvise
+      10ms  2.63% 63.16%       10ms  2.63%  runtime.releasep
+      10ms  2.63% 65.79%       10ms  2.63%  runtime.scanObjectsSmall
+      10ms  2.63% 68.42%       10ms  2.63%  runtime.step
+      10ms  2.63% 71.05%       10ms  2.63%  runtime.tryDeferToSpanScan
+      10ms  2.63% 73.68%       10ms  2.63%  runtime.typePointers.next
+      10ms  2.63% 76.32%       10ms  2.63%  sort.partialInsertionSort_func
+      10ms  2.63% 78.95%       10ms  2.63%  sort.partition_func
+      10ms  2.63% 81.58%       10ms  2.63%  sync.(*Pool).Get
+      10ms  2.63% 84.21%       30ms  7.89%  zeros3.(*repZSfseTable).prev

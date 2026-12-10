@@ -1,0 +1,28 @@
+File: screen.test
+Build ID: 4a8ef96c0704f145d402cf6a9ca3d472518c491a
+Type: cpu
+Time: 2026-12-09 22:44:33 EST
+Duration: 375.40ms, Total samples = 480ms (127.86%)
+Showing nodes accounting for 480ms, 100% of 480ms total
+Showing top 20 nodes out of 101
+      flat  flat%   sum%        cum   cum%
+     110ms 22.92% 22.92%      110ms 22.92%  runtime.memclrNoHeapPointers
+      60ms 12.50% 35.42%       60ms 12.50%  crypto/internal/fips140/sha256.blockSHANI
+      60ms 12.50% 47.92%       60ms 12.50%  zeros3.(*repZSmatchModel).advance
+      50ms 10.42% 58.33%       70ms 14.58%  runtime.scanblock
+      20ms  4.17% 62.50%       20ms  4.17%  runtime.findObject
+      20ms  4.17% 66.67%       20ms  4.17%  runtime.memmove
+      20ms  4.17% 70.83%       20ms  4.17%  runtime.procyieldAsm
+      20ms  4.17% 75.00%       40ms  8.33%  runtime.scanObject
+      20ms  4.17% 79.17%       30ms  6.25%  runtime.tryDeferToSpanScan
+      10ms  2.08% 81.25%       10ms  2.08%  internal/runtime/gc/scan.scanSpanPackedAVX512
+      10ms  2.08% 83.33%       10ms  2.08%  runtime.(*moduledata).textAddr
+      10ms  2.08% 85.42%       10ms  2.08%  runtime.(*spanSet).reset
+      10ms  2.08% 87.50%       10ms  2.08%  runtime.futex
+      10ms  2.08% 89.58%       10ms  2.08%  runtime.madvise
+      10ms  2.08% 91.67%       10ms  2.08%  runtime.spanClass.sizeclass (inline)
+      10ms  2.08% 93.75%       10ms  2.08%  runtime.typePointers.next
+      10ms  2.08% 95.83%       80ms 16.67%  zeros3.(*repZSmatchModel).decode
+      10ms  2.08% 97.92%       10ms  2.08%  zeros3.(*repZSmatchModel).decodeOne.func1
+      10ms  2.08%   100%       10ms  2.08%  zeros3.(*repZSrevWriter).write
+         0     0%   100%       60ms 12.50%  crypto/internal/fips140/sha256.(*Digest).Write
