@@ -1,0 +1,24 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -113322,6 +113322,21 @@
+ 		}
+ 		h := dwDcore_rollInit(b[:w])
+ 		owned := min(int64(chunk), size-w+1-start)
++		if len(b) >= 256 {
++			c := b[0]
++			if c == b[1] && c == b[63] && c == b[len(b)/2] && c == b[len(b)-1] && bytes.Count(b, b[:1]) == len(b) {
++				// Each of these windows has the same full hash. After Slots
++				// attempts at its home/tag, the insert-only probe cannot admit it
++				// again; a full probe range or exhausted tag limit never reopens.
++				if x.sampled(h) {
++					for i := range min(owned, int64(p.Slots)) {
++						a.h = append(a.h, h)
++						a.pos = append(a.pos, uint32(i))
++					}
++				}
++				return nil
++			}
++		}
+ 		for i := int64(0); i < owned; i++ {
+ 			if x.sampled(h) {
+ 				a.h = append(a.h, h)

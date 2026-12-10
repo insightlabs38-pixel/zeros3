@@ -1,0 +1,11 @@
+=== RUN   TestMA1050Exact
+--- PASS: TestMA1050Exact (2.49s)
+=== RUN   TestMA1050SparseRecord
+--- PASS: TestMA1050SparseRecord (0.60s)
+=== RUN   TestAuthorityWindowedDelta
+    zeros3_authority_test.go:3425: windowed=3 cdc=9439443 final=3447866 (0.365x)
+--- PASS: TestAuthorityWindowedDelta (0.94s)
+=== RUN   TestDF42WindowedShared
+--- PASS: TestDF42WindowedShared (5.84s)
+PASS
+ok  	zeros3	9.890s
