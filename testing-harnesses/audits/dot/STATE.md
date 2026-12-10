@@ -45,3 +45,5 @@
 - MA829 native transport dropped during its first producer run; no output/stamp was complete and the execution lock was free. Preserved the partial receipt and restarted only that unfinished stage. Regeneration has passed on the resumed run; strict tests and builds pending. [MA831](MA831/PLAN.md) legal skippable-frame cost check queued after the Git profiling stage. No product branch writes.
 
 - [MA829](MA829/RESULT.md) restarted its previously interrupted producer regeneration, then passed native Git pack/index, exact consumed zlib scope, concurrency, producer identity and both builds. [Git summary](DF63-GIT-PACK-REVIEW.md) links the standalone patch. MA830 exact-source profiling and MA831 legal skip-heavy tests continue serially.
+
+- [MA833](MA833/RESULT.md) / [MA834](MA834/RESULT.md) qualified bounded Git OFS scratch and confirmed 20–24% less native construction CPU and 54–55% less allocation. [MA836](MA836/RESULT.md) screened precise REF promotion and [MA838](MA838/RESULT.md) qualified it. MA839 exact native replay and [LR381](LR381/PLAN.md) source locality continue. [MA835](MA835/RESULT.md) and [MA837](MA837/RESULT.md) held. Audit branch only.

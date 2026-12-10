@@ -1,0 +1,55 @@
+=== RUN   TestMA833GitLeafPackIDAndPayloadParity
+=== RUN   TestMA833GitLeafPackIDAndPayloadParity/git
+=== RUN   TestMA833GitLeafPackIDAndPayloadParity/libarchive
+--- PASS: TestMA833GitLeafPackIDAndPayloadParity (1.67s)
+    --- PASS: TestMA833GitLeafPackIDAndPayloadParity/git (1.10s)
+    --- PASS: TestMA833GitLeafPackIDAndPayloadParity/libarchive (0.56s)
+=== RUN   TestMA833ApplyIntoKeepsEmptySemantics
+--- PASS: TestMA833ApplyIntoKeepsEmptySemantics (0.00s)
+=== RUN   TestMA838GitMixedOwnership
+--- PASS: TestMA838GitMixedOwnership (0.09s)
+=== RUN   TestDF45ProducerIdentity
+    zeros3_df45_test.go:152: C: 119 declarations, digest 1335fb93cf220231, escapes []
+    zeros3_df45_test.go:152: K: 3473 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: S: 149 declarations, digest 98a6beacf36dad0c, escapes []
+    zeros3_df45_test.go:152: E: 149 declarations, digest 36e5ee5968fb8406, escapes []
+    zeros3_df45_test.go:152: D: 149 declarations, digest 36e5ee5968fb8406, escapes []
+    zeros3_df45_test.go:152: F: 4001 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: R: 63 declarations, digest 2a0e74e62ceb332e, escapes []
+    zeros3_df45_test.go:152: O: 531 declarations, digest 8e66bc57519eeb77, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:152: N: 3497 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: L: 3473 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: P: 532 declarations, digest 8e66bc57519eeb77, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+--- PASS: TestDF45ProducerIdentity (24.72s)
+=== RUN   TestRepGitProductionPackAndIdx
+=== RUN   TestRepGitProductionPackAndIdx/sha1-v1.pack
+=== RUN   TestRepGitProductionPackAndIdx/sha1-pack-v3
+=== RUN   TestRepGitProductionPackAndIdx/sha1-ofs.pack
+=== RUN   TestRepGitProductionPackAndIdx/sha1-ref.pack
+=== RUN   TestRepGitProductionPackAndIdx/sha256-v1.pack
+=== RUN   TestRepGitProductionPackAndIdx/sha256-pack-v3
+=== RUN   TestRepGitProductionPackAndIdx/sha256-ofs.pack
+=== RUN   TestRepGitProductionPackAndIdx/sha256-ref.pack
+=== RUN   TestRepGitProductionPackAndIdx/sha1-v1.idx
+=== RUN   TestRepGitProductionPackAndIdx/sha1-ofs.idx
+=== RUN   TestRepGitProductionPackAndIdx/sha1-ref.idx
+=== RUN   TestRepGitProductionPackAndIdx/sha256-v1.idx
+=== RUN   TestRepGitProductionPackAndIdx/sha256-ofs.idx
+=== RUN   TestRepGitProductionPackAndIdx/sha256-ref.idx
+--- PASS: TestRepGitProductionPackAndIdx (0.56s)
+    --- PASS: TestRepGitProductionPackAndIdx/sha1-v1.pack (0.06s)
+    --- PASS: TestRepGitProductionPackAndIdx/sha1-pack-v3 (0.05s)
+    --- PASS: TestRepGitProductionPackAndIdx/sha1-ofs.pack (0.05s)
+    --- PASS: TestRepGitProductionPackAndIdx/sha1-ref.pack (0.05s)
+    --- PASS: TestRepGitProductionPackAndIdx/sha256-v1.pack (0.06s)
+    --- PASS: TestRepGitProductionPackAndIdx/sha256-pack-v3 (0.06s)
+    --- PASS: TestRepGitProductionPackAndIdx/sha256-ofs.pack (0.05s)
+    --- PASS: TestRepGitProductionPackAndIdx/sha256-ref.pack (0.05s)
+    --- PASS: TestRepGitProductionPackAndIdx/sha1-v1.idx (0.01s)
+    --- PASS: TestRepGitProductionPackAndIdx/sha1-ofs.idx (0.02s)
+    --- PASS: TestRepGitProductionPackAndIdx/sha1-ref.idx (0.03s)
+    --- PASS: TestRepGitProductionPackAndIdx/sha256-v1.idx (0.01s)
+    --- PASS: TestRepGitProductionPackAndIdx/sha256-ofs.idx (0.02s)
+    --- PASS: TestRepGitProductionPackAndIdx/sha256-ref.idx (0.02s)
+PASS
+ok  	zeros3	28.107s

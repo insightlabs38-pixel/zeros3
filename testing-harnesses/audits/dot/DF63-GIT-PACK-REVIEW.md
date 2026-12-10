@@ -7,3 +7,5 @@
 - [MA832](MA832/RESULT.md) found a second, OFS-specific memory improvement after inflater reuse. [MA833](MA833/RESULT.md) includes the qualified bounded patch; no REF-general or additive lifetime claims.
 
 - [MA834 native build proof](MA834/RESULT.md): OFS construction uses 20–24% less CPU and 54–55% fewer allocated bytes, with exact output and rep IDs. REF remains near parity.
+
+- [MA838](MA838/RESULT.md) qualified exact REF payload promotion. [MA836](MA836/RESULT.md) shows resolver-only gains; [MA835](MA835/RESULT.md) and [MA837](MA837/RESULT.md) preserve held alternatives. [LR381](LR381/PLAN.md) follows independent source locality.
