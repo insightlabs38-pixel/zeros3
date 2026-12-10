@@ -1,0 +1,2 @@
+# LR392: the amount and timing of rewrite work matter
+[MA882](../MA882/RESULT.md) followed the actual native partial-recompression path on the wider SST files: archive-selected jq and nginx did not beat cold CDC after the first two one-pack passes. Both did after the third, once the relevant live raw records were recoded, and the eventual gain shrank after expiry. This is a benchmark of physical allocated bytes after each explicit rewrite, not [DisCoGC's](PLAN.md) discard result or a proposal to modify immutable-file lifetime rules.

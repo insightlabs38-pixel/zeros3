@@ -1,0 +1,79 @@
+=== RUN   TestMA882BoundedRepackPayback
+=== RUN   TestMA882BoundedRepackPayback/jq/16384/cdc
+    ma882_test.go:89: MA882 family=jq block=16384 mode=cdc phase=baseline n=3 input=3588395 files=10 apparent=3600699 ext4=3629056 chunk=3592395 authority=0 raw=53 compressed=0 packed_live=3591037 packed_dead=0
+    ma882_test.go:89: MA882 family=jq block=16384 mode=cdc phase=full n=3 input=3588395 files=10 apparent=3600699 ext4=3629056 chunk=3592395 authority=0 raw=53 compressed=0 packed_live=3591037 packed_dead=0
+    ma882_test.go:110: MA882 budget family=jq mode=cdc pass=1 selected=1 rewritten=1 kept=0 wrote=642877 deleted=714396 cumulative_write=642877 ext4=3555328
+    ma882_test.go:110: MA882 budget family=jq mode=cdc pass=2 selected=1 rewritten=1 kept=0 wrote=1341720 deleted=1561773 cumulative_write=1984597 ext4=3334144
+    ma882_test.go:110: MA882 budget family=jq mode=cdc pass=3 selected=1 rewritten=1 kept=0 wrote=1117041 deleted=1318916 cumulative_write=3101638 ext4=3129344
+    ma882_test.go:110: MA882 budget family=jq mode=cdc pass=4 selected=0 rewritten=0 kept=0 wrote=0 deleted=0 cumulative_write=3101638 ext4=3129344
+    ma882_test.go:89: MA882 family=jq block=16384 mode=cdc phase=bounded n=3 input=3588395 files=10 apparent=3107252 ext4=3129344 chunk=3098948 authority=0 raw=12 compressed=41 packed_live=3097590 packed_dead=0
+    ma882_test.go:122: MA882 recompress family=jq mode=cdc selected=3 rewritten=3 kept=0
+    ma882_test.go:89: MA882 family=jq block=16384 mode=cdc phase=cold n=3 input=3588395 files=8 apparent=3107092 ext4=3129344 chunk=3098788 authority=0 raw=12 compressed=41 packed_live=3097590 packed_dead=0
+    ma882_test.go:89: MA882 family=jq block=16384 mode=cdc phase=latest-cold n=1 input=1560197 files=8 apparent=1349491 ext4=1368064 chunk=1341772 authority=0 raw=6 compressed=16 packed_live=1341181 packed_dead=0
+=== RUN   TestMA882BoundedRepackPayback/jq/16384/future-price
+    ma882_test.go:89: MA882 family=jq block=16384 mode=future-price phase=baseline n=3 input=3588395 files=10 apparent=3600700 ext4=3629056 chunk=3592395 authority=0 raw=53 compressed=0 packed_live=3591038 packed_dead=0
+    ma882_test.go:94: MA882 policy family=jq block=16384 mode=future-price model=recompressed admitted=3 candidates=3 cdc=3100036 added=2907173
+    ma882_test.go:89: MA882 family=jq block=16384 mode=future-price phase=full n=3 input=3588395 files=14 apparent=8071756 ext4=8110080 chunk=8062548 authority=3 raw=1867 compressed=0 packed_live=7937759 packed_dead=0
+    ma882_test.go:110: MA882 budget family=jq mode=future-price pass=1 selected=1 rewritten=1 kept=0 wrote=1053492 deleted=3062251 cumulative_write=1053492 ext4=6103040
+    ma882_test.go:110: MA882 budget family=jq mode=future-price pass=2 selected=1 rewritten=1 kept=0 wrote=588832 deleted=1618737 cumulative_write=1642324 ext4=5070848
+    ma882_test.go:110: MA882 budget family=jq mode=future-price pass=3 selected=1 rewritten=1 kept=0 wrote=1161126 deleted=3381324 cumulative_write=2803450 ext4=2850816
+    ma882_test.go:110: MA882 budget family=jq mode=future-price pass=4 selected=0 rewritten=0 kept=0 wrote=0 deleted=0 cumulative_write=2803450 ext4=2850816
+    ma882_test.go:89: MA882 family=jq block=16384 mode=future-price phase=bounded n=3 input=3588395 files=14 apparent=2812915 ext4=2850816 chunk=2803686 authority=3 raw=3 compressed=1864 packed_live=2613081 packed_dead=0
+    ma882_test.go:122: MA882 recompress family=jq mode=future-price selected=2 rewritten=2 kept=0
+    ma882_test.go:89: MA882 family=jq block=16384 mode=future-price phase=cold n=3 input=3588395 files=13 apparent=2812835 ext4=2850816 chunk=2803606 authority=3 raw=3 compressed=1864 packed_live=2613081 packed_dead=0
+    ma882_test.go:89: MA882 family=jq block=16384 mode=future-price phase=latest-cold n=1 input=1560197 files=10 apparent=1257951 ext4=1282048 chunk=1249895 authority=1 raw=0 compressed=832 packed_live=1161236 packed_dead=0
+=== RUN   TestMA882BoundedRepackPayback/nginx/16384/cdc
+    ma882_test.go:89: MA882 family=nginx block=16384 mode=cdc phase=baseline n=3 input=7953840 files=11 apparent=7924613 ext4=7950336 chunk=7914124 authority=0 raw=112 compressed=0 packed_live=7910834 packed_dead=0
+    ma882_test.go:89: MA882 family=nginx block=16384 mode=cdc phase=full n=3 input=7953840 files=11 apparent=7924613 ext4=7950336 chunk=7914124 authority=0 raw=112 compressed=0 packed_live=7910834 packed_dead=0
+    ma882_test.go:110: MA882 budget family=nginx mode=cdc pass=1 selected=1 rewritten=1 kept=0 wrote=2194872 deleted=2599497 cumulative_write=2194872 ext4=7544832
+    ma882_test.go:110: MA882 budget family=nginx mode=cdc pass=2 selected=1 rewritten=1 kept=0 wrote=2337282 deleted=2715049 cumulative_write=4532154 ext4=7168000
+    ma882_test.go:110: MA882 budget family=nginx mode=cdc pass=3 selected=1 rewritten=1 kept=0 wrote=2232978 deleted=2599342 cumulative_write=6765132 ext4=6803456
+    ma882_test.go:110: MA882 budget family=nginx mode=cdc pass=4 selected=0 rewritten=0 kept=0 wrote=0 deleted=0 cumulative_write=6765132 ext4=6803456
+    ma882_test.go:89: MA882 family=nginx block=16384 mode=cdc phase=bounded n=3 input=7953840 files=11 apparent=6775857 ext4=6803456 chunk=6765368 authority=0 raw=11 compressed=101 packed_live=6762078 packed_dead=0
+    ma882_test.go:122: MA882 recompress family=nginx mode=cdc selected=4 rewritten=4 kept=0
+    ma882_test.go:89: MA882 family=nginx block=16384 mode=cdc phase=cold n=3 input=7953840 files=8 apparent=6775617 ext4=6795264 chunk=6765128 authority=0 raw=11 compressed=101 packed_live=6762078 packed_dead=0
+    ma882_test.go:89: MA882 family=nginx block=16384 mode=cdc phase=latest-cold n=1 input=2712453 files=8 apparent=2345650 ext4=2367488 chunk=2337334 authority=0 raw=7 compressed=30 packed_live=2336262 packed_dead=0
+=== RUN   TestMA882BoundedRepackPayback/nginx/16384/future-price
+    ma882_test.go:89: MA882 family=nginx block=16384 mode=future-price phase=baseline n=3 input=7953840 files=11 apparent=7924613 ext4=7950336 chunk=7914124 authority=0 raw=112 compressed=0 packed_live=7910835 packed_dead=0
+    ma882_test.go:94: MA882 policy family=nginx block=16384 mode=future-price model=recompressed admitted=3 candidates=3 cdc=6768028 added=4797316
+    ma882_test.go:89: MA882 family=nginx block=16384 mode=future-price phase=full n=3 input=7953840 files=14 apparent=16310211 ext4=16351232 chunk=16298813 authority=3 raw=3667 compressed=0 packed_live=16053784 packed_dead=0
+    ma882_test.go:110: MA882 budget family=nginx mode=future-price pass=1 selected=1 rewritten=1 kept=0 wrote=1070720 deleted=3794512 cumulative_write=1070720 ext4=13627392
+    ma882_test.go:110: MA882 budget family=nginx mode=future-price pass=2 selected=1 rewritten=1 kept=0 wrote=2152410 deleted=8225295 cumulative_write=3223130 ext4=7553024
+    ma882_test.go:110: MA882 budget family=nginx mode=future-price pass=3 selected=1 rewritten=1 kept=0 wrote=1187367 deleted=4278770 cumulative_write=4410497 ext4=4460544
+    ma882_test.go:110: MA882 budget family=nginx mode=future-price pass=4 selected=0 rewritten=0 kept=0 wrote=0 deleted=0 cumulative_write=4410497 ext4=4460544
+    ma882_test.go:89: MA882 family=nginx block=16384 mode=future-price phase=bounded n=3 input=7953840 files=14 apparent=4422152 ext4=4460544 chunk=4410733 authority=3 raw=0 compressed=3667 packed_live=4066980 packed_dead=0
+    ma882_test.go:122: MA882 recompress family=nginx mode=future-price selected=1 rewritten=0 kept=1
+    ma882_test.go:89: MA882 family=nginx block=16384 mode=future-price phase=cold n=3 input=7953840 files=14 apparent=4422152 ext4=4460544 chunk=4410733 authority=3 raw=0 compressed=3667 packed_live=4066980 packed_dead=0
+    ma882_test.go:89: MA882 family=nginx block=16384 mode=future-price phase=latest-cold n=1 input=2712453 files=10 apparent=2281832 ext4=2306048 chunk=2273177 authority=1 raw=0 compressed=2016 packed_live=2071638 packed_dead=0
+=== RUN   TestMA882BoundedRepackPayback/curl/16384/cdc
+    ma882_test.go:89: MA882 family=curl block=16384 mode=cdc phase=baseline n=3 input=20408219 files=11 apparent=20445162 ext4=20467712 chunk=20428347 authority=0 raw=289 compressed=0 packed_live=20419357 packed_dead=0
+    ma882_test.go:89: MA882 family=curl block=16384 mode=cdc phase=full n=3 input=20408219 files=11 apparent=20445162 ext4=20467712 chunk=20428347 authority=0 raw=289 compressed=0 packed_live=20419357 packed_dead=0
+    ma882_test.go:110: MA882 budget family=curl mode=cdc pass=1 selected=1 rewritten=1 kept=0 wrote=5690380 deleted=6883455 cumulative_write=5690380 ext4=19275776
+    ma882_test.go:110: MA882 budget family=curl mode=cdc pass=2 selected=1 rewritten=1 kept=0 wrote=5622193 deleted=6815255 cumulative_write=11312573 ext4=18083840
+    ma882_test.go:110: MA882 budget family=curl mode=cdc pass=3 selected=1 rewritten=1 kept=0 wrote=5532481 deleted=6729401 cumulative_write=16845054 ext4=16887808
+    ma882_test.go:110: MA882 budget family=curl mode=cdc pass=4 selected=0 rewritten=0 kept=0 wrote=0 deleted=0 cumulative_write=16845054 ext4=16887808
+    ma882_test.go:89: MA882 family=curl block=16384 mode=cdc phase=bounded n=3 input=20408219 files=11 apparent=16862105 ext4=16887808 chunk=16845290 authority=0 raw=30 compressed=259 packed_live=16836300 packed_dead=0
+    ma882_test.go:122: MA882 recompress family=curl mode=cdc selected=4 rewritten=4 kept=0
+    ma882_test.go:89: MA882 family=curl block=16384 mode=cdc phase=cold n=3 input=20408219 files=8 apparent=16861865 ext4=16883712 chunk=16845050 authority=0 raw=30 compressed=259 packed_live=16836300 packed_dead=0
+    ma882_test.go:89: MA882 family=curl block=16384 mode=cdc phase=latest-cold n=1 input=6808987 files=8 apparent=5632484 ext4=5652480 chunk=5622245 authority=0 raw=7 compressed=84 packed_live=5619446 packed_dead=0
+=== RUN   TestMA882BoundedRepackPayback/curl/16384/future-price
+    ma882_test.go:89: MA882 family=curl block=16384 mode=future-price phase=baseline n=3 input=20408219 files=11 apparent=20445164 ext4=20467712 chunk=20428347 authority=0 raw=289 compressed=0 packed_live=20419358 packed_dead=0
+    ma882_test.go:94: MA882 policy family=curl block=16384 mode=future-price model=recompressed admitted=0 candidates=3 cdc=16852906 added=0
+    ma882_test.go:89: MA882 family=curl block=16384 mode=future-price phase=full n=3 input=20408219 files=11 apparent=20445164 ext4=20467712 chunk=20428347 authority=0 raw=289 compressed=0 packed_live=20419358 packed_dead=0
+    ma882_test.go:110: MA882 budget family=curl mode=future-price pass=1 selected=1 rewritten=1 kept=0 wrote=5690380 deleted=6883455 cumulative_write=5690380 ext4=19275776
+    ma882_test.go:110: MA882 budget family=curl mode=future-price pass=2 selected=1 rewritten=1 kept=0 wrote=5622193 deleted=6815255 cumulative_write=11312573 ext4=18083840
+    ma882_test.go:110: MA882 budget family=curl mode=future-price pass=3 selected=1 rewritten=1 kept=0 wrote=5532481 deleted=6729401 cumulative_write=16845054 ext4=16887808
+    ma882_test.go:110: MA882 budget family=curl mode=future-price pass=4 selected=0 rewritten=0 kept=0 wrote=0 deleted=0 cumulative_write=16845054 ext4=16887808
+    ma882_test.go:89: MA882 family=curl block=16384 mode=future-price phase=bounded n=3 input=20408219 files=11 apparent=16862107 ext4=16887808 chunk=16845290 authority=0 raw=30 compressed=259 packed_live=16836301 packed_dead=0
+    ma882_test.go:122: MA882 recompress family=curl mode=future-price selected=4 rewritten=4 kept=0
+    ma882_test.go:89: MA882 family=curl block=16384 mode=future-price phase=cold n=3 input=20408219 files=8 apparent=16861867 ext4=16883712 chunk=16845050 authority=0 raw=30 compressed=259 packed_live=16836301 packed_dead=0
+    ma882_test.go:89: MA882 family=curl block=16384 mode=future-price phase=latest-cold n=1 input=6808987 files=8 apparent=5632484 ext4=5652480 chunk=5622245 authority=0 raw=7 compressed=84 packed_live=5619446 packed_dead=0
+--- PASS: TestMA882BoundedRepackPayback (19.53s)
+    --- PASS: TestMA882BoundedRepackPayback/jq/16384/cdc (0.71s)
+    --- PASS: TestMA882BoundedRepackPayback/jq/16384/future-price (2.92s)
+    --- PASS: TestMA882BoundedRepackPayback/nginx/16384/cdc (1.76s)
+    --- PASS: TestMA882BoundedRepackPayback/nginx/16384/future-price (5.49s)
+    --- PASS: TestMA882BoundedRepackPayback/curl/16384/cdc (2.61s)
+    --- PASS: TestMA882BoundedRepackPayback/curl/16384/future-price (6.03s)
+PASS
+ok  	zeros3	19.541s
