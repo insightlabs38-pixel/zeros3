@@ -1,0 +1,3 @@
+# MA1024: cache already-validated DEFLATE translation member sizes
+
+The parsed plan is already cached by immutable representation id, but each range rebuilds and revalidates the complete digest→size map. Compare stock with caching that exact map, or a compact sorted exact row array that validates duplicate sizes and roles on build. Preserve scope of deep verification, actual source/program reads and work limits. Charge retained extra metadata rather than calling intermediate allocation a free win. Benchmark genuine signed jq/nginx release translation with fresh and warm metadata, short/wide controls, whole verification and A/A. No wire format or production policy change.

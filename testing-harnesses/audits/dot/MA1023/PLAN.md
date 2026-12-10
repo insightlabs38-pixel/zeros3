@@ -1,0 +1,3 @@
+# MA1023: detached DEFLATE cohort compiler scratch reuse
+
+Separate three resource mechanisms: (1) stack scratch for bounded cell-key varints; (2) reuse a cell's temporary coded-output buffer after the page has copied it; (4) reuse temporary correction encodings after the packet copies them. No change to cell digest, page/index, token choice, source closure, correction contents, format or pricing. Use real three-release jq and nginx cohorts and a controlled three-reencode fixture; A/A plus combined. Check ordered candidate frames, staged record bytes, and native full/partial output for every selected candidate. This is detached native candidate preparation, not end-to-end replication or storage.

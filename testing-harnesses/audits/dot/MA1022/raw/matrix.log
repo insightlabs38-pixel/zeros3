@@ -1,0 +1,82 @@
+=== RUN   TestMA1022TranslationCatalog
+=== RUN   TestMA1022TranslationCatalog/jq
+    ma1022_test.go:99: MA1022 fixture=jq round=0 arm=0 cpu=283708 wall=234401 B=136794736 N=20008 keys=203424 placed=47 work=1778867
+    ma1022_test.go:99: MA1022 fixture=jq round=0 arm=1 cpu=945015 wall=855766 B=137729048 N=19605 keys=193501 placed=47 work=1778867
+    ma1022_test.go:99: MA1022 fixture=jq round=0 arm=2 cpu=235552 wall=197366 B=136680456 N=19603 keys=203424 placed=47 work=1778867
+    ma1022_test.go:99: MA1022 fixture=jq round=0 arm=4 cpu=203880 wall=187692 B=137735416 N=19594 keys=203424 placed=47 work=1778867
+    ma1022_test.go:99: MA1022 fixture=jq round=0 arm=7 cpu=248862 wall=208997 B=137708184 N=19582 keys=193501 placed=47 work=1778867
+    ma1022_test.go:99: MA1022 fixture=jq round=0 arm=8 cpu=245729 wall=206263 B=136680456 N=19603 keys=203424 placed=47 work=1778867
+    ma1022_test.go:99: MA1022 fixture=jq round=1 arm=1 cpu=228061 wall=200837 B=137729032 N=19604 keys=193501 placed=47 work=1778867
+    ma1022_test.go:99: MA1022 fixture=jq round=1 arm=2 cpu=259060 wall=225881 B=136913368 N=19664 keys=203424 placed=47 work=1778867
+    ma1022_test.go:99: MA1022 fixture=jq round=1 arm=4 cpu=679440 wall=649728 B=137759448 N=19623 keys=203424 placed=47 work=1778867
+    ma1022_test.go:99: MA1022 fixture=jq round=1 arm=7 cpu=289316 wall=245313 B=138784040 N=19595 keys=193501 placed=47 work=1778867
+    ma1022_test.go:99: MA1022 fixture=jq round=1 arm=8 cpu=233597 wall=198814 B=136680440 N=19603 keys=203424 placed=47 work=1778867
+    ma1022_test.go:99: MA1022 fixture=jq round=1 arm=0 cpu=236519 wall=201093 B=137756008 N=19614 keys=203424 placed=47 work=1778867
+    ma1022_test.go:99: MA1022 fixture=jq round=2 arm=2 cpu=204412 wall=185948 B=137795880 N=19665 keys=203424 placed=47 work=1778867
+    ma1022_test.go:99: MA1022 fixture=jq round=2 arm=4 cpu=193622 wall=175897 B=136659640 N=19581 keys=203424 placed=47 work=1778867
+    ma1022_test.go:99: MA1022 fixture=jq round=2 arm=7 cpu=243400 wall=205654 B=137861096 N=19640 keys=193501 placed=47 work=1778867
+    ma1022_test.go:99: MA1022 fixture=jq round=2 arm=8 cpu=236928 wall=200131 B=137819464 N=19662 keys=203424 placed=47 work=1778867
+    ma1022_test.go:99: MA1022 fixture=jq round=2 arm=0 cpu=952197 wall=822547 B=136720056 N=19652 keys=203424 placed=47 work=1778867
+    ma1022_test.go:99: MA1022 fixture=jq round=2 arm=1 cpu=254033 wall=218889 B=137728760 N=19602 keys=193501 placed=47 work=1778867
+    ma1022_test.go:99: MA1022 fixture=jq round=3 arm=4 cpu=244624 wall=217847 B=137863144 N=19648 keys=203424 placed=47 work=1778867
+    ma1022_test.go:99: MA1022 fixture=jq round=3 arm=7 cpu=253661 wall=223693 B=137861096 N=19640 keys=193501 placed=47 work=1778867
+    ma1022_test.go:99: MA1022 fixture=jq round=3 arm=8 cpu=191213 wall=173980 B=136680696 N=19605 keys=203424 placed=47 work=1778867
+    ma1022_test.go:99: MA1022 fixture=jq round=3 arm=0 cpu=242334 wall=200972 B=137917960 N=19707 keys=203424 placed=47 work=1778867
+    ma1022_test.go:99: MA1022 fixture=jq round=3 arm=1 cpu=199266 wall=183992 B=137729128 N=19605 keys=193501 placed=47 work=1778867
+    ma1022_test.go:99: MA1022 fixture=jq round=3 arm=2 cpu=810598 wall=770244 B=137863432 N=19664 keys=203424 placed=47 work=1778867
+=== RUN   TestMA1022TranslationCatalog/nginx
+    ma1022_test.go:99: MA1022 fixture=nginx round=0 arm=0 cpu=249192 wall=220518 B=153314168 N=16828 keys=150694 placed=23 work=1659749
+    ma1022_test.go:99: MA1022 fixture=nginx round=0 arm=1 cpu=276197 wall=238303 B=154363280 N=16833 keys=140634 placed=23 work=1659749
+    ma1022_test.go:99: MA1022 fixture=nginx round=0 arm=2 cpu=246566 wall=217217 B=153314280 N=16829 keys=150694 placed=23 work=1659749
+    ma1022_test.go:99: MA1022 fixture=nginx round=0 arm=4 cpu=257014 wall=207685 B=154433080 N=16866 keys=150694 placed=23 work=1659749
+    ma1022_test.go:99: MA1022 fixture=nginx round=0 arm=7 cpu=240981 wall=204271 B=154351536 N=16813 keys=140634 placed=23 work=1659749
+    ma1022_test.go:99: MA1022 fixture=nginx round=0 arm=8 cpu=227740 wall=202777 B=153314296 N=16829 keys=150694 placed=23 work=1659749
+    ma1022_test.go:99: MA1022 fixture=nginx round=1 arm=1 cpu=923334 wall=892265 B=155495464 N=16886 keys=140634 placed=23 work=1659749
+    ma1022_test.go:99: MA1022 fixture=nginx round=1 arm=2 cpu=248620 wall=220734 B=153314168 N=16828 keys=150694 placed=23 work=1659749
+    ma1022_test.go:99: MA1022 fixture=nginx round=1 arm=4 cpu=275705 wall=221300 B=154378800 N=16825 keys=150694 placed=23 work=1659749
+    ma1022_test.go:99: MA1022 fixture=nginx round=1 arm=7 cpu=229732 wall=203367 B=155482192 N=16871 keys=140634 placed=23 work=1659749
+    ma1022_test.go:99: MA1022 fixture=nginx round=1 arm=8 cpu=202290 wall=180893 B=154445360 N=16890 keys=150694 placed=23 work=1659749
+    ma1022_test.go:99: MA1022 fixture=nginx round=1 arm=0 cpu=222742 wall=194528 B=153314280 N=16829 keys=150694 placed=23 work=1659749
+    ma1022_test.go:99: MA1022 fixture=nginx round=2 arm=2 cpu=217988 wall=194303 B=153314280 N=16829 keys=150694 placed=23 work=1659749
+    ma1022_test.go:99: MA1022 fixture=nginx round=2 arm=4 cpu=1028002 wall=955468 B=154433728 N=16871 keys=150694 placed=23 work=1659749
+    ma1022_test.go:99: MA1022 fixture=nginx round=2 arm=7 cpu=246219 wall=222622 B=154351000 N=16809 keys=140634 placed=23 work=1659749
+    ma1022_test.go:99: MA1022 fixture=nginx round=2 arm=8 cpu=318140 wall=252904 B=154390512 N=16845 keys=150694 placed=23 work=1659749
+    ma1022_test.go:99: MA1022 fixture=nginx round=2 arm=0 cpu=208929 wall=186650 B=154444824 N=16886 keys=150694 placed=23 work=1659749
+    ma1022_test.go:99: MA1022 fixture=nginx round=2 arm=1 cpu=286212 wall=230433 B=155494048 N=16892 keys=140634 placed=23 work=1659749
+    ma1022_test.go:99: MA1022 fixture=nginx round=3 arm=4 cpu=218484 wall=186712 B=154435032 N=16864 keys=150694 placed=23 work=1659749
+    ma1022_test.go:99: MA1022 fixture=nginx round=3 arm=7 cpu=250741 wall=217890 B=155482192 N=16871 keys=140634 placed=23 work=1659749
+    ma1022_test.go:99: MA1022 fixture=nginx round=3 arm=8 cpu=927243 wall=871766 B=153314296 N=16829 keys=150694 placed=23 work=1659749
+    ma1022_test.go:99: MA1022 fixture=nginx round=3 arm=0 cpu=303196 wall=235834 B=154390512 N=16845 keys=150694 placed=23 work=1659749
+    ma1022_test.go:99: MA1022 fixture=nginx round=3 arm=1 cpu=253987 wall=213567 B=154362744 N=16829 keys=140634 placed=23 work=1659749
+    ma1022_test.go:99: MA1022 fixture=nginx round=3 arm=2 cpu=268101 wall=230219 B=153314168 N=16828 keys=150694 placed=23 work=1659749
+=== RUN   TestMA1022TranslationCatalog/same-content
+    ma1022_test.go:99: MA1022 fixture=same-content round=0 arm=0 cpu=12194 wall=7185 B=9931416 N=1061 keys=87 placed=0 work=4807
+    ma1022_test.go:99: MA1022 fixture=same-content round=0 arm=1 cpu=12405 wall=8408 B=9934048 N=1059 keys=54 placed=0 work=4807
+    ma1022_test.go:99: MA1022 fixture=same-content round=0 arm=2 cpu=15216 wall=8521 B=9931384 N=1061 keys=87 placed=0 work=4807
+    ma1022_test.go:99: MA1022 fixture=same-content round=0 arm=4 cpu=12948 wall=8094 B=9921400 N=1052 keys=87 placed=0 work=4807
+    ma1022_test.go:99: MA1022 fixture=same-content round=0 arm=7 cpu=10289 wall=6859 B=9924168 N=1051 keys=54 placed=0 work=4807
+    ma1022_test.go:99: MA1022 fixture=same-content round=0 arm=8 cpu=8819 wall=5951 B=9931152 N=1059 keys=87 placed=0 work=4807
+    ma1022_test.go:99: MA1022 fixture=same-content round=1 arm=1 cpu=14288 wall=8672 B=9934200 N=1061 keys=54 placed=0 work=4807
+    ma1022_test.go:99: MA1022 fixture=same-content round=1 arm=2 cpu=8519 wall=5756 B=9931152 N=1059 keys=87 placed=0 work=4807
+    ma1022_test.go:99: MA1022 fixture=same-content round=1 arm=4 cpu=10287 wall=6975 B=9921680 N=1054 keys=87 placed=0 work=4807
+    ma1022_test.go:99: MA1022 fixture=same-content round=1 arm=7 cpu=9645 wall=6617 B=9924200 N=1051 keys=54 placed=0 work=4807
+    ma1022_test.go:99: MA1022 fixture=same-content round=1 arm=8 cpu=10323 wall=7739 B=9931384 N=1061 keys=87 placed=0 work=4807
+    ma1022_test.go:99: MA1022 fixture=same-content round=1 arm=0 cpu=9257 wall=6654 B=9931384 N=1061 keys=87 placed=0 work=4807
+    ma1022_test.go:99: MA1022 fixture=same-content round=2 arm=2 cpu=10746 wall=6862 B=9931416 N=1062 keys=87 placed=0 work=4807
+    ma1022_test.go:99: MA1022 fixture=same-content round=2 arm=4 cpu=7445 wall=5093 B=9921416 N=1051 keys=87 placed=0 work=4807
+    ma1022_test.go:99: MA1022 fixture=same-content round=2 arm=7 cpu=7710 wall=5447 B=9924184 N=1051 keys=54 placed=0 work=4807
+    ma1022_test.go:99: MA1022 fixture=same-content round=2 arm=8 cpu=8649 wall=5476 B=9931432 N=1062 keys=87 placed=0 work=4807
+    ma1022_test.go:99: MA1022 fixture=same-content round=2 arm=0 cpu=7639 wall=5356 B=9931384 N=1061 keys=87 placed=0 work=4807
+    ma1022_test.go:99: MA1022 fixture=same-content round=2 arm=1 cpu=7102 wall=4931 B=9933952 N=1058 keys=54 placed=0 work=4807
+    ma1022_test.go:99: MA1022 fixture=same-content round=3 arm=4 cpu=10737 wall=6994 B=9921152 N=1049 keys=87 placed=0 work=4807
+    ma1022_test.go:99: MA1022 fixture=same-content round=3 arm=7 cpu=8885 wall=5852 B=9923880 N=1049 keys=54 placed=0 work=4807
+    ma1022_test.go:99: MA1022 fixture=same-content round=3 arm=8 cpu=8410 wall=5593 B=9931400 N=1062 keys=87 placed=0 work=4807
+    ma1022_test.go:99: MA1022 fixture=same-content round=3 arm=0 cpu=8780 wall=5663 B=9931400 N=1062 keys=87 placed=0 work=4807
+    ma1022_test.go:99: MA1022 fixture=same-content round=3 arm=1 cpu=7728 wall=5967 B=9934184 N=1060 keys=54 placed=0 work=4807
+    ma1022_test.go:99: MA1022 fixture=same-content round=3 arm=2 cpu=9079 wall=5937 B=9961616 N=1097 keys=87 placed=0 work=4807
+--- PASS: TestMA1022TranslationCatalog (17.32s)
+    --- PASS: TestMA1022TranslationCatalog/jq (8.59s)
+    --- PASS: TestMA1022TranslationCatalog/nginx (8.54s)
+    --- PASS: TestMA1022TranslationCatalog/same-content (0.19s)
+PASS
+ok  	zeros3	17.331s

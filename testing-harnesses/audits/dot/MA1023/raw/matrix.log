@@ -1,0 +1,82 @@
+=== RUN   TestMA1023DetachedCohort
+=== RUN   TestMA1023DetachedCohort/jq
+    ma1023_test.go:118: MA1023 cohort=jq round=0 arm=0 cpu=378921 wall=326766 B=175505200 N=68608 records=179 frames=122
+    ma1023_test.go:118: MA1023 cohort=jq round=0 arm=1 cpu=290342 wall=270417 B=144818736 N=58426 records=179 frames=122
+    ma1023_test.go:118: MA1023 cohort=jq round=0 arm=2 cpu=299007 wall=275719 B=173321520 N=67960 records=179 frames=122
+    ma1023_test.go:118: MA1023 cohort=jq round=0 arm=4 cpu=304497 wall=273514 B=173327512 N=49942 records=179 frames=122
+    ma1023_test.go:118: MA1023 cohort=jq round=0 arm=7 cpu=1069843 wall=827745 B=143394128 N=40015 records=179 frames=122
+    ma1023_test.go:118: MA1023 cohort=jq round=0 arm=8 cpu=317747 wall=286930 B=174134624 N=68157 records=179 frames=122
+    ma1023_test.go:118: MA1023 cohort=jq round=1 arm=1 cpu=298012 wall=276659 B=144622000 N=58418 records=179 frames=122
+    ma1023_test.go:118: MA1023 cohort=jq round=1 arm=2 cpu=314247 wall=277550 B=174773920 N=68012 records=179 frames=122
+    ma1023_test.go:118: MA1023 cohort=jq round=1 arm=4 cpu=298862 wall=276520 B=174189672 N=49970 records=179 frames=122
+    ma1023_test.go:118: MA1023 cohort=jq round=1 arm=7 cpu=317029 wall=287289 B=143885968 N=40035 records=179 frames=122
+    ma1023_test.go:118: MA1023 cohort=jq round=1 arm=8 cpu=953264 wall=884217 B=173447128 N=68136 records=179 frames=122
+    ma1023_test.go:118: MA1023 cohort=jq round=1 arm=0 cpu=373192 wall=341412 B=173905056 N=68146 records=179 frames=122
+    ma1023_test.go:118: MA1023 cohort=jq round=2 arm=2 cpu=313338 wall=285706 B=174577168 N=68004 records=179 frames=122
+    ma1023_test.go:118: MA1023 cohort=jq round=2 arm=4 cpu=333931 wall=297148 B=172835096 N=49919 records=179 frames=122
+    ma1023_test.go:118: MA1023 cohort=jq round=2 arm=7 cpu=306190 wall=283000 B=143590848 N=40023 records=179 frames=122
+    ma1023_test.go:118: MA1023 cohort=jq round=2 arm=8 cpu=346702 wall=312577 B=173839520 N=68145 records=179 frames=122
+    ma1023_test.go:118: MA1023 cohort=jq round=2 arm=0 cpu=905005 wall=727767 B=175194648 N=68200 records=179 frames=122
+    ma1023_test.go:118: MA1023 cohort=jq round=2 arm=1 cpu=306179 wall=282965 B=144818704 N=58426 records=179 frames=122
+    ma1023_test.go:118: MA1023 cohort=jq round=3 arm=4 cpu=316553 wall=287081 B=173425864 N=49946 records=179 frames=122
+    ma1023_test.go:118: MA1023 cohort=jq round=3 arm=7 cpu=340942 wall=309176 B=143787600 N=40031 records=179 frames=122
+    ma1023_test.go:118: MA1023 cohort=jq round=3 arm=8 cpu=337593 wall=307806 B=173447128 N=68136 records=179 frames=122
+    ma1023_test.go:118: MA1023 cohort=jq round=3 arm=0 cpu=481102 wall=449484 B=173642784 N=68137 records=179 frames=122
+    ma1023_test.go:118: MA1023 cohort=jq round=3 arm=1 cpu=379184 wall=348647 B=144621984 N=58418 records=179 frames=122
+    ma1023_test.go:118: MA1023 cohort=jq round=3 arm=2 cpu=321646 wall=282867 B=173321488 N=67960 records=179 frames=122
+=== RUN   TestMA1023DetachedCohort/nginx
+    ma1023_test.go:118: MA1023 cohort=nginx round=0 arm=0 cpu=565052 wall=476938 B=316939000 N=102824 records=273 frames=69
+    ma1023_test.go:118: MA1023 cohort=nginx round=0 arm=1 cpu=535187 wall=478514 B=243494336 N=78439 records=273 frames=69
+    ma1023_test.go:118: MA1023 cohort=nginx round=0 arm=2 cpu=1451367 wall=1050361 B=317154760 N=102229 records=273 frames=69
+    ma1023_test.go:118: MA1023 cohort=nginx round=0 arm=4 cpu=560395 wall=479139 B=315502192 N=67700 records=273 frames=69
+    ma1023_test.go:118: MA1023 cohort=nginx round=0 arm=7 cpu=541502 wall=475074 B=242657424 N=42748 records=273 frames=69
+    ma1023_test.go:118: MA1023 cohort=nginx round=0 arm=8 cpu=1042932 wall=959842 B=317762480 N=102825 records=273 frames=69
+    ma1023_test.go:118: MA1023 cohort=nginx round=1 arm=1 cpu=512473 wall=437227 B=243495416 N=78446 records=273 frames=69
+    ma1023_test.go:118: MA1023 cohort=nginx round=1 arm=2 cpu=549091 wall=464604 B=316770064 N=102197 records=273 frames=69
+    ma1023_test.go:118: MA1023 cohort=nginx round=1 arm=4 cpu=733800 wall=658296 B=315502208 N=67700 records=273 frames=69
+    ma1023_test.go:118: MA1023 cohort=nginx round=1 arm=7 cpu=592604 wall=494664 B=242657408 N=42748 records=273 frames=69
+    ma1023_test.go:118: MA1023 cohort=nginx round=1 arm=8 cpu=565778 wall=475319 B=318080624 N=102844 records=273 frames=69
+    ma1023_test.go:118: MA1023 cohort=nginx round=1 arm=0 cpu=606473 wall=497098 B=316554592 N=102794 records=273 frames=69
+    ma1023_test.go:118: MA1023 cohort=nginx round=2 arm=2 cpu=1358242 wall=982917 B=315244520 N=102151 records=273 frames=69
+    ma1023_test.go:118: MA1023 cohort=nginx round=2 arm=4 cpu=552728 wall=467846 B=315502176 N=67700 records=273 frames=69
+    ma1023_test.go:118: MA1023 cohort=nginx round=2 arm=7 cpu=557783 wall=479715 B=242657408 N=42748 records=273 frames=69
+    ma1023_test.go:118: MA1023 cohort=nginx round=2 arm=8 cpu=1000558 wall=918542 B=316554592 N=102794 records=273 frames=69
+    ma1023_test.go:118: MA1023 cohort=nginx round=2 arm=0 cpu=590447 wall=500337 B=318080624 N=102844 records=273 frames=69
+    ma1023_test.go:118: MA1023 cohort=nginx round=2 arm=1 cpu=600417 wall=499660 B=243494336 N=78439 records=273 frames=69
+    ma1023_test.go:118: MA1023 cohort=nginx round=3 arm=4 cpu=1092892 wall=992898 B=315502208 N=67700 records=273 frames=69
+    ma1023_test.go:118: MA1023 cohort=nginx round=3 arm=7 cpu=618693 wall=502276 B=242657672 N=42750 records=273 frames=69
+    ma1023_test.go:118: MA1023 cohort=nginx round=3 arm=8 cpu=529714 wall=459671 B=318080640 N=102844 records=273 frames=69
+    ma1023_test.go:118: MA1023 cohort=nginx round=3 arm=0 cpu=551810 wall=472449 B=316554576 N=102794 records=273 frames=69
+    ma1023_test.go:118: MA1023 cohort=nginx round=3 arm=1 cpu=651600 wall=546247 B=245020416 N=78489 records=273 frames=69
+    ma1023_test.go:118: MA1023 cohort=nginx round=3 arm=2 cpu=603460 wall=503745 B=317154760 N=102229 records=273 frames=69
+=== RUN   TestMA1023DetachedCohort/same-plain
+    ma1023_test.go:118: MA1023 cohort=same-plain round=0 arm=0 cpu=32973 wall=21124 B=16352384 N=4104 records=63 frames=82
+    ma1023_test.go:118: MA1023 cohort=same-plain round=0 arm=1 cpu=29621 wall=20132 B=16104976 N=3847 records=63 frames=82
+    ma1023_test.go:118: MA1023 cohort=same-plain round=0 arm=2 cpu=18985 wall=13959 B=16350480 N=4098 records=63 frames=82
+    ma1023_test.go:118: MA1023 cohort=same-plain round=0 arm=4 cpu=25886 wall=18257 B=16237648 N=4056 records=63 frames=82
+    ma1023_test.go:118: MA1023 cohort=same-plain round=0 arm=7 cpu=23155 wall=17015 B=16151072 N=3844 records=63 frames=82
+    ma1023_test.go:118: MA1023 cohort=same-plain round=0 arm=8 cpu=21800 wall=15486 B=16237704 N=4074 records=63 frames=82
+    ma1023_test.go:118: MA1023 cohort=same-plain round=1 arm=1 cpu=24591 wall=17256 B=16038888 N=3842 records=63 frames=82
+    ma1023_test.go:118: MA1023 cohort=same-plain round=1 arm=2 cpu=23776 wall=16957 B=16416512 N=4107 records=63 frames=82
+    ma1023_test.go:118: MA1023 cohort=same-plain round=1 arm=4 cpu=23477 wall=17047 B=17493672 N=4099 records=63 frames=82
+    ma1023_test.go:118: MA1023 cohort=same-plain round=1 arm=7 cpu=29604 wall=19105 B=16151072 N=3844 records=63 frames=82
+    ma1023_test.go:118: MA1023 cohort=same-plain round=1 arm=8 cpu=19118 wall=14447 B=16237704 N=4074 records=63 frames=82
+    ma1023_test.go:118: MA1023 cohort=same-plain round=1 arm=0 cpu=23987 wall=15933 B=16352624 N=4105 records=63 frames=82
+    ma1023_test.go:118: MA1023 cohort=same-plain round=2 arm=2 cpu=22032 wall=14516 B=16236384 N=4072 records=63 frames=82
+    ma1023_test.go:118: MA1023 cohort=same-plain round=2 arm=4 cpu=21613 wall=14510 B=16237680 N=4056 records=63 frames=82
+    ma1023_test.go:118: MA1023 cohort=same-plain round=2 arm=7 cpu=16374 wall=11944 B=16036704 N=3817 records=63 frames=82
+    ma1023_test.go:118: MA1023 cohort=same-plain round=2 arm=8 cpu=17560 wall=12690 B=16303792 N=4079 records=63 frames=82
+    ma1023_test.go:118: MA1023 cohort=same-plain round=2 arm=0 cpu=28488 wall=17270 B=16352592 N=4106 records=63 frames=82
+    ma1023_test.go:118: MA1023 cohort=same-plain round=2 arm=1 cpu=17783 wall=12929 B=16039776 N=3849 records=63 frames=82
+    ma1023_test.go:118: MA1023 cohort=same-plain round=3 arm=4 cpu=19235 wall=13636 B=16238192 N=4059 records=63 frames=82
+    ma1023_test.go:118: MA1023 cohort=same-plain round=3 arm=7 cpu=20747 wall=14287 B=16151072 N=3844 records=63 frames=82
+    ma1023_test.go:118: MA1023 cohort=same-plain round=3 arm=8 cpu=18417 wall=13142 B=16351528 N=4098 records=63 frames=82
+    ma1023_test.go:118: MA1023 cohort=same-plain round=3 arm=0 cpu=26508 wall=18119 B=17606936 N=4153 records=63 frames=82
+    ma1023_test.go:118: MA1023 cohort=same-plain round=3 arm=1 cpu=25009 wall=17222 B=16038872 N=3842 records=63 frames=82
+    ma1023_test.go:118: MA1023 cohort=same-plain round=3 arm=2 cpu=27744 wall=18500 B=18747040 N=4166 records=63 frames=82
+--- PASS: TestMA1023DetachedCohort (27.58s)
+    --- PASS: TestMA1023DetachedCohort/jq (9.83s)
+    --- PASS: TestMA1023DetachedCohort/nginx (17.27s)
+    --- PASS: TestMA1023DetachedCohort/same-plain (0.47s)
+PASS
+ok  	zeros3	27.587s
