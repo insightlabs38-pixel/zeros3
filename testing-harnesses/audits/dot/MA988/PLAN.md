@@ -1,0 +1,2 @@
+# MA988: check whether the reachable file guard buys end-to-end native construction time
+MA987 proved actual eligibility in explicit TAR and normal manifest→gzip→TAR→SQLite. Use the exact same constructor and held-out 1 KiB SQLite payload, with fresh-process six-way counterbalancing and identical A/A. Compare timing and allocation across full native construction only (input upload, file prep, and final exact replay excluded). Preserve same representation IDs per route. Hold the variant if savings disappear in real constructor overhead even though the page calls drop.

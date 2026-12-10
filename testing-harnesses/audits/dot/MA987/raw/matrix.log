@@ -1,0 +1,11 @@
+=== RUN   TestMA987NestedSQLiteFileSource
+=== RUN   TestMA987NestedSQLiteFileSource/explicit-tar-file
+    ma987_test.go:80: MA987 route=explicit-tar-file on=false seen=1 file=1 windows=0 pages=5214 rep=7e50ca241615d0ce44bc5641bf778e58e08204ab89cf6d0fa49cbd4d58551922 sha=5ff3f43aa61ea334fb8378bd2142147014671f3c95c21b7aff29c3f0935c0e0d
+    ma987_test.go:80: MA987 route=explicit-tar-file on=true seen=1 file=1 windows=1 pages=82 rep=7e50ca241615d0ce44bc5641bf778e58e08204ab89cf6d0fa49cbd4d58551922 sha=5ff3f43aa61ea334fb8378bd2142147014671f3c95c21b7aff29c3f0935c0e0d
+=== RUN   TestMA987NestedSQLiteFileSource/manifest-gzip-tar
+    ma987_test.go:80: MA987 route=manifest-gzip-tar on=false seen=1 file=1 windows=0 pages=5214 rep=c0ddc83c848adb98f3550a078894cc7e94a977618fb6816d8def9331addd1f4a sha=3312eef5dfb9abf8760cc5d22539f1653479daa89b2e683371f60c367be4e3c0
+    ma987_test.go:80: MA987 route=manifest-gzip-tar on=true seen=1 file=1 windows=1 pages=82 rep=c0ddc83c848adb98f3550a078894cc7e94a977618fb6816d8def9331addd1f4a sha=3312eef5dfb9abf8760cc5d22539f1653479daa89b2e683371f60c367be4e3c0
+--- PASS: TestMA987NestedSQLiteFileSource (2.17s)
+    --- PASS: TestMA987NestedSQLiteFileSource/explicit-tar-file (0.33s)
+    --- PASS: TestMA987NestedSQLiteFileSource/manifest-gzip-tar (1.42s)
+PASS
