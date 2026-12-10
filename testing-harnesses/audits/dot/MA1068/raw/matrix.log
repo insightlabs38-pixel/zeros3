@@ -1,0 +1,24 @@
+=== RUN   TestMA1068PackedWindowReuse
+    receipt_test.go:83: MA1068 price=false r=0 limit=0 index=4 sizing=2 writes=2 staged=0 reuses=0 alloc=173575400 ns=345848051 hash=bbe0e6c573793c9fddc306db76221063da1bc46fa8fa46dfee985a6edce55e89
+    receipt_test.go:83: MA1068 price=false r=0 limit=8388608 index=2 sizing=2 writes=0 staged=2 reuses=2 alloc=112525648 ns=257352918 hash=bbe0e6c573793c9fddc306db76221063da1bc46fa8fa46dfee985a6edce55e89
+    receipt_test.go:83: MA1068 price=false r=0 limit=0 index=4 sizing=2 writes=2 staged=0 reuses=0 alloc=175541744 ns=873840355 hash=bbe0e6c573793c9fddc306db76221063da1bc46fa8fa46dfee985a6edce55e89
+    receipt_test.go:83: MA1068 price=false r=1 limit=8388608 index=2 sizing=2 writes=0 staged=2 reuses=2 alloc=114259384 ns=257039021 hash=bbe0e6c573793c9fddc306db76221063da1bc46fa8fa46dfee985a6edce55e89
+    receipt_test.go:83: MA1068 price=false r=1 limit=0 index=4 sizing=2 writes=2 staged=0 reuses=0 alloc=166112624 ns=317591884 hash=bbe0e6c573793c9fddc306db76221063da1bc46fa8fa46dfee985a6edce55e89
+    receipt_test.go:83: MA1068 price=false r=1 limit=0 index=4 sizing=2 writes=2 staged=0 reuses=0 alloc=171872376 ns=327012008 hash=bbe0e6c573793c9fddc306db76221063da1bc46fa8fa46dfee985a6edce55e89
+    receipt_test.go:83: MA1068 price=false r=2 limit=0 index=4 sizing=2 writes=2 staged=0 reuses=0 alloc=172258224 ns=321793686 hash=bbe0e6c573793c9fddc306db76221063da1bc46fa8fa46dfee985a6edce55e89
+    receipt_test.go:83: MA1068 price=false r=2 limit=0 index=4 sizing=2 writes=2 staged=0 reuses=0 alloc=171664440 ns=318984198 hash=bbe0e6c573793c9fddc306db76221063da1bc46fa8fa46dfee985a6edce55e89
+    receipt_test.go:83: MA1068 price=false r=2 limit=8388608 index=2 sizing=2 writes=0 staged=2 reuses=2 alloc=113376048 ns=256514758 hash=bbe0e6c573793c9fddc306db76221063da1bc46fa8fa46dfee985a6edce55e89
+    receipt_test.go:83: MA1068 price=true r=0 limit=0 index=4 sizing=2 writes=2 staged=0 reuses=0 alloc=154322840 ns=315240983 hash=bbe0e6c573793c9fddc306db76221063da1bc46fa8fa46dfee985a6edce55e89
+    receipt_test.go:83: MA1068 price=true r=0 limit=8388608 index=2 sizing=2 writes=0 staged=2 reuses=2 alloc=104377896 ns=249895545 hash=bbe0e6c573793c9fddc306db76221063da1bc46fa8fa46dfee985a6edce55e89
+    receipt_test.go:83: MA1068 price=true r=0 limit=0 index=4 sizing=2 writes=2 staged=0 reuses=0 alloc=154341144 ns=726164070 hash=bbe0e6c573793c9fddc306db76221063da1bc46fa8fa46dfee985a6edce55e89
+    receipt_test.go:83: MA1068 price=true r=1 limit=8388608 index=2 sizing=2 writes=0 staged=2 reuses=2 alloc=100986168 ns=255508079 hash=bbe0e6c573793c9fddc306db76221063da1bc46fa8fa46dfee985a6edce55e89
+    receipt_test.go:83: MA1068 price=true r=1 limit=0 index=4 sizing=2 writes=2 staged=0 reuses=0 alloc=153298928 ns=312704487 hash=bbe0e6c573793c9fddc306db76221063da1bc46fa8fa46dfee985a6edce55e89
+    receipt_test.go:83: MA1068 price=true r=1 limit=0 index=4 sizing=2 writes=2 staged=0 reuses=0 alloc=151596224 ns=329891877 hash=bbe0e6c573793c9fddc306db76221063da1bc46fa8fa46dfee985a6edce55e89
+    receipt_test.go:83: MA1068 price=true r=2 limit=0 index=4 sizing=2 writes=2 staged=0 reuses=0 alloc=154313624 ns=586728850 hash=bbe0e6c573793c9fddc306db76221063da1bc46fa8fa46dfee985a6edce55e89
+    receipt_test.go:83: MA1068 price=true r=2 limit=0 index=4 sizing=2 writes=2 staged=0 reuses=0 alloc=154402360 ns=322785415 hash=bbe0e6c573793c9fddc306db76221063da1bc46fa8fa46dfee985a6edce55e89
+    receipt_test.go:83: MA1068 price=true r=2 limit=8388608 index=2 sizing=2 writes=0 staged=2 reuses=2 alloc=101144616 ns=276678010 hash=bbe0e6c573793c9fddc306db76221063da1bc46fa8fa46dfee985a6edce55e89
+--- PASS: TestMA1068PackedWindowReuse (9.98s)
+=== RUN   TestMA1068Tape
+--- PASS: TestMA1068Tape (0.00s)
+PASS
+ok  	zeros3	10.001s
