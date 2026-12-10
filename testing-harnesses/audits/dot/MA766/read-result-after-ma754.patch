@@ -1,0 +1,51 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -61542,7 +61542,7 @@
+ // decodeSnapshotDescriptor. Used by show, the restore per-object
+ // descriptor endpoint (section 15i), and delete's existence check.
+ func (s *Store) readSnapshot(id string) (snapshotDescriptorV1, error) {
+-	d, _, _, err := s.readSnapshotFrameStat(id)
++	d, _, _, err := s.readSnapshotFrameStat(id, false)
+ 	return d, err
+ }
+ 
+@@ -61550,18 +61550,18 @@
+ // taken under the same lock as the read, so it describes exactly the bytes
+ // that were validated (FB-02 M-A6's restore sessions compare it later).
+ func (s *Store) readSnapshotStat(id string) (snapshotDescriptorV1, os.FileInfo, error) {
+-	d, _, fi, err := s.readSnapshotFrameStat(id)
++	d, _, fi, err := s.readSnapshotFrameStat(id, false)
+ 	return d, fi, err
+ }
+ 
+ // readSnapshotFrame is readSnapshot that also returns the descriptor's exact
+ // stored frame bytes (what a portable bundle carries verbatim).
+ func (s *Store) readSnapshotFrame(id string) (snapshotDescriptorV1, []byte, error) {
+-	d, data, _, err := s.readSnapshotFrameStat(id)
++	d, data, _, err := s.readSnapshotFrameStat(id, true)
+ 	return d, data, err
+ }
+ 
+-func (s *Store) readSnapshotFrameStat(id string) (snapshotDescriptorV1, []byte, os.FileInfo, error) {
++func (s *Store) readSnapshotFrameStat(id string, wantPortable bool) (snapshotDescriptorV1, []byte, os.FileInfo, error) {
+ 	if !validSnapshotID(id) {
+ 		return snapshotDescriptorV1{}, nil, nil, fmt.Errorf("%w: %q", errInvalidSnapshot, id)
+ 	}
+@@ -61579,7 +61579,7 @@
+ 		}
+ 		return snapshotDescriptorV1{}, nil, nil, err
+ 	}
+-	d, legacy, err := s.decodeStoredSnapshot(data, nil)
++	d, legacy, err := s.decodeStoredSnapshotMode(data, nil, wantPortable)
+ 	if err != nil {
+ 		return snapshotDescriptorV1{}, nil, nil, err
+ 	}
+@@ -102763,7 +102763,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "55d0eb0ea47f67214a0e89966325879256ec7f8c8abc419a7a84e206af7875fb"
++const rgProducerSource = "23aedafb6c3e0d008dda83d124ecb6f51976d548830e9deb904105f2cd3f12b9"
+ 
+ // END rgProducerSource
+ 
