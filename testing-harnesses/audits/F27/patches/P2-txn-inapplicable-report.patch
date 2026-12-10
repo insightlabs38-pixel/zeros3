@@ -1,0 +1,215 @@
+diff --git a/zeros3.go b/zeros3.go
+index ad201b7b6..3078e6535 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -99,54 +99,54 @@ import (
+ //    11207    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
+ //    14257    Small-object segments (inline manifests, store level 11)
+ //    15756    Unified publication units: one-barrier commit groups, journal redo (DF56)
+-//    16196    Manifests (immutable, JSON)
+-//    17472    Visibility journal (append-only, checksummed)
+-//    19748    Store: format, namespace, and object CRUD
+-//    20568    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+-//    26653    Version history/restore, history pruning, ListObjectsV2
+-//    27277    SigV4 authentication (header and presigned-URL)
+-//    28518    Request payload checksums and S3-shaped XML error/response types
+-//    28987    HTTP routing and S3 operation handlers
+-//    29845    Conditional operations (PUT/GET/HEAD preconditions)
+-//    31057    CopyObject
+-//    31343    Multipart upload
+-//    32802    Stats and reachability scanning
+-//    35804    Verify
+-//    36020    Store locking and safe offline GC
+-//    36351    Offline compaction (`zeros3 compact`)
+-//    37977    Pack reclamation and repacking (`zeros3 repack`)
+-//    39927    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+-//    40387    Online maintenance: epochs, pins, live GC and repack (B4)
+-//    43166    Optimization scheduling: dirty families, bounded slices (DF27)
+-//    43678    Physical tiers: status and pack movement (`zeros3 tier`)
+-//    44191    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+-//    45402    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+-//    48832    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+-//    51355    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+-//    52313    Delta sync client, credentials, and parallel transfer
+-//    55597    Bulk logical-chunk transport (v2)
+-//    56511    Recursive directory sync
+-//    56816    Remote replication (`zeros3 replicate`)
+-//    57927    Peer-assisted corruption repair (`zeros3 repair`)
+-//    58629    Namespace (prefix/bucket) replication
+-//    60659    Copy-on-write namespace fork (`zeros3 fork`)
+-//    60867    Snapshots and restore
+-//    62359    Structural diff and inspect (introspection)
+-//    64852    Portable snapshot bundles (`zeros3 bundle`)
+-//    66093    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    66965    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    86218    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//    97593    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   104492    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   105578    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   106711    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   107887    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   108831    Verified decoded-window cache (B9)
+-//   111117    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   112407    Windowed and estimated similarity deltas (extracted dcore)
+-//   114488    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   122609    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   128881    CLI dispatch, HTTP server/startup, and main
++//    16211    Manifests (immutable, JSON)
++//    17487    Visibility journal (append-only, checksummed)
++//    19763    Store: format, namespace, and object CRUD
++//    20587    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
++//    26672    Version history/restore, history pruning, ListObjectsV2
++//    27296    SigV4 authentication (header and presigned-URL)
++//    28537    Request payload checksums and S3-shaped XML error/response types
++//    29006    HTTP routing and S3 operation handlers
++//    29864    Conditional operations (PUT/GET/HEAD preconditions)
++//    31076    CopyObject
++//    31362    Multipart upload
++//    32821    Stats and reachability scanning
++//    35823    Verify
++//    36039    Store locking and safe offline GC
++//    36370    Offline compaction (`zeros3 compact`)
++//    37996    Pack reclamation and repacking (`zeros3 repack`)
++//    39946    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
++//    40406    Online maintenance: epochs, pins, live GC and repack (B4)
++//    43185    Optimization scheduling: dirty families, bounded slices (DF27)
++//    43697    Physical tiers: status and pack movement (`zeros3 tier`)
++//    44210    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
++//    45421    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
++//    48851    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
++//    51374    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
++//    52332    Delta sync client, credentials, and parallel transfer
++//    55616    Bulk logical-chunk transport (v2)
++//    56530    Recursive directory sync
++//    56835    Remote replication (`zeros3 replicate`)
++//    57946    Peer-assisted corruption repair (`zeros3 repair`)
++//    58648    Namespace (prefix/bucket) replication
++//    60678    Copy-on-write namespace fork (`zeros3 fork`)
++//    60886    Snapshots and restore
++//    62378    Structural diff and inspect (introspection)
++//    64871    Portable snapshot bundles (`zeros3 bundle`)
++//    66112    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    66984    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//    86237    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//    97612    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   104511    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   105597    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   106730    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   107906    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   108850    Verified decoded-window cache (B9)
++//   111136    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   112426    Windowed and estimated similarity deltas (extracted dcore)
++//   114507    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   122628    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   128900    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -15923,6 +15923,21 @@ func (s *Store) enableTxnPublication() error {
+ 	return nil
+ }
+ 
++// txnInapplicable names why a writer that asked for publication units cannot
++// use them on this store, or returns "". Units live in small-object segments
++// and redo into a J1 journal, so a grouped (J2) journal or segment storage
++// turned off leaves the store on the split writer; the open says so rather
++// than ignoring the request (F27).
++func txnInapplicable(grouped bool) string {
++	switch {
++	case grouped:
++		return "its journal is grouped (J2)"
++	case !smallObjectSegments:
++		return "small-object segments are off"
++	}
++	return ""
++}
++
+ // txnOn reports whether object-root commits are published as units.
+ func (s *Store) txnOn() bool {
+ 	return s.txnKey != nil && s.segmentsEnabled() && !pubAblate.serialCommit
+@@ -20339,10 +20354,14 @@ func openStoreLocked(root string, ownSegments, useCheckpoint, locatorCache, loca
+ 		}
+ 		return nil, fmt.Errorf("store: recovering segments: %w", err)
+ 	}
+-	if txnPublicationDefault && s.segmentsEnabled() && j.group == nil {
+-		if err := s.enableTxnPublication(); err != nil {
+-			s.Close()
+-			return nil, fmt.Errorf("store: enabling publication units: %w", err)
++	if txnPublicationDefault {
++		if why := txnInapplicable(j.group != nil); why != "" {
++			log.Printf("zeros3: ZEROS3_PUBLICATION=txn has no effect on this store (%s); it publishes with the split writer", why)
++		} else if s.segmentsEnabled() {
++			if err := s.enableTxnPublication(); err != nil {
++				s.Close()
++				return nil, fmt.Errorf("store: enabling publication units: %w", err)
++			}
+ 		}
+ 	}
+ 	return s.finishOpen()
+@@ -102834,7 +102853,7 @@ var rgProducerSums = map[byte]string{
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "e89711e6d8d7c71b1b4cfaa1b89c7ca2daacd280664665e15400b5265ea9e243"
++const rgProducerSource = "0c6123f6b39dcda49ee2156a75034f78519c88492fe78321d1c620f518454f87"
+ 
+ // END rgProducerSource
+ 
+diff --git a/zeros3_f27_test.go b/zeros3_f27_test.go
+new file mode 100644
+index 000000000..97e6691fd
+--- /dev/null
++++ b/zeros3_f27_test.go
+@@ -0,0 +1,52 @@
++package main
++
++import (
++	"bytes"
++	"log"
++	"strings"
++	"testing"
++)
++
++// F27: a writer that asks for publication units on a store that cannot use
++// them says so at open, and keeps publishing with the split writer.
++func TestF27TxnRequestOnInapplicableStoreIsReported(t *testing.T) {
++	cases := []struct {
++		name, want string
++		setup      func(t *testing.T)
++		units      bool
++	}{
++		{"j1-segments", "", func(t *testing.T) { useProductionLayout(t) }, true},
++		{"j2", "grouped (J2)", func(t *testing.T) {
++			useProductionLayout(t)
++			t.Setenv("ZEROS3_JOURNAL_FORMAT", "j2")
++		}, false},
++		{"loose", "segments are off", func(t *testing.T) { useLooseLayout(t, "F27: txn needs segments") }, false},
++	}
++	for _, c := range cases {
++		t.Run(c.name, func(t *testing.T) {
++			c.setup(t)
++			df56Writer(t, true)
++			var buf bytes.Buffer
++			old, flags := log.Writer(), log.Flags()
++			log.SetOutput(&buf)
++			log.SetFlags(0)
++			t.Cleanup(func() { log.SetOutput(old); log.SetFlags(flags) })
++			s, err := OpenStore(t.TempDir())
++			mustOK(t, err)
++			defer s.Close()
++			mustOK(t, s.CreateBucket("b"))
++			mustOK2(s.PutObject("b", "k", []byte("one object"), "", nil))
++			msg := buf.String()
++			if c.want == "" {
++				if strings.Contains(msg, "ZEROS3_PUBLICATION") {
++					t.Fatalf("unexpected report on a store that uses units: %q", msg)
++				}
++			} else if !strings.Contains(msg, "ZEROS3_PUBLICATION=txn has no effect") || !strings.Contains(msg, c.want) {
++				t.Fatalf("open did not report the ignored request (want %q): %q", c.want, msg)
++			}
++			if got := s.txnOn(); got != c.units {
++				t.Fatalf("txnOn = %v, want %v", got, c.units)
++			}
++		})
++	}
++}

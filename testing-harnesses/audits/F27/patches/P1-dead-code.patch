@@ -1,0 +1,1236 @@
+diff --git a/zeros3.go b/zeros3.go
+index ad201b7b6..40748eee7 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -96,57 +96,57 @@ import (
+ //      618    Content-defined chunking (CDC)
+ //      895    Content-addressed chunk storage (CAS)
+ //     2943    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
+-//    11207    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
+-//    14257    Small-object segments (inline manifests, store level 11)
+-//    15756    Unified publication units: one-barrier commit groups, journal redo (DF56)
+-//    16196    Manifests (immutable, JSON)
+-//    17472    Visibility journal (append-only, checksummed)
+-//    19748    Store: format, namespace, and object CRUD
+-//    20568    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+-//    26653    Version history/restore, history pruning, ListObjectsV2
+-//    27277    SigV4 authentication (header and presigned-URL)
+-//    28518    Request payload checksums and S3-shaped XML error/response types
+-//    28987    HTTP routing and S3 operation handlers
+-//    29845    Conditional operations (PUT/GET/HEAD preconditions)
+-//    31057    CopyObject
+-//    31343    Multipart upload
+-//    32802    Stats and reachability scanning
+-//    35804    Verify
+-//    36020    Store locking and safe offline GC
+-//    36351    Offline compaction (`zeros3 compact`)
+-//    37977    Pack reclamation and repacking (`zeros3 repack`)
+-//    39927    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+-//    40387    Online maintenance: epochs, pins, live GC and repack (B4)
+-//    43166    Optimization scheduling: dirty families, bounded slices (DF27)
+-//    43678    Physical tiers: status and pack movement (`zeros3 tier`)
+-//    44191    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+-//    45402    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+-//    48832    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+-//    51355    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+-//    52313    Delta sync client, credentials, and parallel transfer
+-//    55597    Bulk logical-chunk transport (v2)
+-//    56511    Recursive directory sync
+-//    56816    Remote replication (`zeros3 replicate`)
+-//    57927    Peer-assisted corruption repair (`zeros3 repair`)
+-//    58629    Namespace (prefix/bucket) replication
+-//    60659    Copy-on-write namespace fork (`zeros3 fork`)
+-//    60867    Snapshots and restore
+-//    62359    Structural diff and inspect (introspection)
+-//    64852    Portable snapshot bundles (`zeros3 bundle`)
+-//    66093    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    66965    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    86218    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//    97593    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   104492    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   105578    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   106711    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   107887    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   108831    Verified decoded-window cache (B9)
+-//   111117    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   112407    Windowed and estimated similarity deltas (extracted dcore)
+-//   114488    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   122609    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   128881    CLI dispatch, HTTP server/startup, and main
++//    11196    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
++//    14239    Small-object segments (inline manifests, store level 11)
++//    15738    Unified publication units: one-barrier commit groups, journal redo (DF56)
++//    16178    Manifests (immutable, JSON)
++//    17454    Visibility journal (append-only, checksummed)
++//    19730    Store: format, namespace, and object CRUD
++//    20550    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
++//    26635    Version history/restore, history pruning, ListObjectsV2
++//    27259    SigV4 authentication (header and presigned-URL)
++//    28500    Request payload checksums and S3-shaped XML error/response types
++//    28969    HTTP routing and S3 operation handlers
++//    29827    Conditional operations (PUT/GET/HEAD preconditions)
++//    31035    CopyObject
++//    31321    Multipart upload
++//    32780    Stats and reachability scanning
++//    35774    Verify
++//    35990    Store locking and safe offline GC
++//    36321    Offline compaction (`zeros3 compact`)
++//    37947    Pack reclamation and repacking (`zeros3 repack`)
++//    39897    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
++//    40357    Online maintenance: epochs, pins, live GC and repack (B4)
++//    43136    Optimization scheduling: dirty families, bounded slices (DF27)
++//    43648    Physical tiers: status and pack movement (`zeros3 tier`)
++//    44161    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
++//    45372    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
++//    48802    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
++//    51321    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
++//    52279    Delta sync client, credentials, and parallel transfer
++//    55563    Bulk logical-chunk transport (v2)
++//    56477    Recursive directory sync
++//    56782    Remote replication (`zeros3 replicate`)
++//    57893    Peer-assisted corruption repair (`zeros3 repair`)
++//    58595    Namespace (prefix/bucket) replication
++//    60625    Copy-on-write namespace fork (`zeros3 fork`)
++//    60833    Snapshots and restore
++//    62325    Structural diff and inspect (introspection)
++//    64797    Portable snapshot bundles (`zeros3 bundle`)
++//    66038    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    66910    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//    85754    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//    97125    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   104024    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   105110    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   106243    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   107419    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   108363    Verified decoded-window cache (B9)
++//   110649    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   111939    Windowed and estimated similarity deltas (extracted dcore)
++//   113930    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   121940    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   128204    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -4770,10 +4770,6 @@ func sortLocGroup(g []locRec, skip uint) {
+ // locInsertionMax is the largest bucket sortLocGroup insertion-sorts.
+ const locInsertionMax = 16
+ 
+-func mergeLocIndex(a, b *locIndex, onClash func(prim, rep *locRec)) *locIndex {
+-	return mergeLevels([]*locIndex{a, b}, nil, false, onClash)
+-}
+-
+ func (ix *locIndex) find(sum *[32]byte) *locRec {
+ 	if ix.run != nil {
+ 		var buf [4]locRec
+@@ -10054,13 +10050,6 @@ func (b *packBlocks) blockSpan(i int, logical uint32) (lo, hi int) {
+ 	return i << b.log, min(int(logical), (i+1)<<b.log)
+ }
+ 
+-// parsePackBlocks validates the header and table of a blocked payload; only the
+-// first packBlockHeader+n*packBlockEntry bytes of stored need be present when
+-// storedLen gives the full payload length.
+-func parsePackBlocks(stored []byte, storedLen int, logical uint32) (packBlocks, error) {
+-	return parsePackBlocksCodec(packCodecBlocked, stored, storedLen, logical)
+-}
+-
+ // parsePackBlocksCodec is parsePackBlocks for a restartable record of codec:
+ // codec 2 has coder byte 0 (DEFLATE) and at least two blocks, codec 6 coder
+ // byte 1 (LZRC) and at least one.
+@@ -14190,13 +14179,6 @@ func selectNativeDictKeep(batch []compactCandidate, read func([32]byte) ([]byte,
+ 	return best
+ }
+ 
+-// verifyPacks adds pack-level findings to a verify result: packs that
+-// failed validation at open, contradictory duplicate records, and a fresh
+-// structural (basic) or record-header (deep) check of every indexed pack.
+-func (s *Store) verifyPacks(deep bool, res *VerifyResult) {
+-	s.verifyPacksProven(deep, res, nil)
+-}
+-
+ // verifyPacksProven is verifyPacks reusing the verdicts of offloaded packs the
+ // deep chunk pass already verified whole (a superset of checkPackRecords), so
+ // such a pack is streamed from the remote object once per deep verify.
+@@ -30109,10 +30091,6 @@ type getCondition struct {
+ 	ifNoneMatchETag string
+ }
+ 
+-func (cond getCondition) isZero() bool {
+-	return cond.ifMatchETag == "" && cond.ifNoneMatchETag == ""
+-}
+-
+ // getConditionOutcome is evaluateGetCondition's result.
+ type getConditionOutcome int
+ 
+@@ -32916,14 +32894,6 @@ func (s *Store) snapshotUploadsLocked() []*multipartUpload {
+ 	return out
+ }
+ 
+-// chunkObservation accumulates what a stats scan learns about one
+-// distinct chunk digest while walking every reachable manifest.
+-type chunkObservation struct {
+-	length     int64
+-	inScope    bool
+-	outOfScope bool
+-}
+-
+ // fileScanTotals is one directory's exact byte/file-count totals, split
+ // into everything present versus the subset not in a supplied reachable
+ // set. Shared by stats (chunk_store_file_bytes/manifest_file_bytes) and
+@@ -50897,10 +50867,6 @@ func RemoteBackupVerify(artifact string, remote bool) (RemoteBackupVerifyReport,
+ 	return rep, err
+ }
+ 
+-type RemoteBackupListEntry struct {
+-	remoteRootRef
+-}
+-
+ type RemoteBackupListReport struct {
+ 	Repository      string          `json:"repository_id"`
+ 	Generation      uint64          `json:"registry_generation"`
+@@ -63623,27 +63589,6 @@ func copyReaderDurable(r io.ReaderAt, to string, n int64, sparse bool) error {
+ 	return err
+ }
+ 
+-func copyFileDurable(from, to string, n int64) error {
+-	in, err := os.Open(from)
+-	if err != nil {
+-		return err
+-	}
+-	defer in.Close()
+-	out, err := os.OpenFile(to, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o644)
+-	if err != nil {
+-		return err
+-	}
+-	if _, err := io.CopyN(out, in, n); err != nil {
+-		out.Close()
+-		return err
+-	}
+-	if err := out.Sync(); err != nil {
+-		out.Close()
+-		return err
+-	}
+-	return out.Close()
+-}
+-
+ func fileSHA256Hex(path string) string {
+ 	f, err := os.Open(path)
+ 	if err != nil {
+@@ -77206,11 +77151,6 @@ func (p *repIRpredictor) encode(runs []repIRRun, start, plainLen int, cost *[rep
+ 	return append([]byte{byte(repIRPred) | p.prof.ID<<4}, e.finish()...), nil
+ }
+ 
+-// Port source: zeros3-z3/ir/predict.go
+-func (p *repIRpredictor) decodeUnit(data []byte, start, plainLen int) ([]repIRRun, error) {
+-	return p.decodeUnitMode(data, start, plainLen, false)
+-}
+-
+ func (p *repIRpredictor) decodeUnitMode(data []byte, start, plainLen int, buckets bool) ([]repIRRun, error) {
+ 	if len(data) < 1 || repIRCodec(data[0]&15) != repIRPred {
+ 		return nil, repIRcorrupt("predictive unit header")
+@@ -77300,264 +77240,6 @@ func (ix *repIRRangeIndex) Checkpoints(step int) *repIRRangeIndex {
+ 	return out
+ }
+ 
+-// Port source: zeros3-z3/ir/range.go
+-// RangeNeeds reports what one range materialization had to touch.
+-type repIRRangeNeeds struct {
+-	FirstUnit     int   // unit decoding started at
+-	UnitsDecoded  int   // units decoded (including look-ahead for predicted headers)
+-	UnitBytes     int   // encoded bytes of those units
+-	PlainBytes    int64 // distinct semantic plaintext bytes fetched: warm-up windows, units and stored payloads
+-	SkeletonBytes int   // the whole skeleton is read here (splittable by block range, see the report)
+-	RangeUnits    int   // units whose tokens are written into the range
+-	HeaderUnits   int   // units decoded only to predict a dynamic header (UnitsDecoded - RangeUnits)
+-	OutBytes      int   // compressed bytes produced, including the discarded lead-in
+-}
+-
+-// Port source: zeros3-z3/ir/range.go
+-// MaterializeRange rebuilds bytes [a, b) of the compressed stream. plainAt
+-// returns the semantic plaintext [from, to) (a ring or a store read); unit(i)
+-// returns unit i. ix lists the offsets of every step-th unit (step 1 = all).
+-func repIRMaterializeRange(skel []byte, ix *repIRRangeIndex, step int, unit func(i int) ([]byte, error),
+-	plainAt func(from, to int64) ([]byte, error), a, b int64) ([]byte, repIRRangeNeeds, error) {
+-	var need repIRRangeNeeds
+-	need.SkeletonBytes = len(skel)
+-	sk, err := repIRParseSkeleton(skel, 1<<40)
+-	if err != nil {
+-		return nil, need, err
+-	}
+-	if sk.Codec != repIRPred {
+-		return nil, need, repIRcorrupt("range materialization supports the predictive codec only")
+-	}
+-	if a < 0 || b < a || b > int64(sk.StreamLen) {
+-		return nil, need, fmt.Errorf("range [%d,%d) outside the %d byte stream", a, b, sk.StreamLen)
+-	}
+-	nu := len(sk.Units)
+-	startPos := make([]int64, nu) // plaintext offset of each unit
+-	tokStart := make([]int, nu)   // global token index of each unit's first token
+-	storedPos := map[int]int64{}  // plaintext offset of each stored block
+-	blockTok := make([]int, len(sk.Blocks)+1)
+-	{
+-		for i := range sk.Blocks {
+-			blockTok[i+1] = blockTok[i] + sk.Blocks[i].NTokens
+-		}
+-		var acc int64
+-		next := 0 // next block to examine for stored placement
+-		ti := 0
+-		place := func(limit int) {
+-			for next < len(sk.Blocks) && blockTok[next] <= limit {
+-				if sk.Blocks[next].Kind == repDFStored {
+-					storedPos[next] = acc
+-					acc += int64(sk.Blocks[next].StoredLen)
+-				}
+-				next++
+-			}
+-		}
+-		for k, u := range sk.Units {
+-			place(ti)
+-			startPos[k], tokStart[k] = acc, ti
+-			acc += int64(u.PlainLen)
+-			ti += u.NTokens
+-		}
+-		place(1 << 60)
+-	}
+-	// starting unit: the last indexed unit whose first byte lies before a
+-	u0 := -1
+-	if a > 0 {
+-		if j := sort.Search(len(ix.UnitBits), func(i int) bool { return ix.UnitBits[i]/8 >= a }) - 1; j >= 0 {
+-			u0 = j * step
+-		}
+-	}
+-	var startBit int64
+-	g := 0 // global token index decoding starts at
+-	if u0 >= 0 {
+-		startBit, g = ix.UnitBits[u0/step], tokStart[u0]
+-		need.FirstUnit = u0
+-	}
+-	// block containing token g
+-	bi := 0
+-	for u0 >= 0 && bi < len(sk.Blocks) && (sk.Blocks[bi].Kind == repDFStored || blockTok[bi+1] <= g) {
+-		bi++
+-	}
+-	if u0 >= 0 && bi == len(sk.Blocks) {
+-		return nil, need, repIRcorrupt("unit %d starts after the last block", u0)
+-	}
+-	bi0 := bi
+-
+-	// unit token cache (small LRU)
+-	type cached struct {
+-		k    int
+-		toks []repDFToken
+-	}
+-	var cache []cached
+-	var fetched [][2]int64
+-	tokensOf := func(k int) ([]repDFToken, error) {
+-		for _, c := range cache {
+-			if c.k == k {
+-				return c.toks, nil
+-			}
+-		}
+-		u := sk.Units[k]
+-		wbase := max(0, startPos[k]-repIRwarmMax)
+-		pl, err := plainAt(wbase, startPos[k]+int64(u.PlainLen))
+-		if err != nil {
+-			return nil, err
+-		}
+-		if int64(len(pl)) != startPos[k]+int64(u.PlainLen)-wbase {
+-			return nil, repIRcorrupt("plaintext fetch returned %d bytes", len(pl))
+-		}
+-		fetched = append(fetched, [2]int64{wbase, wbase + int64(len(pl))})
+-		data, err := unit(k)
+-		if err != nil {
+-			return nil, err
+-		}
+-		need.UnitBytes += len(data)
+-		need.UnitsDecoded++
+-		runs, err := repIRnewPredictor(pl, 0).decodeUnit(data, int(startPos[k]-wbase), u.PlainLen)
+-		if err != nil {
+-			return nil, fmt.Errorf("unit %d: %w", k, err)
+-		}
+-		toks := make([]repDFToken, 0, u.NTokens)
+-		pos := int(startPos[k] - wbase)
+-		for _, r := range runs {
+-			for j := uint32(0); j < r.Lits; j++ {
+-				toks = append(toks, repDFLiteral(pl[pos]))
+-				pos++
+-			}
+-			if r.M != 0 {
+-				toks = append(toks, r.M)
+-				pos += r.M.Length()
+-			}
+-		}
+-		if len(toks) != u.NTokens {
+-			return nil, repIRcorrupt("unit %d decodes to %d tokens, index says %d", k, len(toks), u.NTokens)
+-		}
+-		cache = append(cache, cached{k, toks})
+-		if len(cache) > 128 {
+-			cache = cache[1:]
+-		}
+-		return toks, nil
+-	}
+-	unitOf := func(tok int) int { return sort.Search(nu, func(i int) bool { return tokStart[i] > tok }) - 1 }
+-	tokenAt := func(tok int) (repDFToken, error) {
+-		k := unitOf(tok)
+-		if k < 0 || k >= nu {
+-			return 0, repIRcorrupt("token %d has no unit", tok)
+-		}
+-		ts, err := tokensOf(k)
+-		if err != nil {
+-			return 0, err
+-		}
+-		return ts[tok-tokStart[k]], nil
+-	}
+-
+-	emitted := map[int]bool{}
+-	var out bytes.Buffer
+-	w := repDFNewStreamWriterAt(&out, startBit)
+-	done := func() bool { return w.BitPos() >= 8*b }
+-	for ; bi < len(sk.Blocks) && !done(); bi++ {
+-		m := &sk.Blocks[bi]
+-		blk := repDFBlock{Final: m.Final, Kind: m.Kind}
+-		if m.Kind == repDFStored {
+-			blk.PadBits, blk.PadLen, blk.PlainLen, blk.AutoPad = m.PadBits, m.PadLen, m.StoredLen, m.AutoPad
+-			from := storedPos[bi]
+-			data, err := plainAt(from, from+int64(m.StoredLen))
+-			if err != nil {
+-				return nil, need, err
+-			}
+-			fetched = append(fetched, [2]int64{from, from + int64(len(data))})
+-			if err := w.Begin(&blk); err != nil {
+-				return nil, need, err
+-			}
+-			if err := w.Stored(&blk, data); err != nil {
+-				return nil, need, err
+-			}
+-			continue
+-		}
+-		if m.Kind == repDFDynamic && !m.Pred {
+-			blk.HLIT, blk.HDIST, blk.HCLEN, blk.CLLens, blk.CLSyms = m.HLIT, m.HDIST, m.HCLEN, m.CLLens, m.CLSyms
+-			if blk.LitLens, blk.DistLens = repIRExpandLengths(m); blk.LitLens == nil {
+-				return nil, need, repIRcorrupt("block %d code lengths", bi)
+-			}
+-		}
+-		if m.Pred { // every token of the block is needed before its header is known
+-			toks := make([]repDFToken, 0, m.NTokens)
+-			for t := blockTok[bi]; t < blockTok[bi+1]; t++ {
+-				tk, err := tokenAt(t)
+-				if err != nil {
+-					return nil, need, err
+-				}
+-				toks = append(toks, tk)
+-			}
+-			plainLen := 0
+-			for _, tk := range toks {
+-				plainLen += repIRtokenPlain(tk)
+-			}
+-			kind, pm, ok := repIRzlibBlock(toks, plainLen)
+-			if !ok || kind != repDFDynamic {
+-				return nil, need, repIRcorrupt("block %d: predicted header is not dynamic", bi)
+-			}
+-			blk.HLIT, blk.HDIST, blk.HCLEN, blk.CLLens, blk.CLSyms = pm.HLIT, pm.HDIST, pm.HCLEN, pm.CLLens, pm.CLSyms
+-			if blk.LitLens, blk.DistLens = repIRExpandLengths(&pm); blk.LitLens == nil {
+-				return nil, need, repIRcorrupt("block %d: predicted code lengths", bi)
+-			}
+-		}
+-		first := blockTok[bi]
+-		if u0 >= 0 && bi == bi0 {
+-			// the range starts inside this block: its header lies before startBit
+-			first = g
+-			if err := w.Resume(&blk); err != nil {
+-				return nil, need, err
+-			}
+-		} else if err := w.Begin(&blk); err != nil {
+-			return nil, need, err
+-		}
+-		for t := first; t < blockTok[bi+1]; t++ {
+-			emitted[unitOf(t)] = true
+-			tk, err := tokenAt(t)
+-			if err != nil {
+-				return nil, need, err
+-			}
+-			if err := w.Token(tk); err != nil {
+-				return nil, need, err
+-			}
+-			if done() {
+-				break
+-			}
+-		}
+-		if done() {
+-			break
+-		}
+-		if err := w.End(); err != nil {
+-			return nil, need, err
+-		}
+-	}
+-	if bi >= len(sk.Blocks) && !done() {
+-		if err := w.Finish(sk.TailPadBits, sk.TailPadLen); err != nil {
+-			return nil, need, err
+-		}
+-	}
+-	if err := w.Drain(); err != nil {
+-		return nil, need, err
+-	}
+-	need.OutBytes = out.Len()
+-	need.RangeUnits = len(emitted)
+-	need.HeaderUnits = need.UnitsDecoded - need.RangeUnits
+-	sort.Slice(fetched, func(i, j int) bool { return fetched[i][0] < fetched[j][0] })
+-	hi := int64(-1)
+-	for _, iv := range fetched { // union of the fetched intervals
+-		if iv[1] <= hi {
+-			continue
+-		}
+-		need.PlainBytes += iv[1] - max(iv[0], hi)
+-		hi = iv[1]
+-	}
+-	base := startBit / 8
+-	if b > base+int64(out.Len()) {
+-		return nil, need, repIRcorrupt("range ends at %d but only %d bytes were produced from %d", b, base+int64(out.Len()), base)
+-	}
+-	return append([]byte(nil), out.Bytes()[a-base:b-base]...), need, nil
+-}
+-
+ // Port source: zeros3-z3/ir/rc.go
+ const (
+ 	repIRprobBits = 12
+@@ -79250,19 +78932,6 @@ func repIRnewE2() *repIRe2model {
+ 	return m
+ }
+ 
+-// Port source: zeros3-z3/ir/unit.go
+-func repIRlenBucket(l int) int {
+-	switch {
+-	case l <= 4:
+-		return 0
+-	case l <= 8:
+-		return 1
+-	case l <= 16:
+-		return 2
+-	}
+-	return 3
+-}
+-
+ // Port source: zeros3-z3/ir/unit.go
+ func repIRlitBucket(n int) int {
+ 	switch {
+@@ -79276,14 +78945,6 @@ func repIRlitBucket(n int) int {
+ 	return 3
+ }
+ 
+-// Port source: zeros3-z3/ir/unit.go
+-// litRun codes a literal-run length (the number of literal tokens before the
+-// next match, or at the end of the unit).
+-func (m *repIRe2model) litRun(io *repIRrcio, n int) int {
+-	io.cat = repIRCatLitRun
+-	return io.gamma(m.lrUn[repIRlenBucket(m.prevLen)][:], m.lrMant[:], n)
+-}
+-
+ // Port source: zeros3-z3/ir/unit.go
+ func (m *repIRe2model) distCtx(length int) int {
+ 	switch {
+@@ -81479,10 +81140,6 @@ type repZSStats struct {
+ 	Empty        int       // compressed blocks without sequences
+ }
+ 
+-// Port source: zeros3-z3/zstdz3/parse.go
+-// IRBytes is the full description: skeleton plus units.
+-func (s *repZSStats) IRBytes() int { return s.SkeletonBytes + s.UnitBytes + s.FallbackBytes }
+-
+ // Port source: zeros3-z3/zstdz3/parse.go
+ // Options configure Parse.
+ type repZSOptions struct {
+@@ -82654,19 +82311,6 @@ type repZSSkeleton struct{ Frames []repZSFrameRec }
+ // Port source: zeros3-z3/zstdz3/skeleton.go
+ const repZSskelVersion = 1
+ 
+-// Port source: zeros3-z3/zstdz3/skeleton.go
+-// UnitCount is the number of blocks that contribute to the unit stream.
+-func (s *repZSSkeleton) UnitCount() (n int) {
+-	for i := range s.Frames {
+-		for j := range s.Frames[i].Blocks {
+-			if s.Frames[i].Blocks[j].HasUnit() {
+-				n++
+-			}
+-		}
+-	}
+-	return
+-}
+-
+ // Port source: zeros3-z3/zstdz3/skeleton.go
+ func repZSappendUv(b []byte, v uint64) []byte { return binary.AppendUvarint(b, v) }
+ 
+@@ -85202,37 +84846,6 @@ func (x *repGTIdx) Lookup(id []byte) (int, repGTLookupStats) {
+ 	return -1, st
+ }
+ 
+-// Port source: zeros3-z3/gitz3/idx.go
+-// CheckAgainstPack verifies that the index describes exactly this pack:
+-// matching pack checksum, object set, offsets and CRCs (Pack must be resolved).
+-func (x *repGTIdx) CheckAgainstPack(p *repGTPack) error {
+-	if !p.resolved {
+-		return repGTErrUnsupported
+-	}
+-	if x.N != len(p.Entries) || !bytes.Equal(x.PackSum, p.Trailer) {
+-		return repGTErrMismatch
+-	}
+-	for i := 0; i < x.N; i++ {
+-		id, err := x.ReadID(i)
+-		if err != nil {
+-			return err
+-		}
+-		off, err := x.ReadOffset(i)
+-		if err != nil {
+-			return err
+-		}
+-		crc, err := x.ReadCRC(i)
+-		if err != nil {
+-			return err
+-		}
+-		j := p.IndexOfID(id)
+-		if j < 0 || p.Entries[j].Off != off || p.Entries[j].CRC != crc {
+-			return repGTErrMismatch
+-		}
+-	}
+-	return nil
+-}
+-
+ // Port source: zeros3-z3/gitz3/objects.go
+ // CanonHeader returns "<type> <size>\x00".
+ func repGTCanonHeader(t repGTObjType, size int64) []byte {
+@@ -85410,38 +85023,6 @@ func (p *repGTPack) Bytes(off, end int64) ([]byte, error) {
+ 	return b, nil
+ }
+ 
+-// Port source: zeros3-z3/gitz3/pack.go
+-// WriteRange streams the pack bytes [off,end) to w.
+-func (p *repGTPack) WriteRange(w io.Writer, off, end int64) error {
+-	r, err := p.Range(off, end)
+-	if err != nil {
+-		return err
+-	}
+-	n, err := io.Copy(w, r)
+-	if err == nil && n != end-off {
+-		err = repGTcorrupt("source ended at %d of %d", off+n, end)
+-	}
+-	return err
+-}
+-
+-// Port source: zeros3-z3/gitz3/pack.go
+-// EntryBytes is the exact bytes of entry i (header, base encoding, zlib stream).
+-func (p *repGTPack) EntryBytes(i int) ([]byte, error) {
+-	return p.Bytes(p.Entries[i].Off, p.Entries[i].End)
+-}
+-
+-// Port source: zeros3-z3/gitz3/pack.go
+-// ZlibBytes is the exact zlib stream of entry i.
+-func (p *repGTPack) ZlibBytes(i int) ([]byte, error) {
+-	return p.Bytes(p.Entries[i].ZOff, p.Entries[i].ZEnd)
+-}
+-
+-// Port source: zeros3-z3/gitz3/pack.go
+-// HeaderBytes is the entry's type/size varint plus its OFS/REF base encoding.
+-func (p *repGTPack) HeaderBytes(i int) ([]byte, error) {
+-	return p.Bytes(p.Entries[i].Off, p.Entries[i].ZOff)
+-}
+-
+ // Port source: zeros3-z3/gitz3/pack.go
+ // maxEntryHdr bounds the type/size varint (10) plus an OFS varint (10) or a REF id (32).
+ const repGTmaxEntryHdr = 64
+@@ -85882,51 +85463,6 @@ func (p *repGTPack) Object(i int, cache map[int][]byte) ([]byte, error) {
+ 	return base, nil
+ }
+ 
+-// Port source: zeros3-z3/gitz3/pack.go
+-// IndexOfID returns the entry index of an object id, or -1 (after Resolve).
+-func (p *repGTPack) IndexOfID(id []byte) int {
+-	if i, ok := p.ids[string(id)]; ok {
+-		return i
+-	}
+-	return -1
+-}
+-
+-// Port source: zeros3-z3/gitz3/reads.go
+-// Range is [Off, Off+Len) of a file.
+-type repGTRange struct{ Off, Len int64 }
+-
+-// Port source: zeros3-z3/gitz3/reads.go
+-// LookupRanges returns the byte ranges of the index a lookup of id reads: the
+-// two fanout words, each binary-search probe's id, and the CRC and offset of
+-// the hit (CRC is read to verify).
+-func (x *repGTIdx) LookupRanges(id []byte) []repGTRange {
+-	var rs []repGTRange
+-	hs := int64(x.Algo.Size())
+-	b := int(id[0])
+-	lo := 0
+-	if b > 0 {
+-		lo = int(x.Fanout[b-1])
+-		rs = append(rs, repGTRange{8 + 4*int64(b-1), 4})
+-	}
+-	rs = append(rs, repGTRange{8 + 4*int64(b), 4})
+-	hi := int(x.Fanout[b])
+-	for lo < hi {
+-		m := (lo + hi) / 2
+-		rs = append(rs, repGTRange{int64(x.idsOff) + int64(m)*hs, hs})
+-		c := bytes.Compare(x.ID(m), id)
+-		switch {
+-		case c == 0:
+-			rs = append(rs, repGTRange{int64(x.crcOff) + 4*int64(m), 4}, repGTRange{int64(x.offOff) + 4*int64(m), 4})
+-			return rs
+-		case c < 0:
+-			lo = m + 1
+-		default:
+-			hi = m
+-		}
+-	}
+-	return rs
+-}
+-
+ // Port source: zeros3-z3/gitz3/rep.go
+ // Entry modes in the exact recipe.
+ const (
+@@ -93430,10 +92966,6 @@ func (m *authMigrator) commitRep(i int, o *authObj, root *repRoot, added int64,
+ 	return m.commit(i, o, rec, nil, plan, "rep", finish)
+ }
+ 
+-// authChunkKnown reports whether a chunk is already referenced by a CDC object
+-// (so a representation component equal to it adds no bytes).
+-func (s *Store) authChunkKnown(sum [32]byte, refs map[[32]byte]int) bool { return refs[sum] > 0 }
+-
+ func authPinFor(o *authObj) (*authRecord, error) {
+ 	ps, err := chunkPieces(o.man)
+ 	if err != nil {
+@@ -102834,7 +102366,7 @@ var rgProducerSums = map[byte]string{
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "e89711e6d8d7c71b1b4cfaa1b89c7ca2daacd280664665e15400b5265ea9e243"
++const rgProducerSource = "0cba92805e9652f708101cc7fb344a40b1673ed55ecb82dd8eda000ac3f43f1f"
+ 
+ // END rgProducerSource
+ 
+@@ -113100,96 +112632,6 @@ func (x *dwDcoreIndex) bestNear(t []byte, i, lo int, h uint64, hint int64, loc i
+ 	return
+ }
+ 
+-// Candidate is one possible set of delta bases for a target.
+-type dwDcoreCandidate struct {
+-	ID    int
+-	Bases [][]byte
+-}
+-
+-// SelectOpts configures candidate selection.
+-type dwDcoreSelectOpts struct {
+-	Params    dwDcoreParams
+-	FrameSpan int64
+-	// Finalists caps exact encodings in staged mode (0 = unlimited, bounded by
+-	// the stop rule).
+-	Finalists int
+-	// Slack widens the stop rule: a candidate is exact-encoded while its
+-	// Lower <= best exact * (1+Slack).
+-	Slack float64
+-	Est   dwDcoreEstimateOpts
+-	// Exhaustive exact-encodes every candidate (the oracle).
+-	Exhaustive bool
+-	// MinSaving rejects a delta unless exact <= direct * (1-MinSaving).
+-	MinSaving float64
+-}
+-
+-// Selection is the outcome of choosing among candidates.
+-type dwDcoreSelection struct {
+-	Best          int // index into the candidate slice, -1 = keep the prior form
+-	Size          int64
+-	Ops           []dwDcoreOp
+-	Direct        int64 // exact size of the target stored without bases
+-	Matched       int   // candidates matched
+-	ExactEncoded  int   // exact (deflating) encodings executed
+-	RejectedEarly int   // candidates never exactly encoded
+-	Estimates     []dwDcoreEstimate
+-	Exact         []int64 // per candidate; 0 where not computed
+-}
+-
+-func dwDcore_directSize(t []byte, fs int64) int64 {
+-	return dwDcoreEnvelopeSize([]dwDcoreOp{{N: int64(len(t)), Base: -1, Lit: t}}, fs)
+-}
+-
+-// Select chooses the delta candidate with the smallest exact envelope, using
+-// either exhaustive exact costing or the staged estimator. In both modes the
+-// returned program is exact: only the ranking differs, so a wrong estimate can
+-// reject a better candidate (regret) but never yields an invalid delta.
+-func dwDcoreSelect(target []byte, cands []dwDcoreCandidate, o dwDcoreSelectOpts) (dwDcoreSelection, error) {
+-	if o.Params.Window == 0 {
+-		o.Params = dwDcoreDefaultParams()
+-	}
+-	sel := dwDcoreSelection{Best: -1, Estimates: make([]dwDcoreEstimate, len(cands)), Exact: make([]int64, len(cands))}
+-	ops := make([][]dwDcoreOp, len(cands))
+-	for i, c := range cands {
+-		x, err := dwDcoreBuildIndex(c.Bases, o.Params)
+-		if err != nil {
+-			continue // an unsupported base can never win; the prior form remains
+-		}
+-		ops[i] = x.Match(target)
+-		sel.Matched++
+-		sel.Estimates[i] = dwDcoreEstimateProgram(ops[i], o.Est)
+-	}
+-	order := make([]int, 0, len(cands))
+-	for i := range cands {
+-		if ops[i] != nil {
+-			order = append(order, i)
+-		}
+-	}
+-	sort.SliceStable(order, func(a, b int) bool { return sel.Estimates[order[a]].Est < sel.Estimates[order[b]].Est })
+-	sel.Direct = dwDcore_directSize(target, o.FrameSpan)
+-	bestExact := int64(-1)
+-	for rank, i := range order {
+-		if !o.Exhaustive && bestExact >= 0 {
+-			limit := float64(bestExact) * (1 + o.Slack)
+-			if float64(sel.Estimates[i].Lower) > limit || (o.Finalists > 0 && rank >= o.Finalists) {
+-				sel.RejectedEarly++
+-				continue
+-			}
+-		}
+-		n := dwDcoreEnvelopeSize(ops[i], o.FrameSpan)
+-		sel.Exact[i] = n
+-		sel.ExactEncoded++
+-		if bestExact < 0 || n < bestExact {
+-			bestExact = n
+-			sel.Best, sel.Size, sel.Ops = i, n, ops[i]
+-		}
+-	}
+-	if sel.Best >= 0 && float64(sel.Size) > float64(sel.Direct)*(1-o.MinSaving) {
+-		sel.Best, sel.Ops = -1, nil
+-	}
+-	return sel, nil
+-}
+-
+ var (
+ 	dwDcoreErrWindowFormat = errors.New("dcore: invalid windowed delta")
+ 	dwDcoreErrWindowAuth   = errors.New("dcore: windowed delta authentication failed")
+@@ -117315,117 +116757,6 @@ func (s *ncNumcore_session) stats(o *ncNumcoreObject) ncNumcoreDecStats {
+ 		CacheHits: s.cache.Hits, CacheMiss: s.cache.Miss}
+ }
+ 
+-// DecodeTo streams the original file to w. Every window and the gap section are authenticated
+-// before their bytes are written; the whole-file SHA-256 is checked at the end (ErrDigest7).
+-func (o *ncNumcoreObject) DecodeTo(ctx context.Context, w io.Writer, rv ncNumcoreResolver, opt ncNumcoreDecOpts) (ncNumcoreDecStats, error) {
+-	s := ncNumcore_newSession(rv, opt.CacheBytes)
+-	gaps, err := s.gapsOf(ctx, o, 0)
+-	if err != nil {
+-		return s.stats(o), err
+-	}
+-	h := sha256.New()
+-	emit := func(b []byte) error {
+-		h.Write(b)
+-		n, err := w.Write(b)
+-		if err == nil && n != len(b) {
+-			err = io.ErrShortWrite
+-		}
+-		return err
+-	}
+-	workers := opt.Workers
+-	if workers < 1 {
+-		workers = 1
+-	}
+-	type job struct {
+-		ti  int
+-		k   int64
+-		out []byte
+-		err error
+-		wg  sync.WaitGroup
+-	}
+-	jobs := make(chan *job, workers)
+-	parent := ctx
+-	ctx, cancel := context.WithCancel(ctx)
+-	defer cancel()
+-	var wg sync.WaitGroup
+-	for i := 0; i < workers; i++ {
+-		wg.Add(1)
+-		go func() {
+-			defer wg.Done()
+-			for j := range jobs {
+-				t := &o.T[j.ti]
+-				_, n := t.winBytes(j.k)
+-				j.out = make([]byte, n)
+-				j.err = s.decodeWindow(ctx, o, 0, j.ti, j.k, j.out)
+-				j.wg.Done()
+-			}
+-		}()
+-	}
+-	// producer: file order; gaps are interleaved by the writer below
+-	type item struct {
+-		gap []byte
+-		j   *job
+-	}
+-	items := make(chan item, 2*workers)
+-	go func() {
+-		defer close(items)
+-		defer close(jobs)
+-		gp, prev := int64(0), int64(0)
+-		for ti := range o.T {
+-			t := &o.T[ti]
+-			if g := t.Off - prev; g > 0 {
+-				items <- item{gap: gaps[gp : gp+g]}
+-				gp += g
+-			}
+-			prev = t.Off + t.Len
+-			for k := range t.W {
+-				j := &job{ti: ti, k: int64(k)}
+-				j.wg.Add(1)
+-				select {
+-				case jobs <- j:
+-				case <-ctx.Done():
+-					return
+-				}
+-				items <- item{j: j}
+-			}
+-		}
+-		if g := o.FileLen - prev; g > 0 {
+-			items <- item{gap: gaps[gp : gp+g]}
+-		}
+-	}()
+-	var first error
+-	for it := range items {
+-		if first != nil {
+-			continue
+-		}
+-		if it.j == nil {
+-			first = emit(it.gap)
+-		} else {
+-			it.j.wg.Wait()
+-			if first = it.j.err; first == nil {
+-				first = emit(it.j.out)
+-			}
+-		}
+-		if first != nil {
+-			cancel()
+-		}
+-	}
+-	wg.Wait()
+-	st := s.stats(o)
+-	if first == nil {
+-		first = parent.Err()
+-	}
+-	if first != nil {
+-		return st, first
+-	}
+-	var got ncNumcoreID
+-	h.Sum(got[:0])
+-	if got != o.FileSHA {
+-		return st, ncNumcoreErrDigest7
+-	}
+-	return st, nil
+-}
+-
+ // ReadRange returns file bytes [off, off+n) decoding only the covering windows (each verified).
+ func (o *ncNumcoreObject) ReadRange(ctx context.Context, off, n int64, rv ncNumcoreResolver, opt ncNumcoreDecOpts) ([]byte, ncNumcoreDecStats, error) {
+ 	s := ncNumcore_newSession(rv, opt.CacheBytes)
+@@ -125373,14 +124704,6 @@ func (c *hcBrotliz3_command) restoreDistanceCode() uint32 {
+ 	return offset + c.distExtra + hcBrotliz3_numDistShort
+ }
+ 
+-func (c *hcBrotliz3_command) distanceContext() uint32 {
+-	r, k := uint32(c.cmdPrefix>>6), uint32(c.cmdPrefix&7)
+-	if (r == 0 || r == 2 || r == 4 || r == 7) && k <= 2 {
+-		return k
+-	}
+-	return 3
+-}
+-
+ type hcBrotliz3_searchResult struct {
+ 	len, distance uint64
+ 	score         uint64
+@@ -132413,11 +131736,6 @@ type repSSSizes struct {
+ 	Head, Framing, Snappy, Zstd, LZ4, Explicit, Groups, Trailers, Digests int64
+ }
+ 
+-// Port source: zeros3-z3/sstz3/recipe.go
+-func (s repSSSizes) Total() int64 {
+-	return s.Head + s.Framing + s.Snappy + s.Zstd + s.LZ4 + s.Explicit + s.Groups + s.Trailers + s.Digests
+-}
+-
+ // Port source: zeros3-z3/sstz3/recipe.go
+ func repSSappendUv(b []byte, v uint64) []byte { return binary.AppendUvarint(b, v) }
+ 
+@@ -133808,12 +133126,6 @@ func (a *repPQAnalyzer) Content(c *repPQChunk, value func(rec []byte) error, lev
+ 	return false, nil
+ }
+ 
+-// Port source: zeros3-z3/parquetz3/analyze.go
+-// FinishColumn flushes the level run still open at the end of a column.
+-func (a *repPQAnalyzer) FinishColumn(col int, level func(rec []byte, items int) error) error {
+-	return a.Runs(col).finish(level)
+-}
+-
+ // Port source: zeros3-z3/parquetz3/codec.go
+ // Compression replay. A page payload is a function of its decoded body only through the
+ // producer's encoder, which is not reproducible in general, so every page carries a
+@@ -136503,48 +135815,6 @@ func (st *repPQrunState) finish(fn func(rec []byte, items int) error) error {
+ 	return st.emit(fn)
+ }
+ 
+-// Port source: zeros3-z3/parquetz3/pagebody.go
+-// PageBody returns the uncompressed body of a page (v1: the whole body; v2: the level
+-// bytes followed by the decompressed value section) and the codec recipe that rebuilds
+-// the stored payload from it. The recipe is verified. It is the "decompressed page"
+-// view used by the structural baselines and by the logical representation's analyzer.
+-func (a *repPQAnalyzer) PageBody(c *repPQChunk, p *repPQPage) ([]byte, repPQCompRec, error) {
+-	payload, err := repPQReadPayload(a.R, p)
+-	if err != nil {
+-		return nil, repPQCompRec{}, err
+-	}
+-	if p.Type != repPQPageDataV2 {
+-		return a.comp(c.Codec).Analyze(payload, int64(p.Uncomp))
+-	}
+-	lv := int64(p.DefLen) + int64(p.RepLen)
+-	if !p.IsComp {
+-		return payload, repPQCompRec{ID: repPQCompNone}, nil
+-	}
+-	vals, rec, err := a.comp(c.Codec).Analyze(payload[lv:], int64(p.Uncomp)-lv)
+-	if err != nil {
+-		return nil, rec, err
+-	}
+-	return append(append(make([]byte, 0, int64(len(vals))+lv), payload[:lv]...), vals...), rec, nil
+-}
+-
+-// Port source: zeros3-z3/parquetz3/pagebody.go
+-// PagePayload rebuilds the stored payload of page p from its body and codec recipe.
+-func (a *repPQAnalyzer) PagePayload(p *repPQPage, body []byte, rec repPQCompRec) ([]byte, error) {
+-	cp := a.comp(repPQCodecNone)
+-	if p.Type != repPQPageDataV2 {
+-		return cp.Replay(rec, body)
+-	}
+-	lv := int64(p.DefLen) + int64(p.RepLen)
+-	if lv > int64(len(body)) {
+-		return nil, repPQcorrupt("v2 level bytes %d beyond the body", lv)
+-	}
+-	v, err := cp.Replay(rec, body[lv:])
+-	if err != nil {
+-		return nil, err
+-	}
+-	return append(append(make([]byte, 0, int64(len(v))+lv), body[:lv]...), v...), nil
+-}
+-
+ // Port source: zeros3-z3/parquetz3/recipe.go
+ // Segment kinds of the recipe: the file is the concatenation of its segments in order.
+ const (
+@@ -136616,12 +135886,6 @@ type repPQSizes struct {
+ 	Digests  int64 // the member table (32 B per member)
+ }
+ 
+-// Port source: zeros3-z3/parquetz3/recipe.go
+-// Total is the whole recipe including the member table.
+-func (s repPQSizes) Total() int64 {
+-	return s.Frames + s.Headers + s.Layout + s.CompRefs + s.Columns + s.Other + s.Digests
+-}
+-
+ // Port source: zeros3-z3/parquetz3/recipe.go
+ // Version 2 is written only for a recipe with a compression id from repPQcompHard up (Brotli, LZ4_RAW):
+ // a build that stops at version 1 refuses it by its first byte, and a version 1 recipe is unchanged.
+@@ -138704,13 +137968,6 @@ func (r *repTCReader) I64() (int64, error) {
+ 	return repTCunzig64(u), nil
+ }
+ 
+-// Port source: zeros3-z3/thriftcompactz3/compact.go
+-// Byte reads one raw byte value (Thrift i8).
+-func (r *repTCReader) Byte() (int8, error) {
+-	c, err := r.byte()
+-	return int8(c), err
+-}
+-
+ // Port source: zeros3-z3/thriftcompactz3/compact.go
+ // Binary reads a length-prefixed string/binary. The result aliases the buffer.
+ func (r *repTCReader) Binary() ([]byte, error) {
+@@ -138955,18 +138212,6 @@ func (repSCparquetDecoder) Expand(c *repCall, emit func([32]byte)) error {
+ 	return repPQComponents(rec, func(id repPQID) ([]byte, error) { return c.structuredGet(id) }, repStructuredParquetLimits(), func(id repPQID) { emit(id) })
+ }
+ 
+-// Port source: zeros3-z3/repz3/kinds/parquet.go
+-// ReadParquetRange returns bytes [off, off+n) of an opened Parquet representation,
+-// rebuilding only the segments (pages) that overlap the range.
+-func repSCReadParquetRange(c *repCall, off, n int64) ([]byte, repPQRangeStats, error) {
+-	if n < 0 || n > 64<<20 {
+-		return nil, repPQRangeStats{}, errRepLimit
+-	}
+-	var out bytes.Buffer
+-	st, err := repSCParquetRangeTo(c, &out, off, n)
+-	return out.Bytes(), st, err
+-}
+-
+ func repSCParquetRangeTo(c *repCall, w io.Writer, off, n int64) (repPQRangeStats, error) {
+ 	if c.Rep.Kind != repKindParquet {
+ 		return repPQRangeStats{}, errors.New("kinds: not a Parquet representation")
+@@ -139635,9 +138880,6 @@ func repIXNewClassIndex(handles []int, ids []repIXIdentity, k0 int) *repIXClassI
+ 	return c
+ }
+ 
+-// Port source: zeros3-z3/idxref/idxref.go
+-func (c *repIXClassIndex) Collisions() int { return c.pi.Collisions() }
+-
+ // Port source: zeros3-z3/idxref/idxref.go
+ func (c *repIXClassIndex) Duplicates() int {
+ 	if c.unique {
+@@ -141125,13 +140367,6 @@ func repDXSplitComp(c []byte) (payload []byte, streams [repDXnumStream][]byte, e
+ 	return p, streams, nil
+ }
+ 
+-// Port source: zeros3-z3/dexz3/rep.go
+-// Decode rebuilds the DEX from Meta and the component bytes (in order). Every length it allocates
+-// from is bounded by the component bytes it was handed.
+-func repDXDecode(meta []byte, comps [][]byte) ([]byte, error) {
+-	return repDXDecodeFrom(meta, len(comps), func(i int) ([]byte, error) { return comps[i], nil })
+-}
+-
+ // Port source: zeros3-z3/dexz3/rep.go
+ // DecodeFrom consumes groups without retaining a complete input-component set.
+ func repDXDecodeFrom(meta []byte, count int, get func(int) ([]byte, error)) ([]byte, error) {
+@@ -141986,16 +141221,6 @@ func (c *repDXcur) u8() uint32 {
+ 	return uint32(v)
+ }
+ 
+-// Port source: zeros3-z3/dexz3/walk.go
+-func (c *repDXcur) u16() uint32 {
+-	if !c.need(2) {
+-		return 0
+-	}
+-	v := repDXle16(c.b.span(c.p, 2))
+-	c.p += 2
+-	return v
+-}
+-
+ // Port source: zeros3-z3/dexz3/walk.go
+ func (c *repDXcur) u32() uint32 {
+ 	if !c.need(4) {
+@@ -143454,13 +142679,6 @@ type repCLlent struct {
+ 	slot int
+ }
+ 
+-// Port source: zeros3-z3/clrz3/decode.go
+-// Decode rebuilds the assembly from Meta and the component bytes (in order). Every length it
+-// allocates from is bounded by the component bytes it was handed.
+-func repCLDecode(meta []byte, comps [][]byte) ([]byte, error) {
+-	return repCLDecodeFrom(meta, len(comps), func(i int) ([]byte, error) { return comps[i], nil })
+-}
+-
+ // Port source: zeros3-z3/clrz3/decode.go
+ // DecodeFrom consumes one component at a time. A getter may reuse its buffer on
+ // the next call. Components must be immutable across the two bounded passes;
+@@ -144416,18 +143634,6 @@ func (f *repCLFile) colWidth(c repCLColDef) int {
+ // Rows is the row count of table t.
+ func (f *repCLFile) Rows(t int) uint32 { return f.Tables[t].Rows }
+ 
+-// Port source: zeros3-z3/clrz3/file.go
+-// CodedWidth is the byte width of a coded-index family in this file.
+-func (f *repCLFile) CodedWidth(c int) int { return f.codedW[c] }
+-
+-// Port source: zeros3-z3/clrz3/file.go
+-// HeapWidths returns the byte widths of #Strings, #GUID and #Blob indexes.
+-func (f *repCLFile) HeapWidths() (str, guid, blob int) { return f.strW, f.guidW, f.blobW }
+-
+-// Port source: zeros3-z3/clrz3/file.go
+-// IndexWidth is the byte width of a simple index into table t.
+-func (f *repCLFile) IndexWidth(t int) int { return f.tabW[t] }
+-
+ // Port source: zeros3-z3/clrz3/file.go
+ // RowOff is the file offset of row r (1-based) of table t.
+ func (f *repCLFile) RowOff(t int, r uint32) int64 {
+@@ -144445,23 +143651,6 @@ func (f *repCLFile) Col(data []byte, t int, r uint32, c int) uint32 {
+ 	return repCLle32(data[o:])
+ }
+ 
+-// Port source: zeros3-z3/clrz3/file.go
+-// PutCol writes column c of row r of table t into data (width as in the file; a value that does
+-// not fit is an error).
+-func (f *repCLFile) PutCol(data []byte, t int, r uint32, c int, v uint32) error {
+-	cl := f.Tables[t].Cols[c]
+-	o := f.RowOff(t, r) + int64(cl.Off)
+-	if cl.W == 2 {
+-		if v > 0xffff {
+-			return repCLbad("value %d does not fit a 2-byte %s.%s", v, repCLTableName(t), repCLschema[t][c].Name)
+-		}
+-		binary.LittleEndian.PutUint16(data[o:], uint16(v))
+-		return nil
+-	}
+-	binary.LittleEndian.PutUint32(data[o:], v)
+-	return nil
+-}
+-
+ // Port source: zeros3-z3/clrz3/file.go
+ // DecodeCoded splits a coded-index value into its target table and row. ok is false for a tag
+ // that names no table. A zero value is the null reference (table -1, row 0).
+@@ -144496,19 +143685,6 @@ func (f *repCLFile) RVAToOff(rva uint32) (off, avail int, ok bool) {
+ 	return repPERVAOff(f.Secs, int(f.Size), uint64(rva))
+ }
+ 
+-// Port source: zeros3-z3/clrz3/file.go
+-// PayloadOffset maps a file offset to its offset in the representation payload (the header
+-// regions removed).
+-func (f *repCLFile) PayloadOffset(off int64) int {
+-	n := off
+-	for _, r := range f.Excised {
+-		if r.End() <= off {
+-			n -= r.Len
+-		}
+-	}
+-	return int(n)
+-}
+-
+ // Port source: zeros3-z3/clrz3/heap.go
+ // HeapView is the entry structure of #Blob and #US.
+ type repCLHeapView struct {
+@@ -144598,17 +143774,6 @@ func repCLvalidatePhysicalBodies(f *repCLFile, h *repCLHeapView, bodies []repCLB
+ 	}
+ }
+ 
+-// Port source: zeros3-z3/clrz3/heap.go
+-// BlobBytes returns the content of the blob entry at heap offset off.
+-func (h *repCLHeapView) BlobBytes(off uint32) ([]byte, bool) {
+-	i, ok := h.BlobAt[off]
+-	if !ok {
+-		return nil, false
+-	}
+-	e := h.Blobs[i]
+-	return h.Blob[e.DataOff : e.DataOff+e.Len], true
+-}
+-
+ // Port source: zeros3-z3/clrz3/helpers_at.go
+ // Mechanically adapted collectors retain canonical token/signature validation.
+ func repCLderiveMarksAt(c *repCLCtx) []byte {
+@@ -145141,17 +144306,6 @@ func (c *repCLCtx) blobCol(t int, r uint32, ci int) []byte {
+ 	return id[:]
+ }
+ 
+-// Port source: zeros3-z3/clrz3/ident.go
+-// BlobBytes returns the content of the blob entry at heap offset off.
+-func (c *repCLCtx) BlobBytes(off uint32) ([]byte, bool) {
+-	i, ok := c.blobAt[off]
+-	if !ok {
+-		return nil, false
+-	}
+-	e := c.Blobs[i]
+-	return c.blob[e.DataOff : e.DataOff+e.Len], true
+-}
+-
+ // Port source: zeros3-z3/clrz3/ident.go
+ // blobIdentity: an opaque blob is named by its bytes; a marked signature by its bytes with each
+ // embedded type reference replaced by the identity of the type it names.
+@@ -145443,10 +144597,6 @@ func (c *repCLCtx) ComputeTable(t int) error {
+ 	return c.err
+ }
+ 
+-// Port source: zeros3-z3/clrz3/ident.go
+-// SetReady marks a table whose identities nobody asks for as available (no key columns).
+-func (c *repCLCtx) SetReady(t int) { c.ready[t] = true }
+-
+ // Port source: zeros3-z3/clrz3/ident.go
+ func (c *repCLCtx) classIndex(handles []int, ids []repIXIdentity) *repIXClassIndex {
+ 	k := c.K0
+@@ -145456,11 +144606,6 @@ func (c *repCLCtx) classIndex(handles []int, ids []repIXIdentity) *repIXClassInd
+ 	return repIXNewClassIndex(handles, ids, k)
+ }
+ 
+-// Port source: zeros3-z3/clrz3/ident.go
+-// RowIndex is the candidate index of a row reference set (the null reference plus every row of
+-// the set's tables).
+-func (c *repCLCtx) RowIndex(set uint8) (*repIXClassIndex, error) { return c.rowIndexEx(set, -1) }
+-
+ // Port source: zeros3-z3/clrz3/ident.go
+ // rowIndexEx is RowIndex without the rows of table excl (a self-capable coded slot names its own
+ // table through the layout stream, never through the candidate index).
