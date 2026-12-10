@@ -1,0 +1,281 @@
+diff --git a/zeros3.go b/zeros3.go
+index ad201b7b6..9d66dd3dd 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -96,57 +96,57 @@ import (
+ //      618    Content-defined chunking (CDC)
+ //      895    Content-addressed chunk storage (CAS)
+ //     2943    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
+-//    11207    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
+-//    14257    Small-object segments (inline manifests, store level 11)
+-//    15756    Unified publication units: one-barrier commit groups, journal redo (DF56)
+-//    16196    Manifests (immutable, JSON)
+-//    17472    Visibility journal (append-only, checksummed)
+-//    19748    Store: format, namespace, and object CRUD
+-//    20568    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+-//    26653    Version history/restore, history pruning, ListObjectsV2
+-//    27277    SigV4 authentication (header and presigned-URL)
+-//    28518    Request payload checksums and S3-shaped XML error/response types
+-//    28987    HTTP routing and S3 operation handlers
+-//    29845    Conditional operations (PUT/GET/HEAD preconditions)
+-//    31057    CopyObject
+-//    31343    Multipart upload
+-//    32802    Stats and reachability scanning
+-//    35804    Verify
+-//    36020    Store locking and safe offline GC
+-//    36351    Offline compaction (`zeros3 compact`)
+-//    37977    Pack reclamation and repacking (`zeros3 repack`)
+-//    39927    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+-//    40387    Online maintenance: epochs, pins, live GC and repack (B4)
+-//    43166    Optimization scheduling: dirty families, bounded slices (DF27)
+-//    43678    Physical tiers: status and pack movement (`zeros3 tier`)
+-//    44191    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+-//    45402    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+-//    48832    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+-//    51355    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+-//    52313    Delta sync client, credentials, and parallel transfer
+-//    55597    Bulk logical-chunk transport (v2)
+-//    56511    Recursive directory sync
+-//    56816    Remote replication (`zeros3 replicate`)
+-//    57927    Peer-assisted corruption repair (`zeros3 repair`)
+-//    58629    Namespace (prefix/bucket) replication
+-//    60659    Copy-on-write namespace fork (`zeros3 fork`)
+-//    60867    Snapshots and restore
+-//    62359    Structural diff and inspect (introspection)
+-//    64852    Portable snapshot bundles (`zeros3 bundle`)
+-//    66093    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    66965    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    86218    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//    97593    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   104492    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   105578    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   106711    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   107887    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   108831    Verified decoded-window cache (B9)
+-//   111117    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   112407    Windowed and estimated similarity deltas (extracted dcore)
+-//   114488    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   122609    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   128881    CLI dispatch, HTTP server/startup, and main
++//    11211    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
++//    14261    Small-object segments (inline manifests, store level 11)
++//    15776    Unified publication units: one-barrier commit groups, journal redo (DF56)
++//    16216    Manifests (immutable, JSON)
++//    17492    Visibility journal (append-only, checksummed)
++//    19768    Store: format, namespace, and object CRUD
++//    20588    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
++//    26673    Version history/restore, history pruning, ListObjectsV2
++//    27297    SigV4 authentication (header and presigned-URL)
++//    28538    Request payload checksums and S3-shaped XML error/response types
++//    29007    HTTP routing and S3 operation handlers
++//    29865    Conditional operations (PUT/GET/HEAD preconditions)
++//    31077    CopyObject
++//    31363    Multipart upload
++//    32822    Stats and reachability scanning
++//    35824    Verify
++//    36040    Store locking and safe offline GC
++//    36371    Offline compaction (`zeros3 compact`)
++//    37997    Pack reclamation and repacking (`zeros3 repack`)
++//    39947    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
++//    40407    Online maintenance: epochs, pins, live GC and repack (B4)
++//    43186    Optimization scheduling: dirty families, bounded slices (DF27)
++//    43698    Physical tiers: status and pack movement (`zeros3 tier`)
++//    44211    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
++//    45422    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
++//    48852    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
++//    51375    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
++//    52333    Delta sync client, credentials, and parallel transfer
++//    55617    Bulk logical-chunk transport (v2)
++//    56531    Recursive directory sync
++//    56836    Remote replication (`zeros3 replicate`)
++//    57947    Peer-assisted corruption repair (`zeros3 repair`)
++//    58649    Namespace (prefix/bucket) replication
++//    60679    Copy-on-write namespace fork (`zeros3 fork`)
++//    60887    Snapshots and restore
++//    62379    Structural diff and inspect (introspection)
++//    64872    Portable snapshot bundles (`zeros3 bundle`)
++//    66113    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    66985    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//    86238    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//    97613    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   104512    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   105598    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   106731    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   107907    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   108851    Verified decoded-window cache (B9)
++//   111137    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   112427    Windowed and estimated similarity deltas (extracted dcore)
++//   114508    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   122629    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   128901    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -9417,6 +9417,7 @@ type packUsage struct {
+ 	tier             tier
+ 	overhead         int64  // dictionary records (bytes and record overhead), neither live nor dead
+ 	v2               bool   // pack format 2 (DF52 record headers)
++	open             bool   // an open segment: not a pack yet; stats sizes it with the segment counters
+ 	Tier             string `json:"tier"`
+ 	ID               string `json:"id"`
+ 	Size             int64  `json:"size"`
+@@ -9483,7 +9484,7 @@ func packUsagesForState(st *packState, live *liveSet) []packUsage {
+ 	us := make([]packUsage, len(st.packs))
+ 	for i, p := range st.packs {
+ 		us[i] = packUsage{idx: int32(i), tier: p.tier, Tier: p.tier.String(), ID: p.id, Size: p.size, Records: p.records - p.dicts, CompressedRecs: p.deflated, LogicalBytes: p.logical - p.dictBytes,
+-			overhead: p.dictBytes + int64(p.dicts)*p.recordBytes(), v2: p.v2}
++			overhead: p.dictBytes + int64(p.dicts)*p.recordBytes(), v2: p.v2, open: p.open}
+ 	}
+ 	hasManifests := live.anyManifests()
+ 	for sum, loc := range st.primaries() {
+@@ -9575,7 +9576,7 @@ func usagesFromCounts(st *packState, counts []usageCount) []packUsage {
+ 	for i, p := range st.packs {
+ 		u := &us[i]
+ 		*u = packUsage{idx: int32(i), tier: p.tier, Tier: p.tier.String(), ID: p.id, Size: p.size, Records: p.records - p.dicts, CompressedRecs: p.deflated, LogicalBytes: p.logical - p.dictBytes,
+-			overhead: p.dictBytes + int64(p.dicts)*p.recordBytes(), v2: p.v2}
++			overhead: p.dictBytes + int64(p.dicts)*p.recordBytes(), v2: p.v2, open: p.open}
+ 		if p.open {
+ 			continue // never a candidate: maintenance seals open segments first
+ 		}
+@@ -9745,6 +9746,9 @@ func summarizePacks(us []packUsage) PackSummary {
+ 	var sum PackSummary
+ 	var live int64
+ 	for _, u := range us {
++		if u.open {
++			continue // counted as OpenSegments by fillSegmentSummary, not as a pack
++		}
+ 		sum.PackCount++
+ 		// Live inline manifests are manifest records, not chunks: they leave the chunk
+ 		// counts and byte totals (raw records, so logical == stored for them).
+@@ -14452,7 +14456,10 @@ type segMgr struct {
+ 	nRotations                                                   atomic.Int64
+ 	nSealFails                                                   atomic.Int64 // seals that failed (the segment stays readable)
+ 	activeBytes, activeRecords                                   atomic.Int64
+-	bufs                                                         sync.Pool
++	// roBytes and roRecords are a read-only opener's view of the open segments
++	// (file bytes and records as last scanned); activeBytes is the writer's.
++	roBytes, roRecords atomic.Int64
++	bufs               sync.Pool
+ }
+ 
+ func newSegMgr(s *Store) *segMgr {
+@@ -15160,6 +15167,11 @@ func (s *Store) fillSegmentSummary(sum *PackSummary) {
+ 			sum.OpenSegments++
+ 		}
+ 	}
++	if s.segs.readOnly {
++		sum.OpenSegmentBytes = s.segs.roBytes.Load()
++		sum.OpenSegmentRecords = int(s.segs.roRecords.Load())
++		return
++	}
+ 	sum.OpenSegmentBytes = s.segs.activeBytes.Load()
+ 	sum.OpenSegmentRecords = int(s.segs.activeRecords.Load())
+ }
+@@ -15572,6 +15584,7 @@ func (s *Store) loadSegmentsReadOnly() error {
+ 		info    packInfo
+ 		packID  string
+ 		entries []packEntry
++		size    int64
+ 	}
+ 	var segments []openPack
+ 	for _, de := range ents {
+@@ -15590,7 +15603,7 @@ func (s *Store) loadSegmentsReadOnly() error {
+ 		if len(sc.entries) != 0 {
+ 			segments = append(segments, openPack{
+ 				info:   packInfo{id: segID(seq, sc.v2), tier: tierHot, path: path, open: true, v2: sc.v2},
+-				packID: sc.packID, entries: sc.entries,
++				packID: sc.packID, entries: sc.entries, size: sc.size,
+ 			})
+ 		}
+ 	}
+@@ -15599,6 +15612,7 @@ func (s *Store) loadSegmentsReadOnly() error {
+ 	if err != nil {
+ 		return err
+ 	}
++	var roBytes, roRecords int64
+ 	for _, seg := range segments {
+ 		if seg.packID != "" && slices.ContainsFunc(next.packs, func(p packInfo) bool {
+ 			return p.tier == tierHot && p.id == seg.packID
+@@ -15609,6 +15623,12 @@ func (s *Store) loadSegmentsReadOnly() error {
+ 		if err != nil {
+ 			return err
+ 		}
++		roBytes += seg.size
++		roRecords += int64(len(seg.entries))
++	}
++	if m := s.segs; m != nil {
++		m.roBytes.Store(roBytes)
++		m.roRecords.Store(roRecords)
+ 	}
+ 	s.locPublished(next)
+ 	return nil
+@@ -102834,7 +102854,7 @@ var rgProducerSums = map[byte]string{
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "e89711e6d8d7c71b1b4cfaa1b89c7ca2daacd280664665e15400b5265ea9e243"
++const rgProducerSource = "073be81ed2cebfb59c54fd9354ba9cd3265fe5413e992454c6253fb9178adb28"
+ 
+ // END rgProducerSource
+ 
+diff --git a/zeros3_f27_stats_test.go b/zeros3_f27_stats_test.go
+new file mode 100644
+index 000000000..9b3a046cc
+--- /dev/null
++++ b/zeros3_f27_stats_test.go
+@@ -0,0 +1,55 @@
++package main
++
++import (
++	"os"
++	"testing"
++)
++
++// F27: the open-segment byte counters are the writer's (segMgr.activeBytes),
++// so a read-only opener (`zeros3 stats` on a stopped store) used to report an
++// open segment as 0 bytes while still subtracting its inline manifests, and
++// counted it as a 0-byte pack: chunk_store_file_bytes and packed_stored_bytes
++// went negative. The owner's and a read-only opener's accounting must agree.
++func TestF27StatsOpenSegmentReadOnlyAgreesWithOwner(t *testing.T) {
++	useProductionLayout(t)
++	s, dir := p1cOpen(t)
++	p1cPutN(t, s, "o", 20, 4096)
++	s.Close()
++	segs := segFiles(t, dir)
++	if len(segs) != 1 {
++		t.Fatalf("setup: want one open segment, got %v", segs)
++	}
++	fi, err := os.Stat(segs[0])
++	mustOK(t, err)
++
++	ro, err := OpenStoreSharedPrefix(dir)
++	mustOK(t, err)
++	rs, err := ro.computeStats(statsScope{})
++	ro.Close()
++	mustOK(t, err)
++
++	ow := p1cReopen(t, dir)
++	ost, err := ow.computeStats(statsScope{})
++	mustOK(t, err)
++
++	for _, v := range []struct {
++		name string
++		n    int64
++	}{{"chunk_store_file_bytes", rs.ChunkStoreFileBytes}, {"packed_stored_bytes", rs.PackedStoredBytes}, {"owner chunk_store_file_bytes", ost.ChunkStoreFileBytes}, {"owner packed_stored_bytes", ost.PackedStoredBytes}} {
++		if v.n < 0 {
++			t.Errorf("%s = %d, negative", v.name, v.n)
++		}
++	}
++	if rs.OpenSegments != 1 || rs.OpenSegmentBytes != fi.Size() || rs.OpenSegmentRecords == 0 {
++		t.Errorf("read-only view: %d open segments, %d bytes (%d records), file %d bytes", rs.OpenSegments, rs.OpenSegmentBytes, rs.OpenSegmentRecords, fi.Size())
++	}
++	if rs.PackCount != 0 || ost.PackCount != 0 {
++		t.Errorf("an open segment counted as a pack: read-only %d, owner %d", rs.PackCount, ost.PackCount)
++	}
++	if rs.OpenSegmentBytes != ost.OpenSegmentBytes || rs.OpenSegmentRecords != ost.OpenSegmentRecords ||
++		rs.ChunkStoreFileBytes != ost.ChunkStoreFileBytes || rs.ManifestFileBytes != ost.ManifestFileBytes {
++		t.Errorf("read-only and owner accounting differ:\nread-only open %d/%d chunk %d manifest %d\nowner     open %d/%d chunk %d manifest %d",
++			rs.OpenSegmentBytes, rs.OpenSegmentRecords, rs.ChunkStoreFileBytes, rs.ManifestFileBytes,
++			ost.OpenSegmentBytes, ost.OpenSegmentRecords, ost.ChunkStoreFileBytes, ost.ManifestFileBytes)
++	}
++}

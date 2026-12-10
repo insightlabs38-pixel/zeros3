@@ -1,5 +1,8 @@
 # F27 publication-path A/B: pre-registration (frozen before any A/B run)
-Frozen 2026-12-10T15:20Z, before any arm was run on this host. No holdout data existed when these rules were written.
+Written 2026-12-10T14:52Z and pushed in commit a7f2e300 (15:00Z), before the first A/B run (15:08Z). No A/B data existed when
+these rules were written. (The first draft of this line gave a wrong freeze time, 15:20Z; corrected at 15:10Z, rules unchanged.)
+A driver smoke test (20 PUTs of 4 KiB, txn and split, not part of the A/B and not used) ran between 14:53Z and 15:00Z; it exposed
+the stats accounting bug fixed by P3.
 Engine: research/next 097a411a (zeros3.go 971ed414), one production binary, plain `go build`, go1.27.5.
 Driver: F22 iobench (audit/df-f7-f14, testing-harnesses/audits/F22/code/iobench, unchanged), device vda.
 Arms (same binary, only the environment differs):

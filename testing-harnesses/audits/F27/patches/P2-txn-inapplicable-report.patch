@@ -157,10 +157,10 @@ index ad201b7b6..3078e6535 100644
  
 diff --git a/zeros3_f27_test.go b/zeros3_f27_test.go
 new file mode 100644
-index 000000000..97e6691fd
+index 000000000..dea353ed9
 --- /dev/null
 +++ b/zeros3_f27_test.go
-@@ -0,0 +1,52 @@
+@@ -0,0 +1,54 @@
 +package main
 +
 +import (
@@ -178,15 +178,17 @@ index 000000000..97e6691fd
 +		setup      func(t *testing.T)
 +		units      bool
 +	}{
-+		{"j1-segments", "", func(t *testing.T) { useProductionLayout(t) }, true},
++		{"j1-segments", "", func(t *testing.T) { useProductionLayout(t); setSmallObjectPolicyForTest(t, true) }, true},
 +		{"j2", "grouped (J2)", func(t *testing.T) {
 +			useProductionLayout(t)
++			setSmallObjectPolicyForTest(t, true)
 +			t.Setenv("ZEROS3_JOURNAL_FORMAT", "j2")
 +		}, false},
 +		{"loose", "segments are off", func(t *testing.T) { useLooseLayout(t, "F27: txn needs segments") }, false},
 +	}
 +	for _, c := range cases {
 +		t.Run(c.name, func(t *testing.T) {
++			t.Setenv("ZEROS3_JOURNAL_FORMAT", "") // the case decides the journal
 +			c.setup(t)
 +			df56Writer(t, true)
 +			var buf bytes.Buffer
