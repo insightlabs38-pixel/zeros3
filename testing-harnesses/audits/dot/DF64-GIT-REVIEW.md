@@ -4,7 +4,7 @@ Baseline `3089901d308b78e293f0abfff2a24fd3626db12c`, pristine `zeros3.go` Git bl
 | Scope | Artifact | Result |
 |---|---|---|
 | Native whole replay | [MA931 patch](MA931/RESULT.md), [MA926 measured](MA926/RESULT.md) | Direct checked entry length and borrow one owned verified stream; CPU 9–20% lower across five signed controls. |
-| Git ingest parse/resolve | [MA939 patch](MA939/RESULT.md), [MA937 measured](MA937/RESULT.md) | Reuse checked flate state; 71–89% less transient parse+resolve allocation in three histories, CPU reduced independently. [MA940](MA940/PLAN.md) measures complete native construction separately. |
+| Git ingest parse/resolve | [MA939 patch](MA939/RESULT.md), [MA937 measured](MA937/RESULT.md) | Reuse checked flate state; 71–89% less transient parse+resolve allocation in three histories, CPU reduced independently. [MA940](MA940/RESULT.md) measured complete native construction: 17–44% CPU and 61–80% fewer allocated bytes on three release packs, with identical native representation IDs. |
 | Table assembly | [MA928](MA928/RESULT.md) | Single owned table and bounded multi-table sizing: isolated wins only. No default. |
 | Packed replay prefetch | [MA930](MA930/RESULT.md), [MA936 true loose controls](MA936/RESULT.md) | Many fewer traced local ReadAt calls, same stored bytes, higher allocation. Held. |
 | Structural read windows | [MA934](MA934/RESULT.md), [MA938](MA938/RESULT.md) | Single window reread more bytes; two pages prevent that, but warm-file CPU not reliably improved. Keep below original budget meter. |

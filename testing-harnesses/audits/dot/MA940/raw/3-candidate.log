@@ -1,0 +1,15 @@
+=== RUN   TestMA940GitConstruct
+=== RUN   TestMA940GitConstruct/curl-level1
+    ma940_test.go:56: MA940 name=curl-level1 input=7420913 digest=103f78acf5a3ab0f29b31790a0fcbb2b79791a923fadbe278451961a39a52726 rep=ab62d94eef0b6c03a49214422ea05b26cd8aabaf916c4c780ae53dec9c4cf995 cpu=1373205 wall=1311119 B=198987952 N=478483 gc=14
+=== RUN   TestMA940GitConstruct/nginx-level9
+    ma940_test.go:56: MA940 name=nginx-level9 input=1394106 digest=7196fad069edf7867bb85943544dc6716248edb236ae09de7f29aaf51e8d911d rep=b5cc1c1d652c26ecb15f35626bb3592b4690270a9f748c4cccb1afaf65505957 cpu=123973 wall=103207 B=41285648 N=43554 gc=14
+=== RUN   TestMA940GitConstruct/jq-level1
+    ma940_test.go:56: MA940 name=jq-level1 input=1590003 digest=ef91e19e58f22e36402d4da2ef63be51d8cbbe86f5beeb3fccba30d2e9a5e281 rep=7cb74bcb66b0f0d10267192534a457a0f0c8f50f0c31a031291750d576ae1527 cpu=88394 wall=80926 B=32761296 N=33377 gc=8
+=== RUN   TestMA940GitConstruct/sha256-ofs
+    ma940_test.go:56: MA940 name=sha256-ofs input=2084 digest=0747085f71a44c9e3e431429e30e4ea9cecb435dafa58db87509cd61447862b3 rep=a93552b6177f121583ae7ec881613d3da70f9dbf93da10390d51c97262d6cc14 cpu=477 wall=1390 B=801568 N=809 gc=0
+--- PASS: TestMA940GitConstruct (1.71s)
+    --- PASS: TestMA940GitConstruct/curl-level1 (1.43s)
+    --- PASS: TestMA940GitConstruct/nginx-level9 (0.14s)
+    --- PASS: TestMA940GitConstruct/jq-level1 (0.12s)
+    --- PASS: TestMA940GitConstruct/sha256-ofs (0.02s)
+PASS
