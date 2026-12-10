@@ -1,0 +1,48 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -26597,6 +26597,36 @@
+ // collectHistory lists every retained version of a history view.
+ func (s *Store) collectHistory(v *nsView[[]*historyVersionEntry]) ([]historyNamespaceObject, error) {
+ 	var out []historyNamespaceObject
++	if v.base.t == nil && len(v.layers) == 1 {
++		// An immutable replay-only layer has no disk rows or overlapping keys.
++		// The hint does not replace value decoding or iteration checks.
++		it := v.layers[0]
++		n := 0
++		for bi := it.bi; bi < len(it.blocks); bi++ {
++			first := 0
++			if bi == it.bi {
++				first = it.i
++			}
++			for _, row := range it.blocks[bi][first:] {
++				n += len(row.v)
++			}
++		}
++		if n > 0 {
++			out = make([]historyNamespaceObject, 0, n)
++		}
++		for it.valid() {
++			row := it.cur()
++			it.next()
++			if v.dead(row.v) {
++				continue
++			}
++			bucket, key, _ := strings.Cut(row.k, "\x00")
++			for _, e := range row.v {
++				out = append(out, historyNamespaceObject{bucket: bucket, key: key, entry: e})
++			}
++		}
++		return out, s.nsFailed(v.err)
++	}
+ 	for v.next() {
+ 		list, err := v.value()
+ 		if err != nil {
+@@ -102719,7 +102749,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "ab9119125dd5a36e40f14e099d91704efa1aa62cde6da87fecca9ac044afd90e"
++const rgProducerSource = "1af425b5e3414dd1168d5ee43b2648c8b85848399dfa6c46fc4ad0b12452fd10"
+ 
+ // END rgProducerSource
+ 
