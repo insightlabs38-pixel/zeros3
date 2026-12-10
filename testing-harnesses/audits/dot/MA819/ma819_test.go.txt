@@ -1,0 +1,43 @@
+package main
+
+import("bytes";"os";"path/filepath";"reflect";"runtime";"syscall";"testing";"time")
+func ma819CPU()int64{var u syscall.Rusage;if err:=syscall.Getrusage(syscall.RUSAGE_SELF,&u);err!=nil{panic(err)};return (u.Utime.Sec+u.Stime.Sec)*1000000+u.Utime.Usec+u.Stime.Usec}
+func TestMA819ColdSeekerConstruction(t *testing.T){
+ for _,n:=range []string{"reach.l3.zst","text.l19.zst","wide-32MiB-text.l3.zst","libarchive-source.l3.zst","git-source.l3.zst","zeros3-source.l3.zst"}{
+  t.Run(n,func(t *testing.T){
+   ma819Mode=0
+   var b []byte
+   for _,d:=range []string{"testing-harnesses/testdata/b2-seek",os.Getenv("MA819_SYNTH"),os.Getenv("MA819_NATURAL")}{
+    x,e:=os.ReadFile(filepath.Join(d,n));if e==nil{b=x;break}else if !os.IsNotExist(e){t.Fatal(e)}
+   }
+   if len(b)==0{t.Fatal("missing pinned input")}
+   l:=newAuthLab(t);l.put(n,b);root,_:=reachRoot(t,l,n)
+   once:=func()*zsSeek{
+    src:=l.s.newRepSource(root.Descs,nil)
+    defer src.close()
+    c,e:=(&repEnv{Src:src,Limits:repProdLimits}).open(root.Rep);mustOK(t,e)
+    nt,s,r,e:=zstdRecipeReach(c.Rep);mustOK(t,e)
+    z,e:=newZsSeek(c,nt,s,r);mustOK(t,e);return z
+   }
+   old:=once()
+   for j:=range 8{
+    ma819Mode=j;z:=once()
+    if !reflect.DeepEqual(old,z){t.Fatal("constructed seeker metadata differs")}
+    l.s.rep.rc.Store(nil)
+    for _,off:=range []int64{0,int64(len(b))/2,int64(len(b))-1}{
+     k:=min(4096,int64(len(b))-off);got,e:=seekRead(t,l.s,root,off,k);mustOK(t,e)
+     if !bytes.Equal(got,b[off:off+k]){t.Fatal("native range changed")}
+    }
+    t.Logf("SHAPE %s mode=%d segs=%d/%d restarts=%d/%d frames=%d",n,j,len(z.segs),cap(z.segs),len(z.rs),cap(z.rs),len(z.s.Frames))
+   }
+   for r:=range 7{for j:=range 8{
+    m:=(j+r)%8;ma819Mode=m
+    runtime.GC();var a,c runtime.MemStats;runtime.ReadMemStats(&a);w,p:=time.Now(),ma819CPU()
+    for range 5{z:=once();if len(z.rs)!=len(old.rs){t.Fatal("short build")}}
+    wall,cpu:=time.Since(w),ma819CPU()-p;runtime.ReadMemStats(&c)
+    t.Logf("MA819 shape=%s cp=true r=%d mode=%d cpu=%d wall=%d B=%d N=%d",n,r,m,cpu,wall.Microseconds(),c.TotalAlloc-a.TotalAlloc,c.Mallocs-a.Mallocs)
+   }}
+   ma819Mode=0
+  })
+ }
+}
