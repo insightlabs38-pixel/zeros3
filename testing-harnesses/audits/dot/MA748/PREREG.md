@@ -1,0 +1,4 @@
+# MA748: Batch graph snapshot fingerprint writes without changing the byte stream
+Closed DF63. The native graph fingerprints each snapshot with a SHA-256 stream of strings including exact NUL separators. It calls Write for every field and delimiter. Compare unchanged stream with bounded stack staging (256/1024/4096 bytes), no format or hashing algorithm change. Snapshot roots and descriptor fields remain owned.
+- Same Go binary, exact digests on persisted real-path snapshots, empty/small cases, very long fields spanning multiple buffers, and arbitrary separators. Nine rotated blocks, separate rich/short cases, measure CPU, scratch allocation and best fixed bound.
+- Only advance if a fixed bound saves ≥15% median CPU on real snapshot fingerprinting, wins ≥6/9 and stays within +5% median control CPU with no allocation growth; adjust no runtime knobs from one fixture. Stage success is not a full maintenance speed claim.
