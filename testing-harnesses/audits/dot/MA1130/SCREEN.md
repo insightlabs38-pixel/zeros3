@@ -1,0 +1,5 @@
+# MA1130 checkpoint, ordinary checks only
+
+The standalone guarded root-charge diff from bare DF67/68, not an add-on to MA1125. Focused verification passed 72 signed source-exact ranges, actual 127/128/256/512/513/1,024-reference roots, no fallbacks, deep Verify, and strict producer identity. Eligible roots charge 8,804, 15,741 and 29,821 B on those native 128/256/512 shapes; the excluded shapes kept the exact older charge. Four extra cache/accounting controls are in the source. Reapplied exactly with zero fuzz. Preserve this ordinary receipt after interruption; race and native LR424 allocator-transition check remain release gates. No production default, no throughput claim for this patch.
+
+MA1132 is a separate queued experiment composing this diff with MA29/MA1131's older generation-aware FIFO change. It will explicitly test both mechanisms together, not assume that independently successful changes may be stacked without requalification.
