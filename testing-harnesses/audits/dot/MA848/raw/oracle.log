@@ -1,0 +1,184 @@
+=== RUN   TestMA848GitWorkingSetTimed
+=== RUN   TestMA848GitWorkingSetTimed/uniform/524288/r0/whole
+    ma848_test.go:183: MA848 uniform budget=524288 r=0 arm=whole count=192 hits=0 misses=192 retained_peak=0 logical=81039486 stored=79535694 chunks=197054 cpu=524221 wall=472482 B=430730480 N=2075638
+=== RUN   TestMA848GitWorkingSetTimed/uniform/524288/r0/compact
+    ma848_test.go:183: MA848 uniform budget=524288 r=0 arm=compact count=192 hits=165 misses=27 retained_peak=488852 logical=3897608 stored=3277414 chunks=2093 cpu=35198 wall=30190 B=64863400 N=28317
+=== RUN   TestMA848GitWorkingSetTimed/uniform/524288/r1/compact
+    ma848_test.go:183: MA848 uniform budget=524288 r=1 arm=compact count=192 hits=165 misses=27 retained_peak=488852 logical=3897608 stored=3277414 chunks=2093 cpu=29855 wall=23201 B=64864016 N=28322
+=== RUN   TestMA848GitWorkingSetTimed/uniform/524288/r1/whole
+    ma848_test.go:183: MA848 uniform budget=524288 r=1 arm=whole count=192 hits=0 misses=192 retained_peak=0 logical=81038742 stored=79535194 chunks=197046 cpu=509507 wall=457352 B=430174824 N=2075477
+=== RUN   TestMA848GitWorkingSetTimed/uniform/524288/r2/whole
+    ma848_test.go:183: MA848 uniform budget=524288 r=2 arm=whole count=192 hits=0 misses=192 retained_peak=0 logical=81038742 stored=79535194 chunks=197046 cpu=929519 wall=802202 B=428821728 N=2075458
+=== RUN   TestMA848GitWorkingSetTimed/uniform/524288/r2/compact
+    ma848_test.go:183: MA848 uniform budget=524288 r=2 arm=compact count=192 hits=165 misses=27 retained_peak=488852 logical=3897608 stored=3277414 chunks=2093 cpu=50600 wall=38069 B=65134080 N=28321
+=== RUN   TestMA848GitWorkingSetTimed/uniform/524288/r3/compact
+    ma848_test.go:183: MA848 uniform budget=524288 r=3 arm=compact count=192 hits=165 misses=27 retained_peak=488852 logical=3897608 stored=3277414 chunks=2093 cpu=49477 wall=38858 B=65674816 N=28323
+=== RUN   TestMA848GitWorkingSetTimed/uniform/524288/r3/whole
+    ma848_test.go:183: MA848 uniform budget=524288 r=3 arm=whole count=192 hits=0 misses=192 retained_peak=0 logical=81038742 stored=79535194 chunks=197046 cpu=540327 wall=487343 B=429093488 N=2075472
+=== RUN   TestMA848GitWorkingSetTimed/uniform/524288/r4/whole
+    ma848_test.go:183: MA848 uniform budget=524288 r=4 arm=whole count=192 hits=0 misses=192 retained_peak=0 logical=81038742 stored=79535194 chunks=197046 cpu=492738 wall=443199 B=429363240 N=2075469
+=== RUN   TestMA848GitWorkingSetTimed/uniform/524288/r4/compact
+    ma848_test.go:183: MA848 uniform budget=524288 r=4 arm=compact count=192 hits=165 misses=27 retained_peak=488852 logical=3897608 stored=3277414 chunks=2093 cpu=29603 wall=21974 B=65404608 N=28324
+=== RUN   TestMA848GitWorkingSetTimed/uniform/2097152/r0/whole
+    ma848_test.go:183: MA848 uniform budget=2097152 r=0 arm=whole count=192 hits=115 misses=77 retained_peak=2055263 logical=32856741 stored=32369987 chunks=79021 cpu=205843 wall=189683 B=174263432 N=840247
+=== RUN   TestMA848GitWorkingSetTimed/uniform/2097152/r0/compact
+    ma848_test.go:183: MA848 uniform budget=2097152 r=0 arm=compact count=192 hits=184 misses=8 retained_peak=542304 logical=2947086 stored=2799810 chunks=2069 cpu=24470 wall=18427 B=60706440 N=27874
+=== RUN   TestMA848GitWorkingSetTimed/uniform/2097152/r1/compact
+    ma848_test.go:183: MA848 uniform budget=2097152 r=1 arm=compact count=192 hits=184 misses=8 retained_peak=542304 logical=2947086 stored=2799810 chunks=2069 cpu=24374 wall=17459 B=60977208 N=27875
+=== RUN   TestMA848GitWorkingSetTimed/uniform/2097152/r1/whole
+    ma848_test.go:183: MA848 uniform budget=2097152 r=1 arm=whole count=192 hits=115 misses=77 retained_peak=2055263 logical=32856741 stored=32369987 chunks=79021 cpu=203096 wall=184073 B=175886504 N=840261
+=== RUN   TestMA848GitWorkingSetTimed/uniform/2097152/r2/whole
+    ma848_test.go:183: MA848 uniform budget=2097152 r=2 arm=whole count=192 hits=115 misses=77 retained_peak=2055263 logical=32856741 stored=32369987 chunks=79021 cpu=215066 wall=191587 B=175074136 N=840247
+=== RUN   TestMA848GitWorkingSetTimed/uniform/2097152/r2/compact
+    ma848_test.go:183: MA848 uniform budget=2097152 r=2 arm=compact count=192 hits=184 misses=8 retained_peak=542304 logical=2947086 stored=2799810 chunks=2069 cpu=30825 wall=22309 B=60706720 N=27876
+=== RUN   TestMA848GitWorkingSetTimed/uniform/2097152/r3/compact
+    ma848_test.go:183: MA848 uniform budget=2097152 r=3 arm=compact count=192 hits=184 misses=8 retained_peak=542304 logical=2947086 stored=2799810 chunks=2069 cpu=28693 wall=21158 B=61517480 N=27877
+=== RUN   TestMA848GitWorkingSetTimed/uniform/2097152/r3/whole
+    ma848_test.go:183: MA848 uniform budget=2097152 r=3 arm=whole count=192 hits=115 misses=77 retained_peak=2055263 logical=32856741 stored=32369987 chunks=79021 cpu=270773 wall=240610 B=175074808 N=840253
+=== RUN   TestMA848GitWorkingSetTimed/uniform/2097152/r4/whole
+    ma848_test.go:183: MA848 uniform budget=2097152 r=4 arm=whole count=192 hits=115 misses=77 retained_peak=2055263 logical=32856741 stored=32369987 chunks=79021 cpu=643638 wall=545919 B=175074432 N=840249
+=== RUN   TestMA848GitWorkingSetTimed/uniform/2097152/r4/compact
+    ma848_test.go:183: MA848 uniform budget=2097152 r=4 arm=compact count=192 hits=184 misses=8 retained_peak=542304 logical=2947086 stored=2799810 chunks=2069 cpu=27785 wall=20461 B=61247048 N=27875
+=== RUN   TestMA848GitWorkingSetTimed/hot/524288/r0/whole
+    ma848_test.go:183: MA848 hot budget=524288 r=0 arm=whole count=192 hits=0 misses=192 retained_peak=0 logical=89473494 stored=91778180 chunks=197001 cpu=504467 wall=449981 B=456565912 N=2001807
+=== RUN   TestMA848GitWorkingSetTimed/hot/524288/r0/compact
+    ma848_test.go:183: MA848 hot budget=524288 r=0 arm=compact count=192 hits=181 misses=11 retained_peak=488852 logical=3400521 stored=3125127 chunks=1817 cpu=25385 wall=18700 B=63058104 N=26495
+=== RUN   TestMA848GitWorkingSetTimed/hot/524288/r1/compact
+    ma848_test.go:183: MA848 hot budget=524288 r=1 arm=compact count=192 hits=181 misses=11 retained_peak=488852 logical=3400521 stored=3125127 chunks=1817 cpu=26173 wall=19302 B=62517736 N=26497
+=== RUN   TestMA848GitWorkingSetTimed/hot/524288/r1/whole
+    ma848_test.go:183: MA848 hot budget=524288 r=1 arm=whole count=192 hits=0 misses=192 retained_peak=0 logical=89473494 stored=91778180 chunks=197001 cpu=505877 wall=459070 B=456566176 N=2001810
+=== RUN   TestMA848GitWorkingSetTimed/hot/524288/r2/whole
+    ma848_test.go:183: MA848 hot budget=524288 r=2 arm=whole count=192 hits=0 misses=192 retained_peak=0 logical=89473494 stored=91778180 chunks=197001 cpu=547735 wall=489011 B=456024248 N=2001798
+=== RUN   TestMA848GitWorkingSetTimed/hot/524288/r2/compact
+    ma848_test.go:183: MA848 hot budget=524288 r=2 arm=compact count=192 hits=181 misses=11 retained_peak=488852 logical=3400521 stored=3125127 chunks=1817 cpu=32677 wall=25047 B=62517632 N=26492
+=== RUN   TestMA848GitWorkingSetTimed/hot/524288/r3/compact
+    ma848_test.go:183: MA848 hot budget=524288 r=3 arm=compact count=192 hits=181 misses=11 retained_peak=488852 logical=3400521 stored=3125127 chunks=1817 cpu=25809 wall=19677 B=62787928 N=26496
+=== RUN   TestMA848GitWorkingSetTimed/hot/524288/r3/whole
+    ma848_test.go:183: MA848 hot budget=524288 r=3 arm=whole count=192 hits=0 misses=192 retained_peak=0 logical=89473494 stored=91778180 chunks=197001 cpu=1090605 wall=935240 B=456565928 N=2001807
+=== RUN   TestMA848GitWorkingSetTimed/hot/524288/r4/whole
+    ma848_test.go:183: MA848 hot budget=524288 r=4 arm=whole count=192 hits=0 misses=192 retained_peak=0 logical=89473494 stored=91778180 chunks=197001 cpu=552236 wall=486364 B=456297952 N=2001828
+=== RUN   TestMA848GitWorkingSetTimed/hot/524288/r4/compact
+    ma848_test.go:183: MA848 hot budget=524288 r=4 arm=compact count=192 hits=181 misses=11 retained_peak=488852 logical=3400521 stored=3125127 chunks=1817 cpu=25482 wall=19063 B=62788104 N=26497
+=== RUN   TestMA848GitWorkingSetTimed/hot/2097152/r0/whole
+    ma848_test.go:183: MA848 hot budget=2097152 r=0 arm=whole count=192 hits=177 misses=15 retained_peak=2037934 logical=6701711 stored=6586577 chunks=15393 cpu=52431 wall=44919 B=37994816 N=175877
+=== RUN   TestMA848GitWorkingSetTimed/hot/2097152/r0/compact
+    ma848_test.go:183: MA848 hot budget=2097152 r=0 arm=compact count=192 hits=184 misses=8 retained_peak=542304 logical=3238492 stored=3087120 chunks=1813 cpu=26240 wall=19485 B=62439352 N=26427
+=== RUN   TestMA848GitWorkingSetTimed/hot/2097152/r1/compact
+    ma848_test.go:183: MA848 hot budget=2097152 r=1 arm=compact count=192 hits=184 misses=8 retained_peak=542304 logical=3238492 stored=3087120 chunks=1813 cpu=25232 wall=18385 B=61628456 N=26425
+=== RUN   TestMA848GitWorkingSetTimed/hot/2097152/r1/whole
+    ma848_test.go:183: MA848 hot budget=2097152 r=1 arm=whole count=192 hits=177 misses=15 retained_peak=2037934 logical=6701711 stored=6586577 chunks=15393 cpu=41777 wall=37328 B=38265024 N=175876
+=== RUN   TestMA848GitWorkingSetTimed/hot/2097152/r2/whole
+    ma848_test.go:183: MA848 hot budget=2097152 r=2 arm=whole count=192 hits=177 misses=15 retained_peak=2037934 logical=6701711 stored=6586577 chunks=15393 cpu=55823 wall=48996 B=37994672 N=175875
+=== RUN   TestMA848GitWorkingSetTimed/hot/2097152/r2/compact
+    ma848_test.go:183: MA848 hot budget=2097152 r=2 arm=compact count=192 hits=184 misses=8 retained_peak=542304 logical=3238492 stored=3087120 chunks=1813 cpu=25197 wall=18725 B=62709376 N=26425
+=== RUN   TestMA848GitWorkingSetTimed/hot/2097152/r3/compact
+    ma848_test.go:183: MA848 hot budget=2097152 r=3 arm=compact count=192 hits=184 misses=8 retained_peak=542304 logical=3238492 stored=3087120 chunks=1813 cpu=22778 wall=16754 B=61898776 N=26426
+=== RUN   TestMA848GitWorkingSetTimed/hot/2097152/r3/whole
+    ma848_test.go:183: MA848 hot budget=2097152 r=3 arm=whole count=192 hits=177 misses=15 retained_peak=2037934 logical=6701711 stored=6586577 chunks=15393 cpu=41151 wall=36710 B=38265408 N=175880
+=== RUN   TestMA848GitWorkingSetTimed/hot/2097152/r4/whole
+    ma848_test.go:183: MA848 hot budget=2097152 r=4 arm=whole count=192 hits=177 misses=15 retained_peak=2037934 logical=6701711 stored=6586577 chunks=15393 cpu=42030 wall=37495 B=37994744 N=175876
+=== RUN   TestMA848GitWorkingSetTimed/hot/2097152/r4/compact
+    ma848_test.go:183: MA848 hot budget=2097152 r=4 arm=compact count=192 hits=184 misses=8 retained_peak=542304 logical=3238492 stored=3087120 chunks=1813 cpu=27368 wall=19961 B=61628176 N=26423
+=== RUN   TestMA848GitWorkingSetTimed/one/524288/r0/whole
+    ma848_test.go:183: MA848 one budget=524288 r=0 arm=whole count=192 hits=0 misses=192 retained_peak=0 logical=90386688 stored=93538560 chunks=196992 cpu=487023 wall=440072 B=456032640 N=1981243
+=== RUN   TestMA848GitWorkingSetTimed/one/524288/r0/compact
+    ma848_test.go:183: MA848 one budget=524288 r=0 arm=compact count=192 hits=191 misses=1 retained_peak=53452 logical=2984168 stored=3012632 chunks=1779 cpu=27641 wall=19822 B=60751960 N=26124
+=== RUN   TestMA848GitWorkingSetTimed/one/524288/r1/compact
+    ma848_test.go:183: MA848 one budget=524288 r=1 arm=compact count=192 hits=191 misses=1 retained_peak=53452 logical=2984168 stored=3012632 chunks=1779 cpu=27556 wall=19764 B=60211168 N=26119
+=== RUN   TestMA848GitWorkingSetTimed/one/524288/r1/whole
+    ma848_test.go:183: MA848 one budget=524288 r=1 arm=whole count=192 hits=0 misses=192 retained_peak=0 logical=90386688 stored=93538560 chunks=196992 cpu=511662 wall=453157 B=455762896 N=1981246
+=== RUN   TestMA848GitWorkingSetTimed/one/524288/r2/whole
+    ma848_test.go:183: MA848 one budget=524288 r=2 arm=whole count=192 hits=0 misses=192 retained_peak=0 logical=90386688 stored=93538560 chunks=196992 cpu=1136665 wall=968987 B=456844040 N=1981248
+=== RUN   TestMA848GitWorkingSetTimed/one/524288/r2/compact
+    ma848_test.go:183: MA848 one budget=524288 r=2 arm=compact count=192 hits=191 misses=1 retained_peak=53452 logical=2984168 stored=3012632 chunks=1779 cpu=45481 wall=34751 B=59940696 N=26119
+=== RUN   TestMA848GitWorkingSetTimed/one/524288/r3/compact
+    ma848_test.go:183: MA848 one budget=524288 r=3 arm=compact count=192 hits=191 misses=1 retained_peak=53452 logical=2984168 stored=3012632 chunks=1779 cpu=29682 wall=21467 B=61022728 N=26126
+=== RUN   TestMA848GitWorkingSetTimed/one/524288/r3/whole
+    ma848_test.go:183: MA848 one budget=524288 r=3 arm=whole count=192 hits=0 misses=192 retained_peak=0 logical=90386688 stored=93538560 chunks=196992 cpu=483798 wall=434674 B=455492312 N=1981243
+=== RUN   TestMA848GitWorkingSetTimed/one/524288/r4/whole
+    ma848_test.go:183: MA848 one budget=524288 r=4 arm=whole count=192 hits=0 misses=192 retained_peak=0 logical=90386688 stored=93538560 chunks=196992 cpu=507373 wall=453770 B=456305440 N=1981266
+=== RUN   TestMA848GitWorkingSetTimed/one/524288/r4/compact
+    ma848_test.go:183: MA848 one budget=524288 r=4 arm=compact count=192 hits=191 misses=1 retained_peak=53452 logical=2984168 stored=3012632 chunks=1779 cpu=22674 wall=16904 B=61023032 N=26129
+=== RUN   TestMA848GitWorkingSetTimed/one/2097152/r0/whole
+    ma848_test.go:183: MA848 one budget=2097152 r=0 arm=whole count=192 hits=191 misses=1 retained_peak=436765 logical=470764 stored=487180 chunks=1026 cpu=10445 wall=9017 B=5412216 N=24648
+=== RUN   TestMA848GitWorkingSetTimed/one/2097152/r0/compact
+    ma848_test.go:183: MA848 one budget=2097152 r=0 arm=compact count=192 hits=191 misses=1 retained_peak=53452 logical=2984168 stored=3012632 chunks=1779 cpu=39410 wall=30748 B=60481352 N=26121
+=== RUN   TestMA848GitWorkingSetTimed/one/2097152/r1/compact
+    ma848_test.go:183: MA848 one budget=2097152 r=1 arm=compact count=192 hits=191 misses=1 retained_peak=53452 logical=2984168 stored=3012632 chunks=1779 cpu=30847 wall=20125 B=59940368 N=26117
+=== RUN   TestMA848GitWorkingSetTimed/one/2097152/r1/whole
+    ma848_test.go:183: MA848 one budget=2097152 r=1 arm=whole count=192 hits=191 misses=1 retained_peak=436765 logical=470764 stored=487180 chunks=1026 cpu=9003 wall=6717 B=5412216 N=24648
+=== RUN   TestMA848GitWorkingSetTimed/one/2097152/r2/whole
+    ma848_test.go:183: MA848 one budget=2097152 r=2 arm=whole count=192 hits=191 misses=1 retained_peak=436765 logical=470764 stored=487180 chunks=1026 cpu=5753 wall=4980 B=5682552 N=24649
+=== RUN   TestMA848GitWorkingSetTimed/one/2097152/r2/compact
+    ma848_test.go:183: MA848 one budget=2097152 r=2 arm=compact count=192 hits=191 misses=1 retained_peak=53452 logical=2984168 stored=3012632 chunks=1779 cpu=29648 wall=21671 B=60751632 N=26122
+=== RUN   TestMA848GitWorkingSetTimed/one/2097152/r3/compact
+    ma848_test.go:183: MA848 one budget=2097152 r=3 arm=compact count=192 hits=191 misses=1 retained_peak=53452 logical=2984168 stored=3012632 chunks=1779 cpu=25737 wall=19131 B=61292256 N=26124
+=== RUN   TestMA848GitWorkingSetTimed/one/2097152/r3/whole
+    ma848_test.go:183: MA848 one budget=2097152 r=3 arm=whole count=192 hits=191 misses=1 retained_peak=436765 logical=470764 stored=487180 chunks=1026 cpu=10981 wall=9044 B=5412216 N=24648
+=== RUN   TestMA848GitWorkingSetTimed/one/2097152/r4/whole
+    ma848_test.go:183: MA848 one budget=2097152 r=4 arm=whole count=192 hits=191 misses=1 retained_peak=436765 logical=470764 stored=487180 chunks=1026 cpu=5867 wall=4906 B=5682552 N=24649
+=== RUN   TestMA848GitWorkingSetTimed/one/2097152/r4/compact
+    ma848_test.go:183: MA848 one budget=2097152 r=4 arm=compact count=192 hits=191 misses=1 retained_peak=53452 logical=2984168 stored=3012632 chunks=1779 cpu=25343 wall=18785 B=59940352 N=26117
+--- PASS: TestMA848GitWorkingSetTimed (10.94s)
+    --- PASS: TestMA848GitWorkingSetTimed/uniform/524288/r0/whole (0.47s)
+    --- PASS: TestMA848GitWorkingSetTimed/uniform/524288/r0/compact (0.03s)
+    --- PASS: TestMA848GitWorkingSetTimed/uniform/524288/r1/compact (0.02s)
+    --- PASS: TestMA848GitWorkingSetTimed/uniform/524288/r1/whole (0.46s)
+    --- PASS: TestMA848GitWorkingSetTimed/uniform/524288/r2/whole (0.81s)
+    --- PASS: TestMA848GitWorkingSetTimed/uniform/524288/r2/compact (0.04s)
+    --- PASS: TestMA848GitWorkingSetTimed/uniform/524288/r3/compact (0.04s)
+    --- PASS: TestMA848GitWorkingSetTimed/uniform/524288/r3/whole (0.49s)
+    --- PASS: TestMA848GitWorkingSetTimed/uniform/524288/r4/whole (0.44s)
+    --- PASS: TestMA848GitWorkingSetTimed/uniform/524288/r4/compact (0.02s)
+    --- PASS: TestMA848GitWorkingSetTimed/uniform/2097152/r0/whole (0.19s)
+    --- PASS: TestMA848GitWorkingSetTimed/uniform/2097152/r0/compact (0.02s)
+    --- PASS: TestMA848GitWorkingSetTimed/uniform/2097152/r1/compact (0.02s)
+    --- PASS: TestMA848GitWorkingSetTimed/uniform/2097152/r1/whole (0.18s)
+    --- PASS: TestMA848GitWorkingSetTimed/uniform/2097152/r2/whole (0.19s)
+    --- PASS: TestMA848GitWorkingSetTimed/uniform/2097152/r2/compact (0.02s)
+    --- PASS: TestMA848GitWorkingSetTimed/uniform/2097152/r3/compact (0.02s)
+    --- PASS: TestMA848GitWorkingSetTimed/uniform/2097152/r3/whole (0.24s)
+    --- PASS: TestMA848GitWorkingSetTimed/uniform/2097152/r4/whole (0.55s)
+    --- PASS: TestMA848GitWorkingSetTimed/uniform/2097152/r4/compact (0.02s)
+    --- PASS: TestMA848GitWorkingSetTimed/hot/524288/r0/whole (0.45s)
+    --- PASS: TestMA848GitWorkingSetTimed/hot/524288/r0/compact (0.02s)
+    --- PASS: TestMA848GitWorkingSetTimed/hot/524288/r1/compact (0.02s)
+    --- PASS: TestMA848GitWorkingSetTimed/hot/524288/r1/whole (0.46s)
+    --- PASS: TestMA848GitWorkingSetTimed/hot/524288/r2/whole (0.49s)
+    --- PASS: TestMA848GitWorkingSetTimed/hot/524288/r2/compact (0.03s)
+    --- PASS: TestMA848GitWorkingSetTimed/hot/524288/r3/compact (0.02s)
+    --- PASS: TestMA848GitWorkingSetTimed/hot/524288/r3/whole (0.94s)
+    --- PASS: TestMA848GitWorkingSetTimed/hot/524288/r4/whole (0.49s)
+    --- PASS: TestMA848GitWorkingSetTimed/hot/524288/r4/compact (0.02s)
+    --- PASS: TestMA848GitWorkingSetTimed/hot/2097152/r0/whole (0.05s)
+    --- PASS: TestMA848GitWorkingSetTimed/hot/2097152/r0/compact (0.02s)
+    --- PASS: TestMA848GitWorkingSetTimed/hot/2097152/r1/compact (0.02s)
+    --- PASS: TestMA848GitWorkingSetTimed/hot/2097152/r1/whole (0.04s)
+    --- PASS: TestMA848GitWorkingSetTimed/hot/2097152/r2/whole (0.05s)
+    --- PASS: TestMA848GitWorkingSetTimed/hot/2097152/r2/compact (0.02s)
+    --- PASS: TestMA848GitWorkingSetTimed/hot/2097152/r3/compact (0.02s)
+    --- PASS: TestMA848GitWorkingSetTimed/hot/2097152/r3/whole (0.04s)
+    --- PASS: TestMA848GitWorkingSetTimed/hot/2097152/r4/whole (0.04s)
+    --- PASS: TestMA848GitWorkingSetTimed/hot/2097152/r4/compact (0.02s)
+    --- PASS: TestMA848GitWorkingSetTimed/one/524288/r0/whole (0.44s)
+    --- PASS: TestMA848GitWorkingSetTimed/one/524288/r0/compact (0.02s)
+    --- PASS: TestMA848GitWorkingSetTimed/one/524288/r1/compact (0.02s)
+    --- PASS: TestMA848GitWorkingSetTimed/one/524288/r1/whole (0.45s)
+    --- PASS: TestMA848GitWorkingSetTimed/one/524288/r2/whole (0.97s)
+    --- PASS: TestMA848GitWorkingSetTimed/one/524288/r2/compact (0.04s)
+    --- PASS: TestMA848GitWorkingSetTimed/one/524288/r3/compact (0.02s)
+    --- PASS: TestMA848GitWorkingSetTimed/one/524288/r3/whole (0.44s)
+    --- PASS: TestMA848GitWorkingSetTimed/one/524288/r4/whole (0.45s)
+    --- PASS: TestMA848GitWorkingSetTimed/one/524288/r4/compact (0.02s)
+    --- PASS: TestMA848GitWorkingSetTimed/one/2097152/r0/whole (0.01s)
+    --- PASS: TestMA848GitWorkingSetTimed/one/2097152/r0/compact (0.03s)
+    --- PASS: TestMA848GitWorkingSetTimed/one/2097152/r1/compact (0.02s)
+    --- PASS: TestMA848GitWorkingSetTimed/one/2097152/r1/whole (0.01s)
+    --- PASS: TestMA848GitWorkingSetTimed/one/2097152/r2/whole (0.01s)
+    --- PASS: TestMA848GitWorkingSetTimed/one/2097152/r2/compact (0.02s)
+    --- PASS: TestMA848GitWorkingSetTimed/one/2097152/r3/compact (0.02s)
+    --- PASS: TestMA848GitWorkingSetTimed/one/2097152/r3/whole (0.01s)
+    --- PASS: TestMA848GitWorkingSetTimed/one/2097152/r4/whole (0.01s)
+    --- PASS: TestMA848GitWorkingSetTimed/one/2097152/r4/compact (0.02s)
+PASS
+ok  	zeros3	10.952s
