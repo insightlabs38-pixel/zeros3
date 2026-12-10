@@ -43,3 +43,5 @@
 - [MA828](MA828/RESULT.md) standalone exact restart lookup/race/identity/arm builds qualified. A second cloud reconnect did not interrupt native processes; [MA829](MA829/PLAN.md) now building. Modeled skip-heavy range CPU still merits a separate check.
 
 - MA829 native transport dropped during its first producer run; no output/stamp was complete and the execution lock was free. Preserved the partial receipt and restarted only that unfinished stage. Regeneration has passed on the resumed run; strict tests and builds pending. [MA831](MA831/PLAN.md) legal skippable-frame cost check queued after the Git profiling stage. No product branch writes.
+
+- [MA829](MA829/RESULT.md) restarted its previously interrupted producer regeneration, then passed native Git pack/index, exact consumed zlib scope, concurrency, producer identity and both builds. [Git summary](DF63-GIT-PACK-REVIEW.md) links the standalone patch. MA830 exact-source profiling and MA831 legal skip-heavy tests continue serially.
