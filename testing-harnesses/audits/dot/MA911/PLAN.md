@@ -1,0 +1,2 @@
+# MA911: qualify stateless CAR uvarint width arithmetic
+Use integer bit length only where the existing CAR code encodes a temporary uvarint solely to count its bytes. Keep early absence of a size memo, exact header/body/index bytes, cache accounting and whole reader unchanged. Check every width transition, signed native ranges and whole replay, CAR format matrix, DF64 descriptor, producer digest and Linux standalone cross-builds. MA908 screens arithmetic and a retained parsed-size field separately; this patch contains arithmetic only.
