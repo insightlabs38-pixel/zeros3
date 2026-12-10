@@ -13,3 +13,5 @@ MA806 now carries the verified DF63 source stamp. Do not stack independently sta
 - [MA818](MA818/RESULT.md) is the reviewed 3-change combined patch, verified engine source stamp, scoped authority/race checks and both Linux builds. Independent correctness MA817 and experimental read-ahead not mixed in.
 
 - [MA827](MA827/RESULT.md) qualifies the exact read-ahead cap only after MA818. Tests and CPU gate differ from the held original-base experiment, so keep it as a distinct optional add-on. [MA824](MA824/RESULT.md) records the post-stack effect.
+
+- [MA828](MA828/RESULT.md) is an independent retained restart-storage patch with exact split semantics and a separately recorded skip-heavy CPU question. Not part of MA818/827.

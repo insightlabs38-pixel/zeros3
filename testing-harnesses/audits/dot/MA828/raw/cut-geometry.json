@@ -1,0 +1,38 @@
+[
+  {
+    "shape": "ordinary",
+    "segs": 514,
+    "blocks": 512,
+    "totalChecks": 6000,
+    "parallelChecks": 3213,
+    "interiorCuts": 12638,
+    "maxSkippedMetadataPerRequest": 1
+  },
+  {
+    "shape": "frame-rich",
+    "segs": 1984,
+    "blocks": 1024,
+    "totalChecks": 6000,
+    "parallelChecks": 5767,
+    "interiorCuts": 32815,
+    "maxSkippedMetadataPerRequest": 120
+  },
+  {
+    "shape": "skip-frontier",
+    "segs": 3978,
+    "blocks": 6,
+    "totalChecks": 6000,
+    "parallelChecks": 1744,
+    "interiorCuts": 2788,
+    "maxSkippedMetadataPerRequest": 3971
+  },
+  {
+    "shape": "skip-tail",
+    "segs": 3280,
+    "blocks": 206,
+    "totalChecks": 6000,
+    "parallelChecks": 3631,
+    "interiorCuts": 13812,
+    "maxSkippedMetadataPerRequest": 3073
+  }
+]

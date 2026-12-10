@@ -39,3 +39,5 @@
 - [MA823](MA823/RESULT.md) measured exact physical-source/decoded spans, same derived role, and short CPU profiles dominated by model allocation/runtime rather than a routing switch. [MA824](MA824/PLAN.md) will reprice after qualified MA818, queued after MA819 and MA820. No default read-ahead patch.
 
 - [MA827](MA827/RESULT.md) exact-ending read-ahead qualified only after MA818, no unstacked default. MA828 restart vector candidate validating; MA829 Git decoder reuse scoped gate and MA830 post-inflater profiles following serially. No product branches changed.
+
+- [MA828](MA828/RESULT.md) standalone exact restart lookup/race/identity/arm builds qualified. A second cloud reconnect did not interrupt native processes; [MA829](MA829/PLAN.md) now building. Modeled skip-heavy range CPU still merits a separate check.

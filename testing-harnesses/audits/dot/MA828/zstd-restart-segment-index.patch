@@ -1,0 +1,101 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -83560,9 +83560,9 @@
+ // repSeeker serves [off, off+n) of an exact codec container from its restart points.
+ type repSeeker interface {
+ 	readRange(c *repCall, off, n int64, w io.Writer) error
+-	// restarts lists the stream offsets a range can start at without lead-in, and the smallest worthwhile piece
+-	// of a range split across workers.
+-	restarts() ([]int64, int64)
++	// nextRestart returns the first legal restart at or after off.
++	nextRestart(off int64) (int64, bool)
++	minPiece() int64
+ }
+ 
+ // repSeekerOf returns the seeker of c's representation, nil when it has no seek index or its plaintext cannot be
+@@ -83689,19 +83689,18 @@
+ // regenerate concurrently, each from its own restart, and that are written in order.
+ func repSeekRead(c *repCall, sk repSeeker, off, n int64, w io.Writer) error {
+ 	workers := min(runtime.GOMAXPROCS(0), 4)
+-	restarts, minPiece := sk.restarts()
+-	minPiece = cmp.Or(repSeekMinPiece, minPiece)
++	minPiece := cmp.Or(repSeekMinPiece, sk.minPiece())
+ 	if workers < 2 || n < 2*minPiece {
+ 		return sk.readRange(c, off, n, w)
+ 	}
+ 	target := min(max(n/int64(2*workers), minPiece), 4<<20)
+ 	cuts := []int64{off}
+ 	for next := off + target; ; {
+-		i, _ := slices.BinarySearch(restarts, next)
+-		if i == len(restarts) || restarts[i] >= off+n-minPiece/2 {
++		at, ok := sk.nextRestart(next)
++		if !ok || at >= off+n-minPiece/2 {
+ 			break
+ 		}
+-		cuts, next = append(cuts, restarts[i]), restarts[i]+target
++		cuts, next = append(cuts, at), at+target
+ 	}
+ 	cuts = append(cuts, off+n)
+ 	type piece struct {
+@@ -83861,7 +83860,14 @@
+ 	rs    []int64 // the byte after each unit's first bit: a range starting there restarts at that unit
+ }
+ 
+-func (z *gzSeek) restarts() ([]int64, int64) { return z.rs, 256 << 10 }
++func (z *gzSeek) minPiece() int64 { return 256 << 10 }
++func (z *gzSeek) nextRestart(off int64) (int64, bool) {
++	i, _ := slices.BinarySearch(z.rs, off)
++	if i == len(z.rs) {
++		return 0, false
++	}
++	return z.rs[i], true
++}
+ 
+ func newGzSeek(c *repCall, g *gzRecipe) (*gzSeek, error) {
+ 	skel, sk, units, err := gzipTable(c, g)
+@@ -84303,11 +84309,22 @@
+ 	first  []int // per frame: index of its first segment
+ 	plain  int64
+ 	cost   int64
+-	rs     []int64 // block offsets
+ 	reach  []int64 // per segment: bytes a model-coded block reads before it; nil without a reach table
+ }
+ 
+-func (z *zsSeek) restarts() ([]int64, int64) { return z.rs, 512 << 10 }
++func (z *zsSeek) minPiece() int64 { return 512 << 10 }
++func (z *zsSeek) nextRestart(off int64) (int64, bool) {
++	// Segments already contain the sorted block starts. Skip only frame
++	// header, checksum, and skippable-frame pieces, which aren't restarts.
++	i := sort.Search(len(z.segs), func(i int) bool { return z.segs[i].off >= off })
++	for i < len(z.segs) && z.segs[i].block < 0 {
++		i++
++	}
++	if i == len(z.segs) {
++		return 0, false
++	}
++	return z.segs[i].off, true
++}
+ 
+ func newZsSeek(c *repCall, nTable int, sizes, reach []uint64) (*zsSeek, error) {
+ 	skel, units, err := zstdTable(c, nTable)
+@@ -84334,11 +84351,6 @@
+ 	if last := segs[len(segs)-1]; last.unit+boolInt(last.block >= 0 && s.Frames[last.frame].Blocks[last.block].HasUnit()) != len(units) || segs[len(segs)-1].plain+repZSsegPlain(s, last) != z.plain {
+ 		return nil, repCorrupt("zstd units or plaintext disagree with the skeleton")
+ 	}
+-	for _, sg := range segs {
+-		if sg.block >= 0 {
+-			z.rs = append(z.rs, sg.off)
+-		}
+-	}
+ 	if reach != nil && !zsIgnoreReach {
+ 		z.reach = make([]int64, len(segs))
+ 		ci := 0
+@@ -102719,7 +102731,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "ab9119125dd5a36e40f14e099d91704efa1aa62cde6da87fecca9ac044afd90e"
++const rgProducerSource = "aefd3d112c861c3d7f6df28aa9f2c3c19c8a0f9a4a0a342212337de17ca1f85f"
+ 
+ // END rgProducerSource
+ 
