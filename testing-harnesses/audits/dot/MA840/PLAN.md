@@ -1,0 +1,4 @@
+# MA840: audit Git compressed replay ownership after resolving
+Run only exact native pack outputs. During reconstruction (not delta resolution), a single already-verified compressed piece need not be copied into a concat allocation; multi-piece still copies under the same limit. Independently reuse entry-header storage and borrow immutable REF bytes until they are copied to the same header. No piece validation, sequence constraints, stream checksum or writer error changes.
+- Fresh actual authority on both histories in OFS/REF layouts plus a pinned SHA-256 control; interleave all four modes. Construct/publish the same incumbent recipe before measurement, then measure only alternating whole and middle 4 KiB native reads with exact body assertions.
+- If selected, add a valid multi-piece repack receipt, independently checked source and nested lifetime controls before release. No local physical pack-reader modifications (DF64 scope), no changes to range dispatch.
