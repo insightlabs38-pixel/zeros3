@@ -1,0 +1,109 @@
+=== RUN   TestMA1049PageOrderExact
+--- PASS: TestMA1049PageOrderExact (0.86s)
+=== RUN   TestMA1049PageOrderExact
+--- PASS: TestMA1049PageOrderExact (0.78s)
+=== RUN   TestMA1049PageOrderExact
+--- PASS: TestMA1049PageOrderExact (1.24s)
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA1049
+BenchmarkMA1049/same-page/0-mode0
+BenchmarkMA1049/same-page/0-mode0-2         	     445	    201580 ns/op	  529777 B/op	      48 allocs/op
+BenchmarkMA1049/same-page/0-mode0-2         	     544	    208656 ns/op	  529777 B/op	      48 allocs/op
+BenchmarkMA1049/same-page/0-mode0-2         	     469	    193805 ns/op	  529777 B/op	      48 allocs/op
+BenchmarkMA1049/same-page/1-mode1
+BenchmarkMA1049/same-page/1-mode1-2         	     524	    199317 ns/op	  529265 B/op	      47 allocs/op
+BenchmarkMA1049/same-page/1-mode1-2         	     471	    200028 ns/op	  529264 B/op	      47 allocs/op
+BenchmarkMA1049/same-page/1-mode1-2         	     474	    207439 ns/op	  529264 B/op	      47 allocs/op
+BenchmarkMA1049/same-page/2-mode2
+BenchmarkMA1049/same-page/2-mode2-2         	     478	    205315 ns/op	  529777 B/op	      48 allocs/op
+BenchmarkMA1049/same-page/2-mode2-2         	     478	    206287 ns/op	  529777 B/op	      48 allocs/op
+BenchmarkMA1049/same-page/2-mode2-2         	     432	    201157 ns/op	  529777 B/op	      48 allocs/op
+BenchmarkMA1049/same-page/3-mode4
+BenchmarkMA1049/same-page/3-mode4-2         	     534	    167081 ns/op	  529776 B/op	      48 allocs/op
+BenchmarkMA1049/same-page/3-mode4-2         	     613	    166405 ns/op	  529779 B/op	      48 allocs/op
+BenchmarkMA1049/same-page/3-mode4-2         	     684	    456795 ns/op	  529776 B/op	      48 allocs/op
+BenchmarkMA1049/same-page/4-mode7
+BenchmarkMA1049/same-page/4-mode7-2         	     456	    207532 ns/op	  529264 B/op	      47 allocs/op
+BenchmarkMA1049/same-page/4-mode7-2         	     631	    189955 ns/op	  529264 B/op	      47 allocs/op
+BenchmarkMA1049/same-page/4-mode7-2         	     600	    169240 ns/op	  529264 B/op	      47 allocs/op
+BenchmarkMA1049/same-page/5-mode0
+BenchmarkMA1049/same-page/5-mode0-2         	     519	    195558 ns/op	  529776 B/op	      48 allocs/op
+BenchmarkMA1049/same-page/5-mode0-2         	     417	    234282 ns/op	  529776 B/op	      48 allocs/op
+BenchmarkMA1049/same-page/5-mode0-2         	     496	    197773 ns/op	  529777 B/op	      48 allocs/op
+BenchmarkMA1049/churn/0-mode0
+BenchmarkMA1049/churn/0-mode0-2             	      40	   2291447 ns/op	  592753 B/op	     171 allocs/op
+BenchmarkMA1049/churn/0-mode0-2             	      49	   2250991 ns/op	  592752 B/op	     171 allocs/op
+BenchmarkMA1049/churn/0-mode0-2             	      46	   2221033 ns/op	  592752 B/op	     171 allocs/op
+BenchmarkMA1049/churn/1-mode1
+BenchmarkMA1049/churn/1-mode1-2             	      48	   2395066 ns/op	  529264 B/op	      47 allocs/op
+BenchmarkMA1049/churn/1-mode1-2             	      45	   2287507 ns/op	  529264 B/op	      47 allocs/op
+BenchmarkMA1049/churn/1-mode1-2             	      43	   2302736 ns/op	  529264 B/op	      47 allocs/op
+BenchmarkMA1049/churn/2-mode2
+BenchmarkMA1049/churn/2-mode2-2             	      48	   2168667 ns/op	  592752 B/op	     171 allocs/op
+BenchmarkMA1049/churn/2-mode2-2             	      49	   2346110 ns/op	  592752 B/op	     171 allocs/op
+BenchmarkMA1049/churn/2-mode2-2             	      38	   2299419 ns/op	  592752 B/op	     171 allocs/op
+BenchmarkMA1049/churn/3-mode4
+BenchmarkMA1049/churn/3-mode4-2             	      48	   2213185 ns/op	  592753 B/op	     171 allocs/op
+BenchmarkMA1049/churn/3-mode4-2             	      46	   2587620 ns/op	  592752 B/op	     171 allocs/op
+BenchmarkMA1049/churn/3-mode4-2             	      42	   2390348 ns/op	  592752 B/op	     171 allocs/op
+BenchmarkMA1049/churn/4-mode7
+BenchmarkMA1049/churn/4-mode7-2             	      46	   2258625 ns/op	  529265 B/op	      47 allocs/op
+BenchmarkMA1049/churn/4-mode7-2             	      49	   8645762 ns/op	  529264 B/op	      47 allocs/op
+BenchmarkMA1049/churn/4-mode7-2             	      37	   2359950 ns/op	  529264 B/op	      47 allocs/op
+BenchmarkMA1049/churn/5-mode0
+BenchmarkMA1049/churn/5-mode0-2             	      43	   2480302 ns/op	  592752 B/op	     171 allocs/op
+BenchmarkMA1049/churn/5-mode0-2             	      49	   2227687 ns/op	  592752 B/op	     171 allocs/op
+BenchmarkMA1049/churn/5-mode0-2             	      48	   2270533 ns/op	  592752 B/op	     171 allocs/op
+BenchmarkMA1049/random/0-mode0
+BenchmarkMA1049/random/0-mode0-2            	      42	   2453151 ns/op	  588145 B/op	     162 allocs/op
+BenchmarkMA1049/random/0-mode0-2            	      33	   2898474 ns/op	  588144 B/op	     162 allocs/op
+BenchmarkMA1049/random/0-mode0-2            	      48	   2299647 ns/op	  588144 B/op	     162 allocs/op
+BenchmarkMA1049/random/1-mode1
+BenchmarkMA1049/random/1-mode1-2            	      45	   2242169 ns/op	  529264 B/op	      47 allocs/op
+BenchmarkMA1049/random/1-mode1-2            	      46	   2283847 ns/op	  529265 B/op	      47 allocs/op
+BenchmarkMA1049/random/1-mode1-2            	      42	   2208355 ns/op	  529264 B/op	      47 allocs/op
+BenchmarkMA1049/random/2-mode2
+BenchmarkMA1049/random/2-mode2-2            	      48	   2373296 ns/op	  588144 B/op	     162 allocs/op
+BenchmarkMA1049/random/2-mode2-2            	      45	   2317708 ns/op	  588144 B/op	     162 allocs/op
+BenchmarkMA1049/random/2-mode2-2            	      46	   2286212 ns/op	  588144 B/op	     162 allocs/op
+BenchmarkMA1049/random/3-mode4
+BenchmarkMA1049/random/3-mode4-2            	      37	   2458481 ns/op	  588144 B/op	     162 allocs/op
+BenchmarkMA1049/random/3-mode4-2            	      44	   2314017 ns/op	  588144 B/op	     162 allocs/op
+BenchmarkMA1049/random/3-mode4-2            	      49	   2534177 ns/op	  588144 B/op	     162 allocs/op
+BenchmarkMA1049/random/4-mode7
+BenchmarkMA1049/random/4-mode7-2            	      46	   2383635 ns/op	  529264 B/op	      47 allocs/op
+BenchmarkMA1049/random/4-mode7-2            	      45	   3549704 ns/op	  529264 B/op	      47 allocs/op
+BenchmarkMA1049/random/4-mode7-2            	       5	  18076550 ns/op	  529265 B/op	      47 allocs/op
+BenchmarkMA1049/random/5-mode0
+BenchmarkMA1049/random/5-mode0-2            	       7	  13184052 ns/op	  588145 B/op	     162 allocs/op
+BenchmarkMA1049/random/5-mode0-2            	      40	   2574583 ns/op	  588144 B/op	     162 allocs/op
+BenchmarkMA1049/random/5-mode0-2            	      49	   2808295 ns/op	  588144 B/op	     162 allocs/op
+BenchmarkMA1049/linear/0-mode0
+BenchmarkMA1049/linear/0-mode0-2            	     325	    321303 ns/op	  531824 B/op	      52 allocs/op
+BenchmarkMA1049/linear/0-mode0-2            	     328	    329773 ns/op	  531824 B/op	      52 allocs/op
+BenchmarkMA1049/linear/0-mode0-2            	     338	    309319 ns/op	  531824 B/op	      52 allocs/op
+BenchmarkMA1049/linear/1-mode1
+BenchmarkMA1049/linear/1-mode1-2            	     321	    307166 ns/op	  529264 B/op	      47 allocs/op
+BenchmarkMA1049/linear/1-mode1-2            	     297	    327593 ns/op	  529264 B/op	      47 allocs/op
+BenchmarkMA1049/linear/1-mode1-2            	     309	    305386 ns/op	  529264 B/op	      47 allocs/op
+BenchmarkMA1049/linear/2-mode2
+BenchmarkMA1049/linear/2-mode2-2            	     324	    360683 ns/op	  531824 B/op	      52 allocs/op
+BenchmarkMA1049/linear/2-mode2-2            	     278	    330344 ns/op	  531824 B/op	      52 allocs/op
+BenchmarkMA1049/linear/2-mode2-2            	     324	    302598 ns/op	  531827 B/op	      52 allocs/op
+BenchmarkMA1049/linear/3-mode4
+BenchmarkMA1049/linear/3-mode4-2            	     411	    261893 ns/op	  531824 B/op	      52 allocs/op
+BenchmarkMA1049/linear/3-mode4-2            	     369	    257950 ns/op	  531824 B/op	      52 allocs/op
+BenchmarkMA1049/linear/3-mode4-2            	     381	    276787 ns/op	  531824 B/op	      52 allocs/op
+BenchmarkMA1049/linear/4-mode7
+BenchmarkMA1049/linear/4-mode7-2            	     351	    265580 ns/op	  529264 B/op	      47 allocs/op
+BenchmarkMA1049/linear/4-mode7-2            	     421	    238636 ns/op	  529265 B/op	      47 allocs/op
+BenchmarkMA1049/linear/4-mode7-2            	     355	    306095 ns/op	  529264 B/op	      47 allocs/op
+BenchmarkMA1049/linear/5-mode0
+BenchmarkMA1049/linear/5-mode0-2            	     330	    309296 ns/op	  531825 B/op	      52 allocs/op
+BenchmarkMA1049/linear/5-mode0-2            	     313	    319279 ns/op	  531824 B/op	      52 allocs/op
+BenchmarkMA1049/linear/5-mode0-2            	     302	   1680408 ns/op	  531824 B/op	      52 allocs/op
+PASS
+ok  	zeros3	11.335s

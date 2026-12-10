@@ -1,0 +1,133 @@
+=== RUN   TestMA1048Exact
+--- PASS: TestMA1048Exact (1.18s)
+=== RUN   TestMA1048Exact
+--- PASS: TestMA1048Exact (1.40s)
+=== RUN   TestMA1048Exact
+--- PASS: TestMA1048Exact (1.35s)
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA1048
+BenchmarkMA1048/git.tar.gz/full/0-mode0
+BenchmarkMA1048/git.tar.gz/full/0-mode0-2         	       7	  19570391 ns/op	 642.96 MB/s	14812409 B/op	    1724 allocs/op
+BenchmarkMA1048/git.tar.gz/full/0-mode0-2         	       6	  21209806 ns/op	 593.26 MB/s	14826505 B/op	    1725 allocs/op
+BenchmarkMA1048/git.tar.gz/full/0-mode0-2         	       6	  21324578 ns/op	 590.07 MB/s	14815585 B/op	    1725 allocs/op
+BenchmarkMA1048/git.tar.gz/narrow/0-mode0
+BenchmarkMA1048/git.tar.gz/narrow/0-mode0-2       	     140	    999947 ns/op	   4.10 MB/s	 2200185 B/op	     143 allocs/op
+BenchmarkMA1048/git.tar.gz/narrow/0-mode0-2       	     153	    926889 ns/op	   4.42 MB/s	 2199478 B/op	     143 allocs/op
+BenchmarkMA1048/git.tar.gz/narrow/0-mode0-2       	     151	    960362 ns/op	   4.27 MB/s	 2199940 B/op	     143 allocs/op
+BenchmarkMA1048/git.tar.gz/full/1-mode1
+BenchmarkMA1048/git.tar.gz/full/1-mode1-2         	       7	  19858292 ns/op	 633.64 MB/s	14665745 B/op	     883 allocs/op
+BenchmarkMA1048/git.tar.gz/full/1-mode1-2         	       6	  20678464 ns/op	 608.50 MB/s	14668881 B/op	     883 allocs/op
+BenchmarkMA1048/git.tar.gz/full/1-mode1-2         	       7	  21042443 ns/op	 597.98 MB/s	14656398 B/op	     883 allocs/op
+BenchmarkMA1048/git.tar.gz/narrow/1-mode1
+BenchmarkMA1048/git.tar.gz/narrow/1-mode1-2       	     148	    973508 ns/op	   4.21 MB/s	 2190791 B/op	      86 allocs/op
+BenchmarkMA1048/git.tar.gz/narrow/1-mode1-2       	     147	    978005 ns/op	   4.19 MB/s	 2189918 B/op	      86 allocs/op
+BenchmarkMA1048/git.tar.gz/narrow/1-mode1-2       	     135	   1029104 ns/op	   3.98 MB/s	 2190562 B/op	      86 allocs/op
+BenchmarkMA1048/git.tar.gz/full/2-mode2
+BenchmarkMA1048/git.tar.gz/full/2-mode2-2         	       3	  89501195 ns/op	 140.59 MB/s	14698597 B/op	    1349 allocs/op
+BenchmarkMA1048/git.tar.gz/full/2-mode2-2         	       6	  23046541 ns/op	 545.98 MB/s	14676713 B/op	    1349 allocs/op
+BenchmarkMA1048/git.tar.gz/full/2-mode2-2         	       6	  26304787 ns/op	 478.35 MB/s	14676708 B/op	    1349 allocs/op
+BenchmarkMA1048/git.tar.gz/narrow/2-mode2
+BenchmarkMA1048/git.tar.gz/narrow/2-mode2-2       	     148	    950059 ns/op	   4.31 MB/s	 2190503 B/op	     117 allocs/op
+BenchmarkMA1048/git.tar.gz/narrow/2-mode2-2       	     166	    871261 ns/op	   4.70 MB/s	 2190656 B/op	     117 allocs/op
+BenchmarkMA1048/git.tar.gz/narrow/2-mode2-2       	     159	    894171 ns/op	   4.58 MB/s	 2191173 B/op	     117 allocs/op
+BenchmarkMA1048/git.tar.gz/full/3-mode3
+BenchmarkMA1048/git.tar.gz/full/3-mode3-2         	       7	  21369168 ns/op	 588.83 MB/s	14517528 B/op	     506 allocs/op
+BenchmarkMA1048/git.tar.gz/full/3-mode3-2         	       7	  20576687 ns/op	 611.51 MB/s	14526852 B/op	     506 allocs/op
+BenchmarkMA1048/git.tar.gz/full/3-mode3-2         	       7	  19926639 ns/op	 631.46 MB/s	14517528 B/op	     506 allocs/op
+BenchmarkMA1048/git.tar.gz/narrow/3-mode3
+BenchmarkMA1048/git.tar.gz/narrow/3-mode3-2       	     156	    904629 ns/op	   4.53 MB/s	 2181609 B/op	      60 allocs/op
+BenchmarkMA1048/git.tar.gz/narrow/3-mode3-2       	     163	    880200 ns/op	   4.65 MB/s	 2182707 B/op	      60 allocs/op
+BenchmarkMA1048/git.tar.gz/narrow/3-mode3-2       	     169	    888112 ns/op	   4.61 MB/s	 2181030 B/op	      60 allocs/op
+BenchmarkMA1048/git.tar.gz/full/4-mode0
+BenchmarkMA1048/git.tar.gz/full/4-mode0-2         	       7	  20293736 ns/op	 620.04 MB/s	14803072 B/op	    1724 allocs/op
+BenchmarkMA1048/git.tar.gz/full/4-mode0-2         	       7	  20032207 ns/op	 628.13 MB/s	14812451 B/op	    1725 allocs/op
+BenchmarkMA1048/git.tar.gz/full/4-mode0-2         	       7	  53748596 ns/op	 234.11 MB/s	14812449 B/op	    1725 allocs/op
+BenchmarkMA1048/git.tar.gz/narrow/4-mode0
+BenchmarkMA1048/git.tar.gz/narrow/4-mode0-2       	     150	    962730 ns/op	   4.25 MB/s	 2199958 B/op	     143 allocs/op
+BenchmarkMA1048/git.tar.gz/narrow/4-mode0-2       	     157	    903541 ns/op	   4.53 MB/s	 2199422 B/op	     143 allocs/op
+BenchmarkMA1048/git.tar.gz/narrow/4-mode0-2       	     156	    897037 ns/op	   4.57 MB/s	 2199856 B/op	     143 allocs/op
+BenchmarkMA1048/libarchive.tar.gz/full/0-mode0
+BenchmarkMA1048/libarchive.tar.gz/full/0-mode0-2  	       7	  20076443 ns/op	 626.75 MB/s	14667456 B/op	    1768 allocs/op
+BenchmarkMA1048/libarchive.tar.gz/full/0-mode0-2  	       7	  20479105 ns/op	 614.43 MB/s	14667453 B/op	    1768 allocs/op
+BenchmarkMA1048/libarchive.tar.gz/full/0-mode0-2  	       7	  19828206 ns/op	 634.60 MB/s	14676813 B/op	    1768 allocs/op
+BenchmarkMA1048/libarchive.tar.gz/narrow/0-mode0
+BenchmarkMA1048/libarchive.tar.gz/narrow/0-mode0-2         	     164	    873554 ns/op	   4.69 MB/s	 2133212 B/op	     143 allocs/op
+BenchmarkMA1048/libarchive.tar.gz/narrow/0-mode0-2         	     160	    881252 ns/op	   4.65 MB/s	 2134065 B/op	     143 allocs/op
+BenchmarkMA1048/libarchive.tar.gz/narrow/0-mode0-2         	     160	    946242 ns/op	   4.33 MB/s	 2133245 B/op	     143 allocs/op
+BenchmarkMA1048/libarchive.tar.gz/full/1-mode1
+BenchmarkMA1048/libarchive.tar.gz/full/1-mode1-2           	       6	  23602199 ns/op	 533.12 MB/s	14499161 B/op	     897 allocs/op
+BenchmarkMA1048/libarchive.tar.gz/full/1-mode1-2           	       6	  22552154 ns/op	 557.95 MB/s	14488238 B/op	     896 allocs/op
+BenchmarkMA1048/libarchive.tar.gz/full/1-mode1-2           	       6	  24146504 ns/op	 521.11 MB/s	14488238 B/op	     896 allocs/op
+BenchmarkMA1048/libarchive.tar.gz/narrow/1-mode1
+BenchmarkMA1048/libarchive.tar.gz/narrow/1-mode1-2         	     100	   2516320 ns/op	   1.63 MB/s	 2122969 B/op	      84 allocs/op
+BenchmarkMA1048/libarchive.tar.gz/narrow/1-mode1-2         	     126	   1075888 ns/op	   3.81 MB/s	 2122562 B/op	      84 allocs/op
+BenchmarkMA1048/libarchive.tar.gz/narrow/1-mode1-2         	     148	    937534 ns/op	   4.37 MB/s	 2123656 B/op	      84 allocs/op
+BenchmarkMA1048/libarchive.tar.gz/full/2-mode2
+BenchmarkMA1048/libarchive.tar.gz/full/2-mode2-2           	       6	  23234781 ns/op	 541.56 MB/s	14520444 B/op	    1393 allocs/op
+BenchmarkMA1048/libarchive.tar.gz/full/2-mode2-2           	       6	  23782645 ns/op	 529.08 MB/s	14509521 B/op	    1393 allocs/op
+BenchmarkMA1048/libarchive.tar.gz/full/2-mode2-2           	       6	  21253928 ns/op	 592.03 MB/s	14531366 B/op	    1394 allocs/op
+BenchmarkMA1048/libarchive.tar.gz/narrow/2-mode2
+BenchmarkMA1048/libarchive.tar.gz/narrow/2-mode2-2         	     152	    949047 ns/op	   4.32 MB/s	 2124427 B/op	     118 allocs/op
+BenchmarkMA1048/libarchive.tar.gz/narrow/2-mode2-2         	     152	    947891 ns/op	   4.32 MB/s	 2126583 B/op	     118 allocs/op
+BenchmarkMA1048/libarchive.tar.gz/narrow/2-mode2-2         	     153	    931148 ns/op	   4.40 MB/s	 2125276 B/op	     118 allocs/op
+BenchmarkMA1048/libarchive.tar.gz/full/3-mode3
+BenchmarkMA1048/libarchive.tar.gz/full/3-mode3-2           	       7	  20706894 ns/op	 607.67 MB/s	14347442 B/op	     522 allocs/op
+BenchmarkMA1048/libarchive.tar.gz/full/3-mode3-2           	       6	  22389780 ns/op	 561.99 MB/s	14349033 B/op	     522 allocs/op
+BenchmarkMA1048/libarchive.tar.gz/full/3-mode3-2           	       6	  20625980 ns/op	 610.05 MB/s	14359956 B/op	     523 allocs/op
+BenchmarkMA1048/libarchive.tar.gz/narrow/3-mode3
+BenchmarkMA1048/libarchive.tar.gz/narrow/3-mode3-2         	     165	    883092 ns/op	   4.64 MB/s	 2114911 B/op	      59 allocs/op
+BenchmarkMA1048/libarchive.tar.gz/narrow/3-mode3-2         	     163	    890117 ns/op	   4.60 MB/s	 2114538 B/op	      59 allocs/op
+BenchmarkMA1048/libarchive.tar.gz/narrow/3-mode3-2         	     156	    910651 ns/op	   4.50 MB/s	 2115050 B/op	      59 allocs/op
+BenchmarkMA1048/libarchive.tar.gz/full/4-mode0
+BenchmarkMA1048/libarchive.tar.gz/full/4-mode0-2           	       2	 149448595 ns/op	  84.20 MB/s	14648784 B/op	    1768 allocs/op
+BenchmarkMA1048/libarchive.tar.gz/full/4-mode0-2           	       5	  26602226 ns/op	 473.00 MB/s	14661820 B/op	    1767 allocs/op
+BenchmarkMA1048/libarchive.tar.gz/full/4-mode0-2           	       6	  22363704 ns/op	 562.65 MB/s	14659649 B/op	    1767 allocs/op
+BenchmarkMA1048/libarchive.tar.gz/narrow/4-mode0
+BenchmarkMA1048/libarchive.tar.gz/narrow/4-mode0-2         	     130	   1074537 ns/op	   3.81 MB/s	 2133626 B/op	     143 allocs/op
+BenchmarkMA1048/libarchive.tar.gz/narrow/4-mode0-2         	     142	    989838 ns/op	   4.14 MB/s	 2133455 B/op	     143 allocs/op
+BenchmarkMA1048/libarchive.tar.gz/narrow/4-mode0-2         	     142	    970262 ns/op	   4.22 MB/s	 2133913 B/op	     143 allocs/op
+BenchmarkMA1048/random/full/0-mode0
+BenchmarkMA1048/random/full/0-mode0-2                      	       7	  17928914 ns/op	 701.82 MB/s	16695888 B/op	     813 allocs/op
+BenchmarkMA1048/random/full/0-mode0-2                      	       7	  17593520 ns/op	 715.20 MB/s	16695888 B/op	     813 allocs/op
+BenchmarkMA1048/random/full/0-mode0-2                      	       7	  17190583 ns/op	 731.97 MB/s	16695888 B/op	     813 allocs/op
+BenchmarkMA1048/random/narrow/0-mode0
+BenchmarkMA1048/random/narrow/0-mode0-2                    	     193	    750900 ns/op	   5.45 MB/s	 2072144 B/op	      62 allocs/op
+BenchmarkMA1048/random/narrow/0-mode0-2                    	     181	    759468 ns/op	   5.39 MB/s	 2072144 B/op	      62 allocs/op
+BenchmarkMA1048/random/narrow/0-mode0-2                    	     193	    748729 ns/op	   5.47 MB/s	 2072144 B/op	      62 allocs/op
+BenchmarkMA1048/random/full/1-mode1
+BenchmarkMA1048/random/full/1-mode1-2                      	       7	  17492275 ns/op	 719.34 MB/s	16665248 B/op	     430 allocs/op
+BenchmarkMA1048/random/full/1-mode1-2                      	       7	  17587635 ns/op	 715.44 MB/s	16665248 B/op	     430 allocs/op
+BenchmarkMA1048/random/full/1-mode1-2                      	       7	  50535993 ns/op	 248.99 MB/s	16665264 B/op	     430 allocs/op
+BenchmarkMA1048/random/narrow/1-mode1
+BenchmarkMA1048/random/narrow/1-mode1-2                    	     175	    800070 ns/op	   5.12 MB/s	 2069985 B/op	      35 allocs/op
+BenchmarkMA1048/random/narrow/1-mode1-2                    	     195	    739925 ns/op	   5.54 MB/s	 2069984 B/op	      35 allocs/op
+BenchmarkMA1048/random/narrow/1-mode1-2                    	     193	    736317 ns/op	   5.56 MB/s	 2069984 B/op	      35 allocs/op
+BenchmarkMA1048/random/full/2-mode2
+BenchmarkMA1048/random/full/2-mode2-2                      	       8	  16993211 ns/op	 740.47 MB/s	 1008208 B/op	     430 allocs/op
+BenchmarkMA1048/random/full/2-mode2-2                      	       8	  17241120 ns/op	 729.82 MB/s	 1008208 B/op	     430 allocs/op
+BenchmarkMA1048/random/full/2-mode2-2                      	       8	  17112161 ns/op	 735.32 MB/s	 1008208 B/op	     430 allocs/op
+BenchmarkMA1048/random/narrow/2-mode2
+BenchmarkMA1048/random/narrow/2-mode2-2                    	     177	    741904 ns/op	   5.52 MB/s	  966224 B/op	      35 allocs/op
+BenchmarkMA1048/random/narrow/2-mode2-2                    	     207	    682026 ns/op	   6.01 MB/s	  966224 B/op	      35 allocs/op
+BenchmarkMA1048/random/narrow/2-mode2-2                    	     213	    702605 ns/op	   5.83 MB/s	  966224 B/op	      35 allocs/op
+BenchmarkMA1048/random/full/3-mode3
+BenchmarkMA1048/random/full/3-mode3-2                      	       8	  16286320 ns/op	 772.61 MB/s	  977568 B/op	      47 allocs/op
+BenchmarkMA1048/random/full/3-mode3-2                      	       8	  16921815 ns/op	 743.59 MB/s	  977568 B/op	      47 allocs/op
+BenchmarkMA1048/random/full/3-mode3-2                      	       8	  16907472 ns/op	 744.22 MB/s	  977568 B/op	      47 allocs/op
+BenchmarkMA1048/random/narrow/3-mode3
+BenchmarkMA1048/random/narrow/3-mode3-2                    	     181	    798533 ns/op	   5.13 MB/s	  964064 B/op	       8 allocs/op
+BenchmarkMA1048/random/narrow/3-mode3-2                    	     100	   3451647 ns/op	   1.19 MB/s	  964064 B/op	       8 allocs/op
+BenchmarkMA1048/random/narrow/3-mode3-2                    	     182	    742688 ns/op	   5.52 MB/s	  964064 B/op	       8 allocs/op
+BenchmarkMA1048/random/full/4-mode0
+BenchmarkMA1048/random/full/4-mode0-2                      	       7	  18076719 ns/op	 696.08 MB/s	16695888 B/op	     813 allocs/op
+BenchmarkMA1048/random/full/4-mode0-2                      	       8	  18106192 ns/op	 694.95 MB/s	16695888 B/op	     813 allocs/op
+BenchmarkMA1048/random/full/4-mode0-2                      	       7	  21770009 ns/op	 577.99 MB/s	16695888 B/op	     813 allocs/op
+BenchmarkMA1048/random/narrow/4-mode0
+BenchmarkMA1048/random/narrow/4-mode0-2                    	     176	    789866 ns/op	   5.19 MB/s	 2072144 B/op	      62 allocs/op
+BenchmarkMA1048/random/narrow/4-mode0-2                    	     129	   1046608 ns/op	   3.91 MB/s	 2072144 B/op	      62 allocs/op
+BenchmarkMA1048/random/narrow/4-mode0-2                    	     180	    799276 ns/op	   5.12 MB/s	 2072144 B/op	      62 allocs/op
+PASS
+ok  	zeros3	18.121s
