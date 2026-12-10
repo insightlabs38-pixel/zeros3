@@ -1,0 +1,40 @@
+sha1-ofs
+  mode 1 paired ratios CPU,wall,B,N [1.173, 1.174, 1.167, 1.002] CPU wins 1 of 7
+  mode 2 paired ratios CPU,wall,B,N [1.015, 0.991, 1.0, 1.0] CPU wins 3 of 7
+    uses: 1 2 0 0
+    uses: 2 2 0 0
+sha1-ref
+  mode 1 paired ratios CPU,wall,B,N [1.003, 1.0, 1.0, 1.0] CPU wins 3 of 7
+  mode 2 paired ratios CPU,wall,B,N [0.952, 0.952, 1.0, 1.0] CPU wins 4 of 7
+    uses: 1 2 0 0
+    uses: 2 2 0 0
+sha256-ofs
+  mode 1 paired ratios CPU,wall,B,N [1.015, 0.988, 1.0, 1.0] CPU wins 3 of 7
+  mode 2 paired ratios CPU,wall,B,N [1.008, 1.008, 1.0, 1.0] CPU wins 3 of 7
+    uses: 1 2 0 0
+    uses: 2 2 0 0
+sha256-ref
+  mode 1 paired ratios CPU,wall,B,N [0.995, 1.002, 1.0, 1.0] CPU wins 4 of 7
+  mode 2 paired ratios CPU,wall,B,N [0.994, 0.995, 1.0, 1.0] CPU wins 5 of 7
+    uses: 1 2 0 0
+    uses: 2 2 0 0
+git-ofs
+  mode 1 paired ratios CPU,wall,B,N [1.008, 1.001, 1.0, 1.0] CPU wins 2 of 7
+  mode 2 paired ratios CPU,wall,B,N [1.0, 1.002, 1.01, 1.0] CPU wins 4 of 7
+    uses: 1 915 0 0
+    uses: 2 915 0 0
+git-ref
+  mode 1 paired ratios CPU,wall,B,N [0.671, 0.79, 0.197, 0.939] CPU wins 7 of 7
+  mode 2 paired ratios CPU,wall,B,N [0.661, 0.783, 0.198, 0.939] CPU wins 7 of 7
+    uses: 1 960 45 0
+    uses: 2 960 45 6
+libarchive-ofs
+  mode 1 paired ratios CPU,wall,B,N [1.02, 1.014, 0.99, 1.0] CPU wins 2 of 7
+  mode 2 paired ratios CPU,wall,B,N [0.999, 1.006, 1.01, 1.0] CPU wins 4 of 7
+    uses: 1 872 0 0
+    uses: 2 872 0 0
+libarchive-ref
+  mode 1 paired ratios CPU,wall,B,N [0.623, 0.739, 0.223, 0.943] CPU wins 7 of 7
+  mode 2 paired ratios CPU,wall,B,N [0.548, 0.634, 0.222, 0.943] CPU wins 7 of 7
+    uses: 1 962 90 0
+    uses: 2 962 90 4
