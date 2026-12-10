@@ -1,0 +1,12 @@
+# GORACE atexit_sleep_ms: measured, then rejected as a lever (2026-12-10)
+micro (go1.27.0 -race, program with a parked goroutine, 5 exits each):
+  default            1.022 s per exit
+  atexit_sleep_ms=0  0.022 s per exit
+t1run builds only the test binary with -race; the production CLI binary is plain (main.go: go build -o tmp zeros3.go),
+so CLI children never sleep. Helper re-execs of the test binary mostly self-SIGKILL (no atexit). The sleep is paid once per
+normal test-process exit and holds a job slot, not a CPU.
+bound: hook lane at -batch 0 had 2290 normal test-binary exits (raw/authprobe probe); at 4 jobs <= 573 s slot time, and the
+batched race lane has far fewer processes. DF59 authority-race: test wall 34676 s vs CPU 34347 s, i.e. the lane is CPU-bound
+and sleep time is inside the 1% gap.
+decision: keep the default. Setting 0 removes TSAN's shutdown-race window (literature.txt) for <=1-2% wall. GORACE is now part
+of t1run's cache identity (patch), so a run with a changed GORACE can never reuse results of the default.

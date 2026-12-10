@@ -132,9 +132,12 @@ func cmdPlan(args []string) {
 	costsF := fs.String("costs", "", "t1run cost database (JSON)")
 	n := fs.Int("shards", 2, "number of shards")
 	mode := fs.String("mode", "normal", "t1run mode")
-	src := fs.String("source", "", "identity of the tree being qualified (git tree id)")
+	src := fs.String("source", "", "what is qualified: t1run's source_hash, or a clean git tree id (required)")
 	out := fs.String("out", "", "output directory (plan.json, shard-N.txt)")
 	fs.Parse(args)
+	if *src == "" {
+		die("plan: -source is required: a plan binds its receipts to one immutable source")
+	}
 	tests := readLines(*testsF)
 	sh, unknown := partition(tests, loadCosts(*costsF), *n)
 	p := shardPlan{Schema: "f26q-plan-1", Mode: *mode, Source: *src, Selection: digestOf(tests), Tests: len(tests), Shards: sh, Unknown: unknown}
@@ -252,8 +255,15 @@ func cmdReceipt(args []string) {
 		problems = append(problems, fmt.Sprintf("run not green: exit %d interrupted %t failed %v notrun %v unexpected skips %v",
 			ev.Exit, ev.Interrupted, ev.Failed, ev.NotRun, ev.Unexpected))
 	}
-	if ev.GitDirty != 0 && p.Source != "" && ev.GitTree == p.Source {
+	switch {
+	case p.Source == "":
+		problems = append(problems, "plan names no source")
+	case ev.SrcHash == p.Source:
+	case ev.GitTree == p.Source && ev.GitDirty == 0:
+	case ev.GitTree == p.Source:
 		problems = append(problems, "work tree dirty: the git tree does not name what ran")
+	default:
+		problems = append(problems, fmt.Sprintf("evidence ran source %s (tree %s), plan qualifies %s", short(ev.SrcHash), short(ev.GitTree), short(p.Source)))
 	}
 	r := receipt{Schema: "f26q-receipt-1", Plan: sha256File(*planF), Shard: s.Index, Digest: s.Digest, Mode: ev.Mode,
 		Source: ev.SrcHash, GitTree: ev.GitTree, GoVer: ev.GoVer, Fixtures: ev.Fixtures, Inputs: ev.Inputs, EnvNames: ev.EnvNames,

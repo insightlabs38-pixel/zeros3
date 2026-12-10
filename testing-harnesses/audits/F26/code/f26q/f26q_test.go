@@ -8,6 +8,7 @@ import (
 	"reflect"
 	"sort"
 	"strings"
+	"sync"
 	"testing"
 )
 
@@ -162,14 +163,31 @@ func TestPartitionDeterministicAndComplete(t *testing.T) {
 }
 
 // receipt and aggregate through the binary, on synthetic evidence
+var (
+	selfOnce sync.Once
+	selfBin  string
+	selfErr  string
+)
+
+// f26q runs the command built from this package's current source, once per test process (a binary kept
+// across runs would test stale code).
 func f26q(t *testing.T, args ...string) (string, int) {
 	t.Helper()
-	bin := filepath.Join(os.TempDir(), "f26q-selftest")
-	if _, err := os.Stat(bin); err != nil {
-		if out, err := exec.Command("go", "build", "-o", bin, ".").CombinedOutput(); err != nil {
-			t.Fatalf("%s", out)
+	selfOnce.Do(func() {
+		d, err := os.MkdirTemp("", "f26q-selftest")
+		if err != nil {
+			selfErr = err.Error()
+			return
 		}
+		selfBin = filepath.Join(d, "f26q")
+		if out, err := exec.Command("go", "build", "-o", selfBin, ".").CombinedOutput(); err != nil {
+			selfErr = string(out)
+		}
+	})
+	if selfErr != "" {
+		t.Fatalf("%s", selfErr)
 	}
+	bin := selfBin
 	out, err := exec.Command(bin, args...).CombinedOutput()
 	code := 0
 	if ee, ok := err.(*exec.ExitError); ok {
@@ -199,7 +217,7 @@ func TestReceiptsAndAggregate(t *testing.T) {
 	d := t.TempDir()
 	os.WriteFile(filepath.Join(d, "tests.txt"), []byte("A\nB\nC\nD\n"), 0o644)
 	os.WriteFile(filepath.Join(d, "costs.json"), []byte(`{"A":{"s":10,"cpu":10},"B":{"s":5,"cpu":5},"C":{"s":4,"cpu":4},"D":{"s":1,"cpu":1}}`), 0o644)
-	if out, code := f26q(t, "plan", "-tests", filepath.Join(d, "tests.txt"), "-costs", filepath.Join(d, "costs.json"), "-shards", "2", "-out", d); code != 0 {
+	if out, code := f26q(t, "plan", "-tests", filepath.Join(d, "tests.txt"), "-costs", filepath.Join(d, "costs.json"), "-shards", "2", "-source", "S", "-out", d); code != 0 {
 		t.Fatal(out)
 	}
 	var p shardPlan
@@ -234,10 +252,20 @@ func TestReceiptsAndAggregate(t *testing.T) {
 	if code == 0 || !strings.Contains(out, "INCOMPLETE") || !strings.Contains(out, "missing [1]") {
 		t.Fatalf("partial aggregate: %s", out)
 	}
-	// shard 1 from another source: refused
-	if out, code := rc(1, evFor(1, true, "OTHER", 0, "pass")); code != 0 {
+	// shard 1 from another source: the receipt is refused (the plan binds the source)
+	if out, code := rc(1, evFor(1, true, "OTHER", 0, "pass")); code == 0 || !strings.Contains(out, "plan qualifies") {
+		t.Fatalf("other-source evidence accepted: %s", out)
+	}
+	// a planless plan is refused outright
+	if out, code := f26q(t, "plan", "-tests", filepath.Join(d, "tests.txt"), "-shards", "2", "-out", filepath.Join(d, "nosrc")); code == 0 {
+		t.Fatalf("plan without -source accepted: %s", out)
+	}
+	// a forged receipt (valid receipt edited to another source) still makes the aggregate REFUSED
+	if out, code := rc(1, evFor(1, true, "S", 0, "pass")); code != 0 {
 		t.Fatal(out)
 	}
+	rb, _ := os.ReadFile(filepath.Join(d, "r1.json"))
+	os.WriteFile(filepath.Join(d, "r1.json"), []byte(strings.Replace(string(rb), `"source_hash": "S"`, `"source_hash": "OTHER"`, 1)), 0o644)
 	out, code = f26q(t, "aggregate", "-plan", plan, "-out", filepath.Join(d, "agg.json"), filepath.Join(d, "r0.json"), filepath.Join(d, "r1.json"))
 	if code == 0 || !strings.Contains(out, "REFUSED") {
 		t.Fatalf("mixed-source aggregate: %s", out)
@@ -254,7 +282,7 @@ func TestReceiptsAndAggregate(t *testing.T) {
 	hd := filepath.Join(d, "head")
 	os.MkdirAll(hd, 0o755)
 	os.WriteFile(filepath.Join(hd, "tests.txt"), []byte("C\n"), 0o644)
-	f26q(t, "plan", "-tests", filepath.Join(hd, "tests.txt"), "-shards", "1", "-out", hd)
+	f26q(t, "plan", "-tests", filepath.Join(hd, "tests.txt"), "-shards", "1", "-source", "S2", "-out", hd)
 	ev := writeEv(t, hd, "ev.json", true, "S2", 0, []evRes{{"C", "pass", true, ""}})
 	if out, code := f26q(t, "receipt", "-plan", filepath.Join(hd, "plan.json"), "-shard", "0", "-evidence", ev, "-out", filepath.Join(hd, "r0.json")); code != 0 {
 		t.Fatal(out)
