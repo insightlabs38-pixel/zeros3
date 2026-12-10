@@ -28881,10 +28881,18 @@ func s3ErrorStatus(code string) int {
 }
 
 func writeS3Error(w http.ResponseWriter, code, message, resource string) {
-	w.Header().Set("Content-Type", "application/xml")
-	w.WriteHeader(s3ErrorStatus(code))
-	_, _ = io.WriteString(w, xml.Header)
-	_ = xml.NewEncoder(w).Encode(s3ErrorBody{Code: code, Message: message, Resource: resource})
+	b := make([]byte, 0, len(xml.Header)+64+len(code)+len(message)+len(resource))
+	writeXMLBody(w, s3ErrorStatus(code), s3ErrorBody{Code: code, Message: message, Resource: resource}.appendXML(b))
+}
+
+func (e s3ErrorBody) appendXML(b []byte) []byte {
+	b = append(b, xml.Header+"<Error>"...)
+	b = xmlAppendElem(b, "Code", e.Code)
+	b = xmlAppendElem(b, "Message", e.Message)
+	if e.Resource != "" {
+		b = xmlAppendElem(b, "Resource", e.Resource)
+	}
+	return append(b, "</Error>"...)
 }
 
 // writeS3ErrorStatusOnly reports an S3-style error via status code alone,
@@ -28940,14 +28948,8 @@ type listBucketResult struct {
 // iso8601 renders t the way S3 renders timestamps in XML response bodies:
 // UTC, millisecond precision, a literal "Z" offset.
 func iso8601(t time.Time) string {
-	return t.UTC().Format("2006-01-02T15:04:05.000Z")
-}
-
-func writeXML(w http.ResponseWriter, status int, v any) {
-	w.Header().Set("Content-Type", "application/xml")
-	w.WriteHeader(status)
-	_, _ = io.WriteString(w, xml.Header)
-	_ = xml.NewEncoder(w).Encode(v)
+	var a [32]byte
+	return string(appendISO8601(a[:0], t))
 }
 
 // continuationTokenVersion prefixes every ZeroS3 continuation token. It
@@ -28981,6 +28983,260 @@ func decodeContinuationToken(tok string) (string, error) {
 		return "", fmt.Errorf("unsupported or corrupt continuation token")
 	}
 	return strings.TrimPrefix(s, continuationTokenVersion), nil
+}
+
+// =============================================================================
+// 9c. Direct XML response encoding
+//
+// Every S3 XML response body is appended into one buffer and written with a
+// single Write after the handler has finished every check that can fail, so
+// an error never follows a partial 200. The output is byte-identical to
+// encoding/xml (xml.Header, then Marshal of the response type): elements are
+// emitted in struct order with no namespace or indentation, empty strings as
+// <X></X>, and text escaped as encoding/xml escapes string fields. The struct
+// types above stay the schema; zeros3_df68_test.go checks each appendXML and
+// the LIST writer against encoding/xml and the prior handler.
+// =============================================================================
+
+// xmlResponse is a response type that appends its complete body, xml.Header
+// included.
+type xmlResponse interface{ appendXML([]byte) []byte }
+
+func writeXML(w http.ResponseWriter, status int, v xmlResponse) {
+	writeXMLBody(w, status, v.appendXML(make([]byte, 0, 512)))
+}
+
+func writeXMLBody(w http.ResponseWriter, status int, body []byte) {
+	w.Header().Set("Content-Type", "application/xml")
+	w.WriteHeader(status)
+	_, _ = w.Write(body)
+}
+
+// xmlTextPlain marks the ASCII bytes encoding/xml copies through unchanged.
+var xmlTextPlain = func() (t [utf8.RuneSelf]bool) {
+	for c := 0x20; c < utf8.RuneSelf; c++ {
+		t[c] = true
+	}
+	for _, c := range `"'&<>` {
+		t[c] = false
+	}
+	return t
+}()
+
+// xmlAppendText appends s as XML character data exactly as encoding/xml
+// escapes it: " ' & < > tab LF CR become the entities below, and an invalid
+// UTF-8 byte or a rune outside the XML 1.0 Char range becomes U+FFFD.
+func xmlAppendText(b []byte, s string) []byte {
+	last := 0
+	for i := 0; i < len(s); {
+		c := s[i]
+		var esc string
+		if c < utf8.RuneSelf {
+			if xmlTextPlain[c] {
+				i++
+				continue
+			}
+			switch c {
+			case '"':
+				esc = "&#34;"
+			case '\'':
+				esc = "&#39;"
+			case '&':
+				esc = "&amp;"
+			case '<':
+				esc = "&lt;"
+			case '>':
+				esc = "&gt;"
+			case '\t':
+				esc = "&#x9;"
+			case '\n':
+				esc = "&#xA;"
+			case '\r':
+				esc = "&#xD;"
+			default:
+				esc = "\uFFFD"
+			}
+			b = append(b, s[last:i]...)
+			b = append(b, esc...)
+			i++
+			last = i
+			continue
+		}
+		r, n := utf8.DecodeRuneInString(s[i:])
+		i += n
+		if n > 1 && r != 0xFFFE && r != 0xFFFF {
+			continue
+		}
+		b = append(b, s[last:i-n]...)
+		b = append(b, "\uFFFD"...)
+		last = i
+	}
+	return append(b, s[last:]...)
+}
+
+// xmlAppendElem appends <name>text</name>; name is a fixed schema tag.
+func xmlAppendElem(b []byte, name, text string) []byte {
+	b = append(b, '<')
+	b = append(b, name...)
+	b = append(b, '>')
+	b = xmlAppendText(b, text)
+	b = append(b, "</"...)
+	b = append(b, name...)
+	return append(b, '>')
+}
+
+func xmlAppendInt(b []byte, name string, v int64) []byte {
+	b = append(b, '<')
+	b = append(b, name...)
+	b = append(b, '>')
+	b = strconv.AppendInt(b, v, 10)
+	b = append(b, "</"...)
+	b = append(b, name...)
+	return append(b, '>')
+}
+
+func xmlAppendBool(b []byte, name string, v bool) []byte {
+	b = append(b, '<')
+	b = append(b, name...)
+	b = append(b, '>')
+	b = strconv.AppendBool(b, v)
+	b = append(b, "</"...)
+	b = append(b, name...)
+	return append(b, '>')
+}
+
+// appendISO8601 appends iso8601(t) without parsing a layout.
+func appendISO8601(b []byte, t time.Time) []byte {
+	t = t.UTC()
+	year, month, day := t.Date()
+	if year < 0 || year > 9999 {
+		return t.AppendFormat(b, "2006-01-02T15:04:05.000Z")
+	}
+	hour, minute, sec := t.Clock()
+	ms := t.Nanosecond() / 1e6
+	return append(b,
+		byte('0'+year/1000), byte('0'+year/100%10), byte('0'+year/10%10), byte('0'+year%10), '-',
+		byte('0'+int(month)/10), byte('0'+int(month)%10), '-', byte('0'+day/10), byte('0'+day%10), 'T',
+		byte('0'+hour/10), byte('0'+hour%10), ':', byte('0'+minute/10), byte('0'+minute%10), ':',
+		byte('0'+sec/10), byte('0'+sec%10), '.', byte('0'+ms/100), byte('0'+ms/10%10), byte('0'+ms%10), 'Z')
+}
+
+// xmlAppendETag appends <ETag>"etag"</ETag>, the quoted form S3 returns.
+func xmlAppendETag(b []byte, etag string) []byte {
+	b = append(b, "<ETag>&#34;"...)
+	b = xmlAppendText(b, etag)
+	return append(b, "&#34;</ETag>"...)
+}
+
+func (r listAllMyBucketsResult) appendXML(b []byte) []byte {
+	b = append(b, xml.Header+"<ListAllMyBucketsResult><Buckets>"...)
+	for _, k := range r.Buckets {
+		b = append(b, "<Bucket>"...)
+		b = xmlAppendElem(b, "Name", k.Name)
+		b = xmlAppendElem(b, "CreationDate", k.CreationDate)
+		b = append(b, "</Bucket>"...)
+	}
+	return append(b, "</Buckets></ListAllMyBucketsResult>"...)
+}
+
+func (r locationConstraintXML) appendXML(b []byte) []byte {
+	return append(xmlAppendText(append(b, xml.Header+"<LocationConstraint>"...), r.Region), "</LocationConstraint>"...)
+}
+
+func (r deleteResultXML) appendXML(b []byte) []byte {
+	b = append(b, xml.Header+"<DeleteResult>"...)
+	for _, d := range r.Deleted {
+		b = append(b, "<Deleted>"...)
+		b = xmlAppendElem(b, "Key", d.Key)
+		b = append(b, "</Deleted>"...)
+	}
+	for _, e := range r.Errors {
+		b = append(b, "<Error>"...)
+		b = xmlAppendElem(b, "Key", e.Key)
+		b = xmlAppendElem(b, "Code", e.Code)
+		b = xmlAppendElem(b, "Message", e.Message)
+		b = append(b, "</Error>"...)
+	}
+	return append(b, "</DeleteResult>"...)
+}
+
+func (r copyObjectResult) appendXML(b []byte) []byte {
+	b = append(b, xml.Header+"<CopyObjectResult>"...)
+	b = xmlAppendElem(b, "ETag", r.ETag)
+	b = xmlAppendElem(b, "LastModified", r.LastModified)
+	return append(b, "</CopyObjectResult>"...)
+}
+
+func (r copyPartResult) appendXML(b []byte) []byte {
+	b = append(b, xml.Header+"<CopyPartResult>"...)
+	b = xmlAppendElem(b, "LastModified", r.LastModified)
+	b = xmlAppendElem(b, "ETag", r.ETag)
+	return append(b, "</CopyPartResult>"...)
+}
+
+func (r initiateMultipartUploadResult) appendXML(b []byte) []byte {
+	b = append(b, xml.Header+"<InitiateMultipartUploadResult>"...)
+	b = xmlAppendElem(b, "Bucket", r.Bucket)
+	b = xmlAppendElem(b, "Key", r.Key)
+	b = xmlAppendElem(b, "UploadId", r.UploadId)
+	return append(b, "</InitiateMultipartUploadResult>"...)
+}
+
+func (r completeMultipartUploadResult) appendXML(b []byte) []byte {
+	b = append(b, xml.Header+"<CompleteMultipartUploadResult>"...)
+	b = xmlAppendElem(b, "Location", r.Location)
+	b = xmlAppendElem(b, "Bucket", r.Bucket)
+	b = xmlAppendElem(b, "Key", r.Key)
+	b = xmlAppendElem(b, "ETag", r.ETag)
+	return append(b, "</CompleteMultipartUploadResult>"...)
+}
+
+func (r listPartsResult) appendXML(b []byte) []byte {
+	b = append(b, xml.Header+"<ListPartsResult>"...)
+	b = xmlAppendElem(b, "Bucket", r.Bucket)
+	b = xmlAppendElem(b, "Key", r.Key)
+	b = xmlAppendElem(b, "UploadId", r.UploadId)
+	b = xmlAppendInt(b, "PartNumberMarker", int64(r.PartNumberMarker))
+	b = xmlAppendInt(b, "NextPartNumberMarker", int64(r.NextPartNumberMarker))
+	b = xmlAppendInt(b, "MaxParts", int64(r.MaxParts))
+	b = xmlAppendBool(b, "IsTruncated", r.IsTruncated)
+	for _, p := range r.Part {
+		b = append(b, "<Part>"...)
+		b = xmlAppendInt(b, "PartNumber", int64(p.PartNumber))
+		b = xmlAppendElem(b, "LastModified", p.LastModified)
+		b = xmlAppendElem(b, "ETag", p.ETag)
+		b = xmlAppendInt(b, "Size", p.Size)
+		b = append(b, "</Part>"...)
+	}
+	return append(b, "</ListPartsResult>"...)
+}
+
+func (r listMultipartUploadsResult) appendXML(b []byte) []byte {
+	b = append(b, xml.Header+"<ListMultipartUploadsResult>"...)
+	b = xmlAppendElem(b, "Bucket", r.Bucket)
+	b = xmlAppendElem(b, "KeyMarker", r.KeyMarker)
+	b = xmlAppendElem(b, "UploadIdMarker", r.UploadIdMarker)
+	b = xmlAppendElem(b, "NextKeyMarker", r.NextKeyMarker)
+	b = xmlAppendElem(b, "NextUploadIdMarker", r.NextUploadIdMarker)
+	b = xmlAppendElem(b, "Prefix", r.Prefix)
+	if r.Delimiter != "" {
+		b = xmlAppendElem(b, "Delimiter", r.Delimiter)
+	}
+	b = xmlAppendInt(b, "MaxUploads", int64(r.MaxUploads))
+	b = xmlAppendBool(b, "IsTruncated", r.IsTruncated)
+	for _, u := range r.Upload {
+		b = append(b, "<Upload>"...)
+		b = xmlAppendElem(b, "Key", u.Key)
+		b = xmlAppendElem(b, "UploadId", u.UploadId)
+		b = xmlAppendElem(b, "Initiated", u.Initiated)
+		b = append(b, "</Upload>"...)
+	}
+	for _, p := range r.CommonPrefixes {
+		b = append(b, "<CommonPrefixes>"...)
+		b = xmlAppendElem(b, "Prefix", p.Prefix)
+		b = append(b, "</CommonPrefixes>"...)
+	}
+	return append(b, "</ListMultipartUploadsResult>"...)
 }
 
 // =============================================================================
@@ -31013,24 +31269,33 @@ func (srv *Server) handleListObjectsV2(w http.ResponseWriter, bucket, rawQuery s
 		return
 	}
 
-	// Filtering and pagination above ran on the logical key strings; enc only
-	// changes their XML representation. Token fields and ETag stay verbatim.
-	enc := func(s string) string { return s }
-	if encodingType == "url" {
-		enc = func(s string) string { return sigv4EncodeBytes([]byte(s)) }
+	// The body is the ListBucketResult schema above, appended directly; a
+	// manifest error discards it before any status is written.
+	urlKeys := encodingType == "url"
+	size := 512 + len(bucket) + 3*(len(prefix)+len(delimiter)) + 2*len(continuationToken)
+	for _, obj := range page.contents {
+		size += 160 + len(obj.key) + len(obj.entry.etag)
 	}
-	result := listBucketResult{
-		Name:              bucket,
-		Prefix:            enc(prefix),
-		Delimiter:         enc(delimiter),
-		MaxKeys:           maxKeys,
-		EncodingType:      encodingType,
-		KeyCount:          len(page.contents) + len(page.commonPrefixes),
-		IsTruncated:       page.truncated,
-		ContinuationToken: continuationToken,
+	for _, cp := range page.commonPrefixes {
+		size += 48 + len(cp)
+	}
+	b := append(make([]byte, 0, size), xml.Header+"<ListBucketResult>"...)
+	b = xmlAppendElem(b, "Name", bucket)
+	b = xmlAppendListKey(b, "Prefix", prefix, urlKeys)
+	if delimiter != "" {
+		b = xmlAppendListKey(b, "Delimiter", delimiter, urlKeys)
+	}
+	b = xmlAppendInt(b, "MaxKeys", int64(maxKeys))
+	if encodingType != "" {
+		b = xmlAppendElem(b, "EncodingType", encodingType)
+	}
+	b = xmlAppendInt(b, "KeyCount", int64(len(page.contents)+len(page.commonPrefixes)))
+	b = xmlAppendBool(b, "IsTruncated", page.truncated)
+	if continuationToken != "" {
+		b = xmlAppendElem(b, "ContinuationToken", continuationToken)
 	}
 	if page.truncated {
-		result.NextContinuationToken = encodeContinuationToken(page.lastConsumedKey)
+		b = xmlAppendElem(b, "NextContinuationToken", encodeContinuationToken(page.lastConsumedKey))
 	}
 	h := &packHandles{fds: &srv.store.fds}
 	for _, obj := range page.contents {
@@ -31039,18 +31304,33 @@ func (srv *Server) handleListObjectsV2(w http.ResponseWriter, bucket, rawQuery s
 			writeS3Error(w, "InternalError", merr.Error(), "/"+bucket)
 			return
 		}
-		result.Contents = append(result.Contents, xmlContent{
-			Key:          enc(obj.key),
-			LastModified: iso8601(createdAt),
-			ETag:         `"` + obj.entry.etag + `"`,
-			Size:         obj.entry.size,
-			StorageClass: "STANDARD",
-		})
+		b = xmlAppendListKey(append(b, "<Contents>"...), "Key", obj.key, urlKeys)
+		b = appendISO8601(append(b, "<LastModified>"...), createdAt)
+		b = xmlAppendETag(append(b, "</LastModified>"...), obj.entry.etag)
+		b = xmlAppendInt(b, "Size", obj.entry.size)
+		b = append(b, "<StorageClass>STANDARD</StorageClass></Contents>"...)
 	}
 	for _, cp := range page.commonPrefixes {
-		result.CommonPrefixes = append(result.CommonPrefixes, xmlCommonPrefix{Prefix: enc(cp)})
+		b = append(xmlAppendListKey(append(b, "<CommonPrefixes>"...), "Prefix", cp, urlKeys), "</CommonPrefixes>"...)
 	}
-	writeXML(w, http.StatusOK, result)
+	writeXMLBody(w, http.StatusOK, append(b, "</ListBucketResult>"...))
+}
+
+// xmlAppendListKey appends a key-valued ListObjectsV2 element. Filtering and
+// pagination ran on the logical key; encoding-type=url changes only its XML
+// representation, to the SigV4 percent-encoding, which needs no XML escape.
+// Empty values are still rendered, as encoding/xml renders them.
+func xmlAppendListKey(b []byte, name, key string, urlForm bool) []byte {
+	if !urlForm {
+		return xmlAppendElem(b, name, key)
+	}
+	b = append(b, '<')
+	b = append(b, name...)
+	b = append(b, '>')
+	b = sigv4AppendEncoded(b, key)
+	b = append(b, "</"...)
+	b = append(b, name...)
+	return append(b, '>')
 }
 
 // =============================================================================
@@ -32427,6 +32707,12 @@ type initiateMultipartUploadResult struct {
 	UploadId string   `xml:"UploadId"`
 }
 
+type copyPartResult struct {
+	XMLName      xml.Name `xml:"CopyPartResult"`
+	LastModified string   `xml:"LastModified"`
+	ETag         string   `xml:"ETag"`
+}
+
 type completedPartXML struct {
 	PartNumber int    `xml:"PartNumber"`
 	ETag       string `xml:"ETag"`
@@ -32682,11 +32968,7 @@ func (srv *Server) handleUploadPartCopy(w http.ResponseWriter, r *http.Request, 
 		writeMultipartError(w, err, resource)
 		return
 	}
-	writeXML(w, http.StatusOK, struct {
-		XMLName      xml.Name `xml:"CopyPartResult"`
-		LastModified string   `xml:"LastModified"`
-		ETag         string   `xml:"ETag"`
-	}{LastModified: iso8601(time.Now().UTC()), ETag: `"` + etag + `"`})
+	writeXML(w, http.StatusOK, copyPartResult{LastModified: iso8601(time.Now().UTC()), ETag: `"` + etag + `"`})
 	fireTestHook(hookAfterAck)
 }
 
