@@ -1,0 +1,4 @@
+# MA731: Eager LRU front pointer did not pass the mixed-load gate
+- On the exact extracted DF63 namespace cache (not the locator), 90,000 deterministic operations preserved returned bytes, byte counts, logical LRU order, and limit. Concurrent exact-key, repeated hit/eviction test passed the race detector. A cache smoke test is not a native workload result.
+- At two readers on one warm page, CPU 0.145× and wall 0.101×, each 7/7. At two readers the skewed same-shard CPU was 1.079× and the scan 1.100×. At four goroutines on two CPU slots the same-shard fixed rotation was 1.125×. No default, even though the one-page case was strong.
+- MA732 separates overhead from eagerness of pointer stores. Reproduce with Go 1.27, GOMAXPROCS=2 and `GO111MODULE=off go test` (race only Exact/Concurrent; separately run Matrix without race).
