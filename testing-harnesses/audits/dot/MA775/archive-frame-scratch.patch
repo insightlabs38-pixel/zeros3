@@ -1,0 +1,22 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -22241,7 +22241,9 @@
+ 		if p.size == 0 {
+ 			return nil, errors.New("missing referenced metadata page")
+ 		}
+-		body := make([]byte, p.size)
++		// The first pass is complete, and the walker owns decoded values
++		// before reading another raw frame.
++		body := frame[:p.size:p.size]
+ 		_, err := f.ReadAt(body, p.at)
+ 		return body, err
+ 	}, func(key []byte, entry *objectEntry) error {
+@@ -102719,7 +102721,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "ab9119125dd5a36e40f14e099d91704efa1aa62cde6da87fecca9ac044afd90e"
++const rgProducerSource = "e4c9c5d383a94fd9f7cf863abfa0be401bb5b4fbdcaa37f55c08af25cd82e9ea"
+ 
+ // END rgProducerSource
+ 

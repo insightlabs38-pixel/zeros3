@@ -1,0 +1,99 @@
+package main
+
+import (
+	"crypto/sha256"
+	"fmt"
+	"os"
+	"path/filepath"
+	"runtime"
+	"strings"
+	"syscall"
+	"testing"
+	"time"
+)
+
+func ma775CPU() int64 {
+	var r syscall.Rusage
+	if err := syscall.Getrusage(syscall.RUSAGE_SELF, &r); err != nil {
+		panic(err)
+	}
+	return (r.Utime.Sec+r.Stime.Sec)*1000000 + r.Utime.Usec + r.Stime.Usec
+}
+
+func TestMA775NativeArchiveScratch(t *testing.T) {
+	raw, e := os.ReadFile(os.Getenv("MA775_NAMES"))
+	mustOK(t, e)
+	names := strings.Split(strings.TrimSpace(string(raw)), "\n")
+	if len(names) != 2880 {
+		t.Fatal("native key list")
+	}
+	for _, n := range []int{960, 2880} {
+		t.Run(fmt.Sprintf("rows%d", n), func(t *testing.T) {
+			root := t.TempDir()
+			s, e := OpenStore(root)
+			mustOK(t, e)
+			defer s.Close()
+			mustOK(t, s.CreateBucket("b"))
+			k := sha256.Sum256([]byte("native per-archive scratch fixture"))
+			mustOK(t, os.WriteFile(filepath.Join(root, "journal", "metadata-page-key"), k[:], 0600))
+			s.writeMetadataPages = true
+			for i := range n {
+				_, e := s.PutObject("b", names[(len(names)/n)*i], p1cBody(i, 153), "application/x-test", nil)
+				mustOK(t, e)
+			}
+			mustOK(t, s.nsConsolidate(true))
+			want, e := s.verifyMetadataPages()
+			mustOK(t, e)
+			if want.Rows != uint64(n) || want.Pages < 2 {
+				t.Fatal("actual multi-page archive")
+			}
+			t.Logf("FIXTURE rows=%d pages=%d archive_bytes=%d", want.Rows, want.Pages, want.Bytes)
+			for r := range 9 {
+				for pos := range 2 {
+					fast := (pos+r)%2 != 0
+					ma775Scratch = fast
+					runtime.GC()
+					var a, b runtime.MemStats
+					runtime.ReadMemStats(&a)
+					at, c := time.Now(), ma775CPU()
+					for range 24 {
+						x, e := s.verifyMetadataPages()
+						mustOK(t, e)
+						if x != want {
+							t.Fatal("exact archive report differs")
+						}
+					}
+					wall, cpu := time.Since(at), ma775CPU()-c
+					runtime.ReadMemStats(&b)
+					t.Logf("MA775 shape=archive_%d r=%d fast=%t cpu=%d wall=%d B=%d N=%d", n, r, fast, cpu, wall.Microseconds(), b.TotalAlloc-a.TotalAlloc, b.Mallocs-a.Mallocs)
+				}
+			}
+			if n == 960 {
+				entries, e := s.captureSnapshotEntries("b", "")
+				mustOK(t, e)
+				d := snapshotDescriptorV1{SnapshotFormatVersion: snapshotFormatVersion, SnapshotID: "0190a000-0000-7000-8000-000000000775", CreatedAt: time.Unix(1810000000, 0).UTC(), SourceBucket: "b", Entries: entries}
+				mustOK(t, s.publishSnapshot(d))
+				for r := range 9 {
+					for j := range 2 {
+						fast := (j+r)%2 != 0
+						ma775Scratch = fast
+						runtime.GC()
+						var a, b runtime.MemStats
+						runtime.ReadMemStats(&a)
+						at, c := time.Now(), ma775CPU()
+						for range 24 {
+							x, issues := s.scanSnapshots()
+							if len(issues) != 0 || len(x) != 1 || len(x[0].Entries) != n {
+								t.Fatal("ordinary snapshot control")
+							}
+						}
+						wall, cpu := time.Since(at), ma775CPU()-c
+						runtime.ReadMemStats(&b)
+						t.Logf("MA775 shape=snapshot r=%d fast=%t cpu=%d wall=%d B=%d N=%d", r, fast, cpu, wall.Microseconds(), b.TotalAlloc-a.TotalAlloc, b.Mallocs-a.Mallocs)
+					}
+				}
+			}
+			ma775Scratch = false
+		})
+	}
+}

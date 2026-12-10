@@ -1,0 +1,63 @@
+=== RUN   TestMA775NativeArchiveScratch
+=== RUN   TestMA775NativeArchiveScratch/rows960
+    ma775_test.go:50: FIXTURE rows=960 pages=19 archive_bytes=91416
+    ma775_test.go:68: MA775 shape=archive_960 r=0 fast=false cpu=17510 wall=17422 B=16382208 N=139872
+    ma775_test.go:68: MA775 shape=archive_960 r=0 fast=true cpu=13102 wall=13030 B=14045952 N=139416
+    ma775_test.go:68: MA775 shape=archive_960 r=1 fast=true cpu=18595 wall=18270 B=14045952 N=139416
+    ma775_test.go:68: MA775 shape=archive_960 r=1 fast=false cpu=13804 wall=13708 B=16382208 N=139872
+    ma775_test.go:68: MA775 shape=archive_960 r=2 fast=false cpu=12540 wall=12492 B=16382208 N=139872
+    ma775_test.go:68: MA775 shape=archive_960 r=2 fast=true cpu=13037 wall=14471 B=14045952 N=139416
+    ma775_test.go:68: MA775 shape=archive_960 r=3 fast=true cpu=13117 wall=12563 B=14045952 N=139416
+    ma775_test.go:68: MA775 shape=archive_960 r=3 fast=false cpu=17539 wall=17444 B=16382224 N=139873
+    ma775_test.go:68: MA775 shape=archive_960 r=4 fast=false cpu=14264 wall=14223 B=16382208 N=139872
+    ma775_test.go:68: MA775 shape=archive_960 r=4 fast=true cpu=12673 wall=12581 B=14045952 N=139416
+    ma775_test.go:68: MA775 shape=archive_960 r=5 fast=true cpu=13573 wall=13047 B=14045952 N=139416
+    ma775_test.go:68: MA775 shape=archive_960 r=5 fast=false cpu=12788 wall=12751 B=16382208 N=139872
+    ma775_test.go:68: MA775 shape=archive_960 r=6 fast=false cpu=14887 wall=14782 B=16382224 N=139872
+    ma775_test.go:68: MA775 shape=archive_960 r=6 fast=true cpu=12909 wall=12859 B=14045952 N=139416
+    ma775_test.go:68: MA775 shape=archive_960 r=7 fast=true cpu=13550 wall=12536 B=14045952 N=139416
+    ma775_test.go:68: MA775 shape=archive_960 r=7 fast=false cpu=13080 wall=12608 B=16382208 N=139872
+    ma775_test.go:68: MA775 shape=archive_960 r=8 fast=false cpu=12348 wall=12280 B=16382208 N=139872
+    ma775_test.go:68: MA775 shape=archive_960 r=8 fast=true cpu=11804 wall=11761 B=14045952 N=139416
+    ma775_test.go:92: MA775 shape=snapshot r=0 fast=false cpu=38890 wall=38705 B=27396312 N=93590
+    ma775_test.go:92: MA775 shape=snapshot r=0 fast=true cpu=33496 wall=30676 B=27382808 N=93580
+    ma775_test.go:92: MA775 shape=snapshot r=1 fast=true cpu=26840 wall=26723 B=27382808 N=93580
+    ma775_test.go:92: MA775 shape=snapshot r=1 fast=false cpu=26152 wall=26040 B=27382808 N=93580
+    ma775_test.go:92: MA775 shape=snapshot r=2 fast=false cpu=26389 wall=26296 B=27396312 N=93590
+    ma775_test.go:92: MA775 shape=snapshot r=2 fast=true cpu=26910 wall=26815 B=27382808 N=93580
+    ma775_test.go:92: MA775 shape=snapshot r=3 fast=true cpu=25869 wall=25770 B=27396312 N=93590
+    ma775_test.go:92: MA775 shape=snapshot r=3 fast=false cpu=26398 wall=26275 B=27396312 N=93590
+    ma775_test.go:92: MA775 shape=snapshot r=4 fast=false cpu=25439 wall=25335 B=27396312 N=93590
+    ma775_test.go:92: MA775 shape=snapshot r=4 fast=true cpu=25605 wall=25472 B=27382808 N=93580
+    ma775_test.go:92: MA775 shape=snapshot r=5 fast=true cpu=26069 wall=25952 B=27382808 N=93580
+    ma775_test.go:92: MA775 shape=snapshot r=5 fast=false cpu=416901 wall=403243 B=27409992 N=93602
+    ma775_test.go:92: MA775 shape=snapshot r=6 fast=false cpu=140872 wall=140055 B=27382808 N=93580
+    ma775_test.go:92: MA775 shape=snapshot r=6 fast=true cpu=31266 wall=31160 B=27382808 N=93580
+    ma775_test.go:92: MA775 shape=snapshot r=7 fast=true cpu=31048 wall=30974 B=27396312 N=93590
+    ma775_test.go:92: MA775 shape=snapshot r=7 fast=false cpu=29388 wall=29293 B=27396312 N=93590
+    ma775_test.go:92: MA775 shape=snapshot r=8 fast=false cpu=29492 wall=29394 B=27396312 N=93590
+    ma775_test.go:92: MA775 shape=snapshot r=8 fast=true cpu=28462 wall=28359 B=27391024 N=93582
+=== RUN   TestMA775NativeArchiveScratch/rows2880
+    ma775_test.go:50: FIXTURE rows=2880 pages=49 archive_bytes=260996
+    ma775_test.go:68: MA775 shape=archive_2880 r=0 fast=false cpu=52398 wall=52202 B=45813312 N=411240
+    ma775_test.go:68: MA775 shape=archive_2880 r=0 fast=true cpu=35705 wall=35561 B=39018048 N=410064
+    ma775_test.go:68: MA775 shape=archive_2880 r=1 fast=true cpu=37864 wall=36680 B=39018048 N=410064
+    ma775_test.go:68: MA775 shape=archive_2880 r=1 fast=false cpu=41574 wall=41404 B=45813312 N=411240
+    ma775_test.go:68: MA775 shape=archive_2880 r=2 fast=false cpu=38562 wall=38414 B=45813312 N=411240
+    ma775_test.go:68: MA775 shape=archive_2880 r=2 fast=true cpu=38408 wall=38299 B=39018048 N=410064
+    ma775_test.go:68: MA775 shape=archive_2880 r=3 fast=true cpu=37507 wall=36504 B=39018048 N=410064
+    ma775_test.go:68: MA775 shape=archive_2880 r=3 fast=false cpu=39657 wall=39513 B=45813312 N=411240
+    ma775_test.go:68: MA775 shape=archive_2880 r=4 fast=false cpu=41949 wall=41173 B=45813312 N=411240
+    ma775_test.go:68: MA775 shape=archive_2880 r=4 fast=true cpu=41956 wall=41794 B=39018048 N=410064
+    ma775_test.go:68: MA775 shape=archive_2880 r=5 fast=true cpu=37478 wall=36472 B=39018048 N=410064
+    ma775_test.go:68: MA775 shape=archive_2880 r=5 fast=false cpu=45153 wall=44966 B=45813312 N=411240
+    ma775_test.go:68: MA775 shape=archive_2880 r=6 fast=false cpu=41494 wall=41302 B=45813312 N=411240
+    ma775_test.go:68: MA775 shape=archive_2880 r=6 fast=true cpu=39216 wall=38381 B=39018048 N=410064
+    ma775_test.go:68: MA775 shape=archive_2880 r=7 fast=true cpu=45161 wall=43941 B=39018048 N=410064
+    ma775_test.go:68: MA775 shape=archive_2880 r=7 fast=false cpu=41818 wall=41551 B=45813312 N=411240
+    ma775_test.go:68: MA775 shape=archive_2880 r=8 fast=false cpu=41783 wall=41581 B=45813312 N=411240
+    ma775_test.go:68: MA775 shape=archive_2880 r=8 fast=true cpu=39167 wall=39050 B=39018048 N=410064
+--- PASS: TestMA775NativeArchiveScratch (8.40s)
+    --- PASS: TestMA775NativeArchiveScratch/rows960 (2.43s)
+    --- PASS: TestMA775NativeArchiveScratch/rows2880 (5.97s)
+PASS
