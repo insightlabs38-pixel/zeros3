@@ -1,0 +1,3 @@
+# MA1088: producer-exact RLE from canonical runs (staged)
+
+Try emitting standard level recipes directly from known runs, preserving the existing Arrow RLE predictor state and using unchanged handling for any explicit layout. Count present items while advancing the same canonical level cursor. Validate runs crossing pages and node boundaries before interpreting native decode costs. [Arrow Go's direct level batches](https://github.com/apache/arrow-go/pull/1176), [batched level encoding](https://github.com/apache/arrow-go/pull/1177), [nullable valid runs](https://github.com/apache/arrow-go/pull/1314) and [Arrow C++'s count fusion](https://github.com/apache/arrow/issues/48561) motivate the exact-byte replay experiment; this patch does not import Arrow code.

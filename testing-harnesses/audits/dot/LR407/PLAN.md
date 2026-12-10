@@ -1,0 +1,3 @@
+# LR407: exact divisibility for record-aligned CDC (staged)
+
+Compare the native cutter's variable remainder against modular inverse/rotate, [Lemire–Kaser–Kurz's fractional reciprocal](https://arxiv.org/pdf/1902.01961), and specialized common constants. All preserve stock positive target and cut boundaries. An independent hosted arithmetic screen agreed on 880,360 cases for the inverse/rotate approach; CPU and native end-to-end claims await separate receipts. The extracted Go test is pinned to the integrated DF65/66 cutter, not an invented hash. MA1079 uses actual page-written Parquet and measures untouched component and recipe IDs. See run-tools for restartable phase validation.
