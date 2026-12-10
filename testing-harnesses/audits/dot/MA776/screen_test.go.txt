@@ -1,0 +1,123 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"os"
+	"path/filepath"
+	"reflect"
+	"runtime"
+	"strings"
+	"syscall"
+	"testing"
+	"time"
+)
+
+func ma776CPU() int64 {
+	var r syscall.Rusage
+	if err := syscall.Getrusage(syscall.RUSAGE_SELF, &r); err != nil {
+		panic(err)
+	}
+	return (r.Utime.Sec+r.Stime.Sec)*1000000 + r.Utime.Usec + r.Stime.Usec
+}
+
+func TestMA776DigestBands(t *testing.T) {
+	for _, n := range []int{128 << 10, 2 << 20, 16 << 20, 32 << 20} {
+		raw := bytes.Repeat([]byte{10, 'x', 43, 'z'}, n/4)
+		want := sha256.Sum256(snapshotFrameFromPayload(raw))
+		for _, b := range []int{16 << 10, 64 << 10, 256 << 10, 4032 * 16} {
+			if got := ma776BandedDigest(raw, b); got != want {
+				t.Fatal("frame SHA")
+			}
+		}
+		reps := max(1, (64<<20)/n)
+		for r := range 9 {
+			for slot := range 5 {
+				m := (r + slot) % 5
+				ma776Chunk = [5]int{0, 16 << 10, 64 << 10, 256 << 10, 4032 * 16}[m]
+				var a, z runtime.MemStats
+				runtime.ReadMemStats(&a)
+				w, c := time.Now(), ma776CPU()
+				for range reps {
+					if snapshotDigestFromPayload(raw) != want {
+						t.Fatal("timed digests differ")
+					}
+				}
+				wall, cpu := time.Since(w), ma776CPU()-c
+				runtime.ReadMemStats(&z)
+				t.Logf("MA776 shape=kernel_%d cp=true r=%d mode=%d cpu=%d wall=%d B=%d N=%d", n, r, m, cpu, wall.Microseconds(), z.TotalAlloc-a.TotalAlloc, z.Mallocs-a.Mallocs)
+			}
+		}
+	}
+	ma776Chunk = 0
+}
+
+func TestMA776NativePaged(t *testing.T) {
+	body, e := os.ReadFile(os.Getenv("MA776_NAMES"))
+	mustOK(t, e)
+	names := strings.Split(strings.TrimSpace(string(body)), "\n")
+	if len(names) != 2880 {
+		t.Fatal("native names")
+	}
+	for _, slot := range []struct {
+		name   string
+		n, pad int
+		paged  bool
+	}{{"small", 32, 0, true}, {"ordinary", 960, 0, true}, {"wide", 2880, 500, true}, {"legacy", 960, 0, false}} {
+		t.Run(slot.name, func(t *testing.T) {
+			root := t.TempDir()
+			s, e := OpenStore(root)
+			mustOK(t, e)
+			mustOK(t, s.CreateBucket("b"))
+			for i := range slot.n {
+				name := names[(len(names)/slot.n)*i]
+				if slot.pad != 0 {
+					name += strings.Repeat("x", slot.pad)
+				}
+				_, e := s.PutObject("b", name, p1cBody(i, 153), "application/x-test", nil)
+				mustOK(t, e)
+			}
+			mustOK(t, s.Close())
+			k := sha256.Sum256([]byte("MA776 artifact"))
+			mustOK(t, os.WriteFile(filepath.Join(root, "journal", "metadata-page-key"), k[:], 0600))
+			s, e = openStoreWithFeatures(root, true, true, false, false, false, storeResearch{snapshotPages: slot.paged})
+			mustOK(t, e)
+			defer s.Close()
+			entries, e := s.captureSnapshotEntries("b", "")
+			mustOK(t, e)
+			id := "0190a000-0000-7000-8000-000000000776"
+			d := snapshotDescriptorV1{SnapshotFormatVersion: snapshotFormatVersion, SnapshotID: id, CreatedAt: time.Unix(1810000000, 0).UTC(), SourceBucket: "b", Entries: entries}
+			mustOK(t, s.publishSnapshot(d))
+			control, e := snapshotDescriptorPayload(d)
+			mustOK(t, e)
+			t.Logf("FIXTURE shape=%s json_bytes=%d", slot.name, len(control))
+			for _, band := range []int{0, 16 << 10, 64 << 10, 256 << 10, 4032 * 16} {
+				ma776Chunk = band
+				got, issues := s.scanSnapshots()
+				if len(issues) != 0 || len(got) != 1 || !reflect.DeepEqual(got[0], d) {
+					t.Fatal("exact native descriptor differs")
+				}
+			}
+			for r := range 9 {
+				for x := range 5 {
+					m := (x + r) % 5
+					ma776Chunk = [5]int{0, 16 << 10, 64 << 10, 256 << 10, 4032 * 16}[m]
+					runtime.GC()
+					var a, b runtime.MemStats
+					runtime.ReadMemStats(&a)
+					t0, c0 := time.Now(), ma776CPU()
+					for range 17 {
+						s0, issues := s.scanSnapshots()
+						if len(s0) != 1 || len(issues) > 0 || len(s0[0].Entries) != slot.n {
+							t.Fatal("native portable validation differs")
+						}
+					}
+					wall, cpu := time.Since(t0), ma776CPU()-c0
+					runtime.ReadMemStats(&b)
+					t.Logf("MA776 shape=%s cp=true r=%d mode=%d cpu=%d wall=%d B=%d N=%d", slot.name, r, m, cpu, wall.Microseconds(), b.TotalAlloc-a.TotalAlloc, b.Mallocs-a.Mallocs)
+				}
+			}
+			ma776Chunk = 0
+		})
+	}
+}

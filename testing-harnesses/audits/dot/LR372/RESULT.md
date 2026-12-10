@@ -1,0 +1,5 @@
+# LR372 — Checksum locality depends on the selected backend
+
+The [Go amd64 Castagnoli implementation](https://go.dev/src/hash/crc32/crc32_amd64.go) uses multiple independent CRC lanes over larger ranges before combining them. The [SHA-256 amd64 dispatch](https://go.dev/src/crypto/internal/fips140/sha256/sha256block_amd64.go) may use SHA instructions, AVX2, or its generic path. The exact Go 1.27.0 source used here confirms those distinct optimization choices. The test machine exposed SSE4.2, AVX2, BMI2 and SHA flags; this is not an ARM64 timing result. Go’s [ARM64 CRC implementation](https://go.dev/src/hash/crc32/crc32_arm64.go) is a separate backend.
+
+Inference tested in [MA776](../MA776/RESULT.md): consecutive CRC/SHA on each band might reuse cache lines but may add fixed per-call cost or shorten CPU-specific long-buffer loops. Exact output required. A bench built around 2 MiB would have overstated the benefit; adjacent sizes and the two native reads did not justify a patch. Do not choose a generic band from this host's hardware features alone.
