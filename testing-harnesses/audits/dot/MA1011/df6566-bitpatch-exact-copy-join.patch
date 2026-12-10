@@ -1,0 +1,22 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -102834,7 +102834,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "e89711e6d8d7c71b1b4cfaa1b89c7ca2daacd280664665e15400b5265ea9e243"
++const rgProducerSource = "41e3e56fbbce5c100ccd137c1160f68cf0022baa0665c6c9568edf6a818bf688"
+ 
+ // END rgProducerSource
+ 
+@@ -109205,6 +109205,10 @@
+ 			if len(joined) == 0 && take == need {
+ 				return portion, nil
+ 			}
++			if joined == nil {
++				// The remaining COPY length is already bounded by the frame.
++				joined = make([]byte, 0, need)
++			}
+ 			joined = append(joined, portion...)
+ 			at += take
+ 			need -= take

@@ -1,0 +1,3 @@
+# MA1017: reduce repeated DEFLATE translation replay working state
+
+Independently test (1) exact-sized output buffer for non-raw verified frames, (2) bounded per-read reuse of decoded source Huffman tables across frames (up to 16 shared, existing per-frame fallback beyond), and (4) copying byte-aligned frame interiors while preserving bitwise OR on shared leading/trailing bytes. Preserve exact frame length, frame SHA, complete output SHA, all source verification and work counts. Cache is local to a single verified read, not global. Include A/A and stack, and exercise signed small and crossing ranges and full restores on controlled archive gzip and real jq-derived content re-encoded two ways.

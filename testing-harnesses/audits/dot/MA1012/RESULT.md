@@ -1,0 +1,5 @@
+# MA1012: literal-only bit-patch memo and validated layout cache
+
+Both arms preserved all 2,880 timed native signed ranges, 120 warm primes, ten complete restores, and every verified source-byte counter. The controlled mixed representation alternated actual stored frames and verified source-COPY frames, with fine-shard shifted PE and stock-sized aligned ELF controls.
+
+Lazy memo saved 6.6% allocated bytes in the PE stored-only warm lane and 3.3% fresh, essentially none in COPY and wide lanes. Caching the previously validated layout dropped warm PE layout parses from 12 to zero but cut whole signed allocations only ~2% in that shape, with no wide allocation gain. The combined PE stored-only lane was 0.912× warm, but no broad case qualified, timing was noisy, and measured real production CDC rosters are often much smaller than the fragmented diagnostic. Preserve both experiments separately; no cache policy/base default change. The independently qualified cross-member join patch in MA1011 does not depend on these candidates.
