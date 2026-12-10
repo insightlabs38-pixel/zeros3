@@ -1,0 +1,76 @@
+=== RUN   TestMA718SealDifferential
+--- PASS: TestMA718SealDifferential (0.06s)
+=== RUN   TestMA718SealDifferential
+--- PASS: TestMA718SealDifferential (0.06s)
+=== RUN   TestMA718SealDifferential
+--- PASS: TestMA718SealDifferential (0.06s)
+=== RUN   TestMA718SealDifferential
+--- PASS: TestMA718SealDifferential (0.07s)
+goos: linux
+goarch: amd64
+pkg: ma718.local
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA718Object
+BenchmarkMA718Object/1500/stock
+BenchmarkMA718Object/1500/stock-2         	     495	    212707 ns/op	   79608 B/op	      15 allocs/op
+BenchmarkMA718Object/1500/stock-2         	     380	    241823 ns/op	   79608 B/op	      15 allocs/op
+BenchmarkMA718Object/1500/stock-2         	     506	    219675 ns/op	   79608 B/op	      15 allocs/op
+BenchmarkMA718Object/1500/stock-2         	     476	    219728 ns/op	   79608 B/op	      15 allocs/op
+BenchmarkMA718Object/1500/alternate
+BenchmarkMA718Object/1500/alternate-2     	     462	    219526 ns/op	   63224 B/op	      15 allocs/op
+BenchmarkMA718Object/1500/alternate-2     	     493	    306602 ns/op	   63224 B/op	      15 allocs/op
+BenchmarkMA718Object/1500/alternate-2     	     464	    223834 ns/op	   63224 B/op	      15 allocs/op
+BenchmarkMA718Object/1500/alternate-2     	     480	    215557 ns/op	   63224 B/op	      15 allocs/op
+BenchmarkMA718Object/8192/stock
+BenchmarkMA718Object/8192/stock-2         	      78	   1646015 ns/op	  408029 B/op	      53 allocs/op
+BenchmarkMA718Object/8192/stock-2         	      79	   1672875 ns/op	  407960 B/op	      53 allocs/op
+BenchmarkMA718Object/8192/stock-2         	      75	   1655016 ns/op	  407960 B/op	      53 allocs/op
+BenchmarkMA718Object/8192/stock-2         	      73	   1655449 ns/op	  407960 B/op	      53 allocs/op
+BenchmarkMA718Object/8192/alternate
+BenchmarkMA718Object/8192/alternate-2     	      61	   1611810 ns/op	  342424 B/op	      53 allocs/op
+BenchmarkMA718Object/8192/alternate-2     	      66	   1613870 ns/op	  342424 B/op	      53 allocs/op
+BenchmarkMA718Object/8192/alternate-2     	      66	   1595116 ns/op	  342424 B/op	      53 allocs/op
+BenchmarkMA718Object/8192/alternate-2     	      73	   1629507 ns/op	  342424 B/op	      53 allocs/op
+BenchmarkMA718Object/32768/stock
+BenchmarkMA718Object/32768/stock-2        	      13	   7724249 ns/op	 1633720 B/op	     183 allocs/op
+BenchmarkMA718Object/32768/stock-2        	      14	   8275482 ns/op	 1633720 B/op	     183 allocs/op
+BenchmarkMA718Object/32768/stock-2        	      14	   8059169 ns/op	 1633720 B/op	     183 allocs/op
+BenchmarkMA718Object/32768/stock-2        	      14	   7768483 ns/op	 1633720 B/op	     183 allocs/op
+BenchmarkMA718Object/32768/alternate
+BenchmarkMA718Object/32768/alternate-2    	      13	   7432591 ns/op	 1371576 B/op	     183 allocs/op
+BenchmarkMA718Object/32768/alternate-2    	      14	   7669366 ns/op	 1371576 B/op	     183 allocs/op
+BenchmarkMA718Object/32768/alternate-2    	      14	   7487109 ns/op	 1371576 B/op	     183 allocs/op
+BenchmarkMA718Object/32768/alternate-2    	      15	  11557038 ns/op	 1371576 B/op	     183 allocs/op
+BenchmarkMA718History
+BenchmarkMA718History/1500/stock
+BenchmarkMA718History/1500/stock-2        	     280	    383622 ns/op	  129912 B/op	      15 allocs/op
+BenchmarkMA718History/1500/stock-2        	     273	    384392 ns/op	  129912 B/op	      15 allocs/op
+BenchmarkMA718History/1500/stock-2        	     277	    393521 ns/op	  129912 B/op	      15 allocs/op
+BenchmarkMA718History/1500/stock-2        	     276	    394290 ns/op	  129912 B/op	      15 allocs/op
+BenchmarkMA718History/1500/alternate
+BenchmarkMA718History/1500/alternate-2    	     426	    256052 ns/op	   88952 B/op	      15 allocs/op
+BenchmarkMA718History/1500/alternate-2    	     400	    256953 ns/op	   88952 B/op	      15 allocs/op
+BenchmarkMA718History/1500/alternate-2    	     418	    247828 ns/op	   88952 B/op	      15 allocs/op
+BenchmarkMA718History/1500/alternate-2    	     441	    280051 ns/op	   88952 B/op	      15 allocs/op
+BenchmarkMA718History/8192/stock
+BenchmarkMA718History/8192/stock-2        	      43	   2601988 ns/op	  680984 B/op	      53 allocs/op
+BenchmarkMA718History/8192/stock-2        	      42	   2560056 ns/op	  680984 B/op	      53 allocs/op
+BenchmarkMA718History/8192/stock-2        	      50	   2453202 ns/op	  680984 B/op	      53 allocs/op
+BenchmarkMA718History/8192/stock-2        	      49	   2688278 ns/op	  680984 B/op	      53 allocs/op
+BenchmarkMA718History/8192/alternate
+BenchmarkMA718History/8192/alternate-2    	      78	   1653474 ns/op	  484376 B/op	      53 allocs/op
+BenchmarkMA718History/8192/alternate-2    	      70	   1659717 ns/op	  484376 B/op	      53 allocs/op
+BenchmarkMA718History/8192/alternate-2    	      72	   1626129 ns/op	  484376 B/op	      53 allocs/op
+BenchmarkMA718History/8192/alternate-2    	      72	   1649457 ns/op	  484376 B/op	      53 allocs/op
+BenchmarkMA718History/32768/stock
+BenchmarkMA718History/32768/stock-2       	       8	  15118725 ns/op	 2725944 B/op	     183 allocs/op
+BenchmarkMA718History/32768/stock-2       	       9	  21300307 ns/op	 2725944 B/op	     183 allocs/op
+BenchmarkMA718History/32768/stock-2       	       9	  12414100 ns/op	 2725944 B/op	     183 allocs/op
+BenchmarkMA718History/32768/stock-2       	       9	  11792975 ns/op	 2725944 B/op	     183 allocs/op
+BenchmarkMA718History/32768/alternate
+BenchmarkMA718History/32768/alternate-2   	      13	   8193642 ns/op	 1939512 B/op	     183 allocs/op
+BenchmarkMA718History/32768/alternate-2   	      14	   7787156 ns/op	 1939512 B/op	     183 allocs/op
+BenchmarkMA718History/32768/alternate-2   	      13	   7738527 ns/op	 1939512 B/op	     183 allocs/op
+BenchmarkMA718History/32768/alternate-2   	      13	   7795320 ns/op	 1939512 B/op	     183 allocs/op
+PASS
+ok  	ma718.local	5.851s
