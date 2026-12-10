@@ -1,0 +1,22 @@
+=== RUN   TestMA806BoundedRingMatchesNativeWalk
+=== RUN   TestMA806BoundedRingMatchesNativeWalk/0
+=== RUN   TestMA806BoundedRingMatchesNativeWalk/268435325
+=== RUN   TestMA806BoundedRingMatchesNativeWalk/4294966495
+=== RUN   TestMA806BoundedRingMatchesNativeWalk/4294967340
+--- PASS: TestMA806BoundedRingMatchesNativeWalk (0.07s)
+=== RUN   TestMA806NativeSeekHeldOutSpans
+=== RUN   TestMA806NativeSeekHeldOutSpans/reach.l3.zst
+=== RUN   TestMA806NativeSeekHeldOutSpans/reach.l9w23.zst
+=== RUN   TestMA806NativeSeekHeldOutSpans/reach.l19.zst
+=== RUN   TestMA806NativeSeekHeldOutSpans/text.l3.zst
+=== RUN   TestMA806NativeSeekHeldOutSpans/text.l19.zst
+--- PASS: TestMA806NativeSeekHeldOutSpans (90.50s)
+=== RUN   TestZstdReachTableIsProven
+--- PASS: TestZstdReachTableIsProven (16.33s)
+=== RUN   TestRepCodecSeekableRanges
+=== RUN   TestRepCodecSeekableRanges/sequential
+=== RUN   TestRepCodecSeekableRanges/sequential/text.l6.gz
+=== RUN   TestRepCodecSeekableRanges/sequential/text.l19.zst
+=== RUN   TestRepCodecSeekableRanges/sequential/reach.l9w23.zst
+panic: test timed out after 5m0s
+FAIL	zeros3	300.073s

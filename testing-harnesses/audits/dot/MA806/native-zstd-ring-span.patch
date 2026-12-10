@@ -1,0 +1,60 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -81116,6 +81116,9 @@
+ // newMatchModel returns nil when the window is too large for the model; such frames
+ // keep the explicit coding.
+ func repZSnewMatchModel(window int64) *repZSmatchModel {
++	return repZSnewMatchModelSpan(window, 0)
++}
++func repZSnewMatchModelSpan(window, span int64) *repZSmatchModel {
+ 	if window <= 0 || window > repZSmodelMaxWindow {
+ 		return nil
+ 	}
+@@ -81124,7 +81127,11 @@
+ 		hb++
+ 	}
+ 	size := uint32(1)
+-	for int64(size) < window+2*repZSmaxBlock {
++	ring := window + 2*repZSmaxBlock
++	if span > 0 {
++		ring = min(ring, span)
++	}
++	for int64(size) < ring {
+ 		size <<= 1
+ 	}
+ 	return &repZSmatchModel{window: window, hbits: hb, head: make([]uint32, 1<<hb), prev: make([]uint32, size), mask: size - 1, lo: math.MaxInt64}
+@@ -84465,15 +84472,32 @@
+ 			return nil, err
+ 		}
+ 	}
++	lo := sg.plain
+ 	for j := sg.block; j < len(f.Blocks); j++ {
+ 		if f.Blocks[j].Model {
+-			rf.model = repZSnewMatchModel(fh.window)
++			span := int64(0)
++			if sg.plain > fplain {
++				lo = z.windowStart(f, fh, sg, at, last, fplain)
++			}
++			if z.reach != nil {
++				// Include every touched block in this frame, including the
++				// entire final block even when the output clips its bytes.
++				hi := sg.plain
++				for i := at; i < min(last, len(z.segs)) && z.segs[i].frame == sg.frame; i++ {
++					g := z.segs[i]
++					if g.block >= 0 {
++						hi = g.plain + int64(f.Blocks[g.block].DecLen)
++					}
++				}
++				span = hi - lo
++			}
++			rf.model = repZSnewMatchModelSpan(fh.window, span)
+ 			break
+ 		}
+ 	}
+ 	rf.hist.total = sg.plain - fplain
+ 	if rf.model != nil && sg.plain > fplain {
+-		wb, err := pw.at(z.windowStart(f, fh, sg, at, last, fplain), sg.plain)
++		wb, err := pw.at(lo, sg.plain)
+ 		if err != nil {
+ 			return nil, err
+ 		}
