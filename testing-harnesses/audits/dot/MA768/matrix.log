@@ -1,0 +1,159 @@
+=== RUN   TestMA768NativeReopen
+=== RUN   TestMA768NativeReopen/insert
+    ma768_test.go:115: FIXTURE insert compact=4800 json=0 separate=0 bytes=705684 payload=590400 content_type_wire=91200 archived_projection=0
+    ma768_test.go:140: MA768 shape=insert r=0 mode=0 cpu=34161 wall=30723 B=28039872 N=116641
+    ma768_test.go:140: MA768 shape=insert r=0 mode=1 cpu=31431 wall=28542 B=27334896 N=102219
+    ma768_test.go:140: MA768 shape=insert r=0 mode=2 cpu=32878 wall=30150 B=28053552 N=116653
+    ma768_test.go:140: MA768 shape=insert r=0 mode=3 cpu=34290 wall=32972 B=27348736 N=102237
+    ma768_test.go:140: MA768 shape=insert r=1 mode=1 cpu=512663 wall=502217 B=27348840 N=102239
+    ma768_test.go:140: MA768 shape=insert r=1 mode=2 cpu=65692 wall=63104 B=28026096 N=116619
+    ma768_test.go:140: MA768 shape=insert r=1 mode=3 cpu=31847 wall=29232 B=27348624 N=102236
+    ma768_test.go:140: MA768 shape=insert r=1 mode=0 cpu=42095 wall=40476 B=28039824 N=116636
+    ma768_test.go:140: MA768 shape=insert r=2 mode=2 cpu=31279 wall=30779 B=28053552 N=116653
+    ma768_test.go:140: MA768 shape=insert r=2 mode=3 cpu=35169 wall=36830 B=27348640 N=102236
+    ma768_test.go:140: MA768 shape=insert r=2 mode=0 cpu=40840 wall=39993 B=28026096 N=116619
+    ma768_test.go:140: MA768 shape=insert r=2 mode=1 cpu=29597 wall=28783 B=27348624 N=102236
+    ma768_test.go:140: MA768 shape=insert r=3 mode=3 cpu=32874 wall=31809 B=27348624 N=102236
+    ma768_test.go:140: MA768 shape=insert r=3 mode=0 cpu=30908 wall=29930 B=28039824 N=116636
+    ma768_test.go:140: MA768 shape=insert r=3 mode=1 cpu=31910 wall=30892 B=27348624 N=102236
+    ma768_test.go:140: MA768 shape=insert r=3 mode=2 cpu=32831 wall=31900 B=28039824 N=116636
+    ma768_test.go:140: MA768 shape=insert r=4 mode=0 cpu=37286 wall=35414 B=28039824 N=116636
+    ma768_test.go:140: MA768 shape=insert r=4 mode=1 cpu=32104 wall=31278 B=27362352 N=102253
+    ma768_test.go:140: MA768 shape=insert r=4 mode=2 cpu=33332 wall=32255 B=28039824 N=116636
+    ma768_test.go:140: MA768 shape=insert r=4 mode=3 cpu=34795 wall=34180 B=27348624 N=102236
+    ma768_test.go:140: MA768 shape=insert r=5 mode=1 cpu=33783 wall=32962 B=27362352 N=102253
+    ma768_test.go:140: MA768 shape=insert r=5 mode=2 cpu=32171 wall=30227 B=28039824 N=116636
+    ma768_test.go:140: MA768 shape=insert r=5 mode=3 cpu=29874 wall=28932 B=27348624 N=102236
+    ma768_test.go:140: MA768 shape=insert r=5 mode=0 cpu=31520 wall=29731 B=28039824 N=116636
+    ma768_test.go:140: MA768 shape=insert r=6 mode=2 cpu=32406 wall=31283 B=28039872 N=116637
+    ma768_test.go:140: MA768 shape=insert r=6 mode=3 cpu=30655 wall=29532 B=27362352 N=102253
+    ma768_test.go:140: MA768 shape=insert r=6 mode=0 cpu=32910 wall=32122 B=28039824 N=116636
+    ma768_test.go:140: MA768 shape=insert r=6 mode=1 cpu=30641 wall=29985 B=27334896 N=102219
+    ma768_test.go:140: MA768 shape=insert r=7 mode=3 cpu=31197 wall=30275 B=27334896 N=102219
+    ma768_test.go:140: MA768 shape=insert r=7 mode=0 cpu=34908 wall=33297 B=28039824 N=116636
+    ma768_test.go:140: MA768 shape=insert r=7 mode=1 cpu=30086 wall=29199 B=27348624 N=102236
+    ma768_test.go:140: MA768 shape=insert r=7 mode=2 cpu=30660 wall=29274 B=28053552 N=116653
+    ma768_test.go:140: MA768 shape=insert r=8 mode=0 cpu=30138 wall=29057 B=28053552 N=116653
+    ma768_test.go:140: MA768 shape=insert r=8 mode=1 cpu=28115 wall=27505 B=27348624 N=102236
+    ma768_test.go:140: MA768 shape=insert r=8 mode=2 cpu=30238 wall=29240 B=28053552 N=116653
+    ma768_test.go:140: MA768 shape=insert r=8 mode=3 cpu=29588 wall=28535 B=27348624 N=102236
+=== RUN   TestMA768NativeReopen/overwrite
+    ma768_test.go:115: FIXTURE overwrite compact=4800 json=0 separate=0 bytes=1188077 payload=1072793 content_type_wire=173280 archived_projection=482393
+    ma768_test.go:140: MA768 shape=overwrite r=0 mode=0 cpu=45026 wall=39495 B=38180096 N=279320
+    ma768_test.go:140: MA768 shape=overwrite r=0 mode=1 cpu=41972 wall=36703 B=36230992 N=238983
+    ma768_test.go:140: MA768 shape=overwrite r=0 mode=2 cpu=42994 wall=38450 B=38180080 N=279320
+    ma768_test.go:140: MA768 shape=overwrite r=0 mode=3 cpu=41895 wall=36543 B=36258400 N=239012
+    ma768_test.go:140: MA768 shape=overwrite r=1 mode=1 cpu=36308 wall=34657 B=36258576 N=239018
+    ma768_test.go:140: MA768 shape=overwrite r=1 mode=2 cpu=40431 wall=38499 B=38193824 N=279337
+    ma768_test.go:140: MA768 shape=overwrite r=1 mode=3 cpu=38109 wall=36348 B=36244720 N=239000
+    ma768_test.go:140: MA768 shape=overwrite r=1 mode=0 cpu=38197 wall=36510 B=38180080 N=279320
+    ma768_test.go:140: MA768 shape=overwrite r=2 mode=2 cpu=38839 wall=37193 B=38180256 N=279326
+    ma768_test.go:140: MA768 shape=overwrite r=2 mode=3 cpu=37400 wall=35619 B=36258576 N=239018
+    ma768_test.go:140: MA768 shape=overwrite r=2 mode=0 cpu=39073 wall=37244 B=38180032 N=279315
+    ma768_test.go:140: MA768 shape=overwrite r=2 mode=1 cpu=36688 wall=34585 B=36258464 N=239013
+    ma768_test.go:140: MA768 shape=overwrite r=3 mode=3 cpu=37526 wall=35782 B=36244720 N=239000
+    ma768_test.go:140: MA768 shape=overwrite r=3 mode=0 cpu=40367 wall=38559 B=38166352 N=279303
+    ma768_test.go:140: MA768 shape=overwrite r=3 mode=1 cpu=37917 wall=36055 B=36244720 N=239000
+    ma768_test.go:140: MA768 shape=overwrite r=3 mode=2 cpu=40479 wall=39522 B=38180032 N=279315
+    ma768_test.go:140: MA768 shape=overwrite r=4 mode=0 cpu=36656 wall=34902 B=38193824 N=279337
+    ma768_test.go:140: MA768 shape=overwrite r=4 mode=1 cpu=35675 wall=33975 B=36258400 N=239012
+    ma768_test.go:140: MA768 shape=overwrite r=4 mode=2 cpu=37949 wall=36256 B=38193824 N=279337
+    ma768_test.go:140: MA768 shape=overwrite r=4 mode=3 cpu=37560 wall=35980 B=36244720 N=239000
+    ma768_test.go:140: MA768 shape=overwrite r=5 mode=1 cpu=38691 wall=36915 B=36258416 N=239012
+    ma768_test.go:140: MA768 shape=overwrite r=5 mode=2 cpu=37880 wall=36554 B=38207504 N=279349
+    ma768_test.go:140: MA768 shape=overwrite r=5 mode=3 cpu=36385 wall=34800 B=36244784 N=239005
+    ma768_test.go:140: MA768 shape=overwrite r=5 mode=0 cpu=36910 wall=34586 B=38193824 N=279337
+    ma768_test.go:140: MA768 shape=overwrite r=6 mode=2 cpu=37191 wall=35158 B=38207504 N=279349
+    ma768_test.go:140: MA768 shape=overwrite r=6 mode=3 cpu=37588 wall=35953 B=36258400 N=239012
+    ma768_test.go:140: MA768 shape=overwrite r=6 mode=0 cpu=36287 wall=34827 B=38180192 N=279321
+    ma768_test.go:140: MA768 shape=overwrite r=6 mode=1 cpu=35420 wall=33855 B=36272144 N=239029
+    ma768_test.go:140: MA768 shape=overwrite r=7 mode=3 cpu=36023 wall=34532 B=36231040 N=238988
+    ma768_test.go:140: MA768 shape=overwrite r=7 mode=0 cpu=43076 wall=42555 B=38193936 N=279338
+    ma768_test.go:140: MA768 shape=overwrite r=7 mode=1 cpu=36483 wall=34690 B=36244736 N=239000
+    ma768_test.go:140: MA768 shape=overwrite r=7 mode=2 cpu=38683 wall=37202 B=38180096 N=279320
+    ma768_test.go:140: MA768 shape=overwrite r=8 mode=0 cpu=37489 wall=35902 B=38193936 N=279338
+    ma768_test.go:140: MA768 shape=overwrite r=8 mode=1 cpu=35703 wall=34224 B=36258464 N=239017
+    ma768_test.go:140: MA768 shape=overwrite r=8 mode=2 cpu=43098 wall=41282 B=38193936 N=279338
+    ma768_test.go:140: MA768 shape=overwrite r=8 mode=3 cpu=38446 wall=36842 B=36244736 N=239000
+=== RUN   TestMA768NativeReopen/grouped
+    ma768_test.go:115: FIXTURE grouped compact=4800 json=0 separate=0 bytes=1802804 payload=1072944 content_type_wire=173280 archived_projection=482544
+    ma768_test.go:140: MA768 shape=grouped r=0 mode=0 cpu=48053 wall=41950 B=38174840 N=279291
+    ma768_test.go:140: MA768 shape=grouped r=0 mode=1 cpu=48956 wall=42664 B=36253160 N=238983
+    ma768_test.go:140: MA768 shape=grouped r=0 mode=2 cpu=54927 wall=48157 B=38161096 N=279273
+    ma768_test.go:140: MA768 shape=grouped r=0 mode=3 cpu=53193 wall=46633 B=36253160 N=238983
+    ma768_test.go:140: MA768 shape=grouped r=1 mode=1 cpu=51804 wall=49143 B=36239416 N=238965
+    ma768_test.go:140: MA768 shape=grouped r=1 mode=2 cpu=44331 wall=42279 B=38188520 N=279303
+    ma768_test.go:140: MA768 shape=grouped r=1 mode=3 cpu=44905 wall=41903 B=36239480 N=238971
+    ma768_test.go:140: MA768 shape=grouped r=1 mode=0 cpu=43918 wall=41408 B=38188520 N=279303
+    ma768_test.go:140: MA768 shape=grouped r=2 mode=2 cpu=44248 wall=41969 B=38161160 N=279279
+    ma768_test.go:140: MA768 shape=grouped r=2 mode=3 cpu=43244 wall=41073 B=36239400 N=238965
+    ma768_test.go:140: MA768 shape=grouped r=2 mode=0 cpu=45180 wall=42879 B=38147416 N=279261
+    ma768_test.go:140: MA768 shape=grouped r=2 mode=1 cpu=42048 wall=39559 B=36225736 N=238953
+    ma768_test.go:140: MA768 shape=grouped r=3 mode=3 cpu=43175 wall=40524 B=36239480 N=238971
+    ma768_test.go:140: MA768 shape=grouped r=3 mode=0 cpu=203688 wall=190793 B=38152536 N=279259
+    ma768_test.go:140: MA768 shape=grouped r=3 mode=1 cpu=168992 wall=160548 B=36211976 N=238935
+    ma768_test.go:140: MA768 shape=grouped r=3 mode=2 cpu=50561 wall=47994 B=38174760 N=279285
+    ma768_test.go:140: MA768 shape=grouped r=4 mode=0 cpu=47284 wall=44810 B=38161208 N=279274
+    ma768_test.go:140: MA768 shape=grouped r=4 mode=1 cpu=48109 wall=44581 B=36253160 N=238983
+    ma768_test.go:140: MA768 shape=grouped r=4 mode=2 cpu=45853 wall=43623 B=38188520 N=279303
+    ma768_test.go:140: MA768 shape=grouped r=4 mode=3 cpu=43094 wall=40520 B=36225736 N=238953
+    ma768_test.go:140: MA768 shape=grouped r=5 mode=1 cpu=48832 wall=46485 B=36225736 N=238953
+    ma768_test.go:140: MA768 shape=grouped r=5 mode=2 cpu=49074 wall=46396 B=38188520 N=279303
+    ma768_test.go:140: MA768 shape=grouped r=5 mode=3 cpu=47517 wall=44991 B=36253160 N=238983
+    ma768_test.go:140: MA768 shape=grouped r=5 mode=0 cpu=46333 wall=44040 B=38161160 N=279279
+    ma768_test.go:140: MA768 shape=grouped r=6 mode=2 cpu=49599 wall=46433 B=38175064 N=279293
+    ma768_test.go:140: MA768 shape=grouped r=6 mode=3 cpu=41553 wall=39135 B=36212088 N=238936
+    ma768_test.go:140: MA768 shape=grouped r=6 mode=0 cpu=46941 wall=44432 B=38174776 N=279285
+    ma768_test.go:140: MA768 shape=grouped r=6 mode=1 cpu=45828 wall=43125 B=36212168 N=238942
+    ma768_test.go:140: MA768 shape=grouped r=7 mode=3 cpu=46983 wall=44306 B=36239528 N=238966
+    ma768_test.go:140: MA768 shape=grouped r=7 mode=0 cpu=46309 wall=42446 B=38161160 N=279279
+    ma768_test.go:140: MA768 shape=grouped r=7 mode=1 cpu=47483 wall=44902 B=36211976 N=238935
+    ma768_test.go:140: MA768 shape=grouped r=7 mode=2 cpu=50124 wall=47385 B=38174776 N=279285
+    ma768_test.go:140: MA768 shape=grouped r=8 mode=0 cpu=44224 wall=42043 B=38161096 N=279273
+    ma768_test.go:140: MA768 shape=grouped r=8 mode=1 cpu=49962 wall=47092 B=36253160 N=238983
+    ma768_test.go:140: MA768 shape=grouped r=8 mode=2 cpu=45812 wall=43526 B=38147416 N=279261
+    ma768_test.go:140: MA768 shape=grouped r=8 mode=3 cpu=44542 wall=42097 B=36211976 N=238935
+=== RUN   TestMA768NativeReopen/json
+    ma768_test.go:115: FIXTURE json compact=0 json=4800 separate=0 bytes=3285686 payload=0 content_type_wire=0 archived_projection=0
+    ma768_test.go:140: MA768 shape=json r=0 mode=0 cpu=59838 wall=54044 B=36775672 N=240432
+    ma768_test.go:140: MA768 shape=json r=0 mode=1 cpu=93254 wall=86160 B=36803096 N=240464
+    ma768_test.go:140: MA768 shape=json r=0 mode=2 cpu=254559 wall=233616 B=36789384 N=240448
+    ma768_test.go:140: MA768 shape=json r=0 mode=3 cpu=62664 wall=57507 B=36803064 N=240460
+    ma768_test.go:140: MA768 shape=json r=1 mode=1 cpu=60627 wall=56265 B=36775704 N=240436
+    ma768_test.go:140: MA768 shape=json r=1 mode=2 cpu=57678 wall=56109 B=36816776 N=240476
+    ma768_test.go:140: MA768 shape=json r=1 mode=3 cpu=62427 wall=60474 B=36789384 N=240448
+    ma768_test.go:140: MA768 shape=json r=1 mode=0 cpu=59168 wall=56321 B=36789416 N=240452
+    ma768_test.go:140: MA768 shape=json r=2 mode=2 cpu=59603 wall=56867 B=36775672 N=240432
+    ma768_test.go:140: MA768 shape=json r=2 mode=3 cpu=58292 wall=56621 B=36803296 N=240465
+    ma768_test.go:140: MA768 shape=json r=2 mode=0 cpu=61023 wall=59356 B=36803064 N=240460
+    ma768_test.go:140: MA768 shape=json r=2 mode=1 cpu=58172 wall=56308 B=36789384 N=240448
+    ma768_test.go:140: MA768 shape=json r=3 mode=3 cpu=58957 wall=56466 B=36775704 N=240436
+    ma768_test.go:140: MA768 shape=json r=3 mode=0 cpu=59759 wall=57740 B=36789352 N=240444
+    ma768_test.go:140: MA768 shape=json r=3 mode=1 cpu=60226 wall=57671 B=36789384 N=240448
+    ma768_test.go:140: MA768 shape=json r=3 mode=2 cpu=59556 wall=57725 B=36789352 N=240444
+    ma768_test.go:140: MA768 shape=json r=4 mode=0 cpu=56319 wall=54481 B=36789384 N=240448
+    ma768_test.go:140: MA768 shape=json r=4 mode=1 cpu=56063 wall=54192 B=36816376 N=240470
+    ma768_test.go:140: MA768 shape=json r=4 mode=2 cpu=56129 wall=54486 B=36789384 N=240448
+    ma768_test.go:140: MA768 shape=json r=4 mode=3 cpu=56801 wall=55037 B=36816776 N=240476
+    ma768_test.go:140: MA768 shape=json r=5 mode=1 cpu=59233 wall=57324 B=36789384 N=240448
+    ma768_test.go:140: MA768 shape=json r=5 mode=2 cpu=61097 wall=58186 B=36803064 N=240460
+    ma768_test.go:140: MA768 shape=json r=5 mode=3 cpu=59016 wall=57223 B=36803096 N=240464
+    ma768_test.go:140: MA768 shape=json r=5 mode=0 cpu=54987 wall=53050 B=36789352 N=240444
+    ma768_test.go:140: MA768 shape=json r=6 mode=2 cpu=55655 wall=53784 B=36789384 N=240448
+    ma768_test.go:140: MA768 shape=json r=6 mode=3 cpu=57478 wall=55717 B=36803064 N=240460
+    ma768_test.go:140: MA768 shape=json r=6 mode=0 cpu=58644 wall=56217 B=36816776 N=240476
+    ma768_test.go:140: MA768 shape=json r=6 mode=1 cpu=58403 wall=55392 B=36789384 N=240448
+    ma768_test.go:140: MA768 shape=json r=7 mode=3 cpu=55979 wall=53729 B=36789352 N=240444
+    ma768_test.go:140: MA768 shape=json r=7 mode=0 cpu=57734 wall=55728 B=36789384 N=240448
+    ma768_test.go:140: MA768 shape=json r=7 mode=1 cpu=56667 wall=54683 B=36803064 N=240460
+    ma768_test.go:140: MA768 shape=json r=7 mode=2 cpu=58307 wall=56393 B=36789384 N=240448
+    ma768_test.go:140: MA768 shape=json r=8 mode=0 cpu=58055 wall=56289 B=36803064 N=240460
+    ma768_test.go:140: MA768 shape=json r=8 mode=1 cpu=56103 wall=54317 B=36789384 N=240448
+    ma768_test.go:140: MA768 shape=json r=8 mode=2 cpu=59341 wall=57413 B=36803064 N=240460
+    ma768_test.go:140: MA768 shape=json r=8 mode=3 cpu=57865 wall=55987 B=36803096 N=240464
+--- PASS: TestMA768NativeReopen (31.05s)
+    --- PASS: TestMA768NativeReopen/insert (7.61s)
+    --- PASS: TestMA768NativeReopen/overwrite (7.64s)
+    --- PASS: TestMA768NativeReopen/grouped (8.18s)
+    --- PASS: TestMA768NativeReopen/json (7.61s)
+PASS
