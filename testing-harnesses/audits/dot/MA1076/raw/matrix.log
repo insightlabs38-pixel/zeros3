@@ -1,0 +1,22 @@
+=== RUN   TestMA1076MixedValidProducers
+    ma1076_test.go:54: mixed m=0 pages=116 hits=0 fallback=0 scratch_cap=0
+    ma1076_test.go:54: mixed m=2 pages=116 hits=78 fallback=8 scratch_cap=0
+    ma1076_test.go:54: mixed m=8 pages=116 hits=0 fallback=0 scratch_cap=2048
+    ma1076_test.go:54: mixed m=0 pages=116 hits=0 fallback=0 scratch_cap=0
+--- PASS: TestMA1076MixedValidProducers (0.04s)
+=== RUN   TestMA1076NativeArchive
+    ma1076_test.go:108: archive r=0 m=0 ns=47910972 alloc=36777128 leaves=60 root=79c06dedf7a7b94e458a30ee0ddfb19c2c248a5f5ed0bff1a03cd2ef06a4664e hits=0 miss=0
+    ma1076_test.go:108: archive r=0 m=2 ns=45669640 alloc=36189288 leaves=60 root=79c06dedf7a7b94e458a30ee0ddfb19c2c248a5f5ed0bff1a03cd2ef06a4664e hits=88 miss=0
+    ma1076_test.go:108: archive r=0 m=8 ns=42837453 alloc=36219136 leaves=60 root=79c06dedf7a7b94e458a30ee0ddfb19c2c248a5f5ed0bff1a03cd2ef06a4664e hits=0 miss=0
+    ma1076_test.go:108: archive r=0 m=0 ns=46892880 alloc=37148680 leaves=60 root=79c06dedf7a7b94e458a30ee0ddfb19c2c248a5f5ed0bff1a03cd2ef06a4664e hits=0 miss=0
+    ma1076_test.go:108: archive r=1 m=8 ns=42877333 alloc=35752288 leaves=60 root=79c06dedf7a7b94e458a30ee0ddfb19c2c248a5f5ed0bff1a03cd2ef06a4664e hits=0 miss=0
+    ma1076_test.go:108: archive r=1 m=0 ns=42756716 alloc=36707728 leaves=60 root=79c06dedf7a7b94e458a30ee0ddfb19c2c248a5f5ed0bff1a03cd2ef06a4664e hits=0 miss=0
+    ma1076_test.go:108: archive r=1 m=0 ns=57964449 alloc=36624752 leaves=60 root=79c06dedf7a7b94e458a30ee0ddfb19c2c248a5f5ed0bff1a03cd2ef06a4664e hits=0 miss=0
+    ma1076_test.go:108: archive r=1 m=2 ns=48409342 alloc=36047280 leaves=60 root=79c06dedf7a7b94e458a30ee0ddfb19c2c248a5f5ed0bff1a03cd2ef06a4664e hits=88 miss=0
+    ma1076_test.go:108: archive r=2 m=2 ns=56833552 alloc=35899368 leaves=60 root=79c06dedf7a7b94e458a30ee0ddfb19c2c248a5f5ed0bff1a03cd2ef06a4664e hits=88 miss=0
+    ma1076_test.go:108: archive r=2 m=0 ns=50460988 alloc=36735736 leaves=60 root=79c06dedf7a7b94e458a30ee0ddfb19c2c248a5f5ed0bff1a03cd2ef06a4664e hits=0 miss=0
+    ma1076_test.go:108: archive r=2 m=8 ns=56929079 alloc=37302848 leaves=60 root=79c06dedf7a7b94e458a30ee0ddfb19c2c248a5f5ed0bff1a03cd2ef06a4664e hits=0 miss=0
+    ma1076_test.go:108: archive r=2 m=0 ns=51439397 alloc=37050136 leaves=60 root=79c06dedf7a7b94e458a30ee0ddfb19c2c248a5f5ed0bff1a03cd2ef06a4664e hits=0 miss=0
+--- PASS: TestMA1076NativeArchive (1.90s)
+PASS
+ok  	zeros3	1.940s
