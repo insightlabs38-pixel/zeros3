@@ -1,0 +1,139 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -70504,21 +70504,36 @@
+ // by offset). Whether that reproduces a given file's index is checked byte for
+ // byte by the analyzer.
+ func buildCARIndex(codec uint64, recs []carIndexRec) []byte {
+-	rs := append([]carIndexRec(nil), recs...)
+-	sort.SliceStable(rs, func(i, j int) bool {
+-		a, b := rs[i], rs[j]
++	return buildOwnedCARIndex(codec, append([]carIndexRec(nil), recs...))
++}
++
++// buildOwnedCARIndex may reorder the caller's private records.
++func buildOwnedCARIndex(codec uint64, rs []carIndexRec) []byte {
++	slices.SortFunc(rs, func(a, b carIndexRec) int {
+ 		if a.mh != b.mh {
+-			return a.mh < b.mh
++			return cmp.Compare(a.mh, b.mh)
+ 		}
+ 		if len(a.digest) != len(b.digest) {
+-			return len(a.digest) < len(b.digest)
++			return cmp.Compare(len(a.digest), len(b.digest))
+ 		}
+ 		if c := bytes.Compare(a.digest, b.digest); c != 0 {
+-			return c < 0
++			return c
+ 		}
+-		return a.offset < b.offset
++		return cmp.Compare(a.offset, b.offset)
+ 	})
+-	out := binary.AppendUvarint(nil, codec)
++	// The width-group count precedes all rows; subsequent integers have fixed widths.
++	size := 4 + len(binary.AppendUvarint(nil, codec))
++	for i, r := range rs {
++		newHash := codec != carIdxSorted && (i == 0 || rs[i-1].mh != r.mh)
++		if newHash {
++			size += 8 + 4
++		}
++		if i == 0 || newHash || len(rs[i-1].digest) != len(r.digest) {
++			size += 4 + 8
++		}
++		size += len(r.digest) + 8
++	}
++	out := binary.AppendUvarint(make([]byte, 0, size), codec)
+ 	le32 := func(v uint32) { out = binary.LittleEndian.AppendUint32(out, v) }
+ 	le64 := func(v uint64) { out = binary.LittleEndian.AppendUint64(out, v) }
+ 	type run struct{ lo, hi int }
+@@ -70608,9 +70623,14 @@
+ 	return int64(len(r.cid))
+ }
+ 
++// carUvarintWidth counts the bytes of a base-128 unsigned varint, including zero.
++func carUvarintWidth(n uint64) int64 {
++	return int64((bits.Len64(n|1) + 6) / 7)
++}
++
+ func (rep *carRep) sectionLen(r *carRef) int64 {
+ 	cl := rep.cidLen(r)
+-	return int64(len(binary.AppendUvarint(nil, uint64(cl+r.length)))) + cl + r.length
++	return carUvarintWidth(uint64(cl+r.length)) + cl + r.length
+ }
+ 
+ // buildCAR parses the CAR (v1 or v2) in src and returns its representation. It
+@@ -70714,7 +70734,7 @@
+ 
+ // payloadSize is the size of the CARv1 stream.
+ func (rep *carRep) payloadSize() int64 {
+-	n := int64(len(binary.AppendUvarint(nil, uint64(len(rep.header))))) + int64(len(rep.header))
++	n := carUvarintWidth(uint64(len(rep.header))) + int64(len(rep.header))
+ 	for i := range rep.refs {
+ 		n += rep.sectionLen(&rep.refs[i])
+ 	}
+@@ -70757,7 +70777,7 @@
+ 			}
+ 			off += rep.sectionLen(r)
+ 		}
+-		return buildCARIndex(rep.indexCodec, recs)
++		return buildOwnedCARIndex(rep.indexCodec, recs)
+ 	}
+ }
+ 
+@@ -70925,6 +70945,10 @@
+ 		ln  int64
+ 	}
+ 	var tbl []tableEntry
++	// Bound private capacity by both the maximum hint and the minimum encoded row size.
++	if n >= 2048 {
++		tbl = make([]tableEntry, 0, int(min(n, uint64((len(b)-p)/33), uint64(32768))))
++	}
+ 	for i := uint64(0); i < n; i++ {
+ 		s, err := take(32)
+ 		if err != nil {
+@@ -70948,6 +70972,9 @@
+ 	if n > carMaxBlocks {
+ 		return nil, fmt.Errorf("%w: %d CAR blocks", errRepLimit, n)
+ 	}
++	if n >= 2048 {
++		rep.refs = make([]carRef, 0, int(min(n, uint64((len(b)-p)/2), uint64(32768))))
++	}
+ 	for i := uint64(0); i < n; i++ {
+ 		var r carRef
+ 		k, err := u()
+@@ -71115,11 +71142,10 @@
+ 	if err != nil {
+ 		return err
+ 	}
+-	var pre, idx []byte
++	var pre []byte
+ 	if rep.v2 {
+ 		hdr := rep.v2Header()
+ 		pre = append(append(append(pre, carV2Pragma...), hdr[:]...), rep.padBefore...)
+-		idx = rep.indexBytesOrRebuilt()
+ 	}
+ 	head := append(pre, binary.AppendUvarint(nil, uint64(len(rep.header)))...)
+ 	head = append(head, rep.header...)
+@@ -71167,8 +71193,12 @@
+ 		if err := emit(rep.padAfter); err != nil {
+ 			return err
+ 		}
+-		if err := emit(idx); err != nil {
+-			return err
++		// The index is an independent suffix. Do not materialize a derived
++		// index when the requested bytes ended in the payload or its padding.
++		if rep.v2 && pos < end {
++			if err := emit(rep.indexBytesOrRebuilt()); err != nil {
++				return err
++			}
+ 		}
+ 	}
+ 	if end > pos {
+@@ -102757,7 +102787,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "69b33a4fc39cf78927640b758087524f234df64bbb3d93fadf8280702dd41453"
++const rgProducerSource = "607c2db2ed1d0eeb86b0ab6e5d7e5cf2a88023342b295345d8dc31cfabfbcb37"
+ 
+ // END rgProducerSource
+ 

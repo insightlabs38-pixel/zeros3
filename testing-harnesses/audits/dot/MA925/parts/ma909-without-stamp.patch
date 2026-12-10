@@ -1,0 +1,57 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -70504,21 +70504,36 @@
+ // by offset). Whether that reproduces a given file's index is checked byte for
+ // byte by the analyzer.
+ func buildCARIndex(codec uint64, recs []carIndexRec) []byte {
+-	rs := append([]carIndexRec(nil), recs...)
+-	sort.SliceStable(rs, func(i, j int) bool {
+-		a, b := rs[i], rs[j]
++	return buildOwnedCARIndex(codec, append([]carIndexRec(nil), recs...))
++}
++
++// buildOwnedCARIndex may reorder the caller's private records.
++func buildOwnedCARIndex(codec uint64, rs []carIndexRec) []byte {
++	slices.SortFunc(rs, func(a, b carIndexRec) int {
+ 		if a.mh != b.mh {
+-			return a.mh < b.mh
++			return cmp.Compare(a.mh, b.mh)
+ 		}
+ 		if len(a.digest) != len(b.digest) {
+-			return len(a.digest) < len(b.digest)
++			return cmp.Compare(len(a.digest), len(b.digest))
+ 		}
+ 		if c := bytes.Compare(a.digest, b.digest); c != 0 {
+-			return c < 0
+-		}
+-		return a.offset < b.offset
++			return c
++		}
++		return cmp.Compare(a.offset, b.offset)
+ 	})
+-	out := binary.AppendUvarint(nil, codec)
++	// The width-group count precedes all rows; subsequent integers have fixed widths.
++	size := 4 + len(binary.AppendUvarint(nil, codec))
++	for i, r := range rs {
++		newHash := codec != carIdxSorted && (i == 0 || rs[i-1].mh != r.mh)
++		if newHash {
++			size += 8 + 4
++		}
++		if i == 0 || newHash || len(rs[i-1].digest) != len(r.digest) {
++			size += 4 + 8
++		}
++		size += len(r.digest) + 8
++	}
++	out := binary.AppendUvarint(make([]byte, 0, size), codec)
+ 	le32 := func(v uint32) { out = binary.LittleEndian.AppendUint32(out, v) }
+ 	le64 := func(v uint64) { out = binary.LittleEndian.AppendUint64(out, v) }
+ 	type run struct{ lo, hi int }
+@@ -70757,7 +70772,7 @@
+ 			}
+ 			off += rep.sectionLen(r)
+ 		}
+-		return buildCARIndex(rep.indexCodec, recs)
++		return buildOwnedCARIndex(rep.indexCodec, recs)
+ 	}
+ }
+ 

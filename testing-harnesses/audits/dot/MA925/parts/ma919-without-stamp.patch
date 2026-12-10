@@ -1,0 +1,23 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -70925,6 +70925,10 @@
+ 		ln  int64
+ 	}
+ 	var tbl []tableEntry
++	// Bound private capacity by both the maximum hint and the minimum encoded row size.
++	if n >= 2048 {
++		tbl = make([]tableEntry, 0, int(min(n, uint64((len(b)-p)/33), uint64(32768))))
++	}
+ 	for i := uint64(0); i < n; i++ {
+ 		s, err := take(32)
+ 		if err != nil {
+@@ -70947,6 +70951,9 @@
+ 	}
+ 	if n > carMaxBlocks {
+ 		return nil, fmt.Errorf("%w: %d CAR blocks", errRepLimit, n)
++	}
++	if n >= 2048 {
++		rep.refs = make([]carRef, 0, int(min(n, uint64((len(b)-p)/2), uint64(32768))))
+ 	}
+ 	for i := uint64(0); i < n; i++ {
+ 		var r carRef

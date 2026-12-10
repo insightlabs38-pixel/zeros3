@@ -14,8 +14,10 @@ families={
  'jq':['jq-1.6','jq-1.7','jq-1.8.1'],
 }
 
+pins={'curl-8_10_1.tar.gz': '891f229358f2adb18f39d9aed73d4a6de75fd14dc1c9bcbddfe8b2796f9afab3', 'curl-8_15_0.tar.gz': 'fce60dc771129b50010a91efc575657550a83ce6b81eb4a77c4ebd0af44582c3', 'curl-8_17_0.tar.gz': '56efa60f3b46f3aac3698ae359bf57fd4cd57df5972650c1d304584f34f36310', 'jq-1.6.tar.gz': '46304eb554bbd8a3a7d050ffe052f9468fb307b015c289994da979cfc7b3b05b', 'jq-1.7.tar.gz': '8c2d637406dd82f2e6c8a1243b40d73a45a77dc3f801dd3ca834f476b3108591', 'jq-1.8.1.tar.gz': 'acad3794305465136f9c21cd69f4796c3e9505a4953c39986d04f0459a4aa039', 'release-1.26.3.tar.gz': '44f02d3567506623bf8d2032ddbc32671e4e4f830f1a4f5ad26a2cc92b1e2017', 'release-1.28.0.tar.gz': '0eada60cd74e19eda887d822c8f6f2e22b18e4babbe0b2856b9210bb7067e1b4', 'release-1.29.4.tar.gz': 'b9caf1f5f603cef278ecec41e5f83bc577985ac3638ed1cd5dd9acfd88b4882a'}
+
 def git(repo, *args, data=None, env_extra=None):
- env={**os.environ,'GIT_CONFIG_NOSYSTEM':'1','GIT_CONFIG_GLOBAL':os.devnull,
+ env={**{k:v for k,v in os.environ.items() if not k.startswith('GIT_')},'GIT_CONFIG_NOSYSTEM':'1','GIT_CONFIG_GLOBAL':os.devnull,
       'GIT_AUTHOR_NAME':'ZeroS3 fixture','GIT_AUTHOR_EMAIL':'fixture@invalid.example',
       'GIT_COMMITTER_NAME':'ZeroS3 fixture','GIT_COMMITTER_EMAIL':'fixture@invalid.example',
       'GIT_AUTHOR_DATE':'2022-03-01T00:00:00Z','GIT_COMMITTER_DATE':'2022-03-01T00:00:00Z',
@@ -44,7 +46,9 @@ for name,releases in families.items():
   previous=None
   for version,tag in enumerate(releases):
    source=root/'ma849'/'archives'/(tag+'.tar.gz')
-   print('source',name,tag,hashlib.sha256(source.read_bytes()).hexdigest(),flush=True)
+   digest=hashlib.sha256(source.read_bytes()).hexdigest()
+   assert digest==pins[source.name],(source.name,'archive pin differs')
+   print('source',name,tag,digest,flush=True)
    with tempfile.TemporaryDirectory(dir=d,prefix='trees-') as tr:
     records={}
     with tarfile.open(source,'r:gz') as t:
