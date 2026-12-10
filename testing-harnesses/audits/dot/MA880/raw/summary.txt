@@ -1,0 +1,8 @@
+wide_plain ('blocks', 8192) ('members', 2066)
+1 0.886 0.898 0.893 0.909 CPU wins 8
+wide_snappy ('blocks', 8192) ('members', 2066)
+1 1.009 0.973 0.977 0.945 CPU wins 4
+rocksdb_lz4hc_small ('blocks', 75) ('members', 17)
+1 0.994 1.002 1.004 0.974 CPU wins 5
+curl_curl-8_15_0_4096 ('blocks', 4860) ('members', 4646)
+1 0.906 0.909 0.983 0.964 CPU wins 6

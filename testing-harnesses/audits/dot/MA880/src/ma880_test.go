@@ -45,7 +45,7 @@ func TestMA880NativeRestartInferFromCheckedBlocks(t *testing.T) {
 			for r := range 9 {
 				for j := range 2 {
 					arm := (r + j) % 2
-					ma880Mode.Store(arm==1)
+					ma880Mode.Store(arm == 1)
 					runtime.GC()
 					var a, b runtime.MemStats
 					runtime.ReadMemStats(&a)
@@ -59,7 +59,7 @@ func TestMA880NativeRestartInferFromCheckedBlocks(t *testing.T) {
 						t.Fatal("recipe identity changed")
 					}
 					table, digest := ma880Reused.Load()-ot, ma880Detected.Load()-od
-					if digest!=int64(arm) || (arm==0 && table!=0) || (arm==1 && table==0) {
+					if digest != int64(arm) || (arm == 0 && table != 0) || (arm == 1 && table == 0) {
 						t.Fatal("wrong optimization route")
 					}
 					src := l.s.newRepSource(root.Descs, nil)
