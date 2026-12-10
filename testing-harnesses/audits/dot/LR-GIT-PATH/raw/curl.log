@@ -1,0 +1,31 @@
+=== RUN   TestLRGitPathNativePrices
+=== RUN   TestLRGitPathNativePrices/curl
+=== RUN   TestLRGitPathNativePrices/curl/curl-0-ordinary
+    lrgit_test.go:70: LRGIT native=curl-0-ordinary raw=4882221 exact=8469ddc02643dbe2b61ae5d40135428278bb711f0c6e72c64a3be9b80992ab2a chunks=4031 logical=4031 envelope=115
+=== RUN   TestLRGitPathNativePrices/curl/curl-0-path-walk
+    lrgit_test.go:70: LRGIT native=curl-0-path-walk raw=4882219 exact=69288a72d8b44ef7933232724b3133e9fbc6501526b7e0606cd928c4f2a40a54 chunks=4031 logical=4031 envelope=115
+=== RUN   TestLRGitPathNativePrices/curl/curl-1-ordinary
+    lrgit_test.go:70: LRGIT native=curl-1-ordinary raw=6048164 exact=3e09cb50a82146bafa97241361986449f8552c860c436ccea1d68d8c0c22f0b2 chunks=6619 logical=6615 envelope=326
+=== RUN   TestLRGitPathNativePrices/curl/curl-1-path-walk
+    lrgit_test.go:70: LRGIT native=curl-1-path-walk raw=6013409 exact=bfa914e60c0d5a735ad82b5f47104d12e127691bb896f42c6b9c24a68d370191 chunks=6612 logical=6608 envelope=326
+=== RUN   TestLRGitPathNativePrices/curl/curl-2-ordinary
+    lrgit_test.go:70: LRGIT native=curl-2-ordinary raw=6796323 exact=dcee0154942d9fd5f154699ec006e6bcd6113cbbe25a60232ee4e74b2612d3c4 chunks=9559 logical=9553 envelope=396
+=== RUN   TestLRGitPathNativePrices/curl/curl-2-path-walk
+    lrgit_test.go:70: LRGIT native=curl-2-path-walk raw=6730961 exact=06da4dd2de321d0f1785f6e62967da9a5109679d7bb8d5f1a4cc1f4a2641459a chunks=9553 logical=9547 envelope=396
+=== NAME  TestLRGitPathNativePrices/curl
+    lrgit_test.go:91: LRGIT family=curl keep=1 arm=ordinary cas=8522682 root=396 total=8523078 unique=9559
+    lrgit_test.go:91: LRGIT family=curl keep=1 arm=path-walk cas=8456626 root=396 total=8457022 unique=9553
+    lrgit_test.go:91: LRGIT family=curl keep=2 arm=ordinary cas=11903145 root=722 total=11903867 unique=11830
+    lrgit_test.go:91: LRGIT family=curl keep=2 arm=path-walk cas=11807515 root=722 total=11808237 unique=11807
+    lrgit_test.go:91: LRGIT family=curl keep=3 arm=ordinary cas=15136761 root=837 total=15137598 unique=13595
+    lrgit_test.go:91: LRGIT family=curl keep=3 arm=path-walk cas=15020023 root=837 total=15020860 unique=13529
+--- PASS: TestLRGitPathNativePrices (7.04s)
+    --- PASS: TestLRGitPathNativePrices/curl (7.03s)
+        --- PASS: TestLRGitPathNativePrices/curl/curl-0-ordinary (0.67s)
+        --- PASS: TestLRGitPathNativePrices/curl/curl-0-path-walk (0.58s)
+        --- PASS: TestLRGitPathNativePrices/curl/curl-1-ordinary (1.48s)
+        --- PASS: TestLRGitPathNativePrices/curl/curl-1-path-walk (0.94s)
+        --- PASS: TestLRGitPathNativePrices/curl/curl-2-ordinary (1.60s)
+        --- PASS: TestLRGitPathNativePrices/curl/curl-2-path-walk (1.75s)
+PASS
+ok  	zeros3	7.046s

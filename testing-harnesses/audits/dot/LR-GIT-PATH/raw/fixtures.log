@@ -1,0 +1,27 @@
+source curl curl-8_10_1 891f229358f2adb18f39d9aed73d4a6de75fd14dc1c9bcbddfe8b2796f9afab3
+LRGIT fixture=curl-0-ordinary objects=4026 bytes=4882221 sha256=8469ddc02643dbe2b61ae5d40135428278bb711f0c6e72c64a3be9b80992ab2a encode_wall=1.0559
+LRGIT fixture=curl-0-path-walk objects=4026 bytes=4882219 sha256=69288a72d8b44ef7933232724b3133e9fbc6501526b7e0606cd928c4f2a40a54 encode_wall=1.4861
+source curl curl-8_15_0 fce60dc771129b50010a91efc575657550a83ce6b81eb4a77c4ebd0af44582c3
+LRGIT fixture=curl-1-ordinary objects=6624 bytes=6048164 sha256=3e09cb50a82146bafa97241361986449f8552c860c436ccea1d68d8c0c22f0b2 encode_wall=1.4208
+LRGIT fixture=curl-1-path-walk objects=6624 bytes=6013409 sha256=bfa914e60c0d5a735ad82b5f47104d12e127691bb896f42c6b9c24a68d370191 encode_wall=1.5397
+source curl curl-8_17_0 56efa60f3b46f3aac3698ae359bf57fd4cd57df5972650c1d304584f34f36310
+LRGIT fixture=curl-2-ordinary objects=9576 bytes=6796323 sha256=dcee0154942d9fd5f154699ec006e6bcd6113cbbe25a60232ee4e74b2612d3c4 encode_wall=2.2855
+LRGIT fixture=curl-2-path-walk objects=9576 bytes=6730961 sha256=06da4dd2de321d0f1785f6e62967da9a5109679d7bb8d5f1a4cc1f4a2641459a encode_wall=1.8487
+source nginx release-1.26.3 44f02d3567506623bf8d2032ddbc32671e4e4f830f1a4f5ad26a2cc92b1e2017
+LRGIT fixture=nginx-0-ordinary objects=554 bytes=1320512 sha256=032f9030c2a5c7c44a1252159aa23701da0590f9cde5f99a4b4cf344eb3a57fb encode_wall=0.4126
+LRGIT fixture=nginx-0-path-walk objects=554 bytes=1320512 sha256=cfa65b31577a47b8c090908364728f10a543d9654ab3b981b0f512ff25232bd0 encode_wall=0.4074
+source nginx release-1.28.0 0eada60cd74e19eda887d822c8f6f2e22b18e4babbe0b2856b9210bb7067e1b4
+LRGIT fixture=nginx-1-ordinary objects=665 bytes=1368155 sha256=f07829c5da797b9744ef6fc0763141154276b880f55b5cbe9c85e6b3cf3bb143 encode_wall=0.4886
+LRGIT fixture=nginx-1-path-walk objects=665 bytes=1366297 sha256=b823879750cc24e4e493809772f6090c0c78295a3c391c59a0f50e62d4ee4acf encode_wall=0.4489
+source nginx release-1.29.4 b9caf1f5f603cef278ecec41e5f83bc577985ac3638ed1cd5dd9acfd88b4882a
+LRGIT fixture=nginx-2-ordinary objects=798 bytes=1412735 sha256=d5e795682f33608b1aa08bea770f2c4a031d4839c2cd65ec1105e8c3b94aeb06 encode_wall=0.8117
+LRGIT fixture=nginx-2-path-walk objects=798 bytes=1408029 sha256=79d24e24445bcb6e15c1ed1d8188e213e6da9f82e802b399adb5874a1095fae5 encode_wall=0.4982
+source jq jq-1.6 46304eb554bbd8a3a7d050ffe052f9468fb307b015c289994da979cfc7b3b05b
+LRGIT fixture=jq-0-ordinary objects=203 bytes=349467 sha256=d9b6d4689e98cc7d87d7e85d70a35d7cb9f1641ba2675056d055fdb2ba84c6ef encode_wall=0.0696
+LRGIT fixture=jq-0-path-walk objects=203 bytes=349467 sha256=fd9addf1670e2e427c19991267f55f0451e06846d1512068d680f0bd3e0c1d1e encode_wall=0.0696
+source jq jq-1.7 8c2d637406dd82f2e6c8a1243b40d73a45a77dc3f801dd3ca834f476b3108591
+LRGIT fixture=jq-1-ordinary objects=432 bytes=1299531 sha256=dd3677c52a50d106defa53cf02169f212f12c69775ec8a92ebf9b7acdf40ab0f encode_wall=0.2144
+LRGIT fixture=jq-1-path-walk objects=432 bytes=1299410 sha256=c9107912837f63b507a4c76e3c2b4d651e40527d6e8f246b27a0affdb602ed4f encode_wall=0.2029
+source jq jq-1.8.1 acad3794305465136f9c21cd69f4796c3e9505a4953c39986d04f0459a4aa039
+LRGIT fixture=jq-2-ordinary objects=632 bytes=1430783 sha256=108af03d982f0615ea48ca3fca2f230450ffbbf306087e36afc2a6bbe2396623 encode_wall=0.4883
+LRGIT fixture=jq-2-path-walk objects=632 bytes=1429886 sha256=61f3f90db8ffad67d8f01206fde660d17e434454dc3a48802d32390318c3afb4 encode_wall=0.2521

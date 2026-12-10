@@ -1,0 +1,31 @@
+=== RUN   TestLRGitPathNativePrices
+=== RUN   TestLRGitPathNativePrices/nginx
+=== RUN   TestLRGitPathNativePrices/nginx/nginx-0-ordinary
+    lrgit_test.go:70: LRGIT native=nginx-0-ordinary raw=1320512 exact=032f9030c2a5c7c44a1252159aa23701da0590f9cde5f99a4b4cf344eb3a57fb chunks=557 logical=557 envelope=114
+=== RUN   TestLRGitPathNativePrices/nginx/nginx-0-path-walk
+    lrgit_test.go:70: LRGIT native=nginx-0-path-walk raw=1320512 exact=cfa65b31577a47b8c090908364728f10a543d9654ab3b981b0f512ff25232bd0 chunks=557 logical=557 envelope=114
+=== RUN   TestLRGitPathNativePrices/nginx/nginx-1-ordinary
+    lrgit_test.go:70: LRGIT native=nginx-1-ordinary raw=1368155 exact=f07829c5da797b9744ef6fc0763141154276b880f55b5cbe9c85e6b3cf3bb143 chunks=668 logical=668 envelope=114
+=== RUN   TestLRGitPathNativePrices/nginx/nginx-1-path-walk
+    lrgit_test.go:70: LRGIT native=nginx-1-path-walk raw=1366297 exact=b823879750cc24e4e493809772f6090c0c78295a3c391c59a0f50e62d4ee4acf chunks=668 logical=668 envelope=114
+=== RUN   TestLRGitPathNativePrices/nginx/nginx-2-ordinary
+    lrgit_test.go:70: LRGIT native=nginx-2-ordinary raw=1412735 exact=d5e795682f33608b1aa08bea770f2c4a031d4839c2cd65ec1105e8c3b94aeb06 chunks=801 logical=801 envelope=114
+=== RUN   TestLRGitPathNativePrices/nginx/nginx-2-path-walk
+    lrgit_test.go:70: LRGIT native=nginx-2-path-walk raw=1408029 exact=79d24e24445bcb6e15c1ed1d8188e213e6da9f82e802b399adb5874a1095fae5 chunks=802 logical=802 envelope=114
+=== NAME  TestLRGitPathNativePrices/nginx
+    lrgit_test.go:91: LRGIT family=nginx keep=1 arm=ordinary cas=1558957 root=114 total=1559071 unique=801
+    lrgit_test.go:91: LRGIT family=nginx keep=1 arm=path-walk cas=1554412 root=114 total=1554526 unique=802
+    lrgit_test.go:91: LRGIT family=nginx keep=2 arm=ordinary cas=2299007 root=228 total=2299235 unique=931
+    lrgit_test.go:91: LRGIT family=nginx keep=2 arm=path-walk cas=2282009 root=228 total=2282237 unique=923
+    lrgit_test.go:91: LRGIT family=nginx keep=3 arm=ordinary cas=2918291 root=342 total=2918633 unique=1041
+    lrgit_test.go:91: LRGIT family=nginx keep=3 arm=path-walk cas=2901223 root=342 total=2901565 unique=1033
+--- PASS: TestLRGitPathNativePrices (1.31s)
+    --- PASS: TestLRGitPathNativePrices/nginx (1.31s)
+        --- PASS: TestLRGitPathNativePrices/nginx/nginx-0-ordinary (0.15s)
+        --- PASS: TestLRGitPathNativePrices/nginx/nginx-0-path-walk (0.13s)
+        --- PASS: TestLRGitPathNativePrices/nginx/nginx-1-ordinary (0.57s)
+        --- PASS: TestLRGitPathNativePrices/nginx/nginx-1-path-walk (0.17s)
+        --- PASS: TestLRGitPathNativePrices/nginx/nginx-2-ordinary (0.16s)
+        --- PASS: TestLRGitPathNativePrices/nginx/nginx-2-path-walk (0.15s)
+PASS
+ok  	zeros3	1.320s

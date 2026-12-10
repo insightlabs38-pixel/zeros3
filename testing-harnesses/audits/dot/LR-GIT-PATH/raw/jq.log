@@ -1,0 +1,31 @@
+=== RUN   TestLRGitPathNativePrices
+=== RUN   TestLRGitPathNativePrices/jq
+=== RUN   TestLRGitPathNativePrices/jq/jq-0-ordinary
+    lrgit_test.go:70: LRGIT native=jq-0-ordinary raw=349467 exact=d9b6d4689e98cc7d87d7e85d70a35d7cb9f1641ba2675056d055fdb2ba84c6ef chunks=206 logical=206 envelope=114
+=== RUN   TestLRGitPathNativePrices/jq/jq-0-path-walk
+    lrgit_test.go:70: LRGIT native=jq-0-path-walk raw=349467 exact=fd9addf1670e2e427c19991267f55f0451e06846d1512068d680f0bd3e0c1d1e chunks=206 logical=206 envelope=114
+=== RUN   TestLRGitPathNativePrices/jq/jq-1-ordinary
+    lrgit_test.go:70: LRGIT native=jq-1-ordinary raw=1299531 exact=dd3677c52a50d106defa53cf02169f212f12c69775ec8a92ebf9b7acdf40ab0f chunks=443 logical=434 envelope=500
+=== RUN   TestLRGitPathNativePrices/jq/jq-1-path-walk
+    lrgit_test.go:70: LRGIT native=jq-1-path-walk raw=1299410 exact=c9107912837f63b507a4c76e3c2b4d651e40527d6e8f246b27a0affdb602ed4f chunks=443 logical=434 envelope=500
+=== RUN   TestLRGitPathNativePrices/jq/jq-2-ordinary
+    lrgit_test.go:70: LRGIT native=jq-2-ordinary raw=1430783 exact=108af03d982f0615ea48ca3fca2f230450ffbbf306087e36afc2a6bbe2396623 chunks=643 logical=634 envelope=500
+=== RUN   TestLRGitPathNativePrices/jq/jq-2-path-walk
+    lrgit_test.go:70: LRGIT native=jq-2-path-walk raw=1429886 exact=61f3f90db8ffad67d8f01206fde660d17e434454dc3a48802d32390318c3afb4 chunks=643 logical=634 envelope=500
+=== NAME  TestLRGitPathNativePrices/jq
+    lrgit_test.go:91: LRGIT family=jq keep=1 arm=ordinary cas=1545015 root=500 total=1545515 unique=643
+    lrgit_test.go:91: LRGIT family=jq keep=1 arm=path-walk cas=1544140 root=500 total=1544640 unique=643
+    lrgit_test.go:91: LRGIT family=jq keep=2 arm=ordinary cas=1939466 root=1000 total=1940466 unique=716
+    lrgit_test.go:91: LRGIT family=jq keep=2 arm=path-walk cas=1938036 root=1000 total=1939036 unique=716
+    lrgit_test.go:91: LRGIT family=jq keep=3 arm=ordinary cas=2223754 root=1114 total=2224868 unique=775
+    lrgit_test.go:91: LRGIT family=jq keep=3 arm=path-walk cas=2222203 root=1114 total=2223317 unique=774
+--- PASS: TestLRGitPathNativePrices (0.99s)
+    --- PASS: TestLRGitPathNativePrices/jq (0.99s)
+        --- PASS: TestLRGitPathNativePrices/jq/jq-0-ordinary (0.05s)
+        --- PASS: TestLRGitPathNativePrices/jq/jq-0-path-walk (0.04s)
+        --- PASS: TestLRGitPathNativePrices/jq/jq-1-ordinary (0.49s)
+        --- PASS: TestLRGitPathNativePrices/jq/jq-1-path-walk (0.15s)
+        --- PASS: TestLRGitPathNativePrices/jq/jq-2-ordinary (0.13s)
+        --- PASS: TestLRGitPathNativePrices/jq/jq-2-path-walk (0.13s)
+PASS
+ok  	zeros3	0.998s
