@@ -95,58 +95,58 @@ import (
 //        1    Package overview, imports, constants, and shared utilities
 //      618    Content-defined chunking (CDC)
 //      895    Content-addressed chunk storage (CAS)
-//     2901    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
-//    11165    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
-//    14215    Small-object segments (inline manifests, store level 11)
-//    15714    Unified publication units: one-barrier commit groups, journal redo (DF56)
-//    16154    Manifests (immutable, JSON)
-//    17406    Visibility journal (append-only, checksummed)
-//    19682    Store: format, namespace, and object CRUD
-//    20502    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    26580    Version history/restore, history pruning, ListObjectsV2
-//    27204    SigV4 authentication (header and presigned-URL)
-//    28445    Request payload checksums and S3-shaped XML error/response types
-//    28914    HTTP routing and S3 operation handlers
-//    29772    Conditional operations (PUT/GET/HEAD preconditions)
-//    30984    CopyObject
-//    31270    Multipart upload
-//    32729    Stats and reachability scanning
-//    35731    Verify
-//    35947    Store locking and safe offline GC
-//    36278    Offline compaction (`zeros3 compact`)
-//    37900    Pack reclamation and repacking (`zeros3 repack`)
-//    39850    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    40310    Online maintenance: epochs, pins, live GC and repack (B4)
-//    43089    Optimization scheduling: dirty families, bounded slices (DF27)
-//    43601    Physical tiers: status and pack movement (`zeros3 tier`)
-//    44114    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    45325    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    48755    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    51278    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    52236    Delta sync client, credentials, and parallel transfer
-//    55520    Bulk logical-chunk transport (v2)
-//    56434    Recursive directory sync
-//    56739    Remote replication (`zeros3 replicate`)
-//    57850    Peer-assisted corruption repair (`zeros3 repair`)
-//    58552    Namespace (prefix/bucket) replication
-//    60582    Copy-on-write namespace fork (`zeros3 fork`)
-//    60790    Snapshots and restore
-//    62282    Structural diff and inspect (introspection)
-//    64775    Portable snapshot bundles (`zeros3 bundle`)
-//    66016    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    66888    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//    86141    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//    97516    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   104415    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   105501    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   106634    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   107810    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   108754    Verified decoded-window cache (B9)
-//   111040    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   112330    Windowed and estimated similarity deltas (extracted dcore)
-//   114411    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   122532    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   128804    CLI dispatch, HTTP server/startup, and main
+//     2943    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
+//    11207    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
+//    14257    Small-object segments (inline manifests, store level 11)
+//    15756    Unified publication units: one-barrier commit groups, journal redo (DF56)
+//    16196    Manifests (immutable, JSON)
+//    17448    Visibility journal (append-only, checksummed)
+//    19724    Store: format, namespace, and object CRUD
+//    20544    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+//    26622    Version history/restore, history pruning, ListObjectsV2
+//    27246    SigV4 authentication (header and presigned-URL)
+//    28487    Request payload checksums and S3-shaped XML error/response types
+//    28956    HTTP routing and S3 operation handlers
+//    29814    Conditional operations (PUT/GET/HEAD preconditions)
+//    31026    CopyObject
+//    31312    Multipart upload
+//    32771    Stats and reachability scanning
+//    35773    Verify
+//    35989    Store locking and safe offline GC
+//    36320    Offline compaction (`zeros3 compact`)
+//    37946    Pack reclamation and repacking (`zeros3 repack`)
+//    39896    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    40356    Online maintenance: epochs, pins, live GC and repack (B4)
+//    43135    Optimization scheduling: dirty families, bounded slices (DF27)
+//    43647    Physical tiers: status and pack movement (`zeros3 tier`)
+//    44160    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    45371    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    48801    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    51324    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    52282    Delta sync client, credentials, and parallel transfer
+//    55566    Bulk logical-chunk transport (v2)
+//    56480    Recursive directory sync
+//    56785    Remote replication (`zeros3 replicate`)
+//    57896    Peer-assisted corruption repair (`zeros3 repair`)
+//    58598    Namespace (prefix/bucket) replication
+//    60628    Copy-on-write namespace fork (`zeros3 fork`)
+//    60836    Snapshots and restore
+//    62328    Structural diff and inspect (introspection)
+//    64821    Portable snapshot bundles (`zeros3 bundle`)
+//    66062    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    66934    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//    86187    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//    97562    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   104461    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   105547    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   106680    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   107856    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   108800    Verified decoded-window cache (B9)
+//   111086    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   112376    Windowed and estimated similarity deltas (extracted dcore)
+//   114457    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   122578    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   128850    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -2178,6 +2178,14 @@ type packSink struct {
 	// flushMin is the least new content for which Flush publishes the last
 	// partial pack; below it the chunks go loose.
 	flushMin int64
+	// stream is the declared length of the CDC stream ingestStream feeds the
+	// sink (0: not such a stream); offered counts the bytes offered to Put.
+	// Once no record is staged and what remains of the stream cannot reach
+	// flushMin, its new chunks go to tail, loose, directly: Flush would store
+	// them loose anyway, after writing them into a staging pack and reading
+	// them back.
+	stream, offered int64
+	tail            *casBatch
 }
 
 // packJob is one full pack finishing in the background (fsync, validation,
@@ -2204,6 +2212,8 @@ func (s *Store) newPackSink(size int64) *packSink {
 }
 
 func (p *packSink) Put(sum [32]byte, chunk []byte) error {
+	rest := p.stream - p.offered
+	p.offered += int64(len(chunk))
 	if _, ok := p.pending[sum]; ok {
 		return nil
 	}
@@ -2211,6 +2221,13 @@ func (p *packSink) Put(sum [32]byte, chunk []byte) error {
 		if _, ok := j.digests[sum]; ok {
 			return nil
 		}
+	}
+	if p.tail != nil || p.cur == nil && p.tailLoose(rest) {
+		if p.tail == nil {
+			p.tail = p.s.newCASBatch()
+		}
+		_, err := p.tail.add(sum, chunk)
+		return err
 	}
 	p.s.mpin(sum)
 	if _, err := p.s.casStat(sum); err == nil {
@@ -2220,7 +2237,11 @@ func (p *packSink) Put(sum [32]byte, chunk []byte) error {
 	}
 	p.s.chunkRevive(sum)
 	if p.cur == nil {
-		b, err := p.s.newPackBuilder(tierHot, p.comp, 1024)
+		records := 1024 // a full pack of average CDC chunks
+		if p.stream > 0 && rest < directPackTarget {
+			records = int(max(rest, 0)/cdcTargetChunkSize) + 16
+		}
+		b, err := p.s.newPackBuilder(tierHot, p.comp, records)
 		if err != nil {
 			return err
 		}
@@ -2232,6 +2253,15 @@ func (p *packSink) Put(sum [32]byte, chunk []byte) error {
 		return p.publish()
 	}
 	return nil
+}
+
+// tailLoose reports whether the rest bytes still to come of the declared
+// stream are certain to go loose at Flush: at most rest bytes of new chunks,
+// all but the last at least cdcMinChunkSize long, whose LogicalBytes (record
+// headers included) stay below flushMin.
+func (p *packSink) tailLoose(rest int64) bool {
+	return p.stream > 0 && !p.hold && rest >= 0 &&
+		rest+(rest/cdcMinChunkSize+1)*packRecordHeaderSize < p.flushMin
 }
 
 // publish hands the current pack to a background job that makes it durable
@@ -2303,6 +2333,12 @@ func (p *packSink) waitJobs() (err error) {
 }
 
 func (p *packSink) Flush() error {
+	if p.tail != nil {
+		if err := p.tail.Flush(); err != nil {
+			p.waitJobs()
+			return err
+		}
+	}
 	b := p.cur
 	if b == nil {
 		return p.waitJobs()
@@ -2344,6 +2380,10 @@ func (p *packSink) Flush() error {
 // a pack is ordinary unreachable CAS content, like one published before a
 // later failure.
 func (p *packSink) Abort() {
+	if p.tail != nil {
+		p.tail.Abort()
+		p.tail = nil
+	}
 	if p.cur != nil {
 		p.cur.Abort()
 		p.cur = nil
@@ -2390,6 +2430,7 @@ func (s *Store) ingestStream(r io.Reader, withMD5 bool, opt ingestOptions) (inge
 	case s.packFor(opt):
 		pack := s.newPackSink(opt.size)
 		pack.hold = opt.expected != nil
+		pack.stream = opt.size
 		sink = pack
 	default:
 		sink = looseSink{s.newCASBatch()}
@@ -2766,6 +2807,7 @@ func (s *Store) ingestPipelined(r io.Reader, withMD5 bool, opt ingestOptions) (i
 	if s.packFor(opt) {
 		pack := s.newPackSink(opt.size)
 		pack.hold = opt.expected != nil
+		pack.stream = opt.size
 		sink = pack
 	} else {
 		sink = looseSink{s.newCASBatch()}
@@ -36771,14 +36813,17 @@ func (s *Store) readLoose(sum [32]byte) ([]byte, error) {
 // consumers that run beside the request goroutine: one writes it to the file,
 // the other feeds the body SHA-256 (the pack's identity). Both see the buffers
 // in order and the buffer is reused when both are done, so the SHA-256 and the
-// write syscalls cost the producer nothing. Errors are sticky and reported by
-// Flush, exactly as bufio.Writer did. With one CPU, or when ablated, it
-// degrades to inline writes with the same bytes and the same hash.
+// write syscalls cost the producer nothing. A buffer is taken from the pool
+// only when none is free, so a writer holds the buffers its consumers lag by
+// (at most packWriteBufs), not packWriteBufs for every pack. Errors are sticky
+// and reported by Flush, exactly as bufio.Writer did. With one CPU, or when
+// ablated, it degrades to inline writes with the same bytes and the same hash.
 type packWriter struct {
 	f        *os.File
 	body     hash.Hash
 	cur      *packWBuf
 	async    bool
+	bufs     int // buffers taken from the pool, cur included
 	free     chan *packWBuf
 	wch, hch chan *packWBuf
 	wg       sync.WaitGroup // consumer goroutines
@@ -36812,7 +36857,7 @@ type packWBuf struct {
 var packWBufPool = sync.Pool{New: func() any { return &packWBuf{b: make([]byte, packWriteBufBytes)} }}
 
 func newPackWriter(f *os.File) *packWriter {
-	w := &packWriter{f: f, body: sha256.New(), async: runtime.GOMAXPROCS(0) > 1 && !ingestAblate.syncWrite}
+	w := &packWriter{f: f, body: sha256.New(), async: runtime.GOMAXPROCS(0) > 1 && !ingestAblate.syncWrite, bufs: 1}
 	w.cur = packWBufPool.Get().(*packWBuf)
 	if !w.async {
 		return w
@@ -36820,9 +36865,6 @@ func newPackWriter(f *os.File) *packWriter {
 	w.free = make(chan *packWBuf, packWriteBufs)
 	w.wch = make(chan *packWBuf, packWriteBufs)
 	w.hch = make(chan *packWBuf, packWriteBufs)
-	for range packWriteBufs - 1 {
-		w.free <- packWBufPool.Get().(*packWBuf)
-	}
 	w.syncCh = make(chan struct{}, 1)
 	w.wg.Add(2)
 	w.syncExit.Add(1)
@@ -36904,7 +36946,16 @@ func (w *packWriter) submit() {
 	w.pend.Add(1)
 	w.wch <- b
 	w.hch <- b
-	w.cur = <-w.free
+	select {
+	case w.cur = <-w.free:
+	default:
+		if w.bufs < packWriteBufs {
+			w.cur = packWBufPool.Get().(*packWBuf)
+			w.bufs++
+		} else {
+			w.cur = <-w.free
+		}
+	}
 }
 
 func (w *packWriter) Write(p []byte) (int, error) {
@@ -37660,12 +37711,26 @@ func (s *Store) publishPackExact(t tier, staged string, entries []packEntry, bod
 // already verified the sealed body and all expected records.
 func (s *Store) publishCheckedPack(t tier, staged string, entries []packEntry, info packInfo, proof os.FileInfo) (packInfo, error) {
 	fireTestHook(hookPackValidated)
+	// One pass finds the store format version and the features the records
+	// need; the features are then recorded in a fixed order.
 	need := storeFormatVersionPacked
+	var v2, native, bigDict, blocked, preset bool
 	for _, e := range entries {
-		if e.codec != packCodecRaw {
-			need = storeFormatVersionCompressed
-			break
+		v2 = v2 || e.v2
+		switch e.codec {
+		case packCodecRaw:
+			continue
+		case packCodecNative:
+			native = true
+		case packCodecNativeDict:
+			native = true
+			bigDict = bigDict || e.logical > packDictMaxBytes+uint32(len(nativeDictCopyMagic))
+		case packCodecBlocked:
+			blocked = true
+		case packCodecPreset, packCodecPresetDict:
+			preset = true
 		}
+		need = storeFormatVersionCompressed
 	}
 	if t != tierHot {
 		need = max(need, storeFormatVersionTiers)
@@ -37674,36 +37739,16 @@ func (s *Store) publishCheckedPack(t tier, staged string, entries []packEntry, i
 		os.Remove(staged)
 		return info, fmt.Errorf("upgrading store format: %w", err)
 	}
-	if slices.ContainsFunc(entries, func(e packEntry) bool { return e.v2 }) {
-		if err := s.ensureFeature(packHeaderV2Feature); err != nil {
-			os.Remove(staged)
-			return info, fmt.Errorf("recording store feature %s: %w", packHeaderV2Feature, err)
+	for _, f := range []struct {
+		on   bool
+		name string
+	}{{v2, packHeaderV2Feature}, {native, packNativeFeature}, {bigDict, nativeDictFeature}, {blocked, packBlockedFeature}, {preset, packPresetFeature}} {
+		if !f.on {
+			continue
 		}
-	}
-	if slices.ContainsFunc(entries, func(e packEntry) bool { return e.codec == packCodecNative || e.codec == packCodecNativeDict }) {
-		if err := s.ensureFeature(packNativeFeature); err != nil {
+		if err := s.ensureFeature(f.name); err != nil {
 			os.Remove(staged)
-			return info, fmt.Errorf("recording store feature %s: %w", packNativeFeature, err)
-		}
-	}
-	if slices.ContainsFunc(entries, func(e packEntry) bool {
-		return e.codec == packCodecNativeDict && e.logical > packDictMaxBytes+uint32(len(nativeDictCopyMagic))
-	}) {
-		if err := s.ensureFeature(nativeDictFeature); err != nil {
-			os.Remove(staged)
-			return info, fmt.Errorf("recording store feature %s: %w", nativeDictFeature, err)
-		}
-	}
-	if slices.ContainsFunc(entries, func(e packEntry) bool { return e.codec == packCodecBlocked }) {
-		if err := s.ensureFeature(packBlockedFeature); err != nil {
-			os.Remove(staged)
-			return info, fmt.Errorf("recording store feature %s: %w", packBlockedFeature, err)
-		}
-	}
-	if slices.ContainsFunc(entries, func(e packEntry) bool { return e.codec == packCodecPreset || e.codec == packCodecPresetDict }) {
-		if err := s.ensureFeature(packPresetFeature); err != nil {
-			os.Remove(staged)
-			return info, fmt.Errorf("recording store feature %s: %w", packPresetFeature, err)
+			return info, fmt.Errorf("recording store feature %s: %w", f.name, err)
 		}
 	}
 
@@ -37735,15 +37780,16 @@ func (s *Store) publishCheckedPack(t tier, staged string, entries []packEntry, i
 		return info, fmt.Errorf("syncing packs dir: %w", err)
 	}
 	fireTestHook(hookPackAfterDirSync)
-	pub, pubEntries, err := loadPackFile(final)
-	if err != nil || len(pubEntries) != len(entries) {
-		return info, fmt.Errorf("published pack is not readable (%v)", err)
-	}
-	if proof != nil && (!sameSealedPack(final, proof) || !slices.Equal(pubEntries, entries)) {
+	// The renamed file is the staged file just verified (header, footer and
+	// every index row against entries, every record against its digest) and
+	// owned by this process since it was created, so its index is not read
+	// again: the locator takes the verified entries.
+	if proof != nil && !sameSealedPack(final, proof) {
 		return info, errors.New("published pack differs from the verified sealed replacement")
 	}
-	pub.tier = t
-	if err := s.addPack(pub, pubEntries); err != nil {
+	pub := info
+	pub.path, pub.tier = final, t
+	if err := s.addPack(pub, entries); err != nil {
 		return info, err
 	}
 	fireTestHook(hookPackPublished)
@@ -102757,7 +102803,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "69b33a4fc39cf78927640b758087524f234df64bbb3d93fadf8280702dd41453"
+const rgProducerSource = "ecdd220973d51314af654724ade2e54e639e30e1721c4c7f3fdd562e40257ee0"
 
 // END rgProducerSource
 

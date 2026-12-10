@@ -1,0 +1,53 @@
+package main
+
+import (
+	"fmt"
+	"os"
+	"runtime"
+	"testing"
+)
+
+// Q60-1 step probe: copy to the repo root as zeros3_q60probe_test.go, then
+// GOGC=5 go test -run TestQ60Steps -count=1 . (GC after each simulated crash point).
+func TestQ60Steps(t *testing.T) {
+	base, live := p3ChurnedStore(t, 800)
+	opt := repackOptions{Tier: "all", TargetBytes: 256 << 10, MaxLivePercent: 100, Compress: true}
+	cases := []struct {
+		point string
+		nth   int
+	}{{hookPackRecordWritten, 1}, {hookPackRecordWritten, stageWindowRecords + 20}, {hookPackBeforeSync, 1}, {hookPackValidated, 1}, {hookPackBeforePublish, 1}, {hookPackAfterRename, 1}, {hookPackPublished, 1}, {hookPackBeforeSync, 2}, {hookBeforePackDelete, 1}, {hookBeforePackDelete, 2}, {hookPackDeleted, 1}, {hookRepackDone, 1}}
+	gc := func(step string) {
+		fmt.Fprintf(os.Stderr, "STEP %s\n", step)
+		runtime.GC()
+		runtime.GC()
+	}
+	for _, w := range []string{"1", "4"} {
+		for _, c := range cases {
+			t.Setenv("ZEROS3_MAINT_WORKERS", w)
+			dir := t.TempDir()
+			copyTree(t, base, dir)
+			calls := 0
+			testHook = func(p string) {
+				if p == c.point {
+					calls++
+					if calls == c.nth {
+						panic(simulatedCrash{point: p})
+					}
+				}
+			}
+			name := fmt.Sprintf("w%s %s#%d", w, c.point, c.nth)
+			gc(name + " pre")
+			runExpectingSimulatedCrash(t, func() { _, _ = repackStore(dir, opt) })
+			testHook = nil
+			gc(name + " crashed")
+			requireP3Live(t, dir, live, "after the crash")
+			gc(name + " verified")
+			if _, err := repackStore(dir, opt); err != nil {
+				t.Fatalf("rerun: %v", err)
+			}
+			gc(name + " rerun")
+			requireP3Live(t, dir, live, "after the rerun")
+			gc(name + " reverified")
+		}
+	}
+}

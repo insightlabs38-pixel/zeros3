@@ -1,0 +1,46 @@
+A BenchmarkDF65Large/66MiB-4         	       4	 128153426 ns/op	 540.02 MB/s	 377290000 cpu-ns/op	         1.002 rbytes/B	         1.031 wbytes/B	       298.2 writes/op	 7522284 B/op	    8766 allocs/op
+A BenchmarkDF65Large/70MiB-4         	       4	 162342631 ns/op	 452.13 MB/s	 438586250 cpu-ns/op	         1.002 rbytes/B	         1.086 wbytes/B	       381.0 writes/op	12267704 B/op	   12917 allocs/op
+A BenchmarkDF65Large/74MiB-4         	       4	 135962439 ns/op	 570.71 MB/s	 412995250 cpu-ns/op	         1.002 rbytes/B	         1.001 wbytes/B	       299.2 writes/op	 5972584 B/op	    7506 allocs/op
+A BenchmarkDF65Large/134MiB-4        	       4	 269266885 ns/op	 521.82 MB/s	 784046250 cpu-ns/op	         1.002 rbytes/B	         1.046 wbytes/B	       638.2 writes/op	14185846 B/op	   19087 allocs/op
+A BenchmarkDF65Abort-4               	       4	 331559731 ns/op	1009063500 cpu-ns/op	         2.000 packs/op	 8455780 B/op	   18939 allocs/op
+E BenchmarkDF65Large/66MiB-4         	       4	 124892071 ns/op	 554.13 MB/s	 374556750 cpu-ns/op	         0.9712 rbytes/B	         1.001 wbytes/B	       290.0 writes/op	 4423092 B/op	    8542 allocs/op
+E BenchmarkDF65Large/70MiB-4         	       4	 153835958 ns/op	 477.13 MB/s	 427526000 cpu-ns/op	         0.9158 rbytes/B	         1.001 wbytes/B	       356.5 writes/op	 4876956 B/op	   12368 allocs/op
+E BenchmarkDF65Large/74MiB-4         	       4	 138094277 ns/op	 561.90 MB/s	 417775250 cpu-ns/op	         1.001 rbytes/B	         1.001 wbytes/B	       299.2 writes/op	 5519702 B/op	    7460 allocs/op
+E BenchmarkDF65Large/134MiB-4        	       4	 265863342 ns/op	 528.50 MB/s	 785468750 cpu-ns/op	         0.9562 rbytes/B	         1.001 wbytes/B	       613.8 writes/op	 7137948 B/op	   18529 allocs/op
+E BenchmarkDF65Abort-4               	       4	 330763738 ns/op	 999618500 cpu-ns/op	         2.000 packs/op	 7774784 B/op	   18896 allocs/op
+A2 BenchmarkDF65Large/66MiB-4         	       4	 132877083 ns/op	 520.83 MB/s	 392443250 cpu-ns/op	         1.002 rbytes/B	         1.031 wbytes/B	       298.2 writes/op	 7577844 B/op	    8757 allocs/op
+A2 BenchmarkDF65Large/70MiB-4         	       4	 176364558 ns/op	 416.19 MB/s	 469080750 cpu-ns/op	         1.002 rbytes/B	         1.086 wbytes/B	       381.0 writes/op	12483900 B/op	   12912 allocs/op
+A2 BenchmarkDF65Large/74MiB-4         	       4	 140554642 ns/op	 552.06 MB/s	 431970000 cpu-ns/op	         1.002 rbytes/B	         1.001 wbytes/B	       299.2 writes/op	 5970564 B/op	    7490 allocs/op
+A2 BenchmarkDF65Large/134MiB-4        	       4	 294045280 ns/op	 477.85 MB/s	 829358750 cpu-ns/op	         1.002 rbytes/B	         1.046 wbytes/B	       638.2 writes/op	14070512 B/op	   19084 allocs/op
+A2 BenchmarkDF65Abort-4               	       4	 351751134 ns/op	1029937250 cpu-ns/op	         2.000 packs/op	 8471032 B/op	   18937 allocs/op
+A BenchmarkDF65Large/66MiB-4         	       4	 133866239 ns/op	 516.98 MB/s	 396215250 cpu-ns/op	         1.002 rbytes/B	         1.031 wbytes/B	       298.2 writes/op	 7581648 B/op	    8765 allocs/op
+A BenchmarkDF65Large/70MiB-4         	       4	 178301708 ns/op	 411.66 MB/s	 455404500 cpu-ns/op	         1.002 rbytes/B	         1.086 wbytes/B	       381.0 writes/op	12263188 B/op	   12912 allocs/op
+A BenchmarkDF65Large/74MiB-4         	       4	 134810260 ns/op	 575.58 MB/s	 418026500 cpu-ns/op	         1.002 rbytes/B	         1.001 wbytes/B	       299.2 writes/op	 5973048 B/op	    7502 allocs/op
+A BenchmarkDF65Large/134MiB-4        	       4	 346369958 ns/op	 405.66 MB/s	 904763000 cpu-ns/op	         1.002 rbytes/B	         1.046 wbytes/B	       638.2 writes/op	14014376 B/op	   19082 allocs/op
+A BenchmarkDF65Abort-4               	       4	 354318330 ns/op	1061955250 cpu-ns/op	         2.000 packs/op	 8217948 B/op	   18936 allocs/op
+E BenchmarkDF65Large/66MiB-4         	       4	 137648052 ns/op	 502.78 MB/s	 417488250 cpu-ns/op	         0.9712 rbytes/B	         1.001 wbytes/B	       290.0 writes/op	 4608718 B/op	    8536 allocs/op
+E BenchmarkDF65Large/70MiB-4         	       4	 174358072 ns/op	 420.97 MB/s	 452809250 cpu-ns/op	         0.9158 rbytes/B	         1.001 wbytes/B	       356.5 writes/op	 4874072 B/op	   12364 allocs/op
+E BenchmarkDF65Large/74MiB-4         	       4	 135152474 ns/op	 574.13 MB/s	 413634750 cpu-ns/op	         1.001 rbytes/B	         1.001 wbytes/B	       299.2 writes/op	 5782240 B/op	    7464 allocs/op
+E BenchmarkDF65Large/134MiB-4        	       4	 304549294 ns/op	 461.37 MB/s	 832378250 cpu-ns/op	         0.9562 rbytes/B	         1.001 wbytes/B	       613.8 writes/op	 6960022 B/op	   18528 allocs/op
+E BenchmarkDF65Abort-4               	       4	 332355574 ns/op	 997441750 cpu-ns/op	         2.000 packs/op	 7888974 B/op	   18898 allocs/op
+A2 BenchmarkDF65Large/66MiB-4         	       4	 142421266 ns/op	 485.92 MB/s	 407407000 cpu-ns/op	         1.002 rbytes/B	         1.031 wbytes/B	       298.2 writes/op	 7648224 B/op	    8764 allocs/op
+A2 BenchmarkDF65Large/70MiB-4         	       4	 209724376 ns/op	 349.98 MB/s	 490308750 cpu-ns/op	         1.002 rbytes/B	         1.086 wbytes/B	       381.0 writes/op	12352208 B/op	   12914 allocs/op
+A2 BenchmarkDF65Large/74MiB-4         	       4	 133467990 ns/op	 581.37 MB/s	 413146750 cpu-ns/op	         1.002 rbytes/B	         1.001 wbytes/B	       299.2 writes/op	 5972784 B/op	    7501 allocs/op
+A2 BenchmarkDF65Large/134MiB-4        	       4	 309038158 ns/op	 454.67 MB/s	 828093000 cpu-ns/op	         1.002 rbytes/B	         1.046 wbytes/B	       638.2 writes/op	14185558 B/op	   19085 allocs/op
+A2 BenchmarkDF65Abort-4               	       4	 338593624 ns/op	1013787250 cpu-ns/op	         2.000 packs/op	 8332094 B/op	   18936 allocs/op
+A BenchmarkDF65Large/66MiB-4         	       4	 140347050 ns/op	 493.11 MB/s	 402442250 cpu-ns/op	         1.002 rbytes/B	         1.031 wbytes/B	       298.2 writes/op	 7581824 B/op	    8770 allocs/op
+A BenchmarkDF65Large/70MiB-4         	       4	 207948385 ns/op	 352.97 MB/s	 485546750 cpu-ns/op	         1.002 rbytes/B	         1.086 wbytes/B	       381.0 writes/op	12262948 B/op	   12909 allocs/op
+A BenchmarkDF65Large/74MiB-4         	       4	 132876489 ns/op	 583.96 MB/s	 408317000 cpu-ns/op	         1.002 rbytes/B	         1.001 wbytes/B	       299.2 writes/op	 5972548 B/op	    7503 allocs/op
+A BenchmarkDF65Large/134MiB-4        	       4	 294407624 ns/op	 477.26 MB/s	 817963000 cpu-ns/op	         1.002 rbytes/B	         1.046 wbytes/B	       638.2 writes/op	14070510 B/op	   19083 allocs/op
+A BenchmarkDF65Abort-4               	       4	 337422200 ns/op	1017103250 cpu-ns/op	         2.000 packs/op	 8216812 B/op	   18936 allocs/op
+E BenchmarkDF65Large/66MiB-4         	       4	 128781817 ns/op	 537.39 MB/s	 390522750 cpu-ns/op	         0.9712 rbytes/B	         1.001 wbytes/B	       290.0 writes/op	 4423324 B/op	    8543 allocs/op
+E BenchmarkDF65Large/70MiB-4         	       4	 153751572 ns/op	 477.40 MB/s	 431908500 cpu-ns/op	         0.9158 rbytes/B	         1.001 wbytes/B	       356.5 writes/op	 4978796 B/op	   12362 allocs/op
+E BenchmarkDF65Large/74MiB-4         	       4	 133875062 ns/op	 579.60 MB/s	 411451250 cpu-ns/op	         1.001 rbytes/B	         1.001 wbytes/B	       299.2 writes/op	 5330772 B/op	    7457 allocs/op
+E BenchmarkDF65Large/134MiB-4        	       4	 306574490 ns/op	 458.32 MB/s	 847379500 cpu-ns/op	         0.9562 rbytes/B	         1.001 wbytes/B	       613.8 writes/op	 6515270 B/op	   18522 allocs/op
+E BenchmarkDF65Abort-4               	       4	 333528522 ns/op	 999892250 cpu-ns/op	         2.000 packs/op	 7709562 B/op	   18898 allocs/op
+A2 BenchmarkDF65Large/66MiB-4         	       4	 129044889 ns/op	 536.29 MB/s	 383215750 cpu-ns/op	         1.002 rbytes/B	         1.031 wbytes/B	       298.2 writes/op	 7526700 B/op	    8768 allocs/op
+A2 BenchmarkDF65Large/70MiB-4         	       4	 173216556 ns/op	 423.75 MB/s	 447829000 cpu-ns/op	         1.002 rbytes/B	         1.086 wbytes/B	       381.0 writes/op	12304278 B/op	   12913 allocs/op
+A2 BenchmarkDF65Large/74MiB-4         	       4	 133591069 ns/op	 580.84 MB/s	 412692000 cpu-ns/op	         1.002 rbytes/B	         1.001 wbytes/B	       299.2 writes/op	 5972084 B/op	    7500 allocs/op
+A2 BenchmarkDF65Large/134MiB-4        	       4	 317590897 ns/op	 442.42 MB/s	 837614750 cpu-ns/op	         1.002 rbytes/B	         1.046 wbytes/B	       638.2 writes/op	14137198 B/op	   19084 allocs/op
+A2 BenchmarkDF65Abort-4               	       4	 328985907 ns/op	 998343250 cpu-ns/op	         2.000 packs/op	 8218938 B/op	   18940 allocs/op
+PANEL-DONE

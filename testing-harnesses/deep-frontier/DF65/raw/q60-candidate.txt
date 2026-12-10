@@ -1,0 +1,23 @@
+# Q60-1 at GOGC=5, alternating 8+8 runs (raw/q60/run.sh); base = 3089901d engine test binary, cand = e8b8ef33
+cand pass=3 fail=5
+base pass=2 fail=6
+# fault signatures over the 11 failing runs (10 runtime 'fatal error', 1 SIGSEGV in GC scanObject/getGCMask on base):
+      1 fatal error: found bad pointer in Go heap (incorrect use of unsafe or cgo?)
+      9 fatal error: found pointer to free object
+# per-run lines:
+base-1 bin=4ae865e2d42a env=[] GOGC=5 runs=1 pass=0 fail=1
+cand-1 bin=cf8293131a75 env=[] GOGC=5 runs=1 pass=0 fail=1
+base-2 bin=4ae865e2d42a env=[] GOGC=5 runs=1 pass=0 fail=1
+cand-2 bin=cf8293131a75 env=[] GOGC=5 runs=1 pass=1 fail=0
+base-3 bin=4ae865e2d42a env=[] GOGC=5 runs=1 pass=0 fail=1
+cand-3 bin=cf8293131a75 env=[] GOGC=5 runs=1 pass=0 fail=1
+base-4 bin=4ae865e2d42a env=[] GOGC=5 runs=1 pass=0 fail=1
+cand-4 bin=cf8293131a75 env=[] GOGC=5 runs=1 pass=0 fail=1
+base-5 bin=4ae865e2d42a env=[] GOGC=5 runs=1 pass=0 fail=1
+cand-5 bin=cf8293131a75 env=[] GOGC=5 runs=1 pass=1 fail=0
+base-6 bin=4ae865e2d42a env=[] GOGC=5 runs=1 pass=0 fail=1
+cand-6 bin=cf8293131a75 env=[] GOGC=5 runs=1 pass=0 fail=1
+base-7 bin=4ae865e2d42a env=[] GOGC=5 runs=1 pass=1 fail=0
+cand-7 bin=cf8293131a75 env=[] GOGC=5 runs=1 pass=1 fail=0
+base-8 bin=4ae865e2d42a env=[] GOGC=5 runs=1 pass=1 fail=0
+cand-8 bin=cf8293131a75 env=[] GOGC=5 runs=1 pass=0 fail=1

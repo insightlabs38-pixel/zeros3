@@ -1,0 +1,39 @@
+base (3089901d) GOGC=5 runs=6: 4 fail
+nogt bin=4e24c38edce7 env=[] GOGC=5 runs=12 pass=5 fail=7
+nommap-on bin=c71215d3ca1b env=[Q60_NOMMAP=1] GOGC=5 runs=12 pass=1 fail=11
+nommap-off bin=c71215d3ca1b env=[] GOGC=5 runs=6 pass=3 fail=3
+join-on bin=26a1727a310e env=[Q60_JOIN=1] GOGC=5 runs=12 pass=3 fail=9
+g1273 bin=c1407e85643d env=[] GOGC=5 runs=12 pass=2 fail=10
+probe repack pass=5 fail=0
+probe verify pass=5 fail=0
+probe2 pack-record-written 1 1 reps=6 pass=4 fail=0
+probe2 pack-before-sync 1 1 reps=6 pass=4 fail=0
+probe2 pack-validated 1 1 reps=6 pass=4 fail=0
+probe2 repack-done 1 1 reps=6 pass=4 fail=0
+probe2 before-pack-delete 1 1 reps=6 pass=4 fail=0
+probe2 pack-published 1 1 reps=6 pass=4 fail=0
+probe2 pack-record-written 1 4 reps=6 pass=2 fail=1
+probe2 pack-record-written 84 4 reps=6 pass=2 fail=1
+probe2 pack-before-sync 1 4 reps=6 pass=2 fail=1
+probe2 pack-before-sync 2 4 reps=6 pass=3 fail=0
+race 1 exit 0
+race 2 exit 0
+race 3 exit 0
+bis-nostagepar bin=75bdd36fe83c env=[Q60_NOSTAGEPAR=1] GOGC=5 runs=10 pass=4 fail=6
+bis-serialpf bin=75bdd36fe83c env=[Q60_SERIALPF=1] GOGC=5 runs=10 pass=4 fail=6
+pad bin=694087b82304 env=[] GOGC=5 runs=8 pass=3 fail=5
+clob bin=acb1f085b599 env=[GODEBUG=clobberfree=1] GOGC=5 runs=8 pass=2 fail=6
+noopt bin=70d7a8f94baa env=[] GOGC=5 runs=10 pass=6 fail=4
+noasync bin=acb1f085b599 env=[GODEBUG=asyncpreemptoff=1] GOGC=5 runs=10 pass=2 fail=8
+ckmark bin=3b2a420aab2d env=[GODEBUG=gccheckmark=1] GOGC=5 runs=6 pass=1 fail=5
+steps-race 1 exit 0
+steps-race 2 exit 2
+steps-race 3 exit 2
+steps-race 4 exit 2
+steps-race 5 exit 0
+steps-race 6 exit 2
+nogcpct bin=dc350a473f81 env=[Q60_NOGCPCT=1] GOGC=5 runs=12 pass=6 fail=6
+gcpct-ctl bin=dc350a473f81 env=[] GOGC=5 runs=6 pass=1 fail=5
+gmp1 bin=acb1f085b599 env=[GOMAXPROCS=1] GOGC=5 runs=8 pass=1 fail=7
+nothp bin=acb1f085b599 env=[GODEBUG=disablethp=1] GOGC=5 runs=8 pass=5 fail=3
+shrinkoff bin=acb1f085b599 env=[GODEBUG=gcshrinkstackoff=1] GOGC=5 runs=8 pass=5 fail=3
