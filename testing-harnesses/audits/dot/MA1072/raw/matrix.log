@@ -1,0 +1,146 @@
+=== RUN   TestMA1072AllRecipesExact
+--- PASS: TestMA1072AllRecipesExact (3.95s)
+=== RUN   TestMA1072AllRecipesExact
+--- PASS: TestMA1072AllRecipesExact (3.52s)
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA1072
+BenchmarkMA1072/git/q5/0-m0
+BenchmarkMA1072/git/q5/0-m0-2         	       2	  40274976 ns/op	   7.88 MB/s	56564548 B/op	     265 allocs/op
+BenchmarkMA1072/git/q5/0-m0-2         	       1	 370598896 ns/op	   0.86 MB/s	56564680 B/op	     266 allocs/op
+BenchmarkMA1072/git/q5/1-m1
+BenchmarkMA1072/git/q5/1-m1-2         	       3	  33719409 ns/op	   9.41 MB/s	56564312 B/op	     260 allocs/op
+BenchmarkMA1072/git/q5/1-m1-2         	       3	  27761468 ns/op	  11.43 MB/s	56564312 B/op	     260 allocs/op
+BenchmarkMA1072/git/q5/2-m2
+BenchmarkMA1072/git/q5/2-m2-2         	       4	  29046350 ns/op	  10.93 MB/s	56565058 B/op	     286 allocs/op
+BenchmarkMA1072/git/q5/2-m2-2         	       3	  35453894 ns/op	   8.95 MB/s	56565154 B/op	     287 allocs/op
+BenchmarkMA1072/git/q5/3-m3
+BenchmarkMA1072/git/q5/3-m3-2         	       2	  45779907 ns/op	   6.93 MB/s	56564932 B/op	     283 allocs/op
+BenchmarkMA1072/git/q5/3-m3-2         	       4	  26240052 ns/op	  12.10 MB/s	56564866 B/op	     282 allocs/op
+BenchmarkMA1072/git/q5/4-m0
+BenchmarkMA1072/git/q5/4-m0-2         	       3	  29210742 ns/op	  10.87 MB/s	56564504 B/op	     264 allocs/op
+BenchmarkMA1072/git/q5/4-m0-2         	       3	  31742776 ns/op	  10.00 MB/s	56564504 B/op	     264 allocs/op
+BenchmarkMA1072/git/q8/0-m0
+BenchmarkMA1072/git/q8/0-m0-2         	       1	 172613266 ns/op	   1.84 MB/s	118083232 B/op	    1150 allocs/op
+BenchmarkMA1072/git/q8/0-m0-2         	       1	 195234020 ns/op	   1.63 MB/s	118083496 B/op	    1152 allocs/op
+BenchmarkMA1072/git/q8/1-m1
+BenchmarkMA1072/git/q8/1-m1-2         	       1	 184250149 ns/op	   1.72 MB/s	118081816 B/op	    1117 allocs/op
+BenchmarkMA1072/git/q8/1-m1-2         	       1	 193416286 ns/op	   1.64 MB/s	118081816 B/op	    1117 allocs/op
+BenchmarkMA1072/git/q8/2-m2
+BenchmarkMA1072/git/q8/2-m2-2         	       1	 243188479 ns/op	   1.31 MB/s	118083288 B/op	    1149 allocs/op
+BenchmarkMA1072/git/q8/2-m2-2         	       1	 597136449 ns/op	   0.53 MB/s	118083288 B/op	    1149 allocs/op
+BenchmarkMA1072/git/q8/3-m3
+BenchmarkMA1072/git/q8/3-m3-2         	       1	 217568378 ns/op	   1.46 MB/s	118081608 B/op	    1114 allocs/op
+BenchmarkMA1072/git/q8/3-m3-2         	       1	 202582003 ns/op	   1.57 MB/s	118081608 B/op	    1114 allocs/op
+BenchmarkMA1072/git/q8/4-m0
+BenchmarkMA1072/git/q8/4-m0-2         	       1	 261590952 ns/op	   1.21 MB/s	118083496 B/op	    1152 allocs/op
+BenchmarkMA1072/git/q8/4-m0-2         	       1	 179957185 ns/op	   1.76 MB/s	118083496 B/op	    1152 allocs/op
+BenchmarkMA1072/git/q9/0-m0
+BenchmarkMA1072/git/q9/0-m0-2         	       2	  56596012 ns/op	   5.61 MB/s	63084852 B/op	     262 allocs/op
+BenchmarkMA1072/git/q9/0-m0-2         	       2	  44743684 ns/op	   7.09 MB/s	63084852 B/op	     262 allocs/op
+BenchmarkMA1072/git/q9/1-m1
+BenchmarkMA1072/git/q9/1-m1-2         	       2	  42004526 ns/op	   7.56 MB/s	63084660 B/op	     258 allocs/op
+BenchmarkMA1072/git/q9/1-m1-2         	       3	  40636855 ns/op	   7.81 MB/s	63084616 B/op	     257 allocs/op
+BenchmarkMA1072/git/q9/2-m2
+BenchmarkMA1072/git/q9/2-m2-2         	       2	  41858356 ns/op	   7.58 MB/s	63085428 B/op	     284 allocs/op
+BenchmarkMA1072/git/q9/2-m2-2         	       2	  46788976 ns/op	   6.78 MB/s	63085428 B/op	     284 allocs/op
+BenchmarkMA1072/git/q9/3-m3
+BenchmarkMA1072/git/q9/3-m3-2         	       2	  44985502 ns/op	   7.06 MB/s	63085236 B/op	     280 allocs/op
+BenchmarkMA1072/git/q9/3-m3-2         	       2	  40522654 ns/op	   7.83 MB/s	63085236 B/op	     280 allocs/op
+BenchmarkMA1072/git/q9/4-m0
+BenchmarkMA1072/git/q9/4-m0-2         	       2	 225204968 ns/op	   1.41 MB/s	63084852 B/op	     262 allocs/op
+BenchmarkMA1072/git/q9/4-m0-2         	       2	  50678374 ns/op	   6.26 MB/s	63084860 B/op	     262 allocs/op
+BenchmarkMA1072/libarchive/q5/0-m0
+BenchmarkMA1072/libarchive/q5/0-m0-2  	       8	  10521572 ns/op	  30.17 MB/s	 2860623 B/op	     162 allocs/op
+BenchmarkMA1072/libarchive/q5/0-m0-2  	       8	  10114218 ns/op	  31.39 MB/s	 2860623 B/op	     162 allocs/op
+BenchmarkMA1072/libarchive/q5/1-m1
+BenchmarkMA1072/libarchive/q5/1-m1-2  	       8	  10531844 ns/op	  30.14 MB/s	 2995859 B/op	     163 allocs/op
+BenchmarkMA1072/libarchive/q5/1-m1-2  	       9	   9574032 ns/op	  33.16 MB/s	 2860620 B/op	     162 allocs/op
+BenchmarkMA1072/libarchive/q5/2-m2
+BenchmarkMA1072/libarchive/q5/2-m2-2  	       9	   9787459 ns/op	  32.43 MB/s	 2861198 B/op	     184 allocs/op
+BenchmarkMA1072/libarchive/q5/2-m2-2  	       8	  10484849 ns/op	  30.28 MB/s	 2996375 B/op	     184 allocs/op
+BenchmarkMA1072/libarchive/q5/3-m3
+BenchmarkMA1072/libarchive/q5/3-m3-2  	       8	  10278431 ns/op	  30.88 MB/s	 2996408 B/op	     184 allocs/op
+BenchmarkMA1072/libarchive/q5/3-m3-2  	       9	   9484818 ns/op	  33.47 MB/s	 2861189 B/op	     184 allocs/op
+BenchmarkMA1072/libarchive/q5/4-m0
+BenchmarkMA1072/libarchive/q5/4-m0-2  	       9	  10029244 ns/op	  31.65 MB/s	 2980768 B/op	     162 allocs/op
+BenchmarkMA1072/libarchive/q5/4-m0-2  	       9	   9682937 ns/op	  32.78 MB/s	 2860613 B/op	     162 allocs/op
+BenchmarkMA1072/libarchive/q8/0-m0
+BenchmarkMA1072/libarchive/q8/0-m0-2  	       1	 194611529 ns/op	   1.63 MB/s	118896176 B/op	    1122 allocs/op
+BenchmarkMA1072/libarchive/q8/0-m0-2  	       1	 187083518 ns/op	   1.70 MB/s	118895912 B/op	    1120 allocs/op
+BenchmarkMA1072/libarchive/q8/1-m1
+BenchmarkMA1072/libarchive/q8/1-m1-2  	       1	 175253922 ns/op	   1.81 MB/s	118894496 B/op	    1087 allocs/op
+BenchmarkMA1072/libarchive/q8/1-m1-2  	       1	 173399288 ns/op	   1.83 MB/s	118894496 B/op	    1087 allocs/op
+BenchmarkMA1072/libarchive/q8/2-m2
+BenchmarkMA1072/libarchive/q8/2-m2-2  	       1	 481594681 ns/op	   0.66 MB/s	118895704 B/op	    1117 allocs/op
+BenchmarkMA1072/libarchive/q8/2-m2-2  	       1	 188716062 ns/op	   1.68 MB/s	118895704 B/op	    1117 allocs/op
+BenchmarkMA1072/libarchive/q8/3-m3
+BenchmarkMA1072/libarchive/q8/3-m3-2  	       1	 156261985 ns/op	   2.03 MB/s	118894024 B/op	    1082 allocs/op
+BenchmarkMA1072/libarchive/q8/3-m3-2  	       1	 177432748 ns/op	   1.79 MB/s	118894288 B/op	    1084 allocs/op
+BenchmarkMA1072/libarchive/q8/4-m0
+BenchmarkMA1072/libarchive/q8/4-m0-2  	       1	 173912874 ns/op	   1.83 MB/s	118896176 B/op	    1122 allocs/op
+BenchmarkMA1072/libarchive/q8/4-m0-2  	       1	 188045386 ns/op	   1.69 MB/s	118896176 B/op	    1122 allocs/op
+BenchmarkMA1072/libarchive/q9/0-m0
+BenchmarkMA1072/libarchive/q9/0-m0-2  	       5	  17576587 ns/op	  18.06 MB/s	 2097758 B/op	     156 allocs/op
+BenchmarkMA1072/libarchive/q9/0-m0-2  	       3	  30938559 ns/op	  10.26 MB/s	13304554 B/op	     158 allocs/op
+BenchmarkMA1072/libarchive/q9/1-m1
+BenchmarkMA1072/libarchive/q9/1-m1-2  	       4	  20938354 ns/op	  15.16 MB/s	10502844 B/op	     157 allocs/op
+BenchmarkMA1072/libarchive/q9/1-m1-2  	       5	  19108678 ns/op	  16.61 MB/s	 2097758 B/op	     156 allocs/op
+BenchmarkMA1072/libarchive/q9/2-m2
+BenchmarkMA1072/libarchive/q9/2-m2-2  	       5	  18550023 ns/op	  17.11 MB/s	 2098340 B/op	     178 allocs/op
+BenchmarkMA1072/libarchive/q9/2-m2-2  	       5	  17839553 ns/op	  17.79 MB/s	 2098340 B/op	     178 allocs/op
+BenchmarkMA1072/libarchive/q9/3-m3
+BenchmarkMA1072/libarchive/q9/3-m3-2  	       5	  17949345 ns/op	  17.69 MB/s	 2098340 B/op	     178 allocs/op
+BenchmarkMA1072/libarchive/q9/3-m3-2  	       4	  20134420 ns/op	  15.77 MB/s	10503424 B/op	     179 allocs/op
+BenchmarkMA1072/libarchive/q9/4-m0
+BenchmarkMA1072/libarchive/q9/4-m0-2  	       4	  21007406 ns/op	  15.11 MB/s	10502844 B/op	     157 allocs/op
+BenchmarkMA1072/libarchive/q9/4-m0-2  	       5	  18148241 ns/op	  17.49 MB/s	 2097758 B/op	     156 allocs/op
+BenchmarkMA1072/mixed/q5/0-m0
+BenchmarkMA1072/mixed/q5/0-m0-2       	       8	  11074070 ns/op	  28.67 MB/s	 3716365 B/op	     124 allocs/op
+BenchmarkMA1072/mixed/q5/0-m0-2       	       7	  62757389 ns/op	   5.06 MB/s	 2659539 B/op	     123 allocs/op
+BenchmarkMA1072/mixed/q5/1-m1
+BenchmarkMA1072/mixed/q5/1-m1-2       	       7	  12673813 ns/op	  25.05 MB/s	 3867318 B/op	     124 allocs/op
+BenchmarkMA1072/mixed/q5/1-m1-2       	       8	  10058681 ns/op	  31.56 MB/s	 3716365 B/op	     124 allocs/op
+BenchmarkMA1072/mixed/q5/2-m2
+BenchmarkMA1072/mixed/q5/2-m2-2       	       6	  13719387 ns/op	  23.14 MB/s	 4069218 B/op	     146 allocs/op
+BenchmarkMA1072/mixed/q5/2-m2-2       	       8	  11236497 ns/op	  28.25 MB/s	 2660142 B/op	     146 allocs/op
+BenchmarkMA1072/mixed/q5/3-m3
+BenchmarkMA1072/mixed/q5/3-m3-2       	       8	  11273484 ns/op	  28.16 MB/s	 2660142 B/op	     146 allocs/op
+BenchmarkMA1072/mixed/q5/3-m3-2       	      10	   9712346 ns/op	  32.68 MB/s	 2660141 B/op	     146 allocs/op
+BenchmarkMA1072/mixed/q5/4-m0
+BenchmarkMA1072/mixed/q5/4-m0-2       	       8	  11126497 ns/op	  28.53 MB/s	 3716365 B/op	     124 allocs/op
+BenchmarkMA1072/mixed/q5/4-m0-2       	       9	   9406000 ns/op	  33.75 MB/s	 2659543 B/op	     123 allocs/op
+BenchmarkMA1072/mixed/q8/0-m0
+BenchmarkMA1072/mixed/q8/0-m0-2       	       1	 138903738 ns/op	   2.29 MB/s	127449160 B/op	     533 allocs/op
+BenchmarkMA1072/mixed/q8/0-m0-2       	       1	 138521373 ns/op	   2.29 MB/s	127449160 B/op	     533 allocs/op
+BenchmarkMA1072/mixed/q8/1-m1
+BenchmarkMA1072/mixed/q8/1-m1-2       	       1	 117323936 ns/op	   2.71 MB/s	127447864 B/op	     506 allocs/op
+BenchmarkMA1072/mixed/q8/1-m1-2       	       1	 113144009 ns/op	   2.81 MB/s	127447864 B/op	     506 allocs/op
+BenchmarkMA1072/mixed/q8/2-m2
+BenchmarkMA1072/mixed/q8/2-m2-2       	       1	 115662088 ns/op	   2.74 MB/s	127449192 B/op	     538 allocs/op
+BenchmarkMA1072/mixed/q8/2-m2-2       	       1	 111324994 ns/op	   2.85 MB/s	127449192 B/op	     538 allocs/op
+BenchmarkMA1072/mixed/q8/3-m3
+BenchmarkMA1072/mixed/q8/3-m3-2       	       1	 110521576 ns/op	   2.87 MB/s	127447896 B/op	     511 allocs/op
+BenchmarkMA1072/mixed/q8/3-m3-2       	       1	 111578486 ns/op	   2.84 MB/s	127447896 B/op	     511 allocs/op
+BenchmarkMA1072/mixed/q8/4-m0
+BenchmarkMA1072/mixed/q8/4-m0-2       	       1	 119369002 ns/op	   2.66 MB/s	127449160 B/op	     533 allocs/op
+BenchmarkMA1072/mixed/q8/4-m0-2       	       1	 426390472 ns/op	   0.74 MB/s	127449160 B/op	     533 allocs/op
+BenchmarkMA1072/mixed/q9/0-m0
+BenchmarkMA1072/mixed/q9/0-m0-2       	       3	  29361478 ns/op	  10.81 MB/s	56394997 B/op	     178 allocs/op
+BenchmarkMA1072/mixed/q9/0-m0-2       	       4	  25717489 ns/op	  12.34 MB/s	56394974 B/op	     178 allocs/op
+BenchmarkMA1072/mixed/q9/1-m1
+BenchmarkMA1072/mixed/q9/1-m1-2       	       3	  26886365 ns/op	  11.81 MB/s	56394805 B/op	     174 allocs/op
+BenchmarkMA1072/mixed/q9/1-m1-2       	       4	  25208645 ns/op	  12.59 MB/s	56394782 B/op	     174 allocs/op
+BenchmarkMA1072/mixed/q9/2-m2
+BenchmarkMA1072/mixed/q9/2-m2-2       	       4	  25734339 ns/op	  12.34 MB/s	56395562 B/op	     200 allocs/op
+BenchmarkMA1072/mixed/q9/2-m2-2       	       3	  27185570 ns/op	  11.68 MB/s	56395584 B/op	     200 allocs/op
+BenchmarkMA1072/mixed/q9/3-m3
+BenchmarkMA1072/mixed/q9/3-m3-2       	       4	  24816338 ns/op	  12.79 MB/s	56395370 B/op	     196 allocs/op
+BenchmarkMA1072/mixed/q9/3-m3-2       	       3	  27126098 ns/op	  11.70 MB/s	56395392 B/op	     196 allocs/op
+BenchmarkMA1072/mixed/q9/4-m0
+BenchmarkMA1072/mixed/q9/4-m0-2       	       4	  24364108 ns/op	  13.03 MB/s	56394974 B/op	     178 allocs/op
+BenchmarkMA1072/mixed/q9/4-m0-2       	       4	  25980276 ns/op	  12.22 MB/s	56394974 B/op	     178 allocs/op
+PASS
+ok  	zeros3	20.342s

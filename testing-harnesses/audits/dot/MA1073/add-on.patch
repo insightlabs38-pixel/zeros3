@@ -1,0 +1,246 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -91066,18 +91066,19 @@
+ // authPlanCache carries the expensive results of a plan-only pass into the
+ // pass that applies the winner, so no delta or representation is built twice.
+ type authPlanCache struct {
+-	delta                            map[[32]byte]*authCand
+-	deltaAdd                         map[[32]byte]int64 // plan-only added bytes of the best delta per object
+-	repC                             map[[32]byte]*authRepCand
+-	repAbort                         map[repKind]bool
+-	rejected                         int                   // rep objects never constructed because the group was abandoned
+-	winAdded                         map[[32]byte]int64    // plan-only added bytes of windowed deltas
+-	winSketch                        map[[32]byte][]uint64 // similarity sketch of a windowed object: the applying pass reuses the plan pass's full read
+-	znAdded                          map[[32]byte]int64    // plan-only added bytes of ZN7 containers
+-	znPrepared                       map[[32]byte]*authZNPrepared
+-	znPreparedBudget, znPreparedUsed int64
+-	wc                               *authWinCache // decoded sources shared by the plan-only and applying passes
+-	reuseHits                        int
++	delta                        map[[32]byte]*authCand
++	deltaAdd                     map[[32]byte]int64 // plan-only added bytes of the best delta per object
++	repC                         map[[32]byte]*authRepCand
++	repAbort                     map[repKind]bool
++	rejected                     int // rep objects never constructed because the group was abandoned
++	wPrepared                    map[[32]byte]*authWPrepared
++	winAdded                     map[[32]byte]int64    // plan-only added bytes of windowed deltas
++	winSketch                    map[[32]byte][]uint64 // similarity sketch of a windowed object: the applying pass reuses the plan pass's full read
++	znAdded                      map[[32]byte]int64    // plan-only added bytes of ZN7 containers
++	znPrepared                   map[[32]byte]*authZNPrepared
++	preparedBudget, preparedUsed int64
++	wc                           *authWinCache // decoded sources shared by the plan-only and applying passes
++	reuseHits                    int
+ 	// stale is set when apply-time gating (proof failure, read-amplification
+ 	// refusal) rejected an object the plan-only pass had admitted: later cached
+ 	// plans assumed that admission (base depth), so reuse stops.
+@@ -92037,9 +92038,13 @@
+ 		dp.AllowRep, dp.Apply, dp.Strategy = false, false, "forced"
+ 		rp.AllowDelta, rp.Apply, rp.Strategy = false, false, "forced"
+ 		pol.cache = newAuthPlanCache()
+-		if pol.Apply && !pol.CompactNumericBases {
+-			pol.cache.znPreparedBudget = 8 << 20
+-			pol.cache.znPrepared = make(map[[32]byte]*authZNPrepared)
++		if pol.Apply {
++			// A single budget shared by both kinds of prepared record.
++			pol.cache.preparedBudget = 8 << 20
++			pol.cache.wPrepared = make(map[[32]byte]*authWPrepared)
++			if !pol.CompactNumericBases {
++				pol.cache.znPrepared = make(map[[32]byte]*authZNPrepared)
++			}
+ 		}
+ 		dp.cache, rp.cache = pol.cache, pol.cache
+ 		dr, err := s.AuthorityMigrateContext(ctx, dp)
+@@ -93351,6 +93356,78 @@
+ 	}
+ }
+ 
++type authWPreparedKey struct {
++	sha   [32]byte
++	size  int64
++	wp    dwDcoreWParams
++	price bool
++}
++type authWPrepared struct {
++	key        authWPreparedKey
++	cap, limit int64
++	cur        []byte
++	parts      [][]byte
++	overflow   bool
++}
++
++func (t *authWPrepared) seal() {
++	if len(t.cur) != 0 {
++		t.parts = append(t.parts, t.cur)
++		t.cur = nil
++	}
++}
++func (t *authWPrepared) align(n int64) {
++	if fill := int64(len(t.cur)); fill > 0 && (n < 0 || fill+n > xdPieceSize || fill >= authAlignFill) {
++		t.seal()
++	}
++}
++func (t *authWPrepared) Write(p []byte) (int, error) {
++	n := len(p)
++	if t.overflow {
++		return n, nil
++	}
++	for len(p) > 0 {
++		if t.cur == nil {
++			// Reserve a full native piece, not a slice length hidden by extra cap.
++			if xdPieceSize > t.limit-t.cap {
++				t.cur = nil
++				t.parts = nil
++				t.overflow = true
++				return n, nil
++			}
++			t.cur = make([]byte, 0, xdPieceSize)
++			t.cap += xdPieceSize
++		}
++		k := min(xdPieceSize-len(t.cur), len(p))
++		t.cur = append(t.cur, p[:k]...)
++		p = p[k:]
++		if len(t.cur) == xdPieceSize {
++			t.seal()
++		}
++	}
++	return n, nil
++}
++
++type authWPreparedTee struct {
++	dst io.Writer
++	t   *authWPrepared
++}
++
++func (x *authWPreparedTee) align(n int64) {
++	if y, ok := x.dst.(dwDcore_aligner); ok {
++		y.align(n)
++	}
++	x.t.align(n)
++}
++func (x *authWPreparedTee) Write(p []byte) (int, error) {
++	n, e := x.dst.Write(p)
++	if e != nil {
++		return n, e
++	}
++	x.t.Write(p[:n])
++	return n, nil
++}
++
+ func (m *authMigrator) processWindowed(i int, o *authObj, plan AuthPlan, finish func(AuthPlan)) error {
+ 	pol := m.pol
+ 	keep := func(why string) error {
+@@ -93401,9 +93478,27 @@
+ 		authWindowTuning{windowKiB: pol.WindowKiB, segmentKiB: pol.SegmentKiB})
+ 	wp.Coded, wp.Resid, wp.Demote = !pol.noWindowCoding, !pol.noResidual, !pol.noDemote
+ 	defer debug.FreeOSMemory() // the anchor table and page caches are dead once this object is done
+-	idx, err := dwDcoreBuildWIndex(base, bo.man.TotalLength, wp.Anchor, wp.Workers, &bo.sha)
+-	if err != nil {
+-		return keep("base unreadable: " + err.Error())
++	var prepared, capture *authWPrepared
++	if c := pol.cache; c != nil && !c.stale && c.preparedBudget > 0 {
++		if pol.Apply {
++			if t := c.wPrepared[o.sha]; t != nil {
++				delete(c.wPrepared, o.sha)
++				c.preparedUsed -= t.cap
++				if t.key == (authWPreparedKey{sha: bo.sha, size: bo.man.TotalLength, wp: wp, price: pol.PriceCurrentStorage}) {
++					prepared = t
++				}
++			}
++		} else if cap := c.preparedBudget - c.preparedUsed; cap > 0 {
++			capture = &authWPrepared{limit: cap, key: authWPreparedKey{sha: bo.sha, size: bo.man.TotalLength, wp: wp, price: pol.PriceCurrentStorage}}
++		}
++	}
++	var idx *dwDcoreWIndex
++	var err error
++	if prepared == nil {
++		idx, err = dwDcoreBuildWIndex(base, bo.man.TotalLength, wp.Anchor, wp.Workers, &bo.sha)
++		if err != nil {
++			return keep("base unreadable: " + err.Error())
++		}
+ 	}
+ 	var added int64
+ 	if c := pol.cache; c != nil && c.winAdded[o.sha] != 0 {
+@@ -93416,6 +93511,9 @@
+ 			price.buf = make([]byte, 0, xdPieceSize)
+ 			out = &price
+ 		}
++		if capture != nil {
++			out = &authWPreparedTee{out, capture}
++		}
+ 		if _, err := dwDcoreWEncode(out, tgt, o.man.TotalLength, base, bo.man.TotalLength, idx, wp); err != nil {
+ 			return keep("windowed encoding failed: " + err.Error())
+ 		}
+@@ -93452,6 +93550,16 @@
+ 	}
+ 	plan.Depth, plan.Bases = depth, []string{hex.EncodeToString(bo.sha[:6])}
+ 	if !pol.Apply {
++		if capture != nil && !capture.overflow {
++			capture.seal()
++			if len(capture.parts) != 0 {
++				c := pol.cache
++				if c.wPrepared[o.sha] == nil {
++					c.wPrepared[o.sha] = capture
++					c.preparedUsed += capture.cap
++				}
++			}
++		}
+ 		plan.Form, plan.Reason = "delta?", "plan only"
+ 		m.depth[i] = depth
+ 		finish(plan)
+@@ -93463,11 +93571,24 @@
+ 	}
+ 	pw := m.s.newAuthPieceWriter()
+ 	defer pw.abort()
+-	if _, err := dwDcoreWEncode(pw, tgt, o.man.TotalLength, base, bo.man.TotalLength, idx, wp); err != nil {
+-		if storeErr := cmp.Or(pw.err, m.ctx.Err()); storeErr != nil {
+-			return storeErr
++	if prepared != nil {
++		for _, chunk := range prepared.parts {
++			if err := m.ctx.Err(); err != nil {
++				return err
++			}
++			pw.align(-1)
++			if _, err := pw.Write(chunk); err != nil {
++				return err
++			}
++		}
++		prepared = nil
++	} else {
++		if _, err := dwDcoreWEncode(pw, tgt, o.man.TotalLength, base, bo.man.TotalLength, idx, wp); err != nil {
++			if storeErr := cmp.Or(pw.err, m.ctx.Err()); storeErr != nil {
++				return storeErr
++			}
++			return keep("windowed encoding failed: " + err.Error())
+ 		}
+-		return keep("windowed encoding failed: " + err.Error())
+ 	}
+ 	// Encoding has joined the window workers; release their readers before opening the proof.
+ 	base.close()
+@@ -122379,16 +122500,16 @@
+ 	var added int64
+ 	var prepared *authZNPrepared
+ 	var capture *authZNCapture
+-	if c := pol.cache; c != nil && !c.stale && !pol.CompactNumericBases && c.znPreparedBudget > 0 {
++	if c := pol.cache; c != nil && !c.stale && !pol.CompactNumericBases && c.preparedBudget > 0 {
+ 		if pol.Apply {
+ 			if q := c.znPrepared[o.sha]; q != nil {
+ 				delete(c.znPrepared, o.sha)
+-				c.znPreparedUsed -= q.capacity
++				c.preparedUsed -= q.capacity
+ 				if q.matches(opts, bases, aux) {
+ 					prepared = q
+ 				}
+ 			}
+-		} else if remain := c.znPreparedBudget - c.znPreparedUsed; remain > 0 {
++		} else if remain := c.preparedBudget - c.preparedUsed; remain > 0 {
+ 			capture = &authZNCapture{limit: remain}
+ 		}
+ 	}
+@@ -122463,7 +122584,7 @@
+ 			if _, already := pol.cache.znPrepared[o.sha]; !already {
+ 				z := authZNNewPrepared(capture, opts, bases, aux)
+ 				pol.cache.znPrepared[o.sha] = z
+-				pol.cache.znPreparedUsed += z.capacity
++				pol.cache.preparedUsed += z.capacity
+ 
+ 			}
+ 		}

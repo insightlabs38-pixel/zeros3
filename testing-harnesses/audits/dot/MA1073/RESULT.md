@@ -1,0 +1,5 @@
+# MA1073: bounded prepared plan reuse for numeric and windowed records
+
+Clean combined patch against integrated DF65/66 `097a411a83bf7e7a323ddc16d3c9f05e929b0b40`; optional add-on against MA1067 included. The same 8 MiB retained payload-capacity budget covers both, rather than separate independent cache budgets. Matching includes target/base hash, size, relevant policy and pricing settings; stale or unmatched plans use stock construction. Planning-only calls leave no staged payload. Prepared window pieces preserve their physical aligned cuts.
+
+Five focused and four race-enabled tests passed. Native checks include the numeric path, windowed packed reuse under both prices, byte-exact piece hashes, dry accounting, and ordinary windowed migration. Standalone Linux amd64 and arm64 build fingerprints preserved. MA1068 previously measured 21–22% lower packed windowed migration median and ~34% less allocation. The combined qualification proves parity, not a new cumulative performance claim. No on-disk format or branch integration.

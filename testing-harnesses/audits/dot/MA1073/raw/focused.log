@@ -1,0 +1,16 @@
+=== RUN   TestMA1067Native
+--- PASS: TestMA1067Native (1.72s)
+=== RUN   TestMA1073Tape
+--- PASS: TestMA1073Tape (0.00s)
+=== RUN   TestMA1073PackedWindowReuse
+    ma1073_test.go:72: MA1073 price=false r=0 m=1 alloc=114770320 ns=274677754 hash=bbe0e6c573793c9fddc306db76221063da1bc46fa8fa46dfee985a6edce55e89
+    ma1073_test.go:72: MA1073 price=true r=0 m=1 alloc=100563992 ns=250323332 hash=bbe0e6c573793c9fddc306db76221063da1bc46fa8fa46dfee985a6edce55e89
+--- PASS: TestMA1073PackedWindowReuse (0.90s)
+=== RUN   TestAuthorityWindowedDelta
+    zeros3_authority_test.go:3425: windowed=3 cdc=9439443 final=3447866 (0.365x)
+--- PASS: TestAuthorityWindowedDelta (1.31s)
+=== RUN   TestFB12WindowedDryAllocationMatchesPublication
+    zeros3_fb12_delta_test.go:368: dry writer predicted exactly 65536 local allocated bytes across 3 independent aligned pieces
+--- PASS: TestFB12WindowedDryAllocationMatchesPublication (0.01s)
+PASS
+ok  	zeros3	3.960s

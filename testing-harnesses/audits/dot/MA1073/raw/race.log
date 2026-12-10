@@ -1,0 +1,13 @@
+=== RUN   TestMA1067Match
+--- PASS: TestMA1067Match (0.00s)
+=== RUN   TestMA1073Tape
+--- PASS: TestMA1073Tape (0.00s)
+=== RUN   TestMA1073PackedWindowReuse
+    ma1073_test.go:72: MA1073 price=false r=0 m=1 alloc=551551600 ns=4088445775 hash=bbe0e6c573793c9fddc306db76221063da1bc46fa8fa46dfee985a6edce55e89
+    ma1073_test.go:72: MA1073 price=true r=0 m=1 alloc=481370352 ns=3388193728 hash=bbe0e6c573793c9fddc306db76221063da1bc46fa8fa46dfee985a6edce55e89
+--- PASS: TestMA1073PackedWindowReuse (10.92s)
+=== RUN   TestAuthorityWindowedDelta
+    zeros3_authority_test.go:3425: windowed=3 cdc=9439443 final=3447866 (0.365x)
+--- PASS: TestAuthorityWindowedDelta (3.77s)
+PASS
+ok  	zeros3	15.751s
