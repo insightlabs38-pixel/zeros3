@@ -1,5 +1,5 @@
 # Audit checkpoint
-- Status active; owner 5eced915-f85b-414f-b053-88a1e9284d20; heartbeat 2026-12-10T04:20:00.000Z; lease until 2026-12-10T05:05:00.000Z.
+- Status active; owner 5eced915-f85b-414f-b053-88a1e9284d20; heartbeat 2026-12-10T04:38:55.000Z; lease until 2026-12-10T05:23:55.000Z.
 - Closed read-only DF63 `ed7845dbe22cbea82ff60203d6208f77333a4e24`, engine SHA-256 `e137843626b324328c956f558a4ed58688935976419c7b8b9aba12062610bc8d`. DF64 still explicitly active on local packed reads. Audit publication only.
 - [MA745 namespace/reachability base](MA745/RESULT.md) plus [MA749 optional checkpoint projection](MA749/RESULT.md) remains separate from [MA764 snapshot+graph portfolio](MA764/RESULT.md). MA764 composes MA750/752/754/759/760; 12 scoped amd64 race tests, exact reapplication and standalone amd64/arm64 builds passed. No decoded memo, serving-pack changes, full-suite claim or production integration.
 - [MA761](MA761/RESULT.md) key allocation missed real-name threshold. [MA762](MA762/RESULT.md) delayed memo missed incremental spread gate. [MA763](MA763/RESULT.md) adjacent memo met shared allocation gates but failed wide retained heap (+437 KiB, zero hits). Do not default any memo from these runs.
@@ -49,3 +49,5 @@
 - [MA833](MA833/RESULT.md) / [MA834](MA834/RESULT.md) qualified bounded Git OFS scratch and confirmed 20–24% less native construction CPU and 54–55% less allocation. [MA836](MA836/RESULT.md) screened precise REF promotion and [MA838](MA838/RESULT.md) qualified it. MA839 exact native replay and [LR381](LR381/PLAN.md) source locality continue. [MA835](MA835/RESULT.md) and [MA837](MA837/RESULT.md) held. Audit branch only.
 
 - [MA839](MA839/RESULT.md) confirms whole construction REF gains (21–26% CPU, 52–53% allocation) on two SHA1 histories; tiny SHA256 REF timing remains unresolved. Native Git read replay and source locality tests continue. Upstream DF64 remains active at `4e2d3dd192b53e845ff570a7dc051d4810be1594`.
+
+- [MA843 single-piece read borrow](MA843/RESULT.md) passed all scoped producer and architecture checks. [MA844](MA844/RESULT.md) through [MA850](MA850/RESULT.md) are test-only range/cache evidence, including independent natural release cohorts and a warm whole-cache counterexample. [LR384](LR384/RESULT.md) held both hybrid promotion policies. MA851 direct LR20 stream sizing qualification and MA852 signed sizing ablation ongoing. The cloud reconnect did not interrupt the native holdouts; no job was restarted.

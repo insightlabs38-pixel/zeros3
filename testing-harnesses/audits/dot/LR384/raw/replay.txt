@@ -1,0 +1,44 @@
+break-even controlled git-ofs full_B 432689 warm_4k_p50 11571 promote_after_median 37.4
+break-even controlled git-ref full_B 432689 warm_4k_p50 10773 promote_after_median 40.2
+break-even controlled libarchive-ofs full_B 322288 warm_4k_p50 9214 promote_after_median 35.0
+break-even controlled libarchive-ref full_B 322288 warm_4k_p50 8307 promote_after_median 38.8
+break-even controlled git-h256-ofs full_B 432689 warm_4k_p50 11571 promote_after_median 37.4
+break-even controlled git-h256-ref full_B 432689 warm_4k_p50 10070 promote_after_median 43.0
+break-even controlled libarchive-h256-ofs full_B 322288 warm_4k_p50 9214 promote_after_median 35.0
+break-even controlled libarchive-h256-ref full_B 322288 warm_4k_p50 7918 promote_after_median 40.7
+controlled uniform 524288 ('whole', 81943968, 0, 0, 28.009) ('sparse', 2928629, 499730, 0, 1.0) ('bytes', 2928629, 499730, 0, 1.0) ('8-in-row', 2928629, 499730, 0, 1.0)
+controlled uniform 2097152 ('whole', 31837281, 2055275, 0, 11.119) ('sparse', 2928629, 499730, 0, 1.0) ('bytes', 3700857, 1160998, 2, 1.257) ('8-in-row', 2928629, 499730, 0, 1.0)
+controlled uniform 8388608 ('whole', 3420598, 3144738, 0, 1.168) ('sparse', 2928629, 499730, 0, 1.0) ('bytes', 3700857, 1160998, 2, 1.257) ('8-in-row', 2928629, 499730, 0, 1.0)
+controlled hot 524288 ('whole', 89082443, 0, 0, 26.917) ('sparse', 3312664, 499730, 0, 1.0) ('bytes', 3312664, 499730, 0, 1.0) ('8-in-row', 3312664, 499730, 0, 1.0)
+controlled hot 2097152 ('whole', 8643666, 2055263, 0, 2.575) ('sparse', 3312664, 499730, 0, 1.0) ('bytes', 1672768, 886040, 1, 0.502) ('8-in-row', 1413454, 886040, 1, 0.437)
+controlled hot 8388608 ('whole', 3420598, 3144738, 0, 1.029) ('sparse', 3312664, 499730, 0, 1.0) ('bytes', 1672768, 886040, 1, 0.522) ('8-in-row', 1413454, 886040, 1, 0.45)
+controlled burst12 524288 ('whole', 82094352, 0, 0, 27.454) ('sparse', 2990257, 499730, 0, 1.0) ('bytes', 2990257, 499730, 0, 1.0) ('8-in-row', 2990257, 499730, 0, 1.0)
+controlled burst12 2097152 ('whole', 6841196, 2037946, 0, 2.288) ('sparse', 2990257, 499730, 0, 1.0) ('bytes', 3352898, 775617, 1, 1.109) ('8-in-row', 9130942, 2089386, 16, 3.054)
+controlled burst12 8388608 ('whole', 3420598, 3144738, 0, 1.144) ('sparse', 2990257, 499730, 0, 1.0) ('bytes', 3352898, 775617, 1, 1.109) ('8-in-row', 4588995, 3144738, 8, 1.527)
+controlled rotate48 524288 ('whole', 81540816, 0, 0, 29.135) ('sparse', 2798686, 238333, 0, 1.0) ('bytes', 2798686, 238333, 0, 1.0) ('8-in-row', 2798686, 238333, 0, 1.0)
+controlled rotate48 2097152 ('whole', 1698767, 1560813, 0, 1.0) ('sparse', 2798686, 238333, 0, 1.647) ('bytes', 3363846, 1560813, 4, 1.98) ('8-in-row', 2249023, 1560813, 4, 1.324)
+controlled rotate48 8388608 ('whole', 1698767, 1560813, 0, 1.0) ('sparse', 2798686, 238333, 0, 1.647) ('bytes', 3363846, 1560813, 4, 1.98) ('8-in-row', 2249023, 1560813, 4, 1.324)
+controlled one 524288 ('whole', 90386688, 0, 0, 31.101) ('sparse', 2906251, 50455, 0, 1.0) ('bytes', 2906251, 50455, 0, 1.0) ('8-in-row', 2906251, 50455, 0, 1.0)
+controlled one 2097152 ('whole', 470764, 436765, 0, 1.0) ('sparse', 2906251, 50455, 0, 6.173) ('bytes', 933919, 436765, 1, 1.984) ('8-in-row', 597767, 436765, 1, 1.27)
+controlled one 8388608 ('whole', 470764, 436765, 0, 1.0) ('sparse', 2906251, 50455, 0, 6.173) ('bytes', 933919, 436765, 1, 1.984) ('8-in-row', 597767, 436765, 1, 1.27)
+break-even natural natural-jq-ofs full_B 306142 warm_4k_p50 13024 promote_after_median 23.5
+break-even natural natural-jq-ref full_B 306142 warm_4k_p50 12604 promote_after_median 24.3
+break-even natural natural-nginx-ofs full_B 965430 warm_4k_p50 8560 promote_after_median 112.8
+break-even natural natural-nginx-ref full_B 965430 warm_4k_p50 8354 promote_after_median 115.6
+break-even natural natural-curl-ofs full_B 4017495 warm_4k_p50 7518 promote_after_median 534.4
+break-even natural natural-curl-ref full_B 4017495 warm_4k_p50 7680 promote_after_median 523.1
+natural uniform 524288 ('whole', 341863380, 0, 0, 39.239) ('sparse', 8627314, 286667, 0, 1.0) ('bytes', 8627314, 286667, 0, 1.0) ('8-in-row', 8627314, 286667, 0, 1.0)
+natural uniform 2097152 ('whole', 288714873, 1938421, 0, 107.647) ('sparse', 2636039, 556543, 0, 1.0) ('bytes', 2915726, 1154219, 2, 1.113) ('8-in-row', 2636039, 556543, 0, 1.0)
+natural uniform 8388608 ('whole', 156722365, 8120657, 0, 58.883) ('sparse', 2636039, 556543, 0, 1.0) ('bytes', 2915726, 1154219, 2, 1.113) ('8-in-row', 2636039, 556543, 0, 1.0)
+natural hot 524288 ('whole', 102436912, 0, 0, 25.965) ('sparse', 3945153, 286667, 0, 1.0) ('bytes', 3945153, 286667, 0, 1.0) ('8-in-row', 3945153, 286667, 0, 1.0)
+natural hot 2097152 ('whole', 45700385, 1938421, 0, 14.884) ('sparse', 3063541, 556543, 0, 1.0) ('bytes', 1308379, 855424, 1, 0.428) ('8-in-row', 1198221, 855424, 1, 0.385)
+natural hot 8388608 ('whole', 26580801, 8120657, 0, 8.706) ('sparse', 3063541, 556543, 0, 1.0) ('bytes', 1308379, 855424, 1, 0.428) ('8-in-row', 1198221, 855424, 1, 0.385)
+natural burst12 524288 ('whole', 295584216, 0, 0, 38.327) ('sparse', 7712247, 286667, 0, 1.0) ('bytes', 7712247, 286667, 0, 1.0) ('8-in-row', 7712247, 286667, 0, 1.0)
+natural burst12 2097152 ('whole', 209800848, 1938421, 0, 78.197) ('sparse', 2682975, 556543, 0, 1.0) ('bytes', 2882384, 1154219, 2, 1.055) ('8-in-row', 10234837, 2095817, 12, 3.824)
+natural burst12 8388608 ('whole', 24632018, 8120657, 0, 9.181) ('sparse', 2682975, 556543, 0, 1.0) ('bytes', 2882384, 1154219, 2, 1.055) ('8-in-row', 26893443, 8128467, 16, 10.012)
+natural rotate48 524288 ('whole', 124775808, 0, 0, 53.261) ('sparse', 2342730, 72512, 0, 1.0) ('bytes', 2342730, 72512, 0, 1.0) ('8-in-row', 2342730, 72512, 0, 1.0)
+natural rotate48 2097152 ('whole', 2599496, 1938421, 0, 1.11) ('sparse', 2342730, 72512, 0, 1.0) ('bytes', 2227099, 670188, 2, 0.936) ('8-in-row', 2993002, 1938421, 4, 1.267)
+natural rotate48 8388608 ('whole', 2599496, 2553123, 0, 1.11) ('sparse', 2342730, 72512, 0, 1.0) ('bytes', 2227099, 670188, 2, 0.936) ('8-in-row', 2993002, 2553123, 4, 1.267)
+natural one 524288 ('whole', 59910912, 0, 0, 21.398) ('sparse', 2799901, 7810, 0, 1.0) ('bytes', 2799901, 7810, 0, 1.0) ('8-in-row', 2799901, 7810, 0, 1.0)
+natural one 2097152 ('whole', 312036, 306691, 0, 1.0) ('sparse', 2799901, 7810, 0, 8.973) ('bytes', 620759, 306691, 1, 1.989) ('8-in-row', 415233, 306691, 1, 1.331)
+natural one 8388608 ('whole', 312036, 306691, 0, 1.0) ('sparse', 2799901, 7810, 0, 8.973) ('bytes', 620759, 306691, 1, 1.989) ('8-in-row', 415233, 306691, 1, 1.331)
