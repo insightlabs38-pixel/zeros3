@@ -1,0 +1,2 @@
+# MA962: independently qualify the STORED-only ZIP worker gate
+An isolated optional patch from MA947 and MA957. Keep the existing parallel path for every replay range containing a DEFLATE segment; do not carry the experimental DEFLATE byte threshold. Prove exact signed whole/range responses from a mixed and stored-only release holdout, native range routing, archive identity, producer and both Linux builds. Keep this patch separate from the MA949 reader cap and MA960 accounting change.

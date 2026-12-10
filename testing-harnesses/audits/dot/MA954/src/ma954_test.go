@@ -17,7 +17,7 @@ import (
 	"time"
 )
 
-var ma954Mode, ma954BodyCalls, ma954BodyBytes atomic.Int64
+var ma954Mode, ma954BodyCalls, ma954BodyBytes, ma954PackCalls, ma954PackBytes atomic.Int64
 
 type ma954Reads struct {
 	r          io.ReaderAt
@@ -95,12 +95,26 @@ func TestMA954StoredRange(t *testing.T) {
 			}}
 			mustOK(t, l.s.authPublish(&authRecord{SHA: sha256.Sum256(data), Size: int64(len(data)), Gen: 1, Form: authFormRep, Root: root, Depth: 1, Bases: []xdBaseRef{{SHA: canon.SHA, Size: canon.Size}}, Sketch: make([]uint64, 16)}))
 			source.close()
-			l.offline(func() { _, e := compactStore(l.dir, repSmallCompact()); mustOK(t, e) })
+			l.offline(func() {
+				opt := repSmallCompact()
+				opt.PackSmall = true
+				rr, e := compactStore(l.dir, opt)
+				mustOK(t, e)
+				t.Logf("MA954 fixture compaction packed=%d looseRemoved=%d", rr.ChunksPacked, rr.LooseRemoved)
+			})
+			pin, e := l.s.authLoad(canon.SHA)
+			mustOK(t, e)
+			if pin == nil || len(pin.Pieces) == 0 {
+				t.Fatal("missing canonical pin fixtures")
+			}
+			for _, piece := range pin.Pieces {
+				if _, ok := l.s.packLookup(piece.SHA); !ok {
+					t.Fatal("canonical piece not packed")
+				}
+			}
 			liveSource := l.s.newRepSource(root.Descs, nil)
 			defer liveSource.close()
 			e0.Src = liveSource
-			trace := &packTrace{}
-			l.s.packTrace = trace
 			cr := Credentials{AccessKeyID: "MA954_LOCAL", SecretAccessKey: "local-fixture-only"}
 			sg := testSigner{accessKey: cr.AccessKeyID, secretKey: cr.SecretAccessKey, region: "us-east-1"}
 			srv := httptest.NewServer(NewServer(l.s, cr, "us-east-1"))
@@ -164,21 +178,25 @@ func TestMA954StoredRange(t *testing.T) {
 						var a, b runtime.MemStats
 						runtime.ReadMemStats(&a)
 						offBytes, calls, routes := ma954BodyBytes.Load(), ma954BodyCalls.Load(), l.s.rep.rangeReads.Load()
-						packB, packC := trace.StoredBytes.Load(), trace.ReadAts.Load()
+						packB, packC := ma954PackBytes.Load(), ma954PackCalls.Load()
 						const repeat = 4
-						w, cpu := time.Now(), ma954CPU()
+						var wall, cost int64
 						for range repeat {
+							// Exclude the verified-chunk cache, but keep OS pages and typed metadata warm.
+							l.s.ccache.purge()
+							w, cpu := time.Now(), ma954CPU()
 							read()
+							wall += time.Since(w).Microseconds()
+							cost += ma954CPU() - cpu
 						}
-						wall, cost := time.Since(w).Microseconds(), ma954CPU()-cpu
 						runtime.ReadMemStats(&b)
-						if target >= 8<<20 && (lane.name == "stored-early" || lane.name == "stored-middle") && trace.ReadAts.Load() == packC {
+						if target >= 8<<20 && (lane.name == "stored-early" || lane.name == "stored-middle") && ma954PackCalls.Load() == packC {
 							t.Fatal("expected actual packed reads")
 						}
 						if l.s.rep.rangeReads.Load()-routes != repeat {
 							t.Fatal("signed zip did not use native range")
 						}
-						t.Logf("MA954 target=%d lane=%s round=%d arm=%d bytes=%d calls=%d cpu=%d wall=%d B=%d N=%d packedBytes=%d packedCalls=%d", target, lane.name, round, arm, ma954BodyBytes.Load()-offBytes, ma954BodyCalls.Load()-calls, cost, wall, b.TotalAlloc-a.TotalAlloc, b.Mallocs-a.Mallocs, trace.StoredBytes.Load()-packB, trace.ReadAts.Load()-packC)
+						t.Logf("MA954 target=%d lane=%s round=%d arm=%d bytes=%d calls=%d cpu=%d wall=%d B=%d N=%d packedBytes=%d packedCalls=%d", target, lane.name, round, arm, ma954BodyBytes.Load()-offBytes, ma954BodyCalls.Load()-calls, cost, wall, b.TotalAlloc-a.TotalAlloc, b.Mallocs-a.Mallocs, ma954PackBytes.Load()-packB, ma954PackCalls.Load()-packC)
 					}
 				}
 			}

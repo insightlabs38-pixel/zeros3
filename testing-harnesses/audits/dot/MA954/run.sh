@@ -13,5 +13,6 @@ HASHES
 export PATH="$d/toolchain/go/bin:$PATH" GOMAXPROCS=2 GOGC=72 GOMEMLIMIT=2400MiB GOFLAGS="-p=1 -buildvcs=false" GOTOOLCHAIN=local GOCACHE="$d/cache" TMPDIR="$PWD/ma954/tmp"
 cp ma879/pristine/{go.mod,*_test.go} ma954/src/
 python ma954/generate.py
+python ma954/trace-hook.py ma954
 gofmt -w ma954/src/{zeros3.go,ma954_test.go}
 (cd ma954/src;go test -short -run '^TestMA954StoredRange$' -count=1 -v -timeout=240s)>ma954/raw/matrix.log 2>&1

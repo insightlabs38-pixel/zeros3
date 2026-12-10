@@ -1,0 +1,6 @@
+# Primary papers and transfer obligations
+- [RubikFS (FAST 2026), §§4.2–4.4](https://www.usenix.org/system/files/fast26-huang.pdf): content-aware input grouping and I/O-friendly granularity address separate failure modes. Test grouped boundary placement without sorting bytes or importing its read-only filesystem format.
+- [PolarStore (FAST 2026), §§3.2–3.3](https://www.usenix.org/system/files/fast26-hu.pdf): large-scale compression distinguishes underlying byte-aligned frames from the I/O units users address. Track canonical demand and pack ledger separately; do not assume hardware-assisted decoding.
+- [How to Write to SSDs (PVLDB 19), §3.2](https://www.vldb.org/pvldb/vol19/p1469-lee.pdf): variable compressed lengths can reduce writes but produce awkward read placement. The first-screen model estimates record work, not drive I/O.
+- [StreamCache (ATC 2024), §§3–5](https://www.usenix.org/system/files/atc24-li-zhiyue.pdf): scanning and high-reuse requests have different cache behavior. Keep envelope scans and discrete range traffic distinct in tests.
+- [Adaptive look-ahead for deduplicated restore (FAST 2018)](https://www.usenix.org/conference/fast18/presentation/cao): the relevant work metric includes rewritten chunks and read activation, not just number of requests. Our small range screen deliberately does not extrapolate to their whole-restore workload.
