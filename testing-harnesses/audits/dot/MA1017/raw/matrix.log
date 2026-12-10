@@ -1,0 +1,82 @@
+=== RUN   TestMA1017TranslatedWindows
+=== RUN   TestMA1017TranslatedWindows/controlled
+    ma1017_test.go:66: translated signed bytes differ
+=== RUN   TestMA1017TranslatedWindows/jq-gzip
+    ma1017_test.go:80: MA1017 fixture=jq-gzip lane=small round=0 arm=0 B=6277264 N=2744 wall=10753402 builds=22 work=1121419
+    ma1017_test.go:80: MA1017 fixture=jq-gzip lane=wide round=0 arm=0 B=29699416 N=7151 wall=46006000 builds=198 work=7013555
+    ma1017_test.go:80: MA1017 fixture=jq-gzip lane=edge round=0 arm=0 B=5730952 N=2571 wall=7309843 builds=22 work=1060173
+    ma1017_test.go:80: MA1017 fixture=jq-gzip lane=small round=0 arm=1 B=6204440 N=2706 wall=6800929 builds=22 work=1121419
+    ma1017_test.go:80: MA1017 fixture=jq-gzip lane=wide round=0 arm=1 B=29393408 N=7136 wall=43680052 builds=198 work=7013555
+    ma1017_test.go:80: MA1017 fixture=jq-gzip lane=edge round=0 arm=1 B=5967168 N=2578 wall=8327263 builds=22 work=1060173
+    ma1017_test.go:80: MA1017 fixture=jq-gzip lane=small round=0 arm=2 B=6203736 N=2705 wall=5722567 builds=22 work=1121419
+    ma1017_test.go:80: MA1017 fixture=jq-gzip lane=wide round=0 arm=2 B=29665608 N=7023 wall=38777829 builds=158 work=7013555
+    ma1017_test.go:80: MA1017 fixture=jq-gzip lane=edge round=0 arm=2 B=5965000 N=2554 wall=5988056 builds=22 work=1060173
+    ma1017_test.go:80: MA1017 fixture=jq-gzip lane=small round=0 arm=4 B=5900240 N=2697 wall=8232751 builds=22 work=1121419
+    ma1017_test.go:80: MA1017 fixture=jq-gzip lane=wide round=0 arm=4 B=29999440 N=7130 wall=36325066 builds=198 work=7013555
+    ma1017_test.go:80: MA1017 fixture=jq-gzip lane=edge round=0 arm=4 B=5729576 N=2566 wall=6193845 builds=22 work=1060173
+    ma1017_test.go:80: MA1017 fixture=jq-gzip lane=small round=0 arm=7 B=5932328 N=2701 wall=5878001 builds=22 work=1121419
+    ma1017_test.go:80: MA1017 fixture=jq-gzip lane=wide round=0 arm=7 B=29398728 N=6997 wall=34349770 builds=158 work=7013555
+    ma1017_test.go:80: MA1017 fixture=jq-gzip lane=edge round=0 arm=7 B=5728896 N=2552 wall=5668545 builds=22 work=1060173
+    ma1017_test.go:80: MA1017 fixture=jq-gzip lane=small round=0 arm=8 B=6172720 N=2702 wall=6634704 builds=22 work=1121419
+    ma1017_test.go:80: MA1017 fixture=jq-gzip lane=wide round=0 arm=8 B=29455856 N=7117 wall=33253331 builds=198 work=7013555
+    ma1017_test.go:80: MA1017 fixture=jq-gzip lane=edge round=0 arm=8 B=5967032 N=2564 wall=6521143 builds=22 work=1060173
+    ma1017_test.go:80: MA1017 fixture=jq-gzip lane=small round=1 arm=1 B=6301776 N=2701 wall=6579850 builds=22 work=1121419
+    ma1017_test.go:80: MA1017 fixture=jq-gzip lane=wide round=1 arm=1 B=29184584 N=7131 wall=36276001 builds=198 work=7013555
+    ma1017_test.go:80: MA1017 fixture=jq-gzip lane=edge round=1 arm=1 B=5931616 N=2555 wall=6676832 builds=22 work=1060173
+    ma1017_test.go:80: MA1017 fixture=jq-gzip lane=small round=1 arm=2 B=6041152 N=2743 wall=9248098 builds=22 work=1121419
+    ma1017_test.go:80: MA1017 fixture=jq-gzip lane=wide round=1 arm=2 B=30179408 N=7029 wall=40866767 builds=158 work=7013555
+    ma1017_test.go:80: MA1017 fixture=jq-gzip lane=edge round=1 arm=2 B=5661576 N=2549 wall=6046874 builds=22 work=1060173
+    ma1017_test.go:80: MA1017 fixture=jq-gzip lane=small round=1 arm=4 B=5966968 N=2711 wall=6207205 builds=22 work=1121419
+    ma1017_test.go:80: MA1017 fixture=jq-gzip lane=wide round=1 arm=4 B=29786776 N=7106 wall=33749367 builds=198 work=7013555
+    ma1017_test.go:80: MA1017 fixture=jq-gzip lane=edge round=1 arm=4 B=5662520 N=2547 wall=7310454 builds=22 work=1060173
+    ma1017_test.go:80: MA1017 fixture=jq-gzip lane=small round=1 arm=7 B=5969048 N=2722 wall=7257745 builds=22 work=1121419
+    ma1017_test.go:80: MA1017 fixture=jq-gzip lane=wide round=1 arm=7 B=29631704 N=7006 wall=33976459 builds=158 work=7013555
+    ma1017_test.go:80: MA1017 fixture=jq-gzip lane=edge round=1 arm=7 B=5964208 N=2565 wall=6880683 builds=22 work=1060173
+    ma1017_test.go:80: MA1017 fixture=jq-gzip lane=small round=1 arm=8 B=6240904 N=2708 wall=6471452 builds=22 work=1121419
+    ma1017_test.go:80: MA1017 fixture=jq-gzip lane=wide round=1 arm=8 B=30066664 N=7138 wall=32699403 builds=198 work=7013555
+    ma1017_test.go:80: MA1017 fixture=jq-gzip lane=edge round=1 arm=8 B=5660496 N=2549 wall=6290650 builds=22 work=1060173
+    ma1017_test.go:80: MA1017 fixture=jq-gzip lane=small round=1 arm=0 B=6307160 N=2718 wall=6592910 builds=22 work=1121419
+    ma1017_test.go:80: MA1017 fixture=jq-gzip lane=wide round=1 arm=0 B=29793256 N=7147 wall=39392128 builds=198 work=7013555
+    ma1017_test.go:80: MA1017 fixture=jq-gzip lane=edge round=1 arm=0 B=5725376 N=2544 wall=6421682 builds=22 work=1060173
+    ma1017_test.go:80: MA1017 fixture=jq-gzip lane=small round=2 arm=2 B=6240880 N=2718 wall=7558497 builds=22 work=1121419
+    ma1017_test.go:80: MA1017 fixture=jq-gzip lane=wide round=2 arm=2 B=29057560 N=7002 wall=35099858 builds=158 work=7013555
+    ma1017_test.go:80: MA1017 fixture=jq-gzip lane=edge round=2 arm=2 B=5725720 N=2554 wall=6605248 builds=22 work=1060173
+    ma1017_test.go:80: MA1017 fixture=jq-gzip lane=small round=2 arm=4 B=5968200 N=2724 wall=9544564 builds=22 work=1121419
+    ma1017_test.go:80: MA1017 fixture=jq-gzip lane=wide round=2 arm=4 B=30002424 N=7135 wall=37755242 builds=198 work=7013555
+    ma1017_test.go:80: MA1017 fixture=jq-gzip lane=edge round=2 arm=4 B=5662616 N=2548 wall=7107254 builds=22 work=1060173
+    ma1017_test.go:80: MA1017 fixture=jq-gzip lane=small round=2 arm=7 B=6237784 N=2706 wall=7064474 builds=22 work=1121419
+    ma1017_test.go:80: MA1017 fixture=jq-gzip lane=wide round=2 arm=7 B=29393688 N=7016 wall=41903781 builds=158 work=7013555
+    ma1017_test.go:80: MA1017 fixture=jq-gzip lane=edge round=2 arm=7 B=5968232 N=2569 wall=7138591 builds=22 work=1060173
+    ma1017_test.go:80: MA1017 fixture=jq-gzip lane=small round=2 arm=8 B=5943584 N=2726 wall=7266358 builds=22 work=1121419
+    ma1017_test.go:80: MA1017 fixture=jq-gzip lane=wide round=2 arm=8 B=29249576 N=7118 wall=35789865 builds=198 work=7013555
+    ma1017_test.go:80: MA1017 fixture=jq-gzip lane=edge round=2 arm=8 B=5692528 N=2538 wall=5827915 builds=22 work=1060173
+    ma1017_test.go:80: MA1017 fixture=jq-gzip lane=small round=2 arm=0 B=6203680 N=2697 wall=6631508 builds=22 work=1121419
+    ma1017_test.go:80: MA1017 fixture=jq-gzip lane=wide round=2 arm=0 B=29696184 N=7116 wall=38369510 builds=198 work=7013555
+    ma1017_test.go:80: MA1017 fixture=jq-gzip lane=edge round=2 arm=0 B=5964720 N=2561 wall=6906067 builds=22 work=1060173
+    ma1017_test.go:80: MA1017 fixture=jq-gzip lane=small round=2 arm=1 B=6205328 N=2718 wall=6627517 builds=22 work=1121419
+    ma1017_test.go:80: MA1017 fixture=jq-gzip lane=wide round=2 arm=1 B=29016296 N=7128 wall=36778728 builds=198 work=7013555
+    ma1017_test.go:80: MA1017 fixture=jq-gzip lane=edge round=2 arm=1 B=5698944 N=2558 wall=7812805 builds=22 work=1060173
+    ma1017_test.go:80: MA1017 fixture=jq-gzip lane=small round=3 arm=4 B=5935200 N=2715 wall=6588849 builds=22 work=1121419
+    ma1017_test.go:80: MA1017 fixture=jq-gzip lane=wide round=3 arm=4 B=29526392 N=7147 wall=41654660 builds=198 work=7013555
+    ma1017_test.go:80: MA1017 fixture=jq-gzip lane=edge round=3 arm=4 B=5726336 N=2551 wall=6764664 builds=22 work=1060173
+    ma1017_test.go:80: MA1017 fixture=jq-gzip lane=small round=3 arm=7 B=5936504 N=2705 wall=7613049 builds=22 work=1121419
+    ma1017_test.go:80: MA1017 fixture=jq-gzip lane=wide round=3 arm=7 B=30240432 N=7016 wall=36690170 builds=158 work=7013555
+    ma1017_test.go:80: MA1017 fixture=jq-gzip lane=edge round=3 arm=7 B=5935624 N=2569 wall=7354651 builds=22 work=1060173
+    ma1017_test.go:80: MA1017 fixture=jq-gzip lane=small round=3 arm=8 B=6001376 N=2708 wall=10050730 builds=22 work=1121419
+    ma1017_test.go:80: MA1017 fixture=jq-gzip lane=wide round=3 arm=8 B=29458440 N=7128 wall=46940235 builds=198 work=7013555
+    ma1017_test.go:80: MA1017 fixture=jq-gzip lane=edge round=3 arm=8 B=5935024 N=2550 wall=6089648 builds=22 work=1060173
+    ma1017_test.go:80: MA1017 fixture=jq-gzip lane=small round=3 arm=0 B=6004736 N=2723 wall=7110203 builds=22 work=1121419
+    ma1017_test.go:80: MA1017 fixture=jq-gzip lane=wide round=3 arm=0 B=29761336 N=7119 wall=41353513 builds=198 work=7013555
+    ma1017_test.go:80: MA1017 fixture=jq-gzip lane=edge round=3 arm=0 B=5997008 N=2555 wall=5973053 builds=22 work=1060173
+    ma1017_test.go:80: MA1017 fixture=jq-gzip lane=small round=3 arm=1 B=5963552 N=2694 wall=6999698 builds=22 work=1121419
+    ma1017_test.go:80: MA1017 fixture=jq-gzip lane=wide round=3 arm=1 B=29555544 N=7115 wall=37480719 builds=198 work=7013555
+    ma1017_test.go:80: MA1017 fixture=jq-gzip lane=edge round=3 arm=1 B=5933376 N=2555 wall=6941886 builds=22 work=1060173
+    ma1017_test.go:80: MA1017 fixture=jq-gzip lane=small round=3 arm=2 B=5934392 N=2703 wall=6422274 builds=22 work=1121419
+    ma1017_test.go:80: MA1017 fixture=jq-gzip lane=wide round=3 arm=2 B=28916976 N=7001 wall=36934483 builds=158 work=7013555
+    ma1017_test.go:80: MA1017 fixture=jq-gzip lane=edge round=3 arm=2 B=5729120 N=2552 wall=5675200 builds=22 work=1060173
+--- FAIL: TestMA1017TranslatedWindows (2.15s)
+    --- FAIL: TestMA1017TranslatedWindows/controlled (0.06s)
+    --- PASS: TestMA1017TranslatedWindows/jq-gzip (2.10s)
+FAIL
+exit status 1
+FAIL	zeros3	2.166s

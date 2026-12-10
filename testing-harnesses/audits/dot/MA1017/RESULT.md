@@ -1,0 +1,5 @@
+# MA1017: DEFLATE translation frame scratch and table reuse held
+
+Three independent arms across two gzip inputs: reserve exact output capacity, retain at most sixteen already-validated decoder pairs per read, and copy only complete interior bytes while preserving OR at shared ends. All 1,440 valid signed ranges, twelve whole restores and verified program/source-byte counters matched stock. The separate controlled receipt corrects the starting fixture's nominal 4 KiB request, which was longer than that complete compressed object.
+
+On the larger jq-gzip fixture, shared tables reduced wide-lane decoder builds **198 → 158** in each batch but total allocation only about **1%**. Exact output capacity saved **1.5%** allocation there. Interior copying saved about **4.6%** in its 4 KiB lane but not on the small controlled input or wide lane. Timing overlapped A/A and the combined patch did not meet a robust broader allocation gate. Preserve the isolated prototypes, no translated-format, source-verification, or cache change.
