@@ -16,6 +16,7 @@ for f in testdata testing-harnesses;do
 done
 cp ma865/data/*.parquet ma879/data/*.sst ma887/data/
 sha256sum ma887/data/* >ma887/raw/fixtures.txt
+bash ma887/restore-git-fixture.sh
 python ma887/compose.py >ma887/raw/compose.log 2>&1
 gofmt -w ma887/source/zeros3.go
 cp ma887/source/zeros3.go ma887/tmp/source-before.go
