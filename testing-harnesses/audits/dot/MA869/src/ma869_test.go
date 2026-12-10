@@ -125,10 +125,14 @@ func TestMA869VersionedSSTStorage(t *testing.T) {
 					keep := 0
 					hp, e := l.s.PlanHistoryPrune(historyPruneOptions{Bucket: "b", KeepLast: &keep})
 					mustOK(t, e)
-					if hp.VersionsPruned < 2 {
-						t.Fatalf("expiry only retired %d versions", hp.VersionsPruned)
+					if hp.HistoricalSelected != 2 || hp.HistoricalExamined != 2 {
+						t.Fatalf("planned expiry saw %d and selected %d historical versions", hp.HistoricalExamined, hp.HistoricalSelected)
 					}
 					mustOK(t, l.s.ApplyHistoryPrune(&hp))
+					if hp.VersionsPruned != 2 {
+						t.Fatalf("applied expiry retired %d versions, want 2", hp.VersionsPruned)
+					}
+					t.Logf("MA869 expiry family=%s block=%d mode=%s selected=%d pruned=%d", fam, sz, mode, hp.HistoricalSelected, hp.VersionsPruned)
 					l.reclaim()
 					l.offline(func() {})
 					l.exact("latest after actual expiry and reopen")

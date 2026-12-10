@@ -12,6 +12,6 @@ if [ "$(find ma869/data -maxdepth 1 -name '*.sst' -type f | wc -l)" != 18 ];then
  rm -- ma869/tmp/rocksdict-0.3.28-cp312-cp312-manylinux_2_28_x86_64.whl ma869/tmp/rocksdict.json
 fi
 cp df63/{go.mod,zeros3.go} df63/*_test.go ma869/src/
-[ -e ma869/src/testing-harnesses ] || ln -s ../../df63/testing-harnesses ma869/src/
+# This panel uses only its verified neighboring fixture directory; no checkout fixture symlink needed.
 gofmt -w ma869/src/ma869_test.go
 (cd ma869/src; go test -short -run '^TestMA869VersionedSSTStorage$' -count=1 -v -timeout=360s)>ma869/raw/panel.log 2>&1

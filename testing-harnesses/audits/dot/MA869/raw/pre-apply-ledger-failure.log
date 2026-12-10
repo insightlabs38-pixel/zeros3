@@ -1,0 +1,119 @@
+=== RUN   TestMA869VersionedSSTStorage
+=== RUN   TestMA869VersionedSSTStorage/jq/4096/cdc
+    ma869_test.go:90: MA869 family=jq block=4096 mode=cdc phase=baseline n=3 input=4125258 files=10 apparent=4138498 ext4=4161536 chunk=4129870 authority=0
+    ma869_test.go:90: MA869 family=jq block=4096 mode=cdc phase=full n=3 input=4125258 files=10 apparent=4138498 ext4=4161536 chunk=4129870 authority=0
+    ma869_test.go:129: expiry only retired 0 versions
+=== RUN   TestMA869VersionedSSTStorage/jq/4096/policy
+    ma869_test.go:90: MA869 family=jq block=4096 mode=policy phase=baseline n=3 input=4125258 files=10 apparent=4138499 ext4=4161536 chunk=4129870 authority=0
+    ma869_test.go:95: MA869 policy family=jq block=4096 admitted=3 candidates=3 cdc=3027497 added=2939972
+    ma869_test.go:90: MA869 family=jq block=4096 mode=policy phase=full n=3 input=4125258 files=14 apparent=8109564 ext4=8151040 chunk=8100032 authority=3
+    ma869_test.go:129: expiry only retired 0 versions
+=== RUN   TestMA869VersionedSSTStorage/jq/4096/forced
+    ma869_test.go:90: MA869 family=jq block=4096 mode=forced phase=baseline n=3 input=4125258 files=10 apparent=4138499 ext4=4161536 chunk=4129870 authority=0
+    ma869_test.go:113: MA869 body key=jq-1.6 block=4096 recipe_blocks=411 groups=384 members=385 sha=edf559ddd88b390489b4e79129eae1463332e45acaad0c55f71530adde94e9c8
+    ma869_test.go:113: MA869 body key=jq-1.7 block=4096 recipe_blocks=783 groups=715 members=716 sha=5ebca6fa2fc450dd0c07871ce01a116bfd73263bb3d658cc2f1e61b9e02ff494
+    ma869_test.go:113: MA869 body key=jq-1.8.1 block=4096 recipe_blocks=899 groups=830 members=831 sha=711db8d0a77c1b5070ccfe71d3d846e1ce45c1b10feb1457b62ec65b76c36e94
+    ma869_test.go:90: MA869 family=jq block=4096 mode=forced phase=full n=3 input=4125258 files=14 apparent=8109564 ext4=8151040 chunk=8100032 authority=3
+    ma869_test.go:129: expiry only retired 0 versions
+=== RUN   TestMA869VersionedSSTStorage/jq/16384/cdc
+    ma869_test.go:90: MA869 family=jq block=16384 mode=cdc phase=baseline n=3 input=3588395 files=10 apparent=3600698 ext4=3629056 chunk=3592395 authority=0
+    ma869_test.go:90: MA869 family=jq block=16384 mode=cdc phase=full n=3 input=3588395 files=10 apparent=3600698 ext4=3629056 chunk=3592395 authority=0
+    ma869_test.go:129: expiry only retired 0 versions
+=== RUN   TestMA869VersionedSSTStorage/jq/16384/policy
+    ma869_test.go:90: MA869 family=jq block=16384 mode=policy phase=baseline n=3 input=3588395 files=10 apparent=3600699 ext4=3629056 chunk=3592395 authority=0
+    ma869_test.go:95: MA869 policy family=jq block=16384 admitted=3 candidates=3 cdc=3100036 added=2907173
+    ma869_test.go:90: MA869 family=jq block=16384 mode=policy phase=full n=3 input=3588395 files=14 apparent=8071755 ext4=8110080 chunk=8062548 authority=3
+    ma869_test.go:129: expiry only retired 0 versions
+=== RUN   TestMA869VersionedSSTStorage/jq/16384/forced
+    ma869_test.go:90: MA869 family=jq block=16384 mode=forced phase=baseline n=3 input=3588395 files=10 apparent=3600700 ext4=3629056 chunk=3592395 authority=0
+    ma869_test.go:113: MA869 body key=jq-1.6 block=16384 recipe_blocks=96 groups=384 members=385 sha=ae140d0470469dff572d64ec691b933eae24438ada208d3a7aa01268108748dd
+    ma869_test.go:113: MA869 body key=jq-1.7 block=16384 recipe_blocks=181 groups=715 members=716 sha=79223381fc26c6212026e760c553ffef4a45f8029abc5766a4cfc208c207688d
+    ma869_test.go:113: MA869 body key=jq-1.8.1 block=16384 recipe_blocks=209 groups=830 members=831 sha=dfda2f2ebbe43029c8e7850f70c08f8a0c5d9b69228cbaa70a3e0ab8720104e2
+    ma869_test.go:90: MA869 family=jq block=16384 mode=forced phase=full n=3 input=3588395 files=14 apparent=8071756 ext4=8110080 chunk=8062548 authority=3
+    ma869_test.go:129: expiry only retired 0 versions
+=== RUN   TestMA869VersionedSSTStorage/nginx/4096/cdc
+    ma869_test.go:90: MA869 family=nginx block=4096 mode=cdc phase=baseline n=3 input=9751859 files=11 apparent=9645960 ext4=9674752 chunk=9634534 authority=0
+    ma869_test.go:90: MA869 family=nginx block=4096 mode=cdc phase=full n=3 input=9751859 files=11 apparent=9645960 ext4=9674752 chunk=9634534 authority=0
+    ma869_test.go:129: expiry only retired 0 versions
+=== RUN   TestMA869VersionedSSTStorage/nginx/4096/policy
+    ma869_test.go:90: MA869 family=nginx block=4096 mode=policy phase=baseline n=3 input=9751859 files=11 apparent=9645960 ext4=9674752 chunk=9634534 authority=0
+    ma869_test.go:95: MA869 policy family=nginx block=4096 admitted=3 candidates=3 cdc=6925015 added=4894231
+    ma869_test.go:90: MA869 family=nginx block=4096 mode=policy phase=full n=3 input=9751859 files=14 apparent=16426324 ext4=16465920 chunk=16413989 authority=3
+    ma869_test.go:129: expiry only retired 0 versions
+=== RUN   TestMA869VersionedSSTStorage/nginx/4096/forced
+    ma869_test.go:90: MA869 family=nginx block=4096 mode=forced phase=baseline n=3 input=9751859 files=11 apparent=9645958 ext4=9674752 chunk=9634534 authority=0
+    ma869_test.go:113: MA869 body key=release-1.26.3 block=4096 recipe_blocks=2048 groups=1933 members=1934 sha=f410391b3a2fc182649c9007688cf9a2a388824f6a248ad6e9e31f4195b0e4e0
+    ma869_test.go:113: MA869 body key=release-1.28.0 block=4096 recipe_blocks=2091 groups=1965 members=1966 sha=3613e738f28a3a766c63b914bf91b1ebe9ff0db2030e20cc5b056a97f3bca0dd
+    ma869_test.go:113: MA869 body key=release-1.29.4 block=4096 recipe_blocks=2153 groups=2014 members=2015 sha=75ede9bc5372f8334f2e7417d25e2b8747bff9b413a9a29db20401bb4effd49f
+    ma869_test.go:90: MA869 family=nginx block=4096 mode=forced phase=full n=3 input=9751859 files=14 apparent=16426322 ext4=16465920 chunk=16413989 authority=3
+    ma869_test.go:129: expiry only retired 0 versions
+=== RUN   TestMA869VersionedSSTStorage/nginx/16384/cdc
+    ma869_test.go:90: MA869 family=nginx block=16384 mode=cdc phase=baseline n=3 input=7953840 files=11 apparent=7924614 ext4=7950336 chunk=7914124 authority=0
+    ma869_test.go:90: MA869 family=nginx block=16384 mode=cdc phase=full n=3 input=7953840 files=11 apparent=7924614 ext4=7950336 chunk=7914124 authority=0
+    ma869_test.go:129: expiry only retired 0 versions
+=== RUN   TestMA869VersionedSSTStorage/nginx/16384/policy
+    ma869_test.go:90: MA869 family=nginx block=16384 mode=policy phase=baseline n=3 input=7953840 files=11 apparent=7924614 ext4=7950336 chunk=7914124 authority=0
+    ma869_test.go:95: MA869 policy family=nginx block=16384 admitted=3 candidates=3 cdc=6768028 added=4797316
+    ma869_test.go:90: MA869 family=nginx block=16384 mode=policy phase=full n=3 input=7953840 files=14 apparent=16310212 ext4=16351232 chunk=16298813 authority=3
+    ma869_test.go:129: expiry only retired 0 versions
+=== RUN   TestMA869VersionedSSTStorage/nginx/16384/forced
+    ma869_test.go:90: MA869 family=nginx block=16384 mode=forced phase=baseline n=3 input=7953840 files=11 apparent=7924614 ext4=7950336 chunk=7914124 authority=0
+    ma869_test.go:113: MA869 body key=release-1.26.3 block=16384 recipe_blocks=477 groups=1933 members=1934 sha=9afe95caf4da0d538eb458b659e728665e9a10857afe8143b519a378016b52f4
+    ma869_test.go:113: MA869 body key=release-1.28.0 block=16384 recipe_blocks=487 groups=1965 members=1966 sha=f94b2306a42e54dc9e07181f6e0d74f1cd7a0138f372d88913226a8883a026e4
+    ma869_test.go:113: MA869 body key=release-1.29.4 block=16384 recipe_blocks=501 groups=2014 members=2015 sha=069adc9ff77c61c91a49e4368fff6b1e694aba6afe9971ada4f46263c14eef6d
+    ma869_test.go:90: MA869 family=nginx block=16384 mode=forced phase=full n=3 input=7953840 files=14 apparent=16310212 ext4=16351232 chunk=16298813 authority=3
+    ma869_test.go:129: expiry only retired 0 versions
+=== RUN   TestMA869VersionedSSTStorage/curl/4096/cdc
+    ma869_test.go:90: MA869 family=curl block=4096 mode=cdc phase=baseline n=3 input=26066268 files=11 apparent=26112262 ext4=26136576 chunk=26092312 authority=0
+    ma869_test.go:90: MA869 family=curl block=4096 mode=cdc phase=full n=3 input=26066268 files=11 apparent=26112262 ext4=26136576 chunk=26092312 authority=0
+    ma869_test.go:129: expiry only retired 0 versions
+=== RUN   TestMA869VersionedSSTStorage/curl/4096/policy
+    ma869_test.go:90: MA869 family=curl block=4096 mode=policy phase=baseline n=3 input=26066268 files=11 apparent=26112262 ext4=26136576 chunk=26092312 authority=0
+    ma869_test.go:95: MA869 policy family=curl block=4096 admitted=0 candidates=3 cdc=17336942 added=0
+    ma869_test.go:90: MA869 family=curl block=4096 mode=policy phase=full n=3 input=26066268 files=11 apparent=26112262 ext4=26136576 chunk=26092312 authority=0
+    ma869_test.go:129: expiry only retired 0 versions
+=== RUN   TestMA869VersionedSSTStorage/curl/4096/forced
+    ma869_test.go:90: MA869 family=curl block=4096 mode=forced phase=baseline n=3 input=26066268 files=11 apparent=26112262 ext4=26136576 chunk=26092312 authority=0
+    ma869_test.go:113: MA869 body key=curl-8_10_1 block=4096 recipe_blocks=4762 groups=4566 members=4567 sha=d338c332569b02f93e94734826c63434fd3093dc10b2fea24d48bba3066955e8
+    ma869_test.go:113: MA869 body key=curl-8_15_0 block=4096 recipe_blocks=4860 groups=4645 members=4646 sha=b3d2fb9a62425b046ce930e249e79c78ebf465e86a8aa4f2d9ef4464a64e1eba
+    ma869_test.go:113: MA869 body key=curl-8_17_0 block=4096 recipe_blocks=4638 groups=4470 members=4471 sha=63806d0e04df9de2ec993551c2ccb56ceca13de243f14368dfbad8ab8c943aa8
+    ma869_test.go:90: MA869 family=curl block=4096 mode=forced phase=full n=3 input=26066268 files=14 apparent=53805746 ext4=53846016 chunk=53784887 authority=3
+    ma869_test.go:129: expiry only retired 0 versions
+=== RUN   TestMA869VersionedSSTStorage/curl/16384/cdc
+    ma869_test.go:90: MA869 family=curl block=16384 mode=cdc phase=baseline n=3 input=20408219 files=11 apparent=20445164 ext4=20467712 chunk=20428347 authority=0
+    ma869_test.go:90: MA869 family=curl block=16384 mode=cdc phase=full n=3 input=20408219 files=11 apparent=20445164 ext4=20467712 chunk=20428347 authority=0
+    ma869_test.go:129: expiry only retired 0 versions
+=== RUN   TestMA869VersionedSSTStorage/curl/16384/policy
+    ma869_test.go:90: MA869 family=curl block=16384 mode=policy phase=baseline n=3 input=20408219 files=11 apparent=20445162 ext4=20467712 chunk=20428347 authority=0
+    ma869_test.go:95: MA869 policy family=curl block=16384 admitted=0 candidates=3 cdc=16852906 added=0
+    ma869_test.go:90: MA869 family=curl block=16384 mode=policy phase=full n=3 input=20408219 files=11 apparent=20445162 ext4=20467712 chunk=20428347 authority=0
+    ma869_test.go:129: expiry only retired 0 versions
+=== RUN   TestMA869VersionedSSTStorage/curl/16384/forced
+    ma869_test.go:90: MA869 family=curl block=16384 mode=forced phase=baseline n=3 input=20408219 files=11 apparent=20445163 ext4=20467712 chunk=20428347 authority=0
+    ma869_test.go:113: MA869 body key=curl-8_10_1 block=16384 recipe_blocks=1119 groups=4566 members=4567 sha=f97f5a286b3a99d9bcb60bd28b2b829b80edbc0e2989b6d7eb2e08357a2561ec
+    ma869_test.go:113: MA869 body key=curl-8_15_0 block=16384 recipe_blocks=1142 groups=4645 members=4646 sha=19d0a5b148a5ee54833faf2e9cb11eb1921e426b53a5960535596aee9d832799
+    ma869_test.go:113: MA869 body key=curl-8_17_0 block=16384 recipe_blocks=1089 groups=4470 members=4471 sha=4692904a1827ba4bdc88f9a3fddc91026276a616d04fe100c1c5db91ade9c760
+    ma869_test.go:90: MA869 family=curl block=16384 mode=forced phase=full n=3 input=20408219 files=14 apparent=53523565 ext4=53559296 chunk=53505840 authority=3
+    ma869_test.go:129: expiry only retired 0 versions
+--- FAIL: TestMA869VersionedSSTStorage (28.83s)
+    --- FAIL: TestMA869VersionedSSTStorage/jq/4096/cdc (0.09s)
+    --- FAIL: TestMA869VersionedSSTStorage/jq/4096/policy (1.60s)
+    --- FAIL: TestMA869VersionedSSTStorage/jq/4096/forced (0.62s)
+    --- FAIL: TestMA869VersionedSSTStorage/jq/16384/cdc (0.09s)
+    --- FAIL: TestMA869VersionedSSTStorage/jq/16384/policy (1.40s)
+    --- FAIL: TestMA869VersionedSSTStorage/jq/16384/forced (0.58s)
+    --- FAIL: TestMA869VersionedSSTStorage/nginx/4096/cdc (0.14s)
+    --- FAIL: TestMA869VersionedSSTStorage/nginx/4096/policy (2.64s)
+    --- FAIL: TestMA869VersionedSSTStorage/nginx/4096/forced (1.83s)
+    --- FAIL: TestMA869VersionedSSTStorage/nginx/16384/cdc (0.14s)
+    --- FAIL: TestMA869VersionedSSTStorage/nginx/16384/policy (2.46s)
+    --- FAIL: TestMA869VersionedSSTStorage/nginx/16384/forced (1.72s)
+    --- FAIL: TestMA869VersionedSSTStorage/curl/4096/cdc (0.28s)
+    --- FAIL: TestMA869VersionedSSTStorage/curl/4096/policy (4.26s)
+    --- FAIL: TestMA869VersionedSSTStorage/curl/4096/forced (4.04s)
+    --- FAIL: TestMA869VersionedSSTStorage/curl/16384/cdc (0.25s)
+    --- FAIL: TestMA869VersionedSSTStorage/curl/16384/policy (3.42s)
+    --- FAIL: TestMA869VersionedSSTStorage/curl/16384/forced (3.26s)
+FAIL
+exit status 1
+FAIL	zeros3	28.841s

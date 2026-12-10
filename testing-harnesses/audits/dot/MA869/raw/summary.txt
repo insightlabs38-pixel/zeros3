@@ -1,0 +1,36 @@
+curl 4096 full admitted 0 CDC {'ext4': 26136576, 'chunk': 26092312, 'apparent': 26112260, 'files': 11, 'n': 3, 'input': 26066268, 'authority': 0}
+policy {'ext4': 26136576, 'chunk': 26092312, 'apparent': 26112262, 'files': 11, 'n': 3, 'input': 26066268, 'authority': 0} ext4_delta=+0 (+0.00%) chunk_delta=+0 (+0.00%) apparent_delta=+2 (+0.00%)
+forced {'ext4': 53846016, 'chunk': 53784887, 'apparent': 53805745, 'files': 14, 'n': 3, 'input': 26066268, 'authority': 3} ext4_delta=+27709440 (+106.02%) chunk_delta=+27692575 (+106.13%) apparent_delta=+27693485 (+106.06%)
+curl 4096 latest admitted 0 CDC {'ext4': 8724480, 'chunk': 8690165, 'apparent': 8701664, 'files': 9, 'n': 1, 'input': 8681385, 'authority': 0}
+policy {'ext4': 8724480, 'chunk': 8690165, 'apparent': 8701663, 'files': 9, 'n': 1, 'input': 8681385, 'authority': 0} ext4_delta=+0 (+0.00%) chunk_delta=+0 (+0.00%) apparent_delta=-1 (-0.00%)
+forced {'ext4': 17215488, 'chunk': 17178446, 'apparent': 17190286, 'files': 10, 'n': 1, 'input': 8681385, 'authority': 1} ext4_delta=+8491008 (+97.32%) chunk_delta=+8488281 (+97.68%) apparent_delta=+8488622 (+97.55%)
+curl 16384 full admitted 0 CDC {'ext4': 20467712, 'chunk': 20428347, 'apparent': 20445164, 'files': 11, 'n': 3, 'input': 20408219, 'authority': 0}
+policy {'ext4': 20467712, 'chunk': 20428347, 'apparent': 20445163, 'files': 11, 'n': 3, 'input': 20408219, 'authority': 0} ext4_delta=+0 (+0.00%) chunk_delta=+0 (+0.00%) apparent_delta=-1 (-0.00%)
+forced {'ext4': 53559296, 'chunk': 53505840, 'apparent': 53523566, 'files': 14, 'n': 3, 'input': 20408219, 'authority': 3} ext4_delta=+33091584 (+161.68%) chunk_delta=+33077493 (+161.92%) apparent_delta=+33078402 (+161.79%)
+curl 16384 latest admitted 0 CDC {'ext4': 6844416, 'chunk': 6815387, 'apparent': 6825627, 'files': 9, 'n': 1, 'input': 6808987, 'authority': 0}
+policy {'ext4': 6844416, 'chunk': 6815387, 'apparent': 6825626, 'files': 9, 'n': 1, 'input': 6808987, 'authority': 0} ext4_delta=+0 (+0.00%) chunk_delta=+0 (+0.00%) apparent_delta=-1 (-0.00%)
+forced {'ext4': 17121280, 'chunk': 17086374, 'apparent': 17096954, 'files': 10, 'n': 1, 'input': 6808987, 'authority': 1} ext4_delta=+10276864 (+150.15%) chunk_delta=+10270987 (+150.70%) apparent_delta=+10271327 (+150.48%)
+jq 4096 full admitted 3 CDC {'ext4': 4161536, 'chunk': 4129870, 'apparent': 4138499, 'files': 10, 'n': 3, 'input': 4125258, 'authority': 0}
+policy {'ext4': 8151040, 'chunk': 8100032, 'apparent': 8109564, 'files': 14, 'n': 3, 'input': 4125258, 'authority': 3} ext4_delta=+3989504 (+95.87%) chunk_delta=+3970162 (+96.13%) apparent_delta=+3971065 (+95.95%)
+forced {'ext4': 8151040, 'chunk': 8100032, 'apparent': 8109563, 'files': 14, 'n': 3, 'input': 4125258, 'authority': 3} ext4_delta=+3989504 (+95.87%) chunk_delta=+3970162 (+96.13%) apparent_delta=+3971064 (+95.95%)
+jq 4096 latest admitted 3 CDC {'ext4': 1822720, 'chunk': 1793180, 'apparent': 1801151, 'files': 9, 'n': 1, 'input': 1790996, 'authority': 0}
+policy {'ext4': 3518464, 'chunk': 3486071, 'apparent': 3494359, 'files': 10, 'n': 1, 'input': 1790996, 'authority': 1} ext4_delta=+1695744 (+93.03%) chunk_delta=+1692891 (+94.41%) apparent_delta=+1693208 (+94.01%)
+forced {'ext4': 3518464, 'chunk': 3486071, 'apparent': 3494359, 'files': 10, 'n': 1, 'input': 1790996, 'authority': 1} ext4_delta=+1695744 (+93.03%) chunk_delta=+1692891 (+94.41%) apparent_delta=+1693208 (+94.01%)
+jq 16384 full admitted 3 CDC {'ext4': 3629056, 'chunk': 3592395, 'apparent': 3600700, 'files': 10, 'n': 3, 'input': 3588395, 'authority': 0}
+policy {'ext4': 8110080, 'chunk': 8062548, 'apparent': 8071756, 'files': 14, 'n': 3, 'input': 3588395, 'authority': 3} ext4_delta=+4481024 (+123.48%) chunk_delta=+4470153 (+124.43%) apparent_delta=+4471056 (+124.17%)
+forced {'ext4': 8110080, 'chunk': 8062548, 'apparent': 8071756, 'files': 14, 'n': 3, 'input': 3588395, 'authority': 3} ext4_delta=+4481024 (+123.48%) chunk_delta=+4470153 (+124.43%) apparent_delta=+4471056 (+124.17%)
+jq 16384 latest admitted 3 CDC {'ext4': 1593344, 'chunk': 1561905, 'apparent': 1569621, 'files': 9, 'n': 1, 'input': 1560197, 'authority': 0}
+policy {'ext4': 3502080, 'chunk': 3470093, 'apparent': 3478129, 'files': 10, 'n': 1, 'input': 1560197, 'authority': 1} ext4_delta=+1908736 (+119.79%) chunk_delta=+1908188 (+122.17%) apparent_delta=+1908508 (+121.59%)
+forced {'ext4': 3502080, 'chunk': 3470093, 'apparent': 3478128, 'files': 10, 'n': 1, 'input': 1560197, 'authority': 1} ext4_delta=+1908736 (+119.79%) chunk_delta=+1908188 (+122.17%) apparent_delta=+1908507 (+121.59%)
+nginx 4096 full admitted 3 CDC {'ext4': 9674752, 'chunk': 9634534, 'apparent': 9645959, 'files': 11, 'n': 3, 'input': 9751859, 'authority': 0}
+policy {'ext4': 16465920, 'chunk': 16413989, 'apparent': 16426323, 'files': 14, 'n': 3, 'input': 9751859, 'authority': 3} ext4_delta=+6791168 (+70.19%) chunk_delta=+6779455 (+70.37%) apparent_delta=+6780364 (+70.29%)
+forced {'ext4': 16465920, 'chunk': 16413989, 'apparent': 16426324, 'files': 14, 'n': 3, 'input': 9751859, 'authority': 3} ext4_delta=+6791168 (+70.19%) chunk_delta=+6779455 (+70.37%) apparent_delta=+6780365 (+70.29%)
+nginx 4096 latest admitted 3 CDC {'ext4': 3338240, 'chunk': 3308375, 'apparent': 3317087, 'files': 9, 'n': 1, 'input': 3329083, 'authority': 0}
+policy {'ext4': 5439488, 'chunk': 5404053, 'apparent': 5413106, 'files': 10, 'n': 1, 'input': 3329083, 'authority': 1} ext4_delta=+2101248 (+62.94%) chunk_delta=+2095678 (+63.34%) apparent_delta=+2096019 (+63.19%)
+forced {'ext4': 5439488, 'chunk': 5404053, 'apparent': 5413106, 'files': 10, 'n': 1, 'input': 3329083, 'authority': 1} ext4_delta=+2101248 (+62.94%) chunk_delta=+2095678 (+63.34%) apparent_delta=+2096019 (+63.19%)
+nginx 16384 full admitted 3 CDC {'ext4': 7950336, 'chunk': 7914124, 'apparent': 7924614, 'files': 11, 'n': 3, 'input': 7953840, 'authority': 0}
+policy {'ext4': 16351232, 'chunk': 16298813, 'apparent': 16310212, 'files': 14, 'n': 3, 'input': 7953840, 'authority': 3} ext4_delta=+8400896 (+105.67%) chunk_delta=+8384689 (+105.95%) apparent_delta=+8385598 (+105.82%)
+forced {'ext4': 16351232, 'chunk': 16298813, 'apparent': 16310211, 'files': 14, 'n': 3, 'input': 7953840, 'authority': 3} ext4_delta=+8400896 (+105.67%) chunk_delta=+8384689 (+105.95%) apparent_delta=+8385597 (+105.82%)
+nginx 16384 latest admitted 3 CDC {'ext4': 2744320, 'chunk': 2715181, 'apparent': 2723497, 'files': 9, 'n': 1, 'input': 2712453, 'authority': 0}
+policy {'ext4': 5398528, 'chunk': 5365062, 'apparent': 5373718, 'files': 10, 'n': 1, 'input': 2712453, 'authority': 1} ext4_delta=+2654208 (+96.72%) chunk_delta=+2649881 (+97.60%) apparent_delta=+2650221 (+97.31%)
+forced {'ext4': 5398528, 'chunk': 5364580, 'apparent': 5373237, 'files': 10, 'n': 1, 'input': 2712453, 'authority': 1} ext4_delta=+2654208 (+96.72%) chunk_delta=+2649399 (+97.58%) apparent_delta=+2649740 (+97.29%)

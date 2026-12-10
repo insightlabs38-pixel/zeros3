@@ -1,0 +1,2 @@
+Second setup reached the existing fixture set but stopped before Go compilation because a dangling optional fixture symlink already existed. Fixed the idempotency check; no measured work to repeat.
+A panel read the VersionsPruned mutation-result field before applying the prune. Fixed the harness to assert HistoricalSelected first and VersionsPruned after Apply; retained original full-history observations and failure log. Fixture generation was not repeated.
