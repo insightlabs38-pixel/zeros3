@@ -29,7 +29,9 @@ flushes, no PMU). Toolchain go1.27.5. Verdict and qualification status: see STAT
    - Under txn, a failed segment fsync fails every later batch until reopen (TestP1C_FailedBatchFailsEveryMemberAndOnlyThem),
      a wider failure scope than split (documented by DF56 as intended).
    J2 also lacks fail-closed coverage: the unknown-record and torn-frame tests hand-craft J1 frames, so they test
-   nothing on J2 (TestJournal_GenuinelyUnknownRecordTypeStillFailsClosed, TestPrune_CrashBoundaries).
+   nothing on J2. Probing it found a defect: J2 cuts off a sealed group that holds an unknown record type as if it were
+   a torn tail (`journalCheckGroup` folds the type check into the frame checks, zeros3.go:18077), so an older build
+   opening a newer build's J2 journal discards the newest records; J1 refuses the same record. P4 fixes it.
 4. **Pareto at the pin (measured, raw/ab, rules frozen in raw/ab-prereg.md before the runs).** Medians of 3, ratio to
    split. Device bytes and writes per op include the syncfs drain.
 
@@ -76,7 +78,19 @@ flushes, no PMU). Toolchain go1.27.5. Verdict and qualification status: see STAT
 - **P3 stats open-segment accounting**: read-only openers keep their own scanned open-segment bytes and records;
   open segments leave the pack summary. Test TestF27StatsOpenSegmentReadOnlyAgreesWithOwner fails on the pin, passes patched.
   Public JSON changes value, not shape: `pack_count` no longer counts open segments.
-Applied together they need one `go generate` (both maps change). Qualification results: STATE.md.
+- **P4 J2 sealed unknown-type group fails closed**: a group whose footer digest verifies but which holds an unknown
+  record type stops the open with `unknown-record-type` damage; a torn copy of the same group still opens. Test
+  TestF27J2SealedUnknownRecordTypeFailsClosed fails on the pin (journal 426 -> 260 bytes), passes patched. This is a
+  behavior change (refuse instead of truncate) and needs the compatibility decision the brief reserves.
+Applied together they need the source map (`testing-harnesses/z4/c1/srcmap.py zeros3.go`) and producer table
+(`ZEROS3_PRODUCER_UPDATE=1 go test -run TestDF45ProducerIdentity`) regenerated once. Producer sums do not move in any
+of the four; only the whole-file digest does.
+
+## Qualification (raw/qual)
+validate.sh fast passed on P1, P2 and P3 each and on P1+P2+P3 together. root-qualify (full, strict) on P1+P2+P3:
+2144 pass, 259 skip, 0 test failures; it exits 1 on one unexpected skip, TestDF65Phases, because the pin's
+skip-policy.tsv has no DF65 entry (pin debt, untouched by the patches). P4 qualification: see STATE.md.
+Authority and authority-race lanes were not run.
 
 ## Reproduce
 `code/inv` (inventory: `go build`, `f27inv -dir ENGINE > inv.tsv`), `code/probe/workload.sh`, `code/lanes/run.sh`,

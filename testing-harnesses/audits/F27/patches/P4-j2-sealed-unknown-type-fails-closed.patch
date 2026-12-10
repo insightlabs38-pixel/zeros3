@@ -1,0 +1,261 @@
+diff --git a/zeros3.go b/zeros3.go
+index ad201b7b6..c642c3f93 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -101,52 +101,52 @@ import (
+ //    15756    Unified publication units: one-barrier commit groups, journal redo (DF56)
+ //    16196    Manifests (immutable, JSON)
+ //    17472    Visibility journal (append-only, checksummed)
+-//    19748    Store: format, namespace, and object CRUD
+-//    20568    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+-//    26653    Version history/restore, history pruning, ListObjectsV2
+-//    27277    SigV4 authentication (header and presigned-URL)
+-//    28518    Request payload checksums and S3-shaped XML error/response types
+-//    28987    HTTP routing and S3 operation handlers
+-//    29845    Conditional operations (PUT/GET/HEAD preconditions)
+-//    31057    CopyObject
+-//    31343    Multipart upload
+-//    32802    Stats and reachability scanning
+-//    35804    Verify
+-//    36020    Store locking and safe offline GC
+-//    36351    Offline compaction (`zeros3 compact`)
+-//    37977    Pack reclamation and repacking (`zeros3 repack`)
+-//    39927    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+-//    40387    Online maintenance: epochs, pins, live GC and repack (B4)
+-//    43166    Optimization scheduling: dirty families, bounded slices (DF27)
+-//    43678    Physical tiers: status and pack movement (`zeros3 tier`)
+-//    44191    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+-//    45402    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+-//    48832    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+-//    51355    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+-//    52313    Delta sync client, credentials, and parallel transfer
+-//    55597    Bulk logical-chunk transport (v2)
+-//    56511    Recursive directory sync
+-//    56816    Remote replication (`zeros3 replicate`)
+-//    57927    Peer-assisted corruption repair (`zeros3 repair`)
+-//    58629    Namespace (prefix/bucket) replication
+-//    60659    Copy-on-write namespace fork (`zeros3 fork`)
+-//    60867    Snapshots and restore
+-//    62359    Structural diff and inspect (introspection)
+-//    64852    Portable snapshot bundles (`zeros3 bundle`)
+-//    66093    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    66965    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    86218    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//    97593    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   104492    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   105578    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   106711    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   107887    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   108831    Verified decoded-window cache (B9)
+-//   111117    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   112407    Windowed and estimated similarity deltas (extracted dcore)
+-//   114488    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   122609    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   128881    CLI dispatch, HTTP server/startup, and main
++//    19789    Store: format, namespace, and object CRUD
++//    20609    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
++//    26694    Version history/restore, history pruning, ListObjectsV2
++//    27318    SigV4 authentication (header and presigned-URL)
++//    28559    Request payload checksums and S3-shaped XML error/response types
++//    29028    HTTP routing and S3 operation handlers
++//    29886    Conditional operations (PUT/GET/HEAD preconditions)
++//    31098    CopyObject
++//    31384    Multipart upload
++//    32843    Stats and reachability scanning
++//    35845    Verify
++//    36061    Store locking and safe offline GC
++//    36392    Offline compaction (`zeros3 compact`)
++//    38018    Pack reclamation and repacking (`zeros3 repack`)
++//    39968    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
++//    40428    Online maintenance: epochs, pins, live GC and repack (B4)
++//    43207    Optimization scheduling: dirty families, bounded slices (DF27)
++//    43719    Physical tiers: status and pack movement (`zeros3 tier`)
++//    44232    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
++//    45443    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
++//    48873    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
++//    51396    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
++//    52354    Delta sync client, credentials, and parallel transfer
++//    55638    Bulk logical-chunk transport (v2)
++//    56552    Recursive directory sync
++//    56857    Remote replication (`zeros3 replicate`)
++//    57968    Peer-assisted corruption repair (`zeros3 repair`)
++//    58670    Namespace (prefix/bucket) replication
++//    60700    Copy-on-write namespace fork (`zeros3 fork`)
++//    60908    Snapshots and restore
++//    62400    Structural diff and inspect (introspection)
++//    64893    Portable snapshot bundles (`zeros3 bundle`)
++//    66134    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    67006    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//    86259    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//    97634    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   104533    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   105619    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   106752    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   107928    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   108872    Verified decoded-window cache (B9)
++//   111158    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   112448    Windowed and estimated similarity deltas (extracted dcore)
++//   114529    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   122650    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   128922    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -18088,18 +18088,52 @@ func journalGroupFrames(body []byte, first uint64, count int, visit func(journal
+ }
+ 
+ func journalCheckGroup(b []byte, pos journalGroupPos, count int) (journalGroupPos, bool) {
++	next, ok := journalGroupSealed(b, pos, count)
++	if !ok || !journalGroupFrames(b[journalGroupBegin:len(b)-journalGroupFooter], pos.sequence+1, count, nil) {
++		return journalGroupPos{}, false
++	}
++	return next, true
++}
++
++// journalGroupSealed checks the footer: its counts and cursor continue pos,
++// and its digest binds every byte of the group, frames included.
++func journalGroupSealed(b []byte, pos journalGroupPos, count int) (journalGroupPos, bool) {
+ 	end := len(b)
+ 	f := b[end-journalGroupFooter:]
+ 	digest := sha256.Sum256(b[:end-32])
+ 	if string(f[:4]) != "J2FT" || binary.BigEndian.Uint32(f[4:]) != uint32(count) ||
+ 		binary.BigEndian.Uint64(f[8:]) != uint64(pos.end) || binary.BigEndian.Uint64(f[16:]) != pos.number+1 ||
+-		binary.BigEndian.Uint64(f[24:]) != pos.sequence+uint64(count) || !bytes.Equal(f[32:], digest[:]) ||
+-		!journalGroupFrames(b[journalGroupBegin:end-journalGroupFooter], pos.sequence+1, count, nil) {
++		binary.BigEndian.Uint64(f[24:]) != pos.sequence+uint64(count) || !bytes.Equal(f[32:], digest[:]) {
+ 		return journalGroupPos{}, false
+ 	}
+ 	return journalGroupPos{end: pos.end + int64(end), number: pos.number + 1, sequence: pos.sequence + uint64(count), digest: digest}, true
+ }
+ 
++// journalGroupUnknownType finds a record type this build does not know in a
++// group whose footer seals it. A sealed group was written whole, so it is
++// not an interrupted final group: like an unknown type in an ungrouped
++// journal, it must stop the open rather than be cut off as a torn tail.
++func journalGroupUnknownType(b []byte, pos journalGroupPos, count int) (byte, bool) {
++	if _, ok := journalGroupSealed(b, pos, count); !ok {
++		return 0, false
++	}
++	body := b[journalGroupBegin : len(b)-journalGroupFooter]
++	for range count {
++		if len(body) < journalHeaderSize+4 {
++			return 0, false
++		}
++		if typ := body[6]; !journalKnownType(typ) {
++			return typ, true
++		}
++		end := int64(binary.BigEndian.Uint32(body[16:20])) + journalHeaderSize + 4
++		if end > int64(len(body)) {
++			return 0, false
++		}
++		body = body[end:]
++	}
++	return 0, false
++}
++
+ // A verified checkpoint binds the complete preceding bytes. Its final
+ // group's footer gives the hash chain cursor for the following group.
+ func journalGroupStart(f io.ReaderAt, offset int64, seq uint64) (journalGroupPos, error) {
+@@ -18199,6 +18233,13 @@ func scanJournalGroups(f io.ReaderAt, start, end int64, seq uint64, keep bool, a
+ 		}
+ 		next, ok := journalCheckGroup(group, pos, count)
+ 		if !ok {
++			if typ, unknown := journalGroupUnknownType(group, pos, count); unknown {
++				sc.ValidEnd, sc.LastSeq = pos.end, pos.sequence
++				sc.Damage = &journalDamage{Offset: pos.end, Size: end, Seq: pos.sequence + 1, Cause: journalCauseBadType,
++					Detail:     fmt.Sprintf("journal: sealed group beginning at %d holds unknown record type %d", pos.end, typ),
++					CorrectLen: -1, LaterValid: -1, Probe: "complete"}
++				return sc, pos, applyErr, nil
++			}
+ 			break
+ 		}
+ 		if apply != nil && applyErr == nil {
+@@ -102834,7 +102875,7 @@ var rgProducerSums = map[byte]string{
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "e89711e6d8d7c71b1b4cfaa1b89c7ca2daacd280664665e15400b5265ea9e243"
++const rgProducerSource = "2ffe026082efd015af68d2fec87422aa712625e9526405c6bf4e075f4b70f924"
+ 
+ // END rgProducerSource
+ 
+diff --git a/zeros3_f27_j2_test.go b/zeros3_f27_j2_test.go
+new file mode 100644
+index 000000000..8eeeb18d1
+--- /dev/null
++++ b/zeros3_f27_j2_test.go
+@@ -0,0 +1,74 @@
++package main
++
++import (
++	"encoding/binary"
++	"hash/crc32"
++	"os"
++	"path/filepath"
++	"strings"
++	"testing"
++)
++
++// TestF27J2SealedUnknownRecordTypeFailsClosed asks of the grouped journal
++// what TestJournal_GenuinelyUnknownRecordTypeStillFailsClosed asks of the
++// ungrouped one: a record type this build does not know stops the open. The
++// group carrying it is sealed, so it was written whole by some build and must
++// not be cut off as an interrupted final group. The same group with its last
++// bytes missing is still a torn tail and opens, as before.
++func TestF27J2SealedUnknownRecordTypeFailsClosed(t *testing.T) {
++	t.Setenv("ZEROS3_JOURNAL_FORMAT", "j2")
++	for _, torn := range []bool{false, true} {
++		dir := t.TempDir()
++		s, err := OpenStore(dir)
++		mustOK(t, err)
++		mustOK(t, s.CreateBucket("b"))
++		if s.journal.group == nil {
++			t.Fatal("store is not grouped")
++		}
++		pos := *s.journal.group
++		mustOK(t, s.Close())
++
++		payload := []byte(`{"bogus":true}`)
++		fr := make([]byte, journalHeaderSize)
++		copy(fr[0:4], journalMagic)
++		binary.BigEndian.PutUint16(fr[4:6], journalFrameVersion)
++		fr[6] = 200 // no build has defined this type
++		binary.BigEndian.PutUint64(fr[8:16], pos.sequence+1)
++		binary.BigEndian.PutUint32(fr[16:20], uint32(len(payload)))
++		fr = append(fr, payload...)
++		fr = binary.BigEndian.AppendUint32(fr, crc32.Checksum(fr, castagnoliTable))
++		g, _ := journalSealGroup(append(make([]byte, journalGroupBegin), fr...), pos, 1)
++		if torn {
++			g = g[:len(g)-7]
++		}
++
++		p := filepath.Join(dir, "journal", "visibility.log")
++		f, err := os.OpenFile(p, os.O_WRONLY|os.O_APPEND, 0)
++		mustOK(t, err)
++		_, err = f.Write(g)
++		mustOK(t, err)
++		mustOK(t, f.Close())
++		want := pos.end + int64(len(g))
++
++		s2, err := OpenStore(dir)
++		fi, serr := os.Stat(p)
++		mustOK(t, serr)
++		if torn {
++			if err != nil {
++				t.Fatalf("torn group: open refused: %v", err)
++			}
++			mustOK(t, s2.Close())
++			continue
++		}
++		if err == nil {
++			s2.Close()
++			t.Fatalf("sealed group with an unknown record type was accepted (journal %d -> %d bytes)", want, fi.Size())
++		}
++		if !strings.Contains(err.Error(), "unknown record type 200") {
++			t.Fatalf("refusal does not name the record type: %v", err)
++		}
++		if fi.Size() != want {
++			t.Fatalf("refused open still changed the journal: %d -> %d bytes", want, fi.Size())
++		}
++	}
++}
