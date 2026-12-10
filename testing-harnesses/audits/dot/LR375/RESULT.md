@@ -1,0 +1,5 @@
+# LR375 — Codec window memory and proof-model memory are different
+
+[RFC 8878’s Window Descriptor](https://www.rfc-editor.org/rfc/rfc8878.html#section-3.1.1.1.2) governs decoding history and the allowed decoder memory policy. The [upstream Zstandard API manual](https://facebook.github.io/zstd/doc/api_manual_latest.html) documents separate streaming buffer guidance, including reusable contexts and respecting output limits. Neither instructs a storage reader to build ZeroS3’s optional match-model representation.
+
+[MA791](../MA791/RESULT.md) found that input buffering explained only ~1.8% of allocated bytes in the Pebble scan. [MA793](../MA793/SCREEN.md) retained the full parser, window, checksum/length limits and exact compressed reproduction, but changed internal short-read proof units from model-derived units to explicit units. On the two native files the proof-model avoidance made a much larger difference than the stream buffer alone. Keep analysis/recipe production and the read contract separate; do not shrink legal windows or drop proof obligations to reproduce this allocation result.

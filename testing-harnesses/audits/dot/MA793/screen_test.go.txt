@@ -1,0 +1,118 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"os"
+	"reflect"
+	"runtime"
+	"strings"
+	"syscall"
+	"testing"
+	"time"
+)
+
+func ma793CPU() int64 {
+	var r syscall.Rusage
+	if err := syscall.Getrusage(syscall.RUSAGE_SELF, &r); err != nil {
+		panic(err)
+	}
+	return (r.Utime.Sec+r.Stime.Sec)*1000000 + r.Utime.Usec + r.Stime.Usec
+}
+
+func TestMA793NativeSSTZstdScratch(t *testing.T) {
+	ma787PayloadOnly = true
+	defer func() { ma787PayloadOnly = false; ma793Mode = 0 }()
+	for _, f := range []struct{ name, path string }{{"lz4", "testdata/p7/rocksdb_lz4_small.sst"}, {"lz4hc", "testdata/p7/rocksdb_lz4hc_small.sst"}, {"rocks_zstd", "testing-harnesses/z3/sstz3/testdata/rocksdb-zstd.sst"}, {"pebble_zstd", "testing-harnesses/z3/sstz3/testdata/pebble-zstd.sst"}} {
+		t.Run(f.name, func(t *testing.T) {
+			src, e := os.ReadFile(f.path)
+			mustOK(t, e)
+			lim := repStructuredSSTLimits()
+			lim.Hard = true
+			open := func() *repSSTable {
+				tt, e := repSSOpen(bytes.NewReader(src), int64(len(src)), lim)
+				mustOK(t, e)
+				mustOK(t, tt.Reject())
+				return tt
+			}
+			scan := func(t0 *repSSTable, summary bool) (n int, sum [32]byte) {
+				rd := bytes.NewReader(src)
+				var data bytes.Buffer
+				for _, h := range t0.Blocks {
+					raw, e := repSSReadBlock(rd, int64(len(src)), h, t0.Footer.Checksum, true, lim)
+					mustOK(t, e)
+					if raw.Comp() == repSSCompZstd && summary {
+						plain, recipe, e := repSSanalyzeZstdBlock(raw.Payload, lim)
+						mustOK(t, e)
+						var wire bytes.Buffer
+						mustOK(t, repSSreplayZstdBlock(&wire, recipe, plain, lim))
+						if !bytes.Equal(wire.Bytes(), raw.Payload) {
+							t.Fatal("exact recipe differs")
+						}
+					}
+					b, _, e := repSSDecodeBlock(raw, lim)
+					mustOK(t, e)
+					_, e = repSSWalkBlock(b, lim, func(_ int, k, v []byte) error {
+						n++
+						if summary {
+							data.Write(k)
+							data.WriteByte(0)
+							data.Write(v)
+							data.WriteByte(0)
+						}
+						return nil
+					})
+					mustOK(t, e)
+				}
+				if summary {
+					sum = sha256.Sum256(data.Bytes())
+				}
+				return
+			}
+			ma793Mode = 0
+			control := open()
+			n, sig := scan(control, true)
+			if n == 0 {
+				t.Fatal("empty fixture")
+			}
+			ma793Mode = 1
+			before := ma793Used.Load()
+			x := open()
+			y, h := scan(x, true)
+			if (ma793Used.Load() > before) != strings.Contains(f.name, "zstd") {
+				t.Fatal("SST proof path not exercised as expected")
+			}
+			if y != n || h != sig || !reflect.DeepEqual(x, control) {
+				t.Fatal("table metadata, index or rows changed")
+			}
+			for _, whole := range []bool{false, true} {
+				reps := 72
+				if whole {
+					reps = 22
+				}
+				for r := range 9 {
+					for j := range 3 {
+						m := (r + j) % 3
+						ma793Mode = m
+						runtime.GC()
+						var a, b runtime.MemStats
+						runtime.ReadMemStats(&a)
+						start, c := time.Now(), ma793CPU()
+						for range reps {
+							v := open()
+							if whole {
+								got, _ := scan(v, false)
+								if got != n {
+									t.Fatal("timed scan rows")
+								}
+							}
+						}
+						wall, cpu := time.Since(start), ma793CPU()-c
+						runtime.ReadMemStats(&b)
+						t.Logf("MA793 shape=%s_%t cp=false r=%d mode=%d cpu=%d wall=%d B=%d N=%d", f.name, whole, r, m, cpu, wall.Microseconds(), b.TotalAlloc-a.TotalAlloc, b.Mallocs-a.Mallocs)
+					}
+				}
+			}
+		})
+	}
+}
