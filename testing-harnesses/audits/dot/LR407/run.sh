@@ -3,7 +3,8 @@ set -euo pipefail
 cd "$(dirname "$0")/..";d=$(dirname "$PWD")
 exec 9>native-stage-0329.lock;flock -w 1200 9
 if [ -f lr407/run.exit ] && [ "$(cat lr407/run.exit)" = 0 ];then exit 0;fi
-trap 'r=$?;echo "$r">lr407/run.exit.tmp;mv lr407/run.exit.tmp lr407/run.exit' EXIT
+exit_path="$PWD/lr407/run.exit"
+trap 'r=$?;printf "%s\n" "$r" >"$exit_path.tmp";mv "$exit_path.tmp" "$exit_path"' EXIT
 test "$(git hash-object df6566/pristine/zeros3.go)" = ad201b7b62de76304dc5e85d80a3d9c9cb400a08
 export PATH="$d/toolchain/go/bin:$PATH" GOMAXPROCS=2 GOGC=72 GOMEMLIMIT=2400MiB GOFLAGS="-p=1 -buildvcs=false" GOTOOLCHAIN=local GOCACHE="$d/cache" TMPDIR="$PWD/lr407/tmp"
 printf 'module lr407\ngo 1.27\n' >lr407/src/go.mod
