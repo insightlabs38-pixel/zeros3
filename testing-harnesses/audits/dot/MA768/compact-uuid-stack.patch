@@ -1,0 +1,28 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -17637,13 +17637,14 @@
+ 		r.err = errors.New("journalbin: invalid identity flags")
+ 		return digest
+ 	}
+-	*id = string(nsAppendUUID(nil, header[1:17]))
++	var text [36]byte
++	*id = string(nsAppendUUID(text[:0], header[1:17]))
+ 	copy(digest[:], header[17:])
+ 	*size = int64(r.count(math.MaxInt))
+ 	*version = *id
+ 	if flags&journalBinVersion != 0 {
+ 		if raw := r.take(16); raw != nil {
+-			*version = string(nsAppendUUID(nil, raw))
++			*version = string(nsAppendUUID(text[:0], raw))
+ 		}
+ 		if *version == *id && r.err == nil {
+ 			r.err = errors.New("journalbin: redundant version UUID")
+@@ -102719,7 +102720,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "ab9119125dd5a36e40f14e099d91704efa1aa62cde6da87fecca9ac044afd90e"
++const rgProducerSource = "1bfe2604e9c82d93a4d06925d0846c153a63f80ff5e6ef41b02b2fd3054b69f4"
+ 
+ // END rgProducerSource
+ 
