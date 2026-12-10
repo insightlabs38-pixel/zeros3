@@ -1,0 +1,36 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -102719,7 +102719,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "76e66518c1ae11d7e9e11e651bced9d09ccacb8a923476fef5c6f1eba515c260"
++const rgProducerSource = "c0a748f4e53d6a644e14902a1f139fd9ac115d5fba2b40ac50260ee457b7baa1"
+ 
+ // END rgProducerSource
+ 
+@@ -134528,6 +134528,10 @@
+ 	if err != nil {
+ 		return err
+ 	}
++	return repPQcomponentsParsed(rec, get, emit)
++}
++
++func repPQcomponentsParsed(rec *repPQRecipe, get repPQGetter, emit func(repPQID)) error {
+ 	for ci := range rec.Cols {
+ 		for _, st := range []*repPQstreamRef{&rec.Cols[ci].V, &rec.Cols[ci].L} {
+ 			for _, nr := range st.nodes {
+@@ -138840,11 +138844,11 @@
+ // Port source: zeros3-z3/repz3/kinds/parquet.go
+ // Expand names the leaf groups (the members are listed; the groups are only in the nodes).
+ func (repSCparquetDecoder) Expand(c *repCall, emit func([32]byte)) error {
+-	rec, err := repSCparquetRecipe(c)
++	_, rec, err := repSCparseParquetRecipe(c)
+ 	if err != nil {
+ 		return err
+ 	}
+-	return repPQComponents(rec, func(id repPQID) ([]byte, error) { return c.structuredGet(id) }, repStructuredParquetLimits(), func(id repPQID) { emit(id) })
++	return repPQcomponentsParsed(rec, func(id repPQID) ([]byte, error) { return c.structuredGet(id) }, func(id repPQID) { emit(id) })
+ }
+ 
+ // Port source: zeros3-z3/repz3/kinds/parquet.go

@@ -1,0 +1,6 @@
+# MA863: qualify Parquet metadata reuse for reachable leaf enumeration
+[Standalone DF63 stack](df63-parquet-range-and-expansion.patch) contains the MA859 range improvement and this independent leaf-expansion adapter only. [Increment after stamped MA859](parquet-leaf-expansion-after-ma859.patch). Both recreate the same exact source with zero fuzz and one regenerated whole-engine stamp; per-kind producers unchanged. Whole replay is deliberately left on its previous path.
+
+- Native expansion emitted the same ordered component identities as the original serialized adapter. Two permanent-format wide Parquet objects had **808 shared descendant-reference occurrences**. After verified deletion/prune in the throwaway store, actual reclaim, compaction, reopen and deep verification preserved the surviving object's exact bytes and descendants.
+- Checked ranges and per-range stats, simultaneous use, hard-codec parallel reconstruction, existing wide Zstd budget and strict producer tests all passed under race. Linux amd64 built, Linux arm64 cross-built. [Hashes](raw/SHA256SUMS).
+- [MA860](../MA860/RESULT.md) measured 41–43% less CPU and ~39% less allocation in the direct wide closure walk. This is not evidence of the same savings for full GC duration. No live data or product branch touched.
