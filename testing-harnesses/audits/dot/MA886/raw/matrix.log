@@ -1,0 +1,84 @@
+=== RUN   TestMA886NativeSSTSnappyAttribution
+=== RUN   TestMA886NativeSSTSnappyAttribution/wide_snappy
+    ma886_test.go:91: MA886 name=wide_snappy r=0 arm=0 cpu=141887 wall=126788 B=135547472 N=296318 recipe=207502 proxy=116212 snappy=8192 explicit=0 go=5411 cpp=1564 cpp15=1217
+    ma886_test.go:91: MA886 name=wide_snappy r=0 arm=1 cpu=140208 wall=122198 B=113595480 N=336827 recipe=814686 proxy=168850 snappy=8192 explicit=8192 go=0 cpp=0 cpp15=0
+    ma886_test.go:91: MA886 name=wide_snappy r=1 arm=1 cpu=126629 wall=110652 B=110496368 N=336662 recipe=814686 proxy=168850 snappy=8192 explicit=8192 go=0 cpp=0 cpp15=0
+    ma886_test.go:91: MA886 name=wide_snappy r=1 arm=0 cpu=820122 wall=694225 B=135548736 N=296323 recipe=207502 proxy=116212 snappy=8192 explicit=0 go=5411 cpp=1564 cpp15=1217
+    ma886_test.go:91: MA886 name=wide_snappy r=2 arm=0 cpu=152832 wall=132953 B=135546256 N=296308 recipe=207502 proxy=116212 snappy=8192 explicit=0 go=5411 cpp=1564 cpp15=1217
+    ma886_test.go:91: MA886 name=wide_snappy r=2 arm=1 cpu=164035 wall=144071 B=110496528 N=336664 recipe=814686 proxy=168850 snappy=8192 explicit=8192 go=0 cpp=0 cpp15=0
+    ma886_test.go:91: MA886 name=wide_snappy r=3 arm=1 cpu=123236 wall=108643 B=110496144 N=336662 recipe=814686 proxy=168850 snappy=8192 explicit=8192 go=0 cpp=0 cpp15=0
+    ma886_test.go:91: MA886 name=wide_snappy r=3 arm=0 cpu=169614 wall=145955 B=135546256 N=296308 recipe=207502 proxy=116212 snappy=8192 explicit=0 go=5411 cpp=1564 cpp15=1217
+    ma886_test.go:91: MA886 name=wide_snappy r=4 arm=0 cpu=164032 wall=142547 B=135546816 N=296313 recipe=207502 proxy=116212 snappy=8192 explicit=0 go=5411 cpp=1564 cpp15=1217
+    ma886_test.go:91: MA886 name=wide_snappy r=4 arm=1 cpu=162584 wall=137819 B=110496168 N=336661 recipe=814686 proxy=168850 snappy=8192 explicit=8192 go=0 cpp=0 cpp15=0
+    ma886_test.go:91: MA886 name=wide_snappy r=5 arm=1 cpu=126561 wall=109499 B=110495952 N=336658 recipe=814686 proxy=168850 snappy=8192 explicit=8192 go=0 cpp=0 cpp15=0
+    ma886_test.go:91: MA886 name=wide_snappy r=5 arm=0 cpu=136946 wall=121436 B=135547160 N=296315 recipe=207502 proxy=116212 snappy=8192 explicit=0 go=5411 cpp=1564 cpp15=1217
+    ma886_test.go:91: MA886 name=wide_snappy r=6 arm=0 cpu=150459 wall=130892 B=135546808 N=296312 recipe=207502 proxy=116212 snappy=8192 explicit=0 go=5411 cpp=1564 cpp15=1217
+    ma886_test.go:91: MA886 name=wide_snappy r=6 arm=1 cpu=133218 wall=116830 B=110496880 N=336667 recipe=814686 proxy=168850 snappy=8192 explicit=8192 go=0 cpp=0 cpp15=0
+    ma886_test.go:91: MA886 name=wide_snappy r=7 arm=1 cpu=129498 wall=112621 B=110495960 N=336659 recipe=814686 proxy=168850 snappy=8192 explicit=8192 go=0 cpp=0 cpp15=0
+    ma886_test.go:91: MA886 name=wide_snappy r=7 arm=0 cpu=180368 wall=159916 B=135545472 N=296299 recipe=207502 proxy=116212 snappy=8192 explicit=0 go=5411 cpp=1564 cpp15=1217
+    ma886_test.go:91: MA886 name=wide_snappy r=8 arm=0 cpu=192346 wall=162724 B=135545800 N=296303 recipe=207502 proxy=116212 snappy=8192 explicit=0 go=5411 cpp=1564 cpp15=1217
+    ma886_test.go:91: MA886 name=wide_snappy r=8 arm=1 cpu=762833 wall=645073 B=110498648 N=336679 recipe=814686 proxy=168850 snappy=8192 explicit=8192 go=0 cpp=0 cpp15=0
+=== RUN   TestMA886NativeSSTSnappyAttribution/curl_curl-8_15_0_4096
+    ma886_test.go:91: MA886 name=curl_curl-8_15_0_4096 r=0 arm=0 cpu=555142 wall=516079 B=550284928 N=268119 recipe=233960 proxy=188109 snappy=4860 explicit=0 go=117 cpp=55 cpp15=4688
+    ma886_test.go:91: MA886 name=curl_curl-8_15_0_4096 r=0 arm=1 cpu=914411 wall=803080 B=446773760 N=285246 recipe=4660652 proxy=3554927 snappy=4860 explicit=4860 go=0 cpp=0 cpp15=0
+    ma886_test.go:91: MA886 name=curl_curl-8_15_0_4096 r=1 arm=1 cpu=587423 wall=505939 B=431208800 N=284767 recipe=4660652 proxy=3554927 snappy=4860 explicit=4860 go=0 cpp=0 cpp15=0
+    ma886_test.go:91: MA886 name=curl_curl-8_15_0_4096 r=1 arm=0 cpu=671857 wall=603470 B=558674360 N=268127 recipe=233960 proxy=188109 snappy=4860 explicit=0 go=117 cpp=55 cpp15=4688
+    ma886_test.go:91: MA886 name=curl_curl-8_15_0_4096 r=2 arm=0 cpu=592922 wall=542221 B=550285488 N=268123 recipe=233960 proxy=188109 snappy=4860 explicit=0 go=117 cpp=55 cpp15=4688
+    ma886_test.go:91: MA886 name=curl_curl-8_15_0_4096 r=2 arm=1 cpu=1202828 wall=1077580 B=431212864 N=284799 recipe=4660652 proxy=3554927 snappy=4860 explicit=4860 go=0 cpp=0 cpp15=0
+    ma886_test.go:91: MA886 name=curl_curl-8_15_0_4096 r=3 arm=1 cpu=514168 wall=451891 B=431209152 N=284771 recipe=4660652 proxy=3554927 snappy=4860 explicit=4860 go=0 cpp=0 cpp15=0
+    ma886_test.go:91: MA886 name=curl_curl-8_15_0_4096 r=3 arm=0 cpu=677153 wall=611154 B=554480088 N=268126 recipe=233960 proxy=188109 snappy=4860 explicit=0 go=117 cpp=55 cpp15=4688
+    ma886_test.go:91: MA886 name=curl_curl-8_15_0_4096 r=4 arm=0 cpu=1369511 wall=1246153 B=558678224 N=268156 recipe=233960 proxy=188109 snappy=4860 explicit=0 go=117 cpp=55 cpp15=4688
+    ma886_test.go:91: MA886 name=curl_curl-8_15_0_4096 r=4 arm=1 cpu=611341 wall=545894 B=435404560 N=284780 recipe=4660652 proxy=3554927 snappy=4860 explicit=4860 go=0 cpp=0 cpp15=0
+    ma886_test.go:91: MA886 name=curl_curl-8_15_0_4096 r=5 arm=1 cpu=557194 wall=492672 B=435403448 N=284772 recipe=4660652 proxy=3554927 snappy=4860 explicit=4860 go=0 cpp=0 cpp15=0
+    ma886_test.go:91: MA886 name=curl_curl-8_15_0_4096 r=5 arm=0 cpu=1189941 wall=1056053 B=550287944 N=268139 recipe=233960 proxy=188109 snappy=4860 explicit=0 go=117 cpp=55 cpp15=4688
+    ma886_test.go:91: MA886 name=curl_curl-8_15_0_4096 r=6 arm=0 cpu=567067 wall=529287 B=550287424 N=268140 recipe=233960 proxy=188109 snappy=4860 explicit=0 go=117 cpp=55 cpp15=4688
+    ma886_test.go:91: MA886 name=curl_curl-8_15_0_4096 r=6 arm=1 cpu=515118 wall=468280 B=439598480 N=284780 recipe=4660652 proxy=3554927 snappy=4860 explicit=4860 go=0 cpp=0 cpp15=0
+    ma886_test.go:91: MA886 name=curl_curl-8_15_0_4096 r=7 arm=1 cpu=523500 wall=474322 B=435403792 N=284776 recipe=4660652 proxy=3554927 snappy=4860 explicit=4860 go=0 cpp=0 cpp15=0
+    ma886_test.go:91: MA886 name=curl_curl-8_15_0_4096 r=7 arm=0 cpu=799482 wall=719934 B=554480696 N=268132 recipe=233960 proxy=188109 snappy=4860 explicit=0 go=117 cpp=55 cpp15=4688
+    ma886_test.go:91: MA886 name=curl_curl-8_15_0_4096 r=8 arm=0 cpu=596800 wall=547162 B=554480664 N=268132 recipe=233960 proxy=188109 snappy=4860 explicit=0 go=117 cpp=55 cpp15=4688
+    ma886_test.go:91: MA886 name=curl_curl-8_15_0_4096 r=8 arm=1 cpu=596041 wall=523465 B=431209408 N=284773 recipe=4660652 proxy=3554927 snappy=4860 explicit=4860 go=0 cpp=0 cpp15=0
+=== RUN   TestMA886NativeSSTSnappyAttribution/jq_jq-1.7_16384
+    ma886_test.go:91: MA886 name=jq_jq-1.7_16384 r=0 arm=0 cpu=103931 wall=85341 B=71893320 N=12466 recipe=30932 proxy=25305 snappy=178 explicit=0 go=0 cpp=1 cpp15=177
+    ma886_test.go:91: MA886 name=jq_jq-1.7_16384 r=0 arm=1 cpu=90732 wall=76596 B=70455832 N=14000 recipe=912685 proxy=748907 snappy=178 explicit=178 go=0 cpp=0 cpp15=0
+    ma886_test.go:91: MA886 name=jq_jq-1.7_16384 r=1 arm=1 cpu=77621 wall=66496 B=67543160 N=13793 recipe=912685 proxy=748907 snappy=178 explicit=178 go=0 cpp=0 cpp15=0
+    ma886_test.go:91: MA886 name=jq_jq-1.7_16384 r=1 arm=0 cpu=130228 wall=104667 B=71893880 N=12471 recipe=30932 proxy=25305 snappy=178 explicit=0 go=0 cpp=1 cpp15=177
+    ma886_test.go:91: MA886 name=jq_jq-1.7_16384 r=2 arm=0 cpu=91125 wall=76953 B=71894104 N=12473 recipe=30932 proxy=25305 snappy=178 explicit=0 go=0 cpp=1 cpp15=177
+    ma886_test.go:91: MA886 name=jq_jq-1.7_16384 r=2 arm=1 cpu=78779 wall=66400 B=67542968 N=13793 recipe=912685 proxy=748907 snappy=178 explicit=178 go=0 cpp=0 cpp15=0
+    ma886_test.go:91: MA886 name=jq_jq-1.7_16384 r=3 arm=1 cpu=79714 wall=68880 B=67543832 N=13800 recipe=912685 proxy=748907 snappy=178 explicit=178 go=0 cpp=0 cpp15=0
+    ma886_test.go:91: MA886 name=jq_jq-1.7_16384 r=3 arm=0 cpu=103410 wall=84146 B=71894432 N=12475 recipe=30932 proxy=25305 snappy=178 explicit=0 go=0 cpp=1 cpp15=177
+    ma886_test.go:91: MA886 name=jq_jq-1.7_16384 r=4 arm=0 cpu=100995 wall=83528 B=71894768 N=12478 recipe=30932 proxy=25305 snappy=178 explicit=0 go=0 cpp=1 cpp15=177
+    ma886_test.go:91: MA886 name=jq_jq-1.7_16384 r=4 arm=1 cpu=97245 wall=81787 B=67543536 N=13798 recipe=912685 proxy=748907 snappy=178 explicit=178 go=0 cpp=0 cpp15=0
+    ma886_test.go:91: MA886 name=jq_jq-1.7_16384 r=5 arm=1 cpu=83503 wall=68792 B=67543512 N=13796 recipe=912685 proxy=748907 snappy=178 explicit=178 go=0 cpp=0 cpp15=0
+    ma886_test.go:91: MA886 name=jq_jq-1.7_16384 r=5 arm=0 cpu=96922 wall=80913 B=71894664 N=12478 recipe=30932 proxy=25305 snappy=178 explicit=0 go=0 cpp=1 cpp15=177
+    ma886_test.go:91: MA886 name=jq_jq-1.7_16384 r=6 arm=0 cpu=106211 wall=85410 B=71894656 N=12477 recipe=30932 proxy=25305 snappy=178 explicit=0 go=0 cpp=1 cpp15=177
+    ma886_test.go:91: MA886 name=jq_jq-1.7_16384 r=6 arm=1 cpu=96596 wall=83461 B=67543184 N=13795 recipe=912685 proxy=748907 snappy=178 explicit=178 go=0 cpp=0 cpp15=0
+    ma886_test.go:91: MA886 name=jq_jq-1.7_16384 r=7 arm=1 cpu=95869 wall=77604 B=67543152 N=13793 recipe=912685 proxy=748907 snappy=178 explicit=178 go=0 cpp=0 cpp15=0
+    ma886_test.go:91: MA886 name=jq_jq-1.7_16384 r=7 arm=0 cpu=113682 wall=89320 B=71893432 N=12467 recipe=30932 proxy=25305 snappy=178 explicit=0 go=0 cpp=1 cpp15=177
+    ma886_test.go:91: MA886 name=jq_jq-1.7_16384 r=8 arm=0 cpu=120820 wall=97960 B=71893880 N=12471 recipe=30932 proxy=25305 snappy=178 explicit=0 go=0 cpp=1 cpp15=177
+    ma886_test.go:91: MA886 name=jq_jq-1.7_16384 r=8 arm=1 cpu=96368 wall=81757 B=67543176 N=13793 recipe=912685 proxy=748907 snappy=178 explicit=178 go=0 cpp=0 cpp15=0
+=== RUN   TestMA886NativeSSTSnappyAttribution/nginx_release-1.28.0_16384
+    ma886_test.go:91: MA886 name=nginx_release-1.28.0_16384 r=0 arm=0 cpu=211675 wall=187485 B=181376136 N=32376 recipe=84313 proxy=69279 snappy=487 explicit=0 go=5 cpp=0 cpp15=482
+    ma886_test.go:91: MA886 name=nginx_release-1.28.0_16384 r=0 arm=1 cpu=248082 wall=220454 B=154429304 N=35861 recipe=2199567 proxy=1814558 snappy=487 explicit=487 go=0 cpp=0 cpp15=0
+    ma886_test.go:91: MA886 name=nginx_release-1.28.0_16384 r=1 arm=1 cpu=188007 wall=165318 B=151501664 N=35597 recipe=2199567 proxy=1814558 snappy=487 explicit=487 go=0 cpp=0 cpp15=0
+    ma886_test.go:91: MA886 name=nginx_release-1.28.0_16384 r=1 arm=0 cpu=220015 wall=192806 B=181376024 N=32375 recipe=84313 proxy=69279 snappy=487 explicit=0 go=5 cpp=0 cpp15=482
+    ma886_test.go:91: MA886 name=nginx_release-1.28.0_16384 r=2 arm=0 cpu=197873 wall=177003 B=181377368 N=32387 recipe=84313 proxy=69279 snappy=487 explicit=0 go=5 cpp=0 cpp15=482
+    ma886_test.go:91: MA886 name=nginx_release-1.28.0_16384 r=2 arm=1 cpu=186641 wall=164422 B=151502344 N=35604 recipe=2199567 proxy=1814558 snappy=487 explicit=487 go=0 cpp=0 cpp15=0
+    ma886_test.go:91: MA886 name=nginx_release-1.28.0_16384 r=3 arm=1 cpu=226564 wall=192997 B=151502000 N=35600 recipe=2199567 proxy=1814558 snappy=487 explicit=487 go=0 cpp=0 cpp15=0
+    ma886_test.go:91: MA886 name=nginx_release-1.28.0_16384 r=3 arm=0 cpu=677357 wall=568111 B=181377480 N=32388 recipe=84313 proxy=69279 snappy=487 explicit=0 go=5 cpp=0 cpp15=482
+    ma886_test.go:91: MA886 name=nginx_release-1.28.0_16384 r=4 arm=0 cpu=236100 wall=206983 B=181378152 N=32394 recipe=84313 proxy=69279 snappy=487 explicit=0 go=5 cpp=0 cpp15=482
+    ma886_test.go:91: MA886 name=nginx_release-1.28.0_16384 r=4 arm=1 cpu=259581 wall=222668 B=151502464 N=35605 recipe=2199567 proxy=1814558 snappy=487 explicit=487 go=0 cpp=0 cpp15=0
+    ma886_test.go:91: MA886 name=nginx_release-1.28.0_16384 r=5 arm=1 cpu=213628 wall=174459 B=151501704 N=35597 recipe=2199567 proxy=1814558 snappy=487 explicit=487 go=0 cpp=0 cpp15=0
+    ma886_test.go:91: MA886 name=nginx_release-1.28.0_16384 r=5 arm=0 cpu=203597 wall=177279 B=181375680 N=32371 recipe=84313 proxy=69279 snappy=487 explicit=0 go=5 cpp=0 cpp15=482
+    ma886_test.go:91: MA886 name=nginx_release-1.28.0_16384 r=6 arm=0 cpu=194185 wall=175155 B=181375696 N=32371 recipe=84313 proxy=69279 snappy=487 explicit=0 go=5 cpp=0 cpp15=482
+    ma886_test.go:91: MA886 name=nginx_release-1.28.0_16384 r=6 arm=1 cpu=184674 wall=164819 B=151502008 N=35601 recipe=2199567 proxy=1814558 snappy=487 explicit=487 go=0 cpp=0 cpp15=0
+    ma886_test.go:91: MA886 name=nginx_release-1.28.0_16384 r=7 arm=1 cpu=196939 wall=171965 B=151501664 N=35597 recipe=2199567 proxy=1814558 snappy=487 explicit=487 go=0 cpp=0 cpp15=0
+    ma886_test.go:91: MA886 name=nginx_release-1.28.0_16384 r=7 arm=0 cpu=197374 wall=173399 B=181376024 N=32375 recipe=84313 proxy=69279 snappy=487 explicit=0 go=5 cpp=0 cpp15=482
+    ma886_test.go:91: MA886 name=nginx_release-1.28.0_16384 r=8 arm=0 cpu=211477 wall=187466 B=181376024 N=32375 recipe=84313 proxy=69279 snappy=487 explicit=0 go=5 cpp=0 cpp15=482
+    ma886_test.go:91: MA886 name=nginx_release-1.28.0_16384 r=8 arm=1 cpu=739978 wall=609407 B=151501704 N=35597 recipe=2199567 proxy=1814558 snappy=487 explicit=487 go=0 cpp=0 cpp15=0
+--- PASS: TestMA886NativeSSTSnappyAttribution (25.98s)
+    --- PASS: TestMA886NativeSSTSnappyAttribution/wide_snappy (3.94s)
+    --- PASS: TestMA886NativeSSTSnappyAttribution/curl_curl-8_15_0_4096 (14.60s)
+    --- PASS: TestMA886NativeSSTSnappyAttribution/jq_jq-1.7_16384 (1.90s)
+    --- PASS: TestMA886NativeSSTSnappyAttribution/nginx_release-1.28.0_16384 (5.53s)
+PASS
+ok  	zeros3	25.987s

@@ -1,0 +1,8 @@
+wide_snappy baseline snappy=8192 explicit=0 go=5411 cpp=1564 cpp15=1217 recipe=207502 proxy=116212
+ nopredict ratio 0.924 0.902 0.815 1.136 3.926 1.453 CPU wins 7
+curl_curl-8_15_0_4096 baseline snappy=4860 explicit=0 go=117 cpp=55 cpp15=4688 recipe=233960 proxy=188109
+ nopredict ratio 0.874 0.838 0.784 1.062 19.921 18.898 CPU wins 7
+jq_jq-1.7_16384 baseline snappy=178 explicit=0 go=0 cpp=1 cpp15=177 recipe=30932 proxy=25305
+ nopredict ratio 0.862 0.863 0.939 1.106 29.506 29.595 CPU wins 9
+nginx_release-1.28.0_16384 baseline snappy=487 explicit=0 go=5 cpp=0 cpp15=482 recipe=84313 proxy=69279
+ nopredict ratio 0.998 0.984 0.835 1.1 26.088 26.192 CPU wins 5
