@@ -1,0 +1,5 @@
+# MA835: reuse removes Resolve allocation events, not enough bytes or CPU
+Screened after exact stamped [MA833](../MA833/RESULT.md). Mode 1 reuses a private hash instance and canonical-header buffer but still hashes and saves every distinct verified object identity. Mode 2 borrows immutable traversal lists where it cannot append to shared storage. Mode 3 combines them. All four modes had exact object identities, graph/entry fields, counters and payload samples on eight packs (SHA1, SHA256, OFS and REF).
+- Across the four larger Git and Libarchive workloads, hash reuse cut 13–15% of malloc events but only 0.6–3.0% of allocated bytes. Median paired CPU ratios were .961–1.011; no strong latency claim.
+- Child-list borrowing alone saved under 1.2% of allocation events and negligible bytes; REF CPU weakly regressed (1.017–1.022). The combined variant regressed REF CPU 2.7–3.3% while saving only 0.6–0.9% of bytes.
+- HOLD both for now. This is a narrower repeat of the [MA820](../MA820/RESULT.md) ownership idea after material OFS improvements, not a new production patch. [224 measured rows](raw/matrix.log), generator and test retained.

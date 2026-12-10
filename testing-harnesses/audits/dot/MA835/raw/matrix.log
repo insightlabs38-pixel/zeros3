@@ -1,0 +1,251 @@
+=== RUN   TestMA835ResolveReuseRealPacks
+=== RUN   TestMA835ResolveReuseRealPacks/sha1-ofs
+    ma835_test.go:41: PACK sha1-ofs entries=12 stored=1893 ofs=2 ref=0
+    ma835_test.go:87: MA835 shape=sha1-ofs cp=true r=0 mode=0 cpu=823 wall=724 B=271368 N=2530
+    ma835_test.go:87: MA835 shape=sha1-ofs cp=true r=0 mode=1 cpu=895 wall=732 B=247112 N=2164
+    ma835_test.go:87: MA835 shape=sha1-ofs cp=true r=0 mode=2 cpu=713 wall=646 B=271160 N=2515
+    ma835_test.go:87: MA835 shape=sha1-ofs cp=true r=0 mode=3 cpu=592 wall=590 B=246888 N=2148
+    ma835_test.go:87: MA835 shape=sha1-ofs cp=true r=1 mode=1 cpu=615 wall=612 B=247048 N=2162
+    ma835_test.go:87: MA835 shape=sha1-ofs cp=true r=1 mode=2 cpu=661 wall=659 B=316456 N=2519
+    ma835_test.go:87: MA835 shape=sha1-ofs cp=true r=1 mode=3 cpu=611 wall=590 B=246792 N=2146
+    ma835_test.go:87: MA835 shape=sha1-ofs cp=true r=1 mode=0 cpu=593 wall=590 B=271368 N=2530
+    ma835_test.go:87: MA835 shape=sha1-ofs cp=true r=2 mode=2 cpu=593 wall=590 B=271112 N=2514
+    ma835_test.go:87: MA835 shape=sha1-ofs cp=true r=2 mode=3 cpu=586 wall=583 B=246792 N=2146
+    ma835_test.go:87: MA835 shape=sha1-ofs cp=true r=2 mode=0 cpu=582 wall=580 B=271368 N=2530
+    ma835_test.go:87: MA835 shape=sha1-ofs cp=true r=2 mode=1 cpu=615 wall=613 B=292392 N=2167
+    ma835_test.go:87: MA835 shape=sha1-ofs cp=true r=3 mode=3 cpu=610 wall=588 B=246792 N=2146
+    ma835_test.go:87: MA835 shape=sha1-ofs cp=true r=3 mode=0 cpu=653 wall=652 B=316712 N=2535
+    ma835_test.go:87: MA835 shape=sha1-ofs cp=true r=3 mode=1 cpu=601 wall=599 B=292392 N=2167
+    ma835_test.go:87: MA835 shape=sha1-ofs cp=true r=3 mode=2 cpu=638 wall=636 B=316456 N=2519
+    ma835_test.go:87: MA835 shape=sha1-ofs cp=true r=4 mode=0 cpu=611 wall=609 B=316712 N=2535
+    ma835_test.go:87: MA835 shape=sha1-ofs cp=true r=4 mode=1 cpu=629 wall=627 B=247048 N=2162
+    ma835_test.go:87: MA835 shape=sha1-ofs cp=true r=4 mode=2 cpu=610 wall=608 B=271112 N=2514
+    ma835_test.go:87: MA835 shape=sha1-ofs cp=true r=4 mode=3 cpu=583 wall=581 B=246792 N=2146
+    ma835_test.go:87: MA835 shape=sha1-ofs cp=true r=5 mode=1 cpu=604 wall=602 B=292392 N=2167
+    ma835_test.go:87: MA835 shape=sha1-ofs cp=true r=5 mode=2 cpu=583 wall=581 B=271112 N=2514
+    ma835_test.go:87: MA835 shape=sha1-ofs cp=true r=5 mode=3 cpu=615 wall=612 B=292136 N=2151
+    ma835_test.go:87: MA835 shape=sha1-ofs cp=true r=5 mode=0 cpu=652 wall=625 B=271368 N=2530
+    ma835_test.go:87: MA835 shape=sha1-ofs cp=true r=6 mode=2 cpu=589 wall=587 B=271112 N=2514
+    ma835_test.go:87: MA835 shape=sha1-ofs cp=true r=6 mode=3 cpu=613 wall=610 B=292136 N=2151
+    ma835_test.go:87: MA835 shape=sha1-ofs cp=true r=6 mode=0 cpu=893 wall=890 B=271368 N=2530
+    ma835_test.go:87: MA835 shape=sha1-ofs cp=true r=6 mode=1 cpu=608 wall=606 B=247048 N=2162
+=== RUN   TestMA835ResolveReuseRealPacks/sha1-ref
+    ma835_test.go:41: PACK sha1-ref entries=12 stored=1929 ofs=0 ref=2
+    ma835_test.go:87: MA835 shape=sha1-ref cp=true r=0 mode=0 cpu=709 wall=706 B=317480 N=2567
+    ma835_test.go:87: MA835 shape=sha1-ref cp=true r=0 mode=1 cpu=681 wall=678 B=293160 N=2199
+    ma835_test.go:87: MA835 shape=sha1-ref cp=true r=0 mode=2 cpu=667 wall=665 B=271880 N=2546
+    ma835_test.go:87: MA835 shape=sha1-ref cp=true r=0 mode=3 cpu=615 wall=614 B=292904 N=2183
+    ma835_test.go:87: MA835 shape=sha1-ref cp=true r=1 mode=1 cpu=649 wall=621 B=247816 N=2194
+    ma835_test.go:87: MA835 shape=sha1-ref cp=true r=1 mode=2 cpu=650 wall=649 B=317224 N=2551
+    ma835_test.go:87: MA835 shape=sha1-ref cp=true r=1 mode=3 cpu=601 wall=599 B=247560 N=2178
+    ma835_test.go:87: MA835 shape=sha1-ref cp=true r=1 mode=0 cpu=663 wall=661 B=317480 N=2567
+    ma835_test.go:87: MA835 shape=sha1-ref cp=true r=2 mode=2 cpu=700 wall=697 B=271880 N=2546
+    ma835_test.go:87: MA835 shape=sha1-ref cp=true r=2 mode=3 cpu=623 wall=621 B=247560 N=2178
+    ma835_test.go:87: MA835 shape=sha1-ref cp=true r=2 mode=0 cpu=697 wall=694 B=272136 N=2562
+    ma835_test.go:87: MA835 shape=sha1-ref cp=true r=2 mode=1 cpu=631 wall=629 B=247816 N=2194
+    ma835_test.go:87: MA835 shape=sha1-ref cp=true r=3 mode=3 cpu=709 wall=706 B=247560 N=2178
+    ma835_test.go:87: MA835 shape=sha1-ref cp=true r=3 mode=0 cpu=745 wall=742 B=272136 N=2562
+    ma835_test.go:87: MA835 shape=sha1-ref cp=true r=3 mode=1 cpu=742 wall=719 B=293160 N=2199
+    ma835_test.go:87: MA835 shape=sha1-ref cp=true r=3 mode=2 cpu=610 wall=605 B=271880 N=2546
+    ma835_test.go:87: MA835 shape=sha1-ref cp=true r=4 mode=0 cpu=607 wall=605 B=272136 N=2562
+    ma835_test.go:87: MA835 shape=sha1-ref cp=true r=4 mode=1 cpu=574 wall=572 B=247816 N=2194
+    ma835_test.go:87: MA835 shape=sha1-ref cp=true r=4 mode=2 cpu=579 wall=576 B=271880 N=2546
+    ma835_test.go:87: MA835 shape=sha1-ref cp=true r=4 mode=3 cpu=578 wall=576 B=247560 N=2178
+    ma835_test.go:87: MA835 shape=sha1-ref cp=true r=5 mode=1 cpu=576 wall=574 B=247816 N=2194
+    ma835_test.go:87: MA835 shape=sha1-ref cp=true r=5 mode=2 cpu=634 wall=632 B=271880 N=2546
+    ma835_test.go:87: MA835 shape=sha1-ref cp=true r=5 mode=3 cpu=636 wall=634 B=292904 N=2183
+    ma835_test.go:87: MA835 shape=sha1-ref cp=true r=5 mode=0 cpu=661 wall=658 B=272136 N=2562
+    ma835_test.go:87: MA835 shape=sha1-ref cp=true r=6 mode=2 cpu=670 wall=667 B=271880 N=2546
+    ma835_test.go:87: MA835 shape=sha1-ref cp=true r=6 mode=3 cpu=741 wall=738 B=292904 N=2183
+    ma835_test.go:87: MA835 shape=sha1-ref cp=true r=6 mode=0 cpu=644 wall=641 B=272136 N=2562
+    ma835_test.go:87: MA835 shape=sha1-ref cp=true r=6 mode=1 cpu=619 wall=617 B=293160 N=2199
+=== RUN   TestMA835ResolveReuseRealPacks/sha256-ofs
+    ma835_test.go:41: PACK sha256-ofs entries=12 stored=2084 ofs=2 ref=0
+    ma835_test.go:87: MA835 shape=sha256-ofs cp=true r=0 mode=0 cpu=818 wall=816 B=330536 N=2535
+    ma835_test.go:87: MA835 shape=sha256-ofs cp=true r=0 mode=1 cpu=656 wall=654 B=258056 N=2162
+    ma835_test.go:87: MA835 shape=sha256-ofs cp=true r=0 mode=2 cpu=722 wall=720 B=330280 N=2519
+    ma835_test.go:87: MA835 shape=sha256-ofs cp=true r=0 mode=3 cpu=717 wall=713 B=257800 N=2146
+    ma835_test.go:87: MA835 shape=sha256-ofs cp=true r=1 mode=1 cpu=714 wall=712 B=303400 N=2167
+    ma835_test.go:87: MA835 shape=sha256-ofs cp=true r=1 mode=2 cpu=731 wall=728 B=284936 N=2514
+    ma835_test.go:87: MA835 shape=sha256-ofs cp=true r=1 mode=3 cpu=764 wall=761 B=303144 N=2151
+    ma835_test.go:87: MA835 shape=sha256-ofs cp=true r=1 mode=0 cpu=724 wall=721 B=285192 N=2530
+    ma835_test.go:87: MA835 shape=sha256-ofs cp=true r=2 mode=2 cpu=713 wall=711 B=330280 N=2519
+    ma835_test.go:87: MA835 shape=sha256-ofs cp=true r=2 mode=3 cpu=703 wall=700 B=303144 N=2151
+    ma835_test.go:87: MA835 shape=sha256-ofs cp=true r=2 mode=0 cpu=777 wall=775 B=330536 N=2535
+    ma835_test.go:87: MA835 shape=sha256-ofs cp=true r=2 mode=1 cpu=641 wall=638 B=258056 N=2162
+    ma835_test.go:87: MA835 shape=sha256-ofs cp=true r=3 mode=3 cpu=717 wall=714 B=303144 N=2151
+    ma835_test.go:87: MA835 shape=sha256-ofs cp=true r=3 mode=0 cpu=986 wall=848 B=285192 N=2530
+    ma835_test.go:87: MA835 shape=sha256-ofs cp=true r=3 mode=1 cpu=730 wall=727 B=303448 N=2168
+    ma835_test.go:87: MA835 shape=sha256-ofs cp=true r=3 mode=2 cpu=687 wall=685 B=284936 N=2514
+    ma835_test.go:87: MA835 shape=sha256-ofs cp=true r=4 mode=0 cpu=704 wall=701 B=330584 N=2536
+    ma835_test.go:87: MA835 shape=sha256-ofs cp=true r=4 mode=1 cpu=725 wall=723 B=303400 N=2167
+    ma835_test.go:87: MA835 shape=sha256-ofs cp=true r=4 mode=2 cpu=697 wall=695 B=330280 N=2519
+    ma835_test.go:87: MA835 shape=sha256-ofs cp=true r=4 mode=3 cpu=689 wall=687 B=257800 N=2146
+    ma835_test.go:87: MA835 shape=sha256-ofs cp=true r=5 mode=1 cpu=715 wall=713 B=258056 N=2162
+    ma835_test.go:87: MA835 shape=sha256-ofs cp=true r=5 mode=2 cpu=732 wall=730 B=330280 N=2519
+    ma835_test.go:87: MA835 shape=sha256-ofs cp=true r=5 mode=3 cpu=775 wall=749 B=257800 N=2146
+    ma835_test.go:87: MA835 shape=sha256-ofs cp=true r=5 mode=0 cpu=685 wall=682 B=330536 N=2535
+    ma835_test.go:87: MA835 shape=sha256-ofs cp=true r=6 mode=2 cpu=733 wall=730 B=330280 N=2519
+    ma835_test.go:87: MA835 shape=sha256-ofs cp=true r=6 mode=3 cpu=750 wall=747 B=303144 N=2151
+    ma835_test.go:87: MA835 shape=sha256-ofs cp=true r=6 mode=0 cpu=728 wall=725 B=330536 N=2535
+    ma835_test.go:87: MA835 shape=sha256-ofs cp=true r=6 mode=1 cpu=745 wall=743 B=258056 N=2162
+=== RUN   TestMA835ResolveReuseRealPacks/sha256-ref
+    ma835_test.go:41: PACK sha256-ref entries=12 stored=2144 ofs=0 ref=2
+    ma835_test.go:87: MA835 shape=sha256-ref cp=true r=0 mode=0 cpu=736 wall=733 B=286216 N=2562
+    ma835_test.go:87: MA835 shape=sha256-ref cp=true r=0 mode=1 cpu=689 wall=686 B=259128 N=2195
+    ma835_test.go:87: MA835 shape=sha256-ref cp=true r=0 mode=2 cpu=830 wall=793 B=285960 N=2546
+    ma835_test.go:87: MA835 shape=sha256-ref cp=true r=0 mode=3 cpu=698 wall=696 B=304168 N=2183
+    ma835_test.go:87: MA835 shape=sha256-ref cp=true r=1 mode=1 cpu=674 wall=672 B=259080 N=2194
+    ma835_test.go:87: MA835 shape=sha256-ref cp=true r=1 mode=2 cpu=701 wall=698 B=285960 N=2546
+    ma835_test.go:87: MA835 shape=sha256-ref cp=true r=1 mode=3 cpu=671 wall=668 B=258824 N=2178
+    ma835_test.go:87: MA835 shape=sha256-ref cp=true r=1 mode=0 cpu=735 wall=733 B=331560 N=2567
+    ma835_test.go:87: MA835 shape=sha256-ref cp=true r=2 mode=2 cpu=721 wall=719 B=285960 N=2546
+    ma835_test.go:87: MA835 shape=sha256-ref cp=true r=2 mode=3 cpu=762 wall=758 B=304168 N=2183
+    ma835_test.go:87: MA835 shape=sha256-ref cp=true r=2 mode=0 cpu=664 wall=661 B=286216 N=2562
+    ma835_test.go:87: MA835 shape=sha256-ref cp=true r=2 mode=1 cpu=661 wall=658 B=304424 N=2199
+    ma835_test.go:87: MA835 shape=sha256-ref cp=true r=3 mode=3 cpu=663 wall=661 B=258824 N=2178
+    ma835_test.go:87: MA835 shape=sha256-ref cp=true r=3 mode=0 cpu=685 wall=682 B=286216 N=2562
+    ma835_test.go:87: MA835 shape=sha256-ref cp=true r=3 mode=1 cpu=655 wall=653 B=259080 N=2194
+    ma835_test.go:87: MA835 shape=sha256-ref cp=true r=3 mode=2 cpu=736 wall=734 B=331304 N=2551
+    ma835_test.go:87: MA835 shape=sha256-ref cp=true r=4 mode=0 cpu=721 wall=718 B=331560 N=2567
+    ma835_test.go:87: MA835 shape=sha256-ref cp=true r=4 mode=1 cpu=713 wall=710 B=304424 N=2199
+    ma835_test.go:87: MA835 shape=sha256-ref cp=true r=4 mode=2 cpu=655 wall=654 B=331304 N=2551
+    ma835_test.go:87: MA835 shape=sha256-ref cp=true r=4 mode=3 cpu=634 wall=632 B=258824 N=2178
+    ma835_test.go:87: MA835 shape=sha256-ref cp=true r=5 mode=1 cpu=669 wall=667 B=304424 N=2199
+    ma835_test.go:87: MA835 shape=sha256-ref cp=true r=5 mode=2 cpu=702 wall=699 B=285960 N=2546
+    ma835_test.go:87: MA835 shape=sha256-ref cp=true r=5 mode=3 cpu=677 wall=674 B=258824 N=2178
+    ma835_test.go:87: MA835 shape=sha256-ref cp=true r=5 mode=0 cpu=810 wall=808 B=331560 N=2567
+    ma835_test.go:87: MA835 shape=sha256-ref cp=true r=6 mode=2 cpu=701 wall=699 B=331304 N=2551
+    ma835_test.go:87: MA835 shape=sha256-ref cp=true r=6 mode=3 cpu=681 wall=678 B=258824 N=2178
+    ma835_test.go:87: MA835 shape=sha256-ref cp=true r=6 mode=0 cpu=697 wall=694 B=331560 N=2567
+    ma835_test.go:87: MA835 shape=sha256-ref cp=true r=6 mode=1 cpu=670 wall=667 B=259080 N=2194
+=== RUN   TestMA835ResolveReuseRealPacks/git-ofs
+    ma835_test.go:41: PACK git-ofs entries=1024 stored=436765 ofs=960 ref=0
+    ma835_test.go:87: MA835 shape=git-ofs cp=true r=0 mode=0 cpu=24056 wall=21703 B=4643272 N=13629
+    ma835_test.go:87: MA835 shape=git-ofs cp=true r=0 mode=1 cpu=22589 wall=24371 B=4549408 N=11587
+    ma835_test.go:87: MA835 shape=git-ofs cp=true r=0 mode=2 cpu=22529 wall=21378 B=4680104 N=13522
+    ma835_test.go:87: MA835 shape=git-ofs cp=true r=0 mode=3 cpu=22540 wall=21101 B=4541000 N=11475
+    ma835_test.go:87: MA835 shape=git-ofs cp=true r=1 mode=1 cpu=22950 wall=21716 B=4503856 N=11580
+    ma835_test.go:87: MA835 shape=git-ofs cp=true r=1 mode=2 cpu=22880 wall=21650 B=4680120 N=13522
+    ma835_test.go:87: MA835 shape=git-ofs cp=true r=1 mode=3 cpu=21695 wall=20396 B=4540984 N=11475
+    ma835_test.go:87: MA835 shape=git-ofs cp=true r=1 mode=0 cpu=22369 wall=20846 B=4643160 N=13628
+    ma835_test.go:87: MA835 shape=git-ofs cp=true r=2 mode=2 cpu=22857 wall=21373 B=4635040 N=13519
+    ma835_test.go:87: MA835 shape=git-ofs cp=true r=2 mode=3 cpu=23165 wall=21827 B=4495640 N=11470
+    ma835_test.go:87: MA835 shape=git-ofs cp=true r=2 mode=0 cpu=23174 wall=21353 B=4643160 N=13628
+    ma835_test.go:87: MA835 shape=git-ofs cp=true r=2 mode=1 cpu=22379 wall=21004 B=4549072 N=11584
+    ma835_test.go:87: MA835 shape=git-ofs cp=true r=3 mode=3 cpu=21610 wall=20372 B=4540968 N=11475
+    ma835_test.go:87: MA835 shape=git-ofs cp=true r=3 mode=0 cpu=23317 wall=21957 B=4733584 N=13636
+    ma835_test.go:87: MA835 shape=git-ofs cp=true r=3 mode=1 cpu=22364 wall=20938 B=4549088 N=11584
+    ma835_test.go:87: MA835 shape=git-ofs cp=true r=3 mode=2 cpu=22881 wall=21456 B=4680120 N=13522
+    ma835_test.go:87: MA835 shape=git-ofs cp=true r=4 mode=0 cpu=22370 wall=21166 B=4688224 N=13631
+    ma835_test.go:87: MA835 shape=git-ofs cp=true r=4 mode=1 cpu=22607 wall=21221 B=4549088 N=11584
+    ma835_test.go:87: MA835 shape=git-ofs cp=true r=4 mode=2 cpu=22872 wall=21448 B=4680136 N=13522
+    ma835_test.go:87: MA835 shape=git-ofs cp=true r=4 mode=3 cpu=22125 wall=20766 B=4540968 N=11475
+    ma835_test.go:87: MA835 shape=git-ofs cp=true r=5 mode=1 cpu=22690 wall=21123 B=4504024 N=11581
+    ma835_test.go:87: MA835 shape=git-ofs cp=true r=5 mode=2 cpu=22743 wall=21080 B=4680120 N=13522
+    ma835_test.go:87: MA835 shape=git-ofs cp=true r=5 mode=3 cpu=22306 wall=21077 B=4586312 N=11480
+    ma835_test.go:87: MA835 shape=git-ofs cp=true r=5 mode=0 cpu=22335 wall=21191 B=4688224 N=13631
+    ma835_test.go:87: MA835 shape=git-ofs cp=true r=6 mode=2 cpu=21855 wall=20709 B=4634776 N=13517
+    ma835_test.go:87: MA835 shape=git-ofs cp=true r=6 mode=3 cpu=22583 wall=21309 B=4586344 N=11480
+    ma835_test.go:87: MA835 shape=git-ofs cp=true r=6 mode=0 cpu=22835 wall=21229 B=4643176 N=13628
+    ma835_test.go:87: MA835 shape=git-ofs cp=true r=6 mode=1 cpu=23340 wall=21881 B=4549280 N=11586
+=== RUN   TestMA835ResolveReuseRealPacks/git-ref
+    ma835_test.go:41: PACK git-ref entries=1024 stored=454033 ofs=0 ref=960
+    ma835_test.go:87: MA835 shape=git-ref cp=true r=0 mode=0 cpu=118691 wall=94304 B=23950600 N=15547
+    ma835_test.go:87: MA835 shape=git-ref cp=true r=0 mode=1 cpu=108545 wall=86716 B=23811688 N=13500
+    ma835_test.go:87: MA835 shape=git-ref cp=true r=0 mode=2 cpu=47929 wall=37560 B=23987752 N=15441
+    ma835_test.go:87: MA835 shape=git-ref cp=true r=0 mode=3 cpu=38665 wall=30014 B=23803008 N=13387
+    ma835_test.go:87: MA835 shape=git-ref cp=true r=1 mode=1 cpu=39439 wall=31193 B=23811464 N=13500
+    ma835_test.go:87: MA835 shape=git-ref cp=true r=1 mode=2 cpu=41008 wall=32811 B=23942392 N=15436
+    ma835_test.go:87: MA835 shape=git-ref cp=true r=1 mode=3 cpu=35085 wall=27698 B=23758032 N=13386
+    ma835_test.go:87: MA835 shape=git-ref cp=true r=1 mode=0 cpu=35510 wall=27739 B=23950704 N=15547
+    ma835_test.go:87: MA835 shape=git-ref cp=true r=2 mode=2 cpu=34188 wall=26974 B=23851456 N=15424
+    ma835_test.go:87: MA835 shape=git-ref cp=true r=2 mode=3 cpu=46229 wall=35891 B=23712544 N=13379
+    ma835_test.go:87: MA835 shape=git-ref cp=true r=2 mode=0 cpu=39839 wall=31069 B=23950504 N=15546
+    ma835_test.go:87: MA835 shape=git-ref cp=true r=2 mode=1 cpu=34158 wall=26939 B=23720096 N=13484
+    ma835_test.go:87: MA835 shape=git-ref cp=true r=3 mode=3 cpu=36195 wall=27225 B=23803216 N=13389
+    ma835_test.go:87: MA835 shape=git-ref cp=true r=3 mode=0 cpu=34943 wall=27514 B=23950248 N=15543
+    ma835_test.go:87: MA835 shape=git-ref cp=true r=3 mode=1 cpu=35259 wall=27898 B=23720128 N=13484
+    ma835_test.go:87: MA835 shape=git-ref cp=true r=3 mode=2 cpu=34382 wall=27033 B=24033360 N=15449
+    ma835_test.go:87: MA835 shape=git-ref cp=true r=4 mode=0 cpu=33098 wall=26638 B=23814200 N=15528
+    ma835_test.go:87: MA835 shape=git-ref cp=true r=4 mode=1 cpu=34376 wall=26988 B=23720808 N=13490
+    ma835_test.go:87: MA835 shape=git-ref cp=true r=4 mode=2 cpu=33812 wall=26638 B=24078144 N=15449
+    ma835_test.go:87: MA835 shape=git-ref cp=true r=4 mode=3 cpu=35669 wall=27803 B=23757368 N=13380
+    ma835_test.go:87: MA835 shape=git-ref cp=true r=5 mode=1 cpu=35642 wall=27555 B=23720432 N=13488
+    ma835_test.go:87: MA835 shape=git-ref cp=true r=5 mode=2 cpu=45548 wall=34565 B=23851800 N=15427
+    ma835_test.go:87: MA835 shape=git-ref cp=true r=5 mode=3 cpu=41459 wall=32021 B=23802400 N=13383
+    ma835_test.go:87: MA835 shape=git-ref cp=true r=5 mode=0 cpu=40772 wall=30698 B=23770056 N=15534
+    ma835_test.go:87: MA835 shape=git-ref cp=true r=6 mode=2 cpu=52867 wall=39197 B=23761576 N=15421
+    ma835_test.go:87: MA835 shape=git-ref cp=true r=6 mode=3 cpu=44570 wall=33979 B=23802936 N=13387
+    ma835_test.go:87: MA835 shape=git-ref cp=true r=6 mode=0 cpu=43405 wall=32745 B=23905064 N=15540
+    ma835_test.go:87: MA835 shape=git-ref cp=true r=6 mode=1 cpu=41981 wall=32221 B=23765496 N=13490
+=== RUN   TestMA835ResolveReuseRealPacks/libarchive-ofs
+    ma835_test.go:41: PACK libarchive-ofs entries=1024 stored=326343 ofs=962 ref=0
+    ma835_test.go:87: MA835 shape=libarchive-ofs cp=true r=0 mode=0 cpu=21306 wall=18570 B=4732768 N=13766
+    ma835_test.go:87: MA835 shape=libarchive-ofs cp=true r=0 mode=1 cpu=21406 wall=18588 B=4502928 N=11709
+    ma835_test.go:87: MA835 shape=libarchive-ofs cp=true r=0 mode=2 cpu=21202 wall=18457 B=4679240 N=13609
+    ma835_test.go:87: MA835 shape=libarchive-ofs cp=true r=0 mode=3 cpu=21457 wall=18600 B=4494872 N=11558
+    ma835_test.go:87: MA835 shape=libarchive-ofs cp=true r=1 mode=1 cpu=21312 wall=18696 B=4457808 N=11706
+    ma835_test.go:87: MA835 shape=libarchive-ofs cp=true r=1 mode=2 cpu=20939 wall=18609 B=4634232 N=13607
+    ma835_test.go:87: MA835 shape=libarchive-ofs cp=true r=1 mode=3 cpu=21000 wall=18469 B=4540088 N=11562
+    ma835_test.go:87: MA835 shape=libarchive-ofs cp=true r=1 mode=0 cpu=21149 wall=18694 B=4642176 N=13757
+    ma835_test.go:87: MA835 shape=libarchive-ofs cp=true r=2 mode=2 cpu=22855 wall=20084 B=4679256 N=13609
+    ma835_test.go:87: MA835 shape=libarchive-ofs cp=true r=2 mode=3 cpu=21282 wall=18619 B=4494872 N=11558
+    ma835_test.go:87: MA835 shape=libarchive-ofs cp=true r=2 mode=0 cpu=22901 wall=19853 B=4642256 N=13758
+    ma835_test.go:87: MA835 shape=libarchive-ofs cp=true r=2 mode=1 cpu=21552 wall=19160 B=4457680 N=11705
+    ma835_test.go:87: MA835 shape=libarchive-ofs cp=true r=3 mode=3 cpu=21340 wall=18703 B=4494744 N=11557
+    ma835_test.go:87: MA835 shape=libarchive-ofs cp=true r=3 mode=0 cpu=21956 wall=19166 B=4642320 N=13758
+    ma835_test.go:87: MA835 shape=libarchive-ofs cp=true r=3 mode=1 cpu=21338 wall=18759 B=4503248 N=11712
+    ma835_test.go:87: MA835 shape=libarchive-ofs cp=true r=3 mode=2 cpu=21622 wall=19046 B=4634408 N=13609
+    ma835_test.go:87: MA835 shape=libarchive-ofs cp=true r=4 mode=0 cpu=21422 wall=18719 B=4596944 N=13753
+    ma835_test.go:87: MA835 shape=libarchive-ofs cp=true r=4 mode=1 cpu=20964 wall=18305 B=4548480 N=11716
+    ma835_test.go:87: MA835 shape=libarchive-ofs cp=true r=4 mode=2 cpu=20789 wall=18350 B=4724808 N=13616
+    ma835_test.go:87: MA835 shape=libarchive-ofs cp=true r=4 mode=3 cpu=20302 wall=18451 B=4494856 N=11558
+    ma835_test.go:87: MA835 shape=libarchive-ofs cp=true r=5 mode=1 cpu=19584 wall=17906 B=4503136 N=11711
+    ma835_test.go:87: MA835 shape=libarchive-ofs cp=true r=5 mode=2 cpu=21232 wall=18953 B=4679624 N=13612
+    ma835_test.go:87: MA835 shape=libarchive-ofs cp=true r=5 mode=3 cpu=20300 wall=18440 B=4585736 N=11570
+    ma835_test.go:87: MA835 shape=libarchive-ofs cp=true r=5 mode=0 cpu=20320 wall=18527 B=4642352 N=13759
+    ma835_test.go:87: MA835 shape=libarchive-ofs cp=true r=6 mode=2 cpu=21630 wall=19341 B=4633896 N=13604
+    ma835_test.go:87: MA835 shape=libarchive-ofs cp=true r=6 mode=3 cpu=21579 wall=18673 B=4494760 N=11557
+    ma835_test.go:87: MA835 shape=libarchive-ofs cp=true r=6 mode=0 cpu=22591 wall=19816 B=4687424 N=13761
+    ma835_test.go:87: MA835 shape=libarchive-ofs cp=true r=6 mode=1 cpu=23202 wall=19779 B=4593632 N=11719
+=== RUN   TestMA835ResolveReuseRealPacks/libarchive-ref
+    ma835_test.go:41: PACK libarchive-ref entries=1024 stored=343672 ofs=0 ref=962
+    ma835_test.go:87: MA835 shape=libarchive-ref cp=true r=0 mode=0 cpu=34268 wall=27478 B=21067624 N=15616
+    ma835_test.go:87: MA835 shape=libarchive-ref cp=true r=0 mode=1 cpu=32337 wall=24721 B=20973680 N=13573
+    ma835_test.go:87: MA835 shape=libarchive-ref cp=true r=0 mode=2 cpu=30513 wall=23952 B=21195584 N=15480
+    ma835_test.go:87: MA835 shape=libarchive-ref cp=true r=0 mode=3 cpu=33282 wall=25815 B=20919896 N=13414
+    ma835_test.go:87: MA835 shape=libarchive-ref cp=true r=1 mode=1 cpu=29833 wall=23055 B=20928568 N=13570
+    ma835_test.go:87: MA835 shape=libarchive-ref cp=true r=1 mode=2 cpu=30096 wall=23448 B=21331672 N=15495
+    ma835_test.go:87: MA835 shape=libarchive-ref cp=true r=1 mode=3 cpu=30580 wall=23616 B=21011104 N=13428
+    ma835_test.go:87: MA835 shape=libarchive-ref cp=true r=1 mode=0 cpu=29602 wall=23714 B=21112472 N=15618
+    ma835_test.go:87: MA835 shape=libarchive-ref cp=true r=2 mode=2 cpu=31615 wall=23604 B=21059360 N=15463
+    ma835_test.go:87: MA835 shape=libarchive-ref cp=true r=2 mode=3 cpu=31782 wall=23483 B=20920224 N=13416
+    ma835_test.go:87: MA835 shape=libarchive-ref cp=true r=2 mode=0 cpu=29597 wall=22900 B=21158200 N=15625
+    ma835_test.go:87: MA835 shape=libarchive-ref cp=true r=2 mode=1 cpu=29651 wall=22833 B=20928376 N=13568
+    ma835_test.go:87: MA835 shape=libarchive-ref cp=true r=3 mode=3 cpu=30326 wall=23356 B=20920208 N=13416
+    ma835_test.go:87: MA835 shape=libarchive-ref cp=true r=3 mode=0 cpu=30195 wall=23342 B=21203720 N=15632
+    ma835_test.go:87: MA835 shape=libarchive-ref cp=true r=3 mode=1 cpu=29020 wall=22619 B=20837408 N=13556
+    ma835_test.go:87: MA835 shape=libarchive-ref cp=true r=3 mode=2 cpu=29641 wall=23062 B=21060056 N=15470
+    ma835_test.go:87: MA835 shape=libarchive-ref cp=true r=4 mode=0 cpu=32918 wall=25344 B=21204208 N=15636
+    ma835_test.go:87: MA835 shape=libarchive-ref cp=true r=4 mode=1 cpu=29176 wall=22866 B=21019400 N=13581
+    ma835_test.go:87: MA835 shape=libarchive-ref cp=true r=4 mode=2 cpu=67927 wall=48839 B=21059688 N=15466
+    ma835_test.go:87: MA835 shape=libarchive-ref cp=true r=4 mode=3 cpu=104548 wall=82306 B=20966224 N=13426
+    ma835_test.go:87: MA835 shape=libarchive-ref cp=true r=5 mode=1 cpu=226488 wall=169197 B=21019608 N=13582
+    ma835_test.go:87: MA835 shape=libarchive-ref cp=true r=5 mode=2 cpu=50581 wall=41099 B=21150344 N=15475
+    ma835_test.go:87: MA835 shape=libarchive-ref cp=true r=5 mode=3 cpu=32360 wall=25601 B=20920272 N=13416
+    ma835_test.go:87: MA835 shape=libarchive-ref cp=true r=5 mode=0 cpu=30983 wall=24344 B=21112872 N=15620
+    ma835_test.go:87: MA835 shape=libarchive-ref cp=true r=6 mode=2 cpu=36510 wall=28059 B=21241224 N=15487
+    ma835_test.go:87: MA835 shape=libarchive-ref cp=true r=6 mode=3 cpu=38681 wall=29968 B=20874880 N=13411
+    ma835_test.go:87: MA835 shape=libarchive-ref cp=true r=6 mode=0 cpu=47631 wall=38987 B=20977336 N=15609
+    ma835_test.go:87: MA835 shape=libarchive-ref cp=true r=6 mode=1 cpu=36030 wall=27767 B=20973752 N=13573
+--- PASS: TestMA835ResolveReuseRealPacks (3.71s)
+    --- PASS: TestMA835ResolveReuseRealPacks/sha1-ofs (0.03s)
+    --- PASS: TestMA835ResolveReuseRealPacks/sha1-ref (0.03s)
+    --- PASS: TestMA835ResolveReuseRealPacks/sha256-ofs (0.03s)
+    --- PASS: TestMA835ResolveReuseRealPacks/sha256-ref (0.03s)
+    --- PASS: TestMA835ResolveReuseRealPacks/git-ofs (0.71s)
+    --- PASS: TestMA835ResolveReuseRealPacks/git-ref (1.14s)
+    --- PASS: TestMA835ResolveReuseRealPacks/libarchive-ofs (0.64s)
+    --- PASS: TestMA835ResolveReuseRealPacks/libarchive-ref (1.10s)
+PASS

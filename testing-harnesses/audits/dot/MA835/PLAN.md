@@ -1,0 +1,4 @@
+# MA835: separate independent post-leaf Resolve costs
+- Existing hash and terminal-output checks stay exact. Test one hash owner and canonical-header scratch per Resolve (reset; allocate new result), and avoid cloning immutable offset/root frame lists when ownership permits. Lookup and publication semantics are unchanged.
+- Cross as four independent modes (control/hash/kids/both), same executable, 7 rotated rounds, four pinned and four larger packs. Require exact entries, IDs, accounting, and object samples. Validate both SHAs. Do not claim SHA accelerated, only construction overhead; if profiles/CPU lack signal, retain no default.
+- Combined OFS+REF append forces a distinct backing array; pure REF list is detached from refWait before traversing; syntactic native graphs are immutable after build. Verify mixed traversal before qualification if selected.
