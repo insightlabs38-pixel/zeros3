@@ -1,0 +1,16 @@
+=== RUN   TestMA1121HardSinglePage
+    ma1121_test.go:66: file=0 bytes=253537 exact_hard_singles=24 straddles=6
+    ma1121_test.go:66: file=1 bytes=111010 exact_hard_singles=24 straddles=6
+    ma1121_test.go:66: file=2 bytes=140103 exact_hard_singles=24 straddles=6
+    ma1121_test.go:101: r=0 inline=false n=216 inline_seen=0 cpu=311390000 alloc=309286496
+    ma1121_test.go:101: r=0 inline=true n=216 inline_seen=216 cpu=320357000 alloc=330979880
+    ma1121_test.go:101: r=0 inline=false n=216 inline_seen=0 cpu=308035000 alloc=339691904
+    ma1121_test.go:101: r=1 inline=true n=216 inline_seen=216 cpu=283005000 alloc=278109064
+    ma1121_test.go:101: r=1 inline=false n=216 inline_seen=0 cpu=946617000 alloc=289998304
+    ma1121_test.go:101: r=1 inline=true n=216 inline_seen=216 cpu=334074000 alloc=282872176
+    ma1121_test.go:101: r=2 inline=false n=216 inline_seen=0 cpu=321921000 alloc=284220872
+    ma1121_test.go:101: r=2 inline=true n=216 inline_seen=216 cpu=377809000 alloc=321114648
+    ma1121_test.go:101: r=2 inline=false n=216 inline_seen=0 cpu=282262000 alloc=278506352
+--- PASS: TestMA1121HardSinglePage (3.39s)
+PASS
+ok  	zeros3	3.404s

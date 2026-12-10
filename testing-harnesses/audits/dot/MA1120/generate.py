@@ -36,7 +36,7 @@ func repSSTPrepareServing(r *repSSRecipe) {
  r.Blocks=nil
 }
 '''
-for old,new in [('ma1114Block','repSSRangeBlock'),('ma1114Extra','repSSRangeExtra'),('ma1114Rows','rangeRows'),('ma1114Extras','rangeExtras'),('ma1114Count','rangeBlockCount'),('ma1114At','rangeBlockAt'),('lr416Point','repSSRangePoint'),('lr416Index','repSSRangeIndex'),('lr416New','repSSNewRangeIndex')]:forms=forms.replace(old,new)
+for old,new in [('ma1114Block','repSSRangeBlock'),('ma1114Extras','rangeExtras'),('ma1114Extra','repSSRangeExtra'),('ma1114Rows','rangeRows'),('ma1114Count','rangeBlockCount'),('ma1114At','rangeBlockAt'),('lr416Point','repSSRangePoint'),('lr416Index','repSSRangeIndex'),('lr416New','repSSNewRangeIndex')]:forms=forms.replace(old,new)
 a=s.index('type repSSRecipe struct')
 s=s[:a]+forms+'\n'+s[a:]
 q=(r/'ma1114/src/zeros3.go').read_text()

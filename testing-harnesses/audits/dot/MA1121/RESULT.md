@@ -1,0 +1,5 @@
+# MA1121: inline one terminal hard-codec Parquet page
+
+**Hold.** When the only remaining overlapping hard page has no queued predecessor, the experiment runs compression inline under the same process-wide token instead of cloning the cursor buffers and dispatching a goroutine. Multi-page handling remains unchanged where overlap is possible. Normal and race verified signed source bytes on actual Brotli V1, Brotli V2, and LZ4 Parquet, including 18 straddles, 64 concurrent reads, whole files, and Verify. Each timed arm requested 216 single-page ranges; the control logged zero inline calls, and all 216 used the path in every enabled arm. No replay token leaked.
+ 
+The extra copies and asynchronous dispatch were not the material cost on these three producer fixtures. Pooled mixed medians were ~1.05× CPU and ~1.04× allocated bytes vs control, with considerable spread and a slow control outlier. Do not infer a savings from the static copy removal. Preserve the experiment; if revisiting, attribute work separately by codec and restart/bitstream replay cost before adding scheduling complexity.
