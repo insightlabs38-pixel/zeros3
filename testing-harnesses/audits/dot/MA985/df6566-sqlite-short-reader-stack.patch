@@ -1,0 +1,113 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -69782,12 +69782,12 @@
+ 	pageSize, fanout int
+ 	size, pages      int64
+ 	tail             []byte
+-	nodes            [][32]byte
++	nodes            []repMember
+ }
+ 
+ // parseSQLiteRecipe validates the recipe head and the node list against the
+ // declared geometry. Nothing is allocated from a declared count.
+-func parseSQLiteRecipe(head []byte, nodes [][32]byte) (*sqliteRecipe, error) {
++func parseSQLiteRecipe(head []byte, nodes []repMember) (*sqliteRecipe, error) {
+ 	if len(head) < len(sqliteRecipeTag) || string(head[:4]) != sqliteRecipeTag {
+ 		return nil, repCorrupt("SQLite recipe magic")
+ 	}
+@@ -69880,18 +69880,17 @@
+ type repSQLiteDecoder struct{}
+ 
+ func sqliteOf(c *repCall) (*sqliteRecipe, error) {
+-	nodes := make([][32]byte, 0, len(c.Rep.Members))
++	// The representation and its validated member roster are immutable.
+ 	for i := range c.Rep.Members {
+ 		if c.Rep.Members[i].Role != repStored {
+ 			return nil, repCorrupt("SQLite member %d is not a stored node", i)
+ 		}
+-		nodes = append(nodes, c.Rep.Members[i].SHA)
+ 	}
+-	return parseSQLiteRecipe(c.Rep.Recipe, nodes)
++	return parseSQLiteRecipe(c.Rep.Recipe, c.Rep.Members)
+ }
+ 
+ func (rc *sqliteRecipe) loadNode(c *repCall, k int64) ([]sqliteEntry, error) {
+-	nb, err := c.get(rc.nodes[k])
++	nb, err := c.get(rc.nodes[k].SHA)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+@@ -74374,8 +74373,9 @@
+ // repChanWriter batches the decoder's small writes into pieces of up to
+ // repStreamPiece bytes before handing them to the consumer.
+ type repChanWriter struct {
+-	r   *repStreamReader
+-	buf []byte
++	r        *repStreamReader
++	buf      []byte
++	chunkCap int
+ }
+ 
+ const repStreamPiece = 256 << 10
+@@ -74387,7 +74387,7 @@
+ 	n := len(p)
+ 	for len(p) > 0 {
+ 		if w.buf == nil {
+-			w.buf = make([]byte, 0, repStreamPiece)
++			w.buf = make([]byte, 0, w.chunkCap)
+ 		}
+ 		c := copy(w.buf[len(w.buf):cap(w.buf)], p)
+ 		w.buf = w.buf[:len(w.buf)+c]
+@@ -74417,10 +74417,13 @@
+ 
+ // startRepStream runs produce(w) on a goroutine and streams its writes.
+ func startRepStream(src *storeRepSource, produce func(w io.Writer) error) *repStreamReader {
++	return startRepStreamSized(src, produce, repStreamPiece)
++}
++func startRepStreamSized(src *storeRepSource, produce func(w io.Writer) error, chunkCap int) *repStreamReader {
+ 	r := &repStreamReader{ch: make(chan []byte, 4), done: make(chan struct{}), src: src}
+ 	go func() {
+ 		defer close(r.ch)
+-		w := &repChanWriter{r: r}
++		w := &repChanWriter{r: r, chunkCap: chunkCap}
+ 		r.err = produce(w)
+ 		if r.err == nil {
+ 			r.err = w.flush()
+@@ -74674,6 +74677,7 @@
+ 		done = func() {}
+ 	}
+ 	var produce func(w io.Writer) error
++	chunkCap := repStreamPiece
+ 	if whole {
+ 		produce = func(w io.Writer) error {
+ 			n, sum, err := env.reconstruct(root.Rep, w)
+@@ -74716,13 +74720,19 @@
+ 			done()
+ 			return nil, err
+ 		}
++		if call.Rep.Kind == repKindSQLite {
++			length := rng.end - rng.start + 1
++			if 0 < length && length <= 16<<10 {
++				chunkCap = int(length) + 1
++			}
++		}
+ 		if wc := s.win.Load(); winCached(wc, call, rng.end-rng.start+1) {
+ 			produce = winRangeReader(wc, call, rng.start, rng.end-rng.start+1) // B9: decoded-window cache
+ 		}
+ 	}
+ 	inner := produce
+ 	produce = func(w io.Writer) error { defer done(); return inner(w) }
+-	rd := startRepStream(src, produce)
++	rd := startRepStreamSized(src, produce, chunkCap)
+ 	first, err := rd.next()
+ 	if err != nil && err != io.EOF {
+ 		rd.close()
+@@ -102834,7 +102844,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "e89711e6d8d7c71b1b4cfaa1b89c7ca2daacd280664665e15400b5265ea9e243"
++const rgProducerSource = "98fe427f69a60001a834490c31ca02feadbd693b99e75fa76a96b4fb331b12f1"
+ 
+ // END rgProducerSource
+ 
