@@ -1,0 +1,2 @@
+# MA963: stress compact ZIP-unit descriptors where unit counts are large
+MA961 found at most 1.4% retained table savings on two realistic 16–36 KiB entry fanouts. Repeat the same byte-exact runtime variants with multiple 1.5–2.5 MiB DEFLATE entries per view and signed near-entry checks. This gives the compact arrays and sequential cursor their best remaining opportunity. Do not propose a new representation or exact patch if only this favorable shape wins; publish the evidence and revisit only when a real workload has similarly wide DEFLATE entries.
