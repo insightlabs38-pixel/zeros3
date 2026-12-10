@@ -53,6 +53,13 @@ func TestMA1135SignedVariableVirtualOffsets(t *testing.T){
  l:=newAuthLab(t);defer l.close()
  l.s.setRepMode(repModePrefer)
  bank:=[]ma1135Case{ma1135Publish(t,l.s,48,25),ma1135Publish(t,l.s,128,44),ma1135Publish(t,l.s,640,131)}
+ l.reclaim()
+ l.s.setRepMode(repModePrefer)
+ packed:=l.s.newRepSource(nil,nil)
+ packs:=len(packed.snapshot().packs)
+ packed.close()
+ if packs==0{t.Fatal("not exercising native packed component reads")}
+ t.Logf("native_packs=%d",packs)
  read:=gf2SignedReader(t,l)
  cache:=l.s.repCache()
  defer func(){cache.purge();ma1134Mode.Store(0)}()
@@ -67,8 +74,10 @@ func TestMA1135SignedVariableVirtualOffsets(t *testing.T){
    var a,b runtime.MemStats;runtime.ReadMemStats(&a);cc:=ma1135CPU()
    for j:=0;j<144;j++{
     x:=bank[j%len(bank)]
-    pos:=(j*39607+r*829)%(len(x.data)-4096)
-    if p:=read(x.key,pos,4096);!bytes.Equal(p,x.data[pos:pos+4096]){t.Fatal("signed offset changes data",r,m,j)}
+    width:=4096
+    if j%7==0{width=16384}
+    pos:=(j*39607+r*829)%(len(x.data)-width)
+    if p:=read(x.key,pos,width);!bytes.Equal(p,x.data[pos:pos+width]){t.Fatal("signed offset changes data",r,m,j)}
    }
    cpu:=ma1135CPU()-cc;runtime.ReadMemStats(&b)
    var table [3]int
