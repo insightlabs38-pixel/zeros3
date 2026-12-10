@@ -1,0 +1,49 @@
+=== RUN   TestNamespaceCheckpointMatchesHistoryMultipartAndTail
+--- PASS: TestNamespaceCheckpointMatchesHistoryMultipartAndTail (0.04s)
+=== RUN   TestDF49GraphMatchesFullScan
+    zeros3_df49_test.go:57: pack usages: 374 incremental, verified against the full walk
+--- PASS: TestDF49GraphMatchesFullScan (6.81s)
+=== RUN   TestDF49GraphConcurrentWrites
+    zeros3_df49_test.go:57: pack usages: 30 incremental, verified against the full walk
+--- PASS: TestDF49GraphConcurrentWrites (0.45s)
+=== RUN   TestDF55DeepVerifyFewGetsAndExact
+=== RUN   TestDF55DeepVerifyFewGetsAndExact/pre-DF55
+    zeros3_df55_scan_test.go:324: pre-DF55: 273 chunks, 9 packs, 333 GETs, 31854551 GET bytes
+=== RUN   TestDF55DeepVerifyFewGetsAndExact/stream-direct
+    zeros3_df55_scan_test.go:324: stream-direct: 273 chunks, 9 packs, 293 GETs, 35319598 GET bytes
+=== RUN   TestDF55DeepVerifyFewGetsAndExact/stream-windows
+    zeros3_df55_scan_test.go:324: stream-windows: 273 chunks, 9 packs, 24 GETs, 17887022 GET bytes
+--- PASS: TestDF55DeepVerifyFewGetsAndExact (13.96s)
+    --- PASS: TestDF55DeepVerifyFewGetsAndExact/pre-DF55 (4.72s)
+    --- PASS: TestDF55DeepVerifyFewGetsAndExact/stream-direct (4.68s)
+    --- PASS: TestDF55DeepVerifyFewGetsAndExact/stream-windows (4.56s)
+=== RUN   TestLayoutMatrix_HistoryRestoreAndDeleteSurviveMaintenance
+=== RUN   TestLayoutMatrix_HistoryRestoreAndDeleteSurviveMaintenance/loose
+=== RUN   TestLayoutMatrix_HistoryRestoreAndDeleteSurviveMaintenance/loose/8192
+=== RUN   TestLayoutMatrix_HistoryRestoreAndDeleteSurviveMaintenance/loose/122880
+=== RUN   TestLayoutMatrix_HistoryRestoreAndDeleteSurviveMaintenance/loose/716800
+=== RUN   TestLayoutMatrix_HistoryRestoreAndDeleteSurviveMaintenance/loose/2097152
+=== RUN   TestLayoutMatrix_HistoryRestoreAndDeleteSurviveMaintenance/production
+=== RUN   TestLayoutMatrix_HistoryRestoreAndDeleteSurviveMaintenance/production/8192
+=== RUN   TestLayoutMatrix_HistoryRestoreAndDeleteSurviveMaintenance/production/122880
+=== RUN   TestLayoutMatrix_HistoryRestoreAndDeleteSurviveMaintenance/production/716800
+=== RUN   TestLayoutMatrix_HistoryRestoreAndDeleteSurviveMaintenance/production/2097152
+--- PASS: TestLayoutMatrix_HistoryRestoreAndDeleteSurviveMaintenance (1.56s)
+    --- PASS: TestLayoutMatrix_HistoryRestoreAndDeleteSurviveMaintenance/loose (0.90s)
+        --- PASS: TestLayoutMatrix_HistoryRestoreAndDeleteSurviveMaintenance/loose/8192 (0.04s)
+        --- PASS: TestLayoutMatrix_HistoryRestoreAndDeleteSurviveMaintenance/loose/122880 (0.05s)
+        --- PASS: TestLayoutMatrix_HistoryRestoreAndDeleteSurviveMaintenance/loose/716800 (0.18s)
+        --- PASS: TestLayoutMatrix_HistoryRestoreAndDeleteSurviveMaintenance/loose/2097152 (0.63s)
+    --- PASS: TestLayoutMatrix_HistoryRestoreAndDeleteSurviveMaintenance/production (0.66s)
+        --- PASS: TestLayoutMatrix_HistoryRestoreAndDeleteSurviveMaintenance/production/8192 (0.03s)
+        --- PASS: TestLayoutMatrix_HistoryRestoreAndDeleteSurviveMaintenance/production/122880 (0.05s)
+        --- PASS: TestLayoutMatrix_HistoryRestoreAndDeleteSurviveMaintenance/production/716800 (0.18s)
+        --- PASS: TestLayoutMatrix_HistoryRestoreAndDeleteSurviveMaintenance/production/2097152 (0.40s)
+=== RUN   TestP4DeepVerifyParallelEqualsSerial
+--- PASS: TestP4DeepVerifyParallelEqualsSerial (1.98s)
+=== RUN   TestVerify_CleanStoreOK
+--- PASS: TestVerify_CleanStoreOK (0.06s)
+=== RUN   TestMultipart_DeepVerifyAfterCompletion
+--- PASS: TestMultipart_DeepVerifyAfterCompletion (0.53s)
+PASS
+ok  	zeros3	26.463s

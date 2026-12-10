@@ -1,0 +1,19 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -34654,6 +34654,7 @@
+ 			return cmp.Or(cmp.Compare(a.bucket, b.bucket), cmp.Compare(a.key, b.key), cmp.Compare(b.entry.seq, a.entry.seq)) < 0
+ 		})
+ 	}
++	steps = slices.Grow(steps, len(histObjs))
+ 	for _, o := range histObjs {
+ 		steps = append(steps, reachStep{kind: stepManifest, scope: scopeHistory, bucket: o.bucket, key: o.key, key2: o.entry.versionID, uuid: o.entry.manifestUUID, sha: o.entry.manifestSHA256})
+ 	}
+@@ -102719,7 +102720,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "ab9119125dd5a36e40f14e099d91704efa1aa62cde6da87fecca9ac044afd90e"
++const rgProducerSource = "ddb70e8050e413b1474f0ca18f292a2844a1360b4a81a638d0858f0656da6515"
+ 
+ // END rgProducerSource
+ 
