@@ -1,0 +1,5 @@
+# MA1120: clean SST compact recipe with static accounting
+
+The benchmark's compact rows and sparse index now have an independently applicable [patch](sst-compact-after-ma1112.patch) after MA1112. Only verified serving plans are compacted; narrow recipes use their native layout. Charge array capacities, exceptional layouts, the optional sparse vector and retained raw codec views without doing a reflective ownership walk on each cache miss. No on-disk change or change to FIFO or per-entry caps.
+
+Normal and race both passed 54 exact signed ranges plus first/interior/end/empty local comparisons with unchanged physical read statistics, strict producer identity, and Verify bypass. Both 8,192-block SST cases were projected. Three typed entries charged 1,635,776 bytes; total 3,322,644 bytes at the 4 MiB cap. Zero-fuzz application to pinned MA1112 source reproduced the tested source. The two wide RocksDB files are fresh same-generator instances with new recorded hashes; the narrow LZ4HC fixture matched its prior hash. Do not pool with the original byte-pinned MA1114 measurements. This verifies the clean patch, not the mixed composition or a standalone speedup.

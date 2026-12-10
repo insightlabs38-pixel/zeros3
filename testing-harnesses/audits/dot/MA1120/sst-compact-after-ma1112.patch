@@ -1,0 +1,244 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -102834,7 +102834,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "83a979359e9dbca0163946989baf9c7d583de243c77374e42b8ee36f95d6ad15"
++const rgProducerSource = "134cbf6e90cd2b82f5814e0ba42dc80bf745af35bbf2a8e2490069cf439df0b7"
+ 
+ // END rgProducerSource
+ 
+@@ -131456,6 +131456,7 @@
+ }
+ 
+ func repSSdecodeParsedRange(w io.Writer, rec *repSSRecipe, get repSSGetter, off, n int64, lim repSSLimits) (repSSRangeStats, error) {
++
+ 	var st repSSRangeStats
+ 	lim = lim.norm()
+ 	if off < 0 || off > rec.Size {
+@@ -131469,20 +131470,32 @@
+ 	}
+ 	end := off + n
+ 	dataEnd := rec.Size - rec.TailLen
++	idx := rec.rangeIndex
+ 	// physical offsets of the blocks
+-	starts := make([]int64, len(rec.Blocks)+1)
+-	for i := range rec.Blocks {
+-		starts[i+1] = starts[i] + int64(rec.Blocks[i].CSize) + repSStrailerLen
++	var first int
++	var pos, sparseEntry int64
++	if idx != nil {
++		first, pos, sparseEntry = idx.seek(rec, off)
++	} else {
++		starts := make([]int64, len(rec.Blocks)+1)
++		for i := range rec.Blocks {
++			starts[i+1] = starts[i] + int64(rec.Blocks[i].CSize) + repSStrailerLen
++		}
++		first = sort.Search(rec.rangeBlockCount(), func(i int) bool { return starts[i+1] > off })
++		pos = starts[first]
+ 	}
+-	first := sort.Search(len(rec.Blocks), func(i int) bool { return starts[i+1] > off })
+ 	cur := &repSScursor{rec: rec, get: get, lim: lim, S: rec.Form.streams(), st: &st}
+ 	var bw repSSBlockWriter
+ 	var key []byte
+ 	var payload bytes.Buffer
+-	if rec.Form != repSSFormBlocks && first < len(rec.Blocks) && off < dataEnd && n > 0 {
++	if rec.Form != repSSFormBlocks && first < rec.rangeBlockCount() && off < dataEnd && n > 0 {
+ 		var r0 int64
+-		for i := 0; i < first; i++ {
+-			r0 += int64(rec.Blocks[i].Entries)
++		if idx != nil {
++			r0 = sparseEntry
++		} else {
++			for i := 0; i < first; i++ {
++				r0 += int64(rec.rangeBlockAt(i).Entries)
++			}
+ 		}
+ 		// locate the group of record r0 and skip to it
+ 		var acc int64
+@@ -131504,10 +131517,10 @@
+ 		}
+ 	}
+ 	var written int64
+-	pos := starts[first]
++
+ 	lastBlock := -1
+-	for bi := first; bi < len(rec.Blocks) && pos < end && pos < dataEnd; bi++ {
+-		bl := &rec.Blocks[bi]
++	for bi := first; bi < rec.rangeBlockCount() && pos < end && pos < dataEnd; bi++ {
++		bl := rec.rangeBlockAt(bi)
+ 		var raw []byte
+ 		if rec.Form == repSSFormBlocks {
+ 			b, err := get(rec.Digests[bi])
+@@ -131600,7 +131613,7 @@
+ 		pos += int64(len(b))
+ 		lastBlock = bi
+ 	}
+-	if rec.Form != repSSFormBlocks && lastBlock == len(rec.Blocks)-1 && len(rec.Blocks) > 0 && cur.started {
++	if rec.Form != repSSFormBlocks && lastBlock == rec.rangeBlockCount()-1 && rec.rangeBlockCount() > 0 && cur.started {
+ 		// the whole data region was rebuilt: every record of every group must be consumed
+ 		if cur.left != 0 || cur.g != len(rec.Groups)-1 {
+ 			return st, repSScorrupt("%d records left over", cur.left)
+@@ -132402,7 +132415,107 @@
+ 
+ // Port source: zeros3-z3/sstz3/recipe.go
+ // Recipe is the decoded serialized description of one table.
++type repSSRangeBlock struct {
++	csize, entries, decoded uint32
++	side                    uint32
++	trailer                 [repSStrailerLen]byte
++	pred                    uint8
++}
++type repSSRangeExtra struct {
++	zstd, lz4, cmds []byte
++	explicit        *repSSExplicit
++}
++
++func (r *repSSRecipe) rangeBlockCount() int {
++	if r.rangeRows != nil {
++		return len(r.rangeRows)
++	}
++	return len(r.Blocks)
++}
++func (r *repSSRecipe) rangeBlockAt(i int) *repSSBlockRec {
++	if r.rangeRows == nil {
++		return &r.Blocks[i]
++	}
++	v := &r.rangeRows[i]
++	b := &repSSBlockRec{CSize: uint64(v.csize), Entries: v.entries, Decoded: uint64(v.decoded), Trailer: v.trailer, Pred: v.pred}
++	if v.side != 0 {
++		e := &r.rangeExtras[v.side-1]
++		b.Zstd, b.LZ4, b.Cmds, b.Explicit = e.zstd, e.lz4, e.cmds, e.explicit
++	}
++	return b
++}
++
++type repSSRangePoint struct{ offset, entries int64 }
++type repSSRangeIndex struct {
++	stride int
++	rows   []repSSRangePoint
++}
++
++func repSSNewRangeIndex(r *repSSRecipe, stride int) *repSSRangeIndex {
++	idx := &repSSRangeIndex{stride: stride, rows: make([]repSSRangePoint, 0, (r.rangeBlockCount()+stride)/stride)}
++	var off, ent int64
++	for i, b := range r.Blocks {
++		if i%stride == 0 {
++			idx.rows = append(idx.rows, repSSRangePoint{off, ent})
++		}
++		off += int64(b.CSize) + repSStrailerLen
++		ent += int64(b.Entries)
++	}
++	return idx
++}
++func (idx *repSSRangeIndex) seek(r *repSSRecipe, off int64) (block int, offset, entries int64) {
++	if len(idx.rows) == 0 {
++		return 0, 0, 0
++	}
++	j := sort.Search(len(idx.rows), func(i int) bool { return idx.rows[i].offset > off }) - 1
++	if j < 0 {
++		j = 0
++	}
++	t := idx.rows[j]
++	block = j * idx.stride
++	for block < r.rangeBlockCount() {
++		b := r.rangeBlockAt(block)
++		next := t.offset + int64(b.CSize) + repSStrailerLen
++		if next > off {
++			break
++		}
++		t.offset = next
++		t.entries += int64(b.Entries)
++		block++
++	}
++	return block, t.offset, t.entries
++}
++
++// A serving recipe is private until publication. A narrow recipe is
++// already small; keep it as-is and avoid storing a sparse vector.
++func repSSTPrepareServing(r *repSSRecipe) {
++	if len(r.Blocks) < 64 {
++		return
++	}
++	rows := make([]repSSRangeBlock, len(r.Blocks))
++	var extras []repSSRangeExtra
++	for i := range r.Blocks {
++		v := &r.Blocks[i]
++		if v.CSize > uint64(^uint32(0)) || v.Decoded > uint64(^uint32(0)) {
++			return
++		}
++		b := &rows[i]
++		b.csize, b.entries, b.decoded = uint32(v.CSize), v.Entries, uint32(v.Decoded)
++		b.trailer, b.pred = v.Trailer, v.Pred
++		if v.Zstd != nil || v.LZ4 != nil || v.Cmds != nil || v.Explicit != nil {
++			extras = append(extras, repSSRangeExtra{v.Zstd, v.LZ4, v.Cmds, v.Explicit})
++			b.side = uint32(len(extras))
++		}
++	}
++	r.rangeIndex = repSSNewRangeIndex(r, 32)
++	r.rangeRows, r.rangeExtras = rows, extras
++	r.Blocks = nil
++}
++
+ type repSSRecipe struct {
++	rangeRows       []repSSRangeBlock
++	rangeExtras     []repSSRangeExtra
++	rangeIndex      *repSSRangeIndex
+ 	Form            repSSForm
+ 	Size            int64
+ 	RestartInterval uint32
+@@ -139057,18 +139170,39 @@
+ 	int64(reflect.TypeOf(repSSExplicit{}).Size()),
+ }
+ 
++var repSSRangeChargeSizes = struct{ block, extra, index, point int64 }{
++	int64(reflect.TypeOf(repSSRangeBlock{}).Size()), int64(reflect.TypeOf(repSSRangeExtra{}).Size()),
++	int64(reflect.TypeOf(repSSRangeIndex{}).Size()), int64(reflect.TypeOf(repSSRangePoint{}).Size()),
++}
++
+ func repSSTRetainedCharge(r *repSSRecipe, raw []byte) int64 {
+-	sizes := repSSTChargeSizes
+-	// Codec recipe fragments alias raw. Account for its allocation once.
+-	n := sizes.recipe + int64(cap(raw)) + int64(cap(r.Blocks))*sizes.block
+-	n += 4*int64(cap(r.Groups)) + 8*int64(cap(r.Trailers)) + 32*int64(cap(r.Digests))
++	s, t := repSSTChargeSizes, repSSRangeChargeSizes
++	n := s.recipe + int64(cap(r.Blocks))*s.block + int64(cap(r.rangeRows))*t.block + int64(cap(r.rangeExtras))*t.extra +
++		4*int64(cap(r.Groups)) + 8*int64(cap(r.Trailers)) + 32*int64(cap(r.Digests))
++	if i := r.rangeIndex; i != nil {
++		n += t.index + int64(cap(i.rows))*t.point
++	}
++	retainsRaw := false
++	for i := range r.rangeExtras {
++		x := &r.rangeExtras[i]
++		retainsRaw = retainsRaw || x.zstd != nil || x.lz4 != nil || x.cmds != nil
++		if e := x.explicit; e != nil {
++			n += s.explicit + 4*int64(cap(e.Restarts)+cap(e.Shared))
++		}
++	}
+ 	for i := range r.Blocks {
+-		if e := r.Blocks[i].Explicit; e != nil {
+-			n += sizes.explicit + 4*int64(cap(e.Restarts)+cap(e.Shared))
++		x := &r.Blocks[i]
++		retainsRaw = retainsRaw || x.Zstd != nil || x.LZ4 != nil || x.Cmds != nil
++		if e := x.Explicit; e != nil {
++			n += s.explicit + 4*int64(cap(e.Restarts)+cap(e.Shared))
+ 		}
+ 	}
++	if retainsRaw {
++		n += int64(cap(raw))
++	}
+ 	return n + 4096
+ }
++
+ func repSCSSTReadPlan(c *repCall) (*repSSRecipe, error) {
+ 	if cache := c.env.Cache; cache != nil && !c.env.noVerify {
+ 		if r, ok := cache.getDerived(c.ID).(*repSSRecipe); ok {
+@@ -139078,6 +139212,7 @@
+ 		if e != nil {
+ 			return nil, e
+ 		}
++		repSSTPrepareServing(r)
+ 		cache.putDerived(c.ID, r, repSSTRetainedCharge(r, raw))
+ 		return r, nil
+ 	}
