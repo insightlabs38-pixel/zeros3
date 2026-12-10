@@ -2,11 +2,13 @@
 package main
 
 import (
+	"bytes"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"math/rand/v2"
+	"os"
 	"strings"
 	"testing"
 	"time"
@@ -98,6 +100,63 @@ func TestDF66ChunkListID(t *testing.T) {
 		}
 		if n <= 32 && testing.AllocsPerRun(10, func() { manifestChunkListID(rows) }) != 0 {
 			t.Fatalf("%d rows: small chunk-list identity allocates", n)
+		}
+	}
+}
+
+// df66GoldenManifests are edge manifests whose binary encodings were pinned
+// with the incumbent (3089901d) encoder.
+func df66GoldenManifests() []manifestV1 {
+	var out []manifestV1
+	for _, sh := range df66Shapes {
+		out = append(out, df66Manifest(sh.n, sh.kv, sh.kl, sh.vl))
+	}
+	m := df66Manifest(3, 0, 0, 0)
+	m.Metadata, m.ObjectSHA256, m.VerifiedIngest = nil, "", true
+	m.CreatedAt = time.Date(2026, 12, 10, 7, 0, 0, 0, time.FixedZone("x", 3600))
+	out = append(out, m)
+	e := df66Manifest(1, 1, 1, 0)
+	e.Chunks, e.TotalLength, e.ContentType, e.ETag, e.VersionID = nil, 0, "", "", "vérsion"
+	out = append(out, e)
+	for i := range out {
+		out[i].ManifestUUID = fmt.Sprintf("0190a3b2-0000-7000-8000-%012d", i)
+		if i != len(out)-1 {
+			out[i].VersionID = out[i].ManifestUUID
+		}
+	}
+	return out
+}
+
+var df66Golden = []string{
+	"7e4f6b167ac56c95398a18d469fc964712cc9d043221e629d75540e2453549a5",
+	"f238032d5e5fb4d1233be0a79e11ce5e47b6475924216efec6fae711e7d4e622",
+	"621a7358ab4f22c2dce194aa40b1bc0c3a6007fa387dabcfffc9f4ada542fedd",
+	"e267ce8e04a9e3201119893187bc11e8cc9d5ebc5a932f16c0f9ae19b451f031",
+	"aa27eaa274aa4e38d67a41abc8c2443a9802a96be95b7919353f178dd348ada8",
+	"857b20872adf2242a0bf4be283e7dbf09231fab37883537f489b2ccd5b82b347",
+}
+
+func TestDF66EncodeGolden(t *testing.T) {
+	for i, m := range df66GoldenManifests() {
+		bin, err := encodeBinaryManifest(m)
+		if err != nil {
+			t.Fatal(i, err)
+		}
+		sum := sha256.Sum256(bin)
+		got := hex.EncodeToString(sum[:])
+		if os.Getenv("ZEROS3_DF66_GOLDEN") != "" {
+			fmt.Printf("%q,\n", got)
+			continue
+		}
+		if i >= len(df66Golden) || got != df66Golden[i] {
+			t.Fatalf("manifest %d: canonical binary encoding changed: %s", i, got)
+		}
+		back, err := decodeBinaryManifest(bin)
+		if err != nil {
+			t.Fatal(i, err)
+		}
+		if again, _ := encodeBinaryManifest(back); !bytes.Equal(again, bin) {
+			t.Fatalf("manifest %d: re-encoding differs", i)
 		}
 	}
 }
