@@ -101,52 +101,52 @@ import (
 //    15955    Unified publication units: one-barrier commit groups, journal redo (DF56)
 //    16395    Manifests (immutable, JSON)
 //    17671    Visibility journal (append-only, checksummed)
-//    19947    Store: format, namespace, and object CRUD
-//    20767    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    26852    Version history/restore, history pruning, ListObjectsV2
-//    27476    SigV4 authentication (header and presigned-URL)
-//    28717    Request payload checksums and S3-shaped XML error/response types
-//    29442    HTTP routing and S3 operation handlers
-//    30300    Conditional operations (PUT/GET/HEAD preconditions)
-//    31562    CopyObject
-//    31848    Multipart upload
-//    33309    Stats and reachability scanning
-//    36311    Verify
-//    36527    Store locking and safe offline GC
-//    36858    Offline compaction (`zeros3 compact`)
-//    38484    Pack reclamation and repacking (`zeros3 repack`)
-//    40434    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    40894    Online maintenance: epochs, pins, live GC and repack (B4)
-//    43673    Optimization scheduling: dirty families, bounded slices (DF27)
-//    44185    Physical tiers: status and pack movement (`zeros3 tier`)
-//    44698    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    45909    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    49339    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    51862    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    52820    Delta sync client, credentials, and parallel transfer
-//    56104    Bulk logical-chunk transport (v2)
-//    57018    Recursive directory sync
-//    57323    Remote replication (`zeros3 replicate`)
-//    58434    Peer-assisted corruption repair (`zeros3 repair`)
-//    59136    Namespace (prefix/bucket) replication
-//    61166    Copy-on-write namespace fork (`zeros3 fork`)
-//    61374    Snapshots and restore
-//    62866    Structural diff and inspect (introspection)
-//    65359    Portable snapshot bundles (`zeros3 bundle`)
-//    66600    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    67472    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//    86725    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//    98100    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   104999    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   106085    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   107218    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   108394    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   109338    Verified decoded-window cache (B9)
-//   111624    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   112914    Windowed and estimated similarity deltas (extracted dcore)
-//   114995    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   123116    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   129388    CLI dispatch, HTTP server/startup, and main
+//    19982    Store: format, namespace, and object CRUD
+//    20802    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+//    26951    Version history/restore, history pruning, ListObjectsV2
+//    27575    SigV4 authentication (header and presigned-URL)
+//    28816    Request payload checksums and S3-shaped XML error/response types
+//    29541    HTTP routing and S3 operation handlers
+//    30399    Conditional operations (PUT/GET/HEAD preconditions)
+//    31661    CopyObject
+//    31947    Multipart upload
+//    33408    Stats and reachability scanning
+//    36410    Verify
+//    36626    Store locking and safe offline GC
+//    36957    Offline compaction (`zeros3 compact`)
+//    38591    Pack reclamation and repacking (`zeros3 repack`)
+//    40541    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    41001    Online maintenance: epochs, pins, live GC and repack (B4)
+//    43780    Optimization scheduling: dirty families, bounded slices (DF27)
+//    44292    Physical tiers: status and pack movement (`zeros3 tier`)
+//    44805    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    46016    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    49446    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    51969    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    52927    Delta sync client, credentials, and parallel transfer
+//    56211    Bulk logical-chunk transport (v2)
+//    57125    Recursive directory sync
+//    57430    Remote replication (`zeros3 replicate`)
+//    58541    Peer-assisted corruption repair (`zeros3 repair`)
+//    59243    Namespace (prefix/bucket) replication
+//    61273    Copy-on-write namespace fork (`zeros3 fork`)
+//    61481    Snapshots and restore
+//    62973    Structural diff and inspect (introspection)
+//    65466    Portable snapshot bundles (`zeros3 bundle`)
+//    66707    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    67579    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//    86832    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//    98207    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   105106    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   106192    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   107325    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   108501    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   109445    Verified decoded-window cache (B9)
+//   111731    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   113021    Windowed and estimated similarity deltas (extracted dcore)
+//   115102    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   123223    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   129495    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -17918,7 +17918,7 @@ func appendJournalBinRoot(b []byte, id, version, etag, contentType string, size 
 	return appendManifestString(b, contentType)
 }
 
-func readJournalBinRoot(r *binaryManifestReader, id, version, etag, contentType *string, size *int64) (digest [32]byte) {
+func readJournalBinRoot(r *binaryManifestReader, in *strIntern, id, version, etag, contentType *string, size *int64) (digest [32]byte) {
 	header := r.take(1 + 16 + sha256.Size)
 	if r.err != nil {
 		return digest
@@ -17928,27 +17928,35 @@ func readJournalBinRoot(r *binaryManifestReader, id, version, etag, contentType 
 		r.err = errors.New("journalbin: invalid identity flags")
 		return digest
 	}
-	*id = string(nsAppendUUID(nil, header[1:17]))
+	// The UUID and an MD5 ETag share one allocation; the UUID text is
+	// formatted in a stack buffer.
+	var buf [36 + 2*16]byte
+	text := nsAppendUUID(buf[:0], header[1:17])
 	copy(digest[:], header[17:])
 	*size = int64(r.count(math.MaxInt))
-	*version = *id
+	var versionRaw []byte
 	if flags&journalBinVersion != 0 {
-		if raw := r.take(16); raw != nil {
-			*version = string(nsAppendUUID(nil, raw))
-		}
-		if *version == *id && r.err == nil {
+		versionRaw = r.take(16)
+		if bytes.Equal(versionRaw, header[1:17]) && r.err == nil {
 			r.err = errors.New("journalbin: redundant version UUID")
 		}
 	}
 	if flags&journalBinMD5 != 0 {
-		*etag = hex.EncodeToString(r.take(16))
+		s := string(hex.AppendEncode(text, r.take(16)))
+		*id, *etag = s[:36], s[36:]
 	} else {
+		*id = string(text)
 		*etag = r.text()
 		if _, ok := nsParseETag(*etag); ok {
 			r.err = errors.New("journalbin: noncanonical ETag")
 		}
 	}
-	*contentType = r.text()
+	*version = *id
+	if versionRaw != nil {
+		var v [36]byte
+		*version = string(nsAppendUUID(v[:0], versionRaw))
+	}
+	*contentType = in.get(r.textBytes())
 	return digest
 }
 
@@ -17983,17 +17991,44 @@ func encodeJournalBinPut(p journalPutPayloadV2, digest [32]byte) []byte {
 }
 
 func decodeJournalBinPut(b []byte, p *journalPutPayloadV2) ([32]byte, error) {
+	var prev journalArchivedVersionPayload
+	var prevSum [32]byte
+	digest, hasPrev, err := decodeJournalBinPutTo(b, p, &prev, &prevSum, nil, nil)
+	if hasPrev {
+		prev.ManifestSHA256 = hex.EncodeToString(prevSum[:])
+		p.Previous = &prev
+	}
+	return digest, err
+}
+
+// decodeJournalBinPutTo decodes a compact PUT into p, leaving p.Previous
+// alone: an archived predecessor goes to *prev with its digest in *prevSum and
+// prev.ManifestSHA256 unset, so replay needs no hex round trip. Bucket and
+// content type go through in (nil copies). A non-nil ck receives
+// nsKey(bucket, key) built in one allocation, and p.Key is its suffix.
+func decodeJournalBinPutTo(b []byte, p *journalPutPayloadV2, prev *journalArchivedVersionPayload, prevSum *[32]byte, in *strIntern, ck *string) (digest [32]byte, hasPrev bool, err error) {
 	if len(b) > maxJournalPayload || !bytes.HasPrefix(b, []byte(journalBinPut)) {
-		return [32]byte{}, errors.New("journalbin: invalid PUT payload")
+		return digest, false, errors.New("journalbin: invalid PUT payload")
 	}
 	r := binaryManifestReader{rest: b[len(journalBinPut):]}
-	p.Bucket, p.Key = r.text(), r.text()
-	digest := readJournalBinRoot(&r, &p.ManifestUUID, &p.VersionID, &p.ETag, &p.ContentType, &p.Size)
+	p.Bucket = in.get(r.textBytes())
+	if ck == nil {
+		p.Key = r.text()
+	} else {
+		key := r.textBytes()
+		var sb strings.Builder
+		sb.Grow(len(p.Bucket) + 1 + len(key))
+		sb.WriteString(p.Bucket)
+		sb.WriteByte(0)
+		sb.Write(key)
+		*ck = sb.String()
+		p.Key = (*ck)[len(p.Bucket)+1:]
+	}
+	digest = readJournalBinRoot(&r, in, &p.ManifestUUID, &p.VersionID, &p.ETag, &p.ContentType, &p.Size)
 	switch r.count(1) {
 	case 1:
-		prev := &journalArchivedVersionPayload{Reason: historyReasonOverwritten}
-		sum := readJournalBinRoot(&r, &prev.ManifestUUID, &prev.VersionID, &prev.ETag, &prev.ContentType, &prev.Size)
-		prev.ManifestSHA256 = hex.EncodeToString(sum[:])
+		*prev = journalArchivedVersionPayload{Reason: historyReasonOverwritten}
+		*prevSum = readJournalBinRoot(&r, in, &prev.ManifestUUID, &prev.VersionID, &prev.ETag, &prev.ContentType, &prev.Size)
 		encoded := r.uvarint(math.MaxUint64)
 		seconds := int64(encoded >> 1)
 		if encoded&1 != 0 {
@@ -18001,18 +18036,18 @@ func decodeJournalBinPut(b []byte, p *journalPutPayloadV2) ([32]byte, error) {
 		}
 		nano := r.count(999999999)
 		if seconds < -62167219200 || seconds > 253402300799 {
-			return digest, errors.New("journalbin: invalid archive timestamp")
+			return digest, false, errors.New("journalbin: invalid archive timestamp")
 		}
 		prev.ArchivedAt = time.Unix(seconds, int64(nano)).UTC()
-		p.Previous = prev
+		hasPrev = true
 	}
 	if r.err != nil {
-		return digest, r.err
+		return digest, hasPrev, r.err
 	}
 	if p.Bucket == "" || p.Key == "" || len(r.rest) != 0 {
-		return digest, errors.New("journalbin: invalid PUT keys or trailing payload")
+		return digest, hasPrev, errors.New("journalbin: invalid PUT keys or trailing payload")
 	}
-	return digest, nil
+	return digest, hasPrev, nil
 }
 
 func newStoreJournalCompact() bool { return os.Getenv("ZEROS3_JOURNAL_COMPACT") != "off" }
@@ -25455,6 +25490,18 @@ func (in *strIntern) get(v []byte) string {
 	return s
 }
 
+// jsonSameOrString returns a or b when val spells it (a version ID usually
+// equals its manifest UUID), else a copy of val.
+func jsonSameOrString(val []byte, a, b string) string {
+	switch {
+	case a != "" && string(val) == a:
+		return a
+	case b != "" && string(val) == b:
+		return b
+	}
+	return string(val)
+}
+
 func decodeArchivedFast(b []byte, p *journalArchivedVersionPayload, in *strIntern) bool {
 	var seen [8]bool
 	return jsonMembers(b, func(key []byte, kind byte, val []byte) bool {
@@ -25496,7 +25543,8 @@ func decodeArchivedFast(b []byte, p *journalArchivedVersionPayload, in *strInter
 				return false
 			}
 			seen[6] = true
-			return p.ArchivedAt.UnmarshalJSON(append(append([]byte{'"'}, val...), '"')) == nil
+			var quoted [64]byte
+			return p.ArchivedAt.UnmarshalJSON(append(append(append(quoted[:0], '"'), val...), '"')) == nil
 		default:
 			return false
 		}
@@ -25504,9 +25552,22 @@ func decodeArchivedFast(b []byte, p *journalArchivedVersionPayload, in *strInter
 			return false
 		}
 		seen[slot] = true
-		*dst = string(val)
+		*dst = jsonSameOrString(val, p.VersionID, p.ManifestUUID)
 		return true
 	})
+}
+
+// decodePutV2JSON decodes a JSON PUT v2 payload, by the fast scanner when it
+// accepts the payload and encoding/json otherwise, returning by value so a
+// replay caller's payload stays off the heap.
+func decodePutV2JSON(b []byte, in *strIntern) (journalPutPayloadV2, error) {
+	var p journalPutPayloadV2
+	if decodePutV2Fast(b, &p, in) {
+		return p, nil
+	}
+	var q journalPutPayloadV2
+	err := json.Unmarshal(b, &q)
+	return q, err
 }
 
 func decodePutV2Fast(b []byte, p *journalPutPayloadV2, in *strIntern) bool {
@@ -25567,9 +25628,20 @@ func decodePutV2Fast(b []byte, p *journalPutPayloadV2, in *strIntern) bool {
 			return false
 		}
 		seen[slot] = true
-		*dst = string(val)
+		*dst = jsonSameOrString(val, p.VersionID, p.ManifestUUID)
 		return true
 	})
+}
+
+// decodeDeleteV2JSON is decodePutV2JSON for delete v2 payloads.
+func decodeDeleteV2JSON(b []byte, in *strIntern) (journalDeleteObjectPayloadV2, error) {
+	var p journalDeleteObjectPayloadV2
+	if decodeDeleteV2Fast(b, &p, in) {
+		return p, nil
+	}
+	var q journalDeleteObjectPayloadV2
+	err := json.Unmarshal(b, &q)
+	return q, err
 }
 
 func decodeDeleteV2Fast(b []byte, p *journalDeleteObjectPayloadV2, in *strIntern) bool {
@@ -25603,7 +25675,11 @@ func decodeDeleteV2Fast(b []byte, p *journalDeleteObjectPayloadV2, in *strIntern
 
 // objApply is objSet for replay, which has no earlier lookup to reuse.
 func (s *Store) objApply(bucket, key string, e *objectEntry) error {
-	ck := nsKey(bucket, key)
+	return s.objApplyCK(bucket, nsKey(bucket, key), e)
+}
+
+// objApplyCK is objApply for the namespace key ck = nsKey(bucket, key).
+func (s *Store) objApplyCK(bucket, ck string, e *objectEntry) error {
 	old, err := s.objFindCK(ck)
 	if err != nil {
 		return err
@@ -25739,21 +25815,24 @@ func (s *Store) applyRecord(rec journalRecord) error {
 		delete(s.uploads, p.UploadID)
 	case recordTypePutObjectRootV2:
 		var p journalPutPayloadV2
-		var sum [32]byte
+		var prev journalArchivedVersionPayload
+		var sum, prevSum [32]byte
 		var err error
+		var ck string
+		hasPrev, prevHex := false, false
 		if bytes.HasPrefix(rec.payload, []byte(journalBinPut)) {
-			if !s.formatSnapshot().compactPutAllowed() && !s.refreshSharedFormat() {
+			if !s.compactPutAllowedNow() && !s.refreshSharedFormat() {
 				return fmt.Errorf("seq %d: compact PUT lacks its required format markers", rec.seq)
 			}
-			sum, err = decodeJournalBinPut(rec.payload, &p)
+			sum, hasPrev, err = decodeJournalBinPutTo(rec.payload, &p, &prev, &prevSum, s.replayIn, &ck)
 		} else {
-			if !decodePutV2Fast(rec.payload, &p, s.replayIn) {
-				p = journalPutPayloadV2{}
-				if err := json.Unmarshal(rec.payload, &p); err != nil {
-					return fmt.Errorf("seq %d: %w", rec.seq, err)
-				}
+			if p, err = decodePutV2JSON(rec.payload, s.replayIn); err != nil {
+				return fmt.Errorf("seq %d: %w", rec.seq, err)
 			}
 			sum, err = decodeHexSHA256(p.ManifestSHA256)
+			if p.Previous != nil {
+				prev, hasPrev, prevHex = *p.Previous, true, true
+			}
 		}
 		if err != nil {
 			return fmt.Errorf("seq %d: %w", rec.seq, err)
@@ -25762,12 +25841,22 @@ func (s *Store) applyRecord(rec journalRecord) error {
 		if !ok {
 			return fmt.Errorf("seq %d: put-object-root-v2 for unknown bucket %q", rec.seq, p.Bucket)
 		}
-		if p.Previous != nil {
-			if err := s.archiveVersionLocked(p.Bucket, p.Key, rec.seq, *p.Previous); err != nil {
+		if ck == "" {
+			ck = nsKey(p.Bucket, p.Key)
+		}
+		if hasPrev {
+			if prevHex {
+				if prevSum, err = decodeHexSHA256(prev.ManifestSHA256); err != nil {
+					return fmt.Errorf("seq %d: %w", rec.seq, err)
+				}
+			}
+			h, err := s.histPrepareCK(ck, &prev, prevSum, nil, false)
+			if err != nil {
 				return fmt.Errorf("seq %d: %w", rec.seq, err)
 			}
+			h.apply(s, rec.seq)
 		}
-		if err := s.objApply(p.Bucket, p.Key, &objectEntry{
+		if err := s.objApplyCK(p.Bucket, ck, &objectEntry{
 			manifestUUID:   p.ManifestUUID,
 			manifestSHA256: sum,
 			size:           p.Size,
@@ -25810,21 +25899,25 @@ func (s *Store) applyRecord(rec journalRecord) error {
 		}
 		delete(s.uploads, p.UploadID)
 	case recordTypeDeleteObjectRootV2:
-		var p journalDeleteObjectPayloadV2
-		if !decodeDeleteV2Fast(rec.payload, &p, s.replayIn) {
-			p = journalDeleteObjectPayloadV2{}
-			if err := json.Unmarshal(rec.payload, &p); err != nil {
-				return fmt.Errorf("seq %d: %w", rec.seq, err)
-			}
+		p, err := decodeDeleteV2JSON(rec.payload, s.replayIn)
+		if err != nil {
+			return fmt.Errorf("seq %d: %w", rec.seq, err)
 		}
 		_, ok := s.buckets[p.Bucket]
 		if !ok {
 			return fmt.Errorf("seq %d: delete-object-root-v2 for unknown bucket %q", rec.seq, p.Bucket)
 		}
-		if err := s.archiveVersionLocked(p.Bucket, p.Key, rec.seq, p.Archived); err != nil {
+		ck := nsKey(p.Bucket, p.Key)
+		sum, err := decodeHexSHA256(p.Archived.ManifestSHA256)
+		if err != nil {
 			return fmt.Errorf("seq %d: %w", rec.seq, err)
 		}
-		if err := s.objApply(p.Bucket, p.Key, nil); err != nil {
+		h, err := s.histPrepareCK(ck, &p.Archived, sum, nil, false)
+		if err != nil {
+			return fmt.Errorf("seq %d: %w", rec.seq, err)
+		}
+		h.apply(s, rec.seq)
+		if err := s.objApplyCK(p.Bucket, ck, nil); err != nil {
 			return fmt.Errorf("seq %d: %w", rec.seq, err)
 		}
 	case recordTypePruneHistory:
@@ -25970,7 +26063,13 @@ func (s *Store) histPrepare(bucket, key string, p *journalArchivedVersionPayload
 	if err != nil {
 		return nil, err
 	}
-	ck := nsKey(bucket, key)
+	return s.histPrepareCK(nsKey(bucket, key), p, sum, prior, ok)
+}
+
+// histPrepareCK is histPrepare for the namespace key ck with the archived
+// manifest digest already decoded; p.ManifestSHA256 is not read.
+func (s *Store) histPrepareCK(ck string, p *journalArchivedVersionPayload, sum [32]byte, prior []*historyVersionEntry, ok bool) (*histPending, error) {
+	var err error
 	if !ok {
 		if prior, err = s.histFindCK(ck); err != nil {
 			return nil, err
@@ -37289,6 +37388,14 @@ func (s *Store) refreshSharedFormat() bool {
 	}
 	s.format = f
 	return true
+}
+
+// compactPutAllowedNow is formatSnapshot().compactPutAllowed() without
+// copying the format: replay asks once per compact PUT frame.
+func (s *Store) compactPutAllowedNow() bool {
+	s.formatMu.Lock()
+	defer s.formatMu.Unlock()
+	return s.format.compactPutAllowed()
 }
 
 func (s *Store) formatSnapshot() storeFormat {
@@ -103341,7 +103448,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "1d1f73d1892b9a09b68d7e3c4a16f5a3778713697cefd26ba8e5dcd2a3be0038"
+const rgProducerSource = "25902596f96b0870c65d6ef7487a8b5a0d6218704f08ecb3d32b44c86d039516"
 
 // END rgProducerSource
 
