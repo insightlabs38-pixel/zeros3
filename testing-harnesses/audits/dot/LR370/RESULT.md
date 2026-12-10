@@ -1,0 +1,12 @@
+# LR370 — Separate active metadata, write cost, and read-plan buffering
+
+Two full primary manuscripts and one primary production report checked. This is not a graft of an external engine or hardware assumption.
+
+- [TurtleKV, author manuscript](https://arxiv.org/pdf/2509.10714), §§2–5 and evaluation, separates read-side caching from write-side buffering and tests changing the amount held back before checkpoint updates. A useful transfer is the measurement design: charge write I/O, scan latency and transition cost separately. ZeroS3's checkpoint rewrite is a whole generation, not TurtleTree's buffered page update. A lower threshold could multiply bytes rewritten.
+- [Prism, SOSP 2026](https://dassl-uiuc.github.io/pdfs/papers/prism.pdf), §§3–5 and range evaluation, minimizes how much state must be mutable while limiting mixed range-read costs. Its gains rely on partly coherent CXL and are not estimates for ZeroS3. The transferable distinction is between mutable working state and the amount of immutable data touched when changing it.
+- [Meta's July 2026 storage report](https://engineering.fb.com/2026/07/01/data-infrastructure/metas-ai-storage-blueprint-at-scale/#dealing-with-spikes-and-hot-spots) separates mapping reads (plan to block/offset/size) from actual data transfer/cache and discusses hot bursts. That is a useful future DF64 test distinction: price descriptor planning and its hit rate separately from packed-byte overfetch or serving speed. Do not use the report's operational hit rates as ZeroS3 estimates.
+- [SIndex, ACM TOS 2026](https://doi.org/10.1145/3789205) is a follow-up source on read/write interference and bounded locator I/O. Publisher abstract and indexed sections were accessible; full publisher PDF was not retrieved, so no detailed recommendation relies on it.
+
+**Concrete ZeroS3 gate:** DF63 counts mutable object plus history keys in `nsState.overlayLen`; history depth can rise while the number of keys stays constant. [MA770](../MA770/PLAN.md) measures generations, logical bytes written, peak sampled history versions, listing/write p95 and reopen suffix, using the same initial checkpoint and test-only row floors. Do not translate floors into defaults or infer device write amplification from logical generation bytes. Keep locator/read-plan proposals off the active DF64 branch.
+
+PDF SHA-256: TurtleKV `5234afe70d610f1a885b06798f2a0c6c1c27ba7cbd99fbb19a32489f845d5379`; Prism `2049fda75cd4e6a2b2f427f4bd530295878ccbe38acc2b6feac12a0e724af614`.
