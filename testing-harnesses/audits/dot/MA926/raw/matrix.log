@@ -1,0 +1,156 @@
+=== RUN   TestMA926GitWholeNative
+=== RUN   TestMA926GitWholeNative/git-ofs
+    ma926_test.go:113: MA926 shape=git-ofs round=0 arm=0 pieces=1024 input=436765 digest=f6b82b73e9eb691ab1b47f958e4f9d3595ca97c96a86ca7aed2a0b4555df3e6c cpu=18024 wall=12568 B=10295360 N=41870
+    ma926_test.go:113: MA926 shape=git-ofs round=0 arm=1 pieces=1024 input=436765 digest=f6b82b73e9eb691ab1b47f958e4f9d3595ca97c96a86ca7aed2a0b4555df3e6c cpu=17226 wall=12833 B=9567112 N=41805
+    ma926_test.go:113: MA926 shape=git-ofs round=0 arm=2 pieces=1024 input=436765 digest=f6b82b73e9eb691ab1b47f958e4f9d3595ca97c96a86ca7aed2a0b4555df3e6c cpu=16161 wall=12733 B=8439696 N=37775
+    ma926_test.go:113: MA926 shape=git-ofs round=0 arm=3 pieces=1024 input=436765 digest=f6b82b73e9eb691ab1b47f958e4f9d3595ca97c96a86ca7aed2a0b4555df3e6c cpu=16214 wall=11978 B=7983712 N=37713
+    ma926_test.go:113: MA926 shape=git-ofs round=1 arm=1 pieces=1024 input=436765 digest=f6b82b73e9eb691ab1b47f958e4f9d3595ca97c96a86ca7aed2a0b4555df3e6c cpu=17540 wall=12950 B=9260336 N=41788
+    ma926_test.go:113: MA926 shape=git-ofs round=1 arm=2 pieces=1024 input=436765 digest=f6b82b73e9eb691ab1b47f958e4f9d3595ca97c96a86ca7aed2a0b4555df3e6c cpu=19611 wall=13407 B=8742952 N=37784
+    ma926_test.go:113: MA926 shape=git-ofs round=1 arm=3 pieces=1024 input=436765 digest=f6b82b73e9eb691ab1b47f958e4f9d3595ca97c96a86ca7aed2a0b4555df3e6c cpu=14561 wall=10917 B=7711248 N=37708
+    ma926_test.go:113: MA926 shape=git-ofs round=1 arm=0 pieces=1024 input=436765 digest=f6b82b73e9eb691ab1b47f958e4f9d3595ca97c96a86ca7aed2a0b4555df3e6c cpu=21247 wall=13873 B=10603104 N=41887
+    ma926_test.go:113: MA926 shape=git-ofs round=2 arm=2 pieces=1024 input=436765 digest=f6b82b73e9eb691ab1b47f958e4f9d3595ca97c96a86ca7aed2a0b4555df3e6c cpu=15996 wall=12195 B=8746960 N=37789
+    ma926_test.go:113: MA926 shape=git-ofs round=2 arm=3 pieces=1024 input=436765 digest=f6b82b73e9eb691ab1b47f958e4f9d3595ca97c96a86ca7aed2a0b4555df3e6c cpu=13864 wall=10604 B=7982336 N=37703
+    ma926_test.go:113: MA926 shape=git-ofs round=2 arm=0 pieces=1024 input=436765 digest=f6b82b73e9eb691ab1b47f958e4f9d3595ca97c96a86ca7aed2a0b4555df3e6c cpu=16447 wall=12434 B=10056272 N=41878
+    ma926_test.go:113: MA926 shape=git-ofs round=2 arm=1 pieces=1024 input=436765 digest=f6b82b73e9eb691ab1b47f958e4f9d3595ca97c96a86ca7aed2a0b4555df3e6c cpu=15411 wall=11578 B=9807728 N=41802
+    ma926_test.go:113: MA926 shape=git-ofs round=3 arm=3 pieces=1024 input=436765 digest=f6b82b73e9eb691ab1b47f958e4f9d3595ca97c96a86ca7aed2a0b4555df3e6c cpu=15152 wall=11122 B=7710240 N=37702
+    ma926_test.go:113: MA926 shape=git-ofs round=3 arm=0 pieces=1024 input=436765 digest=f6b82b73e9eb691ab1b47f958e4f9d3595ca97c96a86ca7aed2a0b4555df3e6c cpu=15726 wall=12050 B=10328248 N=41877
+    ma926_test.go:113: MA926 shape=git-ofs round=3 arm=1 pieces=1024 input=436765 digest=f6b82b73e9eb691ab1b47f958e4f9d3595ca97c96a86ca7aed2a0b4555df3e6c cpu=14552 wall=10980 B=9838584 N=41800
+    ma926_test.go:113: MA926 shape=git-ofs round=3 arm=2 pieces=1024 input=436765 digest=f6b82b73e9eb691ab1b47f958e4f9d3595ca97c96a86ca7aed2a0b4555df3e6c cpu=16244 wall=12156 B=8234112 N=37793
+    ma926_test.go:113: MA926 shape=git-ofs round=4 arm=0 pieces=1024 input=436765 digest=f6b82b73e9eb691ab1b47f958e4f9d3595ca97c96a86ca7aed2a0b4555df3e6c cpu=16574 wall=12587 B=10295328 N=41872
+    ma926_test.go:113: MA926 shape=git-ofs round=4 arm=1 pieces=1024 input=436765 digest=f6b82b73e9eb691ab1b47f958e4f9d3595ca97c96a86ca7aed2a0b4555df3e6c cpu=18640 wall=12726 B=9293400 N=41793
+    ma926_test.go:113: MA926 shape=git-ofs round=4 arm=2 pieces=1024 input=436765 digest=f6b82b73e9eb691ab1b47f958e4f9d3595ca97c96a86ca7aed2a0b4555df3e6c cpu=16159 wall=12109 B=8506152 N=37792
+    ma926_test.go:113: MA926 shape=git-ofs round=4 arm=3 pieces=1024 input=436765 digest=f6b82b73e9eb691ab1b47f958e4f9d3595ca97c96a86ca7aed2a0b4555df3e6c cpu=18598 wall=13008 B=8255064 N=37708
+    ma926_test.go:113: MA926 shape=git-ofs round=5 arm=1 pieces=1024 input=436765 digest=f6b82b73e9eb691ab1b47f958e4f9d3595ca97c96a86ca7aed2a0b4555df3e6c cpu=18364 wall=13067 B=9534304 N=41798
+    ma926_test.go:113: MA926 shape=git-ofs round=5 arm=2 pieces=1024 input=436765 digest=f6b82b73e9eb691ab1b47f958e4f9d3595ca97c96a86ca7aed2a0b4555df3e6c cpu=17838 wall=13076 B=8744384 N=37781
+    ma926_test.go:113: MA926 shape=git-ofs round=5 arm=3 pieces=1024 input=436765 digest=f6b82b73e9eb691ab1b47f958e4f9d3595ca97c96a86ca7aed2a0b4555df3e6c cpu=16295 wall=12244 B=7948080 N=37688
+    ma926_test.go:113: MA926 shape=git-ofs round=5 arm=0 pieces=1024 input=436765 digest=f6b82b73e9eb691ab1b47f958e4f9d3595ca97c96a86ca7aed2a0b4555df3e6c cpu=18212 wall=13288 B=10362248 N=41891
+    ma926_test.go:113: MA926 shape=git-ofs round=6 arm=2 pieces=1024 input=436765 digest=f6b82b73e9eb691ab1b47f958e4f9d3595ca97c96a86ca7aed2a0b4555df3e6c cpu=17254 wall=12510 B=8505680 N=37788
+    ma926_test.go:113: MA926 shape=git-ofs round=6 arm=3 pieces=1024 input=436765 digest=f6b82b73e9eb691ab1b47f958e4f9d3595ca97c96a86ca7aed2a0b4555df3e6c cpu=15750 wall=12208 B=7981992 N=37701
+    ma926_test.go:113: MA926 shape=git-ofs round=6 arm=0 pieces=1024 input=436765 digest=f6b82b73e9eb691ab1b47f958e4f9d3595ca97c96a86ca7aed2a0b4555df3e6c cpu=15963 wall=11811 B=10361896 N=41887
+    ma926_test.go:113: MA926 shape=git-ofs round=6 arm=1 pieces=1024 input=436765 digest=f6b82b73e9eb691ab1b47f958e4f9d3595ca97c96a86ca7aed2a0b4555df3e6c cpu=18004 wall=12908 B=9566472 N=41801
+=== RUN   TestMA926GitWholeNative/git-ref
+    ma926_test.go:113: MA926 shape=git-ref round=0 arm=0 pieces=1024 input=454033 digest=1cfc73857445f997b448e64c31fb53967d7df51594a9d5c80de039ac3fe06d11 cpu=18767 wall=13538 B=10917912 N=45714
+    ma926_test.go:113: MA926 shape=git-ref round=0 arm=1 pieces=1024 input=454033 digest=1cfc73857445f997b448e64c31fb53967d7df51594a9d5c80de039ac3fe06d11 cpu=17212 wall=12230 B=10222216 N=45650
+    ma926_test.go:113: MA926 shape=git-ref round=0 arm=2 pieces=1024 input=454033 digest=1cfc73857445f997b448e64c31fb53967d7df51594a9d5c80de039ac3fe06d11 cpu=16834 wall=12546 B=9367816 N=41629
+    ma926_test.go:113: MA926 shape=git-ref round=0 arm=3 pieces=1024 input=454033 digest=1cfc73857445f997b448e64c31fb53967d7df51594a9d5c80de039ac3fe06d11 cpu=15072 wall=11432 B=8299280 N=41537
+    ma926_test.go:113: MA926 shape=git-ref round=1 arm=1 pieces=1024 input=454033 digest=1cfc73857445f997b448e64c31fb53967d7df51594a9d5c80de039ac3fe06d11 cpu=17349 wall=13307 B=10461664 N=45648
+    ma926_test.go:113: MA926 shape=git-ref round=1 arm=2 pieces=1024 input=454033 digest=1cfc73857445f997b448e64c31fb53967d7df51594a9d5c80de039ac3fe06d11 cpu=19603 wall=13755 B=9094656 N=41622
+    ma926_test.go:113: MA926 shape=git-ref round=1 arm=3 pieces=1024 input=454033 digest=1cfc73857445f997b448e64c31fb53967d7df51594a9d5c80de039ac3fe06d11 cpu=16438 wall=12183 B=8571064 N=41533
+    ma926_test.go:113: MA926 shape=git-ref round=1 arm=0 pieces=1024 input=454033 digest=1cfc73857445f997b448e64c31fb53967d7df51594a9d5c80de039ac3fe06d11 cpu=19086 wall=13739 B=10951144 N=45721
+    ma926_test.go:113: MA926 shape=git-ref round=2 arm=2 pieces=1024 input=454033 digest=1cfc73857445f997b448e64c31fb53967d7df51594a9d5c80de039ac3fe06d11 cpu=15903 wall=11908 B=9095024 N=41625
+    ma926_test.go:113: MA926 shape=git-ref round=2 arm=3 pieces=1024 input=454033 digest=1cfc73857445f997b448e64c31fb53967d7df51594a9d5c80de039ac3fe06d11 cpu=14342 wall=10901 B=8330288 N=41540
+    ma926_test.go:113: MA926 shape=git-ref round=2 arm=0 pieces=1024 input=454033 digest=1cfc73857445f997b448e64c31fb53967d7df51594a9d5c80de039ac3fe06d11 cpu=18512 wall=13826 B=10984680 N=45729
+    ma926_test.go:113: MA926 shape=git-ref round=2 arm=1 pieces=1024 input=454033 digest=1cfc73857445f997b448e64c31fb53967d7df51594a9d5c80de039ac3fe06d11 cpu=16140 wall=12054 B=9610488 N=45627
+    ma926_test.go:113: MA926 shape=git-ref round=3 arm=3 pieces=1024 input=454033 digest=1cfc73857445f997b448e64c31fb53967d7df51594a9d5c80de039ac3fe06d11 cpu=14581 wall=10889 B=8332120 N=41539
+    ma926_test.go:113: MA926 shape=git-ref round=3 arm=0 pieces=1024 input=454033 digest=1cfc73857445f997b448e64c31fb53967d7df51594a9d5c80de039ac3fe06d11 cpu=19825 wall=13710 B=10984912 N=45731
+    ma926_test.go:113: MA926 shape=git-ref round=3 arm=1 pieces=1024 input=454033 digest=1cfc73857445f997b448e64c31fb53967d7df51594a9d5c80de039ac3fe06d11 cpu=15970 wall=11804 B=10155856 N=45638
+    ma926_test.go:113: MA926 shape=git-ref round=3 arm=2 pieces=1024 input=454033 digest=1cfc73857445f997b448e64c31fb53967d7df51594a9d5c80de039ac3fe06d11 cpu=16644 wall=12298 B=9095720 N=41629
+    ma926_test.go:113: MA926 shape=git-ref round=4 arm=0 pieces=1024 input=454033 digest=1cfc73857445f997b448e64c31fb53967d7df51594a9d5c80de039ac3fe06d11 cpu=36722 wall=31490 B=10712432 N=45729
+    ma926_test.go:113: MA926 shape=git-ref round=4 arm=1 pieces=1024 input=454033 digest=1cfc73857445f997b448e64c31fb53967d7df51594a9d5c80de039ac3fe06d11 cpu=16789 wall=12144 B=9915816 N=45634
+    ma926_test.go:113: MA926 shape=git-ref round=4 arm=2 pieces=1024 input=454033 digest=1cfc73857445f997b448e64c31fb53967d7df51594a9d5c80de039ac3fe06d11 cpu=20921 wall=16289 B=8792280 N=41623
+    ma926_test.go:113: MA926 shape=git-ref round=4 arm=3 pieces=1024 input=454033 digest=1cfc73857445f997b448e64c31fb53967d7df51594a9d5c80de039ac3fe06d11 cpu=19189 wall=12714 B=8331912 N=41538
+    ma926_test.go:113: MA926 shape=git-ref round=5 arm=1 pieces=1024 input=454033 digest=1cfc73857445f997b448e64c31fb53967d7df51594a9d5c80de039ac3fe06d11 cpu=19157 wall=13436 B=9950024 N=45648
+    ma926_test.go:113: MA926 shape=git-ref round=5 arm=2 pieces=1024 input=454033 digest=1cfc73857445f997b448e64c31fb53967d7df51594a9d5c80de039ac3fe06d11 cpu=19078 wall=13936 B=9365176 N=41623
+    ma926_test.go:113: MA926 shape=git-ref round=5 arm=3 pieces=1024 input=454033 digest=1cfc73857445f997b448e64c31fb53967d7df51594a9d5c80de039ac3fe06d11 cpu=16139 wall=13061 B=8367272 N=41556
+    ma926_test.go:113: MA926 shape=git-ref round=5 arm=0 pieces=1024 input=454033 digest=1cfc73857445f997b448e64c31fb53967d7df51594a9d5c80de039ac3fe06d11 cpu=17985 wall=12870 B=10678960 N=45721
+    ma926_test.go:113: MA926 shape=git-ref round=6 arm=2 pieces=1024 input=454033 digest=1cfc73857445f997b448e64c31fb53967d7df51594a9d5c80de039ac3fe06d11 cpu=17470 wall=12990 B=9061936 N=41619
+    ma926_test.go:113: MA926 shape=git-ref round=6 arm=3 pieces=1024 input=454033 digest=1cfc73857445f997b448e64c31fb53967d7df51594a9d5c80de039ac3fe06d11 cpu=15760 wall=11761 B=8332056 N=41541
+    ma926_test.go:113: MA926 shape=git-ref round=6 arm=0 pieces=1024 input=454033 digest=1cfc73857445f997b448e64c31fb53967d7df51594a9d5c80de039ac3fe06d11 cpu=19229 wall=14019 B=10712648 N=45731
+    ma926_test.go:113: MA926 shape=git-ref round=6 arm=1 pieces=1024 input=454033 digest=1cfc73857445f997b448e64c31fb53967d7df51594a9d5c80de039ac3fe06d11 cpu=15546 wall=11173 B=9949960 N=45649
+=== RUN   TestMA926GitWholeNative/libarchive-ofs
+    ma926_test.go:113: MA926 shape=libarchive-ofs round=0 arm=0 pieces=1024 input=326343 digest=54e064a51246923db846e850af800cac4a51c1278d9fcc425aae3c7023163925 cpu=15978 wall=11327 B=8924160 N=41891
+    ma926_test.go:113: MA926 shape=libarchive-ofs round=0 arm=1 pieces=1024 input=326343 digest=54e064a51246923db846e850af800cac4a51c1278d9fcc425aae3c7023163925 cpu=14050 wall=10110 B=8468064 N=41823
+    ma926_test.go:113: MA926 shape=libarchive-ofs round=0 arm=2 pieces=1024 input=326343 digest=54e064a51246923db846e850af800cac4a51c1278d9fcc425aae3c7023163925 cpu=14870 wall=10977 B=7535840 N=37790
+    ma926_test.go:113: MA926 shape=libarchive-ofs round=0 arm=3 pieces=1024 input=326343 digest=54e064a51246923db846e850af800cac4a51c1278d9fcc425aae3c7023163925 cpu=14136 wall=10060 B=6536624 N=37715
+    ma926_test.go:113: MA926 shape=libarchive-ofs round=1 arm=1 pieces=1024 input=326343 digest=54e064a51246923db846e850af800cac4a51c1278d9fcc425aae3c7023163925 cpu=15665 wall=10853 B=7923072 N=41816
+    ma926_test.go:113: MA926 shape=libarchive-ofs round=1 arm=2 pieces=1024 input=326343 digest=54e064a51246923db846e850af800cac4a51c1278d9fcc425aae3c7023163925 cpu=15701 wall=11144 B=7503448 N=37789
+    ma926_test.go:113: MA926 shape=libarchive-ofs round=1 arm=3 pieces=1024 input=326343 digest=54e064a51246923db846e850af800cac4a51c1278d9fcc425aae3c7023163925 cpu=15122 wall=10787 B=6740432 N=37702
+    ma926_test.go:113: MA926 shape=libarchive-ofs round=1 arm=0 pieces=1024 input=326343 digest=54e064a51246923db846e850af800cac4a51c1278d9fcc425aae3c7023163925 cpu=16124 wall=11460 B=9196536 N=41892
+    ma926_test.go:113: MA926 shape=libarchive-ofs round=2 arm=2 pieces=1024 input=326343 digest=54e064a51246923db846e850af800cac4a51c1278d9fcc425aae3c7023163925 cpu=14998 wall=10895 B=8047416 N=37787
+    ma926_test.go:113: MA926 shape=libarchive-ofs round=2 arm=3 pieces=1024 input=326343 digest=54e064a51246923db846e850af800cac4a51c1278d9fcc425aae3c7023163925 cpu=13873 wall=9791 B=7080208 N=37726
+    ma926_test.go:113: MA926 shape=libarchive-ofs round=2 arm=0 pieces=1024 input=326343 digest=54e064a51246923db846e850af800cac4a51c1278d9fcc425aae3c7023163925 cpu=15567 wall=11203 B=9230784 N=41906
+    ma926_test.go:113: MA926 shape=libarchive-ofs round=2 arm=1 pieces=1024 input=326343 digest=54e064a51246923db846e850af800cac4a51c1278d9fcc425aae3c7023163925 cpu=15923 wall=11279 B=8401368 N=41811
+    ma926_test.go:113: MA926 shape=libarchive-ofs round=3 arm=3 pieces=1024 input=326343 digest=54e064a51246923db846e850af800cac4a51c1278d9fcc425aae3c7023163925 cpu=14396 wall=10270 B=7318112 N=37712
+    ma926_test.go:113: MA926 shape=libarchive-ofs round=3 arm=0 pieces=1024 input=326343 digest=54e064a51246923db846e850af800cac4a51c1278d9fcc425aae3c7023163925 cpu=14929 wall=11016 B=9196096 N=41889
+    ma926_test.go:113: MA926 shape=libarchive-ofs round=3 arm=1 pieces=1024 input=326343 digest=54e064a51246923db846e850af800cac4a51c1278d9fcc425aae3c7023163925 cpu=14318 wall=10490 B=8401112 N=41806
+    ma926_test.go:113: MA926 shape=libarchive-ofs round=3 arm=2 pieces=1024 input=326343 digest=54e064a51246923db846e850af800cac4a51c1278d9fcc425aae3c7023163925 cpu=15273 wall=11097 B=7843520 N=37813
+    ma926_test.go:113: MA926 shape=libarchive-ofs round=4 arm=0 pieces=1024 input=326343 digest=54e064a51246923db846e850af800cac4a51c1278d9fcc425aae3c7023163925 cpu=15402 wall=11156 B=9164056 N=41888
+    ma926_test.go:113: MA926 shape=libarchive-ofs round=4 arm=1 pieces=1024 input=326343 digest=54e064a51246923db846e850af800cac4a51c1278d9fcc425aae3c7023163925 cpu=15018 wall=10503 B=8435584 N=41818
+    ma926_test.go:113: MA926 shape=libarchive-ofs round=4 arm=2 pieces=1024 input=326343 digest=54e064a51246923db846e850af800cac4a51c1278d9fcc425aae3c7023163925 cpu=16706 wall=11574 B=7775384 N=37788
+    ma926_test.go:113: MA926 shape=libarchive-ofs round=4 arm=3 pieces=1024 input=326343 digest=54e064a51246923db846e850af800cac4a51c1278d9fcc425aae3c7023163925 cpu=14554 wall=10240 B=6774312 N=37712
+    ma926_test.go:113: MA926 shape=libarchive-ofs round=5 arm=1 pieces=1024 input=326343 digest=54e064a51246923db846e850af800cac4a51c1278d9fcc425aae3c7023163925 cpu=15787 wall=11400 B=8434056 N=41810
+    ma926_test.go:113: MA926 shape=libarchive-ofs round=5 arm=2 pieces=1024 input=326343 digest=54e064a51246923db846e850af800cac4a51c1278d9fcc425aae3c7023163925 cpu=14807 wall=10651 B=7741776 N=37778
+    ma926_test.go:113: MA926 shape=libarchive-ofs round=5 arm=3 pieces=1024 input=326343 digest=54e064a51246923db846e850af800cac4a51c1278d9fcc425aae3c7023163925 cpu=14583 wall=10300 B=6979272 N=37698
+    ma926_test.go:113: MA926 shape=libarchive-ofs round=5 arm=0 pieces=1024 input=326343 digest=54e064a51246923db846e850af800cac4a51c1278d9fcc425aae3c7023163925 cpu=20666 wall=15776 B=9468688 N=41893
+    ma926_test.go:113: MA926 shape=libarchive-ofs round=6 arm=2 pieces=1024 input=326343 digest=54e064a51246923db846e850af800cac4a51c1278d9fcc425aae3c7023163925 cpu=30834 wall=22954 B=7808384 N=37792
+    ma926_test.go:113: MA926 shape=libarchive-ofs round=6 arm=3 pieces=1024 input=326343 digest=54e064a51246923db846e850af800cac4a51c1278d9fcc425aae3c7023163925 cpu=136082 wall=95859 B=7046728 N=37718
+    ma926_test.go:113: MA926 shape=libarchive-ofs round=6 arm=0 pieces=1024 input=326343 digest=54e064a51246923db846e850af800cac4a51c1278d9fcc425aae3c7023163925 cpu=491344 wall=326458 B=8892216 N=41878
+    ma926_test.go:113: MA926 shape=libarchive-ofs round=6 arm=1 pieces=1024 input=326343 digest=54e064a51246923db846e850af800cac4a51c1278d9fcc425aae3c7023163925 cpu=30196 wall=24275 B=8161640 N=41809
+=== RUN   TestMA926GitWholeNative/libarchive-ref
+    ma926_test.go:113: MA926 shape=libarchive-ref round=0 arm=0 pieces=1024 input=343672 digest=d3209c993f3a9d4949593bf4dcfed68e18533153fc4cfff353e59e528089f6d5 cpu=23448 wall=17644 B=9841232 N=45780
+    ma926_test.go:113: MA926 shape=libarchive-ref round=0 arm=1 pieces=1024 input=343672 digest=d3209c993f3a9d4949593bf4dcfed68e18533153fc4cfff353e59e528089f6d5 cpu=23512 wall=16247 B=9352768 N=45699
+    ma926_test.go:113: MA926 shape=libarchive-ref round=0 arm=2 pieces=1024 input=343672 digest=d3209c993f3a9d4949593bf4dcfed68e18533153fc4cfff353e59e528089f6d5 cpu=15733 wall=11491 B=8388320 N=41666
+    ma926_test.go:113: MA926 shape=libarchive-ref round=0 arm=3 pieces=1024 input=343672 digest=d3209c993f3a9d4949593bf4dcfed68e18533153fc4cfff353e59e528089f6d5 cpu=14708 wall=10569 B=7931712 N=41595
+    ma926_test.go:113: MA926 shape=libarchive-ref round=1 arm=1 pieces=1024 input=343672 digest=d3209c993f3a9d4949593bf4dcfed68e18533153fc4cfff353e59e528089f6d5 cpu=15931 wall=11032 B=8774872 N=45689
+    ma926_test.go:113: MA926 shape=libarchive-ref round=1 arm=2 pieces=1024 input=343672 digest=d3209c993f3a9d4949593bf4dcfed68e18533153fc4cfff353e59e528089f6d5 cpu=17473 wall=13004 B=8148656 N=41668
+    ma926_test.go:113: MA926 shape=libarchive-ref round=1 arm=3 pieces=1024 input=343672 digest=d3209c993f3a9d4949593bf4dcfed68e18533153fc4cfff353e59e528089f6d5 cpu=15230 wall=10801 B=7660088 N=41598
+    ma926_test.go:113: MA926 shape=libarchive-ref round=1 arm=0 pieces=1024 input=343672 digest=d3209c993f3a9d4949593bf4dcfed68e18533153fc4cfff353e59e528089f6d5 cpu=15710 wall=11324 B=10080320 N=45772
+    ma926_test.go:113: MA926 shape=libarchive-ref round=2 arm=2 pieces=1024 input=343672 digest=d3209c993f3a9d4949593bf4dcfed68e18533153fc4cfff353e59e528089f6d5 cpu=18995 wall=14146 B=8693224 N=41683
+    ma926_test.go:113: MA926 shape=libarchive-ref round=2 arm=3 pieces=1024 input=343672 digest=d3209c993f3a9d4949593bf4dcfed68e18533153fc4cfff353e59e528089f6d5 cpu=14792 wall=10634 B=7353112 N=41579
+    ma926_test.go:113: MA926 shape=libarchive-ref round=2 arm=0 pieces=1024 input=343672 digest=d3209c993f3a9d4949593bf4dcfed68e18533153fc4cfff353e59e528089f6d5 cpu=19460 wall=15869 B=9842816 N=45777
+    ma926_test.go:113: MA926 shape=libarchive-ref round=2 arm=1 pieces=1024 input=343672 digest=d3209c993f3a9d4949593bf4dcfed68e18533153fc4cfff353e59e528089f6d5 cpu=14849 wall=10700 B=9044920 N=45687
+    ma926_test.go:113: MA926 shape=libarchive-ref round=3 arm=3 pieces=1024 input=343672 digest=d3209c993f3a9d4949593bf4dcfed68e18533153fc4cfff353e59e528089f6d5 cpu=21096 wall=14644 B=7354288 N=41589
+    ma926_test.go:113: MA926 shape=libarchive-ref round=3 arm=0 pieces=1024 input=343672 digest=d3209c993f3a9d4949593bf4dcfed68e18533153fc4cfff353e59e528089f6d5 cpu=16017 wall=11409 B=9264112 N=45760
+    ma926_test.go:113: MA926 shape=libarchive-ref round=3 arm=1 pieces=1024 input=343672 digest=d3209c993f3a9d4949593bf4dcfed68e18533153fc4cfff353e59e528089f6d5 cpu=18952 wall=14291 B=9046800 N=45686
+    ma926_test.go:113: MA926 shape=libarchive-ref round=3 arm=2 pieces=1024 input=343672 digest=d3209c993f3a9d4949593bf4dcfed68e18533153fc4cfff353e59e528089f6d5 cpu=15667 wall=11443 B=8727728 N=41685
+    ma926_test.go:113: MA926 shape=libarchive-ref round=4 arm=0 pieces=1024 input=343672 digest=d3209c993f3a9d4949593bf4dcfed68e18533153fc4cfff353e59e528089f6d5 cpu=20480 wall=14264 B=10116128 N=45784
+    ma926_test.go:113: MA926 shape=libarchive-ref round=4 arm=1 pieces=1024 input=343672 digest=d3209c993f3a9d4949593bf4dcfed68e18533153fc4cfff353e59e528089f6d5 cpu=20967 wall=14783 B=9047584 N=45693
+    ma926_test.go:113: MA926 shape=libarchive-ref round=4 arm=2 pieces=1024 input=343672 digest=d3209c993f3a9d4949593bf4dcfed68e18533153fc4cfff353e59e528089f6d5 cpu=14969 wall=10723 B=8455048 N=41681
+    ma926_test.go:113: MA926 shape=libarchive-ref round=4 arm=3 pieces=1024 input=343672 digest=d3209c993f3a9d4949593bf4dcfed68e18533153fc4cfff353e59e528089f6d5 cpu=13919 wall=10284 B=7692896 N=41595
+    ma926_test.go:113: MA926 shape=libarchive-ref round=5 arm=1 pieces=1024 input=343672 digest=d3209c993f3a9d4949593bf4dcfed68e18533153fc4cfff353e59e528089f6d5 cpu=16074 wall=11358 B=9319536 N=45692
+    ma926_test.go:113: MA926 shape=libarchive-ref round=5 arm=2 pieces=1024 input=343672 digest=d3209c993f3a9d4949593bf4dcfed68e18533153fc4cfff353e59e528089f6d5 cpu=15066 wall=10948 B=8147352 N=41669
+    ma926_test.go:113: MA926 shape=libarchive-ref round=5 arm=3 pieces=1024 input=343672 digest=d3209c993f3a9d4949593bf4dcfed68e18533153fc4cfff353e59e528089f6d5 cpu=15829 wall=11304 B=7693568 N=41606
+    ma926_test.go:113: MA926 shape=libarchive-ref round=5 arm=0 pieces=1024 input=343672 digest=d3209c993f3a9d4949593bf4dcfed68e18533153fc4cfff353e59e528089f6d5 cpu=17254 wall=11655 B=9537608 N=45771
+    ma926_test.go:113: MA926 shape=libarchive-ref round=6 arm=2 pieces=1024 input=343672 digest=d3209c993f3a9d4949593bf4dcfed68e18533153fc4cfff353e59e528089f6d5 cpu=14636 wall=10740 B=8148800 N=41667
+    ma926_test.go:113: MA926 shape=libarchive-ref round=6 arm=3 pieces=1024 input=343672 digest=d3209c993f3a9d4949593bf4dcfed68e18533153fc4cfff353e59e528089f6d5 cpu=15727 wall=11658 B=7355920 N=41587
+    ma926_test.go:113: MA926 shape=libarchive-ref round=6 arm=0 pieces=1024 input=343672 digest=d3209c993f3a9d4949593bf4dcfed68e18533153fc4cfff353e59e528089f6d5 cpu=17279 wall=12492 B=9808976 N=45766
+    ma926_test.go:113: MA926 shape=libarchive-ref round=6 arm=1 pieces=1024 input=343672 digest=d3209c993f3a9d4949593bf4dcfed68e18533153fc4cfff353e59e528089f6d5 cpu=17482 wall=12218 B=8741656 N=45683
+=== RUN   TestMA926GitWholeNative/wide-blobs
+    ma926_test.go:113: MA926 shape=wide-blobs round=0 arm=0 pieces=8 input=1048816 digest=8886b5dc3895023b8b2a08f5454c4042c27f5b8eadc15e063b5a111159bf04dc cpu=26167 wall=15891 B=20032336 N=1405
+    ma926_test.go:113: MA926 shape=wide-blobs round=0 arm=1 pieces=8 input=1048816 digest=8886b5dc3895023b8b2a08f5454c4042c27f5b8eadc15e063b5a111159bf04dc cpu=22439 wall=14168 B=18976552 N=1402
+    ma926_test.go:113: MA926 shape=wide-blobs round=0 arm=2 pieces=8 input=1048816 digest=8886b5dc3895023b8b2a08f5454c4042c27f5b8eadc15e063b5a111159bf04dc cpu=23041 wall=14513 B=14724752 N=1352
+    ma926_test.go:113: MA926 shape=wide-blobs round=0 arm=3 pieces=8 input=1048816 digest=8886b5dc3895023b8b2a08f5454c4042c27f5b8eadc15e063b5a111159bf04dc cpu=23455 wall=15187 B=15031312 N=1368
+    ma926_test.go:113: MA926 shape=wide-blobs round=1 arm=1 pieces=8 input=1048816 digest=8886b5dc3895023b8b2a08f5454c4042c27f5b8eadc15e063b5a111159bf04dc cpu=23619 wall=15591 B=19793488 N=1411
+    ma926_test.go:113: MA926 shape=wide-blobs round=1 arm=2 pieces=8 input=1048816 digest=8886b5dc3895023b8b2a08f5454c4042c27f5b8eadc15e063b5a111159bf04dc cpu=26260 wall=17928 B=14758648 N=1365
+    ma926_test.go:113: MA926 shape=wide-blobs round=1 arm=3 pieces=8 input=1048816 digest=8886b5dc3895023b8b2a08f5454c4042c27f5b8eadc15e063b5a111159bf04dc cpu=20806 wall=13267 B=15302760 N=1363
+    ma926_test.go:113: MA926 shape=wide-blobs round=1 arm=0 pieces=8 input=1048816 digest=8886b5dc3895023b8b2a08f5454c4042c27f5b8eadc15e063b5a111159bf04dc cpu=23957 wall=15762 B=19214968 N=1395
+    ma926_test.go:113: MA926 shape=wide-blobs round=2 arm=2 pieces=8 input=1048816 digest=8886b5dc3895023b8b2a08f5454c4042c27f5b8eadc15e063b5a111159bf04dc cpu=20531 wall=13538 B=15064120 N=1371
+    ma926_test.go:113: MA926 shape=wide-blobs round=2 arm=3 pieces=8 input=1048816 digest=8886b5dc3895023b8b2a08f5454c4042c27f5b8eadc15e063b5a111159bf04dc cpu=21390 wall=13701 B=14758520 N=1362
+    ma926_test.go:113: MA926 shape=wide-blobs round=2 arm=0 pieces=8 input=1048816 digest=8886b5dc3895023b8b2a08f5454c4042c27f5b8eadc15e063b5a111159bf04dc cpu=26177 wall=16504 B=19217752 N=1403
+    ma926_test.go:113: MA926 shape=wide-blobs round=2 arm=1 pieces=8 input=1048816 digest=8886b5dc3895023b8b2a08f5454c4042c27f5b8eadc15e063b5a111159bf04dc cpu=23153 wall=15119 B=19487552 N=1400
+    ma926_test.go:113: MA926 shape=wide-blobs round=3 arm=3 pieces=8 input=1048816 digest=8886b5dc3895023b8b2a08f5454c4042c27f5b8eadc15e063b5a111159bf04dc cpu=22658 wall=15379 B=14758520 N=1362
+    ma926_test.go:113: MA926 shape=wide-blobs round=3 arm=0 pieces=8 input=1048816 digest=8886b5dc3895023b8b2a08f5454c4042c27f5b8eadc15e063b5a111159bf04dc cpu=22381 wall=14146 B=19793376 N=1411
+    ma926_test.go:113: MA926 shape=wide-blobs round=3 arm=1 pieces=8 input=1048816 digest=8886b5dc3895023b8b2a08f5454c4042c27f5b8eadc15e063b5a111159bf04dc cpu=22212 wall=14367 B=19215048 N=1396
+    ma926_test.go:113: MA926 shape=wide-blobs round=3 arm=2 pieces=8 input=1048816 digest=8886b5dc3895023b8b2a08f5454c4042c27f5b8eadc15e063b5a111159bf04dc cpu=18634 wall=12417 B=15030760 N=1363
+    ma926_test.go:113: MA926 shape=wide-blobs round=4 arm=0 pieces=8 input=1048816 digest=8886b5dc3895023b8b2a08f5454c4042c27f5b8eadc15e063b5a111159bf04dc cpu=24189 wall=15775 B=19215416 N=1399
+    ma926_test.go:113: MA926 shape=wide-blobs round=4 arm=1 pieces=8 input=1048816 digest=8886b5dc3895023b8b2a08f5454c4042c27f5b8eadc15e063b5a111159bf04dc cpu=24635 wall=16166 B=19760552 N=1407
+    ma926_test.go:113: MA926 shape=wide-blobs round=4 arm=2 pieces=8 input=1048816 digest=8886b5dc3895023b8b2a08f5454c4042c27f5b8eadc15e063b5a111159bf04dc cpu=19455 wall=12653 B=14758248 N=1360
+    ma926_test.go:113: MA926 shape=wide-blobs round=4 arm=3 pieces=8 input=1048816 digest=8886b5dc3895023b8b2a08f5454c4042c27f5b8eadc15e063b5a111159bf04dc cpu=19569 wall=12887 B=14758208 N=1360
+    ma926_test.go:113: MA926 shape=wide-blobs round=5 arm=1 pieces=8 input=1048816 digest=8886b5dc3895023b8b2a08f5454c4042c27f5b8eadc15e063b5a111159bf04dc cpu=22565 wall=14283 B=19215184 N=1397
+    ma926_test.go:113: MA926 shape=wide-blobs round=5 arm=2 pieces=8 input=1048816 digest=8886b5dc3895023b8b2a08f5454c4042c27f5b8eadc15e063b5a111159bf04dc cpu=21555 wall=14831 B=14758040 N=1358
+    ma926_test.go:113: MA926 shape=wide-blobs round=5 arm=3 pieces=8 input=1048816 digest=8886b5dc3895023b8b2a08f5454c4042c27f5b8eadc15e063b5a111159bf04dc cpu=19296 wall=12579 B=15269232 N=1355
+    ma926_test.go:113: MA926 shape=wide-blobs round=5 arm=0 pieces=8 input=1048816 digest=8886b5dc3895023b8b2a08f5454c4042c27f5b8eadc15e063b5a111159bf04dc cpu=23111 wall=14598 B=18976160 N=1403
+    ma926_test.go:113: MA926 shape=wide-blobs round=6 arm=2 pieces=8 input=1048816 digest=8886b5dc3895023b8b2a08f5454c4042c27f5b8eadc15e063b5a111159bf04dc cpu=21063 wall=13212 B=15030680 N=1364
+    ma926_test.go:113: MA926 shape=wide-blobs round=6 arm=3 pieces=8 input=1048816 digest=8886b5dc3895023b8b2a08f5454c4042c27f5b8eadc15e063b5a111159bf04dc cpu=20121 wall=12757 B=14452200 N=1348
+    ma926_test.go:113: MA926 shape=wide-blobs round=6 arm=0 pieces=8 input=1048816 digest=8886b5dc3895023b8b2a08f5454c4042c27f5b8eadc15e063b5a111159bf04dc cpu=27365 wall=18062 B=19254048 N=1411
+    ma926_test.go:113: MA926 shape=wide-blobs round=6 arm=1 pieces=8 input=1048816 digest=8886b5dc3895023b8b2a08f5454c4042c27f5b8eadc15e063b5a111159bf04dc cpu=24210 wall=16428 B=19248192 N=1402
+--- PASS: TestMA926GitWholeNative (3.22s)
+    --- PASS: TestMA926GitWholeNative/git-ofs (0.54s)
+    --- PASS: TestMA926GitWholeNative/git-ref (0.56s)
+    --- PASS: TestMA926GitWholeNative/libarchive-ofs (0.98s)
+    --- PASS: TestMA926GitWholeNative/libarchive-ref (0.55s)
+    --- PASS: TestMA926GitWholeNative/wide-blobs (0.59s)
+=== RUN   TestMA926ValidMultiPieceReplay
+--- PASS: TestMA926ValidMultiPieceReplay (0.00s)
+PASS
+ok  	zeros3	3.224s
