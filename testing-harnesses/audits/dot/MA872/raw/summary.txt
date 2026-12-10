@@ -1,0 +1,24 @@
+('rocksdb_lz4hc_small', 72)
+1 0.89 0.907 0.987 0.991 CPU wins 5 GCs 10 baseline GCs 9
+2 0.915 0.938 1.0 1.0 CPU wins 5 GCs 9 baseline GCs 9
+3 0.995 1.008 0.991 0.99 CPU wins 5 GCs 11 baseline GCs 9
+('rocksdb_lz4hc_small', -1)
+1 0.982 0.981 0.987 0.991 CPU wins 5 GCs 0 baseline GCs 0
+2 1.073 1.088 1.0 0.999 CPU wins 3 GCs 0 baseline GCs 0
+3 0.943 0.942 0.986 0.99 CPU wins 7 GCs 0 baseline GCs 0
+('wide_plain', 72)
+1 0.97 0.953 0.946 0.999 CPU wins 8 GCs 27 baseline GCs 28
+2 0.99 0.989 0.998 1.0 CPU wins 5 GCs 30 baseline GCs 28
+3 0.942 0.943 0.943 0.999 CPU wins 8 GCs 27 baseline GCs 28
+('wide_plain', -1)
+1 0.951 0.966 0.945 0.999 CPU wins 7 GCs 0 baseline GCs 0
+2 0.917 0.927 0.998 1.0 CPU wins 6 GCs 0 baseline GCs 0
+3 0.982 0.99 0.943 0.999 CPU wins 7 GCs 0 baseline GCs 0
+('wide_snappy', 72)
+1 0.948 0.962 0.961 0.999 CPU wins 7 GCs 55 baseline GCs 58
+2 0.938 0.953 0.998 1.0 CPU wins 5 GCs 60 baseline GCs 58
+3 0.998 0.977 0.959 0.999 CPU wins 5 GCs 54 baseline GCs 58
+('wide_snappy', -1)
+1 0.968 0.954 0.961 0.999 CPU wins 5 GCs 0 baseline GCs 0
+2 0.99 0.989 0.998 1.0 CPU wins 5 GCs 0 baseline GCs 0
+3 1.001 1.003 0.96 0.999 CPU wins 4 GCs 0 baseline GCs 0
