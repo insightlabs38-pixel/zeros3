@@ -1,0 +1,9 @@
+=== RUN   TestMA960ZipRetainedBudget
+    ma960_test.go:187: MA960 budget=2097152 round=0 retained=15 lower=1982048 charged=1982648 reported=1993504 peerp95=62810947
+    ma960_test.go:187: MA960 budget=2097152 round=1 retained=15 lower=1982048 charged=1982648 reported=1993504 peerp95=1388692
+    ma960_test.go:187: MA960 budget=4194304 round=0 retained=20 lower=2742528 charged=2743328 reported=2757904 peerp95=959335
+    ma960_test.go:187: MA960 budget=4194304 round=1 retained=20 lower=2742528 charged=2743328 reported=2757904 peerp95=1451050
+    ma960_test.go:187: MA960 budget=100663296 round=0 retained=20 lower=2742528 charged=2743328 reported=2757904 peerp95=903351
+    ma960_test.go:187: MA960 budget=100663296 round=1 retained=20 lower=2742528 charged=2743328 reported=2757904 peerp95=1007798
+--- PASS: TestMA960ZipRetainedBudget (227.83s)
+=== RUN   TestDF45ProducerIdentity

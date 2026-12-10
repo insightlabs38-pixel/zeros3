@@ -1,0 +1,51 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -102757,7 +102757,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "69b33a4fc39cf78927640b758087524f234df64bbb3d93fadf8280702dd41453"
++const rgProducerSource = "fa3952297a28000cd85795dead8109decc99a8d13cc307b2a71ff96784c520c1"
+ 
+ // END rgProducerSource
+ 
+@@ -106412,6 +106412,9 @@
+ 	if err != nil {
+ 		return nil, err
+ 	}
++	// Raw, skeleton and unit slices point into the same allocated table.
++	// Charge that backing allocation once, not the lengths of selected views.
++	tableCap := cap(t)
+ 	bad := func(what string) error { return repCorrupt("zip table %s", what) }
+ 	uv := func() (int64, bool) {
+ 		v, k := binary.Uvarint(t)
+@@ -106426,7 +106429,7 @@
+ 		return nil, bad("count")
+ 	}
+ 	segs := make([]zipSeg, 0, n)
+-	var out, plain, cost int64
++	var out, plain, unitCap int64
+ 	for range n {
+ 		if len(t) == 0 {
+ 			return nil, bad("truncated")
+@@ -106477,14 +106480,18 @@
+ 			return nil, bad("segment type")
+ 		}
+ 		out, plain = out+s.outLen, plain+s.plainLen
+-		cost += int64(len(s.raw)+len(s.skel)) + 64
++		if c.env.Cache != nil {
++			unitCap += int64(cap(s.units))
++		}
+ 		segs = append(segs, s)
+ 	}
+ 	if len(t) != 0 || out != c.Rep.Size || plain != c.Rep.Members[nt].Size {
+ 		return nil, bad("totals")
+ 	}
+ 	if c.env.Cache != nil {
+-		c.env.Cache.putDerived(c.ID, segs, cost+int64(cap(segs))*120)
++		// 120 and 24 conservatively cover zipSeg and a []byte header on
++		// supported architectures, excluding allocator and cache bookkeeping.
++		c.env.Cache.putDerived(c.ID, segs, int64(tableCap)+int64(cap(segs))*120+unitCap*24)
+ 	}
+ 	return segs, nil
+ }
