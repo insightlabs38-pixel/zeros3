@@ -5,3 +5,4 @@ shadow: t1run normal (full, strict): 2394 selected of 2394, 2394 fresh, 0 reused
 shadow: FAIL    0.39s TestB4InFlightPutAcrossPass
 shadow vs authority probe, single-test processes of the batched shadow lane (291 tests with a probe class): probe active 121, shadow>0 121, both 120; probe only TestDF39_G1HookOracleSequence, shadow only TestDF56KillDuringPuts. 69 batched process records cannot be attributed per test.
 aa1 overlapped the niced (nice 19, -p=1) post-hoc regeneration builds for its first ~9 minutes.
+aa2: t1run normal (full, strict): 2394 selected of 2394, 2394 fresh, 0 reused: 2138 pass, 256 skip; 0 unexpected skips, 0 failing; build 0.1s wall 500.0s (test wall 4643s, cpu 1939s = 97% of 4 jobs, idle slots 0s, peak rss 2972 MiB, scratch 1770 MiB) bin=f2b3f8944100 id=0ebc9c59 run=20261210T112039Z-4aeda12c15eb
