@@ -1,0 +1,2 @@
+# MA975: signed holdout for bounded async vs synchronous short SQLite ranges
+MA971/972 measured complete direct readers. Independently compare unchanged fixed staging, 16 KiB-gated bounded async, and 16 KiB-gated bounded synchronous validation on two actual new SQLite files and signed loopback. Exercise request pairs from increasing offsets, first-page header, node crossing, 4 KiB, 16 KiB and 64 KiB controls. Preserve exact bytes and native route counters. Mixed peer runs must not hide regressions; do not claim network effect.

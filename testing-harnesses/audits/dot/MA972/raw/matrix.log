@@ -1,0 +1,74 @@
+=== RUN   TestMA972SQLiteRange
+=== RUN   TestMA972SQLiteRange/dense-512
+    ma972_test.go:92: MA972 fixture=dense-512 page=512 bytes=15312896 sha=f4f40d784781f460f62e9c94daecd8ffa1a8ccd08714bfedf2f804470083e34f lane=one-page round=0 arm=false cpu=1049 wall=994 B=1600368 N=1161
+    ma972_test.go:92: MA972 fixture=dense-512 page=512 bytes=15312896 sha=f4f40d784781f460f62e9c94daecd8ffa1a8ccd08714bfedf2f804470083e34f lane=one-page round=0 arm=true cpu=797 wall=663 B=1591520 N=1060
+    ma972_test.go:92: MA972 fixture=dense-512 page=512 bytes=15312896 sha=f4f40d784781f460f62e9c94daecd8ffa1a8ccd08714bfedf2f804470083e34f lane=one-page round=1 arm=true cpu=989 wall=740 B=1591520 N=1060
+    ma972_test.go:92: MA972 fixture=dense-512 page=512 bytes=15312896 sha=f4f40d784781f460f62e9c94daecd8ffa1a8ccd08714bfedf2f804470083e34f lane=one-page round=1 arm=false cpu=1385 wall=1008 B=1600320 N=1160
+    ma972_test.go:92: MA972 fixture=dense-512 page=512 bytes=15312896 sha=f4f40d784781f460f62e9c94daecd8ffa1a8ccd08714bfedf2f804470083e34f lane=one-page round=2 arm=false cpu=1199 wall=1033 B=1600320 N=1160
+    ma972_test.go:92: MA972 fixture=dense-512 page=512 bytes=15312896 sha=f4f40d784781f460f62e9c94daecd8ffa1a8ccd08714bfedf2f804470083e34f lane=one-page round=2 arm=true cpu=555 wall=545 B=1591520 N=1060
+    ma972_test.go:92: MA972 fixture=dense-512 page=512 bytes=15312896 sha=f4f40d784781f460f62e9c94daecd8ffa1a8ccd08714bfedf2f804470083e34f lane=one-page round=3 arm=true cpu=849 wall=644 B=1591520 N=1060
+    ma972_test.go:92: MA972 fixture=dense-512 page=512 bytes=15312896 sha=f4f40d784781f460f62e9c94daecd8ffa1a8ccd08714bfedf2f804470083e34f lane=one-page round=3 arm=false cpu=1090 wall=913 B=1600320 N=1160
+    ma972_test.go:92: MA972 fixture=dense-512 page=512 bytes=15312896 sha=f4f40d784781f460f62e9c94daecd8ffa1a8ccd08714bfedf2f804470083e34f lane=node-crossing round=0 arm=false cpu=1321 wall=1173 B=1834240 N=1720
+    ma972_test.go:92: MA972 fixture=dense-512 page=512 bytes=15312896 sha=f4f40d784781f460f62e9c94daecd8ffa1a8ccd08714bfedf2f804470083e34f lane=node-crossing round=0 arm=true cpu=1211 wall=951 B=1825440 N=1620
+    ma972_test.go:92: MA972 fixture=dense-512 page=512 bytes=15312896 sha=f4f40d784781f460f62e9c94daecd8ffa1a8ccd08714bfedf2f804470083e34f lane=node-crossing round=1 arm=true cpu=1104 wall=907 B=1825440 N=1620
+    ma972_test.go:92: MA972 fixture=dense-512 page=512 bytes=15312896 sha=f4f40d784781f460f62e9c94daecd8ffa1a8ccd08714bfedf2f804470083e34f lane=node-crossing round=1 arm=false cpu=1273 wall=1219 B=1834240 N=1720
+    ma972_test.go:92: MA972 fixture=dense-512 page=512 bytes=15312896 sha=f4f40d784781f460f62e9c94daecd8ffa1a8ccd08714bfedf2f804470083e34f lane=node-crossing round=2 arm=false cpu=1071 wall=1017 B=1834240 N=1720
+    ma972_test.go:92: MA972 fixture=dense-512 page=512 bytes=15312896 sha=f4f40d784781f460f62e9c94daecd8ffa1a8ccd08714bfedf2f804470083e34f lane=node-crossing round=2 arm=true cpu=789 wall=783 B=1825440 N=1620
+    ma972_test.go:92: MA972 fixture=dense-512 page=512 bytes=15312896 sha=f4f40d784781f460f62e9c94daecd8ffa1a8ccd08714bfedf2f804470083e34f lane=node-crossing round=3 arm=true cpu=803 wall=799 B=1825440 N=1620
+    ma972_test.go:92: MA972 fixture=dense-512 page=512 bytes=15312896 sha=f4f40d784781f460f62e9c94daecd8ffa1a8ccd08714bfedf2f804470083e34f lane=node-crossing round=3 arm=false cpu=1161 wall=1107 B=1834240 N=1720
+    ma972_test.go:92: MA972 fixture=dense-512 page=512 bytes=15312896 sha=f4f40d784781f460f62e9c94daecd8ffa1a8ccd08714bfedf2f804470083e34f lane=spread-4k round=0 arm=false cpu=2164 wall=2069 B=2211072 N=3324
+    ma972_test.go:92: MA972 fixture=dense-512 page=512 bytes=15312896 sha=f4f40d784781f460f62e9c94daecd8ffa1a8ccd08714bfedf2f804470083e34f lane=spread-4k round=0 arm=true cpu=1742 wall=1737 B=2186912 N=3224
+    ma972_test.go:92: MA972 fixture=dense-512 page=512 bytes=15312896 sha=f4f40d784781f460f62e9c94daecd8ffa1a8ccd08714bfedf2f804470083e34f lane=spread-4k round=1 arm=true cpu=1511 wall=1508 B=2186912 N=3224
+    ma972_test.go:92: MA972 fixture=dense-512 page=512 bytes=15312896 sha=f4f40d784781f460f62e9c94daecd8ffa1a8ccd08714bfedf2f804470083e34f lane=spread-4k round=1 arm=false cpu=1761 wall=1707 B=2211072 N=3324
+    ma972_test.go:92: MA972 fixture=dense-512 page=512 bytes=15312896 sha=f4f40d784781f460f62e9c94daecd8ffa1a8ccd08714bfedf2f804470083e34f lane=spread-4k round=2 arm=false cpu=2264 wall=2177 B=2211072 N=3324
+    ma972_test.go:92: MA972 fixture=dense-512 page=512 bytes=15312896 sha=f4f40d784781f460f62e9c94daecd8ffa1a8ccd08714bfedf2f804470083e34f lane=spread-4k round=2 arm=true cpu=1477 wall=1474 B=2186912 N=3224
+    ma972_test.go:92: MA972 fixture=dense-512 page=512 bytes=15312896 sha=f4f40d784781f460f62e9c94daecd8ffa1a8ccd08714bfedf2f804470083e34f lane=spread-4k round=3 arm=true cpu=1417 wall=1414 B=2186912 N=3224
+    ma972_test.go:92: MA972 fixture=dense-512 page=512 bytes=15312896 sha=f4f40d784781f460f62e9c94daecd8ffa1a8ccd08714bfedf2f804470083e34f lane=spread-4k round=3 arm=false cpu=1868 wall=1812 B=2211072 N=3324
+    ma972_test.go:92: MA972 fixture=dense-512 page=512 bytes=15312896 sha=f4f40d784781f460f62e9c94daecd8ffa1a8ccd08714bfedf2f804470083e34f lane=wide-64k round=0 arm=false cpu=19463 wall=18211 B=11242240 N=35120
+    ma972_test.go:92: MA972 fixture=dense-512 page=512 bytes=15312896 sha=f4f40d784781f460f62e9c94daecd8ffa1a8ccd08714bfedf2f804470083e34f lane=wide-64k round=0 arm=true cpu=18266 wall=17073 B=11069600 N=35020
+    ma972_test.go:92: MA972 fixture=dense-512 page=512 bytes=15312896 sha=f4f40d784781f460f62e9c94daecd8ffa1a8ccd08714bfedf2f804470083e34f lane=wide-64k round=1 arm=true cpu=18383 wall=17329 B=11069600 N=35020
+    ma972_test.go:92: MA972 fixture=dense-512 page=512 bytes=15312896 sha=f4f40d784781f460f62e9c94daecd8ffa1a8ccd08714bfedf2f804470083e34f lane=wide-64k round=1 arm=false cpu=17996 wall=16857 B=11242240 N=35120
+    ma972_test.go:92: MA972 fixture=dense-512 page=512 bytes=15312896 sha=f4f40d784781f460f62e9c94daecd8ffa1a8ccd08714bfedf2f804470083e34f lane=wide-64k round=2 arm=false cpu=21242 wall=18672 B=11242240 N=35120
+    ma972_test.go:92: MA972 fixture=dense-512 page=512 bytes=15312896 sha=f4f40d784781f460f62e9c94daecd8ffa1a8ccd08714bfedf2f804470083e34f lane=wide-64k round=2 arm=true cpu=17004 wall=15934 B=11069600 N=35020
+    ma972_test.go:92: MA972 fixture=dense-512 page=512 bytes=15312896 sha=f4f40d784781f460f62e9c94daecd8ffa1a8ccd08714bfedf2f804470083e34f lane=wide-64k round=3 arm=true cpu=20083 wall=18214 B=11069600 N=35020
+    ma972_test.go:92: MA972 fixture=dense-512 page=512 bytes=15312896 sha=f4f40d784781f460f62e9c94daecd8ffa1a8ccd08714bfedf2f804470083e34f lane=wide-64k round=3 arm=false cpu=18942 wall=16901 B=11242240 N=35120
+=== RUN   TestMA972SQLiteRange/overflow-4096
+    ma972_test.go:92: MA972 fixture=overflow-4096 page=4096 bytes=8040448 sha=666c69a05f5b9ce1e919b5439da1ef5561bcac439dae9c980e0c3ef08b61faed lane=one-page round=0 arm=false cpu=808 wall=754 B=523520 N=1160
+    ma972_test.go:92: MA972 fixture=overflow-4096 page=4096 bytes=8040448 sha=666c69a05f5b9ce1e919b5439da1ef5561bcac439dae9c980e0c3ef08b61faed lane=one-page round=0 arm=true cpu=735 wall=730 B=514720 N=1060
+    ma972_test.go:92: MA972 fixture=overflow-4096 page=4096 bytes=8040448 sha=666c69a05f5b9ce1e919b5439da1ef5561bcac439dae9c980e0c3ef08b61faed lane=one-page round=1 arm=true cpu=652 wall=600 B=514720 N=1060
+    ma972_test.go:92: MA972 fixture=overflow-4096 page=4096 bytes=8040448 sha=666c69a05f5b9ce1e919b5439da1ef5561bcac439dae9c980e0c3ef08b61faed lane=one-page round=1 arm=false cpu=1233 wall=952 B=523520 N=1160
+    ma972_test.go:92: MA972 fixture=overflow-4096 page=4096 bytes=8040448 sha=666c69a05f5b9ce1e919b5439da1ef5561bcac439dae9c980e0c3ef08b61faed lane=one-page round=2 arm=false cpu=1246 wall=852 B=523520 N=1160
+    ma972_test.go:92: MA972 fixture=overflow-4096 page=4096 bytes=8040448 sha=666c69a05f5b9ce1e919b5439da1ef5561bcac439dae9c980e0c3ef08b61faed lane=one-page round=2 arm=true cpu=1066 wall=689 B=514720 N=1060
+    ma972_test.go:92: MA972 fixture=overflow-4096 page=4096 bytes=8040448 sha=666c69a05f5b9ce1e919b5439da1ef5561bcac439dae9c980e0c3ef08b61faed lane=one-page round=3 arm=true cpu=712 wall=534 B=514720 N=1060
+    ma972_test.go:92: MA972 fixture=overflow-4096 page=4096 bytes=8040448 sha=666c69a05f5b9ce1e919b5439da1ef5561bcac439dae9c980e0c3ef08b61faed lane=one-page round=3 arm=false cpu=707 wall=653 B=523520 N=1160
+    ma972_test.go:92: MA972 fixture=overflow-4096 page=4096 bytes=8040448 sha=666c69a05f5b9ce1e919b5439da1ef5561bcac439dae9c980e0c3ef08b61faed lane=node-crossing round=0 arm=false cpu=1162 wall=1090 B=916160 N=1720
+    ma972_test.go:92: MA972 fixture=overflow-4096 page=4096 bytes=8040448 sha=666c69a05f5b9ce1e919b5439da1ef5561bcac439dae9c980e0c3ef08b61faed lane=node-crossing round=0 arm=true cpu=677 wall=649 B=907360 N=1620
+    ma972_test.go:92: MA972 fixture=overflow-4096 page=4096 bytes=8040448 sha=666c69a05f5b9ce1e919b5439da1ef5561bcac439dae9c980e0c3ef08b61faed lane=node-crossing round=1 arm=true cpu=669 wall=664 B=907360 N=1620
+    ma972_test.go:92: MA972 fixture=overflow-4096 page=4096 bytes=8040448 sha=666c69a05f5b9ce1e919b5439da1ef5561bcac439dae9c980e0c3ef08b61faed lane=node-crossing round=1 arm=false cpu=1040 wall=966 B=916160 N=1720
+    ma972_test.go:92: MA972 fixture=overflow-4096 page=4096 bytes=8040448 sha=666c69a05f5b9ce1e919b5439da1ef5561bcac439dae9c980e0c3ef08b61faed lane=node-crossing round=2 arm=false cpu=1046 wall=993 B=916160 N=1720
+    ma972_test.go:92: MA972 fixture=overflow-4096 page=4096 bytes=8040448 sha=666c69a05f5b9ce1e919b5439da1ef5561bcac439dae9c980e0c3ef08b61faed lane=node-crossing round=2 arm=true cpu=632 wall=628 B=907360 N=1620
+    ma972_test.go:92: MA972 fixture=overflow-4096 page=4096 bytes=8040448 sha=666c69a05f5b9ce1e919b5439da1ef5561bcac439dae9c980e0c3ef08b61faed lane=node-crossing round=3 arm=true cpu=823 wall=818 B=907360 N=1620
+    ma972_test.go:92: MA972 fixture=overflow-4096 page=4096 bytes=8040448 sha=666c69a05f5b9ce1e919b5439da1ef5561bcac439dae9c980e0c3ef08b61faed lane=node-crossing round=3 arm=false cpu=1125 wall=1069 B=916160 N=1720
+    ma972_test.go:92: MA972 fixture=overflow-4096 page=4096 bytes=8040448 sha=666c69a05f5b9ce1e919b5439da1ef5561bcac439dae9c980e0c3ef08b61faed lane=spread-4k round=0 arm=false cpu=1114 wall=1047 B=932968 N=1461
+    ma972_test.go:92: MA972 fixture=overflow-4096 page=4096 bytes=8040448 sha=666c69a05f5b9ce1e919b5439da1ef5561bcac439dae9c980e0c3ef08b61faed lane=spread-4k round=0 arm=true cpu=729 wall=725 B=908808 N=1361
+    ma972_test.go:92: MA972 fixture=overflow-4096 page=4096 bytes=8040448 sha=666c69a05f5b9ce1e919b5439da1ef5561bcac439dae9c980e0c3ef08b61faed lane=spread-4k round=1 arm=true cpu=554 wall=551 B=908808 N=1361
+    ma972_test.go:92: MA972 fixture=overflow-4096 page=4096 bytes=8040448 sha=666c69a05f5b9ce1e919b5439da1ef5561bcac439dae9c980e0c3ef08b61faed lane=spread-4k round=1 arm=false cpu=873 wall=820 B=932968 N=1461
+    ma972_test.go:92: MA972 fixture=overflow-4096 page=4096 bytes=8040448 sha=666c69a05f5b9ce1e919b5439da1ef5561bcac439dae9c980e0c3ef08b61faed lane=spread-4k round=2 arm=false cpu=967 wall=894 B=932968 N=1461
+    ma972_test.go:92: MA972 fixture=overflow-4096 page=4096 bytes=8040448 sha=666c69a05f5b9ce1e919b5439da1ef5561bcac439dae9c980e0c3ef08b61faed lane=spread-4k round=2 arm=true cpu=578 wall=574 B=908808 N=1361
+    ma972_test.go:92: MA972 fixture=overflow-4096 page=4096 bytes=8040448 sha=666c69a05f5b9ce1e919b5439da1ef5561bcac439dae9c980e0c3ef08b61faed lane=spread-4k round=3 arm=true cpu=556 wall=553 B=908808 N=1361
+    ma972_test.go:92: MA972 fixture=overflow-4096 page=4096 bytes=8040448 sha=666c69a05f5b9ce1e919b5439da1ef5561bcac439dae9c980e0c3ef08b61faed lane=spread-4k round=3 arm=false cpu=1142 wall=1075 B=932968 N=1461
+    ma972_test.go:92: MA972 fixture=overflow-4096 page=4096 bytes=8040448 sha=666c69a05f5b9ce1e919b5439da1ef5561bcac439dae9c980e0c3ef08b61faed lane=wide-64k round=0 arm=false cpu=6387 wall=5826 B=6593920 N=5340
+    ma972_test.go:92: MA972 fixture=overflow-4096 page=4096 bytes=8040448 sha=666c69a05f5b9ce1e919b5439da1ef5561bcac439dae9c980e0c3ef08b61faed lane=wide-64k round=0 arm=true cpu=4285 wall=3812 B=6421280 N=5240
+    ma972_test.go:92: MA972 fixture=overflow-4096 page=4096 bytes=8040448 sha=666c69a05f5b9ce1e919b5439da1ef5561bcac439dae9c980e0c3ef08b61faed lane=wide-64k round=1 arm=true cpu=6723 wall=5438 B=6421280 N=5240
+    ma972_test.go:92: MA972 fixture=overflow-4096 page=4096 bytes=8040448 sha=666c69a05f5b9ce1e919b5439da1ef5561bcac439dae9c980e0c3ef08b61faed lane=wide-64k round=1 arm=false cpu=4608 wall=4094 B=6593920 N=5340
+    ma972_test.go:92: MA972 fixture=overflow-4096 page=4096 bytes=8040448 sha=666c69a05f5b9ce1e919b5439da1ef5561bcac439dae9c980e0c3ef08b61faed lane=wide-64k round=2 arm=false cpu=46571 wall=37498 B=6593920 N=5340
+    ma972_test.go:92: MA972 fixture=overflow-4096 page=4096 bytes=8040448 sha=666c69a05f5b9ce1e919b5439da1ef5561bcac439dae9c980e0c3ef08b61faed lane=wide-64k round=2 arm=true cpu=67092 wall=63145 B=6421280 N=5240
+    ma972_test.go:92: MA972 fixture=overflow-4096 page=4096 bytes=8040448 sha=666c69a05f5b9ce1e919b5439da1ef5561bcac439dae9c980e0c3ef08b61faed lane=wide-64k round=3 arm=true cpu=198206 wall=157395 B=6421280 N=5240
+    ma972_test.go:92: MA972 fixture=overflow-4096 page=4096 bytes=8040448 sha=666c69a05f5b9ce1e919b5439da1ef5561bcac439dae9c980e0c3ef08b61faed lane=wide-64k round=3 arm=false cpu=175745 wall=132557 B=6593920 N=5340
+--- PASS: TestMA972SQLiteRange (25.24s)
+    --- PASS: TestMA972SQLiteRange/dense-512 (23.09s)
+    --- PASS: TestMA972SQLiteRange/overflow-4096 (2.15s)
+=== RUN   TestMA972BoundedFinish
+--- PASS: TestMA972BoundedFinish (0.00s)
+PASS
+ok  	zeros3	25.262s
