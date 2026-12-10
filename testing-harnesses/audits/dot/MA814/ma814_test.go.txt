@@ -1,0 +1,147 @@
+package main
+
+import (
+	"bytes"
+	"os"
+	"reflect"
+	"runtime"
+	"slices"
+	"syscall"
+	"testing"
+	"time"
+)
+
+func ma814CPU() int64 {
+	var u syscall.Rusage
+	if err := syscall.Getrusage(syscall.RUSAGE_SELF, &u); err != nil {
+		panic(err)
+	}
+	return (u.Utime.Sec+u.Stime.Sec)*1000000 + u.Utime.Usec + u.Stime.Usec
+}
+
+func TestMA814NativeSetup(t *testing.T) {
+	for _, name := range []string{"reach.l3.zst", "reach.l9w23.zst", "reach.l19.zst", "text.l3.zst", "text.l19.zst"} {
+		t.Run(name, func(t *testing.T) {
+			l := newAuthLab(t)
+			data, e := os.ReadFile("testing-harnesses/testdata/b2-seek/" + name)
+			mustOK(t, e)
+			l.put(name, data)
+			root, _ := reachRoot(t, l, name)
+			z := seekOf(t, l.s, root).(*zsSeek)
+			type probe struct{ off, n int64 }
+			lanes := map[string][]probe{"whole":{{0,int64(len(data))}}}
+			var total, fallback, mixed int
+			for _, f := range z.s.Frames {
+				for i, k := range f.Blocks {
+					total++
+					if k.Type == repZSBlockFallback {
+						fallback++
+					}
+					if !k.Model && slices.ContainsFunc(f.Blocks[i+1:], func(l repZSBlockRec) bool { return l.Model }) {
+						mixed++
+					}
+				}
+			}
+			for i, g := range z.segs {
+				if g.block < 0 {
+					continue
+				}
+				f := &z.s.Frames[g.frame]
+				n := min(g.n, 4096)
+				if g.block >= len(f.Blocks)*2/3 && len(lanes["late"]) < 3 {
+					lanes["late"] = append(lanes["late"], probe{g.off, n})
+				}
+				if f.Blocks[g.block].Model && len(lanes["mixed"]) < 2 {
+					lanes["mixed"] = append(lanes["mixed"], probe{g.off, n})
+					if i+1 < len(z.segs) && z.segs[i+1].n > 0 && len(lanes["cross"]) < 2 {
+						lanes["cross"] = append(lanes["cross"], probe{g.off, min(int64(192<<10), int64(len(data))-g.off)})
+					}
+				}
+			}
+			t.Logf("FIXTURE %s segments=%d blocks=%d fallback=%d mixed=%d reach=%t", name, len(z.segs), total, fallback, mixed, z.reach != nil)
+			for _, lane := range []string{"late", "mixed", "cross", "whole", "withoutReach"} {
+				ps := lanes[lane]
+				warmUp := false
+				if lane == "withoutReach" {
+					ps = lanes["mixed"]
+					zsIgnoreReach = true
+					l.s.rep.rc.Store(nil)
+					warmUp = true
+				}
+				if len(ps) == 0 {
+					zsIgnoreReach = false
+					continue
+				}
+				var ctl []repCodecTrace
+				drive := func(check bool) {
+					for j, p := range ps {
+						var traces []repCodecTrace
+						if check {
+							repSourceObserver = func(_ repReadStats, tr repCodecTrace) { traces = append(traces, tr) }
+						}
+						b, e := seekRead(t, l.s, root, p.off, p.n)
+						repSourceObserver = nil
+						mustOK(t, e)
+						if !bytes.Equal(b, data[p.off:p.off+p.n]) {
+							t.Fatal("native range changed")
+						}
+						if check && len(traces) != 1 {
+							t.Fatalf("expected native codec trace, have %d", len(traces))
+						}
+						if check {
+							if ma814Mode == 0 {
+								ctl = append(ctl, traces[0])
+							} else if !reflect.DeepEqual(ctl[j], traces[0]) {
+								t.Fatalf("native trace changed: %+v != %+v", ctl[j], traces[0])
+							}
+						}
+					}
+				}
+				if warmUp {
+					ma814Mode = 0
+					drive(false)
+				}
+				for m := range 4 {
+					ma814Mode = m
+					drive(true)
+				}
+				for r := range 7 {
+					for j := range 4 {
+						m := (j + r) % 4
+						ma814Mode = m
+						runtime.GC()
+						var a, b runtime.MemStats
+						runtime.ReadMemStats(&a)
+						w, c := time.Now(), ma814CPU()
+						drive(false)
+						wall, cpu := time.Since(w), ma814CPU()-c
+						runtime.ReadMemStats(&b)
+						t.Logf("MA814 shape=%s_%s cp=true r=%d mode=%d cpu=%d wall=%d B=%d N=%d", name, lane, r, m, cpu, wall.Microseconds(), b.TotalAlloc-a.TotalAlloc, b.Mallocs-a.Mallocs)
+					}
+				}
+				ma814Mode = 0
+				zsIgnoreReach = false
+				l.s.rep.rc.Store(nil)
+			}
+		})
+	}
+}
+
+func TestMA814ExplicitWholeReplay(t *testing.T) {
+ for _,name:=range []string{"reach.l3.zst","text.l3.zst"}{
+  t.Run(name,func(t *testing.T){
+   data,e:=os.ReadFile("testing-harnesses/testdata/b2-seek/"+name);mustOK(t,e)
+   var plain,units bytes.Buffer
+   q,e:=repZSParse(bytes.NewReader(data),&plain,&units,repZSOptions{repZSLimits:repZstdLimits(),NoSeqModel:true})
+   mustOK(t,e)
+   for _,f:=range q.Skeleton.Frames{for _,b:=range f.Blocks{if b.Model{t.Fatal("expected explicit non-model control")}}}
+   for m:=range 4{
+    ma814Mode=m
+    var dst bytes.Buffer
+    n,e:=repZSReplaySkeleton(&dst,q.Skeleton,bytes.NewReader(units.Bytes()),bytes.NewReader(plain.Bytes()))
+    mustOK(t,e);if n!=int64(len(data))||!bytes.Equal(dst.Bytes(),data){t.Fatal("whole explicit replay changed")}
+   }
+   ma814Mode=0
+  })
+ }
+}

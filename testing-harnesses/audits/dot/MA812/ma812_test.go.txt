@@ -1,0 +1,46 @@
+package main
+
+import (
+ "bytes"
+ "encoding/binary"
+ "fmt"
+ "os"
+ "path/filepath"
+ "testing"
+)
+func TestMA812ModelScopeMixedFrames(t *testing.T){
+ paths:=[]string{"raw-prefixed-reach.l3.zst","raw-prefixed-text.l3.zst"}
+ var in [][]byte
+ for _,p:=range paths {
+  b,e:=os.ReadFile(filepath.Join(os.Getenv("MA812_MIXED"),p));mustOK(t,e);in=append(in,b)
+ }
+ marker:=[]byte("typed test skippable frame")
+ skip:=binary.LittleEndian.AppendUint32(nil,repZSmagicSkip)
+ skip=binary.LittleEndian.AppendUint32(skip,uint32(len(marker)));skip=append(skip,marker...)
+ for k,dat:=range [][]byte{in[0],in[1],bytes.Join([][]byte{in[0],skip,in[1]},nil)}{
+  t.Run(fmt.Sprint(k),func(t *testing.T){
+   l:=newAuthLab(t);l.put("mixed.zst",dat)
+   root,_:=reachRoot(t,l,"mixed.zst")
+   sk:=seekOf(t,l.s,root).(*zsSeek)
+   if sk.reach==nil{t.Fatal("verified reach table absent")}
+   kind:=map[string]int{}
+   for i,sg:=range sk.segs {
+    if sg.off>=int64(len(dat)){continue}
+    if sg.block<0&&k<2 {continue}
+    n:=int64(4096)
+    for _,nn:=range []int64{n,sg.n+1,192<<10}{
+     r:=min(nn,int64(len(dat))-sg.off)
+     zsIgnoreReach=false;l.s.rep.rc.Store(nil)
+     b,e:=seekRead(t,l.s,root,sg.off,r);mustOK(t,e)
+     zsIgnoreReach=true;l.s.rep.rc.Store(nil)
+     control,e:=seekRead(t,l.s,root,sg.off,r);zsIgnoreReach=false;l.s.rep.rc.Store(nil);mustOK(t,e)
+     if !bytes.Equal(b,dat[sg.off:sg.off+r])||!bytes.Equal(b,control){t.Fatalf("segment %d at %d+%d differs",i,sg.off,r)}
+     if sg.block>=0{
+      if sk.s.Frames[sg.frame].Blocks[sg.block].Model{kind["model"]++}else{kind["nonmodel"]++}
+     }else if sg.block==-3{kind["skip"]++}
+    }
+   }
+   if kind["model"]==0||kind["nonmodel"]==0||k==2&&kind["skip"]==0{t.Fatalf("missing coverage %v",kind)}
+  })
+ }
+}
