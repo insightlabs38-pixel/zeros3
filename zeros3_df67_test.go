@@ -1,8 +1,14 @@
 package main
 
 import (
+	"crypto/sha256"
+	"encoding/binary"
+	"fmt"
+	"io"
+	"math/rand/v2"
 	"os"
 	"path/filepath"
+	"slices"
 	"testing"
 )
 
@@ -171,5 +177,160 @@ func TestDF67AdoptedSegmentSeals(t *testing.T) {
 		}
 		p1cCheck(t, s, acked)
 		p1cVerify(t, s)
+	}
+}
+
+// df67RefScan is the incumbent (DF66) segment scan loop over a valid header:
+// buffered section reads, a map of seen digests, the first invalid record
+// ending the prefix. TestDF67ScanDifferential holds scanSegmentFile to it.
+func df67RefScan(t *testing.T, path string, v2 bool) (int64, []packEntry) {
+	f, err := os.Open(path)
+	mustOK(t, err)
+	defer f.Close()
+	st, err := f.Stat()
+	mustOK(t, err)
+	size := st.Size()
+	valid := int64(packHeaderSize)
+	var entries []packEntry
+	r := newSectionReader(f, packHeaderSize, size-packHeaderSize, 1<<20)
+	payload := make([]byte, min(maxPackedChunkBytes, size))
+	seen := map[[32]byte]struct{}{}
+	rh := packRecHdr(v2)
+	var hb [packRecordHeaderSize]byte
+	for {
+		if _, err := io.ReadFull(r, hb[:rh]); err != nil {
+			break
+		}
+		e := packEntry{v2: v2}
+		if v2 {
+			e.logical, e.stored, e.codec = getU24(hb[8:11]), getU24(hb[11:14]), hb[14]
+		} else {
+			copy(e.sha[:], hb[0:32])
+			e.logical = binary.LittleEndian.Uint32(hb[32:36])
+			e.stored = binary.LittleEndian.Uint32(hb[36:40])
+			e.codec = hb[40]
+		}
+		if e.codec != packCodecRaw || e.logical != e.stored || e.logical > maxPackedChunkBytes {
+			break
+		}
+		if int64(e.stored) > size-valid-rh {
+			break
+		}
+		buf := payload[:e.stored]
+		if _, err := io.ReadFull(r, buf); err != nil {
+			break
+		}
+		sum := sha256.Sum256(buf)
+		if v2 {
+			e.sha = sum
+		}
+		if sum != e.sha {
+			break
+		}
+		var want [packRecordHeaderSize]byte
+		putPackRecordHeader(want[:], e)
+		if hb != want {
+			break
+		}
+		if _, dup := seen[e.sha]; dup {
+			break
+		}
+		seen[e.sha] = struct{}{}
+		e.off = uint64(valid) + uint64(rh)
+		entries = append(entries, e)
+		valid += rh + int64(e.stored)
+	}
+	return valid, entries
+}
+
+// df67Segment writes a segment of the given format holding records of the
+// given payload sizes (a negative size repeats the record |size| records back).
+func df67Segment(t *testing.T, dir string, v2 bool, sizes []int, rng *rand.Rand) string {
+	suffix := segFileSuffix
+	if v2 {
+		suffix = segFileSuffixV2
+	}
+	path := filepath.Join(dir, fmt.Sprintf("%016x%s", rng.Uint64()>>8, suffix))
+	b := make([]byte, packHeaderSize)
+	putPackHeaderV(b, v2)
+	var recs [][]byte
+	for _, n := range sizes {
+		var data []byte
+		if n < 0 && -n <= len(recs) {
+			data = recs[len(recs)+n]
+		} else {
+			data = make([]byte, max(n, 1))
+			for i := range data {
+				data[i] = byte(rng.Uint32())
+			}
+		}
+		recs = append(recs, data)
+		e := packEntry{sha: sha256.Sum256(data), stored: uint32(len(data)), logical: uint32(len(data)), codec: packCodecRaw, v2: v2}
+		var hdr [packRecordHeaderSize]byte
+		putPackRecordHeader(hdr[:], e)
+		b = append(append(b, hdr[:e.recHdr()]...), data...)
+	}
+	mustOK(t, os.WriteFile(path, b, 0o644))
+	return path
+}
+
+// TestDF67ScanDifferential: the block-read scan (in-place parsing, bitset
+// duplicate check) finds exactly the incumbent's valid prefix and entries on
+// segments of both formats with torn tails, flipped bytes, repeated digests,
+// oversized lengths and records straddling read windows.
+func TestDF67ScanDifferential(t *testing.T) {
+	rng := rand.New(rand.NewPCG(67, 67))
+	dir := t.TempDir()
+	trials := 400
+	if testing.Short() {
+		trials = 80
+	}
+	for trial := range trials {
+		v2 := trial%2 == 0
+		var sizes []int
+		for range 1 + rng.IntN(40) {
+			switch rng.IntN(10) {
+			case 0:
+				sizes = append(sizes, maxPackedChunkBytes-rng.IntN(64)) // straddles the 512 KiB window
+			case 1:
+				sizes = append(sizes, -1-rng.IntN(4)) // a repeated digest
+			case 2:
+				sizes = append(sizes, 20000+rng.IntN(100000))
+			default:
+				sizes = append(sizes, 1+rng.IntN(3000))
+			}
+		}
+		path := df67Segment(t, dir, v2, sizes, rng)
+		data, err := os.ReadFile(path)
+		mustOK(t, err)
+		switch rng.IntN(5) {
+		case 0: // torn tail
+			data = data[:packHeaderSize+rng.IntN(len(data)-packHeaderSize+1)]
+		case 1: // flipped byte past the header
+			i := packHeaderSize + rng.IntN(len(data)-packHeaderSize)
+			data[i] ^= byte(1 + rng.IntN(255))
+		case 2: // garbage appended
+			junk := make([]byte, rng.IntN(300))
+			for i := range junk {
+				junk[i] = byte(rng.Uint32())
+			}
+			data = append(data, junk...)
+		case 3: // a length field set huge or zeroed by a flipped high byte (format 2: stored at [11:14])
+			if v2 && len(data) > packHeaderSize+16 {
+				data[packHeaderSize+13] ^= 0x80
+			}
+		}
+		mustOK(t, os.WriteFile(path, data, 0o644))
+		sc, err := scanSegmentFile(path)
+		mustOK(t, err)
+		if sc.sealed || sc.badHdr {
+			t.Fatalf("trial %d: sealed=%v badHdr=%v", trial, sc.sealed, sc.badHdr)
+		}
+		valid, entries := df67RefScan(t, path, v2)
+		if sc.valid != valid || !slices.Equal(sc.entries, entries) || sc.size != int64(len(data)) {
+			t.Fatalf("trial %d (v2=%v, %d records, size %d): scan valid=%d entries=%d, incumbent valid=%d entries=%d",
+				trial, v2, len(sizes), len(data), sc.valid, len(sc.entries), valid, len(entries))
+		}
+		os.Remove(path)
 	}
 }

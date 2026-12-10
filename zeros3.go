@@ -14446,6 +14446,7 @@ type segMgr struct {
 	cond    *sync.Cond
 	queue   []*segReq
 	batch   []*segReq             // the leader's batch storage
+	wbuf    []byte                // the leader's write buffer while writers are queued
 	pend    map[[32]byte]struct{} // the leader's in-batch digest set
 	leading bool
 	paused  bool
@@ -14625,6 +14626,7 @@ func (m *segMgr) lead(self *segReq) (err error) {
 			m.mu.Unlock()
 			next.done <- errSegLead
 		} else {
+			m.idleBuf()
 			m.leading = false
 			m.cond.Broadcast()
 			m.mu.Unlock()
@@ -14728,17 +14730,33 @@ func (m *segMgr) abandonActive() {
 	m.nFails.Add(1)
 }
 
+// getBuf returns the leader's write buffer with room for n bytes. Batch sizes
+// vary, so a buffer that is too small is replaced by one at least twice its size.
 func (m *segMgr) getBuf(n int) []byte {
-	if v := m.bufs.Get(); v != nil {
-		if b := *(v.(*[]byte)); cap(b) >= n {
-			return b[:0]
+	b := m.wbuf
+	m.wbuf = nil
+	if b == nil {
+		if v := m.bufs.Get(); v != nil {
+			b = *(v.(*[]byte))
 		}
 	}
-	return make([]byte, 0, max(n, 64<<10))
+	if cap(b) < n {
+		b = make([]byte, 0, max(n, min(2*cap(b), 2*segMaxBatchBytes), 64<<10))
+	}
+	return b[:0]
 }
 
+// putBuf keeps the write buffer for the next leader while writers are queued;
+// idleBuf hands it to the pool (which the collector may empty) once none is.
 func (m *segMgr) putBuf(b []byte) {
 	if cap(b) <= 2*segMaxBatchBytes {
+		m.wbuf = b
+	}
+}
+
+func (m *segMgr) idleBuf() {
+	if b := m.wbuf; b != nil {
+		m.wbuf = nil
 		m.bufs.Put(&b)
 	}
 }
