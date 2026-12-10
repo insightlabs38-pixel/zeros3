@@ -1,0 +1,24 @@
+=== RUN   TestMA951ZipRetainedBudget
+    ma951_test.go:165: MA951 budget=2097152 round=0 exact=false retained=20 lower=2299488 charged=123078 reported=140174 peerp95=1022097
+    ma951_test.go:165: MA951 budget=2097152 round=0 exact=true retained=18 lower=2044448 charged=2044448 reported=2059776 peerp95=291889
+    ma951_test.go:165: MA951 budget=2097152 round=1 exact=true retained=18 lower=2044448 charged=2044448 reported=2059776 peerp95=301679
+    ma951_test.go:165: MA951 budget=2097152 round=1 exact=false retained=20 lower=2299488 charged=123078 reported=140174 peerp95=293886
+    ma951_test.go:165: MA951 budget=2097152 round=2 exact=false retained=20 lower=2299488 charged=123078 reported=140174 peerp95=518360
+    ma951_test.go:165: MA951 budget=2097152 round=2 exact=true retained=18 lower=2044448 charged=2044448 reported=2059776 peerp95=368654
+    ma951_test.go:165: MA951 budget=2097152 round=3 exact=true retained=18 lower=2044448 charged=2044448 reported=2059776 peerp95=353442
+    ma951_test.go:165: MA951 budget=2097152 round=3 exact=false retained=20 lower=2299488 charged=123078 reported=140174 peerp95=168734
+    ma951_test.go:165: MA951 budget=2097152 round=4 exact=false retained=20 lower=2299488 charged=123078 reported=140174 peerp95=324068
+    ma951_test.go:165: MA951 budget=2097152 round=4 exact=true retained=18 lower=2044448 charged=2044448 reported=2059776 peerp95=271518
+    ma951_test.go:165: MA951 budget=4194304 round=0 exact=false retained=20 lower=2299488 charged=123078 reported=140174 peerp95=433787
+    ma951_test.go:165: MA951 budget=4194304 round=0 exact=true retained=20 lower=2299488 charged=2299488 reported=2316584 peerp95=296826
+    ma951_test.go:165: MA951 budget=4194304 round=1 exact=true retained=20 lower=2299488 charged=2299488 reported=2316584 peerp95=428760
+    ma951_test.go:165: MA951 budget=4194304 round=1 exact=false retained=20 lower=2299488 charged=123078 reported=140174 peerp95=295851
+    ma951_test.go:165: MA951 budget=4194304 round=2 exact=false retained=20 lower=2299488 charged=123078 reported=140174 peerp95=234312
+    ma951_test.go:165: MA951 budget=4194304 round=2 exact=true retained=20 lower=2299488 charged=2299488 reported=2316584 peerp95=266446
+    ma951_test.go:165: MA951 budget=4194304 round=3 exact=true retained=20 lower=2299488 charged=2299488 reported=2316584 peerp95=244022
+    ma951_test.go:165: MA951 budget=4194304 round=3 exact=false retained=20 lower=2299488 charged=123078 reported=140174 peerp95=545490
+    ma951_test.go:165: MA951 budget=4194304 round=4 exact=false retained=20 lower=2299488 charged=123078 reported=140174 peerp95=300442
+    ma951_test.go:165: MA951 budget=4194304 round=4 exact=true retained=20 lower=2299488 charged=2299488 reported=2316584 peerp95=275323
+--- PASS: TestMA951ZipRetainedBudget (10.48s)
+PASS
+ok  	zeros3	10.496s
