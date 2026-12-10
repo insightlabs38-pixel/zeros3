@@ -1,0 +1,5 @@
+# MA743: Qualified checkpoint archive UUID stack scratch
+- Clean closed DF63, canonical independent archive version ID only. Keep the final string immutable and owned; the 36-byte formatting scratch need not escape. Legacy inline and equal-ID behavior stay on their original paths.
+- MA741 measured 8.9–10.0% fewer allocated bytes and 16.5–24.4% fewer objects in native checkpoint history. Roughly 48 allocated bytes and one allocation removed per canonical retained version on this toolchain, consistent across 1/3/8/20-version shapes. Replay unchanged.
+- Seven scoped race tests passed on Go 1.27 linux/amd64, including direct equal/canonical/legacy owned identities after scratch mutation, native compact+legacy fixtures, checkpoint history/tail, independent model, snapshots, consolidation, and maintenance layout. Vet/standalone build passed. Per-kind producer sums identical; source fingerprint regenerated and exact pristine patch application checked.
+- Independent patch only, no full-suite, peak RSS, wire-format change or integration claim.
