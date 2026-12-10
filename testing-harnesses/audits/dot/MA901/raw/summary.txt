@@ -1,0 +1,10 @@
+('mixed16k', 65536, 'false') reuse 9 calls 4 ratio 1.086 1.075 0.931 0.992 cpu wins 3
+('mixed16k', 524288, 'false') reuse 115 calls 4 ratio 0.966 0.952 0.817 0.94 cpu wins 5
+('mixed16k', 1409024, 'true') reuse 154 calls 2 ratio 0.93 0.925 0.809 0.916 cpu wins 6
+('mixed4k', 65536, 'false') reuse 53 calls 4 ratio 0.99 1.014 0.924 0.969 cpu wins 4
+('mixed4k', 356352, 'true') reuse 154 calls 2 ratio 0.939 0.945 0.874 0.918 cpu wins 5
+('mixed64k', 65536, 'false') reuse 0 calls 4 ratio 0.962 0.955 1.0 1.0 cpu wins 5
+('mixed64k', 524288, 'false') reuse 25 calls 4 ratio 1.024 0.977 0.816 0.981 cpu wins 3
+('mixed64k', 5636096, 'true') reuse 154 calls 2 ratio 1.026 1.037 0.794 0.917 cpu wins 2
+('plain4k', 65536, 'false') reuse 0 calls 4 ratio 1.062 1.066 1.11 1.0 cpu wins 2
+('plain4k', 106496, 'true') reuse 0 calls 2 ratio 1.083 1.051 1.0 1.001 cpu wins 3
