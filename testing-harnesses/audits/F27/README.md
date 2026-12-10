@@ -77,31 +77,26 @@ flushes, no PMU). Toolchain go1.27.5. Verdict and qualification status: see STAT
    "research" in their help text, e.g. `serve -binary-manifests`, which new stores already get by default. Writer mode
    is per process while the txn fence is per store, so a fenced store can be written in split mode.
 
-## Patches (patches/, each applies alone to 097a411a with `git apply`; source map and producer table regenerated)
-- **P1 dead code**: deletes 43 functions and 7 types (-907/+52 lines incl. the regenerated map). Producer digests
-  unchanged; only `rgProducerSource` (the whole-file digest) moves. No behavior change.
+## Patches (patches/; each applies alone to 097a411a with `git apply`, source map and producer table regenerated)
+- **P1 dead code**: deletes 43 functions and 7 types (-907/+52 incl. map). No behavior change.
 - **P2 txn-inapplicable report**: an open that asks for units on a J2 or loose store logs why and stays split.
-  Test TestF27TxnRequestOnInapplicableStoreIsReported fails on the pin, passes patched, under all four mode envs.
-- **P3 stats open-segment accounting**: read-only openers keep their own scanned open-segment bytes and records;
-  open segments leave the pack summary. Test TestF27StatsOpenSegmentReadOnlyAgreesWithOwner fails on the pin, passes patched.
-  Public JSON changes value, not shape: `pack_count` no longer counts open segments.
-- **P4 J2 sealed unknown-type group fails closed**: a group whose footer digest verifies but which holds an unknown
-  record type stops the open with `unknown-record-type` damage; a torn copy of the same group still opens. Test
-  TestF27J2SealedUnknownRecordTypeFailsClosed fails on the pin (journal 426 -> 260 bytes), passes patched. This is a
-  behavior change (refuse instead of truncate) and needs the compatibility decision the brief reserves.
-- **P5 one pack-usage builder**: `packUsagesForState` becomes `usagesFromCounts(st, usageCountsFull(st, live))`, removing
-  the second copy (-35 lines of logic). Same output by construction (open packs' counts are ignored in both); the DF49
-  incremental-vs-full check now compares two count paths through one builder. On top of P3, take P5's version of that
-  function. Pack, usage (DF49 verify on), repack and stats tests pass.
-Applied together they need the source map (`testing-harnesses/z4/c1/srcmap.py zeros3.go`) and producer table
-(`ZEROS3_PRODUCER_UPDATE=1 go test -run TestDF45ProducerIdentity`) regenerated once. Producer sums do not move in any
-of the five; only the whole-file digest does.
+- **P3 stats open-segment accounting**: read-only openers keep their own open-segment counts; open segments leave
+  the pack summary. JSON keeps its shape; `pack_count` no longer counts open segments.
+- **P4 J2 sealed unknown-type group fails closed**: a group whose footer digest verifies but holds an unknown record
+  type stops the open (`unknown-record-type`); a torn copy still opens. Refuse instead of truncate is a behavior
+  change and needs the compatibility decision the brief reserves.
+- **P5 one pack-usage builder**: `packUsagesForState` = `usagesFromCounts(st, usageCountsFull(st, live))`; same output
+  by construction. On top of P3, take P5's version of that function.
+P2, P3 and P4 each add a TestF27 test that fails on the pin and passes patched. Producer sums move in none of them, only
+the whole-file digest. Together: regenerate `testing-harnesses/z4/c1/srcmap.py zeros3.go` and
+`ZEROS3_PRODUCER_UPDATE=1 go test -run TestDF45ProducerIdentity` once.
 
 ## Qualification (raw/qual)
-validate.sh fast passed on P1, P2 and P3 each and on P1+P2+P3 together. root-qualify (full, strict) on P1+P2+P3:
-2144 pass, 259 skip, 0 test failures; it exits 1 on one unexpected skip, TestDF65Phases, because the pin's
-skip-policy.tsv has no DF65 entry (pin debt, untouched by the patches). P4 qualification: see STATE.md.
-Authority and authority-race lanes were not run.
+validate.sh fast: PASS on each of P1-P5 alone. root-qualify (full, strict) on P1-P3, P1-P4 and P1-P5: 0 test failures
+(2145 pass, 259 skip on P1-P4); each exits 1 only on the unexpected skip TestDF65Phases, because the pin's
+skip-policy.tsv has no DF65 entry (pin debt). P4 under `ZEROS3_JOURNAL_FORMAT=j2`: identical outcomes to the pin on
+181 journal, crash and recovery tests (163 pass, 10 fail, 8 skip; DF56 and DF40Seal excluded, they hang or panic
+on J2 at the pin), plus its own pass. Authority and authority-race lanes were not run.
 
 ## Reproduce
 `code/inv` (inventory: `go build`, `f27inv -dir ENGINE > inv.tsv`), `code/probe/workload.sh`, `code/lanes/run.sh`,
