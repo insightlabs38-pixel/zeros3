@@ -1,0 +1,26 @@
+=== RUN   TestMA1134VirtualOffsets
+    ma1134_test.go:77: stride=0 checked_boundaries=4096 native_ranges=49 offset_bytes=16392
+    ma1134_test.go:77: stride=8 checked_boundaries=4096 native_ranges=49 offset_bytes=2048
+    ma1134_test.go:77: stride=16 checked_boundaries=4096 native_ranges=49 offset_bytes=1024
+    ma1134_test.go:77: stride=32 checked_boundaries=4096 native_ranges=49 offset_bytes=512
+    ma1134_test.go:101: round=0 stride=0 n=256 offset_bytes=16392 cpu=10707000 alloc=3724168
+    ma1134_test.go:101: round=0 stride=8 n=256 offset_bytes=2048 cpu=6828000 alloc=3724168
+    ma1134_test.go:101: round=0 stride=16 n=256 offset_bytes=1024 cpu=7992000 alloc=3724168
+    ma1134_test.go:101: round=0 stride=32 n=256 offset_bytes=512 cpu=5352000 alloc=3724168
+    ma1134_test.go:101: round=0 stride=0 n=256 offset_bytes=16392 cpu=6040000 alloc=3724168
+    ma1134_test.go:101: round=1 stride=32 n=256 offset_bytes=512 cpu=4447000 alloc=3716784
+    ma1134_test.go:101: round=1 stride=16 n=256 offset_bytes=1024 cpu=5748000 alloc=3716784
+    ma1134_test.go:101: round=1 stride=0 n=256 offset_bytes=16392 cpu=5108000 alloc=3716784
+    ma1134_test.go:101: round=1 stride=8 n=256 offset_bytes=2048 cpu=5918000 alloc=3716784
+    ma1134_test.go:101: round=1 stride=0 n=256 offset_bytes=16392 cpu=5051000 alloc=3716784
+    ma1134_test.go:101: round=2 stride=0 n=256 offset_bytes=16392 cpu=4717000 alloc=3702328
+    ma1134_test.go:101: round=2 stride=16 n=256 offset_bytes=1024 cpu=5019000 alloc=3702328
+    ma1134_test.go:101: round=2 stride=8 n=256 offset_bytes=2048 cpu=4254000 alloc=3702328
+    ma1134_test.go:101: round=2 stride=32 n=256 offset_bytes=512 cpu=4452000 alloc=3702328
+    ma1134_test.go:101: round=2 stride=0 n=256 offset_bytes=16392 cpu=3963000 alloc=3702328
+    ma1134_test.go:132: stride=0 logical_large=4362076160
+    ma1134_test.go:132: stride=16 logical_large=4362076160
+    ma1134_test.go:132: stride=32 logical_large=4362076160
+--- PASS: TestMA1134VirtualOffsets (5.54s)
+PASS
+ok  	zeros3	5.545s

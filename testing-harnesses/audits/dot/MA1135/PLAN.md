@@ -1,0 +1,3 @@
+# MA1135: actual signed virtual-source holdout
+
+Queued, not yet a result. Compare the same virtual-source sparse variants with deterministic manifest-backed objects containing 48, 128 and 640 **irregular** refs. Reopen the real root cache between modes, retain the 48-ref dense path, check exact signed bytes and no fallback, and measure actual cached offset capacity separately from traffic. Deep Verify and race must pass. Keep full stock charging during this isolated read experiment; lower offset-table size is not equivalent to a future admission charge change.
