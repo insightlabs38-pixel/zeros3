@@ -1,0 +1,2 @@
+# MA976: reprice independent SQLite node/roster changes after the fixed buffer is removed
+Use the same actual SQLite fixture inputs as MA967 but put the 16 KiB-gated right-sized stage in every arm. Quantify how much of the remaining short-range allocation is the copied node roster, the unneeded node output rows, and prefetch of a single digest. Preserve whole checks and unrelated paths. This is an incremental native screen and not a new patch to other representation kinds. Select only variants whose incremental value survives both layouts or has a clear scale guard.

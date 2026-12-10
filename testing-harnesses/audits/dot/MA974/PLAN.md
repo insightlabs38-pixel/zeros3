@@ -1,0 +1,2 @@
+# MA974: independent signed qualifier for short SQLite stream staging
+Reproduce only the MA971 right-sized staging arm, gated to native SQLite partial requests of at most 16 KiB. Preserve the original stream on whole or wider ranges and all other representations. Use actual new SQLite fixtures with 1 KiB and 4 KiB page sizes, exact signed native full/range responses, tested late producer-error behavior before any bytes, scoped races, producer identity, and Linux builds. Keep the synchronous MA972 alternative isolated from this clean patch.
