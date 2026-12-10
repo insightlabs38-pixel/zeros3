@@ -6,6 +6,7 @@ if [ -f ma929/run.exit ] && [ "$(cat ma929/run.exit)" = 0 ];then exit 0;fi
 trap 'r=$?; echo "$r" >ma929/run.exit.tmp;mv ma929/run.exit.tmp ma929/run.exit' EXIT
 test "$(cat ma925/qualify.exit)" = 0
 test "$(git hash-object ma879/pristine/zeros3.go)" = ad9afa57e2e55ac025a9e11593dc69d628a9de5d
+printf '%s  %s\n' 891f229358f2adb18f39d9aed73d4a6de75fd14dc1c9bcbddfe8b2796f9afab3 ma849/archives/curl-8_10_1.tar.gz | sha256sum -c >ma929/raw/corpus-pin.txt
 export PATH="$d/toolchain/go/bin:$PATH" GOMAXPROCS=2 GOGC=72 GOMEMLIMIT=2400MiB GOFLAGS="-p=1 -buildvcs=false" GOTOOLCHAIN=local GOCACHE="$d/cache" TMPDIR="$PWD/ma929/tmp"
 for arm in base candidate;do
  cp ma879/pristine/{go.mod,*_test.go} ma929/"$arm"/

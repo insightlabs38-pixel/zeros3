@@ -1,0 +1,17 @@
+=== RUN   TestMA929Stack
+=== RUN   TestMA929Stack/legacy
+    ma929_test.go:129: MA929 name=legacy lane=warm-mixed refs=719 wire=105932 digest=df355607557a9c6a952e1115c9cc4560c3949c3d7a20783a93b95413b930c11e requests=64 cpu=28673 wall=21011 B=19673344 N=37950
+=== RUN   TestMA929Stack/no-index
+    ma929_test.go:129: MA929 name=no-index lane=warm-mixed refs=823 wire=123074 digest=ac9a19f8525f95ba5aaa67d7b9753ec7ae7dc8c0fe323cbc011b32b1ec76f693 requests=64 cpu=32058 wall=23282 B=19895056 N=92803
+=== RUN   TestMA929Stack/wide-release
+    ma929_test.go:129: MA929 name=wide-release lane=warm-mixed refs=12793 wire=2403907 digest=e318e5105da1d1aac6953a64d191d97d15b5e6f187448d9c7abb884190b90cbc requests=64 cpu=56442 wall=49395 B=28469504 N=1249202
+    ma929_test.go:129: MA929 name=wide-release lane=cache-fresh-body refs=12793 wire=2403907 digest=e318e5105da1d1aac6953a64d191d97d15b5e6f187448d9c7abb884190b90cbc requests=8 cpu=183482 wall=161089 B=128456224 N=516047
+=== RUN   TestMA929Stack/wide-mixed
+    ma929_test.go:129: MA929 name=wide-mixed lane=warm-mixed refs=8371 wire=1568969 digest=a814a03bf4e3b8524215d41e32dea481b7febac17fd3939d1a9fedc72131cf4d requests=64 cpu=45325 wall=37982 B=25894400 N=824572
+    ma929_test.go:129: MA929 name=wide-mixed lane=cache-fresh-body refs=8371 wire=1568969 digest=a814a03bf4e3b8524215d41e32dea481b7febac17fd3939d1a9fedc72131cf4d requests=8 cpu=122323 wall=103959 B=80074936 N=338851
+--- PASS: TestMA929Stack (1.11s)
+    --- PASS: TestMA929Stack/legacy (0.06s)
+    --- PASS: TestMA929Stack/no-index (0.06s)
+    --- PASS: TestMA929Stack/wide-release (0.59s)
+    --- PASS: TestMA929Stack/wide-mixed (0.40s)
+PASS
