@@ -1,0 +1,18 @@
+# code/pread_size.go: warm random pread on one pack (fixed ~0.47 us + ~0.05 ns/B)
+pread      64 B:    480 ns
+pread    1024 B:    557 ns
+pread    4096 B:    673 ns
+pread   16384 B:   1080 ns
+pread   65536 B:   3292 ns
+pread  262144 B:  11808 ns
+pread 1048576 B:  53742 ns
+# code/pread_scaling.go: 1 KiB random pread (+SHA-256) aggregate ns/op, 1 vs 4 threads, shared vs per-thread descriptor
+shared      w=1 367   w=4 171
+own         w=1 344   w=4 123
+shared+sha  w=1 1131  w=4 339
+own+sha     w=1 1119  w=4 324
+# raw1k run1par (DF64Read), 4 readers, 3 alternations: get/put per op vs descriptor held (upper bound for any fd-cache hit redesign)
+per-op get/put: 624 594 601 ns   held: 512 466 482 ns
+# raw pread on packFile (bypassing os.File's fdmu), raw1k, 2 alternations: casRead 3107/3047 -> 2951/3134, run1 1269/1267 -> 1212/1256, run1par 600/575 -> 593/656: no effect, reverted
+# profiles (pprof, raw1k run1, 1M reads): sha256 blockSHANI ~0.85 us/read (69%), pread ~0.33 us (26%); casRead adds open+close ~1.5 us
+# native DF57 get/4KiB handler (chunk cache off): packRunReader.read 27% of ServeHTTP CPU (SHA 20%, pread 4%); SigV4 authenticate 25%

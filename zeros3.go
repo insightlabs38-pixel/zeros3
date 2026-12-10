@@ -12406,8 +12406,10 @@ func putRunBuf(pool *sync.Pool, b []byte) {
 // between requests, so a small GET costs one pread instead of open, pread and
 // close. It is bounded (least recently used first, ZEROS3_PACK_FDS, default
 // 256, 0 disables) and reference counted: a reader holds its entry while it
-// reads a run. Only packRunReader uses it; verification and maintenance open
-// files themselves, so a pack that vanished is still found missing there.
+// reads a run. Serving reads use it (packRunReader, uncached spans, serving
+// packHandles: manifests, LIST, sync chunk and bulk fetches, multipart assembly);
+// verification and maintenance open files themselves, so a pack that vanished is
+// still found missing there.
 // Every unlink or rename of a pack or segment file evicts that path before and
 // after (packFDCache.unlinked): an idle descriptor closes at once, a busy one
 // when its reader lets go, so a retired pack's space is reclaimed and a
