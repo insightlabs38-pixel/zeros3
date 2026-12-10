@@ -1,0 +1,49 @@
+=== RUN   TestMA1113TwoStructuredKinds
+    ma1113_test.go:104: cap=4194304 r=0 m=0 pq=0 sst=0 pq_charge=0 sst_charge=0 total=3012932 cpu=85679000 ns=67479211 alloc=102825632
+    ma1113_test.go:104: cap=4194304 r=0 m=1 pq=3 sst=0 pq_charge=1533984 sst_charge=0 total=3898296 cpu=93721000 ns=80734503 alloc=115765384
+    ma1113_test.go:104: cap=4194304 r=0 m=2 pq=0 sst=1 pq_charge=0 sst_charge=21320 total=3034252 cpu=76555000 ns=63868161 alloc=105268064
+    ma1113_test.go:104: cap=4194304 r=0 m=3 pq=3 sst=1 pq_charge=1533984 sst_charge=21320 total=3919616 cpu=96590000 ns=82134090 alloc=121438888
+    ma1113_test.go:104: cap=4194304 r=0 m=0 pq=0 sst=0 pq_charge=0 sst_charge=0 total=3012932 cpu=84515000 ns=71886550 alloc=101061240
+    ma1113_test.go:104: cap=4194304 r=1 m=3 pq=3 sst=1 pq_charge=1533984 sst_charge=21320 total=3919616 cpu=93164000 ns=81279037 alloc=118432664
+    ma1113_test.go:104: cap=4194304 r=1 m=0 pq=0 sst=0 pq_charge=0 sst_charge=0 total=3012932 cpu=74673000 ns=64714390 alloc=101012224
+    ma1113_test.go:104: cap=4194304 r=1 m=2 pq=0 sst=1 pq_charge=0 sst_charge=21320 total=3034252 cpu=77747000 ns=65462992 alloc=104593976
+    ma1113_test.go:104: cap=4194304 r=1 m=0 pq=0 sst=0 pq_charge=0 sst_charge=0 total=3012932 cpu=78903000 ns=65833830 alloc=104051632
+    ma1113_test.go:104: cap=4194304 r=1 m=1 pq=3 sst=0 pq_charge=1533984 sst_charge=0 total=3898296 cpu=89436000 ns=76313909 alloc=118603184
+    ma1113_test.go:104: cap=4194304 r=2 m=0 pq=0 sst=0 pq_charge=0 sst_charge=0 total=3012932 cpu=77609000 ns=66052980 alloc=104361544
+    ma1113_test.go:104: cap=4194304 r=2 m=3 pq=3 sst=1 pq_charge=1533984 sst_charge=21320 total=3919616 cpu=93033000 ns=79966341 alloc=115157368
+    ma1113_test.go:104: cap=4194304 r=2 m=2 pq=0 sst=1 pq_charge=0 sst_charge=21320 total=3034252 cpu=76278000 ns=65823649 alloc=102192616
+    ma1113_test.go:104: cap=4194304 r=2 m=1 pq=3 sst=0 pq_charge=1533984 sst_charge=0 total=3898296 cpu=100249000 ns=83804578 alloc=117700640
+    ma1113_test.go:104: cap=4194304 r=2 m=0 pq=0 sst=0 pq_charge=0 sst_charge=0 total=3012932 cpu=82553000 ns=67258900 alloc=104021760
+    ma1113_test.go:104: cap=8388608 r=0 m=0 pq=0 sst=0 pq_charge=0 sst_charge=0 total=3012932 cpu=74377000 ns=62665040 alloc=102308952
+    ma1113_test.go:104: cap=8388608 r=0 m=1 pq=3 sst=0 pq_charge=1533984 sst_charge=0 total=4546916 cpu=77607000 ns=66943175 alloc=76441392
+    ma1113_test.go:104: cap=8388608 r=0 m=2 pq=0 sst=3 pq_charge=0 sst_charge=3668168 total=6681100 cpu=86358000 ns=72944727 alloc=67541152
+    ma1113_test.go:104: cap=8388608 r=0 m=3 pq=3 sst=3 pq_charge=1533984 sst_charge=3668168 total=8215084 cpu=51472000 ns=43312823 alloc=43500880
+    ma1113_test.go:104: cap=8388608 r=0 m=0 pq=0 sst=0 pq_charge=0 sst_charge=0 total=3012932 cpu=77140000 ns=64127271 alloc=106006992
+    ma1113_test.go:104: cap=8388608 r=1 m=3 pq=3 sst=3 pq_charge=1533984 sst_charge=3668168 total=8215084 cpu=80402000 ns=69691522 alloc=44180792
+    ma1113_test.go:104: cap=8388608 r=1 m=0 pq=0 sst=0 pq_charge=0 sst_charge=0 total=3012932 cpu=754412000 ns=644562224 alloc=101696424
+    ma1113_test.go:104: cap=8388608 r=1 m=2 pq=0 sst=3 pq_charge=0 sst_charge=3668168 total=6681100 cpu=74876000 ns=63043921 alloc=69601512
+    ma1113_test.go:104: cap=8388608 r=1 m=0 pq=0 sst=0 pq_charge=0 sst_charge=0 total=3012932 cpu=88205000 ns=77471001 alloc=103579336
+    ma1113_test.go:104: cap=8388608 r=1 m=1 pq=3 sst=0 pq_charge=1533984 sst_charge=0 total=4546916 cpu=68078000 ns=57585400 alloc=80765048
+    ma1113_test.go:104: cap=8388608 r=2 m=0 pq=0 sst=0 pq_charge=0 sst_charge=0 total=3012932 cpu=79606000 ns=67358890 alloc=103477104
+    ma1113_test.go:104: cap=8388608 r=2 m=3 pq=3 sst=3 pq_charge=1533984 sst_charge=3668168 total=8215084 cpu=49088000 ns=41583740 alloc=44811920
+    ma1113_test.go:104: cap=8388608 r=2 m=2 pq=0 sst=3 pq_charge=0 sst_charge=3668168 total=6681100 cpu=67007000 ns=58187901 alloc=68116480
+    ma1113_test.go:104: cap=8388608 r=2 m=1 pq=3 sst=0 pq_charge=1533984 sst_charge=0 total=4546916 cpu=66804000 ns=56065927 alloc=76682208
+    ma1113_test.go:104: cap=8388608 r=2 m=0 pq=0 sst=0 pq_charge=0 sst_charge=0 total=3012932 cpu=78592000 ns=66519492 alloc=103409464
+    ma1113_test.go:104: cap=12582912 r=0 m=0 pq=0 sst=0 pq_charge=0 sst_charge=0 total=3012932 cpu=90651000 ns=76886044 alloc=104063976
+    ma1113_test.go:104: cap=12582912 r=0 m=1 pq=3 sst=0 pq_charge=1533984 sst_charge=0 total=4546916 cpu=69308000 ns=57003138 alloc=76786968
+    ma1113_test.go:104: cap=12582912 r=0 m=2 pq=0 sst=3 pq_charge=0 sst_charge=3668168 total=6681100 cpu=64161000 ns=53668154 alloc=68531776
+    ma1113_test.go:104: cap=12582912 r=0 m=3 pq=3 sst=3 pq_charge=1533984 sst_charge=3668168 total=8215084 cpu=51156000 ns=41152306 alloc=41741664
+    ma1113_test.go:104: cap=12582912 r=0 m=0 pq=0 sst=0 pq_charge=0 sst_charge=0 total=3012932 cpu=76958000 ns=65271403 alloc=101823200
+    ma1113_test.go:104: cap=12582912 r=1 m=3 pq=3 sst=3 pq_charge=1533984 sst_charge=3668168 total=8215084 cpu=42744000 ns=35686153 alloc=41613232
+    ma1113_test.go:104: cap=12582912 r=1 m=0 pq=0 sst=0 pq_charge=0 sst_charge=0 total=3012932 cpu=74956000 ns=63813695 alloc=101020056
+    ma1113_test.go:104: cap=12582912 r=1 m=2 pq=0 sst=3 pq_charge=0 sst_charge=3668168 total=6681100 cpu=82296000 ns=68057898 alloc=67943160
+    ma1113_test.go:104: cap=12582912 r=1 m=0 pq=0 sst=0 pq_charge=0 sst_charge=0 total=3012932 cpu=88002000 ns=74353396 alloc=99808640
+    ma1113_test.go:104: cap=12582912 r=1 m=1 pq=3 sst=0 pq_charge=1533984 sst_charge=0 total=4546916 cpu=67413000 ns=57140249 alloc=75759600
+    ma1113_test.go:104: cap=12582912 r=2 m=0 pq=0 sst=0 pq_charge=0 sst_charge=0 total=3012932 cpu=95931000 ns=83225435 alloc=105574904
+    ma1113_test.go:104: cap=12582912 r=2 m=3 pq=3 sst=3 pq_charge=1533984 sst_charge=3668168 total=8215084 cpu=49586000 ns=41567735 alloc=42517120
+    ma1113_test.go:104: cap=12582912 r=2 m=2 pq=0 sst=3 pq_charge=0 sst_charge=3668168 total=6681100 cpu=66862000 ns=54596369 alloc=68648832
+    ma1113_test.go:104: cap=12582912 r=2 m=1 pq=3 sst=0 pq_charge=1533984 sst_charge=0 total=4546916 cpu=67476000 ns=54825655 alloc=74249768
+    ma1113_test.go:104: cap=12582912 r=2 m=0 pq=0 sst=0 pq_charge=0 sst_charge=0 total=3012932 cpu=78713000 ns=66882251 alloc=101791864
+--- PASS: TestMA1113TwoStructuredKinds (5.58s)
+PASS
+ok  	zeros3	5.596s
