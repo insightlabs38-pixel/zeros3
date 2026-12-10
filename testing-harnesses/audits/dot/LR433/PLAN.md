@@ -1,0 +1,5 @@
+# LR433: preserve the warm window set while borrowing idle capacity
+
+Keep LR432's fixed-off, fixed 1 MiB, and reset oracle controls and add a fourth phase-aware arm that does not rebuild the window cache. During a phase known to contain no eligible archive reads, borrow only the **currently unused** nominal window reserve for metadata, charging every retained decoded byte. When archive reads resume, reduce/evict the metadata budget before serving them. Assert no window growth in the borrowed phase and the combined cap after exact signed replay.
+
+This is a controlled serial oracle, not a production design: a real system would need to handle unknown phases, a changing window footprint and concurrent admissions. Compare short and long phase CPU/allocations and window work on pinned official archives. If this cannot beat the best fixed allocation while knowing the future, hold adaptive work for this footprint. If it does, account for LR431's non-monotone metadata admission before proposing general logic.

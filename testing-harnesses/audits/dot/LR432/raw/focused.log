@@ -1,0 +1,102 @@
+=== RUN   TestLR432PhaseSwitchCost
+    lr432_test.go:50: geometry gzip=curl-8.14.1.tar.gz descriptors=8
+    lr432_test.go:50: geometry gzip=nginx-1.28.0.tar.gz descriptors=2
+    lr432_test.go:77: geometry stable_route=0 descriptors=0
+    lr432_test.go:77: geometry stable_route=1 descriptors=1
+    lr432_test.go:77: geometry stable_route=2 descriptors=0
+    lr432_test.go:77: geometry stable_route=3 descriptors=0
+    lr432_test.go:77: geometry stable_route=4 descriptors=0
+    lr432_test.go:77: geometry stable_route=5 descriptors=0
+    lr432_test.go:180: span=2 phase=0 round=0 policy=0 responses=60 cpu=55618000 window_hits=0 decoded=0
+    lr432_test.go:180: span=2 phase=1 round=0 policy=0 responses=60 cpu=1185487000 window_hits=0 decoded=0
+    lr432_test.go:180: span=2 phase=2 round=0 policy=0 responses=60 cpu=46474000 window_hits=0 decoded=0
+    lr432_test.go:180: span=2 phase=3 round=0 policy=0 responses=60 cpu=909387000 window_hits=0 decoded=0
+    lr432_test.go:183: span=2 round=0 policy=0 signed=240 cpu=2198129000 alloc=2500704064 winhits=0 decoded=0
+    lr432_test.go:180: span=2 phase=0 round=0 policy=1 responses=60 cpu=49736000 window_hits=0 decoded=0
+    lr432_test.go:180: span=2 phase=1 round=0 policy=1 responses=60 cpu=1350813000 window_hits=0 decoded=327680
+    lr432_test.go:180: span=2 phase=2 round=0 policy=1 responses=60 cpu=56355000 window_hits=0 decoded=0
+    lr432_test.go:180: span=2 phase=3 round=0 policy=1 responses=60 cpu=24976000 window_hits=40 decoded=0
+    lr432_test.go:183: span=2 round=0 policy=1 signed=240 cpu=1482410000 alloc=2994584280 winhits=40 decoded=327680
+    lr432_test.go:180: span=2 phase=0 round=0 policy=2 responses=60 cpu=45203000 window_hits=0 decoded=0
+    lr432_test.go:180: span=2 phase=1 round=0 policy=2 responses=60 cpu=1102067000 window_hits=0 decoded=327680
+    lr432_test.go:180: span=2 phase=2 round=0 policy=2 responses=60 cpu=40763000 window_hits=0 decoded=0
+    lr432_test.go:180: span=2 phase=3 round=0 policy=2 responses=60 cpu=1314102000 window_hits=0 decoded=327680
+    lr432_test.go:183: span=2 round=0 policy=2 signed=240 cpu=2502733000 alloc=3737044664 winhits=0 decoded=655360
+    lr432_test.go:180: span=2 phase=0 round=1 policy=1 responses=60 cpu=56811000 window_hits=0 decoded=0
+    lr432_test.go:180: span=2 phase=1 round=1 policy=1 responses=60 cpu=1309352000 window_hits=0 decoded=327680
+    lr432_test.go:180: span=2 phase=2 round=1 policy=1 responses=60 cpu=61177000 window_hits=0 decoded=0
+    lr432_test.go:180: span=2 phase=3 round=1 policy=1 responses=60 cpu=21388000 window_hits=40 decoded=0
+    lr432_test.go:183: span=2 round=1 policy=1 signed=240 cpu=1449027000 alloc=4249682600 winhits=40 decoded=327680
+    lr432_test.go:180: span=2 phase=0 round=1 policy=2 responses=60 cpu=40795000 window_hits=0 decoded=0
+    lr432_test.go:180: span=2 phase=1 round=1 policy=2 responses=60 cpu=1154952000 window_hits=0 decoded=327680
+    lr432_test.go:180: span=2 phase=2 round=1 policy=2 responses=60 cpu=41014000 window_hits=0 decoded=0
+    lr432_test.go:180: span=2 phase=3 round=1 policy=2 responses=60 cpu=1400163000 window_hits=0 decoded=327680
+    lr432_test.go:183: span=2 round=1 policy=2 signed=240 cpu=2637523000 alloc=5042550800 winhits=0 decoded=655360
+    lr432_test.go:180: span=2 phase=0 round=1 policy=0 responses=60 cpu=51873000 window_hits=0 decoded=0
+    lr432_test.go:180: span=2 phase=1 round=1 policy=0 responses=60 cpu=1020654000 window_hits=0 decoded=0
+    lr432_test.go:180: span=2 phase=2 round=1 policy=0 responses=60 cpu=39716000 window_hits=0 decoded=0
+    lr432_test.go:180: span=2 phase=3 round=1 policy=0 responses=60 cpu=1184505000 window_hits=0 decoded=0
+    lr432_test.go:183: span=2 round=1 policy=0 signed=240 cpu=2297286000 alloc=5778602792 winhits=0 decoded=0
+    lr432_test.go:180: span=2 phase=0 round=2 policy=2 responses=60 cpu=42346000 window_hits=0 decoded=0
+    lr432_test.go:180: span=2 phase=1 round=2 policy=2 responses=60 cpu=1150388000 window_hits=0 decoded=327680
+    lr432_test.go:180: span=2 phase=2 round=2 policy=2 responses=60 cpu=39305000 window_hits=0 decoded=0
+    lr432_test.go:180: span=2 phase=3 round=2 policy=2 responses=60 cpu=1374373000 window_hits=0 decoded=327680
+    lr432_test.go:183: span=2 round=2 policy=2 signed=240 cpu=2606944000 alloc=6593890704 winhits=0 decoded=655360
+    lr432_test.go:180: span=2 phase=0 round=2 policy=0 responses=60 cpu=44114000 window_hits=0 decoded=0
+    lr432_test.go:180: span=2 phase=1 round=2 policy=0 responses=60 cpu=1032707000 window_hits=0 decoded=0
+    lr432_test.go:180: span=2 phase=2 round=2 policy=0 responses=60 cpu=44868000 window_hits=0 decoded=0
+    lr432_test.go:180: span=2 phase=3 round=2 policy=0 responses=60 cpu=1045732000 window_hits=0 decoded=0
+    lr432_test.go:183: span=2 round=2 policy=0 signed=240 cpu=2167690000 alloc=7360581224 winhits=0 decoded=0
+    lr432_test.go:180: span=2 phase=0 round=2 policy=1 responses=60 cpu=55802000 window_hits=0 decoded=0
+    lr432_test.go:180: span=2 phase=1 round=2 policy=1 responses=60 cpu=1193401000 window_hits=0 decoded=327680
+    lr432_test.go:180: span=2 phase=2 round=2 policy=1 responses=60 cpu=43808000 window_hits=0 decoded=0
+    lr432_test.go:180: span=2 phase=3 round=2 policy=1 responses=60 cpu=24315000 window_hits=40 decoded=0
+    lr432_test.go:183: span=2 round=2 policy=1 signed=240 cpu=1317520000 alloc=7881468576 winhits=40 decoded=327680
+    lr432_test.go:180: span=5 phase=0 round=0 policy=0 responses=150 cpu=135410000 window_hits=0 decoded=0
+    lr432_test.go:180: span=5 phase=1 round=0 policy=0 responses=150 cpu=2374776000 window_hits=0 decoded=0
+    lr432_test.go:180: span=5 phase=2 round=0 policy=0 responses=150 cpu=101508000 window_hits=0 decoded=0
+    lr432_test.go:180: span=5 phase=3 round=0 policy=0 responses=150 cpu=2394045000 window_hits=0 decoded=0
+    lr432_test.go:183: span=5 round=0 policy=0 signed=600 cpu=5006385000 alloc=9558178272 winhits=0 decoded=0
+    lr432_test.go:180: span=5 phase=0 round=0 policy=1 responses=150 cpu=123882000 window_hits=0 decoded=0
+    lr432_test.go:180: span=5 phase=1 round=0 policy=1 responses=150 cpu=1316597000 window_hits=60 decoded=327680
+    lr432_test.go:180: span=5 phase=2 round=0 policy=1 responses=150 cpu=125269000 window_hits=0 decoded=0
+    lr432_test.go:180: span=5 phase=3 round=0 policy=1 responses=150 cpu=62417000 window_hits=100 decoded=0
+    lr432_test.go:183: span=5 round=0 policy=1 signed=600 cpu=1628346000 alloc=10339034544 winhits=160 decoded=327680
+    lr432_test.go:180: span=5 phase=0 round=0 policy=2 responses=150 cpu=106452000 window_hits=0 decoded=0
+    lr432_test.go:180: span=5 phase=1 round=0 policy=2 responses=150 cpu=1221081000 window_hits=60 decoded=327680
+    lr432_test.go:180: span=5 phase=2 round=0 policy=2 responses=150 cpu=89480000 window_hits=0 decoded=0
+    lr432_test.go:180: span=5 phase=3 round=0 policy=2 responses=150 cpu=1232689000 window_hits=60 decoded=327680
+    lr432_test.go:183: span=5 round=0 policy=2 signed=600 cpu=2649886000 alloc=11277342824 winhits=120 decoded=655360
+    lr432_test.go:180: span=5 phase=0 round=1 policy=1 responses=150 cpu=128117000 window_hits=0 decoded=0
+    lr432_test.go:180: span=5 phase=1 round=1 policy=1 responses=150 cpu=1206051000 window_hits=60 decoded=327680
+    lr432_test.go:180: span=5 phase=2 round=1 policy=1 responses=150 cpu=143410000 window_hits=0 decoded=0
+    lr432_test.go:180: span=5 phase=3 round=1 policy=1 responses=150 cpu=67241000 window_hits=100 decoded=0
+    lr432_test.go:183: span=5 round=1 policy=1 signed=600 cpu=1545055000 alloc=12076156240 winhits=160 decoded=327680
+    lr432_test.go:180: span=5 phase=0 round=1 policy=2 responses=150 cpu=93778000 window_hits=0 decoded=0
+    lr432_test.go:180: span=5 phase=1 round=1 policy=2 responses=150 cpu=1209779000 window_hits=60 decoded=327680
+    lr432_test.go:180: span=5 phase=2 round=1 policy=2 responses=150 cpu=89715000 window_hits=0 decoded=0
+    lr432_test.go:180: span=5 phase=3 round=1 policy=2 responses=150 cpu=1392712000 window_hits=60 decoded=327680
+    lr432_test.go:183: span=5 round=1 policy=2 signed=600 cpu=2786145000 alloc=13061560864 winhits=120 decoded=655360
+    lr432_test.go:180: span=5 phase=0 round=1 policy=0 responses=150 cpu=95868000 window_hits=0 decoded=0
+    lr432_test.go:180: span=5 phase=1 round=1 policy=0 responses=150 cpu=2525918000 window_hits=0 decoded=0
+    lr432_test.go:180: span=5 phase=2 round=1 policy=0 responses=150 cpu=102729000 window_hits=0 decoded=0
+    lr432_test.go:180: span=5 phase=3 round=1 policy=0 responses=150 cpu=2557668000 window_hits=0 decoded=0
+    lr432_test.go:183: span=5 round=1 policy=0 signed=600 cpu=5283061000 alloc=14866742616 winhits=0 decoded=0
+    lr432_test.go:180: span=5 phase=0 round=2 policy=2 responses=150 cpu=89006000 window_hits=0 decoded=0
+    lr432_test.go:180: span=5 phase=1 round=2 policy=2 responses=150 cpu=1186989000 window_hits=60 decoded=327680
+    lr432_test.go:180: span=5 phase=2 round=2 policy=2 responses=150 cpu=80557000 window_hits=0 decoded=0
+    lr432_test.go:180: span=5 phase=3 round=2 policy=2 responses=150 cpu=1359266000 window_hits=60 decoded=327680
+    lr432_test.go:183: span=5 round=2 policy=2 signed=600 cpu=2715997000 alloc=15865638080 winhits=120 decoded=655360
+    lr432_test.go:180: span=5 phase=0 round=2 policy=0 responses=150 cpu=89416000 window_hits=0 decoded=0
+    lr432_test.go:180: span=5 phase=1 round=2 policy=0 responses=150 cpu=2693068000 window_hits=0 decoded=0
+    lr432_test.go:180: span=5 phase=2 round=2 policy=0 responses=150 cpu=90140000 window_hits=0 decoded=0
+    lr432_test.go:180: span=5 phase=3 round=2 policy=0 responses=150 cpu=2603024000 window_hits=0 decoded=0
+    lr432_test.go:183: span=5 round=2 policy=0 signed=600 cpu=5475870000 alloc=17723933584 winhits=0 decoded=0
+    lr432_test.go:180: span=5 phase=0 round=2 policy=1 responses=150 cpu=126119000 window_hits=0 decoded=0
+    lr432_test.go:180: span=5 phase=1 round=2 policy=1 responses=150 cpu=1185449000 window_hits=60 decoded=327680
+    lr432_test.go:180: span=5 phase=2 round=2 policy=1 responses=150 cpu=111011000 window_hits=0 decoded=0
+    lr432_test.go:180: span=5 phase=3 round=2 policy=1 responses=150 cpu=63330000 window_hits=100 decoded=0
+    lr432_test.go:183: span=5 round=2 policy=1 signed=600 cpu=1486079000 alloc=18522474952 winhits=160 decoded=327680
+--- PASS: TestLR432PhaseSwitchCost (66.95s)
+PASS
+ok  	zeros3	66.961s
