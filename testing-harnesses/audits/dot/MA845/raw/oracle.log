@@ -1,0 +1,34 @@
+=== RUN   TestMA845ExactGitRangeBaselinePricing
+=== RUN   TestMA845ExactGitRangeBaselinePricing/git-ofs
+    ma845_test.go:92: MA845 git-ofs arm=default n=96 source_logical_p50=470764 source_logical_p95=470764 observed_stored_tot=46769380 observed_chunks_tot=98497 whole_cache_hit=0 whole_cache_miss=96 whole_cache_retained=0
+    ma845_test.go:92: MA845 git-ofs arm=whole-cache n=96 source_logical_p50=0 source_logical_p95=0 observed_stored_tot=0 observed_chunks_tot=0 whole_cache_hit=96 whole_cache_miss=0 whole_cache_retained=436765
+    ma845_test.go:92: MA845 git-ofs arm=span-proof n=96 source_logical_p50=11378 source_logical_p95=29513 observed_stored_tot=1356659 observed_chunks_tot=1250 whole_cache_hit=0 whole_cache_miss=0 whole_cache_retained=0
+=== RUN   TestMA845ExactGitRangeBaselinePricing/git-ref
+    ma845_test.go:92: MA845 git-ref arm=default n=96 source_logical_p50=489005 source_logical_p95=489005 observed_stored_tot=48520516 observed_chunks_tot=98497 whole_cache_hit=0 whole_cache_miss=96 whole_cache_retained=0
+    ma845_test.go:92: MA845 git-ref arm=whole-cache n=96 source_logical_p50=0 source_logical_p95=0 observed_stored_tot=0 observed_chunks_tot=0 whole_cache_hit=96 whole_cache_miss=0 whole_cache_retained=454033
+    ma845_test.go:92: MA845 git-ref arm=span-proof n=96 source_logical_p50=8534 source_logical_p95=29513 observed_stored_tot=1230305 observed_chunks_tot=1167 whole_cache_hit=0 whole_cache_miss=0 whole_cache_retained=0
+=== RUN   TestMA845ExactGitRangeBaselinePricing/libarchive-ofs
+    ma845_test.go:92: MA845 libarchive-ofs arm=default n=96 source_logical_p50=360364 source_logical_p95=360364 observed_stored_tot=36170980 observed_chunks_tot=98497 whole_cache_hit=0 whole_cache_miss=96 whole_cache_retained=0
+    ma845_test.go:92: MA845 libarchive-ofs arm=whole-cache n=96 source_logical_p50=0 source_logical_p95=0 observed_stored_tot=0 observed_chunks_tot=0 whole_cache_hit=96 whole_cache_miss=0 whole_cache_retained=326343
+    ma845_test.go:92: MA845 libarchive-ofs arm=span-proof n=96 source_logical_p50=8444 source_logical_p95=24418 observed_stored_tot=1219754 observed_chunks_tot=1446 whole_cache_hit=0 whole_cache_miss=0 whole_cache_retained=0
+=== RUN   TestMA845ExactGitRangeBaselinePricing/libarchive-ref
+    ma845_test.go:92: MA845 libarchive-ref arm=default n=96 source_logical_p50=378670 source_logical_p95=378670 observed_stored_tot=37929928 observed_chunks_tot=98593 whole_cache_hit=0 whole_cache_miss=96 whole_cache_retained=0
+    ma845_test.go:92: MA845 libarchive-ref arm=whole-cache n=96 source_logical_p50=0 source_logical_p95=0 observed_stored_tot=0 observed_chunks_tot=0 whole_cache_hit=96 whole_cache_miss=0 whole_cache_retained=343672
+    ma845_test.go:92: MA845 libarchive-ref arm=span-proof n=96 source_logical_p50=8294 source_logical_p95=23721 observed_stored_tot=1161333 observed_chunks_tot=1331 whole_cache_hit=0 whole_cache_miss=0 whole_cache_retained=0
+=== RUN   TestMA845ExactGitRangeBaselinePricing/git-h256-ref
+    ma845_test.go:92: MA845 git-h256-ref arm=default n=96 source_logical_p50=500525 source_logical_p95=500525 observed_stored_tot=49626436 observed_chunks_tot=98497 whole_cache_hit=0 whole_cache_miss=96 whole_cache_retained=0
+    ma845_test.go:92: MA845 git-h256-ref arm=whole-cache n=96 source_logical_p50=0 source_logical_p95=0 observed_stored_tot=0 observed_chunks_tot=0 whole_cache_hit=96 whole_cache_miss=0 whole_cache_retained=465565
+    ma845_test.go:92: MA845 git-h256-ref arm=span-proof n=96 source_logical_p50=10295 source_logical_p95=29513 observed_stored_tot=1391435 observed_chunks_tot=1076 whole_cache_hit=0 whole_cache_miss=0 whole_cache_retained=0
+=== RUN   TestMA845ExactGitRangeBaselinePricing/libarchive-h256-ref
+    ma845_test.go:92: MA845 libarchive-h256-ref arm=default n=96 source_logical_p50=390214 source_logical_p95=390214 observed_stored_tot=39038152 observed_chunks_tot=98593 whole_cache_hit=0 whole_cache_miss=96 whole_cache_retained=0
+    ma845_test.go:92: MA845 libarchive-h256-ref arm=whole-cache n=96 source_logical_p50=0 source_logical_p95=0 observed_stored_tot=0 observed_chunks_tot=0 whole_cache_hit=96 whole_cache_miss=0 whole_cache_retained=355228
+    ma845_test.go:92: MA845 libarchive-h256-ref arm=span-proof n=96 source_logical_p50=6942 source_logical_p95=22767 observed_stored_tot=1038085 observed_chunks_tot=1366 whole_cache_hit=0 whole_cache_miss=0 whole_cache_retained=0
+--- PASS: TestMA845ExactGitRangeBaselinePricing (2.36s)
+    --- PASS: TestMA845ExactGitRangeBaselinePricing/git-ofs (0.32s)
+    --- PASS: TestMA845ExactGitRangeBaselinePricing/git-ref (0.33s)
+    --- PASS: TestMA845ExactGitRangeBaselinePricing/libarchive-ofs (0.28s)
+    --- PASS: TestMA845ExactGitRangeBaselinePricing/libarchive-ref (0.28s)
+    --- PASS: TestMA845ExactGitRangeBaselinePricing/git-h256-ref (0.36s)
+    --- PASS: TestMA845ExactGitRangeBaselinePricing/libarchive-h256-ref (0.79s)
+PASS
+ok  	zeros3	2.387s
