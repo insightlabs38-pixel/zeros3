@@ -1,0 +1,128 @@
+=== RUN   TestMA1026NativeTranslationTradeoff
+=== RUN   TestMA1026NativeTranslationTradeoff/jq
+    ma1026_test.go:74: MA1026 storage=jq round=0 arm=0 translated=47 frames=60 total=1716224 packs=1687552 id=24565f81790e9da6820922c48593d45c41ae1f9ca45585bd505d4543ba817c2c
+    ma1026_test.go:95: MA1026 signed=jq round=0 arm=0 size=100 p95_calls=7 p95_pack_bytes=480435 p95_time=4197538
+    ma1026_test.go:95: MA1026 signed=jq round=0 arm=0 size=4096 p95_calls=9 p95_pack_bytes=582107 p95_time=3276487
+    ma1026_test.go:95: MA1026 signed=jq round=0 arm=0 size=65536 p95_calls=12 p95_pack_bytes=642337 p95_time=5470935
+    ma1026_test.go:74: MA1026 storage=jq round=0 arm=1 translated=0 frames=60 total=2732032 packs=2703360 id=3cfb2142089cc0ed0a425f4c18b2415647be79ead8020ba1361b8783245effe6
+    ma1026_test.go:95: MA1026 signed=jq round=0 arm=1 size=100 p95_calls=1 p95_pack_bytes=60848 p95_time=832168
+    ma1026_test.go:95: MA1026 signed=jq round=0 arm=1 size=4096 p95_calls=2 p95_pack_bytes=67020 p95_time=589873
+    ma1026_test.go:95: MA1026 signed=jq round=0 arm=1 size=65536 p95_calls=6 p95_pack_bytes=152051 p95_time=1176481
+    ma1026_test.go:74: MA1026 storage=jq round=0 arm=2 translated=24 frames=60 total=1798144 packs=1769472 id=96f1276bca20964c57cc729a633cb91ce0775aaf62c9b08b7dfa4f88ed364476
+    ma1026_test.go:95: MA1026 signed=jq round=0 arm=2 size=100 p95_calls=6 p95_pack_bytes=454346 p95_time=2443023
+    ma1026_test.go:95: MA1026 signed=jq round=0 arm=2 size=4096 p95_calls=6 p95_pack_bytes=454346 p95_time=2473694
+    ma1026_test.go:95: MA1026 signed=jq round=0 arm=2 size=65536 p95_calls=12 p95_pack_bytes=510745 p95_time=5324144
+    ma1026_test.go:74: MA1026 storage=jq round=0 arm=3 translated=40 frames=60 total=1736704 packs=1708032 id=cc73c0d75578560b3fef5cec1f119101f3c7e7ae0bb3954867cc7b03b8efc4ce
+    ma1026_test.go:95: MA1026 signed=jq round=0 arm=3 size=100 p95_calls=7 p95_pack_bytes=478344 p95_time=2791550
+    ma1026_test.go:95: MA1026 signed=jq round=0 arm=3 size=4096 p95_calls=7 p95_pack_bytes=478829 p95_time=2523627
+    ma1026_test.go:95: MA1026 signed=jq round=0 arm=3 size=65536 p95_calls=12 p95_pack_bytes=510745 p95_time=4038567
+    ma1026_test.go:74: MA1026 storage=jq round=0 arm=4 translated=47 frames=60 total=1716224 packs=1687552 id=24565f81790e9da6820922c48593d45c41ae1f9ca45585bd505d4543ba817c2c
+    ma1026_test.go:95: MA1026 signed=jq round=0 arm=4 size=100 p95_calls=7 p95_pack_bytes=480435 p95_time=2647908
+    ma1026_test.go:95: MA1026 signed=jq round=0 arm=4 size=4096 p95_calls=9 p95_pack_bytes=582107 p95_time=2648538
+    ma1026_test.go:95: MA1026 signed=jq round=0 arm=4 size=65536 p95_calls=12 p95_pack_bytes=642337 p95_time=4500847
+    ma1026_test.go:74: MA1026 storage=jq round=1 arm=1 translated=0 frames=60 total=2732032 packs=2703360 id=3cfb2142089cc0ed0a425f4c18b2415647be79ead8020ba1361b8783245effe6
+    ma1026_test.go:95: MA1026 signed=jq round=1 arm=1 size=100 p95_calls=1 p95_pack_bytes=60848 p95_time=835388
+    ma1026_test.go:95: MA1026 signed=jq round=1 arm=1 size=4096 p95_calls=2 p95_pack_bytes=67020 p95_time=617270
+    ma1026_test.go:95: MA1026 signed=jq round=1 arm=1 size=65536 p95_calls=6 p95_pack_bytes=152051 p95_time=1055950
+    ma1026_test.go:74: MA1026 storage=jq round=1 arm=2 translated=24 frames=60 total=1798144 packs=1769472 id=96f1276bca20964c57cc729a633cb91ce0775aaf62c9b08b7dfa4f88ed364476
+    ma1026_test.go:95: MA1026 signed=jq round=1 arm=2 size=100 p95_calls=6 p95_pack_bytes=454346 p95_time=5042623
+    ma1026_test.go:95: MA1026 signed=jq round=1 arm=2 size=4096 p95_calls=6 p95_pack_bytes=454346 p95_time=2794978
+    ma1026_test.go:95: MA1026 signed=jq round=1 arm=2 size=65536 p95_calls=12 p95_pack_bytes=510745 p95_time=4938496
+    ma1026_test.go:74: MA1026 storage=jq round=1 arm=3 translated=40 frames=60 total=1736704 packs=1708032 id=cc73c0d75578560b3fef5cec1f119101f3c7e7ae0bb3954867cc7b03b8efc4ce
+    ma1026_test.go:95: MA1026 signed=jq round=1 arm=3 size=100 p95_calls=7 p95_pack_bytes=478344 p95_time=3208271
+    ma1026_test.go:95: MA1026 signed=jq round=1 arm=3 size=4096 p95_calls=7 p95_pack_bytes=478829 p95_time=2584341
+    ma1026_test.go:95: MA1026 signed=jq round=1 arm=3 size=65536 p95_calls=12 p95_pack_bytes=510745 p95_time=5513792
+    ma1026_test.go:74: MA1026 storage=jq round=1 arm=4 translated=47 frames=60 total=1716224 packs=1687552 id=24565f81790e9da6820922c48593d45c41ae1f9ca45585bd505d4543ba817c2c
+    ma1026_test.go:95: MA1026 signed=jq round=1 arm=4 size=100 p95_calls=7 p95_pack_bytes=480435 p95_time=2422452
+    ma1026_test.go:95: MA1026 signed=jq round=1 arm=4 size=4096 p95_calls=9 p95_pack_bytes=582107 p95_time=52722492
+    ma1026_test.go:95: MA1026 signed=jq round=1 arm=4 size=65536 p95_calls=12 p95_pack_bytes=642337 p95_time=6175649
+    ma1026_test.go:74: MA1026 storage=jq round=1 arm=0 translated=47 frames=60 total=1716224 packs=1687552 id=24565f81790e9da6820922c48593d45c41ae1f9ca45585bd505d4543ba817c2c
+    ma1026_test.go:95: MA1026 signed=jq round=1 arm=0 size=100 p95_calls=7 p95_pack_bytes=480435 p95_time=3128237
+    ma1026_test.go:95: MA1026 signed=jq round=1 arm=0 size=4096 p95_calls=9 p95_pack_bytes=582107 p95_time=2939834
+    ma1026_test.go:95: MA1026 signed=jq round=1 arm=0 size=65536 p95_calls=12 p95_pack_bytes=642337 p95_time=4805207
+    ma1026_test.go:74: MA1026 storage=jq round=2 arm=2 translated=24 frames=60 total=1798144 packs=1769472 id=96f1276bca20964c57cc729a633cb91ce0775aaf62c9b08b7dfa4f88ed364476
+    ma1026_test.go:95: MA1026 signed=jq round=2 arm=2 size=100 p95_calls=6 p95_pack_bytes=454346 p95_time=2889679
+    ma1026_test.go:95: MA1026 signed=jq round=2 arm=2 size=4096 p95_calls=6 p95_pack_bytes=454346 p95_time=3670869
+    ma1026_test.go:95: MA1026 signed=jq round=2 arm=2 size=65536 p95_calls=12 p95_pack_bytes=510745 p95_time=62320533
+    ma1026_test.go:74: MA1026 storage=jq round=2 arm=3 translated=40 frames=60 total=1736704 packs=1708032 id=cc73c0d75578560b3fef5cec1f119101f3c7e7ae0bb3954867cc7b03b8efc4ce
+    ma1026_test.go:95: MA1026 signed=jq round=2 arm=3 size=100 p95_calls=7 p95_pack_bytes=478344 p95_time=2907666
+    ma1026_test.go:95: MA1026 signed=jq round=2 arm=3 size=4096 p95_calls=7 p95_pack_bytes=478829 p95_time=2793430
+    ma1026_test.go:95: MA1026 signed=jq round=2 arm=3 size=65536 p95_calls=12 p95_pack_bytes=510745 p95_time=4819703
+    ma1026_test.go:74: MA1026 storage=jq round=2 arm=4 translated=47 frames=60 total=1716224 packs=1687552 id=24565f81790e9da6820922c48593d45c41ae1f9ca45585bd505d4543ba817c2c
+    ma1026_test.go:95: MA1026 signed=jq round=2 arm=4 size=100 p95_calls=7 p95_pack_bytes=480435 p95_time=3650964
+    ma1026_test.go:95: MA1026 signed=jq round=2 arm=4 size=4096 p95_calls=9 p95_pack_bytes=582107 p95_time=3925858
+    ma1026_test.go:95: MA1026 signed=jq round=2 arm=4 size=65536 p95_calls=12 p95_pack_bytes=642337 p95_time=5223588
+    ma1026_test.go:74: MA1026 storage=jq round=2 arm=0 translated=47 frames=60 total=1716224 packs=1687552 id=24565f81790e9da6820922c48593d45c41ae1f9ca45585bd505d4543ba817c2c
+    ma1026_test.go:95: MA1026 signed=jq round=2 arm=0 size=100 p95_calls=7 p95_pack_bytes=480435 p95_time=2921668
+    ma1026_test.go:95: MA1026 signed=jq round=2 arm=0 size=4096 p95_calls=9 p95_pack_bytes=582107 p95_time=16990079
+    ma1026_test.go:95: MA1026 signed=jq round=2 arm=0 size=65536 p95_calls=12 p95_pack_bytes=642337 p95_time=6389758
+    ma1026_test.go:74: MA1026 storage=jq round=2 arm=1 translated=0 frames=60 total=2732032 packs=2703360 id=3cfb2142089cc0ed0a425f4c18b2415647be79ead8020ba1361b8783245effe6
+    ma1026_test.go:95: MA1026 signed=jq round=2 arm=1 size=100 p95_calls=1 p95_pack_bytes=60848 p95_time=844476
+    ma1026_test.go:95: MA1026 signed=jq round=2 arm=1 size=4096 p95_calls=2 p95_pack_bytes=67020 p95_time=889909
+    ma1026_test.go:95: MA1026 signed=jq round=2 arm=1 size=65536 p95_calls=6 p95_pack_bytes=152051 p95_time=851671
+=== RUN   TestMA1026NativeTranslationTradeoff/nginx
+    ma1026_test.go:74: MA1026 storage=nginx round=0 arm=0 translated=23 frames=24 total=1617920 packs=1589248 id=b53a88ec24306a792213ff1b97c8d525d910b8473635792488d02782842e3186
+    ma1026_test.go:95: MA1026 signed=nginx round=0 arm=0 size=100 p95_calls=12 p95_pack_bytes=978858 p95_time=5184926
+    ma1026_test.go:95: MA1026 signed=nginx round=0 arm=0 size=4096 p95_calls=14 p95_pack_bytes=1130739 p95_time=3881934
+    ma1026_test.go:95: MA1026 signed=nginx round=0 arm=0 size=65536 p95_calls=16 p95_pack_bytes=1209138 p95_time=42602322
+    ma1026_test.go:74: MA1026 storage=nginx round=0 arm=1 translated=0 frames=24 total=2584576 packs=2555904 id=026595a206c5087d7df186ec9ea421787e6fe7109d53e8c5f825943523e06f89
+    ma1026_test.go:95: MA1026 signed=nginx round=0 arm=1 size=100 p95_calls=1 p95_pack_bytes=63582 p95_time=789448
+    ma1026_test.go:95: MA1026 signed=nginx round=0 arm=1 size=4096 p95_calls=2 p95_pack_bytes=121026 p95_time=546508
+    ma1026_test.go:95: MA1026 signed=nginx round=0 arm=1 size=65536 p95_calls=3 p95_pack_bytes=179908 p95_time=873990
+    ma1026_test.go:74: MA1026 storage=nginx round=0 arm=2 translated=10 frames=24 total=2080768 packs=2052096 id=2bfeb683620222b4f43f1684d90d468c7a292907fde5768347a4163b6cecffe9
+    ma1026_test.go:95: MA1026 signed=nginx round=0 arm=2 size=100 p95_calls=8 p95_pack_bytes=681184 p95_time=3100157
+    ma1026_test.go:95: MA1026 signed=nginx round=0 arm=2 size=4096 p95_calls=9 p95_pack_bytes=700079 p95_time=2963440
+    ma1026_test.go:95: MA1026 signed=nginx round=0 arm=2 size=65536 p95_calls=12 p95_pack_bytes=930808 p95_time=5135490
+    ma1026_test.go:74: MA1026 storage=nginx round=0 arm=3 translated=22 frames=24 total=1622016 packs=1593344 id=dbdc52c572781214ee886b95365005813f58a6005aca2882911c700a4aae927e
+    ma1026_test.go:95: MA1026 signed=nginx round=0 arm=3 size=100 p95_calls=12 p95_pack_bytes=978858 p95_time=3599678
+    ma1026_test.go:95: MA1026 signed=nginx round=0 arm=3 size=4096 p95_calls=14 p95_pack_bytes=1130739 p95_time=4021784
+    ma1026_test.go:95: MA1026 signed=nginx round=0 arm=3 size=65536 p95_calls=16 p95_pack_bytes=1209138 p95_time=6360404
+    ma1026_test.go:74: MA1026 storage=nginx round=0 arm=4 translated=23 frames=24 total=1617920 packs=1589248 id=b53a88ec24306a792213ff1b97c8d525d910b8473635792488d02782842e3186
+    ma1026_test.go:95: MA1026 signed=nginx round=0 arm=4 size=100 p95_calls=12 p95_pack_bytes=978858 p95_time=5276638
+    ma1026_test.go:95: MA1026 signed=nginx round=0 arm=4 size=4096 p95_calls=14 p95_pack_bytes=1130739 p95_time=4440565
+    ma1026_test.go:95: MA1026 signed=nginx round=0 arm=4 size=65536 p95_calls=16 p95_pack_bytes=1209138 p95_time=6360974
+    ma1026_test.go:74: MA1026 storage=nginx round=1 arm=1 translated=0 frames=24 total=2584576 packs=2555904 id=026595a206c5087d7df186ec9ea421787e6fe7109d53e8c5f825943523e06f89
+    ma1026_test.go:95: MA1026 signed=nginx round=1 arm=1 size=100 p95_calls=1 p95_pack_bytes=63582 p95_time=884346
+    ma1026_test.go:95: MA1026 signed=nginx round=1 arm=1 size=4096 p95_calls=2 p95_pack_bytes=121026 p95_time=597909
+    ma1026_test.go:95: MA1026 signed=nginx round=1 arm=1 size=65536 p95_calls=3 p95_pack_bytes=179908 p95_time=976800
+    ma1026_test.go:74: MA1026 storage=nginx round=1 arm=2 translated=10 frames=24 total=2080768 packs=2052096 id=2bfeb683620222b4f43f1684d90d468c7a292907fde5768347a4163b6cecffe9
+    ma1026_test.go:95: MA1026 signed=nginx round=1 arm=2 size=100 p95_calls=8 p95_pack_bytes=681184 p95_time=5104559
+    ma1026_test.go:95: MA1026 signed=nginx round=1 arm=2 size=4096 p95_calls=9 p95_pack_bytes=700079 p95_time=2687024
+    ma1026_test.go:95: MA1026 signed=nginx round=1 arm=2 size=65536 p95_calls=12 p95_pack_bytes=930808 p95_time=4906440
+    ma1026_test.go:74: MA1026 storage=nginx round=1 arm=3 translated=22 frames=24 total=1622016 packs=1593344 id=dbdc52c572781214ee886b95365005813f58a6005aca2882911c700a4aae927e
+    ma1026_test.go:95: MA1026 signed=nginx round=1 arm=3 size=100 p95_calls=12 p95_pack_bytes=978858 p95_time=4857220
+    ma1026_test.go:95: MA1026 signed=nginx round=1 arm=3 size=4096 p95_calls=14 p95_pack_bytes=1130739 p95_time=4958032
+    ma1026_test.go:95: MA1026 signed=nginx round=1 arm=3 size=65536 p95_calls=16 p95_pack_bytes=1209138 p95_time=8513113
+    ma1026_test.go:74: MA1026 storage=nginx round=1 arm=4 translated=23 frames=24 total=1617920 packs=1589248 id=b53a88ec24306a792213ff1b97c8d525d910b8473635792488d02782842e3186
+    ma1026_test.go:95: MA1026 signed=nginx round=1 arm=4 size=100 p95_calls=12 p95_pack_bytes=978858 p95_time=47850403
+    ma1026_test.go:95: MA1026 signed=nginx round=1 arm=4 size=4096 p95_calls=14 p95_pack_bytes=1130739 p95_time=5407738
+    ma1026_test.go:95: MA1026 signed=nginx round=1 arm=4 size=65536 p95_calls=16 p95_pack_bytes=1209138 p95_time=8425767
+    ma1026_test.go:74: MA1026 storage=nginx round=1 arm=0 translated=23 frames=24 total=1617920 packs=1589248 id=b53a88ec24306a792213ff1b97c8d525d910b8473635792488d02782842e3186
+    ma1026_test.go:95: MA1026 signed=nginx round=1 arm=0 size=100 p95_calls=12 p95_pack_bytes=978858 p95_time=3638236
+    ma1026_test.go:95: MA1026 signed=nginx round=1 arm=0 size=4096 p95_calls=14 p95_pack_bytes=1130739 p95_time=4818267
+    ma1026_test.go:95: MA1026 signed=nginx round=1 arm=0 size=65536 p95_calls=16 p95_pack_bytes=1209138 p95_time=6654660
+    ma1026_test.go:74: MA1026 storage=nginx round=2 arm=2 translated=10 frames=24 total=2080768 packs=2052096 id=2bfeb683620222b4f43f1684d90d468c7a292907fde5768347a4163b6cecffe9
+    ma1026_test.go:95: MA1026 signed=nginx round=2 arm=2 size=100 p95_calls=8 p95_pack_bytes=681184 p95_time=18031118
+    ma1026_test.go:95: MA1026 signed=nginx round=2 arm=2 size=4096 p95_calls=9 p95_pack_bytes=700079 p95_time=34234365
+    ma1026_test.go:95: MA1026 signed=nginx round=2 arm=2 size=65536 p95_calls=12 p95_pack_bytes=930808 p95_time=4831677
+    ma1026_test.go:74: MA1026 storage=nginx round=2 arm=3 translated=22 frames=24 total=1622016 packs=1593344 id=dbdc52c572781214ee886b95365005813f58a6005aca2882911c700a4aae927e
+    ma1026_test.go:95: MA1026 signed=nginx round=2 arm=3 size=100 p95_calls=12 p95_pack_bytes=978858 p95_time=3719804
+    ma1026_test.go:95: MA1026 signed=nginx round=2 arm=3 size=4096 p95_calls=14 p95_pack_bytes=1130739 p95_time=4547129
+    ma1026_test.go:95: MA1026 signed=nginx round=2 arm=3 size=65536 p95_calls=16 p95_pack_bytes=1209138 p95_time=6074722
+    ma1026_test.go:74: MA1026 storage=nginx round=2 arm=4 translated=23 frames=24 total=1617920 packs=1589248 id=b53a88ec24306a792213ff1b97c8d525d910b8473635792488d02782842e3186
+    ma1026_test.go:95: MA1026 signed=nginx round=2 arm=4 size=100 p95_calls=12 p95_pack_bytes=978858 p95_time=3676423
+    ma1026_test.go:95: MA1026 signed=nginx round=2 arm=4 size=4096 p95_calls=14 p95_pack_bytes=1130739 p95_time=4585621
+    ma1026_test.go:95: MA1026 signed=nginx round=2 arm=4 size=65536 p95_calls=16 p95_pack_bytes=1209138 p95_time=36885295
+    ma1026_test.go:74: MA1026 storage=nginx round=2 arm=0 translated=23 frames=24 total=1617920 packs=1589248 id=b53a88ec24306a792213ff1b97c8d525d910b8473635792488d02782842e3186
+    ma1026_test.go:95: MA1026 signed=nginx round=2 arm=0 size=100 p95_calls=12 p95_pack_bytes=978858 p95_time=3819719
+    ma1026_test.go:95: MA1026 signed=nginx round=2 arm=0 size=4096 p95_calls=14 p95_pack_bytes=1130739 p95_time=5780169
+    ma1026_test.go:95: MA1026 signed=nginx round=2 arm=0 size=65536 p95_calls=16 p95_pack_bytes=1209138 p95_time=5622277
+    ma1026_test.go:74: MA1026 storage=nginx round=2 arm=1 translated=0 frames=24 total=2584576 packs=2555904 id=026595a206c5087d7df186ec9ea421787e6fe7109d53e8c5f825943523e06f89
+    ma1026_test.go:95: MA1026 signed=nginx round=2 arm=1 size=100 p95_calls=1 p95_pack_bytes=63582 p95_time=1059335
+    ma1026_test.go:95: MA1026 signed=nginx round=2 arm=1 size=4096 p95_calls=2 p95_pack_bytes=121026 p95_time=1040172
+    ma1026_test.go:95: MA1026 signed=nginx round=2 arm=1 size=65536 p95_calls=3 p95_pack_bytes=179908 p95_time=1485769
+--- PASS: TestMA1026NativeTranslationTradeoff (28.25s)
+    --- PASS: TestMA1026NativeTranslationTradeoff/jq (13.83s)
+    --- PASS: TestMA1026NativeTranslationTradeoff/nginx (14.41s)
+PASS
+ok  	zeros3	28.255s
