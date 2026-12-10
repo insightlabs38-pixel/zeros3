@@ -1,0 +1,10 @@
+=== RUN   TestLR414Footprint
+    lr414_test.go:172: file=ma863/data/wide_plain.parquet segs=3458 spill=0 wire=161981 base=1470376 projected=474640 projected_heap=460565 row=88
+    lr414_test.go:172: file=ma863/data/wide_snappy.parquet segs=3458 spill=0 wire=161980 base=1470376 projected=474640 projected_heap=460563 row=88
+    lr414_test.go:172: file=ma863/data/pa_rg500.parquet segs=92 spill=0 wire=8870 base=46408 projected=20080 projected_heap=18939 row=88
+    lr414_test.go:172: file=ma863/source/testdata/p7/pa_brotli_q6.parquet segs=47 spill=0 wire=5431 base=26928 projected=13560 projected_heap=0 row=88
+    lr414_test.go:172: file=ma1089/fixtures/wide-v2-snappy.parquet segs=110 spill=0 wire=11243 base=57840 projected=26328 projected_heap=24627 row=88
+    lr414_test.go:172: file=ma1095/fixture/v2-brotli.parquet segs=50 spill=0 wire=7102 base=29800 projected=15568 projected_heap=0 row=88
+--- PASS: TestLR414Footprint (1.29s)
+PASS
+ok  	zeros3	1.302s
