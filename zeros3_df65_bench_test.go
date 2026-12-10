@@ -9,8 +9,10 @@ package main
 import (
 	"crypto/sha256"
 	"encoding/binary"
+	"errors"
 	"fmt"
 	"os"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"sync/atomic"
@@ -215,4 +217,51 @@ func BenchmarkDF65Large(b *testing.B) {
 			b.ReportMetric(float64(nw)/float64(b.N), "writes/op")
 		})
 	}
+}
+
+// df65FailReader serves data and then fails.
+type df65FailReader struct {
+	data []byte
+	frag int
+}
+
+func (r *df65FailReader) Read(p []byte) (int, error) {
+	if len(r.data) == 0 {
+		return 0, errors.New("df65: body interrupted")
+	}
+	n := copy(p[:min(len(p), r.frag)], r.data)
+	r.data = r.data[n:]
+	return n, nil
+}
+
+// BenchmarkDF65Abort: a 200 MiB upload whose body fails after 190 MiB (two
+// full packs finishing in the background, a third being staged). Charged: the
+// whole failed request, and the bytes left in packs/ afterwards.
+func BenchmarkDF65Abort(b *testing.B) {
+	const size, fail = 200 << 20, 190 << 20
+	store, err := OpenStore(b.TempDir())
+	if err != nil {
+		b.Fatal(err)
+	}
+	defer store.Close()
+	body := df57Body(0x65ab, size)
+	b.ReportAllocs()
+	b.ResetTimer()
+	var cpu int64
+	for i := range b.N {
+		b.StopTimer()
+		for off := 0; off+8 <= fail; off += 512 {
+			body[off] ^= byte(i + 1)
+		}
+		b.StartTimer()
+		c0 := df59CPU()
+		if _, err := store.ingestStream(&df65FailReader{data: body[:fail], frag: 64 << 10}, true, ingestOptions{size: size}); err == nil {
+			b.Fatal("the interrupted body was accepted")
+		}
+		cpu += df59CPU() - c0
+	}
+	b.StopTimer()
+	packs, _ := filepath.Glob(filepath.Join(store.root, "packs", "*.pack"))
+	b.ReportMetric(float64(cpu)/float64(b.N), "cpu-ns/op")
+	b.ReportMetric(float64(len(packs))/float64(b.N), "packs/op")
 }
