@@ -1,0 +1,266 @@
+=== RUN   TestMA1003GhostTrace
+    ma1003_test.go:65: MA1003 ghost=fits round=0 arm=0 B=404160 wall=453773 bypass=1777
+    ma1003_test.go:65: MA1003 ghost=fits round=0 arm=1 B=404160 wall=243447 bypass=1777
+    ma1003_test.go:65: MA1003 ghost=fits round=0 arm=8 B=404160 wall=192289 bypass=1777
+    ma1003_test.go:65: MA1003 ghost=fits round=1 arm=1 B=404160 wall=201723 bypass=1777
+    ma1003_test.go:65: MA1003 ghost=fits round=1 arm=8 B=404160 wall=213862 bypass=1777
+    ma1003_test.go:65: MA1003 ghost=fits round=1 arm=0 B=404160 wall=188854 bypass=1777
+    ma1003_test.go:65: MA1003 ghost=fits round=2 arm=8 B=404160 wall=203006 bypass=1777
+    ma1003_test.go:65: MA1003 ghost=fits round=2 arm=0 B=404160 wall=184127 bypass=1777
+    ma1003_test.go:65: MA1003 ghost=fits round=2 arm=1 B=404160 wall=244368 bypass=1777
+    ma1003_test.go:65: MA1003 ghost=fits round=3 arm=0 B=404160 wall=183125 bypass=1777
+    ma1003_test.go:65: MA1003 ghost=fits round=3 arm=1 B=404160 wall=188654 bypass=1777
+    ma1003_test.go:65: MA1003 ghost=fits round=3 arm=8 B=404160 wall=185579 bypass=1777
+    ma1003_test.go:65: MA1003 ghost=fits round=4 arm=1 B=404160 wall=294854 bypass=1777
+    ma1003_test.go:65: MA1003 ghost=fits round=4 arm=8 B=404160 wall=182584 bypass=1777
+    ma1003_test.go:65: MA1003 ghost=fits round=4 arm=0 B=404160 wall=175874 bypass=1777
+    ma1003_test.go:65: MA1003 ghost=fits round=5 arm=8 B=409736 wall=217397 bypass=1777
+    ma1003_test.go:65: MA1003 ghost=fits round=5 arm=0 B=404160 wall=241222 bypass=1777
+    ma1003_test.go:65: MA1003 ghost=fits round=5 arm=1 B=404160 wall=242945 bypass=1777
+    ma1003_test.go:65: MA1003 ghost=rollover round=0 arm=0 B=98393408 wall=125265614 bypass=479347
+    ma1003_test.go:65: MA1003 ghost=rollover round=0 arm=1 B=23403344 wall=95693401 bypass=479347
+    ma1003_test.go:65: MA1003 ghost=rollover round=0 arm=8 B=98278528 wall=128961042 bypass=479347
+    ma1003_test.go:65: MA1003 ghost=rollover round=1 arm=1 B=23747968 wall=143643127 bypass=479347
+    ma1003_test.go:65: MA1003 ghost=rollover round=1 arm=8 B=98163648 wall=121212446 bypass=479347
+    ma1003_test.go:65: MA1003 ghost=rollover round=1 arm=0 B=98048768 wall=691256431 bypass=479347
+    ma1003_test.go:65: MA1003 ghost=rollover round=2 arm=8 B=98278528 wall=185392022 bypass=479347
+    ma1003_test.go:65: MA1003 ghost=rollover round=2 arm=0 B=97933888 wall=123758994 bypass=479347
+    ma1003_test.go:65: MA1003 ghost=rollover round=2 arm=1 B=23173696 wall=99163861 bypass=479347
+    ma1003_test.go:65: MA1003 ghost=rollover round=3 arm=0 B=98393408 wall=143218702 bypass=479347
+    ma1003_test.go:65: MA1003 ghost=rollover round=3 arm=1 B=23173696 wall=121006665 bypass=479347
+    ma1003_test.go:65: MA1003 ghost=rollover round=3 arm=8 B=98278528 wall=173809700 bypass=479347
+    ma1003_test.go:65: MA1003 ghost=rollover round=4 arm=1 B=23403456 wall=135592148 bypass=479347
+    ma1003_test.go:65: MA1003 ghost=rollover round=4 arm=8 B=98278528 wall=158991136 bypass=479347
+    ma1003_test.go:65: MA1003 ghost=rollover round=4 arm=0 B=98048768 wall=211753867 bypass=479347
+    ma1003_test.go:65: MA1003 ghost=rollover round=5 arm=8 B=98163648 wall=109167617 bypass=479347
+    ma1003_test.go:65: MA1003 ghost=rollover round=5 arm=0 B=98048768 wall=121581039 bypass=479347
+    ma1003_test.go:65: MA1003 ghost=rollover round=5 arm=1 B=23518336 wall=90780121 bypass=479347
+--- PASS: TestMA1003GhostTrace (3.16s)
+=== RUN   TestMA1003Windows
+    ma1003_test.go:172: MA1003 signed=link-linux budget=262144 lane=0 round=0 arm=0 B=28474864 wall=51760803 hits=0 misses=68 joins=0 bypass=4 dec=1114112 resident=0
+    ma1003_test.go:172: MA1003 signed=link-linux budget=262144 lane=1 round=0 arm=0 B=31872112 wall=59557926 hits=0 misses=43 joins=0 bypass=41 dec=704512 resident=0
+    ma1003_test.go:172: MA1003 signed=link-linux budget=8388608 lane=0 round=0 arm=0 B=21711040 wall=18905425 hits=64 misses=4 joins=0 bypass=4 dec=65536 resident=65536
+    ma1003_test.go:172: MA1003 signed=link-linux budget=8388608 lane=1 round=0 arm=0 B=28615056 wall=51376769 hits=11 misses=32 joins=0 bypass=41 dec=524288 resident=524288
+    ma1003_test.go:172: MA1003 signed=link-linux budget=262144 lane=0 round=0 arm=1 B=28240600 wall=53166397 hits=0 misses=68 joins=0 bypass=4 dec=1114112 resident=0
+    ma1003_test.go:172: MA1003 signed=link-linux budget=262144 lane=1 round=0 arm=1 B=29736096 wall=60198112 hits=0 misses=43 joins=0 bypass=41 dec=704512 resident=0
+    ma1003_test.go:172: MA1003 signed=link-linux budget=8388608 lane=0 round=0 arm=1 B=21710720 wall=35165227 hits=64 misses=4 joins=0 bypass=4 dec=65536 resident=65536
+    ma1003_test.go:172: MA1003 signed=link-linux budget=8388608 lane=1 round=0 arm=1 B=28622528 wall=52923902 hits=11 misses=32 joins=0 bypass=41 dec=524288 resident=524288
+    ma1003_test.go:172: MA1003 signed=link-linux budget=262144 lane=0 round=0 arm=2 B=28239000 wall=55839582 hits=0 misses=68 joins=0 bypass=4 dec=1114112 resident=0
+    ma1003_test.go:172: MA1003 signed=link-linux budget=262144 lane=1 round=0 arm=2 B=29736128 wall=60747485 hits=0 misses=43 joins=0 bypass=41 dec=704512 resident=0
+    ma1003_test.go:172: MA1003 signed=link-linux budget=8388608 lane=0 round=0 arm=2 B=21710896 wall=20152341 hits=64 misses=4 joins=0 bypass=4 dec=65536 resident=65536
+    ma1003_test.go:172: MA1003 signed=link-linux budget=8388608 lane=1 round=0 arm=2 B=28652816 wall=50311808 hits=11 misses=32 joins=0 bypass=41 dec=524288 resident=524288
+    ma1003_test.go:172: MA1003 signed=link-linux budget=262144 lane=0 round=0 arm=3 B=28238344 wall=46656511 hits=0 misses=68 joins=0 bypass=4 dec=1114112 resident=0
+    ma1003_test.go:172: MA1003 signed=link-linux budget=262144 lane=1 round=0 arm=3 B=29734352 wall=76600138 hits=0 misses=43 joins=0 bypass=41 dec=704512 resident=0
+    ma1003_test.go:172: MA1003 signed=link-linux budget=8388608 lane=0 round=0 arm=3 B=21714944 wall=26372993 hits=64 misses=4 joins=0 bypass=4 dec=65536 resident=65536
+    ma1003_test.go:172: MA1003 signed=link-linux budget=8388608 lane=1 round=0 arm=3 B=28619808 wall=70614871 hits=11 misses=32 joins=0 bypass=41 dec=524288 resident=524288
+    ma1003_test.go:172: MA1003 signed=link-linux budget=262144 lane=0 round=0 arm=4 B=27034504 wall=75306837 hits=0 misses=0 joins=0 bypass=0 dec=0 resident=0
+    ma1003_test.go:172: MA1003 signed=link-linux budget=262144 lane=1 round=0 arm=4 B=28081304 wall=73034640 hits=0 misses=0 joins=0 bypass=0 dec=0 resident=0
+    ma1003_test.go:172: MA1003 signed=link-linux budget=8388608 lane=0 round=0 arm=4 B=21711152 wall=41375312 hits=64 misses=4 joins=0 bypass=4 dec=65536 resident=65536
+    ma1003_test.go:172: MA1003 signed=link-linux budget=8388608 lane=1 round=0 arm=4 B=28617216 wall=60147978 hits=11 misses=32 joins=0 bypass=41 dec=524288 resident=524288
+    ma1003_test.go:172: MA1003 signed=link-linux budget=262144 lane=0 round=0 arm=7 B=27032568 wall=65048990 hits=0 misses=0 joins=0 bypass=0 dec=0 resident=0
+    ma1003_test.go:172: MA1003 signed=link-linux budget=262144 lane=1 round=0 arm=7 B=28112800 wall=64710100 hits=0 misses=0 joins=0 bypass=0 dec=0 resident=0
+    ma1003_test.go:172: MA1003 signed=link-linux budget=8388608 lane=0 round=0 arm=7 B=21712320 wall=33336992 hits=64 misses=4 joins=0 bypass=4 dec=65536 resident=65536
+    ma1003_test.go:172: MA1003 signed=link-linux budget=8388608 lane=1 round=0 arm=7 B=28619904 wall=76604084 hits=11 misses=32 joins=0 bypass=41 dec=524288 resident=524288
+    ma1003_test.go:172: MA1003 signed=link-linux budget=262144 lane=0 round=0 arm=8 B=28238168 wall=64596649 hits=0 misses=68 joins=0 bypass=4 dec=1114112 resident=0
+    ma1003_test.go:172: MA1003 signed=link-linux budget=262144 lane=1 round=0 arm=8 B=29737712 wall=77485700 hits=0 misses=43 joins=0 bypass=41 dec=704512 resident=0
+    ma1003_test.go:172: MA1003 signed=link-linux budget=8388608 lane=0 round=0 arm=8 B=21711280 wall=32498204 hits=64 misses=4 joins=0 bypass=4 dec=65536 resident=65536
+    ma1003_test.go:172: MA1003 signed=link-linux budget=8388608 lane=1 round=0 arm=8 B=28622624 wall=68919095 hits=11 misses=32 joins=0 bypass=41 dec=524288 resident=524288
+    ma1003_test.go:172: MA1003 signed=link-linux budget=262144 lane=0 round=1 arm=1 B=28238120 wall=62876547 hits=0 misses=68 joins=0 bypass=4 dec=1114112 resident=0
+    ma1003_test.go:172: MA1003 signed=link-linux budget=262144 lane=1 round=1 arm=1 B=29739984 wall=84975015 hits=0 misses=43 joins=0 bypass=41 dec=704512 resident=0
+    ma1003_test.go:172: MA1003 signed=link-linux budget=8388608 lane=0 round=1 arm=1 B=21742960 wall=30695329 hits=64 misses=4 joins=0 bypass=4 dec=65536 resident=65536
+    ma1003_test.go:172: MA1003 signed=link-linux budget=8388608 lane=1 round=1 arm=1 B=28617216 wall=948925557 hits=11 misses=32 joins=0 bypass=41 dec=524288 resident=524288
+    ma1003_test.go:172: MA1003 signed=link-linux budget=262144 lane=0 round=1 arm=2 B=28235944 wall=83090005 hits=0 misses=68 joins=0 bypass=4 dec=1114112 resident=0
+    ma1003_test.go:172: MA1003 signed=link-linux budget=262144 lane=1 round=1 arm=2 B=29739200 wall=91692864 hits=0 misses=43 joins=0 bypass=41 dec=704512 resident=0
+    ma1003_test.go:172: MA1003 signed=link-linux budget=8388608 lane=0 round=1 arm=2 B=21714432 wall=45227500 hits=64 misses=4 joins=0 bypass=4 dec=65536 resident=65536
+    ma1003_test.go:172: MA1003 signed=link-linux budget=8388608 lane=1 round=1 arm=2 B=28617392 wall=75580981 hits=11 misses=32 joins=0 bypass=41 dec=524288 resident=524288
+    ma1003_test.go:172: MA1003 signed=link-linux budget=262144 lane=0 round=1 arm=3 B=28235992 wall=68612889 hits=0 misses=68 joins=0 bypass=4 dec=1114112 resident=0
+    ma1003_test.go:172: MA1003 signed=link-linux budget=262144 lane=1 round=1 arm=3 B=29735680 wall=87179486 hits=0 misses=43 joins=0 bypass=41 dec=704512 resident=0
+    ma1003_test.go:172: MA1003 signed=link-linux budget=8388608 lane=0 round=1 arm=3 B=21714432 wall=41948548 hits=64 misses=4 joins=0 bypass=4 dec=65536 resident=65536
+    ma1003_test.go:172: MA1003 signed=link-linux budget=8388608 lane=1 round=1 arm=3 B=28685008 wall=81734942 hits=11 misses=32 joins=0 bypass=41 dec=524288 resident=524288
+    ma1003_test.go:172: MA1003 signed=link-linux budget=262144 lane=0 round=1 arm=4 B=27034488 wall=82789427 hits=0 misses=0 joins=0 bypass=0 dec=0 resident=0
+    ma1003_test.go:172: MA1003 signed=link-linux budget=262144 lane=1 round=1 arm=4 B=28043040 wall=70490935 hits=0 misses=0 joins=0 bypass=0 dec=0 resident=0
+    ma1003_test.go:172: MA1003 signed=link-linux budget=8388608 lane=0 round=1 arm=4 B=21712352 wall=24272738 hits=64 misses=4 joins=0 bypass=4 dec=65536 resident=65536
+    ma1003_test.go:172: MA1003 signed=link-linux budget=8388608 lane=1 round=1 arm=4 B=28621384 wall=89785450 hits=11 misses=32 joins=0 bypass=41 dec=524288 resident=524288
+    ma1003_test.go:172: MA1003 signed=link-linux budget=262144 lane=0 round=1 arm=7 B=27100824 wall=67955637 hits=0 misses=0 joins=0 bypass=0 dec=0 resident=0
+    ma1003_test.go:172: MA1003 signed=link-linux budget=262144 lane=1 round=1 arm=7 B=28076080 wall=83206965 hits=0 misses=0 joins=0 bypass=0 dec=0 resident=0
+    ma1003_test.go:172: MA1003 signed=link-linux budget=8388608 lane=0 round=1 arm=7 B=21712352 wall=34954800 hits=64 misses=4 joins=0 bypass=4 dec=65536 resident=65536
+    ma1003_test.go:172: MA1003 signed=link-linux budget=8388608 lane=1 round=1 arm=7 B=28617184 wall=75360553 hits=11 misses=32 joins=0 bypass=41 dec=524288 resident=524288
+    ma1003_test.go:172: MA1003 signed=link-linux budget=262144 lane=0 round=1 arm=8 B=28238168 wall=63363719 hits=0 misses=68 joins=0 bypass=4 dec=1114112 resident=0
+    ma1003_test.go:172: MA1003 signed=link-linux budget=262144 lane=1 round=1 arm=8 B=29737664 wall=81474094 hits=0 misses=43 joins=0 bypass=41 dec=704512 resident=0
+    ma1003_test.go:172: MA1003 signed=link-linux budget=8388608 lane=0 round=1 arm=8 B=21710112 wall=35239223 hits=64 misses=4 joins=0 bypass=4 dec=65536 resident=65536
+    ma1003_test.go:172: MA1003 signed=link-linux budget=8388608 lane=1 round=1 arm=8 B=28623520 wall=74297290 hits=11 misses=32 joins=0 bypass=41 dec=524288 resident=524288
+    ma1003_test.go:172: MA1003 signed=link-linux budget=262144 lane=0 round=1 arm=0 B=28238328 wall=64140092 hits=0 misses=68 joins=0 bypass=4 dec=1114112 resident=0
+    ma1003_test.go:172: MA1003 signed=link-linux budget=262144 lane=1 round=1 arm=0 B=29735744 wall=71202115 hits=0 misses=43 joins=0 bypass=41 dec=704512 resident=0
+    ma1003_test.go:172: MA1003 signed=link-linux budget=8388608 lane=0 round=1 arm=0 B=21710208 wall=25972599 hits=64 misses=4 joins=0 bypass=4 dec=65536 resident=65536
+    ma1003_test.go:172: MA1003 signed=link-linux budget=8388608 lane=1 round=1 arm=0 B=28617168 wall=72815586 hits=11 misses=32 joins=0 bypass=41 dec=524288 resident=524288
+    ma1003_test.go:172: MA1003 signed=link-linux budget=262144 lane=0 round=2 arm=2 B=28238088 wall=68477717 hits=0 misses=68 joins=0 bypass=4 dec=1114112 resident=0
+    ma1003_test.go:172: MA1003 signed=link-linux budget=262144 lane=1 round=2 arm=2 B=29733472 wall=72356565 hits=0 misses=43 joins=0 bypass=41 dec=704512 resident=0
+    ma1003_test.go:172: MA1003 signed=link-linux budget=8388608 lane=0 round=2 arm=2 B=21714200 wall=37458971 hits=64 misses=4 joins=0 bypass=4 dec=65536 resident=65536
+    ma1003_test.go:172: MA1003 signed=link-linux budget=8388608 lane=1 round=2 arm=2 B=28619328 wall=710073333 hits=11 misses=32 joins=0 bypass=41 dec=524288 resident=524288
+    ma1003_test.go:172: MA1003 signed=link-linux budget=262144 lane=0 round=2 arm=3 B=28233976 wall=63984778 hits=0 misses=68 joins=0 bypass=4 dec=1114112 resident=0
+    ma1003_test.go:172: MA1003 signed=link-linux budget=262144 lane=1 round=2 arm=3 B=29735840 wall=79775620 hits=0 misses=43 joins=0 bypass=41 dec=704512 resident=0
+    ma1003_test.go:172: MA1003 signed=link-linux budget=8388608 lane=0 round=2 arm=3 B=21713328 wall=38383091 hits=64 misses=4 joins=0 bypass=4 dec=65536 resident=65536
+    ma1003_test.go:172: MA1003 signed=link-linux budget=8388608 lane=1 round=2 arm=3 B=28617200 wall=66503612 hits=11 misses=32 joins=0 bypass=41 dec=524288 resident=524288
+    ma1003_test.go:172: MA1003 signed=link-linux budget=262144 lane=0 round=2 arm=4 B=27043432 wall=63631676 hits=0 misses=0 joins=0 bypass=0 dec=0 resident=0
+    ma1003_test.go:172: MA1003 signed=link-linux budget=262144 lane=1 round=2 arm=4 B=28081688 wall=62095515 hits=0 misses=0 joins=0 bypass=0 dec=0 resident=0
+    ma1003_test.go:172: MA1003 signed=link-linux budget=8388608 lane=0 round=2 arm=4 B=21716104 wall=27543286 hits=64 misses=4 joins=0 bypass=4 dec=65536 resident=65536
+    ma1003_test.go:172: MA1003 signed=link-linux budget=8388608 lane=1 round=2 arm=4 B=28620048 wall=75988881 hits=11 misses=32 joins=0 bypass=41 dec=524288 resident=524288
+    ma1003_test.go:172: MA1003 signed=link-linux budget=262144 lane=0 round=2 arm=7 B=27036984 wall=59633822 hits=0 misses=0 joins=0 bypass=0 dec=0 resident=0
+    ma1003_test.go:172: MA1003 signed=link-linux budget=262144 lane=1 round=2 arm=7 B=28075888 wall=55365368 hits=0 misses=0 joins=0 bypass=0 dec=0 resident=0
+    ma1003_test.go:172: MA1003 signed=link-linux budget=8388608 lane=0 round=2 arm=7 B=21710400 wall=28698278 hits=64 misses=4 joins=0 bypass=4 dec=65536 resident=65536
+    ma1003_test.go:172: MA1003 signed=link-linux budget=8388608 lane=1 round=2 arm=7 B=28684880 wall=52912954 hits=11 misses=32 joins=0 bypass=41 dec=524288 resident=524288
+    ma1003_test.go:172: MA1003 signed=link-linux budget=262144 lane=0 round=2 arm=8 B=28240264 wall=43052273 hits=0 misses=68 joins=0 bypass=4 dec=1114112 resident=0
+    ma1003_test.go:172: MA1003 signed=link-linux budget=262144 lane=1 round=2 arm=8 B=29766640 wall=47921707 hits=0 misses=43 joins=0 bypass=41 dec=704512 resident=0
+    ma1003_test.go:172: MA1003 signed=link-linux budget=8388608 lane=0 round=2 arm=8 B=21712336 wall=19106742 hits=64 misses=4 joins=0 bypass=4 dec=65536 resident=65536
+    ma1003_test.go:172: MA1003 signed=link-linux budget=8388608 lane=1 round=2 arm=8 B=28621552 wall=46412516 hits=11 misses=32 joins=0 bypass=41 dec=524288 resident=524288
+    ma1003_test.go:172: MA1003 signed=link-linux budget=262144 lane=0 round=2 arm=0 B=28240328 wall=42982013 hits=0 misses=68 joins=0 bypass=4 dec=1114112 resident=0
+    ma1003_test.go:172: MA1003 signed=link-linux budget=262144 lane=1 round=2 arm=0 B=29735648 wall=49633481 hits=0 misses=43 joins=0 bypass=41 dec=704512 resident=0
+    ma1003_test.go:172: MA1003 signed=link-linux budget=8388608 lane=0 round=2 arm=0 B=21714272 wall=19899926 hits=64 misses=4 joins=0 bypass=4 dec=65536 resident=65536
+    ma1003_test.go:172: MA1003 signed=link-linux budget=8388608 lane=1 round=2 arm=0 B=28617184 wall=48152609 hits=11 misses=32 joins=0 bypass=41 dec=524288 resident=524288
+    ma1003_test.go:172: MA1003 signed=link-linux budget=262144 lane=0 round=2 arm=1 B=28303720 wall=45829444 hits=0 misses=68 joins=0 bypass=4 dec=1114112 resident=0
+    ma1003_test.go:172: MA1003 signed=link-linux budget=262144 lane=1 round=2 arm=1 B=29744912 wall=50905405 hits=0 misses=43 joins=0 bypass=41 dec=704512 resident=0
+    ma1003_test.go:172: MA1003 signed=link-linux budget=8388608 lane=0 round=2 arm=1 B=21712304 wall=18111885 hits=64 misses=4 joins=0 bypass=4 dec=65536 resident=65536
+    ma1003_test.go:172: MA1003 signed=link-linux budget=8388608 lane=1 round=2 arm=1 B=28615344 wall=45653140 hits=11 misses=32 joins=0 bypass=41 dec=524288 resident=524288
+    ma1003_test.go:172: MA1003 signed=link-linux budget=262144 lane=0 round=3 arm=3 B=28236024 wall=44702289 hits=0 misses=68 joins=0 bypass=4 dec=1114112 resident=0
+    ma1003_test.go:172: MA1003 signed=link-linux budget=262144 lane=1 round=3 arm=3 B=29735872 wall=51576033 hits=0 misses=43 joins=0 bypass=41 dec=704512 resident=0
+    ma1003_test.go:172: MA1003 signed=link-linux budget=8388608 lane=0 round=3 arm=3 B=21712512 wall=16796047 hits=64 misses=4 joins=0 bypass=4 dec=65536 resident=65536
+    ma1003_test.go:172: MA1003 signed=link-linux budget=8388608 lane=1 round=3 arm=3 B=28619216 wall=45766536 hits=11 misses=32 joins=0 bypass=41 dec=524288 resident=524288
+    ma1003_test.go:172: MA1003 signed=link-linux budget=262144 lane=0 round=3 arm=4 B=27037112 wall=44645314 hits=0 misses=0 joins=0 bypass=0 dec=0 resident=0
+    ma1003_test.go:172: MA1003 signed=link-linux budget=262144 lane=1 round=3 arm=4 B=28110912 wall=44007178 hits=0 misses=0 joins=0 bypass=0 dec=0 resident=0
+    ma1003_test.go:172: MA1003 signed=link-linux budget=8388608 lane=0 round=3 arm=4 B=21712320 wall=19698067 hits=64 misses=4 joins=0 bypass=4 dec=65536 resident=65536
+    ma1003_test.go:172: MA1003 signed=link-linux budget=8388608 lane=1 round=3 arm=4 B=28617152 wall=48981146 hits=11 misses=32 joins=0 bypass=41 dec=524288 resident=524288
+    ma1003_test.go:172: MA1003 signed=link-linux budget=262144 lane=0 round=3 arm=7 B=27036728 wall=46187763 hits=0 misses=0 joins=0 bypass=0 dec=0 resident=0
+    ma1003_test.go:172: MA1003 signed=link-linux budget=262144 lane=1 round=3 arm=7 B=28108672 wall=51806831 hits=0 misses=0 joins=0 bypass=0 dec=0 resident=0
+    ma1003_test.go:172: MA1003 signed=link-linux budget=8388608 lane=0 round=3 arm=7 B=21712480 wall=16658850 hits=64 misses=4 joins=0 bypass=4 dec=65536 resident=65536
+    ma1003_test.go:172: MA1003 signed=link-linux budget=8388608 lane=1 round=3 arm=7 B=28621392 wall=49221232 hits=11 misses=32 joins=0 bypass=41 dec=524288 resident=524288
+    ma1003_test.go:172: MA1003 signed=link-linux budget=262144 lane=0 round=3 arm=8 B=28238184 wall=43885552 hits=0 misses=68 joins=0 bypass=4 dec=1114112 resident=0
+    ma1003_test.go:172: MA1003 signed=link-linux budget=262144 lane=1 round=3 arm=8 B=29739840 wall=51183868 hits=0 misses=43 joins=0 bypass=41 dec=704512 resident=0
+    ma1003_test.go:172: MA1003 signed=link-linux budget=8388608 lane=0 round=3 arm=8 B=21710144 wall=18241696 hits=64 misses=4 joins=0 bypass=4 dec=65536 resident=65536
+    ma1003_test.go:172: MA1003 signed=link-linux budget=8388608 lane=1 round=3 arm=8 B=28617184 wall=53171568 hits=11 misses=32 joins=0 bypass=41 dec=524288 resident=524288
+    ma1003_test.go:172: MA1003 signed=link-linux budget=262144 lane=0 round=3 arm=0 B=28238200 wall=47579557 hits=0 misses=68 joins=0 bypass=4 dec=1114112 resident=0
+    ma1003_test.go:172: MA1003 signed=link-linux budget=262144 lane=1 round=3 arm=0 B=29735968 wall=403538257 hits=0 misses=43 joins=0 bypass=41 dec=704512 resident=0
+    ma1003_test.go:172: MA1003 signed=link-linux budget=8388608 lane=0 round=3 arm=0 B=21712400 wall=57059255 hits=64 misses=4 joins=0 bypass=4 dec=65536 resident=65536
+    ma1003_test.go:172: MA1003 signed=link-linux budget=8388608 lane=1 round=3 arm=0 B=28619360 wall=60400846 hits=11 misses=32 joins=0 bypass=41 dec=524288 resident=524288
+    ma1003_test.go:172: MA1003 signed=link-linux budget=262144 lane=0 round=3 arm=1 B=28240312 wall=50519534 hits=0 misses=68 joins=0 bypass=4 dec=1114112 resident=0
+    ma1003_test.go:172: MA1003 signed=link-linux budget=262144 lane=1 round=3 arm=1 B=29731440 wall=60726416 hits=0 misses=43 joins=0 bypass=41 dec=704512 resident=0
+    ma1003_test.go:172: MA1003 signed=link-linux budget=8388608 lane=0 round=3 arm=1 B=21712528 wall=17104937 hits=64 misses=4 joins=0 bypass=4 dec=65536 resident=65536
+    ma1003_test.go:172: MA1003 signed=link-linux budget=8388608 lane=1 round=3 arm=1 B=28621424 wall=52343843 hits=11 misses=32 joins=0 bypass=41 dec=524288 resident=524288
+    ma1003_test.go:172: MA1003 signed=link-linux budget=262144 lane=0 round=3 arm=2 B=28236232 wall=44656330 hits=0 misses=68 joins=0 bypass=4 dec=1114112 resident=0
+    ma1003_test.go:172: MA1003 signed=link-linux budget=262144 lane=1 round=3 arm=2 B=29738464 wall=65216760 hits=0 misses=43 joins=0 bypass=41 dec=704512 resident=0
+    ma1003_test.go:172: MA1003 signed=link-linux budget=8388608 lane=0 round=3 arm=2 B=21712320 wall=23152558 hits=64 misses=4 joins=0 bypass=4 dec=65536 resident=65536
+    ma1003_test.go:172: MA1003 signed=link-linux budget=8388608 lane=1 round=3 arm=2 B=28621376 wall=49636695 hits=11 misses=32 joins=0 bypass=41 dec=524288 resident=524288
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=262144 lane=0 round=0 arm=0 B=28572024 wall=45022025 hits=0 misses=68 joins=0 bypass=4 dec=1114112 resident=0
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=262144 lane=1 round=0 arm=0 B=31677816 wall=51299268 hits=0 misses=43 joins=0 bypass=41 dec=704512 resident=0
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=8388608 lane=0 round=0 arm=0 B=21708384 wall=16413716 hits=64 misses=4 joins=0 bypass=4 dec=65536 resident=65536
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=8388608 lane=1 round=0 arm=0 B=28611472 wall=52516388 hits=11 misses=32 joins=0 bypass=41 dec=524288 resident=524288
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=262144 lane=0 round=0 arm=1 B=28187608 wall=43951390 hits=0 misses=68 joins=0 bypass=4 dec=1114112 resident=0
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=262144 lane=1 round=0 arm=1 B=29734192 wall=57421915 hits=0 misses=43 joins=0 bypass=41 dec=704512 resident=0
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=8388608 lane=0 round=0 arm=1 B=21704976 wall=18235397 hits=64 misses=4 joins=0 bypass=4 dec=65536 resident=65536
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=8388608 lane=1 round=0 arm=1 B=28608368 wall=47251599 hits=11 misses=32 joins=0 bypass=41 dec=524288 resident=524288
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=262144 lane=0 round=0 arm=2 B=28187816 wall=43566431 hits=0 misses=68 joins=0 bypass=4 dec=1114112 resident=0
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=262144 lane=1 round=0 arm=2 B=29735376 wall=51040307 hits=0 misses=43 joins=0 bypass=41 dec=704512 resident=0
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=8388608 lane=0 round=0 arm=2 B=21705088 wall=17349450 hits=64 misses=4 joins=0 bypass=4 dec=65536 resident=65536
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=8388608 lane=1 round=0 arm=2 B=28614064 wall=45084063 hits=11 misses=32 joins=0 bypass=41 dec=524288 resident=524288
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=262144 lane=0 round=0 arm=3 B=28189432 wall=42272876 hits=0 misses=68 joins=0 bypass=4 dec=1114112 resident=0
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=262144 lane=1 round=0 arm=3 B=29736960 wall=48095173 hits=0 misses=43 joins=0 bypass=41 dec=704512 resident=0
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=8388608 lane=0 round=0 arm=3 B=21705056 wall=16043401 hits=64 misses=4 joins=0 bypass=4 dec=65536 resident=65536
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=8388608 lane=1 round=0 arm=3 B=28612592 wall=47894260 hits=11 misses=32 joins=0 bypass=41 dec=524288 resident=524288
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=262144 lane=0 round=0 arm=4 B=27034136 wall=44049182 hits=0 misses=0 joins=0 bypass=0 dec=0 resident=0
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=262144 lane=1 round=0 arm=4 B=28040272 wall=51039070 hits=0 misses=0 joins=0 bypass=0 dec=0 resident=0
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=8388608 lane=0 round=0 arm=4 B=21706928 wall=16346646 hits=64 misses=4 joins=0 bypass=4 dec=65536 resident=65536
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=8388608 lane=1 round=0 arm=4 B=28608384 wall=54754639 hits=11 misses=32 joins=0 bypass=41 dec=524288 resident=524288
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=262144 lane=0 round=0 arm=7 B=27098088 wall=52891126 hits=0 misses=0 joins=0 bypass=0 dec=0 resident=0
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=262144 lane=1 round=0 arm=7 B=28044576 wall=47957206 hits=0 misses=0 joins=0 bypass=0 dec=0 resident=0
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=8388608 lane=0 round=0 arm=7 B=21704832 wall=16468405 hits=64 misses=4 joins=0 bypass=4 dec=65536 resident=65536
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=8388608 lane=1 round=0 arm=7 B=28608368 wall=46252360 hits=11 misses=32 joins=0 bypass=41 dec=524288 resident=524288
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=262144 lane=0 round=0 arm=8 B=28187752 wall=40151681 hits=0 misses=68 joins=0 bypass=4 dec=1114112 resident=0
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=262144 lane=1 round=0 arm=8 B=29733472 wall=49375829 hits=0 misses=43 joins=0 bypass=41 dec=704512 resident=0
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=8388608 lane=0 round=0 arm=8 B=21704832 wall=17363781 hits=64 misses=4 joins=0 bypass=4 dec=65536 resident=65536
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=8388608 lane=1 round=0 arm=8 B=28612784 wall=64069995 hits=11 misses=32 joins=0 bypass=41 dec=524288 resident=524288
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=262144 lane=0 round=1 arm=1 B=28189944 wall=467853296 hits=0 misses=68 joins=0 bypass=4 dec=1114112 resident=0
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=262144 lane=1 round=1 arm=1 B=29796784 wall=56007408 hits=0 misses=43 joins=0 bypass=41 dec=704512 resident=0
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=8388608 lane=0 round=1 arm=1 B=21705040 wall=16929583 hits=64 misses=4 joins=0 bypass=4 dec=65536 resident=65536
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=8388608 lane=1 round=1 arm=1 B=28610496 wall=50869400 hits=11 misses=32 joins=0 bypass=41 dec=524288 resident=524288
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=262144 lane=0 round=1 arm=2 B=28189768 wall=48412120 hits=0 misses=68 joins=0 bypass=4 dec=1114112 resident=0
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=262144 lane=1 round=1 arm=2 B=29733232 wall=55394336 hits=0 misses=43 joins=0 bypass=41 dec=704512 resident=0
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=8388608 lane=0 round=1 arm=2 B=21704672 wall=21150632 hits=64 misses=4 joins=0 bypass=4 dec=65536 resident=65536
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=8388608 lane=1 round=1 arm=2 B=28610448 wall=53974360 hits=11 misses=32 joins=0 bypass=41 dec=524288 resident=524288
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=262144 lane=0 round=1 arm=3 B=28224696 wall=50912806 hits=0 misses=68 joins=0 bypass=4 dec=1114112 resident=0
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=262144 lane=1 round=1 arm=3 B=29735360 wall=74435019 hits=0 misses=43 joins=0 bypass=41 dec=704512 resident=0
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=8388608 lane=0 round=1 arm=3 B=21704864 wall=21025923 hits=64 misses=4 joins=0 bypass=4 dec=65536 resident=65536
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=8388608 lane=1 round=1 arm=3 B=28608416 wall=53327418 hits=11 misses=32 joins=0 bypass=41 dec=524288 resident=524288
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=262144 lane=0 round=1 arm=4 B=27032056 wall=46944607 hits=0 misses=0 joins=0 bypass=0 dec=0 resident=0
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=262144 lane=1 round=1 arm=4 B=28073168 wall=48466516 hits=0 misses=0 joins=0 bypass=0 dec=0 resident=0
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=8388608 lane=0 round=1 arm=4 B=21704848 wall=16142529 hits=64 misses=4 joins=0 bypass=4 dec=65536 resident=65536
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=8388608 lane=1 round=1 arm=4 B=28610464 wall=55427001 hits=11 misses=32 joins=0 bypass=41 dec=524288 resident=524288
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=262144 lane=0 round=1 arm=7 B=27029928 wall=45490695 hits=0 misses=0 joins=0 bypass=0 dec=0 resident=0
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=262144 lane=1 round=1 arm=7 B=28038208 wall=46361224 hits=0 misses=0 joins=0 bypass=0 dec=0 resident=0
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=8388608 lane=0 round=1 arm=7 B=21704784 wall=17723667 hits=64 misses=4 joins=0 bypass=4 dec=65536 resident=65536
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=8388608 lane=1 round=1 arm=7 B=28610512 wall=46996385 hits=11 misses=32 joins=0 bypass=41 dec=524288 resident=524288
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=262144 lane=0 round=1 arm=8 B=28187640 wall=40486249 hits=0 misses=68 joins=0 bypass=4 dec=1114112 resident=0
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=262144 lane=1 round=1 arm=8 B=29733296 wall=54195342 hits=0 misses=43 joins=0 bypass=41 dec=704512 resident=0
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=8388608 lane=0 round=1 arm=8 B=21704864 wall=14205917 hits=64 misses=4 joins=0 bypass=4 dec=65536 resident=65536
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=8388608 lane=1 round=1 arm=8 B=28610528 wall=45193704 hits=11 misses=32 joins=0 bypass=41 dec=524288 resident=524288
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=262144 lane=0 round=1 arm=0 B=28187608 wall=43448668 hits=0 misses=68 joins=0 bypass=4 dec=1114112 resident=0
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=262144 lane=1 round=1 arm=0 B=29733264 wall=51241966 hits=0 misses=43 joins=0 bypass=41 dec=704512 resident=0
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=8388608 lane=0 round=1 arm=0 B=21704832 wall=15906199 hits=64 misses=4 joins=0 bypass=4 dec=65536 resident=65536
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=8388608 lane=1 round=1 arm=0 B=28608416 wall=45410099 hits=11 misses=32 joins=0 bypass=41 dec=524288 resident=524288
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=262144 lane=0 round=2 arm=2 B=28187816 wall=41542702 hits=0 misses=68 joins=0 bypass=4 dec=1114112 resident=0
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=262144 lane=1 round=2 arm=2 B=29733344 wall=48799027 hits=0 misses=43 joins=0 bypass=41 dec=704512 resident=0
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=8388608 lane=0 round=2 arm=2 B=21706976 wall=16429431 hits=64 misses=4 joins=0 bypass=4 dec=65536 resident=65536
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=8388608 lane=1 round=2 arm=2 B=28610464 wall=45499017 hits=11 misses=32 joins=0 bypass=41 dec=524288 resident=524288
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=262144 lane=0 round=2 arm=3 B=28192120 wall=44177375 hits=0 misses=68 joins=0 bypass=4 dec=1114112 resident=0
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=262144 lane=1 round=2 arm=3 B=29733344 wall=50652103 hits=0 misses=43 joins=0 bypass=41 dec=704512 resident=0
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=8388608 lane=0 round=2 arm=3 B=21704768 wall=16962393 hits=64 misses=4 joins=0 bypass=4 dec=65536 resident=65536
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=8388608 lane=1 round=2 arm=3 B=28610656 wall=44686105 hits=11 misses=32 joins=0 bypass=41 dec=524288 resident=524288
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=262144 lane=0 round=2 arm=4 B=27029928 wall=47144573 hits=0 misses=0 joins=0 bypass=0 dec=0 resident=0
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=262144 lane=1 round=2 arm=4 B=28040576 wall=41900586 hits=0 misses=0 joins=0 bypass=0 dec=0 resident=0
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=8388608 lane=0 round=2 arm=4 B=21704736 wall=14960066 hits=64 misses=4 joins=0 bypass=4 dec=65536 resident=65536
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=8388608 lane=1 round=2 arm=4 B=28610512 wall=45842250 hits=11 misses=32 joins=0 bypass=41 dec=524288 resident=524288
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=262144 lane=0 round=2 arm=7 B=27029720 wall=41929750 hits=0 misses=0 joins=0 bypass=0 dec=0 resident=0
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=262144 lane=1 round=2 arm=7 B=28110032 wall=44887164 hits=0 misses=0 joins=0 bypass=0 dec=0 resident=0
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=8388608 lane=0 round=2 arm=7 B=21704944 wall=15703373 hits=64 misses=4 joins=0 bypass=4 dec=65536 resident=65536
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=8388608 lane=1 round=2 arm=7 B=28612688 wall=41638872 hits=11 misses=32 joins=0 bypass=41 dec=524288 resident=524288
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=262144 lane=0 round=2 arm=8 B=28190584 wall=41310453 hits=0 misses=68 joins=0 bypass=4 dec=1114112 resident=0
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=262144 lane=1 round=2 arm=8 B=29735392 wall=47415035 hits=0 misses=43 joins=0 bypass=41 dec=704512 resident=0
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=8388608 lane=0 round=2 arm=8 B=21704832 wall=14450219 hits=64 misses=4 joins=0 bypass=4 dec=65536 resident=65536
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=8388608 lane=1 round=2 arm=8 B=28610768 wall=396774414 hits=11 misses=32 joins=0 bypass=41 dec=524288 resident=524288
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=262144 lane=0 round=2 arm=0 B=28191864 wall=64849837 hits=0 misses=68 joins=0 bypass=4 dec=1114112 resident=0
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=262144 lane=1 round=2 arm=0 B=29736464 wall=45569554 hits=0 misses=43 joins=0 bypass=41 dec=704512 resident=0
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=8388608 lane=0 round=2 arm=0 B=21705488 wall=16262400 hits=64 misses=4 joins=0 bypass=4 dec=65536 resident=65536
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=8388608 lane=1 round=2 arm=0 B=28610976 wall=45944297 hits=11 misses=32 joins=0 bypass=41 dec=524288 resident=524288
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=262144 lane=0 round=2 arm=1 B=28189800 wall=44017109 hits=0 misses=68 joins=0 bypass=4 dec=1114112 resident=0
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=262144 lane=1 round=2 arm=1 B=29731088 wall=60957293 hits=0 misses=43 joins=0 bypass=41 dec=704512 resident=0
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=8388608 lane=0 round=2 arm=1 B=21706960 wall=17887588 hits=64 misses=4 joins=0 bypass=4 dec=65536 resident=65536
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=8388608 lane=1 round=2 arm=1 B=28610544 wall=53303086 hits=11 misses=32 joins=0 bypass=41 dec=524288 resident=524288
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=262144 lane=0 round=3 arm=3 B=28189832 wall=50641272 hits=0 misses=68 joins=0 bypass=4 dec=1114112 resident=0
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=262144 lane=1 round=3 arm=3 B=29731152 wall=53372205 hits=0 misses=43 joins=0 bypass=41 dec=704512 resident=0
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=8388608 lane=0 round=3 arm=3 B=21704864 wall=16112745 hits=64 misses=4 joins=0 bypass=4 dec=65536 resident=65536
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=8388608 lane=1 round=3 arm=3 B=28610560 wall=48123129 hits=11 misses=32 joins=0 bypass=41 dec=524288 resident=524288
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=262144 lane=0 round=3 arm=4 B=27031784 wall=45304060 hits=0 misses=0 joins=0 bypass=0 dec=0 resident=0
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=262144 lane=1 round=3 arm=4 B=28040752 wall=57733905 hits=0 misses=0 joins=0 bypass=0 dec=0 resident=0
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=8388608 lane=0 round=3 arm=4 B=21740680 wall=13303860 hits=64 misses=4 joins=0 bypass=4 dec=65536 resident=65536
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=8388608 lane=1 round=3 arm=4 B=28614232 wall=48076624 hits=11 misses=32 joins=0 bypass=41 dec=524288 resident=524288
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=262144 lane=0 round=3 arm=7 B=27034136 wall=49696456 hits=0 misses=0 joins=0 bypass=0 dec=0 resident=0
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=262144 lane=1 round=3 arm=7 B=28107504 wall=51565243 hits=0 misses=0 joins=0 bypass=0 dec=0 resident=0
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=8388608 lane=0 round=3 arm=7 B=21772320 wall=17519725 hits=64 misses=4 joins=0 bypass=4 dec=65536 resident=65536
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=8388608 lane=1 round=3 arm=7 B=28612624 wall=51663660 hits=11 misses=32 joins=0 bypass=41 dec=524288 resident=524288
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=262144 lane=0 round=3 arm=8 B=28189784 wall=44328893 hits=0 misses=68 joins=0 bypass=4 dec=1114112 resident=0
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=262144 lane=1 round=3 arm=8 B=29731168 wall=49382163 hits=0 misses=43 joins=0 bypass=41 dec=704512 resident=0
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=8388608 lane=0 round=3 arm=8 B=21705008 wall=17563968 hits=64 misses=4 joins=0 bypass=4 dec=65536 resident=65536
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=8388608 lane=1 round=3 arm=8 B=28610752 wall=55851778 hits=11 misses=32 joins=0 bypass=41 dec=524288 resident=524288
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=262144 lane=0 round=3 arm=0 B=28187688 wall=47371364 hits=0 misses=68 joins=0 bypass=4 dec=1114112 resident=0
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=262144 lane=1 round=3 arm=0 B=29731568 wall=50096983 hits=0 misses=43 joins=0 bypass=41 dec=704512 resident=0
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=8388608 lane=0 round=3 arm=0 B=21704848 wall=16041467 hits=64 misses=4 joins=0 bypass=4 dec=65536 resident=65536
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=8388608 lane=1 round=3 arm=0 B=28612608 wall=47613680 hits=11 misses=32 joins=0 bypass=41 dec=524288 resident=524288
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=262144 lane=0 round=3 arm=1 B=28189736 wall=47655004 hits=0 misses=68 joins=0 bypass=4 dec=1114112 resident=0
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=262144 lane=1 round=3 arm=1 B=29763968 wall=54402727 hits=0 misses=43 joins=0 bypass=41 dec=704512 resident=0
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=8388608 lane=0 round=3 arm=1 B=21707936 wall=16747031 hits=64 misses=4 joins=0 bypass=4 dec=65536 resident=65536
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=8388608 lane=1 round=3 arm=1 B=28610496 wall=45405251 hits=11 misses=32 joins=0 bypass=41 dec=524288 resident=524288
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=262144 lane=0 round=3 arm=2 B=28187832 wall=49218385 hits=0 misses=68 joins=0 bypass=4 dec=1114112 resident=0
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=262144 lane=1 round=3 arm=2 B=29731200 wall=48777506 hits=0 misses=43 joins=0 bypass=41 dec=704512 resident=0
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=8388608 lane=0 round=3 arm=2 B=21704784 wall=16942711 hits=64 misses=4 joins=0 bypass=4 dec=65536 resident=65536
+    ma1003_test.go:172: MA1003 signed=asm-windows.exe budget=8388608 lane=1 round=3 arm=2 B=28608576 wall=42321928 hits=11 misses=32 joins=0 bypass=41 dec=524288 resident=524288
+--- PASS: TestMA1003Windows (14.61s)
+PASS
+ok  	zeros3	17.785s

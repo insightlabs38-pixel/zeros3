@@ -26,5 +26,6 @@ gofmt -w lr-exe-columns/src/lr_exe_columns_test.go
 # Run the already compiled test binary with a probe-only go build shim in PATH.
 binary="$PWD/lr-exe-columns/tmp/columns.test"
 shim="$PWD/ma994/tools"
+chmod u+x "$shim/go"
 (cd lr-exe-columns/src;go test -c -o "$binary"; PATH="$shim:$PATH" "$binary" -test.short -test.v -test.run '^TestLRExeColumns$' -test.count=1 -test.timeout=270s)>lr-exe-columns/raw/model.log 2>&1
 ! grep -q '^--- SKIP:' lr-exe-columns/raw/model.log
