@@ -1,0 +1,72 @@
+=== RUN   TestMA730HistoryKeyReuse
+=== RUN   TestMA730HistoryKeyReuse/short_empty
+    ma730_test.go:136: MA730 profile suite=short_empty mode=0 round=0 slot=0 count=0 reps=4096 cpu_us=718 wall_us=745 alloc_B=1409024
+    ma730_test.go:136: MA730 profile suite=short_empty mode=1 round=0 slot=1 count=0 reps=4096 cpu_us=459 wall_us=458 alloc_B=1409024
+    ma730_test.go:136: MA730 profile suite=short_empty mode=2 round=0 slot=2 count=0 reps=4096 cpu_us=436 wall_us=434 alloc_B=1409024
+    ma730_test.go:136: MA730 profile suite=short_empty mode=1 round=1 slot=0 count=0 reps=4096 cpu_us=417 wall_us=414 alloc_B=1409024
+    ma730_test.go:136: MA730 profile suite=short_empty mode=2 round=1 slot=1 count=0 reps=4096 cpu_us=387 wall_us=384 alloc_B=1409024
+    ma730_test.go:136: MA730 profile suite=short_empty mode=0 round=1 slot=2 count=0 reps=4096 cpu_us=393 wall_us=391 alloc_B=1409024
+    ma730_test.go:136: MA730 profile suite=short_empty mode=2 round=2 slot=0 count=0 reps=4096 cpu_us=426 wall_us=397 alloc_B=1409024
+    ma730_test.go:136: MA730 profile suite=short_empty mode=0 round=2 slot=1 count=0 reps=4096 cpu_us=409 wall_us=406 alloc_B=1409024
+    ma730_test.go:136: MA730 profile suite=short_empty mode=1 round=2 slot=2 count=0 reps=4096 cpu_us=468 wall_us=465 alloc_B=1409024
+    ma730_test.go:136: MA730 profile suite=short_empty mode=0 round=3 slot=0 count=0 reps=4096 cpu_us=428 wall_us=424 alloc_B=1409024
+    ma730_test.go:136: MA730 profile suite=short_empty mode=1 round=3 slot=1 count=0 reps=4096 cpu_us=445 wall_us=443 alloc_B=1409024
+    ma730_test.go:136: MA730 profile suite=short_empty mode=2 round=3 slot=2 count=0 reps=4096 cpu_us=399 wall_us=397 alloc_B=1409024
+    ma730_test.go:136: MA730 profile suite=short_empty mode=1 round=4 slot=0 count=0 reps=4096 cpu_us=405 wall_us=402 alloc_B=1409024
+    ma730_test.go:136: MA730 profile suite=short_empty mode=2 round=4 slot=1 count=0 reps=4096 cpu_us=403 wall_us=400 alloc_B=1409024
+    ma730_test.go:136: MA730 profile suite=short_empty mode=0 round=4 slot=2 count=0 reps=4096 cpu_us=397 wall_us=395 alloc_B=1409024
+    ma730_test.go:136: MA730 profile suite=short_empty mode=2 round=5 slot=0 count=0 reps=4096 cpu_us=394 wall_us=392 alloc_B=1409024
+    ma730_test.go:136: MA730 profile suite=short_empty mode=0 round=5 slot=1 count=0 reps=4096 cpu_us=521 wall_us=519 alloc_B=1409024
+    ma730_test.go:136: MA730 profile suite=short_empty mode=1 round=5 slot=2 count=0 reps=4096 cpu_us=652 wall_us=620 alloc_B=1409024
+    ma730_test.go:136: MA730 profile suite=short_empty mode=0 round=6 slot=0 count=0 reps=4096 cpu_us=430 wall_us=427 alloc_B=1409024
+    ma730_test.go:136: MA730 profile suite=short_empty mode=1 round=6 slot=1 count=0 reps=4096 cpu_us=437 wall_us=434 alloc_B=1409024
+    ma730_test.go:136: MA730 profile suite=short_empty mode=2 round=6 slot=2 count=0 reps=4096 cpu_us=423 wall_us=421 alloc_B=1409024
+=== RUN   TestMA730HistoryKeyReuse/real_three
+    ma730_test.go:136: MA730 profile suite=real_three mode=0 round=0 slot=0 count=2160 reps=48 cpu_us=13996 wall_us=8800 alloc_B=13762560
+    ma730_test.go:136: MA730 profile suite=real_three mode=1 round=0 slot=1 count=2160 reps=48 cpu_us=9302 wall_us=6356 alloc_B=6308352
+    ma730_test.go:136: MA730 profile suite=real_three mode=2 round=0 slot=2 count=2160 reps=48 cpu_us=6189 wall_us=3725 alloc_B=4341888
+    ma730_test.go:136: MA730 profile suite=real_three mode=1 round=1 slot=0 count=2160 reps=48 cpu_us=7401 wall_us=5426 alloc_B=6308352
+    ma730_test.go:136: MA730 profile suite=real_three mode=2 round=1 slot=1 count=2160 reps=48 cpu_us=6347 wall_us=3792 alloc_B=4341888
+    ma730_test.go:136: MA730 profile suite=real_three mode=0 round=1 slot=2 count=2160 reps=48 cpu_us=14585 wall_us=9287 alloc_B=13762560
+    ma730_test.go:136: MA730 profile suite=real_three mode=2 round=2 slot=0 count=2160 reps=48 cpu_us=6510 wall_us=3903 alloc_B=4341888
+    ma730_test.go:136: MA730 profile suite=real_three mode=0 round=2 slot=1 count=2160 reps=48 cpu_us=13004 wall_us=8384 alloc_B=13762560
+    ma730_test.go:136: MA730 profile suite=real_three mode=1 round=2 slot=2 count=2160 reps=48 cpu_us=7255 wall_us=5148 alloc_B=6308352
+    ma730_test.go:136: MA730 profile suite=real_three mode=0 round=3 slot=0 count=2160 reps=48 cpu_us=13889 wall_us=8655 alloc_B=13762560
+    ma730_test.go:136: MA730 profile suite=real_three mode=1 round=3 slot=1 count=2160 reps=48 cpu_us=9496 wall_us=5822 alloc_B=6308352
+    ma730_test.go:136: MA730 profile suite=real_three mode=2 round=3 slot=2 count=2160 reps=48 cpu_us=6373 wall_us=3845 alloc_B=4341888
+    ma730_test.go:136: MA730 profile suite=real_three mode=1 round=4 slot=0 count=2160 reps=48 cpu_us=7260 wall_us=5341 alloc_B=6308352
+    ma730_test.go:136: MA730 profile suite=real_three mode=2 round=4 slot=1 count=2160 reps=48 cpu_us=5406 wall_us=3311 alloc_B=4341888
+    ma730_test.go:136: MA730 profile suite=real_three mode=0 round=4 slot=2 count=2160 reps=48 cpu_us=14050 wall_us=9004 alloc_B=13762560
+    ma730_test.go:136: MA730 profile suite=real_three mode=2 round=5 slot=0 count=2160 reps=48 cpu_us=5821 wall_us=3615 alloc_B=4341888
+    ma730_test.go:136: MA730 profile suite=real_three mode=0 round=5 slot=1 count=2160 reps=48 cpu_us=13457 wall_us=8894 alloc_B=13762560
+    ma730_test.go:136: MA730 profile suite=real_three mode=1 round=5 slot=2 count=2160 reps=48 cpu_us=8021 wall_us=5628 alloc_B=6308352
+    ma730_test.go:136: MA730 profile suite=real_three mode=0 round=6 slot=0 count=2160 reps=48 cpu_us=13379 wall_us=8388 alloc_B=13762560
+    ma730_test.go:136: MA730 profile suite=real_three mode=1 round=6 slot=1 count=2160 reps=48 cpu_us=9177 wall_us=6210 alloc_B=6308352
+    ma730_test.go:136: MA730 profile suite=real_three mode=2 round=6 slot=2 count=2160 reps=48 cpu_us=5474 wall_us=3403 alloc_B=4341888
+=== RUN   TestMA730HistoryKeyReuse/real_skew
+    ma730_test.go:136: MA730 profile suite=real_skew mode=0 round=0 slot=0 count=2385 reps=48 cpu_us=18658 wall_us=11026 alloc_B=18444672
+    ma730_test.go:136: MA730 profile suite=real_skew mode=1 round=0 slot=1 count=2385 reps=48 cpu_us=7872 wall_us=4993 alloc_B=5485440
+    ma730_test.go:136: MA730 profile suite=real_skew mode=2 round=0 slot=2 count=2385 reps=48 cpu_us=5795 wall_us=3554 alloc_B=4735104
+    ma730_test.go:136: MA730 profile suite=real_skew mode=1 round=1 slot=0 count=2385 reps=48 cpu_us=5722 wall_us=3974 alloc_B=5485440
+    ma730_test.go:136: MA730 profile suite=real_skew mode=2 round=1 slot=1 count=2385 reps=48 cpu_us=5617 wall_us=3317 alloc_B=4735104
+    ma730_test.go:136: MA730 profile suite=real_skew mode=0 round=1 slot=2 count=2385 reps=48 cpu_us=15858 wall_us=9352 alloc_B=18444672
+    ma730_test.go:136: MA730 profile suite=real_skew mode=2 round=2 slot=0 count=2385 reps=48 cpu_us=6109 wall_us=3775 alloc_B=4735104
+    ma730_test.go:136: MA730 profile suite=real_skew mode=0 round=2 slot=1 count=2385 reps=48 cpu_us=15147 wall_us=8833 alloc_B=18444672
+    ma730_test.go:136: MA730 profile suite=real_skew mode=1 round=2 slot=2 count=2385 reps=48 cpu_us=7456 wall_us=4911 alloc_B=5485440
+    ma730_test.go:136: MA730 profile suite=real_skew mode=0 round=3 slot=0 count=2385 reps=48 cpu_us=16942 wall_us=9841 alloc_B=18444672
+    ma730_test.go:136: MA730 profile suite=real_skew mode=1 round=3 slot=1 count=2385 reps=48 cpu_us=7639 wall_us=4882 alloc_B=5485440
+    ma730_test.go:136: MA730 profile suite=real_skew mode=2 round=3 slot=2 count=2385 reps=48 cpu_us=5482 wall_us=3283 alloc_B=4735104
+    ma730_test.go:136: MA730 profile suite=real_skew mode=1 round=4 slot=0 count=2385 reps=48 cpu_us=6828 wall_us=4463 alloc_B=5485440
+    ma730_test.go:136: MA730 profile suite=real_skew mode=2 round=4 slot=1 count=2385 reps=48 cpu_us=5256 wall_us=3273 alloc_B=4735104
+    ma730_test.go:136: MA730 profile suite=real_skew mode=0 round=4 slot=2 count=2385 reps=48 cpu_us=15915 wall_us=9554 alloc_B=18444672
+    ma730_test.go:136: MA730 profile suite=real_skew mode=2 round=5 slot=0 count=2385 reps=48 cpu_us=6169 wall_us=3669 alloc_B=4735104
+    ma730_test.go:136: MA730 profile suite=real_skew mode=0 round=5 slot=1 count=2385 reps=48 cpu_us=16952 wall_us=10319 alloc_B=18444672
+    ma730_test.go:136: MA730 profile suite=real_skew mode=1 round=5 slot=2 count=2385 reps=48 cpu_us=6312 wall_us=4237 alloc_B=5485440
+    ma730_test.go:136: MA730 profile suite=real_skew mode=0 round=6 slot=0 count=2385 reps=48 cpu_us=14959 wall_us=8779 alloc_B=18444672
+    ma730_test.go:136: MA730 profile suite=real_skew mode=1 round=6 slot=1 count=2385 reps=48 cpu_us=7208 wall_us=4551 alloc_B=5485440
+    ma730_test.go:136: MA730 profile suite=real_skew mode=2 round=6 slot=2 count=2385 reps=48 cpu_us=5144 wall_us=3106 alloc_B=4735104
+--- PASS: TestMA730HistoryKeyReuse (7.16s)
+    --- PASS: TestMA730HistoryKeyReuse/short_empty (0.68s)
+    --- PASS: TestMA730HistoryKeyReuse/real_three (3.37s)
+    --- PASS: TestMA730HistoryKeyReuse/real_skew (3.11s)
+PASS
