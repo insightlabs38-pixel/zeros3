@@ -1,0 +1,14 @@
+# LR369 — Write redundancy versus recovery locality
+
+Read the full downloadable primary PDFs; sections below distinguish overlap from transferable design. No experimental claims from this literature pass itself.
+
+| Paper | Mechanism worth transferring | Why not port directly |
+|---|---|---|
+| [XLL, NSDI 2026](https://www.usenix.org/system/files/nsdi26-shawger.pdf), §§3.4.3, 4.3, 5.1 | Store a value once, retain locators, and base reclamation on **persisted** apply position plus exact live offsets. The authors report 73% lower write amplification in their TiKV setup. | Their value bytes dominate overlapping Raft and KV logs; ZeroS3's journal references immutable manifests and chunks already. The compact PUT still carries a small replay/listing projection and the previous version. Removing it would change recovery from sequential reads to manifest reads. The published percentage is not transferable. |
+| [AgileLog, SOSP 2026](https://dassl-uiuc.github.io/pdfs/papers/agilelog.pdf), §§5.4–5.5, 6.6–6.8 | One owner for immutable prefix references; measure hierarchy depth and fan-out separately. | HLI's inherited region is append-only and addressed by position. Snapshot keys can be inserted or deleted anywhere. Existing immutable page reuse is the compatible analogue; an inherited parent pointer can introduce unbounded reads and new lifetime coupling. |
+| [Metadata Write-Once, OSDI 2025](https://www.usenix.org/system/files/osdi25-pan.pdf), §4.5 and evaluation | Coarse candidate location is not proof of record validity. Verify located packages afterward; measure recovery support costs separately from update costs. | PM visibility and flush ordering are not file-sync semantics. A ZeroS3 acceleration may index candidate boundaries only; preserve the existing authenticated proof, prefix boundary and fail-safe. |
+| [Go bufio implementation](https://go.dev/src/bufio/bufio.go), Peek/Discard | A borrowed view has a short lifetime; it is only appropriate for validation without consumer ownership. | [MA765](../MA765/RESULT.md) measured that bounded implementation. It did not earn a reusable production change. |
+
+DF63 source check: compact roots already pack UUID/digest/ordinary ETags and maintain the metadata projection. The native V2 replay applies current and previous records without manifest reads. Before any format proposal, account separately for payload content, group framing, repeated roots, and checkpoint bytes, and measure projected manifest reads (including archived/deleted roots) at cold restart. A candidate must price both write bytes and p95 startup, not just a replay microbenchmark. Keep write ordering and durability out of the current microarchitecture patches.
+
+Full-PDF SHA-256 (XLL / AgileLog / Write-Once): `2ebf411f615a7bdf7fd5ae963678d993878636eee0abd9e5828d738a1bd525f0` / `73891aa231a22c27fc679baab6cc21cfe494a4d3832a2a2c81427f20586b9d8d` / `e634c69a2dea6c8fb541e00807cf871201985f2e73b98080d485cc22af8cceab`.
