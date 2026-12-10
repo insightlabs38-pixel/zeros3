@@ -1,0 +1,26 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -84465,7 +84465,13 @@
+ 			return nil, err
+ 		}
+ 	}
+-	for j := sg.block; j < len(f.Blocks); j++ {
++	modelEnd := len(f.Blocks)
++	// A proven reach table lets a request that stops before any modeled
++	// block omit the model; its prior window would otherwise be empty.
++	if z.reach != nil {
++		modelEnd = min(modelEnd, sg.block+last-at)
++	}
++	for j := sg.block; j < modelEnd; j++ {
+ 		if f.Blocks[j].Model {
+ 			rf.model = repZSnewMatchModel(fh.window)
+ 			break
+@@ -102719,7 +102725,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "ab9119125dd5a36e40f14e099d91704efa1aa62cde6da87fecca9ac044afd90e"
++const rgProducerSource = "08707eee16c9d707d3f7b8e1f6080c887918aa372ad49dcb4d7a0c9768f3ecb6"
+ 
+ // END rgProducerSource
+ 

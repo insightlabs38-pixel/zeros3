@@ -31,3 +31,5 @@
 - [MA810](MA810/RESULT.md) signed authority matrix verified all 1,920 requests; ring-only alloc reduction 20–30%, combined 23–33%. [MA821](MA821/PLAN.md) repeats the small store-purged CPU tradeoff. [MA819/820 and LR380](LR380/PLAN.md) are planned independent continuation, not deployed patches.
 
 - [MA817](MA817/RESULT.md) qualified predefined FSE immutability separately. [MA822](MA822/RESULT.md) read-ahead tradeoff and [MA823](MA823/PLAN.md) attribution remain research. MA812 clean selective scope in native producer regeneration; MA818 gated combined next, then MA823 / MA819 / MA820. DF64 still explicitly active at most recent read-only check.
+
+- [MA812](MA812/RESULT.md) standalone selective model setup verified with concatenated/skippable and no-reach controls, strict stamp, exact reapply and both builds. Original serial work continued across a cloud connection pause; [MA818](MA818/PLAN.md) is now running against the same closed source. Independent read-ahead tradeoff still under analysis.
