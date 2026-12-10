@@ -1,0 +1,3 @@
+# Resumable audit validation phases
+
+Source `run_phase.sh` inside the audit runner's serial lock. Set `AUDIT_INPUT_KEY` from immutable source and input digests, the relevant Go version and environment, then pass a phase name, log path, and exact command arguments. A verified matching log skips the phase; any interrupted or nonzero attempt retains a separate log and cannot mark completion. The wrapper neither keeps the machine awake nor restarts stopped sessions. Use with validations whose durable output is their log; fingerprint and verify binary/artifact outputs separately. `bash receipt.sh` tests reuse, command/input/log invalidation, and interruption recovery.
