@@ -1,0 +1,33 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -20661,7 +20661,20 @@
+ 
+ func nsCmpBS(b []byte, s string) int {
+ 	n := min(len(b), len(s))
+-	for i := 0; i < n; i++ {
++	i := 0
++	if n >= 24 && b[0] == s[0] {
++		for ; i+8 <= n; i += 8 {
++			x := binary.BigEndian.Uint64(b[i:])
++			y := binary.BigEndian.Uint64([]byte(s[i : i+8]))
++			if x < y {
++				return -1
++			}
++			if x > y {
++				return 1
++			}
++		}
++	}
++	for ; i < n; i++ {
+ 		if b[i] != s[i] {
+ 			if b[i] < s[i] {
+ 				return -1
+@@ -102656,7 +102669,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "a86371a8dc69159f86f04d135e809864a55ace88afcecaba4aa4da0c7a7c5b56"
++const rgProducerSource = "6ef705aa52728cac7255b22fba03d2818f3a74805bc7bb622dcb2f895f03e918"
+ 
+ // END rgProducerSource
+ 

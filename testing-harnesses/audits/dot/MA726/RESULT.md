@@ -1,0 +1,5 @@
+# MA726: Qualified guarded word comparator
+- Base closed DF62 `9e8b6d6d4546c9e28f7e8242ecf89af5226ab933`. Exact independent audited candidate. No automatic integration.
+- Uses bounded 8-byte big-endian comparisons when at least 24 bytes overlap and the first bytes agree. Short or first-byte mismatches still take scalar work. No `unsafe`, persisted metadata or layout change. See MA724 for real checkpoint page-1 CPU ratios 0.892 (Go names) and 0.802 (ZeroS3 names). Page 20 0.971 and 0.998, respectively.
+- Eight focused Go 1.27 linux/amd64 race tests passed, including 20,000 randomized opposing comparator directions plus nil, high-bit, and zero-allocation cases; also tested model, immutable snapshots, concurrent consolidate, selected large-overlay pagination and ordinary checkpoint open. Standalone vet/build passed. No full suite or arm64 runtime claim.
+- Producer source hash changed; per-kind table unchanged. Patch applied to an untouched base copy reconstructed the tested source exactly. Reproduce by adding `ma726_test.go` to the exact DF62 root files under `ma726/source`, applying the patch there and using the paths in the script.
