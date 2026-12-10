@@ -1,0 +1,30 @@
+=== RUN   TestLR430OfficialArchiveHoldout
+    lr430_test.go:50: geometry gzip=curl-8.14.1.tar.gz descriptors=8
+    lr430_test.go:50: geometry gzip=nginx-1.28.0.tar.gz descriptors=2
+    lr430_test.go:77: geometry stable_route=0 descriptors=0
+    lr430_test.go:77: geometry stable_route=1 descriptors=1
+    lr430_test.go:77: geometry stable_route=2 descriptors=0
+    lr430_test.go:77: geometry stable_route=3 descriptors=0
+    lr430_test.go:77: geometry stable_route=4 descriptors=0
+    lr430_test.go:77: geometry stable_route=5 descriptors=0
+    lr430_test.go:157: cap=4 regime=repeat round=0 window_kib=0 signed=240 pqt=18 sst=18 roots=0 winhits=0 windecode=0 charges=4185903 cpu=2835577000 alloc=874566712
+    lr430_test.go:157: cap=4 regime=repeat round=0 window_kib=512 signed=240 pqt=0 sst=0 roots=0 winhits=64 windecode=724674332 charges=3734128 cpu=1411124000 alloc=497440808
+    lr430_test.go:157: cap=4 regime=repeat round=0 window_kib=1024 signed=240 pqt=33 sst=11 roots=60 winhits=64 windecode=475448507 charges=2896923 cpu=968699000 alloc=421673432
+    lr430_test.go:157: cap=4 regime=repeat round=1 window_kib=512 signed=240 pqt=0 sst=0 roots=0 winhits=64 windecode=749848966 charges=3734128 cpu=1402859000 alloc=506333856
+    lr430_test.go:157: cap=4 regime=repeat round=1 window_kib=1024 signed=240 pqt=33 sst=11 roots=60 winhits=64 windecode=498882585 charges=2896923 cpu=1043481000 alloc=425565288
+    lr430_test.go:157: cap=4 regime=repeat round=1 window_kib=0 signed=240 pqt=18 sst=18 roots=0 winhits=0 windecode=0 charges=4185903 cpu=2820681000 alloc=911801992
+    lr430_test.go:157: cap=4 regime=repeat round=2 window_kib=1024 signed=240 pqt=33 sst=11 roots=60 winhits=64 windecode=527806998 charges=2896923 cpu=1449094000 alloc=427591280
+    lr430_test.go:157: cap=4 regime=repeat round=2 window_kib=0 signed=240 pqt=18 sst=18 roots=0 winhits=0 windecode=0 charges=4185903 cpu=2995830000 alloc=934027896
+    lr430_test.go:157: cap=4 regime=repeat round=2 window_kib=512 signed=240 pqt=0 sst=0 roots=0 winhits=64 windecode=554248745 charges=3734128 cpu=1459675000 alloc=509804808
+    lr430_test.go:157: cap=4 regime=unique round=0 window_kib=0 signed=240 pqt=18 sst=18 roots=0 winhits=0 windecode=0 charges=4185903 cpu=2731133000 alloc=960478496
+    lr430_test.go:157: cap=4 regime=unique round=0 window_kib=512 signed=240 pqt=0 sst=0 roots=0 winhits=0 windecode=0 charges=3471984 cpu=2556289000 alloc=1022243712
+    lr430_test.go:157: cap=4 regime=unique round=0 window_kib=1024 signed=240 pqt=33 sst=11 roots=60 winhits=0 windecode=0 charges=2634779 cpu=2570496000 alloc=944396880
+    lr430_test.go:157: cap=4 regime=unique round=1 window_kib=512 signed=240 pqt=0 sst=0 roots=0 winhits=0 windecode=0 charges=3471984 cpu=2671864000 alloc=1025377888
+    lr430_test.go:157: cap=4 regime=unique round=1 window_kib=1024 signed=240 pqt=33 sst=11 roots=60 winhits=0 windecode=0 charges=2634779 cpu=2781766000 alloc=958763784
+    lr430_test.go:157: cap=4 regime=unique round=1 window_kib=0 signed=240 pqt=18 sst=18 roots=0 winhits=0 windecode=0 charges=4185903 cpu=2782255000 alloc=959724168
+    lr430_test.go:157: cap=4 regime=unique round=2 window_kib=1024 signed=240 pqt=33 sst=11 roots=60 winhits=0 windecode=0 charges=2634779 cpu=2723250000 alloc=940716952
+    lr430_test.go:157: cap=4 regime=unique round=2 window_kib=0 signed=240 pqt=18 sst=18 roots=0 winhits=0 windecode=0 charges=4185903 cpu=2646496000 alloc=962218616
+    lr430_test.go:157: cap=4 regime=unique round=2 window_kib=512 signed=240 pqt=0 sst=0 roots=0 winhits=0 windecode=0 charges=3471984 cpu=2528344000 alloc=1021608064
+--- PASS: TestLR430OfficialArchiveHoldout (57.30s)
+PASS
+ok  	zeros3	57.311s
