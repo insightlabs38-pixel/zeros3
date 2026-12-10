@@ -13,3 +13,5 @@
 - [DF63 SST portfolio](DF63-SST-REVIEW.md) includes qualified MA787/MA793 and [MA795](MA795/RESULT.md) real construction/replay attribution. [MA794](MA794/RESULT.md) inflater pooling held.
 - [MA796](MA796/SCREEN.md) bounded short Zstd proof history passed native gates and [clean qualification](MA796/RESULT.md). [MA797](MA797/RESULT.md) held. [MA798](MA798/PLAN.md) SST range routing probe queued after that. DF64 still explicitly active at last read 85bd5f8f2f31db86356bcbd2dd55191ae121becb, so use closed DF63. No writes outside audit/dot.
 - [MA799](MA799/PLAN.md) [standalone SST stack](MA799/RESULT.md) qualified (six race tests, two standalone builds); MA800 checkpointed Zstd replay scratch is a standalone-helper experiment, while [MA801](MA801/PLAN.md) probes the actual native range path. [MA798](MA798/RESULT.md) held.
+
+- [MA800](MA800/RESULT.md) checkpoint helper has no native caller. [MA801](MA801/RESULT.md) stock native seek setup held; [LR376](LR376/PLAN.md) routes to bounded authentic-range ring and history experiments [MA802](MA802/PLAN.md)/[MA803](MA803/PLAN.md) and [MA804](MA804/PLAN.md) mixed-frame coverage. DF64 active at latest read-only ref check.
