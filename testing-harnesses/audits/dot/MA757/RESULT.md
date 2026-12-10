@@ -1,0 +1,4 @@
+# MA757: Tree-local raw scratch saves bytes; legacy control needs a repeat
+- Native paged decoder still opens and reads each metadata page through the same limit and validates all digests, rows and descriptor/portable identities. The reused buffer lives one tree only. Independently decoded native leaf/branch rows retained the exact output after the original private input bytes were zeroed.
+- Paged scan B ratio **0.855** (9/9), CPU median 0.902 (8/9) and wall 0.914; outliers were wide. Legacy allocated bytes unchanged, but even though no paged reader is called there, the legacy median CPU was 1.098 (range 0.220–1.272). Hold until unchanged-binary legacy/paged recheck.
+- Read length remains bounded at `metaPageLimit+1`. Go buffer growth capacity is not a strict process-memory claim; no reused state is retained across trees or scans. Distinct from MA758 decoded-row memo, which is not part of this experiment.
