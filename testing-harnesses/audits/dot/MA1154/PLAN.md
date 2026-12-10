@@ -1,0 +1,5 @@
+# MA1154: latest reconstruction request-cache follow-through
+
+DF70 moved store-cache hits inline, but the worker semaphore is still created before knowing whether any worker is needed. Its request-local whole-piece LRU also retains separate payload and element maps keyed by identical SHA values. Compare two independent diagnostic changes on closed DF69/70: lazy semaphore initialization on the actual worker path, and one indexed LRU element carrying its verified payload. Keep chunk length and digest validation, store-cache probes/promotions, and the old touch policy on both whole and ranged reads.
+
+One binary, four rotated arms on actual signed migrated authority history, with warm and per-request purged engine chunk caches; warm backing storage. Count channel and worker creation and shared hit/miss totals, exact byte reads, no fallback, and preserve DF70's existing accounting check under normal and race. Treat warm allocation/CPU separately from cold control; no production patch unless the measured benefit warrants the change.
