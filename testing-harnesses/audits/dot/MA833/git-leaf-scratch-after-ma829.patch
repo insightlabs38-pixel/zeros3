@@ -1,0 +1,63 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -84642,6 +84642,11 @@
+ // (one copy op byte yields at most 64 KiB), so a hostile header cannot make us
+ // allocate more than 64 KiB per delta byte nor more than maxOut.
+ func repGTApplyDelta(base, d []byte, maxOut int64) ([]byte, error) {
++	return repGTApplyDeltaInto(base, d, maxOut, nil)
++}
++
++// repGTApplyDeltaInto may overwrite only caller-owned scratch that does not alias either input.
++func repGTApplyDeltaInto(base, d []byte, maxOut int64, out []byte) ([]byte, error) {
+ 	src, tgt, i, err := repGTParseDeltaHeader(d)
+ 	if err != nil {
+ 		return nil, err
+@@ -84655,7 +84660,11 @@
+ 	if tgt > uint64(len(d))*0x10000 {
+ 		return nil, repGTcorrupt("delta target %d impossible from %d delta bytes", tgt, len(d))
+ 	}
+-	out := make([]byte, 0, tgt)
++	if out == nil || uint64(cap(out)) < tgt {
++		out = make([]byte, 0, tgt)
++	} else {
++		out = out[:0]
++	}
+ 	for i < len(d) {
+ 		off, size, ins, nx, err := repGTnextOp(d, i)
+ 		if err != nil {
+@@ -85657,6 +85666,7 @@
+ 		next    int
+ 	}
+ 	var stack []frame
++	var leaf []byte
+ 	register := func(i int, t repGTObjType, payload []byte, depth int) error {
+ 		e := &p.Entries[i]
+ 		e.Type, e.RSize, e.Depth = t, int64(len(payload)), depth
+@@ -85721,7 +85731,17 @@
+ 			if st.DeltaOut += int64(tgt); st.DeltaOut > lim.MaxDeltaOut {
+ 				return st, repGTlimit("delta output > %d", lim.MaxDeltaOut)
+ 			}
+-			out, err := repGTApplyDelta(f.payload, d, lim.MaxObjectSize)
++			// Registration hashes every output. Borrow storage only when neither
++			// the offset graph nor a still-pending reference can retain it.
++			var out []byte
++			if tgt <= 256<<10 && len(ofsKids[k]) == 0 && len(refWait) == 0 {
++				out, err = repGTApplyDeltaInto(f.payload, d, lim.MaxObjectSize, leaf)
++				if err == nil {
++					leaf = out[:0]
++				}
++			} else {
++				out, err = repGTApplyDelta(f.payload, d, lim.MaxObjectSize)
++			}
+ 			if err != nil {
+ 				return st, err
+ 			}
+@@ -102731,7 +102751,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "ee3ce40a1f27a161f92cc73cf4be09a722448a7cafd66b1c4599d22c8bfbcbf1"
++const rgProducerSource = "433b66c87cf074a4cacd7aa70d39d68b926e97448e28b7b4f650247dfd39eda8"
+ 
+ // END rgProducerSource
+ 
