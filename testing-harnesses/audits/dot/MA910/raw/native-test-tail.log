@@ -1,0 +1,10 @@
+    ma910_test.go:170: MA910 fixture=nginx lane=cross cold=false round=4 arm=3 counts=8 walked=7464 retained=64 cpu=1354 wall=1194 B=2255944 N=1994
+--- PASS: TestMA910NativeCAR (19.76s)
+    --- PASS: TestMA910NativeCAR/derived-narrow (1.18s)
+    --- PASS: TestMA910NativeCAR/derived-wide-padded (7.31s)
+    --- PASS: TestMA910NativeCAR/no-index (0.28s)
+    --- PASS: TestMA910NativeCAR/carv1 (0.28s)
+    --- PASS: TestMA910NativeCAR/curl (7.17s)
+    --- PASS: TestMA910NativeCAR/nginx (3.56s)
+PASS
+ok  	zeros3	19.774s

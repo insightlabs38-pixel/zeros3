@@ -8,7 +8,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
- "os"
+	"os"
 	"runtime"
 	"sync/atomic"
 	"syscall"
@@ -36,21 +36,29 @@ func TestMA910NativeCAR(t *testing.T) {
 		{"derived-wide-padded", 16384, 72, 513, 2},
 		{"no-index", 407, 320, 0, 1},
 		{"carv1", 419, 320, 0, 0},
- {"curl", 16401, 91, 0, 2},
- {"nginx", 8101, 93, 0, 2},
+		{"curl", 16401, 91, 0, 2},
+		{"nginx", 8101, 93, 0, 2},
 	} {
 		t.Run(f.name, func(t *testing.T) {
 			blocks := repTestBlocks(f.refs, f.block, int64(f.refs))
- if f.name=="curl"||f.name=="nginx" {
-  path:="../../ma849/archives/curl-8_17_0.tar.gz"
-  if f.name=="nginx"{path="../../ma849/archives/release-1.29.4.tar.gz"}
-  corpus,e:=os.ReadFile(path);mustOK(t,e);t.Logf("input %s %x",f.name,sha256.Sum256(corpus))
-  consumed:=0
-  for i:=range blocks{
-   n:=len(blocks[i]);if consumed+n>len(corpus){t.Fatal("not enough source bytes")}
-   blocks[i]=corpus[consumed:consumed+n];consumed+=n
-  }
- }
+			if f.name == "curl" || f.name == "nginx" {
+				path := "../../ma849/archives/curl-8_17_0.tar.gz"
+				if f.name == "nginx" {
+					path = "../../ma849/archives/release-1.29.4.tar.gz"
+				}
+				corpus, e := os.ReadFile(path)
+				mustOK(t, e)
+				t.Logf("input %s %x", f.name, sha256.Sum256(corpus))
+				consumed := 0
+				for i := range blocks {
+					n := len(blocks[i])
+					if consumed+n > len(corpus) {
+						t.Fatal("not enough source bytes")
+					}
+					blocks[i] = corpus[consumed : consumed+n]
+					consumed += n
+				}
+			}
 
 			data1 := repTestCAR(blocks)
 			data := data1
@@ -92,11 +100,12 @@ func TestMA910NativeCAR(t *testing.T) {
 			mustOK(t, l.s.authPublish(&authRecord{SHA: d, Size: int64(len(data)), Gen: 1, Form: authFormRep, Root: root, Sketch: make([]uint64, 16)}))
 			cr := Credentials{AccessKeyID: "MA910_LOCAL", SecretAccessKey: "local-test-key-only"}
 			sg := testSigner{accessKey: cr.AccessKeyID, secretKey: cr.SecretAccessKey, region: "us-east-1"}
-			done:=make(chan struct{}, 1)
-            api:=NewServer(l.s,cr,"us-east-1")
-            srv:=httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter,r *http.Request){
-            api.ServeHTTP(w,r);done<-struct{}{}
-            }))
+			done := make(chan struct{}, 1)
+			api := NewServer(l.s, cr, "us-east-1")
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				api.ServeHTTP(w, r)
+				done <- struct{}{}
+			}))
 			defer srv.Close()
 			type lane struct {
 				name      string
@@ -138,18 +147,29 @@ func TestMA910NativeCAR(t *testing.T) {
 							runtime.GC()
 							var a, b runtime.MemStats
 							runtime.ReadMemStats(&a)
-							old,nr:=ma910Walks.Load(),l.s.rep.rangeReads.Load()
- const requests=8
- w0,c0:=time.Now(),ma910CPU()
- for range requests{read()}
- wall,cpu:=time.Since(w0).Microseconds(),ma910CPU()-c0
- runtime.ReadMemStats(&b)
- walks:=ma910Walks.Load()-old
- side:=ma910Retained.Load()
- if got:=l.s.rep.rangeReads.Load()-nr;got!=requests{t.Fatalf("native range count %d",got)}
- if f.refs<4096||f.kind==0||arm==0{if side!=0{t.Fatal("unwanted directory")}} else if side==0{t.Fatal("missing directory")}
- t.Logf("MA910 fixture=%s lane=%s cold=%v round=%d arm=%d counts=%d walked=%d retained=%d cpu=%d wall=%d B=%d N=%d",f.name,ln.name,cold,rep,arm,requests,walks,side,cpu,wall,b.TotalAlloc-a.TotalAlloc,b.Mallocs-a.Mallocs)
+							old, nr := ma910Walks.Load(), l.s.rep.rangeReads.Load()
+							const requests = 8
+							w0, c0 := time.Now(), ma910CPU()
+							for range requests {
+								read()
+							}
+							wall, cpu := time.Since(w0).Microseconds(), ma910CPU()-c0
+							runtime.ReadMemStats(&b)
+							walks := ma910Walks.Load() - old
+							side := ma910Retained.Load()
+							if got := l.s.rep.rangeReads.Load() - nr; got != requests {
+								t.Fatalf("native range count %d", got)
+							}
+							if f.refs < 4096 || f.kind == 0 || arm == 0 {
+								if side != 0 {
+									t.Fatal("unwanted directory")
+								}
+							} else if side == 0 {
+								t.Fatal("missing directory")
+							}
+							t.Logf("MA910 fixture=%s lane=%s cold=%v round=%d arm=%d counts=%d walked=%d retained=%d cpu=%d wall=%d B=%d N=%d", f.name, ln.name, cold, rep, arm, requests, walks, side, cpu, wall, b.TotalAlloc-a.TotalAlloc, b.Mallocs-a.Mallocs)
 
+						}
 					}
 				}
 			}
