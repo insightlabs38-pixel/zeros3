@@ -3997,6 +3997,13 @@ func verifyPackFileSeed(path string, accept func(packEntry, []byte, []byte) bool
 // other codec must use verifyPackFile. Payload runs are checked on several
 // goroutines. Memory is one read buffer per goroutine.
 func verifyPackExact(path string, entries []packEntry, bodySHA [32]byte) (packInfo, error) {
+	return verifyPackStaged(path, entries, bodySHA, true)
+}
+
+// verifyPackStaged is verifyPackExact; without records it proves everything but
+// the record bytes (header, index, footer, length), for a caller that proved
+// those from the same durable file before writing the index (segment seal).
+func verifyPackStaged(path string, entries []packEntry, bodySHA [32]byte, records bool) (packInfo, error) {
 	f, err := openPackScan(path)
 	if err != nil {
 		return packInfo{}, err
@@ -4068,6 +4075,9 @@ func verifyPackExact(path string, entries []packEntry, bodySHA [32]byte) (packIn
 		if !bytes.Equal(have, r.want) {
 			return info, fmt.Errorf("pack: staged %s differs from what was written", r.name)
 		}
+	}
+	if !records {
+		return info, nil
 	}
 
 	// Record runs of about verifyRunBytes, claimed by a few goroutines.
@@ -14388,10 +14398,9 @@ type segment struct {
 	f       *os.File
 	size    int64 // bytes covered by a successful fsync: header + durable records
 	entries []packEntry
-	h       hash.Hash // SHA-256 over bytes [0,size)
-	noSeal  bool      // the tail could not be cut back: only recovery may seal it
-	units   int       // publication units whose frames are not yet written (under segMgr.mu)
-	v2      bool      // pack format 2: 16-byte record headers (seghdr2)
+	noSeal  bool // the tail could not be cut back: only recovery may seal it
+	units   int  // publication units whose frames are not yet written (under segMgr.mu)
+	v2      bool // pack format 2: 16-byte record headers (seghdr2)
 }
 
 // segID names a segment in the locator. Format 2 ids differ so that a format 1
@@ -14847,7 +14856,6 @@ func (m *segMgr) runBatch(batch []*segReq) error {
 		return m.failActive(seg, fmt.Errorf("segments: fsync: %w", err))
 	}
 	fireTestHook(hookSegAfterSync)
-	seg.h.Write(buf)
 	seg.size += int64(len(buf))
 	seg.entries = append(seg.entries, placed...)
 	if err := m.s.segPublish(seg, placed); err != nil {
@@ -14999,9 +15007,7 @@ func (m *segMgr) newSegment() (*segment, error) {
 		return fail(err)
 	}
 	fireTestHook(hookSegDirSynced)
-	seg := &segment{seq: seq, id: segID(seq, v2), path: path, f: f, size: packHeaderSize, h: sha256.New(), v2: v2}
-	seg.h.Write(hdr)
-	return seg, nil
+	return &segment{seq: seq, id: segID(seq, v2), path: path, f: f, size: packHeaderSize, v2: v2}, nil
 }
 
 // segPublish makes the records of a durable batch visible in the locator.
@@ -15050,9 +15056,9 @@ func (s *Store) segReplaceInfo(oldID string, info packInfo) error {
 }
 
 // seal turns a segment that nobody appends to into an ordinary pack-v1 file:
-// append index and footer, fsync, prove the file byte for byte, rename into
-// packs/, fsync both directories, swap the locator descriptor. A segment with
-// no records is removed. The only copy of a record is never removed: the pack
+// prove the durable body and take its digest (segBodyProof), append index and
+// footer, fsync, prove them, rename into packs/, fsync both directories, swap
+// the locator descriptor. A segment with no records is removed. The only copy of a record is never removed: the pack
 // name is a hard link to the very file the locator already reads.
 func (m *segMgr) seal(seg *segment) error {
 	err := m.sealOnce(seg)
@@ -15084,11 +15090,14 @@ func (m *segMgr) sealOnce(seg *segment) error {
 		}
 		return syncDir(dir)
 	}
+	h, err := segBodyProof(seg.f, seg.size, seg.entries, seg.v2)
+	if err != nil {
+		return fmt.Errorf("segment failed validation before sealing: %w", err)
+	}
 	index := make([]byte, len(seg.entries)*packIndexEntrySize)
 	for i, e := range seg.entries {
 		putPackIndexEntry(index[i*packIndexEntrySize:], e)
 	}
-	h := seg.h
 	h.Write(index)
 	var bodySHA [32]byte
 	h.Sum(bodySHA[:0])
@@ -15103,7 +15112,7 @@ func (m *segMgr) sealOnce(seg *segment) error {
 		return err
 	}
 	fireTestHook(hookSegSealSynced)
-	if _, err := verifyPackExact(seg.path, seg.entries, bodySHA); err != nil {
+	if _, err := verifyPackStaged(seg.path, seg.entries, bodySHA, false); err != nil {
 		return fmt.Errorf("sealed segment failed validation: %w", err)
 	}
 	packDir, err := s.ensurePackDir()
@@ -15148,6 +15157,109 @@ func (m *segMgr) sealOnce(seg *segment) error {
 	m.nSeals.Add(1)
 	observeLayout("pack", s.root, 1)
 	return nil
+}
+
+// segBodyProof reads a segment's durable bytes [0,size) once and proves them
+// exactly the header and the records of entries: the records tile the body,
+// every record header is the one the writer emits and every payload re-hashes
+// to its digest. It returns SHA-256 over those bytes, to be continued over the
+// index: the body digest that names the sealed pack. The writer keeps no
+// running digest, so nothing on the commit path or at open hashes a segment
+// twice; each byte is read once here and hashed twice, the records of a buffer
+// on a helper goroutine while this one continues the body digest.
+func segBodyProof(f *os.File, size int64, entries []packEntry, v2 bool) (hash.Hash, error) {
+	// a run of records, with the header and one more record, fits the largest pooled buffer
+	const runBytes = 2*cdcMaxChunkSize - maxPackedChunkBytes - packRecordHeaderSize - packHeaderSize
+	rh := packRecHdr(v2)
+	var want [packHeaderSize]byte
+	putPackHeaderV(want[:], v2)
+	type run struct {
+		data   []byte
+		start  int64
+		lo, hi int
+		done   chan error
+	}
+	todo := make(chan run, 1)
+	go func() {
+		for r := range todo {
+			var err error
+			for j := r.lo; j < r.hi && err == nil; j++ {
+				e := entries[j]
+				rec := r.data[int64(e.off)-rh-r.start:]
+				if !packRecordHeaderOK(rec, e) {
+					err = fmt.Errorf("segment record %d header differs from what was written", j)
+				} else if sha256.Sum256(rec[rh:rh+int64(e.stored)]) != e.sha {
+					err = fmt.Errorf("segment record %d: chunk %x is corrupt (%w)", j, e.sha, errChunkCorrupt)
+				}
+			}
+			r.done <- err
+		}
+	}()
+	h := sha256.New()
+	var bufs [2]*[]byte
+	done := [2]chan error{make(chan error, 1), make(chan error, 1)}
+	var busy [2]bool
+	wait := func(i int) (err error) {
+		if busy[i] {
+			busy[i] = false
+			err = <-done[i]
+		}
+		return err
+	}
+	defer func() {
+		close(todo)
+		for i := range bufs {
+			wait(i)
+			if bufs[i] != nil {
+				putClassBuf(bufs[i])
+			}
+		}
+	}()
+	start, lo := int64(0), 0
+	for k := 0; lo < len(entries); k++ {
+		end, hi := start, lo
+		if start == 0 {
+			end = packHeaderSize
+		}
+		for hi < len(entries) && (hi == lo || end-start < runBytes) {
+			e := &entries[hi]
+			if e.v2 != v2 || int64(e.off)-rh != end {
+				return nil, fmt.Errorf("segment record %d is not where the previous one ends", hi)
+			}
+			end = int64(e.off) + int64(e.stored)
+			hi++
+		}
+		if end > size || (hi == len(entries) && end != size) {
+			return nil, fmt.Errorf("segment records end at %d, durable size is %d", end, size)
+		}
+		i := k & 1
+		if err := wait(i); err != nil {
+			return nil, err
+		}
+		if bufs[i] == nil || int64(cap(*bufs[i])) < end-start {
+			if bufs[i] != nil {
+				putClassBuf(bufs[i])
+			}
+			bufs[i] = getClassBuf(int(max(end-start, min(size, 2*cdcMaxChunkSize))))
+		}
+		data := (*bufs[i])[:end-start]
+		if _, err := f.ReadAt(data, start); err != nil {
+			return nil, fmt.Errorf("re-reading segment bytes %d-%d: %w", start, end, err)
+		}
+		if start == 0 && !bytes.Equal(data[:packHeaderSize], want[:]) {
+			return nil, errors.New("segment header differs from what was written")
+		}
+		busy[i] = true
+		todo <- run{data, start, lo, hi, done[i]}
+		h.Write(data)
+		start, lo = end, hi
+	}
+	for i := range busy {
+		if err := wait(i); err != nil {
+			return nil, err
+		}
+	}
+	return h, nil
 }
 
 // fillSegmentSummary adds the open segments' durable size to a pack summary.
@@ -15310,8 +15422,7 @@ type segScan struct {
 	size    int64 // file size
 	valid   int64 // end of the valid prefix
 	entries []packEntry
-	h       hash.Hash // SHA-256 over the valid prefix
-	sealed  bool      // the file is a complete, verified pack
+	sealed  bool // the file is a complete, verified pack
 	packID  string
 	badHdr  bool
 	v2      bool // pack format 2 header (seghdr2)
@@ -15354,8 +15465,6 @@ func scanSegmentFile(path string) (segScan, error) {
 		sc.badHdr = true
 		return sc, nil
 	}
-	sc.h = sha256.New()
-	sc.h.Write(hdr[:])
 	sc.valid = packHeaderSize
 	r := newSectionReader(f, packHeaderSize, sc.size-packHeaderSize, 1<<20)
 	payload := make([]byte, min(maxPackedChunkBytes, sc.size)) // a record is never larger than the file
@@ -15404,8 +15513,6 @@ func scanSegmentFile(path string) (segScan, error) {
 		}
 		seen[e.sha] = struct{}{}
 		e.off = uint64(sc.valid) + uint64(rh)
-		sc.h.Write(hb[:rh])
-		sc.h.Write(buf)
 		sc.entries = append(sc.entries, e)
 		sc.valid += rh + int64(e.stored)
 	}
@@ -15502,7 +15609,7 @@ func (s *Store) recoverSegments() error {
 				return err
 			}
 		}
-		seg := &segment{seq: seq, id: segID(seq, sc.v2), path: path, f: f, size: sc.valid, entries: sc.entries, h: sc.h, v2: sc.v2}
+		seg := &segment{seq: seq, id: segID(seq, sc.v2), path: path, f: f, size: sc.valid, entries: sc.entries, v2: sc.v2}
 		if err := s.segPublish(seg, seg.entries); err != nil {
 			f.Close()
 			return err
