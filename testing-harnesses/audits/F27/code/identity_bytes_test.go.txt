@@ -1,0 +1,28 @@
+package main
+
+import (
+	"crypto/md5"
+	"encoding/hex"
+	"fmt"
+	"os"
+	"testing"
+	"time"
+)
+
+func TestF27IdentityBytes(t *testing.T) {
+	body := []byte("package main\n")
+	sum := md5.Sum(body)
+	id := newUUIDv7()
+	m := manifestV1{ManifestFormatVersion: manifestFormatVersion, CDCFormatVersion: cdcFormatVersion, HashAlgorithm: "sha256",
+		ManifestUUID: id, VersionID: id, TotalLength: int64(len(body)), Chunks: []chunkRef{{SHA256: hex.EncodeToString(make([]byte, 32)), Length: int64(len(body))}},
+		ObjectSHA256: hex.EncodeToString(make([]byte, 32)), ETag: hex.EncodeToString(sum[:]), ContentType: "text/plain; charset=utf-8",
+		CreatedAt: time.Now().UTC()}
+	b, err := encodeBinaryManifest(m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	at, _ := m.CreatedAt.AppendText(nil)
+	j := appendJournalBinRoot(nil, id, id, m.ETag, m.ContentType, m.TotalLength, [32]byte{})
+	fmt.Fprintf(os.Stderr, "ZMF2 manifest %d B: uuid %d, version %d, etag %d, created %d, ctype %d; journal root payload %d B\n",
+		len(b), len(m.ManifestUUID), len(m.VersionID), len(m.ETag), len(at), len(m.ContentType), len(j))
+}
