@@ -1,0 +1,70 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -69911,6 +69911,7 @@
+ 		return repCorrupt("SQLite range [%d,+%d) outside %d bytes", off, n, rc.size)
+ 	}
+ 	end := off + n
++	bodySlice := n <= 4096 && rc.pageSize >= 16<<10
+ 	ps := int64(rc.pageSize)
+ 	for pos := off; pos < end; {
+ 		pg := pos / ps
+@@ -69929,13 +69930,23 @@
+ 		last := min((end-1)/ps, rc.pages-1, (k+1)*int64(rc.fanout)-1)
+ 		c.prefetch(entryIDs(ents[pg-k*int64(rc.fanout) : last-k*int64(rc.fanout)+1]))
+ 		for ; pg <= last && pos < end; pg++ {
+-			data, err := rc.page(c, ents[pg-k*int64(rc.fanout)], pg)
++			lo := pos - pg*ps
++			hi := min(ps, end-pg*ps)
++			e := ents[pg-k*int64(rc.fanout)]
++			var piece []byte
++			if bodySlice && e.split && lo >= 4 {
++				piece, err = sqliteSplitBodySlice(c, rc, e, pg, lo, hi)
++			} else {
++				var full []byte
++				full, err = rc.page(c, e, pg)
++				if err == nil {
++					piece = full[lo:hi]
++				}
++			}
+ 			if err != nil {
+ 				return err
+ 			}
+-			lo := pos - pg*ps
+-			hi := min(ps, end-pg*ps)
+-			if _, err := w.Write(data[lo:hi]); err != nil {
++			if _, err := w.Write(piece); err != nil {
+ 				return err
+ 			}
+ 			pos = pg*ps + hi
+@@ -69944,6 +69955,22 @@
+ 	return nil
+ }
+ 
++func sqliteSplitBodySlice(c *repCall, rc *sqliteRecipe, e sqliteEntry, idx, lo, hi int64) ([]byte, error) {
++	body, err := c.getAny(e.id)
++	if err != nil {
++		return nil, err
++	}
++	if idx == 0 || len(body) != rc.pageSize-4 {
++		return nil, repCorrupt("SQLite split page component %d bytes", len(body))
++	}
++	head := idx + 2 + e.delta
++	if head < 0 || head > 1<<32-1 {
++		return nil, repCorrupt("SQLite page %d head %d out of range", idx, head)
++	}
++
++	return body[lo-4 : hi-4], nil
++}
++
+ // encodeSQLite analyses a SQLite database file and writes its components.
+ func (b *repBuilder) encodeSQLite(r io.ReaderAt, size int64) (*repObject, error) {
+ 	if err := b.budget.inspect(size); err != nil {
+@@ -102757,7 +102784,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "69b33a4fc39cf78927640b758087524f234df64bbb3d93fadf8280702dd41453"
++const rgProducerSource = "0e1432d79c00168335b9d5ed28caf52b3ebde50fab4623a04bea0a42d5d8cbaf"
+ 
+ // END rgProducerSource
+ 
