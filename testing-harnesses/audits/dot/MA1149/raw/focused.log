@@ -1,0 +1,7 @@
+=== RUN   TestMA1149FlushTrailerHoldout
+    ma1149_test.go:73: holdout=flush-plain.sst trailers=32768 min=257 max=8388609 charge_before=457752 charge_after=326680
+    ma1149_test.go:73: holdout=flush-snappy.sst trailers=32768 min=257 max=8388609 charge_before=457752 charge_after=326680
+    ma1149_test.go:129: signed_ranges=512 signed_whole=2
+--- PASS: TestMA1149FlushTrailerHoldout (3.81s)
+PASS
+ok  	zeros3	3.815s
