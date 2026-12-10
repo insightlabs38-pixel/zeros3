@@ -1,0 +1,11 @@
+    ma915_test.go:178: MA915 fixture=nginx lane=cross cold=false round=6 arm=1 counts=8 walked=57048 jumps=0 cpu=2540 wall=1948 B=2279448 N=2034
+--- PASS: TestMA915NativeCAR (15.07s)
+    --- PASS: TestMA915NativeCAR/derived-narrow (0.75s)
+    --- PASS: TestMA915NativeCAR/derived-wide-padded (5.22s)
+    --- PASS: TestMA915NativeCAR/no-index (0.71s)
+    --- PASS: TestMA915NativeCAR/carv1 (0.23s)
+    --- PASS: TestMA915NativeCAR/curl (5.13s)
+    --- PASS: TestMA915NativeCAR/stored (0.47s)
+    --- PASS: TestMA915NativeCAR/nginx (2.56s)
+PASS
+ok  	zeros3	15.087s
