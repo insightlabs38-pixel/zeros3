@@ -1,0 +1,3 @@
+# LR411: test cost-aware admission under a tight typed-metadata cap (staged)
+
+Use LR410's alias-correct charged capacity and independent verified range reads. At 2 MiB compare LRU with a second-use, capped aging admission rule weighted either by native segment count (available from a validated plan) or measured parsing CPU (diagnostic comparator). Include corrected mixed-skew, one-pass, round-robin, hot-pair, phase-shifted and scan-and-return scenarios. Measure physical reads, CPU and eviction churn, not just hit rate. Do not propose service integration without stable mixed-case gains and separate concurrency/retention checks.

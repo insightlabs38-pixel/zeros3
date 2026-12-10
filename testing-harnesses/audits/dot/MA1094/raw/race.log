@@ -1,0 +1,9 @@
+=== RUN   TestMA1094SignedPacked
+    ma1094_test.go:43: fixture=ma863/source/testdata/p7/pa_brotli.parquet stored=111014 root=86436cc3c3807b3e309adf5ff74add08d353f3c1c9a5347031553ca2a6b83681
+    ma1094_test.go:43: fixture=ma863/source/testdata/p7/pa_brotli_q6.parquet stored=111010 root=f0fe3b19ab099395a68c7a15f0545ec65a07f11e7e82af9253823792feb397b5
+    ma1094_test.go:43: fixture=ma863/source/testdata/p7/pa_lz4_raw.parquet stored=140103 root=79c06dedf7a7b94e458a30ee0ddfb19c2c248a5f5ed0bff1a03cd2ef06a4664e
+--- PASS: TestMA1094SignedPacked (8.55s)
+=== RUN   TestRepParquetParallelReplayIsExact
+--- PASS: TestRepParquetParallelReplayIsExact (18.04s)
+PASS
+ok  	zeros3	27.635s

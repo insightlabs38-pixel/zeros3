@@ -1,0 +1,40 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -123836,8 +123836,23 @@
+ 		bstart := len(out)
+ 		if !last && r.bits(1) == 1 { // uncompressed
+ 			r.alignByte()
+-			for i := 0; i < mlen && !r.bad; i++ {
+-				out = append(out, byte(r.bits(8)))
++			if !r.bad && mlen <= int(r.nacc>>3)+len(r.b)-r.pos {
++				// After alignment, consume complete buffered bytes before the
++				// contiguous span in the backing input.
++				n := min(mlen, int(r.nacc>>3))
++				for i := 0; i < n; i++ {
++					out = append(out, byte(r.acc))
++					r.acc >>= 8
++					r.nacc -= 8
++				}
++				if left := mlen - n; left > 0 {
++					out = append(out, r.b[r.pos:r.pos+left]...)
++					r.pos += left
++				}
++			} else {
++				for i := 0; i < mlen && !r.bad; i++ {
++					out = append(out, byte(r.bits(8)))
++				}
+ 			}
+ 			tr.Blocks = append(tr.Blocks, hcBrotliz3TraceBlock{bstart, len(out), true, false})
+ 			continue
+@@ -123887,6 +123902,11 @@
+ 				return nil, hcBrotliz3ErrCorrupt
+ 			}
+ 		}
++		// The compressed block tables and the output bound already passed.
++		// Cap speculative growth to ordinary block sizes.
++		if mlen >= 1024 && mlen <= 1<<20 && cap(out)-len(out) < mlen {
++			out = slices.Grow(out, mlen)
++		}
+ 		end := len(out) + mlen
+ 		for len(out) < end && !r.bad {
+ 			if bi.count == 0 {
