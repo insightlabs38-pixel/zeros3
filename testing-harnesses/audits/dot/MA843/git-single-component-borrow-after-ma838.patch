@@ -1,0 +1,27 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -86031,7 +86031,14 @@
+ 				if len(b) > 64<<20-len(z) {
+ 					return repGTlimit("compressed entry exceeds 64 MiB")
+ 				}
+-				z = append(z, b...)
++				// The single component is already verified and only read
++				// until the synchronous writer returns. Multi-piece
++				// reconstruction still owns its concatenation.
++				if len(ps) == 1 {
++					z = b
++				} else {
++					z = append(z, b...)
++				}
+ 			}
+ 		} else {
+ 			return repGTErrUnsupported // plaintext/set forms remain research-only
+@@ -102757,7 +102764,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "6bb46c0bcbe4781a298a77595d3c7a75f750658a95e58236e684e8fc68bfcfb8"
++const rgProducerSource = "38ca3146e6e90510dc68c4f83cfa5fae3904687072a983197f945a5107760d5a"
+ 
+ // END rgProducerSource
+ 

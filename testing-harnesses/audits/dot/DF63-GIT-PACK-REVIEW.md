@@ -11,3 +11,5 @@
 - [MA838](MA838/RESULT.md) qualified exact REF payload promotion. [MA836](MA836/RESULT.md) shows resolver-only gains; [MA835](MA835/RESULT.md) and [MA837](MA837/RESULT.md) preserve held alternatives. [LR381](LR381/PLAN.md) follows independent source locality.
 
 - [MA839 native REF evidence](MA839/RESULT.md): 21–26% less construction CPU and 52–53% fewer allocated bytes. Large OFS near parity. Small SHA256 REF slower in this set; long SHA256 not yet tested.
+
+- [MA842](MA842/RESULT.md) extended the REF construction evidence to verified SHA-256 packs. [MA843](MA843/RESULT.md) qualifies single-piece read borrowing independently of the [LR382](LR382/RESULT.md) Git range experiment.
