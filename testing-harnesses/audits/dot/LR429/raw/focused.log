@@ -1,0 +1,52 @@
+=== RUN   TestLR429WindowBudgetFloor
+    lr429_test.go:135: cap_kib=4096 regime=meta round=0 window=0 signed=216 pqt=51 sst=51 roots=60 winhits=0 windecode=0 winmiss=0 winbytes=0 charges=4024023 cpu=1353437000 alloc=406649632
+    lr429_test.go:135: cap_kib=4096 regime=meta round=0 window=256 signed=216 pqt=36 sst=36 roots=0 winhits=0 windecode=642660410 winmiss=30 winbytes=0 charges=3931951 cpu=990357000 alloc=496803704
+    lr429_test.go:135: cap_kib=4096 regime=meta round=0 window=512 signed=216 pqt=0 sst=0 roots=0 winhits=24 windecode=127982592 winmiss=6 winbytes=98304 charges=3344092 cpu=780290000 alloc=403414928
+    lr429_test.go:135: cap_kib=4096 regime=meta round=0 window=768 signed=216 pqt=0 sst=0 roots=0 winhits=24 windecode=256069212 winmiss=6 winbytes=98304 charges=3344092 cpu=715462000 alloc=394506648
+    lr429_test.go:135: cap_kib=4096 regime=meta round=1 window=256 signed=216 pqt=36 sst=36 roots=0 winhits=0 windecode=641158644 winmiss=30 winbytes=0 charges=3931951 cpu=955690000 alloc=458022232
+    lr429_test.go:135: cap_kib=4096 regime=meta round=1 window=512 signed=216 pqt=0 sst=0 roots=0 winhits=24 windecode=125742386 winmiss=6 winbytes=98304 charges=3344092 cpu=506269000 alloc=397718624
+    lr429_test.go:135: cap_kib=4096 regime=meta round=1 window=768 signed=216 pqt=0 sst=0 roots=0 winhits=24 windecode=129437389 winmiss=6 winbytes=98304 charges=3344092 cpu=724824000 alloc=399284784
+    lr429_test.go:135: cap_kib=4096 regime=meta round=1 window=0 signed=216 pqt=51 sst=51 roots=60 winhits=0 windecode=0 winmiss=0 winbytes=0 charges=4024023 cpu=924694000 alloc=403607768
+    lr429_test.go:135: cap_kib=4096 regime=meta round=2 window=512 signed=216 pqt=0 sst=0 roots=0 winhits=24 windecode=123618730 winmiss=6 winbytes=98304 charges=3344092 cpu=512268000 alloc=405647920
+    lr429_test.go:135: cap_kib=4096 regime=meta round=2 window=768 signed=216 pqt=0 sst=0 roots=0 winhits=24 windecode=127439613 winmiss=6 winbytes=98304 charges=3344092 cpu=512208000 alloc=408257112
+    lr429_test.go:135: cap_kib=4096 regime=meta round=2 window=0 signed=216 pqt=51 sst=51 roots=60 winhits=0 windecode=0 winmiss=0 winbytes=0 charges=4024023 cpu=1113994000 alloc=397666576
+    lr429_test.go:135: cap_kib=4096 regime=meta round=2 window=256 signed=216 pqt=36 sst=36 roots=0 winhits=0 windecode=628842137 winmiss=30 winbytes=0 charges=3931951 cpu=999592000 alloc=510293176
+    lr429_test.go:135: cap_kib=4096 regime=meta round=3 window=768 signed=216 pqt=0 sst=0 roots=0 winhits=24 windecode=122744177 winmiss=6 winbytes=98304 charges=3344092 cpu=1173786000 alloc=395848088
+    lr429_test.go:135: cap_kib=4096 regime=meta round=3 window=0 signed=216 pqt=51 sst=51 roots=60 winhits=0 windecode=0 winmiss=0 winbytes=0 charges=4024023 cpu=942983000 alloc=396168960
+    lr429_test.go:135: cap_kib=4096 regime=meta round=3 window=256 signed=216 pqt=36 sst=36 roots=0 winhits=0 windecode=928511117 winmiss=30 winbytes=0 charges=3931951 cpu=1401157000 alloc=461184976
+    lr429_test.go:135: cap_kib=4096 regime=meta round=3 window=512 signed=216 pqt=0 sst=0 roots=0 winhits=24 windecode=134310291 winmiss=6 winbytes=98304 charges=3344092 cpu=564034000 alloc=390964896
+    lr429_test.go:135: cap_kib=4096 regime=windows round=0 window=0 signed=276 pqt=15 sst=15 roots=20 winhits=0 windecode=0 winmiss=0 winbytes=0 charges=3950007 cpu=5482088000 alloc=1676692048
+    lr429_test.go:135: cap_kib=4096 regime=windows round=0 window=256 signed=276 pqt=0 sst=0 roots=0 winhits=0 windecode=4312143092 winmiss=180 winbytes=0 charges=3931951 cpu=5639646000 alloc=1822518816
+    lr429_test.go:135: cap_kib=4096 regime=windows round=0 window=512 signed=276 pqt=0 sst=0 roots=0 winhits=40 windecode=3240951793 winmiss=140 winbytes=425984 charges=3671772 cpu=4373673000 alloc=1521225064
+    lr429_test.go:135: cap_kib=4096 regime=windows round=0 window=768 signed=276 pqt=0 sst=0 roots=0 winhits=112 windecode=1445227713 winmiss=68 winbytes=557056 charges=3802844 cpu=2454596000 alloc=940013312
+    lr429_test.go:135: cap_kib=4096 regime=windows round=1 window=256 signed=276 pqt=0 sst=0 roots=0 winhits=0 windecode=4171539843 winmiss=180 winbytes=0 charges=3931951 cpu=5306087000 alloc=1793123816
+    lr429_test.go:135: cap_kib=4096 regime=windows round=1 window=512 signed=276 pqt=0 sst=0 roots=0 winhits=52 windecode=2774358069 winmiss=128 winbytes=442368 charges=3688156 cpu=3948423000 alloc=1385397960
+    lr429_test.go:135: cap_kib=4096 regime=windows round=1 window=768 signed=276 pqt=0 sst=0 roots=0 winhits=112 windecode=1394997130 winmiss=68 winbytes=557056 charges=3802844 cpu=2417257000 alloc=935643960
+    lr429_test.go:135: cap_kib=4096 regime=windows round=1 window=0 signed=276 pqt=15 sst=15 roots=20 winhits=0 windecode=0 winmiss=0 winbytes=0 charges=3950007 cpu=5050580000 alloc=1693677272
+    lr429_test.go:135: cap_kib=4096 regime=windows round=2 window=512 signed=276 pqt=0 sst=0 roots=0 winhits=40 windecode=3109828450 winmiss=140 winbytes=425984 charges=3671772 cpu=4489889000 alloc=1522314128
+    lr429_test.go:135: cap_kib=4096 regime=windows round=2 window=768 signed=276 pqt=0 sst=0 roots=0 winhits=112 windecode=1550779411 winmiss=68 winbytes=557056 charges=3802844 cpu=2785872000 alloc=938804472
+    lr429_test.go:135: cap_kib=4096 regime=windows round=2 window=0 signed=276 pqt=15 sst=15 roots=20 winhits=0 windecode=0 winmiss=0 winbytes=0 charges=3950007 cpu=4899875000 alloc=1708048616
+    lr429_test.go:135: cap_kib=4096 regime=windows round=2 window=256 signed=276 pqt=0 sst=0 roots=0 winhits=0 windecode=4025325875 winmiss=180 winbytes=0 charges=3931951 cpu=5163663000 alloc=1837034432
+    lr429_test.go:135: cap_kib=4096 regime=windows round=3 window=768 signed=276 pqt=0 sst=0 roots=0 winhits=112 windecode=1434358302 winmiss=68 winbytes=557056 charges=3802844 cpu=2502574000 alloc=944792232
+    lr429_test.go:135: cap_kib=4096 regime=windows round=3 window=0 signed=276 pqt=15 sst=15 roots=20 winhits=0 windecode=0 winmiss=0 winbytes=0 charges=3950007 cpu=5006360000 alloc=1696150624
+    lr429_test.go:135: cap_kib=4096 regime=windows round=3 window=256 signed=276 pqt=0 sst=0 roots=0 winhits=0 windecode=4014238741 winmiss=180 winbytes=0 charges=3931951 cpu=5160238000 alloc=1798242136
+    lr429_test.go:135: cap_kib=4096 regime=windows round=3 window=512 signed=276 pqt=0 sst=0 roots=0 winhits=52 windecode=2668887582 winmiss=128 winbytes=442368 charges=3688156 cpu=3686005000 alloc=1378763904
+    lr429_test.go:135: cap_kib=4096 regime=switch round=0 window=0 signed=246 pqt=33 sst=33 roots=36 winhits=0 windecode=0 winmiss=0 winbytes=0 charges=4024023 cpu=2811524000 alloc=1038191272
+    lr429_test.go:135: cap_kib=4096 regime=switch round=0 window=256 signed=246 pqt=18 sst=18 roots=0 winhits=0 windecode=2085749639 winmiss=90 winbytes=0 charges=3931951 cpu=3086728000 alloc=1161703272
+    lr429_test.go:135: cap_kib=4096 regime=switch round=0 window=512 signed=246 pqt=0 sst=0 roots=0 winhits=32 windecode=1326360691 winmiss=58 winbytes=425984 charges=3671772 cpu=2430451000 alloc=941028576
+    lr429_test.go:135: cap_kib=4096 regime=switch round=0 window=768 signed=246 pqt=0 sst=0 roots=0 winhits=46 windecode=980317121 winmiss=44 winbytes=557056 charges=3802844 cpu=2017934000 alloc=845830792
+    lr429_test.go:135: cap_kib=4096 regime=switch round=1 window=256 signed=246 pqt=18 sst=18 roots=0 winhits=0 windecode=2063316815 winmiss=90 winbytes=0 charges=3931951 cpu=3244741000 alloc=1119184952
+    lr429_test.go:135: cap_kib=4096 regime=switch round=1 window=512 signed=246 pqt=0 sst=0 roots=0 winhits=36 windecode=1170478721 winmiss=54 winbytes=442368 charges=3688156 cpu=2231192000 alloc=913716064
+    lr429_test.go:135: cap_kib=4096 regime=switch round=1 window=768 signed=246 pqt=0 sst=0 roots=0 winhits=46 windecode=949275473 winmiss=44 winbytes=557056 charges=3802844 cpu=2001806000 alloc=830853600
+    lr429_test.go:135: cap_kib=4096 regime=switch round=1 window=0 signed=246 pqt=33 sst=33 roots=36 winhits=0 windecode=0 winmiss=0 winbytes=0 charges=4024023 cpu=3201542000 alloc=1043218456
+    lr429_test.go:135: cap_kib=4096 regime=switch round=2 window=512 signed=246 pqt=0 sst=0 roots=0 winhits=32 windecode=1388869989 winmiss=58 winbytes=425984 charges=3671772 cpu=2498208000 alloc=945428728
+    lr429_test.go:135: cap_kib=4096 regime=switch round=2 window=768 signed=246 pqt=0 sst=0 roots=0 winhits=46 windecode=1122318256 winmiss=44 winbytes=557056 charges=3802844 cpu=2246982000 alloc=851631512
+    lr429_test.go:135: cap_kib=4096 regime=switch round=2 window=0 signed=246 pqt=33 sst=33 roots=36 winhits=0 windecode=0 winmiss=0 winbytes=0 charges=4024023 cpu=3217347000 alloc=1047235688
+    lr429_test.go:135: cap_kib=4096 regime=switch round=2 window=256 signed=246 pqt=18 sst=18 roots=0 winhits=0 windecode=2150815790 winmiss=90 winbytes=0 charges=3931951 cpu=3259502000 alloc=1176232824
+    lr429_test.go:135: cap_kib=4096 regime=switch round=3 window=768 signed=246 pqt=0 sst=0 roots=0 winhits=46 windecode=1045040899 winmiss=44 winbytes=557056 charges=3802844 cpu=2142888000 alloc=845668376
+    lr429_test.go:135: cap_kib=4096 regime=switch round=3 window=0 signed=246 pqt=33 sst=33 roots=36 winhits=0 windecode=0 winmiss=0 winbytes=0 charges=4024023 cpu=3274840000 alloc=1053514184
+    lr429_test.go:135: cap_kib=4096 regime=switch round=3 window=256 signed=246 pqt=18 sst=18 roots=0 winhits=0 windecode=2105477140 winmiss=90 winbytes=0 charges=3931951 cpu=3244097000 alloc=1127267048
+    lr429_test.go:135: cap_kib=4096 regime=switch round=3 window=512 signed=246 pqt=0 sst=0 roots=0 winhits=36 windecode=1191100402 winmiss=54 winbytes=442368 charges=3688156 cpu=2306645000 alloc=914962072
+--- PASS: TestLR429WindowBudgetFloor (131.72s)
+PASS
+ok  	zeros3	131.732s
