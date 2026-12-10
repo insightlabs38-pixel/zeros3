@@ -1,0 +1,48 @@
+=== RUN   TestLRZipBoundary
+=== RUN   TestLRZipBoundary/nginx
+    lrzipboundary_test.go:162: LRZB family=nginx release=release-1.26.3 arm=0 positions=0 lane=0 requests=250 records=43 cost=8540903 p95=49466 chunkp95=1 digest=8b0848d5b9297e1cf1be025840f349394ccd97ff0f154823d514cf5dee765e01
+    lrzipboundary_test.go:162: LRZB family=nginx release=release-1.26.3 arm=0 positions=0 lane=1 requests=250 records=43 cost=8634350 p95=49466 chunkp95=1 digest=8b0848d5b9297e1cf1be025840f349394ccd97ff0f154823d514cf5dee765e01
+    lrzipboundary_test.go:162: LRZB family=nginx release=release-1.26.3 arm=0 positions=0 lane=2 requests=249 records=43 cost=8421372 p95=49466 chunkp95=1 digest=8b0848d5b9297e1cf1be025840f349394ccd97ff0f154823d514cf5dee765e01
+    lrzipboundary_test.go:162: LRZB family=nginx release=release-1.26.3 arm=0 positions=0 lane=3 requests=128 records=43 cost=4329263 p95=49466 chunkp95=1 digest=8b0848d5b9297e1cf1be025840f349394ccd97ff0f154823d514cf5dee765e01
+    lrzipboundary_test.go:162: LRZB family=nginx release=release-1.26.3 arm=1 positions=46 lane=0 requests=250 records=73 cost=5152156 p95=43476 chunkp95=1 digest=8b0848d5b9297e1cf1be025840f349394ccd97ff0f154823d514cf5dee765e01
+    lrzipboundary_test.go:162: LRZB family=nginx release=release-1.26.3 arm=1 positions=46 lane=1 requests=250 records=73 cost=5160265 p95=37924 chunkp95=1 digest=8b0848d5b9297e1cf1be025840f349394ccd97ff0f154823d514cf5dee765e01
+    lrzipboundary_test.go:162: LRZB family=nginx release=release-1.26.3 arm=1 positions=46 lane=2 requests=249 records=73 cost=5834643 p95=43476 chunkp95=2 digest=8b0848d5b9297e1cf1be025840f349394ccd97ff0f154823d514cf5dee765e01
+    lrzipboundary_test.go:162: LRZB family=nginx release=release-1.26.3 arm=1 positions=46 lane=3 requests=128 records=73 cost=2664791 p95=37924 chunkp95=2 digest=8b0848d5b9297e1cf1be025840f349394ccd97ff0f154823d514cf5dee765e01
+    lrzipboundary_test.go:162: LRZB family=nginx release=release-1.26.3 arm=2 positions=6 lane=0 requests=250 records=45 cost=8443962 p95=49466 chunkp95=1 digest=8b0848d5b9297e1cf1be025840f349394ccd97ff0f154823d514cf5dee765e01
+    lrzipboundary_test.go:162: LRZB family=nginx release=release-1.26.3 arm=2 positions=6 lane=1 requests=250 records=45 cost=8488425 p95=49466 chunkp95=1 digest=8b0848d5b9297e1cf1be025840f349394ccd97ff0f154823d514cf5dee765e01
+    lrzipboundary_test.go:162: LRZB family=nginx release=release-1.26.3 arm=2 positions=6 lane=2 requests=249 records=45 cost=8473695 p95=49466 chunkp95=2 digest=8b0848d5b9297e1cf1be025840f349394ccd97ff0f154823d514cf5dee765e01
+    lrzipboundary_test.go:162: LRZB family=nginx release=release-1.26.3 arm=2 positions=6 lane=3 requests=128 records=45 cost=4300924 p95=49466 chunkp95=1 digest=8b0848d5b9297e1cf1be025840f349394ccd97ff0f154823d514cf5dee765e01
+    lrzipboundary_test.go:162: LRZB family=nginx release=release-1.28.0 arm=0 positions=0 lane=0 requests=251 records=43 cost=8693947 p95=49498 chunkp95=1 digest=04e2eb77b9b9a82208c146716974b357df5e57ff84299897008fa0ebdd0262ab
+    lrzipboundary_test.go:162: LRZB family=nginx release=release-1.28.0 arm=0 positions=0 lane=1 requests=251 records=43 cost=8791708 p95=49498 chunkp95=1 digest=04e2eb77b9b9a82208c146716974b357df5e57ff84299897008fa0ebdd0262ab
+    lrzipboundary_test.go:162: LRZB family=nginx release=release-1.28.0 arm=0 positions=0 lane=2 requests=250 records=43 cost=8602147 p95=49498 chunkp95=1 digest=04e2eb77b9b9a82208c146716974b357df5e57ff84299897008fa0ebdd0262ab
+    lrzipboundary_test.go:162: LRZB family=nginx release=release-1.28.0 arm=0 positions=0 lane=3 requests=128 records=43 cost=4386979 p95=49498 chunkp95=1 digest=04e2eb77b9b9a82208c146716974b357df5e57ff84299897008fa0ebdd0262ab
+    lrzipboundary_test.go:162: LRZB family=nginx release=release-1.28.0 arm=1 positions=48 lane=0 requests=251 records=75 cost=5079928 p95=37137 chunkp95=1 digest=04e2eb77b9b9a82208c146716974b357df5e57ff84299897008fa0ebdd0262ab
+    lrzipboundary_test.go:162: LRZB family=nginx release=release-1.28.0 arm=1 positions=48 lane=1 requests=251 records=75 cost=5095039 p95=35056 chunkp95=1 digest=04e2eb77b9b9a82208c146716974b357df5e57ff84299897008fa0ebdd0262ab
+    lrzipboundary_test.go:162: LRZB family=nginx release=release-1.28.0 arm=1 positions=48 lane=2 requests=250 records=75 cost=5780886 p95=39397 chunkp95=2 digest=04e2eb77b9b9a82208c146716974b357df5e57ff84299897008fa0ebdd0262ab
+    lrzipboundary_test.go:162: LRZB family=nginx release=release-1.28.0 arm=1 positions=48 lane=3 requests=128 records=75 cost=2603217 p95=37137 chunkp95=1 digest=04e2eb77b9b9a82208c146716974b357df5e57ff84299897008fa0ebdd0262ab
+    lrzipboundary_test.go:162: LRZB family=nginx release=release-1.28.0 arm=2 positions=6 lane=0 requests=251 records=45 cost=8647755 p95=49498 chunkp95=1 digest=04e2eb77b9b9a82208c146716974b357df5e57ff84299897008fa0ebdd0262ab
+    lrzipboundary_test.go:162: LRZB family=nginx release=release-1.28.0 arm=2 positions=6 lane=1 requests=251 records=45 cost=8693666 p95=49498 chunkp95=1 digest=04e2eb77b9b9a82208c146716974b357df5e57ff84299897008fa0ebdd0262ab
+    lrzipboundary_test.go:162: LRZB family=nginx release=release-1.28.0 arm=2 positions=6 lane=2 requests=250 records=45 cost=8678400 p95=49498 chunkp95=2 digest=04e2eb77b9b9a82208c146716974b357df5e57ff84299897008fa0ebdd0262ab
+    lrzipboundary_test.go:162: LRZB family=nginx release=release-1.28.0 arm=2 positions=6 lane=3 requests=128 records=45 cost=4369608 p95=49498 chunkp95=1 digest=04e2eb77b9b9a82208c146716974b357df5e57ff84299897008fa0ebdd0262ab
+    lrzipboundary_test.go:162: LRZB family=nginx release=release-1.29.4 arm=0 positions=0 lane=0 requests=252 records=44 cost=8645658 p95=49457 chunkp95=1 digest=1fc28418c26ff8990c7d440394b9835b9e7cd2d1be2a04920f2e5f625ec4e8b5
+    lrzipboundary_test.go:162: LRZB family=nginx release=release-1.29.4 arm=0 positions=0 lane=1 requests=252 records=44 cost=8638253 p95=49457 chunkp95=1 digest=1fc28418c26ff8990c7d440394b9835b9e7cd2d1be2a04920f2e5f625ec4e8b5
+    lrzipboundary_test.go:162: LRZB family=nginx release=release-1.29.4 arm=0 positions=0 lane=2 requests=251 records=44 cost=8568242 p95=49457 chunkp95=1 digest=1fc28418c26ff8990c7d440394b9835b9e7cd2d1be2a04920f2e5f625ec4e8b5
+    lrzipboundary_test.go:162: LRZB family=nginx release=release-1.29.4 arm=0 positions=0 lane=3 requests=128 records=44 cost=4524592 p95=49457 chunkp95=2 digest=1fc28418c26ff8990c7d440394b9835b9e7cd2d1be2a04920f2e5f625ec4e8b5
+    lrzipboundary_test.go:162: LRZB family=nginx release=release-1.29.4 arm=1 positions=49 lane=0 requests=252 records=76 cost=5091477 p95=35056 chunkp95=1 digest=1fc28418c26ff8990c7d440394b9835b9e7cd2d1be2a04920f2e5f625ec4e8b5
+    lrzipboundary_test.go:162: LRZB family=nginx release=release-1.29.4 arm=1 positions=49 lane=1 requests=252 records=76 cost=5096291 p95=35056 chunkp95=1 digest=1fc28418c26ff8990c7d440394b9835b9e7cd2d1be2a04920f2e5f625ec4e8b5
+    lrzipboundary_test.go:162: LRZB family=nginx release=release-1.29.4 arm=1 positions=49 lane=2 requests=251 records=76 cost=5816622 p95=39446 chunkp95=2 digest=1fc28418c26ff8990c7d440394b9835b9e7cd2d1be2a04920f2e5f625ec4e8b5
+    lrzipboundary_test.go:162: LRZB family=nginx release=release-1.29.4 arm=1 positions=49 lane=3 requests=128 records=76 cost=2672533 p95=38047 chunkp95=2 digest=1fc28418c26ff8990c7d440394b9835b9e7cd2d1be2a04920f2e5f625ec4e8b5
+    lrzipboundary_test.go:162: LRZB family=nginx release=release-1.29.4 arm=2 positions=6 lane=0 requests=252 records=46 cost=8573493 p95=49457 chunkp95=1 digest=1fc28418c26ff8990c7d440394b9835b9e7cd2d1be2a04920f2e5f625ec4e8b5
+    lrzipboundary_test.go:162: LRZB family=nginx release=release-1.29.4 arm=2 positions=6 lane=1 requests=252 records=46 cost=8558021 p95=49457 chunkp95=1 digest=1fc28418c26ff8990c7d440394b9835b9e7cd2d1be2a04920f2e5f625ec4e8b5
+    lrzipboundary_test.go:162: LRZB family=nginx release=release-1.29.4 arm=2 positions=6 lane=2 requests=251 records=46 cost=8568906 p95=49457 chunkp95=1 digest=1fc28418c26ff8990c7d440394b9835b9e7cd2d1be2a04920f2e5f625ec4e8b5
+    lrzipboundary_test.go:162: LRZB family=nginx release=release-1.29.4 arm=2 positions=6 lane=3 requests=128 records=46 cost=4491511 p95=49457 chunkp95=2 digest=1fc28418c26ff8990c7d440394b9835b9e7cd2d1be2a04920f2e5f625ec4e8b5
+    lrzipboundary_test.go:179: LRZB family=nginx retain=1 arm=0 chunks=44 recordsPaid=1108640 pinReferences=1540 total=1110180
+    lrzipboundary_test.go:179: LRZB family=nginx retain=3 arm=0 chunks=109 recordsPaid=2939767 pinReferences=4550 total=2944317
+    lrzipboundary_test.go:179: LRZB family=nginx retain=1 arm=1 chunks=76 recordsPaid=1123416 pinReferences=2657 total=1126073
+    lrzipboundary_test.go:179: LRZB family=nginx retain=3 arm=1 chunks=163 recordsPaid=2549883 pinReferences=7831 total=2557714
+    lrzipboundary_test.go:179: LRZB family=nginx retain=1 arm=2 chunks=46 recordsPaid=1108625 pinReferences=1609 total=1110234
+    lrzipboundary_test.go:179: LRZB family=nginx retain=3 arm=2 chunks=111 recordsPaid=2913624 pinReferences=4757 total=2918381
+--- PASS: TestLRZipBoundary (1.24s)
+    --- PASS: TestLRZipBoundary/nginx (1.24s)
+PASS
+ok  	zeros3	1.248s

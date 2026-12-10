@@ -1,0 +1,48 @@
+=== RUN   TestLRZipBoundary
+=== RUN   TestLRZipBoundary/curl
+    lrzipboundary_test.go:162: LRZB family=curl release=curl-8_10_1 arm=0 positions=0 lane=0 requests=191 records=54 cost=6972435 p95=60510 chunkp95=1 digest=3ed8cb001c3e21873b2a486a0ab277653c5d6d0085866ba124111bd7be1eb794
+    lrzipboundary_test.go:162: LRZB family=curl release=curl-8_10_1 arm=0 positions=0 lane=1 requests=191 records=54 cost=6987879 p95=60510 chunkp95=2 digest=3ed8cb001c3e21873b2a486a0ab277653c5d6d0085866ba124111bd7be1eb794
+    lrzipboundary_test.go:162: LRZB family=curl release=curl-8_10_1 arm=0 positions=0 lane=2 requests=190 records=54 cost=6944927 p95=60510 chunkp95=1 digest=3ed8cb001c3e21873b2a486a0ab277653c5d6d0085866ba124111bd7be1eb794
+    lrzipboundary_test.go:162: LRZB family=curl release=curl-8_10_1 arm=0 positions=0 lane=3 requests=128 records=54 cost=4825336 p95=60510 chunkp95=1 digest=3ed8cb001c3e21873b2a486a0ab277653c5d6d0085866ba124111bd7be1eb794
+    lrzipboundary_test.go:162: LRZB family=curl release=curl-8_10_1 arm=1 positions=46 lane=0 requests=191 records=84 cost=4219157 p95=46017 chunkp95=1 digest=3ed8cb001c3e21873b2a486a0ab277653c5d6d0085866ba124111bd7be1eb794
+    lrzipboundary_test.go:162: LRZB family=curl release=curl-8_10_1 arm=1 positions=46 lane=1 requests=191 records=84 cost=4291120 p95=46017 chunkp95=2 digest=3ed8cb001c3e21873b2a486a0ab277653c5d6d0085866ba124111bd7be1eb794
+    lrzipboundary_test.go:162: LRZB family=curl release=curl-8_10_1 arm=1 positions=46 lane=2 requests=190 records=84 cost=4966600 p95=46017 chunkp95=2 digest=3ed8cb001c3e21873b2a486a0ab277653c5d6d0085866ba124111bd7be1eb794
+    lrzipboundary_test.go:162: LRZB family=curl release=curl-8_10_1 arm=1 positions=46 lane=3 requests=128 records=84 cost=2813376 p95=46017 chunkp95=1 digest=3ed8cb001c3e21873b2a486a0ab277653c5d6d0085866ba124111bd7be1eb794
+    lrzipboundary_test.go:162: LRZB family=curl release=curl-8_10_1 arm=2 positions=3 lane=0 requests=191 records=56 cost=6697635 p95=60510 chunkp95=1 digest=3ed8cb001c3e21873b2a486a0ab277653c5d6d0085866ba124111bd7be1eb794
+    lrzipboundary_test.go:162: LRZB family=curl release=curl-8_10_1 arm=2 positions=3 lane=1 requests=191 records=56 cost=6722206 p95=60510 chunkp95=2 digest=3ed8cb001c3e21873b2a486a0ab277653c5d6d0085866ba124111bd7be1eb794
+    lrzipboundary_test.go:162: LRZB family=curl release=curl-8_10_1 arm=2 positions=3 lane=2 requests=190 records=56 cost=6750882 p95=60510 chunkp95=1 digest=3ed8cb001c3e21873b2a486a0ab277653c5d6d0085866ba124111bd7be1eb794
+    lrzipboundary_test.go:162: LRZB family=curl release=curl-8_10_1 arm=2 positions=3 lane=3 requests=128 records=56 cost=4617803 p95=60510 chunkp95=2 digest=3ed8cb001c3e21873b2a486a0ab277653c5d6d0085866ba124111bd7be1eb794
+    lrzipboundary_test.go:162: LRZB family=curl release=curl-8_15_0 arm=0 positions=0 lane=0 requests=203 records=54 cost=6880468 p95=59490 chunkp95=1 digest=8718a99438f3f639221a17205518bd8f2be08e4e6c7b58b18a3dcdd047f14239
+    lrzipboundary_test.go:162: LRZB family=curl release=curl-8_15_0 arm=0 positions=0 lane=1 requests=203 records=54 cost=7112264 p95=59490 chunkp95=2 digest=8718a99438f3f639221a17205518bd8f2be08e4e6c7b58b18a3dcdd047f14239
+    lrzipboundary_test.go:162: LRZB family=curl release=curl-8_15_0 arm=0 positions=0 lane=2 requests=202 records=54 cost=6929956 p95=59490 chunkp95=1 digest=8718a99438f3f639221a17205518bd8f2be08e4e6c7b58b18a3dcdd047f14239
+    lrzipboundary_test.go:162: LRZB family=curl release=curl-8_15_0 arm=0 positions=0 lane=3 requests=128 records=54 cost=4360623 p95=59810 chunkp95=1 digest=8718a99438f3f639221a17205518bd8f2be08e4e6c7b58b18a3dcdd047f14239
+    lrzipboundary_test.go:162: LRZB family=curl release=curl-8_15_0 arm=1 positions=45 lane=0 requests=203 records=84 cost=4358542 p95=36382 chunkp95=1 digest=8718a99438f3f639221a17205518bd8f2be08e4e6c7b58b18a3dcdd047f14239
+    lrzipboundary_test.go:162: LRZB family=curl release=curl-8_15_0 arm=1 positions=45 lane=1 requests=203 records=84 cost=4504660 p95=36382 chunkp95=2 digest=8718a99438f3f639221a17205518bd8f2be08e4e6c7b58b18a3dcdd047f14239
+    lrzipboundary_test.go:162: LRZB family=curl release=curl-8_15_0 arm=1 positions=45 lane=2 requests=202 records=84 cost=5039633 p95=43108 chunkp95=2 digest=8718a99438f3f639221a17205518bd8f2be08e4e6c7b58b18a3dcdd047f14239
+    lrzipboundary_test.go:162: LRZB family=curl release=curl-8_15_0 arm=1 positions=45 lane=3 requests=128 records=84 cost=2834624 p95=36382 chunkp95=2 digest=8718a99438f3f639221a17205518bd8f2be08e4e6c7b58b18a3dcdd047f14239
+    lrzipboundary_test.go:162: LRZB family=curl release=curl-8_15_0 arm=2 positions=3 lane=0 requests=203 records=57 cost=6556682 p95=59480 chunkp95=1 digest=8718a99438f3f639221a17205518bd8f2be08e4e6c7b58b18a3dcdd047f14239
+    lrzipboundary_test.go:162: LRZB family=curl release=curl-8_15_0 arm=2 positions=3 lane=1 requests=203 records=57 cost=6792012 p95=59480 chunkp95=2 digest=8718a99438f3f639221a17205518bd8f2be08e4e6c7b58b18a3dcdd047f14239
+    lrzipboundary_test.go:162: LRZB family=curl release=curl-8_15_0 arm=2 positions=3 lane=2 requests=202 records=57 cost=6678164 p95=59480 chunkp95=1 digest=8718a99438f3f639221a17205518bd8f2be08e4e6c7b58b18a3dcdd047f14239
+    lrzipboundary_test.go:162: LRZB family=curl release=curl-8_15_0 arm=2 positions=3 lane=3 requests=128 records=57 cost=4152423 p95=59480 chunkp95=2 digest=8718a99438f3f639221a17205518bd8f2be08e4e6c7b58b18a3dcdd047f14239
+    lrzipboundary_test.go:162: LRZB family=curl release=curl-8_17_0 arm=0 positions=0 lane=0 requests=202 records=53 cost=6485073 p95=59483 chunkp95=1 digest=3362f297fe6a2a3bd028e31f11d01843674fde560959950567f055c25d4dda10
+    lrzipboundary_test.go:162: LRZB family=curl release=curl-8_17_0 arm=0 positions=0 lane=1 requests=202 records=53 cost=6607227 p95=59483 chunkp95=2 digest=3362f297fe6a2a3bd028e31f11d01843674fde560959950567f055c25d4dda10
+    lrzipboundary_test.go:162: LRZB family=curl release=curl-8_17_0 arm=0 positions=0 lane=2 requests=201 records=53 cost=6438798 p95=59483 chunkp95=1 digest=3362f297fe6a2a3bd028e31f11d01843674fde560959950567f055c25d4dda10
+    lrzipboundary_test.go:162: LRZB family=curl release=curl-8_17_0 arm=0 positions=0 lane=3 requests=128 records=53 cost=4208176 p95=60693 chunkp95=1 digest=3362f297fe6a2a3bd028e31f11d01843674fde560959950567f055c25d4dda10
+    lrzipboundary_test.go:162: LRZB family=curl release=curl-8_17_0 arm=1 positions=43 lane=0 requests=202 records=79 cost=4500171 p95=45300 chunkp95=1 digest=3362f297fe6a2a3bd028e31f11d01843674fde560959950567f055c25d4dda10
+    lrzipboundary_test.go:162: LRZB family=curl release=curl-8_17_0 arm=1 positions=43 lane=1 requests=202 records=79 cost=4497724 p95=45300 chunkp95=1 digest=3362f297fe6a2a3bd028e31f11d01843674fde560959950567f055c25d4dda10
+    lrzipboundary_test.go:162: LRZB family=curl release=curl-8_17_0 arm=1 positions=43 lane=2 requests=201 records=79 cost=5170691 p95=45300 chunkp95=2 digest=3362f297fe6a2a3bd028e31f11d01843674fde560959950567f055c25d4dda10
+    lrzipboundary_test.go:162: LRZB family=curl release=curl-8_17_0 arm=1 positions=43 lane=3 requests=128 records=79 cost=2858782 p95=41635 chunkp95=2 digest=3362f297fe6a2a3bd028e31f11d01843674fde560959950567f055c25d4dda10
+    lrzipboundary_test.go:162: LRZB family=curl release=curl-8_17_0 arm=2 positions=3 lane=0 requests=202 records=56 cost=6216003 p95=59483 chunkp95=1 digest=3362f297fe6a2a3bd028e31f11d01843674fde560959950567f055c25d4dda10
+    lrzipboundary_test.go:162: LRZB family=curl release=curl-8_17_0 arm=2 positions=3 lane=1 requests=202 records=56 cost=6346368 p95=59483 chunkp95=2 digest=3362f297fe6a2a3bd028e31f11d01843674fde560959950567f055c25d4dda10
+    lrzipboundary_test.go:162: LRZB family=curl release=curl-8_17_0 arm=2 positions=3 lane=2 requests=201 records=56 cost=6240916 p95=59483 chunkp95=1 digest=3362f297fe6a2a3bd028e31f11d01843674fde560959950567f055c25d4dda10
+    lrzipboundary_test.go:162: LRZB family=curl release=curl-8_17_0 arm=2 positions=3 lane=3 requests=128 records=56 cost=3973313 p95=60693 chunkp95=1 digest=3362f297fe6a2a3bd028e31f11d01843674fde560959950567f055c25d4dda10
+    lrzipboundary_test.go:179: LRZB family=curl retain=1 arm=0 chunks=53 recordsPaid=1250538 pinReferences=1855 total=1252393
+    lrzipboundary_test.go:179: LRZB family=curl retain=3 arm=0 chunks=161 recordsPaid=3752315 pinReferences=5635 total=3757950
+    lrzipboundary_test.go:179: LRZB family=curl retain=1 arm=1 chunks=79 recordsPaid=1275103 pinReferences=2762 total=1277865
+    lrzipboundary_test.go:179: LRZB family=curl retain=3 arm=1 chunks=246 recordsPaid=3833114 pinReferences=8632 total=3841746
+    lrzipboundary_test.go:179: LRZB family=curl retain=1 arm=2 chunks=56 recordsPaid=1253646 pinReferences=1960 total=1255606
+    lrzipboundary_test.go:179: LRZB family=curl retain=3 arm=2 chunks=169 recordsPaid=3760873 pinReferences=5915 total=3766788
+--- PASS: TestLRZipBoundary (1.55s)
+    --- PASS: TestLRZipBoundary/curl (1.55s)
+PASS
+ok  	zeros3	1.559s
