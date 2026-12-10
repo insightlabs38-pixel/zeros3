@@ -1,0 +1,65 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -81404,11 +81404,15 @@
+ // returned BlockCompressed record is known to rebuild byte for byte; anything else
+ // becomes a BlockFallback and is counted in Stats.
+ func repZSParse(r io.Reader, plain io.Writer, units io.Writer, opt repZSOptions) (*repZSResult, error) {
++	return repZSParseWithBuffer(r, plain, units, opt, 1<<20)
++}
++
++func repZSParseWithBuffer(r io.Reader, plain io.Writer, units io.Writer, opt repZSOptions, size int) (*repZSResult, error) {
+ 	lim := opt.repZSLimits.fill()
+ 	if plain == nil {
+ 		plain = io.Discard
+ 	}
+-	p := &repZSparser{br: bufio.NewReaderSize(r, 1<<20), plain: plain, units: units, lim: lim, noModel: opt.NoSeqModel, ckEvery: opt.CheckpointEvery}
++	p := &repZSparser{br: bufio.NewReaderSize(r, size), plain: plain, units: units, lim: lim, noModel: opt.NoSeqModel, ckEvery: opt.CheckpointEvery}
+ 	if err := p.run(); err != nil {
+ 		return nil, err
+ 	}
+@@ -102719,7 +102723,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "9af7f7300a4e6531e858939e461300ffbcff4c15e87c4241c4c437007955bdd3"
++const rgProducerSource = "049b72221755a1ed72e94e031071328f1072587fff67120d8581352b1ae6abaf"
+ 
+ // END rgProducerSource
+ 
+@@ -132754,7 +132758,7 @@
+ 	case repSSCompNone:
+ 		return b.Payload, nil, nil
+ 	case repSSCompZstd:
+-		d, _, e := repSSanalyzeZstdBlock(b.Payload, lim)
++		d, e := repSSdecodeZstdReadBlock(b.Payload, lim)
+ 		return d, nil, e
+ 	case repSSCompLZ4, repSSCompLZ4HC:
+ 		d, e := repSSdecodeLZ4Block(b.Payload, lim)
+@@ -133183,9 +133187,26 @@
+ }
+ 
+ // Port source: zeros3-z3/sstz3/zstd.go
++func repSSdecodeZstdReadBlock(payload []byte, lim repSSLimits) ([]byte, error) {
++	n, k := binary.Uvarint(payload)
++	lim = lim.norm()
++	if k > 0 && n > 0 && n <= 64<<10 && n <= uint64(lim.MaxDecoded) && len(payload) <= 64<<10 && repSSzstdLimits(lim).MaxIRBytes >= 8<<20 {
++		buf := max(512, len(payload[k:]))
++		if plain, _, err := repSSanalyzeZstdFrameMode(payload[k:], int64(n), lim, true, buf); err == nil {
++			return plain, nil
++		}
++	}
++	plain, _, err := repSSanalyzeZstdBlock(payload, lim)
++	return plain, err
++}
++
+ func repSSanalyzeZstdFrame(payload []byte, want int64, lim repSSLimits) ([]byte, []byte, error) {
++	return repSSanalyzeZstdFrameMode(payload, want, lim, false, 1<<20)
++}
++
++func repSSanalyzeZstdFrameMode(payload []byte, want int64, lim repSSLimits, explicit bool, buf int) ([]byte, []byte, error) {
+ 	var plain, units bytes.Buffer
+-	res, err := repZSParse(bytes.NewReader(payload), &plain, &units, repZSOptions{repZSLimits: repSSzstdLimits(lim)})
++	res, err := repZSParseWithBuffer(bytes.NewReader(payload), &plain, &units, repZSOptions{repZSLimits: repSSzstdLimits(lim), NoSeqModel: explicit}, buf)
+ 	if err != nil {
+ 		return nil, nil, repSScorrupt("zstd block: %v", err)
+ 	}

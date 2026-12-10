@@ -1,0 +1,70 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"os"
+	"reflect"
+	"testing"
+)
+
+func TestMA793NativeSSTZstdScratch(t *testing.T) {
+	for _, f := range []struct{ name, path string }{{"lz4", "testdata/p7/rocksdb_lz4_small.sst"}, {"lz4hc", "testdata/p7/rocksdb_lz4hc_small.sst"}, {"rocks_zstd", "testing-harnesses/z3/sstz3/testdata/rocksdb-zstd.sst"}, {"pebble_zstd", "testing-harnesses/z3/sstz3/testdata/pebble-zstd.sst"}} {
+		t.Run(f.name, func(t *testing.T) {
+			src, e := os.ReadFile(f.path)
+			mustOK(t, e)
+			lim := repStructuredSSTLimits()
+			lim.Hard = true
+			open := func() *repSSTable {
+				tt, e := repSSOpen(bytes.NewReader(src), int64(len(src)), lim)
+				mustOK(t, e)
+				mustOK(t, tt.Reject())
+				return tt
+			}
+			scan := func(t0 *repSSTable, summary bool) (n int, sum [32]byte) {
+				rd := bytes.NewReader(src)
+				var data bytes.Buffer
+				for _, h := range t0.Blocks {
+					raw, e := repSSReadBlock(rd, int64(len(src)), h, t0.Footer.Checksum, true, lim)
+					mustOK(t, e)
+					if raw.Comp() == repSSCompZstd && summary {
+						plain, recipe, e := repSSanalyzeZstdBlock(raw.Payload, lim)
+						mustOK(t, e)
+						var wire bytes.Buffer
+						mustOK(t, repSSreplayZstdBlock(&wire, recipe, plain, lim))
+						if !bytes.Equal(wire.Bytes(), raw.Payload) {
+							t.Fatal("exact recipe differs")
+						}
+					}
+					b, _, e := repSSDecodeBlock(raw, lim)
+					mustOK(t, e)
+					_, e = repSSWalkBlock(b, lim, func(_ int, k, v []byte) error {
+						n++
+						if summary {
+							data.Write(k)
+							data.WriteByte(0)
+							data.Write(v)
+							data.WriteByte(0)
+						}
+						return nil
+					})
+					mustOK(t, e)
+				}
+				if summary {
+					sum = sha256.Sum256(data.Bytes())
+				}
+				return
+			}
+			control := open()
+			n, sig := scan(control, true)
+			if n == 0 {
+				t.Fatal("empty fixture")
+			}
+			x := open()
+			y, h := scan(x, true)
+			if y != n || h != sig || !reflect.DeepEqual(x, control) {
+				t.Fatal("table metadata, index or rows changed")
+			}
+		})
+	}
+}
