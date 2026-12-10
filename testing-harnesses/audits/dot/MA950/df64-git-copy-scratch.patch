@@ -1,0 +1,46 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -85459,13 +85459,14 @@
+ // consumed (and their CRC-32) is exact; compress/flate uses it directly because it
+ // implements io.ByteReader.
+ type repGTzreader struct {
+-	r    io.ReaderAt
+-	next int64 // source offset of the next byte to buffer
+-	end  int64
+-	buf  [4 << 10]byte
+-	i, n int
+-	h    int    // buf[h:i] is consumed but not yet folded into crc
+-	crc  uint32 // CRC-32 over the header bytes given to reset plus every consumed byte
++	r           io.ReaderAt
++	next        int64 // source offset of the next byte to buffer
++	end         int64
++	buf         [4 << 10]byte
++	i, n        int
++	h           int    // buf[h:i] is consumed but not yet folded into crc
++	crc         uint32 // CRC-32 over the header bytes given to reset plus every consumed byte
++	copyScratch []byte // private, bounded reuse for the checked stream pump
+ }
+ 
+ // Port source: zeros3-z3/gitz3/pack.go
+@@ -85576,7 +85577,11 @@
+ 	fr := flate.NewReader(z)
+ 	defer fr.Close()
+ 	sink := &repGTadlerSink{h: adler32.New()}
+-	n, err := io.Copy(io.MultiWriter(sink, w), io.LimitReader(fr, want+1))
++	size := max(1, int(min(want+1, 32<<10)))
++	if cap(z.copyScratch) < size {
++		z.copyScratch = make([]byte, size)
++	}
++	n, err := io.CopyBuffer(io.MultiWriter(sink, w), io.LimitReader(fr, want+1), z.copyScratch[:size])
+ 	if err != nil {
+ 		return 0, repGTcorrupt("inflate: %v", err)
+ 	}
+@@ -102757,7 +102762,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "69b33a4fc39cf78927640b758087524f234df64bbb3d93fadf8280702dd41453"
++const rgProducerSource = "d1ec3f2bf00977c2440e6d16be1cfd55dfc75d032663e3a9da26a5332ea3325c"
+ 
+ // END rgProducerSource
+ 

@@ -1,0 +1,4 @@
+# Primary motivation
+- [Reproducible Builds archive metadata](https://reproducible-builds.org/docs/archives/) and [stable inputs](https://reproducible-builds.org/docs/stable-inputs/): archive enumeration order can be a source of unstable bytes. Holding it fixed is a practical control, not a guaranteed deduplication win.
+- [Gradle archive reproducibility](https://docs.gradle.org/current/userguide/working_with_files.html#sec:reproducible_archives): file order is a controllable producer setting. Our deliberately varied producer order is separate from naturally delivered source archive order.
+- [Xet content deduplication](https://huggingface.co/docs/hub/en/xet/deduplication): content-defined cuts can preserve byte-level sharing, but extents near reordered entry boundaries can still require new chunks. Only measured native ZeroS3 chunk prices are reported here.
