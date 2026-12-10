@@ -1,0 +1,21 @@
+=== RUN   TestLRZipTable
+=== RUN   TestLRZipTable/nginx
+    lrziptable_test.go:213: LRZT family=nginx release=release-1.26.3 arm=0 table=129939 cuts=0 members=6 sha=85747ba676b94354bd8bbee8c73b6572a707965c7fb700293151a78e96bcd96d
+    lrziptable_test.go:213: LRZT family=nginx release=release-1.26.3 arm=1 table=129939 cuts=0 members=6 sha=85747ba676b94354bd8bbee8c73b6572a707965c7fb700293151a78e96bcd96d
+    lrziptable_test.go:213: LRZT family=nginx release=release-1.26.3 arm=2 table=129939 cuts=0 members=6 sha=85747ba676b94354bd8bbee8c73b6572a707965c7fb700293151a78e96bcd96d
+    lrziptable_test.go:213: LRZT family=nginx release=release-1.28.0 arm=0 table=125001 cuts=0 members=5 sha=0d25b375f87628e290795db0bda9cd4e325f33383ff7a2e7eb8c2a72df613701
+    lrziptable_test.go:213: LRZT family=nginx release=release-1.28.0 arm=1 table=125001 cuts=0 members=5 sha=0d25b375f87628e290795db0bda9cd4e325f33383ff7a2e7eb8c2a72df613701
+    lrziptable_test.go:213: LRZT family=nginx release=release-1.28.0 arm=2 table=125001 cuts=0 members=5 sha=0d25b375f87628e290795db0bda9cd4e325f33383ff7a2e7eb8c2a72df613701
+    lrziptable_test.go:213: LRZT family=nginx release=release-1.29.4 arm=0 table=122714 cuts=0 members=5 sha=79cd590a5ad7d9bb08a05c0caf14a4eeb064c607a878ac7827c2fd473839a09f
+    lrziptable_test.go:213: LRZT family=nginx release=release-1.29.4 arm=1 table=122714 cuts=0 members=5 sha=79cd590a5ad7d9bb08a05c0caf14a4eeb064c607a878ac7827c2fd473839a09f
+    lrziptable_test.go:213: LRZT family=nginx release=release-1.29.4 arm=2 table=122714 cuts=0 members=5 sha=79cd590a5ad7d9bb08a05c0caf14a4eeb064c607a878ac7827c2fd473839a09f
+    lrziptable_test.go:239: LRZT family=nginx retain=1 arm=0 meta=105951 body=550482 overlap=0 total=656433 counts=7/22
+    lrziptable_test.go:239: LRZT family=nginx retain=3 arm=0 meta=325473 body=1460346 overlap=0 total=1785819 counts=22/57
+    lrziptable_test.go:239: LRZT family=nginx retain=1 arm=1 meta=105951 body=550482 overlap=0 total=656433 counts=7/22
+    lrziptable_test.go:239: LRZT family=nginx retain=3 arm=1 meta=325473 body=1460346 overlap=0 total=1785819 counts=22/57
+    lrziptable_test.go:239: LRZT family=nginx retain=1 arm=2 meta=105951 body=550482 overlap=0 total=656433 counts=7/22
+    lrziptable_test.go:239: LRZT family=nginx retain=3 arm=2 meta=325473 body=1460346 overlap=0 total=1785819 counts=22/57
+--- PASS: TestLRZipTable (3.60s)
+    --- PASS: TestLRZipTable/nginx (3.60s)
+PASS
+ok  	zeros3	3.622s
