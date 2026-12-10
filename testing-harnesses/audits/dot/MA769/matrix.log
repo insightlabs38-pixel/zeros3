@@ -1,0 +1,79 @@
+=== RUN   TestMA769NativePages
+=== RUN   TestMA769NativePages/paged_true
+    ma769_test.go:134: MA769 paged=true lane=scan r=0 mode=0 cpu=50725 wall=49505 B=26374072 N=186360
+    ma769_test.go:134: MA769 paged=true lane=scan r=0 mode=1 cpu=36667 wall=36396 B=26553784 N=160899
+    ma769_test.go:134: MA769 paged=true lane=scan r=1 mode=1 cpu=33323 wall=33169 B=26553784 N=160899
+    ma769_test.go:134: MA769 paged=true lane=scan r=1 mode=0 cpu=34059 wall=33172 B=26374072 N=186360
+    ma769_test.go:134: MA769 paged=true lane=scan r=2 mode=0 cpu=30312 wall=30195 B=25173760 N=186324
+    ma769_test.go:134: MA769 paged=true lane=scan r=2 mode=1 cpu=29527 wall=29401 B=25353472 N=160863
+    ma769_test.go:134: MA769 paged=true lane=scan r=3 mode=1 cpu=32890 wall=32777 B=26553784 N=160899
+    ma769_test.go:134: MA769 paged=true lane=scan r=3 mode=0 cpu=31018 wall=30889 B=26374072 N=186360
+    ma769_test.go:134: MA769 paged=true lane=scan r=4 mode=0 cpu=31195 wall=31055 B=26374072 N=186360
+    ma769_test.go:134: MA769 paged=true lane=scan r=4 mode=1 cpu=33005 wall=32903 B=26553784 N=160899
+    ma769_test.go:134: MA769 paged=true lane=scan r=5 mode=1 cpu=35467 wall=35279 B=26567200 N=160905
+    ma769_test.go:134: MA769 paged=true lane=scan r=5 mode=0 cpu=38661 wall=38548 B=25173760 N=186324
+    ma769_test.go:134: MA769 paged=true lane=scan r=6 mode=0 cpu=34186 wall=34095 B=25173760 N=186324
+    ma769_test.go:134: MA769 paged=true lane=scan r=6 mode=1 cpu=30038 wall=29915 B=26553784 N=160899
+    ma769_test.go:134: MA769 paged=true lane=scan r=7 mode=1 cpu=29864 wall=29742 B=25353472 N=160863
+    ma769_test.go:134: MA769 paged=true lane=scan r=7 mode=0 cpu=31293 wall=30245 B=25173760 N=186324
+    ma769_test.go:134: MA769 paged=true lane=scan r=8 mode=0 cpu=31566 wall=31457 B=25173760 N=186324
+    ma769_test.go:134: MA769 paged=true lane=scan r=8 mode=1 cpu=30829 wall=30732 B=25353472 N=160863
+    ma769_test.go:134: MA769 paged=true lane=archive r=0 mode=0 cpu=4968 wall=4937 B=4726656 N=43767
+    ma769_test.go:134: MA769 paged=true lane=archive r=0 mode=1 cpu=4677 wall=4649 B=4787712 N=35280
+    ma769_test.go:134: MA769 paged=true lane=archive r=0 mode=2 cpu=5361 wall=5359 B=4726656 N=43767
+    ma769_test.go:134: MA769 paged=true lane=archive r=0 mode=3 cpu=6813 wall=5749 B=4787712 N=35280
+    ma769_test.go:134: MA769 paged=true lane=archive r=1 mode=1 cpu=4294 wall=4291 B=4787712 N=35280
+    ma769_test.go:134: MA769 paged=true lane=archive r=1 mode=2 cpu=5489 wall=5487 B=4726656 N=43767
+    ma769_test.go:134: MA769 paged=true lane=archive r=1 mode=3 cpu=4852 wall=4433 B=4787712 N=35280
+    ma769_test.go:134: MA769 paged=true lane=archive r=1 mode=0 cpu=5482 wall=5480 B=4726656 N=43767
+    ma769_test.go:134: MA769 paged=true lane=archive r=2 mode=2 cpu=4390 wall=4359 B=4726656 N=43767
+    ma769_test.go:134: MA769 paged=true lane=archive r=2 mode=3 cpu=5305 wall=5302 B=4787712 N=35280
+    ma769_test.go:134: MA769 paged=true lane=archive r=2 mode=0 cpu=4623 wall=4584 B=4726656 N=43767
+    ma769_test.go:134: MA769 paged=true lane=archive r=2 mode=1 cpu=4497 wall=4494 B=4787712 N=35280
+    ma769_test.go:134: MA769 paged=true lane=archive r=3 mode=3 cpu=4223 wall=4193 B=4787712 N=35280
+    ma769_test.go:134: MA769 paged=true lane=archive r=3 mode=0 cpu=4358 wall=4356 B=4726656 N=43767
+    ma769_test.go:134: MA769 paged=true lane=archive r=3 mode=1 cpu=4351 wall=4311 B=4787712 N=35280
+    ma769_test.go:134: MA769 paged=true lane=archive r=3 mode=2 cpu=4273 wall=4270 B=4726656 N=43767
+    ma769_test.go:134: MA769 paged=true lane=archive r=4 mode=0 cpu=5957 wall=5918 B=4726656 N=43767
+    ma769_test.go:134: MA769 paged=true lane=archive r=4 mode=1 cpu=4210 wall=4207 B=4787712 N=35280
+    ma769_test.go:134: MA769 paged=true lane=archive r=4 mode=2 cpu=4818 wall=4816 B=4726656 N=43767
+    ma769_test.go:134: MA769 paged=true lane=archive r=4 mode=3 cpu=4238 wall=4194 B=4787712 N=35280
+    ma769_test.go:134: MA769 paged=true lane=archive r=5 mode=1 cpu=4370 wall=4367 B=4787712 N=35280
+    ma769_test.go:134: MA769 paged=true lane=archive r=5 mode=2 cpu=5376 wall=5334 B=4726656 N=43767
+    ma769_test.go:134: MA769 paged=true lane=archive r=5 mode=3 cpu=4172 wall=4169 B=4787712 N=35280
+    ma769_test.go:134: MA769 paged=true lane=archive r=5 mode=0 cpu=5445 wall=5399 B=4726656 N=43767
+    ma769_test.go:134: MA769 paged=true lane=archive r=6 mode=2 cpu=4780 wall=4777 B=4726656 N=43767
+    ma769_test.go:134: MA769 paged=true lane=archive r=6 mode=3 cpu=4252 wall=4203 B=4787712 N=35280
+    ma769_test.go:134: MA769 paged=true lane=archive r=6 mode=0 cpu=4288 wall=4285 B=4726656 N=43767
+    ma769_test.go:134: MA769 paged=true lane=archive r=6 mode=1 cpu=9802 wall=9769 B=4787712 N=35280
+    ma769_test.go:134: MA769 paged=true lane=archive r=7 mode=3 cpu=4349 wall=4314 B=4787712 N=35280
+    ma769_test.go:134: MA769 paged=true lane=archive r=7 mode=0 cpu=6013 wall=5964 B=4726656 N=43767
+    ma769_test.go:134: MA769 paged=true lane=archive r=7 mode=1 cpu=4337 wall=4334 B=4787712 N=35280
+    ma769_test.go:134: MA769 paged=true lane=archive r=7 mode=2 cpu=4721 wall=4683 B=4726656 N=43767
+    ma769_test.go:134: MA769 paged=true lane=archive r=8 mode=0 cpu=4757 wall=4754 B=4726656 N=43767
+    ma769_test.go:134: MA769 paged=true lane=archive r=8 mode=1 cpu=4337 wall=4300 B=4787712 N=35280
+    ma769_test.go:134: MA769 paged=true lane=archive r=8 mode=2 cpu=4596 wall=4594 B=4726656 N=43767
+    ma769_test.go:134: MA769 paged=true lane=archive r=8 mode=3 cpu=4381 wall=4339 B=4787712 N=35280
+=== RUN   TestMA769NativePages/paged_false
+    ma769_test.go:134: MA769 paged=false lane=scan r=0 mode=0 cpu=52556 wall=51373 B=30810920 N=105487
+    ma769_test.go:134: MA769 paged=false lane=scan r=0 mode=1 cpu=33666 wall=33547 B=30810848 N=105484
+    ma769_test.go:134: MA769 paged=false lane=scan r=1 mode=1 cpu=34877 wall=34295 B=30810848 N=105484
+    ma769_test.go:134: MA769 paged=false lane=scan r=1 mode=0 cpu=32576 wall=32481 B=30810848 N=105484
+    ma769_test.go:134: MA769 paged=false lane=scan r=2 mode=0 cpu=30352 wall=30256 B=30810848 N=105484
+    ma769_test.go:134: MA769 paged=false lane=scan r=2 mode=1 cpu=30367 wall=30267 B=30824352 N=105494
+    ma769_test.go:134: MA769 paged=false lane=scan r=3 mode=1 cpu=31850 wall=31758 B=30824352 N=105494
+    ma769_test.go:134: MA769 paged=false lane=scan r=3 mode=0 cpu=29849 wall=29758 B=30824352 N=105494
+    ma769_test.go:134: MA769 paged=false lane=scan r=4 mode=0 cpu=30812 wall=30704 B=30824352 N=105494
+    ma769_test.go:134: MA769 paged=false lane=scan r=4 mode=1 cpu=30978 wall=30863 B=30810848 N=105484
+    ma769_test.go:134: MA769 paged=false lane=scan r=5 mode=1 cpu=31663 wall=31563 B=30810848 N=105484
+    ma769_test.go:134: MA769 paged=false lane=scan r=5 mode=0 cpu=29643 wall=29550 B=30824352 N=105494
+    ma769_test.go:134: MA769 paged=false lane=scan r=6 mode=0 cpu=29999 wall=29899 B=30810848 N=105484
+    ma769_test.go:134: MA769 paged=false lane=scan r=6 mode=1 cpu=30308 wall=30199 B=30824352 N=105494
+    ma769_test.go:134: MA769 paged=false lane=scan r=7 mode=1 cpu=29931 wall=29841 B=30824352 N=105494
+    ma769_test.go:134: MA769 paged=false lane=scan r=7 mode=0 cpu=30965 wall=30869 B=30824352 N=105494
+    ma769_test.go:134: MA769 paged=false lane=scan r=8 mode=0 cpu=33241 wall=33145 B=30810848 N=105484
+    ma769_test.go:134: MA769 paged=false lane=scan r=8 mode=1 cpu=30688 wall=30596 B=30824352 N=105494
+--- PASS: TestMA769NativePages (4.79s)
+    --- PASS: TestMA769NativePages/paged_true (2.53s)
+    --- PASS: TestMA769NativePages/paged_false (2.26s)
+PASS
