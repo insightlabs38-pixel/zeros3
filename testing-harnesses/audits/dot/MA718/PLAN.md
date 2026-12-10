@@ -1,0 +1,3 @@
+# MA718: lower-allocation alternative for replay-map sealing
+
+Extract the stock DF62 nsKV/nsOverlay seal, snapshot and copy-on-write setup into a standalone stdlib microbench. Compare sorting the KV array then cloning blocks with sorting a presized key array and filling independent blocks from the map. Both preserve block order, geometry and no shared backing slabs; the latter pays a hash lookup per row. Typed pointer and history-slice benchmark cases, exact geometry/value/epoch comparisons at block boundaries. Consider native complete list/PUT qualification only if measured CPU and allocation tradeoff justifies it. This is not an engine patch.
