@@ -1,0 +1,9 @@
+# LR373 — Where log compression belongs
+
+Primary implementation documentation, not production evidence for ZeroS3.
+
+- [RocksDB WAL Compression](https://github.com/meta/rocksdb/wiki/WAL-Compression) uses Zstd streaming to share matches across logical records; physical WAL fragments are a different unit from logical records. That ratio advantage comes with stream-history dependence. Fixed independent blocks are a deliberately easier recovery/seek control, not a promise to beat a streaming ratio.
+- [MySQL 8.4 binary log transaction compression](https://dev.mysql.com/doc/refman/8.4/en/binary-log-transaction-compression.html) uses an event per compressed transaction payload and pays decompression during replay and inspection. That illustrates why a measurement of compressed bytes alone is incomplete. Its transactions and codec differ from ZeroS3's visibility journal.
+- [PostgreSQL WAL settings](https://www.postgresql.org/docs/current/runtime-config-wal.html) expose compression for full-page images. Full-page image redundancy and logical object metadata redundancy aren't equivalent, and the manual explicitly discusses compression and replay CPU costs.
+
+[MA779](../MA779/PLAN.md) prices independent DEFLATE blocks using exact native journal bytes, per-block overhead, and the CPU of an unchanged no-checkpoint reopen. Its compressed bytes are never written to a store. If it passes, the next experiment must compare two **full replay paths** with matching checkpoint boundaries, verify normal recovery behavior, and account for the lifetime of unsealed prefixes. Do not infer a deployment gain or alter an active journal from codec-only timing.

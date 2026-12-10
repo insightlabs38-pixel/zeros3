@@ -1,2 +1,4 @@
 # MA776: Test CRC/SHA interleaving for large snapshot digest payloads
 After qualified MA767, compare existing two bulk passes with 16, 64 and 256 KiB CRC-then-SHA bands. The frame header, JSON bytes, CRC and digest are exactly identical. First use byte-kernel controls across 128 KiB to 32 MiB; the decision needs native archive snapshot descriptor reads on ordinary and wide valid names, not a synthetic throughput win. Keep the incumbent bulk path below 192 KiB. Require >=8% median CPU win in two full native paged reads, a neutral small/legacy path and no new allocations or cumulative retention. No changes to CRC/digest coverage, validation, file format, or disk I/O.
+
+Pre-data additional arm: 64,512-byte bands (16 × the Go amd64 Castagnoli backend’s 4,032-byte threshold; also divisible by SHA’s 64-byte block), compared alongside 64 KiB. An amd64-only microbenchmark advantage is not a cross-platform deployment recommendation.
