@@ -1,0 +1,36 @@
+=== RUN   TestMA1119SplitRecipe
+    ma1119_test.go:62: i=0 head=160957 joined=161981 before_charge=478760 after_charge=478760
+    ma1119_test.go:79: i=0 r=0 split=false alloc=9154752 cpu=139241000
+    ma1119_test.go:79: i=0 r=0 split=true alloc=7188672 cpu=136558000
+    ma1119_test.go:79: i=0 r=0 split=false alloc=9154752 cpu=148286000
+    ma1119_test.go:79: i=0 r=1 split=true alloc=7188672 cpu=145293000
+    ma1119_test.go:79: i=0 r=1 split=false alloc=9154752 cpu=154207000
+    ma1119_test.go:79: i=0 r=1 split=true alloc=7188672 cpu=161685000
+    ma1119_test.go:79: i=0 r=2 split=false alloc=9154752 cpu=150653000
+    ma1119_test.go:79: i=0 r=2 split=true alloc=7188672 cpu=139495000
+    ma1119_test.go:79: i=0 r=2 split=false alloc=9154752 cpu=738738000
+    ma1119_test.go:62: i=1 head=160956 joined=161980 before_charge=478760 after_charge=478760
+    ma1119_test.go:79: i=1 r=0 split=false alloc=9154752 cpu=150092000
+    ma1119_test.go:79: i=1 r=0 split=true alloc=7188672 cpu=165970000
+    ma1119_test.go:79: i=1 r=0 split=false alloc=9154752 cpu=135745000
+    ma1119_test.go:79: i=1 r=1 split=true alloc=7188672 cpu=148816000
+    ma1119_test.go:79: i=1 r=1 split=false alloc=9154752 cpu=193824000
+    ma1119_test.go:79: i=1 r=1 split=true alloc=7188672 cpu=148483000
+    ma1119_test.go:79: i=1 r=2 split=false alloc=9154752 cpu=201840000
+    ma1119_test.go:79: i=1 r=2 split=true alloc=7188672 cpu=165303000
+    ma1119_test.go:79: i=1 r=2 split=false alloc=9154752 cpu=150829000
+    ma1119_test.go:62: i=2 head=6750 joined=7102 before_charge=19688 after_charge=17000
+    ma1119_test.go:79: i=2 r=0 split=false alloc=330432 cpu=2973000
+    ma1119_test.go:79: i=2 r=0 split=true alloc=135360 cpu=3035000
+    ma1119_test.go:79: i=2 r=0 split=false alloc=330432 cpu=2946000
+    ma1119_test.go:79: i=2 r=1 split=true alloc=135360 cpu=2835000
+    ma1119_test.go:79: i=2 r=1 split=false alloc=330432 cpu=3285000
+    ma1119_test.go:79: i=2 r=1 split=true alloc=135360 cpu=2810000
+    ma1119_test.go:79: i=2 r=2 split=false alloc=330432 cpu=3327000
+    ma1119_test.go:79: i=2 r=2 split=true alloc=135360 cpu=2732000
+    ma1119_test.go:79: i=2 r=2 split=false alloc=330432 cpu=2794000
+    ma1119_test.go:113: signed=36 split=false cost=1382942 resident=3
+    ma1119_test.go:113: signed=36 split=true cost=1380254 resident=3
+--- PASS: TestMA1119SplitRecipe (15.07s)
+PASS
+ok  	zeros3	16.127s

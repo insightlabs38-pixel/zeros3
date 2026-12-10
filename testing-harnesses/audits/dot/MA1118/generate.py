@@ -9,7 +9,11 @@ for start in ['func repSCReadSSTRange(', 'type repSSRecipe struct']:
     s=s[:a]+q[x:y]+s[b:]
 start='func lr416SparseRange('
 x=q.index(start); y=q.index('\n}',x)+2
-a=s.index('func repSSdecodeParsedRange(')
+a=s.index('func repSSDecodeRange(')
+s=s[:a]+q[x:y]+'\n'+s[a:]
+start='func repSCparseSSTRecipe('
+x=q.index(start);y=q.index('\n}',x)+2
+a=s.index('func repSCsstRecipe(')
 s=s[:a]+q[x:y]+'\n'+s[a:]
 for start,old,new in [
  ('func repSCParquetRangePlan(', 'cache != nil && !c.env.noVerify {', 'cache != nil && !c.env.noVerify && ma1118Mode.Load()&1 != 0 {'),
