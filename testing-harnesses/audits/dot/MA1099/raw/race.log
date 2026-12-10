@@ -1,0 +1,61 @@
+=== RUN   TestMA1099SignedSharedCache
+    ma1099_test.go:144: mix=false r=0 m=0 budget=4194304 typed=0 charge=0 total=648620 hit=0 miss=0 no_read_cache=0 per_entry_reject=0 cpu=511260000 wall=481839196 alloc=68725912
+    ma1099_test.go:144: mix=true r=0 m=0 budget=4194304 typed=0 charge=0 total=1378612 hit=0 miss=0 no_read_cache=0 per_entry_reject=0 cpu=314098000 wall=297496768 alloc=53033216
+    ma1099_test.go:144: mix=false r=0 m=2 budget=4194304 typed=1 charge=755232 total=1403852 hit=31 miss=1 no_read_cache=0 per_entry_reject=0 cpu=80576000 wall=72877802 alloc=23569544
+    ma1099_test.go:144: mix=true r=0 m=2 budget=4194304 typed=4 charge=1580936 total=2959548 hit=28 miss=4 no_read_cache=0 per_entry_reject=0 cpu=160229000 wall=147727421 alloc=30579544
+    ma1099_test.go:144: mix=false r=0 m=3 budget=4194304 typed=1 charge=755232 total=1403852 hit=31 miss=1 no_read_cache=0 per_entry_reject=0 cpu=424509000 wall=401945061 alloc=21198904
+    ma1099_test.go:144: mix=true r=0 m=3 budget=4194304 typed=4 charge=1580936 total=2959548 hit=28 miss=4 no_read_cache=0 per_entry_reject=0 cpu=148131000 wall=138173125 alloc=30010008
+    ma1099_test.go:144: mix=false r=0 m=0 budget=4194304 typed=0 charge=0 total=648620 hit=0 miss=0 no_read_cache=0 per_entry_reject=0 cpu=543552000 wall=515007168 alloc=70476864
+    ma1099_test.go:144: mix=true r=0 m=0 budget=4194304 typed=0 charge=0 total=1378612 hit=0 miss=0 no_read_cache=0 per_entry_reject=0 cpu=332610000 wall=313890144 alloc=54287136
+    ma1099_test.go:144: mix=false r=1 m=3 budget=4194304 typed=1 charge=755232 total=1403852 hit=31 miss=1 no_read_cache=0 per_entry_reject=0 cpu=90786000 wall=83137237 alloc=21126792
+    ma1099_test.go:144: mix=true r=1 m=3 budget=4194304 typed=4 charge=1580936 total=2959548 hit=28 miss=4 no_read_cache=0 per_entry_reject=0 cpu=138585000 wall=127721359 alloc=29487616
+    ma1099_test.go:144: mix=false r=1 m=0 budget=4194304 typed=0 charge=0 total=648620 hit=0 miss=0 no_read_cache=0 per_entry_reject=0 cpu=544985000 wall=517158691 alloc=69383616
+    ma1099_test.go:144: mix=true r=1 m=0 budget=4194304 typed=0 charge=0 total=1378612 hit=0 miss=0 no_read_cache=0 per_entry_reject=0 cpu=826736000 wall=768314011 alloc=53704472
+    ma1099_test.go:144: mix=false r=1 m=0 budget=4194304 typed=0 charge=0 total=648620 hit=0 miss=0 no_read_cache=0 per_entry_reject=0 cpu=558142000 wall=524107928 alloc=69871184
+    ma1099_test.go:144: mix=true r=1 m=0 budget=4194304 typed=0 charge=0 total=1378612 hit=0 miss=0 no_read_cache=0 per_entry_reject=0 cpu=378917000 wall=355521316 alloc=54342928
+    ma1099_test.go:144: mix=false r=1 m=2 budget=4194304 typed=1 charge=755232 total=1403852 hit=31 miss=1 no_read_cache=0 per_entry_reject=0 cpu=92442000 wall=82077204 alloc=23531440
+    ma1099_test.go:144: mix=true r=1 m=2 budget=4194304 typed=4 charge=1580936 total=2959548 hit=28 miss=4 no_read_cache=0 per_entry_reject=0 cpu=147791000 wall=135412876 alloc=31962168
+    ma1099_test.go:144: mix=false r=2 m=0 budget=4194304 typed=0 charge=0 total=648620 hit=0 miss=0 no_read_cache=0 per_entry_reject=0 cpu=579326000 wall=543530526 alloc=69371488
+    ma1099_test.go:144: mix=true r=2 m=0 budget=4194304 typed=0 charge=0 total=1378612 hit=0 miss=0 no_read_cache=0 per_entry_reject=0 cpu=941309000 wall=898898562 alloc=52702384
+    ma1099_test.go:144: mix=false r=2 m=3 budget=4194304 typed=1 charge=755232 total=1403852 hit=31 miss=1 no_read_cache=0 per_entry_reject=0 cpu=104980000 wall=92405789 alloc=20782672
+    ma1099_test.go:144: mix=true r=2 m=3 budget=4194304 typed=4 charge=1580936 total=2959548 hit=28 miss=4 no_read_cache=0 per_entry_reject=0 cpu=177239000 wall=162602456 alloc=28713528
+    ma1099_test.go:144: mix=false r=2 m=2 budget=4194304 typed=1 charge=755232 total=1403852 hit=31 miss=1 no_read_cache=0 per_entry_reject=0 cpu=100196000 wall=91307553 alloc=21156808
+    ma1099_test.go:144: mix=true r=2 m=2 budget=4194304 typed=4 charge=1580936 total=2959548 hit=28 miss=4 no_read_cache=0 per_entry_reject=0 cpu=144553000 wall=131763747 alloc=32334440
+    ma1099_test.go:144: mix=false r=2 m=0 budget=4194304 typed=0 charge=0 total=648620 hit=0 miss=0 no_read_cache=0 per_entry_reject=0 cpu=536710000 wall=505341402 alloc=70382784
+    ma1099_test.go:144: mix=true r=2 m=0 budget=4194304 typed=0 charge=0 total=1378612 hit=0 miss=0 no_read_cache=0 per_entry_reject=0 cpu=348875000 wall=327617050 alloc=53091832
+--- PASS: TestMA1099SignedSharedCache (16.43s)
+=== RUN   TestMA1099Sidecars
+--- PASS: TestMA1099Sidecars (0.00s)
+=== RUN   TestMA1099CompactHardWindow
+--- PASS: TestMA1099CompactHardWindow (3.79s)
+=== RUN   TestMA1099ColdParse
+    ma1099_test.go:251: parser file=ma863/data/wide_plain.parquet r=0 slim=false cpu=902370000 ns=846703069 alloc=46758416
+    ma1099_test.go:251: parser file=ma863/data/wide_plain.parquet r=0 slim=true cpu=371485000 ns=361950163 alloc=24410640
+    ma1099_test.go:251: parser file=ma863/data/wide_plain.parquet r=0 slim=false cpu=407524000 ns=391061499 alloc=46758416
+    ma1099_test.go:251: parser file=ma863/data/wide_plain.parquet r=1 slim=true cpu=411909000 ns=396918020 alloc=24410640
+    ma1099_test.go:251: parser file=ma863/data/wide_plain.parquet r=1 slim=false cpu=429883000 ns=410800746 alloc=46758416
+    ma1099_test.go:251: parser file=ma863/data/wide_plain.parquet r=1 slim=false cpu=913221000 ns=876255869 alloc=46758416
+    ma1099_test.go:251: parser file=ma863/data/wide_plain.parquet r=2 slim=false cpu=435382000 ns=412987930 alloc=46758416
+    ma1099_test.go:251: parser file=ma863/data/wide_plain.parquet r=2 slim=true cpu=410498000 ns=391141205 alloc=24410640
+    ma1099_test.go:251: parser file=ma863/data/wide_plain.parquet r=2 slim=false cpu=435331000 ns=415928899 alloc=46758416
+    ma1099_test.go:251: parser file=ma863/data/wide_snappy.parquet r=0 slim=false cpu=820517000 ns=780837768 alloc=46758416
+    ma1099_test.go:251: parser file=ma863/data/wide_snappy.parquet r=0 slim=true cpu=384204000 ns=375902337 alloc=24410640
+    ma1099_test.go:251: parser file=ma863/data/wide_snappy.parquet r=0 slim=false cpu=423849000 ns=402099070 alloc=46758416
+    ma1099_test.go:251: parser file=ma863/data/wide_snappy.parquet r=1 slim=true cpu=368109000 ns=357921442 alloc=24410640
+    ma1099_test.go:251: parser file=ma863/data/wide_snappy.parquet r=1 slim=false cpu=406787000 ns=385680988 alloc=46758416
+    ma1099_test.go:251: parser file=ma863/data/wide_snappy.parquet r=1 slim=false cpu=686163000 ns=632897720 alloc=46758416
+    ma1099_test.go:251: parser file=ma863/data/wide_snappy.parquet r=2 slim=false cpu=428825000 ns=410037673 alloc=46758416
+    ma1099_test.go:251: parser file=ma863/data/wide_snappy.parquet r=2 slim=true cpu=354137000 ns=343166109 alloc=24410640
+    ma1099_test.go:251: parser file=ma863/data/wide_snappy.parquet r=2 slim=false cpu=421967000 ns=399764751 alloc=46758416
+    ma1099_test.go:251: parser file=ma1095/fixture/v2-brotli.parquet r=0 slim=false cpu=8075000 ns=8035896 alloc=1209744
+    ma1099_test.go:251: parser file=ma1095/fixture/v2-brotli.parquet r=0 slim=true cpu=9932000 ns=9809506 alloc=852624
+    ma1099_test.go:251: parser file=ma1095/fixture/v2-brotli.parquet r=0 slim=false cpu=8435000 ns=8417983 alloc=1209744
+    ma1099_test.go:251: parser file=ma1095/fixture/v2-brotli.parquet r=1 slim=true cpu=8546000 ns=8542592 alloc=852624
+    ma1099_test.go:251: parser file=ma1095/fixture/v2-brotli.parquet r=1 slim=false cpu=8692000 ns=8651085 alloc=1209744
+    ma1099_test.go:251: parser file=ma1095/fixture/v2-brotli.parquet r=1 slim=false cpu=7281000 ns=7260906 alloc=1209744
+    ma1099_test.go:251: parser file=ma1095/fixture/v2-brotli.parquet r=2 slim=false cpu=8541000 ns=7701791 alloc=1209744
+    ma1099_test.go:251: parser file=ma1095/fixture/v2-brotli.parquet r=2 slim=true cpu=9800000 ns=7813240 alloc=852624
+    ma1099_test.go:251: parser file=ma1095/fixture/v2-brotli.parquet r=2 slim=false cpu=7838000 ns=7832188 alloc=1209744
+--- PASS: TestMA1099ColdParse (14.93s)
+PASS
+ok  	zeros3	36.194s
