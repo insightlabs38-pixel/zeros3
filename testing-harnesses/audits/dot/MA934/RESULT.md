@@ -1,0 +1,4 @@
+# MA934: single Git read window cuts backing calls but rereads more bytes
+Pristine DF64. Three real latest release-tree Git packs, five pairs/mode, verified entry IDs/CRC and original logical call/byte accounting identical. Warm local file measurements, not disk-cold. The 32 KiB single-page path reduced structural backing calls to .133/.159/.141 on curl/nginx/jq, but backing bytes increased to 1.773/1.599/1.414. Allowing the same lookahead during resolution increased backing bytes 30.632×/8.513×/5.770×. Runtime CPU did not improve consistently. Do not enable it.
+
+The 9,576-entry curl fixture requested 48,656,523 logical parse bytes from a 6,796,323-byte pack and allocated about 872 MB across parse+resolve. Two independent next cases: [MA937](../MA937/PLAN.md) tests reuse of the existing checked flate state; [MA938](../MA938/PLAN.md) compares overlap-only reads and two aligned pages below the original logical accounting meter. No bound relaxations.

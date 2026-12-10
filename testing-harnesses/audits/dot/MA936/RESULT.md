@@ -1,0 +1,4 @@
+# MA936: genuinely loose controls and explicit small-pack read coalescing
+320 signed exact whole Git pack replays across four anchored fixtures and two real placement states. True loose mode is verified by zero pack ReadAt calls; after explicit requested 256 KiB pack layout, traces show production packed reads. Unlike MA930, this is an actual offline compaction from loose data.
+
+Four packed baselines: 2,050–2,052 reads per two measured archives. Physical-ordered 96: 46–48 calls while stored bytes and touched-pack counts remain exactly 1.0×. Packed CPU .943–1.006, allocation 1.157–1.219. Loose sees no pack call reduction and modest added CPU on several controls. Keep as a policy option only after contention tests or if operational latency overwhelmingly prices request count. Exact source is preserved; no wider cache change and no network measurements.
