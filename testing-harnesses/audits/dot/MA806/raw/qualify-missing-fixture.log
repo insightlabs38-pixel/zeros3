@@ -1,0 +1,44 @@
+=== RUN   TestMA806BoundedRingMatchesNativeWalk
+=== RUN   TestMA806BoundedRingMatchesNativeWalk/0
+=== RUN   TestMA806BoundedRingMatchesNativeWalk/268435325
+=== RUN   TestMA806BoundedRingMatchesNativeWalk/4294966495
+=== RUN   TestMA806BoundedRingMatchesNativeWalk/4294967340
+--- PASS: TestMA806BoundedRingMatchesNativeWalk (0.05s)
+    --- PASS: TestMA806BoundedRingMatchesNativeWalk/0 (0.02s)
+    --- PASS: TestMA806BoundedRingMatchesNativeWalk/268435325 (0.01s)
+    --- PASS: TestMA806BoundedRingMatchesNativeWalk/4294966495 (0.01s)
+    --- PASS: TestMA806BoundedRingMatchesNativeWalk/4294967340 (0.01s)
+=== RUN   TestMA806NativeSeekHeldOutSpans
+=== RUN   TestMA806NativeSeekHeldOutSpans/reach.l3.zst
+    zeros3_codec_test.go:1057: open testing-harnesses/testdata/i1b-codecs/nested.tar: no such file or directory
+=== RUN   TestMA806NativeSeekHeldOutSpans/reach.l9w23.zst
+    zeros3_codec_test.go:1057: open testing-harnesses/testdata/i1b-codecs/nested.tar: no such file or directory
+=== RUN   TestMA806NativeSeekHeldOutSpans/reach.l19.zst
+    zeros3_codec_test.go:1057: open testing-harnesses/testdata/i1b-codecs/nested.tar: no such file or directory
+=== RUN   TestMA806NativeSeekHeldOutSpans/text.l3.zst
+    zeros3_codec_test.go:1057: open testing-harnesses/testdata/i1b-codecs/nested.tar: no such file or directory
+=== RUN   TestMA806NativeSeekHeldOutSpans/text.l19.zst
+    zeros3_codec_test.go:1057: open testing-harnesses/testdata/i1b-codecs/nested.tar: no such file or directory
+--- FAIL: TestMA806NativeSeekHeldOutSpans (0.06s)
+    --- FAIL: TestMA806NativeSeekHeldOutSpans/reach.l3.zst (0.01s)
+    --- FAIL: TestMA806NativeSeekHeldOutSpans/reach.l9w23.zst (0.01s)
+    --- FAIL: TestMA806NativeSeekHeldOutSpans/reach.l19.zst (0.01s)
+    --- FAIL: TestMA806NativeSeekHeldOutSpans/text.l3.zst (0.01s)
+    --- FAIL: TestMA806NativeSeekHeldOutSpans/text.l19.zst (0.01s)
+=== RUN   TestZstdReachTableIsProven
+    zeros3_codec_test.go:1057: open testing-harnesses/testdata/i1b-codecs/nested.tar: no such file or directory
+--- FAIL: TestZstdReachTableIsProven (0.01s)
+=== RUN   TestRepCodecSeekableRanges
+=== RUN   TestRepCodecSeekableRanges/sequential
+    zeros3_codec_test.go:1057: open testing-harnesses/testdata/i1b-codecs/nested.tar: no such file or directory
+=== RUN   TestRepCodecSeekableRanges/parallel
+    zeros3_codec_test.go:1057: open testing-harnesses/testdata/i1b-codecs/nested.tar: no such file or directory
+--- FAIL: TestRepCodecSeekableRanges (0.02s)
+    --- FAIL: TestRepCodecSeekableRanges/sequential (0.01s)
+    --- FAIL: TestRepCodecSeekableRanges/parallel (0.01s)
+=== RUN   TestRepCodecSeekIndexIntegrity
+    zeros3_codec_test.go:1057: open testing-harnesses/testdata/i1b-codecs/nested.tar: no such file or directory
+--- FAIL: TestRepCodecSeekIndexIntegrity (0.01s)
+FAIL
+exit status 1
+FAIL	zeros3	0.178s

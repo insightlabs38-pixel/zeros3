@@ -10,7 +10,7 @@ fetch(){
  fi
 }
 fetch https://codeload.github.com/libarchive/libarchive/tar.gz/refs/tags/v3.8.1 "$m/inputs/libarchive.tar.gz"
-fetch https://codeload.github.com/git/git/tar.gz/refs/tags/v2.47.4 "$m/inputs/git.tar.gz"
+fetch https://www.kernel.org/pub/software/scm/git/git-2.51.0.tar.gz "$m/inputs/git.tar.gz"
 zstd -V
 sha256sum df63.tar.gz "$m"/inputs/*.tar.gz
 for n in zeros3 libarchive git; do

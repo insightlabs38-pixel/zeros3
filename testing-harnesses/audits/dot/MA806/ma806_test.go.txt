@@ -1,0 +1,80 @@
+package main
+
+import (
+	"bytes"
+	"fmt"
+	"math"
+	"math/rand/v2"
+	"slices"
+	"testing"
+)
+
+func TestMA806BoundedRingMatchesNativeWalk(t *testing.T) {
+	const window = 1 << 19
+	for _, base := range []int64{0, (1 << 28) - 131, int64(math.MaxUint32) - 800, int64(math.MaxUint32) + 45} {
+		t.Run(fmt.Sprint(base), func(t *testing.T) {
+			dat := make([]byte, 3517)
+			rd := rand.New(rand.NewPCG(778204, 45))
+			for i := 0; i < len(dat); i++ {
+				switch (i / 91) % 3 {
+				case 0:
+					dat[i] = byte(rd.Uint64())
+				case 1:
+					dat[i] = "AACGAACAACCGG"[i%13]
+				case 2:
+					dat[i] = byte(i % 31)
+				}
+			}
+			old, small := repZSnewMatchModel(window), repZSnewMatchModelSpan(window, int64(len(dat)))
+			if small.mask != 4095 || small.hbits != old.hbits || small.window != old.window || len(small.prev) >= len(old.prev) {
+				t.Fatal("ring geometry or window")
+			}
+			find := func(m *repZSmatchModel, v *repZSblockView, q int64) []int64 {
+				var a []int64
+				m.advance(v, q)
+				m.walk(v, q, func(p int64) bool { a = append(a, p); return false })
+				return a
+			}
+			for i := 3; i+11 < len(dat); i += 5 {
+				// Vary both the visible prefix and available current block tail.
+				first := max(0, i-512)
+				v := &repZSblockView{buf: dat[first : i+11], base: base + int64(first), start: base + int64(i), end: base + int64(i+11)}
+				q := v.start
+				if a, b := find(old, v, q), find(small, v, q); !slices.Equal(a, b) {
+					t.Fatalf("rank traversal at %d: %v vs %v", q, a, b)
+				}
+			}
+			if m := repZSnewMatchModelSpan(window, int64(len(old.prev))+1); m.mask != old.mask {
+				t.Fatal("large range should not increase stock ring")
+			}
+			if m := repZSnewMatchModelSpan(window, 0); m.mask != old.mask {
+				t.Fatal("unknown scope should not shrink stock ring")
+			}
+		})
+	}
+}
+
+func TestMA806NativeSeekHeldOutSpans(t *testing.T) {
+	for _, name := range []string{"reach.l3.zst", "reach.l9w23.zst", "reach.l19.zst", "text.l3.zst", "text.l19.zst"} {
+		t.Run(name, func(t *testing.T) {
+			dat := seekFixtures(t)[name]
+			l := newAuthLab(t)
+			l.put(name, dat)
+			root, _ := reachRoot(t, l, name)
+			z := seekOf(t, l.s, root).(*zsSeek)
+			for _, sg := range z.segs {
+				if sg.block < 0 || sg.block%3 != 2 || sg.off == int64(len(dat)) {
+					continue
+				}
+				for _, n := range []int64{1, 4096, 192 << 10} {
+					n = min(n, int64(len(dat))-sg.off)
+					got, err := seekRead(t, l.s, root, sg.off, n)
+					mustOK(t, err)
+					if !bytes.Equal(got, dat[sg.off:sg.off+n]) {
+						t.Fatalf("native seek mismatch at %d+%d", sg.off, n)
+					}
+				}
+			}
+		})
+	}
+}
