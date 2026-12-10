@@ -1,0 +1,24 @@
+pa_snappy_v1 ('recipe', 5105) ('seg', 47) ('cols', 8) ('members', 11) ('calls', 16)
+1 1.015 1.015 0.989 1.0 CPU wins 2
+2 0.92 0.909 0.961 0.975 CPU wins 5
+3 0.908 0.92 0.948 0.974 CPU wins 6
+pa_snappy_v2 ('recipe', 5257) ('seg', 47) ('cols', 8) ('members', 11) ('calls', 16)
+1 0.976 0.971 0.998 1.0 CPU wins 5
+2 0.935 0.924 0.957 0.975 CPU wins 6
+3 1.024 0.972 0.928 0.975 CPU wins 3
+pa_rg500 ('recipe', 8870) ('seg', 92) ('cols', 8) ('members', 11) ('calls', 16)
+1 1.032 1.015 1.0 1.0 CPU wins 3
+2 1.32 1.554 0.857 0.936 CPU wins 2
+3 1.056 1.079 0.9 0.936 CPU wins 2
+pa_zstd_v1 ('recipe', 6172) ('seg', 47) ('cols', 8) ('members', 43) ('calls', 16)
+1 1.063 1.04 0.998 1.0 CPU wins 2
+2 1.186 1.119 0.989 0.976 CPU wins 2
+3 1.011 0.996 0.987 0.975 CPU wins 3
+dd_snappy ('recipe', 2740) ('seg', 21) ('cols', 8) ('members', 11) ('calls', 16)
+1 0.952 0.944 0.993 1.0 CPU wins 5
+2 0.952 0.977 0.971 0.992 CPU wins 6
+3 0.975 1.005 0.965 0.992 CPU wins 5
+pa_lz4_raw ('recipe', 5436) ('seg', 47) ('cols', 8) ('members', 11) ('calls', 16)
+1 1.132 1.144 0.953 1.0 CPU wins 2
+2 0.993 0.936 0.935 0.975 CPU wins 5
+3 0.915 0.927 0.897 0.975 CPU wins 6
