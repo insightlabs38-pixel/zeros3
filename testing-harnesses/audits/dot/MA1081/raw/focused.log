@@ -1,0 +1,10 @@
+=== RUN   TestMA1081Groups
+--- PASS: TestMA1081Groups (0.08s)
+=== RUN   TestMA1081SignedPacked
+    ma1081_test.go:92: fixture=ma863/data/pa_rg500.parquet stored=143400 root=fa7f851f1531e2f96d911ac8623fa84fc646641f89dd24b1aac25c0ccbf8eca6
+    ma1081_test.go:92: fixture=ma863/data/wide_snappy.parquet stored=1732857 root=f14bf10198f1d69cee71796e92143a67fbf9f37bd2cbfe8f9b7762b814e296fc
+    ma1081_test.go:92: fixture=ma863/source/testdata/p7/pa_lz4_raw.parquet stored=140103 root=79c06dedf7a7b94e458a30ee0ddfb19c2c248a5f5ed0bff1a03cd2ef06a4664e
+    ma1081_test.go:92: fixture=ma1080/fixtures/datapage_v2.snappy.parquet stored=1165 root=dca6e68bebb1686e087a5fc23ec7ba99b286fc3c5f6ba395b1183a2e48e9088f
+--- PASS: TestMA1081SignedPacked (1.88s)
+PASS
+ok  	zeros3	1.971s
