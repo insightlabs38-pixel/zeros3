@@ -1,0 +1,3 @@
+# MA722: native checkpoint list profits on long, common keys
+
+Closed DF62 diagnostic binary. Warm in-process listing, exact 1,800 synthetic keys per prefix shape, valid checkpoint and identical ordered output. Nine alternating triples per shape/page; 640 lists per arm. Paired candidate/control CPU, wall, allocated bytes: 7 bytes, page 1 = 1.010/1.008/1.000; page 20 = 1.034/1.031/1.000, both CPU/wall directions noisy. 107 bytes, page 1 = 0.656/0.645/1.000 (8/9 CPU wins); page 20 = 0.857/0.819/1.000 (9/9). No general short-key speed claim. The candidate works with native table seek/decode, not merely comparator microbenchmark; test independent actual names before selection. No production or locator changes.
