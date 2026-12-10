@@ -1,0 +1,4 @@
+# MA861: hold split Parquet recipe inputs after established parse-once
+A prototype separately validates the native member list and deserializes the original metadata head rather than allocating a private concatenation. The native parser still checks the exact member count, shapes, bounds and parsed logical size. On **1,408 routed exact reads** plus 32 direct raw-recipe immutability controls, all responses, identities and copied metadata content matched.
+
+Wide fixture allocated bytes dropped **7.2–7.8%** relative to stamped [MA859](../MA859/RESULT.md), but CPU was .978–1.002 with mixed wins. The narrow cases were .823/1.047 CPU with at most 4.3% fewer bytes, a shape-dependent result. Not enough evidence to add a second low-level parser input mode or expose immutable borrowing beyond these controls. Keep the smaller proven parse reuse. [Summary](raw/summary.txt), [exact raw](raw/matrix.log).
