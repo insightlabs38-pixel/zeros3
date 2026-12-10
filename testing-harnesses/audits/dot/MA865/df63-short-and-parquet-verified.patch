@@ -1,0 +1,176 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -74254,18 +74254,20 @@
+ // to the HTTP handler a verified piece at a time. Closing it cancels the
+ // producer, which stops at its next write.
+ type repStreamReader struct {
+-	ch     chan []byte
+-	done   chan struct{}
+-	cancel atomic.Bool
+-	err    error
+-	src    *storeRepSource
++	ch       chan []byte
++	done     chan struct{}
++	cancel   atomic.Bool
++	err      error
++	src      *storeRepSource
++	expected int64 // zero means unknown; controls capacity, never proof or emission
+ }
+ 
+ // repChanWriter batches the decoder's small writes into pieces of up to
+ // repStreamPiece bytes before handing them to the consumer.
+ type repChanWriter struct {
+-	r   *repStreamReader
+-	buf []byte
++	r    *repStreamReader
++	buf  []byte
++	sent int64
+ }
+ 
+ const repStreamPiece = 256 << 10
+@@ -74277,12 +74279,22 @@
+ 	n := len(p)
+ 	for len(p) > 0 {
+ 		if w.buf == nil {
+-			w.buf = make([]byte, 0, repStreamPiece)
++			capacity := repStreamPiece
++			if left := w.r.expected - w.sent; left > 0 && left < repStreamPiece && int64(len(p)) <= left {
++				capacity = int(left)
++			}
++			w.buf = make([]byte, 0, capacity)
++		} else if cap(w.buf) < repStreamPiece && len(p) > cap(w.buf)-len(w.buf) {
++			// Even when a caller's size hint proves too small, preserve
++			// the original full-piece flush boundary and proof timing.
++			old := w.buf
++			w.buf = make([]byte, len(old), repStreamPiece)
++			copy(w.buf, old)
+ 		}
+ 		c := copy(w.buf[len(w.buf):cap(w.buf)], p)
+ 		w.buf = w.buf[:len(w.buf)+c]
+ 		p = p[c:]
+-		if len(w.buf) == cap(w.buf) {
++		if len(w.buf) == repStreamPiece {
+ 			if err := w.flush(); err != nil {
+ 				return 0, err
+ 			}
+@@ -74299,6 +74311,7 @@
+ 	w.buf = nil
+ 	select {
+ 	case w.r.ch <- piece:
++		w.sent += int64(len(piece))
+ 		return nil
+ 	case <-w.r.done:
+ 		return errRepCanceled
+@@ -74307,7 +74320,11 @@
+ 
+ // startRepStream runs produce(w) on a goroutine and streams its writes.
+ func startRepStream(src *storeRepSource, produce func(w io.Writer) error) *repStreamReader {
+-	r := &repStreamReader{ch: make(chan []byte, 4), done: make(chan struct{}), src: src}
++	return startRepStreamSized(src, produce, 0)
++}
++
++func startRepStreamSized(src *storeRepSource, produce func(w io.Writer) error, expected int64) *repStreamReader {
++	r := &repStreamReader{ch: make(chan []byte, 4), done: make(chan struct{}), src: src, expected: expected}
+ 	go func() {
+ 		defer close(r.ch)
+ 		w := &repChanWriter{r: r}
+@@ -74612,7 +74629,13 @@
+ 	}
+ 	inner := produce
+ 	produce = func(w io.Writer) error { defer done(); return inner(w) }
+-	rd := startRepStream(src, produce)
++	// Prefer the existing batching policy for whole or large reads.
++	// A short verified range can allocate only its expected output.
++	hint := int64(0)
++	if n := rng.end - rng.start + 1; !whole && n > 0 && n < repStreamPiece {
++		hint = n
++	}
++	rd := startRepStreamSized(src, produce, hint)
+ 	first, err := rd.next()
+ 	if err != nil && err != io.EOF {
+ 		rd.close()
+@@ -102719,7 +102742,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "ab9119125dd5a36e40f14e099d91704efa1aa62cde6da87fecca9ac044afd90e"
++const rgProducerSource = "6b60b52c13d7ce13b2e8ff9120c409d85203d3020fc2c7613672feeb8d16ed9f"
+ 
+ // END rgProducerSource
+ 
+@@ -134528,6 +134551,10 @@
+ 	if err != nil {
+ 		return err
+ 	}
++	return repPQcomponentsParsed(rec, get, emit)
++}
++
++func repPQcomponentsParsed(rec *repPQRecipe, get repPQGetter, emit func(repPQID)) error {
+ 	for ci := range rec.Cols {
+ 		for _, st := range []*repPQstreamRef{&rec.Cols[ci].V, &rec.Cols[ci].L} {
+ 			for _, nr := range st.nodes {
+@@ -138801,24 +138828,31 @@
+ 
+ // Port source: zeros3-z3/repz3/kinds/parquet.go
+ func repSCparquetRecipe(c *repCall) ([]byte, error) {
++	raw, _, err := repSCparseParquetRecipe(c)
++	return raw, err
++}
++
++// repSCparseParquetRecipe assembles and validates the existing native member
++// table once. Its parsed view is private to this operation.
++func repSCparseParquetRecipe(c *repCall) ([]byte, *repPQRecipe, error) {
+ 	if len(c.Rep.Members) > 1<<18 || len(c.Rep.Recipe) > 16<<20 {
+-		return nil, errRepLimit
++		return nil, nil, errRepLimit
+ 	}
+ 	rec := append([]byte(nil), c.Rep.Recipe...)
+ 	for i := range c.Rep.Members {
+ 		if c.Rep.Members[i].Role != repStored {
+-			return nil, fmt.Errorf("%w: Parquet member %d is not a stored component", errRepCorrupt, i)
++			return nil, nil, fmt.Errorf("%w: Parquet member %d is not a stored component", errRepCorrupt, i)
+ 		}
+ 		rec = append(rec, c.Rep.Members[i].SHA[:]...)
+ 	}
+ 	parsed, err := repPQParseRecipe(rec, repStructuredParquetLimits())
+ 	if err != nil {
+-		return nil, err
++		return nil, nil, err
+ 	}
+ 	if parsed.Size != c.Rep.Size {
+-		return nil, errRepCorrupt
++		return nil, nil, errRepCorrupt
+ 	}
+-	return rec, nil
++	return rec, parsed, nil
+ }
+ 
+ // Port source: zeros3-z3/repz3/kinds/parquet.go
+@@ -138833,11 +138867,11 @@
+ // Port source: zeros3-z3/repz3/kinds/parquet.go
+ // Expand names the leaf groups (the members are listed; the groups are only in the nodes).
+ func (repSCparquetDecoder) Expand(c *repCall, emit func([32]byte)) error {
+-	rec, err := repSCparquetRecipe(c)
++	_, rec, err := repSCparseParquetRecipe(c)
+ 	if err != nil {
+ 		return err
+ 	}
+-	return repPQComponents(rec, func(id repPQID) ([]byte, error) { return c.structuredGet(id) }, repStructuredParquetLimits(), func(id repPQID) { emit(id) })
++	return repPQcomponentsParsed(rec, func(id repPQID) ([]byte, error) { return c.structuredGet(id) }, func(id repPQID) { emit(id) })
+ }
+ 
+ // Port source: zeros3-z3/repz3/kinds/parquet.go
+@@ -138856,11 +138890,11 @@
+ 	if c.Rep.Kind != repKindParquet {
+ 		return repPQRangeStats{}, errors.New("kinds: not a Parquet representation")
+ 	}
+-	rec, err := repSCparquetRecipe(c)
++	_, parsed, err := repSCparseParquetRecipe(c)
+ 	if err != nil {
+ 		return repPQRangeStats{}, err
+ 	}
+-	return repPQDecodeRange(w, rec, func(id repPQID) ([]byte, error) { return c.structuredGet(id) }, off, n, repStructuredParquetLimits())
++	return repPQdecodeRange(w, parsed, func(id repPQID) ([]byte, error) { return c.structuredGet(id) }, off, n, repStructuredParquetLimits())
+ }
+ 
+ // Port source: zeros3-z3/repz3/kinds/sst.go
