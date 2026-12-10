@@ -5,6 +5,8 @@ All patches below are audit artifacts against the closed DF63 source at ed7845db
 |---|---|---|
 | [MA854 short-only output sizing](MA854/RESULT.md) | Native short representation stream path; signed SQLite/CARv2 4 KiB allocation improved about 80% under [MA852](MA852/RESULT.md). | Small partial ranges only. Whole hints and Git fallback not selected. |
 | [MA859 native Parquet range parse-once](MA859/RESULT.md) | Request-local recipe parse reuse. Two wide verified fixtures in [MA858](MA858/RESULT.md) took about 43% less CPU. | No whole/closure changes, new cache, format or relaxed resource guard. |
+| [MA863 Range + Parquet leaf expansion](MA863/RESULT.md) | Qualified superset of MA859: shared-leaf cleanup passed, and wide leaf enumeration used 41–43% less CPU in the independent measurement. | Whole Parquet decode held. The [MA865 optional composition](MA865/RESULT.md) combines MA854 + MA863 with signed route proof, not additive timing. |
+| [MA866 native SST range parse-once](MA866/RESULT.md) | Wide raw/Snappy native ranges used 35–47% less CPU on MA864; independently qualified against hard LZ4/Zstd and exact native range counters. | Small tables showed less benefit. No prefix optimization, whole decode change or new persistent cache. |
 | [MA843 Git inflater and ownership stack](MA843/RESULT.md) | Bounded Git inflate/leaf scratch, actual REF-dependent promotion, single compressed part read borrowing. | [SHA-256 results](MA842/RESULT.md) scoped to REF gains; warm whole reads and narrow controls separate. |
 | [MA828 Zstd cut-point storage](MA828/RESULT.md), [Zstd read portfolio](DF63-ZSTD-READ-REVIEW.md) | Restart metadata and optional early-range improvements separately. | Do not assume incremental benefit or stack performance adds. |
 
