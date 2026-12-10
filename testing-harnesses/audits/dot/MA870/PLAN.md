@@ -1,0 +1,2 @@
+# MA870: compose independently qualified SST range and payload layers
+Do not fold in benchmark-only prefix/whole/trailer experiments. On pristine DF63, apply the substantive MA799 payload proof patch and MA866 range-only recipe reuse in order at zero fuzz, removing both source-stamp hunks and rebuilding one. Use the old test panels and explicit signed whole/partial SST reads with actual native counters covering wide plain/Snappy and pinned hard LZ4HC and Zstd. Deep verify, strict identity, both architectures. No additive performance claim.
