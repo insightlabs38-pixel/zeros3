@@ -1,0 +1,2 @@
+# MA759: Qualify bounded paged entry reservation as an add-on to MA754
+A fixed 2,048 capacity hint based on the validated shape header, only when rows are nonzero. Do not bypass any verification or change empty representation, cutoff, portable frame or wire. Bounded even if a checked index advertises many rows while its page is unavailable. Test exact empty/canonical paged/legacy and portable outputs, golden/sweep/graph parity, producer identity and exact patch reapplication. Publish independent MA754 stacking artifact only.
