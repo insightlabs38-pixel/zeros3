@@ -1,0 +1,7 @@
+=== RUN   TestMA977StoredFanoutPeer
+    ma977_test.go:300: MA977 target=0 lane=stored-full round=0 arm=candidate cpu=23485 wall=27923 B=46728624 N=2223 packedBytes=512134 packedCalls=24
+    ma977_test.go:300: MA977 target=0 lane=stored-fragment round=0 arm=candidate cpu=0 wall=5594 B=9254312 N=1361 packedBytes=0 packedCalls=0
+    ma977_test.go:300: MA977 target=0 lane=stored-full round=1 arm=candidate cpu=8191 wall=16186 B=42179888 N=1937 packedBytes=0 packedCalls=0
+    ma977_test.go:300: MA977 target=0 lane=stored-fragment round=1 arm=candidate cpu=960 wall=4208 B=9253856 N=1361 packedBytes=0 packedCalls=0
+--- PASS: TestMA977StoredFanoutPeer (0.18s)
+PASS

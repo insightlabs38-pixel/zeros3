@@ -1,0 +1,41 @@
+=== RUN   TestMA977StoredRange
+=== RUN   TestMA977StoredRange/65536
+    ma977_test.go:99: MA977 fixture compaction packed=6 looseRemoved=6
+    ma977_test.go:199: MA977 target=65536 lane=stored-early round=0 arm=base cpu=169 wall=2331 B=1934480 N=1249 packedBytes=404936 packedCalls=4
+    ma977_test.go:199: MA977 target=65536 lane=stored-early round=1 arm=base cpu=2636 wall=2520 B=1931872 N=1244 packedBytes=404936 packedCalls=4
+    ma977_test.go:199: MA977 target=65536 lane=stored-middle round=0 arm=base cpu=158 wall=3414 B=2498408 N=1320 packedBytes=567780 packedCalls=8
+    ma977_test.go:199: MA977 target=65536 lane=stored-middle round=1 arm=base cpu=4352 wall=3292 B=2329976 N=1293 packedBytes=567780 packedCalls=8
+    ma977_test.go:199: MA977 target=65536 lane=header-to-stored round=0 arm=base cpu=583 wall=1886 B=1936576 N=1245 packedBytes=404936 packedCalls=4
+    ma977_test.go:199: MA977 target=65536 lane=header-to-stored round=1 arm=base cpu=873 wall=2622 B=2002424 N=1267 packedBytes=404936 packedCalls=4
+    ma977_test.go:199: MA977 target=65536 lane=deflate round=0 arm=base cpu=8778 wall=44931 B=24582024 N=2625 packedBytes=361352 packedCalls=20
+    ma977_test.go:199: MA977 target=65536 lane=deflate round=1 arm=base cpu=7995 wall=42817 B=25019064 N=2628 packedBytes=361352 packedCalls=20
+    ma977_test.go:199: MA977 target=65536 lane=stored-tail-many round=0 arm=base cpu=6578 wall=55727 B=165649128 N=5405 packedBytes=766288 packedCalls=24
+    ma977_test.go:199: MA977 target=65536 lane=stored-tail-many round=1 arm=base cpu=12757 wall=55640 B=164049872 N=5411 packedBytes=766288 packedCalls=24
+    ma977_test.go:199: MA977 target=65536 lane=deflate-first-many round=0 arm=base cpu=11190 wall=54842 B=164486240 N=5335 packedBytes=361352 packedCalls=20
+    ma977_test.go:199: MA977 target=65536 lane=deflate-first-many round=1 arm=base cpu=21265 wall=56794 B=165694048 N=5333 packedBytes=361352 packedCalls=20
+    ma977_test.go:199: MA977 target=65536 lane=raw-directory round=0 arm=base cpu=1436 wall=1484 B=1212728 N=1127 packedBytes=0 packedCalls=0
+    ma977_test.go:199: MA977 target=65536 lane=raw-directory round=1 arm=base cpu=499 wall=1688 B=1220800 N=1164 packedBytes=0 packedCalls=0
+    ma977_test.go:199: MA977 target=65536 lane=tiny-stored round=0 arm=base cpu=682 wall=2353 B=1690456 N=1216 packedBytes=40148 packedCalls=4
+    ma977_test.go:199: MA977 target=65536 lane=tiny-stored round=1 arm=base cpu=2213 wall=1807 B=1663064 N=1228 packedBytes=40148 packedCalls=4
+=== RUN   TestMA977StoredRange/12582912
+    ma977_test.go:99: MA977 fixture compaction packed=9 looseRemoved=9
+    ma977_test.go:199: MA977 target=12582912 lane=stored-early round=0 arm=base cpu=391 wall=16950 B=30346448 N=3872 packedBytes=14059740 packedCalls=252
+    ma977_test.go:199: MA977 target=12582912 lane=stored-early round=1 arm=base cpu=628 wall=14948 B=30242448 N=3857 packedBytes=14059740 packedCalls=252
+    ma977_test.go:199: MA977 target=12582912 lane=stored-middle round=0 arm=base cpu=6114 wall=4778 B=7267584 N=1611 packedBytes=2817848 packedCalls=36
+    ma977_test.go:199: MA977 target=12582912 lane=stored-middle round=1 arm=base cpu=2516 wall=4456 B=7263344 N=1607 packedBytes=2817848 packedCalls=36
+    ma977_test.go:199: MA977 target=12582912 lane=header-to-stored round=0 arm=base cpu=19935 wall=29065 B=30307952 N=3859 packedBytes=14059740 packedCalls=252
+    ma977_test.go:199: MA977 target=12582912 lane=header-to-stored round=1 arm=base cpu=8899 wall=17037 B=30309856 N=3842 packedBytes=14059740 packedCalls=252
+    ma977_test.go:199: MA977 target=12582912 lane=deflate round=0 arm=base cpu=8387 wall=44750 B=24383432 N=2616 packedBytes=495352 packedCalls=20
+    ma977_test.go:199: MA977 target=12582912 lane=deflate round=1 arm=base cpu=1033 wall=42876 B=24485600 N=2639 packedBytes=495352 packedCalls=20
+    ma977_test.go:199: MA977 target=12582912 lane=stored-tail-many round=0 arm=base cpu=29997 wall=62172 B=174935544 N=6088 packedBytes=5979944 packedCalls=88
+    ma977_test.go:199: MA977 target=12582912 lane=stored-tail-many round=1 arm=base cpu=11231 wall=52605 B=176542176 N=6083 packedBytes=5979944 packedCalls=88
+    ma977_test.go:199: MA977 target=12582912 lane=deflate-first-many round=0 arm=base cpu=7927 wall=49100 B=162820680 N=5328 packedBytes=495352 packedCalls=20
+    ma977_test.go:199: MA977 target=12582912 lane=deflate-first-many round=1 arm=base cpu=15203 wall=54217 B=162417376 N=5329 packedBytes=495352 packedCalls=20
+    ma977_test.go:199: MA977 target=12582912 lane=raw-directory round=0 arm=base cpu=206 wall=868 B=1230232 N=1143 packedBytes=0 packedCalls=0
+    ma977_test.go:199: MA977 target=12582912 lane=raw-directory round=1 arm=base cpu=1411 wall=1017 B=1197160 N=1139 packedBytes=0 packedCalls=0
+    ma977_test.go:199: MA977 target=12582912 lane=tiny-stored round=0 arm=base cpu=1417 wall=1942 B=1741288 N=1215 packedBytes=40148 packedCalls=4
+    ma977_test.go:199: MA977 target=12582912 lane=tiny-stored round=1 arm=base cpu=483 wall=1791 B=1675960 N=1216 packedBytes=40148 packedCalls=4
+--- PASS: TestMA977StoredRange (1.79s)
+    --- PASS: TestMA977StoredRange/65536 (0.57s)
+    --- PASS: TestMA977StoredRange/12582912 (1.22s)
+PASS
