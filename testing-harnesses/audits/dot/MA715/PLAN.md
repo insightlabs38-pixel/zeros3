@@ -1,0 +1,3 @@
+# MA715: compare namespace checkpoint and replay on the same packed inventory
+
+Closed DF62. Seed a native store with 1,500 current keys, with or without three versions per key, publish a valid namespace checkpoint, and append a retained suffix object. Both source modes open the identical store shared; neither changes the pack inventory. Require exact namespace/history signature and suffix content, compare pack receipt, and require a checkpoint only in the enabled lane. Seven alternating triples per case, warm local cache after both validation reads. CPU/wall/alloc measure open only. Confirm test outputs before claiming anything; no cold disk, server-ready latency, or new default.
