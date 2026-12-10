@@ -1,0 +1,349 @@
+=== RUN   TestMA721Lexicographic
+--- PASS: TestMA721Lexicographic (0.03s)
+=== RUN   TestMA721Lexicographic
+--- PASS: TestMA721Lexicographic (0.02s)
+=== RUN   TestMA721Lexicographic
+--- PASS: TestMA721Lexicographic (0.02s)
+goos: linux
+goarch: amd64
+pkg: ma721.local
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA721Compare
+BenchmarkMA721Compare/0/first-byte
+BenchmarkMA721Compare/0/first-byte/stock
+BenchmarkMA721Compare/0/first-byte/stock-2   	13009208	         1.850 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/0/first-byte/stock-2   	13141690	         1.873 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/0/first-byte/stock-2   	12534325	         1.905 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/0/first-byte/bytes
+BenchmarkMA721Compare/0/first-byte/bytes-2   	 2167238	        11.18 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/0/first-byte/bytes-2   	 2018335	        13.97 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/0/first-byte/bytes-2   	 2129204	        11.15 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/0/first-byte/string
+BenchmarkMA721Compare/0/first-byte/string-2  	 4667318	         5.140 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/0/first-byte/string-2  	 4725829	         5.105 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/0/first-byte/string-2  	 4776601	         5.058 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/0/first-byte/word
+BenchmarkMA721Compare/0/first-byte/word-2    	 6452205	         3.759 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/0/first-byte/word-2    	 6572018	         3.729 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/0/first-byte/word-2    	 6296920	         3.694 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/0/first-byte/hybrid
+BenchmarkMA721Compare/0/first-byte/hybrid-2  	 6133857	         3.947 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/0/first-byte/hybrid-2  	 5879853	         3.612 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/0/first-byte/hybrid-2  	 7477028	         2.984 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/0/prefix
+BenchmarkMA721Compare/0/prefix/stock
+BenchmarkMA721Compare/0/prefix/stock-2       	12064975	         1.952 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/0/prefix/stock-2       	13084224	         1.879 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/0/prefix/stock-2       	12292638	         1.919 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/0/prefix/bytes
+BenchmarkMA721Compare/0/prefix/bytes-2       	 2088691	        11.42 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/0/prefix/bytes-2       	 2093346	        11.13 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/0/prefix/bytes-2       	 2071345	        11.59 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/0/prefix/string
+BenchmarkMA721Compare/0/prefix/string-2      	 4838049	         5.251 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/0/prefix/string-2      	 3660735	         6.139 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/0/prefix/string-2      	 4747700	         5.125 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/0/prefix/word
+BenchmarkMA721Compare/0/prefix/word-2        	 5452023	         3.917 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/0/prefix/word-2        	 6183124	         3.762 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/0/prefix/word-2        	 5728474	         3.893 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/0/prefix/hybrid
+BenchmarkMA721Compare/0/prefix/hybrid-2      	 7454955	         3.037 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/0/prefix/hybrid-2      	 7725225	         3.149 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/0/prefix/hybrid-2      	 7437577	         3.129 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/0/equal
+BenchmarkMA721Compare/0/equal/stock
+BenchmarkMA721Compare/0/equal/stock-2        	 7268742	         3.311 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/0/equal/stock-2        	 7422972	         3.094 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/0/equal/stock-2        	 7433794	         3.029 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/0/equal/bytes
+BenchmarkMA721Compare/0/equal/bytes-2        	 2162730	        10.76 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/0/equal/bytes-2        	 2288509	        10.66 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/0/equal/bytes-2        	 2349498	        10.54 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/0/equal/string
+BenchmarkMA721Compare/0/equal/string-2       	 3560605	         6.046 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/0/equal/string-2       	 3986286	         5.693 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/0/equal/string-2       	 4306803	         5.526 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/0/equal/word
+BenchmarkMA721Compare/0/equal/word-2         	 5037994	         5.058 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/0/equal/word-2         	 5429935	         4.432 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/0/equal/word-2         	 5259652	         4.684 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/0/equal/hybrid
+BenchmarkMA721Compare/0/equal/hybrid-2       	 5432618	         4.084 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/0/equal/hybrid-2       	 5637789	         4.138 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/0/equal/hybrid-2       	 5911926	         4.010 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/0/shorter
+BenchmarkMA721Compare/0/shorter/stock
+BenchmarkMA721Compare/0/shorter/stock-2      	10849472	         2.407 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/0/shorter/stock-2      	10488666	         2.410 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/0/shorter/stock-2      	10401213	         2.446 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/0/shorter/bytes
+BenchmarkMA721Compare/0/shorter/bytes-2      	 3412369	         7.154 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/0/shorter/bytes-2      	 3227023	         7.560 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/0/shorter/bytes-2      	 3227127	         7.092 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/0/shorter/string
+BenchmarkMA721Compare/0/shorter/string-2     	 4347676	         5.632 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/0/shorter/string-2     	 4578596	         5.159 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/0/shorter/string-2     	 5015294	         4.885 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/0/shorter/word
+BenchmarkMA721Compare/0/shorter/word-2       	 4974916	         5.164 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/0/shorter/word-2       	 4920472	         4.627 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/0/shorter/word-2       	 5337736	         4.379 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/0/shorter/hybrid
+BenchmarkMA721Compare/0/shorter/hybrid-2     	 5117402	         4.426 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/0/shorter/hybrid-2     	 6229902	         3.772 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/0/shorter/hybrid-2     	 6480646	         3.650 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/8/first-byte
+BenchmarkMA721Compare/8/first-byte/stock
+BenchmarkMA721Compare/8/first-byte/stock-2   	11821518	         2.011 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/8/first-byte/stock-2   	11809575	         1.968 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/8/first-byte/stock-2   	11864594	         2.000 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/8/first-byte/bytes
+BenchmarkMA721Compare/8/first-byte/bytes-2   	 2223525	        11.87 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/8/first-byte/bytes-2   	 2209737	        10.94 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/8/first-byte/bytes-2   	 2166517	        11.06 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/8/first-byte/string
+BenchmarkMA721Compare/8/first-byte/string-2  	 1000000	        20.95 ns/op	      16 B/op	       1 allocs/op
+BenchmarkMA721Compare/8/first-byte/string-2  	 1206496	        19.32 ns/op	      16 B/op	       1 allocs/op
+BenchmarkMA721Compare/8/first-byte/string-2  	 1350465	        17.69 ns/op	      16 B/op	       1 allocs/op
+BenchmarkMA721Compare/8/first-byte/word
+BenchmarkMA721Compare/8/first-byte/word-2    	 7278234	         3.138 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/8/first-byte/word-2    	 7610190	         3.395 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/8/first-byte/word-2    	 7702826	         3.110 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/8/first-byte/hybrid
+BenchmarkMA721Compare/8/first-byte/hybrid-2  	 5564724	         4.225 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/8/first-byte/hybrid-2  	 7241636	         3.213 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/8/first-byte/hybrid-2  	 7046893	         3.371 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/8/prefix
+BenchmarkMA721Compare/8/prefix/stock
+BenchmarkMA721Compare/8/prefix/stock-2       	 3697347	         6.444 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/8/prefix/stock-2       	 3538184	         6.671 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/8/prefix/stock-2       	 3552925	         6.523 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/8/prefix/bytes
+BenchmarkMA721Compare/8/prefix/bytes-2       	 2448268	        10.15 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/8/prefix/bytes-2       	 2369304	        10.08 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/8/prefix/bytes-2       	 2440885	         9.844 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/8/prefix/string
+BenchmarkMA721Compare/8/prefix/string-2      	 1000000	        20.06 ns/op	      16 B/op	       1 allocs/op
+BenchmarkMA721Compare/8/prefix/string-2      	 1357803	        17.71 ns/op	      16 B/op	       1 allocs/op
+BenchmarkMA721Compare/8/prefix/string-2      	 1286478	        18.37 ns/op	      16 B/op	       1 allocs/op
+BenchmarkMA721Compare/8/prefix/word
+BenchmarkMA721Compare/8/prefix/word-2        	 4604797	         4.933 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/8/prefix/word-2        	 4827786	         4.932 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/8/prefix/word-2        	 5111518	         4.757 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/8/prefix/hybrid
+BenchmarkMA721Compare/8/prefix/hybrid-2      	 2859026	         8.042 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/8/prefix/hybrid-2      	 3014286	         7.960 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/8/prefix/hybrid-2      	 3184059	         7.845 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/8/equal
+BenchmarkMA721Compare/8/equal/stock
+BenchmarkMA721Compare/8/equal/stock-2        	 3338354	         7.370 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/8/equal/stock-2        	 3205711	         7.372 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/8/equal/stock-2        	 3323930	         7.641 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/8/equal/bytes
+BenchmarkMA721Compare/8/equal/bytes-2        	 2422741	         9.842 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/8/equal/bytes-2        	 2106516	        10.79 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/8/equal/bytes-2        	 2143656	        10.95 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/8/equal/string
+BenchmarkMA721Compare/8/equal/string-2       	 1223716	        19.60 ns/op	      16 B/op	       1 allocs/op
+BenchmarkMA721Compare/8/equal/string-2       	 1273248	        18.79 ns/op	      16 B/op	       1 allocs/op
+BenchmarkMA721Compare/8/equal/string-2       	 1313854	        18.34 ns/op	      16 B/op	       1 allocs/op
+BenchmarkMA721Compare/8/equal/word
+BenchmarkMA721Compare/8/equal/word-2         	 4300705	         5.658 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/8/equal/word-2         	 3883758	         5.749 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/8/equal/word-2         	 4289251	         5.596 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/8/equal/hybrid
+BenchmarkMA721Compare/8/equal/hybrid-2       	 2750958	         8.670 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/8/equal/hybrid-2       	 2758624	         8.748 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/8/equal/hybrid-2       	 2762263	         9.880 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/8/shorter
+BenchmarkMA721Compare/8/shorter/stock
+BenchmarkMA721Compare/8/shorter/stock-2      	 3419178	         6.903 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/8/shorter/stock-2      	 3365060	         7.110 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/8/shorter/stock-2      	 3578166	         6.808 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/8/shorter/bytes
+BenchmarkMA721Compare/8/shorter/bytes-2      	 3399820	         6.798 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/8/shorter/bytes-2      	 3217413	         6.849 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/8/shorter/bytes-2      	 3510722	         6.808 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/8/shorter/string
+BenchmarkMA721Compare/8/shorter/string-2     	 1375003	        17.43 ns/op	      16 B/op	       1 allocs/op
+BenchmarkMA721Compare/8/shorter/string-2     	 1383279	        17.27 ns/op	      16 B/op	       1 allocs/op
+BenchmarkMA721Compare/8/shorter/string-2     	 1347589	        17.94 ns/op	      16 B/op	       1 allocs/op
+BenchmarkMA721Compare/8/shorter/word
+BenchmarkMA721Compare/8/shorter/word-2       	 4160488	         5.273 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/8/shorter/word-2       	 4565947	         5.075 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/8/shorter/word-2       	 4646331	         5.238 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/8/shorter/hybrid
+BenchmarkMA721Compare/8/shorter/hybrid-2     	 2946843	         8.074 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/8/shorter/hybrid-2     	 2892880	         8.137 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/8/shorter/hybrid-2     	 2960846	         8.083 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/48/first-byte
+BenchmarkMA721Compare/48/first-byte/stock
+BenchmarkMA721Compare/48/first-byte/stock-2  	 8412568	         2.786 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/48/first-byte/stock-2  	 8581483	         2.808 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/48/first-byte/stock-2  	 8468367	         2.380 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/48/first-byte/bytes
+BenchmarkMA721Compare/48/first-byte/bytes-2  	  751110	        30.07 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA721Compare/48/first-byte/bytes-2  	 1000000	        31.86 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA721Compare/48/first-byte/bytes-2  	  788150	        29.16 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA721Compare/48/first-byte/string
+BenchmarkMA721Compare/48/first-byte/string-2 	 1000000	        25.16 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA721Compare/48/first-byte/string-2 	 1000000	        27.12 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA721Compare/48/first-byte/string-2 	  729139	        36.49 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA721Compare/48/first-byte/word
+BenchmarkMA721Compare/48/first-byte/word-2   	 5656780	         4.760 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/48/first-byte/word-2   	 7092276	         3.254 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/48/first-byte/word-2   	 7668540	         3.201 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/48/first-byte/hybrid
+BenchmarkMA721Compare/48/first-byte/hybrid-2 	 5030485	         5.067 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/48/first-byte/hybrid-2 	 5695880	         4.182 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/48/first-byte/hybrid-2 	 5699401	         4.351 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/48/prefix
+BenchmarkMA721Compare/48/prefix/stock
+BenchmarkMA721Compare/48/prefix/stock-2      	  782594	        30.44 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/48/prefix/stock-2      	  700063	        30.69 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/48/prefix/stock-2      	  819951	        30.19 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/48/prefix/bytes
+BenchmarkMA721Compare/48/prefix/bytes-2      	  656634	        31.06 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA721Compare/48/prefix/bytes-2      	 1000000	        31.17 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA721Compare/48/prefix/bytes-2      	 1000000	        31.14 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA721Compare/48/prefix/string
+BenchmarkMA721Compare/48/prefix/string-2     	 1000000	        29.42 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA721Compare/48/prefix/string-2     	  850797	        27.50 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA721Compare/48/prefix/string-2     	 1000000	        31.49 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA721Compare/48/prefix/word
+BenchmarkMA721Compare/48/prefix/word-2       	 2119484	        10.81 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/48/prefix/word-2       	 1907942	        12.05 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/48/prefix/word-2       	 2355192	        10.42 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/48/prefix/hybrid
+BenchmarkMA721Compare/48/prefix/hybrid-2     	 2049400	        12.58 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/48/prefix/hybrid-2     	 2095134	        12.19 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/48/prefix/hybrid-2     	 2050552	        11.76 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/48/equal
+BenchmarkMA721Compare/48/equal/stock
+BenchmarkMA721Compare/48/equal/stock-2       	  786835	        32.90 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/48/equal/stock-2       	  739281	        32.21 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/48/equal/stock-2       	  706711	        30.45 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/48/equal/bytes
+BenchmarkMA721Compare/48/equal/bytes-2       	  632854	        35.78 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA721Compare/48/equal/bytes-2       	 1000000	        32.17 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA721Compare/48/equal/bytes-2       	 1000000	        31.57 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA721Compare/48/equal/string
+BenchmarkMA721Compare/48/equal/string-2      	 1000000	        26.14 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA721Compare/48/equal/string-2      	 1000000	        27.49 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA721Compare/48/equal/string-2      	  952951	        27.05 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA721Compare/48/equal/word
+BenchmarkMA721Compare/48/equal/word-2        	 2118651	        12.25 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/48/equal/word-2        	 1899870	        12.35 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/48/equal/word-2        	 2122294	        11.41 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/48/equal/hybrid
+BenchmarkMA721Compare/48/equal/hybrid-2      	 1902394	        12.58 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/48/equal/hybrid-2      	 1801068	        13.10 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/48/equal/hybrid-2      	 1950388	        12.40 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/48/shorter
+BenchmarkMA721Compare/48/shorter/stock
+BenchmarkMA721Compare/48/shorter/stock-2     	  787016	        31.30 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/48/shorter/stock-2     	  781524	        30.89 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/48/shorter/stock-2     	  827366	        31.44 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/48/shorter/bytes
+BenchmarkMA721Compare/48/shorter/bytes-2     	  728031	        29.50 ns/op	      48 B/op	       1 allocs/op
+BenchmarkMA721Compare/48/shorter/bytes-2     	 1000000	        34.25 ns/op	      48 B/op	       1 allocs/op
+BenchmarkMA721Compare/48/shorter/bytes-2     	 1000000	        31.56 ns/op	      48 B/op	       1 allocs/op
+BenchmarkMA721Compare/48/shorter/string
+BenchmarkMA721Compare/48/shorter/string-2    	 1000000	        27.70 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA721Compare/48/shorter/string-2    	 1000000	        34.41 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA721Compare/48/shorter/string-2    	 1000000	        29.94 ns/op	      64 B/op	       1 allocs/op
+BenchmarkMA721Compare/48/shorter/word
+BenchmarkMA721Compare/48/shorter/word-2      	 1791753	        12.86 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/48/shorter/word-2      	 2202790	        10.72 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/48/shorter/word-2      	 1982707	        11.46 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/48/shorter/hybrid
+BenchmarkMA721Compare/48/shorter/hybrid-2    	 1949641	        12.35 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/48/shorter/hybrid-2    	 1746891	        13.95 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/48/shorter/hybrid-2    	 1889385	        12.51 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/192/first-byte
+BenchmarkMA721Compare/192/first-byte/stock
+BenchmarkMA721Compare/192/first-byte/stock-2 	 9651460	         2.260 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/192/first-byte/stock-2 	10127205	         2.308 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/192/first-byte/stock-2 	12061682	         2.204 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/192/first-byte/bytes
+BenchmarkMA721Compare/192/first-byte/bytes-2 	  229308	       103.3 ns/op	     208 B/op	       1 allocs/op
+BenchmarkMA721Compare/192/first-byte/bytes-2 	  326292	        72.12 ns/op	     208 B/op	       1 allocs/op
+BenchmarkMA721Compare/192/first-byte/bytes-2 	  353955	        83.32 ns/op	     208 B/op	       1 allocs/op
+BenchmarkMA721Compare/192/first-byte/string
+BenchmarkMA721Compare/192/first-byte/string-2         	  333517	       118.7 ns/op	     208 B/op	       1 allocs/op
+BenchmarkMA721Compare/192/first-byte/string-2         	  434979	        59.10 ns/op	     208 B/op	       1 allocs/op
+BenchmarkMA721Compare/192/first-byte/string-2         	  746049	        71.72 ns/op	     208 B/op	       1 allocs/op
+BenchmarkMA721Compare/192/first-byte/word
+BenchmarkMA721Compare/192/first-byte/word-2           	 7119759	         3.172 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/192/first-byte/word-2           	 7304952	         3.464 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/192/first-byte/word-2           	 5126740	         3.991 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/192/first-byte/hybrid
+BenchmarkMA721Compare/192/first-byte/hybrid-2         	 5218896	         4.542 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/192/first-byte/hybrid-2         	 5624101	         4.482 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/192/first-byte/hybrid-2         	 5616482	         4.393 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/192/prefix
+BenchmarkMA721Compare/192/prefix/stock
+BenchmarkMA721Compare/192/prefix/stock-2              	  166714	       124.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/192/prefix/stock-2              	  210366	       119.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/192/prefix/stock-2              	  216248	       121.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/192/prefix/bytes
+BenchmarkMA721Compare/192/prefix/bytes-2              	  335473	        70.83 ns/op	     208 B/op	       1 allocs/op
+BenchmarkMA721Compare/192/prefix/bytes-2              	  610311	        66.61 ns/op	     208 B/op	       1 allocs/op
+BenchmarkMA721Compare/192/prefix/bytes-2              	  451594	        81.58 ns/op	     208 B/op	       1 allocs/op
+BenchmarkMA721Compare/192/prefix/string
+BenchmarkMA721Compare/192/prefix/string-2             	  298737	        76.52 ns/op	     208 B/op	       1 allocs/op
+BenchmarkMA721Compare/192/prefix/string-2             	  384992	        76.28 ns/op	     208 B/op	       1 allocs/op
+BenchmarkMA721Compare/192/prefix/string-2             	  344732	        75.00 ns/op	     208 B/op	       1 allocs/op
+BenchmarkMA721Compare/192/prefix/word
+BenchmarkMA721Compare/192/prefix/word-2               	  790183	        32.41 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/192/prefix/word-2               	  684834	        34.44 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/192/prefix/word-2               	  790208	        35.66 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/192/prefix/hybrid
+BenchmarkMA721Compare/192/prefix/hybrid-2             	  763107	        48.80 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/192/prefix/hybrid-2             	  760902	        37.00 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/192/prefix/hybrid-2             	  590271	        34.54 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/192/equal
+BenchmarkMA721Compare/192/equal/stock
+BenchmarkMA721Compare/192/equal/stock-2               	  220280	       133.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/192/equal/stock-2               	  201628	       112.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/192/equal/stock-2               	  198302	       117.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/192/equal/bytes
+BenchmarkMA721Compare/192/equal/bytes-2               	  331033	        68.77 ns/op	     208 B/op	       1 allocs/op
+BenchmarkMA721Compare/192/equal/bytes-2               	  655970	        70.38 ns/op	     208 B/op	       1 allocs/op
+BenchmarkMA721Compare/192/equal/bytes-2               	  375600	        65.14 ns/op	     208 B/op	       1 allocs/op
+BenchmarkMA721Compare/192/equal/string
+BenchmarkMA721Compare/192/equal/string-2              	  246666	        82.04 ns/op	     208 B/op	       1 allocs/op
+BenchmarkMA721Compare/192/equal/string-2              	  289069	        86.44 ns/op	     208 B/op	       1 allocs/op
+BenchmarkMA721Compare/192/equal/string-2              	  236722	        98.46 ns/op	     208 B/op	       1 allocs/op
+BenchmarkMA721Compare/192/equal/word
+BenchmarkMA721Compare/192/equal/word-2                	  783261	        39.11 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/192/equal/word-2                	  786632	        33.87 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/192/equal/word-2                	  688695	        33.71 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/192/equal/hybrid
+BenchmarkMA721Compare/192/equal/hybrid-2              	  727479	        33.77 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/192/equal/hybrid-2              	  705877	        33.94 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/192/equal/hybrid-2              	  620713	        39.23 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/192/shorter
+BenchmarkMA721Compare/192/shorter/stock
+BenchmarkMA721Compare/192/shorter/stock-2             	  218530	       122.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/192/shorter/stock-2             	  215956	       130.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/192/shorter/stock-2             	  172426	       124.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/192/shorter/bytes
+BenchmarkMA721Compare/192/shorter/bytes-2             	  301198	        79.58 ns/op	     192 B/op	       1 allocs/op
+BenchmarkMA721Compare/192/shorter/bytes-2             	  880184	        69.12 ns/op	     192 B/op	       1 allocs/op
+BenchmarkMA721Compare/192/shorter/bytes-2             	  315750	        66.22 ns/op	     192 B/op	       1 allocs/op
+BenchmarkMA721Compare/192/shorter/string
+BenchmarkMA721Compare/192/shorter/string-2            	  322881	        73.94 ns/op	     208 B/op	       1 allocs/op
+BenchmarkMA721Compare/192/shorter/string-2            	  279838	        74.87 ns/op	     208 B/op	       1 allocs/op
+BenchmarkMA721Compare/192/shorter/string-2            	  533467	        68.92 ns/op	     208 B/op	       1 allocs/op
+BenchmarkMA721Compare/192/shorter/word
+BenchmarkMA721Compare/192/shorter/word-2              	  752895	        35.52 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/192/shorter/word-2              	  694423	        34.26 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/192/shorter/word-2              	  731430	        36.19 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/192/shorter/hybrid
+BenchmarkMA721Compare/192/shorter/hybrid-2            	  725410	        35.81 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/192/shorter/hybrid-2            	  758950	        32.66 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA721Compare/192/shorter/hybrid-2            	  761799	        36.64 ns/op	       0 B/op	       0 allocs/op
+PASS
+ok  	ma721.local	6.205s

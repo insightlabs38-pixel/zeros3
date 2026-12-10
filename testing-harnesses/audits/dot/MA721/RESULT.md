@@ -1,0 +1,5 @@
+# MA721: no-allocation mixed byte/string comparator
+
+Exact DF62 scalar comparator against standard conversions, portable eight-byte big-endian words, and threshold-24 hybrid. 14,400 seeded directional equality checks plus explicit empty/NUL/high-byte cases; word path zero-allocation at 600 bytes. Initial expectation that bytes.Compare on []byte(string) allocated nothing **failed** (retained log). In this Go 1.27 amd64 build plain bytes.Compare or strings.Compare with conversion allocate for longer inputs (64 B at 48-byte prefix, roughly 208 B at 192). The word/hybrid remain at zero.
+
+Three micro repeats per cell. Stock vs word near-equality ~30.4 vs 10.8 ns with 48 common bytes and 121.6 vs 34.4 ns with 192; first-byte mismatch is slower (e.g. 2.26 vs 3.46 ns at long lengths), and empty/short often slower. These are direct comparator costs; do not select from one favorable prefix distribution. A same-binary native checkpoint list, short and long tree paths, is the next test. No unsafe conversion or altered comparison semantics.
