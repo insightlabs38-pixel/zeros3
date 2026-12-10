@@ -1,0 +1,85 @@
+package main
+
+import (
+	"fmt"
+	"os"
+	"runtime"
+	"strings"
+	"syscall"
+	"testing"
+	"time"
+)
+
+func ma794CPU() int64 {
+	var r syscall.Rusage
+	if err := syscall.Getrusage(syscall.RUSAGE_SELF, &r); err != nil {
+		panic(err)
+	}
+	return (r.Utime.Sec+r.Stime.Sec)*1000000 + r.Utime.Usec + r.Stime.Usec
+}
+func TestMA794InflaterReuse(t *testing.T) {
+	r, e := os.ReadFile(os.Getenv("MA794_NAMES"))
+	mustOK(t, e)
+	names := strings.Split(strings.TrimSpace(string(r)), "\n")
+	if len(names) != 2880 {
+		t.Fatal("native names")
+	}
+	t.Setenv("ZEROS3_NAMESPACE_CHECKPOINT", "off")
+	t.Setenv("ZEROS3_JOURNAL_FORMAT", "j1")
+	for _, sh := range []struct {
+		name string
+		n, d int
+		seal bool
+	}{{"one", 128, 1, true}, {"insert", 2880, 1, true}, {"history", 960, 5, true}, {"raw", 128, 1, false}} {
+		t.Run(sh.name, func(t *testing.T) {
+			root := t.TempDir()
+			s, e := OpenStore(root)
+			mustOK(t, e)
+			mustOK(t, s.CreateBucket("b"))
+			for j := range sh.d {
+				for i := range sh.n {
+					key := fmt.Sprintf("archive/%s", names[i*(len(names)/sh.n)])
+					_, e := s.PutObject("b", key, p1cBody(j*sh.n+i, 145), "application/x-test", nil)
+					mustOK(t, e)
+				}
+			}
+			if sh.seal {
+				q := df40Seal(t, s)
+				if !q.Punched {
+					t.Fatal("unsealed fixture")
+				}
+			}
+			want := nsDump(t, s)
+			mustOK(t, s.Close())
+			for _, on := range []bool{false, true} {
+				ma794Pool = on
+				x, e := openStore(root, false, false)
+				mustOK(t, e)
+				if nsDump(t, x) != want || x.ns.gen != nil {
+					t.Fatal("exact native replay differs")
+				}
+				mustOK(t, x.Close())
+			}
+			for r := range 9 {
+				for j := range 2 {
+					m := (r + j) % 2
+					ma794Pool = m == 1
+					runtime.GC()
+					var a, b runtime.MemStats
+					runtime.ReadMemStats(&a)
+					hits := ma794Hits.Load()
+					at, c := time.Now(), ma794CPU()
+					for range 6 {
+						x, e := openStore(root, false, false)
+						mustOK(t, e)
+						mustOK(t, x.Close())
+					}
+					wall, cpu := time.Since(at), ma794CPU()-c
+					runtime.ReadMemStats(&b)
+					t.Logf("MA794 shape=%s cp=false r=%d mode=%d cpu=%d wall=%d B=%d N=%d hits=%d", sh.name, r, m, cpu, wall.Microseconds(), b.TotalAlloc-a.TotalAlloc, b.Mallocs-a.Mallocs, ma794Hits.Load()-hits)
+				}
+			}
+			ma794Pool = false
+		})
+	}
+}

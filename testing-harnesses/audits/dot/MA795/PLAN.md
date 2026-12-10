@@ -1,0 +1,2 @@
+# MA795: Check which SST entry points benefit
+Attribute MA787 and MA793's native table-scan improvements to actual SST representation construction and recipe-based whole/range replay. Use four pinned LZ4/LZ4HC/Zstd SSTs with the production recipe options, exact component digests/bytes, and byte-identical replay, not a fake block generator. Count where the specialized read-only decoders are reached. This is validation of scope, with no further format or codec policy change. Neither a service throughput result nor a requirement that recipe analysis itself get faster.
