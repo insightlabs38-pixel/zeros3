@@ -1,0 +1,147 @@
+0
+=== RUN   TestMA720SealDifferential
+--- PASS: TestMA720SealDifferential (0.17s)
+=== RUN   TestMA720SealDifferential
+--- PASS: TestMA720SealDifferential (0.17s)
+=== RUN   TestMA720SealDifferential
+--- PASS: TestMA720SealDifferential (0.18s)
+goos: linux
+goarch: amd64
+pkg: ma720.local
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA720Object
+BenchmarkMA720Object/0
+BenchmarkMA720Object/0/1500/stock
+BenchmarkMA720Object/0/1500/stock-2         	     337	    228112 ns/op	   79608 B/op	      15 allocs/op
+BenchmarkMA720Object/0/1500/stock-2         	     345	    221537 ns/op	   79608 B/op	      15 allocs/op
+BenchmarkMA720Object/0/1500/stock-2         	     342	    220222 ns/op	   79608 B/op	      15 allocs/op
+BenchmarkMA720Object/0/1500/keys
+BenchmarkMA720Object/0/1500/keys-2          	     364	    216729 ns/op	   63224 B/op	      15 allocs/op
+BenchmarkMA720Object/0/1500/keys-2          	     343	    218292 ns/op	   63224 B/op	      15 allocs/op
+BenchmarkMA720Object/0/1500/keys-2          	     350	    216964 ns/op	   63224 B/op	      15 allocs/op
+BenchmarkMA720Object/0/1500/keys-func
+BenchmarkMA720Object/0/1500/keys-func-2     	     315	    242581 ns/op	   63224 B/op	      15 allocs/op
+BenchmarkMA720Object/0/1500/keys-func-2     	     301	    238719 ns/op	   63224 B/op	      15 allocs/op
+BenchmarkMA720Object/0/1500/keys-func-2     	     339	    231353 ns/op	   63224 B/op	      15 allocs/op
+BenchmarkMA720Object/0/1500/index
+BenchmarkMA720Object/0/1500/index-2         	     325	    234124 ns/op	   91896 B/op	      16 allocs/op
+BenchmarkMA720Object/0/1500/index-2         	     332	    230558 ns/op	   91896 B/op	      16 allocs/op
+BenchmarkMA720Object/0/1500/index-2         	     339	    236495 ns/op	   91896 B/op	      16 allocs/op
+BenchmarkMA720Object/0/32768/stock
+BenchmarkMA720Object/0/32768/stock-2        	       9	   7848638 ns/op	 1633720 B/op	     183 allocs/op
+BenchmarkMA720Object/0/32768/stock-2        	      10	   7752520 ns/op	 1633720 B/op	     183 allocs/op
+BenchmarkMA720Object/0/32768/stock-2        	      10	   7890749 ns/op	 1633720 B/op	     183 allocs/op
+BenchmarkMA720Object/0/32768/keys
+BenchmarkMA720Object/0/32768/keys-2         	       9	   7923295 ns/op	 1371576 B/op	     183 allocs/op
+BenchmarkMA720Object/0/32768/keys-2         	      10	   8037050 ns/op	 1371598 B/op	     183 allocs/op
+BenchmarkMA720Object/0/32768/keys-2         	      10	  14340482 ns/op	 1371576 B/op	     183 allocs/op
+BenchmarkMA720Object/0/32768/keys-func
+BenchmarkMA720Object/0/32768/keys-func-2    	       8	   8899826 ns/op	 1371576 B/op	     183 allocs/op
+BenchmarkMA720Object/0/32768/keys-func-2    	       9	   9273937 ns/op	 1371576 B/op	     183 allocs/op
+BenchmarkMA720Object/0/32768/keys-func-2    	       8	   8623619 ns/op	 1371576 B/op	     183 allocs/op
+BenchmarkMA720Object/0/32768/index
+BenchmarkMA720Object/0/32768/index-2        	       9	   9090496 ns/op	 1895864 B/op	     184 allocs/op
+BenchmarkMA720Object/0/32768/index-2        	       9	   8678231 ns/op	 1895864 B/op	     184 allocs/op
+BenchmarkMA720Object/0/32768/index-2        	       9	   9148033 ns/op	 1895876 B/op	     184 allocs/op
+BenchmarkMA720Object/96
+BenchmarkMA720Object/96/1500/stock
+BenchmarkMA720Object/96/1500/stock-2        	     282	    254759 ns/op	   79608 B/op	      15 allocs/op
+BenchmarkMA720Object/96/1500/stock-2        	     308	    251722 ns/op	   79608 B/op	      15 allocs/op
+BenchmarkMA720Object/96/1500/stock-2        	     308	    265304 ns/op	   79608 B/op	      15 allocs/op
+BenchmarkMA720Object/96/1500/keys
+BenchmarkMA720Object/96/1500/keys-2         	     316	    245205 ns/op	   63224 B/op	      15 allocs/op
+BenchmarkMA720Object/96/1500/keys-2         	     310	    250184 ns/op	   63224 B/op	      15 allocs/op
+BenchmarkMA720Object/96/1500/keys-2         	     309	    254213 ns/op	   63224 B/op	      15 allocs/op
+BenchmarkMA720Object/96/1500/keys-func
+BenchmarkMA720Object/96/1500/keys-func-2    	     297	    272680 ns/op	   63224 B/op	      15 allocs/op
+BenchmarkMA720Object/96/1500/keys-func-2    	     300	    260819 ns/op	   63224 B/op	      15 allocs/op
+BenchmarkMA720Object/96/1500/keys-func-2    	     270	    279285 ns/op	   63224 B/op	      15 allocs/op
+BenchmarkMA720Object/96/1500/index
+BenchmarkMA720Object/96/1500/index-2        	     295	    266292 ns/op	   91896 B/op	      16 allocs/op
+BenchmarkMA720Object/96/1500/index-2        	     300	    263866 ns/op	   91896 B/op	      16 allocs/op
+BenchmarkMA720Object/96/1500/index-2        	     286	    275347 ns/op	   91896 B/op	      16 allocs/op
+BenchmarkMA720Object/96/32768/stock
+BenchmarkMA720Object/96/32768/stock-2       	       7	   9536829 ns/op	 1633720 B/op	     183 allocs/op
+BenchmarkMA720Object/96/32768/stock-2       	       9	   8601836 ns/op	 1633720 B/op	     183 allocs/op
+BenchmarkMA720Object/96/32768/stock-2       	       8	   8766111 ns/op	 1633720 B/op	     183 allocs/op
+BenchmarkMA720Object/96/32768/keys
+BenchmarkMA720Object/96/32768/keys-2        	       8	   9223935 ns/op	 1371576 B/op	     183 allocs/op
+BenchmarkMA720Object/96/32768/keys-2        	       7	  12023877 ns/op	 1371576 B/op	     183 allocs/op
+BenchmarkMA720Object/96/32768/keys-2        	       7	   9792793 ns/op	 1371576 B/op	     183 allocs/op
+BenchmarkMA720Object/96/32768/keys-func
+BenchmarkMA720Object/96/32768/keys-func-2   	       7	   9665028 ns/op	 1371576 B/op	     183 allocs/op
+BenchmarkMA720Object/96/32768/keys-func-2   	       7	  22095710 ns/op	 1371576 B/op	     183 allocs/op
+BenchmarkMA720Object/96/32768/keys-func-2   	       7	   9971486 ns/op	 1371576 B/op	     183 allocs/op
+BenchmarkMA720Object/96/32768/index
+BenchmarkMA720Object/96/32768/index-2       	       7	  10731128 ns/op	 1895864 B/op	     184 allocs/op
+BenchmarkMA720Object/96/32768/index-2       	       7	  10274888 ns/op	 1895864 B/op	     184 allocs/op
+BenchmarkMA720Object/96/32768/index-2       	       7	  11012729 ns/op	 1895864 B/op	     184 allocs/op
+BenchmarkMA720History
+BenchmarkMA720History/0
+BenchmarkMA720History/0/1500/stock
+BenchmarkMA720History/0/1500/stock-2        	     194	    402033 ns/op	  129912 B/op	      15 allocs/op
+BenchmarkMA720History/0/1500/stock-2        	     190	    407876 ns/op	  129912 B/op	      15 allocs/op
+BenchmarkMA720History/0/1500/stock-2        	     206	    475687 ns/op	  129912 B/op	      15 allocs/op
+BenchmarkMA720History/0/1500/keys
+BenchmarkMA720History/0/1500/keys-2         	     286	    244732 ns/op	   88952 B/op	      15 allocs/op
+BenchmarkMA720History/0/1500/keys-2         	     319	    237605 ns/op	   88952 B/op	      15 allocs/op
+BenchmarkMA720History/0/1500/keys-2         	     303	    236849 ns/op	   88952 B/op	      15 allocs/op
+BenchmarkMA720History/0/1500/keys-func
+BenchmarkMA720History/0/1500/keys-func-2    	     308	    258163 ns/op	   88952 B/op	      15 allocs/op
+BenchmarkMA720History/0/1500/keys-func-2    	     290	    246601 ns/op	   88952 B/op	      15 allocs/op
+BenchmarkMA720History/0/1500/keys-func-2    	     324	    246751 ns/op	   88952 B/op	      15 allocs/op
+BenchmarkMA720History/0/1500/index
+BenchmarkMA720History/0/1500/index-2        	     276	    270382 ns/op	  142200 B/op	      16 allocs/op
+BenchmarkMA720History/0/1500/index-2        	     316	    240667 ns/op	  142200 B/op	      16 allocs/op
+BenchmarkMA720History/0/1500/index-2        	     318	    241949 ns/op	  142200 B/op	      16 allocs/op
+BenchmarkMA720History/0/32768/stock
+BenchmarkMA720History/0/32768/stock-2       	       6	  12516275 ns/op	 2725944 B/op	     183 allocs/op
+BenchmarkMA720History/0/32768/stock-2       	       6	  12723334 ns/op	 2725944 B/op	     183 allocs/op
+BenchmarkMA720History/0/32768/stock-2       	       7	  11619316 ns/op	 2725944 B/op	     183 allocs/op
+BenchmarkMA720History/0/32768/keys
+BenchmarkMA720History/0/32768/keys-2        	       9	   8429190 ns/op	 1939512 B/op	     183 allocs/op
+BenchmarkMA720History/0/32768/keys-2        	       8	   9265386 ns/op	 1939512 B/op	     183 allocs/op
+BenchmarkMA720History/0/32768/keys-2        	       9	   7917147 ns/op	 1939512 B/op	     183 allocs/op
+BenchmarkMA720History/0/32768/keys-func
+BenchmarkMA720History/0/32768/keys-func-2   	       8	   8152531 ns/op	 1939512 B/op	     183 allocs/op
+BenchmarkMA720History/0/32768/keys-func-2   	       8	   8327774 ns/op	 1939512 B/op	     183 allocs/op
+BenchmarkMA720History/0/32768/keys-func-2   	       9	   8606277 ns/op	 1939512 B/op	     183 allocs/op
+BenchmarkMA720History/0/32768/index
+BenchmarkMA720History/0/32768/index-2       	       9	  17368930 ns/op	 2988088 B/op	     184 allocs/op
+BenchmarkMA720History/0/32768/index-2       	       7	  10089991 ns/op	 2988088 B/op	     184 allocs/op
+BenchmarkMA720History/0/32768/index-2       	       8	  10100949 ns/op	 2988088 B/op	     184 allocs/op
+BenchmarkMA720History/96
+BenchmarkMA720History/96/1500/stock
+BenchmarkMA720History/96/1500/stock-2       	     192	    404407 ns/op	  129912 B/op	      15 allocs/op
+BenchmarkMA720History/96/1500/stock-2       	     186	    404849 ns/op	  129912 B/op	      15 allocs/op
+BenchmarkMA720History/96/1500/stock-2       	     196	    392184 ns/op	  129912 B/op	      15 allocs/op
+BenchmarkMA720History/96/1500/keys
+BenchmarkMA720History/96/1500/keys-2        	     289	    276809 ns/op	   88952 B/op	      15 allocs/op
+BenchmarkMA720History/96/1500/keys-2        	     282	    277108 ns/op	   88952 B/op	      15 allocs/op
+BenchmarkMA720History/96/1500/keys-2        	     288	    278284 ns/op	   88952 B/op	      15 allocs/op
+BenchmarkMA720History/96/1500/keys-func
+BenchmarkMA720History/96/1500/keys-func-2   	     286	    277176 ns/op	   88952 B/op	      15 allocs/op
+BenchmarkMA720History/96/1500/keys-func-2   	     285	    273385 ns/op	   88952 B/op	      15 allocs/op
+BenchmarkMA720History/96/1500/keys-func-2   	     279	    283456 ns/op	   88952 B/op	      15 allocs/op
+BenchmarkMA720History/96/1500/index
+BenchmarkMA720History/96/1500/index-2       	     261	    280275 ns/op	  142200 B/op	      16 allocs/op
+BenchmarkMA720History/96/1500/index-2       	     270	    275550 ns/op	  142200 B/op	      16 allocs/op
+BenchmarkMA720History/96/1500/index-2       	     252	    288854 ns/op	  142200 B/op	      16 allocs/op
+BenchmarkMA720History/96/32768/stock
+BenchmarkMA720History/96/32768/stock-2      	       5	  14481054 ns/op	 2725944 B/op	     183 allocs/op
+BenchmarkMA720History/96/32768/stock-2      	       5	  14514117 ns/op	 2725944 B/op	     183 allocs/op
+BenchmarkMA720History/96/32768/stock-2      	       5	  14951338 ns/op	 2725944 B/op	     183 allocs/op
+BenchmarkMA720History/96/32768/keys
+BenchmarkMA720History/96/32768/keys-2       	       7	   9898971 ns/op	 1939512 B/op	     183 allocs/op
+BenchmarkMA720History/96/32768/keys-2       	       7	  12667231 ns/op	 1939512 B/op	     183 allocs/op
+BenchmarkMA720History/96/32768/keys-2       	       5	  14786001 ns/op	 1939512 B/op	     183 allocs/op
+BenchmarkMA720History/96/32768/keys-func
+BenchmarkMA720History/96/32768/keys-func-2  	       6	  11676560 ns/op	 1939512 B/op	     183 allocs/op
+BenchmarkMA720History/96/32768/keys-func-2  	       7	  11519574 ns/op	 1939512 B/op	     183 allocs/op
+BenchmarkMA720History/96/32768/keys-func-2  	       6	  11082710 ns/op	 1939512 B/op	     183 allocs/op
+BenchmarkMA720History/96/32768/index
+BenchmarkMA720History/96/32768/index-2      	       6	  11764664 ns/op	 2988088 B/op	     184 allocs/op
+BenchmarkMA720History/96/32768/index-2      	       6	  20816601 ns/op	 2988088 B/op	     184 allocs/op
+BenchmarkMA720History/96/32768/index-2      	       7	  10748079 ns/op	 2988088 B/op	     184 allocs/op
+PASS
+ok  	ma720.local	8.334s

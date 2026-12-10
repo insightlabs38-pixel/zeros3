@@ -1,0 +1,3 @@
+# MA719: seal allocation wins survive; CPU win does not qualify
+
+Closed DF62, one diagnostic binary, exact same replay store, seven alternate-order triples per history cohort (1,500 keys). Exact whole namespace/history and pack inventory checked. Key-only seal reduced first ordered-list allocation from about 82 KB to 66 KB in both cohorts (~20%). Whole history materialization fell from 899,312 to 858,352 B (~4.6%); the smaller seal is a minority of snapshot cost. Paired wall median was 0.92 or 0.83 for first list with block ratios crossing parity, and 0.93 for history materialization (range 0.51–1.19). Not a reliable end-to-end speed claim. Do not select or alter default; later snapshot growth, not sorting alone, is a plausible source of remaining bytes.
