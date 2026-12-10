@@ -1,0 +1,5 @@
+# MA1141: three-arm exact replay, including admission refusal
+
+Compare stock, pre-probe (MA1138), and cache promotion (MA1140) in one instrumented binary. Gate on exact signed packed reads and deep Verify; qualifying MA1140 normal/race is a prerequisite. Six counterbalanced rotations of 60 requests per arm in each regime: warm root/wrapper cache, per-request root/wrapper purge with warm packs, and a cap set just below admission of even the small root. Count ordinary wrapper opens, additional verified opens, and published sparse copies. The nonadmitted lane must not clone. Compare process allocations and CPU without claiming stable p95 or cold-disk I/O; source byte counter is the bytes handled by instrumented CAS sources, not device traffic.
+
+Next independent scope: audit cold reader fan-out on same large manifest roots. Instrument production load/parse and detect duplicate loads using simultaneous signed replay on a cold root cache. Existing manifest/chunk single-flight is not evidence this separate root parser is coalesced. Prototype only if real fan-out crosses a useful gate.

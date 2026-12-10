@@ -1,0 +1,73 @@
+
+var ma1141Mode atomic.Int32
+var ma1141Extra,ma1141Promotions,ma1141Ordinary atomic.Uint64
+var ma1141SourceBytes atomic.Int64
+func ma1141CPU()int64{
+ var r syscall.Rusage
+ if syscall.Getrusage(syscall.RUSAGE_SELF,&r)!=nil{return 0}
+ return int64(r.Utime.Sec+r.Stime.Sec)*1e9+int64(r.Utime.Usec+r.Stime.Usec)*1000
+}
+func TestMA1141SingleOpenReplay(t *testing.T){
+ useLooseLayout(t,"native packed manifest")
+ l:=newAuthLab(t);defer l.close()
+ l.s.setRepMode(repModePrefer)
+ cases:=[]ma1141Case{ma1141Publish(t,l.s,48,25),ma1141Publish(t,l.s,128,44),ma1141Publish(t,l.s,640,131)}
+ l.reclaim();l.s.setRepMode(repModePrefer)
+ ps:=l.s.newRepSource(nil,nil);packs:=len(ps.snapshot().packs);ps.close()
+ if packs==0{t.Fatal("fixture lost packs")}
+ read:=gf2SignedReader(t,l)
+ c:=l.s.repCache()
+ fi,e:=os.Stat(l.s.repRootPath(cases[0].uuid));mustOK(t,e)
+ low:=4*(6*fi.Size()+512)-1
+ before:=l.s.rep.fallbacks.Load()
+ for _,regime:=range []string{"hot","purged","nonadmitted"}{
+  c.purge()
+  c.mu.Lock()
+  c.max=repReadCacheBytes
+  if regime=="nonadmitted"{c.max=low}
+  c.mu.Unlock()
+  for r,order:=range [6][3]int32{{0,1,2},{1,2,0},{2,0,1},{0,2,1},{2,1,0},{1,0,2}}{
+   for _,mode:=range order{
+    ma1141Mode.Store(mode);c.purge()
+    signed:=func(i,p,n int){
+     d:=cases[i].data
+     if b:=read(cases[i].key,p,n);!bytes.Equal(b,d[p:p+n]){t.Fatal("signed bytes differ",regime,mode,i,p,n)}
+    }
+    for i:=range cases{signed(i,211,8192)}
+    runtime.GC()
+    var a,b runtime.MemStats
+    runtime.ReadMemStats(&a);cpu:=ma1141CPU()
+    extra,promote,ordinary,storeBytes:=ma1141Extra.Load(),ma1141Promotions.Load(),ma1141Ordinary.Load(),ma1141SourceBytes.Load()
+    for j:=0;j<60;j++{
+     i:=j%3;x:=cases[i];n:=4096;if j%9==0{n=16384}
+     p:=(j*63887+r*541)%(len(x.data)-n)
+     if regime=="purged"{c.purge()}
+     signed(i,p,n)
+    }
+    cpu=ma1141CPU()-cpu
+    runtime.ReadMemStats(&b)
+    extra=ma1141Extra.Load()-extra
+    promote=ma1141Promotions.Load()-promote
+    ordinary=ma1141Ordinary.Load()-ordinary
+    storeBytes=ma1141SourceBytes.Load()-storeBytes
+    wantExtra,wantPromote:=uint64(0),uint64(0)
+    if mode==1&&regime!="hot"{wantExtra=40}
+    if mode==2&&regime=="purged"{wantPromote=40}
+    if extra!=wantExtra||promote!=wantPromote||ordinary!=60{t.Fatal("unexpected top-level opens or promotions",regime,mode,extra,promote,ordinary)}
+    c.mu.Lock()
+    entry,has:=c.roots[cases[2].uuid]
+    wide:=0
+    if has{for _,d:=range entry.root.Descs{wide+=cap(d.offs)*8}}
+    c.mu.Unlock()
+    wantWide:=5128
+    if mode!=0{wantWide=160}
+    if regime=="nonadmitted"{wantWide=0}
+    if wide!=wantWide{t.Fatal("unexpected wide table",regime,mode,wide)}
+    t.Logf("regime=%s round=%d mode=%d signed=60 ordinary=%d extra=%d promoted=%d table=%d cpu=%d alloc=%d sources=%d",regime,r,mode,ordinary,extra,promote,wide,cpu,b.TotalAlloc-a.TotalAlloc,storeBytes)
+   }
+  }
+ }
+ ma1141Mode.Store(0)
+ if l.s.rep.fallbacks.Load()!=before{t.Fatal("manifest reader fell back")}
+ l.verifyOK("ordinary verified wrapper comparison")
+}
