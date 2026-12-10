@@ -1,0 +1,205 @@
+=== RUN   TestMA1062ExactFPE
+--- PASS: TestMA1062ExactFPE (0.10s)
+=== RUN   TestMA1062ExactFPE
+--- PASS: TestMA1062ExactFPE (0.08s)
+=== RUN   TestMA1062ExactFPE
+--- PASS: TestMA1062ExactFPE (0.07s)
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA1062
+BenchmarkMA1062/2/4096/encode/0-mode-1
+BenchmarkMA1062/2/4096/encode/0-mode-1-2         	    3097	     38255 ns/op	 214.14 MB/s	   35984 B/op	      34 allocs/op
+BenchmarkMA1062/2/4096/encode/0-mode-1-2         	    2918	     37710 ns/op	 217.24 MB/s	   35984 B/op	      34 allocs/op
+BenchmarkMA1062/2/4096/encode/0-mode-1-2         	    3018	     37406 ns/op	 219.00 MB/s	   35984 B/op	      34 allocs/op
+BenchmarkMA1062/2/4096/encode/1-mode1
+BenchmarkMA1062/2/4096/encode/1-mode1-2          	    3500	     36187 ns/op	 226.38 MB/s	   35984 B/op	      34 allocs/op
+BenchmarkMA1062/2/4096/encode/1-mode1-2          	    3212	     35584 ns/op	 230.22 MB/s	   35984 B/op	      34 allocs/op
+BenchmarkMA1062/2/4096/encode/1-mode1-2          	    3669	     56545 ns/op	 144.88 MB/s	   35984 B/op	      34 allocs/op
+BenchmarkMA1062/2/4096/encode/2-mode2
+BenchmarkMA1062/2/4096/encode/2-mode2-2          	     703	    327118 ns/op	  25.04 MB/s	   31888 B/op	      33 allocs/op
+BenchmarkMA1062/2/4096/encode/2-mode2-2          	    2424	     47397 ns/op	 172.84 MB/s	   31888 B/op	      33 allocs/op
+BenchmarkMA1062/2/4096/encode/2-mode2-2          	    3315	     39918 ns/op	 205.22 MB/s	   31888 B/op	      33 allocs/op
+BenchmarkMA1062/2/4096/encode/3-mode3
+BenchmarkMA1062/2/4096/encode/3-mode3-2          	    3349	     36315 ns/op	 225.58 MB/s	   31888 B/op	      33 allocs/op
+BenchmarkMA1062/2/4096/encode/3-mode3-2          	    3718	     36478 ns/op	 224.57 MB/s	   31888 B/op	      33 allocs/op
+BenchmarkMA1062/2/4096/encode/3-mode3-2          	    3338	     35860 ns/op	 228.44 MB/s	   31888 B/op	      33 allocs/op
+BenchmarkMA1062/2/4096/encode/4-mode-1
+BenchmarkMA1062/2/4096/encode/4-mode-1-2         	    3465	     44446 ns/op	 184.32 MB/s	   35984 B/op	      34 allocs/op
+BenchmarkMA1062/2/4096/encode/4-mode-1-2         	    2620	     44345 ns/op	 184.73 MB/s	   35984 B/op	      34 allocs/op
+BenchmarkMA1062/2/4096/encode/4-mode-1-2         	    3171	     40676 ns/op	 201.40 MB/s	   35984 B/op	      34 allocs/op
+BenchmarkMA1062/2/4096/decode/0-fastfalse
+BenchmarkMA1062/2/4096/decode/0-fastfalse-2      	    3822	     31270 ns/op	 261.98 MB/s	   16688 B/op	       6 allocs/op
+BenchmarkMA1062/2/4096/decode/0-fastfalse-2      	    3434	     30545 ns/op	 268.20 MB/s	   16688 B/op	       6 allocs/op
+BenchmarkMA1062/2/4096/decode/0-fastfalse-2      	    4141	     29910 ns/op	 273.89 MB/s	   16688 B/op	       6 allocs/op
+BenchmarkMA1062/2/4096/decode/1-fasttrue
+BenchmarkMA1062/2/4096/decode/1-fasttrue-2       	    3384	     31042 ns/op	 263.90 MB/s	   16688 B/op	       6 allocs/op
+BenchmarkMA1062/2/4096/decode/1-fasttrue-2       	    3841	     29972 ns/op	 273.32 MB/s	   16688 B/op	       6 allocs/op
+BenchmarkMA1062/2/4096/decode/1-fasttrue-2       	    4096	     29505 ns/op	 277.65 MB/s	   16688 B/op	       6 allocs/op
+BenchmarkMA1062/2/4096/decode/2-fastfalse
+BenchmarkMA1062/2/4096/decode/2-fastfalse-2      	    4023	     29901 ns/op	 273.97 MB/s	   16688 B/op	       6 allocs/op
+BenchmarkMA1062/2/4096/decode/2-fastfalse-2      	    3520	     72282 ns/op	 113.33 MB/s	   16688 B/op	       6 allocs/op
+BenchmarkMA1062/2/4096/decode/2-fastfalse-2      	    4198	     30513 ns/op	 268.48 MB/s	   16688 B/op	       6 allocs/op
+BenchmarkMA1062/2/65536/encode/0-mode-1
+BenchmarkMA1062/2/65536/encode/0-mode-1-2        	     194	    614755 ns/op	 213.21 MB/s	  459344 B/op	      50 allocs/op
+BenchmarkMA1062/2/65536/encode/0-mode-1-2        	     190	    618495 ns/op	 211.92 MB/s	  459344 B/op	      50 allocs/op
+BenchmarkMA1062/2/65536/encode/0-mode-1-2        	     187	    628205 ns/op	 208.65 MB/s	  459344 B/op	      50 allocs/op
+BenchmarkMA1062/2/65536/encode/1-mode1
+BenchmarkMA1062/2/65536/encode/1-mode1-2         	     213	    572424 ns/op	 228.98 MB/s	  459344 B/op	      50 allocs/op
+BenchmarkMA1062/2/65536/encode/1-mode1-2         	     211	    557123 ns/op	 235.27 MB/s	  459344 B/op	      50 allocs/op
+BenchmarkMA1062/2/65536/encode/1-mode1-2         	     199	    595141 ns/op	 220.24 MB/s	  459344 B/op	      50 allocs/op
+BenchmarkMA1062/2/65536/encode/2-mode2
+BenchmarkMA1062/2/65536/encode/2-mode2-2         	     183	    644617 ns/op	 203.33 MB/s	  393808 B/op	      49 allocs/op
+BenchmarkMA1062/2/65536/encode/2-mode2-2         	     189	    649458 ns/op	 201.82 MB/s	  393808 B/op	      49 allocs/op
+BenchmarkMA1062/2/65536/encode/2-mode2-2         	     189	    645479 ns/op	 203.06 MB/s	  393808 B/op	      49 allocs/op
+BenchmarkMA1062/2/65536/encode/3-mode3
+BenchmarkMA1062/2/65536/encode/3-mode3-2         	     196	    598654 ns/op	 218.94 MB/s	  393808 B/op	      49 allocs/op
+BenchmarkMA1062/2/65536/encode/3-mode3-2         	     211	    599871 ns/op	 218.50 MB/s	  393808 B/op	      49 allocs/op
+BenchmarkMA1062/2/65536/encode/3-mode3-2         	     210	    570142 ns/op	 229.89 MB/s	  393808 B/op	      49 allocs/op
+BenchmarkMA1062/2/65536/encode/4-mode-1
+BenchmarkMA1062/2/65536/encode/4-mode-1-2        	     195	    607222 ns/op	 215.86 MB/s	  459344 B/op	      50 allocs/op
+BenchmarkMA1062/2/65536/encode/4-mode-1-2        	     188	    622703 ns/op	 210.49 MB/s	  459344 B/op	      50 allocs/op
+BenchmarkMA1062/2/65536/encode/4-mode-1-2        	     182	   2310566 ns/op	  56.73 MB/s	  459344 B/op	      50 allocs/op
+BenchmarkMA1062/2/65536/decode/0-fastfalse
+BenchmarkMA1062/2/65536/decode/0-fastfalse-2     	     207	    603034 ns/op	 217.35 MB/s	  139568 B/op	       6 allocs/op
+BenchmarkMA1062/2/65536/decode/0-fastfalse-2     	     194	    647363 ns/op	 202.47 MB/s	  139568 B/op	       6 allocs/op
+BenchmarkMA1062/2/65536/decode/0-fastfalse-2     	     181	    725923 ns/op	 180.56 MB/s	  139568 B/op	       6 allocs/op
+BenchmarkMA1062/2/65536/decode/1-fasttrue
+BenchmarkMA1062/2/65536/decode/1-fasttrue-2      	     216	    553266 ns/op	 236.91 MB/s	  139568 B/op	       6 allocs/op
+BenchmarkMA1062/2/65536/decode/1-fasttrue-2      	     201	    619406 ns/op	 211.61 MB/s	  139568 B/op	       6 allocs/op
+BenchmarkMA1062/2/65536/decode/1-fasttrue-2      	     210	    638193 ns/op	 205.38 MB/s	  139568 B/op	       6 allocs/op
+BenchmarkMA1062/2/65536/decode/2-fastfalse
+BenchmarkMA1062/2/65536/decode/2-fastfalse-2     	     208	    577772 ns/op	 226.86 MB/s	  139568 B/op	       6 allocs/op
+BenchmarkMA1062/2/65536/decode/2-fastfalse-2     	     165	    642692 ns/op	 203.94 MB/s	  139568 B/op	       6 allocs/op
+BenchmarkMA1062/2/65536/decode/2-fastfalse-2     	     218	    545646 ns/op	 240.21 MB/s	  139568 B/op	       6 allocs/op
+BenchmarkMA1062/3/4096/encode/0-mode-1
+BenchmarkMA1062/3/4096/encode/0-mode-1-2         	    2308	     51327 ns/op	 159.61 MB/s	   35008 B/op	      33 allocs/op
+BenchmarkMA1062/3/4096/encode/0-mode-1-2         	    2119	     48699 ns/op	 168.22 MB/s	   35008 B/op	      33 allocs/op
+BenchmarkMA1062/3/4096/encode/0-mode-1-2         	    3012	     41977 ns/op	 195.16 MB/s	   35008 B/op	      33 allocs/op
+BenchmarkMA1062/3/4096/encode/1-mode1
+BenchmarkMA1062/3/4096/encode/1-mode1-2          	    3980	     34465 ns/op	 237.69 MB/s	   35008 B/op	      33 allocs/op
+BenchmarkMA1062/3/4096/encode/1-mode1-2          	    3946	     38725 ns/op	 211.54 MB/s	   35008 B/op	      33 allocs/op
+BenchmarkMA1062/3/4096/encode/1-mode1-2          	    3786	     33813 ns/op	 242.28 MB/s	   35008 B/op	      33 allocs/op
+BenchmarkMA1062/3/4096/encode/2-mode2
+BenchmarkMA1062/3/4096/encode/2-mode2-2          	    2560	    128589 ns/op	  63.71 MB/s	   30912 B/op	      32 allocs/op
+BenchmarkMA1062/3/4096/encode/2-mode2-2          	    2408	     48145 ns/op	 170.15 MB/s	   30912 B/op	      32 allocs/op
+BenchmarkMA1062/3/4096/encode/2-mode2-2          	    2919	     45305 ns/op	 180.82 MB/s	   30912 B/op	      32 allocs/op
+BenchmarkMA1062/3/4096/encode/3-mode3
+BenchmarkMA1062/3/4096/encode/3-mode3-2          	    3805	     35731 ns/op	 229.27 MB/s	   30912 B/op	      32 allocs/op
+BenchmarkMA1062/3/4096/encode/3-mode3-2          	    3840	     37160 ns/op	 220.45 MB/s	   30912 B/op	      32 allocs/op
+BenchmarkMA1062/3/4096/encode/3-mode3-2          	    3842	     33018 ns/op	 248.11 MB/s	   30912 B/op	      32 allocs/op
+BenchmarkMA1062/3/4096/encode/4-mode-1
+BenchmarkMA1062/3/4096/encode/4-mode-1-2         	    3210	     41427 ns/op	 197.74 MB/s	   35008 B/op	      33 allocs/op
+BenchmarkMA1062/3/4096/encode/4-mode-1-2         	    2817	     42183 ns/op	 194.20 MB/s	   35008 B/op	      33 allocs/op
+BenchmarkMA1062/3/4096/encode/4-mode-1-2         	    3183	     48732 ns/op	 168.10 MB/s	   35008 B/op	      33 allocs/op
+BenchmarkMA1062/3/4096/decode/0-fastfalse
+BenchmarkMA1062/3/4096/decode/0-fastfalse-2      	    3350	     37187 ns/op	 220.29 MB/s	   17632 B/op	       6 allocs/op
+BenchmarkMA1062/3/4096/decode/0-fastfalse-2      	    3694	     34338 ns/op	 238.57 MB/s	   17632 B/op	       6 allocs/op
+BenchmarkMA1062/3/4096/decode/0-fastfalse-2      	    3591	     37119 ns/op	 220.70 MB/s	   17632 B/op	       6 allocs/op
+BenchmarkMA1062/3/4096/decode/1-fasttrue
+BenchmarkMA1062/3/4096/decode/1-fasttrue-2       	    5061	     26226 ns/op	 312.36 MB/s	   17632 B/op	       6 allocs/op
+BenchmarkMA1062/3/4096/decode/1-fasttrue-2       	    5260	     26164 ns/op	 313.11 MB/s	   17632 B/op	       6 allocs/op
+BenchmarkMA1062/3/4096/decode/1-fasttrue-2       	    5192	     29559 ns/op	 277.14 MB/s	   17632 B/op	       6 allocs/op
+BenchmarkMA1062/3/4096/decode/2-fastfalse
+BenchmarkMA1062/3/4096/decode/2-fastfalse-2      	    3278	     75221 ns/op	 108.91 MB/s	   17632 B/op	       6 allocs/op
+BenchmarkMA1062/3/4096/decode/2-fastfalse-2      	    3560	     38883 ns/op	 210.69 MB/s	   17632 B/op	       6 allocs/op
+BenchmarkMA1062/3/4096/decode/2-fastfalse-2      	    3793	     36904 ns/op	 221.98 MB/s	   17632 B/op	       6 allocs/op
+BenchmarkMA1062/3/65536/encode/0-mode-1
+BenchmarkMA1062/3/65536/encode/0-mode-1-2        	     176	    870606 ns/op	 150.55 MB/s	  421697 B/op	      49 allocs/op
+BenchmarkMA1062/3/65536/encode/0-mode-1-2        	     186	    619081 ns/op	 211.72 MB/s	  421697 B/op	      49 allocs/op
+BenchmarkMA1062/3/65536/encode/0-mode-1-2        	     174	    663470 ns/op	 197.56 MB/s	  421697 B/op	      49 allocs/op
+BenchmarkMA1062/3/65536/encode/1-mode1
+BenchmarkMA1062/3/65536/encode/1-mode1-2         	     172	    613293 ns/op	 213.72 MB/s	  421697 B/op	      49 allocs/op
+BenchmarkMA1062/3/65536/encode/1-mode1-2         	     181	    629946 ns/op	 208.07 MB/s	  421697 B/op	      49 allocs/op
+BenchmarkMA1062/3/65536/encode/1-mode1-2         	     256	    491212 ns/op	 266.83 MB/s	  421697 B/op	      49 allocs/op
+BenchmarkMA1062/3/65536/encode/2-mode2
+BenchmarkMA1062/3/65536/encode/2-mode2-2         	     198	    623260 ns/op	 210.30 MB/s	  356160 B/op	      48 allocs/op
+BenchmarkMA1062/3/65536/encode/2-mode2-2         	     100	   1077293 ns/op	 121.67 MB/s	  356160 B/op	      48 allocs/op
+BenchmarkMA1062/3/65536/encode/2-mode2-2         	     196	    615693 ns/op	 212.89 MB/s	  356160 B/op	      48 allocs/op
+BenchmarkMA1062/3/65536/encode/3-mode3
+BenchmarkMA1062/3/65536/encode/3-mode3-2         	     226	    505840 ns/op	 259.12 MB/s	  356161 B/op	      48 allocs/op
+BenchmarkMA1062/3/65536/encode/3-mode3-2         	     254	    478696 ns/op	 273.81 MB/s	  356161 B/op	      48 allocs/op
+BenchmarkMA1062/3/65536/encode/3-mode3-2         	     240	    478041 ns/op	 274.19 MB/s	  356161 B/op	      48 allocs/op
+BenchmarkMA1062/3/65536/encode/4-mode-1
+BenchmarkMA1062/3/65536/encode/4-mode-1-2        	     211	    590281 ns/op	 222.05 MB/s	  421696 B/op	      49 allocs/op
+BenchmarkMA1062/3/65536/encode/4-mode-1-2        	     184	    656062 ns/op	 199.79 MB/s	  421696 B/op	      49 allocs/op
+BenchmarkMA1062/3/65536/encode/4-mode-1-2        	     100	   1969691 ns/op	  66.54 MB/s	  421697 B/op	      49 allocs/op
+BenchmarkMA1062/3/65536/decode/0-fastfalse
+BenchmarkMA1062/3/65536/decode/0-fastfalse-2     	     201	    678482 ns/op	 193.18 MB/s	  140512 B/op	       6 allocs/op
+BenchmarkMA1062/3/65536/decode/0-fastfalse-2     	     207	    539844 ns/op	 242.80 MB/s	  140512 B/op	       6 allocs/op
+BenchmarkMA1062/3/65536/decode/0-fastfalse-2     	     242	    598847 ns/op	 218.87 MB/s	  140512 B/op	       6 allocs/op
+BenchmarkMA1062/3/65536/decode/1-fasttrue
+BenchmarkMA1062/3/65536/decode/1-fasttrue-2      	     303	    381366 ns/op	 343.69 MB/s	  140512 B/op	       6 allocs/op
+BenchmarkMA1062/3/65536/decode/1-fasttrue-2      	     344	    351416 ns/op	 372.98 MB/s	  140512 B/op	       6 allocs/op
+BenchmarkMA1062/3/65536/decode/1-fasttrue-2      	     322	    385196 ns/op	 340.27 MB/s	  140512 B/op	       6 allocs/op
+BenchmarkMA1062/3/65536/decode/2-fastfalse
+BenchmarkMA1062/3/65536/decode/2-fastfalse-2     	     242	    473847 ns/op	 276.61 MB/s	  140512 B/op	       6 allocs/op
+BenchmarkMA1062/3/65536/decode/2-fastfalse-2     	     249	    481896 ns/op	 271.99 MB/s	  140512 B/op	       6 allocs/op
+BenchmarkMA1062/3/65536/decode/2-fastfalse-2     	     256	    502167 ns/op	 261.01 MB/s	  140512 B/op	       6 allocs/op
+BenchmarkMA1062/1/4096/encode/0-mode-1
+BenchmarkMA1062/1/4096/encode/0-mode-1-2         	    2322	     58693 ns/op	 279.15 MB/s	   51904 B/op	      33 allocs/op
+BenchmarkMA1062/1/4096/encode/0-mode-1-2         	    2474	     54191 ns/op	 302.34 MB/s	   51904 B/op	      33 allocs/op
+BenchmarkMA1062/1/4096/encode/0-mode-1-2         	    2126	     56532 ns/op	 289.82 MB/s	   51904 B/op	      33 allocs/op
+BenchmarkMA1062/1/4096/encode/1-mode1
+BenchmarkMA1062/1/4096/encode/1-mode1-2          	    3334	     39684 ns/op	 412.86 MB/s	   51904 B/op	      33 allocs/op
+BenchmarkMA1062/1/4096/encode/1-mode1-2          	    2718	     37396 ns/op	 438.12 MB/s	   51904 B/op	      33 allocs/op
+BenchmarkMA1062/1/4096/encode/1-mode1-2          	    3489	     37351 ns/op	 438.65 MB/s	   51904 B/op	      33 allocs/op
+BenchmarkMA1062/1/4096/encode/2-mode2
+BenchmarkMA1062/1/4096/encode/2-mode2-2          	    2164	     53811 ns/op	 304.47 MB/s	   47808 B/op	      32 allocs/op
+BenchmarkMA1062/1/4096/encode/2-mode2-2          	    2608	    145137 ns/op	 112.89 MB/s	   47808 B/op	      32 allocs/op
+BenchmarkMA1062/1/4096/encode/2-mode2-2          	    1987	     66040 ns/op	 248.09 MB/s	   47808 B/op	      32 allocs/op
+BenchmarkMA1062/1/4096/encode/3-mode3
+BenchmarkMA1062/1/4096/encode/3-mode3-2          	    1843	     55300 ns/op	 296.28 MB/s	   47808 B/op	      32 allocs/op
+BenchmarkMA1062/1/4096/encode/3-mode3-2          	    2706	     45900 ns/op	 356.95 MB/s	   47808 B/op	      32 allocs/op
+BenchmarkMA1062/1/4096/encode/3-mode3-2          	    2989	     36652 ns/op	 447.01 MB/s	   47808 B/op	      32 allocs/op
+BenchmarkMA1062/1/4096/encode/4-mode-1
+BenchmarkMA1062/1/4096/encode/4-mode-1-2         	    2391	     47685 ns/op	 343.59 MB/s	   51904 B/op	      33 allocs/op
+BenchmarkMA1062/1/4096/encode/4-mode-1-2         	    2690	     51303 ns/op	 319.36 MB/s	   51904 B/op	      33 allocs/op
+BenchmarkMA1062/1/4096/encode/4-mode-1-2         	    2370	     57336 ns/op	 285.75 MB/s	   51904 B/op	      33 allocs/op
+BenchmarkMA1062/1/4096/decode/0-fastfalse
+BenchmarkMA1062/1/4096/decode/0-fastfalse-2      	    3139	     39963 ns/op	 409.98 MB/s	   25824 B/op	       6 allocs/op
+BenchmarkMA1062/1/4096/decode/0-fastfalse-2      	    3013	     47920 ns/op	 341.91 MB/s	   25824 B/op	       6 allocs/op
+BenchmarkMA1062/1/4096/decode/0-fastfalse-2      	    3182	     36998 ns/op	 442.83 MB/s	   25824 B/op	       6 allocs/op
+BenchmarkMA1062/1/4096/decode/1-fasttrue
+BenchmarkMA1062/1/4096/decode/1-fasttrue-2       	    4119	     27738 ns/op	 590.67 MB/s	   25824 B/op	       6 allocs/op
+BenchmarkMA1062/1/4096/decode/1-fasttrue-2       	    4357	     27936 ns/op	 586.49 MB/s	   25824 B/op	       6 allocs/op
+BenchmarkMA1062/1/4096/decode/1-fasttrue-2       	    3836	     27736 ns/op	 590.71 MB/s	   25824 B/op	       6 allocs/op
+BenchmarkMA1062/1/4096/decode/2-fastfalse
+BenchmarkMA1062/1/4096/decode/2-fastfalse-2      	    3086	     34173 ns/op	 479.45 MB/s	   25824 B/op	       6 allocs/op
+BenchmarkMA1062/1/4096/decode/2-fastfalse-2      	    3224	     36941 ns/op	 443.52 MB/s	   25824 B/op	       6 allocs/op
+BenchmarkMA1062/1/4096/decode/2-fastfalse-2      	    3486	    117128 ns/op	 139.88 MB/s	   25824 B/op	       6 allocs/op
+BenchmarkMA1062/1/65536/encode/0-mode-1
+BenchmarkMA1062/1/65536/encode/0-mode-1-2        	      97	   1155968 ns/op	 226.77 MB/s	  683840 B/op	      49 allocs/op
+BenchmarkMA1062/1/65536/encode/0-mode-1-2        	     133	    921993 ns/op	 284.32 MB/s	  683840 B/op	      49 allocs/op
+BenchmarkMA1062/1/65536/encode/0-mode-1-2        	     100	   1311298 ns/op	 199.91 MB/s	  683840 B/op	      49 allocs/op
+BenchmarkMA1062/1/65536/encode/1-mode1
+BenchmarkMA1062/1/65536/encode/1-mode1-2         	     152	    794394 ns/op	 329.99 MB/s	  683840 B/op	      49 allocs/op
+BenchmarkMA1062/1/65536/encode/1-mode1-2         	     192	    711343 ns/op	 368.52 MB/s	  683841 B/op	      49 allocs/op
+BenchmarkMA1062/1/65536/encode/1-mode1-2         	     180	    662900 ns/op	 395.45 MB/s	  683841 B/op	      49 allocs/op
+BenchmarkMA1062/1/65536/encode/2-mode2
+BenchmarkMA1062/1/65536/encode/2-mode2-2         	     133	    920413 ns/op	 284.81 MB/s	  618309 B/op	      48 allocs/op
+BenchmarkMA1062/1/65536/encode/2-mode2-2         	     122	    937519 ns/op	 279.61 MB/s	  618305 B/op	      48 allocs/op
+BenchmarkMA1062/1/65536/encode/2-mode2-2         	     134	    865379 ns/op	 302.92 MB/s	  618304 B/op	      48 allocs/op
+BenchmarkMA1062/1/65536/encode/3-mode3
+BenchmarkMA1062/1/65536/encode/3-mode3-2         	     169	    694630 ns/op	 377.39 MB/s	  618305 B/op	      48 allocs/op
+BenchmarkMA1062/1/65536/encode/3-mode3-2         	     174	    691540 ns/op	 379.07 MB/s	  618305 B/op	      48 allocs/op
+BenchmarkMA1062/1/65536/encode/3-mode3-2         	     178	    659576 ns/op	 397.44 MB/s	  618305 B/op	      48 allocs/op
+BenchmarkMA1062/1/65536/encode/4-mode-1
+BenchmarkMA1062/1/65536/encode/4-mode-1-2        	     133	    897896 ns/op	 291.95 MB/s	  683840 B/op	      49 allocs/op
+BenchmarkMA1062/1/65536/encode/4-mode-1-2        	     145	    798584 ns/op	 328.26 MB/s	  683840 B/op	      49 allocs/op
+BenchmarkMA1062/1/65536/encode/4-mode-1-2        	     136	    861597 ns/op	 304.25 MB/s	  683841 B/op	      49 allocs/op
+BenchmarkMA1062/1/65536/decode/0-fastfalse
+BenchmarkMA1062/1/65536/decode/0-fastfalse-2     	     202	    558952 ns/op	 468.99 MB/s	  271584 B/op	       6 allocs/op
+BenchmarkMA1062/1/65536/decode/0-fastfalse-2     	     100	   2321082 ns/op	 112.94 MB/s	  271584 B/op	       6 allocs/op
+BenchmarkMA1062/1/65536/decode/0-fastfalse-2     	     126	    812723 ns/op	 322.55 MB/s	  271584 B/op	       6 allocs/op
+BenchmarkMA1062/1/65536/decode/1-fasttrue
+BenchmarkMA1062/1/65536/decode/1-fasttrue-2      	     205	    497770 ns/op	 526.64 MB/s	  271584 B/op	       6 allocs/op
+BenchmarkMA1062/1/65536/decode/1-fasttrue-2      	     241	    457694 ns/op	 572.75 MB/s	  271584 B/op	       6 allocs/op
+BenchmarkMA1062/1/65536/decode/1-fasttrue-2      	     279	    428188 ns/op	 612.22 MB/s	  271584 B/op	       6 allocs/op
+BenchmarkMA1062/1/65536/decode/2-fastfalse
+BenchmarkMA1062/1/65536/decode/2-fastfalse-2     	     235	    580457 ns/op	 451.62 MB/s	  271584 B/op	       6 allocs/op
+BenchmarkMA1062/1/65536/decode/2-fastfalse-2     	     223	    581380 ns/op	 450.90 MB/s	  271584 B/op	       6 allocs/op
+BenchmarkMA1062/1/65536/decode/2-fastfalse-2     	     214	    555149 ns/op	 472.21 MB/s	  271584 B/op	       6 allocs/op
+PASS
+ok  	zeros3	19.858s

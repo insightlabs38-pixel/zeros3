@@ -1,0 +1,30 @@
+=== RUN   TestMA1061CaptureBounds
+--- PASS: TestMA1061CaptureBounds (0.00s)
+=== RUN   TestMA1061PackedNumericApply
+    ma1061_test.go:189: MA1061 rows=1024 r=0 limit=0 sizing=1 writes=1 reused=0 alloc=265295992 time=361826261 len=1585415 hash=eb412c6bf5079f3491c40f1190c18cadb31836a0dc87b23d9bfad0548bd8e125
+    ma1061_test.go:189: MA1061 rows=1024 r=0 limit=8388608 sizing=1 writes=1 reused=0 alloc=287970016 time=343411330 len=1585415 hash=eb412c6bf5079f3491c40f1190c18cadb31836a0dc87b23d9bfad0548bd8e125
+    ma1061_test.go:189: MA1061 rows=1024 r=0 limit=524288 sizing=1 writes=1 reused=0 alloc=275553120 time=318823141 len=1585415 hash=eb412c6bf5079f3491c40f1190c18cadb31836a0dc87b23d9bfad0548bd8e125
+    ma1061_test.go:189: MA1061 rows=1024 r=0 limit=0 sizing=1 writes=1 reused=0 alloc=274586376 time=802019669 len=1585415 hash=eb412c6bf5079f3491c40f1190c18cadb31836a0dc87b23d9bfad0548bd8e125
+    ma1061_test.go:189: MA1061 rows=1024 r=1 limit=8388608 sizing=1 writes=1 reused=0 alloc=269018896 time=381848532 len=1585415 hash=eb412c6bf5079f3491c40f1190c18cadb31836a0dc87b23d9bfad0548bd8e125
+    ma1061_test.go:189: MA1061 rows=1024 r=1 limit=0 sizing=1 writes=1 reused=0 alloc=271940728 time=322105422 len=1585415 hash=eb412c6bf5079f3491c40f1190c18cadb31836a0dc87b23d9bfad0548bd8e125
+    ma1061_test.go:189: MA1061 rows=1024 r=1 limit=0 sizing=1 writes=1 reused=0 alloc=272419880 time=304576641 len=1585415 hash=eb412c6bf5079f3491c40f1190c18cadb31836a0dc87b23d9bfad0548bd8e125
+    ma1061_test.go:189: MA1061 rows=1024 r=1 limit=524288 sizing=1 writes=1 reused=0 alloc=271892392 time=304915941 len=1585415 hash=eb412c6bf5079f3491c40f1190c18cadb31836a0dc87b23d9bfad0548bd8e125
+    ma1061_test.go:189: MA1061 rows=1024 r=2 limit=0 sizing=1 writes=1 reused=0 alloc=272669968 time=536730527 len=1585415 hash=eb412c6bf5079f3491c40f1190c18cadb31836a0dc87b23d9bfad0548bd8e125
+    ma1061_test.go:189: MA1061 rows=1024 r=2 limit=524288 sizing=1 writes=1 reused=0 alloc=276561064 time=318501239 len=1585415 hash=eb412c6bf5079f3491c40f1190c18cadb31836a0dc87b23d9bfad0548bd8e125
+    ma1061_test.go:189: MA1061 rows=1024 r=2 limit=8388608 sizing=1 writes=1 reused=0 alloc=271868504 time=302889891 len=1585415 hash=eb412c6bf5079f3491c40f1190c18cadb31836a0dc87b23d9bfad0548bd8e125
+    ma1061_test.go:189: MA1061 rows=1024 r=2 limit=0 sizing=1 writes=1 reused=0 alloc=270543344 time=311424746 len=1585415 hash=eb412c6bf5079f3491c40f1190c18cadb31836a0dc87b23d9bfad0548bd8e125
+    ma1061_test.go:189: MA1061 rows=6144 r=0 limit=0 sizing=1 writes=1 reused=0 alloc=400854952 time=849217350 len=3206549 hash=3bb1a39ef1dbd49a2b3a2338adec57c939301301369899d16c7ed4c7abc28bf3
+    ma1061_test.go:189: MA1061 rows=6144 r=0 limit=8388608 sizing=1 writes=1 reused=0 alloc=404383480 time=562786107 len=3206549 hash=3bb1a39ef1dbd49a2b3a2338adec57c939301301369899d16c7ed4c7abc28bf3
+    ma1061_test.go:189: MA1061 rows=6144 r=0 limit=524288 sizing=1 writes=1 reused=0 alloc=402653440 time=553197066 len=3206549 hash=3bb1a39ef1dbd49a2b3a2338adec57c939301301369899d16c7ed4c7abc28bf3
+    ma1061_test.go:189: MA1061 rows=6144 r=0 limit=0 sizing=1 writes=1 reused=0 alloc=406874144 time=900180907 len=3206549 hash=3bb1a39ef1dbd49a2b3a2338adec57c939301301369899d16c7ed4c7abc28bf3
+    ma1061_test.go:189: MA1061 rows=6144 r=1 limit=8388608 sizing=1 writes=1 reused=0 alloc=403989840 time=585025917 len=3206549 hash=3bb1a39ef1dbd49a2b3a2338adec57c939301301369899d16c7ed4c7abc28bf3
+    ma1061_test.go:189: MA1061 rows=6144 r=1 limit=0 sizing=1 writes=1 reused=0 alloc=411061632 time=586139711 len=3206549 hash=3bb1a39ef1dbd49a2b3a2338adec57c939301301369899d16c7ed4c7abc28bf3
+    ma1061_test.go:189: MA1061 rows=6144 r=1 limit=0 sizing=1 writes=1 reused=0 alloc=402334064 time=576673156 len=3206549 hash=3bb1a39ef1dbd49a2b3a2338adec57c939301301369899d16c7ed4c7abc28bf3
+    ma1061_test.go:189: MA1061 rows=6144 r=1 limit=524288 sizing=1 writes=1 reused=0 alloc=395969208 time=601911421 len=3206549 hash=3bb1a39ef1dbd49a2b3a2338adec57c939301301369899d16c7ed4c7abc28bf3
+    ma1061_test.go:189: MA1061 rows=6144 r=2 limit=0 sizing=1 writes=1 reused=0 alloc=404976440 time=628287100 len=3206549 hash=3bb1a39ef1dbd49a2b3a2338adec57c939301301369899d16c7ed4c7abc28bf3
+    ma1061_test.go:189: MA1061 rows=6144 r=2 limit=524288 sizing=1 writes=1 reused=0 alloc=397920944 time=881181814 len=3206549 hash=3bb1a39ef1dbd49a2b3a2338adec57c939301301369899d16c7ed4c7abc28bf3
+    ma1061_test.go:189: MA1061 rows=6144 r=2 limit=8388608 sizing=1 writes=1 reused=0 alloc=405815352 time=587741457 len=3206549 hash=3bb1a39ef1dbd49a2b3a2338adec57c939301301369899d16c7ed4c7abc28bf3
+    ma1061_test.go:189: MA1061 rows=6144 r=2 limit=0 sizing=1 writes=1 reused=0 alloc=402173936 time=775404856 len=3206549 hash=3bb1a39ef1dbd49a2b3a2338adec57c939301301369899d16c7ed4c7abc28bf3
+--- PASS: TestMA1061PackedNumericApply (18.18s)
+PASS
+ok  	zeros3	18.198s

@@ -1,0 +1,26 @@
+=== RUN   TestMA1060ProxyExact
+--- PASS: TestMA1060ProxyExact (0.19s)
+=== RUN   TestMA1060NarrowExact
+--- PASS: TestMA1060NarrowExact (0.04s)
+=== RUN   TestAuthorityZN7ModelHistory
+    zeros3_authority_test.go:6366: containers=3 cdc=8410336 final=3116867 (0.371x)
+2026/12/10 07:09:21 zeros3: authoritative body of manifest 01a25fdb-a683-7a6d-b700-0b67defda304 unreadable, trying its CDC chunk list: authority: reconstruction does not equal the object: pack: chunk a55d093e4db2c2c813a8c08672059da92587e451daa6b924e6b3d5d8bf3699bc is corrupt (content hash mismatch)
+--- PASS: TestAuthorityZN7ModelHistory (1.62s)
+=== RUN   TestAuthorityZN7LlamaCrossFormatAliases
+=== RUN   TestAuthorityZN7LlamaCrossFormatAliases/llama
+=== RUN   TestAuthorityZN7LlamaCrossFormatAliases/gptneox
+--- PASS: TestAuthorityZN7LlamaCrossFormatAliases (0.13s)
+    --- PASS: TestAuthorityZN7LlamaCrossFormatAliases/llama (0.09s)
+    --- PASS: TestAuthorityZN7LlamaCrossFormatAliases/gptneox (0.04s)
+=== RUN   TestZN7EncoderStoresNonportableWindowsAsBytes
+=== RUN   TestZN7EncoderStoresNonportableWindowsAsBytes/ordinary
+=== RUN   TestZN7EncoderStoresNonportableWindowsAsBytes/nonfinite_values
+=== RUN   TestZN7EncoderStoresNonportableWindowsAsBytes/nonfinite_imatrix
+=== RUN   TestZN7EncoderStoresNonportableWindowsAsBytes/nonfinite_derived_scale
+--- PASS: TestZN7EncoderStoresNonportableWindowsAsBytes (0.00s)
+    --- PASS: TestZN7EncoderStoresNonportableWindowsAsBytes/ordinary (0.00s)
+    --- PASS: TestZN7EncoderStoresNonportableWindowsAsBytes/nonfinite_values (0.00s)
+    --- PASS: TestZN7EncoderStoresNonportableWindowsAsBytes/nonfinite_imatrix (0.00s)
+    --- PASS: TestZN7EncoderStoresNonportableWindowsAsBytes/nonfinite_derived_scale (0.00s)
+PASS
+ok  	zeros3	2.250s

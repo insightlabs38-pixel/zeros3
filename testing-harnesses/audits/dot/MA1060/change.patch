@@ -1,0 +1,137 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -117773,6 +117773,55 @@
+ 	return (h + float64(raw)) / 8
+ }
+ 
++// nrcProxyKey computes the same small-sample score without materializing
++// temporary residual/exponent arrays. Wide structured trials keep their path.
++func ncNumcore_nrcProxyKey(d ncNumcoreDType, t, p []byte) float64 {
++	w := d.Width()
++	n := len(t) / w
++	if n > 8192 {
++		return ncNumcore_nrcProxy(d, ncNumcoreMakeResidual(ncNumcoreRKey, w, t, p), p)
++	}
++	sh, m := ncNumcore_expShiftMask(d)
++	emax := 0
++	for i := range n {
++		emax = max(emax, int(ncNumcoreLE(p, w, i)>>sh)&m)
++	}
++	eb := max(0, emax-63)
++	var cnt [ncNumcoreNRCSyms]int
++	raw := 0
++	switch w {
++	case 2:
++		for i := range n {
++			x := binary.LittleEndian.Uint16(t[2*i:])
++			y := binary.LittleEndian.Uint16(p[2*i:])
++			z := ncNumcore_zigzag2(ncNumcore_key2(x) - ncNumcore_key2(y))
++			s := ncNumcoreBitlen(uint32(z))
++			er := max(0, int(uint32(y)>>sh)&m-eb)
++			cnt[s+er]++
++			raw += max(s-1, 0)
++		}
++	case 4:
++		for i := range n {
++			x := binary.LittleEndian.Uint32(t[4*i:])
++			y := binary.LittleEndian.Uint32(p[4*i:])
++			z := ncNumcore_zigzag4(ncNumcore_key4(x) - ncNumcore_key4(y))
++			s := ncNumcoreBitlen(z)
++			er := max(0, int(y>>sh)&m-eb)
++			cnt[s+er]++
++			raw += max(s-1, 0)
++		}
++	default:
++		return ncNumcore_nrcProxy(d, ncNumcoreMakeResidual(ncNumcoreRKey, w, t, p), p)
++	}
++	h := 0.0
++	for _, c := range cnt {
++		if c > 0 {
++			h -= float64(c) * math.Log2(float64(c)/float64(n))
++		}
++	}
++	return (h + float64(raw)) / 8
++}
++
+ func (e *ncNumcore_encoder) readTarget(t *ncNumcoreTensor, lo int64, n int) ([]byte, error) {
+ 	w := int64(ncNumcore_unitOf(t.DT, false))
+ 	buf := make([]byte, int64(n)*w)
+@@ -117844,7 +117893,7 @@
+ 			if bytes.Equal(pred, tw) {
+ 				list[i].cost = 0
+ 			} else {
+-				list[i].cost = ncNumcore_nrcProxy(t.DT, ncNumcoreMakeResidual(ncNumcoreRKey, int(w), tw, pred), pred)
++				list[i].cost = ncNumcore_nrcProxyKey(t.DT, tw, pred)
+ 			}
+ 			e.st.CandEvals++
+ 		}
+@@ -119699,27 +119748,56 @@
+ // tensor non-narrowable rather than approximate.
+ func ncNumcoreNarrow(src []byte, to ncNumcoreDType) (dst []byte, ok bool) {
+ 	n := len(src) / 4
+-	dst = make([]byte, 2*n)
+-	for i := 0; i < n; i++ {
+-		b := binary.LittleEndian.Uint32(src[4*i:])
+-		var h uint32
+-		if to == ncNumcoreDBF16 {
++	if n == 0 {
++		return make([]byte, 0), true
++	}
++	first := binary.LittleEndian.Uint32(src)
++	if to == ncNumcoreDBF16 {
++		if first&0xffff != 0 {
++			return nil, false
++		}
++		dst = make([]byte, 2*n)
++		for i := range n {
++			b := binary.LittleEndian.Uint32(src[4*i:])
+ 			if b&0xffff != 0 {
+ 				return nil, false
+ 			}
+-			h = b >> 16
+-		} else {
+-			x := math.Float32frombits(b)
+-			h = ncNumcoreF64ToF16(float64(x))
+-			if math.Float32bits(float32(ncNumcoreF16ToF64(h))) != b {
+-				return nil, false
+-			}
++			binary.LittleEndian.PutUint16(dst[2*i:], uint16(b>>16))
+ 		}
+-		binary.LittleEndian.PutUint16(dst[2*i:], uint16(h))
++		return dst, true
++	}
++	h, ok := ncNumcore_narrowHalf(first)
++	if !ok {
++		return nil, false
++	}
++	dst = make([]byte, 2*n)
++	binary.LittleEndian.PutUint16(dst, h)
++	for i := 1; i < n; i++ {
++		h, ok := ncNumcore_narrowHalf(binary.LittleEndian.Uint32(src[4*i:]))
++		if !ok {
++			return nil, false
++		}
++		binary.LittleEndian.PutUint16(dst[2*i:], h)
+ 	}
+ 	return dst, true
+ }
+ 
++func ncNumcore_narrowHalf(b uint32) (uint16, bool) {
++	e := (b >> 23) & 255
++	if e >= 113 && e <= 142 {
++		// A normal binary16 exponent is in range. Exactness is then exactly
++		// the 13 dropped mantissa bits being zero.
++		if b&8191 != 0 {
++			return 0, false
++		}
++		return uint16((b>>16)&0x8000 | ((e - 112) << 10) | (b>>13)&1023), true
++	}
++	// Unusual values, including subnormals and NaN payloads, retain the
++	// same legacy roundtrip test rather than changing narrowing choices.
++	h := ncNumcoreF64ToF16(float64(math.Float32frombits(b)))
++	return uint16(h), math.Float32bits(float32(ncNumcoreF16ToF64(h))) == b
++}
++
+ // Widen is the exact inverse of Narrow.
+ func ncNumcoreWiden(src []byte, from ncNumcoreDType) []byte {
+ 	n := len(src) / 2
