@@ -1,0 +1,2 @@
+# MA760: Qualify bounded raw snapshot read scratch
+Apply only the validated MA757 one-tree raw byte buffer on top of exact MA754. Open every page file and read at most `metaPageLimit+1` bytes each time; the original digest, ordering and count checks remain. Ensure decoded leaf/branch output owns all referenced bytes before buffer reset. No cross-tree/cache behavior. Validate independent ownership, pinned FB11 golden and portable/sweep, graph parity, per-kind producer and exact patch reapplication. Keep MA759 as a separate sibling patch.

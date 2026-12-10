@@ -1,0 +1,2 @@
+# MA757 repeat: raw buffer reuse passed allocation and inactive guards
+Three more runs of the identical binary, 27 paired blocks per lane. Paged scan allocated bytes **0.854 (27/27)**, CPU 0.867 and wall 0.877 median (22/27, wide range). Legacy allocated bytes 1.000 and median CPU 0.953, recovering its inactive guard. Exact native owned decode results survived clearing source copies, every page and portable frame remains checked. Proceed to a separate clean add-on to MA754; no speculation about composition with MA759/MA758.
