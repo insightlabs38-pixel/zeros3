@@ -1,0 +1,98 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -102757,7 +102757,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "69b33a4fc39cf78927640b758087524f234df64bbb3d93fadf8280702dd41453"
++const rgProducerSource = "1f16ed9cb3ce9f3c19f48c1c53a6791bdf8e1440bf11a0f00e3d56d78ea252b6"
+ 
+ // END rgProducerSource
+ 
+@@ -131811,6 +131811,7 @@
+ 		rec.RestartInterval = uint32(ri)
+ 		st.RestartInterval = ri
+ 	}
++	var fastCPP repSNPredictScratch
+ 	lz4an := &hcLz4z3Analyzer{GiveUp: 16} // one producer profile per table
+ 	gb := &repSSgroupBuilder{form: opt.Form, emit: emit, rec: rec, st: &st}
+ 	var (
+@@ -131853,7 +131854,20 @@
+ 			st.SnappyCmds += int64(len(cmds))
+ 			if !opt.NoPredict && len(dec) <= repSNMaxPredict {
+ 				for p, f := range [...]func([]byte) []byte{repSSPredGo: repSNEncodeRef, repSSPredCPP: repSNEncodeCPP, repSSPredCPP15: repSNEncodeCPP15} {
+-					if f != nil && bytes.Equal(f(dec), rb.Payload) {
++					if f == nil {
++						continue
++					}
++					var guess []byte
++					if p == repSSPredCPP || p == repSSPredCPP15 {
++						top := uint(14)
++						if p == repSSPredCPP15 {
++							top = 15
++						}
++						guess = repSNencodeCPPOwned(dec, top, &fastCPP)
++					} else {
++						guess = f(dec)
++					}
++					if bytes.Equal(guess, rb.Payload) {
+ 						bl.Pred = uint8(p)
+ 						break
+ 					}
+@@ -137997,8 +138011,32 @@
+ // encodeCPPHash is encodeCPP with the hash-table index function supplied (u is the four
+ // bytes, mask the table size minus one).
+ func repSNencodeCPPHash(src []byte, top uint, hf func(u, mask uint32) uint32) []byte {
++	return repSNencodeCPPHashOwned(src, top, hf, nil)
++}
++
++type repSNPredictScratch struct {
++	table  []uint16
++	output []byte
++}
++
++func repSNencodeCPPOwned(src []byte, top uint, s *repSNPredictScratch) []byte {
++	return repSNencodeCPPHashOwned(src, top, func(u, mask uint32) uint32 { return repSNhashMask(u, mask, top) }, s)
++}
++
++func repSNencodeCPPHashOwned(src []byte, top uint, hf func(u, mask uint32) uint32, scratch *repSNPredictScratch) []byte {
++
+ 	n := len(src)
+-	dst := make([]byte, binary.MaxVarintLen32+n+n/6+64)
++	dmax := binary.MaxVarintLen32 + n + n/6 + 64
++	var dst []byte
++	if scratch == nil {
++		dst = make([]byte, dmax)
++	} else {
++		if cap(scratch.output) < dmax {
++			scratch.output = make([]byte, dmax)
++		}
++		dst = scratch.output[:dmax]
++
++	}
+ 	d := binary.PutUvarint(dst, uint64(n))
+ 	if n == 0 {
+ 		return dst[:d]
+@@ -138012,8 +138050,20 @@
+ 		tableSize *= 2
+ 	}
+ 	mask := uint32(tableSize - 1)
+-	table := make([]uint16, tableSize)
+-	buf := append(append(make([]byte, 0, n+16), src...), make([]byte, 16)...) // loads may run 15 bytes past ip_limit
++	var table []uint16
++	if scratch == nil {
++		table = make([]uint16, tableSize)
++	} else {
++		if cap(scratch.table) < tableSize {
++			scratch.table = make([]uint16, tableSize)
++		}
++		table = scratch.table[:tableSize]
++		clear(table)
++	}
++	buf := src
++	if scratch == nil {
++		buf = append(append(make([]byte, 0, n+16), src...), make([]byte, 16)...)
++	}
+ 	ipLimit := n - 15
+ 	ip, nextEmit := 0, 0
+ 	preload := repSNload32(buf, 1)

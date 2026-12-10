@@ -5,3 +5,5 @@
 - **Storage:** [MA869](MA869/RESULT.md) measures ordinary retained disk; [MA878](MA878/RESULT.md) observes the actual cold endpoint, and shorter history lowers eventual gains. [MA882](MA882/PLAN.md) independently measures bounded physical writes at the wider fixture target.
 
 The [optional combined range portfolio](MA887/RESULT.md) now has full scoped compatibility and two-architecture build evidence on this baseline. It includes short-stream sizing plus Parquet and SST reuse, but is not an additive speed claim or a merged release.
+
+For construction, [MA892](MA892/RESULT.md) separately qualifies exact private Snappy scratch reuse. It preserves encoding priority and recipes. It is not in the range portfolio, and independently stamped patches should not be stacked blindly.
