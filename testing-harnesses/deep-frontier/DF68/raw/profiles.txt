@@ -1,0 +1,22 @@
+## A (baseline 097a411a): BenchmarkDF68/handler/1000, 1500x, pprof -peek handleListObjectsV2
+      flat  flat%   sum%        cum   cum%   calls calls% + context 	 	 
+                                             4.02s   100% |   zeros3.BenchmarkDF68.func1
+     0.04s  0.87%  0.87%      4.02s 87.77%                | zeros3.(*Server).handleListObjectsV2
+                                             1.87s 46.52% |   zeros3.(*Store).manifestCreatedAt
+                                             1.60s 39.80% |   zeros3.writeXML
+                                             0.18s  4.48% |   zeros3.(*Store).ListObjectsV2
+                                             0.17s  4.23% |   zeros3.iso8601
+                                             0.10s  2.49% |   runtime.concatstring3
+                                             0.05s  1.24% |   runtime.growslice
+                                             0.01s  0.25% |   zeros3.parseListObjectsV2Query
+## C (candidate dc146faa): BenchmarkDF68/handler/1000, 1500x, pprof -peek handleListObjectsV2
+      flat  flat%   sum%        cum   cum%   calls calls% + context 	 	 
+                                             2.68s   100% |   zeros3.BenchmarkDF68.func1
+     0.03s  0.94%  0.94%      2.68s 84.28%                | zeros3.(*Server).handleListObjectsV2
+                                             2.25s 83.96% |   zeros3.(*Store).manifestCreatedAt
+                                             0.16s  5.97% |   zeros3.(*Store).ListObjectsV2
+                                             0.10s  3.73% |   runtime.makeslice
+                                             0.06s  2.24% |   zeros3.xmlAppendETag (inline)
+                                             0.05s  1.87% |   zeros3.appendISO8601
+                                             0.02s  0.75% |   zeros3.xmlAppendInt
+                                             0.01s  0.37% |   zeros3.xmlAppendListKey

@@ -1,0 +1,10 @@
+== fast: running (log /tmp/zeros3-validate/fast.log)
+== fast: PASS (85s)
+== summary
+  PASS  85s  fast
+== all requested stages passed
+
+real	1m24.815s
+user	3m21.018s
+sys	1m12.951s
+# standalone: zeros3.go + go.mod only, CGO_ENABLED=0 go build: ok; non-standard deps: 0 besides the module
