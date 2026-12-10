@@ -1,0 +1,112 @@
+package main
+
+import (
+	"bytes"
+	"os"
+	"path/filepath"
+	"runtime"
+	"slices"
+	"strings"
+	"syscall"
+	"testing"
+	"time"
+)
+
+func ma786CPU() int64 {
+	var r syscall.Rusage
+	if err := syscall.Getrusage(syscall.RUSAGE_SELF, &r); err != nil {
+		panic(err)
+	}
+	return (r.Utime.Sec+r.Stime.Sec)*1000000 + r.Utime.Usec + r.Stime.Usec
+}
+func TestMA786ActualReopen(t *testing.T) {
+	namesRaw, e := os.ReadFile(os.Getenv("MA786_NAMES"))
+	mustOK(t, e)
+	names := strings.Split(strings.TrimSpace(string(namesRaw)), "\n")
+	if len(names) != 2880 {
+		t.Fatal("native names")
+	}
+	t.Setenv("ZEROS3_NAMESPACE_CHECKPOINT", "off")
+	for _, arm := range []struct{ name, journal, compact string }{{"flat", "j1", "auto"}, {"grouped", "j2", "auto"}, {"json", "j1", "off"}} {
+		t.Run(arm.name, func(t *testing.T) {
+			t.Setenv("ZEROS3_JOURNAL_FORMAT", arm.journal)
+			t.Setenv("ZEROS3_JOURNAL_COMPACT", arm.compact)
+			root := t.TempDir()
+			s, e := openStoreWithFeatures(root, true, false, false, false, false, storeResearch{binary: arm.journal == "j2"})
+			mustOK(t, e)
+			mustOK(t, s.CreateBucket("b"))
+			for j := range 4 {
+				for i := range 960 {
+					_, e := s.PutObject("b", names[i*3], p1cBody(j*960+i, 127), []string{"application/x-test", "text/plain", "application/json"}[i%3], nil)
+					mustOK(t, e)
+				}
+			}
+			want := nsDump(t, s)
+			mustOK(t, s.Close())
+			path := filepath.Join(root, "journal", "visibility.log")
+			raw, e := os.ReadFile(path)
+			mustOK(t, e)
+			for _, cap := range []int{64 << 10, 256 << 10} {
+				p := &ma786Pack{path: path, logical: len(raw), width: cap}
+				var packed bytes.Buffer
+				for block := range slices.Chunk(raw, cap) {
+					enc, ok := hcLz4z3PredictBlock(hcLz4z3PredDefault, block, 1)
+					if !ok || len(enc) >= len(block) {
+						enc = bytes.Clone(block)
+					}
+					p.blocks = append(p.blocks, ma786Block{off: int64(packed.Len()), size: len(enc), code: enc})
+					packed.Write(enc)
+				}
+				location := filepath.Join(t.TempDir(), "blocks")
+				mustOK(t, os.WriteFile(location, packed.Bytes(), 0600))
+				t.Logf("SIZE shape=%s band=%d raw=%d framed=%d", arm.name, cap, len(raw), 64+packed.Len()+64*len(p.blocks))
+				open := func(mode int) (*Store, error) {
+					if mode == 0 {
+						return openStore(root, false, false)
+					}
+					if mode == 2 {
+						f, e := os.Open(location)
+						if e != nil {
+							return nil, e
+						}
+						p.file = f
+						defer f.Close()
+					}
+					ma786Input = p
+					defer func() { ma786Input = nil; p.file = nil }()
+					return openStore(root, false, false)
+				}
+				for i := range 3 {
+					o, l := p.opened, p.loads
+					x, e := open(i)
+					mustOK(t, e)
+					if nsDump(t, x) != want || (p.opened > o) != (i != 0) || (p.loads > l) != (i != 0) {
+						t.Fatalf("full replay or reader admission differs in mode=%d", i)
+					}
+					mustOK(t, x.Close())
+				}
+				for r := range 9 {
+					for j := range 3 {
+						m := (r + j) % 3
+						runtime.GC()
+						p.loads, p.opened = 0, 0
+						var a, b runtime.MemStats
+						runtime.ReadMemStats(&a)
+						t0, c := time.Now(), ma786CPU()
+						for range 5 {
+							x, e := open(m)
+							mustOK(t, e)
+							mustOK(t, x.Close())
+						}
+						wall, cpu := time.Since(t0), ma786CPU()-c
+						runtime.ReadMemStats(&b)
+						if (p.opened > 0) != (m != 0) || (p.loads > 0) != (m != 0) {
+							t.Fatal("timed native path not observed")
+						}
+						t.Logf("MA786 shape=%s_%d cp=false r=%d mode=%d cpu=%d wall=%d B=%d N=%d loads=%d", arm.name, cap, r, m, cpu, wall.Microseconds(), b.TotalAlloc-a.TotalAlloc, b.Mallocs-a.Mallocs, p.loads)
+					}
+				}
+			}
+		})
+	}
+}

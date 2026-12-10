@@ -1,0 +1,64 @@
+var ma786Input *ma786Pack
+type ma786Block struct {off int64; size int; code []byte}
+type ma786Pack struct {
+ path string
+ blocks []ma786Block
+ logical, width int
+ file *os.File
+ opened,loads int64
+}
+type ma786View struct {
+ pack *ma786Pack
+ cached int
+ plain,encoded []byte
+}
+func ma786Replacement(f io.ReaderAt) io.ReaderAt {
+ p:=ma786Input
+ if p==nil{return f}
+ var orig *os.File
+ switch r:=f.(type) {
+ case *os.File:
+  orig=r
+ case *journalLog:
+  if r.sealedEnd()!=0{return f}
+  orig=r.f
+ default:
+  return f
+ }
+ if orig==nil||orig.Name()!=p.path{return f}
+ p.opened++
+ v:=&ma786View{pack:p,cached:-1,plain:make([]byte,p.width)}
+ if p.file!=nil{v.encoded=make([]byte,p.width)}
+ return v
+}
+func (v *ma786View) ReadAt(dst []byte,offset int64)(int,error){
+ p:=v.pack
+ if offset<0 {return 0,errors.New("negative fixture offset")}
+ wrote:=0
+ for len(dst)>0&&offset<int64(p.logical){
+  b:=int(offset)/p.width
+  remain:=min(p.width,p.logical-b*p.width)
+  if b!=v.cached{
+   ent:=p.blocks[b]
+   switch {
+   case p.file==nil:
+    if ent.size==remain{copy(v.plain[:remain],ent.code)}else{
+     if _,_,e:=ma784DecodeMode(ent.code,nil,remain,hcLz4z3Limits{},v.plain[:remain:remain],false);e!=nil{return wrote,e}
+    }
+   case ent.size==remain:
+    if _,e:=p.file.ReadAt(v.plain[:remain],ent.off);e!=nil{return wrote,e}
+   default:
+    data:=v.encoded[:ent.size]
+    if _,e:=p.file.ReadAt(data,ent.off);e!=nil{return wrote,e}
+    if _,_,e:=ma784DecodeMode(data,nil,remain,hcLz4z3Limits{},v.plain[:remain:remain],false);e!=nil{return wrote,e}
+   }
+   v.cached=b
+   p.loads++
+  }
+  local:=int(offset)%p.width
+  n:=copy(dst,v.plain[local:remain]);dst=dst[n:];offset+=int64(n);wrote+=n
+ }
+ if len(dst)!=0{return wrote,io.EOF}
+ return wrote,nil
+}
+
