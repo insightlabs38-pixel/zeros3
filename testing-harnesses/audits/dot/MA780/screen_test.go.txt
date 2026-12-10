@@ -1,0 +1,93 @@
+package main
+
+import (
+	"crypto/sha256"
+	"fmt"
+	"os"
+	"path/filepath"
+	"reflect"
+	"runtime"
+	"strings"
+	"syscall"
+	"testing"
+	"time"
+)
+
+func ma780CPU() int64 {
+	var r syscall.Rusage
+	if err := syscall.Getrusage(syscall.RUSAGE_SELF, &r); err != nil {
+		panic(err)
+	}
+	return (r.Utime.Sec+r.Stime.Sec)*1000000 + r.Utime.Usec + r.Stime.Usec
+}
+func TestMA780ObservedRows(t *testing.T) {
+	body, e := os.ReadFile(os.Getenv("MA780_NAMES"))
+	mustOK(t, e)
+	names := strings.Split(strings.TrimSpace(string(body)), "\n")
+	if len(names) != 2880 {
+		t.Fatal("native name corpus")
+	}
+	for _, sh := range []struct {
+		name  string
+		n     int
+		paged bool
+	}{{"small", 960, true}, {"touch", 2049, true}, {"ordinary", 2880, true}, {"wide", 6144, true}, {"legacy", 960, false}} {
+		t.Run(sh.name, func(t *testing.T) {
+			root := t.TempDir()
+			s, e := OpenStore(root)
+			mustOK(t, e)
+			mustOK(t, s.CreateBucket("b"))
+			for i := range sh.n {
+				k := fmt.Sprintf("generation/%02d/%s", i/len(names), names[i%len(names)])
+				_, e := s.PutObject("b", k, p1cBody(i, 153), "application/x-test", nil)
+				mustOK(t, e)
+			}
+			mustOK(t, s.Close())
+			key := sha256.Sum256([]byte("MA780 bounded observation"))
+			mustOK(t, os.WriteFile(filepath.Join(root, "journal", "metadata-page-key"), key[:], 0600))
+			s, e = openStoreWithFeatures(root, true, true, false, false, false, storeResearch{snapshotPages: sh.paged})
+			mustOK(t, e)
+			defer s.Close()
+			es, e := s.captureSnapshotEntries("b", "")
+			mustOK(t, e)
+			id := "0190a000-0000-7000-8000-000000000780"
+			want := snapshotDescriptorV1{SnapshotFormatVersion: snapshotFormatVersion, SnapshotID: id, SourceBucket: "b", CreatedAt: time.Unix(1810000000, 0).UTC(), Entries: es}
+			mustOK(t, s.publishSnapshot(want))
+			var cap0 int
+			for _, fast := range []bool{false, true} {
+				ma780Observed = fast
+				out, issues := s.scanSnapshots()
+				if len(issues) != 0 || len(out) != 1 || !reflect.DeepEqual(out[0], want) {
+					t.Fatal("descriptor differs")
+				}
+				n := cap(out[0].Entries)
+				t.Logf("CAP shape=%s candidate=%t rows=%d capacity=%d", sh.name, fast, sh.n, n)
+				if !fast {
+					cap0 = n
+				} else if n > cap0 {
+					t.Fatal("accepted descriptor retains more entry capacity")
+				}
+			}
+			for r := range 9 {
+				for j := range 2 {
+					m := (j + r) % 2
+					ma780Observed = m == 1
+					runtime.GC()
+					var a, b runtime.MemStats
+					runtime.ReadMemStats(&a)
+					at, c := time.Now(), ma780CPU()
+					for range 9 {
+						out, issues := s.scanSnapshots()
+						if len(issues) != 0 || len(out) != 1 || len(out[0].Entries) != sh.n {
+							t.Fatal("timed output")
+						}
+					}
+					wall, cpu := time.Since(at), ma780CPU()-c
+					runtime.ReadMemStats(&b)
+					t.Logf("MA780 shape=%s cp=true r=%d mode=%d cpu=%d wall=%d B=%d N=%d", sh.name, r, m, cpu, wall.Microseconds(), b.TotalAlloc-a.TotalAlloc, b.Mallocs-a.Mallocs)
+				}
+			}
+			ma780Observed = false
+		})
+	}
+}

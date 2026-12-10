@@ -1,0 +1,113 @@
+=== RUN   TestMA780ObservedRows
+=== RUN   TestMA780ObservedRows/small
+    ma780_test.go:64: CAP shape=small candidate=false rows=960 capacity=960
+    ma780_test.go:64: CAP shape=small candidate=true rows=960 capacity=960
+    ma780_test.go:87: MA780 shape=small cp=true r=0 mode=0 cpu=14850 wall=13708 B=10245784 N=36851
+    ma780_test.go:87: MA780 shape=small cp=true r=0 mode=1 cpu=10684 wall=10428 B=8698352 N=36816
+    ma780_test.go:87: MA780 shape=small cp=true r=1 mode=1 cpu=11489 wall=10907 B=8698352 N=36816
+    ma780_test.go:87: MA780 shape=small cp=true r=1 mode=0 cpu=10551 wall=10503 B=8698352 N=36816
+    ma780_test.go:87: MA780 shape=small cp=true r=2 mode=0 cpu=10000 wall=9956 B=8698352 N=36816
+    ma780_test.go:87: MA780 shape=small cp=true r=2 mode=1 cpu=9793 wall=9752 B=10250968 N=36854
+    ma780_test.go:87: MA780 shape=small cp=true r=3 mode=1 cpu=10371 wall=11978 B=8698352 N=36816
+    ma780_test.go:87: MA780 shape=small cp=true r=3 mode=0 cpu=53843 wall=52124 B=10250968 N=36854
+    ma780_test.go:87: MA780 shape=small cp=true r=4 mode=0 cpu=72425 wall=73167 B=10250968 N=36854
+    ma780_test.go:87: MA780 shape=small cp=true r=4 mode=1 cpu=122311 wall=128620 B=8698352 N=36816
+    ma780_test.go:87: MA780 shape=small cp=true r=5 mode=1 cpu=226637 wall=233306 B=8698352 N=36816
+    ma780_test.go:87: MA780 shape=small cp=true r=5 mode=0 cpu=59028 wall=58799 B=10250968 N=36854
+    ma780_test.go:87: MA780 shape=small cp=true r=6 mode=0 cpu=11276 wall=11231 B=8698352 N=36816
+    ma780_test.go:87: MA780 shape=small cp=true r=6 mode=1 cpu=11923 wall=11535 B=10250968 N=36854
+    ma780_test.go:87: MA780 shape=small cp=true r=7 mode=1 cpu=9480 wall=9446 B=10250968 N=36854
+    ma780_test.go:87: MA780 shape=small cp=true r=7 mode=0 cpu=10649 wall=10577 B=10250968 N=36854
+    ma780_test.go:87: MA780 shape=small cp=true r=8 mode=0 cpu=9096 wall=9093 B=8698352 N=36816
+    ma780_test.go:87: MA780 shape=small cp=true r=8 mode=1 cpu=10232 wall=9943 B=10250968 N=36854
+=== RUN   TestMA780ObservedRows/touch
+    ma780_test.go:64: CAP shape=touch candidate=false rows=2049 capacity=2792
+    ma780_test.go:64: CAP shape=touch candidate=true rows=2049 capacity=2049
+    ma780_test.go:87: MA780 shape=touch cp=true r=0 mode=0 cpu=30753 wall=28565 B=20620184 N=78288
+    ma780_test.go:87: MA780 shape=touch cp=true r=0 mode=1 cpu=22783 wall=21686 B=20104088 N=78288
+    ma780_test.go:87: MA780 shape=touch cp=true r=1 mode=1 cpu=21869 wall=21526 B=20104088 N=78288
+    ma780_test.go:87: MA780 shape=touch cp=true r=1 mode=0 cpu=20283 wall=20209 B=20620184 N=78288
+    ma780_test.go:87: MA780 shape=touch cp=true r=2 mode=0 cpu=24767 wall=24659 B=23876736 N=78329
+    ma780_test.go:87: MA780 shape=touch cp=true r=2 mode=1 cpu=22064 wall=21976 B=23360640 N=78329
+    ma780_test.go:87: MA780 shape=touch cp=true r=3 mode=1 cpu=21050 wall=20978 B=20104088 N=78288
+    ma780_test.go:87: MA780 shape=touch cp=true r=3 mode=0 cpu=22857 wall=22298 B=23876736 N=78329
+    ma780_test.go:87: MA780 shape=touch cp=true r=4 mode=0 cpu=22795 wall=22710 B=23876736 N=78329
+    ma780_test.go:87: MA780 shape=touch cp=true r=4 mode=1 cpu=29129 wall=29028 B=20104088 N=78288
+    ma780_test.go:87: MA780 shape=touch cp=true r=5 mode=1 cpu=23474 wall=22889 B=23360640 N=78329
+    ma780_test.go:87: MA780 shape=touch cp=true r=5 mode=0 cpu=22616 wall=22517 B=23876736 N=78329
+    ma780_test.go:87: MA780 shape=touch cp=true r=6 mode=0 cpu=21812 wall=21728 B=20620184 N=78288
+    ma780_test.go:87: MA780 shape=touch cp=true r=6 mode=1 cpu=21172 wall=20639 B=20104088 N=78288
+    ma780_test.go:87: MA780 shape=touch cp=true r=7 mode=1 cpu=21784 wall=21525 B=23360640 N=78329
+    ma780_test.go:87: MA780 shape=touch cp=true r=7 mode=0 cpu=21824 wall=21732 B=23876736 N=78329
+    ma780_test.go:87: MA780 shape=touch cp=true r=8 mode=0 cpu=22722 wall=22618 B=23876736 N=78329
+    ma780_test.go:87: MA780 shape=touch cp=true r=8 mode=1 cpu=21367 wall=21245 B=20104088 N=78288
+=== RUN   TestMA780ObservedRows/ordinary
+    ma780_test.go:64: CAP shape=ordinary candidate=false rows=2880 capacity=3723
+    ma780_test.go:64: CAP shape=ordinary candidate=true rows=2880 capacity=2880
+    ma780_test.go:87: MA780 shape=ordinary cp=true r=0 mode=0 cpu=73910 wall=72653 B=30608168 N=109671
+    ma780_test.go:87: MA780 shape=ordinary cp=true r=0 mode=1 cpu=32170 wall=31053 B=27732776 N=109662
+    ma780_test.go:87: MA780 shape=ordinary cp=true r=1 mode=1 cpu=35631 wall=34423 B=31874064 N=109704
+    ma780_test.go:87: MA780 shape=ordinary cp=true r=1 mode=0 cpu=32724 wall=32614 B=34749456 N=109713
+    ma780_test.go:87: MA780 shape=ordinary cp=true r=2 mode=0 cpu=36127 wall=35987 B=34749456 N=109713
+    ma780_test.go:87: MA780 shape=ordinary cp=true r=2 mode=1 cpu=31395 wall=31303 B=27732776 N=109662
+    ma780_test.go:87: MA780 shape=ordinary cp=true r=3 mode=1 cpu=31226 wall=30123 B=27732776 N=109662
+    ma780_test.go:87: MA780 shape=ordinary cp=true r=3 mode=0 cpu=29721 wall=29614 B=30608168 N=109671
+    ma780_test.go:87: MA780 shape=ordinary cp=true r=4 mode=0 cpu=32009 wall=31861 B=34749456 N=109713
+    ma780_test.go:87: MA780 shape=ordinary cp=true r=4 mode=1 cpu=29833 wall=29730 B=27732776 N=109662
+    ma780_test.go:87: MA780 shape=ordinary cp=true r=5 mode=1 cpu=31870 wall=30742 B=31874064 N=109704
+    ma780_test.go:87: MA780 shape=ordinary cp=true r=5 mode=0 cpu=29622 wall=29495 B=30608168 N=109671
+    ma780_test.go:87: MA780 shape=ordinary cp=true r=6 mode=0 cpu=29833 wall=29734 B=30608168 N=109671
+    ma780_test.go:87: MA780 shape=ordinary cp=true r=6 mode=1 cpu=32507 wall=32323 B=31874064 N=109704
+    ma780_test.go:87: MA780 shape=ordinary cp=true r=7 mode=1 cpu=29741 wall=29666 B=31874064 N=109704
+    ma780_test.go:87: MA780 shape=ordinary cp=true r=7 mode=0 cpu=29061 wall=28985 B=30608168 N=109671
+    ma780_test.go:87: MA780 shape=ordinary cp=true r=8 mode=0 cpu=29860 wall=29782 B=34749456 N=109713
+    ma780_test.go:87: MA780 shape=ordinary cp=true r=8 mode=1 cpu=32272 wall=32136 B=31874064 N=109704
+=== RUN   TestMA780ObservedRows/wide
+    ma780_test.go:64: CAP shape=wide candidate=false rows=6144 capacity=6423
+    ma780_test.go:64: CAP shape=wide candidate=true rows=6144 capacity=6144
+    ma780_test.go:87: MA780 shape=wide cp=true r=0 mode=0 cpu=69396 wall=68127 B=66452480 N=233692
+    ma780_test.go:87: MA780 shape=wide cp=true r=0 mode=1 cpu=64708 wall=63495 B=62323664 N=233682
+    ma780_test.go:87: MA780 shape=wide cp=true r=1 mode=1 cpu=65030 wall=63738 B=62323664 N=233682
+    ma780_test.go:87: MA780 shape=wide cp=true r=1 mode=0 cpu=65943 wall=64693 B=66452432 N=233691
+    ma780_test.go:87: MA780 shape=wide cp=true r=2 mode=0 cpu=67074 wall=65003 B=66452432 N=233691
+    ma780_test.go:87: MA780 shape=wide cp=true r=2 mode=1 cpu=67989 wall=62874 B=62323664 N=233682
+    ma780_test.go:87: MA780 shape=wide cp=true r=3 mode=1 cpu=70263 wall=69016 B=72928440 N=233728
+    ma780_test.go:87: MA780 shape=wide cp=true r=3 mode=0 cpu=70308 wall=70156 B=77057208 N=233737
+    ma780_test.go:87: MA780 shape=wide cp=true r=4 mode=0 cpu=66601 wall=66372 B=77057208 N=233737
+    ma780_test.go:87: MA780 shape=wide cp=true r=4 mode=1 cpu=66277 wall=66002 B=72928440 N=233728
+    ma780_test.go:87: MA780 shape=wide cp=true r=5 mode=1 cpu=67296 wall=66922 B=72928440 N=233728
+    ma780_test.go:87: MA780 shape=wide cp=true r=5 mode=0 cpu=67030 wall=66826 B=66452432 N=233691
+    ma780_test.go:87: MA780 shape=wide cp=true r=6 mode=0 cpu=75565 wall=72352 B=77057208 N=233737
+    ma780_test.go:87: MA780 shape=wide cp=true r=6 mode=1 cpu=345787 wall=343135 B=62323664 N=233682
+    ma780_test.go:87: MA780 shape=wide cp=true r=7 mode=1 cpu=87795 wall=86420 B=72928440 N=233728
+    ma780_test.go:87: MA780 shape=wide cp=true r=7 mode=0 cpu=66529 wall=66278 B=77057208 N=233737
+    ma780_test.go:87: MA780 shape=wide cp=true r=8 mode=0 cpu=74355 wall=74125 B=87661984 N=233783
+    ma780_test.go:87: MA780 shape=wide cp=true r=8 mode=1 cpu=93219 wall=92851 B=62323664 N=233682
+=== RUN   TestMA780ObservedRows/legacy
+    ma780_test.go:64: CAP shape=legacy candidate=false rows=960 capacity=1396
+    ma780_test.go:64: CAP shape=legacy candidate=true rows=960 capacity=1396
+    ma780_test.go:87: MA780 shape=legacy cp=true r=0 mode=0 cpu=14177 wall=11051 B=10420840 N=35135
+    ma780_test.go:87: MA780 shape=legacy cp=true r=0 mode=1 cpu=17748 wall=13555 B=10412600 N=35131
+    ma780_test.go:87: MA780 shape=legacy cp=true r=1 mode=1 cpu=13268 wall=11169 B=10426104 N=35141
+    ma780_test.go:87: MA780 shape=legacy cp=true r=1 mode=0 cpu=11861 wall=10797 B=10426104 N=35141
+    ma780_test.go:87: MA780 shape=legacy cp=true r=2 mode=0 cpu=11140 wall=10085 B=10412600 N=35131
+    ma780_test.go:87: MA780 shape=legacy cp=true r=2 mode=1 cpu=11018 wall=9956 B=10412600 N=35131
+    ma780_test.go:87: MA780 shape=legacy cp=true r=3 mode=1 cpu=10678 wall=10355 B=10426104 N=35141
+    ma780_test.go:87: MA780 shape=legacy cp=true r=3 mode=0 cpu=10029 wall=9976 B=10412600 N=35131
+    ma780_test.go:87: MA780 shape=legacy cp=true r=4 mode=0 cpu=9630 wall=9559 B=10412600 N=35131
+    ma780_test.go:87: MA780 shape=legacy cp=true r=4 mode=1 cpu=10483 wall=10058 B=10412600 N=35131
+    ma780_test.go:87: MA780 shape=legacy cp=true r=5 mode=1 cpu=10234 wall=10158 B=10426104 N=35141
+    ma780_test.go:87: MA780 shape=legacy cp=true r=5 mode=0 cpu=9718 wall=9726 B=10426104 N=35141
+    ma780_test.go:87: MA780 shape=legacy cp=true r=6 mode=0 cpu=9369 wall=9387 B=10412600 N=35131
+    ma780_test.go:87: MA780 shape=legacy cp=true r=6 mode=1 cpu=10321 wall=10180 B=10412600 N=35131
+    ma780_test.go:87: MA780 shape=legacy cp=true r=7 mode=1 cpu=10045 wall=9819 B=10426104 N=35141
+    ma780_test.go:87: MA780 shape=legacy cp=true r=7 mode=0 cpu=9825 wall=9586 B=10412600 N=35131
+    ma780_test.go:87: MA780 shape=legacy cp=true r=8 mode=0 cpu=10769 wall=10729 B=10426104 N=35141
+    ma780_test.go:87: MA780 shape=legacy cp=true r=8 mode=1 cpu=13515 wall=13493 B=10426104 N=35141
+--- PASS: TestMA780ObservedRows (19.58s)
+    --- PASS: TestMA780ObservedRows/small (2.26s)
+    --- PASS: TestMA780ObservedRows/touch (2.78s)
+    --- PASS: TestMA780ObservedRows/ordinary (4.50s)
+    --- PASS: TestMA780ObservedRows/wide (8.91s)
+    --- PASS: TestMA780ObservedRows/legacy (1.13s)
+PASS
