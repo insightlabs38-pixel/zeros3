@@ -1,0 +1,7 @@
+# MA1116: optional 88-byte replay projection after MA1103
+
+**Qualified for reproducible reuse, not selected over the established default.** Applies with zero fuzz to the exact MA1103 source in the pins, then matches the tested source byte for byte. Do not apply blindly to MA1106 or current research: patch order matters. Row projection retains exact replay fields; explicit-level/value layouts retain their exceptional metadata. No wire change; verification and unprojected readers retain their original parser. Cache remains capacity bounded.
+
+Normal and race both exercised 157 real pages in each explicit-layout category with 16 local range controls plus full byte-identical replay, and 36 signed reads across wide plain, wide Snappy and actual V2+Brotli. At 2 MiB all 3 typed recipes remained, with 977,208 bytes charged for typed state and 1,006,040 total. Verify bypassed the memo and strict producer identity passed. The raw receipt's sidecars count is the total number of projected rows, not the number of exceptional layouts.
+
+No speedup is claimed here. MA1115’s instrumented direct-vs-indirect signed timing did not favor the direct parser despite allocating less; the larger proven MA1106 release audit remains the first review choice. The initial launch's strict-identity-only scope was superseded; the supplied logs include the named explicit-layout and signed serving tests in both modes.
