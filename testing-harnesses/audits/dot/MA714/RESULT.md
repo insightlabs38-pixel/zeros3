@@ -1,0 +1,9 @@
+# MA714: bracket DF62's native timings before choosing the next audit
+
+Recomputed published DF62 raw receipts at closed `9e8b6d6d4546c9e28f7e8242ecf89af5226ab933`. For each ordered block use both incumbent controls and report per-round ratios to either separately and to their arithmetic midpoint. No new native benchmark, no p-values, and the observed ranges are not intervals. Four to six rounds per lane; within-block drift is not assumed linear.
+
+- Final heap-sampled reload (`c7`, 400k records): midpoint median CPU/wall 0.805/0.744 without memory cap; 0.822/0.821 at 96 MiB. All four rounds won against **both** controls for each CPU and wall lane. 2,000-pack `c6` likewise beats both controls in all six rounds, 0.737 CPU and 0.801 wall. `c2` earlier results are not final-source claims.
+- The memory-cap lane distinguishes measured runtime heap from process resident high-water mark: peak heap 0.979 with four dual wins, but VmHWM 1.050 with four dual losses. Only four rounds; do not generalize to a hard memory regression or claim RSS savings from a heap chart. Retained heap ratio rounds to 1.000. A matched fresh-process heap/RSS sweep would be useful if memory is the decision.
+- Application `c4` open wall shows 0.815 midpoint, but candidate wins against both controls only three of six, and incumbent/incumbent ratio spans 0.600–1.616. That screen does not establish faster full open, much less on final `c7`. Isolated reload is the robust result. To identify the next bottleneck, measure separate namespace replay/checkpoint phases on identical packed inventory, across cold/warm namespace access. No competing locator implementation (DF63).
+
+Inputs are the pinned [DF62 raw directory](https://github.com/insightlabs38-pixel/zeros3/tree/9e8b6d6d4546c9e28f7e8242ecf89af5226ab933/testing-harnesses/deep-frontier/DF62/raw). Run the supplied script with the directory of four named receipts. Analysis and publication completed without a cloud attachment.
