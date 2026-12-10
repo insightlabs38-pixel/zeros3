@@ -1,0 +1,140 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -69225,11 +69225,16 @@
+ 	Len uint32
+ }
+ 
++// Large descriptors retain one checked point per band in place of
++// one point per ref. Reads scan at most one band after the point search.
++const repDescSparseStride = 32
++
+ // repDesc maps a virtual logical component onto ordinary production chunks.
+ type repDesc struct {
+-	Size int64
+-	Refs []repChunkRef
+-	offs []int64 // cumulative start offsets, derived on demand
++	Size        int64
++	Refs        []repChunkRef
++	offs        []int64 // cumulative start offsets, derived on demand
++	rangeStarts []int64
+ }
+ 
+ func (d *repDesc) validate() error {
+@@ -69237,8 +69242,21 @@
+ 		return fmt.Errorf("%w: virtual component of %d bytes", errRepDescriptor, d.Size)
+ 	}
+ 	defer func() {
+-		if d.offs == nil { // computed once, before the descriptor is shared
+-			d.offs = d.computeOffsets()
++		if d.offs == nil && d.rangeStarts == nil {
++			stride := repDescSparseStride
++			if len(d.Refs) >= 128 {
++				d.rangeStarts = make([]int64, 0, (len(d.Refs)+stride-1)/stride)
++
++				var p int64
++				for i, r := range d.Refs {
++					if i%stride == 0 {
++						d.rangeStarts = append(d.rangeStarts, p)
++					}
++					p += int64(r.Len)
++				}
++			} else {
++				d.offs = d.computeOffsets()
++			}
+ 		}
+ 	}()
+ 	if n := len(d.Refs); n < 2 || n > repMaxDescRefs {
+@@ -69326,6 +69344,28 @@
+ 
+ // offsets returns the cumulative start offset of every ref. Validated descriptors
+ // carry them; the fallback never mutates, so shared descriptors stay race-free.
++
++// seekOffset seeks an eligible descriptor without materializing a dense array.
++func (d *repDesc) seekOffset(off int64) (int, int64) {
++	if d.rangeStarts == nil {
++		offs := d.offsets()
++		i := sort.Search(len(d.Refs), func(k int) bool { return offs[k+1] > off })
++		return i, offs[i]
++	}
++	pts := d.rangeStarts
++	j := sort.Search(len(pts), func(k int) bool { return pts[k] > off }) - 1
++	i, pos := j*repDescSparseStride, pts[j]
++	for i < len(d.Refs) {
++		end := pos + int64(d.Refs[i].Len)
++		if end > off {
++			return i, pos
++		}
++		i++
++		pos = end
++	}
++	return i, pos
++}
++
+ func (d *repDesc) offsets() []int64 {
+ 	if d.offs != nil {
+ 		return d.offs
+@@ -70120,8 +70160,7 @@
+ 	if off >= d.Size {
+ 		return 0, io.EOF
+ 	}
+-	offs := d.offsets()
+-	i := sort.Search(len(d.Refs), func(k int) bool { return offs[k+1] > off })
++	i, pos := d.seekOffset(off)
+ 	// Read ahead as far as the sequential run so far reaches: a scan coalesces whole pack runs, a random read
+ 	// fetches the chunks it covers.
+ 	span := int64(len(p))
+@@ -70139,8 +70178,10 @@
+ 			// Fetch ahead along the descriptor: one coalesced read for several chunks.
+ 			var sums [][32]byte
+ 			var lens []int64
+-			for k := i; k < len(d.Refs) && k < i+packRunMaxRecords && offs[k] < off+int64(n)+span; k++ {
+-				sums, lens = append(sums, d.Refs[k].SHA), append(lens, int64(d.Refs[k].Len))
++			for k, at := i, pos; k < len(d.Refs) && k < i+packRunMaxRecords && at < off+int64(n)+span; k++ {
++				r := d.Refs[k]
++				sums, lens = append(sums, r.SHA), append(lens, int64(r.Len))
++				at += int64(r.Len)
+ 			}
+ 			src.prefetchSums(sums, lens)
+ 		}
+@@ -70149,10 +70190,11 @@
+ 			return n, err
+ 		}
+ 		from := int64(0)
+-		if off+int64(n) > offs[i] {
+-			from = off + int64(n) - offs[i]
++		if off+int64(n) > pos {
++			from = off + int64(n) - pos
+ 		}
+ 		n += copy(p[n:], data[from:])
++		pos += int64(ref.Len)
+ 	}
+ 	if n < len(p) {
+ 		return n, io.EOF
+@@ -103322,15 +103364,15 @@
+ //
+ // BEGIN rgProducerSums
+ var rgProducerSums = map[byte]string{
+-	'C': "1335fb93cf22023153d44de8278f943b99482e704019c974968c2ef053f3f4cc",
++	'C': "bb939758a07e6f1909ff1e7cf8e75897aa3cf6a20a8e2d6f8cb4c5484e431c9f",
+ 	'D': "36e5ee5968fb84064424c39eff429457a45d74c986e68b74bb6dfe06c389495c",
+ 	'E': "36e5ee5968fb84064424c39eff429457a45d74c986e68b74bb6dfe06c389495c",
+ 	'F': "",
+ 	'K': "",
+ 	'L': "",
+ 	'N': "",
+-	'O': "8e66bc57519eeb77d32de34a1746395067745f5770dcced119b8572008b60f4e",
+-	'P': "8e66bc57519eeb77d32de34a1746395067745f5770dcced119b8572008b60f4e",
++	'O': "e8ca86bdfc581f46dc58c11bc651ec5792e22b66f894d5c3bd8c05d09d48532e",
++	'P': "e8ca86bdfc581f46dc58c11bc651ec5792e22b66f894d5c3bd8c05d09d48532e",
+ 	'R': "2a0e74e62ceb332ec670bd7f2025cc0e82cc14d6bb39e7d9470d81f9f6b73023",
+ 	'S': "98a6beacf36dad0c3482f60cd644ea45f5f009f03af7dfd6287a2c6e631cbd8d",
+ }
+@@ -103341,7 +103383,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1d1f73d1892b9a09b68d7e3c4a16f5a3778713697cefd26ba8e5dcd2a3be0038"
++const rgProducerSource = "0df9bb88d4d59fe278d91ef3d9ed1ffc227613c8657609175ce647c2cb1d4024"
+ 
+ // END rgProducerSource
+ 

@@ -1,0 +1,5 @@
+# MA1138: can Concat-only serving avoid re-keying producer lanes?
+
+An alternative to the shared virtual-source patch. Leave the generic producer descriptor type and its reader untouched. If a manifest root is freshly validated and all root members belong to a Concat serving path, store sparse bands only in that read cache and use a serving-specific source adapter. Do not use the wrapper for other representation kinds: some code paths use concrete source assertions for codec traces or decoded-window state. For Concat, compare actual signed packed sources, no fallback, true offset memory, and deep Verify.
+
+The prototype pays a possible extra cold representation open, an initial dense array before compacting it, and a duplicate serving traversal. These costs may not be worthwhile given MA1136's one-time cache rewarm. First require **no per-kind producer fingerprint change**. If that gate fails, stop this variant before full testing and record the cause. Staging only; no claim that the guard or any source behavior has passed.
