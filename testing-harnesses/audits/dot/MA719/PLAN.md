@@ -1,0 +1,3 @@
+# MA719: native replay-overlay seal comparison
+
+Same binary and store, closed DF62 with a test-only branch at seal. Both lanes replay the journal without adopting the checkpoint; packed inventory and exact namespace/history checksum are held fixed. Alternate both comparator orders and measure first ordered list and direct first history snapshot separately after opening. Participant cohorts: 1,500 current keys and either zero or three prior versions. Check exact state again after the measured seals. Do not infer write-path copy-on-write or producer qualification from this test. If history wins, measure the tiny mutation after a pinned view and keep any changed producer identities explicit.
