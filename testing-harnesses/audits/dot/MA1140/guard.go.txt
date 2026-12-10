@@ -1,0 +1,17 @@
+
+func TestMA1140StaleRootCannotPromote(t *testing.T){
+ c:=newRepReadCache(1<<20)
+ r:=&repRoot{ManifestUUID:"one",ObjSize:128}
+ d:=&repDesc{Size:128,Refs:make([]repChunkRef,128),offs:make([]int64,129)}
+ for i:=range d.Refs{d.Refs[i].Len=1;d.offs[i+1]=int64(i+1)}
+ r.Descs=map[[32]byte]*repDesc{{}:d}
+ sig:=repFileSignature{}
+ c.putRoot(r,1024,sig)
+ obj:=&repObject{Kind:repKindConcat,Size:128,Members:[]repMember{{Role:repStored}}}
+ if !c.ma1140Promote(r,obj){t.Fatal("live root did not promote")}
+ p:=c.getRoot("one",sig)
+ if p==r||len(p.Descs[[32]byte{}].offs)!=4||len(d.offs)!=129||d.offs[65]!=65 {t.Fatal("promotion mutated shared root")}
+ replacement:=*r
+ c.putRoot(&replacement,1024,sig)
+ if c.ma1140Promote(r,obj)||c.getRoot("one",sig)!=&replacement{t.Fatal("stale reader replaced newer root")}
+}

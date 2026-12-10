@@ -12,7 +12,7 @@ The runner extracts the frozen production Gear scanner from the closed DF67/68 s
 |---|---:|---:|---:|---:|---|
 | DF67/68 archive | 1,158 | 296 | 296 | 40 | 46.9→30.6 ns / 29.0→8.0 ns |
 | DF65/66 archive | 1,124 | 288 | 152 | 72 | Bin rejected |
-| Wide LZ4/plain SST fixture | 56 | 16 | 16 | 30 | 26.4→26.2 ns / 21.7→21.8 ns; below serving guard |
+| Wide uncompressed SST fixture | 56 | 16 | 16 | 30 | 26.4→26.2 ns / 21.7→21.8 ns; below serving guard |
 | Fixed synthetic | 2,048 | 512 | 512 | 32 | 50.3→28.8 ns / 22.7→17.5 ns |
 | Skew synthetic | 2,048 | 512 | 272 | 512 | Bin rejected |
 | Beyond 4 GiB | 2,080 | 520 | — | — | Bin rejected |

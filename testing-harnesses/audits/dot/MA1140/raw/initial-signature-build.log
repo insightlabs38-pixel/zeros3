@@ -1,0 +1,8 @@
+# zeros3 [zeros3.test]
+./zeros3_codec_test.go:1078:39: not enough arguments in call to s.repOpenRootReader
+	have (*repRoot, byteRange)
+	want (*repRoot, byteRange, bool)
+./zeros3_codec_test.go:1129:47: not enough arguments in call to l.s.repOpenRootReader
+	have (*repRoot, byteRange)
+	want (*repRoot, byteRange, bool)
+FAIL	zeros3 [build failed]
