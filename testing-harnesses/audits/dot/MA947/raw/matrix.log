@@ -1,0 +1,72 @@
+=== RUN   TestMA947ZipParallel
+=== RUN   TestMA947ZipParallel/stored-fanout
+    ma947_test.go:135: MA947 name=stored-fanout round=0 arm=0 segments=129 deflate=0 plainDeflate=0 digest=6820e981909a55a7546022bee7709f711ecdea159756d8dd71cd99e989741071 cpu=15267 wall=10966 B=18983200 N=1792
+    ma947_test.go:135: MA947 name=stored-fanout round=0 arm=1 segments=129 deflate=0 plainDeflate=0 digest=6820e981909a55a7546022bee7709f711ecdea159756d8dd71cd99e989741071 cpu=11055 wall=8383 B=12584712 N=225
+    ma947_test.go:135: MA947 name=stored-fanout round=0 arm=2 segments=129 deflate=0 plainDeflate=0 digest=6820e981909a55a7546022bee7709f711ecdea159756d8dd71cd99e989741071 cpu=9766 wall=7835 B=12584712 N=225
+    ma947_test.go:135: MA947 name=stored-fanout round=1 arm=1 segments=129 deflate=0 plainDeflate=0 digest=6820e981909a55a7546022bee7709f711ecdea159756d8dd71cd99e989741071 cpu=9543 wall=7470 B=12584712 N=225
+    ma947_test.go:135: MA947 name=stored-fanout round=1 arm=2 segments=129 deflate=0 plainDeflate=0 digest=6820e981909a55a7546022bee7709f711ecdea159756d8dd71cd99e989741071 cpu=9498 wall=7544 B=12584712 N=225
+    ma947_test.go:135: MA947 name=stored-fanout round=1 arm=0 segments=129 deflate=0 plainDeflate=0 digest=6820e981909a55a7546022bee7709f711ecdea159756d8dd71cd99e989741071 cpu=14000 wall=10434 B=18982720 N=1791
+    ma947_test.go:135: MA947 name=stored-fanout round=2 arm=2 segments=129 deflate=0 plainDeflate=0 digest=6820e981909a55a7546022bee7709f711ecdea159756d8dd71cd99e989741071 cpu=10252 wall=8189 B=12584712 N=225
+    ma947_test.go:135: MA947 name=stored-fanout round=2 arm=0 segments=129 deflate=0 plainDeflate=0 digest=6820e981909a55a7546022bee7709f711ecdea159756d8dd71cd99e989741071 cpu=12927 wall=9787 B=18985232 N=1797
+    ma947_test.go:135: MA947 name=stored-fanout round=2 arm=1 segments=129 deflate=0 plainDeflate=0 digest=6820e981909a55a7546022bee7709f711ecdea159756d8dd71cd99e989741071 cpu=12792 wall=11184 B=12584712 N=225
+    ma947_test.go:135: MA947 name=stored-fanout round=3 arm=0 segments=129 deflate=0 plainDeflate=0 digest=6820e981909a55a7546022bee7709f711ecdea159756d8dd71cd99e989741071 cpu=15296 wall=10621 B=18983200 N=1792
+    ma947_test.go:135: MA947 name=stored-fanout round=3 arm=1 segments=129 deflate=0 plainDeflate=0 digest=6820e981909a55a7546022bee7709f711ecdea159756d8dd71cd99e989741071 cpu=11955 wall=9176 B=12584712 N=225
+    ma947_test.go:135: MA947 name=stored-fanout round=3 arm=2 segments=129 deflate=0 plainDeflate=0 digest=6820e981909a55a7546022bee7709f711ecdea159756d8dd71cd99e989741071 cpu=9868 wall=7861 B=12584712 N=225
+    ma947_test.go:135: MA947 name=stored-fanout round=4 arm=1 segments=129 deflate=0 plainDeflate=0 digest=6820e981909a55a7546022bee7709f711ecdea159756d8dd71cd99e989741071 cpu=8987 wall=7067 B=12584712 N=225
+    ma947_test.go:135: MA947 name=stored-fanout round=4 arm=2 segments=129 deflate=0 plainDeflate=0 digest=6820e981909a55a7546022bee7709f711ecdea159756d8dd71cd99e989741071 cpu=9370 wall=7396 B=12584712 N=225
+    ma947_test.go:135: MA947 name=stored-fanout round=4 arm=0 segments=129 deflate=0 plainDeflate=0 digest=6820e981909a55a7546022bee7709f711ecdea159756d8dd71cd99e989741071 cpu=13270 wall=9111 B=18983200 N=1792
+=== RUN   TestMA947ZipParallel/tiny-mixed
+    ma947_test.go:135: MA947 name=tiny-mixed round=0 arm=0 segments=81 deflate=10 plainDeflate=20480 digest=bb549aff5e3a4177085c2920ab5787ef8f1695b412fa658e024eda99d895ef67 cpu=28709 wall=16050 B=129617120 N=3069
+    ma947_test.go:135: MA947 name=tiny-mixed round=0 arm=1 segments=81 deflate=10 plainDeflate=20480 digest=bb549aff5e3a4177085c2920ab5787ef8f1695b412fa658e024eda99d895ef67 cpu=24366 wall=13736 B=129214888 N=3061
+    ma947_test.go:135: MA947 name=tiny-mixed round=0 arm=2 segments=81 deflate=10 plainDeflate=20480 digest=bb549aff5e3a4177085c2920ab5787ef8f1695b412fa658e024eda99d895ef67 cpu=24823 wall=15099 B=128948408 N=2097
+    ma947_test.go:135: MA947 name=tiny-mixed round=1 arm=1 segments=81 deflate=10 plainDeflate=20480 digest=bb549aff5e3a4177085c2920ab5787ef8f1695b412fa658e024eda99d895ef67 cpu=61532 wall=33805 B=132024536 N=3066
+    ma947_test.go:135: MA947 name=tiny-mixed round=1 arm=2 segments=81 deflate=10 plainDeflate=20480 digest=bb549aff5e3a4177085c2920ab5787ef8f1695b412fa658e024eda99d895ef67 cpu=34825 wall=21361 B=131356696 N=2103
+    ma947_test.go:135: MA947 name=tiny-mixed round=1 arm=0 segments=81 deflate=10 plainDeflate=20480 digest=bb549aff5e3a4177085c2920ab5787ef8f1695b412fa658e024eda99d895ef67 cpu=37231 wall=20857 B=131221856 N=3064
+    ma947_test.go:135: MA947 name=tiny-mixed round=2 arm=2 segments=81 deflate=10 plainDeflate=20480 digest=bb549aff5e3a4177085c2920ab5787ef8f1695b412fa658e024eda99d895ef67 cpu=28803 wall=17436 B=130553976 N=2101
+    ma947_test.go:135: MA947 name=tiny-mixed round=2 arm=0 segments=81 deflate=10 plainDeflate=20480 digest=bb549aff5e3a4177085c2920ab5787ef8f1695b412fa658e024eda99d895ef67 cpu=30849 wall=17558 B=131622984 N=3063
+    ma947_test.go:135: MA947 name=tiny-mixed round=2 arm=1 segments=81 deflate=10 plainDeflate=20480 digest=bb549aff5e3a4177085c2920ab5787ef8f1695b412fa658e024eda99d895ef67 cpu=22281 wall=12852 B=128814352 N=3060
+    ma947_test.go:135: MA947 name=tiny-mixed round=3 arm=0 segments=81 deflate=10 plainDeflate=20480 digest=bb549aff5e3a4177085c2920ab5787ef8f1695b412fa658e024eda99d895ef67 cpu=33131 wall=20104 B=129217216 N=3064
+    ma947_test.go:135: MA947 name=tiny-mixed round=3 arm=1 segments=81 deflate=10 plainDeflate=20480 digest=bb549aff5e3a4177085c2920ab5787ef8f1695b412fa658e024eda99d895ef67 cpu=33171 wall=18212 B=130418920 N=3062
+    ma947_test.go:135: MA947 name=tiny-mixed round=3 arm=2 segments=81 deflate=10 plainDeflate=20480 digest=bb549aff5e3a4177085c2920ab5787ef8f1695b412fa658e024eda99d895ef67 cpu=27757 wall=15896 B=130554024 N=2101
+    ma947_test.go:135: MA947 name=tiny-mixed round=4 arm=1 segments=81 deflate=10 plainDeflate=20480 digest=bb549aff5e3a4177085c2920ab5787ef8f1695b412fa658e024eda99d895ef67 cpu=42044 wall=22671 B=131222032 N=3066
+    ma947_test.go:135: MA947 name=tiny-mixed round=4 arm=2 segments=81 deflate=10 plainDeflate=20480 digest=bb549aff5e3a4177085c2920ab5787ef8f1695b412fa658e024eda99d895ef67 cpu=50593 wall=28111 B=130955336 N=2102
+    ma947_test.go:135: MA947 name=tiny-mixed round=4 arm=0 segments=81 deflate=10 plainDeflate=20480 digest=bb549aff5e3a4177085c2920ab5787ef8f1695b412fa658e024eda99d895ef67 cpu=34739 wall=19910 B=130419552 N=3068
+=== RUN   TestMA947ZipParallel/entry-fanout
+    ma947_test.go:135: MA947 name=entry-fanout round=0 arm=0 segments=257 deflate=113 plainDeflate=3702784 digest=87e883439e2a5fc0b96a3ed392898a2e462b2bb7b1b2d7bb4ba4119ca69e2bfc cpu=1889410 wall=986773 B=1496258728 N=33457
+    ma947_test.go:135: MA947 name=entry-fanout round=0 arm=1 segments=257 deflate=113 plainDeflate=3702784 digest=87e883439e2a5fc0b96a3ed392898a2e462b2bb7b1b2d7bb4ba4119ca69e2bfc cpu=604387 wall=317786 B=1495859160 N=33474
+    ma947_test.go:135: MA947 name=entry-fanout round=0 arm=2 segments=257 deflate=113 plainDeflate=3702784 digest=87e883439e2a5fc0b96a3ed392898a2e462b2bb7b1b2d7bb4ba4119ca69e2bfc cpu=604309 wall=310707 B=1498669568 N=33491
+    ma947_test.go:135: MA947 name=entry-fanout round=1 arm=1 segments=257 deflate=113 plainDeflate=3702784 digest=87e883439e2a5fc0b96a3ed392898a2e462b2bb7b1b2d7bb4ba4119ca69e2bfc cpu=554296 wall=288365 B=1495856040 N=33444
+    ma947_test.go:135: MA947 name=entry-fanout round=1 arm=2 segments=257 deflate=113 plainDeflate=3702784 digest=87e883439e2a5fc0b96a3ed392898a2e462b2bb7b1b2d7bb4ba4119ca69e2bfc cpu=656852 wall=340179 B=1497463416 N=33464
+    ma947_test.go:135: MA947 name=entry-fanout round=1 arm=0 segments=257 deflate=113 plainDeflate=3702784 digest=87e883439e2a5fc0b96a3ed392898a2e462b2bb7b1b2d7bb4ba4119ca69e2bfc cpu=679828 wall=354306 B=1497866976 N=33487
+    ma947_test.go:135: MA947 name=entry-fanout round=2 arm=2 segments=257 deflate=113 plainDeflate=3702784 digest=87e883439e2a5fc0b96a3ed392898a2e462b2bb7b1b2d7bb4ba4119ca69e2bfc cpu=1555906 wall=829688 B=1499873184 N=33482
+    ma947_test.go:135: MA947 name=entry-fanout round=2 arm=0 segments=257 deflate=113 plainDeflate=3702784 digest=87e883439e2a5fc0b96a3ed392898a2e462b2bb7b1b2d7bb4ba4119ca69e2bfc cpu=733752 wall=378287 B=1495857088 N=33456
+    ma947_test.go:135: MA947 name=entry-fanout round=2 arm=1 segments=257 deflate=113 plainDeflate=3702784 digest=87e883439e2a5fc0b96a3ed392898a2e462b2bb7b1b2d7bb4ba4119ca69e2bfc cpu=696434 wall=361619 B=1499071800 N=33496
+    ma947_test.go:135: MA947 name=entry-fanout round=3 arm=0 segments=257 deflate=113 plainDeflate=3702784 digest=87e883439e2a5fc0b96a3ed392898a2e462b2bb7b1b2d7bb4ba4119ca69e2bfc cpu=617570 wall=319945 B=1498670768 N=33494
+    ma947_test.go:135: MA947 name=entry-fanout round=3 arm=1 segments=257 deflate=113 plainDeflate=3702784 digest=87e883439e2a5fc0b96a3ed392898a2e462b2bb7b1b2d7bb4ba4119ca69e2bfc cpu=647843 wall=336804 B=1496662360 N=33482
+    ma947_test.go:135: MA947 name=entry-fanout round=3 arm=2 segments=257 deflate=113 plainDeflate=3702784 digest=87e883439e2a5fc0b96a3ed392898a2e462b2bb7b1b2d7bb4ba4119ca69e2bfc cpu=688114 wall=358121 B=1494653224 N=33454
+    ma947_test.go:135: MA947 name=entry-fanout round=4 arm=1 segments=257 deflate=113 plainDeflate=3702784 digest=87e883439e2a5fc0b96a3ed392898a2e462b2bb7b1b2d7bb4ba4119ca69e2bfc cpu=1613316 wall=955835 B=1499469400 N=33459
+    ma947_test.go:135: MA947 name=entry-fanout round=4 arm=2 segments=257 deflate=113 plainDeflate=3702784 digest=87e883439e2a5fc0b96a3ed392898a2e462b2bb7b1b2d7bb4ba4119ca69e2bfc cpu=594237 wall=309061 B=1494652272 N=33448
+    ma947_test.go:135: MA947 name=entry-fanout round=4 arm=0 segments=257 deflate=113 plainDeflate=3702784 digest=87e883439e2a5fc0b96a3ed392898a2e462b2bb7b1b2d7bb4ba4119ca69e2bfc cpu=735360 wall=382036 B=1495859312 N=33476
+=== RUN   TestMA947ZipParallel/wide-deflate
+    ma947_test.go:135: MA947 name=wide-deflate round=0 arm=0 segments=5 deflate=1 plainDeflate=4194304 digest=bfe79691a9a68e4678dfe669384b6a8337572fe7250792060406b384b187080c cpu=1039756 wall=990647 B=54373424 N=12434
+    ma947_test.go:135: MA947 name=wide-deflate round=0 arm=1 segments=5 deflate=1 plainDeflate=4194304 digest=bfe79691a9a68e4678dfe669384b6a8337572fe7250792060406b384b187080c cpu=545041 wall=527973 B=53169024 N=12429
+    ma947_test.go:135: MA947 name=wide-deflate round=0 arm=2 segments=5 deflate=1 plainDeflate=4194304 digest=bfe79691a9a68e4678dfe669384b6a8337572fe7250792060406b384b187080c cpu=509574 wall=500807 B=53570296 N=12429
+    ma947_test.go:135: MA947 name=wide-deflate round=1 arm=1 segments=5 deflate=1 plainDeflate=4194304 digest=bfe79691a9a68e4678dfe669384b6a8337572fe7250792060406b384b187080c cpu=895991 wall=883540 B=53971768 N=12431
+    ma947_test.go:135: MA947 name=wide-deflate round=1 arm=2 segments=5 deflate=1 plainDeflate=4194304 digest=bfe79691a9a68e4678dfe669384b6a8337572fe7250792060406b384b187080c cpu=548482 wall=534215 B=53971720 N=12430
+    ma947_test.go:135: MA947 name=wide-deflate round=1 arm=0 segments=5 deflate=1 plainDeflate=4194304 digest=bfe79691a9a68e4678dfe669384b6a8337572fe7250792060406b384b187080c cpu=528339 wall=514524 B=53971720 N=12430
+    ma947_test.go:135: MA947 name=wide-deflate round=2 arm=2 segments=5 deflate=1 plainDeflate=4194304 digest=bfe79691a9a68e4678dfe669384b6a8337572fe7250792060406b384b187080c cpu=532180 wall=521466 B=53972016 N=12433
+    ma947_test.go:135: MA947 name=wide-deflate round=2 arm=0 segments=5 deflate=1 plainDeflate=4194304 digest=bfe79691a9a68e4678dfe669384b6a8337572fe7250792060406b384b187080c cpu=887017 wall=828101 B=54373248 N=12432
+    ma947_test.go:135: MA947 name=wide-deflate round=2 arm=1 segments=5 deflate=1 plainDeflate=4194304 digest=bfe79691a9a68e4678dfe669384b6a8337572fe7250792060406b384b187080c cpu=587535 wall=573202 B=54373248 N=12432
+    ma947_test.go:135: MA947 name=wide-deflate round=3 arm=0 segments=5 deflate=1 plainDeflate=4194304 digest=bfe79691a9a68e4678dfe669384b6a8337572fe7250792060406b384b187080c cpu=550454 wall=534894 B=53971856 N=12431
+    ma947_test.go:135: MA947 name=wide-deflate round=3 arm=1 segments=5 deflate=1 plainDeflate=4194304 digest=bfe79691a9a68e4678dfe669384b6a8337572fe7250792060406b384b187080c cpu=492848 wall=477879 B=54373264 N=12432
+    ma947_test.go:135: MA947 name=wide-deflate round=3 arm=2 segments=5 deflate=1 plainDeflate=4194304 digest=bfe79691a9a68e4678dfe669384b6a8337572fe7250792060406b384b187080c cpu=786305 wall=761018 B=54373776 N=12438
+    ma947_test.go:135: MA947 name=wide-deflate round=4 arm=1 segments=5 deflate=1 plainDeflate=4194304 digest=bfe79691a9a68e4678dfe669384b6a8337572fe7250792060406b384b187080c cpu=593639 wall=569704 B=53570432 N=12430
+    ma947_test.go:135: MA947 name=wide-deflate round=4 arm=2 segments=5 deflate=1 plainDeflate=4194304 digest=bfe79691a9a68e4678dfe669384b6a8337572fe7250792060406b384b187080c cpu=558071 wall=546675 B=53570168 N=12428
+    ma947_test.go:135: MA947 name=wide-deflate round=4 arm=0 segments=5 deflate=1 plainDeflate=4194304 digest=bfe79691a9a68e4678dfe669384b6a8337572fe7250792060406b384b187080c cpu=516927 wall=505047 B=53971768 N=12431
+--- PASS: TestMA947ZipParallel (18.69s)
+    --- PASS: TestMA947ZipParallel/stored-fanout (0.25s)
+    --- PASS: TestMA947ZipParallel/tiny-mixed (0.37s)
+    --- PASS: TestMA947ZipParallel/entry-fanout (7.79s)
+    --- PASS: TestMA947ZipParallel/wide-deflate (10.29s)
+PASS
+ok  	zeros3	18.706s
