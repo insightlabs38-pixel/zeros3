@@ -1,0 +1,205 @@
+=== RUN   TestMA1034RankExact
+--- PASS: TestMA1034RankExact (1.31s)
+=== RUN   TestMA1034RankExact
+--- PASS: TestMA1034RankExact (1.11s)
+=== RUN   TestMA1034RankExact
+--- PASS: TestMA1034RankExact (1.43s)
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA1034
+BenchmarkMA1034/medium/v0/0-m-1
+BenchmarkMA1034/medium/v0/0-m-1-2         	      30	   2867079 ns/op	  686312 B/op	     102 allocs/op
+BenchmarkMA1034/medium/v0/0-m-1-2         	      31	   2859280 ns/op	  686312 B/op	     102 allocs/op
+BenchmarkMA1034/medium/v0/0-m-1-2         	      31	   2900991 ns/op	  686312 B/op	     102 allocs/op
+BenchmarkMA1034/medium/v0/1-m1
+BenchmarkMA1034/medium/v0/1-m1-2          	      36	   2214860 ns/op	  426888 B/op	      87 allocs/op
+BenchmarkMA1034/medium/v0/1-m1-2          	      38	   2307283 ns/op	  426888 B/op	      87 allocs/op
+BenchmarkMA1034/medium/v0/1-m1-2          	      39	   2167388 ns/op	  426888 B/op	      87 allocs/op
+BenchmarkMA1034/medium/v0/2-m2
+BenchmarkMA1034/medium/v0/2-m2-2          	      56	   1917379 ns/op	  681530 B/op	      94 allocs/op
+BenchmarkMA1034/medium/v0/2-m2-2          	      55	   1844093 ns/op	  681530 B/op	      94 allocs/op
+BenchmarkMA1034/medium/v0/2-m2-2          	      51	   1726078 ns/op	  681530 B/op	      94 allocs/op
+BenchmarkMA1034/medium/v0/3-m6
+BenchmarkMA1034/medium/v0/3-m6-2          	      58	   1733474 ns/op	  683256 B/op	      66 allocs/op
+BenchmarkMA1034/medium/v0/3-m6-2          	      55	   1692454 ns/op	  683256 B/op	      66 allocs/op
+BenchmarkMA1034/medium/v0/3-m6-2          	      51	   1757882 ns/op	  683260 B/op	      66 allocs/op
+BenchmarkMA1034/medium/v0/4-m8
+BenchmarkMA1034/medium/v0/4-m8-2          	      30	   2805010 ns/op	  686319 B/op	     102 allocs/op
+BenchmarkMA1034/medium/v0/4-m8-2          	      36	   2811111 ns/op	  686312 B/op	     102 allocs/op
+BenchmarkMA1034/medium/v0/4-m8-2          	      37	   2715479 ns/op	  686312 B/op	     102 allocs/op
+BenchmarkMA1034/medium/v0/5-m11
+BenchmarkMA1034/medium/v0/5-m11-2         	      74	   1224170 ns/op	  422104 B/op	      79 allocs/op
+BenchmarkMA1034/medium/v0/5-m11-2         	      85	   1122659 ns/op	  422104 B/op	      79 allocs/op
+BenchmarkMA1034/medium/v0/5-m11-2         	      86	   1191188 ns/op	  422104 B/op	      79 allocs/op
+BenchmarkMA1034/medium/v0/6-m15
+BenchmarkMA1034/medium/v0/6-m15-2         	      87	   3132319 ns/op	  423832 B/op	      51 allocs/op
+BenchmarkMA1034/medium/v0/6-m15-2         	      64	   1236560 ns/op	  423832 B/op	      51 allocs/op
+BenchmarkMA1034/medium/v0/6-m15-2         	      86	   1148986 ns/op	  423832 B/op	      51 allocs/op
+BenchmarkMA1034/medium/v0/7-m-1
+BenchmarkMA1034/medium/v0/7-m-1-2         	      28	   3057185 ns/op	  686312 B/op	     102 allocs/op
+BenchmarkMA1034/medium/v0/7-m-1-2         	      31	   2822083 ns/op	  686312 B/op	     102 allocs/op
+BenchmarkMA1034/medium/v0/7-m-1-2         	      34	   2641712 ns/op	  686312 B/op	     102 allocs/op
+BenchmarkMA1034/medium/v2/0-m-1
+BenchmarkMA1034/medium/v2/0-m-1-2         	   17845	      5179 ns/op	    4568 B/op	      38 allocs/op
+BenchmarkMA1034/medium/v2/0-m-1-2         	   17943	      5039 ns/op	    4568 B/op	      38 allocs/op
+BenchmarkMA1034/medium/v2/0-m-1-2         	   15253	      5980 ns/op	    4568 B/op	      38 allocs/op
+BenchmarkMA1034/medium/v2/1-m1
+BenchmarkMA1034/medium/v2/1-m1-2          	   15637	      5743 ns/op	    4568 B/op	      38 allocs/op
+BenchmarkMA1034/medium/v2/1-m1-2          	   15264	      5776 ns/op	    4568 B/op	      38 allocs/op
+BenchmarkMA1034/medium/v2/1-m1-2          	   14259	      6254 ns/op	    4568 B/op	      38 allocs/op
+BenchmarkMA1034/medium/v2/2-m2
+BenchmarkMA1034/medium/v2/2-m2-2          	   16804	      5153 ns/op	    3632 B/op	      27 allocs/op
+BenchmarkMA1034/medium/v2/2-m2-2          	   18592	      5257 ns/op	    3632 B/op	      27 allocs/op
+BenchmarkMA1034/medium/v2/2-m2-2          	   18679	      4834 ns/op	    3632 B/op	      27 allocs/op
+BenchmarkMA1034/medium/v2/3-m6
+BenchmarkMA1034/medium/v2/3-m6-2          	   18344	      4780 ns/op	    3688 B/op	      13 allocs/op
+BenchmarkMA1034/medium/v2/3-m6-2          	   18972	      4634 ns/op	    3688 B/op	      13 allocs/op
+BenchmarkMA1034/medium/v2/3-m6-2          	   19050	      4655 ns/op	    3688 B/op	      13 allocs/op
+BenchmarkMA1034/medium/v2/4-m8
+BenchmarkMA1034/medium/v2/4-m8-2          	   15992	      5728 ns/op	    4568 B/op	      38 allocs/op
+BenchmarkMA1034/medium/v2/4-m8-2          	   15594	      6083 ns/op	    4568 B/op	      38 allocs/op
+BenchmarkMA1034/medium/v2/4-m8-2          	   15818	      6386 ns/op	    4568 B/op	      38 allocs/op
+BenchmarkMA1034/medium/v2/5-m11
+BenchmarkMA1034/medium/v2/5-m11-2         	   17415	      5140 ns/op	    3632 B/op	      27 allocs/op
+BenchmarkMA1034/medium/v2/5-m11-2         	   17176	      6674 ns/op	    3632 B/op	      27 allocs/op
+BenchmarkMA1034/medium/v2/5-m11-2         	    4951	     32201 ns/op	    3632 B/op	      27 allocs/op
+BenchmarkMA1034/medium/v2/6-m15
+BenchmarkMA1034/medium/v2/6-m15-2         	   10000	      7812 ns/op	    3688 B/op	      13 allocs/op
+BenchmarkMA1034/medium/v2/6-m15-2         	   21051	      4280 ns/op	    3688 B/op	      13 allocs/op
+BenchmarkMA1034/medium/v2/6-m15-2         	   21219	      4163 ns/op	    3688 B/op	      13 allocs/op
+BenchmarkMA1034/medium/v2/7-m-1
+BenchmarkMA1034/medium/v2/7-m-1-2         	   14968	      5687 ns/op	    4568 B/op	      38 allocs/op
+BenchmarkMA1034/medium/v2/7-m-1-2         	   14096	      6358 ns/op	    4568 B/op	      38 allocs/op
+BenchmarkMA1034/medium/v2/7-m-1-2         	   15669	      5688 ns/op	    4568 B/op	      38 allocs/op
+BenchmarkMA1034/common/v0/0-m-1
+BenchmarkMA1034/common/v0/0-m-1-2         	      14	   6300073 ns/op	  542912 B/op	     110 allocs/op
+BenchmarkMA1034/common/v0/0-m-1-2         	      13	   6109549 ns/op	  542912 B/op	     110 allocs/op
+BenchmarkMA1034/common/v0/0-m-1-2         	      14	   6032709 ns/op	  542912 B/op	     110 allocs/op
+BenchmarkMA1034/common/v0/1-m1
+BenchmarkMA1034/common/v0/1-m1-2          	      14	   5812615 ns/op	  335520 B/op	      87 allocs/op
+BenchmarkMA1034/common/v0/1-m1-2          	      13	   6417634 ns/op	  335520 B/op	      87 allocs/op
+BenchmarkMA1034/common/v0/1-m1-2          	      13	   6323631 ns/op	  335520 B/op	      87 allocs/op
+BenchmarkMA1034/common/v0/2-m2
+BenchmarkMA1034/common/v0/2-m2-2          	      14	   6874469 ns/op	  539856 B/op	     105 allocs/op
+BenchmarkMA1034/common/v0/2-m2-2          	      10	   7960375 ns/op	  539856 B/op	     105 allocs/op
+BenchmarkMA1034/common/v0/2-m2-2          	      16	   5823806 ns/op	  539856 B/op	     105 allocs/op
+BenchmarkMA1034/common/v0/3-m6
+BenchmarkMA1034/common/v0/3-m6-2          	      13	   6093621 ns/op	  539216 B/op	      73 allocs/op
+BenchmarkMA1034/common/v0/3-m6-2          	      15	   6033542 ns/op	  539216 B/op	      73 allocs/op
+BenchmarkMA1034/common/v0/3-m6-2          	      14	   6118509 ns/op	  539216 B/op	      73 allocs/op
+BenchmarkMA1034/common/v0/4-m8
+BenchmarkMA1034/common/v0/4-m8-2          	      12	   7110517 ns/op	  542912 B/op	     110 allocs/op
+BenchmarkMA1034/common/v0/4-m8-2          	      14	   6111319 ns/op	  542912 B/op	     110 allocs/op
+BenchmarkMA1034/common/v0/4-m8-2          	      14	   6123160 ns/op	  542912 B/op	     110 allocs/op
+BenchmarkMA1034/common/v0/5-m11
+BenchmarkMA1034/common/v0/5-m11-2         	      16	   5029647 ns/op	  332464 B/op	      82 allocs/op
+BenchmarkMA1034/common/v0/5-m11-2         	      16	   4836700 ns/op	  332464 B/op	      82 allocs/op
+BenchmarkMA1034/common/v0/5-m11-2         	      18	  18964029 ns/op	  332464 B/op	      82 allocs/op
+BenchmarkMA1034/common/v0/6-m15
+BenchmarkMA1034/common/v0/6-m15-2         	      13	   7492841 ns/op	  331824 B/op	      50 allocs/op
+BenchmarkMA1034/common/v0/6-m15-2         	      16	   5244664 ns/op	  331824 B/op	      50 allocs/op
+BenchmarkMA1034/common/v0/6-m15-2         	      16	   5135995 ns/op	  331824 B/op	      50 allocs/op
+BenchmarkMA1034/common/v0/7-m-1
+BenchmarkMA1034/common/v0/7-m-1-2         	      13	   7076062 ns/op	  542912 B/op	     110 allocs/op
+BenchmarkMA1034/common/v0/7-m-1-2         	      13	   6901659 ns/op	  542912 B/op	     110 allocs/op
+BenchmarkMA1034/common/v0/7-m-1-2         	      13	   6509613 ns/op	  542912 B/op	     110 allocs/op
+BenchmarkMA1034/common/v2/0-m-1
+BenchmarkMA1034/common/v2/0-m-1-2         	    2632	     37074 ns/op	   11840 B/op	      64 allocs/op
+BenchmarkMA1034/common/v2/0-m-1-2         	    2792	     34193 ns/op	   11840 B/op	      64 allocs/op
+BenchmarkMA1034/common/v2/0-m-1-2         	    2689	     34239 ns/op	   11840 B/op	      64 allocs/op
+BenchmarkMA1034/common/v2/1-m1
+BenchmarkMA1034/common/v2/1-m1-2          	    2763	     33966 ns/op	   11392 B/op	      61 allocs/op
+BenchmarkMA1034/common/v2/1-m1-2          	    2734	     33256 ns/op	   11392 B/op	      61 allocs/op
+BenchmarkMA1034/common/v2/1-m1-2          	    2260	     37274 ns/op	   11392 B/op	      61 allocs/op
+BenchmarkMA1034/common/v2/2-m2
+BenchmarkMA1034/common/v2/2-m2-2          	    2142	     37057 ns/op	    9168 B/op	      59 allocs/op
+BenchmarkMA1034/common/v2/2-m2-2          	    2446	     42141 ns/op	    9168 B/op	      59 allocs/op
+BenchmarkMA1034/common/v2/2-m2-2          	    2505	     39162 ns/op	    9168 B/op	      59 allocs/op
+BenchmarkMA1034/common/v2/3-m6
+BenchmarkMA1034/common/v2/3-m6-2          	    2736	     38617 ns/op	    9184 B/op	      26 allocs/op
+BenchmarkMA1034/common/v2/3-m6-2          	    2590	     36513 ns/op	    9184 B/op	      26 allocs/op
+BenchmarkMA1034/common/v2/3-m6-2          	    2246	     41968 ns/op	    9184 B/op	      26 allocs/op
+BenchmarkMA1034/common/v2/4-m8
+BenchmarkMA1034/common/v2/4-m8-2          	    2409	     36511 ns/op	   11840 B/op	      64 allocs/op
+BenchmarkMA1034/common/v2/4-m8-2          	    2469	     35137 ns/op	   11840 B/op	      64 allocs/op
+BenchmarkMA1034/common/v2/4-m8-2          	    2826	     37090 ns/op	   11840 B/op	      64 allocs/op
+BenchmarkMA1034/common/v2/5-m11
+BenchmarkMA1034/common/v2/5-m11-2         	    1041	    271137 ns/op	    8720 B/op	      56 allocs/op
+BenchmarkMA1034/common/v2/5-m11-2         	    1430	     53143 ns/op	    8720 B/op	      56 allocs/op
+BenchmarkMA1034/common/v2/5-m11-2         	    2078	     40885 ns/op	    8720 B/op	      56 allocs/op
+BenchmarkMA1034/common/v2/6-m15
+BenchmarkMA1034/common/v2/6-m15-2         	    2352	     36292 ns/op	    8736 B/op	      23 allocs/op
+BenchmarkMA1034/common/v2/6-m15-2         	    2349	     36189 ns/op	    8736 B/op	      23 allocs/op
+BenchmarkMA1034/common/v2/6-m15-2         	    2191	     38481 ns/op	    8736 B/op	      23 allocs/op
+BenchmarkMA1034/common/v2/7-m-1
+BenchmarkMA1034/common/v2/7-m-1-2         	    2602	     36170 ns/op	   11840 B/op	      64 allocs/op
+BenchmarkMA1034/common/v2/7-m-1-2         	    2606	     39149 ns/op	   11840 B/op	      64 allocs/op
+BenchmarkMA1034/common/v2/7-m-1-2         	    2574	     36919 ns/op	   11840 B/op	      64 allocs/op
+BenchmarkMA1034/release/v0/0-m-1
+BenchmarkMA1034/release/v0/0-m-1-2        	     100	    918213 ns/op	   63088 B/op	      65 allocs/op
+BenchmarkMA1034/release/v0/0-m-1-2        	      85	    890331 ns/op	   63088 B/op	      65 allocs/op
+BenchmarkMA1034/release/v0/0-m-1-2        	     100	    839337 ns/op	   63088 B/op	      65 allocs/op
+BenchmarkMA1034/release/v0/1-m1
+BenchmarkMA1034/release/v0/1-m1-2         	     100	    818953 ns/op	   58960 B/op	      54 allocs/op
+BenchmarkMA1034/release/v0/1-m1-2         	      94	    837035 ns/op	   58960 B/op	      54 allocs/op
+BenchmarkMA1034/release/v0/1-m1-2         	     100	    853097 ns/op	   58960 B/op	      54 allocs/op
+BenchmarkMA1034/release/v0/2-m2
+BenchmarkMA1034/release/v0/2-m2-2         	     252	    354786 ns/op	   59456 B/op	      59 allocs/op
+BenchmarkMA1034/release/v0/2-m2-2         	     231	    392792 ns/op	   59456 B/op	      59 allocs/op
+BenchmarkMA1034/release/v0/2-m2-2         	     250	    354341 ns/op	   59456 B/op	      59 allocs/op
+BenchmarkMA1034/release/v0/3-m6
+BenchmarkMA1034/release/v0/3-m6-2         	     225	    394498 ns/op	   59648 B/op	      33 allocs/op
+BenchmarkMA1034/release/v0/3-m6-2         	     231	    401792 ns/op	   59648 B/op	      33 allocs/op
+BenchmarkMA1034/release/v0/3-m6-2         	     141	   1544725 ns/op	   59648 B/op	      33 allocs/op
+BenchmarkMA1034/release/v0/4-m8
+BenchmarkMA1034/release/v0/4-m8-2         	      70	   1202564 ns/op	   63088 B/op	      65 allocs/op
+BenchmarkMA1034/release/v0/4-m8-2         	     100	    822615 ns/op	   63088 B/op	      65 allocs/op
+BenchmarkMA1034/release/v0/4-m8-2         	      93	    809970 ns/op	   63088 B/op	      65 allocs/op
+BenchmarkMA1034/release/v0/5-m11
+BenchmarkMA1034/release/v0/5-m11-2        	     243	    362508 ns/op	   55328 B/op	      48 allocs/op
+BenchmarkMA1034/release/v0/5-m11-2        	     228	    361193 ns/op	   55328 B/op	      48 allocs/op
+BenchmarkMA1034/release/v0/5-m11-2        	     273	    341040 ns/op	   55328 B/op	      48 allocs/op
+BenchmarkMA1034/release/v0/6-m15
+BenchmarkMA1034/release/v0/6-m15-2        	     204	    401851 ns/op	   55520 B/op	      22 allocs/op
+BenchmarkMA1034/release/v0/6-m15-2        	     228	    370488 ns/op	   55520 B/op	      22 allocs/op
+BenchmarkMA1034/release/v0/6-m15-2        	     267	    345807 ns/op	   55520 B/op	      22 allocs/op
+BenchmarkMA1034/release/v0/7-m-1
+BenchmarkMA1034/release/v0/7-m-1-2        	      98	    769333 ns/op	   63088 B/op	      65 allocs/op
+BenchmarkMA1034/release/v0/7-m-1-2        	     100	    771675 ns/op	   63088 B/op	      65 allocs/op
+BenchmarkMA1034/release/v0/7-m-1-2        	      92	    829231 ns/op	   63088 B/op	      65 allocs/op
+BenchmarkMA1034/release/v2/0-m-1
+BenchmarkMA1034/release/v2/0-m-1-2        	     178	    511048 ns/op	   36528 B/op	      59 allocs/op
+BenchmarkMA1034/release/v2/0-m-1-2        	     178	    504328 ns/op	   36528 B/op	      59 allocs/op
+BenchmarkMA1034/release/v2/0-m-1-2        	     180	    503799 ns/op	   36528 B/op	      59 allocs/op
+BenchmarkMA1034/release/v2/1-m1
+BenchmarkMA1034/release/v2/1-m1-2         	     174	    560126 ns/op	   35568 B/op	      55 allocs/op
+BenchmarkMA1034/release/v2/1-m1-2         	     177	    495630 ns/op	   35568 B/op	      55 allocs/op
+BenchmarkMA1034/release/v2/1-m1-2         	     182	    495873 ns/op	   35568 B/op	      55 allocs/op
+BenchmarkMA1034/release/v2/2-m2
+BenchmarkMA1034/release/v2/2-m2-2         	     234	    404433 ns/op	   32960 B/op	      53 allocs/op
+BenchmarkMA1034/release/v2/2-m2-2         	     250	    371803 ns/op	   32960 B/op	      53 allocs/op
+BenchmarkMA1034/release/v2/2-m2-2         	     255	    368470 ns/op	   32960 B/op	      53 allocs/op
+BenchmarkMA1034/release/v2/3-m6
+BenchmarkMA1034/release/v2/3-m6-2         	     236	    416596 ns/op	   32960 B/op	      27 allocs/op
+BenchmarkMA1034/release/v2/3-m6-2         	     272	    339948 ns/op	   32960 B/op	      27 allocs/op
+BenchmarkMA1034/release/v2/3-m6-2         	     162	   1096581 ns/op	   32960 B/op	      27 allocs/op
+BenchmarkMA1034/release/v2/4-m8
+BenchmarkMA1034/release/v2/4-m8-2         	      91	    865832 ns/op	   36528 B/op	      59 allocs/op
+BenchmarkMA1034/release/v2/4-m8-2         	     157	    582727 ns/op	   36528 B/op	      59 allocs/op
+BenchmarkMA1034/release/v2/4-m8-2         	     160	    534946 ns/op	   36528 B/op	      59 allocs/op
+BenchmarkMA1034/release/v2/5-m11
+BenchmarkMA1034/release/v2/5-m11-2        	     258	    402091 ns/op	   32000 B/op	      49 allocs/op
+BenchmarkMA1034/release/v2/5-m11-2        	     224	    445757 ns/op	   32000 B/op	      49 allocs/op
+BenchmarkMA1034/release/v2/5-m11-2        	     210	    435287 ns/op	   32000 B/op	      49 allocs/op
+BenchmarkMA1034/release/v2/6-m15
+BenchmarkMA1034/release/v2/6-m15-2        	     236	    421466 ns/op	   32000 B/op	      23 allocs/op
+BenchmarkMA1034/release/v2/6-m15-2        	     223	    418876 ns/op	   32000 B/op	      23 allocs/op
+BenchmarkMA1034/release/v2/6-m15-2        	     228	    484119 ns/op	   32000 B/op	      23 allocs/op
+BenchmarkMA1034/release/v2/7-m-1
+BenchmarkMA1034/release/v2/7-m-1-2        	     178	    531719 ns/op	   36528 B/op	      59 allocs/op
+BenchmarkMA1034/release/v2/7-m-1-2        	     163	    532363 ns/op	   36528 B/op	      59 allocs/op
+BenchmarkMA1034/release/v2/7-m-1-2        	     182	    517964 ns/op	   36528 B/op	      59 allocs/op
+PASS
+ok  	zeros3	18.221s

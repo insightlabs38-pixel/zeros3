@@ -1,0 +1,98 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -92772,14 +92772,32 @@
+ // authRefine re-matches the literals of a program against another base (which joins the program as base number
+ // newBase) and returns the program and the literal bytes it no longer carries.
+ func authRefine(ops []dwDcoreOp, x *dwDcoreIndex, newBase int) ([]dwDcoreOp, int64) {
+-	out := make([]dwDcoreOp, 0, len(ops))
++	if len(ops) == 0 {
++		return []dwDcoreOp{}, 0
++	}
++	var out []dwDcoreOp
++	var inline [8]dwDcoreOp
++	buf := inline[:0]
+ 	var saved int64
+-	for _, op := range ops {
++	for i, op := range ops {
+ 		if op.Base >= 0 || op.N < int64(x.p.Window+x.p.MinCopy) {
+-			out = append(out, op)
++			if out != nil {
++				out = append(out, op)
++			}
++			continue
++		}
++		buf = x.matchLocalInto(op.Lit, 0, buf[:0])
++		// A single literal is unchanged only for the canonical input shape.
++		if len(buf) == 1 && buf[0].Base < 0 && op.Base == -1 && op.Off == 0 && op.N == buf[0].N {
++			if out != nil {
++				out = append(out, op)
++			}
+ 			continue
+ 		}
+-		for _, r := range x.Match(op.Lit) {
++		if out == nil {
++			out = append(make([]dwDcoreOp, 0, len(ops)), ops[:i]...)
++		}
++		for _, r := range buf {
+ 			if r.Base >= 0 {
+ 				out = append(out, dwDcoreOp{TPos: op.TPos + r.TPos, N: r.N, Base: newBase, Off: r.Off})
+ 				saved += r.N
+@@ -92788,6 +92806,9 @@
+ 			}
+ 		}
+ 	}
++	if out == nil {
++		return ops, saved
++	}
+ 	return out, saved
+ }
+ 
+@@ -100712,11 +100733,11 @@
+ 	}
+ 	prm := dwDcoreDefaultParams()
+ 	type single struct {
+-		u   int32
+-		src xdSrc
+-		x   *dwDcoreIndex
+-		ops []dwDcoreOp
+-		est int64
++		u        int32
++		src      xdSrc
++		x        *dwDcoreIndex
++		ops      []dwDcoreOp
++		est, lit int64
+ 	}
+ 	var singles []single
+ 	enc := func(emit func(*rgOpt), srcs []xdSrc, bases []int32, ops []dwDcoreOp, loc int, union bool) error {
+@@ -100788,7 +100809,8 @@
+ 				if best == nil {
+ 					best = x.MatchLocal(target, g.pol.Locality[0])
+ 				}
+-				singles = append(singles, single{u, xdSrc{un.sha, b}, x, best, dwDcoreEstimateProgram(best, dwDcoreEstimateOpts{}).Est})
++				e := dwDcoreEstimateProgram(best, dwDcoreEstimateOpts{})
++				singles = append(singles, single{u, xdSrc{un.sha, b}, x, best, e.Est, e.Stats.LitBytes})
+ 			}
+ 			return nil
+ 		})
+@@ -100844,7 +100866,7 @@
+ 		}
+ 		slices.SortStableFunc(singles, func(a, b single) int { return cmp.Compare(a.est, b.est) })
+ 		ops := singles[0].ops
+-		lit := dwDcoreEstimateProgram(ops, dwDcoreEstimateOpts{}).Stats.LitBytes
++		lit := singles[0].lit
+ 		srcs, bases := []xdSrc{singles[0].src}, []int32{singles[0].u}
+ 		for _, sg := range singles[1:] {
+ 			if len(srcs) >= g.pol.MaxBases {
+@@ -112987,8 +113009,11 @@
+ // offsets that continue the previous COPY (aligned and resumed), takes a near match unless a far one is
+ // loc bytes longer, and drops far matches shorter than loc. loc = 0 is Match exactly.
+ func (x *dwDcoreIndex) MatchLocal(t []byte, loc int) []dwDcoreOp {
++	return x.matchLocalInto(t, loc, nil)
++}
++
++func (x *dwDcoreIndex) matchLocalInto(t []byte, loc int, ops []dwDcoreOp) []dwDcoreOp {
+ 	w := x.p.Window
+-	var ops []dwDcoreOp
+ 	start := 0
+ 	emitLit := func(end int) {
+ 		if end > start {

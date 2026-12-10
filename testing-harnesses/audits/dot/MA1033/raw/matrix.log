@@ -1,0 +1,133 @@
+=== RUN   TestMA1033RefineExact
+--- PASS: TestMA1033RefineExact (0.06s)
+=== RUN   TestMA1033GraphExact
+    ma1033_test.go:145: MA1033 f=jq-1.8.1.tar.gz r=0 m=0 apply=false graph=5 refinements=15 bytes=84135592 allocs=412103 ns=477325093 hash=ffbd204ccc190b0c803b4d480b6a92a51fd18c9b598ff3600bb00bc8e883e190
+    ma1033_test.go:145: MA1033 f=jq-1.8.1.tar.gz r=0 m=0 apply=true graph=5 refinements=15 bytes=71448224 allocs=16822 ns=177391136 hash=7bf8d824d1cef8637216cb1060739848052e51d02d1e409f2fc7209ab0fd323f
+    ma1033_test.go:145: MA1033 f=jq-1.8.1.tar.gz r=0 m=1 apply=false graph=5 refinements=15 bytes=63993096 allocs=13258 ns=150492637 hash=ffbd204ccc190b0c803b4d480b6a92a51fd18c9b598ff3600bb00bc8e883e190
+    ma1033_test.go:145: MA1033 f=jq-1.8.1.tar.gz r=0 m=1 apply=true graph=5 refinements=15 bytes=72209736 allocs=16802 ns=174061346 hash=7bf8d824d1cef8637216cb1060739848052e51d02d1e409f2fc7209ab0fd323f
+    ma1033_test.go:145: MA1033 f=jq-1.8.1.tar.gz r=0 m=2 apply=false graph=5 refinements=15 bytes=61097408 allocs=13200 ns=146226369 hash=ffbd204ccc190b0c803b4d480b6a92a51fd18c9b598ff3600bb00bc8e883e190
+    ma1033_test.go:145: MA1033 f=jq-1.8.1.tar.gz r=0 m=2 apply=true graph=5 refinements=15 bytes=69170000 allocs=16769 ns=191357739 hash=7bf8d824d1cef8637216cb1060739848052e51d02d1e409f2fc7209ab0fd323f
+    ma1033_test.go:145: MA1033 f=jq-1.8.1.tar.gz r=0 m=7 apply=false graph=5 refinements=15 bytes=59608840 allocs=12988 ns=155330931 hash=ffbd204ccc190b0c803b4d480b6a92a51fd18c9b598ff3600bb00bc8e883e190
+    ma1033_test.go:145: MA1033 f=jq-1.8.1.tar.gz r=0 m=7 apply=true graph=5 refinements=15 bytes=70788072 allocs=16602 ns=204179468 hash=7bf8d824d1cef8637216cb1060739848052e51d02d1e409f2fc7209ab0fd323f
+    ma1033_test.go:145: MA1033 f=jq-1.8.1.tar.gz r=0 m=0 apply=false graph=5 refinements=15 bytes=57913528 allocs=13169 ns=144697534 hash=ffbd204ccc190b0c803b4d480b6a92a51fd18c9b598ff3600bb00bc8e883e190
+    ma1033_test.go:145: MA1033 f=jq-1.8.1.tar.gz r=0 m=0 apply=true graph=5 refinements=15 bytes=72331768 allocs=16808 ns=519809461 hash=7bf8d824d1cef8637216cb1060739848052e51d02d1e409f2fc7209ab0fd323f
+    ma1033_test.go:145: MA1033 f=jq-1.8.1.tar.gz r=1 m=7 apply=false graph=5 refinements=15 bytes=57728528 allocs=12969 ns=159563950 hash=ffbd204ccc190b0c803b4d480b6a92a51fd18c9b598ff3600bb00bc8e883e190
+    ma1033_test.go:145: MA1033 f=jq-1.8.1.tar.gz r=1 m=7 apply=true graph=5 refinements=15 bytes=67948432 allocs=16531 ns=156587943 hash=7bf8d824d1cef8637216cb1060739848052e51d02d1e409f2fc7209ab0fd323f
+    ma1033_test.go:145: MA1033 f=jq-1.8.1.tar.gz r=1 m=0 apply=false graph=5 refinements=15 bytes=61828712 allocs=13229 ns=135565220 hash=ffbd204ccc190b0c803b4d480b6a92a51fd18c9b598ff3600bb00bc8e883e190
+    ma1033_test.go:145: MA1033 f=jq-1.8.1.tar.gz r=1 m=0 apply=true graph=5 refinements=15 bytes=69488272 allocs=16776 ns=166429138 hash=7bf8d824d1cef8637216cb1060739848052e51d02d1e409f2fc7209ab0fd323f
+    ma1033_test.go:145: MA1033 f=jq-1.8.1.tar.gz r=1 m=1 apply=false graph=5 refinements=15 bytes=61297712 allocs=13216 ns=134497441 hash=ffbd204ccc190b0c803b4d480b6a92a51fd18c9b598ff3600bb00bc8e883e190
+    ma1033_test.go:145: MA1033 f=jq-1.8.1.tar.gz r=1 m=1 apply=true graph=5 refinements=15 bytes=69098400 allocs=16773 ns=155112735 hash=7bf8d824d1cef8637216cb1060739848052e51d02d1e409f2fc7209ab0fd323f
+    ma1033_test.go:145: MA1033 f=jq-1.8.1.tar.gz r=1 m=2 apply=false graph=5 refinements=15 bytes=60690464 allocs=13192 ns=129804858 hash=ffbd204ccc190b0c803b4d480b6a92a51fd18c9b598ff3600bb00bc8e883e190
+    ma1033_test.go:145: MA1033 f=jq-1.8.1.tar.gz r=1 m=2 apply=true graph=5 refinements=15 bytes=70580880 allocs=16781 ns=160177421 hash=7bf8d824d1cef8637216cb1060739848052e51d02d1e409f2fc7209ab0fd323f
+    ma1033_test.go:145: MA1033 f=jq-1.8.1.tar.gz r=1 m=0 apply=false graph=5 refinements=15 bytes=58994048 allocs=13184 ns=130311120 hash=ffbd204ccc190b0c803b4d480b6a92a51fd18c9b598ff3600bb00bc8e883e190
+    ma1033_test.go:145: MA1033 f=jq-1.8.1.tar.gz r=1 m=0 apply=true graph=5 refinements=15 bytes=67523696 allocs=16726 ns=164550331 hash=7bf8d824d1cef8637216cb1060739848052e51d02d1e409f2fc7209ab0fd323f
+    ma1033_test.go:145: MA1033 f=jq-1.8.1.tar.gz r=2 m=0 apply=false graph=5 refinements=15 bytes=59264384 allocs=13185 ns=135596769 hash=ffbd204ccc190b0c803b4d480b6a92a51fd18c9b598ff3600bb00bc8e883e190
+    ma1033_test.go:145: MA1033 f=jq-1.8.1.tar.gz r=2 m=0 apply=true graph=5 refinements=15 bytes=67595616 allocs=16735 ns=527135174 hash=7bf8d824d1cef8637216cb1060739848052e51d02d1e409f2fc7209ab0fd323f
+    ma1033_test.go:145: MA1033 f=jq-1.8.1.tar.gz r=2 m=2 apply=false graph=5 refinements=15 bytes=57659376 allocs=13151 ns=150078723 hash=ffbd204ccc190b0c803b4d480b6a92a51fd18c9b598ff3600bb00bc8e883e190
+    ma1033_test.go:145: MA1033 f=jq-1.8.1.tar.gz r=2 m=2 apply=true graph=5 refinements=15 bytes=69777824 allocs=16770 ns=172437099 hash=7bf8d824d1cef8637216cb1060739848052e51d02d1e409f2fc7209ab0fd323f
+    ma1033_test.go:145: MA1033 f=jq-1.8.1.tar.gz r=2 m=0 apply=false graph=5 refinements=15 bytes=57295208 allocs=13148 ns=146382991 hash=ffbd204ccc190b0c803b4d480b6a92a51fd18c9b598ff3600bb00bc8e883e190
+    ma1033_test.go:145: MA1033 f=jq-1.8.1.tar.gz r=2 m=0 apply=true graph=5 refinements=15 bytes=70309376 allocs=16790 ns=205699101 hash=7bf8d824d1cef8637216cb1060739848052e51d02d1e409f2fc7209ab0fd323f
+    ma1033_test.go:145: MA1033 f=jq-1.8.1.tar.gz r=2 m=7 apply=false graph=5 refinements=15 bytes=56637600 allocs=12939 ns=161495713 hash=ffbd204ccc190b0c803b4d480b6a92a51fd18c9b598ff3600bb00bc8e883e190
+    ma1033_test.go:145: MA1033 f=jq-1.8.1.tar.gz r=2 m=7 apply=true graph=5 refinements=15 bytes=68022688 allocs=16566 ns=175107540 hash=7bf8d824d1cef8637216cb1060739848052e51d02d1e409f2fc7209ab0fd323f
+    ma1033_test.go:145: MA1033 f=jq-1.8.1.tar.gz r=2 m=1 apply=false graph=5 refinements=15 bytes=58597296 allocs=13167 ns=122877796 hash=ffbd204ccc190b0c803b4d480b6a92a51fd18c9b598ff3600bb00bc8e883e190
+    ma1033_test.go:145: MA1033 f=jq-1.8.1.tar.gz r=2 m=1 apply=true graph=5 refinements=15 bytes=71245928 allocs=16779 ns=159221072 hash=7bf8d824d1cef8637216cb1060739848052e51d02d1e409f2fc7209ab0fd323f
+    ma1033_test.go:145: MA1033 f=release-1.29.4.tar.gz r=0 m=0 apply=false graph=5 refinements=15 bytes=60450152 allocs=13055 ns=118428716 hash=c3ddc62e925d0ddc9ce10c6fbfcc705f529e3de1b4b68666c3417065c23e7220
+    ma1033_test.go:145: MA1033 f=release-1.29.4.tar.gz r=0 m=0 apply=true graph=5 refinements=15 bytes=71219792 allocs=16745 ns=161853156 hash=9f29a48d4e06123d7ecca8ca2a0e0320d80810fdfb0cf9f288f13f56bd8094da
+    ma1033_test.go:145: MA1033 f=release-1.29.4.tar.gz r=0 m=1 apply=false graph=5 refinements=15 bytes=59866640 allocs=13037 ns=552504357 hash=c3ddc62e925d0ddc9ce10c6fbfcc705f529e3de1b4b68666c3417065c23e7220
+    ma1033_test.go:145: MA1033 f=release-1.29.4.tar.gz r=0 m=1 apply=true graph=5 refinements=15 bytes=71763016 allocs=16730 ns=164978120 hash=9f29a48d4e06123d7ecca8ca2a0e0320d80810fdfb0cf9f288f13f56bd8094da
+    ma1033_test.go:145: MA1033 f=release-1.29.4.tar.gz r=0 m=2 apply=false graph=5 refinements=15 bytes=61023720 allocs=13053 ns=143433155 hash=c3ddc62e925d0ddc9ce10c6fbfcc705f529e3de1b4b68666c3417065c23e7220
+    ma1033_test.go:145: MA1033 f=release-1.29.4.tar.gz r=0 m=2 apply=true graph=5 refinements=15 bytes=70026120 allocs=16705 ns=150729152 hash=9f29a48d4e06123d7ecca8ca2a0e0320d80810fdfb0cf9f288f13f56bd8094da
+    ma1033_test.go:145: MA1033 f=release-1.29.4.tar.gz r=0 m=7 apply=false graph=5 refinements=15 bytes=57803120 allocs=12931 ns=120161545 hash=c3ddc62e925d0ddc9ce10c6fbfcc705f529e3de1b4b68666c3417065c23e7220
+    ma1033_test.go:145: MA1033 f=release-1.29.4.tar.gz r=0 m=7 apply=true graph=5 refinements=15 bytes=70917888 allocs=16647 ns=188778463 hash=9f29a48d4e06123d7ecca8ca2a0e0320d80810fdfb0cf9f288f13f56bd8094da
+    ma1033_test.go:145: MA1033 f=release-1.29.4.tar.gz r=0 m=0 apply=false graph=5 refinements=15 bytes=61328840 allocs=13067 ns=132590272 hash=c3ddc62e925d0ddc9ce10c6fbfcc705f529e3de1b4b68666c3417065c23e7220
+    ma1033_test.go:145: MA1033 f=release-1.29.4.tar.gz r=0 m=0 apply=true graph=5 refinements=15 bytes=71349968 allocs=16739 ns=206566210 hash=9f29a48d4e06123d7ecca8ca2a0e0320d80810fdfb0cf9f288f13f56bd8094da
+    ma1033_test.go:145: MA1033 f=release-1.29.4.tar.gz r=1 m=7 apply=false graph=5 refinements=15 bytes=57797936 allocs=12926 ns=131417850 hash=c3ddc62e925d0ddc9ce10c6fbfcc705f529e3de1b4b68666c3417065c23e7220
+    ma1033_test.go:145: MA1033 f=release-1.29.4.tar.gz r=1 m=7 apply=true graph=5 refinements=15 bytes=72943056 allocs=16686 ns=271856499 hash=9f29a48d4e06123d7ecca8ca2a0e0320d80810fdfb0cf9f288f13f56bd8094da
+    ma1033_test.go:145: MA1033 f=release-1.29.4.tar.gz r=1 m=0 apply=false graph=5 refinements=15 bytes=60182224 allocs=13045 ns=640073441 hash=c3ddc62e925d0ddc9ce10c6fbfcc705f529e3de1b4b68666c3417065c23e7220
+    ma1033_test.go:145: MA1033 f=release-1.29.4.tar.gz r=1 m=0 apply=true graph=5 refinements=15 bytes=69449912 allocs=16697 ns=219510973 hash=9f29a48d4e06123d7ecca8ca2a0e0320d80810fdfb0cf9f288f13f56bd8094da
+    ma1033_test.go:145: MA1033 f=release-1.29.4.tar.gz r=1 m=1 apply=false graph=5 refinements=15 bytes=61205392 allocs=13057 ns=145667787 hash=c3ddc62e925d0ddc9ce10c6fbfcc705f529e3de1b4b68666c3417065c23e7220
+    ma1033_test.go:145: MA1033 f=release-1.29.4.tar.gz r=1 m=1 apply=true graph=5 refinements=15 bytes=72245936 allocs=16766 ns=183706510 hash=9f29a48d4e06123d7ecca8ca2a0e0320d80810fdfb0cf9f288f13f56bd8094da
+    ma1033_test.go:145: MA1033 f=release-1.29.4.tar.gz r=1 m=2 apply=false graph=5 refinements=15 bytes=58806384 allocs=13023 ns=118911531 hash=c3ddc62e925d0ddc9ce10c6fbfcc705f529e3de1b4b68666c3417065c23e7220
+    ma1033_test.go:145: MA1033 f=release-1.29.4.tar.gz r=1 m=2 apply=true graph=5 refinements=15 bytes=73336048 allocs=16756 ns=335695520 hash=9f29a48d4e06123d7ecca8ca2a0e0320d80810fdfb0cf9f288f13f56bd8094da
+    ma1033_test.go:145: MA1033 f=release-1.29.4.tar.gz r=1 m=0 apply=false graph=5 refinements=15 bytes=60187456 allocs=13050 ns=144264760 hash=c3ddc62e925d0ddc9ce10c6fbfcc705f529e3de1b4b68666c3417065c23e7220
+    ma1033_test.go:145: MA1033 f=release-1.29.4.tar.gz r=1 m=0 apply=true graph=5 refinements=15 bytes=75333984 allocs=16795 ns=170517864 hash=9f29a48d4e06123d7ecca8ca2a0e0320d80810fdfb0cf9f288f13f56bd8094da
+    ma1033_test.go:145: MA1033 f=release-1.29.4.tar.gz r=2 m=0 apply=false graph=5 refinements=15 bytes=59368992 allocs=13033 ns=131962812 hash=c3ddc62e925d0ddc9ce10c6fbfcc705f529e3de1b4b68666c3417065c23e7220
+    ma1033_test.go:145: MA1033 f=release-1.29.4.tar.gz r=2 m=0 apply=true graph=5 refinements=15 bytes=72297280 allocs=16763 ns=407176467 hash=9f29a48d4e06123d7ecca8ca2a0e0320d80810fdfb0cf9f288f13f56bd8094da
+    ma1033_test.go:145: MA1033 f=release-1.29.4.tar.gz r=2 m=2 apply=false graph=5 refinements=15 bytes=61837344 allocs=13063 ns=131485784 hash=c3ddc62e925d0ddc9ce10c6fbfcc705f529e3de1b4b68666c3417065c23e7220
+    ma1033_test.go:145: MA1033 f=release-1.29.4.tar.gz r=2 m=2 apply=true graph=5 refinements=15 bytes=71114320 allocs=16741 ns=201223723 hash=9f29a48d4e06123d7ecca8ca2a0e0320d80810fdfb0cf9f288f13f56bd8094da
+    ma1033_test.go:145: MA1033 f=release-1.29.4.tar.gz r=2 m=0 apply=false graph=5 refinements=15 bytes=58232352 allocs=13023 ns=112722879 hash=c3ddc62e925d0ddc9ce10c6fbfcc705f529e3de1b4b68666c3417065c23e7220
+    ma1033_test.go:145: MA1033 f=release-1.29.4.tar.gz r=2 m=0 apply=true graph=5 refinements=15 bytes=75063280 allocs=16792 ns=160432473 hash=9f29a48d4e06123d7ecca8ca2a0e0320d80810fdfb0cf9f288f13f56bd8094da
+    ma1033_test.go:145: MA1033 f=release-1.29.4.tar.gz r=2 m=7 apply=false graph=5 refinements=15 bytes=59214880 allocs=12946 ns=124567235 hash=c3ddc62e925d0ddc9ce10c6fbfcc705f529e3de1b4b68666c3417065c23e7220
+    ma1033_test.go:145: MA1033 f=release-1.29.4.tar.gz r=2 m=7 apply=true graph=5 refinements=15 bytes=70716968 allocs=16644 ns=152398426 hash=9f29a48d4e06123d7ecca8ca2a0e0320d80810fdfb0cf9f288f13f56bd8094da
+    ma1033_test.go:145: MA1033 f=release-1.29.4.tar.gz r=2 m=1 apply=false graph=5 refinements=15 bytes=60941904 allocs=13049 ns=122703292 hash=c3ddc62e925d0ddc9ce10c6fbfcc705f529e3de1b4b68666c3417065c23e7220
+    ma1033_test.go:145: MA1033 f=release-1.29.4.tar.gz r=2 m=1 apply=true graph=5 refinements=15 bytes=70408296 allocs=16707 ns=159046673 hash=9f29a48d4e06123d7ecca8ca2a0e0320d80810fdfb0cf9f288f13f56bd8094da
+    ma1033_test.go:145: MA1033 f=curl-8_17_0.tar.gz r=0 m=0 apply=false graph=5 refinements=15 bytes=60090272 allocs=13041 ns=137955613 hash=c9bf136acc5006ce7a88ab9e578bcc4d4af8b2467283b64362c142fe50fa2c88
+    ma1033_test.go:145: MA1033 f=curl-8_17_0.tar.gz r=0 m=0 apply=true graph=5 refinements=15 bytes=69733816 allocs=16674 ns=180675092 hash=efe995e87df95e47d3082b02d13f1cd0650e016534e3f93d45751535fbc8a98e
+    ma1033_test.go:145: MA1033 f=curl-8_17_0.tar.gz r=0 m=1 apply=false graph=5 refinements=15 bytes=60993816 allocs=13051 ns=116734326 hash=c9bf136acc5006ce7a88ab9e578bcc4d4af8b2467283b64362c142fe50fa2c88
+    ma1033_test.go:145: MA1033 f=curl-8_17_0.tar.gz r=0 m=1 apply=true graph=5 refinements=15 bytes=69673216 allocs=16680 ns=418357911 hash=efe995e87df95e47d3082b02d13f1cd0650e016534e3f93d45751535fbc8a98e
+    ma1033_test.go:145: MA1033 f=curl-8_17_0.tar.gz r=0 m=2 apply=false graph=5 refinements=15 bytes=59878944 allocs=13033 ns=138311299 hash=c9bf136acc5006ce7a88ab9e578bcc4d4af8b2467283b64362c142fe50fa2c88
+    ma1033_test.go:145: MA1033 f=curl-8_17_0.tar.gz r=0 m=2 apply=true graph=5 refinements=15 bytes=67561480 allocs=16637 ns=158697558 hash=efe995e87df95e47d3082b02d13f1cd0650e016534e3f93d45751535fbc8a98e
+    ma1033_test.go:145: MA1033 f=curl-8_17_0.tar.gz r=0 m=7 apply=false graph=5 refinements=15 bytes=61018048 allocs=12933 ns=147389529 hash=c9bf136acc5006ce7a88ab9e578bcc4d4af8b2467283b64362c142fe50fa2c88
+    ma1033_test.go:145: MA1033 f=curl-8_17_0.tar.gz r=0 m=7 apply=true graph=5 refinements=15 bytes=70400056 allocs=16568 ns=146572179 hash=efe995e87df95e47d3082b02d13f1cd0650e016534e3f93d45751535fbc8a98e
+    ma1033_test.go:145: MA1033 f=curl-8_17_0.tar.gz r=0 m=0 apply=false graph=5 refinements=15 bytes=59543984 allocs=13033 ns=111676014 hash=c9bf136acc5006ce7a88ab9e578bcc4d4af8b2467283b64362c142fe50fa2c88
+    ma1033_test.go:145: MA1033 f=curl-8_17_0.tar.gz r=0 m=0 apply=true graph=5 refinements=15 bytes=71754760 allocs=16711 ns=174429772 hash=efe995e87df95e47d3082b02d13f1cd0650e016534e3f93d45751535fbc8a98e
+    ma1033_test.go:145: MA1033 f=curl-8_17_0.tar.gz r=1 m=7 apply=false graph=5 refinements=15 bytes=62033680 allocs=12951 ns=120927116 hash=c9bf136acc5006ce7a88ab9e578bcc4d4af8b2467283b64362c142fe50fa2c88
+    ma1033_test.go:145: MA1033 f=curl-8_17_0.tar.gz r=1 m=7 apply=true graph=5 refinements=15 bytes=68508304 allocs=16535 ns=173228460 hash=efe995e87df95e47d3082b02d13f1cd0650e016534e3f93d45751535fbc8a98e
+    ma1033_test.go:145: MA1033 f=curl-8_17_0.tar.gz r=1 m=0 apply=false graph=5 refinements=15 bytes=56430512 allocs=12963 ns=118800377 hash=c9bf136acc5006ce7a88ab9e578bcc4d4af8b2467283b64362c142fe50fa2c88
+    ma1033_test.go:145: MA1033 f=curl-8_17_0.tar.gz r=1 m=0 apply=true graph=5 refinements=15 bytes=67835752 allocs=16638 ns=139562995 hash=efe995e87df95e47d3082b02d13f1cd0650e016534e3f93d45751535fbc8a98e
+    ma1033_test.go:145: MA1033 f=curl-8_17_0.tar.gz r=1 m=1 apply=false graph=5 refinements=15 bytes=56314960 allocs=12958 ns=119465007 hash=c9bf136acc5006ce7a88ab9e578bcc4d4af8b2467283b64362c142fe50fa2c88
+    ma1033_test.go:145: MA1033 f=curl-8_17_0.tar.gz r=1 m=1 apply=true graph=5 refinements=15 bytes=71371584 allocs=16698 ns=161133236 hash=efe995e87df95e47d3082b02d13f1cd0650e016534e3f93d45751535fbc8a98e
+    ma1033_test.go:145: MA1033 f=curl-8_17_0.tar.gz r=1 m=2 apply=false graph=5 refinements=15 bytes=57028224 allocs=12965 ns=234213971 hash=c9bf136acc5006ce7a88ab9e578bcc4d4af8b2467283b64362c142fe50fa2c88
+    ma1033_test.go:145: MA1033 f=curl-8_17_0.tar.gz r=1 m=2 apply=true graph=5 refinements=15 bytes=68564376 allocs=16644 ns=168973431 hash=efe995e87df95e47d3082b02d13f1cd0650e016534e3f93d45751535fbc8a98e
+    ma1033_test.go:145: MA1033 f=curl-8_17_0.tar.gz r=1 m=0 apply=false graph=5 refinements=15 bytes=57314992 allocs=12983 ns=108917894 hash=c9bf136acc5006ce7a88ab9e578bcc4d4af8b2467283b64362c142fe50fa2c88
+    ma1033_test.go:145: MA1033 f=curl-8_17_0.tar.gz r=1 m=0 apply=true graph=5 refinements=15 bytes=69529992 allocs=16681 ns=150185715 hash=efe995e87df95e47d3082b02d13f1cd0650e016534e3f93d45751535fbc8a98e
+    ma1033_test.go:145: MA1033 f=curl-8_17_0.tar.gz r=2 m=0 apply=false graph=5 refinements=15 bytes=60340640 allocs=13017 ns=114245112 hash=c9bf136acc5006ce7a88ab9e578bcc4d4af8b2467283b64362c142fe50fa2c88
+    ma1033_test.go:145: MA1033 f=curl-8_17_0.tar.gz r=2 m=0 apply=true graph=5 refinements=15 bytes=66966888 allocs=16632 ns=147415948 hash=efe995e87df95e47d3082b02d13f1cd0650e016534e3f93d45751535fbc8a98e
+    ma1033_test.go:145: MA1033 f=curl-8_17_0.tar.gz r=2 m=2 apply=false graph=5 refinements=15 bytes=58108752 allocs=12982 ns=114419799 hash=c9bf136acc5006ce7a88ab9e578bcc4d4af8b2467283b64362c142fe50fa2c88
+    ma1033_test.go:145: MA1033 f=curl-8_17_0.tar.gz r=2 m=2 apply=true graph=5 refinements=15 bytes=70655416 allocs=16653 ns=141141465 hash=efe995e87df95e47d3082b02d13f1cd0650e016534e3f93d45751535fbc8a98e
+    ma1033_test.go:145: MA1033 f=curl-8_17_0.tar.gz r=2 m=0 apply=false graph=5 refinements=15 bytes=57250304 allocs=12983 ns=113745766 hash=c9bf136acc5006ce7a88ab9e578bcc4d4af8b2467283b64362c142fe50fa2c88
+    ma1033_test.go:145: MA1033 f=curl-8_17_0.tar.gz r=2 m=0 apply=true graph=5 refinements=15 bytes=69726760 allocs=16690 ns=143450198 hash=efe995e87df95e47d3082b02d13f1cd0650e016534e3f93d45751535fbc8a98e
+    ma1033_test.go:145: MA1033 f=curl-8_17_0.tar.gz r=2 m=7 apply=false graph=5 refinements=15 bytes=57784032 allocs=12876 ns=105158298 hash=c9bf136acc5006ce7a88ab9e578bcc4d4af8b2467283b64362c142fe50fa2c88
+    ma1033_test.go:145: MA1033 f=curl-8_17_0.tar.gz r=2 m=7 apply=true graph=5 refinements=15 bytes=68443728 allocs=16536 ns=144110627 hash=efe995e87df95e47d3082b02d13f1cd0650e016534e3f93d45751535fbc8a98e
+    ma1033_test.go:145: MA1033 f=curl-8_17_0.tar.gz r=2 m=1 apply=false graph=5 refinements=15 bytes=56316048 allocs=12961 ns=108430189 hash=c9bf136acc5006ce7a88ab9e578bcc4d4af8b2467283b64362c142fe50fa2c88
+    ma1033_test.go:145: MA1033 f=curl-8_17_0.tar.gz r=2 m=1 apply=true graph=5 refinements=15 bytes=70759512 allocs=16703 ns=496970996 hash=efe995e87df95e47d3082b02d13f1cd0650e016534e3f93d45751535fbc8a98e
+--- PASS: TestMA1033GraphExact (19.22s)
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA1033
+BenchmarkMA1033/copy-only/0-0
+BenchmarkMA1033/copy-only/0-0-2         	    4586	     22298 ns/op	   57344 B/op	       1 allocs/op
+BenchmarkMA1033/copy-only/1-2
+BenchmarkMA1033/copy-only/1-2-2         	   47353	      2294 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1033/copy-only/2-7
+BenchmarkMA1033/copy-only/2-7-2         	   46892	      2310 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1033/copy-only/3-0
+BenchmarkMA1033/copy-only/3-0-2         	    5154	     19806 ns/op	   57344 B/op	       1 allocs/op
+BenchmarkMA1033/few-misses/0-0
+BenchmarkMA1033/few-misses/0-0-2        	    1032	     88387 ns/op	   62848 B/op	      87 allocs/op
+BenchmarkMA1033/few-misses/1-2
+BenchmarkMA1033/few-misses/1-2-2        	    1740	     59293 ns/op	    5504 B/op	      86 allocs/op
+BenchmarkMA1033/few-misses/2-7
+BenchmarkMA1033/few-misses/2-7-2        	    1864	     53496 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1033/few-misses/3-0
+BenchmarkMA1033/few-misses/3-0-2        	    1212	     88108 ns/op	   62848 B/op	      87 allocs/op
+BenchmarkMA1033/mixed/0-0
+BenchmarkMA1033/mixed/0-0-2             	     121	    892155 ns/op	  122880 B/op	    1025 allocs/op
+BenchmarkMA1033/mixed/1-2
+BenchmarkMA1033/mixed/1-2-2             	     122	    867088 ns/op	  122880 B/op	    1025 allocs/op
+BenchmarkMA1033/mixed/2-7
+BenchmarkMA1033/mixed/2-7-2             	     100	    905765 ns/op	   57344 B/op	       1 allocs/op
+BenchmarkMA1033/mixed/3-0
+BenchmarkMA1033/mixed/3-0-2             	     121	    877067 ns/op	  122880 B/op	    1025 allocs/op
+BenchmarkMA1033/literal-misses/0-0
+BenchmarkMA1033/literal-misses/0-0-2    	      80	   1298718 ns/op	  122880 B/op	    1025 allocs/op
+BenchmarkMA1033/literal-misses/1-2
+BenchmarkMA1033/literal-misses/1-2-2    	      79	   1291458 ns/op	   65536 B/op	    1024 allocs/op
+BenchmarkMA1033/literal-misses/2-7
+BenchmarkMA1033/literal-misses/2-7-2    	      82	   1147745 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1033/literal-misses/3-0
+BenchmarkMA1033/literal-misses/3-0-2    	      81	   1236743 ns/op	  122880 B/op	    1025 allocs/op
+PASS
+ok  	zeros3	20.960s
