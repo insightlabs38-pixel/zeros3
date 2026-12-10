@@ -1,0 +1,48 @@
+=== RUN   TestMA808NativeSetup
+=== RUN   TestMA808NativeSetup/zeros3-source.l3.zst
+    ma808_test.go:61: FIXTURE zeros3-source.l3.zst segments=5754 blocks=5752 fallback=0 mixed=3312 reach=true
+    ma808_test.go:107: MA808 shape=zeros3-source.l3.zst_late cp=true r=0 mode=0 cpu=21314 wall=17553 B=94150344 N=1047
+    ma808_test.go:107: MA808 shape=zeros3-source.l3.zst_late cp=true r=0 mode=1 cpu=3662 wall=3569 B=10763424 N=1033
+    ma808_test.go:107: MA808 shape=zeros3-source.l3.zst_late cp=true r=1 mode=1 cpu=4850 wall=3804 B=10763424 N=1033
+    ma808_test.go:107: MA808 shape=zeros3-source.l3.zst_late cp=true r=1 mode=0 cpu=13378 wall=11181 B=93880008 N=1046
+    ma808_test.go:107: MA808 shape=zeros3-source.l3.zst_late cp=true r=2 mode=0 cpu=12952 wall=9715 B=94150344 N=1047
+    ma808_test.go:107: MA808 shape=zeros3-source.l3.zst_late cp=true r=2 mode=1 cpu=4894 wall=3836 B=10763424 N=1033
+    ma808_test.go:107: MA808 shape=zeros3-source.l3.zst_late cp=true r=3 mode=1 cpu=3306 wall=3297 B=10763424 N=1033
+    ma808_test.go:107: MA808 shape=zeros3-source.l3.zst_late cp=true r=3 mode=0 cpu=20556 wall=16665 B=94150344 N=1047
+    ma808_test.go:107: MA808 shape=zeros3-source.l3.zst_late cp=true r=4 mode=0 cpu=10403 wall=8562 B=94150344 N=1047
+    ma808_test.go:107: MA808 shape=zeros3-source.l3.zst_late cp=true r=4 mode=1 cpu=3425 wall=3407 B=10493088 N=1032
+    ma808_test.go:107: MA808 shape=zeros3-source.l3.zst_late cp=true r=5 mode=1 cpu=4798 wall=3743 B=10493088 N=1032
+    ma808_test.go:107: MA808 shape=zeros3-source.l3.zst_late cp=true r=5 mode=0 cpu=13692 wall=11027 B=93880008 N=1046
+    ma808_test.go:107: MA808 shape=zeros3-source.l3.zst_late cp=true r=6 mode=0 cpu=12888 wall=9634 B=94150344 N=1047
+    ma808_test.go:107: MA808 shape=zeros3-source.l3.zst_late cp=true r=6 mode=1 cpu=3321 wall=3304 B=10763424 N=1033
+    ma808_test.go:107: MA808 shape=zeros3-source.l3.zst_mixed cp=true r=0 mode=0 cpu=13874 wall=11273 B=93314472 N=571
+    ma808_test.go:107: MA808 shape=zeros3-source.l3.zst_mixed cp=true r=0 mode=1 cpu=3090 wall=3048 B=9657216 N=556
+    ma808_test.go:107: MA808 shape=zeros3-source.l3.zst_mixed cp=true r=1 mode=1 cpu=3035 wall=3016 B=9927552 N=557
+    ma808_test.go:107: MA808 shape=zeros3-source.l3.zst_mixed cp=true r=1 mode=0 cpu=14582 wall=11005 B=93314472 N=571
+    ma808_test.go:107: MA808 shape=zeros3-source.l3.zst_mixed cp=true r=2 mode=0 cpu=12491 wall=9151 B=93314472 N=571
+    ma808_test.go:107: MA808 shape=zeros3-source.l3.zst_mixed cp=true r=2 mode=1 cpu=3489 wall=3439 B=9657216 N=556
+    ma808_test.go:107: MA808 shape=zeros3-source.l3.zst_mixed cp=true r=3 mode=1 cpu=2826 wall=2802 B=9657216 N=556
+    ma808_test.go:107: MA808 shape=zeros3-source.l3.zst_mixed cp=true r=3 mode=0 cpu=14586 wall=11007 B=93044136 N=570
+    ma808_test.go:107: MA808 shape=zeros3-source.l3.zst_mixed cp=true r=4 mode=0 cpu=10096 wall=7712 B=93314520 N=572
+    ma808_test.go:107: MA808 shape=zeros3-source.l3.zst_mixed cp=true r=4 mode=1 cpu=2844 wall=2836 B=9927552 N=557
+    ma808_test.go:107: MA808 shape=zeros3-source.l3.zst_mixed cp=true r=5 mode=1 cpu=2713 wall=2703 B=9657216 N=556
+    ma808_test.go:107: MA808 shape=zeros3-source.l3.zst_mixed cp=true r=5 mode=0 cpu=16390 wall=13173 B=93314472 N=571
+    ma808_test.go:107: MA808 shape=zeros3-source.l3.zst_mixed cp=true r=6 mode=0 cpu=12505 wall=9546 B=93314472 N=571
+    ma808_test.go:107: MA808 shape=zeros3-source.l3.zst_mixed cp=true r=6 mode=1 cpu=4438 wall=3389 B=9927552 N=557
+    ma808_test.go:107: MA808 shape=zeros3-source.l3.zst_cross cp=true r=0 mode=0 cpu=15387 wall=12108 B=93236888 N=587
+    ma808_test.go:107: MA808 shape=zeros3-source.l3.zst_cross cp=true r=0 mode=1 cpu=16281 wall=13013 B=93507176 N=587
+    ma808_test.go:107: MA808 shape=zeros3-source.l3.zst_cross cp=true r=1 mode=1 cpu=14178 wall=12323 B=93507176 N=587
+    ma808_test.go:107: MA808 shape=zeros3-source.l3.zst_cross cp=true r=1 mode=0 cpu=17050 wall=13619 B=93777512 N=588
+    ma808_test.go:107: MA808 shape=zeros3-source.l3.zst_cross cp=true r=2 mode=0 cpu=17567 wall=13525 B=93236840 N=586
+    ma808_test.go:107: MA808 shape=zeros3-source.l3.zst_cross cp=true r=2 mode=1 cpu=16241 wall=14123 B=93777512 N=588
+    ma808_test.go:107: MA808 shape=zeros3-source.l3.zst_cross cp=true r=3 mode=1 cpu=17028 wall=13704 B=93507176 N=587
+    ma808_test.go:107: MA808 shape=zeros3-source.l3.zst_cross cp=true r=3 mode=0 cpu=13513 wall=11746 B=93507176 N=587
+    ma808_test.go:107: MA808 shape=zeros3-source.l3.zst_cross cp=true r=4 mode=0 cpu=17020 wall=13722 B=93507176 N=587
+    ma808_test.go:107: MA808 shape=zeros3-source.l3.zst_cross cp=true r=4 mode=1 cpu=16908 wall=13049 B=93507176 N=587
+    ma808_test.go:107: MA808 shape=zeros3-source.l3.zst_cross cp=true r=5 mode=1 cpu=13261 wall=11621 B=93777512 N=588
+    ma808_test.go:107: MA808 shape=zeros3-source.l3.zst_cross cp=true r=5 mode=0 cpu=13932 wall=11860 B=93236840 N=586
+    ma808_test.go:107: MA808 shape=zeros3-source.l3.zst_cross cp=true r=6 mode=0 cpu=15645 wall=13254 B=93236840 N=586
+    ma808_test.go:107: MA808 shape=zeros3-source.l3.zst_cross cp=true r=6 mode=1 cpu=15196 wall=12436 B=93777512 N=588
+--- PASS: TestMA808NativeSetup (15.22s)
+    --- PASS: TestMA808NativeSetup/zeros3-source.l3.zst (15.22s)
+PASS

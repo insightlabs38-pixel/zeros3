@@ -21,3 +21,5 @@
 - Latest read-only upstream check 1c0e494c75181e9e7a81f62d6eabb92c44896969 says DF64 active/authority passed, not explicit close. Continue with exact DF63 until close. No writes outside audit/dot.
 
 - [MA806 ring-only candidate](MA806/RESULT.md) qualified with scoped race and both Linux builds; broad race range timeout documented. [DF63 Zstd range review](DF63-ZSTD-READ-REVIEW.md) indexes independent product and research candidates. MA809 clean add-on currently running; signed and crossing-control validation next.
+
+- [MA811](MA811/RESULT.md) did not reproduce the natural crossing regression (21 total pairs, scoped MA812 verification next). [MA809](MA809/PLAN.md) replay/race/authority checks passed before the known generated-source stamp check; engine-wide MA806/809 stamp refresh is queued serially, not a per-kind identity change. [MA810](MA810/PLAN.md) first planner selected CDC on all instrumented fixtures; retained receipt and staged re-run through production authority publication of independently proven fixture representations. [MA817](MA817/PLAN.md) stages a predefined FSE immutability fix identified during shared-table review.

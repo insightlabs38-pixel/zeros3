@@ -1,0 +1,15 @@
+=== RUN   TestMA810SignedNativeRanges
+=== RUN   TestMA810SignedNativeRanges/reach.l3.zst
+    ma810_test.go:34: fixture did not become representation: [{SHA:6ddcecb6e64bbe32eae4531ef0aabc3fc54053f1421ea3ccd398fe3b905a07f6 Size:795329 Form:cdc Bases:[] Depth:0 CDCBytes:796577 AddedBytes:0 Saving:0 ReadAmp:0 CDCAmp:0 ReadRatio:0 Cost:<nil> Group:<nil> Reason:no admissible exact representation}]
+=== RUN   TestMA810SignedNativeRanges/reach.l9w23.zst
+    ma810_test.go:34: fixture did not become representation: [{SHA:bd62e932ff0535a8e986fd3d16ba42d4fcce1c847469981791760dafdbeaf87d Size:677196 Form:cdc Bases:[] Depth:0 CDCBytes:678444 AddedBytes:0 Saving:0 ReadAmp:0 CDCAmp:0 ReadRatio:0 Cost:<nil> Group:<nil> Reason:no admissible exact representation}]
+=== RUN   TestMA810SignedNativeRanges/text.l3.zst
+    ma810_test.go:34: fixture did not become representation: [{SHA:f508055e4f12f33560a72a2f9a49b95c28d418a893e3b758f6c061bd5d1fafbc Size:106011 Form:cdc Bases:[] Depth:0 CDCBytes:106203 AddedBytes:0 Saving:0 ReadAmp:0 CDCAmp:0 ReadRatio:0 Cost:<nil> Group:<nil> Reason:no admissible exact representation}]
+=== RUN   TestMA810SignedNativeRanges/text.l19.zst
+    ma810_test.go:34: fixture did not become representation: [{SHA:5a23571a48fc8e772975c45d188a1af221e732b57abd1492463100c90af10aa3 Size:97315 Form:cdc Bases:[] Depth:0 CDCBytes:97507 AddedBytes:0 Saving:0 ReadAmp:0 CDCAmp:0 ReadRatio:0 Cost:<nil> Group:<nil> Reason:no admissible exact representation}]
+--- FAIL: TestMA810SignedNativeRanges (0.08s)
+    --- FAIL: TestMA810SignedNativeRanges/reach.l3.zst (0.03s)
+    --- FAIL: TestMA810SignedNativeRanges/reach.l9w23.zst (0.02s)
+    --- FAIL: TestMA810SignedNativeRanges/text.l3.zst (0.01s)
+    --- FAIL: TestMA810SignedNativeRanges/text.l19.zst (0.01s)
+FAIL

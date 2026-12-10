@@ -1,73 +1,108 @@
 package main
 
 import (
- "bytes"
- "crypto/sha256"
- "fmt"
- "net/http"
- "net/http/httptest"
- "os"
- "runtime"
- "sort"
- "syscall"
- "testing"
- "time"
+	"bytes"
+	"crypto/sha256"
+	"fmt"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"runtime"
+	"sort"
+	"syscall"
+	"testing"
+	"time"
 )
-func ma810CPU()int64{var u syscall.Rusage;if err:=syscall.Getrusage(syscall.RUSAGE_SELF,&u);err!=nil{panic(err)};return (u.Utime.Sec+u.Stime.Sec)*1000000+u.Utime.Usec+u.Stime.Usec}
-func TestMA810SignedNativeRanges(t *testing.T){
- ma810Mode=0
- for _,file:=range []string{"reach.l3.zst","reach.l9w23.zst","text.l3.zst","text.l19.zst"}{
-  t.Run(file,func(t *testing.T){
-   l:=newAuthLab(t)
-   data,e:=os.ReadFile("testing-harnesses/testdata/b2-seek/"+file);mustOK(t,e)
-   l.put(file,data)
-   rep:=l.migrate(AuthPolicy{Strategy:"forced",AllowRep:true,MinSaving:-10,NoZN7:true,CodecReplay:true})
-   if len(rep.Plans)!=1||rep.Plans[0].Form!="rep"{t.Fatalf("fixture did not become representation: %+v",rep.Plans)}
-   record,e:=l.s.authLoad(sha256.Sum256(data));mustOK(t,e)
-   if record==nil||record.Root==nil{t.Fatal("published authority record does not expose a representation")}
-   zs:=seekOf(t,l.s,record.Root).(*zsSeek)
-   if zs.reach==nil{t.Fatal("published authority representation did not have a verified reach table")}
-   creds:=Credentials{AccessKeyID:"MA810",SecretAccessKey:"local-replay-fixture"}
-   h:=NewServer(l.s,creds,"us-east-1")
-   type probe struct{off,n int64}
-   ps:=make([]probe,0,8)
-   for i,g:=range zs.segs {
-    if g.block<0||g.n<4||g.off>=int64(len(data)){continue}
-    if i==2||i==3||i==len(zs.segs)/2||i==len(zs.segs)-2{
-     ps=append(ps,probe{g.off,min(int64(4096),int64(len(data))-g.off)})
-     ps=append(ps,probe{g.off,min(int64(192<<10),int64(len(data))-g.off)})
-    }
-   }
-   if len(ps)<4{t.Fatal("missing range lanes")}
-   for _,cold:=range []bool{false,true}{
-    drive:=func() (ct []int64,cpu int64){
-     before:=l.s.auth.rangeReads.Load()
-     for _,p:=range ps{
-      if cold{l.s.purgeReadCaches();l.s.rep.rc.Store(nil)}
-      end:=p.off+p.n-1
-      req:=httptest.NewRequest(http.MethodGet,"/b/"+file,nil)
-      req.Header.Set("Range",fmt.Sprintf("bytes=%d-%d",p.off,end))
-      mustOK(t,signSigV4Request(req,creds,"us-east-1",emptySHA256Hex,time.Now()))
-      rec:=httptest.NewRecorder()
-      w,c:=time.Now(),ma810CPU()
-      h.ServeHTTP(rec,req)
-      cpu+=ma810CPU()-c
-      ct=append(ct,time.Since(w).Microseconds())
-      if rec.Code!=206||!bytes.Equal(rec.Body.Bytes(),data[p.off:end+1])||rec.Header().Get("Content-Range")!=fmt.Sprintf("bytes %d-%d/%d",p.off,end,len(data)){t.Fatalf("signed range %d-%d returned %d: range %q",p.off,end,rec.Code,rec.Header().Get("Content-Range"))}
-     }
-     if l.s.auth.rangeReads.Load()<=before{t.Fatal("signed range did not exercise authority")}
-     return ct,cpu
-    }
-    for m:=range 4{ma810Mode=m;drive()}
-    for r:=range 7{for j:=range 4{
-     m:=(j+r)%4;ma810Mode=m
-     runtime.GC();var a,b runtime.MemStats;runtime.ReadMemStats(&a)
-     d,c:=drive()
-     runtime.ReadMemStats(&b);sort.Slice(d,func(i,j int)bool{return d[i]<d[j]})
-     t.Logf("MA810 shape=%s_%t cp=true r=%d mode=%d cpu=%d wall=%d B=%d N=%d sample=%v",file,cold,r,m,c,d[len(d)/2],b.TotalAlloc-a.TotalAlloc,b.Mallocs-a.Mallocs,d)
-    }}
-    ma810Mode=0
-   }
-  })
- }
+
+func ma810CPU() int64 {
+	var u syscall.Rusage
+	if err := syscall.Getrusage(syscall.RUSAGE_SELF, &u); err != nil {
+		panic(err)
+	}
+	return (u.Utime.Sec+u.Stime.Sec)*1000000 + u.Utime.Usec + u.Stime.Usec
+}
+func TestMA810SignedNativeRanges(t *testing.T) {
+	ma810Mode = 0
+	for _, file := range []string{"reach.l3.zst", "reach.l9w23.zst", "text.l3.zst", "text.l19.zst"} {
+		t.Run(file, func(t *testing.T) {
+			l := newAuthLab(t)
+			data, e := os.ReadFile("testing-harnesses/testdata/b2-seek/" + file)
+			mustOK(t, e)
+			l.put(file, data)
+			root,_:=reachRoot(t,l,file)
+			sha:=sha256.Sum256(data)
+			mustOK(t,l.s.authPublish(&authRecord{SHA:sha,Size:int64(len(data)),Gen:1,Form:authFormRep,Root:root,Sketch:make([]uint64,16)}))
+			l.verifyOK("signed fixture authority publication")
+			record, e := l.s.authLoad(sha256.Sum256(data))
+			mustOK(t, e)
+			if record == nil || record.Root == nil {
+				t.Fatal("published authority record does not expose a representation")
+			}
+			zs := seekOf(t, l.s, record.Root).(*zsSeek)
+			if zs.reach == nil {
+				t.Fatal("published authority representation did not have a verified reach table")
+			}
+			creds := Credentials{AccessKeyID: "MA810", SecretAccessKey: "local-replay-fixture"}
+			h := NewServer(l.s, creds, "us-east-1")
+			type probe struct{ off, n int64 }
+			ps := make([]probe, 0, 8)
+			for i, g := range zs.segs {
+				if g.block < 0 || g.n < 4 || g.off >= int64(len(data)) {
+					continue
+				}
+				if i == 2 || i == 3 || i == len(zs.segs)/2 || i == len(zs.segs)-2 {
+					ps = append(ps, probe{g.off, min(int64(4096), int64(len(data))-g.off)})
+					ps = append(ps, probe{g.off, min(int64(192<<10), int64(len(data))-g.off)})
+				}
+			}
+			if len(ps) < 4 {
+				t.Fatal("missing range lanes")
+			}
+			for _, cold := range []bool{false, true} {
+				drive := func() (ct []int64, cpu int64) {
+					before := l.s.auth.rangeReads.Load()
+					for _, p := range ps {
+						if cold {
+							l.s.purgeReadCaches()
+							l.s.rep.rc.Store(nil)
+						}
+						end := p.off + p.n - 1
+						req := httptest.NewRequest(http.MethodGet, "/b/"+file, nil)
+						req.Header.Set("Range", fmt.Sprintf("bytes=%d-%d", p.off, end))
+						mustOK(t, signSigV4Request(req, creds, "us-east-1", emptySHA256Hex, time.Now()))
+						rec := httptest.NewRecorder()
+						w, c := time.Now(), ma810CPU()
+						h.ServeHTTP(rec, req)
+						cpu += ma810CPU() - c
+						ct = append(ct, time.Since(w).Microseconds())
+						if rec.Code != 206 || !bytes.Equal(rec.Body.Bytes(), data[p.off:end+1]) || rec.Header().Get("Content-Range") != fmt.Sprintf("bytes %d-%d/%d", p.off, end, len(data)) {
+							t.Fatalf("signed range %d-%d returned %d: range %q", p.off, end, rec.Code, rec.Header().Get("Content-Range"))
+						}
+					}
+					if l.s.auth.rangeReads.Load() <= before {
+						t.Fatal("signed range did not exercise authority")
+					}
+					return ct, cpu
+				}
+				for m := range 4 {
+					ma810Mode = m
+					drive()
+				}
+				for r := range 7 {
+					for j := range 4 {
+						m := (j + r) % 4
+						ma810Mode = m
+						runtime.GC()
+						var a, b runtime.MemStats
+						runtime.ReadMemStats(&a)
+						d, c := drive()
+						runtime.ReadMemStats(&b)
+						sort.Slice(d, func(i, j int) bool { return d[i] < d[j] })
+						t.Logf("MA810 shape=%s_%t cp=true r=%d mode=%d cpu=%d wall=%d B=%d N=%d sample=%v", file, cold, r, m, c, d[len(d)/2], b.TotalAlloc-a.TotalAlloc, b.Mallocs-a.Mallocs, d)
+					}
+				}
+				ma810Mode = 0
+			}
+		})
+	}
 }
