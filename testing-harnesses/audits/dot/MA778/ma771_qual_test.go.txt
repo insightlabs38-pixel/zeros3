@@ -1,0 +1,58 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"fmt"
+	"strings"
+	"testing"
+)
+
+func TestMA771OwnedKeysAcrossGrowth(t *testing.T) {
+	k := sha256.Sum256([]byte("bounded long key fixture"))
+	obj := objectEntry{manifestUUID: "0190a000-0000-7000-8000-000000000771", manifestSHA256: k, size: 123, etag: "custom", contentType: "application/python"}
+	count := 0
+	build := newMetadataTree(k, func(_ [32]byte, body []byte) error {
+		level, rows, e := decodeMetadataPage(bytes.Clone(body))
+		mustOK(t, e)
+		scratch := bytes.Clone(body)
+		use, copyRows, e := decodeMetadataPage(scratch)
+		mustOK(t, e)
+		clear(scratch)
+		if level != use || len(rows) != len(copyRows) {
+			t.Fatal("same page must have identical geometry")
+		}
+		for i, r := range rows {
+			x := copyRows[i]
+			if !bytes.Equal(r.key, x.key) || len(x.key) != cap(x.key) || r.child != x.child || r.count != x.count {
+				t.Fatal("row owns exact key bytes")
+			}
+			if level == 0 {
+				count++
+				if x.object == nil || *x.object != obj || *r.object != obj {
+					t.Fatal("row owns object")
+				}
+				if i > 0 && x.object == copyRows[i-1].object {
+					t.Fatal("row object reused")
+				}
+			}
+		}
+		if len(copyRows) > 1 {
+			other := bytes.Clone(copyRows[1].key)
+			copyRows[0].key[0] ^= 1
+			if !bytes.Equal(other, copyRows[1].key) || bytes.Equal(copyRows[0].key, rows[0].key) {
+				t.Fatal("key storage aliases independent rows")
+			}
+		}
+		return nil
+	})
+	for i := range 430 {
+		name := []byte("b\x00" + strings.Repeat("project/", 100) + fmt.Sprintf("%08d", i))
+		mustOK(t, build.add(name, &obj))
+	}
+	root, e := build.finish()
+	mustOK(t, e)
+	if count != 430 || root.rows != 430 {
+		t.Fatal("wrong built row count")
+	}
+}

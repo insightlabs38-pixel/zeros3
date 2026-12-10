@@ -1,0 +1,39 @@
+package main
+
+import (
+	"crypto/sha256"
+	"fmt"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+func TestMA775ArchiveRepeatedVerification(t *testing.T) {
+	root := t.TempDir()
+	s, e := OpenStore(root)
+	mustOK(t, e)
+	defer s.Close()
+	mustOK(t, s.CreateBucket("b"))
+	secret := sha256.Sum256([]byte("MA775 qualification"))
+	mustOK(t, os.WriteFile(filepath.Join(root, "journal", "metadata-page-key"), secret[:], 0600))
+	s.writeMetadataPages = true
+	for i := range 312 {
+		key := fmt.Sprintf("cluster/%04d/data/%08d-%s", i/25, i, strings.Repeat("work", i%37))
+		_, e := s.PutObject("b", key, p1cBody(i, 123), "application/x-test", nil)
+		mustOK(t, e)
+	}
+	mustOK(t, s.nsConsolidate(true))
+	before, e := s.verifyMetadataPages()
+	mustOK(t, e)
+	if before.Rows != 312 || before.Pages < 4 {
+		t.Fatal("fixture not a native tree")
+	}
+	for range 8 {
+		after, e := s.verifyMetadataPages()
+		mustOK(t, e)
+		if after != before {
+			t.Fatal("verified tree changed")
+		}
+	}
+}
