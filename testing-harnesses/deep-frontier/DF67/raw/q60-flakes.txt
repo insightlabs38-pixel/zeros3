@@ -1,0 +1,102 @@
+# TestP3_RepackCrashPointsWithPipelinedStaging (Q60-1), race binaries: base = 097a411a engine, cand = DF67 candidate (same as final engine minus doc/comment edits)
+## default GOGC, alternating (code/flake.sh 10)
+race-base.test pass
+race-cand.test pass
+race-base.test pass
+race-cand.test pass
+race-base.test FAIL fatal error: found pointer to free object
+race-cand.test FAIL fatal error: found pointer to free object
+race-base.test pass
+race-cand.test FAIL fatal error: found pointer to free object
+race-base.test pass
+race-cand.test pass
+race-base.test pass
+race-cand.test pass
+race-base.test pass
+race-cand.test pass
+race-base.test FAIL fatal error: found pointer to free object
+race-cand.test FAIL fatal error: found pointer to free object
+race-base.test FAIL fatal error: found pointer to free object
+race-cand.test pass
+race-base.test pass
+race-cand.test pass
+## GOGC=5, alternating (code/flake.sh 6)
+race-base.test pass
+race-cand.test pass
+race-base.test pass
+race-cand.test pass
+race-base.test pass
+race-cand.test FAIL panic({0x37c9d08?, 0xc000264020?})
+race-base.test pass
+race-cand.test pass
+race-base.test pass
+race-cand.test pass
+race-base.test pass
+race-cand.test pass
+## GOGC=5, alternating cand-first, 12 rounds
+cand 1 pass
+base 1 pass
+cand 2 FAIL fatal error: found pointer to free object
+base 2 pass
+cand 3 FAIL fatal error: found pointer to free object
+base 3 pass
+cand 4 pass
+base 4 pass
+cand 5 pass
+base 5 pass
+cand 6 pass
+base 6 pass
+cand 7 pass
+base 7 FAIL fatal error: found pointer to free object
+cand 8 pass
+base 8 pass
+cand 9 pass
+base 9 pass
+cand 10 FAIL fatal error: found pointer to free object
+base 10 FAIL fatal error: found pointer to free object
+cand 11 FAIL fatal error: found pointer to free object
+base 11 pass
+cand 12 pass
+base 12 pass
+## GOGC=5, paired concurrent (code/flake-pair.sh 20)
+race-base.test 1 pass
+race-cand.test 1 pass
+race-base.test 2 FAIL fatal error: found pointer to free object
+race-cand.test 2 pass
+race-base.test 3 FAIL 
+race-cand.test 3 pass
+race-base.test 4 pass
+race-cand.test 4 pass
+race-base.test 5 FAIL fatal error: found bad pointer in Go heap (incorrect use of unsafe or cgo?)
+race-cand.test 5 pass
+race-base.test 6 FAIL fatal error: found pointer to free object
+race-cand.test 6 pass
+race-base.test 7 pass
+race-cand.test 7 FAIL fatal error: found pointer to free object
+race-base.test 8 pass
+race-cand.test 8 pass
+race-base.test 9 pass
+race-cand.test 9 pass
+race-base.test 10 pass
+race-cand.test 10 pass
+race-base.test 11 FAIL fatal error: found bad pointer in Go heap (incorrect use of unsafe or cgo?)
+race-cand.test 11 pass
+race-base.test 12 FAIL fatal error: found bad pointer in Go heap (incorrect use of unsafe or cgo?)
+race-cand.test 12 pass
+race-base.test 13 pass
+race-cand.test 13 FAIL fatal error: found bad pointer in Go heap (incorrect use of unsafe or cgo?)
+race-base.test 14 FAIL fatal error: found pointer to free object
+race-cand.test 14 pass
+race-base.test 15 pass
+race-cand.test 15 FAIL fatal error: found pointer to free object
+race-base.test 16 pass
+race-cand.test 16 FAIL fatal error: found bad pointer in Go heap (incorrect use of unsafe or cgo?)
+race-base.test 17 FAIL fatal error: found bad pointer in Go heap (incorrect use of unsafe or cgo?)
+race-cand.test 17 pass
+race-base.test 18 pass
+race-cand.test 18 FAIL fatal error: found pointer to free object
+race-base.test 19 FAIL fatal error: found pointer to free object
+race-cand.test 19 FAIL fatal error: found pointer to free object
+race-base.test 20 FAIL fatal error: found pointer to free object
+race-cand.test 20 pass
+## totals: base 15/48 fault, cand 14/54 fault (6 extra cand GOGC=5 runs passed, unlisted); signatures identical (found pointer to free object / found bad pointer in Go heap)

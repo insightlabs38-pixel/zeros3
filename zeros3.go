@@ -96,57 +96,57 @@ import (
 //      618    Content-defined chunking (CDC)
 //      895    Content-addressed chunk storage (CAS)
 //     2943    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
-//    11207    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
-//    14257    Small-object segments (inline manifests, store level 11)
-//    15756    Unified publication units: one-barrier commit groups, journal redo (DF56)
-//    16196    Manifests (immutable, JSON)
-//    17472    Visibility journal (append-only, checksummed)
-//    19748    Store: format, namespace, and object CRUD
-//    20568    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    26653    Version history/restore, history pruning, ListObjectsV2
-//    27277    SigV4 authentication (header and presigned-URL)
-//    28518    Request payload checksums and S3-shaped XML error/response types
-//    28987    HTTP routing and S3 operation handlers
-//    29845    Conditional operations (PUT/GET/HEAD preconditions)
-//    31057    CopyObject
-//    31343    Multipart upload
-//    32802    Stats and reachability scanning
-//    35804    Verify
-//    36020    Store locking and safe offline GC
-//    36351    Offline compaction (`zeros3 compact`)
-//    37977    Pack reclamation and repacking (`zeros3 repack`)
-//    39927    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    40387    Online maintenance: epochs, pins, live GC and repack (B4)
-//    43166    Optimization scheduling: dirty families, bounded slices (DF27)
-//    43678    Physical tiers: status and pack movement (`zeros3 tier`)
-//    44191    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    45402    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    48832    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    51355    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    52313    Delta sync client, credentials, and parallel transfer
-//    55597    Bulk logical-chunk transport (v2)
-//    56511    Recursive directory sync
-//    56816    Remote replication (`zeros3 replicate`)
-//    57927    Peer-assisted corruption repair (`zeros3 repair`)
-//    58629    Namespace (prefix/bucket) replication
-//    60659    Copy-on-write namespace fork (`zeros3 fork`)
-//    60867    Snapshots and restore
-//    62359    Structural diff and inspect (introspection)
-//    64852    Portable snapshot bundles (`zeros3 bundle`)
-//    66093    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    66965    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//    86218    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//    97593    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   104492    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   105578    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   106711    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   107887    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   108831    Verified decoded-window cache (B9)
-//   111117    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   112407    Windowed and estimated similarity deltas (extracted dcore)
-//   114488    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   122609    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   128881    CLI dispatch, HTTP server/startup, and main
+//    11217    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
+//    14267    Small-object segments (inline manifests, store level 11)
+//    15955    Unified publication units: one-barrier commit groups, journal redo (DF56)
+//    16395    Manifests (immutable, JSON)
+//    17671    Visibility journal (append-only, checksummed)
+//    19947    Store: format, namespace, and object CRUD
+//    20767    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+//    26852    Version history/restore, history pruning, ListObjectsV2
+//    27476    SigV4 authentication (header and presigned-URL)
+//    28717    Request payload checksums and S3-shaped XML error/response types
+//    29186    HTTP routing and S3 operation handlers
+//    30044    Conditional operations (PUT/GET/HEAD preconditions)
+//    31256    CopyObject
+//    31542    Multipart upload
+//    33001    Stats and reachability scanning
+//    36003    Verify
+//    36219    Store locking and safe offline GC
+//    36550    Offline compaction (`zeros3 compact`)
+//    38176    Pack reclamation and repacking (`zeros3 repack`)
+//    40126    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    40586    Online maintenance: epochs, pins, live GC and repack (B4)
+//    43365    Optimization scheduling: dirty families, bounded slices (DF27)
+//    43877    Physical tiers: status and pack movement (`zeros3 tier`)
+//    44390    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    45601    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    49031    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    51554    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    52512    Delta sync client, credentials, and parallel transfer
+//    55796    Bulk logical-chunk transport (v2)
+//    56710    Recursive directory sync
+//    57015    Remote replication (`zeros3 replicate`)
+//    58126    Peer-assisted corruption repair (`zeros3 repair`)
+//    58828    Namespace (prefix/bucket) replication
+//    60858    Copy-on-write namespace fork (`zeros3 fork`)
+//    61066    Snapshots and restore
+//    62558    Structural diff and inspect (introspection)
+//    65051    Portable snapshot bundles (`zeros3 bundle`)
+//    66292    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    67164    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//    86417    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//    97792    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   104691    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   105777    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   106910    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   108086    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   109030    Verified decoded-window cache (B9)
+//   111316    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   112606    Windowed and estimated similarity deltas (extracted dcore)
+//   114687    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   122808    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   129080    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -3997,6 +3997,13 @@ func verifyPackFileSeed(path string, accept func(packEntry, []byte, []byte) bool
 // other codec must use verifyPackFile. Payload runs are checked on several
 // goroutines. Memory is one read buffer per goroutine.
 func verifyPackExact(path string, entries []packEntry, bodySHA [32]byte) (packInfo, error) {
+	return verifyPackStaged(path, entries, bodySHA, true)
+}
+
+// verifyPackStaged is verifyPackExact; without records it proves everything but
+// the record bytes (header, index, footer, length), for a caller that proved
+// those from the same durable file before writing the index (segment seal).
+func verifyPackStaged(path string, entries []packEntry, bodySHA [32]byte, records bool) (packInfo, error) {
 	f, err := openPackScan(path)
 	if err != nil {
 		return packInfo{}, err
@@ -4068,6 +4075,9 @@ func verifyPackExact(path string, entries []packEntry, bodySHA [32]byte) (packIn
 		if !bytes.Equal(have, r.want) {
 			return info, fmt.Errorf("pack: staged %s differs from what was written", r.name)
 		}
+	}
+	if !records {
+		return info, nil
 	}
 
 	// Record runs of about verifyRunBytes, claimed by a few goroutines.
@@ -14358,7 +14368,10 @@ const (
 	hookTxnRedone          = "txn-redone"
 )
 
-var errSegClosed = errors.New("segments: store is closed")
+var (
+	errSegClosed = errors.New("segments: store is closed")
+	errSegLead   = errors.New("segments: lead the next batch") // never returned
+)
 
 // segRecord is one record to append: a chunk or a manifest, named by the
 // SHA-256 of data.
@@ -14370,8 +14383,9 @@ type segRecord struct {
 
 type segReq struct {
 	recs []segRecord
+	// done receives exactly one value: the batch's result, or errSegLead when
+	// the request reaches the head of the queue and must lead a batch itself.
 	done chan error
-	lead chan struct{}
 	// rotate, when set, makes the request a rotation (section 4d, DF37): run
 	// alone under batch leadership, it retires the active segment when the
 	// predicate accepts its entries and size; the caller then seals it.
@@ -14388,10 +14402,9 @@ type segment struct {
 	f       *os.File
 	size    int64 // bytes covered by a successful fsync: header + durable records
 	entries []packEntry
-	h       hash.Hash // SHA-256 over bytes [0,size)
-	noSeal  bool      // the tail could not be cut back: only recovery may seal it
-	units   int       // publication units whose frames are not yet written (under segMgr.mu)
-	v2      bool      // pack format 2: 16-byte record headers (seghdr2)
+	noSeal  bool // the tail could not be cut back: only recovery may seal it
+	units   int  // publication units whose frames are not yet written (under segMgr.mu)
+	v2      bool // pack format 2: 16-byte record headers (seghdr2)
 }
 
 // segID names a segment in the locator. Format 2 ids differ so that a format 1
@@ -14432,6 +14445,9 @@ type segMgr struct {
 	mu      sync.Mutex
 	cond    *sync.Cond
 	queue   []*segReq
+	batch   []*segReq             // the leader's batch storage
+	wbuf    []byte                // the leader's write buffer while writers are queued
+	pend    map[[32]byte]struct{} // the leader's in-batch digest set
 	leading bool
 	paused  bool
 	closed  bool
@@ -14539,7 +14555,7 @@ func (m *segMgr) commit(recs []segRecord) error {
 	if len(recs) == 0 {
 		return nil
 	}
-	r := &segReq{recs: recs, done: make(chan error, 1), lead: make(chan struct{}, 1)}
+	r := &segReq{recs: recs, done: make(chan error, 1)}
 	m.mu.Lock()
 	for (m.paused || len(m.queue) >= segMaxQueue) && !m.closed {
 		m.cond.Wait()
@@ -14551,10 +14567,8 @@ func (m *segMgr) commit(recs []segRecord) error {
 	m.queue = append(m.queue, r)
 	if m.leading {
 		m.mu.Unlock()
-		select {
-		case err := <-r.done:
+		if err := <-r.done; err != errSegLead {
 			return err
-		case <-r.lead:
 		}
 	} else {
 		m.leading = true
@@ -14586,8 +14600,12 @@ func (m *segMgr) lead(self *segReq) (err error) {
 		bytes += b
 		n++
 	}
-	batch := append([]*segReq(nil), m.queue[:n]...)
-	m.queue = append(m.queue[:0:0], m.queue[n:]...)
+	// Only the leader uses the batch storage, and it is done with it before it
+	// hands leadership on.
+	batch := append(m.batch[:0], m.queue[:n]...)
+	m.batch = batch
+	clear(m.queue[copy(m.queue, m.queue[n:]):])
+	m.queue = m.queue[:len(m.queue)-n]
 	m.cond.Broadcast()
 	m.mu.Unlock()
 	defer func() {
@@ -14601,12 +14619,14 @@ func (m *segMgr) lead(self *segReq) (err error) {
 				b.done <- err
 			}
 		}
+		clear(batch)
 		m.mu.Lock()
 		if len(m.queue) > 0 {
 			next := m.queue[0]
 			m.mu.Unlock()
-			next.lead <- struct{}{}
+			next.done <- errSegLead
 		} else {
+			m.idleBuf()
 			m.leading = false
 			m.cond.Broadcast()
 			m.mu.Unlock()
@@ -14631,7 +14651,7 @@ func (m *segMgr) rotate(accept func(seq uint64, entries []packEntry, size int64)
 	if m.readOnly {
 		return 0, nil
 	}
-	r := &segReq{rotate: accept, done: make(chan error, 1), lead: make(chan struct{}, 1)}
+	r := &segReq{rotate: accept, done: make(chan error, 1)}
 	m.mu.Lock()
 	for (m.paused || len(m.queue) >= segMaxQueue) && !m.closed {
 		m.cond.Wait()
@@ -14644,9 +14664,7 @@ func (m *segMgr) rotate(accept func(seq uint64, entries []packEntry, size int64)
 	var err error
 	if m.leading {
 		m.mu.Unlock()
-		select {
-		case err = <-r.done:
-		case <-r.lead:
+		if err = <-r.done; err == errSegLead {
 			err = m.lead(r)
 		}
 	} else {
@@ -14712,17 +14730,33 @@ func (m *segMgr) abandonActive() {
 	m.nFails.Add(1)
 }
 
+// getBuf returns the leader's write buffer with room for n bytes. Batch sizes
+// vary, so a buffer that is too small is replaced by one at least twice its size.
 func (m *segMgr) getBuf(n int) []byte {
-	if v := m.bufs.Get(); v != nil {
-		if b := *(v.(*[]byte)); cap(b) >= n {
-			return b[:0]
+	b := m.wbuf
+	m.wbuf = nil
+	if b == nil {
+		if v := m.bufs.Get(); v != nil {
+			b = *(v.(*[]byte))
 		}
 	}
-	return make([]byte, 0, max(n, 64<<10))
+	if cap(b) < n {
+		b = make([]byte, 0, max(n, min(2*cap(b), 2*segMaxBatchBytes), 64<<10))
+	}
+	return b[:0]
 }
 
+// putBuf keeps the write buffer for the next leader while writers are queued;
+// idleBuf hands it to the pool (which the collector may empty) once none is.
 func (m *segMgr) putBuf(b []byte) {
 	if cap(b) <= 2*segMaxBatchBytes {
+		m.wbuf = b
+	}
+}
+
+func (m *segMgr) idleBuf() {
+	if b := m.wbuf; b != nil {
+		m.wbuf = nil
 		m.bufs.Put(&b)
 	}
 }
@@ -14768,10 +14802,18 @@ func (m *segMgr) runBatch(batch []*segReq) error {
 	}
 	buf := m.getBuf(int(est))
 	defer func() { m.putBuf(buf) }()
-	var placed []packEntry
 	var pend map[[32]byte]struct{}
 	if len(batch) > 1 || len(batch[0].recs) > 1 {
-		pend = make(map[[32]byte]struct{}, 8)
+		if m.pend == nil {
+			m.pend = make(map[[32]byte]struct{}, 64)
+		}
+		pend = m.pend
+		defer func() {
+			if len(pend) > 1024 {
+				m.pend = nil // do not keep (and clear) a set grown by one huge batch
+			}
+			clear(pend)
+		}()
 	}
 	// One interleaved locator pass over the batch's digests (F3-LOC-07).
 	var sumBuf [64][32]byte
@@ -14782,6 +14824,7 @@ func (m *segMgr) runBatch(batch []*segReq) error {
 			sums = append(sums, rec.sum)
 		}
 	}
+	seg.entries = slices.Grow(seg.entries, len(sums))
 	held := heldBuf[:0]
 	if len(sums) > len(heldBuf) {
 		held = make([]*locRec, len(sums))
@@ -14789,6 +14832,9 @@ func (m *segMgr) runBatch(batch []*segReq) error {
 		held = heldBuf[:len(sums)]
 	}
 	m.s.packSnap().bestMany(sums, held)
+	// placed is staged in the segment's spare capacity: seg.entries covers it
+	// only once the batch is durable.
+	placed := seg.entries[len(seg.entries):]
 	off := uint64(seg.size)
 	i := -1
 	for _, r := range batch {
@@ -14847,9 +14893,8 @@ func (m *segMgr) runBatch(batch []*segReq) error {
 		return m.failActive(seg, fmt.Errorf("segments: fsync: %w", err))
 	}
 	fireTestHook(hookSegAfterSync)
-	seg.h.Write(buf)
 	seg.size += int64(len(buf))
-	seg.entries = append(seg.entries, placed...)
+	seg.entries = seg.entries[:len(seg.entries)+len(placed)]
 	if err := m.s.segPublish(seg, placed); err != nil {
 		return m.failActive(seg, err)
 	}
@@ -14999,9 +15044,7 @@ func (m *segMgr) newSegment() (*segment, error) {
 		return fail(err)
 	}
 	fireTestHook(hookSegDirSynced)
-	seg := &segment{seq: seq, id: segID(seq, v2), path: path, f: f, size: packHeaderSize, h: sha256.New(), v2: v2}
-	seg.h.Write(hdr)
-	return seg, nil
+	return &segment{seq: seq, id: segID(seq, v2), path: path, f: f, size: packHeaderSize, v2: v2}, nil
 }
 
 // segPublish makes the records of a durable batch visible in the locator.
@@ -15050,10 +15093,11 @@ func (s *Store) segReplaceInfo(oldID string, info packInfo) error {
 }
 
 // seal turns a segment that nobody appends to into an ordinary pack-v1 file:
-// append index and footer, fsync, prove the file byte for byte, rename into
-// packs/, fsync both directories, swap the locator descriptor. A segment with
-// no records is removed. The only copy of a record is never removed: the pack
-// name is a hard link to the very file the locator already reads.
+// prove the durable body and take its digest (segBodyProof), append index and
+// footer, fsync, prove them, rename into packs/, fsync both directories, swap
+// the locator descriptor. A segment with no records is removed. The only copy
+// of a record is never removed: the pack name is a hard link to the very file
+// the locator already reads.
 func (m *segMgr) seal(seg *segment) error {
 	err := m.sealOnce(seg)
 	if err != nil {
@@ -15084,11 +15128,14 @@ func (m *segMgr) sealOnce(seg *segment) error {
 		}
 		return syncDir(dir)
 	}
+	h, err := segBodyProof(seg.f, seg.size, seg.entries, seg.v2)
+	if err != nil {
+		return fmt.Errorf("segment failed validation before sealing: %w", err)
+	}
 	index := make([]byte, len(seg.entries)*packIndexEntrySize)
 	for i, e := range seg.entries {
 		putPackIndexEntry(index[i*packIndexEntrySize:], e)
 	}
-	h := seg.h
 	h.Write(index)
 	var bodySHA [32]byte
 	h.Sum(bodySHA[:0])
@@ -15103,7 +15150,7 @@ func (m *segMgr) sealOnce(seg *segment) error {
 		return err
 	}
 	fireTestHook(hookSegSealSynced)
-	if _, err := verifyPackExact(seg.path, seg.entries, bodySHA); err != nil {
+	if _, err := verifyPackStaged(seg.path, seg.entries, bodySHA, false); err != nil {
 		return fmt.Errorf("sealed segment failed validation: %w", err)
 	}
 	packDir, err := s.ensurePackDir()
@@ -15148,6 +15195,109 @@ func (m *segMgr) sealOnce(seg *segment) error {
 	m.nSeals.Add(1)
 	observeLayout("pack", s.root, 1)
 	return nil
+}
+
+// segBodyProof reads a segment's durable bytes [0,size) once and proves them
+// exactly the header and the records of entries: the records tile the body,
+// every record header is the one the writer emits and every payload re-hashes
+// to its digest. It returns SHA-256 over those bytes, to be continued over the
+// index: the body digest that names the sealed pack. The writer keeps no
+// running digest, so nothing on the commit path or at open hashes a segment
+// twice; each byte is read once here and hashed twice, the records of a buffer
+// on a helper goroutine while this one continues the body digest.
+func segBodyProof(f *os.File, size int64, entries []packEntry, v2 bool) (hash.Hash, error) {
+	// a run of records, with the header and one more record, fits the largest pooled buffer
+	const runBytes = 2*cdcMaxChunkSize - maxPackedChunkBytes - packRecordHeaderSize - packHeaderSize
+	rh := packRecHdr(v2)
+	var want [packHeaderSize]byte
+	putPackHeaderV(want[:], v2)
+	type run struct {
+		data   []byte
+		start  int64
+		lo, hi int
+		done   chan error
+	}
+	todo := make(chan run, 1)
+	go func() {
+		for r := range todo {
+			var err error
+			for j := r.lo; j < r.hi && err == nil; j++ {
+				e := entries[j]
+				rec := r.data[int64(e.off)-rh-r.start:]
+				if !packRecordHeaderOK(rec, e) {
+					err = fmt.Errorf("segment record %d header differs from what was written", j)
+				} else if sha256.Sum256(rec[rh:rh+int64(e.stored)]) != e.sha {
+					err = fmt.Errorf("segment record %d: chunk %x is corrupt (%w)", j, e.sha, errChunkCorrupt)
+				}
+			}
+			r.done <- err
+		}
+	}()
+	h := sha256.New()
+	var bufs [2]*[]byte
+	done := [2]chan error{make(chan error, 1), make(chan error, 1)}
+	var busy [2]bool
+	wait := func(i int) (err error) {
+		if busy[i] {
+			busy[i] = false
+			err = <-done[i]
+		}
+		return err
+	}
+	defer func() {
+		close(todo)
+		for i := range bufs {
+			wait(i)
+			if bufs[i] != nil {
+				putClassBuf(bufs[i])
+			}
+		}
+	}()
+	start, lo := int64(0), 0
+	for k := 0; lo < len(entries); k++ {
+		end, hi := start, lo
+		if start == 0 {
+			end = packHeaderSize
+		}
+		for hi < len(entries) && (hi == lo || end-start < runBytes) {
+			e := &entries[hi]
+			if e.v2 != v2 || int64(e.off)-rh != end {
+				return nil, fmt.Errorf("segment record %d is not where the previous one ends", hi)
+			}
+			end = int64(e.off) + int64(e.stored)
+			hi++
+		}
+		if end > size || (hi == len(entries) && end != size) {
+			return nil, fmt.Errorf("segment records end at %d, durable size is %d", end, size)
+		}
+		i := k & 1
+		if err := wait(i); err != nil {
+			return nil, err
+		}
+		if bufs[i] == nil || int64(cap(*bufs[i])) < end-start {
+			if bufs[i] != nil {
+				putClassBuf(bufs[i])
+			}
+			bufs[i] = getClassBuf(int(max(end-start, min(size, 2*cdcMaxChunkSize))))
+		}
+		data := (*bufs[i])[:end-start]
+		if _, err := f.ReadAt(data, start); err != nil {
+			return nil, fmt.Errorf("re-reading segment bytes %d-%d: %w", start, end, err)
+		}
+		if start == 0 && !bytes.Equal(data[:packHeaderSize], want[:]) {
+			return nil, errors.New("segment header differs from what was written")
+		}
+		busy[i] = true
+		todo <- run{data, start, lo, hi, done[i]}
+		h.Write(data)
+		start, lo = end, hi
+	}
+	for i := range busy {
+		if err := wait(i); err != nil {
+			return nil, err
+		}
+	}
+	return h, nil
 }
 
 // fillSegmentSummary adds the open segments' durable size to a pack summary.
@@ -15310,8 +15460,7 @@ type segScan struct {
 	size    int64 // file size
 	valid   int64 // end of the valid prefix
 	entries []packEntry
-	h       hash.Hash // SHA-256 over the valid prefix
-	sealed  bool      // the file is a complete, verified pack
+	sealed  bool // the file is a complete, verified pack
 	packID  string
 	badHdr  bool
 	v2      bool // pack format 2 header (seghdr2)
@@ -15354,18 +15503,33 @@ func scanSegmentFile(path string) (segScan, error) {
 		sc.badHdr = true
 		return sc, nil
 	}
-	sc.h = sha256.New()
-	sc.h.Write(hdr[:])
 	sc.valid = packHeaderSize
-	r := newSectionReader(f, packHeaderSize, sc.size-packHeaderSize, 1<<20)
-	payload := make([]byte, min(maxPackedChunkBytes, sc.size)) // a record is never larger than the file
-	seen := map[[32]byte]struct{}{}
 	rh := packRecHdr(sc.v2)
-	var hb [packRecordHeaderSize]byte
-	for {
-		if _, err := io.ReadFull(r, hb[:rh]); err != nil {
-			break
+	// Records are parsed and hashed in place from file reads of up to 512 KiB,
+	// which hold a record header and the largest payload.
+	bp := getClassBuf(int(min(sc.size, 2*cdcMaxChunkSize)))
+	defer putClassBuf(bp)
+	buf := *bp
+	lo, hi, pos := 0, 0, int64(packHeaderSize) // buf[lo:hi] holds the file bytes [sc.valid,pos)
+	fill := func(need int) bool {
+		if hi-lo >= need {
+			return true
 		}
+		if need > len(buf) {
+			return false
+		}
+		hi, lo = copy(buf, buf[lo:hi]), 0
+		for hi < need && pos < sc.size {
+			n, err := f.ReadAt(buf[hi:min(int64(len(buf)), int64(hi)+sc.size-pos)], pos)
+			hi, pos = hi+n, pos+int64(n)
+			if err != nil {
+				break
+			}
+		}
+		return hi-lo >= need
+	}
+	for fill(int(rh)) {
+		hb := buf[lo : lo+int(rh)]
 		e := packEntry{v2: sc.v2}
 		if sc.v2 {
 			e.logical, e.stored, e.codec = getU24(hb[8:11]), getU24(hb[11:14]), hb[14]
@@ -15380,14 +15544,11 @@ func scanSegmentFile(path string) (segScan, error) {
 		if e.codec != packCodecRaw || e.logical != e.stored || e.logical > maxPackedChunkBytes {
 			break
 		}
-		if int64(e.stored) > sc.size-sc.valid-rh {
+		if int64(e.stored) > sc.size-sc.valid-rh || !fill(int(rh)+int(e.stored)) {
 			break
 		}
-		buf := payload[:e.stored]
-		if _, err := io.ReadFull(r, buf); err != nil {
-			break
-		}
-		sum := sha256.Sum256(buf)
+		hb = buf[lo : lo+int(rh)]
+		sum := sha256.Sum256(buf[lo+int(rh) : lo+int(rh)+int(e.stored)])
 		if sc.v2 {
 			e.sha = sum
 		}
@@ -15396,18 +15557,30 @@ func scanSegmentFile(path string) (segScan, error) {
 		}
 		var want [packRecordHeaderSize]byte
 		putPackRecordHeader(want[:], e)
-		if hb != want {
+		if !bytes.Equal(hb, want[:rh]) {
 			break // a reserved byte or (format 2) the digest anchor disagrees
 		}
-		if _, dup := seen[e.sha]; dup {
-			break // a pack index cannot repeat a digest; the writer never emits one
-		}
-		seen[e.sha] = struct{}{}
 		e.off = uint64(sc.valid) + uint64(rh)
-		sc.h.Write(hb[:rh])
-		sc.h.Write(buf)
 		sc.entries = append(sc.entries, e)
 		sc.valid += rh + int64(e.stored)
+		lo += int(rh) + int(e.stored)
+	}
+	// A pack index cannot repeat a digest and the writer never emits one: a
+	// repeated digest ends the valid prefix like any other invalid record.
+	var set packDigestSet
+	set.reset(uint64(len(sc.entries)))
+	for i := range sc.entries {
+		set.add(&sc.entries[i].sha)
+	}
+	if set.hits > 0 {
+		seen := make(map[[32]byte]struct{}, len(sc.entries))
+		for i, e := range sc.entries {
+			if _, dup := seen[e.sha]; dup {
+				sc.entries, sc.valid = sc.entries[:i], int64(e.off)-rh
+				break
+			}
+			seen[e.sha] = struct{}{}
+		}
 	}
 	return sc, nil
 }
@@ -15502,7 +15675,7 @@ func (s *Store) recoverSegments() error {
 				return err
 			}
 		}
-		seg := &segment{seq: seq, id: segID(seq, sc.v2), path: path, f: f, size: sc.valid, entries: sc.entries, h: sc.h, v2: sc.v2}
+		seg := &segment{seq: seq, id: segID(seq, sc.v2), path: path, f: f, size: sc.valid, entries: sc.entries, v2: sc.v2}
 		if err := s.segPublish(seg, seg.entries); err != nil {
 			f.Close()
 			return err
@@ -15670,9 +15843,12 @@ func checkOpenSegment(path string, deep bool) error {
 // in one group commit (commitWith). A body larger than segSinkMaxBytes is an
 // error (the declared size was a lie).
 type segSink struct {
-	s     *Store
-	recs  []segRecord
+	s    *Store
+	recs []segRecord
+	// seen indexes the pending digests once there are more than a few; below
+	// that recs is searched.
 	seen  map[[32]byte]struct{}
+	small [2]segRecord // recs of a one-chunk object and its manifest
 	bytes int
 	// own, when set, is the owned chunker whose views Put receives: they are
 	// kept, not copied, and its buffers go back to the pool once the last
@@ -15681,11 +15857,26 @@ type segSink struct {
 }
 
 func (s *Store) newSegSink() *segSink {
-	return &segSink{s: s, seen: map[[32]byte]struct{}{}}
+	k := &segSink{s: s}
+	k.recs = k.small[:0]
+	return k
+}
+
+func (k *segSink) pending(sum [32]byte) bool {
+	if k.seen != nil {
+		_, ok := k.seen[sum]
+		return ok
+	}
+	for i := range k.recs {
+		if k.recs[i].sum == sum {
+			return true
+		}
+	}
+	return false
 }
 
 func (k *segSink) Put(sum [32]byte, chunk []byte) error {
-	if _, ok := k.seen[sum]; ok {
+	if k.pending(sum) {
 		return nil
 	}
 	k.s.mpin(sum)
@@ -15700,7 +15891,15 @@ func (k *segSink) Put(sum [32]byte, chunk []byte) error {
 	if k.bytes+len(chunk) > segSinkMaxBytes {
 		return fmt.Errorf("request body exceeds its declared size by more than %d bytes", segSinkMaxBytes)
 	}
-	k.seen[sum] = struct{}{}
+	if k.seen == nil && len(k.recs) >= 16 {
+		k.seen = make(map[[32]byte]struct{}, 64)
+		for _, r := range k.recs {
+			k.seen[r.sum] = struct{}{}
+		}
+	}
+	if k.seen != nil {
+		k.seen[sum] = struct{}{}
+	}
 	if k.own == nil {
 		chunk = append([]byte(nil), chunk...)
 	}
@@ -102834,7 +103033,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "e89711e6d8d7c71b1b4cfaa1b89c7ca2daacd280664665e15400b5265ea9e243"
+const rgProducerSource = "d8e5e73fe2724f0a3a30d20c447e55d4e139bc47daaa411bfa71980f29c970ee"
 
 // END rgProducerSource
 

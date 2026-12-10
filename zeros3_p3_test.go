@@ -1112,18 +1112,23 @@ func TestP3_SharedOpenerFindsSegmentDuringSeal(t *testing.T) {
 			if writer.segs.active == nil {
 				t.Fatal("the acknowledged object was not written to a segment")
 			}
+			// It reports with Errorf and returns: called from the seal's hook, a
+			// Fatal would unwind through pause with the writers still paused and
+			// hang the cleanup's Close instead of failing (D61-T).
 			openAndCheck := func() {
 				reader, err := OpenStoreShared(root)
 				if err != nil {
-					t.Fatal(err)
+					t.Error(err)
+					return
 				}
 				defer reader.Close()
 				_, got, err := reader.GetObject("b", "key")
 				if err != nil || !bytes.Equal(got, body) {
-					t.Fatalf("read during seal: got %d bytes, err %v", len(got), err)
+					t.Errorf("read during seal: got %d bytes, err %v", len(got), err)
+					return
 				}
 				if _, err := reader.computeStats(statsScope{}); err != nil {
-					t.Fatal(err)
+					t.Error(err)
 				}
 			}
 			fired := false
