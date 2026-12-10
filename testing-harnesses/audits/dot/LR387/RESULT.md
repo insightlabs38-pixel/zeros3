@@ -1,0 +1,7 @@
+# LR387: avoid repeated Parquet metadata conversion before changing formats
+- [Faghih et al., FORMATS 2026](https://zenodo.org/records/21110866), full five-page paper checked against its published digest: isolate metadata decoding from page work. Their FlatBuffers page index chooses a larger encoding for faster selective lookup. ZeroS3 already has ordered verified recipe offsets; we can remove redundant local conversion without a new serialization.
+- [Oasis, PVLDB](https://www.vldb.org/pvldb/vol20/p941-dann.pdf), §§5–6 separates metadata handling and page execution. Its FPGA/RDMA analytics do not price a local exact archive range.
+- [Apache DataFusion's metadata and indexing implementation](https://datafusion.apache.org/blog/2025/08/15/external-parquet-indexes/), cached-reader sections: parsing immutable metadata once can avoid repeat conversion. Reuse the typed view already validated **within the same request**, not as a new cross-request cache.
+- [Zhang et al., FAST 2026](https://www.usenix.org/conference/fast26/presentation/zhang-kai) motivates accounting metadata and payload work independently, not transferring a monitoring-data layout to Parquet.
+
+[MA857](../MA857/RESULT.md) held mixed narrow timing. [MA858](../MA858/RESULT.md) then confirmed lower CPU and allocation on two wide valid native holdouts without changing the existing limit for an oversized synchronous Zstd shape. These are archive-byte results, not analytical pruning speed. Whole replay and leaf expansion are separate measurements.
