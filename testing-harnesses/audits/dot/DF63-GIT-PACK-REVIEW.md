@@ -5,3 +5,5 @@
 - Exact DF63 source stamp included. Recompute the one stamp and verify per-kind producer fingerprints when composing with [the independent Zstd portfolio](DF63-ZSTD-READ-REVIEW.md). Audit branch only.
 
 - [MA832](MA832/RESULT.md) found a second, OFS-specific memory improvement after inflater reuse. [MA833](MA833/RESULT.md) includes the qualified bounded patch; no REF-general or additive lifetime claims.
+
+- [MA834 native build proof](MA834/RESULT.md): OFS construction uses 20–24% less CPU and 54–55% fewer allocated bytes, with exact output and rep IDs. REF remains near parity.
