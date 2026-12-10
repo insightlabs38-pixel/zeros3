@@ -1,0 +1,3 @@
+# MA1151: pressure-test the varied trailer holdouts
+
+Replace only the two external SstFileWriter wide tables from MA1148 with the exact nonuniform DB-flush plain and Snappy SSTs from MA1149. Keep the same Parquet, small native SST, Concat roots, cache policy, pricing and read schedule. Pair stock vs compact in the same build across 2.5–4 MiB (including new 2.5/2.75 MiB controls). Gate on exact signed replay, visible per-role cache hits, encoded checksum identity and deep verification. Measure whether the half-width trailer savings affect admission or merely reduce the charge of an already-resident working set. Do not generalize the prior uniform fixture's 62% transient-allocation win.
