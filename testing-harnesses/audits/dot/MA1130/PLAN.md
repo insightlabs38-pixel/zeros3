@@ -1,0 +1,3 @@
+# MA1130 clean scoped root charge, queued qualification
+
+Candidate standalone patch against bare closed DF67/68, separate from the complex mixed stack. One already-validated descriptor, 128–1,024 owned references, matching cumulative offset count, and at least 4 KiB wire root; every out-of-family root has stock charging. Check LR423 parsed-heap margin across admitted counts, MA1129 under real pressure with race, then native signed/no-fallback/deep Verify plus strict producer identity and zero-fuzz reconstruction. No further throughput claim from this separate patch. No branch other than audit/dot is written.

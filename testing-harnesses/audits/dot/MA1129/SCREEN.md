@@ -1,0 +1,5 @@
+# MA1129 ordinary receipt: recovered warm roots, race pending
+
+Same DF67/68 engine pin, synthetic auxiliary route, structured corpus, 4 MiB FIFO cap, exact signed outputs and four rotations. Compare the already enabled typed-plus-wrapper stack with and without scoped charging for the large single-descriptor root. At 12 roots, warm root hits were 0→24/36; at 16 roots, 0→32/48. In both groups typed hits rose 18→24/27 per family and ordinary allocated bytes fell by 24–26% relative to the already enabled stack. Eight-root allocation and hit counts were essentially unchanged. At 16 roots, median incremental post-GC process heap was 8.070→8.103 MB under that protocol; this is not RSS and does not isolate cache-only memory. CPU has noisy controls and is not promoted.
+
+Do not rerun this successful ordinary phase after interruption. Race is pending. LR423 tests conservative margin across the bounded eligible counts; MA1130 is the standalone clean validation only after these prerequisites. Stage code is not a default or production integration.
