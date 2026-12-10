@@ -1,0 +1,32 @@
+=== RUN   TestMA1098SignedSharedCache
+    ma1098_test.go:135: mix=false r=0 m=0 budget=4194304 typed=0 charge=0 total=648620 hit=0 miss=0 no_read_cache=0 per_entry_reject=0 cpu=67675000 wall=55750917 alloc=66965360
+    ma1098_test.go:135: mix=true r=0 m=0 budget=4194304 typed=0 charge=0 total=1378612 hit=0 miss=0 no_read_cache=0 per_entry_reject=0 cpu=47040000 wall=39348712 alloc=48990040
+    ma1098_test.go:135: mix=false r=0 m=1 budget=4194304 typed=0 charge=0 total=648620 hit=0 miss=32 no_read_cache=0 per_entry_reject=32 cpu=66039000 wall=54818555 alloc=66428280
+    ma1098_test.go:135: mix=true r=0 m=1 budget=4194304 typed=2 charge=112488 total=1491100 hit=14 miss=18 no_read_cache=0 per_entry_reject=16 cpu=48433000 wall=41545634 alloc=48111504
+    ma1098_test.go:135: mix=false r=0 m=2 budget=4194304 typed=1 charge=755232 total=1403852 hit=31 miss=1 no_read_cache=0 per_entry_reject=0 cpu=19796000 wall=16243591 alloc=19411872
+    ma1098_test.go:135: mix=true r=0 m=2 budget=4194304 typed=4 charge=1580936 total=2959548 hit=28 miss=4 no_read_cache=0 per_entry_reject=0 cpu=28417000 wall=23726797 alloc=26765968
+    ma1098_test.go:135: mix=false r=0 m=0 budget=4194304 typed=0 charge=0 total=648620 hit=0 miss=0 no_read_cache=0 per_entry_reject=0 cpu=78025000 wall=63036922 alloc=66286432
+    ma1098_test.go:135: mix=true r=0 m=0 budget=4194304 typed=0 charge=0 total=1378612 hit=0 miss=0 no_read_cache=0 per_entry_reject=0 cpu=47951000 wall=41182592 alloc=49681464
+    ma1098_test.go:135: mix=false r=1 m=2 budget=4194304 typed=1 charge=755232 total=1403852 hit=31 miss=1 no_read_cache=0 per_entry_reject=0 cpu=21662000 wall=17247082 alloc=19506744
+    ma1098_test.go:135: mix=true r=1 m=2 budget=4194304 typed=4 charge=1580936 total=2959548 hit=28 miss=4 no_read_cache=0 per_entry_reject=0 cpu=29041000 wall=23666370 alloc=27741912
+    ma1098_test.go:135: mix=false r=1 m=0 budget=4194304 typed=0 charge=0 total=648620 hit=0 miss=0 no_read_cache=0 per_entry_reject=0 cpu=77962000 wall=67455124 alloc=66726032
+    ma1098_test.go:135: mix=true r=1 m=0 budget=4194304 typed=0 charge=0 total=1378612 hit=0 miss=0 no_read_cache=0 per_entry_reject=0 cpu=777619000 wall=624483956 alloc=49949048
+    ma1098_test.go:135: mix=false r=1 m=0 budget=4194304 typed=0 charge=0 total=648620 hit=0 miss=0 no_read_cache=0 per_entry_reject=0 cpu=83814000 wall=66707959 alloc=67226960
+    ma1098_test.go:135: mix=true r=1 m=0 budget=4194304 typed=0 charge=0 total=1378612 hit=0 miss=0 no_read_cache=0 per_entry_reject=0 cpu=53099000 wall=46904683 alloc=49470328
+    ma1098_test.go:135: mix=false r=1 m=1 budget=4194304 typed=0 charge=0 total=648620 hit=0 miss=32 no_read_cache=0 per_entry_reject=32 cpu=76424000 wall=63737665 alloc=66902712
+    ma1098_test.go:135: mix=true r=1 m=1 budget=4194304 typed=2 charge=112488 total=1491100 hit=14 miss=18 no_read_cache=0 per_entry_reject=16 cpu=48380000 wall=40742734 alloc=48682720
+    ma1098_test.go:135: mix=false r=2 m=0 budget=4194304 typed=0 charge=0 total=648620 hit=0 miss=0 no_read_cache=0 per_entry_reject=0 cpu=87694000 wall=76939340 alloc=67027272
+    ma1098_test.go:135: mix=true r=2 m=0 budget=4194304 typed=0 charge=0 total=1378612 hit=0 miss=0 no_read_cache=0 per_entry_reject=0 cpu=50745000 wall=42629859 alloc=49466088
+    ma1098_test.go:135: mix=false r=2 m=2 budget=4194304 typed=1 charge=755232 total=1403852 hit=31 miss=1 no_read_cache=0 per_entry_reject=0 cpu=19252000 wall=15564466 alloc=18892376
+    ma1098_test.go:135: mix=true r=2 m=2 budget=4194304 typed=4 charge=1580936 total=2959548 hit=28 miss=4 no_read_cache=0 per_entry_reject=0 cpu=35410000 wall=27281254 alloc=27568576
+    ma1098_test.go:135: mix=false r=2 m=1 budget=4194304 typed=0 charge=0 total=648620 hit=0 miss=32 no_read_cache=0 per_entry_reject=32 cpu=71737000 wall=57285642 alloc=66147280
+    ma1098_test.go:135: mix=true r=2 m=1 budget=4194304 typed=2 charge=112488 total=1491100 hit=14 miss=18 no_read_cache=0 per_entry_reject=16 cpu=43916000 wall=37064049 alloc=47873080
+    ma1098_test.go:135: mix=false r=2 m=0 budget=4194304 typed=0 charge=0 total=648620 hit=0 miss=0 no_read_cache=0 per_entry_reject=0 cpu=63968000 wall=52415694 alloc=66694688
+    ma1098_test.go:135: mix=true r=2 m=0 budget=4194304 typed=0 charge=0 total=1378612 hit=0 miss=0 no_read_cache=0 per_entry_reject=0 cpu=42484000 wall=35398213 alloc=50626624
+--- PASS: TestMA1098SignedSharedCache (2.58s)
+=== RUN   TestMA1098Sidecars
+--- PASS: TestMA1098Sidecars (0.00s)
+=== RUN   TestMA1098CompactHardWindow
+--- PASS: TestMA1098CompactHardWindow (0.23s)
+PASS
+ok  	zeros3	2.826s

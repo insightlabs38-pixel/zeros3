@@ -5,6 +5,7 @@ import (
  "crypto/sha256"
  "fmt"
  "os"
+ "reflect"
  "runtime"
  "sync/atomic"
  "syscall"
@@ -94,4 +95,42 @@ func TestMA1098SignedSharedCache(t *testing.T){
  // Deep Verify must bypass the optional serving cache as before.
  before:=ma1098Hits.Load();l.verifyOK("MA1096 typed serving");if ma1098Hits.Load()!=before{t.Fatal("Verify borrowed a serving cache entry")}
  l.close()
+}
+
+func TestMA1098Sidecars(t *testing.T){
+ r:=&repPQRecipe{Segs:[]repPQSeg{
+  {Kind:repPQSegFrame,Frame:[]byte("PAR1"),Total:4,DictSeg:-1},
+  {Kind:repPQSegFrameComp,Member:6,Len:73,Off:4,Total:73,DictSeg:-1},
+  {Kind:repPQSegOpaque,Member:1,Hdr:[]byte{7,8,9},Page:&repPQPage{Comp:5},Off:77,Total:8,DictSeg:-1},
+  {Kind:repPQSegData,Off:85,Total:40,Page:&repPQPage{Type:repPQPageDataV2,Comp:13},Hdr:[]byte{7,11},Member:3,Col:2,Comp:repPQCompLZ4Rec,CompMember:8,DictExplicit:true,Present:13,Stream:true,VPos:76,LPos:118,DictSeg:2,
+   Lay:repPQlayout{LvlExpl:true,LvlHdrs:[]uint64{3,6,5},LvlPad:[]uint32{1,3,4},ValExpl:true,ValBW:8,ValHdrs:[]uint64{3,5},ValPad:[]uint32{27},Delta:[]byte{4,2,9}},
+  },
+  {Kind:repPQSegDict,Off:125,Total:28,Page:&repPQPage{Type:repPQPageDict,Comp:13},Col:2,Comp:repPQCompNone,CompMember:9,Present:15,VPos:78,LPos:119,DictSeg:-1,Lay:repPQlayout{ValWidth:true,ValBW:29}},
+ }}
+ c,e:=ma1098View(r);mustOK(t,e)
+ if c.ma1098Count()!=len(r.Segs){t.Fatal("row count")}
+ for i,v:=range r.Segs{
+  g:=c.ma1098At(i)
+  if !reflect.DeepEqual(v,*g)||c.ma1098Off(i)!=v.Off||c.ma1098End(i)!=v.Off+v.Total{t.Fatal("segment roundtrip differs",i)}
+ }
+}
+func TestMA1098CompactHardWindow(t *testing.T){
+ t.Setenv("ZEROS3_PQ_WORKERS","4")
+ p:="../../ma1095/fixture/v2-brotli.parquet"
+ b,e:=os.ReadFile(p);mustOK(t,e)
+ l:=newAuthLab(t);l.s.rep.hardCodecs.Store(true);l.put("combo.parquet",b)
+ root,_,e:=l.s.repConstructAt(l.man("combo.parquet"),nil,nil,0,true);mustOK(t,e)
+ src:=l.s.newRepSource(root.Descs,nil)
+ c,e:=(&repEnv{Src:src,Limits:repProdLimits}).open(root.Rep);mustOK(t,e)
+ if c.Rep.Kind!=repKindParquet{t.Fatal("not native Parquet")}
+ _,r,e:=repSCparseParquetRecipe(c);mustOK(t,e)
+ compact,e:=ma1098View(r);mustOK(t,e)
+ if len(compact.Segs)!=0{t.Fatal("typed originals retained")}
+ for _,q:=range [][2]int64{{0,int64(len(b))},{77,4096},{int64(len(b))/3,32768}}{
+  var a,z bytes.Buffer
+  aStat,e:=repPQdecodeRange(&a,r,c.structuredGet,q[0],q[1],repStructuredParquetLimits());mustOK(t,e)
+  zStat,e:=repPQdecodeRange(&z,compact,c.structuredGet,q[0],q[1],repStructuredParquetLimits());mustOK(t,e)
+  if aStat!=zStat||!bytes.Equal(a.Bytes(),z.Bytes())||!bytes.Equal(z.Bytes(),b[q[0]:q[0]+q[1]]){t.Fatal("parallel range differs",q)}
+ }
+ src.close();l.close()
 }

@@ -13,9 +13,9 @@ cp ma1098/receipt_test.go ma1098/src/ma1098_test.go
 cp ma1098/{charge_test,compact_test}.go ma1098/src/
 python3 ma1098/generate.py
 gofmt -w ma1098/src/{zeros3,ma1098_test,charge_test,compact_test}.go
-sha256sum ma863/data/{wide_plain,wide_snappy,pa_rg500}.parquet ma1089/fixtures/wide-v2-snappy.parquet >ma1098/raw/input-pins.txt
+sha256sum ma863/data/{wide_plain,wide_snappy,pa_rg500}.parquet ma1089/fixtures/wide-v2-snappy.parquet ma1095/fixture/v2-brotli.parquet >ma1098/raw/input-pins.txt
 . ./resume-native-test/run_phase.sh
 export AUDIT_INPUT_KEY="$(go version);$GOMAXPROCS;$GOGC;$GOMEMLIMIT;$GOFLAGS;$(sha256sum ma1098/src/*.go ma1098/raw/input-pins.txt)"
 cd ma1098/src
-run_phase focused ../raw/focused.log go test -short -v -run '^TestMA1098SignedSharedCache$' -count=1 -timeout=190s
-run_phase race ../raw/race.log go test -race -short -v -run '^TestMA1098SignedSharedCache$' -count=1 -timeout=205s
+run_phase focused ../raw/focused.log go test -short -v -run '^TestMA1098(SignedSharedCache|Sidecars|CompactHardWindow)$' -count=1 -timeout=190s
+run_phase race ../raw/race.log go test -race -short -v -run '^TestMA1098(SignedSharedCache|Sidecars|CompactHardWindow)$' -count=1 -timeout=205s
