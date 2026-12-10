@@ -59,7 +59,7 @@ func TestMA881NativeSSTFramingWithoutKeyCopies(t *testing.T) {
 						t.Fatal("recipe identity changed")
 					}
 					table, digest := ma881Keyless.Load()-ot, ma881Sharedless.Load()-od
-					if (table>0)!=(arm&1!=0) || (digest>0)!=(arm&2!=0) || (arm==3 && table!=digest) {
+					if (table > 0) != (arm&1 != 0) || (digest > 0) != (arm&2 != 0) || (arm == 3 && table != digest) {
 						t.Fatal("wrong optimization route")
 					}
 					src := l.s.newRepSource(root.Descs, nil)
