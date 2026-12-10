@@ -1,0 +1,12 @@
+=== RUN   TestMA1093SignedPacked
+    ma1093_test.go:43: fixture=ma1089/fixtures/wide-v2-snappy.parquet stored=2322105 root=aaf7c94d21432e24ed7ea5f99ec99a257f015ee95d5a14eb9eb454098847ef63
+    ma1093_test.go:43: fixture=ma1089/fixtures/wide-v1-none.parquet stored=3402062 root=c17be7bac39af436c68470cbb4d81821a36210bd6f93083ffb14286845857be1
+    ma1093_test.go:43: fixture=ma1080/fixtures/datapage_v2.snappy.parquet stored=1165 root=dca6e68bebb1686e087a5fc23ec7ba99b286fc3c5f6ba395b1183a2e48e9088f
+--- PASS: TestMA1093SignedPacked (11.61s)
+=== RUN   TestMA1093V2Frames
+    ma1093_test.go:92: V2 file=ma1080/fixtures/datapage_v2.snappy.parquet exact-pages=5
+    ma1093_test.go:92: V2 file=ma1080/fixtures/page_v2_empty_compressed.parquet exact-pages=1
+    ma1093_test.go:92: V2 file=ma1089/fixtures/wide-v2-snappy.parquet exact-pages=108
+--- PASS: TestMA1093V2Frames (0.11s)
+PASS
+ok  	zeros3	12.748s

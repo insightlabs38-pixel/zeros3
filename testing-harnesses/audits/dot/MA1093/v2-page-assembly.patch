@@ -1,0 +1,18 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -134466,7 +134466,14 @@
+ 		if err != nil {
+ 			return nil, err
+ 		}
+-		payload = append(append(make([]byte, 0, len(levels)+len(v)), levels...), v...)
++		n := len(levels) + len(v)
++		if int64(n) != int64(pg.Comp) {
++			return nil, repPQrecipeErr("page payload is %d bytes, its header says %d", n, pg.Comp)
++		}
++		out := make([]byte, 0, len(s.Hdr)+n)
++		out = append(out, s.Hdr...)
++		out = append(out, levels...)
++		return append(out, v...), nil
+ 	} else {
+ 		body := values
+ 		if len(levels) > 0 {
