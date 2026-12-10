@@ -12,7 +12,12 @@ trap 'rm -rf "$work"' EXIT
 # copy only what the root suite reads: the package, testdata and the harness fixtures
 tar -C "$ENG" --exclude=./.git --exclude=./testing-harnesses/audits --exclude='./testing-harnesses/deep-frontier/*/raw' -cf - . | tar -C "$work" -xf - ||
 	{ echo -e "$name\tCOPY_FAILED" > "$out/result.tsv"; exit 1; }
-git -C "$work" init -q 2>/dev/null; git -C "$work" add -A >/dev/null 2>&1
+git -C "$work" init -q 2>/dev/null
+# amendment 5: the copy sees the engine's history through an alternates file, as the root lane does in a real
+# checkout; tests that build historical binaries (git show <commit>:<file>) otherwise skip, and a strict run
+# counts that skip as a failure in every suite (an environment artifact, not a detection)
+echo "$(git -C "$ENG" rev-parse --path-format=absolute --git-common-dir)/objects" > "$work/.git/objects/info/alternates"
+git -C "$work" add -A >/dev/null 2>&1
 git -C "$work" -c user.name=f26 -c user.email=f26@invalid -c commit.gpgsign=false commit -qm pin >/dev/null 2>&1
 if ! patch -s -p1 -d "$work" < "$diff" >"$out/apply.txt" 2>&1; then
 	echo -e "$name\tAPPLY_FAILED" > "$out/result.tsv"; exit 0

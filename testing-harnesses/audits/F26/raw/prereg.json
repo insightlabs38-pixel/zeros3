@@ -62,5 +62,11 @@
   "rule": "a C1 or complement run that has passed CAP=2700 s of wall and has already recorded a FAIL or TIMEOUT line is interrupted (SIGTERM, t1run writes its evidence). The detection stands: a strict incumbent run is a superset and fails on the same test. Tests the interruption canceled or never started are not counted as detections. Cost for such a run is a lower bound and marked capped=1 in result.tsv; the incumbent's cost on that mutant would also be dominated by the same 30 min timeouts",
   "unchanged": "selection logic, covmap, generator, mutants, test timeout (30m), strict gate, claim rule. A run with no failure is never interrupted",
   "dev_F24M3": "interrupted by hand at the time of this commit for the same reason (dev only, not part of any claim)"
+ },
+ "amendment_5": {
+  "registered": "in the commit that adds this entry, AFTER holdout H01 finished and while H02 ran; disclosed as such",
+  "found_on": "TestP4_PreP4BinaryUnderstandsDeferredStore failed in dev F24M4, F24M5 and holdout H01. It skips when git cannot show the pre-P4 source; the disposable copy (git init, one commit) had no history, and the strict gate counts an unexpected skip as a failure. F24M5's only 'detection' was this skip, so its verdict was an environment artifact",
+  "change": "eval-mutant.sh gives the copy the engine's object store through .git/objects/info/alternates, so tests that build historical binaries (git show <commit>:<file>) run as they do in the root lane's real checkout. No change to selection logic, covmap, generator, mutants, gate, timeout or claim rule",
+  "effect_on_claim": "the fix can only remove failures caused by the copy lacking history, and it applies to C1 and the incumbent alike. The holdout is rerun from H01 under the fixed harness; the first H01 row (BOTH, TestFB08NativeWireSelection real, P4 skip spurious) is kept in raw/holdout/v1-H01.tsv. Dev F24M4 and F24M5 are rerun"
  }
 }
