@@ -1,0 +1,245 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -20680,15 +20680,16 @@
+ 
+ // nsGen is one generation file shared by its object and history tables.
+ type nsGen struct {
+-	f       *os.File
+-	id      uint64
+-	refs    atomic.Int64
+-	cache   *nsPageCache
+-	strs    []string
+-	meta    nsMeta
+-	reads   atomic.Int64 // pages read on demand (the open check is not counted)
+-	hashSt  []byte
+-	private bool
++	verifiedHistoryVersions uint64 // zero if unknown or empty
++	f                       *os.File
++	id                      uint64
++	refs                    atomic.Int64
++	cache                   *nsPageCache
++	strs                    []string
++	meta                    nsMeta
++	reads                   atomic.Int64 // pages read on demand (the open check is not counted)
++	hashSt                  []byte
++	private                 bool
+ }
+ 
+ var nsGenIDs atomic.Uint64
+@@ -20810,12 +20811,14 @@
+ 	var wg sync.WaitGroup
+ 	workers := min(runtime.GOMAXPROCS(0), 8)
+ 	errs := make([]error, workers)
+-	rows := make([][2]int, workers)            // object and history rows seen
++	rows := make([][2]int, workers) // object and history rows seen
++	versions := make([]uint64, workers)
+ 	buckets := make([]map[string]int, workers) // object rows per bucket
+ 	for w := range errs {
+ 		buckets[w] = map[string]int{}
+ 		wg.Go(func() {
+ 			var buf, scratch []byte
++			var versionCount uint64
+ 			for j := range jobs {
+ 				if bad.Load() {
+ 					continue
+@@ -20823,7 +20826,7 @@
+ 				var err error
+ 				var n int
+ 				if buf, err = j.t.readPage(j.i, buf); err == nil {
+-					n, err = nsCheckRows(buf, j.t.hist, g.strs, &scratch, buckets[w])
++					n, err = nsCheckRowsCounted(buf, j.t.hist, g.strs, &scratch, buckets[w], &versionCount)
+ 				}
+ 				if err != nil {
+ 					errs[w] = err
+@@ -20831,6 +20834,7 @@
+ 				}
+ 				rows[w][btoi(j.t.hist)] += n
+ 			}
++			versions[w] = versionCount
+ 		})
+ 	}
+ 	wg.Wait()
+@@ -20857,6 +20861,13 @@
+ 	if len(count) != 0 {
+ 		return errors.New("namespace generation: rows for an unknown bucket")
+ 	}
++	// Count belongs to this immutable generation, and is usable only after
++	// every page and payload passed the existing validation path.
++	var totalVersions uint64
++	for _, n := range versions {
++		totalVersions += n
++	}
++	g.verifiedHistoryVersions = totalVersions
+ 	return nil
+ }
+ 
+@@ -20870,6 +20881,10 @@
+ // nsCheckRows validates every payload of a structurally valid page and returns
+ // its row count; object rows are counted per bucket.
+ func nsCheckRows(b []byte, hist bool, strs []string, scratch *[]byte, buckets map[string]int) (int, error) {
++	return nsCheckRowsCounted(b, hist, strs, scratch, buckets, nil)
++}
++
++func nsCheckRowsCounted(b []byte, hist bool, strs []string, scratch *[]byte, buckets map[string]int, counted *uint64) (int, error) {
+ 	p, _ := nsParsePage(b)
+ 	var key, payload []byte
+ 	var err error
+@@ -20879,7 +20894,11 @@
+ 			return n, err
+ 		}
+ 		if hist {
+-			*scratch, err = historyRoots(payload, *scratch, strs, func([]byte, [32]byte) {})
++			if counted == nil {
++				*scratch, err = historyRoots(payload, *scratch, strs, func([]byte, [32]byte) {})
++			} else {
++				*scratch, err = historyRoots(payload, *scratch, strs, func([]byte, [32]byte) { *counted = *counted + 1 })
++			}
+ 		} else {
+ 			*scratch, _, err = objectRoot(payload, (*scratch)[:0], strs)
+ 			buckets[string(key[:bytes.IndexByte(key, 0)])]++
+@@ -21574,6 +21593,12 @@
+ // historyRoots calls fn with the manifest UUID and digest of every version of
+ // a history row, validating the row as decodeHistory would.
+ func historyRoots(payload []byte, scratch []byte, strs []string, fn func(uuid []byte, sha [32]byte)) ([]byte, error) {
++	return historyRootFields(payload, scratch, strs, func(uuid []byte, sha [32]byte, _ []byte, _ byte) { fn(uuid, sha) })
++}
++
++// historyRootFields checks archive framing, lending identity bytes only during fn.
++// form is 0 for the manifest ID, 1 for a raw UUID, or 2 for inline version text.
++func historyRootFields(payload []byte, scratch []byte, strs []string, fn func(uuid []byte, sha [32]byte, version []byte, form byte)) ([]byte, error) {
+ 	r := nsReader{b: payload, strs: strs}
+ 	n := r.uv()
+ 	if r.err != nil || n == 0 || n > uint64(len(payload)) {
+@@ -21603,17 +21628,21 @@
+ 			r.fail()
+ 		}
+ 		scratch = r.identityUUID(flags, scratch[:0])
++		var version []byte
++		form := byte(0)
+ 		if flags&nsFlagVersionID != 0 {
+ 			if flags&nsFlagIDUUID != 0 {
+-				r.take(16)
++				version = r.take(16)
++				form = 1
+ 			} else {
+-				r.lenBytes()
++				version = r.lenBytes()
++				form = 2
+ 			}
+ 		}
+ 		if r.err != nil {
+ 			return scratch, r.err
+ 		}
+-		fn(scratch, sha)
++		fn(scratch, sha, version, form)
+ 	}
+ 	if len(r.b) != 0 {
+ 		return scratch, errNSCorrupt
+@@ -34580,6 +34609,76 @@
+ 	jEnd  int64 // the journal is validated up to here: later frames may be in flight
+ }
+ 
++type historyReachRef struct {
++	id, version string
++	sum         [32]byte
++}
++
++func projectHistoryRefs(payload []byte, dict []string, out []historyReachRef) ([]historyReachRef, error) {
++	var work, versionText [36]byte
++	_, e := historyRootFields(payload, work[:0], dict, func(uuid []byte, sha [32]byte, raw []byte, form byte) {
++		id := string(uuid)
++		version := id
++		switch form {
++		case 1:
++			version = string(nsAppendUUID(versionText[:0], raw))
++		case 2:
++			version = string(raw)
++		}
++		out = append(out, historyReachRef{id: id, version: version, sum: sha})
++	})
++	if e != nil {
++		return nil, e
++	}
++	return out, nil
++}
++
++// appendVerifiedCheckpointHistory projects only a whole view of a fully
++// verified generation with no competing history rows. The caller still owns
++// the generation reference. It falls back to the authoritative decoder for
++// any row the projection cannot read.
++func (s *Store) appendVerifiedCheckpointHistory(v *nsView[[]*historyVersionEntry], steps []reachStep) ([]reachStep, bool, error) {
++	t := v.base.t
++	if t == nil || len(v.layers) != 1 || v.layers[0].valid() {
++		return steps, false, nil
++	}
++	n := t.g.verifiedHistoryVersions
++	if n == 0 || n > uint64(^uint(0)>>1)-uint64(len(steps)) {
++		return steps, false, nil
++	}
++	before := len(steps)
++	steps = slices.Grow(steps, int(n))
++	var tmp [8]historyReachRef
++	buf := tmp[:0]
++	for v.next() {
++		if v.from >= 0 {
++			return nil, true, s.nsFailed(errNSCorrupt)
++		}
++		var e error
++		buf, e = projectHistoryRefs(v.payload, t.g.strs, buf[:0])
++		if e != nil {
++			full, err := t.g.decodeHistory(v.payload)
++			if err != nil {
++				return nil, true, s.nsFailed(err)
++			}
++			for _, x := range full {
++				buf = append(buf, historyReachRef{id: x.manifestUUID, version: x.versionID, sum: x.manifestSHA256})
++			}
++		}
++		bucket, key, _ := strings.Cut(string(v.key), "\x00")
++		for _, r := range buf {
++			steps = append(steps, reachStep{kind: stepManifest, scope: scopeHistory, bucket: bucket, key: key, key2: r.version, uuid: r.id, sha: r.sum})
++		}
++	}
++	if v.err != nil {
++		return nil, true, s.nsFailed(v.err)
++	}
++	if uint64(len(steps)-before) != n {
++		return nil, true, s.nsFailed(errNSCorrupt)
++	}
++	return steps, true, nil
++}
++
+ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
+ 	deep, obs := o.deep, o.obs
+ 	res := reachabilityResult{
+@@ -34684,7 +34783,20 @@
+ 		}
+ 	}
+ 	var histObjs []historyNamespaceObject
+-	if o.mark != nil {
++	projected := false
++	if obs == nil && o.mark == nil {
++		s.mu.Lock()
++		v, release, e := s.nsHistoryView("")
++		s.mu.Unlock()
++		if e != nil {
++			return reachabilityResult{}, e
++		}
++		steps, projected, err = s.appendVerifiedCheckpointHistory(v, steps)
++		if err == nil && !projected {
++			histObjs, err = s.collectHistory(v)
++		}
++		release()
++	} else if o.mark != nil {
+ 		histObjs, err = s.collectHistory(o.mark.ep.hist)
+ 	} else {
+ 		histObjs, err = s.snapshotHistory()
+@@ -102764,7 +102876,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "192a46162d463922c662d70d79de34c050596492fac2de13b4be39d643d7feb1"
++const rgProducerSource = "4c44c9a03a1627a1bdc2cab841b8fee91cbed1a37007f5e74c9b76b032f4b88f"
+ 
+ // END rgProducerSource
+ 
