@@ -1,0 +1,3 @@
+# MA1131: does the old FIFO finding survive real republishing?
+
+MA29 already proved stale FIFO keys can evict a newer incarnation in a stock synthetic cache and preserved the bounded generation patch. Do not re-run that old synthetic experiment. On pinned DF67/68 compare the exact old functional patch at zero fuzz versus stock with genuine persisted manifest roots, atomic republishing of the same manifest (checked signature change), signed native access, and exact bodies. Do not include MA1130 pricing: keep the cap/FIFO causal question separate. Check the live oldest versus current incarnation and verify scratch data, then race the candidate. No correctness/data-loss claim from an eviction-order finding.

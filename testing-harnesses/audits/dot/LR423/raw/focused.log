@@ -1,0 +1,44 @@
+=== RUN   TestLR423SingleDescriptorMargin
+=== RUN   TestLR423SingleDescriptorMargin/d1x127
+    lr423_test.go:79: wire=4464 stock=27296 proposed=27296 roots=640 live_per=6494.6 scan_per=560.0 alloc_per=6504.0
+    lr423_test.go:79: wire=4464 stock=27296 proposed=27296 roots=640 live_per=6480.0 scan_per=557.8 alloc_per=6504.1
+    lr423_test.go:79: wire=4464 stock=27296 proposed=27296 roots=640 live_per=6480.0 scan_per=561.7 alloc_per=6504.0
+=== RUN   TestLR423SingleDescriptorMargin/d1x128
+    lr423_test.go:79: wire=4499 stock=27506 proposed=8800 roots=640 live_per=6608.0 scan_per=559.8 alloc_per=6624.0
+    lr423_test.go:79: wire=4499 stock=27506 proposed=8800 roots=640 live_per=6608.0 scan_per=561.1 alloc_per=6624.0
+    lr423_test.go:79: wire=4499 stock=27506 proposed=8800 roots=640 live_per=6608.2 scan_per=560.4 alloc_per=6624.2
+=== RUN   TestLR423SingleDescriptorMargin/d1x256
+    lr423_test.go:79: wire=8851 stock=53618 proposed=15480 roots=640 live_per=12368.0 scan_per=559.2 alloc_per=12384.0
+    lr423_test.go:79: wire=8851 stock=53618 proposed=15480 roots=640 live_per=12368.0 scan_per=559.2 alloc_per=12384.0
+    lr423_test.go:79: wire=8851 stock=53618 proposed=15480 roots=640 live_per=12368.5 scan_per=559.7 alloc_per=12384.5
+=== RUN   TestLR423SingleDescriptorMargin/d1x512
+    lr423_test.go:79: wire=17557 stock=105854 proposed=29560 roots=640 live_per=23888.2 scan_per=559.7 alloc_per=23904.2
+    lr423_test.go:79: wire=17557 stock=105854 proposed=29560 roots=640 live_per=23888.0 scan_per=561.9 alloc_per=23904.0
+    lr423_test.go:79: wire=17557 stock=105854 proposed=29560 roots=640 live_per=23888.3 scan_per=560.5 alloc_per=23904.3
+=== RUN   TestLR423SingleDescriptorMargin/d1x513
+    lr423_test.go:79: wire=17591 stock=106058 proposed=106058 roots=640 live_per=24528.0 scan_per=560.0 alloc_per=24544.0
+    lr423_test.go:79: wire=17591 stock=106058 proposed=106058 roots=640 live_per=24528.0 scan_per=559.1 alloc_per=24544.0
+    lr423_test.go:79: wire=17591 stock=106058 proposed=106058 roots=640 live_per=24528.0 scan_per=561.2 alloc_per=24544.0
+=== RUN   TestLR423SingleDescriptorMargin/d1x1024
+    lr423_test.go:79: wire=34965 stock=210302 proposed=210302 roots=640 live_per=51024.0 scan_per=559.8 alloc_per=51040.0
+    lr423_test.go:79: wire=34965 stock=210302 proposed=210302 roots=640 live_per=51024.0 scan_per=560.3 alloc_per=51040.0
+    lr423_test.go:79: wire=34965 stock=210302 proposed=210302 roots=640 live_per=51024.0 scan_per=558.5 alloc_per=51040.0
+=== RUN   TestLR423SingleDescriptorMargin/d1x1025
+    lr423_test.go:79: wire=34999 stock=210506 proposed=210506 roots=640 live_per=51024.0 scan_per=560.0 alloc_per=51040.0
+    lr423_test.go:79: wire=34999 stock=210506 proposed=210506 roots=640 live_per=51024.0 scan_per=560.6 alloc_per=51040.0
+    lr423_test.go:79: wire=34999 stock=210506 proposed=210506 roots=640 live_per=51024.3 scan_per=560.9 alloc_per=51040.3
+=== RUN   TestLR423SingleDescriptorMargin/d4x128
+    lr423_test.go:79: wire=17667 stock=106514 proposed=106514 roots=640 live_per=24848.2 scan_per=753.2 alloc_per=24864.2
+    lr423_test.go:79: wire=17667 stock=106514 proposed=106514 roots=640 live_per=24848.0 scan_per=751.7 alloc_per=24864.0
+    lr423_test.go:79: wire=17667 stock=106514 proposed=106514 roots=640 live_per=24848.0 scan_per=753.2 alloc_per=24864.0
+--- PASS: TestLR423SingleDescriptorMargin (0.31s)
+    --- PASS: TestLR423SingleDescriptorMargin/d1x127 (0.02s)
+    --- PASS: TestLR423SingleDescriptorMargin/d1x128 (0.02s)
+    --- PASS: TestLR423SingleDescriptorMargin/d1x256 (0.02s)
+    --- PASS: TestLR423SingleDescriptorMargin/d1x512 (0.04s)
+    --- PASS: TestLR423SingleDescriptorMargin/d1x513 (0.04s)
+    --- PASS: TestLR423SingleDescriptorMargin/d1x1024 (0.07s)
+    --- PASS: TestLR423SingleDescriptorMargin/d1x1025 (0.06s)
+    --- PASS: TestLR423SingleDescriptorMargin/d4x128 (0.04s)
+PASS
+ok  	zeros3	0.318s

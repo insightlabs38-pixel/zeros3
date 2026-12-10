@@ -25,9 +25,11 @@ sha256sum "$base/zeros3.go" ma1130/{src,reconstructed}/zeros3.go >ma1130/raw/sou
 . ./recovery-df67/audit/run-tools/run_phase.sh
 export AUDIT_INPUT_KEY="$(go version);$(sha256sum ma1130/src/{zeros3,ma1130_test,ma1127_helpers_test}.go)"
 cd ma1130/src
-pat='^Test(MA1130ScopedRootCharge|DF45ProducerIdentity)$'
+pat='^Test(MA1130(ScopedRootCharge|GuardedFamilies)|DF45ProducerIdentity)$'
 run_phase focused ../raw/focused.log go test -short -v -run "$pat" -count=1 -timeout=150s
 run_phase race ../raw/race.log go test -race -short -v -run "$pat" -count=1 -timeout=175s
 grep -q '^--- PASS: TestMA1130ScopedRootCharge ' ../raw/focused.log
 grep -q '^--- PASS: TestMA1130ScopedRootCharge ' ../raw/race.log
+grep -q "^--- PASS: TestMA1130GuardedFamilies " ../raw/focused.log
+grep -q "^--- PASS: TestMA1130GuardedFamilies " ../raw/race.log
 printf '0\n' >../run.exit

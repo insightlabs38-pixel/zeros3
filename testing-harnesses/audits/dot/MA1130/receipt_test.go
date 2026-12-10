@@ -2,6 +2,8 @@ package main
 
 import (
  "bytes"
+ "fmt"
+ "os"
  "testing"
 )
 func TestMA1130ScopedRootCharge(t *testing.T){
@@ -36,5 +38,35 @@ func TestMA1130ScopedRootCharge(t *testing.T){
   r:=&repRoot{Descs:map[[32]byte]*repDesc{{}:d}}
   if repCachedRootCharge(r,size)!=6*size+512{t.Fatal("changed ineligible shape",n)}
  }
+ single:=&repDesc{Refs:make([]repChunkRef,128),offs:make([]int64,129)}
+ many:=&repRoot{Descs:map[[32]byte]*repDesc{{}:single,{1}:single}}
+ if repCachedRootCharge(many,size)!=6*size+512{t.Fatal("changed multi-descriptor pricing")}
+ if repCachedRootCharge(&repRoot{Descs:map[[32]byte]*repDesc{{}:single}},1024)!=6656{t.Fatal("changed small wire pricing")}
  t.Logf("signed_ranges=48 roots=16 charge=%d total=%d",charged,total)
+}
+
+func TestMA1130GuardedFamilies(t *testing.T){
+ useLooseLayout(t,"check actual descriptor size boundaries on signed manifest ranges")
+ for _,n:=range []int{127,128,256,512,513,1024}{
+  t.Run(fmt.Sprint(n),func(t *testing.T){
+   l:=newAuthLab(t)
+   l.s.setRepMode(repModePrefer)
+   defer l.close()
+   x:=ma1127PublishRoots(t,l.s,1,n)[0]
+   read:=gf2SignedReader(t,l)
+   fallback:=l.s.rep.fallbacks.Load()
+   for _,pos:=range []int{13,4095,len(x.source)/2+7,len(x.source)-4096}{
+    if y:=read(x.key,pos,4096);!bytes.Equal(y,x.source[pos:pos+4096]){t.Fatal("range bytes changed",n,pos)}
+   }
+   st,e:=os.Stat(l.s.repRootPath(x.uuid));mustOK(t,e)
+   stock:=6*st.Size()+512
+   c:=l.s.repCache()
+   c.mu.Lock();entry,ok:=c.roots[x.uuid];c.mu.Unlock()
+   if !ok||l.s.rep.fallbacks.Load()!=fallback{t.Fatal("not the intended native root route",n)}
+   wants:=n>=128&&n<=512
+   if wants&&(entry.cost>=stock||entry.cost<=0)||!wants&&entry.cost!=stock{t.Fatal("wrong guard charge",n,entry.cost,stock)}
+   l.verifyOK("guarded root family")
+   t.Logf("refs=%d signed=4 stock=%d applied=%d",n,stock,entry.cost)
+  })
+ }
 }

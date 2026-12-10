@@ -33,7 +33,7 @@ func lr423Root(t *testing.T,groups,refs int)[]byte{
  return b
 }
 func TestLR423SingleDescriptorMargin(t *testing.T){
- for _,p:=range [][2]int{{1,127},{1,128},{1,256},{1,512},{1,1024},{1,1025},{4,128}}{
+ for _,p:=range [][2]int{{1,127},{1,128},{1,256},{1,512},{1,513},{1,1024},{1,1025},{4,128}}{
   t.Run(fmt.Sprintf("d%dx%d",p[0],p[1]),func(t *testing.T){
    raw:=lr423Root(t,p[0],p[1])
    for repetition:=0;repetition<3;repetition++{
@@ -51,7 +51,7 @@ func TestLR423SingleDescriptorMargin(t *testing.T){
     stock:=int64(6*len(raw)+512);candidate:=stock
     row:=keep[0]
     for _,d:=range row.Descs{
-     if len(row.Descs)==1&&len(raw)>=4096&&len(d.Refs)>=128&&len(d.Refs)<=1024&&len(d.offs)==len(d.Refs)+1{
+     if len(row.Descs)==1&&len(raw)>=4096&&len(d.Refs)>=128&&len(d.Refs)<=512&&len(d.offs)==len(d.Refs)+1{
       nominal:=1024+int64(len(row.ManifestUUID))+int64(reflect.TypeOf(repDesc{}).Size())+
        int64(cap(d.Refs))*int64(reflect.TypeOf(repChunkRef{}).Size())+int64(cap(d.offs))*8
       candidate=nominal+max(int64(2048),nominal/4)
@@ -59,7 +59,7 @@ func TestLR423SingleDescriptorMargin(t *testing.T){
     }
     live:=float64(int64(live1)-int64(live0))/nr
     if candidate!=stock&&float64(candidate)<live*1.15{t.Fatalf("capacity estimate lacks 15%% sample margin: %d for %.1f",candidate,live)}
-    if (p[0]!=1||p[1]<128||p[1]>1024)&&candidate!=stock{t.Fatal("shape fence changed")}
+    if (p[0]!=1||p[1]<128||p[1]>512)&&candidate!=stock{t.Fatal("shape fence changed")}
     t.Logf("wire=%d stock=%d proposed=%d roots=%d live_per=%.1f scan_per=%.1f alloc_per=%.1f",len(raw),stock,candidate,nr,live,float64(int64(scan1)-int64(scan0))/nr,float64(b.TotalAlloc-a.TotalAlloc)/nr)
     runtime.KeepAlive(keep)
    }
