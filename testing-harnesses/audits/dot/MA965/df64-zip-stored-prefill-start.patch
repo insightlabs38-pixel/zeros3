@@ -1,0 +1,28 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -102757,7 +102757,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "69b33a4fc39cf78927640b758087524f234df64bbb3d93fadf8280702dd41453"
++const rgProducerSource = "c57fcdce1f304182d4a7aaf89f848e0734c97002eb88da919b92dcc5c0c2667a"
+ 
+ // END rgProducerSource
+ 
+@@ -106601,7 +106601,15 @@
+ 		}
+ 		if za, ok := plain.(*zipAhead); ok && batch > 0 && segs[lo].plain < za.size {
+ 			var one [1]byte
+-			za.ReadAt(one[:], segs[lo].plain) // load the batch's span before its workers start
++			start := segs[lo].plain
++			if lo == i && segs[lo].kind == zipSegStored && segs[lo].plainLen >= 256<<10 && off > segs[lo].out {
++				// STORED bytes are directly addressable; the prefetched batch
++				// need not touch the portion preceding the first range byte.
++				start += off - segs[lo].out
++			}
++			if start < za.size {
++				za.ReadAt(one[:], start)
++			}
+ 		}
+ 		outs, errs := make([][]byte, hi-lo), make([]error, hi-lo)
+ 		var wg sync.WaitGroup

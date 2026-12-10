@@ -1,0 +1,5 @@
+# Primary sources
+- [TreePass (FAST 2027 spring prepublication)](https://www.usenix.org/system/files/conference/fast27/fast27spring_prepub-yang.pdf): subtree-level access history can help identify future reuses. This test uses only SQLite geometry and explicitly generated read patterns, not that paper's buffer manager, weights, or throughput figures.
+- [SQLite DBSTAT](https://www.sqlite.org/dbstat.html): B-tree path and page details are directly available, but they omit free, pointer-map and lock pages. The omission is made explicit by using physical page IDs for all content that DBSTAT cannot classify.
+- [How to Write to SSDs (PVLDB 2026), §3.2](https://www.vldb.org/pvldb/vol19/p1469-lee.pdf): physical page placement and transfer alignment affect observed I/O. This model reports pack touches, not any device-level effects.
+- [Adaptive Look-Ahead for Deduplicated Restore (FAST 2018)](https://www.usenix.org/conference/fast18/presentation/cao): read amplification depends on both placement and cache size. Retain no-cache and bounded-cache controls.
