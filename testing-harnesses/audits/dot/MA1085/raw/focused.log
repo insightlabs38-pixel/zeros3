@@ -1,0 +1,82 @@
+=== RUN   TestMA1081Groups
+--- PASS: TestMA1081Groups (0.08s)
+=== RUN   TestMA1085TypedNative
+    ma1085_test.go:85: range file=ma863/data/wide_plain.parquet off=0 pages=5 comps=15
+    ma1085_test.go:85: range file=ma863/data/wide_plain.parquet off=509413 pages=7 comps=22
+    ma1085_test.go:85: range file=ma863/data/wide_plain.parquet off=1188631 pages=7 comps=23
+    ma1085_test.go:85: range file=ma863/data/wide_plain.parquet off=2377263 pages=6 comps=18
+    ma1085_test.go:85: range file=ma863/data/wide_plain.parquet off=3565894 pages=0 comps=1
+    ma1085_test.go:88: case=ma863/data/wide_plain.parquet r=0 mode=0 ns=12692258 cpu=17347000 alloc=15769904
+    ma1085_test.go:88: case=ma863/data/wide_plain.parquet r=0 mode=1 ns=6471339 cpu=6729000 alloc=9048144
+    ma1085_test.go:85: range file=ma863/data/wide_plain.parquet off=0 pages=5 comps=15
+    ma1085_test.go:85: range file=ma863/data/wide_plain.parquet off=509413 pages=7 comps=22
+    ma1085_test.go:85: range file=ma863/data/wide_plain.parquet off=1188631 pages=7 comps=23
+    ma1085_test.go:85: range file=ma863/data/wide_plain.parquet off=2377263 pages=6 comps=18
+    ma1085_test.go:85: range file=ma863/data/wide_plain.parquet off=3565894 pages=0 comps=1
+    ma1085_test.go:88: case=ma863/data/wide_plain.parquet r=0 mode=0 ns=10696245 cpu=11688000 alloc=15769904
+    ma1085_test.go:88: case=ma863/data/wide_plain.parquet r=1 mode=1 ns=6333962 cpu=7944000 alloc=9048144
+    ma1085_test.go:88: case=ma863/data/wide_plain.parquet r=1 mode=0 ns=10712390 cpu=12898000 alloc=15769904
+    ma1085_test.go:88: case=ma863/data/wide_plain.parquet r=1 mode=0 ns=12854413 cpu=16088000 alloc=15769904
+    ma1085_test.go:88: case=ma863/data/wide_plain.parquet r=2 mode=0 ns=12111962 cpu=14314000 alloc=15769904
+    ma1085_test.go:88: case=ma863/data/wide_plain.parquet r=2 mode=1 ns=6207058 cpu=7483000 alloc=9048144
+    ma1085_test.go:88: case=ma863/data/wide_plain.parquet r=2 mode=0 ns=10580360 cpu=12641000 alloc=15769904
+    ma1085_test.go:85: range file=ma863/data/wide_snappy.parquet off=0 pages=9 comps=28
+    ma1085_test.go:85: range file=ma863/data/wide_snappy.parquet off=247551 pages=10 comps=35
+    ma1085_test.go:85: range file=ma863/data/wide_snappy.parquet off=577619 pages=10 comps=34
+    ma1085_test.go:85: range file=ma863/data/wide_snappy.parquet off=1155238 pages=10 comps=36
+    ma1085_test.go:85: range file=ma863/data/wide_snappy.parquet off=1732856 pages=0 comps=1
+    ma1085_test.go:88: case=ma863/data/wide_snappy.parquet r=0 mode=0 ns=12803818 cpu=16139000 alloc=16493352
+    ma1085_test.go:88: case=ma863/data/wide_snappy.parquet r=0 mode=1 ns=7350377 cpu=8713000 alloc=9771592
+    ma1085_test.go:85: range file=ma863/data/wide_snappy.parquet off=0 pages=9 comps=28
+    ma1085_test.go:85: range file=ma863/data/wide_snappy.parquet off=247551 pages=10 comps=35
+    ma1085_test.go:85: range file=ma863/data/wide_snappy.parquet off=577619 pages=10 comps=34
+    ma1085_test.go:85: range file=ma863/data/wide_snappy.parquet off=1155238 pages=10 comps=36
+    ma1085_test.go:85: range file=ma863/data/wide_snappy.parquet off=1732856 pages=0 comps=1
+    ma1085_test.go:88: case=ma863/data/wide_snappy.parquet r=0 mode=0 ns=12728512 cpu=15081000 alloc=16493352
+    ma1085_test.go:88: case=ma863/data/wide_snappy.parquet r=1 mode=1 ns=7933346 cpu=10307000 alloc=9771592
+    ma1085_test.go:88: case=ma863/data/wide_snappy.parquet r=1 mode=0 ns=12319326 cpu=14461000 alloc=16493352
+    ma1085_test.go:88: case=ma863/data/wide_snappy.parquet r=1 mode=0 ns=11682720 cpu=13714000 alloc=16493352
+    ma1085_test.go:88: case=ma863/data/wide_snappy.parquet r=2 mode=0 ns=11353326 cpu=13698000 alloc=16493352
+    ma1085_test.go:88: case=ma863/data/wide_snappy.parquet r=2 mode=1 ns=6490607 cpu=7624000 alloc=9771592
+    ma1085_test.go:88: case=ma863/data/wide_snappy.parquet r=2 mode=0 ns=11481010 cpu=12985000 alloc=16493352
+    ma1085_test.go:85: range file=ma863/source/testdata/p7/pa_lz4_raw.parquet off=0 pages=1 comps=4
+    ma1085_test.go:85: range file=ma863/source/testdata/p7/pa_lz4_raw.parquet off=20014 pages=1 comps=8
+    ma1085_test.go:85: range file=ma863/source/testdata/p7/pa_lz4_raw.parquet off=46701 pages=1 comps=6
+    ma1085_test.go:85: range file=ma863/source/testdata/p7/pa_lz4_raw.parquet off=93402 pages=3 comps=10
+    ma1085_test.go:85: range file=ma863/source/testdata/p7/pa_lz4_raw.parquet off=140102 pages=0 comps=0
+    ma1085_test.go:88: case=ma863/source/testdata/p7/pa_lz4_raw.parquet r=0 mode=0 ns=1527647 cpu=1648000 alloc=1758504
+    ma1085_test.go:88: case=ma863/source/testdata/p7/pa_lz4_raw.parquet r=0 mode=1 ns=1784500 cpu=1682000 alloc=1648384
+    ma1085_test.go:85: range file=ma863/source/testdata/p7/pa_lz4_raw.parquet off=0 pages=1 comps=4
+    ma1085_test.go:85: range file=ma863/source/testdata/p7/pa_lz4_raw.parquet off=20014 pages=1 comps=8
+    ma1085_test.go:85: range file=ma863/source/testdata/p7/pa_lz4_raw.parquet off=46701 pages=1 comps=6
+    ma1085_test.go:85: range file=ma863/source/testdata/p7/pa_lz4_raw.parquet off=93402 pages=3 comps=10
+    ma1085_test.go:85: range file=ma863/source/testdata/p7/pa_lz4_raw.parquet off=140102 pages=0 comps=0
+    ma1085_test.go:88: case=ma863/source/testdata/p7/pa_lz4_raw.parquet r=0 mode=0 ns=1862221 cpu=2298000 alloc=1758504
+    ma1085_test.go:88: case=ma863/source/testdata/p7/pa_lz4_raw.parquet r=1 mode=1 ns=1398059 cpu=1488000 alloc=1648104
+    ma1085_test.go:88: case=ma863/source/testdata/p7/pa_lz4_raw.parquet r=1 mode=0 ns=2431850 cpu=3038000 alloc=1758784
+    ma1085_test.go:88: case=ma863/source/testdata/p7/pa_lz4_raw.parquet r=1 mode=0 ns=1562949 cpu=1714000 alloc=1758504
+    ma1085_test.go:88: case=ma863/source/testdata/p7/pa_lz4_raw.parquet r=2 mode=0 ns=1562709 cpu=1665000 alloc=1758504
+    ma1085_test.go:88: case=ma863/source/testdata/p7/pa_lz4_raw.parquet r=2 mode=1 ns=2066559 cpu=2724000 alloc=1648384
+    ma1085_test.go:88: case=ma863/source/testdata/p7/pa_lz4_raw.parquet r=2 mode=0 ns=1618795 cpu=1787000 alloc=1758504
+    ma1085_test.go:85: range file=ma1080/fixtures/datapage_v2.snappy.parquet off=0 pages=5 comps=15
+    ma1085_test.go:85: range file=ma1080/fixtures/datapage_v2.snappy.parquet off=166 pages=2 comps=8
+    ma1085_test.go:85: range file=ma1080/fixtures/datapage_v2.snappy.parquet off=388 pages=0 comps=0
+    ma1085_test.go:85: range file=ma1080/fixtures/datapage_v2.snappy.parquet off=776 pages=0 comps=0
+    ma1085_test.go:85: range file=ma1080/fixtures/datapage_v2.snappy.parquet off=1164 pages=0 comps=0
+    ma1085_test.go:88: case=ma1080/fixtures/datapage_v2.snappy.parquet r=0 mode=0 ns=110677 cpu=121000 alloc=104768
+    ma1085_test.go:88: case=ma1080/fixtures/datapage_v2.snappy.parquet r=0 mode=1 ns=72010 cpu=79000 alloc=70208
+    ma1085_test.go:85: range file=ma1080/fixtures/datapage_v2.snappy.parquet off=0 pages=5 comps=15
+    ma1085_test.go:85: range file=ma1080/fixtures/datapage_v2.snappy.parquet off=166 pages=2 comps=8
+    ma1085_test.go:85: range file=ma1080/fixtures/datapage_v2.snappy.parquet off=388 pages=0 comps=0
+    ma1085_test.go:85: range file=ma1080/fixtures/datapage_v2.snappy.parquet off=776 pages=0 comps=0
+    ma1085_test.go:85: range file=ma1080/fixtures/datapage_v2.snappy.parquet off=1164 pages=0 comps=0
+    ma1085_test.go:88: case=ma1080/fixtures/datapage_v2.snappy.parquet r=0 mode=0 ns=96347 cpu=103000 alloc=104768
+    ma1085_test.go:88: case=ma1080/fixtures/datapage_v2.snappy.parquet r=1 mode=1 ns=70297 cpu=78000 alloc=70208
+    ma1085_test.go:88: case=ma1080/fixtures/datapage_v2.snappy.parquet r=1 mode=0 ns=106721 cpu=113000 alloc=104768
+    ma1085_test.go:88: case=ma1080/fixtures/datapage_v2.snappy.parquet r=1 mode=0 ns=103255 cpu=112000 alloc=104768
+    ma1085_test.go:88: case=ma1080/fixtures/datapage_v2.snappy.parquet r=2 mode=0 ns=110276 cpu=118000 alloc=104768
+    ma1085_test.go:88: case=ma1080/fixtures/datapage_v2.snappy.parquet r=2 mode=1 ns=2212620 cpu=2221000 alloc=70208
+    ma1085_test.go:88: case=ma1080/fixtures/datapage_v2.snappy.parquet r=2 mode=0 ns=410082 cpu=412000 alloc=104768
+--- PASS: TestMA1085TypedNative (2.44s)
+PASS
+ok  	zeros3	2.528s

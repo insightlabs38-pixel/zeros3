@@ -1,0 +1,97 @@
+=== RUN   TestMA1081Groups
+--- PASS: TestMA1081Groups (1.03s)
+=== RUN   TestMA1085TypedNative
+    ma1085_test.go:85: range file=ma863/data/wide_plain.parquet off=0 pages=5 comps=15
+    ma1085_test.go:85: range file=ma863/data/wide_plain.parquet off=509413 pages=7 comps=22
+    ma1085_test.go:85: range file=ma863/data/wide_plain.parquet off=1188631 pages=7 comps=23
+    ma1085_test.go:85: range file=ma863/data/wide_plain.parquet off=2377263 pages=6 comps=18
+    ma1085_test.go:85: range file=ma863/data/wide_plain.parquet off=3565894 pages=0 comps=1
+    ma1085_test.go:88: case=ma863/data/wide_plain.parquet r=0 mode=0 ns=134725368 cpu=145803000 alloc=15825376
+    ma1085_test.go:88: case=ma863/data/wide_plain.parquet r=0 mode=1 ns=66058321 cpu=67147000 alloc=9102976
+    ma1085_test.go:85: range file=ma863/data/wide_plain.parquet off=0 pages=5 comps=15
+    ma1085_test.go:85: range file=ma863/data/wide_plain.parquet off=509413 pages=7 comps=22
+    ma1085_test.go:85: range file=ma863/data/wide_plain.parquet off=1188631 pages=7 comps=23
+    ma1085_test.go:85: range file=ma863/data/wide_plain.parquet off=2377263 pages=6 comps=18
+    ma1085_test.go:85: range file=ma863/data/wide_plain.parquet off=3565894 pages=0 comps=1
+    ma1085_test.go:88: case=ma863/data/wide_plain.parquet r=0 mode=0 ns=135488659 cpu=144680000 alloc=15825376
+    ma1085_test.go:88: case=ma863/data/wide_plain.parquet r=1 mode=1 ns=68212565 cpu=72451000 alloc=9102976
+    ma1085_test.go:88: case=ma863/data/wide_plain.parquet r=1 mode=0 ns=142490018 cpu=152750000 alloc=15825376
+    ma1085_test.go:88: case=ma863/data/wide_plain.parquet r=1 mode=0 ns=504144129 cpu=541332000 alloc=15825376
+    ma1085_test.go:88: case=ma863/data/wide_plain.parquet r=2 mode=0 ns=145997028 cpu=153148000 alloc=15825376
+    ma1085_test.go:88: case=ma863/data/wide_plain.parquet r=2 mode=1 ns=70259382 cpu=75375000 alloc=9102976
+    ma1085_test.go:88: case=ma863/data/wide_plain.parquet r=2 mode=0 ns=143953938 cpu=151345000 alloc=15825376
+    ma1085_test.go:85: range file=ma863/data/wide_snappy.parquet off=0 pages=9 comps=28
+    ma1085_test.go:85: range file=ma863/data/wide_snappy.parquet off=247551 pages=10 comps=35
+    ma1085_test.go:85: range file=ma863/data/wide_snappy.parquet off=577619 pages=10 comps=34
+    ma1085_test.go:85: range file=ma863/data/wide_snappy.parquet off=1155238 pages=10 comps=36
+    ma1085_test.go:85: range file=ma863/data/wide_snappy.parquet off=1732856 pages=0 comps=1
+    ma1085_test.go:88: case=ma863/data/wide_snappy.parquet r=0 mode=0 ns=138839373 cpu=146147000 alloc=16559656
+    ma1085_test.go:88: case=ma863/data/wide_snappy.parquet r=0 mode=1 ns=81821042 cpu=86185000 alloc=9837256
+    ma1085_test.go:85: range file=ma863/data/wide_snappy.parquet off=0 pages=9 comps=28
+    ma1085_test.go:85: range file=ma863/data/wide_snappy.parquet off=247551 pages=10 comps=35
+    ma1085_test.go:85: range file=ma863/data/wide_snappy.parquet off=577619 pages=10 comps=34
+    ma1085_test.go:85: range file=ma863/data/wide_snappy.parquet off=1155238 pages=10 comps=36
+    ma1085_test.go:85: range file=ma863/data/wide_snappy.parquet off=1732856 pages=0 comps=1
+    ma1085_test.go:88: case=ma863/data/wide_snappy.parquet r=0 mode=0 ns=129151607 cpu=134061000 alloc=16559656
+    ma1085_test.go:88: case=ma863/data/wide_snappy.parquet r=1 mode=1 ns=373121452 cpu=401413000 alloc=9837256
+    ma1085_test.go:88: case=ma863/data/wide_snappy.parquet r=1 mode=0 ns=132945655 cpu=139452000 alloc=16559656
+    ma1085_test.go:88: case=ma863/data/wide_snappy.parquet r=1 mode=0 ns=126134473 cpu=132067000 alloc=16559656
+    ma1085_test.go:88: case=ma863/data/wide_snappy.parquet r=2 mode=0 ns=140616334 cpu=146736000 alloc=16559656
+    ma1085_test.go:88: case=ma863/data/wide_snappy.parquet r=2 mode=1 ns=73352284 cpu=76456000 alloc=9837256
+    ma1085_test.go:88: case=ma863/data/wide_snappy.parquet r=2 mode=0 ns=130154291 cpu=137812000 alloc=16559656
+    ma1085_test.go:85: range file=ma863/source/testdata/p7/pa_lz4_raw.parquet off=0 pages=1 comps=4
+    ma1085_test.go:85: range file=ma863/source/testdata/p7/pa_lz4_raw.parquet off=20014 pages=1 comps=8
+    ma1085_test.go:85: range file=ma863/source/testdata/p7/pa_lz4_raw.parquet off=46701 pages=1 comps=6
+    ma1085_test.go:85: range file=ma863/source/testdata/p7/pa_lz4_raw.parquet off=93402 pages=3 comps=10
+    ma1085_test.go:85: range file=ma863/source/testdata/p7/pa_lz4_raw.parquet off=140102 pages=0 comps=0
+    ma1085_test.go:88: case=ma863/source/testdata/p7/pa_lz4_raw.parquet r=0 mode=0 ns=15386838 cpu=18862000 alloc=1937856
+    ma1085_test.go:88: case=ma863/source/testdata/p7/pa_lz4_raw.parquet r=0 mode=1 ns=10007115 cpu=11124000 alloc=1826552
+    ma1085_test.go:85: range file=ma863/source/testdata/p7/pa_lz4_raw.parquet off=0 pages=1 comps=4
+    ma1085_test.go:85: range file=ma863/source/testdata/p7/pa_lz4_raw.parquet off=20014 pages=1 comps=8
+    ma1085_test.go:85: range file=ma863/source/testdata/p7/pa_lz4_raw.parquet off=46701 pages=1 comps=6
+    ma1085_test.go:85: range file=ma863/source/testdata/p7/pa_lz4_raw.parquet off=93402 pages=3 comps=10
+    ma1085_test.go:85: range file=ma863/source/testdata/p7/pa_lz4_raw.parquet off=140102 pages=0 comps=0
+    ma1085_test.go:88: case=ma863/source/testdata/p7/pa_lz4_raw.parquet r=0 mode=0 ns=16449010 cpu=17913000 alloc=1937856
+    ma1085_test.go:88: case=ma863/source/testdata/p7/pa_lz4_raw.parquet r=1 mode=1 ns=9449090 cpu=10791000 alloc=1974008
+    ma1085_test.go:88: case=ma863/source/testdata/p7/pa_lz4_raw.parquet r=1 mode=0 ns=12996251 cpu=14268000 alloc=1937592
+    ma1085_test.go:88: case=ma863/source/testdata/p7/pa_lz4_raw.parquet r=1 mode=0 ns=14803011 cpu=18726000 alloc=2085312
+    ma1085_test.go:88: case=ma863/source/testdata/p7/pa_lz4_raw.parquet r=2 mode=0 ns=9727663 cpu=11341000 alloc=2085048
+    ma1085_test.go:88: case=ma863/source/testdata/p7/pa_lz4_raw.parquet r=2 mode=1 ns=9654225 cpu=12346000 alloc=2048000
+    ma1085_test.go:88: case=ma863/source/testdata/p7/pa_lz4_raw.parquet r=2 mode=0 ns=10127665 cpu=10903000 alloc=2085048
+    ma1085_test.go:85: range file=ma1080/fixtures/datapage_v2.snappy.parquet off=0 pages=5 comps=15
+    ma1085_test.go:85: range file=ma1080/fixtures/datapage_v2.snappy.parquet off=166 pages=2 comps=8
+    ma1085_test.go:85: range file=ma1080/fixtures/datapage_v2.snappy.parquet off=388 pages=0 comps=0
+    ma1085_test.go:85: range file=ma1080/fixtures/datapage_v2.snappy.parquet off=776 pages=0 comps=0
+    ma1085_test.go:85: range file=ma1080/fixtures/datapage_v2.snappy.parquet off=1164 pages=0 comps=0
+    ma1085_test.go:88: case=ma1080/fixtures/datapage_v2.snappy.parquet r=0 mode=0 ns=885737 cpu=905000 alloc=111424
+    ma1085_test.go:88: case=ma1080/fixtures/datapage_v2.snappy.parquet r=0 mode=1 ns=626745 cpu=639000 alloc=76144
+    ma1085_test.go:85: range file=ma1080/fixtures/datapage_v2.snappy.parquet off=0 pages=5 comps=15
+    ma1085_test.go:85: range file=ma1080/fixtures/datapage_v2.snappy.parquet off=166 pages=2 comps=8
+    ma1085_test.go:85: range file=ma1080/fixtures/datapage_v2.snappy.parquet off=388 pages=0 comps=0
+    ma1085_test.go:85: range file=ma1080/fixtures/datapage_v2.snappy.parquet off=776 pages=0 comps=0
+    ma1085_test.go:85: range file=ma1080/fixtures/datapage_v2.snappy.parquet off=1164 pages=0 comps=0
+    ma1085_test.go:88: case=ma1080/fixtures/datapage_v2.snappy.parquet r=0 mode=0 ns=1024635 cpu=1037000 alloc=111424
+    ma1085_test.go:88: case=ma1080/fixtures/datapage_v2.snappy.parquet r=1 mode=1 ns=1388885 cpu=1998000 alloc=76144
+    ma1085_test.go:88: case=ma1080/fixtures/datapage_v2.snappy.parquet r=1 mode=0 ns=1122834 cpu=1398000 alloc=111424
+    ma1085_test.go:88: case=ma1080/fixtures/datapage_v2.snappy.parquet r=1 mode=0 ns=1271528 cpu=1283000 alloc=111424
+    ma1085_test.go:88: case=ma1080/fixtures/datapage_v2.snappy.parquet r=2 mode=0 ns=1045686 cpu=1071000 alloc=111424
+    ma1085_test.go:88: case=ma1080/fixtures/datapage_v2.snappy.parquet r=2 mode=1 ns=872867 cpu=884000 alloc=76144
+    ma1085_test.go:88: case=ma1080/fixtures/datapage_v2.snappy.parquet r=2 mode=0 ns=866869 cpu=928000 alloc=111424
+--- PASS: TestMA1085TypedNative (19.33s)
+=== RUN   TestDF45ProducerIdentity
+    zeros3_df45_test.go:152: E: 149 declarations, digest 36e5ee5968fb8406, escapes []
+    zeros3_df45_test.go:152: P: 532 declarations, digest 8e66bc57519eeb77, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:152: D: 149 declarations, digest 36e5ee5968fb8406, escapes []
+    zeros3_df45_test.go:152: N: 3497 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: L: 3473 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: R: 63 declarations, digest 2a0e74e62ceb332e, escapes []
+    zeros3_df45_test.go:152: K: 3473 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: F: 4001 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: S: 149 declarations, digest 98a6beacf36dad0c, escapes []
+    zeros3_df45_test.go:152: C: 119 declarations, digest 1335fb93cf220231, escapes []
+    zeros3_df45_test.go:152: O: 531 declarations, digest 8e66bc57519eeb77, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+--- PASS: TestDF45ProducerIdentity (25.95s)
+=== RUN   TestRepParquetParallelReplayIsExact
+--- PASS: TestRepParquetParallelReplayIsExact (16.22s)
+PASS
+ok  	zeros3	63.600s
