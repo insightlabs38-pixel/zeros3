@@ -1,0 +1,30 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -33701,7 +33701,8 @@
+ 	if r.odd != "" {
+ 		return r.odd
+ 	}
+-	return string(nsAppendUUID(nil, r.uuid[:]))
++	var text [36]byte
++	return string(nsAppendUUID(text[:0], r.uuid[:]))
+ }
+ 
+ // graphSnapRootCap bounds the snapshot roots one graph keeps (about 64 B each).
+@@ -33720,7 +33721,7 @@
+ 			return gs
+ 		}
+ 		roots[i].sha = sum
+-		if u, ok := nsParseUUID(e.ManifestUUID); ok && string(nsAppendUUID(nil, u[:])) == e.ManifestUUID {
++		if u, ok := nsParseUUID(e.ManifestUUID); ok {
+ 			roots[i].uuid = u
+ 		} else {
+ 			roots[i].odd = strings.Clone(e.ManifestUUID)
+@@ -102719,7 +102720,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "ab9119125dd5a36e40f14e099d91704efa1aa62cde6da87fecca9ac044afd90e"
++const rgProducerSource = "2864e913e76a8d9c41f0076a0eb6934c7836d78282e85700513a886b124eea4c"
+ 
+ // END rgProducerSource
+ 

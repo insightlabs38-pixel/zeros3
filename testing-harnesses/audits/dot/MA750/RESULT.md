@@ -1,0 +1,4 @@
+# MA750: Qualified exact graph snapshot root IDs
+- Closed DF63, independent of MA745/749. Remove a redundant lowercase UUID format round trip while capturing graph snapshot roots and use 36-byte stack scratch to materialize canonical text for graph snapshot IDs. Preserve literal/stored noncanonical IDs, fingerprint, root cap and full graph behavior. No global locator or on-disk changes.
+- MA747 native component showed 17.4% fewer allocated bytes capturing the 1,440-root snapshot and half the allocated bytes rematerializing canonical IDs. Not a whole-mark speed claim.
+- Five scoped Go 1.27 amd64 race tests passed: every byte at each UUID position in the canonicality invariant, legacy fallback/cap, snapshot deletion, transient roots, full-scan parity and concurrent graph writes. Vet and static standalone Go build passed. Per-kind producer table unchanged, source hash regenerated and exact pristine patch reapplication verified.
