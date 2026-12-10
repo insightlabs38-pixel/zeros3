@@ -1,0 +1,5 @@
+# LR431: isolate non-monotonic metadata admission
+
+The LR429 partial trace shows possible non-monotonicity: a 3.25–3.5 MiB metadata budget can lose more recipe hits than the 3 MiB metadata arm of LR426. A larger budget moves typed recipe admission past the per-entry quarter-budget threshold but still may not keep all of the accepted working set under FIFO. These are different executions, so isolate the effect before attributing it.
+
+No decoded-window cache. Same six structured recipes and 12 persisted manifest roots, caps from 3 to 4 MiB in 256 KiB steps. Within each cap compare incumbent quarter-budget admission and a fixed maximum 768 KiB applied only to typed recipes. Wrapper/root admission, charges and FIFO order stay stock for the test source. Count typed refusal events and role hits plus six-pass exact signed response, no-fallback and deep Verify. If admitted entries cause the reversal, lowering the threshold may improve certain caps but can also reduce hits at 4 MiB. No change without holdout and cheap low-load behavior.
