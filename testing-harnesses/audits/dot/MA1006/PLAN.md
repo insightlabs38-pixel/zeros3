@@ -1,0 +1,3 @@
+# MA1006: compact unit map load factor, fallback and independent wide profile
+
+In the MA999 real-root cohort the 80% candidate had to fall back on half of the roots. Keep exact keys, unchanged validation or fallback, and the same 96-probe cap. Compare 80%, 75%, and 2/3 open-address capacity on the same legitimate cohort and hold the incumbent cache charge constant for this experiment. Explicitly count actual candidate and fallback entries per executable shape. Use stock A/A, identical signed range/native route checks, fresh wide controls, and direct allocation/retained-heap measures. No charge change or default from this experiment; consider only a layout which reliably reaches both shapes with a small or no wide penalty.
