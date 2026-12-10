@@ -1,0 +1,3 @@
+# MA716: isolate namespace startup and the first actual use
+
+DF62 exact source, instrumentation only. The same checkpoint-versus-replay fixture in MA715 with five alternating triples per history depth. Time journal open (including checkpoint handling and end of bulk replay), shared segment/pack inventory, full open, direct first verified GET of an untouched key for that handle and first page of the ordered list. Check every listed key and the GET payload. These are warm local ext4 reads, then first use per handle, not a cold disk or first HTTP request. Preserve raw phase receipts before selecting any changes. Both checkpoint-on and off retain normal validation; off still uses the published checkpoint witness against the replay.
