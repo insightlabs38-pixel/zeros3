@@ -1,0 +1,49 @@
+=== RUN   TestMA1053PackedPages
+    ma1053_test.go:92: MA1053 shape=git round=0 kib=0 frames=11 logical=11927552 calls=160 pack=3528187 allocated=30479552 ns=66384539
+    ma1053_test.go:92: MA1053 shape=git round=0 kib=16 frames=11 logical=11632640 calls=160 pack=3528187 allocated=30502696 ns=69518555
+    ma1053_test.go:92: MA1053 shape=git round=0 kib=32 frames=11 logical=11730944 calls=160 pack=3528187 allocated=30487144 ns=61540358
+    ma1053_test.go:92: MA1053 shape=git round=0 kib=128 frames=11 logical=12320768 calls=160 pack=3528187 allocated=30475784 ns=66853925
+    ma1053_test.go:92: MA1053 shape=git round=0 kib=0 frames=11 logical=11927552 calls=160 pack=3528187 allocated=30479352 ns=524206785
+    ma1053_test.go:92: MA1053 shape=git round=1 kib=0 frames=11 logical=11927552 calls=160 pack=3528187 allocated=30479456 ns=66366082
+    ma1053_test.go:92: MA1053 shape=git round=1 kib=128 frames=11 logical=12320768 calls=160 pack=3528187 allocated=30475800 ns=60576117
+    ma1053_test.go:92: MA1053 shape=git round=1 kib=32 frames=11 logical=11730944 calls=160 pack=3528187 allocated=30487128 ns=61881382
+    ma1053_test.go:92: MA1053 shape=git round=1 kib=16 frames=11 logical=11632640 calls=160 pack=3528187 allocated=30502872 ns=63954411
+    ma1053_test.go:92: MA1053 shape=git round=1 kib=0 frames=11 logical=11927552 calls=160 pack=3528187 allocated=30479176 ns=62077648
+    ma1053_test.go:92: MA1053 shape=git round=2 kib=0 frames=11 logical=11927552 calls=160 pack=3528187 allocated=30544712 ns=68609718
+    ma1053_test.go:92: MA1053 shape=git round=2 kib=32 frames=11 logical=11730944 calls=160 pack=3528187 allocated=30552664 ns=64343905
+    ma1053_test.go:92: MA1053 shape=git round=2 kib=16 frames=11 logical=11632640 calls=160 pack=3528187 allocated=30568496 ns=64482233
+    ma1053_test.go:92: MA1053 shape=git round=2 kib=128 frames=11 logical=12320768 calls=160 pack=3528187 allocated=30476064 ns=67718080
+    ma1053_test.go:92: MA1053 shape=git round=2 kib=0 frames=11 logical=11927552 calls=160 pack=3528187 allocated=30479176 ns=73602485
+    ma1053_test.go:92: MA1053 shape=libarchive round=0 kib=0 frames=11 logical=13172736 calls=115 pack=3475527 allocated=27682648 ns=70980591
+    ma1053_test.go:92: MA1053 shape=libarchive round=0 kib=16 frames=11 logical=11436032 calls=115 pack=3475527 allocated=27705416 ns=62362339
+    ma1053_test.go:92: MA1053 shape=libarchive round=0 kib=32 frames=11 logical=12025856 calls=115 pack=3475527 allocated=27689816 ns=57102343
+    ma1053_test.go:92: MA1053 shape=libarchive round=0 kib=128 frames=11 logical=15204352 calls=115 pack=3475527 allocated=27679312 ns=71633078
+    ma1053_test.go:92: MA1053 shape=libarchive round=0 kib=0 frames=11 logical=13172736 calls=115 pack=3475527 allocated=27748464 ns=57295435
+    ma1053_test.go:92: MA1053 shape=libarchive round=1 kib=0 frames=11 logical=13172736 calls=115 pack=3475527 allocated=27682648 ns=62313876
+    ma1053_test.go:92: MA1053 shape=libarchive round=1 kib=128 frames=11 logical=15204352 calls=115 pack=3475527 allocated=27679328 ns=57517661
+    ma1053_test.go:92: MA1053 shape=libarchive round=1 kib=32 frames=11 logical=12025856 calls=115 pack=3475527 allocated=27755808 ns=56116894
+    ma1053_test.go:92: MA1053 shape=libarchive round=1 kib=16 frames=11 logical=11436032 calls=115 pack=3475527 allocated=27705608 ns=60206666
+    ma1053_test.go:92: MA1053 shape=libarchive round=1 kib=0 frames=11 logical=13172736 calls=115 pack=3475527 allocated=27682928 ns=59444063
+    ma1053_test.go:92: MA1053 shape=libarchive round=2 kib=0 frames=11 logical=13172736 calls=115 pack=3475527 allocated=27682648 ns=58377961
+    ma1053_test.go:92: MA1053 shape=libarchive round=2 kib=32 frames=11 logical=12025856 calls=115 pack=3475527 allocated=27690096 ns=62929331
+    ma1053_test.go:92: MA1053 shape=libarchive round=2 kib=16 frames=11 logical=11436032 calls=115 pack=3475527 allocated=27705416 ns=58626608
+    ma1053_test.go:92: MA1053 shape=libarchive round=2 kib=128 frames=11 logical=15204352 calls=115 pack=3475527 allocated=27679504 ns=242683980
+    ma1053_test.go:92: MA1053 shape=libarchive round=2 kib=0 frames=11 logical=13172736 calls=115 pack=3475527 allocated=27682648 ns=67034196
+    ma1053_test.go:92: MA1053 shape=random round=0 kib=0 frames=10 logical=9437184 calls=138 pack=9439392 allocated=13620752 ns=25990240
+    ma1053_test.go:92: MA1053 shape=random round=0 kib=16 frames=10 logical=9437184 calls=138 pack=9439392 allocated=13642832 ns=29325237
+    ma1053_test.go:92: MA1053 shape=random round=0 kib=32 frames=10 logical=9437184 calls=138 pack=9439392 allocated=13628208 ns=28685410
+    ma1053_test.go:92: MA1053 shape=random round=0 kib=128 frames=10 logical=9437184 calls=138 pack=9439392 allocated=13617072 ns=25546395
+    ma1053_test.go:92: MA1053 shape=random round=0 kib=0 frames=10 logical=9437184 calls=138 pack=9439392 allocated=13620752 ns=26365984
+    ma1053_test.go:92: MA1053 shape=random round=1 kib=0 frames=10 logical=9437184 calls=138 pack=9439392 allocated=13620752 ns=25619034
+    ma1053_test.go:92: MA1053 shape=random round=1 kib=128 frames=10 logical=9437184 calls=138 pack=9439392 allocated=13617072 ns=25358861
+    ma1053_test.go:92: MA1053 shape=random round=1 kib=32 frames=10 logical=9437184 calls=138 pack=9439392 allocated=13628208 ns=25413523
+    ma1053_test.go:92: MA1053 shape=random round=1 kib=16 frames=10 logical=9437184 calls=138 pack=9439392 allocated=13642832 ns=25927731
+    ma1053_test.go:92: MA1053 shape=random round=1 kib=0 frames=10 logical=9437184 calls=138 pack=9439392 allocated=13620752 ns=25844280
+    ma1053_test.go:92: MA1053 shape=random round=2 kib=0 frames=10 logical=9437184 calls=138 pack=9439392 allocated=13620752 ns=26518995
+    ma1053_test.go:92: MA1053 shape=random round=2 kib=32 frames=10 logical=9437184 calls=138 pack=9439392 allocated=13628208 ns=28184267
+    ma1053_test.go:92: MA1053 shape=random round=2 kib=16 frames=10 logical=9437184 calls=138 pack=9439392 allocated=13642832 ns=28212134
+    ma1053_test.go:92: MA1053 shape=random round=2 kib=128 frames=10 logical=9437184 calls=138 pack=9439392 allocated=13617072 ns=29755387
+    ma1053_test.go:92: MA1053 shape=random round=2 kib=0 frames=10 logical=9437184 calls=138 pack=9439392 allocated=13620752 ns=24948651
+--- PASS: TestMA1053PackedPages (7.60s)
+PASS
+ok  	zeros3	7.618s

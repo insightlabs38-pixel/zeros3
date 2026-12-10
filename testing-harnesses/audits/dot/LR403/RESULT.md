@@ -1,0 +1,7 @@
+# LR403: leading residual bits versus existing NRC
+
+No default proposal. Four immutable real [Pythia-14M checkpoints](https://huggingface.co/EleutherAI/pythia-14m), SHA/revision pins and bounded Safetensors reader, covering step 1,000→2,000 and 100,000→101,000. Compared self-contained 32/128/256 KiB restart windows on 20 tensor samples per pair/width. All 840 incumbent/new window decodes reproduced exact target bytes.
+
+- With restart tables charged, best tested joint leading-bit mode reduced early size **1.7–2.4%** versus stock. Late, it was **1.6–2.7% larger** than stock. XOR+DEFLATE was larger than incumbent in all six aggregate cells. This is one small model family with two trajectory stages, not general representation evidence.
+- At the same unshifted 4-context model, leading bits do help early by ~1.3–1.5% but barely affect late (<0.4%). The incumbent can also shift the bit-length symbol by reference exponent; this initial experiment did not retain that choice. Next isolate prefix conditioning without dropping the existing mode. Do not credit the ordered transform/conditioning itself as new; ZeroS3 already does both.
+- Candidate prefix decoder took about 1.6–2.0× the stock decoder in this pilot. Prefix encode was quicker in five cells, but it runs a fixed configuration rather than the incumbent's four-way picker. Treat CPU values as experiment-specific, not fair production claims. No model weights committed.

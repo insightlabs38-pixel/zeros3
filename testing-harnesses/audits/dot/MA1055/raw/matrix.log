@@ -1,0 +1,109 @@
+=== RUN   TestMA1055Exact
+--- PASS: TestMA1055Exact (0.20s)
+=== RUN   TestMA1055Exact
+--- PASS: TestMA1055Exact (0.19s)
+=== RUN   TestMA1055Exact
+--- PASS: TestMA1055Exact (0.19s)
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA1055
+BenchmarkMA1055/real/enc/0-mode0
+BenchmarkMA1055/real/enc/0-mode0-2         	      80	   4944546 ns/op	  26.51 MB/s	  534616 B/op	      57 allocs/op
+BenchmarkMA1055/real/enc/0-mode0-2         	      44	   3071963 ns/op	  42.67 MB/s	  534616 B/op	      57 allocs/op
+BenchmarkMA1055/real/enc/0-mode0-2         	      82	   1893343 ns/op	  69.23 MB/s	  534616 B/op	      57 allocs/op
+BenchmarkMA1055/real/enc/1-mode1
+BenchmarkMA1055/real/enc/1-mode1-2         	     112	   1320926 ns/op	  99.23 MB/s	  526936 B/op	      53 allocs/op
+BenchmarkMA1055/real/enc/1-mode1-2         	     129	   1193003 ns/op	 109.87 MB/s	  526936 B/op	      53 allocs/op
+BenchmarkMA1055/real/enc/1-mode1-2         	     127	   1211955 ns/op	 108.15 MB/s	  526936 B/op	      53 allocs/op
+BenchmarkMA1055/real/enc/2-mode2
+BenchmarkMA1055/real/enc/2-mode2-2         	      92	   1691547 ns/op	  77.49 MB/s	  469080 B/op	      56 allocs/op
+BenchmarkMA1055/real/enc/2-mode2-2         	      90	   1726188 ns/op	  75.93 MB/s	  469080 B/op	      56 allocs/op
+BenchmarkMA1055/real/enc/2-mode2-2         	      92	   1782783 ns/op	  73.52 MB/s	  469080 B/op	      56 allocs/op
+BenchmarkMA1055/real/enc/3-mode3
+BenchmarkMA1055/real/enc/3-mode3-2         	     127	   1200751 ns/op	 109.16 MB/s	  461400 B/op	      52 allocs/op
+BenchmarkMA1055/real/enc/3-mode3-2         	     100	   1302844 ns/op	 100.60 MB/s	  461400 B/op	      52 allocs/op
+BenchmarkMA1055/real/enc/3-mode3-2         	     118	   1264427 ns/op	 103.66 MB/s	  461400 B/op	      52 allocs/op
+BenchmarkMA1055/real/enc/4-mode0
+BenchmarkMA1055/real/enc/4-mode0-2         	      87	   1730690 ns/op	  75.73 MB/s	  534616 B/op	      57 allocs/op
+BenchmarkMA1055/real/enc/4-mode0-2         	      91	   4056765 ns/op	  32.31 MB/s	  534616 B/op	      57 allocs/op
+BenchmarkMA1055/real/enc/4-mode0-2         	      25	   5420771 ns/op	  24.18 MB/s	  534616 B/op	      57 allocs/op
+BenchmarkMA1055/real/dec/0-mode0
+BenchmarkMA1055/real/dec/0-mode0-2         	     226	    675261 ns/op	 194.11 MB/s	  156208 B/op	       7 allocs/op
+BenchmarkMA1055/real/dec/0-mode0-2         	     241	    648794 ns/op	 202.02 MB/s	  156208 B/op	       7 allocs/op
+BenchmarkMA1055/real/dec/0-mode0-2         	     270	    592484 ns/op	 221.22 MB/s	  156208 B/op	       7 allocs/op
+BenchmarkMA1055/real/dec/1-mode1
+BenchmarkMA1055/real/dec/1-mode1-2         	     268	    612075 ns/op	 214.14 MB/s	  147728 B/op	       4 allocs/op
+BenchmarkMA1055/real/dec/1-mode1-2         	     277	    573056 ns/op	 228.72 MB/s	  147728 B/op	       4 allocs/op
+BenchmarkMA1055/real/dec/1-mode1-2         	     267	    619528 ns/op	 211.57 MB/s	  147728 B/op	       4 allocs/op
+BenchmarkMA1055/real/dec/2-mode0
+BenchmarkMA1055/real/dec/2-mode0-2         	     255	    603872 ns/op	 217.05 MB/s	  156208 B/op	       7 allocs/op
+BenchmarkMA1055/real/dec/2-mode0-2         	     196	    700509 ns/op	 187.11 MB/s	  156208 B/op	       7 allocs/op
+BenchmarkMA1055/real/dec/2-mode0-2         	     273	    583786 ns/op	 224.52 MB/s	  156208 B/op	       7 allocs/op
+BenchmarkMA1055/wide-synth/enc/0-mode0
+BenchmarkMA1055/wide-synth/enc/0-mode0-2   	      84	   1900465 ns/op	 137.94 MB/s	  448283 B/op	      54 allocs/op
+BenchmarkMA1055/wide-synth/enc/0-mode0-2   	      72	   1840708 ns/op	 142.41 MB/s	  448290 B/op	      54 allocs/op
+BenchmarkMA1055/wide-synth/enc/0-mode0-2   	      70	   1862968 ns/op	 140.71 MB/s	  448286 B/op	      54 allocs/op
+BenchmarkMA1055/wide-synth/enc/1-mode1
+BenchmarkMA1055/wide-synth/enc/1-mode1-2   	     100	   2637279 ns/op	  99.40 MB/s	  440604 B/op	      50 allocs/op
+BenchmarkMA1055/wide-synth/enc/1-mode1-2   	     100	   1342115 ns/op	 195.32 MB/s	  440602 B/op	      50 allocs/op
+BenchmarkMA1055/wide-synth/enc/1-mode1-2   	     100	   1335051 ns/op	 196.36 MB/s	  440601 B/op	      50 allocs/op
+BenchmarkMA1055/wide-synth/enc/2-mode2
+BenchmarkMA1055/wide-synth/enc/2-mode2-2   	      91	   1980345 ns/op	 132.37 MB/s	  382744 B/op	      53 allocs/op
+BenchmarkMA1055/wide-synth/enc/2-mode2-2   	      82	   1887447 ns/op	 138.89 MB/s	  382744 B/op	      53 allocs/op
+BenchmarkMA1055/wide-synth/enc/2-mode2-2   	      93	   1890187 ns/op	 138.69 MB/s	  382744 B/op	      53 allocs/op
+BenchmarkMA1055/wide-synth/enc/3-mode3
+BenchmarkMA1055/wide-synth/enc/3-mode3-2   	     124	   1245849 ns/op	 210.41 MB/s	  375064 B/op	      49 allocs/op
+BenchmarkMA1055/wide-synth/enc/3-mode3-2   	     121	   1302834 ns/op	 201.21 MB/s	  375064 B/op	      49 allocs/op
+BenchmarkMA1055/wide-synth/enc/3-mode3-2   	     124	   1223642 ns/op	 214.23 MB/s	  375064 B/op	      49 allocs/op
+BenchmarkMA1055/wide-synth/enc/4-mode0
+BenchmarkMA1055/wide-synth/enc/4-mode0-2   	      87	   1817889 ns/op	 144.20 MB/s	  448282 B/op	      54 allocs/op
+BenchmarkMA1055/wide-synth/enc/4-mode0-2   	      90	   1821284 ns/op	 143.93 MB/s	  448282 B/op	      54 allocs/op
+BenchmarkMA1055/wide-synth/enc/4-mode0-2   	      86	   1878934 ns/op	 139.52 MB/s	  448282 B/op	      54 allocs/op
+BenchmarkMA1055/wide-synth/dec/0-mode0
+BenchmarkMA1055/wide-synth/dec/0-mode0-2   	     154	    989315 ns/op	 264.98 MB/s	  287280 B/op	       7 allocs/op
+BenchmarkMA1055/wide-synth/dec/0-mode0-2   	     162	   1630716 ns/op	 160.75 MB/s	  287280 B/op	       7 allocs/op
+BenchmarkMA1055/wide-synth/dec/0-mode0-2   	     142	   1059150 ns/op	 247.50 MB/s	  287280 B/op	       7 allocs/op
+BenchmarkMA1055/wide-synth/dec/1-mode1
+BenchmarkMA1055/wide-synth/dec/1-mode1-2   	     153	    983752 ns/op	 266.47 MB/s	  278800 B/op	       4 allocs/op
+BenchmarkMA1055/wide-synth/dec/1-mode1-2   	     164	    935989 ns/op	 280.07 MB/s	  278800 B/op	       4 allocs/op
+BenchmarkMA1055/wide-synth/dec/1-mode1-2   	     169	    927359 ns/op	 282.68 MB/s	  278800 B/op	       4 allocs/op
+BenchmarkMA1055/wide-synth/dec/2-mode0
+BenchmarkMA1055/wide-synth/dec/2-mode0-2   	     159	   1012044 ns/op	 259.02 MB/s	  287280 B/op	       7 allocs/op
+BenchmarkMA1055/wide-synth/dec/2-mode0-2   	     150	   1022625 ns/op	 256.34 MB/s	  287280 B/op	       7 allocs/op
+BenchmarkMA1055/wide-synth/dec/2-mode0-2   	     150	   1013114 ns/op	 258.75 MB/s	  287281 B/op	       7 allocs/op
+BenchmarkMA1055/sparse-synth/enc/0-mode0
+BenchmarkMA1055/sparse-synth/enc/0-mode0-2 	      69	   1931484 ns/op	 135.72 MB/s	  374809 B/op	      54 allocs/op
+BenchmarkMA1055/sparse-synth/enc/0-mode0-2 	      85	   2012401 ns/op	 130.26 MB/s	  374809 B/op	      54 allocs/op
+BenchmarkMA1055/sparse-synth/enc/0-mode0-2 	      79	   1915039 ns/op	 136.89 MB/s	  374809 B/op	      54 allocs/op
+BenchmarkMA1055/sparse-synth/enc/1-mode1
+BenchmarkMA1055/sparse-synth/enc/1-mode1-2 	     100	   1322058 ns/op	 198.28 MB/s	  367128 B/op	      50 allocs/op
+BenchmarkMA1055/sparse-synth/enc/1-mode1-2 	     122	   1264130 ns/op	 207.37 MB/s	  367132 B/op	      50 allocs/op
+BenchmarkMA1055/sparse-synth/enc/1-mode1-2 	     122	   1273763 ns/op	 205.80 MB/s	  367130 B/op	      50 allocs/op
+BenchmarkMA1055/sparse-synth/enc/2-mode2
+BenchmarkMA1055/sparse-synth/enc/2-mode2-2 	      92	   3823546 ns/op	  68.56 MB/s	  309272 B/op	      53 allocs/op
+BenchmarkMA1055/sparse-synth/enc/2-mode2-2 	      74	   1875212 ns/op	 139.79 MB/s	  309272 B/op	      53 allocs/op
+BenchmarkMA1055/sparse-synth/enc/2-mode2-2 	      91	   1797611 ns/op	 145.83 MB/s	  309273 B/op	      53 allocs/op
+BenchmarkMA1055/sparse-synth/enc/3-mode3
+BenchmarkMA1055/sparse-synth/enc/3-mode3-2 	     100	   1326948 ns/op	 197.55 MB/s	  301593 B/op	      49 allocs/op
+BenchmarkMA1055/sparse-synth/enc/3-mode3-2 	     124	   1236506 ns/op	 212.00 MB/s	  301593 B/op	      49 allocs/op
+BenchmarkMA1055/sparse-synth/enc/3-mode3-2 	     122	   1271225 ns/op	 206.21 MB/s	  301593 B/op	      49 allocs/op
+BenchmarkMA1055/sparse-synth/enc/4-mode0
+BenchmarkMA1055/sparse-synth/enc/4-mode0-2 	      80	   1972342 ns/op	 132.91 MB/s	  374809 B/op	      54 allocs/op
+BenchmarkMA1055/sparse-synth/enc/4-mode0-2 	      80	   2206043 ns/op	 118.83 MB/s	  374811 B/op	      54 allocs/op
+BenchmarkMA1055/sparse-synth/enc/4-mode0-2 	      76	   1958105 ns/op	 133.88 MB/s	  374809 B/op	      54 allocs/op
+BenchmarkMA1055/sparse-synth/dec/0-mode0
+BenchmarkMA1055/sparse-synth/dec/0-mode0-2 	     147	   1064712 ns/op	 246.21 MB/s	  287280 B/op	       7 allocs/op
+BenchmarkMA1055/sparse-synth/dec/0-mode0-2 	     141	   1126086 ns/op	 232.79 MB/s	  287280 B/op	       7 allocs/op
+BenchmarkMA1055/sparse-synth/dec/0-mode0-2 	     134	   1149793 ns/op	 227.99 MB/s	  287281 B/op	       7 allocs/op
+BenchmarkMA1055/sparse-synth/dec/1-mode1
+BenchmarkMA1055/sparse-synth/dec/1-mode1-2 	     159	    968040 ns/op	 270.80 MB/s	  278800 B/op	       4 allocs/op
+BenchmarkMA1055/sparse-synth/dec/1-mode1-2 	     100	   3037336 ns/op	  86.31 MB/s	  278800 B/op	       4 allocs/op
+BenchmarkMA1055/sparse-synth/dec/1-mode1-2 	     157	   1012371 ns/op	 258.94 MB/s	  278800 B/op	       4 allocs/op
+BenchmarkMA1055/sparse-synth/dec/2-mode0
+BenchmarkMA1055/sparse-synth/dec/2-mode0-2 	     144	   1112305 ns/op	 235.68 MB/s	  287282 B/op	       7 allocs/op
+BenchmarkMA1055/sparse-synth/dec/2-mode0-2 	     130	   1206436 ns/op	 217.29 MB/s	  287280 B/op	       7 allocs/op
+BenchmarkMA1055/sparse-synth/dec/2-mode0-2 	     146	   1064242 ns/op	 246.32 MB/s	  287280 B/op	       7 allocs/op
+PASS
+ok  	zeros3	12.761s
