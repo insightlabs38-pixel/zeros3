@@ -1,0 +1,90 @@
+=== RUN   TestLR431NonMonotonicAdmission
+    lr431_test.go:67: census parquet=0 raw=161981 charge=478760 rows=3458 cols=18 digests=32
+    lr431_test.go:63: census sst=1 raw=199310 charge=807720 rows=8192 sides=0 groups=2065 trailers=65536 digests=2066
+    lr431_test.go:67: census parquet=2 raw=161980 charge=478760 rows=3458 cols=18 digests=32
+    lr431_test.go:63: census sst=3 raw=207502 charge=807720 rows=8192 sides=0 groups=2065 trailers=65536 digests=2066
+    lr431_test.go:67: census parquet=4 raw=7102 charge=19688 rows=50 cols=4 digests=11
+    lr431_test.go:63: census sst=5 raw=2299 charge=20336 rows=75 sides=75 groups=16 trailers=600 digests=17
+    lr431_test.go:135: cap_kib=3072 regime=metadata-only round=0 capped=0 signed=180 pqt=51 sst=17 roots=60 winhits=0 windecode=0 try=40 refuse=36 wtry=6 wrefuse=0 charges=2367400 cpu=199646000 alloc=198608424
+    lr431_test.go:135: cap_kib=3072 regime=metadata-only round=0 capped=1 signed=180 pqt=51 sst=17 roots=60 winhits=0 windecode=0 try=40 refuse=36 wtry=6 wrefuse=0 charges=2367400 cpu=162116000 alloc=200773752
+    lr431_test.go:135: cap_kib=3072 regime=metadata-only round=0 capped=2 signed=180 pqt=51 sst=17 roots=60 winhits=0 windecode=0 try=40 refuse=36 wtry=6 wrefuse=0 charges=2367400 cpu=160751000 alloc=197010344
+    lr431_test.go:135: cap_kib=3072 regime=metadata-only round=0 capped=3 signed=180 pqt=51 sst=17 roots=60 winhits=0 windecode=0 try=40 refuse=36 wtry=6 wrefuse=0 charges=2367400 cpu=160029000 alloc=196003416
+    lr431_test.go:135: cap_kib=3072 regime=metadata-only round=1 capped=1 signed=180 pqt=51 sst=17 roots=60 winhits=0 windecode=0 try=40 refuse=36 wtry=6 wrefuse=0 charges=2367400 cpu=608368000 alloc=196748648
+    lr431_test.go:135: cap_kib=3072 regime=metadata-only round=1 capped=2 signed=180 pqt=51 sst=17 roots=60 winhits=0 windecode=0 try=40 refuse=36 wtry=6 wrefuse=0 charges=2367400 cpu=199160000 alloc=198843016
+    lr431_test.go:135: cap_kib=3072 regime=metadata-only round=1 capped=3 signed=180 pqt=51 sst=17 roots=60 winhits=0 windecode=0 try=40 refuse=36 wtry=6 wrefuse=0 charges=2367400 cpu=166873000 alloc=198227224
+    lr431_test.go:135: cap_kib=3072 regime=metadata-only round=1 capped=0 signed=180 pqt=51 sst=17 roots=60 winhits=0 windecode=0 try=40 refuse=36 wtry=6 wrefuse=0 charges=2367400 cpu=169847000 alloc=193112240
+    lr431_test.go:135: cap_kib=3072 regime=metadata-only round=2 capped=2 signed=180 pqt=51 sst=17 roots=60 winhits=0 windecode=0 try=40 refuse=36 wtry=6 wrefuse=0 charges=2367400 cpu=168526000 alloc=193813704
+    lr431_test.go:135: cap_kib=3072 regime=metadata-only round=2 capped=3 signed=180 pqt=51 sst=17 roots=60 winhits=0 windecode=0 try=40 refuse=36 wtry=6 wrefuse=0 charges=2367400 cpu=176349000 alloc=191579328
+    lr431_test.go:135: cap_kib=3072 regime=metadata-only round=2 capped=0 signed=180 pqt=51 sst=17 roots=60 winhits=0 windecode=0 try=40 refuse=36 wtry=6 wrefuse=0 charges=2367400 cpu=181379000 alloc=193537264
+    lr431_test.go:135: cap_kib=3072 regime=metadata-only round=2 capped=1 signed=180 pqt=51 sst=17 roots=60 winhits=0 windecode=0 try=40 refuse=36 wtry=6 wrefuse=0 charges=2367400 cpu=168488000 alloc=194960536
+    lr431_test.go:135: cap_kib=3072 regime=metadata-only round=3 capped=3 signed=180 pqt=51 sst=17 roots=60 winhits=0 windecode=0 try=40 refuse=36 wtry=6 wrefuse=0 charges=2367400 cpu=160607000 alloc=194708576
+    lr431_test.go:135: cap_kib=3072 regime=metadata-only round=3 capped=0 signed=180 pqt=51 sst=17 roots=60 winhits=0 windecode=0 try=40 refuse=36 wtry=6 wrefuse=0 charges=2367400 cpu=163936000 alloc=201600120
+    lr431_test.go:135: cap_kib=3072 regime=metadata-only round=3 capped=1 signed=180 pqt=51 sst=17 roots=60 winhits=0 windecode=0 try=40 refuse=36 wtry=6 wrefuse=0 charges=2367400 cpu=170726000 alloc=194770224
+    lr431_test.go:135: cap_kib=3072 regime=metadata-only round=3 capped=2 signed=180 pqt=51 sst=17 roots=60 winhits=0 windecode=0 try=40 refuse=36 wtry=6 wrefuse=0 charges=2367400 cpu=183453000 alloc=197404200
+    lr431_test.go:135: cap_kib=3328 regime=metadata-only round=0 capped=0 signed=180 pqt=0 sst=0 roots=0 winhits=0 windecode=0 try=108 refuse=0 wtry=108 wrefuse=0 charges=3204605 cpu=262827000 alloc=286994968
+    lr431_test.go:135: cap_kib=3328 regime=metadata-only round=0 capped=1 signed=180 pqt=51 sst=17 roots=60 winhits=0 windecode=0 try=40 refuse=36 wtry=6 wrefuse=0 charges=2367400 cpu=609951000 alloc=198418232
+    lr431_test.go:135: cap_kib=3328 regime=metadata-only round=0 capped=2 signed=180 pqt=0 sst=0 roots=0 winhits=0 windecode=0 try=108 refuse=0 wtry=108 wrefuse=0 charges=3204605 cpu=290035000 alloc=292137944
+    lr431_test.go:135: cap_kib=3328 regime=metadata-only round=0 capped=3 signed=180 pqt=51 sst=17 roots=60 winhits=0 windecode=0 try=40 refuse=36 wtry=6 wrefuse=0 charges=2367400 cpu=150580000 alloc=191130400
+    lr431_test.go:135: cap_kib=3328 regime=metadata-only round=1 capped=1 signed=180 pqt=51 sst=17 roots=60 winhits=0 windecode=0 try=40 refuse=36 wtry=6 wrefuse=0 charges=2367400 cpu=168643000 alloc=196079680
+    lr431_test.go:135: cap_kib=3328 regime=metadata-only round=1 capped=2 signed=180 pqt=0 sst=0 roots=0 winhits=0 windecode=0 try=108 refuse=0 wtry=108 wrefuse=0 charges=3204605 cpu=259597000 alloc=291348168
+    lr431_test.go:135: cap_kib=3328 regime=metadata-only round=1 capped=3 signed=180 pqt=51 sst=17 roots=60 winhits=0 windecode=0 try=40 refuse=36 wtry=6 wrefuse=0 charges=2367400 cpu=176129000 alloc=199049832
+    lr431_test.go:135: cap_kib=3328 regime=metadata-only round=1 capped=0 signed=180 pqt=0 sst=0 roots=0 winhits=0 windecode=0 try=108 refuse=0 wtry=108 wrefuse=0 charges=3204605 cpu=256610000 alloc=284254592
+    lr431_test.go:135: cap_kib=3328 regime=metadata-only round=2 capped=2 signed=180 pqt=0 sst=0 roots=0 winhits=0 windecode=0 try=108 refuse=0 wtry=108 wrefuse=0 charges=3204605 cpu=241739000 alloc=294045872
+    lr431_test.go:135: cap_kib=3328 regime=metadata-only round=2 capped=3 signed=180 pqt=51 sst=17 roots=60 winhits=0 windecode=0 try=40 refuse=36 wtry=6 wrefuse=0 charges=2367400 cpu=144486000 alloc=194593328
+    lr431_test.go:135: cap_kib=3328 regime=metadata-only round=2 capped=0 signed=180 pqt=0 sst=0 roots=0 winhits=0 windecode=0 try=108 refuse=0 wtry=108 wrefuse=0 charges=3204605 cpu=222642000 alloc=292463656
+    lr431_test.go:135: cap_kib=3328 regime=metadata-only round=2 capped=1 signed=180 pqt=51 sst=17 roots=60 winhits=0 windecode=0 try=40 refuse=36 wtry=6 wrefuse=0 charges=2367400 cpu=135105000 alloc=200288408
+    lr431_test.go:135: cap_kib=3328 regime=metadata-only round=3 capped=3 signed=180 pqt=51 sst=17 roots=60 winhits=0 windecode=0 try=40 refuse=36 wtry=6 wrefuse=0 charges=2367400 cpu=584152000 alloc=199358840
+    lr431_test.go:135: cap_kib=3328 regime=metadata-only round=3 capped=0 signed=180 pqt=0 sst=0 roots=0 winhits=0 windecode=0 try=108 refuse=0 wtry=108 wrefuse=0 charges=3204605 cpu=266367000 alloc=290441456
+    lr431_test.go:135: cap_kib=3328 regime=metadata-only round=3 capped=1 signed=180 pqt=51 sst=17 roots=60 winhits=0 windecode=0 try=40 refuse=36 wtry=6 wrefuse=0 charges=2367400 cpu=161629000 alloc=196113440
+    lr431_test.go:135: cap_kib=3328 regime=metadata-only round=3 capped=2 signed=180 pqt=0 sst=0 roots=0 winhits=0 windecode=0 try=108 refuse=0 wtry=108 wrefuse=0 charges=3204605 cpu=266034000 alloc=291239504
+    lr431_test.go:135: cap_kib=3584 regime=metadata-only round=0 capped=0 signed=180 pqt=0 sst=0 roots=0 winhits=0 windecode=0 try=108 refuse=0 wtry=108 wrefuse=0 charges=3204605 cpu=255853000 alloc=289308912
+    lr431_test.go:135: cap_kib=3584 regime=metadata-only round=0 capped=1 signed=180 pqt=51 sst=17 roots=60 winhits=0 windecode=0 try=40 refuse=36 wtry=6 wrefuse=0 charges=2367400 cpu=157865000 alloc=190890760
+    lr431_test.go:135: cap_kib=3584 regime=metadata-only round=0 capped=2 signed=180 pqt=0 sst=0 roots=0 winhits=0 windecode=0 try=108 refuse=0 wtry=108 wrefuse=0 charges=3204605 cpu=253133000 alloc=285863072
+    lr431_test.go:135: cap_kib=3584 regime=metadata-only round=0 capped=3 signed=180 pqt=51 sst=17 roots=60 winhits=0 windecode=0 try=40 refuse=36 wtry=6 wrefuse=0 charges=2367400 cpu=168585000 alloc=196069920
+    lr431_test.go:135: cap_kib=3584 regime=metadata-only round=1 capped=1 signed=180 pqt=51 sst=17 roots=60 winhits=0 windecode=0 try=40 refuse=36 wtry=6 wrefuse=0 charges=2367400 cpu=175834000 alloc=191070368
+    lr431_test.go:135: cap_kib=3584 regime=metadata-only round=1 capped=2 signed=180 pqt=0 sst=0 roots=0 winhits=0 windecode=0 try=108 refuse=0 wtry=108 wrefuse=0 charges=3204605 cpu=266036000 alloc=290609608
+    lr431_test.go:135: cap_kib=3584 regime=metadata-only round=1 capped=3 signed=180 pqt=51 sst=17 roots=60 winhits=0 windecode=0 try=40 refuse=36 wtry=6 wrefuse=0 charges=2367400 cpu=172112000 alloc=198033048
+    lr431_test.go:135: cap_kib=3584 regime=metadata-only round=1 capped=0 signed=180 pqt=0 sst=0 roots=0 winhits=0 windecode=0 try=108 refuse=0 wtry=108 wrefuse=0 charges=3204605 cpu=617017000 alloc=290609808
+    lr431_test.go:135: cap_kib=3584 regime=metadata-only round=2 capped=2 signed=180 pqt=0 sst=0 roots=0 winhits=0 windecode=0 try=108 refuse=0 wtry=108 wrefuse=0 charges=3204605 cpu=270780000 alloc=290453680
+    lr431_test.go:135: cap_kib=3584 regime=metadata-only round=2 capped=3 signed=180 pqt=51 sst=17 roots=60 winhits=0 windecode=0 try=40 refuse=36 wtry=6 wrefuse=0 charges=2367400 cpu=156475000 alloc=193128160
+    lr431_test.go:135: cap_kib=3584 regime=metadata-only round=2 capped=0 signed=180 pqt=0 sst=0 roots=0 winhits=0 windecode=0 try=108 refuse=0 wtry=108 wrefuse=0 charges=3204605 cpu=264011000 alloc=287662408
+    lr431_test.go:135: cap_kib=3584 regime=metadata-only round=2 capped=1 signed=180 pqt=51 sst=17 roots=60 winhits=0 windecode=0 try=40 refuse=36 wtry=6 wrefuse=0 charges=2367400 cpu=165860000 alloc=199143800
+    lr431_test.go:135: cap_kib=3584 regime=metadata-only round=3 capped=3 signed=180 pqt=51 sst=17 roots=60 winhits=0 windecode=0 try=40 refuse=36 wtry=6 wrefuse=0 charges=2367400 cpu=165944000 alloc=195709824
+    lr431_test.go:135: cap_kib=3584 regime=metadata-only round=3 capped=0 signed=180 pqt=0 sst=0 roots=0 winhits=0 windecode=0 try=108 refuse=0 wtry=108 wrefuse=0 charges=3204605 cpu=260743000 alloc=288408832
+    lr431_test.go:135: cap_kib=3584 regime=metadata-only round=3 capped=1 signed=180 pqt=51 sst=17 roots=60 winhits=0 windecode=0 try=40 refuse=36 wtry=6 wrefuse=0 charges=2367400 cpu=163696000 alloc=196734928
+    lr431_test.go:135: cap_kib=3584 regime=metadata-only round=3 capped=2 signed=180 pqt=0 sst=0 roots=0 winhits=0 windecode=0 try=108 refuse=0 wtry=108 wrefuse=0 charges=3204605 cpu=276276000 alloc=284297976
+    lr431_test.go:135: cap_kib=3840 regime=metadata-only round=0 capped=0 signed=180 pqt=36 sst=36 roots=0 winhits=0 windecode=0 try=36 refuse=0 wtry=36 wrefuse=0 charges=3927776 cpu=166827000 alloc=161290448
+    lr431_test.go:135: cap_kib=3840 regime=metadata-only round=0 capped=1 signed=180 pqt=51 sst=17 roots=60 winhits=0 windecode=0 try=40 refuse=36 wtry=6 wrefuse=0 charges=2367400 cpu=541705000 alloc=194096656
+    lr431_test.go:135: cap_kib=3840 regime=metadata-only round=0 capped=2 signed=180 pqt=36 sst=36 roots=0 winhits=0 windecode=0 try=36 refuse=0 wtry=36 wrefuse=0 charges=3927776 cpu=171768000 alloc=159608032
+    lr431_test.go:135: cap_kib=3840 regime=metadata-only round=0 capped=3 signed=180 pqt=51 sst=17 roots=60 winhits=0 windecode=0 try=40 refuse=36 wtry=6 wrefuse=0 charges=2367400 cpu=144079000 alloc=193690080
+    lr431_test.go:135: cap_kib=3840 regime=metadata-only round=1 capped=1 signed=180 pqt=51 sst=17 roots=60 winhits=0 windecode=0 try=40 refuse=36 wtry=6 wrefuse=0 charges=2367400 cpu=168244000 alloc=195066008
+    lr431_test.go:135: cap_kib=3840 regime=metadata-only round=1 capped=2 signed=180 pqt=36 sst=36 roots=0 winhits=0 windecode=0 try=36 refuse=0 wtry=36 wrefuse=0 charges=3927776 cpu=164931000 alloc=162787072
+    lr431_test.go:135: cap_kib=3840 regime=metadata-only round=1 capped=3 signed=180 pqt=51 sst=17 roots=60 winhits=0 windecode=0 try=40 refuse=36 wtry=6 wrefuse=0 charges=2367400 cpu=161815000 alloc=195462064
+    lr431_test.go:135: cap_kib=3840 regime=metadata-only round=1 capped=0 signed=180 pqt=36 sst=36 roots=0 winhits=0 windecode=0 try=36 refuse=0 wtry=36 wrefuse=0 charges=3927776 cpu=167111000 alloc=162469440
+    lr431_test.go:135: cap_kib=3840 regime=metadata-only round=2 capped=2 signed=180 pqt=36 sst=36 roots=0 winhits=0 windecode=0 try=36 refuse=0 wtry=36 wrefuse=0 charges=3927776 cpu=167018000 alloc=160338848
+    lr431_test.go:135: cap_kib=3840 regime=metadata-only round=2 capped=3 signed=180 pqt=51 sst=17 roots=60 winhits=0 windecode=0 try=40 refuse=36 wtry=6 wrefuse=0 charges=2367400 cpu=176291000 alloc=196908240
+    lr431_test.go:135: cap_kib=3840 regime=metadata-only round=2 capped=0 signed=180 pqt=36 sst=36 roots=0 winhits=0 windecode=0 try=36 refuse=0 wtry=36 wrefuse=0 charges=3927776 cpu=174308000 alloc=160457776
+    lr431_test.go:135: cap_kib=3840 regime=metadata-only round=2 capped=1 signed=180 pqt=51 sst=17 roots=60 winhits=0 windecode=0 try=40 refuse=36 wtry=6 wrefuse=0 charges=2367400 cpu=175651000 alloc=193611400
+    lr431_test.go:135: cap_kib=3840 regime=metadata-only round=3 capped=3 signed=180 pqt=51 sst=17 roots=60 winhits=0 windecode=0 try=40 refuse=36 wtry=6 wrefuse=0 charges=2367400 cpu=180286000 alloc=195181840
+    lr431_test.go:135: cap_kib=3840 regime=metadata-only round=3 capped=0 signed=180 pqt=36 sst=36 roots=0 winhits=0 windecode=0 try=36 refuse=0 wtry=36 wrefuse=0 charges=3927776 cpu=177082000 alloc=164978704
+    lr431_test.go:135: cap_kib=3840 regime=metadata-only round=3 capped=1 signed=180 pqt=51 sst=17 roots=60 winhits=0 windecode=0 try=40 refuse=36 wtry=6 wrefuse=0 charges=2367400 cpu=160889000 alloc=194494656
+    lr431_test.go:135: cap_kib=3840 regime=metadata-only round=3 capped=2 signed=180 pqt=36 sst=36 roots=0 winhits=0 windecode=0 try=36 refuse=0 wtry=36 wrefuse=0 charges=3927776 cpu=454911000 alloc=160342016
+    lr431_test.go:135: cap_kib=4096 regime=metadata-only round=0 capped=0 signed=180 pqt=51 sst=51 roots=60 winhits=0 windecode=0 try=6 refuse=0 wtry=6 wrefuse=0 charges=3982840 cpu=136318000 alloc=106175320
+    lr431_test.go:135: cap_kib=4096 regime=metadata-only round=0 capped=1 signed=180 pqt=51 sst=17 roots=60 winhits=0 windecode=0 try=40 refuse=36 wtry=6 wrefuse=0 charges=2367400 cpu=150310000 alloc=193420408
+    lr431_test.go:135: cap_kib=4096 regime=metadata-only round=0 capped=2 signed=180 pqt=51 sst=51 roots=60 winhits=0 windecode=0 try=6 refuse=0 wtry=6 wrefuse=0 charges=3982840 cpu=108557000 alloc=108330784
+    lr431_test.go:135: cap_kib=4096 regime=metadata-only round=0 capped=3 signed=180 pqt=51 sst=17 roots=60 winhits=0 windecode=0 try=40 refuse=36 wtry=6 wrefuse=0 charges=2367400 cpu=149743000 alloc=191737776
+    lr431_test.go:135: cap_kib=4096 regime=metadata-only round=1 capped=1 signed=180 pqt=51 sst=17 roots=60 winhits=0 windecode=0 try=40 refuse=36 wtry=6 wrefuse=0 charges=2367400 cpu=150679000 alloc=196143952
+    lr431_test.go:135: cap_kib=4096 regime=metadata-only round=1 capped=2 signed=180 pqt=51 sst=51 roots=60 winhits=0 windecode=0 try=6 refuse=0 wtry=6 wrefuse=0 charges=3982840 cpu=120422000 alloc=108495424
+    lr431_test.go:135: cap_kib=4096 regime=metadata-only round=1 capped=3 signed=180 pqt=51 sst=17 roots=60 winhits=0 windecode=0 try=40 refuse=36 wtry=6 wrefuse=0 charges=2367400 cpu=147946000 alloc=193829024
+    lr431_test.go:135: cap_kib=4096 regime=metadata-only round=1 capped=0 signed=180 pqt=51 sst=51 roots=60 winhits=0 windecode=0 try=6 refuse=0 wtry=6 wrefuse=0 charges=3982840 cpu=108312000 alloc=106866760
+    lr431_test.go:135: cap_kib=4096 regime=metadata-only round=2 capped=2 signed=180 pqt=51 sst=51 roots=60 winhits=0 windecode=0 try=6 refuse=0 wtry=6 wrefuse=0 charges=3982840 cpu=116913000 alloc=106826768
+    lr431_test.go:135: cap_kib=4096 regime=metadata-only round=2 capped=3 signed=180 pqt=51 sst=17 roots=60 winhits=0 windecode=0 try=40 refuse=36 wtry=6 wrefuse=0 charges=2367400 cpu=152139000 alloc=193205696
+    lr431_test.go:135: cap_kib=4096 regime=metadata-only round=2 capped=0 signed=180 pqt=51 sst=51 roots=60 winhits=0 windecode=0 try=6 refuse=0 wtry=6 wrefuse=0 charges=3982840 cpu=115933000 alloc=106763976
+    lr431_test.go:135: cap_kib=4096 regime=metadata-only round=2 capped=1 signed=180 pqt=51 sst=17 roots=60 winhits=0 windecode=0 try=40 refuse=36 wtry=6 wrefuse=0 charges=2367400 cpu=140199000 alloc=191923992
+    lr431_test.go:135: cap_kib=4096 regime=metadata-only round=3 capped=3 signed=180 pqt=51 sst=17 roots=60 winhits=0 windecode=0 try=40 refuse=36 wtry=6 wrefuse=0 charges=2367400 cpu=141937000 alloc=194565632
+    lr431_test.go:135: cap_kib=4096 regime=metadata-only round=3 capped=0 signed=180 pqt=51 sst=51 roots=60 winhits=0 windecode=0 try=6 refuse=0 wtry=6 wrefuse=0 charges=3982840 cpu=107850000 alloc=106783968
+    lr431_test.go:135: cap_kib=4096 regime=metadata-only round=3 capped=1 signed=180 pqt=51 sst=17 roots=60 winhits=0 windecode=0 try=40 refuse=36 wtry=6 wrefuse=0 charges=2367400 cpu=150916000 alloc=198682760
+    lr431_test.go:135: cap_kib=4096 regime=metadata-only round=3 capped=2 signed=180 pqt=51 sst=51 roots=60 winhits=0 windecode=0 try=6 refuse=0 wtry=6 wrefuse=0 charges=3982840 cpu=111534000 alloc=110151552
+--- PASS: TestLR431NonMonotonicAdmission (22.61s)
+PASS
+ok  	zeros3	22.619s

@@ -1,0 +1,5 @@
+# MA1148: retain checked SST trailers in a narrower serving layout
+
+At 65,536 records, the decoded SST trailer array alone accounts for 512 KiB of each 807,720-byte typed recipe. Given LR431's admission cliff, test exact constant/base+16/base+32 representations **after** the unchanged on-wire parser. Full-width and small inputs stay as before. This targets memory retention first; a first miss still expands the ordinary parser array before projecting it. Charge the owned lengths and actual widened header. The stored bytes and digest identities stay unchanged. Marshal through the existing encoder with exact expanded values if called, rather than silently omitting the array.
+
+Check exact trailer count and values at width-change boundaries plus native packed signed SST/Parquet/Concat replay at the 3–4 MiB caps. Record whether larger SST admission restores meaningful hits or instead shifts the cliff. Existing two wide SSTs come from RocksDB's external SST writer; never generalize a uniform sequence result to live DB flushes. Independent shuffled-insert held-snapshot SST fixtures are being prepared for follow-up. No default, no format change.

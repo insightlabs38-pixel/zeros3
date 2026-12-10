@@ -1,0 +1,16 @@
+
+func TestMA1148ExactTrailerModes(t *testing.T){
+ for _,span:=range []uint64{0,65535,65536,4294967295,4294967296}{
+  const base=uint64(1<<56)
+  tr:=make([]uint64,257)
+  for i:=range tr{tr[i]=base+uint64(i)*span/256}
+  r:=repSSRecipe{Trailers:append([]uint64(nil),tr...)}
+  r.ma1148CompactTrailers()
+  if r.ma1148TrailerCount()!=len(tr){t.Fatal("trailer count")}
+  for i,v:=range tr{if r.ma1148Trailer(i)!=v{t.Fatal("trailer changed",span,i,v)}}
+  if span==0&&(r.servTrailerN==0||r.servTrailer16!=nil||r.servTrailer32!=nil){t.Fatal("constant did not compact")}
+  if span==65535&&len(r.servTrailer16)!=len(tr){t.Fatal("narrow delta")}
+  if span==4294967295&&len(r.servTrailer32)!=len(tr){t.Fatal("wide delta")}
+  if span==4294967296&&(r.servTrailerN!=0||len(r.Trailers)!=len(tr)){t.Fatal("oversize delta compacted")}
+ }
+}
