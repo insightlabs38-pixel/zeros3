@@ -1,0 +1,73 @@
+=== RUN   TestMA1344StoreOnePass
+=== RUN   TestMA1344StoreOnePass/tiny-source
+    ma1344_rank_linux_test.go:76: MA1344 lane=tiny-source pack_count=1 records=8192 pair=0 mode=0 read=15445 alloc=916720 ns=1094009
+    ma1344_rank_linux_test.go:76: MA1344 lane=tiny-source pack_count=1 records=8192 pair=0 mode=1 read=15445 alloc=195744 ns=1101020
+    ma1344_rank_linux_test.go:76: MA1344 lane=tiny-source pack_count=1 records=8192 pair=0 mode=2 read=15445 alloc=457744 ns=911974
+    ma1344_rank_linux_test.go:76: MA1344 lane=tiny-source pack_count=1 records=8192 pair=1 mode=1 read=15445 alloc=195744 ns=1096733
+    ma1344_rank_linux_test.go:76: MA1344 lane=tiny-source pack_count=1 records=8192 pair=1 mode=2 read=15445 alloc=457968 ns=1048901
+    ma1344_rank_linux_test.go:76: MA1344 lane=tiny-source pack_count=1 records=8192 pair=1 mode=0 read=15445 alloc=916496 ns=1207610
+    ma1344_rank_linux_test.go:76: MA1344 lane=tiny-source pack_count=1 records=8192 pair=2 mode=2 read=15445 alloc=457968 ns=929231
+    ma1344_rank_linux_test.go:76: MA1344 lane=tiny-source pack_count=1 records=8192 pair=2 mode=0 read=15445 alloc=916496 ns=1047870
+    ma1344_rank_linux_test.go:76: MA1344 lane=tiny-source pack_count=1 records=8192 pair=2 mode=1 read=15445 alloc=195968 ns=1114781
+    ma1344_rank_linux_test.go:76: MA1344 lane=tiny-source pack_count=1 records=8192 pair=3 mode=0 read=15445 alloc=916496 ns=1430256
+    ma1344_rank_linux_test.go:76: MA1344 lane=tiny-source pack_count=1 records=8192 pair=3 mode=1 read=15445 alloc=195744 ns=1126748
+    ma1344_rank_linux_test.go:76: MA1344 lane=tiny-source pack_count=1 records=8192 pair=3 mode=2 read=15445 alloc=457968 ns=1010032
+    ma1344_rank_linux_test.go:76: MA1344 lane=tiny-source pack_count=1 records=8192 pair=4 mode=1 read=15445 alloc=195744 ns=1156243
+    ma1344_rank_linux_test.go:76: MA1344 lane=tiny-source pack_count=1 records=8192 pair=4 mode=2 read=15445 alloc=457968 ns=932346
+    ma1344_rank_linux_test.go:76: MA1344 lane=tiny-source pack_count=1 records=8192 pair=4 mode=0 read=15445 alloc=916496 ns=956652
+    ma1344_rank_linux_test.go:76: MA1344 lane=tiny-source pack_count=1 records=8192 pair=5 mode=2 read=15445 alloc=457968 ns=1037354
+    ma1344_rank_linux_test.go:76: MA1344 lane=tiny-source pack_count=1 records=8192 pair=5 mode=0 read=15445 alloc=916496 ns=938545
+    ma1344_rank_linux_test.go:76: MA1344 lane=tiny-source pack_count=1 records=8192 pair=5 mode=1 read=15445 alloc=195744 ns=1004915
+    ma1344_rank_linux_test.go:76: MA1344 lane=tiny-source pack_count=1 records=8192 pair=6 mode=0 read=15445 alloc=916720 ns=1118065
+    ma1344_rank_linux_test.go:76: MA1344 lane=tiny-source pack_count=1 records=8192 pair=6 mode=1 read=15445 alloc=195968 ns=1005266
+    ma1344_rank_linux_test.go:76: MA1344 lane=tiny-source pack_count=1 records=8192 pair=6 mode=2 read=15445 alloc=457744 ns=883612
+=== RUN   TestMA1344StoreOnePass/mixed-4k
+    ma1344_rank_linux_test.go:76: MA1344 lane=mixed-4k pack_count=1 records=6144 pair=0 mode=0 read=65536 alloc=903512 ns=1799383
+    ma1344_rank_linux_test.go:76: MA1344 lane=mixed-4k pack_count=1 records=6144 pair=0 mode=1 read=65536 alloc=313808 ns=1630949
+    ma1344_rank_linux_test.go:76: MA1344 lane=mixed-4k pack_count=1 records=6144 pair=0 mode=2 read=65536 alloc=510472 ns=1630668
+    ma1344_rank_linux_test.go:76: MA1344 lane=mixed-4k pack_count=1 records=6144 pair=1 mode=1 read=65536 alloc=314008 ns=1829909
+    ma1344_rank_linux_test.go:76: MA1344 lane=mixed-4k pack_count=1 records=6144 pair=1 mode=2 read=65536 alloc=510472 ns=1777970
+    ma1344_rank_linux_test.go:76: MA1344 lane=mixed-4k pack_count=1 records=6144 pair=1 mode=0 read=65536 alloc=903688 ns=1632161
+    ma1344_rank_linux_test.go:76: MA1344 lane=mixed-4k pack_count=1 records=6144 pair=2 mode=2 read=65536 alloc=510472 ns=1741445
+    ma1344_rank_linux_test.go:76: MA1344 lane=mixed-4k pack_count=1 records=6144 pair=2 mode=0 read=65536 alloc=903688 ns=1791571
+    ma1344_rank_linux_test.go:76: MA1344 lane=mixed-4k pack_count=1 records=6144 pair=2 mode=1 read=65536 alloc=314008 ns=1677188
+    ma1344_rank_linux_test.go:76: MA1344 lane=mixed-4k pack_count=1 records=6144 pair=3 mode=0 read=65536 alloc=903488 ns=1898892
+    ma1344_rank_linux_test.go:76: MA1344 lane=mixed-4k pack_count=1 records=6144 pair=3 mode=1 read=65536 alloc=314008 ns=1849769
+    ma1344_rank_linux_test.go:76: MA1344 lane=mixed-4k pack_count=1 records=6144 pair=3 mode=2 read=65536 alloc=510272 ns=1626542
+    ma1344_rank_linux_test.go:76: MA1344 lane=mixed-4k pack_count=1 records=6144 pair=4 mode=1 read=65536 alloc=314008 ns=1734415
+    ma1344_rank_linux_test.go:76: MA1344 lane=mixed-4k pack_count=1 records=6144 pair=4 mode=2 read=65536 alloc=510472 ns=1893014
+    ma1344_rank_linux_test.go:76: MA1344 lane=mixed-4k pack_count=1 records=6144 pair=4 mode=0 read=65536 alloc=903688 ns=1732852
+    ma1344_rank_linux_test.go:76: MA1344 lane=mixed-4k pack_count=1 records=6144 pair=5 mode=2 read=65536 alloc=510472 ns=1694334
+    ma1344_rank_linux_test.go:76: MA1344 lane=mixed-4k pack_count=1 records=6144 pair=5 mode=0 read=65536 alloc=903488 ns=1733433
+    ma1344_rank_linux_test.go:76: MA1344 lane=mixed-4k pack_count=1 records=6144 pair=5 mode=1 read=65536 alloc=314008 ns=1664419
+    ma1344_rank_linux_test.go:76: MA1344 lane=mixed-4k pack_count=1 records=6144 pair=6 mode=0 read=65536 alloc=903688 ns=1721616
+    ma1344_rank_linux_test.go:76: MA1344 lane=mixed-4k pack_count=1 records=6144 pair=6 mode=1 read=65536 alloc=314008 ns=1964181
+    ma1344_rank_linux_test.go:76: MA1344 lane=mixed-4k pack_count=1 records=6144 pair=6 mode=2 read=65536 alloc=510472 ns=1674034
+=== RUN   TestMA1344StoreOnePass/pack-v1-source
+    ma1344_rank_linux_test.go:76: MA1344 lane=pack-v1-source pack_count=1 records=4096 pair=0 mode=0 read=30805 alloc=593296 ns=1098696
+    ma1344_rank_linux_test.go:76: MA1344 lane=pack-v1-source pack_count=1 records=4096 pair=0 mode=1 read=30805 alloc=183840 ns=1128291
+    ma1344_rank_linux_test.go:76: MA1344 lane=pack-v1-source pack_count=1 records=4096 pair=0 mode=2 read=30805 alloc=314544 ns=997223
+    ma1344_rank_linux_test.go:76: MA1344 lane=pack-v1-source pack_count=1 records=4096 pair=1 mode=1 read=30805 alloc=183840 ns=1126118
+    ma1344_rank_linux_test.go:76: MA1344 lane=pack-v1-source pack_count=1 records=4096 pair=1 mode=2 read=30805 alloc=314768 ns=1037865
+    ma1344_rank_linux_test.go:76: MA1344 lane=pack-v1-source pack_count=1 records=4096 pair=1 mode=0 read=30805 alloc=593072 ns=1012616
+    ma1344_rank_linux_test.go:76: MA1344 lane=pack-v1-source pack_count=1 records=4096 pair=2 mode=2 read=30805 alloc=314768 ns=1045586
+    ma1344_rank_linux_test.go:76: MA1344 lane=pack-v1-source pack_count=1 records=4096 pair=2 mode=0 read=30805 alloc=593072 ns=1091094
+    ma1344_rank_linux_test.go:76: MA1344 lane=pack-v1-source pack_count=1 records=4096 pair=2 mode=1 read=30805 alloc=183840 ns=995601
+    ma1344_rank_linux_test.go:76: MA1344 lane=pack-v1-source pack_count=1 records=4096 pair=3 mode=0 read=30805 alloc=593072 ns=1094210
+    ma1344_rank_linux_test.go:76: MA1344 lane=pack-v1-source pack_count=1 records=4096 pair=3 mode=1 read=30805 alloc=183840 ns=1017504
+    ma1344_rank_linux_test.go:76: MA1344 lane=pack-v1-source pack_count=1 records=4096 pair=3 mode=2 read=30805 alloc=314544 ns=971114
+    ma1344_rank_linux_test.go:76: MA1344 lane=pack-v1-source pack_count=1 records=4096 pair=4 mode=1 read=30805 alloc=183840 ns=1105427
+    ma1344_rank_linux_test.go:76: MA1344 lane=pack-v1-source pack_count=1 records=4096 pair=4 mode=2 read=30805 alloc=314544 ns=1028300
+    ma1344_rank_linux_test.go:76: MA1344 lane=pack-v1-source pack_count=1 records=4096 pair=4 mode=0 read=30805 alloc=593296 ns=1079697
+    ma1344_rank_linux_test.go:76: MA1344 lane=pack-v1-source pack_count=1 records=4096 pair=5 mode=2 read=30805 alloc=314768 ns=999307
+    ma1344_rank_linux_test.go:76: MA1344 lane=pack-v1-source pack_count=1 records=4096 pair=5 mode=0 read=30805 alloc=593296 ns=1138466
+    ma1344_rank_linux_test.go:76: MA1344 lane=pack-v1-source pack_count=1 records=4096 pair=5 mode=1 read=30805 alloc=183840 ns=1011766
+    ma1344_rank_linux_test.go:76: MA1344 lane=pack-v1-source pack_count=1 records=4096 pair=6 mode=0 read=30805 alloc=593296 ns=1019306
+    ma1344_rank_linux_test.go:76: MA1344 lane=pack-v1-source pack_count=1 records=4096 pair=6 mode=1 read=30805 alloc=183616 ns=1000929
+    ma1344_rank_linux_test.go:76: MA1344 lane=pack-v1-source pack_count=1 records=4096 pair=6 mode=2 read=30805 alloc=314768 ns=1110865
+--- PASS: TestMA1344StoreOnePass (0.46s)
+    --- PASS: TestMA1344StoreOnePass/tiny-source (0.16s)
+    --- PASS: TestMA1344StoreOnePass/mixed-4k (0.20s)
+    --- PASS: TestMA1344StoreOnePass/pack-v1-source (0.11s)
+PASS
+ok  	zeros3	0.468s
