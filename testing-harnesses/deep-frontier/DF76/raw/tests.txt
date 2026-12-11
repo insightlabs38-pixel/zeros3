@@ -1,0 +1,10 @@
+# Candidate tests at research/df76 (zeros3.go after port, baseline 6a060cad0)
+gofmt -l . : clean; go vet . : clean
+focused regression: 76 Test funcs of zeros3_df23_codec, df23_cold_linux, df29_codec, df29, df30, df33_oracle, df33, df45, df46, df47, df51, df52, df76, f15_pool, q1_xdheader -> PASS
+  (first run failed only TestDF51EncoderGolden: digest recorded from the p1 parse; updated to the adopted parse 1a1149a0..., rerun PASS)
+TestDF45ProducerIdentity: regenerated with ZEROS3_PRODUCER_UPDATE=1 (kinds O and P change; rgProducerSource updated), rerun PASS
+fuzz FuzzDF76DecodeDifferential 240s: 1,716,971 execs PASS (decoder identical to the final one)
+fuzz FuzzDF76RoundTrip 300s on the final parse: 94,129 execs PASS
+fuzz FuzzDF23LZRCDecode 120s: PASS
+cross-build (raw/cross-build.txt): baseline <-> candidate cold stores, exact reads and verify -deep both ways
+not run: validate.sh lanes (integrator only), race (no shared ownership/concurrency change)

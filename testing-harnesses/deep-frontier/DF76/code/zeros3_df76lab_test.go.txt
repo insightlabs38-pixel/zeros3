@@ -1,0 +1,371 @@
+//go:build df76lab
+
+package main
+
+// DF76 LZRC lab (research harness, build tag df76lab). TestDF76Kernel codes
+// every block of each DF76_IN file (comma-separated) with a fresh and with a
+// dictionary-primed encoder, at DF76_BLOCK (default 65536) bytes, and decodes
+// every stream DF76_DEC times; it prints bytes, encode/decode CPU and a digest
+// of the streams so two engines can be compared for identity. TestDF76Cold
+// runs the engine's first compressing cold pass over DF76_COLD and times
+// whole reads and 4 KiB range reads of the cold packs.
+
+import (
+	"crypto/sha256"
+	"encoding/hex"
+	"fmt"
+	"io/fs"
+	"math/rand"
+	"os"
+	"path/filepath"
+	"runtime"
+	"runtime/pprof"
+	"slices"
+	"sort"
+	"strconv"
+	"strings"
+	"syscall"
+	"testing"
+	"time"
+)
+
+func df76CPU() time.Duration {
+	var ru syscall.Rusage
+	syscall.Getrusage(syscall.RUSAGE_SELF, &ru)
+	return time.Duration(ru.Utime.Nano() + ru.Stime.Nano())
+}
+
+func df76Env(k string, d int) int {
+	if v, err := strconv.Atoi(os.Getenv(k)); err == nil {
+		return v
+	}
+	return d
+}
+
+func df76Prof(name string) func() {
+	p := os.Getenv(name)
+	if p == "" {
+		return func() {}
+	}
+	f, _ := os.Create(p)
+	pprof.StartCPUProfile(f)
+	return func() { pprof.StopCPUProfile(); f.Close() }
+}
+
+func TestDF76Kernel(t *testing.T) {
+	in := os.Getenv("DF76_IN")
+	if in == "" {
+		t.Skip("set DF76_IN")
+	}
+	bs := df76Env("DF76_BLOCK", 1<<16)
+	decReps := df76Env("DF76_DEC", 3)
+	arms := strings.Split(cmpOr(os.Getenv("DF76_ARMS"), "nodict,dict"), ",")
+	stopE := df76Prof("DF76_EPROF")
+	type coded struct {
+		dict   *packDict
+		blocks [][]byte
+		outs   [][]byte
+	}
+	var all []coded
+	for _, f := range strings.Split(in, ",") {
+		data, err := os.ReadFile(f)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var blocks [][]byte
+		for i := 0; i < len(data); i += bs {
+			blocks = append(blocks, data[i:min(len(data), i+bs)])
+		}
+		// dictionary: DF23-style samples (128 B per 4 KiB stride), capped at 64 KiB
+		var dict []byte
+		for i := 0; i+128 <= len(data) && len(dict) < 64<<10; i += 4096 {
+			dict = append(dict, data[i:i+128]...)
+		}
+		nd := newNativeDict(dict, nil)
+		for _, arm := range arms {
+			e := newLZRCEncoder()
+			e.Depth, e.Nice = df76Env("DF76_DEPTH", e.Depth), df76Env("DF76_NICE", e.Nice)
+			var dd *packDict
+			if arm == "dict" {
+				if nd == nil {
+					continue
+				}
+				dd = nd
+				e.setDict(nd.data, nd.model)
+			}
+			h := sha256.New()
+			var out, raw int
+			outs := make([][]byte, len(blocks))
+			var ma0, ma1 runtime.MemStats
+			runtime.ReadMemStats(&ma0)
+			c0, w0 := df76CPU(), time.Now()
+			for i, b := range blocks {
+				if os.Getenv("DF76_NOSCREEN") == "" && !lzrcWorthTrying(b) {
+					raw += len(b)
+					h.Write([]byte{1})
+					continue
+				}
+				o, ok := e.encodeBlock(nil, b, len(b)-1)
+				if !ok {
+					raw += len(b)
+					h.Write([]byte{0})
+					continue
+				}
+				out += len(o)
+				outs[i] = o
+				h.Write(o)
+			}
+			ecpu, ewall := df76CPU()-c0, time.Since(w0)
+			runtime.ReadMemStats(&ma1)
+			all = append(all, coded{dd, blocks, outs})
+			fmt.Printf("DF76ENC\t%s\t%s\t%d\t%d\t%d\t%d\t%.4f\t%.4f\t%d\t%s\n", filepath.Base(filepath.Dir(f))+"/"+filepath.Base(f), arm, bs, len(data), out, raw, ecpu.Seconds(), ewall.Seconds(), (ma1.TotalAlloc-ma0.TotalAlloc)/uint64(len(blocks)), hex.EncodeToString(h.Sum(nil))[:16])
+		}
+	}
+	stopE()
+	stopD := df76Prof("DF76_DPROF")
+	defer stopD()
+	idx := 0
+	for _, f := range strings.Split(in, ",") {
+		for _, arm := range arms {
+			if idx >= len(all) {
+				break
+			}
+			c := all[idx]
+			if arm == "dict" && c.dict == nil {
+				continue
+			}
+			idx++
+			var n int
+			lat := []time.Duration{}
+			rounds := []time.Duration{}
+			c0 := df76CPU()
+			for r := 0; r < decReps; r++ {
+				r0 := time.Now()
+				for i, o := range c.outs {
+					if o == nil {
+						continue
+					}
+					t0 := time.Now()
+					var m lzrcModel
+					var win []byte
+					start := 0
+					if c.dict != nil {
+						m = *c.dict.model
+						win = make([]byte, len(c.dict.data)+len(c.blocks[i]))
+						copy(win, c.dict.data)
+						start = len(c.dict.data)
+					} else {
+						m.reset()
+						win = make([]byte, len(c.blocks[i]))
+					}
+					if err := lzrcDecode(win, start, o, &m); err != nil || string(win[start:]) != string(c.blocks[i]) {
+						t.Fatalf("decode %s block %d: %v", f, i, err)
+					}
+					lat = append(lat, time.Since(t0))
+					n += len(c.blocks[i])
+				}
+				rounds = append(rounds, time.Since(r0))
+			}
+			slices.Sort(rounds)
+			dcpu := df76CPU() - c0
+			slices.Sort(lat)
+			p := func(q float64) float64 {
+				if len(lat) == 0 {
+					return 0
+				}
+				return float64(lat[int(q*float64(len(lat)-1))].Microseconds())
+			}
+			per := float64(n / decReps)
+			fmt.Printf("DF76DEC\t%s\t%s\t%d\t%d\t%.4f\t%.1f\t%.0f\t%.0f\tbest=%.1f\tmed=%.1f\n", filepath.Base(filepath.Dir(f))+"/"+filepath.Base(f), arm, bs, n, dcpu.Seconds(), float64(n)/dcpu.Seconds()/1e6, p(0.5), p(0.99), per/rounds[0].Seconds()/1e6, per/rounds[len(rounds)/2].Seconds()/1e6)
+		}
+	}
+}
+
+// TestDF76Cold stores every file under DF76_COLD as one object (or, with
+// DF76_SPLIT=n, as n-byte objects), sends it to cold with a compressing
+// rebalance, then times whole reads and DF76_RANGES random 4 KiB ranges.
+func TestDF76Cold(t *testing.T) {
+	src := os.Getenv("DF76_COLD")
+	if src == "" {
+		t.Skip("set DF76_COLD")
+	}
+	t.Setenv("ZEROS3_CHUNK_CACHE_MIB", "0")
+	split := df76Env("DF76_SPLIT", 0)
+	dir := t.TempDir()
+	if d := os.Getenv("DF76_KEEP"); d != "" {
+		dir = d // DF76_KEEP: the store directory, left in place (cross-build reads: TestDF76ColdRead)
+	}
+	s, err := OpenStore(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := s.CreateBucket("b"); err != nil {
+		t.Fatal(err)
+	}
+	want := map[string][]byte{}
+	var logical int64
+	err = filepath.WalkDir(src, func(p string, d fs.DirEntry, err error) error {
+		if err != nil || d.IsDir() {
+			return err
+		}
+		b, err := os.ReadFile(p)
+		if err != nil {
+			return err
+		}
+		k, _ := filepath.Rel(src, p)
+		parts := [][]byte{b}
+		if split > 0 {
+			parts = nil
+			for i := 0; i < len(b); i += split {
+				parts = append(parts, b[i:min(len(b), i+split)])
+			}
+		}
+		for i, part := range parts {
+			kk := fmt.Sprintf("%s.%d", k, i)
+			want[kk] = part
+			logical += int64(len(part))
+			if _, err := s.PutObject("b", kk, part, "application/octet-stream", nil); err != nil {
+				return err
+			}
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	s.Close()
+	if _, err := tierInit(dir, tierCold); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := tierPolicySet(dir, tierPolicyRule{Scope: "current", Tier: "cold"}); err != nil {
+		t.Fatal(err)
+	}
+	stop := df76Prof("DF76_CPROF")
+	c0, w0 := df76CPU(), time.Now()
+	_, err = tierRebalance(dir, rebalanceOptions{Apply: true, TargetBytes: defaultPackTargetBytes, Compress: true})
+	cpu, wall := df76CPU()-c0, time.Since(w0)
+	stop()
+	if err != nil {
+		t.Fatal(err)
+	}
+	var alloc int64
+	h := sha256.New()
+	var names []string
+	filepath.WalkDir(dir, func(p string, d fs.DirEntry, err error) error {
+		if err == nil && !d.IsDir() && strings.Contains(p, "pack") {
+			var st syscall.Stat_t
+			if syscall.Stat(p, &st) == nil {
+				alloc += st.Blocks * 512
+			}
+			names = append(names, p)
+		}
+		return nil
+	})
+	slices.Sort(names)
+	var coldBytes int64
+	for _, p := range names {
+		if strings.HasSuffix(p, ".pack") && strings.Contains(p, "cold") {
+			b, _ := os.ReadFile(p)
+			coldBytes += int64(len(b))
+			h.Write(b)
+		}
+	}
+	s, err = OpenStore(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	keys := make([]string, 0, len(want))
+	for k := range want {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	stopR := df76Prof("DF76_RPROF")
+	r0, rw0 := df76CPU(), time.Now()
+	for _, k := range keys {
+		_, b, err := s.GetObject("b", k)
+		if err != nil || string(b) != string(want[k]) {
+			t.Fatalf("read %s: %v", k, err)
+		}
+	}
+	rcpu, rwall := df76CPU()-r0, time.Since(rw0)
+	rng := rand.New(rand.NewSource(76))
+	nr := df76Env("DF76_RANGES", 2000)
+	lat := make([]time.Duration, 0, nr)
+	q0 := df76CPU()
+	for i := 0; i < nr; i++ {
+		k := keys[rng.Intn(len(keys))]
+		b := want[k]
+		if len(b) < 4096 {
+			continue
+		}
+		off := int64(rng.Intn(len(b) - 4095))
+		t0 := time.Now()
+		_, _, got, err := s.GetObjectRange("b", k, byteRange{off, off + 4095})
+		lat = append(lat, time.Since(t0))
+		if err != nil || string(got) != string(b[off:off+4096]) {
+			t.Fatalf("range %s@%d: %v", k, off, err)
+		}
+	}
+	qcpu := df76CPU() - q0
+	stopR()
+	slices.Sort(lat)
+	pct := func(q float64) float64 {
+		if len(lat) == 0 {
+			return 0
+		}
+		return float64(lat[int(q*float64(len(lat)-1))].Microseconds())
+	}
+	if os.Getenv("DF76_VERIFY") != "" {
+		v, err := s.Verify(true)
+		if err != nil || !v.OK() {
+			t.Fatalf("verify -deep: %v %+v", err, v)
+		}
+	}
+	fmt.Printf("DF76COLD\t%s\t%d\t%d\t%d\t%d\tpass_cpu=%.3f\tpass_wall=%.3f\twhole_cpu=%.3f\twhole_wall=%.3f\trange_n=%d\trange_cpu_us=%.1f\trange_p50=%.0f\trange_p99=%.0f\t%s\n",
+		filepath.Base(src), len(want), logical, alloc, coldBytes, cpu.Seconds(), wall.Seconds(), rcpu.Seconds(), rwall.Seconds(), len(lat), float64(qcpu.Microseconds())/float64(max(1, len(lat))), pct(0.5), pct(0.99), hex.EncodeToString(h.Sum(nil))[:16])
+}
+
+// TestDF76ColdRead opens the store DF76_READ (written by TestDF76Cold with
+// DF76_KEEP, possibly by another build), runs verify -deep and reads every
+// object against DF76_COLD's files.
+func TestDF76ColdRead(t *testing.T) {
+	dir, src := os.Getenv("DF76_READ"), os.Getenv("DF76_COLD")
+	if dir == "" || src == "" {
+		t.Skip("set DF76_READ and DF76_COLD")
+	}
+	split := df76Env("DF76_SPLIT", 0)
+	s, err := OpenStore(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	v, err := s.Verify(true)
+	if err != nil || !v.OK() {
+		t.Fatalf("verify -deep: %v %+v", err, v)
+	}
+	n := 0
+	filepath.WalkDir(src, func(p string, d fs.DirEntry, err error) error {
+		if err != nil || d.IsDir() {
+			return err
+		}
+		b, _ := os.ReadFile(p)
+		k, _ := filepath.Rel(src, p)
+		parts := [][]byte{b}
+		if split > 0 {
+			parts = nil
+			for i := 0; i < len(b); i += split {
+				parts = append(parts, b[i:min(len(b), i+split)])
+			}
+		}
+		for i, part := range parts {
+			_, got, err := s.GetObject("b", fmt.Sprintf("%s.%d", k, i))
+			if err != nil || string(got) != string(part) {
+				t.Fatalf("read %s.%d: %v", k, i, err)
+			}
+			n++
+		}
+		return nil
+	})
+	fmt.Printf("DF76READ\t%s\t%d objects exact, verify -deep ok\n", dir, n)
+}
