@@ -1,0 +1,19 @@
+=== RUN   TestLR475Churn
+=== RUN   TestLR475Churn/rich=false
+    lr475_churn_linux_test.go:118: LR475 rich=false rank=false phase=all-versions pair=0 packs=6 logical=4751401 physical=4767744 copied=7200 retired=3 ns=867783900 calls=1000 bytes=97537
+    lr475_churn_linux_test.go:118: LR475 rich=false rank=false phase=pruned pair=0 packs=3 logical=1608377 physical=1613824 copied=371 retired=1 ns=59018390 calls=1000 bytes=97561
+    lr475_churn_linux_test.go:118: LR475 rich=false rank=true phase=all-versions pair=0 packs=6 logical=4751401 physical=4767744 copied=7200 retired=3 ns=900672557 calls=14 bytes=97537
+    lr475_churn_linux_test.go:118: LR475 rich=false rank=true phase=pruned pair=0 packs=3 logical=1608377 physical=1613824 copied=371 retired=1 ns=56739294 calls=14 bytes=97561
+    lr475_churn_linux_test.go:118: LR475 rich=false rank=true phase=all-versions pair=1 packs=6 logical=4751401 physical=4767744 copied=7200 retired=3 ns=1379097606 calls=14 bytes=97537
+    lr475_churn_linux_test.go:118: LR475 rich=false rank=true phase=pruned pair=1 packs=3 logical=1608377 physical=1613824 copied=371 retired=1 ns=66523173 calls=14 bytes=97561
+    lr475_churn_linux_test.go:118: LR475 rich=false rank=false phase=all-versions pair=1 packs=6 logical=4751401 physical=4767744 copied=7200 retired=3 ns=870390911 calls=1000 bytes=97537
+    lr475_churn_linux_test.go:118: LR475 rich=false rank=false phase=pruned pair=1 packs=3 logical=1608377 physical=1613824 copied=371 retired=1 ns=56019303 calls=1000 bytes=97561
+=== RUN   TestLR475Churn/rich=true
+    lr475_churn_linux_test.go:118: LR475 rich=true rank=false phase=all-versions pair=0 packs=7 logical=4789497 physical=4800512 copied=7200 retired=3 ns=1349792198 calls=1000 bytes=100176
+    lr475_churn_linux_test.go:81: fixture did not activate writer pruned
+--- FAIL: TestLR475Churn (7.46s)
+    --- PASS: TestLR475Churn/rich=false (5.77s)
+    --- FAIL: TestLR475Churn/rich=true (1.68s)
+FAIL
+exit status 1
+FAIL	zeros3	7.465s

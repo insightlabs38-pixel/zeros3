@@ -1,0 +1,14 @@
+=== RUN   TestLR475Churn
+=== RUN   TestLR475Churn/rich=true
+    lr475_churn_linux_test.go:118: LR475 rich=true rank=false phase=all-versions pair=0 packs=7 logical=4795661 physical=4808704 copied=7200 retired=3 written=7 ns=1313893749 calls=1000 bytes=100269
+    lr475_churn_linux_test.go:118: LR475 rich=true rank=false phase=pruned pair=0 packs=3 logical=1899406 physical=1904640 copied=0 retired=0 written=0 ns=11228979 calls=1000 bytes=100269
+    lr475_churn_linux_test.go:118: LR475 rich=true rank=true phase=all-versions pair=0 packs=7 logical=4795661 physical=4808704 copied=7200 retired=3 written=7 ns=933608824 calls=13 bytes=100269
+    lr475_churn_linux_test.go:118: LR475 rich=true rank=true phase=pruned pair=0 packs=3 logical=1899406 physical=1904640 copied=0 retired=0 written=0 ns=11179468 calls=13 bytes=100269
+    lr475_churn_linux_test.go:118: LR475 rich=true rank=true phase=all-versions pair=1 packs=7 logical=4795661 physical=4808704 copied=7200 retired=3 written=7 ns=1443908448 calls=13 bytes=100269
+    lr475_churn_linux_test.go:118: LR475 rich=true rank=true phase=pruned pair=1 packs=3 logical=1899406 physical=1904640 copied=0 retired=0 written=0 ns=12896278 calls=13 bytes=100269
+    lr475_churn_linux_test.go:118: LR475 rich=true rank=false phase=all-versions pair=1 packs=7 logical=4795661 physical=4808704 copied=7200 retired=3 written=7 ns=1002323191 calls=1000 bytes=100269
+    lr475_churn_linux_test.go:118: LR475 rich=true rank=false phase=pruned pair=1 packs=3 logical=1899406 physical=1904640 copied=0 retired=0 written=0 ns=11646078 calls=1000 bytes=100269
+--- PASS: TestLR475Churn (5.75s)
+    --- PASS: TestLR475Churn/rich=true (5.75s)
+PASS
+ok  	zeros3	5.762s
