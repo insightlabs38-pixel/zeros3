@@ -50,3 +50,7 @@ persisted resolution is effectively unchanged; no apply default.
 - [MA1308](../MA1308/RESULT.md) is the qualified flat builder add-on to
   MA1307. Its cumulative standalone form is an alternative to stacking
   the matching add-ons. Frame bytes and replay remain identical.
+
+[MA1309](../MA1309/RESULT.md) compared actual durable apply on
+checkpoint copies: identical grown journals and survivors; small
+allocation savings, no consistent whole-apply speedup.
