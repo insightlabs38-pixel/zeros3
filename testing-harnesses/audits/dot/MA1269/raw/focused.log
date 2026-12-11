@@ -1,0 +1,134 @@
+=== RUN   TestMA1269OffloadPhaseBreakdown
+=== RUN   TestMA1269OffloadPhaseBreakdown/single-small
+=== RUN   TestMA1269OffloadPhaseBreakdown/single-small/0/0
+    ma1269_test.go:193: lane=single-small pair=0 mode=0 source=974172 reads=1948344 body=974172 verified=974172 puts=1 gets=2 alloc=1548008 elapsed=15479503 prep=1421118 send=8160620 verify=2969879 publish=2927886
+=== RUN   TestMA1269OffloadPhaseBreakdown/single-small/0/1
+    ma1269_test.go:193: lane=single-small pair=0 mode=1 source=974172 reads=974172 body=974172 verified=974172 puts=1 gets=2 alloc=1504016 elapsed=11353620 prep=1730064 send=3858035 verify=3303311 publish=2462210
+=== RUN   TestMA1269OffloadPhaseBreakdown/single-small/1/1
+    ma1269_test.go:193: lane=single-small pair=1 mode=1 source=974172 reads=974172 body=974172 verified=974172 puts=1 gets=2 alloc=1470440 elapsed=9965355 prep=983079 send=5029058 verify=1203486 publish=2749732
+=== RUN   TestMA1269OffloadPhaseBreakdown/single-small/1/0
+    ma1269_test.go:193: lane=single-small pair=1 mode=0 source=974172 reads=1948344 body=974172 verified=974172 puts=1 gets=2 alloc=1549112 elapsed=9363144 prep=826614 send=4763533 verify=1306851 publish=2466146
+=== RUN   TestMA1269OffloadPhaseBreakdown/single-small/2/0
+    ma1269_test.go:193: lane=single-small pair=2 mode=0 source=974172 reads=1948344 body=974172 verified=974172 puts=1 gets=2 alloc=1537256 elapsed=9570381 prep=1154708 send=4467016 verify=1551134 publish=2397523
+=== RUN   TestMA1269OffloadPhaseBreakdown/single-small/2/1
+    ma1269_test.go:193: lane=single-small pair=2 mode=1 source=974172 reads=974172 body=974172 verified=974172 puts=1 gets=2 alloc=1504616 elapsed=8551223 prep=1369771 send=3202059 verify=1321388 publish=2658005
+=== RUN   TestMA1269OffloadPhaseBreakdown/single-small/3/1
+    ma1269_test.go:193: lane=single-small pair=3 mode=1 source=974172 reads=974172 body=974172 verified=974172 puts=1 gets=2 alloc=1517768 elapsed=9345978 prep=1373717 send=3830163 verify=1587920 publish=2554178
+=== RUN   TestMA1269OffloadPhaseBreakdown/single-small/3/0
+    ma1269_test.go:193: lane=single-small pair=3 mode=0 source=974172 reads=1948344 body=974172 verified=974172 puts=1 gets=2 alloc=1537584 elapsed=9216624 prep=911021 send=4612586 verify=1348744 publish=2344273
+=== RUN   TestMA1269OffloadPhaseBreakdown/single-wide
+=== RUN   TestMA1269OffloadPhaseBreakdown/single-wide/0/0
+    ma1269_test.go:193: lane=single-wide pair=0 mode=0 source=15744224 reads=31488448 body=15744224 verified=15744224 puts=1 gets=2 alloc=17671968 elapsed=134419309 prep=12605578 send=63623103 verify=20665672 publish=37524956
+=== RUN   TestMA1269OffloadPhaseBreakdown/single-wide/0/1
+    ma1269_test.go:193: lane=single-wide pair=0 mode=1 source=15744224 reads=15744224 body=15744224 verified=15744224 puts=1 gets=2 alloc=17645672 elapsed=94225818 prep=13077097 send=27988281 verify=20014467 publish=33145973
+=== RUN   TestMA1269OffloadPhaseBreakdown/single-wide/1/1
+    ma1269_test.go:193: lane=single-wide pair=1 mode=1 source=15744224 reads=15744224 body=15744224 verified=15744224 puts=1 gets=2 alloc=17638392 elapsed=104851967 prep=19080030 send=29009874 verify=22227266 publish=34534797
+=== RUN   TestMA1269OffloadPhaseBreakdown/single-wide/1/0
+    ma1269_test.go:193: lane=single-wide pair=1 mode=0 source=15744224 reads=31488448 body=15744224 verified=15744224 puts=1 gets=2 alloc=17669368 elapsed=110285543 prep=12608582 send=43920540 verify=19510118 publish=34246303
+=== RUN   TestMA1269OffloadPhaseBreakdown/single-wide/2/0
+    ma1269_test.go:193: lane=single-wide pair=2 mode=0 source=15744224 reads=31488448 body=15744224 verified=15744224 puts=1 gets=2 alloc=17671688 elapsed=121452893 prep=14006096 send=47182048 verify=18061117 publish=42203632
+=== RUN   TestMA1269OffloadPhaseBreakdown/single-wide/2/1
+    ma1269_test.go:193: lane=single-wide pair=2 mode=1 source=15744224 reads=15744224 body=15744224 verified=15744224 puts=1 gets=2 alloc=17636672 elapsed=99336894 prep=16872349 send=27676356 verify=18829594 publish=35958595
+=== RUN   TestMA1269OffloadPhaseBreakdown/single-wide/3/1
+    ma1269_test.go:193: lane=single-wide pair=3 mode=1 source=15744224 reads=15744224 body=15744224 verified=15744224 puts=1 gets=2 alloc=17638008 elapsed=171812077 prep=17855644 send=30430241 verify=18630659 publish=104895533
+=== RUN   TestMA1269OffloadPhaseBreakdown/single-wide/3/0
+    ma1269_test.go:193: lane=single-wide pair=3 mode=0 source=15744224 reads=31488448 body=15744224 verified=15744224 puts=1 gets=2 alloc=17671224 elapsed=120795265 prep=13590453 send=45970397 verify=25192481 publish=36041934
+=== RUN   TestMA1269OffloadPhaseBreakdown/single-wide-delayed
+=== RUN   TestMA1269OffloadPhaseBreakdown/single-wide-delayed/0/0
+    ma1269_test.go:193: lane=single-wide-delayed pair=0 mode=0 source=15744224 reads=31488448 body=15744224 verified=15744224 puts=1 gets=2 alloc=17667936 elapsed=141109997 prep=12267222 send=64400981 verify=25220541 publish=39221253
+=== RUN   TestMA1269OffloadPhaseBreakdown/single-wide-delayed/0/1
+    ma1269_test.go:193: lane=single-wide-delayed pair=0 mode=1 source=15744224 reads=15744224 body=15744224 verified=15744224 puts=1 gets=2 alloc=17636368 elapsed=114519725 prep=19443899 send=30070661 verify=25923689 publish=39081476
+=== RUN   TestMA1269OffloadPhaseBreakdown/single-wide-delayed/1/1
+    ma1269_test.go:193: lane=single-wide-delayed pair=1 mode=1 source=15744224 reads=15744224 body=15744224 verified=15744224 puts=1 gets=2 alloc=17636272 elapsed=115446486 prep=19668598 send=31664370 verify=26144749 publish=37968769
+=== RUN   TestMA1269OffloadPhaseBreakdown/single-wide-delayed/1/0
+    ma1269_test.go:193: lane=single-wide-delayed pair=1 mode=0 source=15744224 reads=31488448 body=15744224 verified=15744224 puts=1 gets=2 alloc=17667536 elapsed=128309592 prep=12165918 send=49224061 verify=28450238 publish=38469375
+=== RUN   TestMA1269OffloadPhaseBreakdown/single-wide-delayed/2/0
+    ma1269_test.go:193: lane=single-wide-delayed pair=2 mode=0 source=15744224 reads=31488448 body=15744224 verified=15744224 puts=1 gets=2 alloc=17668032 elapsed=130063124 prep=12048822 send=48755859 verify=30647133 publish=38611310
+=== RUN   TestMA1269OffloadPhaseBreakdown/single-wide-delayed/2/1
+    ma1269_test.go:193: lane=single-wide-delayed pair=2 mode=1 source=15744224 reads=15744224 body=15744224 verified=15744224 puts=1 gets=2 alloc=17636240 elapsed=116072797 prep=18860042 send=30913905 verify=27692848 publish=38606002
+=== RUN   TestMA1269OffloadPhaseBreakdown/single-wide-delayed/3/1
+    ma1269_test.go:193: lane=single-wide-delayed pair=3 mode=1 source=15744224 reads=15744224 body=15744224 verified=15744224 puts=1 gets=2 alloc=17635200 elapsed=111033576 prep=17031863 send=31944950 verify=23144818 publish=38911945
+=== RUN   TestMA1269OffloadPhaseBreakdown/single-wide-delayed/3/0
+    ma1269_test.go:193: lane=single-wide-delayed pair=3 mode=0 source=15744224 reads=31488448 body=15744224 verified=15744224 puts=1 gets=2 alloc=17667696 elapsed=171920160 prep=22083419 send=65383201 verify=44749919 publish=39703621
+=== RUN   TestMA1269OffloadPhaseBreakdown/bundle
+=== RUN   TestMA1269OffloadPhaseBreakdown/bundle/0/0
+    ma1269_test.go:193: lane=bundle pair=0 mode=0 source=2563084 reads=5126168 body=2563319 verified=2563319 puts=1 gets=3 alloc=3735320 elapsed=28542441 prep=1962666 send=12840709 verify=5932357 publish=7806709
+=== RUN   TestMA1269OffloadPhaseBreakdown/bundle/0/1
+    ma1269_test.go:193: lane=bundle pair=0 mode=1 source=2563084 reads=5126168 body=2563319 verified=2563319 puts=1 gets=3 alloc=3806432 elapsed=20991338 prep=1920182 send=7102376 verify=5916127 publish=6052653
+=== RUN   TestMA1269OffloadPhaseBreakdown/bundle/1/1
+    ma1269_test.go:193: lane=bundle pair=1 mode=1 source=2563084 reads=5126168 body=2563319 verified=2563319 puts=1 gets=3 alloc=3806352 elapsed=18748994 prep=1960564 send=8295909 verify=2355941 publish=6136580
+=== RUN   TestMA1269OffloadPhaseBreakdown/bundle/1/0
+    ma1269_test.go:193: lane=bundle pair=1 mode=0 source=2563084 reads=5126168 body=2563319 verified=2563319 puts=1 gets=3 alloc=3820992 elapsed=18705954 prep=1907523 send=8105602 verify=2303712 publish=6389117
+=== RUN   TestMA1269OffloadPhaseBreakdown/bundle/2/0
+    ma1269_test.go:193: lane=bundle pair=2 mode=0 source=2563084 reads=5126168 body=2563319 verified=2563319 puts=1 gets=3 alloc=3805960 elapsed=18881590 prep=1986813 send=8074991 verify=2326706 publish=6493080
+=== RUN   TestMA1269OffloadPhaseBreakdown/bundle/2/1
+    ma1269_test.go:193: lane=bundle pair=2 mode=1 source=2563084 reads=5126168 body=2563319 verified=2563319 puts=1 gets=3 alloc=3807384 elapsed=23154111 prep=2022827 send=11072096 verify=2995137 publish=7064051
+=== RUN   TestMA1269OffloadPhaseBreakdown/bundle/3/1
+    ma1269_test.go:193: lane=bundle pair=3 mode=1 source=2563084 reads=5126168 body=2563319 verified=2563319 puts=1 gets=3 alloc=3820816 elapsed=19996749 prep=2109899 send=8939251 verify=2390764 publish=6556835
+=== RUN   TestMA1269OffloadPhaseBreakdown/bundle/3/0
+    ma1269_test.go:193: lane=bundle pair=3 mode=0 source=2563084 reads=5126168 body=2563319 verified=2563319 puts=1 gets=3 alloc=3806952 elapsed=20232762 prep=2053424 send=8448305 verify=2749746 publish=6981287
+=== RUN   TestMA1269OffloadPhaseBreakdown/multi
+=== RUN   TestMA1269OffloadPhaseBreakdown/multi/0/0
+    ma1269_test.go:193: lane=multi pair=0 mode=0 source=19942676 reads=39885352 body=19942676 verified=19942676 puts=2 gets=2 alloc=22076976 elapsed=204615334 prep=17192246 send=117720403 verify=26149755 publish=43552930
+=== RUN   TestMA1269OffloadPhaseBreakdown/multi/0/1
+    ma1269_test.go:193: lane=multi pair=0 mode=1 source=19942676 reads=39885352 body=19942676 verified=19942676 puts=2 gets=2 alloc=22055376 elapsed=162593488 prep=15310251 send=75325844 verify=25630190 publish=46327203
+=== RUN   TestMA1269OffloadPhaseBreakdown/multi/1/1
+    ma1269_test.go:193: lane=multi pair=1 mode=1 source=19942676 reads=39885352 body=19942676 verified=19942676 puts=2 gets=2 alloc=22055400 elapsed=160541366 prep=16285756 send=77502338 verify=23299898 publish=43453374
+=== RUN   TestMA1269OffloadPhaseBreakdown/multi/1/0
+    ma1269_test.go:193: lane=multi pair=1 mode=0 source=19942676 reads=39885352 body=19942676 verified=19942676 puts=2 gets=2 alloc=22056568 elapsed=157754143 prep=15768003 send=77034777 verify=23340849 publish=41610514
+=== RUN   TestMA1269OffloadPhaseBreakdown/multi/2/0
+    ma1269_test.go:193: lane=multi pair=2 mode=0 source=19942676 reads=39885352 body=19942676 verified=19942676 puts=2 gets=2 alloc=22089728 elapsed=602573096 prep=14642152 send=470568242 verify=47909234 publish=69453468
+=== RUN   TestMA1269OffloadPhaseBreakdown/multi/2/1
+    ma1269_test.go:193: lane=multi pair=2 mode=1 source=19942676 reads=39885352 body=19942676 verified=19942676 puts=2 gets=2 alloc=22055288 elapsed=156697516 prep=14907672 send=75595772 verify=24566823 publish=41627249
+=== RUN   TestMA1269OffloadPhaseBreakdown/multi/3/1
+    ma1269_test.go:193: lane=multi pair=3 mode=1 source=19942676 reads=39885352 body=19942676 verified=19942676 puts=2 gets=2 alloc=22089080 elapsed=162948791 prep=15716979 send=76797766 verify=28788123 publish=41645923
+=== RUN   TestMA1269OffloadPhaseBreakdown/multi/3/0
+    ma1269_test.go:193: lane=multi pair=3 mode=0 source=19942676 reads=39885352 body=19942676 verified=19942676 puts=2 gets=2 alloc=22090392 elapsed=187657955 prep=14981273 send=106542068 verify=23941033 publish=42193581
+--- PASS: TestMA1269OffloadPhaseBreakdown (8.08s)
+    --- PASS: TestMA1269OffloadPhaseBreakdown/single-small (0.23s)
+        --- PASS: TestMA1269OffloadPhaseBreakdown/single-small/0/0 (0.04s)
+        --- PASS: TestMA1269OffloadPhaseBreakdown/single-small/0/1 (0.03s)
+        --- PASS: TestMA1269OffloadPhaseBreakdown/single-small/1/1 (0.02s)
+        --- PASS: TestMA1269OffloadPhaseBreakdown/single-small/1/0 (0.02s)
+        --- PASS: TestMA1269OffloadPhaseBreakdown/single-small/2/0 (0.02s)
+        --- PASS: TestMA1269OffloadPhaseBreakdown/single-small/2/1 (0.03s)
+        --- PASS: TestMA1269OffloadPhaseBreakdown/single-small/3/1 (0.02s)
+        --- PASS: TestMA1269OffloadPhaseBreakdown/single-small/3/0 (0.02s)
+    --- PASS: TestMA1269OffloadPhaseBreakdown/single-wide (2.33s)
+        --- PASS: TestMA1269OffloadPhaseBreakdown/single-wide/0/0 (0.24s)
+        --- PASS: TestMA1269OffloadPhaseBreakdown/single-wide/0/1 (0.20s)
+        --- PASS: TestMA1269OffloadPhaseBreakdown/single-wide/1/1 (0.20s)
+        --- PASS: TestMA1269OffloadPhaseBreakdown/single-wide/1/0 (0.21s)
+        --- PASS: TestMA1269OffloadPhaseBreakdown/single-wide/2/0 (0.22s)
+        --- PASS: TestMA1269OffloadPhaseBreakdown/single-wide/2/1 (0.20s)
+        --- PASS: TestMA1269OffloadPhaseBreakdown/single-wide/3/1 (0.33s)
+        --- PASS: TestMA1269OffloadPhaseBreakdown/single-wide/3/0 (0.72s)
+    --- PASS: TestMA1269OffloadPhaseBreakdown/single-wide-delayed (2.32s)
+        --- PASS: TestMA1269OffloadPhaseBreakdown/single-wide-delayed/0/0 (0.25s)
+        --- PASS: TestMA1269OffloadPhaseBreakdown/single-wide-delayed/0/1 (0.21s)
+        --- PASS: TestMA1269OffloadPhaseBreakdown/single-wide-delayed/1/1 (0.22s)
+        --- PASS: TestMA1269OffloadPhaseBreakdown/single-wide-delayed/1/0 (0.23s)
+        --- PASS: TestMA1269OffloadPhaseBreakdown/single-wide-delayed/2/0 (0.24s)
+        --- PASS: TestMA1269OffloadPhaseBreakdown/single-wide-delayed/2/1 (0.22s)
+        --- PASS: TestMA1269OffloadPhaseBreakdown/single-wide-delayed/3/1 (0.22s)
+        --- PASS: TestMA1269OffloadPhaseBreakdown/single-wide-delayed/3/0 (0.74s)
+    --- PASS: TestMA1269OffloadPhaseBreakdown/bundle (0.39s)
+        --- PASS: TestMA1269OffloadPhaseBreakdown/bundle/0/0 (0.06s)
+        --- PASS: TestMA1269OffloadPhaseBreakdown/bundle/0/1 (0.05s)
+        --- PASS: TestMA1269OffloadPhaseBreakdown/bundle/1/1 (0.04s)
+        --- PASS: TestMA1269OffloadPhaseBreakdown/bundle/1/0 (0.04s)
+        --- PASS: TestMA1269OffloadPhaseBreakdown/bundle/2/0 (0.05s)
+        --- PASS: TestMA1269OffloadPhaseBreakdown/bundle/2/1 (0.05s)
+        --- PASS: TestMA1269OffloadPhaseBreakdown/bundle/3/1 (0.05s)
+        --- PASS: TestMA1269OffloadPhaseBreakdown/bundle/3/0 (0.04s)
+    --- PASS: TestMA1269OffloadPhaseBreakdown/multi (2.81s)
+        --- PASS: TestMA1269OffloadPhaseBreakdown/multi/0/0 (0.33s)
+        --- PASS: TestMA1269OffloadPhaseBreakdown/multi/0/1 (0.29s)
+        --- PASS: TestMA1269OffloadPhaseBreakdown/multi/1/1 (0.28s)
+        --- PASS: TestMA1269OffloadPhaseBreakdown/multi/1/0 (0.28s)
+        --- PASS: TestMA1269OffloadPhaseBreakdown/multi/2/0 (0.72s)
+        --- PASS: TestMA1269OffloadPhaseBreakdown/multi/2/1 (0.30s)
+        --- PASS: TestMA1269OffloadPhaseBreakdown/multi/3/1 (0.28s)
+        --- PASS: TestMA1269OffloadPhaseBreakdown/multi/3/0 (0.32s)
+PASS
+ok  	zeros3	8.089s
