@@ -1,0 +1,147 @@
+=== RUN   TestMA1176TierPlanShape
+=== RUN   TestMA1176TierPlanShape/192/1
+    ma1176_test.go:92: catalog=192 requested=1 pair=0 variant=0 cpu=36000 alloc=5600 moves=1
+    ma1176_test.go:92: catalog=192 requested=1 pair=0 variant=1 cpu=26000 alloc=5600 moves=1
+    ma1176_test.go:92: catalog=192 requested=1 pair=0 variant=2 cpu=29000 alloc=5600 moves=1
+    ma1176_test.go:92: catalog=192 requested=1 pair=1 variant=1 cpu=19000 alloc=5600 moves=1
+    ma1176_test.go:92: catalog=192 requested=1 pair=1 variant=2 cpu=19000 alloc=5600 moves=1
+    ma1176_test.go:92: catalog=192 requested=1 pair=1 variant=0 cpu=28000 alloc=5600 moves=1
+    ma1176_test.go:92: catalog=192 requested=1 pair=2 variant=2 cpu=19000 alloc=5600 moves=1
+    ma1176_test.go:92: catalog=192 requested=1 pair=2 variant=0 cpu=22000 alloc=5600 moves=1
+    ma1176_test.go:92: catalog=192 requested=1 pair=2 variant=1 cpu=15000 alloc=5600 moves=1
+    ma1176_test.go:92: catalog=192 requested=1 pair=3 variant=0 cpu=23000 alloc=5600 moves=1
+    ma1176_test.go:92: catalog=192 requested=1 pair=3 variant=2 cpu=16000 alloc=5600 moves=1
+    ma1176_test.go:92: catalog=192 requested=1 pair=3 variant=1 cpu=17000 alloc=5600 moves=1
+=== RUN   TestMA1176TierPlanShape/192/0
+    ma1176_test.go:92: catalog=192 requested=0 pair=0 variant=0 cpu=1140000 alloc=615120 moves=96
+    ma1176_test.go:92: catalog=192 requested=0 pair=0 variant=1 cpu=933000 alloc=641560 moves=96
+    ma1176_test.go:92: catalog=192 requested=0 pair=0 variant=2 cpu=991000 alloc=624080 moves=96
+    ma1176_test.go:92: catalog=192 requested=0 pair=1 variant=1 cpu=841000 alloc=641560 moves=96
+    ma1176_test.go:92: catalog=192 requested=0 pair=1 variant=2 cpu=1130000 alloc=624080 moves=96
+    ma1176_test.go:92: catalog=192 requested=0 pair=1 variant=0 cpu=1078000 alloc=615120 moves=96
+    ma1176_test.go:92: catalog=192 requested=0 pair=2 variant=2 cpu=1010000 alloc=624080 moves=96
+    ma1176_test.go:92: catalog=192 requested=0 pair=2 variant=0 cpu=1242000 alloc=615120 moves=96
+    ma1176_test.go:92: catalog=192 requested=0 pair=2 variant=1 cpu=863000 alloc=641560 moves=96
+    ma1176_test.go:92: catalog=192 requested=0 pair=3 variant=0 cpu=994000 alloc=615120 moves=96
+    ma1176_test.go:92: catalog=192 requested=0 pair=3 variant=2 cpu=1141000 alloc=624080 moves=96
+    ma1176_test.go:92: catalog=192 requested=0 pair=3 variant=1 cpu=968000 alloc=641560 moves=96
+=== RUN   TestMA1176TierPlanShape/4096/1
+    ma1176_test.go:92: catalog=4096 requested=1 pair=0 variant=0 cpu=71000 alloc=5600 moves=1
+    ma1176_test.go:92: catalog=4096 requested=1 pair=0 variant=1 cpu=26000 alloc=5600 moves=1
+    ma1176_test.go:92: catalog=4096 requested=1 pair=0 variant=2 cpu=22000 alloc=5600 moves=1
+    ma1176_test.go:92: catalog=4096 requested=1 pair=1 variant=1 cpu=27000 alloc=5600 moves=1
+    ma1176_test.go:92: catalog=4096 requested=1 pair=1 variant=2 cpu=22000 alloc=5600 moves=1
+    ma1176_test.go:92: catalog=4096 requested=1 pair=1 variant=0 cpu=23000 alloc=5600 moves=1
+    ma1176_test.go:92: catalog=4096 requested=1 pair=2 variant=2 cpu=22000 alloc=5600 moves=1
+    ma1176_test.go:92: catalog=4096 requested=1 pair=2 variant=0 cpu=17000 alloc=5600 moves=1
+    ma1176_test.go:92: catalog=4096 requested=1 pair=2 variant=1 cpu=17000 alloc=5600 moves=1
+    ma1176_test.go:92: catalog=4096 requested=1 pair=3 variant=0 cpu=19000 alloc=5600 moves=1
+    ma1176_test.go:92: catalog=4096 requested=1 pair=3 variant=2 cpu=23000 alloc=5600 moves=1
+    ma1176_test.go:92: catalog=4096 requested=1 pair=3 variant=1 cpu=19000 alloc=5600 moves=1
+=== RUN   TestMA1176TierPlanShape/4096/128
+    ma1176_test.go:92: catalog=4096 requested=128 pair=0 variant=0 cpu=1581000 alloc=791600 moves=130
+    ma1176_test.go:92: catalog=4096 requested=128 pair=0 variant=1 cpu=1537000 alloc=835960 moves=130
+    ma1176_test.go:92: catalog=4096 requested=128 pair=0 variant=2 cpu=2004000 alloc=803120 moves=130
+    ma1176_test.go:92: catalog=4096 requested=128 pair=1 variant=1 cpu=1390000 alloc=835960 moves=130
+    ma1176_test.go:92: catalog=4096 requested=128 pair=1 variant=2 cpu=1947000 alloc=803120 moves=130
+    ma1176_test.go:92: catalog=4096 requested=128 pair=1 variant=0 cpu=1476000 alloc=791600 moves=130
+    ma1176_test.go:92: catalog=4096 requested=128 pair=2 variant=2 cpu=1912000 alloc=803120 moves=130
+    ma1176_test.go:92: catalog=4096 requested=128 pair=2 variant=0 cpu=1450000 alloc=791600 moves=130
+    ma1176_test.go:92: catalog=4096 requested=128 pair=2 variant=1 cpu=1326000 alloc=835960 moves=130
+    ma1176_test.go:92: catalog=4096 requested=128 pair=3 variant=0 cpu=1432000 alloc=791600 moves=130
+    ma1176_test.go:92: catalog=4096 requested=128 pair=3 variant=2 cpu=1902000 alloc=803120 moves=130
+    ma1176_test.go:92: catalog=4096 requested=128 pair=3 variant=1 cpu=1455000 alloc=835960 moves=130
+=== RUN   TestMA1176TierPlanShape/4096/512
+    ma1176_test.go:92: catalog=4096 requested=512 pair=0 variant=0 cpu=10473000 alloc=3194800 moves=514
+    ma1176_test.go:92: catalog=4096 requested=512 pair=0 variant=1 cpu=10421000 alloc=3378680 moves=514
+    ma1176_test.go:92: catalog=4096 requested=512 pair=0 variant=2 cpu=9507000 alloc=3242160 moves=514
+    ma1176_test.go:92: catalog=4096 requested=512 pair=1 variant=1 cpu=8162000 alloc=3378680 moves=514
+    ma1176_test.go:92: catalog=4096 requested=512 pair=1 variant=2 cpu=8669000 alloc=3242160 moves=514
+    ma1176_test.go:92: catalog=4096 requested=512 pair=1 variant=0 cpu=10378000 alloc=3194800 moves=514
+    ma1176_test.go:92: catalog=4096 requested=512 pair=2 variant=2 cpu=8966000 alloc=3242160 moves=514
+    ma1176_test.go:92: catalog=4096 requested=512 pair=2 variant=0 cpu=10021000 alloc=3195024 moves=514
+    ma1176_test.go:92: catalog=4096 requested=512 pair=2 variant=1 cpu=7513000 alloc=3378680 moves=514
+    ma1176_test.go:92: catalog=4096 requested=512 pair=3 variant=0 cpu=10690000 alloc=3194800 moves=514
+    ma1176_test.go:92: catalog=4096 requested=512 pair=3 variant=2 cpu=9061000 alloc=3242160 moves=514
+    ma1176_test.go:92: catalog=4096 requested=512 pair=3 variant=1 cpu=7361000 alloc=3378792 moves=514
+=== RUN   TestMA1176TierPlanShape/4096/0
+    ma1176_test.go:92: catalog=4096 requested=0 pair=0 variant=0 cpu=84537000 alloc=13231248 moves=2048
+    ma1176_test.go:92: catalog=4096 requested=0 pair=0 variant=1 cpu=30473000 alloc=13940720 moves=2048
+    ma1176_test.go:92: catalog=4096 requested=0 pair=0 variant=2 cpu=35790000 alloc=13394752 moves=2048
+    ma1176_test.go:92: catalog=4096 requested=0 pair=1 variant=1 cpu=41761000 alloc=13940720 moves=2048
+    ma1176_test.go:92: catalog=4096 requested=0 pair=1 variant=2 cpu=34278000 alloc=13394640 moves=2048
+    ma1176_test.go:92: catalog=4096 requested=0 pair=1 variant=0 cpu=85194000 alloc=13230800 moves=2048
+    ma1176_test.go:92: catalog=4096 requested=0 pair=2 variant=2 cpu=37847000 alloc=13395312 moves=2048
+    ma1176_test.go:92: catalog=4096 requested=0 pair=2 variant=0 cpu=85522000 alloc=13231248 moves=2048
+    ma1176_test.go:92: catalog=4096 requested=0 pair=2 variant=1 cpu=29934000 alloc=13941168 moves=2048
+    ma1176_test.go:92: catalog=4096 requested=0 pair=3 variant=0 cpu=83262000 alloc=13231024 moves=2048
+    ma1176_test.go:92: catalog=4096 requested=0 pair=3 variant=2 cpu=37745000 alloc=13394976 moves=2048
+    ma1176_test.go:92: catalog=4096 requested=0 pair=3 variant=1 cpu=36963000 alloc=13940720 moves=2048
+=== RUN   TestMA1176TierPlanShape/16384/1
+    ma1176_test.go:92: catalog=16384 requested=1 pair=0 variant=0 cpu=24000 alloc=5600 moves=1
+    ma1176_test.go:92: catalog=16384 requested=1 pair=0 variant=1 cpu=23000 alloc=5600 moves=1
+    ma1176_test.go:92: catalog=16384 requested=1 pair=0 variant=2 cpu=28000 alloc=5600 moves=1
+    ma1176_test.go:92: catalog=16384 requested=1 pair=1 variant=1 cpu=19000 alloc=5600 moves=1
+    ma1176_test.go:92: catalog=16384 requested=1 pair=1 variant=2 cpu=26000 alloc=5600 moves=1
+    ma1176_test.go:92: catalog=16384 requested=1 pair=1 variant=0 cpu=26000 alloc=5600 moves=1
+    ma1176_test.go:92: catalog=16384 requested=1 pair=2 variant=2 cpu=25000 alloc=5600 moves=1
+    ma1176_test.go:92: catalog=16384 requested=1 pair=2 variant=0 cpu=19000 alloc=5600 moves=1
+    ma1176_test.go:92: catalog=16384 requested=1 pair=2 variant=1 cpu=16000 alloc=5600 moves=1
+    ma1176_test.go:92: catalog=16384 requested=1 pair=3 variant=0 cpu=76000 alloc=5600 moves=1
+    ma1176_test.go:92: catalog=16384 requested=1 pair=3 variant=2 cpu=48000 alloc=5600 moves=1
+    ma1176_test.go:92: catalog=16384 requested=1 pair=3 variant=1 cpu=21000 alloc=5600 moves=1
+=== RUN   TestMA1176TierPlanShape/16384/128
+    ma1176_test.go:92: catalog=16384 requested=128 pair=0 variant=0 cpu=2271000 alloc=791600 moves=130
+    ma1176_test.go:92: catalog=16384 requested=128 pair=0 variant=1 cpu=2915000 alloc=835960 moves=130
+    ma1176_test.go:92: catalog=16384 requested=128 pair=0 variant=2 cpu=4178000 alloc=803120 moves=130
+    ma1176_test.go:92: catalog=16384 requested=128 pair=1 variant=1 cpu=2000000 alloc=835960 moves=130
+    ma1176_test.go:92: catalog=16384 requested=128 pair=1 variant=2 cpu=4263000 alloc=803120 moves=130
+    ma1176_test.go:92: catalog=16384 requested=128 pair=1 variant=0 cpu=1853000 alloc=791600 moves=130
+    ma1176_test.go:92: catalog=16384 requested=128 pair=2 variant=2 cpu=4401000 alloc=803120 moves=130
+    ma1176_test.go:92: catalog=16384 requested=128 pair=2 variant=0 cpu=1982000 alloc=791600 moves=130
+    ma1176_test.go:92: catalog=16384 requested=128 pair=2 variant=1 cpu=2185000 alloc=835960 moves=130
+    ma1176_test.go:92: catalog=16384 requested=128 pair=3 variant=0 cpu=1776000 alloc=791600 moves=130
+    ma1176_test.go:92: catalog=16384 requested=128 pair=3 variant=2 cpu=4335000 alloc=803120 moves=130
+    ma1176_test.go:92: catalog=16384 requested=128 pair=3 variant=1 cpu=2014000 alloc=835960 moves=130
+=== RUN   TestMA1176TierPlanShape/16384/512
+    ma1176_test.go:92: catalog=16384 requested=512 pair=0 variant=0 cpu=13077000 alloc=3194800 moves=514
+    ma1176_test.go:92: catalog=16384 requested=512 pair=0 variant=1 cpu=7968000 alloc=3378680 moves=514
+    ma1176_test.go:92: catalog=16384 requested=512 pair=0 variant=2 cpu=12293000 alloc=3242160 moves=514
+    ma1176_test.go:92: catalog=16384 requested=512 pair=1 variant=1 cpu=16644000 alloc=3378680 moves=514
+    ma1176_test.go:92: catalog=16384 requested=512 pair=1 variant=2 cpu=12594000 alloc=3242160 moves=514
+    ma1176_test.go:92: catalog=16384 requested=512 pair=1 variant=0 cpu=9444000 alloc=3194800 moves=514
+    ma1176_test.go:92: catalog=16384 requested=512 pair=2 variant=2 cpu=13281000 alloc=3242160 moves=514
+    ma1176_test.go:92: catalog=16384 requested=512 pair=2 variant=0 cpu=9933000 alloc=3194800 moves=514
+    ma1176_test.go:92: catalog=16384 requested=512 pair=2 variant=1 cpu=6417000 alloc=3378680 moves=514
+    ma1176_test.go:92: catalog=16384 requested=512 pair=3 variant=0 cpu=10570000 alloc=3194800 moves=514
+    ma1176_test.go:92: catalog=16384 requested=512 pair=3 variant=2 cpu=13375000 alloc=3242160 moves=514
+    ma1176_test.go:92: catalog=16384 requested=512 pair=3 variant=1 cpu=6457000 alloc=3378680 moves=514
+=== RUN   TestMA1176TierPlanShape/16384/0
+    ma1176_test.go:92: catalog=16384 requested=0 pair=0 variant=0 cpu=408196000 alloc=22298912 moves=8192
+    ma1176_test.go:92: catalog=16384 requested=0 pair=0 variant=1 cpu=63858000 alloc=23434784 moves=8192
+    ma1176_test.go:92: catalog=16384 requested=0 pair=0 variant=2 cpu=67658000 alloc=22561056 moves=8192
+    ma1176_test.go:92: catalog=16384 requested=0 pair=1 variant=1 cpu=53103000 alloc=23434784 moves=8192
+    ma1176_test.go:92: catalog=16384 requested=0 pair=1 variant=2 cpu=54243000 alloc=22561056 moves=8192
+    ma1176_test.go:92: catalog=16384 requested=0 pair=1 variant=0 cpu=861385000 alloc=22298912 moves=8192
+    ma1176_test.go:92: catalog=16384 requested=0 pair=2 variant=2 cpu=73160000 alloc=22561056 moves=8192
+    ma1176_test.go:92: catalog=16384 requested=0 pair=2 variant=0 cpu=420556000 alloc=22298912 moves=8192
+    ma1176_test.go:92: catalog=16384 requested=0 pair=2 variant=1 cpu=51780000 alloc=23434784 moves=8192
+    ma1176_test.go:92: catalog=16384 requested=0 pair=3 variant=0 cpu=420547000 alloc=22298912 moves=8192
+    ma1176_test.go:92: catalog=16384 requested=0 pair=3 variant=2 cpu=61029000 alloc=22561056 moves=8192
+    ma1176_test.go:92: catalog=16384 requested=0 pair=3 variant=1 cpu=50681000 alloc=23434784 moves=8192
+--- PASS: TestMA1176TierPlanShape (3.63s)
+    --- PASS: TestMA1176TierPlanShape/192/1 (0.01s)
+    --- PASS: TestMA1176TierPlanShape/192/0 (0.02s)
+    --- PASS: TestMA1176TierPlanShape/4096/1 (0.01s)
+    --- PASS: TestMA1176TierPlanShape/4096/128 (0.03s)
+    --- PASS: TestMA1176TierPlanShape/4096/512 (0.11s)
+    --- PASS: TestMA1176TierPlanShape/4096/0 (0.57s)
+    --- PASS: TestMA1176TierPlanShape/16384/1 (0.03s)
+    --- PASS: TestMA1176TierPlanShape/16384/128 (0.05s)
+    --- PASS: TestMA1176TierPlanShape/16384/512 (0.15s)
+    --- PASS: TestMA1176TierPlanShape/16384/0 (2.67s)
+=== RUN   TestMA1176TierPlanNative
+    ma1176_test.go:163: sealed=136 moves=136 signed=6
+--- PASS: TestMA1176TierPlanNative (1.63s)
+PASS
+ok  	zeros3	5.278s
