@@ -1,0 +1,30 @@
+single-wide
+1 offload_ms 98.856
+service fixed50 median_p95_us 346.95 pooled_p95_us 324.24 worst_arm_p95_us 406.31
+service fixed200 median_p95_us 253.12 pooled_p95_us 277.35 worst_arm_p95_us 592.65
+scheduled fixed50 median_p95_us 3347.22 pooled_p95_us 7675.21 worst_arm_p95_us 12598.57
+scheduled fixed200 median_p95_us 2215.44 pooled_p95_us 2391.26 worst_arm_p95_us 5482.29
+2 offload_ms 67.217
+service fixed50 median_p95_us 521.45 pooled_p95_us 739.31 worst_arm_p95_us 2697.96
+service fixed200 median_p95_us 236.24 pooled_p95_us 621.04 worst_arm_p95_us 1568.54
+scheduled fixed50 median_p95_us 9759.41 pooled_p95_us 15070.51 worst_arm_p95_us 29900.36
+scheduled fixed200 median_p95_us 3446.65 pooled_p95_us 21289.1 worst_arm_p95_us 33090.66
+service fixed50 paired_p95_ratios [2.795, 3.105, 0.638, 0.508, 1.184, 11.001]
+service fixed200 paired_p95_ratios [1.089, 0.393, 0.788, 0.914, 0.97, 6.877]
+scheduled fixed50 paired_p95_ratios [2.053, 0.741, 12.473, 0.712, 0.129, 22.848]
+scheduled fixed200 paired_p95_ratios [1.422, 0.645, 5.937, 0.956, 0.256, 17.9]
+single-wide-delayed
+1 offload_ms 123.035
+service fixed50 median_p95_us 265.12 pooled_p95_us 465.51 worst_arm_p95_us 1170.75
+service fixed200 median_p95_us 253.85 pooled_p95_us 264.22 worst_arm_p95_us 315.92
+scheduled fixed50 median_p95_us 1269.05 pooled_p95_us 1933.25 worst_arm_p95_us 7075.25
+scheduled fixed200 median_p95_us 1516.48 pooled_p95_us 1866.57 worst_arm_p95_us 4772.97
+2 offload_ms 79.939
+service fixed50 median_p95_us 322.84 pooled_p95_us 328.01 worst_arm_p95_us 1671.72
+service fixed200 median_p95_us 253.32 pooled_p95_us 256.18 worst_arm_p95_us 266.64
+scheduled fixed50 median_p95_us 2986.05 pooled_p95_us 3711.7 worst_arm_p95_us 9820.88
+scheduled fixed200 median_p95_us 2401.71 pooled_p95_us 2452.56 worst_arm_p95_us 3369.28
+service fixed50 paired_p95_ratios [3.891, 1.3, 1.134, 1.057, 0.619, 1.428]
+service fixed200 paired_p95_ratios [1.092, 1.052, 1.195, 0.882, 0.831, 0.777]
+scheduled fixed50 paired_p95_ratios [8.057, 2.935, 3.975, 1.641, 0.282, 1.077]
+scheduled fixed200 paired_p95_ratios [2.708, 1.372, 1.844, 1.848, 0.359, 1.232]
