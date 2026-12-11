@@ -1,0 +1,33 @@
+# completion only, 8 parts novel, 20x; focus=completeMultipartUpload and its read workers
+## baseline df6dafb73
+Time: 2026-12-11 19:04:04 UTC
+Duration: 3.49s, Total samples = 6.16s (176.55%)
+Active filters:
+   focus=completeMultipartUpload|ingestPipe|sumWorker|streamWorker
+Showing nodes accounting for 5.37s, 87.18% of 6.16s total
+Dropped 93 nodes (cum <= 0.03s)
+Showing top 10 nodes out of 76
+      flat  flat%   sum%        cum   cum%
+     2.72s 44.16% 44.16%      2.72s 44.16%  crypto/internal/fips140/sha256.blockSHANI
+     1.49s 24.19% 68.34%      1.49s 24.19%  crypto/md5.block
+     0.58s  9.42% 77.76%      0.58s  9.42%  zeros3.cdcScan
+     0.27s  4.38% 82.14%      0.27s  4.38%  internal/runtime/syscall/linux.Syscall6
+     0.13s  2.11% 84.25%      0.13s  2.11%  runtime.memmove
+     0.11s  1.79% 86.04%      0.11s  1.79%  runtime.memclrNoHeapPointers
+     0.07s  1.14% 87.18%      0.07s  1.14%  runtime.futex
+## candidate (noprefix)
+Time: 2026-12-11 19:04:01 UTC
+Duration: 2.75s, Total samples = 5.66s (206.04%)
+Active filters:
+   focus=completeMultipartUpload|assembleMultipart
+Showing nodes accounting for 1.58s, 27.92% of 5.66s total
+Showing top 10 nodes out of 96
+      flat  flat%   sum%        cum   cum%
+     1.27s 22.44% 22.44%      1.27s 22.44%  crypto/internal/fips140/sha256.blockSHANI
+     0.13s  2.30% 24.73%      0.13s  2.30%  internal/runtime/syscall/linux.Syscall6
+     0.09s  1.59% 26.33%      0.09s  1.59%  runtime.memclrNoHeapPointers
+     0.02s  0.35% 26.68%      0.02s  0.35%  internal/poll.(*fdMutex).incref
+     0.02s  0.35% 27.03%      0.02s  0.35%  zeros3.cdcScan
+     0.01s  0.18% 27.21%      0.01s  0.18%  cmpbody
+     0.01s  0.18% 27.39%      0.01s  0.18%  encoding/hex.Encode
+     0.01s  0.18% 27.56%      0.01s  0.18%  memeqbody
