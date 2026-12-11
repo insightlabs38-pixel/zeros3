@@ -1,0 +1,154 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -44320,12 +44320,12 @@
+ 
+ func (s *Store) tierStatus(rr reachabilityResult) (TierStatusResult, error) {
+ 	res := TierStatusResult{StoreFormatVersion: s.formatSnapshot().StoreFormatVersion, LiveSetOK: rr.OK()}
+-	scan, err := s.scanChunkFiles(rr.ReferencedChunks)
++	scan, err := walkFileBytes(filepath.Join(s.root, "chunks"), func(string) bool { return false })
+ 	if err != nil {
+ 		return res, err
+ 	}
+ 	res.LooseChunks, res.LooseBytes = scan.totalCount, scan.totalBytes
+-	usages := s.packUsages(rr.live())
++	usages := s.packUsagesLive(rr.liveSet())
+ 	held := map[string]int{}
+ 	for _, u := range usages {
+ 		held[u.ID]++
+@@ -44410,7 +44410,36 @@
+ 	}
+ 	sort.Strings(ids)
+ 	ids = slices.Compact(ids)
+-	find := func(t tier, id string) *packInfo {
++	var positions map[string]int
++	var found [][2]*packInfo
++	if opt.All && len(ids) >= 256 && len(st.packs) >= 1024 {
++		found = make([][2]*packInfo, len(ids))
++		positions = make(map[string]int, len(ids))
++		for i, id := range ids {
++			positions[id] = i
++		}
++		for i := range st.packs {
++			p := &st.packs[i]
++			side := 0
++			if p.tier != opt.From {
++				if p.tier != opt.To {
++					continue
++				}
++				side = 1
++			}
++			k, ok := positions[p.id]
++			if ok && found[k][side] == nil {
++				found[k][side] = p
++			}
++		}
++	}
++	find := func(t tier, id string, i int) *packInfo {
++		if found != nil {
++			if t == opt.From {
++				return found[i][0]
++			}
++			return found[i][1]
++		}
+ 		for i := range st.packs {
+ 			if st.packs[i].tier == t && st.packs[i].id == id {
+ 				return &st.packs[i]
+@@ -44419,13 +44448,13 @@
+ 		return nil
+ 	}
+ 	var items []TierMoveItem
+-	for _, id := range ids {
++	for i, id := range ids {
+ 		if !isPackFileName(id + packFileSuffix) {
+ 			return nil, fmt.Errorf("tier move: %q is not a pack id", id)
+ 		}
+-		src := find(opt.From, id)
++		src := find(opt.From, id, i)
+ 		if src == nil {
+-			if dst := find(opt.To, id); dst != nil {
++			if dst := find(opt.To, id, i); dst != nil {
+ 				items = append(items, TierMoveItem{ID: id, Size: dst.size, Records: dst.records, Action: "already-moved"})
+ 				continue
+ 			}
+@@ -44445,6 +44474,9 @@
+ // left listing the removed source (reads fall back to the target copy); the
+ // caller reloads it once after the whole batch rather than once per pack.
+ func (s *Store) movePack(id string, from, to tier) error {
++	return s.movePackWithCopy(id, from, to, nil)
++}
++func (s *Store) movePackWithCopy(id string, from, to tier, borrowed *[]byte) error {
+ 	var src *packInfo
+ 	st := s.packSnap()
+ 	for i := range st.packs {
+@@ -44477,7 +44509,7 @@
+ 	} else if !os.IsNotExist(err) {
+ 		return err
+ 	} else {
+-		staged, err := s.copyPackToTier(src.path, to)
++		staged, err := s.copyPackToTier(src.path, to, borrowed)
+ 		if err != nil {
+ 			return err
+ 		}
+@@ -44529,7 +44561,7 @@
+ 
+ // copyPackToTier streams src into a staging file inside tier t's own root
+ // and fsyncs it.
+-func (s *Store) copyPackToTier(src string, t tier) (string, error) {
++func (s *Store) copyPackToTier(src string, t tier, borrowed *[]byte) (string, error) {
+ 	in, err := openPackScan(src)
+ 	if err != nil {
+ 		return "", err
+@@ -44544,7 +44576,18 @@
+ 		os.Remove(out.Name())
+ 		return "", err
+ 	}
+-	buf := make([]byte, 1<<20)
++	const copyLen = 1 << 20
++	var buf []byte
++	if borrowed == nil {
++		buf = make([]byte, copyLen)
++	} else {
++		if cap(*borrowed) < copyLen {
++			*borrowed = make([]byte, copyLen)
++		} else {
++			*borrowed = (*borrowed)[:copyLen]
++		}
++		buf = *borrowed
++	}
+ 	for {
+ 		n, rerr := in.Read(buf)
+ 		if n > 0 {
+@@ -44595,11 +44638,14 @@
+ 	}
+ 	s.removeStalePackStaging()
+ 	defer s.reloadPacks()
++	// The serial batch owns this buffer. Adoption and no-op retries never
++	// allocate it, because only an actual copy obtains the scratch.
++	var copyBuffer []byte
+ 	for _, it := range items {
+ 		if it.Action == "already-moved" {
+ 			continue
+ 		}
+-		if err := s.movePack(it.ID, opt.From, opt.To); err != nil {
++		if err := s.movePackWithCopy(it.ID, opt.From, opt.To, &copyBuffer); err != nil {
+ 			return res, fmt.Errorf("tier move: %w", err)
+ 		}
+ 		res.PacksMoved++
+@@ -45969,7 +46015,7 @@
+ 		}
+ 		defer store.Close()
+ 		warnDegraded("tier status", store)
+-		rr, err := store.computeReachability(false)
++		rr, err := store.reachabilityScan(false, nil)
+ 		if err == nil {
+ 			var res TierStatusResult
+ 			if res, err = store.tierStatus(rr); err == nil {
+@@ -103481,7 +103527,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "70d015f6f544a60be9c1fc0a09d1d400b42cb271a6dead47a774c4a86dce1d2e"
++const rgProducerSource = "7d1b9bd1bb772d5224bd33bffa3bd37cf3a90fd42e4026845e4410db941f1d78"
+ 
+ // END rgProducerSource
+ 
