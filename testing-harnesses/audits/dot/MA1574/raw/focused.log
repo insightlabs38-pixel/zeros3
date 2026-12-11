@@ -1,0 +1,54 @@
+=== RUN   TestMA1574WholeFrameDiagnosis
+    ma1574_test.go:104: MA1574 pack log=16 logical=4951786 physical=4956160 native=104
+    ma1574_test.go:104: MA1574 pack log=14 logical=5089447 physical=5095424 native=103
+    ma1574_test.go:155: MA1574 exact pair=0 log=16 mode=0 key=jq gets=1 bytes=1130496 wall_ns=46539161 cpu_ns=66141000 alloc_bytes=20457328 waits=12 read_ns=1712 decode_ns=1833 runs=3 traced_rows=1
+    ma1574_test.go:155: MA1574 exact pair=0 log=16 mode=0 key=libpng gets=2 bytes=901120 wall_ns=44837035 cpu_ns=70296000 alloc_bytes=10674472 waits=55 read_ns=7301 decode_ns=1713 runs=1 traced_rows=1
+    ma1574_test.go:155: MA1574 exact pair=0 log=16 mode=0 key=compiler gets=1 bytes=622592 wall_ns=32211106 cpu_ns=44027000 alloc_bytes=5866104 waits=38 read_ns=6820 decode_ns=1352 runs=1 traced_rows=1
+    ma1574_test.go:155: MA1574 exact pair=0 log=16 mode=0 key=raw-archive gets=3 bytes=2097152 wall_ns=8233660 cpu_ns=11858000 alloc_bytes=12834600 waits=128 read_ns=6490 decode_ns=1252 runs=1 traced_rows=1
+    ma1574_test.go:155: MA1574 exact pair=0 log=16 mode=1 key=jq gets=5 bytes=1130496 wall_ns=38989913 cpu_ns=53758000 alloc_bytes=9690048 waits=0 read_ns=1923 decode_ns=1813 runs=3 traced_rows=1
+    ma1574_test.go:155: MA1574 exact pair=0 log=16 mode=1 key=libpng gets=3 bytes=901120 wall_ns=38270700 cpu_ns=57843000 alloc_bytes=9294456 waits=0 read_ns=6129 decode_ns=1843 runs=1 traced_rows=1
+    ma1574_test.go:155: MA1574 exact pair=0 log=16 mode=1 key=compiler gets=2 bytes=622592 wall_ns=33517496 cpu_ns=48625000 alloc_bytes=14852168 waits=0 read_ns=27246 decode_ns=2443 runs=1 traced_rows=1
+    ma1574_test.go:155: MA1574 exact pair=0 log=16 mode=1 key=raw-archive gets=5 bytes=2097152 wall_ns=4923751 cpu_ns=6867000 alloc_bytes=12834208 waits=0 read_ns=6480 decode_ns=1352 runs=1 traced_rows=1
+    ma1574_test.go:155: MA1574 exact pair=0 log=16 mode=2 key=jq gets=1 bytes=1130496 wall_ns=38911025 cpu_ns=54185000 alloc_bytes=9634968 waits=12 read_ns=2554 decode_ns=25809 runs=3 traced_rows=1
+    ma1574_test.go:155: MA1574 exact pair=0 log=16 mode=2 key=libpng gets=1 bytes=901120 wall_ns=45216692 cpu_ns=69684000 alloc_bytes=9297368 waits=55 read_ns=6240 decode_ns=1432 runs=1 traced_rows=1
+    ma1574_test.go:155: MA1574 exact pair=0 log=16 mode=2 key=compiler gets=1 bytes=622592 wall_ns=29767893 cpu_ns=41274000 alloc_bytes=5868544 waits=38 read_ns=7321 decode_ns=1823 runs=1 traced_rows=1
+    ma1574_test.go:155: MA1574 exact pair=0 log=16 mode=2 key=raw-archive gets=2 bytes=2097152 wall_ns=5908627 cpu_ns=7797000 alloc_bytes=8616080 waits=128 read_ns=7301 decode_ns=1593 runs=1 traced_rows=1
+    ma1574_test.go:155: MA1574 exact pair=0 log=14 mode=0 key=jq gets=1 bytes=1163264 wall_ns=32412140 cpu_ns=54811000 alloc_bytes=10549688 waits=12 read_ns=1812 decode_ns=1913 runs=3 traced_rows=1
+    ma1574_test.go:155: MA1574 exact pair=0 log=14 mode=0 key=libpng gets=2 bytes=966656 wall_ns=42750993 cpu_ns=76704000 alloc_bytes=9411128 waits=59 read_ns=6910 decode_ns=1593 runs=1 traced_rows=1
+    ma1574_test.go:155: MA1574 exact pair=0 log=14 mode=0 key=compiler gets=1 bytes=655360 wall_ns=27422918 cpu_ns=47297000 alloc_bytes=5912104 waits=40 read_ns=7611 decode_ns=1833 runs=1 traced_rows=1
+    ma1574_test.go:155: MA1574 exact pair=0 log=14 mode=0 key=raw-archive gets=3 bytes=2097152 wall_ns=5838230 cpu_ns=8914000 alloc_bytes=12850600 waits=128 read_ns=6480 decode_ns=1362 runs=1 traced_rows=1
+    ma1574_test.go:155: MA1574 exact pair=0 log=14 mode=1 key=jq gets=4 bytes=1163264 wall_ns=32534133 cpu_ns=55793000 alloc_bytes=9767968 waits=0 read_ns=2604 decode_ns=1893 runs=3 traced_rows=1
+    ma1574_test.go:155: MA1574 exact pair=0 log=14 mode=1 key=libpng gets=2 bytes=966656 wall_ns=38280885 cpu_ns=68215000 alloc_bytes=9359712 waits=0 read_ns=6290 decode_ns=1472 runs=1 traced_rows=1
+    ma1574_test.go:155: MA1574 exact pair=0 log=14 mode=1 key=compiler gets=1 bytes=655360 wall_ns=30031336 cpu_ns=54193000 alloc_bytes=5890728 waits=0 read_ns=6370 decode_ns=1101 runs=1 traced_rows=1
+    ma1574_test.go:155: MA1574 exact pair=0 log=14 mode=1 key=raw-archive gets=3 bytes=2097152 wall_ns=4726856 cpu_ns=7290000 alloc_bytes=8594968 waits=0 read_ns=7512 decode_ns=1592 runs=1 traced_rows=1
+    ma1574_test.go:155: MA1574 exact pair=0 log=14 mode=2 key=jq gets=1 bytes=1163264 wall_ns=31599810 cpu_ns=53754000 alloc_bytes=9669104 waits=12 read_ns=2123 decode_ns=1783 runs=3 traced_rows=1
+    ma1574_test.go:155: MA1574 exact pair=0 log=14 mode=2 key=libpng gets=2 bytes=966656 wall_ns=35745053 cpu_ns=62641000 alloc_bytes=9399296 waits=59 read_ns=5909 decode_ns=1733 runs=1 traced_rows=1
+    ma1574_test.go:155: MA1574 exact pair=0 log=14 mode=2 key=compiler gets=1 bytes=655360 wall_ns=25751909 cpu_ns=45742000 alloc_bytes=5906312 waits=40 read_ns=5609 decode_ns=1111 runs=1 traced_rows=1
+    ma1574_test.go:155: MA1574 exact pair=0 log=14 mode=2 key=raw-archive gets=3 bytes=2097152 wall_ns=4188384 cpu_ns=6127000 alloc_bytes=9940608 waits=128 read_ns=7021 decode_ns=1532 runs=1 traced_rows=1
+    ma1574_test.go:155: MA1574 exact pair=1 log=14 mode=1 key=jq gets=4 bytes=1163264 wall_ns=33235294 cpu_ns=55831000 alloc_bytes=9703648 waits=0 read_ns=1952 decode_ns=1693 runs=3 traced_rows=1
+    ma1574_test.go:155: MA1574 exact pair=1 log=14 mode=1 key=libpng gets=2 bytes=966656 wall_ns=39623064 cpu_ns=69814000 alloc_bytes=9360544 waits=0 read_ns=6480 decode_ns=1492 runs=1 traced_rows=1
+    ma1574_test.go:155: MA1574 exact pair=1 log=14 mode=1 key=compiler gets=1 bytes=655360 wall_ns=28955628 cpu_ns=51993000 alloc_bytes=5890744 waits=0 read_ns=6800 decode_ns=1492 runs=1 traced_rows=1
+    ma1574_test.go:155: MA1574 exact pair=1 log=14 mode=1 key=raw-archive gets=3 bytes=2097152 wall_ns=4504279 cpu_ns=6445000 alloc_bytes=9903704 waits=0 read_ns=5578 decode_ns=2204 runs=1 traced_rows=1
+    ma1574_test.go:155: MA1574 exact pair=1 log=14 mode=2 key=jq gets=1 bytes=1163264 wall_ns=32823670 cpu_ns=54968000 alloc_bytes=9669024 waits=12 read_ns=1312 decode_ns=1643 runs=3 traced_rows=1
+    ma1574_test.go:155: MA1574 exact pair=1 log=14 mode=2 key=libpng gets=1 bytes=966656 wall_ns=37895273 cpu_ns=64671000 alloc_bytes=9372792 waits=59 read_ns=5518 decode_ns=1783 runs=1 traced_rows=1
+    ma1574_test.go:155: MA1574 exact pair=1 log=14 mode=2 key=compiler gets=1 bytes=655360 wall_ns=25179406 cpu_ns=44953000 alloc_bytes=5906304 waits=40 read_ns=6219 decode_ns=1623 runs=1 traced_rows=1
+    ma1574_test.go:155: MA1574 exact pair=1 log=14 mode=2 key=raw-archive gets=2 bytes=2097152 wall_ns=5320099 cpu_ns=7223000 alloc_bytes=12809992 waits=128 read_ns=5068 decode_ns=1632 runs=1 traced_rows=1
+    ma1574_test.go:155: MA1574 exact pair=1 log=14 mode=0 key=jq gets=1 bytes=1163264 wall_ns=34278033 cpu_ns=57468000 alloc_bytes=9680568 waits=12 read_ns=2424 decode_ns=1782 runs=3 traced_rows=1
+    ma1574_test.go:155: MA1574 exact pair=1 log=14 mode=0 key=libpng gets=2 bytes=966656 wall_ns=39767836 cpu_ns=69480000 alloc_bytes=9414360 waits=59 read_ns=5939 decode_ns=3345 runs=1 traced_rows=1
+    ma1574_test.go:155: MA1574 exact pair=1 log=14 mode=0 key=compiler gets=1 bytes=655360 wall_ns=24832543 cpu_ns=43631000 alloc_bytes=5912376 waits=40 read_ns=5909 decode_ns=1422 runs=1 traced_rows=1
+    ma1574_test.go:155: MA1574 exact pair=1 log=14 mode=0 key=raw-archive gets=3 bytes=2097152 wall_ns=5082852 cpu_ns=6934000 alloc_bytes=12829040 waits=128 read_ns=6410 decode_ns=1272 runs=1 traced_rows=1
+    ma1574_test.go:155: MA1574 exact pair=1 log=16 mode=1 key=jq gets=4 bytes=1130496 wall_ns=41200225 cpu_ns=58527000 alloc_bytes=10312264 waits=0 read_ns=2103 decode_ns=2013 runs=3 traced_rows=1
+    ma1574_test.go:155: MA1574 exact pair=1 log=16 mode=1 key=libpng gets=2 bytes=901120 wall_ns=39898299 cpu_ns=60139000 alloc_bytes=9277016 waits=0 read_ns=6309 decode_ns=1693 runs=1 traced_rows=1
+    ma1574_test.go:155: MA1574 exact pair=1 log=16 mode=1 key=compiler gets=1 bytes=622592 wall_ns=30177936 cpu_ns=41440000 alloc_bytes=5848680 waits=0 read_ns=7672 decode_ns=2213 runs=1 traced_rows=1
+    ma1574_test.go:155: MA1574 exact pair=1 log=16 mode=1 key=raw-archive gets=3 bytes=2097152 wall_ns=6320578 cpu_ns=9788000 alloc_bytes=8595104 waits=0 read_ns=8092 decode_ns=1492 runs=1 traced_rows=1
+    ma1574_test.go:155: MA1574 exact pair=1 log=16 mode=2 key=jq gets=1 bytes=1130496 wall_ns=44363495 cpu_ns=63171000 alloc_bytes=9952136 waits=12 read_ns=1582 decode_ns=1893 runs=3 traced_rows=1
+    ma1574_test.go:155: MA1574 exact pair=1 log=16 mode=2 key=libpng gets=1 bytes=901120 wall_ns=42253793 cpu_ns=63362000 alloc_bytes=17678664 waits=55 read_ns=6900 decode_ns=1653 runs=1 traced_rows=1
+    ma1574_test.go:155: MA1574 exact pair=1 log=16 mode=2 key=compiler gets=1 bytes=622592 wall_ns=32013793 cpu_ns=43515000 alloc_bytes=5865632 waits=38 read_ns=5909 decode_ns=1692 runs=1 traced_rows=1
+    ma1574_test.go:155: MA1574 exact pair=1 log=16 mode=2 key=raw-archive gets=2 bytes=2097152 wall_ns=5163359 cpu_ns=6694000 alloc_bytes=8614600 waits=128 read_ns=5288 decode_ns=1292 runs=1 traced_rows=1
+    ma1574_test.go:155: MA1574 exact pair=1 log=16 mode=0 key=jq gets=1 bytes=1130496 wall_ns=45873806 cpu_ns=62824000 alloc_bytes=19654912 waits=12 read_ns=2083 decode_ns=1773 runs=3 traced_rows=1
+    ma1574_test.go:155: MA1574 exact pair=1 log=16 mode=0 key=libpng gets=1 bytes=901120 wall_ns=44796682 cpu_ns=68976000 alloc_bytes=9294616 waits=55 read_ns=6560 decode_ns=1593 runs=1 traced_rows=1
+    ma1574_test.go:155: MA1574 exact pair=1 log=16 mode=0 key=compiler gets=1 bytes=622592 wall_ns=33209259 cpu_ns=47271000 alloc_bytes=8532920 waits=38 read_ns=7601 decode_ns=1813 runs=1 traced_rows=1
+    ma1574_test.go:155: MA1574 exact pair=1 log=16 mode=0 key=raw-archive gets=2 bytes=2097152 wall_ns=7847580 cpu_ns=9576000 alloc_bytes=17046776 waits=128 read_ns=5609 decode_ns=1232 runs=1 traced_rows=1
+--- PASS: TestMA1574WholeFrameDiagnosis (7.41s)
+PASS
+ok  	zeros3	7.423s
