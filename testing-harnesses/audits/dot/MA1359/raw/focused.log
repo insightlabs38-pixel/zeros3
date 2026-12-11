@@ -1,0 +1,10 @@
+=== RUN   TestMA1359ConcurrentSignedList
+=== RUN   TestMA1359ConcurrentSignedList/adaptive=false
+    ma1359_signed_list_linux_test.go:130: MA1359 mode=false retired=8 wrote=1 exact_lists=21
+=== RUN   TestMA1359ConcurrentSignedList/adaptive=true
+    ma1359_signed_list_linux_test.go:130: MA1359 mode=true retired=8 wrote=1 exact_lists=21
+--- PASS: TestMA1359ConcurrentSignedList (0.32s)
+    --- PASS: TestMA1359ConcurrentSignedList/adaptive=false (0.16s)
+    --- PASS: TestMA1359ConcurrentSignedList/adaptive=true (0.12s)
+PASS
+ok  	zeros3	0.328s
