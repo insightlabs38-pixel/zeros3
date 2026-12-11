@@ -111,6 +111,7 @@ func df78Check(t *testing.T, store *Store, name string, body []byte, man manifes
 // TestDF78AssemblyCanonical: random and adversarial seams, data families,
 // repeated and edited parts, both read modes (workers and inline).
 func TestDF78AssemblyCanonical(t *testing.T) {
+	g1CDCSpecific(t, "layout") // asserts on the CDC chunks of the assembled object and its parts
 	const mp = minMultipartPartSize
 	for _, mode := range []string{"workers", "inline", "noprefix"} {
 		t.Run(mode, func(t *testing.T) {
@@ -204,6 +205,7 @@ func df78CountReads(t *testing.T) *atomic.Int64 {
 // only seam chunks and still yields the canonical object; a replaced part, a
 // subset selection and an aborted upload never use a stale prefix.
 func TestDF78Prefix(t *testing.T) {
+	g1CDCSpecific(t, "layout") // asserts on the CDC chunks of the assembled object and its parts
 	const mp = minMultipartPartSize
 	store, err := OpenStore(t.TempDir())
 	if err != nil {
@@ -333,6 +335,7 @@ func TestDF78Prefix(t *testing.T) {
 // abort race the background prefix. At most one completion succeeds, and its
 // object is canonical for exactly the bytes it references.
 func TestDF78PrefixRaces(t *testing.T) {
+	g1CDCSpecific(t, "layout") // asserts on the CDC chunks of the assembled object and its parts
 	const mp = minMultipartPartSize
 	store, err := OpenStore(t.TempDir())
 	if err != nil {
@@ -406,6 +409,7 @@ func TestDF78PrefixRaces(t *testing.T) {
 // reopen by the default engine; completion is canonical with either record
 // form and without a prefix (none survives the reopen).
 func TestDF78ReopenPagedParts(t *testing.T) {
+	g1CDCSpecific(t, "layout") // asserts on the CDC chunks of the assembled object and its parts
 	t.Setenv("ZEROS3_JOURNAL_FORMAT", "j2")
 	dir := t.TempDir()
 	s, err := openStoreWithFeatures(dir, true, true, false, false, false, storeResearch{multipartPages: true, multipartAdopt: true})
