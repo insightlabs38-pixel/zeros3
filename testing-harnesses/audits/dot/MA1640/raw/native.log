@@ -1,0 +1,73 @@
+=== RUN   TestMA1640BucketRuns
+=== RUN   TestMA1640BucketRuns/one
+    ma1640_test.go:77: MA1640 row lane=one pair=0 trial=0 pages=0 alloc=20449552 count=66753 cpu_ns=39054000 wall_ns=32743463
+    ma1640_test.go:77: MA1640 row lane=one pair=0 trial=1 pages=0 alloc=19894624 count=66686 cpu_ns=29179000 wall_ns=26036776
+    ma1640_test.go:77: MA1640 row lane=one pair=0 trial=2 pages=0 alloc=20301040 count=58546 cpu_ns=28662000 wall_ns=24533050
+    ma1640_test.go:77: MA1640 row lane=one pair=1 trial=1 pages=0 alloc=20440296 count=66700 cpu_ns=28680000 wall_ns=24179818
+    ma1640_test.go:77: MA1640 row lane=one pair=1 trial=2 pages=0 alloc=20314664 count=58557 cpu_ns=27590000 wall_ns=23456799
+    ma1640_test.go:77: MA1640 row lane=one pair=1 trial=0 pages=0 alloc=20442888 count=66748 cpu_ns=28058000 wall_ns=23676860
+    ma1640_test.go:77: MA1640 row lane=one pair=2 trial=2 pages=0 alloc=20314680 count=58557 cpu_ns=26642000 wall_ns=23161873
+    ma1640_test.go:77: MA1640 row lane=one pair=2 trial=0 pages=0 alloc=20434656 count=66746 cpu_ns=26728000 wall_ns=23225320
+    ma1640_test.go:77: MA1640 row lane=one pair=2 trial=1 pages=0 alloc=20433088 count=66706 cpu_ns=26824000 wall_ns=23624571
+    ma1640_test.go:77: MA1640 row lane=one pair=3 trial=0 pages=0 alloc=20436096 count=66749 cpu_ns=27301000 wall_ns=23250998
+    ma1640_test.go:77: MA1640 row lane=one pair=3 trial=1 pages=0 alloc=20436912 count=66708 cpu_ns=27381000 wall_ns=23947547
+    ma1640_test.go:77: MA1640 row lane=one pair=3 trial=2 pages=0 alloc=20309944 count=58556 cpu_ns=28897000 wall_ns=24802325
+    ma1640_test.go:77: MA1640 row lane=one pair=4 trial=1 pages=0 alloc=20445128 count=66710 cpu_ns=28353000 wall_ns=24078564
+    ma1640_test.go:77: MA1640 row lane=one pair=4 trial=2 pages=0 alloc=20315192 count=58561 cpu_ns=27208000 wall_ns=23417639
+    ma1640_test.go:77: MA1640 row lane=one pair=4 trial=0 pages=0 alloc=20439392 count=66747 cpu_ns=28013000 wall_ns=23858644
+    ma1640_test.go:77: MA1640 row lane=one pair=5 trial=2 pages=0 alloc=20315192 count=58561 cpu_ns=34883000 wall_ns=31434188
+    ma1640_test.go:77: MA1640 row lane=one pair=5 trial=0 pages=0 alloc=20442840 count=66745 cpu_ns=29384000 wall_ns=25842088
+    ma1640_test.go:77: MA1640 row lane=one pair=5 trial=1 pages=0 alloc=20440376 count=66709 cpu_ns=26706000 wall_ns=23542782
+    ma1640_test.go:77: MA1640 row lane=one pair=6 trial=0 pages=0 alloc=20434160 count=66742 cpu_ns=26819000 wall_ns=23269590
+    ma1640_test.go:77: MA1640 row lane=one pair=6 trial=1 pages=0 alloc=20445640 count=66714 cpu_ns=28844000 wall_ns=24981866
+    ma1640_test.go:77: MA1640 row lane=one pair=6 trial=2 pages=0 alloc=20314664 count=58557 cpu_ns=26846000 wall_ns=23347618
+=== RUN   TestMA1640BucketRuns/many
+    ma1640_test.go:77: MA1640 row lane=many pair=0 trial=0 pages=0 alloc=11199976 count=34245 cpu_ns=18810000 wall_ns=16191331
+    ma1640_test.go:77: MA1640 row lane=many pair=0 trial=1 pages=0 alloc=11190080 count=34201 cpu_ns=26134000 wall_ns=25336345
+    ma1640_test.go:77: MA1640 row lane=many pair=0 trial=2 pages=0 alloc=11115656 count=30240 cpu_ns=11966000 wall_ns=11111279
+    ma1640_test.go:77: MA1640 row lane=many pair=1 trial=1 pages=0 alloc=10654560 count=34189 cpu_ns=12680000 wall_ns=11421526
+    ma1640_test.go:77: MA1640 row lane=many pair=1 trial=2 pages=0 alloc=10595152 count=30236 cpu_ns=23060000 wall_ns=22012254
+    ma1640_test.go:77: MA1640 row lane=many pair=1 trial=0 pages=0 alloc=11193832 count=34223 cpu_ns=13117000 wall_ns=12235513
+    ma1640_test.go:77: MA1640 row lane=many pair=2 trial=2 pages=0 alloc=10591344 count=30238 cpu_ns=12199000 wall_ns=11260484
+    ma1640_test.go:77: MA1640 row lane=many pair=2 trial=0 pages=0 alloc=10655920 count=34218 cpu_ns=11772000 wall_ns=10965289
+    ma1640_test.go:77: MA1640 row lane=many pair=2 trial=1 pages=0 alloc=10654560 count=34189 cpu_ns=12945000 wall_ns=11892146
+    ma1640_test.go:77: MA1640 row lane=many pair=3 trial=0 pages=0 alloc=11193712 count=34229 cpu_ns=12298000 wall_ns=11371101
+    ma1640_test.go:77: MA1640 row lane=many pair=3 trial=1 pages=0 alloc=11192352 count=34200 cpu_ns=12644000 wall_ns=11531897
+    ma1640_test.go:77: MA1640 row lane=many pair=3 trial=2 pages=0 alloc=11123872 count=30242 cpu_ns=11864000 wall_ns=11001944
+    ma1640_test.go:77: MA1640 row lane=many pair=4 trial=1 pages=0 alloc=10659936 count=34205 cpu_ns=12462000 wall_ns=11288490
+    ma1640_test.go:77: MA1640 row lane=many pair=4 trial=2 pages=0 alloc=11129216 count=30258 cpu_ns=12369000 wall_ns=11334731
+    ma1640_test.go:77: MA1640 row lane=many pair=4 trial=0 pages=0 alloc=10659328 count=34211 cpu_ns=13900000 wall_ns=12788016
+    ma1640_test.go:77: MA1640 row lane=many pair=5 trial=2 pages=0 alloc=11134480 count=30263 cpu_ns=13449000 wall_ns=11767127
+    ma1640_test.go:77: MA1640 row lane=many pair=5 trial=0 pages=0 alloc=11192272 count=34222 cpu_ns=12126000 wall_ns=11119646
+    ma1640_test.go:77: MA1640 row lane=many pair=5 trial=1 pages=0 alloc=11190576 count=34195 cpu_ns=13161000 wall_ns=11928620
+    ma1640_test.go:77: MA1640 row lane=many pair=6 trial=0 pages=0 alloc=10666432 count=34230 cpu_ns=12367000 wall_ns=11277193
+    ma1640_test.go:77: MA1640 row lane=many pair=6 trial=1 pages=0 alloc=10658400 count=34202 cpu_ns=13764000 wall_ns=12395615
+    ma1640_test.go:77: MA1640 row lane=many pair=6 trial=2 pages=0 alloc=11129216 count=30258 cpu_ns=12689000 wall_ns=11722249
+=== RUN   TestMA1640BucketRuns/history
+    ma1640_test.go:77: MA1640 row lane=history pair=0 trial=0 pages=0 alloc=11354136 count=31827 cpu_ns=39562000 wall_ns=37154429
+    ma1640_test.go:77: MA1640 row lane=history pair=0 trial=1 pages=0 alloc=11342064 count=31786 cpu_ns=14420000 wall_ns=12889278
+    ma1640_test.go:77: MA1640 row lane=history pair=0 trial=2 pages=0 alloc=11314504 count=29759 cpu_ns=12634000 wall_ns=11750696
+    ma1640_test.go:77: MA1640 row lane=history pair=1 trial=1 pages=0 alloc=10809328 count=31779 cpu_ns=15444000 wall_ns=14308132
+    ma1640_test.go:77: MA1640 row lane=history pair=1 trial=2 pages=0 alloc=10776512 count=29745 cpu_ns=13133000 wall_ns=12220194
+    ma1640_test.go:77: MA1640 row lane=history pair=1 trial=0 pages=0 alloc=10811056 count=31804 cpu_ns=12235000 wall_ns=11212386
+    ma1640_test.go:77: MA1640 row lane=history pair=2 trial=2 pages=0 alloc=10776320 count=29744 cpu_ns=11693000 wall_ns=10862779
+    ma1640_test.go:77: MA1640 row lane=history pair=2 trial=0 pages=0 alloc=10811136 count=31813 cpu_ns=12469000 wall_ns=11588888
+    ma1640_test.go:77: MA1640 row lane=history pair=2 trial=1 pages=0 alloc=11346800 count=31787 cpu_ns=33029000 wall_ns=31945102
+    ma1640_test.go:77: MA1640 row lane=history pair=3 trial=0 pages=0 alloc=10811056 count=31804 cpu_ns=13826000 wall_ns=12992024
+    ma1640_test.go:77: MA1640 row lane=history pair=3 trial=1 pages=0 alloc=11341328 count=31779 cpu_ns=13208000 wall_ns=11635889
+    ma1640_test.go:77: MA1640 row lane=history pair=3 trial=2 pages=0 alloc=10787376 count=29768 cpu_ns=13162000 wall_ns=12164646
+    ma1640_test.go:77: MA1640 row lane=history pair=4 trial=1 pages=0 alloc=10808880 count=31784 cpu_ns=13531000 wall_ns=11970283
+    ma1640_test.go:77: MA1640 row lane=history pair=4 trial=2 pages=0 alloc=11314688 count=29768 cpu_ns=13722000 wall_ns=12691110
+    ma1640_test.go:77: MA1640 row lane=history pair=4 trial=0 pages=0 alloc=10820944 count=31820 cpu_ns=13891000 wall_ns=12372059
+    ma1640_test.go:77: MA1640 row lane=history pair=5 trial=2 pages=0 alloc=11309456 count=29763 cpu_ns=15435000 wall_ns=13536794
+    ma1640_test.go:77: MA1640 row lane=history pair=5 trial=0 pages=0 alloc=10810352 count=31799 cpu_ns=12575000 wall_ns=11653847
+    ma1640_test.go:77: MA1640 row lane=history pair=5 trial=1 pages=0 alloc=11342048 count=31784 cpu_ns=13000000 wall_ns=11502629
+    ma1640_test.go:77: MA1640 row lane=history pair=6 trial=0 pages=0 alloc=11362696 count=31835 cpu_ns=15144000 wall_ns=13601352
+    ma1640_test.go:77: MA1640 row lane=history pair=6 trial=1 pages=0 alloc=10822704 count=31798 cpu_ns=15581000 wall_ns=14855952
+    ma1640_test.go:77: MA1640 row lane=history pair=6 trial=2 pages=0 alloc=10776624 count=29746 cpu_ns=13020000 wall_ns=12239429
+--- PASS: TestMA1640BucketRuns (1.97s)
+    --- PASS: TestMA1640BucketRuns/one (0.72s)
+    --- PASS: TestMA1640BucketRuns/many (0.40s)
+    --- PASS: TestMA1640BucketRuns/history (0.85s)
+PASS
+ok  	zeros3	1.975s
