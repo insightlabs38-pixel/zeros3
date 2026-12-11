@@ -1,0 +1,68 @@
+=== RUN   TestMA1313PruneMemoForgetNoCopy
+=== RUN   TestMA1313PruneMemoForgetNoCopy/nil-small
+    ma1313_test.go:105: lane=nil-small ids=1024 memo=0 survivors=0 pair=0 mode=0 wall=278549 alloc=262144 mallocs=8
+    ma1313_test.go:105: lane=nil-small ids=1024 memo=0 survivors=0 pair=0 mode=1 wall=520 alloc=0 mallocs=0
+    ma1313_test.go:105: lane=nil-small ids=1024 memo=0 survivors=0 pair=1 mode=1 wall=420 alloc=0 mallocs=0
+    ma1313_test.go:105: lane=nil-small ids=1024 memo=0 survivors=0 pair=1 mode=0 wall=166801 alloc=262144 mallocs=8
+    ma1313_test.go:105: lane=nil-small ids=1024 memo=0 survivors=0 pair=2 mode=0 wall=102424 alloc=262144 mallocs=8
+    ma1313_test.go:105: lane=nil-small ids=1024 memo=0 survivors=0 pair=2 mode=1 wall=271 alloc=0 mallocs=0
+    ma1313_test.go:105: lane=nil-small ids=1024 memo=0 survivors=0 pair=3 mode=1 wall=210 alloc=0 mallocs=0
+    ma1313_test.go:105: lane=nil-small ids=1024 memo=0 survivors=0 pair=3 mode=0 wall=135675 alloc=262144 mallocs=8
+    ma1313_test.go:105: lane=nil-small ids=1024 memo=0 survivors=0 pair=4 mode=0 wall=224077 alloc=262144 mallocs=8
+    ma1313_test.go:105: lane=nil-small ids=1024 memo=0 survivors=0 pair=4 mode=1 wall=200 alloc=0 mallocs=0
+    ma1313_test.go:105: lane=nil-small ids=1024 memo=0 survivors=0 pair=5 mode=1 wall=201 alloc=0 mallocs=0
+    ma1313_test.go:105: lane=nil-small ids=1024 memo=0 survivors=0 pair=5 mode=0 wall=141383 alloc=262144 mallocs=8
+    ma1313_test.go:105: lane=nil-small ids=1024 memo=0 survivors=0 pair=6 mode=0 wall=97276 alloc=262144 mallocs=8
+    ma1313_test.go:105: lane=nil-small ids=1024 memo=0 survivors=0 pair=6 mode=1 wall=201 alloc=0 mallocs=0
+=== RUN   TestMA1313PruneMemoForgetNoCopy/nil-large
+    ma1313_test.go:105: lane=nil-large ids=65536 memo=0 survivors=0 pair=0 mode=0 wall=9711761 alloc=16777216 mallocs=8
+    ma1313_test.go:105: lane=nil-large ids=65536 memo=0 survivors=0 pair=0 mode=1 wall=621 alloc=0 mallocs=0
+    ma1313_test.go:105: lane=nil-large ids=65536 memo=0 survivors=0 pair=1 mode=1 wall=300 alloc=0 mallocs=0
+    ma1313_test.go:105: lane=nil-large ids=65536 memo=0 survivors=0 pair=1 mode=0 wall=9105167 alloc=16777216 mallocs=8
+    ma1313_test.go:105: lane=nil-large ids=65536 memo=0 survivors=0 pair=2 mode=0 wall=7874420 alloc=16777216 mallocs=8
+    ma1313_test.go:105: lane=nil-large ids=65536 memo=0 survivors=0 pair=2 mode=1 wall=371 alloc=0 mallocs=0
+    ma1313_test.go:105: lane=nil-large ids=65536 memo=0 survivors=0 pair=3 mode=1 wall=461 alloc=0 mallocs=0
+    ma1313_test.go:105: lane=nil-large ids=65536 memo=0 survivors=0 pair=3 mode=0 wall=8717619 alloc=16777216 mallocs=8
+    ma1313_test.go:105: lane=nil-large ids=65536 memo=0 survivors=0 pair=4 mode=0 wall=6749887 alloc=16777216 mallocs=8
+    ma1313_test.go:105: lane=nil-large ids=65536 memo=0 survivors=0 pair=4 mode=1 wall=270 alloc=0 mallocs=0
+    ma1313_test.go:105: lane=nil-large ids=65536 memo=0 survivors=0 pair=5 mode=1 wall=491 alloc=0 mallocs=0
+    ma1313_test.go:105: lane=nil-large ids=65536 memo=0 survivors=0 pair=5 mode=0 wall=8874576 alloc=16777216 mallocs=8
+    ma1313_test.go:105: lane=nil-large ids=65536 memo=0 survivors=0 pair=6 mode=0 wall=6755981 alloc=16777216 mallocs=8
+    ma1313_test.go:105: lane=nil-large ids=65536 memo=0 survivors=0 pair=6 mode=1 wall=471 alloc=0 mallocs=0
+=== RUN   TestMA1313PruneMemoForgetNoCopy/warm-overlap
+    ma1313_test.go:105: lane=warm-overlap ids=16384 memo=8192 survivors=910 pair=0 mode=0 wall=10772863 alloc=10491392 mallocs=288
+    ma1313_test.go:105: lane=warm-overlap ids=16384 memo=8192 survivors=910 pair=0 mode=1 wall=10365019 alloc=6297088 mallocs=280
+    ma1313_test.go:105: lane=warm-overlap ids=16384 memo=8192 survivors=910 pair=1 mode=1 wall=10143175 alloc=6297088 mallocs=280
+    ma1313_test.go:105: lane=warm-overlap ids=16384 memo=8192 survivors=910 pair=1 mode=0 wall=11272055 alloc=10491392 mallocs=288
+    ma1313_test.go:105: lane=warm-overlap ids=16384 memo=8192 survivors=910 pair=2 mode=0 wall=11974236 alloc=10491392 mallocs=288
+    ma1313_test.go:105: lane=warm-overlap ids=16384 memo=8192 survivors=910 pair=2 mode=1 wall=10939789 alloc=6297088 mallocs=280
+    ma1313_test.go:105: lane=warm-overlap ids=16384 memo=8192 survivors=910 pair=3 mode=1 wall=11650900 alloc=6297088 mallocs=280
+    ma1313_test.go:105: lane=warm-overlap ids=16384 memo=8192 survivors=910 pair=3 mode=0 wall=12822214 alloc=10491392 mallocs=288
+    ma1313_test.go:105: lane=warm-overlap ids=16384 memo=8192 survivors=910 pair=4 mode=0 wall=24279051 alloc=10491392 mallocs=288
+    ma1313_test.go:105: lane=warm-overlap ids=16384 memo=8192 survivors=910 pair=4 mode=1 wall=79441767 alloc=6297088 mallocs=280
+    ma1313_test.go:105: lane=warm-overlap ids=16384 memo=8192 survivors=910 pair=5 mode=1 wall=287489700 alloc=6297088 mallocs=280
+    ma1313_test.go:105: lane=warm-overlap ids=16384 memo=8192 survivors=910 pair=5 mode=0 wall=35749900 alloc=10491392 mallocs=288
+    ma1313_test.go:105: lane=warm-overlap ids=16384 memo=8192 survivors=910 pair=6 mode=0 wall=10757685 alloc=10491392 mallocs=288
+    ma1313_test.go:105: lane=warm-overlap ids=16384 memo=8192 survivors=910 pair=6 mode=1 wall=9106139 alloc=6297088 mallocs=280
+=== RUN   TestMA1313PruneMemoForgetNoCopy/warm-disjoint
+    ma1313_test.go:105: lane=warm-disjoint ids=16384 memo=8192 survivors=8192 pair=0 mode=0 wall=9466091 alloc=10491392 mallocs=288
+    ma1313_test.go:105: lane=warm-disjoint ids=16384 memo=8192 survivors=8192 pair=0 mode=1 wall=8194106 alloc=6297088 mallocs=280
+    ma1313_test.go:105: lane=warm-disjoint ids=16384 memo=8192 survivors=8192 pair=1 mode=1 wall=9981056 alloc=6297088 mallocs=280
+    ma1313_test.go:105: lane=warm-disjoint ids=16384 memo=8192 survivors=8192 pair=1 mode=0 wall=7833943 alloc=10491504 mallocs=289
+    ma1313_test.go:105: lane=warm-disjoint ids=16384 memo=8192 survivors=8192 pair=2 mode=0 wall=8311582 alloc=10491504 mallocs=289
+    ma1313_test.go:105: lane=warm-disjoint ids=16384 memo=8192 survivors=8192 pair=2 mode=1 wall=9211898 alloc=6297088 mallocs=280
+    ma1313_test.go:105: lane=warm-disjoint ids=16384 memo=8192 survivors=8192 pair=3 mode=1 wall=8194997 alloc=6297088 mallocs=280
+    ma1313_test.go:105: lane=warm-disjoint ids=16384 memo=8192 survivors=8192 pair=3 mode=0 wall=10702472 alloc=10491392 mallocs=288
+    ma1313_test.go:105: lane=warm-disjoint ids=16384 memo=8192 survivors=8192 pair=4 mode=0 wall=11605607 alloc=10491392 mallocs=288
+    ma1313_test.go:105: lane=warm-disjoint ids=16384 memo=8192 survivors=8192 pair=4 mode=1 wall=8190781 alloc=6297088 mallocs=280
+    ma1313_test.go:105: lane=warm-disjoint ids=16384 memo=8192 survivors=8192 pair=5 mode=1 wall=8043589 alloc=6297088 mallocs=280
+    ma1313_test.go:105: lane=warm-disjoint ids=16384 memo=8192 survivors=8192 pair=5 mode=0 wall=8962473 alloc=10491392 mallocs=288
+    ma1313_test.go:105: lane=warm-disjoint ids=16384 memo=8192 survivors=8192 pair=6 mode=0 wall=8046814 alloc=10491392 mallocs=288
+    ma1313_test.go:105: lane=warm-disjoint ids=16384 memo=8192 survivors=8192 pair=6 mode=1 wall=8323791 alloc=6297088 mallocs=280
+--- PASS: TestMA1313PruneMemoForgetNoCopy (1.02s)
+    --- PASS: TestMA1313PruneMemoForgetNoCopy/nil-small (0.01s)
+    --- PASS: TestMA1313PruneMemoForgetNoCopy/nil-large (0.09s)
+    --- PASS: TestMA1313PruneMemoForgetNoCopy/warm-overlap (0.73s)
+    --- PASS: TestMA1313PruneMemoForgetNoCopy/warm-disjoint (0.20s)
+PASS
+ok  	zeros3	1.032s
