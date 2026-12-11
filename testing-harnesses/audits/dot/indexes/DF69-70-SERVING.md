@@ -8,3 +8,8 @@ Closed read-only baseline `08fcb4bc81baa544ca6de6cd497847a66afe47a3`. Engine Git
 - [MA1154](../MA1154/STATUS.md) evaluated lazy prefetch-worker channel and single request-local piece index; hold both after small standalone allocation changes and the existing DF70 counter gate. 
 - [MA1155](../MA1155/PLAN.md) screens legacy JSON replay allocation after DF69 while leaving compact binary paths untouched. No claim of whole-store improvement without subsequent native replay.
 - [LR433](../LR433/RESULT.md) is a hold on adaptive cache sharing for that workload; per-phase reset is too expensive and preserving warm state did not beat the best fixed share. Do not pool cross-version results.
+
+## Counter check and ongoing guards
+
+- [MA1156](../MA1156/RESULT.md) reproduced the original counter mismatch in pristine DF69/70. [MA1161](../MA1161/RESULT.md) is an **independent** same-source zero-fuzz correction, unchanged producer keys. [MA1158](../MA1158/RESULT.md) passed repeated ordinary/race; [MA1159](../MA1159/RESULT.md) separates work metrics from corrected counters in signed warm/cold replay. The combined [MA1162](../MA1162/PLAN.md) port is still qualifying and is not a patch to stack over MA1161.
+- [MA1160](../MA1160/RESULT.md) crossed key lengths and record counts and selected the payload guard for its legacy-only allocation win. [MA1163](../MA1163/PLAN.md) asks whether a clean shared parser keeps that result. [LR434](../LR434/RESULT.md) shows synthetic feedback clock sensitivity; [LR435](../LR435/PLAN.md) is the actual live-cache follow-up.
