@@ -1,0 +1,55 @@
+=== RUN   TestLR440PresetSize
+=== RUN   TestLR440PresetSize/curl
+    lr440_test.go:197: family=curl pair=0 cap=-1 objs=1260 packs_before=1 before=3027617 alloc_before=3035136 packs_after=2 after=1579752 alloc_after=1585152 context=0 preset_used=0 written=1579752 cpu=128591000 alloc=18823496 signed=8
+    lr440_test.go:197: family=curl pair=0 cap=4 objs=1260 packs_before=1 before=3027617 alloc_before=3035136 packs_after=2 after=1015677 alloc_after=1019904 context=16392 preset_used=2520 written=1015677 cpu=231045000 alloc=30073080 signed=8
+    lr440_test.go:197: family=curl pair=0 cap=16 objs=1260 packs_before=1 before=3027617 alloc_before=3035136 packs_after=2 after=976523 alloc_after=978944 context=65544 preset_used=2520 written=976523 cpu=219771000 alloc=29898248 signed=8
+    lr440_test.go:197: family=curl pair=0 cap=8 objs=1260 packs_before=1 before=3027617 alloc_before=3035136 packs_after=2 after=983398 alloc_after=987136 context=32776 preset_used=2520 written=983398 cpu=213916000 alloc=29792176 signed=8
+    lr440_test.go:197: family=curl pair=0 cap=32 objs=1260 packs_before=1 before=3027617 alloc_before=3035136 packs_after=2 after=1002770 alloc_after=1003520 context=131080 preset_used=2520 written=1002770 cpu=232290000 alloc=30244952 signed=8
+    lr440_test.go:197: family=curl pair=1 cap=4 objs=1260 packs_before=1 before=3027617 alloc_before=3035136 packs_after=2 after=1015677 alloc_after=1019904 context=16392 preset_used=2520 written=1015677 cpu=582329000 alloc=29806136 signed=8
+    lr440_test.go:197: family=curl pair=1 cap=16 objs=1260 packs_before=1 before=3027617 alloc_before=3035136 packs_after=2 after=976523 alloc_after=978944 context=65544 preset_used=2520 written=976523 cpu=231618000 alloc=29840200 signed=8
+    lr440_test.go:197: family=curl pair=1 cap=8 objs=1260 packs_before=1 before=3027617 alloc_before=3035136 packs_after=2 after=983398 alloc_after=987136 context=32776 preset_used=2520 written=983398 cpu=224875000 alloc=30138048 signed=8
+    lr440_test.go:197: family=curl pair=1 cap=32 objs=1260 packs_before=1 before=3027617 alloc_before=3035136 packs_after=2 after=1002770 alloc_after=1003520 context=131080 preset_used=2520 written=1002770 cpu=237602000 alloc=30452928 signed=8
+    lr440_test.go:197: family=curl pair=1 cap=-1 objs=1260 packs_before=1 before=3027617 alloc_before=3035136 packs_after=2 after=1579752 alloc_after=1585152 context=0 preset_used=0 written=1579752 cpu=121745000 alloc=18704656 signed=8
+    lr440_test.go:197: family=curl pair=2 cap=16 objs=1260 packs_before=1 before=3027617 alloc_before=3035136 packs_after=2 after=976523 alloc_after=978944 context=65544 preset_used=2520 written=976523 cpu=233476000 alloc=30242208 signed=8
+    lr440_test.go:197: family=curl pair=2 cap=8 objs=1260 packs_before=1 before=3027617 alloc_before=3035136 packs_after=2 after=983398 alloc_after=987136 context=32776 preset_used=2520 written=983398 cpu=226113000 alloc=29793584 signed=8
+    lr440_test.go:197: family=curl pair=2 cap=32 objs=1260 packs_before=1 before=3027617 alloc_before=3035136 packs_after=2 after=1002770 alloc_after=1003520 context=131080 preset_used=2520 written=1002770 cpu=229395000 alloc=30514824 signed=8
+    lr440_test.go:197: family=curl pair=2 cap=-1 objs=1260 packs_before=1 before=3027617 alloc_before=3035136 packs_after=2 after=1579752 alloc_after=1585152 context=0 preset_used=0 written=1579752 cpu=115998000 alloc=18491568 signed=8
+    lr440_test.go:197: family=curl pair=2 cap=4 objs=1260 packs_before=1 before=3027617 alloc_before=3035136 packs_after=2 after=1015677 alloc_after=1019904 context=16392 preset_used=2520 written=1015677 cpu=323541000 alloc=29738128 signed=8
+=== RUN   TestLR440PresetSize/mixed
+    lr440_test.go:197: family=mixed pair=0 cap=-1 objs=154 packs_before=1 before=347166 alloc_before=348160 packs_after=1 after=151037 alloc_after=151552 context=0 preset_used=0 written=151037 cpu=16638000 alloc=4042056 signed=8
+    lr440_test.go:197: family=mixed pair=0 cap=4 objs=154 packs_before=1 before=347166 alloc_before=348160 packs_after=1 after=132080 alloc_after=135168 context=8196 preset_used=308 written=132080 cpu=44495000 alloc=9198840 signed=8
+    lr440_test.go:197: family=mixed pair=0 cap=16 objs=154 packs_before=1 before=347166 alloc_before=348160 packs_after=1 after=151037 alloc_after=151552 context=0 preset_used=0 written=151037 cpu=36068000 alloc=9261888 signed=8
+    lr440_test.go:197: family=mixed pair=0 cap=8 objs=154 packs_before=1 before=347166 alloc_before=348160 packs_after=1 after=136318 alloc_after=139264 context=16388 preset_used=308 written=136318 cpu=38195000 alloc=9288832 signed=8
+    lr440_test.go:197: family=mixed pair=0 cap=32 objs=154 packs_before=1 before=347166 alloc_before=348160 packs_after=1 after=151037 alloc_after=151552 context=0 preset_used=0 written=151037 cpu=33107000 alloc=9344576 signed=8
+    lr440_test.go:197: family=mixed pair=1 cap=4 objs=154 packs_before=1 before=347166 alloc_before=348160 packs_after=1 after=132080 alloc_after=135168 context=8196 preset_used=308 written=132080 cpu=40114000 alloc=9190592 signed=8
+    lr440_test.go:197: family=mixed pair=1 cap=16 objs=154 packs_before=1 before=347166 alloc_before=348160 packs_after=1 after=151037 alloc_after=151552 context=0 preset_used=0 written=151037 cpu=33795000 alloc=9204552 signed=8
+    lr440_test.go:197: family=mixed pair=1 cap=8 objs=154 packs_before=1 before=347166 alloc_before=348160 packs_after=1 after=136318 alloc_after=139264 context=16388 preset_used=308 written=136318 cpu=40144000 alloc=9231848 signed=8
+    lr440_test.go:197: family=mixed pair=1 cap=32 objs=154 packs_before=1 before=347166 alloc_before=348160 packs_after=1 after=151037 alloc_after=151552 context=0 preset_used=0 written=151037 cpu=32804000 alloc=9344576 signed=8
+    lr440_test.go:197: family=mixed pair=1 cap=-1 objs=154 packs_before=1 before=347166 alloc_before=348160 packs_after=1 after=151037 alloc_after=151552 context=0 preset_used=0 written=151037 cpu=16110000 alloc=4042312 signed=8
+    lr440_test.go:197: family=mixed pair=2 cap=16 objs=154 packs_before=1 before=347166 alloc_before=348160 packs_after=1 after=151037 alloc_after=151552 context=0 preset_used=0 written=151037 cpu=34215000 alloc=9319208 signed=8
+    lr440_test.go:197: family=mixed pair=2 cap=8 objs=154 packs_before=1 before=347166 alloc_before=348160 packs_after=1 after=136318 alloc_after=139264 context=16388 preset_used=308 written=136318 cpu=39800000 alloc=9245952 signed=8
+    lr440_test.go:197: family=mixed pair=2 cap=32 objs=154 packs_before=1 before=347166 alloc_before=348160 packs_after=1 after=151037 alloc_after=151552 context=0 preset_used=0 written=151037 cpu=30262000 alloc=9336360 signed=8
+    lr440_test.go:197: family=mixed pair=2 cap=-1 objs=154 packs_before=1 before=347166 alloc_before=348160 packs_after=1 after=151037 alloc_after=151552 context=0 preset_used=0 written=151037 cpu=14256000 alloc=4042296 signed=8
+    lr440_test.go:197: family=mixed pair=2 cap=4 objs=154 packs_before=1 before=347166 alloc_before=348160 packs_after=1 after=132080 alloc_after=135168 context=8196 preset_used=308 written=132080 cpu=44488000 alloc=9190624 signed=8
+=== RUN   TestLR440PresetSize/random
+    lr440_test.go:197: family=random pair=0 cap=-1 objs=1260 packs_before=1 before=3027624 alloc_before=3035136 packs_after=2 after=2946640 alloc_after=2953216 context=0 preset_used=0 written=2946640 cpu=102152000 alloc=17988112 signed=8
+    lr440_test.go:197: family=random pair=0 cap=4 objs=1260 packs_before=1 before=3027624 alloc_before=3035136 packs_after=2 after=2880346 alloc_after=2883584 context=16392 preset_used=1268 written=2880346 cpu=230292000 alloc=30060416 signed=8
+    lr440_test.go:197: family=random pair=0 cap=16 objs=1260 packs_before=1 before=3027624 alloc_before=3035136 packs_after=2 after=2907962 alloc_after=2912256 context=32772 preset_used=966 written=2907962 cpu=216158000 alloc=30390712 signed=8
+    lr440_test.go:197: family=random pair=0 cap=8 objs=1260 packs_before=1 before=3027624 alloc_before=3035136 packs_after=2 after=2899421 alloc_after=2904064 context=16388 preset_used=956 written=2899421 cpu=199939000 alloc=30297592 signed=8
+    lr440_test.go:197: family=random pair=0 cap=32 objs=1260 packs_before=1 before=3027624 alloc_before=3035136 packs_after=2 after=2946640 alloc_after=2953216 context=0 preset_used=0 written=2946640 cpu=165308000 alloc=29803456 signed=8
+    lr440_test.go:197: family=random pair=1 cap=4 objs=1260 packs_before=1 before=3027624 alloc_before=3035136 packs_after=2 after=2880346 alloc_after=2883584 context=16392 preset_used=1268 written=2880346 cpu=214910000 alloc=30322888 signed=8
+    lr440_test.go:197: family=random pair=1 cap=16 objs=1260 packs_before=1 before=3027624 alloc_before=3035136 packs_after=2 after=2907962 alloc_after=2912256 context=32772 preset_used=966 written=2907962 cpu=224157000 alloc=30382480 signed=8
+    lr440_test.go:197: family=random pair=1 cap=8 objs=1260 packs_before=1 before=3027624 alloc_before=3035136 packs_after=2 after=2899421 alloc_after=2904064 context=16388 preset_used=956 written=2899421 cpu=571745000 alloc=30236152 signed=8
+    lr440_test.go:197: family=random pair=1 cap=32 objs=1260 packs_before=1 before=3027624 alloc_before=3035136 packs_after=2 after=2946640 alloc_after=2953216 context=0 preset_used=0 written=2946640 cpu=205747000 alloc=29786464 signed=8
+    lr440_test.go:197: family=random pair=1 cap=-1 objs=1260 packs_before=1 before=3027624 alloc_before=3035136 packs_after=2 after=2946640 alloc_after=2953216 context=0 preset_used=0 written=2946640 cpu=100660000 alloc=17791704 signed=8
+    lr440_test.go:197: family=random pair=2 cap=16 objs=1260 packs_before=1 before=3027624 alloc_before=3035136 packs_after=2 after=2907962 alloc_after=2912256 context=32772 preset_used=966 written=2907962 cpu=212109000 alloc=30390696 signed=8
+    lr440_test.go:197: family=random pair=2 cap=8 objs=1260 packs_before=1 before=3027624 alloc_before=3035136 packs_after=2 after=2899421 alloc_after=2904064 context=16388 preset_used=956 written=2899421 cpu=196776000 alloc=29969064 signed=8
+    lr440_test.go:197: family=random pair=2 cap=32 objs=1260 packs_before=1 before=3027624 alloc_before=3035136 packs_after=2 after=2946640 alloc_after=2953216 context=0 preset_used=0 written=2946640 cpu=164564000 alloc=29721752 signed=8
+    lr440_test.go:197: family=random pair=2 cap=-1 objs=1260 packs_before=1 before=3027624 alloc_before=3035136 packs_after=2 after=2946640 alloc_after=2953216 context=0 preset_used=0 written=2946640 cpu=110065000 alloc=17726168 signed=8
+    lr440_test.go:197: family=random pair=2 cap=4 objs=1260 packs_before=1 before=3027624 alloc_before=3035136 packs_after=2 after=2880346 alloc_after=2883584 context=16392 preset_used=1268 written=2880346 cpu=212106000 alloc=30322888 signed=8
+--- PASS: TestLR440PresetSize (12.17s)
+    --- PASS: TestLR440PresetSize/curl (6.20s)
+    --- PASS: TestLR440PresetSize/mixed (0.91s)
+    --- PASS: TestLR440PresetSize/random (5.05s)
+PASS
+ok  	zeros3	12.174s

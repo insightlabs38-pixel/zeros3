@@ -1,0 +1,14 @@
+=== RUN   TestLR440PresetSize
+=== RUN   TestLR440PresetSize/curl
+    lr440_test.go:123: mandatory sealed source pack not found
+=== RUN   TestLR440PresetSize/mixed
+    lr440_test.go:123: mandatory sealed source pack not found
+=== RUN   TestLR440PresetSize/random
+    lr440_test.go:123: mandatory sealed source pack not found
+--- FAIL: TestLR440PresetSize (4.16s)
+    --- FAIL: TestLR440PresetSize/curl (1.87s)
+    --- FAIL: TestLR440PresetSize/mixed (0.28s)
+    --- FAIL: TestLR440PresetSize/random (2.01s)
+FAIL
+exit status 1
+FAIL	zeros3	4.168s
