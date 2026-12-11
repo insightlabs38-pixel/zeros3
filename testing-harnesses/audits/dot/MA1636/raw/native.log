@@ -1,0 +1,16 @@
+=== RUN   TestMA1636FullChecksumPrefixDependency
+=== RUN   TestMA1636FullChecksumPrefixDependency/X-Amz-Checksum-Crc32c/false
+    ma1636_test.go:95: MA1636 proof checksum=X-Amz-Checksum-Crc32c trial=false waited=true refs=176 digest=5102a5ad3204ab067d1f587dbfb2b8110257ee9a9bfe9f549e88f363fc02cecd
+=== RUN   TestMA1636FullChecksumPrefixDependency/X-Amz-Checksum-Crc32c/true
+    ma1636_test.go:95: MA1636 proof checksum=X-Amz-Checksum-Crc32c trial=true waited=false refs=176 digest=5102a5ad3204ab067d1f587dbfb2b8110257ee9a9bfe9f549e88f363fc02cecd
+=== RUN   TestMA1636FullChecksumPrefixDependency/X-Amz-Checksum-Sha256/false
+    ma1636_test.go:95: MA1636 proof checksum=X-Amz-Checksum-Sha256 trial=false waited=true refs=176 digest=5102a5ad3204ab067d1f587dbfb2b8110257ee9a9bfe9f549e88f363fc02cecd
+=== RUN   TestMA1636FullChecksumPrefixDependency/X-Amz-Checksum-Sha256/true
+    ma1636_test.go:95: MA1636 proof checksum=X-Amz-Checksum-Sha256 trial=true waited=true refs=176 digest=5102a5ad3204ab067d1f587dbfb2b8110257ee9a9bfe9f549e88f363fc02cecd
+--- PASS: TestMA1636FullChecksumPrefixDependency (0.33s)
+    --- PASS: TestMA1636FullChecksumPrefixDependency/X-Amz-Checksum-Crc32c/false (0.09s)
+    --- PASS: TestMA1636FullChecksumPrefixDependency/X-Amz-Checksum-Crc32c/true (0.07s)
+    --- PASS: TestMA1636FullChecksumPrefixDependency/X-Amz-Checksum-Sha256/false (0.07s)
+    --- PASS: TestMA1636FullChecksumPrefixDependency/X-Amz-Checksum-Sha256/true (0.07s)
+PASS
+ok  	zeros3	0.346s
