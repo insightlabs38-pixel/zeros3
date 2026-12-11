@@ -1,0 +1,32 @@
+=== RUN   TestMA1322JournalScratch
+=== RUN   TestMA1322JournalScratch/production
+    ma1322_test.go:113: lane=production keys=768 ids=34560 frames=6 pair=0 mode=0 wall=45893702 alloc=36859760 mallocs=160103 calibration=false heap_delta=-16344320
+    ma1322_test.go:113: lane=production keys=768 ids=34560 frames=6 pair=0 mode=1 wall=42620337 alloc=36877712 mallocs=160068 calibration=false heap_delta=-16356696
+    ma1322_test.go:113: lane=production keys=768 ids=34560 frames=6 pair=1 mode=1 wall=49880441 alloc=38059848 mallocs=160094 calibration=false heap_delta=-16348984
+    ma1322_test.go:113: lane=production keys=768 ids=34560 frames=6 pair=1 mode=0 wall=48252379 alloc=39224424 mallocs=160099 calibration=false heap_delta=-16357728
+    ma1322_test.go:113: lane=production keys=768 ids=34560 frames=6 pair=2 mode=0 wall=39695937 alloc=38043296 mallocs=160078 calibration=false heap_delta=-16349512
+    ma1322_test.go:113: lane=production keys=768 ids=34560 frames=6 pair=2 mode=1 wall=356036499 alloc=35685456 mallocs=160028 calibration=false heap_delta=-16351432
+    ma1322_test.go:113: lane=production keys=768 ids=34560 frames=6 pair=3 mode=1 wall=49206225 alloc=36873000 mallocs=160066 calibration=false heap_delta=-16364880
+    ma1322_test.go:113: lane=production keys=768 ids=34560 frames=6 pair=3 mode=0 wall=38714960 alloc=38043264 mallocs=160077 calibration=false heap_delta=-16359624
+    ma1322_test.go:113: lane=production keys=768 ids=34560 frames=6 pair=4 mode=0 wall=41745244 alloc=39235488 mallocs=160116 calibration=true heap_delta=724640
+    ma1322_test.go:113: lane=production keys=768 ids=34560 frames=6 pair=4 mode=1 wall=40758723 alloc=38065096 mallocs=160100 calibration=true heap_delta=724664
+    ma1322_test.go:113: lane=production keys=768 ids=34560 frames=6 pair=5 mode=1 wall=43206159 alloc=36878200 mallocs=160070 calibration=true heap_delta=724664
+    ma1322_test.go:113: lane=production keys=768 ids=34560 frames=6 pair=5 mode=0 wall=43040163 alloc=39235488 mallocs=160116 calibration=true heap_delta=724640
+=== RUN   TestMA1322JournalScratch/ordinary-short
+    ma1322_test.go:113: lane=ordinary-short keys=192 ids=576 frames=1 pair=0 mode=0 wall=3118857 alloc=1175800 mallocs=5357 calibration=false heap_delta=-1881448
+    ma1322_test.go:113: lane=ordinary-short keys=192 ids=576 frames=1 pair=0 mode=1 wall=3320161 alloc=1175824 mallocs=5358 calibration=false heap_delta=-1892480
+    ma1322_test.go:113: lane=ordinary-short keys=192 ids=576 frames=1 pair=1 mode=1 wall=3222774 alloc=1181024 mallocs=5362 calibration=false heap_delta=-1876824
+    ma1322_test.go:113: lane=ordinary-short keys=192 ids=576 frames=1 pair=1 mode=0 wall=3086483 alloc=1173192 mallocs=5301 calibration=false heap_delta=-1887240
+    ma1322_test.go:113: lane=ordinary-short keys=192 ids=576 frames=1 pair=2 mode=0 wall=3126359 alloc=1181000 mallocs=5361 calibration=false heap_delta=-1878840
+    ma1322_test.go:113: lane=ordinary-short keys=192 ids=576 frames=1 pair=2 mode=1 wall=3065733 alloc=1175824 mallocs=5358 calibration=false heap_delta=-1892552
+    ma1322_test.go:113: lane=ordinary-short keys=192 ids=576 frames=1 pair=3 mode=1 wall=3392409 alloc=1175808 mallocs=5357 calibration=false heap_delta=-1868416
+    ma1322_test.go:113: lane=ordinary-short keys=192 ids=576 frames=1 pair=3 mode=0 wall=3129508 alloc=1181000 mallocs=5361 calibration=false heap_delta=-1879224
+    ma1322_test.go:113: lane=ordinary-short keys=192 ids=576 frames=1 pair=4 mode=0 wall=3091646 alloc=1181016 mallocs=5361 calibration=true heap_delta=103488
+    ma1322_test.go:113: lane=ordinary-short keys=192 ids=576 frames=1 pair=4 mode=1 wall=2762336 alloc=1181040 mallocs=5362 calibration=true heap_delta=103512
+    ma1322_test.go:113: lane=ordinary-short keys=192 ids=576 frames=1 pair=5 mode=1 wall=2849887 alloc=1181040 mallocs=5362 calibration=true heap_delta=103512
+    ma1322_test.go:113: lane=ordinary-short keys=192 ids=576 frames=1 pair=5 mode=0 wall=3734324 alloc=1181016 mallocs=5361 calibration=true heap_delta=103488
+--- PASS: TestMA1322JournalScratch (3.54s)
+    --- PASS: TestMA1322JournalScratch/production (3.36s)
+    --- PASS: TestMA1322JournalScratch/ordinary-short (0.18s)
+PASS
+ok  	zeros3	3.615s
