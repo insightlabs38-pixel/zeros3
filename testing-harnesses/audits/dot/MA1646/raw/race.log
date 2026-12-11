@@ -1,0 +1,22 @@
+=== RUN   TestMA1646ConfirmedPublicationUnits
+    ma1646_test.go:82: MA1646 row owner=true round=0 arm=0 units=1024 alloc=3717640 count=3076 cpu_ns=21695000
+    ma1646_test.go:82: MA1646 row owner=false round=0 arm=0 units=1024 alloc=4091928 count=2997 cpu_ns=21912000
+--- PASS: TestMA1646ConfirmedPublicationUnits (0.21s)
+=== RUN   TestDF56OneBarrier
+=== RUN   TestDF56OneBarrier/txn=false
+=== RUN   TestDF56OneBarrier/txn=true
+--- PASS: TestDF56OneBarrier (0.02s)
+    --- PASS: TestDF56OneBarrier/txn=false (0.01s)
+    --- PASS: TestDF56OneBarrier/txn=true (0.01s)
+=== RUN   TestDF75WriterSelection
+=== RUN   TestDF75WriterSelection/new-store-units
+=== RUN   TestDF75WriterSelection/split-store-stays-split
+=== RUN   TestDF75WriterSelection/inapplicable-j2
+=== RUN   TestDF75WriterSelection/inapplicable-loose
+--- PASS: TestDF75WriterSelection (0.02s)
+    --- PASS: TestDF75WriterSelection/new-store-units (0.00s)
+    --- PASS: TestDF75WriterSelection/split-store-stays-split (0.01s)
+    --- PASS: TestDF75WriterSelection/inapplicable-j2 (0.00s)
+    --- PASS: TestDF75WriterSelection/inapplicable-loose (0.00s)
+PASS
+ok  	zeros3	1.286s

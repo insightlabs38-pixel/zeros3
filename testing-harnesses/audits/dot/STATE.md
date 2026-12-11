@@ -2,11 +2,11 @@
 
 ## Current checkpoint · DF77/78
 
-- 2026-12-11 22:32 UTC. The active pin is read-only `research/next` at `6f3505b4ce112793e6ea6245bd2485b0f8933416`, engine blob `4eda202b6796f965c3d532772ecff10648ae3a61`. All publications remain under `audit/dot`. Dates, active flags and lease text below this section are historical.
-- [DF77/78 patch handoff](AUDIT-HANDOFF-DF7778.md) and [DF73/74 handoff](AUDIT-HANDOFF-DF7374.md), with source pins and standalone alternatives.
-- Qualified: [MA1634 manifest spill](MA1634/RESULT.md), [MA1637 multipart read workspace](MA1637/RESULT.md). No engine changes to other branches. The clean workspace passed canonical, signed, race, producer and Linux checks; [MA1635](MA1635/RESULT.md) has the paired allocation results.
-- Held: [MA1633 grouped digest text](MA1633/RESULT.md), [LR538 budgeted repack alternative](LR538/RESULT.md), and [LR539 checkpoint page prefix](LR539/RESULT.md). The experiments and negative lanes remain published for reference.
-- Next: finish standalone full-checksum wait qualification ([MA1636](MA1636/RESULT.md) ordering proof), and compare separate object-count grouping and fused validation on the real DF77 checkpoint path. Repack follow-up compares a fixed replacement-write budget, not only source bytes. See [DF77/78 investigation notes](IDEAS-DF7778.md).
+- 2026-12-11 22:50 UTC. The active read-only pin is `research/next` at `6f3505b4ce112793e6ea6245bd2485b0f8933416`, engine blob `4eda202b6796f965c3d532772ecff10648ae3a61`. Publish audit artifacts only on `audit/dot`. The older dates, active flags and lease text below are historical.
+- [Latest DF77/78 handoff](AUDIT-HANDOFF-DF7778.md). [MA1641](MA1641/RESULT.md) jointly verified the spill, multipart read buffers and checksum wait patches; use it instead of stacking them. [MA1645](MA1645/RESULT.md) abort work retirement and [MA1646](MA1646/RESULT.md) unit-verification workspace are separate, qualified patches.
+- [MA1643](MA1643/RESULT.md) attributed roughly 80% of sampled checkpoint-open allocations to segment scans and unit reads. [MA1647](MA1647/RESULT.md) held early entry-list sizing after wide-tail inflation; the exact map filter gets a full-open holdout. [MA1640](MA1640/RESULT.md) held fused checkpoint validation.
+- [LR540](LR540/RESULT.md) found a limited real fixed-write-budget repack opportunity, no default change. [LR541](LR541/RESULT.md) bounds call versus byte overhead for transaction-read windows. The native real-read trial and bounded record-list alternative are in progress. [Ideas](IDEAS-DF7778.md) records the next verification gates.
+- Earlier [DF73/74 handoff](AUDIT-HANDOFF-DF7374.md) remains valid only for its exact source pin.
 
 ## Older checkpoints
 

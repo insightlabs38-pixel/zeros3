@@ -1,0 +1,73 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -16536,12 +16536,22 @@
+ // decodeTxnUnit returns the unit b encodes, or false when b is not a unit of
+ // this store under key (ordinary content, or another store's unit).
+ func decodeTxnUnit(key []byte, store [16]byte, b []byte) (txnUnit, bool) {
++	return decodeTxnUnitMAC(key, store, b, nil)
++}
++
++// decodeTxnUnitMAC may reuse a verifier keyed for the current segment read.
++// Reset starts the same HMAC for each independent record.
++func decodeTxnUnitMAC(key []byte, store [16]byte, b []byte, mac hash.Hash) (txnUnit, bool) {
+ 	var t txnUnit
+ 	if len(b) < txnFixedBytes || string(b[:4]) != txnMagic {
+ 		return t, false
+ 	}
+ 	body, sum := b[:len(b)-sha256.Size], b[len(b)-sha256.Size:]
+-	mac := hmac.New(sha256.New, key)
++	if mac == nil {
++		mac = hmac.New(sha256.New, key)
++	} else {
++		mac.Reset()
++	}
+ 	mac.Write(body)
+ 	if !hmac.Equal(mac.Sum(nil), sum) {
+ 		return t, false
+@@ -16743,6 +16753,7 @@
+ 	}
+ 	size, sealed := fi.Size(), st.end()
+ 	k := -1
++	var compare []byte
+ 	for i := range units {
+ 		u := &units[i]
+ 		if u.end() <= sealed {
+@@ -16752,7 +16763,8 @@
+ 			return 0, fmt.Errorf("txn redo: unit at %d crosses the sealed journal end %d", u.off, sealed)
+ 		}
+ 		if u.end() <= size {
+-			got := make([]byte, len(u.frames))
++			compare = slices.Grow(compare[:0], len(u.frames))[:len(u.frames)]
++			got := compare
+ 			if _, err := f.ReadAt(got, u.off); err != nil {
+ 				return 0, err
+ 			}
+@@ -17080,6 +17092,7 @@
+ 	}
+ 	defer f.Close()
+ 	var out []txnUnit
++	var verifier hash.Hash
+ 	var magic [4]byte
+ 	for _, e := range entries {
+ 		if e.stored < txnFixedBytes {
+@@ -17095,7 +17108,10 @@
+ 		if _, err := f.ReadAt(data, int64(e.off)); err != nil {
+ 			return nil, err
+ 		}
+-		if u, ok := decodeTxnUnit(key, tag, data); ok {
++		if verifier == nil {
++			verifier = hmac.New(sha256.New, key)
++		}
++		if u, ok := decodeTxnUnitMAC(key, tag, data, verifier); ok {
+ 			out = append(out, u)
+ 		}
+ 	}
+@@ -105844,7 +105860,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "947614292d7a587ba8b3a5a7b0689846bab29ccda1dd71d2b88c76e56678d151"
++const rgProducerSource = "b038f1b472de82a1043eb5ffc96b318644a0838b5343c9bc6fe41c3ac1d18b30"
+ 
+ // END rgProducerSource
+ 
