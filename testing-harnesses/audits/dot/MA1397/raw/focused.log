@@ -1,0 +1,46 @@
+=== RUN   TestMA1397StageSlab
+=== RUN   TestMA1397StageSlab/compressible
+    ma1397_stage_slab_test.go:96: MA1397 shape=compressible mode=0 pair=0 slab_payloads=0 clone_payloads=177 ns=144733903 alloc=40964752
+    ma1397_stage_slab_test.go:96: MA1397 shape=compressible mode=1 pair=0 slab_payloads=30 clone_payloads=147 ns=125580420 alloc=42040680
+    ma1397_stage_slab_test.go:96: MA1397 shape=compressible mode=2 pair=0 slab_payloads=88 clone_payloads=89 ns=143896062 alloc=39893352
+    ma1397_stage_slab_test.go:96: MA1397 shape=compressible mode=1 pair=1 slab_payloads=27 clone_payloads=150 ns=477057905 alloc=42144600
+    ma1397_stage_slab_test.go:96: MA1397 shape=compressible mode=2 pair=1 slab_payloads=89 clone_payloads=88 ns=145470307 alloc=39910560
+    ma1397_stage_slab_test.go:96: MA1397 shape=compressible mode=0 pair=1 slab_payloads=0 clone_payloads=177 ns=148679094 alloc=41089096
+    ma1397_stage_slab_test.go:96: MA1397 shape=compressible mode=2 pair=2 slab_payloads=88 clone_payloads=89 ns=139110965 alloc=39897592
+    ma1397_stage_slab_test.go:96: MA1397 shape=compressible mode=0 pair=2 slab_payloads=0 clone_payloads=177 ns=123453596 alloc=42355952
+    ma1397_stage_slab_test.go:96: MA1397 shape=compressible mode=1 pair=2 slab_payloads=31 clone_payloads=146 ns=131497805 alloc=40816352
+    ma1397_stage_slab_test.go:96: MA1397 shape=compressible mode=0 pair=3 slab_payloads=0 clone_payloads=177 ns=132284225 alloc=41057064
+    ma1397_stage_slab_test.go:96: MA1397 shape=compressible mode=1 pair=3 slab_payloads=30 clone_payloads=147 ns=129754334 alloc=40877248
+    ma1397_stage_slab_test.go:96: MA1397 shape=compressible mode=2 pair=3 slab_payloads=91 clone_payloads=86 ns=138507126 alloc=39935792
+=== RUN   TestMA1397StageSlab/mixed
+    ma1397_stage_slab_test.go:96: MA1397 shape=mixed mode=0 pair=0 slab_payloads=0 clone_payloads=89 ns=95438959 alloc=38871328
+    ma1397_stage_slab_test.go:96: MA1397 shape=mixed mode=1 pair=0 slab_payloads=24 clone_payloads=65 ns=90532869 alloc=39809280
+    ma1397_stage_slab_test.go:96: MA1397 shape=mixed mode=2 pair=0 slab_payloads=84 clone_payloads=5 ns=208628852 alloc=40251528
+    ma1397_stage_slab_test.go:96: MA1397 shape=mixed mode=1 pair=1 slab_payloads=24 clone_payloads=65 ns=80709767 alloc=39955208
+    ma1397_stage_slab_test.go:96: MA1397 shape=mixed mode=2 pair=1 slab_payloads=84 clone_payloads=5 ns=98974073 alloc=37872688
+    ma1397_stage_slab_test.go:96: MA1397 shape=mixed mode=0 pair=1 slab_payloads=0 clone_payloads=89 ns=89748295 alloc=40505128
+    ma1397_stage_slab_test.go:96: MA1397 shape=mixed mode=2 pair=2 slab_payloads=84 clone_payloads=5 ns=96743615 alloc=39486312
+    ma1397_stage_slab_test.go:96: MA1397 shape=mixed mode=0 pair=2 slab_payloads=0 clone_payloads=89 ns=83250329 alloc=40323600
+    ma1397_stage_slab_test.go:96: MA1397 shape=mixed mode=1 pair=2 slab_payloads=28 clone_payloads=61 ns=82163472 alloc=40113672
+    ma1397_stage_slab_test.go:96: MA1397 shape=mixed mode=0 pair=3 slab_payloads=0 clone_payloads=89 ns=98498678 alloc=40177336
+    ma1397_stage_slab_test.go:96: MA1397 shape=mixed mode=1 pair=3 slab_payloads=27 clone_payloads=62 ns=99112883 alloc=38579712
+    ma1397_stage_slab_test.go:96: MA1397 shape=mixed mode=2 pair=3 slab_payloads=84 clone_payloads=5 ns=96630045 alloc=40108696
+=== RUN   TestMA1397StageSlab/incompressible
+    ma1397_stage_slab_test.go:96: MA1397 shape=incompressible mode=0 pair=0 slab_payloads=0 clone_payloads=0 ns=51734100 alloc=37401288
+    ma1397_stage_slab_test.go:96: MA1397 shape=incompressible mode=1 pair=0 slab_payloads=0 clone_payloads=0 ns=50303617 alloc=36313592
+    ma1397_stage_slab_test.go:96: MA1397 shape=incompressible mode=2 pair=0 slab_payloads=0 clone_payloads=0 ns=44370846 alloc=37375848
+    ma1397_stage_slab_test.go:96: MA1397 shape=incompressible mode=1 pair=1 slab_payloads=0 clone_payloads=0 ns=39362700 alloc=37578760
+    ma1397_stage_slab_test.go:96: MA1397 shape=incompressible mode=2 pair=1 slab_payloads=0 clone_payloads=0 ns=42922009 alloc=37567904
+    ma1397_stage_slab_test.go:96: MA1397 shape=incompressible mode=0 pair=1 slab_payloads=0 clone_payloads=0 ns=42187524 alloc=37539232
+    ma1397_stage_slab_test.go:96: MA1397 shape=incompressible mode=2 pair=2 slab_payloads=0 clone_payloads=0 ns=411078833 alloc=38341656
+    ma1397_stage_slab_test.go:96: MA1397 shape=incompressible mode=0 pair=2 slab_payloads=0 clone_payloads=0 ns=53322844 alloc=37481760
+    ma1397_stage_slab_test.go:96: MA1397 shape=incompressible mode=1 pair=2 slab_payloads=0 clone_payloads=0 ns=46746294 alloc=37578280
+    ma1397_stage_slab_test.go:96: MA1397 shape=incompressible mode=0 pair=3 slab_payloads=0 clone_payloads=0 ns=47320555 alloc=37486776
+    ma1397_stage_slab_test.go:96: MA1397 shape=incompressible mode=1 pair=3 slab_payloads=0 clone_payloads=0 ns=44980104 alloc=37522944
+    ma1397_stage_slab_test.go:96: MA1397 shape=incompressible mode=2 pair=3 slab_payloads=0 clone_payloads=0 ns=51021553 alloc=36294352
+--- PASS: TestMA1397StageSlab (6.19s)
+    --- PASS: TestMA1397StageSlab/compressible (2.75s)
+    --- PASS: TestMA1397StageSlab/mixed (2.07s)
+    --- PASS: TestMA1397StageSlab/incompressible (1.37s)
+PASS
+ok  	zeros3	6.198s
