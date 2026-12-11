@@ -1,0 +1,97 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -38843,6 +38843,42 @@
+ }
+ 
+ // gcOffline requires exclusive ownership, also held across archive finalization.
++// Only the two dry-run callbacks (which do not use file paths or skip
++// sentinels) may call this. Match the incumbent sorted physical walk
++// and never follow a symlink. Keep the normal root/error edge behavior.
++func walkGCDryEntries(root string, visit fs.WalkDirFunc) error {
++	info, err := os.Lstat(root)
++	if err != nil {
++		return visit(root, nil, err)
++	}
++	if !info.IsDir() {
++		return visit(root, fs.FileInfoToDirEntry(info), nil)
++	}
++	return walkGCDryDir(root, fs.FileInfoToDirEntry(info), visit)
++}
++
++func walkGCDryDir(dir string, entry fs.DirEntry, visit fs.WalkDirFunc) error {
++	if err := visit(dir, entry, nil); err != nil {
++		return err
++	}
++	entries, err := os.ReadDir(dir)
++	if err != nil {
++		if e := visit(dir, entry, err); e != nil {
++			return e
++		}
++	}
++	for _, e := range entries {
++		if e.IsDir() {
++			if err := walkGCDryDir(filepath.Join(dir, e.Name()), e, visit); err != nil {
++				return err
++			}
++		} else if err := visit("", e, nil); err != nil {
++			return err
++		}
++	}
++	return nil
++}
++
+ func (store *Store) gcOffline(apply bool) (GCResult, error) {
+ 	if apply {
+ 		store.relieveSpace()
+@@ -38865,7 +38901,11 @@
+ 	}
+ 
+ 	var unreachableChunkPaths, unreachableManifestPaths []string
+-	scanErr := filepath.WalkDir(filepath.Join(store.root, "chunks"), func(path string, d fs.DirEntry, err error) error {
++	walk := filepath.WalkDir
++	if !apply {
++		walk = walkGCDryEntries
++	}
++	scanErr := walk(filepath.Join(store.root, "chunks"), func(path string, d fs.DirEntry, err error) error {
+ 		if err != nil {
+ 			if os.IsNotExist(err) {
+ 				return nil
+@@ -38887,14 +38927,16 @@
+ 		}
+ 		res.ChunksUnreachable++
+ 		res.ReclaimablePayloadBytes += info.Size()
+-		unreachableChunkPaths = append(unreachableChunkPaths, path)
++		if apply {
++			unreachableChunkPaths = append(unreachableChunkPaths, path)
++		}
+ 		return nil
+ 	})
+ 	if scanErr != nil && !os.IsNotExist(scanErr) {
+ 		return res, fmt.Errorf("gc: scanning chunks: %w", scanErr)
+ 	}
+ 
+-	scanErr = filepath.WalkDir(filepath.Join(store.root, "manifests"), func(path string, d fs.DirEntry, err error) error {
++	scanErr = walk(filepath.Join(store.root, "manifests"), func(path string, d fs.DirEntry, err error) error {
+ 		if err != nil {
+ 			if os.IsNotExist(err) {
+ 				return nil
+@@ -38915,7 +38957,9 @@
+ 		}
+ 		res.ManifestsUnreachable++
+ 		res.ReclaimablePayloadBytes += info.Size()
+-		unreachableManifestPaths = append(unreachableManifestPaths, path)
++		if apply {
++			unreachableManifestPaths = append(unreachableManifestPaths, path)
++		}
+ 		return nil
+ 	})
+ 	if scanErr != nil && !os.IsNotExist(scanErr) {
+@@ -105844,7 +105888,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "947614292d7a587ba8b3a5a7b0689846bab29ccda1dd71d2b88c76e56678d151"
++const rgProducerSource = "7e4337cd28211d5d0053ba59d8a4e5408b9dcfe013223459dbf464fb0b6f1ad4"
+ 
+ // END rgProducerSource
+ 
