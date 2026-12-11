@@ -1,0 +1,81 @@
+// lr438SamplePack explores three bounded physical neighborhoods of
+// live raw records. It does not change record encoding or selection policy.
+func lr438SamplePack(st *packState,u packUsage,live *liveSet,opt repackOptions,res *RepackResult,h *packHandles,cp **packCompressor)(float64,error){
+ const window int64=512<<10
+ _,es,e:=loadPackFile(st.packs[u.idx].path)
+ if e!=nil{return 0,e}
+ eligible:=func(rec packEntry)bool{
+  return rec.codec==packCodecRaw&&rec.logical>0&&rec.logical<=uint32(window)&&live.has(rec.sha)
+ }
+ var total int64
+ for _,rec:=range es{if eligible(rec){total+=int64(rec.logical)}}
+ if total==0{return 0,nil}
+ cuts:=[4]int64{0,total/3,total-total/3,total}
+ var chosen,encoded [3]int64
+ var pos int64
+ for _,rec:=range es{
+  if !eligible(rec){continue}
+  n:=int64(rec.logical)
+  midpoint:=pos+n/2
+  pos+=n
+  group:=0
+  for group<2 && midpoint>=cuts[group+1]{group++}
+  limit:=window
+  center:=cuts[group]+(cuts[group+1]-cuts[group])/2
+  if total<=3*window{
+   group=0
+   limit=3*window
+  }else if midpoint<center-window/2||midpoint>=center+window/2{continue}
+  if chosen[group]+n>limit{continue}
+  loc:=packLoc{pack:u.idx,tier:u.tier,codec:rec.codec,logical:rec.logical,stored:rec.stored,off:rec.off}
+  data,err:=st.readPackedH(rec.sha,loc,h);if err!=nil{return 0,err}
+  if *cp==nil{*cp=newBlockCompressor(true,opt.BlockLog)}
+  out,_:=(*cp).encode(data)
+  chosen[group]+=int64(len(data))
+  encoded[group]+=int64(len(out))
+  res.BenefitProbeBytes+=int64(len(data))
+ }
+ if total<=3*window{return float64(chosen[0]-encoded[0]),nil}
+ var saved float64
+ for i,n:=range chosen{
+  if n!=0{saved+=float64(cuts[i+1]-cuts[i])*float64(n-encoded[i])/float64(n)}
+ }
+ return saved,nil
+}
+
+// Disperse: take each slot's closest eligible record, then alternate across
+// thirds until the same per-pack budget as the three-center candidate.
+func lr438Dispersed(st *packState,u packUsage,live *liveSet,opt repackOptions,res *RepackResult,h *packHandles,cp **packCompressor)(float64,error){
+ const slots,maxN,budget=12,512<<10,1536<<10
+ _,es,err:=loadPackFile(st.packs[u.idx].path)
+ if err!=nil{return 0,err}
+ eligible:=func(rec packEntry)bool{return rec.codec==packCodecRaw&&rec.logical>0&&rec.logical<=maxN&&live.has(rec.sha)}
+ var total int64
+ for _,r:=range es{if eligible(r){total+=int64(r.logical)}}
+ if total<=budget{return lr438SamplePack(st,u,live,opt,res,h,cp)}
+ var best [slots]struct{rec packEntry; dist int64; ok bool}
+ var pos int64
+ for _,r:=range es{
+  if !eligible(r){continue}
+  n:=int64(r.logical); mid:=pos+n/2;pos+=n
+  i:=int(mid*slots/total)
+  center:=(2*int64(i)+1)*total/(2*slots)
+  d:=mid-center;if d<0{d=-d}
+  if !best[i].ok||d<best[i].dist{
+   best[i].rec,best[i].dist,best[i].ok=r,d,true
+  }
+ }
+ var seen,encoded [3]int64
+ for _,k:=range []int{1,5,9,3,7,11,0,4,8,2,6,10}{
+  b:=best[k];if !b.ok{continue};r:=b.rec;n:=int64(r.logical);g:=k/4
+  if seen[g]+n>budget/3{continue}
+  loc:=packLoc{pack:u.idx,tier:u.tier,codec:r.codec,logical:r.logical,stored:r.stored,off:r.off}
+  data,e:=st.readPackedH(r.sha,loc,h);if e!=nil{return 0,e}
+  if *cp==nil{*cp=newBlockCompressor(true,opt.BlockLog)}
+  out,_:=(*cp).encode(data)
+  seen[g]+=n;encoded[g]+=int64(len(out));res.BenefitProbeBytes+=n
+ }
+ var saved float64
+ for i,n:=range seen{if n>0{weight:=total/3;if i==2{weight+=total%3};saved+=float64(weight)*float64(n-encoded[i])/float64(n)}}
+ return saved,nil
+}

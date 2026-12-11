@@ -1,0 +1,100 @@
+=== RUN   TestLR438RepackProbeLayout
+=== RUN   TestLR438RepackProbeLayout/-1/shoulder-low/all
+    lr438_test.go:198: frac=-1 order=shoulder-low policy=all pack_before=1 pack_after=1 bytes_before=8405238 bytes_after=5581582 allocated_before=8409088 allocated_after=5582848 rewrite=1 skipped=0 probe=0 written=5581582 reclaimed=2823656 elapsed=54614607 signed_ranges=16 signed_whole=16
+=== RUN   TestLR438RepackProbeLayout/-1/shoulder-low/screen
+    lr438_test.go:198: frac=-1 order=shoulder-low policy=screen pack_before=1 pack_after=1 bytes_before=8405239 bytes_after=5581583 allocated_before=8409088 allocated_after=5582848 rewrite=1 skipped=0 probe=1573786 written=5581583 reclaimed=2823656 elapsed=57074900 signed_ranges=16 signed_whole=16
+=== RUN   TestLR438RepackProbeLayout/-1/shoulder-low/strata
+    lr438_test.go:198: frac=-1 order=shoulder-low policy=strata pack_before=1 pack_after=1 bytes_before=8405237 bytes_after=5581581 allocated_before=8409088 allocated_after=5582848 rewrite=1 skipped=0 probe=1475595 written=5581581 reclaimed=2823656 elapsed=49687246 signed_ranges=16 signed_whole=16
+=== RUN   TestLR438RepackProbeLayout/-1/shoulder-low/dispersion
+    lr438_test.go:198: frac=-1 order=shoulder-low policy=dispersion pack_before=1 pack_after=1 bytes_before=8405240 bytes_after=5581584 allocated_before=8409088 allocated_after=5582848 rewrite=1 skipped=0 probe=837923 written=5581584 reclaimed=2823656 elapsed=46119484 signed_ranges=16 signed_whole=16
+=== RUN   TestLR438RepackProbeLayout/-1/shoulder-high/all
+    lr438_test.go:198: frac=-1 order=shoulder-high policy=all pack_before=1 pack_after=1 bytes_before=8404095 bytes_after=5110319 allocated_before=8404992 allocated_after=5111808 rewrite=1 skipped=0 probe=0 written=5110319 reclaimed=3293776 elapsed=44199061 signed_ranges=16 signed_whole=16
+=== RUN   TestLR438RepackProbeLayout/-1/shoulder-high/screen
+    lr438_test.go:198: frac=-1 order=shoulder-high policy=screen pack_before=1 pack_after=1 bytes_before=8404095 bytes_after=8404095 allocated_before=8404992 allocated_after=8404992 rewrite=0 skipped=1 probe=1573966 written=0 reclaimed=0 elapsed=3448557 signed_ranges=16 signed_whole=16
+=== RUN   TestLR438RepackProbeLayout/-1/shoulder-high/strata
+    lr438_test.go:198: frac=-1 order=shoulder-high policy=strata pack_before=1 pack_after=1 bytes_before=8404094 bytes_after=5110318 allocated_before=8404992 allocated_after=5111808 rewrite=1 skipped=0 probe=1431449 written=5110318 reclaimed=3293776 elapsed=46445981 signed_ranges=16 signed_whole=16
+=== RUN   TestLR438RepackProbeLayout/-1/shoulder-high/dispersion
+    lr438_test.go:198: frac=-1 order=shoulder-high policy=dispersion pack_before=1 pack_after=1 bytes_before=8404095 bytes_after=5110319 allocated_before=8404992 allocated_after=5111808 rewrite=1 skipped=0 probe=889861 written=5110319 reclaimed=3293776 elapsed=47439263 signed_ranges=16 signed_whole=16
+=== RUN   TestLR438RepackProbeLayout/-1/periodic/all
+    lr438_test.go:198: frac=-1 order=periodic policy=all pack_before=1 pack_after=1 bytes_before=8406487 bytes_after=6524496 allocated_before=8409088 allocated_after=6524928 rewrite=1 skipped=0 probe=0 written=6524496 reclaimed=1881991 elapsed=35196063 signed_ranges=16 signed_whole=16
+=== RUN   TestLR438RepackProbeLayout/-1/periodic/screen
+    lr438_test.go:198: frac=-1 order=periodic policy=screen pack_before=1 pack_after=1 bytes_before=8406484 bytes_after=8406484 allocated_before=8409088 allocated_after=8409088 rewrite=0 skipped=1 probe=1573966 written=0 reclaimed=0 elapsed=17134673 signed_ranges=16 signed_whole=16
+=== RUN   TestLR438RepackProbeLayout/-1/periodic/strata
+    lr438_test.go:198: frac=-1 order=periodic policy=strata pack_before=1 pack_after=1 bytes_before=8406486 bytes_after=8406486 allocated_before=8409088 allocated_after=8409088 rewrite=0 skipped=1 probe=1497741 written=0 reclaimed=0 elapsed=6362223 signed_ranges=16 signed_whole=16
+=== RUN   TestLR438RepackProbeLayout/-1/periodic/dispersion
+    lr438_test.go:198: frac=-1 order=periodic policy=dispersion pack_before=1 pack_after=1 bytes_before=8406487 bytes_after=8406487 allocated_before=8409088 allocated_after=8409088 rewrite=0 skipped=1 probe=507505 written=0 reclaimed=0 elapsed=697882 signed_ranges=16 signed_whole=16
+=== RUN   TestLR438RepackProbeLayout/-1/split-bursts/all
+    lr438_test.go:198: frac=-1 order=split-bursts policy=all pack_before=1 pack_after=1 bytes_before=8403678 bytes_after=4639604 allocated_before=8404992 allocated_after=4640768 rewrite=1 skipped=0 probe=0 written=4639604 reclaimed=3764074 elapsed=56096906 signed_ranges=16 signed_whole=16
+=== RUN   TestLR438RepackProbeLayout/-1/split-bursts/screen
+    lr438_test.go:198: frac=-1 order=split-bursts policy=screen pack_before=1 pack_after=1 bytes_before=8403678 bytes_after=4639604 allocated_before=8404992 allocated_after=4640768 rewrite=1 skipped=0 probe=1573534 written=4639604 reclaimed=3764074 elapsed=55390696 signed_ranges=16 signed_whole=16
+=== RUN   TestLR438RepackProbeLayout/-1/split-bursts/strata
+    lr438_test.go:198: frac=-1 order=split-bursts policy=strata pack_before=1 pack_after=1 bytes_before=8403679 bytes_after=4639605 allocated_before=8404992 allocated_after=4640768 rewrite=1 skipped=0 probe=1345072 written=4639605 reclaimed=3764074 elapsed=51012718 signed_ranges=16 signed_whole=16
+=== RUN   TestLR438RepackProbeLayout/-1/split-bursts/dispersion
+    lr438_test.go:198: frac=-1 order=split-bursts policy=dispersion pack_before=1 pack_after=1 bytes_before=8403679 bytes_after=4639605 allocated_before=8404992 allocated_after=4640768 rewrite=1 skipped=0 probe=1065335 written=4639605 reclaimed=3764074 elapsed=49911374 signed_ranges=16 signed_whole=16
+=== RUN   TestLR438RepackProbeLayout/-1/center-gaps/all
+    lr438_test.go:198: frac=-1 order=center-gaps policy=all pack_before=1 pack_after=1 bytes_before=8403571 bytes_after=4639191 allocated_before=8404992 allocated_after=4640768 rewrite=1 skipped=0 probe=0 written=4639191 reclaimed=3764380 elapsed=44873662 signed_ranges=16 signed_whole=16
+=== RUN   TestLR438RepackProbeLayout/-1/center-gaps/screen
+    lr438_test.go:198: frac=-1 order=center-gaps policy=screen pack_before=1 pack_after=1 bytes_before=8403575 bytes_after=4639195 allocated_before=8404992 allocated_after=4640768 rewrite=1 skipped=0 probe=1573533 written=4639195 reclaimed=3764380 elapsed=52015040 signed_ranges=16 signed_whole=16
+=== RUN   TestLR438RepackProbeLayout/-1/center-gaps/strata
+    lr438_test.go:198: frac=-1 order=center-gaps policy=strata pack_before=1 pack_after=1 bytes_before=8403573 bytes_after=4639193 allocated_before=8404992 allocated_after=4640768 rewrite=1 skipped=0 probe=1412811 written=4639193 reclaimed=3764380 elapsed=49031744 signed_ranges=16 signed_whole=16
+=== RUN   TestLR438RepackProbeLayout/-1/center-gaps/dispersion
+    lr438_test.go:198: frac=-1 order=center-gaps policy=dispersion pack_before=1 pack_after=1 bytes_before=8403573 bytes_after=4639190 allocated_before=8404992 allocated_after=4640768 rewrite=1 skipped=0 probe=1030618 written=4639190 reclaimed=3764383 elapsed=48394508 signed_ranges=16 signed_whole=16
+=== RUN   TestLR438RepackProbeLayout/-1/center-peaks/all
+    lr438_test.go:198: frac=-1 order=center-peaks policy=all pack_before=1 pack_after=1 bytes_before=8405135 bytes_after=6052150 allocated_before=8409088 allocated_after=6053888 rewrite=1 skipped=0 probe=0 written=6052150 reclaimed=2352985 elapsed=40244421 signed_ranges=16 signed_whole=16
+=== RUN   TestLR438RepackProbeLayout/-1/center-peaks/screen
+    lr438_test.go:198: frac=-1 order=center-peaks policy=screen pack_before=1 pack_after=1 bytes_before=8405134 bytes_after=8405134 allocated_before=8409088 allocated_after=8409088 rewrite=0 skipped=1 probe=1573966 written=0 reclaimed=0 elapsed=1674874 signed_ranges=16 signed_whole=16
+=== RUN   TestLR438RepackProbeLayout/-1/center-peaks/strata
+    lr438_test.go:198: frac=-1 order=center-peaks policy=strata pack_before=1 pack_after=1 bytes_before=8405135 bytes_after=6052150 allocated_before=8409088 allocated_after=6053888 rewrite=1 skipped=0 probe=1345072 written=6052150 reclaimed=2352985 elapsed=44876893 signed_ranges=16 signed_whole=16
+=== RUN   TestLR438RepackProbeLayout/-1/center-peaks/dispersion
+    lr438_test.go:198: frac=-1 order=center-peaks policy=dispersion pack_before=1 pack_after=1 bytes_before=8405134 bytes_after=6052149 allocated_before=8409088 allocated_after=6053888 rewrite=1 skipped=0 probe=1073590 written=6052149 reclaimed=2352985 elapsed=135916519 signed_ranges=16 signed_whole=16
+=== RUN   TestLR438RepackProbeLayout/-1/real-close-below/all
+    lr438_test.go:198: frac=-1 order=real-close-below policy=all pack_before=1 pack_after=1 bytes_before=8616888 bytes_after=5650177 allocated_before=8617984 allocated_after=5652480 rewrite=1 skipped=0 probe=0 written=5650177 reclaimed=2966711 elapsed=63393172 signed_ranges=18 signed_whole=18
+=== RUN   TestLR438RepackProbeLayout/-1/real-close-below/screen
+    lr438_test.go:198: frac=-1 order=real-close-below policy=screen pack_before=1 pack_after=1 bytes_before=8616890 bytes_after=8616890 allocated_before=8617984 allocated_after=8617984 rewrite=0 skipped=1 probe=1675153 written=0 reclaimed=0 elapsed=9557684 signed_ranges=18 signed_whole=18
+=== RUN   TestLR438RepackProbeLayout/-1/real-close-below/strata
+    lr438_test.go:198: frac=-1 order=real-close-below policy=strata pack_before=1 pack_after=1 bytes_before=8616887 bytes_after=8616887 allocated_before=8617984 allocated_after=8617984 rewrite=0 skipped=1 probe=1424798 written=0 reclaimed=0 elapsed=9532946 signed_ranges=18 signed_whole=18
+=== RUN   TestLR438RepackProbeLayout/-1/real-close-below/dispersion
+    lr438_test.go:198: frac=-1 order=real-close-below policy=dispersion pack_before=1 pack_after=1 bytes_before=8616889 bytes_after=8616889 allocated_before=8617984 allocated_after=8617984 rewrite=0 skipped=1 probe=893557 written=0 reclaimed=0 elapsed=5980413 signed_ranges=18 signed_whole=18
+=== RUN   TestLR438RepackProbeLayout/-1/real-close-above/all
+    lr438_test.go:198: frac=-1 order=real-close-above policy=all pack_before=1 pack_after=1 bytes_before=9010104 bytes_after=5757092 allocated_before=9011200 allocated_after=5758976 rewrite=1 skipped=0 probe=0 written=5757092 reclaimed=3253012 elapsed=81239888 signed_ranges=18 signed_whole=18
+=== RUN   TestLR438RepackProbeLayout/-1/real-close-above/screen
+    lr438_test.go:198: frac=-1 order=real-close-above policy=screen pack_before=1 pack_after=1 bytes_before=9010104 bytes_after=9010104 allocated_before=9011200 allocated_after=9011200 rewrite=0 skipped=1 probe=1675153 written=0 reclaimed=0 elapsed=9788891 signed_ranges=18 signed_whole=18
+=== RUN   TestLR438RepackProbeLayout/-1/real-close-above/strata
+    lr438_test.go:198: frac=-1 order=real-close-above policy=strata pack_before=1 pack_after=1 bytes_before=9010103 bytes_after=9010103 allocated_before=9011200 allocated_after=9011200 rewrite=0 skipped=1 probe=1426484 written=0 reclaimed=0 elapsed=9476489 signed_ranges=18 signed_whole=18
+=== RUN   TestLR438RepackProbeLayout/-1/real-close-above/dispersion
+    lr438_test.go:198: frac=-1 order=real-close-above policy=dispersion pack_before=1 pack_after=1 bytes_before=9010105 bytes_after=5757093 allocated_before=9011200 allocated_after=5758976 rewrite=1 skipped=0 probe=1166804 written=5757093 reclaimed=3253012 elapsed=79189634 signed_ranges=18 signed_whole=18
+--- PASS: TestLR438RepackProbeLayout (5.14s)
+    --- PASS: TestLR438RepackProbeLayout/-1/shoulder-low/all (0.18s)
+    --- PASS: TestLR438RepackProbeLayout/-1/shoulder-low/screen (0.17s)
+    --- PASS: TestLR438RepackProbeLayout/-1/shoulder-low/strata (0.15s)
+    --- PASS: TestLR438RepackProbeLayout/-1/shoulder-low/dispersion (0.15s)
+    --- PASS: TestLR438RepackProbeLayout/-1/shoulder-high/all (0.15s)
+    --- PASS: TestLR438RepackProbeLayout/-1/shoulder-high/screen (0.10s)
+    --- PASS: TestLR438RepackProbeLayout/-1/shoulder-high/strata (0.14s)
+    --- PASS: TestLR438RepackProbeLayout/-1/shoulder-high/dispersion (0.15s)
+    --- PASS: TestLR438RepackProbeLayout/-1/periodic/all (0.13s)
+    --- PASS: TestLR438RepackProbeLayout/-1/periodic/screen (0.43s)
+    --- PASS: TestLR438RepackProbeLayout/-1/periodic/strata (0.11s)
+    --- PASS: TestLR438RepackProbeLayout/-1/periodic/dispersion (0.10s)
+    --- PASS: TestLR438RepackProbeLayout/-1/split-bursts/all (0.16s)
+    --- PASS: TestLR438RepackProbeLayout/-1/split-bursts/screen (0.15s)
+    --- PASS: TestLR438RepackProbeLayout/-1/split-bursts/strata (0.15s)
+    --- PASS: TestLR438RepackProbeLayout/-1/split-bursts/dispersion (0.15s)
+    --- PASS: TestLR438RepackProbeLayout/-1/center-gaps/all (0.15s)
+    --- PASS: TestLR438RepackProbeLayout/-1/center-gaps/screen (0.15s)
+    --- PASS: TestLR438RepackProbeLayout/-1/center-gaps/strata (0.15s)
+    --- PASS: TestLR438RepackProbeLayout/-1/center-gaps/dispersion (0.14s)
+    --- PASS: TestLR438RepackProbeLayout/-1/center-peaks/all (0.14s)
+    --- PASS: TestLR438RepackProbeLayout/-1/center-peaks/screen (0.09s)
+    --- PASS: TestLR438RepackProbeLayout/-1/center-peaks/strata (0.14s)
+    --- PASS: TestLR438RepackProbeLayout/-1/center-peaks/dispersion (0.31s)
+    --- PASS: TestLR438RepackProbeLayout/-1/real-close-below/all (0.19s)
+    --- PASS: TestLR438RepackProbeLayout/-1/real-close-below/screen (0.11s)
+    --- PASS: TestLR438RepackProbeLayout/-1/real-close-below/strata (0.10s)
+    --- PASS: TestLR438RepackProbeLayout/-1/real-close-below/dispersion (0.10s)
+    --- PASS: TestLR438RepackProbeLayout/-1/real-close-above/all (0.22s)
+    --- PASS: TestLR438RepackProbeLayout/-1/real-close-above/screen (0.11s)
+    --- PASS: TestLR438RepackProbeLayout/-1/real-close-above/strata (0.12s)
+    --- PASS: TestLR438RepackProbeLayout/-1/real-close-above/dispersion (0.21s)
+PASS
+ok  	zeros3	5.149s
