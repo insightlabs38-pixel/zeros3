@@ -1,0 +1,7 @@
+# LR492 holdout: signed range reads during real-release repacks
+
+Repeat LR490's stock-engine signed 4 KiB trace and equal-work controls using genuine input bytes, not another generated vocabulary. Use every regular 4 KiB–128 KiB tar member, in archive order, from pinned curl 8.23.0 (801 bodies/12.30 MB) and from nginx 1.26.3 plus jq 1.8.2 (326 bodies/7.18 MB). Files are copied as data into fixture keys; no archive paths are extracted or run. The harness checks each input SHA-256 and count. Keep stream rate, signed exact bodies, pack selection limits and allowed stage work comparable across arms within the cohort. Expect different baseline costs across cohorts; do not call a cross-cohort difference an effect of pacing.
+
+Study held until the synthetic LR490 results reveal whether there is enough overlap/load to discriminate the policies. Sourced from [curl releases](https://curl.se/download/), [nginx source archives](https://nginx.org/en/download.html), and [jq releases](https://github.com/jqlang/jq/releases).
+
+Offer half the synthetic pilot's per-stream request rate (4 ms/8 ms versus 2 ms/4 ms) while keeping the same burst intervals. The first LR490 control exceeded 15 ms on many requests even without maintenance, so the holdout specifically tests below that excessive-load configuration. A no-maintenance baseline that still materially misses its budget blocks a policy recommendation; retain it as saturation characterization instead.

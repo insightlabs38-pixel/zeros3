@@ -1,0 +1,104 @@
+=== RUN   TestLR492OnlinePacing
+=== RUN   TestLR492OnlinePacing/mixed=false
+=== RUN   TestLR492OnlinePacing/mixed=false/0/baseline
+    lr492_online_pacing_test.go:160: LR492 mixed=false arm=baseline pair=0 workers=2 duty=-1 burst_n=1344 quiet_n=208 burst_p99_us=48738 quiet_p99_us=49270 first_n=168 first_p99_us=1741 overlap_n=0 overlap_p99_us=0 miss15ms=100 maint_us=0 pace_us=0 packs_written=0 packs_retired=0 bytes_written=0 net_reclaimed=0
+=== RUN   TestLR492OnlinePacing/mixed=false/0/unpaced
+    lr492_online_pacing_test.go:160: LR492 mixed=false arm=unpaced pair=0 workers=2 duty=0 burst_n=1344 quiet_n=208 burst_p99_us=78323 quiet_p99_us=97170 first_n=168 first_p99_us=9838 overlap_n=155 overlap_p99_us=9838 miss15ms=203 maint_us=181651 pace_us=0 packs_written=5 packs_retired=16 bytes_written=2557785 net_reclaimed=6645038
+=== RUN   TestLR492OnlinePacing/mixed=false/0/duty50
+    lr492_online_pacing_test.go:160: LR492 mixed=false arm=duty50 pair=0 workers=2 duty=50 burst_n=1344 quiet_n=208 burst_p99_us=195110 quiet_p99_us=98696 first_n=102 first_p99_us=105600 overlap_n=520 overlap_p99_us=199470 miss15ms=316 maint_us=960125 pace_us=457303 packs_written=5 packs_retired=16 bytes_written=2557785 net_reclaimed=6645038
+=== RUN   TestLR492OnlinePacing/mixed=false/0/serial
+    lr492_online_pacing_test.go:160: LR492 mixed=false arm=serial pair=0 workers=1 duty=0 burst_n=1344 quiet_n=208 burst_p99_us=26438 quiet_p99_us=88754 first_n=168 first_p99_us=2833 overlap_n=174 overlap_p99_us=2833 miss15ms=45 maint_us=233651 pace_us=0 packs_written=5 packs_retired=16 bytes_written=2557785 net_reclaimed=6645038
+=== RUN   TestLR492OnlinePacing/mixed=false/1/unpaced
+    lr492_online_pacing_test.go:160: LR492 mixed=false arm=unpaced pair=1 workers=2 duty=0 burst_n=1344 quiet_n=208 burst_p99_us=200958 quiet_p99_us=105444 first_n=168 first_p99_us=8041 overlap_n=154 overlap_p99_us=8041 miss15ms=361 maint_us=172847 pace_us=0 packs_written=5 packs_retired=16 bytes_written=2557785 net_reclaimed=6645038
+=== RUN   TestLR492OnlinePacing/mixed=false/1/duty50
+    lr492_online_pacing_test.go:160: LR492 mixed=false arm=duty50 pair=1 workers=2 duty=50 burst_n=1344 quiet_n=208 burst_p99_us=52594 quiet_p99_us=160161 first_n=165 first_p99_us=8677 overlap_n=189 overlap_p99_us=8850 miss15ms=119 maint_us=359678 pace_us=159416 packs_written=5 packs_retired=16 bytes_written=2557785 net_reclaimed=6645038
+=== RUN   TestLR492OnlinePacing/mixed=false/1/serial
+    lr492_online_pacing_test.go:160: LR492 mixed=false arm=serial pair=1 workers=1 duty=0 burst_n=1344 quiet_n=208 burst_p99_us=100969 quiet_p99_us=96583 first_n=168 first_p99_us=3491 overlap_n=176 overlap_p99_us=3491 miss15ms=148 maint_us=251605 pace_us=0 packs_written=5 packs_retired=16 bytes_written=2557785 net_reclaimed=6645038
+=== RUN   TestLR492OnlinePacing/mixed=false/1/baseline
+    lr492_online_pacing_test.go:160: LR492 mixed=false arm=baseline pair=1 workers=2 duty=-1 burst_n=1344 quiet_n=208 burst_p99_us=122137 quiet_p99_us=48189 first_n=110 first_p99_us=113087 overlap_n=0 overlap_p99_us=0 miss15ms=221 maint_us=0 pace_us=0 packs_written=0 packs_retired=0 bytes_written=0 net_reclaimed=0
+=== RUN   TestLR492OnlinePacing/mixed=false/2/duty50
+    lr492_online_pacing_test.go:160: LR492 mixed=false arm=duty50 pair=2 workers=2 duty=50 burst_n=1344 quiet_n=208 burst_p99_us=26848 quiet_p99_us=35064 first_n=165 first_p99_us=3322 overlap_n=185 overlap_p99_us=5556 miss15ms=44 maint_us=326786 pace_us=144274 packs_written=5 packs_retired=16 bytes_written=2557785 net_reclaimed=6645038
+=== RUN   TestLR492OnlinePacing/mixed=false/2/serial
+    lr492_online_pacing_test.go:160: LR492 mixed=false arm=serial pair=2 workers=1 duty=0 burst_n=1344 quiet_n=208 burst_p99_us=102789 quiet_p99_us=61713 first_n=168 first_p99_us=1774 overlap_n=173 overlap_p99_us=1774 miss15ms=217 maint_us=229801 pace_us=0 packs_written=5 packs_retired=16 bytes_written=2557785 net_reclaimed=6645038
+=== RUN   TestLR492OnlinePacing/mixed=false/2/baseline
+    lr492_online_pacing_test.go:160: LR492 mixed=false arm=baseline pair=2 workers=2 duty=-1 burst_n=1344 quiet_n=208 burst_p99_us=30888 quiet_p99_us=33483 first_n=168 first_p99_us=1844 overlap_n=0 overlap_p99_us=0 miss15ms=90 maint_us=0 pace_us=0 packs_written=0 packs_retired=0 bytes_written=0 net_reclaimed=0
+=== RUN   TestLR492OnlinePacing/mixed=false/2/unpaced
+    lr492_online_pacing_test.go:160: LR492 mixed=false arm=unpaced pair=2 workers=2 duty=0 burst_n=1344 quiet_n=208 burst_p99_us=46137 quiet_p99_us=9379 first_n=162 first_p99_us=13419 overlap_n=168 overlap_p99_us=13419 miss15ms=57 maint_us=194280 pace_us=0 packs_written=5 packs_retired=16 bytes_written=2557785 net_reclaimed=6645038
+=== RUN   TestLR492OnlinePacing/mixed=false/3/serial
+    lr492_online_pacing_test.go:160: LR492 mixed=false arm=serial pair=3 workers=1 duty=0 burst_n=1344 quiet_n=208 burst_p99_us=5302 quiet_p99_us=44220 first_n=168 first_p99_us=7187 overlap_n=175 overlap_p99_us=7187 miss15ms=8 maint_us=244544 pace_us=0 packs_written=5 packs_retired=16 bytes_written=2557785 net_reclaimed=6645038
+=== RUN   TestLR492OnlinePacing/mixed=false/3/baseline
+    lr492_online_pacing_test.go:160: LR492 mixed=false arm=baseline pair=3 workers=2 duty=-1 burst_n=1344 quiet_n=208 burst_p99_us=3190 quiet_p99_us=1645 first_n=168 first_p99_us=6010 overlap_n=0 overlap_p99_us=0 miss15ms=0 maint_us=0 pace_us=0 packs_written=0 packs_retired=0 bytes_written=0 net_reclaimed=0
+=== RUN   TestLR492OnlinePacing/mixed=false/3/unpaced
+    lr492_online_pacing_test.go:160: LR492 mixed=false arm=unpaced pair=3 workers=2 duty=0 burst_n=1344 quiet_n=208 burst_p99_us=42782 quiet_p99_us=21370 first_n=168 first_p99_us=14298 overlap_n=145 overlap_p99_us=14298 miss15ms=22 maint_us=174027 pace_us=0 packs_written=5 packs_retired=16 bytes_written=2557785 net_reclaimed=6645038
+=== RUN   TestLR492OnlinePacing/mixed=false/3/duty50
+    lr492_online_pacing_test.go:160: LR492 mixed=false arm=duty50 pair=3 workers=2 duty=50 burst_n=1344 quiet_n=208 burst_p99_us=3862 quiet_p99_us=41875 first_n=168 first_p99_us=3270 overlap_n=184 overlap_p99_us=4051 miss15ms=15 maint_us=318729 pace_us=139459 packs_written=5 packs_retired=16 bytes_written=2557785 net_reclaimed=6645038
+=== RUN   TestLR492OnlinePacing/mixed=true
+=== RUN   TestLR492OnlinePacing/mixed=true/0/baseline
+    lr492_online_pacing_test.go:160: LR492 mixed=true arm=baseline pair=0 workers=2 duty=-1 burst_n=1344 quiet_n=208 burst_p99_us=5242 quiet_p99_us=38051 first_n=168 first_p99_us=1683 overlap_n=0 overlap_p99_us=0 miss15ms=11 maint_us=0 pace_us=0 packs_written=0 packs_retired=0 bytes_written=0 net_reclaimed=0
+=== RUN   TestLR492OnlinePacing/mixed=true/0/unpaced
+    lr492_online_pacing_test.go:160: LR492 mixed=true arm=unpaced pair=0 workers=2 duty=0 burst_n=1344 quiet_n=208 burst_p99_us=4669 quiet_p99_us=3787 first_n=168 first_p99_us=11813 overlap_n=93 overlap_p99_us=11818 miss15ms=0 maint_us=111773 pace_us=0 packs_written=4 packs_retired=11 bytes_written=1609489 net_reclaimed=5642429
+=== RUN   TestLR492OnlinePacing/mixed=true/0/duty50
+    lr492_online_pacing_test.go:160: LR492 mixed=true arm=duty50 pair=0 workers=2 duty=50 burst_n=1344 quiet_n=208 burst_p99_us=5424 quiet_p99_us=5416 first_n=165 first_p99_us=6902 overlap_n=169 overlap_p99_us=6902 miss15ms=0 maint_us=192999 pace_us=84384 packs_written=4 packs_retired=11 bytes_written=1609489 net_reclaimed=5642429
+=== RUN   TestLR492OnlinePacing/mixed=true/0/serial
+    lr492_online_pacing_test.go:160: LR492 mixed=true arm=serial pair=0 workers=1 duty=0 burst_n=1344 quiet_n=208 burst_p99_us=3765 quiet_p99_us=6670 first_n=168 first_p99_us=3948 overlap_n=130 overlap_p99_us=3948 miss15ms=0 maint_us=148153 pace_us=0 packs_written=4 packs_retired=11 bytes_written=1609489 net_reclaimed=5642429
+=== RUN   TestLR492OnlinePacing/mixed=true/1/unpaced
+    lr492_online_pacing_test.go:160: LR492 mixed=true arm=unpaced pair=1 workers=2 duty=0 burst_n=1344 quiet_n=208 burst_p99_us=5458 quiet_p99_us=2263 first_n=168 first_p99_us=11624 overlap_n=123 overlap_p99_us=11624 miss15ms=0 maint_us=139243 pace_us=0 packs_written=4 packs_retired=11 bytes_written=1609489 net_reclaimed=5642429
+=== RUN   TestLR492OnlinePacing/mixed=true/1/duty50
+    lr492_online_pacing_test.go:160: LR492 mixed=true arm=duty50 pair=1 workers=2 duty=50 burst_n=1344 quiet_n=208 burst_p99_us=3771 quiet_p99_us=3602 first_n=168 first_p99_us=5179 overlap_n=170 overlap_p99_us=5179 miss15ms=0 maint_us=207229 pace_us=87073 packs_written=4 packs_retired=11 bytes_written=1609489 net_reclaimed=5642429
+=== RUN   TestLR492OnlinePacing/mixed=true/1/serial
+    lr492_online_pacing_test.go:160: LR492 mixed=true arm=serial pair=1 workers=1 duty=0 burst_n=1344 quiet_n=208 burst_p99_us=14539 quiet_p99_us=8000 first_n=168 first_p99_us=3176 overlap_n=140 overlap_p99_us=3176 miss15ms=14 maint_us=158509 pace_us=0 packs_written=4 packs_retired=11 bytes_written=1609489 net_reclaimed=5642429
+=== RUN   TestLR492OnlinePacing/mixed=true/1/baseline
+    lr492_online_pacing_test.go:160: LR492 mixed=true arm=baseline pair=1 workers=2 duty=-1 burst_n=1344 quiet_n=208 burst_p99_us=35729 quiet_p99_us=3269 first_n=168 first_p99_us=47131 overlap_n=0 overlap_p99_us=0 miss15ms=37 maint_us=0 pace_us=0 packs_written=0 packs_retired=0 bytes_written=0 net_reclaimed=0
+=== RUN   TestLR492OnlinePacing/mixed=true/2/duty50
+    lr492_online_pacing_test.go:160: LR492 mixed=true arm=duty50 pair=2 workers=2 duty=50 burst_n=1344 quiet_n=208 burst_p99_us=8844 quiet_p99_us=4109 first_n=168 first_p99_us=10641 overlap_n=173 overlap_p99_us=10641 miss15ms=3 maint_us=224996 pace_us=98956 packs_written=4 packs_retired=11 bytes_written=1609489 net_reclaimed=5642429
+=== RUN   TestLR492OnlinePacing/mixed=true/2/serial
+    lr492_online_pacing_test.go:160: LR492 mixed=true arm=serial pair=2 workers=1 duty=0 burst_n=1344 quiet_n=208 burst_p99_us=34773 quiet_p99_us=28211 first_n=168 first_p99_us=41790 overlap_n=181 overlap_p99_us=41790 miss15ms=76 maint_us=290381 pace_us=0 packs_written=4 packs_retired=11 bytes_written=1609489 net_reclaimed=5642429
+=== RUN   TestLR492OnlinePacing/mixed=true/2/baseline
+    lr492_online_pacing_test.go:160: LR492 mixed=true arm=baseline pair=2 workers=2 duty=-1 burst_n=1344 quiet_n=208 burst_p99_us=1767 quiet_p99_us=12670 first_n=168 first_p99_us=1741 overlap_n=0 overlap_p99_us=0 miss15ms=1 maint_us=0 pace_us=0 packs_written=0 packs_retired=0 bytes_written=0 net_reclaimed=0
+=== RUN   TestLR492OnlinePacing/mixed=true/2/unpaced
+    lr492_online_pacing_test.go:160: LR492 mixed=true arm=unpaced pair=2 workers=2 duty=0 burst_n=1344 quiet_n=208 burst_p99_us=3587 quiet_p99_us=5048 first_n=168 first_p99_us=10827 overlap_n=103 overlap_p99_us=10827 miss15ms=0 maint_us=122524 pace_us=0 packs_written=4 packs_retired=11 bytes_written=1609489 net_reclaimed=5642429
+=== RUN   TestLR492OnlinePacing/mixed=true/3/serial
+    lr492_online_pacing_test.go:160: LR492 mixed=true arm=serial pair=3 workers=1 duty=0 burst_n=1344 quiet_n=208 burst_p99_us=3290 quiet_p99_us=7333 first_n=168 first_p99_us=2828 overlap_n=130 overlap_p99_us=2828 miss15ms=0 maint_us=148232 pace_us=0 packs_written=4 packs_retired=11 bytes_written=1609489 net_reclaimed=5642429
+=== RUN   TestLR492OnlinePacing/mixed=true/3/baseline
+    lr492_online_pacing_test.go:160: LR492 mixed=true arm=baseline pair=3 workers=2 duty=-1 burst_n=1344 quiet_n=208 burst_p99_us=2684 quiet_p99_us=3308 first_n=168 first_p99_us=2590 overlap_n=0 overlap_p99_us=0 miss15ms=0 maint_us=0 pace_us=0 packs_written=0 packs_retired=0 bytes_written=0 net_reclaimed=0
+=== RUN   TestLR492OnlinePacing/mixed=true/3/unpaced
+    lr492_online_pacing_test.go:160: LR492 mixed=true arm=unpaced pair=3 workers=2 duty=0 burst_n=1344 quiet_n=208 burst_p99_us=4510 quiet_p99_us=15395 first_n=168 first_p99_us=12866 overlap_n=108 overlap_p99_us=12866 miss15ms=3 maint_us=125171 pace_us=0 packs_written=4 packs_retired=11 bytes_written=1609489 net_reclaimed=5642429
+=== RUN   TestLR492OnlinePacing/mixed=true/3/duty50
+    lr492_online_pacing_test.go:160: LR492 mixed=true arm=duty50 pair=3 workers=2 duty=50 burst_n=1344 quiet_n=208 burst_p99_us=3363 quiet_p99_us=11938 first_n=168 first_p99_us=5389 overlap_n=174 overlap_p99_us=5492 miss15ms=1 maint_us=243879 pace_us=104978 packs_written=4 packs_retired=11 bytes_written=1609489 net_reclaimed=5642429
+--- PASS: TestLR492OnlinePacing (105.96s)
+    --- PASS: TestLR492OnlinePacing/mixed=false (53.27s)
+        --- PASS: TestLR492OnlinePacing/mixed=false/0/baseline (3.29s)
+        --- PASS: TestLR492OnlinePacing/mixed=false/0/unpaced (3.31s)
+        --- PASS: TestLR492OnlinePacing/mixed=false/0/duty50 (3.32s)
+        --- PASS: TestLR492OnlinePacing/mixed=false/0/serial (3.33s)
+        --- PASS: TestLR492OnlinePacing/mixed=false/1/unpaced (3.39s)
+        --- PASS: TestLR492OnlinePacing/mixed=false/1/duty50 (3.31s)
+        --- PASS: TestLR492OnlinePacing/mixed=false/1/serial (3.33s)
+        --- PASS: TestLR492OnlinePacing/mixed=false/1/baseline (3.30s)
+        --- PASS: TestLR492OnlinePacing/mixed=false/2/duty50 (3.30s)
+        --- PASS: TestLR492OnlinePacing/mixed=false/2/serial (3.35s)
+        --- PASS: TestLR492OnlinePacing/mixed=false/2/baseline (3.30s)
+        --- PASS: TestLR492OnlinePacing/mixed=false/2/unpaced (3.30s)
+        --- PASS: TestLR492OnlinePacing/mixed=false/3/serial (3.34s)
+        --- PASS: TestLR492OnlinePacing/mixed=false/3/baseline (3.29s)
+        --- PASS: TestLR492OnlinePacing/mixed=false/3/unpaced (3.32s)
+        --- PASS: TestLR492OnlinePacing/mixed=false/3/duty50 (3.31s)
+    --- PASS: TestLR492OnlinePacing/mixed=true (52.69s)
+        --- PASS: TestLR492OnlinePacing/mixed=true/0/baseline (3.28s)
+        --- PASS: TestLR492OnlinePacing/mixed=true/0/unpaced (3.28s)
+        --- PASS: TestLR492OnlinePacing/mixed=true/0/duty50 (3.28s)
+        --- PASS: TestLR492OnlinePacing/mixed=true/0/serial (3.29s)
+        --- PASS: TestLR492OnlinePacing/mixed=true/1/unpaced (3.31s)
+        --- PASS: TestLR492OnlinePacing/mixed=true/1/duty50 (3.30s)
+        --- PASS: TestLR492OnlinePacing/mixed=true/1/serial (3.30s)
+        --- PASS: TestLR492OnlinePacing/mixed=true/1/baseline (3.28s)
+        --- PASS: TestLR492OnlinePacing/mixed=true/2/duty50 (3.28s)
+        --- PASS: TestLR492OnlinePacing/mixed=true/2/serial (3.29s)
+        --- PASS: TestLR492OnlinePacing/mixed=true/2/baseline (3.29s)
+        --- PASS: TestLR492OnlinePacing/mixed=true/2/unpaced (3.28s)
+        --- PASS: TestLR492OnlinePacing/mixed=true/3/serial (3.30s)
+        --- PASS: TestLR492OnlinePacing/mixed=true/3/baseline (3.28s)
+        --- PASS: TestLR492OnlinePacing/mixed=true/3/unpaced (3.28s)
+        --- PASS: TestLR492OnlinePacing/mixed=true/3/duty50 (3.29s)
+PASS
+ok  	zeros3	105.972s
