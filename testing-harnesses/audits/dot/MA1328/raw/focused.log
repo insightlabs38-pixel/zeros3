@@ -1,0 +1,68 @@
+=== RUN   TestMA1328ProjectCurrentDigest
+=== RUN   TestMA1328ProjectCurrentDigest/wide-narrow-history
+    ma1328_test.go:75: MA1328 lane=wide-narrow-history pair=0 mode=0 frames=1 removed=12288 ns=9886060 alloc=4285888 mallocs=37021
+    ma1328_test.go:75: MA1328 lane=wide-narrow-history pair=0 mode=1 frames=1 removed=12288 ns=8097436 alloc=3476384 mallocs=28800
+    ma1328_test.go:75: MA1328 lane=wide-narrow-history pair=1 mode=1 frames=1 removed=12288 ns=7281297 alloc=3476384 mallocs=28800
+    ma1328_test.go:75: MA1328 lane=wide-narrow-history pair=1 mode=0 frames=1 removed=12288 ns=8143185 alloc=4197280 mallocs=36992
+    ma1328_test.go:75: MA1328 lane=wide-narrow-history pair=2 mode=0 frames=1 removed=12288 ns=8153551 alloc=4197280 mallocs=36992
+    ma1328_test.go:75: MA1328 lane=wide-narrow-history pair=2 mode=1 frames=1 removed=12288 ns=7716482 alloc=3476384 mallocs=28800
+    ma1328_test.go:75: MA1328 lane=wide-narrow-history pair=3 mode=1 frames=1 removed=12288 ns=11894184 alloc=3476384 mallocs=28800
+    ma1328_test.go:75: MA1328 lane=wide-narrow-history pair=3 mode=0 frames=1 removed=12288 ns=8816139 alloc=4197280 mallocs=36992
+    ma1328_test.go:75: MA1328 lane=wide-narrow-history pair=4 mode=0 frames=1 removed=12288 ns=8135893 alloc=4197280 mallocs=36992
+    ma1328_test.go:75: MA1328 lane=wide-narrow-history pair=4 mode=1 frames=1 removed=12288 ns=7929383 alloc=3476384 mallocs=28800
+    ma1328_test.go:75: MA1328 lane=wide-narrow-history pair=5 mode=1 frames=1 removed=12288 ns=8385439 alloc=3476384 mallocs=28800
+    ma1328_test.go:75: MA1328 lane=wide-narrow-history pair=5 mode=0 frames=1 removed=12288 ns=8713153 alloc=4197280 mallocs=36992
+    ma1328_test.go:75: MA1328 lane=wide-narrow-history pair=6 mode=0 frames=1 removed=12288 ns=8081252 alloc=4197280 mallocs=36992
+    ma1328_test.go:75: MA1328 lane=wide-narrow-history pair=6 mode=1 frames=1 removed=12288 ns=7524914 alloc=3476384 mallocs=28800
+=== RUN   TestMA1328ProjectCurrentDigest/deep-retain-one
+    ma1328_test.go:75: MA1328 lane=deep-retain-one pair=0 mode=0 frames=1 removed=17664 ns=3900665 alloc=3189120 mallocs=4427
+    ma1328_test.go:75: MA1328 lane=deep-retain-one pair=0 mode=1 frames=1 removed=17664 ns=2999888 alloc=3138272 mallocs=3908
+    ma1328_test.go:75: MA1328 lane=deep-retain-one pair=1 mode=1 frames=1 removed=17664 ns=2922612 alloc=3138272 mallocs=3908
+    ma1328_test.go:75: MA1328 lane=deep-retain-one pair=1 mode=0 frames=1 removed=17664 ns=3369445 alloc=3183328 mallocs=4420
+    ma1328_test.go:75: MA1328 lane=deep-retain-one pair=2 mode=0 frames=1 removed=17664 ns=3175352 alloc=3183328 mallocs=4420
+    ma1328_test.go:75: MA1328 lane=deep-retain-one pair=2 mode=1 frames=1 removed=17664 ns=3240190 alloc=3138272 mallocs=3908
+    ma1328_test.go:75: MA1328 lane=deep-retain-one pair=3 mode=1 frames=1 removed=17664 ns=3179629 alloc=3138272 mallocs=3908
+    ma1328_test.go:75: MA1328 lane=deep-retain-one pair=3 mode=0 frames=1 removed=17664 ns=3315413 alloc=3183328 mallocs=4420
+    ma1328_test.go:75: MA1328 lane=deep-retain-one pair=4 mode=0 frames=1 removed=17664 ns=3263706 alloc=3183328 mallocs=4420
+    ma1328_test.go:75: MA1328 lane=deep-retain-one pair=4 mode=1 frames=1 removed=17664 ns=2890123 alloc=3138272 mallocs=3908
+    ma1328_test.go:75: MA1328 lane=deep-retain-one pair=5 mode=1 frames=1 removed=17664 ns=2863152 alloc=3138272 mallocs=3908
+    ma1328_test.go:75: MA1328 lane=deep-retain-one pair=5 mode=0 frames=1 removed=17664 ns=3528525 alloc=3183328 mallocs=4420
+    ma1328_test.go:75: MA1328 lane=deep-retain-one pair=6 mode=0 frames=1 removed=17664 ns=3485460 alloc=3183328 mallocs=4420
+    ma1328_test.go:75: MA1328 lane=deep-retain-one pair=6 mode=1 frames=1 removed=17664 ns=3368744 alloc=3138272 mallocs=3908
+=== RUN   TestMA1328ProjectCurrentDigest/deep-retain-majority
+    ma1328_test.go:75: MA1328 lane=deep-retain-majority pair=0 mode=0 frames=1 removed=3584 ns=7797885 alloc=7055744 mallocs=48203
+    ma1328_test.go:75: MA1328 lane=deep-retain-majority pair=0 mode=1 frames=1 removed=3584 ns=7264721 alloc=7004896 mallocs=47684
+    ma1328_test.go:75: MA1328 lane=deep-retain-majority pair=1 mode=1 frames=1 removed=3584 ns=6406990 alloc=7004896 mallocs=47684
+    ma1328_test.go:75: MA1328 lane=deep-retain-majority pair=1 mode=0 frames=1 removed=3584 ns=6920564 alloc=7049952 mallocs=48196
+    ma1328_test.go:75: MA1328 lane=deep-retain-majority pair=2 mode=0 frames=1 removed=3584 ns=6902877 alloc=7049952 mallocs=48196
+    ma1328_test.go:75: MA1328 lane=deep-retain-majority pair=2 mode=1 frames=1 removed=3584 ns=6717958 alloc=7004896 mallocs=47684
+    ma1328_test.go:75: MA1328 lane=deep-retain-majority pair=3 mode=1 frames=1 removed=3584 ns=7517663 alloc=7004896 mallocs=47684
+    ma1328_test.go:75: MA1328 lane=deep-retain-majority pair=3 mode=0 frames=1 removed=3584 ns=7215768 alloc=7049952 mallocs=48196
+    ma1328_test.go:75: MA1328 lane=deep-retain-majority pair=4 mode=0 frames=1 removed=3584 ns=6837179 alloc=7049952 mallocs=48196
+    ma1328_test.go:75: MA1328 lane=deep-retain-majority pair=4 mode=1 frames=1 removed=3584 ns=6479429 alloc=7004896 mallocs=47684
+    ma1328_test.go:75: MA1328 lane=deep-retain-majority pair=5 mode=1 frames=1 removed=3584 ns=6820092 alloc=7004896 mallocs=47684
+    ma1328_test.go:75: MA1328 lane=deep-retain-majority pair=5 mode=0 frames=1 removed=3584 ns=6644688 alloc=7049952 mallocs=48196
+    ma1328_test.go:75: MA1328 lane=deep-retain-majority pair=6 mode=0 frames=1 removed=3584 ns=6536135 alloc=7049952 mallocs=48196
+    ma1328_test.go:75: MA1328 lane=deep-retain-majority pair=6 mode=1 frames=1 removed=3584 ns=6659765 alloc=7004896 mallocs=47684
+=== RUN   TestMA1328ProjectCurrentDigest/ordinary-redundant-rows
+    ma1328_test.go:75: MA1328 lane=ordinary-redundant-rows pair=0 mode=0 frames=1 removed=1344 ns=364900 alloc=274304 mallocs=2015
+    ma1328_test.go:75: MA1328 lane=ordinary-redundant-rows pair=0 mode=1 frames=1 removed=1344 ns=385842 alloc=254944 mallocs=1816
+    ma1328_test.go:75: MA1328 lane=ordinary-redundant-rows pair=1 mode=1 frames=1 removed=1344 ns=347483 alloc=254944 mallocs=1816
+    ma1328_test.go:75: MA1328 lane=ordinary-redundant-rows pair=1 mode=0 frames=1 removed=1344 ns=345671 alloc=271840 mallocs=2008
+    ma1328_test.go:75: MA1328 lane=ordinary-redundant-rows pair=2 mode=0 frames=1 removed=1344 ns=351519 alloc=271840 mallocs=2008
+    ma1328_test.go:75: MA1328 lane=ordinary-redundant-rows pair=2 mode=1 frames=1 removed=1344 ns=359461 alloc=254944 mallocs=1816
+    ma1328_test.go:75: MA1328 lane=ordinary-redundant-rows pair=3 mode=1 frames=1 removed=1344 ns=320262 alloc=254944 mallocs=1816
+    ma1328_test.go:75: MA1328 lane=ordinary-redundant-rows pair=3 mode=0 frames=1 removed=1344 ns=338950 alloc=271840 mallocs=2008
+    ma1328_test.go:75: MA1328 lane=ordinary-redundant-rows pair=4 mode=0 frames=1 removed=1344 ns=423688 alloc=271840 mallocs=2008
+    ma1328_test.go:75: MA1328 lane=ordinary-redundant-rows pair=4 mode=1 frames=1 removed=1344 ns=339141 alloc=254944 mallocs=1816
+    ma1328_test.go:75: MA1328 lane=ordinary-redundant-rows pair=5 mode=1 frames=1 removed=1344 ns=360003 alloc=254944 mallocs=1816
+    ma1328_test.go:75: MA1328 lane=ordinary-redundant-rows pair=5 mode=0 frames=1 removed=1344 ns=327393 alloc=271840 mallocs=2008
+    ma1328_test.go:75: MA1328 lane=ordinary-redundant-rows pair=6 mode=0 frames=1 removed=1344 ns=352541 alloc=271840 mallocs=2008
+    ma1328_test.go:75: MA1328 lane=ordinary-redundant-rows pair=6 mode=1 frames=1 removed=1344 ns=338760 alloc=254944 mallocs=1816
+--- PASS: TestMA1328ProjectCurrentDigest (0.72s)
+    --- PASS: TestMA1328ProjectCurrentDigest/wide-narrow-history (0.28s)
+    --- PASS: TestMA1328ProjectCurrentDigest/deep-retain-one (0.18s)
+    --- PASS: TestMA1328ProjectCurrentDigest/deep-retain-majority (0.23s)
+    --- PASS: TestMA1328ProjectCurrentDigest/ordinary-redundant-rows (0.03s)
+PASS
+ok  	zeros3	0.728s
