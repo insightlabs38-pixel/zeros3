@@ -1,0 +1,29 @@
+=== RUN   TestMA1563RemoteSharedBudget
+    ma1563_test.go:90: MA1563 all_index_wire_bytes=81808 distinct=55
+    ma1563_test.go:150: MA1563 exact trace=cyclic pair=0 meta=8192 data=516096 pass=0 signed=80 gets=85 bytes=2506752 index_wire=7824 index_entries=6 index_loads=82 cached_page_bytes=507904 wall_ns=54428841
+    ma1563_test.go:150: MA1563 exact trace=cyclic pair=0 meta=8192 data=516096 pass=1 signed=80 gets=85 bytes=2506752 index_wire=7824 index_entries=6 index_loads=82 cached_page_bytes=507904 wall_ns=43647253
+    ma1563_test.go:150: MA1563 exact trace=skew pair=0 meta=8192 data=516096 pass=0 signed=80 gets=84 bytes=2342912 index_wire=7344 index_entries=5 index_loads=77 cached_page_bytes=507904 wall_ns=44993838
+    ma1563_test.go:150: MA1563 exact trace=skew pair=0 meta=8192 data=516096 pass=1 signed=80 gets=81 bytes=2260992 index_wire=7344 index_entries=5 index_loads=77 cached_page_bytes=507904 wall_ns=36537392
+    ma1563_test.go:150: MA1563 exact trace=cyclic pair=0 meta=32768 data=491520 pass=0 signed=80 gets=85 bytes=2506752 index_wire=32000 index_entries=22 index_loads=71 cached_page_bytes=491520 wall_ns=40125691
+    ma1563_test.go:150: MA1563 exact trace=cyclic pair=0 meta=32768 data=491520 pass=1 signed=80 gets=85 bytes=2506752 index_wire=32000 index_entries=22 index_loads=70 cached_page_bytes=491520 wall_ns=38852701
+    ma1563_test.go:150: MA1563 exact trace=skew pair=0 meta=32768 data=491520 pass=0 signed=80 gets=84 bytes=2342912 index_wire=32496 index_entries=22 index_loads=42 cached_page_bytes=491520 wall_ns=40103943
+    ma1563_test.go:150: MA1563 exact trace=skew pair=0 meta=32768 data=491520 pass=1 signed=80 gets=81 bytes=2260992 index_wire=32496 index_entries=22 index_loads=29 cached_page_bytes=491520 wall_ns=33380152
+    ma1563_test.go:150: MA1563 exact trace=cyclic pair=0 meta=131072 data=393216 pass=0 signed=80 gets=85 bytes=2523136 index_wire=72816 index_entries=49 index_loads=49 cached_page_bytes=393216 wall_ns=38568388
+    ma1563_test.go:150: MA1563 exact trace=cyclic pair=0 meta=131072 data=393216 pass=1 signed=80 gets=85 bytes=2523136 index_wire=72816 index_entries=49 index_loads=0 cached_page_bytes=393216 wall_ns=35910727
+    ma1563_test.go:150: MA1563 exact trace=skew pair=0 meta=131072 data=393216 pass=0 signed=80 gets=84 bytes=2359296 index_wire=43184 index_entries=29 index_loads=29 cached_page_bytes=393216 wall_ns=35648653
+    ma1563_test.go:150: MA1563 exact trace=skew pair=0 meta=131072 data=393216 pass=1 signed=80 gets=82 bytes=2293760 index_wire=43184 index_entries=29 index_loads=0 cached_page_bytes=393216 wall_ns=43219689
+    ma1563_test.go:150: MA1563 exact trace=cyclic pair=1 meta=32768 data=491520 pass=0 signed=80 gets=85 bytes=2506752 index_wire=32000 index_entries=22 index_loads=71 cached_page_bytes=491520 wall_ns=34455699
+    ma1563_test.go:150: MA1563 exact trace=cyclic pair=1 meta=32768 data=491520 pass=1 signed=80 gets=85 bytes=2506752 index_wire=32000 index_entries=22 index_loads=70 cached_page_bytes=491520 wall_ns=35535407
+    ma1563_test.go:150: MA1563 exact trace=skew pair=1 meta=32768 data=491520 pass=0 signed=80 gets=84 bytes=2342912 index_wire=32496 index_entries=22 index_loads=42 cached_page_bytes=491520 wall_ns=36462810
+    ma1563_test.go:150: MA1563 exact trace=skew pair=1 meta=32768 data=491520 pass=1 signed=80 gets=81 bytes=2260992 index_wire=32496 index_entries=22 index_loads=29 cached_page_bytes=491520 wall_ns=34218632
+    ma1563_test.go:150: MA1563 exact trace=cyclic pair=1 meta=131072 data=393216 pass=0 signed=80 gets=85 bytes=2523136 index_wire=72816 index_entries=49 index_loads=49 cached_page_bytes=393216 wall_ns=35506678
+    ma1563_test.go:150: MA1563 exact trace=cyclic pair=1 meta=131072 data=393216 pass=1 signed=80 gets=85 bytes=2523136 index_wire=72816 index_entries=49 index_loads=0 cached_page_bytes=393216 wall_ns=32963631
+    ma1563_test.go:150: MA1563 exact trace=skew pair=1 meta=131072 data=393216 pass=0 signed=80 gets=84 bytes=2359296 index_wire=43184 index_entries=29 index_loads=29 cached_page_bytes=393216 wall_ns=34272784
+    ma1563_test.go:150: MA1563 exact trace=skew pair=1 meta=131072 data=393216 pass=1 signed=80 gets=82 bytes=2293760 index_wire=43184 index_entries=29 index_loads=0 cached_page_bytes=393216 wall_ns=34315774
+    ma1563_test.go:150: MA1563 exact trace=cyclic pair=1 meta=8192 data=516096 pass=0 signed=80 gets=85 bytes=2506752 index_wire=7824 index_entries=6 index_loads=82 cached_page_bytes=507904 wall_ns=36577733
+    ma1563_test.go:150: MA1563 exact trace=cyclic pair=1 meta=8192 data=516096 pass=1 signed=80 gets=85 bytes=2506752 index_wire=7824 index_entries=6 index_loads=82 cached_page_bytes=507904 wall_ns=35133231
+    ma1563_test.go:150: MA1563 exact trace=skew pair=1 meta=8192 data=516096 pass=0 signed=80 gets=84 bytes=2342912 index_wire=7344 index_entries=5 index_loads=77 cached_page_bytes=507904 wall_ns=35246561
+    ma1563_test.go:150: MA1563 exact trace=skew pair=1 meta=8192 data=516096 pass=1 signed=80 gets=81 bytes=2260992 index_wire=7344 index_entries=5 index_loads=77 cached_page_bytes=507904 wall_ns=31379157
+--- PASS: TestMA1563RemoteSharedBudget (2.12s)
+PASS
+ok  	zeros3	2.134s

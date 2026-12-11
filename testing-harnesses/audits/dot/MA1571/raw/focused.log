@@ -1,0 +1,22 @@
+=== RUN   TestMA1571NativeFramesPhysical
+=== RUN   TestMA1571NativeFramesPhysical/16
+    ma1571_test.go:103: MA1571 pack log=16 logical=3948501 physical=3952640 native=86 dictionary_copies=2 repack_ns=3478523864
+    ma1571_test.go:143: MA1571 exact log=16 lane=sparse signed=80 get_calls=86 wire=1193465 wall_ns=106507680
+    ma1571_test.go:143: MA1571 exact log=16 lane=wide signed=40 get_calls=62 wire=1674161 wall_ns=92302068
+    ma1571_test.go:143: MA1571 exact log=16 lane=whole signed=4 get_calls=4 wire=3760281 wall_ns=130138618
+=== RUN   TestMA1571NativeFramesPhysical/17
+    ma1571_test.go:103: MA1571 pack log=17 logical=3909720 physical=3915776 native=86 dictionary_copies=2 repack_ns=3940893936
+    ma1571_test.go:143: MA1571 exact log=17 lane=sparse signed=80 get_calls=86 wire=1661553 wall_ns=136689742
+    ma1571_test.go:143: MA1571 exact log=17 lane=wide signed=40 get_calls=62 wire=1845212 wall_ns=99390454
+    ma1571_test.go:143: MA1571 exact log=17 lane=whole signed=4 get_calls=4 wire=3721500 wall_ns=154778425
+=== RUN   TestMA1571NativeFramesPhysical/14
+    ma1571_test.go:103: MA1571 pack log=14 logical=4087872 physical=4091904 native=85 dictionary_copies=2 repack_ns=3337263262
+    ma1571_test.go:143: MA1571 exact log=14 lane=sparse signed=80 get_calls=86 wire=645141 wall_ns=52295155
+    ma1571_test.go:143: MA1571 exact log=14 lane=wide signed=40 get_calls=62 wire=1520197 wall_ns=66375601
+    ma1571_test.go:143: MA1571 exact log=14 lane=whole signed=4 get_calls=4 wire=3899652 wall_ns=514020181
+--- PASS: TestMA1571NativeFramesPhysical (12.54s)
+    --- PASS: TestMA1571NativeFramesPhysical/16 (3.93s)
+    --- PASS: TestMA1571NativeFramesPhysical/17 (4.46s)
+    --- PASS: TestMA1571NativeFramesPhysical/14 (4.09s)
+PASS
+ok  	zeros3	12.555s
