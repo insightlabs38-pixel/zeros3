@@ -1,0 +1,51 @@
+=== RUN   TestMA1650SegmentScannerAllocations
+=== RUN   TestMA1650SegmentScannerAllocations/dense
+    ma1650_test.go:93: MA1650 row lane=dense pair=0 arm=0 entries=8193 cap=9216 alloc=2712984 count=68 cpu_ns=3951000
+    ma1650_test.go:93: MA1650 row lane=dense pair=0 arm=1 entries=8193 cap=8193 alloc=2295552 count=75 cpu_ns=3377000
+    ma1650_test.go:93: MA1650 row lane=dense pair=1 arm=1 entries=8193 cap=8193 alloc=1771240 count=73 cpu_ns=3053000
+    ma1650_test.go:93: MA1650 row lane=dense pair=1 arm=0 entries=8193 cap=9216 alloc=2712984 count=68 cpu_ns=3220000
+    ma1650_test.go:93: MA1650 row lane=dense pair=2 arm=0 entries=8193 cap=9216 alloc=2712984 count=68 cpu_ns=4298000
+    ma1650_test.go:93: MA1650 row lane=dense pair=2 arm=1 entries=8193 cap=8193 alloc=1771240 count=73 cpu_ns=3082000
+    ma1650_test.go:93: MA1650 row lane=dense pair=3 arm=1 entries=8193 cap=8193 alloc=1771240 count=73 cpu_ns=2835000
+    ma1650_test.go:93: MA1650 row lane=dense pair=3 arm=0 entries=8193 cap=9216 alloc=2712984 count=68 cpu_ns=4192000
+    ma1650_test.go:93: MA1650 row lane=dense pair=4 arm=0 entries=8193 cap=9216 alloc=2712984 count=68 cpu_ns=3383000
+    ma1650_test.go:93: MA1650 row lane=dense pair=4 arm=1 entries=8193 cap=8193 alloc=1771240 count=73 cpu_ns=3237000
+    ma1650_test.go:93: MA1650 row lane=dense pair=5 arm=1 entries=8193 cap=8193 alloc=1771240 count=73 cpu_ns=3063000
+    ma1650_test.go:93: MA1650 row lane=dense pair=5 arm=0 entries=8193 cap=9216 alloc=2712984 count=68 cpu_ns=3712000
+    ma1650_test.go:93: MA1650 row lane=dense pair=6 arm=0 entries=8193 cap=9216 alloc=2712984 count=68 cpu_ns=3601000
+    ma1650_test.go:93: MA1650 row lane=dense pair=6 arm=1 entries=8193 cap=8193 alloc=1771240 count=73 cpu_ns=3144000
+=== RUN   TestMA1650SegmentScannerAllocations/variable
+    ma1650_test.go:93: MA1650 row lane=variable pair=0 arm=0 entries=706 cap=1024 alloc=168504 count=29 cpu_ns=2714000
+    ma1650_test.go:93: MA1650 row lane=variable pair=0 arm=1 entries=706 cap=1024 alloc=168504 count=29 cpu_ns=3126000
+    ma1650_test.go:93: MA1650 row lane=variable pair=1 arm=1 entries=706 cap=1024 alloc=168768 count=31 cpu_ns=2920000
+    ma1650_test.go:93: MA1650 row lane=variable pair=1 arm=0 entries=706 cap=1024 alloc=168504 count=29 cpu_ns=2715000
+    ma1650_test.go:93: MA1650 row lane=variable pair=2 arm=0 entries=706 cap=1024 alloc=168504 count=29 cpu_ns=2742000
+    ma1650_test.go:93: MA1650 row lane=variable pair=2 arm=1 entries=706 cap=1024 alloc=168504 count=29 cpu_ns=2700000
+    ma1650_test.go:93: MA1650 row lane=variable pair=3 arm=1 entries=706 cap=1024 alloc=168504 count=29 cpu_ns=2617000
+    ma1650_test.go:93: MA1650 row lane=variable pair=3 arm=0 entries=706 cap=1024 alloc=168504 count=29 cpu_ns=2795000
+    ma1650_test.go:93: MA1650 row lane=variable pair=4 arm=0 entries=706 cap=1024 alloc=168768 count=31 cpu_ns=3364000
+    ma1650_test.go:93: MA1650 row lane=variable pair=4 arm=1 entries=706 cap=1024 alloc=168504 count=29 cpu_ns=2788000
+    ma1650_test.go:93: MA1650 row lane=variable pair=5 arm=1 entries=706 cap=1024 alloc=168504 count=29 cpu_ns=2753000
+    ma1650_test.go:93: MA1650 row lane=variable pair=5 arm=0 entries=706 cap=1024 alloc=168504 count=29 cpu_ns=2654000
+    ma1650_test.go:93: MA1650 row lane=variable pair=6 arm=0 entries=706 cap=1024 alloc=168504 count=29 cpu_ns=2699000
+    ma1650_test.go:93: MA1650 row lane=variable pair=6 arm=1 entries=706 cap=1024 alloc=168504 count=29 cpu_ns=2761000
+=== RUN   TestMA1650SegmentScannerAllocations/wide-after-narrow
+    ma1650_test.go:93: MA1650 row lane=wide-after-narrow pair=0 arm=0 entries=640 cap=1024 alloc=168536 count=29 cpu_ns=4346000
+    ma1650_test.go:93: MA1650 row lane=wide-after-narrow pair=0 arm=1 entries=640 cap=1024 alloc=168536 count=29 cpu_ns=5430000
+    ma1650_test.go:93: MA1650 row lane=wide-after-narrow pair=1 arm=1 entries=640 cap=1024 alloc=168536 count=29 cpu_ns=2998000
+    ma1650_test.go:93: MA1650 row lane=wide-after-narrow pair=1 arm=0 entries=640 cap=1024 alloc=168536 count=29 cpu_ns=2651000
+    ma1650_test.go:93: MA1650 row lane=wide-after-narrow pair=2 arm=0 entries=640 cap=1024 alloc=168800 count=31 cpu_ns=2728000
+    ma1650_test.go:93: MA1650 row lane=wide-after-narrow pair=2 arm=1 entries=640 cap=1024 alloc=692848 count=31 cpu_ns=3104000
+    ma1650_test.go:93: MA1650 row lane=wide-after-narrow pair=3 arm=1 entries=640 cap=1024 alloc=168536 count=29 cpu_ns=2516000
+    ma1650_test.go:93: MA1650 row lane=wide-after-narrow pair=3 arm=0 entries=640 cap=1024 alloc=168536 count=29 cpu_ns=2924000
+    ma1650_test.go:93: MA1650 row lane=wide-after-narrow pair=4 arm=0 entries=640 cap=1024 alloc=168800 count=31 cpu_ns=3543000
+    ma1650_test.go:93: MA1650 row lane=wide-after-narrow pair=4 arm=1 entries=640 cap=1024 alloc=168536 count=29 cpu_ns=2625000
+    ma1650_test.go:93: MA1650 row lane=wide-after-narrow pair=5 arm=1 entries=640 cap=1024 alloc=168536 count=29 cpu_ns=2588000
+    ma1650_test.go:93: MA1650 row lane=wide-after-narrow pair=5 arm=0 entries=640 cap=1024 alloc=168536 count=29 cpu_ns=2619000
+    ma1650_test.go:93: MA1650 row lane=wide-after-narrow pair=6 arm=0 entries=640 cap=1024 alloc=168536 count=29 cpu_ns=2659000
+    ma1650_test.go:93: MA1650 row lane=wide-after-narrow pair=6 arm=1 entries=640 cap=1024 alloc=168536 count=29 cpu_ns=2619000
+--- PASS: TestMA1650SegmentScannerAllocations (0.40s)
+    --- PASS: TestMA1650SegmentScannerAllocations/dense (0.22s)
+    --- PASS: TestMA1650SegmentScannerAllocations/variable (0.09s)
+    --- PASS: TestMA1650SegmentScannerAllocations/wide-after-narrow (0.09s)
+PASS
