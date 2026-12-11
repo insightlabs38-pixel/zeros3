@@ -1,0 +1,36 @@
+
+type ma1275Owned interface{io.ReadCloser;Drained() <-chan struct{}}
+type ma1275PipeBody struct{*io.PipeReader;done chan struct{}}
+func(p *ma1275PipeBody)Drained()<-chan struct{}{return p.done}
+func ma1275Pipe(src io.ReaderAt,off,n int64)*ma1275PipeBody{
+ r,w:=io.Pipe();body:=&ma1275PipeBody{r,make(chan struct{})}
+ go func(){
+  defer close(body.done)
+  scratch:=make([]byte,ScratchBytes)
+  _,e:=io.CopyBuffer(w,io.NewSectionReader(src,off,n),scratch)
+  w.CloseWithError(e)
+ }()
+ return body
+}
+type ma1275Blocked struct{started,released chan struct{};once sync.Once}
+func(b *ma1275Blocked)ReadAt(p []byte,off int64)(int,error){
+ b.once.Do(func(){close(b.started)})
+ <-b.released
+ for i:=range p{p[i]=byte(off+int64(i))}
+ return len(p),nil
+}
+func TestMA1275PipeClosesCallerFirst(t *testing.T){
+ b:=&ma1275Blocked{started:make(chan struct{}),released:make(chan struct{})}
+ defer func(){select{case <-b.released:default:close(b.released)}}()
+ x:=ma1275Pipe(b,0,2*ScratchBytes);defer x.Close()
+ done:=make(chan struct{})
+ var n int;var e error
+ go func(){n,e=x.Read(make([]byte,7));close(done)}()
+ select{case <-b.started:case <-time.After(2*time.Second):t.Fatal("test read not started")}
+ x.Close()
+ select{case <-done:case <-time.After(2*time.Second):t.Fatal("close did not unblock caller")}
+ if n!=0||e!=io.ErrClosedPipe{t.Fatal("caller result differs",n,e)}
+ select{case <-x.Drained():t.Fatal("source released early");default:}
+ close(b.released)
+ select{case <-x.Drained():case <-time.After(2*time.Second):t.Fatal("source was not drained")}
+}
