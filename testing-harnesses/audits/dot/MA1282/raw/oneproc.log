@@ -1,0 +1,172 @@
+=== RUN   TestMA1277OffloadIndexOverlap
+=== RUN   TestMA1277OffloadIndexOverlap/single-small
+=== RUN   TestMA1277OffloadIndexOverlap/single-small/0/0
+    ma1277_test.go:214: lane=single-small pair=0 mode=0 source=974172 reads=974172 body=974172 verified=974172 puts=1 gets=2 alloc=1427520 elapsed=12268637 prep=1017013 send=5718586 verify=3140833 publish=2392205 index=1834505 index_wait=1835396 index_file=1947976
+=== RUN   TestMA1277OffloadIndexOverlap/single-small/0/1
+    ma1277_test.go:214: lane=single-small pair=0 mode=1 source=974172 reads=974172 body=974172 verified=974172 puts=1 gets=2 alloc=1418952 elapsed=8693890 prep=859175 send=3300453 verify=2329189 publish=2205073 index=1767113 index_wait=1767614 index_file=0
+=== RUN   TestMA1277OffloadIndexOverlap/single-small/0/2
+    ma1277_test.go:214: lane=single-small pair=0 mode=2 source=974172 reads=974172 body=974172 verified=974172 puts=1 gets=2 alloc=1418920 elapsed=7946033 prep=917363 send=5574569 verify=1084014 publish=370087 index=1760573 index_wait=331 index_file=0
+=== RUN   TestMA1277OffloadIndexOverlap/single-small/1/1
+    ma1277_test.go:214: lane=single-small pair=1 mode=1 source=974172 reads=974172 body=974172 verified=974172 puts=1 gets=2 alloc=1420632 elapsed=7817729 prep=984814 send=3850211 verify=928699 publish=2054005 index=1696035 index_wait=1696496 index_file=0
+=== RUN   TestMA1277OffloadIndexOverlap/single-small/1/2
+    ma1277_test.go:214: lane=single-small pair=1 mode=2 source=974172 reads=974172 body=974172 verified=974172 puts=1 gets=2 alloc=1420904 elapsed=7862256 prep=979686 send=5594279 verify=924072 publish=364219 index=1685579 index_wait=180 index_file=0
+=== RUN   TestMA1277OffloadIndexOverlap/single-small/1/0
+    ma1277_test.go:214: lane=single-small pair=1 mode=0 source=974172 reads=974172 body=974172 verified=974172 puts=1 gets=2 alloc=1420776 elapsed=9133111 prep=940146 send=4056312 verify=1104424 publish=3032229 index=2538275 index_wait=2549501 index_file=1947976
+=== RUN   TestMA1277OffloadIndexOverlap/single-small/2/2
+    ma1277_test.go:214: lane=single-small pair=2 mode=2 source=974172 reads=974172 body=974172 verified=974172 puts=1 gets=2 alloc=1419128 elapsed=10137244 prep=1337565 send=6920608 verify=1343304 publish=535767 index=2500778 index_wait=260 index_file=0
+=== RUN   TestMA1277OffloadIndexOverlap/single-small/2/0
+    ma1277_test.go:214: lane=single-small pair=2 mode=0 source=974172 reads=974172 body=974172 verified=974172 puts=1 gets=2 alloc=1418664 elapsed=8539187 prep=1268121 send=3775419 verify=999766 publish=2495881 index=2023109 index_wait=2023809 index_file=1947976
+=== RUN   TestMA1277OffloadIndexOverlap/single-small/2/1
+    ma1277_test.go:214: lane=single-small pair=2 mode=1 source=974172 reads=974172 body=974172 verified=974172 puts=1 gets=2 alloc=1418680 elapsed=8414157 prep=1171134 send=3422387 verify=1215010 publish=2605626 index=2011341 index_wait=2011951 index_file=0
+=== RUN   TestMA1277OffloadIndexOverlap/single-small/3/0
+    ma1277_test.go:214: lane=single-small pair=3 mode=0 source=974172 reads=974172 body=974172 verified=974172 puts=1 gets=2 alloc=1418648 elapsed=8425014 prep=812534 send=3847237 verify=1344295 publish=2420948 index=1953894 index_wait=1954806 index_file=1947976
+=== RUN   TestMA1277OffloadIndexOverlap/single-small/3/1
+    ma1277_test.go:214: lane=single-small pair=3 mode=1 source=974172 reads=974172 body=974172 verified=974172 puts=1 gets=2 alloc=1418920 elapsed=8014024 prep=949460 send=3701066 verify=1058926 publish=2304572 index=1729356 index_wait=1729846 index_file=0
+=== RUN   TestMA1277OffloadIndexOverlap/single-small/3/2
+    ma1277_test.go:214: lane=single-small pair=3 mode=2 source=974172 reads=974172 body=974172 verified=974172 puts=1 gets=2 alloc=1418984 elapsed=8381408 prep=792133 send=6016285 verify=1119116 publish=453874 index=1895916 index_wait=170 index_file=0
+=== RUN   TestMA1277OffloadIndexOverlap/single-small/4/1
+    ma1277_test.go:214: lane=single-small pair=4 mode=1 source=974172 reads=974172 body=974172 verified=974172 puts=1 gets=2 alloc=1418792 elapsed=8187137 prep=845554 send=3569449 verify=1377405 publish=2394729 index=1884119 index_wait=1884750 index_file=0
+=== RUN   TestMA1277OffloadIndexOverlap/single-small/4/2
+    ma1277_test.go:214: lane=single-small pair=4 mode=2 source=974172 reads=974172 body=974172 verified=974172 puts=1 gets=2 alloc=1418856 elapsed=8923135 prep=946326 send=6142805 verify=1326960 publish=507044 index=1988797 index_wait=191 index_file=0
+=== RUN   TestMA1277OffloadIndexOverlap/single-small/4/0
+    ma1277_test.go:214: lane=single-small pair=4 mode=0 source=974172 reads=974172 body=974172 verified=974172 puts=1 gets=2 alloc=1386048 elapsed=11163551 prep=774417 send=4159788 verify=1476555 publish=4752791 index=1953213 index_wait=1953874 index_file=1947976
+=== RUN   TestMA1277OffloadIndexOverlap/single-small/5/2
+    ma1277_test.go:214: lane=single-small pair=5 mode=2 source=974172 reads=974172 body=974172 verified=974172 puts=1 gets=2 alloc=1418992 elapsed=12232332 prep=1078816 send=9589399 verify=961900 publish=602217 index=5367398 index_wait=190 index_file=0
+=== RUN   TestMA1277OffloadIndexOverlap/single-small/5/0
+    ma1277_test.go:214: lane=single-small pair=5 mode=0 source=974172 reads=974172 body=974172 verified=974172 puts=1 gets=2 alloc=1386048 elapsed=8960561 prep=804322 send=3317799 verify=1944951 publish=2893489 index=2306656 index_wait=2307707 index_file=1947976
+=== RUN   TestMA1277OffloadIndexOverlap/single-small/5/1
+    ma1277_test.go:214: lane=single-small pair=5 mode=1 source=974172 reads=974172 body=974172 verified=974172 puts=1 gets=2 alloc=1385936 elapsed=14588406 prep=922520 send=3236126 verify=1740589 publish=8689171 index=7837168 index_wait=7837989 index_file=0
+=== RUN   TestMA1277OffloadIndexOverlap/single-wide
+=== RUN   TestMA1277OffloadIndexOverlap/single-wide/0/0
+    ma1277_test.go:214: lane=single-wide pair=0 mode=0 source=15744224 reads=15744224 body=15744224 verified=15744224 puts=1 gets=2 alloc=16795824 elapsed=207001807 prep=17463062 send=86545440 verify=50518874 publish=52474431 index=49393581 index_wait=49395614 index_file=31484736
+=== RUN   TestMA1277OffloadIndexOverlap/single-wide/0/1
+    ma1277_test.go:214: lane=single-wide pair=0 mode=1 source=15744224 reads=15744224 body=15744224 verified=15744224 puts=1 gets=2 alloc=16790136 elapsed=119662456 prep=15964719 send=54762359 verify=18573289 publish=30362089 index=28538045 index_wait=28539677 index_file=0
+=== RUN   TestMA1277OffloadIndexOverlap/single-wide/0/2
+    ma1277_test.go:214: lane=single-wide pair=0 mode=2 source=15744224 reads=15744224 body=15744224 verified=15744224 puts=1 gets=2 alloc=16790360 elapsed=112630478 prep=13015852 send=79739228 verify=18398476 publish=1476922 index=29808968 index_wait=521 index_file=0
+=== RUN   TestMA1277OffloadIndexOverlap/single-wide/1/1
+    ma1277_test.go:214: lane=single-wide pair=1 mode=1 source=15744224 reads=15744224 body=15744224 verified=15744224 puts=1 gets=2 alloc=16790168 elapsed=583716298 prep=423792289 send=66524039 verify=59879608 publish=33520362 index=30196551 index_wait=30198133 index_file=0
+=== RUN   TestMA1277OffloadIndexOverlap/single-wide/1/2
+    ma1277_test.go:214: lane=single-wide pair=1 mode=2 source=15744224 reads=15744224 body=15744224 verified=15744224 puts=1 gets=2 alloc=16790360 elapsed=172910192 prep=13020428 send=130344804 verify=27694846 publish=1850114 index=29586763 index_wait=551 index_file=0
+=== RUN   TestMA1277OffloadIndexOverlap/single-wide/1/0
+    ma1277_test.go:214: lane=single-wide pair=1 mode=0 source=15744224 reads=15744224 body=15744224 verified=15744224 puts=1 gets=2 alloc=16790264 elapsed=113140153 prep=13492198 send=47507790 verify=18323277 publish=33816888 index=32135808 index_wait=32137821 index_file=31484736
+=== RUN   TestMA1277OffloadIndexOverlap/single-wide/2/2
+    ma1277_test.go:214: lane=single-wide pair=2 mode=2 source=15744224 reads=15744224 body=15744224 verified=15744224 puts=1 gets=2 alloc=16790360 elapsed=111384492 prep=13508904 send=76890796 verify=19419998 publish=1564794 index=28471429 index_wait=601 index_file=0
+=== RUN   TestMA1277OffloadIndexOverlap/single-wide/2/0
+    ma1277_test.go:214: lane=single-wide pair=2 mode=0 source=15744224 reads=15744224 body=15744224 verified=15744224 puts=1 gets=2 alloc=16790344 elapsed=119628380 prep=13287541 send=50169540 verify=22097836 publish=34073463 index=32325933 index_wait=32327626 index_file=31484736
+=== RUN   TestMA1277OffloadIndexOverlap/single-wide/2/1
+    ma1277_test.go:214: lane=single-wide pair=2 mode=1 source=15744224 reads=15744224 body=15744224 verified=15744224 puts=1 gets=2 alloc=16790312 elapsed=109972356 prep=13769715 send=48055794 verify=17249038 publish=30897809 index=28977837 index_wait=28979439 index_file=0
+=== RUN   TestMA1277OffloadIndexOverlap/single-wide/3/0
+    ma1277_test.go:214: lane=single-wide pair=3 mode=0 source=15744224 reads=15744224 body=15744224 verified=15744224 puts=1 gets=2 alloc=16790104 elapsed=121745378 prep=13852369 send=50163455 verify=20013993 publish=37715561 index=35156756 index_wait=35159469 index_file=31484736
+=== RUN   TestMA1277OffloadIndexOverlap/single-wide/3/1
+    ma1277_test.go:214: lane=single-wide pair=3 mode=1 source=15744224 reads=15744224 body=15744224 verified=15744224 puts=1 gets=2 alloc=16790120 elapsed=424417684 prep=16707071 send=78391973 verify=257870399 publish=71448241 index=62896964 index_wait=62899127 index_file=0
+=== RUN   TestMA1277OffloadIndexOverlap/single-wide/3/2
+    ma1277_test.go:214: lane=single-wide pair=3 mode=2 source=15744224 reads=15744224 body=15744224 verified=15744224 puts=1 gets=2 alloc=16790520 elapsed=123103439 prep=14039036 send=86008492 verify=21539757 publish=1516154 index=32308409 index_wait=621 index_file=0
+=== RUN   TestMA1277OffloadIndexOverlap/single-wide/4/1
+    ma1277_test.go:214: lane=single-wide pair=4 mode=1 source=15744224 reads=15744224 body=15744224 verified=15744224 puts=1 gets=2 alloc=16790264 elapsed=162907772 prep=12565782 send=55924869 verify=63711942 publish=30705179 index=28856294 index_wait=28857796 index_file=0
+=== RUN   TestMA1277OffloadIndexOverlap/single-wide/4/2
+    ma1277_test.go:214: lane=single-wide pair=4 mode=2 source=15744224 reads=15744224 body=15744224 verified=15744224 puts=1 gets=2 alloc=16790328 elapsed=123460777 prep=13558547 send=86712508 verify=21281708 publish=1908014 index=33266439 index_wait=480 index_file=0
+=== RUN   TestMA1277OffloadIndexOverlap/single-wide/4/0
+    ma1277_test.go:214: lane=single-wide pair=4 mode=0 source=15744224 reads=15744224 body=15744224 verified=15744224 puts=1 gets=2 alloc=16790088 elapsed=121876957 prep=13949847 send=53228586 verify=19835339 publish=34863185 index=33019306 index_wait=33021260 index_file=31484736
+=== RUN   TestMA1277OffloadIndexOverlap/single-wide/5/2
+    ma1277_test.go:214: lane=single-wide pair=5 mode=2 source=15744224 reads=15744224 body=15744224 verified=15744224 puts=1 gets=2 alloc=16790360 elapsed=112844136 prep=12685541 send=78421742 verify=20196022 publish=1540831 index=29336767 index_wait=541 index_file=0
+=== RUN   TestMA1277OffloadIndexOverlap/single-wide/5/0
+    ma1277_test.go:214: lane=single-wide pair=5 mode=0 source=15744224 reads=15744224 body=15744224 verified=15744224 puts=1 gets=2 alloc=16790088 elapsed=122342207 prep=15578861 send=47743378 verify=24396586 publish=34623382 index=32932466 index_wait=32934488 index_file=31484736
+=== RUN   TestMA1277OffloadIndexOverlap/single-wide/5/1
+    ma1277_test.go:214: lane=single-wide pair=5 mode=1 source=15744224 reads=15744224 body=15744224 verified=15744224 puts=1 gets=2 alloc=16790280 elapsed=110173393 prep=13094968 send=48047608 verify=18109683 publish=30921134 index=28930636 index_wait=28932178 index_file=0
+=== RUN   TestMA1277OffloadIndexOverlap/single-wide-delayed
+=== RUN   TestMA1277OffloadIndexOverlap/single-wide-delayed/0/0
+    ma1277_test.go:214: lane=single-wide-delayed pair=0 mode=0 source=15744224 reads=15744224 body=15744224 verified=15744224 puts=1 gets=2 alloc=16788288 elapsed=186340365 prep=18868408 send=95747310 verify=32628827 publish=39095820 index=34182949 index_wait=34184602 index_file=31484736
+=== RUN   TestMA1277OffloadIndexOverlap/single-wide-delayed/0/1
+    ma1277_test.go:214: lane=single-wide-delayed pair=0 mode=1 source=15744224 reads=15744224 body=15744224 verified=15744224 puts=1 gets=2 alloc=16788320 elapsed=127820910 prep=12982038 send=53832798 verify=25577620 publish=35428454 index=30496605 index_wait=30498227 index_file=0
+=== RUN   TestMA1277OffloadIndexOverlap/single-wide-delayed/0/2
+    ma1277_test.go:214: lane=single-wide-delayed pair=0 mode=2 source=15744224 reads=15744224 body=15744224 verified=15744224 puts=1 gets=2 alloc=16788528 elapsed=123304998 prep=13123442 send=76190736 verify=28974743 publish=5016077 index=28435819 index_wait=531 index_file=0
+=== RUN   TestMA1277OffloadIndexOverlap/single-wide-delayed/1/1
+    ma1277_test.go:214: lane=single-wide-delayed pair=1 mode=1 source=15744224 reads=15744224 body=15744224 verified=15744224 puts=1 gets=2 alloc=16788016 elapsed=134428446 prep=13174569 send=49771364 verify=36555773 publish=34926740 index=29854147 index_wait=29855499 index_file=0
+=== RUN   TestMA1277OffloadIndexOverlap/single-wide-delayed/1/2
+    ma1277_test.go:214: lane=single-wide-delayed pair=1 mode=2 source=15744224 reads=15744224 body=15744224 verified=15744224 puts=1 gets=2 alloc=16788560 elapsed=127124181 prep=13565938 send=83663665 verify=25138052 publish=4756526 index=36116687 index_wait=551 index_file=0
+=== RUN   TestMA1277OffloadIndexOverlap/single-wide-delayed/1/0
+    ma1277_test.go:214: lane=single-wide-delayed pair=1 mode=0 source=15744224 reads=15744224 body=15744224 verified=15744224 puts=1 gets=2 alloc=16788288 elapsed=133486236 prep=13305976 send=56658710 verify=26097928 publish=37423622 index=32597671 index_wait=32599584 index_file=31484736
+=== RUN   TestMA1277OffloadIndexOverlap/single-wide-delayed/2/2
+    ma1277_test.go:214: lane=single-wide-delayed pair=2 mode=2 source=15744224 reads=15744224 body=15744224 verified=15744224 puts=1 gets=2 alloc=16788256 elapsed=364874655 prep=17621913 send=148293860 verify=189286667 publish=9672215 index=32698743 index_wait=791 index_file=0
+=== RUN   TestMA1277OffloadIndexOverlap/single-wide-delayed/2/0
+    ma1277_test.go:214: lane=single-wide-delayed pair=2 mode=0 source=15744224 reads=15744224 body=15744224 verified=15744224 puts=1 gets=2 alloc=16788128 elapsed=258418986 prep=18771999 send=58550323 verify=27658976 publish=153437688 index=148168488 index_wait=148170341 index_file=31484736
+=== RUN   TestMA1277OffloadIndexOverlap/single-wide-delayed/2/1
+    ma1277_test.go:214: lane=single-wide-delayed pair=2 mode=1 source=15744224 reads=15744224 body=15744224 verified=15744224 puts=1 gets=2 alloc=16788160 elapsed=129972496 prep=13701398 send=53108639 verify=26868813 publish=36293646 index=31197528 index_wait=31198859 index_file=0
+=== RUN   TestMA1277OffloadIndexOverlap/single-wide-delayed/3/0
+    ma1277_test.go:214: lane=single-wide-delayed pair=3 mode=0 source=15744224 reads=15744224 body=15744224 verified=15744224 puts=1 gets=2 alloc=16788128 elapsed=139081444 prep=12861625 send=60061977 verify=26548756 publish=39609086 index=34117241 index_wait=34119545 index_file=31484736
+=== RUN   TestMA1277OffloadIndexOverlap/single-wide-delayed/3/1
+    ma1277_test.go:214: lane=single-wide-delayed pair=3 mode=1 source=15744224 reads=15744224 body=15744224 verified=15744224 puts=1 gets=2 alloc=16788048 elapsed=183153464 prep=14266419 send=80766429 verify=51683505 publish=36437111 index=29266070 index_wait=29267622 index_file=0
+=== RUN   TestMA1277OffloadIndexOverlap/single-wide-delayed/3/2
+    ma1277_test.go:214: lane=single-wide-delayed pair=3 mode=2 source=15744224 reads=15744224 body=15744224 verified=15744224 puts=1 gets=2 alloc=16788528 elapsed=133762328 prep=14275893 send=84563877 verify=27964958 publish=6957600 index=33257025 index_wait=1352 index_file=0
+=== RUN   TestMA1277OffloadIndexOverlap/single-wide-delayed/4/1
+    ma1277_test.go:214: lane=single-wide-delayed pair=4 mode=1 source=15744224 reads=15744224 body=15744224 verified=15744224 puts=1 gets=2 alloc=16788128 elapsed=559654467 prep=14572979 send=113456547 verify=335399088 publish=96225853 index=77741928 index_wait=77743721 index_file=0
+=== RUN   TestMA1277OffloadIndexOverlap/single-wide-delayed/4/2
+    ma1277_test.go:214: lane=single-wide-delayed pair=4 mode=2 source=15744224 reads=15744224 body=15744224 verified=15744224 puts=1 gets=2 alloc=16788592 elapsed=130683455 prep=13653195 send=78503329 verify=33684695 publish=4842236 index=29931302 index_wait=490 index_file=0
+=== RUN   TestMA1277OffloadIndexOverlap/single-wide-delayed/4/0
+    ma1277_test.go:214: lane=single-wide-delayed pair=4 mode=0 source=15744224 reads=15744224 body=15744224 verified=15744224 puts=1 gets=2 alloc=16788096 elapsed=133395477 prep=14763487 send=51616784 verify=28742673 publish=38272533 index=33533443 index_wait=33535114 index_file=31484736
+=== RUN   TestMA1277OffloadIndexOverlap/single-wide-delayed/5/2
+    ma1277_test.go:214: lane=single-wide-delayed pair=5 mode=2 source=15744224 reads=15744224 body=15744224 verified=15744224 puts=1 gets=2 alloc=16788256 elapsed=144705352 prep=13066603 send=89396346 verify=36786174 publish=5456229 index=29836686 index_wait=892 index_file=0
+=== RUN   TestMA1277OffloadIndexOverlap/single-wide-delayed/5/0
+    ma1277_test.go:214: lane=single-wide-delayed pair=5 mode=0 source=15744224 reads=15744224 body=15744224 verified=15744224 puts=1 gets=2 alloc=16788128 elapsed=133612061 prep=13353074 send=50836150 verify=27063187 publish=42359650 index=36613224 index_wait=36615137 index_file=31484736
+=== RUN   TestMA1277OffloadIndexOverlap/single-wide-delayed/5/1
+    ma1277_test.go:214: lane=single-wide-delayed pair=5 mode=1 source=15744224 reads=15744224 body=15744224 verified=15744224 puts=1 gets=2 alloc=16788016 elapsed=169339295 prep=14178889 send=92502839 verify=27617293 publish=35040274 index=30013792 index_wait=30015094 index_file=0
+--- PASS: TestMA1277OffloadIndexOverlap (12.63s)
+    --- PASS: TestMA1277OffloadIndexOverlap/single-small (0.45s)
+        --- PASS: TestMA1277OffloadIndexOverlap/single-small/0/0 (0.03s)
+        --- PASS: TestMA1277OffloadIndexOverlap/single-small/0/1 (0.02s)
+        --- PASS: TestMA1277OffloadIndexOverlap/single-small/0/2 (0.02s)
+        --- PASS: TestMA1277OffloadIndexOverlap/single-small/1/1 (0.02s)
+        --- PASS: TestMA1277OffloadIndexOverlap/single-small/1/2 (0.02s)
+        --- PASS: TestMA1277OffloadIndexOverlap/single-small/1/0 (0.03s)
+        --- PASS: TestMA1277OffloadIndexOverlap/single-small/2/2 (0.02s)
+        --- PASS: TestMA1277OffloadIndexOverlap/single-small/2/0 (0.02s)
+        --- PASS: TestMA1277OffloadIndexOverlap/single-small/2/1 (0.02s)
+        --- PASS: TestMA1277OffloadIndexOverlap/single-small/3/0 (0.02s)
+        --- PASS: TestMA1277OffloadIndexOverlap/single-small/3/1 (0.02s)
+        --- PASS: TestMA1277OffloadIndexOverlap/single-small/3/2 (0.02s)
+        --- PASS: TestMA1277OffloadIndexOverlap/single-small/4/1 (0.03s)
+        --- PASS: TestMA1277OffloadIndexOverlap/single-small/4/2 (0.03s)
+        --- PASS: TestMA1277OffloadIndexOverlap/single-small/4/0 (0.03s)
+        --- PASS: TestMA1277OffloadIndexOverlap/single-small/5/2 (0.03s)
+        --- PASS: TestMA1277OffloadIndexOverlap/single-small/5/0 (0.02s)
+        --- PASS: TestMA1277OffloadIndexOverlap/single-small/5/1 (0.03s)
+    --- PASS: TestMA1277OffloadIndexOverlap/single-wide (5.64s)
+        --- PASS: TestMA1277OffloadIndexOverlap/single-wide/0/0 (0.35s)
+        --- PASS: TestMA1277OffloadIndexOverlap/single-wide/0/1 (0.26s)
+        --- PASS: TestMA1277OffloadIndexOverlap/single-wide/0/2 (0.24s)
+        --- PASS: TestMA1277OffloadIndexOverlap/single-wide/1/1 (0.74s)
+        --- PASS: TestMA1277OffloadIndexOverlap/single-wide/1/2 (0.33s)
+        --- PASS: TestMA1277OffloadIndexOverlap/single-wide/1/0 (0.25s)
+        --- PASS: TestMA1277OffloadIndexOverlap/single-wide/2/2 (0.26s)
+        --- PASS: TestMA1277OffloadIndexOverlap/single-wide/2/0 (0.25s)
+        --- PASS: TestMA1277OffloadIndexOverlap/single-wide/2/1 (0.27s)
+        --- PASS: TestMA1277OffloadIndexOverlap/single-wide/3/0 (0.25s)
+        --- PASS: TestMA1277OffloadIndexOverlap/single-wide/3/1 (0.56s)
+        --- PASS: TestMA1277OffloadIndexOverlap/single-wide/3/2 (0.28s)
+        --- PASS: TestMA1277OffloadIndexOverlap/single-wide/4/1 (0.30s)
+        --- PASS: TestMA1277OffloadIndexOverlap/single-wide/4/2 (0.26s)
+        --- PASS: TestMA1277OffloadIndexOverlap/single-wide/4/0 (0.26s)
+        --- PASS: TestMA1277OffloadIndexOverlap/single-wide/5/2 (0.24s)
+        --- PASS: TestMA1277OffloadIndexOverlap/single-wide/5/0 (0.25s)
+        --- PASS: TestMA1277OffloadIndexOverlap/single-wide/5/1 (0.24s)
+    --- PASS: TestMA1277OffloadIndexOverlap/single-wide-delayed (6.54s)
+        --- PASS: TestMA1277OffloadIndexOverlap/single-wide-delayed/0/0 (0.73s)
+        --- PASS: TestMA1277OffloadIndexOverlap/single-wide-delayed/0/1 (0.26s)
+        --- PASS: TestMA1277OffloadIndexOverlap/single-wide-delayed/0/2 (0.32s)
+        --- PASS: TestMA1277OffloadIndexOverlap/single-wide-delayed/1/1 (0.28s)
+        --- PASS: TestMA1277OffloadIndexOverlap/single-wide-delayed/1/2 (0.26s)
+        --- PASS: TestMA1277OffloadIndexOverlap/single-wide-delayed/1/0 (0.28s)
+        --- PASS: TestMA1277OffloadIndexOverlap/single-wide-delayed/2/2 (0.50s)
+        --- PASS: TestMA1277OffloadIndexOverlap/single-wide-delayed/2/0 (0.46s)
+        --- PASS: TestMA1277OffloadIndexOverlap/single-wide-delayed/2/1 (0.31s)
+        --- PASS: TestMA1277OffloadIndexOverlap/single-wide-delayed/3/0 (0.29s)
+        --- PASS: TestMA1277OffloadIndexOverlap/single-wide-delayed/3/1 (0.32s)
+        --- PASS: TestMA1277OffloadIndexOverlap/single-wide-delayed/3/2 (0.28s)
+        --- PASS: TestMA1277OffloadIndexOverlap/single-wide-delayed/4/1 (0.77s)
+        --- PASS: TestMA1277OffloadIndexOverlap/single-wide-delayed/4/2 (0.30s)
+        --- PASS: TestMA1277OffloadIndexOverlap/single-wide-delayed/4/0 (0.27s)
+        --- PASS: TestMA1277OffloadIndexOverlap/single-wide-delayed/5/2 (0.29s)
+        --- PASS: TestMA1277OffloadIndexOverlap/single-wide-delayed/5/0 (0.28s)
+        --- PASS: TestMA1277OffloadIndexOverlap/single-wide-delayed/5/1 (0.30s)
+PASS
+ok  	zeros3	12.636s
