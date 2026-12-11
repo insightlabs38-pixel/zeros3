@@ -1,0 +1,154 @@
+=== RUN   TestMA1387SignedSizing
+=== RUN   TestMA1387SignedSizing/short-ascii
+    ma1387_xml_signed_test.go:103: MA1387 shape=short-ascii clients=1 mode=0 pair=0 mean=728146 p95=964357 alloc=132139 bytes=209292
+    ma1387_xml_signed_test.go:103: MA1387 shape=short-ascii clients=1 mode=3 pair=0 mean=573590 p95=619037 alloc=127667 bytes=209292
+    ma1387_xml_signed_test.go:103: MA1387 shape=short-ascii clients=1 mode=3 pair=1 mean=808159 p95=1745694 alloc=128062 bytes=209292
+    ma1387_xml_signed_test.go:103: MA1387 shape=short-ascii clients=1 mode=0 pair=1 mean=685678 p95=925114 alloc=127772 bytes=209292
+    ma1387_xml_signed_test.go:103: MA1387 shape=short-ascii clients=1 mode=0 pair=2 mean=665011 p95=892048 alloc=131870 bytes=209292
+    ma1387_xml_signed_test.go:103: MA1387 shape=short-ascii clients=1 mode=3 pair=2 mean=632311 p95=1182492 alloc=127698 bytes=209292
+    ma1387_xml_signed_test.go:103: MA1387 shape=short-ascii clients=1 mode=3 pair=3 mean=626904 p95=959841 alloc=127698 bytes=209292
+    ma1387_xml_signed_test.go:103: MA1387 shape=short-ascii clients=1 mode=0 pair=3 mean=678619 p95=956260 alloc=127595 bytes=209292
+    ma1387_xml_signed_test.go:103: MA1387 shape=short-ascii clients=1 mode=0 pair=4 mean=649445 p95=723875 alloc=127669 bytes=209292
+    ma1387_xml_signed_test.go:103: MA1387 shape=short-ascii clients=1 mode=3 pair=4 mean=698061 p95=1109767 alloc=127772 bytes=209292
+    ma1387_xml_signed_test.go:103: MA1387 shape=short-ascii clients=1 mode=3 pair=5 mean=654341 p95=811092 alloc=128058 bytes=209292
+    ma1387_xml_signed_test.go:103: MA1387 shape=short-ascii clients=1 mode=0 pair=5 mean=752004 p95=1075284 alloc=128102 bytes=209292
+    ma1387_xml_signed_test.go:103: MA1387 shape=short-ascii clients=1 mode=0 pair=6 mean=711193 p95=878503 alloc=127776 bytes=209292
+    ma1387_xml_signed_test.go:103: MA1387 shape=short-ascii clients=1 mode=3 pair=6 mean=850175 p95=1490796 alloc=127772 bytes=209292
+    ma1387_xml_signed_test.go:103: MA1387 shape=short-ascii clients=4 mode=0 pair=0 mean=419916 p95=4040686 alloc=146343 bytes=209292
+    ma1387_xml_signed_test.go:103: MA1387 shape=short-ascii clients=4 mode=3 pair=0 mean=480402 p95=2771947 alloc=128876 bytes=209292
+    ma1387_xml_signed_test.go:103: MA1387 shape=short-ascii clients=4 mode=3 pair=1 mean=447537 p95=2950154 alloc=135970 bytes=209292
+    ma1387_xml_signed_test.go:103: MA1387 shape=short-ascii clients=4 mode=0 pair=1 mean=425239 p95=2532955 alloc=128450 bytes=209292
+    ma1387_xml_signed_test.go:103: MA1387 shape=short-ascii clients=4 mode=0 pair=2 mean=370899 p95=2365143 alloc=128890 bytes=209292
+    ma1387_xml_signed_test.go:103: MA1387 shape=short-ascii clients=4 mode=3 pair=2 mean=540076 p95=3080600 alloc=128570 bytes=209292
+    ma1387_xml_signed_test.go:103: MA1387 shape=short-ascii clients=4 mode=3 pair=3 mean=362125 p95=2375303 alloc=128485 bytes=209292
+    ma1387_xml_signed_test.go:103: MA1387 shape=short-ascii clients=4 mode=0 pair=3 mean=331259 p95=2140635 alloc=128778 bytes=209292
+    ma1387_xml_signed_test.go:103: MA1387 shape=short-ascii clients=4 mode=0 pair=4 mean=342533 p95=2274982 alloc=128555 bytes=209292
+    ma1387_xml_signed_test.go:103: MA1387 shape=short-ascii clients=4 mode=3 pair=4 mean=363273 p95=2394893 alloc=128486 bytes=209292
+    ma1387_xml_signed_test.go:103: MA1387 shape=short-ascii clients=4 mode=3 pair=5 mean=329677 p95=1936648 alloc=128746 bytes=209292
+    ma1387_xml_signed_test.go:103: MA1387 shape=short-ascii clients=4 mode=0 pair=5 mean=358731 p95=2722191 alloc=128489 bytes=209292
+    ma1387_xml_signed_test.go:103: MA1387 shape=short-ascii clients=4 mode=0 pair=6 mean=368475 p95=2420051 alloc=136142 bytes=209292
+    ma1387_xml_signed_test.go:103: MA1387 shape=short-ascii clients=4 mode=3 pair=6 mean=344752 p95=2152703 alloc=128764 bytes=209292
+=== RUN   TestMA1387SignedSizing/long-ascii
+    ma1387_xml_signed_test.go:103: MA1387 shape=long-ascii clients=1 mode=0 pair=0 mean=1779332 p95=2402039 alloc=829759 bytes=426581
+    ma1387_xml_signed_test.go:103: MA1387 shape=long-ascii clients=1 mode=3 pair=0 mean=1346096 p95=1647482 alloc=825218 bytes=426581
+    ma1387_xml_signed_test.go:103: MA1387 shape=long-ascii clients=1 mode=3 pair=1 mean=1352467 p95=1697983 alloc=824958 bytes=426581
+    ma1387_xml_signed_test.go:103: MA1387 shape=long-ascii clients=1 mode=0 pair=1 mean=1299603 p95=1445183 alloc=833047 bytes=426581
+    ma1387_xml_signed_test.go:103: MA1387 shape=long-ascii clients=1 mode=0 pair=2 mean=1398222 p95=1699976 alloc=825148 bytes=426581
+    ma1387_xml_signed_test.go:103: MA1387 shape=long-ascii clients=1 mode=3 pair=2 mean=1336973 p95=1549564 alloc=829052 bytes=426581
+    ma1387_xml_signed_test.go:103: MA1387 shape=long-ascii clients=1 mode=3 pair=3 mean=1331765 p95=1627011 alloc=833055 bytes=426581
+    ma1387_xml_signed_test.go:103: MA1387 shape=long-ascii clients=1 mode=0 pair=3 mean=1332137 p95=1712210 alloc=828986 bytes=426581
+    ma1387_xml_signed_test.go:103: MA1387 shape=long-ascii clients=1 mode=0 pair=4 mean=1407898 p95=1964670 alloc=824960 bytes=426581
+    ma1387_xml_signed_test.go:103: MA1387 shape=long-ascii clients=1 mode=3 pair=4 mean=1349838 p95=1718104 alloc=829205 bytes=426581
+    ma1387_xml_signed_test.go:103: MA1387 shape=long-ascii clients=1 mode=3 pair=5 mean=1409119 p95=1889607 alloc=824884 bytes=426581
+    ma1387_xml_signed_test.go:103: MA1387 shape=long-ascii clients=1 mode=0 pair=5 mean=1304266 p95=1562169 alloc=828780 bytes=426581
+    ma1387_xml_signed_test.go:103: MA1387 shape=long-ascii clients=1 mode=0 pair=6 mean=1320171 p95=2000625 alloc=824853 bytes=426581
+    ma1387_xml_signed_test.go:103: MA1387 shape=long-ascii clients=1 mode=3 pair=6 mean=1412554 p95=1899876 alloc=828972 bytes=426581
+    ma1387_xml_signed_test.go:103: MA1387 shape=long-ascii clients=4 mode=0 pair=0 mean=1075002 p95=9446488 alloc=832233 bytes=426581
+    ma1387_xml_signed_test.go:103: MA1387 shape=long-ascii clients=4 mode=3 pair=0 mean=1252705 p95=9822899 alloc=831171 bytes=426581
+    ma1387_xml_signed_test.go:103: MA1387 shape=long-ascii clients=4 mode=3 pair=1 mean=1077595 p95=7272332 alloc=828246 bytes=426581
+    ma1387_xml_signed_test.go:103: MA1387 shape=long-ascii clients=4 mode=0 pair=1 mean=1178631 p95=8645050 alloc=826944 bytes=426581
+    ma1387_xml_signed_test.go:103: MA1387 shape=long-ascii clients=4 mode=0 pair=2 mean=1088053 p95=7680287 alloc=825873 bytes=426581
+    ma1387_xml_signed_test.go:103: MA1387 shape=long-ascii clients=4 mode=3 pair=2 mean=929590 p95=5332995 alloc=826112 bytes=426581
+    ma1387_xml_signed_test.go:103: MA1387 shape=long-ascii clients=4 mode=3 pair=3 mean=932035 p95=6378425 alloc=827301 bytes=426581
+    ma1387_xml_signed_test.go:103: MA1387 shape=long-ascii clients=4 mode=0 pair=3 mean=912295 p95=5430486 alloc=828044 bytes=426581
+    ma1387_xml_signed_test.go:103: MA1387 shape=long-ascii clients=4 mode=0 pair=4 mean=980628 p95=7605709 alloc=832554 bytes=426581
+    ma1387_xml_signed_test.go:103: MA1387 shape=long-ascii clients=4 mode=3 pair=4 mean=1061590 p95=8333741 alloc=827092 bytes=426581
+    ma1387_xml_signed_test.go:103: MA1387 shape=long-ascii clients=4 mode=3 pair=5 mean=1266978 p95=8508883 alloc=830269 bytes=426581
+    ma1387_xml_signed_test.go:103: MA1387 shape=long-ascii clients=4 mode=0 pair=5 mean=1000512 p95=5098677 alloc=828394 bytes=426581
+    ma1387_xml_signed_test.go:103: MA1387 shape=long-ascii clients=4 mode=0 pair=6 mean=1045726 p95=7536460 alloc=827061 bytes=426581
+    ma1387_xml_signed_test.go:103: MA1387 shape=long-ascii clients=4 mode=3 pair=6 mean=3998187 p95=60262647 alloc=826600 bytes=426581
+=== RUN   TestMA1387SignedSizing/escaped
+    ma1387_xml_signed_test.go:103: MA1387 shape=escaped clients=1 mode=0 pair=0 mean=4582063 p95=10666071 alloc=3206206 bytes=893596
+    ma1387_xml_signed_test.go:103: MA1387 shape=escaped clients=1 mode=3 pair=0 mean=4700165 p95=10860898 alloc=1283981 bytes=893596
+    ma1387_xml_signed_test.go:103: MA1387 shape=escaped clients=1 mode=3 pair=1 mean=2658288 p95=3515712 alloc=1292421 bytes=893596
+    ma1387_xml_signed_test.go:103: MA1387 shape=escaped clients=1 mode=0 pair=1 mean=2807382 p95=4149082 alloc=3206667 bytes=893596
+    ma1387_xml_signed_test.go:103: MA1387 shape=escaped clients=1 mode=0 pair=2 mean=4921571 p95=10889666 alloc=3202486 bytes=893596
+    ma1387_xml_signed_test.go:103: MA1387 shape=escaped clients=1 mode=3 pair=2 mean=2398874 p95=3231038 alloc=1287904 bytes=893596
+    ma1387_xml_signed_test.go:103: MA1387 shape=escaped clients=1 mode=3 pair=3 mean=2360147 p95=2943900 alloc=1287991 bytes=893596
+    ma1387_xml_signed_test.go:103: MA1387 shape=escaped clients=1 mode=0 pair=3 mean=2472895 p95=3108183 alloc=3193840 bytes=893596
+    ma1387_xml_signed_test.go:103: MA1387 shape=escaped clients=1 mode=0 pair=4 mean=2938869 p95=5643242 alloc=3210142 bytes=893596
+    ma1387_xml_signed_test.go:103: MA1387 shape=escaped clients=1 mode=3 pair=4 mean=2536539 p95=3159265 alloc=1291907 bytes=893596
+    ma1387_xml_signed_test.go:103: MA1387 shape=escaped clients=1 mode=3 pair=5 mean=2666075 p95=3286245 alloc=1300450 bytes=893596
+    ma1387_xml_signed_test.go:103: MA1387 shape=escaped clients=1 mode=0 pair=5 mean=2522345 p95=3446483 alloc=3197977 bytes=893596
+    ma1387_xml_signed_test.go:103: MA1387 shape=escaped clients=1 mode=0 pair=6 mean=2508823 p95=2912583 alloc=3201563 bytes=893596
+    ma1387_xml_signed_test.go:103: MA1387 shape=escaped clients=1 mode=3 pair=6 mean=2407698 p95=2879934 alloc=1296253 bytes=893596
+    ma1387_xml_signed_test.go:103: MA1387 shape=escaped clients=4 mode=0 pair=0 mean=2283914 p95=14916619 alloc=3202818 bytes=893596
+    ma1387_xml_signed_test.go:103: MA1387 shape=escaped clients=4 mode=3 pair=0 mean=1753456 p95=11434537 alloc=1291337 bytes=893596
+    ma1387_xml_signed_test.go:103: MA1387 shape=escaped clients=4 mode=3 pair=1 mean=1696829 p95=10523795 alloc=1292379 bytes=893596
+    ma1387_xml_signed_test.go:103: MA1387 shape=escaped clients=4 mode=0 pair=1 mean=2418248 p95=16857026 alloc=3204120 bytes=893596
+    ma1387_xml_signed_test.go:103: MA1387 shape=escaped clients=4 mode=0 pair=2 mean=2540395 p95=18102234 alloc=3203003 bytes=893596
+    ma1387_xml_signed_test.go:103: MA1387 shape=escaped clients=4 mode=3 pair=2 mean=1861651 p95=14720578 alloc=1295213 bytes=893596
+    ma1387_xml_signed_test.go:103: MA1387 shape=escaped clients=4 mode=3 pair=3 mean=1983851 p95=14390716 alloc=1288206 bytes=893596
+    ma1387_xml_signed_test.go:103: MA1387 shape=escaped clients=4 mode=0 pair=3 mean=2649828 p95=18537438 alloc=3201071 bytes=893596
+    ma1387_xml_signed_test.go:103: MA1387 shape=escaped clients=4 mode=0 pair=4 mean=2773159 p95=15050160 alloc=3198782 bytes=893596
+    ma1387_xml_signed_test.go:103: MA1387 shape=escaped clients=4 mode=3 pair=4 mean=1689728 p95=11015186 alloc=1287420 bytes=893596
+    ma1387_xml_signed_test.go:103: MA1387 shape=escaped clients=4 mode=3 pair=5 mean=1610148 p95=10460315 alloc=1292426 bytes=893596
+    ma1387_xml_signed_test.go:103: MA1387 shape=escaped clients=4 mode=0 pair=5 mean=2245000 p95=14798420 alloc=3202205 bytes=893596
+    ma1387_xml_signed_test.go:103: MA1387 shape=escaped clients=4 mode=0 pair=6 mean=2256138 p95=14178927 alloc=3203415 bytes=893596
+    ma1387_xml_signed_test.go:103: MA1387 shape=escaped clients=4 mode=3 pair=6 mean=1706074 p95=10082160 alloc=1293413 bytes=893596
+=== RUN   TestMA1387SignedSizing/escaped-tail
+    ma1387_xml_signed_test.go:103: MA1387 shape=escaped-tail clients=1 mode=0 pair=0 mean=1562713 p95=2348739 alloc=788055 bytes=319740
+    ma1387_xml_signed_test.go:103: MA1387 shape=escaped-tail clients=1 mode=3 pair=0 mean=1236151 p95=1849416 alloc=508563 bytes=319740
+    ma1387_xml_signed_test.go:103: MA1387 shape=escaped-tail clients=1 mode=3 pair=1 mean=1216616 p95=1598033 alloc=513187 bytes=319740
+    ma1387_xml_signed_test.go:103: MA1387 shape=escaped-tail clients=1 mode=0 pair=1 mean=1533059 p95=2537524 alloc=783508 bytes=319740
+    ma1387_xml_signed_test.go:103: MA1387 shape=escaped-tail clients=1 mode=0 pair=2 mean=2102853 p95=6424559 alloc=783371 bytes=319740
+    ma1387_xml_signed_test.go:103: MA1387 shape=escaped-tail clients=1 mode=3 pair=2 mean=1119221 p95=1800347 alloc=505428 bytes=319740
+    ma1387_xml_signed_test.go:103: MA1387 shape=escaped-tail clients=1 mode=3 pair=3 mean=1080567 p95=1796887 alloc=509157 bytes=319740
+    ma1387_xml_signed_test.go:103: MA1387 shape=escaped-tail clients=1 mode=0 pair=3 mean=1190591 p95=1785410 alloc=779068 bytes=319740
+    ma1387_xml_signed_test.go:103: MA1387 shape=escaped-tail clients=1 mode=0 pair=4 mean=1207121 p95=1702605 alloc=780039 bytes=319740
+    ma1387_xml_signed_test.go:103: MA1387 shape=escaped-tail clients=1 mode=3 pair=4 mean=1060805 p95=1377340 alloc=505172 bytes=319740
+    ma1387_xml_signed_test.go:103: MA1387 shape=escaped-tail clients=1 mode=3 pair=5 mean=1077402 p95=1637592 alloc=508629 bytes=319740
+    ma1387_xml_signed_test.go:103: MA1387 shape=escaped-tail clients=1 mode=0 pair=5 mean=1084273 p95=1333789 alloc=783543 bytes=319740
+    ma1387_xml_signed_test.go:103: MA1387 shape=escaped-tail clients=1 mode=0 pair=6 mean=1079438 p95=1436905 alloc=783790 bytes=319740
+    ma1387_xml_signed_test.go:103: MA1387 shape=escaped-tail clients=1 mode=3 pair=6 mean=1020749 p95=1357224 alloc=513001 bytes=319740
+    ma1387_xml_signed_test.go:103: MA1387 shape=escaped-tail clients=4 mode=0 pair=0 mean=761684 p95=5618119 alloc=780158 bytes=319740
+    ma1387_xml_signed_test.go:103: MA1387 shape=escaped-tail clients=4 mode=3 pair=0 mean=621899 p95=4125696 alloc=506540 bytes=319740
+    ma1387_xml_signed_test.go:103: MA1387 shape=escaped-tail clients=4 mode=3 pair=1 mean=749001 p95=5102087 alloc=507411 bytes=319740
+    ma1387_xml_signed_test.go:103: MA1387 shape=escaped-tail clients=4 mode=0 pair=1 mean=685734 p95=4103272 alloc=778434 bytes=319740
+    ma1387_xml_signed_test.go:103: MA1387 shape=escaped-tail clients=4 mode=0 pair=2 mean=900712 p95=5840970 alloc=784400 bytes=319740
+    ma1387_xml_signed_test.go:103: MA1387 shape=escaped-tail clients=4 mode=3 pair=2 mean=659158 p95=4311861 alloc=507698 bytes=319740
+    ma1387_xml_signed_test.go:103: MA1387 shape=escaped-tail clients=4 mode=3 pair=3 mean=657633 p95=4297705 alloc=510743 bytes=319740
+    ma1387_xml_signed_test.go:103: MA1387 shape=escaped-tail clients=4 mode=0 pair=3 mean=740806 p95=4569234 alloc=779371 bytes=319740
+    ma1387_xml_signed_test.go:103: MA1387 shape=escaped-tail clients=4 mode=0 pair=4 mean=765276 p95=5844030 alloc=779521 bytes=319740
+    ma1387_xml_signed_test.go:103: MA1387 shape=escaped-tail clients=4 mode=3 pair=4 mean=622360 p95=3525797 alloc=507516 bytes=319740
+    ma1387_xml_signed_test.go:103: MA1387 shape=escaped-tail clients=4 mode=3 pair=5 mean=682860 p95=4657913 alloc=507626 bytes=319740
+    ma1387_xml_signed_test.go:103: MA1387 shape=escaped-tail clients=4 mode=0 pair=5 mean=744902 p95=4820157 alloc=779288 bytes=319740
+    ma1387_xml_signed_test.go:103: MA1387 shape=escaped-tail clients=4 mode=0 pair=6 mean=781759 p95=5004255 alloc=780222 bytes=319740
+    ma1387_xml_signed_test.go:103: MA1387 shape=escaped-tail clients=4 mode=3 pair=6 mean=648460 p95=3900076 alloc=507982 bytes=319740
+=== RUN   TestMA1387SignedSizing/safe-tail
+    ma1387_xml_signed_test.go:103: MA1387 shape=safe-tail clients=1 mode=0 pair=0 mean=4158962 p95=6929045 alloc=424731 bytes=238412
+    ma1387_xml_signed_test.go:103: MA1387 shape=safe-tail clients=1 mode=3 pair=0 mean=1309245 p95=3759484 alloc=424465 bytes=238412
+    ma1387_xml_signed_test.go:103: MA1387 shape=safe-tail clients=1 mode=3 pair=1 mean=942521 p95=1493705 alloc=424729 bytes=238412
+    ma1387_xml_signed_test.go:103: MA1387 shape=safe-tail clients=1 mode=0 pair=1 mean=1199889 p95=2513883 alloc=428936 bytes=238412
+    ma1387_xml_signed_test.go:103: MA1387 shape=safe-tail clients=1 mode=0 pair=2 mean=1495541 p95=3907732 alloc=428922 bytes=238412
+    ma1387_xml_signed_test.go:103: MA1387 shape=safe-tail clients=1 mode=3 pair=2 mean=949292 p95=1457545 alloc=428666 bytes=238412
+    ma1387_xml_signed_test.go:103: MA1387 shape=safe-tail clients=1 mode=3 pair=3 mean=864923 p95=1271386 alloc=420371 bytes=238412
+    ma1387_xml_signed_test.go:103: MA1387 shape=safe-tail clients=1 mode=0 pair=3 mean=955972 p95=1542805 alloc=424803 bytes=238412
+    ma1387_xml_signed_test.go:103: MA1387 shape=safe-tail clients=1 mode=0 pair=4 mean=891085 p95=1307870 alloc=428920 bytes=238412
+    ma1387_xml_signed_test.go:103: MA1387 shape=safe-tail clients=1 mode=3 pair=4 mean=879597 p95=1404321 alloc=424731 bytes=238412
+    ma1387_xml_signed_test.go:103: MA1387 shape=safe-tail clients=1 mode=3 pair=5 mean=845040 p95=1268196 alloc=428827 bytes=238412
+    ma1387_xml_signed_test.go:103: MA1387 shape=safe-tail clients=1 mode=0 pair=5 mean=886314 p95=1410745 alloc=420365 bytes=238412
+    ma1387_xml_signed_test.go:103: MA1387 shape=safe-tail clients=1 mode=0 pair=6 mean=914395 p95=1430275 alloc=428666 bytes=238412
+    ma1387_xml_signed_test.go:103: MA1387 shape=safe-tail clients=1 mode=3 pair=6 mean=870666 p95=1623762 alloc=420641 bytes=238412
+    ma1387_xml_signed_test.go:103: MA1387 shape=safe-tail clients=4 mode=0 pair=0 mean=737291 p95=4296683 alloc=423524 bytes=238412
+    ma1387_xml_signed_test.go:103: MA1387 shape=safe-tail clients=4 mode=3 pair=0 mean=560537 p95=3624546 alloc=422658 bytes=238412
+    ma1387_xml_signed_test.go:103: MA1387 shape=safe-tail clients=4 mode=3 pair=1 mean=653224 p95=4481317 alloc=425720 bytes=238412
+    ma1387_xml_signed_test.go:103: MA1387 shape=safe-tail clients=4 mode=0 pair=1 mean=591357 p95=4808300 alloc=423281 bytes=238412
+    ma1387_xml_signed_test.go:103: MA1387 shape=safe-tail clients=4 mode=0 pair=2 mean=635477 p95=3880497 alloc=421555 bytes=238412
+    ma1387_xml_signed_test.go:103: MA1387 shape=safe-tail clients=4 mode=3 pair=2 mean=504692 p95=3189290 alloc=421145 bytes=238412
+    ma1387_xml_signed_test.go:103: MA1387 shape=safe-tail clients=4 mode=3 pair=3 mean=535881 p95=3264543 alloc=424610 bytes=238412
+    ma1387_xml_signed_test.go:103: MA1387 shape=safe-tail clients=4 mode=0 pair=3 mean=552410 p95=3610655 alloc=424309 bytes=238412
+    ma1387_xml_signed_test.go:103: MA1387 shape=safe-tail clients=4 mode=0 pair=4 mean=563037 p95=3776740 alloc=421513 bytes=238412
+    ma1387_xml_signed_test.go:103: MA1387 shape=safe-tail clients=4 mode=3 pair=4 mean=573291 p95=3254884 alloc=423577 bytes=238412
+    ma1387_xml_signed_test.go:103: MA1387 shape=safe-tail clients=4 mode=3 pair=5 mean=661122 p95=4637292 alloc=421586 bytes=238412
+    ma1387_xml_signed_test.go:103: MA1387 shape=safe-tail clients=4 mode=0 pair=5 mean=586819 p95=4390174 alloc=422543 bytes=238412
+    ma1387_xml_signed_test.go:103: MA1387 shape=safe-tail clients=4 mode=0 pair=6 mean=544860 p95=3674556 alloc=421417 bytes=238412
+    ma1387_xml_signed_test.go:103: MA1387 shape=safe-tail clients=4 mode=3 pair=6 mean=568526 p95=3847877 alloc=422585 bytes=238412
+--- PASS: TestMA1387SignedSizing (4.73s)
+    --- PASS: TestMA1387SignedSizing/short-ascii (0.35s)
+    --- PASS: TestMA1387SignedSizing/long-ascii (0.85s)
+    --- PASS: TestMA1387SignedSizing/escaped (2.02s)
+    --- PASS: TestMA1387SignedSizing/escaped-tail (0.57s)
+    --- PASS: TestMA1387SignedSizing/safe-tail (0.94s)
+PASS
+ok  	zeros3	4.751s
