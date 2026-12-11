@@ -1,0 +1,32 @@
+=== RUN   TestMA1331CurrentRootHoldout
+=== RUN   TestMA1331CurrentRootHoldout/curl-wide
+    ma1331_test.go:119: lane=curl-wide keys=1024 ids=5120 frames=2 pair=0 mode=0 wall=12608319 alloc=7305504 mallocs=21132 calibration=false heap_delta=-5222128
+    ma1331_test.go:119: lane=curl-wide keys=1024 ids=5120 frames=2 pair=0 mode=1 wall=12985403 alloc=7131144 mallocs=19032 calibration=false heap_delta=-5227064
+    ma1331_test.go:119: lane=curl-wide keys=1024 ids=5120 frames=2 pair=1 mode=1 wall=11298346 alloc=7125816 mallocs=19024 calibration=false heap_delta=-4688128
+    ma1331_test.go:119: lane=curl-wide keys=1024 ids=5120 frames=2 pair=1 mode=0 wall=10223117 alloc=7311944 mallocs=21084 calibration=false heap_delta=-4688128
+    ma1331_test.go:119: lane=curl-wide keys=1024 ids=5120 frames=2 pair=2 mode=0 wall=12096247 alloc=7306616 mallocs=21076 calibration=false heap_delta=-5227176
+    ma1331_test.go:119: lane=curl-wide keys=1024 ids=5120 frames=2 pair=2 mode=1 wall=10711795 alloc=7120600 mallocs=19019 calibration=false heap_delta=-5227152
+    ma1331_test.go:119: lane=curl-wide keys=1024 ids=5120 frames=2 pair=3 mode=1 wall=12247860 alloc=7120600 mallocs=19019 calibration=false heap_delta=-5227656
+    ma1331_test.go:119: lane=curl-wide keys=1024 ids=5120 frames=2 pair=3 mode=0 wall=12698972 alloc=7311944 mallocs=21084 calibration=false heap_delta=-5228136
+    ma1331_test.go:119: lane=curl-wide keys=1024 ids=5120 frames=2 pair=4 mode=0 wall=12770559 alloc=7312224 mallocs=21086 calibration=true heap_delta=713392
+    ma1331_test.go:119: lane=curl-wide keys=1024 ids=5120 frames=2 pair=4 mode=1 wall=13065621 alloc=7131424 mallocs=19034 calibration=true heap_delta=713392
+    ma1331_test.go:119: lane=curl-wide keys=1024 ids=5120 frames=2 pair=5 mode=1 wall=13732738 alloc=7131424 mallocs=19034 calibration=true heap_delta=713392
+    ma1331_test.go:119: lane=curl-wide keys=1024 ids=5120 frames=2 pair=5 mode=0 wall=12450216 alloc=7312224 mallocs=21086 calibration=true heap_delta=713392
+=== RUN   TestMA1331CurrentRootHoldout/short-control
+    ma1331_test.go:119: lane=short-control keys=24 ids=120 frames=1 pair=0 mode=0 wall=946810 alloc=167280 mallocs=600 calibration=false heap_delta=-1198296
+    ma1331_test.go:119: lane=short-control keys=24 ids=120 frames=1 pair=0 mode=1 wall=929704 alloc=163056 mallocs=552 calibration=false heap_delta=-1203776
+    ma1331_test.go:119: lane=short-control keys=24 ids=120 frames=1 pair=1 mode=1 wall=806699 alloc=154336 mallocs=473 calibration=false heap_delta=-1218896
+    ma1331_test.go:119: lane=short-control keys=24 ids=120 frames=1 pair=1 mode=0 wall=829563 alloc=167280 mallocs=600 calibration=false heap_delta=-1120272
+    ma1331_test.go:119: lane=short-control keys=24 ids=120 frames=1 pair=2 mode=0 wall=761450 alloc=162080 mallocs=596 calibration=false heap_delta=-1219488
+    ma1331_test.go:119: lane=short-control keys=24 ids=120 frames=1 pair=2 mode=1 wall=836824 alloc=163056 mallocs=552 calibration=false heap_delta=-1120752
+    ma1331_test.go:119: lane=short-control keys=24 ids=120 frames=1 pair=3 mode=1 wall=911537 alloc=154336 mallocs=473 calibration=false heap_delta=-1205792
+    ma1331_test.go:119: lane=short-control keys=24 ids=120 frames=1 pair=3 mode=0 wall=793759 alloc=162064 mallocs=595 calibration=false heap_delta=-1209616
+    ma1331_test.go:119: lane=short-control keys=24 ids=120 frames=1 pair=4 mode=0 wall=1349823 alloc=167296 mallocs=600 calibration=true heap_delta=18216
+    ma1331_test.go:119: lane=short-control keys=24 ids=120 frames=1 pair=4 mode=1 wall=1817389 alloc=163072 mallocs=552 calibration=true heap_delta=18216
+    ma1331_test.go:119: lane=short-control keys=24 ids=120 frames=1 pair=5 mode=1 wall=1928083 alloc=163072 mallocs=552 calibration=true heap_delta=18216
+    ma1331_test.go:119: lane=short-control keys=24 ids=120 frames=1 pair=5 mode=0 wall=2122591 alloc=167296 mallocs=600 calibration=true heap_delta=18216
+--- PASS: TestMA1331CurrentRootHoldout (0.86s)
+    --- PASS: TestMA1331CurrentRootHoldout/curl-wide (0.77s)
+    --- PASS: TestMA1331CurrentRootHoldout/short-control (0.09s)
+PASS
+ok  	zeros3	0.869s
