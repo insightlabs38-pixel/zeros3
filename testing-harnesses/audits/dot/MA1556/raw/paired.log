@@ -1,0 +1,18 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA1556WriteDiskPage/16384/0/0-2         	   16347	      7384 ns/op	   18520 B/op	       3 allocs/op
+BenchmarkMA1556WriteDiskPage/16384/0/1-2         	   40928	      2949 ns/op	      88 B/op	       2 allocs/op
+BenchmarkMA1556WriteDiskPage/16384/1/1-2         	   38182	      3100 ns/op	      88 B/op	       2 allocs/op
+BenchmarkMA1556WriteDiskPage/16384/1/0-2         	   15027	      7697 ns/op	   18520 B/op	       3 allocs/op
+BenchmarkMA1556WriteDiskPage/16384/2/0-2         	   15271	      7906 ns/op	   18520 B/op	       3 allocs/op
+BenchmarkMA1556WriteDiskPage/16384/2/1-2         	   42884	      2914 ns/op	      88 B/op	       2 allocs/op
+BenchmarkMA1556WriteDiskPage/32768/0/0-2         	    6454	     16912 ns/op	   41048 B/op	       3 allocs/op
+BenchmarkMA1556WriteDiskPage/32768/0/1-2         	    8364	     14589 ns/op	   41048 B/op	       3 allocs/op
+BenchmarkMA1556WriteDiskPage/32768/1/1-2         	    9986	     13477 ns/op	   41048 B/op	       3 allocs/op
+BenchmarkMA1556WriteDiskPage/32768/1/0-2         	    7808	     55302 ns/op	   41048 B/op	       3 allocs/op
+BenchmarkMA1556WriteDiskPage/32768/2/0-2         	    7543	     15816 ns/op	   41048 B/op	       3 allocs/op
+BenchmarkMA1556WriteDiskPage/32768/2/1-2         	    9001	     16429 ns/op	   41048 B/op	       3 allocs/op
+PASS
+ok  	zeros3	1.821s

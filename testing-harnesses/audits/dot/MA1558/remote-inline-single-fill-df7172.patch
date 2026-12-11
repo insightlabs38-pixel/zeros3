@@ -1,0 +1,72 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -47419,7 +47419,7 @@
+ // fill fetches the owned pages of key, one GET per run of consecutive pages
+ // (at most remoteMaxGetBytes), runs concurrently.
+ func (r *remoteStore) fill(key string, size int64, pages []*remotePage, owned []int64, first int64) {
+-	var wg sync.WaitGroup
++	var wg *sync.WaitGroup
+ 	maxPages := max(1, r.pieceBytes()/remotePageBytes)
+ 	name := r.diskName(key)
+ 	if name != "" {
+@@ -47449,24 +47449,39 @@
+ 			p.data = make([]byte, min(remotePageBytes, size-start))
+ 			run, dst = append(run, p), append(dst, p.data)
+ 		}
++		// The owning reader waits for this one run anyway; waiters
++		// on particular pages are still notified as bytes arrive.
++		if lo == 0 && hi == len(owned) {
++			r.fillRemoteRun(key, size, name, run, dst)
++			return
++		}
++		if wg == nil {
++			wg = &sync.WaitGroup{}
++		}
+ 		wg.Add(1)
+ 		go func() {
+ 			defer wg.Done()
+-			done := 0 // pages are published as they arrive, so a reader need not wait for the whole GET
+-			err := r.getInto(context.Background(), key, size, run[0].k.idx*remotePageBytes, dst, func(i int) {
+-				if name != "" {
+-					r.disk.put(name, run[i].k.idx, run[i].data)
+-				}
+-				r.settle(run[i:i+1], nil)
+-				done = i + 1
+-			})
+-			if done < len(run) {
+-				r.settle(run[done:], cmp.Or(err, errors.New("remote: range ended early")))
+-			}
++			r.fillRemoteRun(key, size, name, run, dst)
+ 		}()
+ 		lo = hi
+ 	}
+-	wg.Wait()
++	if wg != nil {
++		wg.Wait()
++	}
++}
++
++func (r *remoteStore) fillRemoteRun(key string, size int64, name string, run []*remotePage, dst [][]byte) {
++	done := 0 // pages are published as they arrive, so a reader need not wait for the whole GET
++	err := r.getInto(context.Background(), key, size, run[0].k.idx*remotePageBytes, dst, func(i int) {
++		if name != "" {
++			r.disk.put(name, run[i].k.idx, run[i].data)
++		}
++		r.settle(run[i:i+1], nil)
++		done = i + 1
++	})
++	if done < len(run) {
++		r.settle(run[done:], cmp.Or(err, errors.New("remote: range ended early")))
++	}
+ }
+ 
+ // readAt reads p at off of key (an object of size bytes) through the page
+@@ -104075,7 +104090,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "8337c7e0fc87a1c0851bb2c3e7229a41499fa50329569539ca7302ea603f01b2"
++const rgProducerSource = "40f244bee203b7bec9433d257b522e83afe9f7d87cf3dce37c186515eec32a27"
+ 
+ // END rgProducerSource
+ 
