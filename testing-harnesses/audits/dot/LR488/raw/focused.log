@@ -1,0 +1,24 @@
+=== RUN   TestLR488ParallelTiles
+=== RUN   TestLR488ParallelTiles/rich=false
+    lr488_parallel_tiles_test.go:98: LR488 rich=false mode=0 pair=0 ns=533969831 alloc=60288760 record_copies=4800 packs=3
+    lr488_parallel_tiles_test.go:98: LR488 rich=false mode=1 pair=0 ns=387127506 alloc=65519320 record_copies=4800 packs=3
+    lr488_parallel_tiles_test.go:98: LR488 rich=false mode=1 pair=1 ns=605676761 alloc=65735208 record_copies=4800 packs=3
+    lr488_parallel_tiles_test.go:98: LR488 rich=false mode=0 pair=1 ns=591905250 alloc=60657592 record_copies=4800 packs=3
+    lr488_parallel_tiles_test.go:98: LR488 rich=false mode=0 pair=2 ns=528449601 alloc=60211392 record_copies=4800 packs=3
+    lr488_parallel_tiles_test.go:98: LR488 rich=false mode=1 pair=2 ns=369858355 alloc=65790296 record_copies=4800 packs=3
+    lr488_parallel_tiles_test.go:98: LR488 rich=false mode=1 pair=3 ns=798900430 alloc=66010016 record_copies=4800 packs=3
+    lr488_parallel_tiles_test.go:98: LR488 rich=false mode=0 pair=3 ns=595024158 alloc=60233560 record_copies=4800 packs=3
+=== RUN   TestLR488ParallelTiles/rich=true
+    lr488_parallel_tiles_test.go:98: LR488 rich=true mode=0 pair=0 ns=713987753 alloc=81762624 record_copies=5486 packs=4
+    lr488_parallel_tiles_test.go:98: LR488 rich=true mode=1 pair=0 ns=663674376 alloc=87599080 record_copies=5486 packs=4
+    lr488_parallel_tiles_test.go:98: LR488 rich=true mode=1 pair=1 ns=505105500 alloc=88371568 record_copies=5486 packs=4
+    lr488_parallel_tiles_test.go:98: LR488 rich=true mode=0 pair=1 ns=678769553 alloc=81765824 record_copies=5486 packs=4
+    lr488_parallel_tiles_test.go:98: LR488 rich=true mode=0 pair=2 ns=901162498 alloc=82024512 record_copies=5486 packs=4
+    lr488_parallel_tiles_test.go:98: LR488 rich=true mode=1 pair=2 ns=464481106 alloc=87407936 record_copies=5486 packs=4
+    lr488_parallel_tiles_test.go:98: LR488 rich=true mode=1 pair=3 ns=539234534 alloc=88511984 record_copies=5486 packs=4
+    lr488_parallel_tiles_test.go:98: LR488 rich=true mode=0 pair=3 ns=881607741 alloc=82111448 record_copies=5486 packs=4
+--- PASS: TestLR488ParallelTiles (10.94s)
+    --- PASS: TestLR488ParallelTiles/rich=false (4.91s)
+    --- PASS: TestLR488ParallelTiles/rich=true (6.03s)
+PASS
+ok  	zeros3	10.955s

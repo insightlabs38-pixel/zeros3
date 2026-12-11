@@ -1,0 +1,14 @@
+=== RUN   TestLR488ParallelTiles
+=== RUN   TestLR488ParallelTiles/rich=true
+    lr488_parallel_tiles_test.go:98: LR488 rich=true mode=0 pair=0 ns=12172492513 alloc=261755416 record_copies=5486 packs=4
+    lr488_parallel_tiles_test.go:98: LR488 rich=true mode=1 pair=0 ns=8635371038 alloc=305061592 record_copies=5486 packs=4
+    lr488_parallel_tiles_test.go:98: LR488 rich=true mode=1 pair=1 ns=8566902535 alloc=300848856 record_copies=5486 packs=4
+    lr488_parallel_tiles_test.go:98: LR488 rich=true mode=0 pair=1 ns=11729601778 alloc=264569144 record_copies=5486 packs=4
+    lr488_parallel_tiles_test.go:98: LR488 rich=true mode=0 pair=2 ns=10792595300 alloc=262268192 record_copies=5486 packs=4
+    lr488_parallel_tiles_test.go:98: LR488 rich=true mode=1 pair=2 ns=7881830768 alloc=304736408 record_copies=5486 packs=4
+    lr488_parallel_tiles_test.go:98: LR488 rich=true mode=1 pair=3 ns=8505790823 alloc=308001592 record_copies=5486 packs=4
+    lr488_parallel_tiles_test.go:98: LR488 rich=true mode=0 pair=3 ns=11107222651 alloc=264905688 record_copies=5486 packs=4
+--- PASS: TestLR488ParallelTiles (84.42s)
+    --- PASS: TestLR488ParallelTiles/rich=true (84.42s)
+PASS
+ok  	zeros3	85.447s

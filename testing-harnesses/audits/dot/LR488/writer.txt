@@ -1,0 +1,65 @@
+func (s *Store) lr488StageTiles(b *packBuilder,batch []compactCandidate,read func([32]byte)([]byte,error),comp *packCompressor,workers int,pause func(int64)error) error{
+ idx:=make(map[[32]byte]int,len(batch))
+ for i,c:=range batch{idx[c.sum]=i}
+ used:=make([]bool,len(batch))
+ ordered:=make([]compactCandidate,0,len(batch))
+ kinds:=make([]byte,0,len(batch))
+ add:=func(i int,kind byte){ordered=append(ordered,batch[i]);kinds=append(kinds,kind);used[i]=true}
+ for i,c:=range batch{
+   if comp.lr473Ranks[c.sum]==0||c.size>2048{continue}
+   add(i,1)
+   if sha,ok:=comp.lr484Bodies[c.sum];ok{
+     if j,ok:=idx[sha];ok&&!used[j]&&j!=i&&batch[j].size<=4096&&!comp.lr473Manifest(sha){add(j,2)}
+   }
+ }
+ for i:=range batch{if !used[i]{add(i,0)}}
+
+ type item struct{ c compactCandidate; r stagedRecord }
+ var manifests,bodies []item
+ var pending item
+ buffered:=int64(0)
+ const page=int64(4096)
+ header:=packRecHdr(b.v2)
+ cost:=func(x item)int64{return header+int64(len(x.r.payload))}
+ write:=func(x item){b.addEncoded(x.c.sum,x.r.logical,x.r.payload,x.r.codec)}
+ flush:=func()error{
+   for _,l:=range [][]item{manifests,bodies}{
+     for _,x:=range l{write(x);if b.limitHit{return errMaintStageBudget}}
+   }
+   clear(manifests);clear(bodies);manifests=manifests[:0];bodies=bodies[:0];buffered=0
+   return nil
+ }
+ addPair:=func(m,body item,hasBody bool)error{
+   sz:=cost(m)
+   if hasBody{sz+=cost(body)}
+   if len(manifests)>0&&buffered+sz>page-int64(b.off)%page{
+      if err:=flush();err!=nil{return err}
+   }
+   manifests=append(manifests,m)
+   if hasBody{bodies=append(bodies,body)}
+   buffered+=sz
+   return nil
+ }
+ emit:=func(i int,c compactCandidate,r stagedRecord)error{
+   x:=item{c,r}
+   // The existing worker owns r.payload independently of later encoder calls:
+   // compressed payloads are cloned, raw bytes and carried bytes own their read.
+   x.r.data=nil // only the encoded payload survives the worker window
+   switch kinds[i]{
+   case 1:
+      if i+1<len(kinds)&&kinds[i+1]==2{pending=x;return nil}
+      return addPair(x,item{},false)
+   case 2:
+      err:=addPair(pending,x,true);pending=item{}
+      return err
+   default:
+      if err:=flush();err!=nil{return err}
+      write(x)
+      return nil
+   }
+ }
+ // Test-only strict variant: if either partner cannot be decoded, abort staging
+ // rather than silently dropping it mid-pair. The normal engine path is unchanged.
+ if err:=s.lr488StageEmit(b,ordered,read,func(_ compactCandidate,e error)error{return e},comp,workers,pause,emit);err!=nil{return err}
+ return flush()
+}
