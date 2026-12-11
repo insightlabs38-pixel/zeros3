@@ -1,0 +1,24 @@
+=== RUN   TestMA1317ReuseProductionFrame
+=== RUN   TestMA1317ReuseProductionFrame/production
+    ma1317_large_test.go:152: lane=production keys=768 ids=34560 frames=6 pair=0 mode=0 wall=52298805 alloc=38018160 mallocs=160106 calibration=false heap_delta=-16350672
+    ma1317_large_test.go:152: lane=production keys=768 ids=34560 frames=6 pair=0 mode=1 wall=44719496 alloc=39204168 mallocs=160076 calibration=false heap_delta=-16362936
+    ma1317_large_test.go:152: lane=production keys=768 ids=34560 frames=6 pair=0 mode=2 wall=38505345 alloc=36848760 mallocs=160034 calibration=false heap_delta=-16355680
+    ma1317_large_test.go:152: lane=production keys=768 ids=34560 frames=6 pair=1 mode=1 wall=44331787 alloc=39888464 mallocs=160105 calibration=false heap_delta=-16369832
+    ma1317_large_test.go:152: lane=production keys=768 ids=34560 frames=6 pair=1 mode=2 wall=48969912 alloc=39917424 mallocs=160138 calibration=false heap_delta=-16365560
+    ma1317_large_test.go:152: lane=production keys=768 ids=34560 frames=6 pair=1 mode=0 wall=38200776 alloc=38006480 mallocs=160030 calibration=false heap_delta=-16366496
+    ma1317_large_test.go:152: lane=production keys=768 ids=34560 frames=6 pair=2 mode=2 wall=36656759 alloc=36849296 mallocs=160038 calibration=false heap_delta=-16358280
+    ma1317_large_test.go:152: lane=production keys=768 ids=34560 frames=6 pair=2 mode=0 wall=42601008 alloc=38018864 mallocs=160047 calibration=false heap_delta=-16358304
+    ma1317_large_test.go:152: lane=production keys=768 ids=34560 frames=6 pair=2 mode=1 wall=39047893 alloc=38013752 mallocs=160039 calibration=false heap_delta=-16358304
+    ma1317_large_test.go:152: lane=production keys=768 ids=34560 frames=6 pair=3 mode=0 wall=34978316 alloc=38011776 mallocs=160038 calibration=false heap_delta=-16371752
+    ma1317_large_test.go:152: lane=production keys=768 ids=34560 frames=6 pair=3 mode=1 wall=39481006 alloc=38012432 mallocs=160039 calibration=false heap_delta=-16366520
+    ma1317_large_test.go:152: lane=production keys=768 ids=34560 frames=6 pair=3 mode=2 wall=38087295 alloc=39229704 mallocs=160106 calibration=false heap_delta=-16371752
+    ma1317_large_test.go:152: lane=production keys=768 ids=34560 frames=6 pair=4 mode=1 wall=39122836 alloc=41591416 mallocs=160161 calibration=true heap_delta=724592
+    ma1317_large_test.go:152: lane=production keys=768 ids=34560 frames=6 pair=4 mode=2 wall=41555838 alloc=40420496 mallocs=160141 calibration=true heap_delta=724640
+    ma1317_large_test.go:152: lane=production keys=768 ids=34560 frames=6 pair=4 mode=0 wall=45164286 alloc=38022568 mallocs=160053 calibration=true heap_delta=1888048
+    ma1317_large_test.go:152: lane=production keys=768 ids=34560 frames=6 pair=5 mode=2 wall=46472188 alloc=39240768 mallocs=160123 calibration=true heap_delta=724640
+    ma1317_large_test.go:152: lane=production keys=768 ids=34560 frames=6 pair=5 mode=0 wall=45186359 alloc=38024424 mallocs=160057 calibration=true heap_delta=1888048
+    ma1317_large_test.go:152: lane=production keys=768 ids=34560 frames=6 pair=5 mode=1 wall=45592166 alloc=40391520 mallocs=160107 calibration=true heap_delta=724592
+--- PASS: TestMA1317ReuseProductionFrame (4.42s)
+    --- PASS: TestMA1317ReuseProductionFrame/production (4.42s)
+PASS
+ok  	zeros3	4.429s
