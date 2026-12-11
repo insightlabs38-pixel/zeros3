@@ -1,0 +1,12 @@
+=== RUN   TestMA1467DefaultSealAndExistingPresetGuard
+    ma1467_test.go:75: MA1467 seal family=libpng forced=false writes=192 body_bytes=379232 packs=0 active_segments=1 eligible=0 max_records=0
+    ma1467_test.go:75: MA1467 seal family=libpng forced=true writes=192 body_bytes=379232 packs=1 active_segments=0 eligible=0 max_records=382
+    ma1467_test.go:75: MA1467 seal family=pingora forced=false writes=192 body_bytes=758062 packs=0 active_segments=1 eligible=0 max_records=0
+    ma1467_test.go:75: MA1467 seal family=pingora forced=true writes=192 body_bytes=758062 packs=1 active_segments=0 eligible=0 max_records=362
+    ma1467_test.go:75: MA1467 seal family=long-default forced=false writes=170 body_bytes=44564480 packs=2 active_segments=0 eligible=0 max_records=548
+    ma1467_test.go:75: MA1467 seal family=long-default forced=true writes=170 body_bytes=44564480 packs=2 active_segments=0 eligible=0 max_records=548
+    ma1467_test.go:121: MA1467 stock_guard cohort=repeated exact=93232
+    ma1467_test.go:121: MA1467 stock_guard cohort=shifted exact=102148
+--- PASS: TestMA1467DefaultSealAndExistingPresetGuard (0.57s)
+PASS
+ok  	zeros3	0.577s
