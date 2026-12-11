@@ -1,0 +1,24 @@
+=== RUN   TestMA1183OffloadPlanning
+=== RUN   TestMA1183OffloadPlanning/16
+    ma1183_test.go:91: objects=16 pair=0 variant=false cpu=1349000 alloc=998232 selected=2 remote_bytes=0
+    ma1183_test.go:91: objects=16 pair=0 variant=true cpu=1427000 alloc=717912 selected=2 remote_bytes=0
+    ma1183_test.go:91: objects=16 pair=1 variant=true cpu=1224000 alloc=717848 selected=2 remote_bytes=0
+    ma1183_test.go:91: objects=16 pair=1 variant=false cpu=1274000 alloc=1006672 selected=2 remote_bytes=0
+    ma1183_test.go:91: objects=16 pair=2 variant=false cpu=1208000 alloc=998232 selected=2 remote_bytes=0
+    ma1183_test.go:91: objects=16 pair=2 variant=true cpu=1008000 alloc=717848 selected=2 remote_bytes=0
+    ma1183_test.go:91: objects=16 pair=3 variant=true cpu=903000 alloc=717848 selected=2 remote_bytes=0
+    ma1183_test.go:91: objects=16 pair=3 variant=false cpu=1305000 alloc=1006672 selected=2 remote_bytes=0
+=== RUN   TestMA1183OffloadPlanning/512
+    ma1183_test.go:91: objects=512 pair=0 variant=false cpu=32341000 alloc=15146000 selected=2 remote_bytes=0
+    ma1183_test.go:91: objects=512 pair=0 variant=true cpu=26071000 alloc=11679520 selected=2 remote_bytes=0
+    ma1183_test.go:91: objects=512 pair=1 variant=true cpu=30599000 alloc=11671632 selected=2 remote_bytes=0
+    ma1183_test.go:91: objects=512 pair=1 variant=false cpu=29771000 alloc=15154688 selected=2 remote_bytes=0
+    ma1183_test.go:91: objects=512 pair=2 variant=false cpu=31053000 alloc=15147248 selected=2 remote_bytes=0
+    ma1183_test.go:91: objects=512 pair=2 variant=true cpu=24590000 alloc=11679936 selected=2 remote_bytes=0
+    ma1183_test.go:91: objects=512 pair=3 variant=true cpu=23393000 alloc=11674656 selected=2 remote_bytes=0
+    ma1183_test.go:91: objects=512 pair=3 variant=false cpu=24238000 alloc=15148040 selected=2 remote_bytes=0
+--- PASS: TestMA1183OffloadPlanning (2.06s)
+    --- PASS: TestMA1183OffloadPlanning/16 (0.29s)
+    --- PASS: TestMA1183OffloadPlanning/512 (1.77s)
+PASS
+ok  	zeros3	2.069s
