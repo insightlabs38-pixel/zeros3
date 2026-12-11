@@ -1,0 +1,108 @@
+=== RUN   TestMA1376Pool
+=== RUN   TestMA1376Pool/wide
+    ma1376_xml_pool_linux_test.go:70: MA1376 shape=wide response=209263
+    ma1376_xml_pool_linux_test.go:107: MA1376 lane=wide mode=0 pair=0 wall=525932 alloc=309391 retained_slots=0
+    ma1376_xml_pool_linux_test.go:107: MA1376 lane=wide mode=1 pair=0 wall=482080 alloc=80028 retained_slots=0
+    ma1376_xml_pool_linux_test.go:107: MA1376 lane=wide mode=2 pair=0 wall=445596 alloc=80012 retained_slots=1
+    ma1376_xml_pool_linux_test.go:107: MA1376 lane=wide mode=1 pair=1 wall=715438 alloc=80028 retained_slots=1
+    ma1376_xml_pool_linux_test.go:107: MA1376 lane=wide mode=2 pair=1 wall=1285681 alloc=80012 retained_slots=1
+    ma1376_xml_pool_linux_test.go:107: MA1376 lane=wide mode=0 pair=1 wall=8639805 alloc=309391 retained_slots=1
+    ma1376_xml_pool_linux_test.go:107: MA1376 lane=wide mode=2 pair=2 wall=11481386 alloc=80013 retained_slots=1
+    ma1376_xml_pool_linux_test.go:107: MA1376 lane=wide mode=0 pair=2 wall=1589331 alloc=309390 retained_slots=1
+    ma1376_xml_pool_linux_test.go:107: MA1376 lane=wide mode=1 pair=2 wall=485912 alloc=92771 retained_slots=1
+    ma1376_xml_pool_linux_test.go:107: MA1376 lane=wide mode=0 pair=3 wall=1104701 alloc=309391 retained_slots=1
+    ma1376_xml_pool_linux_test.go:107: MA1376 lane=wide mode=1 pair=3 wall=583107 alloc=80027 retained_slots=1
+    ma1376_xml_pool_linux_test.go:107: MA1376 lane=wide mode=2 pair=3 wall=381032 alloc=80012 retained_slots=1
+    ma1376_xml_pool_linux_test.go:107: MA1376 lane=wide mode=1 pair=4 wall=456734 alloc=80028 retained_slots=1
+    ma1376_xml_pool_linux_test.go:107: MA1376 lane=wide mode=2 pair=4 wall=442400 alloc=80013 retained_slots=1
+    ma1376_xml_pool_linux_test.go:107: MA1376 lane=wide mode=0 pair=4 wall=618250 alloc=309390 retained_slots=1
+    ma1376_xml_pool_linux_test.go:107: MA1376 lane=wide mode=2 pair=5 wall=406397 alloc=80013 retained_slots=1
+    ma1376_xml_pool_linux_test.go:107: MA1376 lane=wide mode=0 pair=5 wall=489605 alloc=309389 retained_slots=1
+    ma1376_xml_pool_linux_test.go:107: MA1376 lane=wide mode=1 pair=5 wall=397341 alloc=92771 retained_slots=1
+    ma1376_xml_pool_linux_test.go:107: MA1376 lane=wide mode=0 pair=6 wall=868024 alloc=309391 retained_slots=1
+    ma1376_xml_pool_linux_test.go:107: MA1376 lane=wide mode=1 pair=6 wall=400815 alloc=80028 retained_slots=1
+    ma1376_xml_pool_linux_test.go:107: MA1376 lane=wide mode=2 pair=6 wall=419233 alloc=80012 retained_slots=1
+=== RUN   TestMA1376Pool/wide/signed-0
+=== PAUSE TestMA1376Pool/wide/signed-0
+=== RUN   TestMA1376Pool/wide/signed-1
+=== PAUSE TestMA1376Pool/wide/signed-1
+=== RUN   TestMA1376Pool/wide/signed-2
+=== PAUSE TestMA1376Pool/wide/signed-2
+=== RUN   TestMA1376Pool/wide/signed-3
+=== PAUSE TestMA1376Pool/wide/signed-3
+=== RUN   TestMA1376Pool/wide/signed-4
+=== PAUSE TestMA1376Pool/wide/signed-4
+=== RUN   TestMA1376Pool/wide/signed-5
+=== PAUSE TestMA1376Pool/wide/signed-5
+=== RUN   TestMA1376Pool/wide/signed-6
+=== PAUSE TestMA1376Pool/wide/signed-6
+=== RUN   TestMA1376Pool/wide/signed-7
+=== PAUSE TestMA1376Pool/wide/signed-7
+=== CONT  TestMA1376Pool/wide/signed-0
+=== CONT  TestMA1376Pool/wide/signed-4
+=== CONT  TestMA1376Pool/wide/signed-7
+=== CONT  TestMA1376Pool/wide/signed-6
+=== CONT  TestMA1376Pool/wide/signed-5
+=== CONT  TestMA1376Pool/wide/signed-2
+=== CONT  TestMA1376Pool/wide/signed-3
+=== CONT  TestMA1376Pool/wide/signed-1
+=== RUN   TestMA1376Pool/escaped
+    ma1376_xml_pool_linux_test.go:70: MA1376 shape=escaped response=755551
+    ma1376_xml_pool_linux_test.go:107: MA1376 lane=escaped mode=0 pair=0 wall=2111896 alloc=2862060 retained_slots=2
+    ma1376_xml_pool_linux_test.go:107: MA1376 lane=escaped mode=1 pair=0 wall=2454720 alloc=2862064 retained_slots=2
+    ma1376_xml_pool_linux_test.go:107: MA1376 lane=escaped mode=2 pair=0 wall=2533315 alloc=2862064 retained_slots=2
+    ma1376_xml_pool_linux_test.go:107: MA1376 lane=escaped mode=1 pair=1 wall=1932691 alloc=2862064 retained_slots=2
+    ma1376_xml_pool_linux_test.go:107: MA1376 lane=escaped mode=2 pair=1 wall=1937619 alloc=2862064 retained_slots=2
+    ma1376_xml_pool_linux_test.go:107: MA1376 lane=escaped mode=0 pair=1 wall=1894782 alloc=2862064 retained_slots=2
+    ma1376_xml_pool_linux_test.go:107: MA1376 lane=escaped mode=2 pair=2 wall=1909318 alloc=2862064 retained_slots=2
+    ma1376_xml_pool_linux_test.go:107: MA1376 lane=escaped mode=0 pair=2 wall=1912882 alloc=2862064 retained_slots=2
+    ma1376_xml_pool_linux_test.go:107: MA1376 lane=escaped mode=1 pair=2 wall=3257640 alloc=2862064 retained_slots=2
+    ma1376_xml_pool_linux_test.go:107: MA1376 lane=escaped mode=0 pair=3 wall=1666104 alloc=2862061 retained_slots=2
+    ma1376_xml_pool_linux_test.go:107: MA1376 lane=escaped mode=1 pair=3 wall=2187068 alloc=2862061 retained_slots=2
+    ma1376_xml_pool_linux_test.go:107: MA1376 lane=escaped mode=2 pair=3 wall=1636949 alloc=2862061 retained_slots=2
+    ma1376_xml_pool_linux_test.go:107: MA1376 lane=escaped mode=1 pair=4 wall=1790313 alloc=2862062 retained_slots=2
+    ma1376_xml_pool_linux_test.go:107: MA1376 lane=escaped mode=2 pair=4 wall=1898953 alloc=2862064 retained_slots=2
+    ma1376_xml_pool_linux_test.go:107: MA1376 lane=escaped mode=0 pair=4 wall=1897539 alloc=2862064 retained_slots=2
+    ma1376_xml_pool_linux_test.go:107: MA1376 lane=escaped mode=2 pair=5 wall=1981843 alloc=2862064 retained_slots=2
+    ma1376_xml_pool_linux_test.go:107: MA1376 lane=escaped mode=0 pair=5 wall=1921194 alloc=2862064 retained_slots=2
+    ma1376_xml_pool_linux_test.go:107: MA1376 lane=escaped mode=1 pair=5 wall=1893933 alloc=2862064 retained_slots=2
+    ma1376_xml_pool_linux_test.go:107: MA1376 lane=escaped mode=0 pair=6 wall=1893681 alloc=2862064 retained_slots=2
+    ma1376_xml_pool_linux_test.go:107: MA1376 lane=escaped mode=1 pair=6 wall=1727564 alloc=2862062 retained_slots=2
+    ma1376_xml_pool_linux_test.go:107: MA1376 lane=escaped mode=2 pair=6 wall=1688824 alloc=2862063 retained_slots=2
+=== RUN   TestMA1376Pool/short
+    ma1376_xml_pool_linux_test.go:70: MA1376 shape=short response=6873
+    ma1376_xml_pool_linux_test.go:107: MA1376 lane=short mode=0 pair=0 wall=13712 alloc=10860 retained_slots=2
+    ma1376_xml_pool_linux_test.go:107: MA1376 lane=short mode=1 pair=0 wall=14709 alloc=10860 retained_slots=2
+    ma1376_xml_pool_linux_test.go:107: MA1376 lane=short mode=2 pair=0 wall=13511 alloc=10860 retained_slots=2
+    ma1376_xml_pool_linux_test.go:107: MA1376 lane=short mode=1 pair=1 wall=12497 alloc=10860 retained_slots=2
+    ma1376_xml_pool_linux_test.go:107: MA1376 lane=short mode=2 pair=1 wall=12759 alloc=10860 retained_slots=2
+    ma1376_xml_pool_linux_test.go:107: MA1376 lane=short mode=0 pair=1 wall=13851 alloc=10860 retained_slots=2
+    ma1376_xml_pool_linux_test.go:107: MA1376 lane=short mode=2 pair=2 wall=20278 alloc=10860 retained_slots=2
+    ma1376_xml_pool_linux_test.go:107: MA1376 lane=short mode=0 pair=2 wall=13255 alloc=10860 retained_slots=2
+    ma1376_xml_pool_linux_test.go:107: MA1376 lane=short mode=1 pair=2 wall=12546 alloc=10860 retained_slots=2
+    ma1376_xml_pool_linux_test.go:107: MA1376 lane=short mode=0 pair=3 wall=12745 alloc=10860 retained_slots=2
+    ma1376_xml_pool_linux_test.go:107: MA1376 lane=short mode=1 pair=3 wall=14589 alloc=10860 retained_slots=2
+    ma1376_xml_pool_linux_test.go:107: MA1376 lane=short mode=2 pair=3 wall=39947 alloc=10860 retained_slots=2
+    ma1376_xml_pool_linux_test.go:107: MA1376 lane=short mode=1 pair=4 wall=47999 alloc=10860 retained_slots=2
+    ma1376_xml_pool_linux_test.go:107: MA1376 lane=short mode=2 pair=4 wall=19695 alloc=10860 retained_slots=2
+    ma1376_xml_pool_linux_test.go:107: MA1376 lane=short mode=0 pair=4 wall=12488 alloc=10860 retained_slots=2
+    ma1376_xml_pool_linux_test.go:107: MA1376 lane=short mode=2 pair=5 wall=12656 alloc=10860 retained_slots=2
+    ma1376_xml_pool_linux_test.go:107: MA1376 lane=short mode=0 pair=5 wall=31536 alloc=10861 retained_slots=2
+    ma1376_xml_pool_linux_test.go:107: MA1376 lane=short mode=1 pair=5 wall=12476 alloc=10860 retained_slots=2
+    ma1376_xml_pool_linux_test.go:107: MA1376 lane=short mode=0 pair=6 wall=12340 alloc=10860 retained_slots=2
+    ma1376_xml_pool_linux_test.go:107: MA1376 lane=short mode=1 pair=6 wall=12381 alloc=10860 retained_slots=2
+    ma1376_xml_pool_linux_test.go:107: MA1376 lane=short mode=2 pair=6 wall=30439 alloc=10860 retained_slots=2
+--- PASS: TestMA1376Pool (1.87s)
+    --- PASS: TestMA1376Pool/wide (0.78s)
+        --- PASS: TestMA1376Pool/wide/signed-0 (0.01s)
+        --- PASS: TestMA1376Pool/wide/signed-4 (0.01s)
+        --- PASS: TestMA1376Pool/wide/signed-7 (0.00s)
+        --- PASS: TestMA1376Pool/wide/signed-6 (0.00s)
+        --- PASS: TestMA1376Pool/wide/signed-5 (0.00s)
+        --- PASS: TestMA1376Pool/wide/signed-3 (0.00s)
+        --- PASS: TestMA1376Pool/wide/signed-2 (0.00s)
+        --- PASS: TestMA1376Pool/wide/signed-1 (0.00s)
+    --- PASS: TestMA1376Pool/escaped (1.06s)
+    --- PASS: TestMA1376Pool/short (0.01s)
+PASS
+ok  	zeros3	1.881s
