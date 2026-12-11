@@ -1,0 +1,27 @@
+# DF69/70 remote I/O: port guide
+
+Read-only source `08fcb4bc81baa544ca6de6cd497847a66afe47a3`.
+This is an index of independently tested artifacts, not a merge
+recommendation. On a newer base, replay selected changes, regenerate
+producer/source identity and rerun the affected signed/normal/race
+checks. No tested patch changes the storage format or cache policy.
+
+| Port | Where it pays | Qualification |
+|---|---|---|
+| [MA1191 binary offload observer](../MA1191/RESULT.md) | Planning allocations | Independent or MA1184 add-on |
+| [MA1200 tier maintenance](../MA1200/RESULT.md) | Dry plan/status and repeated move allocation | Combined patch plus verifier add-on |
+| [MA1213 whole-object bundle union](../MA1213/RESULT.md) | Fewer GETs at same bytes on eligible bundled reads | Separate [overlap/fallback gate](../MA1219/RESULT.md) |
+| [MA1208 cache write frame](../MA1208/RESULT.md) | Heap traffic when disk pages are populated | Same slot bytes and origin traffic |
+| [MA1216 failed cache probe frame](../MA1216/RESULT.md) | Existing sparse-file holes | Separate from write-side change |
+| [MA1215 direct stub-index output](../MA1215/RESULT.md) | Blocked table and cited dictionary build allocation | Not a decoder change |
+| [MA1222 raw-index scratch](../MA1222/RESULT.md) | Raw native index build allocations | No output pre-layout |
+| [MA1224 compact read-index rows](../MA1224/RESULT.md) | Cold parser allocation and row lookup | Same wire format, charge, cap and LRU |
+
+Do not import the oversize-disk admission experiments by default:
+[MA1201](../MA1201/RESULT.md) and [MA1207](../MA1207/RESULT.md) show
+interior/edge tradeoffs. [MA1218](../MA1218/RESULT.md) separates
+compaction from fuller charging; [MA1221](../MA1221/RESULT.md)
+rejects the projected blocked-span planner on signed path value.
+[MA1223](../MA1223/RESULT.md) recall workspace and [LR451](../LR451/RESULT.md)
+immutable extent geometry are next directions, not approved port
+artifacts. See the [full index](DF69-70-REMOTE-IO.md) for experiments.
