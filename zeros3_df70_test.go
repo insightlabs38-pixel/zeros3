@@ -2,6 +2,8 @@ package main
 
 import (
 	"bytes"
+	"io"
+	"sort"
 	"testing"
 )
 
@@ -25,8 +27,12 @@ func TestDF70PrefetchCachedPieces(t *testing.T) {
 		var out []byte
 		for {
 			p, err := rd.next()
-			if err != nil {
+			if err == io.EOF {
 				break
+			}
+			if err != nil {
+				rd.close()
+				t.Fatalf("%s %v (prefetch %v): %v", key, rng, pf, err)
 			}
 			out = append(out, p...)
 		}
@@ -44,7 +50,13 @@ func TestDF70PrefetchCachedPieces(t *testing.T) {
 		return out, st, auth
 	}
 	n := 0
-	for key, want := range l.want {
+	keys := make([]string, 0, len(l.want))
+	for key := range l.want {
+		keys = append(keys, key)
+	}
+	sort.Strings(keys) // one read order, so each run starts every read from the same cache state
+	for _, key := range keys {
+		want := l.want[key]
 		size := int64(len(want))
 		for _, r := range []byteRange{{0, size - 1}, {0, 4095}, {size / 3, size/3 + 65535}, {size / 2, size/2 + 1<<20}, {size - 3000, size - 1}} {
 			read(key, r, false) // warm the chunk cache the same way for both reads

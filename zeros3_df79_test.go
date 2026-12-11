@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"reflect"
+	"runtime"
 	"sync"
 	"testing"
 )
@@ -150,4 +151,13 @@ func TestDF79DefaultPassConvergesOnRetiredContent(t *testing.T) {
 	t.Logf("retired chunks %d; passes to converge %d; first pass reclaimed %d bytes", retired, len(reps), reps[0].BytesReclaimed)
 	mustOK(t, s.Close())
 	b4Verify(t, dir, want)
+}
+
+// TestDF79PrefetchFlightRegistered: DF70's accounting equality on one P, where a prefetch worker runs
+// only after the reader has gone on. A piece prefetchPieces probed and handed to a worker must already
+// be in flight when it returns; before DF79 it was registered by the worker, so the reader and later
+// prefetch calls probed the store chunk cache for it again and counted extra misses (4 of 5 runs failed).
+func TestDF79PrefetchFlightRegistered(t *testing.T) {
+	defer runtime.GOMAXPROCS(runtime.GOMAXPROCS(1))
+	TestDF70PrefetchCachedPieces(t)
 }

@@ -136,17 +136,17 @@ import (
 //    69095    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
 //    69967    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
 //    89220    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   100629    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   107528    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   108614    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   109747    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   110923    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   111867    Verified decoded-window cache (B9)
-//   114153    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   115443    Windowed and estimated similarity deltas (extracted dcore)
-//   117524    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   125645    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   131917    CLI dispatch, HTTP server/startup, and main
+//   100659    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   107558    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   108644    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   109777    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   110953    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   111897    Verified decoded-window cache (B9)
+//   114183    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   115473    Windowed and estimated similarity deltas (extracted dcore)
+//   117554    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   125675    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   131947    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -91624,14 +91624,23 @@ func (c *authCtx) prefetchPieces(q *pieceSeq, off, n int64) {
 		p := q.pieces[i]
 		lo := max(0, off-q.offs[i])
 		hi := min(p.Len, off+n-q.offs[i])
+		// The piece's flight is registered here, before its probe, not on the worker: until a worker ran,
+		// ReadAt and later prefetch calls would otherwise find it neither held nor in flight and probe the
+		// store chunk cache for it again, counting a miss per probe (DF79).
+		span := c.sparse && c.ranged && hi-lo < p.Len
 		c.pmu.Lock()
 		_, have := c.pieces[p.SHA]
-		busy := c.fly[p.SHA] != nil
+		for _, sp := range c.spans[p.SHA] {
+			have = have || span && sp.at <= lo && hi <= sp.at+int64(len(sp.data))
+		}
+		var mine chan struct{}
+		if !have && c.fly[p.SHA] == nil {
+			_, mine = c.flight(p.SHA)
+		}
 		c.pmu.Unlock()
-		if have || busy {
+		if mine == nil {
 			continue
 		}
-		span := c.sparse && c.ranged && hi-lo < p.Len
 		// A piece the store chunk cache holds is taken here: a worker would only copy a pointer, and waking
 		// one costs more than the read it saves (DF70).
 		if data, ok := c.cc.get(&p.SHA); ok && int64(len(data)) == p.Len {
@@ -91644,6 +91653,7 @@ func (c *authCtx) prefetchPieces(q *pieceSeq, off, n int64) {
 			}
 			c.st.sharedHits.Add(1)
 			c.keepPiece(p, data, true)
+			c.land(p.SHA, mine)
 			continue
 		}
 		budget += hi - lo
@@ -91652,9 +91662,15 @@ func (c *authCtx) prefetchPieces(q *pieceSeq, off, n int64) {
 		go func() {
 			defer func() { <-c.pf; c.pfwg.Done() }()
 			if span {
-				c.readPieceSpanVia(p, lo, hi-lo, false)
+				if c.trace != nil {
+					c.trace('r', p.SHA, lo, hi-lo)
+				}
+				c.readPieceSpanOwned(p, lo, hi-lo, false, mine)
 			} else {
-				c.readPieceVia(p, false)
+				if c.trace != nil {
+					c.trace('r', p.SHA, 0, p.Len)
+				}
+				c.readPieceOwned(p, false, mine)
 			}
 		}()
 	}
@@ -91781,6 +91797,11 @@ func (c *authCtx) readPieceVia(p authPiece, probe bool) ([]byte, error) {
 		}
 		<-wait // a prefetch of this piece is in flight: use its result
 	}
+	return c.readPieceOwned(p, probe, mine)
+}
+
+// readPieceOwned reads p whole as the reader that registered mine (nil: none), and lands the flight.
+func (c *authCtx) readPieceOwned(p authPiece, probe bool, mine chan struct{}) ([]byte, error) {
 	defer func() { c.land(p.SHA, mine) }()
 	var data []byte
 	var shared bool
@@ -91875,7 +91896,16 @@ func (c *authCtx) readPieceSpanVia(p authPiece, lo, n int64, probe bool) ([]byte
 		}
 		<-wait
 	}
+	return c.readPieceSpanOwned(p, lo, n, probe, mine)
+}
+
+// readPieceSpanOwned reads [lo, lo+n) of p as the reader that registered mine (nil: none), and lands
+// the flight.
+func (c *authCtx) readPieceSpanOwned(p authPiece, lo, n int64, probe bool, mine chan struct{}) ([]byte, int64, error) {
 	defer func() { c.land(p.SHA, mine) }()
+	c.pmu.Lock()
+	spans := c.spans[p.SHA]
+	c.pmu.Unlock()
 	if probe {
 		if data, shared := c.cc.get(&p.SHA); shared && int64(len(data)) == p.Len {
 			c.st.sharedHits.Add(1)
