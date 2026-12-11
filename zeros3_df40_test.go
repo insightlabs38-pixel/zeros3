@@ -42,10 +42,11 @@ func df40Oracle(t *testing.T, raw []byte) (roots map[string]string, hist map[str
 	if err := os.WriteFile(filepath.Join(dir, "journal", "visibility.log"), raw, 0o644); err != nil {
 		t.Fatal(err)
 	}
-	// The oracle declares the compact-payload feature (it reads what the
-	// journal says) but never checkpoints, seals or writes compactly itself.
+	// The oracle declares the compact-payload features (it reads what the
+	// journal says; DF73 added compact DELETE) but never checkpoints, seals or
+	// writes compactly itself.
 	format, _ := json.MarshalIndent(storeFormat{StoreFormatVersion: storeFormatVersion, CDCFormatVersion: cdcFormatVersion,
-		HashAlgorithm: "sha256", StoreID: newUUIDv7(), Features: []string{journalCompactFeature}}, "", "  ")
+		HashAlgorithm: "sha256", StoreID: newUUIDv7(), Features: []string{journalCompactFeature, journalCompactDeleteFeature}}, "", "  ")
 	if err := os.WriteFile(filepath.Join(dir, "FORMAT.json"), format, 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -542,7 +543,9 @@ func TestDF40CompactFrames(t *testing.T) {
 	s, err := OpenStore(dir)
 	mustOK(t, err)
 	mustOK(t, s.CreateBucket("b"))
-	if f := s.formatSnapshot(); slices.Contains(f.Features, journalCompactFeature) || f.JournalCompact != journalSealAuto {
+	// DF73: new stores record "delete" (compact PUT and DELETE); the PUT fence
+	// is still raised lazily.
+	if f := s.formatSnapshot(); slices.Contains(f.Features, journalCompactFeature) || f.JournalCompact != journalCompactDelete {
 		t.Fatalf("fence or marker wrong before the first PUT: %+v", f)
 	}
 	r := rand.New(rand.NewPCG(40, 1))

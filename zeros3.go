@@ -18324,6 +18324,15 @@ const (
 	journalBinPut         = "ZJP1"
 	journalBinMD5         = 1
 	journalBinVersion     = 2
+	// DF73: compact DELETE payloads ("ZJD1") in v1 frames. The payload is the
+	// bucket, the key and the deleted root as the archived predecessor of a
+	// compact PUT encodes it (same root codec, reason "deleted" implied). The
+	// journalcompactdel feature fences the first one; new stores record
+	// journal_compact "delete" (journalCompactDelete) and older builds, which
+	// do not know that value, write JSON until the fence is raised.
+	journalBinDelete            = "ZJD1"
+	journalCompactDeleteFeature = "journalcompactdel"
+	journalCompactDelete        = "delete"
 )
 
 // Compact root identities use raw canonical UUIDs, digests and, when
@@ -18416,21 +18425,110 @@ func encodeJournalBinPut(p journalPutPayloadV2, digest [32]byte) []byte {
 	if p.Previous == nil {
 		return append(b, 0)
 	}
-	prev := p.Previous
-	if prev.Reason != historyReasonOverwritten || prev.ArchivedAt.Location() != time.UTC ||
-		prev.ArchivedAt.Year() < 0 || prev.ArchivedAt.Year() > 9999 {
+	if p.Previous.Reason != historyReasonOverwritten {
+		return nil
+	}
+	return appendJournalBinArchived(append(b, 1), p.Previous)
+}
+
+// appendJournalBinArchived appends an archived root (its reason is implied by
+// the record) and its archive time, or returns nil for a shape the compact
+// form does not hold (JSON keeps it).
+func appendJournalBinArchived(b []byte, prev *journalArchivedVersionPayload) []byte {
+	if prev.ArchivedAt.Location() != time.UTC || prev.ArchivedAt.Year() < 0 || prev.ArchivedAt.Year() > 9999 {
 		return nil
 	}
 	oldDigest, err := decodeHexSHA256(prev.ManifestSHA256)
 	if err != nil {
 		return nil
 	}
-	b = appendJournalBinRoot(append(b, 1), prev.ManifestUUID, prev.VersionID, prev.ETag, prev.ContentType, prev.Size, oldDigest)
+	b = appendJournalBinRoot(b, prev.ManifestUUID, prev.VersionID, prev.ETag, prev.ContentType, prev.Size, oldDigest)
 	if b == nil {
 		return nil
 	}
 	b = binary.AppendVarint(b, prev.ArchivedAt.Unix())
 	return binary.AppendUvarint(b, uint64(prev.ArchivedAt.Nanosecond()))
+}
+
+// readJournalBinArchived is appendJournalBinArchived's reader: prev gets the
+// root and time (reason set by the caller), its digest is returned raw.
+func readJournalBinArchived(r *binaryManifestReader, in *strIntern, prev *journalArchivedVersionPayload) (sum [32]byte, err error) {
+	sum = readJournalBinRoot(r, in, &prev.ManifestUUID, &prev.VersionID, &prev.ETag, &prev.ContentType, &prev.Size)
+	encoded := r.uvarint(math.MaxUint64)
+	seconds := int64(encoded >> 1)
+	if encoded&1 != 0 {
+		seconds = ^seconds
+	}
+	nano := r.count(999999999)
+	if seconds < -62167219200 || seconds > 253402300799 {
+		return sum, errors.New("journalbin: invalid archive timestamp")
+	}
+	prev.ArchivedAt = time.Unix(seconds, int64(nano)).UTC()
+	return sum, nil
+}
+
+// encodeJournalBinDelete is the compact DELETE payload, or nil when the
+// deleted root has a shape only JSON holds.
+func encodeJournalBinDelete(p journalDeleteObjectPayloadV2) []byte {
+	if p.Bucket == "" || p.Key == "" || !utf8.ValidString(p.Bucket) || !utf8.ValidString(p.Key) ||
+		p.Archived.Reason != historyReasonDeleted {
+		return nil
+	}
+	b := appendManifestString([]byte(journalBinDelete), p.Bucket)
+	b = appendManifestString(b, p.Key)
+	return appendJournalBinArchived(b, &p.Archived)
+}
+
+// decodeJournalBinDeleteTo decodes a compact DELETE: bucket through in,
+// archived root into p.Archived (ManifestSHA256 left unset, the digest is
+// returned), and, with a non-nil ck, nsKey(bucket, key) with p.Key its suffix.
+func decodeJournalBinDeleteTo(b []byte, p *journalDeleteObjectPayloadV2, in *strIntern, ck *string) (sum [32]byte, err error) {
+	if len(b) > maxJournalPayload || !bytes.HasPrefix(b, []byte(journalBinDelete)) {
+		return sum, errors.New("journalbin: invalid DELETE payload")
+	}
+	r := binaryManifestReader{rest: b[len(journalBinDelete):]}
+	p.Bucket = in.get(r.textBytes())
+	journalBinKey(&r, p.Bucket, &p.Key, ck)
+	p.Archived = journalArchivedVersionPayload{Reason: historyReasonDeleted}
+	sum, err = readJournalBinArchived(&r, in, &p.Archived)
+	if err != nil {
+		return sum, err
+	}
+	if r.err != nil {
+		return sum, r.err
+	}
+	if p.Bucket == "" || p.Key == "" || len(r.rest) != 0 {
+		return sum, errors.New("journalbin: invalid DELETE keys or trailing payload")
+	}
+	return sum, nil
+}
+
+// decodeJournalBinDelete is decodeJournalBinDeleteTo with the archived digest
+// as hex, the shape of a JSON DELETE.
+func decodeJournalBinDelete(b []byte) (journalDeleteObjectPayloadV2, error) {
+	var p journalDeleteObjectPayloadV2
+	sum, err := decodeJournalBinDeleteTo(b, &p, nil, nil)
+	if err == nil {
+		p.Archived.ManifestSHA256 = hex.EncodeToString(sum[:])
+	}
+	return p, err
+}
+
+// journalBinKey reads a key; a non-nil ck receives nsKey(bucket, key) built
+// in one allocation, and *key is its suffix.
+func journalBinKey(r *binaryManifestReader, bucket string, key, ck *string) {
+	if ck == nil {
+		*key = r.text()
+		return
+	}
+	k := r.textBytes()
+	var sb strings.Builder
+	sb.Grow(len(bucket) + 1 + len(k))
+	sb.WriteString(bucket)
+	sb.WriteByte(0)
+	sb.Write(k)
+	*ck = sb.String()
+	*key = (*ck)[len(bucket)+1:]
 }
 
 func decodeJournalBinPut(b []byte, p *journalPutPayloadV2) ([32]byte, error) {
@@ -18455,33 +18553,14 @@ func decodeJournalBinPutTo(b []byte, p *journalPutPayloadV2, prev *journalArchiv
 	}
 	r := binaryManifestReader{rest: b[len(journalBinPut):]}
 	p.Bucket = in.get(r.textBytes())
-	if ck == nil {
-		p.Key = r.text()
-	} else {
-		key := r.textBytes()
-		var sb strings.Builder
-		sb.Grow(len(p.Bucket) + 1 + len(key))
-		sb.WriteString(p.Bucket)
-		sb.WriteByte(0)
-		sb.Write(key)
-		*ck = sb.String()
-		p.Key = (*ck)[len(p.Bucket)+1:]
-	}
+	journalBinKey(&r, p.Bucket, &p.Key, ck)
 	digest = readJournalBinRoot(&r, in, &p.ManifestUUID, &p.VersionID, &p.ETag, &p.ContentType, &p.Size)
 	switch r.count(1) {
 	case 1:
 		*prev = journalArchivedVersionPayload{Reason: historyReasonOverwritten}
-		*prevSum = readJournalBinRoot(&r, in, &prev.ManifestUUID, &prev.VersionID, &prev.ETag, &prev.ContentType, &prev.Size)
-		encoded := r.uvarint(math.MaxUint64)
-		seconds := int64(encoded >> 1)
-		if encoded&1 != 0 {
-			seconds = ^seconds
+		if *prevSum, err = readJournalBinArchived(&r, in, prev); err != nil {
+			return digest, false, err
 		}
-		nano := r.count(999999999)
-		if seconds < -62167219200 || seconds > 253402300799 {
-			return digest, false, errors.New("journalbin: invalid archive timestamp")
-		}
-		prev.ArchivedAt = time.Unix(seconds, int64(nano)).UTC()
 		hasPrev = true
 	}
 	if r.err != nil {
@@ -18498,7 +18577,14 @@ func newStoreJournalCompact() bool { return os.Getenv("ZEROS3_JOURNAL_COMPACT") 
 // compactEligible: a v1 journal that has written (the feature) or may write
 // (auto) compact PUT payloads.
 func (f storeFormat) compactEligible() bool {
-	return slices.Contains(f.Features, journalCompactFeature) || f.JournalCompact == journalSealAuto
+	return slices.Contains(f.Features, journalCompactFeature) || f.JournalCompact == journalSealAuto ||
+		f.JournalCompact == journalCompactDelete
+}
+
+// compactDeleteEligible: a v1 journal that has written (the feature) or may
+// write (a store created with the DF73 profile) compact DELETE payloads.
+func (f storeFormat) compactDeleteEligible() bool {
+	return slices.Contains(f.Features, journalCompactDeleteFeature) || f.JournalCompact == journalCompactDelete
 }
 
 // compactPutAllowed reports whether a compact PUT payload may appear in this
@@ -18521,6 +18607,20 @@ func (s *Store) marshalJournalPut(p journalPutPayloadV2, digest [32]byte) ([]byt
 		}
 	}
 	p.ManifestSHA256 = hex.EncodeToString(digest[:])
+	return json.Marshal(p)
+}
+
+// marshalJournalDelete is marshalJournalPut for a DELETE v2 payload.
+func (s *Store) marshalJournalDelete(p journalDeleteObjectPayloadV2) ([]byte, error) {
+	if s.writeCompactDelete {
+		if b := encodeJournalBinDelete(p); b != nil && len(b) <= maxJournalPayload {
+			// The fence is durable before the first compact DELETE frame is.
+			if err := s.ensureFeature(journalCompactDeleteFeature); err != nil {
+				return nil, err
+			}
+			return b, nil
+		}
+	}
 	return json.Marshal(p)
 }
 
@@ -18765,16 +18865,50 @@ func journalGroupFrames(body []byte, first uint64, count int, visit func(journal
 }
 
 func journalCheckGroup(b []byte, pos journalGroupPos, count int) (journalGroupPos, bool) {
+	next, ok := journalGroupSealed(b, pos, count)
+	if !ok || !journalGroupFrames(b[journalGroupBegin:len(b)-journalGroupFooter], pos.sequence+1, count, nil) {
+		return journalGroupPos{}, false
+	}
+	return next, true
+}
+
+// journalGroupSealed checks the footer: its counts and cursor continue pos,
+// and its digest binds every byte of the group, frames included.
+func journalGroupSealed(b []byte, pos journalGroupPos, count int) (journalGroupPos, bool) {
 	end := len(b)
 	f := b[end-journalGroupFooter:]
 	digest := sha256.Sum256(b[:end-32])
 	if string(f[:4]) != "J2FT" || binary.BigEndian.Uint32(f[4:]) != uint32(count) ||
 		binary.BigEndian.Uint64(f[8:]) != uint64(pos.end) || binary.BigEndian.Uint64(f[16:]) != pos.number+1 ||
-		binary.BigEndian.Uint64(f[24:]) != pos.sequence+uint64(count) || !bytes.Equal(f[32:], digest[:]) ||
-		!journalGroupFrames(b[journalGroupBegin:end-journalGroupFooter], pos.sequence+1, count, nil) {
+		binary.BigEndian.Uint64(f[24:]) != pos.sequence+uint64(count) || !bytes.Equal(f[32:], digest[:]) {
 		return journalGroupPos{}, false
 	}
 	return journalGroupPos{end: pos.end + int64(end), number: pos.number + 1, sequence: pos.sequence + uint64(count), digest: digest}, true
+}
+
+// journalGroupUnknownType finds a record type this build does not know in a
+// group whose footer seals it (F27 P4). A sealed group was written whole, so
+// it is not an interrupted final group: like an unknown type in an ungrouped
+// journal, it must stop the open rather than be cut off as a torn tail.
+func journalGroupUnknownType(b []byte, pos journalGroupPos, count int) (byte, bool) {
+	if _, ok := journalGroupSealed(b, pos, count); !ok {
+		return 0, false
+	}
+	body := b[journalGroupBegin : len(b)-journalGroupFooter]
+	for range count {
+		if len(body) < journalHeaderSize+4 {
+			return 0, false
+		}
+		if typ := body[6]; !journalKnownType(typ) {
+			return typ, true
+		}
+		end := int64(binary.BigEndian.Uint32(body[16:20])) + journalHeaderSize + 4
+		if end > int64(len(body)) {
+			return 0, false
+		}
+		body = body[end:]
+	}
+	return 0, false
 }
 
 // A verified checkpoint binds the complete preceding bytes. Its final
@@ -18876,6 +19010,13 @@ func scanJournalGroups(f io.ReaderAt, start, end int64, seq uint64, keep bool, a
 		}
 		next, ok := journalCheckGroup(group, pos, count)
 		if !ok {
+			if typ, unknown := journalGroupUnknownType(group, pos, count); unknown {
+				sc.ValidEnd, sc.LastSeq = pos.end, pos.sequence
+				sc.Damage = &journalDamage{Offset: pos.end, Size: end, Seq: pos.sequence + 1, Cause: journalCauseBadType,
+					Detail:     fmt.Sprintf("journal: sealed group beginning at %d holds unknown record type %d", pos.end, typ),
+					CorrectLen: -1, LaterValid: -1, Probe: "complete"}
+				return sc, pos, applyErr, nil
+			}
 			break
 		}
 		if apply != nil && applyErr == nil {
@@ -20448,7 +20589,9 @@ type storeFormat struct {
 	JournalSeal string `json:"journal_seal,omitempty"`
 	// JournalCompact "auto" (DF40): the store may write compact PUT
 	// payloads into v1 frames; the journalcompact feature fences the
-	// first one. Older builds ignore the marker.
+	// first one. Older builds ignore the marker. "delete" (DF73, new
+	// stores): compact DELETE payloads too, fenced by journalcompactdel;
+	// DF40-DF72 builds do not know the value and write JSON until a fence.
 	JournalCompact string `json:"journal_compact,omitempty"`
 	// ManifestBinary "auto" (DF40 Phase C): the store writes binary manifest
 	// records; the manifestbin feature fences the first one.
@@ -20528,6 +20671,7 @@ type Store struct {
 	writeMetadataPages    bool
 	writeBinaryJournal    bool
 	writeCompactJournal   bool // DF40: compact PUT payloads in v1 frames
+	writeCompactDelete    bool // DF73: compact DELETE payloads in v1 frames
 	writeMultipartPages   bool
 	writeMultipartAdopt   bool
 	writeSnapshotPages    bool
@@ -20846,6 +20990,7 @@ func openStoreWithFeatures(root string, ownSegments, useCheckpoint, maintain, lo
 	}
 	if s.journal != nil && s.journal.group == nil && ownSegments && s.formatSnapshot().compactEligible() {
 		s.writeCompactJournal = true
+		s.writeCompactDelete = s.formatSnapshot().compactDeleteEligible()
 	}
 	if f := s.formatSnapshot(); ownSegments {
 		// DF71: a store created writing ZMF4, or already fenced for it, writes ZMF4 binary manifests.
@@ -23841,10 +23986,14 @@ var nsHashBlock int64 = 16 << 20
 // state: the segment files themselves were hashed in full when the descriptor
 // was installed, so every stored byte is still checked, compressed.
 func journalBlockHashes(f io.ReaderAt, to int64, prior [][32]byte, priorTo int64) ([][32]byte, error) {
+	return journalBlockHashesN(f, to, nsHashBlock, prior, priorTo)
+}
+
+// journalBlockHashesN is journalBlockHashes for blocks of size block.
+func journalBlockHashesN(f io.ReaderAt, to, block int64, prior [][32]byte, priorTo int64) ([][32]byte, error) {
 	if to < 0 || (to > 0 && to < journalHeaderSize+4) {
 		return nil, errors.New("checkpoint: invalid journal offset")
 	}
-	block := nsHashBlock
 	out := make([][32]byte, (to+block-1)/block)
 	reuse := min(int(priorTo/block), len(prior), len(out))
 	copy(out, prior[:reuse])
@@ -25763,7 +25912,12 @@ func loadOrInitFormat(root, formatPath string) (storeFormat, error) {
 		format.JournalSeal = journalSealAuto
 	}
 	if newStoreJournalCompact() && !slices.Contains(format.Features, journalGroupFeature) {
-		format.JournalCompact = journalSealAuto
+		// DF73: new stores also write compact DELETEs; ZEROS3_JOURNAL_COMPACT=put
+		// keeps the DF40 profile (a store DF40-DF72 builds can open).
+		format.JournalCompact = journalCompactDelete
+		if os.Getenv("ZEROS3_JOURNAL_COMPACT") == "put" {
+			format.JournalCompact = journalSealAuto
+		}
 	}
 	switch os.Getenv("ZEROS3_MANIFEST_BINARY") {
 	case "off":
@@ -26349,18 +26503,29 @@ func (s *Store) applyRecord(rec journalRecord) error {
 		}
 		delete(s.uploads, p.UploadID)
 	case recordTypeDeleteObjectRootV2:
-		p, err := decodeDeleteV2JSON(rec.payload, s.replayIn)
-		if err != nil {
+		var p journalDeleteObjectPayloadV2
+		var sum [32]byte
+		var err error
+		var ck string
+		if bytes.HasPrefix(rec.payload, []byte(journalBinDelete)) {
+			if !s.compactDeleteAllowedNow() && !s.refreshSharedFormat() {
+				return fmt.Errorf("seq %d: compact DELETE lacks its required format marker", rec.seq)
+			}
+			if sum, err = decodeJournalBinDeleteTo(rec.payload, &p, s.replayIn, &ck); err != nil {
+				return fmt.Errorf("seq %d: %w", rec.seq, err)
+			}
+		} else if p, err = decodeDeleteV2JSON(rec.payload, s.replayIn); err != nil {
 			return fmt.Errorf("seq %d: %w", rec.seq, err)
 		}
 		_, ok := s.buckets[p.Bucket]
 		if !ok {
 			return fmt.Errorf("seq %d: delete-object-root-v2 for unknown bucket %q", rec.seq, p.Bucket)
 		}
-		ck := nsKey(p.Bucket, p.Key)
-		sum, err := decodeHexSHA256(p.Archived.ManifestSHA256)
-		if err != nil {
-			return fmt.Errorf("seq %d: %w", rec.seq, err)
+		if ck == "" {
+			ck = nsKey(p.Bucket, p.Key)
+			if sum, err = decodeHexSHA256(p.Archived.ManifestSHA256); err != nil {
+				return fmt.Errorf("seq %d: %w", rec.seq, err)
+			}
 		}
 		h, err := s.histPrepareCK(ck, &p.Archived, sum, nil, false)
 		if err != nil {
@@ -27107,7 +27272,7 @@ func (s *Store) runRootCommits(batch []*rootCommitReq) {
 				continue
 			}
 			if r.deleteRoot {
-				payload, err := json.Marshal(journalDeleteObjectPayloadV2{Bucket: r.bucket, Key: r.key, Archived: *prev})
+				payload, err := s.marshalJournalDelete(journalDeleteObjectPayloadV2{Bucket: r.bucket, Key: r.key, Archived: *prev})
 				if err != nil {
 					r.err = err
 					continue
@@ -37846,6 +38011,14 @@ func (s *Store) compactPutAllowedNow() bool {
 	s.formatMu.Lock()
 	defer s.formatMu.Unlock()
 	return s.format.compactPutAllowed()
+}
+
+// compactDeleteAllowedNow reports whether the journalcompactdel fence is
+// recorded: a compact DELETE frame without it is corruption, not data.
+func (s *Store) compactDeleteAllowedNow() bool {
+	s.formatMu.Lock()
+	defer s.formatMu.Unlock()
+	return slices.Contains(s.format.Features, journalCompactDeleteFeature)
 }
 
 func (s *Store) formatSnapshot() storeFormat {
@@ -60331,7 +60504,16 @@ func projectionChangedKeys(f io.ReaderAt, scope projectionScope, from, to projec
 				return add(p.Bucket, p.Key)
 			}
 			fallthrough
-		case recordTypePutObjectRoot, recordTypeDeleteObjectRoot, recordTypeDeleteObjectRootV2,
+		case recordTypeDeleteObjectRootV2:
+			if bytes.HasPrefix(rec.payload, []byte(journalBinDelete)) {
+				p, err := decodeJournalBinDelete(rec.payload)
+				if err != nil {
+					return err
+				}
+				return add(p.Bucket, p.Key)
+			}
+			fallthrough
+		case recordTypePutObjectRoot, recordTypeDeleteObjectRoot,
 			recordTypeCompleteMultipartUpload, recordTypeCompleteMultipartUploadV2:
 			var p struct{ Bucket, Key string }
 			if err := json.Unmarshal(rec.payload, &p); err != nil {
@@ -64450,13 +64632,22 @@ func inspectJournal(root string) (*journalReport, error) {
 }
 
 type journalCursor struct {
-	StoreID  string `json:"store_id"`
+	StoreID string `json:"store_id"`
+	// Format is "" for a J2 chain cursor and "j1" for a v1 journal (DF73).
+	Format   string `json:"format,omitempty"`
 	Epoch    string `json:"epoch_sha256"`
 	Offset   int64  `json:"offset"`
 	Group    uint64 `json:"group"`
 	Sequence uint64 `json:"sequence"`
-	Digest   string `json:"chain_sha256"`
+	// Block is a j1 cursor's prefix hash block size.
+	Block  int64  `json:"block,omitempty"`
+	Digest string `json:"chain_sha256"`
 }
+
+// journalCursorBlock is the prefix block of new j1 cursors: the checkpoint's
+// nsHashBlock, so the seal descriptor's and the checkpoint's verified block
+// hashes serve it.
+var journalCursorBlock int64 = 16 << 20
 
 // readJournalCursor checks a previous cursor against the actual chain. An
 // offset alone is insufficient: a journal with a lost or substituted group
@@ -64472,7 +64663,7 @@ func readJournalCursor(root string, previous *journalCursor) (journalCursor, err
 	}
 	defer s.Close()
 	if s.journal.group == nil {
-		return out, errors.New("journal cursor requires the grouped J2 format")
+		return readJournalCursorJ1(s, previous)
 	}
 	id, epoch, err := journalGroupHeader(s.journal.f)
 	if err != nil {
@@ -64499,9 +64690,126 @@ func readJournalCursor(root string, previous *journalCursor) (journalCursor, err
 	return out, nil
 }
 
+// j1 cursors (DF73). A v1 journal has no chain, so its cursor names the
+// prefix by content: Digest is the SHA-256 of "ZJC1", the offset, the block
+// size and the SHA-256 of each block of [0, Offset) (the last one partial),
+// and Epoch is the SHA-256 of the first frame. Equal digests mean equal
+// prefixes, exactly as for the J2 chain, and nothing is written per append:
+// the proof is computed when a cursor is asked for. Whole blocks come from
+// hashes this open has already verified (the seal descriptor, the adopted
+// namespace checkpoint) or are hashed in parallel; a previous cursor costs
+// its final partial block and a frame scan from the nearest verified
+// boundary (sealed end, checkpoint) to its offset, which must be the end of
+// a valid frame with its sequence.
+func readJournalCursorJ1(s *Store, previous *journalCursor) (journalCursor, error) {
+	var out journalCursor
+	end, seq := s.journalEnd()
+	log := s.journal.log
+	if log == nil || end == 0 {
+		return out, errors.New("journal cursor: the journal holds no frame")
+	}
+	epoch, err := journalFirstFrameDigest(log)
+	if err != nil {
+		return out, err
+	}
+	// Verified boundaries and block hashes this open already holds.
+	type boundary struct {
+		off int64
+		seq uint64
+	}
+	known := []boundary{{0, 0}}
+	var prior [][32]byte
+	var priorTo int64
+	if st := log.st.Load(); st != nil {
+		known = append(known, boundary{st.desc.End, st.desc.LastSeq})
+	}
+	s.mu.Lock()
+	if g := s.ns.gen; g != nil && g.meta.Published && g.meta.Offset <= end {
+		known = append(known, boundary{g.meta.Offset, g.meta.Sequence})
+		if nsHashBlock == journalCursorBlock {
+			prior, priorTo = g.meta.Blocks, g.meta.Offset
+		}
+	}
+	s.mu.Unlock()
+	blocks, err := journalBlockHashesN(log, end, journalCursorBlock, prior, priorTo)
+	if err != nil {
+		return out, err
+	}
+	out = journalCursor{StoreID: s.formatSnapshot().StoreID, Format: "j1", Epoch: hex.EncodeToString(epoch[:]), Offset: end,
+		Sequence: seq, Block: journalCursorBlock, Digest: journalCursorDigest(end, journalCursorBlock, blocks)}
+	if previous == nil || *previous == out {
+		return out, nil
+	}
+	if previous.Format != "j1" {
+		return out, errors.New("previous journal cursor is for the grouped J2 format")
+	}
+	if previous.StoreID != out.StoreID || previous.Epoch != out.Epoch || previous.Offset <= 0 ||
+		previous.Offset > end || previous.Sequence > seq || previous.Group != 0 {
+		return out, errors.New("previous journal cursor belongs to another lineage or is ahead of this journal")
+	}
+	if previous.Block <= 0 || previous.Block > 1<<30 {
+		return out, errors.New("previous journal cursor has an invalid block size")
+	}
+	from := boundary{0, 0}
+	for _, b := range known {
+		if b.off <= previous.Offset && b.off > from.off {
+			from = b
+		}
+	}
+	scan, appErr, err := scanJournalRange(log, from.off, previous.Offset, from.seq, false, nil)
+	if err != nil || appErr != nil {
+		return out, cmp.Or(err, appErr)
+	}
+	if scan.Damage != nil || scan.ValidEnd != previous.Offset || scan.LastSeq != previous.Sequence {
+		return out, errors.New("previous journal cursor does not identify a verified frame boundary")
+	}
+	var reuse [][32]byte
+	if previous.Block == journalCursorBlock {
+		reuse = blocks
+	}
+	pblocks, err := journalBlockHashesN(log, previous.Offset, previous.Block, reuse, previous.Offset/previous.Block*previous.Block)
+	if err != nil {
+		return out, err
+	}
+	if journalCursorDigest(previous.Offset, previous.Block, pblocks) != previous.Digest {
+		return out, errors.New("previous journal cursor does not identify a verified frame boundary")
+	}
+	return out, nil
+}
+
+func journalCursorDigest(offset, block int64, blocks [][32]byte) string {
+	h := sha256.New()
+	var hdr [20]byte
+	copy(hdr[:], "ZJC1")
+	binary.BigEndian.PutUint64(hdr[4:], uint64(offset))
+	binary.BigEndian.PutUint64(hdr[12:], uint64(block))
+	h.Write(hdr[:])
+	for _, b := range blocks {
+		h.Write(b[:])
+	}
+	return hex.EncodeToString(h.Sum(nil))
+}
+
+// journalFirstFrameDigest is the SHA-256 of the journal's first frame.
+func journalFirstFrameDigest(f io.ReaderAt) ([32]byte, error) {
+	var h [journalHeaderSize]byte
+	if _, err := f.ReadAt(h[:], 0); err != nil {
+		return [32]byte{}, err
+	}
+	n := int64(binary.BigEndian.Uint32(h[16:20]))
+	if string(h[:4]) != journalMagic || n > maxJournalPayload {
+		return [32]byte{}, errors.New("journal cursor: invalid first frame")
+	}
+	b := make([]byte, journalHeaderSize+n+4)
+	if _, err := f.ReadAt(b, 0); err != nil {
+		return [32]byte{}, err
+	}
+	return sha256.Sum256(b), nil
+}
+
 func runJournalCursor(args []string) {
 	fs := flag.NewFlagSet("journal cursor", flag.ExitOnError)
-	root := fs.String("store", "./zeros3-data", "path to a J2 store")
+	root := fs.String("store", "./zeros3-data", "path to a store (v1 or J2 journal)")
 	from := fs.String("from", "", "optional JSON cursor previously saved from this store")
 	fs.Parse(args)
 	var previous *journalCursor
@@ -94864,7 +95172,7 @@ func (s *Store) authLowerFloor() (int, error) {
 	keep := slices.DeleteFunc(slices.Clone(f.Features), func(x string) bool {
 		return x != packBlockedFeature && x != packPresetFeature && x != packNativeFeature && x != nativeDictFeature && x != packHeaderV2Feature && x != segHeaderV2Feature &&
 			x != journalCompactFeature && x != journalSealFeature && x != journalGroupFeature && x != journalBinFeature &&
-			x != manifestBinFeature && x != manifestCompactFeature // manifest records stay too (DF71)
+			x != journalCompactDeleteFeature && x != manifestBinFeature && x != manifestCompactFeature // manifest records stay too (DF71)
 	})
 	f.StoreFormatVersion, f.RequiredLevel, f.Features = max(f.RequiredLevel, storeFormatVersion), 0, keep
 	data, err := json.MarshalIndent(f, "", "  ")
@@ -123665,7 +123973,7 @@ func pieceTotal(ps []authPiece) (n int64) {
 // unknownFeature names a recorded store feature this build does not know ("" when it knows all of them).
 func (f storeFormat) unknownFeature() string {
 	for _, x := range f.Features {
-		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != txnPubFeature {
+		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalCompactDeleteFeature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != txnPubFeature {
 			return x
 		}
 	}
@@ -123790,10 +124098,10 @@ func (s *Store) clearNativeJournalMarkers() error {
 	s.formatMu.Lock()
 	defer s.formatMu.Unlock()
 	if slices.Contains(s.format.Features, journalCompactFeature) || slices.Contains(s.format.Features, journalSealFeature) ||
-		slices.Contains(s.format.Features, manifestBinFeature) || slices.Contains(s.format.Features, manifestCompactFeature) {
+		slices.Contains(s.format.Features, journalCompactDeleteFeature) || slices.Contains(s.format.Features, manifestBinFeature) || slices.Contains(s.format.Features, manifestCompactFeature) {
 		return errors.New("store: DF40 record forms are already in use")
 	}
-	s.writeCompactJournal, s.writeBinaryManifests, s.writeCompactManifests = false, false, false
+	s.writeCompactJournal, s.writeCompactDelete, s.writeBinaryManifests, s.writeCompactManifests = false, false, false, false
 	// A store without packs or segments may still drop the pack format 2 fences
 	// (DF52, DF61): the legacy copy writes only format 1 packs from here on.
 	dropPackV2 := slices.Contains(s.format.Features, packHeaderV2Feature) && len(s.packSnap().packs) == 0
