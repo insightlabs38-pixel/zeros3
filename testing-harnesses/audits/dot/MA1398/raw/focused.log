@@ -1,0 +1,32 @@
+=== RUN   TestMA1398StageFDReuse
+=== RUN   TestMA1398StageFDReuse/many=false
+    ma1398_stage_fds_test.go:88: MA1398 many=false mode=0 pair=0 opens=9365 ns=524125317 alloc=82510688 copied=6400
+    ma1398_stage_fds_test.go:88: MA1398 many=false mode=1 pair=0 opens=3171 ns=528796281 alloc=79200432 copied=6400
+    ma1398_stage_fds_test.go:88: MA1398 many=false mode=1 pair=1 opens=3171 ns=498953590 alloc=79196816 copied=6400
+    ma1398_stage_fds_test.go:88: MA1398 many=false mode=0 pair=1 opens=9365 ns=553895323 alloc=80762472 copied=6400
+    ma1398_stage_fds_test.go:88: MA1398 many=false mode=0 pair=2 opens=9367 ns=878444369 alloc=81532808 copied=6400
+    ma1398_stage_fds_test.go:88: MA1398 many=false mode=1 pair=2 opens=3170 ns=529659481 alloc=78946312 copied=6400
+    ma1398_stage_fds_test.go:88: MA1398 many=false mode=1 pair=3 opens=3170 ns=582985588 alloc=79086400 copied=6400
+    ma1398_stage_fds_test.go:88: MA1398 many=false mode=0 pair=3 opens=9365 ns=878798592 alloc=80456792 copied=6400
+    ma1398_stage_fds_test.go:88: MA1398 many=false mode=0 pair=4 opens=9366 ns=525244607 alloc=81793192 copied=6400
+    ma1398_stage_fds_test.go:88: MA1398 many=false mode=1 pair=4 opens=3170 ns=526126250 alloc=79954312 copied=6400
+    ma1398_stage_fds_test.go:88: MA1398 many=false mode=1 pair=5 opens=3169 ns=892620530 alloc=78967536 copied=6400
+    ma1398_stage_fds_test.go:88: MA1398 many=false mode=0 pair=5 opens=9365 ns=600200562 alloc=81586320 copied=6400
+=== RUN   TestMA1398StageFDReuse/many=true
+    ma1398_stage_fds_test.go:88: MA1398 many=true mode=0 pair=0 opens=9553 ns=551307547 alloc=85622048 copied=6400
+    ma1398_stage_fds_test.go:88: MA1398 many=true mode=1 pair=0 opens=3402 ns=816559031 alloc=81974688 copied=6400
+    ma1398_stage_fds_test.go:88: MA1398 many=true mode=1 pair=1 opens=3420 ns=587656981 alloc=82689040 copied=6400
+    ma1398_stage_fds_test.go:88: MA1398 many=true mode=0 pair=1 opens=9558 ns=597930854 alloc=85846368 copied=6400
+    ma1398_stage_fds_test.go:88: MA1398 many=true mode=0 pair=2 opens=9559 ns=696112629 alloc=84747040 copied=6400
+    ma1398_stage_fds_test.go:88: MA1398 many=true mode=1 pair=2 opens=3418 ns=592234688 alloc=83292896 copied=6400
+    ma1398_stage_fds_test.go:88: MA1398 many=true mode=1 pair=3 opens=3417 ns=542329952 alloc=81990056 copied=6400
+    ma1398_stage_fds_test.go:88: MA1398 many=true mode=0 pair=3 opens=9557 ns=563184621 alloc=84684736 copied=6400
+    ma1398_stage_fds_test.go:88: MA1398 many=true mode=0 pair=4 opens=9545 ns=810627300 alloc=84891080 copied=6400
+    ma1398_stage_fds_test.go:88: MA1398 many=true mode=1 pair=4 opens=3416 ns=587685909 alloc=82744328 copied=6400
+    ma1398_stage_fds_test.go:88: MA1398 many=true mode=1 pair=5 opens=3419 ns=540277719 alloc=83648784 copied=6400
+    ma1398_stage_fds_test.go:88: MA1398 many=true mode=0 pair=5 opens=9556 ns=700965375 alloc=84141496 copied=6400
+--- PASS: TestMA1398StageFDReuse (17.31s)
+    --- PASS: TestMA1398StageFDReuse/many=false (8.89s)
+    --- PASS: TestMA1398StageFDReuse/many=true (8.42s)
+PASS
+ok  	zeros3	17.321s
