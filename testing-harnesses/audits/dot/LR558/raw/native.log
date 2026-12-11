@@ -1,0 +1,63 @@
+=== RUN   TestLR558FamilyConsolidationThresholds
+=== RUN   TestLR558FamilyConsolidationThresholds/none
+    lr558_test.go:89: LR558 row layout=none tick=0 rev=0 peak=8122368 post=8122368 packs=4 reclaimed=0 actual_pack_writes=0 cumulative_pack_writes=0 signed=62 consolidated=0
+    lr558_test.go:89: LR558 row layout=none tick=1 rev=1 peak=9777152 post=9777152 packs=5 reclaimed=0 actual_pack_writes=0 cumulative_pack_writes=0 signed=62 consolidated=0
+    lr558_test.go:89: LR558 row layout=none tick=2 rev=2 peak=13545472 post=11894784 packs=7 reclaimed=1650688 actual_pack_writes=142342 cumulative_pack_writes=142342 signed=62 consolidated=0
+    lr558_test.go:89: LR558 row layout=none tick=3 rev=1 peak=11907072 post=11898880 packs=8 reclaimed=8192 actual_pack_writes=3462 cumulative_pack_writes=145804 signed=62 consolidated=0
+    lr558_test.go:89: LR558 row layout=none tick=4 rev=0 peak=13549568 post=11894784 packs=8 reclaimed=1654784 actual_pack_writes=0 cumulative_pack_writes=145804 signed=62 consolidated=0
+    lr558_test.go:89: LR558 row layout=none tick=5 rev=2 peak=15663104 post=11894784 packs=7 reclaimed=3768320 actual_pack_writes=0 cumulative_pack_writes=145804 signed=62 consolidated=0
+    lr558_test.go:89: LR558 row layout=none tick=6 rev=0 peak=11907072 post=11898880 packs=8 reclaimed=8192 actual_pack_writes=3542 cumulative_pack_writes=149346 signed=62 consolidated=0
+    lr558_test.go:89: LR558 row layout=none tick=7 rev=1 peak=13553664 post=11898880 packs=8 reclaimed=1654784 actual_pack_writes=0 cumulative_pack_writes=149346 signed=62 consolidated=0
+    lr558_test.go:89: LR558 row layout=none tick=8 rev=2 peak=15667200 post=11898880 packs=7 reclaimed=3768320 actual_pack_writes=0 cumulative_pack_writes=149346 signed=62 consolidated=0
+    lr558_test.go:89: LR558 row layout=none tick=9 rev=1 peak=11911168 post=11902976 packs=8 reclaimed=8192 actual_pack_writes=3462 cumulative_pack_writes=152808 signed=62 consolidated=0
+    lr558_test.go:89: LR558 row layout=none tick=10 rev=0 peak=13553664 post=11898880 packs=8 reclaimed=1654784 actual_pack_writes=0 cumulative_pack_writes=152808 signed=62 consolidated=0
+    lr558_test.go:89: LR558 row layout=none tick=11 rev=2 peak=15667200 post=11894784 packs=7 reclaimed=3772416 actual_pack_writes=0 cumulative_pack_writes=152808 signed=62 consolidated=0
+    lr558_test.go:89: LR558 row layout=none tick=12 rev=0 peak=11907072 post=11898880 packs=8 reclaimed=8192 actual_pack_writes=3542 cumulative_pack_writes=156350 signed=62 consolidated=0
+    lr558_test.go:89: LR558 row layout=none tick=13 rev=1 peak=13553664 post=11898880 packs=8 reclaimed=1654784 actual_pack_writes=0 cumulative_pack_writes=156350 signed=62 consolidated=0
+    lr558_test.go:89: LR558 row layout=none tick=14 rev=2 peak=15667200 post=11898880 packs=7 reclaimed=3768320 actual_pack_writes=0 cumulative_pack_writes=156350 signed=62 consolidated=0
+    lr558_test.go:89: LR558 row layout=none tick=15 rev=1 peak=11911168 post=11902976 packs=8 reclaimed=8192 actual_pack_writes=3462 cumulative_pack_writes=159812 signed=62 consolidated=0
+    lr558_test.go:89: LR558 row layout=none tick=16 rev=0 peak=13553664 post=11898880 packs=8 reclaimed=1654784 actual_pack_writes=0 cumulative_pack_writes=159812 signed=62 consolidated=0
+    lr558_test.go:89: LR558 row layout=none tick=17 rev=2 peak=15667200 post=11894784 packs=7 reclaimed=3772416 actual_pack_writes=0 cumulative_pack_writes=159812 signed=62 consolidated=0
+=== RUN   TestLR558FamilyConsolidationThresholds/512k
+    lr558_test.go:89: LR558 row layout=512k tick=0 rev=0 peak=8122368 post=8122368 packs=4 reclaimed=0 actual_pack_writes=0 cumulative_pack_writes=0 signed=62 consolidated=0
+    lr558_test.go:89: LR558 row layout=512k tick=1 rev=1 peak=9777152 post=9777152 packs=5 reclaimed=0 actual_pack_writes=0 cumulative_pack_writes=0 signed=62 consolidated=0
+    lr558_test.go:89: LR558 row layout=512k tick=2 rev=2 peak=13545472 post=11894784 packs=7 reclaimed=1650688 actual_pack_writes=142342 cumulative_pack_writes=142342 signed=62 consolidated=0
+    lr558_test.go:89: LR558 row layout=512k tick=3 rev=1 peak=11907072 post=11898880 packs=8 reclaimed=8192 actual_pack_writes=3462 cumulative_pack_writes=145804 signed=62 consolidated=0
+    lr558_test.go:89: LR558 row layout=512k tick=4 rev=0 peak=13549568 post=11894784 packs=8 reclaimed=1654784 actual_pack_writes=0 cumulative_pack_writes=145804 signed=62 consolidated=0
+    lr558_test.go:89: LR558 row layout=512k tick=5 rev=2 peak=15663104 post=11894784 packs=7 reclaimed=3768320 actual_pack_writes=0 cumulative_pack_writes=145804 signed=62 consolidated=0
+    lr558_test.go:89: LR558 row layout=512k tick=6 rev=0 peak=11907072 post=11898880 packs=8 reclaimed=8192 actual_pack_writes=3542 cumulative_pack_writes=149346 signed=62 consolidated=0
+    lr558_test.go:89: LR558 row layout=512k tick=7 rev=1 peak=13553664 post=11898880 packs=8 reclaimed=1654784 actual_pack_writes=0 cumulative_pack_writes=149346 signed=62 consolidated=0
+    lr558_test.go:89: LR558 row layout=512k tick=8 rev=2 peak=15667200 post=11898880 packs=7 reclaimed=3768320 actual_pack_writes=0 cumulative_pack_writes=149346 signed=62 consolidated=0
+    lr558_test.go:89: LR558 row layout=512k tick=9 rev=1 peak=11911168 post=11902976 packs=8 reclaimed=8192 actual_pack_writes=3462 cumulative_pack_writes=152808 signed=62 consolidated=0
+    lr558_test.go:89: LR558 row layout=512k tick=10 rev=0 peak=13553664 post=11898880 packs=8 reclaimed=1654784 actual_pack_writes=0 cumulative_pack_writes=152808 signed=62 consolidated=0
+    lr558_test.go:89: LR558 row layout=512k tick=11 rev=2 peak=15667200 post=11894784 packs=7 reclaimed=3772416 actual_pack_writes=0 cumulative_pack_writes=152808 signed=62 consolidated=0
+    lr558_test.go:89: LR558 row layout=512k tick=12 rev=0 peak=11907072 post=11898880 packs=8 reclaimed=8192 actual_pack_writes=3542 cumulative_pack_writes=156350 signed=62 consolidated=0
+    lr558_test.go:89: LR558 row layout=512k tick=13 rev=1 peak=13553664 post=11898880 packs=8 reclaimed=1654784 actual_pack_writes=0 cumulative_pack_writes=156350 signed=62 consolidated=0
+    lr558_test.go:89: LR558 row layout=512k tick=14 rev=2 peak=15667200 post=11898880 packs=7 reclaimed=3768320 actual_pack_writes=0 cumulative_pack_writes=156350 signed=62 consolidated=0
+    lr558_test.go:89: LR558 row layout=512k tick=15 rev=1 peak=11911168 post=11902976 packs=8 reclaimed=8192 actual_pack_writes=3462 cumulative_pack_writes=159812 signed=62 consolidated=0
+    lr558_test.go:89: LR558 row layout=512k tick=16 rev=0 peak=13553664 post=11898880 packs=8 reclaimed=1654784 actual_pack_writes=0 cumulative_pack_writes=159812 signed=62 consolidated=0
+    lr558_test.go:89: LR558 row layout=512k tick=17 rev=2 peak=15667200 post=11894784 packs=7 reclaimed=3772416 actual_pack_writes=0 cumulative_pack_writes=159812 signed=62 consolidated=0
+=== RUN   TestLR558FamilyConsolidationThresholds/2m
+    lr558_test.go:89: LR558 row layout=2m tick=0 rev=0 peak=8122368 post=8122368 packs=4 reclaimed=0 actual_pack_writes=0 cumulative_pack_writes=0 signed=62 consolidated=0
+    lr558_test.go:89: LR558 row layout=2m tick=1 rev=1 peak=9777152 post=9777152 packs=5 reclaimed=0 actual_pack_writes=0 cumulative_pack_writes=0 signed=62 consolidated=0
+    lr558_test.go:89: LR558 row layout=2m tick=2 rev=2 peak=13545472 post=11882496 packs=5 reclaimed=1662976 actual_pack_writes=3437428 cumulative_pack_writes=3437428 signed=62 consolidated=2
+    lr558_test.go:89: LR558 row layout=2m tick=3 rev=1 peak=11894784 post=11886592 packs=6 reclaimed=8192 actual_pack_writes=3462 cumulative_pack_writes=3440890 signed=62 consolidated=0
+    lr558_test.go:89: LR558 row layout=2m tick=4 rev=0 peak=13537280 post=11886592 packs=7 reclaimed=1650688 actual_pack_writes=1785911 cumulative_pack_writes=5226801 signed=62 consolidated=0
+    lr558_test.go:89: LR558 row layout=2m tick=5 rev=2 peak=15654912 post=11882496 packs=5 reclaimed=3772416 actual_pack_writes=3434764 cumulative_pack_writes=8661565 signed=62 consolidated=2
+    lr558_test.go:89: LR558 row layout=2m tick=6 rev=0 peak=11894784 post=11886592 packs=6 reclaimed=8192 actual_pack_writes=3542 cumulative_pack_writes=8665107 signed=62 consolidated=0
+    lr558_test.go:89: LR558 row layout=2m tick=7 rev=1 peak=13541376 post=11890688 packs=7 reclaimed=1650688 actual_pack_writes=1783167 cumulative_pack_writes=10448274 signed=62 consolidated=0
+    lr558_test.go:89: LR558 row layout=2m tick=8 rev=2 peak=15659008 post=11886592 packs=5 reclaimed=3772416 actual_pack_writes=3437428 cumulative_pack_writes=13885702 signed=62 consolidated=2
+    lr558_test.go:89: LR558 row layout=2m tick=9 rev=1 peak=11898880 post=11890688 packs=6 reclaimed=8192 actual_pack_writes=3462 cumulative_pack_writes=13889164 signed=62 consolidated=0
+    lr558_test.go:89: LR558 row layout=2m tick=10 rev=0 peak=13541376 post=11890688 packs=7 reclaimed=1650688 actual_pack_writes=1785911 cumulative_pack_writes=15675075 signed=62 consolidated=0
+    lr558_test.go:89: LR558 row layout=2m tick=11 rev=2 peak=15659008 post=11882496 packs=5 reclaimed=3776512 actual_pack_writes=3434764 cumulative_pack_writes=19109839 signed=62 consolidated=2
+    lr558_test.go:89: LR558 row layout=2m tick=12 rev=0 peak=11894784 post=11886592 packs=6 reclaimed=8192 actual_pack_writes=3542 cumulative_pack_writes=19113381 signed=62 consolidated=0
+    lr558_test.go:89: LR558 row layout=2m tick=13 rev=1 peak=13541376 post=11890688 packs=7 reclaimed=1650688 actual_pack_writes=1783167 cumulative_pack_writes=20896548 signed=62 consolidated=0
+    lr558_test.go:89: LR558 row layout=2m tick=14 rev=2 peak=15659008 post=11886592 packs=5 reclaimed=3772416 actual_pack_writes=3437428 cumulative_pack_writes=24333976 signed=62 consolidated=2
+    lr558_test.go:89: LR558 row layout=2m tick=15 rev=1 peak=11898880 post=11890688 packs=6 reclaimed=8192 actual_pack_writes=3462 cumulative_pack_writes=24337438 signed=62 consolidated=0
+    lr558_test.go:89: LR558 row layout=2m tick=16 rev=0 peak=13541376 post=11890688 packs=7 reclaimed=1650688 actual_pack_writes=1785911 cumulative_pack_writes=26123349 signed=62 consolidated=0
+    lr558_test.go:89: LR558 row layout=2m tick=17 rev=2 peak=15659008 post=11882496 packs=5 reclaimed=3776512 actual_pack_writes=3434764 cumulative_pack_writes=29558113 signed=62 consolidated=2
+--- PASS: TestLR558FamilyConsolidationThresholds (3.03s)
+    --- PASS: TestLR558FamilyConsolidationThresholds/none (1.06s)
+    --- PASS: TestLR558FamilyConsolidationThresholds/512k (0.76s)
+    --- PASS: TestLR558FamilyConsolidationThresholds/2m (1.19s)
+PASS
