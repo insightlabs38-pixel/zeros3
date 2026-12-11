@@ -1,0 +1,14 @@
+=== RUN   TestLR464RealRetentionGeometry
+=== RUN   TestLR464RealRetentionGeometry/curl
+    lr464_trace_linux_test.go:233: raw pack row 0 extent differs from budget model
+=== RUN   TestLR464RealRetentionGeometry/nginx
+    lr464_trace_linux_test.go:233: raw pack row 0 extent differs from budget model
+=== RUN   TestLR464RealRetentionGeometry/jq
+    lr464_trace_linux_test.go:233: raw pack row 0 extent differs from budget model
+--- FAIL: TestLR464RealRetentionGeometry (0.96s)
+    --- FAIL: TestLR464RealRetentionGeometry/curl (0.67s)
+    --- FAIL: TestLR464RealRetentionGeometry/nginx (0.19s)
+    --- FAIL: TestLR464RealRetentionGeometry/jq (0.11s)
+FAIL
+exit status 1
+FAIL	zeros3	0.973s

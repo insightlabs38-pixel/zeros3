@@ -1,0 +1,49 @@
+=== RUN   TestLR464RealRetentionGeometry
+=== RUN   TestLR464RealRetentionGeometry/curl
+    lr464_trace_linux_test.go:294: LR464F family=curl files=456 updates=1120 chunks=1233 record=68
+    lr464_trace_linux_test.go:134: LR464 order=arrival stage=0 packs=58 ingest=27561735 dead=0 payload4=0 payload16=0 eligible=0 reclaim=0 carry=0 reclaim8=0 carry8=0
+    lr464_trace_linux_test.go:134: LR464 order=birth stage=0 packs=59 ingest=27561815 dead=0 payload4=0 payload16=0 eligible=0 reclaim=0 carry=0 reclaim8=0 carry8=0
+    lr464_trace_linux_test.go:134: LR464 order=oracle stage=0 packs=59 ingest=27561815 dead=0 payload4=0 payload16=0 eligible=0 reclaim=0 carry=0 reclaim8=0 carry8=0
+    lr464_trace_linux_test.go:134: LR464 order=arrival stage=1 packs=58 ingest=27561735 dead=0 payload4=0 payload16=0 eligible=0 reclaim=0 carry=0 reclaim8=0 carry8=0
+    lr464_trace_linux_test.go:134: LR464 order=birth stage=1 packs=59 ingest=27561815 dead=0 payload4=0 payload16=0 eligible=0 reclaim=0 carry=0 reclaim8=0 carry8=0
+    lr464_trace_linux_test.go:134: LR464 order=oracle stage=1 packs=59 ingest=27561815 dead=0 payload4=0 payload16=0 eligible=0 reclaim=0 carry=0 reclaim8=0 carry8=0
+    lr464_trace_linux_test.go:134: LR464 order=arrival stage=2 packs=58 ingest=27561735 dead=5756117 payload4=5111808 payload16=3538944 eligible=13 reclaim=5538085 carry=856034 reclaim8=3612673 carry8=362260
+    lr464_trace_linux_test.go:134: LR464 order=birth stage=2 packs=59 ingest=27561815 dead=5756117 payload4=5111808 payload16=3538944 eligible=14 reclaim=5766601 carry=928396 reclaim8=3612673 carry8=362260
+    lr464_trace_linux_test.go:134: LR464 order=oracle stage=2 packs=59 ingest=27561815 dead=5756117 payload4=5107712 payload16=3506176 eligible=13 reclaim=5767561 carry=0 reclaim8=4022091 carry8=0
+    lr464_trace_linux_test.go:134: LR464 order=arrival stage=3 packs=58 ingest=27561735 dead=12453094 payload4=10805248 payload16=7307264 eligible=29 reclaim=12252086 carry=1671333 reclaim8=3868166 carry8=195062
+    lr464_trace_linux_test.go:134: LR464 order=birth stage=3 packs=59 ingest=27561815 dead=12453094 payload4=10805248 payload16=7307264 eligible=31 reclaim=12480602 carry=1759175 reclaim8=3868166 carry8=195062
+    lr464_trace_linux_test.go:134: LR464 order=oracle stage=3 packs=59 ingest=27561815 dead=12453094 payload4=10788864 payload16=7225344 eligible=27 reclaim=12482522 carry=0 reclaim8=4143154 carry8=0
+=== RUN   TestLR464RealRetentionGeometry/nginx
+    lr464_trace_linux_test.go:294: LR464F family=nginx files=406 updates=432 chunks=440 record=68
+    lr464_trace_linux_test.go:134: LR464 order=arrival stage=0 packs=15 ingest=7266442 dead=0 payload4=0 payload16=0 eligible=0 reclaim=0 carry=0 reclaim8=0 carry8=0
+    lr464_trace_linux_test.go:134: LR464 order=birth stage=0 packs=17 ingest=7266602 dead=0 payload4=0 payload16=0 eligible=0 reclaim=0 carry=0 reclaim8=0 carry8=0
+    lr464_trace_linux_test.go:134: LR464 order=oracle stage=0 packs=17 ingest=7266602 dead=0 payload4=0 payload16=0 eligible=0 reclaim=0 carry=0 reclaim8=0 carry8=0
+    lr464_trace_linux_test.go:134: LR464 order=arrival stage=1 packs=15 ingest=7266442 dead=0 payload4=0 payload16=0 eligible=0 reclaim=0 carry=0 reclaim8=0 carry8=0
+    lr464_trace_linux_test.go:134: LR464 order=birth stage=1 packs=17 ingest=7266602 dead=0 payload4=0 payload16=0 eligible=0 reclaim=0 carry=0 reclaim8=0 carry8=0
+    lr464_trace_linux_test.go:134: LR464 order=oracle stage=1 packs=17 ingest=7266602 dead=0 payload4=0 payload16=0 eligible=0 reclaim=0 carry=0 reclaim8=0 carry8=0
+    lr464_trace_linux_test.go:134: LR464 order=arrival stage=2 packs=15 ingest=7266442 dead=476 payload4=0 payload16=0 eligible=0 reclaim=0 carry=0 reclaim8=0 carry8=0
+    lr464_trace_linux_test.go:134: LR464 order=birth stage=2 packs=17 ingest=7266602 dead=476 payload4=0 payload16=0 eligible=0 reclaim=0 carry=0 reclaim8=0 carry8=0
+    lr464_trace_linux_test.go:134: LR464 order=oracle stage=2 packs=17 ingest=7266602 dead=476 payload4=0 payload16=0 eligible=1 reclaim=624 carry=0 reclaim8=624 carry8=0
+    lr464_trace_linux_test.go:134: LR464 order=arrival stage=3 packs=15 ingest=7266442 dead=206450 payload4=192512 payload16=163840 eligible=0 reclaim=0 carry=0 reclaim8=0 carry8=0
+    lr464_trace_linux_test.go:134: LR464 order=birth stage=3 packs=17 ingest=7266602 dead=206450 payload4=192512 payload16=163840 eligible=0 reclaim=0 carry=0 reclaim8=0 carry8=0
+    lr464_trace_linux_test.go:134: LR464 order=oracle stage=3 packs=17 ingest=7266602 dead=206450 payload4=192512 payload16=147456 eligible=2 reclaim=206950 carry=0 reclaim8=206950 carry8=0
+=== RUN   TestLR464RealRetentionGeometry/jq
+    lr464_trace_linux_test.go:294: LR464F family=jq files=45 updates=98 chunks=110 record=68
+    lr464_trace_linux_test.go:134: LR464 order=arrival stage=0 packs=5 ingest=2144880 dead=0 payload4=0 payload16=0 eligible=0 reclaim=0 carry=0 reclaim8=0 carry8=0
+    lr464_trace_linux_test.go:134: LR464 order=birth stage=0 packs=7 ingest=2145040 dead=0 payload4=0 payload16=0 eligible=0 reclaim=0 carry=0 reclaim8=0 carry8=0
+    lr464_trace_linux_test.go:134: LR464 order=oracle stage=0 packs=6 ingest=2144960 dead=0 payload4=0 payload16=0 eligible=0 reclaim=0 carry=0 reclaim8=0 carry8=0
+    lr464_trace_linux_test.go:134: LR464 order=arrival stage=1 packs=5 ingest=2144880 dead=0 payload4=0 payload16=0 eligible=0 reclaim=0 carry=0 reclaim8=0 carry8=0
+    lr464_trace_linux_test.go:134: LR464 order=birth stage=1 packs=7 ingest=2145040 dead=0 payload4=0 payload16=0 eligible=0 reclaim=0 carry=0 reclaim8=0 carry8=0
+    lr464_trace_linux_test.go:134: LR464 order=oracle stage=1 packs=6 ingest=2144960 dead=0 payload4=0 payload16=0 eligible=0 reclaim=0 carry=0 reclaim8=0 carry8=0
+    lr464_trace_linux_test.go:134: LR464 order=arrival stage=2 packs=5 ingest=2144880 dead=66729 payload4=49152 payload16=16384 eligible=0 reclaim=0 carry=0 reclaim8=0 carry8=0
+    lr464_trace_linux_test.go:134: LR464 order=birth stage=2 packs=7 ingest=2145040 dead=66729 payload4=53248 payload16=16384 eligible=0 reclaim=0 carry=0 reclaim8=0 carry8=0
+    lr464_trace_linux_test.go:134: LR464 order=oracle stage=2 packs=6 ingest=2144960 dead=66729 payload4=53248 payload16=16384 eligible=1 reclaim=67013 carry=0 reclaim8=67013 carry8=0
+    lr464_trace_linux_test.go:134: LR464 order=arrival stage=3 packs=5 ingest=2144880 dead=615117 payload4=520192 payload16=294912 eligible=2 reclaim=590254 carry=445951 reclaim8=590254 carry8=445951
+    lr464_trace_linux_test.go:134: LR464 order=birth stage=3 packs=7 ingest=2145040 dead=615117 payload4=524288 payload16=294912 eligible=2 reclaim=549816 carry=239174 reclaim8=549816 carry8=239174
+    lr464_trace_linux_test.go:134: LR464 order=oracle stage=3 packs=6 ingest=2144960 dead=615117 payload4=524288 payload16=278528 eligible=3 reclaim=616989 carry=0 reclaim8=616989 carry8=0
+--- PASS: TestLR464RealRetentionGeometry (1.56s)
+    --- PASS: TestLR464RealRetentionGeometry/curl (0.84s)
+    --- PASS: TestLR464RealRetentionGeometry/nginx (0.24s)
+    --- PASS: TestLR464RealRetentionGeometry/jq (0.48s)
+PASS
+ok  	zeros3	1.574s
