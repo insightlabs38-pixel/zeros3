@@ -1,0 +1,24 @@
+=== RUN   TestMA1598OptionalRunScratch
+    ma1598_test.go:173: MA1598 exact lane=fragmented pair=0 arm=0 signed=4 bytes=42533920 reused=0 cpu_ns=132364000 wall_ns=68601430 alloc=9743872 nalloc=8518
+    ma1598_test.go:173: MA1598 exact lane=fragmented pair=0 arm=1 signed=4 bytes=42533920 reused=404 cpu_ns=132191000 wall_ns=67928805 alloc=969448 nalloc=7267
+    ma1598_test.go:173: MA1598 exact lane=fragmented pair=1 arm=1 signed=4 bytes=42533920 reused=404 cpu_ns=130524000 wall_ns=67706189 alloc=693160 nalloc=7255
+    ma1598_test.go:173: MA1598 exact lane=fragmented pair=1 arm=0 signed=4 bytes=42533920 reused=0 cpu_ns=131666000 wall_ns=68228207 alloc=735744 nalloc=8398
+    ma1598_test.go:173: MA1598 exact lane=fragmented pair=2 arm=0 signed=4 bytes=42533920 reused=0 cpu_ns=139812000 wall_ns=72809653 alloc=733736 nalloc=8398
+    ma1598_test.go:173: MA1598 exact lane=fragmented pair=2 arm=1 signed=4 bytes=42533920 reused=404 cpu_ns=152423000 wall_ns=80141915 alloc=697088 nalloc=7259
+    ma1598_test.go:173: MA1598 exact lane=fragmented pair=3 arm=1 signed=4 bytes=42533920 reused=404 cpu_ns=127097000 wall_ns=66132457 alloc=690416 nalloc=7246
+    ma1598_test.go:173: MA1598 exact lane=fragmented pair=3 arm=0 signed=4 bytes=42533920 reused=0 cpu_ns=124491000 wall_ns=65291657 alloc=733736 nalloc=8398
+    ma1598_test.go:173: MA1598 exact lane=fragmented pair=4 arm=0 signed=4 bytes=42533920 reused=0 cpu_ns=120217000 wall_ns=62374516 alloc=733360 nalloc=8393
+    ma1598_test.go:173: MA1598 exact lane=fragmented pair=4 arm=1 signed=4 bytes=42533920 reused=404 cpu_ns=118748000 wall_ns=61249179 alloc=690368 nalloc=7245
+    ma1598_test.go:173: MA1598 exact lane=contiguous pair=0 arm=0 signed=4 bytes=41460788 reused=0 cpu_ns=121771000 wall_ns=72527405 alloc=39187376 nalloc=2431
+    ma1598_test.go:173: MA1598 exact lane=contiguous pair=0 arm=1 signed=4 bytes=41460788 reused=0 cpu_ns=115813000 wall_ns=69066085 alloc=387960 nalloc=2406
+    ma1598_test.go:173: MA1598 exact lane=contiguous pair=1 arm=1 signed=4 bytes=41460788 reused=0 cpu_ns=121322000 wall_ns=73291267 alloc=387944 nalloc=2406
+    ma1598_test.go:173: MA1598 exact lane=contiguous pair=1 arm=0 signed=4 bytes=41460788 reused=0 cpu_ns=129555000 wall_ns=75867472 alloc=387960 nalloc=2406
+    ma1598_test.go:173: MA1598 exact lane=contiguous pair=2 arm=0 signed=4 bytes=41460788 reused=0 cpu_ns=236295000 wall_ns=139146992 alloc=393536 nalloc=2413
+    ma1598_test.go:173: MA1598 exact lane=contiguous pair=2 arm=1 signed=4 bytes=41460788 reused=0 cpu_ns=165318000 wall_ns=105112070 alloc=387960 nalloc=2406
+    ma1598_test.go:173: MA1598 exact lane=contiguous pair=3 arm=1 signed=4 bytes=41460788 reused=0 cpu_ns=131815000 wall_ns=73871827 alloc=387960 nalloc=2406
+    ma1598_test.go:173: MA1598 exact lane=contiguous pair=3 arm=0 signed=4 bytes=41460788 reused=0 cpu_ns=128930000 wall_ns=75828598 alloc=387960 nalloc=2406
+    ma1598_test.go:173: MA1598 exact lane=contiguous pair=4 arm=0 signed=4 bytes=41460788 reused=0 cpu_ns=132150000 wall_ns=77847282 alloc=420904 nalloc=2409
+    ma1598_test.go:173: MA1598 exact lane=contiguous pair=4 arm=1 signed=4 bytes=41460788 reused=0 cpu_ns=125441000 wall_ns=76460721 alloc=387960 nalloc=2406
+--- PASS: TestMA1598OptionalRunScratch (3.31s)
+PASS
+ok  	zeros3	3.326s
