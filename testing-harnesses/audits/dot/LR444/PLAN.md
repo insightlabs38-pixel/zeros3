@@ -18,3 +18,10 @@ whether prior LR426/428 cache results already rule it out. No disk-device
 WAF, public remote traffic, deployment or filesystem format change.
 Close as a no-transfer if benefit reverses when charging stale/idle mirror
 bytes or adding a zero-reuse control.
+
+Non-overlap: LR426/LR428/LR430 measured decoded RAM windows competing with
+typed metadata, not persistent duplicate raw pack bytes. LR432 already
+rejected flushing residency at each phase. A useful new test must keep
+both RAM settings identical, only price persistent verified local copies,
+and include a restart. If it cannot isolate disk bytes from warmed RAM,
+do not rerun the old RAM factorial or report a mirror benefit.
