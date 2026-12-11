@@ -1,0 +1,126 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -12865,9 +12865,11 @@
+ // attempt is abandoned as soon as its output can no longer qualify, so
+ // incompressible chunks stay raw and cost little. The flate state is reused
+ // across records.
++
+ type packCompressor struct {
+-	fw  *flate.Writer
+-	out packCompressorBuf
++	stageLocalReads bool
++	fw              *flate.Writer
++	out             packCompressorBuf
+ 	// blockLog > 0 writes records longer than one block as restartable records
+ 	// primed with blk, the dictionary of the pack being staged (nil: none).
+ 	blockLog uint8
+@@ -38649,10 +38651,10 @@
+ 
+ // stagedRecord is one record a worker has read, verified and encoded.
+ type stagedRecord struct {
+-	data, payload []byte
+-	codec         byte
+-	err           error
+-	logical       int // len(data), or of the data a transported payload holds (DF46)
++	payload []byte
++	codec   byte
++	err     error
++	logical int // len(data), or of the data a transported payload holds (DF46)
+ }
+ 
+ // stageRecordsParallel fills b with the records of batch in batch order, as the
+@@ -38670,36 +38672,55 @@
+ 		}
+ 		return hi
+ 	}
++	type stageWorker struct {
++		comp *packCompressor
++		h    *packHandles
++	}
+ 	prepare := func(lo, hi int) []stagedRecord {
+ 		out := make([]stagedRecord, hi-lo)
+-		parallelForState(hi-lo, workers, 1, func() *packCompressor {
++		parallelForState(hi-lo, workers, 1, func() stageWorker {
+ 			if tmpl == nil {
+-				return nil
++				return stageWorker{}
+ 			}
+ 			c, ok := stageCompressors.Get().(*packCompressor)
+ 			if !ok {
+ 				c = newPackCompressor()
+ 			}
+ 			c.blockLog, c.blk, c.preset, c.native, c.carry = tmpl.blockLog, tmpl.blk, tmpl.preset, tmpl.native, tmpl.carry
+-			return c
+-		}, func(c *packCompressor) {
++			var h *packHandles
++			if tmpl.stageLocalReads {
++				h = &packHandles{}
++			}
++			return stageWorker{c, h}
++		}, func(worker stageWorker) {
++			if worker.h != nil {
++				worker.h.close()
++			}
++			c := worker.comp
+ 			if c != nil {
+ 				c.blk, c.dfor, c.preset, c.native, c.carry = nil, nil, false, false, nil
+ 				stageCompressors.Put(c)
+ 			}
+-		}, func(comp *packCompressor, k int) {
++		}, func(worker stageWorker, k int) {
++			comp := worker.comp
+ 			r := &out[k]
+ 			if payload, logical, codec, ok := comp.carried(batch[lo+k].sum); ok {
+ 				r.payload, r.codec, r.logical = payload, codec, logical
+ 				return
+ 			}
+-			r.data, r.err = read(batch[lo+k].sum)
+-			if r.err != nil {
++			var data []byte
++			var err error
++			if worker.h != nil {
++				data, err = s.casReadH(batch[lo+k].sum, nil, worker.h)
++			} else {
++				data, err = read(batch[lo+k].sum)
++			}
++			if err != nil {
++				r.err = err
+ 				return
+ 			}
+-
+-			r.logical = len(r.data)
+-			payload, codec := comp.encode(r.data)
++			r.logical = len(data)
++			payload, codec := comp.encode(data)
+ 			if codec != packCodecRaw {
+ 				payload = bytes.Clone(payload) // the encoder reuses its buffer
+ 			}
+@@ -38756,6 +38777,8 @@
+ 				continue
+ 			}
+ 			b.addEncoded(c.sum, r.logical, r.payload, r.codec)
++			// A completed synchronous append does not retain the slice.
++			w.recs[k].payload = nil
+ 			if b.limitHit {
+ 				return errMaintStageBudget
+ 			}
+@@ -40627,6 +40650,10 @@
+ 	}()
+ 	comp := newBlockCompressor(enc.Compress, enc.BlockLog)
+ 	if comp != nil {
++		comp.stageLocalReads = enc.isolate && !enc.verifiedRaw
++	}
++
++	if comp != nil {
+ 		comp.prefix = enc.Prefix
+ 		if cc != nil {
+ 			defer func() {
+@@ -104075,7 +104102,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "8337c7e0fc87a1c0851bb2c3e7229a41499fa50329569539ca7302ea603f01b2"
++const rgProducerSource = "fc7f4aa86eedc3e9c8ec57ad3621ac81e4c11ed5f675eeb4a1e698cb2e80a768"
+ 
+ // END rgProducerSource
+ 
