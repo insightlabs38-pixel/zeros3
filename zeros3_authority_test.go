@@ -2797,7 +2797,8 @@ func TestAuthorityPlannerRepGroupsExact(t *testing.T) {
 // fail at any path that reads chunks around the authority.
 
 type g1Store struct {
-	mu sync.Mutex // one retirement at a time per store
+	mu      sync.Mutex // one retirement at a time per store
+	pending []chunkRef // candidates of commits made while maintenance held maintMu
 }
 
 var g1Stores sync.Map
@@ -3004,7 +3005,20 @@ func g1Retire(s *Store, man manifestV1) error {
 	if !s.authClosureHeld(sha, nil) {
 		return nil // as production reclaim: a body that cannot be served leaves the chunks as roots
 	}
-	_, err = g1RetireUnreachable(s, man.Chunks)
+	// Production reclaims only inside a maintenance operation, which holds maintMu, and an online pass never
+	// reclaims a chunk it pinned or revived. A gc "right after the commit" therefore cannot run while a pass
+	// holds maintMu: the candidates wait for the first commit after it and are judged by reachability then.
+	// Retiring during the pass hid chunks the pass had already decided to keep, and its final availability
+	// check failed (FB03 in the retire-all lane; DF79).
+	st := g1For(s) // the caller holds st.mu
+	cand := append(st.pending, man.Chunks...)
+	if !s.maintMu.TryLock() {
+		st.pending = cand
+		return nil
+	}
+	defer s.maintMu.Unlock()
+	st.pending = nil
+	_, err = g1RetireUnreachable(s, cand)
 	return err
 }
 

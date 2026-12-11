@@ -99,3 +99,55 @@ func TestDF79ReviveIntoIdenticalPack(t *testing.T) {
 	mustOK(t, s.Close())
 	b4Verify(t, dir, want)
 }
+
+// TestDF79DefaultPassConvergesOnRetiredContent is the authority-lane counterpart
+// of the DF72 default-pass tests, whose own assertions are about the physical
+// raw packs of CDC chunks and so run CDC-authoritative. The logical invariants
+// hold in either lane and are asserted here: the default pass completes, at most
+// one more pass samples what is left, the pass after that is idle without
+// probing again (a declined pack is remembered), and the store reads exactly and
+// verifies deeply. In the retire-all lane the objects' CDC chunks are retired
+// (checked) and the first pass reclaims them.
+func TestDF79DefaultPassConvergesOnRetiredContent(t *testing.T) {
+	dir := t.TempDir()
+	s, want := df72Segments(t, dir, 64, 20<<10, df72Text)
+	retired := 0
+	for k := range want {
+		_, m, err := s.HeadObject("b", k)
+		mustOK(t, err)
+		for _, c := range m.Chunks {
+			if sum, _ := decodeHexSHA256(c.SHA256); s.chunkRetired(sum) {
+				retired++
+			}
+		}
+	}
+	if authCommitHook != nil && retired == 0 {
+		t.Fatal("retire-all lane: no CDC chunk of the fixture was retired; the authority path is not exercised")
+	}
+	var reps []MaintReport
+	for len(reps) < 3 {
+		rep, err := s.maintainOnline(context.Background(), df72TestOpts())
+		mustOK(t, err)
+		reps = append(reps, rep)
+		if rep.foundNothing() {
+			break
+		}
+	}
+	if !reps[len(reps)-1].foundNothing() {
+		t.Fatalf("maintenance did not converge in %d passes: %+v", len(reps), reps)
+	}
+	if retired > 0 && reps[0].BytesReclaimed == 0 {
+		t.Fatalf("the first pass reclaimed none of the %d retired chunks: %+v", retired, reps[0])
+	}
+	again, err := s.maintainOnline(context.Background(), df72TestOpts())
+	mustOK(t, err)
+	if !again.foundNothing() || again.RawProbeBytes != 0 || again.PacksWritten != 0 {
+		t.Fatalf("a converged store was probed or rewritten again: %+v", again)
+	}
+	if !s.maintIdle() {
+		t.Fatal("store not idle after a pass that found nothing")
+	}
+	t.Logf("retired chunks %d; passes to converge %d; first pass reclaimed %d bytes", retired, len(reps), reps[0].BytesReclaimed)
+	mustOK(t, s.Close())
+	b4Verify(t, dir, want)
+}

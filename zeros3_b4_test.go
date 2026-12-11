@@ -350,8 +350,12 @@ func TestB4InFlightPutAcrossPass(t *testing.T) {
 						<-release
 					}
 				case hookMaintReconciled: // after G1: the PUT is tracked from its start
+					// G1 releases when the operation ends, which is just before PutObject
+					// returns and putDone is stored (DF49); an ended operation has committed.
 					if early && !putDone.Load() {
-						t.Error("G1 returned while an operation older than the mark was running")
+						if _, _, err := s.HeadObject("b", "inflight"); err != nil {
+							t.Error("G1 returned while an operation older than the mark was running")
+						}
 					}
 					if !early {
 						startPut()

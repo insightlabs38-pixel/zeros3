@@ -80,6 +80,12 @@ func df78Complete(t testing.TB, store *Store, key string, parts [][]byte) manife
 	return man
 }
 
+// df78Check asserts that the completed object key (bucket b) is canonical: its
+// length, digest and chunk list are those of body ingested whole, and it reads
+// back exactly. In the retire-all lane the commit hook may have retired the
+// object's CDC chunks onto an authoritative body; the object is then read
+// through that body and only the physical check (the stored chunks reproduce
+// the object) is left out, because those chunks are gone (checked, not assumed).
 func df78Check(t *testing.T, store *Store, name string, body []byte, man manifestV1) {
 	t.Helper()
 	want := df78Oracle(t, body)
@@ -92,6 +98,15 @@ func df78Check(t *testing.T, store *Store, name string, body []byte, man manifes
 	for i := range man.Chunks {
 		if man.Chunks[i] != want.chunks[i] {
 			t.Fatalf("%s: chunk %d = %v, canonical %v", name, i, man.Chunks[i], want.chunks[i])
+		}
+	}
+	if _, got, err := store.GetObject("b", name); err != nil || !bytes.Equal(got, body) {
+		t.Fatalf("%s: the completed object does not read back exactly: %v", name, err)
+	}
+	for _, c := range man.Chunks {
+		if sum, _ := decodeHexSHA256(c.SHA256); store.chunkRetired(sum) {
+			df78Retired.Add(1)
+			return
 		}
 	}
 	got := sha256.New()
@@ -111,7 +126,7 @@ func df78Check(t *testing.T, store *Store, name string, body []byte, man manifes
 // TestDF78AssemblyCanonical: random and adversarial seams, data families,
 // repeated and edited parts, both read modes (workers and inline).
 func TestDF78AssemblyCanonical(t *testing.T) {
-	g1CDCSpecific(t, "layout") // asserts on the CDC chunks of the assembled object and its parts
+	df78AuthorityLane(t)
 	const mp = minMultipartPartSize
 	for _, mode := range []string{"workers", "inline", "noprefix"} {
 		t.Run(mode, func(t *testing.T) {
@@ -169,6 +184,26 @@ func TestDF78AssemblyCanonical(t *testing.T) {
 	}
 }
 
+// df78Retired counts df78Check calls whose object had retired CDC chunks.
+var df78Retired atomic.Int64
+
+// df78AuthorityLane makes a test that runs in the retire-all lane prove that
+// it exercised retirement: at least one object it checked was served from an
+// authoritative body after its CDC chunks were retired.
+func df78AuthorityLane(t *testing.T) {
+	if authCommitHook == nil {
+		return
+	}
+	before := df78Retired.Load()
+	t.Cleanup(func() {
+		n := df78Retired.Load() - before
+		if !t.Failed() && n == 0 {
+			t.Error("retire-all lane: no checked object had its CDC chunks retired; the authority path was not exercised")
+		}
+		t.Logf("retire-all lane: %d checked objects read from retired content", n)
+	})
+}
+
 // df78WaitPrefix waits until uploadID's background prefix covers n parts and
 // has stopped (or fails after a while).
 func df78WaitPrefix(t *testing.T, s *Store, uploadID string, n int) {
@@ -205,7 +240,7 @@ func df78CountReads(t *testing.T) *atomic.Int64 {
 // only seam chunks and still yields the canonical object; a replaced part, a
 // subset selection and an aborted upload never use a stale prefix.
 func TestDF78Prefix(t *testing.T) {
-	g1CDCSpecific(t, "layout") // asserts on the CDC chunks of the assembled object and its parts
+	df78AuthorityLane(t)
 	const mp = minMultipartPartSize
 	store, err := OpenStore(t.TempDir())
 	if err != nil {
@@ -241,7 +276,7 @@ func TestDF78Prefix(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		df78Check(t, store, "prefix", body, man)
+		df78Check(t, store, "p", body, man)
 		chunks := len(man.Chunks)
 		if n := reads.Load(); n == 0 || n > int64(4*(len(parts)-1)+1) {
 			t.Fatalf("prefix completion read %d part chunks of %d (want only seam chunks)", n, chunks)
@@ -264,7 +299,7 @@ func TestDF78Prefix(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		df78Check(t, store, "replaced", want, man)
+		df78Check(t, store, "r", want, man)
 	})
 
 	t.Run("subset", func(t *testing.T) {
@@ -276,14 +311,14 @@ func TestDF78Prefix(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		df78Check(t, store, "subset", want, man)
+		df78Check(t, store, "s", want, man)
 		id2, done2 := upload("s2", parts)
 		df78WaitPrefix(t, store, id2, len(parts))
 		_, man, err = store.CompleteMultipartUpload("b", "s2", id2, done2[:2]) // a leading subset
 		if err != nil {
 			t.Fatal(err)
 		}
-		df78Check(t, store, "leading-subset", body[:len(parts[0])+len(parts[1])], man)
+		df78Check(t, store, "s2", body[:len(parts[0])+len(parts[1])], man)
 	})
 
 	t.Run("abort-and-close", func(t *testing.T) {
@@ -327,7 +362,7 @@ func TestDF78Prefix(t *testing.T) {
 		if reads.Load() == 0 {
 			t.Fatal("a reopened store completed without reading: the prefix must not survive a restart")
 		}
-		df78Check(t, s2, "reopened", body, man)
+		df78Check(t, s2, "c", body, man)
 	})
 }
 
@@ -335,7 +370,7 @@ func TestDF78Prefix(t *testing.T) {
 // abort race the background prefix. At most one completion succeeds, and its
 // object is canonical for exactly the bytes it references.
 func TestDF78PrefixRaces(t *testing.T) {
-	g1CDCSpecific(t, "layout") // asserts on the CDC chunks of the assembled object and its parts
+	df78AuthorityLane(t)
 	const mp = minMultipartPartSize
 	store, err := OpenStore(t.TempDir())
 	if err != nil {
@@ -409,7 +444,7 @@ func TestDF78PrefixRaces(t *testing.T) {
 // reopen by the default engine; completion is canonical with either record
 // form and without a prefix (none survives the reopen).
 func TestDF78ReopenPagedParts(t *testing.T) {
-	g1CDCSpecific(t, "layout") // asserts on the CDC chunks of the assembled object and its parts
+	df78AuthorityLane(t)
 	t.Setenv("ZEROS3_JOURNAL_FORMAT", "j2")
 	dir := t.TempDir()
 	s, err := openStoreWithFeatures(dir, true, true, false, false, false, storeResearch{multipartPages: true, multipartAdopt: true})
