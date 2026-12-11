@@ -1,0 +1,28 @@
+=== RUN   TestMA1587LongCursorHoldouts
+=== RUN   TestMA1587LongCursorHoldouts/long-distinct
+    ma1587_test.go:89: MA1587 exact lane=long-distinct pair=0 arm=0 previous=5859084 now=5885544 tapped=0 cpu_ns=98369000 wall_ns=89040450 alloc=67056768
+    ma1587_test.go:89: MA1587 exact lane=long-distinct pair=0 arm=1 previous=5859084 now=5885544 tapped=4 cpu_ns=74294000 wall_ns=65816586 alloc=63385624
+    ma1587_test.go:89: MA1587 exact lane=long-distinct pair=1 arm=1 previous=5859084 now=5885544 tapped=4 cpu_ns=72338000 wall_ns=64032640 alloc=62309680
+    ma1587_test.go:89: MA1587 exact lane=long-distinct pair=1 arm=0 previous=5859084 now=5885544 tapped=0 cpu_ns=103874000 wall_ns=93603224 alloc=66504640
+    ma1587_test.go:89: MA1587 exact lane=long-distinct pair=2 arm=0 previous=5859084 now=5885544 tapped=0 cpu_ns=98484000 wall_ns=89962368 alloc=67053568
+    ma1587_test.go:89: MA1587 exact lane=long-distinct pair=2 arm=1 previous=5859084 now=5885544 tapped=4 cpu_ns=90709000 wall_ns=81387554 alloc=63385904
+    ma1587_test.go:89: MA1587 exact lane=long-distinct pair=3 arm=1 previous=5859084 now=5885544 tapped=4 cpu_ns=77702000 wall_ns=68664362 alloc=63385624
+    ma1587_test.go:89: MA1587 exact lane=long-distinct pair=3 arm=0 previous=5859084 now=5885544 tapped=0 cpu_ns=286899000 wall_ns=257200775 alloc=66504456
+    ma1587_test.go:89: MA1587 exact lane=long-distinct pair=4 arm=0 previous=5859084 now=5885544 tapped=0 cpu_ns=292281000 wall_ns=274854874 alloc=67580568
+    ma1587_test.go:89: MA1587 exact lane=long-distinct pair=4 arm=1 previous=5859084 now=5885544 tapped=4 cpu_ns=79371000 wall_ns=68838415 alloc=62309680
+=== RUN   TestMA1587LongCursorHoldouts/long-overwrites
+    ma1587_test.go:89: MA1587 exact lane=long-overwrites pair=0 arm=0 previous=7125172 now=7154208 tapped=0 cpu_ns=108829000 wall_ns=92627474 alloc=43437512
+    ma1587_test.go:89: MA1587 exact lane=long-overwrites pair=0 arm=1 previous=7125172 now=7154208 tapped=4 cpu_ns=96357000 wall_ns=77869106 alloc=39409280
+    ma1587_test.go:89: MA1587 exact lane=long-overwrites pair=1 arm=1 previous=7125172 now=7154208 tapped=4 cpu_ns=84785000 wall_ns=70281074 alloc=40566448
+    ma1587_test.go:89: MA1587 exact lane=long-overwrites pair=1 arm=0 previous=7125172 now=7154208 tapped=0 cpu_ns=110666000 wall_ns=94376438 alloc=43275312
+    ma1587_test.go:89: MA1587 exact lane=long-overwrites pair=2 arm=0 previous=7125172 now=7154208 tapped=0 cpu_ns=138939000 wall_ns=113579623 alloc=44133360
+    ma1587_test.go:89: MA1587 exact lane=long-overwrites pair=2 arm=1 previous=7125172 now=7154208 tapped=4 cpu_ns=106862000 wall_ns=88283934 alloc=39403112
+    ma1587_test.go:89: MA1587 exact lane=long-overwrites pair=3 arm=1 previous=7125172 now=7154208 tapped=4 cpu_ns=85657000 wall_ns=71788255 alloc=38005880
+    ma1587_test.go:89: MA1587 exact lane=long-overwrites pair=3 arm=0 previous=7125172 now=7154208 tapped=0 cpu_ns=109665000 wall_ns=93361225 alloc=43291120
+    ma1587_test.go:89: MA1587 exact lane=long-overwrites pair=4 arm=0 previous=7125172 now=7154208 tapped=0 cpu_ns=112028000 wall_ns=96899931 alloc=42292224
+    ma1587_test.go:89: MA1587 exact lane=long-overwrites pair=4 arm=1 previous=7125172 now=7154208 tapped=4 cpu_ns=87296000 wall_ns=72729523 alloc=39864408
+--- PASS: TestMA1587LongCursorHoldouts (2.46s)
+    --- PASS: TestMA1587LongCursorHoldouts/long-distinct (1.33s)
+    --- PASS: TestMA1587LongCursorHoldouts/long-overwrites (1.14s)
+PASS
+ok  	zeros3	2.473s
