@@ -1,0 +1,164 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -12944,9 +12944,23 @@
+ // single ReadAt, then validates every record independently. out[k] is chunk
+ // k's verified logical bytes, or nil with errs[k] set: a short or failed read
+ // only fails the records it did not fully deliver.
+-func (r *packRunReader) read(sums [][32]byte, locs []packLoc) (out [][]byte, errs []error) {
++func (r *packRunReader) read(sums [][32]byte, locs []packLoc) ([][]byte, []error) {
++	return r.readInto(sums, locs, nil, nil)
++}
++func (r *packRunReader) readInto(sums [][32]byte, locs []packLoc, out [][]byte, errs []error) ([][]byte, []error) {
+ 	n := len(locs)
+-	out, errs = make([][]byte, n), make([]error, n)
++	if out == nil || cap(out) < n {
++		out = make([][]byte, n)
++	} else {
++		out = out[:n]
++		clear(out)
++	}
++	if errs == nil || cap(errs) < n {
++		errs = make([]error, n)
++	} else {
++		errs = errs[:n]
++		clear(errs)
++	}
+ 	failAll := func(err error) ([][]byte, []error) {
+ 		for k := range errs {
+ 			errs[k] = err
+@@ -53528,13 +53542,23 @@
+ 	envInt("ZEROS3_PIPE_MIN_MIB", func(n int64) { pipeMinRange = n << 20 })
+ }
+ 
++// Short fragmented runs can reuse reader and result storage in their task.
++const pipeShortRunRecords = 4
++
++type pipeShortRun struct {
++	r    packRunReader
++	out  [pipeShortRunRecords][]byte
++	errs [pipeShortRunRecords]error
++}
+ type pipeTask struct {
++	freeNext *pipeTask
+ 	first, n int        // chunks [first, first+n)
+ 	sums     [][32]byte // run records; nil for a single chunk read through casRead
+ 	locs     []packLoc  // parallel to sums
+ 	bytes    int64      // logical bytes
+ 	done     chan struct{}
+ 	pr       *packRunReader // owns data's backing buffers until released
++	short    *pipeShortRun
+ 	data     [][]byte
+ 	errs     []error
+ }
+@@ -53545,6 +53569,8 @@
+ 	rng      byteRange
+ 	plan     *manifestReader // planner state: next chunk, offset, failed packs
+ 	queue    []*pipeTask
++	free     *pipeTask
++	freeN    int
+ 	cur      *pipeTask
+ 	curK     int
+ 	inflight int64
+@@ -53593,27 +53619,28 @@
+ 	return &pipeReader{s: s, m: sm, rng: rng, plan: pl, sem: make(chan struct{}, pipeWorkers), cancel: make(chan struct{}), counted: true}
+ }
+ 
+-// planOnly is planRun without the I/O: it returns copies of the digests and
+-// locators of the run that starts at chunk i, or ok=false when chunk i is not
+-// served from a pack.
+-func (m *manifestReader) planOnly(i int, sum [32]byte, chunkStart int64) (sums [][32]byte, locs []packLoc, ok bool) {
+-	if !m.planRun(i, sum, chunkStart) {
+-		return nil, nil, false
+-	}
+-	return append([][32]byte(nil), m.sums...), append([]packLoc(nil), m.locs...), true
+-}
+-
+ // fill plans and launches runs until a bound is reached or the range is covered.
+ func (p *pipeReader) fill() {
+ 	pl := p.plan
+ 	for len(p.queue) < pipeMaxTasks && p.inflight < pipeInflightBytes && pl.idx < p.m.chunkCount() && pl.offset <= p.rng.end {
+ 		i, start := pl.idx, pl.offset
+-		t := &pipeTask{first: i, n: 1, done: make(chan struct{})}
+-		if sums, locs, ok := pl.planOnly(i, p.m.sum(i), start); ok {
++		t := p.free
++		if t == nil {
++			t = new(pipeTask)
++		} else {
++			p.free, t.freeNext = t.freeNext, nil
++			p.freeN--
++		}
++		t.first, t.n, t.done = i, 1, make(chan struct{})
++		sum := p.m.sum(i)
++		if pl.planRun(i, sum, start) {
+ 			pl.prefetchRemote(i)
+-			t.sums, t.locs, t.n = sums, locs, len(sums)
++			t.sums = append(t.sums[:0], pl.sums...)
++			t.locs = append(t.locs[:0], pl.locs...)
++			t.n = len(t.sums)
+ 		} else {
+-			t.sums = [][32]byte{p.m.sum(i)}
++			t.sums = append(t.sums[:0], sum)
++			t.locs = nil
+ 		}
+ 		for k := 0; k < t.n; k++ {
+ 			t.bytes += p.m.length(i + k)
+@@ -53646,9 +53673,19 @@
+ 		t.data, t.errs = [][]byte{data}, []error{err}
+ 		return
+ 	}
+-	pr := newPackRunReader(p.plan.pr.st, p.s.packTrace, &p.s.fds)
++	var pr *packRunReader
++	if len(t.locs) <= pipeShortRunRecords {
++		if t.short == nil {
++			t.short = new(pipeShortRun)
++		}
++		t.short.r = packRunReader{st: p.plan.pr.st, trace: p.s.packTrace, fds: &p.s.fds, fPack: -1}
++		pr = &t.short.r
++		t.data, t.errs = pr.readInto(t.sums, t.locs, t.short.out[:0], t.short.errs[:0])
++	} else {
++		pr = newPackRunReader(p.plan.pr.st, p.s.packTrace, &p.s.fds)
++		t.data, t.errs = pr.read(t.sums, t.locs)
++	}
+ 	t.pr = pr
+-	t.data, t.errs = pr.read(t.sums, t.locs)
+ 	if tr := p.s.packTrace; tr != nil {
+ 		tr.Runs.Add(1)
+ 		tr.Chunks.Add(int64(len(t.data)))
+@@ -53665,7 +53702,19 @@
+ 		t.pr.close()
+ 		t.pr = nil
+ 	}
++	if t.short != nil {
++		clear(t.short.out[:])
++		clear(t.short.errs[:])
++	}
+ 	p.inflight -= t.bytes
++	// The ordered consumer has consumed the bytes and observed the task's
++	// completion. Only the planning slices survive to the next task.
++	if !p.closed && p.freeN < pipeMaxTasks && p.plan.idx < p.m.chunkCount() && p.plan.offset <= p.rng.end {
++		t.sums, t.locs = t.sums[:0], t.locs[:0]
++		t.bytes, t.data, t.errs, t.done = 0, nil, nil, nil
++		t.freeNext, p.free = p.free, t
++		p.freeN++
++	}
+ }
+ 
+ func (p *pipeReader) next() ([]byte, error) {
+@@ -53748,7 +53797,7 @@
+ 	for _, t := range p.queue {
+ 		p.release(t)
+ 	}
+-	p.queue = nil
++	p.queue, p.free, p.freeN = nil, nil, 0
+ 	p.plan.close()
+ 	if p.counted {
+ 		p.counted = false
+@@ -104770,7 +104819,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "6d90718b69dcf875392d988f05e97d957694154dac7c6c3a1ef488259a49be22"
++const rgProducerSource = "43bfe52d08e1d51b2a5a50fa8789998f973ab4f4ea93fdc597d7709e1e6d8f11"
+ 
+ // END rgProducerSource
+ 

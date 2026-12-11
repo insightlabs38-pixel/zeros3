@@ -1,0 +1,12 @@
+=== RUN   TestMA1599OptionalRunScratch
+    ma1599_test.go:166: MA1599 exact lane=fragmented pair=0 signed=4 bytes=42533920 cpu_ns=2704403000 wall_ns=1361445037 alloc=64567896 nalloc=7772
+    ma1599_test.go:166: MA1599 exact lane=fragmented pair=1 signed=4 bytes=42533920 cpu_ns=2736731000 wall_ns=1379947299 alloc=56062616 nalloc=7648
+    ma1599_test.go:166: MA1599 exact lane=contiguous pair=0 signed=4 bytes=41460788 cpu_ns=2460440000 wall_ns=1325228824 alloc=71553464 nalloc=2584
+    ma1599_test.go:166: MA1599 exact lane=contiguous pair=1 signed=4 bytes=41460788 cpu_ns=2334961000 wall_ns=1279263449 alloc=60314240 nalloc=2577
+--- PASS: TestMA1599OptionalRunScratch (13.35s)
+=== RUN   TestP2_PipeReaderCloseSemantics
+--- PASS: TestP2_PipeReaderCloseSemantics (0.34s)
+=== RUN   TestP2_PipeliningIsAdaptiveToActiveStreams
+--- PASS: TestP2_PipeliningIsAdaptiveToActiveStreams (0.67s)
+PASS
+ok  	zeros3	15.409s

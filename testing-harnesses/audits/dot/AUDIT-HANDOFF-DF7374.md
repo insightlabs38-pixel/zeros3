@@ -7,8 +7,9 @@ Every artifact below was published on audit/dot only.
 |---|---|---|
 | [MA1582 cold lifecycle](MA1582/RESULT.md) | Combined cold offload/upload, remote prefetch and disk-cache mechanics, and leaner read-index assembly | 88 exact signed reads in each normal/race mode; sidecar construction allocation fell 15–16% in isolation. |
 | [MA1589 journal cursor proofs](MA1589/RESULT.md) | Right-sized scratch plus a single pass for two eligible unsealed proofs | 30%/22% median cursor CPU improvement on two long histories; same digests, same validation, existing sealed fallback. |
-| [MA1596 stream-task reuse](MA1596/RESULT.md) | Bounded per-response reuse of planning metadata | 12% fewer counted allocations on real fragmented streams at stock settings; not a contiguous-stream acceleration. |
+| [MA1599 combined short-run workspace](MA1599/RESULT.md) | Bounded per-response planning and lazy short-run read workspace | 13.6% fewer allocations beyond MA1596 on fragmented holdouts; contiguous path does not allocate the workspace. |
 
+Use [MA1596](MA1596/RESULT.md) instead of MA1599 if only planning metadata reuse is desired.
 Use [MA1585](MA1585/RESULT.md) instead of MA1589 if only the
 scratch-sizing change is desired. To take several independent
 patches or a newer base, transplant the logic, generate one
