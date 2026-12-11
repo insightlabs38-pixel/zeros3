@@ -1,0 +1,24 @@
+    ma1362_zmf4_linux_test.go:61: MA1362 n=32768 refs=true pair=3 mode=0 reps=8 ns=9943581 alloc=23073152
+    ma1362_zmf4_linux_test.go:61: MA1362 n=32768 refs=true pair=4 mode=0 reps=8 ns=10754513 alloc=23073152
+    ma1362_zmf4_linux_test.go:61: MA1362 n=32768 refs=true pair=4 mode=1 reps=8 ns=11257571 alloc=23073152
+    ma1362_zmf4_linux_test.go:61: MA1362 n=32768 refs=true pair=5 mode=1 reps=8 ns=10291405 alloc=23073152
+    ma1362_zmf4_linux_test.go:61: MA1362 n=32768 refs=true pair=5 mode=0 reps=8 ns=10801103 alloc=23073152
+    ma1362_zmf4_linux_test.go:61: MA1362 n=32768 refs=true pair=6 mode=0 reps=8 ns=10507441 alloc=23073152
+    ma1362_zmf4_linux_test.go:61: MA1362 n=32768 refs=true pair=6 mode=1 reps=8 ns=10058915 alloc=23073152
+    ma1362_zmf4_linux_test.go:61: MA1362 n=32768 refs=true pair=7 mode=1 reps=8 ns=10407591 alloc=23073152
+    ma1362_zmf4_linux_test.go:61: MA1362 n=32768 refs=true pair=7 mode=0 reps=8 ns=10088339 alloc=23073152
+    ma1362_zmf4_linux_test.go:61: MA1362 n=32768 refs=true pair=8 mode=0 reps=8 ns=10881995 alloc=23073152
+    ma1362_zmf4_linux_test.go:61: MA1362 n=32768 refs=true pair=8 mode=1 reps=8 ns=12543348 alloc=23073152
+--- PASS: TestMA1362CompactRefCPU (0.99s)
+    --- PASS: TestMA1362CompactRefCPU/refs-false-n-1 (0.15s)
+    --- PASS: TestMA1362CompactRefCPU/refs-true-n-1 (0.17s)
+    --- PASS: TestMA1362CompactRefCPU/refs-false-n-64 (0.01s)
+    --- PASS: TestMA1362CompactRefCPU/refs-true-n-64 (0.07s)
+    --- PASS: TestMA1362CompactRefCPU/refs-false-n-1024 (0.01s)
+    --- PASS: TestMA1362CompactRefCPU/refs-true-n-1024 (0.05s)
+    --- PASS: TestMA1362CompactRefCPU/refs-false-n-8192 (0.04s)
+    --- PASS: TestMA1362CompactRefCPU/refs-true-n-8192 (0.08s)
+    --- PASS: TestMA1362CompactRefCPU/refs-false-n-32768 (0.16s)
+    --- PASS: TestMA1362CompactRefCPU/refs-true-n-32768 (0.24s)
+PASS
+ok  	zeros3	0.999s

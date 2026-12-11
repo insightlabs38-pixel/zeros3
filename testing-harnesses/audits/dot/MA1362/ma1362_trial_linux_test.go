@@ -1,0 +1,153 @@
+package main
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/binary"
+	"encoding/hex"
+	"errors"
+	"math"
+	"strings"
+	"time"
+)
+
+func ma1361Compact(data []byte, refs, text bool) (manifestV1, []byte, error) {
+	m := manifestV1{ManifestFormatVersion: manifestFormatVersion, CDCFormatVersion: cdcFormatVersion, HashAlgorithm: "sha256"}
+	if len(data) < manifestCompactHeader || len(data) > maxManifestBin || string(data[:4]) != manifestCompactMagic {
+		return m, nil, errors.New("manifest compact: invalid header")
+	}
+	flags, forms := data[4], data[5]
+	if forms&^(zmf4ETagMask|zmf4TimeUnix) != 0 || forms&zmf4ETagMask == 3 ||
+		flags&zmf4VersionText != 0 && flags&zmf4Version == 0 || flags&zmf4SumIsChunk != 0 && flags&zmf4ObjectSum == 0 {
+		return m, nil, errors.New("manifest compact: invalid header")
+	}
+	m.VerifiedIngest = flags&zmf4Verified != 0
+	r := binaryManifestReader{rest: data[manifestCompactHeader:]}
+	var uuidRaw, uuidText, versionRaw, versionText, ctypeText, etagRaw, etagText, stamp []byte
+	if flags&zmf4UUIDText != 0 {
+		uuidText = r.textBytes()
+	} else {
+		uuidRaw = r.take(16)
+	}
+	if flags&zmf4VersionText != 0 {
+		versionText = r.textBytes()
+	} else if flags&zmf4Version != 0 {
+		versionRaw = r.take(16)
+	}
+	ctype := r.uvarint(uint64(len(manifestContentTypes)))
+	if ctype == 0 {
+		ctypeText = r.textBytes()
+	}
+	var parts uint64
+	switch forms & zmf4ETagMask {
+	case zmf4ETagText:
+		etagText = r.textBytes()
+	case zmf4ETagMD5:
+		etagRaw = r.take(16)
+	default:
+		etagRaw = r.take(16)
+		parts = r.uvarint(math.MaxInt32)
+	}
+	if forms&zmf4TimeUnix != 0 {
+		if b := r.take(8); b != nil {
+			m.CreatedAt = time.Unix(0, int64(binary.LittleEndian.Uint64(b))).UTC()
+		}
+	} else {
+		stamp = r.textBytes()
+	}
+	var objectSum []byte
+	if flags&(zmf4ObjectSum|zmf4SumIsChunk) == zmf4ObjectSum {
+		objectSum = r.take(sha256.Size)
+	}
+	nm := r.count(min(len(r.rest)/2, 1<<20))
+	var kvs [][2][]byte
+	if text && (flags&zmf4MetaNil == 0 || nm != 0) {
+		kvs = make([][2][]byte, 0, nm)
+	}
+	var prev []byte
+	for i := range nm {
+		k, v := r.textBytes(), r.textBytes()
+		if i > 0 && bytes.Compare(prev, k) >= 0 { // read errors leave empty keys: unordered
+			return m, nil, errors.New("manifest compact: unordered metadata")
+		}
+		prev = k
+		if kvs != nil {
+			kvs = append(kvs, [2][]byte{k, v})
+		}
+	}
+	n := r.count(len(r.rest) / manifestBinChunk)
+	rows := r.take(n * manifestBinChunk)
+	if r.err != nil {
+		return m, nil, r.err
+	}
+	if len(r.rest) != 0 || flags&zmf4ChunksNil != 0 && n != 0 || flags&zmf4MetaNil != 0 && nm != 0 ||
+		flags&zmf4SumIsChunk != 0 && n != 1 || ctype == 0 && manifestContentTypeIndex[string(ctypeText)] != 0 {
+		return m, nil, errors.New("manifest compact: noncanonical fields, flags, or length mismatch")
+	}
+	// The rarely used text forms must hold values the compact forms cannot.
+	if flags&zmf4UUIDText != 0 {
+		if _, ok := nsParseUUID(string(uuidText)); ok || len(uuidText) == 0 {
+			return m, nil, errors.New("manifest compact: noncanonical identity")
+		}
+	}
+	if flags&zmf4VersionText != 0 {
+		if _, ok := nsParseUUID(string(versionText)); ok || flags&zmf4UUIDText != 0 && bytes.Equal(versionText, uuidText) {
+			return m, nil, errors.New("manifest compact: noncanonical identity")
+		}
+	}
+	if flags&(zmf4UUIDText|zmf4Version|zmf4VersionText) == zmf4Version && bytes.Equal(versionRaw, uuidRaw) ||
+		forms&zmf4ETagMask == zmf4ETagText && manifestETagTextCompactable(etagText) ||
+		forms&zmf4ETagMask == zmf4ETagMultipart && parts == 0 {
+		return m, nil, errors.New("manifest compact: noncanonical identity")
+	}
+	if stamp != nil {
+		var canonical [64]byte
+		if err := m.CreatedAt.UnmarshalText(stamp); err != nil {
+			return m, nil, errors.New("manifest compact: invalid creation time")
+		}
+		if c, _ := m.CreatedAt.AppendText(canonical[:0]); !bytes.Equal(c, stamp) {
+			return m, nil, errors.New("manifest compact: noncanonical creation time")
+		}
+		if _, ok := manifestUnixNano(m.CreatedAt); ok {
+			return m, nil, errors.New("manifest compact: noncanonical creation time")
+		}
+	}
+	if objectSum != nil && n == 1 && bytes.Equal(objectSum, rows[:sha256.Size]) {
+		return m, nil, errors.New("manifest compact: noncanonical object digest")
+	}
+	var total int64
+	for i := range n {
+		length := int64(binary.LittleEndian.Uint32(rows[i*manifestBinChunk+sha256.Size:]))
+		if length == 0 || length > cdcMaxChunkSize {
+			return m, nil, errors.New("manifest compact: invalid chunk length")
+		}
+		total += length
+	}
+	m.TotalLength = total
+	if text {
+		if flags&zmf4SumIsChunk != 0 {
+			objectSum = rows[:sha256.Size]
+		}
+		m.materializeCompact(flags, uuidRaw, uuidText, versionRaw, versionText, ctype, ctypeText, etagRaw, etagText, parts,
+			objectSum, kvs)
+	}
+	if refs && flags&zmf4ChunksNil == 0 {
+		m.Chunks = make([]chunkRef, n)
+		var digests strings.Builder // every chunk's hex digest, one allocation sliced per row
+		digests.Grow(n * 2 * sha256.Size)
+		var h [2 * sha256.Size]byte
+		rest := rows
+		for i := range n {
+			row := rest[:manifestBinChunk:manifestBinChunk]
+			rest = rest[manifestBinChunk:]
+			hex.Encode(h[:], row[:sha256.Size])
+			digests.Write(h[:])
+			m.Chunks[i].Length = int64(binary.LittleEndian.Uint32(row[sha256.Size:]))
+		}
+		all := digests.String()
+		for i := range n {
+			m.Chunks[i].SHA256 = all[i*2*sha256.Size : (i+1)*2*sha256.Size]
+		}
+	}
+	return m, rows, nil
+}
