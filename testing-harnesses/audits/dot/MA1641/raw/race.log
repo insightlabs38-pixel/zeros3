@@ -1,0 +1,46 @@
+=== RUN   TestMA1626DeferredSegmentSpill
+=== RUN   TestMA1626DeferredSegmentSpill/txn=false/binary=false
+    ma1626_test.go:49: MA1626 file spill txn=false binary=false manifest_bytes=73896 exact_signed=1
+=== RUN   TestMA1626DeferredSegmentSpill/txn=false/binary=true
+    ma1626_test.go:49: MA1626 file spill txn=false binary=true manifest_bytes=73400 exact_signed=1
+=== RUN   TestMA1626DeferredSegmentSpill/txn=true/binary=false
+    ma1626_test.go:49: MA1626 file spill txn=true binary=false manifest_bytes=73896 exact_signed=1
+=== RUN   TestMA1626DeferredSegmentSpill/txn=true/binary=true
+    ma1626_test.go:49: MA1626 file spill txn=true binary=true manifest_bytes=73400 exact_signed=1
+--- PASS: TestMA1626DeferredSegmentSpill (0.08s)
+    --- PASS: TestMA1626DeferredSegmentSpill/txn=false/binary=false (0.02s)
+    --- PASS: TestMA1626DeferredSegmentSpill/txn=false/binary=true (0.02s)
+    --- PASS: TestMA1626DeferredSegmentSpill/txn=true/binary=false (0.02s)
+    --- PASS: TestMA1626DeferredSegmentSpill/txn=true/binary=true (0.02s)
+=== RUN   TestMA1637MultipartReferences
+=== RUN   TestMA1637MultipartReferences/aligned
+    ma1637_test.go:120: MA1637 row lane=aligned pair=0 trial=true parts=2 refs=2000 alloc=1167464 count=6300 cpu_ns=111604000 proof=ec3943df2051d4c03280e5de4c6973a5b973bf38dd00fea2f2297bc0ad7f94a9
+=== RUN   TestMA1637MultipartReferences/misaligned
+    ma1637_test.go:120: MA1637 row lane=misaligned pair=0 trial=true parts=2 refs=277 alloc=1472552 count=1386 cpu_ns=20677000 proof=3549e2b3b72f73e9d930b24e11a906353332fefb06486bde5a4ffb2071c1c9d5
+=== RUN   TestMA1637MultipartReferences/reopened
+    ma1637_test.go:120: MA1637 row lane=reopened pair=0 trial=true parts=2 refs=277 alloc=4884056 count=1439 cpu_ns=72655000 proof=3549e2b3b72f73e9d930b24e11a906353332fefb06486bde5a4ffb2071c1c9d5
+=== RUN   TestMA1637MultipartReferences/zero
+    ma1637_test.go:120: MA1637 row lane=zero pair=0 trial=true parts=2 refs=72 alloc=659568 count=649 cpu_ns=167181000 proof=ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7
+=== RUN   TestMA1637MultipartReferences/small
+    ma1637_test.go:120: MA1637 row lane=small pair=0 trial=true parts=1 refs=8 alloc=495344 count=197 cpu_ns=8866000 proof=895255d6a7f31c1dc3f038aad4143faaa21d7bfb2b3196cf9726c99fdbb7b772
+--- PASS: TestMA1637MultipartReferences (9.29s)
+    --- PASS: TestMA1637MultipartReferences/aligned (6.44s)
+    --- PASS: TestMA1637MultipartReferences/misaligned (0.99s)
+    --- PASS: TestMA1637MultipartReferences/reopened (1.12s)
+    --- PASS: TestMA1637MultipartReferences/zero (0.70s)
+    --- PASS: TestMA1637MultipartReferences/small (0.04s)
+=== RUN   TestMA1639ChecksummedMultipart
+=== RUN   TestMA1639ChecksummedMultipart/X-Amz-Checksum-Crc32c
+    ma1639_test.go:76: MA1639 exact checksum=X-Amz-Checksum-Crc32c signed=3 refs=182 digest=ed04903dc8c17587617c7a979f4f0658384918ec0c9a872074e0783d789e3185
+=== RUN   TestMA1639ChecksummedMultipart/X-Amz-Checksum-Sha256
+    ma1639_test.go:76: MA1639 exact checksum=X-Amz-Checksum-Sha256 signed=3 refs=182 digest=ed04903dc8c17587617c7a979f4f0658384918ec0c9a872074e0783d789e3185
+=== RUN   TestMA1639ChecksummedMultipart/none
+    ma1639_test.go:76: MA1639 exact checksum=none signed=3 refs=182 digest=ed04903dc8c17587617c7a979f4f0658384918ec0c9a872074e0783d789e3185
+--- PASS: TestMA1639ChecksummedMultipart (1.44s)
+    --- PASS: TestMA1639ChecksummedMultipart/X-Amz-Checksum-Crc32c (0.48s)
+    --- PASS: TestMA1639ChecksummedMultipart/X-Amz-Checksum-Sha256 (0.28s)
+    --- PASS: TestMA1639ChecksummedMultipart/none (0.28s)
+=== RUN   TestDF78ReopenPagedParts
+--- PASS: TestDF78ReopenPagedParts (0.84s)
+PASS
+ok  	zeros3	12.696s
