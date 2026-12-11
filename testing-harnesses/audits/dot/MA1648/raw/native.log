@@ -1,0 +1,72 @@
+=== RUN   TestMA1648TransactionWindows
+=== RUN   TestMA1648TransactionWindows/dedup
+    ma1648_test.go:72: MA1648 row lane=dedup pair=0 arm=0 units=2048 ops=6144 bytes=462848 alloc=3788024 cpu_ns=7042000
+    ma1648_test.go:72: MA1648 row lane=dedup pair=0 arm=1 units=2048 ops=23 bytes=685732 alloc=3814976 cpu_ns=5297000
+    ma1648_test.go:72: MA1648 row lane=dedup pair=0 arm=2 units=2048 ops=23 bytes=685732 alloc=3815240 cpu_ns=6175000
+    ma1648_test.go:72: MA1648 row lane=dedup pair=1 arm=1 units=2048 ops=23 bytes=685732 alloc=3290928 cpu_ns=5074000
+    ma1648_test.go:72: MA1648 row lane=dedup pair=1 arm=2 units=2048 ops=23 bytes=685732 alloc=3815240 cpu_ns=5426000
+    ma1648_test.go:72: MA1648 row lane=dedup pair=1 arm=0 units=2048 ops=6144 bytes=462848 alloc=3782472 cpu_ns=7938000
+    ma1648_test.go:72: MA1648 row lane=dedup pair=2 arm=2 units=2048 ops=23 bytes=685732 alloc=3815240 cpu_ns=4839000
+    ma1648_test.go:72: MA1648 row lane=dedup pair=2 arm=0 units=2048 ops=6144 bytes=462848 alloc=3782208 cpu_ns=6106000
+    ma1648_test.go:72: MA1648 row lane=dedup pair=2 arm=1 units=2048 ops=23 bytes=685732 alloc=3815240 cpu_ns=7269000
+    ma1648_test.go:72: MA1648 row lane=dedup pair=3 arm=0 units=2048 ops=6144 bytes=462848 alloc=3258160 cpu_ns=6976000
+    ma1648_test.go:72: MA1648 row lane=dedup pair=3 arm=1 units=2048 ops=23 bytes=685732 alloc=3815240 cpu_ns=6500000
+    ma1648_test.go:72: MA1648 row lane=dedup pair=3 arm=2 units=2048 ops=23 bytes=685732 alloc=3814976 cpu_ns=5074000
+    ma1648_test.go:72: MA1648 row lane=dedup pair=4 arm=1 units=2048 ops=23 bytes=685732 alloc=3815352 cpu_ns=5520000
+    ma1648_test.go:72: MA1648 row lane=dedup pair=4 arm=2 units=2048 ops=23 bytes=685732 alloc=3815240 cpu_ns=5981000
+    ma1648_test.go:72: MA1648 row lane=dedup pair=4 arm=0 units=2048 ops=6144 bytes=462848 alloc=3782472 cpu_ns=8564000
+    ma1648_test.go:72: MA1648 row lane=dedup pair=5 arm=2 units=2048 ops=23 bytes=685732 alloc=3815240 cpu_ns=6392000
+    ma1648_test.go:72: MA1648 row lane=dedup pair=5 arm=0 units=2048 ops=6144 bytes=462848 alloc=3782472 cpu_ns=8401000
+    ma1648_test.go:72: MA1648 row lane=dedup pair=5 arm=1 units=2048 ops=23 bytes=685732 alloc=3814976 cpu_ns=7266000
+    ma1648_test.go:72: MA1648 row lane=dedup pair=6 arm=0 units=2048 ops=6144 bytes=462848 alloc=3782472 cpu_ns=7985000
+    ma1648_test.go:72: MA1648 row lane=dedup pair=6 arm=1 units=2048 ops=23 bytes=685732 alloc=3815240 cpu_ns=8715000
+    ma1648_test.go:72: MA1648 row lane=dedup pair=6 arm=2 units=2048 ops=23 bytes=685732 alloc=3815240 cpu_ns=8866000
+=== RUN   TestMA1648TransactionWindows/mixed
+    ma1648_test.go:72: MA1648 row lane=mixed pair=0 arm=0 units=256 ops=947 bytes=58832 alloc=421480 cpu_ns=2556000
+    ma1648_test.go:72: MA1648 row lane=mixed pair=0 arm=1 units=256 ops=180 bytes=87332 alloc=955672 cpu_ns=2788000
+    ma1648_test.go:72: MA1648 row lane=mixed pair=0 arm=2 units=256 ops=180 bytes=87332 alloc=430800 cpu_ns=2620000
+    ma1648_test.go:72: MA1648 row lane=mixed pair=1 arm=1 units=256 ops=180 bytes=87332 alloc=423144 cpu_ns=3203000
+    ma1648_test.go:72: MA1648 row lane=mixed pair=1 arm=2 units=256 ops=180 bytes=87332 alloc=422584 cpu_ns=2625000
+    ma1648_test.go:72: MA1648 row lane=mixed pair=1 arm=0 units=256 ops=947 bytes=58832 alloc=421768 cpu_ns=2446000
+    ma1648_test.go:72: MA1648 row lane=mixed pair=2 arm=2 units=256 ops=180 bytes=87332 alloc=422584 cpu_ns=2661000
+    ma1648_test.go:72: MA1648 row lane=mixed pair=2 arm=0 units=256 ops=947 bytes=58832 alloc=421768 cpu_ns=2491000
+    ma1648_test.go:72: MA1648 row lane=mixed pair=2 arm=1 units=256 ops=180 bytes=87332 alloc=422584 cpu_ns=2367000
+    ma1648_test.go:72: MA1648 row lane=mixed pair=3 arm=0 units=256 ops=947 bytes=58832 alloc=954296 cpu_ns=2903000
+    ma1648_test.go:72: MA1648 row lane=mixed pair=3 arm=1 units=256 ops=180 bytes=87332 alloc=422584 cpu_ns=2564000
+    ma1648_test.go:72: MA1648 row lane=mixed pair=3 arm=2 units=256 ops=180 bytes=87332 alloc=423144 cpu_ns=2289000
+    ma1648_test.go:72: MA1648 row lane=mixed pair=4 arm=1 units=256 ops=180 bytes=87332 alloc=422584 cpu_ns=2445000
+    ma1648_test.go:72: MA1648 row lane=mixed pair=4 arm=2 units=256 ops=180 bytes=87332 alloc=955672 cpu_ns=2911000
+    ma1648_test.go:72: MA1648 row lane=mixed pair=4 arm=0 units=256 ops=947 bytes=58832 alloc=421472 cpu_ns=3140000
+    ma1648_test.go:72: MA1648 row lane=mixed pair=5 arm=2 units=256 ops=180 bytes=87332 alloc=431088 cpu_ns=2315000
+    ma1648_test.go:72: MA1648 row lane=mixed pair=5 arm=0 units=256 ops=947 bytes=58832 alloc=421208 cpu_ns=3259000
+    ma1648_test.go:72: MA1648 row lane=mixed pair=5 arm=1 units=256 ops=180 bytes=87332 alloc=423144 cpu_ns=2545000
+    ma1648_test.go:72: MA1648 row lane=mixed pair=6 arm=0 units=256 ops=947 bytes=58832 alloc=421208 cpu_ns=2979000
+    ma1648_test.go:72: MA1648 row lane=mixed pair=6 arm=1 units=256 ops=180 bytes=87332 alloc=423144 cpu_ns=2261000
+    ma1648_test.go:72: MA1648 row lane=mixed pair=6 arm=2 units=256 ops=180 bytes=87332 alloc=422584 cpu_ns=2694000
+=== RUN   TestMA1648TransactionWindows/wide
+    ma1648_test.go:72: MA1648 row lane=wide pair=0 arm=0 units=80 ops=328 bytes=18534 alloc=149744 cpu_ns=2545000
+    ma1648_test.go:72: MA1648 row lane=wide pair=0 arm=1 units=80 ops=89 bytes=29426 alloc=142632 cpu_ns=2396000
+    ma1648_test.go:72: MA1648 row lane=wide pair=0 arm=2 units=80 ops=88 bytes=30259 alloc=144680 cpu_ns=2375000
+    ma1648_test.go:72: MA1648 row lane=wide pair=1 arm=1 units=80 ops=89 bytes=29426 alloc=142632 cpu_ns=2403000
+    ma1648_test.go:72: MA1648 row lane=wide pair=1 arm=2 units=80 ops=88 bytes=30259 alloc=144680 cpu_ns=2521000
+    ma1648_test.go:72: MA1648 row lane=wide pair=1 arm=0 units=80 ops=328 bytes=18534 alloc=141816 cpu_ns=2376000
+    ma1648_test.go:72: MA1648 row lane=wide pair=2 arm=2 units=80 ops=88 bytes=30259 alloc=144680 cpu_ns=2383000
+    ma1648_test.go:72: MA1648 row lane=wide pair=2 arm=0 units=80 ops=328 bytes=18534 alloc=141256 cpu_ns=2355000
+    ma1648_test.go:72: MA1648 row lane=wide pair=2 arm=1 units=80 ops=89 bytes=29426 alloc=142632 cpu_ns=2737000
+    ma1648_test.go:72: MA1648 row lane=wide pair=3 arm=0 units=80 ops=328 bytes=18534 alloc=141256 cpu_ns=2487000
+    ma1648_test.go:72: MA1648 row lane=wide pair=3 arm=1 units=80 ops=89 bytes=29426 alloc=142632 cpu_ns=2286000
+    ma1648_test.go:72: MA1648 row lane=wide pair=3 arm=2 units=80 ops=88 bytes=30259 alloc=144680 cpu_ns=2396000
+    ma1648_test.go:72: MA1648 row lane=wide pair=4 arm=1 units=80 ops=89 bytes=29426 alloc=142896 cpu_ns=3035000
+    ma1648_test.go:72: MA1648 row lane=wide pair=4 arm=2 units=80 ops=88 bytes=30259 alloc=153184 cpu_ns=3198000
+    ma1648_test.go:72: MA1648 row lane=wide pair=4 arm=0 units=80 ops=328 bytes=18534 alloc=141256 cpu_ns=2397000
+    ma1648_test.go:72: MA1648 row lane=wide pair=5 arm=2 units=80 ops=88 bytes=30259 alloc=144680 cpu_ns=2320000
+    ma1648_test.go:72: MA1648 row lane=wide pair=5 arm=0 units=80 ops=328 bytes=18534 alloc=141256 cpu_ns=2575000
+    ma1648_test.go:72: MA1648 row lane=wide pair=5 arm=1 units=80 ops=89 bytes=29426 alloc=142632 cpu_ns=2299000
+    ma1648_test.go:72: MA1648 row lane=wide pair=6 arm=0 units=80 ops=328 bytes=18534 alloc=141256 cpu_ns=2455000
+    ma1648_test.go:72: MA1648 row lane=wide pair=6 arm=1 units=80 ops=89 bytes=29426 alloc=142632 cpu_ns=2520000
+    ma1648_test.go:72: MA1648 row lane=wide pair=6 arm=2 units=80 ops=88 bytes=30259 alloc=145240 cpu_ns=2365000
+--- PASS: TestMA1648TransactionWindows (0.33s)
+    --- PASS: TestMA1648TransactionWindows/dedup (0.17s)
+    --- PASS: TestMA1648TransactionWindows/mixed (0.09s)
+    --- PASS: TestMA1648TransactionWindows/wide (0.08s)
+PASS
