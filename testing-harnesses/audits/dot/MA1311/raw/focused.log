@@ -1,0 +1,52 @@
+=== RUN   TestMA1311PruneFrameLifetime
+=== RUN   TestMA1311PruneFrameLifetime/1024/49152
+    ma1311_test.go:122: ids=1024 target=49152 frames=2 bytes=47930 pair=0 mode=0 baseline=708160 held=759168 delta=51008 sha=921a0ffc4dccb1c52723b542443ed99eedb8f3271393a083623a7ebf15a646c2
+    ma1311_test.go:122: ids=1024 target=49152 frames=2 bytes=47930 pair=0 mode=1 baseline=708432 held=757584 delta=49152 sha=921a0ffc4dccb1c52723b542443ed99eedb8f3271393a083623a7ebf15a646c2
+    ma1311_test.go:122: ids=1024 target=49152 frames=2 bytes=47930 pair=1 mode=1 baseline=708432 held=757600 delta=49168 sha=921a0ffc4dccb1c52723b542443ed99eedb8f3271393a083623a7ebf15a646c2
+    ma1311_test.go:122: ids=1024 target=49152 frames=2 bytes=47930 pair=1 mode=0 baseline=708448 held=759440 delta=50992 sha=921a0ffc4dccb1c52723b542443ed99eedb8f3271393a083623a7ebf15a646c2
+    ma1311_test.go:122: ids=1024 target=49152 frames=2 bytes=47930 pair=2 mode=0 baseline=708448 held=759440 delta=50992 sha=921a0ffc4dccb1c52723b542443ed99eedb8f3271393a083623a7ebf15a646c2
+    ma1311_test.go:122: ids=1024 target=49152 frames=2 bytes=47930 pair=2 mode=1 baseline=708448 held=757600 delta=49152 sha=921a0ffc4dccb1c52723b542443ed99eedb8f3271393a083623a7ebf15a646c2
+    ma1311_test.go:122: ids=1024 target=49152 frames=2 bytes=47930 pair=3 mode=1 baseline=708448 held=757600 delta=49152 sha=921a0ffc4dccb1c52723b542443ed99eedb8f3271393a083623a7ebf15a646c2
+    ma1311_test.go:122: ids=1024 target=49152 frames=2 bytes=47930 pair=3 mode=0 baseline=708448 held=759440 delta=50992 sha=921a0ffc4dccb1c52723b542443ed99eedb8f3271393a083623a7ebf15a646c2
+    ma1311_test.go:122: ids=1024 target=49152 frames=2 bytes=47930 pair=4 mode=0 baseline=708448 held=759440 delta=50992 sha=921a0ffc4dccb1c52723b542443ed99eedb8f3271393a083623a7ebf15a646c2
+    ma1311_test.go:122: ids=1024 target=49152 frames=2 bytes=47930 pair=4 mode=1 baseline=708448 held=757600 delta=49152 sha=921a0ffc4dccb1c52723b542443ed99eedb8f3271393a083623a7ebf15a646c2
+=== RUN   TestMA1311PruneFrameLifetime/8192/49152
+    ma1311_test.go:122: ids=8192 target=49152 frames=9 bytes=383637 pair=0 mode=0 baseline=2371280 held=2779216 delta=407936 sha=1a91d75669f9c132dd71c8bed8c547f0486c615233663e378fb9fe5bdc5ec2be
+    ma1311_test.go:122: ids=8192 target=49152 frames=9 bytes=383637 pair=0 mode=1 baseline=2371536 held=2420688 delta=49152 sha=1a91d75669f9c132dd71c8bed8c547f0486c615233663e378fb9fe5bdc5ec2be
+    ma1311_test.go:122: ids=8192 target=49152 frames=9 bytes=383637 pair=1 mode=1 baseline=2371536 held=2420688 delta=49152 sha=1a91d75669f9c132dd71c8bed8c547f0486c615233663e378fb9fe5bdc5ec2be
+    ma1311_test.go:122: ids=8192 target=49152 frames=9 bytes=383637 pair=1 mode=0 baseline=2371536 held=2779472 delta=407936 sha=1a91d75669f9c132dd71c8bed8c547f0486c615233663e378fb9fe5bdc5ec2be
+    ma1311_test.go:122: ids=8192 target=49152 frames=9 bytes=383637 pair=2 mode=0 baseline=2371536 held=2779472 delta=407936 sha=1a91d75669f9c132dd71c8bed8c547f0486c615233663e378fb9fe5bdc5ec2be
+    ma1311_test.go:122: ids=8192 target=49152 frames=9 bytes=383637 pair=2 mode=1 baseline=2371536 held=2420688 delta=49152 sha=1a91d75669f9c132dd71c8bed8c547f0486c615233663e378fb9fe5bdc5ec2be
+    ma1311_test.go:122: ids=8192 target=49152 frames=9 bytes=383637 pair=3 mode=1 baseline=2371536 held=2420688 delta=49152 sha=1a91d75669f9c132dd71c8bed8c547f0486c615233663e378fb9fe5bdc5ec2be
+    ma1311_test.go:122: ids=8192 target=49152 frames=9 bytes=383637 pair=3 mode=0 baseline=2371536 held=2779472 delta=407936 sha=1a91d75669f9c132dd71c8bed8c547f0486c615233663e378fb9fe5bdc5ec2be
+    ma1311_test.go:122: ids=8192 target=49152 frames=9 bytes=383637 pair=4 mode=0 baseline=2371536 held=2779472 delta=407936 sha=1a91d75669f9c132dd71c8bed8c547f0486c615233663e378fb9fe5bdc5ec2be
+    ma1311_test.go:122: ids=8192 target=49152 frames=9 bytes=383637 pair=4 mode=1 baseline=2371536 held=2420688 delta=49152 sha=1a91d75669f9c132dd71c8bed8c547f0486c615233663e378fb9fe5bdc5ec2be
+=== RUN   TestMA1311PruneFrameLifetime/65536/49152
+    ma1311_test.go:122: ids=65536 target=49152 frames=67 bytes=3068647 pair=0 mode=0 baseline=15675200 held=18941504 delta=3266304 sha=26cce28a9fe6bf02c5832ffe998a58388e176750fdc55cf075f7e09baa975228
+    ma1311_test.go:122: ids=65536 target=49152 frames=67 bytes=3068647 pair=0 mode=1 baseline=15675456 held=15724608 delta=49152 sha=26cce28a9fe6bf02c5832ffe998a58388e176750fdc55cf075f7e09baa975228
+    ma1311_test.go:122: ids=65536 target=49152 frames=67 bytes=3068647 pair=1 mode=1 baseline=15675456 held=15724608 delta=49152 sha=26cce28a9fe6bf02c5832ffe998a58388e176750fdc55cf075f7e09baa975228
+    ma1311_test.go:122: ids=65536 target=49152 frames=67 bytes=3068647 pair=1 mode=0 baseline=15675456 held=18941760 delta=3266304 sha=26cce28a9fe6bf02c5832ffe998a58388e176750fdc55cf075f7e09baa975228
+    ma1311_test.go:122: ids=65536 target=49152 frames=67 bytes=3068647 pair=2 mode=0 baseline=15675456 held=18941760 delta=3266304 sha=26cce28a9fe6bf02c5832ffe998a58388e176750fdc55cf075f7e09baa975228
+    ma1311_test.go:122: ids=65536 target=49152 frames=67 bytes=3068647 pair=2 mode=1 baseline=15675456 held=15724608 delta=49152 sha=26cce28a9fe6bf02c5832ffe998a58388e176750fdc55cf075f7e09baa975228
+    ma1311_test.go:122: ids=65536 target=49152 frames=67 bytes=3068647 pair=3 mode=1 baseline=15675456 held=15724608 delta=49152 sha=26cce28a9fe6bf02c5832ffe998a58388e176750fdc55cf075f7e09baa975228
+    ma1311_test.go:122: ids=65536 target=49152 frames=67 bytes=3068647 pair=3 mode=0 baseline=15675456 held=18941760 delta=3266304 sha=26cce28a9fe6bf02c5832ffe998a58388e176750fdc55cf075f7e09baa975228
+    ma1311_test.go:122: ids=65536 target=49152 frames=67 bytes=3068647 pair=4 mode=0 baseline=15675456 held=18941760 delta=3266304 sha=26cce28a9fe6bf02c5832ffe998a58388e176750fdc55cf075f7e09baa975228
+    ma1311_test.go:122: ids=65536 target=49152 frames=67 bytes=3068647 pair=4 mode=1 baseline=15675456 held=15724608 delta=49152 sha=26cce28a9fe6bf02c5832ffe998a58388e176750fdc55cf075f7e09baa975228
+=== RUN   TestMA1311PruneFrameLifetime/1024/120
+    ma1311_test.go:122: ids=1024 target=120 frames=1024 bytes=151552 pair=0 mode=0 baseline=708912 held=900128 delta=191216 sha=8b8d17ebf2c21e5339272d79a83ecf2b5e247b9bc1ece14a41e0617517646898
+    ma1311_test.go:122: ids=1024 target=120 frames=1024 bytes=151552 pair=0 mode=1 baseline=709280 held=709440 delta=160 sha=8b8d17ebf2c21e5339272d79a83ecf2b5e247b9bc1ece14a41e0617517646898
+    ma1311_test.go:122: ids=1024 target=120 frames=1024 bytes=151552 pair=1 mode=1 baseline=709392 held=709552 delta=160 sha=8b8d17ebf2c21e5339272d79a83ecf2b5e247b9bc1ece14a41e0617517646898
+    ma1311_test.go:122: ids=1024 target=120 frames=1024 bytes=151552 pair=1 mode=0 baseline=709392 held=900496 delta=191104 sha=8b8d17ebf2c21e5339272d79a83ecf2b5e247b9bc1ece14a41e0617517646898
+    ma1311_test.go:122: ids=1024 target=120 frames=1024 bytes=151552 pair=2 mode=0 baseline=709392 held=900496 delta=191104 sha=8b8d17ebf2c21e5339272d79a83ecf2b5e247b9bc1ece14a41e0617517646898
+    ma1311_test.go:122: ids=1024 target=120 frames=1024 bytes=151552 pair=2 mode=1 baseline=709392 held=709552 delta=160 sha=8b8d17ebf2c21e5339272d79a83ecf2b5e247b9bc1ece14a41e0617517646898
+    ma1311_test.go:122: ids=1024 target=120 frames=1024 bytes=151552 pair=3 mode=1 baseline=709392 held=709552 delta=160 sha=8b8d17ebf2c21e5339272d79a83ecf2b5e247b9bc1ece14a41e0617517646898
+    ma1311_test.go:122: ids=1024 target=120 frames=1024 bytes=151552 pair=3 mode=0 baseline=709392 held=900496 delta=191104 sha=8b8d17ebf2c21e5339272d79a83ecf2b5e247b9bc1ece14a41e0617517646898
+    ma1311_test.go:122: ids=1024 target=120 frames=1024 bytes=151552 pair=4 mode=0 baseline=709392 held=900496 delta=191104 sha=8b8d17ebf2c21e5339272d79a83ecf2b5e247b9bc1ece14a41e0617517646898
+    ma1311_test.go:122: ids=1024 target=120 frames=1024 bytes=151552 pair=4 mode=1 baseline=709392 held=709552 delta=160 sha=8b8d17ebf2c21e5339272d79a83ecf2b5e247b9bc1ece14a41e0617517646898
+--- PASS: TestMA1311PruneFrameLifetime (0.30s)
+    --- PASS: TestMA1311PruneFrameLifetime/1024/49152 (0.02s)
+    --- PASS: TestMA1311PruneFrameLifetime/8192/49152 (0.04s)
+    --- PASS: TestMA1311PruneFrameLifetime/65536/49152 (0.20s)
+    --- PASS: TestMA1311PruneFrameLifetime/1024/120 (0.04s)
+PASS
+ok  	zeros3	0.307s
