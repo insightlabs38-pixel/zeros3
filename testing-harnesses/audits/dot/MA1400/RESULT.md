@@ -1,6 +1,6 @@
 # MA1400: qualified worker-local file handles for offline repack
  
-> Corrected combined replacement: [MA1411](../MA1411/RESULT.md). This historical patch remains on hold.
+> Corrected descriptor-only replacement: [MA1412](../MA1412/RESULT.md). Corrected combined alternative: [MA1411](../MA1411/RESULT.md). This historical patch remains on hold.
 
 > **Hold this historical patch.** The guard used for descriptor reuse is also set by online maintenance; it did not enforce the advertised offline-only scope. The memory-only MA1401 is unaffected. See [the scope correction](../indexes/DF71-72-STAGING-SCOPE.md).
 

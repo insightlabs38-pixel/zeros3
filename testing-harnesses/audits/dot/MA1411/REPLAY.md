@@ -1,0 +1,5 @@
+# Replaying the corrected MA1411 bundle
+
+Use a disposable checkout of exact base `7f46a23d99a45afe261c205eeb7067023cfeaf32` and Go 1.27.0. Copy the corrected MA1411 patch and its two packaged Go test files from the audit artifacts into that checkout. Apply with `patch --batch --fuzz=0 -p1 < staged-offline-memory-fds-df7172.patch`. Do not apply either historical patch or rerun its generator first. The patched `zeros3.go` should have SHA-256 `cfa41ea6277f3f22ebf0b451c0e60d77a8f00e591cc9782a6d2f77043589be4e`.
+
+Keep the two `ma1411_*.go` files beside `zeros3.go`; they extend the unchanged upstream tests. The published `run.sh` records the focused selection and crash-cut regex, plus the Linux build and verification commands. That launcher was for the auditor's isolated checkout layout; when reproducing in a normal checkout, apply the patch directly and run its `go test` and `go build` commands rather than requiring the auditor's source-reconstruction directory. Use a fresh test root; no deployed store is needed.

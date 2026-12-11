@@ -3,7 +3,7 @@
 > **Descriptor patches on hold:** Do not apply MA1400 or MA1403. Their offline scope was not correctly enforced. Use [MA1411](../MA1411/RESULT.md) for the corrected combined patch. MA1396 and MA1401 are unaffected. [Scope correction](DF71-72-STAGING-SCOPE.md).
 
 Exact base: `7f46a23d99a45afe261c205eeb7067023cfeaf32`. These are patch and replay artifacts on `audit/dot`, not production branch edits. They do not change the format or the experimental manifest placement policy.
-[MA1411](../MA1411/RESULT.md) combines the memory and descriptor changes using an explicit offline marker. For a change that does not touch descriptor lifetime, use MA1401 instead.
+[MA1411](../MA1411/RESULT.md) combines the memory and descriptor changes using an explicit offline marker. Use [MA1412](../MA1412/RESULT.md) for descriptors only, or MA1401 for memory only.
 
 - [MA1396](../MA1396/RESULT.md) releases uncompressed sources once the worker has produced an independently owned encoded result. [MA1395](../MA1395/RESULT.md) observed up to 1.90 MB of otherwise unused input capacity still reachable in a completed native encoded window, with unchanged pack bytes. This is separate from process RSS and B/op.
 - [MA1398](../MA1398/RESULT.md) shows roughly two-thirds fewer actual open calls across paired offline repacks with exact pack IDs. The original MA1400 patch did not enforce the intended scope; MA1411 adds the explicit gate.
