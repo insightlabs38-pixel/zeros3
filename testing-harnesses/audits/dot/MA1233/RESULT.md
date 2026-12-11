@@ -1,0 +1,5 @@
+# MA1233: warm descriptor borrowing removes opens, not reliably time
+
+**Outcome: keep the attribution code, hold the optimization.** A/A stock repeats bracketed MA1229's pointer-checked descriptor borrow. Existing root/chunk caching remained enabled in the primary lane; a no-chunk-cache lane isolates descriptor costs. Exact signed raw, DEFLATE-blocked and native lanes, same requests per arm, six interleaved triples on DF69/70. No origin GET or body-byte counter differed within any of the 36 matched triples.
+
+With normal cache: median measured opens were 6/7/5 in stock and zero in the borrowing arms, while CPU ratios were 0.970/1.047/0.934×. The gains aren't robust to A/A noise; blocked borrowed versions were slower in five of six CPU pairs. With chunk caching disabled, all three warmed workloads timed zero origin GETs and dropped 49 opens to zero. CPU ratios 0.915/1.005/0.955× still did not beat A/A consistently. Signed output, digest matching, recall behavior and transport were unchanged. No new descriptor borrowing patch is recommended.
