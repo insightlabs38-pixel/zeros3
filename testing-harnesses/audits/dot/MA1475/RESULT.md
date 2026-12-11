@@ -1,0 +1,5 @@
+# MA1475: measure native dictionary window retention
+
+The current LZRC decoder can use one pool of dictionary-prefixed windows per dictionary, or reuse shared scratch and copy the prefix. Compare both on fully checked multi-block native records using four concurrent readers per context. All 2,560 block-record retrievals recovered exact original data. The large fixture has 24 live 128 KiB dictionaries; the small fixture has eight 16 KiB dictionaries. Retained bytes are process Go heap delta after one forced GC with the contexts still live, not host RSS or an absolute cache bound.
+
+For the large fixture, using shared scratch cut median retained heap from **2.76 MB to 0.59 MB** and total allocation from **30.4 MB to 21.1 MB**. Timing there did not establish a loss. For the small fixture, it cut retention but median decode time increased from 10.1 to 11.9 ms. A global removal of prefix-preserving windows is not selected. Test a bounded number of retained windows per dictionary with shared spill to balance peak heap and prefix copies.

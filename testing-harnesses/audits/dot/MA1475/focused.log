@@ -1,0 +1,24 @@
+=== RUN   TestMA1475NativeDictionaryWindows
+    ma1475_test.go:106: MA1475 warmed dicts=8 width=16384 pair=0 arm=0 ns=9614301 alloc=8421160 retained=501288 leased_windows=19 window_bytes=1556480
+    ma1475_test.go:106: MA1475 warmed dicts=8 width=16384 pair=0 arm=1 ns=8203682 alloc=7238064 retained=329720 leased_windows=0 window_bytes=0
+    ma1475_test.go:106: MA1475 warmed dicts=8 width=16384 pair=1 arm=1 ns=9358285 alloc=7252624 retained=261800 leased_windows=0 window_bytes=0
+    ma1475_test.go:106: MA1475 warmed dicts=8 width=16384 pair=1 arm=0 ns=10078932 alloc=8496856 retained=249440 leased_windows=20 window_bytes=1638400
+    ma1475_test.go:106: MA1475 warmed dicts=8 width=16384 pair=2 arm=0 ns=9502873 alloc=8414936 retained=167376 leased_windows=19 window_bytes=1556480
+    ma1475_test.go:106: MA1475 warmed dicts=8 width=16384 pair=2 arm=1 ns=11897395 alloc=7320912 retained=248432 leased_windows=0 window_bytes=0
+    ma1475_test.go:106: MA1475 warmed dicts=8 width=16384 pair=3 arm=1 ns=15631507 alloc=7163208 retained=173000 leased_windows=0 window_bytes=0
+    ma1475_test.go:106: MA1475 warmed dicts=8 width=16384 pair=3 arm=0 ns=29412898 alloc=8497128 retained=495440 leased_windows=20 window_bytes=1638400
+    ma1475_test.go:106: MA1475 warmed dicts=8 width=16384 pair=4 arm=0 ns=61584405 alloc=8495952 retained=494240 leased_windows=20 window_bytes=1638400
+    ma1475_test.go:106: MA1475 warmed dicts=8 width=16384 pair=4 arm=1 ns=20595788 alloc=7097680 retained=246592 leased_windows=0 window_bytes=0
+    ma1475_test.go:106: MA1475 warmed dicts=24 width=131072 pair=0 arm=0 ns=30127492 alloc=30592616 retained=2365552 leased_windows=51 window_bytes=10027008
+    ma1475_test.go:106: MA1475 warmed dicts=24 width=131072 pair=0 arm=1 ns=22527904 alloc=21515608 retained=596160 leased_windows=0 window_bytes=0
+    ma1475_test.go:106: MA1475 warmed dicts=24 width=131072 pair=1 arm=1 ns=21615698 alloc=21141904 retained=394552 leased_windows=0 window_bytes=0
+    ma1475_test.go:106: MA1475 warmed dicts=24 width=131072 pair=1 arm=0 ns=23922259 alloc=30201000 retained=2762256 leased_windows=49 window_bytes=9633792
+    ma1475_test.go:106: MA1475 warmed dicts=24 width=131072 pair=2 arm=0 ns=20837473 alloc=30197592 retained=2759120 leased_windows=49 window_bytes=9633792
+    ma1475_test.go:106: MA1475 warmed dicts=24 width=131072 pair=2 arm=1 ns=24056350 alloc=21535480 retained=787992 leased_windows=0 window_bytes=0
+    ma1475_test.go:106: MA1475 warmed dicts=24 width=131072 pair=3 arm=1 ns=23934903 alloc=21142080 retained=591360 leased_windows=0 window_bytes=0
+    ma1475_test.go:106: MA1475 warmed dicts=24 width=131072 pair=3 arm=0 ns=29496705 alloc=30395648 retained=2759736 leased_windows=50 window_bytes=9830400
+    ma1475_test.go:106: MA1475 warmed dicts=24 width=131072 pair=4 arm=0 ns=26579548 alloc=30599856 retained=2963880 leased_windows=51 window_bytes=10027008
+    ma1475_test.go:106: MA1475 warmed dicts=24 width=131072 pair=4 arm=1 ns=24296479 alloc=21144096 retained=593280 leased_windows=0 window_bytes=0
+--- PASS: TestMA1475NativeDictionaryWindows (1.99s)
+PASS
+ok  	zeros3	1.999s

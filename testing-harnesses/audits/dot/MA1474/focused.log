@@ -1,0 +1,52 @@
+=== RUN   TestMA1474NativePresetCachePressure
+    ma1474_test.go:125: MA1474 pressure shape=fit pair=0 policy=0 requests=768 misses=6 layout=250704 dict=98304 ns=775779
+    ma1474_test.go:125: MA1474 pressure shape=fit pair=0 policy=1 requests=768 misses=6 layout=250704 dict=98304 ns=959675
+    ma1474_test.go:125: MA1474 pressure shape=fit pair=0 policy=2 requests=768 misses=6 layout=250704 dict=98304 ns=763720
+    ma1474_test.go:125: MA1474 pressure shape=fit pair=0 policy=3 requests=768 misses=6 layout=250704 dict=98304 ns=1239497
+    ma1474_test.go:125: MA1474 pressure shape=fit pair=1 policy=1 requests=768 misses=6 layout=250704 dict=98304 ns=655156
+    ma1474_test.go:125: MA1474 pressure shape=fit pair=1 policy=2 requests=768 misses=6 layout=250704 dict=98304 ns=1011924
+    ma1474_test.go:125: MA1474 pressure shape=fit pair=1 policy=3 requests=768 misses=6 layout=250704 dict=98304 ns=631030
+    ma1474_test.go:125: MA1474 pressure shape=fit pair=1 policy=0 requests=768 misses=6 layout=250704 dict=98304 ns=854963
+    ma1474_test.go:125: MA1474 pressure shape=fit pair=2 policy=2 requests=768 misses=6 layout=250704 dict=98304 ns=737621
+    ma1474_test.go:125: MA1474 pressure shape=fit pair=2 policy=3 requests=768 misses=6 layout=250704 dict=98304 ns=1059000
+    ma1474_test.go:125: MA1474 pressure shape=fit pair=2 policy=0 requests=768 misses=6 layout=250704 dict=98304 ns=680415
+    ma1474_test.go:125: MA1474 pressure shape=fit pair=2 policy=1 requests=768 misses=6 layout=250704 dict=98304 ns=1043982
+    ma1474_test.go:125: MA1474 pressure shape=scan pair=0 policy=0 requests=768 misses=654 layout=71276304 dict=10715136 ns=96630738
+    ma1474_test.go:125: MA1474 pressure shape=scan pair=0 policy=1 requests=768 misses=637 layout=71983704 dict=10436608 ns=111224166
+    ma1474_test.go:125: MA1474 pressure shape=scan pair=0 policy=2 requests=768 misses=543 layout=68056008 dict=8896512 ns=222951985
+    ma1474_test.go:125: MA1474 pressure shape=scan pair=0 policy=3 requests=768 misses=342 layout=34965328 dict=5603328 ns=692574220
+    ma1474_test.go:125: MA1474 pressure shape=scan pair=1 policy=1 requests=768 misses=637 layout=71983704 dict=10436608 ns=146055085
+    ma1474_test.go:125: MA1474 pressure shape=scan pair=1 policy=2 requests=768 misses=543 layout=68056008 dict=8896512 ns=97386777
+    ma1474_test.go:125: MA1474 pressure shape=scan pair=1 policy=3 requests=768 misses=342 layout=34965328 dict=5603328 ns=51513183
+    ma1474_test.go:125: MA1474 pressure shape=scan pair=1 policy=0 requests=768 misses=654 layout=71276304 dict=10715136 ns=112955859
+    ma1474_test.go:125: MA1474 pressure shape=scan pair=2 policy=2 requests=768 misses=543 layout=68056008 dict=8896512 ns=97900530
+    ma1474_test.go:125: MA1474 pressure shape=scan pair=2 policy=3 requests=768 misses=342 layout=34965328 dict=5603328 ns=66390188
+    ma1474_test.go:125: MA1474 pressure shape=scan pair=2 policy=0 requests=768 misses=654 layout=71276304 dict=10715136 ns=107312750
+    ma1474_test.go:125: MA1474 pressure shape=scan pair=2 policy=1 requests=768 misses=637 layout=71983704 dict=10436608 ns=99022640
+    ma1474_test.go:125: MA1474 pressure shape=cycle-9 pair=0 policy=0 requests=768 misses=768 layout=42132352 dict=12582912 ns=66489147
+    ma1474_test.go:125: MA1474 pressure shape=cycle-9 pair=0 policy=1 requests=768 misses=768 layout=42132352 dict=12582912 ns=70212448
+    ma1474_test.go:125: MA1474 pressure shape=cycle-9 pair=0 policy=2 requests=768 misses=768 layout=42132352 dict=12582912 ns=66166295
+    ma1474_test.go:125: MA1474 pressure shape=cycle-9 pair=0 policy=3 requests=768 misses=160 layout=8812032 dict=2621440 ns=13755956
+    ma1474_test.go:125: MA1474 pressure shape=cycle-9 pair=1 policy=1 requests=768 misses=768 layout=42132352 dict=12582912 ns=69743607
+    ma1474_test.go:125: MA1474 pressure shape=cycle-9 pair=1 policy=2 requests=768 misses=768 layout=42132352 dict=12582912 ns=70669232
+    ma1474_test.go:125: MA1474 pressure shape=cycle-9 pair=1 policy=3 requests=768 misses=160 layout=8812032 dict=2621440 ns=31812979
+    ma1474_test.go:125: MA1474 pressure shape=cycle-9 pair=1 policy=0 requests=768 misses=768 layout=42132352 dict=12582912 ns=72151669
+    ma1474_test.go:125: MA1474 pressure shape=cycle-9 pair=2 policy=2 requests=768 misses=768 layout=42132352 dict=12582912 ns=93582713
+    ma1474_test.go:125: MA1474 pressure shape=cycle-9 pair=2 policy=3 requests=768 misses=160 layout=8812032 dict=2621440 ns=17823321
+    ma1474_test.go:125: MA1474 pressure shape=cycle-9 pair=2 policy=0 requests=768 misses=768 layout=42132352 dict=12582912 ns=69420731
+    ma1474_test.go:125: MA1474 pressure shape=cycle-9 pair=2 policy=1 requests=768 misses=768 layout=42132352 dict=12582912 ns=67019820
+    ma1474_test.go:125: MA1474 pressure shape=shift pair=0 policy=0 requests=768 misses=207 layout=20345544 dict=3391488 ns=35356952
+    ma1474_test.go:125: MA1474 pressure shape=shift pair=0 policy=1 requests=768 misses=159 layout=15504456 dict=2605056 ns=23167726
+    ma1474_test.go:125: MA1474 pressure shape=shift pair=0 policy=2 requests=768 misses=149 layout=16504344 dict=2441216 ns=25196710
+    ma1474_test.go:125: MA1474 pressure shape=shift pair=0 policy=3 requests=768 misses=149 layout=14850328 dict=2441216 ns=22722415
+    ma1474_test.go:125: MA1474 pressure shape=shift pair=1 policy=1 requests=768 misses=159 layout=15504456 dict=2605056 ns=23182269
+    ma1474_test.go:125: MA1474 pressure shape=shift pair=1 policy=2 requests=768 misses=149 layout=16504344 dict=2441216 ns=25296289
+    ma1474_test.go:125: MA1474 pressure shape=shift pair=1 policy=3 requests=768 misses=149 layout=14850328 dict=2441216 ns=24411200
+    ma1474_test.go:125: MA1474 pressure shape=shift pair=1 policy=0 requests=768 misses=207 layout=20345544 dict=3391488 ns=34570451
+    ma1474_test.go:125: MA1474 pressure shape=shift pair=2 policy=2 requests=768 misses=149 layout=16504344 dict=2441216 ns=25081664
+    ma1474_test.go:125: MA1474 pressure shape=shift pair=2 policy=3 requests=768 misses=149 layout=14850328 dict=2441216 ns=28678753
+    ma1474_test.go:125: MA1474 pressure shape=shift pair=2 policy=0 requests=768 misses=207 layout=20345544 dict=3391488 ns=36958968
+    ma1474_test.go:125: MA1474 pressure shape=shift pair=2 policy=1 requests=768 misses=159 layout=15504456 dict=2605056 ns=22264621
+--- PASS: TestMA1474NativePresetCachePressure (3.62s)
+PASS
+ok  	zeros3	3.633s
