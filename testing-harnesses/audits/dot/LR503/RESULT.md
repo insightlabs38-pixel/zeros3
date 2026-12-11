@@ -1,0 +1,9 @@
+# LR503: metadata layout trades disk occupancy against cold locality
+
+[CloudTS, FAST '26](https://www.usenix.org/conference/fast26/presentation/zhang-kai) separates metadata to support tag queries that need not read object bodies. [C-FFS](https://www.usenix.org/conference/usenix-1997-annual-technical-conference/embedded-inodes-and-explicit-grouping-exploiting) instead groups metadata and small data to avoid extra small-read accesses. ZeroS3's point GET serves both, so the useful comparison is actual pack layout under cold and warm assumptions.
+
+Use identical verified native rows from libpng and Pingora, each with and without release-derived metadata. Compare original mixed order, separate manifest/body packs, a single manifest-prefixed pack, and one pack in first-object-reference order. All 16 complete staged layouts retained every original digest. Physical pack blocks are measured. Per-read windows are a model from actual output offsets: bounds include record headers and the healthy primary preset copy on the first fully cold lookup; both manifest and preset are assumed cached in warm controls. No device I/O or latency claim.
+
+Splitting always used more blocks (+1.6% to +8.1%). In metadata-rich 4 KiB-window fully cold reads, it cut model touches 1,184→432 and 1,225→460 over 192 reads per cohort. At 64 KiB windows the same split was worse (331→386 and 345→387). Plain metadata controls also became worse. One-pack paired order was near the stock layout, and putting manifest bytes first without splitting did not recover the cold win.
+
+This does not support a new split layout default. It suggests comparing smaller preset dictionaries in one pack, and separating the cache assumptions: a manifest miss does not necessarily imply a dictionary miss. The final expanded 48-row native receipt passed; the original shell sentinel still expected the earlier 24-row grid and was checked against the completed receipt without replaying the stage.
