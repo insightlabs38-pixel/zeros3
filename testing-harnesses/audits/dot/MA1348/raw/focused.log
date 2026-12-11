@@ -1,0 +1,13 @@
+=== RUN   TestMA1348PrimaryCarryHoldout
+=== RUN   TestMA1348PrimaryCarryHoldout/compressible-copies
+    ma1348_primary_price_linux_test.go:124: MA1348 lane=compressible-copies source_bytes=416480 stock=121140 native_pick=true corrected=83280 threshold=104120 corrected_pick=false copied=80 reclaimed=83280 recreated=333200
+=== RUN   TestMA1348PrimaryCarryHoldout/incompressible
+    ma1348_primary_price_linux_test.go:124: MA1348 lane=incompressible source_bytes=416480 stock=83280 native_pick=false corrected=83280 threshold=104120 corrected_pick=false copied=80 reclaimed=83280 recreated=333200
+=== RUN   TestMA1348PrimaryCarryHoldout/compressible-owner
+    ma1348_primary_price_linux_test.go:124: MA1348 lane=compressible-owner source_bytes=416480 stock=248270 native_pick=true corrected=287010 threshold=104120 corrected_pick=true copied=80 reclaimed=287160 recreated=129320
+--- PASS: TestMA1348PrimaryCarryHoldout (0.19s)
+    --- PASS: TestMA1348PrimaryCarryHoldout/compressible-copies (0.06s)
+    --- PASS: TestMA1348PrimaryCarryHoldout/incompressible (0.07s)
+    --- PASS: TestMA1348PrimaryCarryHoldout/compressible-owner (0.07s)
+PASS
+ok  	zeros3	0.202s
