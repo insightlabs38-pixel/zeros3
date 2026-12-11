@@ -1,0 +1,40 @@
+=== RUN   TestMA1586CursorEndToEnd
+=== RUN   TestMA1586CursorEndToEnd/default-short
+    ma1586_test.go:83: MA1586 exact lane=default-short pair=0 arm=0 previous=52352 now=61928 tapped=0 cpu_ns=5082000 wall_ns=3875153 alloc=3041160
+    ma1586_test.go:83: MA1586 exact lane=default-short pair=0 arm=1 previous=52352 now=61928 tapped=4 cpu_ns=4311000 wall_ns=3308865 alloc=2901712
+    ma1586_test.go:83: MA1586 exact lane=default-short pair=1 arm=1 previous=52352 now=61928 tapped=4 cpu_ns=4997000 wall_ns=3896765 alloc=2816264
+    ma1586_test.go:83: MA1586 exact lane=default-short pair=1 arm=0 previous=52352 now=61928 tapped=0 cpu_ns=4912000 wall_ns=3622042 alloc=3046360
+    ma1586_test.go:83: MA1586 exact lane=default-short pair=2 arm=0 previous=52352 now=61928 tapped=0 cpu_ns=7259000 wall_ns=5818280 alloc=3009008
+    ma1586_test.go:83: MA1586 exact lane=default-short pair=2 arm=1 previous=52352 now=61928 tapped=4 cpu_ns=7059000 wall_ns=5759061 alloc=2773544
+    ma1586_test.go:83: MA1586 exact lane=default-short pair=3 arm=1 previous=52352 now=61928 tapped=4 cpu_ns=3999000 wall_ns=3104246 alloc=2784368
+    ma1586_test.go:83: MA1586 exact lane=default-short pair=3 arm=0 previous=52352 now=61928 tapped=0 cpu_ns=4069000 wall_ns=2999038 alloc=3047096
+    ma1586_test.go:83: MA1586 exact lane=default-short pair=4 arm=0 previous=52352 now=61928 tapped=0 cpu_ns=4377000 wall_ns=3273191 alloc=3047280
+    ma1586_test.go:83: MA1586 exact lane=default-short pair=4 arm=1 previous=52352 now=61928 tapped=4 cpu_ns=4472000 wall_ns=3176671 alloc=2848128
+=== RUN   TestMA1586CursorEndToEnd/checkpoint-heavy
+    ma1586_test.go:83: MA1586 exact lane=checkpoint-heavy pair=0 arm=0 previous=486818 now=496422 tapped=0 cpu_ns=567064000 wall_ns=420818724 alloc=16445480
+    ma1586_test.go:83: MA1586 exact lane=checkpoint-heavy pair=0 arm=1 previous=486818 now=496422 tapped=4 cpu_ns=160965000 wall_ns=121054631 alloc=14858320
+    ma1586_test.go:83: MA1586 exact lane=checkpoint-heavy pair=1 arm=1 previous=486818 now=496422 tapped=4 cpu_ns=26870000 wall_ns=18508363 alloc=14643296
+    ma1586_test.go:83: MA1586 exact lane=checkpoint-heavy pair=1 arm=0 previous=486818 now=496422 tapped=0 cpu_ns=27614000 wall_ns=22429751 alloc=17030176
+    ma1586_test.go:83: MA1586 exact lane=checkpoint-heavy pair=2 arm=0 previous=486818 now=496422 tapped=0 cpu_ns=21957000 wall_ns=16419031 alloc=16638472
+    ma1586_test.go:83: MA1586 exact lane=checkpoint-heavy pair=2 arm=1 previous=486818 now=496422 tapped=4 cpu_ns=16881000 wall_ns=11729856 alloc=14671296
+    ma1586_test.go:83: MA1586 exact lane=checkpoint-heavy pair=3 arm=1 previous=486818 now=496422 tapped=4 cpu_ns=18447000 wall_ns=14684173 alloc=14639272
+    ma1586_test.go:83: MA1586 exact lane=checkpoint-heavy pair=3 arm=0 previous=486818 now=496422 tapped=0 cpu_ns=21017000 wall_ns=16250030 alloc=16599368
+    ma1586_test.go:83: MA1586 exact lane=checkpoint-heavy pair=4 arm=0 previous=486818 now=496422 tapped=0 cpu_ns=17463000 wall_ns=13222234 alloc=16602416
+    ma1586_test.go:83: MA1586 exact lane=checkpoint-heavy pair=4 arm=1 previous=486818 now=496422 tapped=4 cpu_ns=26848000 wall_ns=18850043 alloc=14625432
+=== RUN   TestMA1586CursorEndToEnd/sealed-fallback
+    ma1586_test.go:83: MA1586 exact lane=sealed-fallback pair=0 arm=0 previous=64322 now=73898 tapped=0 cpu_ns=7155000 wall_ns=5164089 alloc=11314736
+    ma1586_test.go:83: MA1586 exact lane=sealed-fallback pair=0 arm=1 previous=64322 now=73898 tapped=0 cpu_ns=6096000 wall_ns=4226317 alloc=11214352
+    ma1586_test.go:83: MA1586 exact lane=sealed-fallback pair=1 arm=1 previous=64322 now=73898 tapped=0 cpu_ns=7813000 wall_ns=5070680 alloc=11197920
+    ma1586_test.go:83: MA1586 exact lane=sealed-fallback pair=1 arm=0 previous=64322 now=73898 tapped=0 cpu_ns=5812000 wall_ns=4103051 alloc=11291400
+    ma1586_test.go:83: MA1586 exact lane=sealed-fallback pair=2 arm=0 previous=64322 now=73898 tapped=0 cpu_ns=5414000 wall_ns=3792573 alloc=11263512
+    ma1586_test.go:83: MA1586 exact lane=sealed-fallback pair=2 arm=1 previous=64322 now=73898 tapped=0 cpu_ns=6769000 wall_ns=5051480 alloc=11355744
+    ma1586_test.go:83: MA1586 exact lane=sealed-fallback pair=3 arm=1 previous=64322 now=73898 tapped=0 cpu_ns=6252000 wall_ns=4383124 alloc=11207880
+    ma1586_test.go:83: MA1586 exact lane=sealed-fallback pair=3 arm=0 previous=64322 now=73898 tapped=0 cpu_ns=6018000 wall_ns=4419738 alloc=11269536
+    ma1586_test.go:83: MA1586 exact lane=sealed-fallback pair=4 arm=0 previous=64322 now=73898 tapped=0 cpu_ns=11039000 wall_ns=10586238 alloc=11326480
+    ma1586_test.go:83: MA1586 exact lane=sealed-fallback pair=4 arm=1 previous=64322 now=73898 tapped=0 cpu_ns=7601000 wall_ns=5352929 alloc=11109328
+--- PASS: TestMA1586CursorEndToEnd (0.89s)
+    --- PASS: TestMA1586CursorEndToEnd/default-short (0.05s)
+    --- PASS: TestMA1586CursorEndToEnd/checkpoint-heavy (0.76s)
+    --- PASS: TestMA1586CursorEndToEnd/sealed-fallback (0.08s)
+PASS
+ok  	zeros3	0.908s
