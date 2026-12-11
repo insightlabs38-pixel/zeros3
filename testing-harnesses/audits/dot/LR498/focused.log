@@ -1,0 +1,162 @@
+=== RUN   TestLR498DictionaryTableTradeoff
+=== RUN   TestLR498DictionaryTableTradeoff/mixed=false/n=64
+    lr498_test.go:92: LR498 mixed=false n=64 f=20 stride=1 set=dev records=1849 dict=16384 baseline=1262905 gross=652710 net=619746 coded=1849 train_ns=2746917 train_alloc=4300800
+    lr498_test.go:92: LR498 mixed=false n=64 f=20 stride=1 set=holdout records=1251 dict=16384 baseline=952687 gross=467291 net=434327 coded=1249 train_ns=2746917 train_alloc=4300800
+    lr498_test.go:92: LR498 mixed=false n=64 f=18 stride=1 set=dev records=1849 dict=16384 baseline=1262905 gross=652875 net=619911 coded=1849 train_ns=1316713 train_alloc=1155072
+    lr498_test.go:92: LR498 mixed=false n=64 f=18 stride=1 set=holdout records=1251 dict=16384 baseline=952687 gross=467620 net=434656 coded=1249 train_ns=1316713 train_alloc=1155072
+    lr498_test.go:92: LR498 mixed=false n=64 f=16 stride=1 set=dev records=1849 dict=16384 baseline=1262905 gross=652748 net=619784 coded=1849 train_ns=903999 train_alloc=368640
+    lr498_test.go:92: LR498 mixed=false n=64 f=16 stride=1 set=holdout records=1251 dict=16384 baseline=952687 gross=467507 net=434543 coded=1249 train_ns=903999 train_alloc=368640
+    lr498_test.go:92: LR498 mixed=false n=64 f=20 stride=2 set=dev records=1849 dict=16384 baseline=1262905 gross=654907 net=621943 coded=1849 train_ns=6214153 train_alloc=4300800
+    lr498_test.go:92: LR498 mixed=false n=64 f=20 stride=2 set=holdout records=1251 dict=16384 baseline=952687 gross=469503 net=436539 coded=1249 train_ns=6214153 train_alloc=4300800
+    lr498_test.go:92: LR498 mixed=false n=64 f=18 stride=2 set=dev records=1849 dict=16384 baseline=1262905 gross=652938 net=619974 coded=1849 train_ns=1594746 train_alloc=1155072
+    lr498_test.go:92: LR498 mixed=false n=64 f=18 stride=2 set=holdout records=1251 dict=16384 baseline=952687 gross=467708 net=434744 coded=1249 train_ns=1594746 train_alloc=1155072
+    lr498_test.go:92: LR498 mixed=false n=64 f=16 stride=2 set=dev records=1849 dict=16384 baseline=1262905 gross=652691 net=619727 coded=1849 train_ns=1054972 train_alloc=368640
+    lr498_test.go:92: LR498 mixed=false n=64 f=16 stride=2 set=holdout records=1251 dict=16384 baseline=952687 gross=467451 net=434487 coded=1249 train_ns=1054972 train_alloc=368640
+    lr498_test.go:92: LR498 mixed=false n=64 f=18 stride=4 set=dev records=1849 dict=16384 baseline=1262905 gross=649592 net=616628 coded=1849 train_ns=858043 train_alloc=1155072
+    lr498_test.go:92: LR498 mixed=false n=64 f=18 stride=4 set=holdout records=1251 dict=16384 baseline=952687 gross=462670 net=429706 coded=1249 train_ns=858043 train_alloc=1155072
+=== RUN   TestLR498DictionaryTableTradeoff/mixed=false/n=256
+    lr498_test.go:92: LR498 mixed=false n=256 f=20 stride=1 set=dev records=1849 dict=16384 baseline=1262905 gross=655679 net=622715 coded=1849 train_ns=13451204 train_alloc=4579328
+    lr498_test.go:92: LR498 mixed=false n=256 f=20 stride=1 set=holdout records=1251 dict=16384 baseline=952687 gross=474703 net=441739 coded=1249 train_ns=13451204 train_alloc=4579328
+    lr498_test.go:92: LR498 mixed=false n=256 f=18 stride=1 set=dev records=1849 dict=16384 baseline=1262905 gross=655814 net=622850 coded=1849 train_ns=4608831 train_alloc=1433600
+    lr498_test.go:92: LR498 mixed=false n=256 f=18 stride=1 set=holdout records=1251 dict=16384 baseline=952687 gross=474765 net=441801 coded=1249 train_ns=4608831 train_alloc=1433600
+    lr498_test.go:92: LR498 mixed=false n=256 f=16 stride=1 set=dev records=1849 dict=16384 baseline=1262905 gross=656190 net=623226 coded=1849 train_ns=3317880 train_alloc=647168
+    lr498_test.go:92: LR498 mixed=false n=256 f=16 stride=1 set=holdout records=1251 dict=16384 baseline=952687 gross=474406 net=441442 coded=1249 train_ns=3317880 train_alloc=647168
+    lr498_test.go:92: LR498 mixed=false n=256 f=20 stride=2 set=dev records=1849 dict=16384 baseline=1262905 gross=658437 net=625473 coded=1849 train_ns=7888196 train_alloc=4579328
+    lr498_test.go:92: LR498 mixed=false n=256 f=20 stride=2 set=holdout records=1251 dict=16384 baseline=952687 gross=477210 net=444246 coded=1249 train_ns=7888196 train_alloc=4579328
+    lr498_test.go:92: LR498 mixed=false n=256 f=18 stride=2 set=dev records=1849 dict=16384 baseline=1262905 gross=654985 net=622021 coded=1849 train_ns=3257712 train_alloc=1433600
+    lr498_test.go:92: LR498 mixed=false n=256 f=18 stride=2 set=holdout records=1251 dict=16384 baseline=952687 gross=472677 net=439713 coded=1249 train_ns=3257712 train_alloc=1433600
+    lr498_test.go:92: LR498 mixed=false n=256 f=16 stride=2 set=dev records=1849 dict=16384 baseline=1262905 gross=658652 net=625688 coded=1849 train_ns=2819787 train_alloc=647168
+    lr498_test.go:92: LR498 mixed=false n=256 f=16 stride=2 set=holdout records=1251 dict=16384 baseline=952687 gross=476445 net=443481 coded=1249 train_ns=2819787 train_alloc=647168
+    lr498_test.go:92: LR498 mixed=false n=256 f=18 stride=4 set=dev records=1849 dict=16384 baseline=1262905 gross=661499 net=628535 coded=1849 train_ns=3485577 train_alloc=1433600
+    lr498_test.go:92: LR498 mixed=false n=256 f=18 stride=4 set=holdout records=1251 dict=16384 baseline=952687 gross=475079 net=442115 coded=1249 train_ns=3485577 train_alloc=1433600
+=== RUN   TestLR498DictionaryTableTradeoff/mixed=true/n=64
+    lr498_test.go:92: LR498 mixed=true n=64 f=20 stride=1 set=dev records=260 dict=16384 baseline=145661 gross=19563 net=-13401 coded=259 train_ns=2059979 train_alloc=4284416
+    lr498_test.go:92: LR498 mixed=true n=64 f=20 stride=1 set=holdout records=122 dict=16384 baseline=75423 gross=4988 net=-27976 coded=122 train_ns=2059979 train_alloc=4284416
+    lr498_test.go:92: LR498 mixed=true n=64 f=18 stride=1 set=dev records=260 dict=16384 baseline=145661 gross=19613 net=-13351 coded=259 train_ns=960888 train_alloc=1138688
+    lr498_test.go:92: LR498 mixed=true n=64 f=18 stride=1 set=holdout records=122 dict=16384 baseline=75423 gross=5078 net=-27886 coded=122 train_ns=960888 train_alloc=1138688
+    lr498_test.go:92: LR498 mixed=true n=64 f=16 stride=1 set=dev records=260 dict=16384 baseline=145661 gross=19414 net=-13550 coded=259 train_ns=753522 train_alloc=352256
+    lr498_test.go:92: LR498 mixed=true n=64 f=16 stride=1 set=holdout records=122 dict=16384 baseline=75423 gross=4993 net=-27971 coded=121 train_ns=753522 train_alloc=352256
+    lr498_test.go:92: LR498 mixed=true n=64 f=20 stride=2 set=dev records=260 dict=16384 baseline=145661 gross=19362 net=-13602 coded=259 train_ns=5349598 train_alloc=4284416
+    lr498_test.go:92: LR498 mixed=true n=64 f=20 stride=2 set=holdout records=122 dict=16384 baseline=75423 gross=5293 net=-27671 coded=122 train_ns=5349598 train_alloc=4284416
+    lr498_test.go:92: LR498 mixed=true n=64 f=18 stride=2 set=dev records=260 dict=16384 baseline=145661 gross=19371 net=-13593 coded=259 train_ns=2064837 train_alloc=1138688
+    lr498_test.go:92: LR498 mixed=true n=64 f=18 stride=2 set=holdout records=122 dict=16384 baseline=75423 gross=5304 net=-27660 coded=122 train_ns=2064837 train_alloc=1138688
+    lr498_test.go:92: LR498 mixed=true n=64 f=16 stride=2 set=dev records=260 dict=16384 baseline=145661 gross=19301 net=-13663 coded=259 train_ns=706447 train_alloc=352256
+    lr498_test.go:92: LR498 mixed=true n=64 f=16 stride=2 set=holdout records=122 dict=16384 baseline=75423 gross=5131 net=-27833 coded=122 train_ns=706447 train_alloc=352256
+    lr498_test.go:92: LR498 mixed=true n=64 f=18 stride=4 set=dev records=260 dict=16384 baseline=145661 gross=19303 net=-13661 coded=257 train_ns=1607971 train_alloc=1138688
+    lr498_test.go:92: LR498 mixed=true n=64 f=18 stride=4 set=holdout records=122 dict=16384 baseline=75423 gross=5292 net=-27672 coded=122 train_ns=1607971 train_alloc=1138688
+=== RUN   TestLR498DictionaryTableTradeoff/mixed=true/n=256
+    lr498_test.go:92: LR498 mixed=true n=256 f=20 stride=1 set=dev records=260 dict=16384 baseline=145661 gross=21357 net=-11607 coded=258 train_ns=7332413 train_alloc=4530176
+    lr498_test.go:92: LR498 mixed=true n=256 f=20 stride=1 set=holdout records=122 dict=16384 baseline=75423 gross=5837 net=-27127 coded=121 train_ns=7332413 train_alloc=4530176
+    lr498_test.go:92: LR498 mixed=true n=256 f=18 stride=1 set=dev records=260 dict=16384 baseline=145661 gross=21519 net=-11445 coded=258 train_ns=4672364 train_alloc=1384448
+    lr498_test.go:92: LR498 mixed=true n=256 f=18 stride=1 set=holdout records=122 dict=16384 baseline=75423 gross=6033 net=-26931 coded=121 train_ns=4672364 train_alloc=1384448
+    lr498_test.go:92: LR498 mixed=true n=256 f=16 stride=1 set=dev records=260 dict=16384 baseline=145661 gross=21494 net=-11470 coded=256 train_ns=3538113 train_alloc=598016
+    lr498_test.go:92: LR498 mixed=true n=256 f=16 stride=1 set=holdout records=122 dict=16384 baseline=75423 gross=5768 net=-27196 coded=121 train_ns=3538113 train_alloc=598016
+    lr498_test.go:92: LR498 mixed=true n=256 f=20 stride=2 set=dev records=260 dict=16384 baseline=145661 gross=21665 net=-11299 coded=255 train_ns=7569154 train_alloc=4530176
+    lr498_test.go:92: LR498 mixed=true n=256 f=20 stride=2 set=holdout records=122 dict=16384 baseline=75423 gross=5915 net=-27049 coded=121 train_ns=7569154 train_alloc=4530176
+    lr498_test.go:92: LR498 mixed=true n=256 f=18 stride=2 set=dev records=260 dict=16384 baseline=145661 gross=21740 net=-11224 coded=258 train_ns=4018933 train_alloc=1384448
+    lr498_test.go:92: LR498 mixed=true n=256 f=18 stride=2 set=holdout records=122 dict=16384 baseline=75423 gross=6048 net=-26916 coded=122 train_ns=4018933 train_alloc=1384448
+    lr498_test.go:92: LR498 mixed=true n=256 f=16 stride=2 set=dev records=260 dict=16384 baseline=145661 gross=21646 net=-11318 coded=255 train_ns=3629324 train_alloc=598016
+    lr498_test.go:92: LR498 mixed=true n=256 f=16 stride=2 set=holdout records=122 dict=16384 baseline=75423 gross=5696 net=-27268 coded=121 train_ns=3629324 train_alloc=598016
+    lr498_test.go:92: LR498 mixed=true n=256 f=18 stride=4 set=dev records=260 dict=16384 baseline=145661 gross=21718 net=-11246 coded=258 train_ns=3689518 train_alloc=1384448
+    lr498_test.go:92: LR498 mixed=true n=256 f=18 stride=4 set=holdout records=122 dict=16384 baseline=75423 gross=6076 net=-26888 coded=122 train_ns=3689518 train_alloc=1384448
+--- PASS: TestLR498DictionaryTableTradeoff (3.49s)
+    --- PASS: TestLR498DictionaryTableTradeoff/mixed=false/n=64 (1.47s)
+    --- PASS: TestLR498DictionaryTableTradeoff/mixed=false/n=256 (1.25s)
+    --- PASS: TestLR498DictionaryTableTradeoff/mixed=true/n=64 (0.17s)
+    --- PASS: TestLR498DictionaryTableTradeoff/mixed=true/n=256 (0.25s)
+=== RUN   TestLR499SharedContextSuffixes
+    lr499_suffix_test.go:95: LR499 arm mixed=false train=64 target=64 price_records=64 confirm_records=64 suffix=4096 predict=2004 actual=3914 cpu_ns=3067706
+    lr499_suffix_test.go:95: LR499 arm mixed=false train=64 target=64 price_records=64 confirm_records=64 suffix=8192 predict=2450 actual=3095 cpu_ns=1764457
+    lr499_suffix_test.go:95: LR499 arm mixed=false train=64 target=64 price_records=64 confirm_records=64 suffix=12288 predict=-3865 actual=-3474 cpu_ns=2046688
+    lr499_suffix_test.go:95: LR499 arm mixed=false train=64 target=64 price_records=64 confirm_records=64 suffix=16384 predict=-11322 actual=-10466 cpu_ns=1942175
+    lr499_suffix_test.go:105: LR499 selection mixed=false train=64 target=64 selected=0 stock_net=0 adaptive_net=0
+    lr499_suffix_test.go:95: LR499 arm mixed=false train=64 target=128 price_records=128 confirm_records=128 suffix=4096 predict=12597 actual=16535 cpu_ns=4205115
+    lr499_suffix_test.go:95: LR499 arm mixed=false train=64 target=128 price_records=128 confirm_records=128 suffix=8192 predict=21282 actual=23033 cpu_ns=3411865
+    lr499_suffix_test.go:95: LR499 arm mixed=false train=64 target=128 price_records=128 confirm_records=128 suffix=12288 predict=17609 actual=17914 cpu_ns=3277783
+    lr499_suffix_test.go:95: LR499 arm mixed=false train=64 target=128 price_records=128 confirm_records=128 suffix=16384 predict=11182 actual=12378 cpu_ns=3591717
+    lr499_suffix_test.go:105: LR499 selection mixed=false train=64 target=128 selected=8192 stock_net=12378 adaptive_net=23033
+    lr499_suffix_test.go:95: LR499 arm mixed=false train=64 target=256 price_records=256 confirm_records=256 suffix=4096 predict=35087 actual=43206 cpu_ns=7212549
+    lr499_suffix_test.go:95: LR499 arm mixed=false train=64 target=256 price_records=256 confirm_records=256 suffix=8192 predict=62671 actual=64694 cpu_ns=6760035
+    lr499_suffix_test.go:95: LR499 arm mixed=false train=64 target=256 price_records=256 confirm_records=256 suffix=12288 predict=63504 actual=63016 cpu_ns=6360151
+    lr499_suffix_test.go:95: LR499 arm mixed=false train=64 target=256 price_records=256 confirm_records=256 suffix=16384 predict=58737 actual=59753 cpu_ns=6471609
+    lr499_suffix_test.go:105: LR499 selection mixed=false train=64 target=256 selected=12288 stock_net=59753 adaptive_net=63016
+    lr499_suffix_test.go:95: LR499 arm mixed=false train=128 target=64 price_records=64 confirm_records=64 suffix=4096 predict=2431 actual=4318 cpu_ns=1816365
+    lr499_suffix_test.go:95: LR499 arm mixed=false train=128 target=64 price_records=64 confirm_records=64 suffix=8192 predict=2837 actual=3218 cpu_ns=2229539
+    lr499_suffix_test.go:95: LR499 arm mixed=false train=128 target=64 price_records=64 confirm_records=64 suffix=12288 predict=-3690 actual=-3306 cpu_ns=1983327
+    lr499_suffix_test.go:95: LR499 arm mixed=false train=128 target=64 price_records=64 confirm_records=64 suffix=16384 predict=-11089 actual=-10326 cpu_ns=1777747
+    lr499_suffix_test.go:105: LR499 selection mixed=false train=128 target=64 selected=4096 stock_net=0 adaptive_net=4318
+    lr499_suffix_test.go:95: LR499 arm mixed=false train=128 target=128 price_records=128 confirm_records=128 suffix=4096 predict=13413 actual=17178 cpu_ns=3884970
+    lr499_suffix_test.go:95: LR499 arm mixed=false train=128 target=128 price_records=128 confirm_records=128 suffix=8192 predict=21703 actual=23060 cpu_ns=5550458
+    lr499_suffix_test.go:95: LR499 arm mixed=false train=128 target=128 price_records=128 confirm_records=128 suffix=12288 predict=17329 actual=18026 cpu_ns=4331165
+    lr499_suffix_test.go:95: LR499 arm mixed=false train=128 target=128 price_records=128 confirm_records=128 suffix=16384 predict=10757 actual=12529 cpu_ns=3530225
+    lr499_suffix_test.go:105: LR499 selection mixed=false train=128 target=128 selected=8192 stock_net=12529 adaptive_net=23060
+    lr499_suffix_test.go:95: LR499 arm mixed=false train=128 target=256 price_records=256 confirm_records=256 suffix=4096 predict=36572 actual=44485 cpu_ns=7688167
+    lr499_suffix_test.go:95: LR499 arm mixed=false train=128 target=256 price_records=256 confirm_records=256 suffix=8192 predict=63462 actual=65029 cpu_ns=6609728
+    lr499_suffix_test.go:95: LR499 arm mixed=false train=128 target=256 price_records=256 confirm_records=256 suffix=12288 predict=62782 actual=63069 cpu_ns=6501234
+    lr499_suffix_test.go:95: LR499 arm mixed=false train=128 target=256 price_records=256 confirm_records=256 suffix=16384 predict=57963 actual=60191 cpu_ns=7350938
+    lr499_suffix_test.go:105: LR499 selection mixed=false train=128 target=256 selected=8192 stock_net=60191 adaptive_net=65029
+    lr499_suffix_test.go:95: LR499 arm mixed=false train=256 target=64 price_records=64 confirm_records=64 suffix=4096 predict=2360 actual=4200 cpu_ns=1978240
+    lr499_suffix_test.go:95: LR499 arm mixed=false train=256 target=64 price_records=64 confirm_records=64 suffix=8192 predict=2830 actual=3195 cpu_ns=2010949
+    lr499_suffix_test.go:95: LR499 arm mixed=false train=256 target=64 price_records=64 confirm_records=64 suffix=12288 predict=-3856 actual=-3259 cpu_ns=2481850
+    lr499_suffix_test.go:95: LR499 arm mixed=false train=256 target=64 price_records=64 confirm_records=64 suffix=16384 predict=-11103 actual=-10504 cpu_ns=5477692
+    lr499_suffix_test.go:105: LR499 selection mixed=false train=256 target=64 selected=4096 stock_net=0 adaptive_net=4200
+    lr499_suffix_test.go:95: LR499 arm mixed=false train=256 target=128 price_records=128 confirm_records=128 suffix=4096 predict=13403 actual=17192 cpu_ns=3591257
+    lr499_suffix_test.go:95: LR499 arm mixed=false train=256 target=128 price_records=128 confirm_records=128 suffix=8192 predict=22016 actual=23412 cpu_ns=4635455
+    lr499_suffix_test.go:95: LR499 arm mixed=false train=256 target=128 price_records=128 confirm_records=128 suffix=12288 predict=17088 actual=18763 cpu_ns=3689786
+    lr499_suffix_test.go:95: LR499 arm mixed=false train=256 target=128 price_records=128 confirm_records=128 suffix=16384 predict=11042 actual=12580 cpu_ns=5580342
+    lr499_suffix_test.go:105: LR499 selection mixed=false train=256 target=128 selected=8192 stock_net=12580 adaptive_net=23412
+    lr499_suffix_test.go:95: LR499 arm mixed=false train=256 target=256 price_records=256 confirm_records=256 suffix=4096 predict=36263 actual=44124 cpu_ns=9148895
+    lr499_suffix_test.go:95: LR499 arm mixed=false train=256 target=256 price_records=256 confirm_records=256 suffix=8192 predict=63621 actual=65990 cpu_ns=9070036
+    lr499_suffix_test.go:95: LR499 arm mixed=false train=256 target=256 price_records=256 confirm_records=256 suffix=12288 predict=62473 actual=65092 cpu_ns=6329074
+    lr499_suffix_test.go:95: LR499 arm mixed=false train=256 target=256 price_records=256 confirm_records=256 suffix=16384 predict=58961 actual=60964 cpu_ns=6307181
+    lr499_suffix_test.go:105: LR499 selection mixed=false train=256 target=256 selected=8192 stock_net=60964 adaptive_net=65990
+    lr499_suffix_test.go:108: LR499 exact nested replay mixed=false checks=336
+    lr499_suffix_test.go:95: LR499 arm mixed=true train=64 target=64 price_records=64 confirm_records=64 suffix=4096 predict=-5626 actual=-7754 cpu_ns=1547258
+    lr499_suffix_test.go:95: LR499 arm mixed=true train=64 target=64 price_records=64 confirm_records=64 suffix=8192 predict=-13413 actual=-15867 cpu_ns=2139323
+    lr499_suffix_test.go:95: LR499 arm mixed=true train=64 target=64 price_records=64 confirm_records=64 suffix=12288 predict=-19843 actual=-22170 cpu_ns=2228187
+    lr499_suffix_test.go:95: LR499 arm mixed=true train=64 target=64 price_records=64 confirm_records=64 suffix=16384 predict=-27756 actual=-30176 cpu_ns=1651465
+    lr499_suffix_test.go:105: LR499 selection mixed=true train=64 target=64 selected=0 stock_net=0 adaptive_net=0
+    lr499_suffix_test.go:95: LR499 arm mixed=true train=64 target=128 price_records=128 confirm_records=122 suffix=4096 predict=-2816 actual=-7417 cpu_ns=3204503
+    lr499_suffix_test.go:95: LR499 arm mixed=true train=64 target=128 price_records=128 confirm_records=122 suffix=8192 predict=-10317 actual=-15419 cpu_ns=3332906
+    lr499_suffix_test.go:95: LR499 arm mixed=true train=64 target=128 price_records=128 confirm_records=122 suffix=12288 predict=-15112 actual=-20357 cpu_ns=4881177
+    lr499_suffix_test.go:95: LR499 arm mixed=true train=64 target=128 price_records=128 confirm_records=122 suffix=16384 predict=-22883 actual=-27976 cpu_ns=3982888
+    lr499_suffix_test.go:105: LR499 selection mixed=true train=64 target=128 selected=0 stock_net=0 adaptive_net=0
+    lr499_suffix_test.go:95: LR499 arm mixed=true train=64 target=256 price_records=256 confirm_records=122 suffix=4096 predict=1852 actual=-7417 cpu_ns=8367424
+    lr499_suffix_test.go:95: LR499 arm mixed=true train=64 target=256 price_records=256 confirm_records=122 suffix=8192 predict=-4945 actual=-15419 cpu_ns=6285027
+    lr499_suffix_test.go:95: LR499 arm mixed=true train=64 target=256 price_records=256 confirm_records=122 suffix=12288 predict=-6152 actual=-20357 cpu_ns=9306814
+    lr499_suffix_test.go:95: LR499 arm mixed=true train=64 target=256 price_records=256 confirm_records=122 suffix=16384 predict=-13651 actual=-27976 cpu_ns=7727071
+    lr499_suffix_test.go:105: LR499 selection mixed=true train=64 target=256 selected=0 stock_net=0 adaptive_net=0
+    lr499_suffix_test.go:95: LR499 arm mixed=true train=128 target=64 price_records=64 confirm_records=64 suffix=4096 predict=-5359 actual=-7793 cpu_ns=1885029
+    lr499_suffix_test.go:95: LR499 arm mixed=true train=128 target=64 price_records=64 confirm_records=64 suffix=8192 predict=-13097 actual=-15925 cpu_ns=2378309
+    lr499_suffix_test.go:95: LR499 arm mixed=true train=128 target=64 price_records=64 confirm_records=64 suffix=12288 predict=-19494 actual=-22817 cpu_ns=2086863
+    lr499_suffix_test.go:95: LR499 arm mixed=true train=128 target=64 price_records=64 confirm_records=64 suffix=16384 predict=-27539 actual=-30421 cpu_ns=1965580
+    lr499_suffix_test.go:105: LR499 selection mixed=true train=128 target=64 selected=0 stock_net=0 adaptive_net=0
+    lr499_suffix_test.go:95: LR499 arm mixed=true train=128 target=128 price_records=128 confirm_records=122 suffix=4096 predict=-2501 actual=-7501 cpu_ns=2835254
+    lr499_suffix_test.go:95: LR499 arm mixed=true train=128 target=128 price_records=128 confirm_records=122 suffix=8192 predict=-10007 actual=-15534 cpu_ns=2827363
+    lr499_suffix_test.go:95: LR499 arm mixed=true train=128 target=128 price_records=128 confirm_records=122 suffix=12288 predict=-14623 actual=-21084 cpu_ns=3361019
+    lr499_suffix_test.go:95: LR499 arm mixed=true train=128 target=128 price_records=128 confirm_records=122 suffix=16384 predict=-22507 actual=-28296 cpu_ns=4099064
+    lr499_suffix_test.go:105: LR499 selection mixed=true train=128 target=128 selected=0 stock_net=0 adaptive_net=0
+    lr499_suffix_test.go:95: LR499 arm mixed=true train=128 target=256 price_records=256 confirm_records=122 suffix=4096 predict=2057 actual=-7501 cpu_ns=5608535
+    lr499_suffix_test.go:95: LR499 arm mixed=true train=128 target=256 price_records=256 confirm_records=122 suffix=8192 predict=-4775 actual=-15534 cpu_ns=6546112
+    lr499_suffix_test.go:95: LR499 arm mixed=true train=128 target=256 price_records=256 confirm_records=122 suffix=12288 predict=-5471 actual=-21084 cpu_ns=8101392
+    lr499_suffix_test.go:95: LR499 arm mixed=true train=128 target=256 price_records=256 confirm_records=122 suffix=16384 predict=-12926 actual=-28296 cpu_ns=6867598
+    lr499_suffix_test.go:105: LR499 selection mixed=true train=128 target=256 selected=0 stock_net=0 adaptive_net=0
+    lr499_suffix_test.go:95: LR499 arm mixed=true train=256 target=64 price_records=64 confirm_records=64 suffix=4096 predict=-5428 actual=-7797 cpu_ns=1514238
+    lr499_suffix_test.go:95: LR499 arm mixed=true train=256 target=64 price_records=64 confirm_records=64 suffix=8192 predict=-12919 actual=-15772 cpu_ns=2242068
+    lr499_suffix_test.go:95: LR499 arm mixed=true train=256 target=64 price_records=64 confirm_records=64 suffix=12288 predict=-19404 actual=-21816 cpu_ns=1608651
+    lr499_suffix_test.go:95: LR499 arm mixed=true train=256 target=64 price_records=64 confirm_records=64 suffix=16384 predict=-27307 actual=-29613 cpu_ns=1639748
+    lr499_suffix_test.go:105: LR499 selection mixed=true train=256 target=64 selected=0 stock_net=0 adaptive_net=0
+    lr499_suffix_test.go:95: LR499 arm mixed=true train=256 target=128 price_records=128 confirm_records=122 suffix=4096 predict=-2470 actual=-7497 cpu_ns=2801233
+    lr499_suffix_test.go:95: LR499 arm mixed=true train=256 target=128 price_records=128 confirm_records=122 suffix=8192 predict=-9492 actual=-15261 cpu_ns=2935235
+    lr499_suffix_test.go:95: LR499 arm mixed=true train=256 target=128 price_records=128 confirm_records=122 suffix=12288 predict=-14269 actual=-19837 cpu_ns=6695449
+    lr499_suffix_test.go:95: LR499 arm mixed=true train=256 target=128 price_records=128 confirm_records=122 suffix=16384 predict=-22024 actual=-27127 cpu_ns=3179985
+    lr499_suffix_test.go:105: LR499 selection mixed=true train=256 target=128 selected=0 stock_net=0 adaptive_net=0
+    lr499_suffix_test.go:95: LR499 arm mixed=true train=256 target=256 price_records=256 confirm_records=122 suffix=4096 predict=2521 actual=-7497 cpu_ns=8297539
+    lr499_suffix_test.go:95: LR499 arm mixed=true train=256 target=256 price_records=256 confirm_records=122 suffix=8192 predict=-3147 actual=-15261 cpu_ns=6426531
+    lr499_suffix_test.go:95: LR499 arm mixed=true train=256 target=256 price_records=256 confirm_records=122 suffix=12288 predict=-4468 actual=-19837 cpu_ns=7281283
+    lr499_suffix_test.go:95: LR499 arm mixed=true train=256 target=256 price_records=256 confirm_records=122 suffix=16384 predict=-11858 actual=-27127 cpu_ns=7694327
+    lr499_suffix_test.go:105: LR499 selection mixed=true train=256 target=256 selected=4096 stock_net=0 adaptive_net=-7497
+    lr499_suffix_test.go:108: LR499 exact nested replay mixed=true checks=172
+--- PASS: TestLR499SharedContextSuffixes (1.59s)
+PASS
+ok  	zeros3	5.096s

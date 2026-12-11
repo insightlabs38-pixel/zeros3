@@ -1,0 +1,7 @@
+# LR499: shorter preset suffixes pay in curl, not universally
+
+Train a 16 KiB COVER dictionary once and price its 4, 8, 12 and 16 KiB suffixes. Use only newer-release records to choose the suffix, requiring predicted savings over 125% of its two-copy framing cost. Compare against the full suffix or no context. Confirm against earlier changed-content records. Stock DEFLATE replays reconstructed all 508 sampled records exactly.
+
+A shorter suffix improved confirmed curl pack payload economics in 8/9 settings, and tied in the ninth. Gains versus the full-only policy were 3.3–10.8 kB where the full-only policy admitted, plus 4.2–4.3 kB in two settings where only a shorter suffix was profitable. Mixed nginx+jq tied in eight settings; the last mode chose 4 KiB on 256 pricing records but lost 7,497 bytes on 122 changed-content records. This arm conflates distribution transfer with record count, so it does not by itself establish a true cross-version prediction failure. Test size-matched and real complete packs before any adoption. Extra pricing is not free and is included per candidate in the raw receipts.
+
+The approach borrows the suffix ordering already used by ZeroS3's cold context selector, while keeping the current hot representation. [The COVER paper](https://people.eng.unimelb.edu.au/ammoffat/abstracts/lpmw16www.pdf) supplies the coverage rationale; [zstd training documentation](https://github.com/meta/zstd/blob/dev/programs/zstd.1.md) describes a separate dictionary-size/ratio tradeoff.
