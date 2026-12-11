@@ -52,3 +52,10 @@ confirmed actual below-threshold reclaim after copying 333 KB.
 [MA1351](../MA1351/RESULT.md) shows the scope: ordinary repack can
 reuse a verified copy in another tier whereas explicit placement
 does not. Keep those policies separate.
+
+[MA1352](../MA1352/RESULT.md) is the qualified ordinary offline
+repack price correction. It has a cumulative DF71/72 patch
+(including MA1345), or the additive patch to exact MA1345.
+Use one form, not both. The online/placement and general
+recompression samplers remain unchanged. This stack is separate
+from the [MA1332 prune port](../MA1332/RESULT.md).
