@@ -1,0 +1,24 @@
+=== RUN   TestMA1473IndependentPresetFlights
+    ma1473_test.go:174: MA1473 pair=0 arm=0 delay=0 loads=1/2 index_bytes=210632 max_ns=759334/880176
+    ma1473_test.go:174: MA1473 pair=0 arm=1 delay=0 loads=1/1 index_bytes=127248 max_ns=122735/316031
+    ma1473_test.go:174: MA1473 pair=1 arm=1 delay=0 loads=1/1 index_bytes=127248 max_ns=276762/334424
+    ma1473_test.go:174: MA1473 pair=1 arm=0 delay=0 loads=2/2 index_bytes=254496 max_ns=349652/365906
+    ma1473_test.go:174: MA1473 pair=2 arm=0 delay=0 loads=1/1 index_bytes=127248 max_ns=106240/169525
+    ma1473_test.go:174: MA1473 pair=2 arm=1 delay=0 loads=1/1 index_bytes=127248 max_ns=234798/123365
+    ma1473_test.go:174: MA1473 pair=3 arm=1 delay=0 loads=1/1 index_bytes=127248 max_ns=90656/145279
+    ma1473_test.go:174: MA1473 pair=3 arm=0 delay=0 loads=1/2 index_bytes=210632 max_ns=395887/797136
+    ma1473_test.go:174: MA1473 pair=4 arm=0 delay=0 loads=1/1 index_bytes=127248 max_ns=923856/356927
+    ma1473_test.go:174: MA1473 pair=4 arm=1 delay=0 loads=1/1 index_bytes=127248 max_ns=98288/140932
+    ma1473_test.go:174: MA1473 pair=0 arm=0 delay=3000000 loads=8/2 index_bytes=517680 max_ns=4829614/1372863
+    ma1473_test.go:174: MA1473 pair=0 arm=1 delay=3000000 loads=1/1 index_bytes=127248 max_ns=3695351/236577
+    ma1473_test.go:174: MA1473 pair=1 arm=1 delay=3000000 loads=1/1 index_bytes=127248 max_ns=3411488/2031865
+    ma1473_test.go:174: MA1473 pair=1 arm=0 delay=3000000 loads=8/2 index_bytes=517680 max_ns=3716403/194448
+    ma1473_test.go:174: MA1473 pair=2 arm=0 delay=3000000 loads=8/2 index_bytes=517680 max_ns=4533830/222415
+    ma1473_test.go:174: MA1473 pair=2 arm=1 delay=3000000 loads=1/1 index_bytes=127248 max_ns=3456371/503619
+    ma1473_test.go:174: MA1473 pair=3 arm=1 delay=3000000 loads=1/1 index_bytes=127248 max_ns=3787510/268600
+    ma1473_test.go:174: MA1473 pair=3 arm=0 delay=3000000 loads=8/2 index_bytes=517680 max_ns=4583174/432462
+    ma1473_test.go:174: MA1473 pair=4 arm=0 delay=3000000 loads=8/2 index_bytes=517680 max_ns=4908965/174874
+    ma1473_test.go:174: MA1473 pair=4 arm=1 delay=3000000 loads=1/1 index_bytes=127248 max_ns=4019945/260082
+--- PASS: TestMA1473IndependentPresetFlights (1.32s)
+PASS
+ok  	zeros3	1.342s
