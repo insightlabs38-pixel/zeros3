@@ -1,0 +1,36 @@
+=== RUN   TestMA1355ListOneLookup
+=== RUN   TestMA1355ListOneLookup/clustered
+    ma1355_list_handles_linux_test.go:85: MA1355 lane=clustered packs=2 pair=0 mode=0 rows=1000 wall=1251074 alloc=377672 opens=2 held=0
+    ma1355_list_handles_linux_test.go:85: MA1355 lane=clustered packs=2 pair=0 mode=1 rows=1000 wall=1119295 alloc=377368 opens=2 held=0
+    ma1355_list_handles_linux_test.go:85: MA1355 lane=clustered packs=2 pair=1 mode=1 rows=1000 wall=872043 alloc=377368 opens=2 held=0
+    ma1355_list_handles_linux_test.go:85: MA1355 lane=clustered packs=2 pair=1 mode=0 rows=1000 wall=1070852 alloc=377368 opens=2 held=0
+    ma1355_list_handles_linux_test.go:85: MA1355 lane=clustered packs=2 pair=2 mode=0 rows=1000 wall=913646 alloc=377368 opens=2 held=0
+    ma1355_list_handles_linux_test.go:85: MA1355 lane=clustered packs=2 pair=2 mode=1 rows=1000 wall=770571 alloc=377368 opens=2 held=0
+    ma1355_list_handles_linux_test.go:85: MA1355 lane=clustered packs=2 pair=3 mode=1 rows=1000 wall=1025925 alloc=377368 opens=2 held=0
+    ma1355_list_handles_linux_test.go:85: MA1355 lane=clustered packs=2 pair=3 mode=0 rows=1000 wall=894187 alloc=377368 opens=2 held=0
+    ma1355_list_handles_linux_test.go:85: MA1355 lane=clustered packs=2 pair=4 mode=0 rows=1000 wall=845483 alloc=377368 opens=2 held=0
+    ma1355_list_handles_linux_test.go:85: MA1355 lane=clustered packs=2 pair=4 mode=1 rows=1000 wall=898934 alloc=377368 opens=2 held=0
+    ma1355_list_handles_linux_test.go:85: MA1355 lane=clustered packs=2 pair=5 mode=1 rows=1000 wall=903100 alloc=377368 opens=2 held=0
+    ma1355_list_handles_linux_test.go:85: MA1355 lane=clustered packs=2 pair=5 mode=0 rows=1000 wall=1143232 alloc=377368 opens=2 held=0
+    ma1355_list_handles_linux_test.go:85: MA1355 lane=clustered packs=2 pair=6 mode=0 rows=1000 wall=1033897 alloc=377368 opens=2 held=0
+    ma1355_list_handles_linux_test.go:85: MA1355 lane=clustered packs=2 pair=6 mode=1 rows=1000 wall=987086 alloc=377368 opens=2 held=0
+=== RUN   TestMA1355ListOneLookup/interleaved
+    ma1355_list_handles_linux_test.go:85: MA1355 lane=interleaved packs=12 pair=0 mode=0 rows=1000 wall=1838849 alloc=382048 opens=12 held=0
+    ma1355_list_handles_linux_test.go:85: MA1355 lane=interleaved packs=12 pair=0 mode=1 rows=1000 wall=1505838 alloc=381288 opens=12 held=0
+    ma1355_list_handles_linux_test.go:85: MA1355 lane=interleaved packs=12 pair=1 mode=1 rows=1000 wall=1022600 alloc=381288 opens=12 held=0
+    ma1355_list_handles_linux_test.go:85: MA1355 lane=interleaved packs=12 pair=1 mode=0 rows=1000 wall=889960 alloc=381288 opens=12 held=0
+    ma1355_list_handles_linux_test.go:85: MA1355 lane=interleaved packs=12 pair=2 mode=0 rows=1000 wall=1082971 alloc=381288 opens=12 held=0
+    ma1355_list_handles_linux_test.go:85: MA1355 lane=interleaved packs=12 pair=2 mode=1 rows=1000 wall=1010942 alloc=381288 opens=12 held=0
+    ma1355_list_handles_linux_test.go:85: MA1355 lane=interleaved packs=12 pair=3 mode=1 rows=1000 wall=783820 alloc=381288 opens=12 held=0
+    ma1355_list_handles_linux_test.go:85: MA1355 lane=interleaved packs=12 pair=3 mode=0 rows=1000 wall=938263 alloc=381288 opens=12 held=0
+    ma1355_list_handles_linux_test.go:85: MA1355 lane=interleaved packs=12 pair=4 mode=0 rows=1000 wall=900946 alloc=381288 opens=12 held=0
+    ma1355_list_handles_linux_test.go:85: MA1355 lane=interleaved packs=12 pair=4 mode=1 rows=1000 wall=1117764 alloc=381288 opens=12 held=0
+    ma1355_list_handles_linux_test.go:85: MA1355 lane=interleaved packs=12 pair=5 mode=1 rows=1000 wall=935569 alloc=381288 opens=12 held=0
+    ma1355_list_handles_linux_test.go:85: MA1355 lane=interleaved packs=12 pair=5 mode=0 rows=1000 wall=841618 alloc=381288 opens=12 held=0
+    ma1355_list_handles_linux_test.go:85: MA1355 lane=interleaved packs=12 pair=6 mode=0 rows=1000 wall=977783 alloc=381288 opens=12 held=0
+    ma1355_list_handles_linux_test.go:85: MA1355 lane=interleaved packs=12 pair=6 mode=1 rows=1000 wall=966976 alloc=381288 opens=12 held=0
+--- PASS: TestMA1355ListOneLookup (0.14s)
+    --- PASS: TestMA1355ListOneLookup/clustered (0.07s)
+    --- PASS: TestMA1355ListOneLookup/interleaved (0.07s)
+PASS
+ok  	zeros3	0.153s
