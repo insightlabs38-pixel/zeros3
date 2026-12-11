@@ -1,0 +1,38 @@
+=== RUN   TestMA1231ShortScanWindows
+=== RUN   TestMA1231ShortScanWindows/32/786432
+    ma1231_test.go:101: small scan window control not exercised 787600
+=== RUN   TestMA1231ShortScanWindows/24/1126400
+    ma1231_test.go:103: fixture_bytes=1126400 packs=24 min_pack=1127432 max_pack=1127976
+    ma1231_test.go:165: fixture=1126400 packs=24 pair=0 mode=0 held=67108864 actual=67108864 actual_peak=67108864 charged_peak=67108864 budget_misses=8 window_alloc=67108864 heap_alloc=96529896 cpu=154204000 wall=91973958 bytes=27040416 gets=32
+    ma1231_test.go:165: fixture=1126400 packs=24 pair=0 mode=1 held=67108864 actual=33554432 actual_peak=33554432 charged_peak=67108864 budget_misses=13 window_alloc=35651584 heap_alloc=43642536 cpu=80661000 wall=41084785 bytes=27040416 gets=37
+    ma1231_test.go:165: fixture=1126400 packs=24 pair=0 mode=2 held=50331648 actual=50331648 actual_peak=50331648 charged_peak=50331648 budget_misses=0 window_alloc=50331648 heap_alloc=55914128 cpu=58855000 wall=30635759 bytes=27040416 gets=24
+    ma1231_test.go:165: fixture=1126400 packs=24 pair=1 mode=1 held=67108864 actual=33554432 actual_peak=33554432 charged_peak=67108864 budget_misses=8 window_alloc=35651584 heap_alloc=40955072 cpu=57398000 wall=30384189 bytes=27040416 gets=32
+    ma1231_test.go:165: fixture=1126400 packs=24 pair=1 mode=2 held=50331648 actual=50331648 actual_peak=50331648 charged_peak=50331648 budget_misses=0 window_alloc=50331648 heap_alloc=56951576 cpu=60188000 wall=31029402 bytes=27040416 gets=24
+    ma1231_test.go:165: fixture=1126400 packs=24 pair=1 mode=0 held=67108864 actual=67108864 actual_peak=67108864 charged_peak=67108864 budget_misses=8 window_alloc=71303168 heap_alloc=76571536 cpu=58144000 wall=29701742 bytes=27040416 gets=32
+    ma1231_test.go:165: fixture=1126400 packs=24 pair=2 mode=2 held=50331648 actual=50331648 actual_peak=50331648 charged_peak=50331648 budget_misses=0 window_alloc=50331648 heap_alloc=55412248 cpu=56846000 wall=29491845 bytes=27040416 gets=24
+    ma1231_test.go:165: fixture=1126400 packs=24 pair=2 mode=0 held=67108864 actual=67108864 actual_peak=67108864 charged_peak=67108864 budget_misses=11 window_alloc=71303168 heap_alloc=76502080 cpu=59553000 wall=30787042 bytes=27040416 gets=35
+    ma1231_test.go:165: fixture=1126400 packs=24 pair=2 mode=1 held=67108864 actual=33554432 actual_peak=33554432 charged_peak=67108864 budget_misses=8 window_alloc=33554432 heap_alloc=38815656 cpu=52538000 wall=26579132 bytes=27040416 gets=32
+    ma1231_test.go:165: fixture=1126400 packs=24 pair=3 mode=0 held=67108864 actual=67108864 actual_peak=67108864 charged_peak=67108864 budget_misses=9 window_alloc=67108864 heap_alloc=73623640 cpu=49849000 wall=23835476 bytes=27040416 gets=33
+    ma1231_test.go:165: fixture=1126400 packs=24 pair=3 mode=1 held=67108864 actual=33554432 actual_peak=33554432 charged_peak=67108864 budget_misses=12 window_alloc=35651584 heap_alloc=40829928 cpu=44549000 wall=22844959 bytes=27040416 gets=36
+    ma1231_test.go:165: fixture=1126400 packs=24 pair=3 mode=2 held=50331648 actual=50331648 actual_peak=50331648 charged_peak=50331648 budget_misses=0 window_alloc=50331648 heap_alloc=55291056 cpu=40381000 wall=20703548 bytes=27040416 gets=24
+=== RUN   TestMA1231ShortScanWindows/4/6291456
+    ma1231_test.go:103: fixture_bytes=6291456 packs=4 min_pack=6297452 max_pack=6298064
+    ma1231_test.go:165: fixture=6291456 packs=4 pair=0 mode=0 held=33554432 actual=33554432 actual_peak=33554432 charged_peak=33554432 budget_misses=0 window_alloc=33554432 heap_alloc=51870464 cpu=67303000 wall=36183799 bytes=25171712 gets=8
+    ma1231_test.go:165: fixture=6291456 packs=4 pair=0 mode=1 held=33554432 actual=33554432 actual_peak=33554432 charged_peak=33554432 budget_misses=0 window_alloc=33554432 heap_alloc=73507296 cpu=78796000 wall=43299035 bytes=25171712 gets=8
+    ma1231_test.go:165: fixture=6291456 packs=4 pair=0 mode=2 held=33554432 actual=33554432 actual_peak=33554432 charged_peak=33554432 budget_misses=0 window_alloc=33554432 heap_alloc=51374072 cpu=76929000 wall=43538001 bytes=25171712 gets=8
+    ma1231_test.go:165: fixture=6291456 packs=4 pair=1 mode=1 held=33554432 actual=33554432 actual_peak=33554432 charged_peak=33554432 budget_misses=0 window_alloc=33554432 heap_alloc=51770856 cpu=54723000 wall=29322986 bytes=25171712 gets=8
+    ma1231_test.go:165: fixture=6291456 packs=4 pair=1 mode=2 held=33554432 actual=33554432 actual_peak=33554432 charged_peak=33554432 budget_misses=0 window_alloc=33554432 heap_alloc=47105320 cpu=51690000 wall=27842480 bytes=25171712 gets=8
+    ma1231_test.go:165: fixture=6291456 packs=4 pair=1 mode=0 held=33554432 actual=33554432 actual_peak=33554432 charged_peak=33554432 budget_misses=0 window_alloc=33554432 heap_alloc=46946256 cpu=46053000 wall=24778829 bytes=25171712 gets=8
+    ma1231_test.go:165: fixture=6291456 packs=4 pair=2 mode=2 held=33554432 actual=33554432 actual_peak=33554432 charged_peak=33554432 budget_misses=0 window_alloc=33554432 heap_alloc=42791008 cpu=46674000 wall=24438166 bytes=25171712 gets=8
+    ma1231_test.go:165: fixture=6291456 packs=4 pair=2 mode=0 held=33554432 actual=33554432 actual_peak=33554432 charged_peak=33554432 budget_misses=0 window_alloc=33554432 heap_alloc=42698552 cpu=50219000 wall=26610072 bytes=25171712 gets=8
+    ma1231_test.go:165: fixture=6291456 packs=4 pair=2 mode=1 held=33554432 actual=33554432 actual_peak=33554432 charged_peak=33554432 budget_misses=0 window_alloc=33554432 heap_alloc=42585008 cpu=49930000 wall=27094258 bytes=25171712 gets=8
+    ma1231_test.go:165: fixture=6291456 packs=4 pair=3 mode=0 held=33554432 actual=33554432 actual_peak=33554432 charged_peak=33554432 budget_misses=0 window_alloc=33554432 heap_alloc=46781576 cpu=50445000 wall=26759979 bytes=25171712 gets=8
+    ma1231_test.go:165: fixture=6291456 packs=4 pair=3 mode=1 held=33554432 actual=33554432 actual_peak=33554432 charged_peak=33554432 budget_misses=0 window_alloc=33554432 heap_alloc=50975904 cpu=46257000 wall=24819174 bytes=25171712 gets=8
+    ma1231_test.go:165: fixture=6291456 packs=4 pair=3 mode=2 held=33554432 actual=33554432 actual_peak=33554432 charged_peak=33554432 budget_misses=0 window_alloc=33554432 heap_alloc=46781272 cpu=44015000 wall=23207572 bytes=25171712 gets=8
+--- FAIL: TestMA1231ShortScanWindows (3.13s)
+    --- FAIL: TestMA1231ShortScanWindows/32/786432 (0.60s)
+    --- PASS: TestMA1231ShortScanWindows/24/1126400 (1.71s)
+    --- PASS: TestMA1231ShortScanWindows/4/6291456 (0.82s)
+FAIL
+exit status 1
+FAIL	zeros3	3.141s

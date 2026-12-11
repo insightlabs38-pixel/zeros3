@@ -1,0 +1,17 @@
+=== RUN   TestMA1231ShortScanWindows
+=== RUN   TestMA1231ShortScanWindows/32/98304
+    ma1231_test.go:79: fixture_bytes=98304 packs=32 min_pack=98800 max_pack=99009
+    ma1231_test.go:86: offload proof mismatch 0
+=== RUN   TestMA1231ShortScanWindows/24/1126400
+    ma1231_test.go:79: fixture_bytes=1126400 packs=48 min_pack=897 max_pack=1127976
+    ma1231_test.go:86: offload proof mismatch 24
+=== RUN   TestMA1231ShortScanWindows/4/6291456
+    ma1231_test.go:79: fixture_bytes=6291456 packs=8 min_pack=3525 max_pack=6298064
+    ma1231_test.go:86: offload proof mismatch 4
+--- FAIL: TestMA1231ShortScanWindows (1.57s)
+    --- FAIL: TestMA1231ShortScanWindows/32/98304 (0.06s)
+    --- FAIL: TestMA1231ShortScanWindows/24/1126400 (1.04s)
+    --- FAIL: TestMA1231ShortScanWindows/4/6291456 (0.46s)
+FAIL
+exit status 1
+FAIL	zeros3	1.580s
