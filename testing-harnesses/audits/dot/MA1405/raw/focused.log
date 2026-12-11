@@ -1,0 +1,52 @@
+=== RUN   TestMA1405ProofBuffers
+=== RUN   TestMA1405ProofBuffers/small-dense
+    ma1405_pack_proof_test.go:80: MA1405 lane=small-dense mode=0 pair=0 packs=9 ns=22232918 alloc=6492440
+    ma1405_pack_proof_test.go:80: MA1405 lane=small-dense mode=1 pair=0 packs=9 ns=16843401 alloc=1769536
+    ma1405_pack_proof_test.go:80: MA1405 lane=small-dense mode=1 pair=1 packs=9 ns=18126303 alloc=1761320
+    ma1405_pack_proof_test.go:80: MA1405 lane=small-dense mode=0 pair=1 packs=9 ns=19188442 alloc=6492976
+    ma1405_pack_proof_test.go:80: MA1405 lane=small-dense mode=0 pair=2 packs=9 ns=18075375 alloc=6500656
+    ma1405_pack_proof_test.go:80: MA1405 lane=small-dense mode=1 pair=2 packs=9 ns=18996036 alloc=1835072
+    ma1405_pack_proof_test.go:80: MA1405 lane=small-dense mode=1 pair=3 packs=9 ns=17071321 alloc=1761320
+    ma1405_pack_proof_test.go:80: MA1405 lane=small-dense mode=0 pair=3 packs=9 ns=19372914 alloc=6492976
+    ma1405_pack_proof_test.go:80: MA1405 lane=small-dense mode=0 pair=4 packs=9 ns=17155768 alloc=6689224
+    ma1405_pack_proof_test.go:80: MA1405 lane=small-dense mode=1 pair=4 packs=9 ns=14956117 alloc=1761320
+    ma1405_pack_proof_test.go:80: MA1405 lane=small-dense mode=1 pair=5 packs=9 ns=16576022 alloc=1769536
+    ma1405_pack_proof_test.go:80: MA1405 lane=small-dense mode=0 pair=5 packs=9 ns=21077087 alloc=6632264
+    ma1405_pack_proof_test.go:80: MA1405 lane=small-dense mode=0 pair=6 packs=9 ns=17360546 alloc=6500656
+    ma1405_pack_proof_test.go:80: MA1405 lane=small-dense mode=1 pair=6 packs=9 ns=15191433 alloc=1769536
+=== RUN   TestMA1405ProofBuffers/large-coded
+    ma1405_pack_proof_test.go:80: MA1405 lane=large-coded mode=0 pair=0 packs=3 ns=69500715 alloc=4977256
+    ma1405_pack_proof_test.go:80: MA1405 lane=large-coded mode=1 pair=0 packs=3 ns=66576471 alloc=3748456
+    ma1405_pack_proof_test.go:80: MA1405 lane=large-coded mode=1 pair=1 packs=3 ns=68744934 alloc=3821672
+    ma1405_pack_proof_test.go:80: MA1405 lane=large-coded mode=0 pair=1 packs=3 ns=68944626 alloc=4911720
+    ma1405_pack_proof_test.go:80: MA1405 lane=large-coded mode=0 pair=2 packs=3 ns=68809502 alloc=4911720
+    ma1405_pack_proof_test.go:80: MA1405 lane=large-coded mode=1 pair=2 packs=3 ns=67807469 alloc=3756136
+    ma1405_pack_proof_test.go:80: MA1405 lane=large-coded mode=1 pair=3 packs=3 ns=69306062 alloc=3747384
+    ma1405_pack_proof_test.go:80: MA1405 lane=large-coded mode=0 pair=3 packs=3 ns=68758575 alloc=4780648
+    ma1405_pack_proof_test.go:80: MA1405 lane=large-coded mode=0 pair=4 packs=3 ns=75170605 alloc=4977256
+    ma1405_pack_proof_test.go:80: MA1405 lane=large-coded mode=1 pair=4 packs=3 ns=67788160 alloc=3747920
+    ma1405_pack_proof_test.go:80: MA1405 lane=large-coded mode=1 pair=5 packs=3 ns=65825027 alloc=3747920
+    ma1405_pack_proof_test.go:80: MA1405 lane=large-coded mode=0 pair=5 packs=3 ns=70340542 alloc=4780112
+    ma1405_pack_proof_test.go:80: MA1405 lane=large-coded mode=0 pair=6 packs=3 ns=69277934 alloc=4911720
+    ma1405_pack_proof_test.go:80: MA1405 lane=large-coded mode=1 pair=6 packs=3 ns=176657414 alloc=3829888
+=== RUN   TestMA1405ProofBuffers/large-raw
+    ma1405_pack_proof_test.go:80: MA1405 lane=large-raw mode=0 pair=0 packs=3 ns=31141149 alloc=4025000
+    ma1405_pack_proof_test.go:80: MA1405 lane=large-raw mode=1 pair=0 packs=3 ns=30244992 alloc=3614824
+    ma1405_pack_proof_test.go:80: MA1405 lane=large-raw mode=1 pair=1 packs=3 ns=31399449 alloc=3615088
+    ma1405_pack_proof_test.go:80: MA1405 lane=large-raw mode=0 pair=1 packs=3 ns=30701165 alloc=4008304
+    ma1405_pack_proof_test.go:80: MA1405 lane=large-raw mode=0 pair=2 packs=3 ns=31322939 alloc=4016520
+    ma1405_pack_proof_test.go:80: MA1405 lane=large-raw mode=1 pair=2 packs=3 ns=30201236 alloc=3623304
+    ma1405_pack_proof_test.go:80: MA1405 lane=large-raw mode=1 pair=3 packs=3 ns=30829359 alloc=3615088
+    ma1405_pack_proof_test.go:80: MA1405 lane=large-raw mode=0 pair=3 packs=3 ns=29817375 alloc=4024736
+    ma1405_pack_proof_test.go:80: MA1405 lane=large-raw mode=0 pair=4 packs=3 ns=30509434 alloc=4016520
+    ma1405_pack_proof_test.go:80: MA1405 lane=large-raw mode=1 pair=4 packs=3 ns=31935217 alloc=3615088
+    ma1405_pack_proof_test.go:80: MA1405 lane=large-raw mode=1 pair=5 packs=3 ns=43849521 alloc=3623304
+    ma1405_pack_proof_test.go:80: MA1405 lane=large-raw mode=0 pair=5 packs=3 ns=29640752 alloc=4016520
+    ma1405_pack_proof_test.go:80: MA1405 lane=large-raw mode=0 pair=6 packs=3 ns=28694445 alloc=4016520
+    ma1405_pack_proof_test.go:80: MA1405 lane=large-raw mode=1 pair=6 packs=3 ns=29063501 alloc=3623304
+--- PASS: TestMA1405ProofBuffers (4.01s)
+    --- PASS: TestMA1405ProofBuffers/small-dense (1.14s)
+    --- PASS: TestMA1405ProofBuffers/large-coded (1.80s)
+    --- PASS: TestMA1405ProofBuffers/large-raw (1.07s)
+PASS
+ok  	zeros3	4.020s
