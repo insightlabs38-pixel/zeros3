@@ -1,0 +1,28 @@
+=== RUN   TestMA1406ParallelProofs
+=== RUN   TestMA1406ParallelProofs/many-small
+    ma1406_parallel_proofs_test.go:90: MA1406 lane=many-small mode=0 pair=0 ns=1066379991 alloc=125793440 proof_ns=0 proof_packs=0
+    ma1406_parallel_proofs_test.go:90: MA1406 lane=many-small mode=1 pair=0 ns=411860536 alloc=126446864 proof_ns=25732925 proof_packs=15
+    ma1406_parallel_proofs_test.go:90: MA1406 lane=many-small mode=1 pair=1 ns=347906469 alloc=125660680 proof_ns=20297636 proof_packs=15
+    ma1406_parallel_proofs_test.go:90: MA1406 lane=many-small mode=0 pair=1 ns=366336457 alloc=125622120 proof_ns=0 proof_packs=0
+    ma1406_parallel_proofs_test.go:90: MA1406 lane=many-small mode=0 pair=2 ns=865337931 alloc=125618464 proof_ns=0 proof_packs=0
+    ma1406_parallel_proofs_test.go:90: MA1406 lane=many-small mode=1 pair=2 ns=326319311 alloc=125639280 proof_ns=20427333 proof_packs=15
+    ma1406_parallel_proofs_test.go:90: MA1406 lane=many-small mode=1 pair=3 ns=326405004 alloc=125713048 proof_ns=16051373 proof_packs=15
+    ma1406_parallel_proofs_test.go:90: MA1406 lane=many-small mode=0 pair=3 ns=324493385 alloc=125695464 proof_ns=0 proof_packs=0
+    ma1406_parallel_proofs_test.go:90: MA1406 lane=many-small mode=0 pair=4 ns=319398911 alloc=125685824 proof_ns=0 proof_packs=0
+    ma1406_parallel_proofs_test.go:90: MA1406 lane=many-small mode=1 pair=4 ns=859371587 alloc=125640144 proof_ns=28748476 proof_packs=15
+=== RUN   TestMA1406ParallelProofs/many-large
+    ma1406_parallel_proofs_test.go:90: MA1406 lane=many-large mode=0 pair=0 ns=449405384 alloc=82003464 proof_ns=0 proof_packs=0
+    ma1406_parallel_proofs_test.go:90: MA1406 lane=many-large mode=1 pair=0 ns=374514555 alloc=81504688 proof_ns=41395882 proof_packs=12
+    ma1406_parallel_proofs_test.go:90: MA1406 lane=many-large mode=1 pair=1 ns=390851620 alloc=81774792 proof_ns=42046182 proof_packs=12
+    ma1406_parallel_proofs_test.go:90: MA1406 lane=many-large mode=0 pair=1 ns=456492550 alloc=81815968 proof_ns=0 proof_packs=0
+    ma1406_parallel_proofs_test.go:90: MA1406 lane=many-large mode=0 pair=2 ns=483316475 alloc=81889280 proof_ns=0 proof_packs=0
+    ma1406_parallel_proofs_test.go:90: MA1406 lane=many-large mode=1 pair=2 ns=420120966 alloc=81634416 proof_ns=41702229 proof_packs=12
+    ma1406_parallel_proofs_test.go:90: MA1406 lane=many-large mode=1 pair=3 ns=758202344 alloc=81898176 proof_ns=47217297 proof_packs=12
+    ma1406_parallel_proofs_test.go:90: MA1406 lane=many-large mode=0 pair=3 ns=507113983 alloc=81569504 proof_ns=0 proof_packs=0
+    ma1406_parallel_proofs_test.go:90: MA1406 lane=many-large mode=0 pair=4 ns=442175363 alloc=81946424 proof_ns=0 proof_packs=0
+    ma1406_parallel_proofs_test.go:90: MA1406 lane=many-large mode=1 pair=4 ns=630064712 alloc=81963200 proof_ns=82393295 proof_packs=12
+--- PASS: TestMA1406ParallelProofs (12.71s)
+    --- PASS: TestMA1406ParallelProofs/many-small (5.79s)
+    --- PASS: TestMA1406ParallelProofs/many-large (6.92s)
+PASS
+ok  	zeros3	12.717s
