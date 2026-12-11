@@ -1,0 +1,162 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -3889,6 +3889,17 @@
+ // also offers the fetched body pages to the remote page cache (seed), for a
+ // deep verify whose later whole-object pass reads the same records.
+ func verifyPackFileSeed(path string, accept func(packEntry, []byte, []byte) bool, damaged func(string, int, packEntry, error), seed bool) (packInfo, []packEntry, error) {
++	return verifyPackFileSeedWork(path, accept, damaged, seed, nil)
++}
++
++// moveVerifyWorkspace is private to one applied move batch. Verification
++// does not expose its storage and releases the reader's file on return.
++type moveVerifyWorkspace struct {
++	payload, decoded []byte
++	reader           *bufio.Reader
++}
++
++func verifyPackFileSeedWork(path string, accept func(packEntry, []byte, []byte) bool, damaged func(string, int, packEntry, error), seed bool, work *moveVerifyWorkspace) (packInfo, []packEntry, error) {
+ 	info, entries, err := statPackFile(path)
+ 	if err != nil {
+ 		if damaged != nil {
+@@ -3907,7 +3918,20 @@
+ 	defer f.Close()
+ 	body := sha256.New()
+ 	dicts := fileDictFunc(f, entries)
+-	r := bufio.NewReaderSize(io.TeeReader(io.LimitReader(f, info.size-packFooterSize), body), scanBufSize(info.size, 1<<20))
++	input := io.TeeReader(io.LimitReader(f, info.size-packFooterSize), body)
++	target := scanBufSize(info.size, 1<<20)
++	var r *bufio.Reader
++	if work != nil {
++		if work.reader == nil || work.reader.Size() < target {
++			work.reader = bufio.NewReaderSize(input, target)
++		} else {
++			work.reader.Reset(input)
++		}
++		r = work.reader
++		defer r.Reset(nil)
++	} else {
++		r = bufio.NewReaderSize(input, target)
++	}
+ 	if _, err := io.CopyN(io.Discard, r, packHeaderSize); err != nil {
+ 		if damaged != nil {
+ 			damaged("pack-read", -1, packEntry{}, err)
+@@ -3915,8 +3939,15 @@
+ 		return info, nil, fmt.Errorf("pack: reading header: %w", err)
+ 	}
+ 	var want, got [packRecordHeaderSize]byte
+-	payload := make([]byte, maxPackedChunkBytes)
+-	var decoded []byte
++	var payload, decoded []byte
++	if work == nil {
++		payload = make([]byte, maxPackedChunkBytes)
++	} else {
++		if work.payload == nil {
++			work.payload = make([]byte, maxPackedChunkBytes)
++		}
++		payload, decoded = work.payload, work.decoded
++	}
+ 	var firstDamage error
+ 	for i, e := range entries {
+ 		putPackRecordHeader(want[:], e)
+@@ -3946,6 +3977,9 @@
+ 		}
+ 		if e.codec != packCodecRaw && decoded == nil {
+ 			decoded = make([]byte, maxPackedChunkBytes)
++			if work != nil {
++				work.decoded = decoded
++			}
+ 		}
+ 		logical, err := decodePackPayloadD(e.codec, buf, e.logical, e.sha, decoded, dicts, true)
+ 		if err != nil {
+@@ -44445,6 +44479,15 @@
+ // left listing the removed source (reads fall back to the target copy); the
+ // caller reloads it once after the whole batch rather than once per pack.
+ func (s *Store) movePack(id string, from, to tier) error {
++	return s.movePackWithCopy(id, from, to, nil)
++}
++func (s *Store) movePackWithCopy(id string, from, to tier, borrowed *[]byte) error {
++	return s.movePackWithWorkspace(id, from, to, borrowed, nil)
++}
++func (s *Store) movePackWithWorkspace(id string, from, to tier, borrowed *[]byte, proof *moveVerifyWorkspace) error {
++	verify := func(path string) (packInfo, []packEntry, error) {
++		return verifyPackFileSeedWork(path, nil, nil, false, proof)
++	}
+ 	var src *packInfo
+ 	st := s.packSnap()
+ 	for i := range st.packs {
+@@ -44471,17 +44514,17 @@
+ 	dst := filepath.Join(dstDir, id+packFileSuffix)
+ 	if _, err := os.Stat(dst); err == nil {
+ 		// A published target is adopted only if it is the same valid pack.
+-		if info, _, err := verifyPackFile(dst); err != nil || info.id != id {
++		if info, _, err := verify(dst); err != nil || info.id != id {
+ 			return fmt.Errorf("%s tier holds an invalid %s (%v); source left intact", to, filepath.Base(dst), err)
+ 		}
+ 	} else if !os.IsNotExist(err) {
+ 		return err
+ 	} else {
+-		staged, err := s.copyPackToTier(src.path, to)
++		staged, err := s.copyPackToTier(src.path, to, borrowed)
+ 		if err != nil {
+ 			return err
+ 		}
+-		if info, _, err := verifyPackFile(staged); err != nil || info.id != id {
++		if info, _, err := verify(staged); err != nil || info.id != id {
+ 			os.Remove(staged)
+ 			return fmt.Errorf("staged copy of %s failed validation (%v); source left intact", id, err)
+ 		}
+@@ -44529,7 +44572,7 @@
+ 
+ // copyPackToTier streams src into a staging file inside tier t's own root
+ // and fsyncs it.
+-func (s *Store) copyPackToTier(src string, t tier) (string, error) {
++func (s *Store) copyPackToTier(src string, t tier, borrowed *[]byte) (string, error) {
+ 	in, err := openPackScan(src)
+ 	if err != nil {
+ 		return "", err
+@@ -44544,7 +44587,18 @@
+ 		os.Remove(out.Name())
+ 		return "", err
+ 	}
+-	buf := make([]byte, 1<<20)
++	const copyLen = 1 << 20
++	var buf []byte
++	if borrowed == nil {
++		buf = make([]byte, copyLen)
++	} else {
++		if cap(*borrowed) < copyLen {
++			*borrowed = make([]byte, copyLen)
++		} else {
++			*borrowed = (*borrowed)[:copyLen]
++		}
++		buf = *borrowed
++	}
+ 	for {
+ 		n, rerr := in.Read(buf)
+ 		if n > 0 {
+@@ -44595,11 +44649,15 @@
+ 	}
+ 	s.removeStalePackStaging()
+ 	defer s.reloadPacks()
++	// The serial batch owns this buffer. Adoption and no-op retries never
++	// allocate it, because only an actual copy obtains the scratch.
++	var copyBuffer []byte
++	var proof moveVerifyWorkspace
+ 	for _, it := range items {
+ 		if it.Action == "already-moved" {
+ 			continue
+ 		}
+-		if err := s.movePack(it.ID, opt.From, opt.To); err != nil {
++		if err := s.movePackWithWorkspace(it.ID, opt.From, opt.To, &copyBuffer, &proof); err != nil {
+ 			return res, fmt.Errorf("tier move: %w", err)
+ 		}
+ 		res.PacksMoved++
+@@ -103481,7 +103539,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "70d015f6f544a60be9c1fc0a09d1d400b42cb271a6dead47a774c4a86dce1d2e"
++const rgProducerSource = "2e3f7e4203f3e124d7265d9c373b79d2e9fe6969849bc676bc58cf9885b38615"
+ 
+ // END rgProducerSource
+ 

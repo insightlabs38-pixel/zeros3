@@ -1,0 +1,61 @@
+=== RUN   TestMA1195VerifyWorkspace
+=== RUN   TestMA1195VerifyWorkspace/32
+    ma1195_test.go:96: input=32 packs=32 repeat=0 moved=25218750 signed=3
+    ma1195_test.go:96: input=32 packs=32 repeat=1 moved=25218750 signed=3
+=== RUN   TestMA1195VerifyWorkspace/256
+    ma1195_test.go:96: input=256 packs=256 repeat=0 moved=25324846 signed=3
+    ma1195_test.go:96: input=256 packs=256 repeat=1 moved=25324846 signed=3
+=== RUN   TestMA1195VerifyWorkspace/16
+    ma1195_test.go:96: input=16 packs=16 repeat=0 moved=642320 signed=3
+    ma1195_test.go:96: input=16 packs=16 repeat=1 moved=642320 signed=3
+--- PASS: TestMA1195VerifyWorkspace (14.25s)
+    --- PASS: TestMA1195VerifyWorkspace/32 (2.76s)
+    --- PASS: TestMA1195VerifyWorkspace/256 (6.66s)
+    --- PASS: TestMA1195VerifyWorkspace/16 (4.83s)
+=== RUN   TestMA1195WorkspaceBoundary
+--- PASS: TestMA1195WorkspaceBoundary (0.06s)
+=== RUN   TestDF45ProducerIdentity
+    zeros3_df45_test.go:152: D: 149 declarations, digest 36e5ee5968fb8406, escapes []
+    zeros3_df45_test.go:152: L: 3504 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: F: 4024 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: P: 532 declarations, digest 8e66bc57519eeb77, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:152: S: 149 declarations, digest 98a6beacf36dad0c, escapes []
+    zeros3_df45_test.go:152: N: 3520 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: K: 3504 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: O: 531 declarations, digest 8e66bc57519eeb77, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:152: E: 149 declarations, digest 36e5ee5968fb8406, escapes []
+    zeros3_df45_test.go:152: R: 63 declarations, digest 2a0e74e62ceb332e, escapes []
+    zeros3_df45_test.go:152: C: 119 declarations, digest 1335fb93cf220231, escapes []
+--- PASS: TestDF45ProducerIdentity (24.99s)
+=== RUN   TestTier_LifecycleCompactMoveReads
+--- PASS: TestTier_LifecycleCompactMoveReads (1.61s)
+=== RUN   TestTier_MoveExistingTarget
+--- PASS: TestTier_MoveExistingTarget (0.32s)
+=== RUN   TestTier_MoveCrashPoints
+=== RUN   TestTier_MoveCrashPoints/move-start
+=== RUN   TestTier_MoveCrashPoints/move-copy
+=== RUN   TestTier_MoveCrashPoints/move-before-sync
+=== RUN   TestTier_MoveCrashPoints/move-after-sync
+=== RUN   TestTier_MoveCrashPoints/move-validated
+=== RUN   TestTier_MoveCrashPoints/move-after-format
+=== RUN   TestTier_MoveCrashPoints/move-before-rename
+=== RUN   TestTier_MoveCrashPoints/move-after-rename
+=== RUN   TestTier_MoveCrashPoints/move-after-dir-sync
+=== RUN   TestTier_MoveCrashPoints/move-before-delete
+=== RUN   TestTier_MoveCrashPoints/move-after-delete
+=== RUN   TestTier_MoveCrashPoints/move-done
+--- PASS: TestTier_MoveCrashPoints (3.41s)
+    --- PASS: TestTier_MoveCrashPoints/move-start (0.24s)
+    --- PASS: TestTier_MoveCrashPoints/move-copy (0.24s)
+    --- PASS: TestTier_MoveCrashPoints/move-before-sync (0.25s)
+    --- PASS: TestTier_MoveCrashPoints/move-after-sync (0.47s)
+    --- PASS: TestTier_MoveCrashPoints/move-validated (0.24s)
+    --- PASS: TestTier_MoveCrashPoints/move-after-format (0.25s)
+    --- PASS: TestTier_MoveCrashPoints/move-before-rename (0.24s)
+    --- PASS: TestTier_MoveCrashPoints/move-after-rename (0.23s)
+    --- PASS: TestTier_MoveCrashPoints/move-after-dir-sync (0.24s)
+    --- PASS: TestTier_MoveCrashPoints/move-before-delete (0.25s)
+    --- PASS: TestTier_MoveCrashPoints/move-after-delete (0.24s)
+    --- PASS: TestTier_MoveCrashPoints/move-done (0.48s)
+PASS
+ok  	zeros3	45.688s
