@@ -1,0 +1,92 @@
+=== RUN   TestLR476RankScan
+=== RUN   TestLR476RankScan/8192
+    lr476_rank_scan_test.go:118: LR476 keys=8192 overlay=false packed=8192 mode=0 pair=0 output=8192 ns=3115648 alloc=2751760
+    lr476_rank_scan_test.go:118: LR476 keys=8192 overlay=false packed=8192 mode=1 pair=0 output=1024 ns=1528472 alloc=1524232
+    lr476_rank_scan_test.go:118: LR476 keys=8192 overlay=false packed=8192 mode=2 pair=0 output=1024 ns=755508 alloc=82440
+    lr476_rank_scan_test.go:118: LR476 keys=8192 overlay=false packed=8192 mode=1 pair=1 output=1024 ns=1841083 alloc=1524232
+    lr476_rank_scan_test.go:118: LR476 keys=8192 overlay=false packed=8192 mode=2 pair=1 output=1024 ns=821437 alloc=82440
+    lr476_rank_scan_test.go:118: LR476 keys=8192 overlay=false packed=8192 mode=0 pair=1 output=8192 ns=4666108 alloc=2751760
+    lr476_rank_scan_test.go:118: LR476 keys=8192 overlay=false packed=8192 mode=2 pair=2 output=1024 ns=1043731 alloc=82440
+    lr476_rank_scan_test.go:118: LR476 keys=8192 overlay=false packed=8192 mode=0 pair=2 output=8192 ns=2612280 alloc=2751760
+    lr476_rank_scan_test.go:118: LR476 keys=8192 overlay=false packed=8192 mode=1 pair=2 output=1024 ns=1987744 alloc=1524232
+    lr476_rank_scan_test.go:118: LR476 keys=8192 overlay=false packed=8192 mode=0 pair=3 output=8192 ns=4101472 alloc=2751760
+    lr476_rank_scan_test.go:118: LR476 keys=8192 overlay=false packed=8192 mode=1 pair=3 output=1024 ns=1404465 alloc=1524232
+    lr476_rank_scan_test.go:118: LR476 keys=8192 overlay=false packed=8192 mode=2 pair=3 output=1024 ns=1040097 alloc=82440
+    lr476_rank_scan_test.go:118: LR476 keys=8192 overlay=false packed=8192 mode=1 pair=4 output=1024 ns=1818639 alloc=1524232
+    lr476_rank_scan_test.go:118: LR476 keys=8192 overlay=false packed=8192 mode=2 pair=4 output=1024 ns=803250 alloc=82440
+    lr476_rank_scan_test.go:118: LR476 keys=8192 overlay=false packed=8192 mode=0 pair=4 output=8192 ns=3076854 alloc=2751760
+    lr476_rank_scan_test.go:118: LR476 keys=8192 overlay=false packed=8192 mode=2 pair=5 output=1024 ns=917152 alloc=82440
+    lr476_rank_scan_test.go:118: LR476 keys=8192 overlay=false packed=8192 mode=0 pair=5 output=8192 ns=2512914 alloc=2751760
+    lr476_rank_scan_test.go:118: LR476 keys=8192 overlay=false packed=8192 mode=1 pair=5 output=1024 ns=2571433 alloc=1524232
+    lr476_rank_scan_test.go:118: LR476 keys=8192 overlay=false packed=8192 mode=0 pair=6 output=8192 ns=3041671 alloc=2751760
+    lr476_rank_scan_test.go:118: LR476 keys=8192 overlay=false packed=8192 mode=1 pair=6 output=1024 ns=1378667 alloc=1524232
+    lr476_rank_scan_test.go:118: LR476 keys=8192 overlay=false packed=8192 mode=2 pair=6 output=1024 ns=802509 alloc=82440
+    lr476_rank_scan_test.go:118: LR476 keys=8192 overlay=true packed=8119 mode=0 pair=0 output=8192 ns=3329173 alloc=2738912
+    lr476_rank_scan_test.go:118: LR476 keys=8192 overlay=true packed=8119 mode=1 pair=0 output=1024 ns=2363750 alloc=1511384
+    lr476_rank_scan_test.go:118: LR476 keys=8192 overlay=true packed=8119 mode=2 pair=0 output=1024 ns=957942 alloc=82440
+    lr476_rank_scan_test.go:118: LR476 keys=8192 overlay=true packed=8119 mode=1 pair=1 output=1024 ns=2425484 alloc=1511384
+    lr476_rank_scan_test.go:118: LR476 keys=8192 overlay=true packed=8119 mode=2 pair=1 output=1024 ns=991153 alloc=82440
+    lr476_rank_scan_test.go:118: LR476 keys=8192 overlay=true packed=8119 mode=0 pair=1 output=8192 ns=3785190 alloc=2738912
+    lr476_rank_scan_test.go:118: LR476 keys=8192 overlay=true packed=8119 mode=2 pair=2 output=1024 ns=914898 alloc=82440
+    lr476_rank_scan_test.go:118: LR476 keys=8192 overlay=true packed=8119 mode=0 pair=2 output=8192 ns=3211737 alloc=2738912
+    lr476_rank_scan_test.go:118: LR476 keys=8192 overlay=true packed=8119 mode=1 pair=2 output=1024 ns=5891563 alloc=1511384
+    lr476_rank_scan_test.go:118: LR476 keys=8192 overlay=true packed=8119 mode=0 pair=3 output=8192 ns=4143761 alloc=2738912
+    lr476_rank_scan_test.go:118: LR476 keys=8192 overlay=true packed=8119 mode=1 pair=3 output=1024 ns=1986302 alloc=1511384
+    lr476_rank_scan_test.go:118: LR476 keys=8192 overlay=true packed=8119 mode=2 pair=3 output=1024 ns=967868 alloc=82440
+    lr476_rank_scan_test.go:118: LR476 keys=8192 overlay=true packed=8119 mode=1 pair=4 output=1024 ns=3445749 alloc=1511384
+    lr476_rank_scan_test.go:118: LR476 keys=8192 overlay=true packed=8119 mode=2 pair=4 output=1024 ns=902499 alloc=82440
+    lr476_rank_scan_test.go:118: LR476 keys=8192 overlay=true packed=8119 mode=0 pair=4 output=8192 ns=2611834 alloc=2738912
+    lr476_rank_scan_test.go:118: LR476 keys=8192 overlay=true packed=8119 mode=2 pair=5 output=1024 ns=2942542 alloc=82440
+    lr476_rank_scan_test.go:118: LR476 keys=8192 overlay=true packed=8119 mode=0 pair=5 output=8192 ns=3491573 alloc=2738912
+    lr476_rank_scan_test.go:118: LR476 keys=8192 overlay=true packed=8119 mode=1 pair=5 output=1024 ns=1971840 alloc=1511384
+    lr476_rank_scan_test.go:118: LR476 keys=8192 overlay=true packed=8119 mode=0 pair=6 output=8192 ns=3722796 alloc=2738912
+    lr476_rank_scan_test.go:118: LR476 keys=8192 overlay=true packed=8119 mode=1 pair=6 output=1024 ns=2521467 alloc=1511384
+    lr476_rank_scan_test.go:118: LR476 keys=8192 overlay=true packed=8119 mode=2 pair=6 output=1024 ns=1089431 alloc=82440
+=== RUN   TestLR476RankScan/32768
+    lr476_rank_scan_test.go:118: LR476 keys=32768 overlay=false packed=32768 mode=0 pair=0 output=32768 ns=11912570 alloc=11013136
+    lr476_rank_scan_test.go:118: LR476 keys=32768 overlay=false packed=32768 mode=1 pair=0 output=1024 ns=6098415 alloc=5849608
+    lr476_rank_scan_test.go:118: LR476 keys=32768 overlay=false packed=32768 mode=2 pair=0 output=1024 ns=2965466 alloc=82440
+    lr476_rank_scan_test.go:118: LR476 keys=32768 overlay=false packed=32768 mode=1 pair=1 output=1024 ns=6050132 alloc=5849608
+    lr476_rank_scan_test.go:118: LR476 keys=32768 overlay=false packed=32768 mode=2 pair=1 output=1024 ns=3313711 alloc=82440
+    lr476_rank_scan_test.go:118: LR476 keys=32768 overlay=false packed=32768 mode=0 pair=1 output=32768 ns=9985328 alloc=11013136
+    lr476_rank_scan_test.go:118: LR476 keys=32768 overlay=false packed=32768 mode=2 pair=2 output=1024 ns=3433941 alloc=82440
+    lr476_rank_scan_test.go:118: LR476 keys=32768 overlay=false packed=32768 mode=0 pair=2 output=32768 ns=10804652 alloc=11013136
+    lr476_rank_scan_test.go:118: LR476 keys=32768 overlay=false packed=32768 mode=1 pair=2 output=1024 ns=6053087 alloc=5849608
+    lr476_rank_scan_test.go:118: LR476 keys=32768 overlay=false packed=32768 mode=0 pair=3 output=32768 ns=13557649 alloc=11013136
+    lr476_rank_scan_test.go:118: LR476 keys=32768 overlay=false packed=32768 mode=1 pair=3 output=1024 ns=6276052 alloc=5849608
+    lr476_rank_scan_test.go:118: LR476 keys=32768 overlay=false packed=32768 mode=2 pair=3 output=1024 ns=2909292 alloc=82440
+    lr476_rank_scan_test.go:118: LR476 keys=32768 overlay=false packed=32768 mode=1 pair=4 output=1024 ns=6659110 alloc=5849608
+    lr476_rank_scan_test.go:118: LR476 keys=32768 overlay=false packed=32768 mode=2 pair=4 output=1024 ns=3835677 alloc=82440
+    lr476_rank_scan_test.go:118: LR476 keys=32768 overlay=false packed=32768 mode=0 pair=4 output=32768 ns=10317108 alloc=11013136
+    lr476_rank_scan_test.go:118: LR476 keys=32768 overlay=false packed=32768 mode=2 pair=5 output=1024 ns=3070885 alloc=82440
+    lr476_rank_scan_test.go:118: LR476 keys=32768 overlay=false packed=32768 mode=0 pair=5 output=32768 ns=9462526 alloc=11013136
+    lr476_rank_scan_test.go:118: LR476 keys=32768 overlay=false packed=32768 mode=1 pair=5 output=1024 ns=8301322 alloc=5849608
+    lr476_rank_scan_test.go:118: LR476 keys=32768 overlay=false packed=32768 mode=0 pair=6 output=32768 ns=12462339 alloc=11013136
+    lr476_rank_scan_test.go:118: LR476 keys=32768 overlay=false packed=32768 mode=1 pair=6 output=1024 ns=6032276 alloc=5849608
+    lr476_rank_scan_test.go:118: LR476 keys=32768 overlay=false packed=32768 mode=2 pair=6 output=1024 ns=3095773 alloc=82440
+    lr476_rank_scan_test.go:118: LR476 keys=32768 overlay=true packed=32478 mode=0 pair=0 output=32768 ns=10249897 alloc=10962096
+    lr476_rank_scan_test.go:118: LR476 keys=32768 overlay=true packed=32478 mode=1 pair=0 output=1024 ns=7468848 alloc=5798568
+    lr476_rank_scan_test.go:118: LR476 keys=32768 overlay=true packed=32478 mode=2 pair=0 output=1024 ns=4966470 alloc=82440
+    lr476_rank_scan_test.go:118: LR476 keys=32768 overlay=true packed=32478 mode=1 pair=1 output=1024 ns=39669774 alloc=5798568
+    lr476_rank_scan_test.go:118: LR476 keys=32768 overlay=true packed=32478 mode=2 pair=1 output=1024 ns=19007267 alloc=82440
+    lr476_rank_scan_test.go:118: LR476 keys=32768 overlay=true packed=32478 mode=0 pair=1 output=32768 ns=399283646 alloc=10962096
+    lr476_rank_scan_test.go:118: LR476 keys=32768 overlay=true packed=32478 mode=2 pair=2 output=1024 ns=11389995 alloc=82440
+    lr476_rank_scan_test.go:118: LR476 keys=32768 overlay=true packed=32478 mode=0 pair=2 output=32768 ns=25150574 alloc=10962096
+    lr476_rank_scan_test.go:118: LR476 keys=32768 overlay=true packed=32478 mode=1 pair=2 output=1024 ns=7731128 alloc=5798568
+    lr476_rank_scan_test.go:118: LR476 keys=32768 overlay=true packed=32478 mode=0 pair=3 output=32768 ns=11035927 alloc=10962208
+    lr476_rank_scan_test.go:118: LR476 keys=32768 overlay=true packed=32478 mode=1 pair=3 output=1024 ns=17993759 alloc=5798568
+    lr476_rank_scan_test.go:118: LR476 keys=32768 overlay=true packed=32478 mode=2 pair=3 output=1024 ns=3900595 alloc=82440
+    lr476_rank_scan_test.go:118: LR476 keys=32768 overlay=true packed=32478 mode=1 pair=4 output=1024 ns=7193725 alloc=5798568
+    lr476_rank_scan_test.go:118: LR476 keys=32768 overlay=true packed=32478 mode=2 pair=4 output=1024 ns=3928216 alloc=82440
+    lr476_rank_scan_test.go:118: LR476 keys=32768 overlay=true packed=32478 mode=0 pair=4 output=32768 ns=11405156 alloc=10962096
+    lr476_rank_scan_test.go:118: LR476 keys=32768 overlay=true packed=32478 mode=2 pair=5 output=1024 ns=3550888 alloc=82440
+    lr476_rank_scan_test.go:118: LR476 keys=32768 overlay=true packed=32478 mode=0 pair=5 output=32768 ns=10666184 alloc=10962096
+    lr476_rank_scan_test.go:118: LR476 keys=32768 overlay=true packed=32478 mode=1 pair=5 output=1024 ns=10829851 alloc=5798568
+    lr476_rank_scan_test.go:118: LR476 keys=32768 overlay=true packed=32478 mode=0 pair=6 output=32768 ns=10740005 alloc=10962096
+    lr476_rank_scan_test.go:118: LR476 keys=32768 overlay=true packed=32478 mode=1 pair=6 output=1024 ns=12134175 alloc=5798568
+    lr476_rank_scan_test.go:118: LR476 keys=32768 overlay=true packed=32478 mode=2 pair=6 output=1024 ns=3969919 alloc=82440
+--- PASS: TestLR476RankScan (1.72s)
+    --- PASS: TestLR476RankScan/8192 (0.26s)
+    --- PASS: TestLR476RankScan/32768 (1.46s)
+PASS
+ok  	zeros3	1.738s
