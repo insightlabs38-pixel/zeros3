@@ -1,0 +1,10 @@
+=== RUN   TestMA1642AbortRetiresPrefixWork
+=== RUN   TestMA1642AbortRetiresPrefixWork/false
+    ma1642_test.go:87: MA1642 proof candidate=false part_refs=240 prefix_reads=240 exact_signed_survivors=1
+=== RUN   TestMA1642AbortRetiresPrefixWork/true
+    ma1642_test.go:87: MA1642 proof candidate=true part_refs=240 prefix_reads=1 exact_signed_survivors=1
+--- PASS: TestMA1642AbortRetiresPrefixWork (0.18s)
+    --- PASS: TestMA1642AbortRetiresPrefixWork/false (0.09s)
+    --- PASS: TestMA1642AbortRetiresPrefixWork/true (0.06s)
+PASS
+ok  	zeros3	0.185s
