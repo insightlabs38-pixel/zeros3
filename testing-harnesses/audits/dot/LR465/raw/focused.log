@@ -1,0 +1,22 @@
+=== RUN   TestLR465PublicationBytePrice
+=== RUN   TestLR465PublicationBytePrice/size-1024-txn-false
+    lr465_txn_price_linux_test.go:135: LR465 size=1024 txn=false units=0 duplicated_frames=0 shadow_physical=0 journal=7704 sealed_packs=52228 allocated=81920 selected50=0 selected100=0 carry=0 reclaim=0 after_packs=52228 after_allocated=81920
+=== RUN   TestLR465PublicationBytePrice/size-1024-txn-true
+    lr465_txn_price_linux_test.go:135: LR465 size=1024 txn=true units=36 duplicated_frames=7620 shadow_physical=14136 journal=7704 sealed_packs=66366 allocated=102400 selected50=0 selected100=1 carry=52230 reclaim=14136 after_packs=52230 after_allocated=86016
+=== RUN   TestLR465PublicationBytePrice/size-65536-txn-false
+    lr465_txn_price_linux_test.go:135: LR465 size=65536 txn=false units=0 duplicated_frames=0 shadow_physical=0 journal=7764 sealed_packs=2377367 allocated=2408448 selected50=0 selected100=0 carry=0 reclaim=0 after_packs=2377367 after_allocated=2408448
+=== RUN   TestLR465PublicationBytePrice/size-65536-txn-true
+    lr465_txn_price_linux_test.go:135: LR465 size=65536 txn=true units=36 duplicated_frames=7680 shadow_physical=14196 journal=7763 sealed_packs=2391561 allocated=2424832 selected50=0 selected100=1 carry=2377365 reclaim=14196 after_packs=2377365 after_allocated=2412544
+=== RUN   TestLR465PublicationBytePrice/size-1048576-txn-false
+    lr465_txn_price_linux_test.go:135: LR465 size=1048576 txn=false units=0 duplicated_frames=0 shadow_physical=0 journal=7764 sealed_packs=37824387 allocated=37961728 selected50=0 selected100=0 carry=0 reclaim=0 after_packs=37824387 after_allocated=37961728
+=== RUN   TestLR465PublicationBytePrice/size-1048576-txn-true
+    lr465_txn_price_linux_test.go:135: LR465 size=1048576 txn=true units=36 duplicated_frames=7656 shadow_physical=14172 journal=7740 sealed_packs=37838558 allocated=37978112 selected50=0 selected100=1 carry=32786 reclaim=14172 after_packs=37824386 after_allocated=37965824
+--- PASS: TestLR465PublicationBytePrice (0.68s)
+    --- PASS: TestLR465PublicationBytePrice/size-1024-txn-false (0.01s)
+    --- PASS: TestLR465PublicationBytePrice/size-1024-txn-true (0.01s)
+    --- PASS: TestLR465PublicationBytePrice/size-65536-txn-false (0.02s)
+    --- PASS: TestLR465PublicationBytePrice/size-65536-txn-true (0.04s)
+    --- PASS: TestLR465PublicationBytePrice/size-1048576-txn-false (0.30s)
+    --- PASS: TestLR465PublicationBytePrice/size-1048576-txn-true (0.30s)
+PASS
+ok  	zeros3	0.693s
