@@ -1,0 +1,142 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -47982,16 +47982,55 @@
+ // buildRemoteReadIndex proves that f (size bytes) is the pack id by hashing its
+ // body, and derives the pack's read index from those verified bytes; nil when
+ // no record is longer than one read block.
++// offloadSnapshot is owned and immutable throughout one eligible offload.
++// The body digest excludes the pack footer; the upload digest includes it.
++type offloadSnapshot struct {
++	data   []byte
++	body   [32]byte
++	upload [32]byte
++}
++
++func readOffloadSnapshot(r io.Reader, size int64) (*offloadSnapshot, error) {
++	if size < packHeaderSize+packFooterSize || size > remotePartBytes {
++		return nil, errors.New("remote: out-of-range offload snapshot")
++	}
++	snapshot := &offloadSnapshot{data: make([]byte, size)}
++	if _, err := io.ReadFull(r, snapshot.data); err != nil {
++		return nil, err
++	}
++	cut := len(snapshot.data) - packFooterSize
++	h := sha256.New()
++	h.Write(snapshot.data[:cut])
++	h.Sum(snapshot.body[:0])
++	h.Write(snapshot.data[cut:])
++	h.Sum(snapshot.upload[:0])
++	return snapshot, nil
++}
++
+ func buildRemoteReadIndex(f io.ReaderAt, size int64, id string, objectOffset int64) ([]byte, error) {
++	return buildRemoteReadIndexSource(f, size, id, objectOffset, nil)
++}
++
++func (snapshot *offloadSnapshot) readIndex(id string, objectOffset int64) ([]byte, error) {
++	return buildRemoteReadIndexSource(bytes.NewReader(snapshot.data), int64(len(snapshot.data)), id, objectOffset, snapshot)
++}
++
++func buildRemoteReadIndexSource(f io.ReaderAt, size int64, id string, objectOffset int64, snapshot *offloadSnapshot) ([]byte, error) {
+ 	entries, bodySHA, err := readPackLayout(f, size)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	h := sha256.New()
+-	if _, err := io.Copy(h, io.NewSectionReader(f, 0, size-packFooterSize)); err != nil {
+-		return nil, err
++	var got [32]byte
++	if snapshot != nil {
++		got = snapshot.body
++	} else {
++		h := sha256.New()
++		if _, err := io.Copy(h, io.NewSectionReader(f, 0, size-packFooterSize)); err != nil {
++			return nil, err
++		}
++		h.Sum(got[:0])
+ 	}
+-	if got := hex.EncodeToString(h.Sum(nil)); got != hex.EncodeToString(bodySHA[:]) || got != id {
++	if got != bodySHA || hex.EncodeToString(got[:]) != id {
+ 		return nil, fmt.Errorf("remote: pack %s does not hash to its id; nothing was published", id)
+ 	}
+ 	rawLog := remoteRawBlockLog
+@@ -48020,9 +48059,18 @@
+ 		start := len(data)
+ 		switch {
+ 		case e.codec == packCodecRaw && e.logical > bs:
+-			buf = slices.Grow(buf[:0], int(e.logical))[:e.logical]
+-			if _, err := f.ReadAt(buf, int64(e.off)); err != nil {
+-				return nil, err
++			if snapshot != nil {
++				end := uint64(size - packFooterSize)
++				length := uint64(e.logical)
++				if e.off > end || length > end-e.off {
++					return nil, fmt.Errorf("remote: pack %s raw record outside body", id)
++				}
++				buf = snapshot.data[e.off : e.off+length : e.off+length]
++			} else {
++				buf = slices.Grow(buf[:0], int(e.logical))[:e.logical]
++				if _, err := f.ReadAt(buf, int64(e.off)); err != nil {
++					return nil, err
++				}
+ 			}
+ 			if sha256.Sum256(buf) != e.sha {
+ 				return nil, fmt.Errorf("remote: pack %s record %x is corrupt", id, e.sha[:6])
+@@ -48658,15 +48706,15 @@
+ 		size += int64(len(trailer))
+ 	}
+ 	// The object's SHA-256 names a bundle; a single pack keeps its id.
+-	var prepared []byte
++	var prepared *offloadSnapshot
+ 	var sum string
+-	if len(g) == 1 && size > 0 && size <= remotePartBytes {
+-		prepared = make([]byte, size)
+-		if _, e := io.ReadFull(readers[0], prepared); e != nil {
++	if len(g) == 1 && size >= packHeaderSize+packFooterSize && size <= remotePartBytes {
++		var e error
++		prepared, e = readOffloadSnapshot(readers[0], size)
++		if e != nil {
+ 			return size, 0, 0, e
+ 		}
+-		digest := sha256.Sum256(prepared)
+-		sum = hex.EncodeToString(digest[:])
++		sum = hex.EncodeToString(prepared.upload[:])
+ 	} else {
+ 		h := sha256.New()
+ 		if _, e := io.Copy(h, io.MultiReader(readers...)); e != nil {
+@@ -48686,7 +48734,7 @@
+ 	fireTestHook(hookRemoteBeforeUpload)
+ 	var uploadErr error
+ 	if prepared != nil {
+-		_, uploadErr = rs.putProved(ctx, key, "", prepared, sum)
++		_, uploadErr = rs.putProved(ctx, key, "", prepared.data, sum)
+ 	} else {
+ 		uploadErr = rs.upload(ctx, key, io.MultiReader(readers...), size)
+ 	}
+@@ -48724,7 +48772,16 @@
+ 			return size, size, stubs, err
+ 		}
+ 		// The read index comes from the local bytes, which must hash to the pack's id.
+-		ri, err := buildRemoteReadIndex(files[i], m.info.size, m.info.id, members[i].Offset)
++		var ri []byte
++		if prepared != nil {
++			if id.bodySHA != prepared.body {
++				return size, size, stubs, fmt.Errorf("remote: original pack %s identity differs from the upload snapshot", m.info.id)
++			}
++			ri, err = prepared.readIndex(m.info.id, members[i].Offset)
++			prepared = nil
++		} else {
++			ri, err = buildRemoteReadIndex(files[i], m.info.size, m.info.id, members[i].Offset)
++		}
+ 		if err != nil {
+ 			return size, size, stubs, err
+ 		}
+@@ -103511,7 +103568,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "71f030844bc1a1f0a26e100729f3a9606ef54585a0e2c45929e21648e611dd0c"
++const rgProducerSource = "2c6cd9c003efe368920db62f7bee40d017fe421ed938dd5ed9e2757abce51a5b"
+ 
+ // END rgProducerSource
+ 
