@@ -1,0 +1,82 @@
+=== RUN   TestLR466CompressedRangePrice
+=== RUN   TestLR466CompressedRangePrice/source
+    lr466_codec_linux_test.go:74: LR466-store lane=source mode=raw bytes=3939332 packs=1 coded=0 blocked=0
+    lr466_codec_linux_test.go:74: LR466-store lane=source mode=deflate bytes=1222508 packs=2 coded=51 blocked=0
+    lr466_codec_linux_test.go:74: LR466-store lane=source mode=block16 bytes=1322082 packs=2 coded=51 blocked=49
+    lr466_codec_linux_test.go:74: LR466-store lane=source mode=block32 bytes=1286416 packs=2 coded=51 blocked=37
+    lr466_codec_linux_test.go:106: LR466-read lane=source mode=raw span=4096 round=0 n=96 ns=5996725 alloc=3537392
+    lr466_codec_linux_test.go:106: LR466-read lane=source mode=deflate span=4096 round=0 n=96 ns=18071398 alloc=3605008
+    lr466_codec_linux_test.go:106: LR466-read lane=source mode=block16 span=4096 round=0 n=96 ns=13237115 alloc=4191656
+    lr466_codec_linux_test.go:106: LR466-read lane=source mode=block32 span=4096 round=0 n=96 ns=13567612 alloc=5239032
+    lr466_codec_linux_test.go:106: LR466-read lane=source mode=deflate span=4096 round=1 n=96 ns=17204331 alloc=3266128
+    lr466_codec_linux_test.go:106: LR466-read lane=source mode=block16 span=4096 round=1 n=96 ns=12828418 alloc=4188648
+    lr466_codec_linux_test.go:106: LR466-read lane=source mode=block32 span=4096 round=1 n=96 ns=12445782 alloc=4630712
+    lr466_codec_linux_test.go:106: LR466-read lane=source mode=raw span=4096 round=1 n=96 ns=5075588 alloc=3264232
+    lr466_codec_linux_test.go:106: LR466-read lane=source mode=block16 span=4096 round=2 n=96 ns=12236857 alloc=4524520
+    lr466_codec_linux_test.go:106: LR466-read lane=source mode=block32 span=4096 round=2 n=96 ns=13087588 alloc=5236472
+    lr466_codec_linux_test.go:106: LR466-read lane=source mode=raw span=4096 round=2 n=96 ns=5139263 alloc=3534120
+    lr466_codec_linux_test.go:106: LR466-read lane=source mode=deflate span=4096 round=2 n=96 ns=17445945 alloc=4208656
+    lr466_codec_linux_test.go:106: LR466-read lane=source mode=block32 span=4096 round=3 n=96 ns=12749650 alloc=4630264
+    lr466_codec_linux_test.go:106: LR466-read lane=source mode=raw span=4096 round=3 n=96 ns=5437222 alloc=3534120
+    lr466_codec_linux_test.go:106: LR466-read lane=source mode=deflate span=4096 round=3 n=96 ns=16751479 alloc=3872336
+    lr466_codec_linux_test.go:106: LR466-read lane=source mode=block16 span=4096 round=3 n=96 ns=12237778 alloc=4795304
+    lr466_codec_linux_test.go:106: LR466-read lane=source mode=raw span=4096 round=4 n=96 ns=5284382 alloc=3534568
+    lr466_codec_linux_test.go:106: LR466-read lane=source mode=deflate span=4096 round=4 n=96 ns=89798687 alloc=3872784
+    lr466_codec_linux_test.go:106: LR466-read lane=source mode=block16 span=4096 round=4 n=96 ns=428847855 alloc=4862984
+    lr466_codec_linux_test.go:106: LR466-read lane=source mode=block32 span=4096 round=4 n=96 ns=59135078 alloc=4630712
+    lr466_codec_linux_test.go:106: LR466-read lane=source mode=deflate span=4096 round=5 n=96 ns=40241531 alloc=3872784
+    lr466_codec_linux_test.go:106: LR466-read lane=source mode=block16 span=4096 round=5 n=96 ns=25470506 alloc=4795320
+    lr466_codec_linux_test.go:106: LR466-read lane=source mode=block32 span=4096 round=5 n=96 ns=13286348 alloc=5236920
+    lr466_codec_linux_test.go:106: LR466-read lane=source mode=raw span=4096 round=5 n=96 ns=22587733 alloc=3534568
+    lr466_codec_linux_test.go:106: LR466-read lane=source mode=raw span=65536 round=0 n=96 ns=12109540 alloc=13665856
+    lr466_codec_linux_test.go:106: LR466-read lane=source mode=deflate span=65536 round=0 n=96 ns=32961757 alloc=14275328
+    lr466_codec_linux_test.go:106: LR466-read lane=source mode=block16 span=65536 round=0 n=96 ns=36305020 alloc=14809376
+    lr466_codec_linux_test.go:106: LR466-read lane=source mode=block32 span=65536 round=0 n=96 ns=26061611 alloc=15700216
+    lr466_codec_linux_test.go:106: LR466-read lane=source mode=deflate span=65536 round=1 n=96 ns=25905972 alloc=14275328
+    lr466_codec_linux_test.go:106: LR466-read lane=source mode=block16 span=65536 round=1 n=96 ns=26781846 alloc=15350048
+    lr466_codec_linux_test.go:106: LR466-read lane=source mode=block32 span=65536 round=1 n=96 ns=26089774 alloc=15765752
+    lr466_codec_linux_test.go:106: LR466-read lane=source mode=raw span=65536 round=1 n=96 ns=9644772 alloc=13936640
+    lr466_codec_linux_test.go:106: LR466-read lane=source mode=block16 span=65536 round=2 n=96 ns=25092005 alloc=15079264
+    lr466_codec_linux_test.go:106: LR466-read lane=source mode=block32 span=65536 round=2 n=96 ns=24162355 alloc=15699768
+    lr466_codec_linux_test.go:106: LR466-read lane=source mode=raw span=65536 round=2 n=96 ns=8976279 alloc=14206512
+    lr466_codec_linux_test.go:106: LR466-read lane=source mode=deflate span=65536 round=2 n=96 ns=28805611 alloc=14005008
+    lr466_codec_linux_test.go:106: LR466-read lane=source mode=block32 span=65536 round=3 n=96 ns=24446599 alloc=16306424
+    lr466_codec_linux_test.go:106: LR466-read lane=source mode=raw span=65536 round=3 n=96 ns=12353287 alloc=13936624
+    lr466_codec_linux_test.go:106: LR466-read lane=source mode=deflate span=65536 round=3 n=96 ns=26564559 alloc=14004544
+    lr466_codec_linux_test.go:106: LR466-read lane=source mode=block16 span=65536 round=3 n=96 ns=30225485 alloc=15956256
+    lr466_codec_linux_test.go:106: LR466-read lane=source mode=raw span=65536 round=4 n=96 ns=13435588 alloc=13780848
+    lr466_codec_linux_test.go:106: LR466-read lane=source mode=deflate span=65536 round=4 n=96 ns=29645887 alloc=14726240
+    lr466_codec_linux_test.go:106: LR466-read lane=source mode=block16 span=65536 round=4 n=96 ns=26698751 alloc=15956256
+    lr466_codec_linux_test.go:106: LR466-read lane=source mode=block32 span=65536 round=4 n=96 ns=24268876 alloc=15159528
+    lr466_codec_linux_test.go:106: LR466-read lane=source mode=deflate span=65536 round=5 n=96 ns=25617412 alloc=13669120
+    lr466_codec_linux_test.go:106: LR466-read lane=source mode=block16 span=65536 round=5 n=96 ns=25729952 alloc=15349600
+    lr466_codec_linux_test.go:106: LR466-read lane=source mode=block32 span=65536 round=5 n=96 ns=23788386 alloc=15093992
+    lr466_codec_linux_test.go:106: LR466-read lane=source mode=raw span=65536 round=5 n=96 ns=10541068 alloc=13936640
+    lr466_codec_linux_test.go:106: LR466-read lane=source mode=raw span=327680 round=0 n=24 ns=8931683 alloc=25025568
+    lr466_codec_linux_test.go:106: LR466-read lane=source mode=deflate span=327680 round=0 n=24 ns=20899012 alloc=25159280
+    lr466_codec_linux_test.go:106: LR466-read lane=source mode=block16 span=327680 round=0 n=24 ns=26613433 alloc=25394784
+    lr466_codec_linux_test.go:106: LR466-read lane=source mode=block32 span=327680 round=0 n=24 ns=24984969 alloc=25448064
+    lr466_codec_linux_test.go:106: LR466-read lane=source mode=deflate span=327680 round=1 n=24 ns=21012218 alloc=23799944
+    lr466_codec_linux_test.go:106: LR466-read lane=source mode=block16 span=327680 round=1 n=24 ns=26923295 alloc=25476576
+    lr466_codec_linux_test.go:106: LR466-read lane=source mode=block32 span=327680 round=1 n=24 ns=24565572 alloc=26071280
+    lr466_codec_linux_test.go:106: LR466-read lane=source mode=raw span=327680 round=1 n=24 ns=9804447 alloc=25108360
+    lr466_codec_linux_test.go:106: LR466-read lane=source mode=block16 span=327680 round=2 n=24 ns=27327419 alloc=25541952
+    lr466_codec_linux_test.go:106: LR466-read lane=source mode=block32 span=327680 round=2 n=24 ns=24715579 alloc=23883552
+    lr466_codec_linux_test.go:106: LR466-read lane=source mode=raw span=327680 round=2 n=24 ns=8661770 alloc=26190920
+    lr466_codec_linux_test.go:106: LR466-read lane=source mode=deflate span=327680 round=2 n=24 ns=22043633 alloc=25014464
+    lr466_codec_linux_test.go:106: LR466-read lane=source mode=block32 span=327680 round=3 n=24 ns=29467387 alloc=25530592
+    lr466_codec_linux_test.go:106: LR466-read lane=source mode=raw span=327680 round=3 n=24 ns=10837208 alloc=26419096
+    lr466_codec_linux_test.go:106: LR466-read lane=source mode=deflate span=327680 round=3 n=24 ns=22501403 alloc=25782408
+    lr466_codec_linux_test.go:106: LR466-read lane=source mode=block16 span=327680 round=3 n=24 ns=29758351 alloc=25476024
+    lr466_codec_linux_test.go:106: LR466-read lane=source mode=raw span=327680 round=4 n=24 ns=8918918 alloc=24935816
+    lr466_codec_linux_test.go:106: LR466-read lane=source mode=deflate span=327680 round=4 n=24 ns=23026959 alloc=25069960
+    lr466_codec_linux_test.go:106: LR466-read lane=source mode=block16 span=327680 round=4 n=24 ns=27704507 alloc=25222128
+    lr466_codec_linux_test.go:106: LR466-read lane=source mode=block32 span=327680 round=4 n=24 ns=27487289 alloc=25210800
+    lr466_codec_linux_test.go:106: LR466-read lane=source mode=deflate span=327680 round=5 n=24 ns=21787061 alloc=23799552
+    lr466_codec_linux_test.go:106: LR466-read lane=source mode=block16 span=327680 round=5 n=24 ns=30433749 alloc=25542384
+    lr466_codec_linux_test.go:106: LR466-read lane=source mode=block32 span=327680 round=5 n=24 ns=25093738 alloc=25399232
+    lr466_codec_linux_test.go:106: LR466-read lane=source mode=raw span=327680 round=5 n=24 ns=10104334 alloc=26419096
+=== RUN   TestLR466CompressedRangePrice/mixed
+    lr466_codec_linux_test.go:74: LR466-store lane=mixed mode=raw bytes=3940060 packs=1 coded=0 blocked=0
+    lr466_codec_linux_test.go:74: LR466-store lane=mixed mode=deflate bytes=2122470 packs=2 coded=30 blocked=0
+    lr466_codec_linux_test.go:74: LR466-store lane=mixed mode=block16 bytes=2201535 packs=2 coded=30 blocked=29
