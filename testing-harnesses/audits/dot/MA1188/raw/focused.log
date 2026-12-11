@@ -1,0 +1,84 @@
+=== RUN   TestMA1188VerifySizingMoves
+=== RUN   TestMA1188VerifySizingMoves/32
+    ma1188_test.go:97: packs=32 pair=0 variant=0 cpu=217409000 alloc=78647728 moved=25218747 signed=3
+    ma1188_test.go:97: packs=32 pair=0 variant=1 cpu=122139000 alloc=75075936 moved=25218747 signed=3
+    ma1188_test.go:97: packs=32 pair=0 variant=2 cpu=102103000 alloc=79712544 moved=25218747 signed=3
+    ma1188_test.go:97: packs=32 pair=1 variant=1 cpu=90519000 alloc=75012440 moved=25218747 signed=3
+    ma1188_test.go:97: packs=32 pair=1 variant=2 cpu=110116000 alloc=79843376 moved=25218747 signed=3
+    ma1188_test.go:97: packs=32 pair=1 variant=0 cpu=100323000 alloc=78346840 moved=25218747 signed=3
+    ma1188_test.go:97: packs=32 pair=2 variant=2 cpu=109458000 alloc=79832688 moved=25218747 signed=3
+    ma1188_test.go:97: packs=32 pair=2 variant=0 cpu=86667000 alloc=78625648 moved=25218747 signed=3
+    ma1188_test.go:97: packs=32 pair=2 variant=1 cpu=105263000 alloc=74991024 moved=25218747 signed=3
+=== RUN   TestMA1188VerifySizingMoves/256
+    ma1188_test.go:97: packs=256 pair=0 variant=0 cpu=1026623000 alloc=441240280 moved=25324855 signed=3
+    ma1188_test.go:97: packs=256 pair=0 variant=1 cpu=364807000 alloc=392844224 moved=25324855 signed=3
+    ma1188_test.go:97: packs=256 pair=0 variant=2 cpu=414342000 alloc=396703528 moved=25324855 signed=3
+    ma1188_test.go:97: packs=256 pair=1 variant=1 cpu=757926000 alloc=392766472 moved=25324855 signed=3
+    ma1188_test.go:97: packs=256 pair=1 variant=2 cpu=369965000 alloc=396612440 moved=25324855 signed=3
+    ma1188_test.go:97: packs=256 pair=1 variant=0 cpu=339095000 alloc=441088760 moved=25324855 signed=3
+    ma1188_test.go:97: packs=256 pair=2 variant=2 cpu=794882000 alloc=396460760 moved=25324855 signed=3
+    ma1188_test.go:97: packs=256 pair=2 variant=0 cpu=338510000 alloc=441048528 moved=25324855 signed=3
+    ma1188_test.go:97: packs=256 pair=2 variant=1 cpu=1022614000 alloc=392726368 moved=25324855 signed=3
+--- PASS: TestMA1188VerifySizingMoves (13.10s)
+    --- PASS: TestMA1188VerifySizingMoves/32 (3.24s)
+    --- PASS: TestMA1188VerifySizingMoves/256 (9.85s)
+=== RUN   TestMA1188VerifySizingRecords
+=== RUN   TestMA1188VerifySizingRecords/tiny-raw
+    ma1188_test.go:180: family=tiny-raw pair=0 variant=0 cpu=5556000 alloc=1756800
+    ma1188_test.go:180: family=tiny-raw pair=0 variant=1 cpu=1594000 alloc=956568
+    ma1188_test.go:180: family=tiny-raw pair=0 variant=2 cpu=1884000 alloc=965784
+    ma1188_test.go:180: family=tiny-raw pair=1 variant=1 cpu=1270000 alloc=964784
+    ma1188_test.go:180: family=tiny-raw pair=1 variant=2 cpu=1302000 alloc=965784
+    ma1188_test.go:180: family=tiny-raw pair=1 variant=0 cpu=1479000 alloc=1748144
+    ma1188_test.go:180: family=tiny-raw pair=2 variant=2 cpu=1284000 alloc=965784
+    ma1188_test.go:180: family=tiny-raw pair=2 variant=0 cpu=1350000 alloc=1748144
+    ma1188_test.go:180: family=tiny-raw pair=2 variant=1 cpu=1163000 alloc=956568
+    ma1188_test.go:180: family=tiny-raw pair=3 variant=0 cpu=1232000 alloc=1748408
+    ma1188_test.go:180: family=tiny-raw pair=3 variant=2 cpu=1166000 alloc=965784
+    ma1188_test.go:180: family=tiny-raw pair=3 variant=1 cpu=1112000 alloc=956568
+=== RUN   TestMA1188VerifySizingRecords/wide-raw
+    ma1188_test.go:180: family=wide-raw pair=0 variant=0 cpu=80030000 alloc=3989464
+    ma1188_test.go:180: family=wide-raw pair=0 variant=1 cpu=77177000 alloc=3989464
+    ma1188_test.go:180: family=wide-raw pair=0 variant=2 cpu=75483000 alloc=4513704
+    ma1188_test.go:180: family=wide-raw pair=1 variant=1 cpu=75489000 alloc=3981248
+    ma1188_test.go:180: family=wide-raw pair=1 variant=2 cpu=78851000 alloc=4513704
+    ma1188_test.go:180: family=wide-raw pair=1 variant=0 cpu=76351000 alloc=3997680
+    ma1188_test.go:180: family=wide-raw pair=2 variant=2 cpu=79276000 alloc=4513704
+    ma1188_test.go:180: family=wide-raw pair=2 variant=0 cpu=77906000 alloc=3981248
+    ma1188_test.go:180: family=wide-raw pair=2 variant=1 cpu=76653000 alloc=3981248
+    ma1188_test.go:180: family=wide-raw pair=3 variant=0 cpu=73756000 alloc=3981248
+    ma1188_test.go:180: family=wide-raw pair=3 variant=2 cpu=72383000 alloc=4513704
+    ma1188_test.go:180: family=wide-raw pair=3 variant=1 cpu=70992000 alloc=3981248
+=== RUN   TestMA1188VerifySizingRecords/tiny-deflate
+    ma1188_test.go:180: family=tiny-deflate pair=0 variant=0 cpu=4815000 alloc=1922088
+    ma1188_test.go:180: family=tiny-deflate pair=0 variant=1 cpu=3243000 alloc=270176
+    ma1188_test.go:180: family=tiny-deflate pair=0 variant=2 cpu=3181000 alloc=291296
+    ma1188_test.go:180: family=tiny-deflate pair=1 variant=1 cpu=3457000 alloc=270176
+    ma1188_test.go:180: family=tiny-deflate pair=1 variant=2 cpu=3167000 alloc=291296
+    ma1188_test.go:180: family=tiny-deflate pair=1 variant=0 cpu=3214000 alloc=1839584
+    ma1188_test.go:180: family=tiny-deflate pair=2 variant=2 cpu=3825000 alloc=365048
+    ma1188_test.go:180: family=tiny-deflate pair=2 variant=0 cpu=3367000 alloc=1839584
+    ma1188_test.go:180: family=tiny-deflate pair=2 variant=1 cpu=3548000 alloc=343928
+    ma1188_test.go:180: family=tiny-deflate pair=3 variant=0 cpu=3317000 alloc=1913336
+    ma1188_test.go:180: family=tiny-deflate pair=3 variant=2 cpu=3172000 alloc=365048
+    ma1188_test.go:180: family=tiny-deflate pair=3 variant=1 cpu=3396000 alloc=270176
+=== RUN   TestMA1188VerifySizingRecords/wide-deflate
+    ma1188_test.go:180: family=wide-deflate pair=0 variant=0 cpu=62864000 alloc=4713296
+    ma1188_test.go:180: family=wide-deflate pair=0 variant=1 cpu=57874000 alloc=3973712
+    ma1188_test.go:180: family=wide-deflate pair=0 variant=2 cpu=56800000 alloc=4491856
+    ma1188_test.go:180: family=wide-deflate pair=1 variant=1 cpu=60872000 alloc=3850856
+    ma1188_test.go:180: family=wide-deflate pair=1 variant=2 cpu=57723000 alloc=4491856
+    ma1188_test.go:180: family=wide-deflate pair=1 variant=0 cpu=57653000 alloc=4653904
+    ma1188_test.go:180: family=wide-deflate pair=2 variant=2 cpu=56226000 alloc=4491856
+    ma1188_test.go:180: family=wide-deflate pair=2 variant=0 cpu=78343000 alloc=4588368
+    ma1188_test.go:180: family=wide-deflate pair=2 variant=1 cpu=144498000 alloc=3916392
+    ma1188_test.go:180: family=wide-deflate pair=3 variant=0 cpu=80070000 alloc=4596584
+    ma1188_test.go:180: family=wide-deflate pair=3 variant=2 cpu=64913000 alloc=4565608
+    ma1188_test.go:180: family=wide-deflate pair=3 variant=1 cpu=66296000 alloc=3908176
+--- PASS: TestMA1188VerifySizingRecords (2.14s)
+    --- PASS: TestMA1188VerifySizingRecords/tiny-raw (0.04s)
+    --- PASS: TestMA1188VerifySizingRecords/wide-raw (0.99s)
+    --- PASS: TestMA1188VerifySizingRecords/tiny-deflate (0.05s)
+    --- PASS: TestMA1188VerifySizingRecords/wide-deflate (1.06s)
+PASS
+ok  	zeros3	15.261s
