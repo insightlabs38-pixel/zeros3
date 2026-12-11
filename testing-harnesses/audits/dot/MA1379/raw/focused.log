@@ -1,0 +1,100 @@
+=== RUN   TestMA1379XMLPoolSigned
+=== RUN   TestMA1379XMLPoolSigned/1-false
+    ma1379_xml_signed_linux_test.go:113: MA1379 clients=1 mixed=false mode=0 pair=0 mean_wall=898517 alloc=357137 p95_list=1465333 p95_control=0
+    ma1379_xml_signed_linux_test.go:113: MA1379 clients=1 mixed=false mode=2 pair=0 mean_wall=739367 alloc=127322 p95_list=854312 p95_control=0
+    ma1379_xml_signed_linux_test.go:113: MA1379 clients=1 mixed=false mode=2 pair=1 mean_wall=689987 alloc=127868 p95_list=850386 p95_control=0
+    ma1379_xml_signed_linux_test.go:113: MA1379 clients=1 mixed=false mode=0 pair=1 mean_wall=733496 alloc=357149 p95_list=1177058 p95_control=0
+    ma1379_xml_signed_linux_test.go:113: MA1379 clients=1 mixed=false mode=0 pair=2 mean_wall=664456 alloc=365083 p95_list=974833 p95_control=0
+    ma1379_xml_signed_linux_test.go:113: MA1379 clients=1 mixed=false mode=2 pair=2 mean_wall=642759 alloc=127646 p95_list=889635 p95_control=0
+    ma1379_xml_signed_linux_test.go:113: MA1379 clients=1 mixed=false mode=2 pair=3 mean_wall=662130 alloc=127336 p95_list=833981 p95_control=0
+    ma1379_xml_signed_linux_test.go:113: MA1379 clients=1 mixed=false mode=0 pair=3 mean_wall=769899 alloc=361299 p95_list=1222251 p95_control=0
+    ma1379_xml_signed_linux_test.go:113: MA1379 clients=1 mixed=false mode=0 pair=4 mean_wall=920266 alloc=357125 p95_list=1458180 p95_control=0
+    ma1379_xml_signed_linux_test.go:113: MA1379 clients=1 mixed=false mode=2 pair=4 mean_wall=734827 alloc=127322 p95_list=1131750 p95_control=0
+    ma1379_xml_signed_linux_test.go:113: MA1379 clients=1 mixed=false mode=2 pair=5 mean_wall=588029 alloc=127147 p95_list=640063 p95_control=0
+    ma1379_xml_signed_linux_test.go:113: MA1379 clients=1 mixed=false mode=0 pair=5 mean_wall=729739 alloc=356879 p95_list=1098840 p95_control=0
+    ma1379_xml_signed_linux_test.go:113: MA1379 clients=1 mixed=false mode=0 pair=6 mean_wall=707181 alloc=365685 p95_list=1298801 p95_control=0
+    ma1379_xml_signed_linux_test.go:113: MA1379 clients=1 mixed=false mode=2 pair=6 mean_wall=695236 alloc=127598 p95_list=1193608 p95_control=0
+=== RUN   TestMA1379XMLPoolSigned/1-true
+    ma1379_xml_signed_linux_test.go:113: MA1379 clients=1 mixed=true mode=0 pair=0 mean_wall=510375 alloc=205132 p95_list=1138044 p95_control=317689
+    ma1379_xml_signed_linux_test.go:113: MA1379 clients=1 mixed=true mode=2 pair=0 mean_wall=351697 alloc=90011 p95_list=611520 p95_control=217433
+    ma1379_xml_signed_linux_test.go:113: MA1379 clients=1 mixed=true mode=2 pair=1 mean_wall=457475 alloc=90308 p95_list=1056056 p95_control=160471
+    ma1379_xml_signed_linux_test.go:113: MA1379 clients=1 mixed=true mode=0 pair=1 mean_wall=713594 alloc=205204 p95_list=2336724 p95_control=400818
+    ma1379_xml_signed_linux_test.go:113: MA1379 clients=1 mixed=true mode=0 pair=2 mean_wall=467878 alloc=205146 p95_list=1177663 p95_control=173942
+    ma1379_xml_signed_linux_test.go:113: MA1379 clients=1 mixed=true mode=2 pair=2 mean_wall=408854 alloc=90401 p95_list=844663 p95_control=198730
+    ma1379_xml_signed_linux_test.go:113: MA1379 clients=1 mixed=true mode=2 pair=3 mean_wall=502396 alloc=90216 p95_list=1069721 p95_control=341084
+    ma1379_xml_signed_linux_test.go:113: MA1379 clients=1 mixed=true mode=0 pair=3 mean_wall=483615 alloc=204872 p95_list=1019576 p95_control=182945
+    ma1379_xml_signed_linux_test.go:113: MA1379 clients=1 mixed=true mode=0 pair=4 mean_wall=476233 alloc=205132 p95_list=1091353 p95_control=432542
+    ma1379_xml_signed_linux_test.go:113: MA1379 clients=1 mixed=true mode=2 pair=4 mean_wall=604315 alloc=90005 p95_list=2375563 p95_control=280923
+    ma1379_xml_signed_linux_test.go:113: MA1379 clients=1 mixed=true mode=2 pair=5 mean_wall=411020 alloc=90184 p95_list=913426 p95_control=272991
+    ma1379_xml_signed_linux_test.go:113: MA1379 clients=1 mixed=true mode=0 pair=5 mean_wall=539163 alloc=205456 p95_list=1272096 p95_control=276246
+    ma1379_xml_signed_linux_test.go:113: MA1379 clients=1 mixed=true mode=0 pair=6 mean_wall=540536 alloc=204971 p95_list=1112175 p95_control=460213
+    ma1379_xml_signed_linux_test.go:113: MA1379 clients=1 mixed=true mode=2 pair=6 mean_wall=455148 alloc=90005 p95_list=864101 p95_control=270363
+=== RUN   TestMA1379XMLPoolSigned/4-false
+    ma1379_xml_signed_linux_test.go:113: MA1379 clients=4 mixed=false mode=0 pair=0 mean_wall=9257923 alloc=359221 p95_list=71267537 p95_control=0
+    ma1379_xml_signed_linux_test.go:113: MA1379 clients=4 mixed=false mode=2 pair=0 mean_wall=982111 alloc=128063 p95_list=7899617 p95_control=0
+    ma1379_xml_signed_linux_test.go:113: MA1379 clients=4 mixed=false mode=2 pair=1 mean_wall=429939 alloc=135538 p95_list=2895026 p95_control=0
+    ma1379_xml_signed_linux_test.go:113: MA1379 clients=4 mixed=false mode=0 pair=1 mean_wall=597575 alloc=357689 p95_list=4162485 p95_control=0
+    ma1379_xml_signed_linux_test.go:113: MA1379 clients=4 mixed=false mode=0 pair=2 mean_wall=446767 alloc=360020 p95_list=2834659 p95_control=0
+    ma1379_xml_signed_linux_test.go:113: MA1379 clients=4 mixed=false mode=2 pair=2 mean_wall=343849 alloc=129026 p95_list=1962025 p95_control=0
+    ma1379_xml_signed_linux_test.go:113: MA1379 clients=4 mixed=false mode=2 pair=3 mean_wall=389640 alloc=128061 p95_list=2270258 p95_control=0
+    ma1379_xml_signed_linux_test.go:113: MA1379 clients=4 mixed=false mode=0 pair=3 mean_wall=425569 alloc=358948 p95_list=2630562 p95_control=0
+    ma1379_xml_signed_linux_test.go:113: MA1379 clients=4 mixed=false mode=0 pair=4 mean_wall=432693 alloc=360062 p95_list=2857474 p95_control=0
+    ma1379_xml_signed_linux_test.go:113: MA1379 clients=4 mixed=false mode=2 pair=4 mean_wall=327532 alloc=128265 p95_list=2108776 p95_control=0
+    ma1379_xml_signed_linux_test.go:113: MA1379 clients=4 mixed=false mode=2 pair=5 mean_wall=339588 alloc=128002 p95_list=1996081 p95_control=0
+    ma1379_xml_signed_linux_test.go:113: MA1379 clients=4 mixed=false mode=0 pair=5 mean_wall=583271 alloc=357808 p95_list=3658830 p95_control=0
+    ma1379_xml_signed_linux_test.go:113: MA1379 clients=4 mixed=false mode=0 pair=6 mean_wall=621281 alloc=357947 p95_list=3895518 p95_control=0
+    ma1379_xml_signed_linux_test.go:113: MA1379 clients=4 mixed=false mode=2 pair=6 mean_wall=449001 alloc=128249 p95_list=3229063 p95_control=0
+=== RUN   TestMA1379XMLPoolSigned/4-true
+    ma1379_xml_signed_linux_test.go:113: MA1379 clients=4 mixed=true mode=0 pair=0 mean_wall=313140 alloc=205666 p95_list=2997555 p95_control=2773182
+    ma1379_xml_signed_linux_test.go:113: MA1379 clients=4 mixed=true mode=2 pair=0 mean_wall=302647 alloc=91104 p95_list=2394842 p95_control=2413830
+    ma1379_xml_signed_linux_test.go:113: MA1379 clients=4 mixed=true mode=2 pair=1 mean_wall=331083 alloc=91139 p95_list=3502620 p95_control=2311567
+    ma1379_xml_signed_linux_test.go:113: MA1379 clients=4 mixed=true mode=0 pair=1 mean_wall=343162 alloc=205863 p95_list=3649276 p95_control=2575999
+    ma1379_xml_signed_linux_test.go:113: MA1379 clients=4 mixed=true mode=0 pair=2 mean_wall=336026 alloc=205942 p95_list=3106939 p95_control=2262092
+    ma1379_xml_signed_linux_test.go:113: MA1379 clients=4 mixed=true mode=2 pair=2 mean_wall=290053 alloc=91264 p95_list=3132543 p95_control=1730942
+    ma1379_xml_signed_linux_test.go:113: MA1379 clients=4 mixed=true mode=2 pair=3 mean_wall=270898 alloc=91064 p95_list=2341807 p95_control=2095241
+    ma1379_xml_signed_linux_test.go:113: MA1379 clients=4 mixed=true mode=0 pair=3 mean_wall=395191 alloc=206868 p95_list=4947366 p95_control=2114074
+    ma1379_xml_signed_linux_test.go:113: MA1379 clients=4 mixed=true mode=0 pair=4 mean_wall=452263 alloc=206610 p95_list=4932659 p95_control=4667264
+    ma1379_xml_signed_linux_test.go:113: MA1379 clients=4 mixed=true mode=2 pair=4 mean_wall=217030 alloc=90942 p95_list=1778364 p95_control=1529599
+    ma1379_xml_signed_linux_test.go:113: MA1379 clients=4 mixed=true mode=2 pair=5 mean_wall=420926 alloc=91135 p95_list=9411190 p95_control=9067608
+    ma1379_xml_signed_linux_test.go:113: MA1379 clients=4 mixed=true mode=0 pair=5 mean_wall=242529 alloc=206567 p95_list=2322938 p95_control=1796576
+    ma1379_xml_signed_linux_test.go:113: MA1379 clients=4 mixed=true mode=0 pair=6 mean_wall=282784 alloc=205920 p95_list=3015612 p95_control=1693010
+    ma1379_xml_signed_linux_test.go:113: MA1379 clients=4 mixed=true mode=2 pair=6 mean_wall=214274 alloc=91076 p95_list=2460736 p95_control=1183047
+=== RUN   TestMA1379XMLPoolSigned/16-false
+    ma1379_xml_signed_linux_test.go:113: MA1379 clients=16 mixed=false mode=0 pair=0 mean_wall=605169 alloc=359784 p95_list=19459303 p95_control=0
+    ma1379_xml_signed_linux_test.go:113: MA1379 clients=16 mixed=false mode=2 pair=0 mean_wall=497815 alloc=135206 p95_list=14337700 p95_control=0
+    ma1379_xml_signed_linux_test.go:113: MA1379 clients=16 mixed=false mode=2 pair=1 mean_wall=450529 alloc=138153 p95_list=12246490 p95_control=0
+    ma1379_xml_signed_linux_test.go:113: MA1379 clients=16 mixed=false mode=0 pair=1 mean_wall=474217 alloc=360401 p95_list=14344054 p95_control=0
+    ma1379_xml_signed_linux_test.go:113: MA1379 clients=16 mixed=false mode=0 pair=2 mean_wall=509961 alloc=363104 p95_list=13178158 p95_control=0
+    ma1379_xml_signed_linux_test.go:113: MA1379 clients=16 mixed=false mode=2 pair=2 mean_wall=426248 alloc=131053 p95_list=12876869 p95_control=0
+    ma1379_xml_signed_linux_test.go:113: MA1379 clients=16 mixed=false mode=2 pair=3 mean_wall=459447 alloc=132508 p95_list=12289199 p95_control=0
+    ma1379_xml_signed_linux_test.go:113: MA1379 clients=16 mixed=false mode=0 pair=3 mean_wall=472076 alloc=359885 p95_list=12659452 p95_control=0
+    ma1379_xml_signed_linux_test.go:113: MA1379 clients=16 mixed=false mode=0 pair=4 mean_wall=522322 alloc=360306 p95_list=12835391 p95_control=0
+    ma1379_xml_signed_linux_test.go:113: MA1379 clients=16 mixed=false mode=2 pair=4 mean_wall=437829 alloc=140211 p95_list=13278022 p95_control=0
+    ma1379_xml_signed_linux_test.go:113: MA1379 clients=16 mixed=false mode=2 pair=5 mean_wall=421226 alloc=134598 p95_list=12298914 p95_control=0
+    ma1379_xml_signed_linux_test.go:113: MA1379 clients=16 mixed=false mode=0 pair=5 mean_wall=1562588 alloc=359895 p95_list=126544795 p95_control=0
+    ma1379_xml_signed_linux_test.go:113: MA1379 clients=16 mixed=false mode=0 pair=6 mean_wall=466859 alloc=360813 p95_list=12232198 p95_control=0
+    ma1379_xml_signed_linux_test.go:113: MA1379 clients=16 mixed=false mode=2 pair=6 mean_wall=440422 alloc=134647 p95_list=12590533 p95_control=0
+=== RUN   TestMA1379XMLPoolSigned/16-true
+    ma1379_xml_signed_linux_test.go:113: MA1379 clients=16 mixed=true mode=0 pair=0 mean_wall=305192 alloc=207470 p95_list=9359827 p95_control=7838696
+    ma1379_xml_signed_linux_test.go:113: MA1379 clients=16 mixed=true mode=2 pair=0 mean_wall=254138 alloc=91901 p95_list=7262759 p95_control=7476742
+    ma1379_xml_signed_linux_test.go:113: MA1379 clients=16 mixed=true mode=2 pair=1 mean_wall=204488 alloc=92571 p95_list=6119257 p95_control=6204015
+    ma1379_xml_signed_linux_test.go:113: MA1379 clients=16 mixed=true mode=0 pair=1 mean_wall=258194 alloc=207441 p95_list=7028615 p95_control=6688723
+    ma1379_xml_signed_linux_test.go:113: MA1379 clients=16 mixed=true mode=0 pair=2 mean_wall=240734 alloc=207199 p95_list=6980409 p95_control=6268747
+    ma1379_xml_signed_linux_test.go:113: MA1379 clients=16 mixed=true mode=2 pair=2 mean_wall=198685 alloc=93998 p95_list=5302666 p95_control=4430077
+    ma1379_xml_signed_linux_test.go:113: MA1379 clients=16 mixed=true mode=2 pair=3 mean_wall=195097 alloc=93691 p95_list=4583103 p95_control=4591650
+    ma1379_xml_signed_linux_test.go:113: MA1379 clients=16 mixed=true mode=0 pair=3 mean_wall=237473 alloc=207935 p95_list=6205316 p95_control=6135677
+    ma1379_xml_signed_linux_test.go:113: MA1379 clients=16 mixed=true mode=0 pair=4 mean_wall=236956 alloc=207128 p95_list=6459854 p95_control=6500982
+    ma1379_xml_signed_linux_test.go:113: MA1379 clients=16 mixed=true mode=2 pair=4 mean_wall=191788 alloc=91541 p95_list=5558192 p95_control=4155298
+    ma1379_xml_signed_linux_test.go:113: MA1379 clients=16 mixed=true mode=2 pair=5 mean_wall=233854 alloc=92525 p95_list=5871153 p95_control=5841634
+    ma1379_xml_signed_linux_test.go:113: MA1379 clients=16 mixed=true mode=0 pair=5 mean_wall=318110 alloc=209688 p95_list=8607088 p95_control=8258098
+    ma1379_xml_signed_linux_test.go:113: MA1379 clients=16 mixed=true mode=0 pair=6 mean_wall=281962 alloc=206531 p95_list=7949713 p95_control=7001565
+    ma1379_xml_signed_linux_test.go:113: MA1379 clients=16 mixed=true mode=2 pair=6 mean_wall=226598 alloc=95153 p95_list=7476720 p95_control=5249106
+--- PASS: TestMA1379XMLPoolSigned (4.60s)
+    --- PASS: TestMA1379XMLPoolSigned/1-false (0.17s)
+    --- PASS: TestMA1379XMLPoolSigned/1-true (0.12s)
+    --- PASS: TestMA1379XMLPoolSigned/4-false (0.93s)
+    --- PASS: TestMA1379XMLPoolSigned/4-true (0.30s)
+    --- PASS: TestMA1379XMLPoolSigned/16-false (2.13s)
+    --- PASS: TestMA1379XMLPoolSigned/16-true (0.89s)
+PASS
+ok  	zeros3	4.613s
