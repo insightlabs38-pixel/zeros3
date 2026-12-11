@@ -2687,7 +2687,7 @@ func TestCrash_AfterJournalWriteBeforeSync(t *testing.T) {
 // the same contract: if the raw WriteAt() itself fails (not just the
 // later Sync()), the journal must poison the same way.
 func TestJournal_PoisonedAfterWriteFailure(t *testing.T) {
-	df56Writer(t, false) // the split writer's journal path; with units a failed frame write after a durable unit is acknowledged (TestDF56FrameWriteFailure)
+	df56Writer(t, false) // the split writer's journal path; with units a failed frame write after a durable unit is reported, outcome unknown (TestDF56FrameWriteFailure)
 	dir := t.TempDir()
 	store, err := OpenStore(dir)
 	if err != nil {

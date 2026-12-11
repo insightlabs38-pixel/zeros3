@@ -34,13 +34,45 @@ process-kill images and persistence-subset images, never real power loss.
   thread count, sets throughput, so the group bound below is a resource bound, measured latency-neutral.
 
 ## Changes (zeros3.go section 4e, segments, journal, open)
-TODO
+- **Units are the default writer of new J1 stores**: FORMAT.json `"publication": "txn"`, fenced by txnpub at the first owner
+  open; fenced stores keep units; other stores stay split. `ZEROS3_PUBLICATION=txn|split` overrides per process
+  (`txnWanted`, `txnInapplicable`: J2 journals and stores without small-object segments stay split, with a log line).
+- **Acknowledgement contract**: a failed frame write after a durable unit is reported (outcome unknown, journal poisoned,
+  redone by the next owner open), never acknowledged, so every acknowledged commit has its frames in visibility.log.
+- **Shared views** (`txnSharedView`): journal first, units second; units past the replayed end V are in flight when the
+  ack watermark proves no frame was lost (same boot or sync mode); otherwise, or when V cuts a group, the opener waits
+  boundedly (~190 ms) for the exact frames and applies to that later commit boundary, else reports degraded.
+- **Failure containment**: a failed segment fsync whose cut back is itself synced fails only that batch (as DF56 did for
+  ENOSPC); a failed fsync before a seal is never retried to retire units (Linux may clean failed pages): it blocks later
+  seals of the process and poisons the journal (`sealSyncFailed`).
+- **Redo** reads only unsealed journal bytes to decide; the full logical journal is verified only when redo must write.
+- **Scan memo** (`segScanMemo`): unit collection, segment recovery and read-only indexing share one scan per unsealed
+  segment per open (exact stat match for owners, prefix for shared opens).
+- **Bounded unit groups** (`rootGroupCut`): a group's records are capped at the segment batch bound, cutting only between
+  submissions, so mid-size objects do not form one oversized write+fsync.
 
-## Results
-TODO
+## Results (raw/; 4 vCPU, interleaved rounds, A/A = splitA vs splitB)
+- iobench PUT, 7 rounds (`ab7-summary.txt`), txn vs split: c16 device bytes 0.80x, device writes 0.46x, p50 0.87x, wall
+  0.90x; s4k 0.57x / 0.44x / p50 0.84x / wall 0.85x; m256 writes 0.41x, p50/wall within A/A noise (±5%); big (2 MiB)
+  writes 0.88x, latency neutral. A/A spread ≤5% except p99. CPU/op 0.85–1.07x.
+- Footprint (`footprint.txt`): +2–6% bytes before repack (units are segment records); after repack c1/c16/v4 equal within
+  0.1%; random-content store +6% (5.31 vs 5.00 MB) because unit records stay in packs until gc. Verify OK in all cells.
+- Live shared opens against a running owner (`live-shared-open.txt`): incumbent txn degraded 3/118 opens; DF75 0/125,
+  open p50/p99 within noise of the incumbent txn writer. Split writer unchanged.
+- Open scan memo (`open-scan.txt`, 22.8 MB unsealed segments): 96 → 73 ms median owner and shared open.
 
 ## Rejected or not pursued (evidence)
-TODO
+- Group byte bound h64 (64 KiB) vs segment batch bound vs none (`ab3-screen.txt`, `ab7`): h64 cost m256 latency (+8%) and
+  device writes; no bound gave similar medians but an unbounded single write; the segment batch bound was kept.
+- Pipelining the next unit write behind an in-flight fsync (Aether): no durability ordering benefit, couples failures.
+- Reader-side hot-journal repair: read-only tools must not mutate; a reader confirms or reports degraded.
 
 ## Compatibility and tests
-TODO
+- Older builds refuse a fenced store (txnpub, unchanged since DF56); a new, never-owner-opened store has only the ignored
+  `publication` marker. Legacy split stores keep the split writer. Old-build tests that check other fences pin
+  `ZEROS3_PUBLICATION=split`; split-barrier tests pin the split writer (`splitJournalWriter`).
+- New `zeros3_df75_test.go`: writer selection, shared open confirms an in-flight unit / degrades an unconfirmed one,
+  partial-group view, seal-sync failure blocks retirement, root group cut; DF56 fault tests updated to the ack contract.
+  Env-gated: `TestDF75SharedOpenAgainstLiveWriter` (ZEROS3_DF75_PROBE), `TestDF75OpenScan` (ZEROS3_DF75_STORE).
+- Recovered and finished by the DF77 odd owner after the DF75 lease expired; focused tests and a targeted race run of
+  section 4e are in `raw/tests.txt`.
