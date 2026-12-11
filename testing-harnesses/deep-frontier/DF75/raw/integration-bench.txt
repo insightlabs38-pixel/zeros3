@@ -1,0 +1,46 @@
+# combined (DF75+DF76 at research/df75-76-integration) vs frozen baseline 6a060cad0, same host, interleaved
+## BenchmarkDF58Put, 4 rounds alternating order, medians
+4KiB 389.8us -> 234.3us (0.601); 256KiB 1466.0 -> 1349.5 (0.921); 4096KiB 8763.7 -> 8433.9 (0.962); base spread 8-16%
+base r1 BenchmarkDF58Put/4KiB-4     	    6117	    422504 ns/op	   9.69 MB/s	   11789 B/op	      92 allocs/op
+base r1 BenchmarkDF58Put/256KiB-4   	    1614	   1489790 ns/op	 175.96 MB/s	   16464 B/op	     110 allocs/op
+base r1 BenchmarkDF58Put/4096KiB-4  	     243	   9390911 ns/op	 446.63 MB/s	  107612 B/op	     330 allocs/op
+comb r1 BenchmarkDF58Put/4KiB-4     	    7296	    281077 ns/op	  14.57 MB/s	   19961 B/op	     108 allocs/op
+comb r1 BenchmarkDF58Put/256KiB-4   	    1336	   1532905 ns/op	 171.01 MB/s	  135046 B/op	     125 allocs/op
+comb r1 BenchmarkDF58Put/4096KiB-4  	     244	   8633993 ns/op	 485.79 MB/s	  105211 B/op	     340 allocs/op
+comb r2 BenchmarkDF58Put/4KiB-4     	    8179	    252991 ns/op	  16.19 MB/s	   20330 B/op	     108 allocs/op
+comb r2 BenchmarkDF58Put/256KiB-4   	    1478	   1411771 ns/op	 185.68 MB/s	  122618 B/op	     124 allocs/op
+comb r2 BenchmarkDF58Put/4096KiB-4  	     268	   8296844 ns/op	 505.53 MB/s	  105299 B/op	     336 allocs/op
+base r2 BenchmarkDF58Put/4KiB-4     	    5358	    398307 ns/op	  10.28 MB/s	   11651 B/op	      92 allocs/op
+base r2 BenchmarkDF58Put/256KiB-4   	    1515	   1386242 ns/op	 189.10 MB/s	   16599 B/op	     110 allocs/op
+base r2 BenchmarkDF58Put/4096KiB-4  	     259	   8805286 ns/op	 476.34 MB/s	  101763 B/op	     327 allocs/op
+base r3 BenchmarkDF58Put/4KiB-4     	    6103	    360941 ns/op	  11.35 MB/s	   11817 B/op	      92 allocs/op
+base r3 BenchmarkDF58Put/256KiB-4   	    1662	   1442129 ns/op	 181.78 MB/s	   16875 B/op	     110 allocs/op
+base r3 BenchmarkDF58Put/4096KiB-4  	     261	   8419200 ns/op	 498.18 MB/s	  104858 B/op	     325 allocs/op
+comb r3 BenchmarkDF58Put/4KiB-4     	   11191	    215640 ns/op	  18.99 MB/s	   20463 B/op	     108 allocs/op
+comb r3 BenchmarkDF58Put/256KiB-4   	    1830	   1287271 ns/op	 203.64 MB/s	  101625 B/op	     123 allocs/op
+comb r3 BenchmarkDF58Put/4096KiB-4  	     247	   8570878 ns/op	 489.37 MB/s	  106464 B/op	     340 allocs/op
+comb r4 BenchmarkDF58Put/4KiB-4     	   11718	    209469 ns/op	  19.55 MB/s	   20460 B/op	     108 allocs/op
+comb r4 BenchmarkDF58Put/256KiB-4   	    1806	   1230870 ns/op	 212.97 MB/s	  103842 B/op	     123 allocs/op
+comb r4 BenchmarkDF58Put/4096KiB-4  	     254	   8169937 ns/op	 513.38 MB/s	  103687 B/op	     339 allocs/op
+base r4 BenchmarkDF58Put/4KiB-4     	    6471	    381317 ns/op	  10.74 MB/s	   11734 B/op	      92 allocs/op
+base r4 BenchmarkDF58Put/256KiB-4   	    1371	   1505887 ns/op	 174.08 MB/s	   17995 B/op	     111 allocs/op
+base r4 BenchmarkDF58Put/4096KiB-4  	     258	   8722076 ns/op	 480.88 MB/s	   98203 B/op	     326 allocs/op
+## BenchmarkDF23LZRCDecode (DF23_DIR: zeros3.go text, magic.mgc, go binary), 3 rounds
+base r1 BenchmarkDF23LZRCDecode/typescript-5.8.3.js-4         	      24	  47763007 ns/op	  43.91 MB/s
+base r1 BenchmarkDF23LZRCDecode/bert-tiny.bin-4               	     164	   7269084 ns/op	 288.50 MB/s
+base r1 BenchmarkDF23LZRCDecode/rg-14.1.0-4                   	      20	  58986597 ns/op	  35.55 MB/s
+comb r1 BenchmarkDF23LZRCDecode/typescript-5.8.3.js-4         	      39	  30829678 ns/op	  68.02 MB/s
+comb r1 BenchmarkDF23LZRCDecode/bert-tiny.bin-4               	     216	   5464896 ns/op	 383.75 MB/s
+comb r1 BenchmarkDF23LZRCDecode/rg-14.1.0-4                   	      26	  43656708 ns/op	  48.04 MB/s
+base r2 BenchmarkDF23LZRCDecode/typescript-5.8.3.js-4         	      25	  48544491 ns/op	  43.20 MB/s
+base r2 BenchmarkDF23LZRCDecode/bert-tiny.bin-4               	     171	   6924150 ns/op	 302.88 MB/s
+base r2 BenchmarkDF23LZRCDecode/rg-14.1.0-4                   	      20	  56639498 ns/op	  37.03 MB/s
+comb r2 BenchmarkDF23LZRCDecode/typescript-5.8.3.js-4         	      37	  31217283 ns/op	  67.18 MB/s
+comb r2 BenchmarkDF23LZRCDecode/bert-tiny.bin-4               	     224	   5336418 ns/op	 392.99 MB/s
+comb r2 BenchmarkDF23LZRCDecode/rg-14.1.0-4                   	      27	  43459267 ns/op	  48.26 MB/s
+base r3 BenchmarkDF23LZRCDecode/typescript-5.8.3.js-4         	      24	  47151138 ns/op	  44.48 MB/s
+base r3 BenchmarkDF23LZRCDecode/bert-tiny.bin-4               	     172	   6917951 ns/op	 303.15 MB/s
+base r3 BenchmarkDF23LZRCDecode/rg-14.1.0-4                   	      19	  56121623 ns/op	  37.37 MB/s
+comb r3 BenchmarkDF23LZRCDecode/typescript-5.8.3.js-4         	      36	  31631248 ns/op	  66.30 MB/s
+comb r3 BenchmarkDF23LZRCDecode/bert-tiny.bin-4               	     213	   5638317 ns/op	 371.95 MB/s
+comb r3 BenchmarkDF23LZRCDecode/rg-14.1.0-4                   	      26	  44473029 ns/op	  47.16 MB/s
