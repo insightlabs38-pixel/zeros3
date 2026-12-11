@@ -1,0 +1,142 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -16406,11 +16406,7 @@
+ // prepareDeferred marshals man and takes over the records a small request has
+ // not written yet; they are written with the root commit's unit. ok is false
+ // when the manifest is too large to be a record (the caller publishes as before).
+-func (s *Store) prepareDeferred(man manifestV1, ing *ingestResult) (id string, sum [32]byte, recs []segRecord, ok bool, err error) {
+-	data, err := s.marshalManifest(man)
+-	if err != nil {
+-		return "", sum, nil, false, err
+-	}
++func (s *Store) prepareDeferred(man manifestV1, ing *ingestResult, data []byte) (id string, sum [32]byte, recs []segRecord, ok bool, err error) {
+ 	if len(data) > segInlineManifestMax {
+ 		return "", sum, nil, false, nil
+ 	}
+@@ -17408,6 +17404,11 @@
+ 		}
+ 		return m.ManifestUUID, sum, nil
+ 	}
++	return s.writeManifestFile(m, data, sum)
++}
++
++// writeManifestFile writes an already encoded, pinned manifest.
++func (s *Store) writeManifestFile(m manifestV1, data []byte, sum [32]byte) (string, [32]byte, error) {
+ 	path := filepath.Join(s.root, "manifests", m.ManifestUUID+".json")
+ 	if err := writeFileDurable(filepath.Join(s.root, "tmp"), path, data); err != nil {
+ 		return "", sum, err
+@@ -17419,29 +17420,47 @@
+ 	return m.ManifestUUID, sum, nil
+ }
+ 
++// publishLargeManifest publishes a manifest already found to exceed the segment limit.
++func (s *Store) publishLargeManifest(man manifestV1, data []byte) (string, [32]byte, error) {
++	defer s.maintTouch()
++	sum := sha256.Sum256(data)
++	s.mpinManifest(man.ManifestUUID, sum, man.ObjectSHA256)
++	return s.writeManifestFile(man, data, sum)
++}
++
+ // publishManifestJoined publishes man and completes ing's deferred chunk
+ // publication, in parallel when there is one. It returns only when both are
+ // done (the chunk publication is always joined, even if the manifest fails).
+-func (s *Store) publishManifestJoined(man manifestV1, ing *ingestResult) (id string, sum [32]byte, err error) {
++func (s *Store) publishManifestJoined(man manifestV1, ing *ingestResult, large []byte) (id string, sum [32]byte, err error) {
++	publish := func() (string, [32]byte, error) {
++		if large != nil {
++			return s.publishLargeManifest(man, large)
++		}
++		return s.publishManifest(man)
++	}
+ 	if ss := ing.seg; ss != nil {
+ 		// Small request: chunks and manifest go to the segment in one group commit.
+ 		ing.seg, ing.finish = nil, nil
+-		data, merr := s.marshalManifest(man)
+-		if merr != nil {
+-			ss.Abort()
+-			return "", sum, merr
++		data := large
++		if data == nil {
++			var merr error
++			data, merr = s.marshalManifest(man)
++			if merr != nil {
++				ss.Abort()
++				return "", sum, merr
++			}
+ 		}
+-		sum = sha256.Sum256(data)
+ 		if len(data) > segInlineManifestMax {
+ 			if cerr := ss.Flush(); cerr != nil {
+ 				return "", sum, cerr
+ 			}
+-			id, sum, err = s.publishManifest(man)
++			id, sum, err = s.publishLargeManifest(man, data)
+ 			if err != nil {
+ 				err = fmt.Errorf("manifest publish failed: %w", err)
+ 			}
+ 			return
+ 		}
++		sum = sha256.Sum256(data)
+ 		s.mpinManifest(man.ManifestUUID, sum, man.ObjectSHA256)
+ 		if cerr := ss.commitWith(segRecord{sum: sum, data: data}); cerr != nil {
+ 			return "", sum, fmt.Errorf("manifest publish failed: %w", cerr)
+@@ -17449,7 +17468,7 @@
+ 		return man.ManifestUUID, sum, nil
+ 	}
+ 	if ing.finish == nil {
+-		id, sum, err = s.publishManifest(man)
++		id, sum, err = publish()
+ 		if err != nil {
+ 			err = fmt.Errorf("manifest publish failed: %w", err)
+ 		}
+@@ -17462,7 +17481,7 @@
+ 			panic(p)
+ 		}
+ 	}()
+-	id, sum, err = s.publishManifest(man)
++	id, sum, err = publish()
+ 	if ferr := ing.finishIngest(); ferr != nil {
+ 		return "", sum, ferr
+ 	}
+@@ -27354,12 +27373,17 @@
+ 	var id string
+ 	var sum [32]byte
+ 	var err error
++	var large []byte
+ 	if !alreadyOrdered && i.upload == "" && s.txnOn() {
+ 		// Section 4e: the manifest and the request's pending records are written with the root
+ 		// commit's publication unit, behind one barrier.
+ 		var recs []segRecord
+ 		var ok bool
+-		id, sum, recs, ok, err = s.prepareDeferred(i.man, i.ingested)
++		data, merr := s.marshalManifest(i.man)
++		if merr != nil {
++			return nil, fmt.Errorf("manifest publish failed: %w", merr)
++		}
++		id, sum, recs, ok, err = s.prepareDeferred(i.man, i.ingested, data)
+ 		if err != nil {
+ 			return nil, fmt.Errorf("manifest publish failed: %w", err)
+ 		}
+@@ -27376,9 +27400,12 @@
+ 			fireTestHook(hookAfterApplyBeforeResponse)
+ 			return r.entry, nil
+ 		}
++		large = data
+ 	}
+ 	if i.ingested != nil {
+-		id, sum, err = s.publishManifestJoined(i.man, i.ingested)
++		id, sum, err = s.publishManifestJoined(i.man, i.ingested, large)
++	} else if large != nil {
++		id, sum, err = s.publishLargeManifest(i.man, large)
+ 	} else {
+ 		id, sum, err = s.publishManifest(i.man)
+ 	}
+@@ -104770,7 +104797,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "6d90718b69dcf875392d988f05e97d957694154dac7c6c3a1ef488259a49be22"
++const rgProducerSource = "d1f2c2ae61b8c016fda8d35299e9ba8dc1a3054db7bf0c59ca680e7c637b4a23"
+ 
+ // END rgProducerSource
+ 
