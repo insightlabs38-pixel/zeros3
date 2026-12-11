@@ -1,0 +1,24 @@
+=== RUN   TestMA1592PipeTaskOwnership
+    ma1592_test.go:127: MA1592 exact lane=stock-runs pair=0 arm=0 signed=4 bytes=40992820 reused=0 cpu_ns=124152000 wall_ns=80620880 alloc=29505160 nalloc=2142
+    ma1592_test.go:127: MA1592 exact lane=stock-runs pair=0 arm=1 signed=4 bytes=40992820 reused=2 cpu_ns=114676000 wall_ns=75931209 alloc=328024 nalloc=2068
+    ma1592_test.go:127: MA1592 exact lane=stock-runs pair=1 arm=1 signed=4 bytes=40992820 reused=2 cpu_ns=107411000 wall_ns=72710878 alloc=328024 nalloc=2068
+    ma1592_test.go:127: MA1592 exact lane=stock-runs pair=1 arm=0 signed=4 bytes=40992820 reused=0 cpu_ns=104305000 wall_ns=72323780 alloc=331288 nalloc=2066
+    ma1592_test.go:127: MA1592 exact lane=stock-runs pair=2 arm=0 signed=4 bytes=40992820 reused=0 cpu_ns=104125000 wall_ns=71529014 alloc=331288 nalloc=2066
+    ma1592_test.go:127: MA1592 exact lane=stock-runs pair=2 arm=1 signed=4 bytes=40992820 reused=2 cpu_ns=111568000 wall_ns=74143383 alloc=328024 nalloc=2068
+    ma1592_test.go:127: MA1592 exact lane=stock-runs pair=3 arm=1 signed=4 bytes=40992820 reused=2 cpu_ns=101346000 wall_ns=69484433 alloc=328024 nalloc=2068
+    ma1592_test.go:127: MA1592 exact lane=stock-runs pair=3 arm=0 signed=4 bytes=40992820 reused=0 cpu_ns=105221000 wall_ns=72782526 alloc=331288 nalloc=2066
+    ma1592_test.go:127: MA1592 exact lane=stock-runs pair=4 arm=0 signed=4 bytes=40992820 reused=0 cpu_ns=328198000 wall_ns=250716911 alloc=332120 nalloc=2074
+    ma1592_test.go:127: MA1592 exact lane=stock-runs pair=4 arm=1 signed=4 bytes=40992820 reused=2 cpu_ns=128165000 wall_ns=87131282 alloc=328024 nalloc=2068
+    ma1592_test.go:127: MA1592 exact lane=short-runs pair=0 arm=0 signed=4 bytes=40992820 reused=0 cpu_ns=136232000 wall_ns=71097961 alloc=10886960 nalloc=6886
+    ma1592_test.go:127: MA1592 exact lane=short-runs pair=0 arm=1 signed=4 bytes=40992820 reused=206 cpu_ns=101412000 wall_ns=52585982 alloc=3176792 nalloc=6200
+    ma1592_test.go:127: MA1592 exact lane=short-runs pair=1 arm=1 signed=4 bytes=40992820 reused=206 cpu_ns=117824000 wall_ns=61320540 alloc=555336 nalloc=6198
+    ma1592_test.go:127: MA1592 exact lane=short-runs pair=1 arm=0 signed=4 bytes=40992820 reused=0 cpu_ns=123021000 wall_ns=64534926 alloc=1903464 nalloc=6741
+    ma1592_test.go:127: MA1592 exact lane=short-runs pair=2 arm=0 signed=4 bytes=40992820 reused=0 cpu_ns=120111000 wall_ns=63119722 alloc=3214200 nalloc=6742
+    ma1592_test.go:127: MA1592 exact lane=short-runs pair=2 arm=1 signed=4 bytes=40992820 reused=206 cpu_ns=105621000 wall_ns=54909270 alloc=1864152 nalloc=6195
+    ma1592_test.go:127: MA1592 exact lane=short-runs pair=3 arm=1 signed=4 bytes=40992820 reused=206 cpu_ns=113454000 wall_ns=58734483 alloc=553416 nalloc=6194
+    ma1592_test.go:127: MA1592 exact lane=short-runs pair=3 arm=0 signed=4 bytes=40992820 reused=0 cpu_ns=122899000 wall_ns=65481353 alloc=1903480 nalloc=6741
+    ma1592_test.go:127: MA1592 exact lane=short-runs pair=4 arm=0 signed=4 bytes=40992820 reused=0 cpu_ns=117241000 wall_ns=61484468 alloc=592760 nalloc=6740
+    ma1592_test.go:127: MA1592 exact lane=short-runs pair=4 arm=1 signed=4 bytes=40992820 reused=206 cpu_ns=106188000 wall_ns=55196463 alloc=1864152 nalloc=6195
+--- PASS: TestMA1592PipeTaskOwnership (2.48s)
+PASS
+ok  	zeros3	2.487s
