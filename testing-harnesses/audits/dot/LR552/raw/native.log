@@ -1,0 +1,30 @@
+=== RUN   TestLR552LifetimeEpochPackLayout
+=== RUN   TestLR552LifetimeEpochPackLayout/0-period-mixed
+    lr552_test.go:88: LR552 row layout=period-mixed keep=0 before=11427840 before_packs=3 after=8114176 after_packs=2 reclaimed=3313664 actual_pack_writes=4349638 packs_selected=2 signed=62
+=== RUN   TestLR552LifetimeEpochPackLayout/0-class-separated
+    lr552_test.go:88: LR552 row layout=class-separated keep=0 before=11427840 before_packs=2 after=8122368 after_packs=2 reclaimed=3305472 actual_pack_writes=1790477 packs_selected=1 signed=62
+=== RUN   TestLR552LifetimeEpochPackLayout/0-epoch-separated
+    lr552_test.go:88: LR552 row layout=epoch-separated keep=0 before=11431936 before_packs=4 after=8126464 after_packs=3 reclaimed=3305472 actual_pack_writes=142342 packs_selected=2 signed=62
+=== RUN   TestLR552LifetimeEpochPackLayout/1-period-mixed
+    lr552_test.go:88: LR552 row layout=period-mixed keep=1 before=11427840 before_packs=3 after=9777152 after_packs=3 reclaimed=1650688 actual_pack_writes=2245766 packs_selected=1 signed=62
+=== RUN   TestLR552LifetimeEpochPackLayout/1-class-separated
+    lr552_test.go:88: LR552 row layout=class-separated keep=1 before=11427840 before_packs=2 after=9768960 after_packs=2 reclaimed=1658880 actual_pack_writes=3437428 packs_selected=1 signed=62
+=== RUN   TestLR552LifetimeEpochPackLayout/1-epoch-separated
+    lr552_test.go:88: LR552 row layout=epoch-separated keep=1 before=11431936 before_packs=4 after=9781248 after_packs=4 reclaimed=1650688 actual_pack_writes=142342 packs_selected=1 signed=62
+=== RUN   TestLR552LifetimeEpochPackLayout/2-period-mixed
+    lr552_test.go:88: LR552 row layout=period-mixed keep=2 before=11427840 before_packs=3 after=11427840 after_packs=3 reclaimed=0 actual_pack_writes=0 packs_selected=0 signed=62
+=== RUN   TestLR552LifetimeEpochPackLayout/2-class-separated
+    lr552_test.go:88: LR552 row layout=class-separated keep=2 before=11427840 before_packs=2 after=11427840 after_packs=2 reclaimed=0 actual_pack_writes=0 packs_selected=0 signed=62
+=== RUN   TestLR552LifetimeEpochPackLayout/2-epoch-separated
+    lr552_test.go:88: LR552 row layout=epoch-separated keep=2 before=11431936 before_packs=4 after=11431936 after_packs=4 reclaimed=0 actual_pack_writes=0 packs_selected=0 signed=62
+--- PASS: TestLR552LifetimeEpochPackLayout (0.78s)
+    --- PASS: TestLR552LifetimeEpochPackLayout/0-period-mixed (0.10s)
+    --- PASS: TestLR552LifetimeEpochPackLayout/0-class-separated (0.09s)
+    --- PASS: TestLR552LifetimeEpochPackLayout/0-epoch-separated (0.08s)
+    --- PASS: TestLR552LifetimeEpochPackLayout/1-period-mixed (0.09s)
+    --- PASS: TestLR552LifetimeEpochPackLayout/1-class-separated (0.09s)
+    --- PASS: TestLR552LifetimeEpochPackLayout/1-epoch-separated (0.08s)
+    --- PASS: TestLR552LifetimeEpochPackLayout/2-period-mixed (0.08s)
+    --- PASS: TestLR552LifetimeEpochPackLayout/2-class-separated (0.08s)
+    --- PASS: TestLR552LifetimeEpochPackLayout/2-epoch-separated (0.08s)
+PASS
