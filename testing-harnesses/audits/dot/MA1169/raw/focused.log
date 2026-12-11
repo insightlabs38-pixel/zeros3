@@ -1,0 +1,28 @@
+=== RUN   TestMA1169DenseScreen
+=== RUN   TestMA1169DenseScreen/1024
+    ma1169_test.go:46: compacted moved=0 loose=0
+    ma1169_test.go:83: lane=screen size=1024 records=8 pair=0 variant=false cpu=290335000 alloc=13130984 probe=1336197 keep=8
+    ma1169_test.go:83: lane=screen size=1024 records=8 pair=0 variant=true cpu=187865000 alloc=12086152 probe=1336197 keep=8
+    ma1169_test.go:83: lane=screen size=1024 records=8 pair=1 variant=true cpu=148883000 alloc=12086040 probe=1336197 keep=8
+    ma1169_test.go:83: lane=screen size=1024 records=8 pair=1 variant=false cpu=137050000 alloc=13129672 probe=1336197 keep=8
+    ma1169_test.go:83: lane=screen size=1024 records=8 pair=2 variant=false cpu=131850000 alloc=13129784 probe=1336197 keep=8
+    ma1169_test.go:83: lane=screen size=1024 records=8 pair=2 variant=true cpu=138124000 alloc=12086152 probe=1336197 keep=8
+    ma1169_test.go:83: lane=screen size=1024 records=8 pair=3 variant=true cpu=130079000 alloc=12086152 probe=1336197 keep=8
+    ma1169_test.go:83: lane=screen size=1024 records=8 pair=3 variant=false cpu=131894000 alloc=13129672 probe=1336197 keep=8
+    ma1169_test.go:103: fixture size=1024 packs=8 widest_rows=256 signed=6
+=== RUN   TestMA1169DenseScreen/8192
+    ma1169_test.go:46: compacted moved=0 loose=0
+    ma1169_test.go:83: lane=screen size=8192 records=8 pair=0 variant=false cpu=267222000 alloc=57267808 probe=8676244 keep=8
+    ma1169_test.go:83: lane=screen size=8192 records=8 pair=0 variant=true cpu=251764000 alloc=56225672 probe=8676244 keep=8
+    ma1169_test.go:83: lane=screen size=8192 records=8 pair=1 variant=true cpu=252358000 alloc=56225560 probe=8676244 keep=8
+    ma1169_test.go:83: lane=screen size=8192 records=8 pair=1 variant=false cpu=261708000 alloc=57266400 probe=8676244 keep=8
+    ma1169_test.go:83: lane=screen size=8192 records=8 pair=2 variant=false cpu=254648000 alloc=57266512 probe=8676244 keep=8
+    ma1169_test.go:83: lane=screen size=8192 records=8 pair=2 variant=true cpu=690331000 alloc=56225672 probe=8676244 keep=8
+    ma1169_test.go:83: lane=screen size=8192 records=8 pair=3 variant=true cpu=266790000 alloc=56225896 probe=8676244 keep=8
+    ma1169_test.go:83: lane=screen size=8192 records=8 pair=3 variant=false cpu=262887000 alloc=57266512 probe=8676244 keep=8
+    ma1169_test.go:103: fixture size=8192 packs=8 widest_rows=256 signed=6
+--- PASS: TestMA1169DenseScreen (6.53s)
+    --- PASS: TestMA1169DenseScreen/1024 (2.31s)
+    --- PASS: TestMA1169DenseScreen/8192 (4.23s)
+PASS
+ok  	zeros3	6.543s

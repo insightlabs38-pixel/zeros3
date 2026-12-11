@@ -1,0 +1,11 @@
+=== RUN   TestMA1169DenseScreen
+=== RUN   TestMA1169DenseScreen/1024
+    ma1169_test.go:44: did not pack native small objects
+=== RUN   TestMA1169DenseScreen/8192
+    ma1169_test.go:44: did not pack native small objects
+--- FAIL: TestMA1169DenseScreen (2.91s)
+    --- FAIL: TestMA1169DenseScreen/1024 (1.08s)
+    --- FAIL: TestMA1169DenseScreen/8192 (1.83s)
+FAIL
+exit status 1
+FAIL	zeros3	2.921s

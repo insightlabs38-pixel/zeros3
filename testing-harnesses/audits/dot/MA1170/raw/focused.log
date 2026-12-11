@@ -1,0 +1,64 @@
+=== RUN   TestMA1170ReleaseReuse
+=== RUN   TestMA1170ReleaseReuse/curl-8.14.1/1
+    ma1170_test.go:136: kind=curl-8.14.1 workers=1 pair=0 variant=false cpu=348721000 alloc=63407832 probe=1746867 memo_read=0 memo_hits=0 memo_charge=0 written=4624160 parallel=0 parallel_hits=0 other_context=0
+    ma1170_test.go:136: kind=curl-8.14.1 workers=1 pair=0 variant=true cpu=353838000 alloc=64188512 probe=1746867 memo_read=1739637 memo_hits=12 memo_charge=296587 written=4624160 parallel=0 parallel_hits=0 other_context=0
+    ma1170_test.go:136: kind=curl-8.14.1 workers=1 pair=1 variant=true cpu=327843000 alloc=64180296 probe=1746867 memo_read=1739637 memo_hits=12 memo_charge=296587 written=4624160 parallel=0 parallel_hits=0 other_context=0
+    ma1170_test.go:136: kind=curl-8.14.1 workers=1 pair=1 variant=false cpu=364657000 alloc=63867960 probe=1746867 memo_read=0 memo_hits=0 memo_charge=0 written=4624160 parallel=0 parallel_hits=0 other_context=0
+    ma1170_test.go:136: kind=curl-8.14.1 workers=1 pair=2 variant=false cpu=337717000 alloc=63941712 probe=1746867 memo_read=0 memo_hits=0 memo_charge=0 written=4624160 parallel=0 parallel_hits=0 other_context=0
+    ma1170_test.go:136: kind=curl-8.14.1 workers=1 pair=2 variant=true cpu=593590000 alloc=64245832 probe=1746867 memo_read=1739637 memo_hits=12 memo_charge=296587 written=4624160 parallel=0 parallel_hits=0 other_context=0
+    ma1170_test.go:136: kind=curl-8.14.1 workers=1 pair=3 variant=true cpu=323656000 alloc=64254048 probe=1746867 memo_read=1739637 memo_hits=12 memo_charge=296587 written=4624160 parallel=0 parallel_hits=0 other_context=0
+    ma1170_test.go:136: kind=curl-8.14.1 workers=1 pair=3 variant=false cpu=342930000 alloc=63941712 probe=1746867 memo_read=0 memo_hits=0 memo_charge=0 written=4624160 parallel=0 parallel_hits=0 other_context=0
+=== RUN   TestMA1170ReleaseReuse/curl-8.14.1/4
+    ma1170_test.go:136: kind=curl-8.14.1 workers=4 pair=0 variant=false cpu=359033000 alloc=73529040 probe=1746867 memo_read=0 memo_hits=0 memo_charge=0 written=4624160 parallel=1 parallel_hits=0 other_context=0
+    ma1170_test.go:136: kind=curl-8.14.1 workers=4 pair=0 variant=true cpu=341196000 alloc=75030032 probe=1746867 memo_read=1739637 memo_hits=12 memo_charge=296587 written=4624160 parallel=1 parallel_hits=12 other_context=0
+    ma1170_test.go:136: kind=curl-8.14.1 workers=4 pair=1 variant=true cpu=328515000 alloc=75178472 probe=1746867 memo_read=1739637 memo_hits=12 memo_charge=296587 written=4624160 parallel=1 parallel_hits=12 other_context=0
+    ma1170_test.go:136: kind=curl-8.14.1 workers=4 pair=1 variant=false cpu=376342000 alloc=75110680 probe=1746867 memo_read=0 memo_hits=0 memo_charge=0 written=4624160 parallel=1 parallel_hits=0 other_context=0
+    ma1170_test.go:136: kind=curl-8.14.1 workers=4 pair=2 variant=false cpu=335821000 alloc=74978472 probe=1746867 memo_read=0 memo_hits=0 memo_charge=0 written=4624160 parallel=1 parallel_hits=0 other_context=0
+    ma1170_test.go:136: kind=curl-8.14.1 workers=4 pair=2 variant=true cpu=785175000 alloc=75120944 probe=1746867 memo_read=1739637 memo_hits=12 memo_charge=296587 written=4624160 parallel=1 parallel_hits=12 other_context=0
+    ma1170_test.go:136: kind=curl-8.14.1 workers=4 pair=3 variant=true cpu=331239000 alloc=74985408 probe=1746867 memo_read=1739637 memo_hits=12 memo_charge=296587 written=4624160 parallel=1 parallel_hits=12 other_context=0
+    ma1170_test.go:136: kind=curl-8.14.1 workers=4 pair=3 variant=false cpu=333681000 alloc=75102368 probe=1746867 memo_read=0 memo_hits=0 memo_charge=0 written=4624160 parallel=1 parallel_hits=0 other_context=0
+=== RUN   TestMA1170ReleaseReuse/nginx-1.28.0/1
+    ma1170_test.go:136: kind=nginx-1.28.0 workers=1 pair=0 variant=false cpu=125065000 alloc=24247472 probe=1598399 memo_read=0 memo_hits=0 memo_charge=0 written=1387302 parallel=0 parallel_hits=0 other_context=0
+    ma1170_test.go:136: kind=nginx-1.28.0 workers=1 pair=0 variant=true cpu=112181000 alloc=25125496 probe=1598399 memo_read=1596066 memo_hits=15 memo_charge=329664 written=1387302 parallel=0 parallel_hits=0 other_context=0
+    ma1170_test.go:136: kind=nginx-1.28.0 workers=1 pair=1 variant=true cpu=124151000 alloc=25125496 probe=1598399 memo_read=1596066 memo_hits=15 memo_charge=329664 written=1387302 parallel=0 parallel_hits=0 other_context=0
+    ma1170_test.go:136: kind=nginx-1.28.0 workers=1 pair=1 variant=false cpu=132010000 alloc=24783072 probe=1598399 memo_read=0 memo_hits=0 memo_charge=0 written=1387302 parallel=0 parallel_hits=0 other_context=0
+    ma1170_test.go:136: kind=nginx-1.28.0 workers=1 pair=2 variant=false cpu=127353000 alloc=24783336 probe=1598399 memo_read=0 memo_hits=0 memo_charge=0 written=1387302 parallel=0 parallel_hits=0 other_context=0
+    ma1170_test.go:136: kind=nginx-1.28.0 workers=1 pair=2 variant=true cpu=114040000 alloc=25125208 probe=1598399 memo_read=1596066 memo_hits=15 memo_charge=329664 written=1387302 parallel=0 parallel_hits=0 other_context=0
+    ma1170_test.go:136: kind=nginx-1.28.0 workers=1 pair=3 variant=true cpu=122107000 alloc=25133712 probe=1598399 memo_read=1596066 memo_hits=15 memo_charge=329664 written=1387302 parallel=0 parallel_hits=0 other_context=0
+    ma1170_test.go:136: kind=nginx-1.28.0 workers=1 pair=3 variant=false cpu=127832000 alloc=24772144 probe=1598399 memo_read=0 memo_hits=0 memo_charge=0 written=1387302 parallel=0 parallel_hits=0 other_context=0
+=== RUN   TestMA1170ReleaseReuse/nginx-1.28.0/4
+    ma1170_test.go:136: kind=nginx-1.28.0 workers=4 pair=0 variant=false cpu=139623000 alloc=24313008 probe=1598399 memo_read=0 memo_hits=0 memo_charge=0 written=1387302 parallel=0 parallel_hits=0 other_context=0
+    ma1170_test.go:136: kind=nginx-1.28.0 workers=4 pair=0 variant=true cpu=106934000 alloc=25125496 probe=1598399 memo_read=1596066 memo_hits=15 memo_charge=329664 written=1387302 parallel=0 parallel_hits=0 other_context=0
+    ma1170_test.go:136: kind=nginx-1.28.0 workers=4 pair=1 variant=true cpu=106073000 alloc=25125496 probe=1598399 memo_read=1596066 memo_hits=15 memo_charge=329664 written=1387302 parallel=0 parallel_hits=0 other_context=0
+    ma1170_test.go:136: kind=nginx-1.28.0 workers=4 pair=1 variant=false cpu=123161000 alloc=24772144 probe=1598399 memo_read=0 memo_hits=0 memo_charge=0 written=1387302 parallel=0 parallel_hits=0 other_context=0
+    ma1170_test.go:136: kind=nginx-1.28.0 workers=4 pair=2 variant=false cpu=125822000 alloc=24840656 probe=1598399 memo_read=0 memo_hits=0 memo_charge=0 written=1387302 parallel=0 parallel_hits=0 other_context=0
+    ma1170_test.go:136: kind=nginx-1.28.0 workers=4 pair=2 variant=true cpu=109291000 alloc=25125472 probe=1598399 memo_read=1596066 memo_hits=15 memo_charge=329664 written=1387302 parallel=0 parallel_hits=0 other_context=0
+    ma1170_test.go:136: kind=nginx-1.28.0 workers=4 pair=3 variant=true cpu=179942000 alloc=25136424 probe=1598399 memo_read=1596066 memo_hits=15 memo_charge=329664 written=1387302 parallel=0 parallel_hits=0 other_context=0
+    ma1170_test.go:136: kind=nginx-1.28.0 workers=4 pair=3 variant=false cpu=119721000 alloc=24772144 probe=1598399 memo_read=0 memo_hits=0 memo_charge=0 written=1387302 parallel=0 parallel_hits=0 other_context=0
+=== RUN   TestMA1170ReleaseReuse/mix/1
+    ma1170_test.go:136: kind=mix workers=1 pair=0 variant=false cpu=363377000 alloc=67449632 probe=1747587 memo_read=0 memo_hits=0 memo_charge=0 written=5906937 parallel=0 parallel_hits=0 other_context=0
+    ma1170_test.go:136: kind=mix workers=1 pair=0 variant=true cpu=309320000 alloc=67237584 probe=1747587 memo_read=1739637 memo_hits=12 memo_charge=296587 written=5906937 parallel=0 parallel_hits=0 other_context=0
+    ma1170_test.go:136: kind=mix workers=1 pair=1 variant=true cpu=612316000 alloc=67778664 probe=1747587 memo_read=1739637 memo_hits=12 memo_charge=296587 written=5906937 parallel=0 parallel_hits=0 other_context=0
+    ma1170_test.go:136: kind=mix workers=1 pair=1 variant=false cpu=346050000 alloc=66941680 probe=1747587 memo_read=0 memo_hits=0 memo_charge=0 written=5906937 parallel=0 parallel_hits=0 other_context=0
+    ma1170_test.go:136: kind=mix workers=1 pair=2 variant=false cpu=333250000 alloc=66933464 probe=1747587 memo_read=0 memo_hits=0 memo_charge=0 written=5906937 parallel=0 parallel_hits=0 other_context=0
+    ma1170_test.go:136: kind=mix workers=1 pair=2 variant=true cpu=322777000 alloc=67262232 probe=1747587 memo_read=1739637 memo_hits=12 memo_charge=296587 written=5906937 parallel=0 parallel_hits=0 other_context=0
+    ma1170_test.go:136: kind=mix workers=1 pair=3 variant=true cpu=324040000 alloc=67237584 probe=1747587 memo_read=1739637 memo_hits=12 memo_charge=296587 written=5906937 parallel=0 parallel_hits=0 other_context=0
+    ma1170_test.go:136: kind=mix workers=1 pair=3 variant=false cpu=340578000 alloc=66925248 probe=1747587 memo_read=0 memo_hits=0 memo_charge=0 written=5906937 parallel=0 parallel_hits=0 other_context=0
+=== RUN   TestMA1170ReleaseReuse/mix/4
+    ma1170_test.go:136: kind=mix workers=4 pair=0 variant=false cpu=371855000 alloc=76680760 probe=1747587 memo_read=0 memo_hits=0 memo_charge=0 written=5906937 parallel=1 parallel_hits=0 other_context=0
+    ma1170_test.go:136: kind=mix workers=4 pair=0 variant=true cpu=679402000 alloc=80767208 probe=1747587 memo_read=1739637 memo_hits=12 memo_charge=296587 written=5906937 parallel=1 parallel_hits=12 other_context=0
+    ma1170_test.go:136: kind=mix workers=4 pair=1 variant=true cpu=402847000 alloc=78182616 probe=1747587 memo_read=1739637 memo_hits=12 memo_charge=296587 written=5906937 parallel=1 parallel_hits=12 other_context=0
+    ma1170_test.go:136: kind=mix workers=4 pair=1 variant=false cpu=403553000 alloc=79402168 probe=1747587 memo_read=0 memo_hits=0 memo_charge=0 written=5906937 parallel=1 parallel_hits=0 other_context=0
+    ma1170_test.go:136: kind=mix workers=4 pair=2 variant=false cpu=366309000 alloc=78180072 probe=1747587 memo_read=0 memo_hits=0 memo_charge=0 written=5906937 parallel=1 parallel_hits=0 other_context=0
+    ma1170_test.go:136: kind=mix workers=4 pair=2 variant=true cpu=513990000 alloc=79134912 probe=1747587 memo_read=1739637 memo_hits=12 memo_charge=296587 written=5906937 parallel=1 parallel_hits=12 other_context=0
+    ma1170_test.go:136: kind=mix workers=4 pair=3 variant=true cpu=334181000 alloc=78109552 probe=1747587 memo_read=1739637 memo_hits=12 memo_charge=296587 written=5906937 parallel=1 parallel_hits=12 other_context=0
+    ma1170_test.go:136: kind=mix workers=4 pair=3 variant=false cpu=357880000 alloc=79615600 probe=1747587 memo_read=0 memo_hits=0 memo_charge=0 written=5906937 parallel=1 parallel_hits=0 other_context=0
+--- PASS: TestMA1170ReleaseReuse (22.86s)
+    --- PASS: TestMA1170ReleaseReuse/curl-8.14.1/1 (5.39s)
+    --- PASS: TestMA1170ReleaseReuse/curl-8.14.1/4 (4.03s)
+    --- PASS: TestMA1170ReleaseReuse/nginx-1.28.0/1 (1.91s)
+    --- PASS: TestMA1170ReleaseReuse/nginx-1.28.0/4 (1.97s)
+    --- PASS: TestMA1170ReleaseReuse/mix/1 (5.41s)
+    --- PASS: TestMA1170ReleaseReuse/mix/4 (4.15s)
+PASS
+ok  	zeros3	22.872s
