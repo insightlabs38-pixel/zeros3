@@ -9,8 +9,11 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
+	"io/fs"
 	"math/rand/v2"
 	"os"
+	"path/filepath"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -575,5 +578,52 @@ func TestDF78SeamStats(t *testing.T) {
 		t.Logf("%s: %d seams, scanned %.1f KiB (%.2f chunks) per seam = %.3f%% of bytes, %.2f new canonical chunks per seam",
 			family, seams, float64(scanned)/1024/float64(seams), float64(scannedChunks)/float64(seams),
 			100*float64(scanned)/float64(total), float64(fresh)/float64(seams))
+	}
+}
+
+// TestDF78PhysicalParity (DF78_PHYS=1): the same uploads completed by the
+// incumbent re-ingest and by assembly leave the same chunk set and the same
+// stored bytes (new seam chunks follow the same sink policy).
+func TestDF78PhysicalParity(t *testing.T) {
+	if os.Getenv("DF78_PHYS") == "" {
+		t.Skip("DF78_PHYS unset")
+	}
+	measure := func(noAssemble bool) (int64, int) {
+		old := ingestAblate.noAssemble
+		ingestAblate.noAssemble = noAssemble
+		defer func() { ingestAblate.noAssemble = old }()
+		dir := t.TempDir()
+		store, err := OpenStore(dir)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := store.CreateBucket("b"); err != nil {
+			t.Fatal(err)
+		}
+		chunks := map[string]bool{}
+		for i, family := range []string{"novel", "text", "novel"} {
+			cuts, size := df78Cuts(8, uint64(i))
+			man := df78Complete(t, store, fmt.Sprintf("k%d", i), df78Split(df78Body(family, uint64(i), size), cuts))
+			for _, c := range man.Chunks {
+				chunks[c.SHA256] = true
+			}
+		}
+		store.Close()
+		var bytes int64
+		filepath.WalkDir(dir, func(p string, d fs.DirEntry, err error) error {
+			if err == nil && !d.IsDir() && (strings.Contains(p, "/chunks/") || strings.Contains(p, "/packs/")) {
+				if fi, err := d.Info(); err == nil {
+					bytes += fi.Size()
+				}
+			}
+			return nil
+		})
+		return bytes, len(chunks)
+	}
+	ib, ic := measure(true)
+	ab, ac := measure(false)
+	t.Logf("incumbent: %d stored bytes, %d object chunks; assembly: %d stored bytes, %d object chunks", ib, ic, ab, ac)
+	if ib != ab || ic != ac {
+		t.Fatal("physical result differs")
 	}
 }

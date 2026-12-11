@@ -34247,8 +34247,10 @@ func (s *Store) assembleMultipart(parts []*multipartPart, total int64, extra has
 			continue
 		}
 		if start == end {
-			start, end = 0, 0
-			wholeSum, wholeLen, whole = p.sum, len(data), &wholeSum
+			start, end, whole = 0, 0, nil
+			if !ingestAblate.noPartReuse {
+				wholeSum, wholeLen, whole = p.sum, len(data), &wholeSum
+			}
 		} else if end+len(data) > len(buf) {
 			end = copy(buf, buf[start:end])
 			start = 0
