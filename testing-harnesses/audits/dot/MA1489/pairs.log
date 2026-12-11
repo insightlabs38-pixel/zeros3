@@ -1,0 +1,66 @@
+
+===== pair 0 base =====
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA1489VerifiedLocalSpans/codec2/range4096-2         	    1614	     84662 ns/op	   28052 B/op	      14 allocs/op
+BenchmarkMA1489VerifiedLocalSpans/codec2/range65536-2        	     739	    196901 ns/op	   69021 B/op	      14 allocs/op
+BenchmarkMA1489VerifiedLocalSpans/codec6/range4096-2         	     150	    931534 ns/op	   71058 B/op	      14 allocs/op
+BenchmarkMA1489VerifiedLocalSpans/codec6/range65536-2        	      97	   2119784 ns/op	   89717 B/op	      14 allocs/op
+PASS
+
+===== pair 0 src =====
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA1489VerifiedLocalSpans/codec2/range4096-2         	    1554	     83625 ns/op	   27880 B/op	      11 allocs/op
+BenchmarkMA1489VerifiedLocalSpans/codec2/range65536-2        	     697	    192871 ns/op	   68409 B/op	      11 allocs/op
+BenchmarkMA1489VerifiedLocalSpans/codec6/range4096-2         	     156	    901259 ns/op	   70763 B/op	      11 allocs/op
+BenchmarkMA1489VerifiedLocalSpans/codec6/range65536-2        	     127	   1109596 ns/op	   88741 B/op	      11 allocs/op
+PASS
+
+===== pair 1 base =====
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA1489VerifiedLocalSpans/codec2/range4096-2         	    1580	    100369 ns/op	   28088 B/op	      14 allocs/op
+BenchmarkMA1489VerifiedLocalSpans/codec2/range65536-2        	     100	   1221956 ns/op	   71596 B/op	      14 allocs/op
+BenchmarkMA1489VerifiedLocalSpans/codec6/range4096-2         	     141	   1087867 ns/op	   72531 B/op	      14 allocs/op
+BenchmarkMA1489VerifiedLocalSpans/codec6/range65536-2        	      66	   2024992 ns/op	   90857 B/op	      14 allocs/op
+PASS
+
+===== pair 1 src =====
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA1489VerifiedLocalSpans/codec2/range4096-2         	    1700	     89723 ns/op	   27697 B/op	      11 allocs/op
+BenchmarkMA1489VerifiedLocalSpans/codec2/range65536-2        	     658	    243922 ns/op	   68443 B/op	      11 allocs/op
+BenchmarkMA1489VerifiedLocalSpans/codec6/range4096-2         	     138	   1006883 ns/op	   71138 B/op	      11 allocs/op
+BenchmarkMA1489VerifiedLocalSpans/codec6/range65536-2        	     105	   1329039 ns/op	   88089 B/op	      11 allocs/op
+PASS
+
+===== pair 2 base =====
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA1489VerifiedLocalSpans/codec2/range4096-2         	    1537	     99370 ns/op	   28129 B/op	      14 allocs/op
+BenchmarkMA1489VerifiedLocalSpans/codec2/range65536-2        	     697	    224908 ns/op	   68662 B/op	      14 allocs/op
+BenchmarkMA1489VerifiedLocalSpans/codec6/range4096-2         	     152	    957524 ns/op	   72119 B/op	      14 allocs/op
+BenchmarkMA1489VerifiedLocalSpans/codec6/range65536-2        	     114	   1248244 ns/op	   89456 B/op	      14 allocs/op
+PASS
+
+===== pair 2 src =====
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA1489VerifiedLocalSpans/codec2/range4096-2         	    1587	     83954 ns/op	   27888 B/op	      11 allocs/op
+BenchmarkMA1489VerifiedLocalSpans/codec2/range65536-2        	     658	    204274 ns/op	   68444 B/op	      11 allocs/op
+BenchmarkMA1489VerifiedLocalSpans/codec6/range4096-2         	     153	    921523 ns/op	   70709 B/op	      11 allocs/op
+BenchmarkMA1489VerifiedLocalSpans/codec6/range65536-2        	     123	   1165983 ns/op	   89153 B/op	      11 allocs/op
+PASS
