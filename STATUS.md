@@ -106,7 +106,7 @@ understand a required format must refuse the store instead of guessing.
 | Format | Current version | Notes |
 |---|---:|---|
 | CDC | 1 | deterministic Gear/FastCDC-style boundaries; 16 KiB min, 64 KiB target, 256 KiB max |
-| Manifest | 1 | immutable JSON logical object description |
+| Manifest | 1 | immutable logical object description, bound by the SHA-256 of its bytes; encodings JSON, binary `ZMF2` (feature `manifestbin`) and compact binary `ZMF4` (DF71, feature `manifestbin4`, written by new stores: raw UUID/MD5, elided version, Unix-time creation, content-type table, derived length; readers accept all three) |
 | Visibility journal | 1 framing | append-only, checksummed namespace authority; later record kinds remain versioned/fail-closed |
 | Store format | 1..12 | feature floor recorded in `FORMAT.json`; 10 authority, 11 segments, 12 both; see below |
 | Authority body record | 1 | optional content-keyed body (`bodies/<hh>/<sha256>.body`, magic `ZS3B`): pin, representation or delta |

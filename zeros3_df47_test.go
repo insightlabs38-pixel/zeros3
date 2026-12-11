@@ -155,10 +155,14 @@ func TestDF47PlainCarry(t *testing.T) {
 					same++
 				}
 			}
+			// DF71: compact manifests are records DEFLATE does not shrink; they stay raw
+			// in the compressed packs and are carried too (transportPlain).
+			carriedRaw := len(df47Payloads(t, dir, packCodecRaw))
 			switch arm {
 			case "carry":
-				if res.PacksRewritten == 0 || res.PlainTransported == 0 || res.PlainTransported != len(after) || same != len(after) {
-					t.Fatalf("rewritten %d, transported %d of %d records, %d unchanged", res.PacksRewritten, res.PlainTransported, len(after), same)
+				if res.PacksRewritten == 0 || res.PlainTransported == 0 || res.PlainTransported != len(after)+carriedRaw || same != len(after) {
+					t.Fatalf("rewritten %d, transported %d of %d+%d records, %d unchanged", res.PacksRewritten, res.PlainTransported,
+						len(after), carriedRaw, same)
 				}
 			default:
 				if res.PlainTransported != 0 {

@@ -113,6 +113,7 @@ func TestDF61SegmentFormat2(t *testing.T) {
 // without changing it, and a pre-feature build leaves its format 2 segment alone.
 func TestDF61MixedSegmentsAndUpgrade(t *testing.T) {
 	useProductionLayout(t)
+	t.Setenv("ZEROS3_MANIFEST_BINARY", "zmf2") // DF71: a DF52-DF60 store writes ZMF2 manifests
 	dir := t.TempDir()
 	s, err := OpenStore(dir)
 	mustOK(t, err)

@@ -433,6 +433,7 @@ func TestDF71FencesAndOlderBuilds(t *testing.T) {
 	}
 	prior := buildBinaryAt(t, "08fcb4bc81baa544ca6de6cd497847a66afe47a3")
 	prefeature := buildOldBinary(t)
+	t.Setenv("ZEROS3_JOURNAL_COMPACT", "off") // as TestDF40PrefeatureBinaryManifests: the pre-feature build reaches the manifests
 	dir := t.TempDir()
 	s, err := OpenStore(dir)
 	mustOK(t, err)
@@ -477,6 +478,7 @@ func TestDF71FencesAndOlderBuilds(t *testing.T) {
 	mustOK(t, err)
 	mustOK(t, s.Close())
 	mustOK(t, copyLegacyStore(src, legacy))
+	legacy = filepath.Join(legacy, "store")
 	if f, _ := readFormatVersion(t, legacy); f.ManifestBinary != "" || slices.Contains(f.Features, manifestCompactFeature) {
 		t.Fatalf("legacy copy format: %+v", f)
 	}
