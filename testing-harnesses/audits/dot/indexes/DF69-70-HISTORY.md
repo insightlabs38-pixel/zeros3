@@ -63,3 +63,24 @@ case timing is mixed, so do not treat it as a default speedup.
 [MA1314](../MA1314/RESULT.md) confirms about 1.16 MB less additional
 live heap at the first real frame (production 256 KiB target), with
 higher total allocated bytes and no consistent apply-time win.
+
+## Independent additions and measured limits
+
+- [MA1315](../MA1315/RESULT.md) is the qualified no-copy prune memo
+  cleanup. Its additive patch is against exact MA1308, **not**
+  dependent on streaming. It avoids a 2 MiB copy in the 65,536-ID,
+  no-memo fixture. [MA1318](../MA1318/RESULT.md) rules out the next
+  disjointness pre-scan as a default because a late match used 51%
+  more time at the same allocation cost.
+- [MA1317](../MA1317/RESULT.md) is the qualified reusable streaming
+  buffer on exact MA1312, which is a separate stack from MA1315.
+  Its [full-budget comparison](../MA1317/production-budget/RESULT.md)
+  retained about 1.16 MB less at the first frame but found no reliable
+  whole-apply speed or allocation improvement over prebuilding.
+- [MA1319](../MA1319/RESULT.md) removes temporary names and pointer
+  slices in live prune planning; an independent production port from
+  MA1298 is under qualification. Reopened no-op allocation is unchanged.
+- [MA1321](../MA1321/RESULT.md) had fewer retirement scratch allocations
+  but used more allocated bytes on wide and repeated-entry lanes.
+  [LR463](../LR463/RESULT.md) separates proven cleanup from future
+  journal architecture ideas. No journal partitioning or new format.
