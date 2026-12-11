@@ -1,0 +1,106 @@
+=== RUN   TestMA1421RawCacheLiveness
+=== RUN   TestMA1421RawCacheLiveness/width=1024/compressible=26
+    ma1421_raw_liveness_test.go:113: MA1421 width=1024 compressible=26 drop=10 same_geometry=false before_records=128 after_records=118 stale=0.141418 fresh=0.175415 cached_admit=false fresh_admit=false changed=false probe_bytes=15360
+    ma1421_raw_liveness_test.go:113: MA1421 width=1024 compressible=26 drop=10 same_geometry=true before_records=118 after_records=118 stale=0.105286 fresh=0.175415 cached_admit=false fresh_admit=false changed=false probe_bytes=15360
+    ma1421_raw_liveness_test.go:113: MA1421 width=1024 compressible=26 drop=14 same_geometry=false before_records=128 after_records=114 stale=0.141418 fresh=0.070190 cached_admit=false fresh_admit=false changed=false probe_bytes=16384
+    ma1421_raw_liveness_test.go:113: MA1421 width=1024 compressible=26 drop=14 same_geometry=true before_records=114 after_records=114 stale=0.000000 fresh=0.070190 cached_admit=false fresh_admit=false changed=false probe_bytes=16384
+    ma1421_raw_liveness_test.go:113: MA1421 width=1024 compressible=26 drop=18 same_geometry=false before_records=128 after_records=110 stale=0.141418 fresh=0.211182 cached_admit=true fresh_admit=true changed=false probe_bytes=16384
+    ma1421_raw_liveness_test.go:113: MA1421 width=1024 compressible=26 drop=18 same_geometry=true before_records=110 after_records=110 stale=0.140442 fresh=0.211182 cached_admit=true fresh_admit=true changed=false probe_bytes=16384
+    ma1421_raw_liveness_test.go:113: MA1421 width=1024 compressible=26 drop=22 same_geometry=false before_records=128 after_records=106 stale=0.141418 fresh=0.104797 cached_admit=true fresh_admit=true changed=false probe_bytes=16384
+    ma1421_raw_liveness_test.go:113: MA1421 width=1024 compressible=26 drop=22 same_geometry=true before_records=106 after_records=106 stale=0.034729 fresh=0.104797 cached_admit=false fresh_admit=true changed=true probe_bytes=16384
+=== RUN   TestMA1421RawCacheLiveness/width=1024/compressible=32
+    ma1421_raw_liveness_test.go:113: MA1421 width=1024 compressible=32 drop=10 same_geometry=false before_records=128 after_records=118 stale=0.106873 fresh=0.171692 cached_admit=false fresh_admit=false changed=false probe_bytes=16384
+    ma1421_raw_liveness_test.go:113: MA1421 width=1024 compressible=32 drop=10 same_geometry=true before_records=118 after_records=118 stale=0.137146 fresh=0.171692 cached_admit=false fresh_admit=false changed=false probe_bytes=16384
+    ma1421_raw_liveness_test.go:113: MA1421 width=1024 compressible=32 drop=14 same_geometry=false before_records=128 after_records=114 stale=0.106873 fresh=0.104919 cached_admit=false fresh_admit=false changed=false probe_bytes=16384
+    ma1421_raw_liveness_test.go:113: MA1421 width=1024 compressible=32 drop=14 same_geometry=true before_records=114 after_records=114 stale=0.069641 fresh=0.104919 cached_admit=false fresh_admit=false changed=false probe_bytes=16384
+    ma1421_raw_liveness_test.go:113: MA1421 width=1024 compressible=32 drop=18 same_geometry=false before_records=128 after_records=110 stale=0.106873 fresh=0.070129 cached_admit=false fresh_admit=false changed=false probe_bytes=16384
+    ma1421_raw_liveness_test.go:113: MA1421 width=1024 compressible=32 drop=18 same_geometry=true before_records=110 after_records=110 stale=0.000000 fresh=0.070129 cached_admit=false fresh_admit=false changed=false probe_bytes=16384
+    ma1421_raw_liveness_test.go:113: MA1421 width=1024 compressible=32 drop=22 same_geometry=false before_records=128 after_records=106 stale=0.106873 fresh=0.206970 cached_admit=true fresh_admit=true changed=false probe_bytes=16384
+    ma1421_raw_liveness_test.go:113: MA1421 width=1024 compressible=32 drop=22 same_geometry=true before_records=106 after_records=106 stale=0.066467 fresh=0.206970 cached_admit=false fresh_admit=true changed=true probe_bytes=16384
+=== RUN   TestMA1421RawCacheLiveness/width=1024/compressible=40
+    ma1421_raw_liveness_test.go:113: MA1421 width=1024 compressible=40 drop=10 same_geometry=false before_records=128 after_records=118 stale=0.139221 fresh=0.173462 cached_admit=false fresh_admit=false changed=false probe_bytes=16384
+    ma1421_raw_liveness_test.go:113: MA1421 width=1024 compressible=40 drop=10 same_geometry=true before_records=118 after_records=118 stale=0.103210 fresh=0.173462 cached_admit=false fresh_admit=false changed=false probe_bytes=16384
+    ma1421_raw_liveness_test.go:113: MA1421 width=1024 compressible=40 drop=14 same_geometry=false before_records=128 after_records=114 stale=0.139221 fresh=0.175476 cached_admit=false fresh_admit=true changed=true probe_bytes=15360
+    ma1421_raw_liveness_test.go:113: MA1421 width=1024 compressible=40 drop=14 same_geometry=true before_records=114 after_records=114 stale=0.069580 fresh=0.175476 cached_admit=false fresh_admit=true changed=true probe_bytes=15360
+    ma1421_raw_liveness_test.go:113: MA1421 width=1024 compressible=40 drop=18 same_geometry=false before_records=128 after_records=110 stale=0.139221 fresh=0.207214 cached_admit=true fresh_admit=true changed=false probe_bytes=16384
+    ma1421_raw_liveness_test.go:113: MA1421 width=1024 compressible=40 drop=18 same_geometry=true before_records=110 after_records=110 stale=0.102112 fresh=0.207214 cached_admit=false fresh_admit=true changed=true probe_bytes=16384
+    ma1421_raw_liveness_test.go:113: MA1421 width=1024 compressible=40 drop=22 same_geometry=false before_records=128 after_records=106 stale=0.139221 fresh=0.205505 cached_admit=true fresh_admit=true changed=false probe_bytes=16384
+    ma1421_raw_liveness_test.go:113: MA1421 width=1024 compressible=40 drop=22 same_geometry=true before_records=106 after_records=106 stale=0.101807 fresh=0.205505 cached_admit=true fresh_admit=true changed=false probe_bytes=16384
+=== RUN   TestMA1421RawCacheLiveness/width=1024/compressible=48
+    ma1421_raw_liveness_test.go:113: MA1421 width=1024 compressible=48 drop=10 same_geometry=false before_records=128 after_records=118 stale=0.280151 fresh=0.314148 cached_admit=true fresh_admit=true changed=false probe_bytes=16384
+    ma1421_raw_liveness_test.go:113: MA1421 width=1024 compressible=48 drop=10 same_geometry=true before_records=118 after_records=118 stale=0.279175 fresh=0.314148 cached_admit=true fresh_admit=true changed=false probe_bytes=16384
+    ma1421_raw_liveness_test.go:113: MA1421 width=1024 compressible=48 drop=14 same_geometry=false before_records=128 after_records=114 stale=0.280151 fresh=0.314697 cached_admit=true fresh_admit=true changed=false probe_bytes=16384
+    ma1421_raw_liveness_test.go:113: MA1421 width=1024 compressible=48 drop=14 same_geometry=true before_records=114 after_records=114 stale=0.245239 fresh=0.314697 cached_admit=true fresh_admit=true changed=false probe_bytes=16384
+    ma1421_raw_liveness_test.go:113: MA1421 width=1024 compressible=48 drop=18 same_geometry=false before_records=128 after_records=110 stale=0.280151 fresh=0.211914 cached_admit=true fresh_admit=true changed=false probe_bytes=16384
+    ma1421_raw_liveness_test.go:113: MA1421 width=1024 compressible=48 drop=18 same_geometry=true before_records=110 after_records=110 stale=0.106323 fresh=0.211914 cached_admit=false fresh_admit=true changed=true probe_bytes=16384
+    ma1421_raw_liveness_test.go:113: MA1421 width=1024 compressible=48 drop=22 same_geometry=false before_records=128 after_records=106 stale=0.280151 fresh=0.208130 cached_admit=true fresh_admit=true changed=false probe_bytes=16384
+    ma1421_raw_liveness_test.go:113: MA1421 width=1024 compressible=48 drop=22 same_geometry=true before_records=106 after_records=106 stale=0.103760 fresh=0.208130 cached_admit=true fresh_admit=true changed=false probe_bytes=16384
+=== RUN   TestMA1421RawCacheLiveness/width=1024/compressible=56
+    ma1421_raw_liveness_test.go:113: MA1421 width=1024 compressible=56 drop=10 same_geometry=false before_records=128 after_records=118 stale=0.246094 fresh=0.351379 cached_admit=true fresh_admit=true changed=false probe_bytes=16384
+    ma1421_raw_liveness_test.go:113: MA1421 width=1024 compressible=56 drop=10 same_geometry=true before_records=118 after_records=118 stale=0.280518 fresh=0.351379 cached_admit=true fresh_admit=true changed=false probe_bytes=16384
+    ma1421_raw_liveness_test.go:113: MA1421 width=1024 compressible=56 drop=14 same_geometry=false before_records=128 after_records=114 stale=0.246094 fresh=0.206543 cached_admit=true fresh_admit=true changed=false probe_bytes=16384
+    ma1421_raw_liveness_test.go:113: MA1421 width=1024 compressible=56 drop=14 same_geometry=true before_records=114 after_records=114 stale=0.137939 fresh=0.206543 cached_admit=false fresh_admit=true changed=true probe_bytes=16384
+    ma1421_raw_liveness_test.go:113: MA1421 width=1024 compressible=56 drop=18 same_geometry=false before_records=128 after_records=110 stale=0.246094 fresh=0.281006 cached_admit=true fresh_admit=true changed=false probe_bytes=16384
+    ma1421_raw_liveness_test.go:113: MA1421 width=1024 compressible=56 drop=18 same_geometry=true before_records=110 after_records=110 stale=0.174438 fresh=0.281006 cached_admit=true fresh_admit=true changed=false probe_bytes=16384
+    ma1421_raw_liveness_test.go:113: MA1421 width=1024 compressible=56 drop=22 same_geometry=false before_records=128 after_records=106 stale=0.246094 fresh=0.347168 cached_admit=true fresh_admit=true changed=false probe_bytes=16384
+    ma1421_raw_liveness_test.go:113: MA1421 width=1024 compressible=56 drop=22 same_geometry=true before_records=106 after_records=106 stale=0.209045 fresh=0.347168 cached_admit=true fresh_admit=true changed=false probe_bytes=16384
+=== RUN   TestMA1421RawCacheLiveness/width=2048/compressible=26
+    ma1421_raw_liveness_test.go:113: MA1421 width=2048 compressible=26 drop=10 same_geometry=false before_records=128 after_records=118 stale=0.074554 fresh=0.225372 cached_admit=false fresh_admit=true changed=true probe_bytes=30720
+    ma1421_raw_liveness_test.go:113: MA1421 width=2048 compressible=26 drop=10 same_geometry=true before_records=118 after_records=118 stale=0.187988 fresh=0.225372 cached_admit=false fresh_admit=true changed=true probe_bytes=30720
+    ma1421_raw_liveness_test.go:113: MA1421 width=2048 compressible=26 drop=14 same_geometry=false before_records=128 after_records=114 stale=0.074554 fresh=0.037384 cached_admit=false fresh_admit=false changed=false probe_bytes=32768
+    ma1421_raw_liveness_test.go:113: MA1421 width=2048 compressible=26 drop=14 same_geometry=true before_records=114 after_records=114 stale=0.037384 fresh=0.037384 cached_admit=false fresh_admit=false changed=false probe_bytes=32768
+    ma1421_raw_liveness_test.go:113: MA1421 width=2048 compressible=26 drop=18 same_geometry=false before_records=128 after_records=110 stale=0.074554 fresh=0.112579 cached_admit=false fresh_admit=false changed=false probe_bytes=32768
+    ma1421_raw_liveness_test.go:113: MA1421 width=2048 compressible=26 drop=18 same_geometry=true before_records=110 after_records=110 stale=0.075348 fresh=0.112579 cached_admit=false fresh_admit=false changed=false probe_bytes=32768
+    ma1421_raw_liveness_test.go:113: MA1421 width=2048 compressible=26 drop=22 same_geometry=false before_records=128 after_records=106 stale=0.074554 fresh=0.111938 cached_admit=false fresh_admit=true changed=true probe_bytes=30720
+    ma1421_raw_liveness_test.go:113: MA1421 width=2048 compressible=26 drop=22 same_geometry=true before_records=106 after_records=106 stale=0.037964 fresh=0.111938 cached_admit=false fresh_admit=true changed=true probe_bytes=30720
+=== RUN   TestMA1421RawCacheLiveness/width=2048/compressible=32
+    ma1421_raw_liveness_test.go:113: MA1421 width=2048 compressible=32 drop=10 same_geometry=false before_records=128 after_records=118 stale=0.186279 fresh=0.075562 cached_admit=false fresh_admit=false changed=false probe_bytes=32768
+    ma1421_raw_liveness_test.go:113: MA1421 width=2048 compressible=32 drop=10 same_geometry=true before_records=118 after_records=118 stale=0.075562 fresh=0.075562 cached_admit=false fresh_admit=false changed=false probe_bytes=32768
+    ma1421_raw_liveness_test.go:113: MA1421 width=2048 compressible=32 drop=14 same_geometry=false before_records=128 after_records=114 stale=0.186279 fresh=0.148987 cached_admit=true fresh_admit=false changed=true probe_bytes=32768
+    ma1421_raw_liveness_test.go:113: MA1421 width=2048 compressible=32 drop=14 same_geometry=true before_records=114 after_records=114 stale=0.037323 fresh=0.148987 cached_admit=false fresh_admit=false changed=false probe_bytes=32768
+    ma1421_raw_liveness_test.go:113: MA1421 width=2048 compressible=32 drop=18 same_geometry=false before_records=128 after_records=110 stale=0.186279 fresh=0.075012 cached_admit=true fresh_admit=false changed=true probe_bytes=32768
+    ma1421_raw_liveness_test.go:113: MA1421 width=2048 compressible=32 drop=18 same_geometry=true before_records=110 after_records=110 stale=0.037201 fresh=0.075012 cached_admit=false fresh_admit=false changed=false probe_bytes=32768
+    ma1421_raw_liveness_test.go:113: MA1421 width=2048 compressible=32 drop=22 same_geometry=false before_records=128 after_records=106 stale=0.186279 fresh=0.111755 cached_admit=true fresh_admit=true changed=false probe_bytes=32768
+    ma1421_raw_liveness_test.go:113: MA1421 width=2048 compressible=32 drop=22 same_geometry=true before_records=106 after_records=106 stale=0.000000 fresh=0.111755 cached_admit=false fresh_admit=true changed=true probe_bytes=32768
+=== RUN   TestMA1421RawCacheLiveness/width=2048/compressible=40
+    ma1421_raw_liveness_test.go:113: MA1421 width=2048 compressible=40 drop=10 same_geometry=false before_records=128 after_records=118 stale=0.261261 fresh=0.297272 cached_admit=true fresh_admit=true changed=false probe_bytes=32768
+    ma1421_raw_liveness_test.go:113: MA1421 width=2048 compressible=40 drop=10 same_geometry=true before_records=118 after_records=118 stale=0.260345 fresh=0.297272 cached_admit=true fresh_admit=true changed=false probe_bytes=32768
+    ma1421_raw_liveness_test.go:113: MA1421 width=2048 compressible=40 drop=14 same_geometry=false before_records=128 after_records=114 stale=0.261261 fresh=0.113617 cached_admit=true fresh_admit=false changed=true probe_bytes=32768
+    ma1421_raw_liveness_test.go:113: MA1421 width=2048 compressible=40 drop=14 same_geometry=true before_records=114 after_records=114 stale=0.037567 fresh=0.113617 cached_admit=false fresh_admit=false changed=false probe_bytes=32768
+    ma1421_raw_liveness_test.go:113: MA1421 width=2048 compressible=40 drop=18 same_geometry=false before_records=128 after_records=110 stale=0.261261 fresh=0.260620 cached_admit=true fresh_admit=true changed=false probe_bytes=32768
+    ma1421_raw_liveness_test.go:113: MA1421 width=2048 compressible=40 drop=18 same_geometry=true before_records=110 after_records=110 stale=0.186005 fresh=0.260620 cached_admit=true fresh_admit=true changed=false probe_bytes=32768
+    ma1421_raw_liveness_test.go:113: MA1421 width=2048 compressible=40 drop=22 same_geometry=false before_records=128 after_records=106 stale=0.261261 fresh=0.298431 cached_admit=true fresh_admit=true changed=false probe_bytes=32768
+    ma1421_raw_liveness_test.go:113: MA1421 width=2048 compressible=40 drop=22 same_geometry=true before_records=106 after_records=106 stale=0.186707 fresh=0.298431 cached_admit=true fresh_admit=true changed=false probe_bytes=32768
+=== RUN   TestMA1421RawCacheLiveness/width=2048/compressible=48
+    ma1421_raw_liveness_test.go:113: MA1421 width=2048 compressible=48 drop=10 same_geometry=false before_records=128 after_records=118 stale=0.223511 fresh=0.148987 cached_admit=true fresh_admit=false changed=true probe_bytes=32768
+    ma1421_raw_liveness_test.go:113: MA1421 width=2048 compressible=48 drop=10 same_geometry=true before_records=118 after_records=118 stale=0.073944 fresh=0.148987 cached_admit=false fresh_admit=false changed=false probe_bytes=32768
+    ma1421_raw_liveness_test.go:113: MA1421 width=2048 compressible=48 drop=14 same_geometry=false before_records=128 after_records=114 stale=0.223511 fresh=0.335785 cached_admit=true fresh_admit=true changed=false probe_bytes=32768
+    ma1421_raw_liveness_test.go:113: MA1421 width=2048 compressible=48 drop=14 same_geometry=true before_records=114 after_records=114 stale=0.261444 fresh=0.335785 cached_admit=true fresh_admit=true changed=false probe_bytes=32768
+    ma1421_raw_liveness_test.go:113: MA1421 width=2048 compressible=48 drop=18 same_geometry=false before_records=128 after_records=110 stale=0.223511 fresh=0.224304 cached_admit=true fresh_admit=true changed=false probe_bytes=32768
+    ma1421_raw_liveness_test.go:113: MA1421 width=2048 compressible=48 drop=18 same_geometry=true before_records=110 after_records=110 stale=0.186493 fresh=0.224304 cached_admit=true fresh_admit=true changed=false probe_bytes=32768
+    ma1421_raw_liveness_test.go:113: MA1421 width=2048 compressible=48 drop=22 same_geometry=false before_records=128 after_records=106 stale=0.223511 fresh=0.187866 cached_admit=true fresh_admit=true changed=false probe_bytes=32768
+    ma1421_raw_liveness_test.go:113: MA1421 width=2048 compressible=48 drop=22 same_geometry=true before_records=106 after_records=106 stale=0.113037 fresh=0.187866 cached_admit=true fresh_admit=true changed=false probe_bytes=32768
+=== RUN   TestMA1421RawCacheLiveness/width=2048/compressible=56
+    ma1421_raw_liveness_test.go:113: MA1421 width=2048 compressible=56 drop=10 same_geometry=false before_records=128 after_records=118 stale=0.296448 fresh=0.297699 cached_admit=true fresh_admit=true changed=false probe_bytes=32768
+    ma1421_raw_liveness_test.go:113: MA1421 width=2048 compressible=56 drop=10 same_geometry=true before_records=118 after_records=118 stale=0.223755 fresh=0.297699 cached_admit=true fresh_admit=true changed=false probe_bytes=32768
+    ma1421_raw_liveness_test.go:113: MA1421 width=2048 compressible=56 drop=14 same_geometry=false before_records=128 after_records=114 stale=0.296448 fresh=0.261017 cached_admit=true fresh_admit=true changed=false probe_bytes=32768
+    ma1421_raw_liveness_test.go:113: MA1421 width=2048 compressible=56 drop=14 same_geometry=true before_records=114 after_records=114 stale=0.186249 fresh=0.261017 cached_admit=true fresh_admit=true changed=false probe_bytes=32768
+    ma1421_raw_liveness_test.go:113: MA1421 width=2048 compressible=56 drop=18 same_geometry=false before_records=128 after_records=110 stale=0.296448 fresh=0.260345 cached_admit=true fresh_admit=true changed=false probe_bytes=32768
+    ma1421_raw_liveness_test.go:113: MA1421 width=2048 compressible=56 drop=18 same_geometry=true before_records=110 after_records=110 stale=0.149231 fresh=0.260345 cached_admit=true fresh_admit=true changed=false probe_bytes=32768
+    ma1421_raw_liveness_test.go:113: MA1421 width=2048 compressible=56 drop=22 same_geometry=false before_records=128 after_records=106 stale=0.296448 fresh=0.223175 cached_admit=true fresh_admit=true changed=false probe_bytes=32768
+    ma1421_raw_liveness_test.go:113: MA1421 width=2048 compressible=56 drop=22 same_geometry=true before_records=106 after_records=106 stale=0.111938 fresh=0.223175 cached_admit=true fresh_admit=true changed=false probe_bytes=32768
+=== NAME  TestMA1421RawCacheLiveness
+    ma1421_raw_liveness_test.go:119: MA1421 flips=16 same_geometry_flips=9
+--- PASS: TestMA1421RawCacheLiveness (0.22s)
+    --- PASS: TestMA1421RawCacheLiveness/width=1024/compressible=26 (0.02s)
+    --- PASS: TestMA1421RawCacheLiveness/width=1024/compressible=32 (0.02s)
+    --- PASS: TestMA1421RawCacheLiveness/width=1024/compressible=40 (0.02s)
+    --- PASS: TestMA1421RawCacheLiveness/width=1024/compressible=48 (0.02s)
+    --- PASS: TestMA1421RawCacheLiveness/width=1024/compressible=56 (0.02s)
+    --- PASS: TestMA1421RawCacheLiveness/width=2048/compressible=26 (0.03s)
+    --- PASS: TestMA1421RawCacheLiveness/width=2048/compressible=32 (0.02s)
+    --- PASS: TestMA1421RawCacheLiveness/width=2048/compressible=40 (0.02s)
+    --- PASS: TestMA1421RawCacheLiveness/width=2048/compressible=48 (0.02s)
+    --- PASS: TestMA1421RawCacheLiveness/width=2048/compressible=56 (0.03s)
+PASS
+ok  	zeros3	0.233s
