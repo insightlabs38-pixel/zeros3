@@ -1,0 +1,32 @@
+=== RUN   TestMA1402SampleMemo
+=== RUN   TestMA1402SampleMemo/many=false
+    ma1402_sample_memo_test.go:88: MA1402 many=false mode=0 pair=0 hits=0 held=0 batches=0 ns=501473296 alloc=82194376 copied=6400
+    ma1402_sample_memo_test.go:88: MA1402 many=false mode=1 pair=0 hits=1034 held=1048400 batches=4 ns=852475988 alloc=78992608 copied=6400
+    ma1402_sample_memo_test.go:88: MA1402 many=false mode=1 pair=1 hits=1034 held=1048400 batches=4 ns=502687953 alloc=79286720 copied=6400
+    ma1402_sample_memo_test.go:88: MA1402 many=false mode=0 pair=1 hits=0 held=0 batches=0 ns=470894729 alloc=81483440 copied=6400
+    ma1402_sample_memo_test.go:88: MA1402 many=false mode=0 pair=2 hits=0 held=0 batches=0 ns=1011460017 alloc=80334848 copied=6400
+    ma1402_sample_memo_test.go:88: MA1402 many=false mode=1 pair=2 hits=1034 held=1048400 batches=4 ns=512740760 alloc=80083608 copied=6400
+    ma1402_sample_memo_test.go:88: MA1402 many=false mode=1 pair=3 hits=1034 held=1048400 batches=4 ns=532319243 alloc=78992848 copied=6400
+    ma1402_sample_memo_test.go:88: MA1402 many=false mode=0 pair=3 hits=0 held=0 batches=0 ns=510783742 alloc=80631360 copied=6400
+    ma1402_sample_memo_test.go:88: MA1402 many=false mode=0 pair=4 hits=0 held=0 batches=0 ns=900497263 alloc=80566720 copied=6400
+    ma1402_sample_memo_test.go:88: MA1402 many=false mode=1 pair=4 hits=1034 held=1048400 batches=4 ns=579859120 alloc=80123880 copied=6400
+    ma1402_sample_memo_test.go:88: MA1402 many=false mode=1 pair=5 hits=1034 held=1048400 batches=4 ns=502787493 alloc=78974272 copied=6400
+    ma1402_sample_memo_test.go:88: MA1402 many=false mode=0 pair=5 hits=0 held=0 batches=0 ns=887418420 alloc=81522512 copied=6400
+=== RUN   TestMA1402SampleMemo/many=true
+    ma1402_sample_memo_test.go:88: MA1402 many=true mode=0 pair=0 hits=0 held=0 batches=0 ns=559400697 alloc=83912136 copied=6400
+    ma1402_sample_memo_test.go:88: MA1402 many=true mode=1 pair=0 hits=983 held=1048412 batches=4 ns=550276177 alloc=82781392 copied=6400
+    ma1402_sample_memo_test.go:88: MA1402 many=true mode=1 pair=1 hits=983 held=1048412 batches=4 ns=1015910947 alloc=83956080 copied=6400
+    ma1402_sample_memo_test.go:88: MA1402 many=true mode=0 pair=1 hits=0 held=0 batches=0 ns=552170491 alloc=84945112 copied=6400
+    ma1402_sample_memo_test.go:88: MA1402 many=true mode=0 pair=2 hits=0 held=0 batches=0 ns=561529455 alloc=84947832 copied=6400
+    ma1402_sample_memo_test.go:88: MA1402 many=true mode=1 pair=2 hits=983 held=1048412 batches=4 ns=852068843 alloc=83009208 copied=6400
+    ma1402_sample_memo_test.go:88: MA1402 many=true mode=1 pair=3 hits=983 held=1048412 batches=4 ns=541235697 alloc=83886576 copied=6400
+    ma1402_sample_memo_test.go:88: MA1402 many=true mode=0 pair=3 hits=0 held=0 batches=0 ns=516339240 alloc=83222232 copied=6400
+    ma1402_sample_memo_test.go:88: MA1402 many=true mode=0 pair=4 hits=0 held=0 batches=0 ns=529735604 alloc=83532864 copied=6400
+    ma1402_sample_memo_test.go:88: MA1402 many=true mode=1 pair=4 hits=983 held=1048412 batches=4 ns=845264306 alloc=81911808 copied=6400
+    ma1402_sample_memo_test.go:88: MA1402 many=true mode=1 pair=5 hits=983 held=1048412 batches=4 ns=516911339 alloc=82146992 copied=6400
+    ma1402_sample_memo_test.go:88: MA1402 many=true mode=0 pair=5 hits=0 held=0 batches=0 ns=551059027 alloc=83793720 copied=6400
+--- PASS: TestMA1402SampleMemo (17.17s)
+    --- PASS: TestMA1402SampleMemo/many=false (8.70s)
+    --- PASS: TestMA1402SampleMemo/many=true (8.47s)
+PASS
+ok  	zeros3	17.182s
