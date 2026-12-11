@@ -1,0 +1,14 @@
+# Pack-read and maintenance handoff for DF71/72
+
+Base commit: `7f46a23d99a45afe261c205eeb7067023cfeaf32`. Base engine blob: `6eacd949501922ae8a80a1a84cfdabaf6434440a`. All patches are development artifacts on audit/dot; no integration branch was changed.
+
+| Ready patch | Why pick it | Boundary |
+|---|---|---|
+| [Pack-read allocation bundle](MA1497/RESULT.md) | One patch for bounded cold-preset index scratch, allocation-free warm dictionary lookup, and compact restartable tables. 820 exact signed responses across normal/race modes. | Use instead of the three separate MA1472/1487/1489 patches. Full index and record checks stay. |
+| [Compact remote indexes + exact LRU](MA1507/RESULT.md) | Four-byte cache positions and constant-time recency. 384 exact signed ranges over in-process offload across normal/race modes. | Use instead of MA1499 + MA1501 individually. Wire charge remains unchanged. |
+| [Empty-prefetch refund](MA1509/RESULT.md) | Skip workers when there are no misses to own; reclaims reservation promptly. | Ordinary-read code unchanged. The fuller lazy-view refactor was held after a demand regression. |
+| [Wide raw-sampler ordinal sweep](MA1515/RESULT.md) | Exact same samples, budgets and estimates without a dense array above 512 live rows. | Small tables keep the existing path; no new selection rule or rewrite. |
+
+Each artifact was separately qualified. When integrating more than one onto another engine revision, transplant the changes first, then regenerate **one** whole-source producer seal and revalidate the final combined source. Do not blindly stack them: their individual seals describe different tested sources.
+
+Held experiments worth retaining: [raw proof co-read](MA1510/RESULT.md) and [batched windows](MA1511/RESULT.md) cut counted local reads but didn't justify a CPU default. [Prefetch-admission changes](LR511/RESULT.md) could fetch many more unused pages. [Second-stage raw sampling](MA1513/RESULT.md) traded fewer misclassified cases for more reads and did not improve every important byte cost.

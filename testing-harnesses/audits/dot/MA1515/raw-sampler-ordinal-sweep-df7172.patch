@@ -1,0 +1,83 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -39349,6 +39349,29 @@
+ // saving estimates the saved fraction of u's live logical bytes, reading at
+ // most limit payload bytes (errRawSampleBudget when even the first record
+ // does not fit). A pack with a coded record gains nothing (see above).
++func resolveRawSampleOrdinals(es []packEntry, total int64, rng *rand.Rand) [rawSampleStrata]int {
++	type point struct {
++		at    int64
++		order int
++	}
++	var points [rawSampleStrata]point
++	for j, k := range rawSampleOrder {
++		lo, hi := int64(k)*total/rawSampleStrata, (int64(k)+1)*total/rawSampleStrata
++		points[j] = point{lo + rng.Int64N(max(1, hi-lo)), j}
++	}
++	slices.SortFunc(points[:], func(a, b point) int { return cmp.Compare(a.at, b.at) })
++	i, end := 0, int64(es[0].logical)
++	var out [rawSampleStrata]int
++	for _, x := range points {
++		for end <= x.at && i+1 < len(es) {
++			i++
++			end += int64(es[i].logical)
++		}
++		out[x.order] = i
++	}
++	return out
++}
++
+ func (r *rawSampler) saving(u packUsage, limit int64) (float64, error) {
+ 	if u.CompressedRecs > 0 || u.LiveLogicalBytes == 0 {
+ 		return 0, nil
+@@ -39358,11 +39381,17 @@
+ 		return 0, err
+ 	}
+ 	es = slices.DeleteFunc(es, func(e packEntry) bool { return isPackDict(e.codec) || !r.live.has(e.sha) })
+-	ends := make([]int64, len(es)) // cumulative live logical bytes
++	useSweep := len(es) >= 512
++	var ends []int64
++	if !useSweep {
++		ends = make([]int64, len(es))
++	}
+ 	var total int64
+ 	for i, e := range es {
+ 		total += int64(e.logical)
+-		ends[i] = total
++		if !useSweep {
++			ends[i] = total
++		}
+ 	}
+ 	if total == 0 {
+ 		return 0, nil
+@@ -39372,10 +39401,17 @@
+ 	var n int
+ 	var read int64
+ 	rng := rand.New(rand.NewPCG(sealedPackKey(u.tier, u.ID), uint64(total)))
+-	for _, k := range rawSampleOrder {
+-		lo, hi := int64(k)*total/rawSampleStrata, (int64(k)+1)*total/rawSampleStrata
+-		at := lo + rng.Int64N(max(1, hi-lo))
+-		i, _ := slices.BinarySearch(ends, at+1)
++	var swept [rawSampleStrata]int
++	if useSweep {
++		swept = resolveRawSampleOrdinals(es, total, rng)
++	}
++	for j, k := range rawSampleOrder {
++		i := swept[j]
++		if !useSweep {
++			lo, hi := int64(k)*total/rawSampleStrata, (int64(k)+1)*total/rawSampleStrata
++			at := lo + rng.Int64N(max(1, hi-lo))
++			i, _ = slices.BinarySearch(ends, at+1)
++		}
+ 		f, ok := got[i]
+ 		if !ok {
+ 			if read >= rawSamplePackBytes {
+@@ -104075,7 +104111,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "8337c7e0fc87a1c0851bb2c3e7229a41499fa50329569539ca7302ea603f01b2"
++const rgProducerSource = "9b44208fc0a05df6388013457eb0f328050018e918f8bc9869aca16eb92781a5"
+ 
+ // END rgProducerSource
+ 
