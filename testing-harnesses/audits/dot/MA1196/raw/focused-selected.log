@@ -1,0 +1,330 @@
+=== RUN   TestMA1196BoundedPrefetch
+=== RUN   TestMA1196BoundedPrefetch/pingora/2097152/peer/0
+    ma1196_test.go:143: family=pingora cap=2097152 scan=peer phase=peer-warm signed=24 gets=22 get_bytes=557056 disk_hits=0 disk_writes=34 evictions=0 actual=593920 variant=0 ahead_put=16 demand_put=18 seed_put=0 offered_skipped=0
+ma1196_evict mode=0 where=after-write used=2085592 slot=16392 cap=2097152 target=1887436 after=1491672 removed=1
+    ma1196_test.go:145: family=pingora cap=2097152 scan=peer phase=active-scan signed=1 gets=1 get_bytes=3272023 disk_hits=0 disk_writes=127 evictions=1 actual=2084864 variant=0 ahead_put=200 demand_put=0 seed_put=0 offered_skipped=0
+ma1196_evict mode=0 where=before-write used=2084864 slot=16392 cap=2097152 target=1887436 after=0 removed=1
+    ma1196_test.go:163: family=pingora cap=2097152 scan=peer phase=return signed=24 gets=22 get_bytes=557056 disk_hits=0 disk_writes=34 evictions=1 actual=593920 variant=0 ahead_put=16 demand_put=18 seed_put=0 offered_skipped=0
+    ma1196_test.go:165: family=pingora cap=2097152 scan=peer phase=repeat-return signed=24 gets=0 get_bytes=0 disk_hits=34 disk_writes=0 evictions=0 actual=593920 variant=0 ahead_put=0 demand_put=0 seed_put=0 offered_skipped=0
+ma1196_evict mode=0 where=after-write used=2085592 slot=16392 cap=2097152 target=1887436 after=1491672 removed=1
+ma1196_evict mode=0 where=before-write used=2081784 slot=16392 cap=2097152 target=1887436 after=0 removed=1
+=== RUN   TestMA1196BoundedPrefetch/pingora/2097152/peer/3
+    ma1196_test.go:143: family=pingora cap=2097152 scan=peer phase=peer-warm signed=24 gets=22 get_bytes=557056 disk_hits=0 disk_writes=34 evictions=0 actual=593920 variant=3 ahead_put=16 demand_put=18 seed_put=0 offered_skipped=0
+ma1196_budget mode=3 first=0 last=199 slots=91 spare=1503232
+ma1196_evict mode=3 where=after-write used=2085592 slot=16392 cap=2097152 target=1887436 after=1491672 removed=1
+    ma1196_test.go:145: family=pingora cap=2097152 scan=peer phase=active-scan signed=1 gets=1 get_bytes=3272023 disk_hits=0 disk_writes=91 evictions=1 actual=1495040 variant=3 ahead_put=91 demand_put=0 seed_put=0 offered_skipped=1785856
+    ma1196_test.go:163: family=pingora cap=2097152 scan=peer phase=return signed=24 gets=22 get_bytes=557056 disk_hits=0 disk_writes=34 evictions=0 actual=2088960 variant=3 ahead_put=16 demand_put=18 seed_put=0 offered_skipped=0
+    ma1196_test.go:165: family=pingora cap=2097152 scan=peer phase=repeat-return signed=24 gets=0 get_bytes=0 disk_hits=34 disk_writes=0 evictions=0 actual=2088960 variant=3 ahead_put=0 demand_put=0 seed_put=0 offered_skipped=278528
+ma1196_evict mode=3 where=before-write used=2088960 slot=16392 cap=2097152 target=1887436 after=1495040 removed=1
+ma1196_evict mode=3 where=before-write used=2085152 slot=16392 cap=2097152 target=1887436 after=0 removed=1
+=== RUN   TestMA1196BoundedPrefetch/pingora/2097152/peer/4
+    ma1196_test.go:143: family=pingora cap=2097152 scan=peer phase=peer-warm signed=24 gets=22 get_bytes=557056 disk_hits=0 disk_writes=34 evictions=0 actual=593920 variant=4 ahead_put=16 demand_put=18 seed_put=0 offered_skipped=0
+ma1196_budget mode=4 first=0 last=199 slots=90 spare=1486840
+    ma1196_test.go:145: family=pingora cap=2097152 scan=peer phase=active-scan signed=1 gets=1 get_bytes=3272023 disk_hits=0 disk_writes=90 evictions=0 actual=2072576 variant=4 ahead_put=90 demand_put=0 seed_put=0 offered_skipped=1802240
+    ma1196_test.go:163: family=pingora cap=2097152 scan=peer phase=return signed=24 gets=0 get_bytes=0 disk_hits=34 disk_writes=0 evictions=0 actual=2072576 variant=4 ahead_put=0 demand_put=0 seed_put=0 offered_skipped=278528
+    ma1196_test.go:165: family=pingora cap=2097152 scan=peer phase=repeat-return signed=24 gets=0 get_bytes=0 disk_hits=34 disk_writes=0 evictions=0 actual=2072576 variant=4 ahead_put=0 demand_put=0 seed_put=0 offered_skipped=278528
+ma1196_evict mode=4 where=after-write used=2088968 slot=16392 cap=2097152 target=1887436 after=1495048 removed=1
+ma1196_evict mode=4 where=before-write used=2085160 slot=16392 cap=2097152 target=1887436 after=0 removed=1
+=== RUN   TestMA1196BoundedPrefetch/pingora/2097152/prefix/0
+    ma1196_test.go:143: family=pingora cap=2097152 scan=prefix phase=peer-warm signed=24 gets=22 get_bytes=557056 disk_hits=0 disk_writes=34 evictions=0 actual=593920 variant=0 ahead_put=16 demand_put=18 seed_put=0 offered_skipped=0
+ma1196_evict mode=0 where=after-write used=2085592 slot=16392 cap=2097152 target=1887436 after=1491672 removed=1
+    ma1196_test.go:145: family=pingora cap=2097152 scan=prefix phase=active-scan signed=1 gets=1 get_bytes=3272023 disk_hits=0 disk_writes=127 evictions=1 actual=2084864 variant=0 ahead_put=200 demand_put=0 seed_put=0 offered_skipped=0
+    ma1196_test.go:163: family=pingora cap=2097152 scan=prefix phase=return signed=24 gets=0 get_bytes=0 disk_hits=27 disk_writes=0 evictions=0 actual=2084864 variant=0 ahead_put=0 demand_put=0 seed_put=0 offered_skipped=0
+    ma1196_test.go:165: family=pingora cap=2097152 scan=prefix phase=repeat-return signed=24 gets=0 get_bytes=0 disk_hits=27 disk_writes=0 evictions=0 actual=2084864 variant=0 ahead_put=0 demand_put=0 seed_put=0 offered_skipped=0
+ma1196_evict mode=0 where=before-write used=2084864 slot=16392 cap=2097152 target=1887436 after=0 removed=1
+=== RUN   TestMA1196BoundedPrefetch/pingora/2097152/prefix/3
+    ma1196_test.go:143: family=pingora cap=2097152 scan=prefix phase=peer-warm signed=24 gets=22 get_bytes=557056 disk_hits=0 disk_writes=34 evictions=0 actual=593920 variant=3 ahead_put=16 demand_put=18 seed_put=0 offered_skipped=0
+ma1196_budget mode=3 first=0 last=199 slots=91 spare=1503232
+ma1196_evict mode=3 where=after-write used=2085592 slot=16392 cap=2097152 target=1887436 after=1491672 removed=1
+    ma1196_test.go:145: family=pingora cap=2097152 scan=prefix phase=active-scan signed=1 gets=1 get_bytes=3272023 disk_hits=0 disk_writes=91 evictions=1 actual=1495040 variant=3 ahead_put=91 demand_put=0 seed_put=0 offered_skipped=1785856
+    ma1196_test.go:163: family=pingora cap=2097152 scan=prefix phase=return signed=24 gets=0 get_bytes=0 disk_hits=27 disk_writes=0 evictions=0 actual=1495040 variant=3 ahead_put=0 demand_put=0 seed_put=0 offered_skipped=0
+    ma1196_test.go:165: family=pingora cap=2097152 scan=prefix phase=repeat-return signed=24 gets=0 get_bytes=0 disk_hits=27 disk_writes=0 evictions=0 actual=1495040 variant=3 ahead_put=0 demand_put=0 seed_put=0 offered_skipped=0
+ma1196_evict mode=3 where=before-write used=2085152 slot=16392 cap=2097152 target=1887436 after=0 removed=1
+=== RUN   TestMA1196BoundedPrefetch/pingora/2097152/prefix/4
+    ma1196_test.go:143: family=pingora cap=2097152 scan=prefix phase=peer-warm signed=24 gets=22 get_bytes=557056 disk_hits=0 disk_writes=34 evictions=0 actual=593920 variant=4 ahead_put=16 demand_put=18 seed_put=0 offered_skipped=0
+ma1196_budget mode=4 first=0 last=199 slots=90 spare=1486840
+    ma1196_test.go:145: family=pingora cap=2097152 scan=prefix phase=active-scan signed=1 gets=1 get_bytes=3272023 disk_hits=0 disk_writes=90 evictions=0 actual=2072576 variant=4 ahead_put=90 demand_put=0 seed_put=0 offered_skipped=1802240
+    ma1196_test.go:163: family=pingora cap=2097152 scan=prefix phase=return signed=24 gets=0 get_bytes=0 disk_hits=27 disk_writes=0 evictions=0 actual=2072576 variant=4 ahead_put=0 demand_put=0 seed_put=0 offered_skipped=245760
+    ma1196_test.go:165: family=pingora cap=2097152 scan=prefix phase=repeat-return signed=24 gets=0 get_bytes=0 disk_hits=27 disk_writes=0 evictions=0 actual=2072576 variant=4 ahead_put=0 demand_put=0 seed_put=0 offered_skipped=245760
+ma1196_evict mode=4 where=after-write used=2088968 slot=16392 cap=2097152 target=1887436 after=1495048 removed=1
+ma1196_evict mode=4 where=before-write used=2085160 slot=16392 cap=2097152 target=1887436 after=0 removed=1
+=== RUN   TestMA1196BoundedPrefetch/pingora/2097152/tail/0
+    ma1196_test.go:143: family=pingora cap=2097152 scan=tail phase=peer-warm signed=24 gets=22 get_bytes=557056 disk_hits=0 disk_writes=34 evictions=0 actual=593920 variant=0 ahead_put=16 demand_put=18 seed_put=0 offered_skipped=0
+ma1196_evict mode=0 where=after-write used=2085592 slot=16392 cap=2097152 target=1887436 after=1491672 removed=1
+    ma1196_test.go:145: family=pingora cap=2097152 scan=tail phase=active-scan signed=1 gets=1 get_bytes=3272023 disk_hits=0 disk_writes=127 evictions=1 actual=2084864 variant=0 ahead_put=200 demand_put=0 seed_put=0 offered_skipped=0
+    ma1196_test.go:163: family=pingora cap=2097152 scan=tail phase=return signed=24 gets=18 get_bytes=486743 disk_hits=0 disk_writes=0 evictions=0 actual=2084864 variant=0 ahead_put=16 demand_put=14 seed_put=0 offered_skipped=0
+    ma1196_test.go:165: family=pingora cap=2097152 scan=tail phase=repeat-return signed=24 gets=18 get_bytes=486743 disk_hits=0 disk_writes=0 evictions=0 actual=2084864 variant=0 ahead_put=16 demand_put=14 seed_put=0 offered_skipped=0
+ma1196_evict mode=0 where=before-write used=2084864 slot=16392 cap=2097152 target=1887436 after=0 removed=1
+=== RUN   TestMA1196BoundedPrefetch/pingora/2097152/tail/3
+    ma1196_test.go:143: family=pingora cap=2097152 scan=tail phase=peer-warm signed=24 gets=22 get_bytes=557056 disk_hits=0 disk_writes=34 evictions=0 actual=593920 variant=3 ahead_put=16 demand_put=18 seed_put=0 offered_skipped=0
+ma1196_budget mode=3 first=0 last=199 slots=91 spare=1503232
+ma1196_evict mode=3 where=after-write used=2085592 slot=16392 cap=2097152 target=1887436 after=1491672 removed=1
+    ma1196_test.go:145: family=pingora cap=2097152 scan=tail phase=active-scan signed=1 gets=1 get_bytes=3272023 disk_hits=0 disk_writes=91 evictions=1 actual=1495040 variant=3 ahead_put=91 demand_put=0 seed_put=0 offered_skipped=1785856
+    ma1196_test.go:163: family=pingora cap=2097152 scan=tail phase=return signed=24 gets=0 get_bytes=0 disk_hits=30 disk_writes=0 evictions=0 actual=1495040 variant=3 ahead_put=0 demand_put=0 seed_put=0 offered_skipped=0
+    ma1196_test.go:165: family=pingora cap=2097152 scan=tail phase=repeat-return signed=24 gets=0 get_bytes=0 disk_hits=30 disk_writes=0 evictions=0 actual=1495040 variant=3 ahead_put=0 demand_put=0 seed_put=0 offered_skipped=0
+ma1196_evict mode=3 where=before-write used=2085152 slot=16392 cap=2097152 target=1887436 after=0 removed=1
+=== RUN   TestMA1196BoundedPrefetch/pingora/2097152/tail/4
+    ma1196_test.go:143: family=pingora cap=2097152 scan=tail phase=peer-warm signed=24 gets=22 get_bytes=557056 disk_hits=0 disk_writes=34 evictions=0 actual=593920 variant=4 ahead_put=16 demand_put=18 seed_put=0 offered_skipped=0
+ma1196_budget mode=4 first=0 last=199 slots=90 spare=1486840
+    ma1196_test.go:145: family=pingora cap=2097152 scan=tail phase=active-scan signed=1 gets=1 get_bytes=3272023 disk_hits=0 disk_writes=90 evictions=0 actual=2072576 variant=4 ahead_put=90 demand_put=0 seed_put=0 offered_skipped=1802240
+    ma1196_test.go:163: family=pingora cap=2097152 scan=tail phase=return signed=24 gets=0 get_bytes=0 disk_hits=30 disk_writes=0 evictions=0 actual=2072576 variant=4 ahead_put=0 demand_put=0 seed_put=0 offered_skipped=311296
+    ma1196_test.go:165: family=pingora cap=2097152 scan=tail phase=repeat-return signed=24 gets=0 get_bytes=0 disk_hits=30 disk_writes=0 evictions=0 actual=2072576 variant=4 ahead_put=0 demand_put=0 seed_put=0 offered_skipped=311296
+ma1196_evict mode=4 where=after-write used=2088968 slot=16392 cap=2097152 target=1887436 after=1495048 removed=1
+ma1196_evict mode=4 where=before-write used=2085160 slot=16392 cap=2097152 target=1887436 after=0 removed=1
+=== RUN   TestMA1196BoundedPrefetch/pingora/3145728/peer/0
+    ma1196_test.go:143: family=pingora cap=3145728 scan=peer phase=peer-warm signed=24 gets=22 get_bytes=557056 disk_hits=0 disk_writes=34 evictions=0 actual=593920 variant=0 ahead_put=16 demand_put=18 seed_put=0 offered_skipped=0
+ma1196_evict mode=0 where=after-write used=3134680 slot=16392 cap=3145728 target=2831155 after=2540760 removed=1
+    ma1196_test.go:145: family=pingora cap=3145728 scan=peer phase=active-scan signed=1 gets=1 get_bytes=3272023 disk_hits=0 disk_writes=191 evictions=1 actual=3133440 variant=0 ahead_put=200 demand_put=0 seed_put=0 offered_skipped=0
+ma1196_evict mode=0 where=before-write used=3133440 slot=16392 cap=3145728 target=2831155 after=0 removed=1
+    ma1196_test.go:163: family=pingora cap=3145728 scan=peer phase=return signed=24 gets=22 get_bytes=557056 disk_hits=0 disk_writes=34 evictions=1 actual=593920 variant=0 ahead_put=16 demand_put=18 seed_put=0 offered_skipped=0
+    ma1196_test.go:165: family=pingora cap=3145728 scan=peer phase=repeat-return signed=24 gets=0 get_bytes=0 disk_hits=34 disk_writes=0 evictions=0 actual=593920 variant=0 ahead_put=0 demand_put=0 seed_put=0 offered_skipped=0
+ma1196_evict mode=0 where=after-write used=3134680 slot=16392 cap=3145728 target=2831155 after=2540760 removed=1
+ma1196_evict mode=0 where=before-write used=3130872 slot=16392 cap=3145728 target=2831155 after=0 removed=1
+=== RUN   TestMA1196BoundedPrefetch/pingora/3145728/peer/3
+    ma1196_test.go:143: family=pingora cap=3145728 scan=peer phase=peer-warm signed=24 gets=22 get_bytes=557056 disk_hits=0 disk_writes=34 evictions=0 actual=593920 variant=3 ahead_put=16 demand_put=18 seed_put=0 offered_skipped=0
+ma1196_budget mode=3 first=0 last=199 slots=155 spare=2551808
+ma1196_evict mode=3 where=after-write used=3134680 slot=16392 cap=3145728 target=2831155 after=2540760 removed=1
+    ma1196_test.go:145: family=pingora cap=3145728 scan=peer phase=active-scan signed=1 gets=1 get_bytes=3272023 disk_hits=0 disk_writes=155 evictions=1 actual=2543616 variant=3 ahead_put=155 demand_put=0 seed_put=0 offered_skipped=737280
+    ma1196_test.go:163: family=pingora cap=3145728 scan=peer phase=return signed=24 gets=22 get_bytes=557056 disk_hits=0 disk_writes=34 evictions=0 actual=3137536 variant=3 ahead_put=16 demand_put=18 seed_put=0 offered_skipped=0
+    ma1196_test.go:165: family=pingora cap=3145728 scan=peer phase=repeat-return signed=24 gets=0 get_bytes=0 disk_hits=34 disk_writes=0 evictions=0 actual=3137536 variant=3 ahead_put=0 demand_put=0 seed_put=0 offered_skipped=278528
+ma1196_evict mode=3 where=before-write used=3137536 slot=16392 cap=3145728 target=2831155 after=2543616 removed=1
+ma1196_evict mode=3 where=before-write used=3133728 slot=16392 cap=3145728 target=2831155 after=0 removed=1
+=== RUN   TestMA1196BoundedPrefetch/pingora/3145728/peer/4
+    ma1196_test.go:143: family=pingora cap=3145728 scan=peer phase=peer-warm signed=24 gets=22 get_bytes=557056 disk_hits=0 disk_writes=34 evictions=0 actual=593920 variant=4 ahead_put=16 demand_put=18 seed_put=0 offered_skipped=0
+ma1196_budget mode=4 first=0 last=199 slots=154 spare=2535416
+    ma1196_test.go:145: family=pingora cap=3145728 scan=peer phase=active-scan signed=1 gets=1 get_bytes=3272023 disk_hits=0 disk_writes=154 evictions=0 actual=3121152 variant=4 ahead_put=154 demand_put=0 seed_put=0 offered_skipped=753664
+    ma1196_test.go:163: family=pingora cap=3145728 scan=peer phase=return signed=24 gets=0 get_bytes=0 disk_hits=34 disk_writes=0 evictions=0 actual=3121152 variant=4 ahead_put=0 demand_put=0 seed_put=0 offered_skipped=278528
+    ma1196_test.go:165: family=pingora cap=3145728 scan=peer phase=repeat-return signed=24 gets=0 get_bytes=0 disk_hits=34 disk_writes=0 evictions=0 actual=3121152 variant=4 ahead_put=0 demand_put=0 seed_put=0 offered_skipped=278528
+ma1196_evict mode=4 where=after-write used=3137544 slot=16392 cap=3145728 target=2831155 after=2543624 removed=1
+ma1196_evict mode=4 where=before-write used=3133736 slot=16392 cap=3145728 target=2831155 after=0 removed=1
+=== RUN   TestMA1196BoundedPrefetch/pingora/3145728/prefix/0
+    ma1196_test.go:143: family=pingora cap=3145728 scan=prefix phase=peer-warm signed=24 gets=22 get_bytes=557056 disk_hits=0 disk_writes=34 evictions=0 actual=593920 variant=0 ahead_put=16 demand_put=18 seed_put=0 offered_skipped=0
+ma1196_evict mode=0 where=after-write used=3134680 slot=16392 cap=3145728 target=2831155 after=2540760 removed=1
+    ma1196_test.go:145: family=pingora cap=3145728 scan=prefix phase=active-scan signed=1 gets=1 get_bytes=3272023 disk_hits=0 disk_writes=191 evictions=1 actual=3133440 variant=0 ahead_put=200 demand_put=0 seed_put=0 offered_skipped=0
+    ma1196_test.go:163: family=pingora cap=3145728 scan=prefix phase=return signed=24 gets=0 get_bytes=0 disk_hits=27 disk_writes=0 evictions=0 actual=3133440 variant=0 ahead_put=0 demand_put=0 seed_put=0 offered_skipped=0
+    ma1196_test.go:165: family=pingora cap=3145728 scan=prefix phase=repeat-return signed=24 gets=0 get_bytes=0 disk_hits=27 disk_writes=0 evictions=0 actual=3133440 variant=0 ahead_put=0 demand_put=0 seed_put=0 offered_skipped=0
+ma1196_evict mode=0 where=before-write used=3133440 slot=16392 cap=3145728 target=2831155 after=0 removed=1
+=== RUN   TestMA1196BoundedPrefetch/pingora/3145728/prefix/3
+    ma1196_test.go:143: family=pingora cap=3145728 scan=prefix phase=peer-warm signed=24 gets=22 get_bytes=557056 disk_hits=0 disk_writes=34 evictions=0 actual=593920 variant=3 ahead_put=16 demand_put=18 seed_put=0 offered_skipped=0
+ma1196_budget mode=3 first=0 last=199 slots=155 spare=2551808
+ma1196_evict mode=3 where=after-write used=3134680 slot=16392 cap=3145728 target=2831155 after=2540760 removed=1
+    ma1196_test.go:145: family=pingora cap=3145728 scan=prefix phase=active-scan signed=1 gets=1 get_bytes=3272023 disk_hits=0 disk_writes=155 evictions=1 actual=2543616 variant=3 ahead_put=155 demand_put=0 seed_put=0 offered_skipped=737280
+    ma1196_test.go:163: family=pingora cap=3145728 scan=prefix phase=return signed=24 gets=0 get_bytes=0 disk_hits=27 disk_writes=0 evictions=0 actual=2543616 variant=3 ahead_put=0 demand_put=0 seed_put=0 offered_skipped=0
+    ma1196_test.go:165: family=pingora cap=3145728 scan=prefix phase=repeat-return signed=24 gets=0 get_bytes=0 disk_hits=27 disk_writes=0 evictions=0 actual=2543616 variant=3 ahead_put=0 demand_put=0 seed_put=0 offered_skipped=0
+ma1196_evict mode=3 where=before-write used=3133728 slot=16392 cap=3145728 target=2831155 after=0 removed=1
+=== RUN   TestMA1196BoundedPrefetch/pingora/3145728/prefix/4
+    ma1196_test.go:143: family=pingora cap=3145728 scan=prefix phase=peer-warm signed=24 gets=22 get_bytes=557056 disk_hits=0 disk_writes=34 evictions=0 actual=593920 variant=4 ahead_put=16 demand_put=18 seed_put=0 offered_skipped=0
+ma1196_budget mode=4 first=0 last=199 slots=154 spare=2535416
+    ma1196_test.go:145: family=pingora cap=3145728 scan=prefix phase=active-scan signed=1 gets=1 get_bytes=3272023 disk_hits=0 disk_writes=154 evictions=0 actual=3121152 variant=4 ahead_put=154 demand_put=0 seed_put=0 offered_skipped=753664
+    ma1196_test.go:163: family=pingora cap=3145728 scan=prefix phase=return signed=24 gets=0 get_bytes=0 disk_hits=27 disk_writes=0 evictions=0 actual=3121152 variant=4 ahead_put=0 demand_put=0 seed_put=0 offered_skipped=245760
+    ma1196_test.go:165: family=pingora cap=3145728 scan=prefix phase=repeat-return signed=24 gets=0 get_bytes=0 disk_hits=27 disk_writes=0 evictions=0 actual=3121152 variant=4 ahead_put=0 demand_put=0 seed_put=0 offered_skipped=245760
+ma1196_evict mode=4 where=after-write used=3137544 slot=16392 cap=3145728 target=2831155 after=2543624 removed=1
+ma1196_evict mode=4 where=before-write used=3133736 slot=16392 cap=3145728 target=2831155 after=0 removed=1
+=== RUN   TestMA1196BoundedPrefetch/pingora/3145728/tail/0
+    ma1196_test.go:143: family=pingora cap=3145728 scan=tail phase=peer-warm signed=24 gets=22 get_bytes=557056 disk_hits=0 disk_writes=34 evictions=0 actual=593920 variant=0 ahead_put=16 demand_put=18 seed_put=0 offered_skipped=0
+ma1196_evict mode=0 where=after-write used=3134680 slot=16392 cap=3145728 target=2831155 after=2540760 removed=1
+    ma1196_test.go:145: family=pingora cap=3145728 scan=tail phase=active-scan signed=1 gets=1 get_bytes=3272023 disk_hits=0 disk_writes=191 evictions=1 actual=3133440 variant=0 ahead_put=200 demand_put=0 seed_put=0 offered_skipped=0
+    ma1196_test.go:163: family=pingora cap=3145728 scan=tail phase=return signed=24 gets=6 get_bytes=142679 disk_hits=21 disk_writes=0 evictions=0 actual=3133440 variant=0 ahead_put=6 demand_put=3 seed_put=0 offered_skipped=0
+    ma1196_test.go:165: family=pingora cap=3145728 scan=tail phase=repeat-return signed=24 gets=6 get_bytes=142679 disk_hits=21 disk_writes=0 evictions=0 actual=3133440 variant=0 ahead_put=6 demand_put=3 seed_put=0 offered_skipped=0
+ma1196_evict mode=0 where=before-write used=3133440 slot=16392 cap=3145728 target=2831155 after=0 removed=1
+=== RUN   TestMA1196BoundedPrefetch/pingora/3145728/tail/3
+    ma1196_test.go:143: family=pingora cap=3145728 scan=tail phase=peer-warm signed=24 gets=22 get_bytes=557056 disk_hits=0 disk_writes=34 evictions=0 actual=593920 variant=3 ahead_put=16 demand_put=18 seed_put=0 offered_skipped=0
+ma1196_budget mode=3 first=0 last=199 slots=155 spare=2551808
+ma1196_evict mode=3 where=after-write used=3134680 slot=16392 cap=3145728 target=2831155 after=2540760 removed=1
+    ma1196_test.go:145: family=pingora cap=3145728 scan=tail phase=active-scan signed=1 gets=1 get_bytes=3272023 disk_hits=0 disk_writes=155 evictions=1 actual=2543616 variant=3 ahead_put=155 demand_put=0 seed_put=0 offered_skipped=737280
+    ma1196_test.go:163: family=pingora cap=3145728 scan=tail phase=return signed=24 gets=0 get_bytes=0 disk_hits=30 disk_writes=0 evictions=0 actual=2543616 variant=3 ahead_put=0 demand_put=0 seed_put=0 offered_skipped=0
+    ma1196_test.go:165: family=pingora cap=3145728 scan=tail phase=repeat-return signed=24 gets=0 get_bytes=0 disk_hits=30 disk_writes=0 evictions=0 actual=2543616 variant=3 ahead_put=0 demand_put=0 seed_put=0 offered_skipped=0
+ma1196_evict mode=3 where=before-write used=3133728 slot=16392 cap=3145728 target=2831155 after=0 removed=1
+=== RUN   TestMA1196BoundedPrefetch/pingora/3145728/tail/4
+    ma1196_test.go:143: family=pingora cap=3145728 scan=tail phase=peer-warm signed=24 gets=22 get_bytes=557056 disk_hits=0 disk_writes=34 evictions=0 actual=593920 variant=4 ahead_put=16 demand_put=18 seed_put=0 offered_skipped=0
+ma1196_budget mode=4 first=0 last=199 slots=154 spare=2535416
+    ma1196_test.go:145: family=pingora cap=3145728 scan=tail phase=active-scan signed=1 gets=1 get_bytes=3272023 disk_hits=0 disk_writes=154 evictions=0 actual=3121152 variant=4 ahead_put=154 demand_put=0 seed_put=0 offered_skipped=753664
+    ma1196_test.go:163: family=pingora cap=3145728 scan=tail phase=return signed=24 gets=0 get_bytes=0 disk_hits=30 disk_writes=0 evictions=0 actual=3121152 variant=4 ahead_put=0 demand_put=0 seed_put=0 offered_skipped=311296
+    ma1196_test.go:165: family=pingora cap=3145728 scan=tail phase=repeat-return signed=24 gets=0 get_bytes=0 disk_hits=30 disk_writes=0 evictions=0 actual=3121152 variant=4 ahead_put=0 demand_put=0 seed_put=0 offered_skipped=311296
+ma1196_evict mode=4 where=after-write used=3137544 slot=16392 cap=3145728 target=2831155 after=2543624 removed=1
+ma1196_evict mode=4 where=before-write used=3133736 slot=16392 cap=3145728 target=2831155 after=0 removed=1
+=== RUN   TestMA1196BoundedPrefetch/curl/2097152/peer/0
+    ma1196_test.go:143: family=curl cap=2097152 scan=peer phase=peer-warm signed=24 gets=17 get_bytes=524288 disk_hits=0 disk_writes=32 evictions=0 actual=544768 variant=0 ahead_put=11 demand_put=21 seed_put=0 offered_skipped=0
+ma1196_evict mode=0 where=after-write used=2085616 slot=16392 cap=2097152 target=1887436 after=1540848 removed=1
+    ma1196_test.go:145: family=curl cap=2097152 scan=peer phase=active-scan signed=1 gets=2 get_bytes=4254628 disk_hits=0 disk_writes=127 evictions=1 actual=2084864 variant=0 ahead_put=260 demand_put=0 seed_put=0 offered_skipped=0
+ma1196_evict mode=0 where=before-write used=2084864 slot=16392 cap=2097152 target=1887436 after=0 removed=1
+    ma1196_test.go:163: family=curl cap=2097152 scan=peer phase=return signed=24 gets=17 get_bytes=524288 disk_hits=0 disk_writes=32 evictions=1 actual=544768 variant=0 ahead_put=11 demand_put=21 seed_put=0 offered_skipped=0
+    ma1196_test.go:165: family=curl cap=2097152 scan=peer phase=repeat-return signed=24 gets=0 get_bytes=0 disk_hits=32 disk_writes=0 evictions=0 actual=544768 variant=0 ahead_put=0 demand_put=0 seed_put=0 offered_skipped=0
+ma1196_evict mode=0 where=after-write used=2085616 slot=16392 cap=2097152 target=1887436 after=1540848 removed=1
+ma1196_evict mode=0 where=before-write used=2081784 slot=16392 cap=2097152 target=1887436 after=0 removed=1
+=== RUN   TestMA1196BoundedPrefetch/curl/2097152/peer/3
+    ma1196_test.go:143: family=curl cap=2097152 scan=peer phase=peer-warm signed=24 gets=17 get_bytes=524288 disk_hits=0 disk_writes=32 evictions=0 actual=544768 variant=3 ahead_put=11 demand_put=21 seed_put=0 offered_skipped=0
+ma1196_budget mode=3 first=0 last=257 slots=94 spare=1552384
+ma1196_evict mode=3 where=after-write used=2085616 slot=16392 cap=2097152 target=1887436 after=1540848 removed=1
+    ma1196_test.go:145: family=curl cap=2097152 scan=peer phase=active-scan signed=1 gets=2 get_bytes=4254628 disk_hits=0 disk_writes=96 evictions=1 actual=1576960 variant=3 ahead_put=96 demand_put=0 seed_put=0 offered_skipped=2686976
+ma1196_evict mode=3 where=after-write used=2085112 slot=16392 cap=2097152 target=1887436 after=508152 removed=1
+    ma1196_test.go:163: family=curl cap=2097152 scan=peer phase=return signed=24 gets=17 get_bytes=524288 disk_hits=0 disk_writes=32 evictions=1 actual=544768 variant=3 ahead_put=11 demand_put=21 seed_put=0 offered_skipped=0
+    ma1196_test.go:165: family=curl cap=2097152 scan=peer phase=repeat-return signed=24 gets=0 get_bytes=0 disk_hits=32 disk_writes=0 evictions=0 actual=544768 variant=3 ahead_put=0 demand_put=0 seed_put=0 offered_skipped=0
+ma1196_evict mode=3 where=after-write used=2085616 slot=16392 cap=2097152 target=1887436 after=1540848 removed=1
+ma1196_evict mode=3 where=before-write used=2081784 slot=16392 cap=2097152 target=1887436 after=0 removed=1
+=== RUN   TestMA1196BoundedPrefetch/curl/2097152/peer/4
+    ma1196_test.go:143: family=curl cap=2097152 scan=peer phase=peer-warm signed=24 gets=17 get_bytes=524288 disk_hits=0 disk_writes=32 evictions=0 actual=544768 variant=4 ahead_put=11 demand_put=21 seed_put=0 offered_skipped=0
+ma1196_budget mode=4 first=0 last=257 slots=93 spare=1535992
+    ma1196_test.go:145: family=curl cap=2097152 scan=peer phase=active-scan signed=1 gets=2 get_bytes=4254628 disk_hits=0 disk_writes=93 evictions=0 actual=2076672 variant=4 ahead_put=93 demand_put=0 seed_put=0 offered_skipped=2752512
+    ma1196_test.go:163: family=curl cap=2097152 scan=peer phase=return signed=24 gets=0 get_bytes=0 disk_hits=32 disk_writes=0 evictions=0 actual=2076672 variant=4 ahead_put=0 demand_put=0 seed_put=0 offered_skipped=262144
+    ma1196_test.go:165: family=curl cap=2097152 scan=peer phase=repeat-return signed=24 gets=0 get_bytes=0 disk_hits=32 disk_writes=0 evictions=0 actual=2076672 variant=4 ahead_put=0 demand_put=0 seed_put=0 offered_skipped=262144
+ma1196_evict mode=4 where=after-write used=2093064 slot=16392 cap=2097152 target=1887436 after=1548296 removed=1
+ma1196_evict mode=4 where=before-write used=2089232 slot=16392 cap=2097152 target=1887436 after=0 removed=1
+=== RUN   TestMA1196BoundedPrefetch/curl/2097152/prefix/0
+    ma1196_test.go:143: family=curl cap=2097152 scan=prefix phase=peer-warm signed=24 gets=17 get_bytes=524288 disk_hits=0 disk_writes=32 evictions=0 actual=544768 variant=0 ahead_put=11 demand_put=21 seed_put=0 offered_skipped=0
+ma1196_evict mode=0 where=after-write used=2085616 slot=16392 cap=2097152 target=1887436 after=1540848 removed=1
+    ma1196_test.go:145: family=curl cap=2097152 scan=prefix phase=active-scan signed=1 gets=2 get_bytes=4254628 disk_hits=0 disk_writes=127 evictions=1 actual=2084864 variant=0 ahead_put=260 demand_put=0 seed_put=0 offered_skipped=0
+    ma1196_test.go:163: family=curl cap=2097152 scan=prefix phase=return signed=24 gets=0 get_bytes=0 disk_hits=27 disk_writes=0 evictions=0 actual=2084864 variant=0 ahead_put=0 demand_put=0 seed_put=0 offered_skipped=0
+    ma1196_test.go:165: family=curl cap=2097152 scan=prefix phase=repeat-return signed=24 gets=0 get_bytes=0 disk_hits=27 disk_writes=0 evictions=0 actual=2084864 variant=0 ahead_put=0 demand_put=0 seed_put=0 offered_skipped=0
+ma1196_evict mode=0 where=before-write used=2084864 slot=16392 cap=2097152 target=1887436 after=0 removed=1
+=== RUN   TestMA1196BoundedPrefetch/curl/2097152/prefix/3
+    ma1196_test.go:143: family=curl cap=2097152 scan=prefix phase=peer-warm signed=24 gets=17 get_bytes=524288 disk_hits=0 disk_writes=32 evictions=0 actual=544768 variant=3 ahead_put=11 demand_put=21 seed_put=0 offered_skipped=0
+ma1196_budget mode=3 first=0 last=257 slots=94 spare=1552384
+ma1196_evict mode=3 where=after-write used=2085616 slot=16392 cap=2097152 target=1887436 after=1540848 removed=1
+    ma1196_test.go:145: family=curl cap=2097152 scan=prefix phase=active-scan signed=1 gets=2 get_bytes=4254628 disk_hits=0 disk_writes=96 evictions=1 actual=1576960 variant=3 ahead_put=96 demand_put=0 seed_put=0 offered_skipped=2686976
+    ma1196_test.go:163: family=curl cap=2097152 scan=prefix phase=return signed=24 gets=0 get_bytes=0 disk_hits=27 disk_writes=0 evictions=0 actual=1576960 variant=3 ahead_put=0 demand_put=0 seed_put=0 offered_skipped=0
+    ma1196_test.go:165: family=curl cap=2097152 scan=prefix phase=repeat-return signed=24 gets=0 get_bytes=0 disk_hits=27 disk_writes=0 evictions=0 actual=1576960 variant=3 ahead_put=0 demand_put=0 seed_put=0 offered_skipped=0
+ma1196_evict mode=3 where=before-write used=2085112 slot=16392 cap=2097152 target=1887436 after=0 removed=1
+=== RUN   TestMA1196BoundedPrefetch/curl/2097152/prefix/4
+    ma1196_test.go:143: family=curl cap=2097152 scan=prefix phase=peer-warm signed=24 gets=17 get_bytes=524288 disk_hits=0 disk_writes=32 evictions=0 actual=544768 variant=4 ahead_put=11 demand_put=21 seed_put=0 offered_skipped=0
+ma1196_budget mode=4 first=0 last=257 slots=93 spare=1535992
+    ma1196_test.go:145: family=curl cap=2097152 scan=prefix phase=active-scan signed=1 gets=2 get_bytes=4254628 disk_hits=0 disk_writes=93 evictions=0 actual=2076672 variant=4 ahead_put=93 demand_put=0 seed_put=0 offered_skipped=2752512
+    ma1196_test.go:163: family=curl cap=2097152 scan=prefix phase=return signed=24 gets=0 get_bytes=0 disk_hits=27 disk_writes=0 evictions=0 actual=2076672 variant=4 ahead_put=0 demand_put=0 seed_put=0 offered_skipped=245760
+    ma1196_test.go:165: family=curl cap=2097152 scan=prefix phase=repeat-return signed=24 gets=0 get_bytes=0 disk_hits=27 disk_writes=0 evictions=0 actual=2076672 variant=4 ahead_put=0 demand_put=0 seed_put=0 offered_skipped=245760
+ma1196_evict mode=4 where=after-write used=2093064 slot=16392 cap=2097152 target=1887436 after=1548296 removed=1
+ma1196_evict mode=4 where=before-write used=2089232 slot=16392 cap=2097152 target=1887436 after=0 removed=1
+=== RUN   TestMA1196BoundedPrefetch/curl/2097152/tail/0
+    ma1196_test.go:143: family=curl cap=2097152 scan=tail phase=peer-warm signed=24 gets=17 get_bytes=524288 disk_hits=0 disk_writes=32 evictions=0 actual=544768 variant=0 ahead_put=11 demand_put=21 seed_put=0 offered_skipped=0
+ma1196_evict mode=0 where=after-write used=2085616 slot=16392 cap=2097152 target=1887436 after=1540848 removed=1
+    ma1196_test.go:145: family=curl cap=2097152 scan=tail phase=active-scan signed=1 gets=2 get_bytes=4254628 disk_hits=0 disk_writes=127 evictions=1 actual=2084864 variant=0 ahead_put=260 demand_put=0 seed_put=0 offered_skipped=0
+    ma1196_test.go:163: family=curl cap=2097152 scan=tail phase=return signed=24 gets=18 get_bytes=486308 disk_hits=0 disk_writes=0 evictions=0 actual=2084864 variant=0 ahead_put=15 demand_put=15 seed_put=0 offered_skipped=0
+    ma1196_test.go:165: family=curl cap=2097152 scan=tail phase=repeat-return signed=24 gets=18 get_bytes=486308 disk_hits=0 disk_writes=0 evictions=0 actual=2084864 variant=0 ahead_put=15 demand_put=15 seed_put=0 offered_skipped=0
+ma1196_evict mode=0 where=before-write used=2084864 slot=16392 cap=2097152 target=1887436 after=0 removed=1
+=== RUN   TestMA1196BoundedPrefetch/curl/2097152/tail/3
+    ma1196_test.go:143: family=curl cap=2097152 scan=tail phase=peer-warm signed=24 gets=17 get_bytes=524288 disk_hits=0 disk_writes=32 evictions=0 actual=544768 variant=3 ahead_put=11 demand_put=21 seed_put=0 offered_skipped=0
+ma1196_budget mode=3 first=0 last=257 slots=94 spare=1552384
+ma1196_evict mode=3 where=after-write used=2085616 slot=16392 cap=2097152 target=1887436 after=1540848 removed=1
+    ma1196_test.go:145: family=curl cap=2097152 scan=tail phase=active-scan signed=1 gets=2 get_bytes=4254628 disk_hits=0 disk_writes=96 evictions=1 actual=1576960 variant=3 ahead_put=96 demand_put=0 seed_put=0 offered_skipped=2686976
+    ma1196_test.go:163: family=curl cap=2097152 scan=tail phase=return signed=24 gets=0 get_bytes=0 disk_hits=30 disk_writes=0 evictions=0 actual=1576960 variant=3 ahead_put=0 demand_put=0 seed_put=0 offered_skipped=0
+    ma1196_test.go:165: family=curl cap=2097152 scan=tail phase=repeat-return signed=24 gets=0 get_bytes=0 disk_hits=30 disk_writes=0 evictions=0 actual=1576960 variant=3 ahead_put=0 demand_put=0 seed_put=0 offered_skipped=0
+ma1196_evict mode=3 where=before-write used=2085112 slot=16392 cap=2097152 target=1887436 after=0 removed=1
+=== RUN   TestMA1196BoundedPrefetch/curl/2097152/tail/4
+    ma1196_test.go:143: family=curl cap=2097152 scan=tail phase=peer-warm signed=24 gets=17 get_bytes=524288 disk_hits=0 disk_writes=32 evictions=0 actual=544768 variant=4 ahead_put=11 demand_put=21 seed_put=0 offered_skipped=0
+ma1196_budget mode=4 first=0 last=257 slots=93 spare=1535992
+    ma1196_test.go:145: family=curl cap=2097152 scan=tail phase=active-scan signed=1 gets=2 get_bytes=4254628 disk_hits=0 disk_writes=93 evictions=0 actual=2076672 variant=4 ahead_put=93 demand_put=0 seed_put=0 offered_skipped=2752512
+    ma1196_test.go:163: family=curl cap=2097152 scan=tail phase=return signed=24 gets=2 get_bytes=27556 disk_hits=28 disk_writes=0 evictions=0 actual=2076672 variant=4 ahead_put=0 demand_put=0 seed_put=0 offered_skipped=311296
+    ma1196_test.go:165: family=curl cap=2097152 scan=tail phase=repeat-return signed=24 gets=2 get_bytes=27556 disk_hits=28 disk_writes=0 evictions=0 actual=2076672 variant=4 ahead_put=0 demand_put=0 seed_put=0 offered_skipped=311296
+ma1196_evict mode=4 where=after-write used=2093064 slot=16392 cap=2097152 target=1887436 after=1548296 removed=1
+ma1196_evict mode=4 where=before-write used=2089232 slot=16392 cap=2097152 target=1887436 after=0 removed=1
+=== RUN   TestMA1196BoundedPrefetch/curl/3145728/peer/0
+    ma1196_test.go:143: family=curl cap=3145728 scan=peer phase=peer-warm signed=24 gets=17 get_bytes=524288 disk_hits=0 disk_writes=32 evictions=0 actual=544768 variant=0 ahead_put=11 demand_put=21 seed_put=0 offered_skipped=0
+ma1196_evict mode=0 where=after-write used=3134704 slot=16392 cap=3145728 target=2831155 after=2589936 removed=1
+    ma1196_test.go:145: family=curl cap=3145728 scan=peer phase=active-scan signed=1 gets=2 get_bytes=4254628 disk_hits=0 disk_writes=191 evictions=1 actual=3133440 variant=0 ahead_put=260 demand_put=0 seed_put=0 offered_skipped=0
+ma1196_evict mode=0 where=before-write used=3133440 slot=16392 cap=3145728 target=2831155 after=0 removed=1
+    ma1196_test.go:163: family=curl cap=3145728 scan=peer phase=return signed=24 gets=17 get_bytes=524288 disk_hits=0 disk_writes=32 evictions=1 actual=544768 variant=0 ahead_put=11 demand_put=21 seed_put=0 offered_skipped=0
+    ma1196_test.go:165: family=curl cap=3145728 scan=peer phase=repeat-return signed=24 gets=0 get_bytes=0 disk_hits=32 disk_writes=0 evictions=0 actual=544768 variant=0 ahead_put=0 demand_put=0 seed_put=0 offered_skipped=0
+ma1196_evict mode=0 where=after-write used=3134704 slot=16392 cap=3145728 target=2831155 after=2589936 removed=1
+ma1196_evict mode=0 where=before-write used=3130872 slot=16392 cap=3145728 target=2831155 after=0 removed=1
+=== RUN   TestMA1196BoundedPrefetch/curl/3145728/peer/3
+    ma1196_test.go:143: family=curl cap=3145728 scan=peer phase=peer-warm signed=24 gets=17 get_bytes=524288 disk_hits=0 disk_writes=32 evictions=0 actual=544768 variant=3 ahead_put=11 demand_put=21 seed_put=0 offered_skipped=0
+ma1196_budget mode=3 first=0 last=257 slots=158 spare=2600960
+ma1196_evict mode=3 where=after-write used=3134704 slot=16392 cap=3145728 target=2831155 after=2589936 removed=1
+    ma1196_test.go:145: family=curl cap=3145728 scan=peer phase=active-scan signed=1 gets=2 get_bytes=4254628 disk_hits=0 disk_writes=160 evictions=1 actual=2625536 variant=3 ahead_put=160 demand_put=0 seed_put=0 offered_skipped=1638400
+ma1196_evict mode=3 where=after-write used=3133688 slot=16392 cap=3145728 target=2831155 after=508152 removed=1
+    ma1196_test.go:163: family=curl cap=3145728 scan=peer phase=return signed=24 gets=17 get_bytes=524288 disk_hits=0 disk_writes=32 evictions=1 actual=544768 variant=3 ahead_put=11 demand_put=21 seed_put=0 offered_skipped=0
+    ma1196_test.go:165: family=curl cap=3145728 scan=peer phase=repeat-return signed=24 gets=0 get_bytes=0 disk_hits=32 disk_writes=0 evictions=0 actual=544768 variant=3 ahead_put=0 demand_put=0 seed_put=0 offered_skipped=0
+ma1196_evict mode=3 where=after-write used=3134704 slot=16392 cap=3145728 target=2831155 after=2589936 removed=1
+ma1196_evict mode=3 where=before-write used=3130872 slot=16392 cap=3145728 target=2831155 after=0 removed=1
+=== RUN   TestMA1196BoundedPrefetch/curl/3145728/peer/4
+    ma1196_test.go:143: family=curl cap=3145728 scan=peer phase=peer-warm signed=24 gets=17 get_bytes=524288 disk_hits=0 disk_writes=32 evictions=0 actual=544768 variant=4 ahead_put=11 demand_put=21 seed_put=0 offered_skipped=0
+ma1196_budget mode=4 first=0 last=257 slots=157 spare=2584568
+    ma1196_test.go:145: family=curl cap=3145728 scan=peer phase=active-scan signed=1 gets=2 get_bytes=4254628 disk_hits=0 disk_writes=157 evictions=0 actual=3125248 variant=4 ahead_put=157 demand_put=0 seed_put=0 offered_skipped=1703936
+    ma1196_test.go:163: family=curl cap=3145728 scan=peer phase=return signed=24 gets=0 get_bytes=0 disk_hits=32 disk_writes=0 evictions=0 actual=3125248 variant=4 ahead_put=0 demand_put=0 seed_put=0 offered_skipped=262144
+    ma1196_test.go:165: family=curl cap=3145728 scan=peer phase=repeat-return signed=24 gets=0 get_bytes=0 disk_hits=32 disk_writes=0 evictions=0 actual=3125248 variant=4 ahead_put=0 demand_put=0 seed_put=0 offered_skipped=262144
+ma1196_evict mode=4 where=after-write used=3141640 slot=16392 cap=3145728 target=2831155 after=2596872 removed=1
+ma1196_evict mode=4 where=before-write used=3137808 slot=16392 cap=3145728 target=2831155 after=0 removed=1
+=== RUN   TestMA1196BoundedPrefetch/curl/3145728/prefix/0
+    ma1196_test.go:143: family=curl cap=3145728 scan=prefix phase=peer-warm signed=24 gets=17 get_bytes=524288 disk_hits=0 disk_writes=32 evictions=0 actual=544768 variant=0 ahead_put=11 demand_put=21 seed_put=0 offered_skipped=0
+ma1196_evict mode=0 where=after-write used=3134704 slot=16392 cap=3145728 target=2831155 after=2589936 removed=1
+    ma1196_test.go:145: family=curl cap=3145728 scan=prefix phase=active-scan signed=1 gets=2 get_bytes=4254628 disk_hits=0 disk_writes=191 evictions=1 actual=3133440 variant=0 ahead_put=260 demand_put=0 seed_put=0 offered_skipped=0
+    ma1196_test.go:163: family=curl cap=3145728 scan=prefix phase=return signed=24 gets=0 get_bytes=0 disk_hits=27 disk_writes=0 evictions=0 actual=3133440 variant=0 ahead_put=0 demand_put=0 seed_put=0 offered_skipped=0
+    ma1196_test.go:165: family=curl cap=3145728 scan=prefix phase=repeat-return signed=24 gets=0 get_bytes=0 disk_hits=27 disk_writes=0 evictions=0 actual=3133440 variant=0 ahead_put=0 demand_put=0 seed_put=0 offered_skipped=0
+ma1196_evict mode=0 where=before-write used=3133440 slot=16392 cap=3145728 target=2831155 after=0 removed=1
+=== RUN   TestMA1196BoundedPrefetch/curl/3145728/prefix/3
+    ma1196_test.go:143: family=curl cap=3145728 scan=prefix phase=peer-warm signed=24 gets=17 get_bytes=524288 disk_hits=0 disk_writes=32 evictions=0 actual=544768 variant=3 ahead_put=11 demand_put=21 seed_put=0 offered_skipped=0
+ma1196_budget mode=3 first=0 last=257 slots=158 spare=2600960
+ma1196_evict mode=3 where=after-write used=3134704 slot=16392 cap=3145728 target=2831155 after=2589936 removed=1
+    ma1196_test.go:145: family=curl cap=3145728 scan=prefix phase=active-scan signed=1 gets=2 get_bytes=4254628 disk_hits=0 disk_writes=160 evictions=1 actual=2625536 variant=3 ahead_put=160 demand_put=0 seed_put=0 offered_skipped=1638400
+    ma1196_test.go:163: family=curl cap=3145728 scan=prefix phase=return signed=24 gets=0 get_bytes=0 disk_hits=27 disk_writes=0 evictions=0 actual=2625536 variant=3 ahead_put=0 demand_put=0 seed_put=0 offered_skipped=0
+    ma1196_test.go:165: family=curl cap=3145728 scan=prefix phase=repeat-return signed=24 gets=0 get_bytes=0 disk_hits=27 disk_writes=0 evictions=0 actual=2625536 variant=3 ahead_put=0 demand_put=0 seed_put=0 offered_skipped=0
+ma1196_evict mode=3 where=before-write used=3133688 slot=16392 cap=3145728 target=2831155 after=0 removed=1
+=== RUN   TestMA1196BoundedPrefetch/curl/3145728/prefix/4
+    ma1196_test.go:143: family=curl cap=3145728 scan=prefix phase=peer-warm signed=24 gets=17 get_bytes=524288 disk_hits=0 disk_writes=32 evictions=0 actual=544768 variant=4 ahead_put=11 demand_put=21 seed_put=0 offered_skipped=0
+ma1196_budget mode=4 first=0 last=257 slots=157 spare=2584568
+    ma1196_test.go:145: family=curl cap=3145728 scan=prefix phase=active-scan signed=1 gets=2 get_bytes=4254628 disk_hits=0 disk_writes=157 evictions=0 actual=3125248 variant=4 ahead_put=157 demand_put=0 seed_put=0 offered_skipped=1703936
+    ma1196_test.go:163: family=curl cap=3145728 scan=prefix phase=return signed=24 gets=0 get_bytes=0 disk_hits=27 disk_writes=0 evictions=0 actual=3125248 variant=4 ahead_put=0 demand_put=0 seed_put=0 offered_skipped=245760
+    ma1196_test.go:165: family=curl cap=3145728 scan=prefix phase=repeat-return signed=24 gets=0 get_bytes=0 disk_hits=27 disk_writes=0 evictions=0 actual=3125248 variant=4 ahead_put=0 demand_put=0 seed_put=0 offered_skipped=245760
+ma1196_evict mode=4 where=after-write used=3141640 slot=16392 cap=3145728 target=2831155 after=2596872 removed=1
+ma1196_evict mode=4 where=before-write used=3137808 slot=16392 cap=3145728 target=2831155 after=0 removed=1
+=== RUN   TestMA1196BoundedPrefetch/curl/3145728/tail/0
+    ma1196_test.go:143: family=curl cap=3145728 scan=tail phase=peer-warm signed=24 gets=17 get_bytes=524288 disk_hits=0 disk_writes=32 evictions=0 actual=544768 variant=0 ahead_put=11 demand_put=21 seed_put=0 offered_skipped=0
+ma1196_evict mode=0 where=after-write used=3134704 slot=16392 cap=3145728 target=2831155 after=2589936 removed=1
+    ma1196_test.go:145: family=curl cap=3145728 scan=tail phase=active-scan signed=1 gets=2 get_bytes=4254628 disk_hits=0 disk_writes=191 evictions=1 actual=3133440 variant=0 ahead_put=260 demand_put=0 seed_put=0 offered_skipped=0
+    ma1196_test.go:163: family=curl cap=3145728 scan=tail phase=return signed=24 gets=18 get_bytes=486308 disk_hits=0 disk_writes=0 evictions=0 actual=3133440 variant=0 ahead_put=15 demand_put=15 seed_put=0 offered_skipped=0
+    ma1196_test.go:165: family=curl cap=3145728 scan=tail phase=repeat-return signed=24 gets=18 get_bytes=486308 disk_hits=0 disk_writes=0 evictions=0 actual=3133440 variant=0 ahead_put=15 demand_put=15 seed_put=0 offered_skipped=0
+ma1196_evict mode=0 where=before-write used=3133440 slot=16392 cap=3145728 target=2831155 after=0 removed=1
+=== RUN   TestMA1196BoundedPrefetch/curl/3145728/tail/3
+    ma1196_test.go:143: family=curl cap=3145728 scan=tail phase=peer-warm signed=24 gets=17 get_bytes=524288 disk_hits=0 disk_writes=32 evictions=0 actual=544768 variant=3 ahead_put=11 demand_put=21 seed_put=0 offered_skipped=0
+ma1196_budget mode=3 first=0 last=257 slots=158 spare=2600960
+ma1196_evict mode=3 where=after-write used=3134704 slot=16392 cap=3145728 target=2831155 after=2589936 removed=1
+    ma1196_test.go:145: family=curl cap=3145728 scan=tail phase=active-scan signed=1 gets=2 get_bytes=4254628 disk_hits=0 disk_writes=160 evictions=1 actual=2625536 variant=3 ahead_put=160 demand_put=0 seed_put=0 offered_skipped=1638400
+    ma1196_test.go:163: family=curl cap=3145728 scan=tail phase=return signed=24 gets=0 get_bytes=0 disk_hits=30 disk_writes=0 evictions=0 actual=2625536 variant=3 ahead_put=0 demand_put=0 seed_put=0 offered_skipped=0
+    ma1196_test.go:165: family=curl cap=3145728 scan=tail phase=repeat-return signed=24 gets=0 get_bytes=0 disk_hits=30 disk_writes=0 evictions=0 actual=2625536 variant=3 ahead_put=0 demand_put=0 seed_put=0 offered_skipped=0
+ma1196_evict mode=3 where=before-write used=3133688 slot=16392 cap=3145728 target=2831155 after=0 removed=1
+=== RUN   TestMA1196BoundedPrefetch/curl/3145728/tail/4
+    ma1196_test.go:143: family=curl cap=3145728 scan=tail phase=peer-warm signed=24 gets=17 get_bytes=524288 disk_hits=0 disk_writes=32 evictions=0 actual=544768 variant=4 ahead_put=11 demand_put=21 seed_put=0 offered_skipped=0
+ma1196_budget mode=4 first=0 last=257 slots=157 spare=2584568
+    ma1196_test.go:145: family=curl cap=3145728 scan=tail phase=active-scan signed=1 gets=2 get_bytes=4254628 disk_hits=0 disk_writes=157 evictions=0 actual=3125248 variant=4 ahead_put=157 demand_put=0 seed_put=0 offered_skipped=1703936
+    ma1196_test.go:163: family=curl cap=3145728 scan=tail phase=return signed=24 gets=2 get_bytes=27556 disk_hits=28 disk_writes=0 evictions=0 actual=3125248 variant=4 ahead_put=0 demand_put=0 seed_put=0 offered_skipped=311296
+    ma1196_test.go:165: family=curl cap=3145728 scan=tail phase=repeat-return signed=24 gets=2 get_bytes=27556 disk_hits=28 disk_writes=0 evictions=0 actual=3125248 variant=4 ahead_put=0 demand_put=0 seed_put=0 offered_skipped=311296
+ma1196_evict mode=4 where=after-write used=3141640 slot=16392 cap=3145728 target=2831155 after=2596872 removed=1
+ma1196_evict mode=4 where=before-write used=3137808 slot=16392 cap=3145728 target=2831155 after=0 removed=1
+--- PASS: TestMA1196BoundedPrefetch (9.84s)
+    --- PASS: TestMA1196BoundedPrefetch/pingora/2097152/peer/0 (0.25s)
+    --- PASS: TestMA1196BoundedPrefetch/pingora/2097152/peer/3 (0.22s)
+    --- PASS: TestMA1196BoundedPrefetch/pingora/2097152/peer/4 (0.20s)
+    --- PASS: TestMA1196BoundedPrefetch/pingora/2097152/prefix/0 (0.19s)
+    --- PASS: TestMA1196BoundedPrefetch/pingora/2097152/prefix/3 (0.76s)
+    --- PASS: TestMA1196BoundedPrefetch/pingora/2097152/prefix/4 (0.24s)
+    --- PASS: TestMA1196BoundedPrefetch/pingora/2097152/tail/0 (0.22s)
+    --- PASS: TestMA1196BoundedPrefetch/pingora/2097152/tail/3 (0.20s)
+    --- PASS: TestMA1196BoundedPrefetch/pingora/2097152/tail/4 (0.20s)
+    --- PASS: TestMA1196BoundedPrefetch/pingora/3145728/peer/0 (0.21s)
+    --- PASS: TestMA1196BoundedPrefetch/pingora/3145728/peer/3 (0.20s)
+    --- PASS: TestMA1196BoundedPrefetch/pingora/3145728/peer/4 (0.22s)
+    --- PASS: TestMA1196BoundedPrefetch/pingora/3145728/prefix/0 (0.20s)
+    --- PASS: TestMA1196BoundedPrefetch/pingora/3145728/prefix/3 (0.71s)
+    --- PASS: TestMA1196BoundedPrefetch/pingora/3145728/prefix/4 (0.25s)
+    --- PASS: TestMA1196BoundedPrefetch/pingora/3145728/tail/0 (0.22s)
+    --- PASS: TestMA1196BoundedPrefetch/pingora/3145728/tail/3 (0.21s)
+    --- PASS: TestMA1196BoundedPrefetch/pingora/3145728/tail/4 (0.20s)
+    --- PASS: TestMA1196BoundedPrefetch/curl/2097152/peer/0 (0.23s)
+    --- PASS: TestMA1196BoundedPrefetch/curl/2097152/peer/3 (0.23s)
+    --- PASS: TestMA1196BoundedPrefetch/curl/2097152/peer/4 (0.24s)
+    --- PASS: TestMA1196BoundedPrefetch/curl/2097152/prefix/0 (0.21s)
+    --- PASS: TestMA1196BoundedPrefetch/curl/2097152/prefix/3 (0.56s)
+    --- PASS: TestMA1196BoundedPrefetch/curl/2097152/prefix/4 (0.25s)
+    --- PASS: TestMA1196BoundedPrefetch/curl/2097152/tail/0 (0.25s)
+    --- PASS: TestMA1196BoundedPrefetch/curl/2097152/tail/3 (0.22s)
+    --- PASS: TestMA1196BoundedPrefetch/curl/2097152/tail/4 (0.23s)
+    --- PASS: TestMA1196BoundedPrefetch/curl/3145728/peer/0 (0.24s)
+    --- PASS: TestMA1196BoundedPrefetch/curl/3145728/peer/3 (0.22s)
+    --- PASS: TestMA1196BoundedPrefetch/curl/3145728/peer/4 (0.22s)
+    --- PASS: TestMA1196BoundedPrefetch/curl/3145728/prefix/0 (0.72s)
+    --- PASS: TestMA1196BoundedPrefetch/curl/3145728/prefix/3 (0.25s)
+    --- PASS: TestMA1196BoundedPrefetch/curl/3145728/prefix/4 (0.23s)
+    --- PASS: TestMA1196BoundedPrefetch/curl/3145728/tail/0 (0.22s)
+    --- PASS: TestMA1196BoundedPrefetch/curl/3145728/tail/3 (0.22s)
+    --- PASS: TestMA1196BoundedPrefetch/curl/3145728/tail/4 (0.22s)
+PASS
+ok  	zeros3	9.850s
