@@ -1,0 +1,90 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -27370,6 +27370,23 @@
+ // cutoff (when non-nil) additionally protects every row with
+ // archivedAt >= cutoff. A row is selected only if no protection applies.
+ func selectPruneVersions(entries []*historyVersionEntry, keepLast *int, cutoff *time.Time) []*historyVersionEntry {
++	ordered := historyPrunePrefix(entries, keepLast)
++	if cutoff == nil {
++		return append([]*historyVersionEntry(nil), ordered...)
++	}
++	var selected []*historyVersionEntry
++	for _, e := range ordered {
++		if e.archivedAt.Before(*cutoff) {
++			selected = append(selected, e)
++		}
++	}
++	return selected
++}
++
++// historyPrunePrefix may borrow the immutable history snapshot. The
++// order is the original ascending journal sequence order, falling back to
++// the prior sort for views with tied or unordered sequences.
++func historyPrunePrefix(entries []*historyVersionEntry, keepLast *int) []*historyVersionEntry {
+ 	eligible := len(entries)
+ 	if keepLast != nil {
+ 		eligible = max(0, eligible-*keepLast)
+@@ -27385,16 +27402,7 @@
+ 			break
+ 		}
+ 	}
+-	if cutoff == nil {
+-		return append([]*historyVersionEntry(nil), sorted[:eligible]...)
+-	}
+-	var out []*historyVersionEntry
+-	for _, e := range sorted[:eligible] {
+-		if cutoff == nil || e.archivedAt.Before(*cutoff) {
+-			out = append(out, e)
+-		}
+-	}
+-	return out
++	return sorted[:eligible]
+ }
+ 
+ // PlanHistoryPrune computes the exact set of history rows opt retires. It
+@@ -27427,10 +27435,16 @@
+ 	}
+ 
+ 	base := res
+-	consume := func(key string, entries []*historyVersionEntry) {
++	consume := func(key string, keyBytes []byte, entries []*historyVersionEntry) {
+ 		res.KeysMatched++
+ 		res.HistoricalExamined += len(entries)
+-		for _, e := range selectPruneVersions(entries, opt.KeepLast, cutoff) {
++		for _, e := range historyPrunePrefix(entries, opt.KeepLast) {
++			if cutoff != nil && !e.archivedAt.Before(*cutoff) {
++				continue
++			}
++			if key == "" {
++				key = string(keyBytes)
++			}
+ 			res.Versions = append(res.Versions, historyPruneVersion{
+ 				Bucket: opt.Bucket, Key: key, VersionID: e.versionID, Size: e.size,
+ 				ArchivedAt: e.archivedAt.UTC(), Reason: e.reason, seq: e.seq, manSHA: e.manifestSHA256,
+@@ -27446,7 +27460,7 @@
+ 			return base, err
+ 		}
+ 		if len(l) > 0 {
+-			consume(opt.Key, l)
++			consume(opt.Key, nil, l)
+ 		}
+ 	} else {
+ 		lo := nsKey(opt.Bucket, opt.Prefix)
+@@ -27480,7 +27494,7 @@
+ 			if err != nil {
+ 				return base, s.nsFailed(err)
+ 			}
+-			consume(string(view.key[len(opt.Bucket)+1:]), l)
++			consume("", view.key[len(opt.Bucket)+1:], l)
+ 		}
+ 		if view.err != nil {
+ 			return base, s.nsFailed(view.err)
+@@ -103685,7 +103699,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "b7d3af4b86452876918338d1348dc58871258cb055752cfd7ef5a2b3b6ad8f42"
++const rgProducerSource = "af7db093eab58ce77946782d0bb00e8680aa9f727cef669b6978cdaf4f0a33fe"
+ 
+ // END rgProducerSource
+ 
