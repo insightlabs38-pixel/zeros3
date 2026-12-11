@@ -1,0 +1,34 @@
+=== RUN   TestMA1639ChecksummedMultipart
+=== RUN   TestMA1639ChecksummedMultipart/X-Amz-Checksum-Crc32c
+    ma1639_test.go:76: MA1639 exact checksum=X-Amz-Checksum-Crc32c signed=3 refs=182 digest=ed04903dc8c17587617c7a979f4f0658384918ec0c9a872074e0783d789e3185
+=== RUN   TestMA1639ChecksummedMultipart/X-Amz-Checksum-Sha256
+    ma1639_test.go:76: MA1639 exact checksum=X-Amz-Checksum-Sha256 signed=3 refs=182 digest=ed04903dc8c17587617c7a979f4f0658384918ec0c9a872074e0783d789e3185
+=== RUN   TestMA1639ChecksummedMultipart/none
+    ma1639_test.go:76: MA1639 exact checksum=none signed=3 refs=182 digest=ed04903dc8c17587617c7a979f4f0658384918ec0c9a872074e0783d789e3185
+--- PASS: TestMA1639ChecksummedMultipart (1.27s)
+    --- PASS: TestMA1639ChecksummedMultipart/X-Amz-Checksum-Crc32c (0.31s)
+    --- PASS: TestMA1639ChecksummedMultipart/X-Amz-Checksum-Sha256 (0.32s)
+    --- PASS: TestMA1639ChecksummedMultipart/none (0.31s)
+=== RUN   TestDF78AssemblyCanonical
+=== RUN   TestDF78AssemblyCanonical/workers
+=== RUN   TestDF78AssemblyCanonical/inline
+=== RUN   TestDF78AssemblyCanonical/noprefix
+--- PASS: TestDF78AssemblyCanonical (48.76s)
+    --- PASS: TestDF78AssemblyCanonical/workers (16.28s)
+    --- PASS: TestDF78AssemblyCanonical/inline (16.63s)
+    --- PASS: TestDF78AssemblyCanonical/noprefix (15.84s)
+=== RUN   TestDF78Prefix
+=== RUN   TestDF78Prefix/seams-only
+    zeros3_df78_test.go:249: prefix completion read 4 of 239 chunks
+=== RUN   TestDF78Prefix/replaced
+=== RUN   TestDF78Prefix/subset
+=== RUN   TestDF78Prefix/abort-and-close
+--- PASS: TestDF78Prefix (4.23s)
+    --- PASS: TestDF78Prefix/seams-only (0.68s)
+    --- PASS: TestDF78Prefix/replaced (1.01s)
+    --- PASS: TestDF78Prefix/subset (1.15s)
+    --- PASS: TestDF78Prefix/abort-and-close (1.20s)
+=== RUN   TestDF78ReopenPagedParts
+--- PASS: TestDF78ReopenPagedParts (0.91s)
+PASS
+ok  	zeros3	56.190s

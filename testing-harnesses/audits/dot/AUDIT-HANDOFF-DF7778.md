@@ -9,6 +9,7 @@ that engine. Do not apply prior-version source seals on this one.
 |---|---|
 | [MA1634: encode-once manifest spill](MA1634/RESULT.md) | Standalone patch; keeps DF75 writer/barrier order. |
 | [MA1637: DF78 multipart read workspace](MA1637/RESULT.md) | Private buffers in assembly and prefix reads; does not change the small segment path. |
+| [MA1639: omit unused prefix wait](MA1639/RESULT.md) | Full additional checksum still covers the entire body; SHA/no-extra reuse unchanged. |
 | [MA1633: grouped multipart digest text](MA1633/RESULT.md) | Hold; fewer allocations did not materially lower total memory or time. |
 
 DF78 routes non-segment multipart completion through seam-aware

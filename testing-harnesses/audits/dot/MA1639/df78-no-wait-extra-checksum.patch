@@ -1,0 +1,43 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -34656,6 +34656,12 @@
+ // it, and returns the digest state after the longest leading run of parts that
+ // the prefix covers exactly (k parts; 0 and nil when none). release ends the hold.
+ func (s *Store) holdPrefix(bucket, key, uploadID string, parts []*multipartPart) (k int, state []byte, release func()) {
++	return s.holdPrefixMode(bucket, key, uploadID, parts, true)
++}
++
++// With wait false, pause extension at a part boundary but do not join the
++// current part. The caller will compute the whole body and uses no SHA state.
++func (s *Store) holdPrefixMode(bucket, key, uploadID string, parts []*multipartPart, wait bool) (k int, state []byte, release func()) {
+ 	s.mu.Lock()
+ 	up, err := s.lookupUploadLocked(bucket, key, uploadID)
+ 	if err != nil || up.prefix == nil {
+@@ -34672,6 +34678,9 @@
+ 		pf.holds--
+ 		s.mu.Unlock()
+ 	}
++	if !wait {
++		return 0, nil, release
++	}
+ 	if running {
+ 		<-done
+ 	}
+@@ -34999,7 +35008,7 @@
+ 		}
+ 		opt := ingestOptions{size: total}
+ 		if !s.segFor(opt) && !ingestAblate.noAssemble {
+-			pre, state, release := s.holdPrefix(bucket, key, uploadID, parts)
++			pre, state, release := s.holdPrefixMode(bucket, key, uploadID, parts, ck == nil)
+ 			ing, err = s.assembleMultipart(parts, total, ck, pre, state)
+ 			release()
+ 		} else {
+@@ -105844,7 +105853,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "947614292d7a587ba8b3a5a7b0689846bab29ccda1dd71d2b88c76e56678d151"
++const rgProducerSource = "6d4ff605dde4de5843b334f5a7bab8acb695b7c861fa3df75f926b401ba246c2"
+ 
+ // END rgProducerSource
+ 
