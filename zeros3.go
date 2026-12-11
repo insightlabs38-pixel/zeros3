@@ -115,38 +115,38 @@ import (
 //    38697    Store locking and safe offline GC
 //    39028    Offline compaction (`zeros3 compact`)
 //    40670    Pack reclamation and repacking (`zeros3 repack`)
-//    42758    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    43218    Online maintenance: epochs, pins, live GC and repack (B4)
-//    45996    Optimization scheduling: dirty families, bounded slices (DF27)
-//    46508    Physical tiers: status and pack movement (`zeros3 tier`)
-//    47021    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    48232    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    51662    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    54185    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    55143    Delta sync client, credentials, and parallel transfer
-//    58427    Bulk logical-chunk transport (v2)
-//    59341    Recursive directory sync
-//    59646    Remote replication (`zeros3 replicate`)
-//    60757    Peer-assisted corruption repair (`zeros3 repair`)
-//    61459    Namespace (prefix/bucket) replication
-//    63498    Copy-on-write namespace fork (`zeros3 fork`)
-//    63706    Snapshots and restore
-//    65198    Structural diff and inspect (introspection)
-//    67818    Portable snapshot bundles (`zeros3 bundle`)
-//    69069    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    69941    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//    89194    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   100603    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   107502    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   108588    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   109721    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   110897    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   111841    Verified decoded-window cache (B9)
-//   114127    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   115417    Windowed and estimated similarity deltas (extracted dcore)
-//   117498    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   125619    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   131891    CLI dispatch, HTTP server/startup, and main
+//    42765    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    43225    Online maintenance: epochs, pins, live GC and repack (B4)
+//    46003    Optimization scheduling: dirty families, bounded slices (DF27)
+//    46515    Physical tiers: status and pack movement (`zeros3 tier`)
+//    47028    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    48240    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    51670    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    54193    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    55151    Delta sync client, credentials, and parallel transfer
+//    58435    Bulk logical-chunk transport (v2)
+//    59349    Recursive directory sync
+//    59654    Remote replication (`zeros3 replicate`)
+//    60765    Peer-assisted corruption repair (`zeros3 repair`)
+//    61467    Namespace (prefix/bucket) replication
+//    63506    Copy-on-write namespace fork (`zeros3 fork`)
+//    63714    Snapshots and restore
+//    65206    Structural diff and inspect (introspection)
+//    67826    Portable snapshot bundles (`zeros3 bundle`)
+//    69077    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    69949    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//    89202    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   100611    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   107510    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   108596    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   109729    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   110905    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   111849    Verified decoded-window cache (B9)
+//   114135    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   115425    Windowed and estimated similarity deltas (extracted dcore)
+//   117506    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   125627    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   131899    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -42453,7 +42453,7 @@ func repackStore(storeDir string, opt repackOptions) (_ RepackResult, err error)
 	if err != nil {
 		return RepackResult{}, err
 	}
-	return store.repack(rr, opt)
+	return store.repack(&rr, opt)
 }
 
 // errMaintenanceIncomplete marks an offline maintenance command whose own work
@@ -42475,7 +42475,14 @@ func closeOfflineMaintenance(store *Store, what string, err *error) {
 	}
 }
 
-func (s *Store) repack(rr reachabilityResult, opt repackOptions) (RepackResult, error) {
+// repack takes the reachability result by pointer. Passed by value, rr is an
+// address-taken argument that starts at a frame boundary (this frame's FP and
+// the caller's SP), and while a panic runs the deferred calls of either frame
+// the Go runtime (go1.22 through at least go1.27.5) treats _panic.fp/_panic.sp
+// as pointers to that dead stack object and rescans its stale maps: a mark of
+// already freed objects and a fatal heap fault (Q60-1; go.dev/issue/82394,
+// go.dev/issue/82917, fixed for go1.28). TestQ60PanicFrameStackObject pins it.
+func (s *Store) repack(rr *reachabilityResult, opt repackOptions) (RepackResult, error) {
 	defer s.purgeServingCaches()
 	s.sealSegments() // pack maintenance sees sealed packs only (section 4d)
 	res := RepackResult{DryRun: opt.DryRun, LiveSetOK: rr.OK(), Issues: rr.Issues}
@@ -47630,7 +47637,7 @@ func (s *Store) scanLooseLive(referenced map[string]bool) (map[[32]byte]int64, e
 	return out, err
 }
 
-func (s *Store) summarizeTargets(rr reachabilityResult, tg *tierTargets, res *RebalanceResult) {
+func (s *Store) summarizeTargets(rr *reachabilityResult, tg *tierTargets, res *RebalanceResult) {
 	res.RootCounts = map[string]int{"current": rr.CurrentRootCount, "history": rr.HistoricalRootCount, "snapshot": rr.SnapshotRootCount, "multipart": rr.MultipartRootCount}
 	res.ChunksByTarget, res.LogicalBytesByTarget, res.ChunksRequested = map[string]int64{}, map[string]int64{}, map[string]int64{}
 	for t := range numTiers {
@@ -47656,7 +47663,8 @@ func (s *Store) summarizeTargets(rr reachabilityResult, tg *tierTargets, res *Re
 // step is safe after any earlier step or an interrupted earlier run. A source
 // pack is removed only by replacePacksTo/movePack, after every live record
 // has a verified surviving copy.
-func (s *Store) rebalance(rr reachabilityResult, tg *tierTargets, opt rebalanceOptions) (RebalanceResult, error) {
+// rebalance takes rr by pointer for the reason given at repack (Q60-1).
+func (s *Store) rebalance(rr *reachabilityResult, tg *tierTargets, opt rebalanceOptions) (RebalanceResult, error) {
 	s.sealSegments() // pack maintenance sees sealed packs only (section 4d)
 	res := RebalanceResult{DryRun: !opt.Apply, Estimated: !opt.Apply, LiveSetOK: rr.OK(), Issues: rr.Issues}
 	if opt.TargetBytes <= 0 {
@@ -47962,7 +47970,7 @@ func tierRebalance(storeDir string, opt rebalanceOptions) (RebalanceResult, erro
 	if err != nil {
 		return RebalanceResult{}, err
 	}
-	res, err := s.rebalance(rr, tg, opt)
+	res, err := s.rebalance(&rr, tg, opt)
 	res.PolicyRules = len(pol.rules)
 	if err != nil || rs == nil {
 		return res, err
@@ -105065,7 +105073,7 @@ func (s *Store) placeAuthorityArchive(ctx context.Context, reserve uint64, packS
 	if consolidateMin > 0 {
 		ropt.ConsolidateBelow, ropt.ConsolidateMin = archiveConsolidateBelow, consolidateMin
 	}
-	out.Repack, err = s.repack(rr, ropt)
+	out.Repack, err = s.repack(&rr, ropt)
 	if err != nil {
 		return nil, fmt.Errorf("repack: %w", err)
 	}

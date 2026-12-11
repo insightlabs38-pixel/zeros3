@@ -31783,14 +31783,14 @@ func TestRepack_ControlledUtilizationMatrix(t *testing.T) {
 			rr := reachabilityResult{ReferencedChunks: ref, JournalOK: true}
 			before := hashDirs(t, s.root, "packs")
 
-			dry, err := s.repack(rr, repackOptions{TargetBytes: 1 << 20, MaxLivePercent: 50, DryRun: true})
+			dry, err := s.repack(&rr, repackOptions{TargetBytes: 1 << 20, MaxLivePercent: 50, DryRun: true})
 			if err != nil || dry.PacksSelected != c.wantSel || dry.PacksFullyDead != c.wantFully || (dry.PacksWritten > 0) != c.wantWrite {
 				t.Fatalf("dry-run: %+v %v", dry, err)
 			}
 			if hashDirs(t, s.root, "packs") != before {
 				t.Fatal("dry-run changed packs")
 			}
-			res, err := s.repack(rr, repackOptions{TargetBytes: 1 << 20, MaxLivePercent: 50})
+			res, err := s.repack(&rr, repackOptions{TargetBytes: 1 << 20, MaxLivePercent: 50})
 			if err != nil || res.PacksDeleted != c.wantSel || (res.PacksWritten > 0) != c.wantWrite {
 				t.Fatalf("apply: %+v %v", res, err)
 			}
@@ -31805,7 +31805,7 @@ func TestRepack_ControlledUtilizationMatrix(t *testing.T) {
 			}
 			after, _ := reclaimState(t, s.root)
 			_ = after
-			again, err := s.repack(rr, repackOptions{TargetBytes: 1 << 20, MaxLivePercent: 50})
+			again, err := s.repack(&rr, repackOptions{TargetBytes: 1 << 20, MaxLivePercent: 50})
 			if err != nil || again.PacksSelected != 0 {
 				t.Fatalf("not converged: %+v %v", again, err)
 			}
@@ -31819,7 +31819,7 @@ func TestRepack_SourcePackLimitAcrossReopen(t *testing.T) {
 	rr := reachabilityResult{ReferencedChunks: ref, JournalOK: true}
 	opt := repackOptions{TargetBytes: 1 << 20, MaxLivePercent: 50, MaxSourcePacks: 1, DryRun: true}
 	before := hashDirs(t, dir, "packs")
-	dry, err := s.repack(rr, opt)
+	dry, err := s.repack(&rr, opt)
 	mustOK(t, err)
 	if dry.PacksSelected != 1 || dry.PacksDeferred != 2 || len(dry.Selected) != 1 || dry.Selected[0].Utilization > 0.2 {
 		t.Fatalf("dry run did not prioritize the most reclaimable pack: %+v", dry)
@@ -31829,7 +31829,7 @@ func TestRepack_SourcePackLimitAcrossReopen(t *testing.T) {
 	}
 	opt.DryRun = false
 	for remaining := 3; remaining > 0; remaining-- {
-		got, err := s.repack(rr, opt)
+		got, err := s.repack(&rr, opt)
 		mustOK(t, err)
 		if got.PacksSelected != 1 || got.PacksDeleted != 1 || got.PacksDeferred != remaining-1 {
 			t.Fatalf("bounded pass with %d remaining: %+v", remaining, got)
@@ -31848,7 +31848,7 @@ func TestRepack_SourcePackLimitAcrossReopen(t *testing.T) {
 			}
 		}
 	}
-	done, err := s.repack(rr, opt)
+	done, err := s.repack(&rr, opt)
 	mustOK(t, err)
 	if done.PacksSelected != 0 || done.PacksDeferred != 0 {
 		t.Fatalf("bounded passes did not converge: %+v", done)
@@ -31860,7 +31860,7 @@ func TestRepack_LiveDataSpanningPacksAndMultipleOutputs(t *testing.T) {
 	rr := reachabilityResult{ReferencedChunks: ref, JournalOK: true}
 	// A target well below the combined live bytes forces several new packs,
 	// the last one undersized.
-	res, err := s.repack(rr, repackOptions{TargetBytes: 20 << 10, MaxLivePercent: 50})
+	res, err := s.repack(&rr, repackOptions{TargetBytes: 20 << 10, MaxLivePercent: 50})
 	if err != nil || res.PacksDeleted != 5 || res.PacksWritten < 3 {
 		t.Fatalf("%+v %v", res, err)
 	}
@@ -32043,7 +32043,7 @@ func TestRepack_LooseCopyCountsAsSurvivingCopy(t *testing.T) {
 	if err := s.casRepairPublish(live[0], data); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := s.repack(rr, repackTestOpt); err != nil {
+	if _, err := s.repack(&rr, repackTestOpt); err != nil {
 		t.Fatal(err)
 	}
 	if len(s.packLocs(live[0])) != 0 {

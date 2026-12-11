@@ -1,0 +1,37 @@
+# Q60-1: TestP3_RepackCrashPointsWithPipelinedStaging heap fault. Host: 4 vCPU guest, go1.27.0, isolated fresh processes.
+## baseline (6f3505b4, default build, GOGC=5, -v): 2/6 fault ('found pointer to free object'), at varying later subtests
+## mark-time detector: GOEXPERIMENT=nogreenteagc build + GODEBUG=gccheckmark=1, GOGC=5 (Green Tea bypasses greyobject's free-object check, so DF65's gccheckmark run could not see it)
+unfixed 6f3505b4: 6/8 fatal (5 'checkmark found unmarked object', 1 'marking free object'); fixed: 0/8
+holder (every detector fault): scanstack -> stack-object scan of block 0x1c8 bytes = sizeof(reachabilityResult) at repack's FP (repack's stack-passed rr),
+  slot +0x88 = rr.ReferencedManifests (48-byte map header = the elemsize-48 zombie); goroutine running repack's deferred purgeServingCaches during the simulated-crash panic.
+  scanstack does state.putPtr(gp._panic); _panic.fp/_panic.sp are unsafe.Pointer frame boundaries, so findObject() resolves them to the dead rr stack object.
+excerpt (nogtck-7): runtime: marking free object 0x3bf48729a210 found at *(0x3bf4873c8ee8+0x88); base span mSpanManual (a stack)
+## standalone reproducer (DF79/code/q60repro, no zeros3 code), GOGC=5, N=5 each:
+go1.27.0 panic 5/5 fatal ('found bad pointer in Go heap'); no panic 0/5; first stack arg shifted off FP 0/5; rr kept live (KeepAlive) 0/5
+go1.25.0 5/5, go1.26.12 5/5, go1.27.5 (latest release) 5/5 fatal
+upstream: go.dev/issue/82394, go.dev/issue/82917 closed, fixed on master for go1.28 (_panic.startSP/sp/fp become stackOff, a non-pointer offset); backports #83797-#83800 open for go1.26.13/go1.27.6 (unreleased).
+## same-batch A/B, default build, GOGC=5, interleaved, N=12: unfixed (6f3505b4) 5/12 fault, fixed (repack/rebalance take *reachabilityResult) 0/12
+GOGC=5 round=1 cur rc=0 
+GOGC=5 round=1 fix rc=0 
+GOGC=5 round=2 cur rc=0 
+GOGC=5 round=2 fix rc=0 
+GOGC=5 round=3 cur rc=0 
+GOGC=5 round=3 fix rc=0 
+GOGC=5 round=4 cur rc=0 
+GOGC=5 round=4 fix rc=0 
+GOGC=5 round=5 cur rc=2 fatal error: found pointer to free object
+GOGC=5 round=5 fix rc=0 
+GOGC=5 round=6 cur rc=2 fatal error: found pointer to free object
+GOGC=5 round=6 fix rc=0 
+GOGC=5 round=7 cur rc=0 
+GOGC=5 round=7 fix rc=0 
+GOGC=5 round=8 cur rc=0 
+GOGC=5 round=8 fix rc=0 
+GOGC=5 round=9 cur rc=0 
+GOGC=5 round=9 fix rc=0 
+GOGC=5 round=10 cur rc=2 fatal error: found pointer to free object
+GOGC=5 round=10 fix rc=0 
+GOGC=5 round=11 cur rc=2 fatal error: found pointer to free object
+GOGC=5 round=11 fix rc=0 
+GOGC=5 round=12 cur rc=2 fatal error: found pointer to free object
+GOGC=5 round=12 fix rc=0 

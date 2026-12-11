@@ -111,7 +111,7 @@ func TestDF20RepackMinBenefit(t *testing.T) {
 		t.Helper()
 		rr, err := s.reachabilityScan(false, nil)
 		mustOK(t, err)
-		res, err := s.repack(rr, repackOptions{TargetBytes: defaultPackTargetBytes, MaxLivePercent: 100, Compress: true, Recompress: true, MinBenefit: minBenefit})
+		res, err := s.repack(&rr, repackOptions{TargetBytes: defaultPackTargetBytes, MaxLivePercent: 100, Compress: true, Recompress: true, MinBenefit: minBenefit})
 		mustOK(t, err)
 		return res
 	}

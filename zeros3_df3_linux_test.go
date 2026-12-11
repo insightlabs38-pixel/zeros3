@@ -389,7 +389,7 @@ func TestDF3PlacementOrder(t *testing.T) {
 			defer l.close()
 			reach, err := l.s.reachabilityScan(false, nil)
 			mustOK(t, err)
-			res, err := l.s.repack(reach, repackOptions{TargetBytes: 1 << 20, MaxLivePercent: 100, Compress: true, Recompress: true, Layout: order.layout})
+			res, err := l.s.repack(&reach, repackOptions{TargetBytes: 1 << 20, MaxLivePercent: 100, Compress: true, Recompress: true, Layout: order.layout})
 			mustOK(t, err)
 			df0Log(t, "DF3REPACK", map[string]any{"family": "curl", "lane": order.name, "read_bytes": res.BytesRead, "written_bytes": res.BytesWritten})
 			df2Allocation(t, l, "curl", order.name, "relative-oldest", objs)
