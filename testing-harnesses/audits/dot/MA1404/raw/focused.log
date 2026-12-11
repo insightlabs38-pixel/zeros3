@@ -1,0 +1,19 @@
+=== RUN   TestMA1404PhaseCost
+=== RUN   TestMA1404PhaseCost/short-text
+    ma1404_phase_cost_test.go:72: MA1404 lane=short-text pair=0 total=273867463 mark=10038219 stage=203455051 verify=25747493 verification_calls=1 pack_bytes=1919454
+    ma1404_phase_cost_test.go:72: MA1404 lane=short-text pair=1 total=249802527 mark=6097600 stage=183199240 verify=27425537 verification_calls=1 pack_bytes=1919454
+    ma1404_phase_cost_test.go:72: MA1404 lane=short-text pair=2 total=267615220 mark=6538061 stage=163294517 verify=26619140 verification_calls=1 pack_bytes=1919454
+=== RUN   TestMA1404PhaseCost/large-text
+    ma1404_phase_cost_test.go:72: MA1404 lane=large-text pair=0 total=316558135 mark=1002499 stage=182770778 verify=75501652 verification_calls=3 pack_bytes=8409741
+    ma1404_phase_cost_test.go:72: MA1404 lane=large-text pair=1 total=338783420 mark=847560 stage=199047048 verify=83431095 verification_calls=3 pack_bytes=8409741
+    ma1404_phase_cost_test.go:72: MA1404 lane=large-text pair=2 total=330932111 mark=572826 stage=197213985 verify=78702527 verification_calls=3 pack_bytes=8409741
+=== RUN   TestMA1404PhaseCost/large-raw
+    ma1404_phase_cost_test.go:72: MA1404 lane=large-raw pair=0 total=116976908 mark=1014953 stage=52499914 verify=41414890 verification_calls=3 pack_bytes=25248544
+    ma1404_phase_cost_test.go:72: MA1404 lane=large-raw pair=1 total=521158822 mark=803063 stage=49963412 verify=402799517 verification_calls=3 pack_bytes=25248544
+    ma1404_phase_cost_test.go:72: MA1404 lane=large-raw pair=2 total=94404280 mark=541487 stage=39208562 verify=37488123 verification_calls=3 pack_bytes=25248544
+--- PASS: TestMA1404PhaseCost (4.39s)
+    --- PASS: TestMA1404PhaseCost/short-text (1.02s)
+    --- PASS: TestMA1404PhaseCost/large-text (2.16s)
+    --- PASS: TestMA1404PhaseCost/large-raw (1.21s)
+PASS
+ok  	zeros3	4.405s
