@@ -1,0 +1,34 @@
+=== RUN   TestMA1172CoverScratch
+=== RUN   TestMA1172CoverScratch/curl
+    ma1172_test.go:206: family=curl pair=0 variant=false objs=1260 packs_before=1 before=3027611 alloc_before=3031040 packs_after=23 after=1571775 alloc_after=1622016 context=32772 preset_used=131 written=1571775 cpu=270391000 alloc=133278504 signed=8 calls=0 retained=0
+    ma1172_test.go:206: family=curl pair=0 variant=true objs=1260 packs_before=1 before=3027611 alloc_before=3031040 packs_after=23 after=1571775 alloc_after=1622016 context=32772 preset_used=131 written=1571775 cpu=230781000 alloc=44120048 signed=8 calls=22 retained=4283288
+    ma1172_test.go:206: family=curl pair=1 variant=true objs=1260 packs_before=1 before=3027611 alloc_before=3031040 packs_after=23 after=1571775 alloc_after=1622016 context=32772 preset_used=131 written=1571775 cpu=244417000 alloc=44136360 signed=8 calls=22 retained=4283288
+    ma1172_test.go:206: family=curl pair=1 variant=false objs=1260 packs_before=1 before=3027611 alloc_before=3031040 packs_after=23 after=1571775 alloc_after=1622016 context=32772 preset_used=131 written=1571775 cpu=239629000 alloc=133223544 signed=8 calls=0 retained=0
+    ma1172_test.go:206: family=curl pair=2 variant=false objs=1260 packs_before=1 before=3027611 alloc_before=3031040 packs_after=23 after=1571775 alloc_after=1622016 context=32772 preset_used=131 written=1571775 cpu=246377000 alloc=133209064 signed=8 calls=0 retained=0
+    ma1172_test.go:206: family=curl pair=2 variant=true objs=1260 packs_before=1 before=3027611 alloc_before=3031040 packs_after=23 after=1571775 alloc_after=1622016 context=32772 preset_used=131 written=1571775 cpu=236996000 alloc=44135904 signed=8 calls=22 retained=4283288
+    ma1172_test.go:206: family=curl pair=3 variant=true objs=1260 packs_before=1 before=3027611 alloc_before=3031040 packs_after=23 after=1571775 alloc_after=1622016 context=32772 preset_used=131 written=1571775 cpu=935489000 alloc=44128552 signed=8 calls=22 retained=4283288
+    ma1172_test.go:206: family=curl pair=3 variant=false objs=1260 packs_before=1 before=3027611 alloc_before=3031040 packs_after=23 after=1571775 alloc_after=1622016 context=32772 preset_used=131 written=1571775 cpu=286366000 alloc=133354440 signed=8 calls=0 retained=0
+=== RUN   TestMA1172CoverScratch/mixed
+    ma1172_test.go:206: family=mixed pair=0 variant=false objs=154 packs_before=1 before=347159 alloc_before=348160 packs_after=3 after=151304 alloc_after=155648 context=0 preset_used=0 written=151304 cpu=32170000 alloc=14816368 signed=8 calls=0 retained=0
+    ma1172_test.go:206: family=mixed pair=0 variant=true objs=154 packs_before=1 before=347159 alloc_before=348160 packs_after=3 after=151304 alloc_after=155648 context=0 preset_used=0 written=151304 cpu=31331000 alloc=10349936 signed=8 calls=2 retained=4270160
+    ma1172_test.go:206: family=mixed pair=1 variant=true objs=154 packs_before=1 before=347159 alloc_before=348160 packs_after=3 after=151304 alloc_after=155648 context=0 preset_used=0 written=151304 cpu=28579000 alloc=10341896 signed=8 calls=2 retained=4270160
+    ma1172_test.go:206: family=mixed pair=1 variant=false objs=154 packs_before=1 before=347159 alloc_before=348160 packs_after=3 after=151304 alloc_after=155648 context=0 preset_used=0 written=151304 cpu=30518000 alloc=14816368 signed=8 calls=0 retained=0
+    ma1172_test.go:206: family=mixed pair=2 variant=false objs=154 packs_before=1 before=347159 alloc_before=348160 packs_after=3 after=151304 alloc_after=155648 context=0 preset_used=0 written=151304 cpu=32616000 alloc=14816368 signed=8 calls=0 retained=0
+    ma1172_test.go:206: family=mixed pair=2 variant=true objs=154 packs_before=1 before=347159 alloc_before=348160 packs_after=3 after=151304 alloc_after=155648 context=0 preset_used=0 written=151304 cpu=29558000 alloc=10342464 signed=8 calls=2 retained=4270160
+    ma1172_test.go:206: family=mixed pair=3 variant=true objs=154 packs_before=1 before=347159 alloc_before=348160 packs_after=3 after=151304 alloc_after=155648 context=0 preset_used=0 written=151304 cpu=31905000 alloc=10416920 signed=8 calls=2 retained=4270160
+    ma1172_test.go:206: family=mixed pair=3 variant=false objs=154 packs_before=1 before=347159 alloc_before=348160 packs_after=3 after=151304 alloc_after=155648 context=0 preset_used=0 written=151304 cpu=33782000 alloc=14816368 signed=8 calls=0 retained=0
+=== RUN   TestMA1172CoverScratch/random
+    ma1172_test.go:206: family=random pair=0 variant=false objs=1260 packs_before=1 before=3027625 alloc_before=3031040 packs_after=23 after=2948311 alloc_after=2990080 context=0 preset_used=0 written=2948311 cpu=232802000 alloc=133383184 signed=8 calls=0 retained=0
+    ma1172_test.go:206: family=random pair=0 variant=true objs=1260 packs_before=1 before=3027625 alloc_before=3031040 packs_after=23 after=2948311 alloc_after=2990080 context=0 preset_used=0 written=2948311 cpu=231485000 alloc=44082304 signed=8 calls=22 retained=4265652
+    ma1172_test.go:206: family=random pair=1 variant=true objs=1260 packs_before=1 before=3027625 alloc_before=3031040 packs_after=23 after=2948311 alloc_after=2990080 context=0 preset_used=0 written=2948311 cpu=210050000 alloc=43878176 signed=8 calls=22 retained=4265652
+    ma1172_test.go:206: family=random pair=1 variant=false objs=1260 packs_before=1 before=3027625 alloc_before=3031040 packs_after=23 after=2948311 alloc_after=2990080 context=0 preset_used=0 written=2948311 cpu=527558000 alloc=133374520 signed=8 calls=0 retained=0
+    ma1172_test.go:206: family=random pair=2 variant=false objs=1260 packs_before=1 before=3027625 alloc_before=3031040 packs_after=23 after=2948311 alloc_after=2990080 context=0 preset_used=0 written=2948311 cpu=224662000 alloc=133334480 signed=8 calls=0 retained=0
+    ma1172_test.go:206: family=random pair=2 variant=true objs=1260 packs_before=1 before=3027625 alloc_before=3031040 packs_after=23 after=2948311 alloc_after=2990080 context=0 preset_used=0 written=2948311 cpu=212582000 alloc=44207880 signed=8 calls=22 retained=4265652
+    ma1172_test.go:206: family=random pair=3 variant=true objs=1260 packs_before=1 before=3027625 alloc_before=3031040 packs_after=23 after=2948311 alloc_after=2990080 context=0 preset_used=0 written=2948311 cpu=200933000 alloc=43942464 signed=8 calls=22 retained=4265652
+    ma1172_test.go:206: family=random pair=3 variant=false objs=1260 packs_before=1 before=3027625 alloc_before=3031040 packs_after=23 after=2948311 alloc_after=2990080 context=0 preset_used=0 written=2948311 cpu=230923000 alloc=133308984 signed=8 calls=0 retained=0
+--- PASS: TestMA1172CoverScratch (10.02s)
+    --- PASS: TestMA1172CoverScratch/curl (5.17s)
+    --- PASS: TestMA1172CoverScratch/mixed (0.63s)
+    --- PASS: TestMA1172CoverScratch/random (4.22s)
+PASS
+ok  	zeros3	10.027s
