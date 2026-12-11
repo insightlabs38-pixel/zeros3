@@ -1,0 +1,45 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -47325,8 +47325,14 @@
+ // acquire returns the pages first..last of key and the indexes of those the
+ // caller must fetch (pending pages it now owns).
+ func (r *remoteStore) acquire(key string, first, last int64) ([]*remotePage, []int64) {
+-	pages := make([]*remotePage, 0, last-first+1)
+-	var owned []int64
++	return r.acquireInto(key, first, last, nil, nil)
++}
++
++// acquireInto may use caller-owned scratch. It never keeps either slice.
++func (r *remoteStore) acquireInto(key string, first, last int64, pages []*remotePage, owned []int64) ([]*remotePage, []int64) {
++	if count := last - first + 1; count > int64(cap(pages)) {
++		pages = make([]*remotePage, 0, count)
++	}
+ 	r.mu.Lock()
+ 	defer r.mu.Unlock()
+ 	for i := first; i <= last; i++ {
+@@ -47494,7 +47500,15 @@
+ 		return nil
+ 	}
+ 	first, last := off/remotePageBytes, (off+int64(len(p))-1)/remotePageBytes
+-	pages, owned := r.acquire(key, first, last)
++	var pages []*remotePage
++	var owned []int64
++	if last-first < 4 {
++		var pageScratch [4]*remotePage
++		var ownedScratch [4]int64
++		pages, owned = r.acquireInto(key, first, last, pageScratch[:0], ownedScratch[:0])
++	} else {
++		pages, owned = r.acquire(key, first, last)
++	}
+ 	if len(owned) > 0 {
+ 		r.fill(key, size, pages, owned, first)
+ 	}
+@@ -104075,7 +104089,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "8337c7e0fc87a1c0851bb2c3e7229a41499fa50329569539ca7302ea603f01b2"
++const rgProducerSource = "c856a564ecd5f3e142dca91179ef57c339a62bfb534bbf097272c087b5a99a84"
+ 
+ // END rgProducerSource
+ 
