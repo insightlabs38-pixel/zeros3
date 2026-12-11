@@ -1,0 +1,20 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -26100,7 +26100,7 @@
+ 			return p, errors.New("prune-history: malformed entry")
+ 		}
+ 		for _, id := range e.VersionIDs {
+-			if u, err := uuid.Parse(id); err != nil || u.String() != id {
++			if _, ok := nsParseUUID(id); !ok {
+ 				return p, fmt.Errorf("prune-history: malformed version ID %q", id)
+ 			}
+ 		}
+@@ -103740,7 +103740,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "428a1619fe909ac17b9f11d4258de3a3bb511ab72b855156f4faf6e1613cd132"
++const rgProducerSource = "9de9c3dfc8c66cc024fd4f996bbbeba59aebc7b814cf698371f132f0d38c777b"
+ 
+ // END rgProducerSource
+ 
