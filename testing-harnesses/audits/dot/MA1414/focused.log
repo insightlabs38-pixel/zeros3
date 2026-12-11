@@ -1,0 +1,10 @@
+=== RUN   TestMA1414ActualStagingScope
+=== RUN   TestMA1414ActualStagingScope/online=false
+    ma1414_runtime_scope_test.go:74: MA1414 online=false packs_written=5 workers=156 local_handles=156
+=== RUN   TestMA1414ActualStagingScope/online=true
+    ma1414_runtime_scope_test.go:74: MA1414 online=true packs_written=2 workers=62 local_handles=0
+--- PASS: TestMA1414ActualStagingScope (2.08s)
+    --- PASS: TestMA1414ActualStagingScope/online=false (0.97s)
+    --- PASS: TestMA1414ActualStagingScope/online=true (0.96s)
+PASS
+ok  	zeros3	2.098s
