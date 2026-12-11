@@ -1,0 +1,72 @@
+v1 rows=4096 record_bytes=80
+  index_alloc: 475456 -> 13840, faster/smaller 5/5
+  index_finish_ns: 730064 -> 426903, faster/smaller 5/5
+  build_and_finish_ns: 1332973 -> 1152828, faster/smaller 2/5
+  body_ns: 473484 -> 616930, faster/smaller 2/5
+  drained_ns: 157107 -> 158148, faster/smaller 3/5
+v1 rows=4096 record_bytes=4096
+  index_alloc: 213264 -> 13840, faster/smaller 5/5
+  index_finish_ns: 533784 -> 407043, faster/smaller 3/5
+  build_and_finish_ns: 10827918 -> 15288321, faster/smaller 1/5
+  body_ns: 9445304 -> 13142216, faster/smaller 1/5
+  drained_ns: 960808 -> 915330, faster/smaller 3/5
+v1 rows=8192 record_bytes=80
+  index_alloc: 426520 -> 13840, faster/smaller 5/5
+  index_finish_ns: 585983 -> 542368, faster/smaller 5/5
+  build_and_finish_ns: 1786092 -> 1706661, faster/smaller 4/5
+  body_ns: 1058676 -> 885835, faster/smaller 2/5
+  drained_ns: 346483 -> 321564, faster/smaller 2/5
+v1 rows=8192 record_bytes=4096
+  index_alloc: 426256 -> 13840, faster/smaller 5/5
+  index_finish_ns: 741667 -> 550751, faster/smaller 5/5
+  build_and_finish_ns: 22896234 -> 24010333, faster/smaller 3/5
+  body_ns: 21834064 -> 22518674, faster/smaller 3/5
+  drained_ns: 975250 -> 941684, faster/smaller 3/5
+v1 rows=16384 record_bytes=80
+  index_alloc: 852240 -> 13840, faster/smaller 5/5
+  index_finish_ns: 1271081 -> 1048335, faster/smaller 5/5
+  build_and_finish_ns: 3616866 -> 3573550, faster/smaller 4/5
+  body_ns: 976301 -> 984293, faster/smaller 2/5
+  drained_ns: 711563 -> 732965, faster/smaller 3/5
+v1 rows=16384 record_bytes=4096
+  index_alloc: 852240 -> 13840, faster/smaller 5/5
+  index_finish_ns: 1163834 -> 836375, faster/smaller 4/5
+  build_and_finish_ns: 46061308 -> 46565594, faster/smaller 3/5
+  body_ns: 42418744 -> 44742766, faster/smaller 3/5
+  drained_ns: 924970 -> 995075, faster/smaller 1/5
+v2 rows=4096 record_bytes=80
+  index_alloc: 213088 -> 13664, faster/smaller 5/5
+  index_finish_ns: 307904 -> 288184, faster/smaller 3/5
+  build_and_finish_ns: 731222 -> 775208, faster/smaller 2/5
+  body_ns: 244378 -> 253122, faster/smaller 2/5
+  drained_ns: 156145 -> 155975, faster/smaller 3/5
+v2 rows=4096 record_bytes=4096
+  index_alloc: 213264 -> 13840, faster/smaller 5/5
+  index_finish_ns: 364740 -> 288184, faster/smaller 4/5
+  build_and_finish_ns: 10907860 -> 11441007, faster/smaller 2/5
+  body_ns: 9537113 -> 10064268, faster/smaller 2/5
+  drained_ns: 970045 -> 987357, faster/smaller 3/5
+v2 rows=8192 record_bytes=80
+  index_alloc: 426256 -> 13840, faster/smaller 5/5
+  index_finish_ns: 626223 -> 513023, faster/smaller 4/5
+  build_and_finish_ns: 2300539 -> 1477135, faster/smaller 3/5
+  body_ns: 894106 -> 684882, faster/smaller 3/5
+  drained_ns: 651271 -> 342090, faster/smaller 4/5
+v2 rows=8192 record_bytes=4096
+  index_alloc: 426256 -> 13840, faster/smaller 5/5
+  index_finish_ns: 586272 -> 570043, faster/smaller 3/5
+  build_and_finish_ns: 21065237 -> 20943684, faster/smaller 4/5
+  body_ns: 19417661 -> 19402092, faster/smaller 3/5
+  drained_ns: 994171 -> 972350, faster/smaller 3/5
+v2 rows=16384 record_bytes=80
+  index_alloc: 852504 -> 13840, faster/smaller 5/5
+  index_finish_ns: 1743556 -> 754110, faster/smaller 5/5
+  build_and_finish_ns: 4144311 -> 3044796, faster/smaller 5/5
+  body_ns: 2028385 -> 1938680, faster/smaller 4/5
+  drained_ns: 309722 -> 435311, faster/smaller 2/5
+v2 rows=16384 record_bytes=4096
+  index_alloc: 852240 -> 13840, faster/smaller 5/5
+  index_finish_ns: 1069861 -> 783720, faster/smaller 5/5
+  build_and_finish_ns: 42811320 -> 42019762, faster/smaller 4/5
+  body_ns: 40704987 -> 40134662, faster/smaller 4/5
+  drained_ns: 1033993 -> 980221, faster/smaller 2/5

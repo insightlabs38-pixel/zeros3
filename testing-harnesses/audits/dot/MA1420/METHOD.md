@@ -1,0 +1,5 @@
+# MA1420: revisit the index-slab threshold with larger real write footprints
+
+MA1415 ruled out slabs for very small indexes; MA1418 checks the byte identity and races of a conservative gate. Its 4 KiB-body threshold timings were noisy, and Finish could have been charged for asynchronously queued body work from before timing started. On the same qualified code, build matched exact physical packs at 4,096, 8,192, and 16,384 rows, with both 80-byte metadata-heavy and 4 KiB raw records, in real v1 and v2. Compare against the preserved stock Finish body.
+
+Drain submitted body writes and any early syncs before timing index/finish. Do not additionally flush the partial producer buffer. Report both finish and whole build-plus-finish durations of this instrumented protocol, allocation during finish, and verify every complete file. Do not call either number uninstrumented production throughput or infer resident memory from allocation. Five rotated pairs per lane. If the threshold's wide-body files still regress, qualify a higher cutoff or keep the patch as a density-specific research result instead of making a default recommendation.

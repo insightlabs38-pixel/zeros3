@@ -1,0 +1,152 @@
+=== RUN   TestMA1420IndexHoldout
+=== RUN   TestMA1420IndexHoldout/version=1
+=== RUN   TestMA1420IndexHoldout/version=1/records=4096/record_bytes=80
+    ma1420_index_holdout_test.go:73: MA1420 v=1 n=4096 w=80 mode=0 pair=0 body_ns=428256 drained_ns=174653 index_finish_ns=730064 build_and_finish_ns=1332973 index_alloc=475456 pack_bytes=720976
+    ma1420_index_holdout_test.go:73: MA1420 v=1 n=4096 w=80 mode=1 pair=0 body_ns=1097544 drained_ns=140 index_finish_ns=633154 build_and_finish_ns=1730838 index_alloc=276032 pack_bytes=720976
+    ma1420_index_holdout_test.go:73: MA1420 v=1 n=4096 w=80 mode=1 pair=1 body_ns=292431 drained_ns=161494 index_finish_ns=460314 build_and_finish_ns=914239 index_alloc=13840 pack_bytes=720976
+    ma1420_index_holdout_test.go:73: MA1420 v=1 n=4096 w=80 mode=0 pair=1 body_ns=473484 drained_ns=176245 index_finish_ns=861588 build_and_finish_ns=1511317 index_alloc=475720 pack_bytes=720976
+    ma1420_index_holdout_test.go:73: MA1420 v=1 n=4096 w=80 mode=0 pair=2 body_ns=394915 drained_ns=157107 index_finish_ns=483238 build_and_finish_ns=1035260 index_alloc=213264 pack_bytes=720976
+    ma1420_index_holdout_test.go:73: MA1420 v=1 n=4096 w=80 mode=1 pair=2 body_ns=616930 drained_ns=117613 index_finish_ns=418285 build_and_finish_ns=1152828 index_alloc=13840 pack_bytes=720976
+    ma1420_index_holdout_test.go:73: MA1420 v=1 n=4096 w=80 mode=1 pair=3 body_ns=373813 drained_ns=158148 index_finish_ns=426903 build_and_finish_ns=958864 index_alloc=13840 pack_bytes=720976
+    ma1420_index_holdout_test.go:73: MA1420 v=1 n=4096 w=80 mode=0 pair=3 body_ns=952616 drained_ns=28928 index_finish_ns=1072155 build_and_finish_ns=2053699 index_alloc=475720 pack_bytes=720976
+    ma1420_index_holdout_test.go:73: MA1420 v=1 n=4096 w=80 mode=0 pair=4 body_ns=852645 drained_ns=200 index_finish_ns=438601 build_and_finish_ns=1291446 index_alloc=213264 pack_bytes=720976
+    ma1420_index_holdout_test.go:73: MA1420 v=1 n=4096 w=80 mode=1 pair=4 body_ns=942110 drained_ns=230548 index_finish_ns=387764 build_and_finish_ns=1560422 index_alloc=13840 pack_bytes=720976
+=== RUN   TestMA1420IndexHoldout/version=1/records=4096/record_bytes=4096
+    ma1420_index_holdout_test.go:73: MA1420 v=1 n=4096 w=4096 mode=0 pair=0 body_ns=10001031 drained_ns=926315 index_finish_ns=533784 build_and_finish_ns=11461130 index_alloc=213264 pack_bytes=17170512
+    ma1420_index_holdout_test.go:73: MA1420 v=1 n=4096 w=4096 mode=1 pair=0 body_ns=13142216 drained_ns=2112899 index_finish_ns=2749278 build_and_finish_ns=18004393 index_alloc=13840 pack_bytes=17170512
+    ma1420_index_holdout_test.go:73: MA1420 v=1 n=4096 w=4096 mode=1 pair=1 body_ns=21206198 drained_ns=700055 index_finish_ns=383989 build_and_finish_ns=22290242 index_alloc=13840 pack_bytes=17170512
+    ma1420_index_holdout_test.go:73: MA1420 v=1 n=4096 w=4096 mode=0 pair=1 body_ns=9293175 drained_ns=969651 index_finish_ns=565092 build_and_finish_ns=10827918 index_alloc=213264 pack_bytes=17170512
+    ma1420_index_holdout_test.go:73: MA1420 v=1 n=4096 w=4096 mode=0 pair=2 body_ns=9445304 drained_ns=876441 index_finish_ns=376117 build_and_finish_ns=10697862 index_alloc=213264 pack_bytes=17170512
+    ma1420_index_holdout_test.go:73: MA1420 v=1 n=4096 w=4096 mode=1 pair=2 body_ns=9261287 drained_ns=1004243 index_finish_ns=407043 build_and_finish_ns=10672573 index_alloc=13840 pack_bytes=17170512
+    ma1420_index_holdout_test.go:73: MA1420 v=1 n=4096 w=4096 mode=1 pair=3 body_ns=12699789 drained_ns=750060 index_finish_ns=440243 build_and_finish_ns=13890092 index_alloc=13840 pack_bytes=17170512
+    ma1420_index_holdout_test.go:73: MA1420 v=1 n=4096 w=4096 mode=0 pair=3 body_ns=8656146 drained_ns=960808 index_finish_ns=1060879 build_and_finish_ns=10677833 index_alloc=213264 pack_bytes=17170512
+    ma1420_index_holdout_test.go:73: MA1420 v=1 n=4096 w=4096 mode=0 pair=4 body_ns=9772297 drained_ns=1051144 index_finish_ns=373843 build_and_finish_ns=11197284 index_alloc=213264 pack_bytes=17170512
+    ma1420_index_holdout_test.go:73: MA1420 v=1 n=4096 w=4096 mode=1 pair=4 body_ns=14035712 drained_ns=915330 index_finish_ns=337279 build_and_finish_ns=15288321 index_alloc=13840 pack_bytes=17170512
+=== RUN   TestMA1420IndexHoldout/version=1/records=8192/record_bytes=80
+    ma1420_index_holdout_test.go:73: MA1420 v=1 n=8192 w=80 mode=0 pair=0 body_ns=508266 drained_ns=353834 index_finish_ns=575748 build_and_finish_ns=1437848 index_alloc=426256 pack_bytes=1441872
+    ma1420_index_holdout_test.go:73: MA1420 v=1 n=8192 w=80 mode=1 pair=0 body_ns=509357 drained_ns=347103 index_finish_ns=562789 build_and_finish_ns=1419249 index_alloc=13664 pack_bytes=1441872
+    ma1420_index_holdout_test.go:73: MA1420 v=1 n=8192 w=80 mode=1 pair=1 body_ns=479343 drained_ns=321564 index_finish_ns=578382 build_and_finish_ns=1379289 index_alloc=13664 pack_bytes=1441872
+    ma1420_index_holdout_test.go:73: MA1420 v=1 n=8192 w=80 mode=0 pair=1 body_ns=449137 drained_ns=317008 index_finish_ns=585983 build_and_finish_ns=1352128 index_alloc=426256 pack_bytes=1441872
+    ma1420_index_holdout_test.go:73: MA1420 v=1 n=8192 w=80 mode=0 pair=2 body_ns=1460171 drained_ns=435556 index_finish_ns=754557 build_and_finish_ns=2650284 index_alloc=426520 pack_bytes=1441872
+    ma1420_index_holdout_test.go:73: MA1420 v=1 n=8192 w=80 mode=1 pair=2 body_ns=1684298 drained_ns=127853 index_finish_ns=542368 build_and_finish_ns=2354519 index_alloc=276032 pack_bytes=1441872
+    ma1420_index_holdout_test.go:73: MA1420 v=1 n=8192 w=80 mode=1 pair=3 body_ns=1451757 drained_ns=459232 index_finish_ns=531441 build_and_finish_ns=2442430 index_alloc=13840 pack_bytes=1441872
+    ma1420_index_holdout_test.go:73: MA1420 v=1 n=8192 w=80 mode=0 pair=3 body_ns=1595995 drained_ns=346483 index_finish_ns=644812 build_and_finish_ns=2587290 index_alloc=688448 pack_bytes=1441872
+    ma1420_index_holdout_test.go:73: MA1420 v=1 n=8192 w=80 mode=0 pair=4 body_ns=1058676 drained_ns=155494 index_finish_ns=571922 build_and_finish_ns=1786092 index_alloc=688448 pack_bytes=1441872
+    ma1420_index_holdout_test.go:73: MA1420 v=1 n=8192 w=80 mode=1 pair=4 body_ns=885835 drained_ns=298990 index_finish_ns=521836 build_and_finish_ns=1706661 index_alloc=276032 pack_bytes=1441872
+=== RUN   TestMA1420IndexHoldout/version=1/records=8192/record_bytes=4096
+    ma1420_index_holdout_test.go:73: MA1420 v=1 n=8192 w=4096 mode=0 pair=0 body_ns=20066039 drained_ns=975250 index_finish_ns=582257 build_and_finish_ns=21623546 index_alloc=426256 pack_bytes=34340944
+    ma1420_index_holdout_test.go:73: MA1420 v=1 n=8192 w=4096 mode=1 pair=0 body_ns=19644835 drained_ns=941684 index_finish_ns=473403 build_and_finish_ns=21059922 index_alloc=13840 pack_bytes=34340944
+    ma1420_index_holdout_test.go:73: MA1420 v=1 n=8192 w=4096 mode=1 pair=1 body_ns=28002684 drained_ns=958616 index_finish_ns=594034 build_and_finish_ns=29555334 index_alloc=13840 pack_bytes=34340944
+    ma1420_index_holdout_test.go:73: MA1420 v=1 n=8192 w=4096 mode=0 pair=1 body_ns=38211724 drained_ns=704392 index_finish_ns=845123 build_and_finish_ns=39761239 index_alloc=426256 pack_bytes=34340944
+    ma1420_index_holdout_test.go:73: MA1420 v=1 n=8192 w=4096 mode=0 pair=2 body_ns=18983608 drained_ns=1217775 index_finish_ns=550319 build_and_finish_ns=20751702 index_alloc=426256 pack_bytes=34340944
+    ma1420_index_holdout_test.go:73: MA1420 v=1 n=8192 w=4096 mode=1 pair=2 body_ns=19904881 drained_ns=950172 index_finish_ns=542127 build_and_finish_ns=21397180 index_alloc=13840 pack_bytes=34340944
+    ma1420_index_holdout_test.go:73: MA1420 v=1 n=8192 w=4096 mode=1 pair=3 body_ns=22518674 drained_ns=940908 index_finish_ns=550751 build_and_finish_ns=24010333 index_alloc=13840 pack_bytes=34340944
+    ma1420_index_holdout_test.go:73: MA1420 v=1 n=8192 w=4096 mode=0 pair=3 body_ns=23911935 drained_ns=2699318 index_finish_ns=1657909 build_and_finish_ns=28269162 index_alloc=426256 pack_bytes=34340944
+    ma1420_index_holdout_test.go:73: MA1420 v=1 n=8192 w=4096 mode=0 pair=4 body_ns=21834064 drained_ns=320503 index_finish_ns=741667 build_and_finish_ns=22896234 index_alloc=426256 pack_bytes=34340944
+    ma1420_index_holdout_test.go:73: MA1420 v=1 n=8192 w=4096 mode=1 pair=4 body_ns=22813941 drained_ns=632588 index_finish_ns=647310 build_and_finish_ns=24093839 index_alloc=13840 pack_bytes=34340944
+=== RUN   TestMA1420IndexHoldout/version=1/records=16384/record_bytes=80
+    ma1420_index_holdout_test.go:73: MA1420 v=1 n=16384 w=80 mode=0 pair=0 body_ns=697631 drained_ns=938855 index_finish_ns=908819 build_and_finish_ns=2545305 index_alloc=852240 pack_bytes=2883664
+    ma1420_index_holdout_test.go:73: MA1420 v=1 n=16384 w=80 mode=1 pair=0 body_ns=887447 drained_ns=806946 index_finish_ns=768709 build_and_finish_ns=2463102 index_alloc=13664 pack_bytes=2883664
+    ma1420_index_holdout_test.go:73: MA1420 v=1 n=16384 w=80 mode=1 pair=1 body_ns=856991 drained_ns=732965 index_finish_ns=771493 build_and_finish_ns=2361449 index_alloc=13664 pack_bytes=2883664
+    ma1420_index_holdout_test.go:73: MA1420 v=1 n=16384 w=80 mode=0 pair=1 body_ns=976301 drained_ns=711563 index_finish_ns=991144 build_and_finish_ns=2679008 index_alloc=852240 pack_bytes=2883664
+    ma1420_index_holdout_test.go:73: MA1420 v=1 n=16384 w=80 mode=0 pair=2 body_ns=685433 drained_ns=1660352 index_finish_ns=1271081 build_and_finish_ns=3616866 index_alloc=852240 pack_bytes=2883664
+    ma1420_index_holdout_test.go:73: MA1420 v=1 n=16384 w=80 mode=1 pair=2 body_ns=1999643 drained_ns=445331 index_finish_ns=1128576 build_and_finish_ns=3573550 index_alloc=13840 pack_bytes=2883664
+    ma1420_index_holdout_test.go:73: MA1420 v=1 n=16384 w=80 mode=1 pair=3 body_ns=984293 drained_ns=1637277 index_finish_ns=1048335 build_and_finish_ns=3669905 index_alloc=14104 pack_bytes=2883664
+    ma1420_index_holdout_test.go:73: MA1420 v=1 n=16384 w=80 mode=0 pair=3 body_ns=3791924 drained_ns=26891 index_finish_ns=1888516 build_and_finish_ns=5707331 index_alloc=1114696 pack_bytes=2883664
+    ma1420_index_holdout_test.go:73: MA1420 v=1 n=16384 w=80 mode=0 pair=4 body_ns=1642154 drained_ns=509808 index_finish_ns=1470045 build_and_finish_ns=3622007 index_alloc=852240 pack_bytes=2883664
+    ma1420_index_holdout_test.go:73: MA1420 v=1 n=16384 w=80 mode=1 pair=4 body_ns=3248416 drained_ns=200 index_finish_ns=1242387 build_and_finish_ns=4491003 index_alloc=13840 pack_bytes=2883664
+=== RUN   TestMA1420IndexHoldout/version=1/records=16384/record_bytes=4096
+    ma1420_index_holdout_test.go:73: MA1420 v=1 n=16384 w=4096 mode=0 pair=0 body_ns=441349692 drained_ns=2499647 index_finish_ns=3081243 build_and_finish_ns=446930582 index_alloc=852504 pack_bytes=68681808
+    ma1420_index_holdout_test.go:73: MA1420 v=1 n=16384 w=4096 mode=1 pair=0 body_ns=44742766 drained_ns=995075 index_finish_ns=827753 build_and_finish_ns=46565594 index_alloc=13840 pack_bytes=68681808
+    ma1420_index_holdout_test.go:73: MA1420 v=1 n=16384 w=4096 mode=1 pair=1 body_ns=74553651 drained_ns=1115131 index_finish_ns=840698 build_and_finish_ns=76509480 index_alloc=13840 pack_bytes=68681808
+    ma1420_index_holdout_test.go:73: MA1420 v=1 n=16384 w=4096 mode=0 pair=1 body_ns=38530965 drained_ns=901729 index_finish_ns=1163834 build_and_finish_ns=40596528 index_alloc=852240 pack_bytes=68681808
+    ma1420_index_holdout_test.go:73: MA1420 v=1 n=16384 w=4096 mode=0 pair=2 body_ns=42418744 drained_ns=924970 index_finish_ns=1047168 build_and_finish_ns=44390882 index_alloc=852240 pack_bytes=68681808
+    ma1420_index_holdout_test.go:73: MA1420 v=1 n=16384 w=4096 mode=1 pair=2 body_ns=41424246 drained_ns=929962 index_finish_ns=813055 build_and_finish_ns=43167263 index_alloc=13840 pack_bytes=68681808
+    ma1420_index_holdout_test.go:73: MA1420 v=1 n=16384 w=4096 mode=1 pair=3 body_ns=39955221 drained_ns=948525 index_finish_ns=836375 build_and_finish_ns=41740121 index_alloc=13840 pack_bytes=68681808
+    ma1420_index_holdout_test.go:73: MA1420 v=1 n=16384 w=4096 mode=0 pair=3 body_ns=41537851 drained_ns=477615 index_finish_ns=4045842 build_and_finish_ns=46061308 index_alloc=852240 pack_bytes=68681808
+    ma1420_index_holdout_test.go:73: MA1420 v=1 n=16384 w=4096 mode=0 pair=4 body_ns=51319653 drained_ns=987183 index_finish_ns=967918 build_and_finish_ns=53274754 index_alloc=852240 pack_bytes=68681808
+    ma1420_index_holdout_test.go:73: MA1420 v=1 n=16384 w=4096 mode=1 pair=4 body_ns=100271072 drained_ns=5201569 index_finish_ns=2709339 build_and_finish_ns=108181980 index_alloc=13840 pack_bytes=68681808
+=== RUN   TestMA1420IndexHoldout/version=2
+=== RUN   TestMA1420IndexHoldout/version=2/records=4096/record_bytes=80
+    ma1420_index_holdout_test.go:73: MA1420 v=2 n=4096 w=80 mode=0 pair=0 body_ns=238550 drained_ns=156145 index_finish_ns=336527 build_and_finish_ns=731222 index_alloc=213264 pack_bytes=606288
+    ma1420_index_holdout_test.go:73: MA1420 v=2 n=4096 w=80 mode=1 pair=0 body_ns=256226 drained_ns=155975 index_finish_ns=385661 build_and_finish_ns=797862 index_alloc=13840 pack_bytes=606288
+    ma1420_index_holdout_test.go:73: MA1420 v=2 n=4096 w=80 mode=1 pair=1 body_ns=253122 drained_ns=153982 index_finish_ns=292641 build_and_finish_ns=699745 index_alloc=13664 pack_bytes=606288
+    ma1420_index_holdout_test.go:73: MA1420 v=2 n=4096 w=80 mode=0 pair=1 body_ns=229616 drained_ns=153141 index_finish_ns=286321 build_and_finish_ns=669078 index_alloc=213088 pack_bytes=606288
+    ma1420_index_holdout_test.go:73: MA1420 v=2 n=4096 w=80 mode=0 pair=2 body_ns=303908 drained_ns=330478 index_finish_ns=297879 build_and_finish_ns=932265 index_alloc=213088 pack_bytes=606288
+    ma1420_index_holdout_test.go:73: MA1420 v=2 n=4096 w=80 mode=1 pair=2 body_ns=330969 drained_ns=164097 index_finish_ns=280142 build_and_finish_ns=775208 index_alloc=13664 pack_bytes=606288
+    ma1420_index_holdout_test.go:73: MA1420 v=2 n=4096 w=80 mode=1 pair=3 body_ns=244569 drained_ns=153051 index_finish_ns=287764 build_and_finish_ns=685384 index_alloc=13664 pack_bytes=606288
+    ma1420_index_holdout_test.go:73: MA1420 v=2 n=4096 w=80 mode=0 pair=3 body_ns=291880 drained_ns=172199 index_finish_ns=307904 build_and_finish_ns=771983 index_alloc=213088 pack_bytes=606288
+    ma1420_index_holdout_test.go:73: MA1420 v=2 n=4096 w=80 mode=0 pair=4 body_ns=244378 drained_ns=154763 index_finish_ns=308485 build_and_finish_ns=707626 index_alloc=213088 pack_bytes=606288
+    ma1420_index_holdout_test.go:73: MA1420 v=2 n=4096 w=80 mode=1 pair=4 body_ns=235064 drained_ns=287814 index_finish_ns=288184 build_and_finish_ns=811062 index_alloc=13664 pack_bytes=606288
+=== RUN   TestMA1420IndexHoldout/version=2/records=4096/record_bytes=4096
+    ma1420_index_holdout_test.go:73: MA1420 v=2 n=4096 w=4096 mode=0 pair=0 body_ns=9537113 drained_ns=1007969 index_finish_ns=378871 build_and_finish_ns=10923953 index_alloc=213088 pack_bytes=17055824
+    ma1420_index_holdout_test.go:73: MA1420 v=2 n=4096 w=4096 mode=1 pair=0 body_ns=9254827 drained_ns=987357 index_finish_ns=283437 build_and_finish_ns=10525621 index_alloc=13664 pack_bytes=17055824
+    ma1420_index_holdout_test.go:73: MA1420 v=2 n=4096 w=4096 mode=1 pair=1 body_ns=13985345 drained_ns=5680652 index_finish_ns=303217 build_and_finish_ns=19969214 index_alloc=13840 pack_bytes=17055824
+    ma1420_index_holdout_test.go:73: MA1420 v=2 n=4096 w=4096 mode=0 pair=1 body_ns=10075050 drained_ns=468070 index_finish_ns=364740 build_and_finish_ns=10907860 index_alloc=213264 pack_bytes=17055824
+    ma1420_index_holdout_test.go:73: MA1420 v=2 n=4096 w=4096 mode=0 pair=2 body_ns=11034799 drained_ns=461735 index_finish_ns=388215 build_and_finish_ns=11884749 index_alloc=213264 pack_bytes=17055824
+    ma1420_index_holdout_test.go:73: MA1420 v=2 n=4096 w=4096 mode=1 pair=2 body_ns=10064268 drained_ns=1142266 index_finish_ns=688357 build_and_finish_ns=11894891 index_alloc=13840 pack_bytes=17055824
+    ma1420_index_holdout_test.go:73: MA1420 v=2 n=4096 w=4096 mode=1 pair=3 body_ns=10436018 drained_ns=716805 index_finish_ns=288184 build_and_finish_ns=11441007 index_alloc=13840 pack_bytes=17055824
+    ma1420_index_holdout_test.go:73: MA1420 v=2 n=4096 w=4096 mode=0 pair=3 body_ns=9366948 drained_ns=970045 index_finish_ns=293547 build_and_finish_ns=10630540 index_alloc=213264 pack_bytes=17055824
+    ma1420_index_holdout_test.go:73: MA1420 v=2 n=4096 w=4096 mode=0 pair=4 body_ns=9258495 drained_ns=1025499 index_finish_ns=348780 build_and_finish_ns=10632774 index_alloc=213264 pack_bytes=17055824
+    ma1420_index_holdout_test.go:73: MA1420 v=2 n=4096 w=4096 mode=1 pair=4 body_ns=9297112 drained_ns=968733 index_finish_ns=286492 build_and_finish_ns=10552337 index_alloc=13840 pack_bytes=17055824
+=== RUN   TestMA1420IndexHoldout/version=2/records=8192/record_bytes=80
+    ma1420_index_holdout_test.go:73: MA1420 v=2 n=8192 w=80 mode=0 pair=0 body_ns=538561 drained_ns=393678 index_finish_ns=476132 build_and_finish_ns=1408371 index_alloc=426256 pack_bytes=1212496
+    ma1420_index_holdout_test.go:73: MA1420 v=2 n=8192 w=80 mode=1 pair=0 body_ns=479572 drained_ns=405956 index_finish_ns=428185 build_and_finish_ns=1313713 index_alloc=13840 pack_bytes=1212496
+    ma1420_index_holdout_test.go:73: MA1420 v=2 n=8192 w=80 mode=1 pair=1 body_ns=368064 drained_ns=388771 index_finish_ns=393873 build_and_finish_ns=1150708 index_alloc=13664 pack_bytes=1212496
+    ma1420_index_holdout_test.go:73: MA1420 v=2 n=8192 w=80 mode=0 pair=1 body_ns=969460 drained_ns=857547 index_finish_ns=406853 build_and_finish_ns=2233860 index_alloc=426256 pack_bytes=1212496
+    ma1420_index_holdout_test.go:73: MA1420 v=2 n=8192 w=80 mode=0 pair=2 body_ns=770661 drained_ns=603273 index_finish_ns=926605 build_and_finish_ns=2300539 index_alloc=426520 pack_bytes=1212496
+    ma1420_index_holdout_test.go:73: MA1420 v=2 n=8192 w=80 mode=1 pair=2 body_ns=1588908 drained_ns=342090 index_finish_ns=521821 build_and_finish_ns=2452819 index_alloc=13840 pack_bytes=1212496
+    ma1420_index_holdout_test.go:73: MA1420 v=2 n=8192 w=80 mode=1 pair=3 body_ns=1924819 drained_ns=156336 index_finish_ns=682257 build_and_finish_ns=2763412 index_alloc=13840 pack_bytes=1212496
+    ma1420_index_holdout_test.go:73: MA1420 v=2 n=8192 w=80 mode=0 pair=3 body_ns=1241289 drained_ns=651271 index_finish_ns=626223 build_and_finish_ns=2518783 index_alloc=426256 pack_bytes=1212496
+    ma1420_index_holdout_test.go:73: MA1420 v=2 n=8192 w=80 mode=0 pair=4 body_ns=894106 drained_ns=849049 index_finish_ns=712323 build_and_finish_ns=2455478 index_alloc=426256 pack_bytes=1212496
+    ma1420_index_holdout_test.go:73: MA1420 v=2 n=8192 w=80 mode=1 pair=4 body_ns=684882 drained_ns=279230 index_finish_ns=513023 build_and_finish_ns=1477135 index_alloc=13840 pack_bytes=1212496
+=== RUN   TestMA1420IndexHoldout/version=2/records=8192/record_bytes=4096
+    ma1420_index_holdout_test.go:73: MA1420 v=2 n=8192 w=4096 mode=0 pair=0 body_ns=21558219 drained_ns=347549 index_finish_ns=1416824 build_and_finish_ns=23322592 index_alloc=426520 pack_bytes=34111568
+    ma1420_index_holdout_test.go:73: MA1420 v=2 n=8192 w=4096 mode=1 pair=0 body_ns=20285212 drained_ns=972350 index_finish_ns=569412 build_and_finish_ns=21826974 index_alloc=13840 pack_bytes=34111568
+    ma1420_index_holdout_test.go:73: MA1420 v=2 n=8192 w=4096 mode=1 pair=1 body_ns=19352372 drained_ns=988244 index_finish_ns=570043 build_and_finish_ns=20910659 index_alloc=13840 pack_bytes=34111568
+    ma1420_index_holdout_test.go:73: MA1420 v=2 n=8192 w=4096 mode=0 pair=1 body_ns=19400193 drained_ns=1035145 index_finish_ns=629899 build_and_finish_ns=21065237 index_alloc=426256 pack_bytes=34111568
+    ma1420_index_holdout_test.go:73: MA1420 v=2 n=8192 w=4096 mode=0 pair=2 body_ns=19417661 drained_ns=966170 index_finish_ns=543589 build_and_finish_ns=20927420 index_alloc=426256 pack_bytes=34111568
+    ma1420_index_holdout_test.go:73: MA1420 v=2 n=8192 w=4096 mode=1 pair=2 body_ns=19539905 drained_ns=971278 index_finish_ns=591115 build_and_finish_ns=21102298 index_alloc=13840 pack_bytes=34111568
+    ma1420_index_holdout_test.go:73: MA1420 v=2 n=8192 w=4096 mode=1 pair=3 body_ns=19306128 drained_ns=974463 index_finish_ns=562312 build_and_finish_ns=20842903 index_alloc=13840 pack_bytes=34111568
+    ma1420_index_holdout_test.go:73: MA1420 v=2 n=8192 w=4096 mode=0 pair=3 body_ns=19478803 drained_ns=1050207 index_finish_ns=586272 build_and_finish_ns=21115282 index_alloc=426256 pack_bytes=34111568
+    ma1420_index_holdout_test.go:73: MA1420 v=2 n=8192 w=4096 mode=0 pair=4 body_ns=19396169 drained_ns=994171 index_finish_ns=565903 build_and_finish_ns=20956243 index_alloc=426256 pack_bytes=34111568
+    ma1420_index_holdout_test.go:73: MA1420 v=2 n=8192 w=4096 mode=1 pair=4 body_ns=19402092 drained_ns=964808 index_finish_ns=576784 build_and_finish_ns=20943684 index_alloc=13840 pack_bytes=34111568
+=== RUN   TestMA1420IndexHoldout/version=2/records=16384/record_bytes=80
+    ma1420_index_holdout_test.go:73: MA1420 v=2 n=16384 w=80 mode=0 pair=0 body_ns=883190 drained_ns=446497 index_finish_ns=1014117 build_and_finish_ns=2343804 index_alloc=852240 pack_bytes=2424912
+    ma1420_index_holdout_test.go:73: MA1420 v=2 n=16384 w=80 mode=1 pair=0 body_ns=847105 drained_ns=438046 index_finish_ns=790555 build_and_finish_ns=2075706 index_alloc=13664 pack_bytes=2424912
+    ma1420_index_holdout_test.go:73: MA1420 v=2 n=16384 w=80 mode=1 pair=1 body_ns=864813 drained_ns=435311 index_finish_ns=754110 build_and_finish_ns=2054234 index_alloc=13664 pack_bytes=2424912
+    ma1420_index_holdout_test.go:73: MA1420 v=2 n=16384 w=80 mode=0 pair=1 body_ns=1007688 drained_ns=258725 index_finish_ns=1171234 build_and_finish_ns=2437647 index_alloc=852240 pack_bytes=2424912
+    ma1420_index_holdout_test.go:73: MA1420 v=2 n=16384 w=80 mode=0 pair=2 body_ns=2053537 drained_ns=347218 index_finish_ns=1743556 build_and_finish_ns=4144311 index_alloc=852504 pack_bytes=2424912
+    ma1420_index_holdout_test.go:73: MA1420 v=2 n=16384 w=80 mode=1 pair=2 body_ns=2064690 drained_ns=385415 index_finish_ns=747971 build_and_finish_ns=3198076 index_alloc=276032 pack_bytes=2424912
+    ma1420_index_holdout_test.go:73: MA1420 v=2 n=16384 w=80 mode=1 pair=3 body_ns=2033643 drained_ns=285195 index_finish_ns=725958 build_and_finish_ns=3044796 index_alloc=13840 pack_bytes=2424912
+    ma1420_index_holdout_test.go:73: MA1420 v=2 n=16384 w=80 mode=0 pair=3 body_ns=2290700 drained_ns=309722 index_finish_ns=1856356 build_and_finish_ns=4456778 index_alloc=1114696 pack_bytes=2424912
+    ma1420_index_holdout_test.go:73: MA1420 v=2 n=16384 w=80 mode=0 pair=4 body_ns=2028385 drained_ns=276632 index_finish_ns=1901339 build_and_finish_ns=4206356 index_alloc=852504 pack_bytes=2424912
+    ma1420_index_holdout_test.go:73: MA1420 v=2 n=16384 w=80 mode=1 pair=4 body_ns=1938680 drained_ns=866085 index_finish_ns=1043621 build_and_finish_ns=3848386 index_alloc=13840 pack_bytes=2424912
+=== RUN   TestMA1420IndexHoldout/version=2/records=16384/record_bytes=4096
+    ma1420_index_holdout_test.go:73: MA1420 v=2 n=16384 w=4096 mode=0 pair=0 body_ns=256412230 drained_ns=867351 index_finish_ns=3315233 build_and_finish_ns=260594814 index_alloc=852504 pack_bytes=68223056
+    ma1420_index_holdout_test.go:73: MA1420 v=2 n=16384 w=4096 mode=1 pair=0 body_ns=39256530 drained_ns=958960 index_finish_ns=783720 build_and_finish_ns=40999210 index_alloc=13840 pack_bytes=68223056
+    ma1420_index_holdout_test.go:73: MA1420 v=2 n=16384 w=4096 mode=1 pair=1 body_ns=39342675 drained_ns=933145 index_finish_ns=718483 build_and_finish_ns=40994303 index_alloc=13840 pack_bytes=68223056
+    ma1420_index_holdout_test.go:73: MA1420 v=2 n=16384 w=4096 mode=0 pair=1 body_ns=40704987 drained_ns=1036472 index_finish_ns=1069861 build_and_finish_ns=42811320 index_alloc=852240 pack_bytes=68223056
+    ma1420_index_holdout_test.go:73: MA1420 v=2 n=16384 w=4096 mode=0 pair=2 body_ns=59093293 drained_ns=827426 index_finish_ns=873215 build_and_finish_ns=60793934 index_alloc=852240 pack_bytes=68223056
+    ma1420_index_holdout_test.go:73: MA1420 v=2 n=16384 w=4096 mode=1 pair=2 body_ns=40408440 drained_ns=980221 index_finish_ns=871248 build_and_finish_ns=42259909 index_alloc=13840 pack_bytes=68223056
+    ma1420_index_holdout_test.go:73: MA1420 v=2 n=16384 w=4096 mode=1 pair=3 body_ns=40134662 drained_ns=1096387 index_finish_ns=788713 build_and_finish_ns=42019762 index_alloc=13840 pack_bytes=68223056
+    ma1420_index_holdout_test.go:73: MA1420 v=2 n=16384 w=4096 mode=0 pair=3 body_ns=40343707 drained_ns=1033993 index_finish_ns=854317 build_and_finish_ns=42232017 index_alloc=852240 pack_bytes=68223056
+    ma1420_index_holdout_test.go:73: MA1420 v=2 n=16384 w=4096 mode=0 pair=4 body_ns=38795721 drained_ns=1376964 index_finish_ns=1808203 build_and_finish_ns=41980888 index_alloc=852240 pack_bytes=68223056
+    ma1420_index_holdout_test.go:73: MA1420 v=2 n=16384 w=4096 mode=1 pair=4 body_ns=42625961 drained_ns=1003270 index_finish_ns=748218 build_and_finish_ns=44377449 index_alloc=13840 pack_bytes=68223056
+--- PASS: TestMA1420IndexHoldout (10.11s)
+    --- PASS: TestMA1420IndexHoldout/version=1 (5.51s)
+        --- PASS: TestMA1420IndexHoldout/version=1/records=4096/record_bytes=80 (0.04s)
+        --- PASS: TestMA1420IndexHoldout/version=1/records=4096/record_bytes=4096 (1.15s)
+        --- PASS: TestMA1420IndexHoldout/version=1/records=8192/record_bytes=80 (0.07s)
+        --- PASS: TestMA1420IndexHoldout/version=1/records=8192/record_bytes=4096 (1.18s)
+        --- PASS: TestMA1420IndexHoldout/version=1/records=16384/record_bytes=80 (0.14s)
+        --- PASS: TestMA1420IndexHoldout/version=1/records=16384/record_bytes=4096 (2.92s)
+    --- PASS: TestMA1420IndexHoldout/version=2 (4.61s)
+        --- PASS: TestMA1420IndexHoldout/version=2/records=4096/record_bytes=80 (0.03s)
+        --- PASS: TestMA1420IndexHoldout/version=2/records=4096/record_bytes=4096 (0.54s)
+        --- PASS: TestMA1420IndexHoldout/version=2/records=8192/record_bytes=80 (0.07s)
+        --- PASS: TestMA1420IndexHoldout/version=2/records=8192/record_bytes=4096 (1.03s)
+        --- PASS: TestMA1420IndexHoldout/version=2/records=16384/record_bytes=80 (0.19s)
+        --- PASS: TestMA1420IndexHoldout/version=2/records=16384/record_bytes=4096 (2.74s)
+PASS
+ok  	zeros3	10.132s
