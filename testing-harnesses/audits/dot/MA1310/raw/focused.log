@@ -1,0 +1,58 @@
+=== RUN   TestMA1310NamespaceVarint
+=== RUN   TestMA1310NamespaceVarint/wide
+    ma1310_test.go:259: lane=wide pair=0 mode=0 rows=64 versions=13824 cpu=7068000 wall=5438659 alloc=4092032 mallocs=46082
+    ma1310_test.go:259: lane=wide pair=0 mode=1 rows=64 versions=13824 cpu=6264000 wall=4922902 alloc=4091904 mallocs=46080
+    ma1310_test.go:259: lane=wide pair=1 mode=1 rows=64 versions=13824 cpu=5050000 wall=4056342 alloc=4091904 mallocs=46080
+    ma1310_test.go:259: lane=wide pair=1 mode=0 rows=64 versions=13824 cpu=6490000 wall=4972272 alloc=4091904 mallocs=46080
+    ma1310_test.go:259: lane=wide pair=2 mode=0 rows=64 versions=13824 cpu=6562000 wall=5006643 alloc=4092128 mallocs=46082
+    ma1310_test.go:259: lane=wide pair=2 mode=1 rows=64 versions=13824 cpu=5271000 wall=4275772 alloc=4091904 mallocs=46080
+    ma1310_test.go:259: lane=wide pair=3 mode=1 rows=64 versions=13824 cpu=6629000 wall=4914133 alloc=4091904 mallocs=46080
+    ma1310_test.go:259: lane=wide pair=3 mode=0 rows=64 versions=13824 cpu=6546000 wall=5072322 alloc=4091904 mallocs=46080
+    ma1310_test.go:259: lane=wide pair=4 mode=0 rows=64 versions=13824 cpu=10459000 wall=7097999 alloc=4091904 mallocs=46080
+    ma1310_test.go:259: lane=wide pair=4 mode=1 rows=64 versions=13824 cpu=6707000 wall=5137591 alloc=4091904 mallocs=46080
+    ma1310_test.go:259: lane=wide pair=5 mode=1 rows=64 versions=13824 cpu=7761000 wall=6057797 alloc=4091904 mallocs=46080
+    ma1310_test.go:259: lane=wide pair=5 mode=0 rows=64 versions=13824 cpu=7753000 wall=5617669 alloc=4092016 mallocs=46081
+    ma1310_test.go:259: lane=wide pair=6 mode=0 rows=64 versions=13824 cpu=9217000 wall=6693335 alloc=4092016 mallocs=46081
+    ma1310_test.go:259: lane=wide pair=6 mode=1 rows=64 versions=13824 cpu=6629000 wall=5219243 alloc=4092240 mallocs=46083
+    ma1310_test.go:259: lane=wide pair=7 mode=1 rows=64 versions=13824 cpu=6234000 wall=4772300 alloc=4091904 mallocs=46080
+    ma1310_test.go:259: lane=wide pair=7 mode=0 rows=64 versions=13824 cpu=6826000 wall=5652877 alloc=4091904 mallocs=46080
+=== RUN   TestMA1310NamespaceVarint/deep
+    ma1310_test.go:259: lane=deep pair=0 mode=0 rows=56 versions=80640 cpu=43137000 wall=31292177 alloc=23869552 mallocs=245953
+    ma1310_test.go:259: lane=deep pair=0 mode=1 rows=56 versions=80640 cpu=33299000 wall=24393112 alloc=23869552 mallocs=245953
+    ma1310_test.go:259: lane=deep pair=1 mode=1 rows=56 versions=80640 cpu=38409000 wall=27805539 alloc=23869440 mallocs=245952
+    ma1310_test.go:259: lane=deep pair=1 mode=0 rows=56 versions=80640 cpu=40863000 wall=29209910 alloc=23869440 mallocs=245952
+    ma1310_test.go:259: lane=deep pair=2 mode=0 rows=56 versions=80640 cpu=39754000 wall=28298265 alloc=23869552 mallocs=245953
+    ma1310_test.go:259: lane=deep pair=2 mode=1 rows=56 versions=80640 cpu=30633000 wall=23090725 alloc=23870896 mallocs=245965
+    ma1310_test.go:259: lane=deep pair=3 mode=1 rows=56 versions=80640 cpu=32314000 wall=23815125 alloc=23869440 mallocs=245952
+    ma1310_test.go:259: lane=deep pair=3 mode=0 rows=56 versions=80640 cpu=38838000 wall=28866843 alloc=23869440 mallocs=245952
+    ma1310_test.go:259: lane=deep pair=4 mode=0 rows=56 versions=80640 cpu=41931000 wall=29740228 alloc=23869440 mallocs=245952
+    ma1310_test.go:259: lane=deep pair=4 mode=1 rows=56 versions=80640 cpu=39100000 wall=28012044 alloc=23869440 mallocs=245952
+    ma1310_test.go:259: lane=deep pair=5 mode=1 rows=56 versions=80640 cpu=36856000 wall=26770168 alloc=23869440 mallocs=245952
+    ma1310_test.go:259: lane=deep pair=5 mode=0 rows=56 versions=80640 cpu=31918000 wall=24462831 alloc=23869440 mallocs=245952
+    ma1310_test.go:259: lane=deep pair=6 mode=0 rows=56 versions=80640 cpu=39290000 wall=28086612 alloc=23869440 mallocs=245952
+    ma1310_test.go:259: lane=deep pair=6 mode=1 rows=56 versions=80640 cpu=51174000 wall=34540826 alloc=23869440 mallocs=245952
+    ma1310_test.go:259: lane=deep pair=7 mode=1 rows=56 versions=80640 cpu=40138000 wall=29699578 alloc=23869440 mallocs=245952
+    ma1310_test.go:259: lane=deep pair=7 mode=0 rows=56 versions=80640 cpu=40128000 wall=28593641 alloc=23869664 mallocs=245954
+=== RUN   TestMA1310NamespaceVarint/curl
+    ma1310_test.go:259: lane=curl pair=0 mode=0 rows=64 versions=23040 cpu=10836000 wall=8378218 alloc=6832512 mallocs=73728
+    ma1310_test.go:259: lane=curl pair=0 mode=1 rows=64 versions=23040 cpu=9068000 wall=6936842 alloc=6832512 mallocs=73728
+    ma1310_test.go:259: lane=curl pair=1 mode=1 rows=64 versions=23040 cpu=11076000 wall=8332224 alloc=6832512 mallocs=73728
+    ma1310_test.go:259: lane=curl pair=1 mode=0 rows=64 versions=23040 cpu=11659000 wall=8614369 alloc=6832512 mallocs=73728
+    ma1310_test.go:259: lane=curl pair=2 mode=0 rows=64 versions=23040 cpu=10974000 wall=8247326 alloc=6832512 mallocs=73728
+    ma1310_test.go:259: lane=curl pair=2 mode=1 rows=64 versions=23040 cpu=10560000 wall=8245594 alloc=6832512 mallocs=73728
+    ma1310_test.go:259: lane=curl pair=3 mode=1 rows=64 versions=23040 cpu=10801000 wall=8269350 alloc=6832512 mallocs=73728
+    ma1310_test.go:259: lane=curl pair=3 mode=0 rows=64 versions=23040 cpu=11913000 wall=9568016 alloc=6832512 mallocs=73728
+    ma1310_test.go:259: lane=curl pair=4 mode=0 rows=64 versions=23040 cpu=11677000 wall=8947306 alloc=6832512 mallocs=73728
+    ma1310_test.go:259: lane=curl pair=4 mode=1 rows=64 versions=23040 cpu=11609000 wall=8673588 alloc=6832512 mallocs=73728
+    ma1310_test.go:259: lane=curl pair=5 mode=1 rows=64 versions=23040 cpu=11592000 wall=8483792 alloc=6832512 mallocs=73728
+    ma1310_test.go:259: lane=curl pair=5 mode=0 rows=64 versions=23040 cpu=10276000 wall=8094616 alloc=6832512 mallocs=73728
+    ma1310_test.go:259: lane=curl pair=6 mode=0 rows=64 versions=23040 cpu=9186000 wall=7211725 alloc=6832512 mallocs=73728
+    ma1310_test.go:259: lane=curl pair=6 mode=1 rows=64 versions=23040 cpu=11216000 wall=8819263 alloc=6832512 mallocs=73728
+    ma1310_test.go:259: lane=curl pair=7 mode=1 rows=64 versions=23040 cpu=9649000 wall=7538157 alloc=6832512 mallocs=73728
+    ma1310_test.go:259: lane=curl pair=7 mode=0 rows=64 versions=23040 cpu=8298000 wall=6604251 alloc=6832512 mallocs=73728
+--- PASS: TestMA1310NamespaceVarint (0.80s)
+    --- PASS: TestMA1310NamespaceVarint/wide (0.12s)
+    --- PASS: TestMA1310NamespaceVarint/deep (0.50s)
+    --- PASS: TestMA1310NamespaceVarint/curl (0.18s)
+PASS
+ok  	zeros3	0.807s

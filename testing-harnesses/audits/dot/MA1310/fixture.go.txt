@@ -1,0 +1,68 @@
+package main
+import("archive/tar";"compress/gzip";"bytes";"crypto/sha256";"encoding/binary";"fmt";"io";"os";"reflect";"runtime";"syscall";"testing";"time")
+type ma1310FastReader struct{nsReader}
+func(r *ma1310FastReader)uv()uint64{
+ if len(r.b)>0&&r.b[0]<128{
+   v:=uint64(r.b[0]);r.b=r.b[1:];return v
+ }
+ return r.nsReader.uv()
+}
+func(r *ma1310FastReader)lenBytes()[]byte{
+ n:=r.uv()
+ if r.err!=nil||n>uint64(len(r.b)){r.fail();return nil}
+ return r.take(int(n))
+}
+// INSERT FAST CURSOR AND SETUP
+func ma1310CPU() int64 {
+ var r syscall.Rusage
+ if e:=syscall.Getrusage(syscall.RUSAGE_SELF,&r);e!=nil{panic(e)}
+ return (r.Utime.Sec+r.Stime.Sec)*1e9 + (r.Utime.Usec+r.Stime.Usec)*1e3
+}
+func TestMA1310NamespaceVarint(t *testing.T){
+ g1CDCSpecific(t,"layout")
+ for _,x:=range []uint64{0,1,127,128,255,16384,1<<32,^uint64(0)}{
+  data:=binary.AppendUvarint(nil,x)
+  plain:=nsReader{b:append(bytes.Clone(data),42)}
+  fast:=ma1310FastReader{nsReader{b:append(bytes.Clone(data),42)}}
+  if plain.uv()!=fast.uv()||!bytes.Equal(plain.b,fast.b)||(plain.err!=nil)!=(fast.err!=nil){t.Fatal("value differs",x)}
+ }
+ for _,d:=range []struct{name string;keys,versions int}{{"wide",128,3},{"deep",56,20},{"curl",128,7}}{
+  t.Run(d.name,func(t *testing.T){
+   keys:=make([]string,d.keys)
+   for i:=range keys{keys[i]=fmt.Sprintf("tenant-%02d/path/object-%04d",i%4,i)}
+   var root string;var s *Store
+   if d.name=="curl"{keys=ma1310Names(t,d.keys);root,s=ma1310Mixed(t,keys)}else{root,s=pruneFixture(t,keys,d.versions)}
+   mustOK(t,s.nsConsolidate(true));mustOK(t,s.Close());s,e:=OpenStore(root);mustOK(t,e)
+   defer s.Close()
+   s.mu.Lock();view,release,e:=s.nsHistoryView(nsKey("b",""));s.mu.Unlock();mustOK(t,e);defer release()
+   var rows [][]byte
+   var g *nsGen
+   for view.next()&&len(rows)<64{
+    if view.from>=0{continue}
+    g=view.base.t.g
+    row:=bytes.Clone(view.payload)
+    a,e:=g.decodeHistory(row);mustOK(t,e)
+    b,e:=g.ma1310DecodeFast(row);mustOK(t,e)
+    if !reflect.DeepEqual(a,b){t.Fatal("full history changed",len(rows))}
+    rows=append(rows,row)
+   }
+   mustOK(t,view.err)
+   if len(rows)<32{t.Fatal("too few persisted histories",len(rows))}
+   for pair:=range 8{for slot:=range 2{
+    mode:=(pair+slot)%2
+    runtime.GC();var a,b runtime.MemStats;runtime.ReadMemStats(&a)
+    cpu,start:=ma1310CPU(),time.Now();total:=0
+    for range 72{
+      for _,row:=range rows{
+        var got []*historyVersionEntry;var e error
+        if mode==0{got,e=g.decodeHistory(row)}else{got,e=g.ma1310DecodeFast(row)}
+        mustOK(t,e);total+=len(got)
+      }
+    }
+    ns,elapsed:=ma1310CPU()-cpu,time.Since(start);runtime.ReadMemStats(&b)
+    t.Logf("lane=%s pair=%d mode=%d rows=%d versions=%d cpu=%d wall=%d alloc=%d mallocs=%d",
+      d.name,pair,mode,len(rows),total,ns,elapsed.Nanoseconds(),b.TotalAlloc-a.TotalAlloc,b.Mallocs-a.Mallocs)
+   }}
+  })
+ }
+}
