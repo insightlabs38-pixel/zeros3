@@ -1,0 +1,20 @@
+=== RUN   TestMA1495ExactLinkedRecency
+    ma1495_test.go:92: MA1495 exact cap=1 shape=repeat count=8192 evictions=682 linked_node=48 key_in_order=32
+    ma1495_test.go:92: MA1495 exact cap=1 shape=uniform count=8192 evictions=8049 linked_node=48 key_in_order=32
+    ma1495_test.go:92: MA1495 exact cap=1 shape=rotate count=8192 evictions=8191 linked_node=48 key_in_order=32
+    ma1495_test.go:92: MA1495 exact cap=1 shape=mixed count=8192 evictions=7767 linked_node=48 key_in_order=32
+    ma1495_test.go:92: MA1495 exact cap=32 shape=repeat count=8192 evictions=651 linked_node=48 key_in_order=32
+    ma1495_test.go:92: MA1495 exact cap=32 shape=uniform count=8192 evictions=5228 linked_node=48 key_in_order=32
+    ma1495_test.go:92: MA1495 exact cap=32 shape=rotate count=8192 evictions=8160 linked_node=48 key_in_order=32
+    ma1495_test.go:92: MA1495 exact cap=32 shape=mixed count=8192 evictions=748 linked_node=48 key_in_order=32
+    ma1495_test.go:92: MA1495 exact cap=256 shape=repeat count=8192 evictions=427 linked_node=48 key_in_order=32
+    ma1495_test.go:92: MA1495 exact cap=256 shape=uniform count=8192 evictions=1453 linked_node=48 key_in_order=32
+    ma1495_test.go:92: MA1495 exact cap=256 shape=rotate count=8192 evictions=7936 linked_node=48 key_in_order=32
+    ma1495_test.go:92: MA1495 exact cap=256 shape=mixed count=8192 evictions=136 linked_node=48 key_in_order=32
+    ma1495_test.go:92: MA1495 exact cap=4096 shape=repeat count=8192 evictions=0 linked_node=48 key_in_order=32
+    ma1495_test.go:92: MA1495 exact cap=4096 shape=uniform count=8192 evictions=0 linked_node=48 key_in_order=32
+    ma1495_test.go:92: MA1495 exact cap=4096 shape=rotate count=8192 evictions=4096 linked_node=48 key_in_order=32
+    ma1495_test.go:92: MA1495 exact cap=4096 shape=mixed count=8192 evictions=0 linked_node=48 key_in_order=32
+--- PASS: TestMA1495ExactLinkedRecency (2.12s)
+PASS
+ok  	zeros3	2.150s
