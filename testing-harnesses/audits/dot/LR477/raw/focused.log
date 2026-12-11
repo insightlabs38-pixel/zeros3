@@ -1,0 +1,24 @@
+=== RUN   TestLR477RankStage
+=== RUN   TestLR477RankStage/8192-0
+    lr477_rank_stage_test.go:78: LR477 n=8192 source_limit=0 projected=false pair=0 temp_rank_slots=8192 ns=1289301624 alloc=149577296 copies=16384 packs=5
+    lr477_rank_stage_test.go:78: LR477 n=8192 source_limit=0 projected=true pair=0 temp_rank_slots=8192 ns=771290133 alloc=149223072 copies=16384 packs=5
+    lr477_rank_stage_test.go:78: LR477 n=8192 source_limit=0 projected=true pair=1 temp_rank_slots=8192 ns=1185677458 alloc=148532320 copies=16384 packs=5
+    lr477_rank_stage_test.go:78: LR477 n=8192 source_limit=0 projected=false pair=1 temp_rank_slots=8192 ns=783977746 alloc=151585144 copies=16384 packs=5
+    lr477_rank_stage_test.go:78: LR477 n=8192 source_limit=0 projected=false pair=2 temp_rank_slots=8192 ns=1280978768 alloc=150036800 copies=16384 packs=5
+    lr477_rank_stage_test.go:78: LR477 n=8192 source_limit=0 projected=true pair=2 temp_rank_slots=8192 ns=790113153 alloc=149668936 copies=16384 packs=5
+    lr477_rank_stage_test.go:78: LR477 n=8192 source_limit=0 projected=true pair=3 temp_rank_slots=8192 ns=1164637598 alloc=149695456 copies=16384 packs=5
+    lr477_rank_stage_test.go:78: LR477 n=8192 source_limit=0 projected=false pair=3 temp_rank_slots=8192 ns=784415253 alloc=151718496 copies=16384 packs=5
+=== RUN   TestLR477RankStage/16384-1
+    lr477_rank_stage_test.go:78: LR477 n=16384 source_limit=1 projected=false pair=0 temp_rank_slots=16384 ns=1962654679 alloc=293183776 copies=32768 packs=10
+    lr477_rank_stage_test.go:78: LR477 n=16384 source_limit=1 projected=true pair=0 temp_rank_slots=16384 ns=2044406971 alloc=289397992 copies=32768 packs=10
+    lr477_rank_stage_test.go:78: LR477 n=16384 source_limit=1 projected=true pair=1 temp_rank_slots=16384 ns=1833518885 alloc=289291672 copies=32768 packs=10
+    lr477_rank_stage_test.go:78: LR477 n=16384 source_limit=1 projected=false pair=1 temp_rank_slots=16384 ns=1900566673 alloc=292812768 copies=32768 packs=10
+    lr477_rank_stage_test.go:78: LR477 n=16384 source_limit=1 projected=false pair=2 temp_rank_slots=16384 ns=1876430043 alloc=292409752 copies=32768 packs=10
+    lr477_rank_stage_test.go:78: LR477 n=16384 source_limit=1 projected=true pair=2 temp_rank_slots=16384 ns=1903554422 alloc=288746384 copies=32768 packs=10
+    lr477_rank_stage_test.go:78: LR477 n=16384 source_limit=1 projected=true pair=3 temp_rank_slots=16384 ns=1829224400 alloc=288493904 copies=32768 packs=10
+    lr477_rank_stage_test.go:78: LR477 n=16384 source_limit=1 projected=false pair=3 temp_rank_slots=16384 ns=1893595018 alloc=291726216 copies=32768 packs=10
+--- PASS: TestLR477RankStage (27.47s)
+    --- PASS: TestLR477RankStage/8192-0 (9.49s)
+    --- PASS: TestLR477RankStage/16384-1 (17.98s)
+PASS
+ok  	zeros3	27.491s

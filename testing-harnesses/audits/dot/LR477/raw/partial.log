@@ -1,0 +1,14 @@
+=== RUN   TestLR477RankStage
+=== RUN   TestLR477RankStage/16384-1
+    lr477_rank_stage_test.go:84: LR477 n=16384 source_limit=1 projected=false pair=0 temp_rank_slots=16384 ns=173304680 alloc=67490584 copies=2048 packs=16
+    lr477_rank_stage_test.go:84: LR477 n=16384 source_limit=1 projected=true pair=0 temp_rank_slots=1024 ns=154517593 alloc=62882984 copies=2048 packs=16
+    lr477_rank_stage_test.go:84: LR477 n=16384 source_limit=1 projected=true pair=1 temp_rank_slots=1024 ns=165305113 alloc=62039472 copies=2048 packs=16
+    lr477_rank_stage_test.go:84: LR477 n=16384 source_limit=1 projected=false pair=1 temp_rank_slots=16384 ns=176190810 alloc=68202416 copies=2048 packs=16
+    lr477_rank_stage_test.go:84: LR477 n=16384 source_limit=1 projected=false pair=2 temp_rank_slots=16384 ns=173325312 alloc=68246472 copies=2048 packs=16
+    lr477_rank_stage_test.go:84: LR477 n=16384 source_limit=1 projected=true pair=2 temp_rank_slots=1024 ns=178507820 alloc=62875888 copies=2048 packs=16
+    lr477_rank_stage_test.go:84: LR477 n=16384 source_limit=1 projected=true pair=3 temp_rank_slots=1024 ns=176496447 alloc=62847408 copies=2048 packs=16
+    lr477_rank_stage_test.go:84: LR477 n=16384 source_limit=1 projected=false pair=3 temp_rank_slots=16384 ns=169925988 alloc=68218568 copies=2048 packs=16
+--- PASS: TestLR477RankStage (3.68s)
+    --- PASS: TestLR477RankStage/16384-1 (3.68s)
+PASS
+ok  	zeros3	3.693s
