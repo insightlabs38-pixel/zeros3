@@ -1,0 +1,14 @@
+=== RUN   TestMA1520EntropyGateRealArtifactCensus
+    ma1520_test.go:75: MA1520 exact input=git-xz sha=8e6ff1adf702c26e75de1846498d00575ff7e9919305b38b4e27c5514062b13d alignment=0 file=7872356 blocks=120 gated=120 anchors=0 inspected=10 anchor_wins=0 forced_wins=0 saved=0
+    ma1520_test.go:75: MA1520 exact input=git-xz sha=8e6ff1adf702c26e75de1846498d00575ff7e9919305b38b4e27c5514062b13d alignment=8191 file=7872356 blocks=119 gated=119 anchors=0 inspected=10 anchor_wins=0 forced_wins=0 saved=0
+    ma1520_test.go:75: MA1520 exact input=ffmpeg-xz sha=d1406dea139dba8b99409d78222272fe25fe30cc5dad7e11c70874f45e4ed17f alignment=0 file=11104116 blocks=169 gated=169 anchors=0 inspected=15 anchor_wins=0 forced_wins=0 saved=0
+    ma1520_test.go:75: MA1520 exact input=ffmpeg-xz sha=d1406dea139dba8b99409d78222272fe25fe30cc5dad7e11c70874f45e4ed17f alignment=8191 file=11104116 blocks=169 gated=169 anchors=0 inspected=15 anchor_wins=0 forced_wins=0 saved=0
+    ma1520_test.go:75: MA1520 exact input=go-compiler sha=28d760ce44468fe3d4103227a3a5bc7d152423f5d1bb5c19fe5fd90498da755b alignment=0 file=28238898 blocks=430 gated=0 anchors=0 inspected=0 anchor_wins=0 forced_wins=0 saved=0
+    ma1520_test.go:75: MA1520 exact input=go-compiler sha=28d760ce44468fe3d4103227a3a5bc7d152423f5d1bb5c19fe5fd90498da755b alignment=8191 file=28238898 blocks=430 gated=0 anchors=0 inspected=0 anchor_wins=0 forced_wins=0 saved=0
+    ma1520_test.go:75: MA1520 exact input=go-linker sha=8a4b726d6e4a303289febe748c9296d02fae59bf9c4b06d0cc30d61edcf9788c alignment=0 file=7280416 blocks=111 gated=0 anchors=0 inspected=0 anchor_wins=0 forced_wins=0 saved=0
+    ma1520_test.go:75: MA1520 exact input=go-linker sha=8a4b726d6e4a303289febe748c9296d02fae59bf9c4b06d0cc30d61edcf9788c alignment=8191 file=7280416 blocks=110 gated=0 anchors=0 inspected=0 anchor_wins=0 forced_wins=0 saved=0
+    ma1520_test.go:75: MA1520 exact input=zeros3-test-binary sha=10a98a31f49decb03684ae9e2d0c81a3d32e30db03b414c5bf821845fbf53fbc alignment=0 file=59606970 blocks=909 gated=201 anchors=0 inspected=18 anchor_wins=0 forced_wins=0 saved=0
+    ma1520_test.go:75: MA1520 exact input=zeros3-test-binary sha=10a98a31f49decb03684ae9e2d0c81a3d32e30db03b414c5bf821845fbf53fbc alignment=8191 file=59606970 blocks=909 gated=200 anchors=0 inspected=18 anchor_wins=0 forced_wins=0 saved=0
+--- PASS: TestMA1520EntropyGateRealArtifactCensus (2.18s)
+PASS
+ok  	zeros3	2.196s
