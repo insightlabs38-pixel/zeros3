@@ -1,0 +1,43 @@
+=== RUN   TestMA1676ManifestDecodeValueBoundary
+=== RUN   TestMA1676ManifestDecodeValueBoundary/binary_on
+    ma1676_test.go:75: MA1676 row binary=on arm=0 pair=0 requests=14 packed_manifest_routes=420 alloc=5892208 count=31504 cpu_ns=14341000 wall_ns=11137697 proof=530cfb5e543a165dd59b1dc7e249dd893a1befc4d88b378d78d2051102f05a14
+    ma1676_test.go:75: MA1676 row binary=on arm=1 pair=0 requests=14 packed_manifest_routes=420 alloc=4668632 count=25620 cpu_ns=10589000 wall_ns=9568080 proof=530cfb5e543a165dd59b1dc7e249dd893a1befc4d88b378d78d2051102f05a14
+    ma1676_test.go:75: MA1676 row binary=on arm=1 pair=1 requests=14 packed_manifest_routes=420 alloc=4668632 count=25620 cpu_ns=11779000 wall_ns=10263351 proof=530cfb5e543a165dd59b1dc7e249dd893a1befc4d88b378d78d2051102f05a14
+    ma1676_test.go:75: MA1676 row binary=on arm=0 pair=1 requests=14 packed_manifest_routes=420 alloc=5891808 count=31499 cpu_ns=12485000 wall_ns=10637495 proof=530cfb5e543a165dd59b1dc7e249dd893a1befc4d88b378d78d2051102f05a14
+    ma1676_test.go:75: MA1676 row binary=on arm=0 pair=2 requests=14 packed_manifest_routes=420 alloc=5892208 count=31504 cpu_ns=13015000 wall_ns=11266602 proof=530cfb5e543a165dd59b1dc7e249dd893a1befc4d88b378d78d2051102f05a14
+    ma1676_test.go:75: MA1676 row binary=on arm=1 pair=2 requests=14 packed_manifest_routes=420 alloc=4668904 count=25622 cpu_ns=12019000 wall_ns=10442021 proof=530cfb5e543a165dd59b1dc7e249dd893a1befc4d88b378d78d2051102f05a14
+    ma1676_test.go:75: MA1676 row binary=on arm=1 pair=3 requests=14 packed_manifest_routes=420 alloc=4669576 count=25629 cpu_ns=12452000 wall_ns=10560669 proof=530cfb5e543a165dd59b1dc7e249dd893a1befc4d88b378d78d2051102f05a14
+    ma1676_test.go:75: MA1676 row binary=on arm=0 pair=3 requests=14 packed_manifest_routes=420 alloc=5894456 count=31526 cpu_ns=14546000 wall_ns=11976851 proof=530cfb5e543a165dd59b1dc7e249dd893a1befc4d88b378d78d2051102f05a14
+    ma1676_test.go:75: MA1676 row binary=on arm=0 pair=4 requests=14 packed_manifest_routes=420 alloc=5893464 count=31516 cpu_ns=12972000 wall_ns=11006631 proof=530cfb5e543a165dd59b1dc7e249dd893a1befc4d88b378d78d2051102f05a14
+    ma1676_test.go:75: MA1676 row binary=on arm=1 pair=4 requests=14 packed_manifest_routes=420 alloc=4669168 count=25624 cpu_ns=11396000 wall_ns=9829819 proof=530cfb5e543a165dd59b1dc7e249dd893a1befc4d88b378d78d2051102f05a14
+    ma1676_test.go:75: MA1676 row binary=on arm=1 pair=5 requests=14 packed_manifest_routes=420 alloc=4669072 count=25622 cpu_ns=11228000 wall_ns=9626242 proof=530cfb5e543a165dd59b1dc7e249dd893a1befc4d88b378d78d2051102f05a14
+    ma1676_test.go:75: MA1676 row binary=on arm=0 pair=5 requests=14 packed_manifest_routes=420 alloc=5892744 count=31508 cpu_ns=11864000 wall_ns=10028518 proof=530cfb5e543a165dd59b1dc7e249dd893a1befc4d88b378d78d2051102f05a14
+    ma1676_test.go:75: MA1676 row binary=on arm=0 pair=6 requests=14 packed_manifest_routes=420 alloc=5892696 count=31507 cpu_ns=13117000 wall_ns=10946200 proof=530cfb5e543a165dd59b1dc7e249dd893a1befc4d88b378d78d2051102f05a14
+    ma1676_test.go:75: MA1676 row binary=on arm=1 pair=6 requests=14 packed_manifest_routes=420 alloc=4669440 count=25626 cpu_ns=12616000 wall_ns=11198158 proof=530cfb5e543a165dd59b1dc7e249dd893a1befc4d88b378d78d2051102f05a14
+    ma1676_test.go:75: MA1676 row binary=on arm=1 pair=7 requests=14 packed_manifest_routes=420 alloc=4669840 count=25631 cpu_ns=11643000 wall_ns=10006274 proof=530cfb5e543a165dd59b1dc7e249dd893a1befc4d88b378d78d2051102f05a14
+    ma1676_test.go:75: MA1676 row binary=on arm=0 pair=7 requests=14 packed_manifest_routes=420 alloc=5890768 count=31488 cpu_ns=12356000 wall_ns=10576393 proof=530cfb5e543a165dd59b1dc7e249dd893a1befc4d88b378d78d2051102f05a14
+    ma1676_test.go:75: MA1676 row binary=on arm=0 pair=8 requests=14 packed_manifest_routes=420 alloc=5892480 count=31506 cpu_ns=13319000 wall_ns=11064748 proof=530cfb5e543a165dd59b1dc7e249dd893a1befc4d88b378d78d2051102f05a14
+    ma1676_test.go:75: MA1676 row binary=on arm=1 pair=8 requests=14 packed_manifest_routes=420 alloc=4670160 count=25634 cpu_ns=11683000 wall_ns=10126536 proof=530cfb5e543a165dd59b1dc7e249dd893a1befc4d88b378d78d2051102f05a14
+=== RUN   TestMA1676ManifestDecodeValueBoundary/binary_off
+    ma1676_test.go:75: MA1676 row binary=off arm=0 pair=0 requests=14 packed_manifest_routes=419 alloc=11048512 count=51902 cpu_ns=61271000 wall_ns=52189527 proof=ee7a197ae97eb213967759d4a63366c5ca3741224f1b486dfddca5b0f6b46418
+    ma1676_test.go:75: MA1676 row binary=off arm=1 pair=0 requests=14 packed_manifest_routes=419 alloc=11046144 count=51818 cpu_ns=58632000 wall_ns=51702534 proof=ee7a197ae97eb213967759d4a63366c5ca3741224f1b486dfddca5b0f6b46418
+    ma1676_test.go:75: MA1676 row binary=off arm=1 pair=1 requests=14 packed_manifest_routes=419 alloc=11036024 count=51710 cpu_ns=53861000 wall_ns=49418415 proof=ee7a197ae97eb213967759d4a63366c5ca3741224f1b486dfddca5b0f6b46418
+    ma1676_test.go:75: MA1676 row binary=off arm=0 pair=1 requests=14 packed_manifest_routes=419 alloc=11065400 count=52026 cpu_ns=50571000 wall_ns=46780483 proof=ee7a197ae97eb213967759d4a63366c5ca3741224f1b486dfddca5b0f6b46418
+    ma1676_test.go:75: MA1676 row binary=off arm=0 pair=2 requests=14 packed_manifest_routes=419 alloc=11054640 count=51867 cpu_ns=55588000 wall_ns=50818693 proof=ee7a197ae97eb213967759d4a63366c5ca3741224f1b486dfddca5b0f6b46418
+    ma1676_test.go:75: MA1676 row binary=off arm=1 pair=2 requests=14 packed_manifest_routes=419 alloc=11064352 count=51986 cpu_ns=54111000 wall_ns=49180272 proof=ee7a197ae97eb213967759d4a63366c5ca3741224f1b486dfddca5b0f6b46418
+    ma1676_test.go:75: MA1676 row binary=off arm=1 pair=3 requests=14 packed_manifest_routes=419 alloc=11050632 count=51820 cpu_ns=53222000 wall_ns=48544023 proof=ee7a197ae97eb213967759d4a63366c5ca3741224f1b486dfddca5b0f6b46418
+    ma1676_test.go:75: MA1676 row binary=off arm=0 pair=3 requests=14 packed_manifest_routes=419 alloc=11055520 count=51920 cpu_ns=132300000 wall_ns=117551304 proof=ee7a197ae97eb213967759d4a63366c5ca3741224f1b486dfddca5b0f6b46418
+    ma1676_test.go:75: MA1676 row binary=off arm=0 pair=4 requests=14 packed_manifest_routes=419 alloc=11056344 count=51932 cpu_ns=101020000 wall_ns=88722472 proof=ee7a197ae97eb213967759d4a63366c5ca3741224f1b486dfddca5b0f6b46418
+    ma1676_test.go:75: MA1676 row binary=off arm=1 pair=4 requests=14 packed_manifest_routes=419 alloc=11057400 count=51938 cpu_ns=58294000 wall_ns=53758970 proof=ee7a197ae97eb213967759d4a63366c5ca3741224f1b486dfddca5b0f6b46418
+    ma1676_test.go:75: MA1676 row binary=off arm=1 pair=5 requests=14 packed_manifest_routes=419 alloc=11035464 count=51700 cpu_ns=55120000 wall_ns=51014022 proof=ee7a197ae97eb213967759d4a63366c5ca3741224f1b486dfddca5b0f6b46418
+    ma1676_test.go:75: MA1676 row binary=off arm=0 pair=5 requests=14 packed_manifest_routes=419 alloc=11034224 count=51694 cpu_ns=53586000 wall_ns=49905830 proof=ee7a197ae97eb213967759d4a63366c5ca3741224f1b486dfddca5b0f6b46418
+    ma1676_test.go:75: MA1676 row binary=off arm=0 pair=6 requests=14 packed_manifest_routes=419 alloc=11054168 count=51896 cpu_ns=51138000 wall_ns=48346973 proof=ee7a197ae97eb213967759d4a63366c5ca3741224f1b486dfddca5b0f6b46418
+    ma1676_test.go:75: MA1676 row binary=off arm=1 pair=6 requests=14 packed_manifest_routes=419 alloc=11048352 count=51836 cpu_ns=51257000 wall_ns=47621418 proof=ee7a197ae97eb213967759d4a63366c5ca3741224f1b486dfddca5b0f6b46418
+    ma1676_test.go:75: MA1676 row binary=off arm=1 pair=7 requests=14 packed_manifest_routes=419 alloc=11044000 count=51794 cpu_ns=51396000 wall_ns=47481653 proof=ee7a197ae97eb213967759d4a63366c5ca3741224f1b486dfddca5b0f6b46418
+    ma1676_test.go:75: MA1676 row binary=off arm=0 pair=7 requests=14 packed_manifest_routes=419 alloc=11044736 count=51802 cpu_ns=104609000 wall_ns=99491673 proof=ee7a197ae97eb213967759d4a63366c5ca3741224f1b486dfddca5b0f6b46418
+    ma1676_test.go:75: MA1676 row binary=off arm=0 pair=8 requests=14 packed_manifest_routes=419 alloc=11045248 count=51799 cpu_ns=52055000 wall_ns=48379410 proof=ee7a197ae97eb213967759d4a63366c5ca3741224f1b486dfddca5b0f6b46418
+    ma1676_test.go:75: MA1676 row binary=off arm=1 pair=8 requests=14 packed_manifest_routes=419 alloc=11077480 count=52153 cpu_ns=53095000 wall_ns=48461804 proof=ee7a197ae97eb213967759d4a63366c5ca3741224f1b486dfddca5b0f6b46418
+--- PASS: TestMA1676ManifestDecodeValueBoundary (1.68s)
+    --- PASS: TestMA1676ManifestDecodeValueBoundary/binary_on (0.39s)
+    --- PASS: TestMA1676ManifestDecodeValueBoundary/binary_off (1.29s)
+PASS
