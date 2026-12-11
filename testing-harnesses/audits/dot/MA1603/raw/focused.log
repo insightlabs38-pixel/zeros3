@@ -1,0 +1,24 @@
+=== RUN   TestMA1603MultipartReadWorkspace
+    ma1603_test.go:116: MA1603 exact lane=loose pair=0 arm=0 signed=1 body=12582912 refs=109 reads=109 pack=0 loose=0 alloc=13303664 nalloc=2000 cpu_ns=35444000 wall_ns=25375584
+    ma1603_test.go:116: MA1603 exact lane=loose pair=0 arm=1 signed=1 body=12582912 refs=109 reads=109 pack=0 loose=109 alloc=718872 nalloc=1136 cpu_ns=26640000 wall_ns=18188724
+    ma1603_test.go:116: MA1603 exact lane=loose pair=1 arm=1 signed=1 body=12582912 refs=109 reads=109 pack=0 loose=109 alloc=784568 nalloc=1137 cpu_ns=26058000 wall_ns=18350004
+    ma1603_test.go:116: MA1603 exact lane=loose pair=1 arm=0 signed=1 body=12582912 refs=109 reads=109 pack=0 loose=0 alloc=13182512 nalloc=1350 cpu_ns=28557000 wall_ns=19609992
+    ma1603_test.go:116: MA1603 exact lane=loose pair=2 arm=0 signed=1 body=12582912 refs=109 reads=109 pack=0 loose=0 alloc=13249568 nalloc=1366 cpu_ns=28459000 wall_ns=19540972
+    ma1603_test.go:116: MA1603 exact lane=loose pair=2 arm=1 signed=1 body=12582912 refs=109 reads=109 pack=0 loose=109 alloc=718864 nalloc=1132 cpu_ns=28935000 wall_ns=21100078
+    ma1603_test.go:116: MA1603 exact lane=loose pair=3 arm=1 signed=1 body=12582912 refs=109 reads=109 pack=0 loose=109 alloc=785192 nalloc=1147 cpu_ns=26690000 wall_ns=18706586
+    ma1603_test.go:116: MA1603 exact lane=loose pair=3 arm=0 signed=1 body=12582912 refs=109 reads=109 pack=0 loose=0 alloc=13183752 nalloc=1364 cpu_ns=28475000 wall_ns=19500417
+    ma1603_test.go:116: MA1603 exact lane=loose pair=4 arm=0 signed=1 body=12582912 refs=109 reads=109 pack=0 loose=0 alloc=13183848 nalloc=1354 cpu_ns=27460000 wall_ns=19573136
+    ma1603_test.go:116: MA1603 exact lane=loose pair=4 arm=1 signed=1 body=12582912 refs=109 reads=109 pack=0 loose=109 alloc=718792 nalloc=1135 cpu_ns=26399000 wall_ns=18427811
+    ma1603_test.go:116: MA1603 exact lane=packed pair=0 arm=0 signed=1 body=12582912 refs=109 reads=109 pack=0 loose=0 alloc=17315248 nalloc=1189 cpu_ns=50124000 wall_ns=39294511
+    ma1603_test.go:116: MA1603 exact lane=packed pair=0 arm=1 signed=1 body=12582912 refs=109 reads=109 pack=109 loose=0 alloc=822360 nalloc=813 cpu_ns=45167000 wall_ns=36896713
+    ma1603_test.go:116: MA1603 exact lane=packed pair=1 arm=1 signed=1 body=12582912 refs=109 reads=109 pack=109 loose=0 alloc=922216 nalloc=825 cpu_ns=39638000 wall_ns=31823457
+    ma1603_test.go:116: MA1603 exact lane=packed pair=1 arm=0 signed=1 body=12582912 refs=109 reads=109 pack=0 loose=0 alloc=15903784 nalloc=1025 cpu_ns=46174000 wall_ns=37048457
+    ma1603_test.go:116: MA1603 exact lane=packed pair=2 arm=0 signed=1 body=12582912 refs=109 reads=109 pack=0 loose=0 alloc=15939320 nalloc=1044 cpu_ns=47953000 wall_ns=36765289
+    ma1603_test.go:116: MA1603 exact lane=packed pair=2 arm=1 signed=1 body=12582912 refs=109 reads=109 pack=109 loose=0 alloc=888288 nalloc=816 cpu_ns=39895000 wall_ns=32138362
+    ma1603_test.go:116: MA1603 exact lane=packed pair=3 arm=1 signed=1 body=12582912 refs=109 reads=109 pack=109 loose=0 alloc=821800 nalloc=805 cpu_ns=43030000 wall_ns=34848558
+    ma1603_test.go:116: MA1603 exact lane=packed pair=3 arm=0 signed=1 body=12582912 refs=109 reads=109 pack=0 loose=0 alloc=15940456 nalloc=1057 cpu_ns=56051000 wall_ns=45254822
+    ma1603_test.go:116: MA1603 exact lane=packed pair=4 arm=0 signed=1 body=12582912 refs=109 reads=109 pack=0 loose=0 alloc=15970216 nalloc=1027 cpu_ns=43997000 wall_ns=35703254
+    ma1603_test.go:116: MA1603 exact lane=packed pair=4 arm=1 signed=1 body=12582912 refs=109 reads=109 pack=109 loose=0 alloc=887960 nalloc=815 cpu_ns=41547000 wall_ns=33338471
+--- PASS: TestMA1603MultipartReadWorkspace (2.12s)
+PASS
+ok  	zeros3	2.126s

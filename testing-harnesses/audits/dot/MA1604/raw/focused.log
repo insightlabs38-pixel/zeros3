@@ -1,0 +1,24 @@
+=== RUN   TestMA1604RawAndMixedWorkspace
+    ma1604_test.go:119: MA1604 exact lane=packed-raw pair=0 arm=0 signed=1 body=12582912 refs=188 reads=190 pack=0 loose=0 alloc=14552128 nalloc=1720 cpu_ns=27192000 wall_ns=18356700
+    ma1604_test.go:119: MA1604 exact lane=packed-raw pair=0 arm=1 signed=1 body=12582912 refs=188 reads=190 pack=190 loose=0 alloc=1032144 nalloc=1279 cpu_ns=24799000 wall_ns=17010021
+    ma1604_test.go:119: MA1604 exact lane=packed-raw pair=1 arm=1 signed=1 body=12582912 refs=188 reads=190 pack=190 loose=0 alloc=1033664 nalloc=1296 cpu_ns=26614000 wall_ns=19299691
+    ma1604_test.go:119: MA1604 exact lane=packed-raw pair=1 arm=0 signed=1 body=12582912 refs=188 reads=190 pack=0 loose=0 alloc=13428088 nalloc=1471 cpu_ns=26766000 wall_ns=18263550
+    ma1604_test.go:119: MA1604 exact lane=packed-raw pair=2 arm=0 signed=1 body=12582912 refs=188 reads=190 pack=0 loose=0 alloc=13362472 nalloc=1470 cpu_ns=32718000 wall_ns=24250446
+    ma1604_test.go:119: MA1604 exact lane=packed-raw pair=2 arm=1 signed=1 body=12582912 refs=188 reads=190 pack=190 loose=0 alloc=1101104 nalloc=1306 cpu_ns=29732000 wall_ns=19955694
+    ma1604_test.go:119: MA1604 exact lane=packed-raw pair=3 arm=1 signed=1 body=12582912 refs=188 reads=190 pack=190 loose=0 alloc=1033048 nalloc=1287 cpu_ns=28733000 wall_ns=19120767
+    ma1604_test.go:119: MA1604 exact lane=packed-raw pair=3 arm=0 signed=1 body=12582912 refs=188 reads=190 pack=0 loose=0 alloc=13362008 nalloc=1469 cpu_ns=24764000 wall_ns=16272009
+    ma1604_test.go:119: MA1604 exact lane=packed-raw pair=4 arm=0 signed=1 body=12582912 refs=188 reads=190 pack=0 loose=0 alloc=13364304 nalloc=1481 cpu_ns=27957000 wall_ns=18270350
+    ma1604_test.go:119: MA1604 exact lane=packed-raw pair=4 arm=1 signed=1 body=12582912 refs=188 reads=190 pack=190 loose=0 alloc=1032056 nalloc=1278 cpu_ns=24955000 wall_ns=17101253
+    ma1604_test.go:119: MA1604 exact lane=mixed pair=0 arm=0 signed=1 body=12582912 refs=188 reads=190 pack=0 loose=0 alloc=13468432 nalloc=1813 cpu_ns=27441000 wall_ns=18234582
+    ma1604_test.go:119: MA1604 exact lane=mixed pair=0 arm=1 signed=1 body=12582912 refs=188 reads=190 pack=156 loose=34 alloc=1326568 nalloc=1396 cpu_ns=26087000 wall_ns=18547232
+    ma1604_test.go:119: MA1604 exact lane=mixed pair=1 arm=1 signed=1 body=12582912 refs=188 reads=190 pack=156 loose=34 alloc=1261192 nalloc=1395 cpu_ns=25724000 wall_ns=17228365
+    ma1604_test.go:119: MA1604 exact lane=mixed pair=1 arm=0 signed=1 body=12582912 refs=188 reads=190 pack=0 loose=0 alloc=13389624 nalloc=1614 cpu_ns=147021000 wall_ns=115754162
+    ma1604_test.go:119: MA1604 exact lane=mixed pair=2 arm=0 signed=1 body=12582912 refs=188 reads=190 pack=0 loose=0 alloc=13389712 nalloc=1617 cpu_ns=114184000 wall_ns=104038637
+    ma1604_test.go:119: MA1604 exact lane=mixed pair=2 arm=1 signed=1 body=12582912 refs=188 reads=190 pack=156 loose=34 alloc=1260480 nalloc=1387 cpu_ns=25035000 wall_ns=17181079
+    ma1604_test.go:119: MA1604 exact lane=mixed pair=3 arm=1 signed=1 body=12582912 refs=188 reads=190 pack=156 loose=34 alloc=1261944 nalloc=1401 cpu_ns=26027000 wall_ns=18391798
+    ma1604_test.go:119: MA1604 exact lane=mixed pair=3 arm=0 signed=1 body=12582912 refs=188 reads=190 pack=0 loose=0 alloc=13389624 nalloc=1618 cpu_ns=24707000 wall_ns=17366348
+    ma1604_test.go:119: MA1604 exact lane=mixed pair=4 arm=0 signed=1 body=12582912 refs=188 reads=190 pack=0 loose=0 alloc=13455608 nalloc=1612 cpu_ns=26365000 wall_ns=17836507
+    ma1604_test.go:119: MA1604 exact lane=mixed pair=4 arm=1 signed=1 body=12582912 refs=188 reads=190 pack=156 loose=34 alloc=1326488 nalloc=1395 cpu_ns=26080000 wall_ns=17977204
+--- PASS: TestMA1604RawAndMixedWorkspace (1.86s)
+PASS
+ok  	zeros3	1.868s
