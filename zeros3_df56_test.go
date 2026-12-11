@@ -25,9 +25,9 @@ import (
 // DF56: unified publication units (section 4e).
 
 func df56Writer(t testing.TB, on bool) {
-	old := txnPublicationDefault
-	txnPublicationDefault = on
-	t.Cleanup(func() { txnPublicationDefault = old })
+	old := txnPublicationForce
+	txnPublicationForce = map[bool]string{true: "txn", false: "split"}[on]
+	t.Cleanup(func() { txnPublicationForce = old })
 }
 
 func df56Body(r *rand.Rand, n int) []byte {
@@ -392,7 +392,7 @@ func TestDF56FenceAndMixedStore(t *testing.T) {
 	if strings.Contains(string(fmtBytes), txnPubFeature) {
 		t.Fatal("split writer fenced the store")
 	}
-	txnPublicationDefault = true
+	txnPublicationForce = "txn"
 	s = df56Check(t, dir, want)
 	durable := df56JournalSize(t, dir)
 	want["new"] = []byte("txn writer")
@@ -403,7 +403,7 @@ func TestDF56FenceAndMixedStore(t *testing.T) {
 	if !strings.Contains(string(fmtBytes), txnPubFeature) {
 		t.Fatal("no fence")
 	}
-	txnPublicationDefault = false
+	txnPublicationForce = "split"
 	s2 := df56Check(t, img, want)
 	if s2.txnRedone != 1 || s2.txnKey != nil {
 		t.Fatalf("split reopen: redone %d, writer key %v", s2.txnRedone, s2.txnKey != nil)
@@ -581,7 +581,7 @@ func df56Acks(t *testing.T, path string) (acked, inflight map[string]string) {
 }
 
 func df56Child(t *testing.T, dir string) {
-	txnPublicationDefault = true
+	txnPublicationForce = "txn"
 	segTargetBytes = 1 << 20 // roll and seal during the run
 	store := filepath.Join(dir, "store")
 	s, err := OpenStore(store)
@@ -689,9 +689,11 @@ func df56Child(t *testing.T, dir string) {
 }
 
 // TestDF56SegmentFaults: an out-of-space segment write is durably undone and
-// transient (the next PUT succeeds without a reopen); a failed segment fsync
-// leaves the unit's durability unknown, so the journal is poisoned and the
-// next open resolves it either way, consistently.
+// transient (the next PUT succeeds without a reopen). DF75: so is a failed
+// segment fsync whose cut back is itself synced: the batch is durably absent,
+// only its members fail, and later commits proceed. A failed fsync whose cut
+// cannot be made durable leaves the unit's durability unknown, so the journal
+// is poisoned and the next open resolves it either way, consistently.
 func TestDF56SegmentFaults(t *testing.T) {
 	df56Writer(t, true)
 	dir := t.TempDir()
@@ -710,6 +712,20 @@ func TestDF56SegmentFaults(t *testing.T) {
 	}
 	segWriteAt = oldW
 	mustOK2(s.PutObject("b", "after", []byte("space again"), "", nil))
+	fails := 1
+	segSync = func(f *os.File) error {
+		if fails > 0 {
+			fails--
+			return syscall.EIO
+		}
+		return f.Sync()
+	}
+	if _, err := s.PutObject("b", "eio-cut", []byte("durably cut"), "", nil); err == nil {
+		t.Fatal("a failed fsync acknowledged")
+	} else if strings.Contains(err.Error(), "poisoned") {
+		t.Fatalf("a durably cut batch poisoned the journal: %v", err)
+	}
+	mustOK2(s.PutObject("b", "after-cut", []byte("contained"), "", nil))
 	segSync = func(f *os.File) error { return syscall.EIO }
 	if _, err := s.PutObject("b", "eio", []byte("unknown"), "", nil); err == nil {
 		t.Fatal("a failed fsync acknowledged")
@@ -720,7 +736,8 @@ func TestDF56SegmentFaults(t *testing.T) {
 	}
 	mustOK(t, s.Close())
 	for range 2 {
-		s := df56Check(t, dir, map[string][]byte{"a": []byte("first"), "after": []byte("space again"), "full": nil, "later": nil})
+		s := df56Check(t, dir, map[string][]byte{"a": []byte("first"), "after": []byte("space again"), "full": nil, "later": nil,
+			"eio-cut": nil, "after-cut": []byte("contained")})
 		if vr, err := s.Verify(true); err != nil || !vr.OK() {
 			t.Fatalf("verify -deep: %v %+v", err, vr.Issues)
 		}
@@ -847,7 +864,7 @@ func TestDF56SplitReopenSealSyncs(t *testing.T) {
 	dir, _, want, s := df56Populate(t, 7)
 	img := df56Image(t, dir, -1) // a kill: unsynced journal pages survive
 	s.Close()
-	txnPublicationDefault = false
+	txnPublicationForce = "split"
 	s2 := df56Check(t, img, want)
 	defer s2.Close()
 	var syncs atomic.Int64
@@ -883,7 +900,9 @@ func TestDF56FrameWriteFailure(t *testing.T) {
 	}
 	_, err = s.PutObject("b", "x", []byte("durable through its unit"), "", nil)
 	testJournalFault = nil
-	mustOK(t, err)
+	if err == nil { // DF75: no acknowledgement without the frames in visibility.log
+		t.Fatal("a commit whose frames were not written was acknowledged")
+	}
 	if _, err := s.PutObject("b", "y", []byte("no"), "", nil); err == nil {
 		t.Fatal("journal not poisoned")
 	}
@@ -937,17 +956,19 @@ func TestDF56PanicReleasesSegment(t *testing.T) {
 	}
 }
 
-// TestDF56SharedViewDegraded: a read-only view cannot restore units, so while an
-// acknowledged unit's frames are missing from the journal (here its frame write
-// failed) it reports itself degraded; after an owner open restores them it is
-// complete again.
+// TestDF56SharedViewDegraded: a read-only view cannot restore units. A unit
+// whose frames were never written (the frame write failed) belongs to a commit
+// that was not acknowledged (DF75), so in the boot that wrote the watermark the
+// view is the consistent journal prefix without it; after a host restart (the
+// journal may then have lost acknowledged frames) the view is refused as
+// degraded. An owner open restores the unit's frames either way.
 func TestDF56SharedViewDegraded(t *testing.T) {
 	df56Writer(t, true)
 	dir := t.TempDir()
 	s, err := OpenStore(dir)
 	mustOK(t, err)
 	mustOK(t, s.CreateBucket("b"))
-	want := map[string][]byte{"a": []byte("before"), "x": []byte("acknowledged through its unit")}
+	want := map[string][]byte{"a": []byte("before"), "x": []byte("durable through its unit")}
 	mustOK2(s.PutObject("b", "a", want["a"], "", nil))
 	testJournalFault = func(point string, _ int) (int, error) {
 		if point == faultJournalWrite {
@@ -957,21 +978,27 @@ func TestDF56SharedViewDegraded(t *testing.T) {
 	}
 	_, err = s.PutObject("b", "x", want["x"], "", nil)
 	testJournalFault = nil
-	mustOK(t, err)
+	if err == nil {
+		t.Fatal("acknowledged without its frames")
+	}
 	img := df56Image(t, dir, -1)
 	s.Close()
+	sh, err := OpenStoreShared(img) // same boot: the prefix is consistent
+	mustOK(t, err)
+	if _, _, err := sh.GetObject("b", "x"); !errors.Is(err, errNoSuchKey) {
+		t.Fatalf("x before the owner open: %v", err)
+	}
+	mustOK(t, sh.Close())
+	other := [16]byte{0xb0, 0x07}
+	testBootID = &other // a host restart
 	if sh, err := OpenStoreShared(img); err == nil || !errors.Is(err, errStoreDegraded) {
 		if sh != nil {
 			sh.Close()
 		}
-		t.Fatalf("shared open with a pending unit not refused as degraded: %v", err)
+		testBootID = nil
+		t.Fatalf("after a host restart a pending unit must degrade the view: %v", err)
 	}
-	sh, err := OpenStoreSharedPrefix(img)
-	mustOK(t, err)
-	if err := sh.Degraded(); err == nil || !errors.Is(err, errStoreDegraded) {
-		t.Fatalf("prefix view with a pending unit not degraded: %v", err)
-	}
-	mustOK(t, sh.Close())
+	testBootID = nil
 	df56Check(t, img, want).Close() // owner open restores
 	sh, err = OpenStoreShared(img)
 	mustOK(t, err)

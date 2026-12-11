@@ -501,6 +501,7 @@ func TestDF52OldBuildRefuses(t *testing.T) {
 	t.Setenv("ZEROS3_PACK_FORMAT", "1")
 	t.Setenv("ZEROS3_MANIFEST_BINARY", "zmf2") // DF71: the DF51 build reads ZMF2, not ZMF4
 	t.Setenv("ZEROS3_JOURNAL_COMPACT", "put")  // DF73: likewise ZJP1 frames, not the journalcompact2 generation
+	t.Setenv("ZEROS3_PUBLICATION", "split")    // DF75: and the split writer (no txnpub fence)
 	legacy := t.TempDir()
 	s = b4OpenMaint(t, legacy)
 	lb := df52Fill(t, s, 120, 4)

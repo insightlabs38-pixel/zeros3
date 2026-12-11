@@ -666,7 +666,8 @@ func TestB9OldBinaryRefuses(t *testing.T) {
 	old := buildBinaryAt(t, "1e261c299e52478f736ba88b803c53eed8298489")
 	t.Setenv("ZEROS3_JOURNAL_COMPACT", "off") // DF40: keep this test's fence (ag) the first unknown feature
 	t.Setenv("ZEROS3_MANIFEST_BINARY", "off")
-	t.Setenv("ZEROS3_PACK_FORMAT", "1") // DF52: likewise keep pack format 1 (packhdr2 would be the first unknown feature)
+	t.Setenv("ZEROS3_PACK_FORMAT", "1")     // DF52: likewise keep pack format 1 (packhdr2 would be the first unknown feature)
+	t.Setenv("ZEROS3_PUBLICATION", "split") // DF75: likewise no publication units (txnpub)
 	b9Grouped(t, 4<<10)
 	l := newAuthLab(t)
 	b9SmallHistory(l, 17, 8, 2)

@@ -185,6 +185,7 @@ type fb01rKillResult struct {
 // followed by an automatic owner open in the same boot with no acknowledged
 // loss. FB01R_KILL_ROUNDS sets the random rounds (default 6).
 func TestFB01RKill(t *testing.T) {
+	splitJournalWriter(t) // DF75: the split writer's journal barrier is the subject
 	if testing.Short() {
 		t.Skip("spawns processes")
 	}
@@ -305,6 +306,7 @@ func TestFB01RKill(t *testing.T) {
 // alone (ZEROS3_JOURNAL_WATERMARK=off) is refused, as in FB-01, and needs
 // salvage; with the watermark it recovers by itself (TestFB01RKill).
 func TestFB01RKillWithoutWatermark(t *testing.T) {
+	splitJournalWriter(t) // DF75: the split writer's journal barrier is the subject
 	if testing.Short() {
 		t.Skip("spawns processes")
 	}

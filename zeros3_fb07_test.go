@@ -237,6 +237,7 @@ func TestFB07PhysicalRepairPublicationCut(t *testing.T) {
 }
 
 func TestFB07SealedRawCarry(t *testing.T) {
+	splitJournalWriter(t)      // DF75: the source pack composition (a unit group puts the manifest beside its chunk)
 	g1CDCSpecific(t, "layout") // DF39: asserts the physical placement of CDC chunks (packs, segments, tiers, dictionaries, descriptors, remote spans)
 	for _, lane := range []string{"two-hashes", "altered-after-proof", "compressed-source-fallback"} {
 		t.Run(lane, func(t *testing.T) {

@@ -181,6 +181,7 @@ func (c *df26CountReader) Read(p []byte) (int, error) {
 // journal append that runs out of space answers 507, does not poison the
 // journal, and the next write is acknowledged and survives reopen.
 func TestDF26InsufficientStorage(t *testing.T) {
+	splitJournalWriter(t) // DF75: the split writer's journal barrier is the subject
 	dir := t.TempDir()
 	s, err := OpenStore(dir)
 	mustOK(t, err)

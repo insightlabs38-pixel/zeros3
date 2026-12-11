@@ -1,0 +1,9 @@
+# footprint after PUT / repack -apply (DF72 default admission) / gc -apply + repack -apply; comb (integrated predecessor) binary, split vs ZEROS3_PUBLICATION=txn
+c1 split put=8111055 repack=2595322 gc+repack=2595322 verify=[result           OK]
+c1 txn put=8392573 repack=2597370 gc+repack=2597370 verify=[result           OK]
+c16 split put=8111055 repack=2596714 gc+repack=2596714 verify=[result           OK]
+c16 txn put=8276085 repack=2598279 gc+repack=2598279 verify=[result           OK]
+v4 split put=2658051 repack=1157901 gc+repack=1157901 verify=[result           OK]
+v4 txn put=2818006 repack=1157752 gc+repack=1157752 verify=[result           OK]
+rnd split put=4842744 repack=4998808 gc+repack=4998808 verify=[result           OK]
+rnd txn put=5113021 repack=5312713 gc+repack=5312713 verify=[result           OK]

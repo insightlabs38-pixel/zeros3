@@ -1,0 +1,34 @@
+# 3-round screen (base = integrated 6a060cad0 build, d75 = candidate draft)
+c1: base-split devB/op=2.396e+04 devW/op=4.107 p50=0.7407 p99=2.27 wall=0.9467 cpu_ms/op=0.7206 du=8.111e+06
+   base-txn   devB/op=0.668x devW/op=0.507x p50=0.883x p99=1.117x wall=0.893x cpu_ms/op=0.938x du=1.035x
+   d75        devB/op=0.664x devW/op=0.502x p50=0.855x p99=0.790x wall=0.935x cpu_ms/op=0.877x du=1.035x
+   d75-split  devB/op=1.103x devW/op=1.146x p50=1.050x p99=1.095x wall=1.086x cpu_ms/op=1.025x du=1.000x
+c16: base-split devB/op=1.225e+04 devW/op=1.237 p50=2.269 p99=18.78 wall=0.2156 cpu_ms/op=0.3381 du=8.111e+06
+   base-txn   devB/op=0.738x devW/op=0.331x p50=0.973x p99=0.447x wall=0.837x cpu_ms/op=0.974x du=1.020x
+   d75        devB/op=0.736x devW/op=0.326x p50=1.111x p99=0.477x wall=0.963x cpu_ms/op=1.053x du=1.020x
+   d75-split  devB/op=0.969x devW/op=0.924x p50=1.166x p99=0.445x wall=1.035x cpu_ms/op=1.000x du=1.000x
+v4: base-split devB/op=1.915e+04 devW/op=3.69 p50=1.217 p99=6.844 wall=0.1997 cpu_ms/op=0.3721 du=2.658e+06
+   base-txn   devB/op=0.604x devW/op=0.480x p50=0.737x p99=0.974x wall=0.871x cpu_ms/op=0.875x du=1.060x
+   d75        devB/op=0.600x devW/op=0.474x p50=0.759x p99=1.043x wall=0.873x cpu_ms/op=0.958x du=1.059x
+   d75-split  devB/op=1.017x devW/op=1.024x p50=1.137x p99=0.914x wall=1.146x cpu_ms/op=1.208x du=1.000x
+s4k: base-split devB/op=1.955e+04 devW/op=3.728 p50=1.368 p99=5.101 wall=0.7612 cpu_ms/op=0.505 du=8.855e+06
+   base-txn   devB/op=0.580x devW/op=0.448x p50=0.717x p99=0.638x wall=0.727x cpu_ms/op=0.812x du=1.047x
+   d75        devB/op=0.583x devW/op=0.451x p50=0.712x p99=0.970x wall=0.783x cpu_ms/op=0.832x du=1.047x
+   d75-split  devB/op=1.009x devW/op=1.011x p50=0.770x p99=0.590x wall=0.763x cpu_ms/op=0.881x du=1.000x
+m256: base-split devB/op=2.68e+05 devW/op=1.315 p50=26.7 p99=64.61 wall=0.3851 cpu_ms/op=2.4 du=1.052e+08
+   base-txn   devB/op=0.991x devW/op=0.508x p50=1.158x p99=1.277x wall=1.207x cpu_ms/op=1.021x du=1.001x
+   d75        devB/op=0.992x devW/op=0.582x p50=1.122x p99=1.165x wall=1.179x cpu_ms/op=1.010x du=1.001x
+   d75-split  devB/op=1.002x devW/op=1.141x p50=1.145x p99=1.178x wall=1.176x cpu_ms/op=0.990x du=1.000x
+big: base-split devB/op=2.153e+06 devW/op=12.85 p50=24.67 p99=42.58 wall=0.1961 cpu_ms/op=18 du=4.202e+07
+   base-txn   devB/op=0.996x devW/op=0.844x p50=1.466x p99=1.466x wall=1.407x cpu_ms/op=1.000x du=1.000x
+   d75        devB/op=0.996x devW/op=0.813x p50=1.284x p99=1.317x wall=1.200x cpu_ms/op=1.083x du=1.000x
+   d75-split  devB/op=1.000x devW/op=0.984x p50=1.137x p99=1.014x wall=1.011x cpu_ms/op=1.111x du=1.000x
+# 3-round group/defer screen
+m256: d75-split devB/op=2.684e+05 devW/op=1.407 p50=30.18 p99=73.35 wall=0.4315 cpu_ms/op=2.325 du=1.052e+08
+   d75        devB/op=0.996x devW/op=0.718x p50=0.912x p99=0.937x wall=0.920x cpu_ms/op=1.054x du=1.001x
+   d75h64     devB/op=0.999x devW/op=0.920x p50=1.083x p99=1.041x wall=1.072x cpu_ms/op=1.043x du=1.001x
+   d75nb      devB/op=0.993x devW/op=0.666x p50=0.789x p99=0.911x wall=0.856x cpu_ms/op=1.032x du=1.001x
+big: d75-split devB/op=2.16e+06 devW/op=12.45 p50=22.54 p99=48.05 wall=0.1713 cpu_ms/op=18.5 du=4.202e+07
+   d75        devB/op=0.995x devW/op=0.896x p50=1.047x p99=1.058x wall=1.078x cpu_ms/op=1.000x du=1.000x
+   d75h64     devB/op=0.998x devW/op=0.980x p50=1.043x p99=1.156x wall=1.110x cpu_ms/op=1.054x du=1.000x
+   d75nb      devB/op=0.994x devW/op=0.900x p50=1.103x p99=1.032x wall=1.131x cpu_ms/op=1.027x du=1.000x

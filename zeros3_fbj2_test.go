@@ -11,6 +11,7 @@ import (
 // A surviving acknowledgment slot is a lower bound. Exercise the namespace
 // opener and inspect against the same independently recorded acknowledged key.
 func TestFBJ2IncompleteWatermarkEvidence(t *testing.T) {
+	splitJournalWriter(t) // DF75: the split writer's journal barrier is the subject
 	for _, mode := range []string{"lazy", "sync"} {
 		t.Run(mode, func(t *testing.T) {
 			t.Setenv("ZEROS3_JOURNAL_WATERMARK", mode)

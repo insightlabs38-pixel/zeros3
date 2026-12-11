@@ -1,0 +1,8 @@
+probe-base DF75RO txn=false writers=1 puts=13976 opens=121 ok=121 degraded=0 other=0 open_p50_ms=19.77 open_p99_ms=51.04
+probe-base DF75RO txn=false writers=8 puts=54091 opens=89 ok=89 degraded=0 other=0 open_p50_ms=27.68 open_p99_ms=131.20
+probe-base DF75RO txn=true writers=1 puts=20417 opens=68 ok=66 degraded=2 other=0 open_p50_ms=47.28 open_p99_ms=141.04
+probe-base DF75RO txn=true writers=8 puts=66762 opens=50 ok=49 degraded=1 other=0 open_p50_ms=67.22 open_p99_ms=243.28
+probe-df75 DF75RO txn=false writers=1 puts=13338 opens=120 ok=120 degraded=0 other=0 open_p50_ms=19.20 open_p99_ms=58.89
+probe-df75 DF75RO txn=false writers=8 puts=52277 opens=89 ok=89 degraded=0 other=0 open_p50_ms=29.10 open_p99_ms=145.23
+probe-df75 DF75RO txn=true writers=1 puts=17454 opens=71 ok=71 degraded=0 other=0 open_p50_ms=41.50 open_p99_ms=130.83
+probe-df75 DF75RO txn=true writers=8 puts=73848 opens=54 ok=54 degraded=0 other=0 open_p50_ms=64.77 open_p99_ms=257.70

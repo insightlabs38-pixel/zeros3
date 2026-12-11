@@ -8,6 +8,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -224,10 +225,7 @@ func gateFirstSync(t *testing.T, s *Store, want int) *atomic.Int64 {
 		once.Do(func() {
 			deadline := time.Now().Add(20 * time.Second)
 			for time.Now().Before(deadline) {
-				s.segs.mu.Lock()
-				n := len(s.segs.queue)
-				s.segs.mu.Unlock()
-				if n >= want {
+				if p1cQueued(s) >= want {
 					return
 				}
 				time.Sleep(time.Millisecond)
@@ -236,6 +234,19 @@ func gateFirstSync(t *testing.T, s *Store, want int) *atomic.Int64 {
 		return f.Sync()
 	})
 	return &syncs
+}
+
+// p1cQueued counts the requests waiting behind the batch being written: in
+// the segment queue, or (with publication units, DF75) in the root commit
+// queue, where unit commits wait while the group's segment commit runs.
+func p1cQueued(s *Store) int {
+	s.segs.mu.Lock()
+	n := len(s.segs.queue)
+	s.segs.mu.Unlock()
+	s.commits.mu.Lock()
+	n += len(s.commits.q)
+	s.commits.mu.Unlock()
+	return n
 }
 
 func TestP1C_GroupCommitSharesOneWriteAndFsync(t *testing.T) {
@@ -276,7 +287,7 @@ func TestP1C_DuplicateContentWrittenOnce(t *testing.T) {
 	const n = 12
 	gateFirstSync(t, s, n-1)
 	body := p1cBody(55, 30_000)
-	recsBefore := s.segs.nRecords.Load()
+	recsBefore, unitsBefore := s.segs.nRecords.Load(), s.txnUnits.Load()
 	var wg sync.WaitGroup
 	for i := 0; i < n; i++ {
 		wg.Add(1)
@@ -291,7 +302,7 @@ func TestP1C_DuplicateContentWrittenOnce(t *testing.T) {
 	chunks := 0
 	_, man, _ := s.HeadObject("b", "d00")
 	chunks = len(man.Chunks)
-	recs := s.segs.nRecords.Load() - recsBefore
+	recs := s.segs.nRecords.Load() - recsBefore - (s.txnUnits.Load() - unitsBefore) // DF75: units are records too
 	// each distinct chunk once + one manifest per object (manifests differ by UUID)
 	if want := int64(chunks + n); recs != want {
 		t.Fatalf("records = %d, want %d (%d distinct chunks written once + %d manifests)", recs, want, chunks, n)
@@ -303,11 +314,11 @@ func TestP1C_DuplicateContentWrittenOnce(t *testing.T) {
 		}
 	}
 	// a later duplicate PUT writes only its manifest
-	before := s.segs.nRecords.Load()
+	before, unitsBefore := s.segs.nRecords.Load(), s.txnUnits.Load()
 	if _, err := s.PutObject("b", "again", body, "", nil); err != nil {
 		t.Fatal(err)
 	}
-	if got := s.segs.nRecords.Load() - before; got != 1 {
+	if got := s.segs.nRecords.Load() - before - (s.txnUnits.Load() - unitsBefore); got != 1 {
 		t.Fatalf("duplicate PUT wrote %d records, want 1 (its manifest)", got)
 	}
 }
@@ -372,10 +383,7 @@ func TestP1C_FailedBatchFailsEveryMemberAndOnlyThem(t *testing.T) {
 			// hold the first sync until the other n-1 requests queue, then fail it
 			deadline := time.Now().Add(20 * time.Second)
 			for time.Now().Before(deadline) {
-				s.segs.mu.Lock()
-				q := len(s.segs.queue)
-				s.segs.mu.Unlock()
-				if q >= n-1 {
+				if p1cQueued(s) >= n-1 {
 					break
 				}
 				time.Sleep(time.Millisecond)
@@ -1007,13 +1015,37 @@ func TestP1C_MaintenanceRefusesCorruptLiveRecord(t *testing.T) {
 			if res, err := gcCollect(dir, true); err == nil && (res.PacksDeleted != 0 || res.ChunksDeleted != 0) {
 				t.Fatalf("gc -apply deleted data over a corrupt live %s: %+v", what, res)
 			}
-			// repack must not launder the damage into a new, valid-looking pack
-			if rr, err := repackStore(dir, repackOptions{TargetBytes: defaultPackTargetBytes, MaxLivePercent: 100}); err == nil && rr.PacksRewritten != 0 {
+			// repack must not launder the damage into a new, valid-looking pack.
+			// DF75: with publication units, packs without the victim hold dead
+			// unit records and may be rewritten; the victim's pack is held, and
+			// no new pack may contain the victim.
+			units := s.txnFenced
+			rr, rerr := repackStore(dir, repackOptions{TargetBytes: defaultPackTargetBytes, MaxLivePercent: 100})
+			if rerr == nil && rr.PacksRewritten != 0 && !units {
 				t.Fatalf("repack rewrote packs over a corrupt live %s: %+v", what, rr)
 			}
 			after := packFiles(t, dir)
-			if len(after) != len(before) {
+			if len(after) != len(before) && !units {
 				t.Fatalf("packs changed under refused maintenance: %d -> %d", len(before), len(after))
+			}
+			if units {
+				old := map[string]bool{}
+				for _, p := range before {
+					old[p] = true
+				}
+				held := false
+				for _, p := range after {
+					_, entries, err := loadPackFile(p)
+					mustOK(t, err)
+					has := slices.ContainsFunc(entries, func(e packEntry) bool { return e.sha == victim })
+					if has && !old[p] {
+						t.Fatalf("repack laundered the corrupt live %s into %s: %+v", what, p, rr)
+					}
+					held = held || has
+				}
+				if !held {
+					t.Fatalf("the pack holding the corrupt live %s is gone: %+v", what, rr)
+				}
 			}
 			s2 := p1cReopen(t, dir)
 			delete(acked, "m0003")

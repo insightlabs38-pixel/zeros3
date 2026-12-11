@@ -64,6 +64,7 @@ func fb04DeleteXML(keys []string) []byte {
 }
 
 func TestFB04_DeleteObjectsSyncCount(t *testing.T) {
+	splitJournalWriter(t) // DF75: the split writer's journal barrier is the subject
 	dir := t.TempDir()
 	store, err := OpenStore(dir)
 	if err != nil {
