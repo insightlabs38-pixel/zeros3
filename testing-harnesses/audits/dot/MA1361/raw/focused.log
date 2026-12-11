@@ -1,0 +1,52 @@
+=== RUN   TestMA1361CompactRefFused
+=== RUN   TestMA1361CompactRefFused/1
+    ma1361_zmf4_linux_test.go:69: MA1361 n=1 pair=0 mode=0 reps=16384 ns=5798500 alloc=4587648
+    ma1361_zmf4_linux_test.go:69: MA1361 n=1 pair=0 mode=1 reps=16384 ns=5216667 alloc=4587632
+    ma1361_zmf4_linux_test.go:69: MA1361 n=1 pair=1 mode=1 reps=16384 ns=5252872 alloc=4587520
+    ma1361_zmf4_linux_test.go:69: MA1361 n=1 pair=1 mode=0 reps=16384 ns=5239236 alloc=4587632
+    ma1361_zmf4_linux_test.go:69: MA1361 n=1 pair=2 mode=0 reps=16384 ns=4986255 alloc=4587520
+    ma1361_zmf4_linux_test.go:69: MA1361 n=1 pair=2 mode=1 reps=16384 ns=5320078 alloc=4587520
+    ma1361_zmf4_linux_test.go:69: MA1361 n=1 pair=3 mode=1 reps=16384 ns=5063731 alloc=4587520
+    ma1361_zmf4_linux_test.go:69: MA1361 n=1 pair=3 mode=0 reps=16384 ns=7574476 alloc=4587520
+    ma1361_zmf4_linux_test.go:69: MA1361 n=1 pair=4 mode=0 reps=16384 ns=6042521 alloc=4587520
+    ma1361_zmf4_linux_test.go:69: MA1361 n=1 pair=4 mode=1 reps=16384 ns=5273243 alloc=4587520
+    ma1361_zmf4_linux_test.go:69: MA1361 n=1 pair=5 mode=1 reps=16384 ns=5480189 alloc=4587520
+    ma1361_zmf4_linux_test.go:69: MA1361 n=1 pair=5 mode=0 reps=16384 ns=6749712 alloc=4587632
+    ma1361_zmf4_linux_test.go:69: MA1361 n=1 pair=6 mode=0 reps=16384 ns=5312617 alloc=4587744
+    ma1361_zmf4_linux_test.go:69: MA1361 n=1 pair=6 mode=1 reps=16384 ns=5114058 alloc=4587744
+=== RUN   TestMA1361CompactRefFused/1024
+    ma1361_zmf4_linux_test.go:69: MA1361 n=1024 pair=0 mode=0 reps=24 ns=1290735 alloc=2231808
+    ma1361_zmf4_linux_test.go:69: MA1361 n=1024 pair=0 mode=1 reps=24 ns=1897604 alloc=2231808
+    ma1361_zmf4_linux_test.go:69: MA1361 n=1024 pair=1 mode=1 reps=24 ns=1019487 alloc=2231808
+    ma1361_zmf4_linux_test.go:69: MA1361 n=1024 pair=1 mode=0 reps=24 ns=1060068 alloc=2231808
+    ma1361_zmf4_linux_test.go:69: MA1361 n=1024 pair=2 mode=0 reps=24 ns=1071255 alloc=2231808
+    ma1361_zmf4_linux_test.go:69: MA1361 n=1024 pair=2 mode=1 reps=24 ns=1004764 alloc=2231808
+    ma1361_zmf4_linux_test.go:69: MA1361 n=1024 pair=3 mode=1 reps=24 ns=1116633 alloc=2231808
+    ma1361_zmf4_linux_test.go:69: MA1361 n=1024 pair=3 mode=0 reps=24 ns=1024815 alloc=2231808
+    ma1361_zmf4_linux_test.go:69: MA1361 n=1024 pair=4 mode=0 reps=24 ns=958585 alloc=2231808
+    ma1361_zmf4_linux_test.go:69: MA1361 n=1024 pair=4 mode=1 reps=24 ns=946366 alloc=2231808
+    ma1361_zmf4_linux_test.go:69: MA1361 n=1024 pair=5 mode=1 reps=24 ns=1071214 alloc=2231808
+    ma1361_zmf4_linux_test.go:69: MA1361 n=1024 pair=5 mode=0 reps=24 ns=1034028 alloc=2231808
+    ma1361_zmf4_linux_test.go:69: MA1361 n=1024 pair=6 mode=0 reps=24 ns=1111155 alloc=2231808
+    ma1361_zmf4_linux_test.go:69: MA1361 n=1024 pair=6 mode=1 reps=24 ns=1091014 alloc=2231808
+=== RUN   TestMA1361CompactRefFused/8192
+    ma1361_zmf4_linux_test.go:69: MA1361 n=8192 pair=0 mode=0 reps=24 ns=13397782 alloc=17306112
+    ma1361_zmf4_linux_test.go:69: MA1361 n=8192 pair=0 mode=1 reps=24 ns=11563798 alloc=17306224
+    ma1361_zmf4_linux_test.go:69: MA1361 n=8192 pair=1 mode=1 reps=24 ns=14000836 alloc=17306224
+    ma1361_zmf4_linux_test.go:69: MA1361 n=8192 pair=1 mode=0 reps=24 ns=13409619 alloc=17306112
+    ma1361_zmf4_linux_test.go:69: MA1361 n=8192 pair=2 mode=0 reps=24 ns=25980275 alloc=17306112
+    ma1361_zmf4_linux_test.go:69: MA1361 n=8192 pair=2 mode=1 reps=24 ns=21098748 alloc=17306112
+    ma1361_zmf4_linux_test.go:69: MA1361 n=8192 pair=3 mode=1 reps=24 ns=21282615 alloc=17306112
+    ma1361_zmf4_linux_test.go:69: MA1361 n=8192 pair=3 mode=0 reps=24 ns=42262764 alloc=17306112
+    ma1361_zmf4_linux_test.go:69: MA1361 n=8192 pair=4 mode=0 reps=24 ns=194864894 alloc=17306112
+    ma1361_zmf4_linux_test.go:69: MA1361 n=8192 pair=4 mode=1 reps=24 ns=95145655 alloc=17306112
+    ma1361_zmf4_linux_test.go:69: MA1361 n=8192 pair=5 mode=1 reps=24 ns=25037374 alloc=17306112
+    ma1361_zmf4_linux_test.go:69: MA1361 n=8192 pair=5 mode=0 reps=24 ns=25597227 alloc=17306112
+    ma1361_zmf4_linux_test.go:69: MA1361 n=8192 pair=6 mode=0 reps=24 ns=18932543 alloc=17306112
+    ma1361_zmf4_linux_test.go:69: MA1361 n=8192 pair=6 mode=1 reps=24 ns=20834310 alloc=17306112
+--- PASS: TestMA1361CompactRefFused (0.72s)
+    --- PASS: TestMA1361CompactRefFused/1 (0.09s)
+    --- PASS: TestMA1361CompactRefFused/1024 (0.02s)
+    --- PASS: TestMA1361CompactRefFused/8192 (0.60s)
+PASS
+ok  	zeros3	0.741s
