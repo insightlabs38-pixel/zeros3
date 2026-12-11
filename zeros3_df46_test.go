@@ -222,6 +222,7 @@ func df46Flip(t *testing.T, path string, off int64) {
 // never a copied payload; intact records of the same pack still transport; a
 // dictionary other than the one keepDict loaded never transports.
 func TestDF46ColdCarryRefusesDamage(t *testing.T) {
+	g1CDCSpecific(t, "layout") // damages a physical LZRC record and asserts dictionary transport
 	objs := df33SmallObjects(300)
 	dir := df23Native(t, objs)
 	var victim [32]byte

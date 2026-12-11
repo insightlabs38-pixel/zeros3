@@ -201,6 +201,7 @@ func df33Dicts(s *Store) (lens []int, bigPacks map[string]bool) {
 // one block) gets a dictionary of at most 32 KiB, so no new store feature; reads
 // and verify -deep are exact.
 func TestDF33ColdDictSmallObjects(t *testing.T) {
+	g1CDCSpecific(t, "layout") // asserts LZRC records and dictionaries of CDC chunks; retired, only (compact) manifests remain
 	objs := df33SmallObjects(300)
 	dir := df23Native(t, objs)
 	s, err := OpenStore(dir)

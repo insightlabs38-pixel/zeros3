@@ -60,12 +60,12 @@ RULES = [
  (r"^(B9ActiveGroupReclaimed|DF0(Diagnostics|GenericRepair|LiveReadCost)|DF4RangeReuse|DF5(Incumbent|MetadataLast|ScopedCompiled|ScopedRepair|ScopedStream)|DFSatSigned|GF2NativeAuthority|GF7TranslatedAuthority|GF8CompiledSnapshot|RepELFSections)",
   ["rep-lifecycle-exact", "rep-shared-components", "missing-component-refused"]),
  (r"^FB15CheckedJournalSuffix$", ["gc-counts-components"]),
- (r"^(AuthPrice|B5(BlockedRoundTrip|DictionaryCopy|RepeatedSpanAdmits$)|C13PresetPack|C18PackDictionary|DF20Repack|DF23(ColdManifests|DiskCacheEviction|NativeColdRoundTrip|NativeRemoteSpans|RebalanceRecode|RecodeCrash|RemoteSpanBlocked|RemoteSpanRaw)|DF31|DF33(BigDictLifecycle|RemoteIndex)|DF36Prefetch|DF37|FB03_(CasStatCost|PackFDCache|PresenceWaits|SegmentDedup)|FB05|FB06Generation|FB07SealedRaw|Repack_KeepUnchanged|TierRebalance_WholePack)",
+ (r"^(AuthPrice|B5(BlockedRoundTrip|DictionaryCopy|RepeatedSpanAdmits$)|C13PresetPack|C18PackDictionary|DF20Repack|DF23(ColdManifests|DiskCacheEviction|NativeColdRoundTrip|NativeRemoteSpans|RebalanceRecode|RecodeCrash|RemoteSpanBlocked|RemoteSpanRaw)|DF31|DF33(BigDictLifecycle|RemoteIndex|ColdDictSmallObjects)|DF36Prefetch|DF37|FB03_(CasStatCost|PackFDCache|PresenceWaits|SegmentDedup)|FB05|FB06Generation|FB07SealedRaw|Repack_KeepUnchanged|TierRebalance_WholePack)",
   ["layout-compact-tier-repack-exact"]),
  (r"^(DF23RemoteSpan|DF23NativeRemote|DF36Prefetch)", ["range-reads-bounded"]),
  (r"^(B5BlockedCorruption|DF23(DiskCacheCorruption|NativeDamage|RemoteSpanFaults)|DF24PlanCache|DF33BigDictDamage|FB03_Maint(CrashDuring|Isolates|ProceedsAround)|Repack_(Conflicting|IsolatesCorrupt))",
   ["damage-fails-closed", "verify-deep-finds-corruption", "gc-refuses-corrupt-record"]),
- (r"^(B5FeatureGate|DF23NativeFeatureGate|DF33BigDictPublicationKill|FB09LegacyCopy)$", ["format-level-moves-with-records", "format-stable-under-maintenance"]),
+ (r"^(B5FeatureGate|DF23NativeFeatureGate|DF33BigDictPublicationKill|FB09LegacyCopy|DF71FencesAndOlderBuilds)$", ["format-level-moves-with-records", "format-stable-under-maintenance"]),
  (r"^(B4OnlineReclaimsDeadData|FB03_MaintModel)$", ["gc-counts-components", "maintenance-crash-converges"]),
  (r"^DF38", ["remote-collect-protects-live", "gc-counts-components"]),
  # DF40: an old build refuses the binary-manifest fence; under the hook the format level refuses first
@@ -84,6 +84,10 @@ RULES = [
  # also cuts a carry at four publication points
  (r"^DF46(ColdCarryTransports|ColdLayoutDeterministic|ConsolidationNotSplit)$", ["layout-compact-tier-repack-exact"]),
  (r"^DF46ColdCarryKill$", ["layout-compact-tier-repack-exact", "maintenance-crash-converges"]),
+ (r"^DF46ColdCarryRefusesDamage$", ["layout-compact-tier-repack-exact", "damage-fails-closed"]),
+ # DF72: the default raw-pack compression tests assert physical raw packs of CDC chunks and their replacements
+ (r"^DF72(DefaultPassCompressesRawPacks|IncompressibleSampledOnce|OptOutAndBudgets|RepackRawMinBenefit|ScreenMixtures|CompressNearFullDisk)$", ["layout-compact-tier-repack-exact"]),
+ (r"^DF72CompressCrashCuts$", ["layout-compact-tier-repack-exact", "maintenance-crash-converges"]),
  # DF47: carried DEFLATE, raw and preset records and kept contexts are physical records; the damage test flips one;
  # the kill test cuts a carry at four publication points
  (r"^DF47(PlainCarry|RawCarry|PresetKeep|KeepRefusedForDeletedBytes)$", ["layout-compact-tier-repack-exact"]),

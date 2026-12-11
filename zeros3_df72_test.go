@@ -69,6 +69,7 @@ func df72TestOpts() MaintOptions {
 // The default pass compresses a sealed fully raw pack; the next pass finds
 // nothing (the replacement is coded) and leaves the store idle.
 func TestDF72DefaultPassCompressesRawPacks(t *testing.T) {
+	g1CDCSpecific(t, "layout") // asserts compression of physical raw packs of CDC chunks
 	dir := t.TempDir()
 	s, want := df72Segments(t, dir, 64, 20<<10, df72Text)
 	first, err := s.maintainOnline(context.Background(), df72TestOpts())
@@ -92,6 +93,7 @@ func TestDF72DefaultPassCompressesRawPacks(t *testing.T) {
 // An incompressible fully raw pack is sampled once per process and never
 // rewritten; the pass that remembers it is idle.
 func TestDF72IncompressibleSampledOnce(t *testing.T) {
+	g1CDCSpecific(t, "layout") // asserts compression of physical raw packs of CDC chunks
 	dir := t.TempDir()
 	s, want := df72Segments(t, dir, 48, 20<<10, func(i, n int) []byte { return b4Body(i, n) })
 	for round := range 2 {
@@ -154,6 +156,7 @@ func TestDF72CodedPackNotSampled(t *testing.T) {
 // RecompressRaw false keeps raw packs raw (an explicit policy); the source
 // pack and byte budgets bound a pass and rank fully dead packs first.
 func TestDF72OptOutAndBudgets(t *testing.T) {
+	g1CDCSpecific(t, "layout") // asserts compression of physical raw packs of CDC chunks
 	dir := t.TempDir()
 	s, want := df72Segments(t, dir, 32, 20<<10, df72Text)
 	s2 := s
@@ -243,6 +246,7 @@ func TestDF72QuietSegmentRotation(t *testing.T) {
 // An ordinary `repack -apply` (RawMinBenefit at its default) compresses fully
 // raw packs that pay and leaves incompressible ones; 0 turns it off.
 func TestDF72RepackRawMinBenefit(t *testing.T) {
+	g1CDCSpecific(t, "layout") // asserts compression of physical raw packs of CDC chunks
 	for _, tc := range []struct {
 		name    string
 		gen     func(i, n int) []byte
@@ -274,6 +278,7 @@ func TestDF72RepackRawMinBenefit(t *testing.T) {
 // The screen's decision for packs of text and random records mixed in known
 // shares: a pack is admitted when its estimated saving reaches a quarter.
 func TestDF72ScreenMixtures(t *testing.T) {
+	g1CDCSpecific(t, "layout") // asserts compression of physical raw packs of CDC chunks
 	for _, tc := range []struct {
 		textPerTen int
 		admit      bool
@@ -382,6 +387,7 @@ func TestDF72CompressWhileServing(t *testing.T) {
 // pass leaves a store that reopens, deep-verifies and reads exactly; the next
 // passes converge without rewriting the replacement again.
 func TestDF72CompressCrashCuts(t *testing.T) {
+	g1CDCSpecific(t, "layout") // asserts compression of physical raw packs of CDC chunks
 	cuts := []string{hookMaintMarked, hookPackValidated, hookPackAfterRename, hookMaintCarried, hookMaintCondemned,
 		hookMaintSwapped, hookMaintDrained, hookMaintBeforePackUnlink, hookMaintRetired}
 	for _, point := range cuts {
@@ -422,6 +428,7 @@ func TestDF72CompressCrashCuts(t *testing.T) {
 // would leave too little free space defers its rewrite and fails nothing;
 // once space returns the next pass compresses. Every read stays exact.
 func TestDF72CompressNearFullDisk(t *testing.T) {
+	g1CDCSpecific(t, "layout") // asserts compression of physical raw packs of CDC chunks
 	dir := os.Getenv("ZEROS3_DF26_FULL")
 	if dir == "" {
 		t.Skip("set ZEROS3_DF26_FULL to an empty directory on a small dedicated filesystem")

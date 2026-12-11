@@ -428,6 +428,7 @@ func TestDF71MixedGenerations(t *testing.T) {
 // refuses a ZMF4 store without changing it; a pre-feature build refuses to
 // collect it; legacy copy and authority revert keep the fences right.
 func TestDF71FencesAndOlderBuilds(t *testing.T) {
+	g1CDCSpecific(t, "storelevel") // older builds open a CDC store; body records raise the format level
 	if testing.Short() {
 		t.Skip("builds historical binaries")
 	}
