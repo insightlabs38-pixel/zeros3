@@ -8,6 +8,7 @@ Base commit: `7f46a23d99a45afe261c205eeb7067023cfeaf32`. Base engine blob: `6eac
 | [Compact remote indexes + exact LRU](MA1507/RESULT.md) | Four-byte cache positions and constant-time recency. 384 exact signed ranges over in-process offload across normal/race modes. | Use instead of MA1499 + MA1501 individually. Wire charge remains unchanged. |
 | [Empty-prefetch refund](MA1509/RESULT.md) | Skip workers when there are no misses to own; reclaims reservation promptly. | Ordinary-read code unchanged. The fuller lazy-view refactor was held after a demand regression. |
 | [Wide raw-sampler ordinal sweep](MA1515/RESULT.md) | Exact same samples, budgets and estimates without a dense array above 512 live rows. | Small tables keep the existing path; no new selection rule or rewrite. |
+| [Cold-offload upload bundle](MA1527/RESULT.md) | Remove the standalone pre-read and reuse per-upload multipart buffers. 144 exact signed ranges across normal/race. | Use instead of MA1524 + MA1526 separately. Keeps full readback, bundle naming and multipart thresholds. |
 
 Each artifact was separately qualified. When integrating more than one onto another engine revision, transplant the changes first, then regenerate **one** whole-source producer seal and revalidate the final combined source. Do not blindly stack them: their individual seals describe different tested sources.
 

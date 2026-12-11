@@ -1,0 +1,180 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -49202,6 +49202,40 @@
+ 		DiskCorrupt: a.DiskCorrupt - b.DiskCorrupt, DiskEvictions: a.DiskEvictions - b.DiskEvictions, DiskSkips: a.DiskSkips - b.DiskSkips, DiskBytes: a.DiskBytes}
+ }
+ 
++// offloadPackDigest checks the actual bytes consumed by upload. Checking
++// before the last read succeeds prevents a mismatched single PUT or multipart
++// completion. The caller still validates the local index and reads back S3.
++type offloadPackDigest struct {
++	h        hash.Hash
++	bodyLeft int64
++	footer   [packFooterSize]byte
++	footerAt int
++	id       string
++}
++
++func (d *offloadPackDigest) Write(p []byte) (int, error) {
++	n := len(p)
++	b := int(min(d.bodyLeft, int64(n)))
++	if b != 0 {
++		d.h.Write(p[:b])
++		d.bodyLeft -= int64(b)
++	}
++	if d.bodyLeft == 0 && d.footerAt == 0 {
++		var digest [32]byte
++		if hex.EncodeToString(d.h.Sum(digest[:0])) != d.id {
++			return 0, fmt.Errorf("remote: pack %s upload bytes do not hash to its id", d.id)
++		}
++	}
++	tail := p[b:]
++	if len(tail) > len(d.footer)-d.footerAt ||
++		!bytes.Equal(tail, d.footer[d.footerAt:d.footerAt+len(tail)]) {
++		return 0, fmt.Errorf("remote: pack %s footer changed before upload", d.id)
++	}
++	d.footerAt += len(tail)
++	d.h.Write(tail)
++	return n, nil
++}
++
+ // offloadObject uploads one group as one object, verifies it, and publishes
+ // each member's sidecar and stub.
+ func (s *Store) offloadObject(ctx context.Context, rs *remoteStore, g []offloadMember, online bool) (size, verified, stubs int64, err error) {
+@@ -49233,23 +49267,42 @@
+ 		readers = append(readers, bytes.NewReader(trailer))
+ 		size += int64(len(trailer))
+ 	}
+-	// The object's SHA-256 names a bundle; a single pack keeps its id.
+ 	h := sha256.New()
+-	if _, err := io.Copy(h, io.MultiReader(readers...)); err != nil {
+-		return size, 0, 0, err
+-	}
+-	sum := hex.EncodeToString(h.Sum(nil))
++	var sum string
+ 	key := "packs/" + g[0].info.id + packFileSuffix
++	var packDigest *offloadPackDigest
++	uploadReader := io.MultiReader(readers...)
+ 	if len(g) > 1 {
++		// A bundle needs its whole-object digest before picking its key.
++		if _, err := io.Copy(h, uploadReader); err != nil {
++			return size, 0, 0, err
++		}
++		sum = hex.EncodeToString(h.Sum(nil))
+ 		key = "bundles/" + sum + remoteBundleSuffix
+-	}
+-	for _, r := range readers {
+-		r.(io.Seeker).Seek(0, io.SeekStart)
++		for _, r := range readers {
++			r.(io.Seeker).Seek(0, io.SeekStart)
++		}
++		uploadReader = io.MultiReader(readers...)
++	} else {
++		if size < packHeaderSize+packFooterSize {
++			return size, 0, 0, fmt.Errorf("remote: pack %s too short to upload", g[0].info.id)
++		}
++		packDigest = &offloadPackDigest{h: h, bodyLeft: size - packFooterSize, id: g[0].info.id}
++		if _, err := files[0].ReadAt(packDigest.footer[:], size-packFooterSize); err != nil {
++			return size, 0, 0, err
++		}
++		uploadReader = io.TeeReader(uploadReader, packDigest)
+ 	}
+ 	fireTestHook(hookRemoteBeforeUpload)
+-	if err := rs.upload(ctx, key, io.MultiReader(readers...), size); err != nil {
++	if err := rs.upload(ctx, key, uploadReader, size); err != nil {
+ 		return size, 0, 0, err
+ 	}
++	if packDigest != nil {
++		if packDigest.bodyLeft != 0 || packDigest.footerAt != packFooterSize {
++			return size, 0, 0, errors.New("remote: incomplete pack digest after upload")
++		}
++		sum = hex.EncodeToString(h.Sum(nil))
++	}
+ 	fireTestHook(hookRemoteAfterUpload)
+ 	// Verification reads the stored object back; neither the ETag nor the
+ 	// endpoint's own checksum stands in for it.
+@@ -49280,6 +49333,15 @@
+ 		if err != nil {
+ 			return size, size, stubs, err
+ 		}
++		if packDigest != nil {
++			var currentFooter [packFooterSize]byte
++			if _, err := files[i].ReadAt(currentFooter[:], m.info.size-packFooterSize); err != nil {
++				return size, size, stubs, err
++			}
++			if currentFooter != packDigest.footer {
++				return size, size, stubs, fmt.Errorf("remote: pack %s footer changed before stub publication", m.info.id)
++			}
++		}
+ 		// The read index comes from the local bytes, which must hash to the pack's id.
+ 		ri, err := buildRemoteReadIndex(files[i], m.info.size, m.info.id, members[i].Offset)
+ 		if err != nil {
+@@ -49474,8 +49536,11 @@
+ 		wg    sync.WaitGroup
+ 		mu    sync.Mutex
+ 		first error
+-		slots = make(chan struct{}, remoteUploadParts)
++		slots = make(chan []byte, remoteUploadParts)
+ 	)
++	for range remoteUploadParts {
++		slots <- nil
++	}
+ 	fail := func(err error) {
+ 		mu.Lock()
+ 		if first == nil {
+@@ -49485,20 +49550,30 @@
+ 		mu.Unlock()
+ 	}
+ 	for i := range nparts {
+-		slots <- struct{}{}
++		buf := <-slots
+ 		if ctx.Err() != nil {
+-			<-slots
++			slots <- buf
+ 			break
+ 		}
+-		buf := make([]byte, min(remotePartBytes, size-int64(i)*remotePartBytes))
++		length := min(remotePartBytes, size-int64(i)*remotePartBytes)
++		if cap(buf) < int(length) {
++			buf = make([]byte, length)
++		} else {
++			buf = buf[:length]
++		}
+ 		if _, err := io.ReadFull(r, buf); err != nil {
+-			<-slots
++			slots <- buf
+ 			fail(err)
+ 			break
+ 		}
+ 		wg.Add(1)
+ 		go func() {
+-			defer func() { <-slots; wg.Done() }()
++			defer func() {
++				// The signed request and all retries are finished before
++				// another part can overwrite this buffer.
++				slots <- buf
++				wg.Done()
++			}()
+ 			etag, err := rs.put(ctx, key, fmt.Sprintf("partNumber=%d&uploadId=%s", i+1, id), buf)
+ 			if err != nil {
+ 				fail(err)
+@@ -49508,6 +49583,10 @@
+ 		}()
+ 	}
+ 	wg.Wait()
++	// Drop retained parts before completing or aborting the remote upload.
++	for range remoteUploadParts {
++		<-slots
++	}
+ 	if first == nil {
+ 		fireTestHook(hookRemoteBeforeComplete)
+ 		body, err := xml.Marshal(struct {
+@@ -104075,7 +104154,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "8337c7e0fc87a1c0851bb2c3e7229a41499fa50329569539ca7302ea603f01b2"
++const rgProducerSource = "55ddcf37de1f33476cc9dbcc2646cc21b6e9dafc9ec0f46d46ea4846c3c6813f"
+ 
+ // END rgProducerSource
+ 

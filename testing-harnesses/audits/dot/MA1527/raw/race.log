@@ -1,0 +1,32 @@
+=== RUN   TestMA1527SignedPackAndBundle
+=== RUN   TestMA1527SignedPackAndBundle/single-put
+    ma1527_signed_test.go:98: MA1527 exact lane=single-put packs=6 signed=24 gets=12 verified=6750426
+=== RUN   TestMA1527SignedPackAndBundle/bundle
+    ma1527_signed_test.go:98: MA1527 exact lane=bundle packs=8 signed=24 gets=13 verified=8696007
+=== RUN   TestMA1527SignedPackAndBundle/multipart-single
+    ma1527_signed_test.go:98: MA1527 exact lane=multipart-single packs=4 signed=12 gets=8 verified=29862644
+=== RUN   TestMA1527SignedPackAndBundle/multipart-reuse
+    ma1527_signed_test.go:98: MA1527 exact lane=multipart-reuse packs=2 signed=12 gets=4 verified=56679636
+--- PASS: TestMA1527SignedPackAndBundle (17.82s)
+    --- PASS: TestMA1527SignedPackAndBundle/single-put (0.94s)
+    --- PASS: TestMA1527SignedPackAndBundle/bundle (1.64s)
+    --- PASS: TestMA1527SignedPackAndBundle/multipart-single (5.17s)
+    --- PASS: TestMA1527SignedPackAndBundle/multipart-reuse (10.07s)
+=== RUN   TestMA1527BoundedMultipartBuffers
+=== RUN   TestMA1527BoundedMultipartBuffers/small
+    ma1527_test.go:167: MA1527 buffer fixture=small pair=0 logical=18976472 parts=4 retries=0 heap_bytes=19594488 wall_ns=132124894
+    ma1527_test.go:167: MA1527 buffer fixture=small pair=1 logical=18976472 parts=4 retries=0 heap_bytes=19502224 wall_ns=165802024
+=== RUN   TestMA1527BoundedMultipartBuffers/many
+    ma1527_test.go:167: MA1527 buffer fixture=many pair=0 logical=64801772 parts=13 retries=1 heap_bytes=22554952 wall_ns=312710721
+    ma1527_test.go:167: MA1527 buffer fixture=many pair=1 logical=64801772 parts=13 retries=1 heap_bytes=22404360 wall_ns=316832652
+--- PASS: TestMA1527BoundedMultipartBuffers (1.07s)
+    --- PASS: TestMA1527BoundedMultipartBuffers/small (0.33s)
+    --- PASS: TestMA1527BoundedMultipartBuffers/many (0.71s)
+=== RUN   TestDF23RemoteSpanRaw
+    zeros3_df23_test.go:120: 4 KiB range: 28672 remote bytes per read with the read index, 88064 without
+--- PASS: TestDF23RemoteSpanRaw (1.41s)
+=== RUN   TestDF23RemoteSpanBlocked
+    zeros3_df23_test.go:211: blocked 4 KiB range: 25088 remote bytes per read
+--- PASS: TestDF23RemoteSpanBlocked (5.81s)
+PASS
+ok  	zeros3	27.160s
