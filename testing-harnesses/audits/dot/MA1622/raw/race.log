@@ -1,0 +1,11 @@
+=== RUN   TestMA1618SignedPageReplay
+    ma1618_test.go:38: MA1618 exact signed=6 roster_rows=168 bytes=11104116
+--- PASS: TestMA1618SignedPageReplay (1.24s)
+=== RUN   TestMA1618MultipleLeaves
+--- PASS: TestMA1618MultipleLeaves (0.02s)
+=== RUN   TestMA1622InterleavedSignedRosters
+    ma1622_test.go:109: MA1622 exact pair=0 signed=4 parts=16 alloc=702640 nalloc=514 cpu_ns=4027000 wall_ns=4005857
+    ma1622_test.go:109: MA1622 exact pair=1 signed=4 parts=16 alloc=702680 nalloc=523 cpu_ns=5086000 wall_ns=5033670
+--- PASS: TestMA1622InterleavedSignedRosters (3.27s)
+PASS
+ok  	zeros3	5.584s

@@ -1,0 +1,170 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -26450,10 +26450,12 @@
+ // strIntern shares the backing array of the few strings a journal repeats in
+ // every frame (bucket, content type, reason); a nil intern just copies.
+ type strIntern struct {
+-	m        map[string]string
+-	partPage string
+-	partSize int64
+-	partRefs []chunkRef
++	m         map[string]string
++	partPage  string
++	partSize  int64
++	partRefs  []chunkRef
++	partMemos [4]partReplayMemo
++	partNext  int
+ }
+ 
+ func (in *strIntern) get(v []byte) string {
+@@ -33148,10 +33150,11 @@
+ 		return "", errors.New("multipart reference count is outside page bounds")
+ 	}
+ 	dir := filepath.Join(s.root, "journal", journalPartPagesDir)
++	var existing []byte
+ 	publish := func(body []byte) (sum [32]byte, err error) {
+ 		sum = sha256.Sum256(body)
+ 		path := filepath.Join(dir, hex.EncodeToString(sum[:]))
+-		prior, err := readBoundedFile(path, journalPartPageLimit)
++		prior, err := readMultipartPageExact(path, len(body), &existing)
+ 		if err == nil {
+ 			if !bytes.Equal(prior, body) {
+ 				return sum, errors.New("existing multipart page has a mismatched digest")
+@@ -33165,8 +33168,10 @@
+ 	}
+ 	total := int64(0)
+ 	index := journalPartPage(journalPartPageIndex, len(refs))
++	index = slices.Grow(index, (len(refs)+journalPartPageRows-1)/journalPartPageRows*sha256.Size)
+ 	for page := range slices.Chunk(refs, journalPartPageRows) {
+ 		leaf := journalPartPage(journalPartPageLeaf, len(page))
++		leaf = slices.Grow(leaf, len(page)*journalPartPageRow)
+ 		for _, ref := range page {
+ 			sum, err := decodeHexSHA256(ref.SHA256)
+ 			if err != nil || ref.Length < 1 || ref.Length > cdcMaxChunkSize {
+@@ -33195,6 +33200,13 @@
+ 	return hex.EncodeToString(sum[:]), nil
+ }
+ 
++// partReplayMemo holds a verified, immutable roster only during replay.
++type partReplayMemo struct {
++	ref  string
++	size int64
++	refs []chunkRef
++}
++
+ func (s *Store) multipartPageRefs(ref string, inline []chunkRef, size int64) ([]chunkRef, error) {
+ 	if ref == "" {
+ 		return inline, nil
+@@ -33206,14 +33218,29 @@
+ 	if in := s.replayIn; in != nil && in.partPage == ref && in.partSize == size {
+ 		return in.partRefs, nil
+ 	}
++	if in := s.replayIn; in != nil {
++		for _, memo := range in.partMemos {
++			if memo.ref == ref && memo.size == size {
++				in.partPage, in.partSize, in.partRefs = ref, size, memo.refs
++				return memo.refs, nil
++			}
++		}
++	}
+ 	root, err := decodeHexSHA256(ref)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+ 	dir := filepath.Join(s.root, "journal", journalPartPagesDir)
+-	read := func(sum [32]byte, want string) ([]byte, int, error) {
++	var leaf []byte
++	read := func(sum [32]byte, want string, expected int) ([]byte, int, error) {
+ 		path := filepath.Join(dir, hex.EncodeToString(sum[:]))
+-		body, err := readBoundedFile(path, journalPartPageLimit)
++		var body []byte
++		var err error
++		if expected > 0 {
++			body, err = readMultipartPageExact(path, expected, &leaf)
++		} else {
++			body, err = readBoundedFile(path, journalPartPageLimit)
++		}
+ 		if err != nil {
+ 			return nil, 0, err
+ 		}
+@@ -33226,24 +33253,36 @@
+ 		}
+ 		return rows, count, err
+ 	}
+-	children, count, err := read(root, journalPartPageIndex)
++	children, count, err := read(root, journalPartPageIndex, 0)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+ 	var total int64
+ 	refs := make([]chunkRef, 0, count)
+ 	for child := range slices.Chunk(children, sha256.Size) {
+-		body, n, err := read([32]byte(child), journalPartPageLeaf)
++		expected := min(count-len(refs), journalPartPageRows)
++		body, n, err := read([32]byte(child), journalPartPageLeaf, journalPartPageHeader+expected*journalPartPageRow)
+ 		if err != nil {
+ 			return nil, err
+ 		}
+ 		if n != min(count-len(refs), journalPartPageRows) {
+ 			return nil, errors.New("multipart page leaf disagrees with index count")
+ 		}
++		var text strings.Builder
++		const hexDigest = 2 * sha256.Size
++		text.Grow(n * hexDigest)
++		var enc [hexDigest]byte
++		for row := range slices.Chunk(body, journalPartPageRow) {
++			hex.Encode(enc[:], row[:sha256.Size])
++			text.Write(enc[:])
++		}
++		slab := text.String()
++		at := 0
+ 		for row := range slices.Chunk(body, journalPartPageRow) {
+ 			length := int64(binary.LittleEndian.Uint32(row[sha256.Size:]))
+ 			total += length
+-			refs = append(refs, chunkRef{SHA256: hex.EncodeToString(row[:sha256.Size]), Length: length})
++			refs = append(refs, chunkRef{SHA256: slab[at : at+hexDigest], Length: length})
++			at += hexDigest
+ 		}
+ 	}
+ 	if len(refs) != count || total != size {
+@@ -33251,10 +33290,31 @@
+ 	}
+ 	if in := s.replayIn; in != nil {
+ 		in.partPage, in.partSize, in.partRefs = ref, size, refs
++		if len(refs) <= 4096 {
++			in.partMemos[in.partNext] = partReplayMemo{ref: ref, size: size, refs: refs}
++			in.partNext = (in.partNext + 1) % len(in.partMemos)
++		}
+ 	}
+ 	return refs, nil
+ }
+ 
++// Read immutable, expected-size page bytes into reusable scratch. The
++// original bounded scan remains the fallback when actual size differs.
++func readMultipartPageExact(path string, expected int, scratch *[]byte) ([]byte, error) {
++	f, e := os.Open(path)
++	if e != nil {
++		return nil, e
++	}
++	n := expected + 1
++	*scratch = slices.Grow((*scratch)[:0], n)[:n]
++	got, e := io.ReadFull(f, *scratch)
++	f.Close()
++	if got == expected && e == io.ErrUnexpectedEOF {
++		return (*scratch)[:expected:expected], nil
++	}
++	return readBoundedFile(path, journalPartPageLimit)
++}
++
+ const multipartAdoptFeature = "multipartadopt"
+ 
+ // The part and prefix digests are durable evidence from verified input. A
+@@ -104770,7 +104830,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "6d90718b69dcf875392d988f05e97d957694154dac7c6c3a1ef488259a49be22"
++const rgProducerSource = "8d33d69a0df9c989a2bbd0319167fa8ac5c75e8b0471053e1aa13e2192c4b55b"
+ 
+ // END rgProducerSource
+ 
