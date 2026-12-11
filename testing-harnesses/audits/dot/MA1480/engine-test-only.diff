@@ -1,0 +1,11 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -10169,7 +10169,7 @@
+ type packDictValue struct {
+ 	data  []byte
+ 	model *lzrcModel
+-	wins  *sync.Pool // LZRC only: decode windows whose prefix already holds data
++	wins interface{Get() any;Put(any)} // LZRC only: a decode window with its dictionary prefix
+ }
+ 
+ // newDictWins returns a pool of decode windows with the dictionary as their
