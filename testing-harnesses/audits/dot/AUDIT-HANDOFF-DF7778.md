@@ -19,7 +19,10 @@ that engine. Do not apply prior-version source seals on this one.
 | [MA1658: combined startup improvements](MA1658/RESULT.md) | Use this instead of stacking MA1646, MA1652 and MA1655. [MA1657](MA1657/RESULT.md) prices all three together against stock. |
 | [MA1667: bounded first plain list reservation](MA1667/RESULT.md) | Standalone allocation-only patch; prefix, continuation and grouping unchanged. |
 | [MA1674: private packed-record listing buffer](MA1674/RESULT.md) | Standalone verified read allocation patch. Does not change verification or manifest placement. |
-| [MA1675: capped listing allocation bundle](MA1675/RESULT.md) | Use this instead of stacking MA1667 and MA1674. Limits retained request scratch to 64 KiB and leaves oversized reads on the incumbent path. |
+| [MA1675: capped listing allocation bundle](MA1675/RESULT.md) | Intermediate qualified bundle. Limits retained request scratch to 64 KiB and leaves oversized reads on the incumbent path. |
+
+| [MA1680: add compact decode isolation](MA1680/RESULT.md) | Qualified intermediate LIST bundle; selected independently of compressed scratch. |
+| [MA1681: full LIST allocation bundle](MA1681/RESULT.md) | Preferred combined LIST patch; raw and decoded scratch are independent and each capped at 64 KiB. Do not stack source seals. |
 
 
 DF78 routes non-segment multipart completion through seam-aware

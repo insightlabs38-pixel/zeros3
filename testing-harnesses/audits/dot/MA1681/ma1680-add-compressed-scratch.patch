@@ -1,0 +1,50 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -9835,6 +9835,7 @@
+ 	// A private synchronous consumer may loan one reusable record buffer.
+ 	// Any raw payload returned through it expires when the next read starts.
+ 	listRecordScratch *[]byte
++	listDecodeScratch *[]byte
+ 	st                *packState
+ 	// fds: a serving read borrows descriptors from the store's cache
+ 	// (section 4c) instead of opening its own (DF55: a GET whose manifest is a
+@@ -9986,9 +9987,16 @@
+ 	}
+ 	// Maintenance and verification read through handles and also prove a blocked record's table.
+ 	maint := h != nil && h.fds == nil
+-	data, err := decodePackPayloadD(loc.codec, buf[rh:], loc.logical, sum, nil, st.dictFor(loc.pack), maint)
++	var decoded []byte
++	if h != nil && h.listDecodeScratch != nil && loc.logical <= listRecordScratchMax &&
++		(loc.codec == packCodecDeflate || loc.codec == packCodecPreset || isBlockedCodec(loc.codec)) {
++		// Do not alias the stored record: refetch verifies into the same two
++		// separate request buffers if a read has to be retried.
++		decoded = takeListRecordScratch(h.listDecodeScratch, int(loc.logical))
++	}
++	data, err := decodePackPayloadD(loc.codec, buf[rh:], loc.logical, sum, decoded, st.dictFor(loc.pack), maint)
+ 	if err != nil && f.refetch(buf, int64(loc.off)-rh, func() bool {
+-		data, err = decodePackPayloadD(loc.codec, buf[rh:], loc.logical, sum, nil, st.dictFor(loc.pack), maint)
++		data, err = decodePackPayloadD(loc.codec, buf[rh:], loc.logical, sum, decoded, st.dictFor(loc.pack), maint)
+ 		return err == nil
+ 	}) {
+ 		err = nil
+@@ -33310,9 +33318,10 @@
+ 		b = xmlAppendElem(b, "NextContinuationToken", encodeContinuationToken(page.lastConsumedKey))
+ 	}
+ 	h := &packHandles{fds: &srv.store.fds}
+-	var scratch []byte
++	var scratch, decoded []byte
+ 	if len(page.contents) >= 16 {
+ 		h.listRecordScratch = &scratch
++		h.listDecodeScratch = &decoded
+ 	}
+ 	for _, obj := range page.contents {
+ 		createdAt, merr := srv.store.manifestCreatedAt(obj.entry, h)
+@@ -105889,7 +105898,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "8d407f0223ac24342be19e6af6bfbc79200f08d7b24d694b3f476b20b7b82d0b"
++const rgProducerSource = "5087d6e370e66bfb8e4ba86467bb7598d41ce33fa7a6e83cc13ed7cb3e79dc00"
+ 
+ // END rgProducerSource
+ 

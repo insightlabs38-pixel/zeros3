@@ -13,3 +13,5 @@
 
 - **I77-09: Partial pack reclaim.** LR544/LR546 found aligned extents, but actual stock LR547/LR548 is better on raw and already-deflated histories. Revisit only for a credible mixed-liveness compressed cohort with expensive survivor carry. Current pack identity covers all bytes.
 - **I77-10: Reduce list-manifest traffic without caching trust.** MA1670 reader windows and MA1672 parallel timestamp extraction were held. MA1674/MA1675 reuse strictly request-local buffers without altering validation. Measure compression-specific scratch and duplicate concurrent work separately before any other production change.
+
+- **I77-11: Reuse per-worker verified manifest scratch in reachability.** A reachability verdict must own all digest/end bytes before another record is read. Prove exact live roots and survivor reads on raw and compressed packs before qualifying. Limit scope to the borrowing stage; do not skip manifest or pack verification.
