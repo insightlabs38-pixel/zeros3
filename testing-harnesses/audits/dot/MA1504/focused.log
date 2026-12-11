@@ -1,0 +1,46 @@
+=== RUN   TestMA1504InterleavedRawProofCoRead
+    ma1504_test.go:45: MA1504 exact shape=large pair=0 arm=0 wall_ns=39321360 process_cpu_ns=40152000 bytes=38051086 calls=744
+    ma1504_test.go:45: MA1504 exact shape=large pair=0 arm=1 wall_ns=35921665 process_cpu_ns=36566000 bytes=19035191 calls=164
+    ma1504_test.go:45: MA1504 exact shape=large pair=1 arm=1 wall_ns=37395897 process_cpu_ns=38060000 bytes=19035191 calls=164
+    ma1504_test.go:45: MA1504 exact shape=large pair=1 arm=0 wall_ns=43909156 process_cpu_ns=44746000 bytes=38051086 calls=744
+    ma1504_test.go:45: MA1504 exact shape=large pair=2 arm=0 wall_ns=42043793 process_cpu_ns=42448000 bytes=38051086 calls=744
+    ma1504_test.go:45: MA1504 exact shape=large pair=2 arm=1 wall_ns=38254412 process_cpu_ns=39123000 bytes=19035191 calls=164
+    ma1504_test.go:45: MA1504 exact shape=large pair=3 arm=1 wall_ns=37873176 process_cpu_ns=38045000 bytes=19035191 calls=164
+    ma1504_test.go:45: MA1504 exact shape=large pair=3 arm=0 wall_ns=40915824 process_cpu_ns=41081000 bytes=38051086 calls=744
+    ma1504_test.go:45: MA1504 exact shape=large pair=4 arm=0 wall_ns=51623687 process_cpu_ns=51871000 bytes=38051086 calls=744
+    ma1504_test.go:45: MA1504 exact shape=large pair=4 arm=1 wall_ns=38028481 process_cpu_ns=38687000 bytes=19035191 calls=164
+    ma1504_test.go:45: MA1504 exact shape=large pair=5 arm=1 wall_ns=40599827 process_cpu_ns=41335000 bytes=19035191 calls=164
+    ma1504_test.go:45: MA1504 exact shape=large pair=5 arm=0 wall_ns=42564349 process_cpu_ns=43340000 bytes=38051086 calls=744
+    ma1504_test.go:45: MA1504 exact shape=large pair=6 arm=0 wall_ns=41866066 process_cpu_ns=42077000 bytes=38051086 calls=744
+    ma1504_test.go:45: MA1504 exact shape=large pair=6 arm=1 wall_ns=37677648 process_cpu_ns=37892000 bytes=19035191 calls=164
+    ma1504_test.go:45: MA1504 exact shape=mixed pair=0 arm=0 wall_ns=8862040 process_cpu_ns=9048000 bytes=8482400 calls=195
+    ma1504_test.go:45: MA1504 exact shape=mixed pair=0 arm=1 wall_ns=8027162 process_cpu_ns=8061000 bytes=4501088 calls=164
+    ma1504_test.go:45: MA1504 exact shape=mixed pair=1 arm=1 wall_ns=9475515 process_cpu_ns=9949000 bytes=4501088 calls=164
+    ma1504_test.go:45: MA1504 exact shape=mixed pair=1 arm=0 wall_ns=8361636 process_cpu_ns=8365000 bytes=8482400 calls=195
+    ma1504_test.go:45: MA1504 exact shape=mixed pair=2 arm=0 wall_ns=8540325 process_cpu_ns=8543000 bytes=8482400 calls=195
+    ma1504_test.go:45: MA1504 exact shape=mixed pair=2 arm=1 wall_ns=7629802 process_cpu_ns=7674000 bytes=4501088 calls=164
+    ma1504_test.go:45: MA1504 exact shape=mixed pair=3 arm=1 wall_ns=8073361 process_cpu_ns=8113000 bytes=4501088 calls=164
+    ma1504_test.go:45: MA1504 exact shape=mixed pair=3 arm=0 wall_ns=8316018 process_cpu_ns=8362000 bytes=8482400 calls=195
+    ma1504_test.go:45: MA1504 exact shape=mixed pair=4 arm=0 wall_ns=9011065 process_cpu_ns=9056000 bytes=8482400 calls=195
+    ma1504_test.go:45: MA1504 exact shape=mixed pair=4 arm=1 wall_ns=8070327 process_cpu_ns=8109000 bytes=4501088 calls=164
+    ma1504_test.go:45: MA1504 exact shape=mixed pair=5 arm=1 wall_ns=8178630 process_cpu_ns=8225000 bytes=4501088 calls=164
+    ma1504_test.go:45: MA1504 exact shape=mixed pair=5 arm=0 wall_ns=8825795 process_cpu_ns=8869000 bytes=8482400 calls=195
+    ma1504_test.go:45: MA1504 exact shape=mixed pair=6 arm=0 wall_ns=7992950 process_cpu_ns=8109000 bytes=8482400 calls=195
+    ma1504_test.go:45: MA1504 exact shape=mixed pair=6 arm=1 wall_ns=8113352 process_cpu_ns=8163000 bytes=4501088 calls=164
+    ma1504_test.go:45: MA1504 exact shape=tiny pair=0 arm=0 wall_ns=3859188 process_cpu_ns=4381000 bytes=4137664 calls=129
+    ma1504_test.go:45: MA1504 exact shape=tiny pair=0 arm=1 wall_ns=2995185 process_cpu_ns=2998000 bytes=4137664 calls=645
+    ma1504_test.go:45: MA1504 exact shape=tiny pair=1 arm=1 wall_ns=3536151 process_cpu_ns=3540000 bytes=4137664 calls=645
+    ma1504_test.go:45: MA1504 exact shape=tiny pair=1 arm=0 wall_ns=3026834 process_cpu_ns=3032000 bytes=4137664 calls=129
+    ma1504_test.go:45: MA1504 exact shape=tiny pair=2 arm=0 wall_ns=2883868 process_cpu_ns=2888000 bytes=4137664 calls=129
+    ma1504_test.go:45: MA1504 exact shape=tiny pair=2 arm=1 wall_ns=3124550 process_cpu_ns=3169000 bytes=4137664 calls=645
+    ma1504_test.go:45: MA1504 exact shape=tiny pair=3 arm=1 wall_ns=3387947 process_cpu_ns=3392000 bytes=4137664 calls=645
+    ma1504_test.go:45: MA1504 exact shape=tiny pair=3 arm=0 wall_ns=2976007 process_cpu_ns=2981000 bytes=4137664 calls=129
+    ma1504_test.go:45: MA1504 exact shape=tiny pair=4 arm=0 wall_ns=2822966 process_cpu_ns=2946000 bytes=4137664 calls=129
+    ma1504_test.go:45: MA1504 exact shape=tiny pair=4 arm=1 wall_ns=2831088 process_cpu_ns=2834000 bytes=4137664 calls=645
+    ma1504_test.go:45: MA1504 exact shape=tiny pair=5 arm=1 wall_ns=2888885 process_cpu_ns=2893000 bytes=4137664 calls=645
+    ma1504_test.go:45: MA1504 exact shape=tiny pair=5 arm=0 wall_ns=3010940 process_cpu_ns=3015000 bytes=4137664 calls=129
+    ma1504_test.go:45: MA1504 exact shape=tiny pair=6 arm=0 wall_ns=3041075 process_cpu_ns=3045000 bytes=4137664 calls=129
+    ma1504_test.go:45: MA1504 exact shape=tiny pair=6 arm=1 wall_ns=2902646 process_cpu_ns=2940000 bytes=4137664 calls=645
+--- PASS: TestMA1504InterleavedRawProofCoRead (0.93s)
+PASS
+ok  	zeros3	0.941s
