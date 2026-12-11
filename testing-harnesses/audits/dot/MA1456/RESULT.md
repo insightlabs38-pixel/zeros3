@@ -1,0 +1,7 @@
+# MA1456: exact payoff gate for a small preset rescue
+
+A test-only stager preserves the stock choice when it already admits a dictionary. After a refusal, it can try one 4 KiB suffix for at most 128 verified small records. It computes every independent and alternate coded payload once, then compares exact pack length including both dictionary copies and actual per-record framing. It writes the alternate only at a verified file-length gain of at least 4 KiB and consumes its already-coded bytes. No heuristic estimate is used to approve the rescue.
+
+Across 112 fully verified native packs (14 settings, two arms, four repeats), declared exact lengths matched actual files. It saved physical blocks in **five settings**, tied stock in nine, and increased no tested pack's allocated bytes. Savings were 4–16 KiB; a 64-record Pingora pack improved even though held-out pricing had refused it. Unchanged-stock routes were checked by full file SHA. Peak copied payloads were 157,886 bytes in these panels; the test restricts the candidate to 128 × 4 KiB of logical input.
+
+Winning whole-stage medians were still **1.27–2.09×** stock, and many refusals also added work. This gives a reproducible offline space-versus-CPU option, not a production policy. The guarantee here is exact pack-file length relative to ordinary no-context encoding, not device allocation under arbitrary filesystems, concurrent stage reservations, or a modification of the production staging pipeline.

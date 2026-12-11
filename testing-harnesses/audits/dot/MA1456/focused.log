@@ -1,0 +1,124 @@
+=== RUN   TestMA1456ExactRescueWholePacks
+=== RUN   TestMA1456ExactRescueWholePacks/curl-control
+    ma1456_test.go:149: MA1456 cohort=curl-control n=64 pair=0 arm=0 dict=0 presets=0 pack_bytes=46673 blocks=49152 alloc=5898192 ns=7844559 exact_size=0 direct_net=0 held_payload=0 id=5a2937367b929124
+    ma1456_test.go:149: MA1456 cohort=curl-control n=64 pair=0 arm=1 dict=0 presets=0 pack_bytes=46673 blocks=49152 alloc=5607744 ns=7382532 exact_size=46673 direct_net=2133 held_payload=74017 id=5a2937367b929124
+    ma1456_test.go:149: MA1456 cohort=curl-control n=64 pair=1 arm=1 dict=0 presets=0 pack_bytes=46673 blocks=49152 alloc=5607800 ns=7483270 exact_size=46673 direct_net=2133 held_payload=74017 id=5a2937367b929124
+    ma1456_test.go:149: MA1456 cohort=curl-control n=64 pair=1 arm=0 dict=0 presets=0 pack_bytes=46673 blocks=49152 alloc=5371872 ns=4891535 exact_size=0 direct_net=0 held_payload=0 id=5a2937367b929124
+    ma1456_test.go:149: MA1456 cohort=curl-control n=64 pair=2 arm=0 dict=0 presets=0 pack_bytes=46673 blocks=49152 alloc=5371608 ns=4601883 exact_size=0 direct_net=0 held_payload=0 id=5a2937367b929124
+    ma1456_test.go:149: MA1456 cohort=curl-control n=64 pair=2 arm=1 dict=0 presets=0 pack_bytes=46673 blocks=49152 alloc=5607784 ns=7258307 exact_size=46673 direct_net=2133 held_payload=74017 id=5a2937367b929124
+    ma1456_test.go:149: MA1456 cohort=curl-control n=64 pair=3 arm=1 dict=0 presets=0 pack_bytes=46673 blocks=49152 alloc=5608472 ns=6585842 exact_size=46673 direct_net=2133 held_payload=74017 id=5a2937367b929124
+    ma1456_test.go:149: MA1456 cohort=curl-control n=64 pair=3 arm=0 dict=0 presets=0 pack_bytes=46673 blocks=49152 alloc=5371608 ns=4305556 exact_size=0 direct_net=0 held_payload=0 id=5a2937367b929124
+    ma1456_test.go:149: MA1456 cohort=curl-control n=96 pair=0 arm=0 dict=0 presets=0 pack_bytes=72127 blocks=73728 alloc=5397472 ns=7474701 exact_size=0 direct_net=0 held_payload=0 id=45489da672eaae4a
+    ma1456_test.go:149: MA1456 cohort=curl-control n=96 pair=0 arm=1 dict=4096 presets=96 pack_bytes=63162 blocks=65536 alloc=5941064 ns=9001603 exact_size=63162 direct_net=8965 held_payload=113741 id=1ba16c52be58df20
+    ma1456_test.go:149: MA1456 cohort=curl-control n=96 pair=1 arm=1 dict=4096 presets=96 pack_bytes=63162 blocks=65536 alloc=5677280 ns=9241533 exact_size=63162 direct_net=8965 held_payload=113741 id=1ba16c52be58df20
+    ma1456_test.go:149: MA1456 cohort=curl-control n=96 pair=1 arm=0 dict=0 presets=0 pack_bytes=72127 blocks=73728 alloc=5397584 ns=6839505 exact_size=0 direct_net=0 held_payload=0 id=45489da672eaae4a
+    ma1456_test.go:149: MA1456 cohort=curl-control n=96 pair=2 arm=0 dict=0 presets=0 pack_bytes=72127 blocks=73728 alloc=5397472 ns=6773886 exact_size=0 direct_net=0 held_payload=0 id=45489da672eaae4a
+    ma1456_test.go:149: MA1456 cohort=curl-control n=96 pair=2 arm=1 dict=4096 presets=96 pack_bytes=63162 blocks=65536 alloc=5939736 ns=10492138 exact_size=63162 direct_net=8965 held_payload=113741 id=1ba16c52be58df20
+    ma1456_test.go:149: MA1456 cohort=curl-control n=96 pair=3 arm=1 dict=4096 presets=96 pack_bytes=63162 blocks=65536 alloc=5677280 ns=8893739 exact_size=63162 direct_net=8965 held_payload=113741 id=1ba16c52be58df20
+    ma1456_test.go:149: MA1456 cohort=curl-control n=96 pair=3 arm=0 dict=0 presets=0 pack_bytes=72127 blocks=73728 alloc=5397472 ns=7715184 exact_size=0 direct_net=0 held_payload=0 id=45489da672eaae4a
+    ma1456_test.go:149: MA1456 cohort=curl-control n=122 pair=0 arm=0 dict=16384 presets=122 pack_bytes=75972 blocks=77824 alloc=5448128 ns=15839504 exact_size=0 direct_net=0 held_payload=0 id=700dccbe8c344e91
+    ma1456_test.go:149: MA1456 cohort=curl-control n=122 pair=0 arm=1 dict=16384 presets=122 pack_bytes=75972 blocks=77824 alloc=5434928 ns=10899952 exact_size=0 direct_net=0 held_payload=0 id=700dccbe8c344e91
+    ma1456_test.go:149: MA1456 cohort=curl-control n=122 pair=1 arm=1 dict=16384 presets=122 pack_bytes=75972 blocks=77824 alloc=5435368 ns=10971060 exact_size=0 direct_net=0 held_payload=0 id=700dccbe8c344e91
+    ma1456_test.go:149: MA1456 cohort=curl-control n=122 pair=1 arm=0 dict=16384 presets=122 pack_bytes=75972 blocks=77824 alloc=5447904 ns=14237391 exact_size=0 direct_net=0 held_payload=0 id=700dccbe8c344e91
+    ma1456_test.go:149: MA1456 cohort=curl-control n=122 pair=2 arm=0 dict=16384 presets=122 pack_bytes=75972 blocks=77824 alloc=5447864 ns=10224885 exact_size=0 direct_net=0 held_payload=0 id=700dccbe8c344e91
+    ma1456_test.go:149: MA1456 cohort=curl-control n=122 pair=2 arm=1 dict=16384 presets=122 pack_bytes=75972 blocks=77824 alloc=5434888 ns=11648611 exact_size=0 direct_net=0 held_payload=0 id=700dccbe8c344e91
+    ma1456_test.go:149: MA1456 cohort=curl-control n=122 pair=3 arm=1 dict=16384 presets=122 pack_bytes=75972 blocks=77824 alloc=5698040 ns=11257801 exact_size=0 direct_net=0 held_payload=0 id=700dccbe8c344e91
+    ma1456_test.go:149: MA1456 cohort=curl-control n=122 pair=3 arm=0 dict=16384 presets=122 pack_bytes=75972 blocks=77824 alloc=5447640 ns=10242192 exact_size=0 direct_net=0 held_payload=0 id=700dccbe8c344e91
+    ma1456_test.go:149: MA1456 cohort=curl-control n=256 pair=0 arm=0 dict=16384 presets=256 pack_bytes=130006 blocks=131072 alloc=7465952 ns=16249452 exact_size=0 direct_net=0 held_payload=0 id=2e9760d999a25d1d
+    ma1456_test.go:149: MA1456 cohort=curl-control n=256 pair=0 arm=1 dict=16384 presets=256 pack_bytes=130006 blocks=131072 alloc=5590408 ns=20998196 exact_size=0 direct_net=0 held_payload=0 id=2e9760d999a25d1d
+    ma1456_test.go:149: MA1456 cohort=curl-control n=256 pair=1 arm=1 dict=16384 presets=256 pack_bytes=130006 blocks=131072 alloc=5590408 ns=22005185 exact_size=0 direct_net=0 held_payload=0 id=2e9760d999a25d1d
+    ma1456_test.go:149: MA1456 cohort=curl-control n=256 pair=1 arm=0 dict=16384 presets=256 pack_bytes=130006 blocks=131072 alloc=7464992 ns=17399755 exact_size=0 direct_net=0 held_payload=0 id=2e9760d999a25d1d
+    ma1456_test.go:149: MA1456 cohort=curl-control n=256 pair=2 arm=0 dict=16384 presets=256 pack_bytes=130006 blocks=131072 alloc=5726288 ns=27966711 exact_size=0 direct_net=0 held_payload=0 id=2e9760d999a25d1d
+    ma1456_test.go:149: MA1456 cohort=curl-control n=256 pair=2 arm=1 dict=16384 presets=256 pack_bytes=130006 blocks=131072 alloc=5590408 ns=22156813 exact_size=0 direct_net=0 held_payload=0 id=2e9760d999a25d1d
+    ma1456_test.go:149: MA1456 cohort=curl-control n=256 pair=3 arm=1 dict=16384 presets=256 pack_bytes=130006 blocks=131072 alloc=5589968 ns=22271926 exact_size=0 direct_net=0 held_payload=0 id=2e9760d999a25d1d
+    ma1456_test.go:149: MA1456 cohort=curl-control n=256 pair=3 arm=0 dict=16384 presets=256 pack_bytes=130006 blocks=131072 alloc=7727296 ns=18263677 exact_size=0 direct_net=0 held_payload=0 id=2e9760d999a25d1d
+=== RUN   TestMA1456ExactRescueWholePacks/libpng-family
+    ma1456_test.go:149: MA1456 cohort=libpng-family n=64 pair=0 arm=0 dict=0 presets=0 pack_bytes=42969 blocks=45056 alloc=5391920 ns=6431385 exact_size=0 direct_net=0 held_payload=0 id=6141a998da9f6daf
+    ma1456_test.go:149: MA1456 cohort=libpng-family n=64 pair=0 arm=1 dict=0 presets=0 pack_bytes=42969 blocks=45056 alloc=5869344 ns=9103877 exact_size=42969 direct_net=-3350 held_payload=52773 id=6141a998da9f6daf
+    ma1456_test.go:149: MA1456 cohort=libpng-family n=64 pair=1 arm=1 dict=0 presets=0 pack_bytes=42969 blocks=45056 alloc=6131288 ns=8989163 exact_size=42969 direct_net=-3350 held_payload=52773 id=6141a998da9f6daf
+    ma1456_test.go:149: MA1456 cohort=libpng-family n=64 pair=1 arm=0 dict=0 presets=0 pack_bytes=42969 blocks=45056 alloc=5654256 ns=6781277 exact_size=0 direct_net=0 held_payload=0 id=6141a998da9f6daf
+    ma1456_test.go:149: MA1456 cohort=libpng-family n=64 pair=2 arm=0 dict=0 presets=0 pack_bytes=42969 blocks=45056 alloc=5654264 ns=6017862 exact_size=0 direct_net=0 held_payload=0 id=6141a998da9f6daf
+    ma1456_test.go:149: MA1456 cohort=libpng-family n=64 pair=2 arm=1 dict=0 presets=0 pack_bytes=42969 blocks=45056 alloc=6131288 ns=8972774 exact_size=42969 direct_net=-3350 held_payload=52773 id=6141a998da9f6daf
+    ma1456_test.go:149: MA1456 cohort=libpng-family n=64 pair=3 arm=1 dict=0 presets=0 pack_bytes=42969 blocks=45056 alloc=6131400 ns=9204848 exact_size=42969 direct_net=-3350 held_payload=52773 id=6141a998da9f6daf
+    ma1456_test.go:149: MA1456 cohort=libpng-family n=64 pair=3 arm=0 dict=0 presets=0 pack_bytes=42969 blocks=45056 alloc=5654592 ns=6438731 exact_size=0 direct_net=0 held_payload=0 id=6141a998da9f6daf
+    ma1456_test.go:149: MA1456 cohort=libpng-family n=96 pair=0 arm=0 dict=0 presets=0 pack_bytes=63562 blocks=65536 alloc=5680104 ns=8440922 exact_size=0 direct_net=0 held_payload=0 id=28a408ed392ee0ff
+    ma1456_test.go:149: MA1456 cohort=libpng-family n=96 pair=0 arm=1 dict=0 presets=0 pack_bytes=63562 blocks=65536 alloc=6182200 ns=12040795 exact_size=63562 direct_net=-2158 held_payload=76977 id=28a408ed392ee0ff
+    ma1456_test.go:149: MA1456 cohort=libpng-family n=96 pair=1 arm=1 dict=0 presets=0 pack_bytes=63562 blocks=65536 alloc=6182200 ns=9876922 exact_size=63562 direct_net=-2158 held_payload=76977 id=28a408ed392ee0ff
+    ma1456_test.go:149: MA1456 cohort=libpng-family n=96 pair=1 arm=0 dict=0 presets=0 pack_bytes=63562 blocks=65536 alloc=5679648 ns=7926422 exact_size=0 direct_net=0 held_payload=0 id=28a408ed392ee0ff
+    ma1456_test.go:149: MA1456 cohort=libpng-family n=96 pair=2 arm=0 dict=0 presets=0 pack_bytes=63562 blocks=65536 alloc=5679648 ns=8218087 exact_size=0 direct_net=0 held_payload=0 id=28a408ed392ee0ff
+    ma1456_test.go:149: MA1456 cohort=libpng-family n=96 pair=2 arm=1 dict=0 presets=0 pack_bytes=63562 blocks=65536 alloc=6182200 ns=11883950 exact_size=63562 direct_net=-2158 held_payload=76977 id=28a408ed392ee0ff
+    ma1456_test.go:149: MA1456 cohort=libpng-family n=96 pair=3 arm=1 dict=0 presets=0 pack_bytes=63562 blocks=65536 alloc=6182200 ns=10852841 exact_size=63562 direct_net=-2158 held_payload=76977 id=28a408ed392ee0ff
+    ma1456_test.go:149: MA1456 cohort=libpng-family n=96 pair=3 arm=0 dict=0 presets=0 pack_bytes=63562 blocks=65536 alloc=5679912 ns=8514849 exact_size=0 direct_net=0 held_payload=0 id=28a408ed392ee0ff
+    ma1456_test.go:149: MA1456 cohort=libpng-family n=122 pair=0 arm=0 dict=0 presets=0 pack_bytes=79725 blocks=81920 alloc=5438544 ns=7400109 exact_size=0 direct_net=0 held_payload=0 id=8ff4236ac2e752ba
+    ma1456_test.go:149: MA1456 cohort=libpng-family n=122 pair=0 arm=1 dict=0 presets=0 pack_bytes=79725 blocks=81920 alloc=6228216 ns=10736356 exact_size=79725 direct_net=415 held_payload=95404 id=8ff4236ac2e752ba
+    ma1456_test.go:149: MA1456 cohort=libpng-family n=122 pair=1 arm=1 dict=0 presets=0 pack_bytes=79725 blocks=81920 alloc=6228216 ns=11027874 exact_size=79725 direct_net=415 held_payload=95404 id=8ff4236ac2e752ba
+    ma1456_test.go:149: MA1456 cohort=libpng-family n=122 pair=1 arm=0 dict=0 presets=0 pack_bytes=79725 blocks=81920 alloc=5701472 ns=8533882 exact_size=0 direct_net=0 held_payload=0 id=8ff4236ac2e752ba
+    ma1456_test.go:149: MA1456 cohort=libpng-family n=122 pair=2 arm=0 dict=0 presets=0 pack_bytes=79725 blocks=81920 alloc=5701000 ns=9162855 exact_size=0 direct_net=0 held_payload=0 id=8ff4236ac2e752ba
+    ma1456_test.go:149: MA1456 cohort=libpng-family n=122 pair=2 arm=1 dict=0 presets=0 pack_bytes=79725 blocks=81920 alloc=6228216 ns=12819704 exact_size=79725 direct_net=415 held_payload=95404 id=8ff4236ac2e752ba
+    ma1456_test.go:149: MA1456 cohort=libpng-family n=122 pair=3 arm=1 dict=0 presets=0 pack_bytes=79725 blocks=81920 alloc=6228216 ns=11895913 exact_size=79725 direct_net=415 held_payload=95404 id=8ff4236ac2e752ba
+    ma1456_test.go:149: MA1456 cohort=libpng-family n=122 pair=3 arm=0 dict=0 presets=0 pack_bytes=79725 blocks=81920 alloc=5700992 ns=8522580 exact_size=0 direct_net=0 held_payload=0 id=8ff4236ac2e752ba
+    ma1456_test.go:149: MA1456 cohort=libpng-family n=256 pair=0 arm=0 dict=16384 presets=239 pack_bytes=153150 blocks=155648 alloc=7794984 ns=20689151 exact_size=0 direct_net=0 held_payload=0 id=69acd6edf6e436e8
+    ma1456_test.go:149: MA1456 cohort=libpng-family n=256 pair=0 arm=1 dict=16384 presets=239 pack_bytes=153150 blocks=155648 alloc=5574328 ns=22360330 exact_size=0 direct_net=0 held_payload=0 id=69acd6edf6e436e8
+    ma1456_test.go:149: MA1456 cohort=libpng-family n=256 pair=1 arm=1 dict=16384 presets=239 pack_bytes=153150 blocks=155648 alloc=6098712 ns=22464045 exact_size=0 direct_net=0 held_payload=0 id=69acd6edf6e436e8
+    ma1456_test.go:149: MA1456 cohort=libpng-family n=256 pair=1 arm=0 dict=16384 presets=239 pack_bytes=153150 blocks=155648 alloc=7792544 ns=17327471 exact_size=0 direct_net=0 held_payload=0 id=69acd6edf6e436e8
+    ma1456_test.go:149: MA1456 cohort=libpng-family n=256 pair=2 arm=0 dict=16384 presets=239 pack_bytes=153150 blocks=155648 alloc=5703640 ns=16285982 exact_size=0 direct_net=0 held_payload=0 id=69acd6edf6e436e8
+    ma1456_test.go:149: MA1456 cohort=libpng-family n=256 pair=2 arm=1 dict=16384 presets=239 pack_bytes=153150 blocks=155648 alloc=6099704 ns=24330707 exact_size=0 direct_net=0 held_payload=0 id=69acd6edf6e436e8
+    ma1456_test.go:149: MA1456 cohort=libpng-family n=256 pair=3 arm=1 dict=16384 presets=239 pack_bytes=153150 blocks=155648 alloc=6098712 ns=21461044 exact_size=0 direct_net=0 held_payload=0 id=69acd6edf6e436e8
+    ma1456_test.go:149: MA1456 cohort=libpng-family n=256 pair=3 arm=0 dict=16384 presets=239 pack_bytes=153150 blocks=155648 alloc=7793792 ns=18191689 exact_size=0 direct_net=0 held_payload=0 id=69acd6edf6e436e8
+=== RUN   TestMA1456ExactRescueWholePacks/pingora-family
+    ma1456_test.go:149: MA1456 cohort=pingora-family n=64 pair=0 arm=0 dict=0 presets=0 pack_bytes=55902 blocks=57344 alloc=5661856 ns=8915887 exact_size=0 direct_net=0 held_payload=0 id=efab04359c284087
+    ma1456_test.go:149: MA1456 cohort=pingora-family n=64 pair=0 arm=1 dict=4096 presets=54 pack_bytes=51286 blocks=53248 alloc=6166728 ns=9330688 exact_size=51286 direct_net=4616 held_payload=80402 id=5e9813b44fc3842e
+    ma1456_test.go:149: MA1456 cohort=pingora-family n=64 pair=1 arm=1 dict=4096 presets=54 pack_bytes=51286 blocks=53248 alloc=6166616 ns=8700989 exact_size=51286 direct_net=4616 held_payload=80402 id=5e9813b44fc3842e
+    ma1456_test.go:149: MA1456 cohort=pingora-family n=64 pair=1 arm=0 dict=0 presets=0 pack_bytes=55902 blocks=57344 alloc=5662088 ns=6828188 exact_size=0 direct_net=0 held_payload=0 id=efab04359c284087
+    ma1456_test.go:149: MA1456 cohort=pingora-family n=64 pair=2 arm=0 dict=0 presets=0 pack_bytes=55902 blocks=57344 alloc=5399600 ns=5627107 exact_size=0 direct_net=0 held_payload=0 id=efab04359c284087
+    ma1456_test.go:149: MA1456 cohort=pingora-family n=64 pair=2 arm=1 dict=4096 presets=54 pack_bytes=51286 blocks=53248 alloc=6166504 ns=8008916 exact_size=51286 direct_net=4616 held_payload=80402 id=5e9813b44fc3842e
+    ma1456_test.go:149: MA1456 cohort=pingora-family n=64 pair=3 arm=1 dict=4096 presets=54 pack_bytes=51286 blocks=53248 alloc=6166728 ns=9576529 exact_size=51286 direct_net=4616 held_payload=80402 id=5e9813b44fc3842e
+    ma1456_test.go:149: MA1456 cohort=pingora-family n=64 pair=3 arm=0 dict=0 presets=0 pack_bytes=55902 blocks=57344 alloc=5662048 ns=7148145 exact_size=0 direct_net=0 held_payload=0 id=efab04359c284087
+    ma1456_test.go:149: MA1456 cohort=pingora-family n=96 pair=0 arm=0 dict=0 presets=0 pack_bytes=82222 blocks=86016 alloc=5710792 ns=10998701 exact_size=0 direct_net=0 held_payload=0 id=6d7447a7cca6d600
+    ma1456_test.go:149: MA1456 cohort=pingora-family n=96 pair=0 arm=1 dict=4096 presets=80 pack_bytes=70602 blocks=73728 alloc=6261888 ns=14358824 exact_size=70602 direct_net=11620 held_payload=118997 id=6576ce68dd0dafcd
+    ma1456_test.go:149: MA1456 cohort=pingora-family n=96 pair=1 arm=1 dict=4096 presets=80 pack_bytes=70602 blocks=73728 alloc=6261624 ns=13735559 exact_size=70602 direct_net=11620 held_payload=118997 id=6576ce68dd0dafcd
+    ma1456_test.go:149: MA1456 cohort=pingora-family n=96 pair=1 arm=0 dict=0 presets=0 pack_bytes=82222 blocks=86016 alloc=5712224 ns=9423989 exact_size=0 direct_net=0 held_payload=0 id=6d7447a7cca6d600
+    ma1456_test.go:149: MA1456 cohort=pingora-family n=96 pair=2 arm=0 dict=0 presets=0 pack_bytes=82222 blocks=86016 alloc=5710792 ns=9582172 exact_size=0 direct_net=0 held_payload=0 id=6d7447a7cca6d600
+    ma1456_test.go:149: MA1456 cohort=pingora-family n=96 pair=2 arm=1 dict=4096 presets=80 pack_bytes=70602 blocks=73728 alloc=6261888 ns=13857458 exact_size=70602 direct_net=11620 held_payload=118997 id=6576ce68dd0dafcd
+    ma1456_test.go:149: MA1456 cohort=pingora-family n=96 pair=3 arm=1 dict=4096 presets=80 pack_bytes=70602 blocks=73728 alloc=6261624 ns=13196622 exact_size=70602 direct_net=11620 held_payload=118997 id=6576ce68dd0dafcd
+    ma1456_test.go:149: MA1456 cohort=pingora-family n=96 pair=3 arm=0 dict=0 presets=0 pack_bytes=82222 blocks=86016 alloc=5710784 ns=10311470 exact_size=0 direct_net=0 held_payload=0 id=6d7447a7cca6d600
+    ma1456_test.go:149: MA1456 cohort=pingora-family n=122 pair=0 arm=0 dict=0 presets=0 pack_bytes=109039 blocks=110592 alloc=5756168 ns=13153768 exact_size=0 direct_net=0 held_payload=0 id=c11c5300ba0647b5
+    ma1456_test.go:149: MA1456 cohort=pingora-family n=122 pair=0 arm=1 dict=4096 presets=100 pack_bytes=93728 blocks=94208 alloc=6348256 ns=16079556 exact_size=93728 direct_net=15311 held_payload=157886 id=02756bc20ee8597c
+    ma1456_test.go:149: MA1456 cohort=pingora-family n=122 pair=1 arm=1 dict=4096 presets=100 pack_bytes=93728 blocks=94208 alloc=6349696 ns=14730914 exact_size=93728 direct_net=15311 held_payload=157886 id=02756bc20ee8597c
+    ma1456_test.go:149: MA1456 cohort=pingora-family n=122 pair=1 arm=0 dict=0 presets=0 pack_bytes=109039 blocks=110592 alloc=5756160 ns=11587083 exact_size=0 direct_net=0 held_payload=0 id=c11c5300ba0647b5
+    ma1456_test.go:149: MA1456 cohort=pingora-family n=122 pair=2 arm=0 dict=0 presets=0 pack_bytes=109039 blocks=110592 alloc=5756168 ns=19563470 exact_size=0 direct_net=0 held_payload=0 id=c11c5300ba0647b5
+    ma1456_test.go:149: MA1456 cohort=pingora-family n=122 pair=2 arm=1 dict=4096 presets=100 pack_bytes=93728 blocks=94208 alloc=6348520 ns=52378466 exact_size=93728 direct_net=15311 held_payload=157886 id=02756bc20ee8597c
+    ma1456_test.go:149: MA1456 cohort=pingora-family n=122 pair=3 arm=1 dict=4096 presets=100 pack_bytes=93728 blocks=94208 alloc=6349696 ns=522284464 exact_size=93728 direct_net=15311 held_payload=157886 id=02756bc20ee8597c
+    ma1456_test.go:149: MA1456 cohort=pingora-family n=122 pair=3 arm=0 dict=0 presets=0 pack_bytes=109039 blocks=110592 alloc=5756160 ns=25371010 exact_size=0 direct_net=0 held_payload=0 id=c11c5300ba0647b5
+=== RUN   TestMA1456ExactRescueWholePacks/zlib-family
+    ma1456_test.go:149: MA1456 cohort=zlib-family n=64 pair=0 arm=0 dict=0 presets=0 pack_bytes=39132 blocks=40960 alloc=5621088 ns=11610143 exact_size=0 direct_net=0 held_payload=0 id=de550dfb108eea9e
+    ma1456_test.go:149: MA1456 cohort=zlib-family n=64 pair=0 arm=1 dict=0 presets=0 pack_bytes=39132 blocks=40960 alloc=6107848 ns=11199834 exact_size=39132 direct_net=-904 held_payload=61750 id=de550dfb108eea9e
+    ma1456_test.go:149: MA1456 cohort=zlib-family n=64 pair=1 arm=1 dict=0 presets=0 pack_bytes=39132 blocks=40960 alloc=6107864 ns=10574111 exact_size=39132 direct_net=-904 held_payload=61750 id=de550dfb108eea9e
+    ma1456_test.go:149: MA1456 cohort=zlib-family n=64 pair=1 arm=0 dict=0 presets=0 pack_bytes=39132 blocks=40960 alloc=5621056 ns=11956635 exact_size=0 direct_net=0 held_payload=0 id=de550dfb108eea9e
+    ma1456_test.go:149: MA1456 cohort=zlib-family n=64 pair=2 arm=0 dict=0 presets=0 pack_bytes=39132 blocks=40960 alloc=5621328 ns=14416961 exact_size=0 direct_net=0 held_payload=0 id=de550dfb108eea9e
+    ma1456_test.go:149: MA1456 cohort=zlib-family n=64 pair=2 arm=1 dict=0 presets=0 pack_bytes=39132 blocks=40960 alloc=5845920 ns=10299017 exact_size=39132 direct_net=-904 held_payload=61750 id=de550dfb108eea9e
+    ma1456_test.go:149: MA1456 cohort=zlib-family n=64 pair=3 arm=1 dict=0 presets=0 pack_bytes=39132 blocks=40960 alloc=6108128 ns=10197474 exact_size=39132 direct_net=-904 held_payload=61750 id=de550dfb108eea9e
+    ma1456_test.go:149: MA1456 cohort=zlib-family n=64 pair=3 arm=0 dict=0 presets=0 pack_bytes=39132 blocks=40960 alloc=5621064 ns=13631968 exact_size=0 direct_net=0 held_payload=0 id=de550dfb108eea9e
+    ma1456_test.go:149: MA1456 cohort=zlib-family n=96 pair=0 arm=0 dict=0 presets=0 pack_bytes=61537 blocks=65536 alloc=5670216 ns=9339732 exact_size=0 direct_net=0 held_payload=0 id=76b07aa48b8eee4e
+    ma1456_test.go:149: MA1456 cohort=zlib-family n=96 pair=0 arm=1 dict=0 presets=0 pack_bytes=61537 blocks=65536 alloc=6197208 ns=21624350 exact_size=61537 direct_net=3062 held_payload=98168 id=76b07aa48b8eee4e
+    ma1456_test.go:149: MA1456 cohort=zlib-family n=96 pair=1 arm=1 dict=0 presets=0 pack_bytes=61537 blocks=65536 alloc=6197208 ns=18922198 exact_size=61537 direct_net=3062 held_payload=98168 id=76b07aa48b8eee4e
+    ma1456_test.go:149: MA1456 cohort=zlib-family n=96 pair=1 arm=0 dict=0 presets=0 pack_bytes=61537 blocks=65536 alloc=5670208 ns=10076242 exact_size=0 direct_net=0 held_payload=0 id=76b07aa48b8eee4e
+    ma1456_test.go:149: MA1456 cohort=zlib-family n=96 pair=2 arm=0 dict=0 presets=0 pack_bytes=61537 blocks=65536 alloc=5670216 ns=13055971 exact_size=0 direct_net=0 held_payload=0 id=76b07aa48b8eee4e
+    ma1456_test.go:149: MA1456 cohort=zlib-family n=96 pair=2 arm=1 dict=0 presets=0 pack_bytes=61537 blocks=65536 alloc=6197208 ns=19395221 exact_size=61537 direct_net=3062 held_payload=98168 id=76b07aa48b8eee4e
+    ma1456_test.go:149: MA1456 cohort=zlib-family n=96 pair=3 arm=1 dict=0 presets=0 pack_bytes=61537 blocks=65536 alloc=6197208 ns=12085288 exact_size=61537 direct_net=3062 held_payload=98168 id=76b07aa48b8eee4e
+    ma1456_test.go:149: MA1456 cohort=zlib-family n=96 pair=3 arm=0 dict=0 presets=0 pack_bytes=61537 blocks=65536 alloc=5670208 ns=11870645 exact_size=0 direct_net=0 held_payload=0 id=76b07aa48b8eee4e
+    ma1456_test.go:149: MA1456 cohort=zlib-family n=122 pair=0 arm=0 dict=0 presets=0 pack_bytes=77227 blocks=77824 alloc=5701576 ns=11081185 exact_size=0 direct_net=0 held_payload=0 id=52d5845e7375444a
+    ma1456_test.go:149: MA1456 cohort=zlib-family n=122 pair=0 arm=1 dict=4096 presets=121 pack_bytes=72885 blocks=73728 alloc=6259304 ns=14768241 exact_size=72885 direct_net=4342 held_payload=124732 id=6a30af7d051affc6
+    ma1456_test.go:149: MA1456 cohort=zlib-family n=122 pair=1 arm=1 dict=4096 presets=121 pack_bytes=72885 blocks=73728 alloc=6259320 ns=17465735 exact_size=72885 direct_net=4342 held_payload=124732 id=6a30af7d051affc6
+    ma1456_test.go:149: MA1456 cohort=zlib-family n=122 pair=1 arm=0 dict=0 presets=0 pack_bytes=77227 blocks=77824 alloc=5701568 ns=15701647 exact_size=0 direct_net=0 held_payload=0 id=52d5845e7375444a
+    ma1456_test.go:149: MA1456 cohort=zlib-family n=122 pair=2 arm=0 dict=0 presets=0 pack_bytes=77227 blocks=77824 alloc=5701576 ns=9578421 exact_size=0 direct_net=0 held_payload=0 id=52d5845e7375444a
+    ma1456_test.go:149: MA1456 cohort=zlib-family n=122 pair=2 arm=1 dict=4096 presets=121 pack_bytes=72885 blocks=73728 alloc=6259304 ns=17003859 exact_size=72885 direct_net=4342 held_payload=124732 id=6a30af7d051affc6
+    ma1456_test.go:149: MA1456 cohort=zlib-family n=122 pair=3 arm=1 dict=4096 presets=121 pack_bytes=72885 blocks=73728 alloc=6259320 ns=16468632 exact_size=72885 direct_net=4342 held_payload=124732 id=6a30af7d051affc6
+    ma1456_test.go:149: MA1456 cohort=zlib-family n=122 pair=3 arm=0 dict=0 presets=0 pack_bytes=77227 blocks=77824 alloc=5701568 ns=12155795 exact_size=0 direct_net=0 held_payload=0 id=52d5845e7375444a
+--- PASS: TestMA1456ExactRescueWholePacks (2.31s)
+    --- PASS: TestMA1456ExactRescueWholePacks/curl-control (0.52s)
+    --- PASS: TestMA1456ExactRescueWholePacks/libpng-family (0.46s)
+    --- PASS: TestMA1456ExactRescueWholePacks/pingora-family (0.94s)
+    --- PASS: TestMA1456ExactRescueWholePacks/zlib-family (0.39s)
+PASS
+ok  	zeros3	2.325s
