@@ -1,0 +1,22 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -47536,6 +47536,8 @@
+ // cache without waiting. Ranges closer than remoteGapBytes are merged, so one
+ // GET carries several records; a store-wide budget of half the cache bounds
+ // the bytes prefetched at once, and ranges past it are left to the reader.
++var ma1503SkipEmptyFill bool
++
+ func (r *remoteStore) prefetch(key string, size int64, ranges [][2]int64) {
+ 	if remoteCacheBytes <= 0 || len(ranges) == 0 {
+ 		return
+@@ -47563,6 +47565,10 @@
+ 		}
+ 		pages, owned := r.acquire(key, first, last)
+ 		r.stats.PrefetchPages.Add(int64(len(owned)))
++		if ma1503SkipEmptyFill && len(owned) == 0 {
++			r.ahead.Add(-bytes)
++			continue
++		}
+ 		go func() {
+ 			defer r.ahead.Add(-bytes)
+ 			if len(owned) > 0 {

@@ -1,0 +1,24 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA1503WarmPrefetch/n1/fastfalse-2         	  304977	       406.6 ns/op	     120 B/op	       2 allocs/op
+BenchmarkMA1503WarmPrefetch/n1/fastfalse-2         	  228066	       468.7 ns/op	     120 B/op	       2 allocs/op
+BenchmarkMA1503WarmPrefetch/n1/fastfalse-2         	  287563	       377.2 ns/op	     120 B/op	       2 allocs/op
+BenchmarkMA1503WarmPrefetch/n1/fasttrue-2          	 1964066	        61.09 ns/op	       8 B/op	       1 allocs/op
+BenchmarkMA1503WarmPrefetch/n1/fasttrue-2          	 1697694	        71.33 ns/op	       8 B/op	       1 allocs/op
+BenchmarkMA1503WarmPrefetch/n1/fasttrue-2          	 1911265	        61.77 ns/op	       8 B/op	       1 allocs/op
+BenchmarkMA1503WarmPrefetch/n8/fastfalse-2         	   51369	      2556 ns/op	     960 B/op	      16 allocs/op
+BenchmarkMA1503WarmPrefetch/n8/fastfalse-2         	   10000	     18261 ns/op	     960 B/op	      16 allocs/op
+BenchmarkMA1503WarmPrefetch/n8/fastfalse-2         	   10000	     15209 ns/op	     960 B/op	      16 allocs/op
+BenchmarkMA1503WarmPrefetch/n8/fasttrue-2          	  283976	       483.0 ns/op	      64 B/op	       8 allocs/op
+BenchmarkMA1503WarmPrefetch/n8/fasttrue-2          	  238185	       499.7 ns/op	      64 B/op	       8 allocs/op
+BenchmarkMA1503WarmPrefetch/n8/fasttrue-2          	  278139	       470.6 ns/op	      64 B/op	       8 allocs/op
+BenchmarkMA1503WarmPrefetch/n32/fastfalse-2        	    9189	     13961 ns/op	    3841 B/op	      64 allocs/op
+BenchmarkMA1503WarmPrefetch/n32/fastfalse-2        	    8022	     13800 ns/op	    3840 B/op	      64 allocs/op
+BenchmarkMA1503WarmPrefetch/n32/fastfalse-2        	   10000	     11434 ns/op	    3840 B/op	      64 allocs/op
+BenchmarkMA1503WarmPrefetch/n32/fasttrue-2         	   59920	      1899 ns/op	     256 B/op	      32 allocs/op
+BenchmarkMA1503WarmPrefetch/n32/fasttrue-2         	   55700	      1949 ns/op	     256 B/op	      32 allocs/op
+BenchmarkMA1503WarmPrefetch/n32/fasttrue-2         	   55094	      1902 ns/op	     256 B/op	      32 allocs/op
+PASS
+ok  	zeros3	2.304s

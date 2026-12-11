@@ -1,0 +1,8 @@
+=== RUN   TestMA1503WarmPrefetchSemantics
+    ma1503_test.go:77: MA1503 exact pending=false short_circuit=false retained_pages=32 ahead=0
+    ma1503_test.go:77: MA1503 exact pending=false short_circuit=true retained_pages=32 ahead=0
+    ma1503_test.go:77: MA1503 exact pending=true short_circuit=false retained_pages=32 ahead=0
+    ma1503_test.go:77: MA1503 exact pending=true short_circuit=true retained_pages=32 ahead=0
+--- PASS: TestMA1503WarmPrefetchSemantics (0.00s)
+PASS
+ok  	zeros3	0.009s
