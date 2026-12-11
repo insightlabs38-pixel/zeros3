@@ -1,0 +1,58 @@
+=== RUN   TestMA1369KeepShortManifestRaw
+=== RUN   TestMA1369KeepShortManifestRaw/tiny
+    ma1369_signed_list_linux_test.go:86: MA1369-store lane=tiny mode=0 packs_written=1 pack_bytes=734089 raw_manifests=0
+    ma1369_signed_list_linux_test.go:86: MA1369-store lane=tiny mode=1 packs_written=1 pack_bytes=744651 raw_manifests=1200
+    ma1369_signed_list_linux_test.go:115: MA1369-read lane=tiny mode=0 pair=0 wall=4389842 alloc=1385256
+    ma1369_signed_list_linux_test.go:115: MA1369-read lane=tiny mode=1 pair=0 wall=1839874 alloc=881584
+    ma1369_signed_list_linux_test.go:115: MA1369-read lane=tiny mode=1 pair=1 wall=1563792 alloc=858800
+    ma1369_signed_list_linux_test.go:115: MA1369-read lane=tiny mode=0 pair=1 wall=2726068 alloc=1352376
+    ma1369_signed_list_linux_test.go:115: MA1369-read lane=tiny mode=0 pair=2 wall=3231446 alloc=1352784
+    ma1369_signed_list_linux_test.go:115: MA1369-read lane=tiny mode=1 pair=2 wall=1703458 alloc=858896
+    ma1369_signed_list_linux_test.go:115: MA1369-read lane=tiny mode=1 pair=3 wall=1202022 alloc=859136
+    ma1369_signed_list_linux_test.go:115: MA1369-read lane=tiny mode=0 pair=3 wall=2585006 alloc=1352304
+    ma1369_signed_list_linux_test.go:115: MA1369-read lane=tiny mode=0 pair=4 wall=2568722 alloc=1352424
+    ma1369_signed_list_linux_test.go:115: MA1369-read lane=tiny mode=1 pair=4 wall=1303510 alloc=858416
+    ma1369_signed_list_linux_test.go:115: MA1369-read lane=tiny mode=1 pair=5 wall=1329920 alloc=859584
+    ma1369_signed_list_linux_test.go:115: MA1369-read lane=tiny mode=0 pair=5 wall=3035404 alloc=1352040
+    ma1369_signed_list_linux_test.go:115: MA1369-read lane=tiny mode=0 pair=6 wall=2765423 alloc=1353064
+    ma1369_signed_list_linux_test.go:115: MA1369-read lane=tiny mode=1 pair=6 wall=1471132 alloc=859104
+=== RUN   TestMA1369KeepShortManifestRaw/4k
+    ma1369_signed_list_linux_test.go:86: MA1369-store lane=4k mode=0 packs_written=2 pack_bytes=1997848 raw_manifests=1196
+    ma1369_signed_list_linux_test.go:86: MA1369-store lane=4k mode=1 packs_written=2 pack_bytes=1997870 raw_manifests=1200
+    ma1369_signed_list_linux_test.go:115: MA1369-read lane=4k mode=0 pair=0 wall=84329307 alloc=950888
+    ma1369_signed_list_linux_test.go:115: MA1369-read lane=4k mode=1 pair=0 wall=24367194 alloc=883584
+    ma1369_signed_list_linux_test.go:115: MA1369-read lane=4k mode=1 pair=1 wall=2073871 alloc=858784
+    ma1369_signed_list_linux_test.go:115: MA1369-read lane=4k mode=0 pair=1 wall=11661305 alloc=926824
+    ma1369_signed_list_linux_test.go:115: MA1369-read lane=4k mode=0 pair=2 wall=2005483 alloc=927272
+    ma1369_signed_list_linux_test.go:115: MA1369-read lane=4k mode=1 pair=2 wall=1858521 alloc=859496
+    ma1369_signed_list_linux_test.go:115: MA1369-read lane=4k mode=1 pair=3 wall=1464127 alloc=858808
+    ma1369_signed_list_linux_test.go:115: MA1369-read lane=4k mode=0 pair=3 wall=1425068 alloc=927016
+    ma1369_signed_list_linux_test.go:115: MA1369-read lane=4k mode=0 pair=4 wall=4824721 alloc=926328
+    ma1369_signed_list_linux_test.go:115: MA1369-read lane=4k mode=1 pair=4 wall=1664508 alloc=859496
+    ma1369_signed_list_linux_test.go:115: MA1369-read lane=4k mode=1 pair=5 wall=1299569 alloc=858560
+    ma1369_signed_list_linux_test.go:115: MA1369-read lane=4k mode=0 pair=5 wall=4457723 alloc=927000
+    ma1369_signed_list_linux_test.go:115: MA1369-read lane=4k mode=0 pair=6 wall=1610742 alloc=927128
+    ma1369_signed_list_linux_test.go:115: MA1369-read lane=4k mode=1 pair=6 wall=1384292 alloc=858808
+=== RUN   TestMA1369KeepShortManifestRaw/rich-metadata
+    ma1369_signed_list_linux_test.go:86: MA1369-store lane=rich-metadata mode=0 packs_written=1 pack_bytes=742281 raw_manifests=0
+    ma1369_signed_list_linux_test.go:86: MA1369-store lane=rich-metadata mode=1 packs_written=1 pack_bytes=742281 raw_manifests=0
+    ma1369_signed_list_linux_test.go:115: MA1369-read lane=rich-metadata mode=0 pair=0 wall=4099168 alloc=2066408
+    ma1369_signed_list_linux_test.go:115: MA1369-read lane=rich-metadata mode=1 pair=0 wall=4036268 alloc=2067568
+    ma1369_signed_list_linux_test.go:115: MA1369-read lane=rich-metadata mode=1 pair=1 wall=4036334 alloc=1911512
+    ma1369_signed_list_linux_test.go:115: MA1369-read lane=rich-metadata mode=0 pair=1 wall=4097249 alloc=1975248
+    ma1369_signed_list_linux_test.go:115: MA1369-read lane=rich-metadata mode=0 pair=2 wall=3401913 alloc=1909736
+    ma1369_signed_list_linux_test.go:115: MA1369-read lane=rich-metadata mode=1 pair=2 wall=3722106 alloc=1977224
+    ma1369_signed_list_linux_test.go:115: MA1369-read lane=rich-metadata mode=1 pair=3 wall=3411137 alloc=1974720
+    ma1369_signed_list_linux_test.go:115: MA1369-read lane=rich-metadata mode=0 pair=3 wall=3603106 alloc=1977224
+    ma1369_signed_list_linux_test.go:115: MA1369-read lane=rich-metadata mode=0 pair=4 wall=3410149 alloc=1911584
+    ma1369_signed_list_linux_test.go:115: MA1369-read lane=rich-metadata mode=1 pair=4 wall=3406995 alloc=1909184
+    ma1369_signed_list_linux_test.go:115: MA1369-read lane=rich-metadata mode=1 pair=5 wall=3421821 alloc=1909736
+    ma1369_signed_list_linux_test.go:115: MA1369-read lane=rich-metadata mode=0 pair=5 wall=3782274 alloc=2042760
+    ma1369_signed_list_linux_test.go:115: MA1369-read lane=rich-metadata mode=0 pair=6 wall=3730869 alloc=1975448
+    ma1369_signed_list_linux_test.go:115: MA1369-read lane=rich-metadata mode=1 pair=6 wall=3609716 alloc=1977224
+--- PASS: TestMA1369KeepShortManifestRaw (2.46s)
+    --- PASS: TestMA1369KeepShortManifestRaw/tiny (0.42s)
+    --- PASS: TestMA1369KeepShortManifestRaw/4k (1.48s)
+    --- PASS: TestMA1369KeepShortManifestRaw/rich-metadata (0.55s)
+PASS
+ok  	zeros3	2.465s
