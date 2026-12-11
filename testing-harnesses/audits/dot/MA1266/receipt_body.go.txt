@@ -1,0 +1,38 @@
+ mustOK(t,s.Close());closeRemoteStore(root)
+ phases:=[][]ma1266Pack{short[:16],medium[:16],wide[:12]}
+ for _,gc:=range []int{72,-1}{t.Run(fmt.Sprint(gc),func(t *testing.T){
+  old:=debug.SetGCPercent(gc);defer debug.SetGCPercent(old)
+  for pair:=range 4{for arm:=range 2{
+   mode:=(pair+arm)%2;ma1266Mode.Store(int64(mode))
+   s,e=OpenStore(root);mustOK(t,e);rs,e:=remoteStoreFor(root);mustOK(t,e)
+   runtime.GC();runtime.GC()
+   var base,idle,first,second runtime.MemStats
+   runtime.ReadMemStats(&base);ma1266ActualPeak.Store(0);r0:=rs.snapshot()
+   total:=0
+   for phase:=range 6{
+    cohort:=phases[phase%len(phases)]
+    var wg sync.WaitGroup
+    reached:=make(chan struct{},len(cohort));resume:=make(chan struct{})
+    for _,p:=range cohort{wg.Go(func(){
+     f,e:=openPackScan(p.path)
+     if e!=nil{reached<-struct{}{};t.Error(e);return};defer f.Close()
+     h:=sha256.New();first:=make([]byte,32<<10)
+     n,e:=f.Read(first);reached<-struct{}{};<-resume
+     if e!=nil||n==0{t.Errorf("first scan read %d %v",n,e);return}
+     h.Write(first[:n]);rest,e:=io.Copy(h,f)
+     if e!=nil||rest+int64(n)!=p.size||[32]byte(h.Sum(nil))!=p.sha{t.Errorf("physical scan differed: %v",e)}
+    })}
+    for range cohort{<-reached}
+    close(resume);wg.Wait();total+=len(cohort)
+   }
+   if remoteScanHeld.Load()!=0||ma1266Actual.Load()!=0{t.Fatal("window charge remained")}
+   r1:=rs.snapshot()
+   runtime.ReadMemStats(&idle)
+   runtime.GC();runtime.ReadMemStats(&first)
+   runtime.GC();runtime.ReadMemStats(&second)
+   t.Logf("gc=%d pair=%d mode=%d scans=%d leased=%d beforegc=%d onegc=%d twogc=%d alloc=%d auto=%d gets=%d bytes=%d",gc,pair,mode,total,ma1266ActualPeak.Load(),
+    int64(idle.HeapAlloc)-int64(base.HeapAlloc),int64(first.HeapAlloc)-int64(base.HeapAlloc),int64(second.HeapAlloc)-int64(base.HeapAlloc),idle.TotalAlloc-base.TotalAlloc,idle.NumGC-base.NumGC,r1.Gets-r0.Gets,r1.GetBytes-r0.GetBytes)
+   mustOK(t,s.Close());closeRemoteStore(root)
+  }}
+ })}
+}

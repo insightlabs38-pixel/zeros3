@@ -1,0 +1,24 @@
+=== RUN   TestMA1266NativeIdleSlabs
+=== RUN   TestMA1266NativeIdleSlabs/72
+    ma1266_test.go:232: gc=72 pair=0 mode=0 scans=88 leased=67108864 beforegc=78401040 onegc=71505136 twogc=115160 alloc=78493832 auto=5 gets=112 bytes=175125906
+    ma1266_test.go:232: gc=72 pair=0 mode=1 scans=88 leased=58720256 beforegc=96626632 onegc=92475496 twogc=112072 alloc=141522560 auto=9 gets=112 bytes=175125906
+    ma1266_test.go:232: gc=72 pair=1 mode=1 scans=88 leased=58720256 beforegc=95892976 onegc=92482544 twogc=119152 alloc=118380032 auto=9 gets=112 bytes=175125906
+    ma1266_test.go:232: gc=72 pair=1 mode=0 scans=88 leased=67108864 beforegc=78387664 onegc=71487160 twogc=96640 alloc=78441464 auto=5 gets=112 bytes=175125906
+    ma1266_test.go:232: gc=72 pair=2 mode=0 scans=88 leased=67108864 beforegc=78392248 onegc=71489152 twogc=99112 alloc=78407320 auto=4 gets=112 bytes=175125906
+    ma1266_test.go:232: gc=72 pair=2 mode=1 scans=88 leased=58720256 beforegc=95876064 onegc=92469000 twogc=105576 alloc=141420016 auto=10 gets=112 bytes=175125906
+    ma1266_test.go:232: gc=72 pair=3 mode=1 scans=88 leased=58720256 beforegc=95907512 onegc=92471688 twogc=108600 alloc=120457192 auto=9 gets=112 bytes=175125906
+    ma1266_test.go:232: gc=72 pair=3 mode=0 scans=88 leased=67108864 beforegc=79916800 onegc=71485704 twogc=95360 alloc=82600472 auto=5 gets=112 bytes=175125906
+=== RUN   TestMA1266NativeIdleSlabs/-1
+    ma1266_test.go:232: gc=-1 pair=0 mode=0 scans=88 leased=67108864 beforegc=78414880 onegc=71499552 twogc=107592 alloc=78414880 auto=0 gets=112 bytes=175125906
+    ma1266_test.go:232: gc=-1 pair=0 mode=1 scans=88 leased=58720256 beforegc=99397576 onegc=92480136 twogc=116408 alloc=99397576 auto=0 gets=112 bytes=175125906
+    ma1266_test.go:232: gc=-1 pair=1 mode=1 scans=88 leased=58720256 beforegc=99376368 onegc=92460232 twogc=95392 alloc=99376368 auto=0 gets=112 bytes=175125906
+    ma1266_test.go:232: gc=-1 pair=1 mode=0 scans=88 leased=67108864 beforegc=78408208 onegc=71492080 twogc=101232 alloc=78408208 auto=0 gets=112 bytes=175125906
+    ma1266_test.go:232: gc=-1 pair=2 mode=0 scans=88 leased=67108864 beforegc=78407528 onegc=71491360 twogc=100208 alloc=78407528 auto=0 gets=112 bytes=175125906
+    ma1266_test.go:232: gc=-1 pair=2 mode=1 scans=88 leased=58720256 beforegc=99377632 onegc=92462088 twogc=97800 alloc=99377632 auto=0 gets=112 bytes=175125906
+    ma1266_test.go:232: gc=-1 pair=3 mode=1 scans=88 leased=58720256 beforegc=99379120 onegc=92461136 twogc=96848 alloc=99379120 auto=0 gets=112 bytes=175125906
+    ma1266_test.go:232: gc=-1 pair=3 mode=0 scans=88 leased=67108864 beforegc=78401992 onegc=71485048 twogc=95312 alloc=78401992 auto=0 gets=112 bytes=175125906
+--- PASS: TestMA1266NativeIdleSlabs (5.39s)
+    --- PASS: TestMA1266NativeIdleSlabs/72 (1.37s)
+    --- PASS: TestMA1266NativeIdleSlabs/-1 (1.49s)
+PASS
+ok  	zeros3	5.403s
