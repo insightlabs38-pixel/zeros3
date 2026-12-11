@@ -1,0 +1,5 @@
+# MA1416: reserve footer bytes for the segment seal's existing append
+
+Current segment sealing makes an index with capacity exactly its length, then appends a 64-byte footer. For every nonempty segment this reallocates and copies the entire index. Size capacity to index length + footer, without changing length, hash input, row encoding, append, the single positional write, or any proof/sync/rename/recovery step. This is separate from the staged replacement builder's slab experiment.
+
+Use exact-base DF71/72 stock versus the one capacity change, 6 alternating pairs each on actual production-layout segment v1/v2, 50 and 4,200 objects, 3,500 bytes each. Clone an idle seed with acknowledged writes and one unsealed segment; verify one existing segment actually published as one pack. Check identical whole-file hashes per shape, unchanged file size, full pack proofs and deep store reopen with exact sampled acknowledged bodies. Only time seal; report TotalAlloc deltas, not RSS/disk change. When qualifying a clean standalone patch, also rerun adopted/torn-tail, reader-across-seal, write/sync fault and format cases.
