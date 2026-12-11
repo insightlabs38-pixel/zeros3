@@ -1,0 +1,85 @@
+=== RUN   TestMA1513StageTwoRawSamplingShadow
+    ma1513_test.go:147: MA1513 truth family=go-git shape=metadata requested_text_rows=19 total=446707 verified_saved=27419 gain=0.0614
+    ma1513_test.go:147: MA1513 truth family=go-git shape=metadata requested_text_rows=26 total=454659 verified_saved=45889 gain=0.1009
+    ma1513_test.go:147: MA1513 truth family=go-git shape=metadata requested_text_rows=32 total=473166 verified_saved=93128 gain=0.1968
+    ma1513_test.go:147: MA1513 truth family=go-git shape=metadata requested_text_rows=38 total=427880 verified_saved=147240 gain=0.3441
+    ma1513_test.go:147: MA1513 truth family=go-git shape=metadata requested_text_rows=47 total=433600 verified_saved=98654 gain=0.2275
+    ma1513_test.go:147: MA1513 truth family=go-git shape=metadata requested_text_rows=57 total=442258 verified_saved=158225 gain=0.3578
+    ma1513_test.go:151: MA1513 shadow family=go-git shape=metadata policy=baseline cases=96 oracle_accept=32 selected=42 fp=14 fn=4 resampled=0 read=13274574 missed_saving=610930 needless_rewrite=6210157 mae=0.058644
+    ma1513_test.go:151: MA1513 shadow family=go-git shape=metadata policy=narrow-band cases=96 oracle_accept=32 selected=35 fp=4 fn=1 resampled=38 read=18224129 missed_saving=158225 needless_rewrite=1734400 mae=0.049042
+    ma1513_test.go:151: MA1513 shadow family=go-git shape=metadata policy=band-or-thin cases=96 oracle_accept=32 selected=35 fp=4 fn=1 resampled=38 read=18224129 missed_saving=158225 needless_rewrite=1734400 mae=0.049042
+    ma1513_test.go:151: MA1513 shadow family=go-git shape=metadata policy=double cases=96 oracle_accept=32 selected=34 fp=3 fn=1 resampled=96 read=25819333 missed_saving=158225 needless_rewrite=1300800 mae=0.037724
+    ma1513_test.go:147: MA1513 truth family=go-git shape=mixed requested_text_rows=19 total=2114786 verified_saved=322004 gain=0.1523
+    ma1513_test.go:147: MA1513 truth family=go-git shape=mixed requested_text_rows=26 total=1918122 verified_saved=340357 gain=0.1774
+    ma1513_test.go:147: MA1513 truth family=go-git shape=mixed requested_text_rows=32 total=1929520 verified_saved=279359 gain=0.1448
+    ma1513_test.go:147: MA1513 truth family=go-git shape=mixed requested_text_rows=38 total=1977948 verified_saved=450879 gain=0.2280
+    ma1513_test.go:147: MA1513 truth family=go-git shape=mixed requested_text_rows=47 total=1799111 verified_saved=297822 gain=0.1655
+    ma1513_test.go:147: MA1513 truth family=go-git shape=mixed requested_text_rows=57 total=1950762 verified_saved=741486 gain=0.3801
+    ma1513_test.go:151: MA1513 shadow family=go-git shape=mixed policy=baseline cases=96 oracle_accept=16 selected=5 fp=0 fn=11 resampled=0 read=16657166 missed_saving=8156346 needless_rewrite=0 mae=0.188943
+    ma1513_test.go:151: MA1513 shadow family=go-git shape=mixed policy=narrow-band cases=96 oracle_accept=16 selected=3 fp=0 fn=13 resampled=4 read=17088432 missed_saving=9639318 needless_rewrite=0 mae=0.191222
+    ma1513_test.go:151: MA1513 shadow family=go-git shape=mixed policy=band-or-thin cases=96 oracle_accept=16 selected=5 fp=2 fn=13 resampled=95 read=30967090 missed_saving=9639318 needless_rewrite=3836244 mae=0.178544
+    ma1513_test.go:151: MA1513 shadow family=go-git shape=mixed policy=double cases=96 oracle_accept=16 selected=5 fp=2 fn=13 resampled=96 read=31098055 missed_saving=9639318 needless_rewrite=3836244 mae=0.179219
+    ma1513_test.go:147: MA1513 truth family=go-git shape=wide requested_text_rows=19 total=4813932 verified_saved=1050269 gain=0.2182
+    ma1513_test.go:147: MA1513 truth family=go-git shape=wide requested_text_rows=26 total=5232848 verified_saved=638401 gain=0.1220
+    ma1513_test.go:147: MA1513 truth family=go-git shape=wide requested_text_rows=32 total=5251112 verified_saved=999313 gain=0.1903
+    ma1513_test.go:147: MA1513 truth family=go-git shape=wide requested_text_rows=38 total=5122320 verified_saved=1325019 gain=0.2587
+    ma1513_test.go:147: MA1513 truth family=go-git shape=wide requested_text_rows=47 total=4862399 verified_saved=1455259 gain=0.2993
+    ma1513_test.go:147: MA1513 truth family=go-git shape=wide requested_text_rows=57 total=5106474 verified_saved=2097848 gain=0.4108
+    ma1513_test.go:151: MA1513 shadow family=go-git shape=wide policy=baseline cases=96 oracle_accept=48 selected=21 fp=8 fn=35 resampled=0 read=18432984 missed_saving=55284726 needless_rewrite=42008896 mae=0.264618
+    ma1513_test.go:151: MA1513 shadow family=go-git shape=wide policy=narrow-band cases=96 oracle_accept=48 selected=21 fp=8 fn=35 resampled=0 read=18432984 missed_saving=55284726 needless_rewrite=42008896 mae=0.264618
+    ma1513_test.go:151: MA1513 shadow family=go-git shape=wide policy=band-or-thin cases=96 oracle_accept=48 selected=49 fp=14 fn=13 resampled=96 read=34248330 missed_saving=21488723 needless_rewrite=70892488 mae=0.161152
+    ma1513_test.go:151: MA1513 shadow family=go-git shape=wide policy=double cases=96 oracle_accept=48 selected=49 fp=14 fn=13 resampled=96 read=34248330 missed_saving=21488723 needless_rewrite=70892488 mae=0.161152
+    ma1513_test.go:147: MA1513 truth family=go-git shape=cluster requested_text_rows=19 total=442649 verified_saved=57055 gain=0.1289
+    ma1513_test.go:147: MA1513 truth family=go-git shape=cluster requested_text_rows=26 total=446562 verified_saved=70669 gain=0.1583
+    ma1513_test.go:147: MA1513 truth family=go-git shape=cluster requested_text_rows=32 total=436839 verified_saved=88159 gain=0.2018
+    ma1513_test.go:147: MA1513 truth family=go-git shape=cluster requested_text_rows=38 total=458278 verified_saved=105845 gain=0.2310
+    ma1513_test.go:147: MA1513 truth family=go-git shape=cluster requested_text_rows=47 total=506767 verified_saved=156858 gain=0.3095
+    ma1513_test.go:147: MA1513 truth family=go-git shape=cluster requested_text_rows=57 total=457623 verified_saved=165266 gain=0.3611
+    ma1513_test.go:151: MA1513 shadow family=go-git shape=cluster policy=baseline cases=96 oracle_accept=32 selected=28 fp=1 fn=5 resampled=0 read=13275694 missed_saving=784290 needless_rewrite=458278 mae=0.038843
+    ma1513_test.go:151: MA1513 shadow family=go-git shape=cluster policy=narrow-band cases=96 oracle_accept=32 selected=37 fp=5 fn=0 resampled=63 read=21497717 missed_saving=0 needless_rewrite=2291390 mae=0.024560
+    ma1513_test.go:151: MA1513 shadow family=go-git shape=cluster policy=band-or-thin cases=96 oracle_accept=32 selected=37 fp=5 fn=0 resampled=63 read=21497717 missed_saving=0 needless_rewrite=2291390 mae=0.024560
+    ma1513_test.go:151: MA1513 shadow family=go-git shape=cluster policy=double cases=96 oracle_accept=32 selected=37 fp=5 fn=0 resampled=96 read=25716230 missed_saving=0 needless_rewrite=2291390 mae=0.017488
+    ma1513_test.go:147: MA1513 truth family=curl-ffmpeg shape=metadata requested_text_rows=19 total=435840 verified_saved=60668 gain=0.1392
+    ma1513_test.go:147: MA1513 truth family=curl-ffmpeg shape=metadata requested_text_rows=26 total=466894 verified_saved=53678 gain=0.1150
+    ma1513_test.go:147: MA1513 truth family=curl-ffmpeg shape=metadata requested_text_rows=32 total=449404 verified_saved=61064 gain=0.1359
+    ma1513_test.go:147: MA1513 truth family=curl-ffmpeg shape=metadata requested_text_rows=38 total=432222 verified_saved=116697 gain=0.2700
+    ma1513_test.go:147: MA1513 truth family=curl-ffmpeg shape=metadata requested_text_rows=47 total=440523 verified_saved=151961 gain=0.3450
+    ma1513_test.go:147: MA1513 truth family=curl-ffmpeg shape=metadata requested_text_rows=57 total=457490 verified_saved=201567 gain=0.4406
+    ma1513_test.go:151: MA1513 shadow family=curl-ffmpeg shape=metadata policy=baseline cases=96 oracle_accept=48 selected=38 fp=0 fn=10 resampled=0 read=13330436 missed_saving=1202234 needless_rewrite=0 mae=0.057993
+    ma1513_test.go:151: MA1513 shadow family=curl-ffmpeg shape=metadata policy=narrow-band cases=96 oracle_accept=48 selected=39 fp=0 fn=9 resampled=22 read=16230738 missed_saving=1050273 needless_rewrite=0 mae=0.053775
+    ma1513_test.go:151: MA1513 shadow family=curl-ffmpeg shape=metadata policy=band-or-thin cases=96 oracle_accept=48 selected=39 fp=0 fn=9 resampled=22 read=16230738 missed_saving=1050273 needless_rewrite=0 mae=0.053775
+    ma1513_test.go:151: MA1513 shadow family=curl-ffmpeg shape=metadata policy=double cases=96 oracle_accept=48 selected=39 fp=0 fn=9 resampled=96 read=25786695 missed_saving=1050273 needless_rewrite=0 mae=0.034085
+    ma1513_test.go:147: MA1513 truth family=curl-ffmpeg shape=mixed requested_text_rows=19 total=1826646 verified_saved=269794 gain=0.1477
+    ma1513_test.go:147: MA1513 truth family=curl-ffmpeg shape=mixed requested_text_rows=26 total=2070003 verified_saved=329874 gain=0.1594
+    ma1513_test.go:147: MA1513 truth family=curl-ffmpeg shape=mixed requested_text_rows=32 total=2069363 verified_saved=413655 gain=0.1999
+    ma1513_test.go:147: MA1513 truth family=curl-ffmpeg shape=mixed requested_text_rows=38 total=1934722 verified_saved=1003550 gain=0.5187
+    ma1513_test.go:147: MA1513 truth family=curl-ffmpeg shape=mixed requested_text_rows=47 total=1929523 verified_saved=501021 gain=0.2597
+    ma1513_test.go:147: MA1513 truth family=curl-ffmpeg shape=mixed requested_text_rows=57 total=1991656 verified_saved=1123531 gain=0.5641
+    ma1513_test.go:151: MA1513 shadow family=curl-ffmpeg shape=mixed policy=baseline cases=96 oracle_accept=48 selected=62 fp=30 fn=16 resampled=0 read=16530136 missed_saving=8016336 needless_rewrite=58682852 mae=0.233575
+    ma1513_test.go:151: MA1513 shadow family=curl-ffmpeg shape=mixed policy=narrow-band cases=96 oracle_accept=48 selected=48 fp=16 fn=16 resampled=16 read=18588207 missed_saving=8016336 needless_rewrite=33109808 mae=0.216964
+    ma1513_test.go:151: MA1513 shadow family=curl-ffmpeg shape=mixed policy=band-or-thin cases=96 oracle_accept=48 selected=55 fp=23 fn=16 resampled=96 read=29977271 missed_saving=8016336 needless_rewrite=47599829 mae=0.146540
+    ma1513_test.go:151: MA1513 shadow family=curl-ffmpeg shape=mixed policy=double cases=96 oracle_accept=48 selected=55 fp=23 fn=16 resampled=96 read=29977271 missed_saving=8016336 needless_rewrite=47599829 mae=0.146540
+    ma1513_test.go:147: MA1513 truth family=curl-ffmpeg shape=wide requested_text_rows=19 total=4968828 verified_saved=509718 gain=0.1026
+    ma1513_test.go:147: MA1513 truth family=curl-ffmpeg shape=wide requested_text_rows=26 total=5348994 verified_saved=849624 gain=0.1588
+    ma1513_test.go:147: MA1513 truth family=curl-ffmpeg shape=wide requested_text_rows=32 total=5718187 verified_saved=1016503 gain=0.1778
+    ma1513_test.go:147: MA1513 truth family=curl-ffmpeg shape=wide requested_text_rows=38 total=5200498 verified_saved=1599256 gain=0.3075
+    ma1513_test.go:147: MA1513 truth family=curl-ffmpeg shape=wide requested_text_rows=47 total=4873776 verified_saved=1467007 gain=0.3010
+    ma1513_test.go:147: MA1513 truth family=curl-ffmpeg shape=wide requested_text_rows=57 total=5061239 verified_saved=2458504 gain=0.4858
+    ma1513_test.go:151: MA1513 shadow family=curl-ffmpeg shape=wide policy=baseline cases=96 oracle_accept=48 selected=51 fp=20 fn=17 resampled=0 read=19617583 missed_saving=25732613 needless_rewrite=105762571 mae=0.239909
+    ma1513_test.go:151: MA1513 shadow family=curl-ffmpeg shape=wide policy=narrow-band cases=96 oracle_accept=48 selected=50 fp=20 fn=18 resampled=11 read=20154902 missed_saving=27199620 needless_rewrite=105762571 mae=0.244507
+    ma1513_test.go:151: MA1513 shadow family=curl-ffmpeg shape=wide policy=band-or-thin cases=96 oracle_accept=48 selected=52 fp=23 fn=19 resampled=96 read=35189985 missed_saving=28931125 needless_rewrite=123688437 mae=0.185494
+    ma1513_test.go:151: MA1513 shadow family=curl-ffmpeg shape=wide policy=double cases=96 oracle_accept=48 selected=52 fp=23 fn=19 resampled=96 read=35189985 missed_saving=28931125 needless_rewrite=123688437 mae=0.185494
+    ma1513_test.go:147: MA1513 truth family=curl-ffmpeg shape=cluster requested_text_rows=19 total=446574 verified_saved=54554 gain=0.1222
+    ma1513_test.go:147: MA1513 truth family=curl-ffmpeg shape=cluster requested_text_rows=26 total=455378 verified_saved=59251 gain=0.1301
+    ma1513_test.go:147: MA1513 truth family=curl-ffmpeg shape=cluster requested_text_rows=32 total=515213 verified_saved=104902 gain=0.2036
+    ma1513_test.go:147: MA1513 truth family=curl-ffmpeg shape=cluster requested_text_rows=38 total=429064 verified_saved=112307 gain=0.2617
+    ma1513_test.go:147: MA1513 truth family=curl-ffmpeg shape=cluster requested_text_rows=47 total=451009 verified_saved=129939 gain=0.2881
+    ma1513_test.go:147: MA1513 truth family=curl-ffmpeg shape=cluster requested_text_rows=57 total=442468 verified_saved=149801 gain=0.3386
+    ma1513_test.go:151: MA1513 shadow family=curl-ffmpeg shape=cluster policy=baseline cases=96 oracle_accept=48 selected=36 fp=0 fn=12 resampled=0 read=13306217 missed_saving=1435844 needless_rewrite=0 mae=0.028672
+    ma1513_test.go:151: MA1513 shadow family=curl-ffmpeg shape=cluster policy=narrow-band cases=96 oracle_accept=48 selected=42 fp=0 fn=6 resampled=49 read=19672450 missed_saving=709106 needless_rewrite=0 mae=0.022128
+    ma1513_test.go:151: MA1513 shadow family=curl-ffmpeg shape=cluster policy=band-or-thin cases=96 oracle_accept=48 selected=42 fp=0 fn=6 resampled=49 read=19672450 missed_saving=709106 needless_rewrite=0 mae=0.022128
+    ma1513_test.go:151: MA1513 shadow family=curl-ffmpeg shape=cluster policy=double cases=96 oracle_accept=48 selected=42 fp=0 fn=6 resampled=96 read=25836522 missed_saving=709106 needless_rewrite=0 mae=0.017113
+    ma1513_test.go:156: MA1513 exactly verified native encoder outputs at decision level; cost is payload file bytes modeled from complete selected records
+--- PASS: TestMA1513StageTwoRawSamplingShadow (0.70s)
+PASS
+ok  	zeros3	0.706s
