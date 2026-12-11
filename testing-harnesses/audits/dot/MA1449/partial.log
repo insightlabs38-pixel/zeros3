@@ -1,0 +1,25 @@
+=== RUN   TestMA1449NativeContextStage
+=== RUN   TestMA1449NativeContextStage/compressed-curl
+    ma1449_test.go:120: unexercised large table: calls=0 cap=0 name=compressed-curl
+=== RUN   TestMA1449NativeContextStage/compressed-nginx-jq
+    ma1449_test.go:126: MA1449 cohort=compressed-nginx-jq pair=0 arm=0 train_bytes=49857 dict_cap=85036 native_records=2 pack=1329646 ns=76444652 trainer_ns=39488914 alloc=39456648 id=085c9f0bff10db02
+    ma1449_test.go:126: MA1449 cohort=compressed-nginx-jq pair=0 arm=1 train_bytes=49857 dict_cap=85036 native_records=2 pack=1329646 ns=50875104 trainer_ns=19811348 alloc=39456024 id=085c9f0bff10db02
+    ma1449_test.go:126: MA1449 cohort=compressed-nginx-jq pair=0 arm=2 train_bytes=49857 dict_cap=85036 native_records=2 pack=1329646 ns=47339538 trainer_ns=2874069 alloc=23463080 id=085c9f0bff10db02
+    ma1449_test.go:126: MA1449 cohort=compressed-nginx-jq pair=1 arm=1 train_bytes=49857 dict_cap=85036 native_records=2 pack=1329646 ns=74468536 trainer_ns=42649685 alloc=39191336 id=085c9f0bff10db02
+    ma1449_test.go:126: MA1449 cohort=compressed-nginx-jq pair=1 arm=2 train_bytes=49857 dict_cap=85036 native_records=2 pack=1329646 ns=44352138 trainer_ns=3851501 alloc=23725448 id=085c9f0bff10db02
+    ma1449_test.go:126: MA1449 cohort=compressed-nginx-jq pair=1 arm=0 train_bytes=49857 dict_cap=85036 native_records=2 pack=1329646 ns=65652218 trainer_ns=29837228 alloc=39190968 id=085c9f0bff10db02
+    ma1449_test.go:126: MA1449 cohort=compressed-nginx-jq pair=2 arm=2 train_bytes=49857 dict_cap=85036 native_records=2 pack=1329646 ns=48347030 trainer_ns=11293199 alloc=23463064 id=085c9f0bff10db02
+    ma1449_test.go:126: MA1449 cohort=compressed-nginx-jq pair=2 arm=0 train_bytes=49857 dict_cap=85036 native_records=2 pack=1329646 ns=90031787 trainer_ns=47503825 alloc=39454320 id=085c9f0bff10db02
+    ma1449_test.go:126: MA1449 cohort=compressed-nginx-jq pair=2 arm=1 train_bytes=49857 dict_cap=85036 native_records=2 pack=1329646 ns=75355889 trainer_ns=42009936 alloc=39453544 id=085c9f0bff10db02
+    ma1449_test.go:126: MA1449 cohort=compressed-nginx-jq pair=3 arm=0 train_bytes=49857 dict_cap=85036 native_records=2 pack=1329646 ns=43435868 trainer_ns=13073515 alloc=39191224 id=085c9f0bff10db02
+    ma1449_test.go:126: MA1449 cohort=compressed-nginx-jq pair=3 arm=1 train_bytes=49857 dict_cap=85036 native_records=2 pack=1329646 ns=44176550 trainer_ns=10670686 alloc=39454136 id=085c9f0bff10db02
+    ma1449_test.go:126: MA1449 cohort=compressed-nginx-jq pair=3 arm=2 train_bytes=49857 dict_cap=85036 native_records=2 pack=1329646 ns=34577715 trainer_ns=3469652 alloc=23462920 id=085c9f0bff10db02
+    ma1449_test.go:126: MA1449 cohort=compressed-nginx-jq pair=4 arm=1 train_bytes=49857 dict_cap=85036 native_records=2 pack=1329646 ns=45977673 trainer_ns=11372051 alloc=39453488 id=085c9f0bff10db02
+    ma1449_test.go:126: MA1449 cohort=compressed-nginx-jq pair=4 arm=2 train_bytes=49857 dict_cap=85036 native_records=2 pack=1329646 ns=47884846 trainer_ns=5220154 alloc=23725368 id=085c9f0bff10db02
+    ma1449_test.go:126: MA1449 cohort=compressed-nginx-jq pair=4 arm=0 train_bytes=49857 dict_cap=85036 native_records=2 pack=1329646 ns=78456741 trainer_ns=38362982 alloc=39191224 id=085c9f0bff10db02
+--- FAIL: TestMA1449NativeContextStage (1.18s)
+    --- FAIL: TestMA1449NativeContextStage/compressed-curl (0.16s)
+    --- PASS: TestMA1449NativeContextStage/compressed-nginx-jq (1.02s)
+FAIL
+exit status 1
+FAIL	zeros3	1.185s

@@ -1,0 +1,46 @@
+=== RUN   TestMA1450NativeContextStage
+=== RUN   TestMA1450NativeContextStage/curl-holdout
+    ma1450_test.go:100: MA1450 cohort=curl-holdout pair=0 arm=0 legacy=44 cover=44 reused=0 pack=298835 ns=582698154 alloc=53998456 id=b758507c5f6cc169
+    ma1450_test.go:100: MA1450 cohort=curl-holdout pair=0 arm=1 legacy=44 cover=44 reused=0 pack=298835 ns=943948659 alloc=52638744 id=b758507c5f6cc169
+    ma1450_test.go:100: MA1450 cohort=curl-holdout pair=0 arm=2 legacy=44 cover=0 reused=44 pack=298835 ns=566914813 alloc=52648640 id=b758507c5f6cc169
+    ma1450_test.go:100: MA1450 cohort=curl-holdout pair=1 arm=1 legacy=44 cover=44 reused=0 pack=298835 ns=470752299 alloc=52637992 id=b758507c5f6cc169
+    ma1450_test.go:100: MA1450 cohort=curl-holdout pair=1 arm=2 legacy=44 cover=0 reused=44 pack=298835 ns=468667204 alloc=52646696 id=b758507c5f6cc169
+    ma1450_test.go:100: MA1450 cohort=curl-holdout pair=1 arm=0 legacy=44 cover=44 reused=0 pack=298835 ns=1002967922 alloc=53725800 id=b758507c5f6cc169
+    ma1450_test.go:100: MA1450 cohort=curl-holdout pair=2 arm=2 legacy=44 cover=0 reused=44 pack=298835 ns=433789630 alloc=52646976 id=b758507c5f6cc169
+    ma1450_test.go:100: MA1450 cohort=curl-holdout pair=2 arm=0 legacy=44 cover=44 reused=0 pack=298835 ns=465480494 alloc=53725864 id=b758507c5f6cc169
+    ma1450_test.go:100: MA1450 cohort=curl-holdout pair=2 arm=1 legacy=44 cover=44 reused=0 pack=298835 ns=409447243 alloc=52637224 id=b758507c5f6cc169
+    ma1450_test.go:100: MA1450 cohort=curl-holdout pair=3 arm=0 legacy=44 cover=44 reused=0 pack=298835 ns=647993440 alloc=53725544 id=b758507c5f6cc169
+    ma1450_test.go:100: MA1450 cohort=curl-holdout pair=3 arm=1 legacy=44 cover=44 reused=0 pack=298835 ns=487595982 alloc=52637160 id=b758507c5f6cc169
+    ma1450_test.go:100: MA1450 cohort=curl-holdout pair=3 arm=2 legacy=44 cover=0 reused=44 pack=298835 ns=423251870 alloc=52648192 id=b758507c5f6cc169
+=== RUN   TestMA1450NativeContextStage/nginx-jq-holdout
+    ma1450_test.go:100: MA1450 cohort=nginx-jq-holdout pair=0 arm=0 legacy=44 cover=44 reused=0 pack=243509 ns=467853928 alloc=54461152 id=408d2067666922cb
+    ma1450_test.go:100: MA1450 cohort=nginx-jq-holdout pair=0 arm=1 legacy=44 cover=44 reused=0 pack=243509 ns=597766306 alloc=53108848 id=408d2067666922cb
+    ma1450_test.go:100: MA1450 cohort=nginx-jq-holdout pair=0 arm=2 legacy=44 cover=0 reused=44 pack=243509 ns=449657576 alloc=53118424 id=408d2067666922cb
+    ma1450_test.go:100: MA1450 cohort=nginx-jq-holdout pair=1 arm=1 legacy=44 cover=44 reused=0 pack=243509 ns=451937085 alloc=53108904 id=408d2067666922cb
+    ma1450_test.go:100: MA1450 cohort=nginx-jq-holdout pair=1 arm=2 legacy=44 cover=0 reused=44 pack=243509 ns=440302056 alloc=53119968 id=408d2067666922cb
+    ma1450_test.go:100: MA1450 cohort=nginx-jq-holdout pair=1 arm=0 legacy=44 cover=44 reused=0 pack=243509 ns=442648487 alloc=54197912 id=408d2067666922cb
+    ma1450_test.go:100: MA1450 cohort=nginx-jq-holdout pair=2 arm=2 legacy=44 cover=0 reused=44 pack=243509 ns=655053273 alloc=53119552 id=408d2067666922cb
+    ma1450_test.go:100: MA1450 cohort=nginx-jq-holdout pair=2 arm=0 legacy=44 cover=44 reused=0 pack=243509 ns=446590472 alloc=54199304 id=408d2067666922cb
+    ma1450_test.go:100: MA1450 cohort=nginx-jq-holdout pair=2 arm=1 legacy=44 cover=44 reused=0 pack=243509 ns=430053682 alloc=53109736 id=408d2067666922cb
+    ma1450_test.go:100: MA1450 cohort=nginx-jq-holdout pair=3 arm=0 legacy=44 cover=44 reused=0 pack=243509 ns=445693998 alloc=54197440 id=408d2067666922cb
+    ma1450_test.go:100: MA1450 cohort=nginx-jq-holdout pair=3 arm=1 legacy=44 cover=44 reused=0 pack=243509 ns=714111633 alloc=53109976 id=408d2067666922cb
+    ma1450_test.go:100: MA1450 cohort=nginx-jq-holdout pair=3 arm=2 legacy=44 cover=0 reused=44 pack=243509 ns=469333048 alloc=53118480 id=408d2067666922cb
+=== RUN   TestMA1450NativeContextStage/sparse-compressible
+    ma1450_test.go:100: MA1450 cohort=sparse-compressible pair=0 arm=0 legacy=44 cover=44 reused=0 pack=1411096 ns=88662182 alloc=40224664 id=fff93dd5613b3bbf
+    ma1450_test.go:100: MA1450 cohort=sparse-compressible pair=0 arm=1 legacy=44 cover=44 reused=0 pack=1411096 ns=58234615 alloc=38877992 id=fff93dd5613b3bbf
+    ma1450_test.go:100: MA1450 cohort=sparse-compressible pair=0 arm=2 legacy=44 cover=0 reused=44 pack=1411096 ns=187507230 alloc=39936776 id=fff93dd5613b3bbf
+    ma1450_test.go:100: MA1450 cohort=sparse-compressible pair=1 arm=1 legacy=44 cover=44 reused=0 pack=1411096 ns=54971403 alloc=38885880 id=fff93dd5613b3bbf
+    ma1450_test.go:100: MA1450 cohort=sparse-compressible pair=1 arm=2 legacy=44 cover=0 reused=44 pack=1411096 ns=52787110 alloc=38625624 id=fff93dd5613b3bbf
+    ma1450_test.go:100: MA1450 cohort=sparse-compressible pair=1 arm=0 legacy=44 cover=44 reused=0 pack=1411096 ns=82076101 alloc=39962216 id=fff93dd5613b3bbf
+    ma1450_test.go:100: MA1450 cohort=sparse-compressible pair=2 arm=2 legacy=44 cover=0 reused=44 pack=1411096 ns=55127306 alloc=39149720 id=fff93dd5613b3bbf
+    ma1450_test.go:100: MA1450 cohort=sparse-compressible pair=2 arm=0 legacy=44 cover=44 reused=0 pack=1411096 ns=64233893 alloc=39962248 id=fff93dd5613b3bbf
+    ma1450_test.go:100: MA1450 cohort=sparse-compressible pair=2 arm=1 legacy=44 cover=44 reused=0 pack=1411096 ns=57627756 alloc=39140176 id=fff93dd5613b3bbf
+    ma1450_test.go:100: MA1450 cohort=sparse-compressible pair=3 arm=0 legacy=44 cover=44 reused=0 pack=1411096 ns=64269753 alloc=39962264 id=fff93dd5613b3bbf
+    ma1450_test.go:100: MA1450 cohort=sparse-compressible pair=3 arm=1 legacy=44 cover=44 reused=0 pack=1411096 ns=67075784 alloc=38878288 id=fff93dd5613b3bbf
+    ma1450_test.go:100: MA1450 cohort=sparse-compressible pair=3 arm=2 legacy=44 cover=0 reused=44 pack=1411096 ns=57825410 alloc=38887512 id=fff93dd5613b3bbf
+--- PASS: TestMA1450NativeContextStage (14.67s)
+    --- PASS: TestMA1450NativeContextStage/curl-holdout (7.33s)
+    --- PASS: TestMA1450NativeContextStage/nginx-jq-holdout (6.34s)
+    --- PASS: TestMA1450NativeContextStage/sparse-compressible (1.00s)
+PASS
+ok  	zeros3	14.685s
