@@ -1,0 +1,24 @@
+=== RUN   TestMA1607CallerWorkspace
+    ma1607_test.go:110: MA1607 exact lane=loose pair=0 arm=0 signed=1 body=12582912 refs=109 reads=109 direct=0 alloc=830360 nalloc=1771 cpu_ns=35200000 wall_ns=26566301
+    ma1607_test.go:110: MA1607 exact lane=loose pair=0 arm=1 signed=1 body=12582912 refs=109 reads=109 direct=91 alloc=516264 nalloc=1133 cpu_ns=32626000 wall_ns=23644675
+    ma1607_test.go:110: MA1607 exact lane=loose pair=1 arm=1 signed=1 body=12582912 refs=109 reads=109 direct=91 alloc=581080 nalloc=1133 cpu_ns=29589000 wall_ns=21604971
+    ma1607_test.go:110: MA1607 exact lane=loose pair=1 arm=0 signed=1 body=12582912 refs=109 reads=109 direct=0 alloc=711816 nalloc=1125 cpu_ns=32338000 wall_ns=23610552
+    ma1607_test.go:110: MA1607 exact lane=loose pair=2 arm=0 signed=1 body=12582912 refs=109 reads=109 direct=0 alloc=713304 nalloc=1143 cpu_ns=32622000 wall_ns=23824036
+    ma1607_test.go:110: MA1607 exact lane=loose pair=2 arm=1 signed=1 body=12582912 refs=109 reads=109 direct=91 alloc=514984 nalloc=1124 cpu_ns=356697000 wall_ns=282231898
+    ma1607_test.go:110: MA1607 exact lane=loose pair=3 arm=1 signed=1 body=12582912 refs=109 reads=109 direct=91 alloc=515192 nalloc=1130 cpu_ns=56306000 wall_ns=44004953
+    ma1607_test.go:110: MA1607 exact lane=loose pair=3 arm=0 signed=1 body=12582912 refs=109 reads=109 direct=0 alloc=713216 nalloc=1146 cpu_ns=32244000 wall_ns=23044228
+    ma1607_test.go:110: MA1607 exact lane=loose pair=4 arm=0 signed=1 body=12582912 refs=109 reads=109 direct=0 alloc=712688 nalloc=1128 cpu_ns=26455000 wall_ns=18818445
+    ma1607_test.go:110: MA1607 exact lane=loose pair=4 arm=1 signed=1 body=12582912 refs=109 reads=109 direct=91 alloc=515528 nalloc=1133 cpu_ns=26117000 wall_ns=17952212
+    ma1607_test.go:110: MA1607 exact lane=packed pair=0 arm=0 signed=1 body=12582912 refs=109 reads=109 direct=0 alloc=2227832 nalloc=956 cpu_ns=43757000 wall_ns=33745326
+    ma1607_test.go:110: MA1607 exact lane=packed pair=0 arm=1 signed=1 body=12582912 refs=109 reads=109 direct=91 alloc=680408 nalloc=818 cpu_ns=45794000 wall_ns=36856272
+    ma1607_test.go:110: MA1607 exact lane=packed pair=1 arm=1 signed=1 body=12582912 refs=109 reads=109 direct=91 alloc=647912 nalloc=818 cpu_ns=42896000 wall_ns=35029625
+    ma1607_test.go:110: MA1607 exact lane=packed pair=1 arm=0 signed=1 body=12582912 refs=109 reads=109 direct=0 alloc=818608 nalloc=804 cpu_ns=37569000 wall_ns=30215268
+    ma1607_test.go:110: MA1607 exact lane=packed pair=2 arm=0 signed=1 body=12582912 refs=109 reads=109 direct=0 alloc=819528 nalloc=812 cpu_ns=41759000 wall_ns=33820850
+    ma1607_test.go:110: MA1607 exact lane=packed pair=2 arm=1 signed=1 body=12582912 refs=109 reads=109 direct=91 alloc=614560 nalloc=811 cpu_ns=40491000 wall_ns=30450803
+    ma1607_test.go:110: MA1607 exact lane=packed pair=3 arm=1 signed=1 body=12582912 refs=109 reads=109 direct=91 alloc=613496 nalloc=800 cpu_ns=41949000 wall_ns=32206343
+    ma1607_test.go:110: MA1607 exact lane=packed pair=3 arm=0 signed=1 body=12582912 refs=109 reads=109 direct=0 alloc=821080 nalloc=825 cpu_ns=42650000 wall_ns=34681028
+    ma1607_test.go:110: MA1607 exact lane=packed pair=4 arm=0 signed=1 body=12582912 refs=109 reads=109 direct=0 alloc=819168 nalloc=802 cpu_ns=39619000 wall_ns=32118595
+    ma1607_test.go:110: MA1607 exact lane=packed pair=4 arm=1 signed=1 body=12582912 refs=109 reads=109 direct=91 alloc=613944 nalloc=807 cpu_ns=39456000 wall_ns=31896992
+--- PASS: TestMA1607CallerWorkspace (2.26s)
+PASS
+ok  	zeros3	2.274s
