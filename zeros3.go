@@ -20358,9 +20358,24 @@ func openJournalOpts(path string, o journalOpenOpts) (j *Journal, applyErr, err 
 	}
 	// Every read below goes through the logical journal: sealed history, verified
 	// in full here (descriptor and every segment file), then the file (DF40).
-	jl, err := newJournalLog(f, filepath.Dir(path), o.storeID)
+	// DF73: the segment files verify in the background while the checkpoint
+	// is adopted and the unsealed suffix replays; any read of sealed bytes
+	// waits for them. Nothing below changes a file, and nothing decides,
+	// before sealedVerified: every exit joins it first, and a sealed-history
+	// refusal takes precedence over whatever else went wrong.
+	jl, err := newJournalLogWith(f, filepath.Dir(path), o.storeID, true)
 	if err != nil {
 		return fail(&journalRefusal{Sealed: err})
+	}
+	failUnverified := fail
+	fail = func(err error) (*Journal, error, error) {
+		if serr := jl.sealedVerified(); serr != nil {
+			var r *journalRefusal
+			if !errors.As(err, &r) || r.Sealed == nil {
+				err = &journalRefusal{Sealed: serr}
+			}
+		}
+		return failUnverified(err)
 	}
 	if jl.sealedEnd() > 0 && o.storeID == "" {
 		return fail(sealDamage("sealed history needs its store binding"))
@@ -20449,6 +20464,9 @@ func openJournalOpts(path string, o journalOpenOpts) (j *Journal, applyErr, err 
 	}
 	if err != nil {
 		return fail(err)
+	}
+	if serr := jl.sealedVerified(); serr != nil {
+		return fail(&journalRefusal{Sealed: serr})
 	}
 	if applyErr != nil {
 		f.Close()
@@ -24356,6 +24374,20 @@ func parseSealSegment(store [16]byte, m sealSegMeta, hdr, idx []byte) ([]sealInd
 type sealState struct {
 	desc *sealDesc
 	segs []*sealSegRef
+	// ready is closed once a deferred verification (a store open, DF73) has
+	// finished with verr; nil when the state was verified before it was
+	// returned. No segment byte is read before then (readSealed waits).
+	ready chan struct{}
+	verr  error
+}
+
+// wait returns the outcome of the segment verification.
+func (st *sealState) wait() error {
+	if st == nil || st.ready == nil {
+		return nil
+	}
+	<-st.ready
+	return st.verr
 }
 
 type sealSegRef struct {
@@ -24429,6 +24461,26 @@ func (l *journalLog) ReadAt(p []byte, off int64) (int, error) {
 }
 
 func (l *journalLog) readSealed(st *sealState, p []byte, off int64) (int, error) {
+	if err := st.wait(); err != nil {
+		return 0, err
+	}
+	return l.readVerified(st, p, off)
+}
+
+// sealedVerified waits for the sealed history's verification, if one is
+// still running, and returns its outcome.
+func (l *journalLog) sealedVerified() error { return l.st.Load().wait() }
+
+// verifiedSealReader reads sealed bytes of st without waiting: only the
+// verification itself uses it, once the segments have verified.
+type verifiedSealReader struct {
+	l  *journalLog
+	st *sealState
+}
+
+func (r verifiedSealReader) ReadAt(p []byte, off int64) (int, error) { return r.l.readVerified(r.st, p, off) }
+
+func (l *journalLog) readVerified(st *sealState, p []byte, off int64) (int, error) {
 	n := 0
 	for n < len(p) {
 		cur := off + int64(n)
@@ -24613,6 +24665,12 @@ func inflateSealBlockInto(out []byte, zr io.ReadCloser, comp []byte, e sealIndex
 // the state, or nil when no descriptor exists. storeID "" skips the store
 // binding (journal-only tests). Any problem is an errSealedHistory refusal.
 func loadSealState(dir, storeID string) (*sealState, error) {
+	return loadSealStateWith(dir, storeID, true)
+}
+
+// loadSealStateWith is loadSealState that, without verify, checks only the
+// descriptor and leaves the segment files to the caller (st.verifySegments).
+func loadSealStateWith(dir, storeID string, verify bool) (*sealState, error) {
 	b, err := os.ReadFile(filepath.Join(dir, journalSealDesc))
 	if errors.Is(err, os.ErrNotExist) {
 		return nil, nil
@@ -24630,6 +24688,9 @@ func loadSealState(dir, storeID string) (*sealState, error) {
 	st := &sealState{desc: d, segs: make([]*sealSegRef, len(d.Segs))}
 	for i, m := range d.Segs {
 		st.segs[i] = &sealSegRef{meta: m, path: filepath.Join(dir, journalHistoryDir, m.name())}
+	}
+	if !verify {
+		return st, nil
 	}
 	if err := st.verifySegments(); err != nil {
 		return nil, err
@@ -24719,8 +24780,18 @@ func openJournalLog(root, storeID string) (*journalLog, error) {
 }
 
 func newJournalLog(f *os.File, dir, storeID string) (*journalLog, error) {
+	return newJournalLogWith(f, dir, storeID, false)
+}
+
+// newJournalLogWith is newJournalLog that, with deferred, returns once the
+// descriptor is verified and verifies the segment files (and the binding of
+// the last sealed frame) in the background: every read of sealed bytes waits
+// for the outcome, and the caller must call sealedVerified before it acts on
+// anything it read or decided (DF73: a store open overlaps the verification
+// with checkpoint adoption and the unsealed replay).
+func newJournalLogWith(f *os.File, dir, storeID string, deferred bool) (*journalLog, error) {
 	l := &journalLog{f: f, dir: dir}
-	st, err := loadSealState(dir, storeID)
+	st, err := loadSealStateWith(dir, storeID, !deferred)
 	if err != nil {
 		return nil, err
 	}
@@ -24736,8 +24807,24 @@ func newJournalLog(f *os.File, dir, storeID string) (*journalLog, error) {
 		// The descriptor's binding of its last frame (one block read): a
 		// descriptor that names the wrong prefix end is refused here, not
 		// at the first scan that happens to cross it.
-		if crc, err := journalLastCRC(l, st.desc.End); err != nil || crc != st.desc.LastCRC {
-			return nil, sealDamage("the sealed history does not end in the frame the descriptor binds (offset %d): %v", st.desc.End, err)
+		bind := func() error {
+			if crc, err := journalLastCRC(verifiedSealReader{l, st}, st.desc.End); err != nil || crc != st.desc.LastCRC {
+				return sealDamage("the sealed history does not end in the frame the descriptor binds (offset %d): %v", st.desc.End, err)
+			}
+			return nil
+		}
+		if !deferred {
+			if err := bind(); err != nil {
+				return nil, err
+			}
+		} else {
+			st.ready = make(chan struct{})
+			go func() {
+				defer close(st.ready)
+				if st.verr = st.verifySegments(); st.verr == nil {
+					st.verr = bind()
+				}
+			}()
 		}
 	} else if data, err := f.Seek(0, seekData); err == nil && data > 0 {
 		// No descriptor, yet the journal starts with a hole: retired history

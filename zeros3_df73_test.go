@@ -5,6 +5,7 @@ import (
 	"encoding/binary"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"hash/crc32"
 	"math/rand/v2"
@@ -489,5 +490,79 @@ func TestDF73JournalCursorFormatMismatch(t *testing.T) {
 	y.StoreID, y.Epoch = c1.StoreID, c1.Epoch
 	if _, err := readJournalCursor(d1, &y); err == nil {
 		t.Fatal("v1 store accepted a J2 cursor")
+	}
+}
+
+// Deferred seal verification (DF73): with a checkpoint past the sealed end an
+// open reads no sealed byte, yet a damaged segment still refuses it, before
+// any change: an unacknowledged torn tail stays in place, and the refusal
+// names sealed history. Undamaged, the same store opens and recovers the tail.
+func TestDF73DeferredSealVerifyRefusesBeforeChange(t *testing.T) {
+	for _, damage := range []string{"segment", "missing", "none"} {
+		t.Run(damage, func(t *testing.T) {
+			dir := t.TempDir()
+			s, err := OpenStore(dir)
+			mustOK(t, err)
+			mustOK(t, s.CreateBucket("b"))
+			for i := range 300 {
+				_, err := s.PutObject("b", fmt.Sprintf("k%03d", i%50), []byte(fmt.Sprint(i)), "", nil)
+				mustOK(t, err)
+				if i%7 == 0 {
+					_ = s.DeleteObject("b", fmt.Sprintf("k%03d", (i+3)%50))
+				}
+			}
+			df40Seal(t, s)
+			_, err = s.PutObject("b", "after-seal", []byte("x"), "", nil)
+			mustOK(t, err)
+			mustOK(t, s.nsConsolidate(true))
+			s.mu.Lock()
+			live := df69Dump(t, s, []string{"k000", "k013", "after-seal"})
+			s.mu.Unlock()
+			mustOK(t, s.Close())
+			segs, _ := filepath.Glob(filepath.Join(dir, "journal", journalHistoryDir, "*.zjh"))
+			if len(segs) != 1 {
+				t.Fatalf("segments %v", segs)
+			}
+			switch damage {
+			case "segment":
+				b, _ := os.ReadFile(segs[0])
+				b[len(b)/2] ^= 1
+				mustOK(t, os.WriteFile(segs[0], b, 0o600))
+			case "missing":
+				mustOK(t, os.Remove(segs[0]))
+			}
+			// A torn final frame: an interrupted append the same boot could recover.
+			log := filepath.Join(dir, "journal", "visibility.log")
+			f, err := os.OpenFile(log, os.O_WRONLY|os.O_APPEND, 0)
+			mustOK(t, err)
+			_, err = f.Write([]byte(journalMagic + "\x00\x01\x09\x00"))
+			mustOK(t, err)
+			mustOK(t, f.Close())
+			before, _ := os.ReadFile(log)
+			r, err := OpenStore(dir)
+			if damage == "none" {
+				mustOK(t, err)
+				r.mu.Lock()
+				got := df69Dump(t, r, []string{"k000", "k013", "after-seal"})
+				r.mu.Unlock()
+				if got != live || r.journal.recovered == nil {
+					t.Fatalf("recovered %v namespace\n%s\nwant\n%s", r.journal.recovered, got, live)
+				}
+				mustOK(t, r.Close())
+				return
+			}
+			if err == nil {
+				r.Close()
+				t.Fatal("damaged sealed history accepted")
+			}
+			if !errors.Is(err, errSealedHistory) {
+				t.Fatalf("refusal does not name sealed history: %v", err)
+			}
+			after, _ := os.ReadFile(log)
+			q, _ := filepath.Glob(filepath.Join(dir, "journal", "quarantine", "*"))
+			if !bytes.Equal(before, after) || len(q) != 0 {
+				t.Fatalf("refused open changed the journal (%d -> %d bytes, quarantine %v)", len(before), len(after), q)
+			}
+		})
 	}
 }

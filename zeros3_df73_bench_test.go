@@ -213,3 +213,61 @@ func TestDF73Budget(t *testing.T) {
 		}
 	}
 }
+
+// TestDF73Step writes a few PUTs and DELETEs into the store at
+// ZEROS3_DF73_STEP (creating bucket "b" if needed): a step of the
+// older-build compatibility receipts.
+func TestDF73Step(t *testing.T) {
+	dir := os.Getenv("ZEROS3_DF73_STEP")
+	if dir == "" {
+		t.Skip("set ZEROS3_DF73_STEP")
+	}
+	s, err := OpenStore(dir)
+	mustOK(t, err)
+	if s.HeadBucket("b") != nil {
+		mustOK(t, s.CreateBucket("b"))
+	}
+	for i := range 20 {
+		_, err := s.PutObject("b", fmt.Sprintf("step-%02d", i), []byte("x"), "", nil)
+		mustOK(t, err)
+	}
+	for i := range 10 {
+		mustOK(t, s.DeleteObject("b", fmt.Sprintf("step-%02d", i)))
+	}
+	f := s.formatSnapshot()
+	t.Logf("features %v journal_compact %q", f.Features, f.JournalCompact)
+	mustOK(t, s.Close())
+}
+
+// TestDF73Checkpoint publishes a namespace checkpoint for the store at
+// ZEROS3_DF73_CKPT (a benchmark fixture step).
+func TestDF73Checkpoint(t *testing.T) {
+	dir := os.Getenv("ZEROS3_DF73_CKPT")
+	if dir == "" {
+		t.Skip("set ZEROS3_DF73_CKPT")
+	}
+	s, err := OpenStore(dir)
+	mustOK(t, err)
+	mustOK(t, s.nsConsolidate(true))
+	mustOK(t, s.Close())
+}
+
+// BenchmarkDF73SealVerify times what every open spends verifying sealed
+// history (descriptor, every segment's SHA-256, its index) for the store at
+// ZEROS3_DF69_STORE.
+func BenchmarkDF73SealVerify(b *testing.B) {
+	dir := os.Getenv("ZEROS3_DF69_STORE")
+	if dir == "" {
+		b.Skip()
+	}
+	format, err := loadOrInitFormat(dir, dir+"/FORMAT.json")
+	if err != nil {
+		b.Fatal(err)
+	}
+	for range b.N {
+		st, err := loadSealState(filepath.Join(dir, "journal"), format.StoreID)
+		if err != nil || st == nil {
+			b.Fatal(err)
+		}
+	}
+}
