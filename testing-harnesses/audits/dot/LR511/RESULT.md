@@ -1,0 +1,9 @@
+# LR511: more prefetch admissions can increase total reads
+
+[PD3, NSDI 2026](https://www.usenix.org/system/files/nsdi26-sankhe.pdf) uses request knowledge to avoid predicting unused remote data; [HARE, FAST 2026](https://www.usenix.org/system/files/fast26-ye.pdf) models cache allocation together with network/I/O demand. [Baleen, FAST 2024, §3.3–3.4](https://www.cs.cmu.edu/~beckmann/publications/papers/2024.fast.baleen.pdf) directly separates range choice from when a plausible range is worth retrieving. The ZeroS3 model tests budget admission only; it ports none of those systems.
+
+Six synthetic tapes × nine seeds, 256 ready pages, 128 prefetch reservation pages, scheduled fills and actual demand at separate ticks. Count complete-cache demand, already-pending demand, useful prefetched pages, and total fetched pages including speculative work. A zero-work asynchronous reservation lasts at most one simulated tick; there is no wall-time/wire-bandwidth claim.
+
+Refunding an admitted empty range immediately preserved all median fit/burst/warm-prefix demand and fetch counts, and removes a modeled busy tick. Broader policy changes were riskier. Charging only new pages on warm-prefix reduced demand fetches 1,394→614 but total fetched pages rose 9,061→18,351. Skipping a permanently oversized first range helped later demand fetches (68→43) on the intentionally narrow late-small tape, but drove total fetched pages 68→5,904 and turned numerous already-ready reads into pending waits. The latter reflects eviction and oversized subsequent guesses, not an empirical deployment forecast.
+
+Don't widen prefetch admission by default. Measure the smaller no-work scheduler change against real cached-page semantics first (MA1503), and only revisit larger policy moves with actual useful-page and pressure controls. Run `node model.js`.
