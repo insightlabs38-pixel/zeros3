@@ -1,0 +1,54 @@
+=== RUN   TestMA1301SharedDryRunMark
+=== RUN   TestMA1301SharedDryRunMark/loose
+    ma1301_test.go:189: lane=loose pair=0 mode=0 roots=80 history=320 packs=0 wall=79511508 alloc=29459096 mallocs=192635
+    ma1301_test.go:189: lane=loose pair=0 mode=1 roots=80 history=320 packs=0 wall=51117824 alloc=18283736 mallocs=135842
+    ma1301_test.go:189: lane=loose pair=1 mode=1 roots=80 history=320 packs=0 wall=53514788 alloc=18274808 mallocs=135834
+    ma1301_test.go:189: lane=loose pair=1 mode=0 roots=80 history=320 packs=0 wall=77255789 alloc=29449000 mallocs=192631
+    ma1301_test.go:189: lane=loose pair=2 mode=0 roots=80 history=320 packs=0 wall=75159195 alloc=29457480 mallocs=192633
+    ma1301_test.go:189: lane=loose pair=2 mode=1 roots=80 history=320 packs=0 wall=68125818 alloc=18316504 mallocs=135849
+    ma1301_test.go:189: lane=loose pair=3 mode=1 roots=80 history=320 packs=0 wall=530176555 alloc=18307208 mallocs=135864
+    ma1301_test.go:189: lane=loose pair=3 mode=0 roots=80 history=320 packs=0 wall=154818820 alloc=29474456 mallocs=192642
+    ma1301_test.go:189: lane=loose pair=4 mode=0 roots=80 history=320 packs=0 wall=80339430 alloc=29464936 mallocs=192634
+    ma1301_test.go:189: lane=loose pair=4 mode=1 roots=80 history=320 packs=0 wall=51637325 alloc=18315984 mallocs=135845
+    ma1301_test.go:189: lane=loose pair=5 mode=1 roots=80 history=320 packs=0 wall=41898417 alloc=18290992 mallocs=135836
+    ma1301_test.go:189: lane=loose pair=5 mode=0 roots=80 history=320 packs=0 wall=62890531 alloc=29431760 mallocs=192624
+    ma1301_test.go:189: lane=loose pair=6 mode=0 roots=80 history=320 packs=0 wall=66546293 alloc=29448176 mallocs=192628
+    ma1301_test.go:189: lane=loose pair=6 mode=1 roots=80 history=320 packs=0 wall=47101076 alloc=18307936 mallocs=135844
+=== RUN   TestMA1301SharedDryRunMark/packed-pruned
+    ma1301_test.go:123: owned fixture compact: {DryRun:false Tier:cold Layout:digest LocalityRanked:0 Recon:<nil> LooseChunks:400 UnreachableLoose:0 Skipped:0 DeferredChunks:0 ChunksPacked:400 PacksWritten:1 PackBytes:39680 RawRecords:400 CompressedRecords:0 LogicalBytes:12400 StoredBytes:12400 LooseRemoved:400 LooseBytesRemoved:12400 Issues:[]}
+    ma1301_test.go:189: lane=packed-pruned pair=0 mode=0 roots=80 history=260 packs=1 wall=38664474 alloc=18466920 mallocs=100794
+    ma1301_test.go:189: lane=packed-pruned pair=0 mode=1 roots=80 history=260 packs=1 wall=22004073 alloc=10560232 mallocs=60322
+    ma1301_test.go:189: lane=packed-pruned pair=1 mode=1 roots=80 history=260 packs=1 wall=18482918 alloc=10559936 mallocs=60320
+    ma1301_test.go:189: lane=packed-pruned pair=1 mode=0 roots=80 history=260 packs=1 wall=32204562 alloc=18455352 mallocs=100782
+    ma1301_test.go:189: lane=packed-pruned pair=2 mode=0 roots=80 history=260 packs=1 wall=39077592 alloc=18479520 mallocs=100784
+    ma1301_test.go:189: lane=packed-pruned pair=2 mode=1 roots=80 history=260 packs=1 wall=21583574 alloc=10576632 mallocs=60326
+    ma1301_test.go:189: lane=packed-pruned pair=3 mode=1 roots=80 history=260 packs=1 wall=20356671 alloc=10560000 mallocs=60320
+    ma1301_test.go:189: lane=packed-pruned pair=3 mode=0 roots=80 history=260 packs=1 wall=37512008 alloc=18455600 mallocs=100784
+    ma1301_test.go:189: lane=packed-pruned pair=4 mode=0 roots=80 history=260 packs=1 wall=30920032 alloc=18463632 mallocs=100784
+    ma1301_test.go:189: lane=packed-pruned pair=4 mode=1 roots=80 history=260 packs=1 wall=19686411 alloc=10551768 mallocs=60318
+    ma1301_test.go:189: lane=packed-pruned pair=5 mode=1 roots=80 history=260 packs=1 wall=19531222 alloc=10568896 mallocs=60328
+    ma1301_test.go:189: lane=packed-pruned pair=5 mode=0 roots=80 history=260 packs=1 wall=31854113 alloc=18471320 mallocs=100782
+    ma1301_test.go:189: lane=packed-pruned pair=6 mode=0 roots=80 history=260 packs=1 wall=38518069 alloc=18438720 mallocs=100776
+    ma1301_test.go:189: lane=packed-pruned pair=6 mode=1 roots=80 history=260 packs=1 wall=20890585 alloc=10568392 mallocs=60324
+=== RUN   TestMA1301SharedDryRunMark/mixed
+    ma1301_test.go:123: owned fixture compact: {DryRun:false Tier:cold Layout:digest LocalityRanked:0 Recon:<nil> LooseChunks:400 UnreachableLoose:0 Skipped:0 DeferredChunks:0 ChunksPacked:400 PacksWritten:1 PackBytes:39680 RawRecords:400 CompressedRecords:0 LogicalBytes:12400 StoredBytes:12400 LooseRemoved:400 LooseBytesRemoved:12400 Issues:[]}
+    ma1301_test.go:189: lane=mixed pair=0 mode=0 roots=80 history=272 packs=1 wall=37127619 alloc=21079128 mallocs=128983
+    ma1301_test.go:189: lane=mixed pair=0 mode=1 roots=80 history=272 packs=1 wall=21315536 alloc=11911520 mallocs=76088
+    ma1301_test.go:189: lane=mixed pair=1 mode=1 roots=80 history=272 packs=1 wall=29289404 alloc=11886888 mallocs=76082
+    ma1301_test.go:189: lane=mixed pair=1 mode=0 roots=80 history=272 packs=1 wall=48736390 alloc=21043640 mallocs=128966
+    ma1301_test.go:189: lane=mixed pair=2 mode=0 roots=80 history=272 packs=1 wall=49288226 alloc=21059688 mallocs=128966
+    ma1301_test.go:189: lane=mixed pair=2 mode=1 roots=80 history=272 packs=1 wall=28577811 alloc=11879088 mallocs=76084
+    ma1301_test.go:189: lane=mixed pair=3 mode=1 roots=80 history=272 packs=1 wall=28743056 alloc=11911504 mallocs=76088
+    ma1301_test.go:189: lane=mixed pair=3 mode=0 roots=80 history=272 packs=1 wall=49289838 alloc=21059624 mallocs=128966
+    ma1301_test.go:189: lane=mixed pair=4 mode=0 roots=80 history=272 packs=1 wall=48425917 alloc=21067744 mallocs=128968
+    ma1301_test.go:189: lane=mixed pair=4 mode=1 roots=80 history=272 packs=1 wall=22924190 alloc=11944384 mallocs=76096
+    ma1301_test.go:189: lane=mixed pair=5 mode=1 roots=80 history=272 packs=1 wall=24243772 alloc=11895120 mallocs=76084
+    ma1301_test.go:189: lane=mixed pair=5 mode=0 roots=80 history=272 packs=1 wall=44987566 alloc=21059296 mallocs=128964
+    ma1301_test.go:189: lane=mixed pair=6 mode=0 roots=80 history=272 packs=1 wall=48314569 alloc=21075248 mallocs=128964
+    ma1301_test.go:189: lane=mixed pair=6 mode=1 roots=80 history=272 packs=1 wall=28509610 alloc=11920136 mallocs=76094
+--- PASS: TestMA1301SharedDryRunMark (2.56s)
+    --- PASS: TestMA1301SharedDryRunMark/loose (1.51s)
+    --- PASS: TestMA1301SharedDryRunMark/packed-pruned (0.46s)
+    --- PASS: TestMA1301SharedDryRunMark/mixed (0.58s)
+PASS
+ok  	zeros3	2.570s
