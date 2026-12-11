@@ -1,0 +1,87 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -35213,9 +35213,12 @@
+ }
+ 
+ // reachOpts selects what a scan reports beyond the live sets.
++// rootDigestView is synchronous. m and refs are borrowed only for the callback.
++type rootDigestView func(scope rootScope, bucket, key string, m *reachManifest, refs []chunkRef)
+ type reachOpts struct {
+-	deep bool
+-	obs  rootObserver
++	digestObs rootDigestView
++	deep      bool
++	obs       rootObserver
+ 	// cur, when set, hears about every current root once, after its manifest was
+ 	// judged: m is the decoded manifest when the root is sound, nil with a reason
+ 	// when its manifest could not be read, did not match the recorded digest or
+@@ -35459,6 +35462,9 @@
+ 			if obs != nil {
+ 				obs(scope, bucket, key, m.chunkRefs())
+ 			}
++			if o.digestObs != nil {
++				o.digestObs(scope, bucket, key, m, nil)
++			}
+ 			return
+ 		}
+ 		for _, c := range refs {
+@@ -35469,6 +35475,9 @@
+ 		if obs != nil {
+ 			obs(scope, bucket, key, refs)
+ 		}
++		if o.digestObs != nil {
++			o.digestObs(scope, bucket, key, nil, refs)
++		}
+ 	}
+ 	mergeSteps := func(lo, hi int) {
+ 		for si := lo; si < hi; si++ {
+@@ -48494,16 +48503,12 @@
+ 	// bundle, so deleting or pruning keys retires whole bundles.
+ 	st := s.packSnap()
+ 	owners := map[int32]map[string]struct{}{}
+-	observe := func(scope rootScope, bucket, key string, chunks []chunkRef) {
++	rr, err := s.reachabilityScanOpts(reachOpts{digestObs: func(scope rootScope, bucket, key string, m *reachManifest, refs []chunkRef) {
+ 		root := fmt.Sprint(scope) + "\x00" + bucket + "\x00" + key
+-		for _, c := range chunks {
+-			sum, err := decodeHexSHA256(c.SHA256)
+-			if err != nil {
+-				continue
+-			}
++		own := func(sum [32]byte) {
+ 			loc, ok := st.lookup(sum)
+ 			if !ok || st.packs[loc.pack].tier != tierCold {
+-				continue
++				return
+ 			}
+ 			set := owners[loc.pack]
+ 			if set == nil {
+@@ -48514,8 +48519,18 @@
+ 				set[root] = struct{}{}
+ 			}
+ 		}
+-	}
+-	rr, err := s.reachabilityScan(false, observe)
++		if m != nil {
++			for i := range m.ends {
++				own([32]byte(m.sums[i*32 : i*32+32]))
++			}
++		} else {
++			for _, ref := range refs {
++				if sum, e := decodeHexSHA256(ref.SHA256); e == nil {
++					own(sum)
++				}
++			}
++		}
++	}})
+ 	if err != nil {
+ 		return rep, err
+ 	}
+@@ -103482,7 +103497,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "b3c9c0621d74e8ebe89f79925625c6d656c0a41c4e4af35ce52d786ecb9e6a9d"
++const rgProducerSource = "4d7a2703e0e68ed4942d5ab86443da95f18ba5c1782801e7f9e505cb2e38ab81"
+ 
+ // END rgProducerSource
+ 
