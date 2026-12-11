@@ -1,6 +1,6 @@
 # DF72 state
 
-- Owner token: 
+- Owner token: 501d79d8dba51399b79487b04a0aa006
 - Baseline: research/next 08fcb4bc81baa544ca6de6cd497847a66afe47a3 (DF69_COMPLETE DF70_COMPLETE DF69_DF70_INTEGRATED; engine e23656a2)
 - Lease until: 2026-12-11T03:34Z (UTC)
 - Status: active (claim)
