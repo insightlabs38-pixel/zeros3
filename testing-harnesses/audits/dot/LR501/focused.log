@@ -1,0 +1,16 @@
+=== RUN   TestLR501MetadataTokenAmortization
+    lr501_test.go:217: LR501 name=repeated n=128 roundtrips=128 tokens=24 copies=894 token_chosen=128 preset_records=0 no_preset=37661 stock_pack=37661 shadow=22110 shadow_netstock=15551 stock_ns=6309982 shadow_ns=4051902
+    lr501_test.go:217: LR501 name=repeated n=512 roundtrips=512 tokens=24 copies=894 token_chosen=512 preset_records=512 no_preset=150372 stock_pack=93140 shadow=85550 shadow_netstock=7590 stock_ns=15886121 shadow_ns=14254585
+    lr501_test.go:217: LR501 name=repeated n=2048 roundtrips=2048 tokens=24 copies=894 token_chosen=2048 preset_records=2048 no_preset=600940 stock_pack=284746 shadow=339073 shadow_netstock=-54327 stock_ns=31578210 shadow_ns=53964629
+    lr501_test.go:217: LR501 name=mixed n=128 roundtrips=128 tokens=24 copies=920 token_chosen=128 preset_records=0 no_preset=41831 stock_pack=41831 shadow=27702 shadow_netstock=14129 stock_ns=7097184 shadow_ns=4042778
+    lr501_test.go:217: LR501 name=mixed n=512 roundtrips=512 tokens=24 copies=920 token_chosen=512 preset_records=512 no_preset=166973 stock_pack=104484 shadow=107725 shadow_netstock=-3241 stock_ns=16251722 shadow_ns=14674173
+    lr501_test.go:217: LR501 name=mixed n=2048 roundtrips=2048 tokens=24 copies=920 token_chosen=2048 preset_records=2048 no_preset=666870 stock_pack=333888 shadow=427587 shadow_netstock=-93699 stock_ns=43531979 shadow_ns=66467933
+    lr501_test.go:217: LR501 name=lean n=128 roundtrips=128 tokens=4 copies=310 token_chosen=32 preset_records=0 no_preset=19218 stock_pack=19218 shadow=18504 shadow_netstock=714 stock_ns=5476380 shadow_ns=1792203
+    lr501_test.go:217: LR501 name=lean n=512 roundtrips=512 tokens=4 copies=310 token_chosen=128 preset_records=0 no_preset=76703 stock_pack=76703 shadow=72917 shadow_netstock=3786 stock_ns=11044183 shadow_ns=7619973
+    lr501_test.go:217: LR501 name=lean n=2048 roundtrips=2048 tokens=4 copies=310 token_chosen=512 preset_records=2048 no_preset=306375 stock_pack=272918 shadow=290301 shadow_netstock=-17383 stock_ns=29584057 shadow_ns=28086533
+    lr501_test.go:217: LR501 name=shifted n=128 roundtrips=128 tokens=24 copies=894 token_chosen=0 preset_records=0 no_preset=35308 stock_pack=35308 shadow=36202 shadow_netstock=-894 stock_ns=10279724 shadow_ns=2520141
+    lr501_test.go:217: LR501 name=shifted n=512 roundtrips=512 tokens=24 copies=894 token_chosen=0 preset_records=512 no_preset=141073 stock_pack=102036 shadow=141967 shadow_netstock=-39931 stock_ns=16102407 shadow_ns=11568899
+    lr501_test.go:217: LR501 name=shifted n=2048 roundtrips=2048 tokens=24 copies=894 token_chosen=0 preset_records=2048 no_preset=563877 stock_pack=327227 shadow=564771 shadow_netstock=-237544 stock_ns=37625931 shadow_ns=44492612
+--- PASS: TestLR501MetadataTokenAmortization (0.51s)
+PASS
+ok  	zeros3	0.514s
