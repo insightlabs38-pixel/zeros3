@@ -1,0 +1,41 @@
+=== RUN   TestDF70PrefetchCachedPieces
+--- PASS: TestDF70PrefetchCachedPieces (0.41s)
+=== RUN   TestDF70PrefetchCachedPieces
+    zeros3_df70_test.go:58: k0 {0 3145727}: accounting without prefetch {reads:2 bytes:90099 shared:48 fetched:90099 hits:48 misses:2}, with {reads:2 bytes:90099 shared:48 fetched:90099 hits:48 misses:4}
+--- FAIL: TestDF70PrefetchCachedPieces (0.30s)
+=== RUN   TestDF70PrefetchCachedPieces
+    zeros3_df70_test.go:58: k1 {0 3146660}: accounting without prefetch {reads:2 bytes:90099 shared:49 fetched:90099 hits:49 misses:2}, with {reads:2 bytes:90099 shared:49 fetched:90099 hits:49 misses:3}
+--- FAIL: TestDF70PrefetchCachedPieces (0.29s)
+=== RUN   TestDF70PrefetchCachedPieces
+--- PASS: TestDF70PrefetchCachedPieces (0.94s)
+=== RUN   TestDF70PrefetchCachedPieces
+--- PASS: TestDF70PrefetchCachedPieces (0.43s)
+=== RUN   TestDF70PrefetchCachedPieces
+    zeros3_df70_test.go:58: k1 {0 3146660}: accounting without prefetch {reads:2 bytes:90099 shared:49 fetched:90099 hits:49 misses:2}, with {reads:2 bytes:90099 shared:49 fetched:90099 hits:49 misses:3}
+--- FAIL: TestDF70PrefetchCachedPieces (0.34s)
+=== RUN   TestDF70PrefetchCachedPieces
+    zeros3_df70_test.go:58: k0 {0 3145727}: accounting without prefetch {reads:2 bytes:90099 shared:48 fetched:90099 hits:48 misses:2}, with {reads:2 bytes:90099 shared:48 fetched:90099 hits:48 misses:4}
+--- FAIL: TestDF70PrefetchCachedPieces (0.30s)
+=== RUN   TestDF70PrefetchCachedPieces
+    zeros3_df70_test.go:58: k0 {0 3145727}: accounting without prefetch {reads:2 bytes:90099 shared:48 fetched:90099 hits:48 misses:2}, with {reads:2 bytes:90099 shared:48 fetched:90099 hits:48 misses:4}
+--- FAIL: TestDF70PrefetchCachedPieces (0.30s)
+=== RUN   TestDF70PrefetchCachedPieces
+--- PASS: TestDF70PrefetchCachedPieces (0.85s)
+=== RUN   TestDF70PrefetchCachedPieces
+    zeros3_df70_test.go:58: k0 {0 3145727}: accounting without prefetch {reads:2 bytes:90099 shared:48 fetched:90099 hits:48 misses:2}, with {reads:2 bytes:90099 shared:48 fetched:90099 hits:48 misses:4}
+--- FAIL: TestDF70PrefetchCachedPieces (0.33s)
+=== RUN   TestDF70PrefetchCachedPieces
+--- PASS: TestDF70PrefetchCachedPieces (0.37s)
+=== RUN   TestDF70PrefetchCachedPieces
+--- PASS: TestDF70PrefetchCachedPieces (0.40s)
+=== RUN   TestDF70PrefetchCachedPieces
+--- PASS: TestDF70PrefetchCachedPieces (0.38s)
+=== RUN   TestDF70PrefetchCachedPieces
+--- PASS: TestDF70PrefetchCachedPieces (0.75s)
+=== RUN   TestDF70PrefetchCachedPieces
+--- PASS: TestDF70PrefetchCachedPieces (0.42s)
+=== RUN   TestDF70PrefetchCachedPieces
+--- PASS: TestDF70PrefetchCachedPieces (0.40s)
+FAIL
+exit status 1
+FAIL	zeros3	7.247s

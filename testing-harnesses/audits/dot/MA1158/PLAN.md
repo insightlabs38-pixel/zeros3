@@ -1,0 +1,5 @@
+# MA1158: account for a prefetched miss when its actual flight owner reads
+
+The untouched DF69/70 test occasionally reports one or two extra store-cache misses with the same logical piece work. Potential mechanism: prefetch records a miss before its worker gets a chance to register ownership; a foreground reader can obtain the flight first and record another miss. Test a minimal diagnostic on pristine DF69/70: preliminary cache hits still count normally, but preliminary misses do not feed statistics/adaptation. The worker and foreground use the same verified lookup when the actual owner starts. All piece length/hash checks, data, scopes and cache ownership stay intact; cold cases may now have a second lookup without double-counted misses.
+
+Run the existing accounting and exact byte check 16 normal and eight race repetitions. Preserve both original baseline/trial outcomes. If stable, measure cold/warm cost and downstream MA1153 compatibility separately. No deployment or measured CPU benefit before those checks.
