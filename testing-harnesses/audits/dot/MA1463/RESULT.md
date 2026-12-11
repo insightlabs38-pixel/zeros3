@@ -1,0 +1,5 @@
+# MA1463: use a validated one-row manifest's existing logical end
+
+The ZMF4 one-chunk served path already has the exact end in its validated total length. An experimental representation keeps no separate one-element end slice; the second arm also stores the 32-byte digest alongside the served header. The third adds the experimentally sized text slab. The single-row bound and original digest copies are retained; other layouts still have their original indexed offsets.
+
+All 5,280 actual signed cache-miss requests matched. Omitting the end saved one allocation; also embedding the digest saved two without the previous size-class increase. Combined ordinary reads used about 48–60 fewer allocated bytes and two fewer allocations, while whole metadata-heavy reads saved 12 bytes and two allocations. No market-wide latency claim: wide reads do not use the shortcut and timing was mixed. Because readers now have a representation branch on existing methods, warm-cache controls are required before shipping.
