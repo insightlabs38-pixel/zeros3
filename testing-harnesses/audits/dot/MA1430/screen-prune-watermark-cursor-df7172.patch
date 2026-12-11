@@ -1,0 +1,174 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -20657,6 +20657,8 @@
+ 	wops           opGate // those that may create roots (G1)
+ 	maint          atomic.Pointer[maintEpoch]
+ 	maintMu        sync.Mutex
++	rawPruneSeq    atomic.Uint64           // latest durable history-removal frame
++	rawProbeResume [2]string               // first deferred raw probe, guarded by maintMu
+ 	maintRawSaving map[[2]string]rawSample // protected by maintMu; samples of immutable fully raw packs (DF72)
+ 	// Section 13d5, protected by maintMu: cold packs the last offload kept
+ 	// local for their live manifests, and when collection last ran.
+@@ -27837,10 +27839,14 @@
+ 	if err != nil {
+ 		return err
+ 	}
+-	if _, err := s.appendMutationFrameLocked(recordTypePruneHistory, payload); err != nil {
++	seq, err := s.appendMutationFrameLocked(recordTypePruneHistory, payload)
++	if err != nil {
+ 		return err
+ 	}
+ 	apply()
++	if removed > 0 {
++		s.rawPruneSeq.Store(seq)
++	}
+ 	res.VersionsPruned += removed
+ 	// DF41: a prune removes dependents; the family's plan may now be held back by nothing.
+ 	if q := s.optQ.Load(); q != nil && removed > 0 {
+@@ -39328,20 +39334,23 @@
+ 
+ // rawSample is a remembered estimate for an immutable pack and record block size.
+ type rawSample struct {
+-	blocks uint8 // record block log + 1
+-	saving float32
++	full    bool // all sampled-pack records live at the mark
++	markSeq uint64
++	blocks  uint8 // record block log + 1
++	saving  float32
+ }
+ 
+ type rawSampler struct {
+-	st      *packState
+-	live    *liveSet
+-	comp    *packCompressor
+-	handles packHandles
+-	read    int64 // payload bytes sampled
++	blockLog uint8
++	st       *packState
++	live     *liveSet
++	comp     *packCompressor
++	handles  packHandles
++	read     int64 // payload bytes sampled
+ }
+ 
+ func newRawSampler(st *packState, live *liveSet, blockLog uint8) *rawSampler {
+-	return &rawSampler{st: st, live: live, comp: newBlockCompressor(true, blockLog)}
++	return &rawSampler{st: st, live: live, blockLog: blockLog}
+ }
+ 
+ func (r *rawSampler) close() { r.handles.close() }
+@@ -39394,6 +39403,10 @@
+ 				return 0, err
+ 			}
+ 			read += int64(len(data))
++			// A memo-only or budget-only probe has no compression work.
++			if r.comp == nil {
++				r.comp = newBlockCompressor(true, r.blockLog)
++			}
+ 			if out, codec := r.comp.encode(data); codec != packCodecRaw && len(data) > 0 {
+ 				f = float64(len(data)-len(out)) / float64(len(data))
+ 			}
+@@ -43274,7 +43287,7 @@
+ 		sel = append(sel, u)
+ 	}
+ 	if rawOn {
+-		sel = append(sel, s.maintScreenRaw(st, live, raw, opt.BlockLog, rep)...)
++		sel = append(sel, s.maintScreenRaw(st, live, raw, opt.BlockLog, ep.jSeq, rep)...)
+ 	}
+ 	rep.CandidatePacks = len(sel)
+ 	if opt.MaxRewriteBytes > 0 {
+@@ -43329,9 +43342,10 @@
+ // the budget does not reach is deferred. Estimates of immutable packs are
+ // remembered for the packs still candidates, so an unchanged store samples
+ // nothing again (a restart samples each once more).
+-func (s *Store) maintScreenRaw(st *packState, live *liveSet, raw []packUsage, blockLog uint8, rep *MaintReport) []packUsage {
++func (s *Store) maintScreenRaw(st *packState, live *liveSet, raw []packUsage, blockLog uint8, markSeq uint64, rep *MaintReport) []packUsage {
+ 	if len(raw) == 0 {
+ 		s.maintRawSaving = nil
++		s.rawProbeResume = [2]string{}
+ 		return nil
+ 	}
+ 	r := newRawSampler(st, live, blockLog)
+@@ -43339,12 +43353,43 @@
+ 	prev := s.maintRawSaving
+ 	s.maintRawSaving = make(map[[2]string]rawSample, len(raw))
+ 	var keep []packUsage
+-	for _, u := range raw {
++	var next [2]string
++	var chosen []bool
++	start := 0
++	if s.rawProbeResume != ([2]string{}) {
++		for i, u := range raw {
++			if s.rawProbeResume == ([2]string{u.Tier, u.ID}) {
++				start = i
++				break
++			}
++		}
++		// A rotated probe order must not change the surviving candidates'
++		// order or their downstream stable tie breaks.
++		if start != 0 {
++			chosen = make([]bool, len(raw))
++		}
++	}
++	pruneSeq := s.rawPruneSeq.Load()
++	for k := range raw {
++		i := k + start
++		if i >= len(raw) {
++			i -= len(raw)
++		}
++		u := raw[i]
+ 		id := [2]string{u.Tier, u.ID}
+ 		smp, ok := prev[id]
++		// Compare against the memo's mark rather than the mutable latest
++		// sequence. A concurrent prune must never label an old mark fresh.
++		full := u.LiveRecords == u.Records
++		if ok && (smp.full != full || !full && pruneSeq > smp.markSeq) {
++			ok = false
++		}
+ 		if !ok || smp.blocks != blockLog+1 {
+ 			f, err := r.saving(u, rawPassSampleBytes-r.read)
+ 			if errors.Is(err, errRawSampleBudget) {
++				if next == ([2]string{}) {
++					next = id
++				}
+ 				rep.PacksDeferred++
+ 				rep.DeferredSourceBytes += u.Size
+ 				continue
+@@ -43353,15 +43398,26 @@
+ 				rep.HeldPacks++ // unreadable: left to verify and repair
+ 				continue
+ 			}
+-			smp = rawSample{blocks: blockLog + 1, saving: float32(f)}
++			smp = rawSample{blocks: blockLog + 1, saving: float32(f), markSeq: markSeq, full: full}
+ 		}
+ 		s.maintRawSaving[id] = smp
+ 		if u.gain = u.gainOf(float64(smp.saving)); float64(u.gain) >= archiveMinBenefit*float64(u.Size) {
+-			keep = append(keep, u)
++			if chosen != nil {
++				chosen[i] = true
++				raw[i].gain = u.gain
++			} else {
++				keep = append(keep, u)
++			}
+ 			continue
+ 		}
+ 		rep.RawDeclined++
+ 	}
++	s.rawProbeResume = next
++	for i, yes := range chosen {
++		if yes {
++			keep = append(keep, raw[i])
++		}
++	}
+ 	rep.RawProbeBytes += r.read
+ 	return keep
+ }
+@@ -104075,7 +104131,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "8337c7e0fc87a1c0851bb2c3e7229a41499fa50329569539ca7302ea603f01b2"
++const rgProducerSource = "088fcebf4a69b9cf8e1455b32fdd0ae391606088187a82f5959e2294563c90ae"
+ 
+ // END rgProducerSource
+ 

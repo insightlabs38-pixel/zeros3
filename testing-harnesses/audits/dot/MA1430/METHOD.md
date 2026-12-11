@@ -1,0 +1,5 @@
+# MA1430: clean prune-aware screening bundle qualification
+
+Exact DF71/72 base. Combine warm-hit lazy compressor initialization, a durable history-prune watermark tied to the estimate's mark, and resume sampling at the first pack deferred by the existing payload budget. Detect a transition between all-live and partial even without a prune. No general invalidation claim for other same-geometry membership changes. Rotating only changes probe order; selected candidates keep original ordering and stable tie behavior.
+
+Keep the quick stock cold-reference case in each actual history fixture, isolate old-stamp post-prune ordering tests, cover all-live transitions and repeated unrelated prunes, and verify exact retained bytes. Run targeted normal and race histories, ordinary compression and live-serving suites, prune replay and crash controls, Linux amd64/arm64, unchanged producer keys and exact reconstruction. This is an audit artifact candidate, not an application to production. Universal pruning cadence, bounded but repeated resampling, and graph-supported non-prune liveness remain distinct tradeoffs.
