@@ -1,0 +1,46 @@
+=== RUN   TestMA1271OrderedBurstPolicies
+=== RUN   TestMA1271OrderedBurstPolicies/short-first
+    ma1271_test.go:239: layout=short-first pair=0 mode=0 scans=88 leased=67108864 beforegc=78403576 onegc=71522712 twogc=132672 alloc=78441592 auto=4 gets=112 bytes=175125906 elapsed=165945023
+    ma1271_test.go:239: layout=short-first pair=0 mode=1 scans=88 leased=58720256 beforegc=96935648 onegc=92482496 twogc=119072 alloc=107884240 auto=8 gets=112 bytes=175125906 elapsed=153775169
+    ma1271_test.go:239: layout=short-first pair=0 mode=2 scans=88 leased=58720256 beforegc=67558976 onegc=63113736 twogc=111504 alloc=112069360 auto=8 gets=112 bytes=175125906 elapsed=157892339
+    ma1271_test.go:239: layout=short-first pair=0 mode=3 scans=88 leased=67108864 beforegc=75639312 onegc=71486592 twogc=96488 alloc=86886736 auto=8 gets=112 bytes=175125906 elapsed=153020639
+    ma1271_test.go:239: layout=short-first pair=1 mode=1 scans=88 leased=58720256 beforegc=95900744 onegc=92460672 twogc=97552 alloc=126738888 auto=9 gets=112 bytes=175125906 elapsed=469206353
+    ma1271_test.go:239: layout=short-first pair=1 mode=2 scans=88 leased=58720256 beforegc=90643136 onegc=63118064 twogc=115976 alloc=101623104 auto=8 gets=112 bytes=175125906 elapsed=148512062
+    ma1271_test.go:239: layout=short-first pair=1 mode=3 scans=88 leased=67108864 beforegc=73714136 onegc=71488408 twogc=98400 alloc=86823608 auto=8 gets=112 bytes=175125906 elapsed=156303892
+    ma1271_test.go:239: layout=short-first pair=1 mode=0 scans=88 leased=67108864 beforegc=78335400 onegc=71485480 twogc=95136 alloc=78417728 auto=5 gets=112 bytes=175125906 elapsed=150012402
+    ma1271_test.go:239: layout=short-first pair=2 mode=2 scans=88 leased=58720256 beforegc=66518384 onegc=63108864 twogc=106632 alloc=101625000 auto=9 gets=112 bytes=175125906 elapsed=142399316
+    ma1271_test.go:239: layout=short-first pair=2 mode=3 scans=88 leased=67108864 beforegc=77093192 onegc=71481504 twogc=91336 alloc=86879464 auto=7 gets=112 bytes=175125906 elapsed=140378645
+    ma1271_test.go:239: layout=short-first pair=2 mode=0 scans=88 leased=67108864 beforegc=75694616 onegc=71496280 twogc=105936 alloc=78449496 auto=5 gets=112 bytes=175125906 elapsed=140654549
+    ma1271_test.go:239: layout=short-first pair=2 mode=1 scans=88 leased=58720256 beforegc=94668656 onegc=84079384 twogc=105864 alloc=141478968 auto=10 gets=112 bytes=175125906 elapsed=162165181
+=== RUN   TestMA1271OrderedBurstPolicies/wide-first
+    ma1271_test.go:239: layout=wide-first pair=0 mode=0 scans=88 leased=67108864 beforegc=78371768 onegc=71468592 twogc=78264 alloc=78471984 auto=5 gets=112 bytes=175125906 elapsed=136223106
+    ma1271_test.go:239: layout=wide-first pair=0 mode=1 scans=88 leased=58720256 beforegc=97089112 onegc=92457000 twogc=93896 alloc=99422832 auto=6 gets=112 bytes=175125906 elapsed=141367124
+    ma1271_test.go:239: layout=wide-first pair=0 mode=2 scans=88 leased=58720256 beforegc=70462584 onegc=63622744 twogc=96008 alloc=70543336 auto=5 gets=112 bytes=175125906 elapsed=147154950
+    ma1271_test.go:239: layout=wide-first pair=0 mode=3 scans=88 leased=67108864 beforegc=78336920 onegc=71486216 twogc=96368 alloc=78450232 auto=5 gets=112 bytes=175125906 elapsed=150712129
+    ma1271_test.go:239: layout=wide-first pair=1 mode=1 scans=88 leased=58720256 beforegc=97079064 onegc=92442288 twogc=79184 alloc=99381024 auto=6 gets=112 bytes=175125906 elapsed=152746927
+    ma1271_test.go:239: layout=wide-first pair=1 mode=2 scans=88 leased=58720256 beforegc=72072704 onegc=65187960 twogc=88536 alloc=72148360 auto=4 gets=112 bytes=175125906 elapsed=427802549
+    ma1271_test.go:239: layout=wide-first pair=1 mode=3 scans=88 leased=67108864 beforegc=78357504 onegc=71487000 twogc=96704 alloc=78408648 auto=5 gets=112 bytes=175125906 elapsed=188883203
+    ma1271_test.go:239: layout=wide-first pair=1 mode=0 scans=88 leased=67108864 beforegc=78340656 onegc=71487272 twogc=96976 alloc=78409144 auto=4 gets=112 bytes=175125906 elapsed=141593532
+    ma1271_test.go:239: layout=wide-first pair=2 mode=2 scans=88 leased=58720256 beforegc=69940608 onegc=63100944 twogc=98520 alloc=70054536 auto=4 gets=112 bytes=175125906 elapsed=171444404
+    ma1271_test.go:239: layout=wide-first pair=2 mode=3 scans=88 leased=67108864 beforegc=78325456 onegc=71471176 twogc=81328 alloc=78409096 auto=5 gets=112 bytes=175125906 elapsed=149741544
+    ma1271_test.go:239: layout=wide-first pair=2 mode=0 scans=88 leased=67108864 beforegc=78306568 onegc=71470880 twogc=80552 alloc=78407216 auto=5 gets=112 bytes=175125906 elapsed=142982515
+    ma1271_test.go:239: layout=wide-first pair=2 mode=1 scans=88 leased=58720256 beforegc=100406136 onegc=94564120 twogc=103712 alloc=101518920 auto=5 gets=112 bytes=175125906 elapsed=138182806
+=== RUN   TestMA1271OrderedBurstPolicies/short-only
+    ma1271_test.go:239: layout=short-only pair=0 mode=0 scans=96 leased=67108864 beforegc=74603528 onegc=67327024 twogc=131632 alloc=74648464 auto=5 gets=96 bytes=29806326 elapsed=24526502
+    ma1271_test.go:239: layout=short-only pair=0 mode=1 scans=96 leased=8388608 beforegc=13848496 onegc=9100888 twogc=100664 alloc=16411760 auto=4 gets=96 bytes=29806326 elapsed=24229894
+    ma1271_test.go:239: layout=short-only pair=0 mode=2 scans=96 leased=8388608 beforegc=9783464 onegc=8576520 twogc=101224 alloc=15925992 auto=5 gets=96 bytes=29806326 elapsed=21341652
+    ma1271_test.go:239: layout=short-only pair=0 mode=3 scans=96 leased=8388608 beforegc=9317256 onegc=7937832 twogc=72536 alloc=15879648 auto=5 gets=96 bytes=29806326 elapsed=20187840
+    ma1271_test.go:239: layout=short-only pair=1 mode=1 scans=96 leased=8388608 beforegc=10219864 onegc=8564272 twogc=88624 alloc=15897584 auto=5 gets=96 bytes=29806326 elapsed=21650819
+    ma1271_test.go:239: layout=short-only pair=1 mode=2 scans=96 leased=8388608 beforegc=13794960 onegc=8618528 twogc=143136 alloc=15941528 auto=4 gets=96 bytes=29806326 elapsed=20768597
+    ma1271_test.go:239: layout=short-only pair=1 mode=3 scans=96 leased=8388608 beforegc=10118384 onegc=8569536 twogc=94144 alloc=15883744 auto=5 gets=96 bytes=29806326 elapsed=21556917
+    ma1271_test.go:239: layout=short-only pair=1 mode=0 scans=96 leased=67108864 beforegc=74509656 onegc=67296752 twogc=101392 alloc=74607392 auto=5 gets=96 bytes=29806326 elapsed=20296689
+    ma1271_test.go:239: layout=short-only pair=2 mode=2 scans=96 leased=8388608 beforegc=11530544 onegc=8543696 twogc=101864 alloc=15901304 auto=5 gets=96 bytes=29806326 elapsed=21713273
+    ma1271_test.go:239: layout=short-only pair=2 mode=3 scans=96 leased=8388608 beforegc=13621288 onegc=8576056 twogc=100664 alloc=15889304 auto=4 gets=96 bytes=29806326 elapsed=20128880
+    ma1271_test.go:239: layout=short-only pair=2 mode=0 scans=96 leased=67108864 beforegc=74473680 onegc=67297344 twogc=101952 alloc=74575240 auto=4 gets=96 bytes=29806326 elapsed=20271215
+    ma1271_test.go:239: layout=short-only pair=2 mode=1 scans=96 leased=8388608 beforegc=13109232 onegc=8575736 twogc=100632 alloc=15887992 auto=4 gets=96 bytes=29806326 elapsed=18153317
+--- PASS: TestMA1271OrderedBurstPolicies (7.46s)
+    --- PASS: TestMA1271OrderedBurstPolicies/short-first (2.23s)
+    --- PASS: TestMA1271OrderedBurstPolicies/wide-first (2.22s)
+    --- PASS: TestMA1271OrderedBurstPolicies/short-only (0.33s)
+PASS
+ok  	zeros3	7.467s
