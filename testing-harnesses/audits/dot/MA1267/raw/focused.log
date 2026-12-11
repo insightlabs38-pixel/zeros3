@@ -1,0 +1,10 @@
+=== RUN   TestMA1267KnownBodyRetry
+=== RUN   TestMA1267KnownBodyRetry/false
+    ma1267_test.go:133: reader=false normal_retries=1 observed_put_attempts=2 body_drained=0 bytes=5242880 sha=1da2b5c8bcd44655149937733c7c6a7011df40f0c905a1a8fea4c75eedf9a3b4
+=== RUN   TestMA1267KnownBodyRetry/true
+    ma1267_test.go:133: reader=true normal_retries=1 observed_put_attempts=2 body_drained=2 bytes=5242880 sha=1da2b5c8bcd44655149937733c7c6a7011df40f0c905a1a8fea4c75eedf9a3b4
+--- PASS: TestMA1267KnownBodyRetry (0.19s)
+    --- PASS: TestMA1267KnownBodyRetry/false (0.09s)
+    --- PASS: TestMA1267KnownBodyRetry/true (0.09s)
+PASS
+ok  	zeros3	0.193s

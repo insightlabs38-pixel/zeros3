@@ -1,0 +1,10 @@
+=== RUN   TestMA1248GuardedMetadataHoldout
+=== RUN   TestMA1248GuardedMetadataHoldout/false
+    ma1248_test.go:98: dense=false physical_runs=3 records=1528 manifests=32 chunks=1616 kept=17
+=== RUN   TestMA1248GuardedMetadataHoldout/true
+    ma1248_test.go:98: dense=true physical_runs=2 records=1358 manifests=642 chunks=716 kept=27
+--- PASS: TestMA1248GuardedMetadataHoldout (3.23s)
+    --- PASS: TestMA1248GuardedMetadataHoldout/false (2.52s)
+    --- PASS: TestMA1248GuardedMetadataHoldout/true (0.71s)
+PASS
+ok  	zeros3	3.238s
