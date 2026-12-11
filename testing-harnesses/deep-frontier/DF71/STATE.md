@@ -1,6 +1,6 @@
 # DF71 state
 
-- Owner token: 
+- Owner token: b76de187cbc23c96141fd9d87b40d002
 - Baseline: research/next 08fcb4bc81baa544ca6de6cd497847a66afe47a3 (DF69_COMPLETE DF70_COMPLETE DF69_DF70_INTEGRATED; engine zeros3.go e23656a2…)
 - Lease: active until 2026-12-11T03:35Z (UTC)
 - Status: claimed; investigation (cost map of root metadata)
