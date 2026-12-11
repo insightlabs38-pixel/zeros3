@@ -1,0 +1,11 @@
+# Decoder experiments not kept (TestDF74AB / BenchmarkDF74Tables / binab.sh alternating binaries; min ns per logical byte)
+two-literal entries (libdeflate compound) as a reverse post-pass over the 2048-entry primary table:
+  probability-weighted share of primary entries that pair: src 0.169, big 0.071 (literal share 0.62 / 0.54)
+  src 465 -> ~380 MB/s, big 670 -> ~590 MB/s with pairing on (build cost > saved lookups)
+4-way interleaved count/sort in the table build (libdeflate): 1.23-1.42 vs 1.43-1.83 us/block (worse: extra pass + bounds checks)
+10-bit vs 11-bit primary literal table: src 420-428 vs 431-462 MB/s, big 620-675 vs 653-657 (noise); 11 kept
+stride stores for distances 1-7: src 2.139 vs 2.156, vers 1.909 vs 1.909, big 1.523 vs 1.491 (neutral; DF36 MA5-003 also neutral)
+tables+dictionary behind one pointer (fewer live registers): src 2.071 vs 2.006, big 1.469 vs 1.430 (worse)
+  + byte-sized bit count: src 2.061, big 1.461 (worse); the remaining spill is not on the load->shift chain
+GOAMD64=v3 build (SHRX shifts), same source: src 1.935 vs 2.113, big 1.391 vs 1.418 (build setting, not changed)
+dictionary matches as 16-byte word copies (kept): small records src 4.028 -> 3.740, json 2.769 -> 2.650; large src 1.876 vs 1.916 (noise)
