@@ -1,0 +1,87 @@
+    ma1334_rank_linux_test.go:62: MA1334 n=2048 size=4096 limit=131072 pair=2 mode=0 read=196608 alloc=1116528 ns=4708661
+    ma1334_rank_linux_test.go:62: MA1334 n=2048 size=4096 limit=131072 pair=2 mode=1 read=196608 alloc=1073456 ns=4977041
+    ma1334_rank_linux_test.go:62: MA1334 n=2048 size=4096 limit=131072 pair=3 mode=1 read=196608 alloc=1073152 ns=4842387
+    ma1334_rank_linux_test.go:62: MA1334 n=2048 size=4096 limit=131072 pair=3 mode=0 read=196608 alloc=1116528 ns=4621149
+    ma1334_rank_linux_test.go:62: MA1334 n=2048 size=4096 limit=131072 pair=4 mode=0 read=196608 alloc=1116352 ns=4722938
+    ma1334_rank_linux_test.go:62: MA1334 n=2048 size=4096 limit=131072 pair=4 mode=1 read=196608 alloc=1073152 ns=4725180
+    ma1334_rank_linux_test.go:62: MA1334 n=2048 size=4096 limit=131072 pair=5 mode=1 read=196608 alloc=1073440 ns=4698946
+    ma1334_rank_linux_test.go:62: MA1334 n=2048 size=4096 limit=131072 pair=5 mode=0 read=196608 alloc=1116528 ns=4927371
+    ma1334_rank_linux_test.go:62: MA1334 n=2048 size=4096 limit=131072 pair=6 mode=0 read=196608 alloc=1116528 ns=4731566
+    ma1334_rank_linux_test.go:62: MA1334 n=2048 size=4096 limit=131072 pair=6 mode=1 read=196608 alloc=1073344 ns=4791971
+    ma1334_rank_linux_test.go:62: MA1334 n=2048 size=4096 limit=4194304 pair=0 mode=0 read=196608 alloc=1116352 ns=4487993
+    ma1334_rank_linux_test.go:62: MA1334 n=2048 size=4096 limit=4194304 pair=0 mode=1 read=196608 alloc=1073328 ns=4584014
+    ma1334_rank_linux_test.go:62: MA1334 n=2048 size=4096 limit=4194304 pair=1 mode=1 read=196608 alloc=1073152 ns=5241428
+    ma1334_rank_linux_test.go:62: MA1334 n=2048 size=4096 limit=4194304 pair=1 mode=0 read=196608 alloc=1116528 ns=4615841
+    ma1334_rank_linux_test.go:62: MA1334 n=2048 size=4096 limit=4194304 pair=2 mode=0 read=196608 alloc=1116352 ns=4461168
+    ma1334_rank_linux_test.go:62: MA1334 n=2048 size=4096 limit=4194304 pair=2 mode=1 read=196608 alloc=1073328 ns=4565486
+    ma1334_rank_linux_test.go:62: MA1334 n=2048 size=4096 limit=4194304 pair=3 mode=1 read=196608 alloc=1073152 ns=4812723
+    ma1334_rank_linux_test.go:62: MA1334 n=2048 size=4096 limit=4194304 pair=3 mode=0 read=196608 alloc=1116352 ns=4398249
+    ma1334_rank_linux_test.go:62: MA1334 n=2048 size=4096 limit=4194304 pair=4 mode=0 read=196608 alloc=1116336 ns=4755562
+    ma1334_rank_linux_test.go:62: MA1334 n=2048 size=4096 limit=4194304 pair=4 mode=1 read=196608 alloc=1073152 ns=4574794
+    ma1334_rank_linux_test.go:62: MA1334 n=2048 size=4096 limit=4194304 pair=5 mode=1 read=196608 alloc=1073520 ns=4653167
+    ma1334_rank_linux_test.go:62: MA1334 n=2048 size=4096 limit=4194304 pair=5 mode=0 read=196608 alloc=1116528 ns=4495340
+    ma1334_rank_linux_test.go:62: MA1334 n=2048 size=4096 limit=4194304 pair=6 mode=0 read=196608 alloc=1116160 ns=4508715
+    ma1334_rank_linux_test.go:62: MA1334 n=2048 size=4096 limit=4194304 pair=6 mode=1 read=196608 alloc=1073344 ns=4515840
+=== RUN   TestMA1334ExactSampleRanks/records-128-bytes-65536
+    ma1334_rank_linux_test.go:62: MA1334 n=128 size=65536 limit=0 pair=0 mode=0 read=0 alloc=54616 ns=72519
+    ma1334_rank_linux_test.go:62: MA1334 n=128 size=65536 limit=0 pair=0 mode=1 read=0 alloc=51928 ns=144738
+    ma1334_rank_linux_test.go:62: MA1334 n=128 size=65536 limit=0 pair=1 mode=1 read=0 alloc=51928 ns=64016
+    ma1334_rank_linux_test.go:62: MA1334 n=128 size=65536 limit=0 pair=1 mode=0 read=0 alloc=54408 ns=98549
+    ma1334_rank_linux_test.go:62: MA1334 n=128 size=65536 limit=0 pair=2 mode=0 read=0 alloc=54616 ns=59500
+    ma1334_rank_linux_test.go:62: MA1334 n=128 size=65536 limit=0 pair=2 mode=1 read=0 alloc=51928 ns=105910
+    ma1334_rank_linux_test.go:62: MA1334 n=128 size=65536 limit=0 pair=3 mode=1 read=0 alloc=51720 ns=47051
+    ma1334_rank_linux_test.go:62: MA1334 n=128 size=65536 limit=0 pair=3 mode=0 read=0 alloc=54408 ns=41282
+    ma1334_rank_linux_test.go:62: MA1334 n=128 size=65536 limit=0 pair=4 mode=0 read=0 alloc=54616 ns=51528
+    ma1334_rank_linux_test.go:62: MA1334 n=128 size=65536 limit=0 pair=4 mode=1 read=0 alloc=51928 ns=44827
+    ma1334_rank_linux_test.go:62: MA1334 n=128 size=65536 limit=0 pair=5 mode=1 read=0 alloc=51720 ns=56715
+    ma1334_rank_linux_test.go:62: MA1334 n=128 size=65536 limit=0 pair=5 mode=0 read=0 alloc=54408 ns=38798
+    ma1334_rank_linux_test.go:62: MA1334 n=128 size=65536 limit=0 pair=6 mode=0 read=0 alloc=54616 ns=53260
+    ma1334_rank_linux_test.go:62: MA1334 n=128 size=65536 limit=0 pair=6 mode=1 read=0 alloc=51720 ns=57957
+    ma1334_rank_linux_test.go:62: MA1334 n=128 size=65536 limit=130048 pair=0 mode=0 read=196608 alloc=688112 ns=2211333
+    ma1334_rank_linux_test.go:62: MA1334 n=128 size=65536 limit=130048 pair=0 mode=1 read=196608 alloc=685616 ns=2444073
+    ma1334_rank_linux_test.go:62: MA1334 n=128 size=65536 limit=130048 pair=1 mode=1 read=196608 alloc=685616 ns=2311994
+    ma1334_rank_linux_test.go:62: MA1334 n=128 size=65536 limit=130048 pair=1 mode=0 read=196608 alloc=688304 ns=2225704
+    ma1334_rank_linux_test.go:62: MA1334 n=128 size=65536 limit=130048 pair=2 mode=0 read=196608 alloc=688304 ns=2462551
+    ma1334_rank_linux_test.go:62: MA1334 n=128 size=65536 limit=130048 pair=2 mode=1 read=196608 alloc=685616 ns=2630854
+    ma1334_rank_linux_test.go:62: MA1334 n=128 size=65536 limit=130048 pair=3 mode=1 read=196608 alloc=685616 ns=2266956
+    ma1334_rank_linux_test.go:62: MA1334 n=128 size=65536 limit=130048 pair=3 mode=0 read=196608 alloc=688304 ns=2439426
+    ma1334_rank_linux_test.go:62: MA1334 n=128 size=65536 limit=130048 pair=4 mode=0 read=196608 alloc=688304 ns=2440969
+    ma1334_rank_linux_test.go:62: MA1334 n=128 size=65536 limit=130048 pair=4 mode=1 read=196608 alloc=685616 ns=2259295
+    ma1334_rank_linux_test.go:62: MA1334 n=128 size=65536 limit=130048 pair=5 mode=1 read=196608 alloc=685616 ns=2125763
+    ma1334_rank_linux_test.go:62: MA1334 n=128 size=65536 limit=130048 pair=5 mode=0 read=196608 alloc=688304 ns=2205603
+    ma1334_rank_linux_test.go:62: MA1334 n=128 size=65536 limit=130048 pair=6 mode=0 read=196608 alloc=688304 ns=2345895
+    ma1334_rank_linux_test.go:62: MA1334 n=128 size=65536 limit=130048 pair=6 mode=1 read=196608 alloc=685616 ns=2146084
+    ma1334_rank_linux_test.go:62: MA1334 n=128 size=65536 limit=131072 pair=0 mode=0 read=393216 alloc=910040 ns=2823114
+    ma1334_rank_linux_test.go:62: MA1334 n=128 size=65536 limit=131072 pair=0 mode=1 read=393216 alloc=907352 ns=2785607
+    ma1334_rank_linux_test.go:62: MA1334 n=128 size=65536 limit=131072 pair=1 mode=1 read=393216 alloc=907352 ns=2597073
+    ma1334_rank_linux_test.go:62: MA1334 n=128 size=65536 limit=131072 pair=1 mode=0 read=393216 alloc=909848 ns=2590855
+    ma1334_rank_linux_test.go:62: MA1334 n=128 size=65536 limit=131072 pair=2 mode=0 read=393216 alloc=909848 ns=2786640
+    ma1334_rank_linux_test.go:62: MA1334 n=128 size=65536 limit=131072 pair=2 mode=1 read=393216 alloc=907352 ns=2613810
+    ma1334_rank_linux_test.go:62: MA1334 n=128 size=65536 limit=131072 pair=3 mode=1 read=393216 alloc=907160 ns=3112551
+    ma1334_rank_linux_test.go:62: MA1334 n=128 size=65536 limit=131072 pair=3 mode=0 read=393216 alloc=910040 ns=2763945
+    ma1334_rank_linux_test.go:62: MA1334 n=128 size=65536 limit=131072 pair=4 mode=0 read=393216 alloc=910040 ns=2765258
+    ma1334_rank_linux_test.go:62: MA1334 n=128 size=65536 limit=131072 pair=4 mode=1 read=393216 alloc=907352 ns=2680465
+    ma1334_rank_linux_test.go:62: MA1334 n=128 size=65536 limit=131072 pair=5 mode=1 read=393216 alloc=907160 ns=2992595
+    ma1334_rank_linux_test.go:62: MA1334 n=128 size=65536 limit=131072 pair=5 mode=0 read=393216 alloc=909672 ns=2923926
+    ma1334_rank_linux_test.go:62: MA1334 n=128 size=65536 limit=131072 pair=6 mode=0 read=393216 alloc=909864 ns=2787951
+    ma1334_rank_linux_test.go:62: MA1334 n=128 size=65536 limit=131072 pair=6 mode=1 read=393216 alloc=907352 ns=2866465
+    ma1334_rank_linux_test.go:62: MA1334 n=128 size=65536 limit=4194304 pair=0 mode=0 read=393216 alloc=909848 ns=2705803
+    ma1334_rank_linux_test.go:62: MA1334 n=128 size=65536 limit=4194304 pair=0 mode=1 read=393216 alloc=907160 ns=2717541
+    ma1334_rank_linux_test.go:62: MA1334 n=128 size=65536 limit=4194304 pair=1 mode=1 read=393216 alloc=907160 ns=2754086
+    ma1334_rank_linux_test.go:62: MA1334 n=128 size=65536 limit=4194304 pair=1 mode=0 read=393216 alloc=909848 ns=2683259
+    ma1334_rank_linux_test.go:62: MA1334 n=128 size=65536 limit=4194304 pair=2 mode=0 read=393216 alloc=909848 ns=2825408
+    ma1334_rank_linux_test.go:62: MA1334 n=128 size=65536 limit=4194304 pair=2 mode=1 read=393216 alloc=907160 ns=2827631
+    ma1334_rank_linux_test.go:62: MA1334 n=128 size=65536 limit=4194304 pair=3 mode=1 read=393216 alloc=907160 ns=2803585
+    ma1334_rank_linux_test.go:62: MA1334 n=128 size=65536 limit=4194304 pair=3 mode=0 read=393216 alloc=910040 ns=2568541
+    ma1334_rank_linux_test.go:62: MA1334 n=128 size=65536 limit=4194304 pair=4 mode=0 read=393216 alloc=910040 ns=2935113
+    ma1334_rank_linux_test.go:62: MA1334 n=128 size=65536 limit=4194304 pair=4 mode=1 read=393216 alloc=907160 ns=2802454
+    ma1334_rank_linux_test.go:62: MA1334 n=128 size=65536 limit=4194304 pair=5 mode=1 read=393216 alloc=907160 ns=2779628
+    ma1334_rank_linux_test.go:62: MA1334 n=128 size=65536 limit=4194304 pair=5 mode=0 read=393216 alloc=909848 ns=2692153
+    ma1334_rank_linux_test.go:62: MA1334 n=128 size=65536 limit=4194304 pair=6 mode=0 read=393216 alloc=909848 ns=3062671
+    ma1334_rank_linux_test.go:62: MA1334 n=128 size=65536 limit=4194304 pair=6 mode=1 read=393216 alloc=907160 ns=2947507
+--- PASS: TestMA1334ExactSampleRanks (2.05s)
+    --- PASS: TestMA1334ExactSampleRanks/records-65536-bytes-128 (1.55s)
+    --- PASS: TestMA1334ExactSampleRanks/records-2048-bytes-4096 (0.29s)
+    --- PASS: TestMA1334ExactSampleRanks/records-128-bytes-65536 (0.20s)
+PASS
+ok  	zeros3	2.205s
