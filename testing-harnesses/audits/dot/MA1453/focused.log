@@ -1,0 +1,92 @@
+=== RUN   TestMA1453BoundedProbeOrdinals
+    ma1453_test.go:82: MA1453 exact n=44 budget=131072 fail=false old=56 new=44 saved=12 reads=56
+    ma1453_test.go:82: MA1453 exact n=44 budget=131072 fail=true old=53 new=42 saved=11 reads=56
+    ma1453_test.go:82: MA1453 exact n=44 budget=4194304 fail=false old=88 new=44 saved=44 reads=88
+    ma1453_test.go:82: MA1453 exact n=44 budget=4194304 fail=true old=85 new=44 saved=41 reads=88
+    ma1453_test.go:98: MA1453 timed n=44 pair=0 arm=0 ns=8709787 bytes=2206000 legacy=44 cover=44 reads_saved=0
+    ma1453_test.go:98: MA1453 timed n=44 pair=0 arm=1 ns=9927204 bytes=1117664 legacy=44 cover=44 reads_saved=0
+    ma1453_test.go:98: MA1453 timed n=44 pair=0 arm=2 ns=5525250 bytes=1127256 legacy=44 cover=0 reads_saved=44
+    ma1453_test.go:98: MA1453 timed n=44 pair=0 arm=3 ns=4005636 bytes=1117664 legacy=44 cover=0 reads_saved=44
+    ma1453_test.go:98: MA1453 timed n=44 pair=1 arm=1 ns=7882988 bytes=1117664 legacy=44 cover=44 reads_saved=0
+    ma1453_test.go:98: MA1453 timed n=44 pair=1 arm=2 ns=3948320 bytes=1127224 legacy=44 cover=0 reads_saved=44
+    ma1453_test.go:98: MA1453 timed n=44 pair=1 arm=3 ns=3722629 bytes=1117664 legacy=44 cover=0 reads_saved=44
+    ma1453_test.go:98: MA1453 timed n=44 pair=1 arm=0 ns=8339889 bytes=2206000 legacy=44 cover=44 reads_saved=0
+    ma1453_test.go:98: MA1453 timed n=44 pair=2 arm=2 ns=3949682 bytes=1127224 legacy=44 cover=0 reads_saved=44
+    ma1453_test.go:98: MA1453 timed n=44 pair=2 arm=3 ns=4611862 bytes=1117664 legacy=44 cover=0 reads_saved=44
+    ma1453_test.go:98: MA1453 timed n=44 pair=2 arm=0 ns=7720454 bytes=2206000 legacy=44 cover=44 reads_saved=0
+    ma1453_test.go:98: MA1453 timed n=44 pair=2 arm=1 ns=7351838 bytes=1117664 legacy=44 cover=44 reads_saved=0
+    ma1453_test.go:98: MA1453 timed n=44 pair=3 arm=3 ns=4316676 bytes=1117664 legacy=44 cover=0 reads_saved=44
+    ma1453_test.go:98: MA1453 timed n=44 pair=3 arm=0 ns=8083195 bytes=2206000 legacy=44 cover=44 reads_saved=0
+    ma1453_test.go:98: MA1453 timed n=44 pair=3 arm=1 ns=7304816 bytes=1117664 legacy=44 cover=44 reads_saved=0
+    ma1453_test.go:98: MA1453 timed n=44 pair=3 arm=2 ns=3630780 bytes=1127224 legacy=44 cover=0 reads_saved=44
+    ma1453_test.go:98: MA1453 timed n=44 pair=4 arm=0 ns=6862508 bytes=2206000 legacy=44 cover=44 reads_saved=0
+    ma1453_test.go:98: MA1453 timed n=44 pair=4 arm=1 ns=7211545 bytes=1117664 legacy=44 cover=44 reads_saved=0
+    ma1453_test.go:98: MA1453 timed n=44 pair=4 arm=2 ns=4055937 bytes=1127224 legacy=44 cover=0 reads_saved=44
+    ma1453_test.go:98: MA1453 timed n=44 pair=4 arm=3 ns=3767076 bytes=1117664 legacy=44 cover=0 reads_saved=44
+    ma1453_test.go:82: MA1453 exact n=127 budget=131072 fail=false old=138 new=127 saved=11 reads=138
+    ma1453_test.go:82: MA1453 exact n=127 budget=131072 fail=true old=137 new=126 saved=11 reads=138
+    ma1453_test.go:82: MA1453 exact n=127 budget=4194304 fail=false old=254 new=127 saved=127 reads=254
+    ma1453_test.go:82: MA1453 exact n=127 budget=4194304 fail=true old=250 new=127 saved=123 reads=254
+    ma1453_test.go:82: MA1453 exact n=129 budget=131072 fail=false old=138 new=128 saved=10 reads=138
+    ma1453_test.go:82: MA1453 exact n=129 budget=131072 fail=true old=134 new=124 saved=10 reads=138
+    ma1453_test.go:82: MA1453 exact n=129 budget=4194304 fail=false old=257 new=129 saved=128 reads=257
+    ma1453_test.go:82: MA1453 exact n=129 budget=4194304 fail=true old=251 new=129 saved=122 reads=257
+    ma1453_test.go:82: MA1453 exact n=256 budget=131072 fail=false old=138 new=133 saved=5 reads=138
+    ma1453_test.go:82: MA1453 exact n=256 budget=131072 fail=true old=126 new=121 saved=5 reads=138
+    ma1453_test.go:82: MA1453 exact n=256 budget=4194304 fail=false old=384 new=256 saved=128 reads=384
+    ma1453_test.go:82: MA1453 exact n=256 budget=4194304 fail=true old=362 new=248 saved=114 reads=384
+    ma1453_test.go:98: MA1453 timed n=256 pair=0 arm=0 ns=30104159 bytes=2228528 legacy=128 cover=256 reads_saved=0
+    ma1453_test.go:98: MA1453 timed n=256 pair=0 arm=1 ns=31659428 bytes=1140192 legacy=128 cover=256 reads_saved=0
+    ma1453_test.go:98: MA1453 timed n=256 pair=0 arm=2 ns=21147911 bytes=1149752 legacy=128 cover=128 reads_saved=128
+    ma1453_test.go:98: MA1453 timed n=256 pair=0 arm=3 ns=19981010 bytes=1140192 legacy=128 cover=128 reads_saved=128
+    ma1453_test.go:98: MA1453 timed n=256 pair=1 arm=1 ns=28901704 bytes=1140192 legacy=128 cover=256 reads_saved=0
+    ma1453_test.go:98: MA1453 timed n=256 pair=1 arm=2 ns=19789532 bytes=1149752 legacy=128 cover=128 reads_saved=128
+    ma1453_test.go:98: MA1453 timed n=256 pair=1 arm=3 ns=19439882 bytes=1140192 legacy=128 cover=128 reads_saved=128
+    ma1453_test.go:98: MA1453 timed n=256 pair=1 arm=0 ns=34952548 bytes=2228528 legacy=128 cover=256 reads_saved=0
+    ma1453_test.go:98: MA1453 timed n=256 pair=2 arm=2 ns=21357863 bytes=1149752 legacy=128 cover=128 reads_saved=128
+    ma1453_test.go:98: MA1453 timed n=256 pair=2 arm=3 ns=20555787 bytes=1140192 legacy=128 cover=128 reads_saved=128
+    ma1453_test.go:98: MA1453 timed n=256 pair=2 arm=0 ns=31153494 bytes=2228528 legacy=128 cover=256 reads_saved=0
+    ma1453_test.go:98: MA1453 timed n=256 pair=2 arm=1 ns=29523483 bytes=1140192 legacy=128 cover=256 reads_saved=0
+    ma1453_test.go:98: MA1453 timed n=256 pair=3 arm=3 ns=20045387 bytes=1140192 legacy=128 cover=128 reads_saved=128
+    ma1453_test.go:98: MA1453 timed n=256 pair=3 arm=0 ns=30826440 bytes=2228528 legacy=128 cover=256 reads_saved=0
+    ma1453_test.go:98: MA1453 timed n=256 pair=3 arm=1 ns=28983028 bytes=1140192 legacy=128 cover=256 reads_saved=0
+    ma1453_test.go:98: MA1453 timed n=256 pair=3 arm=2 ns=19545944 bytes=1149752 legacy=128 cover=128 reads_saved=128
+    ma1453_test.go:98: MA1453 timed n=256 pair=4 arm=0 ns=34705030 bytes=2228528 legacy=128 cover=256 reads_saved=0
+    ma1453_test.go:98: MA1453 timed n=256 pair=4 arm=1 ns=32735733 bytes=1140192 legacy=128 cover=256 reads_saved=0
+    ma1453_test.go:98: MA1453 timed n=256 pair=4 arm=2 ns=22968640 bytes=1149752 legacy=128 cover=128 reads_saved=128
+    ma1453_test.go:98: MA1453 timed n=256 pair=4 arm=3 ns=20716921 bytes=1140192 legacy=128 cover=128 reads_saved=128
+    ma1453_test.go:82: MA1453 exact n=511 budget=131072 fail=false old=141 new=137 saved=4 reads=141
+    ma1453_test.go:82: MA1453 exact n=511 budget=131072 fail=true old=139 new=135 saved=4 reads=141
+    ma1453_test.go:82: MA1453 exact n=511 budget=4194304 fail=false old=409 new=338 saved=71 reads=409
+    ma1453_test.go:82: MA1453 exact n=511 budget=4194304 fail=true old=398 new=328 saved=70 reads=416
+    ma1453_test.go:82: MA1453 exact n=1025 budget=131072 fail=false old=146 new=143 saved=3 reads=146
+    ma1453_test.go:82: MA1453 exact n=1025 budget=131072 fail=true old=141 new=138 saved=3 reads=146
+    ma1453_test.go:82: MA1453 exact n=1025 budget=4194304 fail=false old=425 new=387 saved=38 reads=425
+    ma1453_test.go:82: MA1453 exact n=1025 budget=4194304 fail=true old=416 new=380 saved=36 reads=432
+    ma1453_test.go:82: MA1453 exact n=1050 budget=131072 fail=false old=146 new=143 saved=3 reads=146
+    ma1453_test.go:82: MA1453 exact n=1050 budget=131072 fail=true old=134 new=131 saved=3 reads=146
+    ma1453_test.go:82: MA1453 exact n=1050 budget=4194304 fail=false old=419 new=382 saved=37 reads=419
+    ma1453_test.go:82: MA1453 exact n=1050 budget=4194304 fail=true old=403 new=370 saved=33 reads=424
+    ma1453_test.go:98: MA1453 timed n=1050 pair=0 arm=0 ns=44381682 bytes=2228528 legacy=128 cover=291 reads_saved=0
+    ma1453_test.go:98: MA1453 timed n=1050 pair=0 arm=1 ns=37988912 bytes=1140192 legacy=128 cover=291 reads_saved=0
+    ma1453_test.go:98: MA1453 timed n=1050 pair=0 arm=2 ns=31955745 bytes=1149752 legacy=128 cover=254 reads_saved=37
+    ma1453_test.go:98: MA1453 timed n=1050 pair=0 arm=3 ns=32211942 bytes=1140192 legacy=128 cover=254 reads_saved=37
+    ma1453_test.go:98: MA1453 timed n=1050 pair=1 arm=1 ns=38882150 bytes=1140192 legacy=128 cover=291 reads_saved=0
+    ma1453_test.go:98: MA1453 timed n=1050 pair=1 arm=2 ns=35105320 bytes=1149752 legacy=128 cover=254 reads_saved=37
+    ma1453_test.go:98: MA1453 timed n=1050 pair=1 arm=3 ns=34922873 bytes=1140192 legacy=128 cover=254 reads_saved=37
+    ma1453_test.go:98: MA1453 timed n=1050 pair=1 arm=0 ns=38297278 bytes=2228528 legacy=128 cover=291 reads_saved=0
+    ma1453_test.go:98: MA1453 timed n=1050 pair=2 arm=2 ns=37147836 bytes=1149752 legacy=128 cover=254 reads_saved=37
+    ma1453_test.go:98: MA1453 timed n=1050 pair=2 arm=3 ns=38395691 bytes=1140192 legacy=128 cover=254 reads_saved=37
+    ma1453_test.go:98: MA1453 timed n=1050 pair=2 arm=0 ns=37210908 bytes=2228544 legacy=128 cover=291 reads_saved=0
+    ma1453_test.go:98: MA1453 timed n=1050 pair=2 arm=1 ns=34911888 bytes=1140192 legacy=128 cover=291 reads_saved=0
+    ma1453_test.go:98: MA1453 timed n=1050 pair=3 arm=3 ns=31384302 bytes=1140192 legacy=128 cover=254 reads_saved=37
+    ma1453_test.go:98: MA1453 timed n=1050 pair=3 arm=0 ns=39000139 bytes=2228528 legacy=128 cover=291 reads_saved=0
+    ma1453_test.go:98: MA1453 timed n=1050 pair=3 arm=1 ns=40638691 bytes=1140192 legacy=128 cover=291 reads_saved=0
+    ma1453_test.go:98: MA1453 timed n=1050 pair=3 arm=2 ns=34037278 bytes=1149752 legacy=128 cover=254 reads_saved=37
+    ma1453_test.go:98: MA1453 timed n=1050 pair=4 arm=0 ns=36527535 bytes=2228528 legacy=128 cover=291 reads_saved=0
+    ma1453_test.go:98: MA1453 timed n=1050 pair=4 arm=1 ns=36696771 bytes=1140192 legacy=128 cover=291 reads_saved=0
+    ma1453_test.go:98: MA1453 timed n=1050 pair=4 arm=2 ns=31906902 bytes=1149752 legacy=128 cover=254 reads_saved=37
+    ma1453_test.go:98: MA1453 timed n=1050 pair=4 arm=3 ns=32934243 bytes=1140192 legacy=128 cover=254 reads_saved=37
+--- PASS: TestMA1453BoundedProbeOrdinals (2.86s)
+PASS
+ok  	zeros3	2.874s
