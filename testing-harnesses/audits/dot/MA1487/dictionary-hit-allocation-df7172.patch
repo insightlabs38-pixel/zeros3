@@ -1,0 +1,20 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -10338,7 +10338,7 @@
+ 			return packDictValue{}, err
+ 		}
+ 		if d.data == nil {
+-			return packDictValue{}, fmt.Errorf("pack: dictionary %x is not a record of %s (%w)", sha[:6], st.packs[i].label(), errChunkCorrupt)
++			return packDictValue{}, fmt.Errorf("pack: dictionary %x is not a record of %s (%w)", [6]byte(sha[:6]), st.packs[i].label(), errChunkCorrupt)
+ 		}
+ 		packDicts.Lock()
+ 		if _, ok := packDicts.m[k]; !ok {
+@@ -104075,7 +104075,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "8337c7e0fc87a1c0851bb2c3e7229a41499fa50329569539ca7302ea603f01b2"
++const rgProducerSource = "5ae35b1db6230d40dceefc60e1fc17c799af9dd8bf8a844bae88bb226940bbc4"
+ 
+ // END rgProducerSource
+ 
