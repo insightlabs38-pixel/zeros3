@@ -1,0 +1,35 @@
+=== RUN   TestMA1527SignedPackAndBundle
+=== RUN   TestMA1527SignedPackAndBundle/single-put
+    ma1527_signed_test.go:98: MA1527 exact lane=single-put packs=6 signed=24 gets=12 verified=6750426
+=== RUN   TestMA1527SignedPackAndBundle/bundle
+    ma1527_signed_test.go:98: MA1527 exact lane=bundle packs=8 signed=24 gets=13 verified=8696007
+=== RUN   TestMA1527SignedPackAndBundle/multipart-single
+    ma1527_signed_test.go:98: MA1527 exact lane=multipart-single packs=4 signed=12 gets=8 verified=29862644
+=== RUN   TestMA1527SignedPackAndBundle/multipart-reuse
+    ma1527_signed_test.go:98: MA1527 exact lane=multipart-reuse packs=2 signed=12 gets=4 verified=56679636
+--- PASS: TestMA1527SignedPackAndBundle (18.91s)
+    --- PASS: TestMA1527SignedPackAndBundle/single-put (1.44s)
+    --- PASS: TestMA1527SignedPackAndBundle/bundle (1.43s)
+    --- PASS: TestMA1527SignedPackAndBundle/multipart-single (6.11s)
+    --- PASS: TestMA1527SignedPackAndBundle/multipart-reuse (9.93s)
+=== RUN   TestMA1527BoundedMultipartBuffers
+=== RUN   TestMA1527BoundedMultipartBuffers/small
+    ma1527_test.go:167: MA1527 buffer fixture=small pair=0 logical=18976472 parts=4 retries=0 heap_bytes=19570256 wall_ns=194285211
+    ma1527_test.go:167: MA1527 buffer fixture=small pair=1 logical=18976472 parts=4 retries=0 heap_bytes=19479680 wall_ns=262953150
+=== RUN   TestMA1527BoundedMultipartBuffers/many
+    ma1527_test.go:167: MA1527 buffer fixture=many pair=0 logical=64801772 parts=13 retries=1 heap_bytes=22524544 wall_ns=336046400
+    ma1527_test.go:167: MA1527 buffer fixture=many pair=1 logical=64801772 parts=13 retries=1 heap_bytes=22563344 wall_ns=354967578
+--- PASS: TestMA1527BoundedMultipartBuffers (1.53s)
+    --- PASS: TestMA1527BoundedMultipartBuffers/small (0.53s)
+    --- PASS: TestMA1527BoundedMultipartBuffers/many (0.97s)
+=== RUN   TestMA1534BorrowedRootEquivalence
+    ma1534_test.go:57: MA1534 exact scopes=[4 12 4 1] digest=1fe7ed00d2f4032892fb68d0f344ee0cdd22748c77ebafdd0e2430e7c6ae51cf
+--- PASS: TestMA1534BorrowedRootEquivalence (2.49s)
+=== RUN   TestDF22RemoteOffloadReadRecallCollect
+    zeros3_df22_remote_test.go:156: offload: {DryRun:false KeptMetadata:1 Packs:16 Objects:10 Bundles:4 PackBytes:16917531 ObjectBytes:16918681 VerifyBytes:16918681 StubBytes:131072 PendingPacks:0 PendingBytes:0 Remote:{Gets:26 GetBytes:18072508 Puts:10 PutBytes:16918681 Heads:10 Deletes:0 Lists:0 Posts:0 Retries:0 Failures:0 PageHits:0 PageMisses:0 Evictions:0 PrefetchPages:0 Waits:0 Invalidated:0 CacheBytes:0 LinkRTTms:1.8100798686979132 LinkMBps:256.90250982977466 DiskHits:0 DiskMisses:0 DiskWrites:0 DiskCorrupt:0 DiskEvictions:0 DiskSkips:0 DiskBytes:0}}
+--- PASS: TestDF22RemoteOffloadReadRecallCollect (3.78s)
+=== RUN   TestDF23RemoteSpanRaw
+    zeros3_df23_test.go:120: 4 KiB range: 28672 remote bytes per read with the read index, 88064 without
+--- PASS: TestDF23RemoteSpanRaw (1.12s)
+PASS
+ok  	zeros3	28.900s

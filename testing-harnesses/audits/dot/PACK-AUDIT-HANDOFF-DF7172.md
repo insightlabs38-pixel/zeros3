@@ -11,6 +11,8 @@ Base commit: `7f46a23d99a45afe261c205eeb7067023cfeaf32`. Base engine blob: `6eac
 | [Cold-offload upload bundle](MA1527/RESULT.md) | Remove the standalone pre-read and reuse per-upload multipart buffers. 144 exact signed ranges across normal/race. | Use instead of MA1524 + MA1526 separately. Keeps full readback, bundle naming and multipart thresholds. |
 | [Cold-offload planner bundle](MA1534/RESULT.md) | Reuse binary liveness and verified digest bytes. Complete plans, root traces, usage and metadata protection unchanged. | Prefer over MA1533 when taking both planner changes. Separate from MA1527 upload behavior; no grouping or quota change. |
 
+Taking both cold-offload changes? Use the [combined planner + upload patch](MA1540/RESULT.md) instead of stacking MA1527 and MA1534.
+
 Each artifact was separately qualified. When integrating more than one onto another engine revision, transplant the changes first, then regenerate **one** whole-source producer seal and revalidate the final combined source. Do not blindly stack them: their individual seals describe different tested sources.
 
 Held experiments worth retaining: [raw proof co-read](MA1510/RESULT.md) and [batched windows](MA1511/RESULT.md) cut counted local reads but didn't justify a CPU default. [Prefetch-admission changes](LR511/RESULT.md) could fetch many more unused pages. [Second-stage raw sampling](MA1513/RESULT.md) traded fewer misclassified cases for more reads and did not improve every important byte cost.
