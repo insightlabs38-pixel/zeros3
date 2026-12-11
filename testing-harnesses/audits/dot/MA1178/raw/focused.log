@@ -1,0 +1,24 @@
+=== RUN   TestMA1178TierCopy
+=== RUN   TestMA1178TierCopy/1
+    ma1178_test.go:96: packs=1 pair=0 variant=false cpu=4867000 alloc=3137880 moved=681577 signed=3
+    ma1178_test.go:96: packs=1 pair=0 variant=true cpu=4255000 alloc=3129664 moved=681577 signed=3
+    ma1178_test.go:96: packs=1 pair=1 variant=true cpu=3761000 alloc=3137872 moved=681577 signed=3
+    ma1178_test.go:96: packs=1 pair=1 variant=false cpu=5572000 alloc=3129656 moved=681577 signed=3
+    ma1178_test.go:96: packs=1 pair=2 variant=false cpu=4153000 alloc=3129656 moved=681577 signed=3
+    ma1178_test.go:96: packs=1 pair=2 variant=true cpu=4311000 alloc=3137872 moved=681577 signed=3
+    ma1178_test.go:96: packs=1 pair=3 variant=true cpu=5887000 alloc=3135232 moved=681577 signed=3
+    ma1178_test.go:96: packs=1 pair=3 variant=false cpu=5814000 alloc=3129656 moved=681577 signed=3
+=== RUN   TestMA1178TierCopy/32
+    ma1178_test.go:96: packs=32 pair=0 variant=false cpu=156348000 alloc=75122936 moved=21805675 signed=3
+    ma1178_test.go:96: packs=32 pair=0 variant=true cpu=76087000 alloc=42627344 moved=21805675 signed=3
+    ma1178_test.go:96: packs=32 pair=1 variant=true cpu=70512000 alloc=42619048 moved=21805675 signed=3
+    ma1178_test.go:96: packs=32 pair=1 variant=false cpu=85457000 alloc=75118136 moved=21805675 signed=3
+    ma1178_test.go:96: packs=32 pair=2 variant=false cpu=87082000 alloc=75079912 moved=21805675 signed=3
+    ma1178_test.go:96: packs=32 pair=2 variant=true cpu=65671000 alloc=42577248 moved=21805675 signed=3
+    ma1178_test.go:96: packs=32 pair=3 variant=true cpu=66521000 alloc=42627120 moved=21805675 signed=3
+    ma1178_test.go:96: packs=32 pair=3 variant=false cpu=630444000 alloc=75233416 moved=21805675 signed=3
+--- PASS: TestMA1178TierCopy (2.27s)
+    --- PASS: TestMA1178TierCopy/1 (0.16s)
+    --- PASS: TestMA1178TierCopy/32 (2.11s)
+PASS
+ok  	zeros3	2.284s
