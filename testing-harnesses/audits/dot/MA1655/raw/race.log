@@ -1,0 +1,26 @@
+=== RUN   TestMA1655ExactBlockCapacity
+=== RUN   TestMA1655ExactBlockCapacity/256
+    ma1655_test.go:78: MA1655 exact: unit_rows=256 segment_rows=513 signed=2
+=== RUN   TestMA1655ExactBlockCapacity/3182
+    ma1655_test.go:78: MA1655 exact: unit_rows=3182 segment_rows=6365 signed=2
+--- PASS: TestMA1655ExactBlockCapacity (1.01s)
+    --- PASS: TestMA1655ExactBlockCapacity/256 (0.39s)
+    --- PASS: TestMA1655ExactBlockCapacity/3182 (0.62s)
+=== RUN   TestDF56OneBarrier
+=== RUN   TestDF56OneBarrier/txn=false
+=== RUN   TestDF56OneBarrier/txn=true
+--- PASS: TestDF56OneBarrier (0.01s)
+    --- PASS: TestDF56OneBarrier/txn=false (0.01s)
+    --- PASS: TestDF56OneBarrier/txn=true (0.01s)
+=== RUN   TestDF75WriterSelection
+=== RUN   TestDF75WriterSelection/new-store-units
+=== RUN   TestDF75WriterSelection/split-store-stays-split
+=== RUN   TestDF75WriterSelection/inapplicable-j2
+=== RUN   TestDF75WriterSelection/inapplicable-loose
+--- PASS: TestDF75WriterSelection (0.02s)
+    --- PASS: TestDF75WriterSelection/new-store-units (0.01s)
+    --- PASS: TestDF75WriterSelection/split-store-stays-split (0.01s)
+    --- PASS: TestDF75WriterSelection/inapplicable-j2 (0.00s)
+    --- PASS: TestDF75WriterSelection/inapplicable-loose (0.00s)
+PASS
+ok  	zeros3	2.082s

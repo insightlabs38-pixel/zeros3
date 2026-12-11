@@ -1,0 +1,42 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -15953,6 +15953,8 @@
+ 		}
+ 		return hi-lo >= need
+ 	}
++	const scanBlock = 1024
++	var blocks [][]packEntry
+ 	for fill(int(rh)) {
+ 		hb := buf[lo : lo+int(rh)]
+ 		e := packEntry{v2: sc.v2}
+@@ -15986,10 +15988,21 @@
+ 			break // a reserved byte or (format 2) the digest anchor disagrees
+ 		}
+ 		e.off = uint64(sc.valid) + uint64(rh)
++		if len(sc.entries) == scanBlock {
++			blocks = append(blocks, sc.entries)
++			sc.entries = make([]packEntry, 0, scanBlock)
++		}
+ 		sc.entries = append(sc.entries, e)
+ 		sc.valid += rh + int64(e.stored)
+ 		lo += int(rh) + int(e.stored)
+ 	}
++	if len(blocks) != 0 {
++		all := make([]packEntry, 0, len(blocks)*scanBlock+len(sc.entries))
++		for _, block := range blocks {
++			all = append(all, block...)
++		}
++		sc.entries = append(all, sc.entries...)
++	}
+ 	// A pack index cannot repeat a digest and the writer never emits one: a
+ 	// repeated digest ends the valid prefix like any other invalid record.
+ 	var set packDigestSet
+@@ -105844,7 +105857,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "947614292d7a587ba8b3a5a7b0689846bab29ccda1dd71d2b88c76e56678d151"
++const rgProducerSource = "07fe50241caa6e629483ea8c6ed2eaeb42029803c87b84f54d21085e320e113e"
+ 
+ // END rgProducerSource
+ 
