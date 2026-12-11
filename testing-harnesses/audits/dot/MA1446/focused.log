@@ -1,0 +1,46 @@
+=== RUN   TestMA1446NativeContextStage
+=== RUN   TestMA1446NativeContextStage/curl-holdout
+    ma1446_test.go:125: MA1446 cohort=curl-holdout pair=0 arm=0 train_bytes=1403026 dict_cap=87689 native_records=44 pack=298835 ns=420644744 trainer_ns=66395413 alloc=53997864 id=b758507c5f6cc169
+    ma1446_test.go:125: MA1446 cohort=curl-holdout pair=0 arm=1 train_bytes=1403026 dict_cap=87689 native_records=44 pack=298835 ns=448871602 trainer_ns=58726836 alloc=53727400 id=b758507c5f6cc169
+    ma1446_test.go:125: MA1446 cohort=curl-holdout pair=0 arm=2 train_bytes=1403026 dict_cap=87689 native_records=44 pack=298835 ns=419426551 trainer_ns=59080801 alloc=53725512 id=b758507c5f6cc169
+    ma1446_test.go:125: MA1446 cohort=curl-holdout pair=1 arm=1 train_bytes=1403026 dict_cap=87689 native_records=44 pack=298835 ns=910612387 trainer_ns=511794287 alloc=53727000 id=b758507c5f6cc169
+    ma1446_test.go:125: MA1446 cohort=curl-holdout pair=1 arm=2 train_bytes=1403026 dict_cap=87689 native_records=44 pack=298835 ns=407565275 trainer_ns=43061938 alloc=53725488 id=b758507c5f6cc169
+    ma1446_test.go:125: MA1446 cohort=curl-holdout pair=1 arm=0 train_bytes=1403026 dict_cap=87689 native_records=44 pack=298835 ns=486419610 trainer_ns=100749725 alloc=53726408 id=b758507c5f6cc169
+    ma1446_test.go:125: MA1446 cohort=curl-holdout pair=2 arm=2 train_bytes=1403026 dict_cap=87689 native_records=44 pack=298835 ns=470684841 trainer_ns=85231119 alloc=53727144 id=b758507c5f6cc169
+    ma1446_test.go:125: MA1446 cohort=curl-holdout pair=2 arm=0 train_bytes=1403026 dict_cap=87689 native_records=44 pack=298835 ns=807662059 trainer_ns=376925950 alloc=53725496 id=b758507c5f6cc169
+    ma1446_test.go:125: MA1446 cohort=curl-holdout pair=2 arm=1 train_bytes=1403026 dict_cap=87689 native_records=44 pack=298835 ns=452258330 trainer_ns=75303956 alloc=53725496 id=b758507c5f6cc169
+    ma1446_test.go:125: MA1446 cohort=curl-holdout pair=3 arm=0 train_bytes=1403026 dict_cap=87689 native_records=44 pack=298835 ns=452561656 trainer_ns=93714144 alloc=53725480 id=b758507c5f6cc169
+    ma1446_test.go:125: MA1446 cohort=curl-holdout pair=3 arm=1 train_bytes=1403026 dict_cap=87689 native_records=44 pack=298835 ns=407408247 trainer_ns=35391893 alloc=53725448 id=b758507c5f6cc169
+    ma1446_test.go:125: MA1446 cohort=curl-holdout pair=3 arm=2 train_bytes=1403026 dict_cap=87689 native_records=44 pack=298835 ns=664637691 trainer_ns=41313738 alloc=53725560 id=b758507c5f6cc169
+=== RUN   TestMA1446NativeContextStage/nginx-jq-holdout
+    ma1446_test.go:125: MA1446 cohort=nginx-jq-holdout pair=0 arm=0 train_bytes=1358810 dict_cap=84925 native_records=44 pack=243509 ns=457342322 trainer_ns=89796866 alloc=54459512 id=408d2067666922cb
+    ma1446_test.go:125: MA1446 cohort=nginx-jq-holdout pair=0 arm=1 train_bytes=1358810 dict_cap=84925 native_records=44 pack=243509 ns=409937747 trainer_ns=49251529 alloc=54197152 id=408d2067666922cb
+    ma1446_test.go:125: MA1446 cohort=nginx-jq-holdout pair=0 arm=2 train_bytes=1358810 dict_cap=84925 native_records=44 pack=243509 ns=415944926 trainer_ns=51955253 alloc=54197168 id=408d2067666922cb
+    ma1446_test.go:125: MA1446 cohort=nginx-jq-holdout pair=1 arm=1 train_bytes=1358810 dict_cap=84925 native_records=44 pack=243509 ns=601361264 trainer_ns=79140261 alloc=54197176 id=408d2067666922cb
+    ma1446_test.go:125: MA1446 cohort=nginx-jq-holdout pair=1 arm=2 train_bytes=1358810 dict_cap=84925 native_records=44 pack=243509 ns=507707033 trainer_ns=90947823 alloc=54196936 id=408d2067666922cb
+    ma1446_test.go:125: MA1446 cohort=nginx-jq-holdout pair=1 arm=0 train_bytes=1358810 dict_cap=84925 native_records=44 pack=243509 ns=441040879 trainer_ns=67430421 alloc=54196968 id=408d2067666922cb
+    ma1446_test.go:125: MA1446 cohort=nginx-jq-holdout pair=2 arm=2 train_bytes=1358810 dict_cap=84925 native_records=44 pack=243509 ns=404881051 trainer_ns=47476766 alloc=54196952 id=408d2067666922cb
+    ma1446_test.go:125: MA1446 cohort=nginx-jq-holdout pair=2 arm=0 train_bytes=1358810 dict_cap=84925 native_records=44 pack=243509 ns=666607190 trainer_ns=93475492 alloc=54196920 id=408d2067666922cb
+    ma1446_test.go:125: MA1446 cohort=nginx-jq-holdout pair=2 arm=1 train_bytes=1358810 dict_cap=84925 native_records=44 pack=243509 ns=459485632 trainer_ns=93312686 alloc=54197208 id=408d2067666922cb
+    ma1446_test.go:125: MA1446 cohort=nginx-jq-holdout pair=3 arm=0 train_bytes=1358810 dict_cap=84925 native_records=44 pack=243509 ns=444470815 trainer_ns=78721248 alloc=54197192 id=408d2067666922cb
+    ma1446_test.go:125: MA1446 cohort=nginx-jq-holdout pair=3 arm=1 train_bytes=1358810 dict_cap=84925 native_records=44 pack=243509 ns=508721850 trainer_ns=140685095 alloc=54197168 id=408d2067666922cb
+    ma1446_test.go:125: MA1446 cohort=nginx-jq-holdout pair=3 arm=2 train_bytes=1358810 dict_cap=84925 native_records=44 pack=243509 ns=430111688 trainer_ns=77542600 alloc=54197152 id=408d2067666922cb
+=== RUN   TestMA1446NativeContextStage/sparse-compressible
+    ma1446_test.go:125: MA1446 cohort=sparse-compressible pair=0 arm=0 train_bytes=65536 dict_cap=90112 native_records=2 pack=1411096 ns=373933858 trainer_ns=293281254 alloc=40224616 id=fff93dd5613b3bbf
+    ma1446_test.go:125: MA1446 cohort=sparse-compressible pair=0 arm=1 train_bytes=65536 dict_cap=90112 native_records=2 pack=1411096 ns=59033720 trainer_ns=7248788 alloc=39962216 id=fff93dd5613b3bbf
+    ma1446_test.go:125: MA1446 cohort=sparse-compressible pair=0 arm=2 train_bytes=65536 dict_cap=90112 native_records=2 pack=1411096 ns=58687859 trainer_ns=11109404 alloc=24233576 id=fff93dd5613b3bbf
+    ma1446_test.go:125: MA1446 cohort=sparse-compressible pair=1 arm=1 train_bytes=65536 dict_cap=90112 native_records=2 pack=1411096 ns=59628057 trainer_ns=13344456 alloc=40224832 id=fff93dd5613b3bbf
+    ma1446_test.go:125: MA1446 cohort=sparse-compressible pair=1 arm=2 train_bytes=65536 dict_cap=90112 native_records=2 pack=1411096 ns=56414495 trainer_ns=4008569 alloc=24233800 id=fff93dd5613b3bbf
+    ma1446_test.go:125: MA1446 cohort=sparse-compressible pair=1 arm=0 train_bytes=65536 dict_cap=90112 native_records=2 pack=1411096 ns=76103879 trainer_ns=34172621 alloc=39962232 id=fff93dd5613b3bbf
+    ma1446_test.go:125: MA1446 cohort=sparse-compressible pair=2 arm=2 train_bytes=65536 dict_cap=90112 native_records=2 pack=1411096 ns=63374561 trainer_ns=5734293 alloc=24496000 id=fff93dd5613b3bbf
+    ma1446_test.go:125: MA1446 cohort=sparse-compressible pair=2 arm=0 train_bytes=65536 dict_cap=90112 native_records=2 pack=1411096 ns=85894733 trainer_ns=36381314 alloc=39962448 id=fff93dd5613b3bbf
+    ma1446_test.go:125: MA1446 cohort=sparse-compressible pair=2 arm=1 train_bytes=65536 dict_cap=90112 native_records=2 pack=1411096 ns=63039830 trainer_ns=11523789 alloc=39962408 id=fff93dd5613b3bbf
+    ma1446_test.go:125: MA1446 cohort=sparse-compressible pair=3 arm=0 train_bytes=65536 dict_cap=90112 native_records=2 pack=1411096 ns=63003526 trainer_ns=10221143 alloc=40224728 id=fff93dd5613b3bbf
+    ma1446_test.go:125: MA1446 cohort=sparse-compressible pair=3 arm=1 train_bytes=65536 dict_cap=90112 native_records=2 pack=1411096 ns=89086510 trainer_ns=42050874 alloc=39962576 id=fff93dd5613b3bbf
+    ma1446_test.go:125: MA1446 cohort=sparse-compressible pair=3 arm=2 train_bytes=65536 dict_cap=90112 native_records=2 pack=1411096 ns=57847661 trainer_ns=5554662 alloc=24233936 id=fff93dd5613b3bbf
+--- PASS: TestMA1446NativeContextStage (14.04s)
+    --- PASS: TestMA1446NativeContextStage/curl-holdout (6.73s)
+    --- PASS: TestMA1446NativeContextStage/nginx-jq-holdout (6.09s)
+    --- PASS: TestMA1446NativeContextStage/sparse-compressible (1.22s)
+PASS
+ok  	zeros3	14.051s
