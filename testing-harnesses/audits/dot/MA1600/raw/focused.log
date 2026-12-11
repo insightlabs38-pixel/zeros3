@@ -1,0 +1,52 @@
+=== RUN   TestMA1600MultipartETagCost
+    ma1600_test.go:51: MA1600 micro exact parts=8 pair=0 arm=0 wall_ns=16625 cpu_ns=37000 alloc=2304 nalloc=120
+    ma1600_test.go:51: MA1600 micro exact parts=8 pair=0 arm=1 wall_ns=13400 cpu_ns=16000 alloc=768 nalloc=24
+    ma1600_test.go:51: MA1600 micro exact parts=8 pair=1 arm=1 wall_ns=10766 cpu_ns=14000 alloc=768 nalloc=24
+    ma1600_test.go:51: MA1600 micro exact parts=8 pair=1 arm=0 wall_ns=13761 cpu_ns=16000 alloc=2304 nalloc=120
+    ma1600_test.go:51: MA1600 micro exact parts=8 pair=2 arm=0 wall_ns=12629 cpu_ns=14000 alloc=2304 nalloc=120
+    ma1600_test.go:51: MA1600 micro exact parts=8 pair=2 arm=1 wall_ns=10837 cpu_ns=11000 alloc=768 nalloc=24
+    ma1600_test.go:51: MA1600 micro exact parts=8 pair=3 arm=1 wall_ns=10807 cpu_ns=13000 alloc=768 nalloc=24
+    ma1600_test.go:51: MA1600 micro exact parts=8 pair=3 arm=0 wall_ns=20491 cpu_ns=37000 alloc=2304 nalloc=120
+    ma1600_test.go:51: MA1600 micro exact parts=8 pair=4 arm=0 wall_ns=12619 cpu_ns=14000 alloc=2304 nalloc=120
+    ma1600_test.go:51: MA1600 micro exact parts=8 pair=4 arm=1 wall_ns=13320 cpu_ns=15000 alloc=768 nalloc=24
+    ma1600_test.go:51: MA1600 micro exact parts=1024 pair=0 arm=0 wall_ns=1002512 cpu_ns=1154000 alloc=197424 nalloc=12324
+    ma1600_test.go:51: MA1600 micro exact parts=1024 pair=0 arm=1 wall_ns=688859 cpu_ns=792000 alloc=816 nalloc=36
+    ma1600_test.go:51: MA1600 micro exact parts=1024 pair=1 arm=1 wall_ns=689530 cpu_ns=797000 alloc=816 nalloc=36
+    ma1600_test.go:51: MA1600 micro exact parts=1024 pair=1 arm=0 wall_ns=1041080 cpu_ns=1182000 alloc=197424 nalloc=12324
+    ma1600_test.go:51: MA1600 micro exact parts=1024 pair=2 arm=0 wall_ns=1077025 cpu_ns=1240000 alloc=197424 nalloc=12324
+    ma1600_test.go:51: MA1600 micro exact parts=1024 pair=2 arm=1 wall_ns=673386 cpu_ns=766000 alloc=816 nalloc=36
+    ma1600_test.go:51: MA1600 micro exact parts=1024 pair=3 arm=1 wall_ns=878149 cpu_ns=1016000 alloc=832 nalloc=36
+    ma1600_test.go:51: MA1600 micro exact parts=1024 pair=3 arm=0 wall_ns=956633 cpu_ns=1074000 alloc=197424 nalloc=12324
+    ma1600_test.go:51: MA1600 micro exact parts=1024 pair=4 arm=0 wall_ns=784593 cpu_ns=910000 alloc=197424 nalloc=12324
+    ma1600_test.go:51: MA1600 micro exact parts=1024 pair=4 arm=1 wall_ns=551071 cpu_ns=623000 alloc=816 nalloc=36
+    ma1600_test.go:51: MA1600 micro exact parts=10000 pair=0 arm=0 wall_ns=7298929 cpu_ns=9050000 alloc=1921072 nalloc=120038
+    ma1600_test.go:51: MA1600 micro exact parts=10000 pair=0 arm=1 wall_ns=4837105 cpu_ns=4841000 alloc=832 nalloc=36
+    ma1600_test.go:51: MA1600 micro exact parts=10000 pair=1 arm=1 wall_ns=4915083 cpu_ns=4959000 alloc=832 nalloc=36
+    ma1600_test.go:51: MA1600 micro exact parts=10000 pair=1 arm=0 wall_ns=8988978 cpu_ns=10351000 alloc=1920864 nalloc=120037
+    ma1600_test.go:51: MA1600 micro exact parts=10000 pair=2 arm=0 wall_ns=8643670 cpu_ns=9263000 alloc=1920832 nalloc=120036
+    ma1600_test.go:51: MA1600 micro exact parts=10000 pair=2 arm=1 wall_ns=8821902 cpu_ns=7881000 alloc=832 nalloc=36
+    ma1600_test.go:51: MA1600 micro exact parts=10000 pair=3 arm=1 wall_ns=5339623 cpu_ns=5384000 alloc=832 nalloc=36
+    ma1600_test.go:51: MA1600 micro exact parts=10000 pair=3 arm=0 wall_ns=6305331 cpu_ns=6993000 alloc=1920848 nalloc=120036
+    ma1600_test.go:51: MA1600 micro exact parts=10000 pair=4 arm=0 wall_ns=8558268 cpu_ns=9226000 alloc=1920848 nalloc=120036
+    ma1600_test.go:51: MA1600 micro exact parts=10000 pair=4 arm=1 wall_ns=6648738 cpu_ns=6690000 alloc=832 nalloc=36
+--- PASS: TestMA1600MultipartETagCost (0.09s)
+=== RUN   TestMA1600MultipartLive
+    ma1600_test.go:117: MA1600 live exact proof=false pair=0 arm=0 bytes=26839213 chunks=425 reads=425 wall_ns=36980236 cpu_ns=56899000 alloc=28614992 nalloc=2040
+    ma1600_test.go:117: MA1600 live exact proof=false pair=0 arm=1 bytes=26839213 chunks=425 reads=425 wall_ns=118486678 cpu_ns=142777000 alloc=28531272 nalloc=1907
+    ma1600_test.go:117: MA1600 live exact proof=false pair=0 arm=2 bytes=26839213 chunks=425 reads=425 wall_ns=46303052 cpu_ns=63806000 alloc=28596968 nalloc=1915
+    ma1600_test.go:117: MA1600 live exact proof=false pair=0 arm=3 bytes=26839213 chunks=425 reads=425 wall_ns=49003094 cpu_ns=67690000 alloc=28530824 nalloc=1900
+    ma1600_test.go:117: MA1600 live exact proof=false pair=1 arm=1 bytes=26839213 chunks=425 reads=425 wall_ns=34279292 cpu_ns=51810000 alloc=28533160 nalloc=1921
+    ma1600_test.go:117: MA1600 live exact proof=false pair=1 arm=2 bytes=26839213 chunks=425 reads=425 wall_ns=35114947 cpu_ns=52070000 alloc=28529896 nalloc=1898
+    ma1600_test.go:117: MA1600 live exact proof=false pair=1 arm=3 bytes=26839213 chunks=425 reads=425 wall_ns=34623772 cpu_ns=51710000 alloc=28596480 nalloc=1905
+    ma1600_test.go:117: MA1600 live exact proof=false pair=1 arm=0 bytes=26839213 chunks=425 reads=425 wall_ns=34847204 cpu_ns=52356000 alloc=28596640 nalloc=1910
+    ma1600_test.go:117: MA1600 live exact proof=true pair=0 arm=0 bytes=26839213 chunks=425 reads=0 wall_ns=251850 cpu_ns=254000 alloc=119960 nalloc=77
+    ma1600_test.go:117: MA1600 live exact proof=true pair=0 arm=1 bytes=26839213 chunks=425 reads=0 wall_ns=149616 cpu_ns=151000 alloc=51280 nalloc=54
+    ma1600_test.go:117: MA1600 live exact proof=true pair=0 arm=2 bytes=26839213 chunks=425 reads=0 wall_ns=148464 cpu_ns=151000 alloc=30944 nalloc=57
+    ma1600_test.go:117: MA1600 live exact proof=true pair=0 arm=3 bytes=26839213 chunks=425 reads=0 wall_ns=162245 cpu_ns=175000 alloc=30432 nalloc=45
+    ma1600_test.go:117: MA1600 live exact proof=true pair=1 arm=1 bytes=26839213 chunks=425 reads=0 wall_ns=148584 cpu_ns=149000 alloc=53168 nalloc=68
+    ma1600_test.go:117: MA1600 live exact proof=true pair=1 arm=2 bytes=26839213 chunks=425 reads=0 wall_ns=165680 cpu_ns=188000 alloc=30424 nalloc=50
+    ma1600_test.go:117: MA1600 live exact proof=true pair=1 arm=3 bytes=26839213 chunks=425 reads=0 wall_ns=179491 cpu_ns=182000 alloc=30800 nalloc=51
+    ma1600_test.go:117: MA1600 live exact proof=true pair=1 arm=0 bytes=26839213 chunks=425 reads=0 wall_ns=162325 cpu_ns=163000 alloc=51424 nalloc=60
+--- PASS: TestMA1600MultipartLive (2.41s)
+PASS
+ok  	zeros3	2.516s
