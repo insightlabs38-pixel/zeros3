@@ -1,0 +1,7 @@
+# LR434: duplicate speculative misses can move a feedback boundary
+
+**Hosted event-accounting model, not a native performance result.** The pinned DF69/70 chunk-cache shard closes a feedback window at 4,096 lookups or 32 admissions, using that window's hits and admissions to adjust a throttle. [Delayed-hit aware caching, NSDI 2026](https://www.usenix.org/system/files/nsdi26-keren.pdf) motivates separating useful work from latency/accounting artifacts; its policy is not implemented here.
+
+With the *same fixed stream of physical lookups and accepted admissions*, counting the same cold lookup twice can advance only the lookup boundary. Admission-led and genuinely warm controls yield the same throttle policy. In a synthetic lookup-led burst with 16 admissions then many misses, the old count advances a window before later hits and moves throttle 0→1; counting only the read owner's miss holds it at 0. The one-in-three duplicated stress trace also diverges. A longer warm phase eventually brings both to 0. `node window-model.js` reproduces the precise transitions.
+
+This intentionally holds admission decisions constant; it does not simulate feedback after actual admission changes and cannot assign a throughput or hit-rate effect. MA1159's short cohorts do not measure this effect. Consider a real long-running trace with no cache purges and visible per-shard throttle transitions only if deciding broader tuning, not as a condition for the independently proven counter correction. 

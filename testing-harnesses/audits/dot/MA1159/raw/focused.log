@@ -1,0 +1,28 @@
+=== RUN   TestMA1159AuthoritySignedPrefetch
+    ma1159_test.go:79: cold=false round=0 variant=false signed=32 cpu=65112000 alloc=76967312 workers=0 hits=411 misses=2
+    ma1159_test.go:79: cold=false round=0 variant=true signed=32 cpu=34306000 alloc=77037400 workers=0 hits=411 misses=2
+    ma1159_test.go:79: cold=false round=1 variant=true signed=32 cpu=55756000 alloc=76697664 workers=0 hits=408 misses=2
+    ma1159_test.go:79: cold=false round=1 variant=false signed=32 cpu=60579000 alloc=76726256 workers=0 hits=408 misses=2
+    ma1159_test.go:79: cold=false round=2 variant=false signed=32 cpu=66096000 alloc=77335904 workers=0 hits=409 misses=2
+    ma1159_test.go:79: cold=false round=2 variant=true signed=32 cpu=60075000 alloc=77231656 workers=0 hits=409 misses=2
+    ma1159_test.go:79: cold=false round=3 variant=true signed=32 cpu=62004000 alloc=77388312 workers=0 hits=408 misses=2
+    ma1159_test.go:79: cold=false round=3 variant=false signed=32 cpu=47867000 alloc=77407360 workers=0 hits=408 misses=2
+    ma1159_test.go:79: cold=false round=4 variant=false signed=32 cpu=59312000 alloc=77095632 workers=0 hits=407 misses=2
+    ma1159_test.go:79: cold=false round=4 variant=true signed=32 cpu=63999000 alloc=77095288 workers=0 hits=407 misses=2
+    ma1159_test.go:79: cold=false round=5 variant=true signed=32 cpu=63802000 alloc=76134664 workers=0 hits=403 misses=2
+    ma1159_test.go:79: cold=false round=5 variant=false signed=32 cpu=52156000 alloc=76192008 workers=0 hits=403 misses=2
+    ma1159_test.go:79: cold=true round=0 variant=false signed=32 cpu=132635000 alloc=132585968 workers=219 hits=0 misses=581
+    ma1159_test.go:79: cold=true round=0 variant=true signed=32 cpu=121287000 alloc=132191848 workers=219 hits=0 misses=413
+    ma1159_test.go:79: cold=true round=1 variant=true signed=32 cpu=113912000 alloc=131733232 workers=220 hits=0 misses=410
+    ma1159_test.go:79: cold=true round=1 variant=false signed=32 cpu=101208000 alloc=131624016 workers=220 hits=0 misses=571
+    ma1159_test.go:79: cold=true round=2 variant=false signed=32 cpu=98533000 alloc=132703864 workers=217 hits=0 misses=572
+    ma1159_test.go:79: cold=true round=2 variant=true signed=32 cpu=100581000 alloc=132357512 workers=217 hits=0 misses=411
+    ma1159_test.go:79: cold=true round=3 variant=true signed=32 cpu=98813000 alloc=131920048 workers=218 hits=0 misses=410
+    ma1159_test.go:79: cold=true round=3 variant=false signed=32 cpu=86535000 alloc=132419824 workers=218 hits=0 misses=565
+    ma1159_test.go:79: cold=true round=4 variant=false signed=32 cpu=85759000 alloc=131540600 workers=213 hits=0 misses=578
+    ma1159_test.go:79: cold=true round=4 variant=true signed=32 cpu=75056000 alloc=131566856 workers=214 hits=0 misses=409
+    ma1159_test.go:79: cold=true round=5 variant=true signed=32 cpu=84273000 alloc=130355304 workers=209 hits=0 misses=405
+    ma1159_test.go:79: cold=true round=5 variant=false signed=32 cpu=97069000 alloc=129894288 workers=209 hits=0 misses=553
+--- PASS: TestMA1159AuthoritySignedPrefetch (2.90s)
+PASS
+ok  	zeros3	2.920s

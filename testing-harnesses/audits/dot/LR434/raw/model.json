@@ -1,0 +1,211 @@
+{
+  "admit-led": {
+    "original": {
+      "hits": 0,
+      "misses": 256,
+      "admitted": 128,
+      "throttle": 4,
+      "events": [
+        {
+          "physicalEvent": 64,
+          "looks": 64,
+          "dh": 0,
+          "da": 32,
+          "throttle": 1
+        },
+        {
+          "physicalEvent": 128,
+          "looks": 128,
+          "dh": 0,
+          "da": 32,
+          "throttle": 2
+        },
+        {
+          "physicalEvent": 192,
+          "looks": 192,
+          "dh": 0,
+          "da": 32,
+          "throttle": 3
+        },
+        {
+          "physicalEvent": 256,
+          "looks": 256,
+          "dh": 0,
+          "da": 32,
+          "throttle": 4
+        }
+      ]
+    },
+    "corrected": {
+      "hits": 0,
+      "misses": 128,
+      "admitted": 128,
+      "throttle": 4,
+      "events": [
+        {
+          "physicalEvent": 64,
+          "looks": 32,
+          "dh": 0,
+          "da": 32,
+          "throttle": 1
+        },
+        {
+          "physicalEvent": 128,
+          "looks": 64,
+          "dh": 0,
+          "da": 32,
+          "throttle": 2
+        },
+        {
+          "physicalEvent": 192,
+          "looks": 96,
+          "dh": 0,
+          "da": 32,
+          "throttle": 3
+        },
+        {
+          "physicalEvent": 256,
+          "looks": 128,
+          "dh": 0,
+          "da": 32,
+          "throttle": 4
+        }
+      ]
+    }
+  },
+  "lookup-burst": {
+    "original": {
+      "hits": 1880,
+      "misses": 4432,
+      "admitted": 16,
+      "throttle": 1,
+      "events": [
+        {
+          "physicalEvent": 2064,
+          "looks": 4096,
+          "dh": 0,
+          "da": 16,
+          "throttle": 1
+        }
+      ]
+    },
+    "corrected": {
+      "hits": 1880,
+      "misses": 2216,
+      "admitted": 16,
+      "throttle": 0,
+      "events": [
+        {
+          "physicalEvent": 4112,
+          "looks": 4096,
+          "dh": 1880,
+          "da": 16,
+          "throttle": 0
+        }
+      ]
+    }
+  },
+  "lookup-burst-with-recovery": {
+    "original": {
+      "hits": 5200,
+      "misses": 4432,
+      "admitted": 16,
+      "throttle": 0,
+      "events": [
+        {
+          "physicalEvent": 2064,
+          "looks": 4096,
+          "dh": 0,
+          "da": 16,
+          "throttle": 1
+        },
+        {
+          "physicalEvent": 5992,
+          "looks": 8192,
+          "dh": 3760,
+          "da": 0,
+          "throttle": 0
+        }
+      ]
+    },
+    "corrected": {
+      "hits": 5200,
+      "misses": 2216,
+      "admitted": 16,
+      "throttle": 0,
+      "events": [
+        {
+          "physicalEvent": 4112,
+          "looks": 4096,
+          "dh": 1880,
+          "da": 16,
+          "throttle": 0
+        }
+      ]
+    }
+  },
+  "lookup-burst-one-in-three": {
+    "original": {
+      "hits": 780,
+      "misses": 4432,
+      "admitted": 16,
+      "throttle": 1,
+      "events": [
+        {
+          "physicalEvent": 3080,
+          "looks": 4096,
+          "dh": 0,
+          "da": 16,
+          "throttle": 1
+        }
+      ]
+    },
+    "corrected": {
+      "hits": 780,
+      "misses": 3316,
+      "admitted": 16,
+      "throttle": 0,
+      "events": [
+        {
+          "physicalEvent": 4112,
+          "looks": 4096,
+          "dh": 780,
+          "da": 16,
+          "throttle": 0
+        }
+      ]
+    }
+  },
+  "hot-control": {
+    "original": {
+      "hits": 4096,
+      "misses": 0,
+      "admitted": 0,
+      "throttle": 0,
+      "events": [
+        {
+          "physicalEvent": 4096,
+          "looks": 4096,
+          "dh": 4096,
+          "da": 0,
+          "throttle": 0
+        }
+      ]
+    },
+    "corrected": {
+      "hits": 4096,
+      "misses": 0,
+      "admitted": 0,
+      "throttle": 0,
+      "events": [
+        {
+          "physicalEvent": 4096,
+          "looks": 4096,
+          "dh": 4096,
+          "da": 0,
+          "throttle": 0
+        }
+      ]
+    }
+  }
+}
