@@ -1,0 +1,184 @@
+=== RUN   TestMA1166OwnerWithoutSecondLookup
+    ma1166_test.go:82: cap=2097152 round=0 variant=0 phase=0 lookups=892 hits=406 misses=486 admits=228 evictions=200 peak=1 throttles=0000000000001000
+    ma1166_test.go:82: cap=2097152 round=0 variant=0 phase=1 lookups=1612 hits=1126 misses=486 admits=228 evictions=200 peak=1 throttles=0000000000001000
+    ma1166_test.go:82: cap=2097152 round=0 variant=0 phase=2 lookups=2495 hits=1566 misses=929 admits=392 evictions=364 peak=1 throttles=0001000000101000
+    ma1166_test.go:82: cap=2097152 round=0 variant=0 phase=3 lookups=3215 hits=2286 misses=929 admits=392 evictions=364 peak=1 throttles=0001000000101000
+    ma1166_test.go:92: cap=2097152 round=0 variant=0 signed=768 cpu=324770000 alloc=478741728 admits=392 evictions=364 peak=1 throttles=0001000000101000
+    ma1166_test.go:82: cap=2097152 round=0 variant=1 phase=0 lookups=723 hits=407 misses=316 admits=222 evictions=194 peak=1 throttles=0000000000001000
+    ma1166_test.go:82: cap=2097152 round=0 variant=1 phase=1 lookups=1443 hits=1127 misses=316 admits=222 evictions=194 peak=1 throttles=0000000000001000
+    ma1166_test.go:82: cap=2097152 round=0 variant=1 phase=2 lookups=2170 hits=1568 misses=602 admits=386 evictions=358 peak=1 throttles=0001000000101000
+    ma1166_test.go:82: cap=2097152 round=0 variant=1 phase=3 lookups=2890 hits=2288 misses=602 admits=386 evictions=358 peak=1 throttles=0001000000101000
+    ma1166_test.go:92: cap=2097152 round=0 variant=1 signed=768 cpu=700021000 alloc=478270920 admits=386 evictions=358 peak=1 throttles=0001000000101000
+    ma1166_test.go:82: cap=2097152 round=0 variant=2 phase=0 lookups=723 hits=409 misses=314 admits=219 evictions=191 peak=1 throttles=0000000000001000
+    ma1166_test.go:82: cap=2097152 round=0 variant=2 phase=1 lookups=1443 hits=1129 misses=314 admits=219 evictions=191 peak=1 throttles=0000000000001000
+    ma1166_test.go:82: cap=2097152 round=0 variant=2 phase=2 lookups=2170 hits=1569 misses=601 admits=383 evictions=355 peak=1 throttles=0001000000101000
+    ma1166_test.go:82: cap=2097152 round=0 variant=2 phase=3 lookups=2890 hits=2289 misses=601 admits=383 evictions=355 peak=1 throttles=0001000000101000
+    ma1166_test.go:92: cap=2097152 round=0 variant=2 signed=768 cpu=317416000 alloc=478123432 admits=383 evictions=355 peak=1 throttles=0001000000101000
+    ma1166_test.go:82: cap=2097152 round=1 variant=1 phase=0 lookups=722 hits=408 misses=314 admits=217 evictions=190 peak=1 throttles=0000000000001000
+    ma1166_test.go:82: cap=2097152 round=1 variant=1 phase=1 lookups=1442 hits=1128 misses=314 admits=217 evictions=190 peak=1 throttles=0000000000001000
+    ma1166_test.go:82: cap=2097152 round=1 variant=1 phase=2 lookups=2166 hits=1554 misses=612 admits=391 evictions=363 peak=1 throttles=0001000000101000
+    ma1166_test.go:82: cap=2097152 round=1 variant=1 phase=3 lookups=2886 hits=2274 misses=612 admits=391 evictions=363 peak=1 throttles=0001000000101000
+    ma1166_test.go:92: cap=2097152 round=1 variant=1 signed=768 cpu=314428000 alloc=478100528 admits=391 evictions=363 peak=1 throttles=0001000000101000
+    ma1166_test.go:82: cap=2097152 round=1 variant=2 phase=0 lookups=722 hits=406 misses=316 admits=219 evictions=192 peak=1 throttles=0000000000001000
+    ma1166_test.go:82: cap=2097152 round=1 variant=2 phase=1 lookups=1442 hits=1126 misses=316 admits=219 evictions=192 peak=1 throttles=0000000000001000
+    ma1166_test.go:82: cap=2097152 round=1 variant=2 phase=2 lookups=2166 hits=1552 misses=614 admits=393 evictions=366 peak=1 throttles=0001000000101000
+    ma1166_test.go:82: cap=2097152 round=1 variant=2 phase=3 lookups=2886 hits=2272 misses=614 admits=393 evictions=366 peak=1 throttles=0001000000101000
+    ma1166_test.go:92: cap=2097152 round=1 variant=2 signed=768 cpu=338057000 alloc=478597712 admits=393 evictions=366 peak=1 throttles=0001000000101000
+    ma1166_test.go:82: cap=2097152 round=1 variant=0 phase=0 lookups=902 hits=408 misses=494 admits=216 evictions=189 peak=1 throttles=0000000000001000
+    ma1166_test.go:82: cap=2097152 round=1 variant=0 phase=1 lookups=1622 hits=1128 misses=494 admits=216 evictions=189 peak=1 throttles=0000000000001000
+    ma1166_test.go:82: cap=2097152 round=1 variant=0 phase=2 lookups=2502 hits=1554 misses=948 admits=390 evictions=362 peak=1 throttles=0001000000101000
+    ma1166_test.go:82: cap=2097152 round=1 variant=0 phase=3 lookups=3222 hits=2274 misses=948 admits=390 evictions=362 peak=1 throttles=0001000000101000
+    ma1166_test.go:92: cap=2097152 round=1 variant=0 signed=768 cpu=318345000 alloc=478184792 admits=390 evictions=362 peak=1 throttles=0001000000101000
+    ma1166_test.go:82: cap=2097152 round=2 variant=2 phase=0 lookups=727 hits=411 misses=316 admits=221 evictions=194 peak=1 throttles=0000000000001000
+    ma1166_test.go:82: cap=2097152 round=2 variant=2 phase=1 lookups=1447 hits=1131 misses=316 admits=221 evictions=194 peak=1 throttles=0000000000001000
+    ma1166_test.go:82: cap=2097152 round=2 variant=2 phase=2 lookups=2172 hits=1553 misses=619 admits=399 evictions=372 peak=1 throttles=0001000100111000
+    ma1166_test.go:82: cap=2097152 round=2 variant=2 phase=3 lookups=2892 hits=2273 misses=619 admits=399 evictions=372 peak=1 throttles=0001000100111000
+    ma1166_test.go:92: cap=2097152 round=2 variant=2 signed=768 cpu=303212000 alloc=475158200 admits=399 evictions=372 peak=1 throttles=0001000100111000
+    ma1166_test.go:82: cap=2097152 round=2 variant=0 phase=0 lookups=893 hits=411 misses=482 admits=219 evictions=192 peak=1 throttles=0000000000001000
+    ma1166_test.go:82: cap=2097152 round=2 variant=0 phase=1 lookups=1613 hits=1131 misses=482 admits=219 evictions=192 peak=1 throttles=0000000000001000
+    ma1166_test.go:82: cap=2097152 round=2 variant=0 phase=2 lookups=2501 hits=1553 misses=948 admits=397 evictions=369 peak=1 throttles=0001000100101000
+    ma1166_test.go:82: cap=2097152 round=2 variant=0 phase=3 lookups=3221 hits=2273 misses=948 admits=397 evictions=369 peak=1 throttles=0001000100101000
+    ma1166_test.go:92: cap=2097152 round=2 variant=0 signed=768 cpu=327340000 alloc=474832376 admits=397 evictions=369 peak=1 throttles=0001000100101000
+    ma1166_test.go:82: cap=2097152 round=2 variant=1 phase=0 lookups=727 hits=411 misses=316 admits=220 evictions=193 peak=1 throttles=0000000000001000
+    ma1166_test.go:82: cap=2097152 round=2 variant=1 phase=1 lookups=1447 hits=1131 misses=316 admits=220 evictions=193 peak=1 throttles=0000000000001000
+    ma1166_test.go:82: cap=2097152 round=2 variant=1 phase=2 lookups=2171 hits=1554 misses=617 admits=397 evictions=369 peak=1 throttles=0001000100101000
+    ma1166_test.go:82: cap=2097152 round=2 variant=1 phase=3 lookups=2891 hits=2274 misses=617 admits=397 evictions=369 peak=1 throttles=0001000100101000
+    ma1166_test.go:92: cap=2097152 round=2 variant=1 signed=768 cpu=878504000 alloc=475123736 admits=397 evictions=369 peak=1 throttles=0001000100101000
+    ma1166_test.go:82: cap=2097152 round=3 variant=0 phase=0 lookups=885 hits=409 misses=476 admits=215 evictions=187 peak=1 throttles=0000000000001000
+    ma1166_test.go:82: cap=2097152 round=3 variant=0 phase=1 lookups=1637 hits=1161 misses=476 admits=215 evictions=187 peak=1 throttles=0000000000001000
+    ma1166_test.go:82: cap=2097152 round=3 variant=0 phase=2 lookups=2523 hits=1597 misses=926 admits=381 evictions=353 peak=1 throttles=0001000100101000
+    ma1166_test.go:82: cap=2097152 round=3 variant=0 phase=3 lookups=3275 hits=2349 misses=926 admits=381 evictions=353 peak=1 throttles=0001000100101000
+    ma1166_test.go:92: cap=2097152 round=3 variant=0 signed=768 cpu=370209000 alloc=472094592 admits=381 evictions=353 peak=1 throttles=0001000100101000
+    ma1166_test.go:82: cap=2097152 round=3 variant=2 phase=0 lookups=722 hits=407 misses=315 admits=219 evictions=191 peak=1 throttles=0000000000001000
+    ma1166_test.go:82: cap=2097152 round=3 variant=2 phase=1 lookups=1474 hits=1159 misses=315 admits=219 evictions=191 peak=1 throttles=0000000000001000
+    ma1166_test.go:82: cap=2097152 round=3 variant=2 phase=2 lookups=2199 hits=1597 misses=602 admits=384 evictions=356 peak=1 throttles=0001000100101000
+    ma1166_test.go:82: cap=2097152 round=3 variant=2 phase=3 lookups=2951 hits=2349 misses=602 admits=384 evictions=356 peak=1 throttles=0001000100101000
+    ma1166_test.go:92: cap=2097152 round=3 variant=2 signed=768 cpu=367491000 alloc=471621320 admits=384 evictions=356 peak=1 throttles=0001000100101000
+    ma1166_test.go:82: cap=2097152 round=3 variant=1 phase=0 lookups=722 hits=407 misses=315 admits=218 evictions=190 peak=1 throttles=0000000000001000
+    ma1166_test.go:82: cap=2097152 round=3 variant=1 phase=1 lookups=1474 hits=1159 misses=315 admits=218 evictions=190 peak=1 throttles=0000000000001000
+    ma1166_test.go:82: cap=2097152 round=3 variant=1 phase=2 lookups=2199 hits=1597 misses=602 admits=383 evictions=355 peak=1 throttles=0001000100101000
+    ma1166_test.go:82: cap=2097152 round=3 variant=1 phase=3 lookups=2951 hits=2349 misses=602 admits=383 evictions=355 peak=1 throttles=0001000100101000
+    ma1166_test.go:92: cap=2097152 round=3 variant=1 signed=768 cpu=300592000 alloc=471627496 admits=383 evictions=355 peak=1 throttles=0001000100101000
+    ma1166_test.go:82: cap=2097152 round=4 variant=2 phase=0 lookups=726 hits=410 misses=316 admits=219 evictions=191 peak=1 throttles=0000000000001000
+    ma1166_test.go:82: cap=2097152 round=4 variant=2 phase=1 lookups=1478 hits=1162 misses=316 admits=219 evictions=191 peak=1 throttles=0000000000001000
+    ma1166_test.go:82: cap=2097152 round=4 variant=2 phase=2 lookups=2210 hits=1593 misses=617 admits=395 evictions=368 peak=1 throttles=0001000100101100
+    ma1166_test.go:82: cap=2097152 round=4 variant=2 phase=3 lookups=2962 hits=2345 misses=617 admits=395 evictions=368 peak=1 throttles=0001000100101100
+    ma1166_test.go:92: cap=2097152 round=4 variant=2 signed=768 cpu=319728000 alloc=473065320 admits=395 evictions=368 peak=1 throttles=0001000100101100
+    ma1166_test.go:82: cap=2097152 round=4 variant=1 phase=0 lookups=726 hits=410 misses=316 admits=217 evictions=189 peak=1 throttles=0000000000001000
+    ma1166_test.go:82: cap=2097152 round=4 variant=1 phase=1 lookups=1478 hits=1162 misses=316 admits=217 evictions=189 peak=1 throttles=0000000000001000
+    ma1166_test.go:82: cap=2097152 round=4 variant=1 phase=2 lookups=2210 hits=1593 misses=617 admits=393 evictions=366 peak=1 throttles=0001000100101100
+    ma1166_test.go:82: cap=2097152 round=4 variant=1 phase=3 lookups=2962 hits=2345 misses=617 admits=393 evictions=366 peak=1 throttles=0001000100101100
+    ma1166_test.go:92: cap=2097152 round=4 variant=1 signed=768 cpu=299043000 alloc=473040712 admits=393 evictions=366 peak=1 throttles=0001000100101100
+    ma1166_test.go:82: cap=2097152 round=4 variant=0 phase=0 lookups=904 hits=408 misses=496 admits=221 evictions=193 peak=1 throttles=0000000000001000
+    ma1166_test.go:82: cap=2097152 round=4 variant=0 phase=1 lookups=1656 hits=1160 misses=496 admits=221 evictions=193 peak=1 throttles=0000000000001000
+    ma1166_test.go:82: cap=2097152 round=4 variant=0 phase=2 lookups=2542 hits=1590 misses=952 admits=396 evictions=368 peak=1 throttles=0001000100101100
+    ma1166_test.go:82: cap=2097152 round=4 variant=0 phase=3 lookups=3294 hits=2342 misses=952 admits=396 evictions=368 peak=1 throttles=0001000100101100
+    ma1166_test.go:92: cap=2097152 round=4 variant=0 signed=768 cpu=283427000 alloc=472965288 admits=396 evictions=368 peak=1 throttles=0001000100101100
+    ma1166_test.go:82: cap=2097152 round=5 variant=1 phase=0 lookups=723 hits=406 misses=317 admits=220 evictions=194 peak=1 throttles=0000000000001000
+    ma1166_test.go:82: cap=2097152 round=5 variant=1 phase=1 lookups=1475 hits=1158 misses=317 admits=220 evictions=194 peak=1 throttles=0000000000001000
+    ma1166_test.go:82: cap=2097152 round=5 variant=1 phase=2 lookups=2204 hits=1589 misses=615 admits=395 evictions=368 peak=1 throttles=0001000100101100
+    ma1166_test.go:82: cap=2097152 round=5 variant=1 phase=3 lookups=2956 hits=2341 misses=615 admits=395 evictions=368 peak=1 throttles=0001000100101100
+    ma1166_test.go:92: cap=2097152 round=5 variant=1 signed=768 cpu=735491000 alloc=464510320 admits=395 evictions=368 peak=1 throttles=0001000100101100
+    ma1166_test.go:82: cap=2097152 round=5 variant=0 phase=0 lookups=893 hits=404 misses=489 admits=222 evictions=196 peak=1 throttles=0000000000001000
+    ma1166_test.go:82: cap=2097152 round=5 variant=0 phase=1 lookups=1645 hits=1156 misses=489 admits=222 evictions=196 peak=1 throttles=0000000000001000
+    ma1166_test.go:82: cap=2097152 round=5 variant=0 phase=2 lookups=2523 hits=1590 misses=933 admits=395 evictions=368 peak=1 throttles=0001000100101100
+    ma1166_test.go:82: cap=2097152 round=5 variant=0 phase=3 lookups=3275 hits=2342 misses=933 admits=395 evictions=368 peak=1 throttles=0001000100101100
+    ma1166_test.go:92: cap=2097152 round=5 variant=0 signed=768 cpu=332917000 alloc=463839376 admits=395 evictions=368 peak=1 throttles=0001000100101100
+    ma1166_test.go:82: cap=2097152 round=5 variant=2 phase=0 lookups=723 hits=406 misses=317 admits=220 evictions=194 peak=1 throttles=0000000000001000
+    ma1166_test.go:82: cap=2097152 round=5 variant=2 phase=1 lookups=1475 hits=1158 misses=317 admits=220 evictions=194 peak=1 throttles=0000000000001000
+    ma1166_test.go:82: cap=2097152 round=5 variant=2 phase=2 lookups=2204 hits=1591 misses=613 admits=394 evictions=367 peak=1 throttles=0001000100101100
+    ma1166_test.go:82: cap=2097152 round=5 variant=2 phase=3 lookups=2956 hits=2343 misses=613 admits=394 evictions=367 peak=1 throttles=0001000100101100
+    ma1166_test.go:92: cap=2097152 round=5 variant=2 signed=768 cpu=286515000 alloc=464224112 admits=394 evictions=367 peak=1 throttles=0001000100101100
+    ma1166_test.go:82: cap=4194304 round=0 variant=0 phase=0 lookups=786 hits=588 misses=198 admits=124 evictions=78 peak=1 throttles=0001000000000000
+    ma1166_test.go:82: cap=4194304 round=0 variant=0 phase=1 lookups=1506 hits=1308 misses=198 admits=124 evictions=78 peak=1 throttles=0001000000000000
+    ma1166_test.go:82: cap=4194304 round=0 variant=0 phase=2 lookups=2278 hits=1949 misses=329 admits=191 evictions=145 peak=1 throttles=0101000000000000
+    ma1166_test.go:82: cap=4194304 round=0 variant=0 phase=3 lookups=2998 hits=2669 misses=329 admits=191 evictions=145 peak=1 throttles=0101000000000000
+    ma1166_test.go:92: cap=4194304 round=0 variant=0 signed=768 cpu=279648000 alloc=404299976 admits=191 evictions=145 peak=1 throttles=0101000000000000
+    ma1166_test.go:82: cap=4194304 round=0 variant=1 phase=0 lookups=723 hits=588 misses=135 admits=124 evictions=78 peak=1 throttles=0001000000000000
+    ma1166_test.go:82: cap=4194304 round=0 variant=1 phase=1 lookups=1443 hits=1308 misses=135 admits=124 evictions=78 peak=1 throttles=0001000000000000
+    ma1166_test.go:82: cap=4194304 round=0 variant=1 phase=2 lookups=2170 hits=1946 misses=224 admits=193 evictions=148 peak=1 throttles=0101000000000000
+    ma1166_test.go:82: cap=4194304 round=0 variant=1 phase=3 lookups=2890 hits=2666 misses=224 admits=193 evictions=148 peak=1 throttles=0101000000000000
+    ma1166_test.go:92: cap=4194304 round=0 variant=1 signed=768 cpu=294213000 alloc=404284112 admits=193 evictions=148 peak=1 throttles=0101000000000000
+    ma1166_test.go:82: cap=4194304 round=0 variant=2 phase=0 lookups=723 hits=589 misses=134 admits=123 evictions=77 peak=0 throttles=0000000000000000
+    ma1166_test.go:82: cap=4194304 round=0 variant=2 phase=1 lookups=1443 hits=1309 misses=134 admits=123 evictions=77 peak=0 throttles=0000000000000000
+    ma1166_test.go:82: cap=4194304 round=0 variant=2 phase=2 lookups=2170 hits=1949 misses=221 admits=191 evictions=145 peak=1 throttles=0101000000000000
+    ma1166_test.go:82: cap=4194304 round=0 variant=2 phase=3 lookups=2890 hits=2669 misses=221 admits=191 evictions=145 peak=1 throttles=0101000000000000
+    ma1166_test.go:92: cap=4194304 round=0 variant=2 signed=768 cpu=296854000 alloc=404474096 admits=191 evictions=145 peak=1 throttles=0101000000000000
+    ma1166_test.go:82: cap=4194304 round=1 variant=1 phase=0 lookups=722 hits=588 misses=134 admits=122 evictions=77 peak=0 throttles=0000000000000000
+    ma1166_test.go:82: cap=4194304 round=1 variant=1 phase=1 lookups=1442 hits=1308 misses=134 admits=122 evictions=77 peak=0 throttles=0000000000000000
+    ma1166_test.go:82: cap=4194304 round=1 variant=1 phase=2 lookups=2166 hits=1944 misses=222 admits=192 evictions=147 peak=1 throttles=0101000100000000
+    ma1166_test.go:82: cap=4194304 round=1 variant=1 phase=3 lookups=2886 hits=2664 misses=222 admits=192 evictions=147 peak=1 throttles=0101000100000000
+    ma1166_test.go:92: cap=4194304 round=1 variant=1 signed=768 cpu=275271000 alloc=401280744 admits=192 evictions=147 peak=1 throttles=0101000100000000
+    ma1166_test.go:82: cap=4194304 round=1 variant=2 phase=0 lookups=722 hits=587 misses=135 admits=122 evictions=77 peak=0 throttles=0000000000000000
+    ma1166_test.go:82: cap=4194304 round=1 variant=2 phase=1 lookups=1442 hits=1307 misses=135 admits=122 evictions=77 peak=0 throttles=0000000000000000
+    ma1166_test.go:82: cap=4194304 round=1 variant=2 phase=2 lookups=2166 hits=1943 misses=223 admits=192 evictions=147 peak=1 throttles=0101000100000000
+    ma1166_test.go:82: cap=4194304 round=1 variant=2 phase=3 lookups=2886 hits=2663 misses=223 admits=192 evictions=147 peak=1 throttles=0101000100000000
+    ma1166_test.go:92: cap=4194304 round=1 variant=2 signed=768 cpu=287731000 alloc=401719872 admits=192 evictions=147 peak=1 throttles=0101000100000000
+    ma1166_test.go:82: cap=4194304 round=1 variant=0 phase=0 lookups=788 hits=587 misses=201 admits=123 evictions=78 peak=0 throttles=0000000000000000
+    ma1166_test.go:82: cap=4194304 round=1 variant=0 phase=1 lookups=1508 hits=1307 misses=201 admits=123 evictions=78 peak=0 throttles=0000000000000000
+    ma1166_test.go:82: cap=4194304 round=1 variant=0 phase=2 lookups=2279 hits=1942 misses=337 admits=193 evictions=148 peak=1 throttles=0101000100000000
+    ma1166_test.go:82: cap=4194304 round=1 variant=0 phase=3 lookups=2999 hits=2662 misses=337 admits=193 evictions=148 peak=1 throttles=0101000100000000
+    ma1166_test.go:92: cap=4194304 round=1 variant=0 signed=768 cpu=572423000 alloc=401942640 admits=193 evictions=148 peak=1 throttles=0101000100000000
+    ma1166_test.go:82: cap=4194304 round=2 variant=2 phase=0 lookups=727 hits=589 misses=138 admits=125 evictions=80 peak=1 throttles=0001000000000000
+    ma1166_test.go:82: cap=4194304 round=2 variant=2 phase=1 lookups=1447 hits=1309 misses=138 admits=125 evictions=80 peak=1 throttles=0001000000000000
+    ma1166_test.go:82: cap=4194304 round=2 variant=2 phase=2 lookups=2171 hits=1942 misses=229 admits=195 evictions=150 peak=1 throttles=0101000100000000
+    ma1166_test.go:82: cap=4194304 round=2 variant=2 phase=3 lookups=2891 hits=2662 misses=229 admits=195 evictions=150 peak=1 throttles=0101000100000000
+    ma1166_test.go:92: cap=4194304 round=2 variant=2 signed=768 cpu=477791000 alloc=398714520 admits=195 evictions=150 peak=1 throttles=0101000100000000
+    ma1166_test.go:82: cap=4194304 round=2 variant=0 phase=0 lookups=793 hits=588 misses=205 admits=125 evictions=80 peak=1 throttles=0001000000000000
+    ma1166_test.go:82: cap=4194304 round=2 variant=0 phase=1 lookups=1513 hits=1308 misses=205 admits=125 evictions=80 peak=1 throttles=0001000000000000
+    ma1166_test.go:82: cap=4194304 round=2 variant=0 phase=2 lookups=2279 hits=1942 misses=337 admits=195 evictions=150 peak=1 throttles=0101000100000000
+    ma1166_test.go:82: cap=4194304 round=2 variant=0 phase=3 lookups=2999 hits=2662 misses=337 admits=195 evictions=150 peak=1 throttles=0101000100000000
+    ma1166_test.go:92: cap=4194304 round=2 variant=0 signed=768 cpu=345086000 alloc=398760440 admits=195 evictions=150 peak=1 throttles=0101000100000000
+    ma1166_test.go:82: cap=4194304 round=2 variant=1 phase=0 lookups=727 hits=591 misses=136 admits=122 evictions=77 peak=0 throttles=0000000000000000
+    ma1166_test.go:82: cap=4194304 round=2 variant=1 phase=1 lookups=1447 hits=1311 misses=136 admits=122 evictions=77 peak=0 throttles=0000000000000000
+    ma1166_test.go:82: cap=4194304 round=2 variant=1 phase=2 lookups=2171 hits=1939 misses=232 admits=196 evictions=151 peak=1 throttles=0101000100000000
+    ma1166_test.go:82: cap=4194304 round=2 variant=1 phase=3 lookups=2891 hits=2659 misses=232 admits=196 evictions=151 peak=1 throttles=0101000100000000
+    ma1166_test.go:92: cap=4194304 round=2 variant=1 signed=768 cpu=310099000 alloc=398981264 admits=196 evictions=151 peak=1 throttles=0101000100000000
+    ma1166_test.go:82: cap=4194304 round=3 variant=0 phase=0 lookups=776 hits=581 misses=195 admits=125 evictions=81 peak=1 throttles=0001000000000000
+    ma1166_test.go:82: cap=4194304 round=3 variant=0 phase=1 lookups=1528 hits=1333 misses=195 admits=125 evictions=81 peak=1 throttles=0001000000000000
+    ma1166_test.go:82: cap=4194304 round=3 variant=0 phase=2 lookups=2299 hits=1958 misses=341 admits=202 evictions=156 peak=1 throttles=0101000100000000
+    ma1166_test.go:82: cap=4194304 round=3 variant=0 phase=3 lookups=3051 hits=2710 misses=341 admits=202 evictions=156 peak=1 throttles=0101000100000000
+    ma1166_test.go:92: cap=4194304 round=3 variant=0 signed=768 cpu=315754000 alloc=400348200 admits=202 evictions=156 peak=1 throttles=0101000100000000
+    ma1166_test.go:82: cap=4194304 round=3 variant=2 phase=0 lookups=722 hits=584 misses=138 admits=123 evictions=78 peak=0 throttles=0000000000000000
+    ma1166_test.go:82: cap=4194304 round=3 variant=2 phase=1 lookups=1474 hits=1336 misses=138 admits=123 evictions=78 peak=0 throttles=0000000000000000
+    ma1166_test.go:82: cap=4194304 round=3 variant=2 phase=2 lookups=2199 hits=1961 misses=238 admits=200 evictions=154 peak=1 throttles=0101000100000000
+    ma1166_test.go:82: cap=4194304 round=3 variant=2 phase=3 lookups=2951 hits=2713 misses=238 admits=200 evictions=154 peak=1 throttles=0101000100000000
+    ma1166_test.go:92: cap=4194304 round=3 variant=2 signed=768 cpu=225106000 alloc=399795096 admits=200 evictions=154 peak=1 throttles=0101000100000000
+    ma1166_test.go:82: cap=4194304 round=3 variant=1 phase=0 lookups=722 hits=580 misses=142 admits=125 evictions=81 peak=1 throttles=0001000000000000
+    ma1166_test.go:82: cap=4194304 round=3 variant=1 phase=1 lookups=1474 hits=1332 misses=142 admits=125 evictions=81 peak=1 throttles=0001000000000000
+    ma1166_test.go:82: cap=4194304 round=3 variant=1 phase=2 lookups=2199 hits=1957 misses=242 admits=202 evictions=156 peak=1 throttles=0101000100000000
+    ma1166_test.go:82: cap=4194304 round=3 variant=1 phase=3 lookups=2951 hits=2709 misses=242 admits=202 evictions=156 peak=1 throttles=0101000100000000
+    ma1166_test.go:92: cap=4194304 round=3 variant=1 signed=768 cpu=282974000 alloc=400551128 admits=202 evictions=156 peak=1 throttles=0101000100000000
+    ma1166_test.go:82: cap=4194304 round=4 variant=2 phase=0 lookups=726 hits=588 misses=138 admits=121 evictions=75 peak=0 throttles=0000000000000000
+    ma1166_test.go:82: cap=4194304 round=4 variant=2 phase=1 lookups=1478 hits=1340 misses=138 admits=121 evictions=75 peak=0 throttles=0000000000000000
+    ma1166_test.go:82: cap=4194304 round=4 variant=2 phase=2 lookups=2210 hits=1977 misses=233 admits=197 evictions=150 peak=1 throttles=0101000100000000
+    ma1166_test.go:82: cap=4194304 round=4 variant=2 phase=3 lookups=2962 hits=2729 misses=233 admits=197 evictions=150 peak=1 throttles=0101000100000000
+    ma1166_test.go:92: cap=4194304 round=4 variant=2 signed=768 cpu=266569000 alloc=396869464 admits=197 evictions=150 peak=1 throttles=0101000100000000
+    ma1166_test.go:82: cap=4194304 round=4 variant=1 phase=0 lookups=726 hits=584 misses=142 admits=123 evictions=78 peak=1 throttles=0001000000000000
+    ma1166_test.go:82: cap=4194304 round=4 variant=1 phase=1 lookups=1478 hits=1336 misses=142 admits=123 evictions=78 peak=1 throttles=0001000000000000
+    ma1166_test.go:82: cap=4194304 round=4 variant=1 phase=2 lookups=2210 hits=1977 misses=233 admits=196 evictions=149 peak=1 throttles=0101000100000000
+    ma1166_test.go:82: cap=4194304 round=4 variant=1 phase=3 lookups=2962 hits=2729 misses=233 admits=196 evictions=149 peak=1 throttles=0101000100000000
+    ma1166_test.go:92: cap=4194304 round=4 variant=1 signed=768 cpu=268632000 alloc=396346000 admits=196 evictions=149 peak=1 throttles=0101000100000000
+    ma1166_test.go:82: cap=4194304 round=4 variant=0 phase=0 lookups=789 hits=585 misses=204 admits=123 evictions=78 peak=1 throttles=0001000000000000
+    ma1166_test.go:82: cap=4194304 round=4 variant=0 phase=1 lookups=1541 hits=1337 misses=204 admits=123 evictions=78 peak=1 throttles=0001000000000000
+    ma1166_test.go:82: cap=4194304 round=4 variant=0 phase=2 lookups=2321 hits=1976 misses=345 admits=198 evictions=152 peak=1 throttles=0101000100000000
+    ma1166_test.go:82: cap=4194304 round=4 variant=0 phase=3 lookups=3073 hits=2728 misses=345 admits=198 evictions=152 peak=1 throttles=0101000100000000
+    ma1166_test.go:92: cap=4194304 round=4 variant=0 signed=768 cpu=620303000 alloc=396744584 admits=198 evictions=152 peak=1 throttles=0101000100000000
+    ma1166_test.go:82: cap=4194304 round=5 variant=1 phase=0 lookups=723 hits=586 misses=137 admits=122 evictions=77 peak=0 throttles=0000000000000000
+    ma1166_test.go:82: cap=4194304 round=5 variant=1 phase=1 lookups=1475 hits=1338 misses=137 admits=122 evictions=77 peak=0 throttles=0000000000000000
+    ma1166_test.go:82: cap=4194304 round=5 variant=1 phase=2 lookups=2204 hits=1969 misses=235 admits=198 evictions=153 peak=1 throttles=0101000100000000
+    ma1166_test.go:82: cap=4194304 round=5 variant=1 phase=3 lookups=2956 hits=2721 misses=235 admits=198 evictions=153 peak=1 throttles=0101000100000000
+    ma1166_test.go:92: cap=4194304 round=5 variant=1 signed=768 cpu=295235000 alloc=390611152 admits=198 evictions=153 peak=1 throttles=0101000100000000
+    ma1166_test.go:82: cap=4194304 round=5 variant=0 phase=0 lookups=791 hits=588 misses=203 admits=119 evictions=74 peak=0 throttles=0000000000000000
+    ma1166_test.go:82: cap=4194304 round=5 variant=0 phase=1 lookups=1543 hits=1340 misses=203 admits=119 evictions=74 peak=0 throttles=0000000000000000
+    ma1166_test.go:82: cap=4194304 round=5 variant=0 phase=2 lookups=2325 hits=1970 misses=355 admits=197 evictions=152 peak=1 throttles=0101000100000000
+    ma1166_test.go:82: cap=4194304 round=5 variant=0 phase=3 lookups=3077 hits=2722 misses=355 admits=197 evictions=152 peak=1 throttles=0101000100000000
+    ma1166_test.go:92: cap=4194304 round=5 variant=0 signed=768 cpu=271711000 alloc=390379352 admits=197 evictions=152 peak=1 throttles=0101000100000000
+    ma1166_test.go:82: cap=4194304 round=5 variant=2 phase=0 lookups=723 hits=587 misses=136 admits=120 evictions=74 peak=0 throttles=0000000000000000
+    ma1166_test.go:82: cap=4194304 round=5 variant=2 phase=1 lookups=1475 hits=1339 misses=136 admits=120 evictions=74 peak=0 throttles=0000000000000000
+    ma1166_test.go:82: cap=4194304 round=5 variant=2 phase=2 lookups=2204 hits=1976 misses=228 admits=194 evictions=149 peak=1 throttles=0101000100000000
+    ma1166_test.go:82: cap=4194304 round=5 variant=2 phase=3 lookups=2956 hits=2728 misses=228 admits=194 evictions=149 peak=1 throttles=0101000100000000
+    ma1166_test.go:92: cap=4194304 round=5 variant=2 signed=768 cpu=295584000 alloc=389518952 admits=194 evictions=149 peak=1 throttles=0101000100000000
+--- PASS: TestMA1166OwnerWithoutSecondLookup (11.07s)
+PASS
+ok  	zeros3	11.082s

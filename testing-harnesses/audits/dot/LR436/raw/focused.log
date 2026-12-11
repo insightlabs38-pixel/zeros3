@@ -1,0 +1,76 @@
+=== RUN   TestLR436RepackProbeLayout
+=== RUN   TestLR436RepackProbeLayout/0/front/default
+    lr436_test.go:140: frac=0 order=front policy=default pack_before=1 pack_after=2 bytes_before=8396848 bytes_after=8401561 allocated_before=8400896 allocated_after=8409088 rewrite=0 skipped=0 probe=0 written=0 reclaimed=0 elapsed=8280705 signed_ranges=4 signed_whole=1
+=== RUN   TestLR436RepackProbeLayout/0/front/all
+    lr436_test.go:140: frac=0 order=front policy=all pack_before=1 pack_after=1 bytes_before=8396848 bytes_after=8401481 allocated_before=8400896 allocated_after=8404992 rewrite=2 skipped=0 probe=0 written=8401481 reclaimed=80 elapsed=58562303 signed_ranges=4 signed_whole=1
+=== RUN   TestLR436RepackProbeLayout/0/front/screen
+    lr436_test.go:140: frac=0 order=front policy=screen pack_before=1 pack_after=2 bytes_before=8396848 bytes_after=8401561 allocated_before=8400896 allocated_after=8409088 rewrite=0 skipped=2 probe=1603540 written=0 reclaimed=0 elapsed=5912468 signed_ranges=4 signed_whole=1
+=== RUN   TestLR436RepackProbeLayout/30/front/default
+    lr436_test.go:140: frac=30 order=front policy=default pack_before=1 pack_after=2 bytes_before=8395148 bytes_after=8398961 allocated_before=8396800 allocated_after=8400896 rewrite=0 skipped=0 probe=0 written=0 reclaimed=0 elapsed=1426935 signed_ranges=4 signed_whole=1
+=== RUN   TestLR436RepackProbeLayout/30/front/all
+    lr436_test.go:140: frac=30 order=front policy=all pack_before=1 pack_after=1 bytes_before=8395148 bytes_after=6105621 allocated_before=8396800 allocated_after=6107136 rewrite=2 skipped=0 probe=0 written=6105621 reclaimed=2293340 elapsed=47571146 signed_ranges=4 signed_whole=1
+=== RUN   TestLR436RepackProbeLayout/30/front/screen
+    lr436_test.go:140: frac=30 order=front policy=screen pack_before=1 pack_after=2 bytes_before=8395148 bytes_after=6105701 allocated_before=8396800 allocated_after=6107136 rewrite=1 skipped=1 probe=1640461 written=6101888 reclaimed=2293260 elapsed=52081502 signed_ranges=4 signed_whole=1
+=== RUN   TestLR436RepackProbeLayout/30/back/default
+    lr436_test.go:140: frac=30 order=back policy=default pack_before=1 pack_after=2 bytes_before=8395148 bytes_after=8398961 allocated_before=8396800 allocated_after=8400896 rewrite=0 skipped=0 probe=0 written=0 reclaimed=0 elapsed=1585494 signed_ranges=4 signed_whole=1
+=== RUN   TestLR436RepackProbeLayout/30/back/all
+    lr436_test.go:140: frac=30 order=back policy=all pack_before=1 pack_after=1 bytes_before=8395148 bytes_after=6106721 allocated_before=8396800 allocated_after=6107136 rewrite=2 skipped=0 probe=0 written=6106721 reclaimed=2292240 elapsed=67885682 signed_ranges=4 signed_whole=1
+=== RUN   TestLR436RepackProbeLayout/30/back/screen
+    lr436_test.go:140: frac=30 order=back policy=screen pack_before=1 pack_after=2 bytes_before=8395148 bytes_after=8398961 allocated_before=8396800 allocated_after=8400896 rewrite=0 skipped=2 probe=1602640 written=0 reclaimed=0 elapsed=3639335 signed_ranges=4 signed_whole=1
+=== RUN   TestLR436RepackProbeLayout/30/stripe/default
+    lr436_test.go:140: frac=30 order=stripe policy=default pack_before=1 pack_after=2 bytes_before=8395216 bytes_after=8399065 allocated_before=8396800 allocated_after=8400896 rewrite=0 skipped=0 probe=0 written=0 reclaimed=0 elapsed=2067963 signed_ranges=4 signed_whole=1
+=== RUN   TestLR436RepackProbeLayout/30/stripe/all
+    lr436_test.go:140: frac=30 order=stripe policy=all pack_before=1 pack_after=1 bytes_before=8395216 bytes_after=6239790 allocated_before=8396800 allocated_after=6242304 rewrite=2 skipped=0 probe=0 written=6239790 reclaimed=2159275 elapsed=81233618 signed_ranges=4 signed_whole=1
+=== RUN   TestLR436RepackProbeLayout/30/stripe/screen
+    lr436_test.go:140: frac=30 order=stripe policy=screen pack_before=1 pack_after=2 bytes_before=8395216 bytes_after=8399065 allocated_before=8396800 allocated_after=8400896 rewrite=0 skipped=2 probe=1656166 written=0 reclaimed=0 elapsed=19699928 signed_ranges=4 signed_whole=1
+=== RUN   TestLR436RepackProbeLayout/60/front/default
+    lr436_test.go:140: frac=60 order=front policy=default pack_before=1 pack_after=2 bytes_before=8393244 bytes_after=8396049 allocated_before=8396800 allocated_after=8400896 rewrite=0 skipped=0 probe=0 written=0 reclaimed=0 elapsed=1919239 signed_ranges=4 signed_whole=1
+=== RUN   TestLR436RepackProbeLayout/60/front/all
+    lr436_test.go:140: frac=60 order=front policy=all pack_before=1 pack_after=1 bytes_before=8393244 bytes_after=3807861 allocated_before=8396800 allocated_after=3809280 rewrite=2 skipped=0 probe=0 written=3807861 reclaimed=4588187 elapsed=76017121 signed_ranges=4 signed_whole=1
+=== RUN   TestLR436RepackProbeLayout/60/front/screen
+    lr436_test.go:140: frac=60 order=front policy=screen pack_before=1 pack_after=2 bytes_before=8393244 bytes_after=3807942 allocated_before=8396800 allocated_after=3809280 rewrite=1 skipped=1 probe=1639453 written=3805137 reclaimed=4588107 elapsed=65934340 signed_ranges=4 signed_whole=1
+=== RUN   TestLR436RepackProbeLayout/60/back/default
+    lr436_test.go:140: frac=60 order=back policy=default pack_before=1 pack_after=2 bytes_before=8393176 bytes_after=8395945 allocated_before=8396800 allocated_after=8400896 rewrite=0 skipped=0 probe=0 written=0 reclaimed=0 elapsed=1599284 signed_ranges=4 signed_whole=1
+=== RUN   TestLR436RepackProbeLayout/60/back/all
+    lr436_test.go:140: frac=60 order=back policy=all pack_before=1 pack_after=1 bytes_before=8393176 bytes_after=3812603 allocated_before=8396800 allocated_after=3813376 rewrite=2 skipped=0 probe=0 written=3812603 reclaimed=4583342 elapsed=67865455 signed_ranges=4 signed_whole=1
+=== RUN   TestLR436RepackProbeLayout/60/back/screen
+    lr436_test.go:140: frac=60 order=back policy=screen pack_before=1 pack_after=2 bytes_before=8393176 bytes_after=8395945 allocated_before=8396800 allocated_after=8400896 rewrite=0 skipped=2 probe=1601596 written=0 reclaimed=0 elapsed=4370126 signed_ranges=4 signed_whole=1
+=== RUN   TestLR436RepackProbeLayout/60/stripe/default
+    lr436_test.go:140: frac=60 order=stripe policy=default pack_before=1 pack_after=2 bytes_before=8392700 bytes_after=8395217 allocated_before=8392704 allocated_after=8396800 rewrite=0 skipped=0 probe=0 written=0 reclaimed=0 elapsed=2269306 signed_ranges=4 signed_whole=1
+=== RUN   TestLR436RepackProbeLayout/60/stripe/all
+    lr436_test.go:140: frac=60 order=stripe policy=all pack_before=1 pack_after=1 bytes_before=8392700 bytes_after=3938961 allocated_before=8392704 allocated_after=3940352 rewrite=2 skipped=0 probe=0 written=3938961 reclaimed=4456256 elapsed=70376136 signed_ranges=4 signed_whole=1
+=== RUN   TestLR436RepackProbeLayout/60/stripe/screen
+    lr436_test.go:140: frac=60 order=stripe policy=screen pack_before=1 pack_after=2 bytes_before=8392700 bytes_after=3939041 allocated_before=8392704 allocated_after=3944448 rewrite=1 skipped=1 probe=1790975 written=3936524 reclaimed=4456176 elapsed=80403807 signed_ranges=4 signed_whole=1
+=== RUN   TestLR436RepackProbeLayout/100/front/default
+    lr436_test.go:140: frac=100 order=front policy=default pack_before=1 pack_after=2 bytes_before=8391204 bytes_after=8392929 allocated_before=8392704 allocated_after=8396800 rewrite=0 skipped=0 probe=0 written=0 reclaimed=0 elapsed=6099437 signed_ranges=4 signed_whole=1
+=== RUN   TestLR436RepackProbeLayout/100/front/all
+    lr436_test.go:140: frac=100 order=front policy=all pack_before=1 pack_after=1 bytes_before=8391204 bytes_after=744080 allocated_before=8392704 allocated_after=745472 rewrite=2 skipped=0 probe=0 written=744080 reclaimed=7648849 elapsed=69056712 signed_ranges=4 signed_whole=1
+=== RUN   TestLR436RepackProbeLayout/100/front/screen
+    lr436_test.go:140: frac=100 order=front policy=screen pack_before=1 pack_after=2 bytes_before=8391204 bytes_after=744160 allocated_before=8392704 allocated_after=749568 rewrite=1 skipped=1 probe=1638373 written=742435 reclaimed=7648769 elapsed=195014551 signed_ranges=4 signed_whole=1
+--- PASS: TestLR436RepackProbeLayout (5.24s)
+    --- PASS: TestLR436RepackProbeLayout/0/front/default (0.14s)
+    --- PASS: TestLR436RepackProbeLayout/0/front/all (0.16s)
+    --- PASS: TestLR436RepackProbeLayout/0/front/screen (0.11s)
+    --- PASS: TestLR436RepackProbeLayout/30/front/default (0.09s)
+    --- PASS: TestLR436RepackProbeLayout/30/front/all (0.15s)
+    --- PASS: TestLR436RepackProbeLayout/30/front/screen (0.15s)
+    --- PASS: TestLR436RepackProbeLayout/30/back/default (0.09s)
+    --- PASS: TestLR436RepackProbeLayout/30/back/all (0.16s)
+    --- PASS: TestLR436RepackProbeLayout/30/back/screen (0.10s)
+    --- PASS: TestLR436RepackProbeLayout/30/stripe/default (0.10s)
+    --- PASS: TestLR436RepackProbeLayout/30/stripe/all (0.95s)
+    --- PASS: TestLR436RepackProbeLayout/30/stripe/screen (0.21s)
+    --- PASS: TestLR436RepackProbeLayout/60/front/default (0.13s)
+    --- PASS: TestLR436RepackProbeLayout/60/front/all (0.26s)
+    --- PASS: TestLR436RepackProbeLayout/60/front/screen (0.21s)
+    --- PASS: TestLR436RepackProbeLayout/60/back/default (0.11s)
+    --- PASS: TestLR436RepackProbeLayout/60/back/all (0.22s)
+    --- PASS: TestLR436RepackProbeLayout/60/back/screen (0.10s)
+    --- PASS: TestLR436RepackProbeLayout/60/stripe/default (0.09s)
+    --- PASS: TestLR436RepackProbeLayout/60/stripe/all (0.18s)
+    --- PASS: TestLR436RepackProbeLayout/60/stripe/screen (0.21s)
+    --- PASS: TestLR436RepackProbeLayout/100/front/default (0.51s)
+    --- PASS: TestLR436RepackProbeLayout/100/front/all (0.17s)
+    --- PASS: TestLR436RepackProbeLayout/100/front/screen (0.36s)
+PASS
+ok  	zeros3	5.252s
