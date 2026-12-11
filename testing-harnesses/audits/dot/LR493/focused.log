@@ -1,0 +1,20 @@
+=== RUN   TestLR493RecencySchedule
+=== RUN   TestLR493RecencySchedule/small-raw
+    lr493_read_overlap_linux_test.go:129: LR493 shape=small-raw mode=0 reordered=0 stage_reads=1866 verify_reads=5 liveness_reads=1866 published=1 resident=284 pages=284 mincore_errors=0
+    lr493_read_overlap_linux_test.go:129: LR493 shape=small-raw mode=1 reordered=0 stage_reads=1866 verify_reads=5 liveness_reads=1866 published=1 resident=284 pages=284 mincore_errors=0
+=== RUN   TestLR493RecencySchedule/wide-raw
+    lr493_read_overlap_linux_test.go:129: LR493 shape=wide-raw mode=0 reordered=0 stage_reads=455 verify_reads=48 liveness_reads=455 published=8 resident=4112 pages=4112 mincore_errors=0
+    lr493_read_overlap_linux_test.go:129: LR493 shape=wide-raw mode=1 reordered=1 stage_reads=455 verify_reads=48 liveness_reads=455 published=8 resident=4112 pages=4112 mincore_errors=0
+=== RUN   TestLR493RecencySchedule/small-coded
+    lr493_read_overlap_linux_test.go:129: LR493 shape=small-coded mode=0 reordered=0 stage_reads=2900 verify_reads=5 liveness_reads=2140 published=1 resident=161 pages=161 mincore_errors=0
+    lr493_read_overlap_linux_test.go:129: LR493 shape=small-coded mode=1 reordered=0 stage_reads=2900 verify_reads=5 liveness_reads=2136 published=1 resident=161 pages=161 mincore_errors=0
+=== RUN   TestLR493RecencySchedule/wide-coded
+    lr493_read_overlap_linux_test.go:129: LR493 shape=wide-coded mode=0 reordered=0 stage_reads=375 verify_reads=32 liveness_reads=375 published=8 resident=1373 pages=1373 mincore_errors=0
+    lr493_read_overlap_linux_test.go:129: LR493 shape=wide-coded mode=1 reordered=1 stage_reads=375 verify_reads=32 liveness_reads=375 published=8 resident=1373 pages=1373 mincore_errors=0
+--- PASS: TestLR493RecencySchedule (2.89s)
+    --- PASS: TestLR493RecencySchedule/small-raw (0.68s)
+    --- PASS: TestLR493RecencySchedule/wide-raw (0.50s)
+    --- PASS: TestLR493RecencySchedule/small-coded (0.32s)
+    --- PASS: TestLR493RecencySchedule/wide-coded (1.39s)
+PASS
+ok  	zeros3	2.909s

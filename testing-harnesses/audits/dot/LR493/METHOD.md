@@ -1,0 +1,7 @@
+# LR493: dispatch final validation in reverse publication groups
+
+LR491's offline traces gave a model prediction: recent proof packs first can reduce page filling when hot proof data slightly exceeds a cache's capacity. This experimental dispatcher changes only scheduling of the final independent reads, in ordinary no-destination repack. It requires that all staged entry digests and tiers match the original final-need slice exactly. Otherwise it uses the stock worker dispatch. Within each pack the order still moves forward, and original result/error ordering, digest checks, bytes, tiers, and publication are unchanged. It specifically does not treat previous verification as authorization to skip any reread.
+
+On four cloned shapes, require equal pack identities, checked visible bytes and deep reopen, real candidate dispatch on multi-pack wide cases, and untouched one-pack cases. Capture actual wrapped file calls and assess modeled 4 KiB page fills in the actual candidate order, instead of reporting an oracle sort as if it ran. This is not device latency, page-cache residency measurement, or a default policy experiment.
+
+Before the final reread, the Linux fixture uses [mincore](https://man7.org/linux/man-pages/man2/mincore.2.html) on its own newly published files, with no explicit eviction or page touching. This is a point-in-time residency observation, not a count of storage operations. Report calls that error explicitly; do not infer warm residency from failed calls. A warm host can show no opportunity even while the low-capacity trace model does.
