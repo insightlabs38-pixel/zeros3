@@ -1,0 +1,20 @@
+=== RUN   TestMA1367ManifestCompressionMix
+=== RUN   TestMA1367ManifestCompressionMix/plain-tiny
+    ma1367_manifest_mix_linux_test.go:76: MA1367 lane=plain-tiny phase=raw raw=1200 compressed=0 pack_bytes=1494080 manifest_stored=102000 manifest_logical=102000
+    ma1367_manifest_mix_linux_test.go:76: MA1367 lane=plain-tiny phase=after raw=0 compressed=1200 pack_bytes=734435 manifest_stored=90747 manifest_logical=102000
+=== RUN   TestMA1367ManifestCompressionMix/plain-4k
+    ma1367_manifest_mix_linux_test.go:76: MA1367 lane=plain-4k phase=raw raw=1200 compressed=0 pack_bytes=5180480 manifest_stored=102000 manifest_logical=102000
+    ma1367_manifest_mix_linux_test.go:76: MA1367 lane=plain-4k phase=after raw=218 compressed=982 pack_bytes=1993372 manifest_stored=94602 manifest_logical=102000
+=== RUN   TestMA1367ManifestCompressionMix/repeated-metadata
+    ma1367_manifest_mix_linux_test.go:76: MA1367 lane=repeated-metadata phase=raw raw=1200 compressed=0 pack_bytes=2223680 manifest_stored=831600 manifest_logical=831600
+    ma1367_manifest_mix_linux_test.go:76: MA1367 lane=repeated-metadata phase=after raw=0 compressed=1200 pack_bytes=742325 manifest_stored=98773 manifest_logical=831600
+=== RUN   TestMA1367ManifestCompressionMix/opaque-metadata
+    ma1367_manifest_mix_linux_test.go:76: MA1367 lane=opaque-metadata phase=raw raw=1200 compressed=0 pack_bytes=6150080 manifest_stored=1071600 manifest_logical=1071600
+    ma1367_manifest_mix_linux_test.go:76: MA1367 lane=opaque-metadata phase=after raw=0 compressed=1200 pack_bytes=2800809 manifest_stored=909906 manifest_logical=1071600
+--- PASS: TestMA1367ManifestCompressionMix (2.01s)
+    --- PASS: TestMA1367ManifestCompressionMix/plain-tiny (0.17s)
+    --- PASS: TestMA1367ManifestCompressionMix/plain-4k (0.45s)
+    --- PASS: TestMA1367ManifestCompressionMix/repeated-metadata (0.20s)
+    --- PASS: TestMA1367ManifestCompressionMix/opaque-metadata (1.19s)
+PASS
+ok  	zeros3	2.025s
