@@ -1,0 +1,58 @@
+=== RUN   TestMA1239OldAndDirectMetadata
+=== RUN   TestMA1239OldAndDirectMetadata/16
+    ma1239_test.go:103: fixture=16 metadata=2 manifests=18 chunks=99
+    ma1239_test.go:135: objects=16 pair=0 mode=0 cpu=1247000 alloc=987544 selected=2 remote_bytes=0
+    ma1239_test.go:135: objects=16 pair=0 mode=1 cpu=1414000 alloc=707160 selected=2 remote_bytes=0
+    ma1239_test.go:135: objects=16 pair=0 mode=2 cpu=1396000 alloc=701272 selected=2 remote_bytes=0
+    ma1239_test.go:135: objects=16 pair=1 mode=1 cpu=1297000 alloc=707160 selected=2 remote_bytes=0
+    ma1239_test.go:135: objects=16 pair=1 mode=2 cpu=1412000 alloc=701272 selected=2 remote_bytes=0
+    ma1239_test.go:135: objects=16 pair=1 mode=0 cpu=1442000 alloc=996048 selected=2 remote_bytes=0
+    ma1239_test.go:135: objects=16 pair=2 mode=2 cpu=1160000 alloc=701272 selected=2 remote_bytes=0
+    ma1239_test.go:135: objects=16 pair=2 mode=0 cpu=1242000 alloc=987544 selected=2 remote_bytes=0
+    ma1239_test.go:135: objects=16 pair=2 mode=1 cpu=1139000 alloc=715552 selected=2 remote_bytes=0
+    ma1239_test.go:135: objects=16 pair=3 mode=0 cpu=1420000 alloc=996032 selected=2 remote_bytes=0
+    ma1239_test.go:135: objects=16 pair=3 mode=1 cpu=1051000 alloc=707160 selected=2 remote_bytes=0
+    ma1239_test.go:135: objects=16 pair=3 mode=2 cpu=1139000 alloc=709664 selected=2 remote_bytes=0
+    ma1239_test.go:135: objects=16 pair=4 mode=1 cpu=1107000 alloc=715552 selected=2 remote_bytes=0
+    ma1239_test.go:135: objects=16 pair=4 mode=2 cpu=1129000 alloc=709664 selected=2 remote_bytes=0
+    ma1239_test.go:135: objects=16 pair=4 mode=0 cpu=1689000 alloc=987544 selected=2 remote_bytes=0
+=== RUN   TestMA1239OldAndDirectMetadata/512
+    ma1239_test.go:103: fixture=512 metadata=16 manifests=514 chunks=595
+    ma1239_test.go:135: objects=512 pair=0 mode=0 cpu=29857000 alloc=14883392 selected=2 remote_bytes=0
+    ma1239_test.go:135: objects=512 pair=0 mode=1 cpu=25723000 alloc=11404872 selected=2 remote_bytes=0
+    ma1239_test.go:135: objects=512 pair=0 mode=2 cpu=25238000 alloc=11398120 selected=2 remote_bytes=0
+    ma1239_test.go:135: objects=512 pair=1 mode=1 cpu=24783000 alloc=11388080 selected=2 remote_bytes=0
+    ma1239_test.go:135: objects=512 pair=1 mode=2 cpu=23974000 alloc=11371808 selected=2 remote_bytes=0
+    ma1239_test.go:135: objects=512 pair=1 mode=0 cpu=29226000 alloc=14870560 selected=2 remote_bytes=0
+    ma1239_test.go:135: objects=512 pair=2 mode=2 cpu=35541000 alloc=11380464 selected=2 remote_bytes=0
+    ma1239_test.go:135: objects=512 pair=2 mode=0 cpu=153609000 alloc=14885080 selected=2 remote_bytes=0
+    ma1239_test.go:135: objects=512 pair=2 mode=1 cpu=705843000 alloc=11405880 selected=2 remote_bytes=0
+    ma1239_test.go:135: objects=512 pair=3 mode=0 cpu=47137000 alloc=14870520 selected=2 remote_bytes=0
+    ma1239_test.go:135: objects=512 pair=3 mode=1 cpu=37703000 alloc=11404552 selected=2 remote_bytes=0
+    ma1239_test.go:135: objects=512 pair=3 mode=2 cpu=28481000 alloc=11372208 selected=2 remote_bytes=0
+    ma1239_test.go:135: objects=512 pair=4 mode=1 cpu=26408000 alloc=11395176 selected=2 remote_bytes=0
+    ma1239_test.go:135: objects=512 pair=4 mode=2 cpu=30500000 alloc=11381024 selected=2 remote_bytes=0
+    ma1239_test.go:135: objects=512 pair=4 mode=0 cpu=32999000 alloc=14854120 selected=2 remote_bytes=0
+=== RUN   TestMA1239OldAndDirectMetadata/1024
+    ma1239_test.go:103: fixture=1024 metadata=31 manifests=1043 chunks=1109
+    ma1239_test.go:135: objects=1024 pair=0 mode=0 cpu=57484000 alloc=33607600 selected=2 remote_bytes=0
+    ma1239_test.go:135: objects=1024 pair=0 mode=1 cpu=52722000 alloc=26962048 selected=2 remote_bytes=0
+    ma1239_test.go:135: objects=1024 pair=0 mode=2 cpu=53653000 alloc=26936248 selected=2 remote_bytes=0
+    ma1239_test.go:135: objects=1024 pair=1 mode=1 cpu=53403000 alloc=26951368 selected=2 remote_bytes=0
+    ma1239_test.go:135: objects=1024 pair=1 mode=2 cpu=51233000 alloc=26937920 selected=2 remote_bytes=0
+    ma1239_test.go:135: objects=1024 pair=1 mode=0 cpu=56605000 alloc=33609192 selected=2 remote_bytes=0
+    ma1239_test.go:135: objects=1024 pair=2 mode=2 cpu=56577000 alloc=26921952 selected=2 remote_bytes=0
+    ma1239_test.go:135: objects=1024 pair=2 mode=0 cpu=72070000 alloc=33609656 selected=2 remote_bytes=0
+    ma1239_test.go:135: objects=1024 pair=2 mode=1 cpu=54222000 alloc=26950384 selected=2 remote_bytes=0
+    ma1239_test.go:135: objects=1024 pair=3 mode=0 cpu=57671000 alloc=33625344 selected=2 remote_bytes=0
+    ma1239_test.go:135: objects=1024 pair=3 mode=1 cpu=57129000 alloc=26960136 selected=2 remote_bytes=0
+    ma1239_test.go:135: objects=1024 pair=3 mode=2 cpu=51025000 alloc=26929776 selected=2 remote_bytes=0
+    ma1239_test.go:135: objects=1024 pair=4 mode=1 cpu=52342000 alloc=26919800 selected=2 remote_bytes=0
+    ma1239_test.go:135: objects=1024 pair=4 mode=2 cpu=50622000 alloc=26909560 selected=2 remote_bytes=0
+    ma1239_test.go:135: objects=1024 pair=4 mode=0 cpu=57596000 alloc=33640784 selected=2 remote_bytes=0
+--- PASS: TestMA1239OldAndDirectMetadata (2.24s)
+    --- PASS: TestMA1239OldAndDirectMetadata/16 (0.16s)
+    --- PASS: TestMA1239OldAndDirectMetadata/512 (1.14s)
+    --- PASS: TestMA1239OldAndDirectMetadata/1024 (0.94s)
+PASS
+ok  	zeros3	2.246s
