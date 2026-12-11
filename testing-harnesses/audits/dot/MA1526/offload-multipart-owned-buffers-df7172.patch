@@ -1,0 +1,71 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -49474,8 +49474,11 @@
+ 		wg    sync.WaitGroup
+ 		mu    sync.Mutex
+ 		first error
+-		slots = make(chan struct{}, remoteUploadParts)
++		slots = make(chan []byte, remoteUploadParts)
+ 	)
++	for range remoteUploadParts {
++		slots <- nil
++	}
+ 	fail := func(err error) {
+ 		mu.Lock()
+ 		if first == nil {
+@@ -49485,20 +49488,30 @@
+ 		mu.Unlock()
+ 	}
+ 	for i := range nparts {
+-		slots <- struct{}{}
++		buf := <-slots
+ 		if ctx.Err() != nil {
+-			<-slots
++			slots <- buf
+ 			break
+ 		}
+-		buf := make([]byte, min(remotePartBytes, size-int64(i)*remotePartBytes))
++		length := min(remotePartBytes, size-int64(i)*remotePartBytes)
++		if cap(buf) < int(length) {
++			buf = make([]byte, length)
++		} else {
++			buf = buf[:length]
++		}
+ 		if _, err := io.ReadFull(r, buf); err != nil {
+-			<-slots
++			slots <- buf
+ 			fail(err)
+ 			break
+ 		}
+ 		wg.Add(1)
+ 		go func() {
+-			defer func() { <-slots; wg.Done() }()
++			defer func() {
++				// The signed request and all retries are finished before
++				// another part can overwrite this buffer.
++				slots <- buf
++				wg.Done()
++			}()
+ 			etag, err := rs.put(ctx, key, fmt.Sprintf("partNumber=%d&uploadId=%s", i+1, id), buf)
+ 			if err != nil {
+ 				fail(err)
+@@ -49508,6 +49521,10 @@
+ 		}()
+ 	}
+ 	wg.Wait()
++	// Drop retained parts before completing or aborting the remote upload.
++	for range remoteUploadParts {
++		<-slots
++	}
+ 	if first == nil {
+ 		fireTestHook(hookRemoteBeforeComplete)
+ 		body, err := xml.Marshal(struct {
+@@ -104075,7 +104092,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "8337c7e0fc87a1c0851bb2c3e7229a41499fa50329569539ca7302ea603f01b2"
++const rgProducerSource = "46b0ddc07a45f74a14d1930a23ee4fb3586d3c695d0f8080ac514e903c383082"
+ 
+ // END rgProducerSource
+ 

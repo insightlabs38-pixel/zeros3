@@ -1,0 +1,20 @@
+=== RUN   TestMA1525BoundedMultipartBuffers
+=== RUN   TestMA1525BoundedMultipartBuffers/small
+    ma1525_test.go:170: MA1525 exact fixture=small pair=0 arm=0 logical=18976472 parts=4 retries=0 heap_bytes=19547872 wall_ns=56018458
+    ma1525_test.go:170: MA1525 exact fixture=small pair=0 arm=1 logical=18976472 parts=4 retries=0 heap_bytes=19483144 wall_ns=18540266
+    ma1525_test.go:170: MA1525 exact fixture=small pair=1 arm=1 logical=18976472 parts=4 retries=0 heap_bytes=19513696 wall_ns=33152981
+    ma1525_test.go:170: MA1525 exact fixture=small pair=1 arm=0 logical=18976472 parts=4 retries=0 heap_bytes=19484008 wall_ns=22661349
+    ma1525_test.go:170: MA1525 exact fixture=small pair=2 arm=0 logical=18976472 parts=4 retries=0 heap_bytes=19458008 wall_ns=21681904
+    ma1525_test.go:170: MA1525 exact fixture=small pair=2 arm=1 logical=18976472 parts=4 retries=0 heap_bytes=19426936 wall_ns=22051621
+=== RUN   TestMA1525BoundedMultipartBuffers/many
+    ma1525_test.go:170: MA1525 exact fixture=many pair=0 arm=0 logical=64801772 parts=13 retries=1 heap_bytes=66141416 wall_ns=75038332
+    ma1525_test.go:170: MA1525 exact fixture=many pair=0 arm=1 logical=64801772 parts=13 retries=1 heap_bytes=22296136 wall_ns=82250327
+    ma1525_test.go:170: MA1525 exact fixture=many pair=1 arm=1 logical=64801772 parts=13 retries=1 heap_bytes=22299472 wall_ns=78101506
+    ma1525_test.go:170: MA1525 exact fixture=many pair=1 arm=0 logical=64801772 parts=13 retries=1 heap_bytes=66122944 wall_ns=73122288
+    ma1525_test.go:170: MA1525 exact fixture=many pair=2 arm=0 logical=64801772 parts=13 retries=1 heap_bytes=66137712 wall_ns=71656798
+    ma1525_test.go:170: MA1525 exact fixture=many pair=2 arm=1 logical=64801772 parts=13 retries=1 heap_bytes=22353736 wall_ns=67685175
+--- PASS: TestMA1525BoundedMultipartBuffers (0.71s)
+    --- PASS: TestMA1525BoundedMultipartBuffers/small (0.19s)
+    --- PASS: TestMA1525BoundedMultipartBuffers/many (0.50s)
+PASS
+ok  	zeros3	0.716s
