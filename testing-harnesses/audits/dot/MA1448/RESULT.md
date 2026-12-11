@@ -1,0 +1,7 @@
+# MA1448: qualify the 16-bit trainer for hot small-record contexts
+
+The patch uses 16 hash bits only in the hot small-record context trainer. Native cold dictionary training keeps the exact old 20/22-bit choice. The same one-in-two digest split, held-out pricing, two-copy format, per-record encoder and exact verification still apply. The training scoring can select different dictionary bytes, so this patch does not assert that new packs are byte-identical to stock.
+
+The clean production path reproduced the four MA1447 16-bit outcomes (pack digest prefixes and file sizes), fully verified all 4,419 unique records in each native/race execution, and emitted full SHA-256 checksums. MA1447 measured 56–75% lower whole-stage allocation, consistent admission decisions, 13/16 faster paired runs, logical bytes within 0.52%, and the same allocated filesystem blocks on all four cohorts. Those results concern pack staging on this host, not GET/PUT latency or a universal storage gain.
+
+Eight focused tests passed normally and under race, including preset adoption/refusal lifecycle, cold small-object control, existing pack publication and prepared-context encoding. The final source stamp verified without changing producer-key values. The patch reconstructs with zero fuzz and Linux amd64 and arm64 both build. It is standalone against DF71/72, not stacked with experimental cold-table or suffix policies. [Patch](hot-preset-small-cover-table-df7172.patch) · [Focused tests](focused.log) · [Race tests](race.log)

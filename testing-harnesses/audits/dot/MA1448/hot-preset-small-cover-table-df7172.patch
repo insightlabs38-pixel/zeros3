@@ -1,0 +1,41 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -13863,11 +13863,17 @@
+ // strongest strings sit nearest the data and every suffix is itself a
+ // dictionary of the strongest segments. Deterministic; nil under 1 KiB.
+ func coverPackDict(recs [][]byte, budget int) []byte {
+-	const k, d = 1024, 8
+ 	hbits := 20
+ 	if budget > packDictMaxBytes {
+ 		hbits = 22 // a larger sample needs a larger d-mer table
+ 	}
++	return coverPackDictWithBits(recs, budget, hbits)
++}
++
++// coverPackDictWithBits tunes training scratch only; preset streams retain
++// the same verified per-record encoding and the same two-copy pack layout.
++func coverPackDictWithBits(recs [][]byte, budget, hbits int) []byte {
++	const k, d = 1024, 8
+ 	hash := func(b []byte) uint32 {
+ 		return uint32(binary.LittleEndian.Uint64(b) * 0x9E3779B97F4A7C15 >> (64 - hbits))
+ 	}
+@@ -38465,7 +38471,9 @@
+ 		}
+ 		return out
+ 	}
+-	data := coverPackDict(sample(train, smallContextSample), smallContextBytes)
++	// These short-record samples use fewer distinct hash buckets than
++	// the cold trainer. The held-out pricing gate is unchanged.
++	data := coverPackDictWithBits(sample(train, smallContextSample), smallContextBytes, 16)
+ 	if data == nil {
+ 		return nil
+ 	}
+@@ -104075,7 +104083,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "8337c7e0fc87a1c0851bb2c3e7229a41499fa50329569539ca7302ea603f01b2"
++const rgProducerSource = "4c07305266d928508c25631ec69fea13e794b1ef11b8eb4fa03922862331ea50"
+ 
+ // END rgProducerSource
+ 
