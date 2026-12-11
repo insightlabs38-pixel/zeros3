@@ -1,0 +1,40 @@
+=== RUN   TestMA1436StageEstimate
+=== RUN   TestMA1436StageEstimate/mixed=false/noise=0/pruned=false
+    ma1436_stage_estimate_linux_test.go:102: MA1436 mixed=false noise=0 pruned=false source=12484614 live_rows=1627 probe=135125 admitted=true estimate=3433918 worst=12530170 actual=3575826 blocks=3579904
+=== RUN   TestMA1436StageEstimate/mixed=false/noise=0/pruned=true
+    ma1436_stage_estimate_linux_test.go:102: MA1436 mixed=false noise=0 pruned=true source=12484614 live_rows=1503 probe=132246 admitted=true estimate=3667093 worst=11671067 actual=3316676 blocks=3317760
+=== RUN   TestMA1436StageEstimate/mixed=false/noise=4/pruned=false
+    ma1436_stage_estimate_linux_test.go:102: MA1436 mixed=false noise=4 pruned=false source=12485430 live_rows=1633 probe=144613 admitted=true estimate=5095849 worst=12531154 actual=5533135 blocks=5533696
+=== RUN   TestMA1436StageEstimate/mixed=false/noise=4/pruned=true
+    ma1436_stage_estimate_linux_test.go:102: MA1436 mixed=false noise=4 pruned=true source=12485430 live_rows=1508 probe=136489 admitted=true estimate=3348181 worst=11671887 actual=5150703 blocks=5152768
+=== RUN   TestMA1436StageEstimate/mixed=false/noise=2/pruned=false
+    ma1436_stage_estimate_linux_test.go:102: MA1436 mixed=false noise=2 pruned=false source=12486038 live_rows=1637 probe=134832 admitted=true estimate=7514175 worst=12531874 actual=7806593 blocks=7806976
+=== RUN   TestMA1436StageEstimate/mixed=false/noise=2/pruned=true
+    ma1436_stage_estimate_linux_test.go:102: MA1436 mixed=false noise=2 pruned=true source=12486038 live_rows=1512 probe=134801 admitted=true estimate=7780800 worst=11672607 actual=7279830 blocks=7282688
+=== RUN   TestMA1436StageEstimate/mixed=true/noise=0/pruned=false
+    ma1436_stage_estimate_linux_test.go:102: MA1436 mixed=true noise=0 pruned=false source=7251118 live_rows=667 probe=149303 admitted=true estimate=1354647 worst=7269794 actual=1609249 blocks=1609728
+=== RUN   TestMA1436StageEstimate/mixed=true/noise=0/pruned=true
+    ma1436_stage_estimate_linux_test.go:102: MA1436 mixed=true noise=0 pruned=true source=7251118 live_rows=613 probe=140405 admitted=true estimate=1222897 worst=6733282 actual=1477289 blocks=1478656
+=== RUN   TestMA1436StageEstimate/mixed=true/noise=4/pruned=false
+    ma1436_stage_estimate_linux_test.go:102: MA1436 mixed=true noise=4 pruned=false source=7252038 live_rows=674 probe=194298 admitted=true estimate=4859236 worst=7270910 actual=3010168 blocks=3010560
+=== RUN   TestMA1436StageEstimate/mixed=true/noise=4/pruned=true
+    ma1436_stage_estimate_linux_test.go:102: MA1436 mixed=true noise=4 pruned=true source=7252038 live_rows=621 probe=143302 admitted=true estimate=2680745 worst=6734562 actual=2812880 blocks=2813952
+=== RUN   TestMA1436StageEstimate/mixed=true/noise=2/pruned=false
+    ma1436_stage_estimate_linux_test.go:102: MA1436 mixed=true noise=2 pruned=false source=7252822 live_rows=680 probe=131634 admitted=true estimate=4345745 worst=7271862 actual=4200830 blocks=4202496
+=== RUN   TestMA1436StageEstimate/mixed=true/noise=2/pruned=true
+    ma1436_stage_estimate_linux_test.go:102: MA1436 mixed=true noise=2 pruned=true source=7252822 live_rows=626 probe=148603 admitted=true estimate=4872919 worst=6735350 actual=3924559 blocks=3928064
+--- PASS: TestMA1436StageEstimate (3.15s)
+    --- PASS: TestMA1436StageEstimate/mixed=false/noise=0/pruned=false (0.30s)
+    --- PASS: TestMA1436StageEstimate/mixed=false/noise=0/pruned=true (0.27s)
+    --- PASS: TestMA1436StageEstimate/mixed=false/noise=4/pruned=false (0.26s)
+    --- PASS: TestMA1436StageEstimate/mixed=false/noise=4/pruned=true (0.78s)
+    --- PASS: TestMA1436StageEstimate/mixed=false/noise=2/pruned=false (0.25s)
+    --- PASS: TestMA1436StageEstimate/mixed=false/noise=2/pruned=true (0.25s)
+    --- PASS: TestMA1436StageEstimate/mixed=true/noise=0/pruned=false (0.16s)
+    --- PASS: TestMA1436StageEstimate/mixed=true/noise=0/pruned=true (0.14s)
+    --- PASS: TestMA1436StageEstimate/mixed=true/noise=4/pruned=false (0.16s)
+    --- PASS: TestMA1436StageEstimate/mixed=true/noise=4/pruned=true (0.13s)
+    --- PASS: TestMA1436StageEstimate/mixed=true/noise=2/pruned=false (0.14s)
+    --- PASS: TestMA1436StageEstimate/mixed=true/noise=2/pruned=true (0.13s)
+PASS
+ok  	zeros3	3.158s
