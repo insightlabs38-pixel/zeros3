@@ -1,0 +1,68 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -17046,6 +17046,10 @@
+ 			objectSum, kvs)
+ 	}
+ 	if refs && flags&zmf4ChunksNil == 0 {
++		if n == 1 && text && flags&zmf4SumIsChunk != 0 {
++			m.Chunks = []chunkRef{{SHA256: m.ObjectSHA256, Length: int64(binary.LittleEndian.Uint32(rows[sha256.Size:]))}}
++			return m, rows, nil
++		}
+ 		m.Chunks = make([]chunkRef, n)
+ 		var digests strings.Builder // every chunk's hex digest, one allocation sliced per row
+ 		digests.Grow(n * 2 * sha256.Size)
+@@ -17063,6 +17067,7 @@
+ 	return m, rows, nil
+ }
+ 
++
+ // manifestETagTextCompactable reports whether an ETag stored as text has a compact form (making the text noncanonical).
+ func manifestETagTextCompactable(etag []byte) bool {
+ 	form, _, _ := manifestETagForm(string(etag))
+@@ -17073,7 +17078,19 @@
+ // one allocation (metadata adds the slice of pairs).
+ func (m *manifestV1) materializeCompact(flags byte, uuidRaw, uuidText, versionRaw, versionText []byte, ctype uint64,
+ 	ctypeText, etagRaw, etagText []byte, parts uint64, objectSum []byte, kvs [][2][]byte) {
+-	size := 2*36 + len(uuidText) + len(versionText) + len(ctypeText) + 32 + 11 + len(etagText) + 2*sha256.Size
++	size := len(uuidText) + len(versionText) + len(ctypeText) + len(etagText) + 2*len(objectSum) + 2*len(etagRaw)
++	if flags&zmf4UUIDText == 0 {
++		size += 36
++	}
++	if flags&(zmf4Version|zmf4VersionText) == zmf4Version {
++		size += 36
++	}
++	var digits [12]byte
++	var suffix []byte
++	if parts != 0 {
++		suffix = strconv.AppendUint(append(digits[:0], '-'), parts, 10)
++		size += len(suffix)
++	}
+ 	for _, kv := range kvs {
+ 		size += len(kv[0]) + len(kv[1])
+ 	}
+@@ -17099,7 +17116,7 @@
+ 	if etagRaw != nil {
+ 		b.Write(hex.AppendEncode(tmp[:0], etagRaw))
+ 		if parts != 0 {
+-			b.Write(strconv.AppendUint(append(tmp[:0], '-'), parts, 10))
++			b.Write(suffix)
+ 		}
+ 	} else {
+ 		b.Write(etagText)
+@@ -17135,6 +17152,7 @@
+ 	}
+ }
+ 
++
+ func unmarshalManifest(data []byte, dest *manifestV1) error {
+ 	if !isBinaryManifest(data) {
+ 		return json.Unmarshal(data, dest)
+@@ -104075,7 +104093,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "8337c7e0fc87a1c0851bb2c3e7229a41499fa50329569539ca7302ea603f01b2"
++const rgProducerSource = "6459a6d90591c1597d9ae474cfd93fa10fa8c330732380db2e221fabac54e7ca"
+ 
+ // END rgProducerSource
+ 
