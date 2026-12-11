@@ -1,0 +1,55 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -38649,10 +38649,10 @@
+ 
+ // stagedRecord is one record a worker has read, verified and encoded.
+ type stagedRecord struct {
+-	data, payload []byte
+-	codec         byte
+-	err           error
+-	logical       int // len(data), or of the data a transported payload holds (DF46)
++	payload []byte
++	codec   byte
++	err     error
++	logical int // len(data), or of the data a transported payload holds (DF46)
+ }
+ 
+ // stageRecordsParallel fills b with the records of batch in batch order, as the
+@@ -38693,13 +38693,14 @@
+ 				r.payload, r.codec, r.logical = payload, codec, logical
+ 				return
+ 			}
+-			r.data, r.err = read(batch[lo+k].sum)
+-			if r.err != nil {
++			data, err := read(batch[lo+k].sum)
++			if err != nil {
++				r.err = err
+ 				return
+ 			}
+ 
+-			r.logical = len(r.data)
+-			payload, codec := comp.encode(r.data)
++			r.logical = len(data)
++			payload, codec := comp.encode(data)
+ 			if codec != packCodecRaw {
+ 				payload = bytes.Clone(payload) // the encoder reuses its buffer
+ 			}
+@@ -38756,6 +38757,9 @@
+ 				continue
+ 			}
+ 			b.addEncoded(c.sum, r.logical, r.payload, r.codec)
++			// The writer consumes the record synchronously. Only queued
++			// records need to retain their payload while the next window runs.
++			w.recs[k].payload = nil
+ 			if b.limitHit {
+ 				return errMaintStageBudget
+ 			}
+@@ -104075,7 +104079,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "8337c7e0fc87a1c0851bb2c3e7229a41499fa50329569539ca7302ea603f01b2"
++const rgProducerSource = "f875c1944af688095525c59fdbd3e5e153527f048cf98febf560170ced59fa3a"
+ 
+ // END rgProducerSource
+ 
