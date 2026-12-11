@@ -1,0 +1,32 @@
+=== RUN   TestMA1324DurableProjection
+=== RUN   TestMA1324DurableProjection/production
+    ma1324_test.go:113: lane=production keys=768 ids=34560 frames=6 pair=0 mode=0 wall=40788231 alloc=36916928 mallocs=160108 calibration=false heap_delta=-16350112
+    ma1324_test.go:113: lane=production keys=768 ids=34560 frames=6 pair=0 mode=1 wall=104661867 alloc=26371136 mallocs=55134 calibration=false heap_delta=-16363976
+    ma1324_test.go:113: lane=production keys=768 ids=34560 frames=6 pair=1 mode=1 wall=35549889 alloc=26376448 mallocs=55142 calibration=false heap_delta=-16363952
+    ma1324_test.go:113: lane=production keys=768 ids=34560 frames=6 pair=1 mode=0 wall=36123668 alloc=36907704 mallocs=160041 calibration=false heap_delta=-16369208
+    ma1324_test.go:113: lane=production keys=768 ids=34560 frames=6 pair=2 mode=0 wall=39314252 alloc=36913000 mallocs=160048 calibration=false heap_delta=-16356216
+    ma1324_test.go:113: lane=production keys=768 ids=34560 frames=6 pair=2 mode=1 wall=37551173 alloc=26376448 mallocs=55142 calibration=false heap_delta=-16370648
+    ma1324_test.go:113: lane=production keys=768 ids=34560 frames=6 pair=3 mode=1 wall=34891998 alloc=26371152 mallocs=55135 calibration=false heap_delta=-16370632
+    ma1324_test.go:113: lane=production keys=768 ids=34560 frames=6 pair=3 mode=0 wall=43008085 alloc=36907608 mallocs=160037 calibration=false heap_delta=-16357200
+    ma1324_test.go:113: lane=production keys=768 ids=34560 frames=6 pair=4 mode=0 wall=46005939 alloc=36923776 mallocs=160063 calibration=true heap_delta=1888048
+    ma1324_test.go:113: lane=production keys=768 ids=34560 frames=6 pair=4 mode=1 wall=42125520 alloc=26381664 mallocs=55147 calibration=true heap_delta=1888048
+    ma1324_test.go:113: lane=production keys=768 ids=34560 frames=6 pair=5 mode=1 wall=41355000 alloc=26386960 mallocs=55155 calibration=true heap_delta=1888048
+    ma1324_test.go:113: lane=production keys=768 ids=34560 frames=6 pair=5 mode=0 wall=46303997 alloc=36918480 mallocs=160055 calibration=true heap_delta=1888048
+=== RUN   TestMA1324DurableProjection/wide-key-control
+    ma1324_test.go:113: lane=wide-key-control keys=1536 ids=4608 frames=2 pair=0 mode=0 wall=13826019 alloc=8864464 mallocs=42011 calibration=false heap_delta=-5325488
+    ma1324_test.go:113: lane=wide-key-control keys=1536 ids=4608 frames=2 pair=0 mode=1 wall=12794978 alloc=7407224 mallocs=25120 calibration=false heap_delta=-5327128
+    ma1324_test.go:113: lane=wide-key-control keys=1536 ids=4608 frames=2 pair=1 mode=1 wall=12070146 alloc=7407624 mallocs=25122 calibration=false heap_delta=-5327880
+    ma1324_test.go:113: lane=wide-key-control keys=1536 ids=4608 frames=2 pair=1 mode=0 wall=11925808 alloc=8864600 mallocs=42011 calibration=false heap_delta=-5327896
+    ma1324_test.go:113: lane=wide-key-control keys=1536 ids=4608 frames=2 pair=2 mode=0 wall=56138622 alloc=8864464 mallocs=42011 calibration=false heap_delta=-5328064
+    ma1324_test.go:113: lane=wide-key-control keys=1536 ids=4608 frames=2 pair=2 mode=1 wall=12633123 alloc=7401928 mallocs=25112 calibration=false heap_delta=-5328088
+    ma1324_test.go:113: lane=wide-key-control keys=1536 ids=4608 frames=2 pair=3 mode=1 wall=11663053 alloc=7402328 mallocs=25114 calibration=false heap_delta=-4788848
+    ma1324_test.go:113: lane=wide-key-control keys=1536 ids=4608 frames=2 pair=3 mode=0 wall=12869440 alloc=8864600 mallocs=42011 calibration=false heap_delta=-5327920
+    ma1324_test.go:113: lane=wide-key-control keys=1536 ids=4608 frames=2 pair=4 mode=0 wall=15277306 alloc=8869696 mallocs=42016 calibration=true heap_delta=677744
+    ma1324_test.go:113: lane=wide-key-control keys=1536 ids=4608 frames=2 pair=4 mode=1 wall=16190190 alloc=7407504 mallocs=25122 calibration=true heap_delta=677744
+    ma1324_test.go:113: lane=wide-key-control keys=1536 ids=4608 frames=2 pair=5 mode=1 wall=16606577 alloc=7407904 mallocs=25124 calibration=true heap_delta=677744
+    ma1324_test.go:113: lane=wide-key-control keys=1536 ids=4608 frames=2 pair=5 mode=0 wall=18996346 alloc=8870096 mallocs=42018 calibration=true heap_delta=677744
+--- PASS: TestMA1324DurableProjection (4.52s)
+    --- PASS: TestMA1324DurableProjection/production (3.22s)
+    --- PASS: TestMA1324DurableProjection/wide-key-control (1.30s)
+PASS
+ok  	zeros3	4.528s
