@@ -1,0 +1,13 @@
+=== RUN   TestLR548ZIPRepackControl
+=== RUN   TestLR548ZIPRepackControl/retain-0
+    lr548_test.go:75: LR548 row retain=0 lane=stock before=4882432 allocated_reclaimed=3088384 after=1794048 pack_read=299101 pack_written=299589 pack_deleted=3379802 selected=4 signed_whole=1 raw_geometry_4k=3051520 raw_geometry_16k=2981888 whole_dead=8192
+    lr548_test.go:75: LR548 row retain=0 lane=one-raw before=4882432 allocated_reclaimed=1593344 after=3289088 pack_read=190941 pack_written=191361 pack_deleted=1782555 selected=1 signed_whole=1 raw_geometry_4k=3051520 raw_geometry_16k=2981888 whole_dead=8192
+    lr548_test.go:75: LR548 row retain=0 lane=all-raw before=4882432 allocated_reclaimed=3092480 after=1789952 pack_read=300190 pack_written=300746 pack_deleted=3381428 selected=5 signed_whole=1 raw_geometry_4k=3051520 raw_geometry_16k=2981888 whole_dead=8192
+=== RUN   TestLR548ZIPRepackControl/retain-1
+    lr548_test.go:75: LR548 row retain=1 lane=stock before=4882432 allocated_reclaimed=1597440 after=3284992 pack_read=190941 pack_written=191361 pack_deleted=1784194 selected=2 signed_whole=1 raw_geometry_4k=1576960 raw_geometry_16k=1540096 whole_dead=4096
+    lr548_test.go:75: LR548 row retain=1 lane=one-raw before=4882432 allocated_reclaimed=1593344 after=3289088 pack_read=190941 pack_written=191361 pack_deleted=1782555 selected=1 signed_whole=1 raw_geometry_4k=1576960 raw_geometry_16k=1540096 whole_dead=4096
+    lr548_test.go:75: LR548 row retain=1 lane=all-raw before=4882432 allocated_reclaimed=1601536 after=3280896 pack_read=193083 pack_written=193639 pack_deleted=1787410 selected=4 signed_whole=1 raw_geometry_4k=1576960 raw_geometry_16k=1540096 whole_dead=4096
+--- PASS: TestLR548ZIPRepackControl (0.14s)
+    --- PASS: TestLR548ZIPRepackControl/retain-0 (0.07s)
+    --- PASS: TestLR548ZIPRepackControl/retain-1 (0.07s)
+PASS
