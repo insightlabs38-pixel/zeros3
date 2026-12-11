@@ -1,0 +1,13 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -48563,6 +48563,10 @@
+ 	if err != nil {
+ 		return nil, err
+ 	}
++	if ma1506Enable && ma1506Worthy(entries,size) {
++		ma1506Selections++
++		return ma1506CoRead(f,size,id,objectOffset,entries,bodySHA)
++	}
+ 	h := sha256.New()
+ 	if _, err := io.Copy(h, io.NewSectionReader(f, 0, size-packFooterSize)); err != nil {
+ 		return nil, err
