@@ -1,0 +1,33 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -13752,6 +13752,21 @@
+ // encodeNative writes data as a restartable LZRC record (codec 6) under the
+ // compressor rule: the record, table included, must save 1/16 of the logical
+ // size, and a block that does not shrink is stored raw.
++var ma1518Mode int // test-only selector for the open-loop entropy-screen experiment
++
++func ma1518RepeatAnchor(b []byte) bool {
++	const width = 512
++	if len(b) < 8<<10 {
++		return false
++	}
++	for _, at := range [...]int{0, len(b)/8, len(b)/4, 3*len(b)/8} {
++		if bytes.Index(b[at+width:],b[at:at+width]) >= 0 {
++			return true
++		}
++	}
++	return false
++}
++
+ func (c *packCompressor) encodeNative(data []byte) ([]byte, bool) {
+ 	bs := 1 << c.blockLog
+ 	n := (len(data) + bs - 1) / bs
+@@ -13795,7 +13810,7 @@
+ 				goto coded
+ 			}
+ 		}
+-		if lzrcWorthTrying(blk) {
++		if lzrcWorthTrying(blk) || ma1518Mode == 1 || ma1518Mode == 2 && ma1518RepeatAnchor(blk) {
+ 			out, ok = c.lz.encodeBlock(out, blk, len(blk)-1)
+ 		}
+ 	coded:

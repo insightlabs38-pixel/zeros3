@@ -1,0 +1,25 @@
+=== RUN   TestMA1518NativeEntropyGateOracle
+    ma1518_test.go:98: MA1518 exact kind=git-xz mode=0 records=80 gated=80 anchor=0 selected_native=0 bytes=5242880 improved=0 ns=9749732
+    ma1518_test.go:98: MA1518 exact kind=git-xz mode=1 records=80 gated=80 anchor=0 selected_native=0 bytes=5242880 improved=0 ns=926726917
+    ma1518_test.go:98: MA1518 exact kind=git-xz mode=2 records=80 gated=80 anchor=0 selected_native=0 bytes=5242880 improved=0 ns=12352721
+    ma1518_test.go:98: MA1518 exact kind=ffmpeg-xz mode=0 records=80 gated=80 anchor=0 selected_native=0 bytes=5242880 improved=0 ns=26666518
+    ma1518_test.go:98: MA1518 exact kind=ffmpeg-xz mode=1 records=80 gated=80 anchor=0 selected_native=0 bytes=5242880 improved=0 ns=975894559
+    ma1518_test.go:98: MA1518 exact kind=ffmpeg-xz mode=2 records=80 gated=80 anchor=0 selected_native=0 bytes=5242880 improved=0 ns=17219133
+    ma1518_test.go:98: MA1518 exact kind=go-binary mode=0 records=80 gated=0 anchor=0 selected_native=80 bytes=2107881 improved=0 ns=1348537634
+    ma1518_test.go:98: MA1518 exact kind=go-binary mode=1 records=80 gated=0 anchor=0 selected_native=80 bytes=2107881 improved=0 ns=1301751302
+    ma1518_test.go:98: MA1518 exact kind=go-binary mode=2 records=80 gated=0 anchor=0 selected_native=80 bytes=2107881 improved=0 ns=1310145148
+    ma1518_test.go:98: MA1518 exact kind=engine-text mode=0 records=80 gated=0 anchor=0 selected_native=80 bytes=1524773 improved=0 ns=1454698912
+    ma1518_test.go:98: MA1518 exact kind=engine-text mode=1 records=80 gated=0 anchor=0 selected_native=80 bytes=1524773 improved=0 ns=1366891862
+    ma1518_test.go:98: MA1518 exact kind=engine-text mode=2 records=80 gated=0 anchor=0 selected_native=80 bytes=1524773 improved=0 ns=1349991686
+    ma1518_test.go:98: MA1518 exact kind=short-repeat mode=0 records=80 gated=80 anchor=80 selected_native=0 bytes=1773380 improved=0 ns=38955567
+    ma1518_test.go:98: MA1518 exact kind=short-repeat mode=1 records=80 gated=80 anchor=80 selected_native=80 bytes=1766729 improved=80 ns=399367311
+    ma1518_test.go:98: MA1518 exact kind=short-repeat mode=2 records=80 gated=80 anchor=80 selected_native=80 bytes=1766729 improved=80 ns=405918595
+    ma1518_test.go:98: MA1518 exact kind=long-repeat mode=0 records=80 gated=80 anchor=80 selected_native=0 bytes=5242880 improved=0 ns=30171001
+    ma1518_test.go:98: MA1518 exact kind=long-repeat mode=1 records=80 gated=80 anchor=80 selected_native=80 bytes=3506019 improved=80 ns=751842590
+    ma1518_test.go:98: MA1518 exact kind=long-repeat mode=2 records=80 gated=80 anchor=80 selected_native=80 bytes=3506019 improved=80 ns=747721786
+    ma1518_test.go:98: MA1518 exact kind=late-repeat mode=0 records=80 gated=80 anchor=80 selected_native=0 bytes=5242880 improved=0 ns=30139493
+    ma1518_test.go:98: MA1518 exact kind=late-repeat mode=1 records=80 gated=80 anchor=80 selected_native=80 bytes=3997964 improved=80 ns=913363143
+    ma1518_test.go:98: MA1518 exact kind=late-repeat mode=2 records=80 gated=80 anchor=80 selected_native=80 bytes=3997964 improved=80 ns=943764233
+--- PASS: TestMA1518NativeEntropyGateOracle (17.27s)
+PASS
+ok  	zeros3	17.291s
