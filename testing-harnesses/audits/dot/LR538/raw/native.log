@@ -1,0 +1,20 @@
+=== RUN   TestLR538StockReclaim
+=== RUN   TestLR538StockReclaim/0
+    lr538_test.go:184: LR538 row lane=0 pct=24 improved=false source_cap=624897 staged=107972 pack_net=467538 allocated_net=475136 selected=3 signed=8
+    lr538_test.go:184: LR538 row lane=0 pct=24 improved=true source_cap=624897 staged=107972 pack_net=467538 allocated_net=475136 selected=3 signed=8
+    lr538_test.go:184: LR538 row lane=0 pct=47 improved=false source_cap=1223757 staged=224480 pack_net=991051 allocated_net=1003520 selected=4 signed=8
+    lr538_test.go:184: LR538 row lane=0 pct=47 improved=true source_cap=1223757 staged=224480 pack_net=991051 allocated_net=1003520 selected=4 signed=8
+    lr538_test.go:184: LR538 row lane=0 pct=60 improved=false source_cap=1562244 staged=260180 pack_net=1258919 allocated_net=1265664 selected=3 signed=8
+    lr538_test.go:184: LR538 row lane=0 pct=60 improved=true source_cap=1562244 staged=260180 pack_net=1258919 allocated_net=1265664 selected=3 signed=8
+=== RUN   TestLR538StockReclaim/1
+    lr538_test.go:184: LR538 row lane=1 pct=24 improved=false source_cap=631589 staged=107240 pack_net=469305 allocated_net=471040 selected=2 signed=8
+    lr538_test.go:184: LR538 row lane=1 pct=24 improved=true source_cap=631589 staged=107240 pack_net=469305 allocated_net=471040 selected=2 signed=8
+    lr538_test.go:184: LR538 row lane=1 pct=47 improved=false source_cap=1236862 staged=222020 pack_net=991658 allocated_net=995328 selected=3 signed=8
+    lr538_test.go:184: LR538 row lane=1 pct=47 improved=true source_cap=1236862 staged=222020 pack_net=991658 allocated_net=995328 selected=3 signed=8
+    lr538_test.go:184: LR538 row lane=1 pct=60 improved=false source_cap=1578973 staged=270572 pack_net=1159985 allocated_net=1167360 selected=5 signed=8
+    lr538_test.go:184: LR538 row lane=1 pct=60 improved=true source_cap=1578973 staged=308732 pack_net=1269024 allocated_net=1277952 selected=5 signed=8
+--- PASS: TestLR538StockReclaim (2.32s)
+    --- PASS: TestLR538StockReclaim/0 (1.39s)
+    --- PASS: TestLR538StockReclaim/1 (0.93s)
+PASS
+ok  	zeros3	2.338s
