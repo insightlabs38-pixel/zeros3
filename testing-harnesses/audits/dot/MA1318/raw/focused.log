@@ -1,0 +1,121 @@
+=== RUN   TestMA1318MemoUnderLoad
+=== RUN   TestMA1318MemoUnderLoad/nil-small
+    ma1318_test.go:147: lane=nil-small ids=1024 memo=0 survivors=0 pair=0 mode=0 wall=176005 alloc=262144 mallocs=8
+    ma1318_test.go:147: lane=nil-small ids=1024 memo=0 survivors=0 pair=0 mode=1 wall=671 alloc=0 mallocs=0
+    ma1318_test.go:147: lane=nil-small ids=1024 memo=0 survivors=0 pair=0 mode=2 wall=651 alloc=0 mallocs=0
+    ma1318_test.go:147: lane=nil-small ids=1024 memo=0 survivors=0 pair=1 mode=1 wall=390 alloc=0 mallocs=0
+    ma1318_test.go:147: lane=nil-small ids=1024 memo=0 survivors=0 pair=1 mode=2 wall=221 alloc=0 mallocs=0
+    ma1318_test.go:147: lane=nil-small ids=1024 memo=0 survivors=0 pair=1 mode=0 wall=214893 alloc=262144 mallocs=8
+    ma1318_test.go:147: lane=nil-small ids=1024 memo=0 survivors=0 pair=2 mode=2 wall=311 alloc=0 mallocs=0
+    ma1318_test.go:147: lane=nil-small ids=1024 memo=0 survivors=0 pair=2 mode=0 wall=193311 alloc=262144 mallocs=8
+    ma1318_test.go:147: lane=nil-small ids=1024 memo=0 survivors=0 pair=2 mode=1 wall=171 alloc=0 mallocs=0
+    ma1318_test.go:147: lane=nil-small ids=1024 memo=0 survivors=0 pair=3 mode=0 wall=139650 alloc=262144 mallocs=8
+    ma1318_test.go:147: lane=nil-small ids=1024 memo=0 survivors=0 pair=3 mode=1 wall=151 alloc=0 mallocs=0
+    ma1318_test.go:147: lane=nil-small ids=1024 memo=0 survivors=0 pair=3 mode=2 wall=130 alloc=0 mallocs=0
+    ma1318_test.go:147: lane=nil-small ids=1024 memo=0 survivors=0 pair=4 mode=1 wall=370 alloc=0 mallocs=0
+    ma1318_test.go:147: lane=nil-small ids=1024 memo=0 survivors=0 pair=4 mode=2 wall=171 alloc=0 mallocs=0
+    ma1318_test.go:147: lane=nil-small ids=1024 memo=0 survivors=0 pair=4 mode=0 wall=187002 alloc=262144 mallocs=8
+    ma1318_test.go:147: lane=nil-small ids=1024 memo=0 survivors=0 pair=5 mode=2 wall=451 alloc=0 mallocs=0
+    ma1318_test.go:147: lane=nil-small ids=1024 memo=0 survivors=0 pair=5 mode=0 wall=112159 alloc=262144 mallocs=8
+    ma1318_test.go:147: lane=nil-small ids=1024 memo=0 survivors=0 pair=5 mode=1 wall=351 alloc=0 mallocs=0
+    ma1318_test.go:147: lane=nil-small ids=1024 memo=0 survivors=0 pair=6 mode=0 wall=165188 alloc=262144 mallocs=8
+    ma1318_test.go:147: lane=nil-small ids=1024 memo=0 survivors=0 pair=6 mode=1 wall=330 alloc=0 mallocs=0
+    ma1318_test.go:147: lane=nil-small ids=1024 memo=0 survivors=0 pair=6 mode=2 wall=280 alloc=0 mallocs=0
+=== RUN   TestMA1318MemoUnderLoad/nil-large
+    ma1318_test.go:147: lane=nil-large ids=65536 memo=0 survivors=0 pair=0 mode=0 wall=13799333 alloc=16777216 mallocs=8
+    ma1318_test.go:147: lane=nil-large ids=65536 memo=0 survivors=0 pair=0 mode=1 wall=901 alloc=0 mallocs=0
+    ma1318_test.go:147: lane=nil-large ids=65536 memo=0 survivors=0 pair=0 mode=2 wall=691 alloc=0 mallocs=0
+    ma1318_test.go:147: lane=nil-large ids=65536 memo=0 survivors=0 pair=1 mode=1 wall=330 alloc=0 mallocs=0
+    ma1318_test.go:147: lane=nil-large ids=65536 memo=0 survivors=0 pair=1 mode=2 wall=330 alloc=0 mallocs=0
+    ma1318_test.go:147: lane=nil-large ids=65536 memo=0 survivors=0 pair=1 mode=0 wall=10462298 alloc=16777216 mallocs=8
+    ma1318_test.go:147: lane=nil-large ids=65536 memo=0 survivors=0 pair=2 mode=2 wall=781 alloc=0 mallocs=0
+    ma1318_test.go:147: lane=nil-large ids=65536 memo=0 survivors=0 pair=2 mode=0 wall=8398094 alloc=16777216 mallocs=8
+    ma1318_test.go:147: lane=nil-large ids=65536 memo=0 survivors=0 pair=2 mode=1 wall=901 alloc=0 mallocs=0
+    ma1318_test.go:147: lane=nil-large ids=65536 memo=0 survivors=0 pair=3 mode=0 wall=8323221 alloc=16777216 mallocs=8
+    ma1318_test.go:147: lane=nil-large ids=65536 memo=0 survivors=0 pair=3 mode=1 wall=712 alloc=0 mallocs=0
+    ma1318_test.go:147: lane=nil-large ids=65536 memo=0 survivors=0 pair=3 mode=2 wall=671 alloc=0 mallocs=0
+    ma1318_test.go:147: lane=nil-large ids=65536 memo=0 survivors=0 pair=4 mode=1 wall=531 alloc=0 mallocs=0
+    ma1318_test.go:147: lane=nil-large ids=65536 memo=0 survivors=0 pair=4 mode=2 wall=470 alloc=0 mallocs=0
+    ma1318_test.go:147: lane=nil-large ids=65536 memo=0 survivors=0 pair=4 mode=0 wall=9400964 alloc=16777216 mallocs=8
+    ma1318_test.go:147: lane=nil-large ids=65536 memo=0 survivors=0 pair=5 mode=2 wall=1011 alloc=0 mallocs=0
+    ma1318_test.go:147: lane=nil-large ids=65536 memo=0 survivors=0 pair=5 mode=0 wall=7868181 alloc=16777216 mallocs=8
+    ma1318_test.go:147: lane=nil-large ids=65536 memo=0 survivors=0 pair=5 mode=1 wall=1182 alloc=0 mallocs=0
+    ma1318_test.go:147: lane=nil-large ids=65536 memo=0 survivors=0 pair=6 mode=0 wall=8192875 alloc=16777216 mallocs=8
+    ma1318_test.go:147: lane=nil-large ids=65536 memo=0 survivors=0 pair=6 mode=1 wall=1132 alloc=0 mallocs=0
+    ma1318_test.go:147: lane=nil-large ids=65536 memo=0 survivors=0 pair=6 mode=2 wall=2304 alloc=0 mallocs=0
+=== RUN   TestMA1318MemoUnderLoad/warm-overlap
+    ma1318_test.go:147: lane=warm-overlap ids=16384 memo=8192 survivors=910 pair=0 mode=0 wall=12604665 alloc=10491392 mallocs=288
+    ma1318_test.go:147: lane=warm-overlap ids=16384 memo=8192 survivors=910 pair=0 mode=1 wall=11880123 alloc=6297088 mallocs=280
+    ma1318_test.go:147: lane=warm-overlap ids=16384 memo=8192 survivors=910 pair=0 mode=2 wall=9687851 alloc=6297088 mallocs=280
+    ma1318_test.go:147: lane=warm-overlap ids=16384 memo=8192 survivors=910 pair=1 mode=1 wall=10699490 alloc=6297088 mallocs=280
+    ma1318_test.go:147: lane=warm-overlap ids=16384 memo=8192 survivors=910 pair=1 mode=2 wall=10636049 alloc=6297088 mallocs=280
+    ma1318_test.go:147: lane=warm-overlap ids=16384 memo=8192 survivors=910 pair=1 mode=0 wall=12085507 alloc=10491504 mallocs=289
+    ma1318_test.go:147: lane=warm-overlap ids=16384 memo=8192 survivors=910 pair=2 mode=2 wall=10737231 alloc=6297200 mallocs=281
+    ma1318_test.go:147: lane=warm-overlap ids=16384 memo=8192 survivors=910 pair=2 mode=0 wall=12309730 alloc=10491392 mallocs=288
+    ma1318_test.go:147: lane=warm-overlap ids=16384 memo=8192 survivors=910 pair=2 mode=1 wall=11277611 alloc=6297088 mallocs=280
+    ma1318_test.go:147: lane=warm-overlap ids=16384 memo=8192 survivors=910 pair=3 mode=0 wall=12673391 alloc=10491392 mallocs=288
+    ma1318_test.go:147: lane=warm-overlap ids=16384 memo=8192 survivors=910 pair=3 mode=1 wall=11733618 alloc=6297088 mallocs=280
+    ma1318_test.go:147: lane=warm-overlap ids=16384 memo=8192 survivors=910 pair=3 mode=2 wall=12002102 alloc=6297200 mallocs=281
+    ma1318_test.go:147: lane=warm-overlap ids=16384 memo=8192 survivors=910 pair=4 mode=1 wall=11503861 alloc=6297088 mallocs=280
+    ma1318_test.go:147: lane=warm-overlap ids=16384 memo=8192 survivors=910 pair=4 mode=2 wall=9761462 alloc=6297088 mallocs=280
+    ma1318_test.go:147: lane=warm-overlap ids=16384 memo=8192 survivors=910 pair=4 mode=0 wall=12133820 alloc=10491392 mallocs=288
+    ma1318_test.go:147: lane=warm-overlap ids=16384 memo=8192 survivors=910 pair=5 mode=2 wall=10670946 alloc=6297088 mallocs=280
+    ma1318_test.go:147: lane=warm-overlap ids=16384 memo=8192 survivors=910 pair=5 mode=0 wall=13857050 alloc=10491392 mallocs=288
+    ma1318_test.go:147: lane=warm-overlap ids=16384 memo=8192 survivors=910 pair=5 mode=1 wall=11733617 alloc=6297088 mallocs=280
+    ma1318_test.go:147: lane=warm-overlap ids=16384 memo=8192 survivors=910 pair=6 mode=0 wall=12885327 alloc=10491392 mallocs=288
+    ma1318_test.go:147: lane=warm-overlap ids=16384 memo=8192 survivors=910 pair=6 mode=1 wall=11905105 alloc=6297088 mallocs=280
+    ma1318_test.go:147: lane=warm-overlap ids=16384 memo=8192 survivors=910 pair=6 mode=2 wall=11017343 alloc=6297088 mallocs=280
+=== RUN   TestMA1318MemoUnderLoad/warm-disjoint
+    ma1318_test.go:147: lane=warm-disjoint ids=16384 memo=8192 survivors=8192 pair=0 mode=0 wall=11192066 alloc=10491392 mallocs=288
+    ma1318_test.go:147: lane=warm-disjoint ids=16384 memo=8192 survivors=8192 pair=0 mode=1 wall=9748633 alloc=6297088 mallocs=280
+    ma1318_test.go:147: lane=warm-disjoint ids=16384 memo=8192 survivors=8192 pair=0 mode=2 wall=4015127 alloc=0 mallocs=0
+    ma1318_test.go:147: lane=warm-disjoint ids=16384 memo=8192 survivors=8192 pair=1 mode=1 wall=9477725 alloc=6297088 mallocs=280
+    ma1318_test.go:147: lane=warm-disjoint ids=16384 memo=8192 survivors=8192 pair=1 mode=2 wall=4003270 alloc=0 mallocs=0
+    ma1318_test.go:147: lane=warm-disjoint ids=16384 memo=8192 survivors=8192 pair=1 mode=0 wall=9995483 alloc=10491392 mallocs=288
+    ma1318_test.go:147: lane=warm-disjoint ids=16384 memo=8192 survivors=8192 pair=2 mode=2 wall=3588395 alloc=0 mallocs=0
+    ma1318_test.go:147: lane=warm-disjoint ids=16384 memo=8192 survivors=8192 pair=2 mode=0 wall=8526793 alloc=10491392 mallocs=288
+    ma1318_test.go:147: lane=warm-disjoint ids=16384 memo=8192 survivors=8192 pair=2 mode=1 wall=8688716 alloc=6297088 mallocs=280
+    ma1318_test.go:147: lane=warm-disjoint ids=16384 memo=8192 survivors=8192 pair=3 mode=0 wall=7901812 alloc=10491392 mallocs=288
+    ma1318_test.go:147: lane=warm-disjoint ids=16384 memo=8192 survivors=8192 pair=3 mode=1 wall=8904001 alloc=6297088 mallocs=280
+    ma1318_test.go:147: lane=warm-disjoint ids=16384 memo=8192 survivors=8192 pair=3 mode=2 wall=4900671 alloc=0 mallocs=0
+    ma1318_test.go:147: lane=warm-disjoint ids=16384 memo=8192 survivors=8192 pair=4 mode=1 wall=9603518 alloc=6297088 mallocs=280
+    ma1318_test.go:147: lane=warm-disjoint ids=16384 memo=8192 survivors=8192 pair=4 mode=2 wall=3683397 alloc=0 mallocs=0
+    ma1318_test.go:147: lane=warm-disjoint ids=16384 memo=8192 survivors=8192 pair=4 mode=0 wall=9355831 alloc=10491392 mallocs=288
+    ma1318_test.go:147: lane=warm-disjoint ids=16384 memo=8192 survivors=8192 pair=5 mode=2 wall=3753933 alloc=0 mallocs=0
+    ma1318_test.go:147: lane=warm-disjoint ids=16384 memo=8192 survivors=8192 pair=5 mode=0 wall=8614610 alloc=10491392 mallocs=288
+    ma1318_test.go:147: lane=warm-disjoint ids=16384 memo=8192 survivors=8192 pair=5 mode=1 wall=8636608 alloc=6297088 mallocs=280
+    ma1318_test.go:147: lane=warm-disjoint ids=16384 memo=8192 survivors=8192 pair=6 mode=0 wall=8670650 alloc=10491392 mallocs=288
+    ma1318_test.go:147: lane=warm-disjoint ids=16384 memo=8192 survivors=8192 pair=6 mode=1 wall=8603833 alloc=6297088 mallocs=280
+    ma1318_test.go:147: lane=warm-disjoint ids=16384 memo=8192 survivors=8192 pair=6 mode=2 wall=4141447 alloc=0 mallocs=0
+=== RUN   TestMA1318MemoUnderLoad/warm-late-overlap
+    ma1318_test.go:147: lane=warm-late-overlap ids=16384 memo=8192 survivors=8191 pair=0 mode=0 wall=8253481 alloc=10491392 mallocs=288
+    ma1318_test.go:147: lane=warm-late-overlap ids=16384 memo=8192 survivors=8191 pair=0 mode=1 wall=8680819 alloc=6297088 mallocs=280
+    ma1318_test.go:147: lane=warm-late-overlap ids=16384 memo=8192 survivors=8191 pair=0 mode=2 wall=12783264 alloc=6297088 mallocs=280
+    ma1318_test.go:147: lane=warm-late-overlap ids=16384 memo=8192 survivors=8191 pair=1 mode=1 wall=8474794 alloc=6297088 mallocs=280
+    ma1318_test.go:147: lane=warm-late-overlap ids=16384 memo=8192 survivors=8191 pair=1 mode=2 wall=12364156 alloc=6297088 mallocs=280
+    ma1318_test.go:147: lane=warm-late-overlap ids=16384 memo=8192 survivors=8191 pair=1 mode=0 wall=8731116 alloc=10491392 mallocs=288
+    ma1318_test.go:147: lane=warm-late-overlap ids=16384 memo=8192 survivors=8191 pair=2 mode=2 wall=12777135 alloc=6297088 mallocs=280
+    ma1318_test.go:147: lane=warm-late-overlap ids=16384 memo=8192 survivors=8191 pair=2 mode=0 wall=7841199 alloc=10491392 mallocs=288
+    ma1318_test.go:147: lane=warm-late-overlap ids=16384 memo=8192 survivors=8191 pair=2 mode=1 wall=8121512 alloc=6297088 mallocs=280
+    ma1318_test.go:147: lane=warm-late-overlap ids=16384 memo=8192 survivors=8191 pair=3 mode=0 wall=7622530 alloc=10491392 mallocs=288
+    ma1318_test.go:147: lane=warm-late-overlap ids=16384 memo=8192 survivors=8191 pair=3 mode=1 wall=8162805 alloc=6297088 mallocs=280
+    ma1318_test.go:147: lane=warm-late-overlap ids=16384 memo=8192 survivors=8191 pair=3 mode=2 wall=12589897 alloc=6297200 mallocs=281
+    ma1318_test.go:147: lane=warm-late-overlap ids=16384 memo=8192 survivors=8191 pair=4 mode=1 wall=8266801 alloc=6297088 mallocs=280
+    ma1318_test.go:147: lane=warm-late-overlap ids=16384 memo=8192 survivors=8191 pair=4 mode=2 wall=13503769 alloc=6297088 mallocs=280
+    ma1318_test.go:147: lane=warm-late-overlap ids=16384 memo=8192 survivors=8191 pair=4 mode=0 wall=7607217 alloc=10491392 mallocs=288
+    ma1318_test.go:147: lane=warm-late-overlap ids=16384 memo=8192 survivors=8191 pair=5 mode=2 wall=12239814 alloc=6297088 mallocs=280
+    ma1318_test.go:147: lane=warm-late-overlap ids=16384 memo=8192 survivors=8191 pair=5 mode=0 wall=7909443 alloc=10491392 mallocs=288
+    ma1318_test.go:147: lane=warm-late-overlap ids=16384 memo=8192 survivors=8191 pair=5 mode=1 wall=9390158 alloc=6297088 mallocs=280
+    ma1318_test.go:147: lane=warm-late-overlap ids=16384 memo=8192 survivors=8191 pair=6 mode=0 wall=8869959 alloc=10491504 mallocs=289
+    ma1318_test.go:147: lane=warm-late-overlap ids=16384 memo=8192 survivors=8191 pair=6 mode=1 wall=8620899 alloc=6297088 mallocs=280
+    ma1318_test.go:147: lane=warm-late-overlap ids=16384 memo=8192 survivors=8191 pair=6 mode=2 wall=13533223 alloc=6297088 mallocs=280
+--- PASS: TestMA1318MemoUnderLoad (0.94s)
+    --- PASS: TestMA1318MemoUnderLoad/nil-small (0.01s)
+    --- PASS: TestMA1318MemoUnderLoad/nil-large (0.10s)
+    --- PASS: TestMA1318MemoUnderLoad/warm-overlap (0.29s)
+    --- PASS: TestMA1318MemoUnderLoad/warm-disjoint (0.25s)
+    --- PASS: TestMA1318MemoUnderLoad/warm-late-overlap (0.29s)
+=== RUN   TestMA1318MemoCASRetry
+--- PASS: TestMA1318MemoCASRetry (0.00s)
+PASS
+ok  	zeros3	0.950s
