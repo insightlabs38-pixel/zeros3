@@ -1,0 +1,82 @@
+=== RUN   TestMA1229SignedRemoteFDs
+=== RUN   TestMA1229SignedRemoteFDs/raw
+    ma1229_test.go:126: lane=raw fd_cap=0 pair=0 borrow=false opens=49 loans=0 mismatch=0 cpu=306553000 wall=261109740 alloc=4462320 mallocs=21247 wire=999424 gets=48
+    ma1229_test.go:126: lane=raw fd_cap=0 pair=0 borrow=true opens=49 loans=49 mismatch=0 cpu=64392000 wall=57930621 alloc=9705128 mallocs=21362 wire=999424 gets=48
+    ma1229_test.go:126: lane=raw fd_cap=0 pair=1 borrow=true opens=49 loans=49 mismatch=0 cpu=20405000 wall=17503037 alloc=4082368 mallocs=20287 wire=999424 gets=48
+    ma1229_test.go:126: lane=raw fd_cap=0 pair=1 borrow=false opens=49 loans=0 mismatch=0 cpu=17787000 wall=15125455 alloc=4087616 mallocs=20245 wire=999424 gets=48
+    ma1229_test.go:126: lane=raw fd_cap=0 pair=2 borrow=false opens=49 loans=0 mismatch=0 cpu=23469000 wall=19531083 alloc=4093168 mallocs=20282 wire=999424 gets=48
+    ma1229_test.go:126: lane=raw fd_cap=0 pair=2 borrow=true opens=49 loans=49 mismatch=0 cpu=25157000 wall=20577946 alloc=4363344 mallocs=20296 wire=999424 gets=48
+    ma1229_test.go:126: lane=raw fd_cap=0 pair=3 borrow=true opens=49 loans=49 mismatch=0 cpu=25614000 wall=20680861 alloc=4354368 mallocs=20301 wire=999424 gets=48
+    ma1229_test.go:126: lane=raw fd_cap=0 pair=3 borrow=false opens=49 loans=0 mismatch=0 cpu=22539000 wall=19515725 alloc=4082624 mallocs=20244 wire=999424 gets=48
+    ma1229_test.go:126: lane=raw fd_cap=0 pair=4 borrow=false opens=49 loans=0 mismatch=0 cpu=23566000 wall=21327360 alloc=4091296 mallocs=20245 wire=999424 gets=48
+    ma1229_test.go:126: lane=raw fd_cap=0 pair=4 borrow=true opens=49 loans=49 mismatch=0 cpu=17885000 wall=14897090 alloc=4090512 mallocs=20291 wire=999424 gets=48
+    ma1229_test.go:126: lane=raw fd_cap=0 pair=5 borrow=true opens=49 loans=49 mismatch=0 cpu=20392000 wall=17092333 alloc=4353712 mallocs=20292 wire=999424 gets=48
+    ma1229_test.go:126: lane=raw fd_cap=0 pair=5 borrow=false opens=49 loans=0 mismatch=0 cpu=19585000 wall=16271776 alloc=4360624 mallocs=20252 wire=999424 gets=48
+    ma1229_test.go:126: lane=raw fd_cap=64 pair=0 borrow=false opens=49 loans=0 mismatch=0 cpu=20831000 wall=17424809 alloc=4357728 mallocs=20242 wire=999424 gets=48
+    ma1229_test.go:126: lane=raw fd_cap=64 pair=0 borrow=true opens=2 loans=49 mismatch=0 cpu=18966000 wall=16026206 alloc=4064136 mallocs=20054 wire=999424 gets=48
+    ma1229_test.go:126: lane=raw fd_cap=64 pair=1 borrow=true opens=2 loans=49 mismatch=0 cpu=16804000 wall=14636632 alloc=4334200 mallocs=20053 wire=999424 gets=48
+    ma1229_test.go:126: lane=raw fd_cap=64 pair=1 borrow=false opens=49 loans=0 mismatch=0 cpu=16117000 wall=13635673 alloc=4628096 mallocs=20244 wire=999424 gets=48
+    ma1229_test.go:126: lane=raw fd_cap=64 pair=2 borrow=false opens=49 loans=0 mismatch=0 cpu=14703000 wall=12315354 alloc=4078928 mallocs=20236 wire=999424 gets=48
+    ma1229_test.go:126: lane=raw fd_cap=64 pair=2 borrow=true opens=2 loans=49 mismatch=0 cpu=15297000 wall=12974358 alloc=4337224 mallocs=20063 wire=999424 gets=48
+    ma1229_test.go:126: lane=raw fd_cap=64 pair=3 borrow=true opens=2 loans=49 mismatch=0 cpu=15884000 wall=13835721 alloc=4073320 mallocs=20060 wire=999424 gets=48
+    ma1229_test.go:126: lane=raw fd_cap=64 pair=3 borrow=false opens=49 loans=0 mismatch=0 cpu=19712000 wall=16121585 alloc=4357744 mallocs=20241 wire=999424 gets=48
+    ma1229_test.go:126: lane=raw fd_cap=64 pair=4 borrow=false opens=49 loans=0 mismatch=0 cpu=21010000 wall=18466538 alloc=4359808 mallocs=20243 wire=999424 gets=48
+    ma1229_test.go:126: lane=raw fd_cap=64 pair=4 borrow=true opens=2 loans=49 mismatch=0 cpu=14777000 wall=12494149 alloc=4064024 mallocs=20053 wire=999424 gets=48
+    ma1229_test.go:126: lane=raw fd_cap=64 pair=5 borrow=true opens=2 loans=49 mismatch=0 cpu=16466000 wall=13995201 alloc=4334312 mallocs=20054 wire=999424 gets=48
+    ma1229_test.go:126: lane=raw fd_cap=64 pair=5 borrow=false opens=49 loans=0 mismatch=0 cpu=16974000 wall=14233145 alloc=4087376 mallocs=20240 wire=999424 gets=48
+=== RUN   TestMA1229SignedRemoteFDs/blocked
+    ma1229_test.go:126: lane=blocked fd_cap=0 pair=0 borrow=false opens=52 loans=0 mismatch=0 cpu=26099000 wall=22730384 alloc=8056792 mallocs=22035 wire=1196032 gets=51
+    ma1229_test.go:126: lane=blocked fd_cap=0 pair=0 borrow=true opens=49 loans=49 mismatch=0 cpu=22553000 wall=19540478 alloc=4551832 mallocs=20768 wire=1097728 gets=48
+    ma1229_test.go:126: lane=blocked fd_cap=0 pair=1 borrow=true opens=49 loans=49 mismatch=0 cpu=23667000 wall=19503577 alloc=4551848 mallocs=20768 wire=1097728 gets=48
+    ma1229_test.go:126: lane=blocked fd_cap=0 pair=1 borrow=false opens=49 loans=0 mismatch=0 cpu=22693000 wall=19344976 alloc=4557416 mallocs=20726 wire=1097728 gets=48
+    ma1229_test.go:126: lane=blocked fd_cap=0 pair=2 borrow=false opens=49 loans=0 mismatch=0 cpu=23753000 wall=20385692 alloc=4557064 mallocs=20723 wire=1097728 gets=48
+    ma1229_test.go:126: lane=blocked fd_cap=0 pair=2 borrow=true opens=49 loans=49 mismatch=0 cpu=19896000 wall=17150886 alloc=4560168 mallocs=20772 wire=1097728 gets=48
+    ma1229_test.go:126: lane=blocked fd_cap=0 pair=3 borrow=true opens=49 loans=49 mismatch=0 cpu=18683000 wall=16222117 alloc=4551944 mallocs=20770 wire=1097728 gets=48
+    ma1229_test.go:126: lane=blocked fd_cap=0 pair=3 borrow=false opens=49 loans=0 mismatch=0 cpu=18447000 wall=15728312 alloc=4548648 mallocs=20718 wire=1097728 gets=48
+    ma1229_test.go:126: lane=blocked fd_cap=0 pair=4 borrow=false opens=49 loans=0 mismatch=0 cpu=20821000 wall=18074097 alloc=4549192 mallocs=20723 wire=1097728 gets=48
+    ma1229_test.go:126: lane=blocked fd_cap=0 pair=4 borrow=true opens=49 loans=49 mismatch=0 cpu=22071000 wall=19106487 alloc=4551896 mallocs=20768 wire=1097728 gets=48
+    ma1229_test.go:126: lane=blocked fd_cap=0 pair=5 borrow=true opens=49 loans=49 mismatch=0 cpu=20533000 wall=17540463 alloc=4551912 mallocs=20769 wire=1097728 gets=48
+    ma1229_test.go:126: lane=blocked fd_cap=0 pair=5 borrow=false opens=49 loans=0 mismatch=0 cpu=16146000 wall=14189513 alloc=4557032 mallocs=20724 wire=1097728 gets=48
+    ma1229_test.go:126: lane=blocked fd_cap=64 pair=0 borrow=false opens=49 loans=0 mismatch=0 cpu=21600000 wall=17944517 alloc=4559080 mallocs=20724 wire=1097728 gets=48
+    ma1229_test.go:126: lane=blocked fd_cap=64 pair=0 borrow=true opens=3 loans=49 mismatch=0 cpu=24866000 wall=21655889 alloc=4534456 mallocs=20543 wire=1097728 gets=48
+    ma1229_test.go:126: lane=blocked fd_cap=64 pair=1 borrow=true opens=3 loans=49 mismatch=0 cpu=21002000 wall=17875147 alloc=4542296 mallocs=20543 wire=1097728 gets=48
+    ma1229_test.go:126: lane=blocked fd_cap=64 pair=1 borrow=false opens=49 loans=0 mismatch=0 cpu=22130000 wall=18791373 alloc=4548632 mallocs=20718 wire=1097728 gets=48
+    ma1229_test.go:126: lane=blocked fd_cap=64 pair=2 borrow=false opens=49 loans=0 mismatch=0 cpu=20014000 wall=17188203 alloc=4557016 mallocs=20723 wire=1097728 gets=48
+    ma1229_test.go:126: lane=blocked fd_cap=64 pair=2 borrow=true opens=3 loans=49 mismatch=0 cpu=19911000 wall=17392666 alloc=4542424 mallocs=20544 wire=1097728 gets=48
+    ma1229_test.go:126: lane=blocked fd_cap=64 pair=3 borrow=true opens=3 loans=49 mismatch=0 cpu=23450000 wall=20412070 alloc=4542888 mallocs=20548 wire=1097728 gets=48
+    ma1229_test.go:126: lane=blocked fd_cap=64 pair=3 borrow=false opens=49 loans=0 mismatch=0 cpu=20734000 wall=17626553 alloc=4557000 mallocs=20723 wire=1097728 gets=48
+    ma1229_test.go:126: lane=blocked fd_cap=64 pair=4 borrow=false opens=49 loans=0 mismatch=0 cpu=21393000 wall=18298675 alloc=4557336 mallocs=20725 wire=1097728 gets=48
+    ma1229_test.go:126: lane=blocked fd_cap=64 pair=4 borrow=true opens=3 loans=49 mismatch=0 cpu=19560000 wall=16761394 alloc=4533960 mallocs=20539 wire=1097728 gets=48
+    ma1229_test.go:126: lane=blocked fd_cap=64 pair=5 borrow=true opens=3 loans=49 mismatch=0 cpu=18698000 wall=16011639 alloc=4534008 mallocs=20539 wire=1097728 gets=48
+    ma1229_test.go:126: lane=blocked fd_cap=64 pair=5 borrow=false opens=49 loans=0 mismatch=0 cpu=20194000 wall=17297727 alloc=4557512 mallocs=20727 wire=1097728 gets=48
+=== RUN   TestMA1229SignedRemoteFDs/native
+    ma1229_test.go:126: lane=native fd_cap=0 pair=0 borrow=false opens=49 loans=0 mismatch=0 cpu=83668000 wall=71576562 alloc=10280832 mallocs=21471 wire=1409024 gets=48
+    ma1229_test.go:126: lane=native fd_cap=0 pair=0 borrow=true opens=49 loans=49 mismatch=0 cpu=65161000 wall=60682709 alloc=6780984 mallocs=20816 wire=1409024 gets=48
+    ma1229_test.go:126: lane=native fd_cap=0 pair=1 borrow=true opens=49 loans=49 mismatch=0 cpu=68594000 wall=62214928 alloc=6781048 mallocs=20816 wire=1409024 gets=48
+    ma1229_test.go:126: lane=native fd_cap=0 pair=1 borrow=false opens=49 loans=0 mismatch=0 cpu=61168000 wall=57494265 alloc=6777464 mallocs=20762 wire=1409024 gets=48
+    ma1229_test.go:126: lane=native fd_cap=0 pair=2 borrow=false opens=49 loans=0 mismatch=0 cpu=60023000 wall=57164338 alloc=6777848 mallocs=20767 wire=1409024 gets=48
+    ma1229_test.go:126: lane=native fd_cap=0 pair=2 borrow=true opens=49 loans=49 mismatch=0 cpu=62394000 wall=59415034 alloc=6772168 mallocs=20807 wire=1409024 gets=48
+    ma1229_test.go:126: lane=native fd_cap=0 pair=3 borrow=true opens=49 loans=49 mismatch=0 cpu=59158000 wall=56223024 alloc=6780984 mallocs=20816 wire=1409024 gets=48
+    ma1229_test.go:126: lane=native fd_cap=0 pair=3 borrow=false opens=49 loans=0 mismatch=0 cpu=67554000 wall=64673604 alloc=6769416 mallocs=20761 wire=1409024 gets=48
+    ma1229_test.go:126: lane=native fd_cap=0 pair=4 borrow=false opens=49 loans=0 mismatch=0 cpu=68144000 wall=64531961 alloc=6776880 mallocs=20758 wire=1409024 gets=48
+    ma1229_test.go:126: lane=native fd_cap=0 pair=4 borrow=true opens=49 loans=49 mismatch=0 cpu=64709000 wall=62628958 alloc=6772904 mallocs=20814 wire=1409024 gets=48
+    ma1229_test.go:126: lane=native fd_cap=0 pair=5 borrow=true opens=49 loans=49 mismatch=0 cpu=61039000 wall=57970442 alloc=6772584 mallocs=20810 wire=1409024 gets=48
+    ma1229_test.go:126: lane=native fd_cap=0 pair=5 borrow=false opens=49 loans=0 mismatch=0 cpu=60193000 wall=57094172 alloc=6769016 mallocs=20757 wire=1409024 gets=48
+    ma1229_test.go:126: lane=native fd_cap=64 pair=0 borrow=false opens=49 loans=0 mismatch=0 cpu=62706000 wall=59019038 alloc=6769416 mallocs=20761 wire=1409024 gets=48
+    ma1229_test.go:126: lane=native fd_cap=64 pair=0 borrow=true opens=1 loans=49 mismatch=0 cpu=66367000 wall=62815664 alloc=6761976 mallocs=20573 wire=1409024 gets=48
+    ma1229_test.go:126: lane=native fd_cap=64 pair=1 borrow=true opens=1 loans=49 mismatch=0 cpu=66694000 wall=61759944 alloc=6754184 mallocs=20574 wire=1409024 gets=48
+    ma1229_test.go:126: lane=native fd_cap=64 pair=1 borrow=false opens=49 loans=0 mismatch=0 cpu=63164000 wall=59630750 alloc=6773624 mallocs=20801 wire=1409024 gets=48
+    ma1229_test.go:126: lane=native fd_cap=64 pair=2 borrow=false opens=49 loans=0 mismatch=0 cpu=61474000 wall=58293023 alloc=6770744 mallocs=20774 wire=1409024 gets=48
+    ma1229_test.go:126: lane=native fd_cap=64 pair=2 borrow=true opens=1 loans=49 mismatch=0 cpu=63245000 wall=59793090 alloc=6753944 mallocs=20572 wire=1409024 gets=48
+    ma1229_test.go:126: lane=native fd_cap=64 pair=3 borrow=true opens=1 loans=49 mismatch=0 cpu=66741000 wall=64048407 alloc=6762008 mallocs=20573 wire=1409024 gets=48
+    ma1229_test.go:126: lane=native fd_cap=64 pair=3 borrow=false opens=49 loans=0 mismatch=0 cpu=60440000 wall=57336347 alloc=6777720 mallocs=20765 wire=1409024 gets=48
+    ma1229_test.go:126: lane=native fd_cap=64 pair=4 borrow=false opens=49 loans=0 mismatch=0 cpu=61060000 wall=58189813 alloc=6769640 mallocs=20763 wire=1409024 gets=48
+    ma1229_test.go:126: lane=native fd_cap=64 pair=4 borrow=true opens=1 loans=49 mismatch=0 cpu=67809000 wall=63369028 alloc=6753608 mallocs=20568 wire=1409024 gets=48
+    ma1229_test.go:126: lane=native fd_cap=64 pair=5 borrow=true opens=1 loans=49 mismatch=0 cpu=63686000 wall=59939951 alloc=6753976 mallocs=20572 wire=1409024 gets=48
+    ma1229_test.go:126: lane=native fd_cap=64 pair=5 borrow=false opens=49 loans=0 mismatch=0 cpu=256109000 wall=233768809 alloc=6770856 mallocs=20775 wire=1409024 gets=48
+--- PASS: TestMA1229SignedRemoteFDs (7.92s)
+    --- PASS: TestMA1229SignedRemoteFDs/raw (1.32s)
+    --- PASS: TestMA1229SignedRemoteFDs/blocked (1.14s)
+    --- PASS: TestMA1229SignedRemoteFDs/native (5.41s)
+PASS
+ok  	zeros3	7.927s
