@@ -1,0 +1,24 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA1502BuildRawSidecar/large/stock-2         	       3	  40667548 ns/op	 467.86 MB/s	  830970 B/op	      54 allocs/op
+BenchmarkMA1502BuildRawSidecar/large/stock-2         	       3	  43770148 ns/op	 434.70 MB/s	  830965 B/op	      54 allocs/op
+BenchmarkMA1502BuildRawSidecar/large/stock-2         	       3	  39968768 ns/op	 476.04 MB/s	  830965 B/op	      54 allocs/op
+BenchmarkMA1502BuildRawSidecar/large/coread-2        	       3	  36684945 ns/op	 518.66 MB/s	  863546 B/op	      51 allocs/op
+BenchmarkMA1502BuildRawSidecar/large/coread-2        	       1	 135716222 ns/op	 140.20 MB/s	  863552 B/op	      51 allocs/op
+BenchmarkMA1502BuildRawSidecar/large/coread-2        	       1	 274439838 ns/op	  69.33 MB/s	  863552 B/op	      51 allocs/op
+BenchmarkMA1502BuildRawSidecar/mixed/stock-2         	      12	   9305535 ns/op	 482.80 MB/s	  174581 B/op	      42 allocs/op
+BenchmarkMA1502BuildRawSidecar/mixed/stock-2         	      14	   9823840 ns/op	 457.33 MB/s	  174580 B/op	      42 allocs/op
+BenchmarkMA1502BuildRawSidecar/mixed/stock-2         	      13	  11470336 ns/op	 391.68 MB/s	  174580 B/op	      42 allocs/op
+BenchmarkMA1502BuildRawSidecar/mixed/coread-2        	      14	   7984401 ns/op	 562.69 MB/s	  182580 B/op	      39 allocs/op
+BenchmarkMA1502BuildRawSidecar/mixed/coread-2        	      14	   9169174 ns/op	 489.98 MB/s	  182581 B/op	      39 allocs/op
+BenchmarkMA1502BuildRawSidecar/mixed/coread-2        	      14	   7994204 ns/op	 562.00 MB/s	  182582 B/op	      39 allocs/op
+BenchmarkMA1502BuildRawSidecar/tiny/stock-2          	      36	   2839575 ns/op	1445.42 MB/s	  121916 B/op	      23 allocs/op
+BenchmarkMA1502BuildRawSidecar/tiny/stock-2          	      37	   3077318 ns/op	1333.75 MB/s	  121916 B/op	      23 allocs/op
+BenchmarkMA1502BuildRawSidecar/tiny/stock-2          	      43	   3173924 ns/op	1293.15 MB/s	  121916 B/op	      23 allocs/op
+BenchmarkMA1502BuildRawSidecar/tiny/coread-2         	      40	   3136018 ns/op	1308.78 MB/s	  142589 B/op	      23 allocs/op
+BenchmarkMA1502BuildRawSidecar/tiny/coread-2         	      42	   3126308 ns/op	1312.85 MB/s	  142588 B/op	      23 allocs/op
+BenchmarkMA1502BuildRawSidecar/tiny/coread-2         	      40	   3492215 ns/op	1175.29 MB/s	  142588 B/op	      23 allocs/op
+PASS
+ok  	zeros3	2.587s
