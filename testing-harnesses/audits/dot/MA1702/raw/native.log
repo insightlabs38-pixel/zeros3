@@ -1,0 +1,39 @@
+=== RUN   TestMA1702HistoryBlockHoldout
+=== RUN   TestMA1702HistoryBlockHoldout/even
+    ma1702_test.go:71: MA1702 row lane=even history=5760 snapshots=0 pair=0 arm=0 alloc=16071328 count=77192 cpu_ns=31384000 wall_ns=20170609 gc_runs=5
+    ma1702_test.go:71: MA1702 row lane=even history=5760 snapshots=0 pair=0 arm=1 alloc=13843904 count=77183 cpu_ns=23681000 wall_ns=16459865 gc_runs=3
+    ma1702_test.go:71: MA1702 row lane=even history=5760 snapshots=0 pair=1 arm=1 alloc=13844016 count=77184 cpu_ns=24119000 wall_ns=16462153 gc_runs=3
+    ma1702_test.go:71: MA1702 row lane=even history=5760 snapshots=0 pair=1 arm=0 alloc=16017952 count=77191 cpu_ns=29439000 wall_ns=19422952 gc_runs=4
+    ma1702_test.go:71: MA1702 row lane=even history=5760 snapshots=0 pair=2 arm=0 alloc=16009048 count=77191 cpu_ns=37131000 wall_ns=24350190 gc_runs=5
+    ma1702_test.go:71: MA1702 row lane=even history=5760 snapshots=0 pair=2 arm=1 alloc=13844000 count=77184 cpu_ns=30298000 wall_ns=20775512 gc_runs=3
+    ma1702_test.go:71: MA1702 row lane=even history=5760 snapshots=0 pair=3 arm=1 alloc=13844512 count=77185 cpu_ns=29537000 wall_ns=20100504 gc_runs=3
+    ma1702_test.go:71: MA1702 row lane=even history=5760 snapshots=0 pair=3 arm=0 alloc=16063088 count=77190 cpu_ns=40290000 wall_ns=27344795 gc_runs=4
+    ma1702_test.go:71: MA1702 row lane=even history=5760 snapshots=0 pair=4 arm=0 alloc=16062864 count=77188 cpu_ns=31425000 wall_ns=21354734 gc_runs=3
+    ma1702_test.go:71: MA1702 row lane=even history=5760 snapshots=0 pair=4 arm=1 alloc=13789992 count=77185 cpu_ns=29309000 wall_ns=19143716 gc_runs=4
+    ma1702_test.go:71: MA1702 row lane=even history=5760 snapshots=0 pair=5 arm=1 alloc=13844016 count=77184 cpu_ns=25363000 wall_ns=17215114 gc_runs=3
+    ma1702_test.go:71: MA1702 row lane=even history=5760 snapshots=0 pair=5 arm=0 alloc=16062864 count=77188 cpu_ns=27979000 wall_ns=18341721 gc_runs=4
+    ma1702_test.go:71: MA1702 row lane=even history=5760 snapshots=0 pair=6 arm=0 alloc=16062960 count=77189 cpu_ns=26606000 wall_ns=18081941 gc_runs=4
+    ma1702_test.go:71: MA1702 row lane=even history=5760 snapshots=0 pair=6 arm=1 alloc=13843904 count=77183 cpu_ns=25786000 wall_ns=17647847 gc_runs=3
+    ma1702_test.go:71: MA1702 row lane=even history=5760 snapshots=0 pair=7 arm=1 alloc=13843920 count=77183 cpu_ns=25091000 wall_ns=17041162 gc_runs=3
+    ma1702_test.go:71: MA1702 row lane=even history=5760 snapshots=0 pair=7 arm=0 alloc=16016752 count=77188 cpu_ns=29463000 wall_ns=19575186 gc_runs=4
+=== RUN   TestMA1702HistoryBlockHoldout/skew-and-snapshot
+    ma1702_test.go:71: MA1702 row lane=skew-and-snapshot history=3867 snapshots=640 pair=0 arm=0 alloc=12853336 count=58987 cpu_ns=23274000 wall_ns=15572027 gc_runs=4
+    ma1702_test.go:71: MA1702 row lane=skew-and-snapshot history=3867 snapshots=640 pair=0 arm=1 alloc=11051832 count=58980 cpu_ns=23047000 wall_ns=15219305 gc_runs=3
+    ma1702_test.go:71: MA1702 row lane=skew-and-snapshot history=3867 snapshots=640 pair=1 arm=1 alloc=11053008 count=58984 cpu_ns=24472000 wall_ns=16152011 gc_runs=4
+    ma1702_test.go:71: MA1702 row lane=skew-and-snapshot history=3867 snapshots=640 pair=1 arm=0 alloc=12853568 count=58989 cpu_ns=23777000 wall_ns=15670469 gc_runs=4
+    ma1702_test.go:71: MA1702 row lane=skew-and-snapshot history=3867 snapshots=640 pair=2 arm=0 alloc=12853344 count=58987 cpu_ns=22345000 wall_ns=15319916 gc_runs=4
+    ma1702_test.go:71: MA1702 row lane=skew-and-snapshot history=3867 snapshots=640 pair=2 arm=1 alloc=11052216 count=58983 cpu_ns=21924000 wall_ns=14664063 gc_runs=3
+    ma1702_test.go:71: MA1702 row lane=skew-and-snapshot history=3867 snapshots=640 pair=3 arm=1 alloc=11052080 count=58982 cpu_ns=22449000 wall_ns=14893273 gc_runs=4
+    ma1702_test.go:71: MA1702 row lane=skew-and-snapshot history=3867 snapshots=640 pair=3 arm=0 alloc=12861944 count=58992 cpu_ns=22163000 wall_ns=14844003 gc_runs=5
+    ma1702_test.go:71: MA1702 row lane=skew-and-snapshot history=3867 snapshots=640 pair=4 arm=0 alloc=12853336 count=58986 cpu_ns=22744000 wall_ns=15442672 gc_runs=4
+    ma1702_test.go:71: MA1702 row lane=skew-and-snapshot history=3867 snapshots=640 pair=4 arm=1 alloc=11051768 count=58979 cpu_ns=20954000 wall_ns=14369384 gc_runs=3
+    ma1702_test.go:71: MA1702 row lane=skew-and-snapshot history=3867 snapshots=640 pair=5 arm=1 alloc=11060296 count=58984 cpu_ns=40153000 wall_ns=28704470 gc_runs=4
+    ma1702_test.go:71: MA1702 row lane=skew-and-snapshot history=3867 snapshots=640 pair=5 arm=0 alloc=12862296 count=58995 cpu_ns=97556000 wall_ns=72367683 gc_runs=5
+    ma1702_test.go:71: MA1702 row lane=skew-and-snapshot history=3867 snapshots=640 pair=6 arm=0 alloc=12853336 count=58986 cpu_ns=81870000 wall_ns=60437726 gc_runs=4
+    ma1702_test.go:71: MA1702 row lane=skew-and-snapshot history=3867 snapshots=640 pair=6 arm=1 alloc=11052216 count=58983 cpu_ns=43257000 wall_ns=31973705 gc_runs=4
+    ma1702_test.go:71: MA1702 row lane=skew-and-snapshot history=3867 snapshots=640 pair=7 arm=1 alloc=11051784 count=58979 cpu_ns=27151000 wall_ns=19198567 gc_runs=3
+    ma1702_test.go:71: MA1702 row lane=skew-and-snapshot history=3867 snapshots=640 pair=7 arm=0 alloc=12862312 count=58992 cpu_ns=30927000 wall_ns=21379607 gc_runs=4
+--- PASS: TestMA1702HistoryBlockHoldout (1.05s)
+    --- PASS: TestMA1702HistoryBlockHoldout/even (0.52s)
+    --- PASS: TestMA1702HistoryBlockHoldout/skew-and-snapshot (0.53s)
+PASS
