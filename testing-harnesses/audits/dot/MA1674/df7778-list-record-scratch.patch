@@ -1,0 +1,51 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -9832,7 +9832,10 @@
+ // is only a way to read bytes: every record is still checked against its header
+ // and digest, and the cache drops every handle whenever the pack snapshot changes.
+ type packHandles struct {
+-	st *packState
++	// A private synchronous consumer may loan one reusable record buffer.
++	// Any raw payload returned through it expires when the next read starts.
++	listRecordScratch *[]byte
++	st                *packState
+ 	// fds: a serving read borrows descriptors from the store's cache
+ 	// (section 4c) instead of opening its own (DF55: a GET whose manifest is a
+ 	// segment record opened and closed the segment every time).
+@@ -9942,7 +9945,15 @@
+ 	}
+ 	e := st.locEntry(sum, loc)
+ 	rh := e.recHdr()
+-	buf := make([]byte, rh+int64(loc.stored))
++	n := rh + int64(loc.stored)
++	var buf []byte
++	if h != nil && h.listRecordScratch != nil && n <= 64<<10 {
++		p := h.listRecordScratch
++		*p = slices.Grow((*p)[:0], int(n))[:int(n)]
++		buf = *p
++	} else {
++		buf = make([]byte, n)
++	}
+ 	if _, err := f.ReadAt(buf, int64(loc.off)-rh); err != nil {
+ 		h.close()
+ 		return nil, fmt.Errorf("pack: reading chunk %x: %w", sum, err)
+@@ -33269,6 +33280,10 @@
+ 		b = xmlAppendElem(b, "NextContinuationToken", encodeContinuationToken(page.lastConsumedKey))
+ 	}
+ 	h := &packHandles{fds: &srv.store.fds}
++	var scratch []byte
++	if len(page.contents) >= 16 {
++		h.listRecordScratch = &scratch
++	}
+ 	for _, obj := range page.contents {
+ 		createdAt, merr := srv.store.manifestCreatedAt(obj.entry, h)
+ 		if merr != nil {
+@@ -105844,7 +105859,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "947614292d7a587ba8b3a5a7b0689846bab29ccda1dd71d2b88c76e56678d151"
++const rgProducerSource = "1dbb9eb880c49dd3f10526e9531c66fc55a72360d19b168c2c68ed995c38c17b"
+ 
+ // END rgProducerSource
+ 
