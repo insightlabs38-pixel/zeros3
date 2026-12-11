@@ -1,0 +1,40 @@
+=== RUN   TestMA1532BorrowedOffloadRoots
+=== RUN   TestMA1532BorrowedOffloadRoots/release
+    ma1532_test.go:142: MA1532 exact fixture=release-standalone pair=0 arm=0 picks=1 packs_total=2 protected_meta=1 pending=0 heap_bytes=1742432 wall_ns=4298846 digest=ecf154e18d3cb03b7e943144d46bb641380ba0ea84572a21883ef8d4b9606308
+    ma1532_test.go:142: MA1532 exact fixture=release-standalone pair=0 arm=1 picks=1 packs_total=2 protected_meta=1 pending=0 heap_bytes=1577640 wall_ns=3438541 digest=ecf154e18d3cb03b7e943144d46bb641380ba0ea84572a21883ef8d4b9606308
+    ma1532_test.go:142: MA1532 exact fixture=release-standalone pair=1 arm=1 picks=1 packs_total=2 protected_meta=1 pending=0 heap_bytes=1577640 wall_ns=3130711 digest=ecf154e18d3cb03b7e943144d46bb641380ba0ea84572a21883ef8d4b9606308
+    ma1532_test.go:142: MA1532 exact fixture=release-standalone pair=1 arm=0 picks=1 packs_total=2 protected_meta=1 pending=0 heap_bytes=1709232 wall_ns=3311584 digest=ecf154e18d3cb03b7e943144d46bb641380ba0ea84572a21883ef8d4b9606308
+    ma1532_test.go:142: MA1532 exact fixture=release-standalone pair=2 arm=0 picks=1 packs_total=2 protected_meta=1 pending=0 heap_bytes=1709248 wall_ns=3084943 digest=ecf154e18d3cb03b7e943144d46bb641380ba0ea84572a21883ef8d4b9606308
+    ma1532_test.go:142: MA1532 exact fixture=release-standalone pair=2 arm=1 picks=1 packs_total=2 protected_meta=1 pending=0 heap_bytes=1577624 wall_ns=2549145 digest=ecf154e18d3cb03b7e943144d46bb641380ba0ea84572a21883ef8d4b9606308
+    ma1532_test.go:142: MA1532 exact fixture=release-standalone pair=3 arm=1 picks=1 packs_total=2 protected_meta=1 pending=0 heap_bytes=1577624 wall_ns=2508585 digest=ecf154e18d3cb03b7e943144d46bb641380ba0ea84572a21883ef8d4b9606308
+    ma1532_test.go:142: MA1532 exact fixture=release-standalone pair=3 arm=0 picks=1 packs_total=2 protected_meta=1 pending=0 heap_bytes=1709248 wall_ns=2370882 digest=ecf154e18d3cb03b7e943144d46bb641380ba0ea84572a21883ef8d4b9606308
+    ma1532_test.go:142: MA1532 exact fixture=release-bundles pair=0 arm=0 picks=1 packs_total=2 protected_meta=1 pending=0 heap_bytes=1709248 wall_ns=2437943 digest=ecf154e18d3cb03b7e943144d46bb641380ba0ea84572a21883ef8d4b9606308
+    ma1532_test.go:142: MA1532 exact fixture=release-bundles pair=0 arm=1 picks=1 packs_total=2 protected_meta=1 pending=0 heap_bytes=1577640 wall_ns=2402439 digest=ecf154e18d3cb03b7e943144d46bb641380ba0ea84572a21883ef8d4b9606308
+    ma1532_test.go:142: MA1532 exact fixture=release-bundles pair=1 arm=1 picks=1 packs_total=2 protected_meta=1 pending=0 heap_bytes=1577624 wall_ns=2449771 digest=ecf154e18d3cb03b7e943144d46bb641380ba0ea84572a21883ef8d4b9606308
+    ma1532_test.go:142: MA1532 exact fixture=release-bundles pair=1 arm=0 picks=1 packs_total=2 protected_meta=1 pending=0 heap_bytes=1709312 wall_ns=2644885 digest=ecf154e18d3cb03b7e943144d46bb641380ba0ea84572a21883ef8d4b9606308
+    ma1532_test.go:142: MA1532 exact fixture=release-bundles pair=2 arm=0 picks=1 packs_total=2 protected_meta=1 pending=0 heap_bytes=1709248 wall_ns=2942663 digest=ecf154e18d3cb03b7e943144d46bb641380ba0ea84572a21883ef8d4b9606308
+    ma1532_test.go:142: MA1532 exact fixture=release-bundles pair=2 arm=1 picks=1 packs_total=2 protected_meta=1 pending=0 heap_bytes=1577624 wall_ns=2612821 digest=ecf154e18d3cb03b7e943144d46bb641380ba0ea84572a21883ef8d4b9606308
+    ma1532_test.go:142: MA1532 exact fixture=release-bundles pair=3 arm=1 picks=1 packs_total=2 protected_meta=1 pending=0 heap_bytes=1577624 wall_ns=2545505 digest=ecf154e18d3cb03b7e943144d46bb641380ba0ea84572a21883ef8d4b9606308
+    ma1532_test.go:142: MA1532 exact fixture=release-bundles pair=3 arm=0 picks=1 packs_total=2 protected_meta=1 pending=0 heap_bytes=1709232 wall_ns=2689352 digest=ecf154e18d3cb03b7e943144d46bb641380ba0ea84572a21883ef8d4b9606308
+=== RUN   TestMA1532BorrowedOffloadRoots/history
+    ma1532_test.go:142: MA1532 exact fixture=history-standalone pair=0 arm=0 picks=49 packs_total=50 protected_meta=1 pending=0 heap_bytes=626072 wall_ns=1358361 digest=29b1dd2402b6b8836f084785697b80e16613b50864a9c63919414d1341725605
+    ma1532_test.go:142: MA1532 exact fixture=history-standalone pair=0 arm=1 picks=49 packs_total=50 protected_meta=1 pending=0 heap_bytes=459504 wall_ns=1064970 digest=29b1dd2402b6b8836f084785697b80e16613b50864a9c63919414d1341725605
+    ma1532_test.go:142: MA1532 exact fixture=history-standalone pair=1 arm=1 picks=49 packs_total=50 protected_meta=1 pending=0 heap_bytes=459504 wall_ns=733921 digest=29b1dd2402b6b8836f084785697b80e16613b50864a9c63919414d1341725605
+    ma1532_test.go:142: MA1532 exact fixture=history-standalone pair=1 arm=0 picks=49 packs_total=50 protected_meta=1 pending=0 heap_bytes=629168 wall_ns=1032651 digest=29b1dd2402b6b8836f084785697b80e16613b50864a9c63919414d1341725605
+    ma1532_test.go:142: MA1532 exact fixture=history-standalone pair=2 arm=0 picks=49 packs_total=50 protected_meta=1 pending=0 heap_bytes=629152 wall_ns=892424 digest=29b1dd2402b6b8836f084785697b80e16613b50864a9c63919414d1341725605
+    ma1532_test.go:142: MA1532 exact fixture=history-standalone pair=2 arm=1 picks=49 packs_total=50 protected_meta=1 pending=0 heap_bytes=459840 wall_ns=787547 digest=29b1dd2402b6b8836f084785697b80e16613b50864a9c63919414d1341725605
+    ma1532_test.go:142: MA1532 exact fixture=history-standalone pair=3 arm=1 picks=49 packs_total=50 protected_meta=1 pending=0 heap_bytes=459840 wall_ns=665382 digest=29b1dd2402b6b8836f084785697b80e16613b50864a9c63919414d1341725605
+    ma1532_test.go:142: MA1532 exact fixture=history-standalone pair=3 arm=0 picks=49 packs_total=50 protected_meta=1 pending=0 heap_bytes=629504 wall_ns=922109 digest=29b1dd2402b6b8836f084785697b80e16613b50864a9c63919414d1341725605
+    ma1532_test.go:142: MA1532 exact fixture=history-bundles pair=0 arm=0 picks=8 packs_total=50 protected_meta=1 pending=41 heap_bytes=634552 wall_ns=1202942 digest=e736a035048d905c6b0218974689edd418b0b73f6dca7da5813cabed32eec6db
+    ma1532_test.go:142: MA1532 exact fixture=history-bundles pair=0 arm=1 picks=8 packs_total=50 protected_meta=1 pending=41 heap_bytes=464552 wall_ns=739373 digest=e736a035048d905c6b0218974689edd418b0b73f6dca7da5813cabed32eec6db
+    ma1532_test.go:142: MA1532 exact fixture=history-bundles pair=1 arm=1 picks=8 packs_total=50 protected_meta=1 pending=41 heap_bytes=464552 wall_ns=875398 digest=e736a035048d905c6b0218974689edd418b0b73f6dca7da5813cabed32eec6db
+    ma1532_test.go:142: MA1532 exact fixture=history-bundles pair=1 arm=0 picks=8 packs_total=50 protected_meta=1 pending=41 heap_bytes=634216 wall_ns=1172917 digest=e736a035048d905c6b0218974689edd418b0b73f6dca7da5813cabed32eec6db
+    ma1532_test.go:142: MA1532 exact fixture=history-bundles pair=2 arm=0 picks=8 packs_total=50 protected_meta=1 pending=41 heap_bytes=634552 wall_ns=1281501 digest=e736a035048d905c6b0218974689edd418b0b73f6dca7da5813cabed32eec6db
+    ma1532_test.go:142: MA1532 exact fixture=history-bundles pair=2 arm=1 picks=8 packs_total=50 protected_meta=1 pending=41 heap_bytes=464552 wall_ns=1073733 digest=e736a035048d905c6b0218974689edd418b0b73f6dca7da5813cabed32eec6db
+    ma1532_test.go:142: MA1532 exact fixture=history-bundles pair=3 arm=1 picks=8 packs_total=50 protected_meta=1 pending=41 heap_bytes=464552 wall_ns=936076 digest=e736a035048d905c6b0218974689edd418b0b73f6dca7da5813cabed32eec6db
+    ma1532_test.go:142: MA1532 exact fixture=history-bundles pair=3 arm=0 picks=8 packs_total=50 protected_meta=1 pending=41 heap_bytes=634216 wall_ns=1295422 digest=e736a035048d905c6b0218974689edd418b0b73f6dca7da5813cabed32eec6db
+--- PASS: TestMA1532BorrowedOffloadRoots (1.01s)
+    --- PASS: TestMA1532BorrowedOffloadRoots/release (0.06s)
+    --- PASS: TestMA1532BorrowedOffloadRoots/history (0.04s)
+PASS
+ok  	zeros3	1.022s
