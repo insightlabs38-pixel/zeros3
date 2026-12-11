@@ -1,0 +1,286 @@
+=== RUN   TestMA1434DuplicateMemberInvalidation
+    ma1434_duplicate_test.go:180: MA1434 shared_released=12 unchanged_primary_rows=128 invalidated=2 fresh_samples=16384
+    zeros3_df49_test.go:57: pack usages: 1 incremental, verified against the full walk
+--- PASS: TestMA1434DuplicateMemberInvalidation (0.07s)
+=== RUN   TestMA1434WarmPrune
+=== RUN   TestMA1434WarmPrune/width=1024/text=12/drop=12
+=== RUN   TestMA1434WarmPrune/width=1024/text=12/drop=12/mode=0
+    ma1434_warm_prune_test.go:138: MA1434 width=1024 text=12 drop=12 graph=true mode=0 invalidated=0 delta_passes=0 written=0 retired=0 declined=1 net=0 probe=0
+=== RUN   TestMA1434WarmPrune/width=1024/text=12/drop=12/mode=1
+    ma1434_warm_prune_test.go:138: MA1434 width=1024 text=12 drop=12 graph=true mode=1 invalidated=0 delta_passes=0 written=0 retired=0 declined=1 net=0 probe=15445
+=== RUN   TestMA1434WarmPrune/width=1024/text=12/drop=12/mode=2
+    ma1434_warm_prune_test.go:138: MA1434 width=1024 text=12 drop=12 graph=true mode=2 invalidated=1 delta_passes=2 written=0 retired=0 declined=1 net=0 probe=15445
+=== RUN   TestMA1434WarmPrune/width=1024/text=12/drop=18
+=== RUN   TestMA1434WarmPrune/width=1024/text=12/drop=18/mode=0
+    ma1434_warm_prune_test.go:138: MA1434 width=1024 text=12 drop=18 graph=true mode=0 invalidated=0 delta_passes=0 written=0 retired=0 declined=1 net=0 probe=0
+=== RUN   TestMA1434WarmPrune/width=1024/text=12/drop=18/mode=1
+    ma1434_warm_prune_test.go:138: MA1434 width=1024 text=12 drop=18 graph=true mode=1 invalidated=0 delta_passes=0 written=0 retired=0 declined=1 net=0 probe=16384
+=== RUN   TestMA1434WarmPrune/width=1024/text=12/drop=18/mode=2
+    ma1434_warm_prune_test.go:138: MA1434 width=1024 text=12 drop=18 graph=true mode=2 invalidated=1 delta_passes=2 written=0 retired=0 declined=1 net=0 probe=16384
+=== RUN   TestMA1434WarmPrune/width=1024/text=24/drop=12
+=== RUN   TestMA1434WarmPrune/width=1024/text=24/drop=12/mode=0
+    ma1434_warm_prune_test.go:138: MA1434 width=1024 text=24 drop=12 graph=true mode=0 invalidated=0 delta_passes=0 written=0 retired=0 declined=1 net=0 probe=0
+=== RUN   TestMA1434WarmPrune/width=1024/text=24/drop=12/mode=1
+    ma1434_warm_prune_test.go:138: MA1434 width=1024 text=24 drop=12 graph=true mode=1 invalidated=0 delta_passes=0 written=0 retired=0 declined=1 net=0 probe=13567
+=== RUN   TestMA1434WarmPrune/width=1024/text=24/drop=12/mode=2
+    ma1434_warm_prune_test.go:138: MA1434 width=1024 text=24 drop=12 graph=true mode=2 invalidated=1 delta_passes=2 written=0 retired=0 declined=1 net=0 probe=13567
+=== RUN   TestMA1434WarmPrune/width=1024/text=24/drop=18
+=== RUN   TestMA1434WarmPrune/width=1024/text=24/drop=18/mode=0
+    ma1434_warm_prune_test.go:138: MA1434 width=1024 text=24 drop=18 graph=true mode=0 invalidated=0 delta_passes=0 written=0 retired=0 declined=1 net=0 probe=0
+=== RUN   TestMA1434WarmPrune/width=1024/text=24/drop=18/mode=1
+    ma1434_warm_prune_test.go:138: MA1434 width=1024 text=24 drop=18 graph=true mode=1 invalidated=0 delta_passes=0 written=0 retired=0 declined=1 net=0 probe=15445
+=== RUN   TestMA1434WarmPrune/width=1024/text=24/drop=18/mode=2
+    ma1434_warm_prune_test.go:138: MA1434 width=1024 text=24 drop=18 graph=true mode=2 invalidated=1 delta_passes=2 written=0 retired=0 declined=1 net=0 probe=15445
+=== RUN   TestMA1434WarmPrune/width=1024/text=40/drop=12
+=== RUN   TestMA1434WarmPrune/width=1024/text=40/drop=12/mode=0
+    ma1434_warm_prune_test.go:138: MA1434 width=1024 text=40 drop=12 graph=true mode=0 invalidated=0 delta_passes=0 written=0 retired=0 declined=1 net=0 probe=0
+=== RUN   TestMA1434WarmPrune/width=1024/text=40/drop=12/mode=1
+    ma1434_warm_prune_test.go:138: MA1434 width=1024 text=40 drop=12 graph=true mode=1 invalidated=0 delta_passes=0 written=0 retired=0 declined=1 net=0 probe=15445
+=== RUN   TestMA1434WarmPrune/width=1024/text=40/drop=12/mode=2
+    ma1434_warm_prune_test.go:138: MA1434 width=1024 text=40 drop=12 graph=true mode=2 invalidated=1 delta_passes=2 written=0 retired=0 declined=1 net=0 probe=15445
+=== RUN   TestMA1434WarmPrune/width=1024/text=40/drop=18
+=== RUN   TestMA1434WarmPrune/width=1024/text=40/drop=18/mode=0
+    ma1434_warm_prune_test.go:138: MA1434 width=1024 text=40 drop=18 graph=true mode=0 invalidated=0 delta_passes=0 written=1 retired=1 declined=0 net=45264 probe=0
+=== RUN   TestMA1434WarmPrune/width=1024/text=40/drop=18/mode=1
+    ma1434_warm_prune_test.go:138: MA1434 width=1024 text=40 drop=18 graph=true mode=1 invalidated=0 delta_passes=0 written=0 retired=0 declined=1 net=0 probe=16384
+=== RUN   TestMA1434WarmPrune/width=1024/text=40/drop=18/mode=2
+    ma1434_warm_prune_test.go:138: MA1434 width=1024 text=40 drop=18 graph=true mode=2 invalidated=1 delta_passes=2 written=0 retired=0 declined=1 net=0 probe=16384
+=== NAME  TestMA1434WarmPrune/width=1024/text=40/drop=18
+    ma1434_warm_prune_test.go:147: MA1434 changed width=1024 text=40 drop=18 cached={written:1 retired:1 declined:0 net:45264 probe:0} fresh={written:0 retired:0 declined:1 net:0 probe:16384}
+=== RUN   TestMA1434WarmPrune/width=2048/text=12/drop=12
+=== RUN   TestMA1434WarmPrune/width=2048/text=12/drop=12/mode=0
+    ma1434_warm_prune_test.go:138: MA1434 width=2048 text=12 drop=12 graph=true mode=0 invalidated=0 delta_passes=0 written=0 retired=0 declined=1 net=0 probe=0
+=== RUN   TestMA1434WarmPrune/width=2048/text=12/drop=12/mode=1
+    ma1434_warm_prune_test.go:138: MA1434 width=2048 text=12 drop=12 graph=true mode=1 invalidated=0 delta_passes=0 written=0 retired=0 declined=1 net=0 probe=28757
+=== RUN   TestMA1434WarmPrune/width=2048/text=12/drop=12/mode=2
+    ma1434_warm_prune_test.go:138: MA1434 width=2048 text=12 drop=12 graph=true mode=2 invalidated=1 delta_passes=2 written=0 retired=0 declined=1 net=0 probe=28757
+=== RUN   TestMA1434WarmPrune/width=2048/text=12/drop=18
+=== RUN   TestMA1434WarmPrune/width=2048/text=12/drop=18/mode=0
+    ma1434_warm_prune_test.go:138: MA1434 width=2048 text=12 drop=18 graph=true mode=0 invalidated=0 delta_passes=0 written=0 retired=0 declined=1 net=0 probe=0
+=== RUN   TestMA1434WarmPrune/width=2048/text=12/drop=18/mode=1
+    ma1434_warm_prune_test.go:138: MA1434 width=2048 text=12 drop=18 graph=true mode=1 invalidated=0 delta_passes=0 written=0 retired=0 declined=1 net=0 probe=30805
+=== RUN   TestMA1434WarmPrune/width=2048/text=12/drop=18/mode=2
+    ma1434_warm_prune_test.go:138: MA1434 width=2048 text=12 drop=18 graph=true mode=2 invalidated=1 delta_passes=2 written=0 retired=0 declined=1 net=0 probe=30805
+=== RUN   TestMA1434WarmPrune/width=2048/text=24/drop=12
+=== RUN   TestMA1434WarmPrune/width=2048/text=24/drop=12/mode=0
+    ma1434_warm_prune_test.go:138: MA1434 width=2048 text=24 drop=12 graph=true mode=0 invalidated=0 delta_passes=0 written=0 retired=0 declined=1 net=0 probe=0
+=== RUN   TestMA1434WarmPrune/width=2048/text=24/drop=12/mode=1
+    ma1434_warm_prune_test.go:138: MA1434 width=2048 text=24 drop=12 graph=true mode=1 invalidated=0 delta_passes=0 written=1 retired=1 declined=0 net=56616 probe=32768
+=== RUN   TestMA1434WarmPrune/width=2048/text=24/drop=12/mode=2
+    ma1434_warm_prune_test.go:138: MA1434 width=2048 text=24 drop=12 graph=true mode=2 invalidated=1 delta_passes=1 written=1 retired=1 declined=0 net=56616 probe=32768
+=== NAME  TestMA1434WarmPrune/width=2048/text=24/drop=12
+    ma1434_warm_prune_test.go:147: MA1434 changed width=2048 text=24 drop=12 cached={written:0 retired:0 declined:1 net:0 probe:0} fresh={written:1 retired:1 declined:0 net:56616 probe:32768}
+=== RUN   TestMA1434WarmPrune/width=2048/text=24/drop=18
+=== RUN   TestMA1434WarmPrune/width=2048/text=24/drop=18/mode=0
+    ma1434_warm_prune_test.go:138: MA1434 width=2048 text=24 drop=18 graph=true mode=0 invalidated=0 delta_passes=0 written=1 retired=1 declined=0 net=70230 probe=0
+=== RUN   TestMA1434WarmPrune/width=2048/text=24/drop=18/mode=1
+    ma1434_warm_prune_test.go:138: MA1434 width=2048 text=24 drop=18 graph=true mode=1 invalidated=0 delta_passes=0 written=0 retired=0 declined=1 net=0 probe=32768
+=== RUN   TestMA1434WarmPrune/width=2048/text=24/drop=18/mode=2
+    ma1434_warm_prune_test.go:138: MA1434 width=2048 text=24 drop=18 graph=true mode=2 invalidated=1 delta_passes=2 written=0 retired=0 declined=1 net=0 probe=32768
+=== NAME  TestMA1434WarmPrune/width=2048/text=24/drop=18
+    ma1434_warm_prune_test.go:147: MA1434 changed width=2048 text=24 drop=18 cached={written:1 retired:1 declined:0 net:70230 probe:0} fresh={written:0 retired:0 declined:1 net:0 probe:32768}
+=== RUN   TestMA1434WarmPrune/width=2048/text=40/drop=12
+=== RUN   TestMA1434WarmPrune/width=2048/text=40/drop=12/mode=0
+    ma1434_warm_prune_test.go:138: MA1434 width=2048 text=40 drop=12 graph=true mode=0 invalidated=0 delta_passes=0 written=0 retired=0 declined=1 net=0 probe=0
+=== RUN   TestMA1434WarmPrune/width=2048/text=40/drop=12/mode=1
+    ma1434_warm_prune_test.go:138: MA1434 width=2048 text=40 drop=12 graph=true mode=1 invalidated=0 delta_passes=0 written=1 retired=1 declined=0 net=76176 probe=30805
+=== RUN   TestMA1434WarmPrune/width=2048/text=40/drop=12/mode=2
+    ma1434_warm_prune_test.go:138: MA1434 width=2048 text=40 drop=12 graph=true mode=2 invalidated=1 delta_passes=1 written=1 retired=1 declined=0 net=76176 probe=30805
+=== NAME  TestMA1434WarmPrune/width=2048/text=40/drop=12
+    ma1434_warm_prune_test.go:147: MA1434 changed width=2048 text=40 drop=12 cached={written:0 retired:0 declined:1 net:0 probe:0} fresh={written:1 retired:1 declined:0 net:76176 probe:30805}
+=== RUN   TestMA1434WarmPrune/width=2048/text=40/drop=18
+=== RUN   TestMA1434WarmPrune/width=2048/text=40/drop=18/mode=0
+    ma1434_warm_prune_test.go:138: MA1434 width=2048 text=40 drop=18 graph=true mode=0 invalidated=0 delta_passes=0 written=1 retired=1 declined=0 net=89790 probe=0
+=== RUN   TestMA1434WarmPrune/width=2048/text=40/drop=18/mode=1
+    ma1434_warm_prune_test.go:138: MA1434 width=2048 text=40 drop=18 graph=true mode=1 invalidated=0 delta_passes=0 written=1 retired=1 declined=0 net=89790 probe=32768
+=== RUN   TestMA1434WarmPrune/width=2048/text=40/drop=18/mode=2
+    ma1434_warm_prune_test.go:138: MA1434 width=2048 text=40 drop=18 graph=true mode=2 invalidated=1 delta_passes=1 written=1 retired=1 declined=0 net=89790 probe=32768
+=== RUN   TestMA1434WarmPrune/width=5000/text=12/drop=12
+=== RUN   TestMA1434WarmPrune/width=5000/text=12/drop=12/mode=0
+    ma1434_warm_prune_test.go:138: MA1434 width=5000 text=12 drop=12 graph=true mode=0 invalidated=0 delta_passes=0 written=0 retired=0 declined=1 net=0 probe=0
+=== RUN   TestMA1434WarmPrune/width=5000/text=12/drop=12/mode=1
+    ma1434_warm_prune_test.go:138: MA1434 width=5000 text=12 drop=12 graph=true mode=1 invalidated=0 delta_passes=0 written=0 retired=0 declined=1 net=0 probe=75085
+=== RUN   TestMA1434WarmPrune/width=5000/text=12/drop=12/mode=2
+    ma1434_warm_prune_test.go:138: MA1434 width=5000 text=12 drop=12 graph=true mode=2 invalidated=1 delta_passes=2 written=0 retired=0 declined=1 net=0 probe=75085
+=== RUN   TestMA1434WarmPrune/width=5000/text=12/drop=18
+=== RUN   TestMA1434WarmPrune/width=5000/text=12/drop=18/mode=0
+    ma1434_warm_prune_test.go:138: MA1434 width=5000 text=12 drop=18 graph=true mode=0 invalidated=0 delta_passes=0 written=0 retired=0 declined=1 net=0 probe=0
+=== RUN   TestMA1434WarmPrune/width=5000/text=12/drop=18/mode=1
+    ma1434_warm_prune_test.go:138: MA1434 width=5000 text=12 drop=18 graph=true mode=1 invalidated=0 delta_passes=0 written=0 retired=0 declined=1 net=0 probe=80000
+=== RUN   TestMA1434WarmPrune/width=5000/text=12/drop=18/mode=2
+    ma1434_warm_prune_test.go:138: MA1434 width=5000 text=12 drop=18 graph=true mode=2 invalidated=1 delta_passes=2 written=0 retired=0 declined=1 net=0 probe=80000
+=== RUN   TestMA1434WarmPrune/width=5000/text=24/drop=12
+=== RUN   TestMA1434WarmPrune/width=5000/text=24/drop=12/mode=0
+    ma1434_warm_prune_test.go:138: MA1434 width=5000 text=24 drop=12 graph=true mode=0 invalidated=0 delta_passes=0 written=0 retired=0 declined=1 net=0 probe=0
+=== RUN   TestMA1434WarmPrune/width=5000/text=24/drop=12/mode=1
+    ma1434_warm_prune_test.go:138: MA1434 width=5000 text=24 drop=12 graph=true mode=1 invalidated=0 delta_passes=0 written=0 retired=0 declined=1 net=0 probe=80000
+=== RUN   TestMA1434WarmPrune/width=5000/text=24/drop=12/mode=2
+    ma1434_warm_prune_test.go:138: MA1434 width=5000 text=24 drop=12 graph=true mode=2 invalidated=1 delta_passes=2 written=0 retired=0 declined=1 net=0 probe=80000
+=== RUN   TestMA1434WarmPrune/width=5000/text=24/drop=18
+=== RUN   TestMA1434WarmPrune/width=5000/text=24/drop=18/mode=0
+    ma1434_warm_prune_test.go:138: MA1434 width=5000 text=24 drop=18 graph=true mode=0 invalidated=0 delta_passes=0 written=1 retired=1 declined=0 net=168449 probe=0
+=== RUN   TestMA1434WarmPrune/width=5000/text=24/drop=18/mode=1
+    ma1434_warm_prune_test.go:138: MA1434 width=5000 text=24 drop=18 graph=true mode=1 invalidated=0 delta_passes=0 written=1 retired=1 declined=0 net=168449 probe=80000
+=== RUN   TestMA1434WarmPrune/width=5000/text=24/drop=18/mode=2
+    ma1434_warm_prune_test.go:138: MA1434 width=5000 text=24 drop=18 graph=true mode=2 invalidated=1 delta_passes=1 written=1 retired=1 declined=0 net=168449 probe=80000
+=== RUN   TestMA1434WarmPrune/width=5000/text=40/drop=12
+=== RUN   TestMA1434WarmPrune/width=5000/text=40/drop=12/mode=0
+    ma1434_warm_prune_test.go:138: MA1434 width=5000 text=40 drop=12 graph=true mode=0 invalidated=0 delta_passes=0 written=1 retired=1 declined=0 net=186693 probe=0
+=== RUN   TestMA1434WarmPrune/width=5000/text=40/drop=12/mode=1
+    ma1434_warm_prune_test.go:138: MA1434 width=5000 text=40 drop=12 graph=true mode=1 invalidated=0 delta_passes=0 written=1 retired=1 declined=0 net=186693 probe=80000
+=== RUN   TestMA1434WarmPrune/width=5000/text=40/drop=12/mode=2
+    ma1434_warm_prune_test.go:138: MA1434 width=5000 text=40 drop=12 graph=true mode=2 invalidated=1 delta_passes=1 written=1 retired=1 declined=0 net=186693 probe=80000
+=== RUN   TestMA1434WarmPrune/width=5000/text=40/drop=18
+=== RUN   TestMA1434WarmPrune/width=5000/text=40/drop=18/mode=0
+    ma1434_warm_prune_test.go:138: MA1434 width=5000 text=40 drop=18 graph=true mode=0 invalidated=0 delta_passes=0 written=1 retired=1 declined=0 net=218019 probe=0
+=== RUN   TestMA1434WarmPrune/width=5000/text=40/drop=18/mode=1
+    ma1434_warm_prune_test.go:138: MA1434 width=5000 text=40 drop=18 graph=true mode=1 invalidated=0 delta_passes=0 written=0 retired=0 declined=1 net=0 probe=80000
+=== RUN   TestMA1434WarmPrune/width=5000/text=40/drop=18/mode=2
+    ma1434_warm_prune_test.go:138: MA1434 width=5000 text=40 drop=18 graph=true mode=2 invalidated=1 delta_passes=2 written=0 retired=0 declined=1 net=0 probe=80000
+=== NAME  TestMA1434WarmPrune/width=5000/text=40/drop=18
+    ma1434_warm_prune_test.go:147: MA1434 changed width=5000 text=40 drop=18 cached={written:1 retired:1 declined:0 net:218019 probe:0} fresh={written:0 retired:0 declined:1 net:0 probe:80000}
+=== RUN   TestMA1434WarmPrune/width=10000/text=12/drop=12
+=== RUN   TestMA1434WarmPrune/width=10000/text=12/drop=12/mode=0
+    ma1434_warm_prune_test.go:138: MA1434 width=10000 text=12 drop=12 graph=true mode=0 invalidated=0 delta_passes=0 written=0 retired=0 declined=1 net=0 probe=0
+=== RUN   TestMA1434WarmPrune/width=10000/text=12/drop=12/mode=1
+    ma1434_warm_prune_test.go:138: MA1434 width=10000 text=12 drop=12 graph=true mode=1 invalidated=0 delta_passes=0 written=0 retired=0 declined=1 net=0 probe=140000
+=== RUN   TestMA1434WarmPrune/width=10000/text=12/drop=12/mode=2
+    ma1434_warm_prune_test.go:138: MA1434 width=10000 text=12 drop=12 graph=true mode=2 invalidated=1 delta_passes=2 written=0 retired=0 declined=1 net=0 probe=140000
+=== RUN   TestMA1434WarmPrune/width=10000/text=12/drop=18
+=== RUN   TestMA1434WarmPrune/width=10000/text=12/drop=18/mode=0
+    ma1434_warm_prune_test.go:138: MA1434 width=10000 text=12 drop=18 graph=true mode=0 invalidated=0 delta_passes=0 written=1 retired=1 declined=0 net=260821 probe=0
+=== RUN   TestMA1434WarmPrune/width=10000/text=12/drop=18/mode=1
+    ma1434_warm_prune_test.go:138: MA1434 width=10000 text=12 drop=18 graph=true mode=1 invalidated=0 delta_passes=0 written=0 retired=0 declined=1 net=0 probe=140000
+=== RUN   TestMA1434WarmPrune/width=10000/text=12/drop=18/mode=2
+    ma1434_warm_prune_test.go:138: MA1434 width=10000 text=12 drop=18 graph=true mode=2 invalidated=1 delta_passes=2 written=0 retired=0 declined=1 net=0 probe=140000
+=== NAME  TestMA1434WarmPrune/width=10000/text=12/drop=18
+    ma1434_warm_prune_test.go:147: MA1434 changed width=10000 text=12 drop=18 cached={written:1 retired:1 declined:0 net:260821 probe:0} fresh={written:0 retired:0 declined:1 net:0 probe:140000}
+=== RUN   TestMA1434WarmPrune/width=10000/text=24/drop=12
+=== RUN   TestMA1434WarmPrune/width=10000/text=24/drop=12/mode=0
+    ma1434_warm_prune_test.go:138: MA1434 width=10000 text=24 drop=12 graph=true mode=0 invalidated=0 delta_passes=0 written=1 retired=1 declined=0 net=276343 probe=0
+=== RUN   TestMA1434WarmPrune/width=10000/text=24/drop=12/mode=1
+    ma1434_warm_prune_test.go:138: MA1434 width=10000 text=24 drop=12 graph=true mode=1 invalidated=0 delta_passes=0 written=1 retired=1 declined=0 net=276343 probe=140000
+=== RUN   TestMA1434WarmPrune/width=10000/text=24/drop=12/mode=2
+    ma1434_warm_prune_test.go:138: MA1434 width=10000 text=24 drop=12 graph=true mode=2 invalidated=1 delta_passes=1 written=1 retired=1 declined=0 net=276343 probe=140000
+=== RUN   TestMA1434WarmPrune/width=10000/text=24/drop=18
+=== RUN   TestMA1434WarmPrune/width=10000/text=24/drop=18/mode=0
+    ma1434_warm_prune_test.go:138: MA1434 width=10000 text=24 drop=18 graph=true mode=0 invalidated=0 delta_passes=0 written=1 retired=1 declined=0 net=337669 probe=0
+=== RUN   TestMA1434WarmPrune/width=10000/text=24/drop=18/mode=1
+    ma1434_warm_prune_test.go:138: MA1434 width=10000 text=24 drop=18 graph=true mode=1 invalidated=0 delta_passes=0 written=1 retired=1 declined=0 net=337669 probe=140000
+=== RUN   TestMA1434WarmPrune/width=10000/text=24/drop=18/mode=2
+    ma1434_warm_prune_test.go:138: MA1434 width=10000 text=24 drop=18 graph=true mode=2 invalidated=1 delta_passes=1 written=1 retired=1 declined=0 net=337669 probe=140000
+=== RUN   TestMA1434WarmPrune/width=10000/text=40/drop=12
+=== RUN   TestMA1434WarmPrune/width=10000/text=40/drop=12/mode=0
+    ma1434_warm_prune_test.go:138: MA1434 width=10000 text=40 drop=12 graph=true mode=0 invalidated=0 delta_passes=0 written=1 retired=1 declined=0 net=378397 probe=0
+=== RUN   TestMA1434WarmPrune/width=10000/text=40/drop=12/mode=1
+    ma1434_warm_prune_test.go:138: MA1434 width=10000 text=40 drop=12 graph=true mode=1 invalidated=0 delta_passes=0 written=1 retired=1 declined=0 net=378397 probe=140000
+=== RUN   TestMA1434WarmPrune/width=10000/text=40/drop=12/mode=2
+    ma1434_warm_prune_test.go:138: MA1434 width=10000 text=40 drop=12 graph=true mode=2 invalidated=1 delta_passes=1 written=1 retired=1 declined=0 net=378397 probe=140000
+=== RUN   TestMA1434WarmPrune/width=10000/text=40/drop=18
+=== RUN   TestMA1434WarmPrune/width=10000/text=40/drop=18/mode=0
+    ma1434_warm_prune_test.go:138: MA1434 width=10000 text=40 drop=18 graph=true mode=0 invalidated=0 delta_passes=0 written=1 retired=1 declined=0 net=439723 probe=0
+=== RUN   TestMA1434WarmPrune/width=10000/text=40/drop=18/mode=1
+    ma1434_warm_prune_test.go:138: MA1434 width=10000 text=40 drop=18 graph=true mode=1 invalidated=0 delta_passes=0 written=1 retired=1 declined=0 net=439723 probe=140000
+=== RUN   TestMA1434WarmPrune/width=10000/text=40/drop=18/mode=2
+    ma1434_warm_prune_test.go:138: MA1434 width=10000 text=40 drop=18 graph=true mode=2 invalidated=1 delta_passes=1 written=1 retired=1 declined=0 net=439723 probe=140000
+=== NAME  TestMA1434WarmPrune
+    ma1434_warm_prune_test.go:154: MA1434 changes=6 exercised_graph_delta=24 memo_controls=15
+--- PASS: TestMA1434WarmPrune (1.97s)
+    --- PASS: TestMA1434WarmPrune/width=1024/text=12/drop=12 (0.03s)
+        --- PASS: TestMA1434WarmPrune/width=1024/text=12/drop=12/mode=0 (0.01s)
+        --- PASS: TestMA1434WarmPrune/width=1024/text=12/drop=12/mode=1 (0.01s)
+        --- PASS: TestMA1434WarmPrune/width=1024/text=12/drop=12/mode=2 (0.01s)
+    --- PASS: TestMA1434WarmPrune/width=1024/text=12/drop=18 (0.03s)
+        --- PASS: TestMA1434WarmPrune/width=1024/text=12/drop=18/mode=0 (0.01s)
+        --- PASS: TestMA1434WarmPrune/width=1024/text=12/drop=18/mode=1 (0.01s)
+        --- PASS: TestMA1434WarmPrune/width=1024/text=12/drop=18/mode=2 (0.01s)
+    --- PASS: TestMA1434WarmPrune/width=1024/text=24/drop=12 (0.03s)
+        --- PASS: TestMA1434WarmPrune/width=1024/text=24/drop=12/mode=0 (0.01s)
+        --- PASS: TestMA1434WarmPrune/width=1024/text=24/drop=12/mode=1 (0.01s)
+        --- PASS: TestMA1434WarmPrune/width=1024/text=24/drop=12/mode=2 (0.01s)
+    --- PASS: TestMA1434WarmPrune/width=1024/text=24/drop=18 (0.03s)
+        --- PASS: TestMA1434WarmPrune/width=1024/text=24/drop=18/mode=0 (0.01s)
+        --- PASS: TestMA1434WarmPrune/width=1024/text=24/drop=18/mode=1 (0.01s)
+        --- PASS: TestMA1434WarmPrune/width=1024/text=24/drop=18/mode=2 (0.01s)
+    --- PASS: TestMA1434WarmPrune/width=1024/text=40/drop=12 (0.02s)
+        --- PASS: TestMA1434WarmPrune/width=1024/text=40/drop=12/mode=0 (0.01s)
+        --- PASS: TestMA1434WarmPrune/width=1024/text=40/drop=12/mode=1 (0.01s)
+        --- PASS: TestMA1434WarmPrune/width=1024/text=40/drop=12/mode=2 (0.01s)
+    --- PASS: TestMA1434WarmPrune/width=1024/text=40/drop=18 (0.04s)
+        --- PASS: TestMA1434WarmPrune/width=1024/text=40/drop=18/mode=0 (0.02s)
+        --- PASS: TestMA1434WarmPrune/width=1024/text=40/drop=18/mode=1 (0.01s)
+        --- PASS: TestMA1434WarmPrune/width=1024/text=40/drop=18/mode=2 (0.01s)
+    --- PASS: TestMA1434WarmPrune/width=2048/text=12/drop=12 (0.03s)
+        --- PASS: TestMA1434WarmPrune/width=2048/text=12/drop=12/mode=0 (0.01s)
+        --- PASS: TestMA1434WarmPrune/width=2048/text=12/drop=12/mode=1 (0.01s)
+        --- PASS: TestMA1434WarmPrune/width=2048/text=12/drop=12/mode=2 (0.01s)
+    --- PASS: TestMA1434WarmPrune/width=2048/text=12/drop=18 (0.03s)
+        --- PASS: TestMA1434WarmPrune/width=2048/text=12/drop=18/mode=0 (0.01s)
+        --- PASS: TestMA1434WarmPrune/width=2048/text=12/drop=18/mode=1 (0.01s)
+        --- PASS: TestMA1434WarmPrune/width=2048/text=12/drop=18/mode=2 (0.01s)
+    --- PASS: TestMA1434WarmPrune/width=2048/text=24/drop=12 (0.07s)
+        --- PASS: TestMA1434WarmPrune/width=2048/text=24/drop=12/mode=0 (0.01s)
+        --- PASS: TestMA1434WarmPrune/width=2048/text=24/drop=12/mode=1 (0.03s)
+        --- PASS: TestMA1434WarmPrune/width=2048/text=24/drop=12/mode=2 (0.03s)
+    --- PASS: TestMA1434WarmPrune/width=2048/text=24/drop=18 (0.05s)
+        --- PASS: TestMA1434WarmPrune/width=2048/text=24/drop=18/mode=0 (0.02s)
+        --- PASS: TestMA1434WarmPrune/width=2048/text=24/drop=18/mode=1 (0.01s)
+        --- PASS: TestMA1434WarmPrune/width=2048/text=24/drop=18/mode=2 (0.01s)
+    --- PASS: TestMA1434WarmPrune/width=2048/text=40/drop=12 (0.07s)
+        --- PASS: TestMA1434WarmPrune/width=2048/text=40/drop=12/mode=0 (0.01s)
+        --- PASS: TestMA1434WarmPrune/width=2048/text=40/drop=12/mode=1 (0.03s)
+        --- PASS: TestMA1434WarmPrune/width=2048/text=40/drop=12/mode=2 (0.03s)
+    --- PASS: TestMA1434WarmPrune/width=2048/text=40/drop=18 (0.08s)
+        --- PASS: TestMA1434WarmPrune/width=2048/text=40/drop=18/mode=0 (0.03s)
+        --- PASS: TestMA1434WarmPrune/width=2048/text=40/drop=18/mode=1 (0.03s)
+        --- PASS: TestMA1434WarmPrune/width=2048/text=40/drop=18/mode=2 (0.03s)
+    --- PASS: TestMA1434WarmPrune/width=5000/text=12/drop=12 (0.04s)
+        --- PASS: TestMA1434WarmPrune/width=5000/text=12/drop=12/mode=0 (0.01s)
+        --- PASS: TestMA1434WarmPrune/width=5000/text=12/drop=12/mode=1 (0.01s)
+        --- PASS: TestMA1434WarmPrune/width=5000/text=12/drop=12/mode=2 (0.01s)
+    --- PASS: TestMA1434WarmPrune/width=5000/text=12/drop=18 (0.04s)
+        --- PASS: TestMA1434WarmPrune/width=5000/text=12/drop=18/mode=0 (0.01s)
+        --- PASS: TestMA1434WarmPrune/width=5000/text=12/drop=18/mode=1 (0.01s)
+        --- PASS: TestMA1434WarmPrune/width=5000/text=12/drop=18/mode=2 (0.01s)
+    --- PASS: TestMA1434WarmPrune/width=5000/text=24/drop=12 (0.03s)
+        --- PASS: TestMA1434WarmPrune/width=5000/text=24/drop=12/mode=0 (0.01s)
+        --- PASS: TestMA1434WarmPrune/width=5000/text=24/drop=12/mode=1 (0.01s)
+        --- PASS: TestMA1434WarmPrune/width=5000/text=24/drop=12/mode=2 (0.01s)
+    --- PASS: TestMA1434WarmPrune/width=5000/text=24/drop=18 (0.08s)
+        --- PASS: TestMA1434WarmPrune/width=5000/text=24/drop=18/mode=0 (0.02s)
+        --- PASS: TestMA1434WarmPrune/width=5000/text=24/drop=18/mode=1 (0.03s)
+        --- PASS: TestMA1434WarmPrune/width=5000/text=24/drop=18/mode=2 (0.02s)
+    --- PASS: TestMA1434WarmPrune/width=5000/text=40/drop=12 (0.09s)
+        --- PASS: TestMA1434WarmPrune/width=5000/text=40/drop=12/mode=0 (0.02s)
+        --- PASS: TestMA1434WarmPrune/width=5000/text=40/drop=12/mode=1 (0.02s)
+        --- PASS: TestMA1434WarmPrune/width=5000/text=40/drop=12/mode=2 (0.03s)
+    --- PASS: TestMA1434WarmPrune/width=5000/text=40/drop=18 (0.06s)
+        --- PASS: TestMA1434WarmPrune/width=5000/text=40/drop=18/mode=0 (0.02s)
+        --- PASS: TestMA1434WarmPrune/width=5000/text=40/drop=18/mode=1 (0.01s)
+        --- PASS: TestMA1434WarmPrune/width=5000/text=40/drop=18/mode=2 (0.01s)
+    --- PASS: TestMA1434WarmPrune/width=10000/text=12/drop=12 (0.05s)
+        --- PASS: TestMA1434WarmPrune/width=10000/text=12/drop=12/mode=0 (0.01s)
+        --- PASS: TestMA1434WarmPrune/width=10000/text=12/drop=12/mode=1 (0.01s)
+        --- PASS: TestMA1434WarmPrune/width=10000/text=12/drop=12/mode=2 (0.01s)
+    --- PASS: TestMA1434WarmPrune/width=10000/text=12/drop=18 (0.07s)
+        --- PASS: TestMA1434WarmPrune/width=10000/text=12/drop=18/mode=0 (0.03s)
+        --- PASS: TestMA1434WarmPrune/width=10000/text=12/drop=18/mode=1 (0.01s)
+        --- PASS: TestMA1434WarmPrune/width=10000/text=12/drop=18/mode=2 (0.02s)
+    --- PASS: TestMA1434WarmPrune/width=10000/text=24/drop=12 (0.65s)
+        --- PASS: TestMA1434WarmPrune/width=10000/text=24/drop=12/mode=0 (0.48s)
+        --- PASS: TestMA1434WarmPrune/width=10000/text=24/drop=12/mode=1 (0.10s)
+        --- PASS: TestMA1434WarmPrune/width=10000/text=24/drop=12/mode=2 (0.03s)
+    --- PASS: TestMA1434WarmPrune/width=10000/text=24/drop=18 (0.12s)
+        --- PASS: TestMA1434WarmPrune/width=10000/text=24/drop=18/mode=0 (0.04s)
+        --- PASS: TestMA1434WarmPrune/width=10000/text=24/drop=18/mode=1 (0.03s)
+        --- PASS: TestMA1434WarmPrune/width=10000/text=24/drop=18/mode=2 (0.03s)
+    --- PASS: TestMA1434WarmPrune/width=10000/text=40/drop=12 (0.11s)
+        --- PASS: TestMA1434WarmPrune/width=10000/text=40/drop=12/mode=0 (0.03s)
+        --- PASS: TestMA1434WarmPrune/width=10000/text=40/drop=12/mode=1 (0.04s)
+        --- PASS: TestMA1434WarmPrune/width=10000/text=40/drop=12/mode=2 (0.03s)
+    --- PASS: TestMA1434WarmPrune/width=10000/text=40/drop=18 (0.11s)
+        --- PASS: TestMA1434WarmPrune/width=10000/text=40/drop=18/mode=0 (0.04s)
+        --- PASS: TestMA1434WarmPrune/width=10000/text=40/drop=18/mode=1 (0.03s)
+        --- PASS: TestMA1434WarmPrune/width=10000/text=40/drop=18/mode=2 (0.03s)
+PASS
+ok  	zeros3	2.049s
