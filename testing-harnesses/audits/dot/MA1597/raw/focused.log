@@ -1,0 +1,19 @@
+=== RUN   TestMA1597InlineRunScratch
+    ma1597_test.go:162: MA1597 exact lane=naturally-fragmented-stock pair=0 arm=0 signed=4 bytes=42141164 reused=0 cpu_ns=70913000 wall_ns=36536697 alloc=5422184 nalloc=12097
+    ma1597_test.go:162: MA1597 exact lane=naturally-fragmented-stock pair=0 arm=1 signed=4 bytes=42141164 reused=0 cpu_ns=489137000 wall_ns=240932771 alloc=1272936 nalloc=11404
+    ma1597_test.go:162: MA1597 exact lane=naturally-fragmented-stock pair=0 arm=2 signed=4 bytes=42141164 reused=624 cpu_ns=140312000 wall_ns=79776072 alloc=961472 nalloc=10097
+    ma1597_test.go:162: MA1597 exact lane=naturally-fragmented-stock pair=1 arm=1 signed=4 bytes=42141164 reused=0 cpu_ns=72428000 wall_ns=38437752 alloc=986416 nalloc=11345
+    ma1597_test.go:162: MA1597 exact lane=naturally-fragmented-stock pair=1 arm=2 signed=4 bytes=42141164 reused=624 cpu_ns=72382000 wall_ns=37495692 alloc=961472 nalloc=10097
+    ma1597_test.go:162: MA1597 exact lane=naturally-fragmented-stock pair=1 arm=0 signed=4 bytes=42141164 reused=0 cpu_ns=89748000 wall_ns=47471612 alloc=1056304 nalloc=11969
+    ma1597_test.go:162: MA1597 exact lane=naturally-fragmented-stock pair=2 arm=2 signed=4 bytes=42141164 reused=624 cpu_ns=68147000 wall_ns=35674228 alloc=961456 nalloc=10097
+    ma1597_test.go:162: MA1597 exact lane=naturally-fragmented-stock pair=2 arm=0 signed=4 bytes=42141164 reused=0 cpu_ns=67143000 wall_ns=34971879 alloc=1056304 nalloc=11969
+    ma1597_test.go:162: MA1597 exact lane=naturally-fragmented-stock pair=2 arm=1 signed=4 bytes=42141164 reused=0 cpu_ns=67132000 wall_ns=35430040 alloc=986416 nalloc=11345
+    ma1597_test.go:162: MA1597 exact lane=naturally-fragmented-stock pair=3 arm=0 signed=4 bytes=42141164 reused=0 cpu_ns=66348000 wall_ns=34256541 alloc=1056304 nalloc=11969
+    ma1597_test.go:162: MA1597 exact lane=naturally-fragmented-stock pair=3 arm=1 signed=4 bytes=42141164 reused=0 cpu_ns=69451000 wall_ns=36183095 alloc=986896 nalloc=11346
+    ma1597_test.go:162: MA1597 exact lane=naturally-fragmented-stock pair=3 arm=2 signed=4 bytes=42141164 reused=624 cpu_ns=64589000 wall_ns=33762497 alloc=961456 nalloc=10097
+    ma1597_test.go:162: MA1597 exact lane=naturally-fragmented-stock pair=4 arm=1 signed=4 bytes=42141164 reused=0 cpu_ns=65483000 wall_ns=33832493 alloc=986416 nalloc=11345
+    ma1597_test.go:162: MA1597 exact lane=naturally-fragmented-stock pair=4 arm=2 signed=4 bytes=42141164 reused=624 cpu_ns=85333000 wall_ns=45267470 alloc=962680 nalloc=10107
+    ma1597_test.go:162: MA1597 exact lane=naturally-fragmented-stock pair=4 arm=0 signed=4 bytes=42141164 reused=0 cpu_ns=74773000 wall_ns=38554547 alloc=1056560 nalloc=11970
+--- PASS: TestMA1597InlineRunScratch (1.86s)
+PASS
+ok  	zeros3	1.876s

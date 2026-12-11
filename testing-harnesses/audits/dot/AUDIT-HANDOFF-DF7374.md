@@ -1,0 +1,23 @@
+# Dot artifacts on the DF73/74 baseline
+
+Pinned reference: `6a060cad098a2347326645d02fff33bf072a0d93`.
+Every artifact below was published on audit/dot only.
+
+| Patch | What it changes | Best evidence or caveat |
+|---|---|---|
+| [MA1582 cold lifecycle](MA1582/RESULT.md) | Combined cold offload/upload, remote prefetch and disk-cache mechanics, and leaner read-index assembly | 88 exact signed reads in each normal/race mode; sidecar construction allocation fell 15–16% in isolation. |
+| [MA1589 journal cursor proofs](MA1589/RESULT.md) | Right-sized scratch plus a single pass for two eligible unsealed proofs | 30%/22% median cursor CPU improvement on two long histories; same digests, same validation, existing sealed fallback. |
+| [MA1596 stream-task reuse](MA1596/RESULT.md) | Bounded per-response reuse of planning metadata | 12% fewer counted allocations on real fragmented streams at stock settings; not a contiguous-stream acceleration. |
+
+Use [MA1585](MA1585/RESULT.md) instead of MA1589 if only the
+scratch-sizing change is desired. To take several independent
+patches or a newer base, transplant the logic, generate one
+producer source seal, and validate the resulting tree instead of
+stacking separately stamped patches.
+
+Held: smaller cold frames are a workload-dependent transfer/space
+tradeoff ([LR525](LR525/RESULT.md)); persistent-page gap bridging
+did not consistently improve latency ([MA1580](MA1580/RESULT.md));
+inflater scratch splitting did not improve real mixed streams
+([MA1590](MA1590/RESULT.md)). The backing tests and measurements
+remain available for different workloads.
