@@ -1,0 +1,46 @@
+=== RUN   TestLR447ScanPeerPricing
+=== RUN   TestLR447ScanPeerPricing/1048576/none
+    lr447_test.go:127: cap=1048576 scan=none phase=peer-warm signed=24 gets=17 get_bytes=524288 disk_hits=0 disk_writes=32 evictions=0 actual=544768
+    lr447_test.go:135: cap=1048576 scan=none phase=peer-return signed=24 gets=0 get_bytes=0 disk_hits=32 disk_writes=0 evictions=0 actual=544768
+=== RUN   TestLR447ScanPeerPricing/1048576/quarter
+    lr447_test.go:127: cap=1048576 scan=quarter phase=peer-warm signed=24 gets=17 get_bytes=524288 disk_hits=0 disk_writes=32 evictions=0 actual=544768
+    lr447_test.go:132: cap=1048576 scan=quarter phase=active-scan signed=1 gets=2 get_bytes=1114112 disk_hits=0 disk_writes=63 evictions=1 actual=1040384
+    lr447_test.go:135: cap=1048576 scan=quarter phase=peer-return signed=24 gets=17 get_bytes=524288 disk_hits=0 disk_writes=32 evictions=1 actual=544768
+=== RUN   TestLR447ScanPeerPricing/1048576/whole
+    lr447_test.go:127: cap=1048576 scan=whole phase=peer-warm signed=24 gets=17 get_bytes=524288 disk_hits=0 disk_writes=32 evictions=0 actual=544768
+    lr447_test.go:130: cap=1048576 scan=whole phase=active-scan signed=1 gets=2 get_bytes=4254628 disk_hits=0 disk_writes=63 evictions=1 actual=1036288
+    lr447_test.go:135: cap=1048576 scan=whole phase=peer-return signed=24 gets=17 get_bytes=524288 disk_hits=0 disk_writes=32 evictions=1 actual=544768
+=== RUN   TestLR447ScanPeerPricing/2097152/none
+    lr447_test.go:127: cap=2097152 scan=none phase=peer-warm signed=24 gets=17 get_bytes=524288 disk_hits=0 disk_writes=32 evictions=0 actual=544768
+    lr447_test.go:135: cap=2097152 scan=none phase=peer-return signed=24 gets=0 get_bytes=0 disk_hits=32 disk_writes=0 evictions=0 actual=544768
+=== RUN   TestLR447ScanPeerPricing/2097152/quarter
+    lr447_test.go:127: cap=2097152 scan=quarter phase=peer-warm signed=24 gets=17 get_bytes=524288 disk_hits=0 disk_writes=32 evictions=0 actual=544768
+    lr447_test.go:132: cap=2097152 scan=quarter phase=active-scan signed=1 gets=2 get_bytes=1114112 disk_hits=0 disk_writes=68 evictions=0 actual=1662976
+    lr447_test.go:135: cap=2097152 scan=quarter phase=peer-return signed=24 gets=0 get_bytes=0 disk_hits=32 disk_writes=0 evictions=0 actual=1662976
+=== RUN   TestLR447ScanPeerPricing/2097152/whole
+    lr447_test.go:127: cap=2097152 scan=whole phase=peer-warm signed=24 gets=17 get_bytes=524288 disk_hits=0 disk_writes=32 evictions=0 actual=544768
+    lr447_test.go:130: cap=2097152 scan=whole phase=active-scan signed=1 gets=2 get_bytes=4254628 disk_hits=0 disk_writes=127 evictions=1 actual=2084864
+    lr447_test.go:135: cap=2097152 scan=whole phase=peer-return signed=24 gets=17 get_bytes=524288 disk_hits=0 disk_writes=32 evictions=1 actual=544768
+=== RUN   TestLR447ScanPeerPricing/4194304/none
+    lr447_test.go:127: cap=4194304 scan=none phase=peer-warm signed=24 gets=17 get_bytes=524288 disk_hits=0 disk_writes=32 evictions=0 actual=544768
+    lr447_test.go:135: cap=4194304 scan=none phase=peer-return signed=24 gets=0 get_bytes=0 disk_hits=32 disk_writes=0 evictions=0 actual=544768
+=== RUN   TestLR447ScanPeerPricing/4194304/quarter
+    lr447_test.go:127: cap=4194304 scan=quarter phase=peer-warm signed=24 gets=17 get_bytes=524288 disk_hits=0 disk_writes=32 evictions=0 actual=544768
+    lr447_test.go:132: cap=4194304 scan=quarter phase=active-scan signed=1 gets=2 get_bytes=1114112 disk_hits=0 disk_writes=68 evictions=0 actual=1662976
+    lr447_test.go:135: cap=4194304 scan=quarter phase=peer-return signed=24 gets=0 get_bytes=0 disk_hits=32 disk_writes=0 evictions=0 actual=1662976
+=== RUN   TestLR447ScanPeerPricing/4194304/whole
+    lr447_test.go:127: cap=4194304 scan=whole phase=peer-warm signed=24 gets=17 get_bytes=524288 disk_hits=0 disk_writes=32 evictions=0 actual=544768
+    lr447_test.go:130: cap=4194304 scan=whole phase=active-scan signed=1 gets=2 get_bytes=4254628 disk_hits=0 disk_writes=255 evictions=1 actual=4182016
+    lr447_test.go:135: cap=4194304 scan=whole phase=peer-return signed=24 gets=17 get_bytes=524288 disk_hits=0 disk_writes=32 evictions=1 actual=544768
+--- PASS: TestLR447ScanPeerPricing (2.64s)
+    --- PASS: TestLR447ScanPeerPricing/1048576/none (0.24s)
+    --- PASS: TestLR447ScanPeerPricing/1048576/quarter (0.35s)
+    --- PASS: TestLR447ScanPeerPricing/1048576/whole (0.22s)
+    --- PASS: TestLR447ScanPeerPricing/2097152/none (0.22s)
+    --- PASS: TestLR447ScanPeerPricing/2097152/quarter (0.23s)
+    --- PASS: TestLR447ScanPeerPricing/2097152/whole (0.23s)
+    --- PASS: TestLR447ScanPeerPricing/4194304/none (0.62s)
+    --- PASS: TestLR447ScanPeerPricing/4194304/quarter (0.27s)
+    --- PASS: TestLR447ScanPeerPricing/4194304/whole (0.25s)
+PASS
+ok  	zeros3	2.646s
