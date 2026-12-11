@@ -1,0 +1,15 @@
+=== RUN   TestLR557EpochPackDescriptorPressure
+=== RUN   TestLR557EpochPackDescriptorPressure/period-mixed-fds-2
+    lr557_test.go:91: LR557 row layout=period-mixed fd_cap=2 post=11866112 packs=3 warm_pack_opens=0 signed=434 wall_ns=35800309
+=== RUN   TestLR557EpochPackDescriptorPressure/period-mixed-fds-256
+    lr557_test.go:91: LR557 row layout=period-mixed fd_cap=256 post=11866112 packs=3 warm_pack_opens=0 signed=434 wall_ns=34371514
+=== RUN   TestLR557EpochPackDescriptorPressure/epoch-family-fds-2
+    lr557_test.go:91: LR557 row layout=epoch-family fd_cap=2 post=11894784 packs=7 warm_pack_opens=25 signed=434 wall_ns=33700407
+=== RUN   TestLR557EpochPackDescriptorPressure/epoch-family-fds-256
+    lr557_test.go:91: LR557 row layout=epoch-family fd_cap=256 post=11894784 packs=7 warm_pack_opens=0 signed=434 wall_ns=35383700
+--- PASS: TestLR557EpochPackDescriptorPressure (1.22s)
+    --- PASS: TestLR557EpochPackDescriptorPressure/period-mixed-fds-2 (0.32s)
+    --- PASS: TestLR557EpochPackDescriptorPressure/period-mixed-fds-256 (0.30s)
+    --- PASS: TestLR557EpochPackDescriptorPressure/epoch-family-fds-2 (0.29s)
+    --- PASS: TestLR557EpochPackDescriptorPressure/epoch-family-fds-256 (0.30s)
+PASS
