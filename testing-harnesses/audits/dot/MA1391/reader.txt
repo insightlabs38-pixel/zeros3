@@ -1,0 +1,84 @@
+var ma1391ReadWindows atomic.Bool
+var ma1391Reads, ma1391Accepted atomic.Int64
+
+func (s *Store) ma1391ManifestTimes(page listObjectsV2Page,h *packHandles) []time.Time {
+ n:=len(page.contents)
+ if n<256{return nil}
+ st:=s.packSnap()
+ if len(st.packs)==0{return nil}
+ const maxWindow=16<<10
+ type extent struct{ loc packLoc; lo,hi int64 }
+ location:=func(i int)(extent,bool){
+   obj:=page.contents[i].entry
+   loc,ok:=st.lookup(obj.manifestSHA256)
+   if !ok||loc.tier!=tierHot||loc.stored>2048||loc.logical>2048||
+      (loc.codec!=packCodecRaw&&loc.codec!=packCodecDeflate&&loc.codec!=packCodecPreset){
+       return extent{},false
+   }
+   hdr:=packRecHdr(st.packs[loc.pack].v2)
+   return extent{loc,int64(loc.off)-hdr,int64(loc.off)+int64(loc.stored)},true
+ }
+ join:=func(a,b extent)bool{
+   return a.loc.pack==b.loc.pack&&a.lo<=b.lo&&b.lo<=a.hi+128&&b.hi-a.lo<=maxWindow
+ }
+ useful:=0
+ for i:=range 8 {
+   j:=i*(n-1)/8
+   a,ok:=location(j)
+   b,ok2:=location(j+1)
+   obj:=page.contents[j].entry
+   if ok&&ok2&&join(a,b)&&s.mcache.peek(obj.manifestSHA256,obj.manifestUUID)==nil{useful++}
+ }
+ if useful<6{return nil}
+ out:=make([]time.Time,n)
+ buf:=make([]byte,maxWindow)
+ scratch:=make([]byte,2048)
+ count:=int64(0)
+ defer h.close()
+ for i:=0;i<n;{
+   a,ok:=location(i)
+   j:=i+1
+   end:=a
+   if ok{
+     for j<n {
+       next,ok:=location(j)
+       if !ok||!join(end,next){break}
+       end.hi=max(end.hi,next.hi)
+       j++
+     }
+   }
+   if j==i+1{
+      tm,e:=s.manifestCreatedAt(page.contents[i].entry,h)
+      if e!=nil{return nil}
+      out[i]=tm;i++
+      continue
+   }
+   f,e:=h.open(st,a.loc.pack)
+   if e!=nil{return nil}
+   data:=buf[:end.hi-a.lo]
+   if _,e=f.ReadAt(data,a.lo);e!=nil{return nil}
+   count++
+   for k:=i;k<j;k++{
+      obj:=page.contents[k].entry
+      if sm:=s.mcache.peek(obj.manifestSHA256,obj.manifestUUID);sm!=nil{
+        out[k]=sm.man.CreatedAt
+        continue
+      }
+      b,ok:=location(k)
+      if !ok||s.chunkRetired(obj.manifestSHA256){return nil}
+      entry:=st.locEntry(obj.manifestSHA256,b.loc)
+      record:=data[b.lo-a.lo:b.hi-a.lo]
+      if !packRecordHeaderOK(record,entry){return nil}
+      decoded,e:=decodePackPayloadD(b.loc.codec,record[entry.recHdr():],b.loc.logical,entry.sha,scratch,st.dictFor(b.loc.pack),false)
+      if e!=nil||!isBinaryManifest(decoded){return nil}
+      man,_,e:=decodeBinaryManifestCore(decoded,false,false)
+      if e!=nil{return nil}
+      out[k]=man.CreatedAt
+   }
+   h.close()
+   i=j
+ }
+ ma1391Accepted.Add(1)
+ ma1391Reads.Add(count)
+ return out
+}
