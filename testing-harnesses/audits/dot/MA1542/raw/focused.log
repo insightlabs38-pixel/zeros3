@@ -1,0 +1,20 @@
+=== RUN   TestMA1542RemoteEstimatorProjection
+=== RUN   TestMA1542RemoteEstimatorProjection/fast-burst
+    ma1542_test.go:159: MA1542 exact fixture=fast-burst pair=0 arm=0 gets=88 bytes=44302336 wall_ms=372.094 small_p95_ms=209.154 peak_requested=26214400 samples=0 bw_mbps=123.13
+    ma1542_test.go:159: MA1542 exact fixture=fast-burst pair=0 arm=1 gets=88 bytes=44302336 wall_ms=372.691 small_p95_ms=200.330 peak_requested=26214400 samples=1 bw_mbps=158.19
+    ma1542_test.go:159: MA1542 exact fixture=fast-burst pair=1 arm=1 gets=88 bytes=44302336 wall_ms=372.612 small_p95_ms=204.170 peak_requested=26214400 samples=1 bw_mbps=156.85
+    ma1542_test.go:159: MA1542 exact fixture=fast-burst pair=1 arm=0 gets=88 bytes=44302336 wall_ms=373.640 small_p95_ms=205.613 peak_requested=26214400 samples=0 bw_mbps=122.81
+    ma1542_test.go:159: MA1542 exact fixture=fast-burst pair=2 arm=0 gets=88 bytes=44302336 wall_ms=909.556 small_p95_ms=745.970 peak_requested=26214400 samples=0 bw_mbps=49.49
+    ma1542_test.go:159: MA1542 exact fixture=fast-burst pair=2 arm=1 gets=88 bytes=44302336 wall_ms=371.908 small_p95_ms=219.063 peak_requested=26214400 samples=1 bw_mbps=154.04
+=== RUN   TestMA1542RemoteEstimatorProjection/metered-stagger
+    ma1542_test.go:159: MA1542 exact fixture=metered-stagger pair=0 arm=0 gets=88 bytes=44302336 wall_ms=1254.762 small_p95_ms=910.523 peak_requested=21053440 samples=0 bw_mbps=36.74
+    ma1542_test.go:159: MA1542 exact fixture=metered-stagger pair=0 arm=1 gets=107 bytes=44302336 wall_ms=1600.494 small_p95_ms=1319.416 peak_requested=17907712 samples=5 bw_mbps=33.59
+    ma1542_test.go:159: MA1542 exact fixture=metered-stagger pair=1 arm=1 gets=109 bytes=44302336 wall_ms=1502.755 small_p95_ms=1208.995 peak_requested=16875520 samples=5 bw_mbps=27.06
+    ma1542_test.go:159: MA1542 exact fixture=metered-stagger pair=1 arm=0 gets=88 bytes=44302336 wall_ms=1275.792 small_p95_ms=933.329 peak_requested=21053440 samples=0 bw_mbps=36.12
+    ma1542_test.go:159: MA1542 exact fixture=metered-stagger pair=2 arm=0 gets=88 bytes=44302336 wall_ms=1287.682 small_p95_ms=963.387 peak_requested=21053440 samples=0 bw_mbps=35.80
+    ma1542_test.go:159: MA1542 exact fixture=metered-stagger pair=2 arm=1 gets=111 bytes=44302336 wall_ms=1341.602 small_p95_ms=1061.087 peak_requested=17891328 samples=5 bw_mbps=35.36
+--- PASS: TestMA1542RemoteEstimatorProjection (11.10s)
+    --- PASS: TestMA1542RemoteEstimatorProjection/fast-burst (2.78s)
+    --- PASS: TestMA1542RemoteEstimatorProjection/metered-stagger (8.28s)
+PASS
+ok  	zeros3	11.118s
