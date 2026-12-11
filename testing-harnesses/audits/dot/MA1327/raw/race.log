@@ -1,0 +1,108 @@
+=== RUN   TestMA1327ProjectedPreparation
+=== RUN   TestMA1327ProjectedPreparation/wide-narrow-history
+    ma1327_test.go:75: MA1323 lane=wide-narrow-history pair=0 mode=0 frames=1 removed=12288 ns=630208725 alloc=8185280 mallocs=82077
+    ma1327_test.go:75: MA1323 lane=wide-narrow-history pair=0 mode=1 frames=1 removed=12288 ns=110118429 alloc=4328352 mallocs=41088
+    ma1327_test.go:75: MA1323 lane=wide-narrow-history pair=1 mode=1 frames=1 removed=12288 ns=105270980 alloc=4328352 mallocs=41088
+    ma1327_test.go:75: MA1323 lane=wide-narrow-history pair=1 mode=0 frames=1 removed=12288 ns=131365417 alloc=8096672 mallocs=82048
+    ma1327_test.go:75: MA1323 lane=wide-narrow-history pair=2 mode=0 frames=1 removed=12288 ns=141550258 alloc=8096672 mallocs=82048
+    ma1327_test.go:75: MA1323 lane=wide-narrow-history pair=2 mode=1 frames=1 removed=12288 ns=103236561 alloc=4328352 mallocs=41088
+    ma1327_test.go:75: MA1323 lane=wide-narrow-history pair=3 mode=1 frames=1 removed=12288 ns=109348109 alloc=4328352 mallocs=41088
+    ma1327_test.go:75: MA1323 lane=wide-narrow-history pair=3 mode=0 frames=1 removed=12288 ns=124324679 alloc=8096672 mallocs=82048
+    ma1327_test.go:75: MA1323 lane=wide-narrow-history pair=4 mode=0 frames=1 removed=12288 ns=126361919 alloc=8096672 mallocs=82048
+    ma1327_test.go:75: MA1323 lane=wide-narrow-history pair=4 mode=1 frames=1 removed=12288 ns=106633424 alloc=4328352 mallocs=41088
+    ma1327_test.go:75: MA1323 lane=wide-narrow-history pair=5 mode=1 frames=1 removed=12288 ns=112278609 alloc=4328352 mallocs=41088
+    ma1327_test.go:75: MA1323 lane=wide-narrow-history pair=5 mode=0 frames=1 removed=12288 ns=121890206 alloc=8096672 mallocs=82048
+    ma1327_test.go:75: MA1323 lane=wide-narrow-history pair=6 mode=0 frames=1 removed=12288 ns=125363559 alloc=8096672 mallocs=82048
+    ma1327_test.go:75: MA1323 lane=wide-narrow-history pair=6 mode=1 frames=1 removed=12288 ns=102440255 alloc=4328352 mallocs=41088
+=== RUN   TestMA1327ProjectedPreparation/deep-retain-one
+    ma1327_test.go:75: MA1323 lane=deep-retain-one pair=0 mode=0 frames=1 removed=17664 ns=62758024 alloc=8577408 mallocs=57931
+    ma1327_test.go:75: MA1323 lane=deep-retain-one pair=0 mode=1 frames=1 removed=17664 ns=34282163 alloc=3191520 mallocs=4676
+    ma1327_test.go:75: MA1323 lane=deep-retain-one pair=1 mode=1 frames=1 removed=17664 ns=32790416 alloc=3191520 mallocs=4676
+    ma1327_test.go:75: MA1323 lane=deep-retain-one pair=1 mode=0 frames=1 removed=17664 ns=59010248 alloc=8571616 mallocs=57924
+    ma1327_test.go:75: MA1323 lane=deep-retain-one pair=2 mode=0 frames=1 removed=17664 ns=59119027 alloc=8571616 mallocs=57924
+    ma1327_test.go:75: MA1323 lane=deep-retain-one pair=2 mode=1 frames=1 removed=17664 ns=29356547 alloc=3191520 mallocs=4676
+    ma1327_test.go:75: MA1323 lane=deep-retain-one pair=3 mode=1 frames=1 removed=17664 ns=31787831 alloc=3191520 mallocs=4676
+    ma1327_test.go:75: MA1323 lane=deep-retain-one pair=3 mode=0 frames=1 removed=17664 ns=62197034 alloc=8571616 mallocs=57924
+    ma1327_test.go:75: MA1323 lane=deep-retain-one pair=4 mode=0 frames=1 removed=17664 ns=66370125 alloc=8571616 mallocs=57924
+    ma1327_test.go:75: MA1323 lane=deep-retain-one pair=4 mode=1 frames=1 removed=17664 ns=29669794 alloc=3191520 mallocs=4676
+    ma1327_test.go:75: MA1323 lane=deep-retain-one pair=5 mode=1 frames=1 removed=17664 ns=32271524 alloc=3191520 mallocs=4676
+    ma1327_test.go:75: MA1323 lane=deep-retain-one pair=5 mode=0 frames=1 removed=17664 ns=69446595 alloc=8571616 mallocs=57924
+    ma1327_test.go:75: MA1323 lane=deep-retain-one pair=6 mode=0 frames=1 removed=17664 ns=60683184 alloc=8571728 mallocs=57925
+    ma1327_test.go:75: MA1323 lane=deep-retain-one pair=6 mode=1 frames=1 removed=17664 ns=30189347 alloc=3191520 mallocs=4676
+=== RUN   TestMA1327ProjectedPreparation/deep-retain-majority
+    ma1327_test.go:75: MA1323 lane=deep-retain-majority pair=0 mode=0 frames=1 removed=3584 ns=69400009 alloc=8276352 mallocs=59467
+    ma1327_test.go:75: MA1323 lane=deep-retain-majority pair=0 mode=1 frames=1 removed=3584 ns=63075227 alloc=7058144 mallocs=48452
+    ma1327_test.go:75: MA1323 lane=deep-retain-majority pair=1 mode=1 frames=1 removed=3584 ns=66774479 alloc=7058144 mallocs=48452
+    ma1327_test.go:75: MA1323 lane=deep-retain-majority pair=1 mode=0 frames=1 removed=3584 ns=61482027 alloc=8270560 mallocs=59460
+    ma1327_test.go:75: MA1323 lane=deep-retain-majority pair=2 mode=0 frames=1 removed=3584 ns=63576777 alloc=8270560 mallocs=59460
+    ma1327_test.go:75: MA1323 lane=deep-retain-majority pair=2 mode=1 frames=1 removed=3584 ns=69376479 alloc=7058144 mallocs=48452
+    ma1327_test.go:75: MA1323 lane=deep-retain-majority pair=3 mode=1 frames=1 removed=3584 ns=74287397 alloc=7058144 mallocs=48452
+    ma1327_test.go:75: MA1323 lane=deep-retain-majority pair=3 mode=0 frames=1 removed=3584 ns=58710011 alloc=8270560 mallocs=59460
+    ma1327_test.go:75: MA1323 lane=deep-retain-majority pair=4 mode=0 frames=1 removed=3584 ns=61587235 alloc=8270560 mallocs=59460
+    ma1327_test.go:75: MA1323 lane=deep-retain-majority pair=4 mode=1 frames=1 removed=3584 ns=63840981 alloc=7058144 mallocs=48452
+    ma1327_test.go:75: MA1323 lane=deep-retain-majority pair=5 mode=1 frames=1 removed=3584 ns=67301974 alloc=7058144 mallocs=48452
+    ma1327_test.go:75: MA1323 lane=deep-retain-majority pair=5 mode=0 frames=1 removed=3584 ns=59237295 alloc=8270560 mallocs=59460
+    ma1327_test.go:75: MA1323 lane=deep-retain-majority pair=6 mode=0 frames=1 removed=3584 ns=59080624 alloc=8270560 mallocs=59460
+    ma1327_test.go:75: MA1323 lane=deep-retain-majority pair=6 mode=1 frames=1 removed=3584 ns=69544407 alloc=7058144 mallocs=48452
+=== RUN   TestMA1327ProjectedPreparation/ordinary-redundant-rows
+    ma1327_test.go:75: MA1323 lane=ordinary-redundant-rows pair=0 mode=0 frames=1 removed=1344 ns=6615767 alloc=689792 mallocs=6239
+    ma1327_test.go:75: MA1323 lane=ordinary-redundant-rows pair=0 mode=1 frames=1 removed=1344 ns=4760211 alloc=274912 mallocs=2104
+    ma1327_test.go:75: MA1323 lane=ordinary-redundant-rows pair=1 mode=1 frames=1 removed=1344 ns=4182080 alloc=274912 mallocs=2104
+    ma1327_test.go:75: MA1323 lane=ordinary-redundant-rows pair=1 mode=0 frames=1 removed=1344 ns=6789969 alloc=687328 mallocs=6232
+    ma1327_test.go:75: MA1323 lane=ordinary-redundant-rows pair=2 mode=0 frames=1 removed=1344 ns=6803559 alloc=687328 mallocs=6232
+    ma1327_test.go:75: MA1323 lane=ordinary-redundant-rows pair=2 mode=1 frames=1 removed=1344 ns=4108569 alloc=274912 mallocs=2104
+    ma1327_test.go:75: MA1323 lane=ordinary-redundant-rows pair=3 mode=1 frames=1 removed=1344 ns=4959575 alloc=274912 mallocs=2104
+    ma1327_test.go:75: MA1323 lane=ordinary-redundant-rows pair=3 mode=0 frames=1 removed=1344 ns=6235604 alloc=687328 mallocs=6232
+    ma1327_test.go:75: MA1323 lane=ordinary-redundant-rows pair=4 mode=0 frames=1 removed=1344 ns=6251628 alloc=687328 mallocs=6232
+    ma1327_test.go:75: MA1323 lane=ordinary-redundant-rows pair=4 mode=1 frames=1 removed=1344 ns=4567300 alloc=274912 mallocs=2104
+    ma1327_test.go:75: MA1323 lane=ordinary-redundant-rows pair=5 mode=1 frames=1 removed=1344 ns=4223141 alloc=274912 mallocs=2104
+    ma1327_test.go:75: MA1323 lane=ordinary-redundant-rows pair=5 mode=0 frames=1 removed=1344 ns=6339831 alloc=687328 mallocs=6232
+    ma1327_test.go:75: MA1323 lane=ordinary-redundant-rows pair=6 mode=0 frames=1 removed=1344 ns=6220450 alloc=687328 mallocs=6232
+    ma1327_test.go:75: MA1323 lane=ordinary-redundant-rows pair=6 mode=1 frames=1 removed=1344 ns=4396663 alloc=274912 mallocs=2104
+--- PASS: TestMA1327ProjectedPreparation (7.60s)
+    --- PASS: TestMA1327ProjectedPreparation/wide-narrow-history (3.21s)
+    --- PASS: TestMA1327ProjectedPreparation/deep-retain-one (2.01s)
+    --- PASS: TestMA1327ProjectedPreparation/deep-retain-majority (2.18s)
+    --- PASS: TestMA1327ProjectedPreparation/ordinary-redundant-rows (0.19s)
+=== RUN   TestDF45ProducerIdentity
+    zeros3_df45_test.go:152: P: 532 declarations, digest 8e66bc57519eeb77, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:152: E: 149 declarations, digest 36e5ee5968fb8406, escapes []
+    zeros3_df45_test.go:152: D: 149 declarations, digest 36e5ee5968fb8406, escapes []
+    zeros3_df45_test.go:152: O: 531 declarations, digest 8e66bc57519eeb77, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:152: S: 149 declarations, digest 98a6beacf36dad0c, escapes []
+    zeros3_df45_test.go:152: N: 3518 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: R: 63 declarations, digest 2a0e74e62ceb332e, escapes []
+    zeros3_df45_test.go:152: C: 119 declarations, digest 1335fb93cf220231, escapes []
+    zeros3_df45_test.go:152: F: 4022 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: K: 3502 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: L: 3502 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+--- PASS: TestDF45ProducerIdentity (26.19s)
+=== RUN   TestCrash_JournalReplay_HistoryRecordTypesDeterministic
+--- PASS: TestCrash_JournalReplay_HistoryRecordTypesDeterministic (0.01s)
+=== RUN   TestPrune_ApplyBatchedFramesMatchReplay
+--- PASS: TestPrune_ApplyBatchedFramesMatchReplay (0.01s)
+=== RUN   TestPrune_CrashBoundaries
+=== RUN   TestPrune_CrashBoundaries/before_format
+=== RUN   TestPrune_CrashBoundaries/after_format
+=== RUN   TestPrune_CrashBoundaries/before_first_frame
+=== RUN   TestPrune_CrashBoundaries/after_first_frame
+=== RUN   TestPrune_CrashBoundaries/between_frames
+=== RUN   TestPrune_CrashBoundaries/after_all_frames
+=== RUN   TestPrune_CrashBoundaries/frame_written,_outcome_unknown
+=== RUN   TestPrune_CrashBoundaries/torn_frame
+2026/12/11 00:44:08 zeros3: journal: recovered automatically: an incomplete final frame past the last completed fsync (offset 3224), in the boot that wrote the watermark: an interrupted write, never acknowledged; moved 78 bytes past offset 3224 (incomplete-frame) to /tmp/zeros3-build.lPeHhZ/TestPrune_CrashBoundariestorn_frame2529722719/001/journal/quarantine/tail-20261211T054408.216665120Z
+--- PASS: TestPrune_CrashBoundaries (0.15s)
+    --- PASS: TestPrune_CrashBoundaries/before_format (0.01s)
+    --- PASS: TestPrune_CrashBoundaries/after_format (0.01s)
+    --- PASS: TestPrune_CrashBoundaries/before_first_frame (0.01s)
+    --- PASS: TestPrune_CrashBoundaries/after_first_frame (0.01s)
+    --- PASS: TestPrune_CrashBoundaries/between_frames (0.05s)
+    --- PASS: TestPrune_CrashBoundaries/after_all_frames (0.02s)
+    --- PASS: TestPrune_CrashBoundaries/frame_written,_outcome_unknown (0.01s)
+    --- PASS: TestPrune_CrashBoundaries/torn_frame (0.02s)
+=== RUN   TestPrune_SnapshotSurvivesPruneThenGC
+--- PASS: TestPrune_SnapshotSurvivesPruneThenGC (0.08s)
+=== RUN   TestPrune_SharedAndRestoredRootsStayPinned
+--- PASS: TestPrune_SharedAndRestoredRootsStayPinned (0.07s)
+PASS
+ok  	zeros3	35.171s

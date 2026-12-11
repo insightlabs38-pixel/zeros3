@@ -1,0 +1,113 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -26137,22 +26137,18 @@
+ 		}
+ 		ck := nsKey(e.Bucket, e.Key)
+ 		old, ok := pending[ck]
+-		if !ok {
+-			if old, err = s.histFindCK(ck); err != nil {
+-				return nil, 0, err
+-			}
+-		}
+-		kept := make([]*historyVersionEntry, 0, len(old))
++		var kept []*historyVersionEntry
+ 		var gone [][32]byte
+-		for _, h := range old {
+-			if drop[h.versionID] {
+-				removed++
+-				gone = append(gone, h.manifestSHA256)
+-				continue
++		if ok {
++			kept, gone = historySplitPruneRows(old, drop)
++		} else {
++			kept, gone, err = s.historyFindAndSplitPrune(ck, drop)
++			if err != nil {
++				return nil, 0, err
+ 			}
+-			kept = append(kept, h)
+ 		}
+-		if len(kept) != len(old) {
++		if len(gone) != 0 {
++			removed += len(gone)
+ 			pending[ck] = kept
+ 			changes = append(changes, change{ck, kept, gone})
+ 		}
+@@ -26189,6 +26185,69 @@
+ 	}, removed, nil
+ }
+ 
++func historySplitPruneRows(old []*historyVersionEntry, drop map[string]bool) ([]*historyVersionEntry, [][32]byte) {
++	kept := make([]*historyVersionEntry, 0, len(old))
++	var gone [][32]byte
++	for _, h := range old {
++		if drop[h.versionID] {
++			gone = append(gone, h.manifestSHA256)
++		} else {
++			kept = append(kept, h)
++		}
++	}
++	return kept, gone
++}
++
++func (s *Store) historyFindAndSplitPrune(ck string, drop map[string]bool) ([]*historyVersionEntry, [][32]byte, error) {
++	ns := &s.ns
++	if ns.damaged != nil {
++		return nil, nil, ns.damaged
++	}
++	if l, ok := ns.histMut.find(ck); ok {
++		k, g := historySplitPruneRows(l, drop)
++		return k, g, nil
++	}
++	if ns.histFrozen != nil {
++		if l, ok := ns.histFrozen.find(ck); ok {
++			k, g := historySplitPruneRows(l, drop)
++			return k, g, nil
++		}
++	}
++	payload, ok, e := ns.hist.get(ck)
++	if e != nil || !ok {
++		return nil, nil, ns.fail(e)
++	}
++	cursor, e := newNSHistoryCursor(payload, ns.hist.g.strs)
++	if e != nil {
++		return nil, nil, ns.fail(e)
++	}
++	// Missing selected IDs only make the survivor slice grow. Read
++	// and validate every original row, including rows not retained.
++	kept := make([]*historyVersionEntry, 0, max(0, cursor.total-len(drop)))
++	var gone [][32]byte
++	for cursor.left != 0 {
++		var w nsHistoryWire
++		if e := cursor.next(&w); e != nil {
++			return nil, nil, ns.fail(e)
++		}
++		// Compare the same decoded text as historyVersionEntry.versionID.
++		// No canonicalization of the caller's ID aliases is introduced.
++		id := w.id
++		var tmp [36]byte
++		if w.binaryID() {
++			id = nsAppendUUID(tmp[:0], id)
++		}
++		if drop[string(id)] {
++			var sha [32]byte
++			copy(sha[:], w.digest)
++			gone = append(gone, sha)
++		} else {
++			kept = append(kept, w.reify())
++		}
++	}
++	return kept, gone, nil
++}
++
+ // histPending is a history append resolved before its journal frame is
+ // written: the lookup that can fail (a namespace page read) is done, so
+ // applying it once the frame is durable cannot fail. A committed frame must
+@@ -103743,7 +103802,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "b3195448a7ba13e35b7549f90f6a1b61cd467a11d9b5b03b31f1c1c9726dd5db"
++const rgProducerSource = "5b18a1df1a65453abae69f9e543900c8bea3ca03963861ba7eee3c8ba95e5469"
+ 
+ // END rgProducerSource
+ 
