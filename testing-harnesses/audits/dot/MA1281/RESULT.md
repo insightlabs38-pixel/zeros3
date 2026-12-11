@@ -22,3 +22,7 @@ This implements the synchronous version of MA1279, not MA1277's overlap.
 End-to-end timings and the cost of holding the snapshot through readback
 are separate measurements. Do not treat this as a heap optimization,
 or apply as a default without checking those lifecycle tradeoffs.
+
+Further normal and race checks of the same engine SHA kept exact
+raw and blocked signed ranges, read-index parse checks and native
+recode/offload. See the [additional qualification](supplement/RESULT.md).
