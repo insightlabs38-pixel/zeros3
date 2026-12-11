@@ -1,0 +1,5 @@
+# MA1415: bound the pack builder's serialized index scratch
+
+Stock writes a second contiguous index array, one 52-byte serialized row per entry. Prototype writes 256-row slabs through the same buffered writer and computes the same CRC incrementally. The stock control keeps CRC after Flush as before. The candidate still writes the same rows, drains the same file and hash pipeline before taking the digest, creates the same footer, and uses unchanged fsync, validation and publication behavior.
+
+Compare empty, 9-row, 257-row, 16,384-row and 98,304-row pack builds, actual format 1 and format 2. The 80-byte input records are deliberately a high row-density builder stress, not a production distribution. Check every output by complete file hash, full pack proof and decoded index identity. Time only Finish, including synchronization; exclude record generation and readback. Require a proportional allocation reduction on large tables and no robust penalty on normal/short packs before considering qualification; alone this is not an end-to-end write-speed claim. This experiment does not change online segment sealing.
