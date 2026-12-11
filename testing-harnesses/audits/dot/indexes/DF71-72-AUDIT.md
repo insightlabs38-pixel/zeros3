@@ -34,3 +34,21 @@ left pages resident, so there is no cold-device claim.
 some isolated small engine reads at the cost of packing and full
 spans. [LR467](../LR467/RESULT.md) tested the signed curl and jq
 holdouts: no tail improvement, so keep the codec default unchanged.
+
+## Qualified sampler and scoped pricing correction
+
+[MA1345](../MA1345/RESULT.md) is the qualified one-pass sampler
+engine patch on this base, independent of the prune patch. It
+affects only fully live dense raw packs. The underlying
+[V1/V2 store experiment](../MA1344/RESULT.md) reduced allocations
+44–50% with exact probe results and no second index pass.
+[MA1349](../MA1349/RESULT.md) did not justify moving the common
+small-index path behind a callback.
+
+[MA1346](../MA1346/RESULT.md) and [MA1350](../MA1350/RESULT.md)
+show the difference between sampling every physically live row
+and pricing only primary-copy carry. [MA1348](../MA1348/RESULT.md)
+confirmed actual below-threshold reclaim after copying 333 KB.
+[MA1351](../MA1351/RESULT.md) shows the scope: ordinary repack can
+reuse a verified copy in another tier whereas explicit placement
+does not. Keep those policies separate.
