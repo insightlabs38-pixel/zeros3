@@ -1,0 +1,30 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA1512SampleProjection/n32/binary-2         	  349869	       336.8 ns/op	     272 B/op	       2 allocs/op
+BenchmarkMA1512SampleProjection/n32/binary-2         	  374328	       323.0 ns/op	     272 B/op	       2 allocs/op
+BenchmarkMA1512SampleProjection/n32/binary-2         	  353902	       350.6 ns/op	     272 B/op	       2 allocs/op
+BenchmarkMA1512SampleProjection/n32/sweep-2          	  264750	       399.0 ns/op	      16 B/op	       1 allocs/op
+BenchmarkMA1512SampleProjection/n32/sweep-2          	  280738	       399.4 ns/op	      16 B/op	       1 allocs/op
+BenchmarkMA1512SampleProjection/n32/sweep-2          	  288417	       385.3 ns/op	      16 B/op	       1 allocs/op
+BenchmarkMA1512SampleProjection/n512/binary-2        	   64927	      1981 ns/op	    4112 B/op	       2 allocs/op
+BenchmarkMA1512SampleProjection/n512/binary-2        	   65047	      1903 ns/op	    4112 B/op	       2 allocs/op
+BenchmarkMA1512SampleProjection/n512/binary-2        	   60770	      2331 ns/op	    4112 B/op	       2 allocs/op
+BenchmarkMA1512SampleProjection/n512/sweep-2         	   90628	      1243 ns/op	      16 B/op	       1 allocs/op
+BenchmarkMA1512SampleProjection/n512/sweep-2         	   99434	      1253 ns/op	      16 B/op	       1 allocs/op
+BenchmarkMA1512SampleProjection/n512/sweep-2         	  105087	      1201 ns/op	      16 B/op	       1 allocs/op
+BenchmarkMA1512SampleProjection/n8192/binary-2       	    3964	     31323 ns/op	   65552 B/op	       2 allocs/op
+BenchmarkMA1512SampleProjection/n8192/binary-2       	    4699	     24080 ns/op	   65552 B/op	       2 allocs/op
+BenchmarkMA1512SampleProjection/n8192/binary-2       	    4815	     22197 ns/op	   65552 B/op	       2 allocs/op
+BenchmarkMA1512SampleProjection/n8192/sweep-2        	    5450	     23499 ns/op	      16 B/op	       1 allocs/op
+BenchmarkMA1512SampleProjection/n8192/sweep-2        	    8120	     14871 ns/op	      16 B/op	       1 allocs/op
+BenchmarkMA1512SampleProjection/n8192/sweep-2        	    9535	     11045 ns/op	      16 B/op	       1 allocs/op
+BenchmarkMA1512SampleProjection/n131072/binary-2     	     304	    344710 ns/op	 1048592 B/op	       2 allocs/op
+BenchmarkMA1512SampleProjection/n131072/binary-2     	     457	    268269 ns/op	 1048592 B/op	       2 allocs/op
+BenchmarkMA1512SampleProjection/n131072/binary-2     	     501	    202934 ns/op	 1048592 B/op	       2 allocs/op
+BenchmarkMA1512SampleProjection/n131072/sweep-2      	     685	    174211 ns/op	      16 B/op	       1 allocs/op
+BenchmarkMA1512SampleProjection/n131072/sweep-2      	     600	    191050 ns/op	      16 B/op	       1 allocs/op
+BenchmarkMA1512SampleProjection/n131072/sweep-2      	     674	    172342 ns/op	      16 B/op	       1 allocs/op
+PASS
+ok  	zeros3	2.960s
