@@ -1,0 +1,24 @@
+=== RUN   TestMA1593PerRunDictionary
+    ma1593_test.go:135: MA1593 exact lane=stock-runs pair=0 arm=0 signed=5 bytes=40992820 resolves=109 cpu_ns=466957000 wall_ns=267913242 alloc=463592 nalloc=5232
+    ma1593_test.go:135: MA1593 exact lane=stock-runs pair=0 arm=1 signed=5 bytes=40992820 resolves=2 cpu_ns=431841000 wall_ns=246512705 alloc=456744 nalloc=4901
+    ma1593_test.go:135: MA1593 exact lane=stock-runs pair=1 arm=1 signed=5 bytes=40992820 resolves=2 cpu_ns=481284000 wall_ns=272374774 alloc=462248 nalloc=4912
+    ma1593_test.go:135: MA1593 exact lane=stock-runs pair=1 arm=0 signed=5 bytes=40992820 resolves=109 cpu_ns=442898000 wall_ns=250849352 alloc=461160 nalloc=5220
+    ma1593_test.go:135: MA1593 exact lane=stock-runs pair=2 arm=0 signed=5 bytes=40992820 resolves=109 cpu_ns=864899000 wall_ns=551620284 alloc=461648 nalloc=5236
+    ma1593_test.go:135: MA1593 exact lane=stock-runs pair=2 arm=1 signed=5 bytes=40992820 resolves=2 cpu_ns=462574000 wall_ns=265822811 alloc=450296 nalloc=4900
+    ma1593_test.go:135: MA1593 exact lane=stock-runs pair=3 arm=1 signed=5 bytes=40992820 resolves=2 cpu_ns=449805000 wall_ns=258345155 alloc=449896 nalloc=4880
+    ma1593_test.go:135: MA1593 exact lane=stock-runs pair=3 arm=0 signed=5 bytes=40992820 resolves=109 cpu_ns=466125000 wall_ns=262800626 alloc=460712 nalloc=5226
+    ma1593_test.go:135: MA1593 exact lane=stock-runs pair=4 arm=0 signed=5 bytes=40992820 resolves=109 cpu_ns=442815000 wall_ns=254204583 alloc=460576 nalloc=5220
+    ma1593_test.go:135: MA1593 exact lane=stock-runs pair=4 arm=1 signed=5 bytes=40992820 resolves=2 cpu_ns=543009000 wall_ns=329293910 alloc=450336 nalloc=4902
+    ma1593_test.go:135: MA1593 exact lane=short-runs pair=0 arm=0 signed=5 bytes=40992820 resolves=109 cpu_ns=445226000 wall_ns=228827387 alloc=4528968 nalloc=6962
+    ma1593_test.go:135: MA1593 exact lane=short-runs pair=0 arm=1 signed=5 bytes=40992820 resolves=40 cpu_ns=451328000 wall_ns=231328297 alloc=551984 nalloc=6788
+    ma1593_test.go:135: MA1593 exact lane=short-runs pair=1 arm=1 signed=5 bytes=40992820 resolves=40 cpu_ns=433968000 wall_ns=225685897 alloc=547760 nalloc=6752
+    ma1593_test.go:135: MA1593 exact lane=short-runs pair=1 arm=0 signed=5 bytes=40992820 resolves=109 cpu_ns=468622000 wall_ns=240964395 alloc=553168 nalloc=6966
+    ma1593_test.go:135: MA1593 exact lane=short-runs pair=2 arm=0 signed=5 bytes=40992820 resolves=109 cpu_ns=474096000 wall_ns=242932862 alloc=553648 nalloc=6987
+    ma1593_test.go:135: MA1593 exact lane=short-runs pair=2 arm=1 signed=5 bytes=40992820 resolves=40 cpu_ns=739859000 wall_ns=386090051 alloc=874840 nalloc=6782
+    ma1593_test.go:135: MA1593 exact lane=short-runs pair=3 arm=1 signed=5 bytes=40992820 resolves=40 cpu_ns=467422000 wall_ns=241816751 alloc=546192 nalloc=6746
+    ma1593_test.go:135: MA1593 exact lane=short-runs pair=3 arm=0 signed=5 bytes=40992820 resolves=109 cpu_ns=493475000 wall_ns=257998827 alloc=553704 nalloc=6992
+    ma1593_test.go:135: MA1593 exact lane=short-runs pair=4 arm=0 signed=5 bytes=40992820 resolves=109 cpu_ns=450181000 wall_ns=229598743 alloc=553504 nalloc=6982
+    ma1593_test.go:135: MA1593 exact lane=short-runs pair=4 arm=1 signed=5 bytes=40992820 resolves=40 cpu_ns=457980000 wall_ns=234304367 alloc=546376 nalloc=6756
+--- PASS: TestMA1593PerRunDictionary (12.76s)
+PASS
+ok  	zeros3	12.774s
