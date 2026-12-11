@@ -1,0 +1,19 @@
+=== RUN   TestMA1493SampledRemoteIndex
+    ma1493_test.go:96: MA1493 verified n=512 payload_stride=1 key_stride=64 lookups=1024 starts=512 fences=8
+    ma1493_test.go:96: MA1493 verified n=512 payload_stride=8 key_stride=64 lookups=1024 starts=64 fences=8
+    ma1493_test.go:96: MA1493 verified n=512 payload_stride=16 key_stride=64 lookups=1024 starts=32 fences=8
+    ma1493_test.go:96: MA1493 verified n=512 payload_stride=64 key_stride=64 lookups=1024 starts=8 fences=8
+    ma1493_test.go:96: MA1493 verified n=512 payload_stride=16 key_stride=256 lookups=1024 starts=32 fences=2
+    ma1493_test.go:96: MA1493 verified n=8192 payload_stride=1 key_stride=64 lookups=16384 starts=8192 fences=128
+    ma1493_test.go:96: MA1493 verified n=8192 payload_stride=8 key_stride=64 lookups=16384 starts=1024 fences=128
+    ma1493_test.go:96: MA1493 verified n=8192 payload_stride=16 key_stride=64 lookups=16384 starts=512 fences=128
+    ma1493_test.go:96: MA1493 verified n=8192 payload_stride=64 key_stride=64 lookups=16384 starts=128 fences=128
+    ma1493_test.go:96: MA1493 verified n=8192 payload_stride=16 key_stride=256 lookups=16384 starts=512 fences=32
+    ma1493_test.go:96: MA1493 verified n=65536 payload_stride=1 key_stride=64 lookups=131072 starts=65536 fences=1024
+    ma1493_test.go:96: MA1493 verified n=65536 payload_stride=8 key_stride=64 lookups=131072 starts=8192 fences=1024
+    ma1493_test.go:96: MA1493 verified n=65536 payload_stride=16 key_stride=64 lookups=131072 starts=4096 fences=1024
+    ma1493_test.go:96: MA1493 verified n=65536 payload_stride=64 key_stride=64 lookups=131072 starts=1024 fences=1024
+    ma1493_test.go:96: MA1493 verified n=65536 payload_stride=16 key_stride=256 lookups=131072 starts=4096 fences=256
+--- PASS: TestMA1493SampledRemoteIndex (0.16s)
+PASS
+ok  	zeros3	0.173s
