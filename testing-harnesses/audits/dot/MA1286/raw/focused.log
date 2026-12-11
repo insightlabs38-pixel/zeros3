@@ -1,0 +1,56 @@
+=== RUN   TestMA1286PostUploadSnapshotLifetime
+=== RUN   TestMA1286PostUploadSnapshotLifetime/single-small
+=== RUN   TestMA1286PostUploadSnapshotLifetime/single-small/0/0
+    ma1286_test.go:199: lane=single-small pair=0 mode=0 source=974172 reads=974172 body=974172 verified=974172 puts=1 gets=2 alloc=1382088 elapsed=18393762 prep=1184644 send=9526044 verify=3717588 publish=3965486 heap_base=1766656 heap_post_put=2757744 heap_delta=991088
+=== RUN   TestMA1286PostUploadSnapshotLifetime/single-small/0/1
+    ma1286_test.go:199: lane=single-small pair=0 mode=1 source=974172 reads=974172 body=974172 verified=974172 puts=1 gets=2 alloc=1374120 elapsed=10517772 prep=2157128 send=3856036 verify=3663317 publish=841291 heap_base=1796520 heap_post_put=1815576 heap_delta=19056
+=== RUN   TestMA1286PostUploadSnapshotLifetime/single-small/1/1
+    ma1286_test.go:199: lane=single-small pair=1 mode=1 source=974172 reads=974172 body=974172 verified=974172 puts=1 gets=2 alloc=1375016 elapsed=11411825 prep=3002126 send=4060754 verify=3637658 publish=711287 heap_base=1826048 heap_post_put=1845168 heap_delta=19120
+=== RUN   TestMA1286PostUploadSnapshotLifetime/single-small/1/0
+    ma1286_test.go:199: lane=single-small pair=1 mode=0 source=974172 reads=974172 body=974172 verified=974172 puts=1 gets=2 alloc=1376440 elapsed=9708525 prep=1412552 send=3535585 verify=2806461 publish=1953927 heap_base=1848032 heap_post_put=2839928 heap_delta=991896
+=== RUN   TestMA1286PostUploadSnapshotLifetime/single-small/2/0
+    ma1286_test.go:199: lane=single-small pair=2 mode=0 source=974172 reads=974172 body=974172 verified=974172 puts=1 gets=2 alloc=1375880 elapsed=9583546 prep=1807572 send=3801224 verify=2335847 publish=1638903 heap_base=1859648 heap_post_put=2851904 heap_delta=992256
+=== RUN   TestMA1286PostUploadSnapshotLifetime/single-small/2/1
+    ma1286_test.go:199: lane=single-small pair=2 mode=1 source=974172 reads=974172 body=974172 verified=974172 puts=1 gets=2 alloc=1374632 elapsed=10015221 prep=2622549 send=3493180 verify=3092672 publish=806820 heap_base=1882448 heap_post_put=1901256 heap_delta=18808
+=== RUN   TestMA1286PostUploadSnapshotLifetime/single-small/3/1
+    ma1286_test.go:199: lane=single-small pair=3 mode=1 source=974172 reads=974172 body=974172 verified=974172 puts=1 gets=2 alloc=1346328 elapsed=10034585 prep=2777016 send=3490496 verify=2993718 publish=773355 heap_base=1901520 heap_post_put=1926152 heap_delta=24632
+=== RUN   TestMA1286PostUploadSnapshotLifetime/single-small/3/0
+    ma1286_test.go:199: lane=single-small pair=3 mode=0 source=974172 reads=974172 body=974172 verified=974172 puts=1 gets=2 alloc=1374968 elapsed=9078111 prep=1251875 send=3947395 verify=2012409 publish=1866432 heap_base=1927976 heap_post_put=2919520 heap_delta=991544
+=== RUN   TestMA1286PostUploadSnapshotLifetime/single-wide
+=== RUN   TestMA1286PostUploadSnapshotLifetime/single-wide/0/0
+    ma1286_test.go:199: lane=single-wide pair=0 mode=0 source=15744224 reads=15744224 body=15744224 verified=15744224 puts=1 gets=2 alloc=16583184 elapsed=109072243 prep=18182539 send=49328650 verify=20937950 publish=20623104 heap_base=16597488 heap_post_put=32359552 heap_delta=15762064
+=== RUN   TestMA1286PostUploadSnapshotLifetime/single-wide/0/1
+    ma1286_test.go:199: lane=single-wide pair=0 mode=1 source=15744224 reads=15744224 body=15744224 verified=15744224 puts=1 gets=2 alloc=16581840 elapsed=101265007 prep=35276806 send=37683595 verify=26050813 publish=2253793 heap_base=16675392 heap_post_put=16740576 heap_delta=65184
+=== RUN   TestMA1286PostUploadSnapshotLifetime/single-wide/1/1
+    ma1286_test.go:199: lane=single-wide pair=1 mode=1 source=15744224 reads=15744224 body=15744224 verified=15744224 puts=1 gets=2 alloc=16548232 elapsed=90876569 prep=39922858 send=27225512 verify=22204088 publish=1524111 heap_base=16749416 heap_post_put=16814552 heap_delta=65136
+=== RUN   TestMA1286PostUploadSnapshotLifetime/single-wide/1/0
+    ma1286_test.go:199: lane=single-wide pair=1 mode=0 source=15744224 reads=15744224 body=15744224 verified=15744224 puts=1 gets=2 alloc=16549896 elapsed=91031671 prep=17614216 send=28387075 verify=23847204 publish=21183176 heap_base=16823488 heap_post_put=32584592 heap_delta=15761104
+=== RUN   TestMA1286PostUploadSnapshotLifetime/single-wide/2/0
+    ma1286_test.go:199: lane=single-wide pair=2 mode=0 source=15744224 reads=15744224 body=15744224 verified=15744224 puts=1 gets=2 alloc=16582432 elapsed=84106852 prep=14826263 send=26245099 verify=23511608 publish=19523882 heap_base=16908072 heap_post_put=32659920 heap_delta=15751848
+=== RUN   TestMA1286PostUploadSnapshotLifetime/single-wide/2/1
+    ma1286_test.go:199: lane=single-wide pair=2 mode=1 source=15744224 reads=15744224 body=15744224 verified=15744224 puts=1 gets=2 alloc=16583344 elapsed=323582351 prep=30911492 send=33878830 verify=139249275 publish=119542754 heap_base=16972480 heap_post_put=17037616 heap_delta=65136
+=== RUN   TestMA1286PostUploadSnapshotLifetime/single-wide/3/1
+    ma1286_test.go:199: lane=single-wide pair=3 mode=1 source=15744224 reads=15744224 body=15744224 verified=15744224 puts=1 gets=2 alloc=16581984 elapsed=97327673 prep=37954504 send=29511263 verify=27842901 publish=2019005 heap_base=17046312 heap_post_put=17111448 heap_delta=65136
+=== RUN   TestMA1286PostUploadSnapshotLifetime/single-wide/3/0
+    ma1286_test.go:199: lane=single-wide pair=3 mode=0 source=15744224 reads=15744224 body=15744224 verified=15744224 puts=1 gets=2 alloc=16549912 elapsed=92255018 prep=17362106 send=30291208 verify=22627947 publish=21973757 heap_base=17121912 heap_post_put=32883016 heap_delta=15761104
+--- PASS: TestMA1286PostUploadSnapshotLifetime (2.42s)
+    --- PASS: TestMA1286PostUploadSnapshotLifetime/single-small (0.28s)
+        --- PASS: TestMA1286PostUploadSnapshotLifetime/single-small/0/0 (0.05s)
+        --- PASS: TestMA1286PostUploadSnapshotLifetime/single-small/0/1 (0.03s)
+        --- PASS: TestMA1286PostUploadSnapshotLifetime/single-small/1/1 (0.03s)
+        --- PASS: TestMA1286PostUploadSnapshotLifetime/single-small/1/0 (0.06s)
+        --- PASS: TestMA1286PostUploadSnapshotLifetime/single-small/2/0 (0.03s)
+        --- PASS: TestMA1286PostUploadSnapshotLifetime/single-small/2/1 (0.03s)
+        --- PASS: TestMA1286PostUploadSnapshotLifetime/single-small/3/1 (0.03s)
+        --- PASS: TestMA1286PostUploadSnapshotLifetime/single-small/3/0 (0.03s)
+    --- PASS: TestMA1286PostUploadSnapshotLifetime/single-wide (2.14s)
+        --- PASS: TestMA1286PostUploadSnapshotLifetime/single-wide/0/0 (0.22s)
+        --- PASS: TestMA1286PostUploadSnapshotLifetime/single-wide/0/1 (0.22s)
+        --- PASS: TestMA1286PostUploadSnapshotLifetime/single-wide/1/1 (0.20s)
+        --- PASS: TestMA1286PostUploadSnapshotLifetime/single-wide/1/0 (0.20s)
+        --- PASS: TestMA1286PostUploadSnapshotLifetime/single-wide/2/0 (0.18s)
+        --- PASS: TestMA1286PostUploadSnapshotLifetime/single-wide/2/1 (0.54s)
+        --- PASS: TestMA1286PostUploadSnapshotLifetime/single-wide/3/1 (0.38s)
+        --- PASS: TestMA1286PostUploadSnapshotLifetime/single-wide/3/0 (0.20s)
+PASS
+ok  	zeros3	2.430s
