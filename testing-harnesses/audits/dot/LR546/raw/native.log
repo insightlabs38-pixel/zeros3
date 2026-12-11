@@ -1,0 +1,12 @@
+=== RUN   TestLR546ReleaseDiscardGeometry
+=== RUN   TestLR546ReleaseDiscardGeometry/sealed-by-revision
+    lr546_test.go:105: LR546 row lane=sealed-by-revision mixed=5 runs=20 logical_files=7519870 allocated_files=7532544 store_pack_blocks=8564736 logical_dead_records=2003330 live_records=5511512 whole_dead_allocated=8192 aligned4k=1945600 aligned16k=1753088 aligned64k=1310720 signed=4
+=== RUN   TestLR546ReleaseDiscardGeometry/single-active-pack
+    lr546_test.go:105: LR546 row lane=single-active-pack mixed=4 runs=20 logical_files=7524202 allocated_files=7532544 store_pack_blocks=8556544 logical_dead_records=2007326 live_records=5511512 whole_dead_allocated=0 aligned4k=1945600 aligned16k=1753088 aligned64k=1310720 signed=4
+=== RUN   TestLR546ReleaseDiscardGeometry/retain-one-old
+    lr546_test.go:105: LR546 row lane=retain-one-old mixed=5 runs=17 logical_files=6535421 allocated_files=6549504 store_pack_blocks=8564736 logical_dead_records=1231795 live_records=5298650 whole_dead_allocated=0 aligned4k=1200128 aligned16k=1114112 aligned64k=786432 signed=4
+--- PASS: TestLR546ReleaseDiscardGeometry (0.22s)
+    --- PASS: TestLR546ReleaseDiscardGeometry/sealed-by-revision (0.08s)
+    --- PASS: TestLR546ReleaseDiscardGeometry/single-active-pack (0.07s)
+    --- PASS: TestLR546ReleaseDiscardGeometry/retain-one-old (0.07s)
+PASS

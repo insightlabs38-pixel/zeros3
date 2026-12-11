@@ -1,0 +1,35 @@
+=== RUN   TestLR545BuildDoesNotPolluteDemandCache
+=== RUN   TestLR545BuildDoesNotPolluteDemandCache/cache1
+    lr545_test.go:84: LR545 row mib=1 pair=0 arm=0 verified_page_reads=138 old_demand_misses=7 alloc=3768200 cpu_ns=7371000 wall_ns=5950246 proof=b7f84b68270b7c14158c81d68d04c03a0a6e680a8368cea3cbcbad912d529919
+    lr545_test.go:84: LR545 row mib=1 pair=0 arm=1 verified_page_reads=130 old_demand_misses=0 alloc=3603656 cpu_ns=7733000 wall_ns=6262457 proof=b7f84b68270b7c14158c81d68d04c03a0a6e680a8368cea3cbcbad912d529919
+    lr545_test.go:84: LR545 row mib=1 pair=1 arm=1 verified_page_reads=130 old_demand_misses=0 alloc=3603640 cpu_ns=7055000 wall_ns=5764776 proof=b7f84b68270b7c14158c81d68d04c03a0a6e680a8368cea3cbcbad912d529919
+    lr545_test.go:84: LR545 row mib=1 pair=1 arm=0 verified_page_reads=138 old_demand_misses=7 alloc=3768200 cpu_ns=5604000 wall_ns=5072935 proof=b7f84b68270b7c14158c81d68d04c03a0a6e680a8368cea3cbcbad912d529919
+    lr545_test.go:84: LR545 row mib=1 pair=2 arm=0 verified_page_reads=138 old_demand_misses=7 alloc=3768200 cpu_ns=5264000 wall_ns=5169521 proof=b7f84b68270b7c14158c81d68d04c03a0a6e680a8368cea3cbcbad912d529919
+    lr545_test.go:84: LR545 row mib=1 pair=2 arm=1 verified_page_reads=130 old_demand_misses=0 alloc=3603656 cpu_ns=6747000 wall_ns=5591586 proof=b7f84b68270b7c14158c81d68d04c03a0a6e680a8368cea3cbcbad912d529919
+    lr545_test.go:84: LR545 row mib=1 pair=3 arm=1 verified_page_reads=130 old_demand_misses=0 alloc=3603656 cpu_ns=7160000 wall_ns=6274636 proof=b7f84b68270b7c14158c81d68d04c03a0a6e680a8368cea3cbcbad912d529919
+    lr545_test.go:84: LR545 row mib=1 pair=3 arm=0 verified_page_reads=138 old_demand_misses=6 alloc=3768200 cpu_ns=7572000 wall_ns=5975525 proof=b7f84b68270b7c14158c81d68d04c03a0a6e680a8368cea3cbcbad912d529919
+    lr545_test.go:84: LR545 row mib=1 pair=4 arm=0 verified_page_reads=138 old_demand_misses=6 alloc=3768200 cpu_ns=6894000 wall_ns=5793180 proof=b7f84b68270b7c14158c81d68d04c03a0a6e680a8368cea3cbcbad912d529919
+    lr545_test.go:84: LR545 row mib=1 pair=4 arm=1 verified_page_reads=130 old_demand_misses=0 alloc=3603656 cpu_ns=6363000 wall_ns=5338485 proof=b7f84b68270b7c14158c81d68d04c03a0a6e680a8368cea3cbcbad912d529919
+    lr545_test.go:84: LR545 row mib=1 pair=5 arm=1 verified_page_reads=130 old_demand_misses=0 alloc=3603656 cpu_ns=5552000 wall_ns=5061413 proof=b7f84b68270b7c14158c81d68d04c03a0a6e680a8368cea3cbcbad912d529919
+    lr545_test.go:84: LR545 row mib=1 pair=5 arm=0 verified_page_reads=138 old_demand_misses=6 alloc=3768184 cpu_ns=5420000 wall_ns=4999213 proof=b7f84b68270b7c14158c81d68d04c03a0a6e680a8368cea3cbcbad912d529919
+    lr545_test.go:84: LR545 row mib=1 pair=6 arm=0 verified_page_reads=138 old_demand_misses=6 alloc=3768200 cpu_ns=5660000 wall_ns=5306937 proof=b7f84b68270b7c14158c81d68d04c03a0a6e680a8368cea3cbcbad912d529919
+    lr545_test.go:84: LR545 row mib=1 pair=6 arm=1 verified_page_reads=130 old_demand_misses=0 alloc=3603640 cpu_ns=14623000 wall_ns=9625439 proof=b7f84b68270b7c14158c81d68d04c03a0a6e680a8368cea3cbcbad912d529919
+=== RUN   TestLR545BuildDoesNotPolluteDemandCache/cache32
+    lr545_test.go:84: LR545 row mib=32 pair=0 arm=0 verified_page_reads=0 old_demand_misses=0 alloc=1199880 cpu_ns=5979000 wall_ns=4567432 proof=0b21f632966fb1948956d25b4368a250745f71bda862965fdde03bb748421322
+    lr545_test.go:84: LR545 row mib=32 pair=0 arm=1 verified_page_reads=0 old_demand_misses=0 alloc=1199880 cpu_ns=5989000 wall_ns=5019585 proof=0b21f632966fb1948956d25b4368a250745f71bda862965fdde03bb748421322
+    lr545_test.go:84: LR545 row mib=32 pair=1 arm=1 verified_page_reads=0 old_demand_misses=0 alloc=1199880 cpu_ns=5671000 wall_ns=4615165 proof=0b21f632966fb1948956d25b4368a250745f71bda862965fdde03bb748421322
+    lr545_test.go:84: LR545 row mib=32 pair=1 arm=0 verified_page_reads=0 old_demand_misses=0 alloc=1199880 cpu_ns=5387000 wall_ns=4293806 proof=0b21f632966fb1948956d25b4368a250745f71bda862965fdde03bb748421322
+    lr545_test.go:84: LR545 row mib=32 pair=2 arm=0 verified_page_reads=0 old_demand_misses=0 alloc=1199880 cpu_ns=5432000 wall_ns=4347647 proof=0b21f632966fb1948956d25b4368a250745f71bda862965fdde03bb748421322
+    lr545_test.go:84: LR545 row mib=32 pair=2 arm=1 verified_page_reads=0 old_demand_misses=0 alloc=1199880 cpu_ns=4103000 wall_ns=3946357 proof=0b21f632966fb1948956d25b4368a250745f71bda862965fdde03bb748421322
+    lr545_test.go:84: LR545 row mib=32 pair=3 arm=1 verified_page_reads=0 old_demand_misses=0 alloc=1199880 cpu_ns=5976000 wall_ns=4632891 proof=0b21f632966fb1948956d25b4368a250745f71bda862965fdde03bb748421322
+    lr545_test.go:84: LR545 row mib=32 pair=3 arm=0 verified_page_reads=0 old_demand_misses=0 alloc=1199864 cpu_ns=5911000 wall_ns=4728135 proof=0b21f632966fb1948956d25b4368a250745f71bda862965fdde03bb748421322
+    lr545_test.go:84: LR545 row mib=32 pair=4 arm=0 verified_page_reads=0 old_demand_misses=0 alloc=1199880 cpu_ns=4252000 wall_ns=3933748 proof=0b21f632966fb1948956d25b4368a250745f71bda862965fdde03bb748421322
+    lr545_test.go:84: LR545 row mib=32 pair=4 arm=1 verified_page_reads=0 old_demand_misses=0 alloc=1199880 cpu_ns=6290000 wall_ns=4476245 proof=0b21f632966fb1948956d25b4368a250745f71bda862965fdde03bb748421322
+    lr545_test.go:84: LR545 row mib=32 pair=5 arm=1 verified_page_reads=0 old_demand_misses=0 alloc=1199880 cpu_ns=3838000 wall_ns=3648868 proof=0b21f632966fb1948956d25b4368a250745f71bda862965fdde03bb748421322
+    lr545_test.go:84: LR545 row mib=32 pair=5 arm=0 verified_page_reads=0 old_demand_misses=0 alloc=1199880 cpu_ns=4227000 wall_ns=4038295 proof=0b21f632966fb1948956d25b4368a250745f71bda862965fdde03bb748421322
+    lr545_test.go:84: LR545 row mib=32 pair=6 arm=0 verified_page_reads=0 old_demand_misses=0 alloc=1199880 cpu_ns=4139000 wall_ns=3973287 proof=0b21f632966fb1948956d25b4368a250745f71bda862965fdde03bb748421322
+    lr545_test.go:84: LR545 row mib=32 pair=6 arm=1 verified_page_reads=0 old_demand_misses=0 alloc=1199880 cpu_ns=5023000 wall_ns=4444177 proof=0b21f632966fb1948956d25b4368a250745f71bda862965fdde03bb748421322
+--- PASS: TestLR545BuildDoesNotPolluteDemandCache (1.21s)
+    --- PASS: TestLR545BuildDoesNotPolluteDemandCache/cache1 (0.64s)
+    --- PASS: TestLR545BuildDoesNotPolluteDemandCache/cache32 (0.57s)
+PASS
