@@ -1,0 +1,16 @@
+=== RUN   TestMA1429WatermarkFairness
+    ma1429_watermark_fairness_test.go:85: MA1429 mode=0 pass=0 sampled_bytes=4194304 memo_now=34 ever_sampled=34 deferred=14 accepted=12
+    ma1429_watermark_fairness_test.go:85: MA1429 mode=0 pass=1 sampled_bytes=4194304 memo_now=34 ever_sampled=34 deferred=14 accepted=12
+    ma1429_watermark_fairness_test.go:85: MA1429 mode=0 pass=2 sampled_bytes=4194304 memo_now=34 ever_sampled=34 deferred=14 accepted=12
+    ma1429_watermark_fairness_test.go:85: MA1429 mode=0 pass=3 sampled_bytes=4194304 memo_now=34 ever_sampled=34 deferred=14 accepted=12
+    ma1429_watermark_fairness_test.go:85: MA1429 mode=0 pass=4 sampled_bytes=1753088 memo_now=48 ever_sampled=48 deferred=0 accepted=16
+    ma1429_watermark_fairness_test.go:85: MA1429 mode=0 pass=5 sampled_bytes=0 memo_now=48 ever_sampled=48 deferred=0 accepted=16
+    ma1429_watermark_fairness_test.go:85: MA1429 mode=1 pass=0 sampled_bytes=4194304 memo_now=34 ever_sampled=34 deferred=14 accepted=12
+    ma1429_watermark_fairness_test.go:85: MA1429 mode=1 pass=1 sampled_bytes=4194304 memo_now=34 ever_sampled=48 deferred=14 accepted=11
+    ma1429_watermark_fairness_test.go:85: MA1429 mode=1 pass=2 sampled_bytes=4194304 memo_now=34 ever_sampled=48 deferred=14 accepted=11
+    ma1429_watermark_fairness_test.go:85: MA1429 mode=1 pass=3 sampled_bytes=4194304 memo_now=34 ever_sampled=48 deferred=14 accepted=12
+    ma1429_watermark_fairness_test.go:85: MA1429 mode=1 pass=4 sampled_bytes=1761280 memo_now=48 ever_sampled=48 deferred=0 accepted=16
+    ma1429_watermark_fairness_test.go:85: MA1429 mode=1 pass=5 sampled_bytes=0 memo_now=48 ever_sampled=48 deferred=0 accepted=16
+--- PASS: TestMA1429WatermarkFairness (0.28s)
+PASS
+ok  	zeros3	0.296s
