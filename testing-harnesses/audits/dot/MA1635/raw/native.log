@@ -1,0 +1,94 @@
+=== RUN   TestMA1635MultipartReferences
+=== RUN   TestMA1635MultipartReferences/aligned
+    ma1635_test.go:119: MA1635 row lane=aligned pair=0 trial=true parts=2 refs=2000 alloc=1108120 count=6286 cpu_ns=80022000 proof=ec3943df2051d4c03280e5de4c6973a5b973bf38dd00fea2f2297bc0ad7f94a9
+    ma1635_test.go:119: MA1635 row lane=aligned pair=0 trial=false parts=2 refs=2000 alloc=68361056 count=7145 cpu_ns=117704000 proof=ec3943df2051d4c03280e5de4c6973a5b973bf38dd00fea2f2297bc0ad7f94a9
+    ma1635_test.go:119: MA1635 row lane=aligned pair=1 trial=false parts=2 refs=2000 alloc=69246096 count=7162 cpu_ns=100679000 proof=ec3943df2051d4c03280e5de4c6973a5b973bf38dd00fea2f2297bc0ad7f94a9
+    ma1635_test.go:119: MA1635 row lane=aligned pair=1 trial=true parts=2 refs=2000 alloc=571968 count=6158 cpu_ns=92586000 proof=ec3943df2051d4c03280e5de4c6973a5b973bf38dd00fea2f2297bc0ad7f94a9
+    ma1635_test.go:119: MA1635 row lane=aligned pair=2 trial=true parts=2 refs=2000 alloc=1096280 count=6160 cpu_ns=90795000 proof=ec3943df2051d4c03280e5de4c6973a5b973bf38dd00fea2f2297bc0ad7f94a9
+    ma1635_test.go:119: MA1635 row lane=aligned pair=2 trial=false parts=2 refs=2000 alloc=68721784 count=7160 cpu_ns=290108000 proof=ec3943df2051d4c03280e5de4c6973a5b973bf38dd00fea2f2297bc0ad7f94a9
+    ma1635_test.go:119: MA1635 row lane=aligned pair=3 trial=false parts=2 refs=2000 alloc=69245816 count=7159 cpu_ns=93705000 proof=ec3943df2051d4c03280e5de4c6973a5b973bf38dd00fea2f2297bc0ad7f94a9
+    ma1635_test.go:119: MA1635 row lane=aligned pair=3 trial=true parts=2 refs=2000 alloc=1096280 count=6160 cpu_ns=82034000 proof=ec3943df2051d4c03280e5de4c6973a5b973bf38dd00fea2f2297bc0ad7f94a9
+    ma1635_test.go:119: MA1635 row lane=aligned pair=4 trial=true parts=2 refs=2000 alloc=572680 count=6162 cpu_ns=82537000 proof=ec3943df2051d4c03280e5de4c6973a5b973bf38dd00fea2f2297bc0ad7f94a9
+    ma1635_test.go:119: MA1635 row lane=aligned pair=4 trial=false parts=2 refs=2000 alloc=67343984 count=7078 cpu_ns=86344000 proof=ec3943df2051d4c03280e5de4c6973a5b973bf38dd00fea2f2297bc0ad7f94a9
+    ma1635_test.go:119: MA1635 row lane=aligned pair=5 trial=false parts=2 refs=2000 alloc=69091400 count=7161 cpu_ns=84068000 proof=ec3943df2051d4c03280e5de4c6973a5b973bf38dd00fea2f2297bc0ad7f94a9
+    ma1635_test.go:119: MA1635 row lane=aligned pair=5 trial=true parts=2 refs=2000 alloc=1096280 count=6160 cpu_ns=78726000 proof=ec3943df2051d4c03280e5de4c6973a5b973bf38dd00fea2f2297bc0ad7f94a9
+    ma1635_test.go:119: MA1635 row lane=aligned pair=6 trial=true parts=2 refs=2000 alloc=572144 count=6160 cpu_ns=80208000 proof=ec3943df2051d4c03280e5de4c6973a5b973bf38dd00fea2f2297bc0ad7f94a9
+    ma1635_test.go:119: MA1635 row lane=aligned pair=6 trial=false parts=2 refs=2000 alloc=69247648 count=7171 cpu_ns=87295000 proof=ec3943df2051d4c03280e5de4c6973a5b973bf38dd00fea2f2297bc0ad7f94a9
+=== RUN   TestMA1635MultipartReferences/misaligned
+    ma1635_test.go:119: MA1635 row lane=misaligned pair=0 trial=true parts=2 refs=277 alloc=880952 count=1361 cpu_ns=13968000 proof=3549e2b3b72f73e9d930b24e11a906353332fefb06486bde5a4ffb2071c1c9d5
+    ma1635_test.go:119: MA1635 row lane=misaligned pair=0 trial=false parts=2 refs=277 alloc=11476664 count=1164 cpu_ns=14489000 proof=3549e2b3b72f73e9d930b24e11a906353332fefb06486bde5a4ffb2071c1c9d5
+    ma1635_test.go:119: MA1635 row lane=misaligned pair=1 trial=false parts=2 refs=277 alloc=10961584 count=1170 cpu_ns=17156000 proof=3549e2b3b72f73e9d930b24e11a906353332fefb06486bde5a4ffb2071c1c9d5
+    ma1635_test.go:119: MA1635 row lane=misaligned pair=1 trial=true parts=2 refs=277 alloc=723120 count=1012 cpu_ns=15194000 proof=3549e2b3b72f73e9d930b24e11a906353332fefb06486bde5a4ffb2071c1c9d5
+    ma1635_test.go:119: MA1635 row lane=misaligned pair=2 trial=true parts=2 refs=277 alloc=724656 count=1027 cpu_ns=13901000 proof=3549e2b3b72f73e9d930b24e11a906353332fefb06486bde5a4ffb2071c1c9d5
+    ma1635_test.go:119: MA1635 row lane=misaligned pair=2 trial=false parts=2 refs=277 alloc=10961040 count=1159 cpu_ns=16755000 proof=3549e2b3b72f73e9d930b24e11a906353332fefb06486bde5a4ffb2071c1c9d5
+    ma1635_test.go:119: MA1635 row lane=misaligned pair=3 trial=false parts=2 refs=277 alloc=10961032 count=1165 cpu_ns=15585000 proof=3549e2b3b72f73e9d930b24e11a906353332fefb06486bde5a4ffb2071c1c9d5
+    ma1635_test.go:119: MA1635 row lane=misaligned pair=3 trial=true parts=2 refs=277 alloc=388256 count=999 cpu_ns=46928000 proof=3549e2b3b72f73e9d930b24e11a906353332fefb06486bde5a4ffb2071c1c9d5
+    ma1635_test.go:119: MA1635 row lane=misaligned pair=4 trial=true parts=2 refs=277 alloc=1314776 count=1019 cpu_ns=18497000 proof=3549e2b3b72f73e9d930b24e11a906353332fefb06486bde5a4ffb2071c1c9d5
+    ma1635_test.go:119: MA1635 row lane=misaligned pair=4 trial=false parts=2 refs=277 alloc=10961344 count=1169 cpu_ns=17504000 proof=3549e2b3b72f73e9d930b24e11a906353332fefb06486bde5a4ffb2071c1c9d5
+    ma1635_test.go:119: MA1635 row lane=misaligned pair=5 trial=false parts=2 refs=277 alloc=10887608 count=1166 cpu_ns=19241000 proof=3549e2b3b72f73e9d930b24e11a906353332fefb06486bde5a4ffb2071c1c9d5
+    ma1635_test.go:119: MA1635 row lane=misaligned pair=5 trial=true parts=2 refs=277 alloc=1312992 count=1015 cpu_ns=14170000 proof=3549e2b3b72f73e9d930b24e11a906353332fefb06486bde5a4ffb2071c1c9d5
+    ma1635_test.go:119: MA1635 row lane=misaligned pair=6 trial=true parts=2 refs=277 alloc=725288 count=1033 cpu_ns=14044000 proof=3549e2b3b72f73e9d930b24e11a906353332fefb06486bde5a4ffb2071c1c9d5
+    ma1635_test.go:119: MA1635 row lane=misaligned pair=6 trial=false parts=2 refs=277 alloc=11026112 count=1161 cpu_ns=17875000 proof=3549e2b3b72f73e9d930b24e11a906353332fefb06486bde5a4ffb2071c1c9d5
+=== RUN   TestMA1635MultipartReferences/reopened
+    ma1635_test.go:119: MA1635 row lane=reopened pair=0 trial=true parts=2 refs=277 alloc=3658128 count=1354 cpu_ns=27261000 proof=3549e2b3b72f73e9d930b24e11a906353332fefb06486bde5a4ffb2071c1c9d5
+    ma1635_test.go:119: MA1635 row lane=reopened pair=0 trial=false parts=2 refs=277 alloc=19993576 count=1316 cpu_ns=32237000 proof=3549e2b3b72f73e9d930b24e11a906353332fefb06486bde5a4ffb2071c1c9d5
+    ma1635_test.go:119: MA1635 row lane=reopened pair=1 trial=false parts=2 refs=277 alloc=19994016 count=1320 cpu_ns=34729000 proof=3549e2b3b72f73e9d930b24e11a906353332fefb06486bde5a4ffb2071c1c9d5
+    ma1635_test.go:119: MA1635 row lane=reopened pair=1 trial=true parts=2 refs=277 alloc=4094048 count=1052 cpu_ns=28373000 proof=3549e2b3b72f73e9d930b24e11a906353332fefb06486bde5a4ffb2071c1c9d5
+    ma1635_test.go:119: MA1635 row lane=reopened pair=2 trial=true parts=2 refs=277 alloc=3569400 count=1043 cpu_ns=26823000 proof=3549e2b3b72f73e9d930b24e11a906353332fefb06486bde5a4ffb2071c1c9d5
+    ma1635_test.go:119: MA1635 row lane=reopened pair=2 trial=false parts=2 refs=277 alloc=19991360 count=1299 cpu_ns=31310000 proof=3549e2b3b72f73e9d930b24e11a906353332fefb06486bde5a4ffb2071c1c9d5
+    ma1635_test.go:119: MA1635 row lane=reopened pair=3 trial=false parts=2 refs=277 alloc=20515928 count=1302 cpu_ns=31090000 proof=3549e2b3b72f73e9d930b24e11a906353332fefb06486bde5a4ffb2071c1c9d5
+    ma1635_test.go:119: MA1635 row lane=reopened pair=3 trial=true parts=2 refs=277 alloc=4094640 count=1050 cpu_ns=25993000 proof=3549e2b3b72f73e9d930b24e11a906353332fefb06486bde5a4ffb2071c1c9d5
+    ma1635_test.go:119: MA1635 row lane=reopened pair=4 trial=true parts=2 refs=277 alloc=3570384 count=1045 cpu_ns=27249000 proof=3549e2b3b72f73e9d930b24e11a906353332fefb06486bde5a4ffb2071c1c9d5
+    ma1635_test.go:119: MA1635 row lane=reopened pair=4 trial=false parts=2 refs=277 alloc=19992912 count=1307 cpu_ns=31041000 proof=3549e2b3b72f73e9d930b24e11a906353332fefb06486bde5a4ffb2071c1c9d5
+    ma1635_test.go:119: MA1635 row lane=reopened pair=5 trial=false parts=2 refs=277 alloc=20517224 count=1309 cpu_ns=29794000 proof=3549e2b3b72f73e9d930b24e11a906353332fefb06486bde5a4ffb2071c1c9d5
+    ma1635_test.go:119: MA1635 row lane=reopened pair=5 trial=true parts=2 refs=277 alloc=4093656 count=1047 cpu_ns=29084000 proof=3549e2b3b72f73e9d930b24e11a906353332fefb06486bde5a4ffb2071c1c9d5
+    ma1635_test.go:119: MA1635 row lane=reopened pair=6 trial=true parts=2 refs=277 alloc=3570072 count=1047 cpu_ns=26647000 proof=3549e2b3b72f73e9d930b24e11a906353332fefb06486bde5a4ffb2071c1c9d5
+    ma1635_test.go:119: MA1635 row lane=reopened pair=6 trial=false parts=2 refs=277 alloc=19992912 count=1307 cpu_ns=29432000 proof=3549e2b3b72f73e9d930b24e11a906353332fefb06486bde5a4ffb2071c1c9d5
+=== RUN   TestMA1635MultipartReferences/zero
+    ma1635_test.go:119: MA1635 row lane=zero pair=0 trial=true parts=2 refs=72 alloc=2809616 count=626 cpu_ns=29897000 proof=ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7
+    ma1635_test.go:119: MA1635 row lane=zero pair=0 trial=false parts=2 refs=72 alloc=21985920 count=523 cpu_ns=38294000 proof=ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7
+    ma1635_test.go:119: MA1635 row lane=zero pair=1 trial=false parts=2 refs=72 alloc=21460648 count=507 cpu_ns=34390000 proof=ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7
+    ma1635_test.go:119: MA1635 row lane=zero pair=1 trial=true parts=2 refs=72 alloc=2200416 count=434 cpu_ns=30137000 proof=ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7
+    ma1635_test.go:119: MA1635 row lane=zero pair=2 trial=true parts=2 refs=72 alloc=2791504 count=445 cpu_ns=30497000 proof=ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7
+    ma1635_test.go:119: MA1635 row lane=zero pair=2 trial=false parts=2 refs=72 alloc=21985776 count=514 cpu_ns=32445000 proof=ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7
+    ma1635_test.go:119: MA1635 row lane=zero pair=3 trial=false parts=2 refs=72 alloc=21984944 count=514 cpu_ns=43730000 proof=ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7
+    ma1635_test.go:119: MA1635 row lane=zero pair=3 trial=true parts=2 refs=72 alloc=2792088 count=446 cpu_ns=32481000 proof=ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7
+    ma1635_test.go:119: MA1635 row lane=zero pair=4 trial=true parts=2 refs=72 alloc=2267120 count=433 cpu_ns=32411000 proof=ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7
+    ma1635_test.go:119: MA1635 row lane=zero pair=4 trial=false parts=2 refs=72 alloc=21396776 count=525 cpu_ns=34167000 proof=ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7
+    ma1635_test.go:119: MA1635 row lane=zero pair=5 trial=false parts=2 refs=72 alloc=21984480 count=507 cpu_ns=31533000 proof=ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7
+    ma1635_test.go:119: MA1635 row lane=zero pair=5 trial=true parts=2 refs=72 alloc=2725552 count=442 cpu_ns=33410000 proof=ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7
+    ma1635_test.go:119: MA1635 row lane=zero pair=6 trial=true parts=2 refs=72 alloc=2790312 count=437 cpu_ns=29921000 proof=ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7
+    ma1635_test.go:119: MA1635 row lane=zero pair=6 trial=false parts=2 refs=72 alloc=21460576 count=512 cpu_ns=35097000 proof=ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7
+=== RUN   TestMA1635MultipartReferences/small
+    ma1635_test.go:119: MA1635 row lane=small pair=0 trial=true parts=1 refs=8 alloc=428928 count=190 cpu_ns=1176000 proof=895255d6a7f31c1dc3f038aad4143faaa21d7bfb2b3196cf9726c99fdbb7b772
+    ma1635_test.go:119: MA1635 row lane=small pair=0 trial=false parts=1 refs=8 alloc=789824 count=185 cpu_ns=1343000 proof=895255d6a7f31c1dc3f038aad4143faaa21d7bfb2b3196cf9726c99fdbb7b772
+    ma1635_test.go:119: MA1635 row lane=small pair=1 trial=false parts=1 refs=8 alloc=748144 count=181 cpu_ns=1246000 proof=895255d6a7f31c1dc3f038aad4143faaa21d7bfb2b3196cf9726c99fdbb7b772
+    ma1635_test.go:119: MA1635 row lane=small pair=1 trial=true parts=1 refs=8 alloc=491288 count=169 cpu_ns=1145000 proof=895255d6a7f31c1dc3f038aad4143faaa21d7bfb2b3196cf9726c99fdbb7b772
+    ma1635_test.go:119: MA1635 row lane=small pair=2 trial=true parts=1 refs=8 alloc=518688 count=196 cpu_ns=2012000 proof=895255d6a7f31c1dc3f038aad4143faaa21d7bfb2b3196cf9726c99fdbb7b772
+    ma1635_test.go:119: MA1635 row lane=small pair=2 trial=false parts=1 refs=8 alloc=814008 count=181 cpu_ns=1987000 proof=895255d6a7f31c1dc3f038aad4143faaa21d7bfb2b3196cf9726c99fdbb7b772
+    ma1635_test.go:119: MA1635 row lane=small pair=3 trial=false parts=1 refs=8 alloc=813632 count=182 cpu_ns=1231000 proof=895255d6a7f31c1dc3f038aad4143faaa21d7bfb2b3196cf9726c99fdbb7b772
+    ma1635_test.go:119: MA1635 row lane=small pair=3 trial=true parts=1 refs=8 alloc=426264 count=161 cpu_ns=725000 proof=895255d6a7f31c1dc3f038aad4143faaa21d7bfb2b3196cf9726c99fdbb7b772
+    ma1635_test.go:119: MA1635 row lane=small pair=4 trial=true parts=1 refs=8 alloc=427632 count=167 cpu_ns=1146000 proof=895255d6a7f31c1dc3f038aad4143faaa21d7bfb2b3196cf9726c99fdbb7b772
+    ma1635_test.go:119: MA1635 row lane=small pair=4 trial=false parts=1 refs=8 alloc=426288 count=165 cpu_ns=676000 proof=895255d6a7f31c1dc3f038aad4143faaa21d7bfb2b3196cf9726c99fdbb7b772
+    ma1635_test.go:119: MA1635 row lane=small pair=5 trial=false parts=1 refs=8 alloc=614464 count=164 cpu_ns=984000 proof=895255d6a7f31c1dc3f038aad4143faaa21d7bfb2b3196cf9726c99fdbb7b772
+    ma1635_test.go:119: MA1635 row lane=small pair=5 trial=true parts=1 refs=8 alloc=491488 count=175 cpu_ns=1087000 proof=895255d6a7f31c1dc3f038aad4143faaa21d7bfb2b3196cf9726c99fdbb7b772
+    ma1635_test.go:119: MA1635 row lane=small pair=6 trial=true parts=1 refs=8 alloc=428512 count=189 cpu_ns=1208000 proof=895255d6a7f31c1dc3f038aad4143faaa21d7bfb2b3196cf9726c99fdbb7b772
+    ma1635_test.go:119: MA1635 row lane=small pair=6 trial=false parts=1 refs=8 alloc=790688 count=187 cpu_ns=536000 proof=895255d6a7f31c1dc3f038aad4143faaa21d7bfb2b3196cf9726c99fdbb7b772
+--- PASS: TestMA1635MultipartReferences (12.88s)
+    --- PASS: TestMA1635MultipartReferences/aligned (9.41s)
+    --- PASS: TestMA1635MultipartReferences/misaligned (1.07s)
+    --- PASS: TestMA1635MultipartReferences/reopened (1.03s)
+    --- PASS: TestMA1635MultipartReferences/zero (1.32s)
+    --- PASS: TestMA1635MultipartReferences/small (0.05s)
+=== RUN   TestDF78AssemblyCanonical
+=== RUN   TestDF78AssemblyCanonical/workers
+=== RUN   TestDF78AssemblyCanonical/inline
+=== RUN   TestDF78AssemblyCanonical/noprefix
+--- PASS: TestDF78AssemblyCanonical (7.97s)
+    --- PASS: TestDF78AssemblyCanonical/workers (2.48s)
+    --- PASS: TestDF78AssemblyCanonical/inline (2.95s)
+    --- PASS: TestDF78AssemblyCanonical/noprefix (2.55s)
+=== RUN   TestDF78ReopenPagedParts
+--- PASS: TestDF78ReopenPagedParts (0.14s)
+PASS
+ok  	zeros3	21.010s
