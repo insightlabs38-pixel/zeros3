@@ -6,8 +6,11 @@ import (
 	"encoding/hex"
 	"fmt"
 	"math/rand/v2"
+	"net/http/httptest"
 	"os"
+	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -36,8 +39,14 @@ func df71Manifests() []manifestV1 {
 	add(func(m *manifestV1) { m.VersionID = "0190a3b2-0000-7000-8000-0000000000ab" })
 	add(func(m *manifestV1) { m.VersionID = "null" })
 	add(func(m *manifestV1) { m.VersionID = "" })
-	add(func(m *manifestV1) { m.ManifestUUID = "0190A3B2-0000-7000-8000-0000000000AA"; m.VersionID = m.ManifestUUID })
-	add(func(m *manifestV1) { m.ManifestUUID = "legacy-id"; m.VersionID = "0190a3b2-0000-7000-8000-0000000000ab" })
+	add(func(m *manifestV1) {
+		m.ManifestUUID = "0190A3B2-0000-7000-8000-0000000000AA"
+		m.VersionID = m.ManifestUUID
+	})
+	add(func(m *manifestV1) {
+		m.ManifestUUID = "legacy-id"
+		m.VersionID = "0190a3b2-0000-7000-8000-0000000000ab"
+	})
 	add(func(m *manifestV1) { m.ManifestUUID = "legacy-id"; m.VersionID = "other" })
 	for _, e := range []string{"", "x", "0123456789abcdef0123456789abcdef-1", "0123456789abcdef0123456789abcdef-10000",
 		"0123456789abcdef0123456789abcdef-2147483647", "0123456789abcdef0123456789abcdef-2147483648",
@@ -211,4 +220,289 @@ func TestDF71EncodeGolden(t *testing.T) {
 	if got := hex.EncodeToString(b); got != want {
 		t.Fatalf("one-chunk record:\n got %s\nwant %s", got, want)
 	}
+}
+
+// BenchmarkDF71Codec compares ZMF2 and ZMF4 on the DF66 shapes, with the
+// object digest set as a PUT sets it (the only chunk's digest for one chunk).
+func BenchmarkDF71Codec(b *testing.B) {
+	for _, sh := range df66Shapes {
+		m := df66Manifest(sh.n, sh.kv, sh.kl, sh.vl)
+		m.ObjectSHA256 = strings.Repeat("ab", 32)
+		if sh.n == 1 {
+			m.ObjectSHA256 = m.Chunks[0].SHA256
+		}
+		for _, g := range []struct {
+			name string
+			enc  func(manifestV1) ([]byte, error)
+		}{{"zmf2", encodeBinaryManifest}, {"zmf4", encodeCompactManifest}} {
+			bin, err := g.enc(m)
+			if err != nil {
+				b.Fatal(err)
+			}
+			run := func(op string, f func() error) {
+				b.Run(sh.name+"/"+op+"/"+g.name, func(b *testing.B) {
+					b.ReportAllocs()
+					b.ReportMetric(float64(len(bin)), "B/rec")
+					for range b.N {
+						if err := f(); err != nil {
+							b.Fatal(err)
+						}
+					}
+				})
+			}
+			run("encode", func() error { _, err := g.enc(m); return err })
+			run("decode-refs", func() error { _, err := decodeBinaryManifest(bin); return err })
+			run("decode-rows", func() error { _, _, err := decodeBinaryManifestRows(bin, false); return err })
+			run("created-at", func() error { _, _, err := decodeBinaryManifestCore(bin, false, false); return err })
+			run("served", func() error { _, err := parseServedManifest(bin, m.ManifestUUID, [32]byte{}); return err })
+		}
+	}
+}
+
+// df71ManifestBytes returns the stored manifest record of bucket/key.
+func df71ManifestBytes(t *testing.T, s *Store, bucket, key string) []byte {
+	t.Helper()
+	entry, _, err := s.GetObject(bucket, key)
+	mustOK(t, err)
+	_, data, err := s.readManifestSHA(entry.manifestUUID, entry.manifestSHA256)
+	mustOK(t, err)
+	return data
+}
+
+type df71Object struct {
+	key, ctype string
+	body       []byte
+}
+
+// df71Fill writes a PUT, a metadata PUT, a multi-chunk PUT, an overwrite, a
+// copy with replaced metadata and a multipart object; it returns what each key holds.
+func df71Fill(t *testing.T, s *Store, bucket, tag string) map[string][]byte {
+	t.Helper()
+	want := map[string][]byte{}
+	for _, o := range []df71Object{{"small", "text/plain", []byte("small " + tag)}, {"typed", "text/x-unlisted", []byte("typed")},
+		{"big", "application/octet-stream", b4Body(71, 3<<20)}, {"small", "text/plain", []byte("overwritten " + tag)}} {
+		_, err := s.PutObject(bucket, tag+o.key, o.body, o.ctype, map[string]string{"x-amz-meta-tag": tag})
+		mustOK(t, err)
+		want[tag+o.key] = o.body
+	}
+	_, _, err := s.CopyObject(CopyObjectRequest{SrcBucket: bucket, SrcKey: tag + "big", DstBucket: bucket, DstKey: tag + "copy",
+		Directive: metadataDirectiveReplace, ContentType: "image/png", Metadata: map[string]string{"a": "b"}})
+	mustOK(t, err)
+	want[tag+"copy"] = want[tag+"big"]
+	id, err := s.CreateMultipartUpload(bucket, tag+"mp", "application/json", nil)
+	mustOK(t, err)
+	p1, p2 := b4Body(72, 5<<20), []byte("tail")
+	e1, err := s.UploadPart(bucket, tag+"mp", id, 1, p1)
+	mustOK(t, err)
+	e2, err := s.UploadPart(bucket, tag+"mp", id, 2, p2)
+	mustOK(t, err)
+	_, _, err = s.CompleteMultipartUpload(bucket, tag+"mp", id, []completedPart{{1, e1}, {2, e2}})
+	mustOK(t, err)
+	want[tag+"mp"] = append(bytes.Clone(p1), p2...)
+	return want
+}
+
+func df71Check(t *testing.T, s *Store, bucket string, want map[string][]byte, stage string) {
+	t.Helper()
+	for k, b := range want {
+		if _, got, err := s.GetObject(bucket, k); err != nil || !bytes.Equal(got, b) {
+			t.Fatalf("%s: %s: %v", stage, k, err)
+		}
+	}
+	page, err := s.ListObjectsV2(bucket, "", "", "", 1000)
+	mustOK(t, err)
+	if fmt.Sprint(page) == "" {
+		t.Fatalf("%s: empty list", stage)
+	}
+	v, err := s.Verify(true)
+	mustOK(t, err)
+	if !v.OK() {
+		t.Fatalf("%s: deep verify: %+v", stage, v)
+	}
+}
+
+// TestDF71NewStoreWritesCompact: a new store writes ZMF4 for every write path,
+// fences it at the first record and not before, and keeps it through reopen,
+// maintenance, deep verify and a bundle round trip into a legacy store.
+func TestDF71NewStoreWritesCompact(t *testing.T) {
+	dir := t.TempDir()
+	s, err := OpenStore(dir)
+	mustOK(t, err)
+	mustOK(t, s.CreateBucket("b"))
+	if f := s.formatSnapshot(); f.ManifestBinary != manifestCompactMarker || slices.Contains(f.Features, manifestCompactFeature) {
+		t.Fatalf("fresh store format: %+v", f)
+	}
+	want := df71Fill(t, s, "b", "n/")
+	f := s.formatSnapshot()
+	if !slices.Contains(f.Features, manifestCompactFeature) || slices.Contains(f.Features, manifestBinFeature) {
+		t.Fatalf("features after the first ZMF4 record: %v", f.Features)
+	}
+	for k := range want {
+		data := df71ManifestBytes(t, s, "b", k)
+		if !bytes.HasPrefix(data, []byte(manifestCompactMagic)) {
+			t.Fatalf("%s: manifest %q", k, data[:4])
+		}
+		m, err := decodeBinaryManifest(data)
+		mustOK(t, err)
+		if k == "n/mp" && !strings.HasSuffix(m.ETag, "-2") || data[5]&zmf4ETagMask == zmf4ETagText {
+			t.Fatalf("%s: ETag %q stored as form %d", k, m.ETag, data[5]&zmf4ETagMask)
+		}
+	}
+	df71Check(t, s, "b", want, "written")
+	mustOK(t, s.Close())
+	df52Maintain(t, dir, repackOptions{})
+	s, err = OpenStore(dir)
+	mustOK(t, err)
+	defer s.Close()
+	df71Check(t, s, "b", want, "maintained and reopened")
+
+	srv, signer := newTestServerAndSignerFor(t, s)
+	peer := httptest.NewServer(srv)
+	defer peer.Close()
+	cfg := mustPeerConfig(peer, Credentials{AccessKeyID: signer.accessKey, SecretAccessKey: signer.secretKey}, signer.region)
+	snapshot, err := createSnapshotRemote(cfg, "b", "")
+	mustOK(t, err)
+	var portable bytes.Buffer
+	_, err = s.exportBundle(snapshot.SnapshotID, &portable, true)
+	mustOK(t, err)
+	t.Setenv("ZEROS3_MANIFEST_BINARY", "off")
+	dest, err := OpenStore(t.TempDir())
+	mustOK(t, err)
+	defer dest.Close()
+	im, err := dest.importBundle(bytes.NewReader(portable.Bytes()))
+	mustOK(t, err)
+	if df := dest.formatSnapshot(); im.SnapshotID != snapshot.SnapshotID || !slices.Contains(df.Features, manifestCompactFeature) ||
+		slices.Contains(df.Features, manifestBinFeature) {
+		t.Fatalf("import into a JSON store: %+v features %v", im, df.Features)
+	}
+	if v, err := dest.Verify(true); err != nil || !v.OK() {
+		t.Fatalf("imported: %v %+v", err, v)
+	}
+}
+
+// TestDF71MixedGenerations: JSON, ZMF2 and ZMF4 manifests in one store read,
+// list, maintain and verify alike; a store fenced for ZMF4 keeps writing it.
+func TestDF71MixedGenerations(t *testing.T) {
+	t.Setenv("ZEROS3_MANIFEST_BINARY", "off") // the test selects each writer itself
+	dir := t.TempDir()
+	s, err := OpenStore(dir)
+	mustOK(t, err)
+	mustOK(t, s.CreateBucket("b"))
+	want := df71Fill(t, s, "b", "json/")
+	s.writeBinaryManifests = true
+	for k, v := range df71Fill(t, s, "b", "zmf2/") {
+		want[k] = v
+	}
+	s.writeCompactManifests = true
+	for k, v := range df71Fill(t, s, "b", "zmf4/") {
+		want[k] = v
+	}
+	for _, g := range []struct{ tag, magic string }{{"json/", "{"}, {"zmf2/", manifestBinMagic}, {"zmf4/", manifestCompactMagic}} {
+		if data := df71ManifestBytes(t, s, "b", g.tag+"big"); !bytes.HasPrefix(data, []byte(g.magic)) {
+			t.Fatalf("%s: %q", g.tag, data[:4])
+		}
+	}
+	df71Check(t, s, "b", want, "mixed")
+	mustOK(t, s.Close())
+	df52Maintain(t, dir, repackOptions{})
+	s, err = OpenStore(dir)
+	mustOK(t, err)
+	defer s.Close()
+	df71Check(t, s, "b", want, "mixed, maintained")
+	for _, k := range []string{"json/small", "zmf2/small"} {
+		mustOK(t, s.DeleteObject("b", k))
+		delete(want, k)
+	}
+	s.writeBinaryManifests = true // as `serve -binary-manifests`: the store is fenced for ZMF4, so it writes ZMF4
+	s.writeCompactManifests = slices.Contains(s.formatSnapshot().Features, manifestCompactFeature)
+	_, err = s.PutObject("b", "late", []byte("late"), "", nil)
+	mustOK(t, err)
+	want["late"] = []byte("late")
+	if data := df71ManifestBytes(t, s, "b", "late"); !bytes.HasPrefix(data, []byte(manifestCompactMagic)) {
+		t.Fatalf("late write: %q", data[:4])
+	}
+	df71Check(t, s, "b", want, "after deletes")
+}
+
+// TestDF71FencesAndOlderBuilds: the DF69-70 build (it knows ZMF2, not ZMF4)
+// refuses a ZMF4 store without changing it; a pre-feature build refuses to
+// collect it; legacy copy and authority revert keep the fences right.
+func TestDF71FencesAndOlderBuilds(t *testing.T) {
+	if testing.Short() {
+		t.Skip("builds historical binaries")
+	}
+	prior := buildBinaryAt(t, "08fcb4bc81baa544ca6de6cd497847a66afe47a3")
+	prefeature := buildOldBinary(t)
+	dir := t.TempDir()
+	s, err := OpenStore(dir)
+	mustOK(t, err)
+	mustOK(t, s.CreateBucket("b"))
+	mustOK(t, s.Close())
+	// Before the first ZMF4 record nothing is fenced: the prior build still opens the store.
+	if out, errOut, code := runZeros3CLI(t, prior, "stats", "-store", dir); code != 0 {
+		t.Fatalf("prior build on an unfenced store: %s %s", out, errOut)
+	}
+	s, err = OpenStore(dir)
+	mustOK(t, err)
+	want := map[string][]byte{}
+	for i := range 30 {
+		k := fmt.Sprintf("k%02d", i%20)
+		want[k] = []byte(strings.Repeat(k, 1500+i))
+		_, err := s.PutObject("b", k, want[k], "text/plain", nil)
+		mustOK(t, err)
+	}
+	mustOK(t, s.Close())
+	before := treeDigest(t, dir)
+	for _, args := range [][]string{{"stats", "-store", dir}, {"gc", "-store", dir, "-apply"}, {"verify", "-store", dir}} {
+		if _, errOut, code := runZeros3CLI(t, prior, args...); code == 0 || !strings.Contains(errOut, manifestCompactFeature) {
+			t.Fatalf("prior build %v: code=%d %q", args, code, errOut)
+		}
+	}
+	if _, errOut, code := runZeros3CLI(t, prefeature, "gc", "-store", dir, "-apply"); code == 0 || !strings.Contains(errOut, "refusing to delete anything") {
+		t.Fatalf("pre-feature gc: code=%d %q", code, errOut)
+	}
+	if after := treeDigest(t, dir); after != before {
+		t.Fatal("an older build changed the ZMF4 store")
+	}
+	s, err = OpenStore(dir)
+	mustOK(t, err)
+	df71Check(t, s, "b", want, "after the older builds")
+	mustOK(t, s.Close())
+	// A legacy copy of a current-only ZMF4 store is readable by the pre-feature build.
+	src, legacy := filepath.Join(t.TempDir(), "src"), filepath.Join(t.TempDir(), "legacy")
+	s, err = OpenStore(src)
+	mustOK(t, err)
+	mustOK(t, s.CreateBucket("b"))
+	_, err = s.PutObject("b", "k", b4Body(73, 2<<20), "text/plain", map[string]string{"m": "1"})
+	mustOK(t, err)
+	mustOK(t, s.Close())
+	mustOK(t, copyLegacyStore(src, legacy))
+	if f, _ := readFormatVersion(t, legacy); f.ManifestBinary != "" || slices.Contains(f.Features, manifestCompactFeature) {
+		t.Fatalf("legacy copy format: %+v", f)
+	}
+	if out, errOut, code := runZeros3CLI(t, prefeature, "verify", "-store", legacy, "-deep"); code != 0 {
+		t.Fatalf("pre-feature build on the legacy copy: %s %s", out, errOut)
+	}
+}
+
+// TestDF71AuthorityRevertKeepsManifestFences: lowering the authority floor
+// keeps the manifest features, since the manifest records stay.
+func TestDF71AuthorityRevertKeepsManifestFences(t *testing.T) {
+	l := authHistoryLab(t, 171, 5, 1_000_000)
+	l.close()
+	l.open()
+	l.migrate(AuthPolicy{MinSaving: 0.05})
+	l.reclaim()
+	rep, err := l.s.AuthorityRevertAll()
+	if err != nil || rep.Records == 0 {
+		t.Fatalf("revert: %+v %v", rep, err)
+	}
+	l.exact("reverted")
+	l.close()
+	if f, _ := readFormatVersion(t, l.dir); !slices.Contains(f.Features, manifestCompactFeature) {
+		t.Fatalf("features after the floor was lowered: %v", f.Features)
+	}
+	l.open()
+	l.verifyOK("reverted, reopened")
+	l.close()
 }

@@ -100,53 +100,53 @@ import (
 //    14267    Small-object segments (inline manifests, store level 11)
 //    15955    Unified publication units: one-barrier commit groups, journal redo (DF56)
 //    16395    Manifests (immutable, JSON)
-//    17671    Visibility journal (append-only, checksummed)
-//    19982    Store: format, namespace, and object CRUD
-//    20802    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    26951    Version history/restore, history pruning, ListObjectsV2
-//    27575    SigV4 authentication (header and presigned-URL)
-//    28816    Request payload checksums and S3-shaped XML error/response types
-//    29541    HTTP routing and S3 operation handlers
-//    30399    Conditional operations (PUT/GET/HEAD preconditions)
-//    31661    CopyObject
-//    31947    Multipart upload
-//    33408    Stats and reachability scanning
-//    36410    Verify
-//    36626    Store locking and safe offline GC
-//    36957    Offline compaction (`zeros3 compact`)
-//    38591    Pack reclamation and repacking (`zeros3 repack`)
-//    40541    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    41001    Online maintenance: epochs, pins, live GC and repack (B4)
-//    43780    Optimization scheduling: dirty families, bounded slices (DF27)
-//    44292    Physical tiers: status and pack movement (`zeros3 tier`)
-//    44805    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    46016    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    49446    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    51969    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    52927    Delta sync client, credentials, and parallel transfer
-//    56211    Bulk logical-chunk transport (v2)
-//    57125    Recursive directory sync
-//    57430    Remote replication (`zeros3 replicate`)
-//    58541    Peer-assisted corruption repair (`zeros3 repair`)
-//    59243    Namespace (prefix/bucket) replication
-//    61273    Copy-on-write namespace fork (`zeros3 fork`)
-//    61481    Snapshots and restore
-//    62973    Structural diff and inspect (introspection)
-//    65466    Portable snapshot bundles (`zeros3 bundle`)
-//    66707    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    67579    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//    86832    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//    98240    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   105139    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   106225    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   107358    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   108534    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   109478    Verified decoded-window cache (B9)
-//   111764    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   113054    Windowed and estimated similarity deltas (extracted dcore)
-//   115135    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   123256    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   129528    CLI dispatch, HTTP server/startup, and main
+//    18110    Visibility journal (append-only, checksummed)
+//    20421    Store: format, namespace, and object CRUD
+//    21244    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+//    27394    Version history/restore, history pruning, ListObjectsV2
+//    28018    SigV4 authentication (header and presigned-URL)
+//    29259    Request payload checksums and S3-shaped XML error/response types
+//    29984    HTTP routing and S3 operation handlers
+//    30842    Conditional operations (PUT/GET/HEAD preconditions)
+//    32104    CopyObject
+//    32390    Multipart upload
+//    33851    Stats and reachability scanning
+//    36853    Verify
+//    37069    Store locking and safe offline GC
+//    37400    Offline compaction (`zeros3 compact`)
+//    39034    Pack reclamation and repacking (`zeros3 repack`)
+//    40984    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    41444    Online maintenance: epochs, pins, live GC and repack (B4)
+//    44223    Optimization scheduling: dirty families, bounded slices (DF27)
+//    44735    Physical tiers: status and pack movement (`zeros3 tier`)
+//    45248    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    46459    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    49889    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    52412    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    53370    Delta sync client, credentials, and parallel transfer
+//    56654    Bulk logical-chunk transport (v2)
+//    57568    Recursive directory sync
+//    57873    Remote replication (`zeros3 replicate`)
+//    58984    Peer-assisted corruption repair (`zeros3 repair`)
+//    59686    Namespace (prefix/bucket) replication
+//    61716    Copy-on-write namespace fork (`zeros3 fork`)
+//    61924    Snapshots and restore
+//    63416    Structural diff and inspect (introspection)
+//    65909    Portable snapshot bundles (`zeros3 bundle`)
+//    67160    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    68032    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//    87285    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//    98694    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   105593    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   106679    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   107812    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   108988    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   109932    Verified decoded-window cache (B9)
+//   112218    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   113508    Windowed and estimated similarity deltas (extracted dcore)
+//   115589    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   123710    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   129982    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -17066,48 +17066,50 @@ func manifestETagTextCompactable(etag []byte) bool {
 }
 
 // materializeCompact sets the text fields of a validated ZMF4 manifest from
-// one allocation (metadata adds the slice of pairs). A nil raw field means its
-// text form (or, for the version, that it equals the UUID when text is nil too).
+// one allocation (metadata adds the slice of pairs).
 func (m *manifestV1) materializeCompact(flags byte, uuidRaw, uuidText, versionRaw, versionText []byte, ctype uint64,
 	ctypeText, etagRaw, etagText []byte, parts uint64, objectSum []byte, kvs [][2][]byte) {
 	size := 2*36 + len(uuidText) + len(versionText) + len(ctypeText) + 32 + 11 + len(etagText) + 2*sha256.Size
 	for _, kv := range kvs {
 		size += len(kv[0]) + len(kv[1])
 	}
-	buf := make([]byte, 0, size)
-	var ends [5]int // ManifestUUID, VersionID, ContentType, ETag, ObjectSHA256 end in buf
+	var b strings.Builder
+	b.Grow(size)
+	var tmp [2 * sha256.Size]byte
+	var ends [5]int // ManifestUUID, VersionID, ContentType, ETag, ObjectSHA256 end in b
 	if flags&zmf4UUIDText == 0 {
-		buf = nsAppendUUID(buf, uuidRaw)
+		b.Write(nsAppendUUID(tmp[:0], uuidRaw))
 	} else {
-		buf = append(buf, uuidText...)
+		b.Write(uuidText)
 	}
-	ends[0] = len(buf)
+	ends[0] = b.Len()
 	switch {
 	case flags&zmf4VersionText != 0:
-		buf = append(buf, versionText...)
+		b.Write(versionText)
 	case flags&zmf4Version != 0:
-		buf = nsAppendUUID(buf, versionRaw)
+		b.Write(nsAppendUUID(tmp[:0], versionRaw))
 	}
-	ends[1] = len(buf)
-	buf = append(buf, ctypeText...)
-	ends[2] = len(buf)
+	ends[1] = b.Len()
+	b.Write(ctypeText)
+	ends[2] = b.Len()
 	if etagRaw != nil {
-		buf = hex.AppendEncode(buf, etagRaw)
+		b.Write(hex.AppendEncode(tmp[:0], etagRaw))
 		if parts != 0 {
-			buf = strconv.AppendUint(append(buf, '-'), parts, 10)
+			b.Write(strconv.AppendUint(append(tmp[:0], '-'), parts, 10))
 		}
 	} else {
-		buf = append(buf, etagText...)
+		b.Write(etagText)
 	}
-	ends[3] = len(buf)
+	ends[3] = b.Len()
 	if flags&zmf4ObjectSum != 0 {
-		buf = hex.AppendEncode(buf, objectSum)
+		b.Write(hex.AppendEncode(tmp[:0], objectSum))
 	}
-	ends[4] = len(buf)
+	ends[4] = b.Len()
 	for _, kv := range kvs {
-		buf = append(append(buf, kv[0]...), kv[1]...)
+		b.Write(kv[0])
+		b.Write(kv[1])
 	}
-	all := string(buf)
+	all := b.String()
 	m.ManifestUUID = all[:ends[0]]
 	m.VersionID = m.ManifestUUID
 	if flags&zmf4Version != 0 {

@@ -1,0 +1,60 @@
+base r1 BenchmarkDF57Engine/list/1000-4         	     410	   2905103 ns/op	 1065100 B/op	    4047 allocs/op
+base r1 BenchmarkDF57Engine/put/4KiB-4         	    3906	    324011 ns/op	  12.64 MB/s	   15130 B/op	     140 allocs/op
+base r1 BenchmarkDF57Engine/get/4KiB-4         	  197749	      6836 ns/op	 599.14 MB/s	    3049 B/op	      20 allocs/op
+base r1 BenchmarkDF57Engine/head-4         	  198816	      6073 ns/op	    3349 B/op	      21 allocs/op
+base r1 BenchmarkDF57Engine/open/2000-4         	     177	   6726414 ns/op	 2626392 B/op	    6404 allocs/op
+cand r1 BenchmarkDF57Engine/list/1000-4         	     620	   2016876 ns/op	  857056 B/op	    4047 allocs/op
+cand r1 BenchmarkDF57Engine/put/4KiB-4         	    3292	    348044 ns/op	  11.77 MB/s	   15019 B/op	     140 allocs/op
+cand r1 BenchmarkDF57Engine/get/4KiB-4         	  191914	      6173 ns/op	 663.48 MB/s	    3049 B/op	      20 allocs/op
+cand r1 BenchmarkDF57Engine/head-4         	  191628	      6614 ns/op	    3349 B/op	      21 allocs/op
+cand r1 BenchmarkDF57Engine/open/2000-4         	     183	   6776767 ns/op	 2630628 B/op	    6403 allocs/op
+base2 r1 BenchmarkDF57Engine/list/1000-4         	     441	   2553084 ns/op	 1065091 B/op	    4047 allocs/op
+base2 r1 BenchmarkDF57Engine/put/4KiB-4         	    3388	    446081 ns/op	   9.18 MB/s	   14896 B/op	     140 allocs/op
+base2 r1 BenchmarkDF57Engine/get/4KiB-4         	  175402	      6230 ns/op	 657.44 MB/s	    3050 B/op	      20 allocs/op
+base2 r1 BenchmarkDF57Engine/head-4         	  188230	      6559 ns/op	    3349 B/op	      21 allocs/op
+base2 r1 BenchmarkDF57Engine/open/2000-4         	     184	   6653234 ns/op	 2644392 B/op	    6404 allocs/op
+base r2 BenchmarkDF57Engine/list/1000-4         	     405	   2758410 ns/op	 1065105 B/op	    4047 allocs/op
+base r2 BenchmarkDF57Engine/put/4KiB-4         	    4030	    337797 ns/op	  12.13 MB/s	   15347 B/op	     140 allocs/op
+base r2 BenchmarkDF57Engine/get/4KiB-4         	  186626	      6379 ns/op	 642.15 MB/s	    3050 B/op	      20 allocs/op
+base r2 BenchmarkDF57Engine/head-4         	  193322	      6053 ns/op	    3349 B/op	      21 allocs/op
+base r2 BenchmarkDF57Engine/open/2000-4         	     180	   6360871 ns/op	 2615258 B/op	    6404 allocs/op
+cand r2 BenchmarkDF57Engine/list/1000-4         	     602	   1964876 ns/op	  857059 B/op	    4047 allocs/op
+cand r2 BenchmarkDF57Engine/put/4KiB-4         	    3296	    307694 ns/op	  13.31 MB/s	   14949 B/op	     140 allocs/op
+cand r2 BenchmarkDF57Engine/get/4KiB-4         	  174980	      6697 ns/op	 611.64 MB/s	    3050 B/op	      20 allocs/op
+cand r2 BenchmarkDF57Engine/head-4         	  194204	      6328 ns/op	    3349 B/op	      21 allocs/op
+cand r2 BenchmarkDF57Engine/open/2000-4         	     168	   7057663 ns/op	 2631072 B/op	    6403 allocs/op
+base2 r2 BenchmarkDF57Engine/list/1000-4         	     446	   2831765 ns/op	 1065092 B/op	    4047 allocs/op
+base2 r2 BenchmarkDF57Engine/put/4KiB-4         	    2019	    630105 ns/op	   6.50 MB/s	   14409 B/op	     140 allocs/op
+base2 r2 BenchmarkDF57Engine/get/4KiB-4         	  158379	      6965 ns/op	 588.04 MB/s	    3050 B/op	      20 allocs/op
+base2 r2 BenchmarkDF57Engine/head-4         	  183318	      6390 ns/op	    3349 B/op	      21 allocs/op
+base2 r2 BenchmarkDF57Engine/open/2000-4         	     176	   7266394 ns/op	 2660861 B/op	    6405 allocs/op
+base r3 BenchmarkDF57Engine/list/1000-4         	     386	   2794461 ns/op	 1065108 B/op	    4047 allocs/op
+base r3 BenchmarkDF57Engine/put/4KiB-4         	    2484	    465213 ns/op	   8.80 MB/s	   14598 B/op	     140 allocs/op
+base r3 BenchmarkDF57Engine/get/4KiB-4         	  168027	      7785 ns/op	 526.12 MB/s	    3050 B/op	      20 allocs/op
+base r3 BenchmarkDF57Engine/head-4         	  147656	      7639 ns/op	    3349 B/op	      21 allocs/op
+base r3 BenchmarkDF57Engine/open/2000-4         	     170	   6718147 ns/op	 2613406 B/op	    6403 allocs/op
+cand r3 BenchmarkDF57Engine/list/1000-4         	     514	   2316023 ns/op	  857073 B/op	    4047 allocs/op
+cand r3 BenchmarkDF57Engine/put/4KiB-4         	    3243	    324775 ns/op	  12.61 MB/s	   14925 B/op	     140 allocs/op
+cand r3 BenchmarkDF57Engine/get/4KiB-4         	  126015	      7943 ns/op	 515.65 MB/s	    3051 B/op	      20 allocs/op
+cand r3 BenchmarkDF57Engine/head-4         	  178186	      6592 ns/op	    3349 B/op	      21 allocs/op
+cand r3 BenchmarkDF57Engine/open/2000-4         	     181	   6547482 ns/op	 2635365 B/op	    6405 allocs/op
+base2 r3 BenchmarkDF57Engine/list/1000-4         	     416	   2754531 ns/op	 1065099 B/op	    4047 allocs/op
+base2 r3 BenchmarkDF57Engine/put/4KiB-4         	    3918	    431406 ns/op	   9.49 MB/s	   15130 B/op	     140 allocs/op
+base2 r3 BenchmarkDF57Engine/get/4KiB-4         	  183900	      6809 ns/op	 601.54 MB/s	    3050 B/op	      20 allocs/op
+base2 r3 BenchmarkDF57Engine/head-4         	  152823	      7027 ns/op	    3349 B/op	      21 allocs/op
+base2 r3 BenchmarkDF57Engine/open/2000-4         	     175	   6675359 ns/op	 2609895 B/op	    6404 allocs/op
+base r4 BenchmarkDF57Engine/list/1000-4         	     403	   2894695 ns/op	 1065103 B/op	    4047 allocs/op
+base r4 BenchmarkDF57Engine/put/4KiB-4         	    2763	    379223 ns/op	  10.80 MB/s	   14764 B/op	     140 allocs/op
+base r4 BenchmarkDF57Engine/get/4KiB-4         	  139009	      7322 ns/op	 559.41 MB/s	    3050 B/op	      20 allocs/op
+base r4 BenchmarkDF57Engine/head-4         	  182204	      6451 ns/op	    3349 B/op	      21 allocs/op
+base r4 BenchmarkDF57Engine/open/2000-4         	     166	   6858733 ns/op	 2645585 B/op	    6404 allocs/op
+cand r4 BenchmarkDF57Engine/list/1000-4         	     616	   2105629 ns/op	  857057 B/op	    4047 allocs/op
+cand r4 BenchmarkDF57Engine/put/4KiB-4         	    3141	    355861 ns/op	  11.51 MB/s	   14879 B/op	     140 allocs/op
+cand r4 BenchmarkDF57Engine/get/4KiB-4         	  142212	      7735 ns/op	 529.57 MB/s	    3050 B/op	      20 allocs/op
+cand r4 BenchmarkDF57Engine/head-4         	  175248	      7727 ns/op	    3349 B/op	      21 allocs/op
+cand r4 BenchmarkDF57Engine/open/2000-4         	     180	   6313432 ns/op	 2662807 B/op	    6404 allocs/op
+base2 r4 BenchmarkDF57Engine/list/1000-4         	     408	   3201240 ns/op	 1065101 B/op	    4047 allocs/op
+base2 r4 BenchmarkDF57Engine/put/4KiB-4         	    4099	    322858 ns/op	  12.69 MB/s	   15542 B/op	     140 allocs/op
+base2 r4 BenchmarkDF57Engine/get/4KiB-4         	  154514	      7116 ns/op	 575.64 MB/s	    3050 B/op	      20 allocs/op
+base2 r4 BenchmarkDF57Engine/head-4         	  142581	      8199 ns/op	    3349 B/op	      21 allocs/op
+base2 r4 BenchmarkDF57Engine/open/2000-4         	     127	   8326309 ns/op	 2661499 B/op	    6405 allocs/op
