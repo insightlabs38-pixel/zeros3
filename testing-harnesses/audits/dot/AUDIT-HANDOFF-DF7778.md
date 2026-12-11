@@ -13,6 +13,7 @@ that engine. Do not apply prior-version source seals on this one.
 | [MA1641: combined multipart and publication](MA1641/RESULT.md) | Use this instead of stacking the three standalone patches. |
 | [MA1645: retire background reads after multipart abort](MA1645/RESULT.md) | Standalone, with durable abort and unchanged sibling checks; not in MA1641. |
 | [MA1646: confirmed transaction unit workspace](MA1646/RESULT.md) | Independently qualified; retains exact HMAC and byte comparisons. |
+| [MA1652: exact segment digest filter](MA1652/RESULT.md) | Smaller allocation in scan confirmation; no change to digest equality or repeat ordering. |
 | [MA1633: grouped multipart digest text](MA1633/RESULT.md) | Hold; fewer allocations did not materially lower total memory or time. |
 
 DF78 routes non-segment multipart completion through seam-aware

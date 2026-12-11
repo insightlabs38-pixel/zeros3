@@ -1,0 +1,59 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -15997,19 +15997,38 @@
+ 	for i := range sc.entries {
+ 		set.add(&sc.entries[i].sha)
+ 	}
+-	if set.hits > 0 {
+-		seen := make(map[[32]byte]struct{}, len(sc.entries))
+-		for i, e := range sc.entries {
+-			if _, dup := seen[e.sha]; dup {
+-				sc.entries, sc.valid = sc.entries[:i], int64(e.off)-rh
+-				break
+-			}
+-			seen[e.sha] = struct{}{}
+-		}
++	if duplicate := firstSegmentRepeat(sc.entries, &set); duplicate >= 0 {
++		sc.valid = int64(sc.entries[duplicate].off) - rh
++		sc.entries = sc.entries[:duplicate]
+ 	}
+ 	return sc, nil
+ }
+ 
++// A repeated digest necessarily shares a repeated bit. Compare full digests
++// for every such candidate and retain the original physical order.
++func firstSegmentRepeat(entries []packEntry, set *packDigestSet) int {
++	if set.hits == 0 {
++		return -1
++	}
++	n := len(entries)
++	if set.hits <= n/2 {
++		n = 2 * set.hits
++	}
++	seen := make(map[[32]byte]struct{}, n)
++	for i := range entries {
++		sum := &entries[i].sha
++		w, b := set.slot(sum)
++		if set.again[w]&b == 0 {
++			continue
++		}
++		if _, duplicate := seen[*sum]; duplicate {
++			return i
++		}
++		seen[*sum] = struct{}{}
++	}
++	return -1
++}
++
+ // recoverSegments runs at open, before serving: it validates every segment,
+ // cuts torn tails, finishes interrupted seals, re-adopts the newest small segment
+ // as the active one and seals the others.
+@@ -105844,7 +105863,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "947614292d7a587ba8b3a5a7b0689846bab29ccda1dd71d2b88c76e56678d151"
++const rgProducerSource = "4a616fd21b1234e37576e633f3150f72899c0d19f1215099b9f4cfcba8d92aa2"
+ 
+ // END rgProducerSource
+ 

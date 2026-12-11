@@ -1,0 +1,20 @@
+=== RUN   TestMA1652ScannerOpenHoldout
+=== RUN   TestMA1652ScannerOpenHoldout/dense
+    ma1652_test.go:84: MA1652 row lane=dense owner=true pair=0 trial=true units=6144 alloc=15536160 count=50330 cpu_ns=135770000 wall_ns=119188959
+    ma1652_test.go:84: MA1652 row lane=dense owner=false pair=0 trial=true units=6144 alloc=14754848 count=44108 cpu_ns=121156000 wall_ns=106335645
+=== RUN   TestMA1652ScannerOpenHoldout/wide
+    ma1652_test.go:84: MA1652 row lane=wide owner=true pair=0 trial=true units=280 alloc=2944072 count=3216 cpu_ns=18900000 wall_ns=17656106
+    ma1652_test.go:84: MA1652 row lane=wide owner=false pair=0 trial=true units=280 alloc=2891880 count=2856 cpu_ns=17393000 wall_ns=16208881
+--- PASS: TestMA1652ScannerOpenHoldout (1.83s)
+    --- PASS: TestMA1652ScannerOpenHoldout/dense (1.15s)
+    --- PASS: TestMA1652ScannerOpenHoldout/wide (0.68s)
+=== RUN   TestMA1652ExactCandidateOrder
+--- PASS: TestMA1652ExactCandidateOrder (0.09s)
+=== RUN   TestDF56OneBarrier
+=== RUN   TestDF56OneBarrier/txn=false
+=== RUN   TestDF56OneBarrier/txn=true
+--- PASS: TestDF56OneBarrier (0.02s)
+    --- PASS: TestDF56OneBarrier/txn=false (0.01s)
+    --- PASS: TestDF56OneBarrier/txn=true (0.01s)
+PASS
+ok  	zeros3	2.959s
