@@ -1,0 +1,6 @@
+gofmt -l zeros3.go zeros3_df72_test.go zeros3_df72_bench_test.go zeros3_df20_test.go: (none)
+go vet .: ok
+toc_check: PASS: Source map in ../zeros3.go -- all 55 entries point at their claimed lines
+toc_check: PASS: Test map in ../zeros3_test.go -- all 40 entries point at their claimed lines
+CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build zeros3.go: ok 31658254 bytes
+CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build zeros3.go: ok 29185408 bytes

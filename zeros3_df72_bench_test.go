@@ -578,5 +578,5 @@ func TestDF72Churn(t *testing.T) {
 		t.Logf(`{"epoch":%d,"cpu_ms":%d,"written":%d,"retired":%d,"phys":%d,"declined":%d,"deferred":%d}`, e, cpu.Milliseconds(), rep.BytesWritten, rep.PacksRetired, a, rep.RawDeclined, rep.PacksDeferred)
 	}
 	a, _, _ := df72Phys(t, dir)
-	t.Logf(`{"total":1,"arm":%q,"hyst":%q,"cpu_ms":%d,"written":%d,"mean_phys":%d,"final_phys":%d}`, os.Getenv("ZEROS3_DF72_ARM"), os.Getenv("ZEROS3_DF72_HYST"), cpuSum.Milliseconds(), written, physSum/int64(epochs), a)
+	t.Logf(`{"total":1,"arm":%q,"cpu_ms":%d,"written":%d,"mean_phys":%d,"final_phys":%d}`, os.Getenv("ZEROS3_DF72_ARM"), cpuSum.Milliseconds(), written, physSum/int64(epochs), a)
 }
