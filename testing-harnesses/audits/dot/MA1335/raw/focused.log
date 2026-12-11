@@ -1,0 +1,32 @@
+=== RUN   TestMA1335CompactDurablePrune
+=== RUN   TestMA1335CompactDurablePrune/production
+    ma1335_test.go:117: lane=production keys=768 ids=34560 frames=6 pair=0 mode=0 wall=41070673 alloc=42502848 mallocs=235436 calibration=false heap_delta=-20612608
+    ma1335_test.go:117: lane=production keys=768 ids=34560 frames=6 pair=0 mode=1 wall=26651928 alloc=18619048 mallocs=14233 calibration=false heap_delta=-21156320
+    ma1335_test.go:117: lane=production keys=768 ids=34560 frames=6 pair=1 mode=1 wall=26599825 alloc=18619048 mallocs=14233 calibration=false heap_delta=-21157256
+    ma1335_test.go:117: lane=production keys=768 ids=34560 frames=6 pair=1 mode=0 wall=40513492 alloc=42493592 mallocs=235368 calibration=false heap_delta=-20620488
+    ma1335_test.go:117: lane=production keys=768 ids=34560 frames=6 pair=2 mode=0 wall=39433495 alloc=42488296 mallocs=235360 calibration=false heap_delta=-20620464
+    ma1335_test.go:117: lane=production keys=768 ids=34560 frames=6 pair=2 mode=1 wall=27275434 alloc=18619048 mallocs=14233 calibration=false heap_delta=-21167960
+    ma1335_test.go:117: lane=production keys=768 ids=34560 frames=6 pair=3 mode=1 wall=27566151 alloc=19805944 mallocs=14263 calibration=false heap_delta=-20620488
+    ma1335_test.go:117: lane=production keys=768 ids=34560 frames=6 pair=3 mode=0 wall=38741424 alloc=42498904 mallocs=235376 calibration=false heap_delta=-21159928
+    ma1335_test.go:117: lane=production keys=768 ids=34560 frames=6 pair=4 mode=0 wall=45870081 alloc=42499216 mallocs=235379 calibration=true heap_delta=1888048
+    ma1335_test.go:117: lane=production keys=768 ids=34560 frames=6 pair=4 mode=1 wall=31680078 alloc=20993104 mallocs=14295 calibration=true heap_delta=368704
+    ma1335_test.go:117: lane=production keys=768 ids=34560 frames=6 pair=5 mode=1 wall=29452101 alloc=20993104 mallocs=14295 calibration=true heap_delta=368704
+    ma1335_test.go:117: lane=production keys=768 ids=34560 frames=6 pair=5 mode=0 wall=38448362 alloc=42493872 mallocs=235370 calibration=true heap_delta=1888048
+=== RUN   TestMA1335CompactDurablePrune/wide-key-control
+    ma1335_test.go:117: lane=wide-key-control keys=1536 ids=4608 frames=2 pair=0 mode=0 wall=12665678 alloc=9804096 mallocs=57390 calibration=false heap_delta=-5310224
+    ma1335_test.go:117: lane=wide-key-control keys=1536 ids=4608 frames=2 pair=0 mode=1 wall=10194325 alloc=5954008 mallocs=14292 calibration=false heap_delta=-5310664
+    ma1335_test.go:117: lane=wide-key-control keys=1536 ids=4608 frames=2 pair=1 mode=1 wall=9628883 alloc=5954408 mallocs=14294 calibration=false heap_delta=-5310512
+    ma1335_test.go:117: lane=wide-key-control keys=1536 ids=4608 frames=2 pair=1 mode=0 wall=11406722 alloc=9804416 mallocs=57389 calibration=false heap_delta=-5310648
+    ma1335_test.go:117: lane=wide-key-control keys=1536 ids=4608 frames=2 pair=2 mode=0 wall=11952413 alloc=9803784 mallocs=57386 calibration=false heap_delta=-5335392
+    ma1335_test.go:117: lane=wide-key-control keys=1536 ids=4608 frames=2 pair=2 mode=1 wall=10677352 alloc=5954008 mallocs=14292 calibration=false heap_delta=-5323904
+    ma1335_test.go:117: lane=wide-key-control keys=1536 ids=4608 frames=2 pair=3 mode=1 wall=10494287 alloc=5954408 mallocs=14294 calibration=false heap_delta=-5310624
+    ma1335_test.go:117: lane=wide-key-control keys=1536 ids=4608 frames=2 pair=3 mode=0 wall=243062708 alloc=10084976 mallocs=57409 calibration=false heap_delta=-5318864
+    ma1335_test.go:117: lane=wide-key-control keys=1536 ids=4608 frames=2 pair=4 mode=0 wall=19207316 alloc=9809056 mallocs=57393 calibration=true heap_delta=677744
+    ma1335_test.go:117: lane=wide-key-control keys=1536 ids=4608 frames=2 pair=4 mode=1 wall=12676413 alloc=6239784 mallocs=14317 calibration=true heap_delta=368704
+    ma1335_test.go:117: lane=wide-key-control keys=1536 ids=4608 frames=2 pair=5 mode=1 wall=12829674 alloc=6240184 mallocs=14319 calibration=true heap_delta=368704
+    ma1335_test.go:117: lane=wide-key-control keys=1536 ids=4608 frames=2 pair=5 mode=0 wall=15333632 alloc=9809456 mallocs=57395 calibration=true heap_delta=677744
+--- PASS: TestMA1335CompactDurablePrune (4.59s)
+    --- PASS: TestMA1335CompactDurablePrune/production (3.21s)
+    --- PASS: TestMA1335CompactDurablePrune/wide-key-control (1.38s)
+PASS
+ok  	zeros3	4.600s
