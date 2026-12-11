@@ -1,0 +1,60 @@
+=== RUN   TestLR444RemotePhasePricing
+=== RUN   TestLR444RemotePhasePricing/1048576/stable/sparse
+    lr444_test.go:204: cap=1048576 trace=stable mode=sparse phase=0 key=nginx-1.28.0 fits_len=false pack_bytes=1281619 recall=0 reoffload=0 verified=0 cost_in=0 cost_out=0 read_in=524288 read_get=17 disk=544768 mirror=0 signed=24
+    lr444_test.go:204: cap=1048576 trace=stable mode=sparse phase=1 key=nginx-1.28.0 fits_len=false pack_bytes=1281619 recall=0 reoffload=0 verified=0 cost_in=0 cost_out=0 read_in=0 read_get=0 disk=544768 mirror=0 signed=24
+    lr444_test.go:204: cap=1048576 trace=stable mode=sparse phase=2 key=nginx-1.28.0 fits_len=false pack_bytes=1281619 recall=0 reoffload=0 verified=0 cost_in=0 cost_out=0 read_in=0 read_get=0 disk=544768 mirror=0 signed=24
+    lr444_test.go:204: cap=1048576 trace=stable mode=sparse phase=3 key=nginx-1.28.0 fits_len=false pack_bytes=1281619 recall=0 reoffload=0 verified=0 cost_in=0 cost_out=0 read_in=0 read_get=0 disk=544768 mirror=0 signed=24
+    lr444_test.go:204: cap=1048576 trace=stable mode=sparse phase=4 key=nginx-1.28.0 fits_len=false pack_bytes=1281619 recall=0 reoffload=0 verified=0 cost_in=0 cost_out=0 read_in=0 read_get=0 disk=544768 mirror=0 signed=24
+=== RUN   TestLR444RemotePhasePricing/1048576/stable/recall
+    lr444_test.go:204: cap=1048576 trace=stable mode=recall phase=0 key=nginx-1.28.0 fits_len=false pack_bytes=1281619 recall=0 reoffload=0 verified=0 cost_in=0 cost_out=0 read_in=524288 read_get=17 disk=0 mirror=0 signed=24
+    lr444_test.go:204: cap=1048576 trace=stable mode=recall phase=1 key=nginx-1.28.0 fits_len=false pack_bytes=1281619 recall=0 reoffload=0 verified=0 cost_in=0 cost_out=0 read_in=524288 read_get=17 disk=0 mirror=0 signed=24
+    lr444_test.go:204: cap=1048576 trace=stable mode=recall phase=2 key=nginx-1.28.0 fits_len=false pack_bytes=1281619 recall=0 reoffload=0 verified=0 cost_in=0 cost_out=0 read_in=524288 read_get=17 disk=0 mirror=0 signed=24
+    lr444_test.go:204: cap=1048576 trace=stable mode=recall phase=3 key=nginx-1.28.0 fits_len=false pack_bytes=1281619 recall=0 reoffload=0 verified=0 cost_in=0 cost_out=0 read_in=524288 read_get=17 disk=0 mirror=0 signed=24
+    lr444_test.go:204: cap=1048576 trace=stable mode=recall phase=4 key=nginx-1.28.0 fits_len=false pack_bytes=1281619 recall=0 reoffload=0 verified=0 cost_in=0 cost_out=0 read_in=524288 read_get=17 disk=0 mirror=0 signed=24
+=== RUN   TestLR444RemotePhasePricing/1048576/rotating/sparse
+    lr444_test.go:204: cap=1048576 trace=rotating mode=sparse phase=0 key=nginx-1.28.0 fits_len=false pack_bytes=1281619 recall=0 reoffload=0 verified=0 cost_in=0 cost_out=0 read_in=524288 read_get=17 disk=544768 mirror=0 signed=24
+    lr444_test.go:204: cap=1048576 trace=rotating mode=sparse phase=1 key=curl-8.14.1 fits_len=false pack_bytes=4254628 recall=0 reoffload=0 verified=0 cost_in=0 cost_out=0 read_in=327680 read_get=15 disk=921600 mirror=0 signed=24
+    lr444_test.go:204: cap=1048576 trace=rotating mode=sparse phase=2 key=nginx-1.28.0 fits_len=false pack_bytes=1281619 recall=0 reoffload=0 verified=0 cost_in=0 cost_out=0 read_in=0 read_get=0 disk=921600 mirror=0 signed=24
+    lr444_test.go:204: cap=1048576 trace=rotating mode=sparse phase=3 key=curl-8.14.1 fits_len=false pack_bytes=4254628 recall=0 reoffload=0 verified=0 cost_in=0 cost_out=0 read_in=0 read_get=0 disk=921600 mirror=0 signed=24
+    lr444_test.go:204: cap=1048576 trace=rotating mode=sparse phase=4 key=nginx-1.28.0 fits_len=false pack_bytes=1281619 recall=0 reoffload=0 verified=0 cost_in=0 cost_out=0 read_in=0 read_get=0 disk=921600 mirror=0 signed=24
+=== RUN   TestLR444RemotePhasePricing/1048576/rotating/recall
+    lr444_test.go:204: cap=1048576 trace=rotating mode=recall phase=0 key=nginx-1.28.0 fits_len=false pack_bytes=1281619 recall=0 reoffload=0 verified=0 cost_in=0 cost_out=0 read_in=524288 read_get=17 disk=0 mirror=0 signed=24
+    lr444_test.go:204: cap=1048576 trace=rotating mode=recall phase=1 key=curl-8.14.1 fits_len=false pack_bytes=4254628 recall=0 reoffload=0 verified=0 cost_in=0 cost_out=0 read_in=327680 read_get=15 disk=0 mirror=0 signed=24
+    lr444_test.go:204: cap=1048576 trace=rotating mode=recall phase=2 key=nginx-1.28.0 fits_len=false pack_bytes=1281619 recall=0 reoffload=0 verified=0 cost_in=0 cost_out=0 read_in=524288 read_get=17 disk=0 mirror=0 signed=24
+    lr444_test.go:204: cap=1048576 trace=rotating mode=recall phase=3 key=curl-8.14.1 fits_len=false pack_bytes=4254628 recall=0 reoffload=0 verified=0 cost_in=0 cost_out=0 read_in=327680 read_get=15 disk=0 mirror=0 signed=24
+    lr444_test.go:204: cap=1048576 trace=rotating mode=recall phase=4 key=nginx-1.28.0 fits_len=false pack_bytes=1281619 recall=0 reoffload=0 verified=0 cost_in=0 cost_out=0 read_in=524288 read_get=17 disk=0 mirror=0 signed=24
+=== RUN   TestLR444RemotePhasePricing/4194304/stable/sparse
+    lr444_test.go:204: cap=4194304 trace=stable mode=sparse phase=0 key=nginx-1.28.0 fits_len=true pack_bytes=1281619 recall=0 reoffload=0 verified=0 cost_in=0 cost_out=0 read_in=524288 read_get=17 disk=544768 mirror=0 signed=24
+    lr444_test.go:204: cap=4194304 trace=stable mode=sparse phase=1 key=nginx-1.28.0 fits_len=true pack_bytes=1281619 recall=0 reoffload=0 verified=0 cost_in=0 cost_out=0 read_in=0 read_get=0 disk=544768 mirror=0 signed=24
+    lr444_test.go:204: cap=4194304 trace=stable mode=sparse phase=2 key=nginx-1.28.0 fits_len=true pack_bytes=1281619 recall=0 reoffload=0 verified=0 cost_in=0 cost_out=0 read_in=0 read_get=0 disk=544768 mirror=0 signed=24
+    lr444_test.go:204: cap=4194304 trace=stable mode=sparse phase=3 key=nginx-1.28.0 fits_len=true pack_bytes=1281619 recall=0 reoffload=0 verified=0 cost_in=0 cost_out=0 read_in=0 read_get=0 disk=544768 mirror=0 signed=24
+    lr444_test.go:204: cap=4194304 trace=stable mode=sparse phase=4 key=nginx-1.28.0 fits_len=true pack_bytes=1281619 recall=0 reoffload=0 verified=0 cost_in=0 cost_out=0 read_in=0 read_get=0 disk=544768 mirror=0 signed=24
+=== RUN   TestLR444RemotePhasePricing/4194304/stable/recall
+    lr444_test.go:204: cap=4194304 trace=stable mode=recall phase=0 key=nginx-1.28.0 fits_len=true pack_bytes=1281619 recall=1281619 reoffload=0 verified=0 cost_in=1280447 cost_out=0 read_in=0 read_get=0 disk=0 mirror=1282048 signed=24
+    lr444_test.go:204: cap=4194304 trace=stable mode=recall phase=1 key=nginx-1.28.0 fits_len=true pack_bytes=1281619 recall=0 reoffload=0 verified=0 cost_in=0 cost_out=0 read_in=0 read_get=0 disk=0 mirror=1282048 signed=24
+    lr444_test.go:204: cap=4194304 trace=stable mode=recall phase=2 key=nginx-1.28.0 fits_len=true pack_bytes=1281619 recall=0 reoffload=0 verified=0 cost_in=0 cost_out=0 read_in=0 read_get=0 disk=0 mirror=1282048 signed=24
+    lr444_test.go:204: cap=4194304 trace=stable mode=recall phase=3 key=nginx-1.28.0 fits_len=true pack_bytes=1281619 recall=0 reoffload=0 verified=0 cost_in=0 cost_out=0 read_in=0 read_get=0 disk=0 mirror=1282048 signed=24
+    lr444_test.go:204: cap=4194304 trace=stable mode=recall phase=4 key=nginx-1.28.0 fits_len=true pack_bytes=1281619 recall=0 reoffload=0 verified=0 cost_in=0 cost_out=0 read_in=0 read_get=0 disk=0 mirror=1282048 signed=24
+=== RUN   TestLR444RemotePhasePricing/4194304/rotating/sparse
+    lr444_test.go:204: cap=4194304 trace=rotating mode=sparse phase=0 key=nginx-1.28.0 fits_len=true pack_bytes=1281619 recall=0 reoffload=0 verified=0 cost_in=0 cost_out=0 read_in=524288 read_get=17 disk=544768 mirror=0 signed=24
+    lr444_test.go:204: cap=4194304 trace=rotating mode=sparse phase=1 key=curl-8.14.1 fits_len=false pack_bytes=4254628 recall=0 reoffload=0 verified=0 cost_in=0 cost_out=0 read_in=327680 read_get=15 disk=921600 mirror=0 signed=24
+    lr444_test.go:204: cap=4194304 trace=rotating mode=sparse phase=2 key=nginx-1.28.0 fits_len=true pack_bytes=1281619 recall=0 reoffload=0 verified=0 cost_in=0 cost_out=0 read_in=0 read_get=0 disk=921600 mirror=0 signed=24
+    lr444_test.go:204: cap=4194304 trace=rotating mode=sparse phase=3 key=curl-8.14.1 fits_len=false pack_bytes=4254628 recall=0 reoffload=0 verified=0 cost_in=0 cost_out=0 read_in=0 read_get=0 disk=921600 mirror=0 signed=24
+    lr444_test.go:204: cap=4194304 trace=rotating mode=sparse phase=4 key=nginx-1.28.0 fits_len=true pack_bytes=1281619 recall=0 reoffload=0 verified=0 cost_in=0 cost_out=0 read_in=0 read_get=0 disk=921600 mirror=0 signed=24
+=== RUN   TestLR444RemotePhasePricing/4194304/rotating/recall
+    lr444_test.go:204: cap=4194304 trace=rotating mode=recall phase=0 key=nginx-1.28.0 fits_len=true pack_bytes=1281619 recall=1281619 reoffload=0 verified=0 cost_in=1280447 cost_out=0 read_in=0 read_get=0 disk=0 mirror=1282048 signed=24
+    lr444_test.go:204: cap=4194304 trace=rotating mode=recall phase=1 key=curl-8.14.1 fits_len=false pack_bytes=4254628 recall=0 reoffload=1281619 verified=1281619 cost_in=1356519 cost_out=1281619 read_in=327680 read_get=15 disk=0 mirror=0 signed=24
+    lr444_test.go:204: cap=4194304 trace=rotating mode=recall phase=2 key=nginx-1.28.0 fits_len=true pack_bytes=1281619 recall=1281619 reoffload=0 verified=0 cost_in=1280447 cost_out=0 read_in=0 read_get=0 disk=0 mirror=1282048 signed=24
+    lr444_test.go:204: cap=4194304 trace=rotating mode=recall phase=3 key=curl-8.14.1 fits_len=false pack_bytes=4254628 recall=0 reoffload=1281619 verified=1281619 cost_in=1356519 cost_out=1281619 read_in=327680 read_get=15 disk=0 mirror=0 signed=24
+    lr444_test.go:204: cap=4194304 trace=rotating mode=recall phase=4 key=nginx-1.28.0 fits_len=true pack_bytes=1281619 recall=1281619 reoffload=0 verified=0 cost_in=1280447 cost_out=0 read_in=0 read_get=0 disk=0 mirror=1282048 signed=24
+--- PASS: TestLR444RemotePhasePricing (2.39s)
+    --- PASS: TestLR444RemotePhasePricing/1048576/stable/sparse (0.25s)
+    --- PASS: TestLR444RemotePhasePricing/1048576/stable/recall (0.24s)
+    --- PASS: TestLR444RemotePhasePricing/1048576/rotating/sparse (0.49s)
+    --- PASS: TestLR444RemotePhasePricing/1048576/rotating/recall (0.43s)
+    --- PASS: TestLR444RemotePhasePricing/4194304/stable/sparse (0.25s)
+    --- PASS: TestLR444RemotePhasePricing/4194304/stable/recall (0.23s)
+    --- PASS: TestLR444RemotePhasePricing/4194304/rotating/sparse (0.24s)
+    --- PASS: TestLR444RemotePhasePricing/4194304/rotating/recall (0.27s)
+PASS
+ok  	zeros3	2.397s
