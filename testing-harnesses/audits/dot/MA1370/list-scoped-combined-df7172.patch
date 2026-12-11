@@ -1,0 +1,186 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -9904,6 +9904,10 @@
+ }
+ 
+ func (st *packState) readPackedRecord(sum [32]byte, loc packLoc, h *packHandles, tr *packTrace, deferRawHash bool) ([]byte, error) {
++	return st.readPackedRecordScratch(sum, loc, h, tr, deferRawHash, nil)
++}
++
++func (st *packState) readPackedRecordScratch(sum [32]byte, loc packLoc, h *packHandles, tr *packTrace, deferRawHash bool, scratch []byte) ([]byte, error) {
+ 	if int(loc.pack) >= len(st.packs) {
+ 		return nil, fmt.Errorf("pack: locator for chunk %x is from a replaced pack set", sum)
+ 	}
+@@ -9923,7 +9927,13 @@
+ 	}
+ 	e := st.locEntry(sum, loc)
+ 	rh := e.recHdr()
+-	buf := make([]byte, rh+int64(loc.stored))
++	size := rh + int64(loc.stored)
++	var buf []byte
++	if scratch != nil && int64(cap(scratch)) >= size {
++		buf = scratch[:size]
++	} else {
++		buf = make([]byte, size)
++	}
+ 	if _, err := f.ReadAt(buf, int64(loc.off)-rh); err != nil {
+ 		h.close()
+ 		return nil, fmt.Errorf("pack: reading chunk %x: %w", sum, err)
+@@ -32072,8 +32082,25 @@
+ 		b = xmlAppendElem(b, "NextContinuationToken", encodeContinuationToken(page.lastConsumedKey))
+ 	}
+ 	h := &packHandles{fds: &srv.store.fds}
+-	for _, obj := range page.contents {
+-		createdAt, merr := srv.store.manifestCreatedAt(obj.entry, h)
++	var groupedTimes []time.Time
++	var groupedErrors []error
++	groupedTimes, groupedErrors = srv.store.listBatchManifestTimes(page, h)
++	var listScratch []byte
++	if groupedTimes == nil && srv.store.listManifestScratchUseful(page) {
++		listScratch = make([]byte, 4096)
++	}
++	for i, obj := range page.contents {
++		var createdAt time.Time
++		var merr error
++		if groupedTimes == nil {
++			if listScratch != nil {
++				createdAt, merr = srv.store.manifestCreatedAtScratch(obj.entry, h, listScratch)
++			} else {
++				createdAt, merr = srv.store.manifestCreatedAt(obj.entry, h)
++			}
++		} else {
++			createdAt, merr = groupedTimes[i], groupedErrors[i]
++		}
+ 		if merr != nil {
+ 			writeS3Error(w, "InternalError", merr.Error(), "/"+bucket)
+ 			return
+@@ -32090,6 +32117,120 @@
+ 	writeXMLBody(w, http.StatusOK, append(b, "</ListBucketResult>"...))
+ }
+ 
++// listBatchManifestTimes reorders only internal lookup work when
++// the configured descriptor cache is small and repeated churn is
++// likely. Errors and response fields are still read in key order.
++func (s *Store) listBatchManifestTimes(page listObjectsV2Page, h *packHandles) ([]time.Time, []error) {
++	slots := packFDLimit()
++	st := s.packSnap()
++	if slots < 4 || slots > 32 || len(st.packs) <= slots || len(page.contents) < 256 {
++		return nil, nil
++	}
++	window := min(len(page.contents), 2*slots)
++	crowded := func(at int) bool {
++		var first [65]int32
++		n := 0
++		for _, obj := range page.contents[at : at+window] {
++			pos, ok := st.lookup(obj.entry.manifestSHA256)
++			if !ok || slices.Contains(first[:n], pos.pack) {
++				continue
++			}
++			first[n] = pos.pack
++			n++
++			if n > slots {
++				return true
++			}
++		}
++		return false
++	}
++	// A scattered beginning alone does not establish repeated churn.
++	if !crowded((len(page.contents)-window)/2) || !crowded(0) {
++		return nil, nil
++	}
++	type key struct {
++		i    int
++		pack int32
++		off  uint64
++	}
++	order := make([]key, len(page.contents))
++	for i, obj := range page.contents {
++		loc, ok := st.lookup(obj.entry.manifestSHA256)
++		order[i] = key{i: i, pack: -1}
++		if ok {
++			order[i].pack = loc.pack
++			order[i].off = loc.off
++		}
++	}
++	slices.SortFunc(order, func(a, b key) int {
++		return cmp.Or(cmp.Compare(a.pack, b.pack), cmp.Compare(a.off, b.off), cmp.Compare(a.i, b.i))
++	})
++	times := make([]time.Time, len(order))
++	errs := make([]error, len(order))
++	defer h.close()
++	for _, k := range order {
++		obj := page.contents[k.i].entry
++		if m := s.mcache.peek(obj.manifestSHA256, obj.manifestUUID); m != nil {
++			times[k.i] = m.man.CreatedAt
++			continue
++		}
++		m, e := s.readVerifiedManifestAs(obj.manifestUUID, obj.manifestSHA256, h, false, false)
++		times[k.i], errs[k.i] = m.CreatedAt, e
++		if e != nil {
++			h.close()
++			continue
++		}
++		if len(h.held) > 1 {
++			d := h.held[len(h.held)-1]
++			for _, old := range h.held[:len(h.held)-1] {
++				h.fds.put(old)
++			}
++			h.held[0] = d
++			clear(h.held[1:])
++			h.held = h.held[:1]
++		}
++	}
++	return times, errs
++}
++
++func (s *Store) listManifestScratchUseful(page listObjectsV2Page) bool {
++	if len(page.contents) < 256 {
++		return false
++	}
++	st := s.packSnap()
++	if len(st.packs) == 0 {
++		return false
++	}
++	hits := 0
++	const sample = 8
++	for i := range sample {
++		obj := page.contents[i*len(page.contents)/sample].entry
++		loc, ok := st.lookup(obj.manifestSHA256)
++		if ok && loc.tier == tierHot && loc.codec == packCodecRaw && int64(loc.stored)+packRecHdr(st.packs[loc.pack].v2) <= 4096 {
++			hits++
++		}
++	}
++	return hits >= 6
++}
++func (s *Store) manifestCreatedAtScratch(obj *objectEntry, h *packHandles, scratch []byte) (time.Time, error) {
++	if sm := s.mcache.peek(obj.manifestSHA256, obj.manifestUUID); sm != nil {
++		return sm.man.CreatedAt, nil
++	}
++	st := s.packSnap()
++	loc, ok := st.lookup(obj.manifestSHA256)
++	if ok && loc.tier == tierHot && loc.codec == packCodecRaw && int64(loc.stored)+packRecHdr(st.packs[loc.pack].v2) <= int64(len(scratch)) && !s.chunkRetired(obj.manifestSHA256) {
++		data, e := st.readPackedRecordScratch(obj.manifestSHA256, loc, h, s.packTrace, false, scratch)
++		if e == nil && isBinaryManifest(data) {
++			man, _, e := decodeBinaryManifestCore(data, false, false)
++			if e == nil {
++				h.close()
++				return man.CreatedAt, nil
++			}
++		}
++		h.close()
++	}
++	return s.manifestCreatedAt(obj, h)
++}
++
+ // xmlAppendListKey appends a key-valued ListObjectsV2 element. Filtering and
+ // pagination ran on the logical key; encoding-type=url changes only its XML
+ // representation, to the SigV4 percent-encoding, which needs no XML escape.
+@@ -104075,7 +104216,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "8337c7e0fc87a1c0851bb2c3e7229a41499fa50329569539ca7302ea603f01b2"
++const rgProducerSource = "aa9fc370a7269e00cb1b258f75d3e608d7254df0b3db6cea2c55715eb3bbd952"
+ 
+ // END rgProducerSource
+ 
