@@ -84,3 +84,15 @@ features, IDEAS D73-M). All readers kept. No store is upgraded silently; no migr
 `ZEROS3_DF73_BUDGET=1 go test -run TestDF73Budget -v .`; fixtures `ZEROS3_DF69_STORE=d ZEROS3_DF69_N=40000 go test -run TestDF69Build .`,
 `zeros3 journal seal -store d`, `ZEROS3_DF73_CKPT=d go test -run TestDF73Checkpoint .`; benches `DF69(Replay|Open)$`,
 `DF73SealVerify`, `DF73Cursor` interleaved with an A/A arm (raw/ab.sh).
+
+## Integration (DF73 + DF74; recovered by the DF75 odd owner after the DF73 lease expired)
+- Merged DF73_READY d30d13511 and DF74_READY a365a933f; source map and `rgProducerSource` regenerated from the combined
+  source. Interaction taken: sealed journal blocks decode with the DF74 inflater (`inflateSealBlockInto`, exact length, CRC;
+  differential vs compress/flate in `zeros3_df7374_test.go`; IDEAS D73-S closed).
+- Review fix: new stores are fenced by `journalcompact2`, so the DF52/DF61 old-build tests that build legacy stores pin
+  `ZEROS3_JOURNAL_COMPACT=put` (as DF71 pinned `zmf2`); the 15 old-binary tests pass.
+- Combined vs 7f46a23d9, one host, interleaved, A/A arm (raw/integration/combined-summary.txt): 40k-op open 0.76–0.85×,
+  replay 0.90×; sealed store full open 0.72–0.82× (DF73 alone 0.98×: the DF74 inflater on sealed blocks); 16 KiB GET neutral.
+- Validation (raw/integration/validation.txt, authority-summary.txt): `validate.sh fast` 3 failures = the two old-build
+  tests above (fixed) + TestBulkReplicate_ThroughStandardReverseProxy (proxy EOF; 50/50 isolated passes); affected-subsystem
+  regression 569 pass / 78 skip / 0 fail; `validate.sh authority` PASS (2088 + 271 skip; native 109 + 11 skip; strict).

@@ -1,8 +1,7 @@
 # DF73 state
 
-- Owner token: 271618919fc0b5ed2b043f56ea1ca939
-- Role: odd owner — DF73 candidate + DF73/DF74 integration (research/df73-74-integration) + recovery coordinator
-- Baseline: research/next 7f46a23d99a45afe261c205eeb7067023cfeaf32 (DF71_COMPLETE DF72_COMPLETE DF71_DF72_INTEGRATED); matches DF74 recorded baseline
-- Lease: active until 2026-12-11T10:30Z (UTC) (pair/integration lease; held until the integrated close)
-- Checkpoint: DF73_READY candidate 2f4ddb07085272016a926c403089816061809f9c on baseline 7f46a23d99a45afe261c205eeb7067023cfeaf32 (supersedes 53b8539bf: review fix).
-- Remaining: wait for DF74_READY; integrate both on research/df73-74-integration (review, maps, producer identity, benchmarks, validate fast + affected regression + authority), publish research/next, close.
+- Status: DF73_COMPLETE DF74_COMPLETE DF73_DF74_INTEGRATED; published to research/next by this close commit.
+- Owner token: a3c2be1115850844270fd3590f23d7e6 (recovery by the DF75 odd owner; the original owner's lease, token 271618919fc0b5ed2b043f56ea1ca939, expired 12:00Z unrenewed)
+- Baseline: research/next 7f46a23d99a45afe261c205eeb7067023cfeaf32 (DF71_DF72_INTEGRATED); candidates DF73_READY d30d13511, DF74_READY a365a933f
+- Lease: released 2026-12-11 (UTC)
+- Integration: README "Integration"; receipts raw/integration/. Unfinished obligations: none.

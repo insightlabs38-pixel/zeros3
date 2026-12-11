@@ -1,0 +1,10 @@
+# Combined DF73+DF74 vs frozen pair baseline 7f46a23d9, one host (4 vCPU Firecracker, no PMU), interleaved 5 rounds, A/A = second copy of the base test binary
+## 40k-op DF69 fixture built by each arm (ab.sh; BT=10x); medians, ratio to base
+BenchmarkDF69Open/ckpt=false             base    60.21 ms  baseAA 1.034x  comb 0.854x
+BenchmarkDF69Open/ckpt=true              base    68.01 ms  baseAA 0.870x  comb 0.756x
+BenchmarkDF69Replay                      base    49.05 ms  baseAA 1.023x  comb 0.901x
+## same fixtures after zeros3 journal seal (full replay inflates sealed blocks: DF74 inflater via the integration change)
+BenchmarkDF69Open/ckpt=false             base    78.82 ms  baseAA 1.056x  comb 0.816x
+BenchmarkDF69Open/ckpt=true              base    86.97 ms  baseAA 0.937x  comb 0.718x
+## GET lane (laneg.sh): 1500 x 16 KiB text objects, repack -apply (DEFLATE, 67.6% saved), iobench get whole conc 4, 2 reps x 5 rounds
+base wall 0.1775 s cpu 0.295 s p50 0.406 ms p99 1.543 ms; baseAA 1.005/0.983/0.991/1.014; comb 1.000/0.966/1.004/0.988 (neutral end to end at 16 KiB records)
