@@ -1,0 +1,94 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -10316,7 +10316,7 @@
+ 		}
+ 		var err error
+ 		if st.packs[i].presetDict {
+-			d, err = packDictCopy(st.packs[i].path, sha)
++			d, err = presetPackDictCopy(st.packs[i].path, sha)
+ 		} else {
+ 			var locs [4]packLoc
+ 			for _, loc := range st.appendLocs(locs[:0], sha) {
+@@ -10429,7 +10429,59 @@
+ 
+ // packDictCopy resolves either verified copy of dictionary sha by reading
+ // the pack's own index, without exposing local contexts through CAS.
++// Bounded read scratch for cold preset misses. The existing complete
++// layout and exact duplicate validation still run. Returning a workspace
++// retains only decoded numeric rows and a reader with no prior file reference.
++const presetScanMaxRows = 4096
++type presetLayoutScratch struct {
++    rows []packEntry
++    digest packDigestSet
++    br *bufio.Reader
++    nextBuf int
++}
++var sparePresetScans = make(chan *presetLayoutScratch,2)
++func takePresetScan()*presetLayoutScratch{
++    select{case w:=<-sparePresetScans:return w;default:return new(presetLayoutScratch)}
++}
++func releasePresetScan(w *presetLayoutScratch){
++    if w.br!=nil{w.br.Reset(nil)}
++    select{case sparePresetScans<-w:default:}
++}
++func(w *presetLayoutScratch)read(f io.ReaderAt,size int64)([]packEntry,error){
++    if w.nextBuf>0&&(w.br==nil||w.br.Size()<w.nextBuf){w.br=bufio.NewReaderSize(nil,w.nextBuf)}
++    var es []packEntry
++    seen:=&w.digest
++    _,err:=scanPackLayout(f,size,w.br,func(n uint64){
++      if n>presetScanMaxRows {
++        es=make([]packEntry,0,n)
++        seen=new(packDigestSet)
++      }else{
++        if n>=128{w.nextBuf=max(w.nextBuf,scanBufSize(int64(n)*packIndexEntrySize,256<<10))}
++        es=slices.Grow(w.rows[:0],int(n))[:0]
++      }
++      seen.reset(n)
++    },func(_ uint64,e *packEntry)error{
++      seen.add(&e.sha)
++      es=append(es,*e)
++      return nil
++    })
++    if err==nil {err=seen.check(len(es),func(i int)*[32]byte{return &es[i].sha})}
++    if cap(es)<=presetScanMaxRows{w.rows=es}
++    if err!=nil{return nil,err}
++    return es,nil
++}
++
+ func packDictCopy(path string, sha [32]byte) (packDictValue, error) {
++	return packDictCopyLayout(path, sha, nil)
++}
++
++func presetPackDictCopy(path string, sha [32]byte) (packDictValue, error) {
++	w := takePresetScan()
++	defer releasePresetScan(w)
++	return packDictCopyLayout(path, sha, w)
++}
++
++func packDictCopyLayout(path string, sha [32]byte, scratch *presetLayoutScratch) (packDictValue, error) {
+ 	f, err := openPack(path)
+ 	if err != nil {
+ 		return packDictValue{}, err
+@@ -10443,7 +10495,12 @@
+ 	if f.body != nil {
+ 		size = f.body.side.Size
+ 	}
+-	entries, _, err := readPackLayout(f, size)
++	var entries []packEntry
++	if scratch == nil {
++		entries, _, err = readPackLayout(f, size)
++	} else {
++		entries, err = scratch.read(f, size)
++	}
+ 	if err != nil {
+ 		return packDictValue{}, err
+ 	}
+@@ -104075,7 +104132,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "8337c7e0fc87a1c0851bb2c3e7229a41499fa50329569539ca7302ea603f01b2"
++const rgProducerSource = "3aa347f33848b2c96f3e47ec37b9b7c45b312f18246616ca56aaca490c9451fd"
+ 
+ // END rgProducerSource
+ 

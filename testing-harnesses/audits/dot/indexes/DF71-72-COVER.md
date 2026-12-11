@@ -12,3 +12,5 @@ Base: engine blob `6eacd949501922ae8a80a1a84cfdabaf6434440a`. Each patch is stan
 
 - [MA1455 cold probe memo](../MA1455/RESULT.md): qualified exact reuse and allocation reduction, without rereading less or changing decisions.
 - [MA1456 exact preset rescue](../MA1456/RESULT.md): reproducible bounded offline tradeoff, not a default or a staging change.
+
+- [MA1472 bounded cold preset index scratch](../MA1472/RESULT.md): qualified standalone. Exact file/index validation remains; two scratch slots reduce temporary heap. The concurrent-flight and cache-admission variants remain experimental.
