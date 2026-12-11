@@ -1,0 +1,34 @@
+=== RUN   TestMA1157LegacyJSONReopen
+=== RUN   TestMA1157LegacyJSONReopen/600
+    ma1157_test.go:64: records_setup=600 round=0 variant=false elapsed=1827571 alloc=1378824 malloc=6435
+    ma1157_test.go:64: records_setup=600 round=0 variant=true elapsed=1706058 alloc=1387936 malloc=6099
+    ma1157_test.go:64: records_setup=600 round=1 variant=true elapsed=1492486 alloc=1387936 malloc=6099
+    ma1157_test.go:64: records_setup=600 round=1 variant=false elapsed=1512126 alloc=1379024 malloc=6438
+    ma1157_test.go:64: records_setup=600 round=2 variant=false elapsed=1394139 alloc=1379024 malloc=6438
+    ma1157_test.go:64: records_setup=600 round=2 variant=true elapsed=1457795 alloc=1387736 malloc=6096
+    ma1157_test.go:64: records_setup=600 round=3 variant=true elapsed=2153842 alloc=1387936 malloc=6099
+    ma1157_test.go:64: records_setup=600 round=3 variant=false elapsed=1437193 alloc=1379024 malloc=6438
+    ma1157_test.go:64: records_setup=600 round=4 variant=false elapsed=1581481 alloc=1378824 malloc=6435
+    ma1157_test.go:64: records_setup=600 round=4 variant=true elapsed=1390643 alloc=1387936 malloc=6099
+    ma1157_test.go:64: records_setup=600 round=5 variant=true elapsed=1505836 alloc=1387736 malloc=6096
+    ma1157_test.go:64: records_setup=600 round=5 variant=false elapsed=1391424 alloc=1379024 malloc=6438
+=== RUN   TestMA1157LegacyJSONReopen/1800
+    ma1157_test.go:64: records_setup=1800 round=0 variant=false elapsed=15562305 alloc=4464240 malloc=19269
+    ma1157_test.go:64: records_setup=1800 round=0 variant=true elapsed=7123452 alloc=4206064 malloc=18147
+    ma1157_test.go:64: records_setup=1800 round=1 variant=true elapsed=5008278 alloc=4205864 malloc=18144
+    ma1157_test.go:64: records_setup=1800 round=1 variant=false elapsed=10493705 alloc=4464240 malloc=19269
+    ma1157_test.go:64: records_setup=1800 round=2 variant=false elapsed=4833005 alloc=4464240 malloc=19269
+    ma1157_test.go:64: records_setup=1800 round=2 variant=true elapsed=5003211 alloc=4205864 malloc=18144
+    ma1157_test.go:64: records_setup=1800 round=3 variant=true elapsed=4899645 alloc=4205864 malloc=18144
+    ma1157_test.go:64: records_setup=1800 round=3 variant=false elapsed=5296293 alloc=4464240 malloc=19269
+    ma1157_test.go:64: records_setup=1800 round=4 variant=false elapsed=4716269 alloc=4464040 malloc=19266
+    ma1157_test.go:64: records_setup=1800 round=4 variant=true elapsed=5584776 alloc=4206064 malloc=18147
+    ma1157_test.go:64: records_setup=1800 round=5 variant=true elapsed=4697861 alloc=4205864 malloc=18144
+    ma1157_test.go:64: records_setup=1800 round=5 variant=false elapsed=6331461 alloc=4464240 malloc=19269
+--- PASS: TestMA1157LegacyJSONReopen (2.56s)
+    --- PASS: TestMA1157LegacyJSONReopen/600 (0.53s)
+    --- PASS: TestMA1157LegacyJSONReopen/1800 (2.03s)
+=== RUN   TestDF69JSONDecodeEquivalence
+--- PASS: TestDF69JSONDecodeEquivalence (0.04s)
+PASS
+ok  	zeros3	2.609s
