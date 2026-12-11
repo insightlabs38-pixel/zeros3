@@ -1,0 +1,7 @@
+# checkpointed read-only open, 40k-PUT store (units writer), 20k-frame suffix, 30 opens, pprof cum % of samples
+base:  openStoreLocked 70.6, scanJournalRange 48.5, applyRecord 46.2, nsTable.get 22.4, objApplyCK 21.8, objFindCK 18.5,
+       histPrepareCK 13.8, readPage 3.8, nsValidatePage 1.8, decodeObject 1.8
+cand:  openStoreLocked 66.8, scanJournalRange 45.0, applyRecord 39.4, objApplyCK 15.6, nsTable.get 15.0 (find 11.5:
+       startFor 5.9, row 3.8), histPrepareCK 11.2, readPage 1.2
+# 2k-suffix open (base, under load): locator/pack inventory ~26%, loadSegmentsReadOnly ~27% (txnSharedView/txnUnitsOf
+# ~13%: a shared open reads every unsealed segment's units), journal scan+apply 13%, adoption check ~10%.

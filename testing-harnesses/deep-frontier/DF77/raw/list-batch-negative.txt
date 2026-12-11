@@ -1,0 +1,10 @@
+# DF77 screen: batched/coalesced manifest reads for LIST creation time (rejected)
+# BenchmarkDF68/handler, base = per-row manifestCreatedAt, interleaved rounds; columns ns/op B/op allocs/op
+gap 4KiB / span 1MiB:
+ base 1000: 2438375 2321407 2405084 ns/op 689680 B/op 4024 allocs | batch 1000: 2201694 2320653 2838617 ns/op 1057229 B/op 2038 allocs
+ base 100:  219423 233521 285154 ns/op 73872 B/op 425 allocs   | batch 100:  527905 543950 703456 ns/op 447236 B/op 235 allocs
+gap 256 B / span 64 KiB:
+ base 1000: 2570157 2447600 | batch 3030009 3235442 ns/op 816220 B/op 4037 allocs (almost no run formed)
+ base 100:  225975 230835   | batch 273416 323859
+Reason: in segments a manifest record follows its object's chunk records, so key-order neighbours are not byte
+neighbours; runs read payload bytes or do not form. Per-row pread (~27% of the 1000-key handler) stays.

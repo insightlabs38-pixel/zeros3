@@ -393,6 +393,19 @@ func TestNamespaceGenerationOpensLazily(t *testing.T) {
 	if g.reads.Load() != 0 || s.ns.objMut.n != 0 {
 		t.Fatalf("open read %d pages and replayed %d rows", g.reads.Load(), s.ns.objMut.n)
 	}
+	// DF77: adoption's check seeds the page cache with the pages it validated,
+	// so a first lookup reads nothing more.
+	if _, err := s.lookupObject("b", "dir07/key0007"); err != nil || g.reads.Load() != 0 {
+		t.Fatalf("a lookup after a seeded open read %d pages: %v", g.reads.Load(), err)
+	}
+	// Without those pages, a lookup reads exactly one page on demand.
+	for i := range g.cache.shards {
+		sh := &g.cache.shards[i]
+		sh.mu.Lock()
+		sh.m, sh.bytes = nil, 0
+		sh.lru.Init()
+		sh.mu.Unlock()
+	}
 	if _, err := s.lookupObject("b", "dir07/key0007"); err != nil {
 		t.Fatal(err)
 	}

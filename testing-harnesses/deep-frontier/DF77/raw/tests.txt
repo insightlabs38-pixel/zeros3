@@ -1,0 +1,5 @@
+# DF77 candidate tests (go1.27.0, 4 vCPU), baseline df6dafb73
+focused: go test -run '^(TestDF77|TestB3|TestNamespace|TestOrdinaryOpen|TestDF69|TestDF68|TestDF57|TestCheckpoint|TestFB01|TestFB10|TestVersions_|TestRestore_|TestPrune_|TestJournal_|TestCrash_JournalReplay|TestListObjectsV2|TestDF40|TestDF49|TestP3_JournalReplay)' -> ok 57.9s
+race: TestDF77|TestNamespaceGenerationOpensLazily|TestNamespaceGenerationDamage|TestOrdinaryOpenUsesNamespaceCheckpoint|TestDF69ReplayMatchesLiveNamespace -> ok
+fuzz: FuzzDF77PageFind 60s, 129826 execs, PASS
+mutants: objExistsCK lying on one key length -> TestDF77SuffixMatchesReplay fails (bucket count); find prefix update m += l/2 -> TestDF77PageFind fails
