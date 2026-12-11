@@ -1,0 +1,46 @@
+=== RUN   TestMA1190VerifyWorkspace
+=== RUN   TestMA1190VerifyWorkspace/32
+    ma1190_test.go:114: input=32 packs=32 pair=0 variant=0 cpu=675942000 alloc=46047544 moved=25218742 signed=3
+    ma1190_test.go:114: input=32 packs=32 pair=0 variant=1 cpu=123550000 alloc=37879272 moved=25218742 signed=3
+    ma1190_test.go:114: input=32 packs=32 pair=0 variant=2 cpu=63448000 alloc=13995976 moved=25218742 signed=3
+    ma1190_test.go:114: input=32 packs=32 pair=1 variant=1 cpu=77909000 alloc=37882136 moved=25218742 signed=3
+    ma1190_test.go:114: input=32 packs=32 pair=1 variant=2 cpu=60100000 alloc=13774264 moved=25218742 signed=3
+    ma1190_test.go:114: input=32 packs=32 pair=1 variant=0 cpu=80234000 alloc=46057280 moved=25218742 signed=3
+    ma1190_test.go:114: input=32 packs=32 pair=2 variant=2 cpu=63803000 alloc=14017496 moved=25218742 signed=3
+    ma1190_test.go:114: input=32 packs=32 pair=2 variant=0 cpu=73171000 alloc=46071216 moved=25218742 signed=3
+    ma1190_test.go:114: input=32 packs=32 pair=2 variant=1 cpu=70557000 alloc=37858560 moved=25218742 signed=3
+    ma1190_test.go:114: input=32 packs=32 pair=3 variant=0 cpu=106135000 alloc=46035344 moved=25218742 signed=3
+    ma1190_test.go:114: input=32 packs=32 pair=3 variant=2 cpu=340668000 alloc=13995888 moved=25218742 signed=3
+    ma1190_test.go:114: input=32 packs=32 pair=3 variant=1 cpu=89776000 alloc=37901472 moved=25218742 signed=3
+=== RUN   TestMA1190VerifyWorkspace/256
+    ma1190_test.go:114: input=256 packs=256 pair=0 variant=0 cpu=796244000 alloc=172974608 moved=25324846 signed=3
+    ma1190_test.go:114: input=256 packs=256 pair=0 variant=1 cpu=184762000 alloc=105733272 moved=25324846 signed=3
+    ma1190_test.go:114: input=256 packs=256 pair=0 variant=2 cpu=168577000 alloc=78895040 moved=25324846 signed=3
+    ma1190_test.go:114: input=256 packs=256 pair=1 variant=1 cpu=680497000 alloc=105836240 moved=25324846 signed=3
+    ma1190_test.go:114: input=256 packs=256 pair=1 variant=2 cpu=592404000 alloc=78858504 moved=25324846 signed=3
+    ma1190_test.go:114: input=256 packs=256 pair=1 variant=0 cpu=285944000 alloc=173097952 moved=25324846 signed=3
+    ma1190_test.go:114: input=256 packs=256 pair=2 variant=2 cpu=176688000 alloc=78867912 moved=25324846 signed=3
+    ma1190_test.go:114: input=256 packs=256 pair=2 variant=0 cpu=667324000 alloc=173028392 moved=25324846 signed=3
+    ma1190_test.go:114: input=256 packs=256 pair=2 variant=1 cpu=206733000 alloc=105893032 moved=25324846 signed=3
+    ma1190_test.go:114: input=256 packs=256 pair=3 variant=0 cpu=244209000 alloc=172772528 moved=25324846 signed=3
+    ma1190_test.go:114: input=256 packs=256 pair=3 variant=2 cpu=539984000 alloc=78839960 moved=25324846 signed=3
+    ma1190_test.go:114: input=256 packs=256 pair=3 variant=1 cpu=206760000 alloc=105897440 moved=25324846 signed=3
+=== RUN   TestMA1190VerifyWorkspace/16
+    ma1190_test.go:114: input=16 packs=16 pair=0 variant=0 cpu=23467000 alloc=16506304 moved=642321 signed=3
+    ma1190_test.go:114: input=16 packs=16 pair=0 variant=1 cpu=20455000 alloc=8368960 moved=642321 signed=3
+    ma1190_test.go:114: input=16 packs=16 pair=0 variant=2 cpu=22431000 alloc=8099648 moved=642321 signed=3
+    ma1190_test.go:114: input=16 packs=16 pair=1 variant=1 cpu=21103000 alloc=8480688 moved=642321 signed=3
+    ma1190_test.go:114: input=16 packs=16 pair=1 variant=2 cpu=109668000 alloc=7954904 moved=642321 signed=3
+    ma1190_test.go:114: input=16 packs=16 pair=1 variant=0 cpu=39755000 alloc=16426984 moved=642321 signed=3
+    ma1190_test.go:114: input=16 packs=16 pair=2 variant=2 cpu=29853000 alloc=8004280 moved=642321 signed=3
+    ma1190_test.go:114: input=16 packs=16 pair=2 variant=0 cpu=36903000 alloc=16432424 moved=642321 signed=3
+    ma1190_test.go:114: input=16 packs=16 pair=2 variant=1 cpu=22618000 alloc=8388856 moved=642321 signed=3
+    ma1190_test.go:114: input=16 packs=16 pair=3 variant=0 cpu=37533000 alloc=16157512 moved=642321 signed=3
+    ma1190_test.go:114: input=16 packs=16 pair=3 variant=2 cpu=22380000 alloc=7854560 moved=642321 signed=3
+    ma1190_test.go:114: input=16 packs=16 pair=3 variant=1 cpu=24271000 alloc=8394232 moved=642321 signed=3
+--- PASS: TestMA1190VerifyWorkspace (17.97s)
+    --- PASS: TestMA1190VerifyWorkspace/32 (3.47s)
+    --- PASS: TestMA1190VerifyWorkspace/256 (12.74s)
+    --- PASS: TestMA1190VerifyWorkspace/16 (1.75s)
+PASS
+ok  	zeros3	17.974s
