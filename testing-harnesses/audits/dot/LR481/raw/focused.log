@@ -1,0 +1,62 @@
+=== RUN   TestLR481RankedGET
+    lr481_point_get_test.go:108: LR481-place mode=0 single=800 same_pack=798 same_file_4k_page=534 median_file_offset_distance=1411
+    lr481_point_get_test.go:108: LR481-place mode=1 single=800 same_pack=798 same_file_4k_page=0 median_file_offset_distance=325113
+    lr481_point_get_test.go:151: LR481-get sequential=false ranged=false mode=0 pair=0 mean=182620 p95=319127 alloc=39739
+    lr481_point_get_test.go:151: LR481-get sequential=false ranged=false mode=1 pair=0 mean=170759 p95=277488 alloc=21580
+    lr481_point_get_test.go:151: LR481-get sequential=false ranged=false mode=1 pair=1 mean=157753 p95=242361 alloc=21004
+    lr481_point_get_test.go:151: LR481-get sequential=false ranged=false mode=0 pair=1 mean=160224 p95=271690 alloc=21006
+    lr481_point_get_test.go:151: LR481-get sequential=false ranged=false mode=0 pair=2 mean=186058 p95=320359 alloc=21087
+    lr481_point_get_test.go:151: LR481-get sequential=false ranged=false mode=1 pair=2 mean=141399 p95=202866 alloc=21014
+    lr481_point_get_test.go:151: LR481-get sequential=false ranged=false mode=1 pair=3 mean=155532 p95=226281 alloc=21174
+    lr481_point_get_test.go:151: LR481-get sequential=false ranged=false mode=0 pair=3 mean=177968 p95=288435 alloc=21200
+    lr481_point_get_test.go:151: LR481-get sequential=false ranged=false mode=0 pair=4 mean=156280 p95=229146 alloc=20987
+    lr481_point_get_test.go:151: LR481-get sequential=false ranged=false mode=1 pair=4 mean=162648 p95=284644 alloc=20977
+    lr481_point_get_test.go:151: LR481-get sequential=false ranged=false mode=1 pair=5 mean=144579 p95=250082 alloc=21016
+    lr481_point_get_test.go:151: LR481-get sequential=false ranged=false mode=0 pair=5 mean=130840 p95=272336 alloc=21055
+    lr481_point_get_test.go:151: LR481-get sequential=false ranged=false mode=0 pair=6 mean=162539 p95=248520 alloc=21105
+    lr481_point_get_test.go:151: LR481-get sequential=false ranged=false mode=1 pair=6 mean=132156 p95=196876 alloc=21105
+    lr481_point_get_test.go:151: LR481-get sequential=false ranged=true mode=0 pair=0 mean=134334 p95=218219 alloc=16431
+    lr481_point_get_test.go:151: LR481-get sequential=false ranged=true mode=1 pair=0 mean=134499 p95=247013 alloc=16423
+    lr481_point_get_test.go:151: LR481-get sequential=false ranged=true mode=1 pair=1 mean=129760 p95=322721 alloc=16452
+    lr481_point_get_test.go:151: LR481-get sequential=false ranged=true mode=0 pair=1 mean=143873 p95=197118 alloc=16412
+    lr481_point_get_test.go:151: LR481-get sequential=false ranged=true mode=0 pair=2 mean=144426 p95=296378 alloc=16438
+    lr481_point_get_test.go:151: LR481-get sequential=false ranged=true mode=1 pair=2 mean=142168 p95=247043 alloc=16436
+    lr481_point_get_test.go:151: LR481-get sequential=false ranged=true mode=1 pair=3 mean=164762 p95=226762 alloc=16431
+    lr481_point_get_test.go:151: LR481-get sequential=false ranged=true mode=0 pair=3 mean=156390 p95=265311 alloc=16437
+    lr481_point_get_test.go:151: LR481-get sequential=false ranged=true mode=0 pair=4 mean=140161 p95=300854 alloc=16417
+    lr481_point_get_test.go:151: LR481-get sequential=false ranged=true mode=1 pair=4 mean=140712 p95=242121 alloc=16383
+    lr481_point_get_test.go:151: LR481-get sequential=false ranged=true mode=1 pair=5 mean=109866 p95=205981 alloc=16423
+    lr481_point_get_test.go:151: LR481-get sequential=false ranged=true mode=0 pair=5 mean=114314 p95=245271 alloc=16433
+    lr481_point_get_test.go:151: LR481-get sequential=false ranged=true mode=0 pair=6 mean=134206 p95=206638 alloc=16383
+    lr481_point_get_test.go:151: LR481-get sequential=false ranged=true mode=1 pair=6 mean=151906 p95=197904 alloc=16383
+    lr481_point_get_test.go:151: LR481-get sequential=true ranged=false mode=0 pair=0 mean=155310 p95=217584 alloc=21161
+    lr481_point_get_test.go:151: LR481-get sequential=true ranged=false mode=1 pair=0 mean=130429 p95=207569 alloc=21121
+    lr481_point_get_test.go:151: LR481-get sequential=true ranged=false mode=1 pair=1 mean=180621 p95=324625 alloc=21015
+    lr481_point_get_test.go:151: LR481-get sequential=true ranged=false mode=0 pair=1 mean=154194 p95=210273 alloc=21043
+    lr481_point_get_test.go:151: LR481-get sequential=true ranged=false mode=0 pair=2 mean=143897 p95=200142 alloc=20993
+    lr481_point_get_test.go:151: LR481-get sequential=true ranged=false mode=1 pair=2 mean=133547 p95=289832 alloc=21010
+    lr481_point_get_test.go:151: LR481-get sequential=true ranged=false mode=1 pair=3 mean=131251 p95=271074 alloc=21103
+    lr481_point_get_test.go:151: LR481-get sequential=true ranged=false mode=0 pair=3 mean=148351 p95=231981 alloc=21104
+    lr481_point_get_test.go:151: LR481-get sequential=true ranged=false mode=0 pair=4 mean=151262 p95=202009 alloc=20989
+    lr481_point_get_test.go:151: LR481-get sequential=true ranged=false mode=1 pair=4 mean=146245 p95=194223 alloc=20989
+    lr481_point_get_test.go:151: LR481-get sequential=true ranged=false mode=1 pair=5 mean=160394 p95=309136 alloc=21010
+    lr481_point_get_test.go:151: LR481-get sequential=true ranged=false mode=0 pair=5 mean=157840 p95=217514 alloc=20976
+    lr481_point_get_test.go:151: LR481-get sequential=true ranged=false mode=0 pair=6 mean=137453 p95=219937 alloc=21090
+    lr481_point_get_test.go:151: LR481-get sequential=true ranged=false mode=1 pair=6 mean=104798 p95=151469 alloc=21097
+    lr481_point_get_test.go:151: LR481-get sequential=true ranged=true mode=0 pair=0 mean=148752 p95=215054 alloc=16391
+    lr481_point_get_test.go:151: LR481-get sequential=true ranged=true mode=1 pair=0 mean=147107 p95=213177 alloc=16391
+    lr481_point_get_test.go:151: LR481-get sequential=true ranged=true mode=1 pair=1 mean=146591 p95=222976 alloc=16438
+    lr481_point_get_test.go:151: LR481-get sequential=true ranged=true mode=0 pair=1 mean=166737 p95=226362 alloc=16410
+    lr481_point_get_test.go:151: LR481-get sequential=true ranged=true mode=0 pair=2 mean=143125 p95=215846 alloc=16384
+    lr481_point_get_test.go:151: LR481-get sequential=true ranged=true mode=1 pair=2 mean=131025 p95=199531 alloc=16384
+    lr481_point_get_test.go:151: LR481-get sequential=true ranged=true mode=1 pair=3 mean=148859 p95=210063 alloc=16383
+    lr481_point_get_test.go:151: LR481-get sequential=true ranged=true mode=0 pair=3 mean=156399 p95=212367 alloc=16383
+    lr481_point_get_test.go:151: LR481-get sequential=true ranged=true mode=0 pair=4 mean=145606 p95=237108 alloc=16432
+    lr481_point_get_test.go:151: LR481-get sequential=true ranged=true mode=1 pair=4 mean=171767 p95=352698 alloc=16404
+    lr481_point_get_test.go:151: LR481-get sequential=true ranged=true mode=1 pair=5 mean=217698 p95=327850 alloc=16384
+    lr481_point_get_test.go:151: LR481-get sequential=true ranged=true mode=0 pair=5 mean=125003 p95=236591 alloc=16383
+    lr481_point_get_test.go:151: LR481-get sequential=true ranged=true mode=0 pair=6 mean=114288 p95=188364 alloc=16371
+    lr481_point_get_test.go:151: LR481-get sequential=true ranged=true mode=1 pair=6 mean=111831 p95=186651 alloc=16371
+--- PASS: TestLR481RankedGET (1.98s)
+PASS
+ok  	zeros3	1.993s
