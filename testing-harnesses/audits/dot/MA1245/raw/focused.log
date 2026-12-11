@@ -1,0 +1,30 @@
+=== RUN   TestMA1245StoredMetadataHoldout
+=== RUN   TestMA1245StoredMetadataHoldout/false
+    ma1245_test.go:76: dense=false physical_runs=3 records=1648 manifests=32 chunks=1616 kept=17
+    ma1245_test.go:108: dense=false pair=0 mode=1 cpu=22603000 alloc=15575880 planned=16 kept=17
+    ma1245_test.go:108: dense=false pair=0 mode=2 cpu=16026000 alloc=9243784 planned=16 kept=17
+    ma1245_test.go:108: dense=false pair=1 mode=2 cpu=13233000 alloc=9237952 planned=16 kept=17
+    ma1245_test.go:108: dense=false pair=1 mode=1 cpu=19317000 alloc=15558568 planned=16 kept=17
+    ma1245_test.go:108: dense=false pair=2 mode=1 cpu=22991000 alloc=15576776 planned=16 kept=17
+    ma1245_test.go:108: dense=false pair=2 mode=2 cpu=17936000 alloc=9246320 planned=16 kept=17
+    ma1245_test.go:108: dense=false pair=3 mode=2 cpu=14779000 alloc=9244712 planned=16 kept=17
+    ma1245_test.go:108: dense=false pair=3 mode=1 cpu=19063000 alloc=15559200 planned=16 kept=17
+    ma1245_test.go:108: dense=false pair=4 mode=1 cpu=21077000 alloc=15577128 planned=16 kept=17
+    ma1245_test.go:108: dense=false pair=4 mode=2 cpu=16589000 alloc=9244688 planned=16 kept=17
+=== RUN   TestMA1245StoredMetadataHoldout/true
+    ma1245_test.go:76: dense=true physical_runs=2 records=1357 manifests=642 chunks=716 kept=27
+    ma1245_test.go:108: dense=true pair=0 mode=1 cpu=664117000 alloc=21071144 planned=2 kept=27
+    ma1245_test.go:108: dense=true pair=0 mode=2 cpu=65455000 alloc=17466608 planned=2 kept=27
+    ma1245_test.go:108: dense=true pair=1 mode=2 cpu=53868000 alloc=17458856 planned=2 kept=27
+    ma1245_test.go:108: dense=true pair=1 mode=1 cpu=44875000 alloc=21048992 planned=2 kept=27
+    ma1245_test.go:108: dense=true pair=2 mode=1 cpu=45155000 alloc=21062920 planned=2 kept=27
+    ma1245_test.go:108: dense=true pair=2 mode=2 cpu=52828000 alloc=17449920 planned=2 kept=27
+    ma1245_test.go:108: dense=true pair=3 mode=2 cpu=35869000 alloc=17452064 planned=2 kept=27
+    ma1245_test.go:108: dense=true pair=3 mode=1 cpu=50346000 alloc=21054736 planned=2 kept=27
+    ma1245_test.go:108: dense=true pair=4 mode=1 cpu=37615000 alloc=21056112 planned=2 kept=27
+    ma1245_test.go:108: dense=true pair=4 mode=2 cpu=37639000 alloc=17460816 planned=2 kept=27
+--- PASS: TestMA1245StoredMetadataHoldout (3.63s)
+    --- PASS: TestMA1245StoredMetadataHoldout/false (2.66s)
+    --- PASS: TestMA1245StoredMetadataHoldout/true (0.97s)
+PASS
+ok  	zeros3	3.638s
