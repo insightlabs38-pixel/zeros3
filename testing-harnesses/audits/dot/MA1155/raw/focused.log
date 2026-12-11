@@ -1,0 +1,22 @@
+=== RUN   TestMA1155LegacyPutReplayProjection
+    ma1155_test.go:87: round=0 variant=0 rows=16384 ns=37456099 alloc=11938336 malloc=129146 checksum=4270368
+    ma1155_test.go:87: round=0 variant=1 rows=16384 ns=35857586 alloc=12411888 malloc=132830 checksum=8540736
+    ma1155_test.go:87: round=0 variant=2 rows=16384 ns=34742892 alloc=10994768 malloc=129218 checksum=12811104
+    ma1155_test.go:87: round=0 variant=3 rows=16384 ns=33977530 alloc=9569120 malloc=118056 checksum=17081472
+    ma1155_test.go:87: round=1 variant=1 rows=16384 ns=35788377 alloc=12437824 malloc=133039 checksum=21351840
+    ma1155_test.go:87: round=1 variant=2 rows=16384 ns=36006551 alloc=10992488 malloc=129178 checksum=25622208
+    ma1155_test.go:87: round=1 variant=3 rows=16384 ns=34172409 alloc=9570128 malloc=118056 checksum=29892576
+    ma1155_test.go:87: round=1 variant=0 rows=16384 ns=35776785 alloc=11936768 malloc=129121 checksum=34162944
+    ma1155_test.go:87: round=2 variant=2 rows=16384 ns=36445592 alloc=10991840 malloc=129171 checksum=38433312
+    ma1155_test.go:87: round=2 variant=3 rows=16384 ns=33687123 alloc=9548600 malloc=117931 checksum=42703680
+    ma1155_test.go:87: round=2 variant=0 rows=16384 ns=35047641 alloc=11952528 malloc=129229 checksum=46974048
+    ma1155_test.go:87: round=2 variant=1 rows=16384 ns=35208589 alloc=12422328 malloc=132931 checksum=51244416
+    ma1155_test.go:87: round=3 variant=3 rows=16384 ns=31750081 alloc=9548712 malloc=117932 checksum=55514784
+    ma1155_test.go:87: round=3 variant=0 rows=16384 ns=35076260 alloc=11936528 malloc=129118 checksum=59785152
+    ma1155_test.go:87: round=3 variant=1 rows=16384 ns=34846915 alloc=12435672 malloc=132998 checksum=64055520
+    ma1155_test.go:87: round=3 variant=2 rows=16384 ns=33341748 alloc=10994512 malloc=129214 checksum=68325888
+--- PASS: TestMA1155LegacyPutReplayProjection (0.58s)
+=== RUN   TestDF69JSONDecodeEquivalence
+--- PASS: TestDF69JSONDecodeEquivalence (0.04s)
+PASS
+ok  	zeros3	0.634s

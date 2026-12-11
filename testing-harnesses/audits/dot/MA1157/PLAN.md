@@ -1,0 +1,3 @@
+# MA1157: exercise the combined JSON projection during a real reopen
+
+Ordinary DF69/70 diagnostic, two modes within the same binary. Change only the existing **legacy** PUT-v2 replay call; returned namespace key and predecessor are carried separately while compact binary and other records remain incumbent. Two native journals with compact writes off, 600 mixed records on ordinary keys and 1,800 true overwrite/delete operations using long keys. For each six counterbalanced rounds of reopen with checkpoints disabled, compare exact live-object and retained-history dumps, taking process memory snapshots on both sides of the open. Keep valid error/fallback behavior. No artifact to deploy unless a measurable end-to-end result warrants independently qualifying it.
