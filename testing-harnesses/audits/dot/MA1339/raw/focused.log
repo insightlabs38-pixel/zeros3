@@ -1,0 +1,12 @@
+=== RUN   TestMA1339DuplicateSourceProbe
+    ma1339_rank_linux_test.go:59: MA1339 primary=270336 physical_live=270336 limit=4096 read=0 estimate=0.000000 scans=2
+    ma1339_rank_linux_test.go:59: MA1339 primary=270336 physical_live=270336 limit=24576 read=24576 estimate=0.632731 scans=2
+    ma1339_rank_linux_test.go:59: MA1339 primary=270336 physical_live=270336 limit=131072 read=122880 estimate=0.634415 scans=2
+    ma1339_rank_linux_test.go:59: MA1339 primary=270336 physical_live=270336 limit=4194304 read=122880 estimate=0.634415 scans=2
+    ma1339_rank_linux_test.go:59: MA1339 primary=8192 physical_live=270336 limit=4096 read=0 estimate=0.000000 scans=2
+    ma1339_rank_linux_test.go:59: MA1339 primary=8192 physical_live=270336 limit=24576 read=24576 estimate=0.635050 scans=2
+    ma1339_rank_linux_test.go:59: MA1339 primary=8192 physical_live=270336 limit=131072 read=131072 estimate=0.635193 scans=2
+    ma1339_rank_linux_test.go:59: MA1339 primary=8192 physical_live=270336 limit=4194304 read=131072 estimate=0.635193 scans=2
+--- PASS: TestMA1339DuplicateSourceProbe (0.03s)
+PASS
+ok  	zeros3	0.036s
