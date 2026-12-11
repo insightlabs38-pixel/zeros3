@@ -1,0 +1,5 @@
+# MA1250: inline singleton cohort ownership is worth a real-plan holdout
+
+Exact cohort hashes and order for all 120 timed arms. The isolated collector uses authentic curl archive member names in synthetic placements, including repeated events, empty packs, 1–3 roots, mixed fan-in and around/above the 64-root sharing threshold. Neither candidate changes the hash function or shared-cohort convention.
+
+At 8,192 packs, one inline owner cut all-singleton allocated bytes to 0.701× and CPU to a paired median 0.727×; both improved in all five pairs. Mixed fan-in allocated 1.037× and shared-heavy 1.010×; CPU was mixed there. Three inline owners helped the 1–3-root lane (0.907× allocations, 0.840× paired CPU) but had less singleton allocation benefit (0.932×) and a clearer mixed-fan-in cost (1.083× allocations). The first real store trial should price one inline owner only, measure actual cohort cardinalities, and compare ordered bundle membership as well as aggregate reports. No engine change or end-to-end speed claim.
