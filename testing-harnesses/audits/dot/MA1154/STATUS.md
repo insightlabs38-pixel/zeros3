@@ -1,0 +1,5 @@
+# MA1154: prefetched piece layout held at signed replay gate
+
+The new DF69/70 ordinary diagnostic completed all 1,024 exact signed responses on migrated authority history with no authority fallback. Lazy worker-channel initialization removed 32 channel creations per warm cohort (all variants launched zero warm workers). That was only ~0.1% of measured process allocation. The one-map layout alone was 0.998× warm allocation and 1.000× in cold; noisy CPU did not justify a structural change. The combined cold CPU median was 0.918× across four pairs with unchanged allocations, not yet a stable reason to adopt both.
+
+After resetting diagnostic mode to stock, the separate existing DF70 accounting test detected three store-cache misses with prefetch vs two without, despite equal bytes, logical piece read work and shared hits. As in MA1153, native race was not reached. MA1156 compares the unmodified control on pristine and trial sources before attributing the discrepancy. No production patch, no redefinition of measured hits or misses.

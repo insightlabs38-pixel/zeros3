@@ -1,0 +1,40 @@
+=== RUN   TestMA1154AuthoritySignedPrefetch
+    ma1154_test.go:79: cold=false round=0 variant=0 signed=32 cpu=74218000 alloc=76981728 channels=32 workers=0 hits=411 misses=2
+    ma1154_test.go:79: cold=false round=0 variant=1 signed=32 cpu=61486000 alloc=76908144 channels=0 workers=0 hits=411 misses=2
+    ma1154_test.go:79: cold=false round=0 variant=2 signed=32 cpu=611397000 alloc=76826160 channels=32 workers=0 hits=411 misses=2
+    ma1154_test.go:79: cold=false round=0 variant=3 signed=32 cpu=59072000 alloc=76899200 channels=0 workers=0 hits=411 misses=2
+    ma1154_test.go:79: cold=false round=1 variant=1 signed=32 cpu=37891000 alloc=76667640 channels=0 workers=0 hits=408 misses=2
+    ma1154_test.go:79: cold=false round=1 variant=2 signed=32 cpu=31958000 alloc=76618480 channels=32 workers=0 hits=408 misses=2
+    ma1154_test.go:79: cold=false round=1 variant=3 signed=32 cpu=40662000 alloc=76576376 channels=0 workers=0 hits=408 misses=2
+    ma1154_test.go:79: cold=false round=1 variant=0 signed=32 cpu=37942000 alloc=76826232 channels=32 workers=0 hits=408 misses=2
+    ma1154_test.go:79: cold=false round=2 variant=2 signed=32 cpu=37441000 alloc=77173992 channels=32 workers=0 hits=409 misses=2
+    ma1154_test.go:79: cold=false round=2 variant=3 signed=32 cpu=32516000 alloc=77121768 channels=0 workers=0 hits=409 misses=2
+    ma1154_test.go:79: cold=false round=2 variant=0 signed=32 cpu=37372000 alloc=77289968 channels=32 workers=0 hits=409 misses=2
+    ma1154_test.go:79: cold=false round=2 variant=1 signed=32 cpu=47695000 alloc=77206792 channels=0 workers=0 hits=409 misses=2
+    ma1154_test.go:79: cold=false round=3 variant=3 signed=32 cpu=33674000 alloc=77274496 channels=0 workers=0 hits=408 misses=2
+    ma1154_test.go:79: cold=false round=3 variant=0 signed=32 cpu=35308000 alloc=77344448 channels=32 workers=0 hits=408 misses=2
+    ma1154_test.go:79: cold=false round=3 variant=1 signed=32 cpu=36991000 alloc=77430832 channels=0 workers=0 hits=408 misses=2
+    ma1154_test.go:79: cold=false round=3 variant=2 signed=32 cpu=37305000 alloc=77347240 channels=32 workers=0 hits=408 misses=2
+    ma1154_test.go:79: cold=true round=0 variant=0 signed=32 cpu=85762000 alloc=132366488 channels=32 workers=219 hits=0 misses=570
+    ma1154_test.go:79: cold=true round=0 variant=1 signed=32 cpu=69604000 alloc=132215248 channels=32 workers=219 hits=0 misses=579
+    ma1154_test.go:79: cold=true round=0 variant=2 signed=32 cpu=76536000 alloc=132133504 channels=32 workers=219 hits=0 misses=576
+    ma1154_test.go:79: cold=true round=0 variant=3 signed=32 cpu=67712000 alloc=132444944 channels=32 workers=219 hits=0 misses=573
+    ma1154_test.go:79: cold=true round=1 variant=1 signed=32 cpu=89825000 alloc=131590984 channels=32 workers=219 hits=0 misses=562
+    ma1154_test.go:79: cold=true round=1 variant=2 signed=32 cpu=77872000 alloc=131559840 channels=32 workers=218 hits=0 misses=575
+    ma1154_test.go:79: cold=true round=1 variant=3 signed=32 cpu=71783000 alloc=131449712 channels=32 workers=220 hits=0 misses=572
+    ma1154_test.go:79: cold=true round=1 variant=0 signed=32 cpu=79928000 alloc=131615656 channels=32 workers=220 hits=0 misses=577
+    ma1154_test.go:79: cold=true round=2 variant=2 signed=32 cpu=80983000 alloc=132421656 channels=32 workers=217 hits=0 misses=578
+    ma1154_test.go:79: cold=true round=2 variant=3 signed=32 cpu=68933000 alloc=132211984 channels=32 workers=217 hits=0 misses=571
+    ma1154_test.go:79: cold=true round=2 variant=0 signed=32 cpu=73521000 alloc=132214352 channels=32 workers=217 hits=0 misses=569
+    ma1154_test.go:79: cold=true round=2 variant=1 signed=32 cpu=73457000 alloc=132328368 channels=32 workers=217 hits=0 misses=570
+    ma1154_test.go:79: cold=true round=3 variant=3 signed=32 cpu=71800000 alloc=132363504 channels=32 workers=218 hits=0 misses=572
+    ma1154_test.go:79: cold=true round=3 variant=0 signed=32 cpu=73097000 alloc=132181960 channels=32 workers=218 hits=0 misses=570
+    ma1154_test.go:79: cold=true round=3 variant=1 signed=32 cpu=69758000 alloc=132274952 channels=32 workers=218 hits=0 misses=569
+    ma1154_test.go:79: cold=true round=3 variant=2 signed=32 cpu=85302000 alloc=132127912 channels=32 workers=218 hits=0 misses=580
+--- PASS: TestMA1154AuthoritySignedPrefetch (2.59s)
+=== RUN   TestDF70PrefetchCachedPieces
+    zeros3_df70_test.go:58: k1 {0 3146660}: accounting without prefetch {reads:2 bytes:90099 shared:49 fetched:90099 hits:49 misses:2}, with {reads:2 bytes:90099 shared:49 fetched:90099 hits:49 misses:3}
+--- FAIL: TestDF70PrefetchCachedPieces (0.83s)
+FAIL
+exit status 1
+FAIL	zeros3	3.437s

@@ -19,6 +19,7 @@ func ma1154CPU()int64{
  return int64(r.Utime.Sec+r.Stime.Sec)*1e9+int64(r.Utime.Usec+r.Stime.Usec)*1000
 }
 func TestMA1154AuthoritySignedPrefetch(t *testing.T){
+ defer ma1154Mode.Store(0)
  l:=authHistoryLab(t,70,4,3<<20)
  defer l.close()
  l.migrate(AuthPolicy{AllowDelta:true,NoReadCost:true})
