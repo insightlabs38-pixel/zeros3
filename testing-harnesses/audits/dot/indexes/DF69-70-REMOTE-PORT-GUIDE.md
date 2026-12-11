@@ -20,7 +20,8 @@ checks. No tested patch changes the storage format or cache policy.
 | [MA1226 combined index build](../MA1226/RESULT.md) | Raw and compressed construction allocation | Independent or MA1215 add-on |
 | [MA1224 compact read-index rows](../MA1224/RESULT.md) | Cold parser allocation and row lookup | Same wire format, charge, cap and LRU |
 | [MA1227 serial recall proof](../MA1227/RESULT.md) | 24-pack recall allocation | Standalone, no altered scan, SHA or tier copy |
-| [MA1236 clipped scan slabs](../MA1236/RESULT.md) | Short and terminal window payload buffers | Same charge, ranges and fallback; separate from MA1231's charging experiment |
+| [MA1236 clipped scan slabs](../MA1236/RESULT.md) | Short and terminal window payload buffers | Shape-changing idle penalty in MA1266; no default |
+| [MA1273 short-only slabs with full reuse](../MA1273/RESULT.md) | Narrower active/idle memory savings on small packs | Alternative to MA1236; preserves charge and full readback |
 | [MA1257 one-pass single-pack PUT](../MA1257/RESULT.md) | Reuse one owned buffer for source proof and signed upload | Bundle and multipart paths unchanged |
 | [MA1258 inline first cohort owner](../MA1258/RESULT.md) | Less nested-map work for singleton owners | Standalone includes MA1248; separate incremental form |
 | [MA1265 composed offload and single PUT](../MA1265/RESULT.md) | Qualified planner plus independent single-pack source proof reuse | Standalone or MA1258 add-on; no additive performance claim |

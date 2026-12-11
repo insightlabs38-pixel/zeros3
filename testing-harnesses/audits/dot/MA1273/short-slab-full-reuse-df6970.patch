@@ -1,0 +1,94 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -47625,8 +47625,9 @@
+ var remoteScanBudget int64 = 64 << 20
+ 
+ var (
+-	remoteScanHeld atomic.Int64 // bytes of windows currently held
+-	remoteScanBufs sync.Pool    // *[]byte of cap remoteScanWindow
++	remoteScanHeld        atomic.Int64 // bytes of windows currently held
++	remoteScanBufs        sync.Pool    // *[]byte of cap remoteScanWindow
++	remoteScanClippedBufs [2]sync.Pool // 128 KiB, 512 KiB
+ )
+ 
+ type scanWindow struct {
+@@ -47634,6 +47635,7 @@
+ 	off    int64
+ 	data   []byte
+ 	buf    *[]byte
++	pool   *sync.Pool // nil for the adjustable full-window pool
+ 	err    error
+ 	done   chan struct{}
+ 	cancel context.CancelFunc
+@@ -47643,6 +47645,16 @@
+ 	return w != nil && pos >= w.off && pos < w.off+int64(len(w.data))
+ }
+ 
++// clipScanBuffer affects leased slab capacity, not charge or the GET range.
++func clipScanBuffer(size, win int64) (int64, *sync.Pool) {
++	for i, capBytes := range [...]int64{128 << 10, 512 << 10} {
++		if size <= capBytes && capBytes < win {
++			return capBytes, &remoteScanClippedBufs[i]
++		}
++	}
++	return win, nil
++}
++
+ // startWindow fetches [off, off+remoteScanWindow) of the overlaid pack, clipped
+ // to its size, in the background, or returns nil when the budget is spent.
+ // Every byte still passes getInto's status, Content-Range and length checks,
+@@ -47657,16 +47669,30 @@
+ 		remoteScanHeld.Add(-win)
+ 		return nil
+ 	}
+-	buf, _ := remoteScanBufs.Get().(*[]byte)
+-	if buf == nil || int64(cap(*buf)) != win {
+-		b := make([]byte, win)
++	capBytes, clipped := clipScanBuffer(size, win)
++	pool := clipped
++	if pool == nil {
++		pool = &remoteScanBufs
++	}
++	var buf *[]byte
++	if clipped != nil {
++		// Prefer the already-resident full slab to warming another class.
++		if full, _ := remoteScanBufs.Get().(*[]byte); full != nil && int64(cap(*full)) == win {
++			buf, capBytes, clipped = full, win, nil
++		}
++	}
++	if buf == nil {
++		buf, _ = pool.Get().(*[]byte)
++	}
++	if buf == nil || int64(cap(*buf)) != capBytes {
++		b := make([]byte, capBytes)
+ 		buf = &b
+ 	}
+ 	ctx, cancel := context.WithCancel(context.Background())
+ 	if f.seed {
+ 		ctx = context.WithValue(ctx, remoteSeedKey{}, true)
+ 	}
+-	w := &scanWindow{charge: win, off: off, data: (*buf)[:size], buf: buf, done: make(chan struct{}), cancel: cancel}
++	w := &scanWindow{charge: win, off: off, data: (*buf)[:size], buf: buf, pool: clipped, done: make(chan struct{}), cancel: cancel}
+ 	go func() {
+ 		defer close(w.done)
+ 		n, err := f.body.readAtCtx(ctx, f.File, w.data, off, false)
+@@ -47686,7 +47712,9 @@
+ 	}
+ 	w.cancel()
+ 	<-w.done
+-	if int64(cap(*w.buf)) == remoteScanWindow {
++	if w.pool != nil {
++		w.pool.Put(w.buf)
++	} else if int64(cap(*w.buf)) == remoteScanWindow {
+ 		remoteScanBufs.Put(w.buf)
+ 	}
+ 	w.buf, w.data = nil, nil
+@@ -103481,7 +103509,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "70d015f6f544a60be9c1fc0a09d1d400b42cb271a6dead47a774c4a86dce1d2e"
++const rgProducerSource = "f513fdbaa711d4ba6130a4fc1aee244b55309dfbf9fc4c68ede120fbe3b06de3"
+ 
+ // END rgProducerSource
+ 
