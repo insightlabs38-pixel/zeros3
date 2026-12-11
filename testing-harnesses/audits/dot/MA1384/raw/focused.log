@@ -1,0 +1,125 @@
+=== RUN   TestMA1384ByteIdentity
+--- PASS: TestMA1384ByteIdentity (0.00s)
+=== RUN   TestMA1384ByteIdentity
+--- PASS: TestMA1384ByteIdentity (0.00s)
+=== RUN   TestMA1384ByteIdentity
+--- PASS: TestMA1384ByteIdentity (0.00s)
+=== RUN   TestMA1384ByteIdentity
+--- PASS: TestMA1384ByteIdentity (0.00s)
+=== RUN   TestMA1384ByteIdentity
+--- PASS: TestMA1384ByteIdentity (0.00s)
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA1384Append
+BenchmarkMA1384Append/short/base
+BenchmarkMA1384Append/short/base-2         	 2400466	        40.05 ns/op	 599.32 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1384Append/short/base-2         	 2528706	        41.06 ns/op	 584.47 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1384Append/short/base-2         	 2461581	        39.01 ns/op	 615.16 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1384Append/short/base-2         	 2482410	        38.96 ns/op	 616.04 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1384Append/short/base-2         	 2511102	        38.36 ns/op	 625.67 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1384Append/short/table
+BenchmarkMA1384Append/short/table-2        	 3112093	        30.91 ns/op	 776.39 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1384Append/short/table-2        	 3149665	        30.80 ns/op	 779.27 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1384Append/short/table-2        	 3136144	        30.38 ns/op	 790.06 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1384Append/short/table-2        	 3165601	        30.53 ns/op	 786.16 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1384Append/short/table-2        	 2790416	        39.51 ns/op	 607.43 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1384Append/short/runs
+BenchmarkMA1384Append/short/runs-2         	 3443613	        27.83 ns/op	 862.52 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1384Append/short/runs-2         	 3443199	        27.70 ns/op	 866.35 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1384Append/short/runs-2         	 3506247	        27.41 ns/op	 875.54 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1384Append/short/runs-2         	 3627507	        28.86 ns/op	 831.58 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1384Append/short/runs-2         	 2833401	        40.96 ns/op	 586.00 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1384Append/long-clean/base
+BenchmarkMA1384Append/long-clean/base-2    	  101760	      1005 ns/op	 437.85 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1384Append/long-clean/base-2    	  120308	       768.0 ns/op	 572.91 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1384Append/long-clean/base-2    	  125463	       818.8 ns/op	 537.37 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1384Append/long-clean/base-2    	  130120	       779.0 ns/op	 564.80 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1384Append/long-clean/base-2    	  135634	       712.1 ns/op	 617.87 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1384Append/long-clean/table
+BenchmarkMA1384Append/long-clean/table-2   	  242499	       394.3 ns/op	1115.82 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1384Append/long-clean/table-2   	  245908	       429.3 ns/op	1024.83 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1384Append/long-clean/table-2   	  247008	       393.0 ns/op	1119.53 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1384Append/long-clean/table-2   	  244569	       388.6 ns/op	1132.37 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1384Append/long-clean/table-2   	  236238	       459.9 ns/op	 956.80 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1384Append/long-clean/runs
+BenchmarkMA1384Append/long-clean/runs-2    	  306027	       291.9 ns/op	1507.38 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1384Append/long-clean/runs-2    	  290360	       311.3 ns/op	1413.30 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1384Append/long-clean/runs-2    	  299908	       305.1 ns/op	1442.30 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1384Append/long-clean/runs-2    	  360285	       292.4 ns/op	1504.96 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1384Append/long-clean/runs-2    	  364555	       294.2 ns/op	1495.41 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1384Append/long-tree/base
+BenchmarkMA1384Append/long-tree/base-2     	   90332	      1065 ns/op	 656.06 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1384Append/long-tree/base-2     	   83556	      1112 ns/op	 628.56 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1384Append/long-tree/base-2     	   91982	      1178 ns/op	 593.47 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1384Append/long-tree/base-2     	   73922	      1205 ns/op	 580.12 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1384Append/long-tree/base-2     	   86858	      1095 ns/op	 638.21 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1384Append/long-tree/table
+BenchmarkMA1384Append/long-tree/table-2    	  106676	      1014 ns/op	 689.42 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1384Append/long-tree/table-2    	   85563	      1186 ns/op	 589.58 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1384Append/long-tree/table-2    	  105960	       888.1 ns/op	 787.06 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1384Append/long-tree/table-2    	  114590	       883.9 ns/op	 790.77 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1384Append/long-tree/table-2    	  110229	       855.9 ns/op	 816.71 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1384Append/long-tree/runs
+BenchmarkMA1384Append/long-tree/runs-2     	  131374	       758.9 ns/op	 921.03 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1384Append/long-tree/runs-2     	  129975	       757.5 ns/op	 922.77 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1384Append/long-tree/runs-2     	  125136	       748.1 ns/op	 934.37 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1384Append/long-tree/runs-2     	  127183	       758.6 ns/op	 921.45 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1384Append/long-tree/runs-2     	  131785	       767.2 ns/op	 911.05 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1384Append/mixed/base
+BenchmarkMA1384Append/mixed/base-2         	 1308886	        73.53 ns/op	 639.21 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1384Append/mixed/base-2         	 1296202	        73.53 ns/op	 639.18 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1384Append/mixed/base-2         	 1250542	        76.48 ns/op	 614.54 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1384Append/mixed/base-2         	 1323753	        73.67 ns/op	 637.99 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1384Append/mixed/base-2         	 1304714	        73.48 ns/op	 639.67 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1384Append/mixed/table
+BenchmarkMA1384Append/mixed/table-2        	 1558204	        63.16 ns/op	 744.16 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1384Append/mixed/table-2        	 1609002	        59.89 ns/op	 784.77 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1384Append/mixed/table-2        	 1218486	        66.30 ns/op	 708.95 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1384Append/mixed/table-2        	 1577818	        61.03 ns/op	 770.10 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1384Append/mixed/table-2        	 1600695	        60.52 ns/op	 776.65 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1384Append/mixed/runs
+BenchmarkMA1384Append/mixed/runs-2         	 1445996	        64.56 ns/op	 727.96 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1384Append/mixed/runs-2         	 1472253	        67.10 ns/op	 700.50 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1384Append/mixed/runs-2         	 1548601	        77.19 ns/op	 608.93 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1384Append/mixed/runs-2         	 1000000	        83.76 ns/op	 561.11 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1384Append/mixed/runs-2         	 1279582	        71.10 ns/op	 661.04 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1384Append/mostly-escaped/base
+BenchmarkMA1384Append/mostly-escaped/base-2         	  103023	       929.5 ns/op	 591.70 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1384Append/mostly-escaped/base-2         	  105615	       957.6 ns/op	 574.33 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1384Append/mostly-escaped/base-2         	   98512	       968.5 ns/op	 567.90 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1384Append/mostly-escaped/base-2         	   92889	      1212 ns/op	 453.91 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1384Append/mostly-escaped/base-2         	   97761	      1109 ns/op	 496.14 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1384Append/mostly-escaped/table
+BenchmarkMA1384Append/mostly-escaped/table-2        	  120736	       792.3 ns/op	 694.22 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1384Append/mostly-escaped/table-2        	  111578	       836.8 ns/op	 657.23 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1384Append/mostly-escaped/table-2        	  117331	       798.4 ns/op	 688.91 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1384Append/mostly-escaped/table-2        	  108037	       820.6 ns/op	 670.20 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1384Append/mostly-escaped/table-2        	  111325	       855.4 ns/op	 642.99 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1384Append/mostly-escaped/runs
+BenchmarkMA1384Append/mostly-escaped/runs-2         	  113282	       844.0 ns/op	 651.70 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1384Append/mostly-escaped/runs-2         	  110053	       906.5 ns/op	 606.71 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1384Append/mostly-escaped/runs-2         	  113402	       859.0 ns/op	 640.30 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1384Append/mostly-escaped/runs-2         	  107944	       843.2 ns/op	 652.25 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1384Append/mostly-escaped/runs-2         	  115309	       853.2 ns/op	 644.61 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1384Append/all-escaped/base
+BenchmarkMA1384Append/all-escaped/base-2            	  106324	       940.0 ns/op	 574.48 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1384Append/all-escaped/base-2            	  102469	       972.6 ns/op	 555.19 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1384Append/all-escaped/base-2            	  102926	       988.1 ns/op	 546.52 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1384Append/all-escaped/base-2            	   97906	       985.5 ns/op	 547.92 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1384Append/all-escaped/base-2            	  104630	      1091 ns/op	 494.98 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1384Append/all-escaped/table
+BenchmarkMA1384Append/all-escaped/table-2           	  107466	       927.0 ns/op	 582.54 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1384Append/all-escaped/table-2           	  114838	       782.8 ns/op	 689.84 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1384Append/all-escaped/table-2           	  123627	      1003 ns/op	 538.41 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1384Append/all-escaped/table-2           	  123280	       814.1 ns/op	 663.31 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1384Append/all-escaped/table-2           	  120804	       805.3 ns/op	 670.60 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1384Append/all-escaped/runs
+BenchmarkMA1384Append/all-escaped/runs-2            	  121401	       788.3 ns/op	 685.02 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1384Append/all-escaped/runs-2            	  122649	       817.7 ns/op	 660.37 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1384Append/all-escaped/runs-2            	  106765	       865.1 ns/op	 624.23 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1384Append/all-escaped/runs-2            	  113029	       774.0 ns/op	 697.72 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1384Append/all-escaped/runs-2            	  123226	       766.0 ns/op	 704.94 MB/s	       0 B/op	       0 allocs/op
+PASS
+ok  	zeros3	9.208s
