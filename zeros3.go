@@ -115,38 +115,38 @@ import (
 //    36630    Store locking and safe offline GC
 //    36961    Offline compaction (`zeros3 compact`)
 //    38595    Pack reclamation and repacking (`zeros3 repack`)
-//    40677    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    41137    Online maintenance: epochs, pins, live GC and repack (B4)
-//    43915    Optimization scheduling: dirty families, bounded slices (DF27)
-//    44427    Physical tiers: status and pack movement (`zeros3 tier`)
-//    44940    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    46151    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    49581    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    52104    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    53062    Delta sync client, credentials, and parallel transfer
-//    56346    Bulk logical-chunk transport (v2)
-//    57260    Recursive directory sync
-//    57565    Remote replication (`zeros3 replicate`)
-//    58676    Peer-assisted corruption repair (`zeros3 repair`)
-//    59378    Namespace (prefix/bucket) replication
-//    61408    Copy-on-write namespace fork (`zeros3 fork`)
-//    61616    Snapshots and restore
-//    63108    Structural diff and inspect (introspection)
-//    65597    Portable snapshot bundles (`zeros3 bundle`)
-//    66838    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    67710    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//    86963    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//    98371    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   105270    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   106356    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   107489    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   108665    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   109609    Verified decoded-window cache (B9)
-//   111895    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   113185    Windowed and estimated similarity deltas (extracted dcore)
-//   115266    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   123387    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   129659    CLI dispatch, HTTP server/startup, and main
+//    40683    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    41143    Online maintenance: epochs, pins, live GC and repack (B4)
+//    43921    Optimization scheduling: dirty families, bounded slices (DF27)
+//    44433    Physical tiers: status and pack movement (`zeros3 tier`)
+//    44946    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    46157    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    49587    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    52110    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    53068    Delta sync client, credentials, and parallel transfer
+//    56352    Bulk logical-chunk transport (v2)
+//    57266    Recursive directory sync
+//    57571    Remote replication (`zeros3 replicate`)
+//    58682    Peer-assisted corruption repair (`zeros3 repair`)
+//    59384    Namespace (prefix/bucket) replication
+//    61414    Copy-on-write namespace fork (`zeros3 fork`)
+//    61622    Snapshots and restore
+//    63114    Structural diff and inspect (introspection)
+//    65603    Portable snapshot bundles (`zeros3 bundle`)
+//    66844    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    67716    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//    86969    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//    98377    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   105276    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   106362    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   107495    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   108671    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   109615    Verified decoded-window cache (B9)
+//   111901    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   113191    Windowed and estimated similarity deltas (extracted dcore)
+//   115272    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   123393    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   129665    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -38859,9 +38859,13 @@ func consolidateSmallPacks(us, sel []packUsage, below int64, minCount int, res *
 // gain from compression, and no state is needed to avoid retrying the rest.
 // For a fully raw pack, rawSampler estimates the fraction of its live
 // logical bytes the rewrite's codec saves from an exact sample of live
-// records drawn at evenly spaced byte positions: probability proportional to
-// size, so the mean of the per-record savings is an unbiased estimate for the
-// pack. The estimate only admits a rewrite; the carry verifies and codes every
+// records, one at a random byte position in each of rawSampleStrata equal
+// byte ranges: probability proportional to size, so the mean of the
+// per-record savings is an unbiased estimate for the pack. The position
+// within a range is random (seeded by the pack, so an estimate repeats)
+// because evenly spaced positions alias with a periodic layout: equal
+// objects of a chunk and a manifest record each put every sample on the
+// manifest. The estimate only admits a rewrite; the carry verifies and codes every
 // record.
 const (
 	rawSampleStrata    = 16
@@ -38921,8 +38925,10 @@ func (r *rawSampler) saving(u packUsage, limit int64) (float64, error) {
 	var sum float64
 	var n int
 	var read int64
+	rng := rand.New(rand.NewPCG(sealedPackKey(u.tier, u.ID), uint64(total)))
 	for _, k := range rawSampleOrder {
-		at := (2*int64(k) + 1) * total / (2 * rawSampleStrata)
+		lo, hi := int64(k)*total/rawSampleStrata, (int64(k)+1)*total/rawSampleStrata
+		at := lo + rng.Int64N(max(1, hi-lo))
 		i, _ := slices.BinarySearch(ends, at+1)
 		f, ok := got[i]
 		if !ok {
@@ -103612,7 +103618,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "cf44b3131a0313614edce6d64ad8a8f3401d77e73df3b770f1d29173494cd614"
+const rgProducerSource = "5fe74052ef44726fdaf8a80f3a5e7625d068f63bb90e035001ccfd43ae1e0984"
 
 // END rgProducerSource
 

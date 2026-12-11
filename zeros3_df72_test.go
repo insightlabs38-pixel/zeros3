@@ -14,6 +14,7 @@ import (
 	"strconv"
 	"sync"
 	"sync/atomic"
+	"syscall"
 	"testing"
 	"time"
 )
@@ -417,6 +418,47 @@ func TestDF72CompressCrashCuts(t *testing.T) {
 	}
 }
 
+// On a small dedicated filesystem (ZEROS3_DF26_FULL), a compressing pass that
+// would leave too little free space defers its rewrite and fails nothing;
+// once space returns the next pass compresses. Every read stays exact.
+func TestDF72CompressNearFullDisk(t *testing.T) {
+	dir := os.Getenv("ZEROS3_DF26_FULL")
+	if dir == "" {
+		t.Skip("set ZEROS3_DF26_FULL to an empty directory on a small dedicated filesystem")
+	}
+	root, filler := filepath.Join(dir, "df72"), filepath.Join(dir, "filler")
+	t.Cleanup(func() { os.RemoveAll(root); os.Remove(filler) })
+	s, want := df72Segments(t, root, 160, 24<<10, df72Text)
+	var st syscall.Statfs_t
+	mustOK(t, syscall.Statfs(dir, &st))
+	free := int64(st.Bavail) * int64(st.Bsize)
+	floor := spaceFloorAuto(int64(st.Blocks) * int64(st.Bsize))
+	f, err := os.Create(filler) // leave a quarter of the floor plus about a quarter of the raw pack
+	mustOK(t, err)
+	buf := make([]byte, 1<<20)
+	for left := free - floor/4 - 1<<20; left > 0; left -= int64(len(buf)) {
+		if _, err := f.Write(buf[:min(int64(len(buf)), left)]); err != nil {
+			break
+		}
+	}
+	mustOK(t, f.Sync())
+	mustOK(t, f.Close())
+	rep, err := s.maintainOnline(context.Background(), df72TestOpts())
+	mustOK(t, err)
+	if rep.SpaceDeferred == 0 || rep.PacksWritten != 0 || rep.PacksRetired != 0 {
+		t.Fatalf("near-full pass did not defer the rewrite: %+v", rep)
+	}
+	b4Check(t, s, want)
+	mustOK(t, os.Remove(filler))
+	rep, err = s.maintainOnline(context.Background(), df72TestOpts())
+	mustOK(t, err)
+	if rep.PacksWritten == 0 || rep.PacksRetired == 0 {
+		t.Fatalf("pass after space returned did not compress: %+v", rep)
+	}
+	mustOK(t, s.Close())
+	b4Verify(t, root, want)
+}
+
 func TestDF72HelperProcess(t *testing.T) {
 	dir, point := os.Getenv("ZS3_DF72_DIR"), os.Getenv("ZS3_DF72_POINT")
 	if dir == "" {
@@ -433,7 +475,6 @@ func TestDF72HelperProcess(t *testing.T) {
 	_, err := s.maintainOnline(context.Background(), df72TestOpts())
 	t.Fatalf("pass finished without reaching %s: %v", point, err)
 }
-
 
 // TestDF72Estimate compares rawSampler's estimate with the exact saving of
 // every fully raw pack of ZEROS3_DF72_STORE (opened read-only).
@@ -477,4 +518,3 @@ func TestDF72Estimate(t *testing.T) {
 	}
 	t.Logf(`{"store":%q,"sampled":%d}`, filepath.Base(dir), r.read)
 }
-
