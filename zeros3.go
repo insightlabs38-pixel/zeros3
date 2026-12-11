@@ -96,57 +96,57 @@ import (
 //      618    Content-defined chunking (CDC)
 //      895    Content-addressed chunk storage (CAS)
 //     2943    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
-//    11221    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
-//    14271    Small-object segments (inline manifests, store level 11)
-//    15959    Unified publication units: one-barrier commit groups, journal redo (DF56)
-//    16399    Manifests (immutable, JSON)
-//    18114    Visibility journal (append-only, checksummed)
-//    20425    Store: format, namespace, and object CRUD
-//    21248    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    27401    Version history/restore, history pruning, ListObjectsV2
-//    28025    SigV4 authentication (header and presigned-URL)
-//    29266    Request payload checksums and S3-shaped XML error/response types
-//    29991    HTTP routing and S3 operation handlers
-//    30849    Conditional operations (PUT/GET/HEAD preconditions)
-//    32111    CopyObject
-//    32397    Multipart upload
-//    33858    Stats and reachability scanning
-//    36860    Verify
-//    37076    Store locking and safe offline GC
-//    37407    Offline compaction (`zeros3 compact`)
-//    39041    Pack reclamation and repacking (`zeros3 repack`)
-//    41129    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    41589    Online maintenance: epochs, pins, live GC and repack (B4)
-//    44367    Optimization scheduling: dirty families, bounded slices (DF27)
-//    44879    Physical tiers: status and pack movement (`zeros3 tier`)
-//    45392    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    46603    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    50033    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    52556    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    53514    Delta sync client, credentials, and parallel transfer
-//    56798    Bulk logical-chunk transport (v2)
-//    57712    Recursive directory sync
-//    58017    Remote replication (`zeros3 replicate`)
-//    59128    Peer-assisted corruption repair (`zeros3 repair`)
-//    59830    Namespace (prefix/bucket) replication
-//    61860    Copy-on-write namespace fork (`zeros3 fork`)
-//    62068    Snapshots and restore
-//    63560    Structural diff and inspect (introspection)
-//    66049    Portable snapshot bundles (`zeros3 bundle`)
-//    67300    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    68172    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//    87425    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//    98834    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   105733    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   106819    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   107952    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   109128    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   110072    Verified decoded-window cache (B9)
-//   112358    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   113648    Windowed and estimated similarity deltas (extracted dcore)
-//   115729    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   123850    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   130122    CLI dispatch, HTTP server/startup, and main
+//    11420    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
+//    14470    Small-object segments (inline manifests, store level 11)
+//    16158    Unified publication units: one-barrier commit groups, journal redo (DF56)
+//    16598    Manifests (immutable, JSON)
+//    18313    Visibility journal (append-only, checksummed)
+//    20624    Store: format, namespace, and object CRUD
+//    21447    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+//    27600    Version history/restore, history pruning, ListObjectsV2
+//    28224    SigV4 authentication (header and presigned-URL)
+//    29465    Request payload checksums and S3-shaped XML error/response types
+//    30190    HTTP routing and S3 operation handlers
+//    31048    Conditional operations (PUT/GET/HEAD preconditions)
+//    32310    CopyObject
+//    32596    Multipart upload
+//    34057    Stats and reachability scanning
+//    37059    Verify
+//    37275    Store locking and safe offline GC
+//    37606    Offline compaction (`zeros3 compact`)
+//    39240    Pack reclamation and repacking (`zeros3 repack`)
+//    41328    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    41788    Online maintenance: epochs, pins, live GC and repack (B4)
+//    44566    Optimization scheduling: dirty families, bounded slices (DF27)
+//    45078    Physical tiers: status and pack movement (`zeros3 tier`)
+//    45591    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    46802    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    50232    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    52755    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    53713    Delta sync client, credentials, and parallel transfer
+//    56997    Bulk logical-chunk transport (v2)
+//    57911    Recursive directory sync
+//    58216    Remote replication (`zeros3 replicate`)
+//    59327    Peer-assisted corruption repair (`zeros3 repair`)
+//    60029    Namespace (prefix/bucket) replication
+//    62059    Copy-on-write namespace fork (`zeros3 fork`)
+//    62267    Snapshots and restore
+//    63759    Structural diff and inspect (introspection)
+//    66248    Portable snapshot bundles (`zeros3 bundle`)
+//    67499    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    68371    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//    87624    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//    99033    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   105932    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   107018    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   108151    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   109327    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   110271    Verified decoded-window cache (B9)
+//   112557    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   113847    Windowed and estimated similarity deltas (extracted dcore)
+//   115928    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   124049    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   130321    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -10686,54 +10686,81 @@ func (w *packWindows) readAt(path string, p []byte, off int64) error {
 // Every read of a DEFLATE pack record (codecs 1, 2 and 4) and of a delta frame
 // has the whole compressed payload in memory and knows its exact decoded
 // length (or a bound on it). inflateExact decodes such a payload in one pass
-// without compress/flate's io.Reader layering: a 64-bit bit buffer refilled
-// eight bytes at a time, one table lookup per symbol (a 10-bit primary
-// table for literal/length codes and an 8-bit one for distances, with
-// second-level tables for longer codes) and matches copied eight bytes at a
-// time when the distance allows it.
+// without compress/flate's io.Reader layering (DF19; tables and fast loop DF74):
+//
+//   - A 64-bit bit buffer refilled eight bytes at a time and kept in registers:
+//     the fast loop (infFast) is a function of its own so its state does not
+//     spill. After a refill the buffer holds 64 true input bits.
+//   - One table lookup per symbol: an 11-bit primary literal/length table and an
+//     8-bit distance table, with second-level tables sized to the codes they
+//     hold. An entry carries the bits to consume including the extra bits, the
+//     codeword length and the value, so a length or distance is one mask and
+//     shift of the buffer, and the next literal/length entry is loaded before a
+//     match is copied (libdeflate's layout).
+//   - Tables are built from symbols sorted by code length by filling a table of
+//     2^len entries and doubling it (one store per code plus memmove), not by
+//     strided stores over a cleared table; code-length counts are gathered while
+//     the lengths are read.
+//   - Matches with distance >= 8 copy 16 bytes per step (8-byte words read only
+//     bytes already written); shorter distances and matches into the dictionary
+//     copy exactly.
+//   - Outputs of at most infSmallMax bytes decode into pooled scratch with the
+//     fast loop's margin and a zero-padded copy of the input, then are copied
+//     out, so small records also run the fast loop.
 //
 // It accepts exactly what the compress/flate path it replaces accepted for
-// these callers (TestDF19InflateCorruptAgrees, FuzzDF19Inflate): complete
-// codes, or as compress/flate an empty code (an error if used) or a single
-// one-bit code; HLIT <= 286 and HDIST <= 30; a stream that ends with a
-// final block at exactly the end of its input (only the pad bits of its last
-// byte unused); and exactly the expected number of output bytes, or at most
-// the bound. Integrity is still decided by the SHA-256 the caller checks: a
-// decoder fault can refuse a record, never change the bytes a verified read
-// returns. Memory is the output (a bounded decode grows it by doubling) and
-// a pooled 57 KiB table state.
+// these callers (TestDF19InflateCorruptAgrees, FuzzDF19Inflate, and the DF19
+// decoder in TestDF74InflateAgrees/FuzzDF74Inflate): complete codes, or as
+// compress/flate an empty code (an error if used) or a single one-bit code;
+// HLIT <= 286 and HDIST <= 30; a stream that ends with a final block at exactly
+// the end of its input (only the pad bits of its last byte unused); and exactly
+// the expected number of output bytes, or at most the bound. Integrity is still
+// decided by the SHA-256 the caller checks: a decoder fault can refuse a record,
+// never change the bytes a verified read returns. Memory is the output (a
+// bounded decode grows it by doubling) and a pooled 28 KiB state.
 // =============================================================================
 
+// An inflate table entry (uint32):
+//
+//	bits 0-4   bits to consume: codeword length plus extra bits (link: primary bits)
+//	bits 8-11  codeword length (link: second-level table bits)
+//	bit 12     bad (with bit 14)
+//	bit 13     end of block (with bit 14)
+//	bit 14     exceptional: link, end of block or bad
+//	bit 15     literal
+//	bits 16-31 literal byte, length or distance base, or second-level offset
+//
+// A length or distance is base + (buf & (1<<consume - 1)) >> codeword length.
 const (
-	infLitBits  = 10 // primary literal/length table bits
+	infLit = 1 << 15
+	infExc = 1 << 14
+	infEOB = infExc | 1<<13
+	infBad = infExc | 1<<12
+
+	infLitBits  = 11 // primary literal/length table bits
 	infDistBits = 8  // primary distance table bits
 	infCLBits   = 7  // code-length code table bits (its codes are at most 7 bits)
-	// Table capacity: the primary table plus one second-level table per
-	// distinct primary prefix of a long code, each sized for the longest code.
-	infLitTable  = 1<<infLitBits + 288<<(15-infLitBits)
-	infDistTable = 1<<infDistBits + 32<<(15-infDistBits)
-)
+	// Table capacity: the primary table plus second-level tables, the most any
+	// code of 288 (30) symbols of at most 15 bits needs (zlib's enough.c).
+	infLitTable  = 2342
+	infDistTable = 402
 
-// An inflate table entry packs: bits 0-3 the code bits to consume (for a
-// link, the primary table bits), bits 4-7 extra bits to read after it (for a
-// link, the second-level table bits), bits 8-10 the kind and bits 16-31 the
-// value (literal byte, length or distance base, or second-level offset).
-const (
-	infKindLit  = 0 << 8
-	infKindBase = 1 << 8
-	infKindEOB  = 2 << 8
-	infKindLink = 3 << 8
-	infKindBad  = 4 << 8
-	infKindMask = 7 << 8
+	// infMargin is the output room the fast loop needs past its position: three
+	// literals, or a 258-byte match and its 16-byte copy overrun.
+	infMargin   = 280
+	infSmallMax = 8 << 10 // outputs decoded into scratch (see infState.out)
 )
 
 var errInflate = errors.New("deflate stream is malformed")
 
 type infState struct {
-	lit  [infLitTable]uint32
-	dist [infDistTable]uint32
-	cl   [1 << infCLBits]uint32
-	lens [286 + 30]uint8
+	lit    [infLitTable]uint32
+	dist   [infDistTable]uint32
+	cl     [1 << infCLBits]uint32
+	lens   [286 + 30]uint8
+	sorted [288]uint16
+	out    [infSmallMax + infMargin]byte // small outputs, with the fast loop's margin
+	in     [infSmallMax + 16]byte        // their input, zero-padded for the fast loop
 }
 
 var (
@@ -10746,96 +10773,32 @@ var (
 	infDistBase  = [30]uint16{1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257, 385, 513, 769, 1025, 1537, 2049, 3073, 4097, 6145, 8193, 12289, 16385, 24577}
 	infDistExtra = [30]uint8{0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13}
 	infCLOrder   = [19]uint8{16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15}
+	// The symbol-dependent part of each table entry; infBuild adds the code length.
+	infLitRes, infDistRes, infCLRes = func() (l [288]uint32, d [32]uint32, c [19]uint32) {
+		for s := range l {
+			switch {
+			case s < 256:
+				l[s] = infLit | uint32(s)<<16
+			case s == 256:
+				l[s] = infEOB
+			case s < 286:
+				l[s] = uint32(infLenExtra[s-257]) | uint32(infLenBase[s-257])<<16
+			default:
+				l[s] = infBad
+			}
+		}
+		for s := range d {
+			d[s] = infBad
+			if s < 30 {
+				d[s] = uint32(infDistExtra[s]) | uint32(infDistBase[s])<<16
+			}
+		}
+		for s := range c {
+			c[s] = uint32(s) << 16
+		}
+		return
+	}()
 )
-
-func infLitEntry(sym int) uint32 {
-	switch {
-	case sym < 256:
-		return infKindLit | uint32(sym)<<16
-	case sym == 256:
-		return infKindEOB
-	case sym < 286:
-		return infKindBase | uint32(infLenExtra[sym-257])<<4 | uint32(infLenBase[sym-257])<<16
-	}
-	return infKindBad
-}
-
-func infDistEntry(sym int) uint32 {
-	if sym < 30 {
-		return infKindBase | uint32(infDistExtra[sym])<<4 | uint32(infDistBase[sym])<<16
-	}
-	return infKindBad
-}
-
-// infBuild fills table from canonical code lengths. Unused slots decode as
-// infKindBad. Like compress/flate it accepts a complete code, an empty one
-// (which fails when used) and a single one-bit code, and nothing else.
-func infBuild(table []uint32, lens []uint8, tb uint, entry func(int) uint32) bool {
-	var count [16]int
-	maxLen := 0
-	for _, l := range lens {
-		count[l]++
-		maxLen = max(maxLen, int(l))
-	}
-	count[0] = 0
-	left := 1
-	for l := 1; l <= 15; l++ {
-		left = left<<1 - count[l]
-		if left < 0 {
-			return false
-		}
-	}
-	if maxLen == 0 {
-		for i := range table[:1<<tb] {
-			table[i] = infKindBad
-		}
-		return true
-	}
-	if left > 0 && !(maxLen == 1 && count[1] == 1) {
-		return false
-	}
-	var next [16]int
-	code := 0
-	for l := 1; l <= 15; l++ {
-		code = (code + count[l-1]) << 1
-		next[l] = code
-	}
-	for i := range table[:1<<tb] {
-		table[i] = infKindBad
-	}
-	sub := uint(max(0, maxLen-int(tb))) // second-level table bits
-	end := 1 << tb                      // next free second-level slot
-	for sym, l := range lens {
-		if l == 0 {
-			continue
-		}
-		c := next[l]
-		next[l]++
-		r := int(bits.Reverse16(uint16(c)) >> (16 - uint(l)))
-		e := entry(sym)
-		if uint(l) <= tb {
-			for k := r; k < 1<<tb; k += 1 << l {
-				table[k] = e | uint32(l)
-			}
-			continue
-		}
-		p := r & (1<<tb - 1)
-		link := table[p]
-		if link&infKindMask != infKindLink {
-			link = infKindLink | uint32(sub)<<4 | uint32(tb) | uint32(end)<<16
-			for k := range 1 << sub {
-				table[end+k] = infKindBad
-			}
-			table[p] = link
-			end += 1 << sub
-		}
-		base, n := int(link>>16), uint(l)-tb
-		for k := r >> tb; k < 1<<sub; k += 1 << n {
-			table[base+k] = e | uint32(n)
-		}
-	}
-	return true
-}
 
 func infFixed() (*[infLitTable]uint32, *[infDistTable]uint32) {
 	infFixedOnce.Do(func() {
@@ -10852,16 +10815,145 @@ func infFixed() (*[infLitTable]uint32, *[infDistTable]uint32) {
 				l[i] = 8
 			}
 		}
+		var sorted [288]uint16
 		infFixedLit = new([infLitTable]uint32)
-		infBuild(infFixedLit[:], l[:], infLitBits, infLitEntry)
+		infBuild(infFixedLit[:], l[:], infLitBits, infLitRes[:], sorted[:])
 		var d [32]uint8 // codes 30 and 31 complete the fixed code and decode as errors
 		for i := range d {
 			d[i] = 5
 		}
 		infFixedDs = new([infDistTable]uint32)
-		infBuild(infFixedDs[:], d[:], infDistBits, infDistEntry)
+		infBuild(infFixedDs[:], d[:], infDistBits, infDistRes[:], sorted[:])
 	})
 	return infFixedLit, infFixedDs
+}
+
+// infBuild fills table (a primary table of 1<<tb entries, then second-level
+// tables) from canonical code lengths; res is the symbol part of each entry and
+// sorted scratch for one symbol per length. Like compress/flate it accepts a
+// complete code, an empty one (every entry bad) and a single one-bit code (the
+// other half bad), and nothing else.
+func infBuild(table []uint32, lens []uint8, tb uint, res []uint32, sorted []uint16) bool {
+	var count [16]uint16
+	for _, l := range lens {
+		count[l&15]++
+	}
+	return infBuildCounted(table, lens, &count, tb, res, sorted)
+}
+
+// infBuildCounted is infBuild given count[l], the number of codes of length l.
+func infBuildCounted(table []uint32, lens []uint8, count *[16]uint16, tb uint, res []uint32, sorted []uint16) bool {
+	maxLen := uint(15)
+	for maxLen > 0 && count[maxLen] == 0 {
+		maxLen--
+	}
+	used := uint32(0) // code space used, in units of 2^-15
+	for l := 1; l <= 15; l++ {
+		used = used<<1 + uint32(count[l])
+	}
+	if used > 1<<15 {
+		return false // oversubscribed
+	}
+	if used < 1<<15 {
+		if maxLen == 0 { // empty
+			for i := range table[:1<<tb] {
+				table[i] = infBad
+			}
+			return true
+		}
+		if maxLen != 1 || count[1] != 1 {
+			return false // incomplete
+		}
+		sym := 0
+		for lens[sym] == 0 {
+			sym++
+		}
+		e := res[sym] + 1<<8 + 1 // code 0: even indices
+		for i := 0; i < 1<<tb; i += 2 {
+			table[i], table[i+1] = e, infBad
+		}
+		return true
+	}
+	// Sort the symbols by code length, then symbol: canonical code order.
+	var offs [16]uint16
+	o := uint16(0)
+	for l := 1; l <= 15; l++ {
+		offs[l] = o
+		o += count[l]
+	}
+	for s, l := range lens {
+		if l != 0 {
+			sorted[offs[l]] = uint16(s)
+			offs[l]++
+		}
+	}
+	syms := sorted[:o]
+	// Codes of at most tb bits: table[:end] is the table for codes of the
+	// current length l, end = 1<<l, doubled as l grows. Codewords enter the
+	// table bit-reversed (DEFLATE reads codes from the high bit down), so the
+	// codeword is kept reversed and incremented as such: set the highest clear
+	// bit below l and clear the bits above it.
+	codeword := uint(0)
+	l := uint(1)
+	for count[l] == 0 {
+		l++
+	}
+	end := uint(1) << l
+	cnt := uint(count[l])
+	for l <= tb {
+		for ; cnt > 0; cnt-- {
+			table[codeword] = res[syms[0]] + uint32(l)<<8 + uint32(l)
+			syms = syms[1:]
+			if codeword == end-1 { // the last code: double up to tb and stop
+				for ; l < tb; l++ {
+					copy(table[end:end<<1], table[:end])
+					end <<= 1
+				}
+				return true
+			}
+			bit := uint(1) << (bits.Len(codeword^(end-1)) - 1)
+			codeword = codeword&(bit-1) | bit
+		}
+		for {
+			l++
+			if l <= tb {
+				copy(table[end:end<<1], table[:end])
+				end <<= 1
+			}
+			if cnt = uint(count[l]); cnt != 0 {
+				break
+			}
+		}
+	}
+	// Longer codes: a second-level table per tb-bit prefix, after the primary
+	// table, with just enough bits for the codes under that prefix.
+	end = 1 << tb
+	prefix, start := ^uint(0), uint(0)
+	for {
+		if codeword&(1<<tb-1) != prefix {
+			prefix, start = codeword&(1<<tb-1), end
+			sub, space := l-tb, cnt
+			for space < 1<<sub {
+				sub++
+				space = space<<1 + uint(count[tb+sub])
+			}
+			end = start + 1<<sub
+			table[prefix] = infExc | uint32(start)<<16 | uint32(sub)<<8 | uint32(tb)
+		}
+		e := res[syms[0]] + uint32(l-tb)<<8 + uint32(l-tb)
+		syms = syms[1:]
+		for i := start + codeword>>tb; i < end; i += 1 << (l - tb) {
+			table[i] = e
+		}
+		if codeword == 1<<l-1 {
+			return true
+		}
+		bit := uint(1) << (bits.Len(codeword^(1<<l-1)) - 1)
+		codeword = codeword&(bit-1) | bit
+		for cnt--; cnt == 0; cnt = uint(count[l]) {
+			l++
+		}
+	}
 }
 
 // inflateExact decodes the raw DEFLATE stream src into all of dst, primed
@@ -10897,7 +10989,7 @@ type infBits struct {
 // it counts so a stream that consumes them fails.
 func (b *infBits) refill() {
 	if b.ip+8 <= len(b.src) {
-		b.buf |= binary.LittleEndian.Uint64(b.src[b.ip:]) << b.n
+		b.buf |= binary.LittleEndian.Uint64(b.src[b.ip:]) << (b.n & 63)
 		b.ip += int(63-b.n) >> 3
 		b.n |= 56
 		return
@@ -10920,17 +11012,25 @@ func (b *infBits) take(k uint) uint32 {
 	return v
 }
 
-// sym decodes one table entry; the caller has buffered at least 15 bits.
+// sym returns the entry of the next symbol, following a link (whose primary
+// bits it consumes); the caller has buffered at least 15 bits.
 func (b *infBits) sym(table []uint32, tb uint) uint32 {
 	e := table[b.buf&(1<<tb-1)]
-	if e&infKindMask == infKindLink {
+	if e&(infLit|infEOB|infBad) == infExc {
 		b.buf >>= tb
 		b.n -= tb
-		e = table[int(e>>16)+int(b.buf&(1<<((e>>4)&15)-1))]
+		e = table[int(e>>16)+int(b.buf&(1<<((e>>8)&15)-1))]
 	}
-	b.buf >>= e & 15
-	b.n -= uint(e & 15)
 	return e
+}
+
+// value consumes entry e (code and extra bits, buffered by the caller) and
+// returns its base plus extra bits.
+func (b *infBits) value(e uint32) int {
+	v := int(e>>16) + int((b.buf&(1<<(e&31)-1))>>((e>>8)&15))
+	b.buf >>= e & 31
+	b.n -= uint(e & 31)
+	return v
 }
 
 // overrun reports that the stream has consumed bits past the end of src.
@@ -10985,8 +11085,29 @@ func inflateInto(dst, src, dict []byte, limit int) ([]byte, error) {
 	if len(dict) > 32<<10 {
 		dict = dict[len(dict)-32<<10:]
 	}
-	br := infBits{src: src}
-	out, op := dst, 0
+	if limit > infSmallMax || len(src) > infSmallMax || len(dst) >= min(limit, infSmallMax)+infMargin {
+		return inflateIn(st, dst, src, src, dict, limit)
+	}
+	// A small output: decode into scratch with the fast loop's margin from a
+	// zero-padded input (bits read from the padding count as past the end of
+	// src), then copy it out.
+	padded := st.in[:len(src)+16]
+	clear(padded[copy(padded, src):])
+	out, err := inflateIn(st, st.out[:limit+infMargin], src, padded, dict, limit)
+	if err != nil {
+		return nil, err
+	}
+	if len(out) > len(dst) {
+		dst = make([]byte, len(out))
+	}
+	return dst[:copy(dst, out)], nil
+}
+
+// inflateIn decodes src, read from in (src itself or src followed by zero
+// padding), into out[:limit]; out may be longer than limit (scratch margin).
+func inflateIn(st *infState, out, src, in, dict []byte, limit int) ([]byte, error) {
+	br := infBits{src: in}
+	op := 0
 	var ok bool
 	var lt *[infLitTable]uint32
 	var dt *[infDistTable]uint32
@@ -11000,7 +11121,7 @@ func inflateInto(dst, src, dict []byte, limit int) ([]byte, error) {
 				return nil, errInflate
 			}
 			ip := br.ip - int(br.n-br.over)>>3
-			br = infBits{src: src, ip: ip}
+			br = infBits{src: in, ip: ip}
 			if ip+4 > len(src) {
 				return nil, errInflate
 			}
@@ -11009,7 +11130,7 @@ func inflateInto(dst, src, dict []byte, limit int) ([]byte, error) {
 				return nil, errInflate
 			}
 			ip += 4
-			if ip+n > len(src) {
+			if ip+n > len(src) || op+n > limit {
 				return nil, errInflate
 			}
 			if out, ok = infRoom(out, op, op+n, limit); !ok {
@@ -11029,104 +11150,25 @@ func inflateInto(dst, src, dict []byte, limit int) ([]byte, error) {
 			return nil, errInflate
 		}
 		for {
-			// Fast loop: src has 8 readable bytes and out has room for a
-			// whole match plus the 8-byte overrun of the wide copy. The bit
-			// state lives in locals so it stays in registers; one refill
-			// covers the 48 bits a match can need.
-			buf, n, ip := br.buf, br.n, br.ip
-			eob := false
-			for ip+8 <= len(src) && op+258+8 <= len(out) {
-				buf |= binary.LittleEndian.Uint64(src[ip:]) << n
-				ip += int(63-n) >> 3
-				n |= 56
-				e := lt[buf&(1<<infLitBits-1)]
-				if e&infKindMask == infKindLink {
-					buf >>= infLitBits
-					n -= infLitBits
-					e = lt[int(e>>16)+int(buf&(1<<((e>>4)&15)-1))]
-				}
-				buf >>= e & 15
-				n -= uint(e & 15)
-				if e&infKindMask == infKindLit {
-					// Up to two more literals with primary-table codes fit in
-					// the same refill (15 + 10 + 10 of at least 56 bits).
-					out[op] = byte(e >> 16)
-					op++
-					if e = lt[buf&(1<<infLitBits-1)]; e&infKindMask == infKindLit {
-						buf >>= e & 15
-						n -= uint(e & 15)
-						out[op] = byte(e >> 16)
-						op++
-						if e = lt[buf&(1<<infLitBits-1)]; e&infKindMask == infKindLit {
-							buf >>= e & 15
-							n -= uint(e & 15)
-							out[op] = byte(e >> 16)
-							op++
-						}
-					}
-					continue
-				}
-				if e&infKindMask != infKindBase {
-					if e&infKindMask == infKindEOB {
-						eob = true
-						break
-					}
-					return nil, errInflate
-				}
-				x := (e >> 4) & 15
-				length := int(e>>16) + int(buf&(1<<x-1))
-				buf >>= x
-				n -= uint(x)
-				d := dt[buf&(1<<infDistBits-1)]
-				if d&infKindMask == infKindLink {
-					buf >>= infDistBits
-					n -= infDistBits
-					d = dt[int(d>>16)+int(buf&(1<<((d>>4)&15)-1))]
-				}
-				buf >>= d & 15
-				n -= uint(d & 15)
-				if d&infKindMask != infKindBase {
-					return nil, errInflate
-				}
-				x = (d >> 4) & 15
-				dist := int(d>>16) + int(buf&(1<<x-1))
-				buf >>= x
-				n -= uint(x)
-				if dist < 8 || dist > op {
-					if !infCopy(out, dict, op, dist, length) {
-						return nil, errInflate
-					}
-					op += length
-					continue
-				}
-				// dist >= 8: each 8-byte load reads only bytes already written.
-				if s := op - dist; length <= 16 {
-					binary.LittleEndian.PutUint64(out[op:], binary.LittleEndian.Uint64(out[s:]))
-					binary.LittleEndian.PutUint64(out[op+8:], binary.LittleEndian.Uint64(out[s+8:]))
-				} else if dist >= length {
-					copy(out[op:op+length], out[s:s+length])
-				} else {
-					for k := 0; k < length; k += 8 {
-						binary.LittleEndian.PutUint64(out[op+k:], binary.LittleEndian.Uint64(out[s+k:]))
-					}
-				}
-				op += length
-			}
-			br.buf, br.n, br.ip = buf, n, ip
-			if eob {
+			var status int
+			op, br.ip, br.buf, br.n, status = infFast(out, op, in, br.ip, br.buf, br.n, lt, dt, dict)
+			if status == 1 {
 				break
 			}
-			// Careful path near the end of src or out.
+			if status == 2 || op > limit {
+				return nil, errInflate
+			}
+			// Careful path near the end of src or out: one symbol.
 			if br.overrun() {
 				return nil, errInflate
 			}
 			br.refill()
 			e := br.sym(lt[:], infLitBits)
-			k := e & infKindMask
-			if k == infKindEOB {
-				break
-			}
-			if k == infKindLit {
+			if e&infLit != 0 {
+				br.value(e)
+				if op >= limit {
+					return nil, errInflate
+				}
 				if out, ok = infRoom(out, op, op+1, limit); !ok {
 					return nil, errInflate
 				}
@@ -11134,33 +11176,165 @@ func inflateInto(dst, src, dict []byte, limit int) ([]byte, error) {
 				op++
 				continue
 			}
-			if k != infKindBase {
+			if e&infExc != 0 {
+				br.value(e)
+				if e&infEOB == infEOB {
+					break
+				}
 				return nil, errInflate
 			}
-			length := int(e>>16) + int(br.take(uint(e>>4)&15))
+			length := br.value(e)
+			br.refill()
 			d := br.sym(dt[:], infDistBits)
-			if d&infKindMask != infKindBase {
+			if d&infExc != 0 {
 				return nil, errInflate
 			}
-			dist := int(d>>16) + int(br.take(uint(d>>4)&15))
+			dist := br.value(d)
+			if op+length > limit {
+				return nil, errInflate
+			}
 			if out, ok = infRoom(out, op, op+length, limit); !ok || !infCopy(out, dict, op, dist, length) {
 				return nil, errInflate
 			}
 			op += length
 		}
-		if br.overrun() {
+		if br.overrun() || op > limit {
 			return nil, errInflate // the stream needed bits past its end
 		}
 	}
 	// The final block must end in the last byte of src: only that byte's pad
-	// bits may remain unused.
+	// bits may remain unused (bits read from padding count as past the end).
 	if used := 8*br.ip + int(br.over) - int(br.n); used > 8*len(src) || used <= 8*(len(src)-1) {
 		return nil, errInflate
 	}
 	return out[:op], nil
 }
 
-// infDynamic reads a dynamic block's code lengths and builds its tables.
+// infFast is the fast loop, a function of its own so its state stays in
+// registers. It runs while src has 16 readable bytes past ip (two refills) and
+// out has infMargin bytes of room past op; after a refill buf holds 64 true
+// input bits (n counts at least 56 of them). Each iteration decodes up to three
+// primary-table literals (33 bits) or a match (at most 48 bits, refilling once
+// before the distance), and loads the next literal/length entry before copying
+// a match. It returns the new state and 0 (near the end of src or out), 1 (end
+// of block, consumed) or 2 (malformed).
+func infFast(out []byte, op int, src []byte, ip int, buf uint64, n uint, lt *[infLitTable]uint32, dt *[infDistTable]uint32, dict []byte) (int, int, uint64, uint, int) {
+	if ip+16 > len(src) || op+infMargin > len(out) {
+		return op, ip, buf, n, 0
+	}
+	buf |= binary.LittleEndian.Uint64(src[ip:]) << (n & 63)
+	ip += int(63-n) >> 3
+	n |= 56
+	e := lt[buf&(1<<infLitBits-1)]
+	for {
+		// e is the next entry, not yet consumed.
+		if e&infLit != 0 {
+			buf >>= e & 63
+			n -= uint(e & 31)
+			out[op] = byte(e >> 16)
+			op++
+			e = lt[buf&(1<<infLitBits-1)]
+			if e&infLit != 0 {
+				buf >>= e & 63
+				n -= uint(e & 31)
+				out[op] = byte(e >> 16)
+				op++
+				e = lt[buf&(1<<infLitBits-1)]
+				if e&infLit != 0 {
+					buf >>= e & 63
+					n -= uint(e & 31)
+					out[op] = byte(e >> 16)
+					op++
+					e = lt[buf&(1<<infLitBits-1)]
+					goto next
+				}
+			}
+		}
+		if e&infExc != 0 {
+			if e&infEOB == infEOB {
+				buf >>= e & 63
+				n -= uint(e & 31)
+				return op, ip, buf, n, 1
+			}
+			if e&infBad == infBad {
+				return op, ip, buf, n, 2
+			}
+			// A link: consume the primary bits, then look up the rest.
+			buf >>= e & 63
+			n -= uint(e & 31)
+			e = lt[int(e>>16)+int(buf&(1<<((e>>8)&15)-1))]
+			if e&infLit != 0 {
+				buf >>= e & 63
+				n -= uint(e & 31)
+				out[op] = byte(e >> 16)
+				op++
+				e = lt[buf&(1<<infLitBits-1)]
+				goto next
+			}
+			if e&infExc != 0 {
+				if e&infEOB == infEOB {
+					buf >>= e & 63
+					n -= uint(e & 31)
+					return op, ip, buf, n, 1
+				}
+				return op, ip, buf, n, 2
+			}
+		}
+		{
+			length := int(e>>16) + int((buf&(1<<(e&31)-1))>>((e>>8)&15))
+			buf >>= e & 63
+			n -= uint(e & 31)
+			// A distance needs up to 28 bits and the next lookup 11.
+			if n < 28+infLitBits {
+				buf |= binary.LittleEndian.Uint64(src[ip:]) << (n & 63)
+				ip += int(63-n) >> 3
+				n |= 56
+			}
+			d := dt[buf&(1<<infDistBits-1)]
+			if d&infExc != 0 {
+				if d&infBad == infBad {
+					return op, ip, buf, n, 2
+				}
+				buf >>= infDistBits
+				n -= infDistBits
+				d = dt[int(d>>16)+int(buf&(1<<((d>>8)&15)-1))]
+				if d&infExc != 0 {
+					return op, ip, buf, n, 2
+				}
+			}
+			dist := int(d>>16) + int((buf&(1<<(d&31)-1))>>((d>>8)&15))
+			buf >>= d & 63
+			n -= uint(d & 31)
+			e = lt[buf&(1<<infLitBits-1)]
+			if dist < 8 || dist > op {
+				if !infCopy(out, dict, op, dist, length) {
+					return op, ip, buf, n, 2
+				}
+				op += length
+				goto next
+			}
+			// dist >= 8: each 8-byte load reads only bytes already written.
+			s := op - dist
+			binary.LittleEndian.PutUint64(out[op:], binary.LittleEndian.Uint64(out[s:]))
+			binary.LittleEndian.PutUint64(out[op+8:], binary.LittleEndian.Uint64(out[s+8:]))
+			for k := 16; k < length; k += 16 {
+				binary.LittleEndian.PutUint64(out[op+k:], binary.LittleEndian.Uint64(out[s+k:]))
+				binary.LittleEndian.PutUint64(out[op+k+8:], binary.LittleEndian.Uint64(out[s+k+8:]))
+			}
+			op += length
+		}
+	next:
+		if ip+16 > len(src) || op+infMargin > len(out) {
+			return op, ip, buf, n, 0
+		}
+		buf |= binary.LittleEndian.Uint64(src[ip:]) << (n & 63)
+		ip += int(63-n) >> 3
+		n |= 56
+	}
+}
+
+// infDynamic reads a dynamic block's code lengths and builds its tables. The
+// bit state stays in locals, and the lengths are counted as they are read.
 func infDynamic(br *infBits, st *infState) bool {
 	nlit, ndist, ncl := int(br.take(5))+257, int(br.take(5))+1, int(br.take(4))+4
 	if nlit > 286 || ndist > 30 {
@@ -11173,21 +11347,35 @@ func infDynamic(br *infBits, st *infState) bool {
 		}
 		cl[infCLOrder[i]] = uint8(br.take(3))
 	}
-	if !infBuild(st.cl[:], cl[:], infCLBits, func(s int) uint32 { return uint32(s) << 16 }) {
+	if !infBuild(st.cl[:], cl[:], infCLBits, infCLRes[:], st.sorted[:]) {
 		return false
 	}
+	var cnt [2][16]uint16 // literal/length and distance code length counts
 	lens := st.lens[:nlit+ndist]
+	src := br.src
+	buf, n, ip := br.buf, br.n, br.ip
 	for i := 0; i < len(lens); {
-		if br.n < 14 {
-			br.refill()
+		if n < 14 { // a code-length code and its extra bits
+			if ip+8 <= len(src) {
+				buf |= binary.LittleEndian.Uint64(src[ip:]) << (n & 63)
+				ip += int(63-n) >> 3
+				n |= 56
+			} else {
+				br.buf, br.n, br.ip = buf, n, ip
+				br.refill()
+				buf, n, ip = br.buf, br.n, br.ip
+			}
 		}
-		e := br.sym(st.cl[:], infCLBits)
-		if e&infKindMask == infKindBad {
+		e := st.cl[buf&(1<<infCLBits-1)]
+		if e&infExc != 0 {
 			return false
 		}
+		buf >>= e & 15
+		n -= uint(e & 15)
 		sym := int(e >> 16)
 		if sym < 16 {
 			lens[i] = uint8(sym)
+			cnt[(nlit-1-i)>>63&1][sym]++ // i >= nlit: a distance code
 			i++
 			continue
 		}
@@ -11198,23 +11386,34 @@ func infDynamic(br *infBits, st *infState) bool {
 			if i == 0 {
 				return false
 			}
-			rep, v = 3+int(br.take(2)), lens[i-1]
+			rep, v = 3+int(buf&3), lens[i-1]
+			buf >>= 2
+			n -= 2
 		case 17:
-			rep = 3 + int(br.take(3))
+			rep = 3 + int(buf&7)
+			buf >>= 3
+			n -= 3
 		default:
-			rep = 11 + int(br.take(7))
+			rep = 11 + int(buf&127)
+			buf >>= 7
+			n -= 7
 		}
 		if i+rep > len(lens) {
 			return false
 		}
-		for k := range rep {
-			lens[i+k] = v
+		run := lens[i : i+rep]
+		for k := range run {
+			run[k] = v
 		}
+		inLit := min(max(nlit-i, 0), rep) // a run may cross into the distance lengths
+		cnt[0][v] += uint16(inLit)
+		cnt[1][v] += uint16(rep - inLit)
 		i += rep
 	}
+	br.buf, br.n, br.ip = buf, n, ip
 	return lens[256] != 0 &&
-		infBuild(st.lit[:], lens[:nlit], infLitBits, infLitEntry) &&
-		infBuild(st.dist[:], lens[nlit:], infDistBits, infDistEntry)
+		infBuildCounted(st.lit[:], lens[:nlit], &cnt[0], infLitBits, infLitRes[:], st.sorted[:]) &&
+		infBuildCounted(st.dist[:], lens[nlit:], &cnt[1], infDistBits, infDistRes[:], st.sorted[:])
 }
 
 // =============================================================================

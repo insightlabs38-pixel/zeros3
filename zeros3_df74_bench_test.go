@@ -6,6 +6,7 @@ package main
 import (
 	"bytes"
 	"compress/flate"
+	"context"
 	"crypto/sha256"
 	"fmt"
 	"io/fs"
@@ -202,10 +203,21 @@ func TestDF74Decode(t *testing.T) {
 func BenchmarkDF74Decode(b *testing.B) {
 	for _, st := range df74Stores(b) {
 		recs, total := df74DecodeSet(b, st[1])
+		if os.Getenv("ZEROS3_DF74_CLASS") == "small" {
+			var keep []df74Rec
+			total = 0
+			for _, r := range recs {
+				if r.logical <= 4<<10 {
+					keep = append(keep, r)
+					total += r.logical
+				}
+			}
+			recs = keep
+		}
 		for _, arm := range []struct {
 			name string
 			f    func(dst, src, dict []byte) error
-		}{{"old", inflateExact}, {"new", inflateExact2}} {
+		}{{"old", inflateExactDF19}, {"new", inflateExact}} {
 			b.Run(st[0]+"/"+arm.name, func(b *testing.B) {
 				out := make([]byte, 1<<20)
 				b.SetBytes(int64(total))
@@ -234,6 +246,26 @@ func TestDF74Encode(t *testing.T) {
 			}
 			datas = append(datas, d)
 		}
+		{
+			var pd pdEncoder
+			var dst []byte
+			best, size, fails := math.Inf(1), 0, 0
+			for range 3 {
+				size, fails = 0, 0
+				t0 := time.Now()
+				for _, d := range datas {
+					var ok bool
+					dst, ok = pd.Encode(dst[:0], nil, d, len(d)+64)
+					if !ok {
+						fails++
+					}
+					size += len(dst)
+				}
+				best = min(best, time.Since(t0).Seconds())
+			}
+			t.Logf(`{"store":%q,"level":"pd","records":%d,"logical":%d,"stored":%d,"ratio":%.4f,"enc_ns_b":%.2f,"fails":%d}`, st[0], len(datas), total, size,
+				float64(size)/float64(total), best*1e9/float64(total), fails)
+		}
 		for _, lvl := range []int{1, 2, 3, 4, 5, 6, 9} {
 			w, _ := flate.NewWriter(nil, lvl)
 			var buf bytes.Buffer
@@ -256,26 +288,26 @@ func TestDF74Encode(t *testing.T) {
 	}
 }
 
-// df74Agree requires inflateExact2 to make inflateExact's decision and bytes.
+// df74Agree requires inflateExact to make inflateExact's decision and bytes.
 func df74Agree(t testing.TB, src, dict []byte, n int) {
 	a := make([]byte, n)
 	b := make([]byte, n)
-	ea := inflateExact(a, src, dict)
-	eb := inflateExact2(b, src, dict)
+	ea := inflateExactDF19(a, src, dict)
+	eb := inflateExact(b, src, dict)
 	if (ea == nil) != (eb == nil) || ea == nil && !bytes.Equal(a, b) {
 		t.Fatalf("disagree: old %v new %v (n %d, src %d)", ea, eb, n, len(src))
 	}
 	// bounded decodes too
 	for _, lim := range []int{n, n + 1, 2*n + 7} {
-		oa, ea := inflateInto(make([]byte, min(lim, 16)), src, dict, lim)
-		ob, eb := inflateInto2(make([]byte, min(lim, 16)), src, dict, lim)
+		oa, ea := inflateIntoDF19(make([]byte, min(lim, 16)), src, dict, lim)
+		ob, eb := inflateInto(make([]byte, min(lim, 16)), src, dict, lim)
 		if (ea == nil) != (eb == nil) || ea == nil && !bytes.Equal(oa, ob) {
 			t.Fatalf("bounded disagree lim %d: old %v new %v", lim, ea, eb)
 		}
 	}
 }
 
-func TestDF74ProtoAgrees(t *testing.T) {
+func TestDF74InflateAgrees(t *testing.T) {
 	dict := bytes.Repeat([]byte("dictionary context for preset records. "), 900)[:32<<10]
 	for _, d := range df19InflateSamples() {
 		for _, lvl := range []int{0, 1, 2, 5, 6, 9, flate.HuffmanOnly} {
@@ -313,7 +345,7 @@ func TestDF74ProtoAgrees(t *testing.T) {
 	}
 }
 
-func FuzzDF74Proto(f *testing.F) {
+func FuzzDF74Inflate(f *testing.F) {
 	for _, d := range df19InflateSamples()[:12] {
 		f.Add(df19Deflate(f, d, nil, 6), uint16(len(d)), false)
 		f.Add(df19Deflate(f, d, nil, 1), uint16(len(d)), false)
@@ -328,13 +360,13 @@ func FuzzDF74Proto(f *testing.F) {
 	})
 }
 
-// TestDF74BuildAgrees checks i2Build against infBuild on code-length sets:
+// TestDF74BuildAgrees checks infBuild against the DF19 builder on code-length sets:
 // every 15-bit input decodes to the same symbol and length (or both bad).
 func TestDF74BuildAgrees(t *testing.T) {
 	r := uint64(74)
 	next := func() uint64 { r = r*6364136223846793005 + 1442695040888963407; return r >> 33 }
-	var st i2State
-	var old infState
+	var st infState
+	var old o19State
 	accepted := 0
 	defer func() { t.Logf("accepted %d", accepted) }()
 	for iter := range 3000 {
@@ -379,14 +411,13 @@ func TestDF74BuildAgrees(t *testing.T) {
 				}
 			}
 		}
-		tb, size := uint(i2LitBits), i2LitSize
-		res := i2LitRes[:]
-		otb := uint(infLitBits)
-		oent := infLitEntry
+		tb := uint(infLitBits)
+		res := infLitRes[:]
+		otb := uint(o19LitBits)
+		oent := o19LitEntry
 		if n == 30 {
-			tb, size, res, otb, oent = i2DistBits, i2DistSize, i2DistRes[:], infDistBits, infDistEntry
+			tb, res, otb, oent = infDistBits, infDistRes[:], o19DistBits, o19DistEntry
 		}
-		_ = size
 		var tbl []uint32
 		var otbl []uint32
 		if n == 30 {
@@ -394,8 +425,8 @@ func TestDF74BuildAgrees(t *testing.T) {
 		} else {
 			tbl, otbl = st.lit[:], old.lit[:]
 		}
-		okN := i2Build(tbl, lens, tb, res, st.sorted[:])
-		okO := infBuild(otbl, lens, otb, oent)
+		okN := infBuild(tbl, lens, tb, res, st.sorted[:])
+		okO := o19Build(otbl, lens, otb, oent)
 		if okN != okO {
 			t.Fatalf("iter %d accept differs: new %v old %v lens %v", iter, okN, okO, lens)
 		}
@@ -404,15 +435,15 @@ func TestDF74BuildAgrees(t *testing.T) {
 		}
 		accepted++
 		for x := range uint64(1 << 15) {
-			b := infBits{buf: x, n: 64}
+			b := o19Bits{buf: x, n: 64}
 			eo := b.sym(otbl, otb)
 			lo := 64 - b.n
 			bn := infBits{buf: x, n: 64}
-			en := bn.i2Sym(tbl, tb)
+			en := bn.sym(tbl, tb)
 			// consume codeword only (bits 8-11 hold code length)
 			ln := (64 - bn.n) + uint((en>>8)&15)
-			badO := eo&infKindMask == infKindBad
-			badN := en&(i2Exc|i2Bad|i2EOB) == i2Bad
+			badO := eo&o19KindMask == o19KindBad
+			badN := en&(infLit|infEOB|infBad) == infBad
 			if badO != badN {
 				t.Fatalf("iter %d x %x bad differs old %x new %x", iter, x, eo, en)
 			}
@@ -423,37 +454,6 @@ func TestDF74BuildAgrees(t *testing.T) {
 				t.Fatalf("iter %d x %x: old val %d len %d, new val %d len %d (e %x)", iter, x, eo>>16, lo, en>>16, ln, en)
 			}
 		}
-	}
-}
-
-// TestDF74PairShare reports, over the dynamic blocks' main literal/length
-// tables of a store, the share of entries that are literals and that pair.
-func TestDF74PairShare(t *testing.T) {
-	for _, st := range df74Stores(t) {
-		recs, _ := df74DecodeSet(t, st[1])
-		var lit, dbl, blocks float64
-		var s i2State
-		for _, r := range recs {
-			if df74FirstBlock(r.stored) != 2 {
-				continue
-			}
-			br := infBits{src: r.stored}
-			br.refill()
-			br.take(3)
-			if !i2Dynamic(&br, &s, true) {
-				t.Fatal("bad")
-			}
-			blocks++
-			for _, e := range s.lit[:1<<i2LitBits] {
-				if e&i2Lit != 0 {
-					lit++
-					if e&i2Double != 0 {
-						dbl++
-					}
-				}
-			}
-		}
-		t.Logf("%s: first blocks %d, literal share %.3f, double share %.3f", st[0], int(blocks), lit/blocks/2048, dbl/blocks/2048)
 	}
 }
 
@@ -469,6 +469,20 @@ func BenchmarkDF74Tables(b *testing.B) {
 			}
 		}
 		b.Run(st[0]+"/old", func(b *testing.B) {
+			var s o19State
+			for b.Loop() {
+				for _, h := range heads {
+					br := o19Bits{src: h}
+					br.refill()
+					br.take(3)
+					if !o19Dynamic(&br, &s) {
+						b.Fatal("bad")
+					}
+				}
+			}
+			b.ReportMetric(float64(b.Elapsed().Nanoseconds())/float64(b.N)/float64(len(heads)), "ns/block")
+		})
+		b.Run(st[0]+"/new", func(b *testing.B) {
 			var s infState
 			for b.Loop() {
 				for _, h := range heads {
@@ -482,78 +496,13 @@ func BenchmarkDF74Tables(b *testing.B) {
 			}
 			b.ReportMetric(float64(b.Elapsed().Nanoseconds())/float64(b.N)/float64(len(heads)), "ns/block")
 		})
-		b.Run(st[0]+"/new", func(b *testing.B) {
-			var s i2State
-			for b.Loop() {
-				for _, h := range heads {
-					br := infBits{src: h}
-					br.refill()
-					br.take(3)
-					if !i2Dynamic(&br, &s, false) {
-						b.Fatal("bad")
-					}
-				}
-			}
-			b.ReportMetric(float64(b.Elapsed().Nanoseconds())/float64(b.N)/float64(len(heads)), "ns/block")
-		})
-	}
-}
-
-// BenchmarkDF74Build times i2BuildCounted alone on the literal/length and
-// distance code lengths of every dynamic first block.
-func BenchmarkDF74Build(b *testing.B) {
-	for _, st := range df74Stores(b) {
-		recs, _ := df74DecodeSet(b, st[1])
-		type set struct {
-			lit, dist []uint8
-			cl, cd    [16]uint16
-		}
-		var sets []set
-		var s i2State
-		for _, r := range recs {
-			if df74FirstBlock(r.stored) != 2 {
-				continue
-			}
-			br := infBits{src: r.stored}
-			br.refill()
-			br.take(3)
-			nlit := int(br.buf&31) + 257
-			ndist := int(br.buf>>5&31) + 1
-			if !i2Dynamic(&br, &s, false) {
-				b.Fatal("bad")
-			}
-			var x set
-			x.lit = slices.Clone(s.lens[:nlit])
-			x.dist = slices.Clone(s.lens[nlit : nlit+ndist])
-			for _, l := range x.lit {
-				x.cl[l]++
-			}
-			for _, l := range x.dist {
-				x.cd[l]++
-			}
-			sets = append(sets, x)
-		}
-		for _, four := range []bool{false, true} {
-			b.Run(fmt.Sprintf("%s/four=%v", st[0], four), func(b *testing.B) {
-				i2Sort4 = four
-				defer func() { i2Sort4 = false }()
-				for b.Loop() {
-					for i := range sets {
-						x := &sets[i]
-						i2BuildCounted(s.lit[:], x.lit, &x.cl, i2LitBits, i2LitRes[:], s.sorted[:])
-						i2BuildCounted(s.dist[:], x.dist, &x.cd, i2DistBits, i2DistRes[:], s.sorted[:])
-					}
-				}
-				b.ReportMetric(float64(b.Elapsed().Nanoseconds())/float64(b.N)/float64(len(sets)), "ns/block")
-			})
-		}
 	}
 }
 
 // df74Arms are the decoder variants TestDF74AB alternates.
 var df74Arms = map[string]func(dst, src, dict []byte) error{
-	"old": inflateExact,
-	"new": inflateExact2,
+	"old": inflateExactDF19,
+	"new": inflateExact,
 }
 
 // TestDF74AB alternates ZEROS3_DF74_ARMS (comma list; repeat a name for an
@@ -602,4 +551,126 @@ func TestDF74AB(t *testing.T) {
 			t.Logf(`{"store":%q,"arm":%q,"slot":%d,"records":%d,"logical":%d,"min_ns_b":%.3f,"med_ns_b":%.3f,"sha":%v}`, st[0], name, a, len(recs), total, v[0], v[len(v)/2], withSHA)
 		}
 	}
+}
+
+// BenchmarkDF74EncodePD times pdEncoder over a store's DEFLATE record contents.
+func BenchmarkDF74EncodePD(b *testing.B) {
+	for _, st := range df74Stores(b) {
+		recs, total := df74DecodeSet(b, st[1])
+		var datas [][]byte
+		for _, r := range recs {
+			d := make([]byte, r.logical)
+			if err := inflateExact(d, r.stored, r.dict); err != nil {
+				b.Fatal(err)
+			}
+			datas = append(datas, d)
+		}
+		b.Run(st[0], func(b *testing.B) {
+			var pd pdEncoder
+			var dst []byte
+			b.SetBytes(int64(total))
+			for b.Loop() {
+				for _, d := range datas {
+					dst, _ = pd.Encode(dst[:0], nil, d, len(d)+64)
+				}
+			}
+		})
+	}
+}
+
+// TestDF74EncodeSweep reports pdEncoder's stored bytes and CPU over a store's
+// DEFLATE record contents for chain/lazy/nice settings (ZEROS3_DF74_PD:
+// semicolon-separated chain,dictChain,nice,lazy), against compress/flate 6.
+func TestDF74EncodeSweep(t *testing.T) {
+	sets := strings.Split(cmp72(os.Getenv("ZEROS3_DF74_PD"), "16,16,128,32;8,8,64,16;4,4,32,8"), ";")
+	for _, st := range df74Stores(t) {
+		recs, total := df74DecodeSet(t, st[1])
+		var datas [][]byte
+		for _, r := range recs {
+			if r.logical <= 4<<10 && os.Getenv("ZEROS3_DF74_ALLSIZES") == "" {
+				continue // small records keep their preset coder
+			}
+			d := make([]byte, r.logical)
+			if err := inflateExact(d, r.stored, r.dict); err != nil {
+				t.Fatal(err)
+			}
+			datas = append(datas, d)
+		}
+		total = 0
+		for _, d := range datas {
+			total += len(d)
+		}
+		run := func(name string, enc func(d []byte) int) {
+			best, size := math.Inf(1), 0
+			for range 3 {
+				size = 0
+				t0 := time.Now()
+				for _, d := range datas {
+					size += enc(d)
+				}
+				best = min(best, time.Since(t0).Seconds())
+			}
+			t.Logf(`{"store":%q,"coder":%q,"records":%d,"logical":%d,"stored":%d,"ratio":%.4f,"enc_ns_b":%.2f}`, st[0], name, len(datas), total, size,
+				float64(size)/float64(total), best*1e9/float64(total))
+		}
+		w, _ := flate.NewWriter(nil, 6)
+		var buf bytes.Buffer
+		run("flate6", func(d []byte) int {
+			buf.Reset()
+			w.Reset(&buf)
+			w.Write(d)
+			w.Close()
+			return min(buf.Len(), len(d))
+		})
+		for _, set := range sets {
+			var p pdParams
+			fmt.Sscanf(set, "%d,%d,%d,%d", &p.chain, &p.dictChain, &p.nice, &p.lazy)
+			var pd pdEncoder
+			pd.P = p
+			var dst []byte
+			run("pd"+set, func(d []byte) int {
+				var ok bool
+				dst, ok = pd.Encode(dst[:0], nil, d, len(d))
+				if !ok {
+					return len(d)
+				}
+				return len(dst)
+			})
+		}
+	}
+}
+
+// TestDF74BuildFiles builds a store at ZEROS3_DF74_STORE from the files listed
+// in ZEROS3_DF74_FILES (one path per line; at most 4 MiB each), seals its
+// segments and runs one online pass with raw recompression and an unlimited
+// budget, as TestDF72Build does for its workloads.
+func TestDF74BuildFiles(t *testing.T) {
+	list, dir := os.Getenv("ZEROS3_DF74_FILES"), os.Getenv("ZEROS3_DF74_STORE")
+	if list == "" || dir == "" {
+		t.Skip("set ZEROS3_DF74_FILES and ZEROS3_DF74_STORE")
+	}
+	b, err := os.ReadFile(list)
+	mustOK(t, err)
+	os.RemoveAll(dir)
+	s, err := openStoreWith(dir, true, true, true)
+	mustOK(t, err)
+	mustOK(t, s.CreateBucket("b"))
+	var logical int64
+	for i, p := range strings.Split(strings.TrimSpace(string(b)), "\n") {
+		body, err := os.ReadFile(p)
+		if err != nil || len(body) == 0 || len(body) > 4<<20 {
+			continue
+		}
+		_, err = s.PutObject("b", fmt.Sprintf("f/%06d", i), body, "application/octet-stream", nil)
+		mustOK(t, err)
+		logical += int64(len(body))
+	}
+	s.sealSegments()
+	o := defaultMaintOptions()
+	o.RecompressRaw, o.MaxRewriteBytes, o.MaxSourcePacks = true, 1<<40, 0
+	_, err = s.maintainOnline(context.Background(), o)
+	mustOK(t, err)
+	mustOK(t, s.Close())
+	a, al, f := df72Phys(t, dir)
+	t.Logf(`{"store":%q,"logical":%d,"apparent":%d,"alloc":%d,"files":%d}`, filepath.Base(dir), logical, a, al, f)
 }
