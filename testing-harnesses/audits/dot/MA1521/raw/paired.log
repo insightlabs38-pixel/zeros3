@@ -1,0 +1,60 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA1521FullBlockEntropy/source65531/lookupfalse-2         	    2410	     32093 ns/op	2041.88 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1521FullBlockEntropy/source65531/lookupfalse-2         	    1368	     48743 ns/op	1344.41 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1521FullBlockEntropy/source65531/lookupfalse-2         	    1154	     66218 ns/op	 989.62 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1521FullBlockEntropy/source65531/lookuptrue-2          	    2190	     31601 ns/op	2073.68 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1521FullBlockEntropy/source65531/lookuptrue-2          	    2186	     28101 ns/op	2331.99 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1521FullBlockEntropy/source65531/lookuptrue-2          	    1518	     46601 ns/op	1406.22 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1521FullBlockEntropy/archive65531/lookupfalse-2        	    2379	     29729 ns/op	2204.28 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1521FullBlockEntropy/archive65531/lookupfalse-2        	    2748	     26128 ns/op	2508.10 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1521FullBlockEntropy/archive65531/lookupfalse-2        	    2232	     30373 ns/op	2157.54 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1521FullBlockEntropy/archive65531/lookuptrue-2         	    3039	     27503 ns/op	2382.72 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1521FullBlockEntropy/archive65531/lookuptrue-2         	    2515	     24884 ns/op	2633.51 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1521FullBlockEntropy/archive65531/lookuptrue-2         	    2968	     26739 ns/op	2450.75 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1521FullBlockEntropy/periodic65531/lookupfalse-2       	    2272	     28814 ns/op	2274.24 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1521FullBlockEntropy/periodic65531/lookupfalse-2       	    3315	     30220 ns/op	2168.48 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1521FullBlockEntropy/periodic65531/lookupfalse-2       	    2751	     27860 ns/op	2352.13 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1521FullBlockEntropy/periodic65531/lookuptrue-2        	    3505	     22795 ns/op	2874.77 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1521FullBlockEntropy/periodic65531/lookuptrue-2        	    3036	     31124 ns/op	2105.51 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1521FullBlockEntropy/periodic65531/lookuptrue-2        	    3087	     22237 ns/op	2946.91 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1521FullBlockEntropy/source65536/lookupfalse-2         	    2941	     27505 ns/op	2382.67 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1521FullBlockEntropy/source65536/lookupfalse-2         	    2574	     29138 ns/op	2249.19 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1521FullBlockEntropy/source65536/lookupfalse-2         	    2498	     29284 ns/op	2237.92 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1521FullBlockEntropy/source65536/lookuptrue-2          	    3013	     25250 ns/op	2595.47 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1521FullBlockEntropy/source65536/lookuptrue-2          	    2313	     26707 ns/op	2453.91 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1521FullBlockEntropy/source65536/lookuptrue-2          	    3031	     25451 ns/op	2574.99 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1521FullBlockEntropy/source65536/termsfalse-2          	   43354	      1729 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1521FullBlockEntropy/source65536/termsfalse-2          	   45915	      1595 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1521FullBlockEntropy/source65536/termsfalse-2          	   41205	      1609 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1521FullBlockEntropy/source65536/termstrue-2           	  100252	       713.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1521FullBlockEntropy/source65536/termstrue-2           	  107208	       667.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1521FullBlockEntropy/source65536/termstrue-2           	  108138	      1036 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1521FullBlockEntropy/archive65536/lookupfalse-2        	     997	     63130 ns/op	1038.11 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1521FullBlockEntropy/archive65536/lookupfalse-2        	    2751	     25622 ns/op	2557.77 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1521FullBlockEntropy/archive65536/lookupfalse-2        	    2527	     29714 ns/op	2205.57 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1521FullBlockEntropy/archive65536/lookuptrue-2         	    2845	     23030 ns/op	2845.69 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1521FullBlockEntropy/archive65536/lookuptrue-2         	    3038	     23059 ns/op	2842.12 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1521FullBlockEntropy/archive65536/lookuptrue-2         	    3439	     20729 ns/op	3161.62 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1521FullBlockEntropy/archive65536/termsfalse-2         	   10000	      7130 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1521FullBlockEntropy/archive65536/termsfalse-2         	   10000	      6820 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1521FullBlockEntropy/archive65536/termsfalse-2         	   14619	      4660 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1521FullBlockEntropy/archive65536/termstrue-2          	  281359	       275.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1521FullBlockEntropy/archive65536/termstrue-2          	  269740	       263.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1521FullBlockEntropy/archive65536/termstrue-2          	  260084	       262.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1521FullBlockEntropy/periodic65536/lookupfalse-2       	    3115	     27052 ns/op	2422.61 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1521FullBlockEntropy/periodic65536/lookupfalse-2       	    3114	     28572 ns/op	2293.69 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1521FullBlockEntropy/periodic65536/lookupfalse-2       	    3524	     23072 ns/op	2840.56 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1521FullBlockEntropy/periodic65536/lookuptrue-2        	    3124	     21766 ns/op	3010.89 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1521FullBlockEntropy/periodic65536/lookuptrue-2        	    3069	     22052 ns/op	2971.93 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1521FullBlockEntropy/periodic65536/lookuptrue-2        	    3412	     22632 ns/op	2895.69 MB/s	       0 B/op	       0 allocs/op
+BenchmarkMA1521FullBlockEntropy/periodic65536/termsfalse-2        	  543582	       114.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1521FullBlockEntropy/periodic65536/termsfalse-2        	  684087	       119.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1521FullBlockEntropy/periodic65536/termsfalse-2        	  598046	       110.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1521FullBlockEntropy/periodic65536/termstrue-2         	  512419	       119.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1521FullBlockEntropy/periodic65536/termstrue-2         	  487495	       124.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1521FullBlockEntropy/periodic65536/termstrue-2         	  674188	       132.7 ns/op	       0 B/op	       0 allocs/op
+PASS
+ok  	zeros3	4.415s

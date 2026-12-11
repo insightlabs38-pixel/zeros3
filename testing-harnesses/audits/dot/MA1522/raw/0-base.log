@@ -1,0 +1,17 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA1522GateAndChosenCodec/source65536/gate-2         	    3484	     24579 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1522GateAndChosenCodec/source65536/encode-2       	       5	  16108202 ns/op	  595353 B/op	       6 allocs/op
+BenchmarkMA1522GateAndChosenCodec/source65423/gate-2         	    3807	     29478 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1522GateAndChosenCodec/source65423/encode-2       	       3	  34550815 ns/op	  956757 B/op	      10 allocs/op
+BenchmarkMA1522GateAndChosenCodec/git65536/gate-2            	    3162	     27573 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1522GateAndChosenCodec/git65536/encode-2          	    1010	     76877 ns/op	    2003 B/op	       0 allocs/op
+BenchmarkMA1522GateAndChosenCodec/git65423/gate-2            	    3810	     24494 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1522GateAndChosenCodec/git65423/encode-2          	    1268	     72649 ns/op	    1589 B/op	       0 allocs/op
+BenchmarkMA1522GateAndChosenCodec/ffmpeg65536/gate-2         	    3687	     24483 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1522GateAndChosenCodec/ffmpeg65536/encode-2       	    1232	     71525 ns/op	    1642 B/op	       0 allocs/op
+BenchmarkMA1522GateAndChosenCodec/ffmpeg65423/gate-2         	    3638	     24844 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1522GateAndChosenCodec/ffmpeg65423/encode-2       	     727	    117025 ns/op	    2772 B/op	       0 allocs/op
+PASS
