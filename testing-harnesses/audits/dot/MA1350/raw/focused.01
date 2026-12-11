@@ -1,0 +1,95 @@
+    ma1350_primary_price_linux_test.go:91: MA1350-timing lane=text-duplicate dup=123 trial=3 pair=4 mode=1 alloc=321872 ns=1316124
+    ma1350_primary_price_linux_test.go:120: MA1350 lane=text-duplicate trial=3 primary=901 physical=1024 sampled=65536 estimate=801336 exact=512172 threshold=1066004 prediction=false all_primary=false corrected=512172 new_prediction=false dup=123
+=== RUN   TestMA1350PrimaryProbeScale/text-duplicate-205-00
+    ma1350_primary_price_linux_test.go:91: MA1350-timing lane=text-duplicate dup=205 trial=0 pair=0 mode=0 alloc=328384 ns=1311598
+    ma1350_primary_price_linux_test.go:91: MA1350-timing lane=text-duplicate dup=205 trial=0 pair=0 mode=1 alloc=320464 ns=1580499
+    ma1350_primary_price_linux_test.go:91: MA1350-timing lane=text-duplicate dup=205 trial=0 pair=1 mode=1 alloc=320464 ns=1895438
+    ma1350_primary_price_linux_test.go:91: MA1350-timing lane=text-duplicate dup=205 trial=0 pair=1 mode=0 alloc=328384 ns=1457538
+    ma1350_primary_price_linux_test.go:91: MA1350-timing lane=text-duplicate dup=205 trial=0 pair=2 mode=0 alloc=328384 ns=1443827
+    ma1350_primary_price_linux_test.go:91: MA1350-timing lane=text-duplicate dup=205 trial=0 pair=2 mode=1 alloc=320464 ns=1363165
+    ma1350_primary_price_linux_test.go:91: MA1350-timing lane=text-duplicate dup=205 trial=0 pair=3 mode=1 alloc=320464 ns=1268794
+    ma1350_primary_price_linux_test.go:91: MA1350-timing lane=text-duplicate dup=205 trial=0 pair=3 mode=0 alloc=328384 ns=1250555
+    ma1350_primary_price_linux_test.go:91: MA1350-timing lane=text-duplicate dup=205 trial=0 pair=4 mode=0 alloc=328384 ns=1443266
+    ma1350_primary_price_linux_test.go:91: MA1350-timing lane=text-duplicate dup=205 trial=0 pair=4 mode=1 alloc=320464 ns=1265688
+    ma1350_primary_price_linux_test.go:120: MA1350 lane=text-duplicate trial=0 primary=819 physical=1024 sampled=65536 estimate=1378854 exact=853620 threshold=1066004 prediction=true all_primary=false corrected=853620 new_prediction=false dup=205
+=== RUN   TestMA1350PrimaryProbeScale/text-duplicate-205-01
+    ma1350_primary_price_linux_test.go:91: MA1350-timing lane=text-duplicate dup=205 trial=1 pair=0 mode=0 alloc=328384 ns=1414584
+    ma1350_primary_price_linux_test.go:91: MA1350-timing lane=text-duplicate dup=205 trial=1 pair=0 mode=1 alloc=320464 ns=1426390
+    ma1350_primary_price_linux_test.go:91: MA1350-timing lane=text-duplicate dup=205 trial=1 pair=1 mode=1 alloc=320464 ns=1368043
+    ma1350_primary_price_linux_test.go:91: MA1350-timing lane=text-duplicate dup=205 trial=1 pair=1 mode=0 alloc=328384 ns=1662887
+    ma1350_primary_price_linux_test.go:91: MA1350-timing lane=text-duplicate dup=205 trial=1 pair=2 mode=0 alloc=328384 ns=1337186
+    ma1350_primary_price_linux_test.go:91: MA1350-timing lane=text-duplicate dup=205 trial=1 pair=2 mode=1 alloc=320464 ns=1333972
+    ma1350_primary_price_linux_test.go:91: MA1350-timing lane=text-duplicate dup=205 trial=1 pair=3 mode=1 alloc=320464 ns=1252739
+    ma1350_primary_price_linux_test.go:91: MA1350-timing lane=text-duplicate dup=205 trial=1 pair=3 mode=0 alloc=328384 ns=1430548
+    ma1350_primary_price_linux_test.go:91: MA1350-timing lane=text-duplicate dup=205 trial=1 pair=4 mode=0 alloc=328384 ns=1512855
+    ma1350_primary_price_linux_test.go:91: MA1350-timing lane=text-duplicate dup=205 trial=1 pair=4 mode=1 alloc=320464 ns=1266600
+    ma1350_primary_price_linux_test.go:120: MA1350 lane=text-duplicate trial=1 primary=819 physical=1024 sampled=65536 estimate=1243924 exact=853620 threshold=1066004 prediction=true all_primary=false corrected=853620 new_prediction=false dup=205
+=== RUN   TestMA1350PrimaryProbeScale/text-duplicate-205-02
+    ma1350_primary_price_linux_test.go:91: MA1350-timing lane=text-duplicate dup=205 trial=2 pair=0 mode=0 alloc=328480 ns=1914377
+    ma1350_primary_price_linux_test.go:91: MA1350-timing lane=text-duplicate dup=205 trial=2 pair=0 mode=1 alloc=320464 ns=1186609
+    ma1350_primary_price_linux_test.go:91: MA1350-timing lane=text-duplicate dup=205 trial=2 pair=1 mode=1 alloc=320464 ns=1167991
+    ma1350_primary_price_linux_test.go:91: MA1350-timing lane=text-duplicate dup=205 trial=2 pair=1 mode=0 alloc=328480 ns=1237396
+    ma1350_primary_price_linux_test.go:91: MA1350-timing lane=text-duplicate dup=205 trial=2 pair=2 mode=0 alloc=328480 ns=1263755
+    ma1350_primary_price_linux_test.go:91: MA1350-timing lane=text-duplicate dup=205 trial=2 pair=2 mode=1 alloc=320464 ns=1490157
+    ma1350_primary_price_linux_test.go:91: MA1350-timing lane=text-duplicate dup=205 trial=2 pair=3 mode=1 alloc=320464 ns=1203124
+    ma1350_primary_price_linux_test.go:91: MA1350-timing lane=text-duplicate dup=205 trial=2 pair=3 mode=0 alloc=328480 ns=1350667
+    ma1350_primary_price_linux_test.go:91: MA1350-timing lane=text-duplicate dup=205 trial=2 pair=4 mode=0 alloc=328480 ns=1220651
+    ma1350_primary_price_linux_test.go:91: MA1350-timing lane=text-duplicate dup=205 trial=2 pair=4 mode=1 alloc=320464 ns=1296635
+    ma1350_primary_price_linux_test.go:120: MA1350 lane=text-duplicate trial=2 primary=819 physical=1024 sampled=65536 estimate=1375323 exact=853620 threshold=1066004 prediction=true all_primary=false corrected=853620 new_prediction=false dup=205
+=== RUN   TestMA1350PrimaryProbeScale/text-duplicate-205-03
+    ma1350_primary_price_linux_test.go:91: MA1350-timing lane=text-duplicate dup=205 trial=3 pair=0 mode=0 alloc=325824 ns=4178741
+    ma1350_primary_price_linux_test.go:91: MA1350-timing lane=text-duplicate dup=205 trial=3 pair=0 mode=1 alloc=317904 ns=4270719
+    ma1350_primary_price_linux_test.go:91: MA1350-timing lane=text-duplicate dup=205 trial=3 pair=1 mode=1 alloc=317904 ns=3642663
+    ma1350_primary_price_linux_test.go:91: MA1350-timing lane=text-duplicate dup=205 trial=3 pair=1 mode=0 alloc=325824 ns=3999701
+    ma1350_primary_price_linux_test.go:91: MA1350-timing lane=text-duplicate dup=205 trial=3 pair=2 mode=0 alloc=325824 ns=3200536
+    ma1350_primary_price_linux_test.go:91: MA1350-timing lane=text-duplicate dup=205 trial=3 pair=2 mode=1 alloc=317904 ns=3074286
+    ma1350_primary_price_linux_test.go:91: MA1350-timing lane=text-duplicate dup=205 trial=3 pair=3 mode=1 alloc=317904 ns=2427290
+    ma1350_primary_price_linux_test.go:91: MA1350-timing lane=text-duplicate dup=205 trial=3 pair=3 mode=0 alloc=325824 ns=4929924
+    ma1350_primary_price_linux_test.go:91: MA1350-timing lane=text-duplicate dup=205 trial=3 pair=4 mode=0 alloc=325824 ns=3297843
+    ma1350_primary_price_linux_test.go:91: MA1350-timing lane=text-duplicate dup=205 trial=3 pair=4 mode=1 alloc=317904 ns=2757809
+    ma1350_primary_price_linux_test.go:120: MA1350 lane=text-duplicate trial=3 primary=819 physical=1024 sampled=65536 estimate=1245460 exact=853620 threshold=1066004 prediction=true all_primary=false corrected=853620 new_prediction=false dup=205
+=== RUN   TestMA1350PrimaryProbeScale/text-duplicate-356-00
+    ma1350_primary_price_linux_test.go:91: MA1350-timing lane=text-duplicate dup=356 trial=0 pair=0 mode=0 alloc=328384 ns=1717500
+    ma1350_primary_price_linux_test.go:91: MA1350-timing lane=text-duplicate dup=356 trial=0 pair=0 mode=1 alloc=319056 ns=1231537
+    ma1350_primary_price_linux_test.go:91: MA1350-timing lane=text-duplicate dup=356 trial=0 pair=1 mode=1 alloc=319056 ns=1342885
+    ma1350_primary_price_linux_test.go:91: MA1350-timing lane=text-duplicate dup=356 trial=0 pair=1 mode=0 alloc=328384 ns=1289203
+    ma1350_primary_price_linux_test.go:91: MA1350-timing lane=text-duplicate dup=356 trial=0 pair=2 mode=0 alloc=328384 ns=1431048
+    ma1350_primary_price_linux_test.go:91: MA1350-timing lane=text-duplicate dup=356 trial=0 pair=2 mode=1 alloc=319056 ns=1791011
+    ma1350_primary_price_linux_test.go:91: MA1350-timing lane=text-duplicate dup=356 trial=0 pair=3 mode=1 alloc=319056 ns=1162503
+    ma1350_primary_price_linux_test.go:91: MA1350-timing lane=text-duplicate dup=356 trial=0 pair=3 mode=0 alloc=328384 ns=1260501
+    ma1350_primary_price_linux_test.go:91: MA1350-timing lane=text-duplicate dup=356 trial=0 pair=4 mode=0 alloc=328384 ns=1376356
+    ma1350_primary_price_linux_test.go:91: MA1350-timing lane=text-duplicate dup=356 trial=0 pair=4 mode=1 alloc=319056 ns=1334082
+    ma1350_primary_price_linux_test.go:120: MA1350 lane=text-duplicate trial=0 primary=668 physical=1024 sampled=65536 estimate=2013778 exact=1482384 threshold=1066004 prediction=true all_primary=true corrected=1482384 new_prediction=true dup=356
+=== RUN   TestMA1350PrimaryProbeScale/text-duplicate-356-01
+    ma1350_primary_price_linux_test.go:91: MA1350-timing lane=text-duplicate dup=356 trial=1 pair=0 mode=0 alloc=328384 ns=1398238
+    ma1350_primary_price_linux_test.go:91: MA1350-timing lane=text-duplicate dup=356 trial=1 pair=0 mode=1 alloc=319056 ns=1258999
+    ma1350_primary_price_linux_test.go:91: MA1350-timing lane=text-duplicate dup=356 trial=1 pair=1 mode=1 alloc=319056 ns=1255032
+    ma1350_primary_price_linux_test.go:91: MA1350-timing lane=text-duplicate dup=356 trial=1 pair=1 mode=0 alloc=328384 ns=1315443
+    ma1350_primary_price_linux_test.go:91: MA1350-timing lane=text-duplicate dup=356 trial=1 pair=2 mode=0 alloc=328384 ns=1210886
+    ma1350_primary_price_linux_test.go:91: MA1350-timing lane=text-duplicate dup=356 trial=1 pair=2 mode=1 alloc=319056 ns=1183935
+    ma1350_primary_price_linux_test.go:91: MA1350-timing lane=text-duplicate dup=356 trial=1 pair=3 mode=1 alloc=319056 ns=1342745
+    ma1350_primary_price_linux_test.go:91: MA1350-timing lane=text-duplicate dup=356 trial=1 pair=3 mode=0 alloc=328384 ns=1304587
+    ma1350_primary_price_linux_test.go:91: MA1350-timing lane=text-duplicate dup=356 trial=1 pair=4 mode=0 alloc=328384 ns=1422805
+    ma1350_primary_price_linux_test.go:91: MA1350-timing lane=text-duplicate dup=356 trial=1 pair=4 mode=1 alloc=319056 ns=1244466
+    ma1350_primary_price_linux_test.go:120: MA1350 lane=text-duplicate trial=1 primary=668 physical=1024 sampled=65536 estimate=2014696 exact=1482384 threshold=1066004 prediction=true all_primary=true corrected=1482384 new_prediction=true dup=356
+=== RUN   TestMA1350PrimaryProbeScale/text-duplicate-356-02
+    ma1350_primary_price_linux_test.go:91: MA1350-timing lane=text-duplicate dup=356 trial=2 pair=0 mode=0 alloc=328480 ns=1323435
+    ma1350_primary_price_linux_test.go:91: MA1350-timing lane=text-duplicate dup=356 trial=2 pair=0 mode=1 alloc=319056 ns=1270916
+    ma1350_primary_price_linux_test.go:91: MA1350-timing lane=text-duplicate dup=356 trial=2 pair=1 mode=1 alloc=319056 ns=1221351
+    ma1350_primary_price_linux_test.go:91: MA1350-timing lane=text-duplicate dup=356 trial=2 pair=1 mode=0 alloc=328480 ns=1279559
+    ma1350_primary_price_linux_test.go:91: MA1350-timing lane=text-duplicate dup=356 trial=2 pair=2 mode=0 alloc=328480 ns=1270445
+    ma1350_primary_price_linux_test.go:91: MA1350-timing lane=text-duplicate dup=356 trial=2 pair=2 mode=1 alloc=319056 ns=1157245
+    ma1350_primary_price_linux_test.go:91: MA1350-timing lane=text-duplicate dup=356 trial=2 pair=3 mode=1 alloc=319056 ns=1109112
+    ma1350_primary_price_linux_test.go:91: MA1350-timing lane=text-duplicate dup=356 trial=2 pair=3 mode=0 alloc=328480 ns=1270506
+    ma1350_primary_price_linux_test.go:91: MA1350-timing lane=text-duplicate dup=356 trial=2 pair=4 mode=0 alloc=328480 ns=1286130
+    ma1350_primary_price_linux_test.go:91: MA1350-timing lane=text-duplicate dup=356 trial=2 pair=4 mode=1 alloc=319056 ns=1184576
+    ma1350_primary_price_linux_test.go:120: MA1350 lane=text-duplicate trial=2 primary=668 physical=1024 sampled=65536 estimate=2117986 exact=1482384 threshold=1066004 prediction=true all_primary=true corrected=1482384 new_prediction=true dup=356
+=== RUN   TestMA1350PrimaryProbeScale/text-duplicate-356-03
+    ma1350_primary_price_linux_test.go:91: MA1350-timing lane=text-duplicate dup=356 trial=3 pair=0 mode=0 alloc=328480 ns=1821857
+    ma1350_primary_price_linux_test.go:91: MA1350-timing lane=text-duplicate dup=356 trial=3 pair=0 mode=1 alloc=319056 ns=1186780
+    ma1350_primary_price_linux_test.go:91: MA1350-timing lane=text-duplicate dup=356 trial=3 pair=1 mode=1 alloc=319056 ns=1449746
+    ma1350_primary_price_linux_test.go:91: MA1350-timing lane=text-duplicate dup=356 trial=3 pair=1 mode=0 alloc=328480 ns=1455284
+    ma1350_primary_price_linux_test.go:91: MA1350-timing lane=text-duplicate dup=356 trial=3 pair=2 mode=0 alloc=328480 ns=1383566
+    ma1350_primary_price_linux_test.go:91: MA1350-timing lane=text-duplicate dup=356 trial=3 pair=2 mode=1 alloc=319056 ns=1258808
+    ma1350_primary_price_linux_test.go:91: MA1350-timing lane=text-duplicate dup=356 trial=3 pair=3 mode=1 alloc=319056 ns=1279189
+    ma1350_primary_price_linux_test.go:91: MA1350-timing lane=text-duplicate dup=356 trial=3 pair=3 mode=0 alloc=328480 ns=1307031

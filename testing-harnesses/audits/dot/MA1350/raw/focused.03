@@ -1,0 +1,31 @@
+    ma1350_primary_price_linux_test.go:91: MA1350-timing lane=text-primary dup=205 trial=3 pair=3 mode=0 alloc=324672 ns=1768134
+    ma1350_primary_price_linux_test.go:91: MA1350-timing lane=text-primary dup=205 trial=3 pair=4 mode=0 alloc=324672 ns=1475613
+    ma1350_primary_price_linux_test.go:91: MA1350-timing lane=text-primary dup=205 trial=3 pair=4 mode=1 alloc=269152 ns=1708653
+    ma1350_primary_price_linux_test.go:120: MA1350 lane=text-primary trial=3 primary=819 physical=1024 sampled=65536 estimate=2552226 exact=2940237 threshold=1066004 prediction=true all_primary=true corrected=2936337 new_prediction=true dup=205
+--- PASS: TestMA1350PrimaryProbeScale (3.43s)
+    --- PASS: TestMA1350PrimaryProbeScale/text-duplicate-51-00 (0.12s)
+    --- PASS: TestMA1350PrimaryProbeScale/text-duplicate-51-01 (0.13s)
+    --- PASS: TestMA1350PrimaryProbeScale/text-duplicate-51-02 (0.12s)
+    --- PASS: TestMA1350PrimaryProbeScale/text-duplicate-51-03 (0.12s)
+    --- PASS: TestMA1350PrimaryProbeScale/text-duplicate-123-00 (0.11s)
+    --- PASS: TestMA1350PrimaryProbeScale/text-duplicate-123-01 (0.12s)
+    --- PASS: TestMA1350PrimaryProbeScale/text-duplicate-123-02 (0.12s)
+    --- PASS: TestMA1350PrimaryProbeScale/text-duplicate-123-03 (0.12s)
+    --- PASS: TestMA1350PrimaryProbeScale/text-duplicate-205-00 (0.12s)
+    --- PASS: TestMA1350PrimaryProbeScale/text-duplicate-205-01 (0.13s)
+    --- PASS: TestMA1350PrimaryProbeScale/text-duplicate-205-02 (0.12s)
+    --- PASS: TestMA1350PrimaryProbeScale/text-duplicate-205-03 (0.49s)
+    --- PASS: TestMA1350PrimaryProbeScale/text-duplicate-356-00 (0.19s)
+    --- PASS: TestMA1350PrimaryProbeScale/text-duplicate-356-01 (0.11s)
+    --- PASS: TestMA1350PrimaryProbeScale/text-duplicate-356-02 (0.12s)
+    --- PASS: TestMA1350PrimaryProbeScale/text-duplicate-356-03 (0.12s)
+    --- PASS: TestMA1350PrimaryProbeScale/random-control-205-00 (0.11s)
+    --- PASS: TestMA1350PrimaryProbeScale/random-control-205-01 (0.12s)
+    --- PASS: TestMA1350PrimaryProbeScale/random-control-205-02 (0.12s)
+    --- PASS: TestMA1350PrimaryProbeScale/random-control-205-03 (0.12s)
+    --- PASS: TestMA1350PrimaryProbeScale/text-primary-205-00 (0.15s)
+    --- PASS: TestMA1350PrimaryProbeScale/text-primary-205-01 (0.14s)
+    --- PASS: TestMA1350PrimaryProbeScale/text-primary-205-02 (0.16s)
+    --- PASS: TestMA1350PrimaryProbeScale/text-primary-205-03 (0.17s)
+PASS
+ok  	zeros3	3.441s
