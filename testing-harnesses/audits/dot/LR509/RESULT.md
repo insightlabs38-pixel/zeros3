@@ -1,0 +1,9 @@
+# LR509: real charging can expose a capacity cliff
+
+[SEA 2025's comparative static-index study](https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.SEA.2025.5) separates lookup, build memory, and footprint, and shows that compact encodings do not automatically improve lookup. [Nemo, ASPLOS 2026](https://arxiv.org/html/2603.09605v1) takes the same separation beyond RAM: its index-cache policy trades metadata residency against device work. These are method pointers, not data for the ZeroS3 simulation.
+
+The current parsed remote read-index cache holds an encoded byte buffer plus a decoded row array. Its 32 MiB accounting only counts the buffer. Shadow the exact byte-based LRU in four synthetic fixture families and five locality profiles, 30,000 references each. No filesystem, network, or wall time measurements. Add 40 bytes per decoded entry for incumbent accounting on amd64 or 16/8 bytes for the two candidate projected layouts. Object headers, maps, allocator size classes and RSS are out of scope. The one-oversized-entry exception remains modeled.
+
+In the raw-heavy case, legacy accounting reports 32 MiB while the modeled retained buffer and row arrays peak at 43.42 MiB. Charging the same representation at 32 MiB increases raw hot/scan index reads 28%, versus 10% with keyed rows and 5% with offsets only. In a shifting set placed near the boundary, fully charging the old rows increases rereads sharply (113→2,481 MB), while projected offsets hold to 126 MB; this is intentionally a cliff stress, not a fleet forecast. Fitting warm controls have unchanged misses. Neither a cap tweak nor a representation switch should be made on these tapes alone.
+
+Run with `node model.js`. Next measure actual archive-backed remote indexes and reader latency before coupling a compact layout to accounting. The accounting fix and lookup/layout choice should be benchmarked separately.
