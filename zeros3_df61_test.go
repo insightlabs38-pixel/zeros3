@@ -114,6 +114,7 @@ func TestDF61SegmentFormat2(t *testing.T) {
 func TestDF61MixedSegmentsAndUpgrade(t *testing.T) {
 	useProductionLayout(t)
 	t.Setenv("ZEROS3_MANIFEST_BINARY", "zmf2") // DF71: a DF52-DF60 store writes ZMF2 manifests
+	t.Setenv("ZEROS3_JOURNAL_COMPACT", "put")  // DF73: and ZJP1 journal frames (no journalcompact2 fence)
 	dir := t.TempDir()
 	s, err := OpenStore(dir)
 	mustOK(t, err)

@@ -500,6 +500,7 @@ func TestDF52OldBuildRefuses(t *testing.T) {
 	// A format 1 store: the old build verifies it deeply, then refuses it once migrated.
 	t.Setenv("ZEROS3_PACK_FORMAT", "1")
 	t.Setenv("ZEROS3_MANIFEST_BINARY", "zmf2") // DF71: the DF51 build reads ZMF2, not ZMF4
+	t.Setenv("ZEROS3_JOURNAL_COMPACT", "put")  // DF73: likewise ZJP1 frames, not the journalcompact2 generation
 	legacy := t.TempDir()
 	s = b4OpenMaint(t, legacy)
 	lb := df52Fill(t, s, 120, 4)
