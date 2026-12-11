@@ -1,0 +1,22 @@
+=== RUN   TestMA1234Parallel
+=== RUN   TestMA1234Parallel/0/0
+    ma1234_test.go:261: pair=0 mode=0 body=98439710 digest=d07ba508e149489579e14ff08e36bbe92455b07fd0257c204a7b91a1406458c9 source_reads=196879420 parts=6 declared_bytes=98439710 max_roundtrips=4 alloc=222375936 prehash_ns=69973628 through_complete_ns=555823801
+=== RUN   TestMA1234Parallel/0/1
+    ma1234_test.go:261: pair=0 mode=1 body=98439710 digest=d07ba508e149489579e14ff08e36bbe92455b07fd0257c204a7b91a1406458c9 source_reads=196879420 parts=6 declared_bytes=98439710 max_roundtrips=4 alloc=124220584 prehash_ns=134467950 through_complete_ns=505077870
+=== RUN   TestMA1234Parallel/1/1
+    ma1234_test.go:261: pair=1 mode=1 body=98439710 digest=d07ba508e149489579e14ff08e36bbe92455b07fd0257c204a7b91a1406458c9 source_reads=196879420 parts=6 declared_bytes=98439710 max_roundtrips=4 alloc=123430192 prehash_ns=509848216 through_complete_ns=1016708471
+=== RUN   TestMA1234Parallel/1/0
+    ma1234_test.go:261: pair=1 mode=0 body=98439710 digest=d07ba508e149489579e14ff08e36bbe92455b07fd0257c204a7b91a1406458c9 source_reads=196879420 parts=6 declared_bytes=98439710 max_roundtrips=4 alloc=219023648 prehash_ns=68432704 through_complete_ns=554045319
+=== RUN   TestMA1234Parallel/2/0
+    ma1234_test.go:261: pair=2 mode=0 body=98439710 digest=d07ba508e149489579e14ff08e36bbe92455b07fd0257c204a7b91a1406458c9 source_reads=196879420 parts=6 declared_bytes=98439710 max_roundtrips=4 alloc=221843768 prehash_ns=78531228 through_complete_ns=506171564
+=== RUN   TestMA1234Parallel/2/1
+    ma1234_test.go:261: pair=2 mode=1 body=98439710 digest=d07ba508e149489579e14ff08e36bbe92455b07fd0257c204a7b91a1406458c9 source_reads=196879420 parts=6 declared_bytes=98439710 max_roundtrips=4 alloc=122372280 prehash_ns=147086022 through_complete_ns=557310020
+--- PASS: TestMA1234Parallel (5.05s)
+    --- PASS: TestMA1234Parallel/0/0 (0.68s)
+    --- PASS: TestMA1234Parallel/0/1 (0.66s)
+    --- PASS: TestMA1234Parallel/1/1 (1.19s)
+    --- PASS: TestMA1234Parallel/1/0 (0.67s)
+    --- PASS: TestMA1234Parallel/2/0 (1.14s)
+    --- PASS: TestMA1234Parallel/2/1 (0.71s)
+PASS
+ok  	zeros3	5.067s
