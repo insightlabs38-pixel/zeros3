@@ -1,0 +1,59 @@
+# Q60-1 (TestP3_RepackCrashPointsWithPipelinedStaging heap fault) on the integrated engine. Same host, interleaved, from the repo root.
+# Arms: base 08fcb4bc; cand = DF71 candidate; d72 = DF72 candidate; int2 = final integrated test binary (8c41e6446 test sources, engine 3ae25f55).
+# Fault = runtime "found pointer to free object"/"marked free object"/"found bad pointer in Go heap"; the test reports no result.
+GOGC=5, N=6 each:  base 2/6   cand 6/6   d72 1/6   int2 6/6+6/6
+GOGC=5, int2 with ZEROS3_MANIFEST_BINARY=zmf2 (new stores write ZMF2): 3/6;  default (ZMF4): 6/6
+default GOGC, N=10 each: base 0/10, int2 1/10 (DF69: base 0/12, final 1/12)
+Knobs on int2, GOGC=5, N=8: default 7/8; GODEBUG=asyncpreemptoff=1 6/8; GODEBUG=gcstoptheworld=1 4/8 (faults with a stop-the-world GC);
+  zeros3 built -gcflags='zeros3=-N -l' 8/8; GODEBUG=clobberfree=1 6/6 (no user-level use-after-free surfaces); -race build: 4/4 faults, 0 races reported.
+Trigger isolation (int2, GOGC=5, N=6): the same store and repacks with no simulated crash (24 repacks x2, workers 1 and 4): 0/6;
+  with the crash points: 6/6. Every fault (8/8 with -v) is at the first crash point, workers=1/first_record_appended: the hook panics in
+  packBuilder.addEncoded after the first record; the unwinding goroutine is in deferred purgeServingCaches, the async packWriter's
+  goroutines are left blocked. zeros3.go has no unsafe/linkname/raw syscall; the only mmap (locator rows) is read-only and KeepAlive-guarded.
+Reading: a pre-existing fault on the panic-unwinding path (base faults too), not reached without a panic; compact manifests change allocation
+timing and raise its rate in this test under GC stress. Not repaired; not attributed to DF71 code (no ZMF4 code on the fault path).
+Next: minimal repro of a hook panic out of a pipelined packWriter under GOGC=5 on go1.27.0, then the same on another toolchain.
+## raw runs
+base run1 rc=0 5s pass
+int2 run1 rc=2 0s marked free object
+base run2 rc=0 5s pass
+int2 run2 rc=2 1s marked free object
+base run3 rc=2 5s marked free object
+int2 run3 rc=2 1s marked free object
+base run4 rc=0 5s pass
+int2 run4 rc=2 0s marked free object
+base run5 rc=2 5s marked free object
+int2 run5 rc=2 4s marked free object
+base run6 rc=0 4s pass
+int2 run6 rc=2 1s marked free object
+cand run1 rc=2 0s marked free object
+d72 run1 rc=0 5s pass
+int2 run1 rc=2 1s marked free object
+cand run2 rc=2 0s fatal error: found bad pointer in 
+d72 run2 rc=0 5s pass
+int2 run2 rc=2 1s fatal error: found bad pointer in 
+cand run3 rc=2 0s fatal error: found bad pointer in 
+d72 run3 rc=0 5s pass
+int2 run3 rc=2 1s fatal error: found bad pointer in 
+cand run4 rc=2 0s marked free object
+d72 run4 rc=0 5s pass
+int2 run4 rc=2 1s marked free object
+cand run5 rc=2 0s marked free object
+d72 run5 rc=2 3s marked free object
+int2 run5 rc=2 0s marked free object
+cand run6 rc=2 1s marked free object
+d72 run6 rc=0 5s pass
+int2 run6 rc=2 1s marked free object
+## knobs
+      6 asyncpreemptoff=1 fault
+      2 asyncpreemptoff=1 pass
+      7 default fault
+      1 default pass
+      4 gcstoptheworld=1 fault
+      4 gcstoptheworld=1 pass
+      2 noopt fault fatal error: found bad pointer in 
+      6 noopt fault marked free object
+## default GOGC
+     10 base pass
+      1 int2 fault
+      9 int2 pass

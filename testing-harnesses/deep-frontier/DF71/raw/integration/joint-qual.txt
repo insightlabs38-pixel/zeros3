@@ -48,3 +48,18 @@ ok  	zeros3	196.631s
   (g1CDCSpecific "layout"; DF71Fences "storelevel"), with g1_ledger.py rules mirroring DF46/DF47/B5FeatureGate. Authority coverage of the
   compact fence stays native (TestDF71AuthorityRevertKeepsManifestFences). Both modes PASS for TestDF33ColdDict, TestDF46ColdCarryRefusesDamage, TestDF47*, TestDF71*, TestDF72*.
 - g1_ledger.py also reports TestDF64HandlesBounded and TestDF64SpanDescriptor as unexplained; identical on base 08fcb4bc (prior debt, not touched).
+
+# Final tree 8c41e6446 (test sources; engine zeros3.go unchanged since the merge, sha256 3ae25f557813e380)
+## validate fast
+t1run normal (subset, non-strict): 2124 selected of 2446, 2124 fresh, 0 reused: 1854 pass, 270 skip; 0 unexpected skips, 0 failing; build 2.7s wall 96.1s (test wall 341s, cpu 311s = 83% of 4 jobs, idle slots 0s, peak rss 1470 MiB, scratch 391 MiB) bin=bea6d2399c99 id=c9d32ebf run=20261211T044313Z-4cc56191a00c
+## strict root-qualify
+t1run normal (full, strict): 2446 selected of 2446, 592 fresh, 1854 reused: 2175 pass, 271 skip; 0 unexpected skips, 0 failing; build 0.1s wall 619.3s (test wall 6032s, cpu 2348s = 95% of 4 jobs, idle slots 0s, peak rss 3737 MiB, scratch 1211 MiB) bin=bea6d2399c99 id=c9d32ebf run=20261211T044450Z-350a18c3247e
+## authority (retire-all strict + native)
+t1run authority (subset, strict): 2326 selected of 2446, 2326 fresh, 0 reused: 2065 pass, 260 skip, 1 fail; 0 unexpected skips, 1 failing; build 2.0s wall 1491.4s (test wall 12360s, cpu 5765s = 97% of 4 jobs, idle slots 0s, peak rss 2813 MiB, scratch 1228 MiB) bin=bea6d2399c99 id=45b81137 run=20261211T045510Z-3531e923f3b8
+t1run normal (subset, strict): 120 selected of 2446, 11 fresh, 109 reused: 109 pass, 11 skip; 0 unexpected skips, 0 failing; build 0.1s wall 1.0s (test wall 0s, cpu 0s = 0% of 4 jobs, idle slots 0s, peak rss 0 MiB, scratch 0 MiB) bin=bea6d2399c99 id=c9d32ebf run=20261211T052002Z-ffb954a22092
+FAIL    0.00s TestP3_RepackCrashPointsWithPipelinedStaging
+  only failure: Q60-1 (q60-1.txt)
+## g1_ledger.py --evidence authority.json authority-native.json
+{'hook': 29, 'cdcbaseline': 32, 'layout': 109, 'accounting': 19, 'corruption': 68, 'storelevel': 29, 'cdcref': 43, 'revive': 2} 331 tests; 36 invariants, 38 declared
+FAIL unexplained exempt tests (no rule): ['TestDF64HandlesBounded', 'TestDF64SpanDescriptor']
+  (TestDF64* unexplained identically on base 08fcb4bc: prior debt; every invariant declared by a passing test)
