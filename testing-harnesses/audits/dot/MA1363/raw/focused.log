@@ -1,0 +1,50 @@
+=== RUN   TestMA1363ManifestScratch
+=== RUN   TestMA1363ManifestScratch/clustered
+    ma1363_list_handles_linux_test.go:96: MA1363 lane=clustered packs=2 pair=0 mode=0 rows=1000 wall=1075170 alloc=381768 opens=2 held=0 direct=0
+    ma1363_list_handles_linux_test.go:96: MA1363 lane=clustered packs=2 pair=0 mode=1 rows=1000 wall=665262 alloc=141464 opens=2 held=0 direct=1000
+    ma1363_list_handles_linux_test.go:96: MA1363 lane=clustered packs=2 pair=0 mode=2 rows=1000 wall=726244 alloc=29464 opens=2 held=0 direct=1000
+    ma1363_list_handles_linux_test.go:96: MA1363 lane=clustered packs=2 pair=1 mode=1 rows=1000 wall=674055 alloc=141464 opens=2 held=0 direct=1000
+    ma1363_list_handles_linux_test.go:96: MA1363 lane=clustered packs=2 pair=1 mode=2 rows=1000 wall=647385 alloc=29464 opens=2 held=0 direct=1000
+    ma1363_list_handles_linux_test.go:96: MA1363 lane=clustered packs=2 pair=1 mode=0 rows=1000 wall=850772 alloc=381464 opens=2 held=0 direct=0
+    ma1363_list_handles_linux_test.go:96: MA1363 lane=clustered packs=2 pair=2 mode=2 rows=1000 wall=562548 alloc=29464 opens=2 held=0 direct=1000
+    ma1363_list_handles_linux_test.go:96: MA1363 lane=clustered packs=2 pair=2 mode=0 rows=1000 wall=792084 alloc=381464 opens=2 held=0 direct=0
+    ma1363_list_handles_linux_test.go:96: MA1363 lane=clustered packs=2 pair=2 mode=1 rows=1000 wall=689229 alloc=141464 opens=2 held=0 direct=1000
+    ma1363_list_handles_linux_test.go:96: MA1363 lane=clustered packs=2 pair=3 mode=0 rows=1000 wall=880717 alloc=381464 opens=2 held=0 direct=0
+    ma1363_list_handles_linux_test.go:96: MA1363 lane=clustered packs=2 pair=3 mode=1 rows=1000 wall=624131 alloc=141464 opens=2 held=0 direct=1000
+    ma1363_list_handles_linux_test.go:96: MA1363 lane=clustered packs=2 pair=3 mode=2 rows=1000 wall=613925 alloc=29464 opens=2 held=0 direct=1000
+    ma1363_list_handles_linux_test.go:96: MA1363 lane=clustered packs=2 pair=4 mode=1 rows=1000 wall=730861 alloc=141464 opens=2 held=0 direct=1000
+    ma1363_list_handles_linux_test.go:96: MA1363 lane=clustered packs=2 pair=4 mode=2 rows=1000 wall=597179 alloc=29464 opens=2 held=0 direct=1000
+    ma1363_list_handles_linux_test.go:96: MA1363 lane=clustered packs=2 pair=4 mode=0 rows=1000 wall=874808 alloc=381464 opens=2 held=0 direct=0
+    ma1363_list_handles_linux_test.go:96: MA1363 lane=clustered packs=2 pair=5 mode=2 rows=1000 wall=609298 alloc=29464 opens=2 held=0 direct=1000
+    ma1363_list_handles_linux_test.go:96: MA1363 lane=clustered packs=2 pair=5 mode=0 rows=1000 wall=879275 alloc=381464 opens=2 held=0 direct=0
+    ma1363_list_handles_linux_test.go:96: MA1363 lane=clustered packs=2 pair=5 mode=1 rows=1000 wall=668868 alloc=141464 opens=2 held=0 direct=1000
+    ma1363_list_handles_linux_test.go:96: MA1363 lane=clustered packs=2 pair=6 mode=0 rows=1000 wall=1542854 alloc=381464 opens=2 held=0 direct=0
+    ma1363_list_handles_linux_test.go:96: MA1363 lane=clustered packs=2 pair=6 mode=1 rows=1000 wall=679644 alloc=141464 opens=2 held=0 direct=1000
+    ma1363_list_handles_linux_test.go:96: MA1363 lane=clustered packs=2 pair=6 mode=2 rows=1000 wall=584380 alloc=29464 opens=2 held=0 direct=1000
+=== RUN   TestMA1363ManifestScratch/interleaved
+    ma1363_list_handles_linux_test.go:96: MA1363 lane=interleaved packs=12 pair=0 mode=0 rows=1000 wall=1282612 alloc=386144 opens=12 held=0 direct=0
+    ma1363_list_handles_linux_test.go:96: MA1363 lane=interleaved packs=12 pair=0 mode=1 rows=1000 wall=1093778 alloc=145384 opens=12 held=0 direct=1000
+    ma1363_list_handles_linux_test.go:96: MA1363 lane=interleaved packs=12 pair=0 mode=2 rows=1000 wall=693875 alloc=33384 opens=12 held=0 direct=1000
+    ma1363_list_handles_linux_test.go:96: MA1363 lane=interleaved packs=12 pair=1 mode=1 rows=1000 wall=1005755 alloc=145384 opens=12 held=0 direct=1000
+    ma1363_list_handles_linux_test.go:96: MA1363 lane=interleaved packs=12 pair=1 mode=2 rows=1000 wall=892615 alloc=33384 opens=12 held=0 direct=1000
+    ma1363_list_handles_linux_test.go:96: MA1363 lane=interleaved packs=12 pair=1 mode=0 rows=1000 wall=1239797 alloc=385384 opens=12 held=0 direct=0
+    ma1363_list_handles_linux_test.go:96: MA1363 lane=interleaved packs=12 pair=2 mode=2 rows=1000 wall=916020 alloc=33384 opens=12 held=0 direct=1000
+    ma1363_list_handles_linux_test.go:96: MA1363 lane=interleaved packs=12 pair=2 mode=0 rows=1000 wall=1210093 alloc=385384 opens=12 held=0 direct=0
+    ma1363_list_handles_linux_test.go:96: MA1363 lane=interleaved packs=12 pair=2 mode=1 rows=1000 wall=757291 alloc=145384 opens=12 held=0 direct=1000
+    ma1363_list_handles_linux_test.go:96: MA1363 lane=interleaved packs=12 pair=3 mode=0 rows=1000 wall=954758 alloc=385384 opens=12 held=0 direct=0
+    ma1363_list_handles_linux_test.go:96: MA1363 lane=interleaved packs=12 pair=3 mode=1 rows=1000 wall=1028390 alloc=145384 opens=12 held=0 direct=1000
+    ma1363_list_handles_linux_test.go:96: MA1363 lane=interleaved packs=12 pair=3 mode=2 rows=1000 wall=712063 alloc=33384 opens=12 held=0 direct=1000
+    ma1363_list_handles_linux_test.go:96: MA1363 lane=interleaved packs=12 pair=4 mode=1 rows=1000 wall=945004 alloc=145384 opens=12 held=0 direct=1000
+    ma1363_list_handles_linux_test.go:96: MA1363 lane=interleaved packs=12 pair=4 mode=2 rows=1000 wall=1142561 alloc=33384 opens=12 held=0 direct=1000
+    ma1363_list_handles_linux_test.go:96: MA1363 lane=interleaved packs=12 pair=4 mode=0 rows=1000 wall=1063122 alloc=385384 opens=12 held=0 direct=0
+    ma1363_list_handles_linux_test.go:96: MA1363 lane=interleaved packs=12 pair=5 mode=2 rows=1000 wall=677961 alloc=33384 opens=12 held=0 direct=1000
+    ma1363_list_handles_linux_test.go:96: MA1363 lane=interleaved packs=12 pair=5 mode=0 rows=1000 wall=953988 alloc=385384 opens=12 held=0 direct=0
+    ma1363_list_handles_linux_test.go:96: MA1363 lane=interleaved packs=12 pair=5 mode=1 rows=1000 wall=726254 alloc=145384 opens=12 held=0 direct=1000
+    ma1363_list_handles_linux_test.go:96: MA1363 lane=interleaved packs=12 pair=6 mode=0 rows=1000 wall=889349 alloc=385384 opens=12 held=0 direct=0
+    ma1363_list_handles_linux_test.go:96: MA1363 lane=interleaved packs=12 pair=6 mode=1 rows=1000 wall=711131 alloc=145384 opens=12 held=0 direct=1000
+    ma1363_list_handles_linux_test.go:96: MA1363 lane=interleaved packs=12 pair=6 mode=2 rows=1000 wall=696229 alloc=33384 opens=12 held=0 direct=1000
+--- PASS: TestMA1363ManifestScratch (0.16s)
+    --- PASS: TestMA1363ManifestScratch/clustered (0.07s)
+    --- PASS: TestMA1363ManifestScratch/interleaved (0.09s)
+PASS
+ok  	zeros3	0.169s
