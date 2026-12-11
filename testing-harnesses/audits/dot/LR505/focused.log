@@ -1,0 +1,12 @@
+=== RUN   TestLR505IndependentCacheTemperatures
+    lr505_test.go:117: LR505 mode n=400 arm=0 requests=64 manifests=64 index_reads=192 index_bytes=2674176 dict_reads=64 dict_bytes=1048576 ns=7035212
+    lr505_test.go:117: LR505 mode n=400 arm=1 requests=64 manifests=0 index_reads=192 index_bytes=2674176 dict_reads=64 dict_bytes=1048576 ns=7067871
+    lr505_test.go:117: LR505 mode n=400 arm=2 requests=64 manifests=64 index_reads=0 index_bytes=0 dict_reads=0 dict_bytes=0 ns=1923905
+    lr505_test.go:117: LR505 mode n=400 arm=3 requests=64 manifests=0 index_reads=0 index_bytes=0 dict_reads=0 dict_bytes=0 ns=1820183
+    lr505_test.go:117: LR505 mode n=1536 arm=0 requests=64 manifests=64 index_reads=192 index_bytes=10235392 dict_reads=64 dict_bytes=1048576 ns=13391611
+    lr505_test.go:117: LR505 mode n=1536 arm=1 requests=64 manifests=0 index_reads=192 index_bytes=10235392 dict_reads=64 dict_bytes=1048576 ns=11375428
+    lr505_test.go:117: LR505 mode n=1536 arm=2 requests=64 manifests=64 index_reads=0 index_bytes=0 dict_reads=0 dict_bytes=0 ns=1392989
+    lr505_test.go:117: LR505 mode n=1536 arm=3 requests=64 manifests=0 index_reads=0 index_bytes=0 dict_reads=0 dict_bytes=0 ns=1568028
+--- PASS: TestLR505IndependentCacheTemperatures (0.69s)
+PASS
+ok  	zeros3	0.699s
