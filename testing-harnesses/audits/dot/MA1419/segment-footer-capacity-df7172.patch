@@ -1,0 +1,22 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -15136,7 +15136,9 @@
+ 	if err != nil {
+ 		return fmt.Errorf("segment failed validation before sealing: %w", err)
+ 	}
+-	index := make([]byte, len(seg.entries)*packIndexEntrySize)
++	// Reserve the footer without hashing it as part of the index.
++	indexBytes := len(seg.entries) * packIndexEntrySize
++	index := make([]byte, indexBytes, indexBytes+packFooterSize)
+ 	for i, e := range seg.entries {
+ 		putPackIndexEntry(index[i*packIndexEntrySize:], e)
+ 	}
+@@ -104075,7 +104077,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "8337c7e0fc87a1c0851bb2c3e7229a41499fa50329569539ca7302ea603f01b2"
++const rgProducerSource = "dafd8f3032800ce916805e5ce8b94d9089ba57275d0cb16452e5199e8b993b62"
+ 
+ // END rgProducerSource
+ 

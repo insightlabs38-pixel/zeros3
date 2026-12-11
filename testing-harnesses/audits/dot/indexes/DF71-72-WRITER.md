@@ -17,3 +17,7 @@ Independent pack-proof candidates: [MA1410](../MA1410/RESULT.md) sizes scratch w
 [MA1414](../MA1414/RESULT.md) confirms the corrected descriptor gate on actual parallel rewrites: every offline worker state and no live-online worker state received a local handle set.
 
 [MA1418](../MA1418/RESULT.md) independently qualifies a bounded slab for the dense staged pack builder with a small-index fallback. The exact 4,096-row cutoff is still experimental; two real-width v2 boundary pairs ran slower. The segment seal's separate small reserve change is under its own qualification.
+
+Each diff is for the exact upstream base, and several include overlapping generated source-stamp edits even when their runtime logic is separate. If integrating changes together, start with a fresh exact-base worktree, combine their intended code changes, regenerate the source stamp once, and re-run identity and affected tests. Do not resolve a stamp conflict by selecting an arbitrary side. No integrated production-branch patch is implied by this index.
+
+[MA1419](../MA1419/RESULT.md) is the standalone segment-footer allocation patch. It retains the single write, byte identity and recovery behavior. The measured large-segment allocation saving (MA1416) survived all fixture pairs; seal-wall times were mixed. Unlike MA1418 it does not revisit any dense-index cutoff.
