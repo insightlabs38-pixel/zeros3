@@ -1,0 +1,5 @@
+# MA1443: choose the same preset-context samples without copying candidate lists
+
+A first pass counts eligible small records by digest parity. The training and pricing passes then read the exact same evenly spaced members, in the same order, without building three candidate slices. Across 30 paired checks on pinned curl, nginx+jq and a deterministic positive control, the read sequences and retained dictionary bytes matched exactly: 10 admissions and 20 rejections. Skipped-source controls kept the same reads before and after the failure, without retrying or substituting a different sample.
+
+For large-record batches that reject the small-context path, allocation fell from 16–49 kB to zero; per-call time fell in all 20 paired brackets. These are context-selector timings, not whole-pack timings. On admitted all-small cohorts, byte allocations fell only 1.1–7.0% and timing was mixed: the 4 MiB COVER working tables dominate. The memory improvement is worth keeping as a candidate; it does not change compression or justify a throughput headline. [The exact experiment](ma1443_context_test.go) leaves the production selector unchanged.

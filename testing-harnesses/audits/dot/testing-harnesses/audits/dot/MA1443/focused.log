@@ -1,0 +1,154 @@
+=== RUN   TestMA1443ExactContextSample
+=== RUN   TestMA1443ExactContextSample/false/small
+    ma1443_test.go:87: MA1443 exact mixed=false lane=small n=63 reads=0 took=false
+    ma1443_test.go:87: MA1443 exact mixed=false lane=small n=258 reads=258 took=true
+    ma1443_test.go:87: MA1443 exact mixed=false lane=small n=3698 reads=768 took=true
+    ma1443_test.go:108: MA1443 timed mixed=false lane=small pair=0 arm=0 ns=33558811 bytes=5175152 allocs=14
+    ma1443_test.go:108: MA1443 timed mixed=false lane=small pair=0 arm=1 ns=32616779 bytes=4814708 allocs=11
+    ma1443_test.go:108: MA1443 timed mixed=false lane=small pair=1 arm=1 ns=31799733 bytes=4814712 allocs=11
+    ma1443_test.go:108: MA1443 timed mixed=false lane=small pair=1 arm=0 ns=30747919 bytes=5175152 allocs=14
+    ma1443_test.go:108: MA1443 timed mixed=false lane=small pair=2 arm=0 ns=30628755 bytes=5175152 allocs=14
+    ma1443_test.go:108: MA1443 timed mixed=false lane=small pair=2 arm=1 ns=31853950 bytes=4814704 allocs=11
+    ma1443_test.go:108: MA1443 timed mixed=false lane=small pair=3 arm=1 ns=31748211 bytes=4814704 allocs=11
+    ma1443_test.go:108: MA1443 timed mixed=false lane=small pair=3 arm=0 ns=31021199 bytes=5175152 allocs=14
+    ma1443_test.go:108: MA1443 timed mixed=false lane=small pair=4 arm=0 ns=29974116 bytes=5175152 allocs=14
+    ma1443_test.go:108: MA1443 timed mixed=false lane=small pair=4 arm=1 ns=46576763 bytes=4814704 allocs=11
+=== RUN   TestMA1443ExactContextSample/false/mostly-large
+    ma1443_test.go:87: MA1443 exact mixed=false lane=mostly-large n=63 reads=0 took=false
+    ma1443_test.go:87: MA1443 exact mixed=false lane=mostly-large n=258 reads=0 took=false
+    ma1443_test.go:87: MA1443 exact mixed=false lane=mostly-large n=861 reads=0 took=false
+    ma1443_test.go:108: MA1443 timed mixed=false lane=mostly-large pair=0 arm=0 ns=60390 bytes=49152 allocs=1
+    ma1443_test.go:108: MA1443 timed mixed=false lane=mostly-large pair=0 arm=1 ns=1069 bytes=0 allocs=0
+    ma1443_test.go:108: MA1443 timed mixed=false lane=mostly-large pair=1 arm=1 ns=603 bytes=0 allocs=0
+    ma1443_test.go:108: MA1443 timed mixed=false lane=mostly-large pair=1 arm=0 ns=283016 bytes=49152 allocs=1
+    ma1443_test.go:108: MA1443 timed mixed=false lane=mostly-large pair=2 arm=0 ns=164958 bytes=49152 allocs=1
+    ma1443_test.go:108: MA1443 timed mixed=false lane=mostly-large pair=2 arm=1 ns=721 bytes=0 allocs=0
+    ma1443_test.go:108: MA1443 timed mixed=false lane=mostly-large pair=3 arm=1 ns=633 bytes=0 allocs=0
+    ma1443_test.go:108: MA1443 timed mixed=false lane=mostly-large pair=3 arm=0 ns=283104 bytes=49152 allocs=1
+    ma1443_test.go:108: MA1443 timed mixed=false lane=mostly-large pair=4 arm=0 ns=276599 bytes=49152 allocs=1
+    ma1443_test.go:108: MA1443 timed mixed=false lane=mostly-large pair=4 arm=1 ns=668 bytes=0 allocs=0
+=== RUN   TestMA1443ExactContextSample/false/large
+    ma1443_test.go:87: MA1443 exact mixed=false lane=large n=63 reads=0 took=false
+    ma1443_test.go:87: MA1443 exact mixed=false lane=large n=258 reads=0 took=false
+    ma1443_test.go:87: MA1443 exact mixed=false lane=large n=801 reads=0 took=false
+    ma1443_test.go:108: MA1443 timed mixed=false lane=large pair=0 arm=0 ns=20726 bytes=40960 allocs=1
+    ma1443_test.go:108: MA1443 timed mixed=false lane=large pair=0 arm=1 ns=520 bytes=0 allocs=0
+    ma1443_test.go:108: MA1443 timed mixed=false lane=large pair=1 arm=1 ns=468 bytes=0 allocs=0
+    ma1443_test.go:108: MA1443 timed mixed=false lane=large pair=1 arm=0 ns=61980 bytes=40960 allocs=1
+    ma1443_test.go:108: MA1443 timed mixed=false lane=large pair=2 arm=0 ns=20465 bytes=40960 allocs=1
+    ma1443_test.go:108: MA1443 timed mixed=false lane=large pair=2 arm=1 ns=545 bytes=0 allocs=0
+    ma1443_test.go:108: MA1443 timed mixed=false lane=large pair=3 arm=1 ns=475 bytes=0 allocs=0
+    ma1443_test.go:108: MA1443 timed mixed=false lane=large pair=3 arm=0 ns=2569 bytes=40960 allocs=1
+    ma1443_test.go:108: MA1443 timed mixed=false lane=large pair=4 arm=0 ns=78888 bytes=40960 allocs=1
+    ma1443_test.go:108: MA1443 timed mixed=false lane=large pair=4 arm=1 ns=513 bytes=0 allocs=0
+=== RUN   TestMA1443ExactContextSample/false/compressible
+    ma1443_test.go:87: MA1443 exact mixed=false lane=compressible n=63 reads=0 took=false
+    ma1443_test.go:87: MA1443 exact mixed=false lane=compressible n=258 reads=258 took=true
+    ma1443_test.go:87: MA1443 exact mixed=false lane=compressible n=1800 reads=768 took=true
+    ma1443_test.go:108: MA1443 timed mixed=false lane=compressible pair=0 arm=0 ns=23082121 bytes=5052272 allocs=15
+    ma1443_test.go:108: MA1443 timed mixed=false lane=compressible pair=0 arm=1 ns=24341357 bytes=4798320 allocs=11
+    ma1443_test.go:108: MA1443 timed mixed=false lane=compressible pair=1 arm=1 ns=21791623 bytes=4798320 allocs=11
+    ma1443_test.go:108: MA1443 timed mixed=false lane=compressible pair=1 arm=0 ns=21809554 bytes=5052272 allocs=15
+    ma1443_test.go:108: MA1443 timed mixed=false lane=compressible pair=2 arm=0 ns=20882478 bytes=5052272 allocs=15
+    ma1443_test.go:108: MA1443 timed mixed=false lane=compressible pair=2 arm=1 ns=21494010 bytes=4798320 allocs=11
+    ma1443_test.go:108: MA1443 timed mixed=false lane=compressible pair=3 arm=1 ns=21551319 bytes=4798320 allocs=11
+    ma1443_test.go:108: MA1443 timed mixed=false lane=compressible pair=3 arm=0 ns=21910369 bytes=5052272 allocs=15
+    ma1443_test.go:108: MA1443 timed mixed=false lane=compressible pair=4 arm=0 ns=23923443 bytes=5052272 allocs=15
+    ma1443_test.go:108: MA1443 timed mixed=false lane=compressible pair=4 arm=1 ns=23356913 bytes=4798320 allocs=11
+=== RUN   TestMA1443ExactContextSample/false/read-fallback
+    ma1443_test.go:87: MA1443 exact mixed=false lane=read-fallback n=63 reads=0 took=false
+    ma1443_test.go:87: MA1443 exact mixed=false lane=read-fallback n=258 reads=258 took=true
+    ma1443_test.go:87: MA1443 exact mixed=false lane=read-fallback n=3698 reads=768 took=true
+    ma1443_test.go:108: MA1443 timed mixed=false lane=read-fallback pair=0 arm=0 ns=30279765 bytes=5143440 allocs=80
+    ma1443_test.go:108: MA1443 timed mixed=false lane=read-fallback pair=0 arm=1 ns=31031455 bytes=4782992 allocs=77
+    ma1443_test.go:108: MA1443 timed mixed=false lane=read-fallback pair=1 arm=1 ns=29343594 bytes=4782992 allocs=77
+    ma1443_test.go:108: MA1443 timed mixed=false lane=read-fallback pair=1 arm=0 ns=142994378 bytes=5143440 allocs=80
+    ma1443_test.go:108: MA1443 timed mixed=false lane=read-fallback pair=2 arm=0 ns=34804326 bytes=5143440 allocs=80
+    ma1443_test.go:108: MA1443 timed mixed=false lane=read-fallback pair=2 arm=1 ns=31877460 bytes=4782992 allocs=77
+    ma1443_test.go:108: MA1443 timed mixed=false lane=read-fallback pair=3 arm=1 ns=29719165 bytes=4782992 allocs=77
+    ma1443_test.go:108: MA1443 timed mixed=false lane=read-fallback pair=3 arm=0 ns=29917751 bytes=5143440 allocs=80
+    ma1443_test.go:108: MA1443 timed mixed=false lane=read-fallback pair=4 arm=0 ns=29892210 bytes=5143440 allocs=80
+    ma1443_test.go:108: MA1443 timed mixed=false lane=read-fallback pair=4 arm=1 ns=27944916 bytes=4782992 allocs=77
+=== RUN   TestMA1443ExactContextSample/true/small
+    ma1443_test.go:87: MA1443 exact mixed=true lane=small n=63 reads=0 took=false
+    ma1443_test.go:87: MA1443 exact mixed=true lane=small n=258 reads=258 took=false
+    ma1443_test.go:87: MA1443 exact mixed=true lane=small n=520 reads=516 took=true
+    ma1443_test.go:108: MA1443 timed mixed=true lane=small pair=0 arm=0 ns=16769842 bytes=4812912 allocs=14
+    ma1443_test.go:108: MA1443 timed mixed=true lane=small pair=0 arm=1 ns=15500523 bytes=4758512 allocs=11
+    ma1443_test.go:108: MA1443 timed mixed=true lane=small pair=1 arm=1 ns=16503855 bytes=4758512 allocs=11
+    ma1443_test.go:108: MA1443 timed mixed=true lane=small pair=1 arm=0 ns=16120205 bytes=4812912 allocs=14
+    ma1443_test.go:108: MA1443 timed mixed=true lane=small pair=2 arm=0 ns=16298566 bytes=4812912 allocs=14
+    ma1443_test.go:108: MA1443 timed mixed=true lane=small pair=2 arm=1 ns=16079068 bytes=4758512 allocs=11
+    ma1443_test.go:108: MA1443 timed mixed=true lane=small pair=3 arm=1 ns=16168856 bytes=4758512 allocs=11
+    ma1443_test.go:108: MA1443 timed mixed=true lane=small pair=3 arm=0 ns=15810376 bytes=4812912 allocs=14
+    ma1443_test.go:108: MA1443 timed mixed=true lane=small pair=4 arm=0 ns=15815591 bytes=4812912 allocs=14
+    ma1443_test.go:108: MA1443 timed mixed=true lane=small pair=4 arm=1 ns=15796379 bytes=4758512 allocs=11
+=== RUN   TestMA1443ExactContextSample/true/mostly-large
+    ma1443_test.go:87: MA1443 exact mixed=true lane=mostly-large n=63 reads=0 took=false
+    ma1443_test.go:87: MA1443 exact mixed=true lane=mostly-large n=258 reads=0 took=false
+    ma1443_test.go:87: MA1443 exact mixed=true lane=mostly-large n=337 reads=0 took=false
+    ma1443_test.go:108: MA1443 timed mixed=true lane=mostly-large pair=0 arm=0 ns=1807 bytes=16384 allocs=1
+    ma1443_test.go:108: MA1443 timed mixed=true lane=mostly-large pair=0 arm=1 ns=258 bytes=0 allocs=0
+    ma1443_test.go:108: MA1443 timed mixed=true lane=mostly-large pair=1 arm=1 ns=220 bytes=0 allocs=0
+    ma1443_test.go:108: MA1443 timed mixed=true lane=mostly-large pair=1 arm=0 ns=2651 bytes=16384 allocs=1
+    ma1443_test.go:108: MA1443 timed mixed=true lane=mostly-large pair=2 arm=0 ns=2266 bytes=16384 allocs=1
+    ma1443_test.go:108: MA1443 timed mixed=true lane=mostly-large pair=2 arm=1 ns=220 bytes=0 allocs=0
+    ma1443_test.go:108: MA1443 timed mixed=true lane=mostly-large pair=3 arm=1 ns=225 bytes=0 allocs=0
+    ma1443_test.go:108: MA1443 timed mixed=true lane=mostly-large pair=3 arm=0 ns=2669 bytes=16384 allocs=1
+    ma1443_test.go:108: MA1443 timed mixed=true lane=mostly-large pair=4 arm=0 ns=1950 bytes=16384 allocs=1
+    ma1443_test.go:108: MA1443 timed mixed=true lane=mostly-large pair=4 arm=1 ns=233 bytes=0 allocs=0
+=== RUN   TestMA1443ExactContextSample/true/large
+    ma1443_test.go:87: MA1443 exact mixed=true lane=large n=63 reads=0 took=false
+    ma1443_test.go:87: MA1443 exact mixed=true lane=large n=258 reads=0 took=false
+    ma1443_test.go:87: MA1443 exact mixed=true lane=large n=326 reads=0 took=false
+    ma1443_test.go:108: MA1443 timed mixed=true lane=large pair=0 arm=0 ns=4176 bytes=16384 allocs=1
+    ma1443_test.go:108: MA1443 timed mixed=true lane=large pair=0 arm=1 ns=245 bytes=0 allocs=0
+    ma1443_test.go:108: MA1443 timed mixed=true lane=large pair=1 arm=1 ns=205 bytes=0 allocs=0
+    ma1443_test.go:108: MA1443 timed mixed=true lane=large pair=1 arm=0 ns=1630 bytes=16384 allocs=1
+    ma1443_test.go:108: MA1443 timed mixed=true lane=large pair=2 arm=0 ns=1389 bytes=16384 allocs=1
+    ma1443_test.go:108: MA1443 timed mixed=true lane=large pair=2 arm=1 ns=207 bytes=0 allocs=0
+    ma1443_test.go:108: MA1443 timed mixed=true lane=large pair=3 arm=1 ns=200 bytes=0 allocs=0
+    ma1443_test.go:108: MA1443 timed mixed=true lane=large pair=3 arm=0 ns=4394 bytes=16384 allocs=1
+    ma1443_test.go:108: MA1443 timed mixed=true lane=large pair=4 arm=0 ns=2531 bytes=16384 allocs=1
+    ma1443_test.go:108: MA1443 timed mixed=true lane=large pair=4 arm=1 ns=215 bytes=0 allocs=0
+=== RUN   TestMA1443ExactContextSample/true/compressible
+    ma1443_test.go:87: MA1443 exact mixed=true lane=compressible n=63 reads=0 took=false
+    ma1443_test.go:87: MA1443 exact mixed=true lane=compressible n=258 reads=258 took=true
+    ma1443_test.go:87: MA1443 exact mixed=true lane=compressible n=1800 reads=768 took=true
+    ma1443_test.go:108: MA1443 timed mixed=true lane=compressible pair=0 arm=0 ns=24873293 bytes=5052272 allocs=15
+    ma1443_test.go:108: MA1443 timed mixed=true lane=compressible pair=0 arm=1 ns=21547600 bytes=4798320 allocs=11
+    ma1443_test.go:108: MA1443 timed mixed=true lane=compressible pair=1 arm=1 ns=22468798 bytes=4798320 allocs=11
+    ma1443_test.go:108: MA1443 timed mixed=true lane=compressible pair=1 arm=0 ns=22508847 bytes=5052272 allocs=15
+    ma1443_test.go:108: MA1443 timed mixed=true lane=compressible pair=2 arm=0 ns=21460728 bytes=5052272 allocs=15
+    ma1443_test.go:108: MA1443 timed mixed=true lane=compressible pair=2 arm=1 ns=24335735 bytes=4798320 allocs=11
+    ma1443_test.go:108: MA1443 timed mixed=true lane=compressible pair=3 arm=1 ns=23323673 bytes=4798320 allocs=11
+    ma1443_test.go:108: MA1443 timed mixed=true lane=compressible pair=3 arm=0 ns=21384075 bytes=5052272 allocs=15
+    ma1443_test.go:108: MA1443 timed mixed=true lane=compressible pair=4 arm=0 ns=20969570 bytes=5052272 allocs=15
+    ma1443_test.go:108: MA1443 timed mixed=true lane=compressible pair=4 arm=1 ns=21665282 bytes=4798320 allocs=11
+=== RUN   TestMA1443ExactContextSample/true/read-fallback
+    ma1443_test.go:87: MA1443 exact mixed=true lane=read-fallback n=63 reads=0 took=false
+    ma1443_test.go:87: MA1443 exact mixed=true lane=read-fallback n=258 reads=258 took=false
+    ma1443_test.go:87: MA1443 exact mixed=true lane=read-fallback n=520 reads=516 took=true
+    ma1443_test.go:108: MA1443 timed mixed=true lane=read-fallback pair=0 arm=0 ns=16405444 bytes=4788992 allocs=55
+    ma1443_test.go:108: MA1443 timed mixed=true lane=read-fallback pair=0 arm=1 ns=15131061 bytes=4734592 allocs=52
+    ma1443_test.go:108: MA1443 timed mixed=true lane=read-fallback pair=1 arm=1 ns=15085192 bytes=4734592 allocs=52
+    ma1443_test.go:108: MA1443 timed mixed=true lane=read-fallback pair=1 arm=0 ns=17477412 bytes=4788992 allocs=55
+    ma1443_test.go:108: MA1443 timed mixed=true lane=read-fallback pair=2 arm=0 ns=14845672 bytes=4788992 allocs=55
+    ma1443_test.go:108: MA1443 timed mixed=true lane=read-fallback pair=2 arm=1 ns=15311189 bytes=4734592 allocs=52
+    ma1443_test.go:108: MA1443 timed mixed=true lane=read-fallback pair=3 arm=1 ns=15380184 bytes=4734592 allocs=52
+    ma1443_test.go:108: MA1443 timed mixed=true lane=read-fallback pair=3 arm=0 ns=14792745 bytes=4788992 allocs=55
+    ma1443_test.go:108: MA1443 timed mixed=true lane=read-fallback pair=4 arm=0 ns=18575846 bytes=4788992 allocs=55
+    ma1443_test.go:108: MA1443 timed mixed=true lane=read-fallback pair=4 arm=1 ns=14691171 bytes=4734592 allocs=52
+--- PASS: TestMA1443ExactContextSample (8.31s)
+    --- PASS: TestMA1443ExactContextSample/false/small (1.43s)
+    --- PASS: TestMA1443ExactContextSample/false/mostly-large (0.23s)
+    --- PASS: TestMA1443ExactContextSample/false/large (0.05s)
+    --- PASS: TestMA1443ExactContextSample/false/compressible (1.41s)
+    --- PASS: TestMA1443ExactContextSample/false/read-fallback (1.76s)
+    --- PASS: TestMA1443ExactContextSample/true/small (0.71s)
+    --- PASS: TestMA1443ExactContextSample/true/mostly-large (0.01s)
+    --- PASS: TestMA1443ExactContextSample/true/large (0.01s)
+    --- PASS: TestMA1443ExactContextSample/true/compressible (1.84s)
+    --- PASS: TestMA1443ExactContextSample/true/read-fallback (0.69s)
+PASS
+ok  	zeros3	8.322s
