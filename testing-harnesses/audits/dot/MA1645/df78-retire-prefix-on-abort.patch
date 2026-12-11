@@ -1,0 +1,50 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -34239,7 +34239,8 @@
+ 	defer s.commitMu.Unlock()
+ 	s.mu.Lock()
+ 	defer s.mu.Unlock()
+-	if _, err := s.lookupUploadLocked(bucket, key, uploadID); err != nil {
++	up, err := s.lookupUploadLocked(bucket, key, uploadID)
++	if err != nil {
+ 		return err
+ 	}
+ 	payload, err := json.Marshal(journalAbortMultipartPayload{UploadID: uploadID})
+@@ -34249,6 +34250,11 @@
+ 	if _, err := s.appendMutationFrameLocked(recordTypeAbortMultipartUpload, payload); err != nil {
+ 		return err
+ 	}
++	// The abort is durable. The optional prefix worker may finish an
++	// in-flight read but no longer needs to start another one.
++	if up.prefix != nil {
++		up.prefix.aborted.Store(true)
++	}
+ 	delete(s.uploads, uploadID)
+ 	return nil
+ }
+@@ -34554,6 +34560,7 @@
+ // selection starts with those same records, so a replaced, missing or
+ // renumbered part cannot be taken for the hashed one. Fields are under Store.mu.
+ type mpPrefix struct {
++	aborted atomic.Bool // written only after a successful abort frame
+ 	parts   []*multipartPart
+ 	states  [][]byte // states[i]: marshaled SHA-256 state after parts[:i+1] (~108 B)
+ 	gen     int      // bumped whenever the chain is cut back
+@@ -34621,7 +34628,7 @@
+ 	for {
+ 		for _, ref := range next.chunks {
+ 			digest, err := decodeHexSHA256(ref.SHA256)
+-			if err != nil || s.prefixClosed.Load() {
++			if err != nil || s.prefixClosed.Load() || pf.aborted.Load() {
+ 				return
+ 			}
+ 			end := s.beginRead()
+@@ -105844,7 +105851,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "947614292d7a587ba8b3a5a7b0689846bab29ccda1dd71d2b88c76e56678d151"
++const rgProducerSource = "964210020b1d969ab31d198dee306622336b8c6d43a499bf764dcd0106e62636"
+ 
+ // END rgProducerSource
+ 

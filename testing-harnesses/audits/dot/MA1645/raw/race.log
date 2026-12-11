@@ -1,0 +1,18 @@
+=== RUN   TestMA1645SignedAbortReopen
+    ma1645_test.go:60: MA1645 exact: signed abort, sibling completion and reopened bytes
+--- PASS: TestMA1645SignedAbortReopen (0.38s)
+=== RUN   TestDF78Prefix
+=== RUN   TestDF78Prefix/seams-only
+    zeros3_df78_test.go:249: prefix completion read 4 of 239 chunks
+=== RUN   TestDF78Prefix/replaced
+=== RUN   TestDF78Prefix/subset
+=== RUN   TestDF78Prefix/abort-and-close
+--- PASS: TestDF78Prefix (4.34s)
+    --- PASS: TestDF78Prefix/seams-only (0.56s)
+    --- PASS: TestDF78Prefix/replaced (1.16s)
+    --- PASS: TestDF78Prefix/subset (1.16s)
+    --- PASS: TestDF78Prefix/abort-and-close (1.27s)
+=== RUN   TestDF78PrefixRaces
+--- PASS: TestDF78PrefixRaces (4.74s)
+PASS
+ok  	zeros3	10.535s

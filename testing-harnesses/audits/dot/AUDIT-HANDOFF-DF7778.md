@@ -11,6 +11,7 @@ that engine. Do not apply prior-version source seals on this one.
 | [MA1637: DF78 multipart read workspace](MA1637/RESULT.md) | Private buffers in assembly and prefix reads; does not change the small segment path. |
 | [MA1639: omit unused prefix wait](MA1639/RESULT.md) | Full additional checksum still covers the entire body; SHA/no-extra reuse unchanged. |
 | [MA1641: combined multipart and publication](MA1641/RESULT.md) | Use this instead of stacking the three standalone patches. |
+| [MA1645: retire background reads after multipart abort](MA1645/RESULT.md) | Standalone, with durable abort and unchanged sibling checks; not in MA1641. |
 | [MA1633: grouped multipart digest text](MA1633/RESULT.md) | Hold; fewer allocations did not materially lower total memory or time. |
 
 DF78 routes non-segment multipart completion through seam-aware
