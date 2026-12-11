@@ -15,8 +15,10 @@ recognizes the existing persistent remote mirror and only keeps the narrowly
 nonduplicate recall/re-offload costing question. Do not stack these patches or
 promote a storage default just because a phase wins.
 
-[MA1186](../MA1186/PLAN.md) now qualifies their separate combined application.
+[MA1186](../MA1186/RESULT.md) independently qualifies their combination, with normal/race tests and Linux amd64/arm64 builds.
 [LR444](../LR444/RESULT.md) explains why published placement traffic must be
-charged alongside demand reads. [LR446](../LR446/PLAN.md) is the separate
-wide-read check; [MA1183](../MA1183/RESULT.md) and [MA1184](../MA1184/PLAN.md)
-cover the offload planner, not part of the tier patch combination.
+charged alongside demand reads. [LR446](../LR446/RESULT.md) finds a full-read wire tie when the cache fits.
+[MA1184](../MA1184/RESULT.md) separately qualifies binary offload planning.
+[MA1182](../MA1182/RESULT.md) found copy and proof dominate at 256 real packs;
+[MA1187](../MA1187/PLAN.md) and [MA1188](../MA1188/PLAN.md) now quantify the
+separate copy/reverification scratch opportunities.
