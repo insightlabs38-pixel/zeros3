@@ -1,0 +1,13 @@
+=== RUN   TestLR547SourceRepackControl
+=== RUN   TestLR547SourceRepackControl/retain-0
+    lr547_test.go:73: LR547 row retain=0 lane=stock before=8564736 allocated_reclaimed=6651904 after=1912832 pack_read=6530795 pack_written=1909826 pack_deleted=8545377 selected=8 signed_whole=4
+    lr547_test.go:73: LR547 row retain=0 lane=one-raw before=8564736 allocated_reclaimed=1298432 after=7266304 pack_read=3534740 pack_written=3537540 pack_deleted=4834429 selected=1 signed_whole=4
+    lr547_test.go:73: LR547 row retain=0 lane=all-raw before=8564736 allocated_reclaimed=2023424 after=6541312 pack_read=5510552 pack_written=5514712 pack_deleted=7524362 selected=6 signed_whole=4
+=== RUN   TestLR547SourceRepackControl/retain-1
+    lr547_test.go:73: LR547 row retain=1 lane=stock before=8564736 allocated_reclaimed=6373376 after=2191360 pack_read=7306134 pack_written=2189680 pack_deleted=8545377 selected=8 signed_whole=4
+    lr547_test.go:73: LR547 row retain=1 lane=one-raw before=8564736 allocated_reclaimed=983040 after=7581696 pack_read=3850188 pack_written=3853260 pack_deleted=4834429 selected=1 signed_whole=4
+    lr547_test.go:73: LR547 row retain=1 lane=all-raw before=8564736 allocated_reclaimed=1245184 after=7319552 pack_read=5297642 pack_written=5302006 pack_deleted=6535421 selected=5 signed_whole=4
+--- PASS: TestLR547SourceRepackControl (0.72s)
+    --- PASS: TestLR547SourceRepackControl/retain-0 (0.37s)
+    --- PASS: TestLR547SourceRepackControl/retain-1 (0.35s)
+PASS
