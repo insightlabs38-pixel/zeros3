@@ -1,0 +1,32 @@
+=== RUN   TestMA1268PoolShapePolicies
+=== RUN   TestMA1268PoolShapePolicies/false
+    ma1268_test.go:237: short_only=false pair=0 mode=0 scans=88 leased=67108864 beforegc=78405192 onegc=71526856 twogc=136992 alloc=78482120 auto=4 gets=112 bytes=175125906 elapsed=163266459
+    ma1268_test.go:237: short_only=false pair=0 mode=1 scans=88 leased=58720256 beforegc=96963240 onegc=92508864 twogc=145744 alloc=107910032 auto=8 gets=112 bytes=175125906 elapsed=185667760
+    ma1268_test.go:237: short_only=false pair=0 mode=2 scans=88 leased=67108864 beforegc=83311400 onegc=79900904 twogc=121264 alloc=95269952 auto=8 gets=112 bytes=175125906 elapsed=160497446
+    ma1268_test.go:237: short_only=false pair=0 mode=3 scans=88 leased=58720256 beforegc=67403176 onegc=61009600 twogc=105224 alloc=105744336 auto=9 gets=112 bytes=175125906 elapsed=488052539
+    ma1268_test.go:237: short_only=false pair=1 mode=1 scans=88 leased=58720256 beforegc=100749512 onegc=92470648 twogc=107256 alloc=145679456 auto=9 gets=112 bytes=175125906 elapsed=158781789
+    ma1268_test.go:237: short_only=false pair=1 mode=2 scans=88 leased=67108864 beforegc=85532352 onegc=79876080 twogc=96616 alloc=95306000 auto=8 gets=112 bytes=175125906 elapsed=149445348
+    ma1268_test.go:237: short_only=false pair=1 mode=3 scans=88 leased=58720256 beforegc=66517216 onegc=63108488 twogc=106224 alloc=101623584 auto=9 gets=112 bytes=175125906 elapsed=139988152
+    ma1268_test.go:237: short_only=false pair=1 mode=0 scans=88 leased=67108864 beforegc=73102104 onegc=71509584 twogc=119848 alloc=78464008 auto=5 gets=112 bytes=175125906 elapsed=139386243
+    ma1268_test.go:237: short_only=false pair=2 mode=2 scans=88 leased=67108864 beforegc=85486824 onegc=79906776 twogc=127440 alloc=95340312 auto=8 gets=112 bytes=175125906 elapsed=150597619
+    ma1268_test.go:237: short_only=false pair=2 mode=3 scans=88 leased=58720256 beforegc=67555264 onegc=63120336 twogc=118072 alloc=112028496 auto=8 gets=112 bytes=175125906 elapsed=145995085
+    ma1268_test.go:237: short_only=false pair=2 mode=0 scans=88 leased=67108864 beforegc=78371792 onegc=71486744 twogc=96880 alloc=78407816 auto=4 gets=112 bytes=175125906 elapsed=144053405
+    ma1268_test.go:237: short_only=false pair=2 mode=1 scans=88 leased=58720256 beforegc=95901896 onegc=92458024 twogc=94600 alloc=118295176 auto=9 gets=112 bytes=175125906 elapsed=162996190
+=== RUN   TestMA1268PoolShapePolicies/true
+    ma1268_test.go:237: short_only=true pair=0 mode=0 scans=96 leased=67108864 beforegc=74431056 onegc=67298456 twogc=102936 alloc=74576128 auto=5 gets=96 bytes=29806326 elapsed=31221215
+    ma1268_test.go:237: short_only=true pair=0 mode=1 scans=96 leased=8388608 beforegc=9752952 onegc=8574488 twogc=99352 alloc=15889560 auto=5 gets=96 bytes=29806326 elapsed=27658460
+    ma1268_test.go:237: short_only=true pair=0 mode=2 scans=96 leased=8388608 beforegc=13976448 onegc=8575600 twogc=100464 alloc=16378608 auto=4 gets=96 bytes=29806326 elapsed=28179614
+    ma1268_test.go:237: short_only=true pair=0 mode=3 scans=96 leased=8388608 beforegc=13744240 onegc=8567240 twogc=91544 alloc=15845184 auto=4 gets=96 bytes=29806326 elapsed=26403280
+    ma1268_test.go:237: short_only=true pair=1 mode=1 scans=96 leased=8388608 beforegc=8968016 onegc=4285848 twogc=90736 alloc=16403880 auto=5 gets=96 bytes=29806326 elapsed=24772620
+    ma1268_test.go:237: short_only=true pair=1 mode=2 scans=96 leased=8388608 beforegc=10781872 onegc=8577144 twogc=102040 alloc=16383232 auto=5 gets=96 bytes=29806326 elapsed=31290635
+    ma1268_test.go:237: short_only=true pair=1 mode=3 scans=96 leased=8388608 beforegc=13513352 onegc=8568328 twogc=92936 alloc=15881072 auto=4 gets=96 bytes=29806326 elapsed=23132153
+    ma1268_test.go:237: short_only=true pair=1 mode=0 scans=96 leased=67108864 beforegc=74556656 onegc=67286000 twogc=90608 alloc=74595592 auto=4 gets=96 bytes=29806326 elapsed=19641567
+    ma1268_test.go:237: short_only=true pair=2 mode=2 scans=96 leased=8388608 beforegc=13442488 onegc=8563792 twogc=88656 alloc=15854200 auto=4 gets=96 bytes=29806326 elapsed=21482180
+    ma1268_test.go:237: short_only=true pair=2 mode=3 scans=96 leased=8388608 beforegc=13363400 onegc=8583280 twogc=107888 alloc=15872760 auto=4 gets=96 bytes=29806326 elapsed=21982232
+    ma1268_test.go:237: short_only=true pair=2 mode=0 scans=96 leased=67108864 beforegc=74535184 onegc=67308352 twogc=112656 alloc=74620792 auto=4 gets=96 bytes=29806326 elapsed=22581609
+    ma1268_test.go:237: short_only=true pair=2 mode=1 scans=96 leased=8388608 beforegc=10417944 onegc=8563784 twogc=88648 alloc=15882776 auto=5 gets=96 bytes=29806326 elapsed=23795728
+--- PASS: TestMA1268PoolShapePolicies (5.08s)
+    --- PASS: TestMA1268PoolShapePolicies/false (2.27s)
+    --- PASS: TestMA1268PoolShapePolicies/true (0.39s)
+PASS
+ok  	zeros3	5.083s
