@@ -1,0 +1,87 @@
+=== RUN   TestMA1315PruneMemoForgetNoCopy
+=== RUN   TestMA1315PruneMemoForgetNoCopy/nil-small
+    ma1315_test.go:104: lane=nil-small ids=1024 memo=0 survivors=0 pair=0 mode=0 wall=850731 alloc=262144 mallocs=8
+    ma1315_test.go:104: lane=nil-small ids=1024 memo=0 survivors=0 pair=0 mode=1 wall=11918 alloc=0 mallocs=0
+    ma1315_test.go:104: lane=nil-small ids=1024 memo=0 survivors=0 pair=1 mode=1 wall=3355 alloc=0 mallocs=0
+    ma1315_test.go:104: lane=nil-small ids=1024 memo=0 survivors=0 pair=1 mode=0 wall=688496 alloc=262144 mallocs=8
+    ma1315_test.go:104: lane=nil-small ids=1024 memo=0 survivors=0 pair=2 mode=0 wall=746253 alloc=262144 mallocs=8
+    ma1315_test.go:104: lane=nil-small ids=1024 memo=0 survivors=0 pair=2 mode=1 wall=4777 alloc=0 mallocs=0
+    ma1315_test.go:104: lane=nil-small ids=1024 memo=0 survivors=0 pair=3 mode=1 wall=3625 alloc=0 mallocs=0
+    ma1315_test.go:104: lane=nil-small ids=1024 memo=0 survivors=0 pair=3 mode=0 wall=728206 alloc=262144 mallocs=8
+    ma1315_test.go:104: lane=nil-small ids=1024 memo=0 survivors=0 pair=4 mode=0 wall=837511 alloc=262144 mallocs=8
+    ma1315_test.go:104: lane=nil-small ids=1024 memo=0 survivors=0 pair=4 mode=1 wall=3866 alloc=0 mallocs=0
+    ma1315_test.go:104: lane=nil-small ids=1024 memo=0 survivors=0 pair=5 mode=1 wall=3976 alloc=0 mallocs=0
+    ma1315_test.go:104: lane=nil-small ids=1024 memo=0 survivors=0 pair=5 mode=0 wall=746043 alloc=262144 mallocs=8
+    ma1315_test.go:104: lane=nil-small ids=1024 memo=0 survivors=0 pair=6 mode=0 wall=653824 alloc=262144 mallocs=8
+    ma1315_test.go:104: lane=nil-small ids=1024 memo=0 survivors=0 pair=6 mode=1 wall=3896 alloc=0 mallocs=0
+=== RUN   TestMA1315PruneMemoForgetNoCopy/nil-large
+    ma1315_test.go:104: lane=nil-large ids=65536 memo=0 survivors=0 pair=0 mode=0 wall=65510037 alloc=16777216 mallocs=8
+    ma1315_test.go:104: lane=nil-large ids=65536 memo=0 survivors=0 pair=0 mode=1 wall=4226 alloc=0 mallocs=0
+    ma1315_test.go:104: lane=nil-large ids=65536 memo=0 survivors=0 pair=1 mode=1 wall=3646 alloc=0 mallocs=0
+    ma1315_test.go:104: lane=nil-large ids=65536 memo=0 survivors=0 pair=1 mode=0 wall=542592310 alloc=16777216 mallocs=8
+    ma1315_test.go:104: lane=nil-large ids=65536 memo=0 survivors=0 pair=2 mode=0 wall=89137619 alloc=16777216 mallocs=8
+    ma1315_test.go:104: lane=nil-large ids=65536 memo=0 survivors=0 pair=2 mode=1 wall=5679 alloc=0 mallocs=0
+    ma1315_test.go:104: lane=nil-large ids=65536 memo=0 survivors=0 pair=3 mode=1 wall=3545 alloc=0 mallocs=0
+    ma1315_test.go:104: lane=nil-large ids=65536 memo=0 survivors=0 pair=3 mode=0 wall=66476548 alloc=16777216 mallocs=8
+    ma1315_test.go:104: lane=nil-large ids=65536 memo=0 survivors=0 pair=4 mode=0 wall=65659639 alloc=16777216 mallocs=8
+    ma1315_test.go:104: lane=nil-large ids=65536 memo=0 survivors=0 pair=4 mode=1 wall=7681 alloc=0 mallocs=0
+    ma1315_test.go:104: lane=nil-large ids=65536 memo=0 survivors=0 pair=5 mode=1 wall=7681 alloc=0 mallocs=0
+    ma1315_test.go:104: lane=nil-large ids=65536 memo=0 survivors=0 pair=5 mode=0 wall=68565753 alloc=16777216 mallocs=8
+    ma1315_test.go:104: lane=nil-large ids=65536 memo=0 survivors=0 pair=6 mode=0 wall=64576860 alloc=16777216 mallocs=8
+    ma1315_test.go:104: lane=nil-large ids=65536 memo=0 survivors=0 pair=6 mode=1 wall=5599 alloc=0 mallocs=0
+=== RUN   TestMA1315PruneMemoForgetNoCopy/warm-overlap
+    ma1315_test.go:104: lane=warm-overlap ids=16384 memo=8192 survivors=910 pair=0 mode=0 wall=50914512 alloc=10491392 mallocs=288
+    ma1315_test.go:104: lane=warm-overlap ids=16384 memo=8192 survivors=910 pair=0 mode=1 wall=34726121 alloc=6297088 mallocs=280
+    ma1315_test.go:104: lane=warm-overlap ids=16384 memo=8192 survivors=910 pair=1 mode=1 wall=32996037 alloc=6297088 mallocs=280
+    ma1315_test.go:104: lane=warm-overlap ids=16384 memo=8192 survivors=910 pair=1 mode=0 wall=45096150 alloc=10491504 mallocs=289
+    ma1315_test.go:104: lane=warm-overlap ids=16384 memo=8192 survivors=910 pair=2 mode=0 wall=44327729 alloc=10491392 mallocs=288
+    ma1315_test.go:104: lane=warm-overlap ids=16384 memo=8192 survivors=910 pair=2 mode=1 wall=32042767 alloc=6297088 mallocs=280
+    ma1315_test.go:104: lane=warm-overlap ids=16384 memo=8192 survivors=910 pair=3 mode=1 wall=33181031 alloc=6297088 mallocs=280
+    ma1315_test.go:104: lane=warm-overlap ids=16384 memo=8192 survivors=910 pair=3 mode=0 wall=42543503 alloc=10491392 mallocs=288
+    ma1315_test.go:104: lane=warm-overlap ids=16384 memo=8192 survivors=910 pair=4 mode=0 wall=45406160 alloc=10491392 mallocs=288
+    ma1315_test.go:104: lane=warm-overlap ids=16384 memo=8192 survivors=910 pair=4 mode=1 wall=39796093 alloc=6297088 mallocs=280
+    ma1315_test.go:104: lane=warm-overlap ids=16384 memo=8192 survivors=910 pair=5 mode=1 wall=38173960 alloc=6297088 mallocs=280
+    ma1315_test.go:104: lane=warm-overlap ids=16384 memo=8192 survivors=910 pair=5 mode=0 wall=51571225 alloc=10491392 mallocs=288
+    ma1315_test.go:104: lane=warm-overlap ids=16384 memo=8192 survivors=910 pair=6 mode=0 wall=52646939 alloc=10491392 mallocs=288
+    ma1315_test.go:104: lane=warm-overlap ids=16384 memo=8192 survivors=910 pair=6 mode=1 wall=41576946 alloc=6297088 mallocs=280
+=== RUN   TestMA1315PruneMemoForgetNoCopy/warm-disjoint
+    ma1315_test.go:104: lane=warm-disjoint ids=16384 memo=8192 survivors=8192 pair=0 mode=0 wall=33789556 alloc=10491392 mallocs=288
+    ma1315_test.go:104: lane=warm-disjoint ids=16384 memo=8192 survivors=8192 pair=0 mode=1 wall=25844862 alloc=6297088 mallocs=280
+    ma1315_test.go:104: lane=warm-disjoint ids=16384 memo=8192 survivors=8192 pair=1 mode=1 wall=23960654 alloc=6297088 mallocs=280
+    ma1315_test.go:104: lane=warm-disjoint ids=16384 memo=8192 survivors=8192 pair=1 mode=0 wall=34103100 alloc=10491392 mallocs=288
+    ma1315_test.go:104: lane=warm-disjoint ids=16384 memo=8192 survivors=8192 pair=2 mode=0 wall=36357056 alloc=10491392 mallocs=288
+    ma1315_test.go:104: lane=warm-disjoint ids=16384 memo=8192 survivors=8192 pair=2 mode=1 wall=29836613 alloc=6297088 mallocs=280
+    ma1315_test.go:104: lane=warm-disjoint ids=16384 memo=8192 survivors=8192 pair=3 mode=1 wall=24746432 alloc=6297088 mallocs=280
+    ma1315_test.go:104: lane=warm-disjoint ids=16384 memo=8192 survivors=8192 pair=3 mode=0 wall=33650776 alloc=10491392 mallocs=288
+    ma1315_test.go:104: lane=warm-disjoint ids=16384 memo=8192 survivors=8192 pair=4 mode=0 wall=35673327 alloc=10491392 mallocs=288
+    ma1315_test.go:104: lane=warm-disjoint ids=16384 memo=8192 survivors=8192 pair=4 mode=1 wall=25322016 alloc=6297088 mallocs=280
+    ma1315_test.go:104: lane=warm-disjoint ids=16384 memo=8192 survivors=8192 pair=5 mode=1 wall=23269670 alloc=6297200 mallocs=281
+    ma1315_test.go:104: lane=warm-disjoint ids=16384 memo=8192 survivors=8192 pair=5 mode=0 wall=32688067 alloc=10491392 mallocs=288
+    ma1315_test.go:104: lane=warm-disjoint ids=16384 memo=8192 survivors=8192 pair=6 mode=0 wall=33559829 alloc=10491392 mallocs=288
+    ma1315_test.go:104: lane=warm-disjoint ids=16384 memo=8192 survivors=8192 pair=6 mode=1 wall=23989188 alloc=6297088 mallocs=280
+--- PASS: TestMA1315PruneMemoForgetNoCopy (2.33s)
+    --- PASS: TestMA1315PruneMemoForgetNoCopy/nil-small (0.02s)
+    --- PASS: TestMA1315PruneMemoForgetNoCopy/nil-large (1.04s)
+    --- PASS: TestMA1315PruneMemoForgetNoCopy/warm-overlap (0.65s)
+    --- PASS: TestMA1315PruneMemoForgetNoCopy/warm-disjoint (0.62s)
+=== RUN   TestDF45ProducerIdentity
+    zeros3_df45_test.go:152: F: 4022 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: E: 149 declarations, digest 36e5ee5968fb8406, escapes []
+    zeros3_df45_test.go:152: P: 532 declarations, digest 8e66bc57519eeb77, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:152: C: 119 declarations, digest 1335fb93cf220231, escapes []
+    zeros3_df45_test.go:152: K: 3502 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: L: 3502 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: O: 531 declarations, digest 8e66bc57519eeb77, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:152: S: 149 declarations, digest 98a6beacf36dad0c, escapes []
+    zeros3_df45_test.go:152: D: 149 declarations, digest 36e5ee5968fb8406, escapes []
+    zeros3_df45_test.go:152: N: 3518 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: R: 63 declarations, digest 2a0e74e62ceb332e, escapes []
+--- PASS: TestDF45ProducerIdentity (25.02s)
+=== RUN   TestDF48MemoMarkMatchesFullScan
+--- PASS: TestDF48MemoMarkMatchesFullScan (2.53s)
+=== RUN   TestDF48MemoForgetsPrunedVersions
+--- PASS: TestDF48MemoForgetsPrunedVersions (0.01s)
+=== RUN   TestPrune_ApplyBatchedFramesMatchReplay
+--- PASS: TestPrune_ApplyBatchedFramesMatchReplay (0.02s)
+PASS
+ok  	zeros3	30.982s

@@ -1,0 +1,44 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -27603,11 +27603,7 @@
+ func (s *Store) applyHistoryPrune(res *HistoryPruneResult, frameTarget int) error {
+ 	defer s.purgeServingCaches()
+ 	defer func() { // whether or not every frame applied: forgetting only makes the next mark read more
+-		shas := make([][32]byte, 0, len(res.Versions))
+-		for _, v := range res.Versions {
+-			shas = append(shas, v.manSHA)
+-		}
+-		s.markMemoForget(shas)
++		s.markMemoForget(res.Versions)
+ 	}()
+ 	if len(res.Versions) == 0 {
+ 		res.Applied = true
+@@ -34269,15 +34265,16 @@
+ }
+ 
+ // markMemoForget drops the memo's closures of manifests that stopped being roots outside a mark (prune).
+-func (s *Store) markMemoForget(shas [][32]byte) {
++func (s *Store) markMemoForget(vs []historyPruneVersion) {
+ 	for {
+ 		cur := s.markMemo.Load()
+-		if cur == nil || len(shas) == 0 {
++		if cur == nil || len(vs) == 0 {
+ 			return
+ 		}
+ 		next := &markMemo{m: make(map[[32]byte]*reachManifest, len(cur.m)), bytes: cur.bytes}
+ 		maps.Copy(next.m, cur.m)
+-		for _, sha := range shas {
++		for _, selected := range vs {
++			sha := selected.manSHA
+ 			if v := next.m[sha]; v != nil {
+ 				next.bytes -= markMemoCost(v)
+ 				delete(next.m, sha)
+@@ -103746,7 +103743,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "49efd9b10c60763fbb873c81856fe5a10f9342710911e71d606bf0e5698e88c4"
++const rgProducerSource = "b3195448a7ba13e35b7549f90f6a1b61cd467a11d9b5b03b31f1c1c9726dd5db"
+ 
+ // END rgProducerSource
+ 
