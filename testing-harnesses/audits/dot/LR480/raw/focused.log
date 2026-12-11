@@ -1,0 +1,24 @@
+=== RUN   TestLR480RankStage
+=== RUN   TestLR480RankStage/8192-0
+    lr480_rank_stage_test.go:91: LR480 n=8192 source_limit=0 mark=false pair=0 temp_rank_slots=0 ns=760930497 alloc=147913272 copies=16384 packs=5
+    lr480_rank_stage_test.go:91: LR480 n=8192 source_limit=0 mark=true pair=0 temp_rank_slots=0 ns=1231723642 alloc=148949960 copies=16384 packs=5
+    lr480_rank_stage_test.go:91: LR480 n=8192 source_limit=0 mark=true pair=1 temp_rank_slots=0 ns=702358463 alloc=150736488 copies=16384 packs=5
+    lr480_rank_stage_test.go:91: LR480 n=8192 source_limit=0 mark=false pair=1 temp_rank_slots=0 ns=1077052844 alloc=151443464 copies=16384 packs=5
+    lr480_rank_stage_test.go:91: LR480 n=8192 source_limit=0 mark=false pair=2 temp_rank_slots=0 ns=705144767 alloc=147725120 copies=16384 packs=5
+    lr480_rank_stage_test.go:91: LR480 n=8192 source_limit=0 mark=true pair=2 temp_rank_slots=0 ns=1065092072 alloc=148678208 copies=16384 packs=5
+    lr480_rank_stage_test.go:91: LR480 n=8192 source_limit=0 mark=true pair=3 temp_rank_slots=0 ns=696175710 alloc=150511584 copies=16384 packs=5
+    lr480_rank_stage_test.go:91: LR480 n=8192 source_limit=0 mark=false pair=3 temp_rank_slots=0 ns=690623440 alloc=150680528 copies=16384 packs=5
+=== RUN   TestLR480RankStage/16384-1
+    lr480_rank_stage_test.go:91: LR480 n=16384 source_limit=1 mark=false pair=0 temp_rank_slots=0 ns=176612438 alloc=62120448 copies=2048 packs=16
+    lr480_rank_stage_test.go:91: LR480 n=16384 source_limit=1 mark=true pair=0 temp_rank_slots=0 ns=161331460 alloc=62628000 copies=2048 packs=16
+    lr480_rank_stage_test.go:91: LR480 n=16384 source_limit=1 mark=true pair=1 temp_rank_slots=0 ns=215321235 alloc=62643544 copies=2048 packs=16
+    lr480_rank_stage_test.go:91: LR480 n=16384 source_limit=1 mark=false pair=1 temp_rank_slots=0 ns=162717558 alloc=62892224 copies=2048 packs=16
+    lr480_rank_stage_test.go:91: LR480 n=16384 source_limit=1 mark=false pair=2 temp_rank_slots=0 ns=179939573 alloc=62111944 copies=2048 packs=16
+    lr480_rank_stage_test.go:91: LR480 n=16384 source_limit=1 mark=true pair=2 temp_rank_slots=0 ns=149805487 alloc=61834304 copies=2048 packs=16
+    lr480_rank_stage_test.go:91: LR480 n=16384 source_limit=1 mark=true pair=3 temp_rank_slots=0 ns=148288390 alloc=62674464 copies=2048 packs=16
+    lr480_rank_stage_test.go:91: LR480 n=16384 source_limit=1 mark=false pair=3 temp_rank_slots=0 ns=152882910 alloc=62101736 copies=2048 packs=16
+--- PASS: TestLR480RankStage (12.56s)
+    --- PASS: TestLR480RankStage/8192-0 (8.62s)
+    --- PASS: TestLR480RankStage/16384-1 (3.94s)
+PASS
+ok  	zeros3	12.573s
