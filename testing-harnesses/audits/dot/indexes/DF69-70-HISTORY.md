@@ -21,6 +21,11 @@ in all three controls, with mixed small timing differences.
 The clean [MA1298](../MA1298/RESULT.md) patch is the reproducible
 engine port for the ordered prune planner and shared decoder. The test-only
 prototype variants are evidence, not patches to stack.
+[MA1302](../MA1302/RESULT.md) benchmarks that exact engine against a
+legacy map/sort planner that also gets the shared full decoder.
+[MA1304](../MA1304/RESULT.md) confirms the allocation benefit on a
+4,096-key, 12,288-history-row checkpoint holdout. The same production
+history codecs also passed [valid wire and CLI coverage](../MA1300/RESULT.md).
 
 ## Point resolution and frame apply
 
