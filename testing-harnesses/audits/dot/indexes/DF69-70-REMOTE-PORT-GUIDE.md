@@ -22,6 +22,7 @@ checks. No tested patch changes the storage format or cache policy.
 | [MA1227 serial recall proof](../MA1227/RESULT.md) | 24-pack recall allocation | Standalone, no altered scan, SHA or tier copy |
 | [MA1236 clipped scan slabs](../MA1236/RESULT.md) | Short and terminal window payload buffers | Same charge, ranges and fallback; separate from MA1231's charging experiment |
 | [MA1257 one-pass single-pack PUT](../MA1257/RESULT.md) | Reuse one owned buffer for source proof and signed upload | Bundle and multipart paths unchanged |
+| [MA1258 inline first cohort owner](../MA1258/RESULT.md) | Less nested-map work for singleton owners | Standalone includes MA1248; separate incremental form |
 
 Do not import the oversize-disk admission experiments by default:
 [MA1201](../MA1201/RESULT.md) and [MA1207](../MA1207/RESULT.md) show

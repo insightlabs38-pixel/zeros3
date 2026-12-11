@@ -1,0 +1,76 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -48383,6 +48383,21 @@
+ 	return hex.EncodeToString(h.Sum(nil))
+ }
+ 
++type offloadOwnerSet struct {
++	first string
++	more  map[string]struct{}
++}
++
++func (o offloadOwnerSet) cohort(ignore bool) string {
++	if o.more != nil || o.first == "" || ignore {
++		return remoteCohort(o.more, ignore)
++	}
++	h := sha256.New()
++	h.Write([]byte(o.first))
++	h.Write([]byte{0xff})
++	return hex.EncodeToString(h.Sum(nil))
++}
++
+ // planRemoteObjects groups the candidate packs into objects (see
+ // RemoteOffloadOptions); each group is one object.
+ func planRemoteObjects(cands []offloadMember, opt RemoteOffloadOptions) [][]offloadMember {
+@@ -48534,7 +48549,7 @@
+ 	// owning keys is its prune cohort, and only packs of one cohort share a
+ 	// bundle, so deleting or pruning keys retires whole bundles.
+ 	st := s.packSnap()
+-	owners := map[int32]map[string]struct{}{}
++	owners := map[int32]offloadOwnerSet{}
+ 	rr, err := s.reachabilityScanOpts(reachOpts{digestObs: func(scope rootScope, bucket, key string, m *reachManifest, refs []chunkRef) {
+ 		root := fmt.Sprint(scope) + "\x00" + bucket + "\x00" + key
+ 		own := func(sum [32]byte) {
+@@ -48542,13 +48557,17 @@
+ 			if !ok || st.packs[loc.pack].tier != tierCold {
+ 				return
+ 			}
+-			set := owners[loc.pack]
+-			if set == nil {
+-				set = map[string]struct{}{}
+-				owners[loc.pack] = set
+-			}
+-			if len(set) <= remoteCohortKeys {
+-				set[root] = struct{}{}
++			owner := owners[loc.pack]
++			if owner.more != nil {
++				if len(owner.more) <= remoteCohortKeys {
++					owner.more[root] = struct{}{}
++				}
++			} else if owner.first == "" {
++				owner.first = root
++				owners[loc.pack] = owner
++			} else if owner.first != root {
++				owner.more = map[string]struct{}{owner.first: {}, root: {}}
++				owners[loc.pack] = owner
+ 			}
+ 		}
+ 		if m != nil {
+@@ -48586,7 +48605,7 @@
+ 		if err != nil {
+ 			return rep, err
+ 		}
+-		cands = append(cands, offloadMember{info: p, mod: fi.ModTime(), cohort: remoteCohort(owners[int32(i)], opt.ignoreCohorts)})
++		cands = append(cands, offloadMember{info: p, mod: fi.ModTime(), cohort: owners[int32(i)].cohort(opt.ignoreCohorts)})
+ 	}
+ 	groups := planRemoteObjects(cands, opt)
+ 	var planned int64
+@@ -103524,7 +103543,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "47377d5168f7dd678823fa8e56419404e8dbc2f6dd36605d01fdecf736a4dafd"
++const rgProducerSource = "9a25fd926aaa7adc3ed8fb2852716b18386b61ec0c8f6c2d5e14b66c14cacb66"
+ 
+ // END rgProducerSource
+ 
