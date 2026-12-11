@@ -1,0 +1,121 @@
+=== RUN   TestLR485ActualByteTiles
+    lr485_actual_byte_tiles_test.go:70: LR485-write mode=0 ns=616475956 alloc=58753680
+    lr485_actual_byte_tiles_test.go:148: LR485-place mode=0 single=800 same_pack=798 same_file_4k_page=520 median_file_offset_distance=1412
+    lr485_actual_byte_tiles_test.go:70: LR485-write mode=1 ns=668801650 alloc=59110680
+    lr485_actual_byte_tiles_test.go:148: LR485-place mode=1 single=800 same_pack=798 same_file_4k_page=0 median_file_offset_distance=325454
+    lr485_actual_byte_tiles_test.go:70: LR485-write mode=2 ns=632612675 alloc=62430944
+    lr485_actual_byte_tiles_test.go:148: LR485-place mode=2 single=800 same_pack=798 same_file_4k_page=778 median_file_offset_distance=637
+    lr485_actual_byte_tiles_test.go:174: LR485-list mode=0 pair=0 accept=0 windows=0 ns=5942906
+    lr485_actual_byte_tiles_test.go:174: LR485-list mode=1 pair=0 accept=1 windows=9 ns=12149816
+    lr485_actual_byte_tiles_test.go:174: LR485-list mode=2 pair=0 accept=1 windows=200 ns=2275537
+    lr485_actual_byte_tiles_test.go:174: LR485-list mode=1 pair=1 accept=1 windows=9 ns=2535548
+    lr485_actual_byte_tiles_test.go:174: LR485-list mode=2 pair=1 accept=1 windows=200 ns=1897158
+    lr485_actual_byte_tiles_test.go:174: LR485-list mode=0 pair=1 accept=0 windows=0 ns=2366464
+    lr485_actual_byte_tiles_test.go:174: LR485-list mode=2 pair=2 accept=1 windows=200 ns=1894068
+    lr485_actual_byte_tiles_test.go:174: LR485-list mode=0 pair=2 accept=0 windows=0 ns=2331177
+    lr485_actual_byte_tiles_test.go:174: LR485-list mode=1 pair=2 accept=1 windows=9 ns=1621578
+    lr485_actual_byte_tiles_test.go:174: LR485-list mode=0 pair=3 accept=0 windows=0 ns=2308232
+    lr485_actual_byte_tiles_test.go:174: LR485-list mode=1 pair=3 accept=1 windows=9 ns=2138646
+    lr485_actual_byte_tiles_test.go:174: LR485-list mode=2 pair=3 accept=1 windows=200 ns=2016271
+    lr485_actual_byte_tiles_test.go:174: LR485-list mode=1 pair=4 accept=1 windows=9 ns=1454465
+    lr485_actual_byte_tiles_test.go:174: LR485-list mode=2 pair=4 accept=1 windows=200 ns=2101080
+    lr485_actual_byte_tiles_test.go:174: LR485-list mode=0 pair=4 accept=0 windows=0 ns=2151746
+    lr485_actual_byte_tiles_test.go:174: LR485-list mode=2 pair=5 accept=1 windows=200 ns=2043514
+    lr485_actual_byte_tiles_test.go:174: LR485-list mode=0 pair=5 accept=0 windows=0 ns=2180404
+    lr485_actual_byte_tiles_test.go:174: LR485-list mode=1 pair=5 accept=1 windows=9 ns=1502553
+    lr485_actual_byte_tiles_test.go:174: LR485-list mode=0 pair=6 accept=0 windows=0 ns=2040263
+    lr485_actual_byte_tiles_test.go:174: LR485-list mode=1 pair=6 accept=1 windows=9 ns=1421081
+    lr485_actual_byte_tiles_test.go:174: LR485-list mode=2 pair=6 accept=1 windows=200 ns=3269029
+    lr485_actual_byte_tiles_test.go:174: LR485-list mode=1 pair=7 accept=1 windows=9 ns=1678263
+    lr485_actual_byte_tiles_test.go:174: LR485-list mode=2 pair=7 accept=1 windows=200 ns=1870497
+    lr485_actual_byte_tiles_test.go:174: LR485-list mode=0 pair=7 accept=0 windows=0 ns=2052547
+    lr485_actual_byte_tiles_test.go:174: LR485-list mode=2 pair=8 accept=1 windows=200 ns=1794929
+    lr485_actual_byte_tiles_test.go:174: LR485-list mode=0 pair=8 accept=0 windows=0 ns=1906372
+    lr485_actual_byte_tiles_test.go:174: LR485-list mode=1 pair=8 accept=1 windows=9 ns=1561541
+    lr485_actual_byte_tiles_test.go:219: LR485-get sequential=false ranged=false mode=0 pair=0 mean=177540 p95=359842 alloc=38146
+    lr485_actual_byte_tiles_test.go:219: LR485-get sequential=false ranged=false mode=1 pair=0 mean=170882 p95=241909 alloc=21213
+    lr485_actual_byte_tiles_test.go:219: LR485-get sequential=false ranged=false mode=2 pair=0 mean=146520 p95=247002 alloc=21180
+    lr485_actual_byte_tiles_test.go:219: LR485-get sequential=false ranged=false mode=1 pair=1 mean=159528 p95=216871 alloc=21013
+    lr485_actual_byte_tiles_test.go:219: LR485-get sequential=false ranged=false mode=2 pair=1 mean=313183 p95=211744 alloc=20997
+    lr485_actual_byte_tiles_test.go:219: LR485-get sequential=false ranged=false mode=0 pair=1 mean=139566 p95=194417 alloc=21008
+    lr485_actual_byte_tiles_test.go:219: LR485-get sequential=false ranged=false mode=2 pair=2 mean=152643 p95=252035 alloc=29502
+    lr485_actual_byte_tiles_test.go:219: LR485-get sequential=false ranged=false mode=0 pair=2 mean=151392 p95=226706 alloc=20987
+    lr485_actual_byte_tiles_test.go:219: LR485-get sequential=false ranged=false mode=1 pair=2 mean=163064 p95=243337 alloc=21001
+    lr485_actual_byte_tiles_test.go:219: LR485-get sequential=false ranged=false mode=0 pair=3 mean=154973 p95=239386 alloc=21109
+    lr485_actual_byte_tiles_test.go:219: LR485-get sequential=false ranged=false mode=1 pair=3 mean=122287 p95=206191 alloc=21111
+    lr485_actual_byte_tiles_test.go:219: LR485-get sequential=false ranged=false mode=2 pair=3 mean=161704 p95=309661 alloc=21177
+    lr485_actual_byte_tiles_test.go:219: LR485-get sequential=false ranged=false mode=1 pair=4 mean=144820 p95=187037 alloc=21024
+    lr485_actual_byte_tiles_test.go:219: LR485-get sequential=false ranged=false mode=2 pair=4 mean=144466 p95=208389 alloc=21001
+    lr485_actual_byte_tiles_test.go:219: LR485-get sequential=false ranged=false mode=0 pair=4 mean=139552 p95=221343 alloc=21001
+    lr485_actual_byte_tiles_test.go:219: LR485-get sequential=false ranged=false mode=2 pair=5 mean=127947 p95=234037 alloc=21013
+    lr485_actual_byte_tiles_test.go:219: LR485-get sequential=false ranged=false mode=0 pair=5 mean=108662 p95=170612 alloc=21031
+    lr485_actual_byte_tiles_test.go:219: LR485-get sequential=false ranged=false mode=1 pair=5 mean=122067 p95=218233 alloc=21037
+    lr485_actual_byte_tiles_test.go:219: LR485-get sequential=false ranged=false mode=0 pair=6 mean=141749 p95=256146 alloc=21129
+    lr485_actual_byte_tiles_test.go:219: LR485-get sequential=false ranged=false mode=1 pair=6 mean=114188 p95=174753 alloc=21130
+    lr485_actual_byte_tiles_test.go:219: LR485-get sequential=false ranged=false mode=2 pair=6 mean=103762 p95=158069 alloc=21130
+    lr485_actual_byte_tiles_test.go:219: LR485-get sequential=false ranged=true mode=0 pair=0 mean=97815 p95=164477 alloc=16425
+    lr485_actual_byte_tiles_test.go:219: LR485-get sequential=false ranged=true mode=1 pair=0 mean=107395 p95=172801 alloc=16416
+    lr485_actual_byte_tiles_test.go:219: LR485-get sequential=false ranged=true mode=2 pair=0 mean=163985 p95=341314 alloc=16457
+    lr485_actual_byte_tiles_test.go:219: LR485-get sequential=false ranged=true mode=1 pair=1 mean=145546 p95=190697 alloc=16398
+    lr485_actual_byte_tiles_test.go:219: LR485-get sequential=false ranged=true mode=2 pair=1 mean=146759 p95=192064 alloc=16406
+    lr485_actual_byte_tiles_test.go:219: LR485-get sequential=false ranged=true mode=0 pair=1 mean=143740 p95=192515 alloc=16411
+    lr485_actual_byte_tiles_test.go:219: LR485-get sequential=false ranged=true mode=2 pair=2 mean=167101 p95=215314 alloc=16399
+    lr485_actual_byte_tiles_test.go:219: LR485-get sequential=false ranged=true mode=0 pair=2 mean=142739 p95=179635 alloc=16423
+    lr485_actual_byte_tiles_test.go:219: LR485-get sequential=false ranged=true mode=1 pair=2 mean=149607 p95=261789 alloc=16423
+    lr485_actual_byte_tiles_test.go:219: LR485-get sequential=false ranged=true mode=0 pair=3 mean=160498 p95=256126 alloc=16433
+    lr485_actual_byte_tiles_test.go:219: LR485-get sequential=false ranged=true mode=1 pair=3 mean=149840 p95=199932 alloc=16383
+    lr485_actual_byte_tiles_test.go:219: LR485-get sequential=false ranged=true mode=2 pair=3 mean=144282 p95=208794 alloc=16384
+    lr485_actual_byte_tiles_test.go:219: LR485-get sequential=false ranged=true mode=1 pair=4 mean=141952 p95=189666 alloc=16415
+    lr485_actual_byte_tiles_test.go:219: LR485-get sequential=false ranged=true mode=2 pair=4 mean=156404 p95=231684 alloc=16415
+    lr485_actual_byte_tiles_test.go:219: LR485-get sequential=false ranged=true mode=0 pair=4 mean=112680 p95=182945 alloc=16415
+    lr485_actual_byte_tiles_test.go:219: LR485-get sequential=false ranged=true mode=2 pair=5 mean=114962 p95=184633 alloc=16423
+    lr485_actual_byte_tiles_test.go:219: LR485-get sequential=false ranged=true mode=0 pair=5 mean=139673 p95=219235 alloc=16457
+    lr485_actual_byte_tiles_test.go:219: LR485-get sequential=false ranged=true mode=1 pair=5 mean=205235 p95=459197 alloc=16423
+    lr485_actual_byte_tiles_test.go:219: LR485-get sequential=false ranged=true mode=0 pair=6 mean=185346 p95=520574 alloc=16407
+    lr485_actual_byte_tiles_test.go:219: LR485-get sequential=false ranged=true mode=1 pair=6 mean=93350 p95=170486 alloc=16410
+    lr485_actual_byte_tiles_test.go:219: LR485-get sequential=false ranged=true mode=2 pair=6 mean=610907 p95=1083983 alloc=16416
+    lr485_actual_byte_tiles_test.go:219: LR485-get sequential=true ranged=false mode=0 pair=0 mean=2974530 p95=11406035 alloc=21137
+    lr485_actual_byte_tiles_test.go:219: LR485-get sequential=true ranged=false mode=1 pair=0 mean=2159078 p95=4757646 alloc=21137
+    lr485_actual_byte_tiles_test.go:219: LR485-get sequential=true ranged=false mode=2 pair=0 mean=481396 p95=1100367 alloc=21164
+    lr485_actual_byte_tiles_test.go:219: LR485-get sequential=true ranged=false mode=1 pair=1 mean=200713 p95=350699 alloc=20983
+    lr485_actual_byte_tiles_test.go:219: LR485-get sequential=true ranged=false mode=2 pair=1 mean=203970 p95=332872 alloc=20984
+    lr485_actual_byte_tiles_test.go:219: LR485-get sequential=true ranged=false mode=0 pair=1 mean=226982 p95=399992 alloc=20988
+    lr485_actual_byte_tiles_test.go:219: LR485-get sequential=true ranged=false mode=2 pair=2 mean=193330 p95=343688 alloc=20990
+    lr485_actual_byte_tiles_test.go:219: LR485-get sequential=true ranged=false mode=0 pair=2 mean=154841 p95=316066 alloc=20990
+    lr485_actual_byte_tiles_test.go:219: LR485-get sequential=true ranged=false mode=1 pair=2 mean=148915 p95=326532 alloc=21038
+    lr485_actual_byte_tiles_test.go:219: LR485-get sequential=true ranged=false mode=0 pair=3 mean=138168 p95=275756 alloc=21139
+    lr485_actual_byte_tiles_test.go:219: LR485-get sequential=true ranged=false mode=1 pair=3 mean=155205 p95=234673 alloc=21146
+    lr485_actual_byte_tiles_test.go:219: LR485-get sequential=true ranged=false mode=2 pair=3 mean=120519 p95=254234 alloc=21138
+    lr485_actual_byte_tiles_test.go:219: LR485-get sequential=true ranged=false mode=1 pair=4 mean=116034 p95=168844 alloc=21014
+    lr485_actual_byte_tiles_test.go:219: LR485-get sequential=true ranged=false mode=2 pair=4 mean=137643 p95=267413 alloc=21040
+    lr485_actual_byte_tiles_test.go:219: LR485-get sequential=true ranged=false mode=0 pair=4 mean=140335 p95=237798 alloc=20999
+    lr485_actual_byte_tiles_test.go:219: LR485-get sequential=true ranged=false mode=2 pair=5 mean=106477 p95=184733 alloc=20976
+    lr485_actual_byte_tiles_test.go:219: LR485-get sequential=true ranged=false mode=0 pair=5 mean=105906 p95=190442 alloc=20998
+    lr485_actual_byte_tiles_test.go:219: LR485-get sequential=true ranged=false mode=1 pair=5 mean=119392 p95=195935 alloc=20976
+    lr485_actual_byte_tiles_test.go:219: LR485-get sequential=true ranged=false mode=0 pair=6 mean=132557 p95=254784 alloc=21152
+    lr485_actual_byte_tiles_test.go:219: LR485-get sequential=true ranged=false mode=1 pair=6 mean=116732 p95=189596 alloc=21118
+    lr485_actual_byte_tiles_test.go:219: LR485-get sequential=true ranged=false mode=2 pair=6 mean=137894 p95=211880 alloc=21118
+    lr485_actual_byte_tiles_test.go:219: LR485-get sequential=true ranged=true mode=0 pair=0 mean=155762 p95=235940 alloc=16411
+    lr485_actual_byte_tiles_test.go:219: LR485-get sequential=true ranged=true mode=1 pair=0 mean=165901 p95=215400 alloc=16410
+    lr485_actual_byte_tiles_test.go:219: LR485-get sequential=true ranged=true mode=2 pair=0 mean=101446 p95=140061 alloc=16410
+    lr485_actual_byte_tiles_test.go:219: LR485-get sequential=true ranged=true mode=1 pair=1 mean=123263 p95=245995 alloc=16425
+    lr485_actual_byte_tiles_test.go:219: LR485-get sequential=true ranged=true mode=2 pair=1 mean=120537 p95=199250 alloc=16391
+    lr485_actual_byte_tiles_test.go:219: LR485-get sequential=true ranged=true mode=0 pair=1 mean=137380 p95=264193 alloc=16391
+    lr485_actual_byte_tiles_test.go:219: LR485-get sequential=true ranged=true mode=2 pair=2 mean=105463 p95=161584 alloc=16398
+    lr485_actual_byte_tiles_test.go:219: LR485-get sequential=true ranged=true mode=0 pair=2 mean=108877 p95=187337 alloc=16404
+    lr485_actual_byte_tiles_test.go:219: LR485-get sequential=true ranged=true mode=1 pair=2 mean=112276 p95=162245 alloc=16398
+    lr485_actual_byte_tiles_test.go:219: LR485-get sequential=true ranged=true mode=0 pair=3 mean=113641 p95=193802 alloc=16412
+    lr485_actual_byte_tiles_test.go:219: LR485-get sequential=true ranged=true mode=1 pair=3 mean=122583 p95=288375 alloc=16445
+    lr485_actual_byte_tiles_test.go:219: LR485-get sequential=true ranged=true mode=2 pair=3 mean=103045 p95=164312 alloc=16412
+    lr485_actual_byte_tiles_test.go:219: LR485-get sequential=true ranged=true mode=1 pair=4 mean=109416 p95=217042 alloc=16407
+    lr485_actual_byte_tiles_test.go:219: LR485-get sequential=true ranged=true mode=2 pair=4 mean=113789 p95=180753 alloc=16407
+    lr485_actual_byte_tiles_test.go:219: LR485-get sequential=true ranged=true mode=0 pair=4 mean=156751 p95=234288 alloc=16407
+    lr485_actual_byte_tiles_test.go:219: LR485-get sequential=true ranged=true mode=2 pair=5 mean=109605 p95=217553 alloc=16391
+    lr485_actual_byte_tiles_test.go:219: LR485-get sequential=true ranged=true mode=0 pair=5 mean=129795 p95=182375 alloc=16384
+    lr485_actual_byte_tiles_test.go:219: LR485-get sequential=true ranged=true mode=1 pair=5 mean=138911 p95=186156 alloc=16425
+    lr485_actual_byte_tiles_test.go:219: LR485-get sequential=true ranged=true mode=0 pair=6 mean=153811 p95=222210 alloc=16398
+    lr485_actual_byte_tiles_test.go:219: LR485-get sequential=true ranged=true mode=1 pair=6 mean=141411 p95=207678 alloc=16398
+    lr485_actual_byte_tiles_test.go:219: LR485-get sequential=true ranged=true mode=2 pair=6 mean=103127 p95=182395 alloc=16398
+--- PASS: TestLR485ActualByteTiles (3.85s)
+PASS
+ok  	zeros3	3.862s

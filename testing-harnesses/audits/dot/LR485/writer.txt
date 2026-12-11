@@ -1,0 +1,75 @@
+// Experiment only: physically fit tile manifests and their same-pack body
+// partners to the current 4KiB file page using final encoded sizes. This is
+// a bounded serial lane (not a production replacement for parallel staging).
+func lr485StageTiles(b *packBuilder,batch []compactCandidate,read func([32]byte)([]byte,error),comp *packCompressor,pause func(int64)error)error{
+ type entry struct {
+   i int
+   plain int
+   payload []byte
+   codec byte
+ }
+ encode:=func(i int,hold bool)(entry,error){
+   c:=batch[i]
+   data,logical,codec,ok:=comp.carried(c.sum)
+   if !ok {
+      p,e:=read(c.sum)
+      if e!=nil{return entry{},e}
+      logical=len(p)
+      data,codec=comp.encode(p)
+   }
+   if hold{data=bytes.Clone(data)}
+   return entry{i,logical,data,codec},nil
+ }
+ write:=func(e entry)error{
+   b.addEncoded(batch[e.i].sum,e.plain,e.payload,e.codec)
+   if !b.limitHit&&pause!=nil{return pause(int64(e.plain))}
+   return nil
+ }
+ used:=make([]bool,len(batch))
+ index:=make(map[[32]byte]int,len(batch))
+ for i,c:=range batch{index[c.sum]=i}
+ const page=int64(4096)
+ header:=packRecHdr(b.v2)
+ cost:=func(e entry)int64{return header+int64(len(e.payload))}
+ var manifests,bodies []entry
+ buffered:=int64(0)
+ flush:=func()error{
+   for _,list:=range [][]entry{manifests,bodies}{
+     for _,e:=range list{if err:=write(e);err!=nil||b.limitHit{return err}}
+   }
+   clear(manifests);clear(bodies)
+   manifests,bodies=manifests[:0],bodies[:0]
+   buffered=0
+   return nil
+ }
+ for i,c:=range batch{
+   if comp.lr473Ranks[c.sum]==0||c.size>2048{continue}
+   m,err:=encode(i,true)
+   if err!=nil{return err}
+   sz:=cost(m)
+   var body entry
+   hasBody:=false
+   if sha,ok:=comp.lr484Bodies[c.sum];ok{
+     if j,ok:=index[sha];ok&&!used[j]&&j!=i&&batch[j].size<=4096&&!comp.lr473Manifest(sha){
+       body,err=encode(j,true);if err!=nil{return err}
+       sz+=cost(body)
+       hasBody=true
+     }
+   }
+   if len(manifests)>0&&buffered+sz>page-int64(b.off)%page{
+      if err:=flush();err!=nil||b.limitHit{return err}
+   }
+   manifests=append(manifests,m)
+   used[i]=true
+   if hasBody{bodies=append(bodies,body);used[body.i]=true}
+   buffered+=sz
+ }
+ if err:=flush();err!=nil||b.limitHit{return err}
+ for i:=range batch{
+   if used[i]{continue}
+   e,err:=encode(i,false)
+   if err!=nil{return err}
+   if err:=write(e);err!=nil||b.limitHit{return err}
+ }
+ return nil
+}
