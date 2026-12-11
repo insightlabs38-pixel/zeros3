@@ -1,0 +1,34 @@
+=== RUN   TestMA1399StageConsumed
+=== RUN   TestMA1399StageConsumed/compressible
+    ma1399_stage_consumed_test.go:92: MA1399 shape=compressible mode=0 pair=0 consumed_at_three_quarters=514880 ns=150126243 alloc=41150872
+    ma1399_stage_consumed_test.go:92: MA1399 shape=compressible mode=1 pair=0 consumed_at_three_quarters=0 ns=120114507 alloc=41046832
+    ma1399_stage_consumed_test.go:92: MA1399 shape=compressible mode=1 pair=1 consumed_at_three_quarters=0 ns=428506196 alloc=41097624
+    ma1399_stage_consumed_test.go:92: MA1399 shape=compressible mode=0 pair=1 consumed_at_three_quarters=514880 ns=132865069 alloc=42447536
+    ma1399_stage_consumed_test.go:92: MA1399 shape=compressible mode=0 pair=2 consumed_at_three_quarters=514880 ns=126882298 alloc=41075856
+    ma1399_stage_consumed_test.go:92: MA1399 shape=compressible mode=1 pair=2 consumed_at_three_quarters=0 ns=117772730 alloc=42332592
+    ma1399_stage_consumed_test.go:92: MA1399 shape=compressible mode=1 pair=3 consumed_at_three_quarters=0 ns=128302231 alloc=41146392
+    ma1399_stage_consumed_test.go:92: MA1399 shape=compressible mode=0 pair=3 consumed_at_three_quarters=514880 ns=119477964 alloc=41041856
+=== RUN   TestMA1399StageConsumed/mixed
+    ma1399_stage_consumed_test.go:92: MA1399 shape=mixed mode=0 pair=0 consumed_at_three_quarters=938494 ns=95662903 alloc=40604336
+    ma1399_stage_consumed_test.go:92: MA1399 shape=mixed mode=1 pair=0 consumed_at_three_quarters=0 ns=83756594 alloc=41144168
+    ma1399_stage_consumed_test.go:92: MA1399 shape=mixed mode=1 pair=1 consumed_at_three_quarters=0 ns=89232471 alloc=40942224
+    ma1399_stage_consumed_test.go:92: MA1399 shape=mixed mode=0 pair=1 consumed_at_three_quarters=938494 ns=85517355 alloc=40413992
+    ma1399_stage_consumed_test.go:92: MA1399 shape=mixed mode=0 pair=2 consumed_at_three_quarters=938494 ns=93440227 alloc=38836312
+    ma1399_stage_consumed_test.go:92: MA1399 shape=mixed mode=1 pair=2 consumed_at_three_quarters=0 ns=83546347 alloc=40266096
+    ma1399_stage_consumed_test.go:92: MA1399 shape=mixed mode=1 pair=3 consumed_at_three_quarters=0 ns=81076056 alloc=40261848
+    ma1399_stage_consumed_test.go:92: MA1399 shape=mixed mode=0 pair=3 consumed_at_three_quarters=938494 ns=139384541 alloc=40339424
+=== RUN   TestMA1399StageConsumed/incompressible
+    ma1399_stage_consumed_test.go:92: MA1399 shape=incompressible mode=0 pair=0 consumed_at_three_quarters=1181898 ns=48749520 alloc=37587856
+    ma1399_stage_consumed_test.go:92: MA1399 shape=incompressible mode=1 pair=0 consumed_at_three_quarters=0 ns=44474497 alloc=37499416
+    ma1399_stage_consumed_test.go:92: MA1399 shape=incompressible mode=1 pair=1 consumed_at_three_quarters=0 ns=41538285 alloc=37562016
+    ma1399_stage_consumed_test.go:92: MA1399 shape=incompressible mode=0 pair=1 consumed_at_three_quarters=1181898 ns=40865462 alloc=37558280
+    ma1399_stage_consumed_test.go:92: MA1399 shape=incompressible mode=0 pair=2 consumed_at_three_quarters=1181898 ns=42235305 alloc=37591368
+    ma1399_stage_consumed_test.go:92: MA1399 shape=incompressible mode=1 pair=2 consumed_at_three_quarters=0 ns=41681480 alloc=37590864
+    ma1399_stage_consumed_test.go:92: MA1399 shape=incompressible mode=1 pair=3 consumed_at_three_quarters=0 ns=42013465 alloc=37592512
+    ma1399_stage_consumed_test.go:92: MA1399 shape=incompressible mode=0 pair=3 consumed_at_three_quarters=1181898 ns=41181072 alloc=37589144
+--- PASS: TestMA1399StageConsumed (3.92s)
+    --- PASS: TestMA1399StageConsumed/compressible (1.85s)
+    --- PASS: TestMA1399StageConsumed/mixed (1.44s)
+    --- PASS: TestMA1399StageConsumed/incompressible (0.63s)
+PASS
+ok  	zeros3	3.934s
