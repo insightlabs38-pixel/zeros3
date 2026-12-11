@@ -1,0 +1,23 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -48696,6 +48696,9 @@
+ 
+ // readIndex returns the body's verified read index, nil when it has none or
+ // it cannot be read intact (partial reads then fall back to whole records).
++// Test-only capacity meter; no changes to verification or lookup behavior.
++var ma1496EntryBytes int64
++var ma1496OnRead func(int)
+ func (b *remoteBody) readIndex(path string) *remoteReadIndex {
+ 	if b.side.ReadIndexBytes == 0 {
+ 		return nil
+@@ -48726,6 +48729,10 @@
+ 		return nil
+ 	}
+ 	ri, err := parseRemoteReadIndex(buf)
++	if err == nil {
++	    ri.bytes += ma1496EntryBytes * int64(len(ri.entries))
++	    if ma1496OnRead != nil { ma1496OnRead(len(buf)) }
++	}
+ 	if err != nil {
+ 		log.Printf("zeros3: offloaded pack %s: %v; reading records whole", b.side.ID, err)
+ 		return nil

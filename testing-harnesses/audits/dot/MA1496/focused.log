@@ -1,0 +1,22 @@
+=== RUN   TestMA1496CapCliffInNativeReadIndexCache
+    ma1496_test.go:111: MA1496 exact shape=fits pair=0 charge=wire requests=9399 width=3133 wire=8480 rows=53 loads=3133 bytes=26567840 peak_used=26567840 peak_entries=3133
+    ma1496_test.go:111: MA1496 exact shape=fits pair=0 charge=full40 requests=9399 width=3133 wire=8480 rows=53 loads=3133 bytes=26567840 peak_used=33209800 peak_entries=3133
+    ma1496_test.go:111: MA1496 exact shape=fits pair=0 charge=offset4 requests=9399 width=3133 wire=8480 rows=53 loads=3133 bytes=26567840 peak_used=27232036 peak_entries=3133
+    ma1496_test.go:111: MA1496 exact shape=fits pair=1 charge=full40 requests=9399 width=3133 wire=8480 rows=53 loads=3133 bytes=26567840 peak_used=33209800 peak_entries=3133
+    ma1496_test.go:111: MA1496 exact shape=fits pair=1 charge=offset4 requests=9399 width=3133 wire=8480 rows=53 loads=3133 bytes=26567840 peak_used=27232036 peak_entries=3133
+    ma1496_test.go:111: MA1496 exact shape=fits pair=1 charge=wire requests=9399 width=3133 wire=8480 rows=53 loads=3133 bytes=26567840 peak_used=26567840 peak_entries=3133
+    ma1496_test.go:111: MA1496 exact shape=capacity-cycle pair=0 charge=wire requests=11532 width=3844 wire=8480 rows=53 loads=3844 bytes=32597120 peak_used=32597120 peak_entries=3844
+    ma1496_test.go:111: MA1496 exact shape=capacity-cycle pair=0 charge=full40 requests=11532 width=3844 wire=8480 rows=53 loads=11532 bytes=97791360 peak_used=33549000 peak_entries=3165
+    ma1496_test.go:111: MA1496 exact shape=capacity-cycle pair=0 charge=offset4 requests=11532 width=3844 wire=8480 rows=53 loads=3844 bytes=32597120 peak_used=33412048 peak_entries=3844
+    ma1496_test.go:111: MA1496 exact shape=capacity-cycle pair=1 charge=full40 requests=11532 width=3844 wire=8480 rows=53 loads=11532 bytes=97791360 peak_used=33549000 peak_entries=3165
+    ma1496_test.go:111: MA1496 exact shape=capacity-cycle pair=1 charge=offset4 requests=11532 width=3844 wire=8480 rows=53 loads=3844 bytes=32597120 peak_used=33412048 peak_entries=3844
+    ma1496_test.go:111: MA1496 exact shape=capacity-cycle pair=1 charge=wire requests=11532 width=3844 wire=8480 rows=53 loads=3844 bytes=32597120 peak_used=32597120 peak_entries=3844
+    ma1496_test.go:111: MA1496 exact shape=shift pair=0 charge=wire requests=11532 width=3844 wire=8480 rows=53 loads=4356 bytes=36938880 peak_used=33546880 peak_entries=3956
+    ma1496_test.go:111: MA1496 exact shape=shift pair=0 charge=full40 requests=11532 width=3844 wire=8480 rows=53 loads=11532 bytes=97791360 peak_used=33549000 peak_entries=3165
+    ma1496_test.go:111: MA1496 exact shape=shift pair=0 charge=offset4 requests=11532 width=3844 wire=8480 rows=53 loads=4356 bytes=36938880 peak_used=33551120 peak_entries=3860
+    ma1496_test.go:111: MA1496 exact shape=shift pair=1 charge=full40 requests=11532 width=3844 wire=8480 rows=53 loads=11532 bytes=97791360 peak_used=33549000 peak_entries=3165
+    ma1496_test.go:111: MA1496 exact shape=shift pair=1 charge=offset4 requests=11532 width=3844 wire=8480 rows=53 loads=4356 bytes=36938880 peak_used=33551120 peak_entries=3860
+    ma1496_test.go:111: MA1496 exact shape=shift pair=1 charge=wire requests=11532 width=3844 wire=8480 rows=53 loads=4356 bytes=36938880 peak_used=33546880 peak_entries=3956
+--- PASS: TestMA1496CapCliffInNativeReadIndexCache (2.07s)
+PASS
+ok  	zeros3	2.079s
