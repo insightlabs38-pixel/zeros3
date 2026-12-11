@@ -4459,8 +4459,8 @@ func TestStats_ExactSharingArrangement(t *testing.T) {
 	if whole.UniqueReachableChunkBytes != 6000 {
 		t.Fatalf("unique_reachable_chunk_bytes: got %d want 6000", whole.UniqueReachableChunkBytes)
 	}
-	if whole.ChunkStoreFileBytes != 6000 {
-		t.Fatalf("chunk_store_file_bytes: got %d want 6000 (each of A/B/C published exactly once)", whole.ChunkStoreFileBytes)
+	if units := s.txnUnitBytes.Load(); whole.ChunkStoreFileBytes != 6000+units { // DF75: publication units are records, not chunks
+		t.Fatalf("chunk_store_file_bytes: got %d want 6000 + %d unit bytes (each of A/B/C published exactly once)", whole.ChunkStoreFileBytes, units)
 	}
 	if whole.DedupAvoidedBytes != 5000 {
 		t.Fatalf("dedup_avoided_bytes: got %d want 5000", whole.DedupAvoidedBytes)

@@ -16523,16 +16523,26 @@ func txnRedo(root string, format storeFormat, memo *segScanMemo) (int, error) {
 	if err != nil || len(units) == 0 {
 		return 0, err
 	}
-	jl, err := openJournalLog(root, format.StoreID)
+	// DF75: deciding whether anything is missing reads only unsealed journal
+	// bytes (the file, at the same offsets) and the descriptor's sealed end;
+	// the sealed history is verified once, by the journal open that follows,
+	// unless redo must write (below). A descriptor that does not load is left
+	// to that open's refusal, which changes nothing.
+	jdir := filepath.Join(root, "journal")
+	st, err := loadSealStateWith(jdir, format.StoreID, false)
 	if err != nil {
-		return 0, fmt.Errorf("txn redo: %w", err)
+		return 0, nil
 	}
-	defer jl.Close()
-	fi, err := jl.Stat()
+	f, err := os.OpenFile(filepath.Join(jdir, "visibility.log"), os.O_RDWR, 0)
 	if err != nil {
 		return 0, err
 	}
-	size, sealed := fi.Size(), jl.sealedEnd()
+	defer f.Close()
+	fi, err := f.Stat()
+	if err != nil {
+		return 0, err
+	}
+	size, sealed := fi.Size(), st.end()
 	k := -1
 	for i := range units {
 		u := &units[i]
@@ -16544,7 +16554,7 @@ func txnRedo(root string, format storeFormat, memo *segScanMemo) (int, error) {
 		}
 		if u.end() <= size {
 			got := make([]byte, len(u.frames))
-			if _, err := jl.ReadAt(got, u.off); err != nil {
+			if _, err := f.ReadAt(got, u.off); err != nil {
 				return 0, err
 			}
 			if bytes.Equal(got, u.frames) {
@@ -16556,6 +16566,12 @@ func txnRedo(root string, format storeFormat, memo *segScanMemo) (int, error) {
 	}
 	if k < 0 {
 		return 0, nil
+	}
+	// Redo writes: the whole logical journal, sealed history included, must
+	// verify first, so a refusal never follows a change.
+	jl, err := newJournalLog(f, jdir, format.StoreID)
+	if err != nil {
+		return 0, fmt.Errorf("txn redo: %w", &journalRefusal{Sealed: err})
 	}
 	for i := k + 1; i < len(units); i++ {
 		if units[i].off != units[i-1].end() || units[i].first != units[i-1].first+uint64(units[i-1].n) {
@@ -16576,12 +16592,6 @@ func txnRedo(root string, format storeFormat, memo *segScanMemo) (int, error) {
 	for _, v := range units[k:] {
 		chain = append(chain, v.frames...)
 	}
-	jdir := filepath.Join(root, "journal")
-	f, err := os.OpenFile(filepath.Join(jdir, "visibility.log"), os.O_RDWR, 0)
-	if err != nil {
-		return 0, err
-	}
-	defer f.Close()
 	if size > u.off {
 		old, err := readRange(f, u.off, size-u.off)
 		if err != nil {

@@ -125,6 +125,7 @@ func fb06Format(t *testing.T, root string) storeFormat {
 }
 
 func TestFB06GenerationRoundTripAndFallback(t *testing.T) {
+	splitJournalWriter(t)      // DF75: the fixture assumes maintenance leaves the pack inventory unchanged; dead units make packs reclaimable
 	g1CDCSpecific(t, "layout") // DF39: asserts the physical placement of CDC chunks (packs, segments, tiers, dictionaries, descriptors, remote spans)
 	dir, want := b4Fixture(t, 16, 72<<10)
 	format := fb06Format(t, dir)

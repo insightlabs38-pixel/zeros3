@@ -565,6 +565,7 @@ func TestDF49GraphSnapshotDelete(t *testing.T) {
 // Pack usage follows liveness alone: deleted and pruned objects write no pack record (the locator levels are the
 // same before and after), so their dead records are re-counted from the graph's flip sets only.
 func TestDF49UsageFollowsFlips(t *testing.T) {
+	splitJournalWriter(t)           // DF75: the flip-only usage path needs delete-only intervals without new records; a unit is a record
 	g1CDCSpecific(t, "cdcbaseline") // DF49: the live graph is admitted only without authority bodies; the hook gives every manifest one
 	df49Verify(t)
 	s, _ := df48Store(t)

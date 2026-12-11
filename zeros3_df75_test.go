@@ -466,9 +466,10 @@ func TestDF75RootGroupCut(t *testing.T) {
 }
 
 // splitJournalWriter pins the split (two-barrier) writer, in this process and
-// in helper processes it starts, for tests whose subject is the journal's own
-// barrier: journal fsync counts, journal write/sync failures and rollback, and
-// the FB-01/FB-01R torn-tail proofs. With publication units the journal is
+// in helper processes it starts, for tests whose subject is the split writer:
+// the journal's own barrier (journal fsync counts, journal write/sync failures
+// and rollback, the FB-01/FB-01R torn-tail proofs) or a layout without unit
+// records (each call names why). With publication units the journal is
 // fsynced only at seals and those damages are repaired from units by redo
 // (TestDF56*, TestDF75*).
 func splitJournalWriter(t *testing.T) {

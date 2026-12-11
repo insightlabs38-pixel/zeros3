@@ -339,6 +339,7 @@ func TestDF73SharedOpenAfterDeleteFence(t *testing.T) {
 // J2, on a v1 journal, across checkpoint adoption, sealing and reopen, with
 // several prefix blocks so verified block hashes are reused.
 func TestDF73JournalCursorJ1(t *testing.T) {
+	splitJournalWriter(t) // DF75: the cursor's rollback refusal on a cut journal; with units the same cut is a pending unit (degraded view)
 	oldNS, oldCur := nsHashBlock, journalCursorBlock
 	nsHashBlock, journalCursorBlock = 4096, 4096
 	t.Cleanup(func() { nsHashBlock, journalCursorBlock = oldNS, oldCur })
@@ -428,6 +429,7 @@ func TestDF73JournalCursorJ1(t *testing.T) {
 
 // A same-length substitution of an acknowledged frame changes the digest.
 func TestDF73JournalCursorJ1Substitution(t *testing.T) {
+	splitJournalWriter(t) // DF75: likewise: a substituted prefix contradicts the units first
 	dir := t.TempDir()
 	s, err := OpenStore(dir)
 	mustOK(t, err)
