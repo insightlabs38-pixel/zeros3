@@ -1,0 +1,15 @@
+=== RUN   TestMA1618SignedPageReplay
+    ma1618_test.go:38: MA1618 exact signed=6 roster_rows=168 bytes=11104116
+--- PASS: TestMA1618SignedPageReplay (1.44s)
+=== RUN   TestMA1618MultipleLeaves
+--- PASS: TestMA1618MultipleLeaves (0.03s)
+=== RUN   TestMA1622InterleavedSignedRosters
+    ma1622_test.go:49: MA1622 exact pair=0 signed=4 parts=16 alloc=710048 nalloc=530 cpu_ns=4353000 wall_ns=4334070
+    ma1622_test.go:49: MA1622 exact pair=1 signed=4 parts=16 alloc=696312 nalloc=524 cpu_ns=3079000 wall_ns=3066400
+--- PASS: TestMA1622InterleavedSignedRosters (3.36s)
+=== RUN   TestMA1624SignedSharedLeaves
+    ma1624_test.go:116: MA1624 exact lane=changed-first pair=0 signed=6 roots=6 refs=2055 alloc=1701712 nalloc=483 cpu_ns=14064000 wall_ns=13985135
+    ma1624_test.go:116: MA1624 exact lane=changed-last pair=0 signed=6 roots=6 refs=2055 alloc=897056 nalloc=459 cpu_ns=4940000 wall_ns=4919633
+--- PASS: TestMA1624SignedSharedLeaves (10.42s)
+PASS
+ok  	zeros3	16.302s
