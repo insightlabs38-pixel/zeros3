@@ -1,0 +1,45 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -39333,15 +39333,16 @@
+ }
+ 
+ type rawSampler struct {
+-	st      *packState
+-	live    *liveSet
+-	comp    *packCompressor
+-	handles packHandles
+-	read    int64 // payload bytes sampled
++	blockLog uint8
++	st       *packState
++	live     *liveSet
++	comp     *packCompressor
++	handles  packHandles
++	read     int64 // payload bytes sampled
+ }
+ 
+ func newRawSampler(st *packState, live *liveSet, blockLog uint8) *rawSampler {
+-	return &rawSampler{st: st, live: live, comp: newBlockCompressor(true, blockLog)}
++	return &rawSampler{st: st, live: live, blockLog: blockLog}
+ }
+ 
+ func (r *rawSampler) close() { r.handles.close() }
+@@ -39394,6 +39395,10 @@
+ 				return 0, err
+ 			}
+ 			read += int64(len(data))
++			// Memo hits, exhausted budgets and failed reads need no compressor.
++			if r.comp == nil {
++				r.comp = newBlockCompressor(true, r.blockLog)
++			}
+ 			if out, codec := r.comp.encode(data); codec != packCodecRaw && len(data) > 0 {
+ 				f = float64(len(data)-len(out)) / float64(len(data))
+ 			}
+@@ -104075,7 +104080,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "8337c7e0fc87a1c0851bb2c3e7229a41499fa50329569539ca7302ea603f01b2"
++const rgProducerSource = "d33111a4718d3c86107105d591061af0de12f4c8ae59b46aab04c25de221dc1b"
+ 
+ // END rgProducerSource
+ 

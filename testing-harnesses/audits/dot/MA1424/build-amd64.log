@@ -1,0 +1,9 @@
+../tmp/zeros3-amd64: go1.27.0
+	path	command-line-arguments
+	build	-buildmode=exe
+	build	-compiler=gc
+	build	CGO_ENABLED=0
+	build	GOARCH=amd64
+	build	GOOS=linux
+	build	GOAMD64=v1
+c7d628b5abd4aab8be13e45f3a82077f12dc73edc64aa8fe1d0c02068bfc15cf  ../tmp/zeros3-amd64

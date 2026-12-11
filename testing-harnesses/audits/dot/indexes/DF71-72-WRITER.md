@@ -21,3 +21,5 @@ Independent pack-proof candidates: [MA1410](../MA1410/RESULT.md) sizes scratch w
 Each diff is for the exact upstream base, and several include overlapping generated source-stamp edits even when their runtime logic is separate. If integrating changes together, start with a fresh exact-base worktree, combine their intended code changes, regenerate the source stamp once, and re-run identity and affected tests. Do not resolve a stamp conflict by selecting an arbitrary side. No integrated production-branch patch is implied by this index.
 
 [MA1419](../MA1419/RESULT.md) is the standalone segment-footer allocation patch. It retains the single write, byte identity and recovery behavior. The measured large-segment allocation saving (MA1416) survived all fixture pairs; seal-wall times were mixed. Unlike MA1418 it does not revisit any dense-index cutoff.
+
+[MA1424](../MA1424/RESULT.md) is the qualified standalone lazy raw-sampler context patch. It removes eager compressor allocation when a pass only reuses estimates, without changing estimation or the still-open liveness-invalidation issue documented in MA1421/MA1422.
