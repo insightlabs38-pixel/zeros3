@@ -1,0 +1,34 @@
+=== RUN   TestMA1395StageRetention
+=== RUN   TestMA1395StageRetention/compressible
+    ma1395_stage_retention_test.go:96: MA1395 shape=compressible mode=0 pair=0 peak_extra_compressed_input=1900544 coded_window_records=177 ns=131255486 alloc=41131136
+    ma1395_stage_retention_test.go:96: MA1395 shape=compressible mode=1 pair=0 peak_extra_compressed_input=0 coded_window_records=177 ns=154396054 alloc=41151072
+    ma1395_stage_retention_test.go:96: MA1395 shape=compressible mode=1 pair=1 peak_extra_compressed_input=0 coded_window_records=177 ns=141775411 alloc=41056880
+    ma1395_stage_retention_test.go:96: MA1395 shape=compressible mode=0 pair=1 peak_extra_compressed_input=1900544 coded_window_records=177 ns=143445700 alloc=41097648
+    ma1395_stage_retention_test.go:96: MA1395 shape=compressible mode=0 pair=2 peak_extra_compressed_input=1900544 coded_window_records=177 ns=154304180 alloc=42336240
+    ma1395_stage_retention_test.go:96: MA1395 shape=compressible mode=1 pair=2 peak_extra_compressed_input=0 coded_window_records=177 ns=144030151 alloc=42340696
+    ma1395_stage_retention_test.go:96: MA1395 shape=compressible mode=1 pair=3 peak_extra_compressed_input=0 coded_window_records=177 ns=163445222 alloc=42313496
+    ma1395_stage_retention_test.go:96: MA1395 shape=compressible mode=0 pair=3 peak_extra_compressed_input=1900544 coded_window_records=177 ns=161409432 alloc=42340592
+=== RUN   TestMA1395StageRetention/mixed
+    ma1395_stage_retention_test.go:96: MA1395 shape=mixed mode=0 pair=0 peak_extra_compressed_input=819200 coded_window_records=89 ns=94168933 alloc=40744680
+    ma1395_stage_retention_test.go:96: MA1395 shape=mixed mode=1 pair=0 peak_extra_compressed_input=0 coded_window_records=89 ns=100988427 alloc=40090168
+    ma1395_stage_retention_test.go:96: MA1395 shape=mixed mode=1 pair=1 peak_extra_compressed_input=0 coded_window_records=89 ns=95166633 alloc=41070928
+    ma1395_stage_retention_test.go:96: MA1395 shape=mixed mode=0 pair=1 peak_extra_compressed_input=819200 coded_window_records=89 ns=100365067 alloc=41024400
+    ma1395_stage_retention_test.go:96: MA1395 shape=mixed mode=0 pair=2 peak_extra_compressed_input=819200 coded_window_records=89 ns=99363837 alloc=38939392
+    ma1395_stage_retention_test.go:96: MA1395 shape=mixed mode=1 pair=2 peak_extra_compressed_input=0 coded_window_records=89 ns=89820054 alloc=41045704
+    ma1395_stage_retention_test.go:96: MA1395 shape=mixed mode=1 pair=3 peak_extra_compressed_input=0 coded_window_records=89 ns=100637312 alloc=40040616
+    ma1395_stage_retention_test.go:96: MA1395 shape=mixed mode=0 pair=3 peak_extra_compressed_input=819200 coded_window_records=89 ns=101786685 alloc=40737088
+=== RUN   TestMA1395StageRetention/incompressible
+    ma1395_stage_retention_test.go:96: MA1395 shape=incompressible mode=0 pair=0 peak_extra_compressed_input=0 coded_window_records=0 ns=53783213 alloc=36304144
+    ma1395_stage_retention_test.go:96: MA1395 shape=incompressible mode=1 pair=0 peak_extra_compressed_input=0 coded_window_records=0 ns=48316004 alloc=37543672
+    ma1395_stage_retention_test.go:96: MA1395 shape=incompressible mode=1 pair=1 peak_extra_compressed_input=0 coded_window_records=0 ns=51747364 alloc=38551816
+    ma1395_stage_retention_test.go:96: MA1395 shape=incompressible mode=0 pair=1 peak_extra_compressed_input=0 coded_window_records=0 ns=44655748 alloc=37591200
+    ma1395_stage_retention_test.go:96: MA1395 shape=incompressible mode=0 pair=2 peak_extra_compressed_input=0 coded_window_records=0 ns=47707521 alloc=37564840
+    ma1395_stage_retention_test.go:96: MA1395 shape=incompressible mode=1 pair=2 peak_extra_compressed_input=0 coded_window_records=0 ns=66454104 alloc=37066488
+    ma1395_stage_retention_test.go:96: MA1395 shape=incompressible mode=1 pair=3 peak_extra_compressed_input=0 coded_window_records=0 ns=49402768 alloc=37470096
+    ma1395_stage_retention_test.go:96: MA1395 shape=incompressible mode=0 pair=3 peak_extra_compressed_input=0 coded_window_records=0 ns=48631404 alloc=37398544
+--- PASS: TestMA1395StageRetention (4.58s)
+    --- PASS: TestMA1395StageRetention/compressible (2.21s)
+    --- PASS: TestMA1395StageRetention/mixed (1.19s)
+    --- PASS: TestMA1395StageRetention/incompressible (1.17s)
+PASS
+ok  	zeros3	4.588s
