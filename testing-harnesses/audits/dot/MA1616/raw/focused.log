@@ -1,0 +1,48 @@
+=== RUN   TestMA1616BoundedMultipartPageReads
+    ma1616_test.go:51: MA1616 layout refs=128 files=2 stored=4656 physical=12288
+    ma1616_test.go:78: MA1616 exact refs=128 pair=0 arm=0 writer_alloc=91240 reader_alloc=121888 writer_nalloc=160 reader_nalloc=145 writer_cpu_ns=180000 reader_cpu_ns=303000 writer_wall_ns=155624 reader_wall_ns=186631
+    ma1616_test.go:78: MA1616 exact refs=128 pair=0 arm=1 writer_alloc=57080 reader_alloc=90408 writer_nalloc=105 reader_nalloc=100 writer_cpu_ns=107000 reader_cpu_ns=124000 writer_wall_ns=94532 reader_wall_ns=103176
+    ma1616_test.go:78: MA1616 exact refs=128 pair=1 arm=1 writer_alloc=57080 reader_alloc=90408 writer_nalloc=105 reader_nalloc=100 writer_cpu_ns=133000 reader_cpu_ns=121000 writer_wall_ns=120241 reader_wall_ns=107933
+    ma1616_test.go:78: MA1616 exact refs=128 pair=1 arm=0 writer_alloc=91240 reader_alloc=121888 writer_nalloc=160 reader_nalloc=145 writer_cpu_ns=198000 reader_cpu_ns=141000 writer_wall_ns=165219 reader_wall_ns=138209
+    ma1616_test.go:78: MA1616 exact refs=128 pair=2 arm=0 writer_alloc=91240 reader_alloc=121888 writer_nalloc=160 reader_nalloc=145 writer_cpu_ns=318000 reader_cpu_ns=143000 writer_wall_ns=126961 reader_wall_ns=129655
+    ma1616_test.go:78: MA1616 exact refs=128 pair=2 arm=1 writer_alloc=57080 reader_alloc=90408 writer_nalloc=105 reader_nalloc=100 writer_cpu_ns=119000 reader_cpu_ns=127000 writer_wall_ns=96505 reader_wall_ns=116335
+    ma1616_test.go:78: MA1616 exact refs=128 pair=3 arm=1 writer_alloc=57080 reader_alloc=90408 writer_nalloc=105 reader_nalloc=100 writer_cpu_ns=119000 reader_cpu_ns=118000 writer_wall_ns=96936 reader_wall_ns=104718
+    ma1616_test.go:78: MA1616 exact refs=128 pair=3 arm=0 writer_alloc=91240 reader_alloc=121888 writer_nalloc=160 reader_nalloc=145 writer_cpu_ns=140000 reader_cpu_ns=144000 writer_wall_ns=117568 reader_wall_ns=128744
+    ma1616_test.go:78: MA1616 exact refs=128 pair=4 arm=0 writer_alloc=91240 reader_alloc=121888 writer_nalloc=160 reader_nalloc=145 writer_cpu_ns=142000 reader_cpu_ns=175000 writer_wall_ns=118398 reader_wall_ns=152179
+    ma1616_test.go:78: MA1616 exact refs=128 pair=4 arm=1 writer_alloc=57080 reader_alloc=92648 writer_nalloc=105 reader_nalloc=108 writer_cpu_ns=103000 reader_cpu_ns=917000 writer_wall_ns=90296 reader_wall_ns=541401
+    ma1616_test.go:51: MA1616 layout refs=1024 files=2 stored=36912 physical=45056
+    ma1616_test.go:78: MA1616 exact refs=1024 pair=0 arm=0 writer_alloc=660840 reader_alloc=918048 writer_nalloc=190 reader_nalloc=175 writer_cpu_ns=555000 reader_cpu_ns=1945000 writer_wall_ns=489708 reader_wall_ns=1271200
+    ma1616_test.go:78: MA1616 exact refs=1024 pair=0 arm=1 writer_alloc=418040 reader_alloc=677928 writer_nalloc=105 reader_nalloc=100 writer_cpu_ns=483000 reader_cpu_ns=566000 writer_wall_ns=412872 reader_wall_ns=505792
+    ma1616_test.go:78: MA1616 exact refs=1024 pair=1 arm=1 writer_alloc=418040 reader_alloc=677944 writer_nalloc=105 reader_nalloc=101 writer_cpu_ns=1450000 reader_cpu_ns=718000 writer_wall_ns=898584 reader_wall_ns=535447
+    ma1616_test.go:78: MA1616 exact refs=1024 pair=1 arm=0 writer_alloc=660840 reader_alloc=918048 writer_nalloc=190 reader_nalloc=175 writer_cpu_ns=979000 reader_cpu_ns=1113000 writer_wall_ns=695513 reader_wall_ns=736771
+    ma1616_test.go:78: MA1616 exact refs=1024 pair=2 arm=0 writer_alloc=660840 reader_alloc=918048 writer_nalloc=190 reader_nalloc=175 writer_cpu_ns=678000 reader_cpu_ns=809000 writer_wall_ns=609629 reader_wall_ns=573735
+    ma1616_test.go:78: MA1616 exact refs=1024 pair=2 arm=1 writer_alloc=418040 reader_alloc=677928 writer_nalloc=105 reader_nalloc=100 writer_cpu_ns=388000 reader_cpu_ns=1203000 writer_wall_ns=349126 reader_wall_ns=699103
+    ma1616_test.go:78: MA1616 exact refs=1024 pair=3 arm=1 writer_alloc=418040 reader_alloc=677928 writer_nalloc=105 reader_nalloc=100 writer_cpu_ns=498000 reader_cpu_ns=954000 writer_wall_ns=418240 reader_wall_ns=584370
+    ma1616_test.go:78: MA1616 exact refs=1024 pair=3 arm=0 writer_alloc=660840 reader_alloc=918160 writer_nalloc=190 reader_nalloc=176 writer_cpu_ns=790000 reader_cpu_ns=1305000 writer_wall_ns=543279 reader_wall_ns=823711
+    ma1616_test.go:78: MA1616 exact refs=1024 pair=4 arm=0 writer_alloc=660840 reader_alloc=918160 writer_nalloc=190 reader_nalloc=176 writer_cpu_ns=418000 reader_cpu_ns=1163000 writer_wall_ns=369406 reader_wall_ns=729800
+    ma1616_test.go:78: MA1616 exact refs=1024 pair=4 arm=1 writer_alloc=418040 reader_alloc=677928 writer_nalloc=105 reader_nalloc=100 writer_cpu_ns=423000 reader_cpu_ns=481000 writer_wall_ns=359061 reader_wall_ns=427534
+    ma1616_test.go:51: MA1616 layout refs=8193 files=10 stored=295316 physical=335872
+    ma1616_test.go:78: MA1616 exact refs=8193 pair=0 arm=0 writer_alloc=5236632 reader_alloc=7240704 writer_nalloc=1041 reader_nalloc=1067 writer_cpu_ns=9244000 reader_cpu_ns=7678000 writer_wall_ns=6654462 reader_wall_ns=5654069
+    ma1616_test.go:78: MA1616 exact refs=8193 pair=0 arm=1 writer_alloc=1876600 reader_alloc=3883224 writer_nalloc=385 reader_nalloc=420 writer_cpu_ns=4145000 reader_cpu_ns=5778000 writer_wall_ns=3275595 reader_wall_ns=4436335
+    ma1616_test.go:78: MA1616 exact refs=8193 pair=1 arm=1 writer_alloc=1876600 reader_alloc=3883240 writer_nalloc=385 reader_nalloc=420 writer_cpu_ns=3886000 reader_cpu_ns=6478000 writer_wall_ns=3243152 reader_wall_ns=4624479
+    ma1616_test.go:78: MA1616 exact refs=8193 pair=1 arm=0 writer_alloc=5236632 reader_alloc=7240608 writer_nalloc=1041 reader_nalloc=1066 writer_cpu_ns=5920000 reader_cpu_ns=7797000 writer_wall_ns=4393240 reader_wall_ns=5613989
+    ma1616_test.go:78: MA1616 exact refs=8193 pair=2 arm=0 writer_alloc=5236744 reader_alloc=7240736 writer_nalloc=1042 reader_nalloc=1067 writer_cpu_ns=6106000 reader_cpu_ns=7330000 writer_wall_ns=4432994 reader_wall_ns=5235669
+    ma1616_test.go:78: MA1616 exact refs=8193 pair=2 arm=1 writer_alloc=1876600 reader_alloc=3883240 writer_nalloc=385 reader_nalloc=420 writer_cpu_ns=3832000 reader_cpu_ns=6269000 writer_wall_ns=3079776 reader_wall_ns=4493686
+    ma1616_test.go:78: MA1616 exact refs=8193 pair=3 arm=1 writer_alloc=1876600 reader_alloc=3883352 writer_nalloc=385 reader_nalloc=421 writer_cpu_ns=3288000 reader_cpu_ns=6208000 writer_wall_ns=2815502 reader_wall_ns=4450346
+    ma1616_test.go:78: MA1616 exact refs=8193 pair=3 arm=0 writer_alloc=5236744 reader_alloc=7240624 writer_nalloc=1042 reader_nalloc=1066 writer_cpu_ns=5548000 reader_cpu_ns=9224000 writer_wall_ns=4287200 reader_wall_ns=5681486
+    ma1616_test.go:78: MA1616 exact refs=8193 pair=4 arm=0 writer_alloc=5236632 reader_alloc=7240704 writer_nalloc=1041 reader_nalloc=1067 writer_cpu_ns=6420000 reader_cpu_ns=7212000 writer_wall_ns=4332127 reader_wall_ns=5292515
+    ma1616_test.go:78: MA1616 exact refs=8193 pair=4 arm=1 writer_alloc=1876600 reader_alloc=3883240 writer_nalloc=385 reader_nalloc=420 writer_cpu_ns=3865000 reader_cpu_ns=5643000 writer_wall_ns=3285390 reader_wall_ns=4412469
+    ma1616_test.go:51: MA1616 layout refs=32768 files=33 stored=1180936 physical=1314816
+    ma1616_test.go:78: MA1616 exact refs=32768 pair=0 arm=0 writer_alloc=20907528 reader_alloc=28764688 writer_nalloc=3774 reader_nalloc=3910 writer_cpu_ns=21933000 reader_cpu_ns=27268000 writer_wall_ns=16644300 reader_wall_ns=20267078
+    ma1616_test.go:78: MA1616 exact refs=32768 pair=0 arm=1 writer_alloc=6862800 reader_alloc=14732016 writer_nalloc=1190 reader_nalloc=1355 writer_cpu_ns=16456000 reader_cpu_ns=22029000 writer_wall_ns=13209424 reader_wall_ns=17293578
+    ma1616_test.go:78: MA1616 exact refs=32768 pair=1 arm=1 writer_alloc=6862800 reader_alloc=14732016 writer_nalloc=1190 reader_nalloc=1355 writer_cpu_ns=14718000 reader_cpu_ns=20424000 writer_wall_ns=12650257 reader_wall_ns=16179329
+    ma1616_test.go:78: MA1616 exact refs=32768 pair=1 arm=0 writer_alloc=20907304 reader_alloc=28764640 writer_nalloc=3772 reader_nalloc=3910 writer_cpu_ns=22371000 reader_cpu_ns=27901000 writer_wall_ns=16630199 reader_wall_ns=21141161
+    ma1616_test.go:78: MA1616 exact refs=32768 pair=2 arm=0 writer_alloc=20907080 reader_alloc=28764672 writer_nalloc=3770 reader_nalloc=3910 writer_cpu_ns=23377000 reader_cpu_ns=29760000 writer_wall_ns=16973936 reader_wall_ns=21251666
+    ma1616_test.go:78: MA1616 exact refs=32768 pair=2 arm=1 writer_alloc=6862800 reader_alloc=14731968 writer_nalloc=1190 reader_nalloc=1355 writer_cpu_ns=15161000 reader_cpu_ns=21737000 writer_wall_ns=12900999 reader_wall_ns=16770109
+    ma1616_test.go:78: MA1616 exact refs=32768 pair=3 arm=1 writer_alloc=6862800 reader_alloc=14731984 writer_nalloc=1190 reader_nalloc=1355 writer_cpu_ns=17063000 reader_cpu_ns=23773000 writer_wall_ns=13740650 reader_wall_ns=18503245
+    ma1616_test.go:78: MA1616 exact refs=32768 pair=3 arm=0 writer_alloc=20907080 reader_alloc=28764704 writer_nalloc=3770 reader_nalloc=3910 writer_cpu_ns=23105000 reader_cpu_ns=30973000 writer_wall_ns=17576034 reader_wall_ns=22123115
+    ma1616_test.go:78: MA1616 exact refs=32768 pair=4 arm=0 writer_alloc=20907080 reader_alloc=28764656 writer_nalloc=3770 reader_nalloc=3910 writer_cpu_ns=20336000 reader_cpu_ns=24200000 writer_wall_ns=15104680 reader_wall_ns=18384492
+    ma1616_test.go:78: MA1616 exact refs=32768 pair=4 arm=1 writer_alloc=6862800 reader_alloc=14731968 writer_nalloc=1190 reader_nalloc=1355 writer_cpu_ns=16368000 reader_cpu_ns=22542000 writer_wall_ns=13077344 reader_wall_ns=16852324
+--- PASS: TestMA1616BoundedMultipartPageReads (0.47s)
+PASS
+ok  	zeros3	0.481s
