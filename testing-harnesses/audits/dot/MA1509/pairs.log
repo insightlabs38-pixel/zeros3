@@ -1,0 +1,78 @@
+
+===== pair 0 base =====
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA1509DemandAndWarmPrefetch/demand4096-2         	  694665	       197.9 ns/op	      15 B/op	       1 allocs/op
+BenchmarkMA1509DemandAndWarmPrefetch/demand65536-2        	   56982	      2451 ns/op	     143 B/op	       1 allocs/op
+BenchmarkMA1509DemandAndWarmPrefetch/demand131072-2       	   28708	      4670 ns/op	     285 B/op	       1 allocs/op
+BenchmarkMA1509DemandAndWarmPrefetch/warm1-2              	  274036	       495.6 ns/op	     120 B/op	       2 allocs/op
+BenchmarkMA1509DemandAndWarmPrefetch/warm8-2              	   49844	      3025 ns/op	     960 B/op	      16 allocs/op
+BenchmarkMA1509DemandAndWarmPrefetch/warm32-2             	   13242	     10673 ns/op	    3840 B/op	      64 allocs/op
+PASS
+
+===== pair 0 src =====
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA1509DemandAndWarmPrefetch/demand4096-2         	  746997	       166.0 ns/op	      15 B/op	       1 allocs/op
+BenchmarkMA1509DemandAndWarmPrefetch/demand65536-2        	   68334	      2150 ns/op	     143 B/op	       1 allocs/op
+BenchmarkMA1509DemandAndWarmPrefetch/demand131072-2       	   34762	      4135 ns/op	     286 B/op	       1 allocs/op
+BenchmarkMA1509DemandAndWarmPrefetch/warm1-2              	 2473766	        58.79 ns/op	       8 B/op	       1 allocs/op
+BenchmarkMA1509DemandAndWarmPrefetch/warm8-2              	  351560	       435.2 ns/op	      64 B/op	       8 allocs/op
+BenchmarkMA1509DemandAndWarmPrefetch/warm32-2             	   82845	      1750 ns/op	     256 B/op	      32 allocs/op
+PASS
+
+===== pair 1 base =====
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA1509DemandAndWarmPrefetch/demand4096-2         	  845080	       164.7 ns/op	      15 B/op	       1 allocs/op
+BenchmarkMA1509DemandAndWarmPrefetch/demand65536-2        	   66778	      2091 ns/op	     143 B/op	       1 allocs/op
+BenchmarkMA1509DemandAndWarmPrefetch/demand131072-2       	   35434	      3982 ns/op	     285 B/op	       1 allocs/op
+BenchmarkMA1509DemandAndWarmPrefetch/warm1-2              	  306111	       469.8 ns/op	     120 B/op	       2 allocs/op
+BenchmarkMA1509DemandAndWarmPrefetch/warm8-2              	   60522	      2517 ns/op	     960 B/op	      16 allocs/op
+BenchmarkMA1509DemandAndWarmPrefetch/warm32-2             	   13712	     11084 ns/op	    3840 B/op	      64 allocs/op
+PASS
+
+===== pair 1 src =====
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA1509DemandAndWarmPrefetch/demand4096-2         	  896770	       385.2 ns/op	      15 B/op	       1 allocs/op
+BenchmarkMA1509DemandAndWarmPrefetch/demand65536-2        	   60535	      2334 ns/op	     143 B/op	       1 allocs/op
+BenchmarkMA1509DemandAndWarmPrefetch/demand131072-2       	   28956	      4232 ns/op	     285 B/op	       1 allocs/op
+BenchmarkMA1509DemandAndWarmPrefetch/warm1-2              	 2097331	        63.50 ns/op	       8 B/op	       1 allocs/op
+BenchmarkMA1509DemandAndWarmPrefetch/warm8-2              	  352393	       434.9 ns/op	      64 B/op	       8 allocs/op
+BenchmarkMA1509DemandAndWarmPrefetch/warm32-2             	   83894	      1729 ns/op	     256 B/op	      32 allocs/op
+PASS
+
+===== pair 2 base =====
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA1509DemandAndWarmPrefetch/demand4096-2         	  772063	       155.9 ns/op	      15 B/op	       1 allocs/op
+BenchmarkMA1509DemandAndWarmPrefetch/demand65536-2        	   74244	      1959 ns/op	     143 B/op	       1 allocs/op
+BenchmarkMA1509DemandAndWarmPrefetch/demand131072-2       	   31831	     10558 ns/op	     285 B/op	       1 allocs/op
+BenchmarkMA1509DemandAndWarmPrefetch/warm1-2              	   63609	      1930 ns/op	     120 B/op	       2 allocs/op
+BenchmarkMA1509DemandAndWarmPrefetch/warm8-2              	   45126	      2859 ns/op	     960 B/op	      16 allocs/op
+BenchmarkMA1509DemandAndWarmPrefetch/warm32-2             	   12327	     11831 ns/op	    3840 B/op	      64 allocs/op
+PASS
+
+===== pair 2 src =====
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA1509DemandAndWarmPrefetch/demand4096-2         	  805363	       171.1 ns/op	      15 B/op	       1 allocs/op
+BenchmarkMA1509DemandAndWarmPrefetch/demand65536-2        	   70881	      2187 ns/op	     143 B/op	       1 allocs/op
+BenchmarkMA1509DemandAndWarmPrefetch/demand131072-2       	   35702	      4015 ns/op	     285 B/op	       1 allocs/op
+BenchmarkMA1509DemandAndWarmPrefetch/warm1-2              	 2357810	        59.51 ns/op	       8 B/op	       1 allocs/op
+BenchmarkMA1509DemandAndWarmPrefetch/warm8-2              	  350194	       435.0 ns/op	      64 B/op	       8 allocs/op
+BenchmarkMA1509DemandAndWarmPrefetch/warm32-2             	   77450	      1790 ns/op	     256 B/op	      32 allocs/op
+PASS

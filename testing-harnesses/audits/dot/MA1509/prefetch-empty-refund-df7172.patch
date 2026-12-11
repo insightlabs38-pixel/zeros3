@@ -1,0 +1,30 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -47562,12 +47562,15 @@
+ 			return
+ 		}
+ 		pages, owned := r.acquire(key, first, last)
++		if len(owned) == 0 {
++			// A resident or already pending range needs no worker.
++			r.ahead.Add(-bytes)
++			continue
++		}
+ 		r.stats.PrefetchPages.Add(int64(len(owned)))
+ 		go func() {
+ 			defer r.ahead.Add(-bytes)
+-			if len(owned) > 0 {
+-				r.fill(key, size, pages, owned, first)
+-			}
++			r.fill(key, size, pages, owned, first)
+ 		}()
+ 	}
+ }
+@@ -104075,7 +104078,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "8337c7e0fc87a1c0851bb2c3e7229a41499fa50329569539ca7302ea603f01b2"
++const rgProducerSource = "1491bbd5cefb064d4d9cef3e22e652f15a5d8fea5d282357a942fc94ae32b01b"
+ 
+ // END rgProducerSource
+ 
