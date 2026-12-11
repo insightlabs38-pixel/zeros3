@@ -1,0 +1,22 @@
+=== RUN   TestMA1278CalibratedHeldBodies
+=== RUN   TestMA1278CalibratedHeldBodies/0/0
+    ma1278_test.go:228: pair=0 mode=0 concurrent=4 declared=62914560 heap_base=537248 heap_first=63475240 heap_second=63474080 delta_first=62937992 delta_second=62936832 exact_scratch=0
+=== RUN   TestMA1278CalibratedHeldBodies/0/1
+    ma1278_test.go:228: pair=0 mode=1 concurrent=4 declared=62914560 heap_base=570920 heap_first=846256 heap_second=845096 delta_first=275336 delta_second=274176 exact_scratch=262144
+=== RUN   TestMA1278CalibratedHeldBodies/1/1
+    ma1278_test.go:228: pair=1 mode=1 concurrent=4 declared=62914560 heap_base=590784 heap_first=869192 heap_second=868480 delta_first=278408 delta_second=277696 exact_scratch=262144
+=== RUN   TestMA1278CalibratedHeldBodies/1/0
+    ma1278_test.go:228: pair=1 mode=0 concurrent=4 declared=62914560 heap_base=612776 heap_first=63543640 heap_second=63542480 delta_first=62930864 delta_second=62929704 exact_scratch=0
+=== RUN   TestMA1278CalibratedHeldBodies/2/0
+    ma1278_test.go:228: pair=2 mode=0 concurrent=4 declared=62914560 heap_base=632840 heap_first=63558128 heap_second=63556968 delta_first=62925288 delta_second=62924128 exact_scratch=0
+=== RUN   TestMA1278CalibratedHeldBodies/2/1
+    ma1278_test.go:228: pair=2 mode=1 concurrent=4 declared=62914560 heap_base=647584 heap_first=922184 heap_second=921024 delta_first=274600 delta_second=273440 exact_scratch=262144
+--- PASS: TestMA1278CalibratedHeldBodies (2.06s)
+    --- PASS: TestMA1278CalibratedHeldBodies/0/0 (0.31s)
+    --- PASS: TestMA1278CalibratedHeldBodies/0/1 (0.20s)
+    --- PASS: TestMA1278CalibratedHeldBodies/1/1 (0.21s)
+    --- PASS: TestMA1278CalibratedHeldBodies/1/0 (0.22s)
+    --- PASS: TestMA1278CalibratedHeldBodies/2/0 (0.21s)
+    --- PASS: TestMA1278CalibratedHeldBodies/2/1 (0.73s)
+PASS
+ok  	zeros3	2.074s
