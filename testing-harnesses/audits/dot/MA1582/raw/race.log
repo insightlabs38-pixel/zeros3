@@ -1,0 +1,29 @@
+=== RUN   TestMA1527SignedPackAndBundle
+=== RUN   TestMA1527SignedPackAndBundle/single-put
+    ma1527_signed_test.go:98: MA1527 exact lane=single-put packs=6 signed=24 gets=12 verified=6750426
+=== RUN   TestMA1527SignedPackAndBundle/bundle
+    ma1527_signed_test.go:98: MA1527 exact lane=bundle packs=8 signed=24 gets=13 verified=8696007
+=== RUN   TestMA1527SignedPackAndBundle/multipart-single
+    ma1527_signed_test.go:98: MA1527 exact lane=multipart-single packs=4 signed=12 gets=8 verified=29862644
+=== RUN   TestMA1527SignedPackAndBundle/multipart-reuse
+    ma1527_signed_test.go:98: MA1527 exact lane=multipart-reuse packs=2 signed=12 gets=4 verified=56679636
+--- PASS: TestMA1527SignedPackAndBundle (18.48s)
+    --- PASS: TestMA1527SignedPackAndBundle/single-put (1.01s)
+    --- PASS: TestMA1527SignedPackAndBundle/bundle (1.75s)
+    --- PASS: TestMA1527SignedPackAndBundle/multipart-single (5.41s)
+    --- PASS: TestMA1527SignedPackAndBundle/multipart-reuse (10.29s)
+=== RUN   TestMA1557WholeBundlePrefetch
+    ma1557_test.go:100: MA1557 exact lane=whole cap=67108864 signed=2 get_calls=24 bytes=18999988 wall_ns=351201903
+    ma1557_test.go:100: MA1557 exact lane=mixed cap=67108864 signed=6 get_calls=22 bytes=6593590 wall_ns=137889330
+    ma1557_test.go:100: MA1557 exact lane=whole cap=1048576 signed=2 get_calls=47 bytes=20924138 wall_ns=738039051
+    ma1557_test.go:100: MA1557 exact lane=mixed cap=1048576 signed=6 get_calls=33 bytes=6741046 wall_ns=378419279
+--- PASS: TestMA1557WholeBundlePrefetch (3.01s)
+=== RUN   TestMA1559DiskWriteExact
+    ma1559_test.go:43: MA1559 exact width=16384 writes=64 hits=64
+    ma1559_test.go:43: MA1559 exact width=32768 writes=64 hits=64
+--- PASS: TestMA1559DiskWriteExact (0.08s)
+=== RUN   TestDF23DiskCacheRestart
+    zeros3_df23_test.go:508: cold: 3 GETs, 2420006 bytes; warm restart: 149 disk hits, 0 GETs
+--- PASS: TestDF23DiskCacheRestart (1.09s)
+PASS
+ok  	zeros3	23.711s
