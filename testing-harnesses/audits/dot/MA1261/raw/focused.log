@@ -1,0 +1,108 @@
+=== RUN   TestMA1261EndToEndOffload
+=== RUN   TestMA1261EndToEndOffload/single-small
+=== RUN   TestMA1261EndToEndOffload/single-small/0/0
+    ma1261_test.go:161: lane=single-small pair=0 mode=0 source=974172 reads=1948344 body=974172 verified=974172 puts=1 gets=2 alloc=1560848 elapsed=14681706
+=== RUN   TestMA1261EndToEndOffload/single-small/0/1
+    ma1261_test.go:161: lane=single-small pair=0 mode=1 source=974172 reads=974172 body=974172 verified=974172 puts=1 gets=2 alloc=1437352 elapsed=14763506
+=== RUN   TestMA1261EndToEndOffload/single-small/1/1
+    ma1261_test.go:161: lane=single-small pair=1 mode=1 source=974172 reads=974172 body=974172 verified=974172 puts=1 gets=2 alloc=1471696 elapsed=8379708
+=== RUN   TestMA1261EndToEndOffload/single-small/1/0
+    ma1261_test.go:161: lane=single-small pair=1 mode=0 source=974172 reads=1948344 body=974172 verified=974172 puts=1 gets=2 alloc=1510072 elapsed=10965178
+=== RUN   TestMA1261EndToEndOffload/single-small/2/0
+    ma1261_test.go:161: lane=single-small pair=2 mode=0 source=974172 reads=1948344 body=974172 verified=974172 puts=1 gets=2 alloc=1469744 elapsed=9809106
+=== RUN   TestMA1261EndToEndOffload/single-small/2/1
+    ma1261_test.go:161: lane=single-small pair=2 mode=1 source=974172 reads=974172 body=974172 verified=974172 puts=1 gets=2 alloc=1504808 elapsed=8118059
+=== RUN   TestMA1261EndToEndOffload/single-small/3/1
+    ma1261_test.go:161: lane=single-small pair=3 mode=1 source=974172 reads=974172 body=974172 verified=974172 puts=1 gets=2 alloc=1437744 elapsed=9039352
+=== RUN   TestMA1261EndToEndOffload/single-small/3/0
+    ma1261_test.go:161: lane=single-small pair=3 mode=0 source=974172 reads=1948344 body=974172 verified=974172 puts=1 gets=2 alloc=1471400 elapsed=9523485
+=== RUN   TestMA1261EndToEndOffload/single-wide
+=== RUN   TestMA1261EndToEndOffload/single-wide/0/0
+    ma1261_test.go:161: lane=single-wide pair=0 mode=0 source=15744224 reads=31488448 body=15744224 verified=15744224 puts=1 gets=2 alloc=17671160 elapsed=135754457
+=== RUN   TestMA1261EndToEndOffload/single-wide/0/1
+    ma1261_test.go:161: lane=single-wide pair=0 mode=1 source=15744224 reads=15744224 body=15744224 verified=15744224 puts=1 gets=2 alloc=17644456 elapsed=164877515
+=== RUN   TestMA1261EndToEndOffload/single-wide/1/1
+    ma1261_test.go:161: lane=single-wide pair=1 mode=1 source=15744224 reads=15744224 body=15744224 verified=15744224 puts=1 gets=2 alloc=17636736 elapsed=98434864
+=== RUN   TestMA1261EndToEndOffload/single-wide/1/0
+    ma1261_test.go:161: lane=single-wide pair=1 mode=0 source=15744224 reads=31488448 body=15744224 verified=15744224 puts=1 gets=2 alloc=17671728 elapsed=118666132
+=== RUN   TestMA1261EndToEndOffload/single-wide/2/0
+    ma1261_test.go:161: lane=single-wide pair=2 mode=0 source=15744224 reads=31488448 body=15744224 verified=15744224 puts=1 gets=2 alloc=17670976 elapsed=118613719
+=== RUN   TestMA1261EndToEndOffload/single-wide/2/1
+    ma1261_test.go:161: lane=single-wide pair=2 mode=1 source=15744224 reads=15744224 body=15744224 verified=15744224 puts=1 gets=2 alloc=17644328 elapsed=146370895
+=== RUN   TestMA1261EndToEndOffload/single-wide/3/1
+    ma1261_test.go:161: lane=single-wide pair=3 mode=1 source=15744224 reads=15744224 body=15744224 verified=15744224 puts=1 gets=2 alloc=17637904 elapsed=124333545
+=== RUN   TestMA1261EndToEndOffload/single-wide/3/0
+    ma1261_test.go:161: lane=single-wide pair=3 mode=0 source=15744224 reads=31488448 body=15744224 verified=15744224 puts=1 gets=2 alloc=17671088 elapsed=104817031
+=== RUN   TestMA1261EndToEndOffload/bundle
+=== RUN   TestMA1261EndToEndOffload/bundle/0/0
+    ma1261_test.go:161: lane=bundle pair=0 mode=0 source=2563084 reads=5126168 body=2563319 verified=2563319 puts=1 gets=3 alloc=3811328 elapsed=29980392
+=== RUN   TestMA1261EndToEndOffload/bundle/0/1
+    ma1261_test.go:161: lane=bundle pair=0 mode=1 source=2563084 reads=5126168 body=2563319 verified=2563319 puts=1 gets=3 alloc=3805432 elapsed=22751282
+=== RUN   TestMA1261EndToEndOffload/bundle/1/1
+    ma1261_test.go:161: lane=bundle pair=1 mode=1 source=2563084 reads=5126168 body=2563319 verified=2563319 puts=1 gets=3 alloc=3807360 elapsed=21857614
+=== RUN   TestMA1261EndToEndOffload/bundle/1/0
+    ma1261_test.go:161: lane=bundle pair=1 mode=0 source=2563084 reads=5126168 body=2563319 verified=2563319 puts=1 gets=3 alloc=3806136 elapsed=23395624
+=== RUN   TestMA1261EndToEndOffload/bundle/2/0
+    ma1261_test.go:161: lane=bundle pair=2 mode=0 source=2563084 reads=5126168 body=2563319 verified=2563319 puts=1 gets=3 alloc=3808448 elapsed=23111312
+=== RUN   TestMA1261EndToEndOffload/bundle/2/1
+    ma1261_test.go:161: lane=bundle pair=2 mode=1 source=2563084 reads=5126168 body=2563319 verified=2563319 puts=1 gets=3 alloc=3804688 elapsed=18619712
+=== RUN   TestMA1261EndToEndOffload/bundle/3/1
+    ma1261_test.go:161: lane=bundle pair=3 mode=1 source=2563084 reads=5126168 body=2563319 verified=2563319 puts=1 gets=3 alloc=3813464 elapsed=18689337
+=== RUN   TestMA1261EndToEndOffload/bundle/3/0
+    ma1261_test.go:161: lane=bundle pair=3 mode=0 source=2563084 reads=5126168 body=2563319 verified=2563319 puts=1 gets=3 alloc=3820656 elapsed=18091128
+=== RUN   TestMA1261EndToEndOffload/multi
+=== RUN   TestMA1261EndToEndOffload/multi/0/0
+    ma1261_test.go:161: lane=multi pair=0 mode=0 source=19942676 reads=39885352 body=19942676 verified=19942676 puts=2 gets=2 alloc=22109448 elapsed=209821753
+=== RUN   TestMA1261EndToEndOffload/multi/0/1
+    ma1261_test.go:161: lane=multi pair=0 mode=1 source=19942676 reads=39885352 body=19942676 verified=19942676 puts=2 gets=2 alloc=22088464 elapsed=167357545
+=== RUN   TestMA1261EndToEndOffload/multi/1/1
+    ma1261_test.go:161: lane=multi pair=1 mode=1 source=19942676 reads=39885352 body=19942676 verified=19942676 puts=2 gets=2 alloc=22089264 elapsed=182547160
+=== RUN   TestMA1261EndToEndOffload/multi/1/0
+    ma1261_test.go:161: lane=multi pair=1 mode=0 source=19942676 reads=39885352 body=19942676 verified=19942676 puts=2 gets=2 alloc=22062704 elapsed=675355101
+=== RUN   TestMA1261EndToEndOffload/multi/2/0
+    ma1261_test.go:161: lane=multi pair=2 mode=0 source=19942676 reads=39885352 body=19942676 verified=19942676 puts=2 gets=2 alloc=22097304 elapsed=176029037
+=== RUN   TestMA1261EndToEndOffload/multi/2/1
+    ma1261_test.go:161: lane=multi pair=2 mode=1 source=19942676 reads=39885352 body=19942676 verified=19942676 puts=2 gets=2 alloc=22089216 elapsed=156261489
+=== RUN   TestMA1261EndToEndOffload/multi/3/1
+    ma1261_test.go:161: lane=multi pair=3 mode=1 source=19942676 reads=39885352 body=19942676 verified=19942676 puts=2 gets=2 alloc=22054896 elapsed=162747042
+=== RUN   TestMA1261EndToEndOffload/multi/3/0
+    ma1261_test.go:161: lane=multi pair=3 mode=0 source=19942676 reads=39885352 body=19942676 verified=19942676 puts=2 gets=2 alloc=22087992 elapsed=164596479
+--- PASS: TestMA1261EndToEndOffload (5.95s)
+    --- PASS: TestMA1261EndToEndOffload/single-small (0.23s)
+        --- PASS: TestMA1261EndToEndOffload/single-small/0/0 (0.04s)
+        --- PASS: TestMA1261EndToEndOffload/single-small/0/1 (0.03s)
+        --- PASS: TestMA1261EndToEndOffload/single-small/1/1 (0.02s)
+        --- PASS: TestMA1261EndToEndOffload/single-small/1/0 (0.03s)
+        --- PASS: TestMA1261EndToEndOffload/single-small/2/0 (0.03s)
+        --- PASS: TestMA1261EndToEndOffload/single-small/2/1 (0.02s)
+        --- PASS: TestMA1261EndToEndOffload/single-small/3/1 (0.02s)
+        --- PASS: TestMA1261EndToEndOffload/single-small/3/0 (0.02s)
+    --- PASS: TestMA1261EndToEndOffload/single-wide (2.38s)
+        --- PASS: TestMA1261EndToEndOffload/single-wide/0/0 (0.24s)
+        --- PASS: TestMA1261EndToEndOffload/single-wide/0/1 (0.27s)
+        --- PASS: TestMA1261EndToEndOffload/single-wide/1/1 (0.21s)
+        --- PASS: TestMA1261EndToEndOffload/single-wide/1/0 (0.23s)
+        --- PASS: TestMA1261EndToEndOffload/single-wide/2/0 (0.22s)
+        --- PASS: TestMA1261EndToEndOffload/single-wide/2/1 (0.26s)
+        --- PASS: TestMA1261EndToEndOffload/single-wide/3/1 (0.73s)
+        --- PASS: TestMA1261EndToEndOffload/single-wide/3/0 (0.21s)
+    --- PASS: TestMA1261EndToEndOffload/bundle (0.43s)
+        --- PASS: TestMA1261EndToEndOffload/bundle/0/0 (0.06s)
+        --- PASS: TestMA1261EndToEndOffload/bundle/0/1 (0.06s)
+        --- PASS: TestMA1261EndToEndOffload/bundle/1/1 (0.05s)
+        --- PASS: TestMA1261EndToEndOffload/bundle/1/0 (0.06s)
+        --- PASS: TestMA1261EndToEndOffload/bundle/2/0 (0.06s)
+        --- PASS: TestMA1261EndToEndOffload/bundle/2/1 (0.05s)
+        --- PASS: TestMA1261EndToEndOffload/bundle/3/1 (0.05s)
+        --- PASS: TestMA1261EndToEndOffload/bundle/3/0 (0.04s)
+    --- PASS: TestMA1261EndToEndOffload/multi (2.91s)
+        --- PASS: TestMA1261EndToEndOffload/multi/0/0 (0.34s)
+        --- PASS: TestMA1261EndToEndOffload/multi/0/1 (0.30s)
+        --- PASS: TestMA1261EndToEndOffload/multi/1/1 (0.30s)
+        --- PASS: TestMA1261EndToEndOffload/multi/1/0 (0.80s)
+        --- PASS: TestMA1261EndToEndOffload/multi/2/0 (0.32s)
+        --- PASS: TestMA1261EndToEndOffload/multi/2/1 (0.28s)
+        --- PASS: TestMA1261EndToEndOffload/multi/3/1 (0.28s)
+        --- PASS: TestMA1261EndToEndOffload/multi/3/0 (0.28s)
+PASS
+ok  	zeros3	5.960s

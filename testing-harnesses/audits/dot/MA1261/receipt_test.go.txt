@@ -1,0 +1,46 @@
+func TestMA1261EndToEndOffload(t *testing.T){
+ g1CDCSpecific(t,"layout")
+ old:=smallObjectSegments;smallObjectSegments=false;t.Cleanup(func(){smallObjectSegments=old})
+ for _,lane:=range []struct{name string; n,size int}{
+  {"single-small",1,950<<10},{"single-wide",1,15<<20},{"bundle",2,1250<<10},{"multi",1,19<<20},
+ }{t.Run(lane.name,func(t *testing.T){
+  backend:=ma1261Origin(t)
+  for pair:=range 4{for arm:=range 2{
+   mode:=(pair+arm)%2
+   t.Run(fmt.Sprintf("%d/%d",pair,mode),func(t *testing.T){
+    root:=t.TempDir();s,e:=OpenStore(root);mustOK(t,e);mustOK(t,s.CreateBucket("b"))
+    var mirror []byte
+    for i:=range lane.n{
+     d:=genRandomBytes(int64(126150+i),lane.size)
+     _,e=s.PutObject("b",fmt.Sprintf("root-%d",i),d,"application/octet-stream",nil);mustOK(t,e);s.sealSegments()
+     if i==0{mirror=d}
+    }
+    mustOK(t,s.Close())
+    _,e=tierMove(root,tierMoveOptions{From:tierHot,To:tierCold,All:true,Apply:true});mustOK(t,e)
+    df22Init(t,root,backend,fmt.Sprintf("ma1261-%d-%d",pair,mode))
+    s,e=OpenStore(root);mustOK(t,e);defer func(){s.Close();closeRemoteStore(root)}()
+    opt:=DefaultRemoteOffloadOptions();opt.Apply=true;opt.BundleBelow=0
+    if lane.name=="bundle"{opt.BundleBelow=4<<20;opt.ignoreCohorts=true}
+    ma1261Enabled.Store(mode==1)
+    ma1261Source.Store(0)
+    runtime.GC()
+    var x,y runtime.MemStats;runtime.ReadMemStats(&x);start:=time.Now()
+    q,e:=s.remoteOffload(opt);mustOK(t,e)
+    elapsed:=time.Since(start);runtime.ReadMemStats(&y)
+    source:=ma1261Source.Load()
+    expected:=q.PackBytes*2
+    single:=lane.name=="single-small"||lane.name=="single-wide"
+    if single&&mode==1{expected=q.PackBytes}
+    if q.Packs!=lane.n||q.VerifyBytes!=q.ObjectBytes||source!=expected{t.Fatal("physical source proof mismatch",q,source,expected)}
+    if (lane.name=="bundle")!=(q.Bundles!=0)|| (lane.name=="multi")!=(q.Remote.Puts>int64(q.Objects)){t.Fatal("transport control missing",q)}
+    front,signer:=newTestServerAndSignerFor(t,s);server:=httptest.NewServer(front);defer server.Close()
+    lo:=512
+    res:=doSignedRequest(t,server.Client(),server.URL,signer,"GET","/b/root-0",nil,map[string]string{"Range":fmt.Sprintf("bytes=%d-%d",lo,lo+4095)})
+    got,e:=io.ReadAll(res.Body);res.Body.Close();mustOK(t,e)
+    if res.StatusCode!=206||!bytes.Equal(got,mirror[lo:lo+4096]){t.Fatal("signed output changed")}
+    t.Logf("lane=%s pair=%d mode=%d source=%d reads=%d body=%d verified=%d puts=%d gets=%d alloc=%d elapsed=%d",
+     lane.name,pair,mode,q.PackBytes,source,q.ObjectBytes,q.VerifyBytes,q.Remote.Puts,q.Remote.Gets,y.TotalAlloc-x.TotalAlloc,elapsed.Nanoseconds())
+   })
+  }}
+ })}
+}
