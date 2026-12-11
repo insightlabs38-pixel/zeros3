@@ -1,0 +1,125 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -35666,6 +35666,9 @@
+ type reachOpts struct {
+ 	deep bool
+ 	obs  rootObserver
++	// borrowed observes a verified root without converting its digests to
++	// strings. It must not retain the manifest or refs past this call.
++	borrowed func(rootScope, string, string, *reachManifest, []chunkRef)
+ 	// cur, when set, hears about every current root once, after its manifest was
+ 	// judged: m is the decoded manifest when the root is sound, nil with a reason
+ 	// when its manifest could not be read, did not match the recorded digest or
+@@ -35696,6 +35699,7 @@
+ 
+ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
+ 	deep, obs := o.deep, o.obs
++	observed := obs != nil || o.borrowed != nil
+ 	res := reachabilityResult{
+ 		ReferencedManifests: map[string]bool{},
+ 		ManifestSHA:         map[string][32]byte{},
+@@ -35736,7 +35740,7 @@
+ 	if err != nil {
+ 		return reachabilityResult{}, err
+ 	}
+-	if obs != nil {
++	if observed {
+ 		sort.Slice(curObjs, func(i, j int) bool {
+ 			return cmp.Or(cmp.Compare(curObjs[i].bucket, curObjs[j].bucket), cmp.Compare(curObjs[i].key, curObjs[j].key)) < 0
+ 		})
+@@ -35760,7 +35764,7 @@
+ 	} else {
+ 		uploads = s.snapshotUploads()
+ 	}
+-	if obs != nil {
++	if observed {
+ 		sort.Slice(uploads, func(i, j int) bool {
+ 			a, b := uploads[i], uploads[j]
+ 			return cmp.Or(cmp.Compare(a.bucket, b.bucket), cmp.Compare(a.key, b.key), cmp.Compare(a.uploadID, b.uploadID)) < 0
+@@ -35806,7 +35810,7 @@
+ 	if err != nil {
+ 		return reachabilityResult{}, err
+ 	}
+-	if obs != nil { // newest retained version first
++	if observed { // newest retained version first
+ 		sort.Slice(histObjs, func(i, j int) bool {
+ 			a, b := histObjs[i], histObjs[j]
+ 			return cmp.Or(cmp.Compare(a.bucket, b.bucket), cmp.Compare(a.key, b.key), cmp.Compare(b.entry.seq, a.entry.seq)) < 0
+@@ -35909,6 +35913,9 @@
+ 			if obs != nil {
+ 				obs(scope, bucket, key, m.chunkRefs())
+ 			}
++			if o.borrowed != nil {
++				o.borrowed(scope, bucket, key, m, nil)
++			}
+ 			return
+ 		}
+ 		for _, c := range refs {
+@@ -35919,6 +35926,9 @@
+ 		if obs != nil {
+ 			obs(scope, bucket, key, refs)
+ 		}
++		if o.borrowed != nil {
++			o.borrowed(scope, bucket, key, nil, refs)
++		}
+ 	}
+ 	mergeSteps := func(lo, hi int) {
+ 		for si := lo; si < hi; si++ {
+@@ -49081,16 +49091,12 @@
+ 	// bundle, so deleting or pruning keys retires whole bundles.
+ 	st := s.packSnap()
+ 	owners := map[int32]map[string]struct{}{}
+-	rr, err := s.computeReachabilityObserved(false, func(scope rootScope, bucket, key string, chunks []chunkRef) {
++	rr, err := s.reachabilityScanOpts(reachOpts{borrowed: func(scope rootScope, bucket, key string, m *reachManifest, chunks []chunkRef) {
+ 		root := fmt.Sprint(scope) + "\x00" + bucket + "\x00" + key
+-		for _, c := range chunks {
+-			sum, err := decodeHexSHA256(c.SHA256)
+-			if err != nil {
+-				continue
+-			}
++		own := func(sum [32]byte) {
+ 			loc, ok := st.lookup(sum)
+ 			if !ok || st.packs[loc.pack].tier != tierCold {
+-				continue
++				return
+ 			}
+ 			set := owners[loc.pack]
+ 			if set == nil {
+@@ -49101,7 +49107,18 @@
+ 				set[root] = struct{}{}
+ 			}
+ 		}
+-	})
++		if m != nil {
++			for i := range m.ends {
++				own([32]byte(m.sums[i*32 : i*32+32]))
++			}
++			return
++		}
++		for _, c := range chunks {
++			if sum, err := decodeHexSHA256(c.SHA256); err == nil {
++				own(sum)
++			}
++		}
++	}})
+ 	if err != nil {
+ 		return rep, err
+ 	}
+@@ -49109,7 +49126,7 @@
+ 		return rep, errors.New("remote offload: the live set is incomplete; run verify")
+ 	}
+ 	metadata := map[string]bool{}
+-	for _, u := range s.packUsages(rr.live()) {
++	for _, u := range s.packUsagesLive(rr.liveSet()) {
+ 		if u.LiveManifestRecords > 0 {
+ 			metadata[u.ID] = true
+ 		}
+@@ -104075,7 +104092,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "8337c7e0fc87a1c0851bb2c3e7229a41499fa50329569539ca7302ea603f01b2"
++const rgProducerSource = "646bf179e86132a3db61bcf4b7f726863c680ae40ec00ce6d0b78033d96d92c3"
+ 
+ // END rgProducerSource
+ 

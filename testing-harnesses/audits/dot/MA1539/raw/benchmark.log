@@ -1,0 +1,35 @@
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkProgressOverhead/16K/0/stock-2         	 2225156	        95.27 ns/op	171969.21 MB/s	       0 B/op	       0 allocs/op
+BenchmarkProgressOverhead/16K/0/mu256K-2        	 2209881	        98.11 ns/op	166994.55 MB/s	       0 B/op	       0 allocs/op
+BenchmarkProgressOverhead/16K/0/atomic256K-2    	 2291499	       101.7 ns/op	161148.29 MB/s	       0 B/op	       0 allocs/op
+BenchmarkProgressOverhead/16K/0/mu1M-2          	 2190657	       118.8 ns/op	137944.81 MB/s	       0 B/op	       0 allocs/op
+BenchmarkProgressOverhead/16K/0/atomic1M-2      	 2505770	       105.6 ns/op	155222.04 MB/s	       0 B/op	       0 allocs/op
+BenchmarkProgressOverhead/16K/1/atomic256K-2    	 1972652	       152.9 ns/op	107189.06 MB/s	       0 B/op	       0 allocs/op
+BenchmarkProgressOverhead/16K/1/mu1M-2          	 2822066	        83.45 ns/op	196322.35 MB/s	       0 B/op	       0 allocs/op
+BenchmarkProgressOverhead/16K/1/atomic1M-2      	 2169434	       133.4 ns/op	122823.96 MB/s	       0 B/op	       0 allocs/op
+BenchmarkProgressOverhead/16K/1/stock-2         	 2535009	        97.07 ns/op	168785.27 MB/s	       0 B/op	       0 allocs/op
+BenchmarkProgressOverhead/16K/1/mu256K-2        	 2633210	        91.78 ns/op	178510.90 MB/s	       0 B/op	       0 allocs/op
+BenchmarkProgressOverhead/16K/2/atomic1M-2      	 2272686	        96.31 ns/op	170112.56 MB/s	       0 B/op	       0 allocs/op
+BenchmarkProgressOverhead/16K/2/stock-2         	 2386688	        98.94 ns/op	165600.27 MB/s	       0 B/op	       0 allocs/op
+BenchmarkProgressOverhead/16K/2/mu256K-2        	 1980710	       146.6 ns/op	111751.79 MB/s	       0 B/op	       0 allocs/op
+BenchmarkProgressOverhead/16K/2/atomic256K-2    	 2081539	       118.5 ns/op	138237.86 MB/s	       0 B/op	       0 allocs/op
+BenchmarkProgressOverhead/16K/2/mu1M-2          	 2705791	        93.01 ns/op	176145.48 MB/s	       0 B/op	       0 allocs/op
+BenchmarkProgressOverhead/4M/0/stock-2          	    4362	     66450 ns/op	63120.10 MB/s	       0 B/op	       0 allocs/op
+BenchmarkProgressOverhead/4M/0/mu256K-2         	    4263	     58208 ns/op	72056.72 MB/s	       0 B/op	       0 allocs/op
+BenchmarkProgressOverhead/4M/0/atomic256K-2     	    3666	     55297 ns/op	75851.04 MB/s	       0 B/op	       0 allocs/op
+BenchmarkProgressOverhead/4M/0/mu1M-2           	    3928	     89436 ns/op	46897.21 MB/s	       0 B/op	       0 allocs/op
+BenchmarkProgressOverhead/4M/0/atomic1M-2       	    4598	     61471 ns/op	68232.13 MB/s	       0 B/op	       0 allocs/op
+BenchmarkProgressOverhead/4M/1/atomic256K-2     	    4096	     51579 ns/op	81318.04 MB/s	       0 B/op	       0 allocs/op
+BenchmarkProgressOverhead/4M/1/mu1M-2           	    3975	     56940 ns/op	73662.37 MB/s	       0 B/op	       0 allocs/op
+BenchmarkProgressOverhead/4M/1/atomic1M-2       	    3822	     53176 ns/op	78875.81 MB/s	       0 B/op	       0 allocs/op
+BenchmarkProgressOverhead/4M/1/stock-2          	    4130	     53137 ns/op	78933.77 MB/s	       0 B/op	       0 allocs/op
+BenchmarkProgressOverhead/4M/1/mu256K-2         	    3602	     76508 ns/op	54821.97 MB/s	       0 B/op	       0 allocs/op
+BenchmarkProgressOverhead/4M/2/atomic1M-2       	    3921	     65773 ns/op	63769.68 MB/s	       0 B/op	       0 allocs/op
+BenchmarkProgressOverhead/4M/2/stock-2          	    3525	     80028 ns/op	52410.42 MB/s	       0 B/op	       0 allocs/op
+BenchmarkProgressOverhead/4M/2/mu256K-2         	    3531	     58544 ns/op	71643.60 MB/s	       0 B/op	       0 allocs/op
+BenchmarkProgressOverhead/4M/2/atomic256K-2     	    3588	     56938 ns/op	73664.97 MB/s	       0 B/op	       0 allocs/op
+BenchmarkProgressOverhead/4M/2/mu1M-2           	    3616	     57001 ns/op	73582.85 MB/s	       0 B/op	       0 allocs/op
+PASS
+ok  	_/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/resume0216/ma1539/src	9.888s
