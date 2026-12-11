@@ -1,0 +1,60 @@
+=== RUN   TestMA1333SamplerBudgets
+=== RUN   TestMA1333SamplerBudgets/bytes-4096-text-false
+    ma1333_sampler_price_linux_test.go:48: MA1333 size=4096 text=false global_limit=130048 advertised_pack=131072 read=49152 estimate=0.000000 defer=false
+    ma1333_sampler_price_linux_test.go:48: MA1333 size=4096 text=false global_limit=131072 advertised_pack=131072 read=49152 estimate=0.000000 defer=false
+    ma1333_sampler_price_linux_test.go:48: MA1333 size=4096 text=false global_limit=262144 advertised_pack=131072 read=49152 estimate=0.000000 defer=false
+    ma1333_sampler_price_linux_test.go:48: MA1333 size=4096 text=false global_limit=4194304 advertised_pack=131072 read=49152 estimate=0.000000 defer=false
+    ma1333_sampler_price_linux_test.go:55: MA1333-pass size=4096 text=false probe=49152 admitted=0 deferred=0
+=== RUN   TestMA1333SamplerBudgets/bytes-4096-text-true
+    ma1333_sampler_price_linux_test.go:48: MA1333 size=4096 text=true global_limit=130048 advertised_pack=131072 read=49152 estimate=0.619415 defer=false
+    ma1333_sampler_price_linux_test.go:48: MA1333 size=4096 text=true global_limit=131072 advertised_pack=131072 read=49152 estimate=0.619415 defer=false
+    ma1333_sampler_price_linux_test.go:48: MA1333 size=4096 text=true global_limit=262144 advertised_pack=131072 read=49152 estimate=0.619415 defer=false
+    ma1333_sampler_price_linux_test.go:48: MA1333 size=4096 text=true global_limit=4194304 advertised_pack=131072 read=49152 estimate=0.619415 defer=false
+    ma1333_sampler_price_linux_test.go:55: MA1333-pass size=4096 text=true probe=49152 admitted=1 deferred=0
+=== RUN   TestMA1333SamplerBudgets/bytes-32768-text-false
+    ma1333_sampler_price_linux_test.go:48: MA1333 size=32768 text=false global_limit=130048 advertised_pack=131072 read=98304 estimate=0.000000 defer=false
+    ma1333_sampler_price_linux_test.go:48: MA1333 size=32768 text=false global_limit=131072 advertised_pack=131072 read=131072 estimate=0.000000 defer=false
+    ma1333_sampler_price_linux_test.go:48: MA1333 size=32768 text=false global_limit=262144 advertised_pack=131072 read=131072 estimate=0.000000 defer=false
+    ma1333_sampler_price_linux_test.go:48: MA1333 size=32768 text=false global_limit=4194304 advertised_pack=131072 read=131072 estimate=0.000000 defer=false
+    ma1333_sampler_price_linux_test.go:55: MA1333-pass size=32768 text=false probe=131072 admitted=0 deferred=0
+=== RUN   TestMA1333SamplerBudgets/bytes-32768-text-true
+    ma1333_sampler_price_linux_test.go:48: MA1333 size=32768 text=true global_limit=130048 advertised_pack=131072 read=98304 estimate=0.660126 defer=false
+    ma1333_sampler_price_linux_test.go:48: MA1333 size=32768 text=true global_limit=131072 advertised_pack=131072 read=131072 estimate=0.660446 defer=false
+    ma1333_sampler_price_linux_test.go:48: MA1333 size=32768 text=true global_limit=262144 advertised_pack=131072 read=131072 estimate=0.660446 defer=false
+    ma1333_sampler_price_linux_test.go:48: MA1333 size=32768 text=true global_limit=4194304 advertised_pack=131072 read=131072 estimate=0.660446 defer=false
+    ma1333_sampler_price_linux_test.go:55: MA1333-pass size=32768 text=true probe=131072 admitted=1 deferred=0
+=== RUN   TestMA1333SamplerBudgets/bytes-131072-text-false
+    ma1333_sampler_price_linux_test.go:48: MA1333 size=131072 text=false global_limit=130048 advertised_pack=131072 read=0 estimate=0.000000 defer=true
+    ma1333_sampler_price_linux_test.go:48: MA1333 size=131072 text=false global_limit=131072 advertised_pack=131072 read=131072 estimate=0.000000 defer=false
+    ma1333_sampler_price_linux_test.go:48: MA1333 size=131072 text=false global_limit=262144 advertised_pack=131072 read=131072 estimate=0.000000 defer=false
+    ma1333_sampler_price_linux_test.go:48: MA1333 size=131072 text=false global_limit=4194304 advertised_pack=131072 read=131072 estimate=0.000000 defer=false
+    ma1333_sampler_price_linux_test.go:55: MA1333-pass size=131072 text=false probe=131072 admitted=0 deferred=0
+=== RUN   TestMA1333SamplerBudgets/bytes-131072-text-true
+    ma1333_sampler_price_linux_test.go:48: MA1333 size=131072 text=true global_limit=130048 advertised_pack=131072 read=0 estimate=0.000000 defer=true
+    ma1333_sampler_price_linux_test.go:48: MA1333 size=131072 text=true global_limit=131072 advertised_pack=131072 read=131072 estimate=0.674423 defer=false
+    ma1333_sampler_price_linux_test.go:48: MA1333 size=131072 text=true global_limit=262144 advertised_pack=131072 read=131072 estimate=0.674423 defer=false
+    ma1333_sampler_price_linux_test.go:48: MA1333 size=131072 text=true global_limit=4194304 advertised_pack=131072 read=131072 estimate=0.674423 defer=false
+    ma1333_sampler_price_linux_test.go:55: MA1333-pass size=131072 text=true probe=131072 admitted=1 deferred=0
+=== RUN   TestMA1333SamplerBudgets/bytes-262144-text-false
+    ma1333_sampler_price_linux_test.go:48: MA1333 size=262144 text=false global_limit=130048 advertised_pack=131072 read=0 estimate=0.000000 defer=true
+    ma1333_sampler_price_linux_test.go:48: MA1333 size=262144 text=false global_limit=131072 advertised_pack=131072 read=0 estimate=0.000000 defer=true
+    ma1333_sampler_price_linux_test.go:48: MA1333 size=262144 text=false global_limit=262144 advertised_pack=131072 read=262144 estimate=0.000000 defer=false
+    ma1333_sampler_price_linux_test.go:48: MA1333 size=262144 text=false global_limit=4194304 advertised_pack=131072 read=262144 estimate=0.000000 defer=false
+    ma1333_sampler_price_linux_test.go:55: MA1333-pass size=262144 text=false probe=262144 admitted=0 deferred=0
+=== RUN   TestMA1333SamplerBudgets/bytes-262144-text-true
+    ma1333_sampler_price_linux_test.go:48: MA1333 size=262144 text=true global_limit=130048 advertised_pack=131072 read=0 estimate=0.000000 defer=true
+    ma1333_sampler_price_linux_test.go:48: MA1333 size=262144 text=true global_limit=131072 advertised_pack=131072 read=0 estimate=0.000000 defer=true
+    ma1333_sampler_price_linux_test.go:48: MA1333 size=262144 text=true global_limit=262144 advertised_pack=131072 read=262144 estimate=0.676796 defer=false
+    ma1333_sampler_price_linux_test.go:48: MA1333 size=262144 text=true global_limit=4194304 advertised_pack=131072 read=262144 estimate=0.676796 defer=false
+    ma1333_sampler_price_linux_test.go:55: MA1333-pass size=262144 text=true probe=262144 admitted=1 deferred=0
+--- PASS: TestMA1333SamplerBudgets (0.15s)
+    --- PASS: TestMA1333SamplerBudgets/bytes-4096-text-false (0.01s)
+    --- PASS: TestMA1333SamplerBudgets/bytes-4096-text-true (0.01s)
+    --- PASS: TestMA1333SamplerBudgets/bytes-32768-text-false (0.01s)
+    --- PASS: TestMA1333SamplerBudgets/bytes-32768-text-true (0.02s)
+    --- PASS: TestMA1333SamplerBudgets/bytes-131072-text-false (0.01s)
+    --- PASS: TestMA1333SamplerBudgets/bytes-131072-text-true (0.02s)
+    --- PASS: TestMA1333SamplerBudgets/bytes-262144-text-false (0.02s)
+    --- PASS: TestMA1333SamplerBudgets/bytes-262144-text-true (0.05s)
+PASS
+ok  	zeros3	0.161s
