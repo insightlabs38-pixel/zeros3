@@ -1,0 +1,72 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -38066,6 +38066,24 @@
+ 	return n, nil
+ }
+ 
++// writeIndexSlabs serializes large tables in bounded scratch. Write copies
++// each slab into the normal file/digest pipeline before scratch is reused.
++func (w *packWriter) writeIndexSlabs(entries []packEntry) uint32 {
++	const rows = 256
++	var scratch [rows * packIndexEntrySize]byte
++	var sum uint32
++	for start := 0; start < len(entries); start += rows {
++		batch := entries[start:min(start+rows, len(entries))]
++		encoded := scratch[:len(batch)*packIndexEntrySize]
++		for i, e := range batch {
++			putPackIndexEntry(encoded[i*packIndexEntrySize:], e)
++		}
++		w.Write(encoded)
++		sum = crc32.Update(sum, packCRC, encoded)
++	}
++	return sum
++}
++
+ // Flush returns once every byte written so far is in the file and the hash.
+ func (w *packWriter) Flush() error {
+ 	if w.cur.n > 0 {
+@@ -38210,19 +38228,30 @@
+ 	if b.limitHit {
+ 		return fail(errMaintStageBudget)
+ 	}
+-	index := make([]byte, len(b.entries)*packIndexEntrySize)
+-	for i, e := range b.entries {
+-		putPackIndexEntry(index[i*packIndexEntrySize:], e)
++	// Small pack indexes are cheaper to serialize in one allocation.
++	const packIndexStreamMinRows = 4096
++	var index []byte
++	var indexCRC uint32
++	if len(b.entries) >= packIndexStreamMinRows {
++		indexCRC = b.w.writeIndexSlabs(b.entries)
++	} else {
++		index = make([]byte, len(b.entries)*packIndexEntrySize)
++		for i, e := range b.entries {
++			putPackIndexEntry(index[i*packIndexEntrySize:], e)
++		}
++		b.w.Write(index)
+ 	}
+-	b.w.Write(index)
+ 	if err := b.w.Flush(); err != nil {
+ 		return fail(err)
+ 	}
+ 	bodySHA := b.w.Sum()
+ 	b.w.close()
+ 	b.sum = bodySHA
++	if index != nil {
++		indexCRC = crc32.Checksum(index, packCRC)
++	}
+ 	var ft [packFooterSize]byte
+-	putPackFooterV(ft[:], uint64(len(b.entries)), b.off, bodySHA, crc32.Checksum(index, packCRC), b.v2)
++	putPackFooterV(ft[:], uint64(len(b.entries)), b.off, bodySHA, indexCRC, b.v2)
+ 	if _, err := b.f.Write(ft[:]); err != nil {
+ 		return fail(err)
+ 	}
+@@ -104075,7 +104104,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "8337c7e0fc87a1c0851bb2c3e7229a41499fa50329569539ca7302ea603f01b2"
++const rgProducerSource = "618f3ecceb761f86e44f3ed8495ecadfea4b5a2b80f1141014fee05164544ee8"
+ 
+ // END rgProducerSource
+ 

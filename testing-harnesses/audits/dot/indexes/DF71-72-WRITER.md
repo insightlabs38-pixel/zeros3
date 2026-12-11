@@ -15,3 +15,5 @@ Apply exactly one selected standalone/cumulative patch in a disposable exact-bas
 Independent pack-proof candidates: [MA1410](../MA1410/RESULT.md) sizes scratch without modifying any verification gate. [MA1413](../MA1413/RESULT.md) forwards the writer digest to the existing exact all-raw path only under the exclusive direct repack command; it does not change coded or live-online publication. Its scope marker differs from MA1411/MA1412; do not directly stack those standalone diffs.
 
 [MA1414](../MA1414/RESULT.md) confirms the corrected descriptor gate on actual parallel rewrites: every offline worker state and no live-online worker state received a local handle set.
+
+[MA1418](../MA1418/RESULT.md) independently qualifies a bounded slab for the dense staged pack builder with a small-index fallback. The exact 4,096-row cutoff is still experimental; two real-width v2 boundary pairs ran slower. The segment seal's separate small reserve change is under its own qualification.
