@@ -1,0 +1,177 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -1865,6 +1865,13 @@
+ // casReadH is casReadExcluding reading packed copies through h (nil: a fresh
+ // open per record), for maintenance scans that visit records in pack order.
+ func (s *Store) casReadH(sum [32]byte, skip map[int32]bool, h *packHandles) ([]byte, error) {
++	return s.casReadScratch(sum, skip, h, nil)
++}
++
++// Scratch is supplied only by the multipart reader, which consumes a
++// chunk before asking for the next one. Normal CAS readers still own
++// their independently allocated buffers.
++func (s *Store) casReadScratch(sum [32]byte, skip map[int32]bool, h *packHandles, scratch *multipartReadScratch) ([]byte, error) {
+ 	if s.chunkRetired(sum) {
+ 		return nil, &fs.PathError{Op: "open", Path: s.chunkPath(sum), Err: fs.ErrNotExist}
+ 	}
+@@ -1881,7 +1888,12 @@
+ 		var data []byte
+ 		var err error
+ 		for {
+-			data, err = os.ReadFile(s.chunkPath(sum))
++			path := s.chunkPath(sum)
++			if scratch != nil && scratch.want > 0 && scratch.want <= cdcMaxChunkSize {
++				data, err = scratch.readLoose(path)
++			} else {
++				data, err = os.ReadFile(path)
++			}
+ 			if err != nil {
+ 				break
+ 			}
+@@ -1913,7 +1925,7 @@
+ 			if loc.tier != tierHot && loose() {
+ 				return looseData, nil
+ 			}
+-			data, err := st.readPackedT(sum, loc, h, s.packTrace)
++			data, err := st.readPackedRecordScratch(sum, loc, h, s.packTrace, false, scratch)
+ 			if err == nil {
+ 				return data, nil
+ 			}
+@@ -9904,6 +9916,10 @@
+ }
+ 
+ func (st *packState) readPackedRecord(sum [32]byte, loc packLoc, h *packHandles, tr *packTrace, deferRawHash bool) ([]byte, error) {
++	return st.readPackedRecordScratch(sum, loc, h, tr, deferRawHash, nil)
++}
++
++func (st *packState) readPackedRecordScratch(sum [32]byte, loc packLoc, h *packHandles, tr *packTrace, deferRawHash bool, scratch *multipartReadScratch) ([]byte, error) {
+ 	if int(loc.pack) >= len(st.packs) {
+ 		return nil, fmt.Errorf("pack: locator for chunk %x is from a replaced pack set", sum)
+ 	}
+@@ -9923,7 +9939,18 @@
+ 	}
+ 	e := st.locEntry(sum, loc)
+ 	rh := e.recHdr()
+-	buf := make([]byte, rh+int64(loc.stored))
++	var buf, dst []byte
++	if scratch != nil && int64(loc.logical) == scratch.want && loc.logical <= cdcMaxChunkSize && loc.stored <= 2*cdcMaxChunkSize {
++		n := int(rh) + int(loc.stored)
++		scratch.encoded = slices.Grow(scratch.encoded[:0], n)[:n]
++		buf = scratch.encoded
++		if loc.codec == packCodecDeflate || loc.codec == packCodecPreset || isBlockedCodec(loc.codec) {
++			scratch.decoded = slices.Grow(scratch.decoded[:0], int(loc.logical))
++			dst = scratch.decoded
++		}
++	} else {
++		buf = make([]byte, rh+int64(loc.stored))
++	}
+ 	if _, err := f.ReadAt(buf, int64(loc.off)-rh); err != nil {
+ 		h.close()
+ 		return nil, fmt.Errorf("pack: reading chunk %x: %w", sum, err)
+@@ -9944,9 +9971,9 @@
+ 	}
+ 	// Maintenance and verification read through handles and also prove a blocked record's table.
+ 	maint := h != nil && h.fds == nil
+-	data, err := decodePackPayloadD(loc.codec, buf[rh:], loc.logical, sum, nil, st.dictFor(loc.pack), maint)
++	data, err := decodePackPayloadD(loc.codec, buf[rh:], loc.logical, sum, dst, st.dictFor(loc.pack), maint)
+ 	if err != nil && f.refetch(buf, int64(loc.off)-rh, func() bool {
+-		data, err = decodePackPayloadD(loc.codec, buf[rh:], loc.logical, sum, nil, st.dictFor(loc.pack), maint)
++		data, err = decodePackPayloadD(loc.codec, buf[rh:], loc.logical, sum, dst, st.dictFor(loc.pack), maint)
+ 		return err == nil
+ 	}) {
+ 		err = nil
+@@ -33419,7 +33446,8 @@
+ 	if err != nil {
+ 		return ingestResult{}, false
+ 	}
+-	res := ingestResult{chunks: []chunkRef{}, objSHA256: sum}
++	res := ingestResult{objSHA256: sum}
++	var refs int
+ 	for _, part := range parts {
+ 		var length int64
+ 		for _, ref := range part.chunks {
+@@ -33436,9 +33464,15 @@
+ 		if length != part.size || length > math.MaxInt64-res.size {
+ 			return ingestResult{}, false
+ 		}
+-		res.chunks = append(res.chunks, part.chunks...)
++		refs += min(len(part.chunks), (1<<16)-refs)
+ 		res.size += length
+ 	}
++	// All parts have passed proof, length and local presence checks.
++	// Reserve the common case once; larger completions grow normally.
++	res.chunks = make([]chunkRef, 0, refs)
++	for _, part := range parts {
++		res.chunks = append(res.chunks, part.chunks...)
++	}
+ 	return res, true
+ }
+ 
+@@ -33746,12 +33780,15 @@
+ // ETag, and single-PUT objects are entirely unaffected by this function.
+ func multipartETag(parts []*multipartPart) (string, error) {
+ 	h := md5.New() //nolint:gosec // S3-compatible multipart ETag construction, not a security use of MD5.
++	var raw [md5.Size]byte
+ 	for _, p := range parts {
+-		raw, err := hex.DecodeString(p.etag)
+-		if err != nil || len(raw) != md5.Size {
++		if len(p.etag) != 2*md5.Size {
++			return "", fmt.Errorf("multipart: part %d has a malformed stored etag", p.partNumber)
++		}
++		if _, err := hex.Decode(raw[:], []byte(p.etag)); err != nil {
+ 			return "", fmt.Errorf("multipart: part %d has a malformed stored etag", p.partNumber)
+ 		}
+-		h.Write(raw)
++		h.Write(raw[:])
+ 	}
+ 	return hex.EncodeToString(h.Sum(nil)) + "-" + strconv.Itoa(len(parts)), nil
+ }
+@@ -33769,6 +33806,29 @@
+ 	partIdx  int
+ 	chunkIdx int
+ 	cur      []byte
++	scratch  multipartReadScratch
++}
++
++type multipartReadScratch struct {
++	want                    int64
++	encoded, decoded, loose []byte
++}
++
++// The common exact-size read uses the private scratch. Anything else
++// goes through the existing full-file path and verification.
++func (s *multipartReadScratch) readLoose(path string) ([]byte, error) {
++	f, err := os.Open(path)
++	if err != nil {
++		return nil, err
++	}
++	n := int(s.want)
++	s.loose = slices.Grow(s.loose[:0], n+1)[:n+1]
++	got, err := io.ReadFull(f, s.loose)
++	f.Close()
++	if got == n && err == io.ErrUnexpectedEOF {
++		return s.loose[:n:n], nil
++	}
++	return os.ReadFile(path)
+ }
+ 
+ // knownPresent pins sum and reports whether a record of length n is present.
+@@ -33827,7 +33887,8 @@
+ 		if err != nil {
+ 			return 0, err
+ 		}
+-		data, err := m.s.casReadH(sum, nil, m.h)
++		m.scratch.want = ref.Length
++		data, err := m.s.casReadScratch(sum, nil, m.h, &m.scratch)
+ 		if err != nil {
+ 			return 0, fmt.Errorf("multipart: reading part %d chunk: %w", part.partNumber, err)
+ 		}
+@@ -104770,7 +104831,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "6d90718b69dcf875392d988f05e97d957694154dac7c6c3a1ef488259a49be22"
++const rgProducerSource = "9348b4f30f5c49cadac4d5be70f4ca04d1518582a1d8def9741d64f485db6215"
+ 
+ // END rgProducerSource
+ 

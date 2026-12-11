@@ -1,0 +1,15 @@
+=== RUN   TestMA1602MultipartReopen
+    ma1602_test.go:41: MA1602 exact proof=false uploads=12 signed=3 chunks=906 bytes=59685352 completion_reads=906
+    ma1602_test.go:41: MA1602 exact proof=true uploads=12 signed=3 chunks=906 bytes=59685352 completion_reads=0
+--- PASS: TestMA1602MultipartReopen (4.23s)
+=== RUN   TestMA1605WorkspaceCompletion
+    ma1605_test.go:110: MA1605 exact lane=packed-raw pair=0 arm=0 signed=1 body=12582912 refs=188 reads=190 alloc=2393328 nalloc=1441 cpu_ns=235785000 wall_ns=220902673
+    ma1605_test.go:110: MA1605 exact lane=packed-raw pair=1 arm=0 signed=1 body=12582912 refs=188 reads=190 alloc=1213056 nalloc=1285 cpu_ns=234714000 wall_ns=225570228
+    ma1605_test.go:110: MA1605 exact lane=mixed pair=0 arm=0 signed=1 body=12582912 refs=188 reads=190 alloc=1746528 nalloc=1631 cpu_ns=647933000 wall_ns=590290536
+    ma1605_test.go:110: MA1605 exact lane=mixed pair=1 arm=0 signed=1 body=12582912 refs=188 reads=190 alloc=1732528 nalloc=1417 cpu_ns=249583000 wall_ns=239798420
+--- PASS: TestMA1605WorkspaceCompletion (3.83s)
+=== RUN   TestFB10MultipartFrontierExact
+    zeros3_fb10_publication_test.go:117: signed in-order completion used zero payload reads after reopen; exact 8444327-byte object, 115 native CDC references and layered MD5 ETag
+--- PASS: TestFB10MultipartFrontierExact (1.05s)
+PASS
+ok  	zeros3	10.158s

@@ -1,0 +1,13 @@
+=== RUN   TestMA1606WorkspaceSourceModes
+=== RUN   TestMA1606WorkspaceSourceModes/loose
+    ma1606_test.go:132: MA1606 exact source=loose signed=2 read_chunks=109 decoded=0 backing_bytes=0
+=== RUN   TestMA1606WorkspaceSourceModes/warm-deflate
+    ma1606_test.go:132: MA1606 exact source=warm-deflate signed=2 read_chunks=109 decoded=109 backing_bytes=0
+=== RUN   TestMA1606WorkspaceSourceModes/remote-cold
+    ma1606_test.go:132: MA1606 exact source=remote-cold signed=2 read_chunks=109 decoded=109 backing_bytes=1998848
+--- PASS: TestMA1606WorkspaceSourceModes (58.62s)
+    --- PASS: TestMA1606WorkspaceSourceModes/loose (0.48s)
+    --- PASS: TestMA1606WorkspaceSourceModes/warm-deflate (6.20s)
+    --- PASS: TestMA1606WorkspaceSourceModes/remote-cold (50.21s)
+PASS
+ok  	zeros3	59.662s
