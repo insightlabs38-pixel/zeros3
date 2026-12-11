@@ -27876,13 +27876,16 @@ func (s *Store) publishNew(i publicationIntent, alreadyOrdered bool) (*objectEnt
 		}
 		if ok {
 			fireTestHook(hookAfterManifestPublished)
-			if i.prepare != nil {
-				i.prepare()
-			}
 			r := &rootCommitReq{bucket: i.bucket, key: i.key, manUUID: id, manSHA: sum, man: i.man, check: i.check, seg: recs}
 			s.submitRootCommit(r)
 			if r.err != nil {
 				return nil, r.err
+			}
+			// The request's records (chunks included) exist only once the unit's
+			// segment commit wrote them, so optional state built from them, such
+			// as a representation, follows the commit here (as for transfers).
+			if i.prepare != nil {
+				i.prepare()
 			}
 			fireTestHook(hookAfterApplyBeforeResponse)
 			return r.entry, nil

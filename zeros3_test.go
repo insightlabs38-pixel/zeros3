@@ -4162,6 +4162,7 @@ func TestDedup_IdenticalObjectReuseAcrossKeys(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	unitsBefore := s.txnUnitBytes.Load() // DF75: the second PUT's publication unit is a record, not payload
 
 	if _, err := s.PutObject("b", "second", body, "application/octet-stream", nil); err != nil {
 		t.Fatal(err)
@@ -4194,8 +4195,8 @@ func TestDedup_IdenticalObjectReuseAcrossKeys(t *testing.T) {
 	if after2.ScopeUniqueChunkCount != after1.ScopeUniqueChunkCount {
 		t.Fatalf("expected unique chunk count unchanged, got %d vs %d", after2.ScopeUniqueChunkCount, after1.ScopeUniqueChunkCount)
 	}
-	if after2.ChunkStoreFileBytes != after1.ChunkStoreFileBytes {
-		t.Fatalf("expected actual CAS chunk file bytes on disk unchanged (chunks rewritten/duplicated), got %d vs %d", after2.ChunkStoreFileBytes, after1.ChunkStoreFileBytes)
+	if units := s.txnUnitBytes.Load() - unitsBefore; after2.ChunkStoreFileBytes != after1.ChunkStoreFileBytes+units {
+		t.Fatalf("expected actual CAS chunk file bytes on disk unchanged but for %d unit bytes (chunks rewritten/duplicated), got %d vs %d", units, after2.ChunkStoreFileBytes, after1.ChunkStoreFileBytes)
 	}
 	if after2.DedupAvoidedBytes <= 0 {
 		t.Fatalf("expected a positive dedup_avoided_bytes for a duplicate upload, got %d", after2.DedupAvoidedBytes)
@@ -19426,6 +19427,7 @@ func TestFork_OneObject_ZeroPayload(t *testing.T) {
 	putObj(t, srv, "src", "a.bin", genRandomBytes(1, 50_000))
 
 	beforeFiles := countChunkFiles(t, dir)
+	unitsBefore := srv.store.txnUnitBytes.Load() // DF75: each forked root's publication unit is a record, not payload
 	beforeStats, err := srv.store.computeStats(statsScope{})
 	if err != nil {
 		t.Fatal(err)
@@ -19447,8 +19449,8 @@ func TestFork_OneObject_ZeroPayload(t *testing.T) {
 	if afterFiles != beforeFiles {
 		t.Fatalf("countChunkFiles: before=%d after=%d, want unchanged", beforeFiles, afterFiles)
 	}
-	if afterStats.ChunkStoreFileBytes != beforeStats.ChunkStoreFileBytes {
-		t.Fatalf("ChunkStoreFileBytes: before=%d after=%d, want unchanged", beforeStats.ChunkStoreFileBytes, afterStats.ChunkStoreFileBytes)
+	if units := srv.store.txnUnitBytes.Load() - unitsBefore; afterStats.ChunkStoreFileBytes != beforeStats.ChunkStoreFileBytes+units {
+		t.Fatalf("ChunkStoreFileBytes: before=%d after=%d (+%d unit bytes), want unchanged", beforeStats.ChunkStoreFileBytes, afterStats.ChunkStoreFileBytes, units)
 	}
 }
 
@@ -19461,6 +19463,7 @@ func TestFork_SeveralObjectsSharingChunks_ZeroPayload(t *testing.T) {
 	putObj(t, srv, "src", "three.bin", genRandomBytes(3, 90_000))
 
 	beforeFiles := countChunkFiles(t, dir)
+	unitsBefore := srv.store.txnUnitBytes.Load() // DF75: publication units are records, not payload
 	beforeStats, _ := srv.store.computeStats(statsScope{})
 
 	result, err := replicateNamespace(namespaceReplicateConfig{Source: cfgFor("src"), Dest: cfgFor("dst"), DestMustBeAbsent: true})
@@ -19476,8 +19479,8 @@ func TestFork_SeveralObjectsSharingChunks_ZeroPayload(t *testing.T) {
 	if afterFiles != beforeFiles {
 		t.Fatalf("countChunkFiles: before=%d after=%d", beforeFiles, afterFiles)
 	}
-	if afterStats.ChunkStoreFileBytes != beforeStats.ChunkStoreFileBytes {
-		t.Fatalf("ChunkStoreFileBytes: before=%d after=%d", beforeStats.ChunkStoreFileBytes, afterStats.ChunkStoreFileBytes)
+	if units := srv.store.txnUnitBytes.Load() - unitsBefore; afterStats.ChunkStoreFileBytes != beforeStats.ChunkStoreFileBytes+units {
+		t.Fatalf("ChunkStoreFileBytes: before=%d after=%d (+%d unit bytes)", beforeStats.ChunkStoreFileBytes, afterStats.ChunkStoreFileBytes, units)
 	}
 }
 
@@ -19488,6 +19491,7 @@ func TestFork_UnrelatedObjects_ZeroPayload(t *testing.T) {
 		putObj(t, srv, "src", fmt.Sprintf("obj%d.bin", i), genRandomBytes(int64(1000+i), 20_000+i*1000))
 	}
 	beforeFiles := countChunkFiles(t, dir)
+	unitsBefore := srv.store.txnUnitBytes.Load() // DF75: publication units are records, not payload
 	beforeStats, _ := srv.store.computeStats(statsScope{})
 
 	result, err := replicateNamespace(namespaceReplicateConfig{Source: cfgFor("src"), Dest: cfgFor("dst"), DestMustBeAbsent: true})
@@ -19499,7 +19503,7 @@ func TestFork_UnrelatedObjects_ZeroPayload(t *testing.T) {
 	}
 	afterFiles := countChunkFiles(t, dir)
 	afterStats, _ := srv.store.computeStats(statsScope{})
-	if afterFiles != beforeFiles || afterStats.ChunkStoreFileBytes != beforeStats.ChunkStoreFileBytes {
+	if afterFiles != beforeFiles || afterStats.ChunkStoreFileBytes != beforeStats.ChunkStoreFileBytes+srv.store.txnUnitBytes.Load()-unitsBefore {
 		t.Fatalf("payload moved: files before=%d after=%d bytes before=%d after=%d",
 			beforeFiles, afterFiles, beforeStats.ChunkStoreFileBytes, afterStats.ChunkStoreFileBytes)
 	}
@@ -19515,6 +19519,7 @@ func TestFork_LargeMultiChunkObject_ZeroPayload(t *testing.T) {
 	putObj(t, srv, "src", "big.bin", big)
 
 	beforeFiles := countChunkFiles(t, dir)
+	unitsBefore := srv.store.txnUnitBytes.Load() // DF75: publication units are records, not payload
 	beforeStats, _ := srv.store.computeStats(statsScope{})
 	if beforeFiles < 5 {
 		t.Fatalf("fixture too small to prove multi-chunk zero-payload: only %d chunk files", beforeFiles)
@@ -19536,8 +19541,8 @@ func TestFork_LargeMultiChunkObject_ZeroPayload(t *testing.T) {
 	if afterFiles != beforeFiles {
 		t.Fatalf("countChunkFiles: before=%d after=%d", beforeFiles, afterFiles)
 	}
-	if afterStats.ChunkStoreFileBytes != beforeStats.ChunkStoreFileBytes {
-		t.Fatalf("ChunkStoreFileBytes: before=%d after=%d", beforeStats.ChunkStoreFileBytes, afterStats.ChunkStoreFileBytes)
+	if units := srv.store.txnUnitBytes.Load() - unitsBefore; afterStats.ChunkStoreFileBytes != beforeStats.ChunkStoreFileBytes+units {
+		t.Fatalf("ChunkStoreFileBytes: before=%d after=%d (+%d unit bytes)", beforeStats.ChunkStoreFileBytes, afterStats.ChunkStoreFileBytes, units)
 	}
 
 	_, gotBody, err := srv.store.GetObject("dst", "big.bin")

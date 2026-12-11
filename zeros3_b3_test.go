@@ -646,6 +646,7 @@ func TestNamespaceConcurrentConsolidation(t *testing.T) {
 // A journal larger than one hash block: published blocks are reused, the last
 // partial block is rehashed, and any changed byte anywhere in the prefix is caught.
 func TestNamespaceGenerationBlockHashes(t *testing.T) {
+	splitJournalWriter(t) // DF75: damages the split writer's journal; with units, redo restores unsealed frames from their units
 	old := nsHashBlock
 	nsHashBlock = 1024 // DF40: compact frames; keep several blocks per round
 	t.Cleanup(func() { nsHashBlock = old })
@@ -1969,6 +1970,13 @@ func TestOrdinaryOpenUsesNamespaceCheckpoint(t *testing.T) {
 		t.Fatal("checkpoint open differs from the journal state")
 	}
 	suffix := s.ns.objMut.n + s.ns.histMut.n
+	// The overlay is near the limit: a background consolidation started by
+	// the next mutations could publish a newer checkpoint before Close
+	// (likelier with publication units, DF75), and the count below expects
+	// this checkpoint. Keep the overlay below the limit for this step.
+	s.mu.Lock()
+	s.ns.limit = 1 << 30
+	s.mu.Unlock()
 	for i := range 10 {
 		mustPutObject(t, s, "b", fmt.Sprintf("s%02d", i), []byte("v"), "text/plain", nil)
 	}
