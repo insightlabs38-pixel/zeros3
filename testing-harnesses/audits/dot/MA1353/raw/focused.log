@@ -1,0 +1,36 @@
+=== RUN   TestMA1353ListManifestHandles
+=== RUN   TestMA1353ListManifestHandles/clustered
+    ma1353_list_handles_linux_test.go:108: MA1353 lane=clustered packs=2 pair=0 mode=0 rows=1000 wall=1640432 alloc=377672 opens=2 held=0
+    ma1353_list_handles_linux_test.go:108: MA1353 lane=clustered packs=2 pair=0 mode=1 rows=1000 wall=1239237 alloc=377384 opens=2 held=1
+    ma1353_list_handles_linux_test.go:108: MA1353 lane=clustered packs=2 pair=1 mode=1 rows=1000 wall=924664 alloc=377384 opens=2 held=1
+    ma1353_list_handles_linux_test.go:108: MA1353 lane=clustered packs=2 pair=1 mode=0 rows=1000 wall=1158375 alloc=377368 opens=2 held=0
+    ma1353_list_handles_linux_test.go:108: MA1353 lane=clustered packs=2 pair=2 mode=0 rows=1000 wall=1607172 alloc=377368 opens=2 held=0
+    ma1353_list_handles_linux_test.go:108: MA1353 lane=clustered packs=2 pair=2 mode=1 rows=1000 wall=878975 alloc=377384 opens=2 held=1
+    ma1353_list_handles_linux_test.go:108: MA1353 lane=clustered packs=2 pair=3 mode=1 rows=1000 wall=807587 alloc=377384 opens=2 held=1
+    ma1353_list_handles_linux_test.go:108: MA1353 lane=clustered packs=2 pair=3 mode=0 rows=1000 wall=864983 alloc=377368 opens=2 held=0
+    ma1353_list_handles_linux_test.go:108: MA1353 lane=clustered packs=2 pair=4 mode=0 rows=1000 wall=832574 alloc=377368 opens=2 held=0
+    ma1353_list_handles_linux_test.go:108: MA1353 lane=clustered packs=2 pair=4 mode=1 rows=1000 wall=1004824 alloc=377384 opens=2 held=1
+    ma1353_list_handles_linux_test.go:108: MA1353 lane=clustered packs=2 pair=5 mode=1 rows=1000 wall=1291316 alloc=377384 opens=2 held=1
+    ma1353_list_handles_linux_test.go:108: MA1353 lane=clustered packs=2 pair=5 mode=0 rows=1000 wall=1040698 alloc=377368 opens=2 held=0
+    ma1353_list_handles_linux_test.go:108: MA1353 lane=clustered packs=2 pair=6 mode=0 rows=1000 wall=874568 alloc=377368 opens=2 held=0
+    ma1353_list_handles_linux_test.go:108: MA1353 lane=clustered packs=2 pair=6 mode=1 rows=1000 wall=761117 alloc=377384 opens=2 held=1
+=== RUN   TestMA1353ListManifestHandles/interleaved
+    ma1353_list_handles_linux_test.go:108: MA1353 lane=interleaved packs=12 pair=0 mode=0 rows=1000 wall=1199127 alloc=382048 opens=12 held=0
+    ma1353_list_handles_linux_test.go:108: MA1353 lane=interleaved packs=12 pair=0 mode=1 rows=1000 wall=1963979 alloc=381304 opens=12 held=1
+    ma1353_list_handles_linux_test.go:108: MA1353 lane=interleaved packs=12 pair=1 mode=1 rows=1000 wall=1051134 alloc=381304 opens=12 held=1
+    ma1353_list_handles_linux_test.go:108: MA1353 lane=interleaved packs=12 pair=1 mode=0 rows=1000 wall=911003 alloc=381288 opens=12 held=0
+    ma1353_list_handles_linux_test.go:108: MA1353 lane=interleaved packs=12 pair=2 mode=0 rows=1000 wall=937512 alloc=381288 opens=12 held=0
+    ma1353_list_handles_linux_test.go:108: MA1353 lane=interleaved packs=12 pair=2 mode=1 rows=1000 wall=1115010 alloc=381304 opens=12 held=1
+    ma1353_list_handles_linux_test.go:108: MA1353 lane=interleaved packs=12 pair=3 mode=1 rows=1000 wall=853316 alloc=381304 opens=12 held=1
+    ma1353_list_handles_linux_test.go:108: MA1353 lane=interleaved packs=12 pair=3 mode=0 rows=1000 wall=1085625 alloc=381288 opens=12 held=0
+    ma1353_list_handles_linux_test.go:108: MA1353 lane=interleaved packs=12 pair=4 mode=0 rows=1000 wall=913015 alloc=381288 opens=12 held=0
+    ma1353_list_handles_linux_test.go:108: MA1353 lane=interleaved packs=12 pair=4 mode=1 rows=1000 wall=896961 alloc=381304 opens=12 held=1
+    ma1353_list_handles_linux_test.go:108: MA1353 lane=interleaved packs=12 pair=5 mode=1 rows=1000 wall=962019 alloc=381304 opens=12 held=1
+    ma1353_list_handles_linux_test.go:108: MA1353 lane=interleaved packs=12 pair=5 mode=0 rows=1000 wall=936952 alloc=381288 opens=12 held=0
+    ma1353_list_handles_linux_test.go:108: MA1353 lane=interleaved packs=12 pair=6 mode=0 rows=1000 wall=1020467 alloc=381288 opens=12 held=0
+    ma1353_list_handles_linux_test.go:108: MA1353 lane=interleaved packs=12 pair=6 mode=1 rows=1000 wall=1000177 alloc=381304 opens=12 held=1
+--- PASS: TestMA1353ListManifestHandles (0.14s)
+    --- PASS: TestMA1353ListManifestHandles/clustered (0.08s)
+    --- PASS: TestMA1353ListManifestHandles/interleaved (0.07s)
+PASS
+ok  	zeros3	0.151s
