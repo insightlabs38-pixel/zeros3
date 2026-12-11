@@ -1,0 +1,9 @@
+binary/ma1173-arm64: go1.27.0
+	path	command-line-arguments
+	build	-buildmode=exe
+	build	-compiler=gc
+	build	CGO_ENABLED=0
+	build	GOARCH=arm64
+	build	GOOS=linux
+	build	GOARM64=v8.0
+f1293633b29202e2e15ebb59cb11839d873b40170ba016cddaef2f9776abb1f8  binary/ma1173-arm64
