@@ -1,0 +1,40 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -29145,10 +29145,16 @@
+ 		}
+ 	}
+ 	s.mu.Lock()
+-	if _, ok := s.buckets[bucket]; !ok {
++	be, ok := s.buckets[bucket]
++	if !ok {
+ 		s.mu.Unlock()
+ 		return page, errNoSuchBucket
+ 	}
++	// Only a plain first page can price the candidate count without a scan.
++	n := 0
++	if prefix == "" && delimiter == "" && startAfterKey == "" {
++		n = min(1000, maxKeys, be.count)
++	}
+ 	view, release, err := s.nsObjectView(from)
+ 	s.mu.Unlock()
+ 	if err != nil {
+@@ -29159,6 +29165,10 @@
+ 		return page, nil
+ 	}
+ 
++	if n > 0 {
++		page.contents = make([]listedObject, 0, n)
++	}
++
+ 	var lastGroup, last []byte
+ 	haveGroup, folded := false, 0
+ 	for view.next() {
+@@ -105844,7 +105854,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "947614292d7a587ba8b3a5a7b0689846bab29ccda1dd71d2b88c76e56678d151"
++const rgProducerSource = "e6e202604a30471b9045a982934195d2f4914b37e89ae5df05b3d9df29cf5e59"
+ 
+ // END rgProducerSource
+ 
