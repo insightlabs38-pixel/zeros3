@@ -1,0 +1,29 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -49081,7 +49081,7 @@
+ 	// bundle, so deleting or pruning keys retires whole bundles.
+ 	st := s.packSnap()
+ 	owners := map[int32]map[string]struct{}{}
+-	rr, err := s.computeReachabilityObserved(false, func(scope rootScope, bucket, key string, chunks []chunkRef) {
++	rr, err := s.reachabilityScan(false, func(scope rootScope, bucket, key string, chunks []chunkRef) {
+ 		root := fmt.Sprint(scope) + "\x00" + bucket + "\x00" + key
+ 		for _, c := range chunks {
+ 			sum, err := decodeHexSHA256(c.SHA256)
+@@ -49109,7 +49109,7 @@
+ 		return rep, errors.New("remote offload: the live set is incomplete; run verify")
+ 	}
+ 	metadata := map[string]bool{}
+-	for _, u := range s.packUsages(rr.live()) {
++	for _, u := range s.packUsagesLive(rr.liveSet()) {
+ 		if u.LiveManifestRecords > 0 {
+ 			metadata[u.ID] = true
+ 		}
+@@ -104075,7 +104075,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "8337c7e0fc87a1c0851bb2c3e7229a41499fa50329569539ca7302ea603f01b2"
++const rgProducerSource = "17f7852e5d5a94d851ad9837dd44e3853cd44997f0317b256cdef987152f1541"
+ 
+ // END rgProducerSource
+ 

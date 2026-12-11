@@ -1,0 +1,65 @@
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkExactGroups/64/one/2-2         	    5194	     16465 ns/op	   10953 B/op	       3 allocs/op
+BenchmarkExactGroups/64/one/2-2         	    5355	     15856 ns/op	   10952 B/op	       3 allocs/op
+BenchmarkExactGroups/64/one/2-2         	    6338	     14897 ns/op	   10952 B/op	       3 allocs/op
+BenchmarkExactGroups/64/one/3-2         	    5643	     15901 ns/op	   10952 B/op	       3 allocs/op
+BenchmarkExactGroups/64/one/3-2         	    5504	     22756 ns/op	   10952 B/op	       3 allocs/op
+BenchmarkExactGroups/64/one/3-2         	    5874	     15736 ns/op	   10952 B/op	       3 allocs/op
+BenchmarkExactGroups/64/mixed/2-2       	    6021	     15985 ns/op	   14312 B/op	       8 allocs/op
+BenchmarkExactGroups/64/mixed/2-2       	    6434	     15622 ns/op	   14312 B/op	       8 allocs/op
+BenchmarkExactGroups/64/mixed/2-2       	    6207	     14916 ns/op	   14312 B/op	       8 allocs/op
+BenchmarkExactGroups/64/mixed/3-2       	    5816	     13877 ns/op	   14312 B/op	       8 allocs/op
+BenchmarkExactGroups/64/mixed/3-2       	    7633	     14588 ns/op	   14312 B/op	       8 allocs/op
+BenchmarkExactGroups/64/mixed/3-2       	    3844	     22170 ns/op	   14312 B/op	       8 allocs/op
+BenchmarkExactGroups/64/many/2-2        	    6762	     16502 ns/op	   14312 B/op	       8 allocs/op
+BenchmarkExactGroups/64/many/2-2        	    6115	     15361 ns/op	   14312 B/op	       8 allocs/op
+BenchmarkExactGroups/64/many/2-2        	    8653	     15469 ns/op	   14312 B/op	       8 allocs/op
+BenchmarkExactGroups/64/many/3-2        	    7030	     13649 ns/op	   14312 B/op	       8 allocs/op
+BenchmarkExactGroups/64/many/3-2        	    5229	     15997 ns/op	   14312 B/op	       8 allocs/op
+BenchmarkExactGroups/64/many/3-2        	    4404	     23267 ns/op	   14312 B/op	       8 allocs/op
+BenchmarkExactGroups/64/same-time/2-2   	    4888	     18032 ns/op	   14312 B/op	       8 allocs/op
+BenchmarkExactGroups/64/same-time/2-2   	    5611	     16684 ns/op	   14312 B/op	       8 allocs/op
+BenchmarkExactGroups/64/same-time/2-2   	    5923	     16340 ns/op	   14312 B/op	       8 allocs/op
+BenchmarkExactGroups/64/same-time/3-2   	    6463	     14888 ns/op	   14312 B/op	       8 allocs/op
+BenchmarkExactGroups/64/same-time/3-2   	    7870	     14208 ns/op	   14312 B/op	       8 allocs/op
+BenchmarkExactGroups/64/same-time/3-2   	    5740	     15445 ns/op	   14312 B/op	       8 allocs/op
+BenchmarkExactGroups/64/standalone/2-2  	    8432	     16419 ns/op	   14288 B/op	       7 allocs/op
+BenchmarkExactGroups/64/standalone/2-2  	    7852	     13974 ns/op	   14288 B/op	       7 allocs/op
+BenchmarkExactGroups/64/standalone/2-2  	    6165	     15829 ns/op	   14288 B/op	       7 allocs/op
+BenchmarkExactGroups/64/standalone/3-2  	    5514	     14525 ns/op	   14288 B/op	       7 allocs/op
+BenchmarkExactGroups/64/standalone/3-2  	    6751	     15183 ns/op	   14288 B/op	       7 allocs/op
+BenchmarkExactGroups/64/standalone/3-2  	    6637	     14479 ns/op	   14288 B/op	       7 allocs/op
+BenchmarkExactGroups/16384/one/2-2      	       6	  15959316 ns/op	 2637160 B/op	      10 allocs/op
+BenchmarkExactGroups/16384/one/2-2      	      10	   9285183 ns/op	 2637160 B/op	      10 allocs/op
+BenchmarkExactGroups/16384/one/2-2      	       9	   9332477 ns/op	 2637160 B/op	      10 allocs/op
+BenchmarkExactGroups/16384/one/3-2      	      14	   7057539 ns/op	 2768232 B/op	      11 allocs/op
+BenchmarkExactGroups/16384/one/3-2      	      12	   7182449 ns/op	 2768232 B/op	      11 allocs/op
+BenchmarkExactGroups/16384/one/3-2      	      20	   7360281 ns/op	 2768232 B/op	      11 allocs/op
+BenchmarkExactGroups/16384/mixed/2-2    	       8	  10377095 ns/op	 3131344 B/op	      16 allocs/op
+BenchmarkExactGroups/16384/mixed/2-2    	      12	   8654078 ns/op	 3131344 B/op	      16 allocs/op
+BenchmarkExactGroups/16384/mixed/2-2    	      10	   9191731 ns/op	 3131344 B/op	      16 allocs/op
+BenchmarkExactGroups/16384/mixed/3-2    	      13	   6880804 ns/op	 3262416 B/op	      17 allocs/op
+BenchmarkExactGroups/16384/mixed/3-2    	      13	   6317091 ns/op	 3262416 B/op	      17 allocs/op
+BenchmarkExactGroups/16384/mixed/3-2    	      20	   5570897 ns/op	 3262416 B/op	      17 allocs/op
+BenchmarkExactGroups/16384/many/2-2     	      12	   7983979 ns/op	 2637160 B/op	      10 allocs/op
+BenchmarkExactGroups/16384/many/2-2     	      14	   7677735 ns/op	 2637160 B/op	      10 allocs/op
+BenchmarkExactGroups/16384/many/2-2     	      12	   7433684 ns/op	 2637160 B/op	      10 allocs/op
+BenchmarkExactGroups/16384/many/3-2     	      15	   6344359 ns/op	 2768232 B/op	      11 allocs/op
+BenchmarkExactGroups/16384/many/3-2     	      13	   7061883 ns/op	 2768232 B/op	      11 allocs/op
+BenchmarkExactGroups/16384/many/3-2     	      12	   8764255 ns/op	 2768232 B/op	      11 allocs/op
+BenchmarkExactGroups/16384/same-time/2-2         	       9	  10045709 ns/op	 2637160 B/op	      10 allocs/op
+BenchmarkExactGroups/16384/same-time/2-2         	      10	  10105319 ns/op	 2637160 B/op	      10 allocs/op
+BenchmarkExactGroups/16384/same-time/2-2         	      10	   9859225 ns/op	 2637160 B/op	      10 allocs/op
+BenchmarkExactGroups/16384/same-time/3-2         	       9	   9045047 ns/op	 2768232 B/op	      11 allocs/op
+BenchmarkExactGroups/16384/same-time/3-2         	      13	   8867894 ns/op	 2768232 B/op	      11 allocs/op
+BenchmarkExactGroups/16384/same-time/3-2         	      12	   8045258 ns/op	 2768232 B/op	      11 allocs/op
+BenchmarkExactGroups/16384/standalone/2-2        	      12	   8198272 ns/op	 4360144 B/op	      20 allocs/op
+BenchmarkExactGroups/16384/standalone/2-2        	      14	   8523572 ns/op	 4360144 B/op	      20 allocs/op
+BenchmarkExactGroups/16384/standalone/2-2        	      13	   8635421 ns/op	 4360144 B/op	      20 allocs/op
+BenchmarkExactGroups/16384/standalone/3-2        	      15	   7338032 ns/op	 4491216 B/op	      21 allocs/op
+BenchmarkExactGroups/16384/standalone/3-2        	      18	   7315131 ns/op	 4491216 B/op	      21 allocs/op
+BenchmarkExactGroups/16384/standalone/3-2        	      10	   8133627 ns/op	 4491216 B/op	      21 allocs/op
+PASS
+ok  	_/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/resume0216/ma1536/src	12.524s

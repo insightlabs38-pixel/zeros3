@@ -1,0 +1,29 @@
+=== RUN   TestMA1537IsolatedAgreement
+--- PASS: TestMA1537IsolatedAgreement (0.00s)
+=== RUN   TestMA1537SustainedOverlap
+=== RUN   TestMA1537SustainedOverlap/smooth
+    estimator_test.go:52: MA1537 overlap fixture=smooth slow=false true_Bps=104857600 stock_Bps=0 periodic_Bps=105197300 ratio=1.003
+    estimator_test.go:52: MA1537 overlap fixture=smooth slow=true true_Bps=26214400 stock_Bps=0 periodic_Bps=26214450 ratio=1.000
+    estimator_test.go:58: MA1537 drain fixture=smooth stock_Bps=41943040 periodic_Bps=26214450
+=== RUN   TestMA1537SustainedOverlap/expired-sample
+    estimator_test.go:52: MA1537 overlap fixture=expired-sample slow=false true_Bps=125829120 stock_Bps=20971520 periodic_Bps=124858247 ratio=0.992
+    estimator_test.go:52: MA1537 overlap fixture=expired-sample slow=true true_Bps=31457280 stock_Bps=20971520 periodic_Bps=31457302 ratio=1.000
+    estimator_test.go:58: MA1537 drain fixture=expired-sample stock_Bps=28311552 periodic_Bps=31457302
+=== RUN   TestMA1537SustainedOverlap/bursty
+    estimator_test.go:52: MA1537 overlap fixture=bursty slow=false true_Bps=41943040 stock_Bps=0 periodic_Bps=41008098 ratio=0.978
+    estimator_test.go:52: MA1537 overlap fixture=bursty slow=true true_Bps=10485760 stock_Bps=0 periodic_Bps=10582553 ratio=1.009
+    estimator_test.go:58: MA1537 drain fixture=bursty stock_Bps=16777216 periodic_Bps=10582553
+=== RUN   TestMA1537SustainedOverlap/tiny
+    estimator_test.go:52: MA1537 overlap fixture=tiny slow=false true_Bps=32768000 stock_Bps=0 periodic_Bps=32795951 ratio=1.001
+    estimator_test.go:52: MA1537 overlap fixture=tiny slow=true true_Bps=8192000 stock_Bps=0 periodic_Bps=8192000 ratio=1.000
+    estimator_test.go:58: MA1537 drain fixture=tiny stock_Bps=13107200 periodic_Bps=8192000
+--- PASS: TestMA1537SustainedOverlap (0.00s)
+    --- PASS: TestMA1537SustainedOverlap/smooth (0.00s)
+    --- PASS: TestMA1537SustainedOverlap/expired-sample (0.00s)
+    --- PASS: TestMA1537SustainedOverlap/bursty (0.00s)
+    --- PASS: TestMA1537SustainedOverlap/tiny (0.00s)
+=== RUN   TestMA1537CompletionQuantization
+    estimator_test.go:82: MA1537 mixed-visibility before_long_completion_MiBs=8.857 at_drain_MiBs=71.643 modeled_total_MiBs=72
+--- PASS: TestMA1537CompletionQuantization (0.00s)
+PASS
+ok  	_/workspace/scratch/59970b1bf780/zs-dot.xdz0Ui/resume0216/ma1537/src	0.004s
