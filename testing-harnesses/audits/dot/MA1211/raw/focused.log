@@ -1,0 +1,82 @@
+=== RUN   TestMA1211ReadIndexFactorial
+=== RUN   TestMA1211ReadIndexFactorial/raw
+    ma1211_test.go:125: lane=raw pair=0 mode=0 packs=2 raw=226 tables=0 dicts=0 index_bytes=40192 cpu=29545000 wall=29456806 alloc=2152288 mallocs=182 sha=befe7035cbf094f65a27337d1b9b6601b6c5d8442ff28af9b75ea5579d911b06
+    ma1211_test.go:125: lane=raw pair=0 mode=1 packs=2 raw=226 tables=0 dicts=0 index_bytes=40192 cpu=30213000 wall=29096483 alloc=2152312 mallocs=183 sha=befe7035cbf094f65a27337d1b9b6601b6c5d8442ff28af9b75ea5579d911b06
+    ma1211_test.go:125: lane=raw pair=0 mode=2 packs=2 raw=226 tables=0 dicts=0 index_bytes=40192 cpu=32361000 wall=30272418 alloc=2152312 mallocs=183 sha=befe7035cbf094f65a27337d1b9b6601b6c5d8442ff28af9b75ea5579d911b06
+    ma1211_test.go:125: lane=raw pair=0 mode=3 packs=2 raw=226 tables=0 dicts=0 index_bytes=40192 cpu=35873000 wall=35993038 alloc=2152312 mallocs=183 sha=befe7035cbf094f65a27337d1b9b6601b6c5d8442ff28af9b75ea5579d911b06
+    ma1211_test.go:125: lane=raw pair=1 mode=1 packs=2 raw=226 tables=0 dicts=0 index_bytes=40192 cpu=53377000 wall=52508456 alloc=2152312 mallocs=183 sha=befe7035cbf094f65a27337d1b9b6601b6c5d8442ff28af9b75ea5579d911b06
+    ma1211_test.go:125: lane=raw pair=1 mode=2 packs=2 raw=226 tables=0 dicts=0 index_bytes=40192 cpu=84719000 wall=81489987 alloc=2152312 mallocs=183 sha=befe7035cbf094f65a27337d1b9b6601b6c5d8442ff28af9b75ea5579d911b06
+    ma1211_test.go:125: lane=raw pair=1 mode=3 packs=2 raw=226 tables=0 dicts=0 index_bytes=40192 cpu=46576000 wall=45799464 alloc=2152328 mallocs=183 sha=befe7035cbf094f65a27337d1b9b6601b6c5d8442ff28af9b75ea5579d911b06
+    ma1211_test.go:125: lane=raw pair=1 mode=0 packs=2 raw=226 tables=0 dicts=0 index_bytes=40192 cpu=34143000 wall=33539148 alloc=2152312 mallocs=183 sha=befe7035cbf094f65a27337d1b9b6601b6c5d8442ff28af9b75ea5579d911b06
+    ma1211_test.go:125: lane=raw pair=2 mode=2 packs=2 raw=226 tables=0 dicts=0 index_bytes=40192 cpu=30146000 wall=30017140 alloc=2152312 mallocs=183 sha=befe7035cbf094f65a27337d1b9b6601b6c5d8442ff28af9b75ea5579d911b06
+    ma1211_test.go:125: lane=raw pair=2 mode=3 packs=2 raw=226 tables=0 dicts=0 index_bytes=40192 cpu=36697000 wall=36519130 alloc=2152312 mallocs=183 sha=befe7035cbf094f65a27337d1b9b6601b6c5d8442ff28af9b75ea5579d911b06
+    ma1211_test.go:125: lane=raw pair=2 mode=0 packs=2 raw=226 tables=0 dicts=0 index_bytes=40192 cpu=28700000 wall=28576941 alloc=2152312 mallocs=183 sha=befe7035cbf094f65a27337d1b9b6601b6c5d8442ff28af9b75ea5579d911b06
+    ma1211_test.go:125: lane=raw pair=2 mode=1 packs=2 raw=226 tables=0 dicts=0 index_bytes=40192 cpu=29418000 wall=29285749 alloc=2152312 mallocs=183 sha=befe7035cbf094f65a27337d1b9b6601b6c5d8442ff28af9b75ea5579d911b06
+    ma1211_test.go:125: lane=raw pair=3 mode=3 packs=2 raw=226 tables=0 dicts=0 index_bytes=40192 cpu=32245000 wall=32089440 alloc=2152312 mallocs=183 sha=befe7035cbf094f65a27337d1b9b6601b6c5d8442ff28af9b75ea5579d911b06
+    ma1211_test.go:125: lane=raw pair=3 mode=0 packs=2 raw=226 tables=0 dicts=0 index_bytes=40192 cpu=30222000 wall=30103079 alloc=2152360 mallocs=184 sha=befe7035cbf094f65a27337d1b9b6601b6c5d8442ff28af9b75ea5579d911b06
+    ma1211_test.go:125: lane=raw pair=3 mode=1 packs=2 raw=226 tables=0 dicts=0 index_bytes=40192 cpu=34673000 wall=34665349 alloc=2152312 mallocs=183 sha=befe7035cbf094f65a27337d1b9b6601b6c5d8442ff28af9b75ea5579d911b06
+    ma1211_test.go:125: lane=raw pair=3 mode=2 packs=2 raw=226 tables=0 dicts=0 index_bytes=40192 cpu=30305000 wall=30204933 alloc=2152312 mallocs=183 sha=befe7035cbf094f65a27337d1b9b6601b6c5d8442ff28af9b75ea5579d911b06
+    ma1211_test.go:125: lane=raw pair=4 mode=0 packs=2 raw=226 tables=0 dicts=0 index_bytes=40192 cpu=29153000 wall=29082903 alloc=2152312 mallocs=183 sha=befe7035cbf094f65a27337d1b9b6601b6c5d8442ff28af9b75ea5579d911b06
+    ma1211_test.go:125: lane=raw pair=4 mode=1 packs=2 raw=226 tables=0 dicts=0 index_bytes=40192 cpu=31628000 wall=31381859 alloc=2152312 mallocs=183 sha=befe7035cbf094f65a27337d1b9b6601b6c5d8442ff28af9b75ea5579d911b06
+    ma1211_test.go:125: lane=raw pair=4 mode=2 packs=2 raw=226 tables=0 dicts=0 index_bytes=40192 cpu=31152000 wall=30932208 alloc=2152312 mallocs=183 sha=befe7035cbf094f65a27337d1b9b6601b6c5d8442ff28af9b75ea5579d911b06
+    ma1211_test.go:125: lane=raw pair=4 mode=3 packs=2 raw=226 tables=0 dicts=0 index_bytes=40192 cpu=30668000 wall=30554588 alloc=2152312 mallocs=183 sha=befe7035cbf094f65a27337d1b9b6601b6c5d8442ff28af9b75ea5579d911b06
+    ma1211_test.go:125: lane=raw pair=5 mode=1 packs=2 raw=226 tables=0 dicts=0 index_bytes=40192 cpu=28317000 wall=28198612 alloc=2152312 mallocs=183 sha=befe7035cbf094f65a27337d1b9b6601b6c5d8442ff28af9b75ea5579d911b06
+    ma1211_test.go:125: lane=raw pair=5 mode=2 packs=2 raw=226 tables=0 dicts=0 index_bytes=40192 cpu=29864000 wall=30890845 alloc=2152312 mallocs=183 sha=befe7035cbf094f65a27337d1b9b6601b6c5d8442ff28af9b75ea5579d911b06
+    ma1211_test.go:125: lane=raw pair=5 mode=3 packs=2 raw=226 tables=0 dicts=0 index_bytes=40192 cpu=29019000 wall=28910643 alloc=2152312 mallocs=183 sha=befe7035cbf094f65a27337d1b9b6601b6c5d8442ff28af9b75ea5579d911b06
+    ma1211_test.go:125: lane=raw pair=5 mode=0 packs=2 raw=226 tables=0 dicts=0 index_bytes=40192 cpu=29882000 wall=29752281 alloc=2152312 mallocs=183 sha=befe7035cbf094f65a27337d1b9b6601b6c5d8442ff28af9b75ea5579d911b06
+=== RUN   TestMA1211ReadIndexFactorial/blocked
+    ma1211_test.go:125: lane=blocked pair=0 mode=0 packs=2 raw=0 tables=160 dicts=4 index_bytes=115192 cpu=4211000 wall=4209125 alloc=657472 mallocs=1078 sha=4d25ed83dc4a6b1219ddca3a7fa68c1581fed644e2fffc2e19e2ec9f1576f4f4
+    ma1211_test.go:125: lane=blocked pair=0 mode=1 packs=2 raw=0 tables=160 dicts=4 index_bytes=115192 cpu=4660000 wall=3625696 alloc=542872 mallocs=915 sha=4d25ed83dc4a6b1219ddca3a7fa68c1581fed644e2fffc2e19e2ec9f1576f4f4
+    ma1211_test.go:125: lane=blocked pair=0 mode=2 packs=2 raw=0 tables=160 dicts=4 index_bytes=115192 cpu=3791000 wall=3516823 alloc=625528 mallocs=599 sha=4d25ed83dc4a6b1219ddca3a7fa68c1581fed644e2fffc2e19e2ec9f1576f4f4
+    ma1211_test.go:125: lane=blocked pair=0 mode=3 packs=2 raw=0 tables=160 dicts=4 index_bytes=115192 cpu=2764000 wall=2740855 alloc=510904 mallocs=435 sha=4d25ed83dc4a6b1219ddca3a7fa68c1581fed644e2fffc2e19e2ec9f1576f4f4
+    ma1211_test.go:125: lane=blocked pair=1 mode=1 packs=2 raw=0 tables=160 dicts=4 index_bytes=115192 cpu=3060000 wall=3056660 alloc=542872 mallocs=915 sha=4d25ed83dc4a6b1219ddca3a7fa68c1581fed644e2fffc2e19e2ec9f1576f4f4
+    ma1211_test.go:125: lane=blocked pair=1 mode=2 packs=2 raw=0 tables=160 dicts=4 index_bytes=115192 cpu=2852000 wall=2851682 alloc=625528 mallocs=599 sha=4d25ed83dc4a6b1219ddca3a7fa68c1581fed644e2fffc2e19e2ec9f1576f4f4
+    ma1211_test.go:125: lane=blocked pair=1 mode=3 packs=2 raw=0 tables=160 dicts=4 index_bytes=115192 cpu=2900000 wall=2865332 alloc=510904 mallocs=435 sha=4d25ed83dc4a6b1219ddca3a7fa68c1581fed644e2fffc2e19e2ec9f1576f4f4
+    ma1211_test.go:125: lane=blocked pair=1 mode=0 packs=2 raw=0 tables=160 dicts=4 index_bytes=115192 cpu=2868000 wall=2866064 alloc=657496 mallocs=1079 sha=4d25ed83dc4a6b1219ddca3a7fa68c1581fed644e2fffc2e19e2ec9f1576f4f4
+    ma1211_test.go:125: lane=blocked pair=2 mode=2 packs=2 raw=0 tables=160 dicts=4 index_bytes=115192 cpu=2814000 wall=2806454 alloc=625528 mallocs=599 sha=4d25ed83dc4a6b1219ddca3a7fa68c1581fed644e2fffc2e19e2ec9f1576f4f4
+    ma1211_test.go:125: lane=blocked pair=2 mode=3 packs=2 raw=0 tables=160 dicts=4 index_bytes=115192 cpu=2779000 wall=2751551 alloc=510904 mallocs=435 sha=4d25ed83dc4a6b1219ddca3a7fa68c1581fed644e2fffc2e19e2ec9f1576f4f4
+    ma1211_test.go:125: lane=blocked pair=2 mode=0 packs=2 raw=0 tables=160 dicts=4 index_bytes=115192 cpu=2840000 wall=2839103 alloc=657496 mallocs=1079 sha=4d25ed83dc4a6b1219ddca3a7fa68c1581fed644e2fffc2e19e2ec9f1576f4f4
+    ma1211_test.go:125: lane=blocked pair=2 mode=1 packs=2 raw=0 tables=160 dicts=4 index_bytes=115192 cpu=2710000 wall=2708957 alloc=542872 mallocs=915 sha=4d25ed83dc4a6b1219ddca3a7fa68c1581fed644e2fffc2e19e2ec9f1576f4f4
+    ma1211_test.go:125: lane=blocked pair=3 mode=3 packs=2 raw=0 tables=160 dicts=4 index_bytes=115192 cpu=3380000 wall=3334308 alloc=510904 mallocs=435 sha=4d25ed83dc4a6b1219ddca3a7fa68c1581fed644e2fffc2e19e2ec9f1576f4f4
+    ma1211_test.go:125: lane=blocked pair=3 mode=0 packs=2 raw=0 tables=160 dicts=4 index_bytes=115192 cpu=3050000 wall=3048087 alloc=657496 mallocs=1079 sha=4d25ed83dc4a6b1219ddca3a7fa68c1581fed644e2fffc2e19e2ec9f1576f4f4
+    ma1211_test.go:125: lane=blocked pair=3 mode=1 packs=2 raw=0 tables=160 dicts=4 index_bytes=115192 cpu=2929000 wall=2926104 alloc=542872 mallocs=915 sha=4d25ed83dc4a6b1219ddca3a7fa68c1581fed644e2fffc2e19e2ec9f1576f4f4
+    ma1211_test.go:125: lane=blocked pair=3 mode=2 packs=2 raw=0 tables=160 dicts=4 index_bytes=115192 cpu=5879000 wall=5848492 alloc=625528 mallocs=599 sha=4d25ed83dc4a6b1219ddca3a7fa68c1581fed644e2fffc2e19e2ec9f1576f4f4
+    ma1211_test.go:125: lane=blocked pair=4 mode=0 packs=2 raw=0 tables=160 dicts=4 index_bytes=115192 cpu=4393000 wall=4351670 alloc=657496 mallocs=1079 sha=4d25ed83dc4a6b1219ddca3a7fa68c1581fed644e2fffc2e19e2ec9f1576f4f4
+    ma1211_test.go:125: lane=blocked pair=4 mode=1 packs=2 raw=0 tables=160 dicts=4 index_bytes=115192 cpu=3081000 wall=3079565 alloc=542872 mallocs=915 sha=4d25ed83dc4a6b1219ddca3a7fa68c1581fed644e2fffc2e19e2ec9f1576f4f4
+    ma1211_test.go:125: lane=blocked pair=4 mode=2 packs=2 raw=0 tables=160 dicts=4 index_bytes=115192 cpu=3076000 wall=3072534 alloc=625528 mallocs=599 sha=4d25ed83dc4a6b1219ddca3a7fa68c1581fed644e2fffc2e19e2ec9f1576f4f4
+    ma1211_test.go:125: lane=blocked pair=4 mode=3 packs=2 raw=0 tables=160 dicts=4 index_bytes=115192 cpu=2782000 wall=2744621 alloc=510904 mallocs=435 sha=4d25ed83dc4a6b1219ddca3a7fa68c1581fed644e2fffc2e19e2ec9f1576f4f4
+    ma1211_test.go:125: lane=blocked pair=5 mode=1 packs=2 raw=0 tables=160 dicts=4 index_bytes=115192 cpu=2790000 wall=2789578 alloc=542872 mallocs=915 sha=4d25ed83dc4a6b1219ddca3a7fa68c1581fed644e2fffc2e19e2ec9f1576f4f4
+    ma1211_test.go:125: lane=blocked pair=5 mode=2 packs=2 raw=0 tables=160 dicts=4 index_bytes=115192 cpu=3298000 wall=3297743 alloc=625528 mallocs=599 sha=4d25ed83dc4a6b1219ddca3a7fa68c1581fed644e2fffc2e19e2ec9f1576f4f4
+    ma1211_test.go:125: lane=blocked pair=5 mode=3 packs=2 raw=0 tables=160 dicts=4 index_bytes=115192 cpu=3352000 wall=3307378 alloc=510904 mallocs=435 sha=4d25ed83dc4a6b1219ddca3a7fa68c1581fed644e2fffc2e19e2ec9f1576f4f4
+    ma1211_test.go:125: lane=blocked pair=5 mode=0 packs=2 raw=0 tables=160 dicts=4 index_bytes=115192 cpu=3050000 wall=3047997 alloc=657496 mallocs=1079 sha=4d25ed83dc4a6b1219ddca3a7fa68c1581fed644e2fffc2e19e2ec9f1576f4f4
+=== RUN   TestMA1211ReadIndexFactorial/native
+    ma1211_test.go:125: lane=native pair=0 mode=0 packs=1 raw=0 tables=160 dicts=2 index_bytes=112958 cpu=5031000 wall=3626248 alloc=578736 mallocs=1025 sha=fc128f1cfc33d4c9df956ac91385bca762e4cbbe6a7a65cbc98942d2674d049d
+    ma1211_test.go:125: lane=native pair=0 mode=1 packs=1 raw=0 tables=160 dicts=2 index_bytes=112958 cpu=3265000 wall=3264563 alloc=465128 mallocs=864 sha=fc128f1cfc33d4c9df956ac91385bca762e4cbbe6a7a65cbc98942d2674d049d
+    ma1211_test.go:125: lane=native pair=0 mode=2 packs=1 raw=0 tables=160 dicts=2 index_bytes=112958 cpu=3283000 wall=2882298 alloc=567896 mallocs=546 sha=fc128f1cfc33d4c9df956ac91385bca762e4cbbe6a7a65cbc98942d2674d049d
+    ma1211_test.go:125: lane=native pair=0 mode=3 packs=1 raw=0 tables=160 dicts=2 index_bytes=112958 cpu=2409000 wall=2407143 alloc=454264 mallocs=384 sha=fc128f1cfc33d4c9df956ac91385bca762e4cbbe6a7a65cbc98942d2674d049d
+    ma1211_test.go:125: lane=native pair=1 mode=1 packs=1 raw=0 tables=160 dicts=2 index_bytes=112958 cpu=3562000 wall=3413337 alloc=465128 mallocs=864 sha=fc128f1cfc33d4c9df956ac91385bca762e4cbbe6a7a65cbc98942d2674d049d
+    ma1211_test.go:125: lane=native pair=1 mode=2 packs=1 raw=0 tables=160 dicts=2 index_bytes=112958 cpu=2253000 wall=2251369 alloc=567896 mallocs=546 sha=fc128f1cfc33d4c9df956ac91385bca762e4cbbe6a7a65cbc98942d2674d049d
+    ma1211_test.go:125: lane=native pair=1 mode=3 packs=1 raw=0 tables=160 dicts=2 index_bytes=112958 cpu=2633000 wall=2488946 alloc=454264 mallocs=384 sha=fc128f1cfc33d4c9df956ac91385bca762e4cbbe6a7a65cbc98942d2674d049d
+    ma1211_test.go:125: lane=native pair=1 mode=0 packs=1 raw=0 tables=160 dicts=2 index_bytes=112958 cpu=2461000 wall=2443147 alloc=578760 mallocs=1026 sha=fc128f1cfc33d4c9df956ac91385bca762e4cbbe6a7a65cbc98942d2674d049d
+    ma1211_test.go:125: lane=native pair=2 mode=2 packs=1 raw=0 tables=160 dicts=2 index_bytes=112958 cpu=2469000 wall=2383878 alloc=567896 mallocs=546 sha=fc128f1cfc33d4c9df956ac91385bca762e4cbbe6a7a65cbc98942d2674d049d
+    ma1211_test.go:125: lane=native pair=2 mode=3 packs=1 raw=0 tables=160 dicts=2 index_bytes=112958 cpu=2815000 wall=2798993 alloc=454264 mallocs=384 sha=fc128f1cfc33d4c9df956ac91385bca762e4cbbe6a7a65cbc98942d2674d049d
+    ma1211_test.go:125: lane=native pair=2 mode=0 packs=1 raw=0 tables=160 dicts=2 index_bytes=112958 cpu=2884000 wall=2714104 alloc=578760 mallocs=1026 sha=fc128f1cfc33d4c9df956ac91385bca762e4cbbe6a7a65cbc98942d2674d049d
+    ma1211_test.go:125: lane=native pair=2 mode=1 packs=1 raw=0 tables=160 dicts=2 index_bytes=112958 cpu=2670000 wall=2513102 alloc=465128 mallocs=864 sha=fc128f1cfc33d4c9df956ac91385bca762e4cbbe6a7a65cbc98942d2674d049d
+    ma1211_test.go:125: lane=native pair=3 mode=3 packs=1 raw=0 tables=160 dicts=2 index_bytes=112958 cpu=2233000 wall=2223546 alloc=454264 mallocs=384 sha=fc128f1cfc33d4c9df956ac91385bca762e4cbbe6a7a65cbc98942d2674d049d
+    ma1211_test.go:125: lane=native pair=3 mode=0 packs=1 raw=0 tables=160 dicts=2 index_bytes=112958 cpu=3424000 wall=3422510 alloc=578760 mallocs=1026 sha=fc128f1cfc33d4c9df956ac91385bca762e4cbbe6a7a65cbc98942d2674d049d
+    ma1211_test.go:125: lane=native pair=3 mode=1 packs=1 raw=0 tables=160 dicts=2 index_bytes=112958 cpu=2474000 wall=2320713 alloc=465128 mallocs=864 sha=fc128f1cfc33d4c9df956ac91385bca762e4cbbe6a7a65cbc98942d2674d049d
+    ma1211_test.go:125: lane=native pair=3 mode=2 packs=1 raw=0 tables=160 dicts=2 index_bytes=112958 cpu=5496000 wall=5461801 alloc=567896 mallocs=546 sha=fc128f1cfc33d4c9df956ac91385bca762e4cbbe6a7a65cbc98942d2674d049d
+    ma1211_test.go:125: lane=native pair=4 mode=0 packs=1 raw=0 tables=160 dicts=2 index_bytes=112958 cpu=3119000 wall=2870419 alloc=578760 mallocs=1026 sha=fc128f1cfc33d4c9df956ac91385bca762e4cbbe6a7a65cbc98942d2674d049d
+    ma1211_test.go:125: lane=native pair=4 mode=1 packs=1 raw=0 tables=160 dicts=2 index_bytes=112958 cpu=2279000 wall=2277158 alloc=465128 mallocs=864 sha=fc128f1cfc33d4c9df956ac91385bca762e4cbbe6a7a65cbc98942d2674d049d
+    ma1211_test.go:125: lane=native pair=4 mode=2 packs=1 raw=0 tables=160 dicts=2 index_bytes=112958 cpu=2365000 wall=2363127 alloc=567896 mallocs=546 sha=fc128f1cfc33d4c9df956ac91385bca762e4cbbe6a7a65cbc98942d2674d049d
+    ma1211_test.go:125: lane=native pair=4 mode=3 packs=1 raw=0 tables=160 dicts=2 index_bytes=112958 cpu=2658000 wall=2498991 alloc=454264 mallocs=384 sha=fc128f1cfc33d4c9df956ac91385bca762e4cbbe6a7a65cbc98942d2674d049d
+    ma1211_test.go:125: lane=native pair=5 mode=1 packs=1 raw=0 tables=160 dicts=2 index_bytes=112958 cpu=2393000 wall=2362936 alloc=465128 mallocs=864 sha=fc128f1cfc33d4c9df956ac91385bca762e4cbbe6a7a65cbc98942d2674d049d
+    ma1211_test.go:125: lane=native pair=5 mode=2 packs=1 raw=0 tables=160 dicts=2 index_bytes=112958 cpu=2693000 wall=2691991 alloc=567896 mallocs=546 sha=fc128f1cfc33d4c9df956ac91385bca762e4cbbe6a7a65cbc98942d2674d049d
+    ma1211_test.go:125: lane=native pair=5 mode=3 packs=1 raw=0 tables=160 dicts=2 index_bytes=112958 cpu=2277000 wall=2273953 alloc=454264 mallocs=384 sha=fc128f1cfc33d4c9df956ac91385bca762e4cbbe6a7a65cbc98942d2674d049d
+    ma1211_test.go:125: lane=native pair=5 mode=0 packs=1 raw=0 tables=160 dicts=2 index_bytes=112958 cpu=2359000 wall=2356907 alloc=578760 mallocs=1026 sha=fc128f1cfc33d4c9df956ac91385bca762e4cbbe6a7a65cbc98942d2674d049d
+--- PASS: TestMA1211ReadIndexFactorial (5.54s)
+    --- PASS: TestMA1211ReadIndexFactorial/raw (1.34s)
+    --- PASS: TestMA1211ReadIndexFactorial/blocked (0.52s)
+    --- PASS: TestMA1211ReadIndexFactorial/native (3.69s)
+PASS
+ok  	zeros3	5.549s
