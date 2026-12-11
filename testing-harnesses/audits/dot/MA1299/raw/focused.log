@@ -1,0 +1,190 @@
+=== RUN   TestMA1299LookupAndRestore
+=== RUN   TestMA1299LookupAndRestore/12
+    ma1299_test.go:103: versions=12 phase=live lane=oldest pair=0 mode=0 wall=4026 alloc=960 mallocs=30
+    ma1299_test.go:103: versions=12 phase=live lane=oldest pair=0 mode=1 wall=3946 alloc=960 mallocs=30
+    ma1299_test.go:103: versions=12 phase=live lane=oldest pair=1 mode=1 wall=3435 alloc=960 mallocs=30
+    ma1299_test.go:103: versions=12 phase=live lane=oldest pair=1 mode=0 wall=3715 alloc=960 mallocs=30
+    ma1299_test.go:103: versions=12 phase=live lane=oldest pair=2 mode=0 wall=2935 alloc=960 mallocs=30
+    ma1299_test.go:103: versions=12 phase=live lane=oldest pair=2 mode=1 wall=2254 alloc=960 mallocs=30
+    ma1299_test.go:103: versions=12 phase=live lane=oldest pair=3 mode=1 wall=1983 alloc=960 mallocs=30
+    ma1299_test.go:103: versions=12 phase=live lane=oldest pair=3 mode=0 wall=3395 alloc=960 mallocs=30
+    ma1299_test.go:103: versions=12 phase=live lane=oldest pair=4 mode=0 wall=3355 alloc=960 mallocs=30
+    ma1299_test.go:103: versions=12 phase=live lane=oldest pair=4 mode=1 wall=2895 alloc=960 mallocs=30
+    ma1299_test.go:103: versions=12 phase=live lane=middle pair=0 mode=0 wall=2624 alloc=960 mallocs=30
+    ma1299_test.go:103: versions=12 phase=live lane=middle pair=0 mode=1 wall=2984 alloc=960 mallocs=30
+    ma1299_test.go:103: versions=12 phase=live lane=middle pair=1 mode=1 wall=2504 alloc=960 mallocs=30
+    ma1299_test.go:103: versions=12 phase=live lane=middle pair=1 mode=0 wall=2884 alloc=960 mallocs=30
+    ma1299_test.go:103: versions=12 phase=live lane=middle pair=2 mode=0 wall=3565 alloc=960 mallocs=30
+    ma1299_test.go:103: versions=12 phase=live lane=middle pair=2 mode=1 wall=2865 alloc=960 mallocs=30
+    ma1299_test.go:103: versions=12 phase=live lane=middle pair=3 mode=1 wall=2544 alloc=960 mallocs=30
+    ma1299_test.go:103: versions=12 phase=live lane=middle pair=3 mode=0 wall=2894 alloc=960 mallocs=30
+    ma1299_test.go:103: versions=12 phase=live lane=middle pair=4 mode=0 wall=2644 alloc=960 mallocs=30
+    ma1299_test.go:103: versions=12 phase=live lane=middle pair=4 mode=1 wall=2634 alloc=960 mallocs=30
+    ma1299_test.go:103: versions=12 phase=live lane=newest pair=0 mode=0 wall=4016 alloc=960 mallocs=30
+    ma1299_test.go:103: versions=12 phase=live lane=newest pair=0 mode=1 wall=3576 alloc=960 mallocs=30
+    ma1299_test.go:103: versions=12 phase=live lane=newest pair=1 mode=1 wall=2994 alloc=960 mallocs=30
+    ma1299_test.go:103: versions=12 phase=live lane=newest pair=1 mode=0 wall=3675 alloc=960 mallocs=30
+    ma1299_test.go:103: versions=12 phase=live lane=newest pair=2 mode=0 wall=3585 alloc=960 mallocs=30
+    ma1299_test.go:103: versions=12 phase=live lane=newest pair=2 mode=1 wall=3636 alloc=960 mallocs=30
+    ma1299_test.go:103: versions=12 phase=live lane=newest pair=3 mode=1 wall=2995 alloc=960 mallocs=30
+    ma1299_test.go:103: versions=12 phase=live lane=newest pair=3 mode=0 wall=3254 alloc=960 mallocs=30
+    ma1299_test.go:103: versions=12 phase=live lane=newest pair=4 mode=0 wall=3495 alloc=960 mallocs=30
+    ma1299_test.go:103: versions=12 phase=live lane=newest pair=4 mode=1 wall=3725 alloc=960 mallocs=30
+    ma1299_test.go:103: versions=12 phase=live lane=absent pair=0 mode=0 wall=3605 alloc=960 mallocs=30
+    ma1299_test.go:103: versions=12 phase=live lane=absent pair=0 mode=1 wall=3124 alloc=960 mallocs=30
+    ma1299_test.go:103: versions=12 phase=live lane=absent pair=1 mode=1 wall=3725 alloc=960 mallocs=30
+    ma1299_test.go:103: versions=12 phase=live lane=absent pair=1 mode=0 wall=4206 alloc=960 mallocs=30
+    ma1299_test.go:103: versions=12 phase=live lane=absent pair=2 mode=0 wall=3505 alloc=960 mallocs=30
+    ma1299_test.go:103: versions=12 phase=live lane=absent pair=2 mode=1 wall=5538 alloc=960 mallocs=30
+    ma1299_test.go:103: versions=12 phase=live lane=absent pair=3 mode=1 wall=3064 alloc=960 mallocs=30
+    ma1299_test.go:103: versions=12 phase=live lane=absent pair=3 mode=0 wall=3055 alloc=960 mallocs=30
+    ma1299_test.go:103: versions=12 phase=live lane=absent pair=4 mode=0 wall=3004 alloc=960 mallocs=30
+    ma1299_test.go:103: versions=12 phase=live lane=absent pair=4 mode=1 wall=3355 alloc=960 mallocs=30
+    ma1299_test.go:103: versions=12 phase=reopen lane=oldest pair=0 mode=0 wall=103987 alloc=107520 mallocs=1140
+    ma1299_test.go:103: versions=12 phase=reopen lane=oldest pair=0 mode=1 wall=31067 alloc=9600 mallocs=120
+    ma1299_test.go:103: versions=12 phase=reopen lane=oldest pair=1 mode=1 wall=28563 alloc=9600 mallocs=120
+    ma1299_test.go:103: versions=12 phase=reopen lane=oldest pair=1 mode=0 wall=81994 alloc=107520 mallocs=1140
+    ma1299_test.go:103: versions=12 phase=reopen lane=oldest pair=2 mode=0 wall=69134 alloc=107520 mallocs=1140
+    ma1299_test.go:103: versions=12 phase=reopen lane=oldest pair=2 mode=1 wall=27732 alloc=9600 mallocs=120
+    ma1299_test.go:103: versions=12 phase=reopen lane=oldest pair=3 mode=1 wall=28543 alloc=9600 mallocs=120
+    ma1299_test.go:103: versions=12 phase=reopen lane=oldest pair=3 mode=0 wall=100041 alloc=107520 mallocs=1140
+    ma1299_test.go:103: versions=12 phase=reopen lane=oldest pair=4 mode=0 wall=66991 alloc=107520 mallocs=1140
+    ma1299_test.go:103: versions=12 phase=reopen lane=oldest pair=4 mode=1 wall=29945 alloc=9600 mallocs=120
+    ma1299_test.go:103: versions=12 phase=reopen lane=middle pair=0 mode=0 wall=70776 alloc=107520 mallocs=1140
+    ma1299_test.go:103: versions=12 phase=reopen lane=middle pair=0 mode=1 wall=29805 alloc=9600 mallocs=120
+    ma1299_test.go:103: versions=12 phase=reopen lane=middle pair=1 mode=1 wall=30166 alloc=9600 mallocs=120
+    ma1299_test.go:103: versions=12 phase=reopen lane=middle pair=1 mode=0 wall=78709 alloc=107520 mallocs=1140
+    ma1299_test.go:103: versions=12 phase=reopen lane=middle pair=2 mode=0 wall=69435 alloc=107520 mallocs=1140
+    ma1299_test.go:103: versions=12 phase=reopen lane=middle pair=2 mode=1 wall=28523 alloc=9600 mallocs=120
+    ma1299_test.go:103: versions=12 phase=reopen lane=middle pair=3 mode=1 wall=28983 alloc=9600 mallocs=120
+    ma1299_test.go:103: versions=12 phase=reopen lane=middle pair=3 mode=0 wall=68053 alloc=107520 mallocs=1140
+    ma1299_test.go:103: versions=12 phase=reopen lane=middle pair=4 mode=0 wall=87182 alloc=107520 mallocs=1140
+    ma1299_test.go:103: versions=12 phase=reopen lane=middle pair=4 mode=1 wall=29916 alloc=9600 mallocs=120
+    ma1299_test.go:103: versions=12 phase=reopen lane=newest pair=0 mode=0 wall=76245 alloc=107520 mallocs=1140
+    ma1299_test.go:103: versions=12 phase=reopen lane=newest pair=0 mode=1 wall=29345 alloc=9600 mallocs=120
+    ma1299_test.go:103: versions=12 phase=reopen lane=newest pair=1 mode=1 wall=29425 alloc=9600 mallocs=120
+    ma1299_test.go:103: versions=12 phase=reopen lane=newest pair=1 mode=0 wall=78178 alloc=107520 mallocs=1140
+    ma1299_test.go:103: versions=12 phase=reopen lane=newest pair=2 mode=0 wall=77356 alloc=107520 mallocs=1140
+    ma1299_test.go:103: versions=12 phase=reopen lane=newest pair=2 mode=1 wall=29966 alloc=9600 mallocs=120
+    ma1299_test.go:103: versions=12 phase=reopen lane=newest pair=3 mode=1 wall=30015 alloc=9600 mallocs=120
+    ma1299_test.go:103: versions=12 phase=reopen lane=newest pair=3 mode=0 wall=71017 alloc=107520 mallocs=1140
+    ma1299_test.go:103: versions=12 phase=reopen lane=newest pair=4 mode=0 wall=104047 alloc=107520 mallocs=1140
+    ma1299_test.go:103: versions=12 phase=reopen lane=newest pair=4 mode=1 wall=30416 alloc=9600 mallocs=120
+    ma1299_test.go:103: versions=12 phase=reopen lane=absent pair=0 mode=0 wall=73431 alloc=107520 mallocs=1140
+    ma1299_test.go:103: versions=12 phase=reopen lane=absent pair=0 mode=1 wall=25308 alloc=960 mallocs=30
+    ma1299_test.go:103: versions=12 phase=reopen lane=absent pair=1 mode=1 wall=24727 alloc=960 mallocs=30
+    ma1299_test.go:103: versions=12 phase=reopen lane=absent pair=1 mode=0 wall=70136 alloc=107520 mallocs=1140
+    ma1299_test.go:103: versions=12 phase=reopen lane=absent pair=2 mode=0 wall=74122 alloc=107520 mallocs=1140
+    ma1299_test.go:103: versions=12 phase=reopen lane=absent pair=2 mode=1 wall=22744 alloc=960 mallocs=30
+    ma1299_test.go:103: versions=12 phase=reopen lane=absent pair=3 mode=1 wall=22714 alloc=960 mallocs=30
+    ma1299_test.go:103: versions=12 phase=reopen lane=absent pair=3 mode=0 wall=116827 alloc=107520 mallocs=1140
+    ma1299_test.go:103: versions=12 phase=reopen lane=absent pair=4 mode=0 wall=68453 alloc=107520 mallocs=1140
+    ma1299_test.go:103: versions=12 phase=reopen lane=absent pair=4 mode=1 wall=24658 alloc=960 mallocs=30
+=== RUN   TestMA1299LookupAndRestore/112
+    ma1299_test.go:103: versions=112 phase=live lane=oldest pair=0 mode=0 wall=4547 alloc=960 mallocs=30
+    ma1299_test.go:103: versions=112 phase=live lane=oldest pair=0 mode=1 wall=2935 alloc=960 mallocs=30
+    ma1299_test.go:103: versions=112 phase=live lane=oldest pair=1 mode=1 wall=3135 alloc=960 mallocs=30
+    ma1299_test.go:103: versions=112 phase=live lane=oldest pair=1 mode=0 wall=3505 alloc=960 mallocs=30
+    ma1299_test.go:103: versions=112 phase=live lane=oldest pair=2 mode=0 wall=3936 alloc=960 mallocs=30
+    ma1299_test.go:103: versions=112 phase=live lane=oldest pair=2 mode=1 wall=2714 alloc=960 mallocs=30
+    ma1299_test.go:103: versions=112 phase=live lane=oldest pair=3 mode=1 wall=3636 alloc=960 mallocs=30
+    ma1299_test.go:103: versions=112 phase=live lane=oldest pair=3 mode=0 wall=2574 alloc=960 mallocs=30
+    ma1299_test.go:103: versions=112 phase=live lane=oldest pair=4 mode=0 wall=2174 alloc=960 mallocs=30
+    ma1299_test.go:103: versions=112 phase=live lane=oldest pair=4 mode=1 wall=2554 alloc=960 mallocs=30
+    ma1299_test.go:103: versions=112 phase=live lane=middle pair=0 mode=0 wall=24998 alloc=960 mallocs=30
+    ma1299_test.go:103: versions=112 phase=live lane=middle pair=0 mode=1 wall=8513 alloc=960 mallocs=30
+    ma1299_test.go:103: versions=112 phase=live lane=middle pair=1 mode=1 wall=8553 alloc=960 mallocs=30
+    ma1299_test.go:103: versions=112 phase=live lane=middle pair=1 mode=0 wall=7692 alloc=960 mallocs=30
+    ma1299_test.go:103: versions=112 phase=live lane=middle pair=2 mode=0 wall=8203 alloc=960 mallocs=30
+    ma1299_test.go:103: versions=112 phase=live lane=middle pair=2 mode=1 wall=7772 alloc=960 mallocs=30
+    ma1299_test.go:103: versions=112 phase=live lane=middle pair=3 mode=1 wall=7942 alloc=960 mallocs=30
+    ma1299_test.go:103: versions=112 phase=live lane=middle pair=3 mode=0 wall=8473 alloc=960 mallocs=30
+    ma1299_test.go:103: versions=112 phase=live lane=middle pair=4 mode=0 wall=8552 alloc=960 mallocs=30
+    ma1299_test.go:103: versions=112 phase=live lane=middle pair=4 mode=1 wall=7752 alloc=960 mallocs=30
+    ma1299_test.go:103: versions=112 phase=live lane=newest pair=0 mode=0 wall=14371 alloc=960 mallocs=30
+    ma1299_test.go:103: versions=112 phase=live lane=newest pair=0 mode=1 wall=12288 alloc=960 mallocs=30
+    ma1299_test.go:103: versions=112 phase=live lane=newest pair=1 mode=1 wall=12439 alloc=960 mallocs=30
+    ma1299_test.go:103: versions=112 phase=live lane=newest pair=1 mode=0 wall=12449 alloc=960 mallocs=30
+    ma1299_test.go:103: versions=112 phase=live lane=newest pair=2 mode=0 wall=15404 alloc=960 mallocs=30
+    ma1299_test.go:103: versions=112 phase=live lane=newest pair=2 mode=1 wall=12089 alloc=960 mallocs=30
+    ma1299_test.go:103: versions=112 phase=live lane=newest pair=3 mode=1 wall=12769 alloc=960 mallocs=30
+    ma1299_test.go:103: versions=112 phase=live lane=newest pair=3 mode=0 wall=12469 alloc=960 mallocs=30
+    ma1299_test.go:103: versions=112 phase=live lane=newest pair=4 mode=0 wall=14262 alloc=960 mallocs=30
+    ma1299_test.go:103: versions=112 phase=live lane=newest pair=4 mode=1 wall=13039 alloc=960 mallocs=30
+    ma1299_test.go:103: versions=112 phase=live lane=absent pair=0 mode=0 wall=23395 alloc=960 mallocs=30
+    ma1299_test.go:103: versions=112 phase=live lane=absent pair=0 mode=1 wall=20110 alloc=960 mallocs=30
+    ma1299_test.go:103: versions=112 phase=live lane=absent pair=1 mode=1 wall=17867 alloc=960 mallocs=30
+    ma1299_test.go:103: versions=112 phase=live lane=absent pair=1 mode=0 wall=13470 alloc=960 mallocs=30
+    ma1299_test.go:103: versions=112 phase=live lane=absent pair=2 mode=0 wall=11928 alloc=960 mallocs=30
+    ma1299_test.go:103: versions=112 phase=live lane=absent pair=2 mode=1 wall=11427 alloc=960 mallocs=30
+    ma1299_test.go:103: versions=112 phase=live lane=absent pair=3 mode=1 wall=11096 alloc=960 mallocs=30
+    ma1299_test.go:103: versions=112 phase=live lane=absent pair=3 mode=0 wall=12939 alloc=960 mallocs=30
+    ma1299_test.go:103: versions=112 phase=live lane=absent pair=4 mode=0 wall=12980 alloc=960 mallocs=30
+    ma1299_test.go:103: versions=112 phase=live lane=absent pair=4 mode=1 wall=11578 alloc=960 mallocs=30
+    ma1299_test.go:103: versions=112 phase=reopen lane=oldest pair=0 mode=0 wall=927380 alloc=999360 mallocs=10140
+    ma1299_test.go:103: versions=112 phase=reopen lane=oldest pair=0 mode=1 wall=143106 alloc=9600 mallocs=120
+    ma1299_test.go:103: versions=112 phase=reopen lane=oldest pair=1 mode=1 wall=140051 alloc=9600 mallocs=120
+    ma1299_test.go:103: versions=112 phase=reopen lane=oldest pair=1 mode=0 wall=793077 alloc=999360 mallocs=10140
+    ma1299_test.go:103: versions=112 phase=reopen lane=oldest pair=2 mode=0 wall=781639 alloc=999360 mallocs=10140
+    ma1299_test.go:103: versions=112 phase=reopen lane=oldest pair=2 mode=1 wall=138599 alloc=9600 mallocs=120
+    ma1299_test.go:103: versions=112 phase=reopen lane=oldest pair=3 mode=1 wall=145880 alloc=9600 mallocs=120
+    ma1299_test.go:103: versions=112 phase=reopen lane=oldest pair=3 mode=0 wall=856052 alloc=999360 mallocs=10140
+    ma1299_test.go:103: versions=112 phase=reopen lane=oldest pair=4 mode=0 wall=577492 alloc=999360 mallocs=10140
+    ma1299_test.go:103: versions=112 phase=reopen lane=oldest pair=4 mode=1 wall=140823 alloc=9600 mallocs=120
+    ma1299_test.go:103: versions=112 phase=reopen lane=middle pair=0 mode=0 wall=895541 alloc=999360 mallocs=10140
+    ma1299_test.go:103: versions=112 phase=reopen lane=middle pair=0 mode=1 wall=145380 alloc=9600 mallocs=120
+    ma1299_test.go:103: versions=112 phase=reopen lane=middle pair=1 mode=1 wall=164788 alloc=9600 mallocs=120
+    ma1299_test.go:103: versions=112 phase=reopen lane=middle pair=1 mode=0 wall=826407 alloc=999360 mallocs=10140
+    ma1299_test.go:103: versions=112 phase=reopen lane=middle pair=2 mode=0 wall=623641 alloc=999360 mallocs=10140
+    ma1299_test.go:103: versions=112 phase=reopen lane=middle pair=2 mode=1 wall=289257 alloc=9600 mallocs=120
+    ma1299_test.go:103: versions=112 phase=reopen lane=middle pair=3 mode=1 wall=145099 alloc=9600 mallocs=120
+    ma1299_test.go:103: versions=112 phase=reopen lane=middle pair=3 mode=0 wall=878916 alloc=999360 mallocs=10140
+    ma1299_test.go:103: versions=112 phase=reopen lane=middle pair=4 mode=0 wall=573816 alloc=999360 mallocs=10140
+    ma1299_test.go:103: versions=112 phase=reopen lane=middle pair=4 mode=1 wall=145059 alloc=9600 mallocs=120
+    ma1299_test.go:103: versions=112 phase=reopen lane=newest pair=0 mode=0 wall=813858 alloc=999360 mallocs=10140
+    ma1299_test.go:103: versions=112 phase=reopen lane=newest pair=0 mode=1 wall=148394 alloc=9600 mallocs=120
+    ma1299_test.go:103: versions=112 phase=reopen lane=newest pair=1 mode=1 wall=148565 alloc=9600 mallocs=120
+    ma1299_test.go:103: versions=112 phase=reopen lane=newest pair=1 mode=0 wall=900899 alloc=999360 mallocs=10140
+    ma1299_test.go:103: versions=112 phase=reopen lane=newest pair=2 mode=0 wall=680798 alloc=999360 mallocs=10140
+    ma1299_test.go:103: versions=112 phase=reopen lane=newest pair=2 mode=1 wall=148434 alloc=9600 mallocs=120
+    ma1299_test.go:103: versions=112 phase=reopen lane=newest pair=3 mode=1 wall=149385 alloc=9600 mallocs=120
+    ma1299_test.go:103: versions=112 phase=reopen lane=newest pair=3 mode=0 wall=812626 alloc=999360 mallocs=10140
+    ma1299_test.go:103: versions=112 phase=reopen lane=newest pair=4 mode=0 wall=575218 alloc=999360 mallocs=10140
+    ma1299_test.go:103: versions=112 phase=reopen lane=newest pair=4 mode=1 wall=165950 alloc=9600 mallocs=120
+    ma1299_test.go:103: versions=112 phase=reopen lane=absent pair=0 mode=0 wall=891706 alloc=999360 mallocs=10140
+    ma1299_test.go:103: versions=112 phase=reopen lane=absent pair=0 mode=1 wall=143406 alloc=960 mallocs=30
+    ma1299_test.go:103: versions=112 phase=reopen lane=absent pair=1 mode=1 wall=143276 alloc=960 mallocs=30
+    ma1299_test.go:103: versions=112 phase=reopen lane=absent pair=1 mode=0 wall=1054060 alloc=999360 mallocs=10140
+    ma1299_test.go:103: versions=112 phase=reopen lane=absent pair=2 mode=0 wall=635258 alloc=999360 mallocs=10140
+    ma1299_test.go:103: versions=112 phase=reopen lane=absent pair=2 mode=1 wall=144408 alloc=960 mallocs=30
+    ma1299_test.go:103: versions=112 phase=reopen lane=absent pair=3 mode=1 wall=143226 alloc=960 mallocs=30
+    ma1299_test.go:103: versions=112 phase=reopen lane=absent pair=3 mode=0 wall=793447 alloc=999360 mallocs=10140
+    ma1299_test.go:103: versions=112 phase=reopen lane=absent pair=4 mode=0 wall=584432 alloc=999360 mallocs=10140
+    ma1299_test.go:103: versions=112 phase=reopen lane=absent pair=4 mode=1 wall=158609 alloc=960 mallocs=30
+--- PASS: TestMA1299LookupAndRestore (0.10s)
+    --- PASS: TestMA1299LookupAndRestore/12 (0.04s)
+    --- PASS: TestMA1299LookupAndRestore/112 (0.07s)
+=== RUN   TestDF45ProducerIdentity
+    zeros3_df45_test.go:152: K: 3502 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: F: 4022 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: S: 149 declarations, digest 98a6beacf36dad0c, escapes []
+    zeros3_df45_test.go:152: N: 3518 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: R: 63 declarations, digest 2a0e74e62ceb332e, escapes []
+    zeros3_df45_test.go:152: C: 119 declarations, digest 1335fb93cf220231, escapes []
+    zeros3_df45_test.go:152: P: 532 declarations, digest 8e66bc57519eeb77, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:152: E: 149 declarations, digest 36e5ee5968fb8406, escapes []
+    zeros3_df45_test.go:152: L: 3502 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: O: 531 declarations, digest 8e66bc57519eeb77, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:152: D: 149 declarations, digest 36e5ee5968fb8406, escapes []
+--- PASS: TestDF45ProducerIdentity (4.40s)
+=== RUN   TestFB13X9RetentionReplay
+    zeros3_fb13_rebase_test.go:184: set ZEROS3_FB13_X9 to the eight archived tree revisions
+--- SKIP: TestFB13X9RetentionReplay (0.00s)
+=== RUN   TestVersions_FullLifecycleAcrossRestart
+--- PASS: TestVersions_FullLifecycleAcrossRestart (0.01s)
+=== RUN   TestRestore_ZeroCopy_OverExistingCurrent
+--- PASS: TestRestore_ZeroCopy_OverExistingCurrent (0.01s)
+=== RUN   TestPrune_SharedAndRestoredRootsStayPinned
+--- PASS: TestPrune_SharedAndRestoredRootsStayPinned (0.02s)
+PASS
+ok  	zeros3	4.572s

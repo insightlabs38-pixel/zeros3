@@ -28,6 +28,8 @@ prototype variants are evidence, not patches to stack.
 materializing the whole checkpoint-backed history. It still scans
 and validates the complete row. This is the internal restore/replica
 path, not a change to public S3 version support.
+[MA1299](../MA1299/RESULT.md) is the qualified point port. Use its
+add-on after exact MA1298, or its standalone patch instead of both.
 
 [MA1296](../MA1296/RESULT.md) bounds temporary work in the pre-durable
 prune frame resolution. Small/no-op live frames benefit, but dense

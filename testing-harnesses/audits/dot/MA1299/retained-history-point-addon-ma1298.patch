@@ -1,0 +1,98 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -27223,22 +27223,77 @@
+ 	return entries, cur, nil
+ }
+ 
+-func (s *Store) findHistoryVersion(bucket, key, version string) (*historyVersionEntry, error) {
++// findHistoryInRow validates the whole persisted row and reifies only
++// its first matching version.
++func (g *nsGen) findHistoryInRow(payload []byte, want string) (*historyVersionEntry, error) {
++	c, e := newNSHistoryCursor(payload, g.strs)
++	if e != nil {
++		return nil, e
++	}
++	uuid, canonical := nsParseUUID(want)
++	var wire nsHistoryWire
++	var selected *historyVersionEntry
++	for range c.total {
++		if e := c.next(&wire); e != nil {
++			return nil, e
++		}
++		if selected != nil {
++			continue
++		}
++		if wire.binaryID() {
++			if !canonical || !bytes.Equal(wire.id, uuid[:]) {
++				continue
++			}
++		} else if !bytes.Equal(wire.id, []byte(want)) {
++			continue
++		}
++		selected = wire.reify()
++	}
++	return selected, nil
++}
++
++func (s *Store) findHistoryVersion(bucket, key, id string) (*historyVersionEntry, error) {
+ 	s.mu.Lock()
+ 	defer s.mu.Unlock()
+-	if _, exists := s.buckets[bucket]; !exists {
++	if _, ok := s.buckets[bucket]; !ok {
+ 		return nil, errNoSuchBucket
+ 	}
+-	list, err := s.histFind(bucket, key)
+-	if err != nil {
+-		return nil, err
++	ns := &s.ns
++	if ns.damaged != nil {
++		return nil, ns.damaged
++	}
++	ck := nsKey(bucket, key)
++	scan := func(list []*historyVersionEntry) (*historyVersionEntry, error) {
++		for _, row := range list {
++			if row.versionID == id {
++				return row, nil
++			}
++		}
++		return nil, errNoSuchVersion
++	}
++	if l, ok := ns.histMut.find(ck); ok {
++		return scan(l)
+ 	}
+-	for _, e := range list {
+-		if e.versionID == version {
+-			return e, nil
++	if ns.histFrozen != nil {
++		if l, ok := ns.histFrozen.find(ck); ok {
++			return scan(l)
+ 		}
+ 	}
+-	return nil, errNoSuchVersion
++	payload, ok, e := ns.hist.get(ck)
++	if e != nil {
++		return nil, ns.fail(e)
++	}
++	if !ok {
++		return nil, errNoSuchVersion
++	}
++	row, e := ns.hist.g.findHistoryInRow(payload, id)
++	if e != nil {
++		return nil, ns.fail(e)
++	}
++	if row == nil {
++		return nil, errNoSuchVersion
++	}
++	return row, nil
+ }
+ 
+ func (s *Store) headReplicaVersion(bucket, key, version string) (*objectEntry, manifestV1, error) {
+@@ -103685,7 +103740,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "b7d3af4b86452876918338d1348dc58871258cb055752cfd7ef5a2b3b6ad8f42"
++const rgProducerSource = "428a1619fe909ac17b9f11d4258de3a3bb511ab72b855156f4faf6e1613cd132"
+ 
+ // END rgProducerSource
+ 
