@@ -1,0 +1,51 @@
+=== RUN   TestMA1690OwnedReachVerdicts
+=== RUN   TestMA1690OwnedReachVerdicts/dense
+    ma1690_test.go:78: MA1690 row lane=dense pair=0 arm=0 roots=6144 history=0 alloc=26707200 count=74023 cpu_ns=33684000 wall_ns=20249865
+    ma1690_test.go:78: MA1690 row lane=dense pair=0 arm=1 roots=6144 history=0 alloc=18060512 count=67888 cpu_ns=25983000 wall_ns=16338236
+    ma1690_test.go:78: MA1690 row lane=dense pair=1 arm=1 roots=6144 history=0 alloc=18067728 count=67885 cpu_ns=31759000 wall_ns=19169016
+    ma1690_test.go:78: MA1690 row lane=dense pair=1 arm=0 roots=6144 history=0 alloc=26707296 count=74024 cpu_ns=87054000 wall_ns=58726131
+    ma1690_test.go:78: MA1690 row lane=dense pair=2 arm=0 roots=6144 history=0 alloc=26716560 count=74032 cpu_ns=241767000 wall_ns=140536262
+    ma1690_test.go:78: MA1690 row lane=dense pair=2 arm=1 roots=6144 history=0 alloc=18068624 count=67890 cpu_ns=164026000 wall_ns=99817148
+    ma1690_test.go:78: MA1690 row lane=dense pair=3 arm=1 roots=6144 history=0 alloc=18059232 count=67881 cpu_ns=46475000 wall_ns=33373692
+    ma1690_test.go:78: MA1690 row lane=dense pair=3 arm=0 roots=6144 history=0 alloc=26716640 count=74029 cpu_ns=39201000 wall_ns=22949103
+    ma1690_test.go:78: MA1690 row lane=dense pair=4 arm=0 roots=6144 history=0 alloc=26716608 count=74032 cpu_ns=78134000 wall_ns=43750889
+    ma1690_test.go:78: MA1690 row lane=dense pair=4 arm=1 roots=6144 history=0 alloc=18060208 count=67883 cpu_ns=30893000 wall_ns=20918118
+    ma1690_test.go:78: MA1690 row lane=dense pair=5 arm=1 roots=6144 history=0 alloc=18067728 count=67885 cpu_ns=34085000 wall_ns=20500883
+    ma1690_test.go:78: MA1690 row lane=dense pair=5 arm=0 roots=6144 history=0 alloc=26715664 count=74027 cpu_ns=39173000 wall_ns=24833402
+    ma1690_test.go:78: MA1690 row lane=dense pair=6 arm=0 roots=6144 history=0 alloc=26715696 count=74027 cpu_ns=46258000 wall_ns=28679949
+    ma1690_test.go:78: MA1690 row lane=dense pair=6 arm=1 roots=6144 history=0 alloc=18059712 count=67882 cpu_ns=35181000 wall_ns=24645799
+=== RUN   TestMA1690OwnedReachVerdicts/retained
+    ma1690_test.go:78: MA1690 row lane=retained pair=0 arm=0 roots=1024 history=2048 alloc=9260736 count=37126 cpu_ns=12886000 wall_ns=8482402
+    ma1690_test.go:78: MA1690 row lane=retained pair=0 arm=1 roots=1024 history=2048 alloc=7592608 count=34058 cpu_ns=12688000 wall_ns=8144118
+    ma1690_test.go:78: MA1690 row lane=retained pair=1 arm=1 roots=1024 history=2048 alloc=7592608 count=34058 cpu_ns=14747000 wall_ns=9191401
+    ma1690_test.go:78: MA1690 row lane=retained pair=1 arm=0 roots=1024 history=2048 alloc=9260720 count=37126 cpu_ns=14367000 wall_ns=9353511
+    ma1690_test.go:78: MA1690 row lane=retained pair=2 arm=0 roots=1024 history=2048 alloc=9269344 count=37131 cpu_ns=14340000 wall_ns=8891403
+    ma1690_test.go:78: MA1690 row lane=retained pair=2 arm=1 roots=1024 history=2048 alloc=7592592 count=34058 cpu_ns=11908000 wall_ns=8153962
+    ma1690_test.go:78: MA1690 row lane=retained pair=3 arm=1 roots=1024 history=2048 alloc=7601200 count=34063 cpu_ns=15665000 wall_ns=9454332
+    ma1690_test.go:78: MA1690 row lane=retained pair=3 arm=0 roots=1024 history=2048 alloc=9261200 count=37130 cpu_ns=12545000 wall_ns=8266502
+    ma1690_test.go:78: MA1690 row lane=retained pair=4 arm=0 roots=1024 history=2048 alloc=9260736 count=37126 cpu_ns=14656000 wall_ns=9478373
+    ma1690_test.go:78: MA1690 row lane=retained pair=4 arm=1 roots=1024 history=2048 alloc=7592608 count=34058 cpu_ns=14444000 wall_ns=9430316
+    ma1690_test.go:78: MA1690 row lane=retained pair=5 arm=1 roots=1024 history=2048 alloc=7592608 count=34058 cpu_ns=13347000 wall_ns=8726079
+    ma1690_test.go:78: MA1690 row lane=retained pair=5 arm=0 roots=1024 history=2048 alloc=9261000 count=37128 cpu_ns=13334000 wall_ns=8695233
+    ma1690_test.go:78: MA1690 row lane=retained pair=6 arm=0 roots=1024 history=2048 alloc=9269232 count=37130 cpu_ns=16421000 wall_ns=10257627
+    ma1690_test.go:78: MA1690 row lane=retained pair=6 arm=1 roots=1024 history=2048 alloc=7592592 count=34058 cpu_ns=12620000 wall_ns=8409648
+=== RUN   TestMA1690OwnedReachVerdicts/compressed
+    ma1690_test.go:78: MA1690 row lane=compressed pair=0 arm=0 roots=1024 history=1024 alloc=7110040 count=29960 cpu_ns=11286000 wall_ns=6996774
+    ma1690_test.go:78: MA1690 row lane=compressed pair=0 arm=1 roots=1024 history=1024 alloc=5429744 count=25872 cpu_ns=14206000 wall_ns=8278820
+    ma1690_test.go:78: MA1690 row lane=compressed pair=1 arm=1 roots=1024 history=1024 alloc=5429648 count=25872 cpu_ns=12352000 wall_ns=7408855
+    ma1690_test.go:78: MA1690 row lane=compressed pair=1 arm=0 roots=1024 history=1024 alloc=7142936 count=29963 cpu_ns=10060000 wall_ns=6419644
+    ma1690_test.go:78: MA1690 row lane=compressed pair=2 arm=0 roots=1024 history=1024 alloc=7109912 count=29959 cpu_ns=11291000 wall_ns=6881625
+    ma1690_test.go:78: MA1690 row lane=compressed pair=2 arm=1 roots=1024 history=1024 alloc=5429384 count=25870 cpu_ns=10468000 wall_ns=6415728
+    ma1690_test.go:78: MA1690 row lane=compressed pair=3 arm=1 roots=1024 history=1024 alloc=5438024 count=25876 cpu_ns=11988000 wall_ns=7017034
+    ma1690_test.go:78: MA1690 row lane=compressed pair=3 arm=0 roots=1024 history=1024 alloc=7142936 count=29963 cpu_ns=11509000 wall_ns=7049583
+    ma1690_test.go:78: MA1690 row lane=compressed pair=4 arm=0 roots=1024 history=1024 alloc=7175352 count=29960 cpu_ns=15345000 wall_ns=8850647
+    ma1690_test.go:78: MA1690 row lane=compressed pair=4 arm=1 roots=1024 history=1024 alloc=5363832 count=25868 cpu_ns=9712000 wall_ns=6191550
+    ma1690_test.go:78: MA1690 row lane=compressed pair=5 arm=1 roots=1024 history=1024 alloc=5438128 count=25876 cpu_ns=10962000 wall_ns=6729380
+    ma1690_test.go:78: MA1690 row lane=compressed pair=5 arm=0 roots=1024 history=1024 alloc=7208296 count=29963 cpu_ns=13286000 wall_ns=7747850
+    ma1690_test.go:78: MA1690 row lane=compressed pair=6 arm=0 roots=1024 history=1024 alloc=7183832 count=29964 cpu_ns=14011000 wall_ns=8307309
+    ma1690_test.go:78: MA1690 row lane=compressed pair=6 arm=1 roots=1024 history=1024 alloc=5430096 count=25876 cpu_ns=12375000 wall_ns=7539061
+--- PASS: TestMA1690OwnedReachVerdicts (1.31s)
+    --- PASS: TestMA1690OwnedReachVerdicts/dense (0.81s)
+    --- PASS: TestMA1690OwnedReachVerdicts/retained (0.24s)
+    --- PASS: TestMA1690OwnedReachVerdicts/compressed (0.26s)
+PASS
