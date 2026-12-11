@@ -1,0 +1,73 @@
+=== RUN   TestMA1407ProofBorrow
+=== RUN   TestMA1407ProofBorrow/small-dense
+    ma1407_pack_proof_test.go:82: MA1407 lane=small-dense mode=0 pair=0 packs=9 ns=20334598 alloc=6484224
+    ma1407_pack_proof_test.go:82: MA1407 lane=small-dense mode=1 pair=0 packs=9 ns=14519707 alloc=1761320
+    ma1407_pack_proof_test.go:82: MA1407 lane=small-dense mode=2 pair=0 packs=9 ns=18436565 alloc=1831096
+    ma1407_pack_proof_test.go:82: MA1407 lane=small-dense mode=1 pair=1 packs=9 ns=14499978 alloc=1835072
+    ma1407_pack_proof_test.go:82: MA1407 lane=small-dense mode=2 pair=1 packs=9 ns=15897422 alloc=1822344
+    ma1407_pack_proof_test.go:82: MA1407 lane=small-dense mode=0 pair=1 packs=9 ns=17331258 alloc=6615832
+    ma1407_pack_proof_test.go:82: MA1407 lane=small-dense mode=2 pair=2 packs=9 ns=15854730 alloc=1765024
+    ma1407_pack_proof_test.go:82: MA1407 lane=small-dense mode=0 pair=2 packs=9 ns=18249613 alloc=6607080
+    ma1407_pack_proof_test.go:82: MA1407 lane=small-dense mode=1 pair=2 packs=9 ns=16717954 alloc=1826856
+    ma1407_pack_proof_test.go:82: MA1407 lane=small-dense mode=0 pair=3 packs=9 ns=17531880 alloc=6542080
+    ma1407_pack_proof_test.go:82: MA1407 lane=small-dense mode=1 pair=3 packs=9 ns=16246502 alloc=1835072
+    ma1407_pack_proof_test.go:82: MA1407 lane=small-dense mode=2 pair=3 packs=9 ns=16106481 alloc=1896632
+    ma1407_pack_proof_test.go:82: MA1407 lane=small-dense mode=1 pair=4 packs=9 ns=15459575 alloc=1826856
+    ma1407_pack_proof_test.go:82: MA1407 lane=small-dense mode=2 pair=4 packs=9 ns=16582047 alloc=1765024
+    ma1407_pack_proof_test.go:82: MA1407 lane=small-dense mode=0 pair=4 packs=9 ns=17496027 alloc=6558512
+    ma1407_pack_proof_test.go:82: MA1407 lane=small-dense mode=2 pair=5 packs=9 ns=19270056 alloc=1756808
+    ma1407_pack_proof_test.go:82: MA1407 lane=small-dense mode=0 pair=5 packs=9 ns=18009991 alloc=6566904
+    ma1407_pack_proof_test.go:82: MA1407 lane=small-dense mode=1 pair=5 packs=9 ns=15780064 alloc=1826856
+    ma1407_pack_proof_test.go:82: MA1407 lane=small-dense mode=0 pair=6 packs=9 ns=16310659 alloc=6549760
+    ma1407_pack_proof_test.go:82: MA1407 lane=small-dense mode=1 pair=6 packs=9 ns=15809037 alloc=1769536
+    ma1407_pack_proof_test.go:82: MA1407 lane=small-dense mode=2 pair=6 packs=9 ns=15254971 alloc=1822880
+=== RUN   TestMA1407ProofBorrow/large-coded
+    ma1407_pack_proof_test.go:82: MA1407 lane=large-coded mode=0 pair=0 packs=3 ns=272668906 alloc=4993688
+    ma1407_pack_proof_test.go:82: MA1407 lane=large-coded mode=1 pair=0 packs=3 ns=161862650 alloc=3821672
+    ma1407_pack_proof_test.go:82: MA1407 lane=large-coded mode=2 pair=0 packs=3 ns=86401700 alloc=3666536
+    ma1407_pack_proof_test.go:82: MA1407 lane=large-coded mode=1 pair=1 packs=3 ns=65640434 alloc=3961496
+    ma1407_pack_proof_test.go:82: MA1407 lane=large-coded mode=2 pair=1 packs=3 ns=64342192 alloc=3739752
+    ma1407_pack_proof_test.go:82: MA1407 lane=large-coded mode=0 pair=1 packs=3 ns=70325094 alloc=4919936
+    ma1407_pack_proof_test.go:82: MA1407 lane=large-coded mode=2 pair=2 packs=3 ns=64340868 alloc=3739752
+    ma1407_pack_proof_test.go:82: MA1407 lane=large-coded mode=0 pair=2 packs=3 ns=65043538 alloc=4788328
+    ma1407_pack_proof_test.go:82: MA1407 lane=large-coded mode=1 pair=2 packs=3 ns=71139973 alloc=3813456
+    ma1407_pack_proof_test.go:82: MA1407 lane=large-coded mode=0 pair=3 packs=3 ns=68641439 alloc=4854400
+    ma1407_pack_proof_test.go:82: MA1407 lane=large-coded mode=1 pair=3 packs=3 ns=67229550 alloc=3879528
+    ma1407_pack_proof_test.go:82: MA1407 lane=large-coded mode=2 pair=3 packs=3 ns=68042816 alloc=3608680
+    ma1407_pack_proof_test.go:82: MA1407 lane=large-coded mode=1 pair=4 packs=3 ns=64331164 alloc=3821672
+    ma1407_pack_proof_test.go:82: MA1407 lane=large-coded mode=2 pair=4 packs=3 ns=66083973 alloc=3608680
+    ma1407_pack_proof_test.go:82: MA1407 lane=large-coded mode=0 pair=4 packs=3 ns=64917383 alloc=4845648
+    ma1407_pack_proof_test.go:82: MA1407 lane=large-coded mode=2 pair=5 packs=3 ns=66195285 alloc=3674216
+    ma1407_pack_proof_test.go:82: MA1407 lane=large-coded mode=0 pair=5 packs=3 ns=62605156 alloc=4788328
+    ma1407_pack_proof_test.go:82: MA1407 lane=large-coded mode=1 pair=5 packs=3 ns=66192787 alloc=3813456
+    ma1407_pack_proof_test.go:82: MA1407 lane=large-coded mode=0 pair=6 packs=3 ns=70668606 alloc=4788328
+    ma1407_pack_proof_test.go:82: MA1407 lane=large-coded mode=1 pair=6 packs=3 ns=72161203 alloc=3756136
+    ma1407_pack_proof_test.go:82: MA1407 lane=large-coded mode=2 pair=6 packs=3 ns=66506500 alloc=3731536
+=== RUN   TestMA1407ProofBorrow/large-raw
+    ma1407_pack_proof_test.go:82: MA1407 lane=large-raw mode=0 pair=0 packs=3 ns=42654931 alloc=4007664
+    ma1407_pack_proof_test.go:82: MA1407 lane=large-raw mode=1 pair=0 packs=3 ns=35762411 alloc=3613920
+    ma1407_pack_proof_test.go:82: MA1407 lane=large-raw mode=2 pair=0 packs=3 ns=35327700 alloc=3220968
+    ma1407_pack_proof_test.go:82: MA1407 lane=large-raw mode=1 pair=1 packs=3 ns=31307393 alloc=3613920
+    ma1407_pack_proof_test.go:82: MA1407 lane=large-raw mode=2 pair=1 packs=3 ns=219227304 alloc=3229184
+    ma1407_pack_proof_test.go:82: MA1407 lane=large-raw mode=0 pair=1 packs=3 ns=504199924 alloc=4015616
+    ma1407_pack_proof_test.go:82: MA1407 lane=large-raw mode=2 pair=2 packs=3 ns=97917099 alloc=3220704
+    ma1407_pack_proof_test.go:82: MA1407 lane=large-raw mode=0 pair=2 packs=3 ns=45833027 alloc=4015616
+    ma1407_pack_proof_test.go:82: MA1407 lane=large-raw mode=1 pair=2 packs=3 ns=37638977 alloc=3622400
+    ma1407_pack_proof_test.go:82: MA1407 lane=large-raw mode=0 pair=3 packs=3 ns=41730281 alloc=4007400
+    ma1407_pack_proof_test.go:82: MA1407 lane=large-raw mode=1 pair=3 packs=3 ns=33672259 alloc=3622400
+    ma1407_pack_proof_test.go:82: MA1407 lane=large-raw mode=2 pair=3 packs=3 ns=33665459 alloc=3220704
+    ma1407_pack_proof_test.go:82: MA1407 lane=large-raw mode=1 pair=4 packs=3 ns=35276188 alloc=3614184
+    ma1407_pack_proof_test.go:82: MA1407 lane=large-raw mode=2 pair=4 packs=3 ns=37020844 alloc=3220704
+    ma1407_pack_proof_test.go:82: MA1407 lane=large-raw mode=0 pair=4 packs=3 ns=39283026 alloc=4015616
+    ma1407_pack_proof_test.go:82: MA1407 lane=large-raw mode=2 pair=5 packs=3 ns=45808591 alloc=3220968
+    ma1407_pack_proof_test.go:82: MA1407 lane=large-raw mode=0 pair=5 packs=3 ns=45298532 alloc=4015616
+    ma1407_pack_proof_test.go:82: MA1407 lane=large-raw mode=1 pair=5 packs=3 ns=35438903 alloc=3613920
+    ma1407_pack_proof_test.go:82: MA1407 lane=large-raw mode=0 pair=6 packs=3 ns=39118442 alloc=4007400
+    ma1407_pack_proof_test.go:82: MA1407 lane=large-raw mode=1 pair=6 packs=3 ns=40713007 alloc=3622400
+    ma1407_pack_proof_test.go:82: MA1407 lane=large-raw mode=2 pair=6 packs=3 ns=40176042 alloc=3220704
+--- PASS: TestMA1407ProofBorrow (5.06s)
+    --- PASS: TestMA1407ProofBorrow/small-dense (0.66s)
+    --- PASS: TestMA1407ProofBorrow/large-coded (2.37s)
+    --- PASS: TestMA1407ProofBorrow/large-raw (2.03s)
+PASS
+ok  	zeros3	5.065s
