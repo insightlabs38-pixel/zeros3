@@ -1,0 +1,58 @@
+=== RUN   TestMA1628SegmentBatchAccounting
+=== RUN   TestMA1628SegmentBatchAccounting/clients=1/shared=false/0
+    ma1628_test.go:71: MA1628 row clients=1 shared=false round=0 writes=24 batches=24 members=24 records=292 bytes=15749440 alloc=29831952 count=4316 cpu_ns=684380000 wall_ns=641844548
+=== RUN   TestMA1628SegmentBatchAccounting/clients=1/shared=false/1
+    ma1628_test.go:71: MA1628 row clients=1 shared=false round=1 writes=24 batches=24 members=24 records=292 bytes=15749440 alloc=27845872 count=4271 cpu_ns=73103000 wall_ns=68425322
+=== RUN   TestMA1628SegmentBatchAccounting/clients=1/shared=false/2
+    ma1628_test.go:71: MA1628 row clients=1 shared=false round=2 writes=24 batches=24 members=24 records=292 bytes=15749440 alloc=29304472 count=4270 cpu_ns=75046000 wall_ns=71137584
+=== RUN   TestMA1628SegmentBatchAccounting/clients=1/shared=false/3
+    ma1628_test.go:71: MA1628 row clients=1 shared=false round=3 writes=24 batches=24 members=24 records=292 bytes=15749440 alloc=27844480 count=4261 cpu_ns=59075000 wall_ns=57102992
+=== RUN   TestMA1628SegmentBatchAccounting/clients=1/shared=true/0
+    ma1628_test.go:71: MA1628 row clients=1 shared=true round=0 writes=24 batches=24 members=24 records=77 bytes=1983008 alloc=6517104 count=3213 cpu_ns=58242000 wall_ns=57086732
+=== RUN   TestMA1628SegmentBatchAccounting/clients=1/shared=true/1
+    ma1628_test.go:71: MA1628 row clients=1 shared=true round=1 writes=24 batches=24 members=24 records=77 bytes=1983008 alloc=5992312 count=3210 cpu_ns=53530000 wall_ns=52204100
+=== RUN   TestMA1628SegmentBatchAccounting/clients=1/shared=true/2
+    ma1628_test.go:71: MA1628 row clients=1 shared=true round=2 writes=24 batches=24 members=24 records=77 bytes=1983008 alloc=5992312 count=3210 cpu_ns=52384000 wall_ns=51667921
+=== RUN   TestMA1628SegmentBatchAccounting/clients=1/shared=true/3
+    ma1628_test.go:71: MA1628 row clients=1 shared=true round=3 writes=24 batches=24 members=24 records=77 bytes=1983008 alloc=5992312 count=3210 cpu_ns=55077000 wall_ns=54044973
+=== RUN   TestMA1628SegmentBatchAccounting/clients=8/shared=false/0
+    ma1628_test.go:71: MA1628 row clients=8 shared=false round=0 writes=24 batches=15 members=15 records=283 bytes=15748279 alloc=34003424 count=3971 cpu_ns=67251000 wall_ns=36545512
+=== RUN   TestMA1628SegmentBatchAccounting/clients=8/shared=false/1
+    ma1628_test.go:71: MA1628 row clients=8 shared=false round=1 writes=24 batches=18 members=18 records=286 bytes=15748666 alloc=34379312 count=4070 cpu_ns=63078000 wall_ns=33253190
+=== RUN   TestMA1628SegmentBatchAccounting/clients=8/shared=false/2
+    ma1628_test.go:71: MA1628 row clients=8 shared=false round=2 writes=24 batches=19 members=19 records=287 bytes=15748795 alloc=35980360 count=4110 cpu_ns=64856000 wall_ns=34182481
+=== RUN   TestMA1628SegmentBatchAccounting/clients=8/shared=false/3
+    ma1628_test.go:71: MA1628 row clients=8 shared=false round=3 writes=24 batches=20 members=20 records=288 bytes=15748924 alloc=32421024 count=4123 cpu_ns=59169000 wall_ns=30700604
+=== RUN   TestMA1628SegmentBatchAccounting/clients=8/shared=true/0
+    ma1628_test.go:71: MA1628 row clients=8 shared=true round=0 writes=24 batches=22 members=22 records=75 bytes=1982750 alloc=10390392 count=3218 cpu_ns=58172000 wall_ns=30673483
+=== RUN   TestMA1628SegmentBatchAccounting/clients=8/shared=true/1
+    ma1628_test.go:71: MA1628 row clients=8 shared=true round=1 writes=24 batches=22 members=22 records=75 bytes=1982750 alloc=7527912 count=3229 cpu_ns=53723000 wall_ns=28776820
+=== RUN   TestMA1628SegmentBatchAccounting/clients=8/shared=true/2
+    ma1628_test.go:71: MA1628 row clients=8 shared=true round=2 writes=24 batches=22 members=22 records=75 bytes=1982750 alloc=11486616 count=3264 cpu_ns=54367000 wall_ns=28366271
+=== RUN   TestMA1628SegmentBatchAccounting/clients=8/shared=true/3
+    ma1628_test.go:71: MA1628 row clients=8 shared=true round=3 writes=24 batches=22 members=22 records=75 bytes=1982750 alloc=9536560 count=3208 cpu_ns=55370000 wall_ns=29451237
+--- PASS: TestMA1628SegmentBatchAccounting (2.48s)
+    --- PASS: TestMA1628SegmentBatchAccounting/clients=1/shared=false/0 (0.76s)
+    --- PASS: TestMA1628SegmentBatchAccounting/clients=1/shared=false/1 (0.16s)
+    --- PASS: TestMA1628SegmentBatchAccounting/clients=1/shared=false/2 (0.15s)
+    --- PASS: TestMA1628SegmentBatchAccounting/clients=1/shared=false/3 (0.13s)
+    --- PASS: TestMA1628SegmentBatchAccounting/clients=1/shared=true/0 (0.12s)
+    --- PASS: TestMA1628SegmentBatchAccounting/clients=1/shared=true/1 (0.12s)
+    --- PASS: TestMA1628SegmentBatchAccounting/clients=1/shared=true/2 (0.12s)
+    --- PASS: TestMA1628SegmentBatchAccounting/clients=1/shared=true/3 (0.11s)
+    --- PASS: TestMA1628SegmentBatchAccounting/clients=8/shared=false/0 (0.11s)
+    --- PASS: TestMA1628SegmentBatchAccounting/clients=8/shared=false/1 (0.12s)
+    --- PASS: TestMA1628SegmentBatchAccounting/clients=8/shared=false/2 (0.10s)
+    --- PASS: TestMA1628SegmentBatchAccounting/clients=8/shared=false/3 (0.10s)
+    --- PASS: TestMA1628SegmentBatchAccounting/clients=8/shared=true/0 (0.09s)
+    --- PASS: TestMA1628SegmentBatchAccounting/clients=8/shared=true/1 (0.09s)
+    --- PASS: TestMA1628SegmentBatchAccounting/clients=8/shared=true/2 (0.10s)
+    --- PASS: TestMA1628SegmentBatchAccounting/clients=8/shared=true/3 (0.09s)
+=== RUN   TestDF56OneBarrier
+=== RUN   TestDF56OneBarrier/txn=false
+=== RUN   TestDF56OneBarrier/txn=true
+--- PASS: TestDF56OneBarrier (0.00s)
+    --- PASS: TestDF56OneBarrier/txn=false (0.00s)
+    --- PASS: TestDF56OneBarrier/txn=true (0.00s)
+PASS
+ok  	zeros3	2.494s
