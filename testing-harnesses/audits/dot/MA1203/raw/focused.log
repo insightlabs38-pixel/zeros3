@@ -1,0 +1,100 @@
+=== RUN   TestMA1203SignedCacheFrame
+=== RUN   TestMA1203SignedCacheFrame/33554432/0/false
+    ma1203_test.go:127: limit=33554432 pair=0 stack=false cold=true cpu=54194000 wall=28153977 alloc=50099448 mallocs=6905 stack_inuse_before=425984 stack_inuse_after=524288 wire=7526651 gets=3 writes=460
+    ma1203_test.go:127: limit=33554432 pair=0 stack=false cold=false cpu=4303000 wall=2366348 alloc=2426840 mallocs=5713 stack_inuse_before=458752 stack_inuse_after=524288 wire=0 gets=0 writes=0
+=== RUN   TestMA1203SignedCacheFrame/33554432/0/true
+    ma1203_test.go:127: limit=33554432 pair=0 stack=true cold=true cpu=40140000 wall=21946057 alloc=37500552 mallocs=6431 stack_inuse_before=524288 stack_inuse_after=589824 wire=7526651 gets=3 writes=460
+    ma1203_test.go:127: limit=33554432 pair=0 stack=true cold=false cpu=4216000 wall=2473549 alloc=2151360 mallocs=5709 stack_inuse_before=524288 stack_inuse_after=557056 wire=0 gets=0 writes=0
+=== RUN   TestMA1203SignedCacheFrame/33554432/1/true
+    ma1203_test.go:127: limit=33554432 pair=1 stack=true cold=true cpu=46758000 wall=24431020 alloc=41692520 mallocs=6438 stack_inuse_before=557056 stack_inuse_after=589824 wire=7526651 gets=3 writes=460
+    ma1203_test.go:127: limit=33554432 pair=1 stack=true cold=false cpu=6021000 wall=3158649 alloc=2426368 mallocs=5713 stack_inuse_before=589824 stack_inuse_after=622592 wire=0 gets=0 writes=0
+=== RUN   TestMA1203SignedCacheFrame/33554432/1/false
+    ma1203_test.go:127: limit=33554432 pair=1 stack=false cold=true cpu=52938000 wall=28546663 alloc=54386624 mallocs=6913 stack_inuse_before=557056 stack_inuse_after=655360 wire=7526651 gets=3 writes=460
+    ma1203_test.go:127: limit=33554432 pair=1 stack=false cold=false cpu=4528000 wall=2454236 alloc=2150768 mallocs=5697 stack_inuse_before=589824 stack_inuse_after=622592 wire=0 gets=0 writes=0
+=== RUN   TestMA1203SignedCacheFrame/33554432/2/false
+    ma1203_test.go:127: limit=33554432 pair=2 stack=false cold=true cpu=41364000 wall=22088663 alloc=45923056 mallocs=6872 stack_inuse_before=622592 stack_inuse_after=622592 wire=7526651 gets=3 writes=460
+    ma1203_test.go:127: limit=33554432 pair=2 stack=false cold=false cpu=4580000 wall=2588197 alloc=2119144 mallocs=5703 stack_inuse_before=622592 stack_inuse_after=655360 wire=0 gets=0 writes=0
+=== RUN   TestMA1203SignedCacheFrame/33554432/2/true
+    ma1203_test.go:127: limit=33554432 pair=2 stack=true cold=true cpu=46271000 wall=24808219 alloc=45893456 mallocs=6446 stack_inuse_before=622592 stack_inuse_after=622592 wire=7526651 gets=3 writes=460
+    ma1203_test.go:127: limit=33554432 pair=2 stack=true cold=false cpu=4549000 wall=2562354 alloc=2426784 mallocs=5712 stack_inuse_before=622592 stack_inuse_after=688128 wire=0 gets=0 writes=0
+=== RUN   TestMA1203SignedCacheFrame/33554432/3/true
+    ma1203_test.go:127: limit=33554432 pair=3 stack=true cold=true cpu=76350000 wall=40337635 alloc=41658360 mallocs=6424 stack_inuse_before=589824 stack_inuse_after=720896 wire=7526651 gets=3 writes=460
+    ma1203_test.go:127: limit=33554432 pair=3 stack=true cold=false cpu=4615000 wall=2399710 alloc=2162528 mallocs=5739 stack_inuse_before=622592 stack_inuse_after=655360 wire=0 gets=0 writes=0
+=== RUN   TestMA1203SignedCacheFrame/33554432/3/false
+    ma1203_test.go:127: limit=33554432 pair=3 stack=false cold=true cpu=54417000 wall=28442150 alloc=50195496 mallocs=6913 stack_inuse_before=655360 stack_inuse_after=688128 wire=7526651 gets=3 writes=460
+    ma1203_test.go:127: limit=33554432 pair=3 stack=false cold=false cpu=5183000 wall=2834807 alloc=2152440 mallocs=5710 stack_inuse_before=655360 stack_inuse_after=688128 wire=0 gets=0 writes=0
+=== RUN   TestMA1203SignedCacheFrame/33554432/4/false
+    ma1203_test.go:127: limit=33554432 pair=4 stack=false cold=true cpu=57711000 wall=33142019 alloc=45907624 mallocs=6874 stack_inuse_before=622592 stack_inuse_after=753664 wire=7526651 gets=3 writes=460
+    ma1203_test.go:127: limit=33554432 pair=4 stack=false cold=false cpu=4164000 wall=2413961 alloc=2118688 mallocs=5698 stack_inuse_before=622592 stack_inuse_after=688128 wire=0 gets=0 writes=0
+=== RUN   TestMA1203SignedCacheFrame/33554432/4/true
+    ma1203_test.go:127: limit=33554432 pair=4 stack=true cold=true cpu=39994000 wall=21782827 alloc=41651408 mallocs=6420 stack_inuse_before=655360 stack_inuse_after=753664 wire=7526651 gets=3 writes=460
+    ma1203_test.go:127: limit=33554432 pair=4 stack=true cold=false cpu=4484000 wall=2668319 alloc=2152288 mallocs=5698 stack_inuse_before=655360 stack_inuse_after=688128 wire=0 gets=0 writes=0
+=== RUN   TestMA1203SignedCacheFrame/33554432/5/true
+    ma1203_test.go:127: limit=33554432 pair=5 stack=true cold=true cpu=53444000 wall=29201072 alloc=37497800 mallocs=6421 stack_inuse_before=688128 stack_inuse_after=753664 wire=7526651 gets=3 writes=460
+    ma1203_test.go:127: limit=33554432 pair=5 stack=true cold=false cpu=5287000 wall=2844585 alloc=2151760 mallocs=5709 stack_inuse_before=688128 stack_inuse_after=720896 wire=0 gets=0 writes=0
+=== RUN   TestMA1203SignedCacheFrame/33554432/5/false
+    ma1203_test.go:127: limit=33554432 pair=5 stack=false cold=true cpu=58477000 wall=32681058 alloc=54345608 mallocs=6886 stack_inuse_before=688128 stack_inuse_after=753664 wire=7526651 gets=3 writes=460
+    ma1203_test.go:127: limit=33554432 pair=5 stack=false cold=false cpu=3523000 wall=1836788 alloc=2151568 mallocs=5702 stack_inuse_before=688128 stack_inuse_after=720896 wire=0 gets=0 writes=0
+=== RUN   TestMA1203SignedCacheFrame/0/0/false
+    ma1203_test.go:127: limit=0 pair=0 stack=false cold=true cpu=34748000 wall=19090232 alloc=45560328 mallocs=4049 stack_inuse_before=655360 stack_inuse_after=720896 wire=7526651 gets=3 writes=0
+    ma1203_test.go:127: limit=0 pair=0 stack=false cold=false cpu=7695000 wall=4048514 alloc=2669792 mallocs=11250 stack_inuse_before=655360 stack_inuse_after=720896 wire=655360 gets=27 writes=0
+=== RUN   TestMA1203SignedCacheFrame/0/0/true
+    ma1203_test.go:127: limit=0 pair=0 stack=true cold=true cpu=41030000 wall=23874217 alloc=41296792 mallocs=4045 stack_inuse_before=655360 stack_inuse_after=753664 wire=7526651 gets=3 writes=0
+    ma1203_test.go:127: limit=0 pair=0 stack=true cold=false cpu=9192000 wall=4899789 alloc=2674784 mallocs=11275 stack_inuse_before=655360 stack_inuse_after=753664 wire=655360 gets=27 writes=0
+=== RUN   TestMA1203SignedCacheFrame/0/1/true
+    ma1203_test.go:127: limit=0 pair=1 stack=true cold=true cpu=34465000 wall=18574397 alloc=41374264 mallocs=4062 stack_inuse_before=655360 stack_inuse_after=720896 wire=7526651 gets=3 writes=0
+    ma1203_test.go:127: limit=0 pair=1 stack=true cold=false cpu=8722000 wall=4712727 alloc=2667984 mallocs=11264 stack_inuse_before=655360 stack_inuse_after=753664 wire=655360 gets=27 writes=0
+=== RUN   TestMA1203SignedCacheFrame/0/1/false
+    ma1203_test.go:127: limit=0 pair=1 stack=false cold=true cpu=91785000 wall=48857463 alloc=41366904 mallocs=4040 stack_inuse_before=655360 stack_inuse_after=688128 wire=7526651 gets=3 writes=0
+    ma1203_test.go:127: limit=0 pair=1 stack=false cold=false cpu=10036000 wall=5337772 alloc=3270536 mallocs=11282 stack_inuse_before=655360 stack_inuse_after=753664 wire=655360 gets=27 writes=0
+=== RUN   TestMA1203SignedCacheFrame/0/2/false
+    ma1203_test.go:127: limit=0 pair=2 stack=false cold=true cpu=39483000 wall=20486780 alloc=41379576 mallocs=4061 stack_inuse_before=655360 stack_inuse_after=720896 wire=7526651 gets=3 writes=0
+    ma1203_test.go:127: limit=0 pair=2 stack=false cold=false cpu=9549000 wall=5092231 alloc=3540608 mallocs=11292 stack_inuse_before=688128 stack_inuse_after=786432 wire=655360 gets=27 writes=0
+=== RUN   TestMA1203SignedCacheFrame/0/2/true
+    ma1203_test.go:127: limit=0 pair=2 stack=true cold=true cpu=47822000 wall=22490497 alloc=45522992 mallocs=4055 stack_inuse_before=622592 stack_inuse_after=655360 wire=7526651 gets=3 writes=0
+    ma1203_test.go:127: limit=0 pair=2 stack=true cold=false cpu=9161000 wall=4787100 alloc=3548160 mallocs=11286 stack_inuse_before=622592 stack_inuse_after=720896 wire=655360 gets=27 writes=0
+=== RUN   TestMA1203SignedCacheFrame/0/3/true
+    ma1203_test.go:127: limit=0 pair=3 stack=true cold=true cpu=39990000 wall=23514344 alloc=41296048 mallocs=4042 stack_inuse_before=622592 stack_inuse_after=688128 wire=7526651 gets=3 writes=0
+    ma1203_test.go:127: limit=0 pair=3 stack=true cold=false cpu=7701000 wall=4453195 alloc=2953192 mallocs=11289 stack_inuse_before=622592 stack_inuse_after=720896 wire=655360 gets=27 writes=0
+=== RUN   TestMA1203SignedCacheFrame/0/3/false
+    ma1203_test.go:127: limit=0 pair=3 stack=false cold=true cpu=38712000 wall=20315551 alloc=41376696 mallocs=4063 stack_inuse_before=589824 stack_inuse_after=655360 wire=7526651 gets=3 writes=0
+    ma1203_test.go:127: limit=0 pair=3 stack=false cold=false cpu=7974000 wall=4504003 alloc=2672304 mallocs=11311 stack_inuse_before=589824 stack_inuse_after=688128 wire=655360 gets=27 writes=0
+=== RUN   TestMA1203SignedCacheFrame/0/4/false
+    ma1203_test.go:127: limit=0 pair=4 stack=false cold=true cpu=35081000 wall=20252618 alloc=41308648 mallocs=4053 stack_inuse_before=622592 stack_inuse_after=688128 wire=7526651 gets=3 writes=0
+    ma1203_test.go:127: limit=0 pair=4 stack=false cold=false cpu=7796000 wall=4322909 alloc=2984984 mallocs=11224 stack_inuse_before=622592 stack_inuse_after=720896 wire=655360 gets=27 writes=0
+=== RUN   TestMA1203SignedCacheFrame/0/4/true
+    ma1203_test.go:127: limit=0 pair=4 stack=true cold=true cpu=32918000 wall=17221248 alloc=45603352 mallocs=4070 stack_inuse_before=622592 stack_inuse_after=688128 wire=7526651 gets=3 writes=0
+    ma1203_test.go:127: limit=0 pair=4 stack=true cold=false cpu=6949000 wall=3885759 alloc=2992272 mallocs=11236 stack_inuse_before=622592 stack_inuse_after=720896 wire=655360 gets=27 writes=0
+=== RUN   TestMA1203SignedCacheFrame/0/5/true
+    ma1203_test.go:127: limit=0 pair=5 stack=true cold=true cpu=33717000 wall=18638720 alloc=41331952 mallocs=4052 stack_inuse_before=622592 stack_inuse_after=688128 wire=7526651 gets=3 writes=0
+    ma1203_test.go:127: limit=0 pair=5 stack=true cold=false cpu=7551000 wall=4153483 alloc=2670136 mallocs=11280 stack_inuse_before=622592 stack_inuse_after=720896 wire=655360 gets=27 writes=0
+=== RUN   TestMA1203SignedCacheFrame/0/5/false
+    ma1203_test.go:127: limit=0 pair=5 stack=false cold=true cpu=134385000 wall=69560045 alloc=41321296 mallocs=4046 stack_inuse_before=622592 stack_inuse_after=655360 wire=7526651 gets=3 writes=0
+    ma1203_test.go:127: limit=0 pair=5 stack=false cold=false cpu=30629000 wall=16707263 alloc=3537776 mallocs=11250 stack_inuse_before=622592 stack_inuse_after=720896 wire=655360 gets=27 writes=0
+--- PASS: TestMA1203SignedCacheFrame (6.11s)
+    --- PASS: TestMA1203SignedCacheFrame/33554432/0/false (0.25s)
+    --- PASS: TestMA1203SignedCacheFrame/33554432/0/true (0.21s)
+    --- PASS: TestMA1203SignedCacheFrame/33554432/1/true (0.23s)
+    --- PASS: TestMA1203SignedCacheFrame/33554432/1/false (0.23s)
+    --- PASS: TestMA1203SignedCacheFrame/33554432/2/false (0.21s)
+    --- PASS: TestMA1203SignedCacheFrame/33554432/2/true (0.20s)
+    --- PASS: TestMA1203SignedCacheFrame/33554432/3/true (0.62s)
+    --- PASS: TestMA1203SignedCacheFrame/33554432/3/false (0.21s)
+    --- PASS: TestMA1203SignedCacheFrame/33554432/4/false (0.22s)
+    --- PASS: TestMA1203SignedCacheFrame/33554432/4/true (0.20s)
+    --- PASS: TestMA1203SignedCacheFrame/33554432/5/true (0.22s)
+    --- PASS: TestMA1203SignedCacheFrame/33554432/5/false (0.23s)
+    --- PASS: TestMA1203SignedCacheFrame/0/0/false (0.22s)
+    --- PASS: TestMA1203SignedCacheFrame/0/0/true (0.21s)
+    --- PASS: TestMA1203SignedCacheFrame/0/1/true (0.21s)
+    --- PASS: TestMA1203SignedCacheFrame/0/1/false (0.72s)
+    --- PASS: TestMA1203SignedCacheFrame/0/2/false (0.21s)
+    --- PASS: TestMA1203SignedCacheFrame/0/2/true (0.21s)
+    --- PASS: TestMA1203SignedCacheFrame/0/3/true (0.21s)
+    --- PASS: TestMA1203SignedCacheFrame/0/3/false (0.21s)
+    --- PASS: TestMA1203SignedCacheFrame/0/4/false (0.20s)
+    --- PASS: TestMA1203SignedCacheFrame/0/4/true (0.20s)
+    --- PASS: TestMA1203SignedCacheFrame/0/5/true (0.20s)
+    --- PASS: TestMA1203SignedCacheFrame/0/5/false (0.29s)
+PASS
+ok  	zeros3	6.125s
