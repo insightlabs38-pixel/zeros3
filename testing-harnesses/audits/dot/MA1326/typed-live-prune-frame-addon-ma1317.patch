@@ -1,0 +1,99 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -26082,9 +26082,8 @@
+ 	return nil
+ }
+ 
+-// parsePruneHistoryPayload validates a prune frame's structure. Live code
+-// calls it before appending so a frame replay would reject is never
+-// journaled; replay calls it so a malformed frame is journal corruption.
++// parsePruneHistoryPayload validates a prune frame's wire form during
++// replay or when generated values require JSON normalization.
+ func parsePruneHistoryPayload(payload []byte) (journalPruneHistoryPayload, error) {
+ 	var p journalPruneHistoryPayload
+ 	dec := json.NewDecoder(bytes.NewReader(payload))
+@@ -26092,19 +26091,36 @@
+ 	if err := dec.Decode(&p); err != nil {
+ 		return p, fmt.Errorf("prune-history: %w", err)
+ 	}
+-	if dec.More() || len(p.Entries) == 0 {
++	if dec.More() {
+ 		return p, errors.New("prune-history: trailing data or no entries")
+ 	}
++	return p, validatePruneHistoryEntries(p)
++}
++
++func validatePruneHistoryEntries(p journalPruneHistoryPayload) error {
++	if len(p.Entries) == 0 {
++		return errors.New("prune-history: trailing data or no entries")
++	}
+ 	for _, e := range p.Entries {
+ 		if e.Bucket == "" || e.Key == "" || !utf8.ValidString(e.Bucket) || !utf8.ValidString(e.Key) || len(e.VersionIDs) == 0 {
+-			return p, errors.New("prune-history: malformed entry")
++			return errors.New("prune-history: malformed entry")
+ 		}
+ 		for _, id := range e.VersionIDs {
+ 			if _, ok := nsParseUUID(id); !ok {
+-				return p, fmt.Errorf("prune-history: malformed version ID %q", id)
++				return fmt.Errorf("prune-history: malformed version ID %q", id)
+ 			}
+ 		}
+ 	}
++	return nil
++}
++
++// resolveGeneratedPruneFrame reuses in-process values if they have the
++// same valid form as replay. An invalid generated value goes through the
++// normal parser: JSON may normalize legacy non-UTF-8 names or IDs.
++func resolveGeneratedPruneFrame(p journalPruneHistoryPayload, payload []byte) (journalPruneHistoryPayload, error) {
++	if e := validatePruneHistoryEntries(p); e != nil {
++		return parsePruneHistoryPayload(payload)
++	}
+ 	return p, nil
+ }
+ 
+@@ -27612,7 +27628,7 @@
+ // visitPruneFramesBorrowed hands the synchronous apply consumer a
+ // slice valid until use returns. The standard encoder appends one
+ // newline, which is not part of the existing journal payload.
+-func visitPruneFramesBorrowed(vs []historyPruneVersion, target int, use func([]byte) error) error {
++func visitPruneFramesBorrowed(vs []historyPruneVersion, target int, use func(journalPruneHistoryPayload, []byte) error) error {
+ 	var buffer bytes.Buffer
+ 	encoder := json.NewEncoder(&buffer)
+ 	return walkPruneFrameEntries(vs, target, func(frame journalPruneHistoryPayload) error {
+@@ -27624,7 +27640,7 @@
+ 		if len(encoded) == 0 || encoded[len(encoded)-1] != '\n' {
+ 			return errors.New("prune-history: encoder did not terminate the frame")
+ 		}
+-		return use(encoded[: len(encoded)-1 : len(encoded)-1])
++		return use(frame, encoded[:len(encoded)-1:len(encoded)-1])
+ 	})
+ }
+ 
+@@ -27653,7 +27669,7 @@
+ 	// needs no user-defined marshaler. Keep only the current wire frame
+ 	// live as the journal commits each of them in the original order.
+ 	started := false
+-	err := visitPruneFramesBorrowed(res.Versions, frameTarget, func(payload []byte) error {
++	err := visitPruneFramesBorrowed(res.Versions, frameTarget, func(frame journalPruneHistoryPayload, payload []byte) error {
+ 		if !started {
+ 			fireTestHook(hookPruneBeforeFormat)
+ 			if err := s.ensureStoreFormat(storeFormatVersionHistoryPrune); err != nil {
+@@ -27662,7 +27678,7 @@
+ 			fireTestHook(hookPruneAfterFormat)
+ 			started = true
+ 		}
+-		p, err := parsePruneHistoryPayload(payload)
++		p, err := resolveGeneratedPruneFrame(frame, payload)
+ 		if err != nil {
+ 			return err
+ 		}
+@@ -103789,7 +103805,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "c4407a224c5042d8fc3ffa2adcbbf8cb15209d60d2482bfb90d1f4ce7a6eede2"
++const rgProducerSource = "3e45e0527b3e90b13c91bf5690a68024a640e47e993c5f9c4f4c0c567c90c5c6"
+ 
+ // END rgProducerSource
+ 

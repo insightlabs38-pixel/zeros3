@@ -1,0 +1,651 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -21784,55 +21784,203 @@
+ 	return b, nil
+ }
+ 
+-func (g *nsGen) decodeHistory(payload []byte) ([]*historyVersionEntry, error) {
+-	r := nsReader{b: payload, strs: g.strs}
+-	n := r.uv()
+-	if r.err != nil || n == 0 || n > uint64(len(payload)) {
+-		return nil, errNSCorrupt
++// A wire text is either a reference to a pinned dictionary or borrowed
++// inline content. It is only reified when a consumer needs the string.
++type nsHistoryText struct {
++	dict string
++	raw  []byte
++}
++
++func (s nsHistoryText) string() string {
++	if s.raw != nil {
++		return string(s.raw)
+ 	}
+-	out := make([]*historyVersionEntry, 0, n)
+-	var seq uint64
+-	for range n {
+-		fl := r.take(1)
+-		if r.err != nil {
+-			return nil, r.err
++	return s.dict
++}
++func nsHistoryTextAt(r *nsReader) nsHistoryText {
++	i := r.uv()
++	if i == 0 {
++		return nsHistoryText{raw: r.lenBytes()}
++	}
++	if i > uint64(len(r.strs)) {
++		r.fail()
++		return nsHistoryText{}
++	}
++	return nsHistoryText{dict: r.strs[i-1]}
++}
++
++type nsHistoryWire struct {
++	flags                  byte
++	seq                    uint64
++	archived               time.Time
++	reason, ctype          nsHistoryText
++	digest, uuid, etag, id []byte
++	size                   int64
++}
++type nsHistoryCursor struct {
++	r     nsReader
++	total int
++	left  int
++	seq   uint64
++}
++
++func newNSHistoryCursor(payload []byte, strs []string) (nsHistoryCursor, error) {
++	c := nsHistoryCursor{r: nsReader{b: payload, strs: strs}}
++	n := c.r.uv()
++	if c.r.err != nil || n == 0 || n > uint64(len(payload)) {
++		return c, errNSCorrupt
++	}
++	c.total, c.left = int(n), int(n)
++	return c, nil
++}
++func (c *nsHistoryCursor) next(w *nsHistoryWire) error {
++	r := &c.r
++	fl := r.take(1)
++	if r.err != nil {
++		return r.err
++	}
++	w.flags = fl[0]
++	c.seq += r.uv()
++	w.seq = c.seq
++	if w.flags&nsFlagUTC != 0 {
++		sec, k := binary.Varint(r.b)
++		if k < 1 {
++			return errNSCorrupt
+ 		}
+-		flags := fl[0]
+-		v := &historyVersionEntry{}
+-		seq += r.uv()
+-		v.seq = seq
+-		if flags&nsFlagUTC != 0 {
+-			sec, n := binary.Varint(r.b)
+-			if n < 1 {
+-				return nil, errNSCorrupt
+-			}
+-			r.b = r.b[n:]
+-			v.archivedAt = time.Unix(sec, int64(r.uv())).UTC()
+-		} else if err := v.archivedAt.UnmarshalBinary(r.lenBytes()); err != nil {
+-			return nil, err
++		r.b = r.b[k:]
++		w.archived = time.Unix(sec, int64(r.uv())).UTC()
++	} else {
++		w.archived = time.Time{}
++		if e := w.archived.UnmarshalBinary(r.lenBytes()); e != nil {
++			return e
+ 		}
+-		v.reason = r.ref()
+-		v.contentType = r.ref()
+-		copy(v.manifestSHA256[:], r.take(sha256.Size))
+-		v.size = int64(r.uv())
+-		v.manifestUUID, v.etag = r.identity(flags)
+-		switch {
+-		case flags&nsFlagVersionID == 0:
+-			v.versionID = v.manifestUUID
+-		case flags&nsFlagIDUUID != 0:
+-			if raw := r.take(16); r.err == nil {
+-				v.versionID = string(nsAppendUUID(nil, raw))
+-			}
+-		default:
+-			v.versionID = string(r.lenBytes())
++	}
++	w.reason = nsHistoryTextAt(r)
++	w.ctype = nsHistoryTextAt(r)
++	w.digest = r.take(sha256.Size)
++	w.size = int64(r.uv())
++	if w.flags&nsFlagUUID != 0 {
++		w.uuid = r.take(16)
++	} else {
++		w.uuid = r.lenBytes()
++	}
++	if w.flags&nsFlagETag != 0 {
++		w.etag = r.take(16)
++	} else {
++		w.etag = r.lenBytes()
++	}
++	if w.flags&nsFlagVersionID == 0 {
++		w.id = w.uuid
++	} else if w.flags&nsFlagIDUUID != 0 {
++		w.id = r.take(16)
++	} else {
++		w.id = r.lenBytes()
++	}
++	if r.err != nil || w.size < 0 {
++		return errNSCorrupt
++	}
++	c.left--
++	if c.left == 0 && len(r.b) != 0 {
++		return errNSCorrupt
++	}
++	return nil
++}
++func (w *nsHistoryWire) binaryID() bool {
++	if w.flags&nsFlagVersionID == 0 {
++		return w.flags&nsFlagUUID != 0
++	}
++	return w.flags&nsFlagIDUUID != 0
++}
++func (w *nsHistoryWire) version() string {
++	if !w.binaryID() {
++		return string(w.id)
++	}
++	var scratch [36]byte
++	return string(nsAppendUUID(scratch[:0], w.id))
++}
++func (w *nsHistoryWire) reify() *historyVersionEntry {
++	v := &historyVersionEntry{seq: w.seq, archivedAt: w.archived, reason: w.reason.string(), contentType: w.ctype.string(), size: w.size}
++	copy(v.manifestSHA256[:], w.digest)
++	var uLen, eLen = len(w.uuid), len(w.etag)
++	if w.flags&nsFlagUUID != 0 {
++		uLen = 36
++	}
++	if w.flags&nsFlagETag != 0 {
++		eLen = 32
++	}
++	var scratch [36]byte
++	var b strings.Builder
++	b.Grow(uLen + eLen)
++	if w.flags&nsFlagUUID != 0 {
++		b.Write(nsAppendUUID(scratch[:0], w.uuid))
++	} else {
++		b.Write(w.uuid)
++	}
++	if w.flags&nsFlagETag != 0 {
++		hex.Encode(scratch[:32], w.etag)
++		b.Write(scratch[:32])
++	} else {
++		b.Write(w.etag)
++	}
++	combined := b.String()
++	v.manifestUUID, v.etag = combined[:uLen], combined[uLen:]
++	if w.flags&nsFlagVersionID == 0 {
++		v.versionID = v.manifestUUID
++	} else {
++		v.versionID = w.version()
++	}
++	return v
++}
++func projectHistoryPrune(dst []historyPruneVersion, payload []byte, strs []string, bucket string, key []byte, keep *int, cutoff *time.Time) ([]historyPruneVersion, int, bool, error) {
++	c, e := newNSHistoryCursor(payload, strs)
++	if e != nil {
++		return nil, 0, false, e
++	}
++	eligible := c.total
++	if keep != nil {
++		eligible = max(0, eligible-*keep)
++	}
++	start := len(dst)
++	var w nsHistoryWire
++	var prev uint64
++	var keyText string
++	ordered := true
++	for i := range c.total {
++		if e := c.next(&w); e != nil {
++			return nil, 0, false, e
+ 		}
+-		if r.err != nil || v.size < 0 {
+-			return nil, errNSCorrupt
++		if i > 0 && w.seq <= prev {
++			ordered = false
+ 		}
+-		out = append(out, v)
++		prev = w.seq
++		if !ordered || i >= eligible || (cutoff != nil && !w.archived.Before(*cutoff)) {
++			continue
++		}
++		if keyText == "" {
++			keyText = string(key)
++		}
++		v := historyPruneVersion{Bucket: bucket, Key: keyText, VersionID: w.version(), Size: w.size, ArchivedAt: w.archived.UTC(), Reason: w.reason.string(), seq: w.seq}
++		copy(v.manSHA[:], w.digest)
++		dst = append(dst, v)
+ 	}
+-	if len(r.b) != 0 {
+-		return nil, errNSCorrupt
++	if !ordered {
++		clear(dst[start:])
++		return dst[:start], c.total, false, nil
++	}
++	return dst, c.total, true, nil
++}
++func (g *nsGen) decodeHistory(payload []byte) ([]*historyVersionEntry, error) {
++	c, e := newNSHistoryCursor(payload, g.strs)
++	if e != nil {
++		return nil, e
++	}
++	out := make([]*historyVersionEntry, 0, c.total)
++	var row nsHistoryWire
++	for range c.total {
++		if e := c.next(&row); e != nil {
++			return nil, e
++		}
++		out = append(out, row.reify())
+ 	}
+ 	return out, nil
+ }
+@@ -25934,9 +26082,8 @@
+ 	return nil
+ }
+ 
+-// parsePruneHistoryPayload validates a prune frame's structure. Live code
+-// calls it before appending so a frame replay would reject is never
+-// journaled; replay calls it so a malformed frame is journal corruption.
++// parsePruneHistoryPayload validates a prune frame's wire form during
++// replay or when generated values require JSON normalization.
+ func parsePruneHistoryPayload(payload []byte) (journalPruneHistoryPayload, error) {
+ 	var p journalPruneHistoryPayload
+ 	dec := json.NewDecoder(bytes.NewReader(payload))
+@@ -25944,19 +26091,36 @@
+ 	if err := dec.Decode(&p); err != nil {
+ 		return p, fmt.Errorf("prune-history: %w", err)
+ 	}
+-	if dec.More() || len(p.Entries) == 0 {
++	if dec.More() {
+ 		return p, errors.New("prune-history: trailing data or no entries")
+ 	}
++	return p, validatePruneHistoryEntries(p)
++}
++
++func validatePruneHistoryEntries(p journalPruneHistoryPayload) error {
++	if len(p.Entries) == 0 {
++		return errors.New("prune-history: trailing data or no entries")
++	}
+ 	for _, e := range p.Entries {
+ 		if e.Bucket == "" || e.Key == "" || !utf8.ValidString(e.Bucket) || !utf8.ValidString(e.Key) || len(e.VersionIDs) == 0 {
+-			return p, errors.New("prune-history: malformed entry")
++			return errors.New("prune-history: malformed entry")
+ 		}
+ 		for _, id := range e.VersionIDs {
+-			if u, err := uuid.Parse(id); err != nil || u.String() != id {
+-				return p, fmt.Errorf("prune-history: malformed version ID %q", id)
++			if _, ok := nsParseUUID(id); !ok {
++				return fmt.Errorf("prune-history: malformed version ID %q", id)
+ 			}
+ 		}
+ 	}
++	return nil
++}
++
++// resolveGeneratedPruneFrame reuses in-process values if they have the
++// same valid form as replay. An invalid generated value goes through the
++// normal parser: JSON may normalize legacy non-UTF-8 names or IDs.
++func resolveGeneratedPruneFrame(p journalPruneHistoryPayload, payload []byte) (journalPruneHistoryPayload, error) {
++	if e := validatePruneHistoryEntries(p); e != nil {
++		return parsePruneHistoryPayload(payload)
++	}
+ 	return p, nil
+ }
+ 
+@@ -27075,22 +27239,77 @@
+ 	return entries, cur, nil
+ }
+ 
+-func (s *Store) findHistoryVersion(bucket, key, version string) (*historyVersionEntry, error) {
++// findHistoryInRow validates the whole persisted row and reifies only
++// its first matching version.
++func (g *nsGen) findHistoryInRow(payload []byte, want string) (*historyVersionEntry, error) {
++	c, e := newNSHistoryCursor(payload, g.strs)
++	if e != nil {
++		return nil, e
++	}
++	uuid, canonical := nsParseUUID(want)
++	var wire nsHistoryWire
++	var selected *historyVersionEntry
++	for range c.total {
++		if e := c.next(&wire); e != nil {
++			return nil, e
++		}
++		if selected != nil {
++			continue
++		}
++		if wire.binaryID() {
++			if !canonical || !bytes.Equal(wire.id, uuid[:]) {
++				continue
++			}
++		} else if !bytes.Equal(wire.id, []byte(want)) {
++			continue
++		}
++		selected = wire.reify()
++	}
++	return selected, nil
++}
++
++func (s *Store) findHistoryVersion(bucket, key, id string) (*historyVersionEntry, error) {
+ 	s.mu.Lock()
+ 	defer s.mu.Unlock()
+-	if _, exists := s.buckets[bucket]; !exists {
++	if _, ok := s.buckets[bucket]; !ok {
+ 		return nil, errNoSuchBucket
+ 	}
+-	list, err := s.histFind(bucket, key)
+-	if err != nil {
+-		return nil, err
++	ns := &s.ns
++	if ns.damaged != nil {
++		return nil, ns.damaged
+ 	}
+-	for _, e := range list {
+-		if e.versionID == version {
+-			return e, nil
++	ck := nsKey(bucket, key)
++	scan := func(list []*historyVersionEntry) (*historyVersionEntry, error) {
++		for _, row := range list {
++			if row.versionID == id {
++				return row, nil
++			}
+ 		}
++		return nil, errNoSuchVersion
++	}
++	if l, ok := ns.histMut.find(ck); ok {
++		return scan(l)
++	}
++	if ns.histFrozen != nil {
++		if l, ok := ns.histFrozen.find(ck); ok {
++			return scan(l)
++		}
++	}
++	payload, ok, e := ns.hist.get(ck)
++	if e != nil {
++		return nil, ns.fail(e)
++	}
++	if !ok {
++		return nil, errNoSuchVersion
+ 	}
+-	return nil, errNoSuchVersion
++	row, e := ns.hist.g.findHistoryInRow(payload, id)
++	if e != nil {
++		return nil, ns.fail(e)
++	}
++	if row == nil {
++		return nil, errNoSuchVersion
++	}
++	return row, nil
+ }
+ 
+ func (s *Store) headReplicaVersion(bucket, key, version string) (*objectEntry, manifestV1, error) {
+@@ -27222,11 +27441,23 @@
+ // cutoff (when non-nil) additionally protects every row with
+ // archivedAt >= cutoff. A row is selected only if no protection applies.
+ func selectPruneVersions(entries []*historyVersionEntry, keepLast *int, cutoff *time.Time) []*historyVersionEntry {
+-	sorted := append([]*historyVersionEntry(nil), entries...)
+-	sort.Slice(sorted, func(i, j int) bool { return sorted[i].seq < sorted[j].seq })
+-	eligible := len(sorted)
++	eligible := len(entries)
+ 	if keepLast != nil {
+-		eligible = max(0, len(sorted)-*keepLast)
++		eligible = max(0, eligible-*keepLast)
++	}
++	if eligible == 0 {
++		return nil
++	}
++	sorted := entries
++	for i := 1; i < len(entries); i++ {
++		if entries[i-1].seq >= entries[i].seq {
++			sorted = append([]*historyVersionEntry(nil), entries...)
++			sort.Slice(sorted, func(i, j int) bool { return sorted[i].seq < sorted[j].seq })
++			break
++		}
++	}
++	if cutoff == nil {
++		return append([]*historyVersionEntry(nil), sorted[:eligible]...)
+ 	}
+ 	var out []*historyVersionEntry
+ 	for _, e := range sorted[:eligible] {
+@@ -27266,13 +27497,8 @@
+ 		res.Cutoff = c.Format(time.RFC3339Nano)
+ 	}
+ 
+-	snap, err := s.historyRows(opt.Bucket, opt.Prefix, opt.Key)
+-	if err != nil {
+-		return res, err
+-	}
+-	keys := slices.Sorted(maps.Keys(snap))
+-	for _, key := range keys {
+-		entries := snap[key]
++	base := res
++	consume := func(key string, entries []*historyVersionEntry) {
+ 		res.KeysMatched++
+ 		res.HistoricalExamined += len(entries)
+ 		for _, e := range selectPruneVersions(entries, opt.KeepLast, cutoff) {
+@@ -27283,6 +27509,55 @@
+ 			res.SelectedLogicalBytes += e.size
+ 		}
+ 	}
++	if opt.Key != "" {
++		s.mu.Lock()
++		l, err := s.histFind(opt.Bucket, opt.Key)
++		s.mu.Unlock()
++		if err != nil {
++			return base, err
++		}
++		if len(l) > 0 {
++			consume(opt.Key, l)
++		}
++	} else {
++		lo := nsKey(opt.Bucket, opt.Prefix)
++		s.mu.Lock()
++		gen := s.ns.gen
++		view, release, err := s.nsHistoryView(lo)
++		s.mu.Unlock()
++		if err != nil {
++			return base, err
++		}
++		defer release()
++		prefix := []byte(lo)
++		for view.next() && bytes.HasPrefix(view.key, prefix) {
++			if view.from < 0 && gen != nil {
++				before := len(res.Versions)
++				next, n, ordered, e := projectHistoryPrune(res.Versions, view.payload, gen.strs, opt.Bucket, view.key[len(opt.Bucket)+1:], opt.KeepLast, cutoff)
++				if e != nil {
++					return base, s.nsFailed(e)
++				}
++				res.Versions = next
++				if ordered {
++					res.KeysMatched++
++					res.HistoricalExamined += n
++					for _, row := range next[before:] {
++						res.SelectedLogicalBytes += row.Size
++					}
++					continue
++				}
++			}
++			l, err := view.value()
++			if err != nil {
++				return base, s.nsFailed(err)
++			}
++			consume(string(view.key[len(opt.Bucket)+1:]), l)
++		}
++		if view.err != nil {
++			return base, s.nsFailed(view.err)
++		}
++	}
++
+ 	res.HistoricalSelected = len(res.Versions)
+ 	res.HistoricalRetained = res.HistoricalExamined - res.HistoricalSelected
+ 	return res, nil
+@@ -27292,39 +27567,81 @@
+ // roughly target bytes each.
+ func buildPruneFrames(vs []historyPruneVersion, target int) ([][]byte, error) {
+ 	var frames [][]byte
+-	var cur journalPruneHistoryPayload
+-	size := 0
+-	flush := func() error {
+-		if len(cur.Entries) == 0 {
+-			return nil
+-		}
+-		b, err := json.Marshal(cur)
+-		if err != nil {
+-			return err
+-		}
+-		frames = append(frames, b)
+-		cur, size = journalPruneHistoryPayload{}, 0
+-		return nil
++	err := visitPruneFrames(vs, target, func(p []byte) error { frames = append(frames, p); return nil })
++	if err != nil {
++		return nil, err
+ 	}
+-	for _, v := range vs {
+-		n := len(cur.Entries)
+-		if n == 0 || cur.Entries[n-1].Bucket != v.Bucket || cur.Entries[n-1].Key != v.Key {
+-			cur.Entries = append(cur.Entries, journalPruneHistoryEntry{Bucket: v.Bucket, Key: v.Key})
+-			size += len(v.Bucket) + len(v.Key) + 64
+-			n++
++	return frames, nil
++}
++
++func walkPruneFrameEntries(vs []historyPruneVersion, target int, use func(journalPruneHistoryPayload) error) error {
++	for start := 0; start < len(vs); {
++		// Find the same split and count contiguous key groups.
++		end, groups, estimate := start, 0, 0
++		for end < len(vs) {
++			v := vs[end]
++			if end == start || vs[end-1].Bucket != v.Bucket || vs[end-1].Key != v.Key {
++				estimate += len(v.Bucket) + len(v.Key) + 64
++				groups++
++			}
++			estimate += len(v.VersionID) + 4
++			end++
++			if estimate >= target {
++				break
++			}
+ 		}
+-		cur.Entries[n-1].VersionIDs = append(cur.Entries[n-1].VersionIDs, v.VersionID)
+-		size += len(v.VersionID) + 4
+-		if size >= target {
+-			if err := flush(); err != nil {
+-				return nil, err
++		rb := journalPruneHistoryPayload{Entries: make([]journalPruneHistoryEntry, 0, groups)}
++		// One backing slice for all groups in this frame, used only through Marshal.
++		ids := make([]string, end-start)
++		groupStart := start
++		for i := start; i <= end; i++ {
++			if i < end {
++				ids[i-start] = vs[i].VersionID
++			}
++			if i > start && (i == end || vs[i].Bucket != vs[i-1].Bucket || vs[i].Key != vs[i-1].Key) {
++				v := vs[groupStart]
++				rb.Entries = append(rb.Entries, journalPruneHistoryEntry{
++					Bucket: v.Bucket, Key: v.Key, VersionIDs: ids[groupStart-start : i-start : i-start],
++				})
++				groupStart = i
+ 			}
+ 		}
++		if e := use(rb); e != nil {
++			return e
++		}
++		start = end
+ 	}
+-	if err := flush(); err != nil {
+-		return nil, err
+-	}
+-	return frames, nil
++	return nil
++}
++
++// visitPruneFrames hands the consumer owned payload bytes.
++func visitPruneFrames(vs []historyPruneVersion, target int, use func([]byte) error) error {
++	return walkPruneFrameEntries(vs, target, func(frame journalPruneHistoryPayload) error {
++		b, e := json.Marshal(frame)
++		if e != nil {
++			return e
++		}
++		return use(b)
++	})
++}
++
++// visitPruneFramesBorrowed hands the synchronous apply consumer a
++// slice valid until use returns. The standard encoder appends one
++// newline, which is not part of the existing journal payload.
++func visitPruneFramesBorrowed(vs []historyPruneVersion, target int, use func(journalPruneHistoryPayload, []byte) error) error {
++	var buffer bytes.Buffer
++	encoder := json.NewEncoder(&buffer)
++	return walkPruneFrameEntries(vs, target, func(frame journalPruneHistoryPayload) error {
++		buffer.Reset()
++		if e := encoder.Encode(frame); e != nil {
++			return e
++		}
++		encoded := buffer.Bytes()
++		if len(encoded) == 0 || encoded[len(encoded)-1] != '\n' {
++			return errors.New("prune-history: encoder did not terminate the frame")
++		}
++		return use(frame, encoded[:len(encoded)-1:len(encoded)-1])
++	})
+ }
+ 
+ // ApplyHistoryPrune durably retires res.Versions: FORMAT.json is raised to
+@@ -27348,17 +27665,20 @@
+ 		res.Applied = true
+ 		return nil
+ 	}
+-	frames, err := buildPruneFrames(res.Versions, frameTarget)
+-	if err != nil {
+-		return err
+-	}
+-	fireTestHook(hookPruneBeforeFormat)
+-	if err := s.ensureStoreFormat(storeFormatVersionHistoryPrune); err != nil {
+-		return fmt.Errorf("upgrading store format: %w", err)
+-	}
+-	fireTestHook(hookPruneAfterFormat)
+-	for _, payload := range frames {
+-		p, err := parsePruneHistoryPayload(payload)
++	// A frame contains only strings and slices of strings; encoding it
++	// needs no user-defined marshaler. Keep only the current wire frame
++	// live as the journal commits each of them in the original order.
++	started := false
++	err := visitPruneFramesBorrowed(res.Versions, frameTarget, func(frame journalPruneHistoryPayload, payload []byte) error {
++		if !started {
++			fireTestHook(hookPruneBeforeFormat)
++			if err := s.ensureStoreFormat(storeFormatVersionHistoryPrune); err != nil {
++				return fmt.Errorf("upgrading store format: %w", err)
++			}
++			fireTestHook(hookPruneAfterFormat)
++			started = true
++		}
++		p, err := resolveGeneratedPruneFrame(frame, payload)
+ 		if err != nil {
+ 			return err
+ 		}
+@@ -27368,6 +27688,10 @@
+ 		}
+ 		res.JournalFrames++
+ 		fireTestHook(hookPruneAfterFrame)
++		return nil
++	})
++	if err != nil {
++		return err
+ 	}
+ 	res.Applied = true
+ 	return nil
+@@ -103481,7 +103805,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "70d015f6f544a60be9c1fc0a09d1d400b42cb271a6dead47a774c4a86dce1d2e"
++const rgProducerSource = "3e45e0527b3e90b13c91bf5690a68024a640e47e993c5f9c4f4c0c567c90c5c6"
+ 
+ // END rgProducerSource
+ 
