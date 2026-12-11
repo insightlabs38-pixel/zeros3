@@ -1,0 +1,52 @@
+=== RUN   TestMA1305PruneVersionCanonical
+=== RUN   TestMA1305PruneVersionCanonical/20
+    ma1305_test.go:93: ids=20 frames=1 pair=0 mode=0 wall=87582 alloc=50648 mallocs=563
+    ma1305_test.go:93: ids=20 frames=1 pair=0 mode=1 wall=149585 alloc=37640 mallocs=394
+    ma1305_test.go:93: ids=20 frames=1 pair=1 mode=1 wall=79970 alloc=37640 mallocs=394
+    ma1305_test.go:93: ids=20 frames=1 pair=1 mode=0 wall=69154 alloc=45320 mallocs=554
+    ma1305_test.go:93: ids=20 frames=1 pair=2 mode=0 wall=67191 alloc=45320 mallocs=554
+    ma1305_test.go:93: ids=20 frames=1 pair=2 mode=1 wall=89775 alloc=42968 mallocs=403
+    ma1305_test.go:93: ids=20 frames=1 pair=3 mode=1 wall=64136 alloc=37640 mallocs=394
+    ma1305_test.go:93: ids=20 frames=1 pair=3 mode=0 wall=61473 alloc=45320 mallocs=554
+    ma1305_test.go:93: ids=20 frames=1 pair=4 mode=0 wall=89665 alloc=50648 mallocs=563
+    ma1305_test.go:93: ids=20 frames=1 pair=4 mode=1 wall=59389 alloc=37640 mallocs=394
+    ma1305_test.go:93: ids=20 frames=1 pair=5 mode=1 wall=70507 alloc=37640 mallocs=394
+    ma1305_test.go:93: ids=20 frames=1 pair=5 mode=0 wall=82985 alloc=50648 mallocs=563
+    ma1305_test.go:93: ids=20 frames=1 pair=6 mode=0 wall=57998 alloc=45320 mallocs=554
+    ma1305_test.go:93: ids=20 frames=1 pair=6 mode=1 wall=55594 alloc=37640 mallocs=394
+=== RUN   TestMA1305PruneVersionCanonical/512
+    ma1305_test.go:93: ids=512 frames=1 pair=0 mode=0 wall=1295561 alloc=1206088 mallocs=11330
+    ma1305_test.go:93: ids=512 frames=1 pair=0 mode=1 wall=1147959 alloc=1009480 mallocs=7234
+    ma1305_test.go:93: ids=512 frames=1 pair=1 mode=1 wall=1088018 alloc=1014760 mallocs=7242
+    ma1305_test.go:93: ids=512 frames=1 pair=1 mode=0 wall=1103071 alloc=1211368 mallocs=11338
+    ma1305_test.go:93: ids=512 frames=1 pair=2 mode=0 wall=1091233 alloc=1206088 mallocs=11330
+    ma1305_test.go:93: ids=512 frames=1 pair=2 mode=1 wall=1080867 alloc=1009480 mallocs=7234
+    ma1305_test.go:93: ids=512 frames=1 pair=3 mode=1 wall=1117312 alloc=1014760 mallocs=7242
+    ma1305_test.go:93: ids=512 frames=1 pair=3 mode=0 wall=1086125 alloc=1211368 mallocs=11338
+    ma1305_test.go:93: ids=512 frames=1 pair=4 mode=0 wall=1113667 alloc=1206088 mallocs=11330
+    ma1305_test.go:93: ids=512 frames=1 pair=4 mode=1 wall=1148209 alloc=1009480 mallocs=7234
+    ma1305_test.go:93: ids=512 frames=1 pair=5 mode=1 wall=1133387 alloc=1014760 mallocs=7242
+    ma1305_test.go:93: ids=512 frames=1 pair=5 mode=0 wall=1079135 alloc=1211368 mallocs=11338
+    ma1305_test.go:93: ids=512 frames=1 pair=6 mode=0 wall=1815274 alloc=1211368 mallocs=11338
+    ma1305_test.go:93: ids=512 frames=1 pair=6 mode=1 wall=1568572 alloc=1009480 mallocs=7234
+=== RUN   TestMA1305PruneVersionCanonical/4096
+    ma1305_test.go:93: ids=4096 frames=5 pair=0 mode=0 wall=12104969 alloc=9717416 mallocs=90018
+    ma1305_test.go:93: ids=4096 frames=5 pair=0 mode=1 wall=11340572 alloc=8139216 mallocs=57242
+    ma1305_test.go:93: ids=4096 frames=5 pair=1 mode=1 wall=11199645 alloc=8138984 mallocs=57239
+    ma1305_test.go:93: ids=4096 frames=5 pair=1 mode=0 wall=11381200 alloc=9706736 mallocs=90000
+    ma1305_test.go:93: ids=4096 frames=5 pair=2 mode=0 wall=11759978 alloc=9706736 mallocs=90000
+    ma1305_test.go:93: ids=4096 frames=5 pair=2 mode=1 wall=11918533 alloc=8133576 mallocs=57230
+    ma1305_test.go:93: ids=4096 frames=5 pair=3 mode=1 wall=13362983 alloc=8138856 mallocs=57238
+    ma1305_test.go:93: ids=4096 frames=5 pair=3 mode=0 wall=13480013 alloc=9706736 mallocs=90000
+    ma1305_test.go:93: ids=4096 frames=5 pair=4 mode=0 wall=13060858 alloc=9712128 mallocs=90009
+    ma1305_test.go:93: ids=4096 frames=5 pair=4 mode=1 wall=12292385 alloc=8138968 mallocs=57239
+    ma1305_test.go:93: ids=4096 frames=5 pair=5 mode=1 wall=12962756 alloc=8138856 mallocs=57238
+    ma1305_test.go:93: ids=4096 frames=5 pair=5 mode=0 wall=13064008 alloc=9706848 mallocs=90001
+    ma1305_test.go:93: ids=4096 frames=5 pair=6 mode=0 wall=12996686 alloc=9706736 mallocs=90000
+    ma1305_test.go:93: ids=4096 frames=5 pair=6 mode=1 wall=12804207 alloc=8144176 mallocs=57247
+--- PASS: TestMA1305PruneVersionCanonical (0.22s)
+    --- PASS: TestMA1305PruneVersionCanonical/20 (0.01s)
+    --- PASS: TestMA1305PruneVersionCanonical/512 (0.02s)
+    --- PASS: TestMA1305PruneVersionCanonical/4096 (0.19s)
+PASS
+ok  	zeros3	0.225s
