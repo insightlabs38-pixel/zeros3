@@ -17,7 +17,13 @@ that engine. Do not apply prior-version source seals on this one.
 | [MA1633: grouped multipart digest text](MA1633/RESULT.md) | Hold; fewer allocations did not materially lower total memory or time. |
 | [MA1655: bounded segment entry staging](MA1655/RESULT.md) | Standalone; no estimate from file length. |
 | [MA1658: combined startup improvements](MA1658/RESULT.md) | Use this instead of stacking MA1646, MA1652 and MA1655. [MA1657](MA1657/RESULT.md) prices all three together against stock. |
+| [MA1667: bounded first plain list reservation](MA1667/RESULT.md) | Standalone allocation-only patch; prefix, continuation and grouping unchanged. |
+| [MA1674: private packed-record listing buffer](MA1674/RESULT.md) | Standalone verified read allocation patch. Does not change verification or manifest placement. |
+| [MA1675: capped listing allocation bundle](MA1675/RESULT.md) | Use this instead of stacking MA1667 and MA1674. Limits retained request scratch to 64 KiB and leaves oversized reads on the incumbent path. |
+
 
 DF78 routes non-segment multipart completion through seam-aware
 assembly. Do not infer that DF73/74's multipart reader allocation
 savings apply there. Retest the selected workload and source route.
+
+The listing workload and lifecycle controls did not justify broad admission changes or parallel timestamp extraction. The [raw](LR547/RESULT.md) and [ZIP](LR548/RESULT.md) retention controls do not justify a new sparse pack format; stock repack remained the stronger strategy on the tested histories.

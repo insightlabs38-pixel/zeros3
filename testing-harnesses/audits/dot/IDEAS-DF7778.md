@@ -10,3 +10,6 @@
 
 - **I77-07: Test erase-free ways to reduce rereads.** MA1659 preserves full verification but raises allocation. Measure compact staging and contiguous journal compare separately before combining further.
 - **I77-08: protect demand reads from scan admission.** Separate a cold one-off traversal from a fitting repeated scan and a normal paginated listing. Use exact persisted row digests and bounded-cache controls, not a new storage format.
+
+- **I77-09: Partial pack reclaim.** LR544/LR546 found aligned extents, but actual stock LR547/LR548 is better on raw and already-deflated histories. Revisit only for a credible mixed-liveness compressed cohort with expensive survivor carry. Current pack identity covers all bytes.
+- **I77-10: Reduce list-manifest traffic without caching trust.** MA1670 reader windows and MA1672 parallel timestamp extraction were held. MA1674/MA1675 reuse strictly request-local buffers without altering validation. Measure compression-specific scratch and duplicate concurrent work separately before any other production change.
