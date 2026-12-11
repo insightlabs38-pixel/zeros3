@@ -1,0 +1,11 @@
+# LR508: block granularity, read cost and duplicate prefix bytes
+
+[Price of Random Access, Sep 2026](https://arxiv.org/html/2609.16731v1) isolates block independence cost, but reports its scale curve on one famously compressible corpus. [Park et al., MICRO 2026](https://sing.stanford.edu/site/assets/publications/park-micro26.pdf) varies spatial and temporal locality separately in a different memory hierarchy; it cautions against predicting latency from decoder rate alone. Here we measure ZeroS3's existing DEFLATE and LZRC record geometry across real release-derived text, an already-compressed negative control, and a highly repetitive positive control. No claim about CXL or a new format.
+
+40 encoded configurations produced exact verified record round-trips; the ten attempts on the compressed control correctly declined. After encoding, 122,880 trace spans were priced from actual record block boundaries. Local file-byte models include the existing worst-case header read (not the fixed record envelope), and count compressed overlap separately. Physical I/O and request latency were not measured.
+
+For three natural LZRC fixtures, 16 KiB vs 64 KiB blocks added 12.5–17.7% stored bytes, while uniform 4 KiB file-layer read bytes fell 55.2–59.9%. DEFLATE rose 6.2–11.7% stored and read bytes fell 57.7–62.2%. 64 KiB reads showed smaller improvements. This is a record-level knob, not a store-level storage gain or a replacement default.
+
+The existing conservative header read often includes part of the first compressed block. **Zero of 92,160** natural spans had their entire payload already in that buffer, so a shortcut that only skips a fully covered second read is not worth a production change. Partial overlap was ~2.2 KiB for 64 KiB blocks at record starts but ~463 B per uniform 4 KiB read. The repeated-data positive control frequently fit inside the buffer. Future measurements should test partial-prefix reuse or smaller header reads under real local range distributions; count actual ReaderAt bytes, allocations and any extra syscall before recommending either.
+
+Use the supplied archive-hash receipt, fixture generator and Go test. Release inputs: [curl](https://curl.se/download/curl-8.14.1.tar.gz), [nginx](https://nginx.org/download/nginx-1.28.0.tar.gz), [jq](https://github.com/jqlang/jq/releases/tag/jq-1.8.1).
