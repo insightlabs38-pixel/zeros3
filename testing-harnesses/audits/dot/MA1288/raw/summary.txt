@@ -1,0 +1,48 @@
+single-wide
+1 offload_ms 97.911
+service fixed50 median_p95_us 412.43 pooled_p95_us 436.88 worst_arm_p95_us 727.51
+service fixed200 median_p95_us 264.58 pooled_p95_us 255.5 worst_arm_p95_us 322.48
+scheduled fixed50 median_p95_us 1895.45 pooled_p95_us 2072.49 worst_arm_p95_us 6676.68
+scheduled fixed200 median_p95_us 1635.23 pooled_p95_us 1808.2 worst_arm_p95_us 2515.54
+2 offload_ms 69.072
+service fixed50 median_p95_us 291.22 pooled_p95_us 375.92 worst_arm_p95_us 2607.29
+service fixed200 median_p95_us 259.33 pooled_p95_us 270.61 worst_arm_p95_us 679.61
+scheduled fixed50 median_p95_us 2733.09 pooled_p95_us 7835.82 worst_arm_p95_us 19158.53
+scheduled fixed200 median_p95_us 1811.17 pooled_p95_us 2483.04 worst_arm_p95_us 11667.47
+3 offload_ms 69.505
+service fixed50 median_p95_us 1425.66 pooled_p95_us 1409.59 worst_arm_p95_us 1958.22
+service fixed200 median_p95_us 282.64 pooled_p95_us 1318.37 worst_arm_p95_us 2309.47
+scheduled fixed50 median_p95_us 5383.27 pooled_p95_us 7017.05 worst_arm_p95_us 14490.93
+scheduled fixed200 median_p95_us 4584.14 pooled_p95_us 98882.25 worst_arm_p95_us 167754.85
+service fixed50 paired_p95_ratios_vs_late_mode2 [0.954, 0.388, 0.761, 0.566, 6.439, 0.904]
+service fixed50 paired_p95_ratios_vs_late_mode3 [2.897, 3.069, 3.956, 1.982, 3.481, 2.244]
+service fixed200 paired_p95_ratios_vs_late_mode2 [0.968, 0.778, 0.892, 2.2, 1.543, 1.05]
+service fixed200 paired_p95_ratios_vs_late_mode3 [1.12, 8.255, 0.916, 5.122, 1.059, 1.238]
+scheduled fixed50 paired_p95_ratios_vs_late_mode2 [0.919, 1.693, 0.9, 1.169, 11.137, 1.422]
+scheduled fixed50 paired_p95_ratios_vs_late_mode3 [0.268, 3.505, 3.528, 0.697, 2.608, 9.275]
+scheduled fixed200 paired_p95_ratios_vs_late_mode2 [1.062, 0.837, 0.487, 1.584, 8.957, 1.009]
+scheduled fixed200 paired_p95_ratios_vs_late_mode3 [0.567, 93.628, 0.772, 75.134, 1.651, 4.745]
+single-wide-delayed
+1 offload_ms 110.349
+service fixed50 median_p95_us 382.83 pooled_p95_us 325.7 worst_arm_p95_us 920.19
+service fixed200 median_p95_us 244.78 pooled_p95_us 246.07 worst_arm_p95_us 247.9
+scheduled fixed50 median_p95_us 1637.14 pooled_p95_us 6716.13 worst_arm_p95_us 14392.15
+scheduled fixed200 median_p95_us 1381.53 pooled_p95_us 2109.13 worst_arm_p95_us 7524.45
+2 offload_ms 77.884
+service fixed50 median_p95_us 781.62 pooled_p95_us 775.2 worst_arm_p95_us 1565.14
+service fixed200 median_p95_us 236.27 pooled_p95_us 240.42 worst_arm_p95_us 253.88
+scheduled fixed50 median_p95_us 2825.72 pooled_p95_us 3272.12 worst_arm_p95_us 12408.22
+scheduled fixed200 median_p95_us 1579.99 pooled_p95_us 2184.92 worst_arm_p95_us 4890.22
+3 offload_ms 79.821
+service fixed50 median_p95_us 688.98 pooled_p95_us 720.67 worst_arm_p95_us 1391.17
+service fixed200 median_p95_us 336.51 pooled_p95_us 836.27 worst_arm_p95_us 1769.32
+scheduled fixed50 median_p95_us 1517.78 pooled_p95_us 1633.87 worst_arm_p95_us 5169.77
+scheduled fixed200 median_p95_us 2130.95 pooled_p95_us 31847.23 worst_arm_p95_us 47316.12
+service fixed50 paired_p95_ratios_vs_late_mode2 [1.15, 4.699, 1.701, 1.932, 0.848, 1.776]
+service fixed50 paired_p95_ratios_vs_late_mode3 [1.276, 2.259, 0.816, 3.702, 4.126, 1.331]
+service fixed200 paired_p95_ratios_vs_late_mode2 [0.997, 1.042, 1.027, 0.915, 0.954, 0.969]
+service fixed200 paired_p95_ratios_vs_late_mode3 [1.347, 0.979, 4.395, 1.402, 7.137, 0.95]
+scheduled fixed50 paired_p95_ratios_vs_late_mode2 [0.862, 1.653, 1.528, 2.339, 0.235, 1.142]
+scheduled fixed50 paired_p95_ratios_vs_late_mode3 [0.359, 1.009, 0.683, 1.305, 0.19, 0.809]
+scheduled fixed200 paired_p95_ratios_vs_late_mode2 [0.65, 1.485, 0.89, 1.179, 0.546, 1.015]
+scheduled fixed200 paired_p95_ratios_vs_late_mode3 [0.349, 1.36, 31.163, 1.374, 6.502, 1.043]
