@@ -1,0 +1,46 @@
+=== RUN   TestMA1212CompactIndex
+=== RUN   TestMA1212CompactIndex/raw
+    ma1212_test.go:140: lane=raw pair=0 compact=false files=4 retained=49232 parse_cpu=508000 parse_wall=505551 alloc=1261568 mallocs=1024 search_cpu=3105000 search_wall=3106307 hits=57856
+    ma1212_test.go:140: lane=raw pair=0 compact=true files=4 retained=42032 parse_cpu=364000 parse_wall=361424 alloc=286776 mallocs=1027 search_cpu=1680000 search_wall=1680931 hits=57856
+    ma1212_test.go:140: lane=raw pair=1 compact=true files=4 retained=42032 parse_cpu=182000 parse_wall=180842 alloc=286776 mallocs=1027 search_cpu=1757000 search_wall=1756855 hits=57856
+    ma1212_test.go:140: lane=raw pair=1 compact=false files=4 retained=49232 parse_cpu=640000 parse_wall=638511 alloc=1261624 mallocs=1027 search_cpu=3182000 search_wall=3180048 hits=57856
+    ma1212_test.go:140: lane=raw pair=2 compact=false files=4 retained=49232 parse_cpu=429000 parse_wall=427224 alloc=1261624 mallocs=1027 search_cpu=3420000 search_wall=3419298 hits=57856
+    ma1212_test.go:140: lane=raw pair=2 compact=true files=4 retained=42032 parse_cpu=194000 parse_wall=188343 alloc=286776 mallocs=1027 search_cpu=1695000 search_wall=1693310 hits=57856
+    ma1212_test.go:140: lane=raw pair=3 compact=true files=4 retained=42032 parse_cpu=211000 parse_wall=207122 alloc=286776 mallocs=1027 search_cpu=1620000 search_wall=1619799 hits=57856
+    ma1212_test.go:140: lane=raw pair=3 compact=false files=4 retained=49232 parse_cpu=805000 parse_wall=802999 alloc=1261624 mallocs=1027 search_cpu=5180000 search_wall=5123915 hits=57856
+    ma1212_test.go:140: lane=raw pair=4 compact=false files=4 retained=49232 parse_cpu=521000 parse_wall=519041 alloc=1261624 mallocs=1027 search_cpu=4749000 search_wall=4741359 hits=57856
+    ma1212_test.go:140: lane=raw pair=4 compact=true files=4 retained=42032 parse_cpu=175000 parse_wall=172760 alloc=286776 mallocs=1027 search_cpu=1647000 search_wall=1648492 hits=57856
+    ma1212_test.go:140: lane=raw pair=5 compact=true files=4 retained=42032 parse_cpu=231000 parse_wall=185850 alloc=286776 mallocs=1027 search_cpu=1943000 search_wall=1784577 hits=57856
+    ma1212_test.go:140: lane=raw pair=5 compact=false files=4 retained=49232 parse_cpu=755000 parse_wall=753275 alloc=1261624 mallocs=1027 search_cpu=4030000 search_wall=4027403 hits=57856
+=== RUN   TestMA1212CompactIndex/blocked
+    ma1212_test.go:140: lane=blocked pair=0 compact=false files=4 retained=121752 parse_cpu=396000 parse_wall=395345 alloc=917504 mallocs=1024 search_cpu=2362000 search_wall=2303377 hits=41984
+    ma1212_test.go:140: lane=blocked pair=0 compact=true files=4 retained=116536 parse_cpu=231000 parse_wall=229435 alloc=233528 mallocs=1027 search_cpu=1104000 search_wall=1102871 hits=41984
+    ma1212_test.go:140: lane=blocked pair=1 compact=true files=4 retained=116536 parse_cpu=188000 parse_wall=186021 alloc=233528 mallocs=1027 search_cpu=1093000 search_wall=1087738 hits=41984
+    ma1212_test.go:140: lane=blocked pair=1 compact=false files=4 retained=121752 parse_cpu=500000 parse_wall=497178 alloc=917560 mallocs=1027 search_cpu=2297000 search_wall=2298991 hits=41984
+    ma1212_test.go:140: lane=blocked pair=2 compact=false files=4 retained=121752 parse_cpu=397000 parse_wall=396026 alloc=917560 mallocs=1027 search_cpu=2427000 search_wall=2357499 hits=41984
+    ma1212_test.go:140: lane=blocked pair=2 compact=true files=4 retained=116536 parse_cpu=201000 parse_wall=198599 alloc=233528 mallocs=1027 search_cpu=1084000 search_wall=1082871 hits=41984
+    ma1212_test.go:140: lane=blocked pair=3 compact=true files=4 retained=116536 parse_cpu=175000 parse_wall=173221 alloc=233528 mallocs=1027 search_cpu=1091000 search_wall=1090212 hits=41984
+    ma1212_test.go:140: lane=blocked pair=3 compact=false files=4 retained=121752 parse_cpu=505000 parse_wall=503378 alloc=917560 mallocs=1027 search_cpu=2253000 search_wall=2251931 hits=41984
+    ma1212_test.go:140: lane=blocked pair=4 compact=false files=4 retained=121752 parse_cpu=693000 parse_wall=691411 alloc=917560 mallocs=1027 search_cpu=2302000 search_wall=2300053 hits=41984
+    ma1212_test.go:140: lane=blocked pair=4 compact=true files=4 retained=116536 parse_cpu=154000 parse_wall=152179 alloc=233528 mallocs=1027 search_cpu=1098000 search_wall=1099195 hits=41984
+    ma1212_test.go:140: lane=blocked pair=5 compact=true files=4 retained=116536 parse_cpu=214000 parse_wall=213101 alloc=233528 mallocs=1027 search_cpu=1131000 search_wall=1129941 hits=41984
+    ma1212_test.go:140: lane=blocked pair=5 compact=false files=4 retained=121752 parse_cpu=475000 parse_wall=473493 alloc=917560 mallocs=1027 search_cpu=2439000 search_wall=2441095 hits=41984
+=== RUN   TestMA1212CompactIndex/native
+    ma1212_test.go:140: lane=native pair=0 compact=false files=2 retained=119438 parse_cpu=353000 parse_wall=335225 alloc=909312 mallocs=512 search_cpu=2568000 search_wall=2439563 hits=41472
+    ma1212_test.go:140: lane=native pair=0 compact=true files=2 retained=114270 parse_cpu=113000 parse_wall=110286 alloc=204824 mallocs=514 search_cpu=1179000 search_wall=1178204 hits=41472
+    ma1212_test.go:140: lane=native pair=1 compact=true files=2 retained=114270 parse_cpu=108000 parse_wall=106581 alloc=204824 mallocs=514 search_cpu=1204000 search_wall=1202851 hits=41472
+    ma1212_test.go:140: lane=native pair=1 compact=false files=2 retained=119438 parse_cpu=532000 parse_wall=530078 alloc=909336 mallocs=514 search_cpu=2735000 search_wall=2689089 hits=41472
+    ma1212_test.go:140: lane=native pair=2 compact=false files=2 retained=119438 parse_cpu=337000 parse_wall=336287 alloc=909336 mallocs=514 search_cpu=2393000 search_wall=2390690 hits=41472
+    ma1212_test.go:140: lane=native pair=2 compact=true files=2 retained=114270 parse_cpu=122000 parse_wall=120662 alloc=204824 mallocs=514 search_cpu=1263000 search_wall=1261740 hits=41472
+    ma1212_test.go:140: lane=native pair=3 compact=true files=2 retained=114270 parse_cpu=121000 parse_wall=119099 alloc=204824 mallocs=514 search_cpu=1163000 search_wall=1161419 hits=41472
+    ma1212_test.go:140: lane=native pair=3 compact=false files=2 retained=119438 parse_cpu=423000 parse_wall=421455 alloc=909336 mallocs=514 search_cpu=2493000 search_wall=2455126 hits=41472
+    ma1212_test.go:140: lane=native pair=4 compact=false files=2 retained=119438 parse_cpu=276000 parse_wall=274744 alloc=909336 mallocs=514 search_cpu=2426000 search_wall=2424841 hits=41472
+    ma1212_test.go:140: lane=native pair=4 compact=true files=2 retained=114270 parse_cpu=218000 parse_wall=216426 alloc=204824 mallocs=514 search_cpu=1245000 search_wall=1242741 hits=41472
+    ma1212_test.go:140: lane=native pair=5 compact=true files=2 retained=114270 parse_cpu=109000 parse_wall=106681 alloc=204824 mallocs=514 search_cpu=1283000 search_wall=1280639 hits=41472
+    ma1212_test.go:140: lane=native pair=5 compact=false files=2 retained=119438 parse_cpu=441000 parse_wall=438700 alloc=909336 mallocs=514 search_cpu=2571000 search_wall=2535317 hits=41472
+--- PASS: TestMA1212CompactIndex (3.03s)
+    --- PASS: TestMA1212CompactIndex/raw (0.22s)
+    --- PASS: TestMA1212CompactIndex/blocked (0.41s)
+    --- PASS: TestMA1212CompactIndex/native (2.40s)
+PASS
+ok  	zeros3	3.043s
