@@ -1,0 +1,200 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -33540,6 +33540,16 @@
+ 	if maxParts <= 0 {
+ 		return listPartsPage{}, nil
+ 	}
++	if len(up.parts) >= 128 {
++		if len(up.parts) >= 2048 {
++			if page, ok := probePartPage(up.parts, partNumberMarker, maxParts); ok {
++				return page, nil
++			}
++		}
++		if page, ok := bitmapPartPage(up.parts, partNumberMarker, maxParts); ok {
++			return page, nil
++		}
++	}
+ 	nums := make([]int, 0, len(up.parts))
+ 	for n := range up.parts {
+ 		if n > partNumberMarker {
+@@ -33563,6 +33573,60 @@
+ 	return page, nil
+ }
+ 
++// Probe nearby numbers in dense uploads. Only a further live part
++// proves truncation; an incomplete probe falls back to exact ordering.
++func probePartPage(parts map[int]*multipartPart, marker, limit int) (listPartsPage, bool) {
++	if marker < 0 || marker >= maxPartNumber || limit <= 0 || limit > 1000 || len(parts) <= limit {
++		return listPartsPage{}, false
++	}
++	var page [1000]*multipartPart
++	count, last := 0, 0
++	end := marker + min(maxPartNumber-marker, 2*limit+64)
++	for n := marker + 1; n <= end; n++ {
++		if p, ok := parts[n]; ok {
++			if count == limit {
++				return listPartsPage{parts: append([]*multipartPart(nil), page[:count]...), truncated: true, nextPartNumberMarker: last}, true
++			}
++			page[count], last = p, n
++			count++
++		}
++	}
++	return listPartsPage{}, false
++}
++
++// The supported numeric domain fits in a small temporary bitmap.
++// Preserve the sort fallback for entries outside that domain.
++func bitmapPartPage(parts map[int]*multipartPart, marker, limit int) (listPartsPage, bool) {
++	var words [(maxPartNumber + 64) / 64]uint64
++	match := 0
++	for n := range parts {
++		if n <= marker {
++			continue
++		}
++		if n < 1 || n > maxPartNumber {
++			return listPartsPage{}, false
++		}
++		words[n>>6] |= uint64(1) << uint(n&63)
++		match++
++	}
++	page := listPartsPage{parts: make([]*multipartPart, 0, min(match, limit)), truncated: match > limit}
++	last := 0
++	for i, w := range words {
++		for w != 0 && len(page.parts) < limit {
++			last = i*64 + bits.TrailingZeros64(w)
++			page.parts = append(page.parts, parts[last])
++			w &= w - 1
++		}
++		if len(page.parts) == limit {
++			break
++		}
++	}
++	if page.truncated {
++		page.nextPartNumberMarker = last
++	}
++	return page, true
++}
++
+ // AbortMultipartUpload permanently invalidates uploadID. Its already-
+ // published part chunks are not deleted -- like a deleted object's former
+ // chunks, they simply become ordinary unreferenced, reclaimable CAS
+@@ -33666,40 +33730,36 @@
+ 		s.mu.Unlock()
+ 		return listMultipartUploadsPage{}, errNoSuchBucket
+ 	}
+-	var out []*multipartUpload
+-	for _, up := range s.uploads {
+-		if up.bucket == bucket && strings.HasPrefix(up.key, prefix) {
+-			out = append(out, up)
+-		}
+-	}
+-	s.mu.Unlock()
+-	sort.Slice(out, func(i, j int) bool {
+-		if out[i].key != out[j].key {
+-			return out[i].key < out[j].key
+-		}
+-		return out[i].uploadID < out[j].uploadID
+-	})
+-
+ 	var page listMultipartUploadsPage
+ 	if maxUploads <= 0 {
++		s.mu.Unlock()
+ 		return page, nil
+ 	}
+ 	if keyMarker == "" {
+ 		uploadIDMarker = ""
+ 	}
++	var out []*multipartUpload
++	for _, up := range s.uploads {
++		if up.bucket == bucket && strings.HasPrefix(up.key, prefix) &&
++			afterMultipartMarker(up.key, up.uploadID, keyMarker, uploadIDMarker) {
++			out = append(out, up)
++		}
++	}
++	s.mu.Unlock()
++	if delimiter == "" && maxUploads < len(out)/8 {
++		out = keepFirstMultipartUploads(out, maxUploads+1)
++	}
++	slices.SortFunc(out, compareMultipartUpload)
+ 
+ 	var lastGroupPrefix string
+ 	haveGroup := false
+ 	var lastKey, lastUploadID string
+ 	haveLast := false
+ 	for _, up := range out {
+-		if !afterMultipartMarker(up.key, up.uploadID, keyMarker, uploadIDMarker) {
+-			continue
+-		}
+ 		remainder := up.key[len(prefix):]
+ 		if delimiter != "" {
+ 			if idx := strings.Index(remainder, delimiter); idx >= 0 {
+-				cp := prefix + remainder[:idx+len(delimiter)]
++				cp := up.key[:len(prefix)+idx+len(delimiter)]
+ 				if cp <= keyMarker || (haveGroup && cp == lastGroupPrefix) {
+ 					// Either already surfaced as this exact CommonPrefix on
+ 					// an earlier page (cp <= keyMarker: see the doc comment
+@@ -33715,7 +33775,7 @@
+ 					page.truncated = true
+ 					break
+ 				}
+-				page.commonPrefixes = append(page.commonPrefixes, cp)
++				page.commonPrefixes = append(page.commonPrefixes, strings.Clone(cp))
+ 				lastGroupPrefix = cp
+ 				haveGroup = true
+ 				lastKey, lastUploadID = up.key, up.uploadID
+@@ -33738,6 +33798,46 @@
+ 	return page, nil
+ }
+ 
++func compareMultipartUpload(a, b *multipartUpload) int {
++	if c := cmp.Compare(a.key, b.key); c != 0 {
++		return c
++	}
++	return cmp.Compare(a.uploadID, b.uploadID)
++}
++
++// Keep k smallest actual rows, plus the caller's sentinel. All
++// grouping stays on the full sort path. The selected prefix is
++// still sorted before emitting it.
++func keepFirstMultipartUploads(out []*multipartUpload, k int) []*multipartUpload {
++	keep := out[:k]
++	down := func(root int) {
++		for {
++			i := 2*root + 1
++			if i >= k {
++				return
++			}
++			if i+1 < k && compareMultipartUpload(keep[i], keep[i+1]) < 0 {
++				i++
++			}
++			if compareMultipartUpload(keep[root], keep[i]) >= 0 {
++				return
++			}
++			keep[root], keep[i] = keep[i], keep[root]
++			root = i
++		}
++	}
++	for i := k/2 - 1; i >= 0; i-- {
++		down(i)
++	}
++	for _, u := range out[k:] {
++		if compareMultipartUpload(u, keep[0]) < 0 {
++			keep[0] = u
++			down(0)
++		}
++	}
++	return keep
++}
++
+ // multipartETag implements S3's conventional multipart ETag: MD5 of the
+ // concatenation of every part's own *binary* MD5 digest (not its hex
+ // string), followed by "-" and the part count. This is a deliberately
+@@ -104770,7 +104870,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "6d90718b69dcf875392d988f05e97d957694154dac7c6c3a1ef488259a49be22"
++const rgProducerSource = "f77b9fb864bca56e1c0b2cf452d0a93ed69e78fe1be06ffef4f97ff6830242ca"
+ 
+ // END rgProducerSource
+ 
