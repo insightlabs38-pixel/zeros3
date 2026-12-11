@@ -1,0 +1,44 @@
+// lr437SamplePack explores three bounded physical neighborhoods of
+// live raw records. It does not change record encoding or selection policy.
+func lr437SamplePack(st *packState,u packUsage,live *liveSet,opt repackOptions,res *RepackResult,h *packHandles,cp **packCompressor)(float64,error){
+ const window int64=512<<10
+ _,es,e:=loadPackFile(st.packs[u.idx].path)
+ if e!=nil{return 0,e}
+ eligible:=func(rec packEntry)bool{
+  return rec.codec==packCodecRaw&&rec.logical>0&&rec.logical<=uint32(window)&&live.has(rec.sha)
+ }
+ var total int64
+ for _,rec:=range es{if eligible(rec){total+=int64(rec.logical)}}
+ if total==0{return 0,nil}
+ cuts:=[4]int64{0,total/3,total-total/3,total}
+ var chosen,encoded [3]int64
+ var pos int64
+ for _,rec:=range es{
+  if !eligible(rec){continue}
+  n:=int64(rec.logical)
+  midpoint:=pos+n/2
+  pos+=n
+  group:=0
+  for group<2 && midpoint>=cuts[group+1]{group++}
+  limit:=window
+  center:=cuts[group]+(cuts[group+1]-cuts[group])/2
+  if total<=3*window{
+   group=0
+   limit=3*window
+  }else if midpoint<center-window/2||midpoint>=center+window/2{continue}
+  if chosen[group]+n>limit{continue}
+  loc:=packLoc{pack:u.idx,tier:u.tier,codec:rec.codec,logical:rec.logical,stored:rec.stored,off:rec.off}
+  data,err:=st.readPackedH(rec.sha,loc,h);if err!=nil{return 0,err}
+  if *cp==nil{*cp=newBlockCompressor(true,opt.BlockLog)}
+  out,_:=(*cp).encode(data)
+  chosen[group]+=int64(len(data))
+  encoded[group]+=int64(len(out))
+  res.BenefitProbeBytes+=int64(len(data))
+ }
+ if total<=3*window{return float64(chosen[0]-encoded[0]),nil}
+ var saved float64
+ for i,n:=range chosen{
+  if n!=0{saved+=float64(cuts[i+1]-cuts[i])*float64(n-encoded[i])/float64(n)}
+ }
+ return saved,nil
+}
