@@ -1,0 +1,82 @@
+=== RUN   TestMA1171BudgetProbe
+=== RUN   TestMA1171BudgetProbe/zlib-1.4
+    ma1171_test.go:122: kind=zlib-1.4 budget=0 pair=0 variant=false cpu=87659000 alloc=17227264 probe=1637073 memo_read=0 memo_hits=0 memo_charge=0 written=1654657
+    ma1171_test.go:122: kind=zlib-1.4 budget=64 pair=0 variant=true cpu=83428000 alloc=17159416 probe=1637073 memo_read=193278 memo_hits=3 memo_charge=62695 written=1654657
+    ma1171_test.go:122: kind=zlib-1.4 budget=512 pair=0 variant=true cpu=70096000 alloc=17313584 probe=1637073 memo_read=1635281 memo_hits=12 memo_charge=424951 written=1654657
+    ma1171_test.go:122: kind=zlib-1.4 budget=256 pair=0 variant=true cpu=73761000 alloc=17409800 probe=1637073 memo_read=946258 memo_hits=9 memo_charge=240587 written=1654657
+    ma1171_test.go:122: kind=zlib-1.4 budget=64 pair=1 variant=true cpu=78211000 alloc=17153000 probe=1637073 memo_read=193278 memo_hits=3 memo_charge=62695 written=1654657
+    ma1171_test.go:122: kind=zlib-1.4 budget=256 pair=1 variant=true cpu=79307000 alloc=17411600 probe=1637073 memo_read=946258 memo_hits=9 memo_charge=240587 written=1654657
+    ma1171_test.go:122: kind=zlib-1.4 budget=0 pair=1 variant=false cpu=92335000 alloc=17081936 probe=1637073 memo_read=0 memo_hits=0 memo_charge=0 written=1654657
+    ma1171_test.go:122: kind=zlib-1.4 budget=512 pair=1 variant=true cpu=72011000 alloc=17311224 probe=1637073 memo_read=1635281 memo_hits=12 memo_charge=424951 written=1654657
+    ma1171_test.go:122: kind=zlib-1.4 budget=256 pair=2 variant=true cpu=69058000 alloc=17411600 probe=1637073 memo_read=946258 memo_hits=9 memo_charge=240587 written=1654657
+    ma1171_test.go:122: kind=zlib-1.4 budget=512 pair=2 variant=true cpu=67653000 alloc=17248040 probe=1637073 memo_read=1635281 memo_hits=12 memo_charge=424951 written=1654657
+    ma1171_test.go:122: kind=zlib-1.4 budget=64 pair=2 variant=true cpu=84830000 alloc=17153288 probe=1637073 memo_read=193278 memo_hits=3 memo_charge=62695 written=1654657
+    ma1171_test.go:122: kind=zlib-1.4 budget=0 pair=2 variant=false cpu=81474000 alloc=17150024 probe=1637073 memo_read=0 memo_hits=0 memo_charge=0 written=1654657
+    ma1171_test.go:122: kind=zlib-1.4 budget=512 pair=3 variant=true cpu=86091000 alloc=17256248 probe=1637073 memo_read=1635281 memo_hits=12 memo_charge=424951 written=1654657
+    ma1171_test.go:122: kind=zlib-1.4 budget=0 pair=3 variant=false cpu=88464000 alloc=17085040 probe=1637073 memo_read=0 memo_hits=0 memo_charge=0 written=1654657
+    ma1171_test.go:122: kind=zlib-1.4 budget=256 pair=3 variant=true cpu=79615000 alloc=17346064 probe=1637073 memo_read=946258 memo_hits=9 memo_charge=240587 written=1654657
+    ma1171_test.go:122: kind=zlib-1.4 budget=64 pair=3 variant=true cpu=88254000 alloc=17153288 probe=1637073 memo_read=193278 memo_hits=3 memo_charge=62695 written=1654657
+    ma1171_test.go:122: kind=zlib-1.4 budget=256 pair=4 variant=true cpu=83306000 alloc=17418016 probe=1637073 memo_read=946258 memo_hits=9 memo_charge=240587 written=1654657
+    ma1171_test.go:122: kind=zlib-1.4 budget=0 pair=4 variant=false cpu=84144000 alloc=17082488 probe=1637073 memo_read=0 memo_hits=0 memo_charge=0 written=1654657
+    ma1171_test.go:122: kind=zlib-1.4 budget=512 pair=4 variant=true cpu=67164000 alloc=17245976 probe=1637073 memo_read=1635281 memo_hits=12 memo_charge=424951 written=1654657
+    ma1171_test.go:122: kind=zlib-1.4 budget=64 pair=4 variant=true cpu=75421000 alloc=17153288 probe=1637073 memo_read=193278 memo_hits=3 memo_charge=62695 written=1654657
+    ma1171_test.go:122: kind=zlib-1.4 budget=0 pair=5 variant=false cpu=82209000 alloc=17081936 probe=1637073 memo_read=0 memo_hits=0 memo_charge=0 written=1654657
+    ma1171_test.go:122: kind=zlib-1.4 budget=256 pair=5 variant=true cpu=72864000 alloc=17354840 probe=1637073 memo_read=946258 memo_hits=9 memo_charge=240587 written=1654657
+    ma1171_test.go:122: kind=zlib-1.4 budget=64 pair=5 variant=true cpu=79198000 alloc=17151480 probe=1637073 memo_read=193278 memo_hits=3 memo_charge=62695 written=1654657
+    ma1171_test.go:122: kind=zlib-1.4 budget=512 pair=5 variant=true cpu=62752000 alloc=17322232 probe=1637073 memo_read=1635281 memo_hits=12 memo_charge=424951 written=1654657
+=== RUN   TestMA1171BudgetProbe/sqlite-autoconf-3550000
+    ma1171_test.go:122: kind=sqlite-autoconf-3550000 budget=0 pair=0 variant=false cpu=263644000 alloc=37571024 probe=1604818 memo_read=0 memo_hits=0 memo_charge=0 written=3599624
+    ma1171_test.go:122: kind=sqlite-autoconf-3550000 budget=64 pair=0 variant=true cpu=250396000 alloc=38170280 probe=1604818 memo_read=220451 memo_hits=2 memo_charge=62627 written=3599624
+    ma1171_test.go:122: kind=sqlite-autoconf-3550000 budget=512 pair=0 variant=true cpu=223402000 alloc=38604912 probe=1604818 memo_read=1598236 memo_hits=22 memo_charge=453604 written=3599624
+    ma1171_test.go:122: kind=sqlite-autoconf-3550000 budget=256 pair=0 variant=true cpu=234195000 alloc=38445888 probe=1604818 memo_read=892476 memo_hits=15 memo_charge=258356 written=3599624
+    ma1171_test.go:122: kind=sqlite-autoconf-3550000 budget=64 pair=1 variant=true cpu=242311000 alloc=38163152 probe=1604818 memo_read=220451 memo_hits=2 memo_charge=62627 written=3599624
+    ma1171_test.go:122: kind=sqlite-autoconf-3550000 budget=256 pair=1 variant=true cpu=262356000 alloc=38386488 probe=1604818 memo_read=892476 memo_hits=15 memo_charge=258356 written=3599624
+    ma1171_test.go:122: kind=sqlite-autoconf-3550000 budget=0 pair=1 variant=false cpu=254177000 alloc=38118632 probe=1604818 memo_read=0 memo_hits=0 memo_charge=0 written=3599624
+    ma1171_test.go:122: kind=sqlite-autoconf-3550000 budget=512 pair=1 variant=true cpu=232412000 alloc=38594968 probe=1604818 memo_read=1598236 memo_hits=22 memo_charge=453604 written=3599624
+    ma1171_test.go:122: kind=sqlite-autoconf-3550000 budget=256 pair=2 variant=true cpu=237739000 alloc=38385952 probe=1604818 memo_read=892476 memo_hits=15 memo_charge=258356 written=3599624
+    ma1171_test.go:122: kind=sqlite-autoconf-3550000 budget=512 pair=2 variant=true cpu=237306000 alloc=38589408 probe=1604818 memo_read=1598236 memo_hits=22 memo_charge=453604 written=3599624
+    ma1171_test.go:122: kind=sqlite-autoconf-3550000 budget=64 pair=2 variant=true cpu=250330000 alloc=38162624 probe=1604818 memo_read=220451 memo_hits=2 memo_charge=62627 written=3599624
+    ma1171_test.go:122: kind=sqlite-autoconf-3550000 budget=0 pair=2 variant=false cpu=267531000 alloc=38095408 probe=1604818 memo_read=0 memo_hits=0 memo_charge=0 written=3599624
+    ma1171_test.go:122: kind=sqlite-autoconf-3550000 budget=512 pair=3 variant=true cpu=230104000 alloc=38588160 probe=1604818 memo_read=1598236 memo_hits=22 memo_charge=453604 written=3599624
+    ma1171_test.go:122: kind=sqlite-autoconf-3550000 budget=0 pair=3 variant=false cpu=250393000 alloc=38102200 probe=1604818 memo_read=0 memo_hits=0 memo_charge=0 written=3599624
+    ma1171_test.go:122: kind=sqlite-autoconf-3550000 budget=256 pair=3 variant=true cpu=231245000 alloc=38371192 probe=1604818 memo_read=892476 memo_hits=15 memo_charge=258356 written=3599624
+    ma1171_test.go:122: kind=sqlite-autoconf-3550000 budget=64 pair=3 variant=true cpu=499053000 alloc=38242912 probe=1604818 memo_read=220451 memo_hits=2 memo_charge=62627 written=3599624
+    ma1171_test.go:122: kind=sqlite-autoconf-3550000 budget=256 pair=4 variant=true cpu=251806000 alloc=38394416 probe=1604818 memo_read=892476 memo_hits=15 memo_charge=258356 written=3599624
+    ma1171_test.go:122: kind=sqlite-autoconf-3550000 budget=0 pair=4 variant=false cpu=264579000 alloc=38095408 probe=1604818 memo_read=0 memo_hits=0 memo_charge=0 written=3599624
+    ma1171_test.go:122: kind=sqlite-autoconf-3550000 budget=512 pair=4 variant=true cpu=318889000 alloc=38653984 probe=1604818 memo_read=1598236 memo_hits=22 memo_charge=453604 written=3599624
+    ma1171_test.go:122: kind=sqlite-autoconf-3550000 budget=64 pair=4 variant=true cpu=267023000 alloc=38162352 probe=1604818 memo_read=220451 memo_hits=2 memo_charge=62627 written=3599624
+    ma1171_test.go:122: kind=sqlite-autoconf-3550000 budget=0 pair=5 variant=false cpu=259583000 alloc=38167752 probe=1604818 memo_read=0 memo_hits=0 memo_charge=0 written=3599624
+    ma1171_test.go:122: kind=sqlite-autoconf-3550000 budget=256 pair=5 variant=true cpu=242543000 alloc=38444928 probe=1604818 memo_read=892476 memo_hits=15 memo_charge=258356 written=3599624
+    ma1171_test.go:122: kind=sqlite-autoconf-3550000 budget=64 pair=5 variant=true cpu=255957000 alloc=38242912 probe=1604818 memo_read=220451 memo_hits=2 memo_charge=62627 written=3599624
+    ma1171_test.go:122: kind=sqlite-autoconf-3550000 budget=512 pair=5 variant=true cpu=226305000 alloc=38645768 probe=1604818 memo_read=1598236 memo_hits=22 memo_charge=453604 written=3599624
+=== RUN   TestMA1171BudgetProbe/curl-8.14.1
+    ma1171_test.go:122: kind=curl-8.14.1 budget=0 pair=0 variant=false cpu=782877000 alloc=63345360 probe=1746866 memo_read=0 memo_hits=0 memo_charge=0 written=4624160
+    ma1171_test.go:122: kind=curl-8.14.1 budget=64 pair=0 variant=true cpu=361556000 alloc=63916160 probe=1746866 memo_read=299330 memo_hits=3 memo_charge=57207 written=4624160
+    ma1171_test.go:122: kind=curl-8.14.1 budget=512 pair=0 variant=true cpu=346835000 alloc=64190296 probe=1746866 memo_read=1739637 memo_hits=12 memo_charge=296587 written=4624160
+    ma1171_test.go:122: kind=curl-8.14.1 budget=256 pair=0 variant=true cpu=530947000 alloc=64214896 probe=1746866 memo_read=1215349 memo_hits=10 memo_charge=248615 written=4624160
+    ma1171_test.go:122: kind=curl-8.14.1 budget=64 pair=1 variant=true cpu=345738000 alloc=63916160 probe=1746866 memo_read=299330 memo_hits=3 memo_charge=57207 written=4624160
+    ma1171_test.go:122: kind=curl-8.14.1 budget=256 pair=1 variant=true cpu=349012000 alloc=64190248 probe=1746866 memo_read=1215349 memo_hits=10 memo_charge=248615 written=4624160
+    ma1171_test.go:122: kind=curl-8.14.1 budget=0 pair=1 variant=false cpu=387576000 alloc=63853312 probe=1746866 memo_read=0 memo_hits=0 memo_charge=0 written=4624160
+    ma1171_test.go:122: kind=curl-8.14.1 budget=512 pair=1 variant=true cpu=401686000 alloc=64173864 probe=1746866 memo_read=1739637 memo_hits=12 memo_charge=296587 written=4624160
+    ma1171_test.go:122: kind=curl-8.14.1 budget=256 pair=2 variant=true cpu=391032000 alloc=64132928 probe=1746866 memo_read=1215349 memo_hits=10 memo_charge=248615 written=4624160
+    ma1171_test.go:122: kind=curl-8.14.1 budget=512 pair=2 variant=true cpu=340214000 alloc=64173864 probe=1746866 memo_read=1739637 memo_hits=12 memo_charge=296587 written=4624160
+    ma1171_test.go:122: kind=curl-8.14.1 budget=64 pair=2 variant=true cpu=669725000 alloc=63924376 probe=1746866 memo_read=299330 memo_hits=3 memo_charge=57207 written=4624160
+    ma1171_test.go:122: kind=curl-8.14.1 budget=0 pair=2 variant=false cpu=357587000 alloc=63869744 probe=1746866 memo_read=0 memo_hits=0 memo_charge=0 written=4624160
+    ma1171_test.go:122: kind=curl-8.14.1 budget=512 pair=3 variant=true cpu=385836000 alloc=64182080 probe=1746866 memo_read=1739637 memo_hits=12 memo_charge=296587 written=4624160
+    ma1171_test.go:122: kind=curl-8.14.1 budget=0 pair=3 variant=false cpu=493290000 alloc=63927064 probe=1746866 memo_read=0 memo_hits=0 memo_charge=0 written=4624160
+    ma1171_test.go:122: kind=curl-8.14.1 budget=256 pair=3 variant=true cpu=339673000 alloc=64125192 probe=1746866 memo_read=1215349 memo_hits=10 memo_charge=248615 written=4624160
+    ma1171_test.go:122: kind=curl-8.14.1 budget=64 pair=3 variant=true cpu=380411000 alloc=63916160 probe=1746866 memo_read=299330 memo_hits=3 memo_charge=57207 written=4624160
+    ma1171_test.go:122: kind=curl-8.14.1 budget=256 pair=4 variant=true cpu=337773000 alloc=64151952 probe=1746866 memo_read=1215349 memo_hits=10 memo_charge=248615 written=4624160
+    ma1171_test.go:122: kind=curl-8.14.1 budget=0 pair=4 variant=false cpu=359283000 alloc=63853312 probe=1746866 memo_read=0 memo_hits=0 memo_charge=0 written=4624160
+    ma1171_test.go:122: kind=curl-8.14.1 budget=512 pair=4 variant=true cpu=430295000 alloc=64190296 probe=1746866 memo_read=1739637 memo_hits=12 memo_charge=296587 written=4624160
+    ma1171_test.go:122: kind=curl-8.14.1 budget=64 pair=4 variant=true cpu=397730000 alloc=63932592 probe=1746866 memo_read=299330 memo_hits=3 memo_charge=57207 written=4624160
+    ma1171_test.go:122: kind=curl-8.14.1 budget=0 pair=5 variant=false cpu=543094000 alloc=63861528 probe=1746866 memo_read=0 memo_hits=0 memo_charge=0 written=4624160
+    ma1171_test.go:122: kind=curl-8.14.1 budget=256 pair=5 variant=true cpu=349044000 alloc=64141144 probe=1746866 memo_read=1215349 memo_hits=10 memo_charge=248615 written=4624160
+    ma1171_test.go:122: kind=curl-8.14.1 budget=64 pair=5 variant=true cpu=390338000 alloc=63989912 probe=1746866 memo_read=299330 memo_hits=3 memo_charge=57207 written=4624160
+    ma1171_test.go:122: kind=curl-8.14.1 budget=512 pair=5 variant=true cpu=514852000 alloc=64255832 probe=1746866 memo_read=1739637 memo_hits=12 memo_charge=296587 written=4624160
+--- PASS: TestMA1171BudgetProbe (31.99s)
+    --- PASS: TestMA1171BudgetProbe/zlib-1.4 (3.60s)
+    --- PASS: TestMA1171BudgetProbe/sqlite-autoconf-3550000 (11.75s)
+    --- PASS: TestMA1171BudgetProbe/curl-8.14.1 (16.65s)
+PASS
+ok  	zeros3	32.004s
