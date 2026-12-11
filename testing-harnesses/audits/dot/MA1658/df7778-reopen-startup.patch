@@ -1,0 +1,152 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -15953,6 +15953,8 @@
+ 		}
+ 		return hi-lo >= need
+ 	}
++	const scanBlock = 1024
++	var blocks [][]packEntry
+ 	for fill(int(rh)) {
+ 		hb := buf[lo : lo+int(rh)]
+ 		e := packEntry{v2: sc.v2}
+@@ -15986,10 +15988,21 @@
+ 			break // a reserved byte or (format 2) the digest anchor disagrees
+ 		}
+ 		e.off = uint64(sc.valid) + uint64(rh)
++		if len(sc.entries) == scanBlock {
++			blocks = append(blocks, sc.entries)
++			sc.entries = make([]packEntry, 0, scanBlock)
++		}
+ 		sc.entries = append(sc.entries, e)
+ 		sc.valid += rh + int64(e.stored)
+ 		lo += int(rh) + int(e.stored)
+ 	}
++	if len(blocks) != 0 {
++		all := make([]packEntry, 0, len(blocks)*scanBlock+len(sc.entries))
++		for _, block := range blocks {
++			all = append(all, block...)
++		}
++		sc.entries = append(all, sc.entries...)
++	}
+ 	// A pack index cannot repeat a digest and the writer never emits one: a
+ 	// repeated digest ends the valid prefix like any other invalid record.
+ 	var set packDigestSet
+@@ -15997,19 +16010,38 @@
+ 	for i := range sc.entries {
+ 		set.add(&sc.entries[i].sha)
+ 	}
+-	if set.hits > 0 {
+-		seen := make(map[[32]byte]struct{}, len(sc.entries))
+-		for i, e := range sc.entries {
+-			if _, dup := seen[e.sha]; dup {
+-				sc.entries, sc.valid = sc.entries[:i], int64(e.off)-rh
+-				break
+-			}
+-			seen[e.sha] = struct{}{}
+-		}
++	if duplicate := firstSegmentRepeat(sc.entries, &set); duplicate >= 0 {
++		sc.valid = int64(sc.entries[duplicate].off) - rh
++		sc.entries = sc.entries[:duplicate]
+ 	}
+ 	return sc, nil
+ }
+ 
++// A repeated digest necessarily shares a repeated bit. Compare full digests
++// for every such candidate and retain the original physical order.
++func firstSegmentRepeat(entries []packEntry, set *packDigestSet) int {
++	if set.hits == 0 {
++		return -1
++	}
++	n := len(entries)
++	if set.hits <= n/2 {
++		n = 2 * set.hits
++	}
++	seen := make(map[[32]byte]struct{}, n)
++	for i := range entries {
++		sum := &entries[i].sha
++		w, b := set.slot(sum)
++		if set.again[w]&b == 0 {
++			continue
++		}
++		if _, duplicate := seen[*sum]; duplicate {
++			return i
++		}
++		seen[*sum] = struct{}{}
++	}
++	return -1
++}
++
+ // recoverSegments runs at open, before serving: it validates every segment,
+ // cuts torn tails, finishes interrupted seals, re-adopts the newest small segment
+ // as the active one and seals the others.
+@@ -16536,12 +16568,22 @@
+ // decodeTxnUnit returns the unit b encodes, or false when b is not a unit of
+ // this store under key (ordinary content, or another store's unit).
+ func decodeTxnUnit(key []byte, store [16]byte, b []byte) (txnUnit, bool) {
++	return decodeTxnUnitMAC(key, store, b, nil)
++}
++
++// decodeTxnUnitMAC may reuse a verifier keyed for the current segment read.
++// Reset starts the same HMAC for each independent record.
++func decodeTxnUnitMAC(key []byte, store [16]byte, b []byte, mac hash.Hash) (txnUnit, bool) {
+ 	var t txnUnit
+ 	if len(b) < txnFixedBytes || string(b[:4]) != txnMagic {
+ 		return t, false
+ 	}
+ 	body, sum := b[:len(b)-sha256.Size], b[len(b)-sha256.Size:]
+-	mac := hmac.New(sha256.New, key)
++	if mac == nil {
++		mac = hmac.New(sha256.New, key)
++	} else {
++		mac.Reset()
++	}
+ 	mac.Write(body)
+ 	if !hmac.Equal(mac.Sum(nil), sum) {
+ 		return t, false
+@@ -16743,6 +16785,7 @@
+ 	}
+ 	size, sealed := fi.Size(), st.end()
+ 	k := -1
++	var compare []byte
+ 	for i := range units {
+ 		u := &units[i]
+ 		if u.end() <= sealed {
+@@ -16752,7 +16795,8 @@
+ 			return 0, fmt.Errorf("txn redo: unit at %d crosses the sealed journal end %d", u.off, sealed)
+ 		}
+ 		if u.end() <= size {
+-			got := make([]byte, len(u.frames))
++			compare = slices.Grow(compare[:0], len(u.frames))[:len(u.frames)]
++			got := compare
+ 			if _, err := f.ReadAt(got, u.off); err != nil {
+ 				return 0, err
+ 			}
+@@ -17080,6 +17124,7 @@
+ 	}
+ 	defer f.Close()
+ 	var out []txnUnit
++	var verifier hash.Hash
+ 	var magic [4]byte
+ 	for _, e := range entries {
+ 		if e.stored < txnFixedBytes {
+@@ -17095,7 +17140,10 @@
+ 		if _, err := f.ReadAt(data, int64(e.off)); err != nil {
+ 			return nil, err
+ 		}
+-		if u, ok := decodeTxnUnit(key, tag, data); ok {
++		if verifier == nil {
++			verifier = hmac.New(sha256.New, key)
++		}
++		if u, ok := decodeTxnUnitMAC(key, tag, data, verifier); ok {
+ 			out = append(out, u)
+ 		}
+ 	}
+@@ -105844,7 +105892,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "947614292d7a587ba8b3a5a7b0689846bab29ccda1dd71d2b88c76e56678d151"
++const rgProducerSource = "6563bb54b14dffb7423bf8d2e97ca3f1879590062ad4529f8c483b74d4632d2d"
+ 
+ // END rgProducerSource
+ 

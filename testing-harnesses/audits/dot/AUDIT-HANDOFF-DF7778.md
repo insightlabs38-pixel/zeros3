@@ -15,6 +15,8 @@ that engine. Do not apply prior-version source seals on this one.
 | [MA1646: confirmed transaction unit workspace](MA1646/RESULT.md) | Independently qualified; retains exact HMAC and byte comparisons. |
 | [MA1652: exact segment digest filter](MA1652/RESULT.md) | Smaller allocation in scan confirmation; no change to digest equality or repeat ordering. |
 | [MA1633: grouped multipart digest text](MA1633/RESULT.md) | Hold; fewer allocations did not materially lower total memory or time. |
+| [MA1655: bounded segment entry staging](MA1655/RESULT.md) | Standalone; no estimate from file length. |
+| [MA1658: combined startup improvements](MA1658/RESULT.md) | Use this instead of stacking MA1646, MA1652 and MA1655. [MA1657](MA1657/RESULT.md) prices all three together against stock. |
 
 DF78 routes non-segment multipart completion through seam-aware
 assembly. Do not infer that DF73/74's multipart reader allocation

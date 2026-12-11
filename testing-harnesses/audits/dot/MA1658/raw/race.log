@@ -1,0 +1,42 @@
+=== RUN   TestMA1646ConfirmedPublicationUnits
+    ma1646_test.go:82: MA1646 row owner=true round=0 arm=0 units=1024 alloc=3960224 count=3075 cpu_ns=17675000
+    ma1646_test.go:82: MA1646 row owner=false round=0 arm=0 units=1024 alloc=3951664 count=2990 cpu_ns=16845000
+--- PASS: TestMA1646ConfirmedPublicationUnits (0.20s)
+=== RUN   TestMA1652ScannerOpenHoldout
+=== RUN   TestMA1652ScannerOpenHoldout/dense
+    ma1652_test.go:84: MA1652 row lane=dense owner=true pair=0 trial=true units=6144 alloc=9805992 count=13475 cpu_ns=111397000 wall_ns=95859933
+    ma1652_test.go:84: MA1652 row lane=dense owner=false pair=0 trial=true units=6144 alloc=9787504 count=13380 cpu_ns=107126000 wall_ns=98280791
+=== RUN   TestMA1652ScannerOpenHoldout/wide
+    ma1652_test.go:84: MA1652 row lane=wide owner=true pair=0 trial=true units=280 alloc=2750616 count=1533 cpu_ns=14953000 wall_ns=13707857
+    ma1652_test.go:84: MA1652 row lane=wide owner=false pair=0 trial=true units=280 alloc=3280872 count=1454 cpu_ns=13541000 wall_ns=13035003
+--- PASS: TestMA1652ScannerOpenHoldout (1.90s)
+    --- PASS: TestMA1652ScannerOpenHoldout/dense (1.43s)
+    --- PASS: TestMA1652ScannerOpenHoldout/wide (0.46s)
+=== RUN   TestMA1652ExactCandidateOrder
+--- PASS: TestMA1652ExactCandidateOrder (0.09s)
+=== RUN   TestMA1655ExactBlockCapacity
+=== RUN   TestMA1655ExactBlockCapacity/256
+    ma1655_test.go:78: MA1655 exact: unit_rows=256 segment_rows=513 signed=2
+=== RUN   TestMA1655ExactBlockCapacity/3182
+    ma1655_test.go:78: MA1655 exact: unit_rows=3182 segment_rows=6365 signed=2
+--- PASS: TestMA1655ExactBlockCapacity (0.90s)
+    --- PASS: TestMA1655ExactBlockCapacity/256 (0.05s)
+    --- PASS: TestMA1655ExactBlockCapacity/3182 (0.85s)
+=== RUN   TestDF56OneBarrier
+=== RUN   TestDF56OneBarrier/txn=false
+=== RUN   TestDF56OneBarrier/txn=true
+--- PASS: TestDF56OneBarrier (0.02s)
+    --- PASS: TestDF56OneBarrier/txn=false (0.01s)
+    --- PASS: TestDF56OneBarrier/txn=true (0.01s)
+=== RUN   TestDF75WriterSelection
+=== RUN   TestDF75WriterSelection/new-store-units
+=== RUN   TestDF75WriterSelection/split-store-stays-split
+=== RUN   TestDF75WriterSelection/inapplicable-j2
+=== RUN   TestDF75WriterSelection/inapplicable-loose
+--- PASS: TestDF75WriterSelection (0.02s)
+    --- PASS: TestDF75WriterSelection/new-store-units (0.01s)
+    --- PASS: TestDF75WriterSelection/split-store-stays-split (0.01s)
+    --- PASS: TestDF75WriterSelection/inapplicable-j2 (0.00s)
+    --- PASS: TestDF75WriterSelection/inapplicable-loose (0.00s)
+PASS
+ok  	zeros3	4.161s

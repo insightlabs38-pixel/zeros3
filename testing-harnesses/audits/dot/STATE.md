@@ -2,11 +2,11 @@
 
 ## Current checkpoint · DF77/78
 
-- 2026-12-11 22:50 UTC. The active read-only pin is `research/next` at `6f3505b4ce112793e6ea6245bd2485b0f8933416`, engine blob `4eda202b6796f965c3d532772ecff10648ae3a61`. Publish audit artifacts only on `audit/dot`. The older dates, active flags and lease text below are historical.
-- [Latest DF77/78 handoff](AUDIT-HANDOFF-DF7778.md). [MA1641](MA1641/RESULT.md) jointly verified the spill, multipart read buffers and checksum wait patches; use it instead of stacking them. [MA1645](MA1645/RESULT.md) abort work retirement and [MA1646](MA1646/RESULT.md) unit-verification workspace are separate, qualified patches.
-- [MA1643](MA1643/RESULT.md) attributed roughly 80% of sampled checkpoint-open allocations to segment scans and unit reads. [MA1647](MA1647/RESULT.md) held early entry-list sizing after wide-tail inflation; the exact map filter gets a full-open holdout. [MA1640](MA1640/RESULT.md) held fused checkpoint validation.
-- [LR540](LR540/RESULT.md) found a limited real fixed-write-budget repack opportunity, no default change. [LR541](LR541/RESULT.md) bounds call versus byte overhead for transaction-read windows. The native real-read trial and bounded record-list alternative are in progress. [Ideas](IDEAS-DF7778.md) records the next verification gates.
-- Earlier [DF73/74 handoff](AUDIT-HANDOFF-DF7374.md) remains valid only for its exact source pin.
+- 2026-12-11 23:04 UTC. Read-only pin: `research/next` at `6f3505b4ce112793e6ea6245bd2485b0f8933416`, engine blob `4eda202b6796f965c3d532772ecff10648ae3a61`. Audit artifacts only on `audit/dot`. The older dates and lease text below are historical.
+- [DF77/78 handoff](AUDIT-HANDOFF-DF7778.md). Use [MA1658](MA1658/RESULT.md) in place of three individual startup patches. [MA1657](MA1657/RESULT.md) measured about 38% less allocated bytes on dense owner and shared opens, 5–15% less on mixed widths; 120 exact signed reopen reads.
+- [MA1641](MA1641/RESULT.md) is the separately qualified multipart and spill bundle. [MA1645](MA1645/RESULT.md) is the standalone abort patch.
+- [MA1656](MA1656/RESULT.md) did not establish a cold-cache benefit. [MA1659](MA1659/RESULT.md) fused owner scan reads, but staging added memory; compact staging, exact journal run reads and namespace cache admission are follow-ups, not recommendations.
+- [LR540](LR540/RESULT.md) kept the repack default. [Ideas](IDEAS-DF7778.md) records next verification gates. [DF73/74 handoff](AUDIT-HANDOFF-DF7374.md) remains historical.
 
 ## Older checkpoints
 
