@@ -1,0 +1,5 @@
+# MA1428: narrowly test pruning-watermark invalidation
+
+The exact graph-flip experiment did not establish an incremental witness after these actual history-prune transitions. The fallback stress test also ruled out clearing every partial sample on every mark. Instead test the known operation specifically: remember the committed journal sequence of a prune that removed actual versions, and reject a partial-pack sample marked before that sequence. Store the sample's mark sequence, not whichever prune event happens to be latest at writeback. An all-live current pack retains its existing control; this is not a general invalidator for every way liveness can change.
+
+Compare incumbent, forced fresh, and watermark candidate in the MA1422 online history-retention panel. Also deliberately compute an old-mark sample after a newer prune has committed; it must remain old-stamped and refresh on the genuine next mark. Exact surviving data and all the existing stage gates stay unchanged. A global prune watermark can conservatively re-sample unrelated packs and repeated prunes may consume the per-pass budget; evaluate that before any default recommendation.
