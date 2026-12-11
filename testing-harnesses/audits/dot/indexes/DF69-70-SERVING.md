@@ -15,3 +15,9 @@ Closed read-only baseline `08fcb4bc81baa544ca6de6cd497847a66afe47a3`. Engine Git
 - [MA1160](../MA1160/RESULT.md) crossed key lengths and record counts and selected the payload guard for its legacy-only allocation win. [MA1163](../MA1163/PLAN.md) asks whether a clean shared parser keeps that result. [LR434](../LR434/RESULT.md) shows synthetic feedback clock sensitivity; [LR435](../LR435/PLAN.md) is the actual live-cache follow-up.
 
 **Qualified latest optional metadata bundle:** [MA1162](../MA1162/RESULT.md) passes full normal/race gates with MA1161 accounting and unchanged producer keys. This is one combined patch against the pinned base, not an add-on to standalone MA1161 or historical MA1153. MA1152 remains the independent root-serving portfolio.
+
+## Exact replay and live feedback follow-up
+
+- [MA1164](../MA1164/RESULT.md) exact legacy JSON replay and shared scanner on the same pinned source; leave binary format and producer keys alone. Independent of the serving portfolios.
+- [MA1165](../MA1165/RESULT.md) tests accounting without the second lookup. [LR435](../LR435/RESULT.md) measured higher 4 MiB CPU in one test; [MA1166](../MA1166/RESULT.md) completed 27,648 exact signed responses with non-reproducing CPU direction. No throughput or default recommendation.
+- Storage follow-through: [LR436](../LR436/RESULT.md) prefix controls, [LR437](../LR437/RESULT.md) three-center diagnostic, [LR438](../LR438/PLAN.md) holdout underway. Distinguish engine pack bytes from physical device I/O.
