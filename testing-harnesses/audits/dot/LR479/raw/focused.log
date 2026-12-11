@@ -1,0 +1,24 @@
+=== RUN   TestLR479RankStage
+=== RUN   TestLR479RankStage/8192-0
+    lr479_rank_stage_test.go:89: LR479 n=8192 source_limit=0 decorate=false pair=0 temp_rank_slots=0 ns=702409191 alloc=149934704 copies=16384 packs=5
+    lr479_rank_stage_test.go:89: LR479 n=8192 source_limit=0 decorate=true pair=0 temp_rank_slots=0 ns=1245828459 alloc=147345664 copies=16384 packs=5
+    lr479_rank_stage_test.go:89: LR479 n=8192 source_limit=0 decorate=true pair=1 temp_rank_slots=0 ns=717657287 alloc=148819728 copies=16384 packs=5
+    lr479_rank_stage_test.go:89: LR479 n=8192 source_limit=0 decorate=false pair=1 temp_rank_slots=0 ns=1071832045 alloc=148021880 copies=16384 packs=5
+    lr479_rank_stage_test.go:89: LR479 n=8192 source_limit=0 decorate=false pair=2 temp_rank_slots=0 ns=714241370 alloc=149799240 copies=16384 packs=5
+    lr479_rank_stage_test.go:89: LR479 n=8192 source_limit=0 decorate=true pair=2 temp_rank_slots=0 ns=1129346717 alloc=150746224 copies=16384 packs=5
+    lr479_rank_stage_test.go:89: LR479 n=8192 source_limit=0 decorate=true pair=3 temp_rank_slots=0 ns=707749081 alloc=147197528 copies=16384 packs=5
+    lr479_rank_stage_test.go:89: LR479 n=8192 source_limit=0 decorate=false pair=3 temp_rank_slots=0 ns=713786591 alloc=147886200 copies=16384 packs=5
+=== RUN   TestLR479RankStage/16384-1
+    lr479_rank_stage_test.go:89: LR479 n=16384 source_limit=1 decorate=false pair=0 temp_rank_slots=0 ns=157971798 alloc=62110728 copies=2048 packs=16
+    lr479_rank_stage_test.go:89: LR479 n=16384 source_limit=1 decorate=true pair=0 temp_rank_slots=0 ns=158038992 alloc=62094600 copies=2048 packs=16
+    lr479_rank_stage_test.go:89: LR479 n=16384 source_limit=1 decorate=true pair=1 temp_rank_slots=0 ns=166188419 alloc=62929808 copies=2048 packs=16
+    lr479_rank_stage_test.go:89: LR479 n=16384 source_limit=1 decorate=false pair=1 temp_rank_slots=0 ns=168141826 alloc=62919392 copies=2048 packs=16
+    lr479_rank_stage_test.go:89: LR479 n=16384 source_limit=1 decorate=false pair=2 temp_rank_slots=0 ns=231298832 alloc=63045712 copies=2048 packs=16
+    lr479_rank_stage_test.go:89: LR479 n=16384 source_limit=1 decorate=true pair=2 temp_rank_slots=0 ns=210077364 alloc=62923096 copies=2048 packs=16
+    lr479_rank_stage_test.go:89: LR479 n=16384 source_limit=1 decorate=true pair=3 temp_rank_slots=0 ns=192777135 alloc=62108352 copies=2048 packs=16
+    lr479_rank_stage_test.go:89: LR479 n=16384 source_limit=1 decorate=false pair=3 temp_rank_slots=0 ns=200966558 alloc=62102544 copies=2048 packs=16
+--- PASS: TestLR479RankStage (12.58s)
+    --- PASS: TestLR479RankStage/8192-0 (8.30s)
+    --- PASS: TestLR479RankStage/16384-1 (4.28s)
+PASS
+ok  	zeros3	12.591s
