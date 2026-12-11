@@ -1,0 +1,36 @@
+=== RUN   TestMA1320TypedApply
+=== RUN   TestMA1320TypedApply/production
+    ma1320_test.go:113: lane=production keys=768 ids=34560 frames=6 pair=0 mode=0 wall=49922530 alloc=38739608 mallocs=160175 calibration=false heap_delta=-16347872
+    ma1320_test.go:113: lane=production keys=768 ids=34560 frames=6 pair=0 mode=1 wall=33289791 alloc=30941816 mallocs=119158 calibration=false heap_delta=-16366936
+    ma1320_test.go:113: lane=production keys=768 ids=34560 frames=6 pair=1 mode=1 wall=36050133 alloc=30941816 mallocs=119158 calibration=false heap_delta=-16363144
+    ma1320_test.go:113: lane=production keys=768 ids=34560 frames=6 pair=1 mode=0 wall=39817056 alloc=38037512 mallocs=160068 calibration=false heap_delta=-16363144
+    ma1320_test.go:113: lane=production keys=768 ids=34560 frames=6 pair=2 mode=0 wall=41994360 alloc=36851152 mallocs=160042 calibration=false heap_delta=-16355040
+    ma1320_test.go:113: lane=production keys=768 ids=34560 frames=6 pair=2 mode=1 wall=31209769 alloc=30254632 mallocs=119130 calibration=false heap_delta=-16363256
+    ma1320_test.go:113: lane=production keys=768 ids=34560 frames=6 pair=3 mode=1 wall=32023629 alloc=32628424 mallocs=119190 calibration=false heap_delta=-16355312
+    ma1320_test.go:113: lane=production keys=768 ids=34560 frames=6 pair=3 mode=0 wall=40168936 alloc=38042760 mallocs=160074 calibration=false heap_delta=-16355288
+    ma1320_test.go:113: lane=production keys=768 ids=34560 frames=6 pair=4 mode=0 wall=95846900 alloc=39236008 mallocs=160119 calibration=true heap_delta=724640
+    ma1320_test.go:113: lane=production keys=768 ids=34560 frames=6 pair=4 mode=1 wall=35548497 alloc=32128976 mallocs=119190 calibration=true heap_delta=368704
+    ma1320_test.go:113: lane=production keys=768 ids=34560 frames=6 pair=5 mode=1 wall=36053568 alloc=33815584 mallocs=119222 calibration=true heap_delta=368704
+    ma1320_test.go:113: lane=production keys=768 ids=34560 frames=6 pair=5 mode=0 wall=42834857 alloc=38043264 mallocs=160077 calibration=true heap_delta=724640
+=== RUN   TestMA1320TypedApply/wide-keys
+    ma1320_test.go:113: lane=wide-keys keys=2304 ids=11520 frames=3 pair=0 mode=0 wall=22221646 alloc=18034296 mallocs=86160 calibration=false heap_delta=-9799616
+    ma1320_test.go:113: lane=wide-keys keys=2304 ids=11520 frames=3 pair=0 mode=1 wall=21645599 alloc=16156128 mallocs=63053 calibration=false heap_delta=-9799872
+    ma1320_test.go:113: lane=wide-keys keys=2304 ids=11520 frames=3 pair=1 mode=1 wall=19726057 alloc=16843768 mallocs=63084 calibration=false heap_delta=-9792112
+    ma1320_test.go:113: lane=wide-keys keys=2304 ids=11520 frames=3 pair=1 mode=0 wall=22091200 alloc=19227384 mallocs=86203 calibration=false heap_delta=-9792408
+    ma1320_test.go:113: lane=wide-keys keys=2304 ids=11520 frames=3 pair=2 mode=0 wall=21541949 alloc=19231688 mallocs=86202 calibration=false heap_delta=-9792408
+    ma1320_test.go:113: lane=wide-keys keys=2304 ids=11520 frames=3 pair=2 mode=1 wall=19688663 alloc=16155864 mallocs=63051 calibration=false heap_delta=-9253128
+    ma1320_test.go:113: lane=wide-keys keys=2304 ids=11520 frames=3 pair=3 mode=1 wall=18948833 alloc=14969880 mallocs=63027 calibration=false heap_delta=-9792384
+    ma1320_test.go:113: lane=wide-keys keys=2304 ids=11520 frames=3 pair=3 mode=0 wall=25974789 alloc=19925080 mallocs=86244 calibration=false heap_delta=-9792344
+    ma1320_test.go:113: lane=wide-keys keys=2304 ids=11520 frames=3 pair=4 mode=0 wall=24657926 alloc=19918880 mallocs=86230 calibration=true heap_delta=650416
+    ma1320_test.go:113: lane=wide-keys keys=2304 ids=11520 frames=3 pair=4 mode=1 wall=22572150 alloc=16155864 mallocs=63051 calibration=true heap_delta=368704
+    ma1320_test.go:113: lane=wide-keys keys=2304 ids=11520 frames=3 pair=5 mode=1 wall=23059349 alloc=16844224 mallocs=63087 calibration=true heap_delta=368704
+    ma1320_test.go:113: lane=wide-keys keys=2304 ids=11520 frames=3 pair=5 mode=0 wall=35856527 alloc=19232328 mallocs=86206 calibration=true heap_delta=650416
+--- PASS: TestMA1320TypedApply (5.39s)
+    --- PASS: TestMA1320TypedApply/production (3.47s)
+    --- PASS: TestMA1320TypedApply/wide-keys (1.92s)
+=== RUN   TestMA1320TypedFrameEquivalence
+    ma1320_trial_test.go:58: prune-history: malformed version ID "00112233445566778899AABBCCDDEEFF"
+--- FAIL: TestMA1320TypedFrameEquivalence (0.00s)
+FAIL
+exit status 1
+FAIL	zeros3	5.407s
