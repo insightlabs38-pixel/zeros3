@@ -1,0 +1,44 @@
+=== RUN   TestMA1621RepeatedLeafRosters
+    ma1621_test.go:73: MA1621 exact lane=adjacent-root pair=0 arm=0 roots=32 reads=4 hits=0 alloc=234552 nalloc=36 cpu_ns=1250000 wall_ns=926705
+    ma1621_test.go:73: MA1621 exact lane=adjacent-root pair=0 arm=1 roots=32 reads=4 hits=0 alloc=234536 nalloc=36 cpu_ns=509000 wall_ns=504921
+    ma1621_test.go:73: MA1621 exact lane=adjacent-root pair=1 arm=1 roots=32 reads=4 hits=0 alloc=234536 nalloc=36 cpu_ns=671000 wall_ns=668127
+    ma1621_test.go:73: MA1621 exact lane=adjacent-root pair=1 arm=0 roots=32 reads=4 hits=0 alloc=234536 nalloc=36 cpu_ns=539000 wall_ns=537360
+    ma1621_test.go:73: MA1621 exact lane=adjacent-root pair=2 arm=0 roots=32 reads=4 hits=0 alloc=234536 nalloc=36 cpu_ns=445000 wall_ns=443428
+    ma1621_test.go:73: MA1621 exact lane=adjacent-root pair=2 arm=1 roots=32 reads=4 hits=0 alloc=234536 nalloc=36 cpu_ns=528000 wall_ns=525712
+    ma1621_test.go:73: MA1621 exact lane=adjacent-root pair=3 arm=1 roots=32 reads=4 hits=0 alloc=234536 nalloc=36 cpu_ns=604000 wall_ns=601836
+    ma1621_test.go:73: MA1621 exact lane=adjacent-root pair=3 arm=0 roots=32 reads=4 hits=0 alloc=234536 nalloc=36 cpu_ns=616000 wall_ns=613735
+    ma1621_test.go:73: MA1621 exact lane=adjacent-root pair=4 arm=0 roots=32 reads=4 hits=0 alloc=234536 nalloc=36 cpu_ns=1264000 wall_ns=701186
+    ma1621_test.go:73: MA1621 exact lane=adjacent-root pair=4 arm=1 roots=32 reads=4 hits=0 alloc=234536 nalloc=36 cpu_ns=467000 wall_ns=465291
+    ma1621_test.go:73: MA1621 exact lane=changed-first pair=0 arm=0 roots=32 reads=128 hits=0 alloc=7505200 nalloc=1152 cpu_ns=10147000 wall_ns=7774570
+    ma1621_test.go:73: MA1621 exact lane=changed-first pair=0 arm=1 roots=32 reads=68 hits=60 alloc=5464768 nalloc=674 cpu_ns=46924000 wall_ns=46855772
+    ma1621_test.go:73: MA1621 exact lane=changed-first pair=1 arm=1 roots=32 reads=68 hits=60 alloc=5464768 nalloc=674 cpu_ns=35813000 wall_ns=26308657
+    ma1621_test.go:73: MA1621 exact lane=changed-first pair=1 arm=0 roots=32 reads=128 hits=0 alloc=7505200 nalloc=1153 cpu_ns=180367000 wall_ns=142899718
+    ma1621_test.go:73: MA1621 exact lane=changed-first pair=2 arm=0 roots=32 reads=128 hits=0 alloc=7505184 nalloc=1152 cpu_ns=252238000 wall_ns=211324593
+    ma1621_test.go:73: MA1621 exact lane=changed-first pair=2 arm=1 roots=32 reads=68 hits=60 alloc=5464784 nalloc=674 cpu_ns=23826000 wall_ns=20244463
+    ma1621_test.go:73: MA1621 exact lane=changed-first pair=3 arm=1 roots=32 reads=68 hits=60 alloc=5464800 nalloc=674 cpu_ns=8759000 wall_ns=6589566
+    ma1621_test.go:73: MA1621 exact lane=changed-first pair=3 arm=0 roots=32 reads=128 hits=0 alloc=7505216 nalloc=1152 cpu_ns=12299000 wall_ns=9541778
+    ma1621_test.go:73: MA1621 exact lane=changed-first pair=4 arm=0 roots=32 reads=128 hits=0 alloc=7505200 nalloc=1152 cpu_ns=18386000 wall_ns=14518834
+    ma1621_test.go:73: MA1621 exact lane=changed-first pair=4 arm=1 roots=32 reads=68 hits=60 alloc=5464784 nalloc=674 cpu_ns=7526000 wall_ns=5343829
+    ma1621_test.go:73: MA1621 exact lane=changed-last pair=0 arm=0 roots=32 reads=128 hits=0 alloc=7505200 nalloc=1152 cpu_ns=20242000 wall_ns=16842969
+    ma1621_test.go:73: MA1621 exact lane=changed-last pair=0 arm=1 roots=32 reads=68 hits=60 alloc=2403792 nalloc=674 cpu_ns=5781000 wall_ns=4193076
+    ma1621_test.go:73: MA1621 exact lane=changed-last pair=1 arm=1 roots=32 reads=68 hits=60 alloc=2403776 nalloc=674 cpu_ns=3491000 wall_ns=2257821
+    ma1621_test.go:73: MA1621 exact lane=changed-last pair=1 arm=0 roots=32 reads=128 hits=0 alloc=7505184 nalloc=1152 cpu_ns=12638000 wall_ns=9126091
+    ma1621_test.go:73: MA1621 exact lane=changed-last pair=2 arm=0 roots=32 reads=128 hits=0 alloc=7505216 nalloc=1152 cpu_ns=16019000 wall_ns=11511154
+    ma1621_test.go:73: MA1621 exact lane=changed-last pair=2 arm=1 roots=32 reads=68 hits=60 alloc=2403776 nalloc=674 cpu_ns=5776000 wall_ns=3403927
+    ma1621_test.go:73: MA1621 exact lane=changed-last pair=3 arm=1 roots=32 reads=68 hits=60 alloc=2403776 nalloc=674 cpu_ns=5169000 wall_ns=3086144
+    ma1621_test.go:73: MA1621 exact lane=changed-last pair=3 arm=0 roots=32 reads=128 hits=0 alloc=7505184 nalloc=1152 cpu_ns=12134000 wall_ns=8599934
+    ma1621_test.go:73: MA1621 exact lane=changed-last pair=4 arm=0 roots=32 reads=128 hits=0 alloc=7505184 nalloc=1152 cpu_ns=17162000 wall_ns=11432264
+    ma1621_test.go:73: MA1621 exact lane=changed-last pair=4 arm=1 roots=32 reads=68 hits=60 alloc=2403776 nalloc=674 cpu_ns=1922000 wall_ns=1947373
+    ma1621_test.go:73: MA1621 exact lane=all-unique pair=0 arm=0 roots=32 reads=128 hits=0 alloc=7505168 nalloc=1152 cpu_ns=24123000 wall_ns=22355637
+    ma1621_test.go:73: MA1621 exact lane=all-unique pair=0 arm=1 roots=32 reads=128 hits=0 alloc=7505184 nalloc=1152 cpu_ns=19458000 wall_ns=16277393
+    ma1621_test.go:73: MA1621 exact lane=all-unique pair=1 arm=1 roots=32 reads=128 hits=0 alloc=7505168 nalloc=1152 cpu_ns=9528000 wall_ns=8048544
+    ma1621_test.go:73: MA1621 exact lane=all-unique pair=1 arm=0 roots=32 reads=128 hits=0 alloc=7505168 nalloc=1152 cpu_ns=8151000 wall_ns=6806191
+    ma1621_test.go:73: MA1621 exact lane=all-unique pair=2 arm=0 roots=32 reads=128 hits=0 alloc=7505184 nalloc=1152 cpu_ns=14566000 wall_ns=11763659
+    ma1621_test.go:73: MA1621 exact lane=all-unique pair=2 arm=1 roots=32 reads=128 hits=0 alloc=7505168 nalloc=1152 cpu_ns=10488000 wall_ns=8184908
+    ma1621_test.go:73: MA1621 exact lane=all-unique pair=3 arm=1 roots=32 reads=128 hits=0 alloc=7505168 nalloc=1152 cpu_ns=10560000 wall_ns=8453103
+    ma1621_test.go:73: MA1621 exact lane=all-unique pair=3 arm=0 roots=32 reads=128 hits=0 alloc=7505168 nalloc=1152 cpu_ns=11261000 wall_ns=8052468
+    ma1621_test.go:73: MA1621 exact lane=all-unique pair=4 arm=0 roots=32 reads=128 hits=0 alloc=7505152 nalloc=1152 cpu_ns=8511000 wall_ns=7160256
+    ma1621_test.go:73: MA1621 exact lane=all-unique pair=4 arm=1 roots=32 reads=128 hits=0 alloc=7505184 nalloc=1152 cpu_ns=12293000 wall_ns=8735918
+--- PASS: TestMA1621RepeatedLeafRosters (0.80s)
+PASS
+ok  	zeros3	0.819s

@@ -1,0 +1,24 @@
+=== RUN   TestMA1623SignedSharedLeaves
+    ma1623_test.go:124: MA1623 exact lane=changed-first pair=0 arm=0 signed=6 roots=6 refs=2055 reads=24 hits=0 alloc=1681520 nalloc=530 cpu_ns=1990000 wall_ns=1979942
+    ma1623_test.go:124: MA1623 exact lane=changed-first pair=0 arm=1 signed=6 roots=6 refs=2055 reads=16 hits=8 alloc=1425376 nalloc=427 cpu_ns=1084000 wall_ns=1082871
+    ma1623_test.go:124: MA1623 exact lane=changed-first pair=1 arm=1 signed=6 roots=6 refs=2055 reads=16 hits=8 alloc=1425376 nalloc=427 cpu_ns=918000 wall_ns=915619
+    ma1623_test.go:124: MA1623 exact lane=changed-first pair=1 arm=0 signed=6 roots=6 refs=2055 reads=24 hits=0 alloc=1666320 nalloc=489 cpu_ns=1115000 wall_ns=1113357
+    ma1623_test.go:124: MA1623 exact lane=changed-first pair=2 arm=0 signed=6 roots=6 refs=2055 reads=24 hits=0 alloc=1666384 nalloc=490 cpu_ns=1285000 wall_ns=1289633
+    ma1623_test.go:124: MA1623 exact lane=changed-first pair=2 arm=1 signed=6 roots=6 refs=2055 reads=16 hits=8 alloc=1425376 nalloc=427 cpu_ns=822000 wall_ns=819534
+    ma1623_test.go:124: MA1623 exact lane=changed-first pair=3 arm=1 signed=6 roots=6 refs=2055 reads=16 hits=8 alloc=1425376 nalloc=427 cpu_ns=818000 wall_ns=783731
+    ma1623_test.go:124: MA1623 exact lane=changed-first pair=3 arm=0 signed=6 roots=6 refs=2055 reads=24 hits=0 alloc=1680672 nalloc=520 cpu_ns=1412000 wall_ns=1262391
+    ma1623_test.go:124: MA1623 exact lane=changed-first pair=4 arm=0 signed=6 roots=6 refs=2055 reads=24 hits=0 alloc=1666320 nalloc=489 cpu_ns=1308000 wall_ns=1175110
+    ma1623_test.go:124: MA1623 exact lane=changed-first pair=4 arm=1 signed=6 roots=6 refs=2055 reads=16 hits=8 alloc=1425376 nalloc=427 cpu_ns=989000 wall_ns=893436
+    ma1623_test.go:124: MA1623 exact lane=changed-last pair=0 arm=0 signed=6 roots=6 refs=2055 reads=24 hits=0 alloc=1680768 nalloc=521 cpu_ns=1621000 wall_ns=1599880
+    ma1623_test.go:124: MA1623 exact lane=changed-last pair=0 arm=1 signed=6 roots=6 refs=2055 reads=14 hits=10 alloc=829088 nalloc=413 cpu_ns=710000 wall_ns=707626
+    ma1623_test.go:124: MA1623 exact lane=changed-last pair=1 arm=1 signed=6 roots=6 refs=2055 reads=14 hits=10 alloc=829088 nalloc=413 cpu_ns=363000 wall_ns=361945
+    ma1623_test.go:124: MA1623 exact lane=changed-last pair=1 arm=0 signed=6 roots=6 refs=2055 reads=24 hits=0 alloc=1666096 nalloc=492 cpu_ns=1185000 wall_ns=1182752
+    ma1623_test.go:124: MA1623 exact lane=changed-last pair=2 arm=0 signed=6 roots=6 refs=2055 reads=24 hits=0 alloc=1666096 nalloc=492 cpu_ns=1194000 wall_ns=1175691
+    ma1623_test.go:124: MA1623 exact lane=changed-last pair=2 arm=1 signed=6 roots=6 refs=2055 reads=14 hits=10 alloc=829088 nalloc=413 cpu_ns=568000 wall_ns=566323
+    ma1623_test.go:124: MA1623 exact lane=changed-last pair=3 arm=1 signed=6 roots=6 refs=2055 reads=14 hits=10 alloc=829088 nalloc=413 cpu_ns=575000 wall_ns=572944
+    ma1623_test.go:124: MA1623 exact lane=changed-last pair=3 arm=0 signed=6 roots=6 refs=2055 reads=24 hits=0 alloc=1666096 nalloc=492 cpu_ns=1954000 wall_ns=1951750
+    ma1623_test.go:124: MA1623 exact lane=changed-last pair=4 arm=0 signed=6 roots=6 refs=2055 reads=24 hits=0 alloc=1666096 nalloc=492 cpu_ns=2488000 wall_ns=2485915
+    ma1623_test.go:124: MA1623 exact lane=changed-last pair=4 arm=1 signed=6 roots=6 refs=2055 reads=14 hits=10 alloc=829088 nalloc=413 cpu_ns=647000 wall_ns=644181
+--- PASS: TestMA1623SignedSharedLeaves (2.49s)
+PASS
+ok  	zeros3	2.506s
