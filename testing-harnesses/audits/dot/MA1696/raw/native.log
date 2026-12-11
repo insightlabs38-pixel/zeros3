@@ -1,0 +1,31 @@
+=== RUN   TestMA1696SparseMemoSortScratch
+    ma1696_test.go:68: MA1696 row reuse=false reused=0 pair=0 arm=0 alloc=14724264 count=82226 cpu_ns=32434000 wall_ns=21162355
+    ma1696_test.go:68: MA1696 row reuse=false reused=0 pair=0 arm=1 alloc=14724248 count=82226 cpu_ns=32816000 wall_ns=21139189
+    ma1696_test.go:68: MA1696 row reuse=false reused=0 pair=1 arm=1 alloc=14723760 count=82224 cpu_ns=30956000 wall_ns=19086985
+    ma1696_test.go:68: MA1696 row reuse=false reused=0 pair=1 arm=0 alloc=14723808 count=82225 cpu_ns=29893000 wall_ns=17838642
+    ma1696_test.go:68: MA1696 row reuse=false reused=0 pair=2 arm=0 alloc=14724288 count=82226 cpu_ns=25339000 wall_ns=15616952
+    ma1696_test.go:68: MA1696 row reuse=false reused=0 pair=2 arm=1 alloc=14724544 count=82227 cpu_ns=25410000 wall_ns=15622680
+    ma1696_test.go:68: MA1696 row reuse=false reused=0 pair=3 arm=1 alloc=14724288 count=82226 cpu_ns=25267000 wall_ns=15656301
+    ma1696_test.go:68: MA1696 row reuse=false reused=0 pair=3 arm=0 alloc=14723808 count=82225 cpu_ns=24824000 wall_ns=14870275
+    ma1696_test.go:68: MA1696 row reuse=false reused=0 pair=4 arm=0 alloc=14723808 count=82225 cpu_ns=23859000 wall_ns=14597544
+    ma1696_test.go:68: MA1696 row reuse=false reused=0 pair=4 arm=1 alloc=14723808 count=82225 cpu_ns=23249000 wall_ns=14094817
+    ma1696_test.go:68: MA1696 row reuse=false reused=0 pair=5 arm=1 alloc=14724224 count=82229 cpu_ns=27261000 wall_ns=16684922
+    ma1696_test.go:68: MA1696 row reuse=false reused=0 pair=5 arm=0 alloc=14723808 count=82225 cpu_ns=33462000 wall_ns=20484683
+    ma1696_test.go:68: MA1696 row reuse=false reused=0 pair=6 arm=0 alloc=14723808 count=82225 cpu_ns=31632000 wall_ns=18566809
+    ma1696_test.go:68: MA1696 row reuse=false reused=0 pair=6 arm=1 alloc=14723808 count=82225 cpu_ns=32188000 wall_ns=18964520
+    ma1696_test.go:68: MA1696 row reuse=true reused=7156 pair=0 arm=0 alloc=9514240 count=32133 cpu_ns=14054000 wall_ns=10888506
+    ma1696_test.go:68: MA1696 row reuse=true reused=7156 pair=0 arm=1 alloc=9401560 count=32133 cpu_ns=14872000 wall_ns=11991278
+    ma1696_test.go:68: MA1696 row reuse=true reused=7156 pair=1 arm=1 alloc=9401560 count=32133 cpu_ns=22143000 wall_ns=15388031
+    ma1696_test.go:68: MA1696 row reuse=true reused=7156 pair=1 arm=0 alloc=9514200 count=32133 cpu_ns=16211000 wall_ns=11969611
+    ma1696_test.go:68: MA1696 row reuse=true reused=7156 pair=2 arm=0 alloc=9514200 count=32133 cpu_ns=19384000 wall_ns=12086317
+    ma1696_test.go:68: MA1696 row reuse=true reused=7156 pair=2 arm=1 alloc=9393368 count=32131 cpu_ns=15297000 wall_ns=12001285
+    ma1696_test.go:68: MA1696 row reuse=true reused=7156 pair=3 arm=1 alloc=9401560 count=32133 cpu_ns=16429000 wall_ns=13240527
+    ma1696_test.go:68: MA1696 row reuse=true reused=7156 pair=3 arm=0 alloc=9505984 count=32131 cpu_ns=24348000 wall_ns=16198282
+    ma1696_test.go:68: MA1696 row reuse=true reused=7156 pair=4 arm=0 alloc=9514656 count=32137 cpu_ns=16257000 wall_ns=13051684
+    ma1696_test.go:68: MA1696 row reuse=true reused=7156 pair=4 arm=1 alloc=9401576 count=32133 cpu_ns=19326000 wall_ns=14029406
+    ma1696_test.go:68: MA1696 row reuse=true reused=7156 pair=5 arm=1 alloc=9393848 count=32132 cpu_ns=14678000 wall_ns=11826316
+    ma1696_test.go:68: MA1696 row reuse=true reused=7156 pair=5 arm=0 alloc=9514696 count=32134 cpu_ns=14064000 wall_ns=11174041
+    ma1696_test.go:68: MA1696 row reuse=true reused=7156 pair=6 arm=0 alloc=9505984 count=32131 cpu_ns=16129000 wall_ns=12279849
+    ma1696_test.go:68: MA1696 row reuse=true reused=7156 pair=6 arm=1 alloc=9401560 count=32133 cpu_ns=19849000 wall_ns=13598508
+--- PASS: TestMA1696SparseMemoSortScratch (0.64s)
+PASS

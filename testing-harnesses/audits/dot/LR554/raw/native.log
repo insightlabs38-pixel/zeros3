@@ -1,0 +1,21 @@
+=== RUN   TestLR554CatalogFamilyPlacement
+=== RUN   TestLR554CatalogFamilyPlacement/catalog-churn-0-period-mixed
+    lr554_test.go:115: LR554 row cohort=catalog-churn layout=period-mixed keep=0 before=13537280 before_packs=3 after=8122368 after_packs=2 reclaimed=5414912 actual_pack_writes=2246214 packs_selected=2 signed=62 read_records=62 stored_payload=10762 packs_touched=2 body_file_reads=66 body_file_bytes=8078423 body_runs=66
+=== RUN   TestLR554CatalogFamilyPlacement/catalog-churn-0-epoch-separated
+    lr554_test.go:115: LR554 row cohort=catalog-churn layout=epoch-separated keep=0 before=13541376 before_packs=4 after=8110080 after_packs=2 reclaimed=5431296 actual_pack_writes=6453822 packs_selected=3 signed=62 read_records=62 stored_payload=10762 packs_touched=2 body_file_reads=66 body_file_bytes=8078423 body_runs=66
+=== RUN   TestLR554CatalogFamilyPlacement/catalog-churn-0-epoch-and-family
+    lr554_test.go:115: LR554 row cohort=catalog-churn layout=epoch-and-family keep=0 before=13545472 before_packs=7 after=8130560 after_packs=5 reclaimed=5414912 actual_pack_writes=142342 packs_selected=3 signed=62 read_records=62 stored_payload=10762 packs_touched=4 body_file_reads=66 body_file_bytes=8078423 body_runs=66
+=== RUN   TestLR554CatalogFamilyPlacement/catalog-churn-1-period-mixed
+    lr554_test.go:115: LR554 row cohort=catalog-churn layout=period-mixed keep=1 before=13537280 before_packs=3 after=11886592 after_packs=3 reclaimed=1650688 actual_pack_writes=2245766 packs_selected=1 signed=62 read_records=62 stored_payload=10762 packs_touched=2 body_file_reads=66 body_file_bytes=8078423 body_runs=66
+=== RUN   TestLR554CatalogFamilyPlacement/catalog-churn-1-epoch-separated
+    lr554_test.go:115: LR554 row cohort=catalog-churn layout=epoch-separated keep=1 before=13541376 before_packs=4 after=11890688 after_packs=4 reclaimed=1650688 actual_pack_writes=142342 packs_selected=1 signed=62 read_records=62 stored_payload=10762 packs_touched=2 body_file_reads=66 body_file_bytes=8078423 body_runs=66
+=== RUN   TestLR554CatalogFamilyPlacement/catalog-churn-1-epoch-and-family
+    lr554_test.go:115: LR554 row cohort=catalog-churn layout=epoch-and-family keep=1 before=13545472 before_packs=7 after=11894784 after_packs=7 reclaimed=1650688 actual_pack_writes=142342 packs_selected=1 signed=62 read_records=62 stored_payload=10762 packs_touched=4 body_file_reads=66 body_file_bytes=8078423 body_runs=66
+--- PASS: TestLR554CatalogFamilyPlacement (0.57s)
+    --- PASS: TestLR554CatalogFamilyPlacement/catalog-churn-0-period-mixed (0.10s)
+    --- PASS: TestLR554CatalogFamilyPlacement/catalog-churn-0-epoch-separated (0.10s)
+    --- PASS: TestLR554CatalogFamilyPlacement/catalog-churn-0-epoch-and-family (0.09s)
+    --- PASS: TestLR554CatalogFamilyPlacement/catalog-churn-1-period-mixed (0.09s)
+    --- PASS: TestLR554CatalogFamilyPlacement/catalog-churn-1-epoch-separated (0.09s)
+    --- PASS: TestLR554CatalogFamilyPlacement/catalog-churn-1-epoch-and-family (0.09s)
+PASS

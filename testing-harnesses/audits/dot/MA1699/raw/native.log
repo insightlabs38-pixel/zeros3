@@ -1,0 +1,53 @@
+=== RUN   TestMA1699BlockedHistoryEnumeration
+=== RUN   TestMA1699BlockedHistoryEnumeration/history-heavy
+    ma1699_test.go:67: MA1699 row lane=history-heavy gc_on=true pair=0 arm=0 roots=1536 history=6144 alloc=17512312 count=86403 cpu_ns=32424000 wall_ns=20581451 phase_history_wall_ns=4558553 gc_runs=5
+    ma1699_test.go:67: MA1699 row lane=history-heavy gc_on=true pair=0 arm=1 roots=1536 history=6144 alloc=16488168 count=86385 cpu_ns=29243000 wall_ns=18931193 phase_history_wall_ns=4010815 gc_runs=5
+    ma1699_test.go:67: MA1699 row lane=history-heavy gc_on=true pair=0 arm=2 roots=1536 history=6144 alloc=14850504 count=86396 cpu_ns=31468000 wall_ns=19365083 phase_history_wall_ns=2924590 gc_runs=5
+    ma1699_test.go:67: MA1699 row lane=history-heavy gc_on=true pair=1 arm=1 roots=1536 history=6144 alloc=16488184 count=86385 cpu_ns=32967000 wall_ns=20397354 phase_history_wall_ns=4485729 gc_runs=5
+    ma1699_test.go:67: MA1699 row lane=history-heavy gc_on=true pair=1 arm=2 roots=1536 history=6144 alloc=14850952 count=86400 cpu_ns=30213000 wall_ns=19758287 phase_history_wall_ns=3151940 gc_runs=4
+    ma1699_test.go:67: MA1699 row lane=history-heavy gc_on=true pair=1 arm=0 roots=1536 history=6144 alloc=17512552 count=86404 cpu_ns=27830000 wall_ns=18715929 phase_history_wall_ns=4347179 gc_runs=4
+    ma1699_test.go:67: MA1699 row lane=history-heavy gc_on=true pair=2 arm=2 roots=1536 history=6144 alloc=14850984 count=86397 cpu_ns=29667000 wall_ns=19019643 phase_history_wall_ns=2687724 gc_runs=5
+    ma1699_test.go:67: MA1699 row lane=history-heavy gc_on=true pair=2 arm=0 roots=1536 history=6144 alloc=17511816 count=86402 cpu_ns=35467000 wall_ns=25509267 phase_history_wall_ns=7025388 gc_runs=5
+    ma1699_test.go:67: MA1699 row lane=history-heavy gc_on=true pair=2 arm=1 roots=1536 history=6144 alloc=16488616 count=86389 cpu_ns=61115000 wall_ns=45378289 phase_history_wall_ns=7077336 gc_runs=5
+    ma1699_test.go:67: MA1699 row lane=history-heavy gc_on=true pair=3 arm=0 roots=1536 history=6144 alloc=17512264 count=86406 cpu_ns=227344000 wall_ns=155337586 phase_history_wall_ns=18891797 gc_runs=5
+    ma1699_test.go:67: MA1699 row lane=history-heavy gc_on=true pair=3 arm=1 roots=1536 history=6144 alloc=16488184 count=86385 cpu_ns=98884000 wall_ns=67232463 phase_history_wall_ns=14273500 gc_runs=6
+    ma1699_test.go:67: MA1699 row lane=history-heavy gc_on=true pair=3 arm=2 roots=1536 history=6144 alloc=14850952 count=86400 cpu_ns=32998000 wall_ns=23183794 phase_history_wall_ns=3662516 gc_runs=4
+    ma1699_test.go:67: MA1699 row lane=history-heavy gc_on=true pair=4 arm=1 roots=1536 history=6144 alloc=16488664 count=86386 cpu_ns=37238000 wall_ns=25756639 phase_history_wall_ns=4033806 gc_runs=5
+    ma1699_test.go:67: MA1699 row lane=history-heavy gc_on=true pair=4 arm=2 roots=1536 history=6144 alloc=14850984 count=86397 cpu_ns=35355000 wall_ns=23870617 phase_history_wall_ns=3517903 gc_runs=5
+    ma1699_test.go:67: MA1699 row lane=history-heavy gc_on=true pair=4 arm=0 roots=1536 history=6144 alloc=17511832 count=86402 cpu_ns=42744000 wall_ns=28381707 phase_history_wall_ns=5955694 gc_runs=5
+    ma1699_test.go:67: MA1699 row lane=history-heavy gc_on=true pair=5 arm=2 roots=1536 history=6144 alloc=14850936 count=86400 cpu_ns=34597000 wall_ns=22371126 phase_history_wall_ns=3184819 gc_runs=4
+    ma1699_test.go:67: MA1699 row lane=history-heavy gc_on=true pair=5 arm=0 roots=1536 history=6144 alloc=17457944 count=86401 cpu_ns=39165000 wall_ns=24888822 phase_history_wall_ns=5837705 gc_runs=5
+    ma1699_test.go:67: MA1699 row lane=history-heavy gc_on=true pair=5 arm=1 roots=1536 history=6144 alloc=16488168 count=86385 cpu_ns=44162000 wall_ns=28656668 phase_history_wall_ns=9258050 gc_runs=5
+    ma1699_test.go:67: MA1699 row lane=history-heavy gc_on=true pair=6 arm=0 roots=1536 history=6144 alloc=17511832 count=86402 cpu_ns=41147000 wall_ns=28728492 phase_history_wall_ns=10849383 gc_runs=5
+    ma1699_test.go:67: MA1699 row lane=history-heavy gc_on=true pair=6 arm=1 roots=1536 history=6144 alloc=16488168 count=86385 cpu_ns=51135000 wall_ns=34648069 phase_history_wall_ns=10493366 gc_runs=5
+    ma1699_test.go:67: MA1699 row lane=history-heavy gc_on=true pair=6 arm=2 roots=1536 history=6144 alloc=14850488 count=86396 cpu_ns=31769000 wall_ns=20708351 phase_history_wall_ns=2762511 gc_runs=5
+    ma1699_test.go:67: MA1699 row lane=history-heavy gc_on=true pair=7 arm=1 roots=1536 history=6144 alloc=16488168 count=86385 cpu_ns=35476000 wall_ns=22421627 phase_history_wall_ns=4019901 gc_runs=6
+    ma1699_test.go:67: MA1699 row lane=history-heavy gc_on=true pair=7 arm=2 roots=1536 history=6144 alloc=14851048 count=86401 cpu_ns=33974000 wall_ns=24206382 phase_history_wall_ns=3511092 gc_runs=5
+    ma1699_test.go:67: MA1699 row lane=history-heavy gc_on=true pair=7 arm=0 roots=1536 history=6144 alloc=17511816 count=86402 cpu_ns=44750000 wall_ns=31273143 phase_history_wall_ns=7318171 gc_runs=4
+    ma1699_test.go:67: MA1699 row lane=history-heavy gc_on=false pair=0 arm=0 roots=1536 history=6144 alloc=17511648 count=86401 cpu_ns=31487000 wall_ns=23882995 phase_history_wall_ns=1804976 gc_runs=0
+    ma1699_test.go:67: MA1699 row lane=history-heavy gc_on=false pair=0 arm=1 roots=1536 history=6144 alloc=16479672 count=86381 cpu_ns=21791000 wall_ns=16599576 phase_history_wall_ns=1570612 gc_runs=0
+    ma1699_test.go:67: MA1699 row lane=history-heavy gc_on=false pair=0 arm=2 roots=1536 history=6144 alloc=14841992 count=86392 cpu_ns=20441000 wall_ns=14639607 phase_history_wall_ns=1420716 gc_runs=0
+    ma1699_test.go:67: MA1699 row lane=history-heavy gc_on=false pair=1 arm=1 roots=1536 history=6144 alloc=16488336 count=86387 cpu_ns=18703000 wall_ns=13999074 phase_history_wall_ns=1470460 gc_runs=0
+    ma1699_test.go:67: MA1699 row lane=history-heavy gc_on=false pair=1 arm=2 roots=1536 history=6144 alloc=14841992 count=86392 cpu_ns=17812000 wall_ns=13179241 phase_history_wall_ns=1391311 gc_runs=0
+    ma1699_test.go:67: MA1699 row lane=history-heavy gc_on=false pair=1 arm=0 roots=1536 history=6144 alloc=17512016 count=86401 cpu_ns=18793000 wall_ns=13998283 phase_history_wall_ns=1539304 gc_runs=0
+    ma1699_test.go:67: MA1699 row lane=history-heavy gc_on=false pair=2 arm=2 roots=1536 history=6144 alloc=14850688 count=86395 cpu_ns=17682000 wall_ns=13077162 phase_history_wall_ns=1380986 gc_runs=0
+    ma1699_test.go:67: MA1699 row lane=history-heavy gc_on=false pair=2 arm=0 roots=1536 history=6144 alloc=17503320 count=86398 cpu_ns=20459000 wall_ns=15638666 phase_history_wall_ns=1526235 gc_runs=0
+    ma1699_test.go:67: MA1699 row lane=history-heavy gc_on=false pair=2 arm=1 roots=1536 history=6144 alloc=16433296 count=86379 cpu_ns=18279000 wall_ns=13579691 phase_history_wall_ns=1445383 gc_runs=0
+    ma1699_test.go:67: MA1699 row lane=history-heavy gc_on=false pair=3 arm=0 roots=1536 history=6144 alloc=17512016 count=86401 cpu_ns=24191000 wall_ns=16781956 phase_history_wall_ns=1633507 gc_runs=0
+    ma1699_test.go:67: MA1699 row lane=history-heavy gc_on=false pair=3 arm=1 roots=1536 history=6144 alloc=16479672 count=86381 cpu_ns=17935000 wall_ns=13273795 phase_history_wall_ns=1504843 gc_runs=0
+    ma1699_test.go:67: MA1699 row lane=history-heavy gc_on=false pair=3 arm=2 roots=1536 history=6144 alloc=14841992 count=86392 cpu_ns=20304000 wall_ns=14604483 phase_history_wall_ns=1433003 gc_runs=0
+    ma1699_test.go:67: MA1699 row lane=history-heavy gc_on=false pair=4 arm=1 roots=1536 history=6144 alloc=16433296 count=86379 cpu_ns=26240000 wall_ns=20240759 phase_history_wall_ns=3499344 gc_runs=0
+    ma1699_test.go:67: MA1699 row lane=history-heavy gc_on=false pair=4 arm=2 roots=1536 history=6144 alloc=14850208 count=86394 cpu_ns=22979000 wall_ns=17359790 phase_history_wall_ns=2651404 gc_runs=0
+    ma1699_test.go:67: MA1699 row lane=history-heavy gc_on=false pair=4 arm=0 roots=1536 history=6144 alloc=17457536 count=86398 cpu_ns=23773000 wall_ns=18102640 phase_history_wall_ns=2920900 gc_runs=0
+    ma1699_test.go:67: MA1699 row lane=history-heavy gc_on=false pair=5 arm=2 roots=1536 history=6144 alloc=14842440 count=86396 cpu_ns=31707000 wall_ns=21972405 phase_history_wall_ns=2699697 gc_runs=0
+    ma1699_test.go:67: MA1699 row lane=history-heavy gc_on=false pair=5 arm=0 roots=1536 history=6144 alloc=17511536 count=86400 cpu_ns=20904000 wall_ns=15651064 phase_history_wall_ns=1818957 gc_runs=0
+    ma1699_test.go:67: MA1699 row lane=history-heavy gc_on=false pair=5 arm=1 roots=1536 history=6144 alloc=16487888 count=86383 cpu_ns=18669000 wall_ns=13895423 phase_history_wall_ns=1530811 gc_runs=0
+    ma1699_test.go:67: MA1699 row lane=history-heavy gc_on=false pair=6 arm=0 roots=1536 history=6144 alloc=17511536 count=86400 cpu_ns=18606000 wall_ns=13773429 phase_history_wall_ns=1589690 gc_runs=0
+    ma1699_test.go:67: MA1699 row lane=history-heavy gc_on=false pair=6 arm=1 roots=1536 history=6144 alloc=16487888 count=86383 cpu_ns=21162000 wall_ns=15599120 phase_history_wall_ns=2711865 gc_runs=0
+    ma1699_test.go:67: MA1699 row lane=history-heavy gc_on=false pair=6 arm=2 roots=1536 history=6144 alloc=14841992 count=86392 cpu_ns=18528000 wall_ns=13527317 phase_history_wall_ns=1342867 gc_runs=0
+    ma1699_test.go:67: MA1699 row lane=history-heavy gc_on=false pair=7 arm=1 roots=1536 history=6144 alloc=16488336 count=86387 cpu_ns=20129000 wall_ns=14676266 phase_history_wall_ns=1535388 gc_runs=0
+    ma1699_test.go:67: MA1699 row lane=history-heavy gc_on=false pair=7 arm=2 roots=1536 history=6144 alloc=14850208 count=86394 cpu_ns=18562000 wall_ns=13732531 phase_history_wall_ns=1435738 gc_runs=0
+    ma1699_test.go:67: MA1699 row lane=history-heavy gc_on=false pair=7 arm=0 roots=1536 history=6144 alloc=17511536 count=86400 cpu_ns=23238000 wall_ns=18092656 phase_history_wall_ns=1594247 gc_runs=0
+--- PASS: TestMA1699BlockedHistoryEnumeration (1.38s)
+    --- PASS: TestMA1699BlockedHistoryEnumeration/history-heavy (1.38s)
+PASS
