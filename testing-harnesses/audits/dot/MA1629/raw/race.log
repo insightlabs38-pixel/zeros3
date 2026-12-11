@@ -1,0 +1,32 @@
+=== RUN   TestMA1627IntegratedPrune
+    ma1627_test.go:54: MA1627 plan keep=1 round=0 arm=legacy selected=257 bytes=353144 count=3132 cpu_ns=3807000
+    ma1627_test.go:54: MA1627 plan keep=1 round=0 arm=ordered selected=257 bytes=99320 count=529 cpu_ns=950000
+    ma1627_test.go:54: MA1627 plan keep=1 round=1 arm=ordered selected=257 bytes=99320 count=529 cpu_ns=922000
+    ma1627_test.go:54: MA1627 plan keep=1 round=1 arm=legacy selected=257 bytes=311360 count=3111 cpu_ns=2734000
+    ma1627_test.go:54: MA1627 plan keep=1 round=2 arm=legacy selected=257 bytes=311360 count=3111 cpu_ns=3726000
+    ma1627_test.go:54: MA1627 plan keep=1 round=2 arm=ordered selected=257 bytes=99320 count=529 cpu_ns=847000
+    ma1627_test.go:54: MA1627 plan keep=1 round=3 arm=ordered selected=257 bytes=99320 count=529 cpu_ns=1366000
+    ma1627_test.go:54: MA1627 plan keep=1 round=3 arm=legacy selected=257 bytes=311360 count=3111 cpu_ns=2649000
+    ma1627_test.go:54: MA1627 plan keep=1 round=4 arm=legacy selected=257 bytes=311360 count=3111 cpu_ns=2136000
+    ma1627_test.go:54: MA1627 plan keep=1 round=4 arm=ordered selected=257 bytes=99320 count=529 cpu_ns=736000
+    ma1627_test.go:54: MA1627 plan keep=1 round=5 arm=ordered selected=257 bytes=99320 count=529 cpu_ns=2280000
+    ma1627_test.go:54: MA1627 plan keep=1 round=5 arm=legacy selected=257 bytes=311360 count=3111 cpu_ns=2358000
+    ma1627_test.go:54: MA1627 plan keep=1 round=6 arm=legacy selected=257 bytes=311360 count=3111 cpu_ns=2237000
+    ma1627_test.go:54: MA1627 plan keep=1 round=6 arm=ordered selected=257 bytes=99320 count=529 cpu_ns=920000
+    ma1627_test.go:54: MA1627 plan keep=10 round=0 arm=legacy selected=0 bytes=228800 count=2845 cpu_ns=2350000
+    ma1627_test.go:54: MA1627 plan keep=10 round=0 arm=ordered selected=0 bytes=440 count=9 cpu_ns=448000
+    ma1627_test.go:54: MA1627 plan keep=10 round=1 arm=ordered selected=0 bytes=440 count=9 cpu_ns=456000
+    ma1627_test.go:54: MA1627 plan keep=10 round=1 arm=legacy selected=0 bytes=228800 count=2845 cpu_ns=4155000
+    ma1627_test.go:54: MA1627 plan keep=10 round=2 arm=legacy selected=0 bytes=228800 count=2845 cpu_ns=3043000
+    ma1627_test.go:54: MA1627 plan keep=10 round=2 arm=ordered selected=0 bytes=440 count=9 cpu_ns=545000
+    ma1627_test.go:54: MA1627 plan keep=10 round=3 arm=ordered selected=0 bytes=440 count=9 cpu_ns=554000
+    ma1627_test.go:54: MA1627 plan keep=10 round=3 arm=legacy selected=0 bytes=228800 count=2845 cpu_ns=2866000
+    ma1627_test.go:54: MA1627 plan keep=10 round=4 arm=legacy selected=0 bytes=228800 count=2845 cpu_ns=3931000
+    ma1627_test.go:54: MA1627 plan keep=10 round=4 arm=ordered selected=0 bytes=440 count=9 cpu_ns=1173000
+    ma1627_test.go:54: MA1627 plan keep=10 round=5 arm=ordered selected=0 bytes=440 count=9 cpu_ns=895000
+    ma1627_test.go:54: MA1627 plan keep=10 round=5 arm=legacy selected=0 bytes=228800 count=2845 cpu_ns=13407000
+    ma1627_test.go:54: MA1627 plan keep=10 round=6 arm=legacy selected=0 bytes=228800 count=2845 cpu_ns=23717000
+    ma1627_test.go:54: MA1627 plan keep=10 round=6 arm=ordered selected=0 bytes=440 count=9 cpu_ns=1877000
+--- PASS: TestMA1627IntegratedPrune (0.83s)
+PASS
+ok  	zeros3	1.859s
