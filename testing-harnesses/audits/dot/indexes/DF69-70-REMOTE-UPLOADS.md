@@ -48,6 +48,24 @@
 - [LR459](../LR459/RESULT.md) explains why ByteTier's memory reuse
   is relevant and provider checksums do not substitute for readback.
 
+## Final sidecar decisions for this baseline
+- [MA1281](../MA1281/RESULT.md) is a separately qualified synchronous
+  add-on to MA1257. It reduced the late phase and allocated bytes,
+  but [MA1286](../MA1286/RESULT.md) found that keeping the snapshot
+  until readback retains near its full size. Early proof reduced that
+  lifetime; [MA1290](../MA1290/RESULT.md) shows it delays first PUT
+  and has no universal completion-time win.
+- [MA1287](../MA1287/RESULT.md) and [MA1292](../MA1292/RESULT.md)
+  distinguish ordinary residency from forced cache loss. Combined
+  snapshot reuse removed nearly the entire second storage-layer read
+  only in the forced-loss control; source-pass claims are not device
+  or storage-footprint claims.
+- Keep unprotected and cooperative overlap out of defaults.
+  [MA1282](../MA1282/RESULT.md) gives the one-worker control;
+  [MA1283](../MA1283/RESULT.md) and [MA1288](../MA1288/RESULT.md)
+  show real signed foreground regressions despite quicker background
+  completion.
+
 All results use pinned read-only `08fcb4bc81baa544ca6de6cd497847a66afe47a3`.
 The origin was loopback, not an external S3 endpoint. Logical source
 bytes and process allocations do not imply physical I/O, peak RSS,
