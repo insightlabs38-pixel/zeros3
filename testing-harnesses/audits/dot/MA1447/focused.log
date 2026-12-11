@@ -1,0 +1,60 @@
+=== RUN   TestMA1447HotContextsOnWholePacks
+=== RUN   TestMA1447HotContextsOnWholePacks/curl-control
+    ma1447_test.go:142: MA1447 cohort=curl-control pair=0 f=20 records=3698 dicts=2 presets=3697 pack_bytes=1485349 allocated=1486848 ns=149985488 trainer_ns=8729342 alloc=10909552 id=80e18257e17c2100
+    ma1447_test.go:142: MA1447 cohort=curl-control pair=0 f=18 records=3698 dicts=2 presets=3697 pack_bytes=1485084 allocated=1486848 ns=143462640 trainer_ns=3995507 alloc=5212904 id=61be8b7385ca9ee8
+    ma1447_test.go:142: MA1447 cohort=curl-control pair=0 f=16 records=3698 dicts=2 presets=3697 pack_bytes=1484483 allocated=1486848 ns=134315146 trainer_ns=4503664 alloc=4423408 id=51b98de13bc33da9
+    ma1447_test.go:142: MA1447 cohort=curl-control pair=1 f=18 records=3698 dicts=2 presets=3697 pack_bytes=1485084 allocated=1486848 ns=133916814 trainer_ns=5234796 alloc=5474312 id=61be8b7385ca9ee8
+    ma1447_test.go:142: MA1447 cohort=curl-control pair=1 f=16 records=3698 dicts=2 presets=3697 pack_bytes=1484483 allocated=1486848 ns=151726295 trainer_ns=3268591 alloc=4420872 id=51b98de13bc33da9
+    ma1447_test.go:142: MA1447 cohort=curl-control pair=1 f=20 records=3698 dicts=2 presets=3697 pack_bytes=1485349 allocated=1486848 ns=132668882 trainer_ns=5811337 alloc=9474704 id=80e18257e17c2100
+    ma1447_test.go:142: MA1447 cohort=curl-control pair=2 f=16 records=3698 dicts=2 presets=3697 pack_bytes=1484483 allocated=1486848 ns=135005737 trainer_ns=3975106 alloc=4420352 id=51b98de13bc33da9
+    ma1447_test.go:142: MA1447 cohort=curl-control pair=2 f=20 records=3698 dicts=2 presets=3697 pack_bytes=1485349 allocated=1486848 ns=184510712 trainer_ns=6812896 alloc=8617608 id=80e18257e17c2100
+    ma1447_test.go:142: MA1447 cohort=curl-control pair=2 f=18 records=3698 dicts=2 presets=3697 pack_bytes=1485084 allocated=1486848 ns=209426396 trainer_ns=27064950 alloc=5208992 id=61be8b7385ca9ee8
+    ma1447_test.go:142: MA1447 cohort=curl-control pair=3 f=20 records=3698 dicts=2 presets=3697 pack_bytes=1485349 allocated=1486848 ns=149721635 trainer_ns=6383489 alloc=10644240 id=80e18257e17c2100
+    ma1447_test.go:142: MA1447 cohort=curl-control pair=3 f=18 records=3698 dicts=2 presets=3697 pack_bytes=1485084 allocated=1486848 ns=160183206 trainer_ns=4485116 alloc=6080288 id=61be8b7385ca9ee8
+    ma1447_test.go:142: MA1447 cohort=curl-control pair=3 f=16 records=3698 dicts=2 presets=3697 pack_bytes=1484483 allocated=1486848 ns=139349605 trainer_ns=3977092 alloc=4420352 id=51b98de13bc33da9
+=== RUN   TestMA1447HotContextsOnWholePacks/libpng-family
+    ma1447_test.go:142: MA1447 cohort=libpng-family pair=0 f=20 records=409 dicts=2 presets=380 pack_bytes=227578 allocated=229376 ns=32737537 trainer_ns=8746802 alloc=8028136 id=9019e017bb5fefe0
+    ma1447_test.go:142: MA1447 cohort=libpng-family pair=0 f=18 records=409 dicts=2 presets=380 pack_bytes=228268 allocated=229376 ns=24600421 trainer_ns=3399982 alloc=2778832 id=ff6a8b2548a8fd58
+    ma1447_test.go:142: MA1447 cohort=libpng-family pair=0 f=16 records=409 dicts=2 presets=380 pack_bytes=227970 allocated=229376 ns=25936347 trainer_ns=2556349 alloc=1988672 id=25df6f7b914be233
+    ma1447_test.go:142: MA1447 cohort=libpng-family pair=1 f=18 records=409 dicts=2 presets=380 pack_bytes=228268 allocated=229376 ns=27606413 trainer_ns=4861838 alloc=2791536 id=ff6a8b2548a8fd58
+    ma1447_test.go:142: MA1447 cohort=libpng-family pair=1 f=16 records=409 dicts=2 presets=380 pack_bytes=227970 allocated=229376 ns=27147845 trainer_ns=2936036 alloc=1988688 id=25df6f7b914be233
+    ma1447_test.go:142: MA1447 cohort=libpng-family pair=1 f=20 records=409 dicts=2 presets=380 pack_bytes=227578 allocated=229376 ns=27036717 trainer_ns=5517983 alloc=5918880 id=9019e017bb5fefe0
+    ma1447_test.go:142: MA1447 cohort=libpng-family pair=2 f=16 records=409 dicts=2 presets=380 pack_bytes=227970 allocated=229376 ns=25665327 trainer_ns=1904815 alloc=1988840 id=25df6f7b914be233
+    ma1447_test.go:142: MA1447 cohort=libpng-family pair=2 f=20 records=409 dicts=2 presets=380 pack_bytes=227578 allocated=229376 ns=35142087 trainer_ns=7439740 alloc=8030136 id=9019e017bb5fefe0
+    ma1447_test.go:142: MA1447 cohort=libpng-family pair=2 f=18 records=409 dicts=2 presets=380 pack_bytes=228268 allocated=229376 ns=29988512 trainer_ns=6125736 alloc=2773712 id=ff6a8b2548a8fd58
+    ma1447_test.go:142: MA1447 cohort=libpng-family pair=3 f=20 records=409 dicts=2 presets=380 pack_bytes=227578 allocated=229376 ns=32387659 trainer_ns=10499487 alloc=8019712 id=9019e017bb5fefe0
+    ma1447_test.go:142: MA1447 cohort=libpng-family pair=3 f=18 records=409 dicts=2 presets=380 pack_bytes=228268 allocated=229376 ns=30158438 trainer_ns=6378798 alloc=4879512 id=ff6a8b2548a8fd58
+    ma1447_test.go:142: MA1447 cohort=libpng-family pair=3 f=16 records=409 dicts=2 presets=380 pack_bytes=227970 allocated=229376 ns=27183143 trainer_ns=2529288 alloc=2008144 id=25df6f7b914be233
+=== RUN   TestMA1447HotContextsOnWholePacks/pingora-family
+    ma1447_test.go:142: MA1447 cohort=pingora-family pair=0 f=20 records=170 dicts=2 presets=168 pack_bytes=129934 allocated=131072 ns=21195741 trainer_ns=6477818 alloc=7809816 id=214bd3709eb5ea60
+    ma1447_test.go:142: MA1447 cohort=pingora-family pair=0 f=18 records=170 dicts=2 presets=169 pack_bytes=130054 allocated=131072 ns=13646167 trainer_ns=1988491 alloc=2560864 id=7df73b7c2a6fa308
+    ma1447_test.go:142: MA1447 cohort=pingora-family pair=0 f=16 records=170 dicts=2 presets=168 pack_bytes=129267 allocated=131072 ns=13600648 trainer_ns=2303506 alloc=1773760 id=560b6d20684f0787
+    ma1447_test.go:142: MA1447 cohort=pingora-family pair=1 f=18 records=170 dicts=2 presets=169 pack_bytes=130054 allocated=131072 ns=13142827 trainer_ns=2031176 alloc=2560864 id=7df73b7c2a6fa308
+    ma1447_test.go:142: MA1447 cohort=pingora-family pair=1 f=16 records=170 dicts=2 presets=168 pack_bytes=129267 allocated=131072 ns=13762181 trainer_ns=1428877 alloc=1773760 id=560b6d20684f0787
+    ma1447_test.go:142: MA1447 cohort=pingora-family pair=1 f=20 records=170 dicts=2 presets=168 pack_bytes=129934 allocated=131072 ns=17419261 trainer_ns=5331397 alloc=5968568 id=214bd3709eb5ea60
+    ma1447_test.go:142: MA1447 cohort=pingora-family pair=2 f=16 records=170 dicts=2 presets=168 pack_bytes=129267 allocated=131072 ns=16080701 trainer_ns=1856052 alloc=3847992 id=560b6d20684f0787
+    ma1447_test.go:142: MA1447 cohort=pingora-family pair=2 f=20 records=170 dicts=2 presets=168 pack_bytes=129934 allocated=131072 ns=16831495 trainer_ns=5035030 alloc=7784320 id=214bd3709eb5ea60
+    ma1447_test.go:142: MA1447 cohort=pingora-family pair=2 f=18 records=170 dicts=2 presets=169 pack_bytes=130054 allocated=131072 ns=18899401 trainer_ns=4488811 alloc=4642408 id=7df73b7c2a6fa308
+    ma1447_test.go:142: MA1447 cohort=pingora-family pair=3 f=20 records=170 dicts=2 presets=168 pack_bytes=129934 allocated=131072 ns=17753095 trainer_ns=4674695 alloc=5726080 id=214bd3709eb5ea60
+    ma1447_test.go:142: MA1447 cohort=pingora-family pair=3 f=18 records=170 dicts=2 presets=169 pack_bytes=130054 allocated=131072 ns=16963278 trainer_ns=3549477 alloc=2824008 id=7df73b7c2a6fa308
+    ma1447_test.go:142: MA1447 cohort=pingora-family pair=3 f=16 records=170 dicts=2 presets=168 pack_bytes=129267 allocated=131072 ns=14900099 trainer_ns=1594787 alloc=4742200 id=560b6d20684f0787
+=== RUN   TestMA1447HotContextsOnWholePacks/zlib-family
+    ma1447_test.go:142: MA1447 cohort=zlib-family pair=0 f=20 records=142 dicts=0 presets=0 pack_bytes=91315 allocated=94208 ns=18138628 trainer_ns=9271123 alloc=7757520 id=2c8e9677b99ba5a9
+    ma1447_test.go:142: MA1447 cohort=zlib-family pair=0 f=18 records=142 dicts=0 presets=0 pack_bytes=91315 allocated=94208 ns=9334784 trainer_ns=3445506 alloc=2426672 id=2c8e9677b99ba5a9
+    ma1447_test.go:142: MA1447 cohort=zlib-family pair=0 f=16 records=142 dicts=0 presets=0 pack_bytes=91315 allocated=94208 ns=8321781 trainer_ns=1178069 alloc=1628576 id=2c8e9677b99ba5a9
+    ma1447_test.go:142: MA1447 cohort=zlib-family pair=1 f=18 records=142 dicts=0 presets=0 pack_bytes=91315 allocated=94208 ns=8964996 trainer_ns=2693090 alloc=2414992 id=2c8e9677b99ba5a9
+    ma1447_test.go:142: MA1447 cohort=zlib-family pair=1 f=16 records=142 dicts=0 presets=0 pack_bytes=91315 allocated=94208 ns=7710087 trainer_ns=1198058 alloc=1629040 id=2c8e9677b99ba5a9
+    ma1447_test.go:142: MA1447 cohort=zlib-family pair=1 f=20 records=142 dicts=0 presets=0 pack_bytes=91315 allocated=94208 ns=11432596 trainer_ns=5702467 alloc=5560704 id=2c8e9677b99ba5a9
+    ma1447_test.go:142: MA1447 cohort=zlib-family pair=2 f=16 records=142 dicts=0 presets=0 pack_bytes=91315 allocated=94208 ns=13837581 trainer_ns=1407744 alloc=1629576 id=2c8e9677b99ba5a9
+    ma1447_test.go:142: MA1447 cohort=zlib-family pair=2 f=20 records=142 dicts=0 presets=0 pack_bytes=91315 allocated=94208 ns=12077198 trainer_ns=4568815 alloc=7504864 id=2c8e9677b99ba5a9
+    ma1447_test.go:142: MA1447 cohort=zlib-family pair=2 f=18 records=142 dicts=0 presets=0 pack_bytes=91315 allocated=94208 ns=8344245 trainer_ns=2023364 alloc=2414976 id=2c8e9677b99ba5a9
+    ma1447_test.go:142: MA1447 cohort=zlib-family pair=3 f=20 records=142 dicts=0 presets=0 pack_bytes=91315 allocated=94208 ns=10284394 trainer_ns=4230976 alloc=5560736 id=2c8e9677b99ba5a9
+    ma1447_test.go:142: MA1447 cohort=zlib-family pair=3 f=18 records=142 dicts=0 presets=0 pack_bytes=91315 allocated=94208 ns=10851128 trainer_ns=1561557 alloc=4346248 id=2c8e9677b99ba5a9
+    ma1447_test.go:142: MA1447 cohort=zlib-family pair=3 f=16 records=142 dicts=0 presets=0 pack_bytes=91315 allocated=94208 ns=9037030 trainer_ns=2494590 alloc=1633552 id=2c8e9677b99ba5a9
+--- PASS: TestMA1447HotContextsOnWholePacks (3.30s)
+    --- PASS: TestMA1447HotContextsOnWholePacks/curl-control (2.44s)
+    --- PASS: TestMA1447HotContextsOnWholePacks/libpng-family (0.42s)
+    --- PASS: TestMA1447HotContextsOnWholePacks/pingora-family (0.27s)
+    --- PASS: TestMA1447HotContextsOnWholePacks/zlib-family (0.17s)
+PASS
+ok  	zeros3	3.309s
