@@ -1,0 +1,24 @@
+=== RUN   TestMA1470DictionaryScanAllocation
+    ma1470_test.go:125: MA1470 pair=0 n=400 arm=0 requests=64 manifests=64 index_reads=192 index_bytes=2674176 dict_reads=64 dict_bytes=1048576 ns=7170560 alloc=9500872 allocations=10425
+    ma1470_test.go:125: MA1470 pair=0 n=400 arm=1 requests=64 manifests=64 index_reads=192 index_bytes=2674176 dict_reads=64 dict_bytes=1048576 ns=6699465 alloc=2945408 allocations=9903
+    ma1470_test.go:125: MA1470 pair=1 n=400 arm=1 requests=64 manifests=64 index_reads=192 index_bytes=2674176 dict_reads=64 dict_bytes=1048576 ns=4945822 alloc=2787848 allocations=9870
+    ma1470_test.go:125: MA1470 pair=1 n=400 arm=0 requests=64 manifests=64 index_reads=192 index_bytes=2674176 dict_reads=64 dict_bytes=1048576 ns=7414367 alloc=9500808 allocations=10424
+    ma1470_test.go:125: MA1470 pair=2 n=400 arm=0 requests=64 manifests=64 index_reads=192 index_bytes=2674176 dict_reads=64 dict_bytes=1048576 ns=7588059 alloc=9502320 allocations=10434
+    ma1470_test.go:125: MA1470 pair=2 n=400 arm=1 requests=64 manifests=64 index_reads=192 index_bytes=2674176 dict_reads=64 dict_bytes=1048576 ns=4254821 alloc=2181512 allocations=9865
+    ma1470_test.go:125: MA1470 pair=3 n=400 arm=1 requests=64 manifests=64 index_reads=192 index_bytes=2674176 dict_reads=64 dict_bytes=1048576 ns=4739497 alloc=2789888 allocations=9885
+    ma1470_test.go:125: MA1470 pair=3 n=400 arm=0 requests=64 manifests=64 index_reads=192 index_bytes=2674176 dict_reads=64 dict_bytes=1048576 ns=7194234 alloc=10107720 allocations=10433
+    ma1470_test.go:125: MA1470 pair=4 n=400 arm=0 requests=64 manifests=64 index_reads=192 index_bytes=2674176 dict_reads=64 dict_bytes=1048576 ns=6425917 alloc=10712576 allocations=10429
+    ma1470_test.go:125: MA1470 pair=4 n=400 arm=1 requests=64 manifests=64 index_reads=192 index_bytes=2674176 dict_reads=64 dict_bytes=1048576 ns=4786297 alloc=2181544 allocations=9865
+    ma1470_test.go:125: MA1470 pair=0 n=1536 arm=0 requests=64 manifests=64 index_reads=192 index_bytes=10235392 dict_reads=64 dict_bytes=1048576 ns=18401546 alloc=27686384 allocations=10429
+    ma1470_test.go:125: MA1470 pair=0 n=1536 arm=1 requests=64 manifests=64 index_reads=192 index_bytes=10235392 dict_reads=64 dict_bytes=1048576 ns=10548499 alloc=2182248 allocations=9873
+    ma1470_test.go:125: MA1470 pair=1 n=1536 arm=1 requests=64 manifests=64 index_reads=192 index_bytes=10235392 dict_reads=64 dict_bytes=1048576 ns=10749732 alloc=2181528 allocations=9865
+    ma1470_test.go:125: MA1470 pair=1 n=1536 arm=0 requests=64 manifests=64 index_reads=192 index_bytes=10235392 dict_reads=64 dict_bytes=1048576 ns=14035914 alloc=25872120 allocations=10447
+    ma1470_test.go:125: MA1470 pair=2 n=1536 arm=0 requests=64 manifests=64 index_reads=192 index_bytes=10235392 dict_reads=64 dict_bytes=1048576 ns=14000390 alloc=27083216 allocations=10446
+    ma1470_test.go:125: MA1470 pair=2 n=1536 arm=1 requests=64 manifests=64 index_reads=192 index_bytes=10235392 dict_reads=64 dict_bytes=1048576 ns=9185140 alloc=2180128 allocations=9856
+    ma1470_test.go:125: MA1470 pair=3 n=1536 arm=1 requests=64 manifests=64 index_reads=192 index_bytes=10235392 dict_reads=64 dict_bytes=1048576 ns=9258330 alloc=2722568 allocations=9871
+    ma1470_test.go:125: MA1470 pair=3 n=1536 arm=0 requests=64 manifests=64 index_reads=192 index_bytes=10235392 dict_reads=64 dict_bytes=1048576 ns=27356786 alloc=27420760 allocations=10459
+    ma1470_test.go:125: MA1470 pair=4 n=1536 arm=0 requests=64 manifests=64 index_reads=192 index_bytes=10235392 dict_reads=64 dict_bytes=1048576 ns=13017714 alloc=28296896 allocations=10466
+    ma1470_test.go:125: MA1470 pair=4 n=1536 arm=1 requests=64 manifests=64 index_reads=192 index_bytes=10235392 dict_reads=64 dict_bytes=1048576 ns=9246177 alloc=2181528 allocations=9865
+--- PASS: TestMA1470DictionaryScanAllocation (0.89s)
+PASS
+ok  	zeros3	0.901s
