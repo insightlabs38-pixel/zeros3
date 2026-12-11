@@ -39,3 +39,14 @@ add-on after exact MA1298, or its standalone patch instead of both.
 [MA1296](../MA1296/RESULT.md) bounds temporary work in the pre-durable
 prune frame resolution. Small/no-op live frames benefit, but dense
 persisted resolution is effectively unchanged; no apply default.
+
+## Journal frame preparation
+
+- [MA1305](../MA1305/RESULT.md) prices an allocation-free canonical UUID
+  check; [MA1307](../MA1307/RESULT.md) is its qualified add-on to MA1299.
+- [MA1306](../MA1306/RESULT.md) shares one ID slice per frame, avoiding
+  thousands of small allocations on wide inputs. A frame-per-ID case
+  is effectively unchanged.
+- [MA1308](../MA1308/RESULT.md) is the qualified flat builder add-on to
+  MA1307. Its cumulative standalone form is an alternative to stacking
+  the matching add-ons. Frame bytes and replay remain identical.
