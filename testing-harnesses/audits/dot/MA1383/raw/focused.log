@@ -1,0 +1,130 @@
+=== RUN   TestMA1383ReleasePaths
+=== RUN   TestMA1383ReleasePaths/curl-8.14.1
+    ma1383_release_paths_test.go:155: MA1383 asset=curl-8.14.1 files=4029 exact_pages=94 signed=2
+    ma1383_release_paths_test.go:173: MA1383-read asset=curl-8.14.1 query="/" mode=0 pair=0 ns=17763 alloc=4448
+    ma1383_release_paths_test.go:173: MA1383-read asset=curl-8.14.1 query="/" mode=1 pair=0 ns=8986 alloc=4384
+    ma1383_release_paths_test.go:173: MA1383-read asset=curl-8.14.1 query="/" mode=1 pair=1 ns=17480 alloc=4384
+    ma1383_release_paths_test.go:173: MA1383-read asset=curl-8.14.1 query="/" mode=0 pair=1 ns=8928 alloc=4448
+    ma1383_release_paths_test.go:173: MA1383-read asset=curl-8.14.1 query="/" mode=0 pair=2 ns=8809 alloc=4448
+    ma1383_release_paths_test.go:173: MA1383-read asset=curl-8.14.1 query="/" mode=1 pair=2 ns=16316 alloc=4384
+    ma1383_release_paths_test.go:173: MA1383-read asset=curl-8.14.1 query="/" mode=1 pair=3 ns=9294 alloc=4384
+    ma1383_release_paths_test.go:173: MA1383-read asset=curl-8.14.1 query="/" mode=0 pair=3 ns=8773 alloc=4448
+    ma1383_release_paths_test.go:173: MA1383-read asset=curl-8.14.1 query="/" mode=0 pair=4 ns=14388 alloc=4448
+    ma1383_release_paths_test.go:173: MA1383-read asset=curl-8.14.1 query="/" mode=1 pair=4 ns=9125 alloc=4384
+    ma1383_release_paths_test.go:173: MA1383-read asset=curl-8.14.1 query="/" mode=1 pair=5 ns=8794 alloc=4384
+    ma1383_release_paths_test.go:173: MA1383-read asset=curl-8.14.1 query="/" mode=0 pair=5 ns=15427 alloc=4448
+    ma1383_release_paths_test.go:173: MA1383-read asset=curl-8.14.1 query="/" mode=0 pair=6 ns=8743 alloc=4448
+    ma1383_release_paths_test.go:173: MA1383-read asset=curl-8.14.1 query="/" mode=1 pair=6 ns=8780 alloc=4384
+    ma1383_release_paths_test.go:173: MA1383-read asset=curl-8.14.1 query="" mode=0 pair=0 ns=125794 alloc=98984
+    ma1383_release_paths_test.go:173: MA1383-read asset=curl-8.14.1 query="" mode=1 pair=0 ns=106737 alloc=98840
+    ma1383_release_paths_test.go:173: MA1383-read asset=curl-8.14.1 query="" mode=1 pair=1 ns=107359 alloc=98840
+    ma1383_release_paths_test.go:173: MA1383-read asset=curl-8.14.1 query="" mode=0 pair=1 ns=108050 alloc=98984
+    ma1383_release_paths_test.go:173: MA1383-read asset=curl-8.14.1 query="" mode=0 pair=2 ns=108412 alloc=98984
+    ma1383_release_paths_test.go:173: MA1383-read asset=curl-8.14.1 query="" mode=1 pair=2 ns=106431 alloc=98840
+    ma1383_release_paths_test.go:173: MA1383-read asset=curl-8.14.1 query="" mode=1 pair=3 ns=111764 alloc=98840
+    ma1383_release_paths_test.go:173: MA1383-read asset=curl-8.14.1 query="" mode=0 pair=3 ns=108055 alloc=98984
+    ma1383_release_paths_test.go:173: MA1383-read asset=curl-8.14.1 query="" mode=0 pair=4 ns=102665 alloc=98983
+    ma1383_release_paths_test.go:173: MA1383-read asset=curl-8.14.1 query="" mode=1 pair=4 ns=103187 alloc=98840
+    ma1383_release_paths_test.go:173: MA1383-read asset=curl-8.14.1 query="" mode=1 pair=5 ns=98259 alloc=98840
+    ma1383_release_paths_test.go:173: MA1383-read asset=curl-8.14.1 query="" mode=0 pair=5 ns=111090 alloc=98986
+    ma1383_release_paths_test.go:173: MA1383-read asset=curl-8.14.1 query="" mode=0 pair=6 ns=112583 alloc=98984
+    ma1383_release_paths_test.go:173: MA1383-read asset=curl-8.14.1 query="" mode=1 pair=6 ns=106167 alloc=98840
+    ma1383_release_paths_test.go:173: MA1383-read asset=curl-8.14.1 query="docs" mode=0 pair=0 ns=12902 alloc=6160
+    ma1383_release_paths_test.go:173: MA1383-read asset=curl-8.14.1 query="docs" mode=1 pair=0 ns=10597 alloc=6072
+    ma1383_release_paths_test.go:173: MA1383-read asset=curl-8.14.1 query="docs" mode=1 pair=1 ns=7586 alloc=6072
+    ma1383_release_paths_test.go:173: MA1383-read asset=curl-8.14.1 query="docs" mode=0 pair=1 ns=14143 alloc=6160
+    ma1383_release_paths_test.go:173: MA1383-read asset=curl-8.14.1 query="docs" mode=0 pair=2 ns=10488 alloc=6160
+    ma1383_release_paths_test.go:173: MA1383-read asset=curl-8.14.1 query="docs" mode=1 pair=2 ns=12849 alloc=6072
+    ma1383_release_paths_test.go:173: MA1383-read asset=curl-8.14.1 query="docs" mode=1 pair=3 ns=7726 alloc=6072
+    ma1383_release_paths_test.go:173: MA1383-read asset=curl-8.14.1 query="docs" mode=0 pair=3 ns=10759 alloc=6160
+    ma1383_release_paths_test.go:173: MA1383-read asset=curl-8.14.1 query="docs" mode=0 pair=4 ns=16030 alloc=6160
+    ma1383_release_paths_test.go:173: MA1383-read asset=curl-8.14.1 query="docs" mode=1 pair=4 ns=7625 alloc=6072
+    ma1383_release_paths_test.go:173: MA1383-read asset=curl-8.14.1 query="docs" mode=1 pair=5 ns=12381 alloc=6072
+    ma1383_release_paths_test.go:173: MA1383-read asset=curl-8.14.1 query="docs" mode=0 pair=5 ns=8627 alloc=6160
+    ma1383_release_paths_test.go:173: MA1383-read asset=curl-8.14.1 query="docs" mode=0 pair=6 ns=14642 alloc=6160
+    ma1383_release_paths_test.go:173: MA1383-read asset=curl-8.14.1 query="docs" mode=1 pair=6 ns=7965 alloc=6072
+=== RUN   TestMA1383ReleasePaths/nginx-1.28.0
+    ma1383_release_paths_test.go:155: MA1383 asset=nginx-1.28.0 files=500 exact_pages=67 signed=1
+    ma1383_release_paths_test.go:173: MA1383-read asset=nginx-1.28.0 query="/" mode=0 pair=0 ns=6412 alloc=1696
+    ma1383_release_paths_test.go:173: MA1383-read asset=nginx-1.28.0 query="/" mode=1 pair=0 ns=3741 alloc=1648
+    ma1383_release_paths_test.go:173: MA1383-read asset=nginx-1.28.0 query="/" mode=1 pair=1 ns=3602 alloc=1648
+    ma1383_release_paths_test.go:173: MA1383-read asset=nginx-1.28.0 query="/" mode=0 pair=1 ns=3699 alloc=1696
+    ma1383_release_paths_test.go:173: MA1383-read asset=nginx-1.28.0 query="/" mode=0 pair=2 ns=3835 alloc=1696
+    ma1383_release_paths_test.go:173: MA1383-read asset=nginx-1.28.0 query="/" mode=1 pair=2 ns=3460 alloc=1648
+    ma1383_release_paths_test.go:173: MA1383-read asset=nginx-1.28.0 query="/" mode=1 pair=3 ns=3486 alloc=1648
+    ma1383_release_paths_test.go:173: MA1383-read asset=nginx-1.28.0 query="/" mode=0 pair=3 ns=6363 alloc=1696
+    ma1383_release_paths_test.go:173: MA1383-read asset=nginx-1.28.0 query="/" mode=0 pair=4 ns=6325 alloc=1696
+    ma1383_release_paths_test.go:173: MA1383-read asset=nginx-1.28.0 query="/" mode=1 pair=4 ns=4348 alloc=1648
+    ma1383_release_paths_test.go:173: MA1383-read asset=nginx-1.28.0 query="/" mode=1 pair=5 ns=4139 alloc=1648
+    ma1383_release_paths_test.go:173: MA1383-read asset=nginx-1.28.0 query="/" mode=0 pair=5 ns=4029 alloc=1696
+    ma1383_release_paths_test.go:173: MA1383-read asset=nginx-1.28.0 query="/" mode=0 pair=6 ns=3893 alloc=1696
+    ma1383_release_paths_test.go:173: MA1383-read asset=nginx-1.28.0 query="/" mode=1 pair=6 ns=3741 alloc=1648
+    ma1383_release_paths_test.go:173: MA1383-read asset=nginx-1.28.0 query="" mode=0 pair=0 ns=51410 alloc=49008
+    ma1383_release_paths_test.go:173: MA1383-read asset=nginx-1.28.0 query="" mode=1 pair=0 ns=51417 alloc=48872
+    ma1383_release_paths_test.go:173: MA1383-read asset=nginx-1.28.0 query="" mode=1 pair=1 ns=51606 alloc=48872
+    ma1383_release_paths_test.go:173: MA1383-read asset=nginx-1.28.0 query="" mode=0 pair=1 ns=52778 alloc=49009
+    ma1383_release_paths_test.go:173: MA1383-read asset=nginx-1.28.0 query="" mode=0 pair=2 ns=47801 alloc=49008
+    ma1383_release_paths_test.go:173: MA1383-read asset=nginx-1.28.0 query="" mode=1 pair=2 ns=55583 alloc=48872
+    ma1383_release_paths_test.go:173: MA1383-read asset=nginx-1.28.0 query="" mode=1 pair=3 ns=47171 alloc=48874
+    ma1383_release_paths_test.go:173: MA1383-read asset=nginx-1.28.0 query="" mode=0 pair=3 ns=48840 alloc=49008
+    ma1383_release_paths_test.go:173: MA1383-read asset=nginx-1.28.0 query="" mode=0 pair=4 ns=53433 alloc=49009
+    ma1383_release_paths_test.go:173: MA1383-read asset=nginx-1.28.0 query="" mode=1 pair=4 ns=47717 alloc=48872
+    ma1383_release_paths_test.go:173: MA1383-read asset=nginx-1.28.0 query="" mode=1 pair=5 ns=57141 alloc=48872
+    ma1383_release_paths_test.go:173: MA1383-read asset=nginx-1.28.0 query="" mode=0 pair=5 ns=52827 alloc=49009
+    ma1383_release_paths_test.go:173: MA1383-read asset=nginx-1.28.0 query="" mode=0 pair=6 ns=49775 alloc=49008
+    ma1383_release_paths_test.go:173: MA1383-read asset=nginx-1.28.0 query="" mode=1 pair=6 ns=55444 alloc=48872
+    ma1383_release_paths_test.go:173: MA1383-read asset=nginx-1.28.0 query="docs" mode=0 pair=0 ns=436 alloc=360
+    ma1383_release_paths_test.go:173: MA1383-read asset=nginx-1.28.0 query="docs" mode=1 pair=0 ns=418 alloc=360
+    ma1383_release_paths_test.go:173: MA1383-read asset=nginx-1.28.0 query="docs" mode=1 pair=1 ns=419 alloc=360
+    ma1383_release_paths_test.go:173: MA1383-read asset=nginx-1.28.0 query="docs" mode=0 pair=1 ns=414 alloc=360
+    ma1383_release_paths_test.go:173: MA1383-read asset=nginx-1.28.0 query="docs" mode=0 pair=2 ns=421 alloc=360
+    ma1383_release_paths_test.go:173: MA1383-read asset=nginx-1.28.0 query="docs" mode=1 pair=2 ns=419 alloc=360
+    ma1383_release_paths_test.go:173: MA1383-read asset=nginx-1.28.0 query="docs" mode=1 pair=3 ns=420 alloc=360
+    ma1383_release_paths_test.go:173: MA1383-read asset=nginx-1.28.0 query="docs" mode=0 pair=3 ns=707 alloc=360
+    ma1383_release_paths_test.go:173: MA1383-read asset=nginx-1.28.0 query="docs" mode=0 pair=4 ns=420 alloc=360
+    ma1383_release_paths_test.go:173: MA1383-read asset=nginx-1.28.0 query="docs" mode=1 pair=4 ns=417 alloc=360
+    ma1383_release_paths_test.go:173: MA1383-read asset=nginx-1.28.0 query="docs" mode=1 pair=5 ns=423 alloc=360
+    ma1383_release_paths_test.go:173: MA1383-read asset=nginx-1.28.0 query="docs" mode=0 pair=5 ns=411 alloc=360
+    ma1383_release_paths_test.go:173: MA1383-read asset=nginx-1.28.0 query="docs" mode=0 pair=6 ns=417 alloc=360
+    ma1383_release_paths_test.go:173: MA1383-read asset=nginx-1.28.0 query="docs" mode=1 pair=6 ns=410 alloc=360
+--- PASS: TestMA1383ReleasePaths (0.47s)
+    --- PASS: TestMA1383ReleasePaths/curl-8.14.1 (0.35s)
+    --- PASS: TestMA1383ReleasePaths/nginx-1.28.0 (0.11s)
+=== RUN   TestDF35SmallContextStoreLifecycle
+    zeros3_df35_test.go:340: 1600 preset members after maintenance
+--- PASS: TestDF35SmallContextStoreLifecycle (0.15s)
+=== RUN   TestDF44PackCompressorPreparedContext
+--- PASS: TestDF44PackCompressorPreparedContext (0.12s)
+=== RUN   TestDF45ProducerIdentity
+    zeros3_df45_test.go:152: S: 149 declarations, digest 98a6beacf36dad0c, escapes []
+    zeros3_df45_test.go:152: E: 149 declarations, digest 36e5ee5968fb8406, escapes []
+    zeros3_df45_test.go:152: N: 3520 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: F: 4024 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: D: 149 declarations, digest 36e5ee5968fb8406, escapes []
+    zeros3_df45_test.go:152: C: 119 declarations, digest 1335fb93cf220231, escapes []
+    zeros3_df45_test.go:152: K: 3504 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: L: 3504 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: R: 63 declarations, digest 2a0e74e62ceb332e, escapes []
+    zeros3_df45_test.go:152: O: 531 declarations, digest 8e66bc57519eeb77, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:152: P: 532 declarations, digest 8e66bc57519eeb77, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+--- PASS: TestDF45ProducerIdentity (4.27s)
+=== RUN   TestDF71NewStoreWritesCompact
+--- PASS: TestDF71NewStoreWritesCompact (0.33s)
+=== RUN   TestE2E_FullLifecycle
+--- PASS: TestE2E_FullLifecycle (0.00s)
+=== RUN   TestListObjectsV2_Empty
+--- PASS: TestListObjectsV2_Empty (0.00s)
+=== RUN   TestListObjectsV2_LexicalOrderingAndUnicode
+--- PASS: TestListObjectsV2_LexicalOrderingAndUnicode (0.00s)
+=== RUN   TestListObjectsV2_XMLEscaping
+--- PASS: TestListObjectsV2_XMLEscaping (0.00s)
+=== RUN   TestListObjectsV2_EncodingTypeURL
+--- PASS: TestListObjectsV2_EncodingTypeURL (0.02s)
+=== RUN   TestListObjectsV2_PrefixDelimiterCommonPrefixes
+--- PASS: TestListObjectsV2_PrefixDelimiterCommonPrefixes (0.00s)
+=== RUN   TestListObjectsV2_MaxKeysOnePagination
+--- PASS: TestListObjectsV2_MaxKeysOnePagination (0.00s)
+=== RUN   TestListObjectsV2_PaginationNoDuplicateOrSkipWithDelimiter
+--- PASS: TestListObjectsV2_PaginationNoDuplicateOrSkipWithDelimiter (0.00s)
+PASS
+ok  	zeros3	5.399s

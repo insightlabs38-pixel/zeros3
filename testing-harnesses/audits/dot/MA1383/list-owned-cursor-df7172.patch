@@ -1,0 +1,63 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -27965,7 +27965,7 @@
+ 		return page, nil
+ 	}
+ 
+-	var lastGroup, last []byte
++	var lastGroup string
+ 	haveGroup, folded := false, 0
+ 	for view.next() {
+ 		ck := view.key
+@@ -27979,11 +27979,11 @@
+ 		if delimiter != "" {
+ 			if idx := bytes.Index(key[len(prefix):], []byte(delimiter)); idx >= 0 {
+ 				cp := key[:len(prefix)+idx+len(delimiter)]
+-				if haveGroup && bytes.Equal(cp, lastGroup) {
++				if haveGroup && string(cp) == lastGroup {
+ 					// Another key folding into the group already emitted: it adds no
+ 					// result unit. Past a few, seek over the rest of the group.
+ 					if folded++; folded == 8 {
+-						end := nsPrefixEnd(string(cp))
++						end := nsPrefixEnd(lastGroup)
+ 						if end == "" {
+ 							break
+ 						}
+@@ -27995,10 +27995,11 @@
+ 					page.truncated = true
+ 					break
+ 				}
+-				page.commonPrefixes = append(page.commonPrefixes, string(cp))
+-				lastGroup = append(lastGroup[:0], cp...)
++				group := string(cp)
++				page.commonPrefixes = append(page.commonPrefixes, group)
++				lastGroup = group
+ 				haveGroup, folded = true, 0
+-				last = append(last[:0], cp...)
++				page.lastConsumedKey = group
+ 				continue
+ 			}
+ 		}
+@@ -28012,12 +28013,11 @@
+ 		}
+ 		k := string(key)
+ 		page.contents = append(page.contents, listedObject{key: k, entry: entry})
+-		last = append(last[:0], key...)
++		page.lastConsumedKey = k
+ 	}
+ 	if err := s.nsFailed(view.err); err != nil {
+ 		return listObjectsV2Page{}, err
+ 	}
+-	page.lastConsumedKey = string(last)
+ 	return page, nil
+ }
+ 
+@@ -104075,7 +104075,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "8337c7e0fc87a1c0851bb2c3e7229a41499fa50329569539ca7302ea603f01b2"
++const rgProducerSource = "30c200f98def7a1ca2f458e8385f456e1a5e63d0e2b13367ec3cb74fcc547c6b"
+ 
+ // END rgProducerSource
+ 
