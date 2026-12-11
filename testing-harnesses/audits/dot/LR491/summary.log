@@ -1,0 +1,32 @@
+small-coded read_bytes {1: 1676986, 2: 782965, 3: 766609}
+  verify->liveness exact distinct overlap 639177
+  stage->verify exact distinct overlap 0
+  cache_bytes= 262144 verify->liveness first-touch bytes: (123557, 766609) liveness page fills without/with prior phases: 158 124 proof-recency order: 124
+  cache_bytes= 1048576 verify->liveness first-touch bytes: (154820, 766609) liveness page fills without/with prior phases: 158 0 proof-recency order: 0
+  cache_bytes= 4194304 verify->liveness first-touch bytes: (154820, 766609) liveness page fills without/with prior phases: 158 0 proof-recency order: 0
+  cache_bytes= 8388608 verify->liveness first-touch bytes: (154820, 766609) liveness page fills without/with prior phases: 158 0 proof-recency order: 0
+  cache_bytes= 33554432 verify->liveness first-touch bytes: (154820, 766609) liveness page fills without/with prior phases: 158 0 proof-recency order: 0
+small-raw read_bytes {1: 1064553, 2: 1258713, 3: 1064553}
+  verify->liveness exact distinct overlap 1064553
+  stage->verify exact distinct overlap 0
+  cache_bytes= 262144 verify->liveness first-touch bytes: (0, 1064553) liveness page fills without/with prior phases: 260 260 proof-recency order: 260
+  cache_bytes= 1048576 verify->liveness first-touch bytes: (0, 1064553) liveness page fills without/with prior phases: 260 260 proof-recency order: 260
+  cache_bytes= 4194304 verify->liveness first-touch bytes: (139623, 1064553) liveness page fills without/with prior phases: 260 0 proof-recency order: 0
+  cache_bytes= 8388608 verify->liveness first-touch bytes: (139623, 1064553) liveness page fills without/with prior phases: 260 0 proof-recency order: 0
+  cache_bytes= 33554432 verify->liveness first-touch bytes: (139623, 1064553) liveness page fills without/with prior phases: 260 0 proof-recency order: 0
+wide-coded read_bytes {1: 16801420, 2: 5623531, 3: 5583763}
+  verify->liveness exact distinct overlap 5583763
+  stage->verify exact distinct overlap 0
+  cache_bytes= 262144 verify->liveness first-touch bytes: (0, 5583763) liveness page fills without/with prior phases: 1374 1374 proof-recency order: 1373
+  cache_bytes= 1048576 verify->liveness first-touch bytes: (0, 5583763) liveness page fills without/with prior phases: 1367 1367 proof-recency order: 1196
+  cache_bytes= 4194304 verify->liveness first-touch bytes: (0, 5583763) liveness page fills without/with prior phases: 1367 1367 proof-recency order: 493
+  cache_bytes= 8388608 verify->liveness first-touch bytes: (5068353, 5583763) liveness page fills without/with prior phases: 1367 0 proof-recency order: 0
+  cache_bytes= 33554432 verify->liveness first-touch bytes: (5068353, 5583763) liveness page fills without/with prior phases: 1367 0 proof-recency order: 0
+wide-raw read_bytes {1: 16806316, 2: 16854404, 3: 16806316}
+  verify->liveness exact distinct overlap 16806316
+  stage->verify exact distinct overlap 0
+  cache_bytes= 262144 verify->liveness first-touch bytes: (0, 16806316) liveness page fills without/with prior phases: 4117 4117 proof-recency order: 4117
+  cache_bytes= 1048576 verify->liveness first-touch bytes: (0, 16806316) liveness page fills without/with prior phases: 4110 4110 proof-recency order: 4110
+  cache_bytes= 4194304 verify->liveness first-touch bytes: (0, 16806316) liveness page fills without/with prior phases: 4104 4104 proof-recency order: 3394
+  cache_bytes= 8388608 verify->liveness first-touch bytes: (0, 16806316) liveness page fills without/with prior phases: 4104 4104 proof-recency order: 2374
+  cache_bytes= 33554432 verify->liveness first-touch bytes: (16099229, 16806316) liveness page fills without/with prior phases: 4104 0 proof-recency order: 0

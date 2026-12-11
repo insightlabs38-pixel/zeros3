@@ -1,0 +1,16 @@
+=== RUN   TestLR491ReadOverlap
+=== RUN   TestLR491ReadOverlap/small-raw
+    lr491_read_overlap_linux_test.go:105: LR491 shape=small-raw stage_reads=1866 verify_reads=5 liveness_reads=1866 published=1
+=== RUN   TestLR491ReadOverlap/wide-raw
+    lr491_read_overlap_linux_test.go:105: LR491 shape=wide-raw stage_reads=455 verify_reads=48 liveness_reads=455 published=8
+=== RUN   TestLR491ReadOverlap/small-coded
+    lr491_read_overlap_linux_test.go:105: LR491 shape=small-coded stage_reads=2900 verify_reads=5 liveness_reads=2140 published=1
+=== RUN   TestLR491ReadOverlap/wide-coded
+    lr491_read_overlap_linux_test.go:105: LR491 shape=wide-coded stage_reads=375 verify_reads=32 liveness_reads=375 published=8
+--- PASS: TestLR491ReadOverlap (1.65s)
+    --- PASS: TestLR491ReadOverlap/small-raw (0.09s)
+    --- PASS: TestLR491ReadOverlap/wide-raw (0.79s)
+    --- PASS: TestLR491ReadOverlap/small-coded (0.18s)
+    --- PASS: TestLR491ReadOverlap/wide-coded (0.59s)
+PASS
+ok  	zeros3	1.666s
