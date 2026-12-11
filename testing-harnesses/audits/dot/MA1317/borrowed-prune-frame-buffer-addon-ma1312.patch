@@ -1,0 +1,79 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -27558,7 +27558,7 @@
+ 	return frames, nil
+ }
+ 
+-func visitPruneFrames(vs []historyPruneVersion, target int, use func([]byte) error) error {
++func walkPruneFrameEntries(vs []historyPruneVersion, target int, use func(journalPruneHistoryPayload) error) error {
+ 	for start := 0; start < len(vs); {
+ 		// Find the same split and count contiguous key groups.
+ 		end, groups, estimate := start, 0, 0
+@@ -27590,11 +27590,7 @@
+ 				groupStart = i
+ 			}
+ 		}
+-		b, e := json.Marshal(rb)
+-		if e != nil {
+-			return e
+-		}
+-		if e := use(b); e != nil {
++		if e := use(rb); e != nil {
+ 			return e
+ 		}
+ 		start = end
+@@ -27602,6 +27598,36 @@
+ 	return nil
+ }
+ 
++// visitPruneFrames hands the consumer owned payload bytes.
++func visitPruneFrames(vs []historyPruneVersion, target int, use func([]byte) error) error {
++	return walkPruneFrameEntries(vs, target, func(frame journalPruneHistoryPayload) error {
++		b, e := json.Marshal(frame)
++		if e != nil {
++			return e
++		}
++		return use(b)
++	})
++}
++
++// visitPruneFramesBorrowed hands the synchronous apply consumer a
++// slice valid until use returns. The standard encoder appends one
++// newline, which is not part of the existing journal payload.
++func visitPruneFramesBorrowed(vs []historyPruneVersion, target int, use func([]byte) error) error {
++	var buffer bytes.Buffer
++	encoder := json.NewEncoder(&buffer)
++	return walkPruneFrameEntries(vs, target, func(frame journalPruneHistoryPayload) error {
++		buffer.Reset()
++		if e := encoder.Encode(frame); e != nil {
++			return e
++		}
++		encoded := buffer.Bytes()
++		if len(encoded) == 0 || encoded[len(encoded)-1] != '\n' {
++			return errors.New("prune-history: encoder did not terminate the frame")
++		}
++		return use(encoded[: len(encoded)-1 : len(encoded)-1])
++	})
++}
++
+ // ApplyHistoryPrune durably retires res.Versions: FORMAT.json is raised to
+ // version 4 first, then each frame is appended and synced before its rows
+ // leave memory. It requires exclusive store ownership (see
+@@ -27627,7 +27653,7 @@
+ 	// needs no user-defined marshaler. Keep only the current wire frame
+ 	// live as the journal commits each of them in the original order.
+ 	started := false
+-	err := visitPruneFrames(res.Versions, frameTarget, func(payload []byte) error {
++	err := visitPruneFramesBorrowed(res.Versions, frameTarget, func(payload []byte) error {
+ 		if !started {
+ 			fireTestHook(hookPruneBeforeFormat)
+ 			if err := s.ensureStoreFormat(storeFormatVersionHistoryPrune); err != nil {
+@@ -103763,7 +103789,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "768c6472f751efdd647e39bc9d00a281a37da5316e03c9b0fc24ac206dc1f71d"
++const rgProducerSource = "c4407a224c5042d8fc3ffa2adcbbf8cb15209d60d2482bfb90d1f4ce7a6eede2"
+ 
+ // END rgProducerSource
+ 
