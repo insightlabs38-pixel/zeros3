@@ -1,0 +1,14 @@
+=== RUN   TestMA1620InterleavedSignedRosters
+    ma1620_test.go:112: MA1620 exact pair=0 arm=0 signed=4 parts=16 reads=32 alloc=936704 nalloc=727 cpu_ns=2244000 wall_ns=2240257
+    ma1620_test.go:112: MA1620 exact pair=0 arm=1 signed=4 parts=16 reads=8 alloc=646576 nalloc=450 cpu_ns=539000 wall_ns=531672
+    ma1620_test.go:112: MA1620 exact pair=1 arm=1 signed=4 parts=16 reads=8 alloc=646576 nalloc=450 cpu_ns=319000 wall_ns=317198
+    ma1620_test.go:112: MA1620 exact pair=1 arm=0 signed=4 parts=16 reads=32 alloc=921712 nalloc=690 cpu_ns=959000 wall_ns=956712
+    ma1620_test.go:112: MA1620 exact pair=2 arm=0 signed=4 parts=16 reads=32 alloc=921712 nalloc=690 cpu_ns=703000 wall_ns=685123
+    ma1620_test.go:112: MA1620 exact pair=2 arm=1 signed=4 parts=16 reads=8 alloc=646576 nalloc=450 cpu_ns=454000 wall_ns=451571
+    ma1620_test.go:112: MA1620 exact pair=3 arm=1 signed=4 parts=16 reads=8 alloc=646576 nalloc=450 cpu_ns=441000 wall_ns=438231
+    ma1620_test.go:112: MA1620 exact pair=3 arm=0 signed=4 parts=16 reads=32 alloc=921712 nalloc=690 cpu_ns=702000 wall_ns=699625
+    ma1620_test.go:112: MA1620 exact pair=4 arm=0 signed=4 parts=16 reads=32 alloc=921712 nalloc=690 cpu_ns=1269000 wall_ns=1267761
+    ma1620_test.go:112: MA1620 exact pair=4 arm=1 signed=4 parts=16 reads=8 alloc=646576 nalloc=450 cpu_ns=318000 wall_ns=315716
+--- PASS: TestMA1620InterleavedSignedRosters (1.13s)
+PASS
+ok  	zeros3	1.145s

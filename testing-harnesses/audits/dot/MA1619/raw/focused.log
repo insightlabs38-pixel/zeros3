@@ -1,0 +1,52 @@
+=== RUN   TestMA1619MultipartReplayRoster
+    ma1619_test.go:104: MA1619 exact lane=adjacent pair=0 arm=0 signed=1 parts=192 reads=4 alloc=446944 nalloc=696 cpu_ns=14062000 wall_ns=13276636
+    ma1619_test.go:104: MA1619 exact lane=adjacent pair=0 arm=1 signed=1 parts=192 reads=4 alloc=454648 nalloc=688 cpu_ns=4052000 wall_ns=4044492
+    ma1619_test.go:104: MA1619 exact lane=adjacent pair=0 arm=2 signed=1 parts=192 reads=4 alloc=440280 nalloc=664 cpu_ns=2017000 wall_ns=1937689
+    ma1619_test.go:104: MA1619 exact lane=adjacent pair=1 arm=1 signed=1 parts=192 reads=4 alloc=440280 nalloc=664 cpu_ns=2651000 wall_ns=2605725
+    ma1619_test.go:104: MA1619 exact lane=adjacent pair=1 arm=2 signed=1 parts=192 reads=4 alloc=440840 nalloc=668 cpu_ns=1796000 wall_ns=1293518
+    ma1619_test.go:104: MA1619 exact lane=adjacent pair=1 arm=0 signed=1 parts=192 reads=4 alloc=440280 nalloc=664 cpu_ns=2796000 wall_ns=2678274
+    ma1619_test.go:104: MA1619 exact lane=adjacent pair=2 arm=2 signed=1 parts=192 reads=4 alloc=440280 nalloc=664 cpu_ns=2414000 wall_ns=2336599
+    ma1619_test.go:104: MA1619 exact lane=adjacent pair=2 arm=0 signed=1 parts=192 reads=4 alloc=440840 nalloc=668 cpu_ns=1906000 wall_ns=1621992
+    ma1619_test.go:104: MA1619 exact lane=adjacent pair=2 arm=1 signed=1 parts=192 reads=4 alloc=440280 nalloc=664 cpu_ns=2123000 wall_ns=2113373
+    ma1619_test.go:104: MA1619 exact lane=adjacent pair=3 arm=0 signed=1 parts=192 reads=4 alloc=440280 nalloc=664 cpu_ns=2040000 wall_ns=2036958
+    ma1619_test.go:104: MA1619 exact lane=adjacent pair=3 arm=1 signed=1 parts=192 reads=4 alloc=454664 nalloc=689 cpu_ns=1657000 wall_ns=1248961
+    ma1619_test.go:104: MA1619 exact lane=adjacent pair=3 arm=2 signed=1 parts=192 reads=4 alloc=440280 nalloc=664 cpu_ns=990000 wall_ns=938684
+    ma1619_test.go:104: MA1619 exact lane=alternating pair=0 arm=0 signed=1 parts=192 reads=384 alloc=4109648 nalloc=4487 cpu_ns=27851000 wall_ns=27754781
+    ma1619_test.go:104: MA1619 exact lane=alternating pair=0 arm=1 signed=1 parts=192 reads=4 alloc=440824 nalloc=667 cpu_ns=1879000 wall_ns=1838849
+    ma1619_test.go:104: MA1619 exact lane=alternating pair=0 arm=2 signed=1 parts=192 reads=4 alloc=440280 nalloc=664 cpu_ns=677000 wall_ns=670490
+    ma1619_test.go:104: MA1619 exact lane=alternating pair=1 arm=1 signed=1 parts=192 reads=4 alloc=440280 nalloc=664 cpu_ns=536000 wall_ns=527945
+    ma1619_test.go:104: MA1619 exact lane=alternating pair=1 arm=2 signed=1 parts=192 reads=4 alloc=454552 nalloc=682 cpu_ns=1581000 wall_ns=1056742
+    ma1619_test.go:104: MA1619 exact lane=alternating pair=1 arm=0 signed=1 parts=192 reads=384 alloc=4103592 nalloc=4471 cpu_ns=3745000 wall_ns=3740213
+    ma1619_test.go:104: MA1619 exact lane=alternating pair=2 arm=2 signed=1 parts=192 reads=4 alloc=440840 nalloc=667 cpu_ns=1682000 wall_ns=1061529
+    ma1619_test.go:104: MA1619 exact lane=alternating pair=2 arm=0 signed=1 parts=192 reads=384 alloc=4103480 nalloc=4464 cpu_ns=12704000 wall_ns=12657553
+    ma1619_test.go:104: MA1619 exact lane=alternating pair=2 arm=1 signed=1 parts=192 reads=4 alloc=440824 nalloc=667 cpu_ns=1221000 wall_ns=878824
+    ma1619_test.go:104: MA1619 exact lane=alternating pair=3 arm=0 signed=1 parts=192 reads=384 alloc=4103480 nalloc=4464 cpu_ns=5038000 wall_ns=5011948
+    ma1619_test.go:104: MA1619 exact lane=alternating pair=3 arm=1 signed=1 parts=192 reads=4 alloc=440824 nalloc=667 cpu_ns=877000 wall_ns=798973
+    ma1619_test.go:104: MA1619 exact lane=alternating pair=3 arm=2 signed=1 parts=192 reads=4 alloc=440280 nalloc=664 cpu_ns=597000 wall_ns=594054
+    ma1619_test.go:104: MA1619 exact lane=cycle-four pair=0 arm=0 signed=1 parts=192 reads=384 alloc=4121064 nalloc=4587 cpu_ns=11186000 wall_ns=11130413
+    ma1619_test.go:104: MA1619 exact lane=cycle-four pair=0 arm=1 signed=1 parts=192 reads=384 alloc=4107096 nalloc=4563 cpu_ns=21799000 wall_ns=21729536
+    ma1619_test.go:104: MA1619 exact lane=cycle-four pair=0 arm=2 signed=1 parts=192 reads=8 alloc=482456 nalloc=803 cpu_ns=3249000 wall_ns=3245669
+    ma1619_test.go:104: MA1619 exact lane=cycle-four pair=1 arm=1 signed=1 parts=192 reads=384 alloc=4106552 nalloc=4560 cpu_ns=16044000 wall_ns=15934878
+    ma1619_test.go:104: MA1619 exact lane=cycle-four pair=1 arm=2 signed=1 parts=192 reads=8 alloc=482456 nalloc=803 cpu_ns=1229000 wall_ns=1226036
+    ma1619_test.go:104: MA1619 exact lane=cycle-four pair=1 arm=0 signed=1 parts=192 reads=384 alloc=4106552 nalloc=4560 cpu_ns=5652000 wall_ns=5646403
+    ma1619_test.go:104: MA1619 exact lane=cycle-four pair=2 arm=2 signed=1 parts=192 reads=8 alloc=482456 nalloc=803 cpu_ns=1032000 wall_ns=738782
+    ma1619_test.go:104: MA1619 exact lane=cycle-four pair=2 arm=0 signed=1 parts=192 reads=384 alloc=4106552 nalloc=4560 cpu_ns=6277000 wall_ns=5537400
+    ma1619_test.go:104: MA1619 exact lane=cycle-four pair=2 arm=1 signed=1 parts=192 reads=384 alloc=4107096 nalloc=4563 cpu_ns=4098000 wall_ns=3916198
+    ma1619_test.go:104: MA1619 exact lane=cycle-four pair=3 arm=0 signed=1 parts=192 reads=384 alloc=4107096 nalloc=4563 cpu_ns=6532000 wall_ns=6449633
+    ma1619_test.go:104: MA1619 exact lane=cycle-four pair=3 arm=1 signed=1 parts=192 reads=384 alloc=4121048 nalloc=4586 cpu_ns=4005000 wall_ns=3972613
+    ma1619_test.go:104: MA1619 exact lane=cycle-four pair=3 arm=2 signed=1 parts=192 reads=8 alloc=496408 nalloc=826 cpu_ns=1095000 wall_ns=828818
+    ma1619_test.go:104: MA1619 exact lane=unique pair=0 arm=0 signed=1 parts=192 reads=384 alloc=4141712 nalloc=4878 cpu_ns=6797000 wall_ns=5863310
+    ma1619_test.go:104: MA1619 exact lane=unique pair=0 arm=1 signed=1 parts=192 reads=384 alloc=4130576 nalloc=4851 cpu_ns=16326000 wall_ns=16312298
+    ma1619_test.go:104: MA1619 exact lane=unique pair=0 arm=2 signed=1 parts=192 reads=384 alloc=4136184 nalloc=4870 cpu_ns=4401000 wall_ns=4354278
+    ma1619_test.go:104: MA1619 exact lane=unique pair=1 arm=1 signed=1 parts=192 reads=384 alloc=4118400 nalloc=4775 cpu_ns=5065000 wall_ns=4925558
+    ma1619_test.go:104: MA1619 exact lane=unique pair=1 arm=2 signed=1 parts=192 reads=384 alloc=4136056 nalloc=4866 cpu_ns=5726000 wall_ns=5250699
+    ma1619_test.go:104: MA1619 exact lane=unique pair=1 arm=0 signed=1 parts=192 reads=384 alloc=4126208 nalloc=4763 cpu_ns=5103000 wall_ns=4292299
+    ma1619_test.go:104: MA1619 exact lane=unique pair=2 arm=2 signed=1 parts=192 reads=384 alloc=4133184 nalloc=4873 cpu_ns=5281000 wall_ns=4853920
+    ma1619_test.go:104: MA1619 exact lane=unique pair=2 arm=0 signed=1 parts=192 reads=384 alloc=4118416 nalloc=4776 cpu_ns=4709000 wall_ns=4214357
+    ma1619_test.go:104: MA1619 exact lane=unique pair=2 arm=1 signed=1 parts=192 reads=384 alloc=4118416 nalloc=4775 cpu_ns=4290000 wall_ns=3893955
+    ma1619_test.go:104: MA1619 exact lane=unique pair=3 arm=0 signed=1 parts=192 reads=384 alloc=4118400 nalloc=4775 cpu_ns=5193000 wall_ns=4815492
+    ma1619_test.go:104: MA1619 exact lane=unique pair=3 arm=1 signed=1 parts=192 reads=384 alloc=4136104 nalloc=4867 cpu_ns=4977000 wall_ns=4465766
+    ma1619_test.go:104: MA1619 exact lane=unique pair=3 arm=2 signed=1 parts=192 reads=384 alloc=4126384 nalloc=4772 cpu_ns=4211000 wall_ns=3972011
+--- PASS: TestMA1619MultipartReplayRoster (1.52s)
+PASS
+ok  	zeros3	1.642s
