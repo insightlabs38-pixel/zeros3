@@ -1,0 +1,61 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -10537,7 +10537,7 @@
+ 	rh := int(e.recHdr())
+ 	head := make([]byte, rh+packBlockHeader+packBlockEntry*((int(loc.logical)>>packBlockMinLog)+1))
+ 	head = head[:min(len(head), rh+int(loc.stored))]
+-	if _, err := rd.ReadAt(head, int64(loc.off)-int64(rh)); err != nil {
++	if _, err := ma1488ReadAt(rd, head, int64(loc.off)-int64(rh)); err != nil {
+ 		return nil, 0, fmt.Errorf("pack: reading chunk %x: %w", sum, err)
+ 	}
+ 	if !packRecordHeaderOK(head, e) {
+@@ -10551,7 +10551,7 @@
+ 	if off < 0 || n <= 0 || off >= end {
+ 		return nil, 0, fmt.Errorf("pack: span %d+%d outside chunk %x", off, n, sum)
+ 	}
+-	return st.decodeSpan(sum, loc, b, off, end, rd, t0, tr)
++	return st.decodeSpan(sum, loc, b, off, end, rd, t0, tr, head[rh:])
+ }
+ 
+ // packReader reads a pack file by path, through a request's windows when set.
+@@ -10569,13 +10569,27 @@
+ 
+ // decodeSpan reads from f only the blocks of the restartable record at loc that
+ // cover [off, end), decodes them and checks each against its table digest.
+-func (st *packState) decodeSpan(sum [32]byte, loc packLoc, b packBlocks, off, end int64, f io.ReaderAt, t0 time.Time, tr *packTrace) ([]byte, int64, error) {
++// Test-only local range read accounting; the served byte count is unchanged
++// for dictionaries and other paths, which are not charged here.
++var ma1488MinReuse int
++var ma1488Read func(int,error)
++func ma1488ReadAt(r io.ReaderAt,p []byte,off int64)(int,error){
++   n,e:=r.ReadAt(p,off);if ma1488Read!=nil{ma1488Read(n,e)};return n,e
++}
++
++func (st *packState) decodeSpan(sum [32]byte, loc packLoc, b packBlocks, off, end int64, f io.ReaderAt, t0 time.Time, tr *packTrace, prefetched []byte) ([]byte, int64, error) {
+ 	first, last := int(off>>b.log), int((end-1)>>b.log)
+ 	p0, p1 := b.offs[first], b.offs[last]+int(b.lens[last]&^packBlockRaw)
+ 	payload := make([]byte, p1-p0)
+-	if _, err := f.ReadAt(payload, int64(loc.off)+int64(p0)); err != nil {
+-		return nil, 0, fmt.Errorf("pack: reading chunk %x: %w", sum, err)
+-	}
++    have:=0
++    if ma1488MinReuse>0 && p0<len(prefetched) && min(p1,len(prefetched))-p0>=ma1488MinReuse{
++        have=copy(payload,prefetched[p0:min(p1,len(prefetched))])
++    }
++    if have<len(payload){
++        if _,err:=ma1488ReadAt(f,payload[have:],int64(loc.off)+int64(p0+have));err!=nil{
++            return nil,0,fmt.Errorf("pack: reading chunk %x: %w",sum,err)
++        }
++    }
+ 	var t1 time.Time
+ 	if !t0.IsZero() {
+ 		t1 = time.Now()
+@@ -48862,7 +48876,7 @@
+ 		if err != nil {
+ 			return nil, 0, errNoSpan
+ 		}
+-		data, at, err := st.decodeSpan(sum, loc, blk, off, end, f, t0, tr)
++		data, at, err := st.decodeSpan(sum, loc, blk, off, end, f, t0, tr, nil)
+ 		if err != nil {
+ 			f.invalidate(int64(loc.off), int64(loc.stored))
+ 		}
