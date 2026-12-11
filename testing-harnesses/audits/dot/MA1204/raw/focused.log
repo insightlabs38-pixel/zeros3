@@ -1,0 +1,102 @@
+=== RUN   TestMA1204SparseProbe
+=== RUN   TestMA1204SparseProbe/33554432/0/false
+    ma1204_test.go:156: limit=33554432 pair=0 stack=false cold=true cpu=56590000 wall=29652265 alloc=57809792 mallocs=6469 stack_inuse_before=458752 stack_inuse_after=622592 wire=7166203 gets=5 writes=438 misses=438 hits=22
+    ma1204_test.go:156: limit=33554432 pair=0 stack=false cold=false cpu=7376000 wall=4159411 alloc=2117848 mallocs=5697 stack_inuse_before=524288 stack_inuse_after=557056 wire=0 gets=0 writes=0 misses=0 hits=40
+=== RUN   TestMA1204SparseProbe/33554432/0/true
+    ma1204_test.go:156: limit=33554432 pair=0 stack=true cold=true cpu=48075000 wall=25732596 alloc=54072336 mallocs=6027 stack_inuse_before=557056 stack_inuse_after=655360 wire=7166203 gets=5 writes=438 misses=438 hits=22
+    ma1204_test.go:156: limit=33554432 pair=0 stack=true cold=false cpu=3468000 wall=1834317 alloc=2117904 mallocs=5705 stack_inuse_before=557056 stack_inuse_after=589824 wire=0 gets=0 writes=0 misses=0 hits=40
+=== RUN   TestMA1204SparseProbe/33554432/1/true
+    ma1204_test.go:156: limit=33554432 pair=1 stack=true cold=true cpu=44673000 wall=25313119 alloc=53922184 mallocs=5989 stack_inuse_before=557056 stack_inuse_after=655360 wire=7166203 gets=5 writes=438 misses=438 hits=22
+    ma1204_test.go:156: limit=33554432 pair=1 stack=true cold=false cpu=3800000 wall=2009354 alloc=2117720 mallocs=5696 stack_inuse_before=557056 stack_inuse_after=622592 wire=0 gets=0 writes=0 misses=0 hits=40
+=== RUN   TestMA1204SparseProbe/33554432/1/false
+    ma1204_test.go:156: limit=33554432 pair=1 stack=false cold=true cpu=53679000 wall=29035755 alloc=66103288 mallocs=6440 stack_inuse_before=622592 stack_inuse_after=688128 wire=7166203 gets=5 writes=438 misses=438 hits=22
+    ma1204_test.go:156: limit=33554432 pair=1 stack=false cold=false cpu=4206000 wall=2525317 alloc=2118080 mallocs=5705 stack_inuse_before=622592 stack_inuse_after=655360 wire=0 gets=0 writes=0 misses=0 hits=40
+=== RUN   TestMA1204SparseProbe/33554432/2/false
+    ma1204_test.go:156: limit=33554432 pair=2 stack=false cold=true cpu=39574000 wall=23739584 alloc=57917048 mallocs=6459 stack_inuse_before=589824 stack_inuse_after=655360 wire=7166203 gets=5 writes=438 misses=438 hits=22
+    ma1204_test.go:156: limit=33554432 pair=2 stack=false cold=false cpu=4629000 wall=2620246 alloc=2117536 mallocs=5692 stack_inuse_before=589824 stack_inuse_after=622592 wire=0 gets=0 writes=0 misses=0 hits=40
+=== RUN   TestMA1204SparseProbe/33554432/2/true
+    ma1204_test.go:156: limit=33554432 pair=2 stack=true cold=true cpu=40304000 wall=22297135 alloc=49686896 mallocs=5964 stack_inuse_before=622592 stack_inuse_after=720896 wire=7166203 gets=5 writes=438 misses=438 hits=22
+    ma1204_test.go:156: limit=33554432 pair=2 stack=true cold=false cpu=3260000 wall=1671509 alloc=2426256 mallocs=5714 stack_inuse_before=622592 stack_inuse_after=655360 wire=0 gets=0 writes=0 misses=0 hits=40
+=== RUN   TestMA1204SparseProbe/33554432/3/true
+    ma1204_test.go:156: limit=33554432 pair=3 stack=true cold=true cpu=43649000 wall=24104520 alloc=49725872 mallocs=5984 stack_inuse_before=655360 stack_inuse_after=786432 wire=7166203 gets=5 writes=438 misses=438 hits=22
+    ma1204_test.go:156: limit=33554432 pair=3 stack=true cold=false cpu=4062000 wall=2243437 alloc=2117424 mallocs=5692 stack_inuse_before=688128 stack_inuse_after=720896 wire=0 gets=0 writes=0 misses=0 hits=40
+=== RUN   TestMA1204SparseProbe/33554432/3/false
+    ma1204_test.go:156: limit=33554432 pair=3 stack=false cold=true cpu=72369000 wall=39731264 alloc=57731888 mallocs=6451 stack_inuse_before=655360 stack_inuse_after=720896 wire=7166203 gets=5 writes=438 misses=438 hits=22
+    ma1204_test.go:156: limit=33554432 pair=3 stack=false cold=false cpu=4098000 wall=2335426 alloc=2117552 mallocs=5695 stack_inuse_before=622592 stack_inuse_after=655360 wire=0 gets=0 writes=0 misses=0 hits=40
+=== RUN   TestMA1204SparseProbe/33554432/4/false
+    ma1204_test.go:156: limit=33554432 pair=4 stack=false cold=true cpu=43666000 wall=25119052 alloc=53643576 mallocs=6404 stack_inuse_before=622592 stack_inuse_after=720896 wire=7166203 gets=5 writes=438 misses=438 hits=22
+    ma1204_test.go:156: limit=33554432 pair=4 stack=false cold=false cpu=3892000 wall=2279031 alloc=2151048 mallocs=5698 stack_inuse_before=622592 stack_inuse_after=655360 wire=0 gets=0 writes=0 misses=0 hits=40
+=== RUN   TestMA1204SparseProbe/33554432/4/true
+    ma1204_test.go:156: limit=33554432 pair=4 stack=true cold=true cpu=41399000 wall=21904343 alloc=58277640 mallocs=6041 stack_inuse_before=622592 stack_inuse_after=720896 wire=7166203 gets=5 writes=438 misses=438 hits=22
+    ma1204_test.go:156: limit=33554432 pair=4 stack=true cold=false cpu=3518000 wall=2028833 alloc=2150416 mallocs=5697 stack_inuse_before=622592 stack_inuse_after=655360 wire=0 gets=0 writes=0 misses=0 hits=40
+=== RUN   TestMA1204SparseProbe/33554432/5/true
+    ma1204_test.go:156: limit=33554432 pair=5 stack=true cold=true cpu=54050000 wall=29104024 alloc=53959408 mallocs=5988 stack_inuse_before=622592 stack_inuse_after=753664 wire=7166203 gets=5 writes=438 misses=438 hits=22
+    ma1204_test.go:156: limit=33554432 pair=5 stack=true cold=false cpu=3429000 wall=1862803 alloc=2117736 mallocs=5698 stack_inuse_before=622592 stack_inuse_after=655360 wire=0 gets=0 writes=0 misses=0 hits=40
+=== RUN   TestMA1204SparseProbe/33554432/5/false
+    ma1204_test.go:156: limit=33554432 pair=5 stack=false cold=true cpu=46665000 wall=26637614 alloc=61855904 mallocs=6425 stack_inuse_before=622592 stack_inuse_after=688128 wire=7166203 gets=5 writes=438 misses=438 hits=22
+    ma1204_test.go:156: limit=33554432 pair=5 stack=false cold=false cpu=5940000 wall=3230467 alloc=2426264 mallocs=5713 stack_inuse_before=622592 stack_inuse_after=655360 wire=0 gets=0 writes=0 misses=0 hits=40
+=== RUN   TestMA1204SparseProbe/0/0/false
+    ma1204_test.go:156: limit=0 pair=0 stack=false cold=true cpu=34558000 wall=18206083 alloc=45565640 mallocs=4056 stack_inuse_before=622592 stack_inuse_after=688128 wire=7526651 gets=3 writes=0 misses=0 hits=0
+    ma1204_test.go:156: limit=0 pair=0 stack=false cold=false cpu=8822000 wall=4793402 alloc=3540248 mallocs=11285 stack_inuse_before=655360 stack_inuse_after=753664 wire=655360 gets=27 writes=0 misses=0 hits=0
+=== RUN   TestMA1204SparseProbe/0/0/true
+    ma1204_test.go:156: limit=0 pair=0 stack=true cold=true cpu=44082000 wall=25341448 alloc=41325632 mallocs=4055 stack_inuse_before=655360 stack_inuse_after=688128 wire=7526651 gets=3 writes=0 misses=0 hits=0
+    ma1204_test.go:156: limit=0 pair=0 stack=true cold=false cpu=8857000 wall=4746356 alloc=2958808 mallocs=11237 stack_inuse_before=655360 stack_inuse_after=753664 wire=655360 gets=27 writes=0 misses=0 hits=0
+=== RUN   TestMA1204SparseProbe/0/1/true
+    ma1204_test.go:156: limit=0 pair=1 stack=true cold=true cpu=30549000 wall=15941594 alloc=41365112 mallocs=4070 stack_inuse_before=622592 stack_inuse_after=688128 wire=7526651 gets=3 writes=0 misses=0 hits=0
+    ma1204_test.go:156: limit=0 pair=1 stack=true cold=false cpu=7872000 wall=4355121 alloc=2677008 mallocs=11275 stack_inuse_before=622592 stack_inuse_after=720896 wire=655360 gets=27 writes=0 misses=0 hits=0
+=== RUN   TestMA1204SparseProbe/0/1/false
+    ma1204_test.go:156: limit=0 pair=1 stack=false cold=true cpu=34303000 wall=19534315 alloc=45500200 mallocs=4059 stack_inuse_before=655360 stack_inuse_after=720896 wire=7526651 gets=3 writes=0 misses=0 hits=0
+    ma1204_test.go:156: limit=0 pair=1 stack=false cold=false cpu=8213000 wall=4309927 alloc=2668528 mallocs=11239 stack_inuse_before=655360 stack_inuse_after=753664 wire=655360 gets=27 writes=0 misses=0 hits=0
+=== RUN   TestMA1204SparseProbe/0/2/false
+    ma1204_test.go:156: limit=0 pair=2 stack=false cold=true cpu=116042000 wall=59476206 alloc=41336400 mallocs=4051 stack_inuse_before=622592 stack_inuse_after=720896 wire=7526651 gets=3 writes=0 misses=0 hits=0
+    ma1204_test.go:156: limit=0 pair=2 stack=false cold=false cpu=10187000 wall=5408942 alloc=3539248 mallocs=11313 stack_inuse_before=622592 stack_inuse_after=720896 wire=655360 gets=27 writes=0 misses=0 hits=0
+=== RUN   TestMA1204SparseProbe/0/2/true
+    ma1204_test.go:156: limit=0 pair=2 stack=true cold=true cpu=39083000 wall=21609527 alloc=45608728 mallocs=4125 stack_inuse_before=589824 stack_inuse_after=655360 wire=7526651 gets=3 writes=0 misses=0 hits=0
+    ma1204_test.go:156: limit=0 pair=2 stack=true cold=false cpu=8099000 wall=4461085 alloc=2679720 mallocs=11229 stack_inuse_before=589824 stack_inuse_after=688128 wire=655360 gets=27 writes=0 misses=0 hits=0
+=== RUN   TestMA1204SparseProbe/0/3/true
+    ma1204_test.go:156: limit=0 pair=3 stack=true cold=true cpu=36545000 wall=19840428 alloc=41367888 mallocs=4050 stack_inuse_before=589824 stack_inuse_after=655360 wire=7526651 gets=3 writes=0 misses=0 hits=0
+    ma1204_test.go:156: limit=0 pair=3 stack=true cold=false cpu=9546000 wall=6185651 alloc=2666088 mallocs=11220 stack_inuse_before=589824 stack_inuse_after=688128 wire=655360 gets=27 writes=0 misses=0 hits=0
+=== RUN   TestMA1204SparseProbe/0/3/false
+    ma1204_test.go:156: limit=0 pair=3 stack=false cold=true cpu=29923000 wall=17314392 alloc=41330344 mallocs=4053 stack_inuse_before=589824 stack_inuse_after=655360 wire=7526651 gets=3 writes=0 misses=0 hits=0
+    ma1204_test.go:156: limit=0 pair=3 stack=false cold=false cpu=7562000 wall=4547085 alloc=2667448 mallocs=11179 stack_inuse_before=589824 stack_inuse_after=655360 wire=655360 gets=27 writes=0 misses=0 hits=0
+=== RUN   TestMA1204SparseProbe/0/4/false
+    ma1204_test.go:156: limit=0 pair=4 stack=false cold=true cpu=44732000 wall=24002469 alloc=45524040 mallocs=4069 stack_inuse_before=622592 stack_inuse_after=688128 wire=7526651 gets=3 writes=0 misses=0 hits=0
+    ma1204_test.go:156: limit=0 pair=4 stack=false cold=false cpu=6825000 wall=3753209 alloc=2995792 mallocs=11320 stack_inuse_before=622592 stack_inuse_after=753664 wire=655360 gets=27 writes=0 misses=0 hits=0
+=== RUN   TestMA1204SparseProbe/0/4/true
+    ma1204_test.go:156: limit=0 pair=4 stack=true cold=true cpu=36467000 wall=20746648 alloc=41299352 mallocs=4044 stack_inuse_before=655360 stack_inuse_after=655360 wire=7526651 gets=3 writes=0 misses=0 hits=0
+    ma1204_test.go:156: limit=0 pair=4 stack=true cold=false cpu=11772000 wall=6155356 alloc=3538664 mallocs=11283 stack_inuse_before=622592 stack_inuse_after=720896 wire=655360 gets=27 writes=0 misses=0 hits=0
+=== RUN   TestMA1204SparseProbe/0/5/true
+    ma1204_test.go:156: limit=0 pair=5 stack=true cold=true cpu=36851000 wall=20035002 alloc=45557688 mallocs=4053 stack_inuse_before=622592 stack_inuse_after=720896 wire=7526651 gets=3 writes=0 misses=0 hits=0
+    ma1204_test.go:156: limit=0 pair=5 stack=true cold=false cpu=8099000 wall=4423704 alloc=2994528 mallocs=11318 stack_inuse_before=622592 stack_inuse_after=720896 wire=655360 gets=27 writes=0 misses=0 hits=0
+=== RUN   TestMA1204SparseProbe/0/5/false
+    ma1204_test.go:156: limit=0 pair=5 stack=false cold=true cpu=32924000 wall=17176014 alloc=37086560 mallocs=4026 stack_inuse_before=622592 stack_inuse_after=688128 wire=7526651 gets=3 writes=0 misses=0 hits=0
+    ma1204_test.go:156: limit=0 pair=5 stack=false cold=false cpu=8824000 wall=5089827 alloc=2683096 mallocs=11233 stack_inuse_before=622592 stack_inuse_after=688128 wire=655360 gets=27 writes=0 misses=0 hits=0
+--- PASS: TestMA1204SparseProbe (5.86s)
+    --- PASS: TestMA1204SparseProbe/33554432/0/false (0.29s)
+    --- PASS: TestMA1204SparseProbe/33554432/0/true (0.23s)
+    --- PASS: TestMA1204SparseProbe/33554432/1/true (0.21s)
+    --- PASS: TestMA1204SparseProbe/33554432/1/false (0.21s)
+    --- PASS: TestMA1204SparseProbe/33554432/2/false (0.20s)
+    --- PASS: TestMA1204SparseProbe/33554432/2/true (0.20s)
+    --- PASS: TestMA1204SparseProbe/33554432/3/true (0.23s)
+    --- PASS: TestMA1204SparseProbe/33554432/3/false (0.65s)
+    --- PASS: TestMA1204SparseProbe/33554432/4/false (0.23s)
+    --- PASS: TestMA1204SparseProbe/33554432/4/true (0.20s)
+    --- PASS: TestMA1204SparseProbe/33554432/5/true (0.21s)
+    --- PASS: TestMA1204SparseProbe/33554432/5/false (0.22s)
+    --- PASS: TestMA1204SparseProbe/0/0/false (0.20s)
+    --- PASS: TestMA1204SparseProbe/0/0/true (0.21s)
+    --- PASS: TestMA1204SparseProbe/0/1/true (0.20s)
+    --- PASS: TestMA1204SparseProbe/0/1/false (0.20s)
+    --- PASS: TestMA1204SparseProbe/0/2/false (0.53s)
+    --- PASS: TestMA1204SparseProbe/0/2/true (0.22s)
+    --- PASS: TestMA1204SparseProbe/0/3/true (0.21s)
+    --- PASS: TestMA1204SparseProbe/0/3/false (0.19s)
+    --- PASS: TestMA1204SparseProbe/0/4/false (0.20s)
+    --- PASS: TestMA1204SparseProbe/0/4/true (0.21s)
+    --- PASS: TestMA1204SparseProbe/0/5/true (0.20s)
+    --- PASS: TestMA1204SparseProbe/0/5/false (0.19s)
+=== RUN   TestMA1204ProbeOwnership
+--- PASS: TestMA1204ProbeOwnership (0.00s)
+PASS
+ok  	zeros3	5.871s
