@@ -1,0 +1,35 @@
+=== RUN   TestMA1706MaintenanceBinaryBoundary
+=== RUN   TestMA1706MaintenanceBinaryBoundary/false
+    ma1706_test.go:65: MA1706 row packed=false pair=0 arm=0 compact_alloc=21703936 compact_cpu_ns=64125000 status_alloc=22054664 status_cpu_ns=69119000
+    ma1706_test.go:65: MA1706 row packed=false pair=0 arm=1 compact_alloc=20980200 compact_cpu_ns=62449000 status_alloc=18731448 status_cpu_ns=59596000
+    ma1706_test.go:65: MA1706 row packed=false pair=1 arm=1 compact_alloc=20996208 compact_cpu_ns=63529000 status_alloc=18733120 status_cpu_ns=61521000
+    ma1706_test.go:65: MA1706 row packed=false pair=1 arm=0 compact_alloc=21687760 compact_cpu_ns=61673000 status_alloc=22062912 status_cpu_ns=65504000
+    ma1706_test.go:65: MA1706 row packed=false pair=2 arm=0 compact_alloc=21687072 compact_cpu_ns=63600000 status_alloc=22062912 status_cpu_ns=61268000
+    ma1706_test.go:65: MA1706 row packed=false pair=2 arm=1 compact_alloc=20988416 compact_cpu_ns=62422000 status_alloc=18731744 status_cpu_ns=63334000
+    ma1706_test.go:65: MA1706 row packed=false pair=3 arm=1 compact_alloc=20988144 compact_cpu_ns=74027000 status_alloc=18731712 status_cpu_ns=65745000
+    ma1706_test.go:65: MA1706 row packed=false pair=3 arm=0 compact_alloc=21686784 compact_cpu_ns=66218000 status_alloc=22063312 status_cpu_ns=67233000
+    ma1706_test.go:65: MA1706 row packed=false pair=4 arm=0 compact_alloc=21687056 compact_cpu_ns=64650000 status_alloc=22063392 status_cpu_ns=64645000
+    ma1706_test.go:65: MA1706 row packed=false pair=4 arm=1 compact_alloc=20996200 compact_cpu_ns=70788000 status_alloc=18731728 status_cpu_ns=65258000
+    ma1706_test.go:65: MA1706 row packed=false pair=5 arm=1 compact_alloc=20987680 compact_cpu_ns=63274000 status_alloc=18739928 status_cpu_ns=63065000
+    ma1706_test.go:65: MA1706 row packed=false pair=5 arm=0 compact_alloc=21687232 compact_cpu_ns=63185000 status_alloc=22054760 status_cpu_ns=64239000
+    ma1706_test.go:65: MA1706 row packed=false pair=6 arm=0 compact_alloc=21687648 compact_cpu_ns=63938000 status_alloc=22063376 status_cpu_ns=64043000
+    ma1706_test.go:65: MA1706 row packed=false pair=6 arm=1 compact_alloc=20979752 compact_cpu_ns=63962000 status_alloc=18731896 status_cpu_ns=62741000
+=== RUN   TestMA1706MaintenanceBinaryBoundary/true
+    ma1706_test.go:65: MA1706 row packed=true pair=0 arm=0 compact_alloc=9296 compact_cpu_ns=29000 status_alloc=10536680 status_cpu_ns=14837000
+    ma1706_test.go:65: MA1706 row packed=true pair=0 arm=1 compact_alloc=9328 compact_cpu_ns=27000 status_alloc=7196472 status_cpu_ns=11825000
+    ma1706_test.go:65: MA1706 row packed=true pair=1 arm=1 compact_alloc=792 compact_cpu_ns=26000 status_alloc=7204704 status_cpu_ns=11700000
+    ma1706_test.go:65: MA1706 row packed=true pair=1 arm=0 compact_alloc=792 compact_cpu_ns=23000 status_alloc=10536696 status_cpu_ns=20662000
+    ma1706_test.go:65: MA1706 row packed=true pair=2 arm=0 compact_alloc=1112 compact_cpu_ns=30000 status_alloc=10528448 status_cpu_ns=17117000
+    ma1706_test.go:65: MA1706 row packed=true pair=2 arm=1 compact_alloc=1112 compact_cpu_ns=26000 status_alloc=7204720 status_cpu_ns=14609000
+    ma1706_test.go:65: MA1706 row packed=true pair=3 arm=1 compact_alloc=792 compact_cpu_ns=24000 status_alloc=7196240 status_cpu_ns=12276000
+    ma1706_test.go:65: MA1706 row packed=true pair=3 arm=0 compact_alloc=792 compact_cpu_ns=24000 status_alloc=10528184 status_cpu_ns=14240000
+    ma1706_test.go:65: MA1706 row packed=true pair=4 arm=0 compact_alloc=1112 compact_cpu_ns=27000 status_alloc=10520696 status_cpu_ns=15882000
+    ma1706_test.go:65: MA1706 row packed=true pair=4 arm=1 compact_alloc=9328 compact_cpu_ns=26000 status_alloc=7188272 status_cpu_ns=26853000
+    ma1706_test.go:65: MA1706 row packed=true pair=5 arm=1 compact_alloc=792 compact_cpu_ns=203000 status_alloc=7196520 status_cpu_ns=32791000
+    ma1706_test.go:65: MA1706 row packed=true pair=5 arm=0 compact_alloc=792 compact_cpu_ns=104000 status_alloc=10528200 status_cpu_ns=45848000
+    ma1706_test.go:65: MA1706 row packed=true pair=6 arm=0 compact_alloc=9328 compact_cpu_ns=143000 status_alloc=10528896 status_cpu_ns=63603000
+    ma1706_test.go:65: MA1706 row packed=true pair=6 arm=1 compact_alloc=9328 compact_cpu_ns=136000 status_alloc=7196936 status_cpu_ns=203445000
+--- PASS: TestMA1706MaintenanceBinaryBoundary (2.13s)
+    --- PASS: TestMA1706MaintenanceBinaryBoundary/false (1.69s)
+    --- PASS: TestMA1706MaintenanceBinaryBoundary/true (0.44s)
+PASS

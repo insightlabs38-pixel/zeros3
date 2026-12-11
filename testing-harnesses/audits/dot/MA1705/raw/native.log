@@ -1,0 +1,118 @@
+=== RUN   TestMA1705GuardedHistoryBlock
+=== RUN   TestMA1705GuardedHistoryBlock/0
+    ma1705_test.go:57: MA1705 row current=128 history=0 pair=0 arm=0 alloc=189392 count=1190 cpu_ns=334000 wall_ns=297618
+    ma1705_test.go:57: MA1705 row current=128 history=0 pair=0 arm=1 alloc=189656 count=1192 cpu_ns=1260000 wall_ns=865875
+    ma1705_test.go:57: MA1705 row current=128 history=0 pair=0 arm=2 alloc=197608 count=1192 cpu_ns=638000 wall_ns=500264
+    ma1705_test.go:57: MA1705 row current=128 history=0 pair=1 arm=1 alloc=189392 count=1190 cpu_ns=681000 wall_ns=608607
+    ma1705_test.go:57: MA1705 row current=128 history=0 pair=1 arm=2 alloc=189392 count=1190 cpu_ns=363000 wall_ns=323548
+    ma1705_test.go:57: MA1705 row current=128 history=0 pair=1 arm=0 alloc=189392 count=1190 cpu_ns=392000 wall_ns=350849
+    ma1705_test.go:57: MA1705 row current=128 history=0 pair=2 arm=2 alloc=189392 count=1190 cpu_ns=364000 wall_ns=319521
+    ma1705_test.go:57: MA1705 row current=128 history=0 pair=2 arm=0 alloc=189672 count=1192 cpu_ns=1640000 wall_ns=969270
+    ma1705_test.go:57: MA1705 row current=128 history=0 pair=2 arm=1 alloc=189392 count=1190 cpu_ns=455000 wall_ns=347484
+    ma1705_test.go:57: MA1705 row current=128 history=0 pair=3 arm=0 alloc=189392 count=1190 cpu_ns=304000 wall_ns=269386
+    ma1705_test.go:57: MA1705 row current=128 history=0 pair=3 arm=1 alloc=189392 count=1190 cpu_ns=346000 wall_ns=301955
+    ma1705_test.go:57: MA1705 row current=128 history=0 pair=3 arm=2 alloc=189392 count=1190 cpu_ns=451000 wall_ns=403093
+    ma1705_test.go:57: MA1705 row current=128 history=0 pair=4 arm=1 alloc=189392 count=1190 cpu_ns=376000 wall_ns=332972
+    ma1705_test.go:57: MA1705 row current=128 history=0 pair=4 arm=2 alloc=189392 count=1190 cpu_ns=386000 wall_ns=339492
+    ma1705_test.go:57: MA1705 row current=128 history=0 pair=4 arm=0 alloc=203464 count=1201 cpu_ns=1345000 wall_ns=920107
+    ma1705_test.go:57: MA1705 row current=128 history=0 pair=5 arm=2 alloc=189392 count=1190 cpu_ns=323000 wall_ns=283317
+    ma1705_test.go:57: MA1705 row current=128 history=0 pair=5 arm=0 alloc=189392 count=1190 cpu_ns=326000 wall_ns=287874
+    ma1705_test.go:57: MA1705 row current=128 history=0 pair=5 arm=1 alloc=189392 count=1190 cpu_ns=316000 wall_ns=276006
+    ma1705_test.go:57: MA1705 row current=128 history=0 pair=6 arm=0 alloc=189392 count=1190 cpu_ns=363000 wall_ns=324348
+    ma1705_test.go:57: MA1705 row current=128 history=0 pair=6 arm=1 alloc=189392 count=1190 cpu_ns=376000 wall_ns=338159
+    ma1705_test.go:57: MA1705 row current=128 history=0 pair=6 arm=2 alloc=189392 count=1190 cpu_ns=315000 wall_ns=279320
+=== RUN   TestMA1705GuardedHistoryBlock/4
+    ma1705_test.go:57: MA1705 row current=128 history=4 pair=0 arm=0 alloc=236288 count=1258 cpu_ns=400000 wall_ns=283427
+    ma1705_test.go:57: MA1705 row current=128 history=4 pair=0 arm=1 alloc=276504 count=1256 cpu_ns=420000 wall_ns=293292
+    ma1705_test.go:57: MA1705 row current=128 history=4 pair=0 arm=2 alloc=235808 count=1257 cpu_ns=453000 wall_ns=314064
+    ma1705_test.go:57: MA1705 row current=128 history=4 pair=1 arm=1 alloc=277504 count=1260 cpu_ns=1247000 wall_ns=661998
+    ma1705_test.go:57: MA1705 row current=128 history=4 pair=1 arm=2 alloc=235808 count=1257 cpu_ns=399000 wall_ns=264509
+    ma1705_test.go:57: MA1705 row current=128 history=4 pair=1 arm=0 alloc=235808 count=1257 cpu_ns=462000 wall_ns=341004
+    ma1705_test.go:57: MA1705 row current=128 history=4 pair=2 arm=2 alloc=235808 count=1257 cpu_ns=363000 wall_ns=256706
+    ma1705_test.go:57: MA1705 row current=128 history=4 pair=2 arm=0 alloc=236072 count=1259 cpu_ns=662000 wall_ns=422457
+    ma1705_test.go:57: MA1705 row current=128 history=4 pair=2 arm=1 alloc=276504 count=1256 cpu_ns=659000 wall_ns=409376
+    ma1705_test.go:57: MA1705 row current=128 history=4 pair=3 arm=0 alloc=235808 count=1257 cpu_ns=530000 wall_ns=394013
+    ma1705_test.go:57: MA1705 row current=128 history=4 pair=3 arm=1 alloc=276504 count=1256 cpu_ns=585000 wall_ns=424409
+    ma1705_test.go:57: MA1705 row current=128 history=4 pair=3 arm=2 alloc=236288 count=1258 cpu_ns=482000 wall_ns=348014
+    ma1705_test.go:57: MA1705 row current=128 history=4 pair=4 arm=1 alloc=277248 count=1259 cpu_ns=1389000 wall_ns=809315
+    ma1705_test.go:57: MA1705 row current=128 history=4 pair=4 arm=2 alloc=235808 count=1257 cpu_ns=560000 wall_ns=367078
+    ma1705_test.go:57: MA1705 row current=128 history=4 pair=4 arm=0 alloc=236288 count=1258 cpu_ns=547000 wall_ns=390278
+    ma1705_test.go:57: MA1705 row current=128 history=4 pair=5 arm=2 alloc=236288 count=1258 cpu_ns=574000 wall_ns=425441
+    ma1705_test.go:57: MA1705 row current=128 history=4 pair=5 arm=0 alloc=236288 count=1258 cpu_ns=516000 wall_ns=377239
+    ma1705_test.go:57: MA1705 row current=128 history=4 pair=5 arm=1 alloc=277248 count=1259 cpu_ns=806000 wall_ns=550073
+    ma1705_test.go:57: MA1705 row current=128 history=4 pair=6 arm=0 alloc=235808 count=1257 cpu_ns=780000 wall_ns=436678
+    ma1705_test.go:57: MA1705 row current=128 history=4 pair=6 arm=1 alloc=276504 count=1256 cpu_ns=344000 wall_ns=234203
+    ma1705_test.go:57: MA1705 row current=128 history=4 pair=6 arm=2 alloc=235808 count=1257 cpu_ns=346000 wall_ns=240773
+=== RUN   TestMA1705GuardedHistoryBlock/33
+    ma1705_test.go:57: MA1705 row current=128 history=33 pair=0 arm=0 alloc=274496 count=1608 cpu_ns=503000 wall_ns=371640
+    ma1705_test.go:57: MA1705 row current=128 history=33 pair=0 arm=1 alloc=323312 count=1608 cpu_ns=1672000 wall_ns=841368
+    ma1705_test.go:57: MA1705 row current=128 history=33 pair=0 arm=2 alloc=274496 count=1608 cpu_ns=658000 wall_ns=494325
+    ma1705_test.go:57: MA1705 row current=128 history=33 pair=1 arm=1 alloc=315072 count=1606 cpu_ns=614000 wall_ns=486253
+    ma1705_test.go:57: MA1705 row current=128 history=33 pair=1 arm=2 alloc=274512 count=1608 cpu_ns=1444000 wall_ns=805935
+    ma1705_test.go:57: MA1705 row current=128 history=33 pair=1 arm=0 alloc=274496 count=1608 cpu_ns=527000 wall_ns=377564
+    ma1705_test.go:57: MA1705 row current=128 history=33 pair=2 arm=2 alloc=274760 count=1610 cpu_ns=1496000 wall_ns=919951
+    ma1705_test.go:57: MA1705 row current=128 history=33 pair=2 arm=0 alloc=274496 count=1608 cpu_ns=604000 wall_ns=387704
+    ma1705_test.go:57: MA1705 row current=128 history=33 pair=2 arm=1 alloc=314808 count=1604 cpu_ns=620000 wall_ns=462247
+    ma1705_test.go:57: MA1705 row current=128 history=33 pair=3 arm=0 alloc=274496 count=1608 cpu_ns=486000 wall_ns=361014
+    ma1705_test.go:57: MA1705 row current=128 history=33 pair=3 arm=1 alloc=323288 count=1608 cpu_ns=1293000 wall_ns=828664
+    ma1705_test.go:57: MA1705 row current=128 history=33 pair=3 arm=2 alloc=274496 count=1608 cpu_ns=490000 wall_ns=350888
+    ma1705_test.go:57: MA1705 row current=128 history=33 pair=4 arm=1 alloc=314808 count=1604 cpu_ns=480000 wall_ns=338460
+    ma1705_test.go:57: MA1705 row current=128 history=33 pair=4 arm=2 alloc=274496 count=1608 cpu_ns=433000 wall_ns=305210
+    ma1705_test.go:57: MA1705 row current=128 history=33 pair=4 arm=0 alloc=274760 count=1610 cpu_ns=1196000 wall_ns=696740
+    ma1705_test.go:57: MA1705 row current=128 history=33 pair=5 arm=2 alloc=274608 count=1609 cpu_ns=1705000 wall_ns=852354
+    ma1705_test.go:57: MA1705 row current=128 history=33 pair=5 arm=0 alloc=282712 count=1610 cpu_ns=469000 wall_ns=338775
+    ma1705_test.go:57: MA1705 row current=128 history=33 pair=5 arm=1 alloc=314808 count=1604 cpu_ns=539000 wall_ns=354304
+    ma1705_test.go:57: MA1705 row current=128 history=33 pair=6 arm=0 alloc=274760 count=1610 cpu_ns=1219000 wall_ns=769881
+    ma1705_test.go:57: MA1705 row current=128 history=33 pair=6 arm=1 alloc=314808 count=1604 cpu_ns=1259000 wall_ns=685548
+    ma1705_test.go:57: MA1705 row current=128 history=33 pair=6 arm=2 alloc=274496 count=1608 cpu_ns=481000 wall_ns=340784
+=== RUN   TestMA1705GuardedHistoryBlock/129
+    ma1705_test.go:57: MA1705 row current=256 history=129 pair=0 arm=0 alloc=622312 count=3792 cpu_ns=1863000 wall_ns=1296589
+    ma1705_test.go:57: MA1705 row current=256 history=129 pair=0 arm=1 alloc=659552 count=3786 cpu_ns=1644000 wall_ns=1024278
+    ma1705_test.go:57: MA1705 row current=256 history=129 pair=0 arm=2 alloc=622312 count=3792 cpu_ns=1494000 wall_ns=1354165
+    ma1705_test.go:57: MA1705 row current=256 history=129 pair=1 arm=1 alloc=659288 count=3784 cpu_ns=1134000 wall_ns=850296
+    ma1705_test.go:57: MA1705 row current=256 history=129 pair=1 arm=2 alloc=622312 count=3792 cpu_ns=1938000 wall_ns=1233623
+    ma1705_test.go:57: MA1705 row current=256 history=129 pair=1 arm=0 alloc=622048 count=3790 cpu_ns=931000 wall_ns=708042
+    ma1705_test.go:57: MA1705 row current=256 history=129 pair=2 arm=2 alloc=622920 count=3794 cpu_ns=1474000 wall_ns=971699
+    ma1705_test.go:57: MA1705 row current=256 history=129 pair=2 arm=0 alloc=639224 count=3797 cpu_ns=1599000 wall_ns=1029481
+    ma1705_test.go:57: MA1705 row current=256 history=129 pair=2 arm=1 alloc=659880 count=3786 cpu_ns=875000 wall_ns=669704
+    ma1705_test.go:57: MA1705 row current=256 history=129 pair=3 arm=0 alloc=622312 count=3792 cpu_ns=1638000 wall_ns=1060277
+    ma1705_test.go:57: MA1705 row current=256 history=129 pair=3 arm=1 alloc=659288 count=3784 cpu_ns=1107000 wall_ns=854993
+    ma1705_test.go:57: MA1705 row current=256 history=129 pair=3 arm=2 alloc=622312 count=3792 cpu_ns=1563000 wall_ns=980323
+    ma1705_test.go:57: MA1705 row current=256 history=129 pair=4 arm=1 alloc=659288 count=3784 cpu_ns=929000 wall_ns=686384
+    ma1705_test.go:57: MA1705 row current=256 history=129 pair=4 arm=2 alloc=630528 count=3794 cpu_ns=1465000 wall_ns=982505
+    ma1705_test.go:57: MA1705 row current=256 history=129 pair=4 arm=0 alloc=630264 count=3792 cpu_ns=940000 wall_ns=707641
+    ma1705_test.go:57: MA1705 row current=256 history=129 pair=5 arm=2 alloc=622312 count=3792 cpu_ns=1650000 wall_ns=1038355
+    ma1705_test.go:57: MA1705 row current=256 history=129 pair=5 arm=0 alloc=622048 count=3790 cpu_ns=954000 wall_ns=730976
+    ma1705_test.go:57: MA1705 row current=256 history=129 pair=5 arm=1 alloc=659552 count=3786 cpu_ns=1988000 wall_ns=1272918
+    ma1705_test.go:57: MA1705 row current=256 history=129 pair=6 arm=0 alloc=622048 count=3790 cpu_ns=890000 wall_ns=684792
+    ma1705_test.go:57: MA1705 row current=256 history=129 pair=6 arm=1 alloc=659552 count=3786 cpu_ns=1855000 wall_ns=1138405
+    ma1705_test.go:57: MA1705 row current=256 history=129 pair=6 arm=2 alloc=622048 count=3790 cpu_ns=1097000 wall_ns=754297
+=== RUN   TestMA1705GuardedHistoryBlock/700
+    ma1705_test.go:57: MA1705 row current=1024 history=700 pair=0 arm=0 alloc=2906704 count=16820 cpu_ns=6108000 wall_ns=4153998
+    ma1705_test.go:57: MA1705 row current=1024 history=700 pair=0 arm=1 alloc=2717728 count=16809 cpu_ns=5613000 wall_ns=3769951
+    ma1705_test.go:57: MA1705 row current=1024 history=700 pair=0 arm=2 alloc=2717728 count=16809 cpu_ns=5461000 wall_ns=3712434
+    ma1705_test.go:57: MA1705 row current=1024 history=700 pair=1 arm=1 alloc=2717728 count=16809 cpu_ns=17940000 wall_ns=11184798
+    ma1705_test.go:57: MA1705 row current=1024 history=700 pair=1 arm=2 alloc=2772352 count=16814 cpu_ns=13557000 wall_ns=9677221
+    ma1705_test.go:57: MA1705 row current=1024 history=700 pair=1 arm=0 alloc=2961424 count=16826 cpu_ns=25815000 wall_ns=15738239
+    ma1705_test.go:57: MA1705 row current=1024 history=700 pair=2 arm=2 alloc=2772352 count=16814 cpu_ns=23523000 wall_ns=15110473
+    ma1705_test.go:57: MA1705 row current=1024 history=700 pair=2 arm=0 alloc=2960368 count=16823 cpu_ns=23990000 wall_ns=17324193
+    ma1705_test.go:57: MA1705 row current=1024 history=700 pair=2 arm=1 alloc=2718392 count=16815 cpu_ns=23125000 wall_ns=15037408
+    ma1705_test.go:57: MA1705 row current=1024 history=700 pair=3 arm=0 alloc=2914224 count=16822 cpu_ns=23138000 wall_ns=12628847
+    ma1705_test.go:57: MA1705 row current=1024 history=700 pair=3 arm=1 alloc=2719312 count=16813 cpu_ns=24766000 wall_ns=14960852
+    ma1705_test.go:57: MA1705 row current=1024 history=700 pair=3 arm=2 alloc=2772352 count=16814 cpu_ns=20964000 wall_ns=12267714
+    ma1705_test.go:57: MA1705 row current=1024 history=700 pair=4 arm=1 alloc=2717728 count=16809 cpu_ns=20704000 wall_ns=12003577
+    ma1705_test.go:57: MA1705 row current=1024 history=700 pair=4 arm=2 alloc=2718800 count=16812 cpu_ns=15774000 wall_ns=10309328
+    ma1705_test.go:57: MA1705 row current=1024 history=700 pair=4 arm=0 alloc=2906320 count=16820 cpu_ns=16651000 wall_ns=10031094
+    ma1705_test.go:57: MA1705 row current=1024 history=700 pair=5 arm=2 alloc=2717728 count=16809 cpu_ns=23036000 wall_ns=13185232
+    ma1705_test.go:57: MA1705 row current=1024 history=700 pair=5 arm=0 alloc=2911720 count=16829 cpu_ns=79390000 wall_ns=40429856
+    ma1705_test.go:57: MA1705 row current=1024 history=700 pair=5 arm=1 alloc=2772352 count=16814 cpu_ns=21254000 wall_ns=16099908
+    ma1705_test.go:57: MA1705 row current=1024 history=700 pair=6 arm=0 alloc=2905744 count=16818 cpu_ns=11135000 wall_ns=7022030
+    ma1705_test.go:57: MA1705 row current=1024 history=700 pair=6 arm=1 alloc=2717728 count=16809 cpu_ns=6398000 wall_ns=4310334
+    ma1705_test.go:57: MA1705 row current=1024 history=700 pair=6 arm=2 alloc=2717744 count=16809 cpu_ns=6533000 wall_ns=4537607
+--- PASS: TestMA1705GuardedHistoryBlock (0.39s)
+    --- PASS: TestMA1705GuardedHistoryBlock/0 (0.02s)
+    --- PASS: TestMA1705GuardedHistoryBlock/4 (0.02s)
+    --- PASS: TestMA1705GuardedHistoryBlock/33 (0.02s)
+    --- PASS: TestMA1705GuardedHistoryBlock/129 (0.03s)
+    --- PASS: TestMA1705GuardedHistoryBlock/700 (0.31s)
+PASS

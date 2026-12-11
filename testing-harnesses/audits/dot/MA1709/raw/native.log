@@ -1,0 +1,35 @@
+=== RUN   TestMA1709ColdOffloadBinaryDryPlan
+=== RUN   TestMA1709ColdOffloadBinaryDryPlan/packed-meta-false
+    ma1709_test.go:67: MA1709 row meta=false pair=0 arm=0 candidates=2 kept=0 alloc=10714432 count=67912 cpu_ns=24512000 wall_ns=14852620
+    ma1709_test.go:67: MA1709 row meta=false pair=0 arm=1 candidates=2 kept=0 alloc=8198664 count=55516 cpu_ns=23621000 wall_ns=13265102
+    ma1709_test.go:67: MA1709 row meta=false pair=1 arm=1 candidates=2 kept=0 alloc=8198648 count=55516 cpu_ns=21345000 wall_ns=12064423
+    ma1709_test.go:67: MA1709 row meta=false pair=1 arm=0 candidates=2 kept=0 alloc=10713984 count=67908 cpu_ns=26605000 wall_ns=15560082
+    ma1709_test.go:67: MA1709 row meta=false pair=2 arm=0 candidates=2 kept=0 alloc=10714496 count=67912 cpu_ns=31292000 wall_ns=17860924
+    ma1709_test.go:67: MA1709 row meta=false pair=2 arm=1 candidates=2 kept=0 alloc=8199128 count=55520 cpu_ns=27368000 wall_ns=15456962
+    ma1709_test.go:67: MA1709 row meta=false pair=3 arm=1 candidates=2 kept=0 alloc=8199088 count=55520 cpu_ns=20796000 wall_ns=11874738
+    ma1709_test.go:67: MA1709 row meta=false pair=3 arm=0 candidates=2 kept=0 alloc=10714176 count=67909 cpu_ns=26232000 wall_ns=15450722
+    ma1709_test.go:67: MA1709 row meta=false pair=4 arm=0 candidates=2 kept=0 alloc=10714176 count=67909 cpu_ns=24915000 wall_ns=14717783
+    ma1709_test.go:67: MA1709 row meta=false pair=4 arm=1 candidates=2 kept=0 alloc=8198704 count=55516 cpu_ns=18879000 wall_ns=11111843
+    ma1709_test.go:67: MA1709 row meta=false pair=5 arm=1 candidates=2 kept=0 alloc=8199120 count=55520 cpu_ns=21961000 wall_ns=12707562
+    ma1709_test.go:67: MA1709 row meta=false pair=5 arm=0 candidates=2 kept=0 alloc=10714440 count=67912 cpu_ns=25456000 wall_ns=15050088
+    ma1709_test.go:67: MA1709 row meta=false pair=6 arm=0 candidates=2 kept=0 alloc=10714920 count=67916 cpu_ns=36284000 wall_ns=20530708
+    ma1709_test.go:67: MA1709 row meta=false pair=6 arm=1 candidates=2 kept=0 alloc=8199104 count=55520 cpu_ns=30430000 wall_ns=16910327
+=== RUN   TestMA1709ColdOffloadBinaryDryPlan/packed-meta-true
+    ma1709_test.go:67: MA1709 row meta=true pair=0 arm=0 candidates=0 kept=1 alloc=8813824 count=61754 cpu_ns=23850000 wall_ns=14216757
+    ma1709_test.go:67: MA1709 row meta=true pair=0 arm=1 candidates=0 kept=1 alloc=6298744 count=49364 cpu_ns=19875000 wall_ns=11686158
+    ma1709_test.go:67: MA1709 row meta=true pair=1 arm=1 candidates=0 kept=1 alloc=6298768 count=49365 cpu_ns=20017000 wall_ns=11563558
+    ma1709_test.go:67: MA1709 row meta=true pair=1 arm=0 candidates=0 kept=1 alloc=8813848 count=61754 cpu_ns=21877000 wall_ns=13541790
+    ma1709_test.go:67: MA1709 row meta=true pair=2 arm=0 candidates=0 kept=1 alloc=8814264 count=61759 cpu_ns=22285000 wall_ns=13668486
+    ma1709_test.go:67: MA1709 row meta=true pair=2 arm=1 candidates=0 kept=1 alloc=6298752 count=49365 cpu_ns=17450000 wall_ns=10352371
+    ma1709_test.go:67: MA1709 row meta=true pair=3 arm=1 candidates=0 kept=1 alloc=6298336 count=49361 cpu_ns=16509000 wall_ns=9877063
+    ma1709_test.go:67: MA1709 row meta=true pair=3 arm=0 candidates=0 kept=1 alloc=8814272 count=61758 cpu_ns=20815000 wall_ns=12652847
+    ma1709_test.go:67: MA1709 row meta=true pair=4 arm=0 candidates=0 kept=1 alloc=8814088 count=61757 cpu_ns=22280000 wall_ns=13701907
+    ma1709_test.go:67: MA1709 row meta=true pair=4 arm=1 candidates=0 kept=1 alloc=6298776 count=49365 cpu_ns=19840000 wall_ns=11618752
+    ma1709_test.go:67: MA1709 row meta=true pair=5 arm=1 candidates=0 kept=1 alloc=6298336 count=49361 cpu_ns=22306000 wall_ns=12921416
+    ma1709_test.go:67: MA1709 row meta=true pair=5 arm=0 candidates=0 kept=1 alloc=8813824 count=61754 cpu_ns=24147000 wall_ns=14663976
+    ma1709_test.go:67: MA1709 row meta=true pair=6 arm=0 candidates=0 kept=1 alloc=8814112 count=61757 cpu_ns=21233000 wall_ns=13906816
+    ma1709_test.go:67: MA1709 row meta=true pair=6 arm=1 candidates=0 kept=1 alloc=6298296 count=49361 cpu_ns=22333000 wall_ns=13214743
+--- PASS: TestMA1709ColdOffloadBinaryDryPlan (0.80s)
+    --- PASS: TestMA1709ColdOffloadBinaryDryPlan/packed-meta-false (0.54s)
+    --- PASS: TestMA1709ColdOffloadBinaryDryPlan/packed-meta-true (0.26s)
+PASS
