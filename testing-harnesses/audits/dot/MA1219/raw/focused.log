@@ -1,0 +1,16 @@
+=== RUN   TestMA1219BusySignedBundle
+=== RUN   TestMA1219BusySignedBundle/2097152
+    ma1219_test.go:159: cap=2097152 pass=0 wire=2955439 gets=9 pending_waits=46 signed=3
+    ma1219_test.go:159: cap=2097152 pass=1 wire=2955439 gets=7 pending_waits=35 signed=3
+    ma1219_test.go:159: cap=2097152 pass=2 wire=3627183 gets=11 pending_waits=2 signed=3
+    ma1219_test.go:159: cap=2097152 pass=3 wire=2955439 gets=9 pending_waits=2 signed=3
+=== RUN   TestMA1219BusySignedBundle/67108864
+    ma1219_test.go:159: cap=67108864 pass=0 wire=2955439 gets=9 pending_waits=43 signed=3
+    ma1219_test.go:159: cap=67108864 pass=1 wire=2955439 gets=1 pending_waits=65 signed=3
+    ma1219_test.go:159: cap=67108864 pass=2 wire=2955439 gets=9 pending_waits=76 signed=3
+    ma1219_test.go:159: cap=67108864 pass=3 wire=2955439 gets=9 pending_waits=52 signed=3
+--- PASS: TestMA1219BusySignedBundle (1.31s)
+    --- PASS: TestMA1219BusySignedBundle/2097152 (0.97s)
+    --- PASS: TestMA1219BusySignedBundle/67108864 (0.34s)
+PASS
+ok  	zeros3	1.320s
