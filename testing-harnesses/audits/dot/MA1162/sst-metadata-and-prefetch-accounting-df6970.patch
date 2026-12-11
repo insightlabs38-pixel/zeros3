@@ -1,0 +1,895 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -52131,6 +52131,13 @@
+ // get returns the cached, verified bytes of the chunk with digest sum. The
+ // slice is shared and must not be modified.
+ func (c *chunkCache) get(sum *[32]byte) ([]byte, bool) {
++	return c.getForRead(sum, true)
++}
++
++// A prefetch probe may immediately serve a hit, but defers recording any
++// miss to the request-local flight owner. The foreground can obtain that
++// ownership before a scheduled worker even starts.
++func (c *chunkCache) getForRead(sum *[32]byte, recordMiss bool) ([]byte, bool) {
+ 	if !c.enabled() {
+ 		return nil, false
+ 	}
+@@ -52148,7 +52155,7 @@
+ 		e = nil
+ 	}
+ 	if e == nil {
+-		if sh.misses.Add(1)+sh.hits.Load() >= sh.snapLooks.Load()+chunkAdaptEvery {
++		if recordMiss && sh.misses.Add(1)+sh.hits.Load() >= sh.snapLooks.Load()+chunkAdaptEvery {
+ 			sh.adapt()
+ 		}
+ 		return nil, false
+@@ -68335,8 +68342,29 @@
+ 	return nil
+ }
+ 
++var repCacheObjectSizes = struct{ object, member, index int64 }{
++	int64(reflect.TypeOf(repObject{}).Size()),
++	int64(reflect.TypeOf(repMember{}).Size()),
++	int64(reflect.TypeOf(repIndex{}).Size()),
++}
++
++// A large structured wrapper mostly holds an opaque recipe byte array.
++// Charge its owned capacities explicitly. The existing conservative
++// heuristic still governs other kinds and the small-object range.
++func repCachedObjectCharge(rep *repObject, size int64) int64 {
++	if (rep.Kind != repKindParquet && rep.Kind != repKindSST) || len(rep.Recipe) < 64<<10 {
++		return 4*size + 256
++	}
++	t := repCacheObjectSizes
++	n := t.object + int64(cap(rep.Recipe)) + int64(cap(rep.Members))*t.member + int64(cap(rep.Indexes))*t.index
++	for i := range rep.Members {
++		n += int64(cap(rep.Members[i].Frame.Prefix))
++	}
++	return n + max(4096, n/8)
++}
++
+ func (c *repReadCache) putRep(id [32]byte, rep *repObject, size int64) {
+-	cost := 4*size + 256 // parsed members are several times their wire size
++	cost := repCachedObjectCharge(rep, size)
+ 	c.mu.Lock()
+ 	defer c.mu.Unlock()
+ 	if cost > c.max/4 {
+@@ -89246,7 +89274,7 @@
+ 		span := c.sparse && c.ranged && hi-lo < p.Len
+ 		// A piece the store chunk cache holds is taken here: a worker would only copy a pointer, and waking
+ 		// one costs more than the read it saves (DF70).
+-		if data, ok := c.cc.get(&p.SHA); ok && int64(len(data)) == p.Len {
++		if data, ok := c.cc.getForRead(&p.SHA, false); ok && int64(len(data)) == p.Len {
+ 			if c.trace != nil {
+ 				if span {
+ 					c.trace('r', p.SHA, lo, hi-lo)
+@@ -89264,9 +89292,9 @@
+ 		go func() {
+ 			defer func() { <-c.pf; c.pfwg.Done() }()
+ 			if span {
+-				c.readPieceSpanVia(p, lo, hi-lo, false)
++				c.readPieceSpan(p, lo, hi-lo)
+ 			} else {
+-				c.readPieceVia(p, false)
++				c.readPiece(p)
+ 			}
+ 		}()
+ 	}
+@@ -103481,7 +103509,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "70d015f6f544a60be9c1fc0a09d1d400b42cb271a6dead47a774c4a86dce1d2e"
++const rgProducerSource = "9beff42797ee9a73f5daf1b5218aa79f40f8b11cf3f4235c862070b732be76a6"
+ 
+ // END rgProducerSource
+ 
+@@ -132068,10 +132096,17 @@
+ 		return
+ 	}
+ 	if c.rec.Form.trailersInRecipe() {
+-		if c.rix >= int64(len(c.rec.Trailers)) {
+-			return nil, 0, nil, repSSrecipeErr("trailer index")
++		if c.rec.servTrailerN == 0 {
++			if c.rix >= int64(len(c.rec.Trailers)) {
++				return nil, 0, nil, repSSrecipeErr("trailer index")
++			}
++			trailer = c.rec.Trailers[c.rix]
++		} else {
++			if c.rix >= int64(c.rec.servTrailerN) {
++				return nil, 0, nil, repSSrecipeErr("trailer index")
++			}
++			trailer = c.rec.servTrailer(int(c.rix))
+ 		}
+-		trailer = c.rec.Trailers[c.rix]
+ 	}
+ 	c.rix++
+ 	c.left--
+@@ -132099,6 +132134,13 @@
+ 	if err != nil {
+ 		return st, err
+ 	}
++	return repSSdecodeParsedRange(w, rec, get, off, n, lim)
++}
++
++func repSSdecodeParsedRange(w io.Writer, rec *repSSRecipe, get repSSGetter, off, n int64, lim repSSLimits) (repSSRangeStats, error) {
++
++	var st repSSRangeStats
++	lim = lim.norm()
+ 	if off < 0 || off > rec.Size {
+ 		return st, repSSErrLimit
+ 	}
+@@ -132110,20 +132152,32 @@
+ 	}
+ 	end := off + n
+ 	dataEnd := rec.Size - rec.TailLen
++	idx := rec.rangeIndex
+ 	// physical offsets of the blocks
+-	starts := make([]int64, len(rec.Blocks)+1)
+-	for i := range rec.Blocks {
+-		starts[i+1] = starts[i] + int64(rec.Blocks[i].CSize) + repSStrailerLen
++	var first int
++	var pos, sparseEntry int64
++	if idx != nil {
++		first, pos, sparseEntry = idx.seek(rec, off)
++	} else {
++		starts := make([]int64, len(rec.Blocks)+1)
++		for i := range rec.Blocks {
++			starts[i+1] = starts[i] + int64(rec.Blocks[i].CSize) + repSStrailerLen
++		}
++		first = sort.Search(rec.rangeBlockCount(), func(i int) bool { return starts[i+1] > off })
++		pos = starts[first]
+ 	}
+-	first := sort.Search(len(rec.Blocks), func(i int) bool { return starts[i+1] > off })
+ 	cur := &repSScursor{rec: rec, get: get, lim: lim, S: rec.Form.streams(), st: &st}
+ 	var bw repSSBlockWriter
+ 	var key []byte
+ 	var payload bytes.Buffer
+-	if rec.Form != repSSFormBlocks && first < len(rec.Blocks) && off < dataEnd && n > 0 {
++	if rec.Form != repSSFormBlocks && first < rec.rangeBlockCount() && off < dataEnd && n > 0 {
+ 		var r0 int64
+-		for i := 0; i < first; i++ {
+-			r0 += int64(rec.Blocks[i].Entries)
++		if idx != nil {
++			r0 = sparseEntry
++		} else {
++			for i := 0; i < first; i++ {
++				r0 += int64(rec.rangeBlockAt(i).Entries)
++			}
+ 		}
+ 		// locate the group of record r0 and skip to it
+ 		var acc int64
+@@ -132145,10 +132199,10 @@
+ 		}
+ 	}
+ 	var written int64
+-	pos := starts[first]
++
+ 	lastBlock := -1
+-	for bi := first; bi < len(rec.Blocks) && pos < end && pos < dataEnd; bi++ {
+-		bl := &rec.Blocks[bi]
++	for bi := first; bi < rec.rangeBlockCount() && pos < end && pos < dataEnd; bi++ {
++		bl := rec.rangeBlockAt(bi)
+ 		var raw []byte
+ 		if rec.Form == repSSFormBlocks {
+ 			b, err := get(rec.Digests[bi])
+@@ -132241,7 +132295,7 @@
+ 		pos += int64(len(b))
+ 		lastBlock = bi
+ 	}
+-	if rec.Form != repSSFormBlocks && lastBlock == len(rec.Blocks)-1 && len(rec.Blocks) > 0 && cur.started {
++	if rec.Form != repSSFormBlocks && lastBlock == rec.rangeBlockCount()-1 && rec.rangeBlockCount() > 0 && cur.started {
+ 		// the whole data region was rebuilt: every record of every group must be consumed
+ 		if cur.left != 0 || cur.g != len(rec.Groups)-1 {
+ 			return st, repSScorrupt("%d records left over", cur.left)
+@@ -133043,7 +133097,154 @@
+ 
+ // Port source: zeros3-z3/sstz3/recipe.go
+ // Recipe is the decoded serialized description of one table.
++type repSSRangeBlock struct {
++	csize, entries, decoded uint32
++	side                    uint32
++	trailer                 [repSStrailerLen]byte
++	pred                    uint8
++}
++type repSSRangeExtra struct {
++	zstd, lz4, cmds []byte
++	explicit        *repSSExplicit
++}
++
++func (r *repSSRecipe) rangeBlockCount() int {
++	if r.rangeRows != nil {
++		return len(r.rangeRows)
++	}
++	return len(r.Blocks)
++}
++func (r *repSSRecipe) rangeBlockAt(i int) *repSSBlockRec {
++	if r.rangeRows == nil {
++		return &r.Blocks[i]
++	}
++	v := &r.rangeRows[i]
++	b := &repSSBlockRec{CSize: uint64(v.csize), Entries: v.entries, Decoded: uint64(v.decoded), Trailer: v.trailer, Pred: v.pred}
++	if v.side != 0 {
++		e := &r.rangeExtras[v.side-1]
++		b.Zstd, b.LZ4, b.Cmds, b.Explicit = e.zstd, e.lz4, e.cmds, e.explicit
++	}
++	return b
++}
++
++type repSSRangePoint struct{ offset, entries int64 }
++type repSSRangeIndex struct {
++	stride int
++	rows   []repSSRangePoint
++}
++
++func repSSNewRangeIndex(r *repSSRecipe, stride int) *repSSRangeIndex {
++	idx := &repSSRangeIndex{stride: stride, rows: make([]repSSRangePoint, 0, (r.rangeBlockCount()+stride)/stride)}
++	var off, ent int64
++	for i, b := range r.Blocks {
++		if i%stride == 0 {
++			idx.rows = append(idx.rows, repSSRangePoint{off, ent})
++		}
++		off += int64(b.CSize) + repSStrailerLen
++		ent += int64(b.Entries)
++	}
++	return idx
++}
++func (idx *repSSRangeIndex) seek(r *repSSRecipe, off int64) (block int, offset, entries int64) {
++	if len(idx.rows) == 0 {
++		return 0, 0, 0
++	}
++	j := sort.Search(len(idx.rows), func(i int) bool { return idx.rows[i].offset > off }) - 1
++	if j < 0 {
++		j = 0
++	}
++	t := idx.rows[j]
++	block = j * idx.stride
++	for block < r.rangeBlockCount() {
++		b := r.rangeBlockAt(block)
++		next := t.offset + int64(b.CSize) + repSStrailerLen
++		if next > off {
++			break
++		}
++		t.offset = next
++		t.entries += int64(b.Entries)
++		block++
++	}
++	return block, t.offset, t.entries
++}
++
++// A serving recipe is private until publication. A narrow recipe is
++// already small; keep it as-is and avoid storing a sparse vector.
++func repSSTPrepareServing(r *repSSRecipe) {
++	r.compactServingTrailers()
++	if len(r.Blocks) < 64 {
++		return
++	}
++	rows := make([]repSSRangeBlock, len(r.Blocks))
++	var extras []repSSRangeExtra
++	for i := range r.Blocks {
++		v := &r.Blocks[i]
++		if v.CSize > uint64(^uint32(0)) || v.Decoded > uint64(^uint32(0)) {
++			return
++		}
++		b := &rows[i]
++		b.csize, b.entries, b.decoded = uint32(v.CSize), v.Entries, uint32(v.Decoded)
++		b.trailer, b.pred = v.Trailer, v.Pred
++		if v.Zstd != nil || v.LZ4 != nil || v.Cmds != nil || v.Explicit != nil {
++			extras = append(extras, repSSRangeExtra{v.Zstd, v.LZ4, v.Cmds, v.Explicit})
++			b.side = uint32(len(extras))
++		}
++	}
++	r.rangeIndex = repSSNewRangeIndex(r, 32)
++	r.rangeRows, r.rangeExtras = rows, extras
++	r.Blocks = nil
++}
++
++// Serving recipes can keep a checked fixed-width projection of trailer values.
++// The stored recipe and non-serving parser keep their original representation.
++func (r *repSSRecipe) servTrailer(i int) uint64 {
++	if r.servTrailerN == 0 {
++		return r.Trailers[i]
++	}
++	if r.servTrailer16 != nil {
++		return r.servTrailerBase + uint64(r.servTrailer16[i])
++	}
++	if r.servTrailer32 != nil {
++		return r.servTrailerBase + uint64(r.servTrailer32[i])
++	}
++	return r.servTrailerBase
++}
++func (r *repSSRecipe) compactServingTrailers() {
++	tr := r.Trailers
++	if len(tr) < 128 {
++		return
++	}
++	lo, hi := tr[0], tr[0]
++	for _, t := range tr[1:] {
++		lo = min(lo, t)
++		hi = max(hi, t)
++	}
++	switch delta := hi - lo; {
++	case delta == 0:
++	case delta <= uint64(^uint16(0)):
++		r.servTrailer16 = make([]uint16, len(tr))
++		for i, t := range tr {
++			r.servTrailer16[i] = uint16(t - lo)
++		}
++	case delta <= uint64(^uint32(0)):
++		r.servTrailer32 = make([]uint32, len(tr))
++		for i, t := range tr {
++			r.servTrailer32[i] = uint32(t - lo)
++		}
++	default:
++		return
++	}
++	r.servTrailerN, r.servTrailerBase, r.Trailers = len(tr), lo, nil
++}
++
+ type repSSRecipe struct {
++	servTrailerN    int
++	servTrailerBase uint64
++	servTrailer16   []uint16
++	servTrailer32   []uint32
++	rangeRows       []repSSRangeBlock
++	rangeExtras     []repSSRangeExtra
++	rangeIndex      *repSSRangeIndex
+ 	Form            repSSForm
+ 	Size            int64
+ 	RestartInterval uint32
+@@ -133144,7 +133345,14 @@
+ 	}
+ 	if r.Form.trailersInRecipe() {
+ 		n0 := len(b)
+-		b = repSSappendTrailers(b, r.Trailers)
++		trailers := r.Trailers
++		if r.servTrailerN != 0 {
++			trailers = make([]uint64, r.servTrailerN)
++			for i := range trailers {
++				trailers[i] = r.servTrailer(i)
++			}
++		}
++		b = repSSappendTrailers(b, trailers)
+ 		s.Trailers = int64(len(b) - n0)
+ 	}
+ 	n0 := len(b)
+@@ -134906,6 +135114,30 @@
+ // Port source: zeros3-z3/parquetz3/decode.go
+ func (d *repPQdecoder) readValues(cs *repPQcolState, k int) (repPQrecs, error) {
+ 	r := repPQnewRecs(cs.spec)
++	if k >= 32 && r.fixed > 0 && cs.spec.Phys != repPQTBoolean && cs.spec.Phys != repPQTByteArr &&
++		k <= 1<<20/r.fixed && int64(k) <= d.lim.MaxPage/int64(r.fixed) {
++		for r.n < k {
++			// Let next validate the first record and handle each group transition.
++			rec, _, err := cs.v.next()
++			if errors.Is(err, io.EOF) {
++				return r, repPQrecipeErr("the value stream ends before the page does")
++			}
++			if err != nil {
++				return r, err
++			}
++			r.add(rec)
++			// Fixed-width non-boolean values need only a length check. Preserve a
++			// short tail for next rather than consuming a partial record.
++			take := min(k-r.n, (len(cs.v.grp)-cs.v.gp)/r.fixed)
++			end := cs.v.gp + take*r.fixed
++			r.buf = append(r.buf, cs.v.grp[cs.v.gp:end]...)
++			cs.v.gp = end
++			r.n += take
++		}
++		cs.vnext += uint64(k)
++		return r, nil
++	}
++
+ 	for i := 0; i < k; i++ {
+ 		rec, _, err := cs.v.next()
+ 		if errors.Is(err, io.EOF) {
+@@ -134932,7 +135164,7 @@
+ 	if si < 0 {
+ 		return nil, nil
+ 	}
+-	s := &d.rec.Segs[si]
++	s := d.rec.segmentAt(si)
+ 	cs := &d.cols[s.Col]
+ 	if cs.dictSeg == si {
+ 		return cs.dict, nil
+@@ -135011,7 +135243,7 @@
+ // Port source: zeros3-z3/parquetz3/decode.go
+ // pagePrep reconstructs a page up to its compression: the levels and values the compressor replays.
+ func (d *repPQdecoder) pagePrep(si int) (*repPQpageJob, error) {
+-	s := &d.rec.Segs[si]
++	s := d.rec.segmentAt(si)
+ 	if d.activeCol != s.Col {
+ 		if d.activeCol >= 0 {
+ 			prev := &d.cols[d.activeCol]
+@@ -135132,7 +135364,7 @@
+ // Port source: zeros3-z3/parquetz3/decode.go
+ // seg rebuilds the bytes of one segment.
+ func (d *repPQdecoder) seg(si int) ([]byte, error) {
+-	s := &d.rec.Segs[si]
++	s := d.rec.segmentAt(si)
+ 	switch s.Kind {
+ 	case repPQSegFrame:
+ 		return s.Frame, nil
+@@ -135179,10 +135411,10 @@
+ 	d := repPQnewDecoder(rec, get, lim)
+ 	end := off + n
+ 	// first overlapping segment by binary search over the derived offsets
+-	lo, hi := 0, len(rec.Segs)
++	lo, hi := 0, rec.segmentCount()
+ 	for lo < hi {
+ 		m := (lo + hi) / 2
+-		if rec.Segs[m].Off+rec.Segs[m].Total <= off {
++		if rec.segmentEnd(m) <= off {
+ 			lo = m + 1
+ 		} else {
+ 			hi = m
+@@ -135220,8 +135452,11 @@
+ 		}
+ 		return first
+ 	}
+-	for si := lo; si < len(rec.Segs) && rec.Segs[si].Off < end; si++ {
+-		s := &rec.Segs[si]
++	for si := lo; si < rec.segmentCount(); si++ {
++		if rec.segmentOff(si) >= end {
++			break
++		}
++		s := rec.segmentAt(si)
+ 		if s.Total == 0 {
+ 			continue
+ 		}
+@@ -135290,6 +135525,10 @@
+ 	if err != nil {
+ 		return err
+ 	}
++	return repPQcomponentsParsed(rec, get, emit)
++}
++
++func repPQcomponentsParsed(rec *repPQRecipe, get repPQGetter, emit func(repPQID)) error {
+ 	for ci := range rec.Cols {
+ 		for _, st := range []*repPQstreamRef{&rec.Cols[ci].V, &rec.Cols[ci].L} {
+ 			for _, nr := range st.nodes {
+@@ -137243,7 +137482,162 @@
+ 
+ // Port source: zeros3-z3/parquetz3/recipe.go
+ // Recipe is the decoded representation head plus its member table.
++type repPQProjectedSeg struct {
++	start, count                                 uint32
++	off, total                                   int64
++	vp, lp                                       uint64
++	layout                                       *repPQlayout
++	member, compMember, column, present, dict    int32
++	values, compressed                           int32
++	kind, comp, flags, width, pageType, encoding uint8
++}
++
++func repPQProjectReplaySegment(s repPQSeg, at int) (repPQProjectedSeg, error) {
++	if s.Member < 0 || s.Member > 1<<31-1 || s.CompMember < 0 || s.CompMember > 1<<31-1 || s.Col < 0 || s.Col > 1<<31-1 || s.Present < 0 || s.Present > 1<<31-1 || s.DictSeg < -1 || s.DictSeg > 1<<31-1 {
++		return repPQProjectedSeg{}, errRepPQCompactProjection
++	}
++	var rb []byte
++	if s.Kind == repPQSegFrame {
++		rb = s.Frame
++	} else {
++		rb = s.Hdr
++	}
++	c := repPQProjectedSeg{}
++	c.start, c.count = uint32(at), uint32(len(rb))
++	c.off, c.total, c.vp, c.lp = s.Off, s.Total, s.VPos, s.LPos
++	c.member, c.compMember, c.column, c.present, c.dict = int32(s.Member), int32(s.CompMember), int32(s.Col), int32(s.Present), int32(s.DictSeg)
++	c.kind, c.comp = s.Kind, s.Comp
++	if s.DictExplicit {
++		c.flags |= 1
++	}
++	if s.Stream {
++		c.flags |= 2
++	}
++	if s.Lay.LvlExpl {
++		c.flags |= 4
++	}
++	if s.Lay.ValExpl {
++		c.flags |= 8
++	}
++	if s.Lay.ValWidth {
++		c.flags |= 16
++	}
++	if s.Lay.ValBW < 0 || s.Lay.ValBW > 255 {
++		return repPQProjectedSeg{}, errRepPQCompactProjection
++	}
++	c.width = uint8(s.Lay.ValBW)
++	if s.Lay.Delta != nil || s.Lay.LvlHdrs != nil || s.Lay.LvlPad != nil || s.Lay.ValHdrs != nil || s.Lay.ValPad != nil {
++		v := s.Lay
++		c.layout = &v
++	}
++	if pg := s.Page; pg != nil {
++		if pg.Type < 0 || pg.Type > 255 || pg.Enc < 0 || pg.Enc > 255 {
++			return repPQProjectedSeg{}, errRepPQCompactProjection
++		}
++		c.flags |= 32
++		c.values, c.compressed, c.pageType, c.encoding = pg.NumValues, pg.Comp, uint8(pg.Type), uint8(pg.Enc)
++	}
++	return c, nil
++}
++
++func (r *repPQRecipe) segmentCount() int {
++	if r.projectedRows != nil {
++		return len(r.projectedRows)
++	}
++	return len(r.Segs)
++}
++func (r *repPQRecipe) segmentOff(i int) int64 {
++	if r.projectedRows != nil {
++		return r.projectedRows[i].off
++	}
++	return r.Segs[i].Off
++}
++func (r *repPQRecipe) segmentEnd(i int) int64 {
++	if r.projectedRows != nil {
++		s := &r.projectedRows[i]
++		return s.off + s.total
++	}
++	s := &r.Segs[i]
++	return s.Off + s.Total
++}
++func (r *repPQRecipe) segmentAt(i int) *repPQSeg {
++	if r.projectedRows == nil {
++		return &r.Segs[i]
++	}
++	x := &r.projectedRows[i]
++	s := &repPQSeg{Off: x.off, Total: x.total, VPos: x.vp, LPos: x.lp,
++		Member: int(x.member), CompMember: int(x.compMember), Col: int(x.column),
++		Present: int(x.present), DictSeg: int(x.dict), Kind: x.kind, Comp: x.comp}
++	if x.count > 0 {
++		b := r.projectedRaw[x.start : x.start+x.count]
++		if x.kind == repPQSegFrame {
++			s.Frame = b
++		} else {
++			s.Hdr = b
++		}
++	}
++	if x.kind == repPQSegFrameComp {
++		s.Len = s.Total
++	}
++	s.DictExplicit = x.flags&1 != 0
++	s.Stream = x.flags&2 != 0
++	if x.layout != nil {
++		s.Lay = *x.layout
++	} else {
++		s.Lay = repPQlayout{LvlExpl: x.flags&4 != 0, ValExpl: x.flags&8 != 0, ValWidth: x.flags&16 != 0, ValBW: int(x.width)}
++	}
++	if x.flags&32 != 0 {
++		s.Page = &repPQPage{NumValues: x.values, Comp: x.compressed, Type: int32(x.pageType), Enc: int32(x.encoding)}
++	}
++	return s
++}
++
++var repPQProjectedSizes = struct{ base, col, member, node, seg, side int64 }{
++	int64(reflect.TypeOf(repPQRecipe{}).Size()), int64(reflect.TypeOf(repPQColRec{}).Size()),
++	int64(reflect.TypeOf(repPQnodeMember{}).Size()), int64(reflect.TypeOf(repPQnodeRef{}).Size()),
++	int64(reflect.TypeOf(repPQProjectedSeg{}).Size()), int64(reflect.TypeOf(repPQlayout{}).Size()),
++}
++
++func repPQProjectedCharge(r *repPQRecipe) int64 {
++	s := repPQProjectedSizes
++	n := s.base + int64(cap(r.projectedRaw)) + int64(cap(r.Cols))*s.col +
++		32*int64(cap(r.Digests)) + int64(cap(r.projectedRows))*s.seg
++	for i := range r.Cols {
++		c := &r.Cols[i]
++		n += int64(cap(c.Vm)+cap(c.Lm))*s.member + int64(cap(c.V.nodes)+cap(c.L.nodes))*s.node
++	}
++	for i := range r.projectedRows {
++		if l := r.projectedRows[i].layout; l != nil {
++			n += s.side + 8*int64(cap(l.LvlHdrs)+cap(l.ValHdrs)) + 4*int64(cap(l.LvlPad)+cap(l.ValPad))
++		}
++	}
++	return n + 4096
++}
++
++var errRepPQCompactProjection = errors.New("parquet compact metadata projection limit")
++
++func repSCParquetRangePlan(c *repCall) (*repPQRecipe, error) {
++	if cache := c.env.Cache; cache != nil && !c.env.noVerify {
++		if hit, ok := cache.getDerived(c.ID).(*repPQRecipe); ok && hit.projectedRows != nil {
++			return hit, nil
++		}
++		_, r, e := repSCparseParquetLayout(c, true)
++		if e == nil {
++			cache.putDerived(c.ID, r, repPQProjectedCharge(r))
++			return r, nil
++		}
++		if !errors.Is(e, errRepPQCompactProjection) {
++			return nil, e
++		}
++	}
++	_, r, e := repSCparseParquetRecipe(c)
++	return r, e
++}
++
+ type repPQRecipe struct {
++	projectedRows []repPQProjectedSeg
++	projectedRaw  []byte
++
+ 	Size    int64
+ 	Cols    []repPQColRec
+ 	Segs    []repPQSeg
+@@ -137514,6 +137908,9 @@
+ // count is bounded, every member index and page header is checked, and the segment
+ // lengths must add up to the declared size.
+ func repPQParseRecipe(b []byte, lim repPQLimits) (*repPQRecipe, error) {
++	return repPQParseRecipeLayout(b, lim, false)
++}
++func repPQParseRecipeLayout(b []byte, lim repPQLimits, projected bool) (*repPQRecipe, error) {
+ 	lim = lim.norm()
+ 	r := &repPQrrd{b: b}
+ 	ver := r.byte()
+@@ -137575,7 +137972,12 @@
+ 	if nsegs > uint64(len(b)) {
+ 		r.fail("%d segments in %d bytes", nsegs, len(b))
+ 	}
+-	out.Segs = make([]repPQSeg, 0, min(nsegs, 1<<16))
++	if projected {
++		out.projectedRows = make([]repPQProjectedSeg, 0, min(nsegs, 1<<16))
++		out.projectedRaw = b
++	} else {
++		out.Segs = make([]repPQSeg, 0, min(nsegs, 1<<16))
++	}
+ 	vpos := make([]uint64, len(out.Cols))
+ 	lpos := make([]uint64, len(out.Cols))
+ 	lastDict := make([]int, len(out.Cols))
+@@ -137586,9 +137988,11 @@
+ 	pages := 0
+ 	for i := uint64(0); i < nsegs && r.err == nil; i++ {
+ 		s := repPQSeg{Kind: r.byte(), DictSeg: -1}
++		rawOff := 0
+ 		switch s.Kind {
+ 		case repPQSegFrame:
+ 			s.Frame = r.take(r.uv(uint64(lim.MaxFooter)))
++			rawOff = r.pos - len(s.Frame)
+ 			s.Total = int64(len(s.Frame))
+ 		case repPQSegFrameComp:
+ 			s.Member = int(r.uv(ndig))
+@@ -137603,6 +138007,7 @@
+ 				s.Col = int(c)
+ 			}
+ 			s.Hdr = r.take(r.uv(uint64(lim.MaxHeader)))
++			rawOff = r.pos - len(s.Hdr)
+ 			if r.err != nil {
+ 				break
+ 			}
+@@ -137696,7 +138101,15 @@
+ 		if off > out.Size {
+ 			r.fail("segments run past the declared size %d", out.Size)
+ 		}
+-		out.Segs = append(out.Segs, s)
++		if projected {
++			z, e := repPQProjectReplaySegment(s, rawOff)
++			if e != nil {
++				return nil, e
++			}
++			out.projectedRows = append(out.projectedRows, z)
++		} else {
++			out.Segs = append(out.Segs, s)
++		}
+ 	}
+ 	if r.err != nil {
+ 		return nil, r.err
+@@ -137727,22 +138140,31 @@
+ 		}
+ 		return nil
+ 	}
+-	for i := range out.Segs {
+-		s := &out.Segs[i]
+-		switch s.Kind {
++	for i := 0; i < out.segmentCount(); i++ {
++		var kind, comp uint8
++		var member, compMember int
++		var explicit bool
++		if projected {
++			s := &out.projectedRows[i]
++			kind, comp, member, compMember, explicit = s.kind, s.comp, int(s.member), int(s.compMember), s.flags&1 != 0
++		} else {
++			s := &out.Segs[i]
++			kind, comp, member, compMember, explicit = s.Kind, s.Comp, s.Member, s.CompMember, s.DictExplicit
++		}
++		switch kind {
+ 		case repPQSegFrameComp, repPQSegOpaque:
+-			if err := check(s.Member, "payload"); err != nil {
++			if err := check(member, "payload"); err != nil {
+ 				return nil, err
+ 			}
+ 		case repPQSegDict:
+-			if s.DictExplicit {
+-				if err := check(s.Member, "dictionary"); err != nil {
++			if explicit {
++				if err := check(member, "dictionary"); err != nil {
+ 					return nil, err
+ 				}
+ 			}
+ 		}
+-		if (s.Kind == repPQSegData || s.Kind == repPQSegDict) && repPQcompNeedsMember(s.Comp) {
+-			if err := check(s.CompMember, "compression"); err != nil {
++		if (kind == repPQSegData || kind == repPQSegDict) && repPQcompNeedsMember(comp) {
++			if err := check(compMember, "compression"); err != nil {
+ 				return nil, err
+ 			}
+ 		}
+@@ -139563,24 +139985,34 @@
+ 
+ // Port source: zeros3-z3/repz3/kinds/parquet.go
+ func repSCparquetRecipe(c *repCall) ([]byte, error) {
++	raw, _, err := repSCparseParquetRecipe(c)
++	return raw, err
++}
++
++// repSCparseParquetRecipe assembles and validates the existing native member
++// table once. Its parsed view is private to this operation.
++func repSCparseParquetRecipe(c *repCall) ([]byte, *repPQRecipe, error) {
++	return repSCparseParquetLayout(c, false)
++}
++func repSCparseParquetLayout(c *repCall, projected bool) ([]byte, *repPQRecipe, error) {
+ 	if len(c.Rep.Members) > 1<<18 || len(c.Rep.Recipe) > 16<<20 {
+-		return nil, errRepLimit
++		return nil, nil, errRepLimit
+ 	}
+ 	rec := append([]byte(nil), c.Rep.Recipe...)
+ 	for i := range c.Rep.Members {
+ 		if c.Rep.Members[i].Role != repStored {
+-			return nil, fmt.Errorf("%w: Parquet member %d is not a stored component", errRepCorrupt, i)
++			return nil, nil, fmt.Errorf("%w: Parquet member %d is not a stored component", errRepCorrupt, i)
+ 		}
+ 		rec = append(rec, c.Rep.Members[i].SHA[:]...)
+ 	}
+-	parsed, err := repPQParseRecipe(rec, repStructuredParquetLimits())
++	parsed, err := repPQParseRecipeLayout(rec, repStructuredParquetLimits(), projected)
+ 	if err != nil {
+-		return nil, err
++		return nil, nil, err
+ 	}
+ 	if parsed.Size != c.Rep.Size {
+-		return nil, errRepCorrupt
++		return nil, nil, errRepCorrupt
+ 	}
+-	return rec, nil
++	return rec, parsed, nil
+ }
+ 
+ // Port source: zeros3-z3/repz3/kinds/parquet.go
+@@ -139595,11 +140027,11 @@
+ // Port source: zeros3-z3/repz3/kinds/parquet.go
+ // Expand names the leaf groups (the members are listed; the groups are only in the nodes).
+ func (repSCparquetDecoder) Expand(c *repCall, emit func([32]byte)) error {
+-	rec, err := repSCparquetRecipe(c)
++	_, rec, err := repSCparseParquetRecipe(c)
+ 	if err != nil {
+ 		return err
+ 	}
+-	return repPQComponents(rec, func(id repPQID) ([]byte, error) { return c.structuredGet(id) }, repStructuredParquetLimits(), func(id repPQID) { emit(id) })
++	return repPQcomponentsParsed(rec, func(id repPQID) ([]byte, error) { return c.structuredGet(id) }, func(id repPQID) { emit(id) })
+ }
+ 
+ // Port source: zeros3-z3/repz3/kinds/parquet.go
+@@ -139618,11 +140050,11 @@
+ 	if c.Rep.Kind != repKindParquet {
+ 		return repPQRangeStats{}, errors.New("kinds: not a Parquet representation")
+ 	}
+-	rec, err := repSCparquetRecipe(c)
++	parsed, err := repSCParquetRangePlan(c)
+ 	if err != nil {
+ 		return repPQRangeStats{}, err
+ 	}
+-	return repPQDecodeRange(w, rec, func(id repPQID) ([]byte, error) { return c.structuredGet(id) }, off, n, repStructuredParquetLimits())
++	return repPQdecodeRange(w, parsed, func(id repPQID) ([]byte, error) { return c.structuredGet(id) }, off, n, repStructuredParquetLimits())
+ }
+ 
+ // Port source: zeros3-z3/repz3/kinds/sst.go
+@@ -139630,24 +140062,31 @@
+ 
+ // Port source: zeros3-z3/repz3/kinds/sst.go
+ func repSCsstRecipe(c *repCall) ([]byte, error) {
++	b, _, err := repSCparseSSTRecipe(c)
++	return b, err
++}
++
++// The decoded native recipe has already passed the same member and size
++// checks. Keep it only for the current operation.
++func repSCparseSSTRecipe(c *repCall) ([]byte, *repSSRecipe, error) {
+ 	if len(c.Rep.Members) > 1<<18 || len(c.Rep.Recipe) > 16<<20 {
+-		return nil, errRepLimit
++		return nil, nil, errRepLimit
+ 	}
+ 	rec := append([]byte(nil), c.Rep.Recipe...)
+ 	for i := range c.Rep.Members {
+ 		if c.Rep.Members[i].Role != repStored {
+-			return nil, fmt.Errorf("%w: SST member %d is not a stored component", errRepCorrupt, i)
++			return nil, nil, fmt.Errorf("%w: SST member %d is not a stored component", errRepCorrupt, i)
+ 		}
+ 		rec = append(rec, c.Rep.Members[i].SHA[:]...)
+ 	}
+ 	parsed, err := repSSParseRecipe(rec, repStructuredSSTLimits())
+ 	if err != nil {
+-		return nil, err
++		return nil, nil, err
+ 	}
+ 	if parsed.Size != c.Rep.Size {
+-		return nil, errRepCorrupt
++		return nil, nil, errRepCorrupt
+ 	}
+-	return rec, nil
++	return rec, parsed, nil
+ }
+ 
+ // Port source: zeros3-z3/repz3/kinds/sst.go
+@@ -139676,15 +140115,71 @@
+ 	if c.Rep.Kind != repKindSST {
+ 		return nil, repSSRangeStats{}, errors.New("kinds: not an SST representation")
+ 	}
+-	rec, err := repSCsstRecipe(c)
++	parsed, err := repSCSSTReadPlan(c)
+ 	if err != nil {
+ 		return nil, repSSRangeStats{}, err
+ 	}
+ 	var out bytes.Buffer
+-	st, err := repSSDecodeRange(&out, rec, func(id repSSID) ([]byte, error) { return c.structuredGet(id) }, off, n, repStructuredSSTLimits())
++	st, err := repSSdecodeParsedRange(&out, parsed, func(id repSSID) ([]byte, error) { return c.structuredGet(id) }, off, n, repStructuredSSTLimits())
+ 	return out.Bytes(), st, err
+ }
+ 
++var repSSTChargeSizes = struct{ recipe, block, explicit int64 }{
++	int64(reflect.TypeOf(repSSRecipe{}).Size()),
++	int64(reflect.TypeOf(repSSBlockRec{}).Size()),
++	int64(reflect.TypeOf(repSSExplicit{}).Size()),
++}
++
++var repSSRangeChargeSizes = struct{ block, extra, index, point int64 }{
++	int64(reflect.TypeOf(repSSRangeBlock{}).Size()), int64(reflect.TypeOf(repSSRangeExtra{}).Size()),
++	int64(reflect.TypeOf(repSSRangeIndex{}).Size()), int64(reflect.TypeOf(repSSRangePoint{}).Size()),
++}
++
++func repSSTRetainedCharge(r *repSSRecipe, raw []byte) int64 {
++	s, t := repSSTChargeSizes, repSSRangeChargeSizes
++	n := s.recipe + int64(cap(r.Blocks))*s.block + int64(cap(r.rangeRows))*t.block + int64(cap(r.rangeExtras))*t.extra +
++		4*int64(cap(r.Groups)) + 8*int64(cap(r.Trailers)) + 2*int64(cap(r.servTrailer16)) + 4*int64(cap(r.servTrailer32)) + 32*int64(cap(r.Digests))
++	if i := r.rangeIndex; i != nil {
++		n += t.index + int64(cap(i.rows))*t.point
++	}
++	retainsRaw := false
++	for i := range r.rangeExtras {
++		x := &r.rangeExtras[i]
++		retainsRaw = retainsRaw || x.zstd != nil || x.lz4 != nil || x.cmds != nil
++		if e := x.explicit; e != nil {
++			n += s.explicit + 4*int64(cap(e.Restarts)+cap(e.Shared))
++		}
++	}
++	for i := range r.Blocks {
++		x := &r.Blocks[i]
++		retainsRaw = retainsRaw || x.Zstd != nil || x.LZ4 != nil || x.Cmds != nil
++		if e := x.Explicit; e != nil {
++			n += s.explicit + 4*int64(cap(e.Restarts)+cap(e.Shared))
++		}
++	}
++	if retainsRaw {
++		n += int64(cap(raw))
++	}
++	return n + 4096
++}
++
++func repSCSSTReadPlan(c *repCall) (*repSSRecipe, error) {
++	if cache := c.env.Cache; cache != nil && !c.env.noVerify {
++		if r, ok := cache.getDerived(c.ID).(*repSSRecipe); ok {
++			return r, nil
++		}
++		raw, r, e := repSCparseSSTRecipe(c)
++		if e != nil {
++			return nil, e
++		}
++		repSSTPrepareServing(r)
++		cache.putDerived(c.ID, r, repSSTRetainedCharge(r, raw))
++		return r, nil
++	}
++	_, r, e := repSCparseSSTRecipe(c)
++	return r, e
++}
++
+ // Structured policy bounds stored components, metadata and per-page scratch.
+ func repStructuredSSTLimits() repSSLimits {
+ 	return repSSLimits{MaxBlocks: 65536, MaxBlockBytes: 16 << 20, MaxDecoded: 16 << 20, MaxEntries: 262144, MaxMeta: 16 << 20, MaxTail: 16 << 20, MaxRecordBytes: 1 << 20, MaxRecipe: 16 << 20}
