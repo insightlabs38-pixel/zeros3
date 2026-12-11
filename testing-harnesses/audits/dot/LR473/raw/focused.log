@@ -1,0 +1,106 @@
+=== RUN   TestLR473PackLocality
+=== RUN   TestLR473PackLocality/round-robin
+    lr473_pack_locality_linux_test.go:106: LR473-repack shape=round-robin phase=ordinary ns=706165030 alloc=68653816
+    lr473_pack_locality_linux_test.go:176: LR473 shape=round-robin phase=ordinary prefix="" after="" keys=1000 packs=2 pack_bytes=3046832 gap=0 reads=1000 payload_bytes=95904 served_bytes=95904 ideal_reads=6
+    lr473_pack_locality_linux_test.go:176: LR473 shape=round-robin phase=ordinary prefix="" after="" keys=1000 packs=2 pack_bytes=3046832 gap=128 reads=1000 payload_bytes=95904 served_bytes=95904 ideal_reads=6
+    lr473_pack_locality_linux_test.go:176: LR473 shape=round-robin phase=ordinary prefix="" after="" keys=1000 packs=2 pack_bytes=3046832 gap=512 reads=867 payload_bytes=95904 served_bytes=147992 ideal_reads=6
+    lr473_pack_locality_linux_test.go:176: LR473 shape=round-robin phase=ordinary prefix="" after="tenant-1/item-000199" keys=1000 packs=2 pack_bytes=3046832 gap=0 reads=1000 payload_bytes=96057 served_bytes=96057 ideal_reads=6
+    lr473_pack_locality_linux_test.go:176: LR473 shape=round-robin phase=ordinary prefix="" after="tenant-1/item-000199" keys=1000 packs=2 pack_bytes=3046832 gap=128 reads=1000 payload_bytes=96057 served_bytes=96057 ideal_reads=6
+    lr473_pack_locality_linux_test.go:176: LR473 shape=round-robin phase=ordinary prefix="" after="tenant-1/item-000199" keys=1000 packs=2 pack_bytes=3046832 gap=512 reads=867 payload_bytes=96057 served_bytes=148339 ideal_reads=6
+    lr473_pack_locality_linux_test.go:176: LR473 shape=round-robin phase=ordinary prefix="tenant-0/" after="" keys=100 packs=2 pack_bytes=3046832 gap=0 reads=100 payload_bytes=9277 served_bytes=9277 ideal_reads=1
+    lr473_pack_locality_linux_test.go:176: LR473 shape=round-robin phase=ordinary prefix="tenant-0/" after="" keys=100 packs=2 pack_bytes=3046832 gap=128 reads=100 payload_bytes=9277 served_bytes=9277 ideal_reads=1
+    lr473_pack_locality_linux_test.go:176: LR473 shape=round-robin phase=ordinary prefix="tenant-0/" after="" keys=100 packs=2 pack_bytes=3046832 gap=512 reads=100 payload_bytes=9277 served_bytes=9277 ideal_reads=1
+    lr473_pack_locality_linux_test.go:176: LR473 shape=round-robin phase=ordinary prefix="tenant-0/" after="tenant-0/item-000499" keys=100 packs=2 pack_bytes=3046832 gap=0 reads=100 payload_bytes=10100 served_bytes=10100 ideal_reads=1
+    lr473_pack_locality_linux_test.go:176: LR473 shape=round-robin phase=ordinary prefix="tenant-0/" after="tenant-0/item-000499" keys=100 packs=2 pack_bytes=3046832 gap=128 reads=100 payload_bytes=10100 served_bytes=10100 ideal_reads=1
+    lr473_pack_locality_linux_test.go:176: LR473 shape=round-robin phase=ordinary prefix="tenant-0/" after="tenant-0/item-000499" keys=100 packs=2 pack_bytes=3046832 gap=512 reads=100 payload_bytes=10100 served_bytes=10100 ideal_reads=1
+    lr473_pack_locality_linux_test.go:176: LR473 shape=round-robin phase=ordinary prefix="tenant-3/" after="" keys=800 packs=2 pack_bytes=3046832 gap=0 reads=800 payload_bytes=77316 served_bytes=77316 ideal_reads=5
+    lr473_pack_locality_linux_test.go:176: LR473 shape=round-robin phase=ordinary prefix="tenant-3/" after="" keys=800 packs=2 pack_bytes=3046832 gap=128 reads=800 payload_bytes=77316 served_bytes=77316 ideal_reads=5
+    lr473_pack_locality_linux_test.go:176: LR473 shape=round-robin phase=ordinary prefix="tenant-3/" after="" keys=800 packs=2 pack_bytes=3046832 gap=512 reads=800 payload_bytes=77316 served_bytes=77316 ideal_reads=5
+    lr473_pack_locality_linux_test.go:106: LR473-repack shape=round-robin phase=clustered ns=417177461 alloc=68568384
+    lr473_pack_locality_linux_test.go:176: LR473 shape=round-robin phase=clustered prefix="" after="" keys=1000 packs=2 pack_bytes=3046832 gap=0 reads=7 payload_bytes=95904 served_bytes=95904 ideal_reads=6
+    lr473_pack_locality_linux_test.go:176: LR473 shape=round-robin phase=clustered prefix="" after="" keys=1000 packs=2 pack_bytes=3046832 gap=128 reads=7 payload_bytes=95904 served_bytes=95904 ideal_reads=6
+    lr473_pack_locality_linux_test.go:176: LR473 shape=round-robin phase=clustered prefix="" after="" keys=1000 packs=2 pack_bytes=3046832 gap=512 reads=7 payload_bytes=95904 served_bytes=95904 ideal_reads=6
+    lr473_pack_locality_linux_test.go:176: LR473 shape=round-robin phase=clustered prefix="" after="tenant-1/item-000199" keys=1000 packs=2 pack_bytes=3046832 gap=0 reads=7 payload_bytes=96057 served_bytes=96057 ideal_reads=6
+    lr473_pack_locality_linux_test.go:176: LR473 shape=round-robin phase=clustered prefix="" after="tenant-1/item-000199" keys=1000 packs=2 pack_bytes=3046832 gap=128 reads=7 payload_bytes=96057 served_bytes=96057 ideal_reads=6
+    lr473_pack_locality_linux_test.go:176: LR473 shape=round-robin phase=clustered prefix="" after="tenant-1/item-000199" keys=1000 packs=2 pack_bytes=3046832 gap=512 reads=7 payload_bytes=96057 served_bytes=96057 ideal_reads=6
+    lr473_pack_locality_linux_test.go:176: LR473 shape=round-robin phase=clustered prefix="tenant-0/" after="" keys=100 packs=2 pack_bytes=3046832 gap=0 reads=1 payload_bytes=9277 served_bytes=9277 ideal_reads=1
+    lr473_pack_locality_linux_test.go:176: LR473 shape=round-robin phase=clustered prefix="tenant-0/" after="" keys=100 packs=2 pack_bytes=3046832 gap=128 reads=1 payload_bytes=9277 served_bytes=9277 ideal_reads=1
+    lr473_pack_locality_linux_test.go:176: LR473 shape=round-robin phase=clustered prefix="tenant-0/" after="" keys=100 packs=2 pack_bytes=3046832 gap=512 reads=1 payload_bytes=9277 served_bytes=9277 ideal_reads=1
+    lr473_pack_locality_linux_test.go:176: LR473 shape=round-robin phase=clustered prefix="tenant-0/" after="tenant-0/item-000499" keys=100 packs=2 pack_bytes=3046832 gap=0 reads=1 payload_bytes=10100 served_bytes=10100 ideal_reads=1
+    lr473_pack_locality_linux_test.go:176: LR473 shape=round-robin phase=clustered prefix="tenant-0/" after="tenant-0/item-000499" keys=100 packs=2 pack_bytes=3046832 gap=128 reads=1 payload_bytes=10100 served_bytes=10100 ideal_reads=1
+    lr473_pack_locality_linux_test.go:176: LR473 shape=round-robin phase=clustered prefix="tenant-0/" after="tenant-0/item-000499" keys=100 packs=2 pack_bytes=3046832 gap=512 reads=1 payload_bytes=10100 served_bytes=10100 ideal_reads=1
+    lr473_pack_locality_linux_test.go:176: LR473 shape=round-robin phase=clustered prefix="tenant-3/" after="" keys=800 packs=2 pack_bytes=3046832 gap=0 reads=6 payload_bytes=77316 served_bytes=77316 ideal_reads=5
+    lr473_pack_locality_linux_test.go:176: LR473 shape=round-robin phase=clustered prefix="tenant-3/" after="" keys=800 packs=2 pack_bytes=3046832 gap=128 reads=6 payload_bytes=77316 served_bytes=77316 ideal_reads=5
+    lr473_pack_locality_linux_test.go:176: LR473 shape=round-robin phase=clustered prefix="tenant-3/" after="" keys=800 packs=2 pack_bytes=3046832 gap=512 reads=6 payload_bytes=77316 served_bytes=77316 ideal_reads=5
+=== RUN   TestLR473PackLocality/lexical
+    lr473_pack_locality_linux_test.go:106: LR473-repack shape=lexical phase=ordinary ns=429107302 alloc=67696936
+    lr473_pack_locality_linux_test.go:176: LR473 shape=lexical phase=ordinary prefix="" after="" keys=1000 packs=2 pack_bytes=3046125 gap=0 reads=1000 payload_bytes=100990 served_bytes=100990 ideal_reads=7
+    lr473_pack_locality_linux_test.go:176: LR473 shape=lexical phase=ordinary prefix="" after="" keys=1000 packs=2 pack_bytes=3046125 gap=128 reads=997 payload_bytes=100990 served_bytes=101118 ideal_reads=7
+    lr473_pack_locality_linux_test.go:176: LR473 shape=lexical phase=ordinary prefix="" after="" keys=1000 packs=2 pack_bytes=3046125 gap=512 reads=334 payload_bytes=100990 served_bytes=361315 ideal_reads=7
+    lr473_pack_locality_linux_test.go:176: LR473 shape=lexical phase=ordinary prefix="" after="tenant-1/item-000199" keys=1000 packs=2 pack_bytes=3046125 gap=0 reads=1000 payload_bytes=100137 served_bytes=100137 ideal_reads=7
+    lr473_pack_locality_linux_test.go:176: LR473 shape=lexical phase=ordinary prefix="" after="tenant-1/item-000199" keys=1000 packs=2 pack_bytes=3046125 gap=128 reads=999 payload_bytes=100137 served_bytes=100199 ideal_reads=7
+    lr473_pack_locality_linux_test.go:176: LR473 shape=lexical phase=ordinary prefix="" after="tenant-1/item-000199" keys=1000 packs=2 pack_bytes=3046125 gap=512 reads=336 payload_bytes=100137 served_bytes=360399 ideal_reads=7
+    lr473_pack_locality_linux_test.go:176: LR473 shape=lexical phase=ordinary prefix="tenant-0/" after="" keys=100 packs=2 pack_bytes=3046125 gap=0 reads=100 payload_bytes=10100 served_bytes=10100 ideal_reads=1
+    lr473_pack_locality_linux_test.go:176: LR473 shape=lexical phase=ordinary prefix="tenant-0/" after="" keys=100 packs=2 pack_bytes=3046125 gap=128 reads=100 payload_bytes=10100 served_bytes=10100 ideal_reads=1
+    lr473_pack_locality_linux_test.go:176: LR473 shape=lexical phase=ordinary prefix="tenant-0/" after="" keys=100 packs=2 pack_bytes=3046125 gap=512 reads=34 payload_bytes=10100 served_bytes=36122 ideal_reads=1
+    lr473_pack_locality_linux_test.go:176: LR473 shape=lexical phase=ordinary prefix="tenant-0/" after="tenant-0/item-000499" keys=100 packs=2 pack_bytes=3046125 gap=0 reads=100 payload_bytes=10100 served_bytes=10100 ideal_reads=1
+    lr473_pack_locality_linux_test.go:176: LR473 shape=lexical phase=ordinary prefix="tenant-0/" after="tenant-0/item-000499" keys=100 packs=2 pack_bytes=3046125 gap=128 reads=99 payload_bytes=10100 served_bytes=10157 ideal_reads=1
+    lr473_pack_locality_linux_test.go:176: LR473 shape=lexical phase=ordinary prefix="tenant-0/" after="tenant-0/item-000499" keys=100 packs=2 pack_bytes=3046125 gap=512 reads=34 payload_bytes=10100 served_bytes=35662 ideal_reads=1
+    lr473_pack_locality_linux_test.go:176: LR473 shape=lexical phase=ordinary prefix="tenant-3/" after="" keys=800 packs=2 pack_bytes=3046125 gap=0 reads=800 payload_bytes=74522 served_bytes=74522 ideal_reads=5
+    lr473_pack_locality_linux_test.go:176: LR473 shape=lexical phase=ordinary prefix="tenant-3/" after="" keys=800 packs=2 pack_bytes=3046125 gap=128 reads=800 payload_bytes=74522 served_bytes=74522 ideal_reads=5
+    lr473_pack_locality_linux_test.go:176: LR473 shape=lexical phase=ordinary prefix="tenant-3/" after="" keys=800 packs=2 pack_bytes=3046125 gap=512 reads=267 payload_bytes=74522 served_bytes=283356 ideal_reads=5
+    lr473_pack_locality_linux_test.go:106: LR473-repack shape=lexical phase=clustered ns=436569437 alloc=68279080
+    lr473_pack_locality_linux_test.go:176: LR473 shape=lexical phase=clustered prefix="" after="" keys=1000 packs=2 pack_bytes=3046125 gap=0 reads=7 payload_bytes=100990 served_bytes=100990 ideal_reads=7
+    lr473_pack_locality_linux_test.go:176: LR473 shape=lexical phase=clustered prefix="" after="" keys=1000 packs=2 pack_bytes=3046125 gap=128 reads=7 payload_bytes=100990 served_bytes=100990 ideal_reads=7
+    lr473_pack_locality_linux_test.go:176: LR473 shape=lexical phase=clustered prefix="" after="" keys=1000 packs=2 pack_bytes=3046125 gap=512 reads=7 payload_bytes=100990 served_bytes=100990 ideal_reads=7
+    lr473_pack_locality_linux_test.go:176: LR473 shape=lexical phase=clustered prefix="" after="tenant-1/item-000199" keys=1000 packs=2 pack_bytes=3046125 gap=0 reads=7 payload_bytes=100137 served_bytes=100137 ideal_reads=7
+    lr473_pack_locality_linux_test.go:176: LR473 shape=lexical phase=clustered prefix="" after="tenant-1/item-000199" keys=1000 packs=2 pack_bytes=3046125 gap=128 reads=7 payload_bytes=100137 served_bytes=100137 ideal_reads=7
+    lr473_pack_locality_linux_test.go:176: LR473 shape=lexical phase=clustered prefix="" after="tenant-1/item-000199" keys=1000 packs=2 pack_bytes=3046125 gap=512 reads=7 payload_bytes=100137 served_bytes=100137 ideal_reads=7
+    lr473_pack_locality_linux_test.go:176: LR473 shape=lexical phase=clustered prefix="tenant-0/" after="" keys=100 packs=2 pack_bytes=3046125 gap=0 reads=1 payload_bytes=10100 served_bytes=10100 ideal_reads=1
+    lr473_pack_locality_linux_test.go:176: LR473 shape=lexical phase=clustered prefix="tenant-0/" after="" keys=100 packs=2 pack_bytes=3046125 gap=128 reads=1 payload_bytes=10100 served_bytes=10100 ideal_reads=1
+    lr473_pack_locality_linux_test.go:176: LR473 shape=lexical phase=clustered prefix="tenant-0/" after="" keys=100 packs=2 pack_bytes=3046125 gap=512 reads=1 payload_bytes=10100 served_bytes=10100 ideal_reads=1
+    lr473_pack_locality_linux_test.go:176: LR473 shape=lexical phase=clustered prefix="tenant-0/" after="tenant-0/item-000499" keys=100 packs=2 pack_bytes=3046125 gap=0 reads=1 payload_bytes=10100 served_bytes=10100 ideal_reads=1
+    lr473_pack_locality_linux_test.go:176: LR473 shape=lexical phase=clustered prefix="tenant-0/" after="tenant-0/item-000499" keys=100 packs=2 pack_bytes=3046125 gap=128 reads=1 payload_bytes=10100 served_bytes=10100 ideal_reads=1
+    lr473_pack_locality_linux_test.go:176: LR473 shape=lexical phase=clustered prefix="tenant-0/" after="tenant-0/item-000499" keys=100 packs=2 pack_bytes=3046125 gap=512 reads=1 payload_bytes=10100 served_bytes=10100 ideal_reads=1
+    lr473_pack_locality_linux_test.go:176: LR473 shape=lexical phase=clustered prefix="tenant-3/" after="" keys=800 packs=2 pack_bytes=3046125 gap=0 reads=5 payload_bytes=74522 served_bytes=74522 ideal_reads=5
+    lr473_pack_locality_linux_test.go:176: LR473 shape=lexical phase=clustered prefix="tenant-3/" after="" keys=800 packs=2 pack_bytes=3046125 gap=128 reads=5 payload_bytes=74522 served_bytes=74522 ideal_reads=5
+    lr473_pack_locality_linux_test.go:176: LR473 shape=lexical phase=clustered prefix="tenant-3/" after="" keys=800 packs=2 pack_bytes=3046125 gap=512 reads=5 payload_bytes=74522 served_bytes=74522 ideal_reads=5
+=== RUN   TestLR473PackLocality/rich-overwrite
+    lr473_pack_locality_linux_test.go:106: LR473-repack shape=rich-overwrite phase=ordinary ns=582653107 alloc=97302160
+    lr473_pack_locality_linux_test.go:176: LR473 shape=rich-overwrite phase=ordinary prefix="" after="" keys=1000 packs=3 pack_bytes=3686807 gap=0 reads=1000 payload_bytes=100754 served_bytes=100754 ideal_reads=7
+    lr473_pack_locality_linux_test.go:176: LR473 shape=rich-overwrite phase=ordinary prefix="" after="" keys=1000 packs=3 pack_bytes=3686807 gap=128 reads=1000 payload_bytes=100754 served_bytes=100754 ideal_reads=7
+    lr473_pack_locality_linux_test.go:176: LR473 shape=rich-overwrite phase=ordinary prefix="" after="" keys=1000 packs=3 pack_bytes=3686807 gap=512 reads=893 payload_bytes=100754 served_bytes=142745 ideal_reads=7
+    lr473_pack_locality_linux_test.go:176: LR473 shape=rich-overwrite phase=ordinary prefix="" after="tenant-1/item-000199" keys=1000 packs=3 pack_bytes=3686807 gap=0 reads=1000 payload_bytes=99990 served_bytes=99990 ideal_reads=7
+    lr473_pack_locality_linux_test.go:176: LR473 shape=rich-overwrite phase=ordinary prefix="" after="tenant-1/item-000199" keys=1000 packs=3 pack_bytes=3686807 gap=128 reads=999 payload_bytes=99990 served_bytes=100052 ideal_reads=7
+    lr473_pack_locality_linux_test.go:176: LR473 shape=rich-overwrite phase=ordinary prefix="" after="tenant-1/item-000199" keys=1000 packs=3 pack_bytes=3686807 gap=512 reads=894 payload_bytes=99990 served_bytes=141159 ideal_reads=7
+    lr473_pack_locality_linux_test.go:176: LR473 shape=rich-overwrite phase=ordinary prefix="tenant-0/" after="" keys=100 packs=3 pack_bytes=3686807 gap=0 reads=100 payload_bytes=10269 served_bytes=10269 ideal_reads=1
+    lr473_pack_locality_linux_test.go:176: LR473 shape=rich-overwrite phase=ordinary prefix="tenant-0/" after="" keys=100 packs=3 pack_bytes=3686807 gap=128 reads=100 payload_bytes=10269 served_bytes=10269 ideal_reads=1
+    lr473_pack_locality_linux_test.go:176: LR473 shape=rich-overwrite phase=ordinary prefix="tenant-0/" after="" keys=100 packs=3 pack_bytes=3686807 gap=512 reads=100 payload_bytes=10269 served_bytes=10269 ideal_reads=1
+    lr473_pack_locality_linux_test.go:176: LR473 shape=rich-overwrite phase=ordinary prefix="tenant-0/" after="tenant-0/item-000499" keys=100 packs=3 pack_bytes=3686807 gap=0 reads=100 payload_bytes=9806 served_bytes=9806 ideal_reads=1
+    lr473_pack_locality_linux_test.go:176: LR473 shape=rich-overwrite phase=ordinary prefix="tenant-0/" after="tenant-0/item-000499" keys=100 packs=3 pack_bytes=3686807 gap=128 reads=100 payload_bytes=9806 served_bytes=9806 ideal_reads=1
+    lr473_pack_locality_linux_test.go:176: LR473 shape=rich-overwrite phase=ordinary prefix="tenant-0/" after="tenant-0/item-000499" keys=100 packs=3 pack_bytes=3686807 gap=512 reads=100 payload_bytes=9806 served_bytes=9806 ideal_reads=1
+    lr473_pack_locality_linux_test.go:176: LR473 shape=rich-overwrite phase=ordinary prefix="tenant-3/" after="" keys=800 packs=3 pack_bytes=3686807 gap=0 reads=800 payload_bytes=81081 served_bytes=81081 ideal_reads=5
+    lr473_pack_locality_linux_test.go:176: LR473 shape=rich-overwrite phase=ordinary prefix="tenant-3/" after="" keys=800 packs=3 pack_bytes=3686807 gap=128 reads=800 payload_bytes=81081 served_bytes=81081 ideal_reads=5
+    lr473_pack_locality_linux_test.go:176: LR473 shape=rich-overwrite phase=ordinary prefix="tenant-3/" after="" keys=800 packs=3 pack_bytes=3686807 gap=512 reads=800 payload_bytes=81081 served_bytes=81081 ideal_reads=5
+    lr473_pack_locality_linux_test.go:106: LR473-repack shape=rich-overwrite phase=clustered ns=547349779 alloc=98357912
+    lr473_pack_locality_linux_test.go:176: LR473 shape=rich-overwrite phase=clustered prefix="" after="" keys=1000 packs=3 pack_bytes=3686807 gap=0 reads=7 payload_bytes=100754 served_bytes=100754 ideal_reads=7
+    lr473_pack_locality_linux_test.go:176: LR473 shape=rich-overwrite phase=clustered prefix="" after="" keys=1000 packs=3 pack_bytes=3686807 gap=128 reads=7 payload_bytes=100754 served_bytes=100754 ideal_reads=7
+    lr473_pack_locality_linux_test.go:176: LR473 shape=rich-overwrite phase=clustered prefix="" after="" keys=1000 packs=3 pack_bytes=3686807 gap=512 reads=7 payload_bytes=100754 served_bytes=100754 ideal_reads=7
+    lr473_pack_locality_linux_test.go:176: LR473 shape=rich-overwrite phase=clustered prefix="" after="tenant-1/item-000199" keys=1000 packs=3 pack_bytes=3686807 gap=0 reads=7 payload_bytes=99990 served_bytes=99990 ideal_reads=7
+    lr473_pack_locality_linux_test.go:176: LR473 shape=rich-overwrite phase=clustered prefix="" after="tenant-1/item-000199" keys=1000 packs=3 pack_bytes=3686807 gap=128 reads=7 payload_bytes=99990 served_bytes=99990 ideal_reads=7
+    lr473_pack_locality_linux_test.go:176: LR473 shape=rich-overwrite phase=clustered prefix="" after="tenant-1/item-000199" keys=1000 packs=3 pack_bytes=3686807 gap=512 reads=7 payload_bytes=99990 served_bytes=99990 ideal_reads=7
+    lr473_pack_locality_linux_test.go:176: LR473 shape=rich-overwrite phase=clustered prefix="tenant-0/" after="" keys=100 packs=3 pack_bytes=3686807 gap=0 reads=1 payload_bytes=10269 served_bytes=10269 ideal_reads=1
+    lr473_pack_locality_linux_test.go:176: LR473 shape=rich-overwrite phase=clustered prefix="tenant-0/" after="" keys=100 packs=3 pack_bytes=3686807 gap=128 reads=1 payload_bytes=10269 served_bytes=10269 ideal_reads=1
+    lr473_pack_locality_linux_test.go:176: LR473 shape=rich-overwrite phase=clustered prefix="tenant-0/" after="" keys=100 packs=3 pack_bytes=3686807 gap=512 reads=1 payload_bytes=10269 served_bytes=10269 ideal_reads=1
+    lr473_pack_locality_linux_test.go:176: LR473 shape=rich-overwrite phase=clustered prefix="tenant-0/" after="tenant-0/item-000499" keys=100 packs=3 pack_bytes=3686807 gap=0 reads=1 payload_bytes=9806 served_bytes=9806 ideal_reads=1
+    lr473_pack_locality_linux_test.go:176: LR473 shape=rich-overwrite phase=clustered prefix="tenant-0/" after="tenant-0/item-000499" keys=100 packs=3 pack_bytes=3686807 gap=128 reads=1 payload_bytes=9806 served_bytes=9806 ideal_reads=1
+    lr473_pack_locality_linux_test.go:176: LR473 shape=rich-overwrite phase=clustered prefix="tenant-0/" after="tenant-0/item-000499" keys=100 packs=3 pack_bytes=3686807 gap=512 reads=1 payload_bytes=9806 served_bytes=9806 ideal_reads=1
+    lr473_pack_locality_linux_test.go:176: LR473 shape=rich-overwrite phase=clustered prefix="tenant-3/" after="" keys=800 packs=3 pack_bytes=3686807 gap=0 reads=7 payload_bytes=81081 served_bytes=81081 ideal_reads=5
+    lr473_pack_locality_linux_test.go:176: LR473 shape=rich-overwrite phase=clustered prefix="tenant-3/" after="" keys=800 packs=3 pack_bytes=3686807 gap=128 reads=7 payload_bytes=81081 served_bytes=81081 ideal_reads=5
+    lr473_pack_locality_linux_test.go:176: LR473 shape=rich-overwrite phase=clustered prefix="tenant-3/" after="" keys=800 packs=3 pack_bytes=3686807 gap=512 reads=7 payload_bytes=81081 served_bytes=81081 ideal_reads=5
+--- PASS: TestLR473PackLocality (4.74s)
+    --- PASS: TestLR473PackLocality/round-robin (1.50s)
+    --- PASS: TestLR473PackLocality/lexical (1.66s)
+    --- PASS: TestLR473PackLocality/rich-overwrite (1.57s)
+PASS
+ok  	zeros3	4.748s
