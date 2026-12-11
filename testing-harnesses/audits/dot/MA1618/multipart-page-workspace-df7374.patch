@@ -1,0 +1,118 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -33148,10 +33148,11 @@
+ 		return "", errors.New("multipart reference count is outside page bounds")
+ 	}
+ 	dir := filepath.Join(s.root, "journal", journalPartPagesDir)
++	var existing []byte
+ 	publish := func(body []byte) (sum [32]byte, err error) {
+ 		sum = sha256.Sum256(body)
+ 		path := filepath.Join(dir, hex.EncodeToString(sum[:]))
+-		prior, err := readBoundedFile(path, journalPartPageLimit)
++		prior, err := readMultipartPageExact(path, len(body), &existing)
+ 		if err == nil {
+ 			if !bytes.Equal(prior, body) {
+ 				return sum, errors.New("existing multipart page has a mismatched digest")
+@@ -33165,8 +33166,10 @@
+ 	}
+ 	total := int64(0)
+ 	index := journalPartPage(journalPartPageIndex, len(refs))
++	index = slices.Grow(index, (len(refs)+journalPartPageRows-1)/journalPartPageRows*sha256.Size)
+ 	for page := range slices.Chunk(refs, journalPartPageRows) {
+ 		leaf := journalPartPage(journalPartPageLeaf, len(page))
++		leaf = slices.Grow(leaf, len(page)*journalPartPageRow)
+ 		for _, ref := range page {
+ 			sum, err := decodeHexSHA256(ref.SHA256)
+ 			if err != nil || ref.Length < 1 || ref.Length > cdcMaxChunkSize {
+@@ -33211,9 +33214,16 @@
+ 		return nil, err
+ 	}
+ 	dir := filepath.Join(s.root, "journal", journalPartPagesDir)
+-	read := func(sum [32]byte, want string) ([]byte, int, error) {
++	var leaf []byte
++	read := func(sum [32]byte, want string, expected int) ([]byte, int, error) {
+ 		path := filepath.Join(dir, hex.EncodeToString(sum[:]))
+-		body, err := readBoundedFile(path, journalPartPageLimit)
++		var body []byte
++		var err error
++		if expected > 0 {
++			body, err = readMultipartPageExact(path, expected, &leaf)
++		} else {
++			body, err = readBoundedFile(path, journalPartPageLimit)
++		}
+ 		if err != nil {
+ 			return nil, 0, err
+ 		}
+@@ -33226,24 +33236,36 @@
+ 		}
+ 		return rows, count, err
+ 	}
+-	children, count, err := read(root, journalPartPageIndex)
++	children, count, err := read(root, journalPartPageIndex, 0)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+ 	var total int64
+ 	refs := make([]chunkRef, 0, count)
+ 	for child := range slices.Chunk(children, sha256.Size) {
+-		body, n, err := read([32]byte(child), journalPartPageLeaf)
++		expected := min(count-len(refs), journalPartPageRows)
++		body, n, err := read([32]byte(child), journalPartPageLeaf, journalPartPageHeader+expected*journalPartPageRow)
+ 		if err != nil {
+ 			return nil, err
+ 		}
+ 		if n != min(count-len(refs), journalPartPageRows) {
+ 			return nil, errors.New("multipart page leaf disagrees with index count")
+ 		}
++		var text strings.Builder
++		const hexDigest = 2 * sha256.Size
++		text.Grow(n * hexDigest)
++		var enc [hexDigest]byte
++		for row := range slices.Chunk(body, journalPartPageRow) {
++			hex.Encode(enc[:], row[:sha256.Size])
++			text.Write(enc[:])
++		}
++		slab := text.String()
++		at := 0
+ 		for row := range slices.Chunk(body, journalPartPageRow) {
+ 			length := int64(binary.LittleEndian.Uint32(row[sha256.Size:]))
+ 			total += length
+-			refs = append(refs, chunkRef{SHA256: hex.EncodeToString(row[:sha256.Size]), Length: length})
++			refs = append(refs, chunkRef{SHA256: slab[at : at+hexDigest], Length: length})
++			at += hexDigest
+ 		}
+ 	}
+ 	if len(refs) != count || total != size {
+@@ -33255,6 +33277,23 @@
+ 	return refs, nil
+ }
+ 
++// Read immutable, expected-size page bytes into reusable scratch. The
++// original bounded scan remains the fallback when actual size differs.
++func readMultipartPageExact(path string, expected int, scratch *[]byte) ([]byte, error) {
++	f, e := os.Open(path)
++	if e != nil {
++		return nil, e
++	}
++	n := expected + 1
++	*scratch = slices.Grow((*scratch)[:0], n)[:n]
++	got, e := io.ReadFull(f, *scratch)
++	f.Close()
++	if got == expected && e == io.ErrUnexpectedEOF {
++		return (*scratch)[:expected:expected], nil
++	}
++	return readBoundedFile(path, journalPartPageLimit)
++}
++
+ const multipartAdoptFeature = "multipartadopt"
+ 
+ // The part and prefix digests are durable evidence from verified input. A
+@@ -104770,7 +104809,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "6d90718b69dcf875392d988f05e97d957694154dac7c6c3a1ef488259a49be22"
++const rgProducerSource = "fba4f7f4e0a421bc16d32f23f889b91a8e44d397d1ffbcefe7fc4f4a315338ae"
+ 
+ // END rgProducerSource
+ 

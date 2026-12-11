@@ -10,6 +10,7 @@ Every artifact below was published on audit/dot only.
 | [MA1599 combined short-run workspace](MA1599/RESULT.md) | Bounded per-response planning and lazy short-run read workspace | 13.6% fewer allocations beyond MA1596 on fragmented holdouts; contiguous path does not allocate the workspace. |
 | [MA1605 multipart completion](MA1605/RESULT.md) | Reuses private loose and packed source buffers; retains ETag/proof scratch changes | 90–95% lower cumulative allocation on 12 MiB fixtures; unchanged reads, including verified offloaded cold control. |
 | [MA1617 combined multipart listings](MA1617/RESULT.md) | Bounds part-number ordering and retains only the first flat upload page when beneficial | Exact signed pages after restart with 2,201 durable parts and 420 uploads; no new storage index. |
+| [MA1618 opt-in multipart page workspace](MA1618/RESULT.md) | Reduces temporary encoding, file read and digest materialization allocations | Exact native pages across J2 restart; no layout width or physical allocation changes. |
 
 Use [MA1596](MA1596/RESULT.md) instead of MA1599 if only planning metadata reuse is desired.
 Use [MA1602](MA1602/RESULT.md) instead of MA1605 if only ETag and post-proof reference scratch changes are desired.
