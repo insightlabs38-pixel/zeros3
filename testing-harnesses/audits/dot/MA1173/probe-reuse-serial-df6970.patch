@@ -1,0 +1,172 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -12862,8 +12862,9 @@
+ // incompressible chunks stay raw and cost little. The flate state is reused
+ // across records.
+ type packCompressor struct {
+-	fw  *flate.Writer
+-	out packCompressorBuf
++	probeMemo *repackProbeMemo
++	fw        *flate.Writer
++	out       packCompressorBuf
+ 	// blockLog > 0 writes records longer than one block as restartable records
+ 	// primed with blk, the dictionary of the pack being staged (nil: none).
+ 	blockLog uint8
+@@ -37719,6 +37720,16 @@
+ // Add appends one record. data must be the chunk's verified logical bytes
+ // (SHA-256 sum); it is not retained.
+ func (b *packBuilder) Add(sum [32]byte, data []byte) {
++	if c := b.comp; c != nil && c.probeMemo != nil && !c.preset && !c.native && c.blockLog == 0 && c.blk == nil {
++		if item, ok := c.probeMemo.items[sum]; ok && item.logical == len(data) {
++			payload := item.payload
++			if item.codec == packCodecRaw {
++				payload = data
++			}
++			b.addEncoded(sum, len(data), payload, item.codec)
++			return
++		}
++	}
+ 	payload, codec := b.comp.encode(data)
+ 	b.addEncoded(sum, len(data), payload, codec)
+ }
+@@ -37855,6 +37866,11 @@
+ 		// Cold packs get restartable LZRC records (DF23): the strongest coder
+ 		// for data read rarely and in part, at background encode speed.
+ 		saved, savedLog := comp.native, comp.blockLog
++		if t != tierHot {
++			pm := comp.probeMemo
++			comp.probeMemo = nil
++			defer func() { comp.probeMemo = pm }()
++		}
+ 		comp.native = t == tierCold && nativeColdRecords && len(comp.prefix) == 0
+ 		if comp.native && comp.blockLog == 0 {
+ 			comp.blockLog = nativeBlockLog
+@@ -38623,6 +38639,7 @@
+ 
+ // packEncoding is how replacement packs are written.
+ type packEncoding struct {
++	probeMemo     *repackProbeMemo
+ 	Compress      bool
+ 	keepUnchanged bool
+ 	BlockLog      uint8 // restartable records (codec 2) of 1<<BlockLog byte blocks; 0: none
+@@ -38846,7 +38863,52 @@
+ // its live raw logical bytes times the saving measured on up to three of
+ // those records (each at most 512 KiB). The probe reads and compresses at most
+ // 1.5 MiB per pack, and only packs that hold live raw records are probed.
+-func (s *Store) screenRepackBenefit(sel []packUsage, live *liveSet, opt repackOptions, res *RepackResult) []packUsage {
++// repackProbeMemo owns a bounded subset of the beneficial probe's encodings.
++// It is per repack, never used as proof of source content.
++type repackProbeEncoding struct {
++	payload []byte
++	codec   byte
++	logical int
++}
++type repackProbeMemo struct {
++	items map[[32]byte]repackProbeEncoding
++	cost  int64
++}
++
++func (p *repackProbeMemo) add(sum [32]byte, n int, b []byte, codec byte, already int64) {
++	if _, ok := p.items[sum]; ok {
++		return
++	}
++	if codec == packCodecRaw {
++		b = nil
++	} else if codec != packCodecDeflate {
++		return
++	}
++	charge := int64(len(b) + 128)
++	if already+p.cost+charge > 256<<10 {
++		return
++	}
++	if p.items == nil {
++		p.items = make(map[[32]byte]repackProbeEncoding)
++	}
++	p.items[sum] = repackProbeEncoding{bytes.Clone(b), codec, n}
++	p.cost += charge
++}
++func (p *repackProbeMemo) accept(a *repackProbeMemo) {
++	if p.items == nil {
++		p.items = a.items
++		p.cost = a.cost
++		return
++	}
++	for k, v := range a.items {
++		if _, ok := p.items[k]; !ok {
++			p.items[k] = v
++			p.cost += int64(len(v.payload) + 128)
++		}
++	}
++}
++
++func (s *Store) screenRepackBenefit(sel []packUsage, live *liveSet, opt repackOptions, res *RepackResult, prepared *repackProbeMemo) []packUsage {
+ 	const probeRecords, probeRecordMax = 3, 512 << 10
+ 	st := s.packSnap()
+ 	var handles packHandles
+@@ -38858,6 +38920,7 @@
+ 			keep = append(keep, u)
+ 			continue
+ 		}
++		var pending repackProbeMemo
+ 		freed := float64(u.Reclaimable)
+ 		need := opt.MinBenefit * float64(u.Size)
+ 		if freed < need && opt.Compress && opt.Recompress && u.CompressedRecs < u.Records {
+@@ -38880,7 +38943,10 @@
+ 				if comp == nil {
+ 					comp = newBlockCompressor(true, opt.BlockLog)
+ 				}
+-				out, _ := comp.encode(data)
++				out, codec := comp.encode(data)
++				if prepared != nil && u.tier == tierHot {
++					pending.add(e.sha, len(data), out, codec, prepared.cost)
++				}
+ 				probeIn, probeOut = probeIn+int64(len(data)), probeOut+int64(len(out))
+ 				res.BenefitProbeBytes += int64(len(data))
+ 			}
+@@ -38893,6 +38959,9 @@
+ 			}
+ 		}
+ 		if freed >= need {
++			if prepared != nil {
++				prepared.accept(&pending)
++			}
+ 			keep = append(keep, u)
+ 			continue
+ 		}
+@@ -40050,6 +40119,7 @@
+ 	}()
+ 	comp := newBlockCompressor(enc.Compress, enc.BlockLog)
+ 	if comp != nil {
++		comp.probeMemo = enc.probeMemo
+ 		comp.prefix = enc.Prefix
+ 		if cc != nil {
+ 			defer func() {
+@@ -40325,13 +40395,18 @@
+ 	} else if opt.Compress && opt.Recompress && opt.BlockLog > 0 {
+ 		sel = s.selectReblockable(us, sel, live, opt.BlockLog)
+ 	}
++	var probeMemo *repackProbeMemo
++	if opt.MinBenefit > 0 && !opt.DryRun && opt.Compress && opt.Recompress && opt.BlockLog == 0 && len(opt.Prefix) == 0 && maintWorkers() == 1 {
++		probeMemo = new(repackProbeMemo)
++	}
+ 	if opt.MinBenefit > 0 {
+-		sel = s.screenRepackBenefit(sel, live, opt, &res)
++		sel = s.screenRepackBenefit(sel, live, opt, &res, probeMemo)
+ 	}
+ 	if opt.ConsolidateBelow > 0 && opt.ConsolidateMin > 0 {
+ 		sel = consolidateSmallPacks(us, sel, opt.ConsolidateBelow, opt.ConsolidateMin, &res)
+ 	}
+ 	enc := opt.encoding()
++	enc.probeMemo = probeMemo
+ 	if opt.Layout == layoutRecon {
+ 		plan, err := s.planRecon(live, false)
+ 		if err != nil {
+@@ -103481,7 +103556,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "70d015f6f544a60be9c1fc0a09d1d400b42cb271a6dead47a774c4a86dce1d2e"
++const rgProducerSource = "93c67ec8ed2ce84fe2378c80e83acb255bd8634200e4742dcf5e709ef5af3f14"
+ 
+ // END rgProducerSource
+ 
