@@ -1,0 +1,23 @@
+# TestDF61CostMap (ZEROS3_DF61_MAINT=1, N=5000), candidate binary (zeros3.go 5d9272d9) vs base 08fcb4bc, same host, sequential.
+# one PUT per object, application/octet-stream, no metadata; alloc = allocated bytes of the whole store; after-maint = online maint + gc/repack (DEFLATEs records).
+# corpora: synth 5000 x 1 KiB and 2000 x 16 KiB (p1cBody); src = GOROOT/src go1.27.0, first 5000 files, 62.6 MB, mean 12.5 KB.
+synth:5000:1024    after-put   alloc base   7376896 cand   6397952 (-13.27%)  payload base   6524437 cand   5545000
+synth:5000:1024    after-maint alloc base   7401472 cand   6926336 (-6.42%)  payload base   6018077 cand   5545000
+synth:2000:16384   after-put   alloc base  33894400 cand  33505280 (-1.15%)  payload base  33329805 cand  32938000
+synth:2000:16384   after-maint alloc base  33837056 cand  33570816 (-0.79%)  payload base  33202343 cand  32938000
+src                after-put   alloc base  65212416 cand  64237568 (-1.49%)  payload base  63635318 cand  62659657
+src                after-maint alloc base  17027072 cand  16482304 (-3.20%)  payload base  15329024 cand  14793666
+# manifest record: 281 B (ZMF2) -> 85 B (ZMF4) per small one-chunk object: 196 B raw, ~110 B once maintenance compresses (ZMF2 hex text deflates).
+# journal, namespace, chunk records and record framing are unchanged. Full lines:
+after-maint files=66 alloc=17027072 apparent=16874517 packs=59 segs=0 records=10233 payload=15329024 rechdr=163728 idx=532116 fixed=4720 FORMAT.json=340/4096 LOCK=0/0 journal=844381/856064 segments.lock=0/0 tiers=208/8192
+after-maint files=65 alloc=16482304 apparent=16338811 packs=58 segs=0 records=10229 payload=14793666 rechdr=163664 idx=531908 fixed=4640 FORMAT.json=344/4096 LOCK=0/0 journal=844381/851968 segments.lock=0/0 tiers=208/8192
+after-put  files=12 alloc=65212416 apparent=65175734 packs=6 segs=0 records=10221 payload=63635318 rechdr=163536 idx=531492 fixed=480 FORMAT.json=319/4096 journal=844381/856064 segments.lock=0/0 tiers=208/8192
+after-put  files=12 alloc=64237568 apparent=64200077 packs=6 segs=0 records=10221 payload=62659657 rechdr=163536 idx=531492 fixed=480 FORMAT.json=323/4096 journal=844381/851968 segments.lock=0/0 tiers=208/8192
+after-maint files=39 alloc=33837056 apparent=33748122 packs=32 segs=0 records=4000 payload=33202343 rechdr=64000 idx=208000 fixed=2560 FORMAT.json=319/4096 LOCK=0/0 journal=270692/274432 segments.lock=0/0 tiers=208/8192
+after-maint files=39 alloc=33570816 apparent=33483783 packs=32 segs=0 records=4000 payload=32938000 rechdr=64000 idx=208000 fixed=2560 FORMAT.json=323/4096 LOCK=0/0 journal=270692/278528 segments.lock=0/0 tiers=208/8192
+after-put  files=7 alloc=33894400 apparent=33873104 packs=1 segs=0 records=4000 payload=33329805 rechdr=64000 idx=208000 fixed=80 FORMAT.json=319/4096 journal=270692/274432 segments.lock=0/0 tiers=208/8192
+after-put  files=7 alloc=33505280 apparent=33481303 packs=1 segs=0 records=4000 payload=32938000 rechdr=64000 idx=208000 fixed=80 FORMAT.json=323/4096 journal=270692/278528 segments.lock=0/0 tiers=208/8192
+after-maint files=14 alloc=7401472 apparent=7364693 packs=7 segs=0 records=10012 payload=6018077 rechdr=160192 idx=520624 fixed=560 FORMAT.json=340/4096 LOCK=0/0 journal=664692/675840 segments.lock=0/0 tiers=208/8192
+after-maint files=13 alloc=6926336 apparent=6890703 packs=6 segs=0 records=10000 payload=5545000 rechdr=160000 idx=520000 fixed=480 FORMAT.json=323/4096 LOCK=0/0 journal=664692/675840 segments.lock=0/0 tiers=208/8192
+after-put  files=7 alloc=7376896 apparent=7349672 packs=0 segs=1 records=10000 payload=6524437 rechdr=160000 idx=0 fixed=16 FORMAT.json=319/4096 journal=664692/675840 segments.lock=0/0 tiers=208/8192
+after-put  files=7 alloc=6397952 apparent=6370239 packs=0 segs=1 records=10000 payload=5545000 rechdr=160000 idx=0 fixed=16 FORMAT.json=323/4096 journal=664692/675840 segments.lock=0/0 tiers=208/8192
