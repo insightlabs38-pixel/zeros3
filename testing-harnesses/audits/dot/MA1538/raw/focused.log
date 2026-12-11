@@ -1,0 +1,14 @@
+=== RUN   TestMA1538TransferProgressVisibility
+=== RUN   TestMA1538TransferProgressVisibility/mixed
+    ma1538_test.go:167: MA1538 exact fixture=mixed mode=1 total=35471360 pulses=61 median_abs=1.0000 p95_abs=1.0000
+    ma1538_test.go:167: MA1538 exact fixture=mixed mode=2 total=35471360 pulses=188 median_abs=0.0133 p95_abs=0.0256
+    ma1538_test.go:167: MA1538 exact fixture=mixed mode=3 total=35471360 pulses=92 median_abs=0.0256 p95_abs=0.1196
+=== RUN   TestMA1538TransferProgressVisibility/small-only
+    ma1538_test.go:167: MA1538 exact fixture=small-only mode=1 total=1916928 pulses=60 median_abs=0.0000 p95_abs=0.0000
+    ma1538_test.go:167: MA1538 exact fixture=small-only mode=2 total=1916928 pulses=60 median_abs=0.0000 p95_abs=0.0000
+    ma1538_test.go:167: MA1538 exact fixture=small-only mode=3 total=1916928 pulses=60 median_abs=0.0000 p95_abs=0.0000
+--- PASS: TestMA1538TransferProgressVisibility (2.49s)
+    --- PASS: TestMA1538TransferProgressVisibility/mixed (2.01s)
+    --- PASS: TestMA1538TransferProgressVisibility/small-only (0.37s)
+PASS
+ok  	zeros3	2.504s

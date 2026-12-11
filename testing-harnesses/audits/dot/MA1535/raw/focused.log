@@ -1,0 +1,26 @@
+=== RUN   TestMA1535MixedRemoteRangeAdmission
+=== RUN   TestMA1535MixedRemoteRangeAdmission/fast-burst
+    ma1535_test.go:175: MA1535 exact fixture=fast-burst pair=0 arm=0 gets=88 bytes=44302336 wall_ms=372.756 small_p95_ms=203.659 peak_requested=26214400
+    ma1535_test.go:175: MA1535 exact fixture=fast-burst pair=0 arm=1 gets=88 bytes=44302336 wall_ms=372.524 small_p95_ms=75.703 peak_requested=20971520
+    ma1535_test.go:175: MA1535 exact fixture=fast-burst pair=0 arm=2 gets=88 bytes=44302336 wall_ms=392.627 small_p95_ms=90.641 peak_requested=20971520
+    ma1535_test.go:175: MA1535 exact fixture=fast-burst pair=1 arm=1 gets=88 bytes=44302336 wall_ms=563.243 small_p95_ms=281.942 peak_requested=20971520
+    ma1535_test.go:175: MA1535 exact fixture=fast-burst pair=1 arm=2 gets=88 bytes=44302336 wall_ms=372.596 small_p95_ms=88.910 peak_requested=20971520
+    ma1535_test.go:175: MA1535 exact fixture=fast-burst pair=1 arm=0 gets=88 bytes=44302336 wall_ms=373.137 small_p95_ms=205.773 peak_requested=26214400
+    ma1535_test.go:175: MA1535 exact fixture=fast-burst pair=2 arm=2 gets=88 bytes=44302336 wall_ms=372.779 small_p95_ms=91.872 peak_requested=20971520
+    ma1535_test.go:175: MA1535 exact fixture=fast-burst pair=2 arm=0 gets=88 bytes=44302336 wall_ms=372.280 small_p95_ms=208.809 peak_requested=26214400
+    ma1535_test.go:175: MA1535 exact fixture=fast-burst pair=2 arm=1 gets=88 bytes=44302336 wall_ms=640.685 small_p95_ms=254.859 peak_requested=20971520
+=== RUN   TestMA1535MixedRemoteRangeAdmission/metered-stagger
+    ma1535_test.go:175: MA1535 exact fixture=metered-stagger pair=0 arm=0 gets=88 bytes=44302336 wall_ms=1259.454 small_p95_ms=917.536 peak_requested=21053440
+    ma1535_test.go:175: MA1535 exact fixture=metered-stagger pair=0 arm=1 gets=88 bytes=44302336 wall_ms=1510.295 small_p95_ms=158.186 peak_requested=26214400
+    ma1535_test.go:175: MA1535 exact fixture=metered-stagger pair=0 arm=2 gets=88 bytes=44302336 wall_ms=1263.854 small_p95_ms=817.052 peak_requested=17907712
+    ma1535_test.go:175: MA1535 exact fixture=metered-stagger pair=1 arm=1 gets=88 bytes=44302336 wall_ms=1661.296 small_p95_ms=306.047 peak_requested=26214400
+    ma1535_test.go:175: MA1535 exact fixture=metered-stagger pair=1 arm=2 gets=88 bytes=44302336 wall_ms=1415.411 small_p95_ms=1000.568 peak_requested=17907712
+    ma1535_test.go:175: MA1535 exact fixture=metered-stagger pair=1 arm=0 gets=88 bytes=44302336 wall_ms=1257.223 small_p95_ms=916.990 peak_requested=21053440
+    ma1535_test.go:175: MA1535 exact fixture=metered-stagger pair=2 arm=2 gets=88 bytes=44302336 wall_ms=1347.336 small_p95_ms=913.165 peak_requested=17907712
+    ma1535_test.go:175: MA1535 exact fixture=metered-stagger pair=2 arm=0 gets=88 bytes=44302336 wall_ms=1258.593 small_p95_ms=920.885 peak_requested=21053440
+    ma1535_test.go:175: MA1535 exact fixture=metered-stagger pair=2 arm=1 gets=88 bytes=44302336 wall_ms=1539.942 small_p95_ms=193.655 peak_requested=26214400
+--- PASS: TestMA1535MixedRemoteRangeAdmission (16.43s)
+    --- PASS: TestMA1535MixedRemoteRangeAdmission/fast-burst (3.87s)
+    --- PASS: TestMA1535MixedRemoteRangeAdmission/metered-stagger (12.53s)
+PASS
+ok  	zeros3	16.448s

@@ -12,7 +12,7 @@ time to headers and varied file-backed-range sizes. The model does not
 represent TCP, disk, decode, live link estimation, provider limits or
 retry effects. Compare FIFO with request priority, one/two static
 reserves, a link-informed byte cap, priority after at most four small
-arrivals per bulk admission, and a short-lived conditional reservation.
+admissions per bulk admission, and a short-lived conditional reservation.
 Same request sizes, exact arrivals and counted completions in every cell.
 
 - A permanent reserved slot slows bulk-only completion 17% on the
