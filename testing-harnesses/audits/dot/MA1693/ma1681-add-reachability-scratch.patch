@@ -1,0 +1,111 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -9834,9 +9834,9 @@
+ type packHandles struct {
+ 	// A private synchronous consumer may loan one reusable record buffer.
+ 	// Any raw payload returned through it expires when the next read starts.
+-	listRecordScratch *[]byte
+-	listDecodeScratch *[]byte
+-	st                *packState
++	recordScratch  *[]byte
++	decodedScratch *[]byte
++	st             *packState
+ 	// fds: a serving read borrows descriptors from the store's cache
+ 	// (section 4c) instead of opening its own (DF55: a GET whose manifest is a
+ 	// segment record opened and closed the segment every time).
+@@ -9926,15 +9926,15 @@
+ 	return st.readPackedRecord(sum, loc, h, tr, false)
+ }
+ 
+-// A LIST owns this buffer and never grows it beyond the record reuse limit.
+-const listRecordScratchMax = 64 << 10
++// A synchronous borrower owns this buffer and caps its retained capacity.
++const recordScratchMax = 64 << 10
+ 
+-func takeListRecordScratch(p *[]byte, n int) []byte {
+-	if n > listRecordScratchMax {
++func takeRecordScratch(p *[]byte, n int) []byte {
++	if n > recordScratchMax {
+ 		return make([]byte, n)
+ 	}
+ 	if cap(*p) < n {
+-		*p = make([]byte, min(listRecordScratchMax, max(n, 2*cap(*p))))
++		*p = make([]byte, min(recordScratchMax, max(n, 2*cap(*p))))
+ 	}
+ 	return (*p)[:n]
+ }
+@@ -9961,9 +9961,9 @@
+ 	rh := e.recHdr()
+ 	n := rh + int64(loc.stored)
+ 	var buf []byte
+-	if h != nil && h.listRecordScratch != nil && n <= listRecordScratchMax {
+-		p := h.listRecordScratch
+-		buf = takeListRecordScratch(p, int(n))
++	if h != nil && h.recordScratch != nil && n <= recordScratchMax {
++		p := h.recordScratch
++		buf = takeRecordScratch(p, int(n))
+ 	} else {
+ 		buf = make([]byte, n)
+ 	}
+@@ -9988,11 +9988,11 @@
+ 	// Maintenance and verification read through handles and also prove a blocked record's table.
+ 	maint := h != nil && h.fds == nil
+ 	var decoded []byte
+-	if h != nil && h.listDecodeScratch != nil && loc.logical <= listRecordScratchMax &&
++	if h != nil && h.decodedScratch != nil && loc.logical <= recordScratchMax &&
+ 		(loc.codec == packCodecDeflate || loc.codec == packCodecPreset || isBlockedCodec(loc.codec)) {
+ 		// Do not alias the stored record: refetch verifies into the same two
+ 		// separate request buffers if a read has to be retried.
+-		decoded = takeListRecordScratch(h.listDecodeScratch, int(loc.logical))
++		decoded = takeRecordScratch(h.decodedScratch, int(loc.logical))
+ 	}
+ 	data, err := decodePackPayloadD(loc.codec, buf[rh:], loc.logical, sum, decoded, st.dictFor(loc.pack), maint)
+ 	if err != nil && f.refetch(buf, int64(loc.off)-rh, func() bool {
+@@ -33320,8 +33320,8 @@
+ 	h := &packHandles{fds: &srv.store.fds}
+ 	var scratch, decoded []byte
+ 	if len(page.contents) >= 16 {
+-		h.listRecordScratch = &scratch
+-		h.listDecodeScratch = &decoded
++		h.recordScratch = &scratch
++		h.decodedScratch = &decoded
+ 	}
+ 	for _, obj := range page.contents {
+ 		createdAt, merr := srv.store.manifestCreatedAt(obj.entry, h)
+@@ -37549,12 +37549,21 @@
+ 				return cmp.Or(cmp.Compare(where[int(a)-ub].pack, where[int(b)-ub].pack), cmp.Compare(where[int(a)-ub].off, where[int(b)-ub].off), cmp.Compare(a, b))
+ 			})
+ 		}
+-		parallelForState(len(visit), maintWorkers(), 64, func() *packHandles { return &packHandles{} }, (*packHandles).close,
+-			func(h *packHandles, k int) {
+-				i := visit[k]
+-				st := &steps[uniq[i]]
+-				verdicts[i] = s.analyzeManifest(st.uuid, st.sha, h)
+-			})
++		type scanWorker struct {
++			h            packHandles
++			raw, decoded []byte
++		}
++		parallelForState(len(visit), maintWorkers(), 64, func() *scanWorker {
++			w := &scanWorker{}
++			w.h.recordScratch = &w.raw
++			w.h.decodedScratch = &w.decoded
++			return w
++		}, func(w *scanWorker) { w.h.close() }, func(w *scanWorker, k int) {
++			i := visit[k]
++			st := &steps[uniq[i]]
++			// analyzeManifest retains owned digest/end slices, not the read payload.
++			verdicts[i] = s.analyzeManifest(st.uuid, st.sha, &w.h)
++		})
+ 	}
+ 
+ 	// Stage 3: merge in enumeration order.
+@@ -105898,7 +105907,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "5087d6e370e66bfb8e4ba86467bb7598d41ce33fa7a6e83cc13ed7cb3e79dc00"
++const rgProducerSource = "f4b192c1780f16b6d54acfc9bab3a0de65bc30984d18f49909ada92772fa9d4f"
+ 
+ // END rgProducerSource
+ 

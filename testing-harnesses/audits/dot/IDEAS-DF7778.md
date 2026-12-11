@@ -15,3 +15,5 @@
 - **I77-10: Reduce list-manifest traffic without caching trust.** MA1670 reader windows and MA1672 parallel timestamp extraction were held. MA1674/MA1675 reuse strictly request-local buffers without altering validation. Measure compression-specific scratch and duplicate concurrent work separately before any other production change.
 
 - **I77-11: Reuse per-worker verified manifest scratch in reachability.** A reachability verdict must own all digest/end bytes before another record is read. Prove exact live roots and survivor reads on raw and compressed packs before qualifying. Limit scope to the borrowing stage; do not skip manifest or pack verification.
+
+- **I77-12: Keep explicit release epochs distinct if practical.** LR551 showed class-only gains reverse under retention. LR552's epoch variant saved host pack writes at a pack-count cost; validate overlap and churn in LR553 before any recommendation. This is not a device write amplification claim.

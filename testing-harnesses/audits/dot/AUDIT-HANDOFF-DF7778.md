@@ -24,6 +24,9 @@ that engine. Do not apply prior-version source seals on this one.
 | [MA1680: add compact decode isolation](MA1680/RESULT.md) | Qualified intermediate LIST bundle; selected independently of compressed scratch. |
 | [MA1681: full LIST allocation bundle](MA1681/RESULT.md) | Preferred combined LIST patch; raw and decoded scratch are independent and each capped at 64 KiB. Do not stack source seals. |
 
+| [MA1693: LIST and reachability scratch](MA1693/RESULT.md) | Preferred verified scratch portfolio; includes MA1681 and adds private analysis workers. |
+| [MA1688: dry GC metadata walk](MA1688/RESULT.md) | Separate optional patch includes MA1685; preserves full metadata and application order. |
+
 
 DF78 routes non-segment multipart completion through seam-aware
 assembly. Do not infer that DF73/74's multipart reader allocation

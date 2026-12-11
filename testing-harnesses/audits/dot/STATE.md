@@ -2,9 +2,10 @@
 
 ## Current checkpoint · DF77/78
 
-- 2026-12-11 23:31 UTC. Read-only pin: `research/next` at `6f3505b4ce112793e6ea6245bd2485b0f8933416`, engine blob `4eda202b6796f965c3d532772ecff10648ae3a61`. Audit artifacts only on `audit/dot`. Older dates and lease text below are historical.
+- 2026-12-11 23:43 UTC. Read-only pin: `research/next` at `6f3505b4ce112793e6ea6245bd2485b0f8933416`, engine blob `4eda202b6796f965c3d532772ecff10648ae3a61`. Audit artifacts only on `audit/dot`. Older dates and lease text below are historical.
 - [Handoff](AUDIT-HANDOFF-DF7778.md). [MA1658](MA1658/RESULT.md) bundles startup changes and supersedes its three standalones; [MA1657](MA1657/RESULT.md) observed about 38% less allocated bytes on both dense opens, 5–15% on mixed widths, 120 exact signed responses.
 - [MA1681](MA1681/RESULT.md) is the qualified current LIST bundle; it supersedes MA1675/MA1680 for this pin. [MA1677](MA1677/RESULT.md) measures the raw portfolio against stock; [MA1679](MA1679/RESULT.md) isolates decoded scratch on recompressed manifests. Do not add their percentages. The full combined codec holdout and GC planning audits are separate.
+- [MA1693](MA1693/RESULT.md) includes the qualified LIST changes plus per-worker verified reachability scratch. [MA1688](MA1688/RESULT.md) is the independent dry-GC traversal patch and includes MA1685's retention fix. Don't stack their generated source seals. [LR552](LR552/RESULT.md) found that per-release sealing can cut repack writes on explicit release streams; read and sharing holdouts are separate.
 - [MA1641](MA1641/RESULT.md) is the separately qualified multipart and spill bundle. [MA1645](MA1645/RESULT.md) is standalone abort work retirement.
 - No new sparse pack format: stock repack beat the raw-source alternative [LR547](LR547/RESULT.md), and needed only 0.19–0.30 MB of writes on the [ZIP control](LR548/RESULT.md). [LR545](LR545/RESULT.md) did not select a cache-admission default. [MA1672](MA1672/RESULT.md) held parallel listing after peer regressions.
 - [Ideas](IDEAS-DF7778.md) records the remaining gates; [DF73/74 handoff](AUDIT-HANDOFF-DF7374.md) is historical.

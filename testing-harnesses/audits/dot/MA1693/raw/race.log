@@ -1,0 +1,36 @@
+=== RUN   TestMA1693ReachabilityVerdictsOwnVerifiedBytes
+=== RUN   TestMA1693ReachabilityVerdictsOwnVerifiedBytes/false
+    ma1693_test.go:70: MA1693 exact: packed=263 compressed=0 concurrent_scans=4 signed=3
+=== RUN   TestMA1693ReachabilityVerdictsOwnVerifiedBytes/true
+    ma1693_test.go:70: MA1693 exact: packed=263 compressed=263 concurrent_scans=4 signed=3
+--- PASS: TestMA1693ReachabilityVerdictsOwnVerifiedBytes (0.43s)
+    --- PASS: TestMA1693ReachabilityVerdictsOwnVerifiedBytes/false (0.10s)
+    --- PASS: TestMA1693ReachabilityVerdictsOwnVerifiedBytes/true (0.33s)
+=== RUN   TestDF68ListObjectsV2MatchesIncumbent
+--- PASS: TestDF68ListObjectsV2MatchesIncumbent (2.38s)
+=== RUN   TestDF77SuffixMatchesReplay
+=== RUN   TestDF77SuffixMatchesReplay/cache=0
+=== RUN   TestDF77SuffixMatchesReplay/cache=1
+=== RUN   TestDF77SuffixMatchesReplay/cache=32
+--- PASS: TestDF77SuffixMatchesReplay (2.27s)
+    --- PASS: TestDF77SuffixMatchesReplay/cache=0 (0.41s)
+    --- PASS: TestDF77SuffixMatchesReplay/cache=1 (0.21s)
+    --- PASS: TestDF77SuffixMatchesReplay/cache=32 (0.20s)
+=== RUN   TestP1B_MediumPack_DeadPacksCollectedByGC
+2026/12/11 18:41:58 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/11 18:41:59 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/11 18:41:59 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_p1b_test.go:965: packs before gc 4, after 1 ({JournalSeal:<nil> Applied:true RecordGroups:<nil> CurrentRootCount:1 HistoricalRootCount:0 MultipartRootCount:0 SnapshotRootCount:0 LiveSetOK:true Issues:[] Damage: ChunksScanned:0 ChunksReachable:0 ChunksUnreachable:0 ManifestsScanned:2 ManifestsUnreachable:1 RepresentationOrphanRoots:0 RepresentationRootsDeleted:0 AuthorityOrphanBodies:0 AuthorityBodiesDeleted:0 ReachablePayloadBytes:0 ReclaimablePayloadBytes:729 ReclaimableDiskBytes:11546451 PackSummary:{PackCount:4 PackedChunkCount:181 PackFileBytes:12595738 PackedLiveManifestRecords:0 OpenSegments:0 OpenSegmentBytes:0 OpenSegmentRecords:0 PackedRawRecords:181 PackedCompressedRecs:0 PackedLogicalBytes:12583110 PackedStoredBytes:12583110 PackCompressionSaved:0 PackCompressionRatio:1 PackedLiveChunkCount:20 PackedLiveBytes:1048576 PackedLiveLogicalBytes:1048576 PackedDeadChunkCount:161 PackedDeadBytes:11534534 PacksFullyDead:3 PacksPartiallyDead:0 PackUtilization:0.083362800972837 PackWholeReclaimBytes:11545722 PackRepackReclaimBytes:0} ChunksDeleted:0 ManifestsDeleted:1 PacksDeleted:3 BytesDeleted:11546451})
+--- PASS: TestP1B_MediumPack_DeadPacksCollectedByGC (0.46s)
+=== RUN   TestP3_ReachabilityMatchesReference_Healthy
+=== RUN   TestP3_ReachabilityMatchesReference_Healthy/loose
+=== RUN   TestP3_ReachabilityMatchesReference_Healthy/production
+--- PASS: TestP3_ReachabilityMatchesReference_Healthy (1.97s)
+    --- PASS: TestP3_ReachabilityMatchesReference_Healthy/loose (1.19s)
+    --- PASS: TestP3_ReachabilityMatchesReference_Healthy/production (0.77s)
+=== RUN   TestReachability_CoversAllThreeRootCategories
+--- PASS: TestReachability_CoversAllThreeRootCategories (0.25s)
+=== RUN   TestSnapshotGC_PinsContentWithNoOtherRoot
+--- PASS: TestSnapshotGC_PinsContentWithNoOtherRoot (0.00s)
+PASS
+ok  	zeros3	8.817s
