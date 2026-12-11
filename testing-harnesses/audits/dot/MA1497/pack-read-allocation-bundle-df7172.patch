@@ -1,0 +1,291 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -10056,11 +10056,27 @@
+ 	log   uint8
+ 	coder byte // packCoderDeflate (codec 2) or packCoderLZRC (codec 6)
+ 	dict  [32]byte
+-	lens  []uint32   // stored length of each block, raw flag included
+-	sums  [][32]byte // SHA-256 of each block's logical bytes
+-	offs  []int      // payload offset of each block
++	// Tables are private ReadAt buffers or immutable record/index bytes.
++	rows  []byte // validated packed lengths and block SHA-256s
++	small [8]int // payload offsets for the common short block table
++	large []int  // payload offsets if the table exceeds small
+ }
+ 
++func (b *packBlocks) count() int { return len(b.rows) / packBlockEntry }
++
++func (b *packBlocks) row(i int) []byte { return b.rows[i*packBlockEntry:][:packBlockEntry] }
++
++func (b *packBlocks) storedLenRaw(i int) uint32 { return binary.LittleEndian.Uint32(b.row(i)) }
++
++func (b *packBlocks) offset(i int) int {
++	if b.large != nil {
++		return b.large[i]
++	}
++	return b.small[i]
++}
++
++func (b *packBlocks) digest(i int) [32]byte { return [32]byte(b.row(i)[4:]) }
++
+ func (b *packBlocks) size() int { return 1 << b.log }
+ 
+ // blockSpan is the logical extent of block i of a record of logical bytes.
+@@ -10098,12 +10114,19 @@
+ 	if len(stored) < tbl {
+ 		return b, fmt.Errorf("blocked payload table is truncated (%w)", errChunkCorrupt)
+ 	}
+-	b.lens, b.sums, b.offs = make([]uint32, n), make([][32]byte, n), make([]int, n)
++	b.rows = stored[packBlockHeader:tbl:tbl]
++	if n > len(b.small) {
++		b.large = make([]int, n)
++	}
+ 	off := tbl
+ 	for i := range n {
+ 		e := stored[packBlockHeader+i*packBlockEntry:]
+ 		l := binary.LittleEndian.Uint32(e)
+-		b.lens[i], b.sums[i], b.offs[i] = l, [32]byte(e[4:36]), off
++		if b.large != nil {
++			b.large[i] = off
++		} else {
++			b.small[i] = off
++		}
+ 		lo, hi := b.blockSpan(i, logical)
+ 		if k := int(l &^ packBlockRaw); l&packBlockRaw != 0 && k != hi-lo || l&packBlockRaw == 0 && (k == 0 || k >= hi-lo) {
+ 			return b, fmt.Errorf("blocked payload block %d length is invalid (%w)", i, errChunkCorrupt)
+@@ -10121,7 +10144,7 @@
+ // (the dictionary's length plus the block's, reused across blocks) first.
+ func (b *packBlocks) decodeBlock(i int, p []byte, dict packDictValue, dst []byte, check bool, win []byte) error {
+ 	switch {
+-	case b.lens[i]&packBlockRaw != 0:
++	case b.storedLenRaw(i)&packBlockRaw != 0:
+ 		copy(dst, p)
+ 	case b.coder == packCoderLZRC && dict.wins != nil && len(dst) <= 1<<nativeBlockLog:
+ 		wp := dict.wins.Get().(*[]byte)
+@@ -10155,7 +10178,7 @@
+ 			return fmt.Errorf("block %d is malformed or does not end at the block length (%w)", i, errChunkCorrupt)
+ 		}
+ 	}
+-	if check && sha256.Sum256(dst) != b.sums[i] {
++	if check && sha256.Sum256(dst) != b.digest(i) {
+ 		return fmt.Errorf("block %d is corrupt (%w)", i, errChunkCorrupt)
+ 	}
+ 	return nil
+@@ -10195,16 +10218,16 @@
+ 	if err != nil {
+ 		return err
+ 	}
+-	if b.coder == packCoderLZRC && len(b.lens) > 1 {
++	if b.coder == packCoderLZRC && b.count() > 1 {
+ 		return b.decodeParallel(stored, logical, d, dst, checkBlocks)
+ 	}
+ 	var win []byte
+-	for i := range b.lens {
++	for i := range b.count() {
+ 		lo, hi := b.blockSpan(i, logical)
+-		if b.coder == packCoderLZRC && b.lens[i]&packBlockRaw == 0 && d.wins == nil {
++		if b.coder == packCoderLZRC && b.storedLenRaw(i)&packBlockRaw == 0 && d.wins == nil {
+ 			win = slices.Grow(win[:0], len(d.data)+hi-lo)[:len(d.data)+hi-lo]
+ 		}
+-		if err := b.decodeBlock(i, stored[b.offs[i]:b.offs[i]+int(b.lens[i]&^packBlockRaw)], d, dst[lo:hi], checkBlocks, win); err != nil {
++		if err := b.decodeBlock(i, stored[b.offset(i):b.offset(i)+int(b.storedLenRaw(i)&^packBlockRaw)], d, dst[lo:hi], checkBlocks, win); err != nil {
+ 			return err
+ 		}
+ 	}
+@@ -10233,7 +10256,7 @@
+ // decodeParallel is the block loop of decodeBlockedPayload for an LZRC record: the caller and any free
+ // helpers take blocks in order; the error returned is that of the first failing block, as serially.
+ func (b *packBlocks) decodeParallel(stored []byte, logical uint32, d packDictValue, dst []byte, checkBlocks bool) error {
+-	n := len(b.lens)
++	n := b.count()
+ 	errs := make([]error, n)
+ 	var next atomic.Int32
+ 	work := func() {
+@@ -10248,7 +10271,7 @@
+ 				win = slices.Grow((*wp)[:0], len(d.data)+hi-lo)[:len(d.data)+hi-lo]
+ 				*wp = win
+ 			}
+-			errs[i] = b.decodeBlock(i, stored[b.offs[i]:b.offs[i]+int(b.lens[i]&^packBlockRaw)], d, dst[lo:hi], checkBlocks, win)
++			errs[i] = b.decodeBlock(i, stored[b.offset(i):b.offset(i)+int(b.storedLenRaw(i)&^packBlockRaw)], d, dst[lo:hi], checkBlocks, win)
+ 		}
+ 		lzrcWindows.Put(wp)
+ 	}
+@@ -10316,7 +10339,7 @@
+ 		}
+ 		var err error
+ 		if st.packs[i].presetDict {
+-			d, err = packDictCopy(st.packs[i].path, sha)
++			d, err = presetPackDictCopy(st.packs[i].path, sha)
+ 		} else {
+ 			var locs [4]packLoc
+ 			for _, loc := range st.appendLocs(locs[:0], sha) {
+@@ -10338,7 +10361,7 @@
+ 			return packDictValue{}, err
+ 		}
+ 		if d.data == nil {
+-			return packDictValue{}, fmt.Errorf("pack: dictionary %x is not a record of %s (%w)", sha[:6], st.packs[i].label(), errChunkCorrupt)
++			return packDictValue{}, fmt.Errorf("pack: dictionary %x is not a record of %s (%w)", [6]byte(sha[:6]), st.packs[i].label(), errChunkCorrupt)
+ 		}
+ 		packDicts.Lock()
+ 		if _, ok := packDicts.m[k]; !ok {
+@@ -10429,7 +10452,59 @@
+ 
+ // packDictCopy resolves either verified copy of dictionary sha by reading
+ // the pack's own index, without exposing local contexts through CAS.
++// Bounded read scratch for cold preset misses. The existing complete
++// layout and exact duplicate validation still run. Returning a workspace
++// retains only decoded numeric rows and a reader with no prior file reference.
++const presetScanMaxRows = 4096
++type presetLayoutScratch struct {
++    rows []packEntry
++    digest packDigestSet
++    br *bufio.Reader
++    nextBuf int
++}
++var sparePresetScans = make(chan *presetLayoutScratch,2)
++func takePresetScan()*presetLayoutScratch{
++    select{case w:=<-sparePresetScans:return w;default:return new(presetLayoutScratch)}
++}
++func releasePresetScan(w *presetLayoutScratch){
++    if w.br!=nil{w.br.Reset(nil)}
++    select{case sparePresetScans<-w:default:}
++}
++func(w *presetLayoutScratch)read(f io.ReaderAt,size int64)([]packEntry,error){
++    if w.nextBuf>0&&(w.br==nil||w.br.Size()<w.nextBuf){w.br=bufio.NewReaderSize(nil,w.nextBuf)}
++    var es []packEntry
++    seen:=&w.digest
++    _,err:=scanPackLayout(f,size,w.br,func(n uint64){
++      if n>presetScanMaxRows {
++        es=make([]packEntry,0,n)
++        seen=new(packDigestSet)
++      }else{
++        if n>=128{w.nextBuf=max(w.nextBuf,scanBufSize(int64(n)*packIndexEntrySize,256<<10))}
++        es=slices.Grow(w.rows[:0],int(n))[:0]
++      }
++      seen.reset(n)
++    },func(_ uint64,e *packEntry)error{
++      seen.add(&e.sha)
++      es=append(es,*e)
++      return nil
++    })
++    if err==nil {err=seen.check(len(es),func(i int)*[32]byte{return &es[i].sha})}
++    if cap(es)<=presetScanMaxRows{w.rows=es}
++    if err!=nil{return nil,err}
++    return es,nil
++}
++
+ func packDictCopy(path string, sha [32]byte) (packDictValue, error) {
++	return packDictCopyLayout(path, sha, nil)
++}
++
++func presetPackDictCopy(path string, sha [32]byte) (packDictValue, error) {
++	w := takePresetScan()
++	defer releasePresetScan(w)
++	return packDictCopyLayout(path, sha, w)
++}
++
++func packDictCopyLayout(path string, sha [32]byte, scratch *presetLayoutScratch) (packDictValue, error) {
+ 	f, err := openPack(path)
+ 	if err != nil {
+ 		return packDictValue{}, err
+@@ -10443,7 +10518,12 @@
+ 	if f.body != nil {
+ 		size = f.body.side.Size
+ 	}
+-	entries, _, err := readPackLayout(f, size)
++	var entries []packEntry
++	if scratch == nil {
++		entries, _, err = readPackLayout(f, size)
++	} else {
++		entries, err = scratch.read(f, size)
++	}
+ 	if err != nil {
+ 		return packDictValue{}, err
+ 	}
+@@ -10571,7 +10651,7 @@
+ // cover [off, end), decodes them and checks each against its table digest.
+ func (st *packState) decodeSpan(sum [32]byte, loc packLoc, b packBlocks, off, end int64, f io.ReaderAt, t0 time.Time, tr *packTrace) ([]byte, int64, error) {
+ 	first, last := int(off>>b.log), int((end-1)>>b.log)
+-	p0, p1 := b.offs[first], b.offs[last]+int(b.lens[last]&^packBlockRaw)
++	p0, p1 := b.offset(first), b.offset(last)+int(b.storedLenRaw(last)&^packBlockRaw)
+ 	payload := make([]byte, p1-p0)
+ 	if _, err := f.ReadAt(payload, int64(loc.off)+int64(p0)); err != nil {
+ 		return nil, 0, fmt.Errorf("pack: reading chunk %x: %w", sum, err)
+@@ -10589,7 +10669,7 @@
+ 	out := make([]byte, hi-lo)
+ 	for i := first; i <= last; i++ {
+ 		blo, bhi := b.blockSpan(i, loc.logical)
+-		if err := b.decodeBlock(i, payload[b.offs[i]-p0:b.offs[i]-p0+int(b.lens[i]&^packBlockRaw)], dict, out[blo-lo:bhi-lo], true, nil); err != nil {
++		if err := b.decodeBlock(i, payload[b.offset(i)-p0:b.offset(i)-p0+int(b.storedLenRaw(i)&^packBlockRaw)], dict, out[blo-lo:bhi-lo], true, nil); err != nil {
+ 			return nil, 0, fmt.Errorf("pack: chunk %x: %w", sum, err)
+ 		}
+ 	}
+@@ -48796,7 +48876,7 @@
+ 			return 0, 0, false
+ 		}
+ 		first, last := int(lo>>blk.log), int((hi-1)>>blk.log)
+-		return o + int64(blk.offs[first]), o + int64(blk.offs[last]) + int64(blk.lens[last]&^packBlockRaw), true
++		return o + int64(blk.offset(first)), o + int64(blk.offset(last)) + int64(blk.storedLenRaw(last)&^packBlockRaw), true
+ 	}
+ 	return 0, 0, false
+ }
+@@ -104075,7 +104155,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "8337c7e0fc87a1c0851bb2c3e7229a41499fa50329569539ca7302ea603f01b2"
++const rgProducerSource = "12f175bc8dceb19c697fb3adedb919135df4e12a9f623458a445b608f284e9b8"
+ 
+ // END rgProducerSource
+ 
+--- a/zeros3_df29_codec_test.go
++++ b/zeros3_df29_codec_test.go
+@@ -223,11 +223,11 @@
+ 	b, err := parsePackBlocksCodec(codec, payload, len(payload), uint32(len(in)))
+ 	mustOK(t, err)
+ 	bad := slices.Clone(payload)
+-	for _, i := range []int{len(b.lens) - 1, 1} {
+-		bad[b.offs[i]+int(b.lens[i]&^packBlockRaw)/2] ^= 0x40
++	for _, i := range []int{b.count() - 1, 1} {
++		bad[b.offset(i)+int(b.storedLenRaw(i)&^packBlockRaw)/2] ^= 0x40
+ 	}
+ 	if _, err := decode(bad); err == nil || !strings.Contains(err.Error(), "block 1") {
+-		t.Fatalf("damaged blocks 1 and %d: %v", len(b.lens)-1, err)
++		t.Fatalf("damaged blocks 1 and %d: %v", b.count()-1, err)
+ 	}
+ }
+ 
+--- a/zeros3_df64_test.go
++++ b/zeros3_df64_test.go
+@@ -112,7 +112,7 @@
+ 	mustOK(t, err)
+ 	blk, err := parsePackBlocksCodec(locs[k].codec, head[e.recHdr():], int(locs[k].stored), locs[k].logical)
+ 	mustOK(t, err)
+-	pos := int64(locs[k].off) + int64(blk.offs[0]) + 1
++	pos := int64(locs[k].off) + int64(blk.offset(0)) + 1
+ 	var one [1]byte
+ 	_, err = f.ReadAt(one[:], pos)
+ 	mustOK(t, err)
+--- a/zeros3_f15_pool_test.go
++++ b/zeros3_f15_pool_test.go
+@@ -3,6 +3,7 @@
+ import (
+ 	"bytes"
+ 	"crypto/sha256"
++	"encoding/binary"
+ 	"fmt"
+ 	"math/rand"
+ 	"sync"
+@@ -52,7 +53,11 @@
+ 		blocks, encs = append(blocks, blk), append(encs, enc)
+ 	}
+ 	decode := func(d packDictValue, i int, p []byte) ([]byte, error) {
+-		b := &packBlocks{log: nativeBlockLog, coder: packCoderLZRC, lens: []uint32{uint32(len(p))}, sums: [][32]byte{sha256.Sum256(blocks[i])}}
++		var row [packBlockEntry]byte
++		binary.LittleEndian.PutUint32(row[:], uint32(len(p)))
++		sum := sha256.Sum256(blocks[i])
++		copy(row[4:], sum[:])
++		b := &packBlocks{log: nativeBlockLog, coder: packCoderLZRC, rows: row[:]}
+ 		dst := make([]byte, len(blocks[i]))
+ 		return dst, b.decodeBlock(0, p, d, dst, true, nil)
+ 	}
