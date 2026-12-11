@@ -1,0 +1,5 @@
+# LR500: match the pricing and holdout record counts
+
+LR499's mixed failure compared 256 pricing records with 122 genuinely changed held-out records. This follow-up fixes the count in both halves at 64, 96 or 122, varies the training sample independently, and rotates the held-out subsets. The content-digest split, original encoder and two-copy context cost are unchanged. Rotations share records and are not independent workloads.
+
+Across 36 matched curl settings, stock full-size admission selected 12; allowing 4/8/12/16 KiB suffixes selected 34 and improved confirmed encoded payload cost in those 34, with a maximum saving of 15,726 bytes per setting versus stock. None had a negative measured net. Requiring 175% estimated payback selected 24; requiring stock already to admit selected 12. All 36 matched nginx+jq settings refused every variant, so the unmatched LR499 loss no longer appeared. This does **not** prove non-regression on unrelated deployments or show physical blocks reclaimed. Complete-pack controls on different release families are warranted.
