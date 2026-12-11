@@ -1,0 +1,72 @@
+=== RUN   TestMA1378CursorCopy
+=== RUN   TestMA1378CursorCopy/short-flat
+    ma1378_cursor_copy_linux_test.go:65: MA1378 page lane=short-flat objects=1000 groups=0
+    ma1378_cursor_copy_linux_test.go:82: MA1378 lane=short-flat mode=0 pair=0 ns=90977 alloc=83773
+    ma1378_cursor_copy_linux_test.go:82: MA1378 lane=short-flat mode=1 pair=0 ns=83159 alloc=83725
+    ma1378_cursor_copy_linux_test.go:82: MA1378 lane=short-flat mode=1 pair=1 ns=88534 alloc=83726
+    ma1378_cursor_copy_linux_test.go:82: MA1378 lane=short-flat mode=0 pair=1 ns=90463 alloc=83772
+    ma1378_cursor_copy_linux_test.go:82: MA1378 lane=short-flat mode=0 pair=2 ns=92938 alloc=83772
+    ma1378_cursor_copy_linux_test.go:82: MA1378 lane=short-flat mode=1 pair=2 ns=87922 alloc=83725
+    ma1378_cursor_copy_linux_test.go:82: MA1378 lane=short-flat mode=1 pair=3 ns=118881 alloc=83724
+    ma1378_cursor_copy_linux_test.go:82: MA1378 lane=short-flat mode=0 pair=3 ns=106083 alloc=83772
+    ma1378_cursor_copy_linux_test.go:82: MA1378 lane=short-flat mode=0 pair=4 ns=94818 alloc=83773
+    ma1378_cursor_copy_linux_test.go:82: MA1378 lane=short-flat mode=1 pair=4 ns=94509 alloc=83724
+    ma1378_cursor_copy_linux_test.go:82: MA1378 lane=short-flat mode=1 pair=5 ns=86530 alloc=83726
+    ma1378_cursor_copy_linux_test.go:82: MA1378 lane=short-flat mode=0 pair=5 ns=92641 alloc=83772
+    ma1378_cursor_copy_linux_test.go:82: MA1378 lane=short-flat mode=0 pair=6 ns=93700 alloc=83773
+    ma1378_cursor_copy_linux_test.go:82: MA1378 lane=short-flat mode=1 pair=6 ns=88985 alloc=83724
+=== RUN   TestMA1378CursorCopy/long-flat
+    ma1378_cursor_copy_linux_test.go:65: MA1378 page lane=long-flat objects=1000 groups=0
+    ma1378_cursor_copy_linux_test.go:82: MA1378 lane=long-flat mode=0 pair=0 ns=752265 alloc=958389
+    ma1378_cursor_copy_linux_test.go:82: MA1378 lane=long-flat mode=1 pair=0 ns=578956 alloc=956600
+    ma1378_cursor_copy_linux_test.go:82: MA1378 lane=long-flat mode=1 pair=1 ns=560732 alloc=956601
+    ma1378_cursor_copy_linux_test.go:82: MA1378 lane=long-flat mode=0 pair=1 ns=509901 alloc=958396
+    ma1378_cursor_copy_linux_test.go:82: MA1378 lane=long-flat mode=0 pair=2 ns=616350 alloc=958391
+    ma1378_cursor_copy_linux_test.go:82: MA1378 lane=long-flat mode=1 pair=2 ns=577318 alloc=956597
+    ma1378_cursor_copy_linux_test.go:82: MA1378 lane=long-flat mode=1 pair=3 ns=559658 alloc=956597
+    ma1378_cursor_copy_linux_test.go:82: MA1378 lane=long-flat mode=0 pair=3 ns=525090 alloc=958389
+    ma1378_cursor_copy_linux_test.go:82: MA1378 lane=long-flat mode=0 pair=4 ns=642872 alloc=958389
+    ma1378_cursor_copy_linux_test.go:82: MA1378 lane=long-flat mode=1 pair=4 ns=578600 alloc=956597
+    ma1378_cursor_copy_linux_test.go:82: MA1378 lane=long-flat mode=1 pair=5 ns=592202 alloc=956597
+    ma1378_cursor_copy_linux_test.go:82: MA1378 lane=long-flat mode=0 pair=5 ns=822245 alloc=958389
+    ma1378_cursor_copy_linux_test.go:82: MA1378 lane=long-flat mode=0 pair=6 ns=709938 alloc=958389
+    ma1378_cursor_copy_linux_test.go:82: MA1378 lane=long-flat mode=1 pair=6 ns=678943 alloc=956598
+=== RUN   TestMA1378CursorCopy/long-groups
+    ma1378_cursor_copy_linux_test.go:65: MA1378 page lane=long-groups objects=0 groups=867
+    ma1378_cursor_copy_linux_test.go:82: MA1378 lane=long-groups mode=0 pair=0 ns=1108474 alloc=648701
+    ma1378_cursor_copy_linux_test.go:82: MA1378 lane=long-groups mode=1 pair=0 ns=3807261 alloc=646590
+    ma1378_cursor_copy_linux_test.go:82: MA1378 lane=long-groups mode=1 pair=1 ns=1383336 alloc=646598
+    ma1378_cursor_copy_linux_test.go:82: MA1378 lane=long-groups mode=0 pair=1 ns=1100711 alloc=648714
+    ma1378_cursor_copy_linux_test.go:82: MA1378 lane=long-groups mode=0 pair=2 ns=1070943 alloc=648700
+    ma1378_cursor_copy_linux_test.go:82: MA1378 lane=long-groups mode=1 pair=2 ns=1019842 alloc=646588
+    ma1378_cursor_copy_linux_test.go:82: MA1378 lane=long-groups mode=1 pair=3 ns=1050492 alloc=646588
+    ma1378_cursor_copy_linux_test.go:82: MA1378 lane=long-groups mode=0 pair=3 ns=1081955 alloc=648701
+    ma1378_cursor_copy_linux_test.go:82: MA1378 lane=long-groups mode=0 pair=4 ns=1091808 alloc=648700
+    ma1378_cursor_copy_linux_test.go:82: MA1378 lane=long-groups mode=1 pair=4 ns=1011711 alloc=646589
+    ma1378_cursor_copy_linux_test.go:82: MA1378 lane=long-groups mode=1 pair=5 ns=1211409 alloc=646588
+    ma1378_cursor_copy_linux_test.go:82: MA1378 lane=long-groups mode=0 pair=5 ns=1123949 alloc=648700
+    ma1378_cursor_copy_linux_test.go:82: MA1378 lane=long-groups mode=0 pair=6 ns=1082061 alloc=648700
+    ma1378_cursor_copy_linux_test.go:82: MA1378 lane=long-groups mode=1 pair=6 ns=1022870 alloc=646588
+=== RUN   TestMA1378CursorCopy/dense-groups
+    ma1378_cursor_copy_linux_test.go:65: MA1378 page lane=dense-groups objects=0 groups=200
+    ma1378_cursor_copy_linux_test.go:82: MA1378 lane=dense-groups mode=0 pair=0 ns=674852 alloc=424380
+    ma1378_cursor_copy_linux_test.go:82: MA1378 lane=dense-groups mode=1 pair=0 ns=605390 alloc=326942
+    ma1378_cursor_copy_linux_test.go:82: MA1378 lane=dense-groups mode=1 pair=1 ns=603066 alloc=326942
+    ma1378_cursor_copy_linux_test.go:82: MA1378 lane=dense-groups mode=0 pair=1 ns=1007870 alloc=424380
+    ma1378_cursor_copy_linux_test.go:82: MA1378 lane=dense-groups mode=0 pair=2 ns=3533743 alloc=424381
+    ma1378_cursor_copy_linux_test.go:82: MA1378 lane=dense-groups mode=1 pair=2 ns=603132 alloc=326942
+    ma1378_cursor_copy_linux_test.go:82: MA1378 lane=dense-groups mode=1 pair=3 ns=610140 alloc=326942
+    ma1378_cursor_copy_linux_test.go:82: MA1378 lane=dense-groups mode=0 pair=3 ns=642196 alloc=424380
+    ma1378_cursor_copy_linux_test.go:82: MA1378 lane=dense-groups mode=0 pair=4 ns=684639 alloc=424380
+    ma1378_cursor_copy_linux_test.go:82: MA1378 lane=dense-groups mode=1 pair=4 ns=680517 alloc=326942
+    ma1378_cursor_copy_linux_test.go:82: MA1378 lane=dense-groups mode=1 pair=5 ns=638482 alloc=326942
+    ma1378_cursor_copy_linux_test.go:82: MA1378 lane=dense-groups mode=0 pair=5 ns=924044 alloc=424381
+    ma1378_cursor_copy_linux_test.go:82: MA1378 lane=dense-groups mode=0 pair=6 ns=637944 alloc=424380
+    ma1378_cursor_copy_linux_test.go:82: MA1378 lane=dense-groups mode=1 pair=6 ns=609940 alloc=326942
+--- PASS: TestMA1378CursorCopy (5.49s)
+    --- PASS: TestMA1378CursorCopy/short-flat (0.22s)
+    --- PASS: TestMA1378CursorCopy/long-flat (1.18s)
+    --- PASS: TestMA1378CursorCopy/long-groups (2.39s)
+    --- PASS: TestMA1378CursorCopy/dense-groups (1.69s)
+PASS
+ok  	zeros3	5.502s
