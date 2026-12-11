@@ -1,0 +1,28 @@
+=== RUN   TestMA1528UploadRoundTripTradeoff
+=== RUN   TestMA1528UploadRoundTripTradeoff/low-rtt
+    ma1528_test.go:209: MA1528 exact fixture=low-rtt pair=0 arm=0 logical=64801772 parts=4 retries=0 heap_bytes=65444888 wall_ns=138214891 wire_upload_bytes=64801772
+    ma1528_test.go:209: MA1528 exact fixture=low-rtt pair=0 arm=1 logical=64801772 parts=1 retries=0 heap_bytes=64946192 wall_ns=118114421 wire_upload_bytes=64801772
+    ma1528_test.go:209: MA1528 exact fixture=low-rtt pair=1 arm=1 logical=64801772 parts=1 retries=0 heap_bytes=64945968 wall_ns=128094115 wire_upload_bytes=64801772
+    ma1528_test.go:209: MA1528 exact fixture=low-rtt pair=1 arm=0 logical=64801772 parts=4 retries=0 heap_bytes=65421256 wall_ns=72789144 wire_upload_bytes=64801772
+    ma1528_test.go:209: MA1528 exact fixture=low-rtt pair=2 arm=0 logical=64801772 parts=4 retries=0 heap_bytes=65378544 wall_ns=68723353 wire_upload_bytes=64801772
+    ma1528_test.go:209: MA1528 exact fixture=low-rtt pair=2 arm=1 logical=64801772 parts=1 retries=0 heap_bytes=64945968 wall_ns=108276600 wire_upload_bytes=64801772
+=== RUN   TestMA1528UploadRoundTripTradeoff/high-rtt
+    ma1528_test.go:209: MA1528 exact fixture=high-rtt pair=0 arm=0 logical=64801772 parts=4 retries=0 heap_bytes=65389632 wall_ns=425062075 wire_upload_bytes=64801772
+    ma1528_test.go:209: MA1528 exact fixture=high-rtt pair=0 arm=1 logical=64801772 parts=1 retries=0 heap_bytes=64946136 wall_ns=259256559 wire_upload_bytes=64801772
+    ma1528_test.go:209: MA1528 exact fixture=high-rtt pair=1 arm=1 logical=64801772 parts=1 retries=0 heap_bytes=64946192 wall_ns=209416786 wire_upload_bytes=64801772
+    ma1528_test.go:209: MA1528 exact fixture=high-rtt pair=1 arm=0 logical=64801772 parts=4 retries=0 heap_bytes=65416976 wall_ns=371483280 wire_upload_bytes=64801772
+    ma1528_test.go:209: MA1528 exact fixture=high-rtt pair=2 arm=0 logical=64801772 parts=4 retries=0 heap_bytes=65381856 wall_ns=358343115 wire_upload_bytes=64801772
+    ma1528_test.go:209: MA1528 exact fixture=high-rtt pair=2 arm=1 logical=64801772 parts=1 retries=0 heap_bytes=64945968 wall_ns=210728393 wire_upload_bytes=64801772
+=== RUN   TestMA1528UploadRoundTripTradeoff/high-rtt-retry
+    ma1528_test.go:209: MA1528 exact fixture=high-rtt-retry pair=0 arm=0 logical=64801772 parts=4 retries=1 heap_bytes=65507800 wall_ns=730894809 wire_upload_bytes=81578988
+    ma1528_test.go:209: MA1528 exact fixture=high-rtt-retry pair=0 arm=1 logical=64801772 parts=1 retries=1 heap_bytes=65032176 wall_ns=405969942 wire_upload_bytes=129603544
+    ma1528_test.go:209: MA1528 exact fixture=high-rtt-retry pair=1 arm=1 logical=64801772 parts=1 retries=1 heap_bytes=65031616 wall_ns=398414296 wire_upload_bytes=129603544
+    ma1528_test.go:209: MA1528 exact fixture=high-rtt-retry pair=1 arm=0 logical=64801772 parts=4 retries=1 heap_bytes=65498672 wall_ns=507383376 wire_upload_bytes=81578988
+    ma1528_test.go:209: MA1528 exact fixture=high-rtt-retry pair=2 arm=0 logical=64801772 parts=4 retries=1 heap_bytes=65464160 wall_ns=692071050 wire_upload_bytes=81578988
+    ma1528_test.go:209: MA1528 exact fixture=high-rtt-retry pair=2 arm=1 logical=64801772 parts=1 retries=1 heap_bytes=65067240 wall_ns=435364972 wire_upload_bytes=129603544
+--- PASS: TestMA1528UploadRoundTripTradeoff (6.89s)
+    --- PASS: TestMA1528UploadRoundTripTradeoff/low-rtt (0.95s)
+    --- PASS: TestMA1528UploadRoundTripTradeoff/high-rtt (2.38s)
+    --- PASS: TestMA1528UploadRoundTripTradeoff/high-rtt-retry (3.55s)
+PASS
+ok  	zeros3	6.900s
