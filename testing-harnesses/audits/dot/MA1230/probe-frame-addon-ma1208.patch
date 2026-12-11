@@ -1,0 +1,61 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -46838,9 +46838,10 @@
+ 	if name != "" {
+ 		// Pages the disk cache holds intact are published without a request.
+ 		kept := owned[:0]
++		var scratch []byte
+ 		for _, idx := range owned {
+ 			p := pages[idx-first]
+-			if data, ok := r.disk.get(name, idx, int(min(remotePageBytes, size-idx*remotePageBytes))); ok {
++			if data, ok := r.disk.getWithScratch(name, idx, int(min(remotePageBytes, size-idx*remotePageBytes)), &scratch); ok {
+ 				p.data = data
+ 				r.settle([]*remotePage{p}, nil)
+ 				continue
+@@ -47174,12 +47175,26 @@
+ 
+ // get returns page idx (n bytes) of the object cached as name, if intact.
+ func (c *remoteDiskCache) get(name string, idx int64, n int) ([]byte, bool) {
++	return c.getWithScratch(name, idx, n, nil)
++}
++
++// getWithScratch keeps a frame only on a failed probe. A successful page
++// owns its bytes and may outlive the synchronous fill that found it.
++func (c *remoteDiskCache) getWithScratch(name string, idx int64, n int, work *[]byte) ([]byte, bool) {
+ 	f, fh := c.file(name, false)
+ 	if f == nil {
+ 		c.stats.DiskMisses.Add(1)
+ 		return nil, false
+ 	}
+-	buf := make([]byte, n+8)
++	var buf []byte
++	if work == nil {
++		buf = make([]byte, n+8)
++	} else {
++		if cap(*work) < n+8 {
++			*work = make([]byte, n+8)
++		}
++		buf = (*work)[:n+8]
++	}
+ 	if _, err := fh.ReadAt(buf, idx*c.slot()); err != nil {
+ 		c.stats.DiskMisses.Add(1)
+ 		return nil, false
+@@ -47195,6 +47210,9 @@
+ 		return nil, false
+ 	}
+ 	c.stats.DiskHits.Add(1)
++	if work != nil {
++		*work = nil
++	}
+ 	return buf[:n:n], true
+ }
+ 
+@@ -103494,7 +103512,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "9ca9e052dadf1ec16773844167d489b825b94ff81b8f03f9afbd09e822eecd2d"
++const rgProducerSource = "b531237a68331be52db6bd58b99b76f590e6204ea6da016a4318a8e27a4426a9"
+ 
+ // END rgProducerSource
+ 
