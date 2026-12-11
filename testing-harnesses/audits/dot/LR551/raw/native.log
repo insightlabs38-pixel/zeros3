@@ -1,0 +1,15 @@
+=== RUN   TestLR551LifetimeClassWithoutNewFormat
+=== RUN   TestLR551LifetimeClassWithoutNewFormat/0-period-mixed
+    lr551_test.go:88: LR551 row layout=period-mixed keep=0 before=11427840 before_packs=3 after=8114176 after_packs=2 reclaimed=3313664 actual_pack_writes=4349638 packs_selected=2 signed=62
+=== RUN   TestLR551LifetimeClassWithoutNewFormat/0-class-separated
+    lr551_test.go:88: LR551 row layout=class-separated keep=0 before=11427840 before_packs=2 after=8122368 after_packs=2 reclaimed=3305472 actual_pack_writes=1790477 packs_selected=1 signed=62
+=== RUN   TestLR551LifetimeClassWithoutNewFormat/1-period-mixed
+    lr551_test.go:88: LR551 row layout=period-mixed keep=1 before=11427840 before_packs=3 after=9777152 after_packs=3 reclaimed=1650688 actual_pack_writes=2245766 packs_selected=1 signed=62
+=== RUN   TestLR551LifetimeClassWithoutNewFormat/1-class-separated
+    lr551_test.go:88: LR551 row layout=class-separated keep=1 before=11427840 before_packs=2 after=9768960 after_packs=2 reclaimed=1658880 actual_pack_writes=3437428 packs_selected=1 signed=62
+--- PASS: TestLR551LifetimeClassWithoutNewFormat (0.70s)
+    --- PASS: TestLR551LifetimeClassWithoutNewFormat/0-period-mixed (0.41s)
+    --- PASS: TestLR551LifetimeClassWithoutNewFormat/0-class-separated (0.10s)
+    --- PASS: TestLR551LifetimeClassWithoutNewFormat/1-period-mixed (0.09s)
+    --- PASS: TestLR551LifetimeClassWithoutNewFormat/1-class-separated (0.09s)
+PASS
