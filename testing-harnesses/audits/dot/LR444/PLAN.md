@@ -25,3 +25,11 @@ rejected flushing residency at each phase. A useful new test must keep
 both RAM settings identical, only price persistent verified local copies,
 and include a restart. If it cannot isolate disk bytes from warmed RAM,
 do not rerun the old RAM factorial or report a mirror benefit.
+
+Source inspection also found the existing persistent raw remote-page
+cache (DF23). It already provides the sparse local mirror. Do not build
+a second cache and do not repeat DF23's restart warm-up test. The only
+remaining comparison is charging physical cache occupancy against real
+recall/re-offload work under fixed on/off locality changes. Use local S3
+fixtures only. If the prior physical-accounting and phase receipts answer
+that comparison, close without another native run.
