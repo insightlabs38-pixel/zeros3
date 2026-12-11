@@ -1,0 +1,65 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -32012,6 +32012,36 @@
+ 	return prefix, delimiter, keyMarker, uploadIDMarker, maxUploads, nil
+ }
+ 
++// Wide LIST pages can recycle their XML body scratch. Only two idle
++// buffers, each at most 256 KiB, are retained by the process. Writes and
++// allocation never wait for a buffer, and short or long pages do not use it.
++const (
++	listXMLReuseMin = 64 << 10
++	listXMLReuseMax = 256 << 10
++)
++
++var listXMLBuffers = make(chan []byte, 2)
++
++func listXMLBorrow(size int) []byte {
++	select {
++	case b := <-listXMLBuffers:
++		if cap(b) >= size {
++			return b[:0]
++		}
++		listXMLRecycle(b)
++	default:
++	}
++	_, capacity := bufClass(size)
++	return make([]byte, 0, capacity)
++}
++
++func listXMLRecycle(b []byte) {
++	select {
++	case listXMLBuffers <- b[:0]:
++	default:
++	}
++}
++
+ func (srv *Server) handleListObjectsV2(w http.ResponseWriter, bucket, rawQuery string) {
+ 	listType, prefix, delimiter, continuationToken, encodingType, maxKeys, err := parseListObjectsV2Query(rawQuery)
+ 	if err != nil {
+@@ -32053,7 +32083,15 @@
+ 	for _, cp := range page.commonPrefixes {
+ 		size += 48 + len(cp) + len(cp)/8
+ 	}
+-	b := append(make([]byte, 0, size), xml.Header+"<ListBucketResult>"...)
++	var b []byte
++	if size >= listXMLReuseMin && size <= listXMLReuseMax {
++		b = listXMLBorrow(size)
++		// Capture the borrowed slice, not any larger overflow allocation after append.
++		defer listXMLRecycle(b)
++	} else {
++		b = make([]byte, 0, size)
++	}
++	b = append(b, xml.Header+"<ListBucketResult>"...)
+ 	b = xmlAppendElem(b, "Name", bucket)
+ 	b = xmlAppendListKey(b, "Prefix", prefix, urlKeys)
+ 	if delimiter != "" {
+@@ -104075,7 +104113,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "8337c7e0fc87a1c0851bb2c3e7229a41499fa50329569539ca7302ea603f01b2"
++const rgProducerSource = "54ec23650d0504c946f098b2922737e2f44af039929299eb5a86c1804f0b0463"
+ 
+ // END rgProducerSource
+ 
