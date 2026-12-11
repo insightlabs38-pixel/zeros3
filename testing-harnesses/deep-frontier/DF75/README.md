@@ -76,3 +76,10 @@ process-kill images and persistence-subset images, never real power loss.
   Env-gated: `TestDF75SharedOpenAgainstLiveWriter` (ZEROS3_DF75_PROBE), `TestDF75OpenScan` (ZEROS3_DF75_STORE).
 - Recovered and finished by the DF77 odd owner after the DF75 lease expired; focused tests and a targeted race run of
   section 4e are in `raw/tests.txt`.
+- Integration (`raw/integration-*.txt`): the first `validate.sh fast` found 25 failures from the new default. One was a
+  real defect: a unit-published PUT built its representation (`prepare`) before the unit's segment commit wrote the
+  request's records, so the build found no chunks and the optional root was skipped; `prepare` now follows the commit,
+  as for transfers. The rest were test assumptions: zero-payload fork/dedup accounting now counts unit records exactly
+  (`txnUnitBytes`, as DF75 did for copy/restore); two journal-damage tests pin the split writer they damage; the
+  checkpoint-suffix count test holds its overlay below the consolidation limit (a background publish raced Close; the
+  state was exact in every failing run). Then fast PASS, affected regression PASS, authority 2099 pass / 0 real fail.

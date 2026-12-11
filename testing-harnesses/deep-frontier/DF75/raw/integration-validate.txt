@@ -1,0 +1,9 @@
+# DF75-76 integration validation (research/df75-76-integration, go1.27.0, 4 vCPU)
+validate.sh fast (first run, before DF75 fixes): FAIL 25 (TestRep*, Fork/Dedup zero-payload accounting, B3 journal-damage, checkpoint-suffix count, FuzzRepDecoders, DF70 prefetch flake)
+  cause: units default writer; representation build ran before the unit commit wrote the request's records; tests fixed as listed in README
+t1run normal (subset, non-strict): 2171 selected of 2493, 2171 fresh, 0 reused: 1888 pass, 283 skip; 0 unexpected skips, 0 failing; build 54.4s wall 143.5s (test wall 337s, cpu 264s = 74% of 4 jobs, idle slots 0s, peak rss 556 MiB, scratch 78 MiB) bin=316b52b9e1dd id=92efd01b run=20261211T180217Z-57669d1b3d5f
+validate.sh fast (after fixes): PASS
+affected regression: see integration-affected.txt (ok 573.653s)
+t1run authority (subset, strict): 2373 selected of 2493, 2373 fresh, 0 reused: 2099 pass, 273 skip, 1 fail; 0 unexpected skips, 1 failing; build 2.2s wall 1782.3s (test wall 15636s, cpu 5655s = 79% of 4 jobs, idle slots 0s, peak rss 3067 MiB, scratch 2345 MiB) bin=316b52b9e1dd id=cf33d079 run=20261211T181434Z-d279546f4582
+t1run normal (subset, strict): 120 selected of 2493, 49 fresh, 71 reused: 109 pass, 11 skip; 0 unexpected skips, 0 failing; build 0.1s wall 64.0s (test wall 454s, cpu 228s = 89% of 4 jobs, idle slots 0s, peak rss 1669 MiB, scratch 319 MiB) bin=316b52b9e1dd id=92efd01b run=20261211T184416Z-476190e11c1c
+authority: the single failure TestDF45ProducerIdentity was caused by the integrator editing zeros3.go in the same worktree during the run (the test reads the source); rerun on the clean tree with ZEROS3_G1_RETIRE_ALL=1: PASS
