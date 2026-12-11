@@ -1,0 +1,107 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -39337,6 +39337,11 @@
+ 	live    *liveSet
+ 	comp    *packCompressor
+ 	handles packHandles
++	entries []packEntry
++	ends    []int64
++	seen    packDigestSet
++	br      *bufio.Reader
++	nextBuf int
+ 	read    int64 // payload bytes sampled
+ }
+ 
+@@ -39353,12 +39358,15 @@
+ 	if u.CompressedRecs > 0 || u.LiveLogicalBytes == 0 {
+ 		return 0, nil
+ 	}
+-	_, es, err := loadPackFile(r.st.packs[u.idx].path)
++	es, err := r.readLayout(r.st.packs[u.idx].path)
+ 	if err != nil {
+ 		return 0, err
+ 	}
+ 	es = slices.DeleteFunc(es, func(e packEntry) bool { return isPackDict(e.codec) || !r.live.has(e.sha) })
+-	ends := make([]int64, len(es)) // cumulative live logical bytes
++	ends := slices.Grow(r.ends[:0], len(es))[:len(es)]
++	if cap(ends) <= rawSampleScratchRows {
++		r.ends = ends
++	}
+ 	var total int64
+ 	for i, e := range es {
+ 		total += int64(e.logical)
+@@ -39406,6 +39414,65 @@
+ 	return sum / float64(n), nil
+ }
+ 
++// rawSampleScratchRows bounds retained index memory for one sampling pass.
++const rawSampleScratchRows = 4096
++
++// readLayout checks every physical row exactly as loadPackFile does, but
++// does not count metadata usage already supplied by packUsage. Only a
++// subsequent pack pays for persistent buffering; one probe needs no extra slab.
++func (r *rawSampler) readLayout(path string) ([]packEntry, error) {
++	f, err := openPackScan(path)
++	if err != nil {
++		return nil, err
++	}
++	defer f.Close()
++	st, err := f.Stat()
++	if err != nil {
++		return nil, err
++	}
++	if r.nextBuf > 0 && (r.br == nil || r.br.Size() < r.nextBuf) {
++		r.br = bufio.NewReaderSize(nil, r.nextBuf)
++	}
++	var es []packEntry
++	seen := &r.seen
++	size := st.Size()
++	digest, err := scanPackLayout(f, size, r.br, func(n uint64) {
++		if n <= rawSampleScratchRows {
++			if n >= 128 {
++				r.nextBuf = max(r.nextBuf, scanBufSize(int64(n)*packIndexEntrySize, 256<<10))
++			}
++			es = slices.Grow(r.entries[:0], int(n))[:0]
++		} else {
++			es = make([]packEntry, 0, n)
++			seen = new(packDigestSet)
++		}
++		seen.reset(n)
++	}, func(_ uint64, e *packEntry) error {
++		seen.add(&e.sha)
++		es = append(es, *e)
++		return nil
++	})
++	if r.br != nil {
++		r.br.Reset(nil)
++	}
++	if cap(es) <= rawSampleScratchRows {
++		r.entries = es
++	}
++	if err == nil {
++		err = seen.check(len(es), func(i int) *[32]byte { return &es[i].sha })
++	}
++	if err != nil {
++		return nil, err
++	}
++	var id [64]byte
++	hex.Encode(id[:], digest[:])
++	name, ok := strings.CutSuffix(filepath.Base(path), packFileSuffix)
++	if !ok || name != string(id[:]) {
++		return nil, fmt.Errorf("pack: file name does not match footer id %s", id[:])
++	}
++	return es, nil
++}
++
+ // benefit is u's expected freed bytes as its selection estimated them.
+ func (u packUsage) benefit() int64 { return max(u.gain, u.Reclaimable) }
+ 
+@@ -104075,7 +104142,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "8337c7e0fc87a1c0851bb2c3e7229a41499fa50329569539ca7302ea603f01b2"
++const rgProducerSource = "2c038041307e5a5a099c058c4743c2942d4df098d6c7d8a203483e05925d2da4"
+ 
+ // END rgProducerSource
+ 

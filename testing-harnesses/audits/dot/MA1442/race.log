@@ -1,0 +1,23 @@
+=== RUN   TestMA1442CleanProbeScratch
+--- PASS: TestMA1442CleanProbeScratch (2.90s)
+=== RUN   TestDF72IncompressibleSampledOnce
+--- PASS: TestDF72IncompressibleSampledOnce (0.14s)
+=== RUN   TestDF72CodedPackNotSampled
+--- PASS: TestDF72CodedPackNotSampled (0.17s)
+=== RUN   TestDF72OptOutAndBudgets
+--- PASS: TestDF72OptOutAndBudgets (1.20s)
+=== RUN   TestDF72ScreenMixtures
+=== RUN   TestDF72ScreenMixtures/0
+=== RUN   TestDF72ScreenMixtures/1
+=== RUN   TestDF72ScreenMixtures/6
+=== RUN   TestDF72ScreenMixtures/10
+--- PASS: TestDF72ScreenMixtures (1.22s)
+    --- PASS: TestDF72ScreenMixtures/0 (0.10s)
+    --- PASS: TestDF72ScreenMixtures/1 (0.10s)
+    --- PASS: TestDF72ScreenMixtures/6 (0.44s)
+    --- PASS: TestDF72ScreenMixtures/10 (0.57s)
+=== RUN   TestDF72Estimate
+    zeros3_df72_test.go:491: set ZEROS3_DF72_STORE
+--- SKIP: TestDF72Estimate (0.00s)
+PASS
+ok  	zeros3	6.673s

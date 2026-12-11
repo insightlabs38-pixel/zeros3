@@ -1,0 +1,7 @@
+# MA1442: qualify the bounded raw-probe workspace on DF71/DF72
+
+The standalone patch keeps the same validated layout, filename binding, exact digest duplicate check, payload read verification, sample seed and budget semantics. The reusable scanner and decoded rows are held only for the current sampler; no new persistent metadata or policy. The index reader is prepared only for the next pack and oversized layouts use temporary row/check storage. This is independent of the MA1435 held stage-retry change.
+
+Five focused normal and five focused race checks passed; the pre-existing optional `DF72Estimate` fixture skipped because it requires a separate store. The 124 stock comparisons across the two experimental arms (plus 252 timed arm observations in the normal run) preserved estimates, errors and read bytes. On the clean patch, the ordinary 13-pack passes allocated 1,848,429 vs 2,548,197 bytes and 2,060,712 vs 2,537,248 bytes with the largest pack first. Fixed-order median time improved 8%; large-first timing was mixed. One-pack allocation was essentially unchanged. This is an allocation patch, not a general latency claim.
+
+The generated source stamp was verified, existing producer-key values did not change, and the exact source reconstructed with zero fuzz. Linux amd64 and arm64 both built. The stamp is the only difference from the functional test source. No full suite or recovery lane was needed for this isolated probe experiment. [Patch](bounded-raw-probe-scratch-df7172.patch) · [Race tests](race.log) · [Source pins](source-pins.txt)
