@@ -1,0 +1,59 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -39073,6 +39073,8 @@
+ 
+ // packEncoding is how replacement packs are written.
+ type packEncoding struct {
++	// offlineRepack comes from the exclusive repackStore command wrapper.
++	offlineRepack bool
+ 	Compress      bool
+ 	keepUnchanged bool
+ 	BlockLog      uint8 // restartable records (codec 2) of 1<<BlockLog byte blocks; 0: none
+@@ -39097,6 +39099,7 @@
+ }
+ 
+ type repackOptions struct {
++	offlineRepack  bool   // set only under the repackStore lock
+ 	Tier           string // "" or "all": every tier; otherwise only packs in that tier
+ 	TargetBytes    int64
+ 	MaxLivePercent int
+@@ -40744,7 +40747,13 @@
+ 		if enc.verifiedRaw {
+ 			info, err = s.publishCheckedPack(sp.t, sp.path, sp.entries, sp.checked, sp.proof)
+ 		} else {
+-			info, err = s.publishPack(sp.t, sp.path, sp.entries)
++			if enc.offlineRepack {
++				// The stage already computed its exact body hash. The
++				// existing helper uses it only for all-raw output.
++				info, err = s.publishPackExact(sp.t, sp.path, sp.entries, &sp.hash)
++			} else {
++				info, err = s.publishPack(sp.t, sp.path, sp.entries)
++			}
+ 		}
+ 		if err != nil {
+ 			return nil, fmt.Errorf("%w; nothing was removed", err)
+@@ -40824,6 +40833,7 @@
+ 	if err != nil {
+ 		return RepackResult{}, err
+ 	}
++	opt.offlineRepack = true
+ 	return store.repack(rr, opt)
+ }
+ 
+@@ -40978,6 +40988,7 @@
+ 	}
+ 	s.removeStalePackStaging()
+ 	enc.isolate = true
++	enc.offlineRepack = opt.offlineRepack
+ 	err := s.replacePacksLive(sel, live, opt.TargetBytes, enc, &res)
+ 	res.Quarantined = s.quar.list()
+ 	if err != nil {
+@@ -104075,7 +104086,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "8337c7e0fc87a1c0851bb2c3e7229a41499fa50329569539ca7302ea603f01b2"
++const rgProducerSource = "000e1dd18fa704fcbcbfb7149663a266e31c5f56c3463e63465b8767cb4a0d69"
+ 
+ // END rgProducerSource
+ 

@@ -11,3 +11,5 @@ Exact base: `7f46a23d99a45afe261c205eeb7067023cfeaf32`. These are patch and repl
 - [MA1397](../MA1397/RESULT.md) is retained exploratory code, not selected: local scratch slabs reduced individual clones but did not reliably improve wall time. [Manifest-locality handoff](DF71-72-MANIFEST-LOCALITY.md) documents the separate experimental placement work.
 
 Apply exactly one selected standalone/cumulative patch in a disposable exact-base worktree, not multiple copies over overlapping producer stamps. Each qualified patch includes Go 1.27.0 targeted normal, race, crash-point and Linux build receipts; no claim of full root-suite qualification.
+
+Independent pack-proof candidates: [MA1410](../MA1410/RESULT.md) sizes scratch without modifying any verification gate. [MA1413](../MA1413/RESULT.md) forwards the writer digest to the existing exact all-raw path only under the exclusive direct repack command; it does not change coded or live-online publication. Its scope marker differs from MA1411/MA1412; do not directly stack those standalone diffs.

@@ -1,0 +1,9 @@
+# MA1413: exact raw publisher only for the exclusive repack command
+
+Standalone on DF71/72 `7f46a23d99a45afe261c205eeb7067023cfeaf32`. The raw staged pack's already-computed writer body digest is forwarded to the existing exact publisher only by direct `repackStore` under its exclusive lock. The authority placement path and live maintenance remain on the incumbent publisher. Existing verified-raw carry remains unchanged; it has its own distinct proof and post-publication handling. MA1413 is a separate patch; do not directly stack it on MA1411 or MA1412 because their pack-encoding markers have different scopes.
+
+The alternate publisher applies only to all-raw output, and the existing full-verify ablation still forces the full path. Raw verification still rereads every payload and validates its digest, each record header, exact index entries, and canonical header/footer against the staged writer identity. Coded output still uses the complete streaming proof. The later check that carried chunks are readable outside the doomed packs is unchanged.
+
+The [MA1409 experiment](../MA1409/RESULT.md) found a 26.91→7.37 ms large-raw proof median and 65.80→47.84 ms total wall across five alternating pairs on its warm test fixture. Those are measured offline, not online/default-system speedup claims. Production-shaped qualification below checks identical sealed pack identities in full and exact verification, verified reopen, online controls, both recovery cuts, and both Linux builds.
+
+Qualification passed: 19 focused tests in each of normal and race, both recovery cuts in each mode, both Linux builds, unchanged producer keys, and zero-fuzz reconstruction SHA-256 `14dc109ba1573beb3b3a403ba918698dcca76dcb5b73c60df02fc03b6c783ab3`. The three raw/coded controls completed 12 matching rewrites with exact pack IDs. This is not full root-suite qualification.
