@@ -1,0 +1,40 @@
+=== RUN   TestMA1483SustainedBurstPressure
+    ma1483_test.go:132: MA1483 pressure shape=serial-burst pair=0 policy=0 requests=3072 misses=220 layout=21125024 dict=3604480 first_shift_misses=1 ns=31129575
+    ma1483_test.go:132: MA1483 pressure shape=serial-burst pair=0 policy=4 requests=3072 misses=376 layout=39575872 dict=6160384 first_shift_misses=2 ns=52837233
+    ma1483_test.go:132: MA1483 pressure shape=serial-burst pair=0 policy=5 requests=3072 misses=220 layout=21125024 dict=3604480 first_shift_misses=1 ns=29413988
+    ma1483_test.go:132: MA1483 pressure shape=serial-burst pair=0 policy=6 requests=3072 misses=220 layout=21125024 dict=3604480 first_shift_misses=1 ns=36134645
+    ma1483_test.go:132: MA1483 pressure shape=serial-burst pair=1 policy=4 requests=3072 misses=376 layout=39575872 dict=6160384 first_shift_misses=2 ns=59348473
+    ma1483_test.go:132: MA1483 pressure shape=serial-burst pair=1 policy=5 requests=3072 misses=220 layout=21125024 dict=3604480 first_shift_misses=1 ns=30090676
+    ma1483_test.go:132: MA1483 pressure shape=serial-burst pair=1 policy=6 requests=3072 misses=220 layout=21125024 dict=3604480 first_shift_misses=1 ns=29373502
+    ma1483_test.go:132: MA1483 pressure shape=serial-burst pair=1 policy=0 requests=3072 misses=220 layout=21125024 dict=3604480 first_shift_misses=1 ns=32225517
+    ma1483_test.go:132: MA1483 pressure shape=serial-burst pair=2 policy=5 requests=3072 misses=220 layout=21125024 dict=3604480 first_shift_misses=1 ns=40241191
+    ma1483_test.go:132: MA1483 pressure shape=serial-burst pair=2 policy=6 requests=3072 misses=220 layout=21125024 dict=3604480 first_shift_misses=1 ns=47762984
+    ma1483_test.go:132: MA1483 pressure shape=serial-burst pair=2 policy=0 requests=3072 misses=220 layout=21125024 dict=3604480 first_shift_misses=1 ns=45020354
+    ma1483_test.go:132: MA1483 pressure shape=serial-burst pair=2 policy=4 requests=3072 misses=376 layout=39575872 dict=6160384 first_shift_misses=2 ns=78707651
+    ma1483_test.go:132: MA1483 pressure shape=three-burst pair=0 policy=0 requests=3072 misses=574 layout=59781648 dict=9404416 first_shift_misses=6 ns=108273973
+    ma1483_test.go:132: MA1483 pressure shape=three-burst pair=0 policy=4 requests=3072 misses=1084 layout=116889120 dict=17760256 first_shift_misses=12 ns=700194986
+    ma1483_test.go:132: MA1483 pressure shape=three-burst pair=0 policy=5 requests=3072 misses=574 layout=59781648 dict=9404416 first_shift_misses=6 ns=86006065
+    ma1483_test.go:132: MA1483 pressure shape=three-burst pair=0 policy=6 requests=3072 misses=574 layout=59781648 dict=9404416 first_shift_misses=6 ns=95219004
+    ma1483_test.go:132: MA1483 pressure shape=three-burst pair=1 policy=4 requests=3072 misses=1084 layout=116889120 dict=17760256 first_shift_misses=12 ns=174682262
+    ma1483_test.go:132: MA1483 pressure shape=three-burst pair=1 policy=5 requests=3072 misses=574 layout=59781648 dict=9404416 first_shift_misses=6 ns=129718462
+    ma1483_test.go:132: MA1483 pressure shape=three-burst pair=1 policy=6 requests=3072 misses=574 layout=59781648 dict=9404416 first_shift_misses=6 ns=89334135
+    ma1483_test.go:132: MA1483 pressure shape=three-burst pair=1 policy=0 requests=3072 misses=574 layout=59781648 dict=9404416 first_shift_misses=6 ns=93672707
+    ma1483_test.go:132: MA1483 pressure shape=three-burst pair=2 policy=5 requests=3072 misses=574 layout=59781648 dict=9404416 first_shift_misses=6 ns=80249756
+    ma1483_test.go:132: MA1483 pressure shape=three-burst pair=2 policy=6 requests=3072 misses=574 layout=59781648 dict=9404416 first_shift_misses=6 ns=75888676
+    ma1483_test.go:132: MA1483 pressure shape=three-burst pair=2 policy=0 requests=3072 misses=574 layout=59781648 dict=9404416 first_shift_misses=6 ns=76218569
+    ma1483_test.go:132: MA1483 pressure shape=three-burst pair=2 policy=4 requests=3072 misses=1084 layout=116889120 dict=17760256 first_shift_misses=12 ns=178915379
+    ma1483_test.go:132: MA1483 pressure shape=burst-scan pair=0 policy=0 requests=3072 misses=361 layout=28670584 dict=5914624 first_shift_misses=5 ns=45913223
+    ma1483_test.go:132: MA1483 pressure shape=burst-scan pair=0 policy=4 requests=3072 misses=576 layout=48641536 dict=9437184 first_shift_misses=3 ns=81375238
+    ma1483_test.go:132: MA1483 pressure shape=burst-scan pair=0 policy=5 requests=3072 misses=361 layout=29025016 dict=5914624 first_shift_misses=5 ns=47935114
+    ma1483_test.go:132: MA1483 pressure shape=burst-scan pair=0 policy=6 requests=3072 misses=361 layout=29025016 dict=5914624 first_shift_misses=5 ns=42960140
+    ma1483_test.go:132: MA1483 pressure shape=burst-scan pair=1 policy=4 requests=3072 misses=576 layout=48641536 dict=9437184 first_shift_misses=3 ns=74328008
+    ma1483_test.go:132: MA1483 pressure shape=burst-scan pair=1 policy=5 requests=3072 misses=361 layout=29025016 dict=5914624 first_shift_misses=5 ns=49564586
+    ma1483_test.go:132: MA1483 pressure shape=burst-scan pair=1 policy=6 requests=3072 misses=361 layout=29025016 dict=5914624 first_shift_misses=5 ns=45568977
+    ma1483_test.go:132: MA1483 pressure shape=burst-scan pair=1 policy=0 requests=3072 misses=361 layout=28670584 dict=5914624 first_shift_misses=5 ns=44847599
+    ma1483_test.go:132: MA1483 pressure shape=burst-scan pair=2 policy=5 requests=3072 misses=361 layout=29025016 dict=5914624 first_shift_misses=5 ns=46450946
+    ma1483_test.go:132: MA1483 pressure shape=burst-scan pair=2 policy=6 requests=3072 misses=361 layout=29025016 dict=5914624 first_shift_misses=5 ns=54539356
+    ma1483_test.go:132: MA1483 pressure shape=burst-scan pair=2 policy=0 requests=3072 misses=361 layout=28670584 dict=5914624 first_shift_misses=5 ns=49849378
+    ma1483_test.go:132: MA1483 pressure shape=burst-scan pair=2 policy=4 requests=3072 misses=576 layout=48641536 dict=9437184 first_shift_misses=3 ns=77904191
+--- PASS: TestMA1483SustainedBurstPressure (3.79s)
+PASS
+ok  	zeros3	3.811s

@@ -1,0 +1,171 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -10302,6 +10302,99 @@
+ 
+ // dictFor resolves dictionary records of pack i: a dictionary record of that
+ // same pack (codec 3, or codec 7 with its model), verified by its digest.
++
++// Test-only policy state, accessed while packDicts is locked.
++var ma1483Capacity=packDictCacheEntries
++var ma1483Policy int
++var ma1483Seen=map[packDictKey]bool{}
++var ma1483Ghost []packDictKey
++var ma1483Hand int
++func ma1483NoteHit(k packDictKey){
++ if ma1483Policy>=5{ma1483ProbHit(k);return}
++ if ma1483Policy==2{ma1483Seen[k]=true;return}
++ if ma1483Policy==1||ma1483Policy==3{
++  i:=slices.Index(packDicts.order,k)
++  if i>=0{copy(packDicts.order[i:],packDicts.order[i+1:]);packDicts.order[len(packDicts.order)-1]=k}
++ }
++}
++func ma1483Admit(k packDictKey)bool{
++ if ma1483Policy>=5{return ma1483AdmitProb(k)}
++ if len(packDicts.order)<ma1483Capacity{return true}
++ if ma1483Policy==3||ma1483Policy==4{
++  i:=slices.Index(ma1483Ghost,k)
++  if i<0{
++   if len(ma1483Ghost)==2*ma1483Capacity{ma1483Ghost=ma1483Ghost[1:]}
++   ma1483Ghost=append(ma1483Ghost,k)
++   return false
++  }
++  ma1483Ghost=slices.Delete(ma1483Ghost,i,i+1)
++ }
++ victim:=0
++ if ma1483Policy==2{
++  for{
++   ma1483Hand%=len(packDicts.order)
++   k:=packDicts.order[ma1483Hand]
++   if !ma1483Seen[k]{victim=ma1483Hand;break}
++   ma1483Seen[k]=false;ma1483Hand++
++  }
++ }
++ dead:=packDicts.order[victim]
++ delete(packDicts.m,dead)
++ delete(ma1483Seen,dead)
++ packDicts.order=slices.Delete(packDicts.order,victim,victim+1)
++ return true
++}
++
++// Test-only probation within the existing resident capacity. Stamps use
++// insertion order, not read recency. Protected hits mutate no policy maps.
++type ma1483Stamp struct { key packDictKey; age uint64 }
++var ma1483Protected, ma1483Probation, ma1483GhostOrder []ma1483Stamp
++var ma1483Age uint64
++func ma1483Find(q []ma1483Stamp,k packDictKey)int {
++ for i,x:=range q{if x.key==k{return i}}; return -1
++}
++func ma1483ResetProb(){
++ ma1483Protected=nil; ma1483Probation=nil;ma1483GhostOrder=nil;ma1483Age=0
++}
++func ma1483Forget(q *[]ma1483Stamp,i int)ma1483Stamp{
++ v:=(*q)[i]; *q=slices.Delete(*q,i,i+1);return v
++}
++func ma1483EvictProb(q *[]ma1483Stamp){
++ v:=ma1483Forget(q,0);delete(packDicts.m,v.key)
++}
++func ma1483ProbHit(k packDictKey){
++ i:=ma1483Find(ma1483Probation,k)
++ if i<0{return}
++ ma1483Age++
++ ma1483Forget(&ma1483Probation,i)
++ ma1483Protected=append(ma1483Protected,ma1483Stamp{k,ma1483Age})
++}
++func ma1483AdmitProb(k packDictKey)bool{
++ ma1483Age++; a:=ma1483Stamp{k,ma1483Age}
++ if len(ma1483Protected)<64 && len(ma1483Probation)==0 && ma1483Age==uint64(len(ma1483Protected)+1){
++  ma1483Protected=append(ma1483Protected,a);return true
++ }
++ first:=ma1483Protected[0].age
++ g:=ma1483Find(ma1483GhostOrder,k)
++ if g>=0{
++  ghost:=ma1483Forget(&ma1483GhostOrder,g)
++  if ma1483Policy==5||ghost.age>first{
++   if len(packDicts.m)==64{ma1483EvictProb(&ma1483Protected)}
++   ma1483Protected=append(ma1483Protected,a);return true
++  }
++ }
++ if len(ma1483Probation)==8{
++  victim:=ma1483Forget(&ma1483Probation,0);delete(packDicts.m,victim.key)
++  if ma1483Policy==5||victim.age>first{
++   if len(ma1483GhostOrder)==128{ma1483Forget(&ma1483GhostOrder,0)}
++   ma1483GhostOrder=append(ma1483GhostOrder,victim)
++  }
++ }else if len(packDicts.m)==64{
++  ma1483EvictProb(&ma1483Protected)
++ }
++ ma1483Probation=append(ma1483Probation,a);return true
++}
++
+ func (st *packState) dictFor(i int32) packDictFunc {
+ 	return func(sha [32]byte) (packDictValue, error) {
+ 		if int(i) >= len(st.packs) {
+@@ -10310,6 +10403,7 @@
+ 		k := packDictKey{st.packs[i].path, sha}
+ 		packDicts.Lock()
+ 		d, ok := packDicts.m[k]
++        if ok {ma1483NoteHit(k)}
+ 		packDicts.Unlock()
+ 		if ok {
+ 			return d, nil
+@@ -10342,11 +10436,9 @@
+ 		}
+ 		packDicts.Lock()
+ 		if _, ok := packDicts.m[k]; !ok {
+-			if len(packDicts.order) >= packDictCacheEntries {
+-				delete(packDicts.m, packDicts.order[0])
+-				packDicts.order = packDicts.order[1:]
+-			}
+-			packDicts.m[k], packDicts.order = d, append(packDicts.order, k)
++			if ma1483Admit(k) {
++              if ma1483Policy>=5{packDicts.m[k]=d}else{packDicts.m[k],packDicts.order=d,append(packDicts.order,k)}
++            }
+ 		}
+ 		packDicts.Unlock()
+ 		return d, nil
+@@ -10429,6 +10521,15 @@
+ 
+ // packDictCopy resolves either verified copy of dictionary sha by reading
+ // the pack's own index, without exposing local contexts through CAS.
++
++var ma1483DictRead func(int,int)
++type ma1483MeasuredRead struct{r io.ReaderAt;part int}
++func(m ma1483MeasuredRead)ReadAt(p []byte,at int64)(int,error){
++ n,e:=m.r.ReadAt(p,at)
++ if ma1483DictRead!=nil{ma1483DictRead(m.part,n)}
++ return n,e
++}
++
+ func packDictCopy(path string, sha [32]byte) (packDictValue, error) {
+ 	f, err := openPack(path)
+ 	if err != nil {
+@@ -10443,11 +10544,16 @@
+ 	if f.body != nil {
+ 		size = f.body.side.Size
+ 	}
+-	entries, _, err := readPackLayout(f, size)
++	var index,body io.ReaderAt=f,f
++ if ma1483DictRead!=nil {
++    index=ma1483MeasuredRead{f,0}
++    body=ma1483MeasuredRead{f,1}
++ }
++ entries,_,err:=readPackLayout(index,size)
+ 	if err != nil {
+ 		return packDictValue{}, err
+ 	}
+-	return fileDictFunc(f, entries)(sha)
++	return fileDictFunc(body,entries)(sha)
+ }
+ 
+ // fileDictFunc resolves dictionaries of a pack file being verified from its own index.
+@@ -17570,7 +17676,10 @@
+ // parseServedManifest decodes manifest bytes (already matched to sha by the
+ // caller) into their served form, with a streaming fast path for the chunk
+ // list and encoding/json for everything else.
++var ma1483ParsedManifest func()
++
+ func parseServedManifest(data []byte, id string, sha [32]byte) (*servedManifest, error) {
++ if ma1483ParsedManifest!=nil{ma1483ParsedManifest()}
+ 	if isBinaryManifest(data) {
+ 		// The validated rows are copied straight into the index: no hex round trip.
+ 		man, rows, err := decodeBinaryManifestRows(data, false)
