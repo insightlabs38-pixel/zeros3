@@ -1,0 +1,22 @@
+=== RUN   TestMA1272FourHeldBodies
+=== RUN   TestMA1272FourHeldBodies/0/0
+    ma1272_test.go:213: pair=0 mode=0 concurrent=4 declared=62914560 increment_live_heap=62839672
+=== RUN   TestMA1272FourHeldBodies/0/1
+    ma1272_test.go:213: pair=0 mode=1 concurrent=4 declared=62914560 increment_live_heap=110968
+=== RUN   TestMA1272FourHeldBodies/1/1
+    ma1272_test.go:213: pair=1 mode=1 concurrent=4 declared=62914560 increment_live_heap=107992
+=== RUN   TestMA1272FourHeldBodies/1/0
+    ma1272_test.go:213: pair=1 mode=0 concurrent=4 declared=62914560 increment_live_heap=62760088
+=== RUN   TestMA1272FourHeldBodies/2/0
+    ma1272_test.go:213: pair=2 mode=0 concurrent=4 declared=62914560 increment_live_heap=62757096
+=== RUN   TestMA1272FourHeldBodies/2/1
+    ma1272_test.go:213: pair=2 mode=1 concurrent=4 declared=62914560 increment_live_heap=108280
+--- PASS: TestMA1272FourHeldBodies (2.04s)
+    --- PASS: TestMA1272FourHeldBodies/0/0 (0.33s)
+    --- PASS: TestMA1272FourHeldBodies/0/1 (0.74s)
+    --- PASS: TestMA1272FourHeldBodies/1/1 (0.22s)
+    --- PASS: TestMA1272FourHeldBodies/1/0 (0.21s)
+    --- PASS: TestMA1272FourHeldBodies/2/0 (0.21s)
+    --- PASS: TestMA1272FourHeldBodies/2/1 (0.17s)
+PASS
+ok  	zeros3	2.053s
