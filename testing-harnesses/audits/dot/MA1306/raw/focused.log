@@ -1,0 +1,68 @@
+=== RUN   TestMA1306PruneFrameFlatIDs
+=== RUN   TestMA1306PruneFrameFlatIDs/wide
+    ma1306_test.go:120: lane=wide keys=4096 ids=4096 frames=12 pair=0 mode=0 wall=7475081 alloc=7024216 mallocs=21338
+    ma1306_test.go:120: lane=wide keys=4096 ids=4096 frames=12 pair=0 mode=1 wall=6715573 alloc=4358048 mallocs=376
+    ma1306_test.go:120: lane=wide keys=4096 ids=4096 frames=12 pair=1 mode=1 wall=7404700 alloc=4203312 mallocs=352
+    ma1306_test.go:120: lane=wide keys=4096 ids=4096 frames=12 pair=1 mode=0 wall=9560586 alloc=7024352 mallocs=21338
+    ma1306_test.go:120: lane=wide keys=4096 ids=4096 frames=12 pair=2 mode=0 wall=8019686 alloc=6714680 mallocs=21290
+    ma1306_test.go:120: lane=wide keys=4096 ids=4096 frames=12 pair=2 mode=1 wall=6673769 alloc=4203200 mallocs=351
+    ma1306_test.go:120: lane=wide keys=4096 ids=4096 frames=12 pair=3 mode=1 wall=6614671 alloc=4048720 mallocs=330
+    ma1306_test.go:120: lane=wide keys=4096 ids=4096 frames=12 pair=3 mode=0 wall=8309674 alloc=7024200 mallocs=21337
+    ma1306_test.go:120: lane=wide keys=4096 ids=4096 frames=12 pair=4 mode=0 wall=8036992 alloc=6869384 mallocs=21313
+    ma1306_test.go:120: lane=wide keys=4096 ids=4096 frames=12 pair=4 mode=1 wall=7633755 alloc=4358016 mallocs=375
+    ma1306_test.go:120: lane=wide keys=4096 ids=4096 frames=12 pair=5 mode=1 wall=7047032 alloc=4203424 mallocs=353
+    ma1306_test.go:120: lane=wide keys=4096 ids=4096 frames=12 pair=5 mode=0 wall=8343773 alloc=7333672 mallocs=21384
+    ma1306_test.go:120: lane=wide keys=4096 ids=4096 frames=12 pair=6 mode=0 wall=7986106 alloc=6869496 mallocs=21314
+    ma1306_test.go:120: lane=wide keys=4096 ids=4096 frames=12 pair=6 mode=1 wall=6586398 alloc=4048496 mallocs=328
+=== RUN   TestMA1306PruneFrameFlatIDs/mixed
+    ma1306_test.go:120: lane=mixed keys=512 ids=3584 frames=4 pair=0 mode=0 wall=3197245 alloc=2348584 mallocs=10551
+    ma1306_test.go:120: lane=mixed keys=512 ids=3584 frames=4 pair=0 mode=1 wall=2464576 alloc=1466528 mallocs=114
+    ma1306_test.go:120: lane=mixed keys=512 ids=3584 frames=4 pair=1 mode=1 wall=2244516 alloc=1466528 mallocs=114
+    ma1306_test.go:120: lane=mixed keys=512 ids=3584 frames=4 pair=1 mode=0 wall=2865841 alloc=2136360 mallocs=10525
+    ma1306_test.go:120: lane=mixed keys=512 ids=3584 frames=4 pair=2 mode=0 wall=3024159 alloc=2348408 mallocs=10549
+    ma1306_test.go:120: lane=mixed keys=512 ids=3584 frames=4 pair=2 mode=1 wall=2257921 alloc=1466528 mallocs=114
+    ma1306_test.go:120: lane=mixed keys=512 ids=3584 frames=4 pair=3 mode=1 wall=2032240 alloc=1678576 mallocs=138
+    ma1306_test.go:120: lane=mixed keys=512 ids=3584 frames=4 pair=3 mode=0 wall=2379288 alloc=1924048 mallocs=10499
+    ma1306_test.go:120: lane=mixed keys=512 ids=3584 frames=4 pair=4 mode=0 wall=2245461 alloc=1924048 mallocs=10499
+    ma1306_test.go:120: lane=mixed keys=512 ids=3584 frames=4 pair=4 mode=1 wall=2527025 alloc=1466528 mallocs=114
+    ma1306_test.go:120: lane=mixed keys=512 ids=3584 frames=4 pair=5 mode=1 wall=2644142 alloc=1466528 mallocs=114
+    ma1306_test.go:120: lane=mixed keys=512 ids=3584 frames=4 pair=5 mode=0 wall=2625974 alloc=1924048 mallocs=10499
+    ma1306_test.go:120: lane=mixed keys=512 ids=3584 frames=4 pair=6 mode=0 wall=3043122 alloc=2348408 mallocs=10549
+    ma1306_test.go:120: lane=mixed keys=512 ids=3584 frames=4 pair=6 mode=1 wall=2283303 alloc=1466528 mallocs=114
+=== RUN   TestMA1306PruneFrameFlatIDs/deep
+    ma1306_test.go:120: lane=deep keys=64 ids=6208 frames=6 pair=0 mode=0 wall=3591568 alloc=3167128 mallocs=2974
+    ma1306_test.go:120: lane=deep keys=64 ids=6208 frames=6 pair=0 mode=1 wall=3132007 alloc=2045056 mallocs=193
+    ma1306_test.go:120: lane=deep keys=64 ids=6208 frames=6 pair=1 mode=1 wall=2702219 alloc=1833008 mallocs=169
+    ma1306_test.go:120: lane=deep keys=64 ids=6208 frames=6 pair=1 mode=0 wall=3279243 alloc=2955080 mallocs=2950
+    ma1306_test.go:120: lane=deep keys=64 ids=6208 frames=6 pair=2 mode=0 wall=3281291 alloc=3167304 mallocs=2976
+    ma1306_test.go:120: lane=deep keys=64 ids=6208 frames=6 pair=2 mode=1 wall=3309979 alloc=2045056 mallocs=193
+    ma1306_test.go:120: lane=deep keys=64 ids=6208 frames=6 pair=3 mode=1 wall=3100233 alloc=1833008 mallocs=169
+    ma1306_test.go:120: lane=deep keys=64 ids=6208 frames=6 pair=3 mode=0 wall=3742605 alloc=2955080 mallocs=2950
+    ma1306_test.go:120: lane=deep keys=64 ids=6208 frames=6 pair=4 mode=0 wall=3680626 alloc=2955080 mallocs=2950
+    ma1306_test.go:120: lane=deep keys=64 ids=6208 frames=6 pair=4 mode=1 wall=2979827 alloc=2045056 mallocs=193
+    ma1306_test.go:120: lane=deep keys=64 ids=6208 frames=6 pair=5 mode=1 wall=2692154 alloc=2045232 mallocs=195
+    ma1306_test.go:120: lane=deep keys=64 ids=6208 frames=6 pair=5 mode=0 wall=6114117 alloc=2743032 mallocs=2926
+    ma1306_test.go:120: lane=deep keys=64 ids=6208 frames=6 pair=6 mode=0 wall=3579230 alloc=2955080 mallocs=2950
+    ma1306_test.go:120: lane=deep keys=64 ids=6208 frames=6 pair=6 mode=1 wall=3101871 alloc=1833008 mallocs=169
+=== RUN   TestMA1306PruneFrameFlatIDs/narrow
+    ma1306_test.go:120: lane=narrow keys=128 ids=1536 frames=1536 pair=0 mode=0 wall=5057086 alloc=2591856 mallocs=38468
+    ma1306_test.go:120: lane=narrow keys=128 ids=1536 frames=1536 pair=0 mode=1 wall=5219890 alloc=2591120 mallocs=38460
+    ma1306_test.go:120: lane=narrow keys=128 ids=1536 frames=1536 pair=1 mode=1 wall=4809162 alloc=2591856 mallocs=38468
+    ma1306_test.go:120: lane=narrow keys=128 ids=1536 frames=1536 pair=1 mode=0 wall=5075037 alloc=2592704 mallocs=38477
+    ma1306_test.go:120: lane=narrow keys=128 ids=1536 frames=1536 pair=2 mode=0 wall=5058242 alloc=2591008 mallocs=38459
+    ma1306_test.go:120: lane=narrow keys=128 ids=1536 frames=1536 pair=2 mode=1 wall=5452291 alloc=2591856 mallocs=38468
+    ma1306_test.go:120: lane=narrow keys=128 ids=1536 frames=1536 pair=3 mode=1 wall=5502726 alloc=2591856 mallocs=38468
+    ma1306_test.go:120: lane=narrow keys=128 ids=1536 frames=1536 pair=3 mode=0 wall=5095313 alloc=2591856 mallocs=38468
+    ma1306_test.go:120: lane=narrow keys=128 ids=1536 frames=1536 pair=4 mode=0 wall=5581030 alloc=2591856 mallocs=38468
+    ma1306_test.go:120: lane=narrow keys=128 ids=1536 frames=1536 pair=4 mode=1 wall=4821711 alloc=2591008 mallocs=38459
+    ma1306_test.go:120: lane=narrow keys=128 ids=1536 frames=1536 pair=5 mode=1 wall=5127151 alloc=2591008 mallocs=38459
+    ma1306_test.go:120: lane=narrow keys=128 ids=1536 frames=1536 pair=5 mode=0 wall=4969798 alloc=2591856 mallocs=38468
+    ma1306_test.go:120: lane=narrow keys=128 ids=1536 frames=1536 pair=6 mode=0 wall=4924035 alloc=2591008 mallocs=38459
+    ma1306_test.go:120: lane=narrow keys=128 ids=1536 frames=1536 pair=6 mode=1 wall=4974761 alloc=2591008 mallocs=38459
+--- PASS: TestMA1306PruneFrameFlatIDs (0.32s)
+    --- PASS: TestMA1306PruneFrameFlatIDs/wide (0.12s)
+    --- PASS: TestMA1306PruneFrameFlatIDs/mixed (0.04s)
+    --- PASS: TestMA1306PruneFrameFlatIDs/deep (0.06s)
+    --- PASS: TestMA1306PruneFrameFlatIDs/narrow (0.09s)
+PASS
+ok  	zeros3	0.326s
