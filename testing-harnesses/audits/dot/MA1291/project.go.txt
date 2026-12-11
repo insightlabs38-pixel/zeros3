@@ -1,0 +1,56 @@
+// ma1291Project reads the existing history encoding, preserving the
+// original decoder's field validation. It exposes results only if the
+// ordering permits selecting the eligible prefix directly.
+func ma1291Project(payload []byte,strs []string,bucket,key string,keep *int,cutoff *time.Time)(list []historyPruneVersion, count int, ordered bool, err error){
+ r:=nsReader{b:payload,strs:strs}
+ n:=r.uv()
+ if r.err!=nil||n==0||n>uint64(len(payload)){return nil,0,false,errNSCorrupt}
+ eligible:=int(n)
+ if keep!=nil{eligible=max(0,eligible-*keep)}
+ ordered=true
+ var seq uint64
+ for i:=range int(n){
+  fl:=r.take(1)
+  if r.err!=nil{return nil,0,false,r.err}
+  flags:=fl[0]
+  prev:=seq
+  seq+=r.uv()
+  if i>0 && seq<=prev{ordered=false}
+  var archived time.Time
+  if flags&nsFlagUTC!=0{
+   sec,k:=binary.Varint(r.b)
+   if k<1{return nil,0,false,errNSCorrupt}
+   r.b=r.b[k:]
+   archived=time.Unix(sec,int64(r.uv())).UTC()
+  }else if e:=archived.UnmarshalBinary(r.lenBytes());e!=nil{return nil,0,false,e}
+  selected:=ordered && i<eligible && (cutoff==nil||archived.Before(*cutoff))
+  var reason string
+  if selected{reason=r.ref()}else{r.skipRef()}
+  r.skipRef()
+  digest:=r.take(sha256.Size)
+  size:=int64(r.uv())
+  var uuid []byte
+  if flags&nsFlagUUID!=0{uuid=r.take(16)}else{uuid=r.lenBytes()}
+  if flags&nsFlagETag!=0{r.take(16)}else{r.lenBytes()}
+  var raw []byte;binaryID:=false
+  switch {
+  case flags&nsFlagVersionID==0:
+    raw=uuid;binaryID=flags&nsFlagUUID!=0
+  case flags&nsFlagIDUUID!=0:
+    raw=r.take(16);binaryID=true
+  default:
+    raw=r.lenBytes()
+  }
+  if r.err!=nil||size<0{return nil,0,false,errNSCorrupt}
+  if selected {
+    var id string
+    if binaryID{var scratch [36]byte;id=string(nsAppendUUID(scratch[:0],raw))}else{id=string(raw)}
+    v:=historyPruneVersion{Bucket:bucket,Key:key,VersionID:id,Size:size,ArchivedAt:archived.UTC(),Reason:reason,seq:seq}
+    copy(v.manSHA[:],digest)
+    list=append(list,v)
+  }
+ }
+ if len(r.b)!=0{return nil,0,false,errNSCorrupt}
+ if !ordered{return nil,int(n),false,nil}
+ return list,int(n),true,nil
+}
