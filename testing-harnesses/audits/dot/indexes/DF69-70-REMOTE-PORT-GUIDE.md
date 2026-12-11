@@ -13,17 +13,22 @@ checks. No tested patch changes the storage format or cache policy.
 | [MA1213 whole-object bundle union](../MA1213/RESULT.md) | Fewer GETs at same bytes on eligible bundled reads | Separate [overlap/fallback gate](../MA1219/RESULT.md) |
 | [MA1208 cache write frame](../MA1208/RESULT.md) | Heap traffic when disk pages are populated | Same slot bytes and origin traffic |
 | [MA1216 failed cache probe frame](../MA1216/RESULT.md) | Existing sparse-file holes | Separate from write-side change |
+| [MA1230 combined disk frames](../MA1230/RESULT.md) | Write and failed-probe allocations together | Standalone or MA1208 add-on; no additive speed claim |
 | [MA1215 direct stub-index output](../MA1215/RESULT.md) | Blocked table and cited dictionary build allocation | Not a decoder change |
 | [MA1222 raw-index scratch](../MA1222/RESULT.md) | Raw native index build allocations | No output pre-layout |
 | [MA1226 combined index build](../MA1226/RESULT.md) | Raw and compressed construction allocation | Independent or MA1215 add-on |
 | [MA1224 compact read-index rows](../MA1224/RESULT.md) | Cold parser allocation and row lookup | Same wire format, charge, cap and LRU |
 | [MA1227 serial recall proof](../MA1227/RESULT.md) | 24-pack recall allocation | Standalone, no altered scan, SHA or tier copy |
+| [MA1236 clipped scan slabs](../MA1236/RESULT.md) | Short and terminal window payload buffers | Same charge, ranges and fallback; separate from MA1231's charging experiment |
 
 Do not import the oversize-disk admission experiments by default:
 [MA1201](../MA1201/RESULT.md) and [MA1207](../MA1207/RESULT.md) show
 interior/edge tradeoffs. [MA1218](../MA1218/RESULT.md) separates
 compaction from fuller charging; [MA1221](../MA1221/RESULT.md)
 rejects the projected blocked-span planner on signed path value.
-[MA1229](../MA1229/RESULT.md) descriptors still need warm signed
-attribution. [LR451](../LR451/RESULT.md) and [MA1228](../MA1228/RESULT.md)
-are upload preparation experiments only. See the [full index](DF69-70-REMOTE-IO.md) for experiments.
+[MA1233](../MA1233/RESULT.md) holds descriptor borrowing after warm signed A/A.
+[MA1225](../MA1225/RESULT.md) holds LRU shortcuts; [MA1235](../MA1235/RESULT.md)
+holds duplicate index load coalescing. [MA1234](../MA1234/RESULT.md) verified
+signed four-slot multipart bytes and lower process allocations, but not a
+reliable speed improvement or engine patch. [MA1231](../MA1231/RESULT.md)
+separates slab sizing from admission; do not port the changed charging arm by default. See the [full index](DF69-70-REMOTE-IO.md) for experiments.
