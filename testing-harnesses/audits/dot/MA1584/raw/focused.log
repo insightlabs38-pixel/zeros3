@@ -1,0 +1,44 @@
+=== RUN   TestMA1584PairedJournalProof
+    ma1584_test.go:127: MA1584 exact lane=tiny-delta pair=0 arm=0 bytes=10764 calls=8 wall_ns=3983989 cpu_ns=6522000 alloc=8393968
+    ma1584_test.go:127: MA1584 exact lane=tiny-delta pair=0 arm=1 bytes=6656 calls=8 wall_ns=14963 cpu_ns=20000 alloc=8320
+    ma1584_test.go:127: MA1584 exact lane=tiny-delta pair=1 arm=1 bytes=6656 calls=8 wall_ns=10406 cpu_ns=13000 alloc=8320
+    ma1584_test.go:127: MA1584 exact lane=tiny-delta pair=1 arm=0 bytes=10764 calls=8 wall_ns=1542841 cpu_ns=2000000 alloc=8394912
+    ma1584_test.go:127: MA1584 exact lane=tiny-delta pair=2 arm=0 bytes=10764 calls=8 wall_ns=921809 cpu_ns=1202000 alloc=8393936
+    ma1584_test.go:127: MA1584 exact lane=tiny-delta pair=2 arm=1 bytes=6656 calls=8 wall_ns=15413 cpu_ns=18000 alloc=8320
+    ma1584_test.go:127: MA1584 exact lane=tiny-delta pair=3 arm=1 bytes=6656 calls=8 wall_ns=57957 cpu_ns=85000 alloc=8320
+    ma1584_test.go:127: MA1584 exact lane=tiny-delta pair=3 arm=0 bytes=10764 calls=8 wall_ns=801588 cpu_ns=1240000 alloc=8393936
+    ma1584_test.go:127: MA1584 exact lane=tiny-delta pair=4 arm=0 bytes=10764 calls=8 wall_ns=981644 cpu_ns=1496000 alloc=8393936
+    ma1584_test.go:127: MA1584 exact lane=tiny-delta pair=4 arm=1 bytes=6656 calls=8 wall_ns=11046 cpu_ns=14000 alloc=8320
+    ma1584_test.go:127: MA1584 exact lane=nearly-full pair=0 arm=0 bytes=134202128 calls=128 wall_ns=104349625 cpu_ns=108189000 alloc=8393936
+    ma1584_test.go:127: MA1584 exact lane=nearly-full pair=0 arm=1 bytes=67106064 calls=68 wall_ns=53422392 cpu_ns=54874000 alloc=4195456
+    ma1584_test.go:127: MA1584 exact lane=nearly-full pair=1 arm=1 bytes=67106064 calls=68 wall_ns=53816307 cpu_ns=55333000 alloc=4195456
+    ma1584_test.go:127: MA1584 exact lane=nearly-full pair=1 arm=0 bytes=134202128 calls=128 wall_ns=107488060 cpu_ns=111038000 alloc=8394064
+    ma1584_test.go:127: MA1584 exact lane=nearly-full pair=2 arm=0 bytes=134202128 calls=128 wall_ns=101024464 cpu_ns=106860000 alloc=8393936
+    ma1584_test.go:127: MA1584 exact lane=nearly-full pair=2 arm=1 bytes=67106064 calls=68 wall_ns=50932755 cpu_ns=53477000 alloc=4195456
+    ma1584_test.go:127: MA1584 exact lane=nearly-full pair=3 arm=1 bytes=67106064 calls=68 wall_ns=58513317 cpu_ns=61085000 alloc=4195456
+    ma1584_test.go:127: MA1584 exact lane=nearly-full pair=3 arm=0 bytes=134202128 calls=128 wall_ns=103393249 cpu_ns=107401000 alloc=8393968
+    ma1584_test.go:127: MA1584 exact lane=nearly-full pair=4 arm=0 bytes=134202128 calls=128 wall_ns=105142660 cpu_ns=109359000 alloc=8393936
+    ma1584_test.go:127: MA1584 exact lane=nearly-full pair=4 arm=1 bytes=67106064 calls=68 wall_ns=63203996 cpu_ns=64883000 alloc=4195456
+    ma1584_test.go:127: MA1584 exact lane=after-first-block pair=0 arm=0 bytes=25168040 calls=32 wall_ns=18245956 cpu_ns=20145000 alloc=8394176
+    ma1584_test.go:127: MA1584 exact lane=after-first-block pair=0 arm=1 bytes=12584596 calls=20 wall_ns=9155710 cpu_ns=10475000 alloc=4195712
+    ma1584_test.go:127: MA1584 exact lane=after-first-block pair=1 arm=1 bytes=12584596 calls=20 wall_ns=9412156 cpu_ns=10943000 alloc=4195712
+    ma1584_test.go:127: MA1584 exact lane=after-first-block pair=1 arm=0 bytes=25168040 calls=32 wall_ns=19698404 cpu_ns=22765000 alloc=8394176
+    ma1584_test.go:127: MA1584 exact lane=after-first-block pair=2 arm=0 bytes=25168040 calls=32 wall_ns=18636333 cpu_ns=21404000 alloc=8394224
+    ma1584_test.go:127: MA1584 exact lane=after-first-block pair=2 arm=1 bytes=12584596 calls=20 wall_ns=9097787 cpu_ns=10595000 alloc=4195712
+    ma1584_test.go:127: MA1584 exact lane=after-first-block pair=3 arm=1 bytes=12584596 calls=20 wall_ns=9267022 cpu_ns=10835000 alloc=4195712
+    ma1584_test.go:127: MA1584 exact lane=after-first-block pair=3 arm=0 bytes=25168040 calls=32 wall_ns=38010595 cpu_ns=47479000 alloc=8394176
+    ma1584_test.go:127: MA1584 exact lane=after-first-block pair=4 arm=0 bytes=25168040 calls=32 wall_ns=263769242 cpu_ns=380040000 alloc=8394672
+    ma1584_test.go:127: MA1584 exact lane=after-first-block pair=4 arm=1 bytes=12584596 calls=20 wall_ns=133229742 cpu_ns=164772000 alloc=4195712
+    ma1584_test.go:127: MA1584 exact lane=next-block pair=0 arm=0 bytes=33553844 calls=36 wall_ns=31610383 cpu_ns=40093000 alloc=12590032
+    ma1584_test.go:127: MA1584 exact lane=next-block pair=0 arm=1 bytes=33553844 calls=36 wall_ns=32151427 cpu_ns=38776000 alloc=12590128
+    ma1584_test.go:127: MA1584 exact lane=next-block pair=1 arm=1 bytes=33553844 calls=36 wall_ns=30376899 cpu_ns=39300000 alloc=12590016
+    ma1584_test.go:127: MA1584 exact lane=next-block pair=1 arm=0 bytes=33553844 calls=36 wall_ns=30501302 cpu_ns=34938000 alloc=12590608
+    ma1584_test.go:127: MA1584 exact lane=next-block pair=2 arm=0 bytes=33553844 calls=36 wall_ns=26387430 cpu_ns=30140000 alloc=12590496
+    ma1584_test.go:127: MA1584 exact lane=next-block pair=2 arm=1 bytes=33553844 calls=36 wall_ns=34373818 cpu_ns=39807000 alloc=12590960
+    ma1584_test.go:127: MA1584 exact lane=next-block pair=3 arm=1 bytes=33553844 calls=36 wall_ns=31641461 cpu_ns=43344000 alloc=12590976
+    ma1584_test.go:127: MA1584 exact lane=next-block pair=3 arm=0 bytes=33553844 calls=36 wall_ns=26640062 cpu_ns=30933000 alloc=12590032
+    ma1584_test.go:127: MA1584 exact lane=next-block pair=4 arm=0 bytes=33553844 calls=36 wall_ns=25629199 cpu_ns=29979000 alloc=12590624
+    ma1584_test.go:127: MA1584 exact lane=next-block pair=4 arm=1 bytes=33553844 calls=36 wall_ns=26279438 cpu_ns=30927000 alloc=12590608
+--- PASS: TestMA1584PairedJournalProof (1.76s)
+PASS
+ok  	zeros3	1.771s
