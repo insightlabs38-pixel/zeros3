@@ -1,0 +1,27 @@
+=== RUN   TestLR553EpochSharingAndChurn
+=== RUN   TestLR553EpochSharingAndChurn/old-shared-0-period-mixed
+    lr553_test.go:115: LR553 row cohort=old-shared layout=period-mixed keep=0 before=10903552 before_packs=3 after=8114176 after_packs=2 reclaimed=2789376 actual_pack_writes=4349814 packs_selected=2 signed=62 read_records=62 stored_payload=10626 packs_touched=2
+=== RUN   TestLR553EpochSharingAndChurn/old-shared-0-epoch-separated
+    lr553_test.go:115: LR553 row cohort=old-shared layout=epoch-separated keep=0 before=10907648 before_packs=4 after=8126464 after_packs=3 reclaimed=2781184 actual_pack_writes=667378 packs_selected=2 signed=62 read_records=62 stored_payload=10626 packs_touched=2
+=== RUN   TestLR553EpochSharingAndChurn/old-shared-1-period-mixed
+    lr553_test.go:115: LR553 row cohort=old-shared layout=period-mixed keep=1 before=10903552 before_packs=3 after=9777152 after_packs=3 reclaimed=1126400 actual_pack_writes=2245942 packs_selected=1 signed=62 read_records=62 stored_payload=10626 packs_touched=3
+=== RUN   TestLR553EpochSharingAndChurn/old-shared-1-epoch-separated
+    lr553_test.go:115: LR553 row cohort=old-shared layout=epoch-separated keep=1 before=10907648 before_packs=4 after=9781248 after_packs=4 reclaimed=1126400 actual_pack_writes=667378 packs_selected=1 signed=62 read_records=62 stored_payload=10626 packs_touched=2
+=== RUN   TestLR553EpochSharingAndChurn/catalog-churn-0-period-mixed
+    lr553_test.go:115: LR553 row cohort=catalog-churn layout=period-mixed keep=0 before=13537280 before_packs=3 after=8122368 after_packs=2 reclaimed=5414912 actual_pack_writes=2246214 packs_selected=2 signed=62 read_records=62 stored_payload=10762 packs_touched=2
+=== RUN   TestLR553EpochSharingAndChurn/catalog-churn-0-epoch-separated
+    lr553_test.go:115: LR553 row cohort=catalog-churn layout=epoch-separated keep=0 before=13541376 before_packs=4 after=8110080 after_packs=2 reclaimed=5431296 actual_pack_writes=6453822 packs_selected=3 signed=62 read_records=62 stored_payload=10762 packs_touched=2
+=== RUN   TestLR553EpochSharingAndChurn/catalog-churn-1-period-mixed
+    lr553_test.go:115: LR553 row cohort=catalog-churn layout=period-mixed keep=1 before=13537280 before_packs=3 after=11886592 after_packs=3 reclaimed=1650688 actual_pack_writes=2245766 packs_selected=1 signed=62 read_records=62 stored_payload=10762 packs_touched=2
+=== RUN   TestLR553EpochSharingAndChurn/catalog-churn-1-epoch-separated
+    lr553_test.go:115: LR553 row cohort=catalog-churn layout=epoch-separated keep=1 before=13541376 before_packs=4 after=11890688 after_packs=4 reclaimed=1650688 actual_pack_writes=142342 packs_selected=1 signed=62 read_records=62 stored_payload=10762 packs_touched=2
+--- PASS: TestLR553EpochSharingAndChurn (0.81s)
+    --- PASS: TestLR553EpochSharingAndChurn/old-shared-0-period-mixed (0.09s)
+    --- PASS: TestLR553EpochSharingAndChurn/old-shared-0-epoch-separated (0.07s)
+    --- PASS: TestLR553EpochSharingAndChurn/old-shared-1-period-mixed (0.09s)
+    --- PASS: TestLR553EpochSharingAndChurn/old-shared-1-epoch-separated (0.08s)
+    --- PASS: TestLR553EpochSharingAndChurn/catalog-churn-0-period-mixed (0.14s)
+    --- PASS: TestLR553EpochSharingAndChurn/catalog-churn-0-epoch-separated (0.10s)
+    --- PASS: TestLR553EpochSharingAndChurn/catalog-churn-1-period-mixed (0.11s)
+    --- PASS: TestLR553EpochSharingAndChurn/catalog-churn-1-epoch-separated (0.12s)
+PASS

@@ -1,0 +1,45 @@
+=== RUN   TestMA1695HistoryEnumerationTiming
+=== RUN   TestMA1695HistoryEnumerationTiming/history-heavy
+    ma1695_test.go:67: MA1695 row lane=history-heavy gc_on=true pair=0 arm=0 roots=1536 history=6144 alloc=17511816 count=86402 cpu_ns=30842000 wall_ns=20175673 phase_history_wall_ns=4467081 gc_runs=4
+    ma1695_test.go:67: MA1695 row lane=history-heavy gc_on=true pair=0 arm=1 roots=1536 history=6144 alloc=16488184 count=86385 cpu_ns=34050000 wall_ns=21291714 phase_history_wall_ns=6057188 gc_runs=5
+    ma1695_test.go:67: MA1695 row lane=history-heavy gc_on=true pair=1 arm=1 roots=1536 history=6144 alloc=16488648 count=86386 cpu_ns=54736000 wall_ns=32641319 phase_history_wall_ns=12028711 gc_runs=5
+    ma1695_test.go:67: MA1695 row lane=history-heavy gc_on=true pair=1 arm=0 roots=1536 history=6144 alloc=17513224 count=86410 cpu_ns=31870000 wall_ns=20764320 phase_history_wall_ns=5709634 gc_runs=4
+    ma1695_test.go:67: MA1695 row lane=history-heavy gc_on=true pair=2 arm=0 roots=1536 history=6144 alloc=17512424 count=86404 cpu_ns=34992000 wall_ns=22146803 phase_history_wall_ns=6928621 gc_runs=4
+    ma1695_test.go:67: MA1695 row lane=history-heavy gc_on=true pair=2 arm=1 roots=1536 history=6144 alloc=16488280 count=86386 cpu_ns=37834000 wall_ns=23181192 phase_history_wall_ns=6626646 gc_runs=5
+    ma1695_test.go:67: MA1695 row lane=history-heavy gc_on=true pair=3 arm=1 roots=1536 history=6144 alloc=16488168 count=86385 cpu_ns=36307000 wall_ns=23231508 phase_history_wall_ns=6951605 gc_runs=5
+    ma1695_test.go:67: MA1695 row lane=history-heavy gc_on=true pair=3 arm=0 roots=1536 history=6144 alloc=17511832 count=86402 cpu_ns=34335000 wall_ns=22293028 phase_history_wall_ns=6803302 gc_runs=4
+    ma1695_test.go:67: MA1695 row lane=history-heavy gc_on=true pair=4 arm=0 roots=1536 history=6144 alloc=17512264 count=86406 cpu_ns=32162000 wall_ns=21184994 phase_history_wall_ns=5055303 gc_runs=5
+    ma1695_test.go:67: MA1695 row lane=history-heavy gc_on=true pair=4 arm=1 roots=1536 history=6144 alloc=16488168 count=86385 cpu_ns=43944000 wall_ns=27039217 phase_history_wall_ns=7384729 gc_runs=5
+    ma1695_test.go:67: MA1695 row lane=history-heavy gc_on=true pair=5 arm=1 roots=1536 history=6144 alloc=16488184 count=86385 cpu_ns=42158000 wall_ns=26021492 phase_history_wall_ns=4415776 gc_runs=6
+    ma1695_test.go:67: MA1695 row lane=history-heavy gc_on=true pair=5 arm=0 roots=1536 history=6144 alloc=17512312 count=86403 cpu_ns=44596000 wall_ns=27761776 phase_history_wall_ns=7430587 gc_runs=5
+    ma1695_test.go:67: MA1695 row lane=history-heavy gc_on=true pair=6 arm=0 roots=1536 history=6144 alloc=17512760 count=86407 cpu_ns=44749000 wall_ns=28004502 phase_history_wall_ns=9027754 gc_runs=4
+    ma1695_test.go:67: MA1695 row lane=history-heavy gc_on=true pair=6 arm=1 roots=1536 history=6144 alloc=16488664 count=86386 cpu_ns=40282000 wall_ns=24910507 phase_history_wall_ns=4730859 gc_runs=5
+    ma1695_test.go:67: MA1695 row lane=history-heavy gc_on=true pair=7 arm=1 roots=1536 history=6144 alloc=16488168 count=86385 cpu_ns=34721000 wall_ns=22679274 phase_history_wall_ns=4202383 gc_runs=5
+    ma1695_test.go:67: MA1695 row lane=history-heavy gc_on=true pair=7 arm=0 roots=1536 history=6144 alloc=17511832 count=86402 cpu_ns=30861000 wall_ns=20379050 phase_history_wall_ns=4737330 gc_runs=5
+    ma1695_test.go:67: MA1695 row lane=history-heavy gc_on=true pair=8 arm=0 roots=1536 history=6144 alloc=17457656 count=86402 cpu_ns=30004000 wall_ns=19844003 phase_history_wall_ns=4792022 gc_runs=4
+    ma1695_test.go:67: MA1695 row lane=history-heavy gc_on=true pair=8 arm=1 roots=1536 history=6144 alloc=16488184 count=86385 cpu_ns=31642000 wall_ns=20296001 phase_history_wall_ns=3391791 gc_runs=5
+    ma1695_test.go:67: MA1695 row lane=history-heavy gc_on=true pair=9 arm=1 roots=1536 history=6144 alloc=16433576 count=86381 cpu_ns=32825000 wall_ns=21272450 phase_history_wall_ns=4195582 gc_runs=5
+    ma1695_test.go:67: MA1695 row lane=history-heavy gc_on=true pair=9 arm=0 roots=1536 history=6144 alloc=17457240 count=86398 cpu_ns=37112000 wall_ns=23246671 phase_history_wall_ns=7295644 gc_runs=5
+    ma1695_test.go:67: MA1695 row lane=history-heavy gc_on=false pair=0 arm=0 roots=1536 history=6144 alloc=17503320 count=86398 cpu_ns=20959000 wall_ns=15351425 phase_history_wall_ns=1679851 gc_runs=0
+    ma1695_test.go:67: MA1695 row lane=history-heavy gc_on=false pair=0 arm=1 roots=1536 history=6144 alloc=16488336 count=86387 cpu_ns=19320000 wall_ns=14206854 phase_history_wall_ns=1610076 gc_runs=0
+    ma1695_test.go:67: MA1695 row lane=history-heavy gc_on=false pair=1 arm=1 roots=1536 history=6144 alloc=16479672 count=86381 cpu_ns=18036000 wall_ns=13325761 phase_history_wall_ns=1527702 gc_runs=0
+    ma1695_test.go:67: MA1695 row lane=history-heavy gc_on=false pair=1 arm=0 roots=1536 history=6144 alloc=17511536 count=86400 cpu_ns=18706000 wall_ns=13778523 phase_history_wall_ns=1541393 gc_runs=0
+    ma1695_test.go:67: MA1695 row lane=history-heavy gc_on=false pair=2 arm=0 roots=1536 history=6144 alloc=17511536 count=86400 cpu_ns=18198000 wall_ns=13454555 phase_history_wall_ns=1560392 gc_runs=0
+    ma1695_test.go:67: MA1695 row lane=history-heavy gc_on=false pair=2 arm=1 roots=1536 history=6144 alloc=16487888 count=86383 cpu_ns=19696000 wall_ns=14623262 phase_history_wall_ns=1540542 gc_runs=0
+    ma1695_test.go:67: MA1695 row lane=history-heavy gc_on=false pair=3 arm=1 roots=1536 history=6144 alloc=16479672 count=86381 cpu_ns=18587000 wall_ns=13809960 phase_history_wall_ns=1489063 gc_runs=0
+    ma1695_test.go:67: MA1695 row lane=history-heavy gc_on=false pair=3 arm=0 roots=1536 history=6144 alloc=17511536 count=86400 cpu_ns=22431000 wall_ns=16663045 phase_history_wall_ns=1675495 gc_runs=0
+    ma1695_test.go:67: MA1695 row lane=history-heavy gc_on=false pair=4 arm=0 roots=1536 history=6144 alloc=17512464 count=86405 cpu_ns=21239000 wall_ns=16550389 phase_history_wall_ns=1622465 gc_runs=0
+    ma1695_test.go:67: MA1695 row lane=history-heavy gc_on=false pair=4 arm=1 roots=1536 history=6144 alloc=16487888 count=86383 cpu_ns=20286000 wall_ns=14556286 phase_history_wall_ns=1620622 gc_runs=0
+    ma1695_test.go:67: MA1695 row lane=history-heavy gc_on=false pair=5 arm=1 roots=1536 history=6144 alloc=16479672 count=86381 cpu_ns=18423000 wall_ns=13649789 phase_history_wall_ns=1510696 gc_runs=0
+    ma1695_test.go:67: MA1695 row lane=history-heavy gc_on=false pair=5 arm=0 roots=1536 history=6144 alloc=17511536 count=86400 cpu_ns=45640000 wall_ns=35657753 phase_history_wall_ns=1587742 gc_runs=0
+    ma1695_test.go:67: MA1695 row lane=history-heavy gc_on=false pair=6 arm=0 roots=1536 history=6144 alloc=17511536 count=86400 cpu_ns=24966000 wall_ns=17015762 phase_history_wall_ns=2481178 gc_runs=0
+    ma1695_test.go:67: MA1695 row lane=history-heavy gc_on=false pair=6 arm=1 roots=1536 history=6144 alloc=16479672 count=86381 cpu_ns=19491000 wall_ns=14265307 phase_history_wall_ns=1502625 gc_runs=0
+    ma1695_test.go:67: MA1695 row lane=history-heavy gc_on=false pair=7 arm=1 roots=1536 history=6144 alloc=16487888 count=86383 cpu_ns=18807000 wall_ns=14005214 phase_history_wall_ns=1576325 gc_runs=0
+    ma1695_test.go:67: MA1695 row lane=history-heavy gc_on=false pair=7 arm=0 roots=1536 history=6144 alloc=17503320 count=86398 cpu_ns=20258000 wall_ns=15203300 phase_history_wall_ns=1941686 gc_runs=0
+    ma1695_test.go:67: MA1695 row lane=history-heavy gc_on=false pair=8 arm=0 roots=1536 history=6144 alloc=17512016 count=86401 cpu_ns=19280000 wall_ns=14309543 phase_history_wall_ns=1890229 gc_runs=0
+    ma1695_test.go:67: MA1695 row lane=history-heavy gc_on=false pair=8 arm=1 roots=1536 history=6144 alloc=16488368 count=86384 cpu_ns=18117000 wall_ns=13392812 phase_history_wall_ns=1646020 gc_runs=0
+    ma1695_test.go:67: MA1695 row lane=history-heavy gc_on=false pair=9 arm=1 roots=1536 history=6144 alloc=16488368 count=86384 cpu_ns=18605000 wall_ns=13914878 phase_history_wall_ns=1623566 gc_runs=0
+    ma1695_test.go:67: MA1695 row lane=history-heavy gc_on=false pair=9 arm=0 roots=1536 history=6144 alloc=17457872 count=86401 cpu_ns=18988000 wall_ns=14174260 phase_history_wall_ns=1675164 gc_runs=0
+--- PASS: TestMA1695HistoryEnumerationTiming (0.98s)
+    --- PASS: TestMA1695HistoryEnumerationTiming/history-heavy (0.98s)
+PASS
