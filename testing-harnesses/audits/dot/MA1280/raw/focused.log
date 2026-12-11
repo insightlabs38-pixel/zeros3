@@ -1,0 +1,55 @@
+=== RUN   TestMA1280StubInventory
+=== RUN   TestMA1280StubInventory/48
+    ma1280_test.go:90: physical compact fixture: {DryRun:false Tier:cold Layout:digest LocalityRanked:0 Recon:<nil> LooseChunks:48 UnreachableLoose:0 Skipped:0 DeferredChunks:0 ChunksPacked:48 PacksWritten:1 PackBytes:224528 RawRecords:48 CompressedRecords:0 LogicalBytes:221184 StoredBytes:221184 LooseRemoved:48 LooseBytesRemoved:221184 Issues:[]}
+    ma1280_test.go:158: rows=48 packs=1 pair=0 mode=0 repeats=10 wall=1632669 alloc=297960 mallocs=1808
+    ma1280_test.go:158: rows=48 packs=1 pair=0 mode=1 repeats=10 wall=1566621 alloc=232520 mallocs=1757
+    ma1280_test.go:158: rows=48 packs=1 pair=1 mode=1 repeats=10 wall=1559750 alloc=248456 mallocs=1756
+    ma1280_test.go:158: rows=48 packs=1 pair=1 mode=0 repeats=10 wall=1390014 alloc=264728 mallocs=1801
+    ma1280_test.go:158: rows=48 packs=1 pair=2 mode=0 repeats=10 wall=1341649 alloc=264712 mallocs=1801
+    ma1280_test.go:158: rows=48 packs=1 pair=2 mode=1 repeats=10 wall=1279387 alloc=242384 mallocs=1758
+    ma1280_test.go:158: rows=48 packs=1 pair=3 mode=1 repeats=10 wall=1363374 alloc=232024 mallocs=1752
+    ma1280_test.go:158: rows=48 packs=1 pair=3 mode=0 repeats=10 wall=1654581 alloc=285768 mallocs=1816
+    ma1280_test.go:158: rows=48 packs=1 pair=4 mode=0 repeats=10 wall=1415762 alloc=264712 mallocs=1801
+    ma1280_test.go:158: rows=48 packs=1 pair=4 mode=1 repeats=10 wall=1364376 alloc=252856 mallocs=1765
+    ma1280_test.go:158: rows=48 packs=1 pair=5 mode=1 repeats=10 wall=1430725 alloc=231912 mallocs=1751
+    ma1280_test.go:158: rows=48 packs=1 pair=5 mode=0 repeats=10 wall=1711467 alloc=264872 mallocs=1803
+    ma1280_test.go:158: rows=48 packs=1 pair=6 mode=0 repeats=10 wall=1293289 alloc=264712 mallocs=1801
+    ma1280_test.go:158: rows=48 packs=1 pair=6 mode=1 repeats=10 wall=1367478 alloc=231912 mallocs=1751
+=== RUN   TestMA1280StubInventory/704
+    ma1280_test.go:90: physical compact fixture: {DryRun:false Tier:cold Layout:digest LocalityRanked:0 Recon:<nil> LooseChunks:704 UnreachableLoose:0 Skipped:0 DeferredChunks:0 ChunksPacked:704 PacksWritten:1 PackBytes:3291984 RawRecords:704 CompressedRecords:0 LogicalBytes:3244032 StoredBytes:3244032 LooseRemoved:704 LooseBytesRemoved:3244032 Issues:[]}
+    ma1280_test.go:158: rows=704 packs=1 pair=0 mode=0 repeats=10 wall=2250290 alloc=1141104 mallocs=1893
+    ma1280_test.go:158: rows=704 packs=1 pair=0 mode=1 repeats=10 wall=1668152 alloc=602632 mallocs=1801
+    ma1280_test.go:158: rows=704 packs=1 pair=1 mode=1 repeats=10 wall=2553816 alloc=602696 mallocs=1802
+    ma1280_test.go:158: rows=704 packs=1 pair=1 mode=0 repeats=10 wall=2042317 alloc=1071840 mallocs=1888
+    ma1280_test.go:158: rows=704 packs=1 pair=2 mode=0 repeats=10 wall=2164791 alloc=1110776 mallocs=1890
+    ma1280_test.go:158: rows=704 packs=1 pair=2 mode=1 repeats=10 wall=1243142 alloc=610944 mallocs=1805
+    ma1280_test.go:158: rows=704 packs=1 pair=3 mode=1 repeats=10 wall=1301961 alloc=613104 mallocs=1808
+    ma1280_test.go:158: rows=704 packs=1 pair=3 mode=0 repeats=10 wall=3087891 alloc=1090576 mallocs=1898
+    ma1280_test.go:158: rows=704 packs=1 pair=4 mode=0 repeats=10 wall=2559455 alloc=1067488 mallocs=1882
+    ma1280_test.go:158: rows=704 packs=1 pair=4 mode=1 repeats=10 wall=1533600 alloc=602632 mallocs=1801
+    ma1280_test.go:158: rows=704 packs=1 pair=5 mode=1 repeats=10 wall=1767092 alloc=646824 mallocs=1818
+    ma1280_test.go:158: rows=704 packs=1 pair=5 mode=0 repeats=10 wall=2433505 alloc=1067504 mallocs=1882
+    ma1280_test.go:158: rows=704 packs=1 pair=6 mode=0 repeats=10 wall=2615380 alloc=1080168 mallocs=1892
+    ma1280_test.go:158: rows=704 packs=1 pair=6 mode=1 repeats=10 wall=1956737 alloc=602648 mallocs=1801
+=== RUN   TestMA1280StubInventory/2304
+    ma1280_test.go:90: physical compact fixture: {DryRun:false Tier:cold Layout:digest LocalityRanked:0 Recon:<nil> LooseChunks:2304 UnreachableLoose:0 Skipped:0 DeferredChunks:0 ChunksPacked:2304 PacksWritten:1 PackBytes:10773584 RawRecords:2304 CompressedRecords:0 LogicalBytes:10616832 StoredBytes:10616832 LooseRemoved:2304 LooseBytesRemoved:10616832 Issues:[]}
+    ma1280_test.go:158: rows=2304 packs=1 pair=0 mode=0 repeats=10 wall=3738246 alloc=2995800 mallocs=1883
+    ma1280_test.go:158: rows=2304 packs=1 pair=0 mode=1 repeats=10 wall=4147682 alloc=1423904 mallocs=1812
+    ma1280_test.go:158: rows=2304 packs=1 pair=1 mode=1 repeats=10 wall=3902939 alloc=1423904 mallocs=1812
+    ma1280_test.go:158: rows=2304 packs=1 pair=1 mode=0 repeats=10 wall=4282737 alloc=2970840 mallocs=1907
+    ma1280_test.go:158: rows=2304 packs=1 pair=2 mode=0 repeats=10 wall=4279015 alloc=3027232 mallocs=1911
+    ma1280_test.go:158: rows=2304 packs=1 pair=2 mode=1 repeats=10 wall=3648540 alloc=1456768 mallocs=1815
+    ma1280_test.go:158: rows=2304 packs=1 pair=3 mode=1 repeats=10 wall=2913509 alloc=1424352 mallocs=1817
+    ma1280_test.go:158: rows=2304 packs=1 pair=3 mode=0 repeats=10 wall=4668015 alloc=2950120 mallocs=1897
+    ma1280_test.go:158: rows=2304 packs=1 pair=4 mode=0 repeats=10 wall=4793976 alloc=2949896 mallocs=1893
+    ma1280_test.go:158: rows=2304 packs=1 pair=4 mode=1 repeats=10 wall=3233521 alloc=1444976 mallocs=1828
+    ma1280_test.go:158: rows=2304 packs=1 pair=5 mode=1 repeats=10 wall=3645221 alloc=1423984 mallocs=1813
+    ma1280_test.go:158: rows=2304 packs=1 pair=5 mode=0 repeats=10 wall=4523163 alloc=2949896 mallocs=1893
+    ma1280_test.go:158: rows=2304 packs=1 pair=6 mode=0 repeats=10 wall=4454950 alloc=2982680 mallocs=1894
+    ma1280_test.go:158: rows=2304 packs=1 pair=6 mode=1 repeats=10 wall=3309981 alloc=1423904 mallocs=1812
+--- PASS: TestMA1280StubInventory (1.44s)
+    --- PASS: TestMA1280StubInventory/48 (0.07s)
+    --- PASS: TestMA1280StubInventory/704 (0.23s)
+    --- PASS: TestMA1280StubInventory/2304 (1.14s)
+PASS
+ok  	zeros3	1.444s
