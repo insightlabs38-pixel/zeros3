@@ -1,0 +1,76 @@
+=== RUN   TestMA1346PrimaryCompressionPrice
+=== RUN   TestMA1346PrimaryCompressionPrice/text-duplicate-00
+    ma1346_primary_price_linux_test.go:84: MA1346 lane=text-duplicate trial=0 primary=80 physical=100 sampled=65536 estimate=121555 exact=83280 threshold=104120 prediction=true all_primary=false
+=== RUN   TestMA1346PrimaryCompressionPrice/text-duplicate-01
+    ma1346_primary_price_linux_test.go:84: MA1346 lane=text-duplicate trial=1 primary=80 physical=100 sampled=65536 estimate=121260 exact=83280 threshold=104120 prediction=true all_primary=false
+=== RUN   TestMA1346PrimaryCompressionPrice/text-duplicate-02
+    ma1346_primary_price_linux_test.go:84: MA1346 lane=text-duplicate trial=2 primary=80 physical=100 sampled=65536 estimate=121670 exact=83280 threshold=104120 prediction=true all_primary=false
+=== RUN   TestMA1346PrimaryCompressionPrice/text-duplicate-03
+    ma1346_primary_price_linux_test.go:84: MA1346 lane=text-duplicate trial=3 primary=80 physical=100 sampled=65536 estimate=121260 exact=83280 threshold=104120 prediction=true all_primary=false
+=== RUN   TestMA1346PrimaryCompressionPrice/text-duplicate-04
+    ma1346_primary_price_linux_test.go:84: MA1346 lane=text-duplicate trial=4 primary=80 physical=100 sampled=61440 estimate=121555 exact=83280 threshold=104120 prediction=true all_primary=false
+=== RUN   TestMA1346PrimaryCompressionPrice/text-duplicate-05
+    ma1346_primary_price_linux_test.go:84: MA1346 lane=text-duplicate trial=5 primary=80 physical=100 sampled=65536 estimate=121565 exact=83280 threshold=104120 prediction=true all_primary=false
+=== RUN   TestMA1346PrimaryCompressionPrice/text-duplicate-06
+    ma1346_primary_price_linux_test.go:84: MA1346 lane=text-duplicate trial=6 primary=80 physical=100 sampled=65536 estimate=121275 exact=83280 threshold=104120 prediction=true all_primary=false
+=== RUN   TestMA1346PrimaryCompressionPrice/text-duplicate-07
+    ma1346_primary_price_linux_test.go:84: MA1346 lane=text-duplicate trial=7 primary=80 physical=100 sampled=65536 estimate=121620 exact=83280 threshold=104120 prediction=true all_primary=false
+=== RUN   TestMA1346PrimaryCompressionPrice/random-control-00
+    ma1346_primary_price_linux_test.go:84: MA1346 lane=random-control trial=0 primary=80 physical=100 sampled=65536 estimate=83280 exact=83280 threshold=104120 prediction=false all_primary=false
+=== RUN   TestMA1346PrimaryCompressionPrice/random-control-01
+    ma1346_primary_price_linux_test.go:84: MA1346 lane=random-control trial=1 primary=80 physical=100 sampled=65536 estimate=83280 exact=83280 threshold=104120 prediction=false all_primary=false
+=== RUN   TestMA1346PrimaryCompressionPrice/random-control-02
+    ma1346_primary_price_linux_test.go:84: MA1346 lane=random-control trial=2 primary=80 physical=100 sampled=65536 estimate=83280 exact=83280 threshold=104120 prediction=false all_primary=false
+=== RUN   TestMA1346PrimaryCompressionPrice/random-control-03
+    ma1346_primary_price_linux_test.go:84: MA1346 lane=random-control trial=3 primary=80 physical=100 sampled=65536 estimate=83280 exact=83280 threshold=104120 prediction=false all_primary=false
+=== RUN   TestMA1346PrimaryCompressionPrice/random-control-04
+    ma1346_primary_price_linux_test.go:84: MA1346 lane=random-control trial=4 primary=80 physical=100 sampled=65536 estimate=83280 exact=83280 threshold=104120 prediction=false all_primary=false
+=== RUN   TestMA1346PrimaryCompressionPrice/random-control-05
+    ma1346_primary_price_linux_test.go:84: MA1346 lane=random-control trial=5 primary=80 physical=100 sampled=65536 estimate=83280 exact=83280 threshold=104120 prediction=false all_primary=false
+=== RUN   TestMA1346PrimaryCompressionPrice/random-control-06
+    ma1346_primary_price_linux_test.go:84: MA1346 lane=random-control trial=6 primary=80 physical=100 sampled=65536 estimate=83280 exact=83280 threshold=104120 prediction=false all_primary=false
+=== RUN   TestMA1346PrimaryCompressionPrice/random-control-07
+    ma1346_primary_price_linux_test.go:84: MA1346 lane=random-control trial=7 primary=80 physical=100 sampled=65536 estimate=83280 exact=83280 threshold=104120 prediction=false all_primary=false
+=== RUN   TestMA1346PrimaryCompressionPrice/text-primary-00
+    ma1346_primary_price_linux_test.go:84: MA1346 lane=text-primary trial=0 primary=80 physical=100 sampled=65536 estimate=236065 exact=287341 threshold=104120 prediction=true all_primary=true
+=== RUN   TestMA1346PrimaryCompressionPrice/text-primary-01
+    ma1346_primary_price_linux_test.go:84: MA1346 lane=text-primary trial=1 primary=80 physical=100 sampled=65536 estimate=236165 exact=287136 threshold=104120 prediction=true all_primary=true
+=== RUN   TestMA1346PrimaryCompressionPrice/text-primary-02
+    ma1346_primary_price_linux_test.go:84: MA1346 lane=text-primary trial=2 primary=80 physical=100 sampled=61440 estimate=248620 exact=287047 threshold=104120 prediction=true all_primary=true
+=== RUN   TestMA1346PrimaryCompressionPrice/text-primary-03
+    ma1346_primary_price_linux_test.go:84: MA1346 lane=text-primary trial=3 primary=80 physical=100 sampled=65536 estimate=249155 exact=286885 threshold=104120 prediction=true all_primary=true
+=== RUN   TestMA1346PrimaryCompressionPrice/text-primary-04
+    ma1346_primary_price_linux_test.go:84: MA1346 lane=text-primary trial=4 primary=80 physical=100 sampled=65536 estimate=249180 exact=287168 threshold=104120 prediction=true all_primary=true
+=== RUN   TestMA1346PrimaryCompressionPrice/text-primary-05
+    ma1346_primary_price_linux_test.go:84: MA1346 lane=text-primary trial=5 primary=80 physical=100 sampled=65536 estimate=236305 exact=287133 threshold=104120 prediction=true all_primary=true
+=== RUN   TestMA1346PrimaryCompressionPrice/text-primary-06
+    ma1346_primary_price_linux_test.go:84: MA1346 lane=text-primary trial=6 primary=80 physical=100 sampled=65536 estimate=248900 exact=287076 threshold=104120 prediction=true all_primary=true
+=== RUN   TestMA1346PrimaryCompressionPrice/text-primary-07
+    ma1346_primary_price_linux_test.go:84: MA1346 lane=text-primary trial=7 primary=80 physical=100 sampled=61440 estimate=248535 exact=286941 threshold=104120 prediction=true all_primary=true
+--- PASS: TestMA1346PrimaryCompressionPrice (0.30s)
+    --- PASS: TestMA1346PrimaryCompressionPrice/text-duplicate-00 (0.01s)
+    --- PASS: TestMA1346PrimaryCompressionPrice/text-duplicate-01 (0.01s)
+    --- PASS: TestMA1346PrimaryCompressionPrice/text-duplicate-02 (0.01s)
+    --- PASS: TestMA1346PrimaryCompressionPrice/text-duplicate-03 (0.01s)
+    --- PASS: TestMA1346PrimaryCompressionPrice/text-duplicate-04 (0.01s)
+    --- PASS: TestMA1346PrimaryCompressionPrice/text-duplicate-05 (0.01s)
+    --- PASS: TestMA1346PrimaryCompressionPrice/text-duplicate-06 (0.01s)
+    --- PASS: TestMA1346PrimaryCompressionPrice/text-duplicate-07 (0.01s)
+    --- PASS: TestMA1346PrimaryCompressionPrice/random-control-00 (0.01s)
+    --- PASS: TestMA1346PrimaryCompressionPrice/random-control-01 (0.01s)
+    --- PASS: TestMA1346PrimaryCompressionPrice/random-control-02 (0.01s)
+    --- PASS: TestMA1346PrimaryCompressionPrice/random-control-03 (0.01s)
+    --- PASS: TestMA1346PrimaryCompressionPrice/random-control-04 (0.01s)
+    --- PASS: TestMA1346PrimaryCompressionPrice/random-control-05 (0.01s)
+    --- PASS: TestMA1346PrimaryCompressionPrice/random-control-06 (0.01s)
+    --- PASS: TestMA1346PrimaryCompressionPrice/random-control-07 (0.01s)
+    --- PASS: TestMA1346PrimaryCompressionPrice/text-primary-00 (0.01s)
+    --- PASS: TestMA1346PrimaryCompressionPrice/text-primary-01 (0.01s)
+    --- PASS: TestMA1346PrimaryCompressionPrice/text-primary-02 (0.02s)
+    --- PASS: TestMA1346PrimaryCompressionPrice/text-primary-03 (0.01s)
+    --- PASS: TestMA1346PrimaryCompressionPrice/text-primary-04 (0.01s)
+    --- PASS: TestMA1346PrimaryCompressionPrice/text-primary-05 (0.01s)
+    --- PASS: TestMA1346PrimaryCompressionPrice/text-primary-06 (0.01s)
+    --- PASS: TestMA1346PrimaryCompressionPrice/text-primary-07 (0.01s)
+PASS
+ok  	zeros3	0.312s
