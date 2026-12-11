@@ -1,0 +1,68 @@
+=== RUN   TestMA1189PeerAdmission
+=== RUN   TestMA1189PeerAdmission/1048576/none/false
+    ma1189_test.go:134: cap=1048576 scan=none phase=peer-warm signed=24 gets=17 get_bytes=524288 disk_hits=0 disk_writes=32 evictions=0 actual=544768 variant=false ahead_put=11 demand_put=21 seed_put=0 offered_skipped=0
+    ma1189_test.go:142: cap=1048576 scan=none phase=peer-return signed=24 gets=0 get_bytes=0 disk_hits=32 disk_writes=0 evictions=0 actual=544768 variant=false ahead_put=0 demand_put=0 seed_put=0 offered_skipped=0
+=== RUN   TestMA1189PeerAdmission/1048576/none/true
+    ma1189_test.go:134: cap=1048576 scan=none phase=peer-warm signed=24 gets=17 get_bytes=524288 disk_hits=0 disk_writes=32 evictions=0 actual=544768 variant=true ahead_put=11 demand_put=21 seed_put=0 offered_skipped=0
+    ma1189_test.go:142: cap=1048576 scan=none phase=peer-return signed=24 gets=0 get_bytes=0 disk_hits=32 disk_writes=0 evictions=0 actual=544768 variant=true ahead_put=0 demand_put=0 seed_put=0 offered_skipped=0
+=== RUN   TestMA1189PeerAdmission/1048576/quarter/false
+    ma1189_test.go:134: cap=1048576 scan=quarter phase=peer-warm signed=24 gets=17 get_bytes=524288 disk_hits=0 disk_writes=32 evictions=0 actual=544768 variant=false ahead_put=11 demand_put=21 seed_put=0 offered_skipped=0
+    ma1189_test.go:139: cap=1048576 scan=quarter phase=active-scan signed=1 gets=2 get_bytes=1114112 disk_hits=0 disk_writes=63 evictions=1 actual=1040384 variant=false ahead_put=65 demand_put=3 seed_put=0 offered_skipped=0
+    ma1189_test.go:142: cap=1048576 scan=quarter phase=peer-return signed=24 gets=17 get_bytes=524288 disk_hits=0 disk_writes=32 evictions=1 actual=544768 variant=false ahead_put=11 demand_put=21 seed_put=0 offered_skipped=0
+    ma1189_test.go:147: cap=1048576 scan=quarter phase=repeat-scan signed=1 gets=2 get_bytes=1114112 disk_hits=0 disk_writes=63 evictions=1 actual=1040384 variant=false ahead_put=65 demand_put=3 seed_put=0 offered_skipped=0
+=== RUN   TestMA1189PeerAdmission/1048576/quarter/true
+    ma1189_test.go:134: cap=1048576 scan=quarter phase=peer-warm signed=24 gets=17 get_bytes=524288 disk_hits=0 disk_writes=32 evictions=0 actual=544768 variant=true ahead_put=11 demand_put=21 seed_put=0 offered_skipped=0
+    ma1189_test.go:139: cap=1048576 scan=quarter phase=active-scan signed=1 gets=2 get_bytes=1114112 disk_hits=0 disk_writes=3 evictions=0 actual=598016 variant=true ahead_put=0 demand_put=3 seed_put=0 offered_skipped=1064960
+    ma1189_test.go:142: cap=1048576 scan=quarter phase=peer-return signed=24 gets=0 get_bytes=0 disk_hits=32 disk_writes=0 evictions=0 actual=598016 variant=true ahead_put=0 demand_put=0 seed_put=0 offered_skipped=0
+    ma1189_test.go:147: cap=1048576 scan=quarter phase=repeat-scan signed=1 gets=1 get_bytes=1064960 disk_hits=3 disk_writes=0 evictions=0 actual=598016 variant=true ahead_put=0 demand_put=0 seed_put=0 offered_skipped=1064960
+=== RUN   TestMA1189PeerAdmission/1048576/whole/false
+    ma1189_test.go:134: cap=1048576 scan=whole phase=peer-warm signed=24 gets=17 get_bytes=524288 disk_hits=0 disk_writes=32 evictions=0 actual=544768 variant=false ahead_put=11 demand_put=21 seed_put=0 offered_skipped=0
+    ma1189_test.go:137: cap=1048576 scan=whole phase=active-scan signed=1 gets=2 get_bytes=4254628 disk_hits=0 disk_writes=63 evictions=1 actual=1036288 variant=false ahead_put=260 demand_put=0 seed_put=0 offered_skipped=0
+    ma1189_test.go:142: cap=1048576 scan=whole phase=peer-return signed=24 gets=17 get_bytes=524288 disk_hits=0 disk_writes=32 evictions=1 actual=544768 variant=false ahead_put=11 demand_put=21 seed_put=0 offered_skipped=0
+    ma1189_test.go:145: cap=1048576 scan=whole phase=repeat-scan signed=1 gets=2 get_bytes=4254628 disk_hits=0 disk_writes=63 evictions=1 actual=1036288 variant=false ahead_put=260 demand_put=0 seed_put=0 offered_skipped=0
+=== RUN   TestMA1189PeerAdmission/1048576/whole/true
+    ma1189_test.go:134: cap=1048576 scan=whole phase=peer-warm signed=24 gets=17 get_bytes=524288 disk_hits=0 disk_writes=32 evictions=0 actual=544768 variant=true ahead_put=11 demand_put=21 seed_put=0 offered_skipped=0
+    ma1189_test.go:137: cap=1048576 scan=whole phase=active-scan signed=1 gets=2 get_bytes=4254628 disk_hits=0 disk_writes=2 evictions=0 actual=577536 variant=true ahead_put=2 demand_put=0 seed_put=0 offered_skipped=4227072
+    ma1189_test.go:142: cap=1048576 scan=whole phase=peer-return signed=24 gets=0 get_bytes=0 disk_hits=32 disk_writes=0 evictions=0 actual=577536 variant=true ahead_put=0 demand_put=0 seed_put=0 offered_skipped=0
+    ma1189_test.go:145: cap=1048576 scan=whole phase=repeat-scan signed=1 gets=1 get_bytes=4227072 disk_hits=2 disk_writes=0 evictions=0 actual=577536 variant=true ahead_put=0 demand_put=0 seed_put=0 offered_skipped=4227072
+=== RUN   TestMA1189PeerAdmission/4194304/none/false
+    ma1189_test.go:134: cap=4194304 scan=none phase=peer-warm signed=24 gets=17 get_bytes=524288 disk_hits=0 disk_writes=32 evictions=0 actual=544768 variant=false ahead_put=11 demand_put=21 seed_put=0 offered_skipped=0
+    ma1189_test.go:142: cap=4194304 scan=none phase=peer-return signed=24 gets=0 get_bytes=0 disk_hits=32 disk_writes=0 evictions=0 actual=544768 variant=false ahead_put=0 demand_put=0 seed_put=0 offered_skipped=0
+=== RUN   TestMA1189PeerAdmission/4194304/none/true
+    ma1189_test.go:134: cap=4194304 scan=none phase=peer-warm signed=24 gets=17 get_bytes=524288 disk_hits=0 disk_writes=32 evictions=0 actual=544768 variant=true ahead_put=11 demand_put=21 seed_put=0 offered_skipped=0
+    ma1189_test.go:142: cap=4194304 scan=none phase=peer-return signed=24 gets=0 get_bytes=0 disk_hits=32 disk_writes=0 evictions=0 actual=544768 variant=true ahead_put=0 demand_put=0 seed_put=0 offered_skipped=0
+=== RUN   TestMA1189PeerAdmission/4194304/quarter/false
+    ma1189_test.go:134: cap=4194304 scan=quarter phase=peer-warm signed=24 gets=17 get_bytes=524288 disk_hits=0 disk_writes=32 evictions=0 actual=544768 variant=false ahead_put=11 demand_put=21 seed_put=0 offered_skipped=0
+    ma1189_test.go:139: cap=4194304 scan=quarter phase=active-scan signed=1 gets=2 get_bytes=1114112 disk_hits=0 disk_writes=68 evictions=0 actual=1662976 variant=false ahead_put=65 demand_put=3 seed_put=0 offered_skipped=0
+    ma1189_test.go:142: cap=4194304 scan=quarter phase=peer-return signed=24 gets=0 get_bytes=0 disk_hits=32 disk_writes=0 evictions=0 actual=1662976 variant=false ahead_put=0 demand_put=0 seed_put=0 offered_skipped=0
+    ma1189_test.go:147: cap=4194304 scan=quarter phase=repeat-scan signed=1 gets=0 get_bytes=0 disk_hits=68 disk_writes=0 evictions=0 actual=1662976 variant=false ahead_put=0 demand_put=0 seed_put=0 offered_skipped=0
+=== RUN   TestMA1189PeerAdmission/4194304/quarter/true
+    ma1189_test.go:134: cap=4194304 scan=quarter phase=peer-warm signed=24 gets=17 get_bytes=524288 disk_hits=0 disk_writes=32 evictions=0 actual=544768 variant=true ahead_put=11 demand_put=21 seed_put=0 offered_skipped=0
+    ma1189_test.go:139: cap=4194304 scan=quarter phase=active-scan signed=1 gets=2 get_bytes=1114112 disk_hits=0 disk_writes=68 evictions=0 actual=1662976 variant=true ahead_put=65 demand_put=3 seed_put=0 offered_skipped=0
+    ma1189_test.go:142: cap=4194304 scan=quarter phase=peer-return signed=24 gets=0 get_bytes=0 disk_hits=32 disk_writes=0 evictions=0 actual=1662976 variant=true ahead_put=0 demand_put=0 seed_put=0 offered_skipped=0
+    ma1189_test.go:147: cap=4194304 scan=quarter phase=repeat-scan signed=1 gets=0 get_bytes=0 disk_hits=68 disk_writes=0 evictions=0 actual=1662976 variant=true ahead_put=0 demand_put=0 seed_put=0 offered_skipped=0
+=== RUN   TestMA1189PeerAdmission/4194304/whole/false
+    ma1189_test.go:134: cap=4194304 scan=whole phase=peer-warm signed=24 gets=17 get_bytes=524288 disk_hits=0 disk_writes=32 evictions=0 actual=544768 variant=false ahead_put=11 demand_put=21 seed_put=0 offered_skipped=0
+    ma1189_test.go:137: cap=4194304 scan=whole phase=active-scan signed=1 gets=2 get_bytes=4254628 disk_hits=0 disk_writes=255 evictions=1 actual=4182016 variant=false ahead_put=260 demand_put=0 seed_put=0 offered_skipped=0
+    ma1189_test.go:142: cap=4194304 scan=whole phase=peer-return signed=24 gets=17 get_bytes=524288 disk_hits=0 disk_writes=32 evictions=1 actual=544768 variant=false ahead_put=11 demand_put=21 seed_put=0 offered_skipped=0
+    ma1189_test.go:145: cap=4194304 scan=whole phase=repeat-scan signed=1 gets=2 get_bytes=4254628 disk_hits=0 disk_writes=255 evictions=1 actual=4182016 variant=false ahead_put=260 demand_put=0 seed_put=0 offered_skipped=0
+=== RUN   TestMA1189PeerAdmission/4194304/whole/true
+    ma1189_test.go:134: cap=4194304 scan=whole phase=peer-warm signed=24 gets=17 get_bytes=524288 disk_hits=0 disk_writes=32 evictions=0 actual=544768 variant=true ahead_put=11 demand_put=21 seed_put=0 offered_skipped=0
+    ma1189_test.go:137: cap=4194304 scan=whole phase=active-scan signed=1 gets=2 get_bytes=4254628 disk_hits=0 disk_writes=2 evictions=0 actual=577536 variant=true ahead_put=2 demand_put=0 seed_put=0 offered_skipped=4227072
+    ma1189_test.go:142: cap=4194304 scan=whole phase=peer-return signed=24 gets=0 get_bytes=0 disk_hits=32 disk_writes=0 evictions=0 actual=577536 variant=true ahead_put=0 demand_put=0 seed_put=0 offered_skipped=0
+    ma1189_test.go:145: cap=4194304 scan=whole phase=repeat-scan signed=1 gets=1 get_bytes=4227072 disk_hits=2 disk_writes=0 evictions=0 actual=577536 variant=true ahead_put=0 demand_put=0 seed_put=0 offered_skipped=4227072
+--- PASS: TestMA1189PeerAdmission (4.72s)
+    --- PASS: TestMA1189PeerAdmission/1048576/none/false (0.31s)
+    --- PASS: TestMA1189PeerAdmission/1048576/none/true (0.33s)
+    --- PASS: TestMA1189PeerAdmission/1048576/quarter/false (1.01s)
+    --- PASS: TestMA1189PeerAdmission/1048576/quarter/true (0.26s)
+    --- PASS: TestMA1189PeerAdmission/1048576/whole/false (0.28s)
+    --- PASS: TestMA1189PeerAdmission/1048576/whole/true (0.28s)
+    --- PASS: TestMA1189PeerAdmission/4194304/none/false (0.23s)
+    --- PASS: TestMA1189PeerAdmission/4194304/none/true (0.27s)
+    --- PASS: TestMA1189PeerAdmission/4194304/quarter/false (0.83s)
+    --- PASS: TestMA1189PeerAdmission/4194304/quarter/true (0.26s)
+    --- PASS: TestMA1189PeerAdmission/4194304/whole/false (0.26s)
+    --- PASS: TestMA1189PeerAdmission/4194304/whole/true (0.40s)
+PASS
+ok  	zeros3	4.733s
