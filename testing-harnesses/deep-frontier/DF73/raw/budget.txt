@@ -1,0 +1,25 @@
+put-tiny  j1-compact2 ops=2000 frames=2001 syncs=2001 journal=236084 B (118.0 B/op, wrapper 0 B, sealed 151977 B) store=603244 alloc=630784 0.22ms/op  t1:1x84B t9:2000x118B
+put-tiny  j1-compact ops=2000 frames=2001 syncs=2001 journal=256084 B (128.0 B/op, wrapper 0 B, sealed 153293 B) store=623239 alloc=651264 0.16ms/op  t1:1x84B t9:2000x128B
+put-tiny  j1-json    ops=2000 frames=2001 syncs=2001 journal=676084 B (338.0 B/op, wrapper 0 B, sealed 193065 B) store=1043188 alloc=1073152 0.19ms/op  t1:1x84B t9:2000x338B
+put-tiny  j2-json    ops=2000 frames=2001 syncs=2001 journal=932260 B (466.1 B/op, wrapper 256176 B, sealed 0 B) store=1294750 alloc=1318912 0.22ms/op  t1:1x84B t9:2000x338B
+put-tiny  j2-binary  ops=2000 frames=2001 syncs=2001 journal=512260 B (256.1 B/op, wrapper 256176 B, sealed 0 B) store=874768 alloc=901120 0.20ms/op  t1:1x84B t9:2000x128B
+overwrite j1-compact2 ops=2000 frames=2001 syncs=2001 journal=378475 B (189.2 B/op, wrapper 0 B, sealed 272967 B) store=1129635 alloc=1159168 0.20ms/op  t1:1x84B t9:2000x189B
+overwrite j1-compact ops=2000 frames=2001 syncs=2001 journal=463084 B (231.5 B/op, wrapper 0 B, sealed 276232 B) store=1214239 alloc=1245184 0.19ms/op  t1:1x84B t9:2000x232B
+overwrite j1-json    ops=2000 frames=2001 syncs=2001 journal=1260933 B (630.5 B/op, wrapper 0 B, sealed 343934 B) store=2012037 alloc=2039808 0.21ms/op  t1:1x83B t9:2000x630B
+overwrite j2-json    ops=2000 frames=2001 syncs=2001 journal=1517097 B (758.5 B/op, wrapper 256176 B, sealed 0 B) store=2263587 alloc=2289664 0.23ms/op  t1:1x84B t9:2000x630B
+overwrite j2-binary  ops=2000 frames=2001 syncs=2001 journal=718008 B (359.0 B/op, wrapper 256176 B, sealed 0 B) store=1464516 alloc=1490944 0.20ms/op  t1:1x84B t9:2000x231B
+delete    j1-compact2 ops=2000 frames=2001 syncs=2001 journal=263084 B (131.5 B/op, wrapper 0 B, sealed 170531 B) store=641244 alloc=671744 0.12ms/op  t1:1x84B t9:1000x119B t11:1000x144B
+delete    j1-compact ops=2000 frames=2001 syncs=2001 journal=546971 B (273.5 B/op, wrapper 0 B, sealed 193363 B) store=925126 alloc=954368 0.14ms/op  t1:1x82B t9:1000x129B t11:1000x418B
+delete    j1-json    ops=2000 frames=2001 syncs=2001 journal=756976 B (378.5 B/op, wrapper 0 B, sealed 211994 B) store=1135080 alloc=1163264 0.14ms/op  t1:1x84B t9:1000x339B t11:1000x418B
+delete    j2-json    ops=2000 frames=2001 syncs=2001 journal=1013164 B (506.6 B/op, wrapper 256176 B, sealed 0 B) store=1386654 alloc=1413120 0.17ms/op  t1:1x84B t9:1000x339B t11:1000x418B
+delete    j2-binary  ops=2000 frames=2001 syncs=2001 journal=803161 B (401.6 B/op, wrapper 256176 B, sealed 0 B) store=1176669 alloc=1204224 0.18ms/op  t1:1x84B t9:1000x129B t11:1000x418B
+prune     j1-compact2 ops=1501 frames=1502 syncs=1502 journal=340115 B (226.6 B/op, wrapper 0 B, sealed 214409 B) store=904775 alloc=933888 0.21ms/op  t1:1x84B t9:1500x181B t12:1x68537B
+prune     j1-compact ops=1501 frames=1502 syncs=1502 journal=366121 B (243.9 B/op, wrapper 0 B, sealed 217178 B) store=930776 alloc=958464 0.18ms/op  t1:1x84B t9:1500x198B t12:1x68537B
+prune     j1-json    ops=1501 frames=1502 syncs=1502 journal=933015 B (621.6 B/op, wrapper 0 B, sealed 263703 B) store=1497619 alloc=1523712 0.23ms/op  t1:1x84B t9:1500x576B t12:1x68537B
+prune     j2-json    ops=1501 frames=1502 syncs=1502 journal=1125317 B (749.7 B/op, wrapper 192304 B, sealed 0 B) store=1685307 alloc=1708032 0.20ms/op  t1:1x84B t9:1500x576B t12:1x68537B
+prune     j2-binary  ops=1501 frames=1502 syncs=1502 journal=558425 B (372.0 B/op, wrapper 192304 B, sealed 0 B) store=1118433 alloc=1142784 0.21ms/op  t1:1x84B t9:1500x198B t12:1x68537B
+mixed     j1-compact2 ops=2000 frames=1874 syncs=1874 journal=395999 B (198.0 B/op, wrapper 0 B, sealed 220058 B) store=2437157 alloc=2465792 0.20ms/op  t1:3x92B t9:1715x214B t11:156x184B
+mixed     j1-compact ops=2000 frames=1874 syncs=1874 journal=459322 B (229.7 B/op, wrapper 0 B, sealed 235434 B) store=2500475 alloc=2531328 0.19ms/op  t1:3x92B t9:1715x226B t11:156x456B
+mixed     j1-json    ops=2000 frames=1874 syncs=1874 journal=1017616 B (508.8 B/op, wrapper 0 B, sealed 284825 B) store=3058718 alloc=3088384 0.21ms/op  t1:3x92B t9:1715x552B t11:156x457B
+mixed     j2-json    ops=2000 frames=1874 syncs=1874 journal=1257528 B (628.8 B/op, wrapper 239920 B, sealed 0 B) store=3294016 alloc=3321856 0.24ms/op  t1:3x92B t9:1715x552B t11:156x457B
+mixed     j2-binary  ops=2000 frames=1874 syncs=1874 journal=699638 B (349.8 B/op, wrapper 239920 B, sealed 0 B) store=2736144 alloc=2760704 0.24ms/op  t1:3x92B t9:1715x226B t11:156x457B

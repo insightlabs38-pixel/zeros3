@@ -1,0 +1,27 @@
+# DF73 older-build compatibility receipts (final). base = research/next 7f46a23d9 (DF71/DF72 build: knows journalcompact, not journalcompact2); final = DF73 candidate.
+## 1. final creates a store (serve, killed): FORMAT.json
+{"store_format_version":1,"cdc_format_version":1,"hash_algorithm":"sha256","store_id":"01a26439-9470-71ec-99ac-711f639fb2bb","features":["packhdr2","seghdr2"],"journal_seal":"auto","journal_compact":"compact2","manifest_binary":"compact"}
+## 2. base writes 200 PUT + 20 DELETE into the fresh DF73-profile store (TestDF69Build): JSON frames, no journal fence
+PASS
+{"store_format_version":11,"cdc_format_version":1,"hash_algorithm":"sha256","store_id":"01a26439-9470-71ec-99ac-711f639fb2bb","features":["packhdr2","seghdr2","manifestbin4"],"journal_seal":"auto","journal_compact":"compact2","manifest_binary":"compact"}
+## 3. final opens it, writes 20 PUT + 10 DELETE (raises journalcompact2)
+    zeros3_df73_bench_test.go:254: features [packhdr2 seghdr2 manifestbin4 journalcompact2] journal_compact "compact2"
+PASS
+## 4. base: stats / verify / a writer open refuse by name; store bytes unchanged
+2026/12/11 08:30:26 zeros3: failed to open store: store: the store requires the "journalcompact2" feature, which this build does not support
+2026/12/11 08:30:26 zeros3: failed to open store: store: the store requires the "journalcompact2" feature, which this build does not support
+--- FAIL: TestDF69Build (0.00s)
+store files unchanged by the refused base opens
+## 5. final reopens: stats, verify, journal inspect
+objects          190 current | 220 versions (30 historical)
+result           OK
+## 6. DF40 profile (ZEROS3_JOURNAL_COMPACT=put): a final-written store with deletes stays openable by base
+    zeros3_df73_bench_test.go:254: features [packhdr2 seghdr2 manifestbin4 journalcompact] journal_compact "auto"
+result           OK
+## 7. a base-written DF40-profile store (ZJP1 + JSON DELETE) opened and written by final keeps its writer (no new fence)
+PASS
+    zeros3_df73_bench_test.go:254: features [packhdr2 seghdr2 manifestbin4 journalcompact] journal_compact "auto"
+result           OK
+## 8. j1 cursor CLI on A, and its validation after more writes
+{"store_id":"01a26439-9470-71ec-99ac-711f639fb2bb","format":"j1","epoch_sha256":"f003b69a3bfbcc86f86d7b49c3209b8f1d76abb9da71d48269f88216553307d5","offset":79670,"group":0,"sequence":251,"block":16777216,"chain_sha256":"f52bef962d3efb7281ad7dc57bee831b7c81e98ab659aa911214ba219c5f65f7"}
+{"store_id":"01a26439-9470-71ec-99ac-711f639fb2bb","format":"j1","epoch_sha256":"f003b69a3bfbcc86f86d7b49c3209b8f1d76abb9da71d48269f88216553307d5","offset":84010,"group":0,"sequence":281,"block":16777216,"chain_sha256":"d934b4914eee0f2ebdb5900a2cc48bb73754b1d5475debca42823a87d71361a7"}
