@@ -1,0 +1,33 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA1505LazyWarmPrefetch/n1/mode0-2         	  335473	       378.0 ns/op	     120 B/op	       2 allocs/op
+BenchmarkMA1505LazyWarmPrefetch/n1/mode0-2         	  299293	      2178 ns/op	     120 B/op	       2 allocs/op
+BenchmarkMA1505LazyWarmPrefetch/n1/mode0-2         	  391527	       418.0 ns/op	     120 B/op	       2 allocs/op
+BenchmarkMA1505LazyWarmPrefetch/n1/mode1-2         	 1656249	        68.15 ns/op	       8 B/op	       1 allocs/op
+BenchmarkMA1505LazyWarmPrefetch/n1/mode1-2         	 1844790	        63.37 ns/op	       8 B/op	       1 allocs/op
+BenchmarkMA1505LazyWarmPrefetch/n1/mode1-2         	 1545908	        72.06 ns/op	       8 B/op	       1 allocs/op
+BenchmarkMA1505LazyWarmPrefetch/n1/mode2-2         	 2350293	        51.78 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1505LazyWarmPrefetch/n1/mode2-2         	 2416404	        50.35 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1505LazyWarmPrefetch/n1/mode2-2         	 2417370	        49.77 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1505LazyWarmPrefetch/n8/mode0-2         	   35942	      2821 ns/op	     960 B/op	      16 allocs/op
+BenchmarkMA1505LazyWarmPrefetch/n8/mode0-2         	   47350	      2432 ns/op	     960 B/op	      16 allocs/op
+BenchmarkMA1505LazyWarmPrefetch/n8/mode0-2         	   52080	      2619 ns/op	     960 B/op	      16 allocs/op
+BenchmarkMA1505LazyWarmPrefetch/n8/mode1-2         	  228571	       532.4 ns/op	      64 B/op	       8 allocs/op
+BenchmarkMA1505LazyWarmPrefetch/n8/mode1-2         	  270834	       455.8 ns/op	      64 B/op	       8 allocs/op
+BenchmarkMA1505LazyWarmPrefetch/n8/mode1-2         	  276321	       460.7 ns/op	      64 B/op	       8 allocs/op
+BenchmarkMA1505LazyWarmPrefetch/n8/mode2-2         	  319453	       348.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1505LazyWarmPrefetch/n8/mode2-2         	  345100	       347.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1505LazyWarmPrefetch/n8/mode2-2         	  343434	       514.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1505LazyWarmPrefetch/n32/mode0-2        	    4260	     34433 ns/op	    3842 B/op	      64 allocs/op
+BenchmarkMA1505LazyWarmPrefetch/n32/mode0-2        	    7281	     13762 ns/op	    3840 B/op	      64 allocs/op
+BenchmarkMA1505LazyWarmPrefetch/n32/mode0-2        	   10000	     11272 ns/op	    3840 B/op	      64 allocs/op
+BenchmarkMA1505LazyWarmPrefetch/n32/mode1-2        	   57501	      2052 ns/op	     256 B/op	      32 allocs/op
+BenchmarkMA1505LazyWarmPrefetch/n32/mode1-2        	   63206	      1969 ns/op	     256 B/op	      32 allocs/op
+BenchmarkMA1505LazyWarmPrefetch/n32/mode1-2        	   42645	      2395 ns/op	     256 B/op	      32 allocs/op
+BenchmarkMA1505LazyWarmPrefetch/n32/mode2-2        	   73125	      1543 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1505LazyWarmPrefetch/n32/mode2-2        	   73894	      1624 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1505LazyWarmPrefetch/n32/mode2-2        	   78639	      1542 ns/op	       0 B/op	       0 allocs/op
+PASS
+ok  	zeros3	3.929s

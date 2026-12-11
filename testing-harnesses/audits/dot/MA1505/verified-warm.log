@@ -1,0 +1,8 @@
+=== RUN   TestMA1505LazyPrefetchSemantics
+    ma1505_test.go:78: MA1505 exact pending=false mode=0 retained_pages=32 ahead=0
+    ma1505_test.go:78: MA1505 exact pending=false mode=1 retained_pages=32 ahead=0
+    ma1505_test.go:78: MA1505 exact pending=false mode=2 retained_pages=32 ahead=0
+    ma1505_test.go:78: MA1505 exact pending=true mode=0 retained_pages=32 ahead=0
+    ma1505_test.go:78: MA1505 exact pending=true mode=1 retained_pages=32 ahead=0
+    ma1505_test.go:78: MA1505 exact pending=true mode=2 retained_pages=32 ahead=0
+--- PASS: TestMA1505LazyPrefetchSemantics (0.00s)

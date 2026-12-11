@@ -1,0 +1,62 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -47325,7 +47325,16 @@
+ // acquire returns the pages first..last of key and the indexes of those the
+ // caller must fetch (pending pages it now owns).
+ func (r *remoteStore) acquire(key string, first, last int64) ([]*remotePage, []int64) {
+-	pages := make([]*remotePage, 0, last-first+1)
++	return r.acquirePages(key, first, last, true)
++}
++
++// Demand readers consume the full view. A prefetch fill only indexes
++// pages it owns, so cached/pending positions never need space in the view.
++func (r *remoteStore) acquirePages(key string, first, last int64, fullView bool) ([]*remotePage, []int64) {
++	var pages []*remotePage
++	if fullView {
++		pages = make([]*remotePage, last-first+1)
++	}
+ 	var owned []int64
+ 	r.mu.Lock()
+ 	defer r.mu.Unlock()
+@@ -47339,12 +47348,17 @@
+ 			} else {
+ 				r.stats.Waits.Add(1)
+ 			}
+-			pages = append(pages, p)
++			if fullView {
++				pages[i-first] = p
++			}
+ 			continue
+ 		}
+ 		p := &remotePage{k: k, ready: make(chan struct{})}
+ 		r.pages[k] = p
+-		pages = append(pages, p)
++		if pages == nil {
++			pages = make([]*remotePage, last-first+1)
++		}
++		pages[i-first] = p
+ 		owned = append(owned, i)
+ 		r.stats.PageMisses.Add(1)
+ 	}
+@@ -47536,6 +47550,8 @@
+ // cache without waiting. Ranges closer than remoteGapBytes are merged, so one
+ // GET carries several records; a store-wide budget of half the cache bounds
+ // the bytes prefetched at once, and ranges past it are left to the reader.
++var ma1505Mode int
++
+ func (r *remoteStore) prefetch(key string, size int64, ranges [][2]int64) {
+ 	if remoteCacheBytes <= 0 || len(ranges) == 0 {
+ 		return
+@@ -47561,7 +47577,11 @@
+ 			r.ahead.Add(-bytes)
+ 			return
+ 		}
+-		pages, owned := r.acquire(key, first, last)
++		pages, owned := r.acquirePages(key, first, last, ma1505Mode < 2)
++		if ma1505Mode != 0 && len(owned) == 0 {
++			r.ahead.Add(-bytes)
++			continue
++		}
+ 		r.stats.PrefetchPages.Add(int64(len(owned)))
+ 		go func() {
+ 			defer r.ahead.Add(-bytes)
