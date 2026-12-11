@@ -1,0 +1,114 @@
+
+===== pair 0 base =====
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA1501WarmNativeIndexCache/n32/burst/client1-2         	  505638	       278.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1501WarmNativeIndexCache/n32/burst/client4-2         	  539863	       243.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1501WarmNativeIndexCache/n32/uniform/client1-2       	 1451906	        89.37 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1501WarmNativeIndexCache/n32/uniform/client4-2       	 1720508	        83.49 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1501WarmNativeIndexCache/n1024/burst/client1-2       	   22729	      5502 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1501WarmNativeIndexCache/n1024/burst/client4-2       	   17916	      7511 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1501WarmNativeIndexCache/n1024/uniform/client1-2     	  112951	      1263 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1501WarmNativeIndexCache/n1024/uniform/client4-2     	   84967	      1866 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1501WarmNativeIndexCache/n4169/burst/client1-2       	    4531	     38782 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1501WarmNativeIndexCache/n4169/burst/client4-2       	    6561	     31864 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1501WarmNativeIndexCache/n4169/uniform/client1-2     	   20197	      7388 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1501WarmNativeIndexCache/n4169/uniform/client4-2     	    5665	     25970 ns/op	       0 B/op	       0 allocs/op
+PASS
+
+===== pair 0 src =====
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA1501WarmNativeIndexCache/n32/burst/client1-2         	 2738353	        54.35 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1501WarmNativeIndexCache/n32/burst/client4-2         	 2147950	        67.07 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1501WarmNativeIndexCache/n32/uniform/client1-2       	 2453090	        57.60 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1501WarmNativeIndexCache/n32/uniform/client4-2       	 1982530	        77.62 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1501WarmNativeIndexCache/n1024/burst/client1-2       	 2968698	        51.33 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1501WarmNativeIndexCache/n1024/burst/client4-2       	 1820847	        76.80 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1501WarmNativeIndexCache/n1024/uniform/client1-2     	 2236677	        74.38 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1501WarmNativeIndexCache/n1024/uniform/client4-2     	 1419757	       103.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1501WarmNativeIndexCache/n4169/burst/client1-2       	 2863221	        49.15 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1501WarmNativeIndexCache/n4169/burst/client4-2       	 1933474	        88.44 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1501WarmNativeIndexCache/n4169/uniform/client1-2     	 1410420	       100.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1501WarmNativeIndexCache/n4169/uniform/client4-2     	 1245739	       213.2 ns/op	       0 B/op	       0 allocs/op
+PASS
+
+===== pair 1 base =====
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA1501WarmNativeIndexCache/n32/burst/client1-2         	  574879	       223.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1501WarmNativeIndexCache/n32/burst/client4-2         	  507885	       295.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1501WarmNativeIndexCache/n32/uniform/client1-2       	 1645299	        77.33 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1501WarmNativeIndexCache/n32/uniform/client4-2       	 1759753	        76.55 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1501WarmNativeIndexCache/n1024/burst/client1-2       	   28680	      5480 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1501WarmNativeIndexCache/n1024/burst/client4-2       	   24570	      6791 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1501WarmNativeIndexCache/n1024/uniform/client1-2     	   99892	      1250 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1501WarmNativeIndexCache/n1024/uniform/client4-2     	   92974	      1747 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1501WarmNativeIndexCache/n4169/burst/client1-2       	    6033	     24679 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1501WarmNativeIndexCache/n4169/burst/client4-2       	    7087	     22779 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1501WarmNativeIndexCache/n4169/uniform/client1-2     	   39604	      3513 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1501WarmNativeIndexCache/n4169/uniform/client4-2     	    9488	     19904 ns/op	       0 B/op	       0 allocs/op
+PASS
+
+===== pair 1 src =====
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA1501WarmNativeIndexCache/n32/burst/client1-2         	 2539567	        57.93 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1501WarmNativeIndexCache/n32/burst/client4-2         	 2501451	        68.21 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1501WarmNativeIndexCache/n32/uniform/client1-2       	 2641357	        55.91 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1501WarmNativeIndexCache/n32/uniform/client4-2       	 2030086	        85.70 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1501WarmNativeIndexCache/n1024/burst/client1-2       	 3137006	        46.70 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1501WarmNativeIndexCache/n1024/burst/client4-2       	 2208220	        69.94 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1501WarmNativeIndexCache/n1024/uniform/client1-2     	 2006288	        69.17 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1501WarmNativeIndexCache/n1024/uniform/client4-2     	 1540082	        95.19 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1501WarmNativeIndexCache/n4169/burst/client1-2       	 2699900	        55.80 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1501WarmNativeIndexCache/n4169/burst/client4-2       	 2161593	        70.14 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1501WarmNativeIndexCache/n4169/uniform/client1-2     	 1761270	        83.47 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1501WarmNativeIndexCache/n4169/uniform/client4-2     	 1105077	       116.0 ns/op	       0 B/op	       0 allocs/op
+PASS
+
+===== pair 2 base =====
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA1501WarmNativeIndexCache/n32/burst/client1-2         	  767332	       208.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1501WarmNativeIndexCache/n32/burst/client4-2         	  728488	       205.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1501WarmNativeIndexCache/n32/uniform/client1-2       	 2040264	        70.02 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1501WarmNativeIndexCache/n32/uniform/client4-2       	 2398354	        71.00 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1501WarmNativeIndexCache/n1024/burst/client1-2       	   26706	      5811 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1501WarmNativeIndexCache/n1024/burst/client4-2       	   26580	      5695 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1501WarmNativeIndexCache/n1024/uniform/client1-2     	  111008	      1228 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1501WarmNativeIndexCache/n1024/uniform/client4-2     	   79070	      1996 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1501WarmNativeIndexCache/n4169/burst/client1-2       	    6781	     21241 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1501WarmNativeIndexCache/n4169/burst/client4-2       	    6860	     22734 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1501WarmNativeIndexCache/n4169/uniform/client1-2     	   39938	      3631 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1501WarmNativeIndexCache/n4169/uniform/client4-2     	   10000	     18239 ns/op	       0 B/op	       0 allocs/op
+PASS
+
+===== pair 2 src =====
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA1501WarmNativeIndexCache/n32/burst/client1-2         	 2823891	        46.43 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1501WarmNativeIndexCache/n32/burst/client4-2         	 2618658	        57.94 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1501WarmNativeIndexCache/n32/uniform/client1-2       	 3235845	        43.65 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1501WarmNativeIndexCache/n32/uniform/client4-2       	 1949116	        73.57 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1501WarmNativeIndexCache/n1024/burst/client1-2       	 3302359	        56.63 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1501WarmNativeIndexCache/n1024/burst/client4-2       	 2166606	        64.10 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1501WarmNativeIndexCache/n1024/uniform/client1-2     	 2344239	        61.26 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1501WarmNativeIndexCache/n1024/uniform/client4-2     	 1549425	       102.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1501WarmNativeIndexCache/n4169/burst/client1-2       	 2937464	        48.18 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1501WarmNativeIndexCache/n4169/burst/client4-2       	 1844017	        67.26 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1501WarmNativeIndexCache/n4169/uniform/client1-2     	 1608225	        77.11 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1501WarmNativeIndexCache/n4169/uniform/client4-2     	 1258411	       114.8 ns/op	       0 B/op	       0 allocs/op
+PASS

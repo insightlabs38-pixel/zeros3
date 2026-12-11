@@ -1,0 +1,137 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -48523,6 +48523,8 @@
+ 	align   int64
+ 	entries []remoteReadEntry
+ 	bytes   int64
++	cacheKey remoteReadIndexKey
++	cachePrev, cacheNext *remoteReadIndex
+ }
+ 
+ // rawGrid returns where the second raw block of a record whose payload is
+@@ -48685,12 +48687,47 @@
+ }
+ 
+ // remoteReadIndexes caches parsed read indexes by stub path and digest (LRU).
+-var remoteReadIndexes = struct {
++var remoteReadIndexes = remoteReadIndexCache{m: map[remoteReadIndexKey]*remoteReadIndex{}}
++
++type remoteReadIndexCache struct {
+ 	sync.Mutex
+-	m     map[remoteReadIndexKey]*remoteReadIndex
+-	order []remoteReadIndexKey // least recently used first
+-	used  int64
+-}{m: map[remoteReadIndexKey]*remoteReadIndex{}}
++	m map[remoteReadIndexKey]*remoteReadIndex
++	least, most *remoteReadIndex
++	used int64
++}
++
++// These queue operations are called with the cache locked. An evicted
++// index must not keep other cached indexes alive via detached links.
++func (c *remoteReadIndexCache) detach(ri *remoteReadIndex) {
++	if ri.cachePrev != nil {
++		ri.cachePrev.cacheNext = ri.cacheNext
++	} else {
++		c.least = ri.cacheNext
++	}
++	if ri.cacheNext != nil {
++		ri.cacheNext.cachePrev = ri.cachePrev
++	} else {
++		c.most = ri.cachePrev
++	}
++	ri.cachePrev, ri.cacheNext = nil, nil
++}
++
++func (c *remoteReadIndexCache) append(ri *remoteReadIndex) {
++	ri.cachePrev = c.most
++	if c.most != nil {
++		c.most.cacheNext = ri
++	} else {
++		c.least = ri
++	}
++	c.most = ri
++}
++
++func (c *remoteReadIndexCache) touch(ri *remoteReadIndex) {
++	if c.most != ri {
++		c.detach(ri)
++		c.append(ri)
++	}
++}
+ 
+ type remoteReadIndexKey struct{ path, sha string }
+ 
+@@ -48704,9 +48741,7 @@
+ 	c := &remoteReadIndexes
+ 	c.Lock()
+ 	if ri := c.m[k]; ri != nil {
+-		if i := slices.Index(c.order, k); i >= 0 {
+-			c.order = append(slices.Delete(c.order, i, i+1), k)
+-		}
++		c.touch(ri)
+ 		c.Unlock()
+ 		return ri
+ 	}
+@@ -48735,12 +48770,15 @@
+ 	if old := c.m[k]; old != nil {
+ 		return old
+ 	}
+-	c.m[k], c.order, c.used = ri, append(c.order, k), c.used+ri.bytes
+-	for c.used > remoteReadIndexCacheBytes && len(c.order) > 1 {
+-		v := c.order[0]
+-		c.order = c.order[1:]
+-		c.used -= c.m[v].bytes
+-		delete(c.m, v)
++	c.m[k], c.used = ri, c.used+ri.bytes
++	ri.cacheKey = k
++	c.append(ri)
++	for c.used > remoteReadIndexCacheBytes && len(c.m) > 1 {
++		victim := c.least
++		c.used -= victim.bytes
++		delete(c.m, victim.cacheKey)
++		victim.cacheKey = remoteReadIndexKey{}
++		c.detach(victim)
+ 	}
+ 	return ri
+ }
+@@ -104075,7 +104113,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "8337c7e0fc87a1c0851bb2c3e7229a41499fa50329569539ca7302ea603f01b2"
++const rgProducerSource = "4879a64da7dfa6fb10b66761a7d3fedb2633ff44590b168f0a798409ca228071"
+ 
+ // END rgProducerSource
+ 
+--- a/zeros3_df23_test.go
++++ b/zeros3_df23_test.go
+@@ -172,7 +172,7 @@
+ 		f.Close()
+ 	}
+ 	remoteReadIndexes.Lock()
+-	remoteReadIndexes.m, remoteReadIndexes.order, remoteReadIndexes.used = map[remoteReadIndexKey]*remoteReadIndex{}, nil, 0
++	ma1500ResetReadIndexesLocked()
+ 	remoteReadIndexes.Unlock()
+ 	df23Ranges(t, s, bodies, 3, 4096)
+ 	for _, p := range s.packSnap().packs {
+@@ -483,7 +483,7 @@
+ 	packDicts.order = nil
+ 	packDicts.Unlock()
+ 	remoteReadIndexes.Lock()
+-	remoteReadIndexes.m, remoteReadIndexes.order, remoteReadIndexes.used = map[remoteReadIndexKey]*remoteReadIndex{}, nil, 0
++	ma1500ResetReadIndexesLocked()
+ 	remoteReadIndexes.Unlock()
+ }
+ 
+--- a/zeros3_df23_cold_linux_test.go
++++ b/zeros3_df23_cold_linux_test.go
+@@ -56,7 +56,7 @@
+ 	packDicts.order = nil
+ 	packDicts.Unlock()
+ 	remoteReadIndexes.Lock()
+-	remoteReadIndexes.m, remoteReadIndexes.order, remoteReadIndexes.used = map[remoteReadIndexKey]*remoteReadIndex{}, nil, 0
++	ma1500ResetReadIndexesLocked()
+ 	remoteReadIndexes.Unlock()
+ }
+ 
