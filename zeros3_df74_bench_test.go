@@ -15,6 +15,7 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 )
@@ -600,27 +601,41 @@ func TestDF74EncodeSweep(t *testing.T) {
 		for _, d := range datas {
 			total += len(d)
 		}
-		run := func(name string, enc func(d []byte) int) {
+		run := func(name string, enc func(d []byte) []byte) {
 			best, size := math.Inf(1), 0
+			var outs [][]byte
 			for range 3 {
 				size = 0
+				outs = outs[:0]
 				t0 := time.Now()
 				for _, d := range datas {
-					size += enc(d)
+					o := enc(d)
+					size += min(len(o), len(d))
+					outs = append(outs, slices.Clone(o))
 				}
 				best = min(best, time.Since(t0).Seconds())
 			}
-			t.Logf(`{"store":%q,"coder":%q,"records":%d,"logical":%d,"stored":%d,"ratio":%.4f,"enc_ns_b":%.2f}`, st[0], name, len(datas), total, size,
-				float64(size)/float64(total), best*1e9/float64(total))
+			dec, dbuf := math.Inf(1), make([]byte, 1<<20)
+			for range 5 {
+				t0 := time.Now()
+				for i, o := range outs {
+					if inflateExact(dbuf[:len(datas[i])], o, nil) != nil {
+						t.Fatal("decode")
+					}
+				}
+				dec = min(dec, time.Since(t0).Seconds())
+			}
+			t.Logf(`{"store":%q,"coder":%q,"records":%d,"logical":%d,"stored":%d,"ratio":%.4f,"enc_ns_b":%.2f,"dec_ns_b":%.3f}`, st[0], name, len(datas), total, size,
+				float64(size)/float64(total), best*1e9/float64(total), dec*1e9/float64(total))
 		}
 		w, _ := flate.NewWriter(nil, 6)
 		var buf bytes.Buffer
-		run("flate6", func(d []byte) int {
+		run("flate6", func(d []byte) []byte {
 			buf.Reset()
 			w.Reset(&buf)
 			w.Write(d)
 			w.Close()
-			return min(buf.Len(), len(d))
+			return buf.Bytes()
 		})
 		for _, set := range sets {
 			var p pdParams
@@ -628,13 +643,9 @@ func TestDF74EncodeSweep(t *testing.T) {
 			var pd pdEncoder
 			pd.P = p
 			var dst []byte
-			run("pd"+set, func(d []byte) int {
-				var ok bool
-				dst, ok = pd.Encode(dst[:0], nil, d, len(d))
-				if !ok {
-					return len(d)
-				}
-				return len(dst)
+			run("pd"+set, func(d []byte) []byte {
+				dst, _ = pd.Encode(dst[:0], nil, d, 2*len(d)+64)
+				return dst
 			})
 		}
 	}
@@ -673,4 +684,46 @@ func TestDF74BuildFiles(t *testing.T) {
 	mustOK(t, s.Close())
 	a, al, f := df72Phys(t, dir)
 	t.Logf(`{"store":%q,"logical":%d,"apparent":%d,"alloc":%d,"files":%d}`, filepath.Base(dir), logical, a, al, f)
+}
+
+// TestDF74InflateConcurrent decodes small (pooled scratch) and large records
+// from many goroutines and requires exact bytes: the pooled state, its scratch
+// output and padded input are owned by one decode at a time.
+func TestDF74InflateConcurrent(t *testing.T) {
+	dict := bytes.Repeat([]byte("dictionary context for preset records. "), 900)[:32<<10]
+	type tc struct{ data, src, dict []byte }
+	var cases []tc
+	for i, d := range df19InflateSamples() {
+		var dc []byte
+		if i%2 == 1 {
+			dc = dict
+		}
+		cases = append(cases, tc{d, df19Deflate(t, d, dc, 6), dc})
+	}
+	var wg sync.WaitGroup
+	errs := make(chan error, 8)
+	for g := range 8 {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for k := range 200 {
+				c := cases[(g*7+k)%len(cases)]
+				out := make([]byte, len(c.data))
+				if err := inflateExact(out, c.src, c.dict); err != nil || !bytes.Equal(out, c.data) {
+					errs <- fmt.Errorf("exact case %d: %v", (g*7+k)%len(cases), err)
+					return
+				}
+				b, err := inflateBounded(c.src, c.dict, len(c.data))
+				if err != nil || !bytes.Equal(b, c.data) {
+					errs <- fmt.Errorf("bounded case %d: %v", (g*7+k)%len(cases), err)
+					return
+				}
+			}
+		}()
+	}
+	wg.Wait()
+	close(errs)
+	for err := range errs {
+		t.Fatal(err)
+	}
 }
