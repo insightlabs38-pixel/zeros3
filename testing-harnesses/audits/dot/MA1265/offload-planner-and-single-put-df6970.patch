@@ -1,0 +1,272 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -35213,9 +35213,12 @@
+ }
+ 
+ // reachOpts selects what a scan reports beyond the live sets.
++// rootDigestView is synchronous. m and refs are borrowed only for the callback.
++type rootDigestView func(scope rootScope, bucket, key string, m *reachManifest, refs []chunkRef)
+ type reachOpts struct {
+-	deep bool
+-	obs  rootObserver
++	digestObs rootDigestView
++	deep      bool
++	obs       rootObserver
+ 	// cur, when set, hears about every current root once, after its manifest was
+ 	// judged: m is the decoded manifest when the root is sound, nil with a reason
+ 	// when its manifest could not be read, did not match the recorded digest or
+@@ -35459,6 +35462,9 @@
+ 			if obs != nil {
+ 				obs(scope, bucket, key, m.chunkRefs())
+ 			}
++			if o.digestObs != nil {
++				o.digestObs(scope, bucket, key, m, nil)
++			}
+ 			return
+ 		}
+ 		for _, c := range refs {
+@@ -35469,6 +35475,9 @@
+ 		if obs != nil {
+ 			obs(scope, bucket, key, refs)
+ 		}
++		if o.digestObs != nil {
++			o.digestObs(scope, bucket, key, nil, refs)
++		}
+ 	}
+ 	mergeSteps := func(lo, hi int) {
+ 		for si := lo; si < hi; si++ {
+@@ -46419,13 +46428,20 @@
+ // that is not a throttle or server error; it returns remoteRetryable to try
+ // again. Each attempt holds one fan-out slot and has its own deadline.
+ func (r *remoteStore) do(ctx context.Context, op, method, rawURL string, body []byte, hdr map[string]string, handle func(*http.Response) error) error {
++	return r.doProved(ctx, op, method, rawURL, body, "", hdr, handle)
++}
++
++// doProved lets an existing proof of the same owned body avoid rehashing it.
++func (r *remoteStore) doProved(ctx context.Context, op, method, rawURL string, body []byte, payload string, hdr map[string]string, handle func(*http.Response) error) error {
+ 	if r.creds.AccessKeyID == "" || r.creds.SecretAccessKey == "" {
+ 		return fmt.Errorf("remote %s: ZEROS3_REMOTE_ACCESS_KEY_ID and ZEROS3_REMOTE_SECRET_ACCESS_KEY are not set", op)
+ 	}
+-	payload := emptySHA256Hex
+-	if len(body) > 0 {
+-		sum := sha256.Sum256(body)
+-		payload = hex.EncodeToString(sum[:])
++	if payload == "" {
++		payload = emptySHA256Hex
++		if len(body) > 0 {
++			sum := sha256.Sum256(body)
++			payload = hex.EncodeToString(sum[:])
++		}
+ 	}
+ 	var last error
+ 	for attempt := range remoteAttempts {
+@@ -46641,8 +46657,12 @@
+ }
+ 
+ func (r *remoteStore) put(ctx context.Context, key, query string, data []byte) (string, error) {
++	return r.putProved(ctx, key, query, data, "")
++}
++
++func (r *remoteStore) putProved(ctx context.Context, key, query string, data []byte, payload string) (string, error) {
+ 	var etag string
+-	err := r.do(ctx, "put "+key, http.MethodPut, r.objectURL(key, query), data, nil, func(resp *http.Response) error {
++	err := r.doProved(ctx, "put "+key, http.MethodPut, r.objectURL(key, query), data, payload, nil, func(resp *http.Response) error {
+ 		if resp.StatusCode != http.StatusOK {
+ 			return remoteStatusError(resp)
+ 		}
+@@ -48374,6 +48394,21 @@
+ 	return hex.EncodeToString(h.Sum(nil))
+ }
+ 
++type offloadOwnerSet struct {
++	first string
++	more  map[string]struct{}
++}
++
++func (o offloadOwnerSet) cohort(ignore bool) string {
++	if o.more != nil || o.first == "" || ignore {
++		return remoteCohort(o.more, ignore)
++	}
++	h := sha256.New()
++	h.Write([]byte(o.first))
++	h.Write([]byte{0xff})
++	return hex.EncodeToString(h.Sum(nil))
++}
++
+ // planRemoteObjects groups the candidate packs into objects (see
+ // RemoteOffloadOptions); each group is one object.
+ func planRemoteObjects(cands []offloadMember, opt RemoteOffloadOptions) [][]offloadMember {
+@@ -48468,6 +48503,38 @@
+ 	return syncDir(s.root)
+ }
+ 
++// sparseOffloadManifests bounds point lookups on the file-backed locator.
++func sparseOffloadManifests(rr *reachabilityResult) bool {
++	if rr.tbl == nil || rr.manTbl == nil || rr.graphLive != nil {
++		return false
++	}
++	n := rr.manTbl.len()
++	return n <= 4096 && n <= rr.tbl.len()/16
++}
++
++// remoteOffloadManifestPacks preserves primary-location eligibility while
++// avoiding a whole locator walk when the binary manifest roster is sparse.
++func remoteOffloadManifestPacks(st *packState, rr *reachabilityResult) map[string]bool {
++	metadata := map[string]bool{}
++	if sparseOffloadManifests(rr) {
++		for _, sum := range rr.manTbl.keys {
++			loc, ok := st.lookup(sum)
++			if !ok || st.packs[loc.pack].open || st.isGone(uint32(loc.pack)) ||
++				loc.codec == packCodecDict || loc.codec == packCodecNativeDict {
++				continue
++			}
++			metadata[st.packs[loc.pack].id] = true
++		}
++		return metadata
++	}
++	for _, u := range packUsagesForState(st, rr.liveSet()) {
++		if u.LiveManifestRecords > 0 {
++			metadata[u.ID] = true
++		}
++	}
++	return metadata
++}
++
+ // remoteOffload uploads the selected local cold packs (see the section
+ // comment for the publication order).
+ func (s *Store) remoteOffload(opt RemoteOffloadOptions) (RemoteOffloadReport, error) {
+@@ -48493,40 +48560,46 @@
+ 	// owning keys is its prune cohort, and only packs of one cohort share a
+ 	// bundle, so deleting or pruning keys retires whole bundles.
+ 	st := s.packSnap()
+-	owners := map[int32]map[string]struct{}{}
+-	rr, err := s.computeReachabilityObserved(false, func(scope rootScope, bucket, key string, chunks []chunkRef) {
++	owners := map[int32]offloadOwnerSet{}
++	rr, err := s.reachabilityScanOpts(reachOpts{digestObs: func(scope rootScope, bucket, key string, m *reachManifest, refs []chunkRef) {
+ 		root := fmt.Sprint(scope) + "\x00" + bucket + "\x00" + key
+-		for _, c := range chunks {
+-			sum, err := decodeHexSHA256(c.SHA256)
+-			if err != nil {
+-				continue
+-			}
++		own := func(sum [32]byte) {
+ 			loc, ok := st.lookup(sum)
+ 			if !ok || st.packs[loc.pack].tier != tierCold {
+-				continue
++				return
+ 			}
+-			set := owners[loc.pack]
+-			if set == nil {
+-				set = map[string]struct{}{}
+-				owners[loc.pack] = set
++			owner := owners[loc.pack]
++			if owner.more != nil {
++				if len(owner.more) <= remoteCohortKeys {
++					owner.more[root] = struct{}{}
++				}
++			} else if owner.first == "" {
++				owner.first = root
++				owners[loc.pack] = owner
++			} else if owner.first != root {
++				owner.more = map[string]struct{}{owner.first: {}, root: {}}
++				owners[loc.pack] = owner
+ 			}
+-			if len(set) <= remoteCohortKeys {
+-				set[root] = struct{}{}
++		}
++		if m != nil {
++			for i := range m.ends {
++				own([32]byte(m.sums[i*32 : i*32+32]))
++			}
++		} else {
++			for _, ref := range refs {
++				if sum, e := decodeHexSHA256(ref.SHA256); e == nil {
++					own(sum)
++				}
+ 			}
+ 		}
+-	})
++	}})
+ 	if err != nil {
+ 		return rep, err
+ 	}
+ 	if !rr.OK() {
+ 		return rep, errors.New("remote offload: the live set is incomplete; run verify")
+ 	}
+-	metadata := map[string]bool{}
+-	for _, u := range s.packUsages(rr.live()) {
+-		if u.LiveManifestRecords > 0 {
+-			metadata[u.ID] = true
+-		}
+-	}
++	metadata := remoteOffloadManifestPacks(s.packSnap(), &rr)
+ 	if opt.online {
+ 		s.offloadKept = metadata
+ 	}
+@@ -48543,7 +48616,7 @@
+ 		if err != nil {
+ 			return rep, err
+ 		}
+-		cands = append(cands, offloadMember{info: p, mod: fi.ModTime(), cohort: remoteCohort(owners[int32(i)], opt.ignoreCohorts)})
++		cands = append(cands, offloadMember{info: p, mod: fi.ModTime(), cohort: owners[int32(i)].cohort(opt.ignoreCohorts)})
+ 	}
+ 	groups := planRemoteObjects(cands, opt)
+ 	var planned int64
+@@ -48647,21 +48720,40 @@
+ 		size += int64(len(trailer))
+ 	}
+ 	// The object's SHA-256 names a bundle; a single pack keeps its id.
+-	h := sha256.New()
+-	if _, err := io.Copy(h, io.MultiReader(readers...)); err != nil {
+-		return size, 0, 0, err
++	var prepared []byte
++	var sum string
++	if len(g) == 1 && size > 0 && size <= remotePartBytes {
++		prepared = make([]byte, size)
++		if _, e := io.ReadFull(readers[0], prepared); e != nil {
++			return size, 0, 0, e
++		}
++		digest := sha256.Sum256(prepared)
++		sum = hex.EncodeToString(digest[:])
++	} else {
++		h := sha256.New()
++		if _, e := io.Copy(h, io.MultiReader(readers...)); e != nil {
++			return size, 0, 0, e
++		}
++		sum = hex.EncodeToString(h.Sum(nil))
+ 	}
+-	sum := hex.EncodeToString(h.Sum(nil))
+ 	key := "packs/" + g[0].info.id + packFileSuffix
+ 	if len(g) > 1 {
+ 		key = "bundles/" + sum + remoteBundleSuffix
+ 	}
+-	for _, r := range readers {
+-		r.(io.Seeker).Seek(0, io.SeekStart)
++	if prepared == nil {
++		for _, r := range readers {
++			r.(io.Seeker).Seek(0, io.SeekStart)
++		}
+ 	}
+ 	fireTestHook(hookRemoteBeforeUpload)
+-	if err := rs.upload(ctx, key, io.MultiReader(readers...), size); err != nil {
+-		return size, 0, 0, err
++	var uploadErr error
++	if prepared != nil {
++		_, uploadErr = rs.putProved(ctx, key, "", prepared, sum)
++	} else {
++		uploadErr = rs.upload(ctx, key, io.MultiReader(readers...), size)
++	}
++	if uploadErr != nil {
++		return size, 0, 0, uploadErr
+ 	}
+ 	fireTestHook(hookRemoteAfterUpload)
+ 	// Verification reads the stored object back; neither the ETag nor the
+@@ -103481,7 +103573,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "70d015f6f544a60be9c1fc0a09d1d400b42cb271a6dead47a774c4a86dce1d2e"
++const rgProducerSource = "795936d5d4bf060010bde1e656b7cbe14cbb43036eac4f3a7734122f24926da9"
+ 
+ // END rgProducerSource
+ 

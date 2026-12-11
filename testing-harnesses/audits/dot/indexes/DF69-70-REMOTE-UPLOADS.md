@@ -1,0 +1,32 @@
+# DF69/70 remote uploads: what to port and what to keep experimental
+
+## Qualified, format-preserving
+- [MA1257](../MA1257/RESULT.md) reads a <=16 MiB single physical pack
+  into the existing owned body buffer once and reuses its proof in the
+  same signed request loop. Bundle and multipart paths stay stock.
+  This reduces source work, not the size of the buffer. Signed
+  offload/recall and both Linux builds passed.
+- [MA1258](../MA1258/RESULT.md) avoids nested owner maps for singleton
+  cohorts; [MA1248](../MA1248/RESULT.md) adds a sparse metadata guard.
+  These alter planning, not upload payload or placement eligibility.
+  Use one matching standalone or incremental patch only.
+
+## Experiments, not production requests
+- [MA1252](../MA1252/RESULT.md) isolated client allocation on a separate
+  authenticated loopback receiver. An approximately 16.65 MB pack
+  allocated about 90 KB using direct re-readable ranges, versus 16.79 MB
+  buffered. The buffered one-pass control read half as many logical
+  source bytes but retained the part-sized allocation.
+- [MA1262](../MA1262/RESULT.md) and [MA1263](../MA1263/RESULT.md) add a
+  counted 64 KiB handoff slab with separate caller close and source drain.
+  Positive signed client allocation was about 156 KB. Test the actual
+  transport, retry and stalled-source cleanup before any engine port.
+- [MA1243](../MA1243/RESULT.md) replicated earlier first multipart
+  dispatch when the destination key is known; completion crossed parity
+  on real pack holdouts. Digest-named bundles cannot start before the
+  naming digest is known. Do not import a timing claim or change names.
+
+All results use pinned read-only `08fcb4bc81baa544ca6de6cd497847a66afe47a3`.
+The origin was loopback, not an external S3 endpoint. Logical source
+bytes and process allocations do not imply physical I/O, peak RSS,
+or production throughput.

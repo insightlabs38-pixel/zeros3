@@ -23,6 +23,7 @@ checks. No tested patch changes the storage format or cache policy.
 | [MA1236 clipped scan slabs](../MA1236/RESULT.md) | Short and terminal window payload buffers | Same charge, ranges and fallback; separate from MA1231's charging experiment |
 | [MA1257 one-pass single-pack PUT](../MA1257/RESULT.md) | Reuse one owned buffer for source proof and signed upload | Bundle and multipart paths unchanged |
 | [MA1258 inline first cohort owner](../MA1258/RESULT.md) | Less nested-map work for singleton owners | Standalone includes MA1248; separate incremental form |
+| [MA1265 composed offload and single PUT](../MA1265/RESULT.md) | Qualified planner plus independent single-pack source proof reuse | Standalone or MA1258 add-on; no additive performance claim |
 
 Do not import the oversize-disk admission experiments by default:
 [MA1201](../MA1201/RESULT.md) and [MA1207](../MA1207/RESULT.md) show
@@ -35,3 +36,5 @@ holds duplicate index load coalescing. [MA1234](../MA1234/RESULT.md) verified
 signed four-slot multipart bytes and lower process allocations, but not a
 reliable speed improvement or engine patch. [MA1231](../MA1231/RESULT.md)
 separates slab sizing from admission. [MA1241](../MA1241/RESULT.md) did not reproduce the sized-only peer tail signal under A/A; [MA1244](../MA1244/RESULT.md) and [MA1247](../MA1247/RESULT.md) keep actual charging and foreground reservation separate, not selected defaults. [MA1256](../MA1256/RESULT.md) holds request reservation after a real deep-Verify run. [MA1254](../MA1254/RESULT.md) exposes idle class-pool retention in phased bursts; active slab savings do not bound idle heap. See the [full index](DF69-70-REMOTE-IO.md) for experiments.
+
+[Upload study index](DF69-70-REMOTE-UPLOADS.md) separates the one-pass port from bounded ReaderAt and multipart experiments.
