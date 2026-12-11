@@ -1,0 +1,5 @@
+# MA1423: exact membership validation cost, separate from sample payload work
+
+Before adding a production cache key, compare a bitset of actual live records in each validated physical pack index. In this isolated candidate, no primary-only aggregate or lossy fingerprint substitutes for membership. An unchanged partial pack can reuse its estimate after checking the full bitset; a changed pack runs the stock estimator over already filtered entries, and a fully live one has an implicit all-live key. No production source is modified.
+
+Check estimated savings bit-for-bit and admission against a fresh stock sample on real raw packs before and after swapping live identities. Then compare unchanged partial-pack costs for three modes: existing memo hit, exact bitmap check, and intentionally cold stock pass. Three index densities, seven rotated runs. Report row bytes read separately from sample payload bytes, elapsed, and allocation. An exact implementation that reads a whole index for every hit may be unprofitable; do not promote it until the measured tradeoff is clear.

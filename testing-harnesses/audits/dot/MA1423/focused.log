@@ -1,0 +1,73 @@
+=== RUN   TestMA1423ExactSampleCost
+=== RUN   TestMA1423ExactSampleCost/256
+    ma1423_exact_sample_test.go:150: MA1423 records=256 mode=0 pair=0 ns=65209 alloc=748944 sampled=0 index_row_bytes=0
+    ma1423_exact_sample_test.go:150: MA1423 records=256 mode=1 pair=0 ns=31367 alloc=32272 sampled=0 index_row_bytes=13312
+    ma1423_exact_sample_test.go:150: MA1423 records=256 mode=2 pair=0 ns=714830 alloc=855248 sampled=16384 index_row_bytes=0
+    ma1423_exact_sample_test.go:150: MA1423 records=256 mode=1 pair=1 ns=29545 alloc=32272 sampled=0 index_row_bytes=13312
+    ma1423_exact_sample_test.go:150: MA1423 records=256 mode=2 pair=1 ns=442468 alloc=855248 sampled=16384 index_row_bytes=0
+    ma1423_exact_sample_test.go:150: MA1423 records=256 mode=0 pair=1 ns=408137 alloc=748944 sampled=0 index_row_bytes=0
+    ma1423_exact_sample_test.go:150: MA1423 records=256 mode=2 pair=2 ns=457471 alloc=855248 sampled=16384 index_row_bytes=0
+    ma1423_exact_sample_test.go:150: MA1423 records=256 mode=0 pair=2 ns=454988 alloc=748944 sampled=0 index_row_bytes=0
+    ma1423_exact_sample_test.go:150: MA1423 records=256 mode=1 pair=2 ns=79631 alloc=32272 sampled=0 index_row_bytes=13312
+    ma1423_exact_sample_test.go:150: MA1423 records=256 mode=0 pair=3 ns=18969 alloc=748944 sampled=0 index_row_bytes=0
+    ma1423_exact_sample_test.go:150: MA1423 records=256 mode=1 pair=3 ns=26440 alloc=32272 sampled=0 index_row_bytes=13312
+    ma1423_exact_sample_test.go:150: MA1423 records=256 mode=2 pair=3 ns=695230 alloc=855248 sampled=16384 index_row_bytes=0
+    ma1423_exact_sample_test.go:150: MA1423 records=256 mode=1 pair=4 ns=23896 alloc=32272 sampled=0 index_row_bytes=13312
+    ma1423_exact_sample_test.go:150: MA1423 records=256 mode=2 pair=4 ns=452494 alloc=855248 sampled=16384 index_row_bytes=0
+    ma1423_exact_sample_test.go:150: MA1423 records=256 mode=0 pair=4 ns=298802 alloc=748944 sampled=0 index_row_bytes=0
+    ma1423_exact_sample_test.go:150: MA1423 records=256 mode=2 pair=5 ns=433094 alloc=855248 sampled=16384 index_row_bytes=0
+    ma1423_exact_sample_test.go:150: MA1423 records=256 mode=0 pair=5 ns=294115 alloc=748944 sampled=0 index_row_bytes=0
+    ma1423_exact_sample_test.go:150: MA1423 records=256 mode=1 pair=5 ns=29815 alloc=32272 sampled=0 index_row_bytes=13312
+    ma1423_exact_sample_test.go:150: MA1423 records=256 mode=0 pair=6 ns=15874 alloc=748944 sampled=0 index_row_bytes=0
+    ma1423_exact_sample_test.go:150: MA1423 records=256 mode=1 pair=6 ns=22454 alloc=32272 sampled=0 index_row_bytes=13312
+    ma1423_exact_sample_test.go:150: MA1423 records=256 mode=2 pair=6 ns=684254 alloc=855248 sampled=16384 index_row_bytes=0
+=== RUN   TestMA1423ExactSampleCost/4096
+    ma1423_exact_sample_test.go:150: MA1423 records=4096 mode=0 pair=0 ns=77006 alloc=748944 sampled=0 index_row_bytes=0
+    ma1423_exact_sample_test.go:150: MA1423 records=4096 mode=1 pair=0 ns=491738 alloc=478720 sampled=0 index_row_bytes=212992
+    ma1423_exact_sample_test.go:150: MA1423 records=4096 mode=2 pair=0 ns=848291 alloc=1345392 sampled=16384 index_row_bytes=0
+    ma1423_exact_sample_test.go:150: MA1423 records=4096 mode=1 pair=1 ns=248485 alloc=478720 sampled=0 index_row_bytes=212992
+    ma1423_exact_sample_test.go:150: MA1423 records=4096 mode=2 pair=1 ns=1191185 alloc=1345392 sampled=16384 index_row_bytes=0
+    ma1423_exact_sample_test.go:150: MA1423 records=4096 mode=0 pair=1 ns=243488 alloc=748944 sampled=0 index_row_bytes=0
+    ma1423_exact_sample_test.go:150: MA1423 records=4096 mode=2 pair=2 ns=1278241 alloc=1345392 sampled=16384 index_row_bytes=0
+    ma1423_exact_sample_test.go:150: MA1423 records=4096 mode=0 pair=2 ns=47351 alloc=748944 sampled=0 index_row_bytes=0
+    ma1423_exact_sample_test.go:150: MA1423 records=4096 mode=1 pair=2 ns=542144 alloc=478720 sampled=0 index_row_bytes=212992
+    ma1423_exact_sample_test.go:150: MA1423 records=4096 mode=0 pair=3 ns=51388 alloc=748944 sampled=0 index_row_bytes=0
+    ma1423_exact_sample_test.go:150: MA1423 records=4096 mode=1 pair=3 ns=440451 alloc=478720 sampled=0 index_row_bytes=212992
+    ma1423_exact_sample_test.go:150: MA1423 records=4096 mode=2 pair=3 ns=1337861 alloc=1345392 sampled=16384 index_row_bytes=0
+    ma1423_exact_sample_test.go:150: MA1423 records=4096 mode=1 pair=4 ns=473205 alloc=478720 sampled=0 index_row_bytes=212992
+    ma1423_exact_sample_test.go:150: MA1423 records=4096 mode=2 pair=4 ns=1943617 alloc=1345392 sampled=16384 index_row_bytes=0
+    ma1423_exact_sample_test.go:150: MA1423 records=4096 mode=0 pair=4 ns=27451 alloc=748944 sampled=0 index_row_bytes=0
+    ma1423_exact_sample_test.go:150: MA1423 records=4096 mode=2 pair=5 ns=1187033 alloc=1345392 sampled=16384 index_row_bytes=0
+    ma1423_exact_sample_test.go:150: MA1423 records=4096 mode=0 pair=5 ns=106732 alloc=748944 sampled=0 index_row_bytes=0
+    ma1423_exact_sample_test.go:150: MA1423 records=4096 mode=1 pair=5 ns=677243 alloc=478720 sampled=0 index_row_bytes=212992
+    ma1423_exact_sample_test.go:150: MA1423 records=4096 mode=0 pair=6 ns=18548 alloc=748944 sampled=0 index_row_bytes=0
+    ma1423_exact_sample_test.go:150: MA1423 records=4096 mode=1 pair=6 ns=550707 alloc=478720 sampled=0 index_row_bytes=212992
+    ma1423_exact_sample_test.go:150: MA1423 records=4096 mode=2 pair=6 ns=899559 alloc=1345392 sampled=16384 index_row_bytes=0
+=== RUN   TestMA1423ExactSampleCost/16384
+    ma1423_exact_sample_test.go:150: MA1423 records=16384 mode=0 pair=0 ns=40341 alloc=748944 sampled=0 index_row_bytes=0
+    ma1423_exact_sample_test.go:150: MA1423 records=16384 mode=1 pair=0 ns=1400045 alloc=1330216 sampled=0 index_row_bytes=851968
+    ma1423_exact_sample_test.go:150: MA1423 records=16384 mode=2 pair=0 ns=3185808 alloc=2264088 sampled=16384 index_row_bytes=0
+    ma1423_exact_sample_test.go:150: MA1423 records=16384 mode=1 pair=1 ns=2490303 alloc=1330216 sampled=0 index_row_bytes=851968
+    ma1423_exact_sample_test.go:150: MA1423 records=16384 mode=2 pair=1 ns=2072055 alloc=2264104 sampled=16384 index_row_bytes=0
+    ma1423_exact_sample_test.go:150: MA1423 records=16384 mode=0 pair=1 ns=36465 alloc=748944 sampled=0 index_row_bytes=0
+    ma1423_exact_sample_test.go:150: MA1423 records=16384 mode=2 pair=2 ns=2649839 alloc=2264088 sampled=16384 index_row_bytes=0
+    ma1423_exact_sample_test.go:150: MA1423 records=16384 mode=0 pair=2 ns=72199 alloc=748944 sampled=0 index_row_bytes=0
+    ma1423_exact_sample_test.go:150: MA1423 records=16384 mode=1 pair=2 ns=1435149 alloc=1330216 sampled=0 index_row_bytes=851968
+    ma1423_exact_sample_test.go:150: MA1423 records=16384 mode=0 pair=3 ns=281736 alloc=748944 sampled=0 index_row_bytes=0
+    ma1423_exact_sample_test.go:150: MA1423 records=16384 mode=1 pair=3 ns=1690954 alloc=1330216 sampled=0 index_row_bytes=851968
+    ma1423_exact_sample_test.go:150: MA1423 records=16384 mode=2 pair=3 ns=2201000 alloc=2264088 sampled=16384 index_row_bytes=0
+    ma1423_exact_sample_test.go:150: MA1423 records=16384 mode=1 pair=4 ns=2045480 alloc=1330216 sampled=0 index_row_bytes=851968
+    ma1423_exact_sample_test.go:150: MA1423 records=16384 mode=2 pair=4 ns=5136690 alloc=2264088 sampled=16384 index_row_bytes=0
+    ma1423_exact_sample_test.go:150: MA1423 records=16384 mode=0 pair=4 ns=56525 alloc=748944 sampled=0 index_row_bytes=0
+    ma1423_exact_sample_test.go:150: MA1423 records=16384 mode=2 pair=5 ns=3414569 alloc=2264088 sampled=16384 index_row_bytes=0
+    ma1423_exact_sample_test.go:150: MA1423 records=16384 mode=0 pair=5 ns=221825 alloc=748944 sampled=0 index_row_bytes=0
+    ma1423_exact_sample_test.go:150: MA1423 records=16384 mode=1 pair=5 ns=1791827 alloc=1330216 sampled=0 index_row_bytes=851968
+    ma1423_exact_sample_test.go:150: MA1423 records=16384 mode=0 pair=6 ns=125981 alloc=748944 sampled=0 index_row_bytes=0
+    ma1423_exact_sample_test.go:150: MA1423 records=16384 mode=1 pair=6 ns=1633553 alloc=1330216 sampled=0 index_row_bytes=851968
+    ma1423_exact_sample_test.go:150: MA1423 records=16384 mode=2 pair=6 ns=2317787 alloc=2264088 sampled=16384 index_row_bytes=0
+--- PASS: TestMA1423ExactSampleCost (0.26s)
+    --- PASS: TestMA1423ExactSampleCost/256 (0.02s)
+    --- PASS: TestMA1423ExactSampleCost/4096 (0.06s)
+    --- PASS: TestMA1423ExactSampleCost/16384 (0.19s)
+PASS
+ok  	zeros3	0.268s
