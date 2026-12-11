@@ -1,0 +1,7 @@
+=== RUN   TestMA1498ReadIndexBuildIO
+    ma1498_test.go:80: MA1498 exact shape=raw pack=5742538 indexed_records=90 layout_calls=3 layout_bytes=5904 hash_calls=176 hash_bytes=5742474 cite_calls=0 cite_bytes=0 emit_calls=90 emit_bytes=5715249 wire=15472 wire_sha=0db8e103e3f2c788080c87aa5d6b2912294a68fc07c39d11652d8b47ec0044d6
+    ma1498_test.go:80: MA1498 exact shape=blocked pack=3075257 indexed_records=95 layout_calls=3 layout_bytes=6216 hash_calls=94 hash_bytes=3075193 cite_calls=79 cite_bytes=2844 emit_calls=174 emit_bytes=885043 wire=51432 wire_sha=4e74a448cde2d37c6afcf8385138d49d7d4685e2ca8f584feb2b0838b600079d
+    ma1498_test.go:80: MA1498 exact shape=native pack=2653992 indexed_records=96 layout_calls=3 layout_bytes=5176 hash_calls=81 hash_bytes=2653928 cite_calls=80 cite_bytes=2880 emit_calls=176 emit_bytes=905198 wire=71631 wire_sha=8707708cb57cb723f189df970a42090589bd0ff6c43e1b1ce988040681b0b8e9
+--- PASS: TestMA1498ReadIndexBuildIO (2.83s)
+PASS
+ok  	zeros3	2.843s

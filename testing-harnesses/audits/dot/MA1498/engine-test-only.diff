@@ -1,0 +1,41 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -48558,12 +48558,16 @@
+ // buildRemoteReadIndex proves that f (size bytes) is the pack id by hashing its
+ // body, and derives the pack's read index from those verified bytes; nil when
+ // no record is longer than one read block.
++var ma1498Phase func(int)
++
+ func buildRemoteReadIndex(f io.ReaderAt, size int64, id string, objectOffset int64) ([]byte, error) {
+-	entries, bodySHA, err := readPackLayout(f, size)
++	if ma1498Phase!=nil{ma1498Phase(0)}
++ entries, bodySHA, err := readPackLayout(f, size)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	h := sha256.New()
++	if ma1498Phase!=nil{ma1498Phase(1)}
++ h := sha256.New()
+ 	if _, err := io.Copy(h, io.NewSectionReader(f, 0, size-packFooterSize)); err != nil {
+ 		return nil, err
+ 	}
+@@ -48579,7 +48583,8 @@
+ 	// Readers look a dictionary up in the index only by the digest block headers
+ 	// cite; the second copy is reached through the pack itself (DF33: with larger
+ 	// dictionaries, indexing it too doubled their local cost).
+-	cited := map[[32]byte]bool{}
++	if ma1498Phase!=nil{ma1498Phase(2)}
++ cited := map[[32]byte]bool{}
+ 	for _, e := range entries {
+ 		if isBlockedCodec(e.codec) && e.stored >= packBlockHeader {
+ 			var bh [packBlockHeader]byte
+@@ -48589,7 +48594,8 @@
+ 			cited[[32]byte(bh[4:36])] = true
+ 		}
+ 	}
+-	var data, buf []byte
++	if ma1498Phase!=nil{ma1498Phase(3)}
++ var data, buf []byte
+ 	count := 0
+ 	for _, e := range entries {
+ 		var kind byte
