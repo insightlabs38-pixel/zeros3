@@ -9,8 +9,7 @@ Pinned integrated source `08fcb4bc81baa544ca6de6cd497847a66afe47a3`, no changes 
 | **Status** | [MA1177](../MA1177/RESULT.md): 25–26% fewer end-to-end allocated bytes, identical JSON | [MA1180](../MA1180/RESULT.md) binary report, normal and race passed |
 | **Apply copy** | [MA1178](../MA1178/RESULT.md): 43% fewer allocated bytes on actual 32-pack moves; no device latency claim | [MA1181](../MA1181/RESULT.md) lazy copy reuse, normal and race passed |
 
-[MA1182](../MA1182/PLAN.md) measures verified physical movement phases separately
-before deciding whether more catalog work matters on apply. [LR444](../LR444/PLAN.md)
+[MA1182](../MA1182/RESULT.md) measures verified physical movement phases separately; verified copy and proof dominate at 256 real packs. [LR444](../LR444/PLAN.md)
 recognizes the existing persistent remote mirror and only keeps the narrowly
 nonduplicate recall/re-offload costing question. Do not stack these patches or
 promote a storage default just because a phase wins.
@@ -20,5 +19,6 @@ promote a storage default just because a phase wins.
 charged alongside demand reads. [LR446](../LR446/RESULT.md) finds a full-read wire tie when the cache fits.
 [MA1184](../MA1184/RESULT.md) separately qualifies binary offload planning.
 [MA1182](../MA1182/RESULT.md) found copy and proof dominate at 256 real packs;
-[MA1187](../MA1187/PLAN.md) and [MA1188](../MA1188/PLAN.md) now quantify the
-separate copy/reverification scratch opportunities.
+[MA1187](../MA1187/RESULT.md) reports copy reuse (441 → 173 MB cumulative allocation over 256 packs), not improved device latency. [MA1190](../MA1190/RESULT.md) adds proof workspace (173 → 79 MB); [MA1193](../MA1193/RESULT.md) isolates the allocation win.
+
+[MA1195](../MA1195/RESULT.md) qualifies verification scratch independently, including exact signed, race, crash and adoption gates. [MA1200](../MA1200/RESULT.md) has the combined DF69/70 artifact and an optional add-on for MA1186, nine scoped groups in normal/race and both Linux builds. These patches do not modify remote cache policy.
