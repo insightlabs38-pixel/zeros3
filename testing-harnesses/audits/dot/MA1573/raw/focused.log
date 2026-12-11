@@ -1,0 +1,48 @@
+=== RUN   TestMA1573WidthAwareColdPricing
+=== RUN   TestMA1573WidthAwareColdPricing/curl
+    ma1573_test.go:121: MA1573 exact fixture=curl width=16 arm=0 logical=3478095 rows=32 native=32 deflate=0 dict_bytes=44848 payload=605641 total=650489 old_setup_ns=524354842 new_setup_ns=386511730 paired_encode_decode_ns=583460233
+    ma1573_test.go:121: MA1573 exact fixture=curl width=16 arm=1 logical=3478095 rows=32 native=32 deflate=0 dict_bytes=44848 payload=605641 total=650489 old_setup_ns=524354842 new_setup_ns=386511730 paired_encode_decode_ns=1130294769
+    ma1573_test.go:121: MA1573 exact fixture=curl width=16 arm=2 logical=3478095 rows=32 native=31 deflate=1 dict_bytes=0 payload=702612 total=702612 old_setup_ns=524354842 new_setup_ns=386511730 paired_encode_decode_ns=606057925
+    ma1573_test.go:121: MA1573 exact fixture=curl width=14 arm=0 logical=3478095 rows=32 native=30 deflate=2 dict_bytes=44848 payload=655706 total=700554 old_setup_ns=524354842 new_setup_ns=418056837 paired_encode_decode_ns=898714963
+    ma1573_test.go:121: MA1573 exact fixture=curl width=14 arm=1 logical=3478095 rows=32 native=32 deflate=0 dict_bytes=82266 payload=610600 total=692866 old_setup_ns=524354842 new_setup_ns=418056837 paired_encode_decode_ns=622818243
+    ma1573_test.go:121: MA1573 exact fixture=curl width=14 arm=2 logical=3478095 rows=32 native=1 deflate=31 dict_bytes=0 payload=745530 total=745530 old_setup_ns=524354842 new_setup_ns=418056837 paired_encode_decode_ns=542315684
+    ma1573_test.go:121: MA1573 exact fixture=curl width=17 arm=0 logical=3478095 rows=32 native=32 deflate=0 dict_bytes=44848 payload=592409 total=637257 old_setup_ns=524354842 new_setup_ns=449322582 paired_encode_decode_ns=1200297886
+    ma1573_test.go:121: MA1573 exact fixture=curl width=17 arm=1 logical=3478095 rows=32 native=32 deflate=0 dict_bytes=23400 payload=617397 total=640797 old_setup_ns=524354842 new_setup_ns=449322582 paired_encode_decode_ns=617259733
+    ma1573_test.go:121: MA1573 exact fixture=curl width=17 arm=2 logical=3478095 rows=32 native=32 deflate=0 dict_bytes=0 payload=670406 total=670406 old_setup_ns=524354842 new_setup_ns=449322582 paired_encode_decode_ns=625690963
+=== RUN   TestMA1573WidthAwareColdPricing/nginx
+    ma1573_test.go:121: MA1573 exact fixture=nginx width=16 arm=0 logical=4257349 rows=32 native=32 deflate=0 dict_bytes=33504 payload=659749 total=693253 old_setup_ns=1062957835 new_setup_ns=501651375 paired_encode_decode_ns=828715720
+    ma1573_test.go:121: MA1573 exact fixture=nginx width=16 arm=1 logical=4257349 rows=32 native=32 deflate=0 dict_bytes=33504 payload=659749 total=693253 old_setup_ns=1062957835 new_setup_ns=501651375 paired_encode_decode_ns=1098991199
+    ma1573_test.go:121: MA1573 exact fixture=nginx width=16 arm=2 logical=4257349 rows=32 native=32 deflate=0 dict_bytes=0 payload=726289 total=726289 old_setup_ns=1062957835 new_setup_ns=501651375 paired_encode_decode_ns=938265446
+    ma1573_test.go:121: MA1573 exact fixture=nginx width=14 arm=0 logical=4257349 rows=32 native=16 deflate=16 dict_bytes=33504 payload=724936 total=758440 old_setup_ns=1062957835 new_setup_ns=617744542 paired_encode_decode_ns=906773739
+    ma1573_test.go:121: MA1573 exact fixture=nginx width=14 arm=1 logical=4257349 rows=32 native=32 deflate=0 dict_bytes=67662 payload=654805 total=722467 old_setup_ns=1062957835 new_setup_ns=617744542 paired_encode_decode_ns=828870117
+    ma1573_test.go:121: MA1573 exact fixture=nginx width=14 arm=2 logical=4257349 rows=32 native=2 deflate=30 dict_bytes=0 payload=774597 total=774597 old_setup_ns=1062957835 new_setup_ns=617744542 paired_encode_decode_ns=1069166137
+    ma1573_test.go:121: MA1573 exact fixture=nginx width=17 arm=0 logical=4257349 rows=32 native=32 deflate=0 dict_bytes=33504 payload=632867 total=666371 old_setup_ns=1062957835 new_setup_ns=662479936 paired_encode_decode_ns=1156395267
+    ma1573_test.go:121: MA1573 exact fixture=nginx width=17 arm=1 logical=4257349 rows=32 native=32 deflate=0 dict_bytes=33504 payload=632867 total=666371 old_setup_ns=1062957835 new_setup_ns=662479936 paired_encode_decode_ns=907475816
+    ma1573_test.go:121: MA1573 exact fixture=nginx width=17 arm=2 logical=4257349 rows=32 native=32 deflate=0 dict_bytes=0 payload=684690 total=684690 old_setup_ns=1062957835 new_setup_ns=662479936 paired_encode_decode_ns=902567446
+=== RUN   TestMA1573WidthAwareColdPricing/jq
+    ma1573_test.go:121: MA1573 exact fixture=jq width=16 arm=0 logical=2831874 rows=32 native=30 deflate=2 dict_bytes=45708 payload=593223 total=638931 old_setup_ns=739293265 new_setup_ns=403862987 paired_encode_decode_ns=524866609
+    ma1573_test.go:121: MA1573 exact fixture=jq width=16 arm=1 logical=2831874 rows=32 native=30 deflate=2 dict_bytes=45708 payload=593223 total=638931 old_setup_ns=739293265 new_setup_ns=403862987 paired_encode_decode_ns=549130903
+    ma1573_test.go:121: MA1573 exact fixture=jq width=16 arm=2 logical=2831874 rows=32 native=30 deflate=2 dict_bytes=0 payload=714363 total=714363 old_setup_ns=739293265 new_setup_ns=403862987 paired_encode_decode_ns=855286662
+    ma1573_test.go:121: MA1573 exact fixture=jq width=14 arm=0 logical=2831874 rows=32 native=29 deflate=3 dict_bytes=45708 payload=627327 total=673035 old_setup_ns=739293265 new_setup_ns=430942180 paired_encode_decode_ns=561629756
+    ma1573_test.go:121: MA1573 exact fixture=jq width=14 arm=1 logical=2831874 rows=32 native=29 deflate=3 dict_bytes=45708 payload=627327 total=673035 old_setup_ns=739293265 new_setup_ns=430942180 paired_encode_decode_ns=505313028
+    ma1573_test.go:121: MA1573 exact fixture=jq width=14 arm=2 logical=2831874 rows=32 native=3 deflate=29 dict_bytes=0 payload=759833 total=759833 old_setup_ns=739293265 new_setup_ns=430942180 paired_encode_decode_ns=876723082
+    ma1573_test.go:121: MA1573 exact fixture=jq width=17 arm=0 logical=2831874 rows=32 native=32 deflate=0 dict_bytes=45708 payload=577348 total=623056 old_setup_ns=739293265 new_setup_ns=490395779 paired_encode_decode_ns=588074650
+    ma1573_test.go:121: MA1573 exact fixture=jq width=17 arm=1 logical=2831874 rows=32 native=32 deflate=0 dict_bytes=45708 payload=577348 total=623056 old_setup_ns=739293265 new_setup_ns=490395779 paired_encode_decode_ns=608945468
+    ma1573_test.go:121: MA1573 exact fixture=jq width=17 arm=2 logical=2831874 rows=32 native=32 deflate=0 dict_bytes=0 payload=682375 total=682375 old_setup_ns=739293265 new_setup_ns=490395779 paired_encode_decode_ns=689899900
+=== RUN   TestMA1573WidthAwareColdPricing/libpng
+    ma1573_test.go:121: MA1573 exact fixture=libpng width=16 arm=0 logical=3410710 rows=32 native=32 deflate=0 dict_bytes=48346 payload=719008 total=767354 old_setup_ns=457101128 new_setup_ns=428894805 paired_encode_decode_ns=900018963
+    ma1573_test.go:121: MA1573 exact fixture=libpng width=16 arm=1 logical=3410710 rows=32 native=32 deflate=0 dict_bytes=48346 payload=719008 total=767354 old_setup_ns=457101128 new_setup_ns=428894805 paired_encode_decode_ns=624767948
+    ma1573_test.go:121: MA1573 exact fixture=libpng width=16 arm=2 logical=3410710 rows=32 native=32 deflate=0 dict_bytes=0 payload=817317 total=817317 old_setup_ns=457101128 new_setup_ns=428894805 paired_encode_decode_ns=630229783
+    ma1573_test.go:121: MA1573 exact fixture=libpng width=14 arm=0 logical=3410710 rows=32 native=30 deflate=2 dict_bytes=48346 payload=776807 total=825153 old_setup_ns=457101128 new_setup_ns=437244220 paired_encode_decode_ns=988288245
+    ma1573_test.go:121: MA1573 exact fixture=libpng width=14 arm=1 logical=3410710 rows=32 native=30 deflate=2 dict_bytes=92252 payload=714400 total=806652 old_setup_ns=457101128 new_setup_ns=437244220 paired_encode_decode_ns=708552836
+    ma1573_test.go:121: MA1573 exact fixture=libpng width=14 arm=2 logical=3410710 rows=32 native=1 deflate=31 dict_bytes=0 payload=868022 total=868022 old_setup_ns=457101128 new_setup_ns=437244220 paired_encode_decode_ns=593741633
+    ma1573_test.go:121: MA1573 exact fixture=libpng width=17 arm=0 logical=3410710 rows=32 native=32 deflate=0 dict_bytes=48346 payload=704177 total=752523 old_setup_ns=457101128 new_setup_ns=561198931 paired_encode_decode_ns=739233105
+    ma1573_test.go:121: MA1573 exact fixture=libpng width=17 arm=1 logical=3410710 rows=32 native=32 deflate=0 dict_bytes=25512 payload=730763 total=756275 old_setup_ns=457101128 new_setup_ns=561198931 paired_encode_decode_ns=686757468
+    ma1573_test.go:121: MA1573 exact fixture=libpng width=17 arm=2 logical=3410710 rows=32 native=32 deflate=0 dict_bytes=0 payload=783756 total=783756 old_setup_ns=457101128 new_setup_ns=561198931 paired_encode_decode_ns=853593890
+--- PASS: TestMA1573WidthAwareColdPricing (36.70s)
+    --- PASS: TestMA1573WidthAwareColdPricing/curl (8.65s)
+    --- PASS: TestMA1573WidthAwareColdPricing/nginx (11.53s)
+    --- PASS: TestMA1573WidthAwareColdPricing/jq (7.87s)
+    --- PASS: TestMA1573WidthAwareColdPricing/libpng (8.64s)
+PASS
+ok  	zeros3	36.715s
