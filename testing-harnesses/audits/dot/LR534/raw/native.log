@@ -1,0 +1,40 @@
+=== RUN   TestLR534BudgetedRepack
+    lr534_test.go:18: LR534 physical cap=64 compact=false stage=live manifests=18 manifest_blocks=2727936 segments=548864 packs=4100096 journal=16384 total_blocks=7405568
+    lr534_test.go:18: LR534 physical cap=64 compact=false stage=gc manifests=4 manifest_blocks=606208 segments=0 packs=4657152 journal=20480 total_blocks=5296128
+    lr534_test.go:71: LR534 bound cap=64 compact=false dead_body=431920 aligned_4k=421888 aligned_ranges=2
+    lr534_test.go:146: LR534 estimate cap=64 compact=false maxlive=20 selected=0 source_deleted=0 replacement=0 logical_read=0 net=0
+    lr534_test.go:146: LR534 estimate cap=64 compact=false maxlive=35 selected=1 source_deleted=554930 replacement=120150 logical_read=119934 net=434780
+    lr534_test.go:146: LR534 estimate cap=64 compact=false maxlive=60 selected=1 source_deleted=554930 replacement=120150 logical_read=119934 net=434780
+    lr534_test.go:146: LR534 estimate cap=64 compact=false maxlive=100 selected=1 source_deleted=554930 replacement=120150 logical_read=119934 net=434780
+    lr534_test.go:150: LR534 applied cap=64 compact=false selected=1 source_deleted=554930 replacement=120150 logical_read=119934 net=434780
+    lr534_test.go:18: LR534 physical cap=64 compact=false stage=repack manifests=4 manifest_blocks=606208 segments=0 packs=4222976 journal=20480 total_blocks=4861952
+    lr534_test.go:18: LR534 physical cap=128 compact=false stage=live manifests=9 manifest_blocks=1622016 segments=1634304 packs=4100096 journal=16384 total_blocks=7385088
+    lr534_test.go:18: LR534 physical cap=128 compact=false stage=gc manifests=2 manifest_blocks=360448 segments=0 packs=5742592 journal=20480 total_blocks=6135808
+    lr534_test.go:71: LR534 bound cap=128 compact=false dead_body=1274953 aligned_4k=1265664 aligned_ranges=3
+    lr534_test.go:146: LR534 estimate cap=128 compact=false maxlive=20 selected=0 source_deleted=0 replacement=0 logical_read=0 net=0
+    lr534_test.go:146: LR534 estimate cap=128 compact=false maxlive=35 selected=1 source_deleted=1639294 replacement=361117 logical_read=360765 net=1278177
+    lr534_test.go:146: LR534 estimate cap=128 compact=false maxlive=60 selected=1 source_deleted=1639294 replacement=361117 logical_read=360765 net=1278177
+    lr534_test.go:146: LR534 estimate cap=128 compact=false maxlive=100 selected=1 source_deleted=1639294 replacement=361117 logical_read=360765 net=1278177
+    lr534_test.go:150: LR534 applied cap=128 compact=false selected=1 source_deleted=1639294 replacement=361117 logical_read=360765 net=1278177
+    lr534_test.go:18: LR534 physical cap=128 compact=false stage=repack manifests=2 manifest_blocks=360448 segments=0 packs=4464640 journal=20480 total_blocks=4857856
+    lr534_test.go:18: LR534 physical cap=64 compact=true stage=live manifests=9 manifest_blocks=626688 segments=634880 packs=4100096 journal=16384 total_blocks=5390336
+    lr534_test.go:18: LR534 physical cap=64 compact=true stage=gc manifests=2 manifest_blocks=139264 segments=0 packs=4743168 journal=20480 total_blocks=4915200
+    lr534_test.go:71: LR534 bound cap=64 compact=true dead_body=499774 aligned_4k=487424 aligned_ranges=3
+    lr534_test.go:146: LR534 estimate cap=64 compact=true maxlive=20 selected=0 source_deleted=0 replacement=0 logical_read=0 net=0
+    lr534_test.go:146: LR534 estimate cap=64 compact=true maxlive=35 selected=1 source_deleted=642638 replacement=139640 logical_read=139288 net=502998
+    lr534_test.go:146: LR534 estimate cap=64 compact=true maxlive=60 selected=1 source_deleted=642638 replacement=139640 logical_read=139288 net=502998
+    lr534_test.go:146: LR534 estimate cap=64 compact=true maxlive=100 selected=1 source_deleted=642638 replacement=139640 logical_read=139288 net=502998
+    lr534_test.go:150: LR534 applied cap=64 compact=true selected=1 source_deleted=642638 replacement=139640 logical_read=139288 net=502998
+    lr534_test.go:18: LR534 physical cap=64 compact=true stage=repack manifests=2 manifest_blocks=139264 segments=0 packs=4243456 journal=20480 total_blocks=4415488
+    lr534_test.go:18: LR534 physical cap=128 compact=true stage=live manifests=0 manifest_blocks=0 segments=1253376 packs=4100096 journal=16384 total_blocks=5382144
+    lr534_test.go:18: LR534 physical cap=128 compact=true stage=gc manifests=0 manifest_blocks=0 segments=0 packs=5365760 journal=20480 total_blocks=5398528
+    lr534_test.go:71: LR534 bound cap=128 compact=true dead_body=981780 aligned_4k=970752 aligned_ranges=4
+    lr534_test.go:146: LR534 estimate cap=128 compact=true maxlive=20 selected=0 source_deleted=0 replacement=0 logical_read=0 net=0
+    lr534_test.go:146: LR534 estimate cap=128 compact=true maxlive=35 selected=1 source_deleted=1262828 replacement=277460 logical_read=276972 net=985368
+    lr534_test.go:146: LR534 estimate cap=128 compact=true maxlive=60 selected=1 source_deleted=1262828 replacement=277460 logical_read=276972 net=985368
+    lr534_test.go:146: LR534 estimate cap=128 compact=true maxlive=100 selected=1 source_deleted=1262828 replacement=277460 logical_read=276972 net=985368
+    lr534_test.go:150: LR534 applied cap=128 compact=true selected=1 source_deleted=1262828 replacement=277460 logical_read=276972 net=985368
+    lr534_test.go:18: LR534 physical cap=128 compact=true stage=repack manifests=0 manifest_blocks=0 segments=0 packs=4378624 journal=20480 total_blocks=4411392
+--- PASS: TestLR534BudgetedRepack (3.40s)
+PASS
+ok  	zeros3	3.415s
