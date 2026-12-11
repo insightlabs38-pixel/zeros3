@@ -1,4 +1,15 @@
 # Audit checkpoint
+
+## Current checkpoint · DF77/78
+
+- 2026-12-11 22:32 UTC. The active pin is read-only `research/next` at `6f3505b4ce112793e6ea6245bd2485b0f8933416`, engine blob `4eda202b6796f965c3d532772ecff10648ae3a61`. All publications remain under `audit/dot`. Dates, active flags and lease text below this section are historical.
+- [DF77/78 patch handoff](AUDIT-HANDOFF-DF7778.md) and [DF73/74 handoff](AUDIT-HANDOFF-DF7374.md), with source pins and standalone alternatives.
+- Qualified: [MA1634 manifest spill](MA1634/RESULT.md), [MA1637 multipart read workspace](MA1637/RESULT.md). No engine changes to other branches. The clean workspace passed canonical, signed, race, producer and Linux checks; [MA1635](MA1635/RESULT.md) has the paired allocation results.
+- Held: [MA1633 grouped digest text](MA1633/RESULT.md), [LR538 budgeted repack alternative](LR538/RESULT.md), and [LR539 checkpoint page prefix](LR539/RESULT.md). The experiments and negative lanes remain published for reference.
+- Next: finish standalone full-checksum wait qualification ([MA1636](MA1636/RESULT.md) ordering proof), and compare separate object-count grouping and fused validation on the real DF77 checkpoint path. Repack follow-up compares a fixed replacement-write budget, not only source bytes. See [DF77/78 investigation notes](IDEAS-DF7778.md).
+
+## Older checkpoints
+
 - Status active; owner 5eced915-f85b-414f-b053-88a1e9284d20; heartbeat 2026-12-11T03:38:46.294Z; lease until 2026-12-11T04:23:46.294Z
 - Closed read-only DF63 `ed7845dbe22cbea82ff60203d6208f77333a4e24`, engine SHA-256 `e137843626b324328c956f558a4ed58688935976419c7b8b9aba12062610bc8d`. DF64 closed at `3089901d308b78e293f0abfff2a24fd3626db12c` and remains a historical comparison. Active native tests pin integrated DF65/66 at `097a411a83bf7e7a323ddc16d3c9f05e929b0b40` (engine Git blob `ad201b7b62de76304dc5e85d80a3d9c9cb400a08`). Audit publication only.
 - [MA745 namespace/reachability base](MA745/RESULT.md) plus [MA749 optional checkpoint projection](MA749/RESULT.md) remains separate from [MA764 snapshot+graph portfolio](MA764/RESULT.md). MA764 composes MA750/752/754/759/760; 12 scoped amd64 race tests, exact reapplication and standalone amd64/arm64 builds passed. No decoded memo, serving-pack changes, full-suite claim or production integration.
