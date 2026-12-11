@@ -1,0 +1,295 @@
+=== RUN   TestMA1218SignedMixedReadIndexes
+    ma1218_test.go:81: fixture=raw wire_index=11248
+    ma1218_test.go:81: fixture=blocked wire_index=66644
+    ma1218_test.go:81: fixture=native wire_index=53343
+=== RUN   TestMA1218SignedMixedReadIndexes/65536/pair/0/0
+    ma1218_test.go:175: budget=65536 shape=pair repeat=0 mode=0 bytes=6138088 allocs=16266 cpu=303489000 wall=265109162 gets=40 wire=1081344 hits=64 loads=4 retained=66984 charged=60424 residents=2
+=== RUN   TestMA1218SignedMixedReadIndexes/65536/pair/0/1
+    ma1218_test.go:175: budget=65536 shape=pair repeat=0 mode=1 bytes=5559648 allocs=15639 cpu=55247000 wall=47241663 gets=38 wire=1015808 hits=64 loads=4 retained=61752 charged=60424 residents=2
+=== RUN   TestMA1218SignedMixedReadIndexes/65536/pair/0/2
+    ma1218_test.go:175: budget=65536 shape=pair repeat=0 mode=2 bytes=4852768 allocs=15510 cpu=20940000 wall=17874678 gets=38 wire=1015808 hits=37 loads=31 retained=53256 charged=53256 residents=1
+=== RUN   TestMA1218SignedMixedReadIndexes/65536/pair/0/3
+    ma1218_test.go:175: budget=65536 shape=pair repeat=0 mode=3 bytes=4081560 allocs=15288 cpu=19343000 wall=14876428 gets=38 wire=1015808 hits=64 loads=4 retained=61752 charged=61752 residents=2
+=== RUN   TestMA1218SignedMixedReadIndexes/65536/pair/1/1
+    ma1218_test.go:175: budget=65536 shape=pair repeat=1 mode=1 bytes=4074080 allocs=15248 cpu=16386000 wall=13343414 gets=38 wire=1015808 hits=64 loads=4 retained=61752 charged=60424 residents=2
+=== RUN   TestMA1218SignedMixedReadIndexes/65536/pair/1/2
+    ma1218_test.go:175: budget=65536 shape=pair repeat=1 mode=2 bytes=5108696 allocs=15495 cpu=17381000 wall=14426626 gets=38 wire=1015808 hits=37 loads=31 retained=53256 charged=53256 residents=1
+=== RUN   TestMA1218SignedMixedReadIndexes/65536/pair/1/3
+    ma1218_test.go:175: budget=65536 shape=pair repeat=1 mode=3 bytes=3810560 allocs=15267 cpu=13522000 wall=11007798 gets=38 wire=1015808 hits=64 loads=4 retained=61752 charged=61752 residents=2
+=== RUN   TestMA1218SignedMixedReadIndexes/65536/pair/1/0
+    ma1218_test.go:175: budget=65536 shape=pair repeat=1 mode=0 bytes=3813216 allocs=15249 cpu=13554000 wall=11056210 gets=38 wire=1015808 hits=64 loads=4 retained=66984 charged=60424 residents=2
+=== RUN   TestMA1218SignedMixedReadIndexes/65536/pair/2/2
+    ma1218_test.go:175: budget=65536 shape=pair repeat=2 mode=2 bytes=4838096 allocs=15502 cpu=14078000 wall=14184647 gets=38 wire=1015808 hits=37 loads=31 retained=53256 charged=53256 residents=1
+=== RUN   TestMA1218SignedMixedReadIndexes/65536/pair/2/3
+    ma1218_test.go:175: budget=65536 shape=pair repeat=2 mode=3 bytes=3803792 allocs=15250 cpu=13558000 wall=11336352 gets=38 wire=1015808 hits=64 loads=4 retained=61752 charged=61752 residents=2
+=== RUN   TestMA1218SignedMixedReadIndexes/65536/pair/2/0
+    ma1218_test.go:175: budget=65536 shape=pair repeat=2 mode=0 bytes=3812928 allocs=15245 cpu=13779000 wall=11423032 gets=38 wire=1015808 hits=64 loads=4 retained=66984 charged=60424 residents=2
+=== RUN   TestMA1218SignedMixedReadIndexes/65536/pair/2/1
+    ma1218_test.go:175: budget=65536 shape=pair repeat=2 mode=1 bytes=4074616 allocs=15255 cpu=16142000 wall=13909010 gets=38 wire=1015808 hits=64 loads=4 retained=61752 charged=60424 residents=2
+=== RUN   TestMA1218SignedMixedReadIndexes/65536/pair/3/3
+    ma1218_test.go:175: budget=65536 shape=pair repeat=3 mode=3 bytes=4074344 allocs=15251 cpu=13462000 wall=10816223 gets=38 wire=1015808 hits=64 loads=4 retained=61752 charged=61752 residents=2
+=== RUN   TestMA1218SignedMixedReadIndexes/65536/pair/3/0
+    ma1218_test.go:175: budget=65536 shape=pair repeat=3 mode=0 bytes=3812912 allocs=15245 cpu=16036000 wall=13694143 gets=38 wire=1015808 hits=64 loads=4 retained=66984 charged=60424 residents=2
+=== RUN   TestMA1218SignedMixedReadIndexes/65536/pair/3/1
+    ma1218_test.go:175: budget=65536 shape=pair repeat=3 mode=1 bytes=3803544 allocs=15246 cpu=14425000 wall=12182165 gets=38 wire=1015808 hits=64 loads=4 retained=61752 charged=60424 residents=2
+=== RUN   TestMA1218SignedMixedReadIndexes/65536/pair/3/2
+    ma1218_test.go:175: budget=65536 shape=pair repeat=3 mode=2 bytes=5107928 allocs=15490 cpu=16258000 wall=13485629 gets=38 wire=1015808 hits=37 loads=31 retained=53256 charged=53256 residents=1
+=== RUN   TestMA1218SignedMixedReadIndexes/65536/mixed/0/0
+    ma1218_test.go:175: budget=65536 shape=mixed repeat=0 mode=0 bytes=7894360 allocs=15979 cpu=40831000 wall=36203185 gets=38 wire=1097728 hits=29 loads=32 retained=66984 charged=60424 residents=2
+=== RUN   TestMA1218SignedMixedReadIndexes/65536/mixed/0/1
+    ma1218_test.go:175: budget=65536 shape=mixed repeat=0 mode=1 bytes=6363544 allocs=15785 cpu=32856000 wall=28850166 gets=38 wire=1097728 hits=29 loads=32 retained=61752 charged=60424 residents=2
+=== RUN   TestMA1218SignedMixedReadIndexes/65536/mixed/0/2
+    ma1218_test.go:175: budget=65536 shape=mixed repeat=0 mode=2 bytes=5923976 allocs=15707 cpu=34369000 wall=31957137 gets=38 wire=1097728 hits=29 loads=32 retained=53256 charged=53256 residents=1
+=== RUN   TestMA1218SignedMixedReadIndexes/65536/mixed/0/3
+    ma1218_test.go:175: budget=65536 shape=mixed repeat=0 mode=3 bytes=5840576 allocs=15687 cpu=35601000 wall=31235880 gets=38 wire=1097728 hits=29 loads=32 retained=61752 charged=61752 residents=2
+=== RUN   TestMA1218SignedMixedReadIndexes/65536/mixed/1/1
+    ma1218_test.go:175: budget=65536 shape=mixed repeat=1 mode=1 bytes=5840560 allocs=15694 cpu=34497000 wall=30037996 gets=38 wire=1097728 hits=29 loads=32 retained=61752 charged=60424 residents=2
+=== RUN   TestMA1218SignedMixedReadIndexes/65536/mixed/1/2
+    ma1218_test.go:175: budget=65536 shape=mixed repeat=1 mode=2 bytes=6732328 allocs=15696 cpu=33585000 wall=29473095 gets=38 wire=1097728 hits=29 loads=32 retained=53256 charged=53256 residents=1
+=== RUN   TestMA1218SignedMixedReadIndexes/65536/mixed/1/3
+    ma1218_test.go:175: budget=65536 shape=mixed repeat=1 mode=3 bytes=6382016 allocs=15704 cpu=36796000 wall=33464124 gets=38 wire=1097728 hits=29 loads=32 retained=61752 charged=61752 residents=2
+=== RUN   TestMA1218SignedMixedReadIndexes/65536/mixed/1/0
+    ma1218_test.go:175: budget=65536 shape=mixed repeat=1 mode=0 bytes=6192616 allocs=15704 cpu=34368000 wall=30358232 gets=38 wire=1097728 hits=29 loads=32 retained=66984 charged=60424 residents=2
+=== RUN   TestMA1218SignedMixedReadIndexes/65536/mixed/2/2
+    ma1218_test.go:175: budget=65536 shape=mixed repeat=2 mode=2 bytes=6193752 allocs=15696 cpu=34421000 wall=29852937 gets=38 wire=1097728 hits=29 loads=32 retained=53256 charged=53256 residents=1
+=== RUN   TestMA1218SignedMixedReadIndexes/65536/mixed/2/3
+    ma1218_test.go:175: budget=65536 shape=mixed repeat=2 mode=3 bytes=6383736 allocs=15693 cpu=40374000 wall=35375934 gets=38 wire=1097728 hits=29 loads=32 retained=61752 charged=61752 residents=2
+=== RUN   TestMA1218SignedMixedReadIndexes/65536/mixed/2/0
+    ma1218_test.go:175: budget=65536 shape=mixed repeat=2 mode=0 bytes=6191712 allocs=15685 cpu=40692000 wall=35011225 gets=38 wire=1097728 hits=29 loads=32 retained=66984 charged=60424 residents=2
+=== RUN   TestMA1218SignedMixedReadIndexes/65536/mixed/2/1
+    ma1218_test.go:175: budget=65536 shape=mixed repeat=2 mode=1 bytes=5840152 allocs=15684 cpu=35497000 wall=30927094 gets=38 wire=1097728 hits=29 loads=32 retained=61752 charged=60424 residents=2
+=== RUN   TestMA1218SignedMixedReadIndexes/65536/mixed/3/3
+    ma1218_test.go:175: budget=65536 shape=mixed repeat=3 mode=3 bytes=6653584 allocs=15692 cpu=33377000 wall=28934974 gets=38 wire=1097728 hits=29 loads=32 retained=61752 charged=61752 residents=2
+=== RUN   TestMA1218SignedMixedReadIndexes/65536/mixed/3/0
+    ma1218_test.go:175: budget=65536 shape=mixed repeat=3 mode=0 bytes=6462216 allocs=15688 cpu=34253000 wall=30090731 gets=38 wire=1097728 hits=29 loads=32 retained=66984 charged=60424 residents=2
+=== RUN   TestMA1218SignedMixedReadIndexes/65536/mixed/3/1
+    ma1218_test.go:175: budget=65536 shape=mixed repeat=3 mode=1 bytes=5840280 allocs=15687 cpu=39383000 wall=35354252 gets=38 wire=1097728 hits=29 loads=32 retained=61752 charged=60424 residents=2
+=== RUN   TestMA1218SignedMixedReadIndexes/65536/mixed/3/2
+    ma1218_test.go:175: budget=65536 shape=mixed repeat=3 mode=2 bytes=6195904 allocs=15733 cpu=37094000 wall=32855789 gets=38 wire=1097728 hits=29 loads=32 retained=53256 charged=53256 residents=1
+=== RUN   TestMA1218SignedMixedReadIndexes/131072/pair/0/0
+    ma1218_test.go:175: budget=131072 shape=pair repeat=0 mode=0 bytes=3751816 allocs=15246 cpu=17076000 wall=14548108 gets=38 wire=1015808 hits=65 loads=3 retained=85532 charged=77892 residents=3
+=== RUN   TestMA1218SignedMixedReadIndexes/131072/pair/0/1
+    ma1218_test.go:175: budget=131072 shape=pair repeat=0 mode=1 bytes=4285568 allocs=15240 cpu=17844000 wall=14286499 gets=38 wire=1015808 hits=65 loads=3 retained=79444 charged=77892 residents=3
+=== RUN   TestMA1218SignedMixedReadIndexes/131072/pair/0/2
+    ma1218_test.go:175: budget=131072 shape=pair repeat=0 mode=2 bytes=3751624 allocs=15251 cpu=16222000 wall=13284801 gets=38 wire=1015808 hits=65 loads=3 retained=85532 charged=85532 residents=3
+=== RUN   TestMA1218SignedMixedReadIndexes/131072/pair/0/3
+    ma1218_test.go:175: budget=131072 shape=pair repeat=0 mode=3 bytes=3745376 allocs=15243 cpu=15768000 wall=12983822 gets=38 wire=1015808 hits=65 loads=3 retained=79444 charged=79444 residents=3
+=== RUN   TestMA1218SignedMixedReadIndexes/131072/pair/1/1
+    ma1218_test.go:175: budget=131072 shape=pair repeat=1 mode=1 bytes=4015144 allocs=15239 cpu=18048000 wall=15760935 gets=38 wire=1015808 hits=65 loads=3 retained=79444 charged=77892 residents=3
+=== RUN   TestMA1218SignedMixedReadIndexes/131072/pair/1/2
+    ma1218_test.go:175: budget=131072 shape=pair repeat=1 mode=2 bytes=4292472 allocs=15253 cpu=15969000 wall=13077448 gets=38 wire=1015808 hits=65 loads=3 retained=85532 charged=85532 residents=3
+=== RUN   TestMA1218SignedMixedReadIndexes/131072/pair/1/3
+    ma1218_test.go:175: budget=131072 shape=pair repeat=1 mode=3 bytes=3744776 allocs=15238 cpu=14813000 wall=12399002 gets=38 wire=1015808 hits=65 loads=3 retained=79444 charged=79444 residents=3
+=== RUN   TestMA1218SignedMixedReadIndexes/131072/pair/1/0
+    ma1218_test.go:175: budget=131072 shape=pair repeat=1 mode=0 bytes=4292072 allocs=15248 cpu=15766000 wall=13182496 gets=38 wire=1015808 hits=65 loads=3 retained=85532 charged=77892 residents=3
+=== RUN   TestMA1218SignedMixedReadIndexes/131072/pair/2/2
+    ma1218_test.go:175: budget=131072 shape=pair repeat=2 mode=2 bytes=3751288 allocs=15240 cpu=15021000 wall=12555752 gets=38 wire=1015808 hits=65 loads=3 retained=85532 charged=85532 residents=3
+=== RUN   TestMA1218SignedMixedReadIndexes/131072/pair/2/3
+    ma1218_test.go:175: budget=131072 shape=pair repeat=2 mode=3 bytes=3746480 allocs=15258 cpu=17369000 wall=14411051 gets=38 wire=1015808 hits=65 loads=3 retained=79444 charged=79444 residents=3
+=== RUN   TestMA1218SignedMixedReadIndexes/131072/pair/2/0
+    ma1218_test.go:175: budget=131072 shape=pair repeat=2 mode=0 bytes=4021408 allocs=15239 cpu=15633000 wall=12849240 gets=38 wire=1015808 hits=65 loads=3 retained=85532 charged=77892 residents=3
+=== RUN   TestMA1218SignedMixedReadIndexes/131072/pair/2/1
+    ma1218_test.go:175: budget=131072 shape=pair repeat=2 mode=1 bytes=3745544 allocs=15259 cpu=16136000 wall=13169012 gets=38 wire=1015808 hits=65 loads=3 retained=79444 charged=77892 residents=3
+=== RUN   TestMA1218SignedMixedReadIndexes/131072/pair/3/3
+    ma1218_test.go:175: budget=131072 shape=pair repeat=3 mode=3 bytes=4017000 allocs=15239 cpu=15576000 wall=12786736 gets=38 wire=1015808 hits=65 loads=3 retained=79444 charged=79444 residents=3
+=== RUN   TestMA1218SignedMixedReadIndexes/131072/pair/3/0
+    ma1218_test.go:175: budget=131072 shape=pair repeat=3 mode=0 bytes=3750936 allocs=15237 cpu=14896000 wall=12167148 gets=38 wire=1015808 hits=65 loads=3 retained=85532 charged=77892 residents=3
+=== RUN   TestMA1218SignedMixedReadIndexes/131072/pair/3/1
+    ma1218_test.go:175: budget=131072 shape=pair repeat=3 mode=1 bytes=3747024 allocs=15242 cpu=14836000 wall=12274569 gets=38 wire=1015808 hits=65 loads=3 retained=79444 charged=77892 residents=3
+=== RUN   TestMA1218SignedMixedReadIndexes/131072/pair/3/2
+    ma1218_test.go:175: budget=131072 shape=pair repeat=3 mode=2 bytes=4291680 allocs=15239 cpu=15268000 wall=12407030 gets=38 wire=1015808 hits=65 loads=3 retained=85532 charged=85532 residents=3
+=== RUN   TestMA1218SignedMixedReadIndexes/131072/mixed/0/0
+    ma1218_test.go:175: budget=131072 shape=mixed repeat=0 mode=0 bytes=5401032 allocs=15468 cpu=33861000 wall=29996583 gets=38 wire=1097728 hits=56 loads=5 retained=123247 charged=113767 residents=3
+=== RUN   TestMA1218SignedMixedReadIndexes/131072/mixed/0/1
+    ma1218_test.go:175: budget=131072 shape=mixed repeat=0 mode=1 bytes=4708392 allocs=15454 cpu=37749000 wall=33354255 gets=38 wire=1097728 hits=56 loads=5 retained=115687 charged=113767 residents=3
+=== RUN   TestMA1218SignedMixedReadIndexes/131072/mixed/0/2
+    ma1218_test.go:175: budget=131072 shape=mixed repeat=0 mode=2 bytes=5261376 allocs=15463 cpu=34972000 wall=30140605 gets=38 wire=1097728 hits=56 loads=5 retained=123247 charged=123247 residents=3
+=== RUN   TestMA1218SignedMixedReadIndexes/131072/mixed/0/3
+    ma1218_test.go:175: budget=131072 shape=mixed repeat=0 mode=3 bytes=4711048 allocs=15458 cpu=35631000 wall=30985552 gets=38 wire=1097728 hits=56 loads=5 retained=115687 charged=115687 residents=3
+=== RUN   TestMA1218SignedMixedReadIndexes/131072/mixed/1/1
+    ma1218_test.go:175: budget=131072 shape=mixed repeat=1 mode=1 bytes=4708872 allocs=15454 cpu=35575000 wall=30737614 gets=38 wire=1097728 hits=56 loads=5 retained=115687 charged=113767 residents=3
+=== RUN   TestMA1218SignedMixedReadIndexes/131072/mixed/1/2
+    ma1218_test.go:175: budget=131072 shape=mixed repeat=1 mode=2 bytes=4722728 allocs=15462 cpu=34366000 wall=29959257 gets=38 wire=1097728 hits=56 loads=5 retained=123247 charged=123247 residents=3
+=== RUN   TestMA1218SignedMixedReadIndexes/131072/mixed/1/3
+    ma1218_test.go:175: budget=131072 shape=mixed repeat=1 mode=3 bytes=5249584 allocs=15456 cpu=32695000 wall=28510153 gets=38 wire=1097728 hits=56 loads=5 retained=115687 charged=115687 residents=3
+=== RUN   TestMA1218SignedMixedReadIndexes/131072/mixed/1/0
+    ma1218_test.go:175: budget=131072 shape=mixed repeat=1 mode=0 bytes=5532536 allocs=15470 cpu=28776000 wall=24979097 gets=38 wire=1097728 hits=56 loads=5 retained=123247 charged=113767 residents=3
+=== RUN   TestMA1218SignedMixedReadIndexes/131072/mixed/2/2
+    ma1218_test.go:175: budget=131072 shape=mixed repeat=2 mode=2 bytes=4990488 allocs=15450 cpu=32487000 wall=28593160 gets=38 wire=1097728 hits=56 loads=5 retained=123247 charged=123247 residents=3
+=== RUN   TestMA1218SignedMixedReadIndexes/131072/mixed/2/3
+    ma1218_test.go:175: budget=131072 shape=mixed repeat=2 mode=3 bytes=4708744 allocs=15453 cpu=27852000 wall=24502915 gets=38 wire=1097728 hits=56 loads=5 retained=115687 charged=115687 residents=3
+=== RUN   TestMA1218SignedMixedReadIndexes/131072/mixed/2/0
+    ma1218_test.go:175: budget=131072 shape=mixed repeat=2 mode=0 bytes=4720592 allocs=15453 cpu=32503000 wall=28036001 gets=38 wire=1097728 hits=56 loads=5 retained=123247 charged=113767 residents=3
+=== RUN   TestMA1218SignedMixedReadIndexes/131072/mixed/2/1
+    ma1218_test.go:175: budget=131072 shape=mixed repeat=2 mode=1 bytes=5519176 allocs=15452 cpu=32784000 wall=28667051 gets=38 wire=1097728 hits=56 loads=5 retained=115687 charged=113767 residents=3
+=== RUN   TestMA1218SignedMixedReadIndexes/131072/mixed/3/3
+    ma1218_test.go:175: budget=131072 shape=mixed repeat=3 mode=3 bytes=4979144 allocs=15455 cpu=30346000 wall=26199794 gets=38 wire=1097728 hits=56 loads=5 retained=115687 charged=115687 residents=3
+=== RUN   TestMA1218SignedMixedReadIndexes/131072/mixed/3/0
+    ma1218_test.go:175: budget=131072 shape=mixed repeat=3 mode=0 bytes=4990888 allocs=15460 cpu=36938000 wall=32559662 gets=38 wire=1097728 hits=56 loads=5 retained=123247 charged=113767 residents=3
+=== RUN   TestMA1218SignedMixedReadIndexes/131072/mixed/3/1
+    ma1218_test.go:175: budget=131072 shape=mixed repeat=3 mode=1 bytes=4708176 allocs=15448 cpu=32832000 wall=28229466 gets=38 wire=1097728 hits=56 loads=5 retained=115687 charged=113767 residents=3
+=== RUN   TestMA1218SignedMixedReadIndexes/131072/mixed/3/2
+    ma1218_test.go:175: budget=131072 shape=mixed repeat=3 mode=2 bytes=4720824 allocs=15456 cpu=32212000 wall=28381845 gets=38 wire=1097728 hits=56 loads=5 retained=123247 charged=123247 residents=3
+=== RUN   TestMA1218SignedMixedReadIndexes/524288/pair/0/0
+    ma1218_test.go:175: budget=524288 shape=pair repeat=0 mode=0 bytes=3751248 allocs=15238 cpu=15763000 wall=13289698 gets=38 wire=1015808 hits=65 loads=3 retained=85532 charged=77892 residents=3
+=== RUN   TestMA1218SignedMixedReadIndexes/524288/pair/0/1
+    ma1218_test.go:175: budget=524288 shape=pair repeat=0 mode=1 bytes=3746872 allocs=15240 cpu=12719000 wall=13797988 gets=38 wire=1015808 hits=65 loads=3 retained=79444 charged=77892 residents=3
+=== RUN   TestMA1218SignedMixedReadIndexes/524288/pair/0/2
+    ma1218_test.go:175: budget=524288 shape=pair repeat=0 mode=2 bytes=4291808 allocs=15240 cpu=15957000 wall=13089773 gets=38 wire=1015808 hits=65 loads=3 retained=85532 charged=85532 residents=3
+=== RUN   TestMA1218SignedMixedReadIndexes/524288/pair/0/3
+    ma1218_test.go:175: budget=524288 shape=pair repeat=0 mode=3 bytes=3747328 allocs=15261 cpu=16417000 wall=13410370 gets=38 wire=1015808 hits=65 loads=3 retained=79444 charged=79444 residents=3
+=== RUN   TestMA1218SignedMixedReadIndexes/524288/pair/1/1
+    ma1218_test.go:175: budget=524288 shape=pair repeat=1 mode=1 bytes=4016352 allocs=15256 cpu=16281000 wall=13419704 gets=38 wire=1015808 hits=65 loads=3 retained=79444 charged=77892 residents=3
+=== RUN   TestMA1218SignedMixedReadIndexes/524288/pair/1/2
+    ma1218_test.go:175: budget=524288 shape=pair repeat=1 mode=2 bytes=4292392 allocs=15246 cpu=16873000 wall=13958215 gets=38 wire=1015808 hits=65 loads=3 retained=85532 charged=85532 residents=3
+=== RUN   TestMA1218SignedMixedReadIndexes/524288/pair/1/3
+    ma1218_test.go:175: budget=524288 shape=pair repeat=1 mode=3 bytes=3745984 allocs=15249 cpu=16409000 wall=13506790 gets=38 wire=1015808 hits=65 loads=3 retained=79444 charged=79444 residents=3
+=== RUN   TestMA1218SignedMixedReadIndexes/524288/pair/1/0
+    ma1218_test.go:175: budget=524288 shape=pair repeat=1 mode=0 bytes=4022024 allocs=15245 cpu=17669000 wall=14727198 gets=38 wire=1015808 hits=65 loads=3 retained=85532 charged=77892 residents=3
+=== RUN   TestMA1218SignedMixedReadIndexes/524288/pair/2/2
+    ma1218_test.go:175: budget=524288 shape=pair repeat=2 mode=2 bytes=4021528 allocs=15241 cpu=17074000 wall=14166404 gets=38 wire=1015808 hits=65 loads=3 retained=85532 charged=85532 residents=3
+=== RUN   TestMA1218SignedMixedReadIndexes/524288/pair/2/3
+    ma1218_test.go:175: budget=524288 shape=pair repeat=2 mode=3 bytes=3745384 allocs=15251 cpu=16959000 wall=13616747 gets=38 wire=1015808 hits=65 loads=3 retained=79444 charged=79444 residents=3
+=== RUN   TestMA1218SignedMixedReadIndexes/524288/pair/2/0
+    ma1218_test.go:175: budget=524288 shape=pair repeat=2 mode=0 bytes=3751280 allocs=15240 cpu=16187000 wall=13474091 gets=38 wire=1015808 hits=65 loads=3 retained=85532 charged=77892 residents=3
+=== RUN   TestMA1218SignedMixedReadIndexes/524288/pair/2/1
+    ma1218_test.go:175: budget=524288 shape=pair repeat=2 mode=1 bytes=3745480 allocs=15245 cpu=16810000 wall=13711088 gets=38 wire=1015808 hits=65 loads=3 retained=79444 charged=77892 residents=3
+=== RUN   TestMA1218SignedMixedReadIndexes/524288/pair/3/3
+    ma1218_test.go:175: budget=524288 shape=pair repeat=3 mode=3 bytes=4285568 allocs=15241 cpu=18082000 wall=15051381 gets=38 wire=1015808 hits=65 loads=3 retained=79444 charged=79444 residents=3
+=== RUN   TestMA1218SignedMixedReadIndexes/524288/pair/3/0
+    ma1218_test.go:175: budget=524288 shape=pair repeat=3 mode=0 bytes=3739224 allocs=15180 cpu=54913000 wall=49231305 gets=38 wire=1015808 hits=65 loads=3 retained=85532 charged=77892 residents=3
+=== RUN   TestMA1218SignedMixedReadIndexes/524288/pair/3/1
+    ma1218_test.go:175: budget=524288 shape=pair repeat=3 mode=1 bytes=4266672 allocs=15159 cpu=472834000 wall=390617705 gets=38 wire=1015808 hits=65 loads=3 retained=79444 charged=77892 residents=3
+=== RUN   TestMA1218SignedMixedReadIndexes/524288/pair/3/2
+    ma1218_test.go:175: budget=524288 shape=pair repeat=3 mode=2 bytes=4028992 allocs=15196 cpu=33251000 wall=28271561 gets=38 wire=1015808 hits=65 loads=3 retained=85532 charged=85532 residents=3
+=== RUN   TestMA1218SignedMixedReadIndexes/524288/mixed/0/0
+    ma1218_test.go:175: budget=524288 shape=mixed repeat=0 mode=0 bytes=5347104 allocs=15469 cpu=41820000 wall=36551114 gets=38 wire=1097728 hits=57 loads=4 retained=141795 charged=131235 residents=4
+=== RUN   TestMA1218SignedMixedReadIndexes/524288/mixed/0/1
+    ma1218_test.go:175: budget=524288 shape=mixed repeat=0 mode=1 bytes=4920232 allocs=15454 cpu=31007000 wall=27029660 gets=38 wire=1097728 hits=57 loads=4 retained=133379 charged=131235 residents=4
+=== RUN   TestMA1218SignedMixedReadIndexes/524288/mixed/0/2
+    ma1218_test.go:175: budget=524288 shape=mixed repeat=0 mode=2 bytes=4929032 allocs=15447 cpu=32103000 wall=27533800 gets=38 wire=1097728 hits=57 loads=4 retained=141795 charged=141795 residents=4
+=== RUN   TestMA1218SignedMixedReadIndexes/524288/mixed/0/3
+    ma1218_test.go:175: budget=524288 shape=mixed repeat=0 mode=3 bytes=4919408 allocs=15437 cpu=37662000 wall=33198414 gets=38 wire=1097728 hits=57 loads=4 retained=133379 charged=133379 residents=4
+=== RUN   TestMA1218SignedMixedReadIndexes/524288/mixed/1/1
+    ma1218_test.go:175: budget=524288 shape=mixed repeat=1 mode=1 bytes=4921040 allocs=15454 cpu=46880000 wall=42543496 gets=38 wire=1097728 hits=57 loads=4 retained=133379 charged=131235 residents=4
+=== RUN   TestMA1218SignedMixedReadIndexes/524288/mixed/1/2
+    ma1218_test.go:175: budget=524288 shape=mixed repeat=1 mode=2 bytes=4928512 allocs=15443 cpu=34049000 wall=29421532 gets=38 wire=1097728 hits=57 loads=4 retained=141795 charged=141795 residents=4
+=== RUN   TestMA1218SignedMixedReadIndexes/524288/mixed/1/3
+    ma1218_test.go:175: budget=524288 shape=mixed repeat=1 mode=3 bytes=4649432 allocs=15442 cpu=34702000 wall=30367401 gets=38 wire=1097728 hits=57 loads=4 retained=133379 charged=133379 residents=4
+=== RUN   TestMA1218SignedMixedReadIndexes/524288/mixed/1/0
+    ma1218_test.go:175: budget=524288 shape=mixed repeat=1 mode=0 bytes=4928864 allocs=15446 cpu=32821000 wall=28494836 gets=38 wire=1097728 hits=57 loads=4 retained=141795 charged=131235 residents=4
+=== RUN   TestMA1218SignedMixedReadIndexes/524288/mixed/2/2
+    ma1218_test.go:175: budget=524288 shape=mixed repeat=2 mode=2 bytes=5199096 allocs=15453 cpu=40544000 wall=35571855 gets=38 wire=1097728 hits=57 loads=4 retained=141795 charged=141795 residents=4
+=== RUN   TestMA1218SignedMixedReadIndexes/524288/mixed/2/3
+    ma1218_test.go:175: budget=524288 shape=mixed repeat=2 mode=3 bytes=4919648 allocs=15442 cpu=35004000 wall=30180029 gets=38 wire=1097728 hits=57 loads=4 retained=133379 charged=133379 residents=4
+=== RUN   TestMA1218SignedMixedReadIndexes/524288/mixed/2/0
+    ma1218_test.go:175: budget=524288 shape=mixed repeat=2 mode=0 bytes=5199440 allocs=15450 cpu=36315000 wall=31049478 gets=38 wire=1097728 hits=57 loads=4 retained=141795 charged=131235 residents=4
+=== RUN   TestMA1218SignedMixedReadIndexes/524288/mixed/2/1
+    ma1218_test.go:175: budget=524288 shape=mixed repeat=2 mode=1 bytes=4919848 allocs=15444 cpu=34310000 wall=29778143 gets=38 wire=1097728 hits=57 loads=4 retained=133379 charged=131235 residents=4
+=== RUN   TestMA1218SignedMixedReadIndexes/524288/mixed/3/3
+    ma1218_test.go:175: budget=524288 shape=mixed repeat=3 mode=3 bytes=4649288 allocs=15440 cpu=31555000 wall=27342851 gets=38 wire=1097728 hits=57 loads=4 retained=133379 charged=133379 residents=4
+=== RUN   TestMA1218SignedMixedReadIndexes/524288/mixed/3/0
+    ma1218_test.go:175: budget=524288 shape=mixed repeat=3 mode=0 bytes=4929008 allocs=15447 cpu=33173000 wall=28921949 gets=38 wire=1097728 hits=57 loads=4 retained=141795 charged=131235 residents=4
+=== RUN   TestMA1218SignedMixedReadIndexes/524288/mixed/3/1
+    ma1218_test.go:175: budget=524288 shape=mixed repeat=3 mode=1 bytes=4919456 allocs=15440 cpu=32663000 wall=27916666 gets=38 wire=1097728 hits=57 loads=4 retained=133379 charged=131235 residents=4
+=== RUN   TestMA1218SignedMixedReadIndexes/524288/mixed/3/2
+    ma1218_test.go:175: budget=524288 shape=mixed repeat=3 mode=2 bytes=4928568 allocs=15444 cpu=32918000 wall=28351250 gets=38 wire=1097728 hits=57 loads=4 retained=141795 charged=141795 residents=4
+--- PASS: TestMA1218SignedMixedReadIndexes (6.82s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/65536/pair/0/0 (0.34s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/65536/pair/0/1 (0.08s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/65536/pair/0/2 (0.02s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/65536/pair/0/3 (0.02s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/65536/pair/1/1 (0.02s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/65536/pair/1/2 (0.02s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/65536/pair/1/3 (0.01s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/65536/pair/1/0 (0.01s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/65536/pair/2/2 (0.02s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/65536/pair/2/3 (0.01s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/65536/pair/2/0 (0.01s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/65536/pair/2/1 (0.02s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/65536/pair/3/3 (0.01s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/65536/pair/3/0 (0.02s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/65536/pair/3/1 (0.02s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/65536/pair/3/2 (0.02s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/65536/mixed/0/0 (0.04s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/65536/mixed/0/1 (0.03s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/65536/mixed/0/2 (0.04s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/65536/mixed/0/3 (0.04s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/65536/mixed/1/1 (0.03s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/65536/mixed/1/2 (0.03s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/65536/mixed/1/3 (0.05s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/65536/mixed/1/0 (0.04s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/65536/mixed/2/2 (0.03s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/65536/mixed/2/3 (0.04s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/65536/mixed/2/0 (0.04s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/65536/mixed/2/1 (0.03s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/65536/mixed/3/3 (0.03s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/65536/mixed/3/0 (0.03s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/65536/mixed/3/1 (0.04s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/65536/mixed/3/2 (0.04s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/131072/pair/0/0 (0.02s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/131072/pair/0/1 (0.02s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/131072/pair/0/2 (0.02s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/131072/pair/0/3 (0.02s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/131072/pair/1/1 (0.02s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/131072/pair/1/2 (0.02s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/131072/pair/1/3 (0.02s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/131072/pair/1/0 (0.02s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/131072/pair/2/2 (0.02s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/131072/pair/2/3 (0.02s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/131072/pair/2/0 (0.02s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/131072/pair/2/1 (0.02s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/131072/pair/3/3 (0.02s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/131072/pair/3/0 (0.01s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/131072/pair/3/1 (0.01s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/131072/pair/3/2 (0.02s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/131072/mixed/0/0 (0.03s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/131072/mixed/0/1 (0.04s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/131072/mixed/0/2 (0.03s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/131072/mixed/0/3 (0.04s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/131072/mixed/1/1 (0.03s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/131072/mixed/1/2 (0.03s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/131072/mixed/1/3 (0.03s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/131072/mixed/1/0 (0.03s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/131072/mixed/2/2 (0.03s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/131072/mixed/2/3 (0.03s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/131072/mixed/2/0 (0.03s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/131072/mixed/2/1 (0.03s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/131072/mixed/3/3 (0.03s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/131072/mixed/3/0 (0.04s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/131072/mixed/3/1 (0.03s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/131072/mixed/3/2 (0.03s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/524288/pair/0/0 (0.02s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/524288/pair/0/1 (0.02s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/524288/pair/0/2 (0.02s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/524288/pair/0/3 (0.02s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/524288/pair/1/1 (0.02s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/524288/pair/1/2 (0.02s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/524288/pair/1/3 (0.02s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/524288/pair/1/0 (0.02s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/524288/pair/2/2 (0.02s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/524288/pair/2/3 (0.02s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/524288/pair/2/0 (0.02s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/524288/pair/2/1 (0.02s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/524288/pair/3/3 (0.02s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/524288/pair/3/0 (0.06s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/524288/pair/3/1 (0.42s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/524288/pair/3/2 (0.06s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/524288/mixed/0/0 (0.04s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/524288/mixed/0/1 (0.03s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/524288/mixed/0/2 (0.03s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/524288/mixed/0/3 (0.04s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/524288/mixed/1/1 (0.05s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/524288/mixed/1/2 (0.03s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/524288/mixed/1/3 (0.03s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/524288/mixed/1/0 (0.03s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/524288/mixed/2/2 (0.04s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/524288/mixed/2/3 (0.04s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/524288/mixed/2/0 (0.03s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/524288/mixed/2/1 (0.03s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/524288/mixed/3/3 (0.03s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/524288/mixed/3/0 (0.03s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/524288/mixed/3/1 (0.03s)
+    --- PASS: TestMA1218SignedMixedReadIndexes/524288/mixed/3/2 (0.03s)
+PASS
+ok  	zeros3	6.835s
