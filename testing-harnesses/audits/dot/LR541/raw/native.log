@@ -1,0 +1,45 @@
+=== RUN   TestLR541SegmentReadGeometry
+=== RUN   TestLR541SegmentReadGeometry/dedup
+    lr541_test.go:127: LR541 row lane=dedup units=2048 gap=0 limit=16384 base_ops=6144 base_bytes=462848 modeled_ops=4096 modeled_bytes=454656
+    lr541_test.go:127: LR541 row lane=dedup units=2048 gap=0 limit=32768 base_ops=6144 base_bytes=462848 modeled_ops=4096 modeled_bytes=454656
+    lr541_test.go:127: LR541 row lane=dedup units=2048 gap=0 limit=65536 base_ops=6144 base_bytes=462848 modeled_ops=4096 modeled_bytes=454656
+    lr541_test.go:127: LR541 row lane=dedup units=2048 gap=128 limit=16384 base_ops=6144 base_bytes=462848 modeled_ops=42 modeled_bytes=682087
+    lr541_test.go:127: LR541 row lane=dedup units=2048 gap=128 limit=32768 base_ops=6144 base_bytes=462848 modeled_ops=21 modeled_bytes=684124
+    lr541_test.go:127: LR541 row lane=dedup units=2048 gap=128 limit=65536 base_ops=6144 base_bytes=462848 modeled_ops=11 modeled_bytes=685094
+    lr541_test.go:127: LR541 row lane=dedup units=2048 gap=512 limit=16384 base_ops=6144 base_bytes=462848 modeled_ops=42 modeled_bytes=682087
+    lr541_test.go:127: LR541 row lane=dedup units=2048 gap=512 limit=32768 base_ops=6144 base_bytes=462848 modeled_ops=21 modeled_bytes=684124
+    lr541_test.go:127: LR541 row lane=dedup units=2048 gap=512 limit=65536 base_ops=6144 base_bytes=462848 modeled_ops=11 modeled_bytes=685094
+    lr541_test.go:127: LR541 row lane=dedup units=2048 gap=4096 limit=16384 base_ops=6144 base_bytes=462848 modeled_ops=42 modeled_bytes=682087
+    lr541_test.go:127: LR541 row lane=dedup units=2048 gap=4096 limit=32768 base_ops=6144 base_bytes=462848 modeled_ops=21 modeled_bytes=684124
+    lr541_test.go:127: LR541 row lane=dedup units=2048 gap=4096 limit=65536 base_ops=6144 base_bytes=462848 modeled_ops=11 modeled_bytes=685094
+=== RUN   TestLR541SegmentReadGeometry/mixed
+    lr541_test.go:127: LR541 row lane=mixed units=256 gap=0 limit=16384 base_ops=947 base_bytes=58832 modeled_ops=691 modeled_bytes=57808
+    lr541_test.go:127: LR541 row lane=mixed units=256 gap=0 limit=32768 base_ops=947 base_bytes=58832 modeled_ops=691 modeled_bytes=57808
+    lr541_test.go:127: LR541 row lane=mixed units=256 gap=0 limit=65536 base_ops=947 base_bytes=58832 modeled_ops=691 modeled_bytes=57808
+    lr541_test.go:127: LR541 row lane=mixed units=256 gap=128 limit=16384 base_ops=947 base_bytes=58832 modeled_ops=189 modeled_bytes=85847
+    lr541_test.go:127: LR541 row lane=mixed units=256 gap=128 limit=32768 base_ops=947 base_bytes=58832 modeled_ops=189 modeled_bytes=85847
+    lr541_test.go:127: LR541 row lane=mixed units=256 gap=128 limit=65536 base_ops=947 base_bytes=58832 modeled_ops=189 modeled_bytes=85847
+    lr541_test.go:127: LR541 row lane=mixed units=256 gap=512 limit=16384 base_ops=947 base_bytes=58832 modeled_ops=180 modeled_bytes=87332
+    lr541_test.go:127: LR541 row lane=mixed units=256 gap=512 limit=32768 base_ops=947 base_bytes=58832 modeled_ops=180 modeled_bytes=87332
+    lr541_test.go:127: LR541 row lane=mixed units=256 gap=512 limit=65536 base_ops=947 base_bytes=58832 modeled_ops=180 modeled_bytes=87332
+    lr541_test.go:127: LR541 row lane=mixed units=256 gap=4096 limit=16384 base_ops=947 base_bytes=58832 modeled_ops=162 modeled_bytes=134324
+    lr541_test.go:127: LR541 row lane=mixed units=256 gap=4096 limit=32768 base_ops=947 base_bytes=58832 modeled_ops=162 modeled_bytes=134324
+    lr541_test.go:127: LR541 row lane=mixed units=256 gap=4096 limit=65536 base_ops=947 base_bytes=58832 modeled_ops=162 modeled_bytes=134324
+=== RUN   TestLR541SegmentReadGeometry/wide
+    lr541_test.go:127: LR541 row lane=wide units=80 gap=0 limit=16384 base_ops=328 base_bytes=18534 modeled_ops=248 modeled_bytes=18214
+    lr541_test.go:127: LR541 row lane=wide units=80 gap=0 limit=32768 base_ops=328 base_bytes=18534 modeled_ops=248 modeled_bytes=18214
+    lr541_test.go:127: LR541 row lane=wide units=80 gap=0 limit=65536 base_ops=328 base_bytes=18534 modeled_ops=248 modeled_bytes=18214
+    lr541_test.go:127: LR541 row lane=wide units=80 gap=128 limit=16384 base_ops=328 base_bytes=18534 modeled_ops=118 modeled_bytes=24425
+    lr541_test.go:127: LR541 row lane=wide units=80 gap=128 limit=32768 base_ops=328 base_bytes=18534 modeled_ops=118 modeled_bytes=24425
+    lr541_test.go:127: LR541 row lane=wide units=80 gap=128 limit=65536 base_ops=328 base_bytes=18534 modeled_ops=118 modeled_bytes=24425
+    lr541_test.go:127: LR541 row lane=wide units=80 gap=512 limit=16384 base_ops=328 base_bytes=18534 modeled_ops=89 modeled_bytes=29426
+    lr541_test.go:127: LR541 row lane=wide units=80 gap=512 limit=32768 base_ops=328 base_bytes=18534 modeled_ops=89 modeled_bytes=29426
+    lr541_test.go:127: LR541 row lane=wide units=80 gap=512 limit=65536 base_ops=328 base_bytes=18534 modeled_ops=89 modeled_bytes=29426
+    lr541_test.go:127: LR541 row lane=wide units=80 gap=4096 limit=16384 base_ops=328 base_bytes=18534 modeled_ops=87 modeled_bytes=33553
+    lr541_test.go:127: LR541 row lane=wide units=80 gap=4096 limit=32768 base_ops=328 base_bytes=18534 modeled_ops=87 modeled_bytes=33553
+    lr541_test.go:127: LR541 row lane=wide units=80 gap=4096 limit=65536 base_ops=328 base_bytes=18534 modeled_ops=87 modeled_bytes=33553
+--- PASS: TestLR541SegmentReadGeometry (0.11s)
+    --- PASS: TestLR541SegmentReadGeometry/dedup (0.05s)
+    --- PASS: TestLR541SegmentReadGeometry/mixed (0.03s)
+    --- PASS: TestLR541SegmentReadGeometry/wide (0.03s)
+PASS
