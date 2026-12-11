@@ -1,0 +1,68 @@
+=== RUN   TestMA1209ProbeKernel
+=== RUN   TestMA1209ProbeKernel/empty-file
+    ma1209_test.go:89: lane=empty-file pair=0 reuse=false hits=0 miss=512 cpu=22411000 wall=20331498 alloc=9443872 mallocs=529 retained=0
+    ma1209_test.go:89: lane=empty-file pair=0 reuse=true hits=0 miss=512 cpu=869000 wall=868157 alloc=19432 mallocs=10 retained=16392
+    ma1209_test.go:89: lane=empty-file pair=1 reuse=true hits=0 miss=512 cpu=2054000 wall=1618567 alloc=19464 mallocs=11 retained=16392
+    ma1209_test.go:89: lane=empty-file pair=1 reuse=false hits=0 miss=512 cpu=5056000 wall=3539685 alloc=9438200 mallocs=522 retained=0
+    ma1209_test.go:89: lane=empty-file pair=2 reuse=false hits=0 miss=512 cpu=3382000 wall=2519714 alloc=9438184 mallocs=521 retained=0
+    ma1209_test.go:89: lane=empty-file pair=2 reuse=true hits=0 miss=512 cpu=739000 wall=737911 alloc=19432 mallocs=10 retained=16392
+    ma1209_test.go:89: lane=empty-file pair=3 reuse=true hits=0 miss=512 cpu=538000 wall=537048 alloc=19432 mallocs=10 retained=16392
+    ma1209_test.go:89: lane=empty-file pair=3 reuse=false hits=0 miss=512 cpu=3779000 wall=2790531 alloc=9438296 mallocs=522 retained=0
+    ma1209_test.go:89: lane=empty-file pair=4 reuse=false hits=0 miss=512 cpu=3148000 wall=2049721 alloc=9438184 mallocs=521 retained=0
+    ma1209_test.go:89: lane=empty-file pair=4 reuse=true hits=0 miss=512 cpu=456000 wall=455897 alloc=19432 mallocs=10 retained=16392
+    ma1209_test.go:89: lane=empty-file pair=5 reuse=true hits=0 miss=512 cpu=416000 wall=415686 alloc=19432 mallocs=10 retained=16392
+    ma1209_test.go:89: lane=empty-file pair=5 reuse=false hits=0 miss=512 cpu=3418000 wall=2479853 alloc=9438184 mallocs=521 retained=0
+    ma1209_test.go:89: lane=empty-file pair=6 reuse=false hits=0 miss=512 cpu=3282000 wall=2160993 alloc=9438184 mallocs=521 retained=0
+    ma1209_test.go:89: lane=empty-file pair=6 reuse=true hits=0 miss=512 cpu=434000 wall=434003 alloc=19432 mallocs=10 retained=16392
+=== RUN   TestMA1209ProbeKernel/missing-name
+    ma1209_test.go:89: lane=missing-name pair=0 reuse=false hits=0 miss=512 cpu=488000 wall=487204 alloc=172032 mallocs=1536 retained=0
+    ma1209_test.go:89: lane=missing-name pair=0 reuse=true hits=0 miss=512 cpu=465000 wall=463518 alloc=172032 mallocs=1536 retained=0
+    ma1209_test.go:89: lane=missing-name pair=1 reuse=true hits=0 miss=512 cpu=637000 wall=637150 alloc=172032 mallocs=1536 retained=0
+    ma1209_test.go:89: lane=missing-name pair=1 reuse=false hits=0 miss=512 cpu=466000 wall=464810 alloc=172032 mallocs=1536 retained=0
+    ma1209_test.go:89: lane=missing-name pair=2 reuse=false hits=0 miss=512 cpu=657000 wall=523669 alloc=172032 mallocs=1536 retained=0
+    ma1209_test.go:89: lane=missing-name pair=2 reuse=true hits=0 miss=512 cpu=437000 wall=436267 alloc=172032 mallocs=1536 retained=0
+    ma1209_test.go:89: lane=missing-name pair=3 reuse=true hits=0 miss=512 cpu=579000 wall=579012 alloc=172032 mallocs=1536 retained=0
+    ma1209_test.go:89: lane=missing-name pair=3 reuse=false hits=0 miss=512 cpu=435000 wall=434474 alloc=172032 mallocs=1536 retained=0
+    ma1209_test.go:89: lane=missing-name pair=4 reuse=false hits=0 miss=512 cpu=517000 wall=515976 alloc=172032 mallocs=1536 retained=0
+    ma1209_test.go:89: lane=missing-name pair=4 reuse=true hits=0 miss=512 cpu=616000 wall=615848 alloc=172032 mallocs=1536 retained=0
+    ma1209_test.go:89: lane=missing-name pair=5 reuse=true hits=0 miss=512 cpu=480000 wall=479943 alloc=172032 mallocs=1536 retained=0
+    ma1209_test.go:89: lane=missing-name pair=5 reuse=false hits=0 miss=512 cpu=514000 wall=513393 alloc=172032 mallocs=1536 retained=0
+    ma1209_test.go:89: lane=missing-name pair=6 reuse=false hits=0 miss=512 cpu=465000 wall=464390 alloc=172032 mallocs=1536 retained=0
+    ma1209_test.go:89: lane=missing-name pair=6 reuse=true hits=0 miss=512 cpu=437000 wall=436617 alloc=172032 mallocs=1536 retained=0
+=== RUN   TestMA1209ProbeKernel/sparse
+    ma1209_test.go:89: lane=sparse pair=0 reuse=false hits=64 miss=448 cpu=6237000 wall=4773818 alloc=9438824 mallocs=586 retained=0
+    ma1209_test.go:89: lane=sparse pair=0 reuse=true hits=64 miss=448 cpu=1432000 wall=1300248 alloc=1199592 mallocs=138 retained=16392
+    ma1209_test.go:89: lane=sparse pair=1 reuse=true hits=64 miss=448 cpu=951000 wall=949970 alloc=1199592 mallocs=138 retained=16392
+    ma1209_test.go:89: lane=sparse pair=1 reuse=false hits=64 miss=448 cpu=6508000 wall=3935731 alloc=9439080 mallocs=588 retained=0
+    ma1209_test.go:89: lane=sparse pair=2 reuse=false hits=64 miss=448 cpu=7642000 wall=4229653 alloc=9438840 mallocs=586 retained=0
+    ma1209_test.go:89: lane=sparse pair=2 reuse=true hits=64 miss=448 cpu=2747000 wall=1784176 alloc=1199608 mallocs=138 retained=16392
+    ma1209_test.go:89: lane=sparse pair=3 reuse=true hits=64 miss=448 cpu=2098000 wall=1577946 alloc=1199592 mallocs=138 retained=16392
+    ma1209_test.go:89: lane=sparse pair=3 reuse=false hits=64 miss=448 cpu=6044000 wall=3757468 alloc=9438824 mallocs=586 retained=0
+    ma1209_test.go:89: lane=sparse pair=4 reuse=false hits=64 miss=448 cpu=5639000 wall=3430135 alloc=9438712 mallocs=585 retained=0
+    ma1209_test.go:89: lane=sparse pair=4 reuse=true hits=64 miss=448 cpu=2012000 wall=1338796 alloc=1199592 mallocs=138 retained=16392
+    ma1209_test.go:89: lane=sparse pair=5 reuse=true hits=64 miss=448 cpu=2351000 wall=1558006 alloc=1199608 mallocs=138 retained=16392
+    ma1209_test.go:89: lane=sparse pair=5 reuse=false hits=64 miss=448 cpu=5418000 wall=3401852 alloc=9438728 mallocs=585 retained=0
+    ma1209_test.go:89: lane=sparse pair=6 reuse=false hits=64 miss=448 cpu=5762000 wall=3558138 alloc=9438712 mallocs=585 retained=0
+    ma1209_test.go:89: lane=sparse pair=6 reuse=true hits=64 miss=448 cpu=2485000 wall=1557334 alloc=1199592 mallocs=138 retained=16392
+=== RUN   TestMA1209ProbeKernel/dense
+    ma1209_test.go:89: lane=dense pair=0 reuse=false hits=512 miss=0 cpu=4821000 wall=4439575 alloc=9424888 mallocs=1033 retained=0
+    ma1209_test.go:89: lane=dense pair=0 reuse=true hits=512 miss=0 cpu=4999000 wall=3819361 alloc=9424872 mallocs=1033 retained=0
+    ma1209_test.go:89: lane=dense pair=1 reuse=true hits=512 miss=0 cpu=3373000 wall=2905996 alloc=9424872 mallocs=1033 retained=0
+    ma1209_test.go:89: lane=dense pair=1 reuse=false hits=512 miss=0 cpu=3194000 wall=2698213 alloc=9424888 mallocs=1033 retained=0
+    ma1209_test.go:89: lane=dense pair=2 reuse=false hits=512 miss=0 cpu=3094000 wall=2643340 alloc=9424888 mallocs=1033 retained=0
+    ma1209_test.go:89: lane=dense pair=2 reuse=true hits=512 miss=0 cpu=3085000 wall=2645163 alloc=9424888 mallocs=1033 retained=0
+    ma1209_test.go:89: lane=dense pair=3 reuse=true hits=512 miss=0 cpu=2836000 wall=2443199 alloc=9424872 mallocs=1033 retained=0
+    ma1209_test.go:89: lane=dense pair=3 reuse=false hits=512 miss=0 cpu=2698000 wall=2353173 alloc=9424872 mallocs=1033 retained=0
+    ma1209_test.go:89: lane=dense pair=4 reuse=false hits=512 miss=0 cpu=4027000 wall=3197755 alloc=9424888 mallocs=1033 retained=0
+    ma1209_test.go:89: lane=dense pair=4 reuse=true hits=512 miss=0 cpu=3216000 wall=2796821 alloc=9424872 mallocs=1033 retained=0
+    ma1209_test.go:89: lane=dense pair=5 reuse=true hits=512 miss=0 cpu=3466000 wall=2958515 alloc=9424888 mallocs=1033 retained=0
+    ma1209_test.go:89: lane=dense pair=5 reuse=false hits=512 miss=0 cpu=4525000 wall=3189012 alloc=9424888 mallocs=1033 retained=0
+    ma1209_test.go:89: lane=dense pair=6 reuse=false hits=512 miss=0 cpu=4747000 wall=3222332 alloc=9424888 mallocs=1033 retained=0
+    ma1209_test.go:89: lane=dense pair=6 reuse=true hits=512 miss=0 cpu=4406000 wall=3135211 alloc=9424888 mallocs=1033 retained=0
+--- PASS: TestMA1209ProbeKernel (0.19s)
+    --- PASS: TestMA1209ProbeKernel/empty-file (0.05s)
+    --- PASS: TestMA1209ProbeKernel/missing-name (0.01s)
+    --- PASS: TestMA1209ProbeKernel/sparse (0.05s)
+    --- PASS: TestMA1209ProbeKernel/dense (0.08s)
+PASS
+ok  	zeros3	0.199s
