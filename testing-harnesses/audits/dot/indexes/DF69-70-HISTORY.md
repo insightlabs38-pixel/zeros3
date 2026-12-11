@@ -59,3 +59,7 @@ allocation savings, no consistent whole-apply speedup.
 cost. [MA1312](../MA1312/RESULT.md) qualifies a streaming memory
 alternative on top of MA1308, including crash boundaries. Its small
 case timing is mixed, so do not treat it as a default speedup.
+
+[MA1314](../MA1314/RESULT.md) confirms about 1.16 MB less additional
+live heap at the first real frame (production 256 KiB target), with
+higher total allocated bytes and no consistent apply-time win.

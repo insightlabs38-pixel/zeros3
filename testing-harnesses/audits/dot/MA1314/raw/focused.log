@@ -1,0 +1,18 @@
+=== RUN   TestMA1314RealFrameBudget
+=== RUN   TestMA1314RealFrameBudget/production
+    ma1314_test.go:150: lane=production keys=768 ids=34560 frames=6 pair=0 mode=0 wall=46736128 alloc=38022976 mallocs=160111 calibration=false heap_delta=-16355328
+    ma1314_test.go:150: lane=production keys=768 ids=34560 frames=6 pair=0 mode=1 wall=37214030 alloc=39204704 mallocs=160080 calibration=false heap_delta=-16350656
+    ma1314_test.go:150: lane=production keys=768 ids=34560 frames=6 pair=1 mode=1 wall=40630324 alloc=38012240 mallocs=160040 calibration=false heap_delta=-16359808
+    ma1314_test.go:150: lane=production keys=768 ids=34560 frames=6 pair=1 mode=0 wall=40755502 alloc=38019192 mallocs=160052 calibration=false heap_delta=-16352624
+    ma1314_test.go:150: lane=production keys=768 ids=34560 frames=6 pair=2 mode=0 wall=38149203 alloc=38019112 mallocs=160049 calibration=false heap_delta=-16361800
+    ma1314_test.go:150: lane=production keys=768 ids=34560 frames=6 pair=2 mode=1 wall=48238170 alloc=39204704 mallocs=160080 calibration=false heap_delta=-16363096
+    ma1314_test.go:150: lane=production keys=768 ids=34560 frames=6 pair=3 mode=1 wall=40411740 alloc=39204624 mallocs=160077 calibration=false heap_delta=-16355840
+    ma1314_test.go:150: lane=production keys=768 ids=34560 frames=6 pair=3 mode=0 wall=38856638 alloc=38013648 mallocs=160042 calibration=false heap_delta=-16366232
+    ma1314_test.go:150: lane=production keys=768 ids=34560 frames=6 pair=4 mode=0 wall=38308007 alloc=38019128 mallocs=160049 calibration=true heap_delta=1888048
+    ma1314_test.go:150: lane=production keys=768 ids=34560 frames=6 pair=4 mode=1 wall=40071558 alloc=42770872 mallocs=160177 calibration=true heap_delta=724592
+    ma1314_test.go:150: lane=production keys=768 ids=34560 frames=6 pair=5 mode=1 wall=45385700 alloc=40391784 mallocs=160109 calibration=true heap_delta=724592
+    ma1314_test.go:150: lane=production keys=768 ids=34560 frames=6 pair=5 mode=0 wall=40640649 alloc=38019128 mallocs=160049 calibration=true heap_delta=1888048
+--- PASS: TestMA1314RealFrameBudget (2.84s)
+    --- PASS: TestMA1314RealFrameBudget/production (2.84s)
+PASS
+ok  	zeros3	2.855s
