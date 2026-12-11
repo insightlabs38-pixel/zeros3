@@ -1,0 +1,104 @@
+=== RUN   TestMA1193VerifierKernel
+=== RUN   TestMA1193VerifierKernel/small-raw
+    ma1193_test.go:124: family=small-raw pair=0 variant=0 cpu=10139000 alloc=5744088 retained=0 checks=4
+    ma1193_test.go:124: family=small-raw pair=0 variant=1 cpu=7891000 alloc=4957312 retained=262144 checks=4
+    ma1193_test.go:124: family=small-raw pair=0 variant=2 cpu=6486000 alloc=1810656 retained=1310720 checks=4
+    ma1193_test.go:124: family=small-raw pair=1 variant=1 cpu=8809000 alloc=4948984 retained=262144 checks=4
+    ma1193_test.go:124: family=small-raw pair=1 variant=2 cpu=6142000 alloc=1810656 retained=1310720 checks=4
+    ma1193_test.go:124: family=small-raw pair=1 variant=0 cpu=8921000 alloc=5735680 retained=0 checks=4
+    ma1193_test.go:124: family=small-raw pair=2 variant=2 cpu=10398000 alloc=1802440 retained=1310720 checks=4
+    ma1193_test.go:124: family=small-raw pair=2 variant=0 cpu=8897000 alloc=5743896 retained=0 checks=4
+    ma1193_test.go:124: family=small-raw pair=2 variant=1 cpu=8061000 alloc=4957200 retained=262144 checks=4
+    ma1193_test.go:124: family=small-raw pair=3 variant=0 cpu=8429000 alloc=5735680 retained=0 checks=4
+    ma1193_test.go:124: family=small-raw pair=3 variant=2 cpu=6677000 alloc=1810656 retained=1310720 checks=4
+    ma1193_test.go:124: family=small-raw pair=3 variant=1 cpu=7659000 alloc=4965576 retained=262144 checks=4
+    ma1193_test.go:124: family=small-raw pair=4 variant=2 cpu=6134000 alloc=1802440 retained=1310720 checks=4
+    ma1193_test.go:124: family=small-raw pair=4 variant=1 cpu=9584000 alloc=4948984 retained=262144 checks=4
+    ma1193_test.go:124: family=small-raw pair=4 variant=0 cpu=8480000 alloc=5735680 retained=0 checks=4
+    ma1193_test.go:124: family=small-raw pair=5 variant=1 cpu=7385000 alloc=4957200 retained=262144 checks=4
+    ma1193_test.go:124: family=small-raw pair=5 variant=0 cpu=8842000 alloc=5743896 retained=0 checks=4
+    ma1193_test.go:124: family=small-raw pair=5 variant=2 cpu=5839000 alloc=1802440 retained=1310720 checks=4
+=== RUN   TestMA1193VerifierKernel/wide-raw
+    ma1193_test.go:124: family=wide-raw pair=0 variant=0 cpu=99668000 alloc=5297304 retained=0 checks=4
+    ma1193_test.go:124: family=wide-raw pair=0 variant=1 cpu=99147000 alloc=4518896 retained=262144 checks=4
+    ma1193_test.go:124: family=wide-raw pair=0 variant=2 cpu=97759000 alloc=1364136 retained=1310720 checks=4
+    ma1193_test.go:124: family=wide-raw pair=1 variant=1 cpu=96531000 alloc=4510680 retained=262144 checks=4
+    ma1193_test.go:124: family=wide-raw pair=1 variant=2 cpu=93169000 alloc=1372352 retained=1310720 checks=4
+    ma1193_test.go:124: family=wide-raw pair=1 variant=0 cpu=96248000 alloc=5305328 retained=0 checks=4
+    ma1193_test.go:124: family=wide-raw pair=2 variant=2 cpu=94353000 alloc=1372352 retained=1310720 checks=4
+    ma1193_test.go:124: family=wide-raw pair=2 variant=0 cpu=98885000 alloc=5313656 retained=0 checks=4
+    ma1193_test.go:124: family=wide-raw pair=2 variant=1 cpu=96325000 alloc=4518896 retained=262144 checks=4
+    ma1193_test.go:124: family=wide-raw pair=3 variant=0 cpu=319392000 alloc=5305328 retained=0 checks=4
+    ma1193_test.go:124: family=wide-raw pair=3 variant=2 cpu=255001000 alloc=1380568 retained=1310720 checks=4
+    ma1193_test.go:124: family=wide-raw pair=3 variant=1 cpu=125991000 alloc=4510680 retained=262144 checks=4
+    ma1193_test.go:124: family=wide-raw pair=4 variant=2 cpu=94224000 alloc=1364136 retained=1310720 checks=4
+    ma1193_test.go:124: family=wide-raw pair=4 variant=1 cpu=111212000 alloc=4510680 retained=262144 checks=4
+    ma1193_test.go:124: family=wide-raw pair=4 variant=0 cpu=100350000 alloc=5321760 retained=0 checks=4
+    ma1193_test.go:124: family=wide-raw pair=5 variant=1 cpu=104543000 alloc=4518896 retained=262144 checks=4
+    ma1193_test.go:124: family=wide-raw pair=5 variant=0 cpu=119896000 alloc=5297112 retained=0 checks=4
+    ma1193_test.go:124: family=wide-raw pair=5 variant=2 cpu=99117000 alloc=1364136 retained=1310720 checks=4
+=== RUN   TestMA1193VerifierKernel/small-compressed
+    ma1193_test.go:124: family=small-compressed pair=0 variant=0 cpu=20024000 alloc=3460584 retained=0 checks=4
+    ma1193_test.go:124: family=small-compressed pair=0 variant=1 cpu=15191000 alloc=1886992 retained=524288 checks=4
+    ma1193_test.go:124: family=small-compressed pair=0 variant=2 cpu=15265000 alloc=1223128 retained=720333 checks=4
+    ma1193_test.go:124: family=small-compressed pair=1 variant=1 cpu=18535000 alloc=1886992 retained=524288 checks=4
+    ma1193_test.go:124: family=small-compressed pair=1 variant=2 cpu=16384000 alloc=1223128 retained=720333 checks=4
+    ma1193_test.go:124: family=small-compressed pair=1 variant=0 cpu=15916000 alloc=3460392 retained=0 checks=4
+    ma1193_test.go:124: family=small-compressed pair=2 variant=2 cpu=15737000 alloc=1231344 retained=720333 checks=4
+    ma1193_test.go:124: family=small-compressed pair=2 variant=0 cpu=16406000 alloc=3386640 retained=0 checks=4
+    ma1193_test.go:124: family=small-compressed pair=2 variant=1 cpu=14839000 alloc=1821456 retained=524288 checks=4
+    ma1193_test.go:124: family=small-compressed pair=3 variant=0 cpu=17708000 alloc=3394856 retained=0 checks=4
+    ma1193_test.go:124: family=small-compressed pair=3 variant=2 cpu=14579000 alloc=1296880 retained=720333 checks=4
+    ma1193_test.go:124: family=small-compressed pair=3 variant=1 cpu=14291000 alloc=1813240 retained=524288 checks=4
+    ma1193_test.go:124: family=small-compressed pair=4 variant=2 cpu=15761000 alloc=1296880 retained=720333 checks=4
+    ma1193_test.go:124: family=small-compressed pair=4 variant=1 cpu=14415000 alloc=1813240 retained=524288 checks=4
+    ma1193_test.go:124: family=small-compressed pair=4 variant=0 cpu=16467000 alloc=3386640 retained=0 checks=4
+    ma1193_test.go:124: family=small-compressed pair=5 variant=1 cpu=16603000 alloc=1829672 retained=524288 checks=4
+    ma1193_test.go:124: family=small-compressed pair=5 variant=0 cpu=15495000 alloc=3460392 retained=0 checks=4
+    ma1193_test.go:124: family=small-compressed pair=5 variant=2 cpu=15247000 alloc=1296880 retained=720333 checks=4
+=== RUN   TestMA1193VerifierKernel/wide-compressed
+    ma1193_test.go:124: family=wide-compressed pair=0 variant=0 cpu=85207000 alloc=6283768 retained=0 checks=4
+    ma1193_test.go:124: family=wide-compressed pair=0 variant=1 cpu=79727000 alloc=4511496 retained=524288 checks=4
+    ma1193_test.go:124: family=wide-compressed pair=0 variant=2 cpu=72746000 alloc=1544632 retained=1483142 checks=4
+    ma1193_test.go:124: family=wide-compressed pair=1 variant=1 cpu=81963000 alloc=4511496 retained=524288 checks=4
+    ma1193_test.go:124: family=wide-compressed pair=1 variant=2 cpu=74389000 alloc=1544632 retained=1483142 checks=4
+    ma1193_test.go:124: family=wide-compressed pair=1 variant=0 cpu=79476000 alloc=6158648 retained=0 checks=4
+    ma1193_test.go:124: family=wide-compressed pair=2 variant=2 cpu=79418000 alloc=1618384 retained=1483142 checks=4
+    ma1193_test.go:124: family=wide-compressed pair=2 variant=0 cpu=79012000 alloc=6215968 retained=0 checks=4
+    ma1193_test.go:124: family=wide-compressed pair=2 variant=1 cpu=76436000 alloc=4511496 retained=524288 checks=4
+    ma1193_test.go:124: family=wide-compressed pair=3 variant=0 cpu=86907000 alloc=6093112 retained=0 checks=4
+    ma1193_test.go:124: family=wide-compressed pair=3 variant=2 cpu=148645000 alloc=1692136 retained=1483142 checks=4
+    ma1193_test.go:124: family=wide-compressed pair=3 variant=1 cpu=95859000 alloc=4577032 retained=524288 checks=4
+    ma1193_test.go:124: family=wide-compressed pair=4 variant=2 cpu=75954000 alloc=1618384 retained=1483142 checks=4
+    ma1193_test.go:124: family=wide-compressed pair=4 variant=1 cpu=80256000 alloc=4527928 retained=524288 checks=4
+    ma1193_test.go:124: family=wide-compressed pair=4 variant=0 cpu=85370000 alloc=6150432 retained=0 checks=4
+    ma1193_test.go:124: family=wide-compressed pair=5 variant=1 cpu=85243000 alloc=4511496 retained=524288 checks=4
+    ma1193_test.go:124: family=wide-compressed pair=5 variant=0 cpu=86285000 alloc=6084896 retained=0 checks=4
+    ma1193_test.go:124: family=wide-compressed pair=5 variant=2 cpu=73967000 alloc=1618384 retained=1483142 checks=4
+=== RUN   TestMA1193VerifierKernel/wide-small-oscillation
+    ma1193_test.go:124: family=wide-small-oscillation pair=0 variant=0 cpu=222739000 alloc=26624864 retained=0 checks=20
+    ma1193_test.go:124: family=wide-small-oscillation pair=0 variant=1 cpu=231814000 alloc=19626928 retained=524288 checks=20
+    ma1193_test.go:124: family=wide-small-oscillation pair=0 variant=2 cpu=194909000 alloc=3303752 retained=1572864 checks=20
+    ma1193_test.go:124: family=wide-small-oscillation pair=1 variant=1 cpu=276490000 alloc=19626816 retained=524288 checks=20
+    ma1193_test.go:124: family=wide-small-oscillation pair=1 variant=2 cpu=203212000 alloc=3238328 retained=1572864 checks=20
+    ma1193_test.go:124: family=wide-small-oscillation pair=1 variant=0 cpu=238554000 alloc=26551032 retained=0 checks=20
+    ma1193_test.go:124: family=wide-small-oscillation pair=2 variant=2 cpu=514287000 alloc=3369336 retained=1572864 checks=20
+    ma1193_test.go:124: family=wide-small-oscillation pair=2 variant=0 cpu=282914000 alloc=26485384 retained=0 checks=20
+    ma1193_test.go:124: family=wide-small-oscillation pair=2 variant=1 cpu=285170000 alloc=19634920 retained=524288 checks=20
+    ma1193_test.go:124: family=wide-small-oscillation pair=3 variant=0 cpu=254928000 alloc=26559136 retained=0 checks=20
+    ma1193_test.go:124: family=wide-small-oscillation pair=3 variant=2 cpu=223401000 alloc=3230000 retained=1572864 checks=20
+    ma1193_test.go:124: family=wide-small-oscillation pair=3 variant=1 cpu=262498000 alloc=19636256 retained=524288 checks=20
+    ma1193_test.go:124: family=wide-small-oscillation pair=4 variant=2 cpu=225708000 alloc=3312016 retained=1572864 checks=20
+    ma1193_test.go:124: family=wide-small-oscillation pair=4 variant=1 cpu=272876000 alloc=19626704 retained=524288 checks=20
+    ma1193_test.go:124: family=wide-small-oscillation pair=4 variant=0 cpu=598122000 alloc=26542704 retained=0 checks=20
+    ma1193_test.go:124: family=wide-small-oscillation pair=5 variant=1 cpu=244540000 alloc=19626704 retained=524288 checks=20
+    ma1193_test.go:124: family=wide-small-oscillation pair=5 variant=0 cpu=247134000 alloc=26567352 retained=0 checks=20
+    ma1193_test.go:124: family=wide-small-oscillation pair=5 variant=2 cpu=238842000 alloc=3230000 retained=1572864 checks=20
+--- PASS: TestMA1193VerifierKernel (9.50s)
+    --- PASS: TestMA1193VerifierKernel/small-raw (0.15s)
+    --- PASS: TestMA1193VerifierKernel/wide-raw (2.27s)
+    --- PASS: TestMA1193VerifierKernel/small-compressed (0.31s)
+    --- PASS: TestMA1193VerifierKernel/wide-compressed (1.59s)
+    --- PASS: TestMA1193VerifierKernel/wide-small-oscillation (4.94s)
+PASS
+ok  	zeros3	9.508s
