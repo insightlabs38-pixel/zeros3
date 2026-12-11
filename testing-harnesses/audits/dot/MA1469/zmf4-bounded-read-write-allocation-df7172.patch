@@ -1,0 +1,221 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -16814,13 +16814,6 @@
+ 			return nil, err
+ 		}
+ 	}
+-	size := manifestCompactHeader + 6*binary.MaxVarintLen64 + len(m.ManifestUUID) + len(m.VersionID) + len(m.ContentType) +
+-		len(m.ETag) + len(stamp) + 8 + sha256.Size + len(m.Chunks)*manifestBinChunk
+-	for _, item := range m.Metadata {
+-		size += 2*binary.MaxVarintLen64 + len(item.Key) + len(item.Value)
+-	}
+-	out := make([]byte, manifestCompactHeader, size)
+-	copy(out, manifestCompactMagic)
+ 	flags, forms := byte(0), byte(0)
+ 	if m.Chunks == nil {
+ 		flags |= zmf4ChunksNil
+@@ -16832,6 +16825,8 @@
+ 		flags |= zmf4Verified
+ 	}
+ 	var objectSum [32]byte
++	var firstChunk [32]byte
++	var haveFirstChunk bool
+ 	if m.ObjectSHA256 != "" {
+ 		sum, err := decodeHexSHA256(m.ObjectSHA256)
+ 		if err != nil {
+@@ -16839,11 +16834,64 @@
+ 		}
+ 		objectSum, flags = sum, flags|zmf4ObjectSum
+ 		if len(m.Chunks) == 1 {
+-			if c, err := decodeHexSHA256(m.Chunks[0].SHA256); err == nil && c == sum {
+-				flags |= zmf4SumIsChunk
++			if c, err := decodeHexSHA256(m.Chunks[0].SHA256); err == nil {
++				firstChunk, haveFirstChunk = c, true
++				if c == sum {
++					flags |= zmf4SumIsChunk
++				}
+ 			}
+ 		}
+ 	}
++	uuid, uuidPacked := nsParseUUID(m.ManifestUUID)
++	distinctVersion := m.VersionID != m.ManifestUUID
++	var version [16]byte
++	var versionPacked bool
++	if distinctVersion {
++		version, versionPacked = nsParseUUID(m.VersionID)
++	}
++	ctype, knownType := manifestContentTypeIndex[m.ContentType]
++	form, md5, parts := manifestETagForm(m.ETag)
++	ulen := func(n uint64) int { return max(1, (bits.Len64(n)+6)/7) }
++	textLen := func(n int) int { return n + ulen(uint64(n)) }
++	size := manifestCompactHeader + ulen(uint64(len(m.Metadata))) + ulen(uint64(len(m.Chunks))) + len(m.Chunks)*manifestBinChunk
++	if uuidPacked {
++		size += 16
++	} else {
++		size += textLen(len(m.ManifestUUID))
++	}
++	if distinctVersion {
++		if versionPacked {
++			size += 16
++		} else {
++			size += textLen(len(m.VersionID))
++		}
++	}
++	if knownType {
++		size += ulen(ctype)
++	} else {
++		size += 1 + textLen(len(m.ContentType))
++	}
++	if form == zmf4ETagText {
++		size += textLen(len(m.ETag))
++	} else {
++		size += 16
++		if form == zmf4ETagMultipart {
++			size += ulen(parts)
++		}
++	}
++	if unixOK {
++		size += 8
++	} else {
++		size += textLen(len(stamp))
++	}
++	if flags&zmf4ObjectSum != 0 && flags&zmf4SumIsChunk == 0 {
++		size += sha256.Size
++	}
++	for _, v := range m.Metadata {
++		size += textLen(len(v.Key)) + textLen(len(v.Value))
++	}
++	out := make([]byte, manifestCompactHeader, size)
++	copy(out, manifestCompactMagic)
+ 	text := func(s string) error {
+ 		if !utf8.ValidString(s) {
+ 			return errors.New("manifest compact: invalid UTF-8")
+@@ -16851,32 +16899,31 @@
+ 		out = appendManifestString(out, s)
+ 		return nil
+ 	}
+-	if u, ok := nsParseUUID(m.ManifestUUID); ok {
+-		out = append(out, u[:]...)
++	if uuidPacked {
++		out = append(out, uuid[:]...)
+ 	} else if err := text(m.ManifestUUID); err != nil {
+ 		return nil, err
+ 	} else {
+ 		flags |= zmf4UUIDText
+ 	}
+-	if m.VersionID != m.ManifestUUID {
++	if distinctVersion {
+ 		flags |= zmf4Version
+-		if v, ok := nsParseUUID(m.VersionID); ok {
+-			out = append(out, v[:]...)
++		if versionPacked {
++			out = append(out, version[:]...)
+ 		} else if err := text(m.VersionID); err != nil {
+ 			return nil, err
+ 		} else {
+ 			flags |= zmf4VersionText
+ 		}
+ 	}
+-	if i, ok := manifestContentTypeIndex[m.ContentType]; ok {
+-		out = binary.AppendUvarint(out, i)
++	if knownType {
++		out = binary.AppendUvarint(out, ctype)
+ 	} else {
+ 		out = append(out, 0)
+ 		if err := text(m.ContentType); err != nil {
+ 			return nil, err
+ 		}
+ 	}
+-	form, md5, parts := manifestETagForm(m.ETag)
+ 	forms |= form
+ 	switch form {
+ 	case zmf4ETagText:
+@@ -16907,8 +16954,12 @@
+ 	}
+ 	out = binary.AppendUvarint(out, uint64(len(m.Chunks)))
+ 	var total int64
+-	for _, chunk := range m.Chunks {
+-		sum, err := decodeHexSHA256(chunk.SHA256)
++	for i, chunk := range m.Chunks {
++		sum := firstChunk
++		var err error
++		if i != 0 || !haveFirstChunk {
++			sum, err = decodeHexSHA256(chunk.SHA256)
++		}
+ 		if err != nil || chunk.Length < 1 || chunk.Length > cdcMaxChunkSize {
+ 			return nil, errors.New("manifest compact: invalid chunk reference")
+ 		}
+@@ -16923,6 +16974,7 @@
+ 	return out, nil
+ }
+ 
++
+ // decodeCompactManifest is decodeBinaryManifestCore for ZMF4: the same
+ // results and modes (refs, text), and it accepts only canonical encodings.
+ func decodeCompactManifest(data []byte, refs, text bool) (manifestV1, []byte, error) {
+@@ -17046,6 +17098,10 @@
+ 			objectSum, kvs)
+ 	}
+ 	if refs && flags&zmf4ChunksNil == 0 {
++		if n == 1 && text && flags&zmf4SumIsChunk != 0 {
++			m.Chunks = []chunkRef{{SHA256: m.ObjectSHA256, Length: int64(binary.LittleEndian.Uint32(rows[sha256.Size:]))}}
++			return m, rows, nil
++		}
+ 		m.Chunks = make([]chunkRef, n)
+ 		var digests strings.Builder // every chunk's hex digest, one allocation sliced per row
+ 		digests.Grow(n * 2 * sha256.Size)
+@@ -17063,6 +17119,7 @@
+ 	return m, rows, nil
+ }
+ 
++
+ // manifestETagTextCompactable reports whether an ETag stored as text has a compact form (making the text noncanonical).
+ func manifestETagTextCompactable(etag []byte) bool {
+ 	form, _, _ := manifestETagForm(string(etag))
+@@ -17073,7 +17130,19 @@
+ // one allocation (metadata adds the slice of pairs).
+ func (m *manifestV1) materializeCompact(flags byte, uuidRaw, uuidText, versionRaw, versionText []byte, ctype uint64,
+ 	ctypeText, etagRaw, etagText []byte, parts uint64, objectSum []byte, kvs [][2][]byte) {
+-	size := 2*36 + len(uuidText) + len(versionText) + len(ctypeText) + 32 + 11 + len(etagText) + 2*sha256.Size
++	size := len(uuidText) + len(versionText) + len(ctypeText) + len(etagText) + 2*len(objectSum) + 2*len(etagRaw)
++	if flags&zmf4UUIDText == 0 {
++		size += 36
++	}
++	if flags&(zmf4Version|zmf4VersionText) == zmf4Version {
++		size += 36
++	}
++	var digits [12]byte
++	var suffix []byte
++	if parts != 0 {
++		suffix = strconv.AppendUint(append(digits[:0], '-'), parts, 10)
++		size += len(suffix)
++	}
+ 	for _, kv := range kvs {
+ 		size += len(kv[0]) + len(kv[1])
+ 	}
+@@ -17099,7 +17168,7 @@
+ 	if etagRaw != nil {
+ 		b.Write(hex.AppendEncode(tmp[:0], etagRaw))
+ 		if parts != 0 {
+-			b.Write(strconv.AppendUint(append(tmp[:0], '-'), parts, 10))
++			b.Write(suffix)
+ 		}
+ 	} else {
+ 		b.Write(etagText)
+@@ -17135,6 +17204,7 @@
+ 	}
+ }
+ 
++
+ func unmarshalManifest(data []byte, dest *manifestV1) error {
+ 	if !isBinaryManifest(data) {
+ 		return json.Unmarshal(data, dest)
+@@ -104075,7 +104145,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "8337c7e0fc87a1c0851bb2c3e7229a41499fa50329569539ca7302ea603f01b2"
++const rgProducerSource = "a4425d0aee2dd5532ac48ce1707ea2f9dd6ac57ce44da3320a2ae8a7c0366ea6"
+ 
+ // END rgProducerSource
+ 

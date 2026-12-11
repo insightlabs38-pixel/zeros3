@@ -6,3 +6,5 @@
 
 - [MA1468 decoder patch](../MA1468/RESULT.md) qualifies narrower text materialization and an exact matching-digest share. The speculative cache representation is excluded. Like the writer, it is standalone and needs a newly generated source stamp if combined.
 - [MA1462](../MA1462/RESULT.md) measures whole-call PUT allocation rather than claiming the isolated encoder speed.
+
+- [MA1469](../MA1469/RESULT.md) combines both qualified standalone patches in one ready-to-apply, separately validated artifact.
