@@ -1,0 +1,82 @@
+=== RUN   TestMA1284LiveLocalStorageReads
+=== RUN   TestMA1284LiveLocalStorageReads/single-resident
+=== RUN   TestMA1284LiveLocalStorageReads/single-resident/0/0
+    ma1284_test.go:282: lane=single-resident pair=0 mode=0 source=15744224 reads=31488448 body=15744224 verified=15744224 puts=1 gets=2 alloc=17696272 elapsed=131573694 prep=13707126 send=59612822 verify=22119804 publish=36133942 pages=3844 initial=3844 before_upload=3844 after_eviction=3844 prep_read=0 send_read=0 verify_read=0 publish_read=0
+=== RUN   TestMA1284LiveLocalStorageReads/single-resident/0/1
+    ma1284_test.go:282: lane=single-resident pair=0 mode=1 source=15744224 reads=15744224 body=15744224 verified=15744224 puts=1 gets=2 alloc=17655104 elapsed=92786070 prep=14388112 send=26649436 verify=19078893 publish=32669629 pages=3844 initial=3844 before_upload=3844 after_eviction=3844 prep_read=0 send_read=0 verify_read=0 publish_read=0
+=== RUN   TestMA1284LiveLocalStorageReads/single-resident/1/1
+    ma1284_test.go:282: lane=single-resident pair=1 mode=1 source=15744224 reads=15744224 body=15744224 verified=15744224 puts=1 gets=2 alloc=17656232 elapsed=102665276 prep=13941510 send=26808690 verify=18642511 publish=43272565 pages=3844 initial=3844 before_upload=3844 after_eviction=3844 prep_read=0 send_read=0 verify_read=0 publish_read=0
+=== RUN   TestMA1284LiveLocalStorageReads/single-resident/1/0
+    ma1284_test.go:282: lane=single-resident pair=1 mode=0 source=15744224 reads=31488448 body=15744224 verified=15744224 puts=1 gets=2 alloc=17688392 elapsed=125705221 prep=13455182 send=52607001 verify=24733955 publish=34909083 pages=3844 initial=3844 before_upload=3844 after_eviction=3844 prep_read=0 send_read=0 verify_read=0 publish_read=0
+=== RUN   TestMA1284LiveLocalStorageReads/single-resident/2/0
+    ma1284_test.go:282: lane=single-resident pair=2 mode=0 source=15744224 reads=31488448 body=15744224 verified=15744224 puts=1 gets=2 alloc=17689528 elapsed=127632664 prep=13972556 send=45397697 verify=22605304 publish=45657107 pages=3844 initial=3844 before_upload=3844 after_eviction=3844 prep_read=0 send_read=0 verify_read=0 publish_read=0
+=== RUN   TestMA1284LiveLocalStorageReads/single-resident/2/1
+    ma1284_test.go:282: lane=single-resident pair=2 mode=1 source=15744224 reads=15744224 body=15744224 verified=15744224 puts=1 gets=2 alloc=17656912 elapsed=101120454 prep=14398428 send=31177777 verify=20155369 publish=35388880 pages=3844 initial=3844 before_upload=3844 after_eviction=3844 prep_read=0 send_read=0 verify_read=0 publish_read=0
+=== RUN   TestMA1284LiveLocalStorageReads/single-resident/3/1
+    ma1284_test.go:282: lane=single-resident pair=3 mode=1 source=15744224 reads=15744224 body=15744224 verified=15744224 puts=1 gets=2 alloc=17622344 elapsed=96710517 prep=13170759 send=29186862 verify=20137663 publish=34215233 pages=3844 initial=3844 before_upload=3844 after_eviction=3844 prep_read=0 send_read=0 verify_read=0 publish_read=0
+=== RUN   TestMA1284LiveLocalStorageReads/single-resident/3/0
+    ma1284_test.go:282: lane=single-resident pair=3 mode=0 source=15744224 reads=31488448 body=15744224 verified=15744224 puts=1 gets=2 alloc=17695264 elapsed=103805930 prep=11623749 send=41141830 verify=18121776 publish=32918575 pages=3844 initial=3844 before_upload=3844 after_eviction=3844 prep_read=0 send_read=0 verify_read=0 publish_read=0
+=== RUN   TestMA1284LiveLocalStorageReads/single-cold
+=== RUN   TestMA1284LiveLocalStorageReads/single-cold/0/0
+    ma1284_test.go:282: lane=single-cold pair=0 mode=0 source=15744224 reads=31488448 body=15744224 verified=15744224 puts=1 gets=2 alloc=17694192 elapsed=126269725 prep=12252766 send=58928688 verify=20076250 publish=35012021 pages=3844 initial=3844 before_upload=3844 after_eviction=3844 prep_read=0 send_read=0 verify_read=0 publish_read=0
+=== RUN   TestMA1284LiveLocalStorageReads/single-cold/0/1
+    ma1284_test.go:282: lane=single-cold pair=0 mode=1 source=15744224 reads=15744224 body=15744224 verified=15744224 puts=1 gets=2 alloc=17623600 elapsed=116952746 prep=14010013 send=27823499 verify=39961057 publish=35158177 pages=3844 initial=3844 before_upload=3844 after_eviction=3844 prep_read=0 send_read=0 verify_read=0 publish_read=0
+=== RUN   TestMA1284LiveLocalStorageReads/single-cold/1/1
+    ma1284_test.go:282: lane=single-cold pair=1 mode=1 source=15744224 reads=15744224 body=15744224 verified=15744224 puts=1 gets=2 alloc=17656160 elapsed=94769548 prep=14178297 send=27237807 verify=19612912 publish=33740532 pages=3844 initial=3844 before_upload=3844 after_eviction=3844 prep_read=0 send_read=0 verify_read=0 publish_read=0
+=== RUN   TestMA1284LiveLocalStorageReads/single-cold/1/0
+    ma1284_test.go:282: lane=single-cold pair=1 mode=0 source=15744224 reads=31488448 body=15744224 verified=15744224 puts=1 gets=2 alloc=17687336 elapsed=429777359 prep=11609277 send=40174298 verify=188151931 publish=189841853 pages=3844 initial=3844 before_upload=3844 after_eviction=3844 prep_read=0 send_read=0 verify_read=0 publish_read=0
+=== RUN   TestMA1284LiveLocalStorageReads/single-cold/2/0
+    ma1284_test.go:282: lane=single-cold pair=2 mode=0 source=15744224 reads=31488448 body=15744224 verified=15744224 puts=1 gets=2 alloc=17624248 elapsed=112280515 prep=11984743 send=46345388 verify=20350864 publish=33599520 pages=3844 initial=3844 before_upload=3844 after_eviction=3844 prep_read=0 send_read=0 verify_read=0 publish_read=0
+=== RUN   TestMA1284LiveLocalStorageReads/single-cold/2/1
+    ma1284_test.go:282: lane=single-cold pair=2 mode=1 source=15744224 reads=15744224 body=15744224 verified=15744224 puts=1 gets=2 alloc=17655464 elapsed=100131044 prep=16611421 send=27625897 verify=21017753 publish=34875973 pages=3844 initial=3844 before_upload=3844 after_eviction=3844 prep_read=0 send_read=0 verify_read=0 publish_read=0
+=== RUN   TestMA1284LiveLocalStorageReads/single-cold/3/1
+    ma1284_test.go:282: lane=single-cold pair=3 mode=1 source=15744224 reads=15744224 body=15744224 verified=15744224 puts=1 gets=2 alloc=17655168 elapsed=95366853 prep=13681863 send=27728317 verify=20538446 publish=33418227 pages=3844 initial=3844 before_upload=3844 after_eviction=3844 prep_read=0 send_read=0 verify_read=0 publish_read=0
+=== RUN   TestMA1284LiveLocalStorageReads/single-cold/3/0
+    ma1284_test.go:282: lane=single-cold pair=3 mode=0 source=15744224 reads=31488448 body=15744224 verified=15744224 puts=1 gets=2 alloc=17689584 elapsed=108946472 prep=13130487 send=41442273 verify=20930427 publish=33443285 pages=3844 initial=3844 before_upload=3844 after_eviction=3844 prep_read=0 send_read=0 verify_read=0 publish_read=0
+=== RUN   TestMA1284LiveLocalStorageReads/single-evict
+=== RUN   TestMA1284LiveLocalStorageReads/single-evict/0/0
+    ma1284_test.go:282: lane=single-evict pair=0 mode=0 source=15744224 reads=31488448 body=15744224 verified=15744224 puts=1 gets=2 alloc=17688712 elapsed=125397783 prep=11540904 send=59289276 verify=21838905 publish=32728698 pages=3844 initial=3844 before_upload=3844 after_eviction=3844 prep_read=0 send_read=0 verify_read=0 publish_read=0
+=== RUN   TestMA1284LiveLocalStorageReads/single-evict/0/1
+    ma1284_test.go:282: lane=single-evict pair=0 mode=1 source=15744224 reads=15744224 body=15744224 verified=15744224 puts=1 gets=2 alloc=17654896 elapsed=94994877 prep=13195526 send=27132319 verify=20844587 publish=33822445 pages=3844 initial=3844 before_upload=3844 after_eviction=3844 prep_read=0 send_read=0 verify_read=0 publish_read=0
+=== RUN   TestMA1284LiveLocalStorageReads/single-evict/1/1
+    ma1284_test.go:282: lane=single-evict pair=1 mode=1 source=15744224 reads=15744224 body=15744224 verified=15744224 puts=1 gets=2 alloc=17656312 elapsed=101609330 prep=13266863 send=32738704 verify=18952522 publish=36651241 pages=3844 initial=3844 before_upload=3844 after_eviction=3844 prep_read=0 send_read=0 verify_read=0 publish_read=0
+=== RUN   TestMA1284LiveLocalStorageReads/single-evict/1/0
+    ma1284_test.go:282: lane=single-evict pair=1 mode=0 source=15744224 reads=31488448 body=15744224 verified=15744224 puts=1 gets=2 alloc=17688232 elapsed=105622595 prep=11975147 send=40583089 verify=19612231 publish=33452128 pages=3844 initial=3844 before_upload=3844 after_eviction=3844 prep_read=0 send_read=0 verify_read=0 publish_read=0
+=== RUN   TestMA1284LiveLocalStorageReads/single-evict/2/0
+    ma1284_test.go:282: lane=single-evict pair=2 mode=0 source=15744224 reads=31488448 body=15744224 verified=15744224 puts=1 gets=2 alloc=17687728 elapsed=113585446 prep=14116904 send=46587303 verify=19463137 publish=33418102 pages=3844 initial=3844 before_upload=3844 after_eviction=3844 prep_read=0 send_read=0 verify_read=0 publish_read=0
+=== RUN   TestMA1284LiveLocalStorageReads/single-evict/2/1
+    ma1284_test.go:282: lane=single-evict pair=2 mode=1 source=15744224 reads=15744224 body=15744224 verified=15744224 puts=1 gets=2 alloc=17656264 elapsed=287548133 prep=186210627 send=35984226 verify=29649050 publish=35704230 pages=3844 initial=3844 before_upload=3844 after_eviction=3844 prep_read=0 send_read=0 verify_read=0 publish_read=0
+=== RUN   TestMA1284LiveLocalStorageReads/single-evict/3/1
+    ma1284_test.go:282: lane=single-evict pair=3 mode=1 source=15744224 reads=15744224 body=15744224 verified=15744224 puts=1 gets=2 alloc=17654960 elapsed=99253036 prep=13905350 send=30457812 verify=20778343 publish=34111531 pages=3844 initial=3844 before_upload=3844 after_eviction=3844 prep_read=0 send_read=0 verify_read=0 publish_read=0
+=== RUN   TestMA1284LiveLocalStorageReads/single-evict/3/0
+    ma1284_test.go:282: lane=single-evict pair=3 mode=0 source=15744224 reads=31488448 body=15744224 verified=15744224 puts=1 gets=2 alloc=17688624 elapsed=106624139 prep=12440188 send=40681056 verify=19735207 publish=33767688 pages=3844 initial=3844 before_upload=3844 after_eviction=3844 prep_read=0 send_read=0 verify_read=0 publish_read=0
+--- PASS: TestMA1284LiveLocalStorageReads (6.51s)
+    --- PASS: TestMA1284LiveLocalStorageReads/single-resident (2.33s)
+        --- PASS: TestMA1284LiveLocalStorageReads/single-resident/0/0 (0.24s)
+        --- PASS: TestMA1284LiveLocalStorageReads/single-resident/0/1 (0.20s)
+        --- PASS: TestMA1284LiveLocalStorageReads/single-resident/1/1 (0.21s)
+        --- PASS: TestMA1284LiveLocalStorageReads/single-resident/1/0 (0.81s)
+        --- PASS: TestMA1284LiveLocalStorageReads/single-resident/2/0 (0.24s)
+        --- PASS: TestMA1284LiveLocalStorageReads/single-resident/2/1 (0.21s)
+        --- PASS: TestMA1284LiveLocalStorageReads/single-resident/3/1 (0.21s)
+        --- PASS: TestMA1284LiveLocalStorageReads/single-resident/3/0 (0.21s)
+    --- PASS: TestMA1284LiveLocalStorageReads/single-cold (2.05s)
+        --- PASS: TestMA1284LiveLocalStorageReads/single-cold/0/0 (0.22s)
+        --- PASS: TestMA1284LiveLocalStorageReads/single-cold/0/1 (0.22s)
+        --- PASS: TestMA1284LiveLocalStorageReads/single-cold/1/1 (0.19s)
+        --- PASS: TestMA1284LiveLocalStorageReads/single-cold/1/0 (0.54s)
+        --- PASS: TestMA1284LiveLocalStorageReads/single-cold/2/0 (0.26s)
+        --- PASS: TestMA1284LiveLocalStorageReads/single-cold/2/1 (0.20s)
+        --- PASS: TestMA1284LiveLocalStorageReads/single-cold/3/1 (0.19s)
+        --- PASS: TestMA1284LiveLocalStorageReads/single-cold/3/0 (0.21s)
+    --- PASS: TestMA1284LiveLocalStorageReads/single-evict (2.13s)
+        --- PASS: TestMA1284LiveLocalStorageReads/single-evict/0/0 (0.22s)
+        --- PASS: TestMA1284LiveLocalStorageReads/single-evict/0/1 (0.19s)
+        --- PASS: TestMA1284LiveLocalStorageReads/single-evict/1/1 (0.20s)
+        --- PASS: TestMA1284LiveLocalStorageReads/single-evict/1/0 (0.20s)
+        --- PASS: TestMA1284LiveLocalStorageReads/single-evict/2/0 (0.21s)
+        --- PASS: TestMA1284LiveLocalStorageReads/single-evict/2/1 (0.68s)
+        --- PASS: TestMA1284LiveLocalStorageReads/single-evict/3/1 (0.20s)
+        --- PASS: TestMA1284LiveLocalStorageReads/single-evict/3/0 (0.21s)
+PASS
+ok  	zeros3	6.516s
