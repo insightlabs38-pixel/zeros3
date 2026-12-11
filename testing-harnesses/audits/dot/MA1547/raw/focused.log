@@ -1,0 +1,32 @@
+=== RUN   TestMA1547RemotePageGranularity
+=== RUN   TestMA1547RemotePageGranularity/native
+    ma1547_test.go:97: MA1547 exact fixture=native trace=scattered-4k page=8192 pass=0 signed=96 get_calls=72 get_bytes=1712128 cache_bytes=1712128 wall_ns=147271512
+    ma1547_test.go:97: MA1547 exact fixture=native trace=scattered-4k page=8192 pass=1 signed=96 get_calls=0 get_bytes=0 cache_bytes=1712128 wall_ns=120360593
+    ma1547_test.go:97: MA1547 exact fixture=native trace=adjacent-64k page=8192 pass=0 signed=96 get_calls=64 get_bytes=2351104 cache_bytes=2351104 wall_ns=597066917
+    ma1547_test.go:97: MA1547 exact fixture=native trace=adjacent-64k page=8192 pass=1 signed=96 get_calls=0 get_bytes=0 cache_bytes=2351104 wall_ns=275824620
+    ma1547_test.go:97: MA1547 exact fixture=native trace=scattered-4k page=16384 pass=0 signed=96 get_calls=66 get_bytes=2097152 cache_bytes=2097152 wall_ns=161109970
+    ma1547_test.go:97: MA1547 exact fixture=native trace=scattered-4k page=16384 pass=1 signed=96 get_calls=0 get_bytes=0 cache_bytes=2097152 wall_ns=117970081
+    ma1547_test.go:97: MA1547 exact fixture=native trace=adjacent-64k page=16384 pass=0 signed=96 get_calls=58 get_bytes=2392064 cache_bytes=2392064 wall_ns=270711958
+    ma1547_test.go:97: MA1547 exact fixture=native trace=adjacent-64k page=16384 pass=1 signed=96 get_calls=0 get_bytes=0 cache_bytes=2392064 wall_ns=245267704
+    ma1547_test.go:97: MA1547 exact fixture=native trace=scattered-4k page=32768 pass=0 signed=96 get_calls=57 get_bytes=2424832 cache_bytes=2424832 wall_ns=143895496
+    ma1547_test.go:97: MA1547 exact fixture=native trace=scattered-4k page=32768 pass=1 signed=96 get_calls=0 get_bytes=0 cache_bytes=2424832 wall_ns=115462264
+    ma1547_test.go:97: MA1547 exact fixture=native trace=adjacent-64k page=32768 pass=0 signed=96 get_calls=53 get_bytes=2392064 cache_bytes=2392064 wall_ns=268937826
+    ma1547_test.go:97: MA1547 exact fixture=native trace=adjacent-64k page=32768 pass=1 signed=96 get_calls=0 get_bytes=0 cache_bytes=2392064 wall_ns=255717968
+=== RUN   TestMA1547RemotePageGranularity/raw
+    ma1547_test.go:97: MA1547 exact fixture=raw trace=scattered-4k page=8192 pass=0 signed=96 get_calls=43 get_bytes=729088 cache_bytes=729088 wall_ns=18861122
+    ma1547_test.go:97: MA1547 exact fixture=raw trace=scattered-4k page=8192 pass=1 signed=96 get_calls=0 get_bytes=0 cache_bytes=729088 wall_ns=5661591
+    ma1547_test.go:97: MA1547 exact fixture=raw trace=adjacent-64k page=8192 pass=0 signed=96 get_calls=54 get_bytes=2367488 cache_bytes=2367488 wall_ns=58066660
+    ma1547_test.go:97: MA1547 exact fixture=raw trace=adjacent-64k page=8192 pass=1 signed=96 get_calls=0 get_bytes=0 cache_bytes=2367488 wall_ns=12252053
+    ma1547_test.go:97: MA1547 exact fixture=raw trace=scattered-4k page=16384 pass=0 signed=96 get_calls=41 get_bytes=753664 cache_bytes=753664 wall_ns=17319016
+    ma1547_test.go:97: MA1547 exact fixture=raw trace=scattered-4k page=16384 pass=1 signed=96 get_calls=0 get_bytes=0 cache_bytes=753664 wall_ns=4313637
+    ma1547_test.go:97: MA1547 exact fixture=raw trace=adjacent-64k page=16384 pass=0 signed=96 get_calls=54 get_bytes=2375680 cache_bytes=2375680 wall_ns=30990601
+    ma1547_test.go:97: MA1547 exact fixture=raw trace=adjacent-64k page=16384 pass=1 signed=96 get_calls=0 get_bytes=0 cache_bytes=2375680 wall_ns=13724293
+    ma1547_test.go:97: MA1547 exact fixture=raw trace=scattered-4k page=32768 pass=0 signed=96 get_calls=30 get_bytes=1048576 cache_bytes=1048576 wall_ns=14197077
+    ma1547_test.go:97: MA1547 exact fixture=raw trace=scattered-4k page=32768 pass=1 signed=96 get_calls=0 get_bytes=0 cache_bytes=1048576 wall_ns=4164192
+    ma1547_test.go:97: MA1547 exact fixture=raw trace=adjacent-64k page=32768 pass=0 signed=96 get_calls=37 get_bytes=2413720 cache_bytes=2413720 wall_ns=29850541
+    ma1547_test.go:97: MA1547 exact fixture=raw trace=adjacent-64k page=32768 pass=1 signed=96 get_calls=0 get_bytes=0 cache_bytes=2413720 wall_ns=11691557
+--- PASS: TestMA1547RemotePageGranularity (6.76s)
+    --- PASS: TestMA1547RemotePageGranularity/native (2.77s)
+    --- PASS: TestMA1547RemotePageGranularity/raw (0.73s)
+PASS
+ok  	zeros3	6.774s

@@ -1,0 +1,30 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA1544SignAndGet/16384/0/0-2         	    5920	     17857 ns/op	    4937 B/op	      73 allocs/op
+BenchmarkMA1544SignAndGet/16384/0/1-2         	   10000	     10796 ns/op	    4835 B/op	      71 allocs/op
+BenchmarkMA1544SignAndGet/16384/0/2-2         	   14446	      8422 ns/op	    4914 B/op	      71 allocs/op
+BenchmarkMA1544SignAndGet/16384/0/3-2         	   13854	      8496 ns/op	    4818 B/op	      69 allocs/op
+BenchmarkMA1544SignAndGet/16384/1/1-2         	   13188	      9331 ns/op	    4835 B/op	      71 allocs/op
+BenchmarkMA1544SignAndGet/16384/1/2-2         	   12888	      9781 ns/op	    4917 B/op	      71 allocs/op
+BenchmarkMA1544SignAndGet/16384/1/3-2         	   13933	      8540 ns/op	    4819 B/op	      69 allocs/op
+BenchmarkMA1544SignAndGet/16384/1/0-2         	   13390	      8755 ns/op	    4932 B/op	      73 allocs/op
+BenchmarkMA1544SignAndGet/16384/2/2-2         	   14214	      8809 ns/op	    4915 B/op	      71 allocs/op
+BenchmarkMA1544SignAndGet/16384/2/3-2         	   13208	      9024 ns/op	    4820 B/op	      69 allocs/op
+BenchmarkMA1544SignAndGet/16384/2/0-2         	   13462	      9076 ns/op	    4933 B/op	      73 allocs/op
+BenchmarkMA1544SignAndGet/16384/2/1-2         	   10000	     11120 ns/op	    4836 B/op	      71 allocs/op
+BenchmarkMA1544SignAndGet/65536/0/0-2         	    9072	     11039 ns/op	    4933 B/op	      73 allocs/op
+BenchmarkMA1544SignAndGet/65536/0/1-2         	   11226	     10235 ns/op	    4836 B/op	      71 allocs/op
+BenchmarkMA1544SignAndGet/65536/0/2-2         	   13184	      9143 ns/op	    4914 B/op	      71 allocs/op
+BenchmarkMA1544SignAndGet/65536/0/3-2         	   12487	      9629 ns/op	    4821 B/op	      69 allocs/op
+BenchmarkMA1544SignAndGet/65536/1/1-2         	   10000	     10018 ns/op	    4834 B/op	      71 allocs/op
+BenchmarkMA1544SignAndGet/65536/1/2-2         	   10000	     52982 ns/op	    4918 B/op	      71 allocs/op
+BenchmarkMA1544SignAndGet/65536/1/3-2         	   10000	     11322 ns/op	    4821 B/op	      69 allocs/op
+BenchmarkMA1544SignAndGet/65536/1/0-2         	   11022	     10604 ns/op	    4935 B/op	      73 allocs/op
+BenchmarkMA1544SignAndGet/65536/2/2-2         	   10000	     10024 ns/op	    4915 B/op	      71 allocs/op
+BenchmarkMA1544SignAndGet/65536/2/3-2         	   12925	      9141 ns/op	    4819 B/op	      69 allocs/op
+BenchmarkMA1544SignAndGet/65536/2/0-2         	   12270	     10290 ns/op	    4931 B/op	      73 allocs/op
+BenchmarkMA1544SignAndGet/65536/2/1-2         	   12924	      9237 ns/op	    4836 B/op	      71 allocs/op
+PASS
+ok  	zeros3	3.551s
