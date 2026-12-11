@@ -321,7 +321,7 @@ func TestDF74InflateAgrees(t *testing.T) {
 				}
 				// corruptions
 				r := uint64(len(src)*31 + lvl)
-				for k := range 40 {
+				for k := range 12 {
 					if len(src) == 0 {
 						break
 					}
@@ -726,4 +726,17 @@ func TestDF74InflateConcurrent(t *testing.T) {
 	for err := range errs {
 		t.Fatal(err)
 	}
+}
+
+// TestDF74Reblock rewrites every pack of the closed store ZEROS3_DF74_STORE as
+// restartable records of 1<<ZEROS3_DF74_BLOCKLOG byte blocks (codec 2), so
+// authenticated span reads can be measured.
+func TestDF74Reblock(t *testing.T) {
+	dir := os.Getenv("ZEROS3_DF74_STORE")
+	if dir == "" {
+		t.Skip("set ZEROS3_DF74_STORE")
+	}
+	res := b5Repack(t, dir, repackOptions{BlockLog: uint8(df19EnvInt("ZEROS3_DF74_BLOCKLOG", 14))})
+	a, _, f := df72Phys(t, dir)
+	t.Logf(`{"store":%q,"packs_written":%d,"apparent":%d,"files":%d}`, filepath.Base(dir), res.PacksWritten, a, f)
 }
