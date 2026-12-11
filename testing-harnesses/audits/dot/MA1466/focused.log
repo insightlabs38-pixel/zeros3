@@ -1,0 +1,34 @@
+=== RUN   TestMA1466GuardedLiteralContext
+    ma1466_test.go:142: MA1466 shape family=libpng seal=64 pack=0 records=128 manifests=64 logical=160018 meta=12668 eligible=true
+    ma1466_test.go:142: MA1466 shape family=libpng seal=64 pack=1 records=127 manifests=64 logical=54168 meta=12997 eligible=true
+    ma1466_test.go:214: MA1466 priced family=libpng shift=aligned pack=1 n=127 route=literal stock=54728 alt=50061 stock_blocks=57344 alt_blocks=53248 net=4667 held=27148 stock_ns=6910077 alt_ns=7820598
+    ma1466_test.go:142: MA1466 shape family=libpng seal=64 pack=2 records=127 manifests=64 logical=201481 meta=12383 eligible=true
+    ma1466_test.go:214: MA1466 priced family=libpng shift=aligned pack=2 n=127 route=literal stock=90989 alt=86561 stock_blocks=94208 alt_blocks=90112 net=4428 held=59400 stock_ns=10041418 alt_ns=11565922
+    ma1466_test.go:142: MA1466 shape family=libpng seal=64 pack=0 records=128 manifests=64 logical=159764 meta=12414 eligible=true
+    ma1466_test.go:142: MA1466 shape family=libpng seal=64 pack=1 records=127 manifests=64 logical=53138 meta=11967 eligible=true
+    ma1466_test.go:214: MA1466 priced family=libpng shift=rotated pack=1 n=127 route=no-context stock=53698 alt=53698 stock_blocks=57344 alt_blocks=57344 net=3655 held=27130 stock_ns=13636667 alt_ns=6465348
+    ma1466_test.go:142: MA1466 shape family=libpng seal=64 pack=2 records=127 manifests=64 logical=201058 meta=11960 eligible=true
+    ma1466_test.go:214: MA1466 priced family=libpng shift=rotated pack=2 n=127 route=no-context stock=90566 alt=90566 stock_blocks=94208 alt_blocks=94208 net=3889 held=59516 stock_ns=7330129 alt_ns=9667547
+    ma1466_test.go:142: MA1466 shape family=libpng seal=64 pack=0 records=128 manifests=64 logical=159713 meta=12363 eligible=true
+    ma1466_test.go:142: MA1466 shape family=libpng seal=64 pack=1 records=127 manifests=64 logical=52911 meta=11740 eligible=true
+    ma1466_test.go:214: MA1466 priced family=libpng shift=shifted pack=1 n=127 route=no-context stock=53471 alt=53471 stock_blocks=57344 alt_blocks=57344 net=378 held=30180 stock_ns=7472441 alt_ns=8367851
+    ma1466_test.go:142: MA1466 shape family=libpng seal=64 pack=2 records=127 manifests=64 logical=200874 meta=11776 eligible=true
+    ma1466_test.go:214: MA1466 priced family=libpng shift=shifted pack=2 n=127 route=no-context stock=90382 alt=90382 stock_blocks=94208 alt_blocks=94208 net=605 held=62616 stock_ns=8174208 alt_ns=9511591
+    ma1466_test.go:142: MA1466 shape family=pingora seal=64 pack=0 records=126 manifests=64 logical=268030 meta=13136 eligible=true
+    ma1466_test.go:142: MA1466 shape family=pingora seal=64 pack=1 records=121 manifests=64 logical=221190 meta=13357 eligible=true
+    ma1466_test.go:214: MA1466 priced family=pingora shift=aligned pack=1 n=121 route=literal stock=91037 alt=86057 stock_blocks=94208 alt_blocks=90112 net=4980 held=54336 stock_ns=8663685 alt_ns=10944617
+    ma1466_test.go:142: MA1466 shape family=pingora seal=64 pack=2 records=115 manifests=64 logical=145614 meta=13499 eligible=true
+    ma1466_test.go:214: MA1466 priced family=pingora shift=aligned pack=2 n=115 route=literal stock=74752 alt=70046 stock_blocks=77824 alt_blocks=73728 net=4706 held=61604 stock_ns=8426089 alt_ns=8830927
+    ma1466_test.go:142: MA1466 shape family=pingora seal=64 pack=0 records=126 manifests=64 logical=267537 meta=12643 eligible=true
+    ma1466_test.go:142: MA1466 shape family=pingora seal=64 pack=1 records=121 manifests=64 logical=219801 meta=11968 eligible=true
+    ma1466_test.go:214: MA1466 priced family=pingora shift=rotated pack=1 n=121 route=no-context stock=89660 alt=89660 stock_blocks=90112 alt_blocks=90112 net=3973 held=53777 stock_ns=9353243 alt_ns=10079114
+    ma1466_test.go:142: MA1466 shape family=pingora seal=64 pack=2 records=115 manifests=64 logical=144121 meta=12006 eligible=true
+    ma1466_test.go:214: MA1466 priced family=pingora shift=rotated pack=2 n=115 route=no-context stock=73275 alt=73275 stock_blocks=73728 alt_blocks=73728 net=3842 held=60778 stock_ns=8762274 alt_ns=8715273
+    ma1466_test.go:142: MA1466 shape family=pingora seal=64 pack=0 records=126 manifests=64 logical=267472 meta=12578 eligible=true
+    ma1466_test.go:142: MA1466 shape family=pingora seal=64 pack=1 records=121 manifests=64 logical=219573 meta=11740 eligible=true
+    ma1466_test.go:214: MA1466 priced family=pingora shift=shifted pack=1 n=121 route=no-context stock=89432 alt=89432 stock_blocks=90112 alt_blocks=90112 net=494 held=57028 stock_ns=9670230 alt_ns=12123311
+    ma1466_test.go:142: MA1466 shape family=pingora seal=64 pack=2 records=115 manifests=64 logical=143891 meta=11776 eligible=true
+    ma1466_test.go:214: MA1466 priced family=pingora shift=shifted pack=2 n=115 route=no-context stock=73045 alt=73045 stock_blocks=73728 alt_blocks=73728 net=381 held=64009 stock_ns=24065989 alt_ns=261282195
+--- PASS: TestMA1466GuardedLiteralContext (0.71s)
+PASS
+ok  	zeros3	0.729s
