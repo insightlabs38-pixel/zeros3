@@ -1,0 +1,60 @@
+=== RUN   TestMA1439ProbeScratch
+=== RUN   TestMA1439ProbeScratch/mixed=false/noise=0/pruned=false
+    ma1439_test.go:87: MA1439 pair=0 arm=stock mixed=false limit=0 ns=125370 bytes=216096 allocs=22
+    ma1439_test.go:87: MA1439 pair=0 arm=scratch mixed=false limit=0 ns=79741 bytes=824 allocs=11
+    ma1439_test.go:87: MA1439 pair=1 arm=scratch mixed=false limit=0 ns=79682 bytes=824 allocs=11
+    ma1439_test.go:87: MA1439 pair=1 arm=stock mixed=false limit=0 ns=144552 bytes=216096 allocs=22
+    ma1439_test.go:87: MA1439 pair=2 arm=stock mixed=false limit=0 ns=96720 bytes=216096 allocs=22
+    ma1439_test.go:87: MA1439 pair=2 arm=scratch mixed=false limit=0 ns=78515 bytes=824 allocs=11
+    ma1439_test.go:87: MA1439 pair=3 arm=scratch mixed=false limit=0 ns=77503 bytes=824 allocs=11
+    ma1439_test.go:87: MA1439 pair=3 arm=stock mixed=false limit=0 ns=117216 bytes=216096 allocs=22
+    ma1439_test.go:87: MA1439 pair=4 arm=stock mixed=false limit=0 ns=125736 bytes=216096 allocs=22
+    ma1439_test.go:87: MA1439 pair=4 arm=scratch mixed=false limit=0 ns=80296 bytes=824 allocs=11
+    ma1439_test.go:87: MA1439 pair=0 arm=stock mixed=false limit=9223372036854775807 ns=1375202 bytes=362016 allocs=30
+    ma1439_test.go:87: MA1439 pair=0 arm=scratch mixed=false limit=9223372036854775807 ns=1390838 bytes=146744 allocs=19
+    ma1439_test.go:87: MA1439 pair=1 arm=scratch mixed=false limit=9223372036854775807 ns=1286754 bytes=146744 allocs=19
+    ma1439_test.go:87: MA1439 pair=1 arm=stock mixed=false limit=9223372036854775807 ns=1479254 bytes=362016 allocs=30
+    ma1439_test.go:87: MA1439 pair=2 arm=stock mixed=false limit=9223372036854775807 ns=1535288 bytes=362016 allocs=30
+    ma1439_test.go:87: MA1439 pair=2 arm=scratch mixed=false limit=9223372036854775807 ns=1508805 bytes=146744 allocs=19
+    ma1439_test.go:87: MA1439 pair=3 arm=scratch mixed=false limit=9223372036854775807 ns=1575747 bytes=146744 allocs=19
+    ma1439_test.go:87: MA1439 pair=3 arm=stock mixed=false limit=9223372036854775807 ns=1451869 bytes=362016 allocs=30
+    ma1439_test.go:87: MA1439 pair=4 arm=stock mixed=false limit=9223372036854775807 ns=2382557 bytes=362016 allocs=30
+    ma1439_test.go:87: MA1439 pair=4 arm=scratch mixed=false limit=9223372036854775807 ns=10038436 bytes=146744 allocs=19
+=== RUN   TestMA1439ProbeScratch/mixed=false/noise=0/pruned=true
+=== RUN   TestMA1439ProbeScratch/mixed=false/noise=2/pruned=false
+=== RUN   TestMA1439ProbeScratch/mixed=false/noise=2/pruned=true
+=== RUN   TestMA1439ProbeScratch/mixed=true/noise=0/pruned=false
+    ma1439_test.go:87: MA1439 pair=0 arm=stock mixed=true limit=0 ns=78675 bytes=94752 allocs=22
+    ma1439_test.go:87: MA1439 pair=0 arm=scratch mixed=true limit=0 ns=34855 bytes=824 allocs=11
+    ma1439_test.go:87: MA1439 pair=1 arm=scratch mixed=true limit=0 ns=33990 bytes=824 allocs=11
+    ma1439_test.go:87: MA1439 pair=1 arm=stock mixed=true limit=0 ns=78786 bytes=94752 allocs=22
+    ma1439_test.go:87: MA1439 pair=2 arm=stock mixed=true limit=0 ns=77369 bytes=94752 allocs=22
+    ma1439_test.go:87: MA1439 pair=2 arm=scratch mixed=true limit=0 ns=36060 bytes=824 allocs=11
+    ma1439_test.go:87: MA1439 pair=3 arm=scratch mixed=true limit=0 ns=35408 bytes=824 allocs=11
+    ma1439_test.go:87: MA1439 pair=3 arm=stock mixed=true limit=0 ns=46873 bytes=94752 allocs=22
+    ma1439_test.go:87: MA1439 pair=4 arm=stock mixed=true limit=0 ns=53998 bytes=94752 allocs=22
+    ma1439_test.go:87: MA1439 pair=4 arm=scratch mixed=true limit=0 ns=35286 bytes=824 allocs=11
+    ma1439_test.go:87: MA1439 pair=0 arm=stock mixed=true limit=9223372036854775807 ns=1531735 bytes=262080 allocs=32
+    ma1439_test.go:87: MA1439 pair=0 arm=scratch mixed=true limit=9223372036854775807 ns=1357980 bytes=168152 allocs=21
+    ma1439_test.go:87: MA1439 pair=1 arm=scratch mixed=true limit=9223372036854775807 ns=1429257 bytes=168152 allocs=21
+    ma1439_test.go:87: MA1439 pair=1 arm=stock mixed=true limit=9223372036854775807 ns=1393071 bytes=262080 allocs=32
+    ma1439_test.go:87: MA1439 pair=2 arm=stock mixed=true limit=9223372036854775807 ns=1318105 bytes=262080 allocs=32
+    ma1439_test.go:87: MA1439 pair=2 arm=scratch mixed=true limit=9223372036854775807 ns=1355290 bytes=168152 allocs=21
+    ma1439_test.go:87: MA1439 pair=3 arm=scratch mixed=true limit=9223372036854775807 ns=1426985 bytes=168152 allocs=21
+    ma1439_test.go:87: MA1439 pair=3 arm=stock mixed=true limit=9223372036854775807 ns=1413428 bytes=262080 allocs=32
+    ma1439_test.go:87: MA1439 pair=4 arm=stock mixed=true limit=9223372036854775807 ns=1481548 bytes=262080 allocs=32
+    ma1439_test.go:87: MA1439 pair=4 arm=scratch mixed=true limit=9223372036854775807 ns=1351640 bytes=168152 allocs=21
+=== RUN   TestMA1439ProbeScratch/mixed=true/noise=0/pruned=true
+=== RUN   TestMA1439ProbeScratch/mixed=true/noise=2/pruned=false
+=== RUN   TestMA1439ProbeScratch/mixed=true/noise=2/pruned=true
+--- PASS: TestMA1439ProbeScratch (1.78s)
+    --- PASS: TestMA1439ProbeScratch/mixed=false/noise=0/pruned=false (0.76s)
+    --- PASS: TestMA1439ProbeScratch/mixed=false/noise=0/pruned=true (0.17s)
+    --- PASS: TestMA1439ProbeScratch/mixed=false/noise=2/pruned=false (0.09s)
+    --- PASS: TestMA1439ProbeScratch/mixed=false/noise=2/pruned=true (0.09s)
+    --- PASS: TestMA1439ProbeScratch/mixed=true/noise=0/pruned=false (0.34s)
+    --- PASS: TestMA1439ProbeScratch/mixed=true/noise=0/pruned=true (0.05s)
+    --- PASS: TestMA1439ProbeScratch/mixed=true/noise=2/pruned=false (0.06s)
+    --- PASS: TestMA1439ProbeScratch/mixed=true/noise=2/pruned=true (0.05s)
+PASS
+ok  	zeros3	1.798s
