@@ -1,0 +1,35 @@
+=== RUN   TestMA1683CurrentGCDryRun
+=== RUN   TestMA1683CurrentGCDryRun/2048
+    ma1683_test.go:73: MA1683 row entries=2048 manifests=512 arm=0 pair=0 alloc=3200992 count=34516 cpu_ns=11356000 wall_ns=10573798
+    ma1683_test.go:73: MA1683 row entries=2048 manifests=512 arm=1 pair=0 alloc=3081488 count=34494 cpu_ns=12557000 wall_ns=11692812
+    ma1683_test.go:73: MA1683 row entries=2048 manifests=512 arm=1 pair=1 alloc=3081472 count=34493 cpu_ns=13744000 wall_ns=12729717
+    ma1683_test.go:73: MA1683 row entries=2048 manifests=512 arm=0 pair=1 alloc=3200992 count=34516 cpu_ns=11383000 wall_ns=10789719
+    ma1683_test.go:73: MA1683 row entries=2048 manifests=512 arm=0 pair=2 alloc=3192776 count=34514 cpu_ns=11381000 wall_ns=10767375
+    ma1683_test.go:73: MA1683 row entries=2048 manifests=512 arm=1 pair=2 alloc=3073256 count=34491 cpu_ns=11576000 wall_ns=10763429
+    ma1683_test.go:73: MA1683 row entries=2048 manifests=512 arm=1 pair=3 alloc=3081208 count=34491 cpu_ns=10514000 wall_ns=10071710
+    ma1683_test.go:73: MA1683 row entries=2048 manifests=512 arm=0 pair=3 alloc=3192776 count=34514 cpu_ns=10640000 wall_ns=9993006
+    ma1683_test.go:73: MA1683 row entries=2048 manifests=512 arm=0 pair=4 alloc=3200992 count=34516 cpu_ns=10145000 wall_ns=9453572
+    ma1683_test.go:73: MA1683 row entries=2048 manifests=512 arm=1 pair=4 alloc=3073432 count=34493 cpu_ns=10049000 wall_ns=9352769
+    ma1683_test.go:73: MA1683 row entries=2048 manifests=512 arm=1 pair=5 alloc=3073336 count=34492 cpu_ns=9610000 wall_ns=8979967
+    ma1683_test.go:73: MA1683 row entries=2048 manifests=512 arm=0 pair=5 alloc=3192872 count=34515 cpu_ns=9566000 wall_ns=9224295
+    ma1683_test.go:73: MA1683 row entries=2048 manifests=512 arm=0 pair=6 alloc=3201072 count=34517 cpu_ns=10425000 wall_ns=9801657
+    ma1683_test.go:73: MA1683 row entries=2048 manifests=512 arm=1 pair=6 alloc=3073224 count=34491 cpu_ns=10154000 wall_ns=9797880
+=== RUN   TestMA1683CurrentGCDryRun/10240
+    ma1683_test.go:73: MA1683 row entries=10240 manifests=2560 arm=0 pair=0 alloc=15579296 count=157233 cpu_ns=65487000 wall_ns=59230141
+    ma1683_test.go:73: MA1683 row entries=10240 manifests=2560 arm=1 pair=0 alloc=14811272 count=157191 cpu_ns=58123000 wall_ns=54151274
+    ma1683_test.go:73: MA1683 row entries=10240 manifests=2560 arm=1 pair=1 alloc=14819504 count=157193 cpu_ns=57477000 wall_ns=54424858
+    ma1683_test.go:73: MA1683 row entries=10240 manifests=2560 arm=0 pair=1 alloc=15578704 count=157227 cpu_ns=64898000 wall_ns=59810953
+    ma1683_test.go:73: MA1683 row entries=10240 manifests=2560 arm=0 pair=2 alloc=15586624 count=157227 cpu_ns=64238000 wall_ns=58769641
+    ma1683_test.go:73: MA1683 row entries=10240 manifests=2560 arm=1 pair=2 alloc=14802976 count=157188 cpu_ns=60195000 wall_ns=55866389
+    ma1683_test.go:73: MA1683 row entries=10240 manifests=2560 arm=1 pair=3 alloc=14794760 count=157186 cpu_ns=57174000 wall_ns=54076101
+    ma1683_test.go:73: MA1683 row entries=10240 manifests=2560 arm=0 pair=3 alloc=15578912 count=157229 cpu_ns=63891000 wall_ns=58549610
+    ma1683_test.go:73: MA1683 row entries=10240 manifests=2560 arm=0 pair=4 alloc=15578880 count=157229 cpu_ns=68671000 wall_ns=62179820
+    ma1683_test.go:73: MA1683 row entries=10240 manifests=2560 arm=1 pair=4 alloc=14811072 count=157190 cpu_ns=63398000 wall_ns=59655119
+    ma1683_test.go:73: MA1683 row entries=10240 manifests=2560 arm=1 pair=5 alloc=14803264 count=157190 cpu_ns=56609000 wall_ns=53586817
+    ma1683_test.go:73: MA1683 row entries=10240 manifests=2560 arm=0 pair=5 alloc=15578864 count=157229 cpu_ns=60924000 wall_ns=55795166
+    ma1683_test.go:73: MA1683 row entries=10240 manifests=2560 arm=0 pair=6 alloc=15578784 count=157228 cpu_ns=63791000 wall_ns=58396633
+    ma1683_test.go:73: MA1683 row entries=10240 manifests=2560 arm=1 pair=6 alloc=14811416 count=157192 cpu_ns=60962000 wall_ns=56665841
+--- PASS: TestMA1683CurrentGCDryRun (1.42s)
+    --- PASS: TestMA1683CurrentGCDryRun/2048 (0.23s)
+    --- PASS: TestMA1683CurrentGCDryRun/10240 (1.19s)
+PASS
