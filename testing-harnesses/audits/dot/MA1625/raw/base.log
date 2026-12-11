@@ -1,0 +1,66 @@
+=== RUN   TestMA1625ManifestFilePublication
+=== RUN   TestMA1625ManifestFilePublication/txn=false/compact=false/file=false
+    ma1625_test.go:88: MA1625 copy txn=false compact=false file=false round=0 bytes=3421 alloc=16896 count=87 cpu_ns=180000
+    ma1625_test.go:88: MA1625 copy txn=false compact=false file=false round=1 bytes=3421 alloc=15616 count=72 cpu_ns=72000
+    ma1625_test.go:88: MA1625 copy txn=false compact=false file=false round=2 bytes=3421 alloc=17120 count=87 cpu_ns=63000
+    ma1625_test.go:88: MA1625 copy txn=false compact=false file=false round=3 bytes=3421 alloc=15616 count=72 cpu_ns=66000
+    ma1625_test.go:88: MA1625 copy txn=false compact=false file=false round=4 bytes=3421 alloc=16064 count=79 cpu_ns=70000
+=== RUN   TestMA1625ManifestFilePublication/txn=false/compact=false/file=true
+    ma1625_test.go:88: MA1625 copy txn=false compact=false file=true round=0 bytes=173612 alloc=1629680 count=5679 cpu_ns=4306000
+    ma1625_test.go:88: MA1625 copy txn=false compact=false file=true round=1 bytes=173612 alloc=1629088 count=5672 cpu_ns=3540000
+    ma1625_test.go:88: MA1625 copy txn=false compact=false file=true round=2 bytes=173612 alloc=1629088 count=5672 cpu_ns=3727000
+    ma1625_test.go:88: MA1625 copy txn=false compact=false file=true round=3 bytes=173612 alloc=1629088 count=5672 cpu_ns=3441000
+    ma1625_test.go:88: MA1625 copy txn=false compact=false file=true round=4 bytes=173612 alloc=1629088 count=5672 cpu_ns=4074000
+=== RUN   TestMA1625ManifestFilePublication/txn=false/compact=true/file=false
+    ma1625_test.go:88: MA1625 copy txn=false compact=true file=false round=0 bytes=1233 alloc=13640 count=79 cpu_ns=131000
+    ma1625_test.go:88: MA1625 copy txn=false compact=true file=false round=1 bytes=1233 alloc=12472 count=67 cpu_ns=48000
+    ma1625_test.go:88: MA1625 copy txn=false compact=true file=false round=2 bytes=1233 alloc=13976 count=82 cpu_ns=41000
+    ma1625_test.go:88: MA1625 copy txn=false compact=true file=false round=3 bytes=1233 alloc=12472 count=67 cpu_ns=39000
+    ma1625_test.go:88: MA1625 copy txn=false compact=true file=false round=4 bytes=1233 alloc=12920 count=74 cpu_ns=51000
+=== RUN   TestMA1625ManifestFilePublication/txn=false/compact=true/file=true
+    ma1625_test.go:88: MA1625 copy txn=false compact=true file=true round=0 bytes=67114 alloc=1430712 count=5664 cpu_ns=2588000
+    ma1625_test.go:88: MA1625 copy txn=false compact=true file=true round=1 bytes=67114 alloc=1430248 count=5660 cpu_ns=4141000
+    ma1625_test.go:88: MA1625 copy txn=false compact=true file=true round=2 bytes=67114 alloc=1430232 count=5660 cpu_ns=2465000
+    ma1625_test.go:88: MA1625 copy txn=false compact=true file=true round=3 bytes=67114 alloc=1430232 count=5660 cpu_ns=2172000
+    ma1625_test.go:88: MA1625 copy txn=false compact=true file=true round=4 bytes=67114 alloc=1430232 count=5660 cpu_ns=2129000
+=== RUN   TestMA1625ManifestFilePublication/txn=true/compact=false/file=false
+    ma1625_test.go:88: MA1625 copy txn=true compact=false file=false round=0 bytes=3421 alloc=18208 count=96 cpu_ns=115000
+    ma1625_test.go:88: MA1625 copy txn=true compact=false file=false round=1 bytes=3421 alloc=17472 count=85 cpu_ns=83000
+    ma1625_test.go:88: MA1625 copy txn=true compact=false file=false round=2 bytes=3421 alloc=18136 count=98 cpu_ns=78000
+    ma1625_test.go:88: MA1625 copy txn=true compact=false file=false round=3 bytes=3421 alloc=16768 count=84 cpu_ns=81000
+    ma1625_test.go:88: MA1625 copy txn=true compact=false file=false round=4 bytes=3421 alloc=18736 count=92 cpu_ns=64000
+=== RUN   TestMA1625ManifestFilePublication/txn=true/compact=false/file=true
+    ma1625_test.go:88: MA1625 copy txn=true compact=false file=true round=0 bytes=173613 alloc=2719656 count=5733 cpu_ns=3736000
+    ma1625_test.go:88: MA1625 copy txn=true compact=false file=true round=1 bytes=173613 alloc=1812328 count=5710 cpu_ns=3343000
+    ma1625_test.go:88: MA1625 copy txn=true compact=false file=true round=2 bytes=173613 alloc=1811624 count=5702 cpu_ns=3521000
+    ma1625_test.go:88: MA1625 copy txn=true compact=false file=true round=3 bytes=173613 alloc=1813144 count=5717 cpu_ns=3142000
+    ma1625_test.go:88: MA1625 copy txn=true compact=false file=true round=4 bytes=173613 alloc=1811624 count=5702 cpu_ns=3666000
+=== RUN   TestMA1625ManifestFilePublication/txn=true/compact=true/file=false
+    ma1625_test.go:88: MA1625 copy txn=true compact=true file=false round=0 bytes=1233 alloc=15064 count=91 cpu_ns=70000
+    ma1625_test.go:88: MA1625 copy txn=true compact=true file=false round=1 bytes=1233 alloc=14328 count=80 cpu_ns=125000
+    ma1625_test.go:88: MA1625 copy txn=true compact=true file=false round=2 bytes=1233 alloc=14992 count=93 cpu_ns=46000
+    ma1625_test.go:88: MA1625 copy txn=true compact=true file=false round=3 bytes=1233 alloc=13624 count=79 cpu_ns=45000
+    ma1625_test.go:88: MA1625 copy txn=true compact=true file=false round=4 bytes=1233 alloc=15592 count=87 cpu_ns=45000
+=== RUN   TestMA1625ManifestFilePublication/txn=true/compact=true/file=true
+    ma1625_test.go:88: MA1625 copy txn=true compact=true file=true round=0 bytes=67114 alloc=1506880 count=5700 cpu_ns=2914000
+    ma1625_test.go:88: MA1625 copy txn=true compact=true file=true round=1 bytes=67114 alloc=1572376 count=5699 cpu_ns=3984000
+    ma1625_test.go:88: MA1625 copy txn=true compact=true file=true round=2 bytes=67114 alloc=1505856 count=5688 cpu_ns=3019000
+    ma1625_test.go:88: MA1625 copy txn=true compact=true file=true round=3 bytes=67114 alloc=1507376 count=5703 cpu_ns=4093000
+    ma1625_test.go:88: MA1625 copy txn=true compact=true file=true round=4 bytes=67114 alloc=1505856 count=5688 cpu_ns=3075000
+--- PASS: TestMA1625ManifestFilePublication (0.52s)
+    --- PASS: TestMA1625ManifestFilePublication/txn=false/compact=false/file=false (0.01s)
+    --- PASS: TestMA1625ManifestFilePublication/txn=false/compact=false/file=true (0.11s)
+    --- PASS: TestMA1625ManifestFilePublication/txn=false/compact=true/file=false (0.00s)
+    --- PASS: TestMA1625ManifestFilePublication/txn=false/compact=true/file=true (0.11s)
+    --- PASS: TestMA1625ManifestFilePublication/txn=true/compact=false/file=false (0.00s)
+    --- PASS: TestMA1625ManifestFilePublication/txn=true/compact=false/file=true (0.12s)
+    --- PASS: TestMA1625ManifestFilePublication/txn=true/compact=true/file=false (0.00s)
+    --- PASS: TestMA1625ManifestFilePublication/txn=true/compact=true/file=true (0.12s)
+=== RUN   TestDF56OneBarrier
+=== RUN   TestDF56OneBarrier/txn=false
+=== RUN   TestDF56OneBarrier/txn=true
+--- PASS: TestDF56OneBarrier (0.01s)
+    --- PASS: TestDF56OneBarrier/txn=false (0.00s)
+    --- PASS: TestDF56OneBarrier/txn=true (0.01s)
+PASS
+ok  	zeros3	0.538s
