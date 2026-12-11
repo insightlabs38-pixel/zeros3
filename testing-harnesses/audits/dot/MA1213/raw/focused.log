@@ -1,0 +1,229 @@
+=== RUN   TestMA1213BundleExact
+=== RUN   TestMA1213BundleExact/curl/false/cap2097152
+    ma1213_test.go:68: corpus=curl bundled=false view=whole repeat=0 wire=4241395 gets=14 cap=2097152 first_ns=2294706 done_ns=134557595
+    ma1213_test.go:68: corpus=curl bundled=false view=middle repeat=0 wire=791433 gets=3 cap=2097152 first_ns=18100623 done_ns=18958775
+    ma1213_test.go:68: corpus=curl bundled=false view=prefix repeat=0 wire=0 gets=0 cap=2097152 first_ns=647886 done_ns=822298
+    ma1213_test.go:68: corpus=curl bundled=false view=whole repeat=1 wire=3836753 gets=12 cap=2097152 first_ns=1277002 done_ns=84843661
+    ma1213_test.go:68: corpus=curl bundled=false view=middle repeat=1 wire=791433 gets=3 cap=2097152 first_ns=9137608 done_ns=18058073
+    ma1213_test.go:68: corpus=curl bundled=false view=prefix repeat=1 wire=0 gets=0 cap=2097152 first_ns=851748 done_ns=1052370
+    ma1213_test.go:68: corpus=curl bundled=false view=whole repeat=2 wire=3836753 gets=12 cap=2097152 first_ns=839043 done_ns=91034619
+    ma1213_test.go:68: corpus=curl bundled=false view=middle repeat=2 wire=791433 gets=3 cap=2097152 first_ns=8942144 done_ns=18451070
+    ma1213_test.go:68: corpus=curl bundled=false view=prefix repeat=2 wire=0 gets=0 cap=2097152 first_ns=1525297 done_ns=1704186
+=== RUN   TestMA1213BundleExact/curl/false/cap8388608
+    ma1213_test.go:68: corpus=curl bundled=false view=whole repeat=0 wire=3820369 gets=11 cap=8388608 first_ns=1514721 done_ns=57218529
+    ma1213_test.go:68: corpus=curl bundled=false view=middle repeat=0 wire=791433 gets=3 cap=8388608 first_ns=9079394 done_ns=19360509
+    ma1213_test.go:68: corpus=curl bundled=false view=prefix repeat=0 wire=0 gets=0 cap=8388608 first_ns=748351 done_ns=1181132
+    ma1213_test.go:68: corpus=curl bundled=false view=whole repeat=1 wire=3820369 gets=11 cap=8388608 first_ns=1773820 done_ns=57378825
+    ma1213_test.go:68: corpus=curl bundled=false view=middle repeat=1 wire=791433 gets=3 cap=8388608 first_ns=9106120 done_ns=18294039
+    ma1213_test.go:68: corpus=curl bundled=false view=prefix repeat=1 wire=0 gets=0 cap=8388608 first_ns=727100 done_ns=1016556
+    ma1213_test.go:68: corpus=curl bundled=false view=whole repeat=2 wire=3820369 gets=11 cap=8388608 first_ns=1071042 done_ns=56517289
+    ma1213_test.go:68: corpus=curl bundled=false view=middle repeat=2 wire=791433 gets=3 cap=8388608 first_ns=9016886 done_ns=18174454
+    ma1213_test.go:68: corpus=curl bundled=false view=prefix repeat=2 wire=0 gets=0 cap=8388608 first_ns=632553 done_ns=785223
+=== RUN   TestMA1213BundleExact/curl/false/cap67108864
+    ma1213_test.go:68: corpus=curl bundled=false view=whole repeat=0 wire=3820369 gets=11 cap=67108864 first_ns=1374359 done_ns=59937112
+    ma1213_test.go:68: corpus=curl bundled=false view=middle repeat=0 wire=791433 gets=3 cap=67108864 first_ns=9924312 done_ns=18866615
+    ma1213_test.go:68: corpus=curl bundled=false view=prefix repeat=0 wire=0 gets=0 cap=67108864 first_ns=880125 done_ns=1808603
+    ma1213_test.go:68: corpus=curl bundled=false view=whole repeat=1 wire=3820369 gets=11 cap=67108864 first_ns=1653479 done_ns=61983072
+    ma1213_test.go:68: corpus=curl bundled=false view=middle repeat=1 wire=791433 gets=3 cap=67108864 first_ns=17685407 done_ns=18542969
+    ma1213_test.go:68: corpus=curl bundled=false view=prefix repeat=1 wire=0 gets=0 cap=67108864 first_ns=1271074 done_ns=1589573
+    ma1213_test.go:68: corpus=curl bundled=false view=whole repeat=2 wire=3820369 gets=11 cap=67108864 first_ns=1655473 done_ns=55706653
+    ma1213_test.go:68: corpus=curl bundled=false view=middle repeat=2 wire=791433 gets=3 cap=67108864 first_ns=18169877 done_ns=19626851
+    ma1213_test.go:68: corpus=curl bundled=false view=prefix repeat=2 wire=0 gets=0 cap=67108864 first_ns=703660 done_ns=998283
+=== RUN   TestMA1213BundleExact/curl/true/cap2097152
+    ma1213_test.go:68: corpus=curl bundled=true view=whole repeat=0 wire=3903381 gets=13 cap=2097152 first_ns=1952971 done_ns=98670470
+    ma1213_test.go:68: corpus=curl bundled=true view=middle repeat=0 wire=819200 gets=3 cap=2097152 first_ns=9207093 done_ns=19001489
+    ma1213_test.go:68: corpus=curl bundled=true view=prefix repeat=0 wire=0 gets=0 cap=2097152 first_ns=638642 done_ns=977683
+    ma1213_test.go:68: corpus=curl bundled=true view=whole repeat=1 wire=4034453 gets=14 cap=2097152 first_ns=963390 done_ns=474815983
+    ma1213_test.go:68: corpus=curl bundled=true view=middle repeat=1 wire=819200 gets=3 cap=2097152 first_ns=13330079 done_ns=24297783
+    ma1213_test.go:68: corpus=curl bundled=true view=prefix repeat=1 wire=0 gets=0 cap=2097152 first_ns=1533479 done_ns=3740051
+    ma1213_test.go:68: corpus=curl bundled=true view=whole repeat=2 wire=4722558 gets=14 cap=2097152 first_ns=846179 done_ns=108954579
+    ma1213_test.go:68: corpus=curl bundled=true view=middle repeat=2 wire=819200 gets=3 cap=2097152 first_ns=9453628 done_ns=18786921
+    ma1213_test.go:68: corpus=curl bundled=true view=prefix repeat=2 wire=0 gets=0 cap=2097152 first_ns=650444 done_ns=834952
+=== RUN   TestMA1213BundleExact/curl/true/cap8388608
+    ma1213_test.go:68: corpus=curl bundled=true view=whole repeat=0 wire=3821461 gets=4 cap=8388608 first_ns=2084268 done_ns=36788395
+    ma1213_test.go:68: corpus=curl bundled=true view=middle repeat=0 wire=819200 gets=3 cap=8388608 first_ns=9680470 done_ns=18778448
+    ma1213_test.go:68: corpus=curl bundled=true view=prefix repeat=0 wire=0 gets=0 cap=8388608 first_ns=674966 done_ns=914256
+    ma1213_test.go:68: corpus=curl bundled=true view=whole repeat=1 wire=3821461 gets=4 cap=8388608 first_ns=828547 done_ns=31951307
+    ma1213_test.go:68: corpus=curl bundled=true view=middle repeat=1 wire=819200 gets=3 cap=8388608 first_ns=17494170 done_ns=19018906
+    ma1213_test.go:68: corpus=curl bundled=true view=prefix repeat=1 wire=0 gets=0 cap=8388608 first_ns=604676 done_ns=765778
+    ma1213_test.go:68: corpus=curl bundled=true view=whole repeat=2 wire=3821461 gets=4 cap=8388608 first_ns=1547550 done_ns=36932602
+    ma1213_test.go:68: corpus=curl bundled=true view=middle repeat=2 wire=819200 gets=3 cap=8388608 first_ns=9156611 done_ns=18658487
+    ma1213_test.go:68: corpus=curl bundled=true view=prefix repeat=2 wire=0 gets=0 cap=8388608 first_ns=864001 done_ns=1135069
+=== RUN   TestMA1213BundleExact/curl/true/cap67108864
+    ma1213_test.go:68: corpus=curl bundled=true view=whole repeat=0 wire=3821461 gets=4 cap=67108864 first_ns=1459879 done_ns=38306596
+    ma1213_test.go:68: corpus=curl bundled=true view=middle repeat=0 wire=819200 gets=3 cap=67108864 first_ns=17552427 done_ns=18648728
+    ma1213_test.go:68: corpus=curl bundled=true view=prefix repeat=0 wire=0 gets=0 cap=67108864 first_ns=636118 done_ns=805122
+    ma1213_test.go:68: corpus=curl bundled=true view=whole repeat=1 wire=3821461 gets=4 cap=67108864 first_ns=1085755 done_ns=32306761
+    ma1213_test.go:68: corpus=curl bundled=true view=middle repeat=1 wire=819200 gets=3 cap=67108864 first_ns=9399342 done_ns=18807873
+    ma1213_test.go:68: corpus=curl bundled=true view=prefix repeat=1 wire=0 gets=0 cap=67108864 first_ns=680750 done_ns=843545
+    ma1213_test.go:68: corpus=curl bundled=true view=whole repeat=2 wire=3821461 gets=4 cap=67108864 first_ns=1470650 done_ns=23658021
+    ma1213_test.go:68: corpus=curl bundled=true view=middle repeat=2 wire=819200 gets=3 cap=67108864 first_ns=17334073 done_ns=18284530
+    ma1213_test.go:68: corpus=curl bundled=true view=prefix repeat=2 wire=0 gets=0 cap=67108864 first_ns=638014 done_ns=924806
+=== RUN   TestMA1213BundleExact/pingora/false/cap2097152
+    ma1213_test.go:68: corpus=pingora bundled=false view=whole repeat=0 wire=3477886 gets=9 cap=2097152 first_ns=811457 done_ns=76845611
+    ma1213_test.go:68: corpus=pingora bundled=false view=middle repeat=0 wire=867000 gets=4 cap=2097152 first_ns=10381580 done_ns=28592735
+    ma1213_test.go:68: corpus=pingora bundled=false view=prefix repeat=0 wire=0 gets=0 cap=2097152 first_ns=707706 done_ns=1423043
+    ma1213_test.go:68: corpus=pingora bundled=false view=whole repeat=1 wire=3477886 gets=9 cap=2097152 first_ns=968147 done_ns=74924904
+    ma1213_test.go:68: corpus=pingora bundled=false view=middle repeat=1 wire=867000 gets=4 cap=2097152 first_ns=17498491 done_ns=27481762
+    ma1213_test.go:68: corpus=pingora bundled=false view=prefix repeat=1 wire=0 gets=0 cap=2097152 first_ns=1226657 done_ns=1381370
+    ma1213_test.go:68: corpus=pingora bundled=false view=whole repeat=2 wire=3666805 gets=9 cap=2097152 first_ns=1279982 done_ns=75998585
+    ma1213_test.go:68: corpus=pingora bundled=false view=middle repeat=2 wire=867000 gets=4 cap=2097152 first_ns=17469413 done_ns=27167760
+    ma1213_test.go:68: corpus=pingora bundled=false view=prefix repeat=2 wire=0 gets=0 cap=2097152 first_ns=601796 done_ns=754245
+=== RUN   TestMA1213BundleExact/pingora/false/cap8388608
+    ma1213_test.go:68: corpus=pingora bundled=false view=whole repeat=0 wire=2842560 gets=7 cap=8388608 first_ns=901499 done_ns=40413612
+    ma1213_test.go:68: corpus=pingora bundled=false view=middle repeat=0 wire=867000 gets=4 cap=8388608 first_ns=9002066 done_ns=27339736
+    ma1213_test.go:68: corpus=pingora bundled=false view=prefix repeat=0 wire=0 gets=0 cap=8388608 first_ns=1149407 done_ns=1332453
+    ma1213_test.go:68: corpus=pingora bundled=false view=whole repeat=1 wire=2842560 gets=7 cap=8388608 first_ns=1024665 done_ns=38100271
+    ma1213_test.go:68: corpus=pingora bundled=false view=middle repeat=1 wire=867000 gets=4 cap=8388608 first_ns=9119614 done_ns=27092023
+    ma1213_test.go:68: corpus=pingora bundled=false view=prefix repeat=1 wire=0 gets=0 cap=8388608 first_ns=614321 done_ns=849775
+    ma1213_test.go:68: corpus=pingora bundled=false view=whole repeat=2 wire=2842560 gets=7 cap=8388608 first_ns=834674 done_ns=36551623
+    ma1213_test.go:68: corpus=pingora bundled=false view=middle repeat=2 wire=867000 gets=4 cap=8388608 first_ns=21668785 done_ns=153986485
+    ma1213_test.go:68: corpus=pingora bundled=false view=prefix repeat=2 wire=0 gets=0 cap=8388608 first_ns=45823916 done_ns=79368337
+=== RUN   TestMA1213BundleExact/pingora/false/cap67108864
+    ma1213_test.go:68: corpus=pingora bundled=false view=whole repeat=0 wire=2842560 gets=7 cap=67108864 first_ns=1159953 done_ns=50300873
+    ma1213_test.go:68: corpus=pingora bundled=false view=middle repeat=0 wire=867000 gets=4 cap=67108864 first_ns=9239063 done_ns=28944204
+    ma1213_test.go:68: corpus=pingora bundled=false view=prefix repeat=0 wire=0 gets=0 cap=67108864 first_ns=681417 done_ns=1876658
+    ma1213_test.go:68: corpus=pingora bundled=false view=whole repeat=1 wire=2842560 gets=7 cap=67108864 first_ns=1493551 done_ns=44330010
+    ma1213_test.go:68: corpus=pingora bundled=false view=middle repeat=1 wire=867000 gets=4 cap=67108864 first_ns=18903363 done_ns=28571151
+    ma1213_test.go:68: corpus=pingora bundled=false view=prefix repeat=1 wire=0 gets=0 cap=67108864 first_ns=606839 done_ns=1138215
+    ma1213_test.go:68: corpus=pingora bundled=false view=whole repeat=2 wire=2842560 gets=7 cap=67108864 first_ns=910528 done_ns=38996028
+    ma1213_test.go:68: corpus=pingora bundled=false view=middle repeat=2 wire=867000 gets=4 cap=67108864 first_ns=17722102 done_ns=27025482
+    ma1213_test.go:68: corpus=pingora bundled=false view=prefix repeat=2 wire=0 gets=0 cap=67108864 first_ns=606359 done_ns=1364621
+=== RUN   TestMA1213BundleExact/pingora/true/cap2097152
+    ma1213_test.go:68: corpus=pingora bundled=true view=whole repeat=0 wire=3089076 gets=9 cap=2097152 first_ns=903086 done_ns=76636595
+    ma1213_test.go:68: corpus=pingora bundled=true view=middle repeat=0 wire=901120 gets=4 cap=2097152 first_ns=9356280 done_ns=27162217
+    ma1213_test.go:68: corpus=pingora bundled=true view=prefix repeat=0 wire=0 gets=0 cap=2097152 first_ns=899285 done_ns=1230354
+    ma1213_test.go:68: corpus=pingora bundled=true view=whole repeat=1 wire=2925236 gets=8 cap=2097152 first_ns=886651 done_ns=60656779
+    ma1213_test.go:68: corpus=pingora bundled=true view=middle repeat=1 wire=901120 gets=4 cap=2097152 first_ns=9152517 done_ns=27130094
+    ma1213_test.go:68: corpus=pingora bundled=true view=prefix repeat=1 wire=0 gets=0 cap=2097152 first_ns=925941 done_ns=1079683
+    ma1213_test.go:68: corpus=pingora bundled=true view=whole repeat=2 wire=2859700 gets=7 cap=2097152 first_ns=853646 done_ns=55798893
+    ma1213_test.go:68: corpus=pingora bundled=true view=middle repeat=2 wire=901120 gets=4 cap=2097152 first_ns=19253716 done_ns=29298633
+    ma1213_test.go:68: corpus=pingora bundled=true view=prefix repeat=2 wire=0 gets=0 cap=2097152 first_ns=576409 done_ns=720857
+=== RUN   TestMA1213BundleExact/pingora/true/cap8388608
+    ma1213_test.go:68: corpus=pingora bundled=true view=whole repeat=0 wire=2843316 gets=1 cap=8388608 first_ns=1131976 done_ns=17436217
+    ma1213_test.go:68: corpus=pingora bundled=true view=middle repeat=0 wire=901120 gets=4 cap=8388608 first_ns=9259889 done_ns=27640869
+    ma1213_test.go:68: corpus=pingora bundled=true view=prefix repeat=0 wire=0 gets=0 cap=8388608 first_ns=683230 done_ns=1592250
+    ma1213_test.go:68: corpus=pingora bundled=true view=whole repeat=1 wire=2843316 gets=1 cap=8388608 first_ns=1257706 done_ns=17388515
+    ma1213_test.go:68: corpus=pingora bundled=true view=middle repeat=1 wire=901120 gets=4 cap=8388608 first_ns=9229518 done_ns=27025366
+    ma1213_test.go:68: corpus=pingora bundled=true view=prefix repeat=1 wire=0 gets=0 cap=8388608 first_ns=589954 done_ns=729935
+    ma1213_test.go:68: corpus=pingora bundled=true view=whole repeat=2 wire=2843316 gets=1 cap=8388608 first_ns=711938 done_ns=15975816
+    ma1213_test.go:68: corpus=pingora bundled=true view=middle repeat=2 wire=901120 gets=4 cap=8388608 first_ns=9211922 done_ns=19502681
+    ma1213_test.go:68: corpus=pingora bundled=true view=prefix repeat=2 wire=0 gets=0 cap=8388608 first_ns=646610 done_ns=888474
+=== RUN   TestMA1213BundleExact/pingora/true/cap67108864
+    ma1213_test.go:68: corpus=pingora bundled=true view=whole repeat=0 wire=2843316 gets=1 cap=67108864 first_ns=1606946 done_ns=17857285
+    ma1213_test.go:68: corpus=pingora bundled=true view=middle repeat=0 wire=901120 gets=4 cap=67108864 first_ns=9270095 done_ns=27421013
+    ma1213_test.go:68: corpus=pingora bundled=true view=prefix repeat=0 wire=0 gets=0 cap=67108864 first_ns=666770 done_ns=897537
+    ma1213_test.go:68: corpus=pingora bundled=true view=whole repeat=1 wire=2843316 gets=1 cap=67108864 first_ns=845780 done_ns=17937508
+    ma1213_test.go:68: corpus=pingora bundled=true view=middle repeat=1 wire=901120 gets=4 cap=67108864 first_ns=18365116 done_ns=27928327
+    ma1213_test.go:68: corpus=pingora bundled=true view=prefix repeat=1 wire=0 gets=0 cap=67108864 first_ns=635498 done_ns=982020
+    ma1213_test.go:68: corpus=pingora bundled=true view=whole repeat=2 wire=2843316 gets=1 cap=67108864 first_ns=1365753 done_ns=17998900
+    ma1213_test.go:68: corpus=pingora bundled=true view=middle repeat=2 wire=901120 gets=4 cap=67108864 first_ns=9143409 done_ns=27088652
+    ma1213_test.go:68: corpus=pingora bundled=true view=prefix repeat=2 wire=0 gets=0 cap=67108864 first_ns=641957 done_ns=859485
+=== RUN   TestMA1213BundleExact/sqlite/false/cap2097152
+    ma1213_test.go:68: corpus=sqlite bundled=false view=whole repeat=0 wire=3344862 gets=8 cap=2097152 first_ns=908830 done_ns=68172135
+    ma1213_test.go:68: corpus=sqlite bundled=false view=middle repeat=0 wire=846627 gets=4 cap=2097152 first_ns=17557899 done_ns=27004725
+    ma1213_test.go:68: corpus=sqlite bundled=false view=prefix repeat=0 wire=0 gets=0 cap=2097152 first_ns=659459 done_ns=1072812
+    ma1213_test.go:68: corpus=sqlite bundled=false view=whole repeat=1 wire=2954683 gets=7 cap=2097152 first_ns=1738159 done_ns=243962688
+    ma1213_test.go:68: corpus=sqlite bundled=false view=middle repeat=1 wire=846627 gets=4 cap=2097152 first_ns=57580589 done_ns=81351509
+    ma1213_test.go:68: corpus=sqlite bundled=false view=prefix repeat=1 wire=0 gets=0 cap=2097152 first_ns=2021294 done_ns=2933407
+    ma1213_test.go:68: corpus=sqlite bundled=false view=whole repeat=2 wire=2954683 gets=7 cap=2097152 first_ns=6932442 done_ns=76608533
+    ma1213_test.go:68: corpus=sqlite bundled=false view=middle repeat=2 wire=846627 gets=4 cap=2097152 first_ns=9480879 done_ns=28692465
+    ma1213_test.go:68: corpus=sqlite bundled=false view=prefix repeat=2 wire=0 gets=0 cap=2097152 first_ns=659372 done_ns=811481
+=== RUN   TestMA1213BundleExact/sqlite/false/cap8388608
+    ma1213_test.go:68: corpus=sqlite bundled=false view=whole repeat=0 wire=2954683 gets=7 cap=8388608 first_ns=1366593 done_ns=44233290
+    ma1213_test.go:68: corpus=sqlite bundled=false view=middle repeat=0 wire=846627 gets=4 cap=8388608 first_ns=17643019 done_ns=27063002
+    ma1213_test.go:68: corpus=sqlite bundled=false view=prefix repeat=0 wire=0 gets=0 cap=8388608 first_ns=795483 done_ns=1048323
+    ma1213_test.go:68: corpus=sqlite bundled=false view=whole repeat=1 wire=2954683 gets=7 cap=8388608 first_ns=1405436 done_ns=38641075
+    ma1213_test.go:68: corpus=sqlite bundled=false view=middle repeat=1 wire=846627 gets=4 cap=8388608 first_ns=9125915 done_ns=26927282
+    ma1213_test.go:68: corpus=sqlite bundled=false view=prefix repeat=1 wire=0 gets=0 cap=8388608 first_ns=839203 done_ns=986415
+    ma1213_test.go:68: corpus=sqlite bundled=false view=whole repeat=2 wire=2954683 gets=7 cap=8388608 first_ns=2636489 done_ns=40866710
+    ma1213_test.go:68: corpus=sqlite bundled=false view=middle repeat=2 wire=846627 gets=4 cap=8388608 first_ns=17454580 done_ns=26872961
+    ma1213_test.go:68: corpus=sqlite bundled=false view=prefix repeat=2 wire=0 gets=0 cap=8388608 first_ns=739534 done_ns=895468
+=== RUN   TestMA1213BundleExact/sqlite/false/cap67108864
+    ma1213_test.go:68: corpus=sqlite bundled=false view=whole repeat=0 wire=2954683 gets=7 cap=67108864 first_ns=1219140 done_ns=39818211
+    ma1213_test.go:68: corpus=sqlite bundled=false view=middle repeat=0 wire=846627 gets=4 cap=67108864 first_ns=9090583 done_ns=26851955
+    ma1213_test.go:68: corpus=sqlite bundled=false view=prefix repeat=0 wire=0 gets=0 cap=67108864 first_ns=695727 done_ns=1313037
+    ma1213_test.go:68: corpus=sqlite bundled=false view=whole repeat=1 wire=2954683 gets=7 cap=67108864 first_ns=1199848 done_ns=38414594
+    ma1213_test.go:68: corpus=sqlite bundled=false view=middle repeat=1 wire=846627 gets=4 cap=67108864 first_ns=9483954 done_ns=19502469
+    ma1213_test.go:68: corpus=sqlite bundled=false view=prefix repeat=1 wire=0 gets=0 cap=67108864 first_ns=972890 done_ns=1205871
+    ma1213_test.go:68: corpus=sqlite bundled=false view=whole repeat=2 wire=2954683 gets=7 cap=67108864 first_ns=1059089 done_ns=38058622
+    ma1213_test.go:68: corpus=sqlite bundled=false view=middle repeat=2 wire=846627 gets=4 cap=67108864 first_ns=17590985 done_ns=27249106
+    ma1213_test.go:68: corpus=sqlite bundled=false view=prefix repeat=2 wire=0 gets=0 cap=67108864 first_ns=849430 done_ns=1005084
+=== RUN   TestMA1213BundleExact/sqlite/true/cap2097152
+    ma1213_test.go:68: corpus=sqlite bundled=true view=whole repeat=0 wire=2955439 gets=7 cap=2097152 first_ns=1424665 done_ns=60396485
+    ma1213_test.go:68: corpus=sqlite bundled=true view=middle repeat=0 wire=884736 gets=4 cap=2097152 first_ns=9807542 done_ns=20181767
+    ma1213_test.go:68: corpus=sqlite bundled=true view=prefix repeat=0 wire=0 gets=0 cap=2097152 first_ns=860601 done_ns=1064207
+    ma1213_test.go:68: corpus=sqlite bundled=true view=whole repeat=1 wire=2955439 gets=7 cap=2097152 first_ns=926259 done_ns=58658529
+    ma1213_test.go:68: corpus=sqlite bundled=true view=middle repeat=1 wire=884736 gets=4 cap=2097152 first_ns=17725574 done_ns=27386856
+    ma1213_test.go:68: corpus=sqlite bundled=true view=prefix repeat=1 wire=0 gets=0 cap=2097152 first_ns=1088715 done_ns=1256888
+    ma1213_test.go:68: corpus=sqlite bundled=true view=whole repeat=2 wire=3332271 gets=8 cap=2097152 first_ns=959424 done_ns=68528333
+    ma1213_test.go:68: corpus=sqlite bundled=true view=middle repeat=2 wire=884736 gets=4 cap=2097152 first_ns=9179686 done_ns=27516885
+    ma1213_test.go:68: corpus=sqlite bundled=true view=prefix repeat=2 wire=0 gets=0 cap=2097152 first_ns=766494 done_ns=1242060
+=== RUN   TestMA1213BundleExact/sqlite/true/cap8388608
+    ma1213_test.go:68: corpus=sqlite bundled=true view=whole repeat=0 wire=2955439 gets=1 cap=8388608 first_ns=10811985 done_ns=29461535
+    ma1213_test.go:68: corpus=sqlite bundled=true view=middle repeat=0 wire=884736 gets=4 cap=8388608 first_ns=9488176 done_ns=27807247
+    ma1213_test.go:68: corpus=sqlite bundled=true view=prefix repeat=0 wire=0 gets=0 cap=8388608 first_ns=853771 done_ns=1663640
+    ma1213_test.go:68: corpus=sqlite bundled=true view=whole repeat=1 wire=2955439 gets=1 cap=8388608 first_ns=1213231 done_ns=15224317
+    ma1213_test.go:68: corpus=sqlite bundled=true view=middle repeat=1 wire=884736 gets=4 cap=8388608 first_ns=11490555 done_ns=29589926
+    ma1213_test.go:68: corpus=sqlite bundled=true view=prefix repeat=1 wire=0 gets=0 cap=8388608 first_ns=879139 done_ns=1246873
+    ma1213_test.go:68: corpus=sqlite bundled=true view=whole repeat=2 wire=2955439 gets=1 cap=8388608 first_ns=997151 done_ns=16586393
+    ma1213_test.go:68: corpus=sqlite bundled=true view=middle repeat=2 wire=884736 gets=4 cap=8388608 first_ns=9168620 done_ns=28658214
+    ma1213_test.go:68: corpus=sqlite bundled=true view=prefix repeat=2 wire=0 gets=0 cap=8388608 first_ns=750050 done_ns=906085
+=== RUN   TestMA1213BundleExact/sqlite/true/cap67108864
+    ma1213_test.go:68: corpus=sqlite bundled=true view=whole repeat=0 wire=2955439 gets=1 cap=67108864 first_ns=2502488 done_ns=45896609
+    ma1213_test.go:68: corpus=sqlite bundled=true view=middle repeat=0 wire=884736 gets=4 cap=67108864 first_ns=18899245 done_ns=29262418
+    ma1213_test.go:68: corpus=sqlite bundled=true view=prefix repeat=0 wire=0 gets=0 cap=67108864 first_ns=795187 done_ns=1182410
+    ma1213_test.go:68: corpus=sqlite bundled=true view=whole repeat=1 wire=2955439 gets=1 cap=67108864 first_ns=2057218 done_ns=17165796
+    ma1213_test.go:68: corpus=sqlite bundled=true view=middle repeat=1 wire=884736 gets=4 cap=67108864 first_ns=17881598 done_ns=27459820
+    ma1213_test.go:68: corpus=sqlite bundled=true view=prefix repeat=1 wire=0 gets=0 cap=67108864 first_ns=654200 done_ns=1466573
+    ma1213_test.go:68: corpus=sqlite bundled=true view=whole repeat=2 wire=2955439 gets=1 cap=67108864 first_ns=1328255 done_ns=14684364
+    ma1213_test.go:68: corpus=sqlite bundled=true view=middle repeat=2 wire=884736 gets=4 cap=67108864 first_ns=10147569 done_ns=27504181
+    ma1213_test.go:68: corpus=sqlite bundled=true view=prefix repeat=2 wire=0 gets=0 cap=67108864 first_ns=741407 done_ns=1160648
+--- PASS: TestMA1213BundleExact (10.63s)
+    --- PASS: TestMA1213BundleExact/curl/false/cap2097152 (1.25s)
+    --- PASS: TestMA1213BundleExact/curl/false/cap8388608 (0.47s)
+    --- PASS: TestMA1213BundleExact/curl/false/cap67108864 (0.49s)
+    --- PASS: TestMA1213BundleExact/curl/true/cap2097152 (1.06s)
+    --- PASS: TestMA1213BundleExact/curl/true/cap8388608 (0.40s)
+    --- PASS: TestMA1213BundleExact/curl/true/cap67108864 (0.39s)
+    --- PASS: TestMA1213BundleExact/pingora/false/cap2097152 (0.51s)
+    --- PASS: TestMA1213BundleExact/pingora/false/cap8388608 (0.79s)
+    --- PASS: TestMA1213BundleExact/pingora/false/cap67108864 (0.61s)
+    --- PASS: TestMA1213BundleExact/pingora/true/cap2097152 (0.47s)
+    --- PASS: TestMA1213BundleExact/pingora/true/cap8388608 (0.31s)
+    --- PASS: TestMA1213BundleExact/pingora/true/cap67108864 (0.30s)
+    --- PASS: TestMA1213BundleExact/sqlite/false/cap2097152 (1.02s)
+    --- PASS: TestMA1213BundleExact/sqlite/false/cap8388608 (0.43s)
+    --- PASS: TestMA1213BundleExact/sqlite/false/cap67108864 (0.40s)
+    --- PASS: TestMA1213BundleExact/sqlite/true/cap2097152 (0.46s)
+    --- PASS: TestMA1213BundleExact/sqlite/true/cap8388608 (0.37s)
+    --- PASS: TestMA1213BundleExact/sqlite/true/cap67108864 (0.88s)
+=== RUN   TestMA1213BundleWindowUnion
+--- PASS: TestMA1213BundleWindowUnion (0.00s)
+=== RUN   TestDF22RemoteOffloadReadRecallCollect
+    zeros3_df22_remote_test.go:156: offload: {DryRun:false KeptMetadata:1 Packs:16 Objects:10 Bundles:4 PackBytes:16917531 ObjectBytes:16918681 VerifyBytes:16918681 StubBytes:131072 PendingPacks:0 PendingBytes:0 Remote:{Gets:26 GetBytes:18072508 Puts:10 PutBytes:16918681 Heads:10 Deletes:0 Lists:0 Posts:0 Retries:0 Failures:0 PageHits:0 PageMisses:0 Evictions:0 PrefetchPages:0 Waits:0 Invalidated:0 CacheBytes:0 LinkRTTms:0.5295526953637609 LinkMBps:852.761677153982 DiskHits:0 DiskMisses:0 DiskWrites:0 DiskCorrupt:0 DiskEvictions:0 DiskSkips:0 DiskBytes:0}}
+--- PASS: TestDF22RemoteOffloadReadRecallCollect (0.86s)
+=== RUN   TestDF23NativeRemoteSpans
+    zeros3_df23_codec_test.go:373: LZRC 4 KiB range: 26112 remote bytes per read
+--- PASS: TestDF23NativeRemoteSpans (2.43s)
+=== RUN   TestDF23RemoteSpanRaw
+    zeros3_df23_test.go:120: 4 KiB range: 28672 remote bytes per read with the read index, 88064 without
+--- PASS: TestDF23RemoteSpanRaw (0.32s)
+=== RUN   TestDF23RemoteSpanBlocked
+    zeros3_df23_test.go:211: blocked 4 KiB range: 25088 remote bytes per read
+--- PASS: TestDF23RemoteSpanBlocked (0.97s)
+=== RUN   TestDF45ProducerIdentity
+    zeros3_df45_test.go:152: C: 119 declarations, digest 1335fb93cf220231, escapes []
+    zeros3_df45_test.go:152: O: 531 declarations, digest 8e66bc57519eeb77, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:152: E: 149 declarations, digest 36e5ee5968fb8406, escapes []
+    zeros3_df45_test.go:152: R: 63 declarations, digest 2a0e74e62ceb332e, escapes []
+    zeros3_df45_test.go:152: K: 3507 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: N: 3523 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: F: 4027 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: P: 532 declarations, digest 8e66bc57519eeb77, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:152: D: 149 declarations, digest 36e5ee5968fb8406, escapes []
+    zeros3_df45_test.go:152: L: 3507 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: S: 149 declarations, digest 98a6beacf36dad0c, escapes []
+--- PASS: TestDF45ProducerIdentity (4.15s)
+PASS
+ok  	zeros3	19.376s

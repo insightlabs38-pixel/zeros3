@@ -1,0 +1,17 @@
+    ma1213_test.go:68: corpus=curl bundled=true view=whole repeat=0 wire=3903381 gets=13 cap=2097152 first_ns=1955939 done_ns=546543490
+    ma1213_test.go:68: corpus=curl bundled=true view=whole repeat=0 wire=3821461 gets=4 cap=8388608 first_ns=10006137 done_ns=162695715
+    ma1213_test.go:68: corpus=curl bundled=true view=whole repeat=0 wire=3821461 gets=4 cap=67108864 first_ns=5610149 done_ns=105405362
+    ma1213_test.go:68: corpus=pingora bundled=true view=whole repeat=0 wire=3465908 gets=9 cap=2097152 first_ns=3846847 done_ns=113617785
+    ma1213_test.go:68: corpus=pingora bundled=true view=whole repeat=0 wire=2843316 gets=1 cap=8388608 first_ns=4204838 done_ns=59450217
+    ma1213_test.go:68: corpus=pingora bundled=true view=whole repeat=0 wire=2843316 gets=1 cap=67108864 first_ns=8086141 done_ns=431343837
+    ma1213_test.go:68: corpus=sqlite bundled=true view=whole repeat=0 wire=2955439 gets=7 cap=2097152 first_ns=5863927 done_ns=115332162
+    ma1213_test.go:68: corpus=sqlite bundled=true view=whole repeat=0 wire=2955439 gets=1 cap=8388608 first_ns=7358027 done_ns=79293635
+    ma1213_test.go:68: corpus=sqlite bundled=true view=whole repeat=0 wire=2955439 gets=1 cap=67108864 first_ns=10105246 done_ns=120003635
+--- PASS: TestMA1213BundleExact (21.66s)
+--- PASS: TestMA1213BundleWindowUnion (0.00s)
+--- PASS: TestDF22RemoteOffloadReadRecallCollect (3.55s)
+--- PASS: TestDF23NativeRemoteSpans (23.16s)
+--- PASS: TestDF23RemoteSpanRaw (1.22s)
+--- PASS: TestDF23RemoteSpanBlocked (5.76s)
+--- PASS: TestDF45ProducerIdentity (23.38s)
+ok  	zeros3	79.799s
