@@ -1,0 +1,113 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -32072,8 +32072,17 @@
+ 		b = xmlAppendElem(b, "NextContinuationToken", encodeContinuationToken(page.lastConsumedKey))
+ 	}
+ 	h := &packHandles{fds: &srv.store.fds}
+-	for _, obj := range page.contents {
+-		createdAt, merr := srv.store.manifestCreatedAt(obj.entry, h)
++	var groupedTimes []time.Time
++	var groupedErrors []error
++	groupedTimes, groupedErrors = srv.store.listBatchManifestTimes(page, h)
++	for i, obj := range page.contents {
++		var createdAt time.Time
++		var merr error
++		if groupedTimes == nil {
++			createdAt, merr = srv.store.manifestCreatedAt(obj.entry, h)
++		} else {
++			createdAt, merr = groupedTimes[i], groupedErrors[i]
++		}
+ 		if merr != nil {
+ 			writeS3Error(w, "InternalError", merr.Error(), "/"+bucket)
+ 			return
+@@ -32090,6 +32099,81 @@
+ 	writeXMLBody(w, http.StatusOK, append(b, "</ListBucketResult>"...))
+ }
+ 
++// listBatchManifestTimes reorders only internal lookup work when
++// the configured descriptor cache is small and repeated churn is
++// likely. Errors and response fields are still read in key order.
++func (s *Store) listBatchManifestTimes(page listObjectsV2Page, h *packHandles) ([]time.Time, []error) {
++	slots := packFDLimit()
++	st := s.packSnap()
++	if slots < 4 || slots > 32 || len(st.packs) <= slots || len(page.contents) < 256 {
++		return nil, nil
++	}
++	window := min(len(page.contents), 2*slots)
++	crowded := func(at int) bool {
++		var first [65]int32
++		n := 0
++		for _, obj := range page.contents[at : at+window] {
++			pos, ok := st.lookup(obj.entry.manifestSHA256)
++			if !ok || slices.Contains(first[:n], pos.pack) {
++				continue
++			}
++			first[n] = pos.pack
++			n++
++			if n > slots {
++				return true
++			}
++		}
++		return false
++	}
++	// A scattered beginning alone does not establish repeated churn.
++	if !crowded((len(page.contents)-window)/2) || !crowded(0) {
++		return nil, nil
++	}
++	type key struct {
++		i    int
++		pack int32
++		off  uint64
++	}
++	order := make([]key, len(page.contents))
++	for i, obj := range page.contents {
++		loc, ok := st.lookup(obj.entry.manifestSHA256)
++		order[i] = key{i: i, pack: -1}
++		if ok {
++			order[i].pack = loc.pack
++			order[i].off = loc.off
++		}
++	}
++	slices.SortFunc(order, func(a, b key) int {
++		return cmp.Or(cmp.Compare(a.pack, b.pack), cmp.Compare(a.off, b.off), cmp.Compare(a.i, b.i))
++	})
++	times := make([]time.Time, len(order))
++	errs := make([]error, len(order))
++	defer h.close()
++	for _, k := range order {
++		obj := page.contents[k.i].entry
++		if m := s.mcache.peek(obj.manifestSHA256, obj.manifestUUID); m != nil {
++			times[k.i] = m.man.CreatedAt
++			continue
++		}
++		m, e := s.readVerifiedManifestAs(obj.manifestUUID, obj.manifestSHA256, h, false, false)
++		times[k.i], errs[k.i] = m.CreatedAt, e
++		if e != nil {
++			h.close()
++			continue
++		}
++		if len(h.held) > 1 {
++			d := h.held[len(h.held)-1]
++			for _, old := range h.held[:len(h.held)-1] {
++				h.fds.put(old)
++			}
++			h.held[0] = d
++			clear(h.held[1:])
++			h.held = h.held[:1]
++		}
++	}
++	return times, errs
++}
++
+ // xmlAppendListKey appends a key-valued ListObjectsV2 element. Filtering and
+ // pagination ran on the logical key; encoding-type=url changes only its XML
+ // representation, to the SigV4 percent-encoding, which needs no XML escape.
+@@ -104075,7 +104159,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "8337c7e0fc87a1c0851bb2c3e7229a41499fa50329569539ca7302ea603f01b2"
++const rgProducerSource = "3ecaa15d3a14c235f4748405723bff0bcbe64940bf51c3096dadaffa077e2a4d"
+ 
+ // END rgProducerSource
+ 
