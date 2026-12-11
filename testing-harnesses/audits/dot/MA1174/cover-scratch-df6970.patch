@@ -1,0 +1,82 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -12862,8 +12862,9 @@
+ // incompressible chunks stay raw and cost little. The flate state is reused
+ // across records.
+ type packCompressor struct {
+-	fw  *flate.Writer
+-	out packCompressorBuf
++	smallCoverWork *coverPackWork
++	fw             *flate.Writer
++	out            packCompressorBuf
+ 	// blockLog > 0 writes records longer than one block as restartable records
+ 	// primed with blk, the dictionary of the pack being staged (nil: none).
+ 	blockLog uint8
+@@ -13858,7 +13859,17 @@
+ // to four passes. Segments fill the dictionary from its end, best first, so the
+ // strongest strings sit nearest the data and every suffix is itself a
+ // dictionary of the strongest segments. Deterministic; nil under 1 KiB.
++// coverPackWork is scratch owned by one small-record maintenance encoder.
++// It never aliases an emitted dictionary and is not shared across workers.
++type coverPackWork struct {
++	freq, last []uint16
++	buf        []byte
++}
++
+ func coverPackDict(recs [][]byte, budget int) []byte {
++	return coverPackDictWithWork(recs, budget, nil)
++}
++func coverPackDictWithWork(recs [][]byte, budget int, w *coverPackWork) []byte {
+ 	const k, d = 1024, 8
+ 	hbits := 20
+ 	if budget > packDictMaxBytes {
+@@ -13877,9 +13888,25 @@
+ 	if n < k || budget < 1<<10 {
+ 		return nil
+ 	}
+-	freq := make([]uint16, 1<<hbits) // records holding the d-mer (a record counts once)
+-	last := make([]uint16, 1<<hbits) // last record to count it, plus one
+-	buf := make([]byte, 0, n)
++	var freq, last []uint16
++	var buf []byte
++	if w != nil && hbits == 20 && n <= 1<<20 {
++		if cap(w.freq) < 1<<hbits {
++			w.freq = make([]uint16, 1<<hbits)
++			w.last = make([]uint16, 1<<hbits)
++		} else {
++			clear(w.freq)
++			clear(w.last)
++		}
++		if cap(w.buf) < n {
++			w.buf = make([]byte, 0, n)
++		}
++		freq, last, buf = w.freq, w.last, w.buf[:0]
++	} else {
++		freq = make([]uint16, 1<<hbits)
++		last = make([]uint16, 1<<hbits)
++		buf = make([]byte, 0, n)
++	}
+ 	for ri, r := range recs {
+ 		for i := 0; i+d <= len(r); i++ {
+ 			if h := hash(r[i:]); last[h] != uint16(ri+1) {
+@@ -38015,7 +38042,10 @@
+ 		}
+ 		return out
+ 	}
+-	data := coverPackDict(sample(train, smallContextSample), smallContextBytes)
++	if comp.smallCoverWork == nil {
++		comp.smallCoverWork = new(coverPackWork)
++	}
++	data := coverPackDictWithWork(sample(train, smallContextSample), smallContextBytes, comp.smallCoverWork)
+ 	if data == nil {
+ 		return nil
+ 	}
+@@ -103481,7 +103511,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "70d015f6f544a60be9c1fc0a09d1d400b42cb271a6dead47a774c4a86dce1d2e"
++const rgProducerSource = "a330750c10ab9b5f5201a0836ac0dd6a933db382bf3cc537f6da7b229d47dba4"
+ 
+ // END rgProducerSource
+ 
