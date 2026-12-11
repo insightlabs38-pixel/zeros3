@@ -1,0 +1,24 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA1514NativeSampler/records94/sweepfalse-2         	     199	    610489 ns/op	  195418 B/op	      24 allocs/op
+BenchmarkMA1514NativeSampler/records94/sweepfalse-2         	     186	    625172 ns/op	  195559 B/op	      24 allocs/op
+BenchmarkMA1514NativeSampler/records94/sweepfalse-2         	     208	    593360 ns/op	  195331 B/op	      24 allocs/op
+BenchmarkMA1514NativeSampler/records94/sweeptrue-2          	     199	    608605 ns/op	  195419 B/op	      24 allocs/op
+BenchmarkMA1514NativeSampler/records94/sweeptrue-2          	     198	    612424 ns/op	  195428 B/op	      24 allocs/op
+BenchmarkMA1514NativeSampler/records94/sweeptrue-2          	     181	    618996 ns/op	  195619 B/op	      24 allocs/op
+BenchmarkMA1514NativeSampler/records832/sweepfalse-2        	     235	    495585 ns/op	  248298 B/op	      26 allocs/op
+BenchmarkMA1514NativeSampler/records832/sweepfalse-2        	     220	    546251 ns/op	  248413 B/op	      26 allocs/op
+BenchmarkMA1514NativeSampler/records832/sweepfalse-2        	     220	    538810 ns/op	  248414 B/op	      26 allocs/op
+BenchmarkMA1514NativeSampler/records832/sweeptrue-2         	     222	    523141 ns/op	  243018 B/op	      25 allocs/op
+BenchmarkMA1514NativeSampler/records832/sweeptrue-2         	     222	    554446 ns/op	  243018 B/op	      25 allocs/op
+BenchmarkMA1514NativeSampler/records832/sweeptrue-2         	     228	    521591 ns/op	  242964 B/op	      25 allocs/op
+BenchmarkMA1514NativeSampler/records8192/sweepfalse-2       	      67	   1664884 ns/op	 1080236 B/op	      26 allocs/op
+BenchmarkMA1514NativeSampler/records8192/sweepfalse-2       	      70	   2294440 ns/op	 1079979 B/op	      26 allocs/op
+BenchmarkMA1514NativeSampler/records8192/sweepfalse-2       	      69	   1704119 ns/op	 1080062 B/op	      26 allocs/op
+BenchmarkMA1514NativeSampler/records8192/sweeptrue-2        	      63	   2263336 ns/op	 1031464 B/op	      25 allocs/op
+BenchmarkMA1514NativeSampler/records8192/sweeptrue-2        	      85	   1377601 ns/op	 1029814 B/op	      25 allocs/op
+BenchmarkMA1514NativeSampler/records8192/sweeptrue-2        	      82	   1498666 ns/op	 1029987 B/op	      25 allocs/op
+PASS
+ok  	zeros3	2.822s
