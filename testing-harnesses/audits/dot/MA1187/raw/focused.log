@@ -1,0 +1,18 @@
+=== RUN   TestMA1187WideTierCopy
+=== RUN   TestMA1187WideTierCopy/256
+    ma1187_test.go:96: packs=256 pair=0 variant=false cpu=1120000000 alloc=440979536 moved=25324857 signed=3
+    ma1187_test.go:96: packs=256 pair=0 variant=true cpu=217654000 alloc=173028296 moved=25324857 signed=3
+    ma1187_test.go:96: packs=256 pair=1 variant=true cpu=215378000 alloc=173006200 moved=25324857 signed=3
+    ma1187_test.go:96: packs=256 pair=1 variant=false cpu=894211000 alloc=441166264 moved=25324857 signed=3
+    ma1187_test.go:96: packs=256 pair=2 variant=false cpu=387788000 alloc=441241112 moved=25324857 signed=3
+    ma1187_test.go:96: packs=256 pair=2 variant=true cpu=200177000 alloc=172962096 moved=25324857 signed=3
+    ma1187_test.go:96: packs=256 pair=3 variant=true cpu=597052000 alloc=173071776 moved=25324857 signed=3
+    ma1187_test.go:96: packs=256 pair=3 variant=false cpu=389185000 alloc=441112424 moved=25324857 signed=3
+    ma1187_test.go:96: packs=256 pair=4 variant=false cpu=796108000 alloc=441305480 moved=25324857 signed=3
+    ma1187_test.go:96: packs=256 pair=4 variant=true cpu=221349000 alloc=173034032 moved=25324857 signed=3
+    ma1187_test.go:96: packs=256 pair=5 variant=true cpu=209447000 alloc=173044712 moved=25324857 signed=3
+    ma1187_test.go:96: packs=256 pair=5 variant=false cpu=790422000 alloc=441435608 moved=25324857 signed=3
+--- PASS: TestMA1187WideTierCopy (13.87s)
+    --- PASS: TestMA1187WideTierCopy/256 (13.87s)
+PASS
+ok  	zeros3	13.884s
