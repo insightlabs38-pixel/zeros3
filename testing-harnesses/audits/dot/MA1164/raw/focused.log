@@ -1,0 +1,59 @@
+=== RUN   TestMA1164LegacyJSONGuard
+=== RUN   TestMA1164LegacyJSONGuard/600/false
+    ma1164_test.go:63: records_setup=600 long=false round=0 elapsed=1766099 alloc=1373592 malloc=6096
+    ma1164_test.go:63: records_setup=600 long=false round=1 elapsed=1831978 alloc=1373592 malloc=6096
+    ma1164_test.go:63: records_setup=600 long=false round=2 elapsed=1660971 alloc=1373792 malloc=6099
+    ma1164_test.go:63: records_setup=600 long=false round=3 elapsed=1554620 alloc=1373792 malloc=6099
+    ma1164_test.go:63: records_setup=600 long=false round=4 elapsed=1475281 alloc=1373592 malloc=6096
+    ma1164_test.go:63: records_setup=600 long=false round=5 elapsed=1649212 alloc=1373592 malloc=6096
+=== RUN   TestMA1164LegacyJSONGuard/600/true
+    ma1164_test.go:63: records_setup=600 long=true round=0 elapsed=2203307 alloc=1621840 malloc=6098
+    ma1164_test.go:63: records_setup=600 long=true round=1 elapsed=1643624 alloc=1621840 malloc=6098
+    ma1164_test.go:63: records_setup=600 long=true round=2 elapsed=1584936 alloc=1621640 malloc=6095
+    ma1164_test.go:63: records_setup=600 long=true round=3 elapsed=1603905 alloc=1621640 malloc=6095
+    ma1164_test.go:63: records_setup=600 long=true round=4 elapsed=2271510 alloc=1621640 malloc=6095
+    ma1164_test.go:63: records_setup=600 long=true round=5 elapsed=3100288 alloc=1621640 malloc=6095
+=== RUN   TestMA1164LegacyJSONGuard/1800/false
+    ma1164_test.go:63: records_setup=1800 long=false round=0 elapsed=10562311 alloc=3724368 malloc=18151
+    ma1164_test.go:63: records_setup=1800 long=false round=1 elapsed=6083899 alloc=3724368 malloc=18151
+    ma1164_test.go:63: records_setup=1800 long=false round=2 elapsed=4681478 alloc=3724368 malloc=18151
+    ma1164_test.go:63: records_setup=1800 long=false round=3 elapsed=4951184 alloc=3724168 malloc=18148
+    ma1164_test.go:63: records_setup=1800 long=false round=4 elapsed=5229523 alloc=3724168 malloc=18148
+    ma1164_test.go:63: records_setup=1800 long=false round=5 elapsed=5314321 alloc=3724168 malloc=18148
+=== RUN   TestMA1164LegacyJSONGuard/1800/true
+    ma1164_test.go:63: records_setup=1800 long=true round=0 elapsed=12155540 alloc=4230728 malloc=18144
+    ma1164_test.go:63: records_setup=1800 long=true round=1 elapsed=5504847 alloc=4230728 malloc=18144
+    ma1164_test.go:63: records_setup=1800 long=true round=2 elapsed=6316478 alloc=4230928 malloc=18147
+    ma1164_test.go:63: records_setup=1800 long=true round=3 elapsed=7744958 alloc=4230728 malloc=18144
+    ma1164_test.go:63: records_setup=1800 long=true round=4 elapsed=7096422 alloc=4230928 malloc=18147
+    ma1164_test.go:63: records_setup=1800 long=true round=5 elapsed=6607136 alloc=4230928 malloc=18147
+--- PASS: TestMA1164LegacyJSONGuard (5.27s)
+    --- PASS: TestMA1164LegacyJSONGuard/600/false (0.56s)
+    --- PASS: TestMA1164LegacyJSONGuard/600/true (0.53s)
+    --- PASS: TestMA1164LegacyJSONGuard/1800/false (2.24s)
+    --- PASS: TestMA1164LegacyJSONGuard/1800/true (1.93s)
+=== RUN   TestDF45ProducerIdentity
+    zeros3_df45_test.go:152: R: 63 declarations, digest 2a0e74e62ceb332e, escapes []
+    zeros3_df45_test.go:152: L: 3502 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: O: 531 declarations, digest 8e66bc57519eeb77, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:152: S: 149 declarations, digest 98a6beacf36dad0c, escapes []
+    zeros3_df45_test.go:152: C: 119 declarations, digest 1335fb93cf220231, escapes []
+    zeros3_df45_test.go:152: K: 3502 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: F: 4022 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: P: 532 declarations, digest 8e66bc57519eeb77, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:152: E: 149 declarations, digest 36e5ee5968fb8406, escapes []
+    zeros3_df45_test.go:152: D: 149 declarations, digest 36e5ee5968fb8406, escapes []
+    zeros3_df45_test.go:152: N: 3518 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+--- PASS: TestDF45ProducerIdentity (4.21s)
+=== RUN   TestDF69BinPutDecodeEquivalence
+--- PASS: TestDF69BinPutDecodeEquivalence (0.10s)
+=== RUN   TestDF69JSONDecodeEquivalence
+--- PASS: TestDF69JSONDecodeEquivalence (0.06s)
+=== RUN   TestDF69ReplayMatchesLiveNamespace
+=== RUN   TestDF69ReplayMatchesLiveNamespace/auto
+=== RUN   TestDF69ReplayMatchesLiveNamespace/off
+--- PASS: TestDF69ReplayMatchesLiveNamespace (1.52s)
+    --- PASS: TestDF69ReplayMatchesLiveNamespace/auto (0.79s)
+    --- PASS: TestDF69ReplayMatchesLiveNamespace/off (0.73s)
+PASS
+ok  	zeros3	11.181s

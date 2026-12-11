@@ -1,0 +1,93 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -25571,8 +25571,15 @@
+ }
+ 
+ func decodePutV2Fast(b []byte, p *journalPutPayloadV2, in *strIntern) bool {
++	_, _, ok := decodePutV2FastTo(b, p, nil, in)
++	return ok
++}
++
++func decodePutV2FastTo(b []byte, p *journalPutPayloadV2, prev *journalArchivedVersionPayload, in *strIntern) (bool, string, bool) {
++	var have bool
++	var rawKey []byte
+ 	var seen [9]bool
+-	return jsonMembers(b, func(key []byte, kind byte, val []byte) bool {
++	ok := jsonMembers(b, func(key []byte, kind byte, val []byte) bool {
+ 		var slot int
+ 		var dst *string
+ 		switch string(key) {
+@@ -25617,6 +25624,10 @@
+ 			case 'z':
+ 				return true
+ 			case '{':
++				have = true
++				if prev != nil {
++					return decodeArchivedFast(val, prev, in)
++				}
+ 				p.Previous = new(journalArchivedVersionPayload)
+ 				return decodeArchivedFast(val, p.Previous, in)
+ 			}
+@@ -25628,9 +25639,38 @@
+ 			return false
+ 		}
+ 		seen[slot] = true
++		if prev != nil && slot == 1 {
++			rawKey = val
++			return true
++		}
+ 		*dst = jsonSameOrString(val, p.VersionID, p.ManifestUUID)
+ 		return true
+ 	})
++	var ck string
++	if ok && prev != nil {
++		var sb strings.Builder
++		sb.Grow(len(p.Bucket) + 1 + len(rawKey))
++		sb.WriteString(p.Bucket)
++		sb.WriteByte(0)
++		sb.Write(rawKey)
++		ck = sb.String()
++		p.Key = ck[len(p.Bucket)+1:]
++	}
++	return have, ck, ok
++}
++
++func decodePutV2Projected(b []byte, in *strIntern) (p journalPutPayloadV2, prev journalArchivedVersionPayload, have bool, ck string, err error) {
++	var ok bool
++	if have, ck, ok = decodePutV2FastTo(b, &p, &prev, in); !ok {
++		p = journalPutPayloadV2{}
++		prev = journalArchivedVersionPayload{}
++		have, ck = false, ""
++		err = json.Unmarshal(b, &p)
++	}
++	if p.Previous != nil {
++		prev, have, p.Previous = *p.Previous, true, nil
++	}
++	return
+ }
+ 
+ // decodeDeleteV2JSON is decodePutV2JSON for delete v2 payloads.
+@@ -25826,7 +25866,13 @@
+ 			}
+ 			sum, hasPrev, err = decodeJournalBinPutTo(rec.payload, &p, &prev, &prevSum, s.replayIn, &ck)
+ 		} else {
+-			if p, err = decodePutV2JSON(rec.payload, s.replayIn); err != nil {
++			if len(rec.payload) >= 640 {
++				p, prev, hasPrev, ck, err = decodePutV2Projected(rec.payload, s.replayIn)
++				prevHex = hasPrev
++			} else {
++				p, err = decodePutV2JSON(rec.payload, s.replayIn)
++			}
++			if err != nil {
+ 				return fmt.Errorf("seq %d: %w", rec.seq, err)
+ 			}
+ 			sum, err = decodeHexSHA256(p.ManifestSHA256)
+@@ -103481,7 +103527,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "70d015f6f544a60be9c1fc0a09d1d400b42cb271a6dead47a774c4a86dce1d2e"
++const rgProducerSource = "4832cb8c2bec36998ba416cfe807669bba3c535d3797e2893101ddc45e189eae"
+ 
+ // END rgProducerSource
+ 
