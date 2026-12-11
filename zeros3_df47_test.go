@@ -364,7 +364,10 @@ func TestDF47PresetKeep(t *testing.T) {
 	}
 	b5PutAll(t, s, second)
 	s.Close()
-	b5Repack(t, dir, repackOptions{})
+	// Compress only the new raw pack: a compact (ZMF4) manifest can stay raw
+	// under its pack's preset context, and Recompress re-selects any pack
+	// holding a raw record, which would merge both packs here (DF71).
+	b5Repack(t, dir, repackOptions{MinBenefit: archiveMinBenefit})
 	before := df47Payloads(t, dir, packCodecPreset)
 	ctxBefore := df47Contexts(t, dir)
 	if len(before) < 400 || len(ctxBefore) < 2 {
