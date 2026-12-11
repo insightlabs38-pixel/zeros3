@@ -1,0 +1,32 @@
+=== RUN   TestLR487TileArena
+=== RUN   TestLR487TileArena/rich=false
+    lr487_tile_arena_test.go:96: LR487 rich=false mode=0 pair=0 ns=734036623 alloc=61602888 record_copies=4800 packs=3
+    lr487_tile_arena_test.go:96: LR487 rich=false mode=1 pair=0 ns=570607528 alloc=59696232 record_copies=4800 packs=3
+    lr487_tile_arena_test.go:96: LR487 rich=false mode=2 pair=0 ns=542159438 alloc=59619824 record_copies=4800 packs=3
+    lr487_tile_arena_test.go:96: LR487 rich=false mode=1 pair=1 ns=694252896 alloc=59683832 record_copies=4800 packs=3
+    lr487_tile_arena_test.go:96: LR487 rich=false mode=2 pair=1 ns=577097974 alloc=59639104 record_copies=4800 packs=3
+    lr487_tile_arena_test.go:96: LR487 rich=false mode=0 pair=1 ns=594962696 alloc=61533720 record_copies=4800 packs=3
+    lr487_tile_arena_test.go:96: LR487 rich=false mode=2 pair=2 ns=568376299 alloc=59624520 record_copies=4800 packs=3
+    lr487_tile_arena_test.go:96: LR487 rich=false mode=0 pair=2 ns=588684130 alloc=61556880 record_copies=4800 packs=3
+    lr487_tile_arena_test.go:96: LR487 rich=false mode=1 pair=2 ns=581696031 alloc=59609864 record_copies=4800 packs=3
+    lr487_tile_arena_test.go:96: LR487 rich=false mode=0 pair=3 ns=589818716 alloc=61481296 record_copies=4800 packs=3
+    lr487_tile_arena_test.go:96: LR487 rich=false mode=1 pair=3 ns=571220520 alloc=59617600 record_copies=4800 packs=3
+    lr487_tile_arena_test.go:96: LR487 rich=false mode=2 pair=3 ns=580248544 alloc=59626040 record_copies=4800 packs=3
+=== RUN   TestLR487TileArena/rich=true
+    lr487_tile_arena_test.go:96: LR487 rich=true mode=0 pair=0 ns=1047519660 alloc=83038392 record_copies=5486 packs=4
+    lr487_tile_arena_test.go:96: LR487 rich=true mode=1 pair=0 ns=720902916 alloc=81174296 record_copies=5486 packs=4
+    lr487_tile_arena_test.go:96: LR487 rich=true mode=2 pair=0 ns=722004746 alloc=81117360 record_copies=5486 packs=4
+    lr487_tile_arena_test.go:96: LR487 rich=true mode=1 pair=1 ns=927345741 alloc=81297432 record_copies=5486 packs=4
+    lr487_tile_arena_test.go:96: LR487 rich=true mode=2 pair=1 ns=752928860 alloc=81029496 record_copies=5486 packs=4
+    lr487_tile_arena_test.go:96: LR487 rich=true mode=0 pair=1 ns=908234873 alloc=83053896 record_copies=5486 packs=4
+    lr487_tile_arena_test.go:96: LR487 rich=true mode=2 pair=2 ns=800128167 alloc=81174352 record_copies=5486 packs=4
+    lr487_tile_arena_test.go:96: LR487 rich=true mode=0 pair=2 ns=817324780 alloc=83296288 record_copies=5486 packs=4
+    lr487_tile_arena_test.go:96: LR487 rich=true mode=1 pair=2 ns=734450423 alloc=81318616 record_copies=5486 packs=4
+    lr487_tile_arena_test.go:96: LR487 rich=true mode=0 pair=3 ns=704483490 alloc=83091816 record_copies=5486 packs=4
+    lr487_tile_arena_test.go:96: LR487 rich=true mode=1 pair=3 ns=970453049 alloc=81108608 record_copies=5486 packs=4
+    lr487_tile_arena_test.go:96: LR487 rich=true mode=2 pair=3 ns=709417747 alloc=81030280 record_copies=5486 packs=4
+--- PASS: TestLR487TileArena (19.95s)
+    --- PASS: TestLR487TileArena/rich=false (8.85s)
+    --- PASS: TestLR487TileArena/rich=true (11.10s)
+PASS
+ok  	zeros3	19.956s
