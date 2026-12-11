@@ -1,0 +1,7 @@
+# MA1225: last-two shortcut did not carry into signed reads
+
+**Outcome: hold; no port.** In MA1220 the last-two shortcut helped the isolated list-touch kernel. On pinned DF69/70, 80 offloaded raw pack indexes were resident before each trial. The three lanes repeatedly requested one key, alternated the two warmest, or rotated through all 80. Five interleaved triples per lane with normal chunk caching and with it explicitly disabled yielded 11,520 exact timed responses, plus warm-ups.
+
+With ordinary chunk caching, 128 requests generated a median 52 / 92 / 263 read-index hits in the same / pair / rotate lanes. The pair lane had 34 second-to-last hits, so the shortcut was exercised; the rotate lane had none. With chunk cache disabled, 127 of 282 pair-lane hits were second-to-last. Within every matched triple, output, origin GET counts, origin bytes, read-index hits and hit-position counts agreed.
+
+Last-two paired CPU ratios with normal caching were 1.055× / 0.975× / 1.030×, and 0.985× / 1.044× / 1.031× with caching disabled. No lane won all five CPU pairs. Tail-only was also inconsistent. Rotate tail-only allocated less in four pairs, but the allocation result varied from near parity to 0.676× and did not correspond to less origin work or stable CPU savings. This does not rule out a stronger data-structure improvement with thousands of concurrently active indexes, which these fixtures did not cover. The original 96 KiB object pilot did not produce remote stub indexes and was excluded explicitly.

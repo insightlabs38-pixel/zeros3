@@ -1,0 +1,100 @@
+=== RUN   TestMA1225SignedLRU
+=== RUN   TestMA1225SignedLRU/false
+    ma1225_test.go:65: offloaded_index_roots=80
+    ma1225_test.go:136: chunkcache=false lane=same pair=0 mode=0 rows=80 signed=128 hits=272 depth_sum=21760 tail=272 second=0 cpu=42565000 wall=36030773 wire=1048576 gets=64 alloc=7562016
+    ma1225_test.go:136: chunkcache=false lane=same pair=0 mode=1 rows=80 signed=128 hits=272 depth_sum=21760 tail=272 second=0 cpu=47385000 wall=39435540 wire=1048576 gets=64 alloc=7565328
+    ma1225_test.go:136: chunkcache=false lane=same pair=0 mode=2 rows=80 signed=128 hits=272 depth_sum=21760 tail=272 second=0 cpu=41908000 wall=34707610 wire=1048576 gets=64 alloc=7565696
+    ma1225_test.go:136: chunkcache=false lane=same pair=1 mode=1 rows=80 signed=128 hits=272 depth_sum=21760 tail=272 second=0 cpu=44020000 wall=35956586 wire=1048576 gets=64 alloc=7562992
+    ma1225_test.go:136: chunkcache=false lane=same pair=1 mode=2 rows=80 signed=128 hits=272 depth_sum=21760 tail=272 second=0 cpu=46443000 wall=38643017 wire=1048576 gets=64 alloc=7560896
+    ma1225_test.go:136: chunkcache=false lane=same pair=1 mode=0 rows=80 signed=128 hits=272 depth_sum=21760 tail=272 second=0 cpu=43692000 wall=35663931 wire=1048576 gets=64 alloc=7562944
+    ma1225_test.go:136: chunkcache=false lane=same pair=2 mode=2 rows=80 signed=128 hits=272 depth_sum=21760 tail=272 second=0 cpu=37929000 wall=31575785 wire=1048576 gets=64 alloc=7561344
+    ma1225_test.go:136: chunkcache=false lane=same pair=2 mode=0 rows=80 signed=128 hits=272 depth_sum=21760 tail=272 second=0 cpu=37767000 wall=31662109 wire=1048576 gets=64 alloc=7561056
+    ma1225_test.go:136: chunkcache=false lane=same pair=2 mode=1 rows=80 signed=128 hits=272 depth_sum=21760 tail=272 second=0 cpu=48855000 wall=40850320 wire=1048576 gets=64 alloc=7560848
+    ma1225_test.go:136: chunkcache=false lane=same pair=3 mode=0 rows=80 signed=128 hits=272 depth_sum=21760 tail=272 second=0 cpu=39492000 wall=32966729 wire=1048576 gets=64 alloc=7561360
+    ma1225_test.go:136: chunkcache=false lane=same pair=3 mode=1 rows=80 signed=128 hits=272 depth_sum=21760 tail=272 second=0 cpu=36123000 wall=30788102 wire=1048576 gets=64 alloc=7560976
+    ma1225_test.go:136: chunkcache=false lane=same pair=3 mode=2 rows=80 signed=128 hits=272 depth_sum=21760 tail=272 second=0 cpu=36456000 wall=30774509 wire=1048576 gets=64 alloc=7563024
+    ma1225_test.go:136: chunkcache=false lane=same pair=4 mode=1 rows=80 signed=128 hits=272 depth_sum=21760 tail=272 second=0 cpu=45013000 wall=39076810 wire=1048576 gets=64 alloc=7561472
+    ma1225_test.go:136: chunkcache=false lane=same pair=4 mode=2 rows=80 signed=128 hits=272 depth_sum=21760 tail=272 second=0 cpu=42158000 wall=35450624 wire=1048576 gets=64 alloc=7561376
+    ma1225_test.go:136: chunkcache=false lane=same pair=4 mode=0 rows=80 signed=128 hits=272 depth_sum=21760 tail=272 second=0 cpu=44000000 wall=36598458 wire=1048576 gets=64 alloc=7562992
+    ma1225_test.go:136: chunkcache=false lane=pair pair=0 mode=0 rows=80 signed=128 hits=282 depth_sum=22560 tail=155 second=127 cpu=87103000 wall=70492754 wire=2080768 gets=127 alloc=9646224
+    ma1225_test.go:136: chunkcache=false lane=pair pair=0 mode=1 rows=80 signed=128 hits=282 depth_sum=22560 tail=155 second=127 cpu=68867000 wall=57493305 wire=2080768 gets=127 alloc=9645632
+    ma1225_test.go:136: chunkcache=false lane=pair pair=0 mode=2 rows=80 signed=128 hits=282 depth_sum=22560 tail=155 second=127 cpu=69138000 wall=57141990 wire=2080768 gets=127 alloc=9650800
+    ma1225_test.go:136: chunkcache=false lane=pair pair=1 mode=1 rows=80 signed=128 hits=282 depth_sum=22560 tail=155 second=127 cpu=67720000 wall=57183023 wire=2080768 gets=127 alloc=9647744
+    ma1225_test.go:136: chunkcache=false lane=pair pair=1 mode=2 rows=80 signed=128 hits=282 depth_sum=22560 tail=155 second=127 cpu=70855000 wall=58375644 wire=2080768 gets=127 alloc=9647856
+    ma1225_test.go:136: chunkcache=false lane=pair pair=1 mode=0 rows=80 signed=128 hits=282 depth_sum=22560 tail=155 second=127 cpu=67396000 wall=57486610 wire=2080768 gets=127 alloc=9645440
+    ma1225_test.go:136: chunkcache=false lane=pair pair=2 mode=2 rows=80 signed=128 hits=282 depth_sum=22560 tail=155 second=127 cpu=331720000 wall=289392624 wire=2080768 gets=127 alloc=9648896
+    ma1225_test.go:136: chunkcache=false lane=pair pair=2 mode=0 rows=80 signed=128 hits=282 depth_sum=22560 tail=155 second=127 cpu=68840000 wall=58097530 wire=2080768 gets=127 alloc=9645856
+    ma1225_test.go:136: chunkcache=false lane=pair pair=2 mode=1 rows=80 signed=128 hits=282 depth_sum=22560 tail=155 second=127 cpu=53635000 wall=45449320 wire=2080768 gets=127 alloc=9645424
+    ma1225_test.go:136: chunkcache=false lane=pair pair=3 mode=0 rows=80 signed=128 hits=282 depth_sum=22560 tail=155 second=127 cpu=59883000 wall=50367580 wire=2080768 gets=127 alloc=9645936
+    ma1225_test.go:136: chunkcache=false lane=pair pair=3 mode=1 rows=80 signed=128 hits=282 depth_sum=22560 tail=155 second=127 cpu=64012000 wall=53066760 wire=2080768 gets=127 alloc=9646032
+    ma1225_test.go:136: chunkcache=false lane=pair pair=3 mode=2 rows=80 signed=128 hits=282 depth_sum=22560 tail=155 second=127 cpu=62524000 wall=52343351 wire=2080768 gets=127 alloc=9646176
+    ma1225_test.go:136: chunkcache=false lane=pair pair=4 mode=1 rows=80 signed=128 hits=282 depth_sum=22560 tail=155 second=127 cpu=76234000 wall=64686415 wire=2080768 gets=127 alloc=9648160
+    ma1225_test.go:136: chunkcache=false lane=pair pair=4 mode=2 rows=80 signed=128 hits=282 depth_sum=22560 tail=155 second=127 cpu=55954000 wall=46984853 wire=2080768 gets=127 alloc=9645824
+    ma1225_test.go:136: chunkcache=false lane=pair pair=4 mode=0 rows=80 signed=128 hits=282 depth_sum=22560 tail=155 second=127 cpu=68233000 wall=58840568 wire=2080768 gets=127 alloc=9646464
+    ma1225_test.go:136: chunkcache=false lane=rotate pair=0 mode=0 rows=80 signed=128 hits=270 depth_sum=21600 tail=142 second=0 cpu=89693000 wall=78905656 wire=2080768 gets=127 alloc=9567520
+    ma1225_test.go:136: chunkcache=false lane=rotate pair=0 mode=1 rows=80 signed=128 hits=270 depth_sum=21600 tail=142 second=0 cpu=66370000 wall=56056808 wire=2080768 gets=127 alloc=9566704
+    ma1225_test.go:136: chunkcache=false lane=rotate pair=0 mode=2 rows=80 signed=128 hits=270 depth_sum=21600 tail=142 second=0 cpu=70818000 wall=59523496 wire=2080768 gets=127 alloc=9567392
+    ma1225_test.go:136: chunkcache=false lane=rotate pair=1 mode=1 rows=80 signed=128 hits=270 depth_sum=21600 tail=142 second=0 cpu=67107000 wall=56892059 wire=2080768 gets=127 alloc=9566752
+    ma1225_test.go:136: chunkcache=false lane=rotate pair=1 mode=2 rows=80 signed=128 hits=270 depth_sum=21600 tail=142 second=0 cpu=68438000 wall=57307140 wire=2080768 gets=127 alloc=9568640
+    ma1225_test.go:136: chunkcache=false lane=rotate pair=1 mode=0 rows=80 signed=128 hits=270 depth_sum=21600 tail=142 second=0 cpu=66388000 wall=56096736 wire=2080768 gets=127 alloc=9566368
+    ma1225_test.go:136: chunkcache=false lane=rotate pair=2 mode=2 rows=80 signed=128 hits=270 depth_sum=21600 tail=142 second=0 cpu=71330000 wall=60117611 wire=2080768 gets=127 alloc=9567152
+    ma1225_test.go:136: chunkcache=false lane=rotate pair=2 mode=0 rows=80 signed=128 hits=270 depth_sum=21600 tail=142 second=0 cpu=68128000 wall=57370215 wire=2080768 gets=127 alloc=9566448
+    ma1225_test.go:136: chunkcache=false lane=rotate pair=2 mode=1 rows=80 signed=128 hits=270 depth_sum=21600 tail=142 second=0 cpu=68227000 wall=57537256 wire=2080768 gets=127 alloc=9566816
+    ma1225_test.go:136: chunkcache=false lane=rotate pair=3 mode=0 rows=80 signed=128 hits=270 depth_sum=21600 tail=142 second=0 cpu=66550000 wall=56315547 wire=2080768 gets=127 alloc=9566512
+    ma1225_test.go:136: chunkcache=false lane=rotate pair=3 mode=1 rows=80 signed=128 hits=270 depth_sum=21600 tail=142 second=0 cpu=66344000 wall=56008839 wire=2080768 gets=127 alloc=9568752
+    ma1225_test.go:136: chunkcache=false lane=rotate pair=3 mode=2 rows=80 signed=128 hits=270 depth_sum=21600 tail=142 second=0 cpu=135139000 wall=121913604 wire=2080768 gets=127 alloc=9567664
+    ma1225_test.go:136: chunkcache=false lane=rotate pair=4 mode=1 rows=80 signed=128 hits=270 depth_sum=21600 tail=142 second=0 cpu=67406000 wall=56804488 wire=2080768 gets=127 alloc=9567216
+    ma1225_test.go:136: chunkcache=false lane=rotate pair=4 mode=2 rows=80 signed=128 hits=270 depth_sum=21600 tail=142 second=0 cpu=72290000 wall=60146986 wire=2080768 gets=127 alloc=9566832
+    ma1225_test.go:136: chunkcache=false lane=rotate pair=4 mode=0 rows=80 signed=128 hits=270 depth_sum=21600 tail=142 second=0 cpu=74027000 wall=62931644 wire=2080768 gets=127 alloc=9566896
+=== RUN   TestMA1225SignedLRU/true
+    ma1225_test.go:65: offloaded_index_roots=80
+    ma1225_test.go:136: chunkcache=true lane=same pair=0 mode=0 rows=80 signed=128 hits=52 depth_sum=4160 tail=52 second=0 cpu=32193000 wall=25514113 wire=1114112 gets=31 alloc=7732928
+    ma1225_test.go:136: chunkcache=true lane=same pair=0 mode=1 rows=80 signed=128 hits=52 depth_sum=4160 tail=52 second=0 cpu=25091000 wall=19985287 wire=1114112 gets=31 alloc=6250800
+    ma1225_test.go:136: chunkcache=true lane=same pair=0 mode=2 rows=80 signed=128 hits=52 depth_sum=4160 tail=52 second=0 cpu=22689000 wall=18056468 wire=1114112 gets=31 alloc=6519392
+    ma1225_test.go:136: chunkcache=true lane=same pair=1 mode=1 rows=80 signed=128 hits=52 depth_sum=4160 tail=52 second=0 cpu=28065000 wall=22121334 wire=1114112 gets=31 alloc=6248848
+    ma1225_test.go:136: chunkcache=true lane=same pair=1 mode=2 rows=80 signed=128 hits=52 depth_sum=4160 tail=52 second=0 cpu=23641000 wall=18801269 wire=1114112 gets=31 alloc=6248912
+    ma1225_test.go:136: chunkcache=true lane=same pair=1 mode=0 rows=80 signed=128 hits=52 depth_sum=4160 tail=52 second=0 cpu=21884000 wall=17371307 wire=1114112 gets=31 alloc=6250992
+    ma1225_test.go:136: chunkcache=true lane=same pair=2 mode=2 rows=80 signed=128 hits=52 depth_sum=4160 tail=52 second=0 cpu=27111000 wall=21616188 wire=1114112 gets=31 alloc=6257456
+    ma1225_test.go:136: chunkcache=true lane=same pair=2 mode=0 rows=80 signed=128 hits=52 depth_sum=4160 tail=52 second=0 cpu=25697000 wall=20472446 wire=1114112 gets=31 alloc=6521472
+    ma1225_test.go:136: chunkcache=true lane=same pair=2 mode=1 rows=80 signed=128 hits=52 depth_sum=4160 tail=52 second=0 cpu=27165000 wall=21767421 wire=1114112 gets=31 alloc=6258320
+    ma1225_test.go:136: chunkcache=true lane=same pair=3 mode=0 rows=80 signed=128 hits=52 depth_sum=4160 tail=52 second=0 cpu=23862000 wall=19808346 wire=1114112 gets=31 alloc=6257248
+    ma1225_test.go:136: chunkcache=true lane=same pair=3 mode=1 rows=80 signed=128 hits=52 depth_sum=4160 tail=52 second=0 cpu=26423000 wall=21551050 wire=1114112 gets=31 alloc=6259520
+    ma1225_test.go:136: chunkcache=true lane=same pair=3 mode=2 rows=80 signed=128 hits=52 depth_sum=4160 tail=52 second=0 cpu=25825000 wall=21876696 wire=1114112 gets=31 alloc=6257248
+    ma1225_test.go:136: chunkcache=true lane=same pair=4 mode=1 rows=80 signed=128 hits=52 depth_sum=4160 tail=52 second=0 cpu=19735000 wall=16360310 wire=1114112 gets=31 alloc=6251152
+    ma1225_test.go:136: chunkcache=true lane=same pair=4 mode=2 rows=80 signed=128 hits=52 depth_sum=4160 tail=52 second=0 cpu=22946000 wall=18879212 wire=1114112 gets=31 alloc=6249936
+    ma1225_test.go:136: chunkcache=true lane=same pair=4 mode=0 rows=80 signed=128 hits=52 depth_sum=4160 tail=52 second=0 cpu=24478000 wall=22114514 wire=1114112 gets=31 alloc=6249376
+    ma1225_test.go:136: chunkcache=true lane=pair pair=0 mode=0 rows=80 signed=128 hits=92 depth_sum=7360 tail=58 second=34 cpu=31389000 wall=25267882 wire=2179072 gets=72 alloc=10658088
+    ma1225_test.go:136: chunkcache=true lane=pair pair=0 mode=1 rows=80 signed=128 hits=92 depth_sum=7360 tail=58 second=34 cpu=31057000 wall=24859276 wire=2179072 gets=72 alloc=9398968
+    ma1225_test.go:136: chunkcache=true lane=pair pair=0 mode=2 rows=80 signed=128 hits=92 depth_sum=7360 tail=58 second=34 cpu=30602000 wall=24900152 wire=2179072 gets=72 alloc=9274448
+    ma1225_test.go:136: chunkcache=true lane=pair pair=1 mode=1 rows=80 signed=128 hits=92 depth_sum=7360 tail=58 second=34 cpu=26492000 wall=21298866 wire=2179072 gets=72 alloc=9546224
+    ma1225_test.go:136: chunkcache=true lane=pair pair=1 mode=2 rows=80 signed=128 hits=92 depth_sum=7360 tail=58 second=34 cpu=27095000 wall=22203457 wire=2179072 gets=72 alloc=9547488
+    ma1225_test.go:136: chunkcache=true lane=pair pair=1 mode=0 rows=80 signed=128 hits=92 depth_sum=7360 tail=58 second=34 cpu=32575000 wall=25730903 wire=2179072 gets=72 alloc=9277608
+    ma1225_test.go:136: chunkcache=true lane=pair pair=2 mode=2 rows=80 signed=128 hits=92 depth_sum=7360 tail=58 second=34 cpu=27285000 wall=21909074 wire=2179072 gets=72 alloc=9558920
+    ma1225_test.go:136: chunkcache=true lane=pair pair=2 mode=0 rows=80 signed=128 hits=92 depth_sum=7360 tail=58 second=34 cpu=26000000 wall=20805027 wire=2179072 gets=72 alloc=9274496
+    ma1225_test.go:136: chunkcache=true lane=pair pair=2 mode=1 rows=80 signed=128 hits=92 depth_sum=7360 tail=58 second=34 cpu=27396000 wall=22094153 wire=2179072 gets=72 alloc=9274368
+    ma1225_test.go:136: chunkcache=true lane=pair pair=3 mode=0 rows=80 signed=128 hits=92 depth_sum=7360 tail=58 second=34 cpu=27522000 wall=22136877 wire=2179072 gets=72 alloc=9273776
+    ma1225_test.go:136: chunkcache=true lane=pair pair=3 mode=1 rows=80 signed=128 hits=92 depth_sum=7360 tail=58 second=34 cpu=31900000 wall=25485904 wire=2179072 gets=72 alloc=9276400
+    ma1225_test.go:136: chunkcache=true lane=pair pair=3 mode=2 rows=80 signed=128 hits=92 depth_sum=7360 tail=58 second=34 cpu=31953000 wall=25496931 wire=2179072 gets=72 alloc=9282256
+    ma1225_test.go:136: chunkcache=true lane=pair pair=4 mode=1 rows=80 signed=128 hits=92 depth_sum=7360 tail=58 second=34 cpu=27465000 wall=22271390 wire=2179072 gets=72 alloc=9546384
+    ma1225_test.go:136: chunkcache=true lane=pair pair=4 mode=2 rows=80 signed=128 hits=92 depth_sum=7360 tail=58 second=34 cpu=28486000 wall=22994353 wire=2179072 gets=72 alloc=9273920
+    ma1225_test.go:136: chunkcache=true lane=pair pair=4 mode=0 rows=80 signed=128 hits=92 depth_sum=7360 tail=58 second=34 cpu=32643000 wall=25815662 wire=2179072 gets=72 alloc=9274720
+    ma1225_test.go:136: chunkcache=true lane=rotate pair=0 mode=0 rows=80 signed=128 hits=263 depth_sum=21040 tail=135 second=0 cpu=76337000 wall=64533851 wire=2555904 gets=136 alloc=21984232
+    ma1225_test.go:136: chunkcache=true lane=rotate pair=0 mode=1 rows=80 signed=128 hits=263 depth_sum=21040 tail=135 second=0 cpu=64718000 wall=53169849 wire=2555904 gets=136 alloc=14852952
+    ma1225_test.go:136: chunkcache=true lane=rotate pair=0 mode=2 rows=80 signed=128 hits=263 depth_sum=21040 tail=135 second=0 cpu=134413000 wall=115360212 wire=2555904 gets=136 alloc=10491192
+    ma1225_test.go:136: chunkcache=true lane=rotate pair=1 mode=1 rows=80 signed=128 hits=263 depth_sum=21040 tail=135 second=0 cpu=79215000 wall=67085857 wire=2555904 gets=136 alloc=10754432
+    ma1225_test.go:136: chunkcache=true lane=rotate pair=1 mode=2 rows=80 signed=128 hits=263 depth_sum=21040 tail=135 second=0 cpu=47793000 wall=39645550 wire=2555904 gets=136 alloc=12064648
+    ma1225_test.go:136: chunkcache=true lane=rotate pair=1 mode=0 rows=80 signed=128 hits=263 depth_sum=21040 tail=135 second=0 cpu=40991000 wall=34383415 wire=2555904 gets=136 alloc=12066760
+    ma1225_test.go:136: chunkcache=true lane=rotate pair=2 mode=2 rows=80 signed=128 hits=263 depth_sum=21040 tail=135 second=0 cpu=42272000 wall=35455801 wire=2555904 gets=136 alloc=10492424
+    ma1225_test.go:136: chunkcache=true lane=rotate pair=2 mode=0 rows=80 signed=128 hits=263 depth_sum=21040 tail=135 second=0 cpu=47800000 wall=40023048 wire=2555904 gets=136 alloc=12065352
+    ma1225_test.go:136: chunkcache=true lane=rotate pair=2 mode=1 rows=80 signed=128 hits=263 depth_sum=21040 tail=135 second=0 cpu=42425000 wall=35295338 wire=2555904 gets=136 alloc=10492520
+    ma1225_test.go:136: chunkcache=true lane=rotate pair=3 mode=0 rows=80 signed=128 hits=263 depth_sum=21040 tail=135 second=0 cpu=42401000 wall=35369972 wire=2555904 gets=136 alloc=10483784
+    ma1225_test.go:136: chunkcache=true lane=rotate pair=3 mode=1 rows=80 signed=128 hits=263 depth_sum=21040 tail=135 second=0 cpu=55920000 wall=46159638 wire=2555904 gets=136 alloc=12064800
+    ma1225_test.go:136: chunkcache=true lane=rotate pair=3 mode=2 rows=80 signed=128 hits=263 depth_sum=21040 tail=135 second=0 cpu=43678000 wall=36327468 wire=2555904 gets=136 alloc=10754088
+    ma1225_test.go:136: chunkcache=true lane=rotate pair=4 mode=1 rows=80 signed=128 hits=263 depth_sum=21040 tail=135 second=0 cpu=46793000 wall=42744625 wire=2555904 gets=136 alloc=10754016
+    ma1225_test.go:136: chunkcache=true lane=rotate pair=4 mode=2 rows=80 signed=128 hits=263 depth_sum=21040 tail=135 second=0 cpu=47627000 wall=40004389 wire=2555904 gets=136 alloc=12067992
+    ma1225_test.go:136: chunkcache=true lane=rotate pair=4 mode=0 rows=80 signed=128 hits=263 depth_sum=21040 tail=135 second=0 cpu=46781000 wall=39264190 wire=2555904 gets=136 alloc=10754904
+--- PASS: TestMA1225SignedLRU (11.66s)
+    --- PASS: TestMA1225SignedLRU/false (6.72s)
+    --- PASS: TestMA1225SignedLRU/true (4.94s)
+PASS
+ok  	zeros3	11.676s

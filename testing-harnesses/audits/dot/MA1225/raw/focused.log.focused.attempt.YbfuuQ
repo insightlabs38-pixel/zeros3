@@ -1,0 +1,11 @@
+=== RUN   TestMA1225SignedLRU
+=== RUN   TestMA1225SignedLRU/false
+    ma1225_test.go:100: deep LRU not exercised 0
+=== RUN   TestMA1225SignedLRU/true
+    ma1225_test.go:100: deep LRU not exercised 0
+--- FAIL: TestMA1225SignedLRU (0.41s)
+    --- FAIL: TestMA1225SignedLRU/false (0.22s)
+    --- FAIL: TestMA1225SignedLRU/true (0.19s)
+FAIL
+exit status 1
+FAIL	zeros3	0.425s
