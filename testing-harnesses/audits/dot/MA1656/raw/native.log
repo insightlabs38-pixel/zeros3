@@ -1,0 +1,93 @@
+=== RUN   TestMA1656TransactionCacheResidency
+=== RUN   TestMA1656TransactionCacheResidency/dedup
+    ma1656_test.go:187: MA1656 row lane=dedup cold_advice=false pair=0 arm=0 units=2048 ops=6144 bytes=462848 disk_bytes=0 warm_pages=168 before_read_pages=168 total_pages=168 alloc=2124184 cpu_ns=4232000 wall_ns=3650413
+    ma1656_test.go:187: MA1656 row lane=dedup cold_advice=false pair=0 arm=1 units=2048 ops=23 bytes=685732 disk_bytes=0 warm_pages=168 before_read_pages=168 total_pages=168 alloc=2156952 cpu_ns=5781000 wall_ns=4365052
+    ma1656_test.go:187: MA1656 row lane=dedup cold_advice=false pair=1 arm=1 units=2048 ops=23 bytes=685732 disk_bytes=0 warm_pages=168 before_read_pages=168 total_pages=168 alloc=2156952 cpu_ns=3462000 wall_ns=2570947
+    ma1656_test.go:187: MA1656 row lane=dedup cold_advice=false pair=1 arm=0 units=2048 ops=6144 bytes=462848 disk_bytes=0 warm_pages=168 before_read_pages=168 total_pages=168 alloc=2124184 cpu_ns=3962000 wall_ns=3551901
+    ma1656_test.go:187: MA1656 row lane=dedup cold_advice=false pair=2 arm=0 units=2048 ops=6144 bytes=462848 disk_bytes=0 warm_pages=168 before_read_pages=168 total_pages=168 alloc=2124184 cpu_ns=4966000 wall_ns=3865478
+    ma1656_test.go:187: MA1656 row lane=dedup cold_advice=false pair=2 arm=1 units=2048 ops=23 bytes=685732 disk_bytes=0 warm_pages=168 before_read_pages=168 total_pages=168 alloc=2156952 cpu_ns=3719000 wall_ns=2569055
+    ma1656_test.go:187: MA1656 row lane=dedup cold_advice=false pair=3 arm=1 units=2048 ops=23 bytes=685732 disk_bytes=0 warm_pages=168 before_read_pages=168 total_pages=168 alloc=2156952 cpu_ns=3199000 wall_ns=2542363
+    ma1656_test.go:187: MA1656 row lane=dedup cold_advice=false pair=3 arm=0 units=2048 ops=6144 bytes=462848 disk_bytes=0 warm_pages=168 before_read_pages=168 total_pages=168 alloc=2124184 cpu_ns=5931000 wall_ns=4420174
+    ma1656_test.go:187: MA1656 row lane=dedup cold_advice=false pair=4 arm=0 units=2048 ops=6144 bytes=462848 disk_bytes=0 warm_pages=168 before_read_pages=168 total_pages=168 alloc=2124184 cpu_ns=4451000 wall_ns=3496453
+    ma1656_test.go:187: MA1656 row lane=dedup cold_advice=false pair=4 arm=1 units=2048 ops=23 bytes=685732 disk_bytes=0 warm_pages=168 before_read_pages=168 total_pages=168 alloc=2156952 cpu_ns=2762000 wall_ns=2246532
+    ma1656_test.go:187: MA1656 row lane=dedup cold_advice=false pair=5 arm=1 units=2048 ops=23 bytes=685732 disk_bytes=0 warm_pages=168 before_read_pages=168 total_pages=168 alloc=2156952 cpu_ns=4098000 wall_ns=3548050
+    ma1656_test.go:187: MA1656 row lane=dedup cold_advice=false pair=5 arm=0 units=2048 ops=6144 bytes=462848 disk_bytes=0 warm_pages=168 before_read_pages=168 total_pages=168 alloc=2124184 cpu_ns=5157000 wall_ns=3968033
+    ma1656_test.go:187: MA1656 row lane=dedup cold_advice=false pair=6 arm=0 units=2048 ops=6144 bytes=462848 disk_bytes=0 warm_pages=168 before_read_pages=168 total_pages=168 alloc=2124184 cpu_ns=5811000 wall_ns=4449269
+    ma1656_test.go:187: MA1656 row lane=dedup cold_advice=false pair=6 arm=1 units=2048 ops=23 bytes=685732 disk_bytes=0 warm_pages=168 before_read_pages=168 total_pages=168 alloc=2156952 cpu_ns=4218000 wall_ns=2921165
+    ma1656_test.go:187: MA1656 row lane=dedup cold_advice=true pair=0 arm=0 units=2048 ops=6144 bytes=462848 disk_bytes=0 warm_pages=168 before_read_pages=168 total_pages=168 alloc=2124184 cpu_ns=4155000 wall_ns=3610974
+    ma1656_test.go:187: MA1656 row lane=dedup cold_advice=true pair=0 arm=1 units=2048 ops=23 bytes=685732 disk_bytes=0 warm_pages=168 before_read_pages=168 total_pages=168 alloc=2156952 cpu_ns=4903000 wall_ns=3443807
+    ma1656_test.go:187: MA1656 row lane=dedup cold_advice=true pair=1 arm=1 units=2048 ops=23 bytes=685732 disk_bytes=0 warm_pages=168 before_read_pages=168 total_pages=168 alloc=2156952 cpu_ns=6263000 wall_ns=4513606
+    ma1656_test.go:187: MA1656 row lane=dedup cold_advice=true pair=1 arm=0 units=2048 ops=6144 bytes=462848 disk_bytes=0 warm_pages=168 before_read_pages=168 total_pages=168 alloc=2124184 cpu_ns=5725000 wall_ns=4179252
+    ma1656_test.go:187: MA1656 row lane=dedup cold_advice=true pair=2 arm=0 units=2048 ops=6144 bytes=462848 disk_bytes=0 warm_pages=168 before_read_pages=168 total_pages=168 alloc=2124184 cpu_ns=4728000 wall_ns=3688327
+    ma1656_test.go:187: MA1656 row lane=dedup cold_advice=true pair=2 arm=1 units=2048 ops=23 bytes=685732 disk_bytes=0 warm_pages=168 before_read_pages=168 total_pages=168 alloc=2156952 cpu_ns=3658000 wall_ns=2851565
+    ma1656_test.go:187: MA1656 row lane=dedup cold_advice=true pair=3 arm=1 units=2048 ops=23 bytes=685732 disk_bytes=0 warm_pages=168 before_read_pages=168 total_pages=168 alloc=2156952 cpu_ns=3735000 wall_ns=2829907
+    ma1656_test.go:187: MA1656 row lane=dedup cold_advice=true pair=3 arm=0 units=2048 ops=6144 bytes=462848 disk_bytes=0 warm_pages=168 before_read_pages=168 total_pages=168 alloc=2124184 cpu_ns=5380000 wall_ns=4006972
+    ma1656_test.go:187: MA1656 row lane=dedup cold_advice=true pair=4 arm=0 units=2048 ops=6144 bytes=462848 disk_bytes=0 warm_pages=168 before_read_pages=168 total_pages=168 alloc=2124184 cpu_ns=5334000 wall_ns=4450230
+    ma1656_test.go:187: MA1656 row lane=dedup cold_advice=true pair=4 arm=1 units=2048 ops=23 bytes=685732 disk_bytes=0 warm_pages=168 before_read_pages=168 total_pages=168 alloc=2156952 cpu_ns=4198000 wall_ns=3044761
+    ma1656_test.go:187: MA1656 row lane=dedup cold_advice=true pair=5 arm=1 units=2048 ops=23 bytes=685732 disk_bytes=0 warm_pages=168 before_read_pages=168 total_pages=168 alloc=2156952 cpu_ns=3109000 wall_ns=2618803
+    ma1656_test.go:187: MA1656 row lane=dedup cold_advice=true pair=5 arm=0 units=2048 ops=6144 bytes=462848 disk_bytes=0 warm_pages=168 before_read_pages=168 total_pages=168 alloc=2124184 cpu_ns=4095000 wall_ns=3609518
+    ma1656_test.go:187: MA1656 row lane=dedup cold_advice=true pair=6 arm=0 units=2048 ops=6144 bytes=462848 disk_bytes=0 warm_pages=168 before_read_pages=168 total_pages=168 alloc=2124296 cpu_ns=3996000 wall_ns=3439186
+    ma1656_test.go:187: MA1656 row lane=dedup cold_advice=true pair=6 arm=1 units=2048 ops=23 bytes=685732 disk_bytes=0 warm_pages=168 before_read_pages=168 total_pages=168 alloc=2156952 cpu_ns=5268000 wall_ns=4248265
+=== RUN   TestMA1656TransactionCacheResidency/mixed
+    ma1656_test.go:187: MA1656 row lane=mixed cold_advice=false pair=0 arm=0 units=256 ops=947 bytes=58832 disk_bytes=0 warm_pages=682 before_read_pages=682 total_pages=682 alloc=250904 cpu_ns=450000 wall_ns=448616
+    ma1656_test.go:187: MA1656 row lane=mixed cold_advice=false pair=0 arm=1 units=256 ops=180 bytes=87332 disk_bytes=0 warm_pages=682 before_read_pages=682 total_pages=682 alloc=252280 cpu_ns=466000 wall_ns=370719
+    ma1656_test.go:187: MA1656 row lane=mixed cold_advice=false pair=1 arm=1 units=256 ops=180 bytes=87332 disk_bytes=0 warm_pages=682 before_read_pages=682 total_pages=682 alloc=252280 cpu_ns=302000 wall_ns=297689
+    ma1656_test.go:187: MA1656 row lane=mixed cold_advice=false pair=1 arm=0 units=256 ops=947 bytes=58832 disk_bytes=0 warm_pages=682 before_read_pages=682 total_pages=682 alloc=250904 cpu_ns=488000 wall_ns=484181
+    ma1656_test.go:187: MA1656 row lane=mixed cold_advice=false pair=2 arm=0 units=256 ops=947 bytes=58832 disk_bytes=0 warm_pages=682 before_read_pages=682 total_pages=682 alloc=250904 cpu_ns=1230000 wall_ns=788349
+    ma1656_test.go:187: MA1656 row lane=mixed cold_advice=false pair=2 arm=1 units=256 ops=180 bytes=87332 disk_bytes=0 warm_pages=682 before_read_pages=682 total_pages=682 alloc=252280 cpu_ns=327000 wall_ns=313823
+    ma1656_test.go:187: MA1656 row lane=mixed cold_advice=false pair=3 arm=1 units=256 ops=180 bytes=87332 disk_bytes=0 warm_pages=682 before_read_pages=682 total_pages=682 alloc=252280 cpu_ns=300000 wall_ns=296277
+    ma1656_test.go:187: MA1656 row lane=mixed cold_advice=false pair=3 arm=0 units=256 ops=947 bytes=58832 disk_bytes=0 warm_pages=682 before_read_pages=682 total_pages=682 alloc=250904 cpu_ns=411000 wall_ns=406643
+    ma1656_test.go:187: MA1656 row lane=mixed cold_advice=false pair=4 arm=0 units=256 ops=947 bytes=58832 disk_bytes=0 warm_pages=682 before_read_pages=682 total_pages=682 alloc=250904 cpu_ns=429000 wall_ns=425602
+    ma1656_test.go:187: MA1656 row lane=mixed cold_advice=false pair=4 arm=1 units=256 ops=180 bytes=87332 disk_bytes=0 warm_pages=682 before_read_pages=682 total_pages=682 alloc=252280 cpu_ns=616000 wall_ns=613365
+    ma1656_test.go:187: MA1656 row lane=mixed cold_advice=false pair=5 arm=1 units=256 ops=180 bytes=87332 disk_bytes=0 warm_pages=682 before_read_pages=682 total_pages=682 alloc=252280 cpu_ns=545000 wall_ns=311690
+    ma1656_test.go:187: MA1656 row lane=mixed cold_advice=false pair=5 arm=0 units=256 ops=947 bytes=58832 disk_bytes=0 warm_pages=682 before_read_pages=682 total_pages=682 alloc=250904 cpu_ns=380000 wall_ns=371470
+    ma1656_test.go:187: MA1656 row lane=mixed cold_advice=false pair=6 arm=0 units=256 ops=947 bytes=58832 disk_bytes=0 warm_pages=682 before_read_pages=682 total_pages=682 alloc=250904 cpu_ns=386000 wall_ns=381776
+    ma1656_test.go:187: MA1656 row lane=mixed cold_advice=false pair=6 arm=1 units=256 ops=180 bytes=87332 disk_bytes=0 warm_pages=682 before_read_pages=682 total_pages=682 alloc=252280 cpu_ns=289000 wall_ns=285251
+    ma1656_test.go:187: MA1656 row lane=mixed cold_advice=true pair=0 arm=0 units=256 ops=947 bytes=58832 disk_bytes=0 warm_pages=682 before_read_pages=682 total_pages=682 alloc=250904 cpu_ns=404000 wall_ns=401195
+    ma1656_test.go:187: MA1656 row lane=mixed cold_advice=true pair=0 arm=1 units=256 ops=180 bytes=87332 disk_bytes=0 warm_pages=682 before_read_pages=682 total_pages=682 alloc=252280 cpu_ns=921000 wall_ns=590620
+    ma1656_test.go:187: MA1656 row lane=mixed cold_advice=true pair=1 arm=1 units=256 ops=180 bytes=87332 disk_bytes=0 warm_pages=682 before_read_pages=682 total_pages=682 alloc=252280 cpu_ns=297000 wall_ns=292211
+    ma1656_test.go:187: MA1656 row lane=mixed cold_advice=true pair=1 arm=0 units=256 ops=947 bytes=58832 disk_bytes=0 warm_pages=682 before_read_pages=682 total_pages=682 alloc=250904 cpu_ns=416000 wall_ns=411891
+    ma1656_test.go:187: MA1656 row lane=mixed cold_advice=true pair=2 arm=0 units=256 ops=947 bytes=58832 disk_bytes=0 warm_pages=682 before_read_pages=682 total_pages=682 alloc=250904 cpu_ns=418000 wall_ns=415597
+    ma1656_test.go:187: MA1656 row lane=mixed cold_advice=true pair=2 arm=1 units=256 ops=180 bytes=87332 disk_bytes=0 warm_pages=682 before_read_pages=682 total_pages=682 alloc=252280 cpu_ns=275000 wall_ns=273473
+    ma1656_test.go:187: MA1656 row lane=mixed cold_advice=true pair=3 arm=1 units=256 ops=180 bytes=87332 disk_bytes=0 warm_pages=682 before_read_pages=682 total_pages=682 alloc=252280 cpu_ns=407000 wall_ns=405271
+    ma1656_test.go:187: MA1656 row lane=mixed cold_advice=true pair=3 arm=0 units=256 ops=947 bytes=58832 disk_bytes=0 warm_pages=682 before_read_pages=682 total_pages=682 alloc=250904 cpu_ns=922000 wall_ns=643386
+    ma1656_test.go:187: MA1656 row lane=mixed cold_advice=true pair=4 arm=0 units=256 ops=947 bytes=58832 disk_bytes=0 warm_pages=682 before_read_pages=682 total_pages=682 alloc=250904 cpu_ns=355000 wall_ns=352802
+    ma1656_test.go:187: MA1656 row lane=mixed cold_advice=true pair=4 arm=1 units=256 ops=180 bytes=87332 disk_bytes=0 warm_pages=682 before_read_pages=682 total_pages=682 alloc=252280 cpu_ns=297000 wall_ns=295336
+    ma1656_test.go:187: MA1656 row lane=mixed cold_advice=true pair=5 arm=1 units=256 ops=180 bytes=87332 disk_bytes=0 warm_pages=682 before_read_pages=682 total_pages=682 alloc=252280 cpu_ns=222000 wall_ns=220603
+    ma1656_test.go:187: MA1656 row lane=mixed cold_advice=true pair=5 arm=0 units=256 ops=947 bytes=58832 disk_bytes=0 warm_pages=682 before_read_pages=682 total_pages=682 alloc=250904 cpu_ns=373000 wall_ns=370368
+    ma1656_test.go:187: MA1656 row lane=mixed cold_advice=true pair=6 arm=0 units=256 ops=947 bytes=58832 disk_bytes=0 warm_pages=682 before_read_pages=682 total_pages=682 alloc=250904 cpu_ns=555000 wall_ns=553435
+    ma1656_test.go:187: MA1656 row lane=mixed cold_advice=true pair=6 arm=1 units=256 ops=180 bytes=87332 disk_bytes=0 warm_pages=682 before_read_pages=682 total_pages=682 alloc=252280 cpu_ns=248000 wall_ns=245470
+=== RUN   TestMA1656TransactionCacheResidency/wide
+    ma1656_test.go:187: MA1656 row lane=wide cold_advice=false pair=0 arm=0 units=80 ops=328 bytes=18534 disk_bytes=0 warm_pages=829 before_read_pages=829 total_pages=829 alloc=86680 cpu_ns=171000 wall_ns=161063
+    ma1656_test.go:187: MA1656 row lane=wide cold_advice=false pair=0 arm=1 units=80 ops=89 bytes=29426 disk_bytes=0 warm_pages=829 before_read_pages=829 total_pages=829 alloc=88056 cpu_ns=129000 wall_ns=122414
+    ma1656_test.go:187: MA1656 row lane=wide cold_advice=false pair=1 arm=1 units=80 ops=89 bytes=29426 disk_bytes=0 warm_pages=829 before_read_pages=829 total_pages=829 alloc=88056 cpu_ns=135000 wall_ns=129826
+    ma1656_test.go:187: MA1656 row lane=wide cold_advice=false pair=1 arm=0 units=80 ops=328 bytes=18534 disk_bytes=0 warm_pages=829 before_read_pages=829 total_pages=829 alloc=86680 cpu_ns=865000 wall_ns=513845
+    ma1656_test.go:187: MA1656 row lane=wide cold_advice=false pair=2 arm=0 units=80 ops=328 bytes=18534 disk_bytes=0 warm_pages=829 before_read_pages=829 total_pages=829 alloc=86680 cpu_ns=138000 wall_ns=135534
+    ma1656_test.go:187: MA1656 row lane=wide cold_advice=false pair=2 arm=1 units=80 ops=89 bytes=29426 disk_bytes=0 warm_pages=829 before_read_pages=829 total_pages=829 alloc=88056 cpu_ns=107000 wall_ns=105439
+    ma1656_test.go:187: MA1656 row lane=wide cold_advice=false pair=3 arm=1 units=80 ops=89 bytes=29426 disk_bytes=0 warm_pages=829 before_read_pages=829 total_pages=829 alloc=88056 cpu_ns=117000 wall_ns=115304
+    ma1656_test.go:187: MA1656 row lane=wide cold_advice=false pair=3 arm=0 units=80 ops=328 bytes=18534 disk_bytes=0 warm_pages=829 before_read_pages=829 total_pages=829 alloc=86680 cpu_ns=169000 wall_ns=168124
+    ma1656_test.go:187: MA1656 row lane=wide cold_advice=false pair=4 arm=0 units=80 ops=328 bytes=18534 disk_bytes=0 warm_pages=829 before_read_pages=829 total_pages=829 alloc=86680 cpu_ns=131000 wall_ns=130087
+    ma1656_test.go:187: MA1656 row lane=wide cold_advice=false pair=4 arm=1 units=80 ops=89 bytes=29426 disk_bytes=0 warm_pages=829 before_read_pages=829 total_pages=829 alloc=88056 cpu_ns=86000 wall_ns=83796
+    ma1656_test.go:187: MA1656 row lane=wide cold_advice=false pair=5 arm=1 units=80 ops=89 bytes=29426 disk_bytes=0 warm_pages=829 before_read_pages=829 total_pages=829 alloc=88056 cpu_ns=86000 wall_ns=84197
+    ma1656_test.go:187: MA1656 row lane=wide cold_advice=false pair=5 arm=0 units=80 ops=328 bytes=18534 disk_bytes=0 warm_pages=829 before_read_pages=829 total_pages=829 alloc=86680 cpu_ns=154000 wall_ns=152981
+    ma1656_test.go:187: MA1656 row lane=wide cold_advice=false pair=6 arm=0 units=80 ops=328 bytes=18534 disk_bytes=0 warm_pages=829 before_read_pages=829 total_pages=829 alloc=86680 cpu_ns=124000 wall_ns=121904
+    ma1656_test.go:187: MA1656 row lane=wide cold_advice=false pair=6 arm=1 units=80 ops=89 bytes=29426 disk_bytes=0 warm_pages=829 before_read_pages=829 total_pages=829 alloc=88056 cpu_ns=82000 wall_ns=80521
+    ma1656_test.go:187: MA1656 row lane=wide cold_advice=true pair=0 arm=0 units=80 ops=328 bytes=18534 disk_bytes=0 warm_pages=829 before_read_pages=829 total_pages=829 alloc=86680 cpu_ns=124000 wall_ns=122355
+    ma1656_test.go:187: MA1656 row lane=wide cold_advice=true pair=0 arm=1 units=80 ops=89 bytes=29426 disk_bytes=0 warm_pages=829 before_read_pages=829 total_pages=829 alloc=88056 cpu_ns=335000 wall_ns=225280
+    ma1656_test.go:187: MA1656 row lane=wide cold_advice=true pair=1 arm=1 units=80 ops=89 bytes=29426 disk_bytes=0 warm_pages=829 before_read_pages=829 total_pages=829 alloc=88056 cpu_ns=159000 wall_ns=131459
+    ma1656_test.go:187: MA1656 row lane=wide cold_advice=true pair=1 arm=0 units=80 ops=328 bytes=18534 disk_bytes=0 warm_pages=829 before_read_pages=829 total_pages=829 alloc=86680 cpu_ns=125000 wall_ns=123496
+    ma1656_test.go:187: MA1656 row lane=wide cold_advice=true pair=2 arm=0 units=80 ops=328 bytes=18534 disk_bytes=0 warm_pages=829 before_read_pages=829 total_pages=829 alloc=86680 cpu_ns=118000 wall_ns=116776
+    ma1656_test.go:187: MA1656 row lane=wide cold_advice=true pair=2 arm=1 units=80 ops=89 bytes=29426 disk_bytes=0 warm_pages=829 before_read_pages=829 total_pages=829 alloc=88056 cpu_ns=165000 wall_ns=160973
+    ma1656_test.go:187: MA1656 row lane=wide cold_advice=true pair=3 arm=1 units=80 ops=89 bytes=29426 disk_bytes=0 warm_pages=829 before_read_pages=829 total_pages=829 alloc=88056 cpu_ns=87000 wall_ns=84908
+    ma1656_test.go:187: MA1656 row lane=wide cold_advice=true pair=3 arm=0 units=80 ops=328 bytes=18534 disk_bytes=0 warm_pages=829 before_read_pages=829 total_pages=829 alloc=86680 cpu_ns=118000 wall_ns=116866
+    ma1656_test.go:187: MA1656 row lane=wide cold_advice=true pair=4 arm=0 units=80 ops=328 bytes=18534 disk_bytes=0 warm_pages=829 before_read_pages=829 total_pages=829 alloc=86680 cpu_ns=116000 wall_ns=115204
+    ma1656_test.go:187: MA1656 row lane=wide cold_advice=true pair=4 arm=1 units=80 ops=89 bytes=29426 disk_bytes=0 warm_pages=829 before_read_pages=829 total_pages=829 alloc=88056 cpu_ns=79000 wall_ns=77427
+    ma1656_test.go:187: MA1656 row lane=wide cold_advice=true pair=5 arm=1 units=80 ops=89 bytes=29426 disk_bytes=0 warm_pages=829 before_read_pages=829 total_pages=829 alloc=88056 cpu_ns=137000 wall_ns=135635
+    ma1656_test.go:187: MA1656 row lane=wide cold_advice=true pair=5 arm=0 units=80 ops=328 bytes=18534 disk_bytes=0 warm_pages=829 before_read_pages=829 total_pages=829 alloc=86680 cpu_ns=124000 wall_ns=122975
+    ma1656_test.go:187: MA1656 row lane=wide cold_advice=true pair=6 arm=0 units=80 ops=328 bytes=18534 disk_bytes=0 warm_pages=829 before_read_pages=829 total_pages=829 alloc=86680 cpu_ns=137000 wall_ns=133592
+    ma1656_test.go:187: MA1656 row lane=wide cold_advice=true pair=6 arm=1 units=80 ops=89 bytes=29426 disk_bytes=0 warm_pages=829 before_read_pages=829 total_pages=829 alloc=88056 cpu_ns=89000 wall_ns=87712
+--- PASS: TestMA1656TransactionCacheResidency (0.31s)
+    --- PASS: TestMA1656TransactionCacheResidency/dedup (0.20s)
+    --- PASS: TestMA1656TransactionCacheResidency/mixed (0.06s)
+    --- PASS: TestMA1656TransactionCacheResidency/wide (0.05s)
+PASS
