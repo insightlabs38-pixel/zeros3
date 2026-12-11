@@ -1,0 +1,114 @@
+
+===== pair 0 base =====
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA1499ProductionRemoteIndex/n64/build-2         	   89978	      1470 ns/op	    2736 B/op	       2 allocs/op
+BenchmarkMA1499ProductionRemoteIndex/n64/uniform-2       	 3960622	        35.27 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1499ProductionRemoteIndex/n64/burst-2         	 3896954	        35.99 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1499ProductionRemoteIndex/n512/build-2        	   11863	     11651 ns/op	   21808 B/op	       2 allocs/op
+BenchmarkMA1499ProductionRemoteIndex/n512/uniform-2      	 2139008	        77.28 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1499ProductionRemoteIndex/n512/burst-2        	 1581414	       100.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1499ProductionRemoteIndex/n4096/build-2       	    1005	    137569 ns/op	  163893 B/op	       2 allocs/op
+BenchmarkMA1499ProductionRemoteIndex/n4096/uniform-2     	 1270466	       109.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1499ProductionRemoteIndex/n4096/burst-2       	 1802288	        80.22 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1499ProductionRemoteIndex/n65536/build-2      	     100	   1421576 ns/op	 2621488 B/op	       2 allocs/op
+BenchmarkMA1499ProductionRemoteIndex/n65536/uniform-2    	  839268	       169.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1499ProductionRemoteIndex/n65536/burst-2      	 1555581	        89.74 ns/op	       0 B/op	       0 allocs/op
+PASS
+
+===== pair 0 src =====
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA1499ProductionRemoteIndex/n64/build-2         	  352732	       351.6 ns/op	     352 B/op	       2 allocs/op
+BenchmarkMA1499ProductionRemoteIndex/n64/uniform-2       	 9960879	        12.64 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1499ProductionRemoteIndex/n64/burst-2         	 7700528	        19.16 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1499ProductionRemoteIndex/n512/build-2        	   68624	      2121 ns/op	    2144 B/op	       2 allocs/op
+BenchmarkMA1499ProductionRemoteIndex/n512/uniform-2      	 3142048	        50.60 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1499ProductionRemoteIndex/n512/burst-2        	 3478837	        62.51 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1499ProductionRemoteIndex/n4096/build-2       	    2344	     53761 ns/op	   16480 B/op	       2 allocs/op
+BenchmarkMA1499ProductionRemoteIndex/n4096/uniform-2     	 1489965	        91.17 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1499ProductionRemoteIndex/n4096/burst-2       	 2229849	        56.21 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1499ProductionRemoteIndex/n65536/build-2      	     674	    229678 ns/op	  262240 B/op	       2 allocs/op
+BenchmarkMA1499ProductionRemoteIndex/n65536/uniform-2    	 1017279	       137.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1499ProductionRemoteIndex/n65536/burst-2      	 2288277	        56.00 ns/op	       0 B/op	       0 allocs/op
+PASS
+
+===== pair 1 base =====
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA1499ProductionRemoteIndex/n64/build-2         	   87357	      1520 ns/op	    2736 B/op	       2 allocs/op
+BenchmarkMA1499ProductionRemoteIndex/n64/uniform-2       	 3081147	        41.56 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1499ProductionRemoteIndex/n64/burst-2         	 3652944	        38.79 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1499ProductionRemoteIndex/n512/build-2        	   13796	     11399 ns/op	   21808 B/op	       2 allocs/op
+BenchmarkMA1499ProductionRemoteIndex/n512/uniform-2      	 2206981	        66.60 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1499ProductionRemoteIndex/n512/burst-2        	 2189265	        64.20 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1499ProductionRemoteIndex/n4096/build-2       	    1268	     99915 ns/op	  163888 B/op	       2 allocs/op
+BenchmarkMA1499ProductionRemoteIndex/n4096/uniform-2     	 1000000	       178.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1499ProductionRemoteIndex/n4096/burst-2       	 1002264	       131.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1499ProductionRemoteIndex/n65536/build-2      	     100	   1309896 ns/op	 2621488 B/op	       2 allocs/op
+BenchmarkMA1499ProductionRemoteIndex/n65536/uniform-2    	  804621	       174.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1499ProductionRemoteIndex/n65536/burst-2      	 1799955	        79.39 ns/op	       0 B/op	       0 allocs/op
+PASS
+
+===== pair 1 src =====
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA1499ProductionRemoteIndex/n64/build-2         	  413992	       335.3 ns/op	     352 B/op	       2 allocs/op
+BenchmarkMA1499ProductionRemoteIndex/n64/uniform-2       	 9425686	        14.28 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1499ProductionRemoteIndex/n64/burst-2         	 5641005	        23.98 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1499ProductionRemoteIndex/n512/build-2        	   61924	      2278 ns/op	    2144 B/op	       2 allocs/op
+BenchmarkMA1499ProductionRemoteIndex/n512/uniform-2      	 2815884	        49.09 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1499ProductionRemoteIndex/n512/burst-2        	 3480726	        46.17 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1499ProductionRemoteIndex/n4096/build-2       	    8472	     42298 ns/op	   16480 B/op	       2 allocs/op
+BenchmarkMA1499ProductionRemoteIndex/n4096/uniform-2     	 1077578	       111.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1499ProductionRemoteIndex/n4096/burst-2       	 2387769	        59.61 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1499ProductionRemoteIndex/n65536/build-2      	     661	    215176 ns/op	  262240 B/op	       2 allocs/op
+BenchmarkMA1499ProductionRemoteIndex/n65536/uniform-2    	 1082804	       129.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1499ProductionRemoteIndex/n65536/burst-2      	 2845549	        47.60 ns/op	       0 B/op	       0 allocs/op
+PASS
+
+===== pair 2 base =====
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA1499ProductionRemoteIndex/n64/build-2         	   91915	      1678 ns/op	    2736 B/op	       2 allocs/op
+BenchmarkMA1499ProductionRemoteIndex/n64/uniform-2       	 3839659	        39.85 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1499ProductionRemoteIndex/n64/burst-2         	 3884560	        36.81 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1499ProductionRemoteIndex/n512/build-2        	   12885	     11743 ns/op	   21808 B/op	       2 allocs/op
+BenchmarkMA1499ProductionRemoteIndex/n512/uniform-2      	 2211362	        66.49 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1499ProductionRemoteIndex/n512/burst-2        	 2160570	        66.47 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1499ProductionRemoteIndex/n4096/build-2       	    1112	    114458 ns/op	  163888 B/op	       2 allocs/op
+BenchmarkMA1499ProductionRemoteIndex/n4096/uniform-2     	 1292826	       106.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1499ProductionRemoteIndex/n4096/burst-2       	 1910006	       177.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1499ProductionRemoteIndex/n65536/build-2      	     100	   1242295 ns/op	 2621488 B/op	       2 allocs/op
+BenchmarkMA1499ProductionRemoteIndex/n65536/uniform-2    	  761380	       178.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1499ProductionRemoteIndex/n65536/burst-2      	 1777074	        83.44 ns/op	       0 B/op	       0 allocs/op
+PASS
+
+===== pair 2 src =====
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA1499ProductionRemoteIndex/n64/build-2         	  437032	       310.5 ns/op	     352 B/op	       2 allocs/op
+BenchmarkMA1499ProductionRemoteIndex/n64/uniform-2       	 8810728	        16.71 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1499ProductionRemoteIndex/n64/burst-2         	 7670350	        18.53 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1499ProductionRemoteIndex/n512/build-2        	   67770	      2133 ns/op	    2144 B/op	       2 allocs/op
+BenchmarkMA1499ProductionRemoteIndex/n512/uniform-2      	 3163976	        44.48 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1499ProductionRemoteIndex/n512/burst-2        	 3450279	        38.15 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1499ProductionRemoteIndex/n4096/build-2       	    9657	     15100 ns/op	   16480 B/op	       2 allocs/op
+BenchmarkMA1499ProductionRemoteIndex/n4096/uniform-2     	 1761404	        77.53 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1499ProductionRemoteIndex/n4096/burst-2       	 2573806	        52.85 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1499ProductionRemoteIndex/n65536/build-2      	     583	    229918 ns/op	  262240 B/op	       2 allocs/op
+BenchmarkMA1499ProductionRemoteIndex/n65536/uniform-2    	  937476	       147.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1499ProductionRemoteIndex/n65536/burst-2      	 2776044	        50.73 ns/op	       0 B/op	       0 allocs/op
+PASS

@@ -1,0 +1,125 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -48519,10 +48519,33 @@
+ }
+ 
+ type remoteReadIndex struct {
+-	rawLog  uint8
+-	align   int64
+-	entries []remoteReadEntry
+-	bytes   int64
++	rawLog uint8
++	align  int64
++	wire   []byte   // immutable, read-index hash verified before caching
++	pos    []uint32 // payload starts in the common ≤4 GiB index
++	wide   []int    // preserve larger index geometry
++	bytes  int64    // existing wire-size cache charge; residency evaluated separately
++}
++
++func (ri *remoteReadIndex) count() int { return len(ri.pos) + len(ri.wide) }
++
++func (ri *remoteReadIndex) row(i int) []byte {
++	at := remoteReadIndexHeader + i*remoteReadIndexEntry
++	return ri.wire[at:at+remoteReadIndexEntry]
++}
++
++func (ri *remoteReadIndex) entry(i int) remoteReadEntry {
++    e := ri.row(i)
++    at := ri.start(i)
++    end := at + int(binary.LittleEndian.Uint32(e[12:16]))
++    return remoteReadEntry{off: binary.LittleEndian.Uint64(e), kind: e[8], data: ri.wire[at:end:end]}
++}
++
++func (ri *remoteReadIndex) start(i int) int {
++	if ri.wide != nil {
++		return ri.wide[i]
++	}
++	return int(ri.pos[i])
+ }
+ 
+ // rawGrid returns where the second raw block of a record whose payload is
+@@ -48545,11 +48568,16 @@
+ }
+ 
+ func (ri *remoteReadIndex) find(off uint64) (remoteReadEntry, bool) {
+-	i, ok := slices.BinarySearchFunc(ri.entries, off, func(e remoteReadEntry, off uint64) int { return cmp.Compare(e.off, off) })
+-	if !ok {
++	n := ri.count()
++	i := sort.Search(n, func(i int) bool { return binary.LittleEndian.Uint64(ri.row(i)) >= off })
++	if i == n {
++		return remoteReadEntry{}, false
++	}
++	e := ri.row(i)
++	if binary.LittleEndian.Uint64(e) != off {
+ 		return remoteReadEntry{}, false
+ 	}
+-	return ri.entries[i], true
++	return ri.entry(i), true
+ }
+ 
+ // isBlockedCodec reports a restartable record layout (block header and table first).
+@@ -48668,14 +48696,25 @@
+ 		return bad("bad entry count")
+ 	}
+ 	at := remoteReadIndexHeader + int(count)*remoteReadIndexEntry
+-	ri.entries = make([]remoteReadEntry, count)
+-	for i := range ri.entries {
++	ri.wire = b
++	if uint64(len(b)) <= uint64(^uint32(0)) {
++		ri.pos = make([]uint32, count)
++	} else {
++		ri.wide = make([]int, count)
++	}
++	var prev uint64
++	for i := range int(count) {
+ 		e := b[remoteReadIndexHeader+i*remoteReadIndexEntry:]
+ 		off, kind, n := binary.LittleEndian.Uint64(e), e[8], int(binary.LittleEndian.Uint32(e[12:16]))
+-		if kind > remoteReadRecord || e[9]|e[10]|e[11] != 0 || i > 0 && off <= ri.entries[i-1].off || n > len(b)-at {
++		if kind > remoteReadRecord || e[9]|e[10]|e[11] != 0 || i > 0 && off <= prev || n > len(b)-at {
+ 			return bad(fmt.Sprintf("bad entry %d", i))
+ 		}
+-		ri.entries[i] = remoteReadEntry{off: off, kind: kind, data: b[at : at+n : at+n]}
++		if ri.wide != nil {
++			ri.wide[i] = at
++		} else {
++			ri.pos[i] = uint32(at)
++		}
++		prev = off
+ 		at += n
+ 	}
+ 	if at != len(b) {
+@@ -104075,7 +104114,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "8337c7e0fc87a1c0851bb2c3e7229a41499fa50329569539ca7302ea603f01b2"
++const rgProducerSource = "4300305504dcc67e21e79add54f0e9a9c18fe8129426f39c90988ef3b830c265"
+ 
+ // END rgProducerSource
+ 
+--- a/zeros3_df23_test.go
++++ b/zeros3_df23_test.go
+@@ -231,7 +231,7 @@
+ 			b := slices.Clone(good)
+ 			b[i] ^= d
+ 			ri, err := parseRemoteReadIndex(b)
+-			if err == nil && (len(ri.entries) != 1 || len(ri.entries[0].data) != 32) {
++			if err == nil && (ri.count() != 1 || len(ri.entry(0).data) != 32) {
+ 				t.Fatalf("byte %d: accepted an inconsistent index", i)
+ 			}
+ 		}
+@@ -253,10 +253,11 @@
+ 		if err != nil {
+ 			return
+ 		}
+-		total := remoteReadIndexHeader + len(ri.entries)*remoteReadIndexEntry
+-		for i, e := range ri.entries {
++		total := remoteReadIndexHeader + ri.count()*remoteReadIndexEntry
++		for i := range ri.count() {
++			e := ri.entry(i)
+ 			total += len(e.data)
+-			if i > 0 && e.off <= ri.entries[i-1].off {
++			if i > 0 && e.off <= ri.entry(i-1).off {
+ 				t.Fatal("unsorted entries accepted")
+ 			}
+ 		}
