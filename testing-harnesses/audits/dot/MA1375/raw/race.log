@@ -1,0 +1,162 @@
+=== RUN   TestMA1375ListManifestScratch
+=== RUN   TestMA1375ListManifestScratch/raw
+    ma1375_fallback_test.go:75: MA1375 case=raw deflate=0 preset=0
+=== RUN   TestMA1375ListManifestScratch/raw/signed-0
+=== PAUSE TestMA1375ListManifestScratch/raw/signed-0
+=== RUN   TestMA1375ListManifestScratch/raw/signed-1
+=== PAUSE TestMA1375ListManifestScratch/raw/signed-1
+=== RUN   TestMA1375ListManifestScratch/raw/signed-2
+=== PAUSE TestMA1375ListManifestScratch/raw/signed-2
+=== RUN   TestMA1375ListManifestScratch/raw/signed-3
+=== PAUSE TestMA1375ListManifestScratch/raw/signed-3
+=== CONT  TestMA1375ListManifestScratch/raw/signed-0
+=== CONT  TestMA1375ListManifestScratch/raw/signed-2
+=== CONT  TestMA1375ListManifestScratch/raw/signed-3
+=== CONT  TestMA1375ListManifestScratch/raw/signed-1
+=== RUN   TestMA1375ListManifestScratch/compressed
+    ma1375_fallback_test.go:75: MA1375 case=compressed deflate=0 preset=400
+=== RUN   TestMA1375ListManifestScratch/compressed/signed-0
+=== PAUSE TestMA1375ListManifestScratch/compressed/signed-0
+=== RUN   TestMA1375ListManifestScratch/compressed/signed-1
+=== PAUSE TestMA1375ListManifestScratch/compressed/signed-1
+=== RUN   TestMA1375ListManifestScratch/compressed/signed-2
+=== PAUSE TestMA1375ListManifestScratch/compressed/signed-2
+=== RUN   TestMA1375ListManifestScratch/compressed/signed-3
+=== PAUSE TestMA1375ListManifestScratch/compressed/signed-3
+=== CONT  TestMA1375ListManifestScratch/compressed/signed-0
+=== CONT  TestMA1375ListManifestScratch/compressed/signed-2
+=== CONT  TestMA1375ListManifestScratch/compressed/signed-3
+=== CONT  TestMA1375ListManifestScratch/compressed/signed-1
+=== RUN   TestMA1375ListManifestScratch/oversized
+    ma1375_fallback_test.go:75: MA1375 case=oversized deflate=0 preset=400
+=== RUN   TestMA1375ListManifestScratch/oversized/signed-0
+=== PAUSE TestMA1375ListManifestScratch/oversized/signed-0
+=== RUN   TestMA1375ListManifestScratch/oversized/signed-1
+=== PAUSE TestMA1375ListManifestScratch/oversized/signed-1
+=== RUN   TestMA1375ListManifestScratch/oversized/signed-2
+=== PAUSE TestMA1375ListManifestScratch/oversized/signed-2
+=== RUN   TestMA1375ListManifestScratch/oversized/signed-3
+=== PAUSE TestMA1375ListManifestScratch/oversized/signed-3
+=== CONT  TestMA1375ListManifestScratch/oversized/signed-0
+=== CONT  TestMA1375ListManifestScratch/oversized/signed-2
+=== CONT  TestMA1375ListManifestScratch/oversized/signed-1
+=== CONT  TestMA1375ListManifestScratch/oversized/signed-3
+=== RUN   TestMA1375ListManifestScratch/loose
+    ma1375_fallback_test.go:75: MA1375 case=loose deflate=0 preset=0
+=== RUN   TestMA1375ListManifestScratch/loose/signed-0
+=== PAUSE TestMA1375ListManifestScratch/loose/signed-0
+=== RUN   TestMA1375ListManifestScratch/loose/signed-1
+=== PAUSE TestMA1375ListManifestScratch/loose/signed-1
+=== RUN   TestMA1375ListManifestScratch/loose/signed-2
+=== PAUSE TestMA1375ListManifestScratch/loose/signed-2
+=== RUN   TestMA1375ListManifestScratch/loose/signed-3
+=== PAUSE TestMA1375ListManifestScratch/loose/signed-3
+=== CONT  TestMA1375ListManifestScratch/loose/signed-0
+=== CONT  TestMA1375ListManifestScratch/loose/signed-1
+=== CONT  TestMA1375ListManifestScratch/loose/signed-2
+=== CONT  TestMA1375ListManifestScratch/loose/signed-3
+=== RUN   TestMA1375ListManifestScratch/small-page
+    ma1375_fallback_test.go:75: MA1375 case=small-page deflate=0 preset=0
+=== RUN   TestMA1375ListManifestScratch/small-page/signed-0
+=== PAUSE TestMA1375ListManifestScratch/small-page/signed-0
+=== RUN   TestMA1375ListManifestScratch/small-page/signed-1
+=== PAUSE TestMA1375ListManifestScratch/small-page/signed-1
+=== RUN   TestMA1375ListManifestScratch/small-page/signed-2
+=== PAUSE TestMA1375ListManifestScratch/small-page/signed-2
+=== RUN   TestMA1375ListManifestScratch/small-page/signed-3
+=== PAUSE TestMA1375ListManifestScratch/small-page/signed-3
+=== CONT  TestMA1375ListManifestScratch/small-page/signed-2
+=== CONT  TestMA1375ListManifestScratch/small-page/signed-1
+=== CONT  TestMA1375ListManifestScratch/small-page/signed-0
+=== CONT  TestMA1375ListManifestScratch/small-page/signed-3
+=== RUN   TestMA1375ListManifestScratch/legacy-zmf2
+    ma1375_fallback_test.go:75: MA1375 case=legacy-zmf2 deflate=0 preset=0
+=== RUN   TestMA1375ListManifestScratch/legacy-zmf2/signed-0
+=== PAUSE TestMA1375ListManifestScratch/legacy-zmf2/signed-0
+=== RUN   TestMA1375ListManifestScratch/legacy-zmf2/signed-1
+=== PAUSE TestMA1375ListManifestScratch/legacy-zmf2/signed-1
+=== RUN   TestMA1375ListManifestScratch/legacy-zmf2/signed-2
+=== PAUSE TestMA1375ListManifestScratch/legacy-zmf2/signed-2
+=== RUN   TestMA1375ListManifestScratch/legacy-zmf2/signed-3
+=== PAUSE TestMA1375ListManifestScratch/legacy-zmf2/signed-3
+=== CONT  TestMA1375ListManifestScratch/legacy-zmf2/signed-0
+=== CONT  TestMA1375ListManifestScratch/legacy-zmf2/signed-1
+=== CONT  TestMA1375ListManifestScratch/legacy-zmf2/signed-2
+=== CONT  TestMA1375ListManifestScratch/legacy-zmf2/signed-3
+--- PASS: TestMA1375ListManifestScratch (4.07s)
+    --- PASS: TestMA1375ListManifestScratch/raw (0.08s)
+        --- PASS: TestMA1375ListManifestScratch/raw/signed-2 (0.04s)
+        --- PASS: TestMA1375ListManifestScratch/raw/signed-0 (0.04s)
+        --- PASS: TestMA1375ListManifestScratch/raw/signed-1 (0.04s)
+        --- PASS: TestMA1375ListManifestScratch/raw/signed-3 (0.04s)
+    --- PASS: TestMA1375ListManifestScratch/compressed (1.64s)
+        --- PASS: TestMA1375ListManifestScratch/compressed/signed-2 (0.07s)
+        --- PASS: TestMA1375ListManifestScratch/compressed/signed-0 (0.07s)
+        --- PASS: TestMA1375ListManifestScratch/compressed/signed-3 (0.06s)
+        --- PASS: TestMA1375ListManifestScratch/compressed/signed-1 (0.06s)
+    --- PASS: TestMA1375ListManifestScratch/oversized (1.51s)
+        --- PASS: TestMA1375ListManifestScratch/oversized/signed-2 (0.08s)
+        --- PASS: TestMA1375ListManifestScratch/oversized/signed-0 (0.09s)
+        --- PASS: TestMA1375ListManifestScratch/oversized/signed-1 (0.09s)
+        --- PASS: TestMA1375ListManifestScratch/oversized/signed-3 (0.09s)
+    --- PASS: TestMA1375ListManifestScratch/loose (0.19s)
+        --- PASS: TestMA1375ListManifestScratch/loose/signed-1 (0.04s)
+        --- PASS: TestMA1375ListManifestScratch/loose/signed-0 (0.04s)
+        --- PASS: TestMA1375ListManifestScratch/loose/signed-3 (0.04s)
+        --- PASS: TestMA1375ListManifestScratch/loose/signed-2 (0.04s)
+    --- PASS: TestMA1375ListManifestScratch/small-page (0.01s)
+        --- PASS: TestMA1375ListManifestScratch/small-page/signed-2 (0.00s)
+        --- PASS: TestMA1375ListManifestScratch/small-page/signed-1 (0.00s)
+        --- PASS: TestMA1375ListManifestScratch/small-page/signed-0 (0.00s)
+        --- PASS: TestMA1375ListManifestScratch/small-page/signed-3 (0.00s)
+    --- PASS: TestMA1375ListManifestScratch/legacy-zmf2 (0.09s)
+        --- PASS: TestMA1375ListManifestScratch/legacy-zmf2/signed-1 (0.04s)
+        --- PASS: TestMA1375ListManifestScratch/legacy-zmf2/signed-0 (0.04s)
+        --- PASS: TestMA1375ListManifestScratch/legacy-zmf2/signed-2 (0.04s)
+        --- PASS: TestMA1375ListManifestScratch/legacy-zmf2/signed-3 (0.04s)
+=== RUN   TestMA1375ConcurrentSignedList
+=== RUN   TestMA1375ConcurrentSignedList/adaptive=false
+    ma1375_test.go:143: MA1375 mode=false retired=8 wrote=1 exact_lists=21
+=== RUN   TestMA1375ConcurrentSignedList/adaptive=true
+    ma1375_test.go:143: MA1375 mode=true retired=8 wrote=1 exact_lists=21
+--- PASS: TestMA1375ConcurrentSignedList (2.80s)
+    --- PASS: TestMA1375ConcurrentSignedList/adaptive=false (1.48s)
+    --- PASS: TestMA1375ConcurrentSignedList/adaptive=true (1.08s)
+=== RUN   TestDF35SmallContextStoreLifecycle
+    zeros3_df35_test.go:340: 1500 preset members after maintenance
+--- PASS: TestDF35SmallContextStoreLifecycle (2.49s)
+=== RUN   TestDF44PackCompressorPreparedContext
+--- PASS: TestDF44PackCompressorPreparedContext (2.57s)
+=== RUN   TestDF45ProducerIdentity
+    zeros3_df45_test.go:152: E: 149 declarations, digest 36e5ee5968fb8406, escapes []
+    zeros3_df45_test.go:152: R: 63 declarations, digest 2a0e74e62ceb332e, escapes []
+    zeros3_df45_test.go:152: F: 4026 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: S: 149 declarations, digest 98a6beacf36dad0c, escapes []
+    zeros3_df45_test.go:152: D: 149 declarations, digest 36e5ee5968fb8406, escapes []
+    zeros3_df45_test.go:152: L: 3506 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: P: 532 declarations, digest 8e66bc57519eeb77, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:152: C: 119 declarations, digest 1335fb93cf220231, escapes []
+    zeros3_df45_test.go:152: K: 3506 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: O: 531 declarations, digest 8e66bc57519eeb77, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:152: N: 3522 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+--- PASS: TestDF45ProducerIdentity (24.94s)
+=== RUN   TestDF71NewStoreWritesCompact
+--- PASS: TestDF71NewStoreWritesCompact (1.95s)
+=== RUN   TestE2E_FullLifecycle
+--- PASS: TestE2E_FullLifecycle (0.01s)
+=== RUN   TestListObjectsV2_Empty
+--- PASS: TestListObjectsV2_Empty (0.00s)
+=== RUN   TestListObjectsV2_LexicalOrderingAndUnicode
+--- PASS: TestListObjectsV2_LexicalOrderingAndUnicode (0.01s)
+=== RUN   TestListObjectsV2_XMLEscaping
+--- PASS: TestListObjectsV2_XMLEscaping (0.00s)
+=== RUN   TestListObjectsV2_EncodingTypeURL
+--- PASS: TestListObjectsV2_EncodingTypeURL (0.04s)
+=== RUN   TestListObjectsV2_PrefixDelimiterCommonPrefixes
+--- PASS: TestListObjectsV2_PrefixDelimiterCommonPrefixes (0.01s)
+=== RUN   TestListObjectsV2_MaxKeysOnePagination
+--- PASS: TestListObjectsV2_MaxKeysOnePagination (0.01s)
+=== RUN   TestListObjectsV2_PaginationNoDuplicateOrSkipWithDelimiter
+--- PASS: TestListObjectsV2_PaginationNoDuplicateOrSkipWithDelimiter (0.01s)
+PASS
+ok  	zeros3	40.016s

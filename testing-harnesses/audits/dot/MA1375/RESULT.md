@@ -1,0 +1,9 @@
+# MA1375: qualified compressed LIST scratch
+
+Standalone cumulative patch against DF71/DF72 `7f46a23d99a45afe261c205eeb7067023cfeaf32`. It replaces, rather than stacks on, MA1370. The existing conditional descriptor-grouping lane is unchanged. The other lane can use one page-local 4 KiB buffer: all for a small raw record, or separate bounded 2 KiB input and 2 KiB decoded output for eligible hot DEFLATE/preset records. The existing header, exact full decompression, digest, and manifest validation still run. The decoded bytes are consumed synchronously, not cached or retained. Cold/oversized/unsupported reads use the unchanged fallback.
+
+- 14 focused groups passed normally and with the race detector. Six fixture cases each passed four concurrent signed listings, plus the 42 exact signed LISTs under locator replacement/pack retirement. The compressed fixture used 400 actual preset manifest records; the oversized fixture used 400 preset records and correctly bypassed scratch. Included legacy ZMF2, loose, short-page and raw.
+- Both Linux builds passed; producer keys were unchanged. Zero-fuzz patch reapplication reproduced SHA-256 `8b57ce2aefdd122c6b5580c4efb6279fc732ceb5419ad6eda721183417be285d`.
+- MA1374 measures the unchanged-pack benefit: 29–67% less signed LIST allocation on three eligible workloads, not a general throughput claim. No writer, storage-layout, cache, or compression-policy changes.
+
+To recheck independently, in a disposable worktree at the base commit, apply the supplied patch with `patch --batch --fuzz=0 -p1 < list-compressed-scratch-df7172.patch`, place both supplied test files at the module root, and run the selection from `run.sh` normally and with `-race`. The generation script records local experiment ancestry and isn't required to apply the tested patch.
