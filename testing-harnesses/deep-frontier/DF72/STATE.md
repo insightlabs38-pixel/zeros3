@@ -2,8 +2,8 @@
 
 - Owner token: 501d79d8dba51399b79487b04a0aa006
 - Baseline: research/next 08fcb4bc81baa544ca6de6cd497847a66afe47a3 (DF69_COMPLETE DF70_COMPLETE DF69_DF70_INTEGRATED; engine e23656a2)
-- Lease: released 2026-12-11 (UTC); DF71 integrates (research/df71-72-integration)
-- Status: DF72_READY, candidate c8e15e9279b1ed0099be94fd4d859311f10a7e82 (zeros3.go sha256 237e85ef…)
+- Lease: released 2026-12-11 (UTC); integration by DF71 closed
+- Status: DF72_COMPLETE (integrated as DF71_DF72_INTEGRATED). Candidate c8e15e9279b1ed0099be94fd4d859311f10a7e82 (zeros3.go sha256 237e85ef…); combined engine 3ae25f557813e380d409464f6cccf385ce22f4d98819c3037891c534d735aec3 published to research/next
 - Changes:
   - Ordinary maintenance now compresses fully raw live packs (segments, direct ingest) after a sampled screen: expected gain ≥ 1/4 of the pack. Coded packs are never sampled (DF47 invariant). Online passes have a 4 MiB sampling budget per pass and stay inside the existing caps.
   - `RecompressRaw` is on by default (`-maintenance-recompress-raw`, default true). Quiet active segments ≥ 8 MiB are rotated.
@@ -26,3 +26,7 @@
   - The skip-policy.tsv additions and the TestDF20RepackMinBenefit assertion edit touch shared files.
   - Smaller DF71 manifests change pack sizes, not the screen.
 - Unfinished obligations: none for DF72. Ideas in IDEAS.md.
+- Integration (by DF71; DF71/README.md, DF71/raw/integration/): merged unchanged. TestDF72CompressNearFullDisk got its exact
+  skip-policy entry (it passes on a 24 MiB tmpfs); six DF72 raw-pack tests now run CDC-authoritative under the retire-all authority
+  lane (they failed there on the DF72 candidate alone: retired stores keep manifests only), with g1_ledger.py rules. Final-tree
+  qualification and unresolved prior debt: see DF71/STATE.md.

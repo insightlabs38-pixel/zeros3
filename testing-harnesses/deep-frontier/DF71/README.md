@@ -56,3 +56,22 @@ removes work: no hex or RFC 3339 parsing and no row hash. §2.1/§2.3: interleav
 `go test -run 'TestDF71' .`; `go test -run X -fuzz FuzzDF71Compact -fuzztime 60s .`; `go test -run X -bench DF71Codec -cpu 1 .`;
 `ZEROS3_DF61_CORPUS=synth:5000:1024 ZEROS3_DF61_MAINT=1 go test -run 'TestDF61CostMap$' -v .`; engine: raw/ab.py over
 `-bench 'DF57Engine/list/1000'` (and put/4KiB, get/4KiB, head, open) of the base and candidate test binaries.
+
+## Integration DF71–DF72 (raw/integration/)
+- `research/df71-72-integration` from 08fcb4bc merges DF71_READY 93836a0f and DF72_READY 5c217461. The only conflicts were in
+  the source map, `rgProducerSource` and skip-policy.tsv: regenerated, producer kind digests unchanged, union. The combined
+  zeros3.go (3ae25f55) is exactly base plus both deltas.
+- Joint lanes found three integration defects, each attributed by arm and fixed in tests (joint-qual.txt):
+  - TestDF47PresetKeep failed ~3.5% (DF71 only): a compact manifest may stay raw under a preset context. `Recompress`
+    then re-selects the pack, so the setup now screens by benefit (D71-K).
+  - TestDF72CompressNearFullDisk had no skip-policy entry. Added the exact entry; it passes on a 24 MiB tmpfs with the DF26/DF28 tests.
+  - Retire-all authority lane: 9 CDC-layout tests of DF33/DF46/DF71/DF72 held under ZMF2 only by accident (retired stores keep
+    manifests only). They now run CDC-authoritative with ledger rules (auth-arms.txt).
+- Final tree, once each: validate fast PASS; strict root-qualify 2175 pass / 271 policy skips / 0 unexpected / 0 failing;
+  authority native 109/0, retire-all 2065 pass / 260 skips / 1 fail (Q60-1); joint `-race` (DF71/72, B4, G1, FB03/05/09,
+  DF20/47/57) PASS; static PASS; standalone amd64/arm64. authority-race: not run. Ledger: every invariant has a passing declaring test; the DF64 gap is prior (D71-G).
+- Q60-1 (q60-1.txt, D71-Q): prior heap fault, reached only on panic unwinding in repack staging (0/6 without the
+  simulated crash). Compact manifests raise its rate there: GOGC=5 base 2/6, integrated 12/12; default GOGC 0/10 vs 1/10. Not repaired.
+- Panel (panel.txt): the cost map matches DF71 alone (synth 1 KiB −13.3% / −6.4% after maintenance; GOROOT −1.5% / −3.2%).
+  DF72 is neutral here, because this harness's maintenance compresses anyway. Engine vs base: LIST 0.68× (A/A 0.96), PUT
+  0.93×, open 0.94×, GET/HEAD within A/A.
