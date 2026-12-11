@@ -2,8 +2,9 @@
 
 3072 exact signed replies from three native offloaded stores, two
 alternation shapes, 64/128/512 KiB configured limits and four paired
-repeats. Every arm preserved origin wire bytes. Only variable wire
-and array storage is counted below, not Go maps or process RSS.
+repeats. Median origin wire bytes were unchanged in all four crossed
+comparisons; two pairs differed by one 65,536-byte decrease. Only
+variable wire and array storage is counted below, not Go maps or RSS.
 
 The 64 KiB raw/DEFLATE pair is the deciding control: wire-only stock
 charged 60,424 bytes, but retained 66,984 and loaded indexes four
