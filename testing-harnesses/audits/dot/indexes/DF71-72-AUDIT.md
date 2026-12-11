@@ -59,3 +59,19 @@ repack price correction. It has a cumulative DF71/72 patch
 Use one form, not both. The online/placement and general
 recompression samplers remain unchanged. This stack is separate
 from the [MA1332 prune port](../MA1332/RESULT.md).
+
+## LIST and manifest decoding
+
+[MA1360](../MA1360/RESULT.md) is the independently qualified LIST
+order patch for explicitly small descriptor caches. It requires
+persistent page churn, not just a scattered beginning, and keeps
+all output/error order unchanged. [MA1357](../MA1357/RESULT.md)
+measures the signed descriptor-stress case; [MA1359](../MA1359/RESULT.md)
+checks exact pages while maintenance swaps and retires packs.
+
+[MA1362](../MA1362/RESULT.md) rules out fused full-reference ZMF4
+decoding as a robust improvement after controlling GC.
+[MA1365](../MA1365/RESULT.md) finds a separate reduction in signed
+LIST allocation by borrowing a checked raw manifest buffer on
+mostly raw pages. This is an independently guarded candidate
+under qualification, not part of the MA1360 patch.
