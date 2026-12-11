@@ -95,58 +95,58 @@ import (
 //        1    Package overview, imports, constants, and shared utilities
 //      618    Content-defined chunking (CDC)
 //      895    Content-addressed chunk storage (CAS)
-//     2943    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
-//    11430    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
-//    14660    Small-object segments (inline manifests, store level 11)
-//    16361    Unified publication units: one-barrier commit groups, journal redo (DF56)
-//    17087    Manifests (immutable, JSON)
-//    18802    Visibility journal (append-only, checksummed)
-//    21363    Store: format, namespace, and object CRUD
-//    22210    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    28502    Version history/restore, history pruning, ListObjectsV2
-//    29126    SigV4 authentication (header and presigned-URL)
-//    30367    Request payload checksums and S3-shaped XML error/response types
-//    31092    HTTP routing and S3 operation handlers
-//    31950    Conditional operations (PUT/GET/HEAD preconditions)
-//    33212    CopyObject
-//    33498    Multipart upload
-//    34959    Stats and reachability scanning
-//    37961    Verify
-//    38177    Store locking and safe offline GC
-//    38508    Offline compaction (`zeros3 compact`)
-//    40150    Pack reclamation and repacking (`zeros3 repack`)
-//    42238    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    42698    Online maintenance: epochs, pins, live GC and repack (B4)
-//    45476    Optimization scheduling: dirty families, bounded slices (DF27)
-//    45988    Physical tiers: status and pack movement (`zeros3 tier`)
-//    46501    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    47712    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    51142    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    53665    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    54623    Delta sync client, credentials, and parallel transfer
-//    57907    Bulk logical-chunk transport (v2)
-//    58821    Recursive directory sync
-//    59126    Remote replication (`zeros3 replicate`)
-//    60237    Peer-assisted corruption repair (`zeros3 repair`)
-//    60939    Namespace (prefix/bucket) replication
-//    62978    Copy-on-write namespace fork (`zeros3 fork`)
-//    63186    Snapshots and restore
-//    64678    Structural diff and inspect (introspection)
-//    67298    Portable snapshot bundles (`zeros3 bundle`)
-//    68549    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    69421    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//    88674    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   100083    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   106982    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   108068    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   109201    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   110377    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   111321    Verified decoded-window cache (B9)
-//   113607    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   114897    Windowed and estimated similarity deltas (extracted dcore)
-//   116978    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   125099    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   131371    CLI dispatch, HTTP server/startup, and main
+//     2962    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
+//    11449    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
+//    14679    Small-object segments (inline manifests, store level 11)
+//    16380    Unified publication units: one-barrier commit groups, journal redo (DF56)
+//    17106    Manifests (immutable, JSON)
+//    18821    Visibility journal (append-only, checksummed)
+//    21382    Store: format, namespace, and object CRUD
+//    22234    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+//    28530    Version history/restore, history pruning, ListObjectsV2
+//    29154    SigV4 authentication (header and presigned-URL)
+//    30395    Request payload checksums and S3-shaped XML error/response types
+//    31120    HTTP routing and S3 operation handlers
+//    31981    Conditional operations (PUT/GET/HEAD preconditions)
+//    33243    CopyObject
+//    33529    Multipart upload
+//    35414    Stats and reachability scanning
+//    38416    Verify
+//    38632    Store locking and safe offline GC
+//    38963    Offline compaction (`zeros3 compact`)
+//    40605    Pack reclamation and repacking (`zeros3 repack`)
+//    42693    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    43153    Online maintenance: epochs, pins, live GC and repack (B4)
+//    45931    Optimization scheduling: dirty families, bounded slices (DF27)
+//    46443    Physical tiers: status and pack movement (`zeros3 tier`)
+//    46956    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    48167    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    51597    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    54120    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    55078    Delta sync client, credentials, and parallel transfer
+//    58362    Bulk logical-chunk transport (v2)
+//    59276    Recursive directory sync
+//    59581    Remote replication (`zeros3 replicate`)
+//    60692    Peer-assisted corruption repair (`zeros3 repair`)
+//    61394    Namespace (prefix/bucket) replication
+//    63433    Copy-on-write namespace fork (`zeros3 fork`)
+//    63641    Snapshots and restore
+//    65133    Structural diff and inspect (introspection)
+//    67753    Portable snapshot bundles (`zeros3 bundle`)
+//    69004    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    69876    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//    89129    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   100538    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   107437    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   108523    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   109656    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   110832    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   111776    Verified decoded-window cache (B9)
+//   114062    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   115352    Windowed and estimated similarity deltas (extracted dcore)
+//   117433    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   125554    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   131826    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -2043,6 +2043,10 @@ type ingestOptions struct {
 	// confirmed under a maintenance pin. Both the serial and the pipelined
 	// path consult it, on the request goroutine.
 	known func(off, n int64) ([32]byte, bool)
+	// noObject: the caller needs no whole-stream SHA-256 (an UploadPart that
+	// claims none; a part's digest is not recorded), so ingest with MD5 skips
+	// it and leaves objSHA256 zero. Chunk digests are unaffected.
+	noObject bool
 }
 
 // directPack reports whether new chunks should stream straight into
@@ -2412,7 +2416,10 @@ func (s *Store) ingestStream(r io.Reader, withMD5 bool, opt ingestOptions) (inge
 		}
 	}
 	res := ingestResult{chunks: []chunkRef{}}
-	objSum := sha256.New()
+	var objSum hash.Hash
+	if !opt.noObject || !withMD5 || opt.expected != nil {
+		objSum = sha256.New()
+	}
 	var etagSum hash.Hash
 	if withMD5 {
 		etagSum = md5.New() //nolint:gosec // S3-compatible single-part ETag, not a security use of MD5.
@@ -2460,7 +2467,7 @@ func (s *Store) ingestStream(r io.Reader, withMD5 bool, opt ingestOptions) (inge
 		}
 		objWritten := false
 		if !verified {
-			if res.size == 0 {
+			if res.size == 0 && objSum != nil {
 				// The object digest has consumed exactly the first chunk, so its
 				// current state, finalised, is that chunk's SHA-256 (Sum does not
 				// change the state): one pass over these bytes, not two.
@@ -2478,14 +2485,16 @@ func (s *Store) ingestStream(r io.Reader, withMD5 bool, opt ingestOptions) (inge
 		}
 		res.chunks = append(res.chunks, chunkRef{SHA256: hex.EncodeToString(sum[:]), Length: int64(len(chunk))})
 		res.size += int64(len(chunk))
-		if !objWritten {
+		if !objWritten && objSum != nil {
 			objSum.Write(chunk)
 		}
 		if etagSum != nil {
 			etagSum.Write(chunk)
 		}
 	}
-	objSum.Sum(res.objSHA256[:0])
+	if objSum != nil {
+		objSum.Sum(res.objSHA256[:0])
+	}
 	if opt.expected != nil && (res.size != opt.expected.Size || res.objSHA256 != opt.expected.SHA) {
 		return ingestResult{}, errAuthMismatch
 	}
@@ -2577,10 +2586,11 @@ const (
 
 // ingestAblate switches individual P1A mechanisms off for benchmarking
 // (ZEROS3_INGEST_ABLATE=nopipe,syncpublish,syncwrite,fullverify, and DF20's
-// nopartreuse); production runs with none.
+// nopartreuse; DF78 noassemble (incumbent completion re-ingest) and noprefix
+// (no background part digest)); production runs with none.
 type ingestAblation struct {
 	noPipe, syncPublish, syncWrite, fullVerify, noEarlySync, noChunkPool bool
-	noPartReuse                                                          bool
+	noPartReuse, noAssemble, noPrefix                                    bool
 	pipeMinMiB, pipeSlots                                                int
 }
 
@@ -2633,6 +2643,10 @@ func init() {
 			ingestAblate.noChunkPool = true
 		case "nopartreuse":
 			ingestAblate.noPartReuse = true
+		case "noassemble":
+			ingestAblate.noAssemble = true
+		case "noprefix":
+			ingestAblate.noPrefix = true
 		default:
 			if v, ok := strings.CutPrefix(strings.TrimSpace(f), "pipemin="); ok {
 				ingestAblate.pipeMinMiB, _ = strconv.Atoi(v)
@@ -2817,7 +2831,10 @@ func (s *Store) ingestPipelined(r io.Reader, withMD5 bool, opt ingestOptions) (i
 
 func (s *Store) ingestPipelinedTo(r io.Reader, withMD5 bool, opt ingestOptions, sink chunkSink) (ingestResult, error) {
 	res := ingestResult{chunks: make([]chunkRef, 0, min(opt.size/cdcTargetChunkSize+16, 1<<14))} // the size is only a hint: it is not trusted to allocate
-	objSum := sha256.New()
+	var objSum hash.Hash
+	if !opt.noObject || !withMD5 || opt.expected != nil {
+		objSum = sha256.New()
+	}
 	var etagSum hash.Hash
 	if withMD5 {
 		etagSum = md5.New() //nolint:gosec // S3-compatible single-part ETag, not a security use of MD5.
@@ -2932,7 +2949,9 @@ func (s *Store) ingestPipelinedTo(r io.Reader, withMD5 bool, opt ingestOptions, 
 	if r := p.failed.Load(); r != nil {
 		panic(*r)
 	}
-	objSum.Sum(res.objSHA256[:0])
+	if objSum != nil {
+		objSum.Sum(res.objSHA256[:0])
+	}
 	if etagSum != nil {
 		etagSum.Sum(res.etagMD5[:0])
 	}
@@ -21463,9 +21482,14 @@ type multipartUpload struct {
 	metadata    map[string]string
 	createdAt   time.Time
 	parts       map[int]*multipartPart
+	prefix      *mpPrefix // DF78 in-memory digest of the leading parts, under Store.mu
 }
 
 type Store struct {
+	// DF78 background prefix digests (mpPrefix): started under mu while
+	// prefixClosed is false; Close sets it under mu and waits.
+	prefixWG              sync.WaitGroup
+	prefixClosed          atomic.Bool
 	chunksDir             string      // filepath.Join(root, "chunks"); "" when not set at open
 	locatorFromGeneration atomic.Bool // a destructive pass first reloads authoritative pack indexes
 	writeBinaryManifests  bool
@@ -27636,6 +27660,10 @@ func (s *Store) Close() error {
 	s.ns.abort.Store(true)
 	s.ns.wg.Wait()
 	s.mu.Lock()
+	s.prefixClosed.Store(true)
+	s.mu.Unlock()
+	s.prefixWG.Wait()
+	s.mu.Lock()
 	if g := s.ns.gen; g != nil {
 		s.ns.gen, s.ns.obj, s.ns.hist = nil, nil, nil
 		g.release() // readers still inside a view hold their own references
@@ -31293,7 +31321,7 @@ func (b bodyReader) Read(p []byte) (int, error) {
 // request's declared checksums against the digests accumulated during
 // that same pass. Verification precedes any manifest or journal write, so
 // a payload that fails it is never visible; its chunks are unreachable.
-func (srv *Server) ingestRequestBody(w http.ResponseWriter, r *http.Request, check payloadCheck, overlap bool, tap *multipartHashTap) (ingestResult, error) {
+func (srv *Server) ingestRequestBody(w http.ResponseWriter, r *http.Request, check payloadCheck, overlap, part bool, tap *multipartHashTap) (ingestResult, error) {
 	if r.ContentLength > maxStreamedBodySize {
 		return ingestResult{}, &http.MaxBytesError{Limit: maxStreamedBodySize}
 	}
@@ -31312,7 +31340,10 @@ func (srv *Server) ingestRequestBody(w http.ResponseWriter, r *http.Request, che
 	if ck != nil {
 		body = io.TeeReader(body, ck)
 	}
-	ing, err := srv.store.ingestStream(tap.wrap(body), true, ingestOptions{size: r.ContentLength, overlapFlush: overlap})
+	opt := ingestOptions{size: r.ContentLength, overlapFlush: overlap}
+	// A part's own SHA-256 is recorded nowhere: compute it only for a claim or a proof.
+	opt.noObject = part && tap == nil && check.sha256 == "" && check.algo != checksumSHA256
+	ing, err := srv.store.ingestStream(tap.wrap(body), true, opt)
 	if err != nil {
 		return ingestResult{}, err
 	}
@@ -32117,7 +32148,7 @@ func (srv *Server) handlePutObject(w http.ResponseWriter, r *http.Request, bucke
 		writeBucketOrInternalError(w, err, resource)
 		return
 	}
-	ing, err := srv.ingestRequestBody(w, r, check, true, nil)
+	ing, err := srv.ingestRequestBody(w, r, check, true, false, nil)
 	if err != nil {
 		writeRequestError(w, err, resource)
 		return
@@ -33516,13 +33547,17 @@ func (srv *Server) handleCopyObject(w http.ResponseWriter, r *http.Request, dstB
 // would silently produce different (and non-canonical) chunk boundaries
 // near every seam than chunking the true logical concatenation would, which
 // would both misrepresent what CDC v1 actually guarantees and quietly hurt
-// cross-object dedup at every part seam. So completion instead streams the
-// full logical concatenation -- part 1's bytes, then part 2's, and so on,
-// each reconstructed chunk-by-chunk from CAS -- through one fresh CDC pass
-// (multipartReader + ingestStream), exactly as if the whole object
-// had arrived as a single PutObject body, while never buffering more than
-// one chunk (at most cdcMaxChunkSize bytes) of that concatenation in memory
-// at a time.
+// cross-object dedup at every part seam. So completion produces exactly the
+// chunks one fresh CDC pass over the logical concatenation would, as if the
+// whole object had arrived as a single PutObject body (DF78,
+// assembleMultipart): part chunks between seams are adopted where the
+// canonical scanner provably cuts on them, only each seam (a part's last
+// chunk until the scanner resynchronises) is scanned, and the whole-object
+// SHA-256 runs over every byte in order, from part chunks read and verified
+// by bounded workers ahead of it -- or, for the leading parts an in-memory
+// prefix digest (mpPrefix) already hashed while the upload was open, not at
+// all. Small completions (the segment route) still stream the concatenation
+// through ingestStream (multipartReader).
 // =============================================================================
 
 // completedPart is one <Part> entry from a validated CompleteMultipartUpload
@@ -34027,6 +34062,7 @@ func (s *Store) commitPart(bucket, key, uploadID string, partNumber int, ing ing
 	if err != nil {
 		return "", err
 	}
+	s.extendPrefix(bucket, key, uploadID)
 	fireTestHook(hookAfterApplyBeforeResponse)
 	return etag, nil
 }
@@ -34044,6 +34080,11 @@ func (s *Store) commitPartRecord(bucket, key, uploadID string, part *multipartPa
 		return err
 	}
 	up.parts[part.partNumber] = part
+	if pf := up.prefix; pf != nil && part.partNumber <= len(pf.parts) {
+		// A hashed part was replaced: the chain continues from its predecessor.
+		pf.parts, pf.states = pf.parts[:part.partNumber-1], pf.states[:part.partNumber-1]
+		pf.gen++
+	}
 	return nil
 }
 
@@ -34396,6 +34437,411 @@ func (m *multipartReader) Read(p []byte) (int, error) {
 	return n, nil
 }
 
+// Seam-aware assembly (DF78). A CDC v1 cut decision at a position depends only
+// on the bytes since the chunk's start (cdcCut), so a chunker that starts fresh
+// at the same offset over the same bytes makes the same decisions. Every part
+// chunk starts where the part's own chunker was fresh, and every part chunk but
+// the part's last ended on a content-defined or maximum-length cut. Hence, while
+// the canonical scanner of the concatenation has just cut exactly at a part
+// chunk's start, it would cut exactly at that chunk's end: the chunk is adopted
+// as a canonical chunk without scanning it (its bytes were verified against its
+// digest by the read). Only from each part's last chunk (its end is the part's
+// end, not a cut) until the canonical scanner next cuts on a part chunk boundary
+// (CDC resynchronisation) are bytes scanned, digested and staged as at ingest.
+// The whole-object SHA-256 still runs over every byte in order: SHA-256 states
+// do not compose, so it is the irreducible serial chain; part chunk reads and
+// their verification are independent and run on bounded workers ahead of it.
+const (
+	assembleWorkers   = 2 // one worker: wall +15-20% at one client, CPU -7%; three: no gain
+	assembleLookahead = 8 // part chunks read ahead: at most 2 MiB of verified bytes
+)
+
+// assemblePiece is one part chunk in a read-ahead slot.
+type assemblePiece struct {
+	sum  [32]byte
+	n    int64
+	part int
+	cut  bool // the part's chunker cut at its end (not the part's last chunk)
+	lazy bool // the prefix digest covers it: read only if the scanner needs its bytes
+	data []byte
+	err  error
+	pan  any
+	done chan struct{}
+}
+
+func (s *Store) readAssemblePiece(p *assemblePiece, h *packHandles) {
+	defer func() {
+		if r := recover(); r != nil {
+			p.pan = r
+		}
+	}()
+	p.data, p.err = s.casReadH(p.sum, nil, h)
+	if p.err == nil && int64(len(p.data)) != p.n {
+		p.err = errors.New("chunk length mismatch")
+	}
+}
+
+// mpPrefix is the SHA-256 of an open upload's parts 1..len(parts), in that
+// order, hashed in the background from their verified CAS chunks as parts
+// commit (DF78). It lives in process memory only (a restart rebuilds it from
+// the next commit, a completion without it hashes every part) and records the
+// exact part records it covers: a completion uses it only when its own
+// selection starts with those same records, so a replaced, missing or
+// renumbered part cannot be taken for the hashed one. Fields are under Store.mu.
+type mpPrefix struct {
+	parts   []*multipartPart
+	states  [][]byte // states[i]: marshaled SHA-256 state after parts[:i+1] (~108 B)
+	gen     int      // bumped whenever the chain is cut back
+	running bool
+	holds   int           // completions in progress: the extension stops at its next part
+	done    chan struct{} // closed when the running extension exits
+}
+
+// prefixSlots bounds background prefix extensions process-wide.
+var prefixSlots = make(chan struct{}, max(1, runtime.GOMAXPROCS(0)/2))
+
+// extendPrefix starts the background extension of uploadID's prefix digest
+// when its next part is present and none runs. It never blocks a request:
+// without a free slot it does nothing and a later commit tries again.
+func (s *Store) extendPrefix(bucket, key, uploadID string) {
+	if s.writeMultipartAdopt || ingestAblate.noPrefix {
+		return // the research frontier chains its tap inline instead
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	up, err := s.lookupUploadLocked(bucket, key, uploadID)
+	if err != nil || s.prefixClosed.Load() {
+		return
+	}
+	pf := up.prefix
+	if pf == nil {
+		pf = &mpPrefix{}
+		up.prefix = pf
+	}
+	next := up.parts[len(pf.parts)+1]
+	if pf.running || pf.holds > 0 || next == nil {
+		return
+	}
+	select {
+	case prefixSlots <- struct{}{}:
+	default:
+		return
+	}
+	var state []byte
+	if n := len(pf.states); n > 0 {
+		state = pf.states[n-1]
+	}
+	pf.running, pf.done = true, make(chan struct{})
+	s.prefixWG.Add(1)
+	go s.runPrefix(up, pf, next, pf.gen, state)
+}
+
+func (s *Store) runPrefix(up *multipartUpload, pf *mpPrefix, next *multipartPart, gen int, state []byte) {
+	h := &packHandles{fds: &s.fds}
+	defer func() {
+		h.close()
+		s.mu.Lock()
+		pf.running = false
+		close(pf.done)
+		s.mu.Unlock()
+		<-prefixSlots
+		s.prefixWG.Done()
+	}()
+	sum := sha256.New()
+	if state != nil {
+		if sum.(encoding.BinaryUnmarshaler).UnmarshalBinary(state) != nil {
+			return
+		}
+	}
+	for {
+		for _, ref := range next.chunks {
+			digest, err := decodeHexSHA256(ref.SHA256)
+			if err != nil || s.prefixClosed.Load() {
+				return
+			}
+			end := s.beginRead()
+			data, err := s.casReadH(digest, nil, h)
+			end()
+			if err != nil || int64(len(data)) != ref.Length {
+				return // the completion reads (and reports) it
+			}
+			sum.Write(data)
+		}
+		st, err := sum.(encoding.BinaryMarshaler).MarshalBinary()
+		if err != nil {
+			return
+		}
+		s.mu.Lock()
+		cur, ok := s.uploads[up.uploadID]
+		if !ok || cur != up || pf.gen != gen || up.parts[next.partNumber] != next || len(pf.parts)+1 != next.partNumber {
+			s.mu.Unlock()
+			return
+		}
+		pf.parts, pf.states = append(pf.parts, next), append(pf.states, st)
+		next = up.parts[next.partNumber+1]
+		stop := next == nil || pf.holds > 0
+		s.mu.Unlock()
+		if stop {
+			return
+		}
+	}
+}
+
+// holdPrefix stops up's prefix extension at its next part boundary, waits for
+// it, and returns the digest state after the longest leading run of parts that
+// the prefix covers exactly (k parts; 0 and nil when none). release ends the hold.
+func (s *Store) holdPrefix(bucket, key, uploadID string, parts []*multipartPart) (k int, state []byte, release func()) {
+	s.mu.Lock()
+	up, err := s.lookupUploadLocked(bucket, key, uploadID)
+	if err != nil || up.prefix == nil {
+		s.mu.Unlock()
+		return 0, nil, func() {}
+	}
+	pf := up.prefix
+	pf.holds++
+	done := pf.done
+	running := pf.running
+	s.mu.Unlock()
+	release = func() {
+		s.mu.Lock()
+		pf.holds--
+		s.mu.Unlock()
+	}
+	if running {
+		<-done
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for k < len(parts) && k < len(pf.parts) && parts[k] == pf.parts[k] {
+		k++
+	}
+	if k == 0 {
+		return 0, nil, release
+	}
+	return k, pf.states[k-1], release
+}
+
+// assembleMultipart builds the canonical chunk list, object digest and staged
+// seam chunks of parts' concatenation, writing every byte to extra (a
+// full-object checksum) as well. Physical placement of new chunks follows
+// ingestStream's known-size policy for total. With state, the SHA-256 state
+// after parts[:pre] (an mpPrefix), those parts' chunks are not hashed again:
+// an adopted one is only confirmed present (as any deduplicated reference),
+// and only those the scanner needs are read, verified, at all.
+func (s *Store) assembleMultipart(parts []*multipartPart, total int64, extra hash.Hash, pre int, state []byte) (ingestResult, error) {
+	obj := sha256.New()
+	if state == nil || extra != nil {
+		pre = 0
+	} else if err := obj.(encoding.BinaryUnmarshaler).UnmarshalBinary(state); err != nil {
+		return ingestResult{}, err
+	}
+	opt := ingestOptions{size: total}
+	var sink chunkSink
+	if s.packFor(opt) {
+		pack := s.newPackSink(total)
+		pack.stream = total
+		sink = pack
+	} else {
+		sink = looseSink{s.newCASBatch()}
+	}
+	defer sink.Abort()
+
+	// Part chunk cursor (issue order) and read-ahead ring.
+	pi, ci := 0, 0
+	nextRef := func(p *assemblePiece) (bool, error) {
+		for pi < len(parts) && ci >= len(parts[pi].chunks) {
+			pi, ci = pi+1, 0
+		}
+		if pi >= len(parts) {
+			return false, nil
+		}
+		ref := parts[pi].chunks[ci]
+		sum, err := decodeHexSHA256(ref.SHA256)
+		if err != nil {
+			return false, err
+		}
+		p.sum, p.n, p.part = sum, ref.Length, parts[pi].partNumber
+		p.cut = ci < len(parts[pi].chunks)-1
+		p.lazy = pi < pre
+		p.data, p.err, p.pan = nil, nil, nil
+		ci++
+		return true, nil
+	}
+	var ring [assembleLookahead]assemblePiece
+	var jobs chan *assemblePiece
+	var wg sync.WaitGroup
+	inline := &packHandles{fds: &s.fds}
+	defer inline.close()
+	if total >= pipeMinBytes && runtime.GOMAXPROCS(0) > 1 && !ingestAblate.noPipe {
+		if release, ok := acquirePipeSlot(); ok {
+			defer release()
+			jobs = make(chan *assemblePiece, assembleLookahead)
+			for range assembleWorkers {
+				wg.Add(1)
+				go func() {
+					defer wg.Done()
+					h := &packHandles{fds: &s.fds}
+					defer h.close()
+					for p := range jobs {
+						s.readAssemblePiece(p, h)
+						p.done <- struct{}{}
+					}
+				}()
+			}
+			defer func() {
+				close(jobs)
+				wg.Wait()
+			}()
+		}
+	}
+	issued, consumed := 0, 0
+	more := true
+	issue := func() error {
+		for more && issued-consumed < assembleLookahead {
+			p := &ring[issued%assembleLookahead]
+			ok, err := nextRef(p)
+			if err != nil {
+				return err
+			}
+			if !ok {
+				more = false
+				return nil
+			}
+			issued++
+			if jobs != nil && !p.lazy {
+				if p.done == nil {
+					p.done = make(chan struct{}, 1)
+				}
+				jobs <- p
+			}
+		}
+		return nil
+	}
+	defer func() {
+		// Wait for reads still in flight so no worker outlives its slot's use.
+		for ; jobs != nil && consumed < issued; consumed++ {
+			if p := &ring[consumed%assembleLookahead]; !p.lazy {
+				<-p.done
+			}
+		}
+	}()
+
+	res := ingestResult{chunks: make([]chunkRef, 0, min(total/cdcTargetChunkSize+16, 1<<14))}
+	emit := func(sum [32]byte, chunk []byte, known bool) error {
+		fireTestHook(hookBeforeChunkWrite)
+		if !known {
+			sum = sha256.Sum256(chunk)
+		}
+		if !known || !s.knownPresent(sum, len(chunk)) {
+			if err := sink.Put(sum, chunk); err != nil {
+				return fmt.Errorf("cas write failed: %w", err)
+			}
+		}
+		res.chunks = append(res.chunks, chunkRef{SHA256: hex.EncodeToString(sum[:]), Length: int64(len(chunk))})
+		res.size += int64(len(chunk))
+		return nil
+	}
+
+	// The canonical scanner's unfinished chunk is buf[start:end] (shorter than
+	// cdcMaxChunkSize between pieces); whole names the part chunk it began with
+	// when that chunk started at a canonical cut.
+	bp := getClassBuf(2 * cdcMaxChunkSize)
+	defer putClassBuf(bp)
+	buf := *bp
+	start, end, scan, hash := 0, 0, 0, uint64(0)
+	var whole *[32]byte
+	var wholeSum [32]byte
+	wholeLen := 0
+	for {
+		if err := issue(); err != nil {
+			return ingestResult{}, err
+		}
+		if consumed == issued {
+			break
+		}
+		p := &ring[consumed%assembleLookahead]
+		consumed++
+		last := !more && consumed == issued
+		adopt := start == end && (p.cut || last) && !ingestAblate.noPartReuse
+		if p.lazy && adopt {
+			// Hashed into the prefix when it was read and verified; reference it.
+			fireTestHook(hookBeforeChunkWrite)
+			if !s.knownPresent(p.sum, int(p.n)) {
+				return ingestResult{}, fmt.Errorf("multipart: reading part %d chunk: %w", p.part, fs.ErrNotExist)
+			}
+			res.chunks = append(res.chunks, chunkRef{SHA256: hex.EncodeToString(p.sum[:]), Length: p.n})
+			res.size += p.n
+			continue
+		}
+		switch {
+		case jobs != nil && !p.lazy:
+			<-p.done
+		default:
+			s.readAssemblePiece(p, inline)
+		}
+		if p.pan != nil {
+			panic(p.pan)
+		}
+		if p.err != nil {
+			return ingestResult{}, fmt.Errorf("multipart: reading part %d chunk: %w", p.part, p.err)
+		}
+		fireTestHook(hookMultipartSourcePayload)
+		data := p.data
+		p.data = nil
+		if !p.lazy {
+			obj.Write(data)
+			if extra != nil {
+				extra.Write(data)
+			}
+		}
+		if adopt {
+			if err := emit(p.sum, data, true); err != nil {
+				return ingestResult{}, err
+			}
+			continue
+		}
+		if start == end {
+			start, end, whole = 0, 0, nil
+			if !ingestAblate.noPartReuse {
+				wholeSum, wholeLen, whole = p.sum, len(data), &wholeSum
+			}
+		} else if end+len(data) > len(buf) {
+			end = copy(buf, buf[start:end])
+			start = 0
+		}
+		end += copy(buf[end:], data)
+		for {
+			d := buf[start:min(end, start+cdcMaxChunkSize)]
+			n, sc, h := cdcCut(d, scan, hash)
+			if n == 0 {
+				scan, hash = sc, h
+				break
+			}
+			known := whole != nil && n == wholeLen
+			if err := emit(wholeSum, d[:n], known); err != nil {
+				return ingestResult{}, err
+			}
+			start += n
+			scan, hash, whole = 0, 0, nil
+		}
+	}
+	if start < end {
+		known := whole != nil && end-start == wholeLen
+		if err := emit(wholeSum, buf[start:end], known); err != nil {
+			return ingestResult{}, err
+		}
+	}
+	if res.size != total {
+		return ingestResult{}, errors.New("multipart: assembled size disagrees with the parts")
+	}
+	if err := sink.Flush(); err != nil {
+		return ingestResult{}, fmt.Errorf("cas write failed: %w", err)
+	}
+	fireTestHook(hookAfterChunksPublished)
+	obj.Sum(res.objSHA256[:0])
+	return res, nil
+}
+
 // buildManifestV1FromRefs assembles an immutable manifest for one object
 // version from a streamed chunk list: chunk refs, total length,
 // whole-object SHA-256, and the caller's ETag (single-PUT MD5 or
@@ -34486,17 +34932,23 @@ func (s *Store) completeMultipartUpload(bucket, key, uploadID string, requested 
 		for _, p := range parts {
 			total += p.size
 		}
-		mr := &multipartReader{s: s, h: &packHandles{fds: &s.fds}, parts: parts}
-		var src io.Reader = mr
-		if ck != nil {
-			src = io.TeeReader(src, ck)
-		}
 		opt := ingestOptions{size: total}
-		if !ingestAblate.noPartReuse {
-			opt.known = (&multipartSpans{parts: parts}).known
+		if !s.segFor(opt) && !ingestAblate.noAssemble {
+			pre, state, release := s.holdPrefix(bucket, key, uploadID, parts)
+			ing, err = s.assembleMultipart(parts, total, ck, pre, state)
+			release()
+		} else {
+			mr := &multipartReader{s: s, h: &packHandles{fds: &s.fds}, parts: parts}
+			var src io.Reader = mr
+			if ck != nil {
+				src = io.TeeReader(src, ck)
+			}
+			if !ingestAblate.noPartReuse {
+				opt.known = (&multipartSpans{parts: parts}).known
+			}
+			ing, err = s.ingestStream(src, false, opt)
+			mr.h.close()
 		}
-		ing, err = s.ingestStream(src, false, opt)
-		mr.h.close()
 		if err != nil {
 			return nil, manifestV1{}, fmt.Errorf("multipart: assembling final object failed: %w", err)
 		}
@@ -34731,7 +35183,7 @@ func (srv *Server) handleUploadPart(w http.ResponseWriter, r *http.Request, buck
 	}
 
 	tap := srv.store.startMultipartHash(bucket, key, uploadID, partNumber)
-	ing, err := srv.ingestRequestBody(w, r, check, false, tap)
+	ing, err := srv.ingestRequestBody(w, r, check, false, true, tap)
 	if err != nil {
 		writeRequestError(w, err, "/"+bucket+"/"+key)
 		return
@@ -34831,7 +35283,10 @@ func (srv *Server) handleUploadPartCopy(w http.ResponseWriter, r *http.Request, 
 		rd := srv.store.openServedReader(man, rng)
 		defer rd.close()
 		tap := srv.store.startMultipartHash(bucket, key, uploadID, partNumber)
-		ing, err = srv.store.ingestStream(tap.wrap(&copyPartReader{source: rd}), true, ingestOptions{})
+		// The range length is exact: it selects the known-size routes (pipeline,
+		// direct pack) as for an UploadPart body of that length (D60-U).
+		ing, err = srv.store.ingestStream(tap.wrap(&copyPartReader{source: rd}), true,
+			ingestOptions{size: rng.end - rng.start + 1, noObject: tap == nil})
 		if err != nil {
 			writeInternalError(w, err, resource)
 			return
@@ -105324,7 +105779,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "0f4e28d123a46f8ad4adeb03e8d0800c07ab9a5f4c7a3ea9cf9e9a502c577d9a"
+const rgProducerSource = "5046e5271e4748ba9186b3af9f5891efa0453e54a5cbbcf9b97be154bdd39ea0"
 
 // END rgProducerSource
 
