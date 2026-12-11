@@ -1,0 +1,66 @@
+=== RUN   TestMA1577ReadIndexBuilder
+    ma1577_test.go:100: MA1577 pack log=16 logical=4951786 physical=4956160 native=104
+    ma1577_test.go:137: MA1577 exact log=16 align=0 pair=0 arm=0 side=121984 calls=4048 bytes=59832008 cpu_ns=63192000 wall_ns=60103035 alloc=6163392 nalloc=5272
+    ma1577_test.go:137: MA1577 exact log=16 align=0 pair=0 arm=1 side=121984 calls=4048 bytes=59832008 cpu_ns=56001000 wall_ns=55007508 alloc=5217856 nalloc=4432
+    ma1577_test.go:137: MA1577 exact log=16 align=0 pair=0 arm=2 side=121984 calls=3216 bytes=59802056 cpu_ns=58401000 wall_ns=55620311 alloc=5180480 nalloc=3608
+    ma1577_test.go:137: MA1577 exact log=16 align=0 pair=1 arm=1 side=121984 calls=4048 bytes=59832008 cpu_ns=60986000 wall_ns=59508288 alloc=5217856 nalloc=4432
+    ma1577_test.go:137: MA1577 exact log=16 align=0 pair=1 arm=2 side=121984 calls=3216 bytes=59802056 cpu_ns=55093000 wall_ns=52385228 alloc=5180480 nalloc=3608
+    ma1577_test.go:137: MA1577 exact log=16 align=0 pair=1 arm=0 side=121984 calls=4048 bytes=59832008 cpu_ns=55114000 wall_ns=53050375 alloc=6163392 nalloc=5272
+    ma1577_test.go:137: MA1577 exact log=16 align=0 pair=2 arm=2 side=121984 calls=3216 bytes=59802056 cpu_ns=51174000 wall_ns=50004922 alloc=5180480 nalloc=3608
+    ma1577_test.go:137: MA1577 exact log=16 align=0 pair=2 arm=0 side=121984 calls=4048 bytes=59832008 cpu_ns=55814000 wall_ns=54582383 alloc=6163392 nalloc=5272
+    ma1577_test.go:137: MA1577 exact log=16 align=0 pair=2 arm=1 side=121984 calls=4048 bytes=59832008 cpu_ns=52920000 wall_ns=52963609 alloc=5217856 nalloc=4432
+    ma1577_test.go:137: MA1577 exact log=16 align=0 pair=3 arm=0 side=121984 calls=4048 bytes=59832008 cpu_ns=53245000 wall_ns=51919891 alloc=6163392 nalloc=5272
+    ma1577_test.go:137: MA1577 exact log=16 align=0 pair=3 arm=1 side=121984 calls=4048 bytes=59832008 cpu_ns=49056000 wall_ns=48896582 alloc=5217856 nalloc=4432
+    ma1577_test.go:137: MA1577 exact log=16 align=0 pair=3 arm=2 side=121984 calls=3216 bytes=59802056 cpu_ns=55396000 wall_ns=54422662 alloc=5180496 nalloc=3608
+    ma1577_test.go:137: MA1577 exact log=16 align=0 pair=4 arm=1 side=121984 calls=4048 bytes=59832008 cpu_ns=50614000 wall_ns=49686473 alloc=5217856 nalloc=4432
+    ma1577_test.go:137: MA1577 exact log=16 align=0 pair=4 arm=2 side=121984 calls=3216 bytes=59802056 cpu_ns=51813000 wall_ns=51498873 alloc=5180528 nalloc=3609
+    ma1577_test.go:137: MA1577 exact log=16 align=0 pair=4 arm=0 side=121984 calls=4048 bytes=59832008 cpu_ns=80785000 wall_ns=78797286 alloc=6163392 nalloc=5272
+    ma1577_test.go:137: MA1577 exact log=16 align=10019 pair=0 arm=0 side=121984 calls=4048 bytes=59832008 cpu_ns=55878000 wall_ns=55606781 alloc=6163392 nalloc=5272
+    ma1577_test.go:137: MA1577 exact log=16 align=10019 pair=0 arm=1 side=121984 calls=4048 bytes=59832008 cpu_ns=52785000 wall_ns=51550580 alloc=5217856 nalloc=4432
+    ma1577_test.go:137: MA1577 exact log=16 align=10019 pair=0 arm=2 side=121984 calls=3216 bytes=59802056 cpu_ns=51991000 wall_ns=51794027 alloc=5180480 nalloc=3608
+    ma1577_test.go:137: MA1577 exact log=16 align=10019 pair=1 arm=1 side=121984 calls=4048 bytes=59832008 cpu_ns=50737000 wall_ns=49922463 alloc=5217872 nalloc=4432
+    ma1577_test.go:137: MA1577 exact log=16 align=10019 pair=1 arm=2 side=121984 calls=3216 bytes=59802056 cpu_ns=50849000 wall_ns=49450336 alloc=5180480 nalloc=3608
+    ma1577_test.go:137: MA1577 exact log=16 align=10019 pair=1 arm=0 side=121984 calls=4048 bytes=59832008 cpu_ns=49746000 wall_ns=49484317 alloc=6163392 nalloc=5272
+    ma1577_test.go:137: MA1577 exact log=16 align=10019 pair=2 arm=2 side=121984 calls=3216 bytes=59802056 cpu_ns=51835000 wall_ns=50742618 alloc=5180480 nalloc=3608
+    ma1577_test.go:137: MA1577 exact log=16 align=10019 pair=2 arm=0 side=121984 calls=4048 bytes=59832008 cpu_ns=51033000 wall_ns=50830825 alloc=6163392 nalloc=5272
+    ma1577_test.go:137: MA1577 exact log=16 align=10019 pair=2 arm=1 side=121984 calls=4048 bytes=59832008 cpu_ns=52128000 wall_ns=51038900 alloc=5217856 nalloc=4432
+    ma1577_test.go:137: MA1577 exact log=16 align=10019 pair=3 arm=0 side=121984 calls=4048 bytes=59832008 cpu_ns=52577000 wall_ns=52097034 alloc=6163392 nalloc=5272
+    ma1577_test.go:137: MA1577 exact log=16 align=10019 pair=3 arm=1 side=121984 calls=4048 bytes=59832008 cpu_ns=55272000 wall_ns=54406523 alloc=5217856 nalloc=4432
+    ma1577_test.go:137: MA1577 exact log=16 align=10019 pair=3 arm=2 side=121984 calls=3216 bytes=59802056 cpu_ns=57349000 wall_ns=55319169 alloc=5180480 nalloc=3608
+    ma1577_test.go:137: MA1577 exact log=16 align=10019 pair=4 arm=1 side=121984 calls=4048 bytes=59832008 cpu_ns=55075000 wall_ns=54803310 alloc=5217856 nalloc=4432
+    ma1577_test.go:137: MA1577 exact log=16 align=10019 pair=4 arm=2 side=121984 calls=3216 bytes=59802056 cpu_ns=60905000 wall_ns=59084864 alloc=5180480 nalloc=3608
+    ma1577_test.go:137: MA1577 exact log=16 align=10019 pair=4 arm=0 side=121984 calls=4048 bytes=59832008 cpu_ns=57596000 wall_ns=57219655 alloc=6163392 nalloc=5272
+    ma1577_test.go:100: MA1577 pack log=14 logical=5089447 physical=5095424 native=103
+    ma1577_test.go:137: MA1577 exact log=14 align=0 pair=0 arm=0 side=138060 calls=4064 bytes=61061456 cpu_ns=62580000 wall_ns=61587902 alloc=6586176 nalloc=5224
+    ma1577_test.go:137: MA1577 exact log=14 align=0 pair=0 arm=1 side=138060 calls=4064 bytes=61061456 cpu_ns=65615000 wall_ns=64341834 alloc=5509072 nalloc=4392
+    ma1577_test.go:137: MA1577 exact log=14 align=0 pair=0 arm=2 side=138060 calls=3240 bytes=61031792 cpu_ns=66532000 wall_ns=62426630 alloc=5472064 nalloc=3576
+    ma1577_test.go:137: MA1577 exact log=14 align=0 pair=1 arm=1 side=138060 calls=4064 bytes=61061456 cpu_ns=65970000 wall_ns=61906115 alloc=5509072 nalloc=4392
+    ma1577_test.go:137: MA1577 exact log=14 align=0 pair=1 arm=2 side=138060 calls=3240 bytes=61031792 cpu_ns=75002000 wall_ns=68870938 alloc=5472064 nalloc=3576
+    ma1577_test.go:137: MA1577 exact log=14 align=0 pair=1 arm=0 side=138060 calls=4064 bytes=61061456 cpu_ns=58696000 wall_ns=57877290 alloc=6586192 nalloc=5224
+    ma1577_test.go:137: MA1577 exact log=14 align=0 pair=2 arm=2 side=138060 calls=3240 bytes=61031792 cpu_ns=53541000 wall_ns=52739000 alloc=5472064 nalloc=3576
+    ma1577_test.go:137: MA1577 exact log=14 align=0 pair=2 arm=0 side=138060 calls=4064 bytes=61061456 cpu_ns=59712000 wall_ns=58956098 alloc=6586176 nalloc=5224
+    ma1577_test.go:137: MA1577 exact log=14 align=0 pair=2 arm=1 side=138060 calls=4064 bytes=61061456 cpu_ns=59703000 wall_ns=58653330 alloc=5509088 nalloc=4392
+    ma1577_test.go:137: MA1577 exact log=14 align=0 pair=3 arm=0 side=138060 calls=4064 bytes=61061456 cpu_ns=59812000 wall_ns=59532395 alloc=6586176 nalloc=5224
+    ma1577_test.go:137: MA1577 exact log=14 align=0 pair=3 arm=1 side=138060 calls=4064 bytes=61061456 cpu_ns=54190000 wall_ns=53077690 alloc=5509072 nalloc=4392
+    ma1577_test.go:137: MA1577 exact log=14 align=0 pair=3 arm=2 side=138060 calls=3240 bytes=61031792 cpu_ns=52084000 wall_ns=51727377 alloc=5472064 nalloc=3576
+    ma1577_test.go:137: MA1577 exact log=14 align=0 pair=4 arm=1 side=138060 calls=4064 bytes=61061456 cpu_ns=53065000 wall_ns=51652224 alloc=5509056 nalloc=4392
+    ma1577_test.go:137: MA1577 exact log=14 align=0 pair=4 arm=2 side=138060 calls=3240 bytes=61031792 cpu_ns=62688000 wall_ns=61955365 alloc=5472064 nalloc=3576
+    ma1577_test.go:137: MA1577 exact log=14 align=0 pair=4 arm=0 side=138060 calls=4064 bytes=61061456 cpu_ns=53225000 wall_ns=53012843 alloc=6586176 nalloc=5224
+    ma1577_test.go:137: MA1577 exact log=14 align=10019 pair=0 arm=0 side=138060 calls=4064 bytes=61061456 cpu_ns=53473000 wall_ns=51850272 alloc=6586192 nalloc=5224
+    ma1577_test.go:137: MA1577 exact log=14 align=10019 pair=0 arm=1 side=138060 calls=4064 bytes=61061456 cpu_ns=53197000 wall_ns=52087049 alloc=5509056 nalloc=4392
+    ma1577_test.go:137: MA1577 exact log=14 align=10019 pair=0 arm=2 side=138060 calls=3240 bytes=61031792 cpu_ns=53213000 wall_ns=52981917 alloc=5472064 nalloc=3576
+    ma1577_test.go:137: MA1577 exact log=14 align=10019 pair=1 arm=1 side=138060 calls=4064 bytes=61061456 cpu_ns=53768000 wall_ns=52674343 alloc=5509072 nalloc=4392
+    ma1577_test.go:137: MA1577 exact log=14 align=10019 pair=1 arm=2 side=138060 calls=3240 bytes=61031792 cpu_ns=53604000 wall_ns=53290522 alloc=5472064 nalloc=3576
+    ma1577_test.go:137: MA1577 exact log=14 align=10019 pair=1 arm=0 side=138060 calls=4064 bytes=61061456 cpu_ns=67358000 wall_ns=70277342 alloc=6586176 nalloc=5224
+    ma1577_test.go:137: MA1577 exact log=14 align=10019 pair=2 arm=2 side=138060 calls=3240 bytes=61031792 cpu_ns=360099000 wall_ns=339724495 alloc=5472128 nalloc=3577
+    ma1577_test.go:137: MA1577 exact log=14 align=10019 pair=2 arm=0 side=138060 calls=4064 bytes=61061456 cpu_ns=87736000 wall_ns=84214082 alloc=6586176 nalloc=5224
+    ma1577_test.go:137: MA1577 exact log=14 align=10019 pair=2 arm=1 side=138060 calls=4064 bytes=61061456 cpu_ns=62640000 wall_ns=59538825 alloc=5509072 nalloc=4392
+    ma1577_test.go:137: MA1577 exact log=14 align=10019 pair=3 arm=0 side=138060 calls=4064 bytes=61061456 cpu_ns=60680000 wall_ns=58836027 alloc=6586192 nalloc=5224
+    ma1577_test.go:137: MA1577 exact log=14 align=10019 pair=3 arm=1 side=138060 calls=4064 bytes=61061456 cpu_ns=54032000 wall_ns=53867186 alloc=5509056 nalloc=4392
+    ma1577_test.go:137: MA1577 exact log=14 align=10019 pair=3 arm=2 side=138060 calls=3240 bytes=61031792 cpu_ns=63250000 wall_ns=61706441 alloc=5472080 nalloc=3576
+    ma1577_test.go:137: MA1577 exact log=14 align=10019 pair=4 arm=1 side=138060 calls=4064 bytes=61061456 cpu_ns=54047000 wall_ns=53868918 alloc=5509056 nalloc=4392
+    ma1577_test.go:137: MA1577 exact log=14 align=10019 pair=4 arm=2 side=138060 calls=3240 bytes=61031792 cpu_ns=55742000 wall_ns=55011661 alloc=5472080 nalloc=3576
+    ma1577_test.go:137: MA1577 exact log=14 align=10019 pair=4 arm=0 side=138060 calls=4064 bytes=61061456 cpu_ns=58464000 wall_ns=58242728 alloc=6586176 nalloc=5224
+--- PASS: TestMA1577ReadIndexBuilder (10.45s)
+PASS
+ok  	zeros3	10.467s
