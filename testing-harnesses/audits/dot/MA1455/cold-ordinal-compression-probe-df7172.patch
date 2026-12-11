@@ -1,0 +1,132 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -13966,13 +13966,49 @@
+ 	nativeDictProbeMax   = 2 << 20
+ )
+ 
++// nativeDictProbeMemo shares the results of local DEFLATE probes between
++// the two monotonically ordered training samples. It stores no data bytes.
++// Each sampler still reads its own records and observes its own read errors.
++type nativeDictProbeMemo struct {
++	comp *packCompressor
++	n, k int // batch size and legacy sample count
++	cursor int
++	code [2 * packDictRecords]uint8 // unknown, raw, or DEFLATE
++}
++
++func (m *nativeDictProbeMemo) at(pos int) uint8 {
++	for m.cursor < m.k && m.cursor*m.n/m.k < pos {
++		m.cursor++
++	}
++	if m.cursor < m.k && m.cursor*m.n/m.k == pos {
++		return m.code[m.cursor]
++	}
++	return 0
++}
++
++func nativeDictProbeCode(comp *packCompressor, plain []byte) uint8 {
++	if _, codec := comp.encodeIndependent(plain[:min(len(plain), 8<<10)]); codec == packCodecDeflate {
++		return 2
++	}
++	return 1
++}
++
+ // nativeDictSample is the training sample of a cold pack's dictionary: records
+ // spread over the batch, of any size (every cold block is primed with the
+ // dictionary), kept when DEFLATE compresses their first 8 KiB, each
+ // contributing at most its middle 64 KiB and total bytes in all.
+ func nativeDictSample(batch []compactCandidate, read func([32]byte) ([]byte, error), total int) [][]byte {
++	return nativeDictSampleProbed(batch, read, total, nil)
++}
++
++func nativeDictSampleProbed(batch []compactCandidate, read func([32]byte) ([]byte, error), total int, memo *nativeDictProbeMemo) [][]byte {
+ 	k := min(nativeDictSampleRecords, len(batch))
+-	probe := newPackCompressor()
++	var probe *packCompressor
++	if memo != nil {
++		probe = memo.comp
++	} else {
++		probe = newPackCompressor()
++	}
+ 	var recs [][]byte
+ 	tot := 0
+ 	for i := range k {
+@@ -13980,7 +14016,14 @@
+ 		if err != nil || len(data) == 0 {
+ 			continue
+ 		}
+-		if _, codec := probe.encodeIndependent(data[:min(len(data), 8<<10)]); codec != packCodecDeflate {
++		var code uint8
++		if memo != nil {
++			code = memo.at(i * len(batch) / k)
++		}
++		if code == 0 {
++			code = nativeDictProbeCode(probe, data)
++		}
++		if code != 2 {
+ 			continue
+ 		}
+ 		if len(data) > nativeDictSamplePer {
+@@ -14091,7 +14134,12 @@
+ 	}
+ 	// Candidates are built while the baseline and DF23's candidate are trial
+ 	// coded. Each worker owns one element of costs, allocated before any starts.
+-	cands := []*packDict{nil, newNativeDict(legacyNativeDict(batch, read), batch)}
++	memo := &nativeDictProbeMemo{
++		comp: newPackCompressor(),
++		n: len(batch),
++		k: min(2*packDictRecords, len(batch)),
++	}
++	cands := []*packDict{nil, newNativeDict(legacyNativeDictProbed(batch, read, memo), batch)}
+ 	if keep != nil {
+ 		cands = []*packDict{nil, keep, cands[1]}
+ 	}
+@@ -14111,7 +14159,7 @@
+ 	if top > packDictMaxBytes {
+ 		sample = min(32<<20, max(4<<20, 64*top))
+ 	}
+-	full := coverPackDict(nativeDictSample(batch, read, sample), top)
++	full := coverPackDict(nativeDictSampleProbed(batch, read, sample, memo), top)
+ 	var more []*packDict
+ 	last := 0
+ 	for _, size := range []int{packDictMaxBytes, 64 << 10, 128 << 10, nativeDictMaxBytes} {
+@@ -38601,15 +38649,28 @@
+ // legacyNativeDict is the DF23 dictionary: four 128-byte samples from each of up
+ // to 64 compressible records over 4 KiB, spread over the batch.
+ func legacyNativeDict(batch []compactCandidate, read func([32]byte) ([]byte, error)) []byte {
++	return legacyNativeDictProbed(batch, read, nil)
++}
++
++func legacyNativeDictProbed(batch []compactCandidate, read func([32]byte) ([]byte, error), memo *nativeDictProbeMemo) []byte {
+ 	k := min(2*packDictRecords, len(batch))
+ 	recs := make([][]byte, 0, k)
+-	probe := newPackCompressor()
++	var probe *packCompressor
++	if memo != nil {
++		probe = memo.comp
++	} else {
++		probe = newPackCompressor()
++	}
+ 	for i := range k {
+ 		data, err := read(batch[i*len(batch)/k].sum)
+ 		if err != nil || len(data) <= 1<<packBlockMinLog {
+ 			continue
+ 		}
+-		if _, codec := probe.encodeIndependent(data[:min(len(data), 8<<10)]); codec == packCodecDeflate {
++		code := nativeDictProbeCode(probe, data)
++		if memo != nil {
++			memo.code[i] = code
++		}
++		if code == 2 {
+ 			recs = append(recs, data)
+ 		}
+ 	}
+@@ -104075,7 +104136,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "8337c7e0fc87a1c0851bb2c3e7229a41499fa50329569539ca7302ea603f01b2"
++const rgProducerSource = "b3fc633c1792fae323ff35faaedb786aae7de11a47c3ad34ab41100353b68d5f"
+ 
+ // END rgProducerSource
+ 

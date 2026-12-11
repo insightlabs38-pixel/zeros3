@@ -9,3 +9,6 @@ Base: engine blob `6eacd949501922ae8a80a1a84cfdabaf6434440a`. Each patch is stan
 - [MA1448 narrow hot COVER trainer](../MA1448/RESULT.md): qualified; smaller scratch, same physical pack blocks on four release panels. [LR498](../LR498/RESULT.md) and [MA1447](../MA1447/RESULT.md) cover release transfer and complete packs.
 - [MA1444 dense table](../MA1444/RESULT.md), [MA1445 sparse table](../MA1445/RESULT.md), [MA1446 cold-stage proof](../MA1446/RESULT.md): exact experimental cold scratch replacements. Dense end-to-end speedup not established; sparse advantage has restricted input coverage.
 - [LR499 suffixes](../LR499/RESULT.md): curl wins and a mixed-release loss; do not relax default admission.
+
+- [MA1455 cold probe memo](../MA1455/RESULT.md): qualified exact reuse and allocation reduction, without rereading less or changing decisions.
+- [MA1456 exact preset rescue](../MA1456/RESULT.md): reproducible bounded offline tradeoff, not a default or a staging change.
