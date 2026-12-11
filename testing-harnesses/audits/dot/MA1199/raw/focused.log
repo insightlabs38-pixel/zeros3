@@ -1,0 +1,24 @@
+=== RUN   TestMA1199RemotePlanGeometry
+=== RUN   TestMA1199RemotePlanGeometry/curl/false
+    ma1199_test.go:173: corpus=curl bundled=false view=whole packs=10 remote_objects=10 plan_calls=2 multi_pack_keys=0 projected_split_wire=3836753 projected_join_wire=3836753 projected_split_gets=11 projected_join_gets=11 native_wire=3820369 native_gets=11
+    ma1199_test.go:173: corpus=curl bundled=false view=middle packs=10 remote_objects=10 plan_calls=1 multi_pack_keys=0 projected_split_wire=791433 projected_join_wire=791433 projected_split_gets=3 projected_join_gets=3 native_wire=791433 native_gets=3
+    ma1199_test.go:173: corpus=curl bundled=false view=prefix packs=10 remote_objects=10 plan_calls=0 multi_pack_keys=0 projected_split_wire=0 projected_join_wire=0 projected_split_gets=0 projected_join_gets=0 native_wire=0 native_gets=0
+=== RUN   TestMA1199RemotePlanGeometry/curl/true
+    ma1199_test.go:173: corpus=curl bundled=true view=whole packs=10 remote_objects=2 plan_calls=2 multi_pack_keys=2 projected_split_wire=3968917 projected_join_wire=3870613 projected_split_gets=11 projected_join_gets=3 native_wire=3821461 native_gets=11
+    ma1199_test.go:173: corpus=curl bundled=true view=middle packs=10 remote_objects=2 plan_calls=1 multi_pack_keys=1 projected_split_wire=835584 projected_join_wire=819200 projected_split_gets=3 projected_join_gets=2 native_wire=819200 native_gets=3
+    ma1199_test.go:173: corpus=curl bundled=true view=prefix packs=10 remote_objects=2 plan_calls=0 multi_pack_keys=0 projected_split_wire=0 projected_join_wire=0 projected_split_gets=0 projected_join_gets=0 native_wire=0 native_gets=0
+=== RUN   TestMA1199RemotePlanGeometry/pingora/false
+    ma1199_test.go:173: corpus=pingora bundled=false view=whole packs=7 remote_objects=7 plan_calls=1 multi_pack_keys=0 projected_split_wire=2842560 projected_join_wire=2842560 projected_split_gets=7 projected_join_gets=7 native_wire=2842560 native_gets=7
+    ma1199_test.go:173: corpus=pingora bundled=false view=middle packs=7 remote_objects=7 plan_calls=1 multi_pack_keys=0 projected_split_wire=801464 projected_join_wire=801464 projected_split_gets=3 projected_join_gets=3 native_wire=867000 native_gets=4
+    ma1199_test.go:173: corpus=pingora bundled=false view=prefix packs=7 remote_objects=7 plan_calls=0 multi_pack_keys=0 projected_split_wire=0 projected_join_wire=0 projected_split_gets=0 projected_join_gets=0 native_wire=0 native_gets=0
+=== RUN   TestMA1199RemotePlanGeometry/pingora/true
+    ma1199_test.go:173: corpus=pingora bundled=true view=whole packs=7 remote_objects=1 plan_calls=1 multi_pack_keys=1 projected_split_wire=2941620 projected_join_wire=2843316 projected_split_gets=7 projected_join_gets=1 native_wire=2843316 native_gets=9
+    ma1199_test.go:173: corpus=pingora bundled=true view=middle packs=7 remote_objects=1 plan_calls=1 multi_pack_keys=1 projected_split_wire=835584 projected_join_wire=1064960 projected_split_gets=3 projected_join_gets=2 native_wire=901120 native_gets=4
+    ma1199_test.go:173: corpus=pingora bundled=true view=prefix packs=7 remote_objects=1 plan_calls=0 multi_pack_keys=0 projected_split_wire=0 projected_join_wire=0 projected_split_gets=0 projected_join_gets=0 native_wire=0 native_gets=0
+--- PASS: TestMA1199RemotePlanGeometry (0.82s)
+    --- PASS: TestMA1199RemotePlanGeometry/curl/false (0.24s)
+    --- PASS: TestMA1199RemotePlanGeometry/curl/true (0.23s)
+    --- PASS: TestMA1199RemotePlanGeometry/pingora/false (0.17s)
+    --- PASS: TestMA1199RemotePlanGeometry/pingora/true (0.17s)
+PASS
+ok  	zeros3	0.825s
