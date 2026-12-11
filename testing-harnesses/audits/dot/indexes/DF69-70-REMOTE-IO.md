@@ -8,7 +8,7 @@ bucket actions or default policy changes.
   qualified [MA1184](../MA1184/RESULT.md) remove legacy binary/hex/binary
   round-trip. [MA1185](../MA1185/RESULT.md) separately removes the same
   conversion inside an observer, with ordered exact root-scope checks.
-  [MA1191](../MA1191/PLAN.md) standalone and incremental artifacts qualifying.
+  [MA1191](../MA1191/RESULT.md) passed native signed/read/reopen and race checks, standalone and incremental.
 - **Sparse cache versus recall:** [LR444](../LR444/RESULT.md) prices
   verified placement traffic under changing hot objects. [LR446](../LR446/RESULT.md)
   finds essentially equal full-stream bytes when both stable bodies fit;
@@ -16,5 +16,8 @@ bucket actions or default policy changes.
 - **Admission:** [LR447](../LR447/RESULT.md) reproduces persisted peer
   loss after oversize scans. [MA1189](../MA1189/RESULT.md) attributes it to
   speculative inserts and preserves those peers under a test threshold.
-  [MA1192](../MA1192/PLAN.md) holds out another corpus and same-object
-  revisit before any policy decision. No general tail/throughput claim.
+  [MA1192](../MA1192/RESULT.md) shows that rejecting all oversized prefetch trades a protected peer for 442,368 extra prefix bytes.
+  [MA1194](../MA1194/RESULT.md) keeps split head/tail revisits warm but can still evict the peer.
+  [MA1196](../MA1196/RESULT.md) isolates the next-slot eviction trigger and passes the serial headroom trial.
+  [MA1198](../MA1198/RESULT.md) establishes that headroom alone fails with concurrent scans; the locked experimental guard avoids active-scan evictions but has nondeterministic reuse allocation. No default change.
+- **Literature transfer:** [LR448](../LR448/RESULT.md) measures GETs, wire bytes and persistent slot writes separately and distinguishes admission from prediction.
