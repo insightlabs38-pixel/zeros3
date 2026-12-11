@@ -1,0 +1,104 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -9904,6 +9904,10 @@
+ }
+ 
+ func (st *packState) readPackedRecord(sum [32]byte, loc packLoc, h *packHandles, tr *packTrace, deferRawHash bool) ([]byte, error) {
++	return st.readPackedRecordScratch(sum, loc, h, tr, deferRawHash, nil)
++}
++
++func (st *packState) readPackedRecordScratch(sum [32]byte, loc packLoc, h *packHandles, tr *packTrace, deferRawHash bool, scratch []byte) ([]byte, error) {
+ 	if int(loc.pack) >= len(st.packs) {
+ 		return nil, fmt.Errorf("pack: locator for chunk %x is from a replaced pack set", sum)
+ 	}
+@@ -9923,7 +9927,13 @@
+ 	}
+ 	e := st.locEntry(sum, loc)
+ 	rh := e.recHdr()
+-	buf := make([]byte, rh+int64(loc.stored))
++	size := rh + int64(loc.stored)
++	var buf []byte
++	if scratch != nil && int64(cap(scratch)) >= size {
++		buf = scratch[:size]
++	} else {
++		buf = make([]byte, size)
++	}
+ 	if _, err := f.ReadAt(buf, int64(loc.off)-rh); err != nil {
+ 		h.close()
+ 		return nil, fmt.Errorf("pack: reading chunk %x: %w", sum, err)
+@@ -32072,8 +32082,18 @@
+ 		b = xmlAppendElem(b, "NextContinuationToken", encodeContinuationToken(page.lastConsumedKey))
+ 	}
+ 	h := &packHandles{fds: &srv.store.fds}
++	var scratch []byte
++	if srv.store.listManifestScratchUseful(page) {
++		scratch = make([]byte, 4096)
++	}
+ 	for _, obj := range page.contents {
+-		createdAt, merr := srv.store.manifestCreatedAt(obj.entry, h)
++		var createdAt time.Time
++		var merr error
++		if scratch == nil {
++			createdAt, merr = srv.store.manifestCreatedAt(obj.entry, h)
++		} else {
++			createdAt, merr = srv.store.manifestCreatedAtScratch(obj.entry, h, scratch)
++		}
+ 		if merr != nil {
+ 			writeS3Error(w, "InternalError", merr.Error(), "/"+bucket)
+ 			return
+@@ -32090,6 +32110,46 @@
+ 	writeXMLBody(w, http.StatusOK, append(b, "</ListBucketResult>"...))
+ }
+ 
++// Probe page geometry only; individual records are still verified.
++func (s *Store) listManifestScratchUseful(page listObjectsV2Page) bool {
++	if len(page.contents) < 256 {
++		return false
++	}
++	st := s.packSnap()
++	if len(st.packs) == 0 {
++		return false
++	}
++	hits := 0
++	const sample = 8
++	for i := range sample {
++		obj := page.contents[i*len(page.contents)/sample].entry
++		loc, ok := st.lookup(obj.manifestSHA256)
++		if ok && loc.tier == tierHot && loc.codec == packCodecRaw && int64(loc.stored)+packRecHdr(st.packs[loc.pack].v2) <= 4096 {
++			hits++
++		}
++	}
++	return hits >= 6
++}
++func (s *Store) manifestCreatedAtScratch(obj *objectEntry, h *packHandles, scratch []byte) (time.Time, error) {
++	if sm := s.mcache.peek(obj.manifestSHA256, obj.manifestUUID); sm != nil {
++		return sm.man.CreatedAt, nil
++	}
++	st := s.packSnap()
++	loc, ok := st.lookup(obj.manifestSHA256)
++	if ok && loc.tier == tierHot && loc.codec == packCodecRaw && int64(loc.stored)+packRecHdr(st.packs[loc.pack].v2) <= int64(len(scratch)) && !s.chunkRetired(obj.manifestSHA256) {
++		data, e := st.readPackedRecordScratch(obj.manifestSHA256, loc, h, s.packTrace, false, scratch)
++		if e == nil && isBinaryManifest(data) {
++			man, _, e := decodeBinaryManifestCore(data, false, false)
++			if e == nil {
++				h.close()
++				return man.CreatedAt, nil
++			}
++		}
++		h.close()
++	}
++	return s.manifestCreatedAt(obj, h)
++}
++
+ // xmlAppendListKey appends a key-valued ListObjectsV2 element. Filtering and
+ // pagination ran on the logical key; encoding-type=url changes only its XML
+ // representation, to the SigV4 percent-encoding, which needs no XML escape.
+@@ -104075,7 +104135,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "8337c7e0fc87a1c0851bb2c3e7229a41499fa50329569539ca7302ea603f01b2"
++const rgProducerSource = "6a99318584e72a01cf3a0fecb195777b0c79e377e2eee653aab234cc7b70b457"
+ 
+ // END rgProducerSource
+ 
