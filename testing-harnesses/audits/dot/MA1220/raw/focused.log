@@ -1,0 +1,280 @@
+=== RUN   TestMA1220ReadIndexLRUKernel
+=== RUN   TestMA1220ReadIndexLRUKernel/1/same
+    ma1220_test.go:81: rows=1 lane=same pair=0 mode=0 cpu=176000 wall=141092 alloc=0
+    ma1220_test.go:81: rows=1 lane=same pair=0 mode=1 cpu=358000 wall=175104 alloc=16
+    ma1220_test.go:81: rows=1 lane=same pair=0 mode=2 cpu=126000 wall=105389 alloc=0
+    ma1220_test.go:81: rows=1 lane=same pair=1 mode=1 cpu=124000 wall=105238 alloc=0
+    ma1220_test.go:81: rows=1 lane=same pair=1 mode=2 cpu=145000 wall=111879 alloc=0
+    ma1220_test.go:81: rows=1 lane=same pair=1 mode=0 cpu=160000 wall=132680 alloc=0
+    ma1220_test.go:81: rows=1 lane=same pair=2 mode=2 cpu=289000 wall=226951 alloc=0
+    ma1220_test.go:81: rows=1 lane=same pair=2 mode=0 cpu=166000 wall=136195 alloc=0
+    ma1220_test.go:81: rows=1 lane=same pair=2 mode=1 cpu=294000 wall=233362 alloc=0
+    ma1220_test.go:81: rows=1 lane=same pair=3 mode=0 cpu=297000 wall=253061 alloc=0
+    ma1220_test.go:81: rows=1 lane=same pair=3 mode=1 cpu=242000 wall=206921 alloc=0
+    ma1220_test.go:81: rows=1 lane=same pair=3 mode=2 cpu=132000 wall=107482 alloc=0
+    ma1220_test.go:81: rows=1 lane=same pair=4 mode=1 cpu=131000 wall=107282 alloc=0
+    ma1220_test.go:81: rows=1 lane=same pair=4 mode=2 cpu=224000 wall=192390 alloc=0
+    ma1220_test.go:81: rows=1 lane=same pair=4 mode=0 cpu=307000 wall=263457 alloc=0
+    ma1220_test.go:81: rows=1 lane=same pair=5 mode=2 cpu=230000 wall=192210 alloc=0
+    ma1220_test.go:81: rows=1 lane=same pair=5 mode=0 cpu=305000 wall=261244 alloc=0
+    ma1220_test.go:81: rows=1 lane=same pair=5 mode=1 cpu=238000 wall=205620 alloc=0
+    ma1220_test.go:81: rows=1 lane=same pair=6 mode=0 cpu=173000 wall=133931 alloc=0
+    ma1220_test.go:81: rows=1 lane=same pair=6 mode=1 cpu=130000 wall=105970 alloc=0
+    ma1220_test.go:81: rows=1 lane=same pair=6 mode=2 cpu=130000 wall=107051 alloc=0
+=== RUN   TestMA1220ReadIndexLRUKernel/1/pair
+    ma1220_test.go:81: rows=1 lane=pair pair=0 mode=0 cpu=292000 wall=249405 alloc=0
+    ma1220_test.go:81: rows=1 lane=pair pair=0 mode=1 cpu=182000 wall=107783 alloc=5576
+    ma1220_test.go:81: rows=1 lane=pair pair=0 mode=2 cpu=143000 wall=115494 alloc=0
+    ma1220_test.go:81: rows=1 lane=pair pair=1 mode=1 cpu=167000 wall=141483 alloc=0
+    ma1220_test.go:81: rows=1 lane=pair pair=1 mode=2 cpu=126000 wall=107372 alloc=0
+    ma1220_test.go:81: rows=1 lane=pair pair=1 mode=0 cpu=173000 wall=147482 alloc=0
+    ma1220_test.go:81: rows=1 lane=pair pair=2 mode=2 cpu=133000 wall=106030 alloc=0
+    ma1220_test.go:81: rows=1 lane=pair pair=2 mode=0 cpu=159000 wall=132961 alloc=0
+    ma1220_test.go:81: rows=1 lane=pair pair=2 mode=1 cpu=124000 wall=106110 alloc=0
+    ma1220_test.go:81: rows=1 lane=pair pair=3 mode=0 cpu=160000 wall=137387 alloc=0
+    ma1220_test.go:81: rows=1 lane=pair pair=3 mode=1 cpu=249000 wall=212189 alloc=0
+    ma1220_test.go:81: rows=1 lane=pair pair=3 mode=2 cpu=184000 wall=158248 alloc=0
+    ma1220_test.go:81: rows=1 lane=pair pair=4 mode=1 cpu=126000 wall=107983 alloc=0
+    ma1220_test.go:81: rows=1 lane=pair pair=4 mode=2 cpu=141000 wall=107572 alloc=0
+    ma1220_test.go:81: rows=1 lane=pair pair=4 mode=0 cpu=151000 wall=133761 alloc=0
+    ma1220_test.go:81: rows=1 lane=pair pair=5 mode=2 cpu=143000 wall=126060 alloc=0
+    ma1220_test.go:81: rows=1 lane=pair pair=5 mode=0 cpu=168000 wall=148163 alloc=0
+    ma1220_test.go:81: rows=1 lane=pair pair=5 mode=1 cpu=122000 wall=105970 alloc=0
+    ma1220_test.go:81: rows=1 lane=pair pair=6 mode=0 cpu=152000 wall=135163 alloc=0
+    ma1220_test.go:81: rows=1 lane=pair pair=6 mode=1 cpu=203000 wall=167372 alloc=0
+    ma1220_test.go:81: rows=1 lane=pair pair=6 mode=2 cpu=129000 wall=106070 alloc=0
+=== RUN   TestMA1220ReadIndexLRUKernel/1/rotate
+    ma1220_test.go:81: rows=1 lane=rotate pair=0 mode=0 cpu=170000 wall=137557 alloc=0
+    ma1220_test.go:81: rows=1 lane=rotate pair=0 mode=1 cpu=229000 wall=204108 alloc=0
+    ma1220_test.go:81: rows=1 lane=rotate pair=0 mode=2 cpu=244000 wall=198419 alloc=0
+    ma1220_test.go:81: rows=1 lane=rotate pair=1 mode=1 cpu=125000 wall=109024 alloc=0
+    ma1220_test.go:81: rows=1 lane=rotate pair=1 mode=2 cpu=133000 wall=108543 alloc=0
+    ma1220_test.go:81: rows=1 lane=rotate pair=1 mode=0 cpu=315000 wall=271369 alloc=0
+    ma1220_test.go:81: rows=1 lane=rotate pair=2 mode=2 cpu=133000 wall=109826 alloc=0
+    ma1220_test.go:81: rows=1 lane=rotate pair=2 mode=0 cpu=300000 wall=253271 alloc=0
+    ma1220_test.go:81: rows=1 lane=rotate pair=2 mode=1 cpu=141000 wall=115735 alloc=0
+    ma1220_test.go:81: rows=1 lane=rotate pair=3 mode=0 cpu=174000 wall=137898 alloc=0
+    ma1220_test.go:81: rows=1 lane=rotate pair=3 mode=1 cpu=228000 wall=195464 alloc=0
+    ma1220_test.go:81: rows=1 lane=rotate pair=3 mode=2 cpu=133000 wall=108323 alloc=0
+    ma1220_test.go:81: rows=1 lane=rotate pair=4 mode=1 cpu=145000 wall=108994 alloc=0
+    ma1220_test.go:81: rows=1 lane=rotate pair=4 mode=2 cpu=251000 wall=213993 alloc=0
+    ma1220_test.go:81: rows=1 lane=rotate pair=4 mode=0 cpu=163000 wall=139020 alloc=0
+    ma1220_test.go:81: rows=1 lane=rotate pair=5 mode=2 cpu=167000 wall=143967 alloc=0
+    ma1220_test.go:81: rows=1 lane=rotate pair=5 mode=0 cpu=172000 wall=137437 alloc=0
+    ma1220_test.go:81: rows=1 lane=rotate pair=5 mode=1 cpu=162000 wall=137497 alloc=0
+    ma1220_test.go:81: rows=1 lane=rotate pair=6 mode=0 cpu=168000 wall=138639 alloc=0
+    ma1220_test.go:81: rows=1 lane=rotate pair=6 mode=1 cpu=131000 wall=109104 alloc=0
+    ma1220_test.go:81: rows=1 lane=rotate pair=6 mode=2 cpu=143000 wall=123906 alloc=0
+=== RUN   TestMA1220ReadIndexLRUKernel/32/same
+    ma1220_test.go:81: rows=32 lane=same pair=0 mode=0 cpu=565000 wall=502647 alloc=0
+    ma1220_test.go:81: rows=32 lane=same pair=0 mode=1 cpu=123000 wall=105368 alloc=0
+    ma1220_test.go:81: rows=32 lane=same pair=0 mode=2 cpu=364000 wall=320663 alloc=0
+    ma1220_test.go:81: rows=32 lane=same pair=1 mode=1 cpu=175000 wall=119330 alloc=32
+    ma1220_test.go:81: rows=32 lane=same pair=1 mode=2 cpu=121000 wall=105018 alloc=0
+    ma1220_test.go:81: rows=32 lane=same pair=1 mode=0 cpu=567000 wall=503518 alloc=0
+    ma1220_test.go:81: rows=32 lane=same pair=2 mode=2 cpu=246000 wall=210006 alloc=0
+    ma1220_test.go:81: rows=32 lane=same pair=2 mode=0 cpu=564000 wall=500223 alloc=0
+    ma1220_test.go:81: rows=32 lane=same pair=2 mode=1 cpu=122000 wall=104707 alloc=0
+    ma1220_test.go:81: rows=32 lane=same pair=3 mode=0 cpu=594000 wall=522517 alloc=0
+    ma1220_test.go:81: rows=32 lane=same pair=3 mode=1 cpu=123000 wall=104978 alloc=0
+    ma1220_test.go:81: rows=32 lane=same pair=3 mode=2 cpu=147000 wall=121022 alloc=0
+    ma1220_test.go:81: rows=32 lane=same pair=4 mode=1 cpu=122000 wall=104577 alloc=0
+    ma1220_test.go:81: rows=32 lane=same pair=4 mode=2 cpu=131000 wall=104717 alloc=0
+    ma1220_test.go:81: rows=32 lane=same pair=4 mode=0 cpu=545000 wall=482096 alloc=0
+    ma1220_test.go:81: rows=32 lane=same pair=5 mode=2 cpu=125000 wall=104697 alloc=0
+    ma1220_test.go:81: rows=32 lane=same pair=5 mode=0 cpu=569000 wall=500734 alloc=0
+    ma1220_test.go:81: rows=32 lane=same pair=5 mode=1 cpu=124000 wall=105839 alloc=0
+    ma1220_test.go:81: rows=32 lane=same pair=6 mode=0 cpu=621000 wall=540163 alloc=0
+    ma1220_test.go:81: rows=32 lane=same pair=6 mode=1 cpu=122000 wall=105038 alloc=0
+    ma1220_test.go:81: rows=32 lane=same pair=6 mode=2 cpu=138000 wall=120441 alloc=0
+=== RUN   TestMA1220ReadIndexLRUKernel/32/pair
+    ma1220_test.go:81: rows=32 lane=pair pair=0 mode=0 cpu=571000 wall=499281 alloc=0
+    ma1220_test.go:81: rows=32 lane=pair pair=0 mode=1 cpu=587000 wall=515477 alloc=0
+    ma1220_test.go:81: rows=32 lane=pair pair=0 mode=2 cpu=146000 wall=129124 alloc=0
+    ma1220_test.go:81: rows=32 lane=pair pair=1 mode=1 cpu=579000 wall=513874 alloc=0
+    ma1220_test.go:81: rows=32 lane=pair pair=1 mode=2 cpu=167000 wall=130166 alloc=0
+    ma1220_test.go:81: rows=32 lane=pair pair=1 mode=0 cpu=664000 wall=589819 alloc=0
+    ma1220_test.go:81: rows=32 lane=pair pair=2 mode=2 cpu=147000 wall=129215 alloc=0
+    ma1220_test.go:81: rows=32 lane=pair pair=2 mode=0 cpu=574000 wall=502257 alloc=0
+    ma1220_test.go:81: rows=32 lane=pair pair=2 mode=1 cpu=601000 wall=528887 alloc=0
+    ma1220_test.go:81: rows=32 lane=pair pair=3 mode=0 cpu=582000 wall=512812 alloc=0
+    ma1220_test.go:81: rows=32 lane=pair pair=3 mode=1 cpu=588000 wall=527024 alloc=0
+    ma1220_test.go:81: rows=32 lane=pair pair=3 mode=2 cpu=159000 wall=129695 alloc=0
+    ma1220_test.go:81: rows=32 lane=pair pair=4 mode=1 cpu=597000 wall=535847 alloc=0
+    ma1220_test.go:81: rows=32 lane=pair pair=4 mode=2 cpu=147000 wall=129125 alloc=0
+    ma1220_test.go:81: rows=32 lane=pair pair=4 mode=0 cpu=699000 wall=616879 alloc=0
+    ma1220_test.go:81: rows=32 lane=pair pair=5 mode=2 cpu=149000 wall=128935 alloc=0
+    ma1220_test.go:81: rows=32 lane=pair pair=5 mode=0 cpu=688000 wall=607315 alloc=0
+    ma1220_test.go:81: rows=32 lane=pair pair=5 mode=1 cpu=870000 wall=778262 alloc=0
+    ma1220_test.go:81: rows=32 lane=pair pair=6 mode=0 cpu=572000 wall=500063 alloc=0
+    ma1220_test.go:81: rows=32 lane=pair pair=6 mode=1 cpu=681000 wall=607184 alloc=0
+    ma1220_test.go:81: rows=32 lane=pair pair=6 mode=2 cpu=156000 wall=129135 alloc=0
+=== RUN   TestMA1220ReadIndexLRUKernel/32/rotate
+    ma1220_test.go:81: rows=32 lane=rotate pair=0 mode=0 cpu=235000 wall=200912 alloc=0
+    ma1220_test.go:81: rows=32 lane=rotate pair=0 mode=1 cpu=232000 wall=204468 alloc=0
+    ma1220_test.go:81: rows=32 lane=rotate pair=0 mode=2 cpu=301000 wall=299771 alloc=0
+    ma1220_test.go:81: rows=32 lane=rotate pair=1 mode=1 cpu=202000 wall=202245 alloc=0
+    ma1220_test.go:81: rows=32 lane=rotate pair=1 mode=2 cpu=209000 wall=206692 alloc=0
+    ma1220_test.go:81: rows=32 lane=rotate pair=1 mode=0 cpu=188000 wall=185930 alloc=0
+    ma1220_test.go:81: rows=32 lane=rotate pair=2 mode=2 cpu=245000 wall=216756 alloc=0
+    ma1220_test.go:81: rows=32 lane=rotate pair=2 mode=0 cpu=252000 wall=215985 alloc=0
+    ma1220_test.go:81: rows=32 lane=rotate pair=2 mode=1 cpu=227000 wall=198850 alloc=0
+    ma1220_test.go:81: rows=32 lane=rotate pair=3 mode=0 cpu=269000 wall=231679 alloc=0
+    ma1220_test.go:81: rows=32 lane=rotate pair=3 mode=1 cpu=230000 wall=203426 alloc=0
+    ma1220_test.go:81: rows=32 lane=rotate pair=3 mode=2 cpu=243000 wall=206891 alloc=0
+    ma1220_test.go:81: rows=32 lane=rotate pair=4 mode=1 cpu=242000 wall=205860 alloc=0
+    ma1220_test.go:81: rows=32 lane=rotate pair=4 mode=2 cpu=238000 wall=209956 alloc=0
+    ma1220_test.go:81: rows=32 lane=rotate pair=4 mode=0 cpu=241000 wall=214943 alloc=0
+    ma1220_test.go:81: rows=32 lane=rotate pair=5 mode=2 cpu=313000 wall=274273 alloc=0
+    ma1220_test.go:81: rows=32 lane=rotate pair=5 mode=0 cpu=225000 wall=189746 alloc=0
+    ma1220_test.go:81: rows=32 lane=rotate pair=5 mode=1 cpu=259000 wall=203827 alloc=0
+    ma1220_test.go:81: rows=32 lane=rotate pair=6 mode=0 cpu=225000 wall=188935 alloc=0
+    ma1220_test.go:81: rows=32 lane=rotate pair=6 mode=1 cpu=236000 wall=200642 alloc=0
+    ma1220_test.go:81: rows=32 lane=rotate pair=6 mode=2 cpu=242000 wall=206191 alloc=0
+=== RUN   TestMA1220ReadIndexLRUKernel/512/same
+    ma1220_test.go:81: rows=512 lane=same pair=0 mode=0 cpu=6662000 wall=6493889 alloc=0
+    ma1220_test.go:81: rows=512 lane=same pair=0 mode=1 cpu=215000 wall=212670 alloc=0
+    ma1220_test.go:81: rows=512 lane=same pair=0 mode=2 cpu=107000 wall=104668 alloc=0
+    ma1220_test.go:81: rows=512 lane=same pair=1 mode=1 cpu=160000 wall=157998 alloc=0
+    ma1220_test.go:81: rows=512 lane=same pair=1 mode=2 cpu=107000 wall=105419 alloc=0
+    ma1220_test.go:81: rows=512 lane=same pair=1 mode=0 cpu=6593000 wall=6572247 alloc=0
+    ma1220_test.go:81: rows=512 lane=same pair=2 mode=2 cpu=110000 wall=105599 alloc=0
+    ma1220_test.go:81: rows=512 lane=same pair=2 mode=0 cpu=6848000 wall=6792643 alloc=0
+    ma1220_test.go:81: rows=512 lane=same pair=2 mode=1 cpu=127000 wall=124828 alloc=0
+    ma1220_test.go:81: rows=512 lane=same pair=3 mode=0 cpu=6562000 wall=6527139 alloc=0
+    ma1220_test.go:81: rows=512 lane=same pair=3 mode=1 cpu=189000 wall=186661 alloc=0
+    ma1220_test.go:81: rows=512 lane=same pair=3 mode=2 cpu=188000 wall=185780 alloc=0
+    ma1220_test.go:81: rows=512 lane=same pair=4 mode=1 cpu=139000 wall=136696 alloc=0
+    ma1220_test.go:81: rows=512 lane=same pair=4 mode=2 cpu=225000 wall=222726 alloc=0
+    ma1220_test.go:81: rows=512 lane=same pair=4 mode=0 cpu=6975000 wall=6938709 alloc=0
+    ma1220_test.go:81: rows=512 lane=same pair=5 mode=2 cpu=138000 wall=134823 alloc=0
+    ma1220_test.go:81: rows=512 lane=same pair=5 mode=0 cpu=6783000 wall=6782263 alloc=0
+    ma1220_test.go:81: rows=512 lane=same pair=5 mode=1 cpu=140000 wall=137207 alloc=0
+    ma1220_test.go:81: rows=512 lane=same pair=6 mode=0 cpu=6724000 wall=6695643 alloc=0
+    ma1220_test.go:81: rows=512 lane=same pair=6 mode=1 cpu=127000 wall=124688 alloc=0
+    ma1220_test.go:81: rows=512 lane=same pair=6 mode=2 cpu=191000 wall=187743 alloc=0
+=== RUN   TestMA1220ReadIndexLRUKernel/512/pair
+    ma1220_test.go:81: rows=512 lane=pair pair=0 mode=0 cpu=7225000 wall=7190859 alloc=0
+    ma1220_test.go:81: rows=512 lane=pair pair=0 mode=1 cpu=6875000 wall=6838468 alloc=0
+    ma1220_test.go:81: rows=512 lane=pair pair=0 mode=2 cpu=152000 wall=149555 alloc=0
+    ma1220_test.go:81: rows=512 lane=pair pair=1 mode=1 cpu=6726000 wall=6687290 alloc=0
+    ma1220_test.go:81: rows=512 lane=pair pair=1 mode=2 cpu=151000 wall=147892 alloc=0
+    ma1220_test.go:81: rows=512 lane=pair pair=1 mode=0 cpu=6595000 wall=6593058 alloc=0
+    ma1220_test.go:81: rows=512 lane=pair pair=2 mode=2 cpu=133000 wall=130286 alloc=0
+    ma1220_test.go:81: rows=512 lane=pair pair=2 mode=0 cpu=6621000 wall=6595301 alloc=0
+    ma1220_test.go:81: rows=512 lane=pair pair=2 mode=1 cpu=7295000 wall=7253292 alloc=0
+    ma1220_test.go:81: rows=512 lane=pair pair=3 mode=0 cpu=6812000 wall=6772859 alloc=0
+    ma1220_test.go:81: rows=512 lane=pair pair=3 mode=1 cpu=6651000 wall=6650074 alloc=0
+    ma1220_test.go:81: rows=512 lane=pair pair=3 mode=2 cpu=133000 wall=130396 alloc=0
+    ma1220_test.go:81: rows=512 lane=pair pair=4 mode=1 cpu=8007000 wall=7982531 alloc=0
+    ma1220_test.go:81: rows=512 lane=pair pair=4 mode=2 cpu=140000 wall=137417 alloc=0
+    ma1220_test.go:81: rows=512 lane=pair pair=4 mode=0 cpu=7216000 wall=7190958 alloc=0
+    ma1220_test.go:81: rows=512 lane=pair pair=5 mode=2 cpu=132000 wall=129795 alloc=0
+    ma1220_test.go:81: rows=512 lane=pair pair=5 mode=0 cpu=6855000 wall=6822243 alloc=0
+    ma1220_test.go:81: rows=512 lane=pair pair=5 mode=1 cpu=6354000 wall=6352456 alloc=0
+    ma1220_test.go:81: rows=512 lane=pair pair=6 mode=0 cpu=8275000 wall=8255822 alloc=0
+    ma1220_test.go:81: rows=512 lane=pair pair=6 mode=1 cpu=7119000 wall=7093722 alloc=0
+    ma1220_test.go:81: rows=512 lane=pair pair=6 mode=2 cpu=186000 wall=184577 alloc=0
+=== RUN   TestMA1220ReadIndexLRUKernel/512/rotate
+    ma1220_test.go:81: rows=512 lane=rotate pair=0 mode=0 cpu=947000 wall=943801 alloc=0
+    ma1220_test.go:81: rows=512 lane=rotate pair=0 mode=1 cpu=950000 wall=948017 alloc=0
+    ma1220_test.go:81: rows=512 lane=rotate pair=0 mode=2 cpu=1017000 wall=988138 alloc=0
+    ma1220_test.go:81: rows=512 lane=rotate pair=1 mode=1 cpu=966000 wall=965013 alloc=0
+    ma1220_test.go:81: rows=512 lane=rotate pair=1 mode=2 cpu=965000 wall=962859 alloc=0
+    ma1220_test.go:81: rows=512 lane=rotate pair=1 mode=0 cpu=985000 wall=983041 alloc=0
+    ma1220_test.go:81: rows=512 lane=rotate pair=2 mode=2 cpu=1113000 wall=1111473 alloc=0
+    ma1220_test.go:81: rows=512 lane=rotate pair=2 mode=0 cpu=1024000 wall=1022559 alloc=0
+    ma1220_test.go:81: rows=512 lane=rotate pair=2 mode=1 cpu=1094000 wall=1092085 alloc=0
+    ma1220_test.go:81: rows=512 lane=rotate pair=3 mode=0 cpu=951000 wall=947647 alloc=0
+    ma1220_test.go:81: rows=512 lane=rotate pair=3 mode=1 cpu=916000 wall=914768 alloc=0
+    ma1220_test.go:81: rows=512 lane=rotate pair=3 mode=2 cpu=990000 wall=986956 alloc=0
+    ma1220_test.go:81: rows=512 lane=rotate pair=4 mode=1 cpu=1043000 wall=1041448 alloc=0
+    ma1220_test.go:81: rows=512 lane=rotate pair=4 mode=2 cpu=980000 wall=978534 alloc=0
+    ma1220_test.go:81: rows=512 lane=rotate pair=4 mode=0 cpu=1228000 wall=1227138 alloc=0
+    ma1220_test.go:81: rows=512 lane=rotate pair=5 mode=2 cpu=1036000 wall=1034879 alloc=0
+    ma1220_test.go:81: rows=512 lane=rotate pair=5 mode=0 cpu=1033000 wall=1031403 alloc=0
+    ma1220_test.go:81: rows=512 lane=rotate pair=5 mode=1 cpu=1009000 wall=963941 alloc=0
+    ma1220_test.go:81: rows=512 lane=rotate pair=6 mode=0 cpu=1162000 wall=1160287 alloc=0
+    ma1220_test.go:81: rows=512 lane=rotate pair=6 mode=1 cpu=1045000 wall=1042800 alloc=0
+    ma1220_test.go:81: rows=512 lane=rotate pair=6 mode=2 cpu=1019000 wall=1016881 alloc=0
+=== RUN   TestMA1220ReadIndexLRUKernel/4096/same
+    ma1220_test.go:81: rows=4096 lane=same pair=0 mode=0 cpu=54276000 wall=54063943 alloc=0
+    ma1220_test.go:81: rows=4096 lane=same pair=0 mode=1 cpu=141000 wall=139550 alloc=0
+    ma1220_test.go:81: rows=4096 lane=same pair=0 mode=2 cpu=170000 wall=146010 alloc=0
+    ma1220_test.go:81: rows=4096 lane=same pair=1 mode=1 cpu=144000 wall=141893 alloc=0
+    ma1220_test.go:81: rows=4096 lane=same pair=1 mode=2 cpu=125000 wall=123826 alloc=0
+    ma1220_test.go:81: rows=4096 lane=same pair=1 mode=0 cpu=53000000 wall=52853109 alloc=0
+    ma1220_test.go:81: rows=4096 lane=same pair=2 mode=2 cpu=116000 wall=113611 alloc=0
+    ma1220_test.go:81: rows=4096 lane=same pair=2 mode=0 cpu=53897000 wall=53748517 alloc=0
+    ma1220_test.go:81: rows=4096 lane=same pair=2 mode=1 cpu=115000 wall=112680 alloc=0
+    ma1220_test.go:81: rows=4096 lane=same pair=3 mode=0 cpu=50377000 wall=50384953 alloc=0
+    ma1220_test.go:81: rows=4096 lane=same pair=3 mode=1 cpu=115000 wall=112559 alloc=0
+    ma1220_test.go:81: rows=4096 lane=same pair=3 mode=2 cpu=117000 wall=114542 alloc=0
+    ma1220_test.go:81: rows=4096 lane=same pair=4 mode=1 cpu=114000 wall=112099 alloc=0
+    ma1220_test.go:81: rows=4096 lane=same pair=4 mode=2 cpu=115000 wall=112640 alloc=0
+    ma1220_test.go:81: rows=4096 lane=same pair=4 mode=0 cpu=49809000 wall=49658368 alloc=0
+    ma1220_test.go:81: rows=4096 lane=same pair=5 mode=2 cpu=117000 wall=114232 alloc=0
+    ma1220_test.go:81: rows=4096 lane=same pair=5 mode=0 cpu=50759000 wall=50471954 alloc=0
+    ma1220_test.go:81: rows=4096 lane=same pair=5 mode=1 cpu=116000 wall=112129 alloc=0
+    ma1220_test.go:81: rows=4096 lane=same pair=6 mode=0 cpu=52924000 wall=52789473 alloc=0
+    ma1220_test.go:81: rows=4096 lane=same pair=6 mode=1 cpu=116000 wall=113360 alloc=0
+    ma1220_test.go:81: rows=4096 lane=same pair=6 mode=2 cpu=114000 wall=112579 alloc=0
+=== RUN   TestMA1220ReadIndexLRUKernel/4096/pair
+    ma1220_test.go:81: rows=4096 lane=pair pair=0 mode=0 cpu=54739000 wall=54550085 alloc=0
+    ma1220_test.go:81: rows=4096 lane=pair pair=0 mode=1 cpu=55338000 wall=55006080 alloc=0
+    ma1220_test.go:81: rows=4096 lane=pair pair=0 mode=2 cpu=142000 wall=140041 alloc=0
+    ma1220_test.go:81: rows=4096 lane=pair pair=1 mode=1 cpu=52996000 wall=52858036 alloc=0
+    ma1220_test.go:81: rows=4096 lane=pair pair=1 mode=2 cpu=188000 wall=185049 alloc=0
+    ma1220_test.go:81: rows=4096 lane=pair pair=1 mode=0 cpu=100265000 wall=96240018 alloc=0
+    ma1220_test.go:81: rows=4096 lane=pair pair=2 mode=2 cpu=736000 wall=461805 alloc=0
+    ma1220_test.go:81: rows=4096 lane=pair pair=2 mode=0 cpu=91341000 wall=86759532 alloc=0
+    ma1220_test.go:81: rows=4096 lane=pair pair=2 mode=1 cpu=52390000 wall=51730518 alloc=0
+    ma1220_test.go:81: rows=4096 lane=pair pair=3 mode=0 cpu=50957000 wall=51023623 alloc=0
+    ma1220_test.go:81: rows=4096 lane=pair pair=3 mode=1 cpu=51665000 wall=51552219 alloc=0
+    ma1220_test.go:81: rows=4096 lane=pair pair=3 mode=2 cpu=213000 wall=209795 alloc=0
+    ma1220_test.go:81: rows=4096 lane=pair pair=4 mode=1 cpu=50792000 wall=50905867 alloc=0
+    ma1220_test.go:81: rows=4096 lane=pair pair=4 mode=2 cpu=232000 wall=200512 alloc=0
+    ma1220_test.go:81: rows=4096 lane=pair pair=4 mode=0 cpu=53256000 wall=52643543 alloc=0
+    ma1220_test.go:81: rows=4096 lane=pair pair=5 mode=2 cpu=227000 wall=223647 alloc=0
+    ma1220_test.go:81: rows=4096 lane=pair pair=5 mode=0 cpu=58977000 wall=58792052 alloc=0
+    ma1220_test.go:81: rows=4096 lane=pair pair=5 mode=1 cpu=51298000 wall=51298839 alloc=0
+    ma1220_test.go:81: rows=4096 lane=pair pair=6 mode=0 cpu=51723000 wall=51551549 alloc=0
+    ma1220_test.go:81: rows=4096 lane=pair pair=6 mode=1 cpu=52379000 wall=52165563 alloc=0
+    ma1220_test.go:81: rows=4096 lane=pair pair=6 mode=2 cpu=174000 wall=170577 alloc=0
+=== RUN   TestMA1220ReadIndexLRUKernel/4096/rotate
+    ma1220_test.go:81: rows=4096 lane=rotate pair=0 mode=0 cpu=15893000 wall=15818350 alloc=0
+    ma1220_test.go:81: rows=4096 lane=rotate pair=0 mode=1 cpu=16492000 wall=16252163 alloc=0
+    ma1220_test.go:81: rows=4096 lane=rotate pair=0 mode=2 cpu=16058000 wall=16015696 alloc=0
+    ma1220_test.go:81: rows=4096 lane=rotate pair=1 mode=1 cpu=16111000 wall=16023760 alloc=0
+    ma1220_test.go:81: rows=4096 lane=rotate pair=1 mode=2 cpu=18054000 wall=17946024 alloc=0
+    ma1220_test.go:81: rows=4096 lane=rotate pair=1 mode=0 cpu=16362000 wall=16316129 alloc=0
+    ma1220_test.go:81: rows=4096 lane=rotate pair=2 mode=2 cpu=17307000 wall=17268063 alloc=0
+    ma1220_test.go:81: rows=4096 lane=rotate pair=2 mode=0 cpu=16201000 wall=16126714 alloc=0
+    ma1220_test.go:81: rows=4096 lane=rotate pair=2 mode=1 cpu=16554000 wall=16418914 alloc=0
+    ma1220_test.go:81: rows=4096 lane=rotate pair=3 mode=0 cpu=16318000 wall=16184391 alloc=0
+    ma1220_test.go:81: rows=4096 lane=rotate pair=3 mode=1 cpu=17344000 wall=17290107 alloc=0
+    ma1220_test.go:81: rows=4096 lane=rotate pair=3 mode=2 cpu=16341000 wall=16254076 alloc=0
+    ma1220_test.go:81: rows=4096 lane=rotate pair=4 mode=1 cpu=16175000 wall=16091551 alloc=0
+    ma1220_test.go:81: rows=4096 lane=rotate pair=4 mode=2 cpu=16688000 wall=16620679 alloc=0
+    ma1220_test.go:81: rows=4096 lane=rotate pair=4 mode=0 cpu=16341000 wall=16300986 alloc=0
+    ma1220_test.go:81: rows=4096 lane=rotate pair=5 mode=2 cpu=17304000 wall=17206891 alloc=0
+    ma1220_test.go:81: rows=4096 lane=rotate pair=5 mode=0 cpu=16736000 wall=16656713 alloc=0
+    ma1220_test.go:81: rows=4096 lane=rotate pair=5 mode=1 cpu=16478000 wall=16433737 alloc=0
+    ma1220_test.go:81: rows=4096 lane=rotate pair=6 mode=0 cpu=16557000 wall=16511354 alloc=0
+    ma1220_test.go:81: rows=4096 lane=rotate pair=6 mode=1 cpu=16334000 wall=16205182 alloc=0
+    ma1220_test.go:81: rows=4096 lane=rotate pair=6 mode=2 cpu=16218000 wall=16084201 alloc=0
+--- PASS: TestMA1220ReadIndexLRUKernel (2.01s)
+    --- PASS: TestMA1220ReadIndexLRUKernel/1/same (0.01s)
+    --- PASS: TestMA1220ReadIndexLRUKernel/1/pair (0.01s)
+    --- PASS: TestMA1220ReadIndexLRUKernel/1/rotate (0.02s)
+    --- PASS: TestMA1220ReadIndexLRUKernel/32/same (0.01s)
+    --- PASS: TestMA1220ReadIndexLRUKernel/32/pair (0.02s)
+    --- PASS: TestMA1220ReadIndexLRUKernel/32/rotate (0.01s)
+    --- PASS: TestMA1220ReadIndexLRUKernel/512/same (0.06s)
+    --- PASS: TestMA1220ReadIndexLRUKernel/512/pair (0.11s)
+    --- PASS: TestMA1220ReadIndexLRUKernel/512/rotate (0.03s)
+    --- PASS: TestMA1220ReadIndexLRUKernel/4096/same (0.38s)
+    --- PASS: TestMA1220ReadIndexLRUKernel/4096/pair (0.96s)
+    --- PASS: TestMA1220ReadIndexLRUKernel/4096/rotate (0.37s)
+PASS
+ok  	zeros3	2.022s
