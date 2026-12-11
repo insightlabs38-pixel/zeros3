@@ -1,0 +1,20 @@
+=== RUN   TestMA1371ManifestWorkerMix
+=== RUN   TestMA1371ManifestWorkerMix/body-1024-seed-0
+    ma1371_worker_mix_linux_test.go:70: MA1371 body=1024 seed=0 workers=1 raw=0 manifest_stored=91802 pack_bytes=734596 native_records=0
+    ma1371_worker_mix_linux_test.go:70: MA1371 body=1024 seed=0 workers=2 raw=0 manifest_stored=91802 pack_bytes=734596 native_records=0
+=== RUN   TestMA1371ManifestWorkerMix/body-1024-seed-500
+    ma1371_worker_mix_linux_test.go:70: MA1371 body=1024 seed=500 workers=1 raw=0 manifest_stored=92013 pack_bytes=735469 native_records=0
+    ma1371_worker_mix_linux_test.go:70: MA1371 body=1024 seed=500 workers=2 raw=0 manifest_stored=92013 pack_bytes=735469 native_records=0
+=== RUN   TestMA1371ManifestWorkerMix/body-4096-seed-0
+    ma1371_worker_mix_linux_test.go:70: MA1371 body=4096 seed=0 workers=1 raw=1199 manifest_stored=101988 pack_bytes=1997113 native_records=0
+    ma1371_worker_mix_linux_test.go:70: MA1371 body=4096 seed=0 workers=2 raw=1199 manifest_stored=101988 pack_bytes=1997113 native_records=0
+=== RUN   TestMA1371ManifestWorkerMix/body-4096-seed-500
+    ma1371_worker_mix_linux_test.go:70: MA1371 body=4096 seed=500 workers=1 raw=1198 manifest_stored=101966 pack_bytes=2004836 native_records=0
+    ma1371_worker_mix_linux_test.go:70: MA1371 body=4096 seed=500 workers=2 raw=1198 manifest_stored=101966 pack_bytes=2004836 native_records=0
+--- PASS: TestMA1371ManifestWorkerMix (3.24s)
+    --- PASS: TestMA1371ManifestWorkerMix/body-1024-seed-0 (0.36s)
+    --- PASS: TestMA1371ManifestWorkerMix/body-1024-seed-500 (0.38s)
+    --- PASS: TestMA1371ManifestWorkerMix/body-4096-seed-0 (1.51s)
+    --- PASS: TestMA1371ManifestWorkerMix/body-4096-seed-500 (0.99s)
+PASS
+ok  	zeros3	3.247s
