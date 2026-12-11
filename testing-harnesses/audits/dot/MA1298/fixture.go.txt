@@ -1,0 +1,41 @@
+package main
+import("bytes";"errors";"fmt";"maps";"reflect";"slices";"sort";"strings";"testing";"time")
+// INSERT REFERENCE
+func TestMA1298PrunePlanAndReplay(t *testing.T){
+ g1CDCSpecific(t,"layout")
+ for _,d:=range []struct{keys,versions int}{{72,3},{12,20}}{
+  t.Run(fmt.Sprint(d.versions),func(t *testing.T){
+   keys:=make([]string,d.keys)
+   for i:=range keys{keys[i]=fmt.Sprintf("scope-%02d/object-%05d",i%4,i)}
+   root,s:=pruneFixture(t,keys,d.versions)
+   mustOK(t,s.nsConsolidate(true));mustOK(t,s.Close())
+   s,e:=OpenStore(root);mustOK(t,e)
+   // Mix a post-checkpoint overlay with a genuinely persisted prefix.
+   _,e=s.PutObject("b",keys[0],[]byte("post checkpoint change"),"text/plain",nil);mustOK(t,e)
+   var selected HistoryPruneResult
+   for i,opt:=range []historyPruneOptions{
+    {Bucket:"b",KeepLast:pruneKeep(1)},
+    {Bucket:"b",Prefix:"scope-02/",KeepLast:pruneKeep(0),OlderThan:30*time.Minute,Now:time.Now().UTC().Add(time.Hour)},
+    {Bucket:"b",Key:keys[0],KeepLast:pruneKeep(2)},
+    {Bucket:"b",KeepLast:pruneKeep(d.versions+2)},
+   }{
+    expected,e:=s.ma1298ReferencePlan(opt);mustOK(t,e)
+    got,e:=s.PlanHistoryPrune(opt);mustOK(t,e)
+    if !reflect.DeepEqual(got,expected){t.Fatal("prune plan changed",i)}
+    old,e:=buildPruneFrames(expected.Versions,pruneTestFrameTarget);mustOK(t,e)
+    newer,e:=buildPruneFrames(got.Versions,pruneTestFrameTarget);mustOK(t,e)
+    if len(old)!=len(newer){t.Fatal("frame count changed")}
+    for j:=range old{if !bytes.Equal(old[j],newer[j]){t.Fatal("frame bytes changed",i,j)}}
+    if i==0 {selected=got}
+   }
+   mustOK(t,s.ApplyHistoryPrune(&selected))
+   if selected.VersionsPruned!=selected.HistoricalSelected{t.Fatal("durable removal differs",selected.VersionsPruned,selected.HistoricalSelected)}
+   mustOK(t,s.Close())
+   s,e=OpenStore(root);mustOK(t,e);defer s.Close()
+   for _,key:=range keys{
+    versions,_,e:=s.ListVersions("b",key);mustOK(t,e)
+    if len(versions)!=1{t.Fatal("durable survivor count",key,len(versions))}
+   }
+  })
+ }
+}

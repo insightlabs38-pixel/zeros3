@@ -1,0 +1,358 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -21784,55 +21784,203 @@
+ 	return b, nil
+ }
+ 
+-func (g *nsGen) decodeHistory(payload []byte) ([]*historyVersionEntry, error) {
+-	r := nsReader{b: payload, strs: g.strs}
+-	n := r.uv()
+-	if r.err != nil || n == 0 || n > uint64(len(payload)) {
+-		return nil, errNSCorrupt
++// A wire text is either a reference to a pinned dictionary or borrowed
++// inline content. It is only reified when a consumer needs the string.
++type nsHistoryText struct {
++	dict string
++	raw  []byte
++}
++
++func (s nsHistoryText) string() string {
++	if s.raw != nil {
++		return string(s.raw)
+ 	}
+-	out := make([]*historyVersionEntry, 0, n)
+-	var seq uint64
+-	for range n {
+-		fl := r.take(1)
+-		if r.err != nil {
+-			return nil, r.err
++	return s.dict
++}
++func nsHistoryTextAt(r *nsReader) nsHistoryText {
++	i := r.uv()
++	if i == 0 {
++		return nsHistoryText{raw: r.lenBytes()}
++	}
++	if i > uint64(len(r.strs)) {
++		r.fail()
++		return nsHistoryText{}
++	}
++	return nsHistoryText{dict: r.strs[i-1]}
++}
++
++type nsHistoryWire struct {
++	flags                  byte
++	seq                    uint64
++	archived               time.Time
++	reason, ctype          nsHistoryText
++	digest, uuid, etag, id []byte
++	size                   int64
++}
++type nsHistoryCursor struct {
++	r     nsReader
++	total int
++	left  int
++	seq   uint64
++}
++
++func newNSHistoryCursor(payload []byte, strs []string) (nsHistoryCursor, error) {
++	c := nsHistoryCursor{r: nsReader{b: payload, strs: strs}}
++	n := c.r.uv()
++	if c.r.err != nil || n == 0 || n > uint64(len(payload)) {
++		return c, errNSCorrupt
++	}
++	c.total, c.left = int(n), int(n)
++	return c, nil
++}
++func (c *nsHistoryCursor) next(w *nsHistoryWire) error {
++	r := &c.r
++	fl := r.take(1)
++	if r.err != nil {
++		return r.err
++	}
++	w.flags = fl[0]
++	c.seq += r.uv()
++	w.seq = c.seq
++	if w.flags&nsFlagUTC != 0 {
++		sec, k := binary.Varint(r.b)
++		if k < 1 {
++			return errNSCorrupt
+ 		}
+-		flags := fl[0]
+-		v := &historyVersionEntry{}
+-		seq += r.uv()
+-		v.seq = seq
+-		if flags&nsFlagUTC != 0 {
+-			sec, n := binary.Varint(r.b)
+-			if n < 1 {
+-				return nil, errNSCorrupt
+-			}
+-			r.b = r.b[n:]
+-			v.archivedAt = time.Unix(sec, int64(r.uv())).UTC()
+-		} else if err := v.archivedAt.UnmarshalBinary(r.lenBytes()); err != nil {
+-			return nil, err
++		r.b = r.b[k:]
++		w.archived = time.Unix(sec, int64(r.uv())).UTC()
++	} else {
++		w.archived = time.Time{}
++		if e := w.archived.UnmarshalBinary(r.lenBytes()); e != nil {
++			return e
+ 		}
+-		v.reason = r.ref()
+-		v.contentType = r.ref()
+-		copy(v.manifestSHA256[:], r.take(sha256.Size))
+-		v.size = int64(r.uv())
+-		v.manifestUUID, v.etag = r.identity(flags)
+-		switch {
+-		case flags&nsFlagVersionID == 0:
+-			v.versionID = v.manifestUUID
+-		case flags&nsFlagIDUUID != 0:
+-			if raw := r.take(16); r.err == nil {
+-				v.versionID = string(nsAppendUUID(nil, raw))
+-			}
+-		default:
+-			v.versionID = string(r.lenBytes())
++	}
++	w.reason = nsHistoryTextAt(r)
++	w.ctype = nsHistoryTextAt(r)
++	w.digest = r.take(sha256.Size)
++	w.size = int64(r.uv())
++	if w.flags&nsFlagUUID != 0 {
++		w.uuid = r.take(16)
++	} else {
++		w.uuid = r.lenBytes()
++	}
++	if w.flags&nsFlagETag != 0 {
++		w.etag = r.take(16)
++	} else {
++		w.etag = r.lenBytes()
++	}
++	if w.flags&nsFlagVersionID == 0 {
++		w.id = w.uuid
++	} else if w.flags&nsFlagIDUUID != 0 {
++		w.id = r.take(16)
++	} else {
++		w.id = r.lenBytes()
++	}
++	if r.err != nil || w.size < 0 {
++		return errNSCorrupt
++	}
++	c.left--
++	if c.left == 0 && len(r.b) != 0 {
++		return errNSCorrupt
++	}
++	return nil
++}
++func (w *nsHistoryWire) binaryID() bool {
++	if w.flags&nsFlagVersionID == 0 {
++		return w.flags&nsFlagUUID != 0
++	}
++	return w.flags&nsFlagIDUUID != 0
++}
++func (w *nsHistoryWire) version() string {
++	if !w.binaryID() {
++		return string(w.id)
++	}
++	var scratch [36]byte
++	return string(nsAppendUUID(scratch[:0], w.id))
++}
++func (w *nsHistoryWire) reify() *historyVersionEntry {
++	v := &historyVersionEntry{seq: w.seq, archivedAt: w.archived, reason: w.reason.string(), contentType: w.ctype.string(), size: w.size}
++	copy(v.manifestSHA256[:], w.digest)
++	var uLen, eLen = len(w.uuid), len(w.etag)
++	if w.flags&nsFlagUUID != 0 {
++		uLen = 36
++	}
++	if w.flags&nsFlagETag != 0 {
++		eLen = 32
++	}
++	var scratch [36]byte
++	var b strings.Builder
++	b.Grow(uLen + eLen)
++	if w.flags&nsFlagUUID != 0 {
++		b.Write(nsAppendUUID(scratch[:0], w.uuid))
++	} else {
++		b.Write(w.uuid)
++	}
++	if w.flags&nsFlagETag != 0 {
++		hex.Encode(scratch[:32], w.etag)
++		b.Write(scratch[:32])
++	} else {
++		b.Write(w.etag)
++	}
++	combined := b.String()
++	v.manifestUUID, v.etag = combined[:uLen], combined[uLen:]
++	if w.flags&nsFlagVersionID == 0 {
++		v.versionID = v.manifestUUID
++	} else {
++		v.versionID = w.version()
++	}
++	return v
++}
++func projectHistoryPrune(dst []historyPruneVersion, payload []byte, strs []string, bucket string, key []byte, keep *int, cutoff *time.Time) ([]historyPruneVersion, int, bool, error) {
++	c, e := newNSHistoryCursor(payload, strs)
++	if e != nil {
++		return nil, 0, false, e
++	}
++	eligible := c.total
++	if keep != nil {
++		eligible = max(0, eligible-*keep)
++	}
++	start := len(dst)
++	var w nsHistoryWire
++	var prev uint64
++	var keyText string
++	ordered := true
++	for i := range c.total {
++		if e := c.next(&w); e != nil {
++			return nil, 0, false, e
++		}
++		if i > 0 && w.seq <= prev {
++			ordered = false
++		}
++		prev = w.seq
++		if !ordered || i >= eligible || (cutoff != nil && !w.archived.Before(*cutoff)) {
++			continue
+ 		}
+-		if r.err != nil || v.size < 0 {
+-			return nil, errNSCorrupt
++		if keyText == "" {
++			keyText = string(key)
+ 		}
+-		out = append(out, v)
++		v := historyPruneVersion{Bucket: bucket, Key: keyText, VersionID: w.version(), Size: w.size, ArchivedAt: w.archived.UTC(), Reason: w.reason.string(), seq: w.seq}
++		copy(v.manSHA[:], w.digest)
++		dst = append(dst, v)
+ 	}
+-	if len(r.b) != 0 {
+-		return nil, errNSCorrupt
++	if !ordered {
++		clear(dst[start:])
++		return dst[:start], c.total, false, nil
++	}
++	return dst, c.total, true, nil
++}
++func (g *nsGen) decodeHistory(payload []byte) ([]*historyVersionEntry, error) {
++	c, e := newNSHistoryCursor(payload, g.strs)
++	if e != nil {
++		return nil, e
++	}
++	out := make([]*historyVersionEntry, 0, c.total)
++	var row nsHistoryWire
++	for range c.total {
++		if e := c.next(&row); e != nil {
++			return nil, e
++		}
++		out = append(out, row.reify())
+ 	}
+ 	return out, nil
+ }
+@@ -27222,11 +27370,23 @@
+ // cutoff (when non-nil) additionally protects every row with
+ // archivedAt >= cutoff. A row is selected only if no protection applies.
+ func selectPruneVersions(entries []*historyVersionEntry, keepLast *int, cutoff *time.Time) []*historyVersionEntry {
+-	sorted := append([]*historyVersionEntry(nil), entries...)
+-	sort.Slice(sorted, func(i, j int) bool { return sorted[i].seq < sorted[j].seq })
+-	eligible := len(sorted)
++	eligible := len(entries)
+ 	if keepLast != nil {
+-		eligible = max(0, len(sorted)-*keepLast)
++		eligible = max(0, eligible-*keepLast)
++	}
++	if eligible == 0 {
++		return nil
++	}
++	sorted := entries
++	for i := 1; i < len(entries); i++ {
++		if entries[i-1].seq >= entries[i].seq {
++			sorted = append([]*historyVersionEntry(nil), entries...)
++			sort.Slice(sorted, func(i, j int) bool { return sorted[i].seq < sorted[j].seq })
++			break
++		}
++	}
++	if cutoff == nil {
++		return append([]*historyVersionEntry(nil), sorted[:eligible]...)
+ 	}
+ 	var out []*historyVersionEntry
+ 	for _, e := range sorted[:eligible] {
+@@ -27266,13 +27426,8 @@
+ 		res.Cutoff = c.Format(time.RFC3339Nano)
+ 	}
+ 
+-	snap, err := s.historyRows(opt.Bucket, opt.Prefix, opt.Key)
+-	if err != nil {
+-		return res, err
+-	}
+-	keys := slices.Sorted(maps.Keys(snap))
+-	for _, key := range keys {
+-		entries := snap[key]
++	base := res
++	consume := func(key string, entries []*historyVersionEntry) {
+ 		res.KeysMatched++
+ 		res.HistoricalExamined += len(entries)
+ 		for _, e := range selectPruneVersions(entries, opt.KeepLast, cutoff) {
+@@ -27283,6 +27438,55 @@
+ 			res.SelectedLogicalBytes += e.size
+ 		}
+ 	}
++	if opt.Key != "" {
++		s.mu.Lock()
++		l, err := s.histFind(opt.Bucket, opt.Key)
++		s.mu.Unlock()
++		if err != nil {
++			return base, err
++		}
++		if len(l) > 0 {
++			consume(opt.Key, l)
++		}
++	} else {
++		lo := nsKey(opt.Bucket, opt.Prefix)
++		s.mu.Lock()
++		gen := s.ns.gen
++		view, release, err := s.nsHistoryView(lo)
++		s.mu.Unlock()
++		if err != nil {
++			return base, err
++		}
++		defer release()
++		prefix := []byte(lo)
++		for view.next() && bytes.HasPrefix(view.key, prefix) {
++			if view.from < 0 && gen != nil {
++				before := len(res.Versions)
++				next, n, ordered, e := projectHistoryPrune(res.Versions, view.payload, gen.strs, opt.Bucket, view.key[len(opt.Bucket)+1:], opt.KeepLast, cutoff)
++				if e != nil {
++					return base, s.nsFailed(e)
++				}
++				res.Versions = next
++				if ordered {
++					res.KeysMatched++
++					res.HistoricalExamined += n
++					for _, row := range next[before:] {
++						res.SelectedLogicalBytes += row.Size
++					}
++					continue
++				}
++			}
++			l, err := view.value()
++			if err != nil {
++				return base, s.nsFailed(err)
++			}
++			consume(string(view.key[len(opt.Bucket)+1:]), l)
++		}
++		if view.err != nil {
++			return base, s.nsFailed(view.err)
++		}
++	}
++
+ 	res.HistoricalSelected = len(res.Versions)
+ 	res.HistoricalRetained = res.HistoricalExamined - res.HistoricalSelected
+ 	return res, nil
+@@ -103481,7 +103685,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "70d015f6f544a60be9c1fc0a09d1d400b42cb271a6dead47a774c4a86dce1d2e"
++const rgProducerSource = "b7d3af4b86452876918338d1348dc58871258cb055752cfd7ef5a2b3b6ad8f42"
+ 
+ // END rgProducerSource
+ 
