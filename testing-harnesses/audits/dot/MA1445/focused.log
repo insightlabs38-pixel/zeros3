@@ -1,0 +1,184 @@
+=== RUN   TestMA1445SparseCover
+    ma1445_test.go:29: MA1445 exact panel=false-8192-16384 rows=16 size=7168
+    ma1445_test.go:50: MA1445 timed panel=false-8192-16384 pair=0 arm=0 ns=2373296 bytes=4218880 allocs=4
+    ma1445_test.go:50: MA1445 timed panel=false-8192-16384 pair=0 arm=1 ns=370869 bytes=155648 allocs=3
+    ma1445_test.go:50: MA1445 timed panel=false-8192-16384 pair=1 arm=1 ns=388165 bytes=155648 allocs=3
+    ma1445_test.go:50: MA1445 timed panel=false-8192-16384 pair=1 arm=0 ns=1426940 bytes=4218880 allocs=4
+    ma1445_test.go:50: MA1445 timed panel=false-8192-16384 pair=2 arm=0 ns=360753 bytes=4218880 allocs=4
+    ma1445_test.go:50: MA1445 timed panel=false-8192-16384 pair=2 arm=1 ns=456984 bytes=155648 allocs=3
+    ma1445_test.go:50: MA1445 timed panel=false-8192-16384 pair=3 arm=1 ns=739079 bytes=155656 allocs=3
+    ma1445_test.go:50: MA1445 timed panel=false-8192-16384 pair=3 arm=0 ns=356217 bytes=4218880 allocs=4
+    ma1445_test.go:50: MA1445 timed panel=false-8192-16384 pair=4 arm=0 ns=1041191 bytes=4218952 allocs=5
+    ma1445_test.go:50: MA1445 timed panel=false-8192-16384 pair=4 arm=1 ns=415601 bytes=155648 allocs=3
+    ma1445_test.go:29: MA1445 exact panel=false-8192-98304 rows=16 size=7168
+    ma1445_test.go:50: MA1445 timed panel=false-8192-98304 pair=0 arm=0 ns=5287788 bytes=16883712 allocs=4
+    ma1445_test.go:50: MA1445 timed panel=false-8192-98304 pair=0 arm=1 ns=333052 bytes=237568 allocs=3
+    ma1445_test.go:50: MA1445 timed panel=false-8192-98304 pair=1 arm=1 ns=319912 bytes=237568 allocs=3
+    ma1445_test.go:50: MA1445 timed panel=false-8192-98304 pair=1 arm=0 ns=1988995 bytes=16883712 allocs=4
+    ma1445_test.go:50: MA1445 timed panel=false-8192-98304 pair=2 arm=0 ns=1884427 bytes=16883712 allocs=4
+    ma1445_test.go:50: MA1445 timed panel=false-8192-98304 pair=2 arm=1 ns=353853 bytes=237568 allocs=3
+    ma1445_test.go:50: MA1445 timed panel=false-8192-98304 pair=3 arm=1 ns=336812 bytes=237568 allocs=3
+    ma1445_test.go:50: MA1445 timed panel=false-8192-98304 pair=3 arm=0 ns=1344673 bytes=16883712 allocs=4
+    ma1445_test.go:50: MA1445 timed panel=false-8192-98304 pair=4 arm=0 ns=1660943 bytes=16883712 allocs=4
+    ma1445_test.go:50: MA1445 timed panel=false-8192-98304 pair=4 arm=1 ns=371224 bytes=237568 allocs=3
+    ma1445_test.go:29: MA1445 exact panel=false-32768-16384 rows=66 size=16384
+    ma1445_test.go:50: MA1445 timed panel=false-32768-16384 pair=0 arm=0 ns=702393 bytes=4243456 allocs=4
+    ma1445_test.go:50: MA1445 timed panel=false-32768-16384 pair=0 arm=1 ns=627676 bytes=573440 allocs=3
+    ma1445_test.go:50: MA1445 timed panel=false-32768-16384 pair=1 arm=1 ns=905945 bytes=573440 allocs=3
+    ma1445_test.go:50: MA1445 timed panel=false-32768-16384 pair=1 arm=0 ns=680731 bytes=4243456 allocs=4
+    ma1445_test.go:50: MA1445 timed panel=false-32768-16384 pair=2 arm=0 ns=734742 bytes=4243456 allocs=4
+    ma1445_test.go:50: MA1445 timed panel=false-32768-16384 pair=2 arm=1 ns=708182 bytes=573440 allocs=3
+    ma1445_test.go:50: MA1445 timed panel=false-32768-16384 pair=3 arm=1 ns=583409 bytes=573440 allocs=3
+    ma1445_test.go:50: MA1445 timed panel=false-32768-16384 pair=3 arm=0 ns=1106873 bytes=4243456 allocs=4
+    ma1445_test.go:50: MA1445 timed panel=false-32768-16384 pair=4 arm=0 ns=420253 bytes=4243456 allocs=4
+    ma1445_test.go:50: MA1445 timed panel=false-32768-16384 pair=4 arm=1 ns=781672 bytes=573440 allocs=3
+    ma1445_test.go:29: MA1445 exact panel=false-32768-98304 rows=66 size=28672
+    ma1445_test.go:50: MA1445 timed panel=false-32768-98304 pair=0 arm=0 ns=5000690 bytes=16908288 allocs=4
+    ma1445_test.go:50: MA1445 timed panel=false-32768-98304 pair=0 arm=1 ns=1411046 bytes=655360 allocs=3
+    ma1445_test.go:50: MA1445 timed panel=false-32768-98304 pair=1 arm=1 ns=1353690 bytes=655360 allocs=3
+    ma1445_test.go:50: MA1445 timed panel=false-32768-98304 pair=1 arm=0 ns=4292668 bytes=16908288 allocs=4
+    ma1445_test.go:50: MA1445 timed panel=false-32768-98304 pair=2 arm=0 ns=2039793 bytes=16908288 allocs=4
+    ma1445_test.go:50: MA1445 timed panel=false-32768-98304 pair=2 arm=1 ns=1512684 bytes=655360 allocs=3
+    ma1445_test.go:50: MA1445 timed panel=false-32768-98304 pair=3 arm=1 ns=1614177 bytes=655360 allocs=3
+    ma1445_test.go:50: MA1445 timed panel=false-32768-98304 pair=3 arm=0 ns=2700189 bytes=16908288 allocs=4
+    ma1445_test.go:50: MA1445 timed panel=false-32768-98304 pair=4 arm=0 ns=2567328 bytes=16908288 allocs=4
+    ma1445_test.go:50: MA1445 timed panel=false-32768-98304 pair=4 arm=1 ns=1581303 bytes=655360 allocs=3
+    ma1445_test.go:29: MA1445 exact panel=false-98304-16384 rows=197 size=16384
+    ma1445_test.go:50: MA1445 timed panel=false-98304-16384 pair=0 arm=0 ns=1966117 bytes=4308992 allocs=4
+    ma1445_test.go:50: MA1445 timed panel=false-98304-16384 pair=0 arm=1 ns=1786417 bytes=2211840 allocs=3
+    ma1445_test.go:50: MA1445 timed panel=false-98304-16384 pair=1 arm=1 ns=1742696 bytes=2211840 allocs=3
+    ma1445_test.go:50: MA1445 timed panel=false-98304-16384 pair=1 arm=0 ns=1733783 bytes=4308992 allocs=4
+    ma1445_test.go:50: MA1445 timed panel=false-98304-16384 pair=2 arm=0 ns=1110568 bytes=4308992 allocs=4
+    ma1445_test.go:50: MA1445 timed panel=false-98304-16384 pair=2 arm=1 ns=2261928 bytes=2211840 allocs=3
+    ma1445_test.go:50: MA1445 timed panel=false-98304-16384 pair=3 arm=1 ns=2065803 bytes=2211840 allocs=3
+    ma1445_test.go:50: MA1445 timed panel=false-98304-16384 pair=3 arm=0 ns=1856707 bytes=4308992 allocs=4
+    ma1445_test.go:50: MA1445 timed panel=false-98304-16384 pair=4 arm=0 ns=2606389 bytes=4308992 allocs=4
+    ma1445_test.go:50: MA1445 timed panel=false-98304-16384 pair=4 arm=1 ns=1954195 bytes=2211840 allocs=3
+    ma1445_test.go:29: MA1445 exact panel=false-98304-98304 rows=197 size=89088
+    ma1445_test.go:50: MA1445 timed panel=false-98304-98304 pair=0 arm=0 ns=7218798 bytes=16973824 allocs=4
+    ma1445_test.go:50: MA1445 timed panel=false-98304-98304 pair=0 arm=1 ns=4412329 bytes=2293760 allocs=3
+    ma1445_test.go:50: MA1445 timed panel=false-98304-98304 pair=1 arm=1 ns=7639612 bytes=2293760 allocs=3
+    ma1445_test.go:50: MA1445 timed panel=false-98304-98304 pair=1 arm=0 ns=5817035 bytes=16973824 allocs=4
+    ma1445_test.go:50: MA1445 timed panel=false-98304-98304 pair=2 arm=0 ns=7454128 bytes=16973824 allocs=4
+    ma1445_test.go:50: MA1445 timed panel=false-98304-98304 pair=2 arm=1 ns=4954886 bytes=2293760 allocs=3
+    ma1445_test.go:50: MA1445 timed panel=false-98304-98304 pair=3 arm=1 ns=4395598 bytes=2293760 allocs=3
+    ma1445_test.go:50: MA1445 timed panel=false-98304-98304 pair=3 arm=0 ns=6987940 bytes=16973824 allocs=4
+    ma1445_test.go:50: MA1445 timed panel=false-98304-98304 pair=4 arm=0 ns=7504538 bytes=16973824 allocs=4
+    ma1445_test.go:50: MA1445 timed panel=false-98304-98304 pair=4 arm=1 ns=5255474 bytes=2293760 allocs=3
+    ma1445_test.go:29: MA1445 exact panel=false-131072-16384 rows=263 size=16384
+    ma1445_test.go:50: MA1445 timed panel=false-131072-16384 pair=0 arm=0 ns=2118227 bytes=4341760 allocs=4
+    ma1445_test.go:50: MA1445 timed panel=false-131072-16384 pair=0 arm=1 ns=2405159 bytes=2244608 allocs=3
+    ma1445_test.go:50: MA1445 timed panel=false-131072-16384 pair=1 arm=1 ns=2733614 bytes=2244608 allocs=3
+    ma1445_test.go:50: MA1445 timed panel=false-131072-16384 pair=1 arm=0 ns=1854394 bytes=4341760 allocs=4
+    ma1445_test.go:50: MA1445 timed panel=false-131072-16384 pair=2 arm=0 ns=2950501 bytes=4341760 allocs=4
+    ma1445_test.go:50: MA1445 timed panel=false-131072-16384 pair=2 arm=1 ns=2846093 bytes=2244608 allocs=3
+    ma1445_test.go:50: MA1445 timed panel=false-131072-16384 pair=3 arm=1 ns=2362034 bytes=2244608 allocs=3
+    ma1445_test.go:50: MA1445 timed panel=false-131072-16384 pair=3 arm=0 ns=2358464 bytes=4341760 allocs=4
+    ma1445_test.go:50: MA1445 timed panel=false-131072-16384 pair=4 arm=0 ns=1989638 bytes=4341760 allocs=4
+    ma1445_test.go:50: MA1445 timed panel=false-131072-16384 pair=4 arm=1 ns=3276451 bytes=2244608 allocs=3
+    ma1445_test.go:29: MA1445 exact panel=false-131072-98304 rows=263 size=98304
+    ma1445_test.go:50: MA1445 timed panel=false-131072-98304 pair=0 arm=0 ns=7408358 bytes=17006592 allocs=4
+    ma1445_test.go:50: MA1445 timed panel=false-131072-98304 pair=0 arm=1 ns=2623603 bytes=2326528 allocs=3
+    ma1445_test.go:50: MA1445 timed panel=false-131072-98304 pair=1 arm=1 ns=2973485 bytes=2326528 allocs=3
+    ma1445_test.go:50: MA1445 timed panel=false-131072-98304 pair=1 arm=0 ns=5053911 bytes=17006592 allocs=4
+    ma1445_test.go:50: MA1445 timed panel=false-131072-98304 pair=2 arm=0 ns=4119612 bytes=17006592 allocs=4
+    ma1445_test.go:50: MA1445 timed panel=false-131072-98304 pair=2 arm=1 ns=2761426 bytes=2326528 allocs=3
+    ma1445_test.go:50: MA1445 timed panel=false-131072-98304 pair=3 arm=1 ns=2808452 bytes=2326528 allocs=3
+    ma1445_test.go:50: MA1445 timed panel=false-131072-98304 pair=3 arm=0 ns=4406730 bytes=17006592 allocs=4
+    ma1445_test.go:50: MA1445 timed panel=false-131072-98304 pair=4 arm=0 ns=5607835 bytes=17006592 allocs=4
+    ma1445_test.go:50: MA1445 timed panel=false-131072-98304 pair=4 arm=1 ns=2685256 bytes=2326528 allocs=3
+    ma1445_test.go:29: MA1445 exact panel=false-196608-16384 rows=394 size=16384
+    ma1445_test.go:29: MA1445 exact panel=false-196608-98304 rows=394 size=98304
+    ma1445_test.go:29: MA1445 exact panel=true-8192-16384 rows=16 size=8192
+    ma1445_test.go:50: MA1445 timed panel=true-8192-16384 pair=0 arm=0 ns=916571 bytes=4218880 allocs=4
+    ma1445_test.go:50: MA1445 timed panel=true-8192-16384 pair=0 arm=1 ns=357929 bytes=155648 allocs=3
+    ma1445_test.go:50: MA1445 timed panel=true-8192-16384 pair=1 arm=1 ns=323497 bytes=155648 allocs=3
+    ma1445_test.go:50: MA1445 timed panel=true-8192-16384 pair=1 arm=0 ns=917542 bytes=4218880 allocs=4
+    ma1445_test.go:50: MA1445 timed panel=true-8192-16384 pair=2 arm=0 ns=786875 bytes=4218880 allocs=4
+    ma1445_test.go:50: MA1445 timed panel=true-8192-16384 pair=2 arm=1 ns=355370 bytes=155648 allocs=3
+    ma1445_test.go:50: MA1445 timed panel=true-8192-16384 pair=3 arm=1 ns=513128 bytes=155648 allocs=3
+    ma1445_test.go:50: MA1445 timed panel=true-8192-16384 pair=3 arm=0 ns=985955 bytes=4218880 allocs=4
+    ma1445_test.go:50: MA1445 timed panel=true-8192-16384 pair=4 arm=0 ns=1550453 bytes=4218880 allocs=4
+    ma1445_test.go:50: MA1445 timed panel=true-8192-16384 pair=4 arm=1 ns=452742 bytes=155648 allocs=3
+    ma1445_test.go:29: MA1445 exact panel=true-8192-98304 rows=16 size=8192
+    ma1445_test.go:50: MA1445 timed panel=true-8192-98304 pair=0 arm=0 ns=4008210 bytes=16883712 allocs=4
+    ma1445_test.go:50: MA1445 timed panel=true-8192-98304 pair=0 arm=1 ns=352090 bytes=237568 allocs=3
+    ma1445_test.go:50: MA1445 timed panel=true-8192-98304 pair=1 arm=1 ns=321254 bytes=237568 allocs=3
+    ma1445_test.go:50: MA1445 timed panel=true-8192-98304 pair=1 arm=0 ns=2198693 bytes=16883712 allocs=4
+    ma1445_test.go:50: MA1445 timed panel=true-8192-98304 pair=2 arm=0 ns=2355604 bytes=16883712 allocs=4
+    ma1445_test.go:50: MA1445 timed panel=true-8192-98304 pair=2 arm=1 ns=410754 bytes=237568 allocs=3
+    ma1445_test.go:50: MA1445 timed panel=true-8192-98304 pair=3 arm=1 ns=347398 bytes=237568 allocs=3
+    ma1445_test.go:50: MA1445 timed panel=true-8192-98304 pair=3 arm=0 ns=1637432 bytes=16883712 allocs=4
+    ma1445_test.go:50: MA1445 timed panel=true-8192-98304 pair=4 arm=0 ns=1815691 bytes=16883712 allocs=4
+    ma1445_test.go:50: MA1445 timed panel=true-8192-98304 pair=4 arm=1 ns=495531 bytes=237568 allocs=3
+    ma1445_test.go:29: MA1445 exact panel=true-32768-16384 rows=66 size=16384
+    ma1445_test.go:50: MA1445 timed panel=true-32768-16384 pair=0 arm=0 ns=666769 bytes=4243456 allocs=4
+    ma1445_test.go:50: MA1445 timed panel=true-32768-16384 pair=0 arm=1 ns=1801299 bytes=573440 allocs=3
+    ma1445_test.go:50: MA1445 timed panel=true-32768-16384 pair=1 arm=1 ns=1015390 bytes=573440 allocs=3
+    ma1445_test.go:50: MA1445 timed panel=true-32768-16384 pair=1 arm=0 ns=1848600 bytes=4243456 allocs=4
+    ma1445_test.go:50: MA1445 timed panel=true-32768-16384 pair=2 arm=0 ns=1313669 bytes=4243456 allocs=4
+    ma1445_test.go:50: MA1445 timed panel=true-32768-16384 pair=2 arm=1 ns=731657 bytes=573440 allocs=3
+    ma1445_test.go:50: MA1445 timed panel=true-32768-16384 pair=3 arm=1 ns=704892 bytes=573440 allocs=3
+    ma1445_test.go:50: MA1445 timed panel=true-32768-16384 pair=3 arm=0 ns=847772 bytes=4243456 allocs=4
+    ma1445_test.go:50: MA1445 timed panel=true-32768-16384 pair=4 arm=0 ns=1737743 bytes=4243456 allocs=4
+    ma1445_test.go:50: MA1445 timed panel=true-32768-16384 pair=4 arm=1 ns=778388 bytes=573440 allocs=3
+    ma1445_test.go:29: MA1445 exact panel=true-32768-98304 rows=66 size=32768
+    ma1445_test.go:50: MA1445 timed panel=true-32768-98304 pair=0 arm=0 ns=6020286 bytes=16908288 allocs=4
+    ma1445_test.go:50: MA1445 timed panel=true-32768-98304 pair=0 arm=1 ns=2635491 bytes=655360 allocs=3
+    ma1445_test.go:50: MA1445 timed panel=true-32768-98304 pair=1 arm=1 ns=2288598 bytes=655360 allocs=3
+    ma1445_test.go:50: MA1445 timed panel=true-32768-98304 pair=1 arm=0 ns=5971393 bytes=16908288 allocs=4
+    ma1445_test.go:50: MA1445 timed panel=true-32768-98304 pair=2 arm=0 ns=3698290 bytes=16908288 allocs=4
+    ma1445_test.go:50: MA1445 timed panel=true-32768-98304 pair=2 arm=1 ns=1974975 bytes=655360 allocs=3
+    ma1445_test.go:50: MA1445 timed panel=true-32768-98304 pair=3 arm=1 ns=1871019 bytes=655360 allocs=3
+    ma1445_test.go:50: MA1445 timed panel=true-32768-98304 pair=3 arm=0 ns=2720189 bytes=16908288 allocs=4
+    ma1445_test.go:50: MA1445 timed panel=true-32768-98304 pair=4 arm=0 ns=3538745 bytes=16908288 allocs=4
+    ma1445_test.go:50: MA1445 timed panel=true-32768-98304 pair=4 arm=1 ns=2203260 bytes=655360 allocs=3
+    ma1445_test.go:29: MA1445 exact panel=true-98304-16384 rows=199 size=16384
+    ma1445_test.go:50: MA1445 timed panel=true-98304-16384 pair=0 arm=0 ns=2408632 bytes=4308992 allocs=4
+    ma1445_test.go:50: MA1445 timed panel=true-98304-16384 pair=0 arm=1 ns=2084881 bytes=2211840 allocs=3
+    ma1445_test.go:50: MA1445 timed panel=true-98304-16384 pair=1 arm=1 ns=2442355 bytes=2211840 allocs=3
+    ma1445_test.go:50: MA1445 timed panel=true-98304-16384 pair=1 arm=0 ns=2237722 bytes=4308992 allocs=4
+    ma1445_test.go:50: MA1445 timed panel=true-98304-16384 pair=2 arm=0 ns=1669724 bytes=4308992 allocs=4
+    ma1445_test.go:50: MA1445 timed panel=true-98304-16384 pair=2 arm=1 ns=2796706 bytes=2211840 allocs=3
+    ma1445_test.go:50: MA1445 timed panel=true-98304-16384 pair=3 arm=1 ns=2143309 bytes=2211840 allocs=3
+    ma1445_test.go:50: MA1445 timed panel=true-98304-16384 pair=3 arm=0 ns=1713552 bytes=4308992 allocs=4
+    ma1445_test.go:50: MA1445 timed panel=true-98304-16384 pair=4 arm=0 ns=1457191 bytes=4308992 allocs=4
+    ma1445_test.go:50: MA1445 timed panel=true-98304-16384 pair=4 arm=1 ns=2605411 bytes=2211840 allocs=3
+    ma1445_test.go:29: MA1445 exact panel=true-98304-98304 rows=199 size=98304
+    ma1445_test.go:50: MA1445 timed panel=true-98304-98304 pair=0 arm=0 ns=4875827 bytes=16973824 allocs=4
+    ma1445_test.go:50: MA1445 timed panel=true-98304-98304 pair=0 arm=1 ns=2876740 bytes=2293760 allocs=3
+    ma1445_test.go:50: MA1445 timed panel=true-98304-98304 pair=1 arm=1 ns=2689868 bytes=2293760 allocs=3
+    ma1445_test.go:50: MA1445 timed panel=true-98304-98304 pair=1 arm=0 ns=5487131 bytes=16973824 allocs=4
+    ma1445_test.go:50: MA1445 timed panel=true-98304-98304 pair=2 arm=0 ns=3083451 bytes=16973824 allocs=4
+    ma1445_test.go:50: MA1445 timed panel=true-98304-98304 pair=2 arm=1 ns=3141671 bytes=2293760 allocs=3
+    ma1445_test.go:50: MA1445 timed panel=true-98304-98304 pair=3 arm=1 ns=2281002 bytes=2293760 allocs=3
+    ma1445_test.go:50: MA1445 timed panel=true-98304-98304 pair=3 arm=0 ns=4443058 bytes=16973824 allocs=4
+    ma1445_test.go:50: MA1445 timed panel=true-98304-98304 pair=4 arm=0 ns=3914426 bytes=16973824 allocs=4
+    ma1445_test.go:50: MA1445 timed panel=true-98304-98304 pair=4 arm=1 ns=3099295 bytes=2293760 allocs=3
+    ma1445_test.go:29: MA1445 exact panel=true-131072-16384 rows=265 size=16384
+    ma1445_test.go:50: MA1445 timed panel=true-131072-16384 pair=0 arm=0 ns=2570035 bytes=4341760 allocs=4
+    ma1445_test.go:50: MA1445 timed panel=true-131072-16384 pair=0 arm=1 ns=3152292 bytes=2244608 allocs=3
+    ma1445_test.go:50: MA1445 timed panel=true-131072-16384 pair=1 arm=1 ns=2966851 bytes=2244608 allocs=3
+    ma1445_test.go:50: MA1445 timed panel=true-131072-16384 pair=1 arm=0 ns=1996649 bytes=4341760 allocs=4
+    ma1445_test.go:50: MA1445 timed panel=true-131072-16384 pair=2 arm=0 ns=1768935 bytes=4341760 allocs=4
+    ma1445_test.go:50: MA1445 timed panel=true-131072-16384 pair=2 arm=1 ns=2859579 bytes=2244608 allocs=3
+    ma1445_test.go:50: MA1445 timed panel=true-131072-16384 pair=3 arm=1 ns=2694475 bytes=2244608 allocs=3
+    ma1445_test.go:50: MA1445 timed panel=true-131072-16384 pair=3 arm=0 ns=2998643 bytes=4341760 allocs=4
+    ma1445_test.go:50: MA1445 timed panel=true-131072-16384 pair=4 arm=0 ns=2395885 bytes=4341760 allocs=4
+    ma1445_test.go:50: MA1445 timed panel=true-131072-16384 pair=4 arm=1 ns=3318102 bytes=2244608 allocs=3
+    ma1445_test.go:29: MA1445 exact panel=true-131072-98304 rows=265 size=98304
+    ma1445_test.go:50: MA1445 timed panel=true-131072-98304 pair=0 arm=0 ns=6014676 bytes=17006648 allocs=4
+    ma1445_test.go:50: MA1445 timed panel=true-131072-98304 pair=0 arm=1 ns=3738563 bytes=2326528 allocs=3
+    ma1445_test.go:50: MA1445 timed panel=true-131072-98304 pair=1 arm=1 ns=3054523 bytes=2326528 allocs=3
+    ma1445_test.go:50: MA1445 timed panel=true-131072-98304 pair=1 arm=0 ns=6561565 bytes=17006592 allocs=4
+    ma1445_test.go:50: MA1445 timed panel=true-131072-98304 pair=2 arm=0 ns=4196674 bytes=17006592 allocs=4
+    ma1445_test.go:50: MA1445 timed panel=true-131072-98304 pair=2 arm=1 ns=3836786 bytes=2326528 allocs=3
+    ma1445_test.go:50: MA1445 timed panel=true-131072-98304 pair=3 arm=1 ns=3618485 bytes=2326528 allocs=3
+    ma1445_test.go:50: MA1445 timed panel=true-131072-98304 pair=3 arm=0 ns=6548678 bytes=17006592 allocs=4
+    ma1445_test.go:50: MA1445 timed panel=true-131072-98304 pair=4 arm=0 ns=4325318 bytes=17006592 allocs=4
+    ma1445_test.go:50: MA1445 timed panel=true-131072-98304 pair=4 arm=1 ns=3880540 bytes=2326528 allocs=3
+    ma1445_test.go:29: MA1445 exact panel=true-196608-16384 rows=398 size=16384
+    ma1445_test.go:29: MA1445 exact panel=true-196608-98304 rows=398 size=98304
+--- PASS: TestMA1445SparseCover (1.11s)
+PASS
+ok  	zeros3	1.118s

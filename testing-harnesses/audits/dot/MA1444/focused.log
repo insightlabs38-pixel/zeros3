@@ -1,0 +1,67 @@
+=== RUN   TestMA1444PackedCoverExact
+    ma1444_test.go:65: MA1444 exact panel=release-false-256 rows=256 budget=16384 size=16384
+    ma1444_test.go:86: MA1444 timed panel=release-false-256 pair=0 arm=0 ns=6923563 bytes=4710400 allocs=4
+    ma1444_test.go:86: MA1444 timed panel=release-false-256 pair=0 arm=1 ns=9741106 bytes=4710400 allocs=3
+    ma1444_test.go:86: MA1444 timed panel=release-false-256 pair=1 arm=1 ns=7670585 bytes=4710400 allocs=3
+    ma1444_test.go:86: MA1444 timed panel=release-false-256 pair=1 arm=0 ns=6666966 bytes=4710400 allocs=4
+    ma1444_test.go:86: MA1444 timed panel=release-false-256 pair=2 arm=0 ns=7391515 bytes=4710400 allocs=4
+    ma1444_test.go:86: MA1444 timed panel=release-false-256 pair=2 arm=1 ns=7766681 bytes=4710400 allocs=3
+    ma1444_test.go:86: MA1444 timed panel=release-false-256 pair=3 arm=1 ns=6285732 bytes=4710400 allocs=3
+    ma1444_test.go:86: MA1444 timed panel=release-false-256 pair=3 arm=0 ns=7307826 bytes=4710400 allocs=4
+    ma1444_test.go:86: MA1444 timed panel=release-false-256 pair=4 arm=0 ns=7239499 bytes=4710400 allocs=4
+    ma1444_test.go:86: MA1444 timed panel=release-false-256 pair=4 arm=1 ns=5985950 bytes=4710400 allocs=3
+    ma1444_test.go:86: MA1444 timed panel=release-false-256 pair=5 arm=1 ns=6459650 bytes=4710400 allocs=3
+    ma1444_test.go:86: MA1444 timed panel=release-false-256 pair=5 arm=0 ns=5959070 bytes=4710400 allocs=4
+    ma1444_test.go:86: MA1444 timed panel=release-false-256 pair=6 arm=0 ns=5281530 bytes=4710400 allocs=4
+    ma1444_test.go:86: MA1444 timed panel=release-false-256 pair=6 arm=1 ns=5939873 bytes=4710400 allocs=3
+    ma1444_test.go:65: MA1444 exact panel=release-false-1024 rows=1024 budget=98304 size=98304
+    ma1444_test.go:86: MA1444 timed panel=release-false-1024 pair=0 arm=0 ns=47276747 bytes=18817024 allocs=4
+    ma1444_test.go:86: MA1444 timed panel=release-false-1024 pair=0 arm=1 ns=38267200 bytes=18817024 allocs=3
+    ma1444_test.go:86: MA1444 timed panel=release-false-1024 pair=1 arm=1 ns=39659043 bytes=18817032 allocs=3
+    ma1444_test.go:86: MA1444 timed panel=release-false-1024 pair=1 arm=0 ns=263672049 bytes=18817024 allocs=4
+    ma1444_test.go:86: MA1444 timed panel=release-false-1024 pair=2 arm=0 ns=55780866 bytes=18817024 allocs=4
+    ma1444_test.go:86: MA1444 timed panel=release-false-1024 pair=2 arm=1 ns=48048094 bytes=18817024 allocs=3
+    ma1444_test.go:86: MA1444 timed panel=release-false-1024 pair=3 arm=1 ns=42408269 bytes=18817024 allocs=3
+    ma1444_test.go:86: MA1444 timed panel=release-false-1024 pair=3 arm=0 ns=48142866 bytes=18817024 allocs=4
+    ma1444_test.go:86: MA1444 timed panel=release-false-1024 pair=4 arm=0 ns=49194259 bytes=18817024 allocs=4
+    ma1444_test.go:86: MA1444 timed panel=release-false-1024 pair=4 arm=1 ns=34583168 bytes=18817024 allocs=3
+    ma1444_test.go:86: MA1444 timed panel=release-false-1024 pair=5 arm=1 ns=44634487 bytes=18817024 allocs=3
+    ma1444_test.go:86: MA1444 timed panel=release-false-1024 pair=5 arm=0 ns=51154268 bytes=18817024 allocs=4
+    ma1444_test.go:86: MA1444 timed panel=release-false-1024 pair=6 arm=0 ns=47057131 bytes=18817024 allocs=4
+    ma1444_test.go:86: MA1444 timed panel=release-false-1024 pair=6 arm=1 ns=39574951 bytes=18817024 allocs=3
+    ma1444_test.go:65: MA1444 exact panel=release-true-256 rows=256 budget=16384 size=16384
+    ma1444_test.go:86: MA1444 timed panel=release-true-256 pair=0 arm=0 ns=9926315 bytes=4800512 allocs=4
+    ma1444_test.go:86: MA1444 timed panel=release-true-256 pair=0 arm=1 ns=9109075 bytes=4800512 allocs=3
+    ma1444_test.go:86: MA1444 timed panel=release-true-256 pair=1 arm=1 ns=7630177 bytes=4800512 allocs=3
+    ma1444_test.go:86: MA1444 timed panel=release-true-256 pair=1 arm=0 ns=7434718 bytes=4800512 allocs=4
+    ma1444_test.go:86: MA1444 timed panel=release-true-256 pair=2 arm=0 ns=8342375 bytes=4800512 allocs=4
+    ma1444_test.go:86: MA1444 timed panel=release-true-256 pair=2 arm=1 ns=9389522 bytes=4800512 allocs=3
+    ma1444_test.go:86: MA1444 timed panel=release-true-256 pair=3 arm=1 ns=7674404 bytes=4800512 allocs=3
+    ma1444_test.go:86: MA1444 timed panel=release-true-256 pair=3 arm=0 ns=7958968 bytes=4800512 allocs=4
+    ma1444_test.go:86: MA1444 timed panel=release-true-256 pair=4 arm=0 ns=6307865 bytes=4800512 allocs=4
+    ma1444_test.go:86: MA1444 timed panel=release-true-256 pair=4 arm=1 ns=8242734 bytes=4800512 allocs=3
+    ma1444_test.go:86: MA1444 timed panel=release-true-256 pair=5 arm=1 ns=8724473 bytes=4800512 allocs=3
+    ma1444_test.go:86: MA1444 timed panel=release-true-256 pair=5 arm=0 ns=8993936 bytes=4800512 allocs=4
+    ma1444_test.go:86: MA1444 timed panel=release-true-256 pair=6 arm=0 ns=7501258 bytes=4800512 allocs=4
+    ma1444_test.go:86: MA1444 timed panel=release-true-256 pair=6 arm=1 ns=6440720 bytes=4800512 allocs=3
+    ma1444_test.go:65: MA1444 exact panel=release-true-1024 rows=1024 budget=98304 size=98304
+    ma1444_test.go:86: MA1444 timed panel=release-true-1024 pair=0 arm=0 ns=57435468 bytes=19243008 allocs=4
+    ma1444_test.go:86: MA1444 timed panel=release-true-1024 pair=0 arm=1 ns=47389016 bytes=19243008 allocs=3
+    ma1444_test.go:86: MA1444 timed panel=release-true-1024 pair=1 arm=1 ns=42086620 bytes=19243008 allocs=3
+    ma1444_test.go:86: MA1444 timed panel=release-true-1024 pair=1 arm=0 ns=49952497 bytes=19243008 allocs=4
+    ma1444_test.go:86: MA1444 timed panel=release-true-1024 pair=2 arm=0 ns=55469334 bytes=19243008 allocs=4
+    ma1444_test.go:86: MA1444 timed panel=release-true-1024 pair=2 arm=1 ns=215374422 bytes=19243008 allocs=3
+    ma1444_test.go:86: MA1444 timed panel=release-true-1024 pair=3 arm=1 ns=48814476 bytes=19243008 allocs=3
+    ma1444_test.go:86: MA1444 timed panel=release-true-1024 pair=3 arm=0 ns=48482203 bytes=19243008 allocs=4
+    ma1444_test.go:86: MA1444 timed panel=release-true-1024 pair=4 arm=0 ns=53506811 bytes=19243008 allocs=4
+    ma1444_test.go:86: MA1444 timed panel=release-true-1024 pair=4 arm=1 ns=40306909 bytes=19243008 allocs=3
+    ma1444_test.go:86: MA1444 timed panel=release-true-1024 pair=5 arm=1 ns=40151345 bytes=19243008 allocs=3
+    ma1444_test.go:86: MA1444 timed panel=release-true-1024 pair=5 arm=0 ns=48430155 bytes=19243008 allocs=4
+    ma1444_test.go:86: MA1444 timed panel=release-true-1024 pair=6 arm=0 ns=50519126 bytes=19243008 allocs=4
+    ma1444_test.go:86: MA1444 timed panel=release-true-1024 pair=6 arm=1 ns=40811490 bytes=19243008 allocs=3
+    ma1444_test.go:65: MA1444 exact panel=max-distinct-count rows=65536 budget=16384 size=1024
+    ma1444_test.go:65: MA1444 exact panel=cross-record rows=3 budget=1900 size=1024
+    ma1444_test.go:65: MA1444 exact panel=empty rows=0 budget=16384 size=0
+--- PASS: TestMA1444PackedCoverExact (4.23s)
+PASS
+ok  	zeros3	4.244s
