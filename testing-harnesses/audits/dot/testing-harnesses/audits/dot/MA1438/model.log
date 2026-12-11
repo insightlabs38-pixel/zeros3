@@ -1,0 +1,150 @@
+mfalse-n0-pfalse records=1627 sizes=85..124667 raw=12530170 actual=3575826 blocks=3579904 exact_saving=8908788 framing_delta=45556
+ exact_credit cap=131072 ascending=(127323, 35411) descending=(131063, 104732) top_oracle=131072
+ exact_credit cap=4194304 ascending=(4188747, 2785972) descending=(4194300, 3218459) top_oracle=4194304
+ stock-soft-128KiB abstain=0 error_p01/10/50/90=-32.07/-15.88/-2.10/+11.89% median_abs=7.98% median_read=149339 max_read=229062 min_error=-42.41% median_direct_credit=112889
+ stock-hard-128KiB abstain=0 error_p01/10/50/90=-33.75/-12.21/+2.18/+20.45% median_abs=8.21% median_read=110134 max_read=130911 min_error=-57.16% median_direct_credit=80799
+ size-fixed-128KiB abstain=512/512
+ stock-hard-256KiB abstain=0 error_p01/10/50/90=-20.12/-10.01/+2.63/+13.82% median_abs=6.70% median_read=241244 max_read=262116 min_error=-30.43% median_direct_credit=179644
+ size-fixed-256KiB quotas=[4, 2, 1, 1] one-sided 99% Hoeffding radius=84.41 percentage points of logical bytes
+ size-fixed-256KiB abstain=0 error_p01/10/50/90=-26.63/-13.95/+0.58/+14.78% median_abs=6.55% median_read=162161 max_read=229565 min_error=-45.56% median_direct_credit=122483
+ stock-hard-1024KiB abstain=0 error_p01/10/50/90=-11.40/-6.95/+0.90/+10.47% median_abs=4.36% median_read=496496 max_read=849502 min_error=-18.82% median_direct_credit=375852
+ size-fixed-1024KiB quotas=[12, 5, 9, 2] one-sided 99% Hoeffding radius=32.90 percentage points of logical bytes
+ size-fixed-1024KiB abstain=0 error_p01/10/50/90=-8.92/-4.93/+0.93/+7.42% median_abs=3.41% median_read=598370 max_read=766210 min_error=-11.35% median_direct_credit=449978
+mfalse-n0-ptrue records=1503 sizes=85..124667 raw=11671067 actual=3316676 blocks=3317760 exact_saving=8312307 framing_delta=42084
+ exact_credit cap=131072 ascending=(130466, 40363) descending=(131063, 104732) top_oracle=131072
+ exact_credit cap=4194304 ascending=(4183714, 2804525) descending=(4194277, 3229009) top_oracle=4194304
+ stock-soft-128KiB abstain=0 error_p01/10/50/90=-31.69/-16.20/-2.34/+12.20% median_abs=7.99% median_read=148878 max_read=234305 min_error=-42.19% median_direct_credit=113524
+ stock-hard-128KiB abstain=0 error_p01/10/50/90=-33.99/-13.11/+2.61/+20.94% median_abs=7.87% median_read=109617 max_read=131047 min_error=-57.01% median_direct_credit=82189
+ size-fixed-128KiB abstain=512/512
+ stock-hard-256KiB abstain=0 error_p01/10/50/90=-26.27/-11.24/+3.02/+14.89% median_abs=6.88% median_read=239174 max_read=262049 min_error=-30.99% median_direct_credit=179327
+ size-fixed-256KiB quotas=[4, 2, 1, 1] one-sided 99% Hoeffding radius=83.92 percentage points of logical bytes
+ size-fixed-256KiB abstain=0 error_p01/10/50/90=-25.77/-14.61/+0.12/+15.47% median_abs=7.31% median_read=166122 max_read=232340 min_error=-36.61% median_direct_credit=125969
+ stock-hard-1024KiB abstain=0 error_p01/10/50/90=-12.20/-8.00/+0.93/+11.64% median_abs=4.36% median_read=511821 max_read=891395 min_error=-13.99% median_direct_credit=386448
+ size-fixed-1024KiB quotas=[12, 5, 9, 2] one-sided 99% Hoeffding radius=32.98 percentage points of logical bytes
+ size-fixed-1024KiB abstain=0 error_p01/10/50/90=-9.67/-5.10/+1.18/+7.36% median_abs=3.18% median_read=596147 max_read=763810 min_error=-14.78% median_direct_credit=446720
+mfalse-n4-pfalse records=1633 sizes=85..124667 raw=12531154 actual=5533135 blocks=5533696 exact_saving=6952295 framing_delta=45724
+ exact_credit cap=131072 ascending=(130759, 25253) descending=(131063, 100177) top_oracle=131072
+ exact_credit cap=4194304 ascending=(4179581, 2075446) descending=(4194282, 2633744) top_oracle=4194304
+ stock-soft-128KiB abstain=0 error_p01/10/50/90=-54.34/-40.89/-0.88/+45.32% median_abs=31.74% median_read=149614 max_read=229062 min_error=-62.77% median_direct_credit=99149
+ stock-hard-128KiB abstain=0 error_p01/10/50/90=-56.29/-40.32/-2.75/+58.11% median_abs=31.57% median_read=108661 max_read=130832 min_error=-72.30% median_direct_credit=59577
+ size-fixed-128KiB abstain=512/512
+ stock-hard-256KiB abstain=0 error_p01/10/50/90=-43.83/-32.58/+3.28/+40.18% median_abs=16.72% median_read=241427 max_read=262116 min_error=-50.88% median_direct_credit=141559
+ size-fixed-256KiB quotas=[4, 2, 1, 1] one-sided 99% Hoeffding radius=83.58 percentage points of logical bytes
+ size-fixed-256KiB abstain=0 error_p01/10/50/90=-51.43/-35.89/-10.44/+63.62% median_abs=22.89% median_read=160789 max_read=236072 min_error=-55.61% median_direct_credit=104794
+ stock-hard-1024KiB abstain=0 error_p01/10/50/90=-33.75/-22.85/-0.73/+23.62% median_abs=13.20% median_read=501554 max_read=849502 min_error=-41.44% median_direct_credit=313090
+ size-fixed-1024KiB quotas=[12, 5, 9, 2] one-sided 99% Hoeffding radius=32.86 percentage points of logical bytes
+ size-fixed-1024KiB abstain=0 error_p01/10/50/90=-31.22/-16.93/+0.41/+19.79% median_abs=9.39% median_read=591111 max_read=736189 min_error=-35.86% median_direct_credit=362083
+mfalse-n4-ptrue records=1508 sizes=85..124667 raw=11671887 actual=5150703 blocks=5152768 exact_saving=6478960 framing_delta=42224
+ exact_credit cap=131072 ascending=(129640, 25425) descending=(131063, 100177) top_oracle=131072
+ exact_credit cap=4194304 ascending=(4183699, 2121159) descending=(4194250, 2637824) top_oracle=4194304
+ stock-soft-128KiB abstain=0 error_p01/10/50/90=-56.00/-43.77/+1.46/+45.93% median_abs=34.08% median_read=149236 max_read=234305 min_error=-62.77% median_direct_credit=99553
+ stock-hard-128KiB abstain=0 error_p01/10/50/90=-57.17/-40.65/+2.48/+71.31% median_abs=34.23% median_read=108445 max_read=131047 min_error=-72.31% median_direct_credit=57079
+ size-fixed-128KiB abstain=512/512
+ stock-hard-256KiB abstain=0 error_p01/10/50/90=-49.16/-33.91/+4.13/+37.85% median_abs=17.52% median_read=240033 max_read=262049 min_error=-55.55% median_direct_credit=141479
+ size-fixed-256KiB quotas=[4, 2, 1, 1] one-sided 99% Hoeffding radius=83.09 percentage points of logical bytes
+ size-fixed-256KiB abstain=0 error_p01/10/50/90=-47.83/-35.33/-13.93/+62.83% median_abs=24.68% median_read=161959 max_read=229510 min_error=-58.43% median_direct_credit=106238
+ stock-hard-1024KiB abstain=0 error_p01/10/50/90=-34.41/-19.65/+2.05/+25.20% median_abs=11.63% median_read=509439 max_read=847606 min_error=-38.20% median_direct_credit=310180
+ size-fixed-1024KiB quotas=[12, 5, 9, 2] one-sided 99% Hoeffding radius=32.98 percentage points of logical bytes
+ size-fixed-1024KiB abstain=0 error_p01/10/50/90=-28.11/-17.46/-1.53/+19.18% median_abs=9.85% median_read=593151 max_read=756288 min_error=-32.27% median_direct_credit=358738
+mfalse-n2-pfalse records=1637 sizes=85..124667 raw=12531874 actual=7806593 blocks=7806976 exact_saving=4679445 framing_delta=45836
+ exact_credit cap=131072 ascending=(128332, 15678) descending=(131063, 100177) top_oracle=131072
+ exact_credit cap=4194304 ascending=(4188191, 1396065) descending=(4194287, 1824120) top_oracle=4194304
+ stock-soft-128KiB abstain=0 error_p01/10/50/90=-63.17/-48.43/-2.87/+33.20% median_abs=18.07% median_read=150657 max_read=227359 min_error=-73.60% median_direct_credit=66242
+ stock-hard-128KiB abstain=0 error_p01/10/50/90=-66.26/-37.67/+7.06/+60.53% median_abs=24.99% median_read=109539 max_read=131024 min_error=-80.36% median_direct_credit=32616
+ size-fixed-128KiB abstain=512/512
+ stock-hard-256KiB abstain=0 error_p01/10/50/90=-50.41/-25.04/-0.71/+27.57% median_abs=13.71% median_read=242004 max_read=262116 min_error=-65.18% median_direct_credit=103678
+ size-fixed-256KiB quotas=[4, 2, 1, 1] one-sided 99% Hoeffding radius=85.13 percentage points of logical bytes
+ size-fixed-256KiB abstain=0 error_p01/10/50/90=-56.25/-40.31/+15.58/+39.74% median_abs=29.01% median_read=160785 max_read=236030 min_error=-62.02% median_direct_credit=83889
+ stock-hard-1024KiB abstain=0 error_p01/10/50/90=-29.51/-17.56/+2.05/+18.96% median_abs=9.69% median_read=488127 max_read=780837 min_error=-43.68% median_direct_credit=204886
+ size-fixed-1024KiB quotas=[16, 3, 10, 1] one-sided 99% Hoeffding radius=32.72 percentage points of logical bytes
+ size-fixed-1024KiB abstain=0 error_p01/10/50/90=-26.17/-14.46/-0.42/+15.43% median_abs=8.60% median_read=579871 max_read=741170 min_error=-32.47% median_direct_credit=235972
+mfalse-n2-ptrue records=1512 sizes=85..124667 raw=11672607 actual=7279830 blocks=7282688 exact_saving=4350441 framing_delta=42336
+ exact_credit cap=131072 ascending=(127204, 17932) descending=(131063, 100177) top_oracle=131072
+ exact_credit cap=4194304 ascending=(4191915, 1426122) descending=(4194284, 1804108) top_oracle=4194304
+ stock-soft-128KiB abstain=0 error_p01/10/50/90=-68.86/-35.33/-3.28/+35.27% median_abs=18.38% median_read=148844 max_read=230388 min_error=-73.65% median_direct_credit=62953
+ stock-hard-128KiB abstain=0 error_p01/10/50/90=-69.69/-33.12/+4.80/+60.34% median_abs=24.02% median_read=110231 max_read=131056 min_error=-80.40% median_direct_credit=29062
+ size-fixed-128KiB abstain=512/512
+ stock-hard-256KiB abstain=0 error_p01/10/50/90=-45.49/-29.88/-0.54/+23.85% median_abs=12.96% median_read=239663 max_read=262105 min_error=-68.16% median_direct_credit=103259
+ size-fixed-256KiB quotas=[4, 2, 1, 1] one-sided 99% Hoeffding radius=84.72 percentage points of logical bytes
+ size-fixed-256KiB abstain=0 error_p01/10/50/90=-55.21/-42.77/-3.95/+39.43% median_abs=30.17% median_read=159558 max_read=240926 min_error=-56.25% median_direct_credit=85832
+ stock-hard-1024KiB abstain=0 error_p01/10/50/90=-31.95/-16.42/+2.19/+18.22% median_abs=9.35% median_read=495517 max_read=849891 min_error=-36.03% median_direct_credit=204843
+ size-fixed-1024KiB quotas=[16, 3, 10, 1] one-sided 99% Hoeffding radius=33.10 percentage points of logical bytes
+ size-fixed-1024KiB abstain=0 error_p01/10/50/90=-28.85/-16.49/+0.02/+17.16% median_abs=8.88% median_read=574798 max_read=731214 min_error=-37.11% median_direct_credit=233027
+mtrue-n0-pfalse records=667 sizes=85..128770 raw=7269794 actual=1609249 blocks=1609728 exact_saving=5641869 framing_delta=18676
+ exact_credit cap=131072 ascending=(128025, 71046) descending=(131008, 115266) top_oracle=131072
+ exact_credit cap=4194304 ascending=(4158081, 3189206) descending=(4194302, 3351249) top_oracle=4194304
+ stock-soft-128KiB abstain=0 error_p01/10/50/90=-23.73/-17.13/+0.81/+14.89% median_abs=6.70% median_read=167768 max_read=256969 min_error=-25.92% median_direct_credit=130746
+ stock-hard-128KiB abstain=0 error_p01/10/50/90=-23.53/-19.05/-9.12/+19.58% median_abs=11.43% median_read=104627 max_read=130930 min_error=-26.68% median_direct_credit=83471
+ size-fixed-128KiB abstain=512/512
+ stock-hard-256KiB abstain=0 error_p01/10/50/90=-18.63/-6.48/+1.58/+14.86% median_abs=4.74% median_read=232779 max_read=262089 min_error=-22.89% median_direct_credit=182323
+ size-fixed-256KiB quotas=[1, 4, 1, 1] one-sided 99% Hoeffding radius=92.75 percentage points of logical bytes
+ size-fixed-256KiB abstain=0 error_p01/10/50/90=-29.17/-16.34/-0.94/+24.14% median_abs=9.77% median_read=169604 max_read=237309 min_error=-34.53% median_direct_credit=131561
+ stock-hard-1024KiB abstain=0 error_p01/10/50/90=-11.49/-6.60/-0.64/+10.81% median_abs=3.86% median_read=660028 max_read=1037652 min_error=-13.72% median_direct_credit=526921
+ size-fixed-1024KiB quotas=[10, 9, 5, 2] one-sided 99% Hoeffding radius=36.80 percentage points of logical bytes
+ size-fixed-1024KiB abstain=0 error_p01/10/50/90=-12.96/-7.48/+0.05/+9.63% median_abs=4.80% median_read=604399 max_read=753757 min_error=-14.91% median_direct_credit=478250
+mtrue-n0-ptrue records=613 sizes=85..128770 raw=6733282 actual=1477289 blocks=1478656 exact_saving=5238829 framing_delta=17164
+ exact_credit cap=131072 ascending=(128984, 74166) descending=(131008, 115266) top_oracle=131072
+ exact_credit cap=4194304 ascending=(4183701, 3219799) descending=(4194281, 3355758) top_oracle=4194304
+ stock-soft-128KiB abstain=0 error_p01/10/50/90=-21.77/-15.86/+1.55/+13.16% median_abs=6.85% median_read=155625 max_read=259658 min_error=-24.34% median_direct_credit=122155
+ stock-hard-128KiB abstain=0 error_p01/10/50/90=-22.87/-16.87/-7.49/+15.46% median_abs=10.45% median_read=107273 max_read=131037 min_error=-24.63% median_direct_credit=85592
+ size-fixed-128KiB abstain=512/512
+ stock-hard-256KiB abstain=0 error_p01/10/50/90=-14.95/-6.10/+1.79/+12.40% median_abs=4.72% median_read=230975 max_read=262120 min_error=-20.13% median_direct_credit=182163
+ size-fixed-256KiB quotas=[4, 4, 1, 1] one-sided 99% Hoeffding radius=93.38 percentage points of logical bytes
+ size-fixed-256KiB abstain=0 error_p01/10/50/90=-24.79/-14.71/-0.37/+24.03% median_abs=8.57% median_read=166051 max_read=239346 min_error=-32.67% median_direct_credit=129972
+ stock-hard-1024KiB abstain=0 error_p01/10/50/90=-10.98/-5.99/-0.42/+7.36% median_abs=3.55% median_read=659918 max_read=1013718 min_error=-14.48% median_direct_credit=528113
+ size-fixed-1024KiB quotas=[9, 15, 2, 10] one-sided 99% Hoeffding radius=36.93 percentage points of logical bytes
+ size-fixed-1024KiB abstain=0 error_p01/10/50/90=-11.75/-6.97/+0.72/+10.37% median_abs=4.18% median_read=598457 max_read=749390 min_error=-13.73% median_direct_credit=474807
+mtrue-n4-pfalse records=674 sizes=85..128770 raw=7270910 actual=3010168 blocks=3010560 exact_saving=4241870 framing_delta=18872
+ exact_credit cap=131072 ascending=(130552, 61336) descending=(131042, 114592) top_oracle=131072
+ exact_credit cap=4194304 ascending=(4181828, 2350169) descending=(4194262, 2608713) top_oracle=4194304
+ stock-soft-128KiB abstain=0 error_p01/10/50/90=-59.20/-54.94/+0.28/+49.46% median_abs=42.08% median_read=167360 max_read=259372 min_error=-60.37% median_direct_credit=112913
+ stock-hard-128KiB abstain=0 error_p01/10/50/90=-59.09/-55.52/+8.53/+58.30% median_abs=46.99% median_read=104017 max_read=130930 min_error=-60.78% median_direct_credit=67714
+ size-fixed-128KiB abstain=512/512
+ stock-hard-256KiB abstain=0 error_p01/10/50/90=-56.47/-47.72/-0.84/+45.43% median_abs=18.43% median_read=235274 max_read=262089 min_error=-58.75% median_direct_credit=142616
+ size-fixed-256KiB quotas=[1, 1, 4, 1] one-sided 99% Hoeffding radius=93.42 percentage points of logical bytes
+ size-fixed-256KiB abstain=0 error_p01/10/50/90=-55.80/-45.35/-21.35/+82.39% median_abs=37.14% median_read=166875 max_read=236894 min_error=-57.33% median_direct_credit=108405
+ stock-hard-1024KiB abstain=0 error_p01/10/50/90=-42.69/-24.02/+0.08/+24.58% median_abs=12.56% median_read=629131 max_read=982909 min_error=-48.63% median_direct_credit=398490
+ size-fixed-1024KiB quotas=[10, 5, 9, 2] one-sided 99% Hoeffding radius=36.15 percentage points of logical bytes
+ size-fixed-1024KiB abstain=0 error_p01/10/50/90=-35.86/-21.63/+0.89/+25.92% median_abs=12.29% median_read=599397 max_read=740525 min_error=-48.05% median_direct_credit=364154
+mtrue-n4-ptrue records=621 sizes=85..128770 raw=6734562 actual=2812880 blocks=2813952 exact_saving=3904294 framing_delta=17388
+ exact_credit cap=131072 ascending=(126621, 63507) descending=(131042, 114592) top_oracle=131072
+ exact_credit cap=4194304 ascending=(4163292, 2297566) descending=(4194304, 2575749) top_oracle=3904294
+ stock-soft-128KiB abstain=0 error_p01/10/50/90=-58.42/-52.13/-1.17/+46.52% median_abs=27.93% median_read=156962 max_read=259658 min_error=-60.24% median_direct_credit=104335
+ stock-hard-128KiB abstain=0 error_p01/10/50/90=-59.46/-54.97/-2.23/+51.49% median_abs=46.87% median_read=107485 max_read=131037 min_error=-60.39% median_direct_credit=68008
+ size-fixed-128KiB abstain=512/512
+ stock-hard-256KiB abstain=0 error_p01/10/50/90=-54.34/-47.49/+0.70/+44.99% median_abs=22.19% median_read=235871 max_read=262117 min_error=-57.45% median_direct_credit=138729
+ size-fixed-256KiB quotas=[4, 2, 1, 1] one-sided 99% Hoeffding radius=94.01 percentage points of logical bytes
+ size-fixed-256KiB abstain=0 error_p01/10/50/90=-54.69/-44.75/-19.43/+80.72% median_abs=36.58% median_read=165146 max_read=229170 min_error=-59.94% median_direct_credit=105204
+ stock-hard-1024KiB abstain=0 error_p01/10/50/90=-40.29/-24.06/-0.16/+24.52% median_abs=12.91% median_read=624834 max_read=1010337 min_error=-49.14% median_direct_credit=384964
+ size-fixed-1024KiB quotas=[9, 7, 2, 10] one-sided 99% Hoeffding radius=36.21 percentage points of logical bytes
+ size-fixed-1024KiB abstain=0 error_p01/10/50/90=-35.93/-21.83/-0.19/+26.89% median_abs=13.38% median_read=595536 max_read=714867 min_error=-44.58% median_direct_credit=359700
+mtrue-n2-pfalse records=680 sizes=85..128770 raw=7271862 actual=4200830 blocks=4202496 exact_saving=3051992 framing_delta=19040
+ exact_credit cap=131072 ascending=(130893, 37647) descending=(131042, 114592) top_oracle=131072
+ exact_credit cap=4194304 ascending=(4162436, 1565638) descending=(4194240, 1976265) top_oracle=3051992
+ stock-soft-128KiB abstain=0 error_p01/10/50/90=-68.22/-32.81/+4.97/+42.50% median_abs=26.30% median_read=165562 max_read=259372 min_error=-68.26% median_direct_credit=73325
+ stock-hard-128KiB abstain=0 error_p01/10/50/90=-67.49/-65.54/+2.72/+45.93% median_abs=26.18% median_read=104627 max_read=130853 min_error=-68.89% median_direct_credit=49676
+ size-fixed-128KiB abstain=512/512
+ stock-hard-256KiB abstain=0 error_p01/10/50/90=-63.39/-30.71/+4.14/+41.56% median_abs=19.77% median_read=234385 max_read=262089 min_error=-68.79% median_direct_credit=97856
+ size-fixed-256KiB quotas=[1, 2, 4, 1] one-sided 99% Hoeffding radius=92.46 percentage points of logical bytes
+ size-fixed-256KiB abstain=0 error_p01/10/50/90=-60.36/-49.47/-15.90/+57.02% median_abs=37.84% median_read=170747 max_read=231804 min_error=-64.21% median_direct_credit=85401
+ stock-hard-1024KiB abstain=0 error_p01/10/50/90=-38.05/-21.38/-2.37/+22.32% median_abs=11.74% median_read=632947 max_read=1002785 min_error=-48.40% median_direct_credit=295962
+ size-fixed-1024KiB quotas=[10, 3, 11, 2] one-sided 99% Hoeffding radius=35.70 percentage points of logical bytes
+ size-fixed-1024KiB abstain=0 error_p01/10/50/90=-35.61/-22.16/-0.29/+20.67% median_abs=10.84% median_read=610549 max_read=779975 min_error=-43.23% median_direct_credit=270359
+mtrue-n2-ptrue records=626 sizes=85..128770 raw=6735350 actual=3924559 blocks=3928064 exact_saving=2793263 framing_delta=17528
+ exact_credit cap=131072 ascending=(126837, 37102) descending=(131042, 114592) top_oracle=131072
+ exact_credit cap=4194304 ascending=(4173617, 1579565) descending=(4194281, 1930183) top_oracle=2793263
+ stock-soft-128KiB abstain=0 error_p01/10/50/90=-68.50/-37.35/+2.72/+41.05% median_abs=26.63% median_read=156783 max_read=259594 min_error=-68.58% median_direct_credit=67854
+ stock-hard-128KiB abstain=0 error_p01/10/50/90=-68.45/-66.33/+1.84/+41.94% median_abs=26.04% median_read=107848 max_read=131037 min_error=-69.73% median_direct_credit=51651
+ size-fixed-128KiB abstain=512/512
+ stock-hard-256KiB abstain=0 error_p01/10/50/90=-60.25/-32.66/+3.44/+38.25% median_abs=18.38% median_read=234791 max_read=262137 min_error=-69.07% median_direct_credit=93188
+ size-fixed-256KiB quotas=[4, 3, 1, 1] one-sided 99% Hoeffding radius=93.07 percentage points of logical bytes
+ size-fixed-256KiB abstain=0 error_p01/10/50/90=-60.22/-47.76/-12.22/+56.73% median_abs=36.92% median_read=165092 max_read=235744 min_error=-64.10% median_direct_credit=68222
+ stock-hard-1024KiB abstain=0 error_p01/10/50/90=-38.13/-21.23/+2.91/+21.65% median_abs=11.82% median_read=629733 max_read=987015 min_error=-55.89% median_direct_credit=268861
+ size-fixed-1024KiB quotas=[11, 5, 2, 10] one-sided 99% Hoeffding radius=35.77 percentage points of logical bytes
+ size-fixed-1024KiB abstain=0 error_p01/10/50/90=-37.65/-19.65/+0.47/+21.31% median_abs=10.22% median_read=609324 max_read=766249 min_error=-43.36% median_direct_credit=262695
+pool stock-soft-128KiB accepted=6144/6144 median_abs=14.63% p01=-63.39% worst=-73.65% <=-20%=1283/6144
+pool stock-hard-128KiB accepted=6144/6144 median_abs=19.52% p01=-67.49% worst=-80.40% <=-20%=1449/6144
+pool stock-hard-256KiB accepted=6144/6144 median_abs=11.61% p01=-51.83% worst=-69.07% <=-20%=828/6144
+pool size-fixed-256KiB accepted=6144/6144 median_abs=22.55% p01=-55.33% worst=-64.21% <=-20%=1808/6144
+pool stock-hard-1024KiB accepted=6144/6144 median_abs=7.96% p01=-35.80% worst=-55.89% <=-20%=463/6144
+pool size-fixed-1024KiB accepted=6144/6144 median_abs=7.13% p01=-31.39% worst=-48.05% <=-20%=362/6144
