@@ -1,0 +1,52 @@
+=== RUN   TestMA1417RawScreen
+=== RUN   TestMA1417RawScreen/many-small-mixed
+    ma1417_raw_screen_test.go:124: MA1417 shape=many-small-mixed pair=0 mode=0 candidates=10 read=117390 ns=4666070 alloc=1890864
+    ma1417_raw_screen_test.go:124: MA1417 shape=many-small-mixed pair=0 mode=1 candidates=10 read=117390 ns=4246678 alloc=1842224
+    ma1417_raw_screen_test.go:124: MA1417 shape=many-small-mixed pair=1 mode=1 candidates=10 read=117390 ns=4236253 alloc=1842224
+    ma1417_raw_screen_test.go:124: MA1417 shape=many-small-mixed pair=1 mode=0 candidates=10 read=117390 ns=4679371 alloc=1890864
+    ma1417_raw_screen_test.go:124: MA1417 shape=many-small-mixed pair=2 mode=0 candidates=10 read=117390 ns=4643156 alloc=1890880
+    ma1417_raw_screen_test.go:124: MA1417 shape=many-small-mixed pair=2 mode=1 candidates=10 read=117390 ns=4300910 alloc=1842224
+    ma1417_raw_screen_test.go:124: MA1417 shape=many-small-mixed pair=3 mode=1 candidates=10 read=117390 ns=3862670 alloc=1842224
+    ma1417_raw_screen_test.go:124: MA1417 shape=many-small-mixed pair=3 mode=0 candidates=10 read=117390 ns=4168260 alloc=1890864
+    ma1417_raw_screen_test.go:124: MA1417 shape=many-small-mixed pair=4 mode=0 candidates=10 read=117390 ns=4697017 alloc=1890880
+    ma1417_raw_screen_test.go:124: MA1417 shape=many-small-mixed pair=4 mode=1 candidates=10 read=117390 ns=3980327 alloc=1842224
+    ma1417_raw_screen_test.go:124: MA1417 shape=many-small-mixed pair=5 mode=1 candidates=10 read=117390 ns=3750230 alloc=1842224
+    ma1417_raw_screen_test.go:124: MA1417 shape=many-small-mixed pair=5 mode=0 candidates=10 read=117390 ns=3824522 alloc=1890864
+    ma1417_raw_screen_test.go:124: MA1417 shape=many-small-mixed pair=6 mode=0 candidates=10 read=117390 ns=3926786 alloc=1890864
+    ma1417_raw_screen_test.go:124: MA1417 shape=many-small-mixed pair=6 mode=1 candidates=10 read=117390 ns=4146137 alloc=1842240
+=== RUN   TestMA1417RawScreen/wide-cold-mixed
+    ma1417_raw_screen_test.go:124: MA1417 shape=wide-cold-mixed pair=0 mode=0 candidates=6 read=910113 ns=9206942 alloc=2331360
+    ma1417_raw_screen_test.go:124: MA1417 shape=wide-cold-mixed pair=0 mode=1 candidates=6 read=910113 ns=9229616 alloc=2328672
+    ma1417_raw_screen_test.go:124: MA1417 shape=wide-cold-mixed pair=1 mode=1 candidates=6 read=910113 ns=12783900 alloc=2328672
+    ma1417_raw_screen_test.go:124: MA1417 shape=wide-cold-mixed pair=1 mode=0 candidates=6 read=910113 ns=10814464 alloc=2331360
+    ma1417_raw_screen_test.go:124: MA1417 shape=wide-cold-mixed pair=2 mode=0 candidates=6 read=910113 ns=8439154 alloc=2331360
+    ma1417_raw_screen_test.go:124: MA1417 shape=wide-cold-mixed pair=2 mode=1 candidates=6 read=910113 ns=8655722 alloc=2328672
+    ma1417_raw_screen_test.go:124: MA1417 shape=wide-cold-mixed pair=3 mode=1 candidates=6 read=910113 ns=8684053 alloc=2328672
+    ma1417_raw_screen_test.go:124: MA1417 shape=wide-cold-mixed pair=3 mode=0 candidates=6 read=910113 ns=10781786 alloc=2331360
+    ma1417_raw_screen_test.go:124: MA1417 shape=wide-cold-mixed pair=4 mode=0 candidates=6 read=910113 ns=8579259 alloc=2331360
+    ma1417_raw_screen_test.go:124: MA1417 shape=wide-cold-mixed pair=4 mode=1 candidates=6 read=910113 ns=8678859 alloc=2328672
+    ma1417_raw_screen_test.go:124: MA1417 shape=wide-cold-mixed pair=5 mode=1 candidates=6 read=910113 ns=8403644 alloc=2328672
+    ma1417_raw_screen_test.go:124: MA1417 shape=wide-cold-mixed pair=5 mode=0 candidates=6 read=910113 ns=8512738 alloc=2331360
+    ma1417_raw_screen_test.go:124: MA1417 shape=wide-cold-mixed pair=6 mode=0 candidates=6 read=910113 ns=8827082 alloc=2331360
+    ma1417_raw_screen_test.go:124: MA1417 shape=wide-cold-mixed pair=6 mode=1 candidates=6 read=910113 ns=8429744 alloc=2328672
+=== RUN   TestMA1417RawScreen/dense-near-budget
+    ma1417_raw_screen_test.go:124: MA1417 shape=dense-near-budget pair=0 mode=0 candidates=2 read=40652 ns=2390085 alloc=2295248
+    ma1417_raw_screen_test.go:124: MA1417 shape=dense-near-budget pair=0 mode=1 candidates=2 read=40652 ns=3034006 alloc=2196944
+    ma1417_raw_screen_test.go:124: MA1417 shape=dense-near-budget pair=1 mode=1 candidates=2 read=40652 ns=6348560 alloc=2196944
+    ma1417_raw_screen_test.go:124: MA1417 shape=dense-near-budget pair=1 mode=0 candidates=2 read=40652 ns=3005547 alloc=2295248
+    ma1417_raw_screen_test.go:124: MA1417 shape=dense-near-budget pair=2 mode=0 candidates=2 read=40652 ns=2171665 alloc=2295248
+    ma1417_raw_screen_test.go:124: MA1417 shape=dense-near-budget pair=2 mode=1 candidates=2 read=40652 ns=2499770 alloc=2196944
+    ma1417_raw_screen_test.go:124: MA1417 shape=dense-near-budget pair=3 mode=1 candidates=2 read=40652 ns=2492149 alloc=2196944
+    ma1417_raw_screen_test.go:124: MA1417 shape=dense-near-budget pair=3 mode=0 candidates=2 read=40652 ns=2005474 alloc=2295248
+    ma1417_raw_screen_test.go:124: MA1417 shape=dense-near-budget pair=4 mode=0 candidates=2 read=40652 ns=2769516 alloc=2295248
+    ma1417_raw_screen_test.go:124: MA1417 shape=dense-near-budget pair=4 mode=1 candidates=2 read=40652 ns=2831871 alloc=2196944
+    ma1417_raw_screen_test.go:124: MA1417 shape=dense-near-budget pair=5 mode=1 candidates=2 read=40652 ns=2651589 alloc=2196944
+    ma1417_raw_screen_test.go:124: MA1417 shape=dense-near-budget pair=5 mode=0 candidates=2 read=40652 ns=1980367 alloc=2295248
+    ma1417_raw_screen_test.go:124: MA1417 shape=dense-near-budget pair=6 mode=0 candidates=2 read=40652 ns=2383179 alloc=2295248
+    ma1417_raw_screen_test.go:124: MA1417 shape=dense-near-budget pair=6 mode=1 candidates=2 read=40652 ns=2036812 alloc=2196944
+--- PASS: TestMA1417RawScreen (1.40s)
+    --- PASS: TestMA1417RawScreen/many-small-mixed (0.73s)
+    --- PASS: TestMA1417RawScreen/wide-cold-mixed (0.39s)
+    --- PASS: TestMA1417RawScreen/dense-near-budget (0.28s)
+PASS
+ok  	zeros3	1.411s
