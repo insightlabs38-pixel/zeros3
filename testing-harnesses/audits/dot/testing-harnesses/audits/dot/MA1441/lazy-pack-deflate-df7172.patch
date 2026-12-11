@@ -1,0 +1,32 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -12937,13 +12937,7 @@
+ 	return len(p), nil
+ }
+ 
+-func newPackCompressor() *packCompressor {
+-	fw, err := flate.NewWriter(io.Discard, packDeflateLevel)
+-	if err != nil {
+-		panic(err)
+-	}
+-	return &packCompressor{fw: fw}
+-}
++func newPackCompressor() *packCompressor { return &packCompressor{} }
+ 
+ // encode returns the payload and codec to store for data. The result
+ // aliases data or the compressor's buffer and is valid until the next call.
+@@ -12995,6 +12989,14 @@
+ 			return data, packCodecRaw
+ 		}
+ 		return c.out.b, packCodecDeflate
++	}
++	if c.fw == nil {
++		// Prepared-context small records never use the standard writer.
++		fw, err := flate.NewWriter(io.Discard, packDeflateLevel)
++		if err != nil {
++			panic(err)
++		}
++		c.fw = fw
+ 	}
+ 	c.fw.Reset(&c.out)
+ 	if _, err := c.fw.Write(data); err != nil {

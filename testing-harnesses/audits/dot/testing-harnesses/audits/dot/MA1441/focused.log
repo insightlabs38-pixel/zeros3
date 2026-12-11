@@ -1,0 +1,78 @@
+=== RUN   TestMA1441DeferredPackWriter
+    ma1441_deflate_test.go:92: MA1441 lane=empty pair=0 arm=0 ns=226986 bytes=748368 allocs=13
+    ma1441_deflate_test.go:92: MA1441 lane=empty pair=0 arm=1 ns=75 bytes=208 allocs=1
+    ma1441_deflate_test.go:92: MA1441 lane=empty pair=1 arm=1 ns=49 bytes=208 allocs=1
+    ma1441_deflate_test.go:92: MA1441 lane=empty pair=1 arm=0 ns=140061 bytes=748368 allocs=13
+    ma1441_deflate_test.go:92: MA1441 lane=empty pair=2 arm=0 ns=134167 bytes=748368 allocs=13
+    ma1441_deflate_test.go:92: MA1441 lane=empty pair=2 arm=1 ns=59 bytes=208 allocs=1
+    ma1441_deflate_test.go:92: MA1441 lane=empty pair=3 arm=1 ns=30 bytes=208 allocs=1
+    ma1441_deflate_test.go:92: MA1441 lane=empty pair=3 arm=0 ns=163121 bytes=748368 allocs=13
+    ma1441_deflate_test.go:92: MA1441 lane=empty pair=4 arm=0 ns=167261 bytes=748368 allocs=13
+    ma1441_deflate_test.go:92: MA1441 lane=empty pair=4 arm=1 ns=100 bytes=208 allocs=1
+    ma1441_deflate_test.go:92: MA1441 lane=empty pair=5 arm=1 ns=35 bytes=208 allocs=1
+    ma1441_deflate_test.go:92: MA1441 lane=empty pair=5 arm=0 ns=144704 bytes=748368 allocs=13
+    ma1441_deflate_test.go:92: MA1441 lane=empty pair=6 arm=0 ns=175454 bytes=748368 allocs=13
+    ma1441_deflate_test.go:92: MA1441 lane=empty pair=6 arm=1 ns=133 bytes=208 allocs=1
+    ma1441_deflate_test.go:92: MA1441 lane=small pair=0 arm=0 ns=407501 bytes=870784 allocs=74
+    ma1441_deflate_test.go:92: MA1441 lane=small pair=0 arm=1 ns=167209 bytes=122624 allocs=62
+    ma1441_deflate_test.go:92: MA1441 lane=small pair=1 arm=1 ns=154620 bytes=122629 allocs=62
+    ma1441_deflate_test.go:92: MA1441 lane=small pair=1 arm=0 ns=493715 bytes=870791 allocs=74
+    ma1441_deflate_test.go:92: MA1441 lane=small pair=2 arm=0 ns=475800 bytes=870790 allocs=74
+    ma1441_deflate_test.go:92: MA1441 lane=small pair=2 arm=1 ns=147970 bytes=122624 allocs=62
+    ma1441_deflate_test.go:92: MA1441 lane=small pair=3 arm=1 ns=149998 bytes=122624 allocs=62
+    ma1441_deflate_test.go:92: MA1441 lane=small pair=3 arm=0 ns=469994 bytes=870784 allocs=74
+    ma1441_deflate_test.go:92: MA1441 lane=small pair=4 arm=0 ns=451322 bytes=870784 allocs=74
+    ma1441_deflate_test.go:92: MA1441 lane=small pair=4 arm=1 ns=183183 bytes=122624 allocs=62
+    ma1441_deflate_test.go:92: MA1441 lane=small pair=5 arm=1 ns=158101 bytes=122624 allocs=62
+    ma1441_deflate_test.go:92: MA1441 lane=small pair=5 arm=0 ns=467233 bytes=870784 allocs=74
+    ma1441_deflate_test.go:92: MA1441 lane=small pair=6 arm=0 ns=454098 bytes=871062 allocs=74
+    ma1441_deflate_test.go:92: MA1441 lane=small pair=6 arm=1 ns=141436 bytes=122624 allocs=62
+    ma1441_deflate_test.go:92: MA1441 lane=large pair=0 arm=0 ns=1227996 bytes=1160528 allocs=27
+    ma1441_deflate_test.go:92: MA1441 lane=large pair=0 arm=1 ns=1038724 bytes=1160533 allocs=27
+    ma1441_deflate_test.go:92: MA1441 lane=large pair=1 arm=1 ns=1015836 bytes=1160556 allocs=27
+    ma1441_deflate_test.go:92: MA1441 lane=large pair=1 arm=0 ns=1005319 bytes=1160528 allocs=27
+    ma1441_deflate_test.go:92: MA1441 lane=large pair=2 arm=0 ns=1009759 bytes=1160533 allocs=27
+    ma1441_deflate_test.go:92: MA1441 lane=large pair=2 arm=1 ns=1176249 bytes=1160533 allocs=27
+    ma1441_deflate_test.go:92: MA1441 lane=large pair=3 arm=1 ns=1043270 bytes=1160528 allocs=27
+    ma1441_deflate_test.go:92: MA1441 lane=large pair=3 arm=0 ns=1016317 bytes=1160528 allocs=27
+    ma1441_deflate_test.go:92: MA1441 lane=large pair=4 arm=0 ns=1007440 bytes=1160528 allocs=27
+    ma1441_deflate_test.go:92: MA1441 lane=large pair=4 arm=1 ns=1026403 bytes=1160528 allocs=27
+    ma1441_deflate_test.go:92: MA1441 lane=large pair=5 arm=1 ns=1057678 bytes=1160556 allocs=27
+    ma1441_deflate_test.go:92: MA1441 lane=large pair=5 arm=0 ns=1019374 bytes=1160533 allocs=27
+    ma1441_deflate_test.go:92: MA1441 lane=large pair=6 arm=0 ns=1044502 bytes=1160533 allocs=27
+    ma1441_deflate_test.go:92: MA1441 lane=large pair=6 arm=1 ns=1025251 bytes=1160584 allocs=27
+    ma1441_deflate_test.go:92: MA1441 lane=small-then-large pair=0 arm=0 ns=1417891 bytes=1277852 allocs=83
+    ma1441_deflate_test.go:92: MA1441 lane=small-then-large pair=0 arm=1 ns=1306118 bytes=1277829 allocs=83
+    ma1441_deflate_test.go:92: MA1441 lane=small-then-large pair=1 arm=1 ns=1399829 bytes=1277824 allocs=83
+    ma1441_deflate_test.go:92: MA1441 lane=small-then-large pair=1 arm=0 ns=1269342 bytes=1277846 allocs=83
+    ma1441_deflate_test.go:92: MA1441 lane=small-then-large pair=2 arm=0 ns=1163998 bytes=1277852 allocs=83
+    ma1441_deflate_test.go:92: MA1441 lane=small-then-large pair=2 arm=1 ns=1326555 bytes=1277829 allocs=83
+    ma1441_deflate_test.go:92: MA1441 lane=small-then-large pair=3 arm=1 ns=1365564 bytes=1277824 allocs=83
+    ma1441_deflate_test.go:92: MA1441 lane=small-then-large pair=3 arm=0 ns=1282321 bytes=1277835 allocs=83
+    ma1441_deflate_test.go:92: MA1441 lane=small-then-large pair=4 arm=0 ns=1161498 bytes=1277852 allocs=83
+    ma1441_deflate_test.go:92: MA1441 lane=small-then-large pair=4 arm=1 ns=1328438 bytes=1277829 allocs=83
+    ma1441_deflate_test.go:92: MA1441 lane=small-then-large pair=5 arm=1 ns=1349390 bytes=1277824 allocs=83
+    ma1441_deflate_test.go:92: MA1441 lane=small-then-large pair=5 arm=0 ns=1233540 bytes=1277857 allocs=83
+    ma1441_deflate_test.go:92: MA1441 lane=small-then-large pair=6 arm=0 ns=1240201 bytes=1277830 allocs=83
+    ma1441_deflate_test.go:92: MA1441 lane=small-then-large pair=6 arm=1 ns=1413345 bytes=1277824 allocs=83
+--- PASS: TestMA1441DeferredPackWriter (1.11s)
+=== RUN   TestB5RecordBlocksFlag
+--- PASS: TestB5RecordBlocksFlag (0.00s)
+=== RUN   TestC13PresetPackAdmissionAndReopen
+--- PASS: TestC13PresetPackAdmissionAndReopen (0.01s)
+=== RUN   TestC13PresetPackPublication
+=== RUN   TestC13PresetPackPublication/pack-before-publish
+=== RUN   TestC13PresetPackPublication/pack-after-rename
+--- PASS: TestC13PresetPackPublication (0.12s)
+    --- PASS: TestC13PresetPackPublication/pack-before-publish (0.06s)
+    --- PASS: TestC13PresetPackPublication/pack-after-rename (0.06s)
+=== RUN   TestC13PresetPackRejectsUnpaidContext
+--- PASS: TestC13PresetPackRejectsUnpaidContext (0.00s)
+=== RUN   TestDF44PackCompressorPreparedContext
+--- PASS: TestDF44PackCompressorPreparedContext (0.13s)
+=== RUN   TestDF47PresetKeep
+--- PASS: TestDF47PresetKeep (0.61s)
+=== RUN   TestPackCompressor_EncodeRule
+--- PASS: TestPackCompressor_EncodeRule (0.01s)
+PASS
+ok  	zeros3	1.990s
