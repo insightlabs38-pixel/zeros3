@@ -1,0 +1,56 @@
+=== RUN   TestMA1329CombinedPrune
+=== RUN   TestMA1329CombinedPrune/production
+    ma1329_test.go:117: lane=production keys=768 ids=34560 frames=6 pair=0 mode=0 wall=54729070 alloc=36911696 mallocs=160098 calibration=false heap_delta=-16358568
+    ma1329_test.go:117: lane=production keys=768 ids=34560 frames=6 pair=0 mode=1 wall=36428430 alloc=26376480 mallocs=55143 calibration=false heap_delta=-16364392
+    ma1329_test.go:117: lane=production keys=768 ids=34560 frames=6 pair=0 mode=2 wall=30884912 alloc=30335608 mallocs=119159 calibration=false heap_delta=-16365352
+    ma1329_test.go:117: lane=production keys=768 ids=34560 frames=6 pair=0 mode=3 wall=25404298 alloc=18620904 mallocs=14237 calibration=false heap_delta=-16365352
+    ma1329_test.go:117: lane=production keys=768 ids=34560 frames=6 pair=1 mode=1 wall=33755030 alloc=26378336 mallocs=55147 calibration=false heap_delta=-16367272
+    ma1329_test.go:117: lane=production keys=768 ids=34560 frames=6 pair=1 mode=2 wall=34574989 alloc=29148712 mallocs=119129 calibration=false heap_delta=-16360952
+    ma1329_test.go:117: lane=production keys=768 ids=34560 frames=6 pair=1 mode=3 wall=26903526 alloc=19805944 mallocs=14263 calibration=false heap_delta=-16362168
+    ma1329_test.go:117: lane=production keys=768 ids=34560 frames=6 pair=1 mode=0 wall=41341258 alloc=36907704 mallocs=160040 calibration=false heap_delta=-16362192
+    ma1329_test.go:117: lane=production keys=768 ids=34560 frames=6 pair=2 mode=2 wall=45652110 alloc=29150568 mallocs=119133 calibration=false heap_delta=-16362240
+    ma1329_test.go:117: lane=production keys=768 ids=34560 frames=6 pair=2 mode=3 wall=25218960 alloc=18619048 mallocs=14233 calibration=false heap_delta=-16370456
+    ma1329_test.go:117: lane=production keys=768 ids=34560 frames=6 pair=2 mode=0 wall=40583798 alloc=36905848 mallocs=160036 calibration=false heap_delta=-16362240
+    ma1329_test.go:117: lane=production keys=768 ids=34560 frames=6 pair=2 mode=1 wall=35255794 alloc=26378208 mallocs=55143 calibration=false heap_delta=-16370432
+    ma1329_test.go:117: lane=production keys=768 ids=34560 frames=6 pair=3 mode=3 wall=25624319 alloc=18620904 mallocs=14237 calibration=false heap_delta=-16362240
+    ma1329_test.go:117: lane=production keys=768 ids=34560 frames=6 pair=3 mode=0 wall=40107736 alloc=36905848 mallocs=160036 calibration=false heap_delta=-16362240
+    ma1329_test.go:117: lane=production keys=768 ids=34560 frames=6 pair=3 mode=1 wall=34429659 alloc=26376368 mallocs=55139 calibration=false heap_delta=-16370456
+    ma1329_test.go:117: lane=production keys=768 ids=34560 frames=6 pair=3 mode=2 wall=34747163 alloc=29837752 mallocs=119161 calibration=false heap_delta=-16375688
+    ma1329_test.go:117: lane=production keys=768 ids=34560 frames=6 pair=4 mode=0 wall=44364166 alloc=36918496 mallocs=160055 calibration=true heap_delta=1888048
+    ma1329_test.go:117: lane=production keys=768 ids=34560 frames=6 pair=4 mode=1 wall=39634603 alloc=26386960 mallocs=55155 calibration=true heap_delta=1888048
+    ma1329_test.go:117: lane=production keys=768 ids=34560 frames=6 pair=4 mode=2 wall=42665034 alloc=31522768 mallocs=119191 calibration=true heap_delta=368704
+    ma1329_test.go:117: lane=production keys=768 ids=34560 frames=6 pair=4 mode=3 wall=30528852 alloc=19808064 mallocs=14269 calibration=true heap_delta=368704
+    ma1329_test.go:117: lane=production keys=768 ids=34560 frames=6 pair=5 mode=1 wall=43441979 alloc=26388816 mallocs=55159 calibration=true heap_delta=1888048
+    ma1329_test.go:117: lane=production keys=768 ids=34560 frames=6 pair=5 mode=2 wall=158372484 alloc=31522768 mallocs=119191 calibration=true heap_delta=368704
+    ma1329_test.go:117: lane=production keys=768 ids=34560 frames=6 pair=5 mode=3 wall=41213753 alloc=20993104 mallocs=14295 calibration=true heap_delta=368704
+    ma1329_test.go:117: lane=production keys=768 ids=34560 frames=6 pair=5 mode=0 wall=47131675 alloc=36913184 mallocs=160047 calibration=true heap_delta=1888048
+=== RUN   TestMA1329CombinedPrune/wide-key-control
+    ma1329_test.go:117: lane=wide-key-control keys=1536 ids=4608 frames=2 pair=0 mode=0 wall=12618984 alloc=8866512 mallocs=42011 calibration=false heap_delta=-5318616
+    ma1329_test.go:117: lane=wide-key-control keys=1536 ids=4608 frames=2 pair=0 mode=1 wall=12109066 alloc=7398760 mallocs=25107 calibration=false heap_delta=-5318896
+    ma1329_test.go:117: lane=wide-key-control keys=1536 ids=4608 frames=2 pair=0 mode=2 wall=12940884 alloc=7703912 mallocs=31209 calibration=false heap_delta=-5319064
+    ma1329_test.go:117: lane=wide-key-control keys=1536 ids=4608 frames=2 pair=0 mode=3 wall=9889279 alloc=5956968 mallocs=14298 calibration=false heap_delta=-5319064
+    ma1329_test.go:117: lane=wide-key-control keys=1536 ids=4608 frames=2 pair=1 mode=1 wall=13185418 alloc=7410048 mallocs=25126 calibration=false heap_delta=-4779848
+    ma1329_test.go:117: lane=wide-key-control keys=1536 ids=4608 frames=2 pair=1 mode=2 wall=13944506 alloc=7703512 mallocs=31207 calibration=false heap_delta=-5319040
+    ma1329_test.go:117: lane=wide-key-control keys=1536 ids=4608 frames=2 pair=1 mode=3 wall=10755453 alloc=5956456 mallocs=14294 calibration=false heap_delta=-5318896
+    ma1329_test.go:117: lane=wide-key-control keys=1536 ids=4608 frames=2 pair=1 mode=0 wall=13979172 alloc=8866208 mallocs=42009 calibration=false heap_delta=-5332344
+    ma1329_test.go:117: lane=wide-key-control keys=1536 ids=4608 frames=2 pair=2 mode=2 wall=13196374 alloc=7704024 mallocs=31211 calibration=false heap_delta=-5332320
+    ma1329_test.go:117: lane=wide-key-control keys=1536 ids=4608 frames=2 pair=2 mode=3 wall=10051989 alloc=5956056 mallocs=14292 calibration=false heap_delta=-4779848
+    ma1329_test.go:117: lane=wide-key-control keys=1536 ids=4608 frames=2 pair=2 mode=0 wall=14410849 alloc=8866400 mallocs=42009 calibration=false heap_delta=-5332344
+    ma1329_test.go:117: lane=wide-key-control keys=1536 ids=4608 frames=2 pair=2 mode=1 wall=11336433 alloc=7399952 mallocs=25116 calibration=false heap_delta=-5332344
+    ma1329_test.go:117: lane=wide-key-control keys=1536 ids=4608 frames=2 pair=3 mode=3 wall=12070098 alloc=5956568 mallocs=14296 calibration=false heap_delta=-5319064
+    ma1329_test.go:117: lane=wide-key-control keys=1536 ids=4608 frames=2 pair=3 mode=0 wall=14247507 alloc=8866016 mallocs=42008 calibration=false heap_delta=-5332344
+    ma1329_test.go:117: lane=wide-key-control keys=1536 ids=4608 frames=2 pair=3 mode=1 wall=11936352 alloc=7404640 mallocs=25116 calibration=false heap_delta=-5319064
+    ma1329_test.go:117: lane=wide-key-control keys=1536 ids=4608 frames=2 pair=3 mode=2 wall=12869892 alloc=7704424 mallocs=31213 calibration=false heap_delta=-5318896
+    ma1329_test.go:117: lane=wide-key-control keys=1536 ids=4608 frames=2 pair=4 mode=0 wall=14179063 alloc=8871744 mallocs=42016 calibration=true heap_delta=677744
+    ma1329_test.go:117: lane=wide-key-control keys=1536 ids=4608 frames=2 pair=4 mode=1 wall=14766388 alloc=7409552 mallocs=25122 calibration=true heap_delta=677744
+    ma1329_test.go:117: lane=wide-key-control keys=1536 ids=4608 frames=2 pair=4 mode=2 wall=16000337 alloc=7703456 mallocs=31206 calibration=true heap_delta=368704
+    ma1329_test.go:117: lane=wide-key-control keys=1536 ids=4608 frames=2 pair=4 mode=3 wall=11183041 alloc=6242288 mallocs=14320 calibration=true heap_delta=368704
+    ma1329_test.go:117: lane=wide-key-control keys=1536 ids=4608 frames=2 pair=5 mode=1 wall=12547357 alloc=7410064 mallocs=25126 calibration=true heap_delta=677744
+    ma1329_test.go:117: lane=wide-key-control keys=1536 ids=4608 frames=2 pair=5 mode=2 wall=13723477 alloc=7703512 mallocs=31207 calibration=true heap_delta=368704
+    ma1329_test.go:117: lane=wide-key-control keys=1536 ids=4608 frames=2 pair=5 mode=3 wall=12137388 alloc=6242232 mallocs=14319 calibration=true heap_delta=368704
+    ma1329_test.go:117: lane=wide-key-control keys=1536 ids=4608 frames=2 pair=5 mode=0 wall=14872688 alloc=8872144 mallocs=42018 calibration=true heap_delta=677744
+--- PASS: TestMA1329CombinedPrune (6.42s)
+    --- PASS: TestMA1329CombinedPrune/production (4.90s)
+    --- PASS: TestMA1329CombinedPrune/wide-key-control (1.52s)
+PASS
+ok  	zeros3	6.427s
