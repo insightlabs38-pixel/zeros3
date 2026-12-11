@@ -54,3 +54,19 @@ restamp a published patch. For an additive patch, first verify the
 exact predecessor from the batch's `raw/addon-source-pins.txt`.
 `run.sh` is the original native experiment recipe rather than a
 requirement for this shorter clean-worktree verification.
+
+## Integrated DF71/72
+
+On the newer exact base, use the same detached procedure with these
+substitutions rather than applying any DF69/70 cumulative patch:
+
+- Detached revision: `7f46a23d99a45afe261c205eeb7067023cfeaf32`.
+- Input source blob: `6eacd949501922ae8a80a1a84cfdabaf6434440a`.
+- Receipt: `4e5374a9f6b6820329b369c356eb513a3460907c`, batch `MA1332`.
+- Patch: `combined-prune-decode-df7172.patch`; test: `ma1332_test.go`.
+- Expected patched SHA-256:
+  `94171fba459a6195be4243babb48f3199cf6029fda3609035c896ee05a15aff4`.
+
+The embedded selection adds actual DF71 mixed/compact stores and DF72
+compression behavior. This qualified compatibility and the resulting
+engine bytes; it is not a cross-revision timing comparison.
