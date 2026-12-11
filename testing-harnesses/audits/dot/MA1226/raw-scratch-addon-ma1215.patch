@@ -1,0 +1,33 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -47993,7 +47993,11 @@
+ 	// cite; the second copy is reached through the pack itself (DF33: with larger
+ 	// dictionaries, indexing it too doubled their local cost).
+ 	cited := map[[32]byte]bool{}
++	var maxRaw uint32
+ 	for _, e := range entries {
++		if e.codec == packCodecRaw && e.logical > bs {
++			maxRaw = max(maxRaw, e.logical)
++		}
+ 		if isBlockedCodec(e.codec) && e.stored >= packBlockHeader {
+ 			var bh [packBlockHeader]byte
+ 			if _, err := f.ReadAt(bh[:], int64(e.off)); err != nil {
+@@ -48003,6 +48007,9 @@
+ 		}
+ 	}
+ 	var data, buf []byte
++	if maxRaw > 0 && maxRaw <= maxPackedChunkBytes {
++		buf = make([]byte, 0, int(maxRaw))
++	}
+ 	count := 0
+ 	for _, e := range entries {
+ 		var kind byte
+@@ -103483,7 +103490,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1229460a1342d5875a58850ef9be09d82c523729d9ba33a0240a8c3c3ad437ef"
++const rgProducerSource = "5bd6915116d8d7bfc40fcb228b580b8704b04cd4e56f87295291a3a3b45e26c7"
+ 
+ // END rgProducerSource
+ 
