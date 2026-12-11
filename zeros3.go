@@ -117,36 +117,36 @@ import (
 //    40670    Pack reclamation and repacking (`zeros3 repack`)
 //    42765    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
 //    43225    Online maintenance: epochs, pins, live GC and repack (B4)
-//    46003    Optimization scheduling: dirty families, bounded slices (DF27)
-//    46515    Physical tiers: status and pack movement (`zeros3 tier`)
-//    47028    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    48240    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    51670    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    54193    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    55151    Delta sync client, credentials, and parallel transfer
-//    58435    Bulk logical-chunk transport (v2)
-//    59349    Recursive directory sync
-//    59654    Remote replication (`zeros3 replicate`)
-//    60765    Peer-assisted corruption repair (`zeros3 repair`)
-//    61467    Namespace (prefix/bucket) replication
-//    63506    Copy-on-write namespace fork (`zeros3 fork`)
-//    63714    Snapshots and restore
-//    65206    Structural diff and inspect (introspection)
-//    67826    Portable snapshot bundles (`zeros3 bundle`)
-//    69077    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    69949    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//    89202    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   100611    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   107510    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   108596    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   109729    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   110905    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   111849    Verified decoded-window cache (B9)
-//   114135    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   115425    Windowed and estimated similarity deltas (extracted dcore)
-//   117506    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   125627    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   131899    CLI dispatch, HTTP server/startup, and main
+//    46021    Optimization scheduling: dirty families, bounded slices (DF27)
+//    46533    Physical tiers: status and pack movement (`zeros3 tier`)
+//    47046    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    48258    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    51688    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    54211    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    55169    Delta sync client, credentials, and parallel transfer
+//    58453    Bulk logical-chunk transport (v2)
+//    59367    Recursive directory sync
+//    59672    Remote replication (`zeros3 replicate`)
+//    60783    Peer-assisted corruption repair (`zeros3 repair`)
+//    61485    Namespace (prefix/bucket) replication
+//    63524    Copy-on-write namespace fork (`zeros3 fork`)
+//    63732    Snapshots and restore
+//    65224    Structural diff and inspect (introspection)
+//    67844    Portable snapshot bundles (`zeros3 bundle`)
+//    69095    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    69967    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//    89220    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   100629    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   107528    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   108614    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   109747    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   110923    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   111867    Verified decoded-window cache (B9)
+//   114153    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   115443    Windowed and estimated similarity deltas (extracted dcore)
+//   117524    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   125645    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   131917    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -44019,6 +44019,23 @@ func (s *Store) dropHolders(doomed []packUsage, bad []carryFailure) (keep, dropp
 
 // drop takes the packs holding a copy of one of bad out of the carry's doomed
 // set (after its replacements were published): they stay in the locator.
+// republished takes a doomed pack out of the carry once a replacement
+// identical to it (pack ids are body digests) was published: that file is the
+// pack, live again (publishCheckedPack cancelled its retirement and the
+// locator kept its index), so its records are copies outside the doomed set
+// and the swap leaves it in place. carryLivePacksOnce does the same for its
+// replacements; without it maintCarryExtra's final check, still skipping the
+// pack, failed a pass whose revived records were all present (FB03, DF79).
+func (c *packCarry) republished(t tier, id string) {
+	for i, u := range c.doomed {
+		if u.ID == id && u.tier == t && c.skip[u.idx] {
+			delete(c.skip, u.idx)
+			c.doomed = append(c.doomed[:i:i], c.doomed[i+1:]...)
+			return
+		}
+	}
+}
+
 func (c *packCarry) drop(s *Store, bad []carryFailure) int {
 	keep, dropped := s.dropHolders(c.doomed, bad)
 	for _, u := range dropped {
@@ -45133,6 +45150,7 @@ func (s *Store) maintCarryExtra(need []tieredChunk, carry *packCarry, opt MaintO
 		rep.PacksWritten++
 		rep.BytesWritten += info.size
 		rep.RecordsCopied += len(comp.packChunkEntries(entries))
+		carry.republished(t, info.id)
 	}
 	isBad := map[[32]byte]bool{}
 	if len(bad) > 0 {

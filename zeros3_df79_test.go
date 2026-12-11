@@ -1,7 +1,9 @@
 package main
 
 import (
+	"context"
 	"reflect"
+	"sync"
 	"testing"
 )
 
@@ -28,4 +30,72 @@ func TestQ60PanicFrameStackObject(t *testing.T) {
 			t.Errorf("%s takes its reachability result as %v: a by-value argument with deferred cleanup on a panic path reopens Q60-1", name, got)
 		}
 	}
+}
+
+// TestDF79ReviveIntoIdenticalPack: a pass carries revived dead content into a
+// fresh pack; the content dies again and the next pass dooms that pack while a
+// writer revives the same content, so the carry stages a pack identical to the
+// doomed one (pack ids are body digests). The carried records are the doomed
+// pack's own records, republished: the pass must count them readable, retire
+// nothing it still needs and leave the store exact.
+func TestDF79ReviveIntoIdenticalPack(t *testing.T) {
+	dir, want, dead := b4DeadFixture(t)
+	s := b4OpenMaint(t, dir)
+	defer s.Close()
+	revive := func(pass string) MaintReport {
+		t.Helper()
+		var once sync.Once
+		testHook = func(p string) {
+			if p == hookMaintCondemned {
+				once.Do(func() {
+					_, err := s.PutObject("b", "reborn", dead, "application/octet-stream", nil)
+					mustOK(t, err)
+				})
+			}
+		}
+		defer func() { testHook = nil }()
+		rep, err := s.maintainOnline(context.Background(), b4Opts())
+		testHook = nil
+		if err != nil {
+			t.Fatalf("%s pass: %v", pass, err)
+		}
+		if rep.RevivedRecords == 0 {
+			t.Fatalf("nothing revived: %+v", rep)
+		}
+		return rep
+	}
+	packIDs := func() map[string]bool {
+		ids := map[string]bool{}
+		st := s.packSnap()
+		for i, p := range st.packs {
+			if !st.isGone(uint32(i)) {
+				ids[p.id] = true
+			}
+		}
+		return ids
+	}
+	revive("first")
+	b4Check(t, s, map[string][]byte{"reborn": dead})
+	before := packIDs()
+	mustOK(t, s.DeleteObject("b", "reborn"))
+	b4Prune(t, s)
+	rep := revive("second")
+	after := packIDs()
+	same := 0
+	for id := range after {
+		if before[id] {
+			same++
+		}
+	}
+	if same == 0 || rep.PacksWritten == 0 {
+		t.Fatalf("the second carry did not republish an identical pack (kept %d, written %d): the case is not exercised", same, rep.PacksWritten)
+	}
+	b4Check(t, s, map[string][]byte{"reborn": dead})
+	if _, err := s.maintainOnline(context.Background(), b4Opts()); err != nil {
+		t.Fatalf("a later pass: %v", err)
+	}
+	want["reborn"] = dead
+	b4Check(t, s, want)
+	mustOK(t, s.Close())
+	b4Verify(t, dir, want)
 }

@@ -199,17 +199,51 @@ func copyStoreLive(t *testing.T, src, dst string) {
 			return os.WriteFile(filepath.Join(dst, rel), b, 0o644)
 		})
 	}
+	segNames := func(root string) map[string]bool {
+		ents, _ := os.ReadDir(filepath.Join(root, segDirName))
+		names := map[string]bool{}
+		for _, e := range ents {
+			names[e.Name()] = true
+		}
+		return names
+	}
 	// The journal (and everything else) is copied first: a journal older than the
 	// segment data is a legitimate crash state (frames not yet written), a journal
-	// newer than the data it names is not.
-	ents, _ := os.ReadDir(src)
-	for _, e := range ents {
-		if e.Name() != segDirName && e.Name() != "packs" {
-			copyOne(e.Name())
+	// newer than the data it names is not. With transactional units a seal fsyncs
+	// the journal and then drops the segment's units (its name leaves segments/),
+	// so a seal that lands between the two copies leaves an older journal without
+	// the units that name its missing frames: no crash produces that, and recovery
+	// rightly refuses it (DF79). Such a copy is discarded and taken again.
+	for attempt := 0; ; attempt++ {
+		before := segNames(src)
+		ents, _ := os.ReadDir(src)
+		for _, e := range ents {
+			if e.Name() != segDirName && e.Name() != "packs" {
+				copyOne(e.Name())
+			}
+		}
+		copyOne(segDirName)
+		copyOne("packs")
+		copied := segNames(dst)
+		gone := 0
+		for name := range before {
+			if !copied[name] {
+				gone++
+			}
+		}
+		if gone == 0 {
+			return
+		}
+		if attempt == 100 {
+			t.Fatalf("no copy of the live store without a concurrent seal in 100 attempts")
+		}
+		if err := os.RemoveAll(dst); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.MkdirAll(dst, 0o755); err != nil {
+			t.Fatal(err)
 		}
 	}
-	copyOne(segDirName)
-	copyOne("packs")
 }
 
 // --- power-loss state model -----------------------------------------------------------

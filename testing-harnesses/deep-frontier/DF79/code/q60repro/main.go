@@ -38,7 +38,7 @@ func mk(i int) big {
 //go:noinline
 func f(rr big, withPanic bool) (n int) {
 	defer func() { churn(20000) }() // runs during the panic; allocates, so GC scans this stack
-	n = use(&rr)                     // last use: rr is dead from here on
+	n = use(&rr)                    // last use: rr is dead from here on
 	g(withPanic)
 	return n
 }
