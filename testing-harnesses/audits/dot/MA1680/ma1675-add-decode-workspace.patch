@@ -1,0 +1,35 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -28563,7 +28563,7 @@
+ 	if isBinaryManifest(data) {
+ 		man, _, err = decodeBinaryManifestCore(data, refs, text)
+ 	} else {
+-		err = json.Unmarshal(data, &man)
++		man, err = decodeLegacyManifestValue(data)
+ 	}
+ 	if err != nil {
+ 		return manifestV1{}, manifestUnavailable(fmt.Errorf("manifest %s is corrupt: %w", id, err))
+@@ -28574,6 +28574,14 @@
+ 	return man, nil
+ }
+ 
++// Keep the legacy generic JSON target separate: compact reads should not
++// allocate a manifest just because this other branch passes one to Unmarshal.
++func decodeLegacyManifestValue(data []byte) (manifestV1, error) {
++	var m manifestV1
++	err := json.Unmarshal(data, &m)
++	return m, err
++}
++
+ // manifestCreatedAt is an object's creation time, which only its manifest
+ // records. A listing visits many manifests once, so it uses a cached entry when
+ // there is one but never inserts: a scan must not evict the working set. h
+@@ -105881,7 +105889,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "f3a97dae8320ec75646ebcee6e65aca3246de300934e4dab77b663fba7660ec7"
++const rgProducerSource = "8d407f0223ac24342be19e6af6bfbc79200f08d7b24d694b3f476b20b7b82d0b"
+ 
+ // END rgProducerSource
+ 

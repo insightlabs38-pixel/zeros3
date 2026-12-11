@@ -1,0 +1,123 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -9832,7 +9832,10 @@
+ // is only a way to read bytes: every record is still checked against its header
+ // and digest, and the cache drops every handle whenever the pack snapshot changes.
+ type packHandles struct {
+-	st *packState
++	// A private synchronous consumer may loan one reusable record buffer.
++	// Any raw payload returned through it expires when the next read starts.
++	listRecordScratch *[]byte
++	st                *packState
+ 	// fds: a serving read borrows descriptors from the store's cache
+ 	// (section 4c) instead of opening its own (DF55: a GET whose manifest is a
+ 	// segment record opened and closed the segment every time).
+@@ -9922,6 +9925,19 @@
+ 	return st.readPackedRecord(sum, loc, h, tr, false)
+ }
+ 
++// A LIST owns this buffer and never grows it beyond the record reuse limit.
++const listRecordScratchMax = 64 << 10
++
++func takeListRecordScratch(p *[]byte, n int) []byte {
++	if n > listRecordScratchMax {
++		return make([]byte, n)
++	}
++	if cap(*p) < n {
++		*p = make([]byte, min(listRecordScratchMax, max(n, 2*cap(*p))))
++	}
++	return (*p)[:n]
++}
++
+ func (st *packState) readPackedRecord(sum [32]byte, loc packLoc, h *packHandles, tr *packTrace, deferRawHash bool) ([]byte, error) {
+ 	if int(loc.pack) >= len(st.packs) {
+ 		return nil, fmt.Errorf("pack: locator for chunk %x is from a replaced pack set", sum)
+@@ -9942,7 +9958,14 @@
+ 	}
+ 	e := st.locEntry(sum, loc)
+ 	rh := e.recHdr()
+-	buf := make([]byte, rh+int64(loc.stored))
++	n := rh + int64(loc.stored)
++	var buf []byte
++	if h != nil && h.listRecordScratch != nil && n <= listRecordScratchMax {
++		p := h.listRecordScratch
++		buf = takeListRecordScratch(p, int(n))
++	} else {
++		buf = make([]byte, n)
++	}
+ 	if _, err := f.ReadAt(buf, int64(loc.off)-rh); err != nil {
+ 		h.close()
+ 		return nil, fmt.Errorf("pack: reading chunk %x: %w", sum, err)
+@@ -28540,7 +28563,7 @@
+ 	if isBinaryManifest(data) {
+ 		man, _, err = decodeBinaryManifestCore(data, refs, text)
+ 	} else {
+-		err = json.Unmarshal(data, &man)
++		man, err = decodeLegacyManifestValue(data)
+ 	}
+ 	if err != nil {
+ 		return manifestV1{}, manifestUnavailable(fmt.Errorf("manifest %s is corrupt: %w", id, err))
+@@ -28551,6 +28574,14 @@
+ 	return man, nil
+ }
+ 
++// Keep the legacy generic JSON target separate: compact reads should not
++// allocate a manifest just because this other branch passes one to Unmarshal.
++func decodeLegacyManifestValue(data []byte) (manifestV1, error) {
++	var m manifestV1
++	err := json.Unmarshal(data, &m)
++	return m, err
++}
++
+ // manifestCreatedAt is an object's creation time, which only its manifest
+ // records. A listing visits many manifests once, so it uses a cached entry when
+ // there is one but never inserts: a scan must not evict the working set. h
+@@ -29145,10 +29176,16 @@
+ 		}
+ 	}
+ 	s.mu.Lock()
+-	if _, ok := s.buckets[bucket]; !ok {
++	be, ok := s.buckets[bucket]
++	if !ok {
+ 		s.mu.Unlock()
+ 		return page, errNoSuchBucket
+ 	}
++	// Only a plain first page can price the candidate count without a scan.
++	n := 0
++	if prefix == "" && delimiter == "" && startAfterKey == "" {
++		n = min(1000, maxKeys, be.count)
++	}
+ 	view, release, err := s.nsObjectView(from)
+ 	s.mu.Unlock()
+ 	if err != nil {
+@@ -29159,6 +29196,10 @@
+ 		return page, nil
+ 	}
+ 
++	if n > 0 {
++		page.contents = make([]listedObject, 0, n)
++	}
++
+ 	var lastGroup, last []byte
+ 	haveGroup, folded := false, 0
+ 	for view.next() {
+@@ -33269,6 +33310,10 @@
+ 		b = xmlAppendElem(b, "NextContinuationToken", encodeContinuationToken(page.lastConsumedKey))
+ 	}
+ 	h := &packHandles{fds: &srv.store.fds}
++	var scratch []byte
++	if len(page.contents) >= 16 {
++		h.listRecordScratch = &scratch
++	}
+ 	for _, obj := range page.contents {
+ 		createdAt, merr := srv.store.manifestCreatedAt(obj.entry, h)
+ 		if merr != nil {
+@@ -105844,7 +105889,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "947614292d7a587ba8b3a5a7b0689846bab29ccda1dd71d2b88c76e56678d151"
++const rgProducerSource = "8d407f0223ac24342be19e6af6bfbc79200f08d7b24d694b3f476b20b7b82d0b"
+ 
+ // END rgProducerSource
+ 
