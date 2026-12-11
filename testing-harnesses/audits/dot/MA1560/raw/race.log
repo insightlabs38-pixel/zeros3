@@ -1,0 +1,35 @@
+=== RUN   TestMA1524SignedPackAndBundle
+=== RUN   TestMA1524SignedPackAndBundle/single-put
+    ma1524_test.go:92: MA1524 exact lane=single-put packs=6 signed=24 gets=12 verified=6750426
+=== RUN   TestMA1524SignedPackAndBundle/bundle
+    ma1524_test.go:92: MA1524 exact lane=bundle packs=8 signed=24 gets=13 verified=8696007
+=== RUN   TestMA1524SignedPackAndBundle/multipart-single
+    ma1524_test.go:92: MA1524 exact lane=multipart-single packs=4 signed=12 gets=8 verified=29862644
+--- PASS: TestMA1524SignedPackAndBundle (8.31s)
+    --- PASS: TestMA1524SignedPackAndBundle/single-put (1.48s)
+    --- PASS: TestMA1524SignedPackAndBundle/bundle (1.71s)
+    --- PASS: TestMA1524SignedPackAndBundle/multipart-single (5.12s)
+=== RUN   TestMA1545RemoteClientRootRefresh
+    ma1545_test.go:75: MA1545 exact signed=4 old_endpoint_requests=1 new_endpoint_requests=6
+--- PASS: TestMA1545RemoteClientRootRefresh (0.03s)
+=== RUN   TestMA1550PendingPageSharing
+    ma1550_test.go:72: MA1550 exact requests=8 misses=1 waits=7 gets=1
+--- PASS: TestMA1550PendingPageSharing (0.00s)
+=== RUN   TestMA1557WholeBundlePrefetch
+    ma1557_test.go:100: MA1557 exact lane=whole cap=67108864 signed=2 get_calls=14 bytes=18999988 wall_ns=1434547495
+    ma1557_test.go:100: MA1557 exact lane=mixed cap=67108864 signed=6 get_calls=23 bytes=6593590 wall_ns=149046448
+    ma1557_test.go:100: MA1557 exact lane=whole cap=1048576 signed=2 get_calls=42 bytes=20924138 wall_ns=597129860
+    ma1557_test.go:100: MA1557 exact lane=mixed cap=1048576 signed=6 get_calls=33 bytes=6659126 wall_ns=144932803
+--- PASS: TestMA1557WholeBundlePrefetch (3.65s)
+=== RUN   TestMA1559DiskWriteExact
+    ma1559_test.go:43: MA1559 exact width=16384 writes=64 hits=64
+    ma1559_test.go:43: MA1559 exact width=32768 writes=64 hits=64
+--- PASS: TestMA1559DiskWriteExact (0.08s)
+=== RUN   TestDF23RemoteSpanBlocked
+    zeros3_df23_test.go:211: blocked 4 KiB range: 25088 remote bytes per read
+--- PASS: TestDF23RemoteSpanBlocked (6.51s)
+=== RUN   TestDF23DiskCacheRestart
+    zeros3_df23_test.go:508: cold: 7 GETs, 2420006 bytes; warm restart: 149 disk hits, 0 GETs
+--- PASS: TestDF23DiskCacheRestart (1.35s)
+PASS
+ok  	zeros3	20.985s
