@@ -1,0 +1,104 @@
+=== RUN   TestMA1374CompressedListScratch
+=== RUN   TestMA1374CompressedListScratch/tiny
+    ma1374_signed_list_linux_test.go:100: MA1374-gate lane=tiny mode=0 useful=false
+    ma1374_signed_list_linux_test.go:112: MA1374-store lane=tiny mode=0 packs_written=1 pack_bytes=736854 raw_manifests=0
+    ma1374_signed_list_linux_test.go:100: MA1374-gate lane=tiny mode=1 useful=true
+    ma1374_signed_list_linux_test.go:112: MA1374-store lane=tiny mode=1 packs_written=1 pack_bytes=736854 raw_manifests=0
+    ma1374_signed_list_linux_test.go:142: MA1374-read lane=tiny mode=0 pair=0 wall=5346133 alloc=1383216
+    ma1374_signed_list_linux_test.go:142: MA1374-read lane=tiny mode=1 pair=0 wall=2722524 alloc=980488
+    ma1374_signed_list_linux_test.go:142: MA1374-read lane=tiny mode=1 pair=1 wall=2434773 alloc=957504
+    ma1374_signed_list_linux_test.go:142: MA1374-read lane=tiny mode=0 pair=1 wall=3256928 alloc=1352088
+    ma1374_signed_list_linux_test.go:142: MA1374-read lane=tiny mode=0 pair=2 wall=2892812 alloc=1352776
+    ma1374_signed_list_linux_test.go:142: MA1374-read lane=tiny mode=1 pair=2 wall=2596202 alloc=956688
+    ma1374_signed_list_linux_test.go:142: MA1374-read lane=tiny mode=1 pair=3 wall=2551279 alloc=956976
+    ma1374_signed_list_linux_test.go:142: MA1374-read lane=tiny mode=0 pair=3 wall=3019368 alloc=1353152
+    ma1374_signed_list_linux_test.go:142: MA1374-read lane=tiny mode=0 pair=4 wall=2762264 alloc=1350664
+    ma1374_signed_list_linux_test.go:142: MA1374-read lane=tiny mode=1 pair=4 wall=2427216 alloc=956640
+    ma1374_signed_list_linux_test.go:142: MA1374-read lane=tiny mode=1 pair=5 wall=2189486 alloc=956944
+    ma1374_signed_list_linux_test.go:142: MA1374-read lane=tiny mode=0 pair=5 wall=3165154 alloc=1352352
+    ma1374_signed_list_linux_test.go:142: MA1374-read lane=tiny mode=0 pair=6 wall=3156531 alloc=1350664
+    ma1374_signed_list_linux_test.go:142: MA1374-read lane=tiny mode=1 pair=6 wall=3505610 alloc=957280
+=== RUN   TestMA1374CompressedListScratch/4k
+    ma1374_signed_list_linux_test.go:100: MA1374-gate lane=4k mode=0 useful=true
+    ma1374_signed_list_linux_test.go:112: MA1374-store lane=4k mode=0 packs_written=2 pack_bytes=2003249 raw_manifests=1200
+    ma1374_signed_list_linux_test.go:100: MA1374-gate lane=4k mode=1 useful=true
+    ma1374_signed_list_linux_test.go:112: MA1374-store lane=4k mode=1 packs_written=2 pack_bytes=2003249 raw_manifests=1200
+    ma1374_signed_list_linux_test.go:142: MA1374-read lane=4k mode=0 pair=0 wall=58181038 alloc=883152
+    ma1374_signed_list_linux_test.go:142: MA1374-read lane=4k mode=1 pair=0 wall=24624944 alloc=882552
+    ma1374_signed_list_linux_test.go:142: MA1374-read lane=4k mode=1 pair=1 wall=3492339 alloc=858864
+    ma1374_signed_list_linux_test.go:142: MA1374-read lane=4k mode=0 pair=1 wall=5988080 alloc=858992
+    ma1374_signed_list_linux_test.go:142: MA1374-read lane=4k mode=0 pair=2 wall=1722307 alloc=859544
+    ma1374_signed_list_linux_test.go:142: MA1374-read lane=4k mode=1 pair=2 wall=2063291 alloc=858856
+    ma1374_signed_list_linux_test.go:142: MA1374-read lane=4k mode=1 pair=3 wall=2592796 alloc=858856
+    ma1374_signed_list_linux_test.go:142: MA1374-read lane=4k mode=0 pair=3 wall=1808086 alloc=859544
+    ma1374_signed_list_linux_test.go:142: MA1374-read lane=4k mode=0 pair=4 wall=1571274 alloc=858856
+    ma1374_signed_list_linux_test.go:142: MA1374-read lane=4k mode=1 pair=4 wall=4995570 alloc=858856
+    ma1374_signed_list_linux_test.go:142: MA1374-read lane=4k mode=1 pair=5 wall=3393797 alloc=859240
+    ma1374_signed_list_linux_test.go:142: MA1374-read lane=4k mode=0 pair=5 wall=3889425 alloc=858856
+    ma1374_signed_list_linux_test.go:142: MA1374-read lane=4k mode=0 pair=6 wall=1664915 alloc=859544
+    ma1374_signed_list_linux_test.go:142: MA1374-read lane=4k mode=1 pair=6 wall=1492465 alloc=859544
+=== RUN   TestMA1374CompressedListScratch/rich-metadata
+    ma1374_signed_list_linux_test.go:100: MA1374-gate lane=rich-metadata mode=0 useful=false
+    ma1374_signed_list_linux_test.go:112: MA1374-store lane=rich-metadata mode=0 packs_written=1 pack_bytes=743106 raw_manifests=0
+    ma1374_signed_list_linux_test.go:100: MA1374-gate lane=rich-metadata mode=1 useful=true
+    ma1374_signed_list_linux_test.go:112: MA1374-store lane=rich-metadata mode=1 packs_written=1 pack_bytes=743106 raw_manifests=0
+    ma1374_signed_list_linux_test.go:142: MA1374-read lane=rich-metadata mode=0 pair=0 wall=5596188 alloc=2001720
+    ma1374_signed_list_linux_test.go:142: MA1374-read lane=rich-metadata mode=1 pair=0 wall=3193623 alloc=980424
+    ma1374_signed_list_linux_test.go:142: MA1374-read lane=rich-metadata mode=1 pair=1 wall=3059096 alloc=956256
+    ma1374_signed_list_linux_test.go:142: MA1374-read lane=rich-metadata mode=0 pair=1 wall=3953957 alloc=2042696
+    ma1374_signed_list_linux_test.go:142: MA1374-read lane=rich-metadata mode=0 pair=2 wall=4136943 alloc=1977632
+    ma1374_signed_list_linux_test.go:142: MA1374-read lane=rich-metadata mode=1 pair=2 wall=2996506 alloc=891080
+    ma1374_signed_list_linux_test.go:142: MA1374-read lane=rich-metadata mode=1 pair=3 wall=3240385 alloc=956680
+    ma1374_signed_list_linux_test.go:142: MA1374-read lane=rich-metadata mode=0 pair=3 wall=4220855 alloc=1977408
+    ma1374_signed_list_linux_test.go:142: MA1374-read lane=rich-metadata mode=0 pair=4 wall=4285768 alloc=1975184
+    ma1374_signed_list_linux_test.go:142: MA1374-read lane=rich-metadata mode=1 pair=4 wall=2960417 alloc=888800
+    ma1374_signed_list_linux_test.go:142: MA1374-read lane=rich-metadata mode=1 pair=5 wall=2705972 alloc=855376
+    ma1374_signed_list_linux_test.go:142: MA1374-read lane=rich-metadata mode=0 pair=5 wall=3874697 alloc=1977112
+    ma1374_signed_list_linux_test.go:142: MA1374-read lane=rich-metadata mode=0 pair=6 wall=4076472 alloc=2043216
+    ma1374_signed_list_linux_test.go:142: MA1374-read lane=rich-metadata mode=1 pair=6 wall=2837911 alloc=888800
+=== RUN   TestMA1374CompressedListScratch/long-metadata
+    ma1374_signed_list_linux_test.go:100: MA1374-gate lane=long-metadata mode=0 useful=false
+    ma1374_signed_list_linux_test.go:112: MA1374-store lane=long-metadata mode=0 packs_written=1 pack_bytes=759369 raw_manifests=0
+    ma1374_signed_list_linux_test.go:100: MA1374-gate lane=long-metadata mode=1 useful=false
+    ma1374_signed_list_linux_test.go:112: MA1374-store lane=long-metadata mode=1 packs_written=1 pack_bytes=759369 raw_manifests=0
+    ma1374_signed_list_linux_test.go:142: MA1374-read lane=long-metadata mode=0 pair=0 wall=8894239 alloc=4317216
+    ma1374_signed_list_linux_test.go:142: MA1374-read lane=long-metadata mode=1 pair=0 wall=8151707 alloc=4382688
+    ma1374_signed_list_linux_test.go:142: MA1374-read lane=long-metadata mode=1 pair=1 wall=7095111 alloc=4424000
+    ma1374_signed_list_linux_test.go:142: MA1374-read lane=long-metadata mode=0 pair=1 wall=8230451 alloc=4356656
+    ma1374_signed_list_linux_test.go:142: MA1374-read lane=long-metadata mode=0 pair=2 wall=8646980 alloc=4424104
+    ma1374_signed_list_linux_test.go:142: MA1374-read lane=long-metadata mode=1 pair=2 wall=7350113 alloc=4356368
+    ma1374_signed_list_linux_test.go:142: MA1374-read lane=long-metadata mode=1 pair=3 wall=7575317 alloc=4424280
+    ma1374_signed_list_linux_test.go:142: MA1374-read lane=long-metadata mode=0 pair=3 wall=7565518 alloc=4358768
+    ma1374_signed_list_linux_test.go:142: MA1374-read lane=long-metadata mode=0 pair=4 wall=7683710 alloc=4356368
+    ma1374_signed_list_linux_test.go:142: MA1374-read lane=long-metadata mode=1 pair=4 wall=7330538 alloc=4290832
+    ma1374_signed_list_linux_test.go:142: MA1374-read lane=long-metadata mode=1 pair=5 wall=7224187 alloc=4356616
+    ma1374_signed_list_linux_test.go:142: MA1374-read lane=long-metadata mode=0 pair=5 wall=7910568 alloc=4290832
+    ma1374_signed_list_linux_test.go:142: MA1374-read lane=long-metadata mode=0 pair=6 wall=7961295 alloc=4424280
+    ma1374_signed_list_linux_test.go:142: MA1374-read lane=long-metadata mode=1 pair=6 wall=7758494 alloc=4356368
+=== RUN   TestMA1374CompressedListScratch/opaque-metadata
+    ma1374_signed_list_linux_test.go:100: MA1374-gate lane=opaque-metadata mode=0 useful=false
+    ma1374_signed_list_linux_test.go:112: MA1374-store lane=opaque-metadata mode=0 packs_written=2 pack_bytes=2802881 raw_manifests=0
+    ma1374_signed_list_linux_test.go:100: MA1374-gate lane=opaque-metadata mode=1 useful=true
+    ma1374_signed_list_linux_test.go:112: MA1374-store lane=opaque-metadata mode=1 packs_written=2 pack_bytes=2802881 raw_manifests=0
+    ma1374_signed_list_linux_test.go:142: MA1374-read lane=opaque-metadata mode=0 pair=0 wall=13875267 alloc=2965912
+    ma1374_signed_list_linux_test.go:142: MA1374-read lane=opaque-metadata mode=1 pair=0 wall=75233365 alloc=913816
+    ma1374_signed_list_linux_test.go:142: MA1374-read lane=opaque-metadata mode=1 pair=1 wall=76452647 alloc=957480
+    ma1374_signed_list_linux_test.go:142: MA1374-read lane=opaque-metadata mode=0 pair=1 wall=130729964 alloc=2942280
+    ma1374_signed_list_linux_test.go:142: MA1374-read lane=opaque-metadata mode=0 pair=2 wall=47112740 alloc=2942560
+    ma1374_signed_list_linux_test.go:142: MA1374-read lane=opaque-metadata mode=1 pair=2 wall=22604172 alloc=956816
+    ma1374_signed_list_linux_test.go:142: MA1374-read lane=opaque-metadata mode=1 pair=3 wall=14136688 alloc=956680
+    ma1374_signed_list_linux_test.go:142: MA1374-read lane=opaque-metadata mode=0 pair=3 wall=13191825 alloc=2942568
+    ma1374_signed_list_linux_test.go:142: MA1374-read lane=opaque-metadata mode=0 pair=4 wall=14283044 alloc=2941912
+    ma1374_signed_list_linux_test.go:142: MA1374-read lane=opaque-metadata mode=1 pair=4 wall=13453621 alloc=957064
+    ma1374_signed_list_linux_test.go:142: MA1374-read lane=opaque-metadata mode=1 pair=5 wall=13243904 alloc=957064
+    ma1374_signed_list_linux_test.go:142: MA1374-read lane=opaque-metadata mode=0 pair=5 wall=18723371 alloc=2942672
+    ma1374_signed_list_linux_test.go:142: MA1374-read lane=opaque-metadata mode=0 pair=6 wall=15245037 alloc=2942200
+    ma1374_signed_list_linux_test.go:142: MA1374-read lane=opaque-metadata mode=1 pair=6 wall=10614642 alloc=957352
+--- PASS: TestMA1374CompressedListScratch (4.03s)
+    --- PASS: TestMA1374CompressedListScratch/tiny (0.35s)
+    --- PASS: TestMA1374CompressedListScratch/4k (1.19s)
+    --- PASS: TestMA1374CompressedListScratch/rich-metadata (0.44s)
+    --- PASS: TestMA1374CompressedListScratch/long-metadata (0.52s)
+    --- PASS: TestMA1374CompressedListScratch/opaque-metadata (1.53s)
+PASS
+ok  	zeros3	4.038s
