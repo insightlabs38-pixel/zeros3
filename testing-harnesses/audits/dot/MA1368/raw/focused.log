@@ -1,0 +1,82 @@
+=== RUN   TestMA1368CombinedListModes
+=== RUN   TestMA1368CombinedListModes/default-scatter
+    ma1368_signed_list_linux_test.go:80: MA1368 lane=default-scatter pair=0 mode=0 opens=40 wall=4753018 alloc=1294464 xml=212267
+    ma1368_signed_list_linux_test.go:80: MA1368 lane=default-scatter pair=0 mode=1 opens=40 wall=3093072 alloc=1198560 xml=212267
+    ma1368_signed_list_linux_test.go:80: MA1368 lane=default-scatter pair=0 mode=2 opens=40 wall=2138033 alloc=879744 xml=212267
+    ma1368_signed_list_linux_test.go:80: MA1368 lane=default-scatter pair=0 mode=3 opens=40 wall=2093070 alloc=879832 xml=212267
+    ma1368_signed_list_linux_test.go:80: MA1368 lane=default-scatter pair=1 mode=1 opens=40 wall=2609948 alloc=1197864 xml=212267
+    ma1368_signed_list_linux_test.go:80: MA1368 lane=default-scatter pair=1 mode=2 opens=40 wall=2515912 alloc=882320 xml=212267
+    ma1368_signed_list_linux_test.go:80: MA1368 lane=default-scatter pair=1 mode=3 opens=40 wall=2585827 alloc=881584 xml=212267
+    ma1368_signed_list_linux_test.go:80: MA1368 lane=default-scatter pair=1 mode=0 opens=40 wall=2880051 alloc=1198376 xml=212267
+    ma1368_signed_list_linux_test.go:80: MA1368 lane=default-scatter pair=2 mode=2 opens=40 wall=2688491 alloc=881536 xml=212267
+    ma1368_signed_list_linux_test.go:80: MA1368 lane=default-scatter pair=2 mode=3 opens=40 wall=2301057 alloc=882968 xml=212267
+    ma1368_signed_list_linux_test.go:80: MA1368 lane=default-scatter pair=2 mode=0 opens=40 wall=2718111 alloc=1199456 xml=212267
+    ma1368_signed_list_linux_test.go:80: MA1368 lane=default-scatter pair=2 mode=1 opens=40 wall=2889159 alloc=1195616 xml=212267
+    ma1368_signed_list_linux_test.go:80: MA1368 lane=default-scatter pair=3 mode=3 opens=40 wall=2013670 alloc=881584 xml=212267
+    ma1368_signed_list_linux_test.go:80: MA1368 lane=default-scatter pair=3 mode=0 opens=40 wall=2590834 alloc=1198512 xml=212267
+    ma1368_signed_list_linux_test.go:80: MA1368 lane=default-scatter pair=3 mode=1 opens=40 wall=2910365 alloc=1198536 xml=212267
+    ma1368_signed_list_linux_test.go:80: MA1368 lane=default-scatter pair=3 mode=2 opens=40 wall=2079624 alloc=881760 xml=212267
+    ma1368_signed_list_linux_test.go:80: MA1368 lane=default-scatter pair=4 mode=0 opens=40 wall=3272131 alloc=1197440 xml=212267
+    ma1368_signed_list_linux_test.go:80: MA1368 lane=default-scatter pair=4 mode=1 opens=40 wall=2934812 alloc=1198560 xml=212267
+    ma1368_signed_list_linux_test.go:80: MA1368 lane=default-scatter pair=4 mode=2 opens=40 wall=2342700 alloc=879400 xml=212267
+    ma1368_signed_list_linux_test.go:80: MA1368 lane=default-scatter pair=4 mode=3 opens=40 wall=1869958 alloc=882520 xml=212267
+    ma1368_signed_list_linux_test.go:80: MA1368 lane=default-scatter pair=5 mode=1 opens=40 wall=2780415 alloc=1198608 xml=212267
+    ma1368_signed_list_linux_test.go:80: MA1368 lane=default-scatter pair=5 mode=2 opens=40 wall=2262895 alloc=879528 xml=212267
+    ma1368_signed_list_linux_test.go:80: MA1368 lane=default-scatter pair=5 mode=3 opens=40 wall=2575516 alloc=882520 xml=212267
+    ma1368_signed_list_linux_test.go:80: MA1368 lane=default-scatter pair=5 mode=0 opens=40 wall=3564302 alloc=1197424 xml=212267
+=== RUN   TestMA1368CombinedListModes/limited-scatter
+    ma1368_signed_list_linux_test.go:80: MA1368 lane=limited-scatter pair=0 mode=0 opens=1000 wall=4613592 alloc=1664424 xml=212267
+    ma1368_signed_list_linux_test.go:80: MA1368 lane=limited-scatter pair=0 mode=1 opens=40 wall=2452932 alloc=1264040 xml=212267
+    ma1368_signed_list_linux_test.go:80: MA1368 lane=limited-scatter pair=0 mode=2 opens=1000 wall=3602008 alloc=1256584 xml=212267
+    ma1368_signed_list_linux_test.go:80: MA1368 lane=limited-scatter pair=0 mode=3 opens=40 wall=2288329 alloc=1263904 xml=212267
+    ma1368_signed_list_linux_test.go:80: MA1368 lane=limited-scatter pair=1 mode=1 opens=40 wall=2445795 alloc=1261968 xml=212267
+    ma1368_signed_list_linux_test.go:80: MA1368 lane=limited-scatter pair=1 mode=2 opens=1000 wall=3980839 alloc=1260088 xml=212267
+    ma1368_signed_list_linux_test.go:80: MA1368 lane=limited-scatter pair=1 mode=3 opens=40 wall=3198424 alloc=1261968 xml=212267
+    ma1368_signed_list_linux_test.go:80: MA1368 lane=limited-scatter pair=1 mode=0 opens=1000 wall=4427703 alloc=1575320 xml=212267
+    ma1368_signed_list_linux_test.go:80: MA1368 lane=limited-scatter pair=2 mode=2 opens=1000 wall=4748241 alloc=1256680 xml=212267
+    ma1368_signed_list_linux_test.go:80: MA1368 lane=limited-scatter pair=2 mode=3 opens=40 wall=2858312 alloc=1263832 xml=212267
+    ma1368_signed_list_linux_test.go:80: MA1368 lane=limited-scatter pair=2 mode=0 opens=1000 wall=4870735 alloc=1572488 xml=212267
+    ma1368_signed_list_linux_test.go:80: MA1368 lane=limited-scatter pair=2 mode=1 opens=40 wall=2846901 alloc=1262992 xml=212267
+    ma1368_signed_list_linux_test.go:80: MA1368 lane=limited-scatter pair=3 mode=3 opens=40 wall=2723464 alloc=1262992 xml=212267
+    ma1368_signed_list_linux_test.go:80: MA1368 lane=limited-scatter pair=3 mode=0 opens=1000 wall=4225227 alloc=1575272 xml=212267
+    ma1368_signed_list_linux_test.go:80: MA1368 lane=limited-scatter pair=3 mode=1 opens=40 wall=2828643 alloc=1261968 xml=212267
+    ma1368_signed_list_linux_test.go:80: MA1368 lane=limited-scatter pair=3 mode=2 opens=1000 wall=3887734 alloc=1257256 xml=212267
+    ma1368_signed_list_linux_test.go:80: MA1368 lane=limited-scatter pair=4 mode=0 opens=1000 wall=4420972 alloc=1574696 xml=212267
+    ma1368_signed_list_linux_test.go:80: MA1368 lane=limited-scatter pair=4 mode=1 opens=40 wall=2426467 alloc=1264304 xml=212267
+    ma1368_signed_list_linux_test.go:80: MA1368 lane=limited-scatter pair=4 mode=2 opens=1000 wall=3833052 alloc=1258024 xml=212267
+    ma1368_signed_list_linux_test.go:80: MA1368 lane=limited-scatter pair=4 mode=3 opens=40 wall=2626548 alloc=1262040 xml=212267
+    ma1368_signed_list_linux_test.go:80: MA1368 lane=limited-scatter pair=5 mode=1 opens=40 wall=2822503 alloc=1264064 xml=212267
+    ma1368_signed_list_linux_test.go:80: MA1368 lane=limited-scatter pair=5 mode=2 opens=1000 wall=4422299 alloc=1258672 xml=212267
+    ma1368_signed_list_linux_test.go:80: MA1368 lane=limited-scatter pair=5 mode=3 opens=40 wall=2948763 alloc=1260992 xml=212267
+    ma1368_signed_list_linux_test.go:80: MA1368 lane=limited-scatter pair=5 mode=0 opens=1000 wall=4178016 alloc=1572488 xml=212267
+=== RUN   TestMA1368CombinedListModes/limited-clustered
+    ma1368_signed_list_linux_test.go:80: MA1368 lane=limited-clustered pair=0 mode=0 opens=34 wall=2756504 alloc=1285152 xml=212267
+    ma1368_signed_list_linux_test.go:80: MA1368 lane=limited-clustered pair=0 mode=1 opens=34 wall=2674600 alloc=1196160 xml=212267
+    ma1368_signed_list_linux_test.go:80: MA1368 lane=limited-clustered pair=0 mode=2 opens=34 wall=2546667 alloc=877128 xml=212267
+    ma1368_signed_list_linux_test.go:80: MA1368 lane=limited-clustered pair=0 mode=3 opens=34 wall=2135152 alloc=880120 xml=212267
+    ma1368_signed_list_linux_test.go:80: MA1368 lane=limited-clustered pair=1 mode=1 opens=34 wall=2873696 alloc=1195760 xml=212267
+    ma1368_signed_list_linux_test.go:80: MA1368 lane=limited-clustered pair=1 mode=2 opens=34 wall=2801157 alloc=880120 xml=212267
+    ma1368_signed_list_linux_test.go:80: MA1368 lane=limited-clustered pair=1 mode=3 opens=34 wall=2748391 alloc=879856 xml=212267
+    ma1368_signed_list_linux_test.go:80: MA1368 lane=limited-clustered pair=1 mode=0 opens=34 wall=2754671 alloc=1195760 xml=212267
+    ma1368_signed_list_linux_test.go:80: MA1368 lane=limited-clustered pair=2 mode=2 opens=34 wall=3442432 alloc=879856 xml=212267
+    ma1368_signed_list_linux_test.go:80: MA1368 lane=limited-clustered pair=2 mode=3 opens=34 wall=2885249 alloc=879432 xml=212267
+    ma1368_signed_list_linux_test.go:80: MA1368 lane=limited-clustered pair=2 mode=0 opens=34 wall=3509089 alloc=1195352 xml=212267
+    ma1368_signed_list_linux_test.go:80: MA1368 lane=limited-clustered pair=2 mode=1 opens=34 wall=2636659 alloc=1196160 xml=212267
+    ma1368_signed_list_linux_test.go:80: MA1368 lane=limited-clustered pair=3 mode=3 opens=34 wall=2798226 alloc=879712 xml=212267
+    ma1368_signed_list_linux_test.go:80: MA1368 lane=limited-clustered pair=3 mode=0 opens=34 wall=2407929 alloc=1196384 xml=212267
+    ma1368_signed_list_linux_test.go:80: MA1368 lane=limited-clustered pair=3 mode=1 opens=34 wall=5693830 alloc=1195760 xml=212267
+    ma1368_signed_list_linux_test.go:80: MA1368 lane=limited-clustered pair=3 mode=2 opens=34 wall=2711471 alloc=880232 xml=212267
+    ma1368_signed_list_linux_test.go:80: MA1368 lane=limited-clustered pair=4 mode=0 opens=34 wall=2951618 alloc=1196848 xml=212267
+    ma1368_signed_list_linux_test.go:80: MA1368 lane=limited-clustered pair=4 mode=1 opens=34 wall=2550534 alloc=1196184 xml=212267
+    ma1368_signed_list_linux_test.go:80: MA1368 lane=limited-clustered pair=4 mode=2 opens=34 wall=1898861 alloc=878008 xml=212267
+    ma1368_signed_list_linux_test.go:80: MA1368 lane=limited-clustered pair=4 mode=3 opens=34 wall=2233306 alloc=879856 xml=212267
+    ma1368_signed_list_linux_test.go:80: MA1368 lane=limited-clustered pair=5 mode=1 opens=34 wall=2379896 alloc=1196848 xml=212267
+    ma1368_signed_list_linux_test.go:80: MA1368 lane=limited-clustered pair=5 mode=2 opens=34 wall=2279945 alloc=879408 xml=212267
+    ma1368_signed_list_linux_test.go:80: MA1368 lane=limited-clustered pair=5 mode=3 opens=34 wall=2155478 alloc=879240 xml=212267
+    ma1368_signed_list_linux_test.go:80: MA1368 lane=limited-clustered pair=5 mode=0 opens=34 wall=2327442 alloc=1195088 xml=212267
+--- PASS: TestMA1368CombinedListModes (0.40s)
+    --- PASS: TestMA1368CombinedListModes/default-scatter (0.13s)
+    --- PASS: TestMA1368CombinedListModes/limited-scatter (0.14s)
+    --- PASS: TestMA1368CombinedListModes/limited-clustered (0.12s)
+PASS
+ok  	zeros3	0.408s
