@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"encoding/binary"
 	"errors"
 	"log"
 	"os"
@@ -313,4 +314,112 @@ func TestDF75SealSyncFailureBlocksRetirement(t *testing.T) {
 		t.Fatalf("verify -deep: %v %+v", err, vr.Issues)
 	}
 	mustOK(t, s2.Close())
+}
+
+// TestDF75SharedViewPartialGroup: a shared opener whose journal ends inside a
+// unit's group (one of its two frames landed) never serves that partial group
+// as a complete view: refused (degraded) while the rest is missing, and served
+// whole, at the unit's end, once the rest lands.
+func TestDF75SharedViewPartialGroup(t *testing.T) {
+	useProductionLayout(t)
+	df56Writer(t, true)
+	dir := t.TempDir()
+	s, err := OpenStore(dir)
+	mustOK(t, err)
+	mustOK(t, s.CreateBucket("b"))
+	for _, k := range []string{"a", "x", "y"} {
+		mustOK2(s.PutObject("b", k, []byte("body "+k), "", nil))
+	}
+	before := df56JournalSize(t, dir)
+	testJournalFault = func(point string, _ int) (int, error) {
+		if point == faultJournalWrite {
+			return 0, syscall.EIO
+		}
+		return 0, nil
+	}
+	reqs := []*rootCommitReq{{bucket: "b", key: "x", deleteRoot: true}, {bucket: "b", key: "y", deleteRoot: true}}
+	s.submitRootCommits(reqs) // one group, one unit, two frames; the frame write fails
+	testJournalFault = nil
+	for _, r := range reqs {
+		mustOK(t, r.err)
+	}
+	img := df56Image(t, dir, -1)
+	s.Close()
+	if got := df56JournalSize(t, img); got != before {
+		t.Fatalf("frames reached the journal: %d -> %d", before, got)
+	}
+	format, err := loadOrInitFormat(img, filepath.Join(img, "FORMAT.json"))
+	mustOK(t, err)
+	units, err := txnUnitsOf(img, format, false, nil)
+	mustOK(t, err)
+	u := units[len(units)-1]
+	if u.off != before || u.n != 2 {
+		t.Fatalf("unit at %d with %d frames, want %d with 2", u.off, u.n, before)
+	}
+	first := journalHeaderSize + int(binary.BigEndian.Uint32(u.frames[16:20])) + 4
+	f, err := os.OpenFile(filepath.Join(img, "journal", "visibility.log"), os.O_WRONLY|os.O_APPEND, 0)
+	mustOK(t, err)
+	_, err = f.Write(u.frames[:first])
+	mustOK(t, err)
+	if sh, err := OpenStoreShared(img); !errors.Is(err, errStoreDegraded) {
+		if sh != nil {
+			sh.Close()
+		}
+		t.Fatalf("a view ending inside a group was served: %v", err)
+	}
+	_, err = f.Write(u.frames[first:])
+	mustOK(t, err)
+	mustOK(t, f.Close())
+	sh, err := OpenStoreShared(img)
+	mustOK(t, err)
+	defer sh.Close()
+	for k, gone := range map[string]bool{"a": false, "x": true, "y": true} {
+		if _, _, err := sh.GetObject("b", k); errors.Is(err, errNoSuchKey) != gone {
+			t.Fatalf("%s: %v", k, err)
+		}
+	}
+}
+
+// TestDF75RootGroupCut: a unit group takes whole submissions up to
+// txnGroupMaxBytes of records (always at least the first submission), never
+// splits a submission, and takes everything when units are off.
+func TestDF75RootGroupCut(t *testing.T) {
+	useProductionLayout(t)
+	df56Writer(t, true)
+	s, err := OpenStore(t.TempDir())
+	mustOK(t, err)
+	defer s.Close()
+	mustOK(t, s.CreateBucket("b"))
+	mustOK2(s.PutObject("b", "k", []byte("enable units"), "", nil))
+	if !s.txnOn() {
+		t.Fatal("units off")
+	}
+	req := func(lead bool, n int) *rootCommitReq {
+		r := &rootCommitReq{seg: []segRecord{{data: make([]byte, n)}}}
+		if lead {
+			r.lead = make(chan struct{}, 1)
+		}
+		return r
+	}
+	old := txnGroupMaxBytes
+	defer func() { txnGroupMaxBytes = old }()
+	txnGroupMaxBytes = 100
+	for _, c := range []struct {
+		q    []*rootCommitReq
+		want int
+	}{
+		{[]*rootCommitReq{req(true, 300)}, 1},                                       // one large submission: whole
+		{[]*rootCommitReq{req(true, 60), req(true, 30), req(true, 20)}, 2},          // 90 fits, 110 does not
+		{[]*rootCommitReq{req(true, 60), req(false, 60), req(true, 1)}, 2},          // a submission is never split
+		{[]*rootCommitReq{req(true, 10), req(true, 60), req(false, 60)}, 1},         // the next submission is 120 bytes
+		{[]*rootCommitReq{{serial: func() error { return nil }}, req(true, 99)}, 2}, // serial requests carry no records
+	} {
+		if got := s.rootGroupCut(c.q); got != c.want {
+			t.Fatalf("cut %d, want %d", got, c.want)
+		}
+	}
+	txnGroupMaxBytes = 0
+	if got := s.rootGroupCut([]*rootCommitReq{req(true, 600), req(true, 600)}); got != 2 {
+		t.Fatalf("unbounded cut %d", got)
+	}
 }

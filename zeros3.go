@@ -16178,7 +16178,7 @@ func (k *segSink) disown() []segRecord {
 }
 
 // =============================================================================
-// 4e. Unified publication units (DF56)
+// 4e. Unified publication units (DF56, DF75)
 //
 // Without them a small PUT pays two barriers: the segment fsync that makes its
 // chunk and manifest records durable, then the journal fsync that makes its
@@ -16190,8 +16190,9 @@ func (k *segSink) disown() []segRecord {
 // the group appends to visibility.log, their offset and first sequence, the 32
 // bytes of the journal that precede them, and an HMAC-SHA256 under a store key
 // (journal/txn.key, never exported). The frames are written to visibility.log
-// before the segment commit but are not fsynced there: the one barrier is the
-// segment fsync, and the acknowledgement follows it.
+// after the segment fsync returns, and are not fsynced there: the one barrier is
+// the segment fsync, and the acknowledgement follows the frame write. Units
+// are frames' durable copy until a seal makes visibility.log durable.
 //
 // Invariants:
 //   - Record order: a unit follows every record its frames reference in the same
@@ -16213,10 +16214,25 @@ func (k *segSink) disown() []segRecord {
 //     older build refuses the store), before the first unit is written.
 //   - Authentication: user content can be byte-identical to a unit only with the
 //     key, so no uploaded object can inject a journal frame at redo.
+//   - Visibility (DF75): a frame reaches visibility.log only after its unit's
+//     fsync returned, so whatever a reader finds in the journal is durable. A
+//     shared opener reads the journal first and the units second; a unit past
+//     the journal it read was not acknowledged then, and the opener waits
+//     (boundedly) for its frames, then serves the journal to that later commit
+//     boundary (txnSharedView). Frames that never land (a crashed owner, a
+//     failed frame write) leave the view degraded, never silently short.
+//   - Failure containment (DF75): a failed segment write or fsync whose cut back
+//     is itself synced fails only that batch's members (segWriteUndone); any
+//     other segment failure, a failed frame write, or a failed journal fsync
+//     before a seal poisons the journal until reopen, and the last also stops
+//     this process from retiring units (txnBeforeSeal).
+//   - Writer (DF75): the store chooses. New J1 stores are created for units
+//     (FORMAT.json "publication": "txn", fenced by txnpub at the first owner
+//     open); a fenced store keeps them; other stores stay split.
+//     ZEROS3_PUBLICATION=txn|split overrides per process.
 //
-// ZEROS3_PUBLICATION=txn enables the writer on stores this process owns;
-// =split keeps the two-barrier writer. A store that carries the feature is
-// always redone at open, whatever the writer mode.
+// A store that carries the feature is always redone at an owner open, whatever
+// the writer mode.
 // =============================================================================
 
 const (
@@ -27619,6 +27635,13 @@ func (s *Store) publishNew(i publicationIntent, alreadyOrdered bool) (*objectEnt
 		// commit's publication unit, behind one barrier.
 		var recs []segRecord
 		var ok bool
+		if ing := i.ingested; ing != nil && ing.seg != nil && txnDeferMaxBytes > 0 && ing.seg.bytes > txnDeferMaxBytes {
+			// DF75 experiment: a larger request's records go through the segment
+			// pipeline (their own batched fsync) and only its manifest joins the unit.
+			if err := ing.finishIngest(); err != nil {
+				return nil, fmt.Errorf("chunk publish failed: %w", err)
+			}
+		}
 		id, sum, recs, ok, err = s.prepareDeferred(i.man, i.ingested)
 		if err != nil {
 			return nil, fmt.Errorf("manifest publish failed: %w", err)
@@ -27839,6 +27862,11 @@ func (s *Store) submitRootCommits(reqs []*rootCommitReq) {
 		start = end
 	}
 }
+
+// txnDeferMaxBytes: requests with more pending record bytes write them through
+// the segment pipeline before the root commit (0: every small request defers
+// its records to the unit). DF75 experiment knob.
+var txnDeferMaxBytes = 0
 
 // txnGroupMaxBytes bounds the records one unit group writes (DF75): with
 // units, the members' records are written by the group's segment commit, so
