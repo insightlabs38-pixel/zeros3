@@ -1,0 +1,150 @@
+
+===== pair 0 base =====
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA1482CachedDictionary/p1/s1/w1-2         	 1000000	        60.81 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA1482CachedDictionary/p1/s1/w4-2         	 1000000	        66.09 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA1482CachedDictionary/p1/s32/w1-2        	 1000000	        70.00 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA1482CachedDictionary/p1/s32/w4-2        	  708693	       101.9 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA1482CachedDictionary/p1/s64/w1-2        	 1000000	        62.22 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA1482CachedDictionary/p1/s64/w4-2        	 1000000	        73.66 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA1482CachedDictionary/p2/s1/w1-2         	 1249089	        58.82 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA1482CachedDictionary/p2/s1/w4-2         	  969916	        84.00 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA1482CachedDictionary/p2/s32/w1-2        	 1000000	        65.76 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA1482CachedDictionary/p2/s32/w4-2        	  758834	        95.21 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA1482CachedDictionary/p2/s64/w1-2        	  945601	        66.53 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA1482CachedDictionary/p2/s64/w4-2        	  720858	       137.8 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA1482CachedDictionary/p4/s1/w1-2         	  626985	       174.0 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA1482CachedDictionary/p4/s1/w4-2         	  777750	       105.9 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA1482CachedDictionary/p4/s32/w1-2        	 1000000	        66.31 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA1482CachedDictionary/p4/s32/w4-2        	  936400	        77.85 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA1482CachedDictionary/p4/s64/w1-2        	 1000000	        70.64 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA1482CachedDictionary/p4/s64/w4-2        	 1000000	        71.66 ns/op	      32 B/op	       1 allocs/op
+PASS
+
+===== pair 0 edit =====
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA1482CachedDictionary/p1/s1/w1-2         	 1754866	        43.73 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1482CachedDictionary/p1/s1/w4-2         	 1000000	        72.20 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1482CachedDictionary/p1/s32/w1-2        	 1776355	        50.69 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1482CachedDictionary/p1/s32/w4-2        	 1256482	        49.49 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1482CachedDictionary/p1/s64/w1-2        	 1656228	        50.03 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1482CachedDictionary/p1/s64/w4-2        	 1331421	        71.49 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1482CachedDictionary/p2/s1/w1-2         	 1469258	        41.38 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1482CachedDictionary/p2/s1/w4-2         	 1336818	        57.39 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1482CachedDictionary/p2/s32/w1-2        	 1348533	        51.50 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1482CachedDictionary/p2/s32/w4-2        	 1361162	        62.93 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1482CachedDictionary/p2/s64/w1-2        	 1233043	        52.98 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1482CachedDictionary/p2/s64/w4-2        	 1141165	        66.88 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1482CachedDictionary/p4/s1/w1-2         	 1000000	        65.91 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1482CachedDictionary/p4/s1/w4-2         	  925264	        67.53 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1482CachedDictionary/p4/s32/w1-2        	 1000000	        63.30 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1482CachedDictionary/p4/s32/w4-2        	  909187	        67.21 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1482CachedDictionary/p4/s64/w1-2        	 1000000	        60.25 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1482CachedDictionary/p4/s64/w4-2        	 1243942	        56.83 ns/op	       0 B/op	       0 allocs/op
+PASS
+
+===== pair 1 base =====
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA1482CachedDictionary/p1/s1/w1-2         	  919612	        65.49 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA1482CachedDictionary/p1/s1/w4-2         	  838921	        85.81 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA1482CachedDictionary/p1/s32/w1-2        	 1000000	        66.47 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA1482CachedDictionary/p1/s32/w4-2        	 1000000	        94.08 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA1482CachedDictionary/p1/s64/w1-2        	 1082793	        61.42 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA1482CachedDictionary/p1/s64/w4-2        	 1000000	        68.44 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA1482CachedDictionary/p2/s1/w1-2         	 1000000	        61.07 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA1482CachedDictionary/p2/s1/w4-2         	  675571	        93.99 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA1482CachedDictionary/p2/s32/w1-2        	 1000000	        63.46 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA1482CachedDictionary/p2/s32/w4-2        	 1000000	        82.07 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA1482CachedDictionary/p2/s64/w1-2        	 1000000	        65.82 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA1482CachedDictionary/p2/s64/w4-2        	  804818	        89.05 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA1482CachedDictionary/p4/s1/w1-2         	 1000000	        62.89 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA1482CachedDictionary/p4/s1/w4-2         	  755524	        88.60 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA1482CachedDictionary/p4/s32/w1-2        	  960638	        64.25 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA1482CachedDictionary/p4/s32/w4-2        	  781525	        89.97 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA1482CachedDictionary/p4/s64/w1-2        	  977947	        64.43 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA1482CachedDictionary/p4/s64/w4-2        	 1000000	        72.48 ns/op	      32 B/op	       1 allocs/op
+PASS
+
+===== pair 1 edit =====
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA1482CachedDictionary/p1/s1/w1-2         	 1874508	        39.67 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1482CachedDictionary/p1/s1/w4-2         	  979419	        68.26 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1482CachedDictionary/p1/s32/w1-2        	 1744147	        40.83 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1482CachedDictionary/p1/s32/w4-2        	 1368962	        51.38 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1482CachedDictionary/p1/s64/w1-2        	 1321723	        52.77 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1482CachedDictionary/p1/s64/w4-2        	 1348958	        53.20 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1482CachedDictionary/p2/s1/w1-2         	 1805013	        40.04 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1482CachedDictionary/p2/s1/w4-2         	 1491511	        60.87 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1482CachedDictionary/p2/s32/w1-2        	 1280918	        56.81 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1482CachedDictionary/p2/s32/w4-2        	 1508469	        47.97 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1482CachedDictionary/p2/s64/w1-2        	 1803290	        40.97 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1482CachedDictionary/p2/s64/w4-2        	 1399416	        50.11 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1482CachedDictionary/p4/s1/w1-2         	 1775456	        40.01 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1482CachedDictionary/p4/s1/w4-2         	 1323429	        56.59 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1482CachedDictionary/p4/s32/w1-2        	 1812465	        43.29 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1482CachedDictionary/p4/s32/w4-2        	 1000000	        79.65 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1482CachedDictionary/p4/s64/w1-2        	 1509393	        61.16 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1482CachedDictionary/p4/s64/w4-2        	 1071196	        67.73 ns/op	       0 B/op	       0 allocs/op
+PASS
+
+===== pair 2 base =====
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA1482CachedDictionary/p1/s1/w1-2         	  971180	        70.98 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA1482CachedDictionary/p1/s1/w4-2         	 1000000	        70.38 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA1482CachedDictionary/p1/s32/w1-2        	 1000000	        61.41 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA1482CachedDictionary/p1/s32/w4-2        	 1000000	       258.7 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA1482CachedDictionary/p1/s64/w1-2        	 1078711	        61.05 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA1482CachedDictionary/p1/s64/w4-2        	  955605	        70.62 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA1482CachedDictionary/p2/s1/w1-2         	 1219180	        59.12 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA1482CachedDictionary/p2/s1/w4-2         	 1000000	        70.73 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA1482CachedDictionary/p2/s32/w1-2        	 1000000	        62.42 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA1482CachedDictionary/p2/s32/w4-2        	 1000000	        77.12 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA1482CachedDictionary/p2/s64/w1-2        	 1000000	        72.03 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA1482CachedDictionary/p2/s64/w4-2        	  968834	       101.0 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA1482CachedDictionary/p4/s1/w1-2         	 1000000	        66.21 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA1482CachedDictionary/p4/s1/w4-2         	  800829	        99.03 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA1482CachedDictionary/p4/s32/w1-2        	 1000000	        64.70 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA1482CachedDictionary/p4/s32/w4-2        	  757148	        82.83 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA1482CachedDictionary/p4/s64/w1-2        	  950313	        67.65 ns/op	      32 B/op	       1 allocs/op
+BenchmarkMA1482CachedDictionary/p4/s64/w4-2        	 1000000	        70.48 ns/op	      32 B/op	       1 allocs/op
+PASS
+
+===== pair 2 edit =====
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA1482CachedDictionary/p1/s1/w1-2         	 1718986	        40.43 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1482CachedDictionary/p1/s1/w4-2         	 1446363	        65.04 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1482CachedDictionary/p1/s32/w1-2        	 1479050	        54.97 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1482CachedDictionary/p1/s32/w4-2        	  947970	        71.94 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1482CachedDictionary/p1/s64/w1-2        	 1699431	        43.30 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1482CachedDictionary/p1/s64/w4-2        	 1025890	        82.70 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1482CachedDictionary/p2/s1/w1-2         	 1277268	        56.49 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1482CachedDictionary/p2/s1/w4-2         	  850672	        74.16 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1482CachedDictionary/p2/s32/w1-2        	 1273395	        56.42 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1482CachedDictionary/p2/s32/w4-2        	 1417878	        52.56 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1482CachedDictionary/p2/s64/w1-2        	 1484680	        42.56 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1482CachedDictionary/p2/s64/w4-2        	 1342084	        69.59 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1482CachedDictionary/p4/s1/w1-2         	 1800286	        40.14 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1482CachedDictionary/p4/s1/w4-2         	 1402917	        67.11 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1482CachedDictionary/p4/s32/w1-2        	 1606400	        41.33 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1482CachedDictionary/p4/s32/w4-2        	 1263620	        89.15 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1482CachedDictionary/p4/s64/w1-2        	 1000000	        61.84 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1482CachedDictionary/p4/s64/w4-2        	 1261490	        55.33 ns/op	       0 B/op	       0 allocs/op
+PASS

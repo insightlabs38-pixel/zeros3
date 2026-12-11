@@ -1,0 +1,11 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -10338,7 +10338,7 @@
+ 			return packDictValue{}, err
+ 		}
+ 		if d.data == nil {
+-			return packDictValue{}, fmt.Errorf("pack: dictionary %x is not a record of %s (%w)", sha[:6], st.packs[i].label(), errChunkCorrupt)
++			return packDictValue{}, fmt.Errorf("pack: dictionary %x is not a record of %s (%w)", [6]byte(sha[:6]), st.packs[i].label(), errChunkCorrupt)
+ 		}
+ 		packDicts.Lock()
+ 		if _, ok := packDicts.m[k]; !ok {
