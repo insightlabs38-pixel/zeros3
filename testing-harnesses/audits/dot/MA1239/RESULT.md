@@ -11,3 +11,5 @@ Five interleaved triples per 16 / 512 / 1,024-small-object cohort, eight dry off
 | 1,024 | 0.802× / 0.801× | 0.917× / 0.885× |
 
 Mode 1 cut allocations in all 15 pairs. CPU did not improve uniformly and includes timing outliers. Switching the physical walk too saves very little additional allocation at these sizes. Qualify the narrow binary change on its own; use separate file-backed limits before considering direct or batched lookup. The dry-run `ObjectBytes` counter is zero by design, not a measure of configured source bytes.
+
+**Overlap:** existing [MA1184](../MA1184/RESULT.md) already ports mode 1, and [MA1191](../MA1191/RESULT.md) includes it. The new parts here are the three-arm attribution, larger fixture, and mode 2 experiment. Do not apply this as an additive engine change.

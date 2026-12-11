@@ -1,0 +1,7 @@
+# MA1242: expanded qualification of the binary offload planner
+
+[MA1184](../MA1184/RESULT.md) already ports the same binary live-set change, and [MA1191](../MA1191/RESULT.md) includes it with the grouped digest observer. Keep one; this is an independently stamped, additional qualification receipt, not another optimization. The test-only source spelling moves the identical observer closure inline; no changes to observer data, primary preference, eligibility, checks, or transport.
+
+Pinned DF69/70 `08fcb4bc81baa544ca6de6cd497847a66afe47a3`. Zero-fuzz reconstruction is exact at source SHA-256 `a6f7a7021eda33e4adfd97dc2657ea36b459abd1cfd3dff923f1b5c8a18d51ee`; producer key diff empty. The same five native normal and race groups pass, including exact eligibility, stable complete dry reports, DF22 full lifecycle, DF23 restart and DF55 streamed deep verify. The three positive applied fixtures preserve 2, 16 and 31 local metadata packs; each serves six signed remote archive ranges and two exact signed inline objects, 24 responses per lane. The large fixture exercises history, snapshot and unfinished multipart roots. Linux amd64 and arm64 no-CGO builds on Go 1.27.0 pass.
+
+Prefer the original [MA1184 patch](../MA1184/RESULT.md) unless reproducing the exact source in this receipt. [MA1239](../MA1239/RESULT.md) newly characterizes sparse lookup separately; this patch does not include it. [MA1240](../MA1240/RESULT.md) shows it can increase allocation severalfold on dense persisted locators.
