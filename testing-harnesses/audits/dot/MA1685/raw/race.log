@@ -1,0 +1,27 @@
+=== RUN   TestMA1685GCDryApplyContinuity
+=== RUN   TestMA1685GCDryApplyContinuity/32
+=== RUN   TestMA1685GCDryApplyContinuity/512
+--- PASS: TestMA1685GCDryApplyContinuity (0.11s)
+    --- PASS: TestMA1685GCDryApplyContinuity/32 (0.02s)
+    --- PASS: TestMA1685GCDryApplyContinuity/512 (0.10s)
+=== RUN   TestP1B_MediumPack_DeadPacksCollectedByGC
+2026/12/11 18:34:15 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/11 18:34:15 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/11 18:34:15 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_p1b_test.go:965: packs before gc 4, after 1 ({JournalSeal:<nil> Applied:true RecordGroups:<nil> CurrentRootCount:1 HistoricalRootCount:0 MultipartRootCount:0 SnapshotRootCount:0 LiveSetOK:true Issues:[] Damage: ChunksScanned:0 ChunksReachable:0 ChunksUnreachable:0 ManifestsScanned:2 ManifestsUnreachable:1 RepresentationOrphanRoots:0 RepresentationRootsDeleted:0 AuthorityOrphanBodies:0 AuthorityBodiesDeleted:0 ReachablePayloadBytes:0 ReclaimablePayloadBytes:729 ReclaimableDiskBytes:11546451 PackSummary:{PackCount:4 PackedChunkCount:181 PackFileBytes:12595738 PackedLiveManifestRecords:0 OpenSegments:0 OpenSegmentBytes:0 OpenSegmentRecords:0 PackedRawRecords:181 PackedCompressedRecs:0 PackedLogicalBytes:12583110 PackedStoredBytes:12583110 PackCompressionSaved:0 PackCompressionRatio:1 PackedLiveChunkCount:20 PackedLiveBytes:1048576 PackedLiveLogicalBytes:1048576 PackedDeadChunkCount:161 PackedDeadBytes:11534534 PacksFullyDead:3 PacksPartiallyDead:0 PackUtilization:0.083362800972837 PackWholeReclaimBytes:11545722 PackRepackReclaimBytes:0} ChunksDeleted:0 ManifestsDeleted:1 PacksDeleted:3 BytesDeleted:11546451})
+--- PASS: TestP1B_MediumPack_DeadPacksCollectedByGC (0.46s)
+=== RUN   TestReachability_CoversAllThreeRootCategories
+--- PASS: TestReachability_CoversAllThreeRootCategories (0.23s)
+=== RUN   TestGC_DryRunDeletesNothing
+--- PASS: TestGC_DryRunDeletesNothing (0.00s)
+=== RUN   TestGC_MultipartSurvivesGC_ThenCompletes
+--- PASS: TestGC_MultipartSurvivesGC_ThenCompletes (1.14s)
+=== RUN   TestGC_AbortedMultipartBecomesCollectible
+2026/12/11 18:34:16 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/11 18:34:17 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/11 18:34:17 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestGC_AbortedMultipartBecomesCollectible (0.37s)
+=== RUN   TestSnapshotGC_PinsContentWithNoOtherRoot
+--- PASS: TestSnapshotGC_PinsContentWithNoOtherRoot (0.00s)
+PASS
+ok  	zeros3	3.374s
