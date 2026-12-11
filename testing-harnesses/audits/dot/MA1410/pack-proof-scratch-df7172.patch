@@ -1,0 +1,38 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -3915,7 +3915,16 @@
+ 		return info, nil, fmt.Errorf("pack: reading header: %w", err)
+ 	}
+ 	var want, got [packRecordHeaderSize]byte
+-	payload := make([]byte, maxPackedChunkBytes)
++	// The index has already validated every codec and size. Borrow only
++	// enough scratch for the largest record actually present in this pack.
++	var storedCap, logicalCap int
++	for _, e := range entries {
++		storedCap = max(storedCap, int(e.stored))
++		if e.codec != packCodecRaw {
++			logicalCap = max(logicalCap, int(e.logical))
++		}
++	}
++	payload := make([]byte, storedCap)
+ 	var decoded []byte
+ 	var firstDamage error
+ 	for i, e := range entries {
+@@ -3945,7 +3954,7 @@
+ 			return info, nil, fmt.Errorf("pack: record %d payload truncated: %w", i, err)
+ 		}
+ 		if e.codec != packCodecRaw && decoded == nil {
+-			decoded = make([]byte, maxPackedChunkBytes)
++			decoded = make([]byte, logicalCap)
+ 		}
+ 		logical, err := decodePackPayloadD(e.codec, buf, e.logical, e.sha, decoded, dicts, true)
+ 		if err != nil {
+@@ -104075,7 +104084,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "8337c7e0fc87a1c0851bb2c3e7229a41499fa50329569539ca7302ea603f01b2"
++const rgProducerSource = "4357c7b1358e55058f7a480422495fcbd965925e9efe2580a701101361e9fd07"
+ 
+ // END rgProducerSource
+ 
