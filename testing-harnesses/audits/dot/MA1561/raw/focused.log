@@ -1,0 +1,31 @@
+=== RUN   TestMA1561ExactSmallRawSpan
+=== RUN   TestMA1561ExactSmallRawSpan/raw
+    ma1561_test.go:50: MA1561 index fixture=raw kinds=map[0:281]
+    ma1561_test.go:120: MA1561 exact fixture=raw trace=scattered-4k pair=0 arm=0 pass=0 signed=64 get_calls=64 get_bytes=1409024 cache_bytes=1409024 wall_ns=22180716 alloc_bytes=6017224 projects=0
+    ma1561_test.go:120: MA1561 exact fixture=raw trace=scattered-4k pair=0 arm=0 pass=1 signed=64 get_calls=0 get_bytes=0 cache_bytes=1409024 wall_ns=2593427 alloc_bytes=1969720 projects=0
+    ma1561_test.go:120: MA1561 exact fixture=raw trace=adjacent-64k pair=0 arm=0 pass=0 signed=64 get_calls=78 get_bytes=5849088 cache_bytes=5849088 wall_ns=37839068 alloc_bytes=20547216 projects=0
+    ma1561_test.go:120: MA1561 exact fixture=raw trace=adjacent-64k pair=0 arm=0 pass=1 signed=64 get_calls=0 get_bytes=0 cache_bytes=5849088 wall_ns=7960984 alloc_bytes=11711304 projects=0
+    ma1561_test.go:120: MA1561 exact fixture=raw trace=scattered-4k pair=0 arm=1 pass=0 signed=64 get_calls=64 get_bytes=1409024 cache_bytes=1409024 wall_ns=21040785 alloc_bytes=3982328 projects=47
+    ma1561_test.go:120: MA1561 exact fixture=raw trace=scattered-4k pair=0 arm=1 pass=1 signed=64 get_calls=0 get_bytes=0 cache_bytes=1409024 wall_ns=2734460 alloc_bytes=1473584 projects=47
+    ma1561_test.go:120: MA1561 exact fixture=raw trace=adjacent-64k pair=0 arm=1 pass=0 signed=64 get_calls=78 get_bytes=5849088 cache_bytes=5849088 wall_ns=34182248 alloc_bytes=18935520 projects=5
+    ma1561_test.go:120: MA1561 exact fixture=raw trace=adjacent-64k pair=0 arm=1 pass=1 signed=64 get_calls=0 get_bytes=0 cache_bytes=5849088 wall_ns=7799401 alloc_bytes=11680456 projects=5
+    ma1561_test.go:120: MA1561 exact fixture=raw trace=scattered-4k pair=1 arm=1 pass=0 signed=64 get_calls=64 get_bytes=1409024 cache_bytes=1409024 wall_ns=20815290 alloc_bytes=3949400 projects=47
+    ma1561_test.go:120: MA1561 exact fixture=raw trace=scattered-4k pair=1 arm=1 pass=1 signed=64 get_calls=0 get_bytes=0 cache_bytes=1409024 wall_ns=2170911 alloc_bytes=1473048 projects=47
+    ma1561_test.go:120: MA1561 exact fixture=raw trace=adjacent-64k pair=1 arm=1 pass=0 signed=64 get_calls=78 get_bytes=5849088 cache_bytes=5849088 wall_ns=38595903 alloc_bytes=18933616 projects=5
+    ma1561_test.go:120: MA1561 exact fixture=raw trace=adjacent-64k pair=1 arm=1 pass=1 signed=64 get_calls=0 get_bytes=0 cache_bytes=5849088 wall_ns=9802528 alloc_bytes=11681296 projects=5
+    ma1561_test.go:120: MA1561 exact fixture=raw trace=scattered-4k pair=1 arm=0 pass=0 signed=64 get_calls=64 get_bytes=1409024 cache_bytes=1409024 wall_ns=21776083 alloc_bytes=4427032 projects=0
+    ma1561_test.go:120: MA1561 exact fixture=raw trace=scattered-4k pair=1 arm=0 pass=1 signed=64 get_calls=0 get_bytes=0 cache_bytes=1409024 wall_ns=2027675 alloc_bytes=1947928 projects=0
+    ma1561_test.go:120: MA1561 exact fixture=raw trace=adjacent-64k pair=1 arm=0 pass=0 signed=64 get_calls=78 get_bytes=5849088 cache_bytes=5849088 wall_ns=34468435 alloc_bytes=22127216 projects=0
+    ma1561_test.go:120: MA1561 exact fixture=raw trace=adjacent-64k pair=1 arm=0 pass=1 signed=64 get_calls=0 get_bytes=0 cache_bytes=5849088 wall_ns=10760702 alloc_bytes=11709920 projects=0
+    ma1561_test.go:120: MA1561 exact fixture=raw trace=scattered-4k pair=2 arm=0 pass=0 signed=64 get_calls=64 get_bytes=1409024 cache_bytes=1409024 wall_ns=613404880 alloc_bytes=4429336 projects=0
+    ma1561_test.go:120: MA1561 exact fixture=raw trace=scattered-4k pair=2 arm=0 pass=1 signed=64 get_calls=0 get_bytes=0 cache_bytes=1409024 wall_ns=16177678 alloc_bytes=1947928 projects=0
+    ma1561_test.go:120: MA1561 exact fixture=raw trace=adjacent-64k pair=2 arm=0 pass=0 signed=64 get_calls=78 get_bytes=5849088 cache_bytes=5849088 wall_ns=81939645 alloc_bytes=18963408 projects=0
+    ma1561_test.go:120: MA1561 exact fixture=raw trace=adjacent-64k pair=2 arm=0 pass=1 signed=64 get_calls=0 get_bytes=0 cache_bytes=5849088 wall_ns=10429478 alloc_bytes=11709936 projects=0
+    ma1561_test.go:120: MA1561 exact fixture=raw trace=scattered-4k pair=2 arm=1 pass=0 signed=64 get_calls=64 get_bytes=1409024 cache_bytes=1409024 wall_ns=26204085 alloc_bytes=3984056 projects=47
+    ma1561_test.go:120: MA1561 exact fixture=raw trace=scattered-4k pair=2 arm=1 pass=1 signed=64 get_calls=0 get_bytes=0 cache_bytes=1409024 wall_ns=2967190 alloc_bytes=1473048 projects=47
+    ma1561_test.go:120: MA1561 exact fixture=raw trace=adjacent-64k pair=2 arm=1 pass=0 signed=64 get_calls=78 get_bytes=5849088 cache_bytes=5849088 wall_ns=39061901 alloc_bytes=18931952 projects=5
+    ma1561_test.go:120: MA1561 exact fixture=raw trace=adjacent-64k pair=2 arm=1 pass=1 signed=64 get_calls=0 get_bytes=0 cache_bytes=5849088 wall_ns=9796915 alloc_bytes=11681296 projects=5
+--- PASS: TestMA1561ExactSmallRawSpan (1.51s)
+    --- PASS: TestMA1561ExactSmallRawSpan/raw (1.31s)
+PASS
+ok  	zeros3	1.526s

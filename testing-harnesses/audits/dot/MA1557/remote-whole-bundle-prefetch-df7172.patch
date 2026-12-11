@@ -1,0 +1,115 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -47540,8 +47540,14 @@
+ 	if remoteCacheBytes <= 0 || len(ranges) == 0 {
+ 		return
+ 	}
++	r.prefetchRanges(key, size, mergeRemoteRanges(ranges, r.gapBytes()))
++}
++
++func mergeRemoteRanges(ranges [][2]int64, gap int64) [][2]int64 {
++	if len(ranges) == 0 {
++		return nil
++	}
+ 	slices.SortFunc(ranges, func(a, b [2]int64) int { return cmp.Compare(a[0], b[0]) })
+-	gap := r.gapBytes()
+ 	merged := ranges[:1]
+ 	for _, x := range ranges[1:] {
+ 		if m := &merged[len(merged)-1]; x[0] <= m[1]+gap {
+@@ -47550,6 +47556,10 @@
+ 			merged = append(merged, x)
+ 		}
+ 	}
++	return merged
++}
++
++func (r *remoteStore) prefetchRanges(key string, size int64, merged [][2]int64) {
+ 	for _, x := range merged {
+ 		lo, hi := max(0, x[0]), min(size, x[1])
+ 		if lo >= hi {
+@@ -48884,7 +48894,66 @@
+ 	p.ranges[b] = append(p.ranges[b], [2]int64{b.side.Offset + off, b.side.Offset + end})
+ }
+ 
+-func (p *remotePlan) flush() {
++// bundlePrefetchKey identifies one verified remote object, not one stub.
++type bundlePrefetchKey struct {
++	root, key, digest string
++	size              int64
++}
++
++// prefetchBundleWhole coalesces only pages already covered by each
++// original member plan. It does not bridge new gaps between members.
++func (p *remotePlan) prefetchBundleWhole() {
++	groups := make(map[bundlePrefetchKey][]*remoteBody)
++	for b := range p.ranges {
++		k := bundlePrefetchKey{b.root, b.side.Key, b.side.ObjectSHA256, b.side.ObjectSize}
++		groups[k] = append(groups[k], b)
++	}
++	for _, bodies := range groups {
++		if len(bodies) < 2 {
++			continue
++		}
++		b := bodies[0]
++		st, err := remoteStoreFor(b.root)
++		if err != nil {
++			continue
++		}
++		var pages [][2]int64
++		gap := st.gapBytes()
++		for _, m := range bodies {
++			for _, x := range mergeRemoteRanges(slices.Clone(p.ranges[m]), gap) {
++				lo, hi := max(x[0], 0), min(b.side.ObjectSize, x[1])
++				if lo < hi {
++					lo = lo / remotePageBytes * remotePageBytes
++					hi = min(b.side.ObjectSize, ((hi-1)/remotePageBytes+1)*remotePageBytes)
++					pages = append(pages, [2]int64{lo, hi})
++				}
++			}
++		}
++		if len(pages) == 0 {
++			continue
++		}
++		pages = mergeRemoteRanges(pages, 0)
++		var charged int64
++		for _, x := range pages {
++			charged += ((x[1]-1)/remotePageBytes - x[0]/remotePageBytes + 1) * remotePageBytes
++		}
++		// A whole combined plan that does not currently fit can still
++		// use the original separate member admission below.
++		if charged > remoteCacheBytes/2-st.ahead.Load() {
++			continue
++		}
++		st.noteObject(b.side)
++		st.prefetchRanges(b.side.Key, b.side.ObjectSize, pages)
++		for _, m := range bodies {
++			delete(p.ranges, m)
++		}
++	}
++}
++
++func (p *remotePlan) flush(whole bool) {
++	if whole && len(p.ranges) > 1 && remoteCacheBytes > 0 {
++		p.prefetchBundleWhole()
++	}
+ 	for b, rs := range p.ranges {
+ 		if st, err := remoteStoreFor(b.root); err == nil {
+ 			st.noteObject(b.side)
+@@ -53403,7 +53472,7 @@
+ 	if half >= 0 {
+ 		m.aheadMid = half
+ 	}
+-	m.plan.flush()
++	m.plan.flush(m.rng.start == 0 && m.rng.end == m.m.man.TotalLength-1)
+ }
+ 
+ // span serves [lo, hi) of chunk i, a part of it, from the blocks of a restartable
+@@ -104075,7 +104144,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "8337c7e0fc87a1c0851bb2c3e7229a41499fa50329569539ca7302ea603f01b2"
++const rgProducerSource = "2ce5178c2706be27d69d24e94663ada33c7c83d445da2fcdf4917728cab246dd"
+ 
+ // END rgProducerSource
+ 

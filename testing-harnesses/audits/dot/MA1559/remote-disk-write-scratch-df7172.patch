@@ -1,0 +1,40 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -47786,6 +47786,11 @@
+ }
+ 
+ // put stores page idx of the object cached as name (best effort).
++var remoteDiskWriteScratch = sync.Pool{New: func() any {
++	buf := make([]byte, (16<<10)+8)
++	return &buf
++}}
++
+ func (c *remoteDiskCache) put(name string, idx int64, data []byte) {
+ 	f, fh := c.file(name, true)
+ 	if f == nil {
+@@ -47814,7 +47819,15 @@
+ 			return
+ 		}
+ 	}
+-	buf := make([]byte, len(data)+8)
++	var buf []byte
++	// WriteAt consumes this owned temporary buffer synchronously.
++	if len(data) <= 16<<10 {
++		scratch := remoteDiskWriteScratch.Get().(*[]byte)
++		defer remoteDiskWriteScratch.Put(scratch)
++		buf = (*scratch)[:len(data)+8]
++	} else {
++		buf = make([]byte, len(data)+8)
++	}
+ 	copy(buf, data)
+ 	copy(buf[len(data):], remoteDiskMagic)
+ 	binary.LittleEndian.PutUint32(buf[len(data)+4:], remoteDiskCRC(idx, data))
+@@ -104075,7 +104088,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "8337c7e0fc87a1c0851bb2c3e7229a41499fa50329569539ca7302ea603f01b2"
++const rgProducerSource = "369ceed04af73e83fe151930434beffe8d0fea4ced12905a8c5b53ed09d501b4"
+ 
+ // END rgProducerSource
+ 

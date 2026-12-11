@@ -1,0 +1,26 @@
+=== RUN   TestMA1524SignedPackAndBundle
+=== RUN   TestMA1524SignedPackAndBundle/single-put
+    ma1524_test.go:92: MA1524 exact lane=single-put packs=6 signed=24 gets=12 verified=6750426
+=== RUN   TestMA1524SignedPackAndBundle/bundle
+    ma1524_test.go:92: MA1524 exact lane=bundle packs=8 signed=24 gets=13 verified=8696007
+=== RUN   TestMA1524SignedPackAndBundle/multipart-single
+    ma1524_test.go:92: MA1524 exact lane=multipart-single packs=4 signed=12 gets=8 verified=29862644
+--- PASS: TestMA1524SignedPackAndBundle (8.76s)
+    --- PASS: TestMA1524SignedPackAndBundle/single-put (1.54s)
+    --- PASS: TestMA1524SignedPackAndBundle/bundle (1.27s)
+    --- PASS: TestMA1524SignedPackAndBundle/multipart-single (5.95s)
+=== RUN   TestMA1559DiskWriteExact
+    ma1559_test.go:43: MA1559 exact width=16384 writes=64 hits=64
+    ma1559_test.go:43: MA1559 exact width=32768 writes=64 hits=64
+--- PASS: TestMA1559DiskWriteExact (0.08s)
+=== RUN   TestDF23RemoteSpanRaw
+    zeros3_df23_test.go:120: 4 KiB range: 28672 remote bytes per read with the read index, 88064 without
+--- PASS: TestDF23RemoteSpanRaw (1.01s)
+=== RUN   TestDF23DiskCacheRestart
+    zeros3_df23_test.go:508: cold: 7 GETs, 2420006 bytes; warm restart: 149 disk hits, 0 GETs
+--- PASS: TestDF23DiskCacheRestart (1.38s)
+=== RUN   TestDF55DeepVerifySeedsDiskCache
+    zeros3_df55_remote_test.go:164: 6 packs, 6750426 bytes: 18 GETs (6875776 bytes), 434 disk hits
+--- PASS: TestDF55DeepVerifySeedsDiskCache (1.46s)
+PASS
+ok  	zeros3	13.735s

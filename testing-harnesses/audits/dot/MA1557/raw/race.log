@@ -1,0 +1,28 @@
+=== RUN   TestMA1524SignedPackAndBundle
+=== RUN   TestMA1524SignedPackAndBundle/single-put
+    ma1524_test.go:92: MA1524 exact lane=single-put packs=6 signed=24 gets=12 verified=6750426
+=== RUN   TestMA1524SignedPackAndBundle/bundle
+    ma1524_test.go:92: MA1524 exact lane=bundle packs=8 signed=24 gets=13 verified=8696007
+=== RUN   TestMA1524SignedPackAndBundle/multipart-single
+    ma1524_test.go:92: MA1524 exact lane=multipart-single packs=4 signed=12 gets=8 verified=29862644
+--- PASS: TestMA1524SignedPackAndBundle (8.32s)
+    --- PASS: TestMA1524SignedPackAndBundle/single-put (1.01s)
+    --- PASS: TestMA1524SignedPackAndBundle/bundle (1.72s)
+    --- PASS: TestMA1524SignedPackAndBundle/multipart-single (5.59s)
+=== RUN   TestMA1557WholeBundlePrefetch
+    ma1557_test.go:100: MA1557 exact lane=whole cap=67108864 signed=2 get_calls=16 bytes=18999988 wall_ns=441762810
+    ma1557_test.go:100: MA1557 exact lane=mixed cap=67108864 signed=6 get_calls=22 bytes=6593590 wall_ns=497405085
+    ma1557_test.go:100: MA1557 exact lane=whole cap=1048576 signed=2 get_calls=46 bytes=20924138 wall_ns=524226177
+    ma1557_test.go:100: MA1557 exact lane=mixed cap=1048576 signed=6 get_calls=32 bytes=6675510 wall_ns=195272566
+--- PASS: TestMA1557WholeBundlePrefetch (3.56s)
+=== RUN   TestDF22RemoteOffloadReadRecallCollect
+    zeros3_df22_remote_test.go:156: offload: {DryRun:false KeptMetadata:1 Packs:16 Objects:10 Bundles:4 PackBytes:16917531 ObjectBytes:16918681 VerifyBytes:16918681 StubBytes:131072 PendingPacks:0 PendingBytes:0 Remote:{Gets:26 GetBytes:18072508 Puts:10 PutBytes:16918681 Heads:10 Deletes:0 Lists:0 Posts:0 Retries:0 Failures:0 PageHits:0 PageMisses:0 Evictions:0 PrefetchPages:0 Waits:0 Invalidated:0 CacheBytes:0 LinkRTTms:1.7802647776006735 LinkMBps:303.21618353971814 DiskHits:0 DiskMisses:0 DiskWrites:0 DiskCorrupt:0 DiskEvictions:0 DiskSkips:0 DiskBytes:0}}
+--- PASS: TestDF22RemoteOffloadReadRecallCollect (4.11s)
+=== RUN   TestDF23RemoteSpanRaw
+    zeros3_df23_test.go:120: 4 KiB range: 28672 remote bytes per read with the read index, 88064 without
+--- PASS: TestDF23RemoteSpanRaw (1.02s)
+=== RUN   TestDF23RemoteSpanBlocked
+    zeros3_df23_test.go:211: blocked 4 KiB range: 25088 remote bytes per read
+--- PASS: TestDF23RemoteSpanBlocked (6.87s)
+PASS
+ok  	zeros3	24.925s
