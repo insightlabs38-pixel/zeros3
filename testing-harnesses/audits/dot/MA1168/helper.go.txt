@@ -1,0 +1,18 @@
+type ma1168Item struct{payload []byte;codec byte;logical int}
+type ma1168Prepared struct{
+ items map[[32]byte]ma1168Item
+ hits int
+ cost,logical int64
+}
+func(p *ma1168Prepared)add(sum [32]byte,n int,b []byte,codec byte,already int64){
+ if _,ok:=p.items[sum];ok{return}
+ if codec==packCodecRaw{b=nil}else if codec!=packCodecDeflate{return}
+ charge:=int64(len(b)+128)
+ if already+p.cost+charge>512<<10{return}
+ if p.items==nil{p.items=make(map[[32]byte]ma1168Item)}
+ p.items[sum]=ma1168Item{bytes.Clone(b),codec,n};p.cost+=charge
+}
+func(p *ma1168Prepared)accept(a *ma1168Prepared){
+ if p.items==nil{p.items=a.items;p.cost=a.cost;return}
+ for k,v:=range a.items{if _,ok:=p.items[k];!ok{p.items[k]=v;p.cost+=int64(len(v.payload)+128)}}
+}

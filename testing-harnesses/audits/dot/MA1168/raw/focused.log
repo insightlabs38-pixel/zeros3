@@ -1,0 +1,44 @@
+=== RUN   TestMA1168ProbeReuse
+=== RUN   TestMA1168ProbeReuse/text
+    ma1168_test.go:135: kind=text pair=0 variant=false cpu=64699000 alloc=19384056 probe=1781559 memo_read=0 memo_hits=0 memo_charge=0 written=588349
+    ma1168_test.go:135: kind=text pair=0 variant=true cpu=55918000 alloc=19955080 probe=1781559 memo_read=1780270 memo_hits=9 memo_charge=166453 written=588349
+    ma1168_test.go:135: kind=text pair=1 variant=true cpu=58531000 alloc=19964536 probe=1781559 memo_read=1780270 memo_hits=9 memo_charge=166453 written=588349
+    ma1168_test.go:135: kind=text pair=1 variant=false cpu=68799000 alloc=19789584 probe=1781559 memo_read=0 memo_hits=0 memo_charge=0 written=588349
+    ma1168_test.go:135: kind=text pair=2 variant=false cpu=62792000 alloc=19790768 probe=1781559 memo_read=0 memo_hits=0 memo_charge=0 written=588349
+    ma1168_test.go:135: kind=text pair=2 variant=true cpu=56131000 alloc=19974696 probe=1781559 memo_read=1780270 memo_hits=9 memo_charge=166453 written=588349
+    ma1168_test.go:135: kind=text pair=3 variant=true cpu=58619000 alloc=19964536 probe=1781559 memo_read=1780270 memo_hits=9 memo_charge=166453 written=588349
+    ma1168_test.go:135: kind=text pair=3 variant=false cpu=71528000 alloc=19789584 probe=1781559 memo_read=0 memo_hits=0 memo_charge=0 written=588349
+=== RUN   TestMA1168ProbeReuse/mixed
+    ma1168_test.go:135: kind=mixed pair=0 variant=false cpu=83527000 alloc=25653464 probe=1782711 memo_read=0 memo_hits=0 memo_charge=0 written=2688806
+    ma1168_test.go:135: kind=mixed pair=0 variant=true cpu=78837000 alloc=26807792 probe=1782711 memo_read=1780270 memo_hits=9 memo_charge=166453 written=2688806
+    ma1168_test.go:135: kind=mixed pair=1 variant=true cpu=71505000 alloc=26545336 probe=1782711 memo_read=1780270 memo_hits=9 memo_charge=166453 written=2688806
+    ma1168_test.go:135: kind=mixed pair=1 variant=false cpu=79732000 alloc=26644728 probe=1782711 memo_read=0 memo_hits=0 memo_charge=0 written=2688806
+    ma1168_test.go:135: kind=mixed pair=2 variant=false cpu=95861000 alloc=26636248 probe=1782711 memo_read=0 memo_hits=0 memo_charge=0 written=2688806
+    ma1168_test.go:135: kind=mixed pair=2 variant=true cpu=73815000 alloc=26807528 probe=1782711 memo_read=1780270 memo_hits=9 memo_charge=166453 written=2688806
+    ma1168_test.go:135: kind=mixed pair=3 variant=true cpu=67992000 alloc=26808008 probe=1782711 memo_read=1780270 memo_hits=9 memo_charge=166453 written=2688806
+    ma1168_test.go:135: kind=mixed pair=3 variant=false cpu=85948000 alloc=26636248 probe=1782711 memo_read=0 memo_hits=0 memo_charge=0 written=2688806
+=== RUN   TestMA1168ProbeReuse/rejected
+    ma1168_test.go:135: kind=rejected pair=0 variant=false cpu=3594000 alloc=3058320 probe=1660823 memo_read=0 memo_hits=0 memo_charge=0 written=0
+    ma1168_test.go:135: kind=rejected pair=0 variant=true cpu=2238000 alloc=3076104 probe=1660823 memo_read=0 memo_hits=0 memo_charge=0 written=0
+    ma1168_test.go:135: kind=rejected pair=1 variant=true cpu=5042000 alloc=3067888 probe=1660823 memo_read=0 memo_hits=0 memo_charge=0 written=0
+    ma1168_test.go:135: kind=rejected pair=1 variant=false cpu=3953000 alloc=3062440 probe=1660823 memo_read=0 memo_hits=0 memo_charge=0 written=0
+    ma1168_test.go:135: kind=rejected pair=2 variant=false cpu=3541000 alloc=3058320 probe=1660823 memo_read=0 memo_hits=0 memo_charge=0 written=0
+    ma1168_test.go:135: kind=rejected pair=2 variant=true cpu=3426000 alloc=3076104 probe=1660823 memo_read=0 memo_hits=0 memo_charge=0 written=0
+    ma1168_test.go:135: kind=rejected pair=3 variant=true cpu=3432000 alloc=3076104 probe=1660823 memo_read=0 memo_hits=0 memo_charge=0 written=0
+    ma1168_test.go:135: kind=rejected pair=3 variant=false cpu=1925000 alloc=3058320 probe=1660823 memo_read=0 memo_hits=0 memo_charge=0 written=0
+=== RUN   TestMA1168ProbeReuse/block
+    ma1168_test.go:135: kind=block pair=0 variant=false cpu=111489000 alloc=29604184 probe=1781559 memo_read=0 memo_hits=0 memo_charge=0 written=668597
+    ma1168_test.go:135: kind=block pair=0 variant=true cpu=117369000 alloc=29880856 probe=1781559 memo_read=0 memo_hits=0 memo_charge=0 written=668597
+    ma1168_test.go:135: kind=block pair=1 variant=true cpu=116709000 alloc=29863408 probe=1781559 memo_read=0 memo_hits=0 memo_charge=0 written=668597
+    ma1168_test.go:135: kind=block pair=1 variant=false cpu=110970000 alloc=29936920 probe=1781559 memo_read=0 memo_hits=0 memo_charge=0 written=668597
+    ma1168_test.go:135: kind=block pair=2 variant=false cpu=111835000 alloc=29872928 probe=1781559 memo_read=0 memo_hits=0 memo_charge=0 written=668597
+    ma1168_test.go:135: kind=block pair=2 variant=true cpu=333623000 alloc=29872816 probe=1781559 memo_read=0 memo_hits=0 memo_charge=0 written=668597
+    ma1168_test.go:135: kind=block pair=3 variant=true cpu=108387000 alloc=29871384 probe=1781559 memo_read=0 memo_hits=0 memo_charge=0 written=668597
+    ma1168_test.go:135: kind=block pair=3 variant=false cpu=116501000 alloc=29863216 probe=1781559 memo_read=0 memo_hits=0 memo_charge=0 written=668597
+--- PASS: TestMA1168ProbeReuse (4.72s)
+    --- PASS: TestMA1168ProbeReuse/text (1.02s)
+    --- PASS: TestMA1168ProbeReuse/mixed (1.53s)
+    --- PASS: TestMA1168ProbeReuse/rejected (0.39s)
+    --- PASS: TestMA1168ProbeReuse/block (1.78s)
+PASS
+ok  	zeros3	4.727s

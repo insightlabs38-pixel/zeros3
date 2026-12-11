@@ -1,0 +1,44 @@
+=== RUN   TestMA1167ScreenScratchIndex
+=== RUN   TestMA1167ScreenScratchIndex/37
+    ma1167_test.go:67: lane=index records=37 pair=0 variant=false cpu=255000 alloc=238800
+    ma1167_test.go:67: lane=index records=37 pair=0 variant=true cpu=150000 alloc=31808
+    ma1167_test.go:67: lane=index records=37 pair=1 variant=true cpu=151000 alloc=31808
+    ma1167_test.go:67: lane=index records=37 pair=1 variant=false cpu=263000 alloc=238800
+    ma1167_test.go:67: lane=index records=37 pair=2 variant=false cpu=217000 alloc=238800
+    ma1167_test.go:67: lane=index records=37 pair=2 variant=true cpu=141000 alloc=31808
+    ma1167_test.go:67: lane=index records=37 pair=3 variant=true cpu=140000 alloc=31808
+    ma1167_test.go:67: lane=index records=37 pair=3 variant=false cpu=211000 alloc=238800
+=== RUN   TestMA1167ScreenScratchIndex/4096
+    ma1167_test.go:67: lane=index records=4096 pair=0 variant=false cpu=7613000 alloc=14347200
+    ma1167_test.go:67: lane=index records=4096 pair=0 variant=true cpu=3814000 alloc=502088
+    ma1167_test.go:67: lane=index records=4096 pair=1 variant=true cpu=3245000 alloc=502088
+    ma1167_test.go:67: lane=index records=4096 pair=1 variant=false cpu=7246000 alloc=14347200
+    ma1167_test.go:67: lane=index records=4096 pair=2 variant=false cpu=7203000 alloc=14347200
+    ma1167_test.go:67: lane=index records=4096 pair=2 variant=true cpu=4047000 alloc=502088
+    ma1167_test.go:67: lane=index records=4096 pair=3 variant=true cpu=3402000 alloc=502088
+    ma1167_test.go:67: lane=index records=4096 pair=3 variant=false cpu=7610000 alloc=14352776
+=== RUN   TestMA1167ScreenScratchIndex/19000
+    ma1167_test.go:67: lane=index records=19000 pair=0 variant=false cpu=32283000 alloc=45005760
+    ma1167_test.go:67: lane=index records=19000 pair=0 variant=true cpu=30378000 alloc=45005872
+    ma1167_test.go:67: lane=index records=19000 pair=1 variant=true cpu=30369000 alloc=45005872
+    ma1167_test.go:67: lane=index records=19000 pair=1 variant=false cpu=32031000 alloc=45005760
+    ma1167_test.go:67: lane=index records=19000 pair=2 variant=false cpu=39989000 alloc=45005760
+    ma1167_test.go:67: lane=index records=19000 pair=2 variant=true cpu=37970000 alloc=45005760
+    ma1167_test.go:67: lane=index records=19000 pair=3 variant=true cpu=33936000 alloc=45005760
+    ma1167_test.go:67: lane=index records=19000 pair=3 variant=false cpu=41465000 alloc=45005760
+--- PASS: TestMA1167ScreenScratchIndex (0.30s)
+    --- PASS: TestMA1167ScreenScratchIndex/37 (0.01s)
+    --- PASS: TestMA1167ScreenScratchIndex/4096 (0.05s)
+    --- PASS: TestMA1167ScreenScratchIndex/19000 (0.24s)
+=== RUN   TestMA1167ScreenScratchNative
+    ma1167_test.go:124: lane=screen records=20 pair=0 variant=false cpu=220470000 alloc=62409760 probe=10493259 keep=6
+    ma1167_test.go:124: lane=screen records=20 pair=0 variant=true cpu=212316000 alloc=61957424 probe=10493259 keep=6
+    ma1167_test.go:124: lane=screen records=20 pair=1 variant=true cpu=213019000 alloc=61957408 probe=10493259 keep=6
+    ma1167_test.go:124: lane=screen records=20 pair=1 variant=false cpu=196764000 alloc=62403952 probe=10493259 keep=6
+    ma1167_test.go:124: lane=screen records=20 pair=2 variant=false cpu=186591000 alloc=62403952 probe=10493259 keep=6
+    ma1167_test.go:124: lane=screen records=20 pair=2 variant=true cpu=178244000 alloc=61957440 probe=10493259 keep=6
+    ma1167_test.go:124: lane=screen records=20 pair=3 variant=true cpu=613806000 alloc=61957424 probe=10493259 keep=6
+    ma1167_test.go:124: lane=screen records=20 pair=3 variant=false cpu=196378000 alloc=62404000 probe=10493259 keep=6
+--- PASS: TestMA1167ScreenScratchNative (1.92s)
+PASS
+ok  	zeros3	2.231s

@@ -1,0 +1,38 @@
+const ma1167ScratchMax = 16384
+var ma1167Oversize = errors.New("repack probe index outgrows scratch")
+type ma1167IndexScratch struct {
+ br *bufio.Reader
+ rows []packEntry
+ seen packDigestSet
+}
+func (w *ma1167IndexScratch) load(path string,hint int)([]packEntry,error){
+ legacy:=func()([]packEntry,error){_,es,e:=loadPackFile(path);return es,e}
+ if hint>=ma1167ScratchMax{return legacy()}
+ f,e:=openPackScan(path);if e!=nil{return nil,e}
+ defer f.Close()
+ st,e:=f.Stat();if e!=nil{return nil,e}
+ target:=min(256<<10,max(4096,hint*packIndexEntrySize))
+ if w.br==nil||w.br.Size()<target{w.br=bufio.NewReaderSize(nil,target)}
+ w.rows=w.rows[:0]
+ large:=false
+ id,e:=scanPackLayout(f,st.Size(),w.br,func(n uint64){
+  large=n>ma1167ScratchMax
+  if large{return}
+  w.rows=slices.Grow(w.rows,int(n))
+  w.seen.reset(n)
+ },func(i uint64,ent *packEntry)error{
+  if large{return ma1167Oversize}
+  w.seen.add(&ent.sha)
+  w.rows=append(w.rows,*ent)
+  return nil
+ })
+ w.br.Reset(nil)
+ if e==ma1167Oversize{return legacy()}
+ if e!=nil{return nil,e}
+ if e=w.seen.check(len(w.rows),func(i int)*[32]byte{return &w.rows[i].sha});e!=nil{return nil,e}
+ var name [64]byte
+ hex.Encode(name[:],id[:])
+ stem,ok:=strings.CutSuffix(filepath.Base(path),packFileSuffix)
+ if !ok||stem!=string(name[:]){return nil,fmt.Errorf("pack: file name does not match footer id %s",name[:])}
+ return w.rows,nil
+}
