@@ -1,0 +1,44 @@
+=== RUN   TestMA1462CompactStorePutAllocation
+    ma1462_test.go:84: MA1462 timed cohort=single-shared pair=0 arm=0 n=64 ns=15459 alloc=4938 count=59
+    ma1462_test.go:84: MA1462 timed cohort=single-shared pair=0 arm=1 n=64 ns=15189 alloc=4778 count=59
+    ma1462_test.go:84: MA1462 timed cohort=single-shared pair=1 arm=1 n=64 ns=27973 alloc=4778 count=59
+    ma1462_test.go:84: MA1462 timed cohort=single-shared pair=1 arm=0 n=64 ns=19815 alloc=4948 count=59
+    ma1462_test.go:84: MA1462 timed cohort=single-shared pair=2 arm=0 n=64 ns=10329 alloc=4938 count=59
+    ma1462_test.go:84: MA1462 timed cohort=single-shared pair=2 arm=1 n=64 ns=18564 alloc=4780 count=59
+    ma1462_test.go:84: MA1462 timed cohort=single-shared pair=3 arm=1 n=64 ns=10838 alloc=4778 count=59
+    ma1462_test.go:84: MA1462 timed cohort=single-shared pair=3 arm=0 n=64 ns=13519 alloc=4938 count=59
+    ma1462_test.go:84: MA1462 timed cohort=single-shared pair=4 arm=0 n=64 ns=16998 alloc=4946 count=59
+    ma1462_test.go:84: MA1462 timed cohort=single-shared pair=4 arm=1 n=64 ns=16501 alloc=4778 count=59
+    ma1462_test.go:84: MA1462 timed cohort=single-distinct pair=0 arm=0 n=64 ns=22254 alloc=6038 count=62
+    ma1462_test.go:84: MA1462 timed cohort=single-distinct pair=0 arm=1 n=64 ns=26828 alloc=6956 count=63
+    ma1462_test.go:84: MA1462 timed cohort=single-distinct pair=1 arm=1 n=64 ns=24259 alloc=5886 count=63
+    ma1462_test.go:84: MA1462 timed cohort=single-distinct pair=1 arm=0 n=64 ns=30255 alloc=6046 count=63
+    ma1462_test.go:84: MA1462 timed cohort=single-distinct pair=2 arm=0 n=64 ns=22512 alloc=6038 count=62
+    ma1462_test.go:84: MA1462 timed cohort=single-distinct pair=2 arm=1 n=64 ns=20784 alloc=5878 count=62
+    ma1462_test.go:84: MA1462 timed cohort=single-distinct pair=3 arm=1 n=64 ns=25444 alloc=6910 count=63
+    ma1462_test.go:84: MA1462 timed cohort=single-distinct pair=3 arm=0 n=64 ns=24814 alloc=7116 count=63
+    ma1462_test.go:84: MA1462 timed cohort=single-distinct pair=4 arm=0 n=64 ns=24033 alloc=6038 count=62
+    ma1462_test.go:84: MA1462 timed cohort=single-distinct pair=4 arm=1 n=64 ns=19369 alloc=5878 count=62
+    ma1462_test.go:84: MA1462 timed cohort=metadata pair=0 arm=0 n=64 ns=32856 alloc=9118 count=65
+    ma1462_test.go:84: MA1462 timed cohort=metadata pair=0 arm=1 n=64 ns=33904 alloc=7518 count=65
+    ma1462_test.go:84: MA1462 timed cohort=metadata pair=1 arm=1 n=64 ns=36015 alloc=7518 count=65
+    ma1462_test.go:84: MA1462 timed cohort=metadata pair=1 arm=0 n=64 ns=37848 alloc=8096 count=65
+    ma1462_test.go:84: MA1462 timed cohort=metadata pair=2 arm=0 n=64 ns=31652 alloc=8094 count=65
+    ma1462_test.go:84: MA1462 timed cohort=metadata pair=2 arm=1 n=64 ns=21905 alloc=7510 count=64
+    ma1462_test.go:84: MA1462 timed cohort=metadata pair=3 arm=1 n=64 ns=23576 alloc=7510 count=64
+    ma1462_test.go:84: MA1462 timed cohort=metadata pair=3 arm=0 n=64 ns=31714 alloc=8171 count=65
+    ma1462_test.go:84: MA1462 timed cohort=metadata pair=4 arm=0 n=64 ns=34410 alloc=8086 count=64
+    ma1462_test.go:84: MA1462 timed cohort=metadata pair=4 arm=1 n=64 ns=23819 alloc=7510 count=64
+    ma1462_test.go:84: MA1462 timed cohort=multi pair=0 arm=0 n=16 ns=584358 alloc=32820 count=73
+    ma1462_test.go:84: MA1462 timed cohort=multi pair=0 arm=1 n=16 ns=595655 alloc=32663 count=73
+    ma1462_test.go:84: MA1462 timed cohort=multi pair=1 arm=1 n=16 ns=606784 alloc=32663 count=73
+    ma1462_test.go:84: MA1462 timed cohort=multi pair=1 arm=0 n=16 ns=594991 alloc=32820 count=73
+    ma1462_test.go:84: MA1462 timed cohort=multi pair=2 arm=0 n=16 ns=595168 alloc=32820 count=73
+    ma1462_test.go:84: MA1462 timed cohort=multi pair=2 arm=1 n=16 ns=599914 alloc=32663 count=73
+    ma1462_test.go:84: MA1462 timed cohort=multi pair=3 arm=1 n=16 ns=602049 alloc=32663 count=73
+    ma1462_test.go:84: MA1462 timed cohort=multi pair=3 arm=0 n=16 ns=580368 alloc=32820 count=73
+    ma1462_test.go:84: MA1462 timed cohort=multi pair=4 arm=0 n=16 ns=583198 alloc=32820 count=73
+    ma1462_test.go:84: MA1462 timed cohort=multi pair=4 arm=1 n=16 ns=580865 alloc=32663 count=73
+--- PASS: TestMA1462CompactStorePutAllocation (0.23s)
+PASS
+ok  	zeros3	0.237s
