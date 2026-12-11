@@ -1,0 +1,49 @@
+=== RUN   TestMA1694CurrentRootsStackDecode
+=== RUN   TestMA1694CurrentRootsStackDecode/dense
+    ma1694_test.go:62: MA1694 row lane=dense pair=0 arm=0 roots=6144 history=0 alloc=10757224 count=61732 cpu_ns=20684000 wall_ns=13506784
+    ma1694_test.go:62: MA1694 row lane=dense pair=0 arm=1 roots=6144 history=0 alloc=9733576 count=61715 cpu_ns=18844000 wall_ns=12337302
+    ma1694_test.go:62: MA1694 row lane=dense pair=0 arm=2 roots=6144 history=0 alloc=9143752 count=55571 cpu_ns=19475000 wall_ns=12134521
+    ma1694_test.go:62: MA1694 row lane=dense pair=1 arm=1 roots=6144 history=0 alloc=9741792 count=61717 cpu_ns=19468000 wall_ns=12295764
+    ma1694_test.go:62: MA1694 row lane=dense pair=1 arm=2 roots=6144 history=0 alloc=9152448 count=55574 cpu_ns=15231000 wall_ns=10112448
+    ma1694_test.go:62: MA1694 row lane=dense pair=1 arm=0 roots=6144 history=0 alloc=10765440 count=61734 cpu_ns=19832000 wall_ns=11781529
+    ma1694_test.go:62: MA1694 row lane=dense pair=2 arm=2 roots=6144 history=0 alloc=9151968 count=55573 cpu_ns=21341000 wall_ns=12779387
+    ma1694_test.go:62: MA1694 row lane=dense pair=2 arm=0 roots=6144 history=0 alloc=10765888 count=61738 cpu_ns=17109000 wall_ns=11072987
+    ma1694_test.go:62: MA1694 row lane=dense pair=2 arm=1 roots=6144 history=0 alloc=9741792 count=61717 cpu_ns=20149000 wall_ns=12620608
+    ma1694_test.go:62: MA1694 row lane=dense pair=3 arm=0 roots=6144 history=0 alloc=10766176 count=61736 cpu_ns=18116000 wall_ns=11908796
+    ma1694_test.go:62: MA1694 row lane=dense pair=3 arm=1 roots=6144 history=0 alloc=9734056 count=61716 cpu_ns=19751000 wall_ns=12709371
+    ma1694_test.go:62: MA1694 row lane=dense pair=3 arm=2 roots=6144 history=0 alloc=9151968 count=55573 cpu_ns=16551000 wall_ns=10738473
+    ma1694_test.go:62: MA1694 row lane=dense pair=4 arm=1 roots=6144 history=0 alloc=9741776 count=61717 cpu_ns=20523000 wall_ns=12811816
+    ma1694_test.go:62: MA1694 row lane=dense pair=4 arm=2 roots=6144 history=0 alloc=9144216 count=55572 cpu_ns=16006000 wall_ns=10494259
+    ma1694_test.go:62: MA1694 row lane=dense pair=4 arm=0 roots=6144 history=0 alloc=10765456 count=61734 cpu_ns=22982000 wall_ns=14380195
+    ma1694_test.go:62: MA1694 row lane=dense pair=5 arm=2 roots=6144 history=0 alloc=9143472 count=55569 cpu_ns=16113000 wall_ns=10750104
+    ma1694_test.go:62: MA1694 row lane=dense pair=5 arm=0 roots=6144 history=0 alloc=10765440 count=61734 cpu_ns=18914000 wall_ns=11839686
+    ma1694_test.go:62: MA1694 row lane=dense pair=5 arm=1 roots=6144 history=0 alloc=9741792 count=61717 cpu_ns=22951000 wall_ns=15106885
+    ma1694_test.go:62: MA1694 row lane=dense pair=6 arm=0 roots=6144 history=0 alloc=10765552 count=61735 cpu_ns=18372000 wall_ns=11729115
+    ma1694_test.go:62: MA1694 row lane=dense pair=6 arm=1 roots=6144 history=0 alloc=9733576 count=61715 cpu_ns=16355000 wall_ns=10806214
+    ma1694_test.go:62: MA1694 row lane=dense pair=6 arm=2 roots=6144 history=0 alloc=9143472 count=55569 cpu_ns=14845000 wall_ns=9876629
+=== RUN   TestMA1694CurrentRootsStackDecode/retained
+    ma1694_test.go:62: MA1694 row lane=retained pair=0 arm=0 roots=1024 history=2048 alloc=6593776 count=35073 cpu_ns=10217000 wall_ns=6818836
+    ma1694_test.go:62: MA1694 row lane=retained pair=0 arm=1 roots=1024 history=2048 alloc=6504480 count=35063 cpu_ns=12119000 wall_ns=7732973
+    ma1694_test.go:62: MA1694 row lane=retained pair=0 arm=2 roots=1024 history=2048 alloc=6406176 count=34039 cpu_ns=12928000 wall_ns=7733379
+    ma1694_test.go:62: MA1694 row lane=retained pair=1 arm=1 roots=1024 history=2048 alloc=6504264 count=35064 cpu_ns=12940000 wall_ns=7628390
+    ma1694_test.go:62: MA1694 row lane=retained pair=1 arm=2 roots=1024 history=2048 alloc=6405696 count=34038 cpu_ns=10143000 wall_ns=6663942
+    ma1694_test.go:62: MA1694 row lane=retained pair=1 arm=0 roots=1024 history=2048 alloc=6593760 count=35073 cpu_ns=9832000 wall_ns=6580917
+    ma1694_test.go:62: MA1694 row lane=retained pair=2 arm=2 roots=1024 history=2048 alloc=6414192 count=34042 cpu_ns=10797000 wall_ns=7184977
+    ma1694_test.go:62: MA1694 row lane=retained pair=2 arm=0 roots=1024 history=2048 alloc=6593760 count=35073 cpu_ns=11124000 wall_ns=7406771
+    ma1694_test.go:62: MA1694 row lane=retained pair=2 arm=1 roots=1024 history=2048 alloc=6504016 count=35062 cpu_ns=10251000 wall_ns=7084496
+    ma1694_test.go:62: MA1694 row lane=retained pair=3 arm=0 roots=1024 history=2048 alloc=6593776 count=35073 cpu_ns=12954000 wall_ns=7873685
+    ma1694_test.go:62: MA1694 row lane=retained pair=3 arm=1 roots=1024 history=2048 alloc=6504280 count=35064 cpu_ns=11706000 wall_ns=7786343
+    ma1694_test.go:62: MA1694 row lane=retained pair=3 arm=2 roots=1024 history=2048 alloc=6405712 count=34038 cpu_ns=11818000 wall_ns=7506862
+    ma1694_test.go:62: MA1694 row lane=retained pair=4 arm=1 roots=1024 history=2048 alloc=6504712 count=35068 cpu_ns=12557000 wall_ns=8146361
+    ma1694_test.go:62: MA1694 row lane=retained pair=4 arm=2 roots=1024 history=2048 alloc=6405712 count=34038 cpu_ns=11327000 wall_ns=7363662
+    ma1694_test.go:62: MA1694 row lane=retained pair=4 arm=0 roots=1024 history=2048 alloc=6602240 count=35077 cpu_ns=13877000 wall_ns=8719539
+    ma1694_test.go:62: MA1694 row lane=retained pair=5 arm=2 roots=1024 history=2048 alloc=6405696 count=34038 cpu_ns=11692000 wall_ns=7660133
+    ma1694_test.go:62: MA1694 row lane=retained pair=5 arm=0 roots=1024 history=2048 alloc=6594024 count=35075 cpu_ns=12268000 wall_ns=7806680
+    ma1694_test.go:62: MA1694 row lane=retained pair=5 arm=1 roots=1024 history=2048 alloc=6504280 count=35064 cpu_ns=13481000 wall_ns=8609168
+    ma1694_test.go:62: MA1694 row lane=retained pair=6 arm=0 roots=1024 history=2048 alloc=6593760 count=35073 cpu_ns=10206000 wall_ns=6917014
+    ma1694_test.go:62: MA1694 row lane=retained pair=6 arm=1 roots=1024 history=2048 alloc=6504000 count=35062 cpu_ns=9544000 wall_ns=6314220
+    ma1694_test.go:62: MA1694 row lane=retained pair=6 arm=2 roots=1024 history=2048 alloc=6406304 count=34040 cpu_ns=9199000 wall_ns=6140092
+--- PASS: TestMA1694CurrentRootsStackDecode (0.60s)
+    --- PASS: TestMA1694CurrentRootsStackDecode/dense (0.37s)
+    --- PASS: TestMA1694CurrentRootsStackDecode/retained (0.22s)
+PASS

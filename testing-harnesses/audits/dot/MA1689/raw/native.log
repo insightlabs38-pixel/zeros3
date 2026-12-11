@@ -1,0 +1,49 @@
+=== RUN   TestMA1689LooseGCLivenessHoldout
+=== RUN   TestMA1689LooseGCLivenessHoldout/live-4096
+    ma1689_test.go:68: MA1689 row live=4096 stale=1024 pair=0 arm=0 alloc=24272464 count=178460 cpu_ns=103528000 wall_ns=72645231
+    ma1689_test.go:68: MA1689 row live=4096 stale=1024 pair=0 arm=1 alloc=24161160 count=178438 cpu_ns=97195000 wall_ns=67846625
+    ma1689_test.go:68: MA1689 row live=4096 stale=1024 pair=0 arm=2 alloc=22596216 count=168194 cpu_ns=78371000 wall_ns=55660251
+    ma1689_test.go:68: MA1689 row live=4096 stale=1024 pair=1 arm=1 alloc=24169392 count=178440 cpu_ns=91775000 wall_ns=64510307
+    ma1689_test.go:68: MA1689 row live=4096 stale=1024 pair=1 arm=2 alloc=22604448 count=168196 cpu_ns=85652000 wall_ns=61404814
+    ma1689_test.go:68: MA1689 row live=4096 stale=1024 pair=1 arm=0 alloc=24280712 count=178462 cpu_ns=93597000 wall_ns=65656571
+    ma1689_test.go:68: MA1689 row live=4096 stale=1024 pair=2 arm=2 alloc=22610008 count=168203 cpu_ns=99196000 wall_ns=68053322
+    ma1689_test.go:68: MA1689 row live=4096 stale=1024 pair=2 arm=0 alloc=24280728 count=178462 cpu_ns=104708000 wall_ns=74828089
+    ma1689_test.go:68: MA1689 row live=4096 stale=1024 pair=2 arm=1 alloc=24161176 count=178438 cpu_ns=93613000 wall_ns=66230035
+    ma1689_test.go:68: MA1689 row live=4096 stale=1024 pair=3 arm=0 alloc=24288928 count=178464 cpu_ns=92816000 wall_ns=66036078
+    ma1689_test.go:68: MA1689 row live=4096 stale=1024 pair=3 arm=1 alloc=24161208 count=178438 cpu_ns=97058000 wall_ns=68521543
+    ma1689_test.go:68: MA1689 row live=4096 stale=1024 pair=3 arm=2 alloc=22596216 count=168194 cpu_ns=89839000 wall_ns=63257692
+    ma1689_test.go:68: MA1689 row live=4096 stale=1024 pair=4 arm=1 alloc=24153152 count=178438 cpu_ns=83890000 wall_ns=59827123
+    ma1689_test.go:68: MA1689 row live=4096 stale=1024 pair=4 arm=2 alloc=22604432 count=168196 cpu_ns=77178000 wall_ns=55278355
+    ma1689_test.go:68: MA1689 row live=4096 stale=1024 pair=4 arm=0 alloc=24288648 count=178462 cpu_ns=78448000 wall_ns=56617437
+    ma1689_test.go:68: MA1689 row live=4096 stale=1024 pair=5 arm=2 alloc=22595936 count=168192 cpu_ns=329027000 wall_ns=255131522
+    ma1689_test.go:68: MA1689 row live=4096 stale=1024 pair=5 arm=0 alloc=24280696 count=178462 cpu_ns=170186000 wall_ns=109038106
+    ma1689_test.go:68: MA1689 row live=4096 stale=1024 pair=5 arm=1 alloc=24169424 count=178440 cpu_ns=86985000 wall_ns=63024655
+    ma1689_test.go:68: MA1689 row live=4096 stale=1024 pair=6 arm=0 alloc=24272496 count=178460 cpu_ns=86692000 wall_ns=62695129
+    ma1689_test.go:68: MA1689 row live=4096 stale=1024 pair=6 arm=1 alloc=24161176 count=178438 cpu_ns=85810000 wall_ns=61331184
+    ma1689_test.go:68: MA1689 row live=4096 stale=1024 pair=6 arm=2 alloc=22596232 count=168194 cpu_ns=76396000 wall_ns=54184597
+=== RUN   TestMA1689LooseGCLivenessHoldout/live-1024
+    ma1689_test.go:68: MA1689 row live=1024 stale=4096 pair=0 arm=0 alloc=14488000 count=123031 cpu_ns=52604000 wall_ns=43207228
+    ma1689_test.go:68: MA1689 row live=1024 stale=4096 pair=0 arm=1 alloc=13999256 count=122995 cpu_ns=50751000 wall_ns=41462859
+    ma1689_test.go:68: MA1689 row live=1024 stale=4096 pair=0 arm=2 alloc=12451000 count=112757 cpu_ns=48520000 wall_ns=40828369
+    ma1689_test.go:68: MA1689 row live=1024 stale=4096 pair=1 arm=1 alloc=14016000 count=123001 cpu_ns=50099000 wall_ns=41487266
+    ma1689_test.go:68: MA1689 row live=1024 stale=4096 pair=1 arm=2 alloc=12442776 count=112755 cpu_ns=48420000 wall_ns=40050332
+    ma1689_test.go:68: MA1689 row live=1024 stale=4096 pair=1 arm=0 alloc=14496184 count=123033 cpu_ns=56581000 wall_ns=47385964
+    ma1689_test.go:68: MA1689 row live=1024 stale=4096 pair=2 arm=2 alloc=12442496 count=112753 cpu_ns=51821000 wall_ns=42247012
+    ma1689_test.go:68: MA1689 row live=1024 stale=4096 pair=2 arm=0 alloc=14488016 count=123031 cpu_ns=61577000 wall_ns=50714234
+    ma1689_test.go:68: MA1689 row live=1024 stale=4096 pair=2 arm=1 alloc=14007664 count=122999 cpu_ns=51329000 wall_ns=42879188
+    ma1689_test.go:68: MA1689 row live=1024 stale=4096 pair=3 arm=0 alloc=14487472 count=123027 cpu_ns=55976000 wall_ns=47193529
+    ma1689_test.go:68: MA1689 row live=1024 stale=4096 pair=3 arm=1 alloc=14007776 count=122999 cpu_ns=63577000 wall_ns=51076850
+    ma1689_test.go:68: MA1689 row live=1024 stale=4096 pair=3 arm=2 alloc=12434560 count=112753 cpu_ns=45772000 wall_ns=38155331
+    ma1689_test.go:68: MA1689 row live=1024 stale=4096 pair=4 arm=1 alloc=13999008 count=122993 cpu_ns=52762000 wall_ns=43592103
+    ma1689_test.go:68: MA1689 row live=1024 stale=4096 pair=4 arm=2 alloc=12450744 count=112755 cpu_ns=47827000 wall_ns=39671761
+    ma1689_test.go:68: MA1689 row live=1024 stale=4096 pair=4 arm=0 alloc=14487736 count=123029 cpu_ns=55437000 wall_ns=46939511
+    ma1689_test.go:68: MA1689 row live=1024 stale=4096 pair=5 arm=2 alloc=12442528 count=112753 cpu_ns=50059000 wall_ns=41532054
+    ma1689_test.go:68: MA1689 row live=1024 stale=4096 pair=5 arm=0 alloc=14487720 count=123029 cpu_ns=56912000 wall_ns=47669807
+    ma1689_test.go:68: MA1689 row live=1024 stale=4096 pair=5 arm=1 alloc=13999272 count=122995 cpu_ns=55334000 wall_ns=45807896
+    ma1689_test.go:68: MA1689 row live=1024 stale=4096 pair=6 arm=0 alloc=14495968 count=123031 cpu_ns=53650000 wall_ns=43635739
+    ma1689_test.go:68: MA1689 row live=1024 stale=4096 pair=6 arm=1 alloc=13999520 count=122997 cpu_ns=49444000 wall_ns=40436233
+    ma1689_test.go:68: MA1689 row live=1024 stale=4096 pair=6 arm=2 alloc=12450744 count=112755 cpu_ns=46231000 wall_ns=38820704
+--- PASS: TestMA1689LooseGCLivenessHoldout (3.31s)
+    --- PASS: TestMA1689LooseGCLivenessHoldout/live-4096 (2.09s)
+    --- PASS: TestMA1689LooseGCLivenessHoldout/live-1024 (1.22s)
+PASS
