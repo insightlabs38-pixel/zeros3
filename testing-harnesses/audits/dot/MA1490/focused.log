@@ -1,0 +1,10 @@
+=== RUN   TestMA1490RemoteIndexProjection
+    ma1490_test.go:140: MA1490 exact kind=raw entries=512 current_charge=57328 byte_buffer_capacity=57344 stock_rows=20480 keyed_rows=8192 offset_rows=4096
+    ma1490_test.go:140: MA1490 exact kind=raw entries=8192 current_charge=917488 byte_buffer_capacity=917504 stock_rows=327680 keyed_rows=131072 offset_rows=65536
+    ma1490_test.go:140: MA1490 exact kind=raw entries=65536 current_charge=7340016 byte_buffer_capacity=7340032 stock_rows=2621440 keyed_rows=1048576 offset_rows=524288
+    ma1490_test.go:140: MA1490 exact kind=mixed entries=512 current_charge=71496 byte_buffer_capacity=73728 stock_rows=20480 keyed_rows=8192 offset_rows=4096
+    ma1490_test.go:140: MA1490 exact kind=mixed entries=8192 current_charge=1143440 byte_buffer_capacity=1146880 stock_rows=327680 keyed_rows=131072 offset_rows=65536
+    ma1490_test.go:140: MA1490 exact kind=mixed entries=65536 current_charge=9147408 byte_buffer_capacity=9150464 stock_rows=2621440 keyed_rows=1048576 offset_rows=524288
+--- PASS: TestMA1490RemoteIndexProjection (0.21s)
+PASS
+ok  	zeros3	0.219s

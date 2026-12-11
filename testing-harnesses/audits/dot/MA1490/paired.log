@@ -1,0 +1,60 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA1490RemoteIndex/raw/n512/stock-2         	 1302304	        73.52 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1490RemoteIndex/raw/n512/stock-2         	 1243650	        78.41 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1490RemoteIndex/raw/n512/stock-2         	 1333594	        71.84 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1490RemoteIndex/raw/n512/keyed-2         	 1953260	        48.65 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1490RemoteIndex/raw/n512/keyed-2         	 1848289	        51.16 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1490RemoteIndex/raw/n512/keyed-2         	 1959135	        49.41 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1490RemoteIndex/raw/n512/offset-2        	 1695020	        56.36 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1490RemoteIndex/raw/n512/offset-2        	 1660305	        57.67 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1490RemoteIndex/raw/n512/offset-2        	 1712708	        55.21 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1490RemoteIndex/raw/n8192/stock-2        	  858672	       111.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1490RemoteIndex/raw/n8192/stock-2        	  791472	       116.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1490RemoteIndex/raw/n8192/stock-2        	  908812	       122.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1490RemoteIndex/raw/n8192/keyed-2        	 1000000	        92.30 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1490RemoteIndex/raw/n8192/keyed-2        	 1034280	        92.93 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1490RemoteIndex/raw/n8192/keyed-2        	 1000000	        86.13 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1490RemoteIndex/raw/n8192/offset-2       	  911155	        97.41 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1490RemoteIndex/raw/n8192/offset-2       	 1000000	        93.61 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1490RemoteIndex/raw/n8192/offset-2       	 1000000	        88.62 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1490RemoteIndex/raw/n65536/stock-2       	  473695	       177.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1490RemoteIndex/raw/n65536/stock-2       	  532473	       189.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1490RemoteIndex/raw/n65536/stock-2       	  500082	       167.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1490RemoteIndex/raw/n65536/keyed-2       	  547820	       161.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1490RemoteIndex/raw/n65536/keyed-2       	  757204	       118.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1490RemoteIndex/raw/n65536/keyed-2       	  774231	       119.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1490RemoteIndex/raw/n65536/offset-2      	  704623	       135.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1490RemoteIndex/raw/n65536/offset-2      	  739281	       130.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1490RemoteIndex/raw/n65536/offset-2      	  614059	       162.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1490RemoteIndex/mixed/n512/stock-2       	 1298281	        75.57 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1490RemoteIndex/mixed/n512/stock-2       	 1241140	        76.53 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1490RemoteIndex/mixed/n512/stock-2       	 1330393	        72.09 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1490RemoteIndex/mixed/n512/keyed-2       	 1895239	        50.79 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1490RemoteIndex/mixed/n512/keyed-2       	 2024808	        48.29 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1490RemoteIndex/mixed/n512/keyed-2       	 1994425	        48.38 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1490RemoteIndex/mixed/n512/offset-2      	 1791616	        55.90 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1490RemoteIndex/mixed/n512/offset-2      	 1577829	        60.38 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1490RemoteIndex/mixed/n512/offset-2      	 1673403	        57.22 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1490RemoteIndex/mixed/n8192/stock-2      	  839378	       109.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1490RemoteIndex/mixed/n8192/stock-2      	  722541	       118.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1490RemoteIndex/mixed/n8192/stock-2      	  865620	       148.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1490RemoteIndex/mixed/n8192/keyed-2      	  638560	       160.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1490RemoteIndex/mixed/n8192/keyed-2      	 1069083	        88.18 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1490RemoteIndex/mixed/n8192/keyed-2      	 1000000	        81.25 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1490RemoteIndex/mixed/n8192/offset-2     	 1070380	        88.11 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1490RemoteIndex/mixed/n8192/offset-2     	 1000000	        88.86 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1490RemoteIndex/mixed/n8192/offset-2     	 1000000	        92.31 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1490RemoteIndex/mixed/n65536/stock-2     	  544960	       169.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1490RemoteIndex/mixed/n65536/stock-2     	  587319	       175.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1490RemoteIndex/mixed/n65536/stock-2     	  593913	       199.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1490RemoteIndex/mixed/n65536/keyed-2     	  649239	       146.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1490RemoteIndex/mixed/n65536/keyed-2     	  760376	       135.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1490RemoteIndex/mixed/n65536/keyed-2     	  732429	       152.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1490RemoteIndex/mixed/n65536/offset-2    	  693994	       131.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1490RemoteIndex/mixed/n65536/offset-2    	  785151	       126.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1490RemoteIndex/mixed/n65536/offset-2    	  742347	       129.0 ns/op	       0 B/op	       0 allocs/op
+PASS
+ok  	zeros3	6.049s
