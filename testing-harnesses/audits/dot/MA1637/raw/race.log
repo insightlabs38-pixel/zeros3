@@ -1,0 +1,40 @@
+=== RUN   TestMA1637MultipartReferences
+=== RUN   TestMA1637MultipartReferences/aligned
+    ma1637_test.go:117: MA1637 row lane=aligned pair=0 trial=true parts=2 refs=2000 alloc=1167416 count=6303 cpu_ns=116787000 proof=ec3943df2051d4c03280e5de4c6973a5b973bf38dd00fea2f2297bc0ad7f94a9
+=== RUN   TestMA1637MultipartReferences/misaligned
+    ma1637_test.go:117: MA1637 row lane=misaligned pair=0 trial=true parts=2 refs=277 alloc=1472712 count=1400 cpu_ns=20861000 proof=3549e2b3b72f73e9d930b24e11a906353332fefb06486bde5a4ffb2071c1c9d5
+=== RUN   TestMA1637MultipartReferences/reopened
+    ma1637_test.go:117: MA1637 row lane=reopened pair=0 trial=true parts=2 refs=277 alloc=4884352 count=1440 cpu_ns=72702000 proof=3549e2b3b72f73e9d930b24e11a906353332fefb06486bde5a4ffb2071c1c9d5
+=== RUN   TestMA1637MultipartReferences/zero
+    ma1637_test.go:117: MA1637 row lane=zero pair=0 trial=true parts=2 refs=72 alloc=1186152 count=664 cpu_ns=160067000 proof=ad7facb2586fc6e966c004d7d1d16b024f5805ff7cb47c7a85dabd8b48892ca7
+=== RUN   TestMA1637MultipartReferences/small
+    ma1637_test.go:117: MA1637 row lane=small pair=0 trial=true parts=1 refs=8 alloc=496160 count=202 cpu_ns=12836000 proof=895255d6a7f31c1dc3f038aad4143faaa21d7bfb2b3196cf9726c99fdbb7b772
+--- PASS: TestMA1637MultipartReferences (35.37s)
+    --- PASS: TestMA1637MultipartReferences/aligned (32.51s)
+    --- PASS: TestMA1637MultipartReferences/misaligned (1.04s)
+    --- PASS: TestMA1637MultipartReferences/reopened (1.00s)
+    --- PASS: TestMA1637MultipartReferences/zero (0.78s)
+    --- PASS: TestMA1637MultipartReferences/small (0.04s)
+=== RUN   TestDF78AssemblyCanonical
+=== RUN   TestDF78AssemblyCanonical/workers
+=== RUN   TestDF78AssemblyCanonical/inline
+=== RUN   TestDF78AssemblyCanonical/noprefix
+--- PASS: TestDF78AssemblyCanonical (45.22s)
+    --- PASS: TestDF78AssemblyCanonical/workers (14.86s)
+    --- PASS: TestDF78AssemblyCanonical/inline (15.17s)
+    --- PASS: TestDF78AssemblyCanonical/noprefix (15.19s)
+=== RUN   TestDF78Prefix
+=== RUN   TestDF78Prefix/seams-only
+    zeros3_df78_test.go:249: prefix completion read 4 of 239 chunks
+=== RUN   TestDF78Prefix/replaced
+=== RUN   TestDF78Prefix/subset
+=== RUN   TestDF78Prefix/abort-and-close
+--- PASS: TestDF78Prefix (4.41s)
+    --- PASS: TestDF78Prefix/seams-only (0.76s)
+    --- PASS: TestDF78Prefix/replaced (1.22s)
+    --- PASS: TestDF78Prefix/subset (1.12s)
+    --- PASS: TestDF78Prefix/abort-and-close (1.11s)
+=== RUN   TestDF78ReopenPagedParts
+--- PASS: TestDF78ReopenPagedParts (0.92s)
+PASS
+ok  	zeros3	86.971s
