@@ -1,0 +1,9 @@
+# LR494: CPU headroom and scheduled-versus-service latency controls
+
+LR490 and LR492 both found early-burst gains with fewer maintenance workers on a 2-thread Go setup, but did not demonstrate sustained foreground-tail gains. Replay the identical archive cohorts and half-rate signed trace from LR492, varying Go execution headroom (2 or 4) separately from maintenance workers (1 or 2), with an idle control at each setting. All active arms run the same unpaced pack-rewrite settings and must complete the same work.
+
+Measure 99th percentile both from scheduled arrival and from the actual call; also report how long each scheduled arrival had to wait before call. The elapsed call includes the signer, local HTTP transport, response reading and verification, not only server handling. Define first burst by fixed *scheduled* requests, including those sent late; LR490/492 reported a first-burst subset by actual begin time. Treat their exact p99s as direction, not a direct comparison to this stricter cohort. Keep all late arrivals, do not infer a scheduler root cause from a single absolute p99, and do not change defaults if idle controls remain noisy or results only trade one tail metric for another.
+
+DF71/72 already has an adaptive foreground gate and a fixed 4 ms yield control, both disabled by default. Compare both against unrestricted 2-worker/2-thread passes so any benefit from adaptive permit timing can be distinguished from a generic slowdown. The CLI default worker cap when serving is half of Go's scheduler limit, at least one; at two Go threads, the one-worker arm is the CLI default and the two-worker arm is an override. These tests explicitly set worker counts and are not comparisons against undocumented defaults.
+
+The host exposes nine scheduler-visible logical CPUs; no hard per-process CPU share was established. GOMAXPROCS is the experimental Go execution limit, not a claim about allocated physical cores.

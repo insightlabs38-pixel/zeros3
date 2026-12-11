@@ -1,0 +1,200 @@
+=== RUN   TestLR494OnlinePacing
+=== RUN   TestLR494OnlinePacing/mixed=false
+=== RUN   TestLR494OnlinePacing/mixed=false/0/baseline2
+    lr494_online_pacing_test.go:177: LR494 mixed=false arm=baseline2 pair=0 workers=2 procs=2 duty=-1 burst_n=1344 quiet_n=208 burst_p99_us=94708 quiet_p99_us=134485 first_n=168 first_p99_us=1670 first_service_p99_us=1093 first_send_lag_p99_us=1256 all_service_p99_us=27399 all_send_lag_p99_us=101686 overlap_n=0 overlap_p99_us=0 miss15ms=230 maint_us=0 pace_us=0 yield_us=0 packs_written=0 packs_retired=0 bytes_written=0 net_reclaimed=0
+=== RUN   TestLR494OnlinePacing/mixed=false/0/unpaced2
+    lr494_online_pacing_test.go:177: LR494 mixed=false arm=unpaced2 pair=0 workers=2 procs=2 duty=0 burst_n=1344 quiet_n=208 burst_p99_us=122278 quiet_p99_us=79965 first_n=168 first_p99_us=14562 first_service_p99_us=3212 first_send_lag_p99_us=13703 all_service_p99_us=8484 all_send_lag_p99_us=117668 overlap_n=160 overlap_p99_us=14562 miss15ms=105 maint_us=190394 pace_us=0 yield_us=0 packs_written=5 packs_retired=16 bytes_written=2557785 net_reclaimed=6645038
+=== RUN   TestLR494OnlinePacing/mixed=false/0/serial2
+    lr494_online_pacing_test.go:177: LR494 mixed=false arm=serial2 pair=0 workers=1 procs=2 duty=0 burst_n=1344 quiet_n=208 burst_p99_us=249348 quiet_p99_us=163716 first_n=168 first_p99_us=2888 first_service_p99_us=1972 first_send_lag_p99_us=2222 all_service_p99_us=32236 all_send_lag_p99_us=244852 overlap_n=177 overlap_p99_us=2963 miss15ms=200 maint_us=263597 pace_us=0 yield_us=0 packs_written=5 packs_retired=16 bytes_written=2557785 net_reclaimed=6645038
+=== RUN   TestLR494OnlinePacing/mixed=false/0/adaptive2
+    lr494_online_pacing_test.go:177: LR494 mixed=false arm=adaptive2 pair=0 workers=2 procs=2 duty=0 burst_n=1344 quiet_n=208 burst_p99_us=18181 quiet_p99_us=123871 first_n=168 first_p99_us=18181 first_service_p99_us=3240 first_send_lag_p99_us=17449 all_service_p99_us=3403 all_send_lag_p99_us=43468 overlap_n=157 overlap_p99_us=18181 miss15ms=42 maint_us=186951 pace_us=0 yield_us=380 packs_written=5 packs_retired=16 bytes_written=2557785 net_reclaimed=6645038
+=== RUN   TestLR494OnlinePacing/mixed=false/0/fixed2
+    lr494_online_pacing_test.go:177: LR494 mixed=false arm=fixed2 pair=0 workers=2 procs=2 duty=0 burst_n=1344 quiet_n=208 burst_p99_us=87716 quiet_p99_us=61853 first_n=168 first_p99_us=107789 first_service_p99_us=50703 first_send_lag_p99_us=103789 all_service_p99_us=23752 all_send_lag_p99_us=77037 overlap_n=364 overlap_p99_us=105124 miss15ms=130 maint_us=607768 pace_us=0 yield_us=114354 packs_written=5 packs_retired=16 bytes_written=2557785 net_reclaimed=6645038
+=== RUN   TestLR494OnlinePacing/mixed=false/0/baseline4
+    lr494_online_pacing_test.go:177: LR494 mixed=false arm=baseline4 pair=0 workers=2 procs=4 duty=-1 burst_n=1344 quiet_n=208 burst_p99_us=25405 quiet_p99_us=80557 first_n=168 first_p99_us=1457 first_service_p99_us=569 first_send_lag_p99_us=1132 all_service_p99_us=14758 all_send_lag_p99_us=33861 overlap_n=0 overlap_p99_us=0 miss15ms=68 maint_us=0 pace_us=0 yield_us=0 packs_written=0 packs_retired=0 bytes_written=0 net_reclaimed=0
+=== RUN   TestLR494OnlinePacing/mixed=false/0/unpaced4
+    lr494_online_pacing_test.go:177: LR494 mixed=false arm=unpaced4 pair=0 workers=2 procs=4 duty=0 burst_n=1344 quiet_n=208 burst_p99_us=65593 quiet_p99_us=61915 first_n=168 first_p99_us=2899 first_service_p99_us=1733 first_send_lag_p99_us=1191 all_service_p99_us=18476 all_send_lag_p99_us=59600 overlap_n=165 overlap_p99_us=2899 miss15ms=108 maint_us=185855 pace_us=0 yield_us=0 packs_written=5 packs_retired=16 bytes_written=2557785 net_reclaimed=6645038
+=== RUN   TestLR494OnlinePacing/mixed=false/0/serial4
+    lr494_online_pacing_test.go:177: LR494 mixed=false arm=serial4 pair=0 workers=1 procs=4 duty=0 burst_n=1344 quiet_n=208 burst_p99_us=3107 quiet_p99_us=74782 first_n=168 first_p99_us=1886 first_service_p99_us=791 first_send_lag_p99_us=1759 all_service_p99_us=3511 all_send_lag_p99_us=40005 overlap_n=173 overlap_p99_us=1886 miss15ms=25 maint_us=228602 pace_us=0 yield_us=0 packs_written=5 packs_retired=16 bytes_written=2557785 net_reclaimed=6645038
+=== RUN   TestLR494OnlinePacing/mixed=false/1/baseline4
+    lr494_online_pacing_test.go:177: LR494 mixed=false arm=baseline4 pair=1 workers=2 procs=4 duty=-1 burst_n=1344 quiet_n=208 burst_p99_us=17345 quiet_p99_us=83611 first_n=168 first_p99_us=1577 first_service_p99_us=1092 first_send_lag_p99_us=1089 all_service_p99_us=11661 all_send_lag_p99_us=23931 overlap_n=0 overlap_p99_us=0 miss15ms=37 maint_us=0 pace_us=0 yield_us=0 packs_written=0 packs_retired=0 bytes_written=0 net_reclaimed=0
+=== RUN   TestLR494OnlinePacing/mixed=false/1/fixed2
+    lr494_online_pacing_test.go:177: LR494 mixed=false arm=fixed2 pair=1 workers=2 procs=2 duty=0 burst_n=1344 quiet_n=208 burst_p99_us=4295 quiet_p99_us=31406 first_n=168 first_p99_us=3353 first_service_p99_us=1057 first_send_lag_p99_us=3170 all_service_p99_us=4967 all_send_lag_p99_us=4349 overlap_n=184 overlap_p99_us=4208 miss15ms=9 maint_us=318927 pace_us=0 yield_us=111554 packs_written=5 packs_retired=16 bytes_written=2557785 net_reclaimed=6645038
+=== RUN   TestLR494OnlinePacing/mixed=false/1/adaptive2
+    lr494_online_pacing_test.go:177: LR494 mixed=false arm=adaptive2 pair=1 workers=2 procs=2 duty=0 burst_n=1344 quiet_n=208 burst_p99_us=5727 quiet_p99_us=28292 first_n=168 first_p99_us=7749 first_service_p99_us=4983 first_send_lag_p99_us=4134 all_service_p99_us=4106 all_send_lag_p99_us=4134 overlap_n=172 overlap_p99_us=8820 miss15ms=6 maint_us=220658 pace_us=0 yield_us=31 packs_written=5 packs_retired=16 bytes_written=2557785 net_reclaimed=6645038
+=== RUN   TestLR494OnlinePacing/mixed=false/1/serial2
+    lr494_online_pacing_test.go:177: LR494 mixed=false arm=serial2 pair=1 workers=1 procs=2 duty=0 burst_n=1344 quiet_n=208 burst_p99_us=2679 quiet_p99_us=2517 first_n=168 first_p99_us=3139 first_service_p99_us=2304 first_send_lag_p99_us=1254 all_service_p99_us=1988 all_send_lag_p99_us=1203 overlap_n=173 overlap_p99_us=3139 miss15ms=0 maint_us=229708 pace_us=0 yield_us=0 packs_written=5 packs_retired=16 bytes_written=2557785 net_reclaimed=6645038
+=== RUN   TestLR494OnlinePacing/mixed=false/1/unpaced2
+    lr494_online_pacing_test.go:177: LR494 mixed=false arm=unpaced2 pair=1 workers=2 procs=2 duty=0 burst_n=1344 quiet_n=208 burst_p99_us=7406 quiet_p99_us=5447 first_n=168 first_p99_us=18449 first_service_p99_us=1707 first_send_lag_p99_us=17187 all_service_p99_us=1914 all_send_lag_p99_us=3892 overlap_n=141 overlap_p99_us=18449 miss15ms=6 maint_us=170716 pace_us=0 yield_us=0 packs_written=5 packs_retired=16 bytes_written=2557785 net_reclaimed=6645038
+=== RUN   TestLR494OnlinePacing/mixed=false/1/baseline2
+    lr494_online_pacing_test.go:177: LR494 mixed=false arm=baseline2 pair=1 workers=2 procs=2 duty=-1 burst_n=1344 quiet_n=208 burst_p99_us=2005 quiet_p99_us=4503 first_n=168 first_p99_us=1792 first_service_p99_us=653 first_send_lag_p99_us=1315 all_service_p99_us=1187 all_send_lag_p99_us=1424 overlap_n=0 overlap_p99_us=0 miss15ms=0 maint_us=0 pace_us=0 yield_us=0 packs_written=0 packs_retired=0 bytes_written=0 net_reclaimed=0
+=== RUN   TestLR494OnlinePacing/mixed=false/1/serial4
+    lr494_online_pacing_test.go:177: LR494 mixed=false arm=serial4 pair=1 workers=1 procs=4 duty=0 burst_n=1344 quiet_n=208 burst_p99_us=1694 quiet_p99_us=2005 first_n=168 first_p99_us=3215 first_service_p99_us=791 first_send_lag_p99_us=2598 all_service_p99_us=877 all_send_lag_p99_us=1218 overlap_n=174 overlap_p99_us=3215 miss15ms=0 maint_us=233296 pace_us=0 yield_us=0 packs_written=5 packs_retired=16 bytes_written=2557785 net_reclaimed=6645038
+=== RUN   TestLR494OnlinePacing/mixed=false/1/unpaced4
+    lr494_online_pacing_test.go:177: LR494 mixed=false arm=unpaced4 pair=1 workers=2 procs=4 duty=0 burst_n=1344 quiet_n=208 burst_p99_us=4316 quiet_p99_us=33345 first_n=168 first_p99_us=1817 first_service_p99_us=1170 first_send_lag_p99_us=1168 all_service_p99_us=2714 all_send_lag_p99_us=3585 overlap_n=144 overlap_p99_us=1817 miss15ms=5 maint_us=163002 pace_us=0 yield_us=0 packs_written=5 packs_retired=16 bytes_written=2557785 net_reclaimed=6645038
+=== RUN   TestLR494OnlinePacing/mixed=false/2/fixed2
+    lr494_online_pacing_test.go:177: LR494 mixed=false arm=fixed2 pair=2 workers=2 procs=2 duty=0 burst_n=1344 quiet_n=208 burst_p99_us=2855 quiet_p99_us=3674 first_n=168 first_p99_us=5384 first_service_p99_us=2747 first_send_lag_p99_us=4985 all_service_p99_us=1436 all_send_lag_p99_us=2375 overlap_n=181 overlap_p99_us=5384 miss15ms=0 maint_us=292708 pace_us=0 yield_us=106868 packs_written=5 packs_retired=16 bytes_written=2557785 net_reclaimed=6645038
+=== RUN   TestLR494OnlinePacing/mixed=false/2/baseline4
+    lr494_online_pacing_test.go:177: LR494 mixed=false arm=baseline4 pair=2 workers=2 procs=4 duty=-1 burst_n=1344 quiet_n=208 burst_p99_us=1734 quiet_p99_us=5739 first_n=168 first_p99_us=1481 first_service_p99_us=460 first_send_lag_p99_us=1130 all_service_p99_us=1175 all_send_lag_p99_us=1256 overlap_n=0 overlap_p99_us=0 miss15ms=0 maint_us=0 pace_us=0 yield_us=0 packs_written=0 packs_retired=0 bytes_written=0 net_reclaimed=0
+=== RUN   TestLR494OnlinePacing/mixed=false/2/unpaced4
+    lr494_online_pacing_test.go:177: LR494 mixed=false arm=unpaced4 pair=2 workers=2 procs=4 duty=0 burst_n=1344 quiet_n=208 burst_p99_us=2453 quiet_p99_us=4646 first_n=168 first_p99_us=1882 first_service_p99_us=1475 first_send_lag_p99_us=1161 all_service_p99_us=2025 all_send_lag_p99_us=1172 overlap_n=161 overlap_p99_us=1882 miss15ms=0 maint_us=181286 pace_us=0 yield_us=0 packs_written=5 packs_retired=16 bytes_written=2557785 net_reclaimed=6645038
+=== RUN   TestLR494OnlinePacing/mixed=false/2/serial4
+    lr494_online_pacing_test.go:177: LR494 mixed=false arm=serial4 pair=2 workers=1 procs=4 duty=0 burst_n=1344 quiet_n=208 burst_p99_us=1758 quiet_p99_us=2803 first_n=168 first_p99_us=3759 first_service_p99_us=3622 first_send_lag_p99_us=1211 all_service_p99_us=910 all_send_lag_p99_us=1165 overlap_n=176 overlap_p99_us=3759 miss15ms=0 maint_us=252251 pace_us=0 yield_us=0 packs_written=5 packs_retired=16 bytes_written=2557785 net_reclaimed=6645038
+=== RUN   TestLR494OnlinePacing/mixed=false/2/baseline2
+    lr494_online_pacing_test.go:177: LR494 mixed=false arm=baseline2 pair=2 workers=2 procs=2 duty=-1 burst_n=1344 quiet_n=208 burst_p99_us=2719 quiet_p99_us=3622 first_n=168 first_p99_us=1628 first_service_p99_us=952 first_send_lag_p99_us=1130 all_service_p99_us=1443 all_send_lag_p99_us=1464 overlap_n=0 overlap_p99_us=0 miss15ms=0 maint_us=0 pace_us=0 yield_us=0 packs_written=0 packs_retired=0 bytes_written=0 net_reclaimed=0
+=== RUN   TestLR494OnlinePacing/mixed=false/2/unpaced2
+    lr494_online_pacing_test.go:177: LR494 mixed=false arm=unpaced2 pair=2 workers=2 procs=2 duty=0 burst_n=1344 quiet_n=208 burst_p99_us=3523 quiet_p99_us=2070 first_n=168 first_p99_us=9857 first_service_p99_us=1025 first_send_lag_p99_us=8861 all_service_p99_us=1346 all_send_lag_p99_us=2618 overlap_n=147 overlap_p99_us=9857 miss15ms=0 maint_us=167891 pace_us=0 yield_us=0 packs_written=5 packs_retired=16 bytes_written=2557785 net_reclaimed=6645038
+=== RUN   TestLR494OnlinePacing/mixed=false/2/serial2
+    lr494_online_pacing_test.go:177: LR494 mixed=false arm=serial2 pair=2 workers=1 procs=2 duty=0 burst_n=1344 quiet_n=208 burst_p99_us=7633 quiet_p99_us=2721 first_n=168 first_p99_us=15583 first_service_p99_us=13752 first_send_lag_p99_us=11424 all_service_p99_us=2213 all_send_lag_p99_us=3635 overlap_n=180 overlap_p99_us=15583 miss15ms=3 maint_us=286911 pace_us=0 yield_us=0 packs_written=5 packs_retired=16 bytes_written=2557785 net_reclaimed=6645038
+=== RUN   TestLR494OnlinePacing/mixed=false/2/adaptive2
+    lr494_online_pacing_test.go:177: LR494 mixed=false arm=adaptive2 pair=2 workers=2 procs=2 duty=0 burst_n=1344 quiet_n=208 burst_p99_us=5637 quiet_p99_us=4807 first_n=168 first_p99_us=7965 first_service_p99_us=5242 first_send_lag_p99_us=7106 all_service_p99_us=2055 all_send_lag_p99_us=3835 overlap_n=172 overlap_p99_us=8156 miss15ms=0 maint_us=218231 pace_us=0 yield_us=243 packs_written=5 packs_retired=16 bytes_written=2557785 net_reclaimed=6645038
+=== RUN   TestLR494OnlinePacing/mixed=false/3/unpaced2
+    lr494_online_pacing_test.go:177: LR494 mixed=false arm=unpaced2 pair=3 workers=2 procs=2 duty=0 burst_n=1344 quiet_n=208 burst_p99_us=5117 quiet_p99_us=4671 first_n=168 first_p99_us=6214 first_service_p99_us=3143 first_send_lag_p99_us=5277 all_service_p99_us=2655 all_send_lag_p99_us=3219 overlap_n=176 overlap_p99_us=6372 miss15ms=0 maint_us=254796 pace_us=0 yield_us=0 packs_written=5 packs_retired=16 bytes_written=2557785 net_reclaimed=6645038
+=== RUN   TestLR494OnlinePacing/mixed=false/3/baseline2
+    lr494_online_pacing_test.go:177: LR494 mixed=false arm=baseline2 pair=3 workers=2 procs=2 duty=-1 burst_n=1344 quiet_n=208 burst_p99_us=2630 quiet_p99_us=2541 first_n=168 first_p99_us=2329 first_service_p99_us=1463 first_send_lag_p99_us=1106 all_service_p99_us=1939 all_send_lag_p99_us=1246 overlap_n=0 overlap_p99_us=0 miss15ms=0 maint_us=0 pace_us=0 yield_us=0 packs_written=0 packs_retired=0 bytes_written=0 net_reclaimed=0
+=== RUN   TestLR494OnlinePacing/mixed=false/3/serial4
+    lr494_online_pacing_test.go:177: LR494 mixed=false arm=serial4 pair=3 workers=1 procs=4 duty=0 burst_n=1344 quiet_n=208 burst_p99_us=3192 quiet_p99_us=5737 first_n=168 first_p99_us=2177 first_service_p99_us=1426 first_send_lag_p99_us=1448 all_service_p99_us=2309 all_send_lag_p99_us=1861 overlap_n=183 overlap_p99_us=2177 miss15ms=0 maint_us=312285 pace_us=0 yield_us=0 packs_written=5 packs_retired=16 bytes_written=2557785 net_reclaimed=6645038
+=== RUN   TestLR494OnlinePacing/mixed=false/3/unpaced4
+    lr494_online_pacing_test.go:177: LR494 mixed=false arm=unpaced4 pair=3 workers=2 procs=4 duty=0 burst_n=1344 quiet_n=208 burst_p99_us=3415 quiet_p99_us=63844 first_n=168 first_p99_us=3386 first_service_p99_us=1512 first_send_lag_p99_us=3090 all_service_p99_us=2907 all_send_lag_p99_us=3065 overlap_n=172 overlap_p99_us=3386 miss15ms=11 maint_us=224152 pace_us=0 yield_us=0 packs_written=5 packs_retired=16 bytes_written=2557785 net_reclaimed=6645038
+=== RUN   TestLR494OnlinePacing/mixed=false/3/baseline4
+    lr494_online_pacing_test.go:177: LR494 mixed=false arm=baseline4 pair=3 workers=2 procs=4 duty=-1 burst_n=1344 quiet_n=208 burst_p99_us=22382 quiet_p99_us=58019 first_n=168 first_p99_us=1941 first_service_p99_us=940 first_send_lag_p99_us=1114 all_service_p99_us=4208 all_send_lag_p99_us=24750 overlap_n=0 overlap_p99_us=0 miss15ms=52 maint_us=0 pace_us=0 yield_us=0 packs_written=0 packs_retired=0 bytes_written=0 net_reclaimed=0
+=== RUN   TestLR494OnlinePacing/mixed=false/3/fixed2
+    lr494_online_pacing_test.go:177: LR494 mixed=false arm=fixed2 pair=3 workers=2 procs=2 duty=0 burst_n=1344 quiet_n=208 burst_p99_us=3132 quiet_p99_us=4668 first_n=168 first_p99_us=6087 first_service_p99_us=1296 first_send_lag_p99_us=5727 all_service_p99_us=1271 all_send_lag_p99_us=2470 overlap_n=183 overlap_p99_us=6158 miss15ms=0 maint_us=310406 pace_us=0 yield_us=108619 packs_written=5 packs_retired=16 bytes_written=2557785 net_reclaimed=6645038
+=== RUN   TestLR494OnlinePacing/mixed=false/3/adaptive2
+    lr494_online_pacing_test.go:177: LR494 mixed=false arm=adaptive2 pair=3 workers=2 procs=2 duty=0 burst_n=1344 quiet_n=208 burst_p99_us=5913 quiet_p99_us=5872 first_n=168 first_p99_us=15388 first_service_p99_us=9244 first_send_lag_p99_us=11189 all_service_p99_us=2974 all_send_lag_p99_us=4211 overlap_n=161 overlap_p99_us=15388 miss15ms=5 maint_us=191468 pace_us=0 yield_us=23 packs_written=5 packs_retired=16 bytes_written=2557785 net_reclaimed=6645038
+=== RUN   TestLR494OnlinePacing/mixed=false/3/serial2
+    lr494_online_pacing_test.go:177: LR494 mixed=false arm=serial2 pair=3 workers=1 procs=2 duty=0 burst_n=1344 quiet_n=208 burst_p99_us=2964 quiet_p99_us=5564 first_n=168 first_p99_us=7300 first_service_p99_us=6407 first_send_lag_p99_us=3062 all_service_p99_us=2346 all_send_lag_p99_us=1696 overlap_n=180 overlap_p99_us=7300 miss15ms=0 maint_us=287133 pace_us=0 yield_us=0 packs_written=5 packs_retired=16 bytes_written=2557785 net_reclaimed=6645038
+=== RUN   TestLR494OnlinePacing/mixed=true
+=== RUN   TestLR494OnlinePacing/mixed=true/0/baseline2
+    lr494_online_pacing_test.go:177: LR494 mixed=true arm=baseline2 pair=0 workers=2 procs=2 duty=-1 burst_n=1344 quiet_n=208 burst_p99_us=3130 quiet_p99_us=4810 first_n=168 first_p99_us=2354 first_service_p99_us=1936 first_send_lag_p99_us=1512 all_service_p99_us=2158 all_send_lag_p99_us=1274 overlap_n=0 overlap_p99_us=0 miss15ms=0 maint_us=0 pace_us=0 yield_us=0 packs_written=0 packs_retired=0 bytes_written=0 net_reclaimed=0
+=== RUN   TestLR494OnlinePacing/mixed=true/0/unpaced2
+    lr494_online_pacing_test.go:177: LR494 mixed=true arm=unpaced2 pair=0 workers=2 procs=2 duty=0 burst_n=1344 quiet_n=208 burst_p99_us=25486 quiet_p99_us=27045 first_n=168 first_p99_us=8273 first_service_p99_us=3414 first_send_lag_p99_us=6837 all_service_p99_us=4801 all_send_lag_p99_us=17473 overlap_n=118 overlap_p99_us=8273 miss15ms=25 maint_us=132955 pace_us=0 yield_us=0 packs_written=4 packs_retired=11 bytes_written=1609489 net_reclaimed=5642429
+=== RUN   TestLR494OnlinePacing/mixed=true/0/serial2
+    lr494_online_pacing_test.go:177: LR494 mixed=true arm=serial2 pair=0 workers=1 procs=2 duty=0 burst_n=1344 quiet_n=208 burst_p99_us=2929 quiet_p99_us=3866 first_n=168 first_p99_us=3619 first_service_p99_us=3050 first_send_lag_p99_us=1830 all_service_p99_us=2152 all_send_lag_p99_us=1262 overlap_n=168 overlap_p99_us=3619 miss15ms=0 maint_us=191420 pace_us=0 yield_us=0 packs_written=4 packs_retired=11 bytes_written=1609489 net_reclaimed=5642429
+=== RUN   TestLR494OnlinePacing/mixed=true/0/adaptive2
+    lr494_online_pacing_test.go:177: LR494 mixed=true arm=adaptive2 pair=0 workers=2 procs=2 duty=0 burst_n=1344 quiet_n=208 burst_p99_us=4078 quiet_p99_us=4311 first_n=168 first_p99_us=11997 first_service_p99_us=7223 first_send_lag_p99_us=7997 all_service_p99_us=2010 all_send_lag_p99_us=1736 overlap_n=103 overlap_p99_us=11997 miss15ms=0 maint_us=120469 pace_us=0 yield_us=29 packs_written=4 packs_retired=11 bytes_written=1609489 net_reclaimed=5642429
+=== RUN   TestLR494OnlinePacing/mixed=true/0/fixed2
+    lr494_online_pacing_test.go:177: LR494 mixed=true arm=fixed2 pair=0 workers=2 procs=2 duty=0 burst_n=1344 quiet_n=208 burst_p99_us=3601 quiet_p99_us=5126 first_n=168 first_p99_us=5565 first_service_p99_us=5089 first_send_lag_p99_us=3333 all_service_p99_us=2265 all_send_lag_p99_us=1630 overlap_n=172 overlap_p99_us=6037 miss15ms=0 maint_us=218322 pace_us=0 yield_us=87058 packs_written=4 packs_retired=11 bytes_written=1609489 net_reclaimed=5642429
+=== RUN   TestLR494OnlinePacing/mixed=true/0/baseline4
+    lr494_online_pacing_test.go:177: LR494 mixed=true arm=baseline4 pair=0 workers=2 procs=4 duty=-1 burst_n=1344 quiet_n=208 burst_p99_us=1980 quiet_p99_us=4287 first_n=168 first_p99_us=2070 first_service_p99_us=1361 first_send_lag_p99_us=1265 all_service_p99_us=1493 all_send_lag_p99_us=1265 overlap_n=0 overlap_p99_us=0 miss15ms=0 maint_us=0 pace_us=0 yield_us=0 packs_written=0 packs_retired=0 bytes_written=0 net_reclaimed=0
+=== RUN   TestLR494OnlinePacing/mixed=true/0/unpaced4
+    lr494_online_pacing_test.go:177: LR494 mixed=true arm=unpaced4 pair=0 workers=2 procs=4 duty=0 burst_n=1344 quiet_n=208 burst_p99_us=2095 quiet_p99_us=4450 first_n=168 first_p99_us=5257 first_service_p99_us=4720 first_send_lag_p99_us=1258 all_service_p99_us=1715 all_send_lag_p99_us=1204 overlap_n=116 overlap_p99_us=5257 miss15ms=0 maint_us=130027 pace_us=0 yield_us=0 packs_written=4 packs_retired=11 bytes_written=1609489 net_reclaimed=5642429
+=== RUN   TestLR494OnlinePacing/mixed=true/0/serial4
+    lr494_online_pacing_test.go:177: LR494 mixed=true arm=serial4 pair=0 workers=1 procs=4 duty=0 burst_n=1344 quiet_n=208 burst_p99_us=3063 quiet_p99_us=3225 first_n=168 first_p99_us=2043 first_service_p99_us=1048 first_send_lag_p99_us=1159 all_service_p99_us=2096 all_send_lag_p99_us=1270 overlap_n=140 overlap_p99_us=2043 miss15ms=0 maint_us=159131 pace_us=0 yield_us=0 packs_written=4 packs_retired=11 bytes_written=1609489 net_reclaimed=5642429
+=== RUN   TestLR494OnlinePacing/mixed=true/1/baseline4
+    lr494_online_pacing_test.go:177: LR494 mixed=true arm=baseline4 pair=1 workers=2 procs=4 duty=-1 burst_n=1344 quiet_n=208 burst_p99_us=3276 quiet_p99_us=2879 first_n=168 first_p99_us=3933 first_service_p99_us=2428 first_send_lag_p99_us=1624 all_service_p99_us=1885 all_send_lag_p99_us=2079 overlap_n=0 overlap_p99_us=0 miss15ms=0 maint_us=0 pace_us=0 yield_us=0 packs_written=0 packs_retired=0 bytes_written=0 net_reclaimed=0
+=== RUN   TestLR494OnlinePacing/mixed=true/1/fixed2
+    lr494_online_pacing_test.go:177: LR494 mixed=true arm=fixed2 pair=1 workers=2 procs=2 duty=0 burst_n=1344 quiet_n=208 burst_p99_us=4055 quiet_p99_us=5466 first_n=168 first_p99_us=6490 first_service_p99_us=6276 first_send_lag_p99_us=5816 all_service_p99_us=2862 all_send_lag_p99_us=3057 overlap_n=171 overlap_p99_us=6564 miss15ms=0 maint_us=218761 pace_us=0 yield_us=85647 packs_written=4 packs_retired=11 bytes_written=1609489 net_reclaimed=5642429
+=== RUN   TestLR494OnlinePacing/mixed=true/1/adaptive2
+    lr494_online_pacing_test.go:177: LR494 mixed=true arm=adaptive2 pair=1 workers=2 procs=2 duty=0 burst_n=1344 quiet_n=208 burst_p99_us=6581 quiet_p99_us=77676 first_n=168 first_p99_us=14040 first_service_p99_us=10048 first_send_lag_p99_us=10040 all_service_p99_us=4506 all_send_lag_p99_us=10480 overlap_n=102 overlap_p99_us=14040 miss15ms=17 maint_us=124916 pace_us=0 yield_us=624 packs_written=4 packs_retired=11 bytes_written=1609489 net_reclaimed=5642429
+=== RUN   TestLR494OnlinePacing/mixed=true/1/serial2
+    lr494_online_pacing_test.go:177: LR494 mixed=true arm=serial2 pair=1 workers=1 procs=2 duty=0 burst_n=1344 quiet_n=208 burst_p99_us=3564 quiet_p99_us=8210 first_n=168 first_p99_us=4569 first_service_p99_us=2771 first_send_lag_p99_us=2167 all_service_p99_us=2181 all_send_lag_p99_us=2169 overlap_n=151 overlap_p99_us=4569 miss15ms=1 maint_us=170939 pace_us=0 yield_us=0 packs_written=4 packs_retired=11 bytes_written=1609489 net_reclaimed=5642429
+=== RUN   TestLR494OnlinePacing/mixed=true/1/unpaced2
+    lr494_online_pacing_test.go:177: LR494 mixed=true arm=unpaced2 pair=1 workers=2 procs=2 duty=0 burst_n=1344 quiet_n=208 burst_p99_us=5825 quiet_p99_us=4619 first_n=168 first_p99_us=9618 first_service_p99_us=7129 first_send_lag_p99_us=5849 all_service_p99_us=2607 all_send_lag_p99_us=3300 overlap_n=110 overlap_p99_us=9618 miss15ms=0 maint_us=126073 pace_us=0 yield_us=0 packs_written=4 packs_retired=11 bytes_written=1609489 net_reclaimed=5642429
+=== RUN   TestLR494OnlinePacing/mixed=true/1/baseline2
+    lr494_online_pacing_test.go:177: LR494 mixed=true arm=baseline2 pair=1 workers=2 procs=2 duty=-1 burst_n=1344 quiet_n=208 burst_p99_us=2869 quiet_p99_us=4697 first_n=168 first_p99_us=1628 first_service_p99_us=1290 first_send_lag_p99_us=1164 all_service_p99_us=1859 all_send_lag_p99_us=1396 overlap_n=0 overlap_p99_us=0 miss15ms=0 maint_us=0 pace_us=0 yield_us=0 packs_written=0 packs_retired=0 bytes_written=0 net_reclaimed=0
+=== RUN   TestLR494OnlinePacing/mixed=true/1/serial4
+    lr494_online_pacing_test.go:177: LR494 mixed=true arm=serial4 pair=1 workers=1 procs=4 duty=0 burst_n=1344 quiet_n=208 burst_p99_us=2078 quiet_p99_us=4469 first_n=168 first_p99_us=2098 first_service_p99_us=1252 first_send_lag_p99_us=1813 all_service_p99_us=1270 all_send_lag_p99_us=1232 overlap_n=151 overlap_p99_us=2098 miss15ms=0 maint_us=169245 pace_us=0 yield_us=0 packs_written=4 packs_retired=11 bytes_written=1609489 net_reclaimed=5642429
+=== RUN   TestLR494OnlinePacing/mixed=true/1/unpaced4
+    lr494_online_pacing_test.go:177: LR494 mixed=true arm=unpaced4 pair=1 workers=2 procs=4 duty=0 burst_n=1344 quiet_n=208 burst_p99_us=2441 quiet_p99_us=2882 first_n=168 first_p99_us=3737 first_service_p99_us=2086 first_send_lag_p99_us=2832 all_service_p99_us=1235 all_send_lag_p99_us=1274 overlap_n=119 overlap_p99_us=3737 miss15ms=0 maint_us=134932 pace_us=0 yield_us=0 packs_written=4 packs_retired=11 bytes_written=1609489 net_reclaimed=5642429
+=== RUN   TestLR494OnlinePacing/mixed=true/2/fixed2
+    lr494_online_pacing_test.go:177: LR494 mixed=true arm=fixed2 pair=2 workers=2 procs=2 duty=0 burst_n=1344 quiet_n=208 burst_p99_us=3369 quiet_p99_us=3726 first_n=168 first_p99_us=5802 first_service_p99_us=2978 first_send_lag_p99_us=4833 all_service_p99_us=2079 all_send_lag_p99_us=2649 overlap_n=172 overlap_p99_us=7025 miss15ms=0 maint_us=219641 pace_us=0 yield_us=86318 packs_written=4 packs_retired=11 bytes_written=1609489 net_reclaimed=5642429
+=== RUN   TestLR494OnlinePacing/mixed=true/2/baseline4
+    lr494_online_pacing_test.go:177: LR494 mixed=true arm=baseline4 pair=2 workers=2 procs=4 duty=-1 burst_n=1344 quiet_n=208 burst_p99_us=4028 quiet_p99_us=20790 first_n=168 first_p99_us=4298 first_service_p99_us=3381 first_send_lag_p99_us=1185 all_service_p99_us=2199 all_send_lag_p99_us=1430 overlap_n=0 overlap_p99_us=0 miss15ms=3 maint_us=0 pace_us=0 yield_us=0 packs_written=0 packs_retired=0 bytes_written=0 net_reclaimed=0
+=== RUN   TestLR494OnlinePacing/mixed=true/2/unpaced4
+    lr494_online_pacing_test.go:177: LR494 mixed=true arm=unpaced4 pair=2 workers=2 procs=4 duty=0 burst_n=1344 quiet_n=208 burst_p99_us=2349 quiet_p99_us=4363 first_n=168 first_p99_us=3511 first_service_p99_us=1288 first_send_lag_p99_us=3212 all_service_p99_us=1882 all_send_lag_p99_us=1144 overlap_n=123 overlap_p99_us=3511 miss15ms=0 maint_us=139567 pace_us=0 yield_us=0 packs_written=4 packs_retired=11 bytes_written=1609489 net_reclaimed=5642429
+=== RUN   TestLR494OnlinePacing/mixed=true/2/serial4
+    lr494_online_pacing_test.go:177: LR494 mixed=true arm=serial4 pair=2 workers=1 procs=4 duty=0 burst_n=1344 quiet_n=208 burst_p99_us=2008 quiet_p99_us=4674 first_n=168 first_p99_us=1777 first_service_p99_us=1337 first_send_lag_p99_us=1143 all_service_p99_us=1421 all_send_lag_p99_us=1204 overlap_n=140 overlap_p99_us=1777 miss15ms=0 maint_us=156443 pace_us=0 yield_us=0 packs_written=4 packs_retired=11 bytes_written=1609489 net_reclaimed=5642429
+=== RUN   TestLR494OnlinePacing/mixed=true/2/baseline2
+    lr494_online_pacing_test.go:177: LR494 mixed=true arm=baseline2 pair=2 workers=2 procs=2 duty=-1 burst_n=1344 quiet_n=208 burst_p99_us=1868 quiet_p99_us=3513 first_n=168 first_p99_us=1538 first_service_p99_us=763 first_send_lag_p99_us=1166 all_service_p99_us=1133 all_send_lag_p99_us=1224 overlap_n=0 overlap_p99_us=0 miss15ms=0 maint_us=0 pace_us=0 yield_us=0 packs_written=0 packs_retired=0 bytes_written=0 net_reclaimed=0
+=== RUN   TestLR494OnlinePacing/mixed=true/2/unpaced2
+    lr494_online_pacing_test.go:177: LR494 mixed=true arm=unpaced2 pair=2 workers=2 procs=2 duty=0 burst_n=1344 quiet_n=208 burst_p99_us=5653 quiet_p99_us=3653 first_n=168 first_p99_us=12608 first_service_p99_us=11081 first_send_lag_p99_us=8608 all_service_p99_us=2076 all_send_lag_p99_us=3075 overlap_n=112 overlap_p99_us=12608 miss15ms=0 maint_us=130155 pace_us=0 yield_us=0 packs_written=4 packs_retired=11 bytes_written=1609489 net_reclaimed=5642429
+=== RUN   TestLR494OnlinePacing/mixed=true/2/serial2
+    lr494_online_pacing_test.go:177: LR494 mixed=true arm=serial2 pair=2 workers=1 procs=2 duty=0 burst_n=1344 quiet_n=208 burst_p99_us=2400 quiet_p99_us=2368 first_n=168 first_p99_us=3676 first_service_p99_us=2806 first_send_lag_p99_us=1306 all_service_p99_us=1573 all_send_lag_p99_us=1178 overlap_n=151 overlap_p99_us=3676 miss15ms=0 maint_us=169181 pace_us=0 yield_us=0 packs_written=4 packs_retired=11 bytes_written=1609489 net_reclaimed=5642429
+=== RUN   TestLR494OnlinePacing/mixed=true/2/adaptive2
+    lr494_online_pacing_test.go:177: LR494 mixed=true arm=adaptive2 pair=2 workers=2 procs=2 duty=0 burst_n=1344 quiet_n=208 burst_p99_us=5080 quiet_p99_us=9367 first_n=168 first_p99_us=12819 first_service_p99_us=2760 first_send_lag_p99_us=10308 all_service_p99_us=1692 all_send_lag_p99_us=4498 overlap_n=113 overlap_p99_us=12819 miss15ms=2 maint_us=132974 pace_us=0 yield_us=88 packs_written=4 packs_retired=11 bytes_written=1609489 net_reclaimed=5642429
+=== RUN   TestLR494OnlinePacing/mixed=true/3/unpaced2
+    lr494_online_pacing_test.go:177: LR494 mixed=true arm=unpaced2 pair=3 workers=2 procs=2 duty=0 burst_n=1344 quiet_n=208 burst_p99_us=7145 quiet_p99_us=4979 first_n=168 first_p99_us=13716 first_service_p99_us=13240 first_send_lag_p99_us=10010 all_service_p99_us=1900 all_send_lag_p99_us=3301 overlap_n=109 overlap_p99_us=13716 miss15ms=0 maint_us=130316 pace_us=0 yield_us=0 packs_written=4 packs_retired=11 bytes_written=1609489 net_reclaimed=5642429
+=== RUN   TestLR494OnlinePacing/mixed=true/3/baseline2
+    lr494_online_pacing_test.go:177: LR494 mixed=true arm=baseline2 pair=3 workers=2 procs=2 duty=-1 burst_n=1344 quiet_n=208 burst_p99_us=1924 quiet_p99_us=1812 first_n=168 first_p99_us=3324 first_service_p99_us=1942 first_send_lag_p99_us=1381 all_service_p99_us=1173 all_send_lag_p99_us=1255 overlap_n=0 overlap_p99_us=0 miss15ms=0 maint_us=0 pace_us=0 yield_us=0 packs_written=0 packs_retired=0 bytes_written=0 net_reclaimed=0
+=== RUN   TestLR494OnlinePacing/mixed=true/3/serial4
+    lr494_online_pacing_test.go:177: LR494 mixed=true arm=serial4 pair=3 workers=1 procs=4 duty=0 burst_n=1344 quiet_n=208 burst_p99_us=2652 quiet_p99_us=13339 first_n=168 first_p99_us=3229 first_service_p99_us=2650 first_send_lag_p99_us=1273 all_service_p99_us=2011 all_send_lag_p99_us=1737 overlap_n=154 overlap_p99_us=1778 miss15ms=2 maint_us=173176 pace_us=0 yield_us=0 packs_written=4 packs_retired=11 bytes_written=1609489 net_reclaimed=5642429
+=== RUN   TestLR494OnlinePacing/mixed=true/3/unpaced4
+    lr494_online_pacing_test.go:177: LR494 mixed=true arm=unpaced4 pair=3 workers=2 procs=4 duty=0 burst_n=1344 quiet_n=208 burst_p99_us=2608 quiet_p99_us=5149 first_n=168 first_p99_us=4997 first_service_p99_us=3949 first_send_lag_p99_us=1161 all_service_p99_us=1994 all_send_lag_p99_us=1123 overlap_n=105 overlap_p99_us=1598 miss15ms=0 maint_us=119923 pace_us=0 yield_us=0 packs_written=4 packs_retired=11 bytes_written=1609489 net_reclaimed=5642429
+=== RUN   TestLR494OnlinePacing/mixed=true/3/baseline4
+    lr494_online_pacing_test.go:177: LR494 mixed=true arm=baseline4 pair=3 workers=2 procs=4 duty=-1 burst_n=1344 quiet_n=208 burst_p99_us=3228 quiet_p99_us=3270 first_n=168 first_p99_us=9834 first_service_p99_us=2316 first_send_lag_p99_us=9060 all_service_p99_us=1807 all_send_lag_p99_us=2256 overlap_n=0 overlap_p99_us=0 miss15ms=0 maint_us=0 pace_us=0 yield_us=0 packs_written=0 packs_retired=0 bytes_written=0 net_reclaimed=0
+=== RUN   TestLR494OnlinePacing/mixed=true/3/fixed2
+    lr494_online_pacing_test.go:177: LR494 mixed=true arm=fixed2 pair=3 workers=2 procs=2 duty=0 burst_n=1344 quiet_n=208 burst_p99_us=7564 quiet_p99_us=44363 first_n=168 first_p99_us=19230 first_service_p99_us=7808 first_send_lag_p99_us=15231 all_service_p99_us=3171 all_send_lag_p99_us=11696 overlap_n=171 overlap_p99_us=19230 miss15ms=19 maint_us=220232 pace_us=0 yield_us=87900 packs_written=4 packs_retired=11 bytes_written=1609489 net_reclaimed=5642429
+=== RUN   TestLR494OnlinePacing/mixed=true/3/adaptive2
+    lr494_online_pacing_test.go:177: LR494 mixed=true arm=adaptive2 pair=3 workers=2 procs=2 duty=0 burst_n=1344 quiet_n=208 burst_p99_us=8454 quiet_p99_us=2560 first_n=168 first_p99_us=13655 first_service_p99_us=8298 first_send_lag_p99_us=10808 all_service_p99_us=2828 all_send_lag_p99_us=4617 overlap_n=157 overlap_p99_us=13655 miss15ms=0 maint_us=180892 pace_us=0 yield_us=73 packs_written=4 packs_retired=11 bytes_written=1609489 net_reclaimed=5642429
+=== RUN   TestLR494OnlinePacing/mixed=true/3/serial2
+    lr494_online_pacing_test.go:177: LR494 mixed=true arm=serial2 pair=3 workers=1 procs=2 duty=0 burst_n=1344 quiet_n=208 burst_p99_us=3591 quiet_p99_us=3916 first_n=168 first_p99_us=2513 first_service_p99_us=1557 first_send_lag_p99_us=1275 all_service_p99_us=1848 all_send_lag_p99_us=1349 overlap_n=138 overlap_p99_us=2513 miss15ms=0 maint_us=156058 pace_us=0 yield_us=0 packs_written=4 packs_retired=11 bytes_written=1609489 net_reclaimed=5642429
+--- PASS: TestLR494OnlinePacing (213.25s)
+    --- PASS: TestLR494OnlinePacing/mixed=false (107.62s)
+        --- PASS: TestLR494OnlinePacing/mixed=false/0/baseline2 (3.32s)
+        --- PASS: TestLR494OnlinePacing/mixed=false/0/unpaced2 (3.57s)
+        --- PASS: TestLR494OnlinePacing/mixed=false/0/serial2 (3.56s)
+        --- PASS: TestLR494OnlinePacing/mixed=false/0/adaptive2 (3.32s)
+        --- PASS: TestLR494OnlinePacing/mixed=false/0/fixed2 (3.32s)
+        --- PASS: TestLR494OnlinePacing/mixed=false/0/baseline4 (3.30s)
+        --- PASS: TestLR494OnlinePacing/mixed=false/0/unpaced4 (3.34s)
+        --- PASS: TestLR494OnlinePacing/mixed=false/0/serial4 (3.34s)
+        --- PASS: TestLR494OnlinePacing/mixed=false/1/baseline4 (3.35s)
+        --- PASS: TestLR494OnlinePacing/mixed=false/1/fixed2 (3.33s)
+        --- PASS: TestLR494OnlinePacing/mixed=false/1/adaptive2 (3.32s)
+        --- PASS: TestLR494OnlinePacing/mixed=false/1/serial2 (3.32s)
+        --- PASS: TestLR494OnlinePacing/mixed=false/1/unpaced2 (3.31s)
+        --- PASS: TestLR494OnlinePacing/mixed=false/1/baseline2 (3.30s)
+        --- PASS: TestLR494OnlinePacing/mixed=false/1/serial4 (3.32s)
+        --- PASS: TestLR494OnlinePacing/mixed=false/1/unpaced4 (3.31s)
+        --- PASS: TestLR494OnlinePacing/mixed=false/2/fixed2 (3.31s)
+        --- PASS: TestLR494OnlinePacing/mixed=false/2/baseline4 (3.30s)
+        --- PASS: TestLR494OnlinePacing/mixed=false/2/unpaced4 (3.31s)
+        --- PASS: TestLR494OnlinePacing/mixed=false/2/serial4 (3.32s)
+        --- PASS: TestLR494OnlinePacing/mixed=false/2/baseline2 (3.29s)
+        --- PASS: TestLR494OnlinePacing/mixed=false/2/unpaced2 (3.30s)
+        --- PASS: TestLR494OnlinePacing/mixed=false/2/serial2 (3.33s)
+        --- PASS: TestLR494OnlinePacing/mixed=false/2/adaptive2 (3.34s)
+        --- PASS: TestLR494OnlinePacing/mixed=false/3/unpaced2 (3.32s)
+        --- PASS: TestLR494OnlinePacing/mixed=false/3/baseline2 (3.29s)
+        --- PASS: TestLR494OnlinePacing/mixed=false/3/serial4 (3.38s)
+        --- PASS: TestLR494OnlinePacing/mixed=false/3/unpaced4 (3.46s)
+        --- PASS: TestLR494OnlinePacing/mixed=false/3/baseline4 (3.33s)
+        --- PASS: TestLR494OnlinePacing/mixed=false/3/fixed2 (3.32s)
+        --- PASS: TestLR494OnlinePacing/mixed=false/3/adaptive2 (3.31s)
+        --- PASS: TestLR494OnlinePacing/mixed=false/3/serial2 (3.34s)
+    --- PASS: TestLR494OnlinePacing/mixed=true (105.62s)
+        --- PASS: TestLR494OnlinePacing/mixed=true/0/baseline2 (3.28s)
+        --- PASS: TestLR494OnlinePacing/mixed=true/0/unpaced2 (3.28s)
+        --- PASS: TestLR494OnlinePacing/mixed=true/0/serial2 (3.29s)
+        --- PASS: TestLR494OnlinePacing/mixed=true/0/adaptive2 (3.28s)
+        --- PASS: TestLR494OnlinePacing/mixed=true/0/fixed2 (3.30s)
+        --- PASS: TestLR494OnlinePacing/mixed=true/0/baseline4 (3.29s)
+        --- PASS: TestLR494OnlinePacing/mixed=true/0/unpaced4 (3.29s)
+        --- PASS: TestLR494OnlinePacing/mixed=true/0/serial4 (3.30s)
+        --- PASS: TestLR494OnlinePacing/mixed=true/1/baseline4 (3.28s)
+        --- PASS: TestLR494OnlinePacing/mixed=true/1/fixed2 (3.29s)
+        --- PASS: TestLR494OnlinePacing/mixed=true/1/adaptive2 (3.29s)
+        --- PASS: TestLR494OnlinePacing/mixed=true/1/serial2 (3.32s)
+        --- PASS: TestLR494OnlinePacing/mixed=true/1/unpaced2 (3.29s)
+        --- PASS: TestLR494OnlinePacing/mixed=true/1/baseline2 (3.28s)
+        --- PASS: TestLR494OnlinePacing/mixed=true/1/serial4 (3.36s)
+        --- PASS: TestLR494OnlinePacing/mixed=true/1/unpaced4 (3.30s)
+        --- PASS: TestLR494OnlinePacing/mixed=true/2/fixed2 (3.29s)
+        --- PASS: TestLR494OnlinePacing/mixed=true/2/baseline4 (3.28s)
+        --- PASS: TestLR494OnlinePacing/mixed=true/2/unpaced4 (3.28s)
+        --- PASS: TestLR494OnlinePacing/mixed=true/2/serial4 (3.32s)
+        --- PASS: TestLR494OnlinePacing/mixed=true/2/baseline2 (3.28s)
+        --- PASS: TestLR494OnlinePacing/mixed=true/2/unpaced2 (3.29s)
+        --- PASS: TestLR494OnlinePacing/mixed=true/2/serial2 (3.30s)
+        --- PASS: TestLR494OnlinePacing/mixed=true/2/adaptive2 (3.29s)
+        --- PASS: TestLR494OnlinePacing/mixed=true/3/unpaced2 (3.29s)
+        --- PASS: TestLR494OnlinePacing/mixed=true/3/baseline2 (3.28s)
+        --- PASS: TestLR494OnlinePacing/mixed=true/3/serial4 (3.32s)
+        --- PASS: TestLR494OnlinePacing/mixed=true/3/unpaced4 (3.29s)
+        --- PASS: TestLR494OnlinePacing/mixed=true/3/baseline4 (3.28s)
+        --- PASS: TestLR494OnlinePacing/mixed=true/3/fixed2 (3.29s)
+        --- PASS: TestLR494OnlinePacing/mixed=true/3/adaptive2 (3.40s)
+        --- PASS: TestLR494OnlinePacing/mixed=true/3/serial2 (3.30s)
+PASS
+ok  	zeros3	213.255s
