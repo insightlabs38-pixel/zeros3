@@ -1,0 +1,62 @@
+=== RUN   TestMA1583JournalPrefixAllReuse
+    ma1583_test.go:74: MA1583 hash exact pair=0 arm=0 lane=whole-reuse reads=0 bytes=0 cpu_ns=3181000 wall_ns=2351443 alloc=8393168
+    ma1583_test.go:74: MA1583 hash exact pair=0 arm=1 lane=whole-reuse reads=0 bytes=0 cpu_ns=5000 wall_ns=3245 alloc=1024
+    ma1583_test.go:74: MA1583 hash exact pair=1 arm=1 lane=whole-reuse reads=0 bytes=0 cpu_ns=3000 wall_ns=2213 alloc=1024
+    ma1583_test.go:74: MA1583 hash exact pair=1 arm=0 lane=whole-reuse reads=0 bytes=0 cpu_ns=2700000 wall_ns=1992202 alloc=8393152
+    ma1583_test.go:74: MA1583 hash exact pair=2 arm=0 lane=whole-reuse reads=0 bytes=0 cpu_ns=996000 wall_ns=751262 alloc=8393152
+    ma1583_test.go:74: MA1583 hash exact pair=2 arm=1 lane=whole-reuse reads=0 bytes=0 cpu_ns=4000 wall_ns=2584 alloc=1024
+    ma1583_test.go:74: MA1583 hash exact pair=3 arm=1 lane=whole-reuse reads=0 bytes=0 cpu_ns=4000 wall_ns=2334 alloc=1024
+    ma1583_test.go:74: MA1583 hash exact pair=3 arm=0 lane=whole-reuse reads=0 bytes=0 cpu_ns=1262000 wall_ns=923552 alloc=8393200
+    ma1583_test.go:74: MA1583 hash exact pair=0 arm=0 lane=tiny-tail reads=8 bytes=5464 cpu_ns=3774000 wall_ns=2333247 alloc=8394832
+    ma1583_test.go:74: MA1583 hash exact pair=0 arm=1 lane=tiny-tail reads=8 bytes=5464 cpu_ns=22000 wall_ns=16454 alloc=8320
+    ma1583_test.go:74: MA1583 hash exact pair=1 arm=1 lane=tiny-tail reads=8 bytes=5464 cpu_ns=17000 wall_ns=15733 alloc=8320
+    ma1583_test.go:74: MA1583 hash exact pair=1 arm=0 lane=tiny-tail reads=8 bytes=5464 cpu_ns=1534000 wall_ns=1358556 alloc=8395312
+    ma1583_test.go:74: MA1583 hash exact pair=2 arm=0 lane=tiny-tail reads=8 bytes=5464 cpu_ns=1239000 wall_ns=835710 alloc=8394832
+    ma1583_test.go:74: MA1583 hash exact pair=2 arm=1 lane=tiny-tail reads=8 bytes=5464 cpu_ns=16000 wall_ns=12489 alloc=8320
+    ma1583_test.go:74: MA1583 hash exact pair=3 arm=1 lane=tiny-tail reads=8 bytes=5464 cpu_ns=14000 wall_ns=9585 alloc=8320
+    ma1583_test.go:74: MA1583 hash exact pair=3 arm=0 lane=tiny-tail reads=8 bytes=5464 cpu_ns=1204000 wall_ns=839736 alloc=8394832
+    ma1583_test.go:74: MA1583 hash exact pair=0 arm=0 lane=small-prefix reads=8 bytes=65536 cpu_ns=1150000 wall_ns=952790 alloc=8393936
+    ma1583_test.go:74: MA1583 hash exact pair=0 arm=1 lane=small-prefix reads=8 bytes=65536 cpu_ns=74000 wall_ns=67742 alloc=67456
+    ma1583_test.go:74: MA1583 hash exact pair=1 arm=1 lane=small-prefix reads=8 bytes=65536 cpu_ns=70000 wall_ns=68223 alloc=67456
+    ma1583_test.go:74: MA1583 hash exact pair=1 arm=0 lane=small-prefix reads=8 bytes=65536 cpu_ns=1344000 wall_ns=992741 alloc=8393920
+    ma1583_test.go:74: MA1583 hash exact pair=2 arm=0 lane=small-prefix reads=8 bytes=65536 cpu_ns=1009000 wall_ns=880677 alloc=8393936
+    ma1583_test.go:74: MA1583 hash exact pair=2 arm=1 lane=small-prefix reads=8 bytes=65536 cpu_ns=61000 wall_ns=57406 alloc=67456
+    ma1583_test.go:74: MA1583 hash exact pair=3 arm=1 lane=small-prefix reads=8 bytes=65536 cpu_ns=57000 wall_ns=54893 alloc=67456
+    ma1583_test.go:74: MA1583 hash exact pair=3 arm=0 lane=small-prefix reads=8 bytes=65536 cpu_ns=984000 wall_ns=823956 alloc=8393936
+    ma1583_test.go:74: MA1583 hash exact pair=0 arm=0 lane=multi-worker reads=0 bytes=0 cpu_ns=24363000 wall_ns=12632035 alloc=16792912
+    ma1583_test.go:74: MA1583 hash exact pair=0 arm=1 lane=multi-worker reads=0 bytes=0 cpu_ns=24687000 wall_ns=12897635 alloc=16791840
+    ma1583_test.go:74: MA1583 hash exact pair=1 arm=1 lane=multi-worker reads=0 bytes=0 cpu_ns=24426000 wall_ns=12546746 alloc=16792432
+    ma1583_test.go:74: MA1583 hash exact pair=1 arm=0 lane=multi-worker reads=0 bytes=0 cpu_ns=25602000 wall_ns=13596589 alloc=16792432
+    ma1583_test.go:74: MA1583 hash exact pair=2 arm=0 lane=multi-worker reads=0 bytes=0 cpu_ns=27372000 wall_ns=14244405 alloc=16793424
+    ma1583_test.go:74: MA1583 hash exact pair=2 arm=1 lane=multi-worker reads=0 bytes=0 cpu_ns=24121000 wall_ns=13748217 alloc=16793280
+    ma1583_test.go:74: MA1583 hash exact pair=3 arm=1 lane=multi-worker reads=0 bytes=0 cpu_ns=31396000 wall_ns=19180994 alloc=16791824
+    ma1583_test.go:74: MA1583 hash exact pair=3 arm=0 lane=multi-worker reads=0 bytes=0 cpu_ns=66218000 wall_ns=36506568 alloc=16793440
+--- PASS: TestMA1583JournalPrefixAllReuse (0.20s)
+=== RUN   TestMA1583JournalCursorValidHistory
+=== RUN   TestMA1583JournalCursorValidHistory/fresh
+    ma1583_test.go:135: MA1583 cursor exact pair=0 arm=0 lane=fresh offset=27555 sequence=159 cpu_ns=461761000 wall_ns=340274624 alloc=13201384
+    ma1583_test.go:135: MA1583 cursor exact pair=0 arm=1 lane=fresh offset=27555 sequence=159 cpu_ns=13182000 wall_ns=10291404 alloc=2773480
+    ma1583_test.go:135: MA1583 cursor exact pair=1 arm=1 lane=fresh offset=27555 sequence=159 cpu_ns=5867000 wall_ns=3987168 alloc=2729648
+    ma1583_test.go:135: MA1583 cursor exact pair=1 arm=0 lane=fresh offset=27555 sequence=159 cpu_ns=181933000 wall_ns=139610877 alloc=13068464
+    ma1583_test.go:135: MA1583 cursor exact pair=2 arm=0 lane=fresh offset=27555 sequence=159 cpu_ns=10874000 wall_ns=7025647 alloc=13156464
+    ma1583_test.go:135: MA1583 cursor exact pair=2 arm=1 lane=fresh offset=27555 sequence=159 cpu_ns=7342000 wall_ns=4835317 alloc=2802280
+=== RUN   TestMA1583JournalCursorValidHistory/checkpoint
+    ma1583_test.go:135: MA1583 cursor exact pair=0 arm=0 lane=checkpoint offset=27438 sequence=159 cpu_ns=16517000 wall_ns=11526959 alloc=34094536
+    ma1583_test.go:135: MA1583 cursor exact pair=0 arm=1 lane=checkpoint offset=27438 sequence=159 cpu_ns=25329000 wall_ns=19041975 alloc=28841184
+    ma1583_test.go:135: MA1583 cursor exact pair=1 arm=1 lane=checkpoint offset=27438 sequence=159 cpu_ns=10704000 wall_ns=6755254 alloc=28819712
+    ma1583_test.go:135: MA1583 cursor exact pair=1 arm=0 lane=checkpoint offset=27438 sequence=159 cpu_ns=14949000 wall_ns=9562254 alloc=34072104
+    ma1583_test.go:135: MA1583 cursor exact pair=2 arm=0 lane=checkpoint offset=27438 sequence=159 cpu_ns=12311000 wall_ns=7697360 alloc=34039536
+    ma1583_test.go:135: MA1583 cursor exact pair=2 arm=1 lane=checkpoint offset=27438 sequence=159 cpu_ns=10298000 wall_ns=6481176 alloc=28775504
+=== RUN   TestMA1583JournalCursorValidHistory/sealed
+    ma1583_test.go:135: MA1583 cursor exact pair=0 arm=0 lane=sealed offset=27438 sequence=159 cpu_ns=17134000 wall_ns=12869984 alloc=34490880
+    ma1583_test.go:135: MA1583 cursor exact pair=0 arm=1 lane=sealed offset=27438 sequence=159 cpu_ns=12831000 wall_ns=8128529 alloc=23928808
+    ma1583_test.go:135: MA1583 cursor exact pair=1 arm=1 lane=sealed offset=27438 sequence=159 cpu_ns=10920000 wall_ns=7143534 alloc=23962184
+    ma1583_test.go:135: MA1583 cursor exact pair=1 arm=0 lane=sealed offset=27438 sequence=159 cpu_ns=19740000 wall_ns=12544013 alloc=34381448
+    ma1583_test.go:135: MA1583 cursor exact pair=2 arm=0 lane=sealed offset=27438 sequence=159 cpu_ns=20785000 wall_ns=13823200 alloc=34452584
+    ma1583_test.go:135: MA1583 cursor exact pair=2 arm=1 lane=sealed offset=27438 sequence=159 cpu_ns=9509000 wall_ns=5942715 alloc=23939656
+--- PASS: TestMA1583JournalCursorValidHistory (0.75s)
+    --- PASS: TestMA1583JournalCursorValidHistory/fresh (0.59s)
+    --- PASS: TestMA1583JournalCursorValidHistory/checkpoint (0.09s)
+    --- PASS: TestMA1583JournalCursorValidHistory/sealed (0.07s)
+PASS
+ok  	zeros3	0.962s

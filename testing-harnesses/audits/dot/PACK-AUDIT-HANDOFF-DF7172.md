@@ -1,5 +1,7 @@
 # Pack-read and maintenance handoff for DF71/72
 
+**Using DF73/74?** [MA1582](MA1582/RESULT.md) requalifies the combined cold lifecycle patch and includes [MA1579](MA1579/RESULT.md)'s direct offload-index assembly. Use the artifact for your exact base instead of stacking source seals.
+
 Base commit: `7f46a23d99a45afe261c205eeb7067023cfeaf32`. Base engine blob: `6eacd949501922ae8a80a1a84cfdabaf6434440a`. All patches are development artifacts on audit/dot; no integration branch was changed.
 
 | Ready patch | Why pick it | Boundary |
