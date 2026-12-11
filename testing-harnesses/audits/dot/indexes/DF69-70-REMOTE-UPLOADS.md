@@ -26,6 +26,28 @@
   on real pack holdouts. Digest-named bundles cannot start before the
   naming digest is known. Do not import a timing claim or change names.
 
+## New evidence: memory, actual reads, and local proof
+- [MA1278](../MA1278/RESULT.md) calibrates four synchronized 15 MiB
+  bodies: about 60.01 MiB versus 267.75 KiB additional client live heap.
+  [MA1275](../MA1275/RESULT.md) shows standard `io.Pipe` with one
+  64 KiB slab matches the custom handoff's allocation and passes
+  focused caller-close/source-drain lifecycle checks.
+- [MA1267](../MA1267/RESULT.md) qualifies normal provider-style retry
+  on the older custom handoff. An engine port still needs to price
+  per-attempt ownership and all standard transport replay paths.
+- [MA1276](../MA1276/RESULT.md) shows why warm source bytes are not
+  a storage-device metric. A second resident pass had zero extra
+  Linux storage-layer bytes; a second cold pass did not.
+- [MA1274](../MA1274/RESULT.md) uses an already-owned buffer for
+  the same sidecar bytes; [MA1279](../MA1279/RESULT.md) computes
+  the pack-body identifier and whole-object SHA using one state,
+  and separately tests bounded raw slices. Keep the remote readback.
+- [MA1277](../MA1277/RESULT.md) overlaps the existing sidecar proof
+  with network work. 54 exact signed ranges, clear loopback timing
+  gain; hold any default until the foreground and worker controls.
+- [LR459](../LR459/RESULT.md) explains why ByteTier's memory reuse
+  is relevant and provider checksums do not substitute for readback.
+
 All results use pinned read-only `08fcb4bc81baa544ca6de6cd497847a66afe47a3`.
 The origin was loopback, not an external S3 endpoint. Logical source
 bytes and process allocations do not imply physical I/O, peak RSS,
