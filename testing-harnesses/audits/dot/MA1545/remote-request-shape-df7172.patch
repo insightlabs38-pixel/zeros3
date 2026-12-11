@@ -1,0 +1,90 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -46875,14 +46875,17 @@
+ // remoteStore is one store's remote bucket: a signed client, a fan-out bound
+ // shared by every request, and the page cache.
+ type remoteStore struct {
+-	cfg   remoteConfig
+-	creds Credentials
+-	http  *http.Client
+-	sem   chan struct{}
+-	stats remoteStats
+-	link  remoteLink
+-	disk  *remoteDiskCache // nil: memory cache only
+-	names sync.Map         // object key -> disk cache file name (remoteDiskName)
++	// Derived from the immutable config of this client. RemoteInit
++	// replaces the client when its endpoint or prefix changes.
++	objectRoot, keyPrefix string
++	cfg                   remoteConfig
++	creds                 Credentials
++	http                  *http.Client
++	sem                   chan struct{}
++	stats                 remoteStats
++	link                  remoteLink
++	disk                  *remoteDiskCache // nil: memory cache only
++	names                 sync.Map         // object key -> disk cache file name (remoteDiskName)
+ 
+ 	mu    sync.Mutex
+ 	pages map[remotePageKey]*remotePage
+@@ -46917,6 +46920,12 @@
+ 		sem:   make(chan struct{}, remoteFanout),
+ 		pages: map[remotePageKey]*remotePage{},
+ 	}
++	if p := strings.Trim(cfg.Prefix, "/"); p != "" {
++		r.keyPrefix = p + "/" + cfg.StoreID + "/"
++	} else {
++		r.keyPrefix = cfg.StoreID + "/"
++	}
++	r.objectRoot = strings.TrimRight(cfg.Endpoint, "/") + "/" + cfg.Bucket + "/" + r.keyPrefix
+ 	r.lru.next, r.lru.prev = &r.lru, &r.lru
+ 	return r
+ }
+@@ -46976,21 +46985,15 @@
+ // keyRoot is where this store's objects live in the bucket: the prefix, then
+ // the store id, so stores sharing a bucket and prefix never see (or collect)
+ // each other's objects.
+-func (r *remoteStore) keyRoot() string {
+-	if p := strings.Trim(r.cfg.Prefix, "/"); p != "" {
+-		return p + "/" + r.cfg.StoreID + "/"
+-	}
+-	return r.cfg.StoreID + "/"
+-}
++func (r *remoteStore) keyRoot() string { return r.keyPrefix }
+ 
+ func (r *remoteStore) fullKey(key string) string { return r.keyRoot() + key }
+ 
+ func (r *remoteStore) objectURL(key, query string) string {
+-	u := strings.TrimRight(r.cfg.Endpoint, "/") + "/" + r.cfg.Bucket + "/" + r.fullKey(key)
+-	if query != "" {
+-		u += "?" + query
++	if query == "" {
++		return r.objectRoot + key
+ 	}
+-	return u
++	return r.objectRoot + key + "?" + query
+ }
+ 
+ // remoteRetryable marks a failure worth another attempt: a transport error,
+@@ -47116,7 +47119,12 @@
+ 	if off < 0 || n <= 0 || off+n > size {
+ 		return fmt.Errorf("remote: range %d+%d outside %s (%d bytes)", off, n, key, size)
+ 	}
+-	hdr := map[string]string{"Range": fmt.Sprintf("bytes=%d-%d", off, off+n-1)}
++	var span [48]byte // "bytes=", two nonnegative int64 offsets, and '-'.
++	p := append(span[:0], "bytes="...)
++	p = strconv.AppendInt(p, off, 10)
++	p = append(p, '-')
++	p = strconv.AppendInt(p, off+n-1, 10)
++	hdr := map[string]string{"Range": string(p)}
+ 	published := 0
+ 	r.link.begin()
+ 	var got int64
+@@ -104075,7 +104083,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "8337c7e0fc87a1c0851bb2c3e7229a41499fa50329569539ca7302ea603f01b2"
++const rgProducerSource = "abda94c2918cc6bb97434727d2a96e303faf42a9eae475caa9f933d16250f018"
+ 
+ // END rgProducerSource
+ 

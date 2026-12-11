@@ -1,0 +1,10 @@
+=== RUN   TestMA1549ExactCachedReads
+    ma1549_test.go:59: MA1549 exact width=4096 arm=0 asks=512 hit_pages=636
+    ma1549_test.go:59: MA1549 exact width=4096 arm=1 asks=512 hit_pages=636
+    ma1549_test.go:59: MA1549 exact width=49152 arm=0 asks=512 hit_pages=2047
+    ma1549_test.go:59: MA1549 exact width=49152 arm=1 asks=512 hit_pages=2047
+    ma1549_test.go:59: MA1549 exact width=131072 arm=0 asks=512 hit_pages=4607
+    ma1549_test.go:59: MA1549 exact width=131072 arm=1 asks=512 hit_pages=4607
+--- PASS: TestMA1549ExactCachedReads (0.08s)
+PASS
+ok  	zeros3	0.091s

@@ -1,0 +1,24 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA1549WarmRead/4096/0/0-2         	  706881	       165.2 ns/op	       9 B/op	       1 allocs/op
+BenchmarkMA1549WarmRead/4096/0/1-2         	  800994	       152.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1549WarmRead/4096/1/1-2         	  801196	       149.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1549WarmRead/4096/1/0-2         	  679846	       158.0 ns/op	       9 B/op	       1 allocs/op
+BenchmarkMA1549WarmRead/4096/2/0-2         	  789332	       184.0 ns/op	       9 B/op	       1 allocs/op
+BenchmarkMA1549WarmRead/4096/2/1-2         	  799209	       134.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1549WarmRead/49152/0/0-2        	   76844	      1494 ns/op	      31 B/op	       1 allocs/op
+BenchmarkMA1549WarmRead/49152/0/1-2        	  100202	      2272 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1549WarmRead/49152/1/1-2        	   82146	      1402 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1549WarmRead/49152/1/0-2        	   62554	      1626 ns/op	      31 B/op	       1 allocs/op
+BenchmarkMA1549WarmRead/49152/2/0-2        	   80049	      1568 ns/op	      31 B/op	       1 allocs/op
+BenchmarkMA1549WarmRead/49152/2/1-2        	   81034	      1446 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1549WarmRead/131072/0/0-2       	   35017	      3614 ns/op	      79 B/op	       1 allocs/op
+BenchmarkMA1549WarmRead/131072/0/1-2       	   33739	      3492 ns/op	      79 B/op	       1 allocs/op
+BenchmarkMA1549WarmRead/131072/1/1-2       	   36666	      3497 ns/op	      79 B/op	       1 allocs/op
+BenchmarkMA1549WarmRead/131072/1/0-2       	   36069	      3280 ns/op	      79 B/op	       1 allocs/op
+BenchmarkMA1549WarmRead/131072/2/0-2       	   33788	      3499 ns/op	      79 B/op	       1 allocs/op
+BenchmarkMA1549WarmRead/131072/2/1-2       	   28773	      3612 ns/op	      79 B/op	       1 allocs/op
+PASS
+ok  	zeros3	2.547s

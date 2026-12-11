@@ -1,0 +1,58 @@
+=== RUN   TestMA1548RemotePageHoldout
+=== RUN   TestMA1548RemotePageHoldout/native
+    ma1548_test.go:65: MA1548 index fixture=native kinds=map[0:6 1:111 2:1]
+    ma1548_test.go:131: MA1548 exact fixture=native trace=scattered-4k pair=0 page=16384 pass=0 signed=64 get_calls=59 get_bytes=1294336 cache_bytes=1294336 wall_ns=71937031 alloc_bytes=8305984
+    ma1548_test.go:131: MA1548 exact fixture=native trace=scattered-4k pair=0 page=16384 pass=1 signed=64 get_calls=0 get_bytes=0 cache_bytes=1294336 wall_ns=47872129 alloc_bytes=5368008
+    ma1548_test.go:131: MA1548 exact fixture=native trace=adjacent-64k pair=0 page=16384 pass=0 signed=64 get_calls=64 get_bytes=1638400 cache_bytes=1638400 wall_ns=124577426 alloc_bytes=19766584
+    ma1548_test.go:131: MA1548 exact fixture=native trace=adjacent-64k pair=0 page=16384 pass=1 signed=64 get_calls=0 get_bytes=0 cache_bytes=1638400 wall_ns=93918593 alloc_bytes=15927200
+    ma1548_test.go:131: MA1548 exact fixture=native trace=scattered-4k pair=0 page=8192 pass=0 signed=64 get_calls=63 get_bytes=1105920 cache_bytes=1105920 wall_ns=68188710 alloc_bytes=7803768
+    ma1548_test.go:131: MA1548 exact fixture=native trace=scattered-4k pair=0 page=8192 pass=1 signed=64 get_calls=0 get_bytes=0 cache_bytes=1105920 wall_ns=44491387 alloc_bytes=5369016
+    ma1548_test.go:131: MA1548 exact fixture=native trace=adjacent-64k pair=0 page=8192 pass=0 signed=64 get_calls=66 get_bytes=1622016 cache_bytes=1622016 wall_ns=130643242 alloc_bytes=19486768
+    ma1548_test.go:131: MA1548 exact fixture=native trace=adjacent-64k pair=0 page=8192 pass=1 signed=64 get_calls=0 get_bytes=0 cache_bytes=1622016 wall_ns=187675923 alloc_bytes=15928312
+    ma1548_test.go:131: MA1548 exact fixture=native trace=scattered-4k pair=1 page=8192 pass=0 signed=64 get_calls=63 get_bytes=1105920 cache_bytes=1105920 wall_ns=330491819 alloc_bytes=7543576
+    ma1548_test.go:131: MA1548 exact fixture=native trace=scattered-4k pair=1 page=8192 pass=1 signed=64 get_calls=0 get_bytes=0 cache_bytes=1105920 wall_ns=76876792 alloc_bytes=5366200
+    ma1548_test.go:131: MA1548 exact fixture=native trace=adjacent-64k pair=1 page=8192 pass=0 signed=64 get_calls=66 get_bytes=1622016 cache_bytes=1622016 wall_ns=156695021 alloc_bytes=18672544
+    ma1548_test.go:131: MA1548 exact fixture=native trace=adjacent-64k pair=1 page=8192 pass=1 signed=64 get_calls=0 get_bytes=0 cache_bytes=1622016 wall_ns=98378895 alloc_bytes=15926896
+    ma1548_test.go:131: MA1548 exact fixture=native trace=scattered-4k pair=1 page=16384 pass=0 signed=64 get_calls=59 get_bytes=1294336 cache_bytes=1294336 wall_ns=80109453 alloc_bytes=8947608
+    ma1548_test.go:131: MA1548 exact fixture=native trace=scattered-4k pair=1 page=16384 pass=1 signed=64 get_calls=0 get_bytes=0 cache_bytes=1294336 wall_ns=45314778 alloc_bytes=5365912
+    ma1548_test.go:131: MA1548 exact fixture=native trace=adjacent-64k pair=1 page=16384 pass=0 signed=64 get_calls=64 get_bytes=1638400 cache_bytes=1638400 wall_ns=114663826 alloc_bytes=19493608
+    ma1548_test.go:131: MA1548 exact fixture=native trace=adjacent-64k pair=1 page=16384 pass=1 signed=64 get_calls=0 get_bytes=0 cache_bytes=1638400 wall_ns=95363220 alloc_bytes=15925432
+    ma1548_test.go:131: MA1548 exact fixture=native trace=scattered-4k pair=2 page=16384 pass=0 signed=64 get_calls=59 get_bytes=1294336 cache_bytes=1294336 wall_ns=67659611 alloc_bytes=7963664
+    ma1548_test.go:131: MA1548 exact fixture=native trace=scattered-4k pair=2 page=16384 pass=1 signed=64 get_calls=0 get_bytes=0 cache_bytes=1294336 wall_ns=45030280 alloc_bytes=5365912
+    ma1548_test.go:131: MA1548 exact fixture=native trace=adjacent-64k pair=2 page=16384 pass=0 signed=64 get_calls=64 get_bytes=1638400 cache_bytes=1638400 wall_ns=113873625 alloc_bytes=18624048
+    ma1548_test.go:131: MA1548 exact fixture=native trace=adjacent-64k pair=2 page=16384 pass=1 signed=64 get_calls=0 get_bytes=0 cache_bytes=1638400 wall_ns=97245387 alloc_bytes=15925784
+    ma1548_test.go:131: MA1548 exact fixture=native trace=scattered-4k pair=2 page=8192 pass=0 signed=64 get_calls=63 get_bytes=1105920 cache_bytes=1105920 wall_ns=74105004 alloc_bytes=7532288
+    ma1548_test.go:131: MA1548 exact fixture=native trace=scattered-4k pair=2 page=8192 pass=1 signed=64 get_calls=0 get_bytes=0 cache_bytes=1105920 wall_ns=53045038 alloc_bytes=5366808
+    ma1548_test.go:131: MA1548 exact fixture=native trace=adjacent-64k pair=2 page=8192 pass=0 signed=64 get_calls=66 get_bytes=1622016 cache_bytes=1622016 wall_ns=129333673 alloc_bytes=19001048
+    ma1548_test.go:131: MA1548 exact fixture=native trace=adjacent-64k pair=2 page=8192 pass=1 signed=64 get_calls=0 get_bytes=0 cache_bytes=1622016 wall_ns=105751815 alloc_bytes=15927976
+=== RUN   TestMA1548RemotePageHoldout/raw
+    ma1548_test.go:65: MA1548 index fixture=raw kinds=map[0:281]
+    ma1548_test.go:131: MA1548 exact fixture=raw trace=scattered-4k pair=0 page=16384 pass=0 signed=64 get_calls=64 get_bytes=1409024 cache_bytes=1409024 wall_ns=28805850 alloc_bytes=6016880
+    ma1548_test.go:131: MA1548 exact fixture=raw trace=scattered-4k pair=0 page=16384 pass=1 signed=64 get_calls=0 get_bytes=0 cache_bytes=1409024 wall_ns=3915821 alloc_bytes=1951240
+    ma1548_test.go:131: MA1548 exact fixture=raw trace=adjacent-64k pair=0 page=16384 pass=0 signed=64 get_calls=78 get_bytes=5849088 cache_bytes=5849088 wall_ns=41361862 alloc_bytes=19236512
+    ma1548_test.go:131: MA1548 exact fixture=raw trace=adjacent-64k pair=0 page=16384 pass=1 signed=64 get_calls=0 get_bytes=0 cache_bytes=5849088 wall_ns=7494054 alloc_bytes=11715416
+    ma1548_test.go:131: MA1548 exact fixture=raw trace=scattered-4k pair=0 page=8192 pass=0 signed=64 get_calls=64 get_bytes=1351680 cache_bytes=1351680 wall_ns=26950428 alloc_bytes=4404608
+    ma1548_test.go:131: MA1548 exact fixture=raw trace=scattered-4k pair=0 page=8192 pass=1 signed=64 get_calls=0 get_bytes=0 cache_bytes=1351680 wall_ns=2498826 alloc_bytes=1952504
+    ma1548_test.go:131: MA1548 exact fixture=raw trace=adjacent-64k pair=0 page=8192 pass=0 signed=64 get_calls=79 get_bytes=5775360 cache_bytes=5775360 wall_ns=38074232 alloc_bytes=20356168
+    ma1548_test.go:131: MA1548 exact fixture=raw trace=adjacent-64k pair=0 page=8192 pass=1 signed=64 get_calls=0 get_bytes=0 cache_bytes=5775360 wall_ns=8507000 alloc_bytes=11719904
+    ma1548_test.go:131: MA1548 exact fixture=raw trace=scattered-4k pair=1 page=8192 pass=0 signed=64 get_calls=64 get_bytes=1351680 cache_bytes=1351680 wall_ns=23050166 alloc_bytes=4400104
+    ma1548_test.go:131: MA1548 exact fixture=raw trace=scattered-4k pair=1 page=8192 pass=1 signed=64 get_calls=0 get_bytes=0 cache_bytes=1351680 wall_ns=2578035 alloc_bytes=1952504
+    ma1548_test.go:131: MA1548 exact fixture=raw trace=adjacent-64k pair=1 page=8192 pass=0 signed=64 get_calls=79 get_bytes=5775360 cache_bytes=5775360 wall_ns=98449036 alloc_bytes=20629056
+    ma1548_test.go:131: MA1548 exact fixture=raw trace=adjacent-64k pair=1 page=8192 pass=1 signed=64 get_calls=0 get_bytes=0 cache_bytes=5775360 wall_ns=229215448 alloc_bytes=11721152
+    ma1548_test.go:131: MA1548 exact fixture=raw trace=scattered-4k pair=1 page=16384 pass=0 signed=64 get_calls=64 get_bytes=1409024 cache_bytes=1409024 wall_ns=50035978 alloc_bytes=4427832
+    ma1548_test.go:131: MA1548 exact fixture=raw trace=scattered-4k pair=1 page=16384 pass=1 signed=64 get_calls=0 get_bytes=0 cache_bytes=1409024 wall_ns=5259386 alloc_bytes=1951240
+    ma1548_test.go:131: MA1548 exact fixture=raw trace=adjacent-64k pair=1 page=16384 pass=0 signed=64 get_calls=78 get_bytes=5849088 cache_bytes=5849088 wall_ns=54220379 alloc_bytes=18965672
+    ma1548_test.go:131: MA1548 exact fixture=raw trace=adjacent-64k pair=1 page=16384 pass=1 signed=64 get_calls=0 get_bytes=0 cache_bytes=5849088 wall_ns=10132204 alloc_bytes=11715472
+    ma1548_test.go:131: MA1548 exact fixture=raw trace=scattered-4k pair=2 page=16384 pass=0 signed=64 get_calls=64 get_bytes=1409024 cache_bytes=1409024 wall_ns=22909745 alloc_bytes=4428472
+    ma1548_test.go:131: MA1548 exact fixture=raw trace=scattered-4k pair=2 page=16384 pass=1 signed=64 get_calls=0 get_bytes=0 cache_bytes=1409024 wall_ns=2239495 alloc_bytes=1951240
+    ma1548_test.go:131: MA1548 exact fixture=raw trace=adjacent-64k pair=2 page=16384 pass=0 signed=64 get_calls=78 get_bytes=5849088 cache_bytes=5849088 wall_ns=41469458 alloc_bytes=18963096
+    ma1548_test.go:131: MA1548 exact fixture=raw trace=adjacent-64k pair=2 page=16384 pass=1 signed=64 get_calls=0 get_bytes=0 cache_bytes=5849088 wall_ns=9938718 alloc_bytes=11715472
+    ma1548_test.go:131: MA1548 exact fixture=raw trace=scattered-4k pair=2 page=8192 pass=0 signed=64 get_calls=64 get_bytes=1351680 cache_bytes=1351680 wall_ns=23425877 alloc_bytes=4401944
+    ma1548_test.go:131: MA1548 exact fixture=raw trace=scattered-4k pair=2 page=8192 pass=1 signed=64 get_calls=0 get_bytes=0 cache_bytes=1351680 wall_ns=3278742 alloc_bytes=1952504
+    ma1548_test.go:131: MA1548 exact fixture=raw trace=adjacent-64k pair=2 page=8192 pass=0 signed=64 get_calls=79 get_bytes=5775360 cache_bytes=5775360 wall_ns=38047821 alloc_bytes=19048168
+    ma1548_test.go:131: MA1548 exact fixture=raw trace=adjacent-64k pair=2 page=8192 pass=1 signed=64 get_calls=0 get_bytes=0 cache_bytes=5775360 wall_ns=8184824 alloc_bytes=11719904
+--- PASS: TestMA1548RemotePageHoldout (8.50s)
+    --- PASS: TestMA1548RemotePageHoldout/native (2.57s)
+    --- PASS: TestMA1548RemotePageHoldout/raw (1.05s)
+PASS
+ok  	zeros3	8.515s
