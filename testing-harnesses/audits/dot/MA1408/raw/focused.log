@@ -1,0 +1,28 @@
+=== RUN   TestMA1408VerifiedIndex
+=== RUN   TestMA1408VerifiedIndex/many-small
+    ma1408_verified_index_test.go:89: MA1408 lane=many-small mode=0 pair=0 ns=309919114 alloc=125718304 verified_index_entries=0
+    ma1408_verified_index_test.go:89: MA1408 lane=many-small mode=1 pair=0 ns=702430969 alloc=125330496 verified_index_entries=6400
+    ma1408_verified_index_test.go:89: MA1408 lane=many-small mode=1 pair=1 ns=346364452 alloc=125326248 verified_index_entries=6400
+    ma1408_verified_index_test.go:89: MA1408 lane=many-small mode=0 pair=1 ns=350187898 alloc=126756944 verified_index_entries=0
+    ma1408_verified_index_test.go:89: MA1408 lane=many-small mode=0 pair=2 ns=300835897 alloc=125710384 verified_index_entries=0
+    ma1408_verified_index_test.go:89: MA1408 lane=many-small mode=1 pair=2 ns=322361325 alloc=125264784 verified_index_entries=6400
+    ma1408_verified_index_test.go:89: MA1408 lane=many-small mode=1 pair=3 ns=324404345 alloc=125398160 verified_index_entries=6400
+    ma1408_verified_index_test.go:89: MA1408 lane=many-small mode=0 pair=3 ns=738982376 alloc=125644784 verified_index_entries=0
+    ma1408_verified_index_test.go:89: MA1408 lane=many-small mode=0 pair=4 ns=337284447 alloc=125629608 verified_index_entries=0
+    ma1408_verified_index_test.go:89: MA1408 lane=many-small mode=1 pair=4 ns=310611520 alloc=125314824 verified_index_entries=6400
+=== RUN   TestMA1408VerifiedIndex/many-large
+    ma1408_verified_index_test.go:89: MA1408 lane=many-large mode=0 pair=0 ns=429848468 alloc=81951736 verified_index_entries=0
+    ma1408_verified_index_test.go:89: MA1408 lane=many-large mode=1 pair=0 ns=735679168 alloc=81861576 verified_index_entries=561
+    ma1408_verified_index_test.go:89: MA1408 lane=many-large mode=1 pair=1 ns=431010458 alloc=81797968 verified_index_entries=561
+    ma1408_verified_index_test.go:89: MA1408 lane=many-large mode=0 pair=1 ns=426472021 alloc=81698280 verified_index_entries=0
+    ma1408_verified_index_test.go:89: MA1408 lane=many-large mode=0 pair=2 ns=418176326 alloc=81877224 verified_index_entries=0
+    ma1408_verified_index_test.go:89: MA1408 lane=many-large mode=1 pair=2 ns=427084549 alloc=81798296 verified_index_entries=561
+    ma1408_verified_index_test.go:89: MA1408 lane=many-large mode=1 pair=3 ns=475531924 alloc=81928992 verified_index_entries=561
+    ma1408_verified_index_test.go:89: MA1408 lane=many-large mode=0 pair=3 ns=440446752 alloc=81943160 verified_index_entries=0
+    ma1408_verified_index_test.go:89: MA1408 lane=many-large mode=0 pair=4 ns=694905925 alloc=81820520 verified_index_entries=0
+    ma1408_verified_index_test.go:89: MA1408 lane=many-large mode=1 pair=4 ns=410427647 alloc=81863656 verified_index_entries=561
+--- PASS: TestMA1408VerifiedIndex (11.29s)
+    --- PASS: TestMA1408VerifiedIndex/many-small (4.57s)
+    --- PASS: TestMA1408VerifiedIndex/many-large (6.72s)
+PASS
+ok  	zeros3	11.298s
