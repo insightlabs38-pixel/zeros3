@@ -1,0 +1,36 @@
+=== RUN   TestMA1630DryCollection
+=== RUN   TestMA1630DryCollection/32
+    ma1630_test.go:71: MA1630 dry n=32 round=0 legacy=true slots=40 retained=5472 alloc=71840 count=911 cpu_ns=405000
+    ma1630_test.go:71: MA1630 dry n=32 round=0 legacy=false slots=0 retained=0 alloc=70128 count=894 cpu_ns=255000
+    ma1630_test.go:71: MA1630 dry n=32 round=1 legacy=false slots=0 retained=0 alloc=70128 count=894 cpu_ns=242000
+    ma1630_test.go:71: MA1630 dry n=32 round=1 legacy=true slots=40 retained=5472 alloc=71376 count=904 cpu_ns=269000
+    ma1630_test.go:71: MA1630 dry n=32 round=2 legacy=true slots=40 retained=5472 alloc=71376 count=904 cpu_ns=257000
+    ma1630_test.go:71: MA1630 dry n=32 round=2 legacy=false slots=0 retained=0 alloc=70128 count=894 cpu_ns=238000
+    ma1630_test.go:71: MA1630 dry n=32 round=3 legacy=false slots=0 retained=0 alloc=70128 count=894 cpu_ns=250000
+    ma1630_test.go:71: MA1630 dry n=32 round=3 legacy=true slots=40 retained=5472 alloc=71376 count=904 cpu_ns=324000
+    ma1630_test.go:71: MA1630 dry n=32 round=4 legacy=true slots=40 retained=5472 alloc=71376 count=904 cpu_ns=251000
+    ma1630_test.go:71: MA1630 dry n=32 round=4 legacy=false slots=0 retained=0 alloc=70128 count=894 cpu_ns=245000
+    ma1630_test.go:71: MA1630 dry n=32 round=5 legacy=false slots=0 retained=0 alloc=70128 count=894 cpu_ns=281000
+    ma1630_test.go:71: MA1630 dry n=32 round=5 legacy=true slots=40 retained=5472 alloc=71376 count=904 cpu_ns=253000
+    ma1630_test.go:71: MA1630 dry n=32 round=6 legacy=true slots=40 retained=5472 alloc=71376 count=904 cpu_ns=306000
+    ma1630_test.go:71: MA1630 dry n=32 round=6 legacy=false slots=0 retained=0 alloc=70128 count=894 cpu_ns=287000
+=== RUN   TestMA1630DryCollection/8192
+    ma1630_test.go:71: MA1630 dry n=8192 round=0 legacy=true slots=11264 retained=1421312 alloc=11979688 count=127160 cpu_ns=59848000
+    ma1630_test.go:71: MA1630 dry n=8192 round=0 legacy=false slots=0 retained=0 alloc=11383000 count=127108 cpu_ns=52751000
+    ma1630_test.go:71: MA1630 dry n=8192 round=1 legacy=false slots=0 retained=0 alloc=11375480 count=127112 cpu_ns=52272000
+    ma1630_test.go:71: MA1630 dry n=8192 round=1 legacy=true slots=11264 retained=1421312 alloc=11978208 count=127144 cpu_ns=51942000
+    ma1630_test.go:71: MA1630 dry n=8192 round=2 legacy=true slots=11264 retained=1421312 alloc=11953560 count=127138 cpu_ns=52719000
+    ma1630_test.go:71: MA1630 dry n=8192 round=2 legacy=false slots=0 retained=0 alloc=11366968 count=127108 cpu_ns=59357000
+    ma1630_test.go:71: MA1630 dry n=8192 round=3 legacy=false slots=0 retained=0 alloc=11391496 count=127112 cpu_ns=69637000
+    ma1630_test.go:71: MA1630 dry n=8192 round=3 legacy=true slots=11264 retained=1421312 alloc=11970688 count=127148 cpu_ns=61058000
+    ma1630_test.go:71: MA1630 dry n=8192 round=4 legacy=true slots=11264 retained=1421312 alloc=11962056 count=127142 cpu_ns=55591000
+    ma1630_test.go:71: MA1630 dry n=8192 round=4 legacy=false slots=0 retained=0 alloc=11383720 count=127115 cpu_ns=57456000
+    ma1630_test.go:71: MA1630 dry n=8192 round=5 legacy=false slots=0 retained=0 alloc=11374864 count=127107 cpu_ns=54599000
+    ma1630_test.go:71: MA1630 dry n=8192 round=5 legacy=true slots=11264 retained=1421312 alloc=11954256 count=127144 cpu_ns=58338000
+    ma1630_test.go:71: MA1630 dry n=8192 round=6 legacy=true slots=11264 retained=1421312 alloc=11978520 count=127146 cpu_ns=75004000
+    ma1630_test.go:71: MA1630 dry n=8192 round=6 legacy=false slots=0 retained=0 alloc=11383696 count=127114 cpu_ns=61248000
+--- PASS: TestMA1630DryCollection (1.07s)
+    --- PASS: TestMA1630DryCollection/32 (0.01s)
+    --- PASS: TestMA1630DryCollection/8192 (1.06s)
+PASS
+ok  	zeros3	1.079s

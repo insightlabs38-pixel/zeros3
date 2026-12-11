@@ -1,0 +1,38 @@
+=== RUN   TestLR535RepackBudgetOracle
+=== RUN   TestLR535RepackBudgetOracle/0
+    lr535_test.go:68: LR535 pack lane=0 size=70176 net=47332 live=22844
+    lr535_test.go:68: LR535 pack lane=0 size=203892 net=163912 live=39980
+    lr535_test.go:68: LR535 pack lane=0 size=238943 net=171963 live=66980
+    lr535_test.go:68: LR535 pack lane=0 size=459856 net=384020 live=75836
+    lr535_test.go:68: LR535 pack lane=0 size=435067 net=339647 live=95420
+    lr535_test.go:68: LR535 pack lane=0 size=690325 net=576185 live=114140
+    lr535_test.go:68: LR535 pack lane=0 size=460095 net=330115 live=129980
+    lr535_test.go:68: LR535 pack lane=0 size=802629 net=657529 live=145100
+    lr535_test.go:103: LR535 row lane=0 budget_pct=17 budget=571367 density=431352 single=384020 bounded=431352 oracle=431352
+    lr535_test.go:103: LR535 row lane=0 budget_pct=24 budget=806635 density=595264 single=657529 bounded=657529 oracle=657529
+    lr535_test.go:103: LR535 row lane=0 budget_pct=33 budget=1109124 density=887579 single=657529 bounded=887579 oracle=887579
+    lr535_test.go:103: LR535 row lane=0 budget_pct=42 budget=1411612 density=1124117 single=657529 bounded=1124117 oracle=1132168
+    lr535_test.go:103: LR535 row lane=0 budget_pct=51 budget=1714101 density=1343412 single=657529 bounded=1343412 oracle=1397626
+    lr535_test.go:103: LR535 row lane=0 budget_pct=60 budget=2016589 density=1617734 single=657529 bounded=1617734 oracle=1620693
+    lr535_test.go:103: LR535 row lane=0 budget_pct=72 budget=2419907 density=1953609 single=657529 bounded=1953609 oracle=1957381
+=== RUN   TestLR535RepackBudgetOracle/1
+    lr535_test.go:68: LR535 pack lane=1 size=81859 net=47633 live=34226
+    lr535_test.go:68: LR535 pack lane=1 size=163386 net=123406 live=39980
+    lr535_test.go:68: LR535 pack lane=1 size=305787 net=238807 live=66980
+    lr535_test.go:68: LR535 pack lane=1 size=269606 net=155892 live=113714
+    lr535_test.go:68: LR535 pack lane=1 size=385146 net=289726 live=95420
+    lr535_test.go:68: LR535 pack lane=1 size=518013 net=403873 live=114140
+    lr535_test.go:68: LR535 pack lane=1 size=459117 net=264187 live=194930
+    lr535_test.go:68: LR535 pack lane=1 size=583870 net=438770 live=145100
+    lr535_test.go:103: LR535 row lane=1 budget_pct=17 budget=470353 density=362213 single=289726 bounded=362213 oracle=362213
+    lr535_test.go:103: LR535 row lane=1 budget_pct=24 budget=664028 density=409846 single=438770 bounded=438770 oracle=460765
+    lr535_test.go:103: LR535 row lane=1 budget_pct=33 budget=913038 density=690313 single=438770 bounded=690313 oracle=693599
+    lr535_test.go:103: LR535 row lane=1 budget_pct=42 budget=1162049 density=813719 single=438770 bounded=813719 oracle=864638
+    lr535_test.go:103: LR535 row lane=1 budget_pct=51 budget=1411059 density=1055812 single=438770 bounded=1055812 oracle=1081450
+    lr535_test.go:103: LR535 row lane=1 budget_pct=60 budget=1660070 density=1103445 single=438770 bounded=1103445 oracle=1255775
+    lr535_test.go:103: LR535 row lane=1 budget_pct=72 budget=1992084 density=1494582 single=438770 bounded=1494582 oracle=1494582
+--- PASS: TestLR535RepackBudgetOracle (1.76s)
+    --- PASS: TestLR535RepackBudgetOracle/0 (1.24s)
+    --- PASS: TestLR535RepackBudgetOracle/1 (0.52s)
+PASS
+ok  	zeros3	1.777s
