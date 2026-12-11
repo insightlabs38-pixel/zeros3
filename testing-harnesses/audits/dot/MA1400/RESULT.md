@@ -1,6 +1,8 @@
 # MA1400: qualified worker-local file handles for offline repack
 
-Standalone patch for DF71/72 `7f46a23d99a45afe261c205eeb7067023cfeaf32`. In ordinary offline compressed staging, each worker uses the existing verified handle reader with at most eight local descriptors. Handles close when the worker finishes or switches locator snapshots. Verified-raw and online-maintenance lane choices are unchanged. No codec, format, or liveness-rule changes.
+> **Hold this historical patch.** The guard used for descriptor reuse is also set by online maintenance; it did not enforce the advertised offline-only scope. The memory-only MA1401 is unaffected. See [the scope correction](../indexes/DF71-72-STAGING-SCOPE.md).
+
+Standalone patch for DF71/72 `7f46a23d99a45afe261c205eeb7067023cfeaf32`. In ordinary offline compressed staging, each worker uses the existing verified handle reader with at most eight local descriptors. Handles close when the worker finishes or switches locator snapshots. The historical patch bypasses verified-raw handling; it was meant to leave online behavior unchanged but the guard does not enforce this. No codec, format, or liveness-rule changes.
 
 - 17 focused groups normally and with the race detector. Includes exact serial/parallel packs, few/many source files, explicit Linux descriptor checks after repack, blocked and reconstruction tests. Two targeted worker=4 recovery points passed normally and with race; Linux amd64 and arm64 both built.
 - Producer keys unchanged; zero-fuzz reconstruction produced tested SHA-256 `664374fdce642a992faa275c0145735d833f59a1b9393415dfb5fd617b2bb458`.
