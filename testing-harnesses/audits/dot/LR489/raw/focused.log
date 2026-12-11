@@ -1,0 +1,44 @@
+=== RUN   TestLR489WriterCost
+=== RUN   TestLR489WriterCost/rich=false
+    lr489_writer_cost_test.go:117: LR489 rich=false mode=0 pair=0 ns=420148577 stage_ns=338683777 alloc=63775504 record_copies=4800 packs=3
+    lr489_writer_cost_test.go:117: LR489 rich=false mode=1 pair=0 ns=397025099 stage_ns=317865020 alloc=64296464 record_copies=4800 packs=3
+    lr489_writer_cost_test.go:117: LR489 rich=false mode=2 pair=0 ns=620787539 stage_ns=337262971 alloc=65120016 record_copies=4800 packs=3
+    lr489_writer_cost_test.go:117: LR489 rich=false mode=1 pair=1 ns=415585538 stage_ns=337782231 alloc=64466472 record_copies=4800 packs=3
+    lr489_writer_cost_test.go:117: LR489 rich=false mode=2 pair=1 ns=451939881 stage_ns=374203542 alloc=66044480 record_copies=4800 packs=3
+    lr489_writer_cost_test.go:117: LR489 rich=false mode=0 pair=1 ns=390405878 stage_ns=315965801 alloc=63111280 record_copies=4800 packs=3
+    lr489_writer_cost_test.go:117: LR489 rich=false mode=2 pair=2 ns=407728171 stage_ns=330584371 alloc=66033024 record_copies=4800 packs=3
+    lr489_writer_cost_test.go:117: LR489 rich=false mode=0 pair=2 ns=728215350 stage_ns=632703212 alloc=63986856 record_copies=4800 packs=3
+    lr489_writer_cost_test.go:117: LR489 rich=false mode=1 pair=2 ns=401764411 stage_ns=325054164 alloc=65002016 record_copies=4800 packs=3
+    lr489_writer_cost_test.go:117: LR489 rich=false mode=0 pair=3 ns=439536663 stage_ns=338669826 alloc=63554224 record_copies=4800 packs=3
+    lr489_writer_cost_test.go:117: LR489 rich=false mode=1 pair=3 ns=400178918 stage_ns=307249760 alloc=63270008 record_copies=4800 packs=3
+    lr489_writer_cost_test.go:117: LR489 rich=false mode=2 pair=3 ns=572424542 stage_ns=480224838 alloc=65979360 record_copies=4800 packs=3
+    lr489_writer_cost_test.go:117: LR489 rich=false mode=1 pair=4 ns=449442452 stage_ns=352927525 alloc=64320832 record_copies=4800 packs=3
+    lr489_writer_cost_test.go:117: LR489 rich=false mode=2 pair=4 ns=402957265 stage_ns=325809131 alloc=65967240 record_copies=4800 packs=3
+    lr489_writer_cost_test.go:117: LR489 rich=false mode=0 pair=4 ns=425801734 stage_ns=344545228 alloc=63656696 record_copies=4800 packs=3
+    lr489_writer_cost_test.go:117: LR489 rich=false mode=2 pair=5 ns=718105080 stage_ns=345260162 alloc=66557560 record_copies=4800 packs=3
+    lr489_writer_cost_test.go:117: LR489 rich=false mode=0 pair=5 ns=436539989 stage_ns=351244359 alloc=63901896 record_copies=4800 packs=3
+    lr489_writer_cost_test.go:117: LR489 rich=false mode=1 pair=5 ns=404763333 stage_ns=320027582 alloc=64910808 record_copies=4800 packs=3
+=== RUN   TestLR489WriterCost/rich=true
+    lr489_writer_cost_test.go:117: LR489 rich=true mode=0 pair=0 ns=509939295 stage_ns=411930843 alloc=85532800 record_copies=5486 packs=4
+    lr489_writer_cost_test.go:117: LR489 rich=true mode=1 pair=0 ns=750241418 stage_ns=634642336 alloc=85269272 record_copies=5486 packs=4
+    lr489_writer_cost_test.go:117: LR489 rich=true mode=2 pair=0 ns=522574063 stage_ns=413093486 alloc=87614944 record_copies=5486 packs=4
+    lr489_writer_cost_test.go:117: LR489 rich=true mode=1 pair=1 ns=485636723 stage_ns=394983680 alloc=85966208 record_copies=5486 packs=4
+    lr489_writer_cost_test.go:117: LR489 rich=true mode=2 pair=1 ns=503380927 stage_ns=409058985 alloc=87036368 record_copies=5486 packs=4
+    lr489_writer_cost_test.go:117: LR489 rich=true mode=0 pair=1 ns=674832440 stage_ns=580891517 alloc=85301888 record_copies=5486 packs=4
+    lr489_writer_cost_test.go:117: LR489 rich=true mode=2 pair=2 ns=513219627 stage_ns=422250667 alloc=87263256 record_copies=5486 packs=4
+    lr489_writer_cost_test.go:117: LR489 rich=true mode=0 pair=2 ns=534173502 stage_ns=443662514 alloc=84402104 record_copies=5486 packs=4
+    lr489_writer_cost_test.go:117: LR489 rich=true mode=1 pair=2 ns=748722243 stage_ns=612230497 alloc=87753840 record_copies=5486 packs=4
+    lr489_writer_cost_test.go:117: LR489 rich=true mode=0 pair=3 ns=533673654 stage_ns=438042374 alloc=84043320 record_copies=5486 packs=4
+    lr489_writer_cost_test.go:117: LR489 rich=true mode=1 pair=3 ns=501418689 stage_ns=412295750 alloc=86714616 record_copies=5486 packs=4
+    lr489_writer_cost_test.go:117: LR489 rich=true mode=2 pair=3 ns=508394970 stage_ns=413802612 alloc=86369776 record_copies=5486 packs=4
+    lr489_writer_cost_test.go:117: LR489 rich=true mode=1 pair=4 ns=729848231 stage_ns=626506913 alloc=85986224 record_copies=5486 packs=4
+    lr489_writer_cost_test.go:117: LR489 rich=true mode=2 pair=4 ns=476374310 stage_ns=382283891 alloc=87366936 record_copies=5486 packs=4
+    lr489_writer_cost_test.go:117: LR489 rich=true mode=0 pair=4 ns=532558144 stage_ns=438527792 alloc=86122368 record_copies=5486 packs=4
+    lr489_writer_cost_test.go:117: LR489 rich=true mode=2 pair=5 ns=648247087 stage_ns=412772013 alloc=87420352 record_copies=5486 packs=4
+    lr489_writer_cost_test.go:117: LR489 rich=true mode=0 pair=5 ns=498489185 stage_ns=406152279 alloc=85232944 record_copies=5486 packs=4
+    lr489_writer_cost_test.go:117: LR489 rich=true mode=1 pair=5 ns=531840051 stage_ns=432022023 alloc=86138104 record_copies=5486 packs=4
+--- PASS: TestLR489WriterCost (20.99s)
+    --- PASS: TestLR489WriterCost/rich=false (9.58s)
+    --- PASS: TestLR489WriterCost/rich=true (11.41s)
+PASS
+ok  	zeros3	21.005s
