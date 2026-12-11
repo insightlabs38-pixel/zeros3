@@ -1,0 +1,57 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -33419,7 +33419,8 @@
+ 	if err != nil {
+ 		return ingestResult{}, false
+ 	}
+-	res := ingestResult{chunks: []chunkRef{}, objSHA256: sum}
++	res := ingestResult{objSHA256: sum}
++	var refs int
+ 	for _, part := range parts {
+ 		var length int64
+ 		for _, ref := range part.chunks {
+@@ -33436,9 +33437,15 @@
+ 		if length != part.size || length > math.MaxInt64-res.size {
+ 			return ingestResult{}, false
+ 		}
+-		res.chunks = append(res.chunks, part.chunks...)
++		refs += min(len(part.chunks), (1<<16)-refs)
+ 		res.size += length
+ 	}
++	// All parts have passed proof, length and local presence checks.
++	// Reserve the common case once; larger completions grow normally.
++	res.chunks = make([]chunkRef, 0, refs)
++	for _, part := range parts {
++		res.chunks = append(res.chunks, part.chunks...)
++	}
+ 	return res, true
+ }
+ 
+@@ -33746,12 +33753,15 @@
+ // ETag, and single-PUT objects are entirely unaffected by this function.
+ func multipartETag(parts []*multipartPart) (string, error) {
+ 	h := md5.New() //nolint:gosec // S3-compatible multipart ETag construction, not a security use of MD5.
++	var raw [md5.Size]byte
+ 	for _, p := range parts {
+-		raw, err := hex.DecodeString(p.etag)
+-		if err != nil || len(raw) != md5.Size {
++		if len(p.etag) != 2*md5.Size {
++			return "", fmt.Errorf("multipart: part %d has a malformed stored etag", p.partNumber)
++		}
++		if _, err := hex.Decode(raw[:], []byte(p.etag)); err != nil {
+ 			return "", fmt.Errorf("multipart: part %d has a malformed stored etag", p.partNumber)
+ 		}
+-		h.Write(raw)
++		h.Write(raw[:])
+ 	}
+ 	return hex.EncodeToString(h.Sum(nil)) + "-" + strconv.Itoa(len(parts)), nil
+ }
+@@ -104770,7 +104780,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "6d90718b69dcf875392d988f05e97d957694154dac7c6c3a1ef488259a49be22"
++const rgProducerSource = "bc0f96c8c6ebbed18347201fea824d955ed5ff36974bb5bac1a88132e5cb82c3"
+ 
+ // END rgProducerSource
+ 

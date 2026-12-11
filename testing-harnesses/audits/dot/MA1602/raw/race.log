@@ -1,0 +1,9 @@
+=== RUN   TestMA1602MultipartReopen
+    ma1602_test.go:74: MA1602 exact proof=false uploads=12 signed=3 chunks=906 bytes=59685352 completion_reads=906
+    ma1602_test.go:74: MA1602 exact proof=true uploads=12 signed=3 chunks=906 bytes=59685352 completion_reads=0
+--- PASS: TestMA1602MultipartReopen (3.75s)
+=== RUN   TestFB10MultipartFrontierExact
+    zeros3_fb10_publication_test.go:117: signed in-order completion used zero payload reads after reopen; exact 8444327-byte object, 115 native CDC references and layered MD5 ETag
+--- PASS: TestFB10MultipartFrontierExact (0.93s)
+PASS
+ok  	zeros3	5.726s
