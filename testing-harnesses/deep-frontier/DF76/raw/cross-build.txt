@@ -1,0 +1,16 @@
+write base src 436859
+  read by cand: DF76READ	xs/src-base	7 objects exact, verify -deep ok
+write cand src 436693
+  read by base: DF76READ	xs/src-cand	7 objects exact, verify -deep ok
+write base bin 997225
+  read by cand: DF76READ	xs/bin-base	8 objects exact, verify -deep ok
+write cand bin 990467
+  read by base: DF76READ	xs/bin-cand	8 objects exact, verify -deep ok
+write base repeat 1159192
+  read by cand: DF76READ	xs/repeat-base	6 objects exact, verify -deep ok
+write cand repeat 400102
+  read by base: DF76READ	xs/repeat-cand	6 objects exact, verify -deep ok
+write base json 150640
+  read by cand: DF76READ	xs/json-base	7 objects exact, verify -deep ok
+write cand json 149786
+  read by base: DF76READ	xs/json-cand	7 objects exact, verify -deep ok

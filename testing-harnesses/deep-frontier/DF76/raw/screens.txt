@@ -1,0 +1,31 @@
+# Screens on dev panel (64 KiB blocks, nodict, bytes coded; DF75 encoder unless noted)
+## xz 5.4.5 raw LZMA1 (lc3 lp0 pb2) per 64 KiB block vs LZRC (DF75 encoder)
+bin    lzrc 999012  xz6 989483  xz9e 990296
+bin2   lzrc 413519  xz6 407248  xz9e 407654
+json   lzrc 147137  xz6 147688  xz9e 139940
+logs   lzrc  60488  xz6  59580  xz9e  59609
+ndjson lzrc 109722  xz6 107098  xz9e 106476
+src    lzrc 459203  xz6 453342  xz9e 453580
+total  lzrc 2189081 xz6 2164439 (-1.12%) xz9e 2157555 (-1.44%)
+## depth:nice sweep, DF75 parse (total bytes, encode CPU s, one run)
+16:48 2189081 1.62 | 32:48 2182398 1.72 | 16:96 2182649 1.84 | 32:96 2176193 2.21 | 64:128 2172225 2.76 | 128:273 2170614 3.19
+## model replay (TestDF76ModelSim: modelled bits re-coded, ideal code length; direct bits excluded) bytes
+file   actual  M0(as coded) s5_16bit s4 s6 adaptive1-5 adaptive2-6 dual4-7 dual4-6
+bin    999012 894064 893755 897843 899856 896270 890456 895929 893335
+bin2   413519 372904 372761 373154 376589 373397 371201 373865 372376
+json   147137 131474 131019 129015 135639 127918 128526 133426 130989
+logs    60488  50253  50106  50105  50845  49784  49763  50568  50144
+ndjson 109722 100634  99779  99857 101231  99118  98859 100602  99817
+src    459203 381839 381351 382401 385071 379932 379064 383067 381158
+## literal context parameters (format constants rebuilt; two-step parse encoder) coded bytes
+       conf/bin conf/src conf/tsv dev/bin dev/bin2 dev/json dev/logs dev/ndjson dev/src
+lc3pb2 539125 456409 172755 992135 410123 146584 60174 109411 459049
+lc0    540896 458073 172259 999165 413807 150428 60690 109649 459995
+lc1    539967 458073 172259 997720 413045 150278 60690 109649 459962
+lc4    539331 458421 172463 991129 410017 148284 60498 110047 460578
+pb0    558759 455575 172493 991070 409260 145700 59900 108815 458343
+## order-0 screen false negatives (DF75 screen vs LZRC forced on every block)
+dev/repeat nodict: screened 1500000 raw; forced 1020623 (-32%); dict 528967 (-65%)
+dev/gz nodict: screened 1000000 raw; forced 907766 (-9.2%); dict 875189 (-12.5%)
+conf/gz, dev/rand: nothing compresses; forced coding costs ~4.7 MB/s of wasted parse
+## xz -d 5.4.5 whole-file decode (incl. process start), MB/s: bin 32.0 src 75.5 logs 53.0 json 164.5
