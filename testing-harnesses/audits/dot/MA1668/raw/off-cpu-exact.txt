@@ -1,0 +1,26 @@
+File: analysis-off.test
+Build ID: d9cb419116adb3e7ea7a0aa7b4a281b2e49e92db
+Type: cpu
+Time: 2026-12-11 18:14:31 EST
+Duration: 905.83ms, Total samples = 1.04s (114.81%)
+Showing nodes accounting for 0.66s, 63.46% of 1.04s total
+Showing top 18 nodes out of 212
+      flat  flat%   sum%        cum   cum%
+     0.14s 13.46% 13.46%      0.14s 13.46%  crypto/internal/fips140/sha256.blockSHANI
+     0.14s 13.46% 26.92%      0.14s 13.46%  encoding/json/internal/jsonwire.ConsumeSimpleString (inline)
+     0.05s  4.81% 31.73%      0.05s  4.81%  internal/runtime/syscall/linux.Syscall6
+     0.04s  3.85% 35.58%      0.04s  3.85%  encoding/json/internal/jsonwire.ConsumeWhitespace (inline)
+     0.03s  2.88% 38.46%      0.03s  2.88%  encoding/json/internal/jsonwire.ConsumeSimpleNumber (inline)
+     0.03s  2.88% 41.35%      0.13s 12.50%  encoding/json/jsontext.(*decoderState).ReadValue
+     0.03s  2.88% 44.23%      0.15s 14.42%  encoding/json/jsontext.(*decoderState).consumeObject
+     0.03s  2.88% 47.12%      0.03s  2.88%  runtime.memclrNoHeapPointers
+     0.02s  1.92% 49.04%      0.04s  3.85%  encoding/json/jsontext.(*decoderState).PeekKind
+     0.02s  1.92% 50.96%      0.24s 23.08%  encoding/json/jsontext.(*decoderState).consumeValue
+     0.02s  1.92% 52.88%      0.23s 22.12%  encoding/json/v2.makeSliceArshaler.func3
+     0.02s  1.92% 54.81%      0.02s  1.92%  internal/abi.TypeFor[go.shape.*uint8] (inline)
+     0.02s  1.92% 56.73%      0.02s  1.92%  internal/runtime/atomic.(*UnsafePointer).Load (inline)
+     0.02s  1.92% 58.65%      0.02s  1.92%  runtime.osyield
+     0.02s  1.92% 60.58%      0.02s  1.92%  runtime.tryDeferToSpanScan
+     0.01s  0.96% 61.54%      0.26s 25.00%  command-line-arguments.(*Store).casReadH
+     0.01s  0.96% 62.50%      0.77s 74.04%  command-line-arguments.(*Store).readVerifiedManifestAs
+     0.01s  0.96% 63.46%      0.01s  0.96%  command-line-arguments.(*packHandles).open

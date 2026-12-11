@@ -1,0 +1,28 @@
+File: analysis.test
+Build ID: 089ea5fa522699f61b97eb326d511954fc795d29
+Type: cpu
+Time: 2026-12-11 18:16:55 EST
+Duration: 900.07ms, Total samples = 1110ms (123.32%)
+Showing nodes accounting for 710ms, 63.96% of 1110ms total
+Showing top 20 nodes out of 207
+      flat  flat%   sum%        cum   cum%
+     140ms 12.61% 12.61%      140ms 12.61%  crypto/internal/fips140/sha256.blockSHANI
+     110ms  9.91% 22.52%      110ms  9.91%  internal/runtime/syscall/linux.Syscall6
+      50ms  4.50% 27.03%       50ms  4.50%  runtime.memclrNoHeapPointers
+      50ms  4.50% 31.53%       50ms  4.50%  runtime.memmove
+      30ms  2.70% 34.23%      480ms 43.24%  command-line-arguments.(*Store).readVerifiedManifestAs
+      30ms  2.70% 36.94%       50ms  4.50%  runtime.scanblock
+      30ms  2.70% 39.64%       50ms  4.50%  runtime.tryDeferToSpanScan
+      30ms  2.70% 42.34%       30ms  2.70%  runtime.typePointers.next
+      20ms  1.80% 44.14%       20ms  1.80%  cmpbody
+      20ms  1.80% 45.95%       30ms  2.70%  command-line-arguments.(*nsView[go.shape.*uint8]).next
+      20ms  1.80% 47.75%      320ms 28.83%  command-line-arguments.(*packState).readPackedRecord
+      20ms  1.80% 49.55%       30ms  2.70%  command-line-arguments.appendISO8601
+      20ms  1.80% 51.35%       20ms  1.80%  command-line-arguments.xmlAppendText
+      20ms  1.80% 53.15%      180ms 16.22%  crypto/internal/fips140/sha256.(*Digest).Write
+      20ms  1.80% 54.95%       20ms  1.80%  encoding/hex.Encode
+      20ms  1.80% 56.76%       20ms  1.80%  internal/runtime/atomic.(*UnsafePointer).Load (inline)
+      20ms  1.80% 58.56%       20ms  1.80%  runtime.(*spanSet).push
+      20ms  1.80% 60.36%       30ms  2.70%  runtime.(*sweepLocked).sweep
+      20ms  1.80% 62.16%       20ms  1.80%  runtime.futex
+      20ms  1.80% 63.96%       20ms  1.80%  runtime.heapArenaOf (inline)

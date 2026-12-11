@@ -1,0 +1,28 @@
+File: analysis.test
+Build ID: 089ea5fa522699f61b97eb326d511954fc795d29
+Type: alloc_space
+Time: 2026-12-11 18:16:55 EST
+Showing nodes accounting for 467.21MB, 97.90% of 477.25MB total
+Dropped 44 nodes (cum <= 2.39MB)
+Showing top 20 nodes out of 23
+      flat  flat%   sum%        cum   cum%
+  158.96MB 33.31% 33.31%   158.96MB 33.31%  command-line-arguments.(*packState).readPackedRecord
+   76.27MB 15.98% 49.29%    76.27MB 15.98%  bytes.growSlice
+   74.49MB 15.61% 64.89%   469.21MB 98.31%  command-line-arguments.(*Server).handleListObjectsV2
+   66.01MB 13.83% 78.73%   224.97MB 47.14%  command-line-arguments.(*Store).readVerifiedManifestAs
+      31MB  6.50% 85.22%       31MB  6.50%  internal/bytealg.MakeNoZero
+   30.98MB  6.49% 91.71%    92.98MB 19.48%  command-line-arguments.(*Store).ListObjectsV2
+   29.50MB  6.18% 97.90%    60.51MB 12.68%  command-line-arguments.(*nsGen).decodeObject
+         0     0% 97.90%    76.27MB 15.98%  bytes.(*Buffer).Write
+         0     0% 97.90%    76.27MB 15.98%  bytes.(*Buffer).grow
+         0     0% 97.90%   470.71MB 98.63%  command-line-arguments.(*Server).ServeHTTP
+         0     0% 97.90%   158.96MB 33.31%  command-line-arguments.(*Store).casReadH
+         0     0% 97.90%   158.96MB 33.31%  command-line-arguments.(*Store).loadManifestBytesV
+         0     0% 97.90%   224.97MB 47.14%  command-line-arguments.(*Store).manifestCreatedAt
+         0     0% 97.90%       31MB  6.50%  command-line-arguments.(*nsReader).identity
+         0     0% 97.90%    60.51MB 12.68%  command-line-arguments.(*nsView[go.shape.*uint8]).value
+         0     0% 97.90%   158.96MB 33.31%  command-line-arguments.(*packState).readPackedT (inline)
+         0     0% 97.90%   476.08MB 99.75%  command-line-arguments.TestMA1668SignedListProfiles.func1
+         0     0% 97.90%   473.71MB 99.26%  command-line-arguments.TestMA1668SignedListProfiles.func1.1
+         0     0% 97.90%    76.77MB 16.09%  command-line-arguments.writeXMLBody
+         0     0% 97.90%    76.27MB 15.98%  net/http/httptest.(*ResponseRecorder).Write

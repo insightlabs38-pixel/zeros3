@@ -1,0 +1,26 @@
+File: analysis-off.test
+Build ID: d9cb419116adb3e7ea7a0aa7b4a281b2e49e92db
+Type: alloc_space
+Time: 2026-12-11 18:14:31 EST
+Showing nodes accounting for 257.13MB, 97.79% of 262.93MB total
+Dropped 26 nodes (cum <= 1.31MB)
+Showing top 18 nodes out of 44
+      flat  flat%   sum%        cum   cum%
+  130.86MB 49.77% 49.77%   130.86MB 49.77%  command-line-arguments.(*packState).readPackedRecord
+   43.61MB 16.58% 66.35%    43.61MB 16.58%  reflect.growslice
+   21.54MB  8.19% 74.55%    21.54MB  8.19%  bytes.growSlice
+   19.50MB  7.42% 81.96%   198.97MB 75.67%  command-line-arguments.(*Store).readVerifiedManifestAs
+   14.08MB  5.35% 87.32%   256.63MB 97.60%  command-line-arguments.(*Server).handleListObjectsV2
+    8.50MB  3.23% 90.55%       17MB  6.47%  command-line-arguments.(*nsGen).decodeObject
+    8.50MB  3.23% 93.78%     8.50MB  3.23%  internal/bytealg.MakeNoZero
+    4.54MB  1.73% 95.51%    21.54MB  8.19%  command-line-arguments.(*Store).ListObjectsV2
+    4.50MB  1.71% 97.22%     4.50MB  1.71%  encoding/json/v2.makeString
+       1MB  0.38% 97.60%     1.50MB  0.57%  crypto/internal/fips140/hmac.New[go.shape.interface { BlockSize int; Reset; Size int; Sum []uint8; Write  }]
+    0.50MB  0.19% 97.79%        5MB  1.90%  encoding/json/v2.makeStringArshaler.func2
+         0     0% 97.79%    21.54MB  8.19%  bytes.(*Buffer).Write
+         0     0% 97.79%    21.54MB  8.19%  bytes.(*Buffer).grow
+         0     0% 97.79%   256.63MB 97.60%  command-line-arguments.(*Server).ServeHTTP
+         0     0% 97.79%   130.86MB 49.77%  command-line-arguments.(*Store).casReadH
+         0     0% 97.79%   130.86MB 49.77%  command-line-arguments.(*Store).loadManifestBytesV
+         0     0% 97.79%   198.97MB 75.67%  command-line-arguments.(*Store).manifestCreatedAt
+         0     0% 97.79%     8.50MB  3.23%  command-line-arguments.(*nsReader).identity
