@@ -1,0 +1,80 @@
+=== RUN   TestMA1221SignedProjectedSpan
+=== RUN   TestMA1221SignedProjectedSpan/blocked
+    ma1221_test.go:122: lane=blocked n=4096 pair=0 project=false plans=49 cpu=34244000 wall=28448804 alloc=9970728 mallocs=22132 wire=1196032 gets=51
+    ma1221_test.go:122: lane=blocked n=4096 pair=0 project=true plans=49 cpu=20229000 wall=17763361 alloc=4568760 mallocs=20627 wire=1097728 gets=48
+    ma1221_test.go:122: lane=blocked n=4096 pair=1 project=true plans=49 cpu=22591000 wall=18629366 alloc=4556440 mallocs=20597 wire=1097728 gets=48
+    ma1221_test.go:122: lane=blocked n=4096 pair=1 project=false plans=49 cpu=21142000 wall=18169397 alloc=4566056 mallocs=20726 wire=1097728 gets=48
+    ma1221_test.go:122: lane=blocked n=4096 pair=2 project=false plans=49 cpu=21048000 wall=17788820 alloc=4565480 mallocs=20719 wire=1097728 gets=48
+    ma1221_test.go:122: lane=blocked n=4096 pair=2 project=true plans=49 cpu=20581000 wall=18181992 alloc=4560280 mallocs=20577 wire=1097728 gets=48
+    ma1221_test.go:122: lane=blocked n=4096 pair=3 project=true plans=49 cpu=19556000 wall=17055425 alloc=4551752 mallocs=20571 wire=1097728 gets=48
+    ma1221_test.go:122: lane=blocked n=4096 pair=3 project=false plans=49 cpu=29142000 wall=24332282 alloc=4567736 mallocs=20741 wire=1097728 gets=48
+    ma1221_test.go:122: lane=blocked n=4096 pair=4 project=false plans=49 cpu=21917000 wall=18660607 alloc=4574056 mallocs=20725 wire=1097728 gets=48
+    ma1221_test.go:122: lane=blocked n=4096 pair=4 project=true plans=49 cpu=21652000 wall=18055652 alloc=4551832 mallocs=20572 wire=1097728 gets=48
+    ma1221_test.go:122: lane=blocked n=4096 pair=5 project=true plans=49 cpu=19371000 wall=16753133 alloc=4556216 mallocs=20585 wire=1097728 gets=48
+    ma1221_test.go:122: lane=blocked n=4096 pair=5 project=false plans=49 cpu=18300000 wall=15870415 alloc=4565464 mallocs=20718 wire=1097728 gets=48
+    ma1221_test.go:122: lane=blocked n=16384 pair=0 project=false plans=59 cpu=25118000 wall=21696973 alloc=8225104 mallocs=21889 wire=1294336 gets=51
+    ma1221_test.go:122: lane=blocked n=16384 pair=0 project=true plans=59 cpu=29484000 wall=25186484 alloc=7336648 mallocs=21662 wire=1294336 gets=51
+    ma1221_test.go:122: lane=blocked n=16384 pair=1 project=true plans=59 cpu=32547000 wall=28493601 alloc=7877304 mallocs=21670 wire=1294336 gets=51
+    ma1221_test.go:122: lane=blocked n=16384 pair=1 project=false plans=59 cpu=30661000 wall=26646224 alloc=7349584 mallocs=21843 wire=1294336 gets=51
+    ma1221_test.go:122: lane=blocked n=16384 pair=2 project=false plans=59 cpu=24986000 wall=21522163 alloc=7349824 mallocs=21832 wire=1294336 gets=51
+    ma1221_test.go:122: lane=blocked n=16384 pair=2 project=true plans=59 cpu=25190000 wall=22019463 alloc=8144584 mallocs=21662 wire=1294336 gets=51
+    ma1221_test.go:122: lane=blocked n=16384 pair=3 project=true plans=59 cpu=28124000 wall=24182031 alloc=7602664 mallocs=21655 wire=1294336 gets=51
+    ma1221_test.go:122: lane=blocked n=16384 pair=3 project=false plans=59 cpu=27825000 wall=24084083 alloc=7349328 mallocs=21837 wire=1294336 gets=51
+    ma1221_test.go:122: lane=blocked n=16384 pair=4 project=false plans=59 cpu=25477000 wall=22162625 alloc=8159600 mallocs=21834 wire=1294336 gets=51
+    ma1221_test.go:122: lane=blocked n=16384 pair=4 project=true plans=59 cpu=29056000 wall=25427162 alloc=7604248 mallocs=21667 wire=1294336 gets=51
+    ma1221_test.go:122: lane=blocked n=16384 pair=5 project=true plans=59 cpu=28979000 wall=24865621 alloc=7614424 mallocs=21688 wire=1294336 gets=51
+    ma1221_test.go:122: lane=blocked n=16384 pair=5 project=false plans=59 cpu=29975000 wall=26401515 alloc=7350720 mallocs=21849 wire=1294336 gets=51
+    ma1221_test.go:122: lane=blocked n=98304 pair=0 project=false plans=108 cpu=58633000 wall=51440738 alloc=23308624 mallocs=23177 wire=1785856 gets=50
+    ma1221_test.go:122: lane=blocked n=98304 pair=0 project=true plans=108 cpu=53963000 wall=48408514 alloc=21581992 mallocs=22691 wire=1785856 gets=50
+    ma1221_test.go:122: lane=blocked n=98304 pair=1 project=true plans=108 cpu=55420000 wall=48648381 alloc=20334200 mallocs=22685 wire=1785856 gets=50
+    ma1221_test.go:122: lane=blocked n=98304 pair=1 project=false plans=108 cpu=59145000 wall=51830826 alloc=20642704 mallocs=23043 wire=1785856 gets=50
+    ma1221_test.go:122: lane=blocked n=98304 pair=2 project=false plans=108 cpu=51824000 wall=45664886 alloc=21613888 mallocs=23007 wire=1785856 gets=50
+    ma1221_test.go:122: lane=blocked n=98304 pair=2 project=true plans=108 cpu=52998000 wall=47516104 alloc=20271064 mallocs=22704 wire=1785856 gets=50
+    ma1221_test.go:122: lane=blocked n=98304 pair=3 project=true plans=108 cpu=54028000 wall=47328417 alloc=20272280 mallocs=22699 wire=1785856 gets=50
+    ma1221_test.go:122: lane=blocked n=98304 pair=3 project=false plans=108 cpu=68398000 wall=61612116 alloc=20631696 mallocs=23015 wire=1785856 gets=50
+    ma1221_test.go:122: lane=blocked n=98304 pair=4 project=false plans=108 cpu=59821000 wall=52662743 alloc=21887200 mallocs=23024 wire=1785856 gets=50
+    ma1221_test.go:122: lane=blocked n=98304 pair=4 project=true plans=108 cpu=60983000 wall=53584648 alloc=21156504 mallocs=22706 wire=1785856 gets=50
+    ma1221_test.go:122: lane=blocked n=98304 pair=5 project=true plans=108 cpu=64016000 wall=55819329 alloc=21581880 mallocs=22688 wire=1785856 gets=50
+    ma1221_test.go:122: lane=blocked n=98304 pair=5 project=false plans=108 cpu=656850000 wall=562490334 alloc=20575344 mallocs=23075 wire=1785856 gets=50
+=== RUN   TestMA1221SignedProjectedSpan/native
+    ma1221_test.go:122: lane=native n=4096 pair=0 project=false plans=49 cpu=75506000 wall=66010954 alloc=9929048 mallocs=21493 wire=1409024 gets=48
+    ma1221_test.go:122: lane=native n=4096 pair=0 project=true plans=49 cpu=62877000 wall=58893514 alloc=6782008 mallocs=20614 wire=1409024 gets=48
+    ma1221_test.go:122: lane=native n=4096 pair=1 project=true plans=49 cpu=59925000 wall=56095303 alloc=6790872 mallocs=20623 wire=1409024 gets=48
+    ma1221_test.go:122: lane=native n=4096 pair=1 project=false plans=49 cpu=64130000 wall=60167489 alloc=6785880 mallocs=20757 wire=1409024 gets=48
+    ma1221_test.go:122: lane=native n=4096 pair=2 project=false plans=49 cpu=61398000 wall=57956898 alloc=6786472 mallocs=20763 wire=1409024 gets=48
+    ma1221_test.go:122: lane=native n=4096 pair=2 project=true plans=49 cpu=71309000 wall=66879617 alloc=6781368 mallocs=20610 wire=1409024 gets=48
+    ma1221_test.go:122: lane=native n=4096 pair=3 project=true plans=49 cpu=61043000 wall=57827092 alloc=6784168 mallocs=20618 wire=1409024 gets=48
+    ma1221_test.go:122: lane=native n=4096 pair=3 project=false plans=49 cpu=59206000 wall=56044542 alloc=6786312 mallocs=20761 wire=1409024 gets=48
+    ma1221_test.go:122: lane=native n=4096 pair=4 project=false plans=49 cpu=69498000 wall=64217560 alloc=6785832 mallocs=20757 wire=1409024 gets=48
+    ma1221_test.go:122: lane=native n=4096 pair=4 project=true plans=49 cpu=66315000 wall=62407599 alloc=6782136 mallocs=20616 wire=1409024 gets=48
+    ma1221_test.go:122: lane=native n=4096 pair=5 project=true plans=49 cpu=68446000 wall=64123173 alloc=6792616 mallocs=20623 wire=1409024 gets=48
+    ma1221_test.go:122: lane=native n=4096 pair=5 project=false plans=49 cpu=62411000 wall=58982599 alloc=6786040 mallocs=20760 wire=1409024 gets=48
+    ma1221_test.go:122: lane=native n=16384 pair=0 project=false plans=59 cpu=87245000 wall=80232205 alloc=10817920 mallocs=21356 wire=1622016 gets=48
+    ma1221_test.go:122: lane=native n=16384 pair=0 project=true plans=59 cpu=84315000 wall=77677722 alloc=9711096 mallocs=21157 wire=1622016 gets=48
+    ma1221_test.go:122: lane=native n=16384 pair=1 project=true plans=59 cpu=81058000 wall=75063703 alloc=10245816 mallocs=21160 wire=1622016 gets=48
+    ma1221_test.go:122: lane=native n=16384 pair=1 project=false plans=59 cpu=580649000 wall=480501920 alloc=9718712 mallocs=21354 wire=1622016 gets=48
+    ma1221_test.go:122: lane=native n=16384 pair=2 project=false plans=59 cpu=136761000 wall=126989147 alloc=10257880 mallocs=21344 wire=1622016 gets=48
+    ma1221_test.go:122: lane=native n=16384 pair=2 project=true plans=59 cpu=86545000 wall=77463943 alloc=10243768 mallocs=21159 wire=1622016 gets=48
+    ma1221_test.go:122: lane=native n=16384 pair=3 project=true plans=59 cpu=80168000 wall=74308018 alloc=9702360 mallocs=21151 wire=1622016 gets=48
+    ma1221_test.go:122: lane=native n=16384 pair=3 project=false plans=59 cpu=79423000 wall=73638115 alloc=9718216 mallocs=21335 wire=1622016 gets=48
+    ma1221_test.go:122: lane=native n=16384 pair=4 project=false plans=59 cpu=80825000 wall=74403523 alloc=10257112 mallocs=21339 wire=1622016 gets=48
+    ma1221_test.go:122: lane=native n=16384 pair=4 project=true plans=59 cpu=79739000 wall=73723373 alloc=9711048 mallocs=21157 wire=1622016 gets=48
+    ma1221_test.go:122: lane=native n=16384 pair=5 project=true plans=59 cpu=81780000 wall=76323260 alloc=10243128 mallocs=21154 wire=1622016 gets=48
+    ma1221_test.go:122: lane=native n=16384 pair=5 project=false plans=59 cpu=79199000 wall=73380697 alloc=9716104 mallocs=21333 wire=1622016 gets=48
+    ma1221_test.go:122: lane=native n=98304 pair=0 project=false plans=108 cpu=182791000 wall=151859148 alloc=21907096 mallocs=21210 wire=1474560 gets=39
+    ma1221_test.go:122: lane=native n=98304 pair=0 project=true plans=108 cpu=169776000 wall=138305412 alloc=22077256 mallocs=20841 wire=1474560 gets=39
+    ma1221_test.go:122: lane=native n=98304 pair=1 project=true plans=108 cpu=197347000 wall=159773884 alloc=20768320 mallocs=20835 wire=1474560 gets=39
+    ma1221_test.go:122: lane=native n=98304 pair=1 project=false plans=108 cpu=180368000 wall=147366695 alloc=21104872 mallocs=21161 wire=1474560 gets=39
+    ma1221_test.go:122: lane=native n=98304 pair=2 project=false plans=108 cpu=184001000 wall=151528294 alloc=20774352 mallocs=21151 wire=1474560 gets=39
+    ma1221_test.go:122: lane=native n=98304 pair=2 project=true plans=108 cpu=178800000 wall=146190792 alloc=21817456 mallocs=20842 wire=1474560 gets=39
+    ma1221_test.go:122: lane=native n=98304 pair=3 project=true plans=108 cpu=165370000 wall=134792654 alloc=20831768 mallocs=20836 wire=1474560 gets=39
+    ma1221_test.go:122: lane=native n=98304 pair=3 project=false plans=108 cpu=178232000 wall=145448124 alloc=20515440 mallocs=21167 wire=1474560 gets=39
+    ma1221_test.go:122: lane=native n=98304 pair=4 project=false plans=108 cpu=650415000 wall=508608486 alloc=21433224 mallocs=21188 wire=1474560 gets=39
+    ma1221_test.go:122: lane=native n=98304 pair=4 project=true plans=108 cpu=227870000 wall=190632261 alloc=22356688 mallocs=20854 wire=1474560 gets=39
+    ma1221_test.go:122: lane=native n=98304 pair=5 project=true plans=108 cpu=170781000 wall=138697187 alloc=20832120 mallocs=20841 wire=1474560 gets=39
+    ma1221_test.go:122: lane=native n=98304 pair=5 project=false plans=108 cpu=177728000 wall=142250216 alloc=21643624 mallocs=21163 wire=1474560 gets=39
+--- PASS: TestMA1221SignedProjectedSpan (10.20s)
+    --- PASS: TestMA1221SignedProjectedSpan/blocked (2.43s)
+    --- PASS: TestMA1221SignedProjectedSpan/native (7.73s)
+PASS
+ok  	zeros3	10.215s
