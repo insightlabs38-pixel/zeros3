@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/hex"
 	"fmt"
 	"io/fs"
 	"os"
@@ -23,7 +24,8 @@ type df73Mode struct {
 }
 
 var df73Modes = []df73Mode{
-	{name: "j1-compact"},
+	{name: "j1-compact2"},
+	{name: "j1-compact", env: map[string]string{"ZEROS3_JOURNAL_COMPACT": "put"}},
 	{name: "j1-json", env: map[string]string{"ZEROS3_JOURNAL_COMPACT": "off"}},
 	{name: "j2-json", env: map[string]string{"ZEROS3_JOURNAL_FORMAT": "j2"}},
 	{name: "j2-binary", env: map[string]string{"ZEROS3_JOURNAL_FORMAT": "j2"}, binary: true},
@@ -90,6 +92,7 @@ func df73Workload(name string, n int) []df73Op {
 
 type df73Budget struct {
 	journal, store, alloc int64
+	sealed                int64 // history segment bytes after sealing the whole journal (v1 only)
 	frames, syncs, ops    int
 	byType                map[byte][2]int64 // frames, bytes (header+payload+crc)
 	elapsed               time.Duration
@@ -179,6 +182,19 @@ func df73Run(t *testing.T, dir string, m df73Mode, ops []df73Op) df73Budget {
 		_, aerr, err := scanJournalRange(f, 0, fi.Size(), 0, false, apply)
 		mustOK(t, err)
 		mustOK(t, aerr)
+	}
+	if !journalIsGrouped(f) {
+		s, err := OpenStore(dir)
+		mustOK(t, err)
+		_, err = s.maintainJournalSeal(1)
+		mustOK(t, err)
+		mustOK(t, s.Close())
+		segs, _ := filepath.Glob(filepath.Join(dir, "journal", journalHistoryDir, "*"))
+		for _, g := range segs {
+			if fi, err := os.Stat(g); err == nil {
+				b.sealed += fi.Size()
+			}
+		}
 	}
 	return b
 }
@@ -270,4 +286,61 @@ func BenchmarkDF73SealVerify(b *testing.B) {
 			b.Fatal(err)
 		}
 	}
+}
+
+// BenchmarkDF73Cursor: a tail cursor, and one that validates the boundary
+// just before the tail, for the store at ZEROS3_DF69_STORE (v1 or J2).
+func BenchmarkDF73Cursor(b *testing.B) {
+	dir := os.Getenv("ZEROS3_DF69_STORE")
+	if dir == "" {
+		b.Skip()
+	}
+	tail, err := readJournalCursor(dir, nil)
+	if err != nil {
+		b.Fatal(err)
+	}
+	b.Run("tail", func(b *testing.B) {
+		for range b.N {
+			if _, err := readJournalCursor(dir, nil); err != nil {
+				b.Fatal(err)
+			}
+		}
+	})
+	// The worst previous cursor: the boundary just before the tail (a cursor
+	// equal to the tail returns at once), which both formats verify by a scan
+	// from a verified start and a prefix proof.
+	var prev journalCursor
+	s, err := OpenStoreShared(dir)
+	if err != nil {
+		b.Fatal(err)
+	}
+	prev = tail
+	if s.journal.group != nil {
+		_, pos, _, err := scanJournalGroups(s.journal.f, 0, tail.Offset-1, 0, false, nil)
+		if err != nil {
+			b.Fatal(err)
+		}
+		prev.Offset, prev.Group, prev.Sequence, prev.Digest = pos.end, pos.number, pos.sequence, hex.EncodeToString(pos.digest[:])
+	} else {
+		sc, _, err := scanJournalRange(s.journal.log, 0, tail.Offset-1, 0, false, nil)
+		if err != nil {
+			b.Fatal(err)
+		}
+		blocks, err := journalBlockHashesN(s.journal.log, sc.ValidEnd, journalCursorBlock, nil, 0)
+		if err != nil {
+			b.Fatal(err)
+		}
+		prev.Offset, prev.Sequence, prev.Digest = sc.ValidEnd, sc.LastSeq, journalCursorDigest(sc.ValidEnd, journalCursorBlock, blocks)
+	}
+	s.Close()
+	if _, err := readJournalCursor(dir, &prev); err != nil {
+		b.Fatal(err)
+	}
+	b.Run("validate-previous", func(b *testing.B) {
+		for range b.N {
+			if _, err := readJournalCursor(dir, &prev); err != nil {
+				b.Fatal(err)
+			}
+		}
+	})
 }

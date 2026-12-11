@@ -259,7 +259,11 @@ func TestDF41SharedOpenAfterFormatRaise(t *testing.T) {
 	mustOK(t, err)
 	defer w.Close()
 	mustOK(t, w.CreateBucket("b"))
-	if f, err := readStoreFormat(dir); err != nil || f.compactPutAllowed() {
+	// DF73: a new store's first PUT raises journalcompact2 (ZJP2) instead.
+	compactFenced := func(f storeFormat) bool {
+		return f.compactPutAllowed() || slices.Contains(f.Features, journalCompact2Feature)
+	}
+	if f, err := readStoreFormat(dir); err != nil || compactFenced(f) {
 		t.Fatalf("precondition: a fresh store must not allow compact frames yet (%v)", err)
 	}
 	fired := false
@@ -277,7 +281,7 @@ func TestDF41SharedOpenAfterFormatRaise(t *testing.T) {
 	if !fired {
 		t.Fatal("hook did not fire")
 	}
-	if f, ferr := readStoreFormat(dir); ferr != nil || !f.compactPutAllowed() {
+	if f, ferr := readStoreFormat(dir); ferr != nil || !compactFenced(f) {
 		t.Fatalf("the owner's PUT did not raise the compact feature (%v)", ferr)
 	}
 	mustOK(t, err)

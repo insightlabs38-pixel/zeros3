@@ -147,7 +147,7 @@ func TestFB10JournalBinUpgradeReplay(t *testing.T) {
 	jsonRecords, compactRecords := 0, 0
 	scan, _, applyErr, scanErr := scanJournalGroups(f, 0, stat.Size(), 0, false, func(rec journalRecord) error {
 		if rec.recType == recordTypePutObjectRootV2 {
-			if bytes.HasPrefix(rec.payload, []byte(journalBinPut)) {
+			if journalIsBinPut(rec.payload) {
 				compactRecords++
 			} else {
 				jsonRecords++

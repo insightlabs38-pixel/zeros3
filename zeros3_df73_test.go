@@ -145,8 +145,8 @@ func TestDF73BinDeleteGolden(t *testing.T) {
 		VersionID: "01900000-0000-7000-8000-000000000002", ManifestUUID: "01900000-0000-7000-8000-000000000001",
 		ManifestSHA256: hex.EncodeToString(sum[:]), Size: 300, ETag: strings.Repeat("0f", 16), ContentType: "text/plain",
 		ArchivedAt: time.Unix(1700000000, 5).UTC(), Reason: historyReasonDeleted}}
-	// ZJD1 | "b" | "dir/k" | flags MD5+version | UUID | digest | size 300 | version | MD5 | "text/plain" | zigzag seconds | nanos
-	const want = "5a4a44310162056469722f6b03019000000000700080000000000000010102030000000000000000000000000000000000000000000000000000000000ac02019000000000700080000000000000020f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0a746578742f706c61696e80c49fd50c05"
+	// ZJD1 | "b" | "dir/k" | flags MD5+version | UUID | digest | size 300 | version | MD5 | type 3 ("text/plain") | zigzag seconds | nanos
+	const want = "5a4a44310162056469722f6b03019000000000700080000000000000010102030000000000000000000000000000000000000000000000000000000000ac02019000000000700080000000000000020f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0380c49fd50c05"
 	got := hex.EncodeToString(encodeJournalBinDelete(p))
 	if got != want {
 		t.Fatalf("golden changed:\n got %s\nwant %s", got, want)
@@ -190,7 +190,7 @@ func TestDF73StoreCompactDelete(t *testing.T) {
 			s, err := OpenStore(dir)
 			mustOK(t, err)
 			mustOK(t, s.CreateBucket("b"))
-			if f := s.formatSnapshot(); slices.Contains(f.Features, journalCompactDeleteFeature) {
+			if f := s.formatSnapshot(); slices.Contains(f.Features, journalCompact2Feature) {
 				t.Fatal("fence raised before any delete")
 			}
 			var keys []string
@@ -217,7 +217,7 @@ func TestDF73StoreCompactDelete(t *testing.T) {
 			s.mu.Lock()
 			live := df69Dump(t, s, keys)
 			s.mu.Unlock()
-			fenced := slices.Contains(s.formatSnapshot().Features, journalCompactDeleteFeature)
+			fenced := slices.Contains(s.formatSnapshot().Features, journalCompact2Feature)
 			mustOK(t, s.Close())
 			frames := df73Frames(t, dir)
 			compact := 0
@@ -253,7 +253,7 @@ func TestDF73StoreCompactDelete(t *testing.T) {
 	}
 }
 
-// A compact DELETE frame without its fence is refused, not applied, and the
+// ZJP2/ZJD1 frames without their fence are refused, not applied, and the
 // refusal changes nothing on disk.
 func TestDF73CompactDeleteRequiresFence(t *testing.T) {
 	dir := t.TempDir()
@@ -267,7 +267,7 @@ func TestDF73CompactDeleteRequiresFence(t *testing.T) {
 	path := filepath.Join(dir, "FORMAT.json")
 	f, err := readStoreFormat(dir)
 	mustOK(t, err)
-	f.Features = slices.DeleteFunc(f.Features, func(x string) bool { return x == journalCompactDeleteFeature })
+	f.Features = slices.DeleteFunc(f.Features, func(x string) bool { return x == journalCompact2Feature })
 	data, _ := json.MarshalIndent(f, "", "  ")
 	mustOK(t, os.WriteFile(path, data, 0o644))
 	log := filepath.Join(dir, "journal", "visibility.log")
@@ -278,7 +278,7 @@ func TestDF73CompactDeleteRequiresFence(t *testing.T) {
 			s.Close()
 			t.Fatalf("checkpoint=%v: unfenced compact DELETE accepted", ckpt)
 		}
-		if !strings.Contains(err.Error(), "compact DELETE lacks its required format marker") {
+		if !strings.Contains(err.Error(), "lacks its required format marker") {
 			t.Fatalf("checkpoint=%v: %v", ckpt, err)
 		}
 	}
@@ -565,4 +565,123 @@ func TestDF73DeferredSealVerifyRefusesBeforeChange(t *testing.T) {
 			}
 		})
 	}
+}
+
+// df73CheckBinPut2 decodes a PUT payload both ways (DF69's check) and, when it
+// is valid, requires it to re-encode to the same bytes in its generation.
+func df73CheckBinPut2(t *testing.T, data []byte) {
+	t.Helper()
+	df69CheckBinPut(t, data)
+	var p journalPutPayloadV2
+	sum, err := decodeJournalBinPut(data, &p)
+	if err != nil {
+		return
+	}
+	if again := encodeJournalBinPutGen(p, sum, data[3] == '2'); !bytes.Equal(again, data) {
+		t.Fatalf("decoded PUT re-encodes differently:\n%x\n%x", data, again)
+	}
+}
+
+// ZJP2 carries exactly what ZJP1 and JSON carry, smaller, with one encoding
+// per value; multipart ETags and table content types take their compact form.
+func TestDF73BinPut2RoundTrip(t *testing.T) {
+	r := rand.New(rand.NewPCG(73, 5))
+	n, multipart, table := 0, 0, 0
+	for range 5000 {
+		p, sum := df69RandomPut(r)
+		if r.IntN(3) == 0 {
+			p.ContentType = manifestContentTypes[r.IntN(len(manifestContentTypes))]
+		}
+		v1, v2 := encodeJournalBinPutGen(p, sum, false), encodeJournalBinPutGen(p, sum, true)
+		if v2 == nil {
+			continue
+		}
+		n++
+		var a, b journalPutPayloadV2
+		sa, err := decodeJournalBinPut(v2, &b)
+		mustOK(t, err)
+		want := withHexPrev(p)
+		want.ManifestSHA256 = ""
+		if sa != sum || df69PutString(b) != df69PutString(want) {
+			t.Fatalf("ZJP2 round trip %s, want %s", df69PutString(b), df69PutString(p))
+		}
+		if v1 != nil {
+			_, err := decodeJournalBinPut(v1, &a)
+			mustOK(t, err)
+			if df69PutString(a) != df69PutString(b) || len(v2) > len(v1) {
+				t.Fatalf("ZJP1 %d B %s, ZJP2 %d B %s", len(v1), df69PutString(a), len(v2), df69PutString(b))
+			}
+		}
+		if form, _, _ := manifestETagForm(p.ETag); form == zmf4ETagMultipart {
+			multipart++
+		}
+		if _, ok := manifestContentTypeIndex[p.ContentType]; ok {
+			table++
+		}
+		df73CheckBinPut2(t, v2)
+		for range 8 {
+			d := bytes.Clone(v2)
+			switch r.IntN(3) {
+			case 0:
+				d[r.IntN(len(d))] ^= byte(1 + r.IntN(255))
+			case 1:
+				d = d[:r.IntN(len(d))]
+			default:
+				d = append(d, byte(r.Uint32()))
+			}
+			df73CheckBinPut2(t, d)
+		}
+	}
+	if n < 1000 || multipart == 0 || table == 0 {
+		t.Fatalf("encoded %d, multipart %d, table types %d", n, multipart, table)
+	}
+}
+
+func withHexPrev(p journalPutPayloadV2) journalPutPayloadV2 {
+	if p.Previous != nil {
+		c := *p.Previous
+		p.Previous = &c
+	}
+	return p
+}
+
+// Text forms where a compact form exists are refused by the v2 decoder.
+func TestDF73BinPut2Canonical(t *testing.T) {
+	p, sum := df69RandomPut(rand.New(rand.NewPCG(73, 6)))
+	p.Previous, p.ETag, p.ContentType = nil, strings.Repeat("ab", 16)+"-7", "text/plain"
+	good := encodeJournalBinPutGen(p, sum, true)
+	var out journalPutPayloadV2
+	if _, err := decodeJournalBinPut(good, &out); err != nil || out.ETag != p.ETag || out.ContentType != p.ContentType {
+		t.Fatalf("%v %+v", err, out)
+	}
+	// Re-spell the multipart ETag and the content type as text.
+	key := appendManifestString(appendManifestString([]byte(journalBinPut2), p.Bucket), p.Key)
+	root := good[len(key):]
+	u := root[1:17]
+	hdr := append([]byte{root[0] &^ (journalBinMD5 | journalBinMultipart)}, u...)
+	hdr = append(hdr, sum[:]...)
+	hdr = binary.AppendUvarint(hdr, uint64(p.Size))
+	if root[0]&journalBinVersion != 0 {
+		v, _ := nsParseUUID(p.VersionID)
+		hdr = append(hdr, v[:]...)
+	}
+	textETag := append(appendManifestString(append(bytes.Clone(key), hdr...), p.ETag), 3, 0)
+	textType := append(append(bytes.Clone(key), good[len(key):len(good)-2]...), 0)
+	textType = append(appendManifestString(textType, "text/plain"), 0)
+	for name, b := range map[string][]byte{"etag": textETag, "type": textType} {
+		if _, err := decodeJournalBinPut(b, &out); err == nil || !strings.Contains(err.Error(), "noncanonical") {
+			t.Errorf("%s: %v (%x)", name, err, b)
+		}
+	}
+}
+
+func FuzzDF73BinPut2Decode(f *testing.F) {
+	r := rand.New(rand.NewPCG(73, 7))
+	for range 8 {
+		p, sum := df69RandomPut(r)
+		if data := encodeJournalBinPutGen(p, sum, true); data != nil {
+			f.Add(data)
+		}
+	}
+	f.Fuzz(func(t *testing.T, data []byte) { df73CheckBinPut2(t, data) })
 }

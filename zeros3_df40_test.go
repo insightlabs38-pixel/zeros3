@@ -43,10 +43,10 @@ func df40Oracle(t *testing.T, raw []byte) (roots map[string]string, hist map[str
 		t.Fatal(err)
 	}
 	// The oracle declares the compact-payload features (it reads what the
-	// journal says; DF73 added compact DELETE) but never checkpoints, seals or
-	// writes compactly itself.
+	// journal says; DF73 added the second compact generation) but never
+	// checkpoints, seals or writes compactly itself.
 	format, _ := json.MarshalIndent(storeFormat{StoreFormatVersion: storeFormatVersion, CDCFormatVersion: cdcFormatVersion,
-		HashAlgorithm: "sha256", StoreID: newUUIDv7(), Features: []string{journalCompactFeature, journalCompactDeleteFeature}}, "", "  ")
+		HashAlgorithm: "sha256", StoreID: newUUIDv7(), Features: []string{journalCompactFeature, journalCompact2Feature}}, "", "  ")
 	if err := os.WriteFile(filepath.Join(dir, "FORMAT.json"), format, 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -520,7 +520,7 @@ func df40PutPayloads(t *testing.T, raw []byte) (compact, js int) {
 	t.Helper()
 	_, applyErr, err := scanJournalRange(bytes.NewReader(raw), 0, int64(len(raw)), 0, true, func(r journalRecord) error {
 		if r.recType == recordTypePutObjectRootV2 {
-			if bytes.HasPrefix(r.payload, []byte(journalBinPut)) {
+			if journalIsBinPut(r.payload) {
 				compact++
 			} else {
 				js++
@@ -539,13 +539,14 @@ func df40PutPayloads(t *testing.T, raw []byte) (compact, js int) {
 // oracle; a journal holding them without the fence refuses; the off switch
 // keeps JSON.
 func TestDF40CompactFrames(t *testing.T) {
+	// DF73: new stores write the second compact generation; this test pins the
+	// DF40 profile (ZJP1 behind journalcompact), which DF40-DF72 builds open.
+	t.Setenv("ZEROS3_JOURNAL_COMPACT", "put")
 	dir := t.TempDir()
 	s, err := OpenStore(dir)
 	mustOK(t, err)
 	mustOK(t, s.CreateBucket("b"))
-	// DF73: new stores record "delete" (compact PUT and DELETE); the PUT fence
-	// is still raised lazily.
-	if f := s.formatSnapshot(); slices.Contains(f.Features, journalCompactFeature) || f.JournalCompact != journalCompactDelete {
+	if f := s.formatSnapshot(); slices.Contains(f.Features, journalCompactFeature) || f.JournalCompact != journalSealAuto {
 		t.Fatalf("fence or marker wrong before the first PUT: %+v", f)
 	}
 	r := rand.New(rand.NewPCG(40, 1))
