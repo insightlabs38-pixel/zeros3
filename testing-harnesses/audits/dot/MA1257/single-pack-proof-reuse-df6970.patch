@@ -1,0 +1,99 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -46419,13 +46419,20 @@
+ // that is not a throttle or server error; it returns remoteRetryable to try
+ // again. Each attempt holds one fan-out slot and has its own deadline.
+ func (r *remoteStore) do(ctx context.Context, op, method, rawURL string, body []byte, hdr map[string]string, handle func(*http.Response) error) error {
++	return r.doProved(ctx, op, method, rawURL, body, "", hdr, handle)
++}
++
++// doProved lets an existing proof of the same owned body avoid rehashing it.
++func (r *remoteStore) doProved(ctx context.Context, op, method, rawURL string, body []byte, payload string, hdr map[string]string, handle func(*http.Response) error) error {
+ 	if r.creds.AccessKeyID == "" || r.creds.SecretAccessKey == "" {
+ 		return fmt.Errorf("remote %s: ZEROS3_REMOTE_ACCESS_KEY_ID and ZEROS3_REMOTE_SECRET_ACCESS_KEY are not set", op)
+ 	}
+-	payload := emptySHA256Hex
+-	if len(body) > 0 {
+-		sum := sha256.Sum256(body)
+-		payload = hex.EncodeToString(sum[:])
++	if payload == "" {
++		payload = emptySHA256Hex
++		if len(body) > 0 {
++			sum := sha256.Sum256(body)
++			payload = hex.EncodeToString(sum[:])
++		}
+ 	}
+ 	var last error
+ 	for attempt := range remoteAttempts {
+@@ -46641,8 +46648,12 @@
+ }
+ 
+ func (r *remoteStore) put(ctx context.Context, key, query string, data []byte) (string, error) {
++	return r.putProved(ctx, key, query, data, "")
++}
++
++func (r *remoteStore) putProved(ctx context.Context, key, query string, data []byte, payload string) (string, error) {
+ 	var etag string
+-	err := r.do(ctx, "put "+key, http.MethodPut, r.objectURL(key, query), data, nil, func(resp *http.Response) error {
++	err := r.doProved(ctx, "put "+key, http.MethodPut, r.objectURL(key, query), data, payload, nil, func(resp *http.Response) error {
+ 		if resp.StatusCode != http.StatusOK {
+ 			return remoteStatusError(resp)
+ 		}
+@@ -48647,21 +48658,40 @@
+ 		size += int64(len(trailer))
+ 	}
+ 	// The object's SHA-256 names a bundle; a single pack keeps its id.
+-	h := sha256.New()
+-	if _, err := io.Copy(h, io.MultiReader(readers...)); err != nil {
+-		return size, 0, 0, err
++	var prepared []byte
++	var sum string
++	if len(g) == 1 && size > 0 && size <= remotePartBytes {
++		prepared = make([]byte, size)
++		if _, e := io.ReadFull(readers[0], prepared); e != nil {
++			return size, 0, 0, e
++		}
++		digest := sha256.Sum256(prepared)
++		sum = hex.EncodeToString(digest[:])
++	} else {
++		h := sha256.New()
++		if _, e := io.Copy(h, io.MultiReader(readers...)); e != nil {
++			return size, 0, 0, e
++		}
++		sum = hex.EncodeToString(h.Sum(nil))
+ 	}
+-	sum := hex.EncodeToString(h.Sum(nil))
+ 	key := "packs/" + g[0].info.id + packFileSuffix
+ 	if len(g) > 1 {
+ 		key = "bundles/" + sum + remoteBundleSuffix
+ 	}
+-	for _, r := range readers {
+-		r.(io.Seeker).Seek(0, io.SeekStart)
++	if prepared == nil {
++		for _, r := range readers {
++			r.(io.Seeker).Seek(0, io.SeekStart)
++		}
+ 	}
+ 	fireTestHook(hookRemoteBeforeUpload)
+-	if err := rs.upload(ctx, key, io.MultiReader(readers...), size); err != nil {
+-		return size, 0, 0, err
++	var uploadErr error
++	if prepared != nil {
++		_, uploadErr = rs.putProved(ctx, key, "", prepared, sum)
++	} else {
++		uploadErr = rs.upload(ctx, key, io.MultiReader(readers...), size)
++	}
++	if uploadErr != nil {
++		return size, 0, 0, uploadErr
+ 	}
+ 	fireTestHook(hookRemoteAfterUpload)
+ 	// Verification reads the stored object back; neither the ETag nor the
+@@ -103481,7 +103511,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "70d015f6f544a60be9c1fc0a09d1d400b42cb271a6dead47a774c4a86dce1d2e"
++const rgProducerSource = "71f030844bc1a1f0a26e100729f3a9606ef54585a0e2c45929e21648e611dd0c"
+ 
+ // END rgProducerSource
+ 
