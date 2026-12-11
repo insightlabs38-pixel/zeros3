@@ -1,0 +1,44 @@
+=== RUN   TestMA1223SerialRecallProof
+=== RUN   TestMA1223SerialRecallProof/4/false
+    ma1223_test.go:129: input=4 bundled=false pair=0 reuse=false packs=4 wire=4343894 gets=4 cpu=21199000 wall=23760358 alloc=17782248 mallocs=1450 signed=1
+    ma1223_test.go:129: input=4 bundled=false pair=0 reuse=true packs=4 wire=4343894 gets=4 cpu=18247000 wall=21718804 alloc=10075904 mallocs=1101 signed=1
+    ma1223_test.go:129: input=4 bundled=false pair=1 reuse=true packs=4 wire=4343894 gets=4 cpu=17424000 wall=22717846 alloc=5855080 mallocs=1107 signed=1
+    ma1223_test.go:129: input=4 bundled=false pair=1 reuse=false packs=4 wire=4343894 gets=4 cpu=16272000 wall=18956051 alloc=9485336 mallocs=1124 signed=1
+    ma1223_test.go:129: input=4 bundled=false pair=2 reuse=false packs=4 wire=4343894 gets=4 cpu=16091000 wall=20443955 alloc=9485736 mallocs=1117 signed=1
+    ma1223_test.go:129: input=4 bundled=false pair=2 reuse=true packs=4 wire=4343894 gets=4 cpu=13874000 wall=17519385 alloc=5813232 mallocs=1096 signed=1
+    ma1223_test.go:129: input=4 bundled=false pair=3 reuse=true packs=4 wire=4343894 gets=4 cpu=13990000 wall=17845532 alloc=5848304 mallocs=1110 signed=1
+    ma1223_test.go:129: input=4 bundled=false pair=3 reuse=false packs=4 wire=4343894 gets=4 cpu=12599000 wall=18171258 alloc=9481800 mallocs=1107 signed=1
+=== RUN   TestMA1223SerialRecallProof/4/true
+    ma1223_test.go:129: input=4 bundled=true pair=0 reuse=false packs=4 wire=4343894 gets=4 cpu=21323000 wall=23147448 alloc=20496296 mallocs=1434 signed=1
+    ma1223_test.go:129: input=4 bundled=true pair=0 reuse=true packs=4 wire=4343894 gets=4 cpu=16216000 wall=19794626 alloc=5847224 mallocs=1102 signed=1
+    ma1223_test.go:129: input=4 bundled=true pair=1 reuse=true packs=4 wire=4343894 gets=4 cpu=14344000 wall=18462107 alloc=10017032 mallocs=1105 signed=1
+    ma1223_test.go:129: input=4 bundled=true pair=1 reuse=false packs=4 wire=4343894 gets=4 cpu=14612000 wall=19002527 alloc=9481680 mallocs=1110 signed=1
+    ma1223_test.go:129: input=4 bundled=true pair=2 reuse=false packs=4 wire=4343894 gets=4 cpu=13471000 wall=19355985 alloc=9476360 mallocs=1116 signed=1
+    ma1223_test.go:129: input=4 bundled=true pair=2 reuse=true packs=4 wire=4343894 gets=4 cpu=15221000 wall=19573594 alloc=5854880 mallocs=1108 signed=1
+    ma1223_test.go:129: input=4 bundled=true pair=3 reuse=true packs=4 wire=4343894 gets=4 cpu=14795000 wall=20553475 alloc=5855344 mallocs=1111 signed=1
+    ma1223_test.go:129: input=4 bundled=true pair=3 reuse=false packs=4 wire=4343894 gets=4 cpu=18404000 wall=23027883 alloc=9484112 mallocs=1113 signed=1
+=== RUN   TestMA1223SerialRecallProof/24/false
+    ma1223_test.go:129: input=24 bundled=false pair=0 reuse=false packs=24 wire=25556529 gets=24 cpu=130093000 wall=218043907 alloc=63622936 mallocs=7525 signed=6
+    ma1223_test.go:129: input=24 bundled=false pair=0 reuse=true packs=24 wire=25556529 gets=24 cpu=83741000 wall=126817851 alloc=10177432 mallocs=6520 signed=6
+    ma1223_test.go:129: input=24 bundled=false pair=1 reuse=true packs=24 wire=25556529 gets=24 cpu=83976000 wall=115461384 alloc=9706096 mallocs=6480 signed=6
+    ma1223_test.go:129: input=24 bundled=false pair=1 reuse=false packs=24 wire=25556529 gets=24 cpu=89414000 wall=117728647 alloc=41848040 mallocs=6576 signed=6
+    ma1223_test.go:129: input=24 bundled=false pair=2 reuse=false packs=24 wire=25556529 gets=24 cpu=86654000 wall=114640956 alloc=37731024 mallocs=6587 signed=6
+    ma1223_test.go:129: input=24 bundled=false pair=2 reuse=true packs=24 wire=25556529 gets=24 cpu=163443000 wall=193512651 alloc=9670832 mallocs=6479 signed=6
+    ma1223_test.go:129: input=24 bundled=false pair=3 reuse=true packs=24 wire=25556529 gets=24 cpu=157319000 wall=182974795 alloc=9670880 mallocs=6479 signed=6
+    ma1223_test.go:129: input=24 bundled=false pair=3 reuse=false packs=24 wire=25556529 gets=24 cpu=164459000 wall=184128271 alloc=37653904 mallocs=6566 signed=6
+=== RUN   TestMA1223SerialRecallProof/24/true
+    ma1223_test.go:129: input=24 bundled=true pair=0 reuse=false packs=24 wire=25556529 gets=24 cpu=134237000 wall=156856515 alloc=60391688 mallocs=7485 signed=6
+    ma1223_test.go:129: input=24 bundled=true pair=0 reuse=true packs=24 wire=25556529 gets=24 cpu=76983000 wall=103206089 alloc=10102400 mallocs=6551 signed=6
+    ma1223_test.go:129: input=24 bundled=true pair=1 reuse=true packs=24 wire=25556529 gets=24 cpu=80315000 wall=114331162 alloc=9712304 mallocs=6511 signed=6
+    ma1223_test.go:129: input=24 bundled=true pair=1 reuse=false packs=24 wire=25556529 gets=24 cpu=85267000 wall=108146948 alloc=42131344 mallocs=6604 signed=6
+    ma1223_test.go:129: input=24 bundled=true pair=2 reuse=false packs=24 wire=25556529 gets=24 cpu=84859000 wall=107572214 alloc=46064392 mallocs=6614 signed=6
+    ma1223_test.go:129: input=24 bundled=true pair=2 reuse=true packs=24 wire=25556529 gets=24 cpu=80702000 wall=107318192 alloc=9738912 mallocs=6503 signed=6
+    ma1223_test.go:129: input=24 bundled=true pair=3 reuse=true packs=24 wire=25556529 gets=24 cpu=72776000 wall=99234309 alloc=9673280 mallocs=6499 signed=6
+    ma1223_test.go:129: input=24 bundled=true pair=3 reuse=false packs=24 wire=25556529 gets=24 cpu=87960000 wall=109423404 alloc=46045472 mallocs=6604 signed=6
+--- PASS: TestMA1223SerialRecallProof (8.84s)
+    --- PASS: TestMA1223SerialRecallProof/4/false (0.57s)
+    --- PASS: TestMA1223SerialRecallProof/4/true (0.53s)
+    --- PASS: TestMA1223SerialRecallProof/24/false (4.71s)
+    --- PASS: TestMA1223SerialRecallProof/24/true (3.04s)
+PASS
+ok  	zeros3	8.855s
