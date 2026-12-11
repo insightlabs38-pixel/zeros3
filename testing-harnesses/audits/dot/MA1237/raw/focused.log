@@ -1,0 +1,28 @@
+=== RUN   TestMA1237Parallel
+=== RUN   TestMA1237Parallel/0/0
+    ma1237_test.go:277: pair=0 mode=0 body=98439710 digest=d07ba508e149489579e14ff08e36bbe92455b07fd0257c204a7b91a1406458c9 source_reads=196879420 parts=6 declared_bytes=98439710 max_roundtrips=4 alloc=125255760 hashes_done_ns=125107772 first_part_ns=125997812 through_complete_ns=1213054021
+=== RUN   TestMA1237Parallel/0/1
+    ma1237_test.go:277: pair=0 mode=1 body=98439710 digest=d07ba508e149489579e14ff08e36bbe92455b07fd0257c204a7b91a1406458c9 source_reads=196879420 parts=6 declared_bytes=98439710 max_roundtrips=4 alloc=116416160 hashes_done_ns=165698579 first_part_ns=22293491 through_complete_ns=432891343
+=== RUN   TestMA1237Parallel/1/1
+    ma1237_test.go:277: pair=1 mode=1 body=98439710 digest=d07ba508e149489579e14ff08e36bbe92455b07fd0257c204a7b91a1406458c9 source_reads=196879420 parts=6 declared_bytes=98439710 max_roundtrips=4 alloc=119752648 hashes_done_ns=209516963 first_part_ns=23137286 through_complete_ns=481176947
+=== RUN   TestMA1237Parallel/1/0
+    ma1237_test.go:277: pair=1 mode=0 body=98439710 digest=d07ba508e149489579e14ff08e36bbe92455b07fd0257c204a7b91a1406458c9 source_reads=196879420 parts=6 declared_bytes=98439710 max_roundtrips=4 alloc=122957304 hashes_done_ns=125866600 first_part_ns=126766926 through_complete_ns=1206342675
+=== RUN   TestMA1237Parallel/2/0
+    ma1237_test.go:277: pair=2 mode=0 body=98439710 digest=d07ba508e149489579e14ff08e36bbe92455b07fd0257c204a7b91a1406458c9 source_reads=196879420 parts=6 declared_bytes=98439710 max_roundtrips=4 alloc=124880664 hashes_done_ns=136595613 first_part_ns=137504161 through_complete_ns=536110478
+=== RUN   TestMA1237Parallel/2/1
+    ma1237_test.go:277: pair=2 mode=1 body=98439710 digest=d07ba508e149489579e14ff08e36bbe92455b07fd0257c204a7b91a1406458c9 source_reads=196879420 parts=6 declared_bytes=98439710 max_roundtrips=4 alloc=119015520 hashes_done_ns=156096410 first_part_ns=22835350 through_complete_ns=462453668
+=== RUN   TestMA1237Parallel/3/1
+    ma1237_test.go:277: pair=3 mode=1 body=98439710 digest=d07ba508e149489579e14ff08e36bbe92455b07fd0257c204a7b91a1406458c9 source_reads=196879420 parts=6 declared_bytes=98439710 max_roundtrips=4 alloc=119712544 hashes_done_ns=211605065 first_part_ns=22765726 through_complete_ns=434772168
+=== RUN   TestMA1237Parallel/3/0
+    ma1237_test.go:277: pair=3 mode=0 body=98439710 digest=d07ba508e149489579e14ff08e36bbe92455b07fd0257c204a7b91a1406458c9 source_reads=196879420 parts=6 declared_bytes=98439710 max_roundtrips=4 alloc=123463000 hashes_done_ns=136769325 first_part_ns=137715079 through_complete_ns=528646473
+--- PASS: TestMA1237Parallel (6.86s)
+    --- PASS: TestMA1237Parallel/0/0 (1.34s)
+    --- PASS: TestMA1237Parallel/0/1 (0.59s)
+    --- PASS: TestMA1237Parallel/1/1 (0.59s)
+    --- PASS: TestMA1237Parallel/1/0 (1.35s)
+    --- PASS: TestMA1237Parallel/2/0 (0.64s)
+    --- PASS: TestMA1237Parallel/2/1 (0.58s)
+    --- PASS: TestMA1237Parallel/3/1 (1.11s)
+    --- PASS: TestMA1237Parallel/3/0 (0.65s)
+PASS
+ok  	zeros3	6.862s
