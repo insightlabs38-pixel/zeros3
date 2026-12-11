@@ -1,0 +1,5 @@
+# MA1153: current-source typed metadata port is held at the DF70 counter check
+
+The exact DF69/70 source accepted the port at zero fuzz. Producer key table is unchanged. The focused run passed the six native typed and wrapper routes, 72 signed ranges; two varied SST-flush cases, 256 signed ranges and two whole reads; width checks, deep Verify, DF69 replay and strict producer identity. It then **failed** DF70's existing prefetch accounting test: bytes were exact and piece reads/bytes/shared hits matched, but the store-cache miss counter was 4 with prefetch vs 2 without on the first whole-response comparison. Race qualification did not start because the focused gate failed.
+
+Keep the tentative code as an **experiment**, not assumed-ready or merged. MA1156 repeats the identical accounting control on untouched integrated DF69/70 and this trial source, isolated from other tests, before attributing the mismatch or editing production behavior. No performance or no-fallback generalization beyond the actual evidence.
