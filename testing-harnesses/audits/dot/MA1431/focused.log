@@ -1,0 +1,34 @@
+=== RUN   TestMA1431StageProgress
+=== RUN   TestMA1431StageProgress/8192
+=== RUN   TestMA1431StageProgress/8192/roomy
+    ma1431_stage_progress_test.go:106: MA1431 size=8192 lane=roomy allowance=0 written=1 retired=2 bytes_written=308801 reclaimed=1306655 stage_deferred=false floor_deferred=0
+=== RUN   TestMA1431StageProgress/8192/floor
+    ma1431_stage_progress_test.go:106: MA1431 size=8192 lane=floor allowance=341569 written=0 retired=1 bytes_written=0 reclaimed=807728 stage_deferred=false floor_deferred=1
+=== RUN   TestMA1431StageProgress/8192/cap-fit
+    ma1431_stage_progress_test.go:106: MA1431 size=8192 lane=cap-fit allowance=341569 written=1 retired=2 bytes_written=308801 reclaimed=1306655 stage_deferred=false floor_deferred=0
+=== RUN   TestMA1431StageProgress/8192/cap-fail
+    ma1431_stage_progress_test.go:106: MA1431 size=8192 lane=cap-fail allowance=16384 written=0 retired=0 bytes_written=0 reclaimed=0 stage_deferred=true floor_deferred=0
+    ma1431_stage_progress_test.go:115: MA1431 fallback size=8192 reclaim=807728
+=== RUN   TestMA1431StageProgress/24576
+=== RUN   TestMA1431StageProgress/24576/roomy
+    ma1431_stage_progress_test.go:106: MA1431 size=24576 lane=roomy allowance=0 written=1 retired=2 bytes_written=835800 reclaimed=3927424 stage_deferred=false floor_deferred=0
+=== RUN   TestMA1431StageProgress/24576/floor
+    ma1431_stage_progress_test.go:106: MA1431 size=24576 lane=floor allowance=868568 written=0 retired=1 bytes_written=0 reclaimed=2381408 stage_deferred=false floor_deferred=1
+=== RUN   TestMA1431StageProgress/24576/cap-fit
+    ma1431_stage_progress_test.go:106: MA1431 size=24576 lane=cap-fit allowance=868568 written=1 retired=2 bytes_written=835800 reclaimed=3927424 stage_deferred=false floor_deferred=0
+=== RUN   TestMA1431StageProgress/24576/cap-fail
+    ma1431_stage_progress_test.go:106: MA1431 size=24576 lane=cap-fail allowance=16384 written=0 retired=0 bytes_written=0 reclaimed=0 stage_deferred=true floor_deferred=0
+    ma1431_stage_progress_test.go:115: MA1431 fallback size=24576 reclaim=2381408
+--- PASS: TestMA1431StageProgress (0.37s)
+    --- PASS: TestMA1431StageProgress/8192 (0.13s)
+        --- PASS: TestMA1431StageProgress/8192/roomy (0.04s)
+        --- PASS: TestMA1431StageProgress/8192/floor (0.01s)
+        --- PASS: TestMA1431StageProgress/8192/cap-fit (0.03s)
+        --- PASS: TestMA1431StageProgress/8192/cap-fail (0.02s)
+    --- PASS: TestMA1431StageProgress/24576 (0.24s)
+        --- PASS: TestMA1431StageProgress/24576/roomy (0.07s)
+        --- PASS: TestMA1431StageProgress/24576/floor (0.02s)
+        --- PASS: TestMA1431StageProgress/24576/cap-fit (0.07s)
+        --- PASS: TestMA1431StageProgress/24576/cap-fail (0.04s)
+PASS
+ok  	zeros3	0.384s
