@@ -1,0 +1,56 @@
+=== RUN   TestMA1177TierStatus
+=== RUN   TestMA1177TierStatus/curl-8.14.1
+    ma1177_test.go:149: family=curl-8.14.1 pair=0 variant=0 cpu=34893000 alloc=14838976 loose=32 warm=4
+    ma1177_test.go:149: family=curl-8.14.1 pair=0 variant=1 cpu=7233000 alloc=1738544 loose=32 warm=4
+    ma1177_test.go:149: family=curl-8.14.1 pair=0 variant=2 cpu=28325000 alloc=14874552 loose=32 warm=4
+    ma1177_test.go:149: family=curl-8.14.1 pair=0 variant=3 cpu=8293000 alloc=1725064 loose=32 warm=4
+    ma1177_test.go:149: family=curl-8.14.1 pair=1 variant=1 cpu=6809000 alloc=1738544 loose=32 warm=4
+    ma1177_test.go:149: family=curl-8.14.1 pair=1 variant=3 cpu=7268000 alloc=1738544 loose=32 warm=4
+    ma1177_test.go:149: family=curl-8.14.1 pair=1 variant=0 cpu=20197000 alloc=14833504 loose=32 warm=4
+    ma1177_test.go:149: family=curl-8.14.1 pair=1 variant=2 cpu=25535000 alloc=14833920 loose=32 warm=4
+    ma1177_test.go:149: family=curl-8.14.1 pair=2 variant=2 cpu=25583000 alloc=14861072 loose=32 warm=4
+    ma1177_test.go:149: family=curl-8.14.1 pair=2 variant=0 cpu=21391000 alloc=14847192 loose=32 warm=4
+    ma1177_test.go:149: family=curl-8.14.1 pair=2 variant=3 cpu=8401000 alloc=1738544 loose=32 warm=4
+    ma1177_test.go:149: family=curl-8.14.1 pair=2 variant=1 cpu=7358000 alloc=1738544 loose=32 warm=4
+    ma1177_test.go:149: family=curl-8.14.1 pair=3 variant=3 cpu=8792000 alloc=1738544 loose=32 warm=4
+    ma1177_test.go:149: family=curl-8.14.1 pair=3 variant=2 cpu=25300000 alloc=14847712 loose=32 warm=4
+    ma1177_test.go:149: family=curl-8.14.1 pair=3 variant=1 cpu=9989000 alloc=1738544 loose=32 warm=4
+    ma1177_test.go:149: family=curl-8.14.1 pair=3 variant=0 cpu=31151000 alloc=14833920 loose=32 warm=4
+    ma1177_test.go:171: endtoend family=curl-8.14.1 pair=0 variant=false cpu=97465000 alloc=47515376
+    ma1177_test.go:171: endtoend family=curl-8.14.1 pair=0 variant=true cpu=68649000 alloc=35025016
+    ma1177_test.go:171: endtoend family=curl-8.14.1 pair=1 variant=true cpu=71848000 alloc=35009072
+    ma1177_test.go:171: endtoend family=curl-8.14.1 pair=1 variant=false cpu=81129000 alloc=47561944
+    ma1177_test.go:171: endtoend family=curl-8.14.1 pair=2 variant=false cpu=82045000 alloc=47473560
+    ma1177_test.go:171: endtoend family=curl-8.14.1 pair=2 variant=true cpu=67884000 alloc=34992016
+    ma1177_test.go:171: endtoend family=curl-8.14.1 pair=3 variant=true cpu=69527000 alloc=35005288
+    ma1177_test.go:171: endtoend family=curl-8.14.1 pair=3 variant=false cpu=87605000 alloc=47472360
+=== RUN   TestMA1177TierStatus/nginx-1.28.0
+    ma1177_test.go:149: family=nginx-1.28.0 pair=0 variant=0 cpu=14812000 alloc=5865552 loose=32 warm=4
+    ma1177_test.go:149: family=nginx-1.28.0 pair=0 variant=1 cpu=6614000 alloc=1447984 loose=32 warm=4
+    ma1177_test.go:149: family=nginx-1.28.0 pair=0 variant=2 cpu=14168000 alloc=5870800 loose=32 warm=4
+    ma1177_test.go:149: family=nginx-1.28.0 pair=0 variant=3 cpu=6152000 alloc=1455664 loose=32 warm=4
+    ma1177_test.go:149: family=nginx-1.28.0 pair=1 variant=1 cpu=5605000 alloc=1442184 loose=32 warm=4
+    ma1177_test.go:149: family=nginx-1.28.0 pair=1 variant=3 cpu=5744000 alloc=1442184 loose=32 warm=4
+    ma1177_test.go:149: family=nginx-1.28.0 pair=1 variant=0 cpu=13382000 alloc=5879240 loose=32 warm=4
+    ma1177_test.go:149: family=nginx-1.28.0 pair=1 variant=2 cpu=13034000 alloc=5852088 loose=32 warm=4
+    ma1177_test.go:149: family=nginx-1.28.0 pair=2 variant=2 cpu=12475000 alloc=5865568 loose=32 warm=4
+    ma1177_test.go:149: family=nginx-1.28.0 pair=2 variant=0 cpu=13129000 alloc=5865776 loose=32 warm=4
+    ma1177_test.go:149: family=nginx-1.28.0 pair=2 variant=3 cpu=5803000 alloc=1442184 loose=32 warm=4
+    ma1177_test.go:149: family=nginx-1.28.0 pair=2 variant=1 cpu=5349000 alloc=1442184 loose=32 warm=4
+    ma1177_test.go:149: family=nginx-1.28.0 pair=3 variant=3 cpu=5746000 alloc=1442184 loose=32 warm=4
+    ma1177_test.go:149: family=nginx-1.28.0 pair=3 variant=2 cpu=12166000 alloc=5844080 loose=32 warm=4
+    ma1177_test.go:149: family=nginx-1.28.0 pair=3 variant=1 cpu=6385000 alloc=1456200 loose=32 warm=4
+    ma1177_test.go:149: family=nginx-1.28.0 pair=3 variant=0 cpu=12891000 alloc=5879280 loose=32 warm=4
+    ma1177_test.go:171: endtoend family=nginx-1.28.0 pair=0 variant=false cpu=41134000 alloc=16338384
+    ma1177_test.go:171: endtoend family=nginx-1.28.0 pair=0 variant=true cpu=42104000 alloc=12270288
+    ma1177_test.go:171: endtoend family=nginx-1.28.0 pair=1 variant=true cpu=41189000 alloc=12318296
+    ma1177_test.go:171: endtoend family=nginx-1.28.0 pair=1 variant=false cpu=47822000 alloc=16371672
+    ma1177_test.go:171: endtoend family=nginx-1.28.0 pair=2 variant=false cpu=46690000 alloc=16304936
+    ma1177_test.go:171: endtoend family=nginx-1.28.0 pair=2 variant=true cpu=32962000 alloc=12298984
+    ma1177_test.go:171: endtoend family=nginx-1.28.0 pair=3 variant=true cpu=41326000 alloc=12278720
+    ma1177_test.go:171: endtoend family=nginx-1.28.0 pair=3 variant=false cpu=40586000 alloc=16373008
+--- PASS: TestMA1177TierStatus (3.70s)
+    --- PASS: TestMA1177TierStatus/curl-8.14.1 (2.48s)
+    --- PASS: TestMA1177TierStatus/nginx-1.28.0 (1.21s)
+PASS
+ok  	zeros3	3.704s
