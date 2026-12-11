@@ -1,0 +1,242 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -48519,10 +48519,35 @@
+ }
+ 
+ type remoteReadIndex struct {
+-	rawLog  uint8
+-	align   int64
+-	entries []remoteReadEntry
+-	bytes   int64
++	rawLog uint8
++	align  int64
++	wire   []byte   // immutable, read-index hash verified before caching
++	pos    []uint32 // payload starts in the common ≤4 GiB index
++	wide   []int    // preserve larger index geometry
++	bytes  int64    // existing wire-size cache charge; residency evaluated separately
++	cacheKey remoteReadIndexKey
++	cachePrev, cacheNext *remoteReadIndex
++}
++
++func (ri *remoteReadIndex) count() int { return len(ri.pos) + len(ri.wide) }
++
++func (ri *remoteReadIndex) row(i int) []byte {
++	at := remoteReadIndexHeader + i*remoteReadIndexEntry
++	return ri.wire[at:at+remoteReadIndexEntry]
++}
++
++func (ri *remoteReadIndex) entry(i int) remoteReadEntry {
++    e := ri.row(i)
++    at := ri.start(i)
++    end := at + int(binary.LittleEndian.Uint32(e[12:16]))
++    return remoteReadEntry{off: binary.LittleEndian.Uint64(e), kind: e[8], data: ri.wire[at:end:end]}
++}
++
++func (ri *remoteReadIndex) start(i int) int {
++	if ri.wide != nil {
++		return ri.wide[i]
++	}
++	return int(ri.pos[i])
+ }
+ 
+ // rawGrid returns where the second raw block of a record whose payload is
+@@ -48545,11 +48570,16 @@
+ }
+ 
+ func (ri *remoteReadIndex) find(off uint64) (remoteReadEntry, bool) {
+-	i, ok := slices.BinarySearchFunc(ri.entries, off, func(e remoteReadEntry, off uint64) int { return cmp.Compare(e.off, off) })
+-	if !ok {
++	n := ri.count()
++	i := sort.Search(n, func(i int) bool { return binary.LittleEndian.Uint64(ri.row(i)) >= off })
++	if i == n {
++		return remoteReadEntry{}, false
++	}
++	e := ri.row(i)
++	if binary.LittleEndian.Uint64(e) != off {
+ 		return remoteReadEntry{}, false
+ 	}
+-	return ri.entries[i], true
++	return ri.entry(i), true
+ }
+ 
+ // isBlockedCodec reports a restartable record layout (block header and table first).
+@@ -48668,14 +48698,25 @@
+ 		return bad("bad entry count")
+ 	}
+ 	at := remoteReadIndexHeader + int(count)*remoteReadIndexEntry
+-	ri.entries = make([]remoteReadEntry, count)
+-	for i := range ri.entries {
++	ri.wire = b
++	if uint64(len(b)) <= uint64(^uint32(0)) {
++		ri.pos = make([]uint32, count)
++	} else {
++		ri.wide = make([]int, count)
++	}
++	var prev uint64
++	for i := range int(count) {
+ 		e := b[remoteReadIndexHeader+i*remoteReadIndexEntry:]
+ 		off, kind, n := binary.LittleEndian.Uint64(e), e[8], int(binary.LittleEndian.Uint32(e[12:16]))
+-		if kind > remoteReadRecord || e[9]|e[10]|e[11] != 0 || i > 0 && off <= ri.entries[i-1].off || n > len(b)-at {
++		if kind > remoteReadRecord || e[9]|e[10]|e[11] != 0 || i > 0 && off <= prev || n > len(b)-at {
+ 			return bad(fmt.Sprintf("bad entry %d", i))
+ 		}
+-		ri.entries[i] = remoteReadEntry{off: off, kind: kind, data: b[at : at+n : at+n]}
++		if ri.wide != nil {
++			ri.wide[i] = at
++		} else {
++			ri.pos[i] = uint32(at)
++		}
++		prev = off
+ 		at += n
+ 	}
+ 	if at != len(b) {
+@@ -48685,12 +48726,47 @@
+ }
+ 
+ // remoteReadIndexes caches parsed read indexes by stub path and digest (LRU).
+-var remoteReadIndexes = struct {
++var remoteReadIndexes = remoteReadIndexCache{m: map[remoteReadIndexKey]*remoteReadIndex{}}
++
++type remoteReadIndexCache struct {
+ 	sync.Mutex
+-	m     map[remoteReadIndexKey]*remoteReadIndex
+-	order []remoteReadIndexKey // least recently used first
+-	used  int64
+-}{m: map[remoteReadIndexKey]*remoteReadIndex{}}
++	m map[remoteReadIndexKey]*remoteReadIndex
++	least, most *remoteReadIndex
++	used int64
++}
++
++// These queue operations are called with the cache locked. An evicted
++// index must not keep other cached indexes alive via detached links.
++func (c *remoteReadIndexCache) detach(ri *remoteReadIndex) {
++	if ri.cachePrev != nil {
++		ri.cachePrev.cacheNext = ri.cacheNext
++	} else {
++		c.least = ri.cacheNext
++	}
++	if ri.cacheNext != nil {
++		ri.cacheNext.cachePrev = ri.cachePrev
++	} else {
++		c.most = ri.cachePrev
++	}
++	ri.cachePrev, ri.cacheNext = nil, nil
++}
++
++func (c *remoteReadIndexCache) append(ri *remoteReadIndex) {
++	ri.cachePrev = c.most
++	if c.most != nil {
++		c.most.cacheNext = ri
++	} else {
++		c.least = ri
++	}
++	c.most = ri
++}
++
++func (c *remoteReadIndexCache) touch(ri *remoteReadIndex) {
++	if c.most != ri {
++		c.detach(ri)
++		c.append(ri)
++	}
++}
+ 
+ type remoteReadIndexKey struct{ path, sha string }
+ 
+@@ -48704,9 +48780,7 @@
+ 	c := &remoteReadIndexes
+ 	c.Lock()
+ 	if ri := c.m[k]; ri != nil {
+-		if i := slices.Index(c.order, k); i >= 0 {
+-			c.order = append(slices.Delete(c.order, i, i+1), k)
+-		}
++		c.touch(ri)
+ 		c.Unlock()
+ 		return ri
+ 	}
+@@ -48735,12 +48809,15 @@
+ 	if old := c.m[k]; old != nil {
+ 		return old
+ 	}
+-	c.m[k], c.order, c.used = ri, append(c.order, k), c.used+ri.bytes
+-	for c.used > remoteReadIndexCacheBytes && len(c.order) > 1 {
+-		v := c.order[0]
+-		c.order = c.order[1:]
+-		c.used -= c.m[v].bytes
+-		delete(c.m, v)
++	c.m[k], c.used = ri, c.used+ri.bytes
++	ri.cacheKey = k
++	c.append(ri)
++	for c.used > remoteReadIndexCacheBytes && len(c.m) > 1 {
++		victim := c.least
++		c.used -= victim.bytes
++		delete(c.m, victim.cacheKey)
++		victim.cacheKey = remoteReadIndexKey{}
++		c.detach(victim)
+ 	}
+ 	return ri
+ }
+@@ -104075,7 +104152,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "8337c7e0fc87a1c0851bb2c3e7229a41499fa50329569539ca7302ea603f01b2"
++const rgProducerSource = "b5ec1cd33f5a633b15301c994d0e53b86e1b62ae5e9097fe18a72097deca4644"
+ 
+ // END rgProducerSource
+ 
+--- a/zeros3_df23_test.go
++++ b/zeros3_df23_test.go
+@@ -172,7 +172,7 @@
+ 		f.Close()
+ 	}
+ 	remoteReadIndexes.Lock()
+-	remoteReadIndexes.m, remoteReadIndexes.order, remoteReadIndexes.used = map[remoteReadIndexKey]*remoteReadIndex{}, nil, 0
++	ma1500ResetReadIndexesLocked()
+ 	remoteReadIndexes.Unlock()
+ 	df23Ranges(t, s, bodies, 3, 4096)
+ 	for _, p := range s.packSnap().packs {
+@@ -231,7 +231,7 @@
+ 			b := slices.Clone(good)
+ 			b[i] ^= d
+ 			ri, err := parseRemoteReadIndex(b)
+-			if err == nil && (len(ri.entries) != 1 || len(ri.entries[0].data) != 32) {
++			if err == nil && (ri.count() != 1 || len(ri.entry(0).data) != 32) {
+ 				t.Fatalf("byte %d: accepted an inconsistent index", i)
+ 			}
+ 		}
+@@ -253,10 +253,11 @@
+ 		if err != nil {
+ 			return
+ 		}
+-		total := remoteReadIndexHeader + len(ri.entries)*remoteReadIndexEntry
+-		for i, e := range ri.entries {
++		total := remoteReadIndexHeader + ri.count()*remoteReadIndexEntry
++		for i := range ri.count() {
++			e := ri.entry(i)
+ 			total += len(e.data)
+-			if i > 0 && e.off <= ri.entries[i-1].off {
++			if i > 0 && e.off <= ri.entry(i-1).off {
+ 				t.Fatal("unsorted entries accepted")
+ 			}
+ 		}
+@@ -483,7 +484,7 @@
+ 	packDicts.order = nil
+ 	packDicts.Unlock()
+ 	remoteReadIndexes.Lock()
+-	remoteReadIndexes.m, remoteReadIndexes.order, remoteReadIndexes.used = map[remoteReadIndexKey]*remoteReadIndex{}, nil, 0
++	ma1500ResetReadIndexesLocked()
+ 	remoteReadIndexes.Unlock()
+ }
+ 
+--- a/zeros3_df23_cold_linux_test.go
++++ b/zeros3_df23_cold_linux_test.go
+@@ -56,7 +56,7 @@
+ 	packDicts.order = nil
+ 	packDicts.Unlock()
+ 	remoteReadIndexes.Lock()
+-	remoteReadIndexes.m, remoteReadIndexes.order, remoteReadIndexes.used = map[remoteReadIndexKey]*remoteReadIndex{}, nil, 0
++	ma1500ResetReadIndexesLocked()
+ 	remoteReadIndexes.Unlock()
+ }
+ 
