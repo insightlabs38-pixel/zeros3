@@ -1,0 +1,5 @@
+# LR513: distinguish local compressibility from distant repetition
+
+[Approximate LZ77 precompression, SEA 2026](https://drops.dagstuhl.de/storage/00lipics/lipics-vol371-sea2026/html/LIPIcs.SEA.2026.16/LIPIcs.SEA.2026.16.html) distinguishes long-range repetition from what a local compressor already captures and warns that simple symbol entropy does not measure scale-dependent repetitiveness. [Qin et al., 2026](https://www.sciltp.com/journals/jaia/articles/2608005047) finds compressor-specific features matter for prediction; that is an SZ lossy-compression study, so its metrics don't transfer to ZeroS3 lossless records.
+
+The directly relevant lossless control is [MA1516](../MA1516/RESULT.md): equal-budget small probes help mixed prefixes but miss distant copies even on byte-for-byte valid encoder output. An exact-match anchor may be a useful second check only on a block the cold native encoder would otherwise skip. Price actual chosen pack bytes against the incumbent DEFLATE fallback and include genuinely incompressible archives before recommending it. Repeated opaque bytes alone are a positive control, not evidence of common deployment gains.

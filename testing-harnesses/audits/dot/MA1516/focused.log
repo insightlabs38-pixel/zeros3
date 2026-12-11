@@ -1,0 +1,52 @@
+=== RUN   TestMA1516ShortWindowCompressionShadow
+    ma1516_test.go:141: MA1516 shadow family=0 shape=text mode=prefix16 records=36 target_positives=36 fp=0 fn=0 actual_mean=0.687530 predicted_mean=0.644596 mae=0.042935
+    ma1516_test.go:141: MA1516 shadow family=0 shape=text mode=spread2 records=36 target_positives=36 fp=0 fn=0 actual_mean=0.687530 predicted_mean=0.622409 mae=0.065121
+    ma1516_test.go:141: MA1516 shadow family=0 shape=text mode=spread4 records=36 target_positives=36 fp=0 fn=0 actual_mean=0.687530 predicted_mean=0.600671 mae=0.086860
+    ma1516_test.go:141: MA1516 shadow family=0 shape=text mode=entropy records=36 target_positives=36 fp=0 fn=0 actual_mean=0.687530 predicted_mean=0.359894 mae=0.327637
+    ma1516_test.go:141: MA1516 shadow family=0 shape=archive mode=prefix16 records=36 target_positives=0 fp=0 fn=0 actual_mean=0.000000 predicted_mean=0.000000 mae=0.000000
+    ma1516_test.go:141: MA1516 shadow family=0 shape=archive mode=spread2 records=36 target_positives=0 fp=0 fn=0 actual_mean=0.000000 predicted_mean=0.000000 mae=0.000000
+    ma1516_test.go:141: MA1516 shadow family=0 shape=archive mode=spread4 records=36 target_positives=0 fp=0 fn=0 actual_mean=0.000000 predicted_mean=0.000000 mae=0.000000
+    ma1516_test.go:141: MA1516 shadow family=0 shape=archive mode=entropy records=36 target_positives=0 fp=0 fn=0 actual_mean=0.000000 predicted_mean=0.001395 mae=0.001395
+    ma1516_test.go:141: MA1516 shadow family=0 shape=head-text mode=prefix16 records=36 target_positives=0 fp=36 fn=0 actual_mean=0.178733 predicted_mean=0.644596 mae=0.465863
+    ma1516_test.go:141: MA1516 shadow family=0 shape=head-text mode=spread2 records=36 target_positives=0 fp=36 fn=0 actual_mean=0.178733 predicted_mean=0.311903 mae=0.133170
+    ma1516_test.go:141: MA1516 shadow family=0 shape=head-text mode=spread4 records=36 target_positives=0 fp=0 fn=0 actual_mean=0.178733 predicted_mean=0.149085 mae=0.029879
+    ma1516_test.go:141: MA1516 shadow family=0 shape=head-text mode=entropy records=36 target_positives=0 fp=0 fn=0 actual_mean=0.178733 predicted_mean=0.034054 mae=0.144679
+    ma1516_test.go:141: MA1516 shadow family=0 shape=tail-text mode=prefix16 records=36 target_positives=0 fp=0 fn=0 actual_mean=0.128119 predicted_mean=0.000000 mae=0.128119
+    ma1516_test.go:141: MA1516 shadow family=0 shape=tail-text mode=spread2 records=36 target_positives=0 fp=36 fn=0 actual_mean=0.128119 predicted_mean=0.310506 mae=0.182387
+    ma1516_test.go:141: MA1516 shadow family=0 shape=tail-text mode=spread4 records=36 target_positives=0 fp=0 fn=0 actual_mean=0.128119 predicted_mean=0.150736 mae=0.042936
+    ma1516_test.go:141: MA1516 shadow family=0 shape=tail-text mode=entropy records=36 target_positives=0 fp=0 fn=0 actual_mean=0.128119 predicted_mean=0.034295 mae=0.105628
+    ma1516_test.go:141: MA1516 shadow family=0 shape=stripe mode=prefix16 records=36 target_positives=1 fp=35 fn=0 actual_mean=0.199006 predicted_mean=0.309870 mae=0.110864
+    ma1516_test.go:141: MA1516 shadow family=0 shape=stripe mode=spread2 records=36 target_positives=1 fp=35 fn=0 actual_mean=0.199006 predicted_mean=0.417855 mae=0.218849
+    ma1516_test.go:141: MA1516 shadow family=0 shape=stripe mode=spread4 records=36 target_positives=1 fp=23 fn=0 actual_mean=0.199006 predicted_mean=0.273120 mae=0.074114
+    ma1516_test.go:141: MA1516 shadow family=0 shape=stripe mode=entropy records=36 target_positives=1 fp=0 fn=1 actual_mean=0.199006 predicted_mean=0.098006 mae=0.101001
+    ma1516_test.go:141: MA1516 shadow family=0 shape=cross-window mode=prefix16 records=36 target_positives=36 fp=0 fn=36 actual_mean=0.775091 predicted_mean=0.000000 mae=0.775091
+    ma1516_test.go:141: MA1516 shadow family=0 shape=cross-window mode=spread2 records=36 target_positives=36 fp=0 fn=36 actual_mean=0.775091 predicted_mean=0.000000 mae=0.775091
+    ma1516_test.go:141: MA1516 shadow family=0 shape=cross-window mode=spread4 records=36 target_positives=36 fp=0 fn=36 actual_mean=0.775091 predicted_mean=0.000000 mae=0.775091
+    ma1516_test.go:141: MA1516 shadow family=0 shape=cross-window mode=entropy records=36 target_positives=36 fp=0 fn=36 actual_mean=0.775091 predicted_mean=0.002305 mae=0.772786
+    ma1516_test.go:141: MA1516 shadow family=1 shape=text mode=prefix16 records=36 target_positives=36 fp=0 fn=0 actual_mean=0.668922 predicted_mean=0.692900 mae=0.098448
+    ma1516_test.go:141: MA1516 shadow family=1 shape=text mode=spread2 records=36 target_positives=36 fp=0 fn=0 actual_mean=0.668922 predicted_mean=0.647814 mae=0.047206
+    ma1516_test.go:141: MA1516 shadow family=1 shape=text mode=spread4 records=36 target_positives=36 fp=0 fn=0 actual_mean=0.668922 predicted_mean=0.608092 mae=0.061085
+    ma1516_test.go:141: MA1516 shadow family=1 shape=text mode=entropy records=36 target_positives=36 fp=0 fn=0 actual_mean=0.668922 predicted_mean=0.370365 mae=0.298557
+    ma1516_test.go:141: MA1516 shadow family=1 shape=archive mode=prefix16 records=36 target_positives=0 fp=0 fn=0 actual_mean=0.000000 predicted_mean=0.000000 mae=0.000000
+    ma1516_test.go:141: MA1516 shadow family=1 shape=archive mode=spread2 records=36 target_positives=0 fp=0 fn=0 actual_mean=0.000000 predicted_mean=0.000000 mae=0.000000
+    ma1516_test.go:141: MA1516 shadow family=1 shape=archive mode=spread4 records=36 target_positives=0 fp=0 fn=0 actual_mean=0.000000 predicted_mean=0.000000 mae=0.000000
+    ma1516_test.go:141: MA1516 shadow family=1 shape=archive mode=entropy records=36 target_positives=0 fp=0 fn=0 actual_mean=0.000000 predicted_mean=0.001396 mae=0.001396
+    ma1516_test.go:141: MA1516 shadow family=1 shape=head-text mode=prefix16 records=36 target_positives=3 fp=33 fn=0 actual_mean=0.186059 predicted_mean=0.692900 mae=0.506841
+    ma1516_test.go:141: MA1516 shadow family=1 shape=head-text mode=spread2 records=36 target_positives=3 fp=33 fn=0 actual_mean=0.186059 predicted_mean=0.339947 mae=0.153888
+    ma1516_test.go:141: MA1516 shadow family=1 shape=head-text mode=spread4 records=36 target_positives=3 fp=0 fn=3 actual_mean=0.186059 predicted_mean=0.166823 mae=0.025951
+    ma1516_test.go:141: MA1516 shadow family=1 shape=head-text mode=entropy records=36 target_positives=3 fp=0 fn=3 actual_mean=0.186059 predicted_mean=0.046021 mae=0.140038
+    ma1516_test.go:141: MA1516 shadow family=1 shape=tail-text mode=prefix16 records=36 target_positives=0 fp=0 fn=0 actual_mean=0.126593 predicted_mean=0.000000 mae=0.126593
+    ma1516_test.go:141: MA1516 shadow family=1 shape=tail-text mode=spread2 records=36 target_positives=0 fp=36 fn=0 actual_mean=0.126593 predicted_mean=0.307866 mae=0.181273
+    ma1516_test.go:141: MA1516 shadow family=1 shape=tail-text mode=spread4 records=36 target_positives=0 fp=0 fn=0 actual_mean=0.126593 predicted_mean=0.146030 mae=0.037066
+    ma1516_test.go:141: MA1516 shadow family=1 shape=tail-text mode=entropy records=36 target_positives=0 fp=0 fn=0 actual_mean=0.126593 predicted_mean=0.039285 mae=0.095978
+    ma1516_test.go:141: MA1516 shadow family=1 shape=stripe mode=prefix16 records=36 target_positives=2 fp=33 fn=0 actual_mean=0.193904 predicted_mean=0.344350 mae=0.151901
+    ma1516_test.go:141: MA1516 shadow family=1 shape=stripe mode=spread2 records=36 target_positives=2 fp=34 fn=0 actual_mean=0.193904 predicted_mean=0.446959 mae=0.253055
+    ma1516_test.go:141: MA1516 shadow family=1 shape=stripe mode=spread4 records=36 target_positives=2 fp=26 fn=2 actual_mean=0.193904 predicted_mean=0.289805 mae=0.100757
+    ma1516_test.go:141: MA1516 shadow family=1 shape=stripe mode=entropy records=36 target_positives=2 fp=0 fn=2 actual_mean=0.193904 predicted_mean=0.107079 mae=0.086825
+    ma1516_test.go:141: MA1516 shadow family=1 shape=cross-window mode=prefix16 records=36 target_positives=36 fp=0 fn=36 actual_mean=0.775087 predicted_mean=0.000000 mae=0.775087
+    ma1516_test.go:141: MA1516 shadow family=1 shape=cross-window mode=spread2 records=36 target_positives=36 fp=0 fn=36 actual_mean=0.775087 predicted_mean=0.000000 mae=0.775087
+    ma1516_test.go:141: MA1516 shadow family=1 shape=cross-window mode=spread4 records=36 target_positives=36 fp=0 fn=36 actual_mean=0.775087 predicted_mean=0.000000 mae=0.775087
+    ma1516_test.go:141: MA1516 shadow family=1 shape=cross-window mode=entropy records=36 target_positives=36 fp=0 fn=36 actual_mean=0.775087 predicted_mean=0.002330 mae=0.772758
+--- PASS: TestMA1516ShortWindowCompressionShadow (0.66s)
+PASS
+ok  	zeros3	0.673s
