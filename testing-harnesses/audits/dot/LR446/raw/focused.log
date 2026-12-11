@@ -1,0 +1,76 @@
+=== RUN   TestLR446WideRecallPricing
+=== RUN   TestLR446WideRecallPricing/nginx-1.28.0/25/sparse
+    lr446_test.go:208: cap=2097152 fraction=25 mode=sparse phase=0 key=nginx-1.28.0 fits_len=true pack_bytes=1281619 recall=0 reoffload=0 verified=0 cost_in=0 cost_out=0 read_in=442368 read_get=2 disk=446464 mirror=0 signed=4
+    lr446_test.go:208: cap=2097152 fraction=25 mode=sparse phase=1 key=nginx-1.28.0 fits_len=true pack_bytes=1281619 recall=0 reoffload=0 verified=0 cost_in=0 cost_out=0 read_in=0 read_get=0 disk=446464 mirror=0 signed=4
+    lr446_test.go:208: cap=2097152 fraction=25 mode=sparse phase=2 key=nginx-1.28.0 fits_len=true pack_bytes=1281619 recall=0 reoffload=0 verified=0 cost_in=0 cost_out=0 read_in=0 read_get=0 disk=446464 mirror=0 signed=4
+    lr446_test.go:208: cap=2097152 fraction=25 mode=sparse phase=3 key=nginx-1.28.0 fits_len=true pack_bytes=1281619 recall=0 reoffload=0 verified=0 cost_in=0 cost_out=0 read_in=0 read_get=0 disk=446464 mirror=0 signed=4
+=== RUN   TestLR446WideRecallPricing/nginx-1.28.0/25/recall
+    lr446_test.go:208: cap=2097152 fraction=25 mode=recall phase=0 key=nginx-1.28.0 fits_len=true pack_bytes=1281619 recall=1281619 reoffload=0 verified=0 cost_in=1280447 cost_out=0 read_in=0 read_get=0 disk=0 mirror=1282048 signed=4
+    lr446_test.go:208: cap=2097152 fraction=25 mode=recall phase=1 key=nginx-1.28.0 fits_len=true pack_bytes=1281619 recall=0 reoffload=0 verified=0 cost_in=0 cost_out=0 read_in=0 read_get=0 disk=0 mirror=1282048 signed=4
+    lr446_test.go:208: cap=2097152 fraction=25 mode=recall phase=2 key=nginx-1.28.0 fits_len=true pack_bytes=1281619 recall=0 reoffload=0 verified=0 cost_in=0 cost_out=0 read_in=0 read_get=0 disk=0 mirror=1282048 signed=4
+    lr446_test.go:208: cap=2097152 fraction=25 mode=recall phase=3 key=nginx-1.28.0 fits_len=true pack_bytes=1281619 recall=0 reoffload=0 verified=0 cost_in=0 cost_out=0 read_in=0 read_get=0 disk=0 mirror=1282048 signed=4
+=== RUN   TestLR446WideRecallPricing/nginx-1.28.0/75/sparse
+    lr446_test.go:208: cap=2097152 fraction=75 mode=sparse phase=0 key=nginx-1.28.0 fits_len=true pack_bytes=1281619 recall=0 reoffload=0 verified=0 cost_in=0 cost_out=0 read_in=1048576 read_get=2 disk=1052672 mirror=0 signed=4
+    lr446_test.go:208: cap=2097152 fraction=75 mode=sparse phase=1 key=nginx-1.28.0 fits_len=true pack_bytes=1281619 recall=0 reoffload=0 verified=0 cost_in=0 cost_out=0 read_in=0 read_get=0 disk=1052672 mirror=0 signed=4
+    lr446_test.go:208: cap=2097152 fraction=75 mode=sparse phase=2 key=nginx-1.28.0 fits_len=true pack_bytes=1281619 recall=0 reoffload=0 verified=0 cost_in=0 cost_out=0 read_in=0 read_get=0 disk=1052672 mirror=0 signed=4
+    lr446_test.go:208: cap=2097152 fraction=75 mode=sparse phase=3 key=nginx-1.28.0 fits_len=true pack_bytes=1281619 recall=0 reoffload=0 verified=0 cost_in=0 cost_out=0 read_in=0 read_get=0 disk=1052672 mirror=0 signed=4
+=== RUN   TestLR446WideRecallPricing/nginx-1.28.0/75/recall
+    lr446_test.go:208: cap=2097152 fraction=75 mode=recall phase=0 key=nginx-1.28.0 fits_len=true pack_bytes=1281619 recall=1281619 reoffload=0 verified=0 cost_in=1280447 cost_out=0 read_in=0 read_get=0 disk=0 mirror=1282048 signed=4
+    lr446_test.go:208: cap=2097152 fraction=75 mode=recall phase=1 key=nginx-1.28.0 fits_len=true pack_bytes=1281619 recall=0 reoffload=0 verified=0 cost_in=0 cost_out=0 read_in=0 read_get=0 disk=0 mirror=1282048 signed=4
+    lr446_test.go:208: cap=2097152 fraction=75 mode=recall phase=2 key=nginx-1.28.0 fits_len=true pack_bytes=1281619 recall=0 reoffload=0 verified=0 cost_in=0 cost_out=0 read_in=0 read_get=0 disk=0 mirror=1282048 signed=4
+    lr446_test.go:208: cap=2097152 fraction=75 mode=recall phase=3 key=nginx-1.28.0 fits_len=true pack_bytes=1281619 recall=0 reoffload=0 verified=0 cost_in=0 cost_out=0 read_in=0 read_get=0 disk=0 mirror=1282048 signed=4
+=== RUN   TestLR446WideRecallPricing/nginx-1.28.0/100/sparse
+    lr446_test.go:208: cap=2097152 fraction=100 mode=sparse phase=0 key=nginx-1.28.0 fits_len=true pack_bytes=1281619 recall=0 reoffload=0 verified=0 cost_in=0 cost_out=0 read_in=1281619 read_get=1 disk=1286144 mirror=0 signed=4
+    lr446_test.go:208: cap=2097152 fraction=100 mode=sparse phase=1 key=nginx-1.28.0 fits_len=true pack_bytes=1281619 recall=0 reoffload=0 verified=0 cost_in=0 cost_out=0 read_in=0 read_get=0 disk=1286144 mirror=0 signed=4
+    lr446_test.go:208: cap=2097152 fraction=100 mode=sparse phase=2 key=nginx-1.28.0 fits_len=true pack_bytes=1281619 recall=0 reoffload=0 verified=0 cost_in=0 cost_out=0 read_in=0 read_get=0 disk=1286144 mirror=0 signed=4
+    lr446_test.go:208: cap=2097152 fraction=100 mode=sparse phase=3 key=nginx-1.28.0 fits_len=true pack_bytes=1281619 recall=0 reoffload=0 verified=0 cost_in=0 cost_out=0 read_in=0 read_get=0 disk=1286144 mirror=0 signed=4
+=== RUN   TestLR446WideRecallPricing/nginx-1.28.0/100/recall
+    lr446_test.go:208: cap=2097152 fraction=100 mode=recall phase=0 key=nginx-1.28.0 fits_len=true pack_bytes=1281619 recall=1281619 reoffload=0 verified=0 cost_in=1280447 cost_out=0 read_in=0 read_get=0 disk=0 mirror=1282048 signed=4
+    lr446_test.go:208: cap=2097152 fraction=100 mode=recall phase=1 key=nginx-1.28.0 fits_len=true pack_bytes=1281619 recall=0 reoffload=0 verified=0 cost_in=0 cost_out=0 read_in=0 read_get=0 disk=0 mirror=1282048 signed=4
+    lr446_test.go:208: cap=2097152 fraction=100 mode=recall phase=2 key=nginx-1.28.0 fits_len=true pack_bytes=1281619 recall=0 reoffload=0 verified=0 cost_in=0 cost_out=0 read_in=0 read_get=0 disk=0 mirror=1282048 signed=4
+    lr446_test.go:208: cap=2097152 fraction=100 mode=recall phase=3 key=nginx-1.28.0 fits_len=true pack_bytes=1281619 recall=0 reoffload=0 verified=0 cost_in=0 cost_out=0 read_in=0 read_get=0 disk=0 mirror=1282048 signed=4
+=== RUN   TestLR446WideRecallPricing/zlib-1.4/25/sparse
+    lr446_test.go:208: cap=2097152 fraction=25 mode=sparse phase=0 key=zlib-1.4 fits_len=true pack_bytes=1508920 recall=0 reoffload=0 verified=0 cost_in=0 cost_out=0 read_in=393216 read_get=1 disk=397312 mirror=0 signed=4
+    lr446_test.go:208: cap=2097152 fraction=25 mode=sparse phase=1 key=zlib-1.4 fits_len=true pack_bytes=1508920 recall=0 reoffload=0 verified=0 cost_in=0 cost_out=0 read_in=0 read_get=0 disk=397312 mirror=0 signed=4
+    lr446_test.go:208: cap=2097152 fraction=25 mode=sparse phase=2 key=zlib-1.4 fits_len=true pack_bytes=1508920 recall=0 reoffload=0 verified=0 cost_in=0 cost_out=0 read_in=0 read_get=0 disk=397312 mirror=0 signed=4
+    lr446_test.go:208: cap=2097152 fraction=25 mode=sparse phase=3 key=zlib-1.4 fits_len=true pack_bytes=1508920 recall=0 reoffload=0 verified=0 cost_in=0 cost_out=0 read_in=0 read_get=0 disk=397312 mirror=0 signed=4
+=== RUN   TestLR446WideRecallPricing/zlib-1.4/25/recall
+    lr446_test.go:208: cap=2097152 fraction=25 mode=recall phase=0 key=zlib-1.4 fits_len=true pack_bytes=1508920 recall=1508920 reoffload=0 verified=0 cost_in=1507540 cost_out=0 read_in=0 read_get=0 disk=0 mirror=1511424 signed=4
+    lr446_test.go:208: cap=2097152 fraction=25 mode=recall phase=1 key=zlib-1.4 fits_len=true pack_bytes=1508920 recall=0 reoffload=0 verified=0 cost_in=0 cost_out=0 read_in=0 read_get=0 disk=0 mirror=1511424 signed=4
+    lr446_test.go:208: cap=2097152 fraction=25 mode=recall phase=2 key=zlib-1.4 fits_len=true pack_bytes=1508920 recall=0 reoffload=0 verified=0 cost_in=0 cost_out=0 read_in=0 read_get=0 disk=0 mirror=1511424 signed=4
+    lr446_test.go:208: cap=2097152 fraction=25 mode=recall phase=3 key=zlib-1.4 fits_len=true pack_bytes=1508920 recall=0 reoffload=0 verified=0 cost_in=0 cost_out=0 read_in=0 read_get=0 disk=0 mirror=1511424 signed=4
+=== RUN   TestLR446WideRecallPricing/zlib-1.4/75/sparse
+    lr446_test.go:208: cap=2097152 fraction=75 mode=sparse phase=0 key=zlib-1.4 fits_len=true pack_bytes=1508920 recall=0 reoffload=0 verified=0 cost_in=0 cost_out=0 read_in=1146880 read_get=1 disk=1150976 mirror=0 signed=4
+    lr446_test.go:208: cap=2097152 fraction=75 mode=sparse phase=1 key=zlib-1.4 fits_len=true pack_bytes=1508920 recall=0 reoffload=0 verified=0 cost_in=0 cost_out=0 read_in=0 read_get=0 disk=1150976 mirror=0 signed=4
+    lr446_test.go:208: cap=2097152 fraction=75 mode=sparse phase=2 key=zlib-1.4 fits_len=true pack_bytes=1508920 recall=0 reoffload=0 verified=0 cost_in=0 cost_out=0 read_in=0 read_get=0 disk=1150976 mirror=0 signed=4
+    lr446_test.go:208: cap=2097152 fraction=75 mode=sparse phase=3 key=zlib-1.4 fits_len=true pack_bytes=1508920 recall=0 reoffload=0 verified=0 cost_in=0 cost_out=0 read_in=0 read_get=0 disk=1150976 mirror=0 signed=4
+=== RUN   TestLR446WideRecallPricing/zlib-1.4/75/recall
+    lr446_test.go:208: cap=2097152 fraction=75 mode=recall phase=0 key=zlib-1.4 fits_len=true pack_bytes=1508920 recall=1508920 reoffload=0 verified=0 cost_in=1507540 cost_out=0 read_in=0 read_get=0 disk=0 mirror=1511424 signed=4
+    lr446_test.go:208: cap=2097152 fraction=75 mode=recall phase=1 key=zlib-1.4 fits_len=true pack_bytes=1508920 recall=0 reoffload=0 verified=0 cost_in=0 cost_out=0 read_in=0 read_get=0 disk=0 mirror=1511424 signed=4
+    lr446_test.go:208: cap=2097152 fraction=75 mode=recall phase=2 key=zlib-1.4 fits_len=true pack_bytes=1508920 recall=0 reoffload=0 verified=0 cost_in=0 cost_out=0 read_in=0 read_get=0 disk=0 mirror=1511424 signed=4
+    lr446_test.go:208: cap=2097152 fraction=75 mode=recall phase=3 key=zlib-1.4 fits_len=true pack_bytes=1508920 recall=0 reoffload=0 verified=0 cost_in=0 cost_out=0 read_in=0 read_get=0 disk=0 mirror=1511424 signed=4
+=== RUN   TestLR446WideRecallPricing/zlib-1.4/100/sparse
+    lr446_test.go:208: cap=2097152 fraction=100 mode=sparse phase=0 key=zlib-1.4 fits_len=true pack_bytes=1508920 recall=0 reoffload=0 verified=0 cost_in=0 cost_out=0 read_in=1508920 read_get=1 disk=1511424 mirror=0 signed=4
+    lr446_test.go:208: cap=2097152 fraction=100 mode=sparse phase=1 key=zlib-1.4 fits_len=true pack_bytes=1508920 recall=0 reoffload=0 verified=0 cost_in=0 cost_out=0 read_in=0 read_get=0 disk=1511424 mirror=0 signed=4
+    lr446_test.go:208: cap=2097152 fraction=100 mode=sparse phase=2 key=zlib-1.4 fits_len=true pack_bytes=1508920 recall=0 reoffload=0 verified=0 cost_in=0 cost_out=0 read_in=0 read_get=0 disk=1511424 mirror=0 signed=4
+    lr446_test.go:208: cap=2097152 fraction=100 mode=sparse phase=3 key=zlib-1.4 fits_len=true pack_bytes=1508920 recall=0 reoffload=0 verified=0 cost_in=0 cost_out=0 read_in=0 read_get=0 disk=1511424 mirror=0 signed=4
+=== RUN   TestLR446WideRecallPricing/zlib-1.4/100/recall
+    lr446_test.go:208: cap=2097152 fraction=100 mode=recall phase=0 key=zlib-1.4 fits_len=true pack_bytes=1508920 recall=1508920 reoffload=0 verified=0 cost_in=1507540 cost_out=0 read_in=0 read_get=0 disk=0 mirror=1511424 signed=4
+    lr446_test.go:208: cap=2097152 fraction=100 mode=recall phase=1 key=zlib-1.4 fits_len=true pack_bytes=1508920 recall=0 reoffload=0 verified=0 cost_in=0 cost_out=0 read_in=0 read_get=0 disk=0 mirror=1511424 signed=4
+    lr446_test.go:208: cap=2097152 fraction=100 mode=recall phase=2 key=zlib-1.4 fits_len=true pack_bytes=1508920 recall=0 reoffload=0 verified=0 cost_in=0 cost_out=0 read_in=0 read_get=0 disk=0 mirror=1511424 signed=4
+    lr446_test.go:208: cap=2097152 fraction=100 mode=recall phase=3 key=zlib-1.4 fits_len=true pack_bytes=1508920 recall=0 reoffload=0 verified=0 cost_in=0 cost_out=0 read_in=0 read_get=0 disk=0 mirror=1511424 signed=4
+--- PASS: TestLR446WideRecallPricing (2.06s)
+    --- PASS: TestLR446WideRecallPricing/nginx-1.28.0/25/sparse (0.12s)
+    --- PASS: TestLR446WideRecallPricing/nginx-1.28.0/25/recall (0.12s)
+    --- PASS: TestLR446WideRecallPricing/nginx-1.28.0/75/sparse (0.14s)
+    --- PASS: TestLR446WideRecallPricing/nginx-1.28.0/75/recall (0.12s)
+    --- PASS: TestLR446WideRecallPricing/nginx-1.28.0/100/sparse (0.17s)
+    --- PASS: TestLR446WideRecallPricing/nginx-1.28.0/100/recall (0.14s)
+    --- PASS: TestLR446WideRecallPricing/zlib-1.4/25/sparse (0.13s)
+    --- PASS: TestLR446WideRecallPricing/zlib-1.4/25/recall (0.11s)
+    --- PASS: TestLR446WideRecallPricing/zlib-1.4/75/sparse (0.12s)
+    --- PASS: TestLR446WideRecallPricing/zlib-1.4/75/recall (0.13s)
+    --- PASS: TestLR446WideRecallPricing/zlib-1.4/100/sparse (0.15s)
+    --- PASS: TestLR446WideRecallPricing/zlib-1.4/100/recall (0.62s)
+PASS
+ok  	zeros3	2.067s
