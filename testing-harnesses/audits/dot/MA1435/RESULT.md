@@ -1,0 +1,5 @@
+# MA1435: clean dead-only retry candidate held
+
+The 23 targeted normal and 23 targeted race tests completed, including the 16 KiB cap controls, independent dead-pack reclaim, reader/pin controls, and two late revival cases. An 8 KiB revived object was carried within the cap. The larger incompressible revival deferred with zero replacement bytes and zero retired packs; exact data survived reopening. On these focused tests the candidate did not bypass the cap or weaken verification.
+
+A separate required race-enabled recovery suite terminated with a runtime heap-integrity error. Its relationship to the candidate is unestablished. The overall qualification is incomplete, and the clean patch is **not selected or published**. Do not apply it based on the focused receipts. The independently published MA1431 diagnostic and MA1432 exploratory observations still describe their own successful storage cases, not this recovery qualification. Work moves on to the independent output-capacity study rather than retrying the failing runtime case.
