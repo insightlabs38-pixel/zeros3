@@ -1,0 +1,32 @@
+=== RUN   TestLR540StockPareto
+=== RUN   TestLR540StockPareto/0
+    lr540_test.go:193: LR540 row lane=0 pct=17 improved=false source_cap=442637 staged=76712 budget_staged=76712 pack_net=338220 allocated_net=344064 selected=2 signed=8
+    lr540_test.go:193: LR540 row lane=0 pct=17 improved=true source_cap=442637 staged=76712 budget_staged=76712 pack_net=338220 allocated_net=344064 selected=2 signed=8
+    lr540_test.go:193: LR540 row lane=0 pct=24 improved=false source_cap=624899 staged=107972 budget_staged=107972 pack_net=467538 allocated_net=475136 selected=3 signed=8
+    lr540_test.go:193: LR540 row lane=0 pct=24 improved=true source_cap=624899 staged=103352 budget_staged=107972 pack_net=472056 allocated_net=475136 selected=2 signed=8
+    lr540_test.go:193: LR540 row lane=0 pct=33 improved=false source_cap=859236 staged=155792 budget_staged=155792 pack_net=591759 allocated_net=602112 selected=4 signed=8
+    lr540_test.go:193: LR540 row lane=0 pct=33 improved=true source_cap=859236 staged=146120 budget_staged=155792 pack_net=650637 allocated_net=655360 selected=2 signed=8
+    lr540_test.go:193: LR540 row lane=0 pct=47 improved=false source_cap=1223761 staged=224480 budget_staged=224480 pack_net=991059 allocated_net=1003520 selected=4 signed=8
+    lr540_test.go:193: LR540 row lane=0 pct=47 improved=true source_cap=1223761 staged=218132 budget_staged=224480 pack_net=993455 allocated_net=999424 selected=3 signed=8
+    lr540_test.go:193: LR540 row lane=0 pct=60 improved=false source_cap=1562248 staged=260180 budget_staged=260180 pack_net=1258919 allocated_net=1265664 selected=3 signed=8
+    lr540_test.go:193: LR540 row lane=0 pct=60 improved=true source_cap=1562248 staged=260180 budget_staged=260180 pack_net=1258919 allocated_net=1265664 selected=3 signed=8
+    lr540_test.go:193: LR540 row lane=0 pct=72 improved=false source_cap=1874698 staged=339260 budget_staged=339260 pack_net=1512458 allocated_net=1527808 selected=5 signed=8
+    lr540_test.go:193: LR540 row lane=0 pct=72 improved=true source_cap=1874698 staged=335360 budget_staged=339260 pack_net=1527942 allocated_net=1540096 selected=4 signed=8
+=== RUN   TestLR540StockPareto/1
+    lr540_test.go:193: LR540 row lane=1 pct=17 improved=false source_cap=447373 staged=76712 budget_staged=76712 pack_net=327089 allocated_net=331776 selected=2 signed=8
+    lr540_test.go:193: LR540 row lane=1 pct=17 improved=true source_cap=447373 staged=76712 budget_staged=76712 pack_net=327089 allocated_net=331776 selected=2 signed=8
+    lr540_test.go:193: LR540 row lane=1 pct=24 improved=false source_cap=631585 staged=107240 budget_staged=107240 pack_net=469305 allocated_net=471040 selected=2 signed=8
+    lr540_test.go:193: LR540 row lane=1 pct=24 improved=true source_cap=631585 staged=107240 budget_staged=107240 pack_net=469305 allocated_net=471040 selected=2 signed=8
+    lr540_test.go:193: LR540 row lane=1 pct=33 improved=false source_cap=868430 staged=155792 budget_staged=155792 pack_net=637632 allocated_net=643072 selected=4 signed=8
+    lr540_test.go:193: LR540 row lane=1 pct=33 improved=true source_cap=868430 staged=155792 budget_staged=155792 pack_net=637632 allocated_net=643072 selected=4 signed=8
+    lr540_test.go:193: LR540 row lane=1 pct=47 improved=false source_cap=1236855 staged=222020 budget_staged=222020 pack_net=991650 allocated_net=995328 selected=3 signed=8
+    lr540_test.go:193: LR540 row lane=1 pct=47 improved=true source_cap=1236855 staged=222020 budget_staged=222020 pack_net=991650 allocated_net=995328 selected=3 signed=8
+    lr540_test.go:193: LR540 row lane=1 pct=60 improved=false source_cap=1578964 staged=270572 budget_staged=270572 pack_net=1159977 allocated_net=1167360 selected=5 signed=8
+    lr540_test.go:193: LR540 row lane=1 pct=60 improved=true source_cap=1578964 staged=270572 budget_staged=270572 pack_net=1159977 allocated_net=1167360 selected=5 signed=8
+    lr540_test.go:193: LR540 row lane=1 pct=72 improved=false source_cap=1894757 staged=352940 budget_staged=352940 pack_net=1509546 allocated_net=1515520 selected=5 signed=8
+    lr540_test.go:193: LR540 row lane=1 pct=72 improved=true source_cap=1894757 staged=352940 budget_staged=352940 pack_net=1509546 allocated_net=1515520 selected=5 signed=8
+--- PASS: TestLR540StockPareto (2.26s)
+    --- PASS: TestLR540StockPareto/0 (1.16s)
+    --- PASS: TestLR540StockPareto/1 (1.10s)
+PASS
+ok  	zeros3	2.271s
