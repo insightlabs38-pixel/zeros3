@@ -1,0 +1,21 @@
+=== RUN   TestPrune_CrashBoundaries
+=== RUN   TestPrune_CrashBoundaries/before_format
+=== RUN   TestPrune_CrashBoundaries/after_format
+=== RUN   TestPrune_CrashBoundaries/before_first_frame
+=== RUN   TestPrune_CrashBoundaries/after_first_frame
+=== RUN   TestPrune_CrashBoundaries/between_frames
+=== RUN   TestPrune_CrashBoundaries/after_all_frames
+=== RUN   TestPrune_CrashBoundaries/frame_written,_outcome_unknown
+=== RUN   TestPrune_CrashBoundaries/torn_frame
+2026/12/11 00:13:42 zeros3: journal: recovered automatically: an incomplete final frame past the last completed fsync (offset 3236), in the boot that wrote the watermark: an interrupted write, never acknowledged; moved 78 bytes past offset 3236 (incomplete-frame) to /tmp/zeros3-build.Fwbqka/TestPrune_CrashBoundariestorn_frame693361163/001/journal/quarantine/tail-20261211T051342.778923509Z
+--- PASS: TestPrune_CrashBoundaries (0.12s)
+    --- PASS: TestPrune_CrashBoundaries/before_format (0.02s)
+    --- PASS: TestPrune_CrashBoundaries/after_format (0.01s)
+    --- PASS: TestPrune_CrashBoundaries/before_first_frame (0.01s)
+    --- PASS: TestPrune_CrashBoundaries/after_first_frame (0.01s)
+    --- PASS: TestPrune_CrashBoundaries/between_frames (0.01s)
+    --- PASS: TestPrune_CrashBoundaries/after_all_frames (0.01s)
+    --- PASS: TestPrune_CrashBoundaries/frame_written,_outcome_unknown (0.01s)
+    --- PASS: TestPrune_CrashBoundaries/torn_frame (0.02s)
+PASS
+ok  	zeros3	1.150s

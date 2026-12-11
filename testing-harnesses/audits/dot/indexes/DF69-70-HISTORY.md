@@ -54,3 +54,8 @@ persisted resolution is effectively unchanged; no apply default.
 [MA1309](../MA1309/RESULT.md) compared actual durable apply on
 checkpoint copies: identical grown journals and survivors; small
 allocation savings, no consistent whole-apply speedup.
+
+[MA1311](../MA1311/RESULT.md) measures the live encoded-frame staging
+cost. [MA1312](../MA1312/RESULT.md) qualifies a streaming memory
+alternative on top of MA1308, including crash boundaries. Its small
+case timing is mixed, so do not treat it as a default speedup.

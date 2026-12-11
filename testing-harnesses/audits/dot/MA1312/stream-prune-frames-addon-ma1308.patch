@@ -1,0 +1,85 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -27551,6 +27551,14 @@
+ // roughly target bytes each.
+ func buildPruneFrames(vs []historyPruneVersion, target int) ([][]byte, error) {
+ 	var frames [][]byte
++	err := visitPruneFrames(vs, target, func(p []byte) error { frames = append(frames, p); return nil })
++	if err != nil {
++		return nil, err
++	}
++	return frames, nil
++}
++
++func visitPruneFrames(vs []historyPruneVersion, target int, use func([]byte) error) error {
+ 	for start := 0; start < len(vs); {
+ 		// Find the same split and count contiguous key groups.
+ 		end, groups, estimate := start, 0, 0
+@@ -27584,12 +27592,14 @@
+ 		}
+ 		b, e := json.Marshal(rb)
+ 		if e != nil {
+-			return nil, e
++			return e
++		}
++		if e := use(b); e != nil {
++			return e
+ 		}
+-		frames = append(frames, b)
+ 		start = end
+ 	}
+-	return frames, nil
++	return nil
+ }
+ 
+ // ApplyHistoryPrune durably retires res.Versions: FORMAT.json is raised to
+@@ -27613,16 +27623,19 @@
+ 		res.Applied = true
+ 		return nil
+ 	}
+-	frames, err := buildPruneFrames(res.Versions, frameTarget)
+-	if err != nil {
+-		return err
+-	}
+-	fireTestHook(hookPruneBeforeFormat)
+-	if err := s.ensureStoreFormat(storeFormatVersionHistoryPrune); err != nil {
+-		return fmt.Errorf("upgrading store format: %w", err)
+-	}
+-	fireTestHook(hookPruneAfterFormat)
+-	for _, payload := range frames {
++	// A frame contains only strings and slices of strings; encoding it
++	// needs no user-defined marshaler. Keep only the current wire frame
++	// live as the journal commits each of them in the original order.
++	started := false
++	err := visitPruneFrames(res.Versions, frameTarget, func(payload []byte) error {
++		if !started {
++			fireTestHook(hookPruneBeforeFormat)
++			if err := s.ensureStoreFormat(storeFormatVersionHistoryPrune); err != nil {
++				return fmt.Errorf("upgrading store format: %w", err)
++			}
++			fireTestHook(hookPruneAfterFormat)
++			started = true
++		}
+ 		p, err := parsePruneHistoryPayload(payload)
+ 		if err != nil {
+ 			return err
+@@ -27633,6 +27646,10 @@
+ 		}
+ 		res.JournalFrames++
+ 		fireTestHook(hookPruneAfterFrame)
++		return nil
++	})
++	if err != nil {
++		return err
+ 	}
+ 	res.Applied = true
+ 	return nil
+@@ -103746,7 +103763,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "49efd9b10c60763fbb873c81856fe5a10f9342710911e71d606bf0e5698e88c4"
++const rgProducerSource = "768c6472f751efdd647e39bc9d00a281a37da5316e03c9b0fc24ac206dc1f71d"
+ 
+ // END rgProducerSource
+ 
