@@ -1,0 +1,36 @@
+=== RUN   TestMA1214ProjectedSpan
+=== RUN   TestMA1214ProjectedSpan/blocked
+    ma1214_test.go:127: lane=blocked pair=0 project=false records=80 probes=61440 cpu=17451000 wall=16544880 alloc=12269568 mallocs=184320
+    ma1214_test.go:127: lane=blocked pair=0 project=true records=80 probes=61440 cpu=11896000 wall=11125646 alloc=0 mallocs=0
+    ma1214_test.go:127: lane=blocked pair=1 project=true records=80 probes=61440 cpu=10280000 wall=9232779 alloc=0 mallocs=0
+    ma1214_test.go:127: lane=blocked pair=1 project=false records=80 probes=61440 cpu=18205000 wall=17541434 alloc=12269568 mallocs=184320
+    ma1214_test.go:127: lane=blocked pair=2 project=false records=80 probes=61440 cpu=20431000 wall=19366097 alloc=12269568 mallocs=184320
+    ma1214_test.go:127: lane=blocked pair=2 project=true records=80 probes=61440 cpu=16018000 wall=15274675 alloc=0 mallocs=0
+    ma1214_test.go:127: lane=blocked pair=3 project=true records=80 probes=61440 cpu=11576000 wall=10471437 alloc=0 mallocs=0
+    ma1214_test.go:127: lane=blocked pair=3 project=false records=80 probes=61440 cpu=16246000 wall=15356258 alloc=12269568 mallocs=184320
+    ma1214_test.go:127: lane=blocked pair=4 project=false records=80 probes=61440 cpu=16220000 wall=15006801 alloc=12269584 mallocs=184320
+    ma1214_test.go:127: lane=blocked pair=4 project=true records=80 probes=61440 cpu=11357000 wall=10710498 alloc=0 mallocs=0
+    ma1214_test.go:127: lane=blocked pair=5 project=true records=80 probes=61440 cpu=10555000 wall=9524139 alloc=0 mallocs=0
+    ma1214_test.go:127: lane=blocked pair=5 project=false records=80 probes=61440 cpu=16472000 wall=15727708 alloc=12269568 mallocs=184320
+    ma1214_test.go:127: lane=blocked pair=6 project=false records=80 probes=61440 cpu=17068000 wall=15801559 alloc=12269568 mallocs=184320
+    ma1214_test.go:127: lane=blocked pair=6 project=true records=80 probes=61440 cpu=11371000 wall=10723979 alloc=0 mallocs=0
+=== RUN   TestMA1214ProjectedSpan/native
+    ma1214_test.go:127: lane=native pair=0 project=false records=80 probes=61440 cpu=15752000 wall=13494789 alloc=4177920 mallocs=184320
+    ma1214_test.go:127: lane=native pair=0 project=true records=80 probes=61440 cpu=9047000 wall=9012548 alloc=0 mallocs=0
+    ma1214_test.go:127: lane=native pair=1 project=true records=80 probes=61440 cpu=10769000 wall=9593143 alloc=0 mallocs=0
+    ma1214_test.go:127: lane=native pair=1 project=false records=80 probes=61440 cpu=26910000 wall=26744979 alloc=4177920 mallocs=184320
+    ma1214_test.go:127: lane=native pair=2 project=false records=80 probes=61440 cpu=13066000 wall=12898418 alloc=4177920 mallocs=184320
+    ma1214_test.go:127: lane=native pair=2 project=true records=80 probes=61440 cpu=10105000 wall=10051134 alloc=0 mallocs=0
+    ma1214_test.go:127: lane=native pair=3 project=true records=80 probes=61440 cpu=10968000 wall=9614816 alloc=0 mallocs=0
+    ma1214_test.go:127: lane=native pair=3 project=false records=80 probes=61440 cpu=14396000 wall=14401637 alloc=4177920 mallocs=184320
+    ma1214_test.go:127: lane=native pair=4 project=false records=80 probes=61440 cpu=14168000 wall=14101094 alloc=4177920 mallocs=184320
+    ma1214_test.go:127: lane=native pair=4 project=true records=80 probes=61440 cpu=11352000 wall=11287980 alloc=0 mallocs=0
+    ma1214_test.go:127: lane=native pair=5 project=true records=80 probes=61440 cpu=14737000 wall=14175896 alloc=0 mallocs=0
+    ma1214_test.go:127: lane=native pair=5 project=false records=80 probes=61440 cpu=31036000 wall=30936493 alloc=4177920 mallocs=184320
+    ma1214_test.go:127: lane=native pair=6 project=false records=80 probes=61440 cpu=11834000 wall=11794354 alloc=4177920 mallocs=184320
+    ma1214_test.go:127: lane=native pair=6 project=true records=80 probes=61440 cpu=9323000 wall=9280872 alloc=0 mallocs=0
+--- PASS: TestMA1214ProjectedSpan (3.30s)
+    --- PASS: TestMA1214ProjectedSpan/blocked (0.63s)
+    --- PASS: TestMA1214ProjectedSpan/native (2.68s)
+PASS
+ok  	zeros3	3.314s
