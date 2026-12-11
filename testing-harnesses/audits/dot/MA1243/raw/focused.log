@@ -1,0 +1,56 @@
+=== RUN   TestMA1243PhysicalPacks
+=== RUN   TestMA1243PhysicalPacks/37MiB
+=== RUN   TestMA1243PhysicalPacks/37MiB/0/0
+    ma1243_test.go:309: lane=37 delay=0 pair=0 mode=0 body=38817520 digest=883862a5506c7fcbff8a7de1e6ae4858afd199621b4c63882f824ec8767106e0 source_reads=77635040 parts=3 declared_bytes=38817520 max_roundtrips=3 alloc=54653104 hashes_done_ns=56430688 first_part_ns=57497979 through_complete_ns=270718513
+=== RUN   TestMA1243PhysicalPacks/37MiB/0/1
+    ma1243_test.go:309: lane=37 delay=0 pair=0 mode=1 body=38817520 digest=883862a5506c7fcbff8a7de1e6ae4858afd199621b4c63882f824ec8767106e0 source_reads=77635040 parts=3 declared_bytes=38817520 max_roundtrips=3 alloc=56539960 hashes_done_ns=54407963 first_part_ns=23134086 through_complete_ns=233931281
+=== RUN   TestMA1243PhysicalPacks/37MiB/1/1
+    ma1243_test.go:309: lane=37 delay=0 pair=1 mode=1 body=38817520 digest=883862a5506c7fcbff8a7de1e6ae4858afd199621b4c63882f824ec8767106e0 source_reads=77635040 parts=3 declared_bytes=38817520 max_roundtrips=3 alloc=57368048 hashes_done_ns=53231117 first_part_ns=22941025 through_complete_ns=232699908
+=== RUN   TestMA1243PhysicalPacks/37MiB/1/0
+    ma1243_test.go:309: lane=37 delay=0 pair=1 mode=0 body=38817520 digest=883862a5506c7fcbff8a7de1e6ae4858afd199621b4c63882f824ec8767106e0 source_reads=77635040 parts=3 declared_bytes=38817520 max_roundtrips=3 alloc=54972328 hashes_done_ns=394247634 first_part_ns=453006838 through_complete_ns=691731612
+=== RUN   TestMA1243PhysicalPacks/37MiB/2/0
+    ma1243_test.go:309: lane=37 delay=0 pair=2 mode=0 body=38817520 digest=883862a5506c7fcbff8a7de1e6ae4858afd199621b4c63882f824ec8767106e0 source_reads=77635040 parts=3 declared_bytes=38817520 max_roundtrips=3 alloc=55311384 hashes_done_ns=51343836 first_part_ns=51991033 through_complete_ns=220990304
+=== RUN   TestMA1243PhysicalPacks/37MiB/2/1
+    ma1243_test.go:309: lane=37 delay=0 pair=2 mode=1 body=38817520 digest=883862a5506c7fcbff8a7de1e6ae4858afd199621b4c63882f824ec8767106e0 source_reads=77635040 parts=3 declared_bytes=38817520 max_roundtrips=3 alloc=56570560 hashes_done_ns=53814196 first_part_ns=22965887 through_complete_ns=209965986
+=== RUN   TestMA1243PhysicalPacks/37MiB/3/1
+    ma1243_test.go:309: lane=37 delay=0 pair=3 mode=1 body=38817520 digest=883862a5506c7fcbff8a7de1e6ae4858afd199621b4c63882f824ec8767106e0 source_reads=77635040 parts=3 declared_bytes=38817520 max_roundtrips=3 alloc=56563848 hashes_done_ns=57433817 first_part_ns=25558868 through_complete_ns=229354555
+=== RUN   TestMA1243PhysicalPacks/37MiB/3/0
+    ma1243_test.go:309: lane=37 delay=0 pair=3 mode=0 body=38817520 digest=883862a5506c7fcbff8a7de1e6ae4858afd199621b4c63882f824ec8767106e0 source_reads=77635040 parts=3 declared_bytes=38817520 max_roundtrips=3 alloc=56285448 hashes_done_ns=53299319 first_part_ns=53972826 through_complete_ns=213967953
+=== RUN   TestMA1243PhysicalPacks/81MiB
+=== RUN   TestMA1243PhysicalPacks/81MiB/0/0
+    ma1243_test.go:309: lane=81 delay=2000000 pair=0 mode=0 body=84978800 digest=4f2228c9cdea8183a3573735f852f43ed6a0a9e5eabf7171bf173422c27f2a6a source_reads=169957600 parts=6 declared_bytes=84978800 max_roundtrips=4 alloc=108206256 hashes_done_ns=118282853 first_part_ns=119030922 through_complete_ns=470067357
+=== RUN   TestMA1243PhysicalPacks/81MiB/0/1
+    ma1243_test.go:309: lane=81 delay=2000000 pair=0 mode=1 body=84978800 digest=4f2228c9cdea8183a3573735f852f43ed6a0a9e5eabf7171bf173422c27f2a6a source_reads=169957600 parts=6 declared_bytes=84978800 max_roundtrips=4 alloc=110443928 hashes_done_ns=158379803 first_part_ns=39170351 through_complete_ns=479512905
+=== RUN   TestMA1243PhysicalPacks/81MiB/1/1
+    ma1243_test.go:309: lane=81 delay=2000000 pair=1 mode=1 body=84978800 digest=4f2228c9cdea8183a3573735f852f43ed6a0a9e5eabf7171bf173422c27f2a6a source_reads=169957600 parts=6 declared_bytes=84978800 max_roundtrips=4 alloc=109794696 hashes_done_ns=163777625 first_part_ns=23129133 through_complete_ns=443754766
+=== RUN   TestMA1243PhysicalPacks/81MiB/1/0
+    ma1243_test.go:309: lane=81 delay=2000000 pair=1 mode=0 body=84978800 digest=4f2228c9cdea8183a3573735f852f43ed6a0a9e5eabf7171bf173422c27f2a6a source_reads=169957600 parts=6 declared_bytes=84978800 max_roundtrips=4 alloc=109756712 hashes_done_ns=114236141 first_part_ns=115039844 through_complete_ns=476102581
+=== RUN   TestMA1243PhysicalPacks/81MiB/2/0
+    ma1243_test.go:309: lane=81 delay=2000000 pair=2 mode=0 body=84978800 digest=4f2228c9cdea8183a3573735f852f43ed6a0a9e5eabf7171bf173422c27f2a6a source_reads=169957600 parts=6 declared_bytes=84978800 max_roundtrips=4 alloc=111250480 hashes_done_ns=530842746 first_part_ns=562809612 through_complete_ns=1009192906
+=== RUN   TestMA1243PhysicalPacks/81MiB/2/1
+    ma1243_test.go:309: lane=81 delay=2000000 pair=2 mode=1 body=84978800 digest=4f2228c9cdea8183a3573735f852f43ed6a0a9e5eabf7171bf173422c27f2a6a source_reads=169957600 parts=6 declared_bytes=84978800 max_roundtrips=4 alloc=110624824 hashes_done_ns=165096003 first_part_ns=22940606 through_complete_ns=429373387
+=== RUN   TestMA1243PhysicalPacks/81MiB/3/1
+    ma1243_test.go:309: lane=81 delay=2000000 pair=3 mode=1 body=84978800 digest=4f2228c9cdea8183a3573735f852f43ed6a0a9e5eabf7171bf173422c27f2a6a source_reads=169957600 parts=6 declared_bytes=84978800 max_roundtrips=4 alloc=109198664 hashes_done_ns=136921127 first_part_ns=24303258 through_complete_ns=385272990
+=== RUN   TestMA1243PhysicalPacks/81MiB/3/0
+    ma1243_test.go:309: lane=81 delay=2000000 pair=3 mode=0 body=84978800 digest=4f2228c9cdea8183a3573735f852f43ed6a0a9e5eabf7171bf173422c27f2a6a source_reads=169957600 parts=6 declared_bytes=84978800 max_roundtrips=4 alloc=111663448 hashes_done_ns=113795792 first_part_ns=115872397 through_complete_ns=1061632551
+--- PASS: TestMA1243PhysicalPacks (9.14s)
+    --- PASS: TestMA1243PhysicalPacks/37MiB (2.78s)
+        --- PASS: TestMA1243PhysicalPacks/37MiB/0/0 (0.32s)
+        --- PASS: TestMA1243PhysicalPacks/37MiB/0/1 (0.28s)
+        --- PASS: TestMA1243PhysicalPacks/37MiB/1/1 (0.28s)
+        --- PASS: TestMA1243PhysicalPacks/37MiB/1/0 (0.74s)
+        --- PASS: TestMA1243PhysicalPacks/37MiB/2/0 (0.27s)
+        --- PASS: TestMA1243PhysicalPacks/37MiB/2/1 (0.26s)
+        --- PASS: TestMA1243PhysicalPacks/37MiB/3/1 (0.28s)
+        --- PASS: TestMA1243PhysicalPacks/37MiB/3/0 (0.27s)
+    --- PASS: TestMA1243PhysicalPacks/81MiB (6.35s)
+        --- PASS: TestMA1243PhysicalPacks/81MiB/0/0 (1.16s)
+        --- PASS: TestMA1243PhysicalPacks/81MiB/0/1 (0.59s)
+        --- PASS: TestMA1243PhysicalPacks/81MiB/1/1 (0.54s)
+        --- PASS: TestMA1243PhysicalPacks/81MiB/1/0 (0.59s)
+        --- PASS: TestMA1243PhysicalPacks/81MiB/2/0 (1.13s)
+        --- PASS: TestMA1243PhysicalPacks/81MiB/2/1 (0.52s)
+        --- PASS: TestMA1243PhysicalPacks/81MiB/3/1 (0.50s)
+        --- PASS: TestMA1243PhysicalPacks/81MiB/3/0 (1.17s)
+PASS
+ok  	zeros3	9.148s

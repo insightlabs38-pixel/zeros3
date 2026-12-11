@@ -1,0 +1,11 @@
+=== RUN   TestMA1243PhysicalPacks
+=== RUN   TestMA1243PhysicalPacks/37MiB
+    ma1243_test.go:200: pack: file name does not match footer id f1011570e59e9d2660ef57ed64c08c498394366ebabdba14f0426b032a028cd4
+=== RUN   TestMA1243PhysicalPacks/81MiB
+    ma1243_test.go:200: pack: file name does not match footer id 5088d44b062c920b9d693a59704bbc527da8776e9f9a616f4d467dba6c31b161
+--- FAIL: TestMA1243PhysicalPacks (0.13s)
+    --- FAIL: TestMA1243PhysicalPacks/37MiB (0.04s)
+    --- FAIL: TestMA1243PhysicalPacks/81MiB (0.09s)
+FAIL
+exit status 1
+FAIL	zeros3	0.139s
