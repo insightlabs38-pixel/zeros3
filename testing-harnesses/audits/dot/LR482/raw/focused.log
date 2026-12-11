@@ -1,0 +1,26 @@
+=== RUN   TestLR482TileModel
+=== RUN   TestLR482TileModel/rich=false
+    lr482_tile_model_test.go:232: LR482 rich=false tile=0 list_reads=1000 list_bytes=95848 same_pack=2398 point_pages=2881 point_n=2400 median_distance=400
+    lr482_tile_model_test.go:232: LR482 rich=false tile=1 list_reads=992 list_bytes=96288 same_pack=2398 point_pages=2882 point_n=2400 median_distance=94
+    lr482_tile_model_test.go:232: LR482 rich=false tile=4 list_reads=253 list_bytes=95848 same_pack=2398 point_pages=3596 point_n=2400 median_distance=1009
+    lr482_tile_model_test.go:232: LR482 rich=false tile=8 list_reads=129 list_bytes=95848 same_pack=2398 point_pages=4455 point_n=2400 median_distance=2723
+    lr482_tile_model_test.go:232: LR482 rich=false tile=16 list_reads=66 list_bytes=95848 same_pack=2398 point_pages=5014 point_n=2400 median_distance=6003
+    lr482_tile_model_test.go:232: LR482 rich=false tile=32 list_reads=35 list_bytes=95848 same_pack=2398 point_pages=5245 point_n=2400 median_distance=12590
+    lr482_tile_model_test.go:232: LR482 rich=false tile=64 list_reads=20 list_bytes=95848 same_pack=2398 point_pages=5279 point_n=2400 median_distance=25454
+    lr482_tile_model_test.go:232: LR482 rich=false tile=128 list_reads=12 list_bytes=95848 same_pack=2398 point_pages=5280 point_n=2400 median_distance=50451
+    lr482_tile_model_test.go:232: LR482 rich=false tile=2400 list_reads=9 list_bytes=95848 same_pack=2398 point_pages=5280 point_n=2400 median_distance=326286
+=== RUN   TestLR482TileModel/rich=true
+    lr482_tile_model_test.go:232: LR482 rich=true tile=0 list_reads=1000 list_bytes=100827 same_pack=2398 point_pages=2883 point_n=2400 median_distance=400
+    lr482_tile_model_test.go:232: LR482 rich=true tile=1 list_reads=994 list_bytes=101286 same_pack=2398 point_pages=2884 point_n=2400 median_distance=101
+    lr482_tile_model_test.go:232: LR482 rich=true tile=4 list_reads=255 list_bytes=100827 same_pack=2398 point_pages=3603 point_n=2400 median_distance=1017
+    lr482_tile_model_test.go:232: LR482 rich=true tile=8 list_reads=133 list_bytes=100827 same_pack=2398 point_pages=4451 point_n=2400 median_distance=2742
+    lr482_tile_model_test.go:232: LR482 rich=true tile=16 list_reads=71 list_bytes=100827 same_pack=2398 point_pages=5007 point_n=2400 median_distance=6022
+    lr482_tile_model_test.go:232: LR482 rich=true tile=32 list_reads=40 list_bytes=100827 same_pack=2398 point_pages=5241 point_n=2400 median_distance=12619
+    lr482_tile_model_test.go:232: LR482 rich=true tile=64 list_reads=24 list_bytes=100827 same_pack=2398 point_pages=5275 point_n=2400 median_distance=25414
+    lr482_tile_model_test.go:232: LR482 rich=true tile=128 list_reads=16 list_bytes=100827 same_pack=2398 point_pages=5281 point_n=2400 median_distance=49060
+    lr482_tile_model_test.go:232: LR482 rich=true tile=2400 list_reads=10 list_bytes=100827 same_pack=2398 point_pages=5281 point_n=2400 median_distance=247218
+--- PASS: TestLR482TileModel (1.98s)
+    --- PASS: TestLR482TileModel/rich=false (1.21s)
+    --- PASS: TestLR482TileModel/rich=true (0.77s)
+PASS
+ok  	zeros3	1.998s
