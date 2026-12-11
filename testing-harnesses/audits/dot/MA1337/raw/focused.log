@@ -1,0 +1,52 @@
+=== RUN   TestMA1337ColdSampler
+=== RUN   TestMA1337ColdSampler/records-65536-bytes-128
+    ma1337_rank_linux_test.go:75: MA1337 n=65536 size=128 limit=4194304 pair=0 mode=0 read=2048 alloc=5009248 ns=6762161 scans=0 device_read=0
+    ma1337_rank_linux_test.go:75: MA1337 n=65536 size=128 limit=4194304 pair=0 mode=1 read=2048 alloc=692208 ns=5990380 scans=2 device_read=0
+    ma1337_rank_linux_test.go:75: MA1337 n=65536 size=128 limit=4194304 pair=1 mode=1 read=2048 alloc=692224 ns=5703436 scans=2 device_read=0
+    ma1337_rank_linux_test.go:75: MA1337 n=65536 size=128 limit=4194304 pair=1 mode=0 read=2048 alloc=5009248 ns=5349144 scans=0 device_read=0
+    ma1337_rank_linux_test.go:75: MA1337 n=65536 size=128 limit=4194304 pair=2 mode=0 read=2048 alloc=5009248 ns=5617388 scans=0 device_read=0
+    ma1337_rank_linux_test.go:75: MA1337 n=65536 size=128 limit=4194304 pair=2 mode=1 read=2048 alloc=692208 ns=5829047 scans=2 device_read=0
+    ma1337_rank_linux_test.go:75: MA1337 n=65536 size=128 limit=4194304 pair=3 mode=1 read=2048 alloc=692032 ns=5235363 scans=2 device_read=0
+    ma1337_rank_linux_test.go:75: MA1337 n=65536 size=128 limit=4194304 pair=3 mode=0 read=2048 alloc=5009072 ns=6376671 scans=0 device_read=0
+    ma1337_rank_linux_test.go:75: MA1337 n=65536 size=128 limit=4194304 pair=4 mode=0 read=2048 alloc=5009248 ns=5558489 scans=0 device_read=0
+    ma1337_rank_linux_test.go:75: MA1337 n=65536 size=128 limit=4194304 pair=4 mode=1 read=2048 alloc=692208 ns=5519580 scans=2 device_read=0
+    ma1337_rank_linux_test.go:75: MA1337 n=65536 size=128 limit=4194304 pair=5 mode=1 read=2048 alloc=692032 ns=5402654 scans=2 device_read=0
+    ma1337_rank_linux_test.go:75: MA1337 n=65536 size=128 limit=4194304 pair=5 mode=0 read=2048 alloc=5009072 ns=5882247 scans=0 device_read=0
+    ma1337_rank_linux_test.go:75: MA1337 n=65536 size=128 limit=4194304 pair=6 mode=0 read=2048 alloc=5009248 ns=4813877 scans=0 device_read=0
+    ma1337_rank_linux_test.go:75: MA1337 n=65536 size=128 limit=4194304 pair=6 mode=1 read=2048 alloc=692208 ns=6639166 scans=2 device_read=0
+=== RUN   TestMA1337ColdSampler/records-2048-bytes-4096
+    ma1337_rank_linux_test.go:75: MA1337 n=2048 size=4096 limit=4194304 pair=0 mode=0 read=65536 alloc=452504 ns=1630525 scans=0 device_read=0
+    ma1337_rank_linux_test.go:75: MA1337 n=2048 size=4096 limit=4194304 pair=0 mode=1 read=65536 alloc=282664 ns=1811798 scans=2 device_read=0
+    ma1337_rank_linux_test.go:75: MA1337 n=2048 size=4096 limit=4194304 pair=1 mode=1 read=65536 alloc=282664 ns=1459097 scans=2 device_read=0
+    ma1337_rank_linux_test.go:75: MA1337 n=2048 size=4096 limit=4194304 pair=1 mode=0 read=65536 alloc=452504 ns=1463985 scans=0 device_read=0
+    ma1337_rank_linux_test.go:75: MA1337 n=2048 size=4096 limit=4194304 pair=2 mode=0 read=65536 alloc=452504 ns=1639909 scans=0 device_read=0
+    ma1337_rank_linux_test.go:75: MA1337 n=2048 size=4096 limit=4194304 pair=2 mode=1 read=65536 alloc=282664 ns=1544696 scans=2 device_read=0
+    ma1337_rank_linux_test.go:75: MA1337 n=2048 size=4096 limit=4194304 pair=3 mode=1 read=65536 alloc=282664 ns=1440579 scans=2 device_read=0
+    ma1337_rank_linux_test.go:75: MA1337 n=2048 size=4096 limit=4194304 pair=3 mode=0 read=65536 alloc=452504 ns=1622744 scans=0 device_read=0
+    ma1337_rank_linux_test.go:75: MA1337 n=2048 size=4096 limit=4194304 pair=4 mode=0 read=65536 alloc=452504 ns=1500980 scans=0 device_read=0
+    ma1337_rank_linux_test.go:75: MA1337 n=2048 size=4096 limit=4194304 pair=4 mode=1 read=65536 alloc=282664 ns=1486598 scans=2 device_read=0
+    ma1337_rank_linux_test.go:75: MA1337 n=2048 size=4096 limit=4194304 pair=5 mode=1 read=65536 alloc=282664 ns=1734262 scans=2 device_read=0
+    ma1337_rank_linux_test.go:75: MA1337 n=2048 size=4096 limit=4194304 pair=5 mode=0 read=65536 alloc=452328 ns=1670395 scans=0 device_read=0
+    ma1337_rank_linux_test.go:75: MA1337 n=2048 size=4096 limit=4194304 pair=6 mode=0 read=65536 alloc=452504 ns=1792408 scans=0 device_read=0
+    ma1337_rank_linux_test.go:75: MA1337 n=2048 size=4096 limit=4194304 pair=6 mode=1 read=65536 alloc=282664 ns=1783084 scans=2 device_read=0
+=== RUN   TestMA1337ColdSampler/records-128-bytes-65536
+    ma1337_rank_linux_test.go:75: MA1337 n=128 size=65536 limit=4194304 pair=0 mode=0 read=131072 alloc=581984 ns=1297263 scans=0 device_read=0
+    ma1337_rank_linux_test.go:75: MA1337 n=128 size=65536 limit=4194304 pair=0 mode=1 read=131072 alloc=631616 ns=1153276 scans=2 device_read=0
+    ma1337_rank_linux_test.go:75: MA1337 n=128 size=65536 limit=4194304 pair=1 mode=1 read=131072 alloc=631792 ns=1155269 scans=2 device_read=0
+    ma1337_rank_linux_test.go:75: MA1337 n=128 size=65536 limit=4194304 pair=1 mode=0 read=131072 alloc=581984 ns=1069481 scans=0 device_read=0
+    ma1337_rank_linux_test.go:75: MA1337 n=128 size=65536 limit=4194304 pair=2 mode=0 read=131072 alloc=581984 ns=1078023 scans=0 device_read=0
+    ma1337_rank_linux_test.go:75: MA1337 n=128 size=65536 limit=4194304 pair=2 mode=1 read=131072 alloc=631792 ns=1100988 scans=2 device_read=0
+    ma1337_rank_linux_test.go:75: MA1337 n=128 size=65536 limit=4194304 pair=3 mode=1 read=131072 alloc=631792 ns=801927 scans=2 device_read=0
+    ma1337_rank_linux_test.go:75: MA1337 n=128 size=65536 limit=4194304 pair=3 mode=0 read=131072 alloc=581984 ns=891912 scans=0 device_read=0
+    ma1337_rank_linux_test.go:75: MA1337 n=128 size=65536 limit=4194304 pair=4 mode=0 read=131072 alloc=581984 ns=1110923 scans=0 device_read=0
+    ma1337_rank_linux_test.go:75: MA1337 n=128 size=65536 limit=4194304 pair=4 mode=1 read=131072 alloc=631792 ns=1217714 scans=2 device_read=0
+    ma1337_rank_linux_test.go:75: MA1337 n=128 size=65536 limit=4194304 pair=5 mode=1 read=131072 alloc=631792 ns=1049751 scans=2 device_read=0
+    ma1337_rank_linux_test.go:75: MA1337 n=128 size=65536 limit=4194304 pair=5 mode=0 read=131072 alloc=581984 ns=873435 scans=0 device_read=0
+    ma1337_rank_linux_test.go:75: MA1337 n=128 size=65536 limit=4194304 pair=6 mode=0 read=131072 alloc=581984 ns=807646 scans=0 device_read=0
+    ma1337_rank_linux_test.go:75: MA1337 n=128 size=65536 limit=4194304 pair=6 mode=1 read=131072 alloc=631792 ns=852603 scans=2 device_read=0
+--- PASS: TestMA1337ColdSampler (0.44s)
+    --- PASS: TestMA1337ColdSampler/records-65536-bytes-128 (0.25s)
+    --- PASS: TestMA1337ColdSampler/records-2048-bytes-4096 (0.10s)
+    --- PASS: TestMA1337ColdSampler/records-128-bytes-65536 (0.09s)
+PASS
+ok  	zeros3	0.449s
