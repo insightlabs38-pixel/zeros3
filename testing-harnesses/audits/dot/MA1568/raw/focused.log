@@ -1,0 +1,39 @@
+=== RUN   TestMA1568ExactDecoderHoldouts
+    ma1568_test.go:80: MA1568 symbols fixture=git-code match_bytes=34321 overlap_bytes=100 overlap_tokens=15 distance1_bytes=42
+    ma1568_test.go:97: MA1568 exact fixture=git-code mode=0 logical=37550 encoded=9292
+    ma1568_test.go:97: MA1568 exact fixture=git-code mode=1 logical=37550 encoded=9292
+    ma1568_test.go:97: MA1568 exact fixture=git-code mode=2 logical=37550 encoded=9292
+    ma1568_test.go:97: MA1568 exact fixture=git-code mode=3 logical=37550 encoded=9292
+    ma1568_test.go:80: MA1568 symbols fixture=git-code-preset match_bytes=27229 overlap_bytes=36 overlap_tokens=9 distance1_bytes=36
+    ma1568_test.go:97: MA1568 exact fixture=git-code-preset mode=0 logical=29358 encoded=6783
+    ma1568_test.go:97: MA1568 exact fixture=git-code-preset mode=1 logical=29358 encoded=6783
+    ma1568_test.go:97: MA1568 exact fixture=git-code-preset mode=2 logical=29358 encoded=6783
+    ma1568_test.go:97: MA1568 exact fixture=git-code-preset mode=3 logical=29358 encoded=6783
+    ma1568_test.go:80: MA1568 symbols fixture=git-docs match_bytes=18475 overlap_bytes=64 overlap_tokens=7 distance1_bytes=64
+    ma1568_test.go:97: MA1568 exact fixture=git-docs mode=0 logical=21375 encoded=7074
+    ma1568_test.go:97: MA1568 exact fixture=git-docs mode=1 logical=21375 encoded=7074
+    ma1568_test.go:97: MA1568 exact fixture=git-docs mode=2 logical=21375 encoded=7074
+    ma1568_test.go:97: MA1568 exact fixture=git-docs mode=3 logical=21375 encoded=7074
+    ma1568_test.go:80: MA1568 symbols fixture=ffmpeg-code match_bytes=30126 overlap_bytes=428 overlap_tokens=26 distance1_bytes=425
+    ma1568_test.go:97: MA1568 exact fixture=ffmpeg-code mode=0 logical=32306 encoded=6363
+    ma1568_test.go:97: MA1568 exact fixture=ffmpeg-code mode=1 logical=32306 encoded=6363
+    ma1568_test.go:97: MA1568 exact fixture=ffmpeg-code mode=2 logical=32306 encoded=6363
+    ma1568_test.go:97: MA1568 exact fixture=ffmpeg-code mode=3 logical=32306 encoded=6363
+    ma1568_test.go:80: MA1568 symbols fixture=ffmpeg-docs match_bytes=60667 overlap_bytes=100 overlap_tokens=13 distance1_bytes=86
+    ma1568_test.go:97: MA1568 exact fixture=ffmpeg-docs mode=0 logical=65536 encoded=17505
+    ma1568_test.go:97: MA1568 exact fixture=ffmpeg-docs mode=1 logical=65536 encoded=17505
+    ma1568_test.go:97: MA1568 exact fixture=ffmpeg-docs mode=2 logical=65536 encoded=17505
+    ma1568_test.go:97: MA1568 exact fixture=ffmpeg-docs mode=3 logical=65536 encoded=17505
+    ma1568_test.go:80: MA1568 symbols fixture=ffmpeg-docs-preset match_bytes=53476 overlap_bytes=31 overlap_tokens=8 distance1_bytes=24
+    ma1568_test.go:97: MA1568 exact fixture=ffmpeg-docs-preset mode=0 logical=57344 encoded=14401
+    ma1568_test.go:97: MA1568 exact fixture=ffmpeg-docs-preset mode=1 logical=57344 encoded=14401
+    ma1568_test.go:97: MA1568 exact fixture=ffmpeg-docs-preset mode=2 logical=57344 encoded=14401
+    ma1568_test.go:97: MA1568 exact fixture=ffmpeg-docs-preset mode=3 logical=57344 encoded=14401
+    ma1568_test.go:80: MA1568 symbols fixture=elf-text match_bytes=50690 overlap_bytes=449 overlap_tokens=37 distance1_bytes=338
+    ma1568_test.go:97: MA1568 exact fixture=elf-text mode=0 logical=65536 encoded=28504
+    ma1568_test.go:97: MA1568 exact fixture=elf-text mode=1 logical=65536 encoded=28504
+    ma1568_test.go:97: MA1568 exact fixture=elf-text mode=2 logical=65536 encoded=28504
+    ma1568_test.go:97: MA1568 exact fixture=elf-text mode=3 logical=65536 encoded=28504
+--- PASS: TestMA1568ExactDecoderHoldouts (0.12s)
+PASS
+ok  	zeros3	0.153s

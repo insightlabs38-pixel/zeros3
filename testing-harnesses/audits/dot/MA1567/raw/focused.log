@@ -1,0 +1,49 @@
+=== RUN   TestMA1567ExactOverlapCopy
+    ma1567_test.go:92: MA1567 symbols fixture=nginx-0 match_bytes=61453 overlap_bytes=54 overlap_tokens=7 distance1_bytes=50
+    ma1567_test.go:109: MA1567 exact fixture=nginx-0 mode=0 logical=65536 encoded=14444
+    ma1567_test.go:109: MA1567 exact fixture=nginx-0 mode=1 logical=65536 encoded=14444
+    ma1567_test.go:109: MA1567 exact fixture=nginx-0 mode=2 logical=65536 encoded=14444
+    ma1567_test.go:109: MA1567 exact fixture=nginx-0 mode=3 logical=65536 encoded=14444
+    ma1567_test.go:92: MA1567 symbols fixture=nginx-preset match_bytes=54269 overlap_bytes=12 overlap_tokens=5 distance1_bytes=8
+    ma1567_test.go:109: MA1567 exact fixture=nginx-preset mode=0 logical=57344 encoded=11854
+    ma1567_test.go:109: MA1567 exact fixture=nginx-preset mode=1 logical=57344 encoded=11854
+    ma1567_test.go:109: MA1567 exact fixture=nginx-preset mode=2 logical=57344 encoded=11854
+    ma1567_test.go:109: MA1567 exact fixture=nginx-preset mode=3 logical=57344 encoded=11854
+    ma1567_test.go:92: MA1567 symbols fixture=nginx-1 match_bytes=62075 overlap_bytes=57 overlap_tokens=6 distance1_bytes=47
+    ma1567_test.go:109: MA1567 exact fixture=nginx-1 mode=0 logical=65536 encoded=11823
+    ma1567_test.go:109: MA1567 exact fixture=nginx-1 mode=1 logical=65536 encoded=11823
+    ma1567_test.go:109: MA1567 exact fixture=nginx-1 mode=2 logical=65536 encoded=11823
+    ma1567_test.go:109: MA1567 exact fixture=nginx-1 mode=3 logical=65536 encoded=11823
+    ma1567_test.go:92: MA1567 symbols fixture=curl-0 match_bytes=15109 overlap_bytes=437 overlap_tokens=23 distance1_bytes=423
+    ma1567_test.go:109: MA1567 exact fixture=curl-0 mode=0 logical=17507 encoded=4270
+    ma1567_test.go:109: MA1567 exact fixture=curl-0 mode=1 logical=17507 encoded=4270
+    ma1567_test.go:109: MA1567 exact fixture=curl-0 mode=2 logical=17507 encoded=4270
+    ma1567_test.go:109: MA1567 exact fixture=curl-0 mode=3 logical=17507 encoded=4270
+    ma1567_test.go:92: MA1567 symbols fixture=curl-preset match_bytes=11691 overlap_bytes=132 overlap_tokens=10 distance1_bytes=128
+    ma1567_test.go:109: MA1567 exact fixture=curl-preset mode=0 logical=13131 encoded=2766
+    ma1567_test.go:109: MA1567 exact fixture=curl-preset mode=1 logical=13131 encoded=2766
+    ma1567_test.go:109: MA1567 exact fixture=curl-preset mode=2 logical=13131 encoded=2766
+    ma1567_test.go:109: MA1567 exact fixture=curl-preset mode=3 logical=13131 encoded=2766
+    ma1567_test.go:92: MA1567 symbols fixture=curl-1 match_bytes=60372 overlap_bytes=408 overlap_tokens=27 distance1_bytes=206
+    ma1567_test.go:109: MA1567 exact fixture=curl-1 mode=0 logical=65536 encoded=14011
+    ma1567_test.go:109: MA1567 exact fixture=curl-1 mode=1 logical=65536 encoded=14011
+    ma1567_test.go:109: MA1567 exact fixture=curl-1 mode=2 logical=65536 encoded=14011
+    ma1567_test.go:109: MA1567 exact fixture=curl-1 mode=3 logical=65536 encoded=14011
+    ma1567_test.go:92: MA1567 symbols fixture=generated-match match_bytes=40160 overlap_bytes=8 overlap_tokens=4 distance1_bytes=8
+    ma1567_test.go:109: MA1567 exact fixture=generated-match mode=0 logical=49152 encoded=18655
+    ma1567_test.go:109: MA1567 exact fixture=generated-match mode=1 logical=49152 encoded=18655
+    ma1567_test.go:109: MA1567 exact fixture=generated-match mode=2 logical=49152 encoded=18655
+    ma1567_test.go:109: MA1567 exact fixture=generated-match mode=3 logical=49152 encoded=18655
+    ma1567_test.go:92: MA1567 symbols fixture=single-byte-runs match_bytes=52796 overlap_bytes=52751 overlap_tokens=195 distance1_bytes=62
+    ma1567_test.go:109: MA1567 exact fixture=single-byte-runs mode=0 logical=52800 encoded=82
+    ma1567_test.go:109: MA1567 exact fixture=single-byte-runs mode=1 logical=52800 encoded=82
+    ma1567_test.go:109: MA1567 exact fixture=single-byte-runs mode=2 logical=52800 encoded=82
+    ma1567_test.go:109: MA1567 exact fixture=single-byte-runs mode=3 logical=52800 encoded=82
+    ma1567_test.go:92: MA1567 symbols fixture=short-period match_bytes=56997 overlap_bytes=56997 overlap_tokens=209 distance1_bytes=0
+    ma1567_test.go:109: MA1567 exact fixture=short-period mode=0 logical=57000 encoded=78
+    ma1567_test.go:109: MA1567 exact fixture=short-period mode=1 logical=57000 encoded=78
+    ma1567_test.go:109: MA1567 exact fixture=short-period mode=2 logical=57000 encoded=78
+    ma1567_test.go:109: MA1567 exact fixture=short-period mode=3 logical=57000 encoded=78
+--- PASS: TestMA1567ExactOverlapCopy (0.12s)
+PASS
+ok  	zeros3	0.130s

@@ -1,0 +1,20 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA1569CopyAndDecode/git-code/copy-2         	  348694	       215.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1569CopyAndDecode/git-code/decode-2       	     140	    514998 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1569CopyAndDecode/git-code-preset/copy-2  	  337802	       211.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1569CopyAndDecode/git-code-preset/decode-2         	     139	    459525 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1569CopyAndDecode/git-docs/copy-2                  	  336436	       216.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1569CopyAndDecode/git-docs/decode-2                	      91	   1058949 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1569CopyAndDecode/ffmpeg-code/copy-2               	  292606	       257.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1569CopyAndDecode/ffmpeg-code/decode-2             	     225	    323808 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1569CopyAndDecode/ffmpeg-docs/copy-2               	  362449	       239.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1569CopyAndDecode/ffmpeg-docs/decode-2             	      66	   1068861 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1569CopyAndDecode/ffmpeg-docs-preset/copy-2        	  361303	       211.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1569CopyAndDecode/ffmpeg-docs-preset/decode-2      	      82	    851012 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1569CopyAndDecode/elf-text/copy-2                  	  360596	       203.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMA1569CopyAndDecode/elf-text/decode-2                	      40	   1684820 ns/op	       0 B/op	       0 allocs/op
+PASS
+ok  	zeros3	1.281s
