@@ -1,0 +1,20 @@
+=== RUN   TestLR533Retention
+    lr533_test.go:15: LR533 physical cap=64 compact=false stage=live manifests=18 manifest_blocks=2727936 segments=548864 packs=4100096 journal=16384 total_blocks=7405568
+    lr533_test.go:15: LR533 physical cap=64 compact=false stage=gc manifests=4 manifest_blocks=606208 segments=0 packs=4657152 journal=20480 total_blocks=5296128
+    lr533_test.go:85: LR533 repack cap=64 compact=false live_ok=true
+    lr533_test.go:15: LR533 physical cap=64 compact=false stage=repack manifests=4 manifest_blocks=606208 segments=0 packs=4222976 journal=20480 total_blocks=4861952
+    lr533_test.go:15: LR533 physical cap=128 compact=false stage=live manifests=9 manifest_blocks=1622016 segments=1634304 packs=4100096 journal=16384 total_blocks=7385088
+    lr533_test.go:15: LR533 physical cap=128 compact=false stage=gc manifests=2 manifest_blocks=360448 segments=0 packs=5742592 journal=20480 total_blocks=6135808
+    lr533_test.go:85: LR533 repack cap=128 compact=false live_ok=true
+    lr533_test.go:15: LR533 physical cap=128 compact=false stage=repack manifests=2 manifest_blocks=360448 segments=0 packs=4464640 journal=20480 total_blocks=4857856
+    lr533_test.go:15: LR533 physical cap=64 compact=true stage=live manifests=9 manifest_blocks=626688 segments=634880 packs=4100096 journal=16384 total_blocks=5390336
+    lr533_test.go:15: LR533 physical cap=64 compact=true stage=gc manifests=2 manifest_blocks=139264 segments=0 packs=4743168 journal=20480 total_blocks=4915200
+    lr533_test.go:85: LR533 repack cap=64 compact=true live_ok=true
+    lr533_test.go:15: LR533 physical cap=64 compact=true stage=repack manifests=2 manifest_blocks=139264 segments=0 packs=4243456 journal=20480 total_blocks=4415488
+    lr533_test.go:15: LR533 physical cap=128 compact=true stage=live manifests=0 manifest_blocks=0 segments=1253376 packs=4100096 journal=16384 total_blocks=5382144
+    lr533_test.go:15: LR533 physical cap=128 compact=true stage=gc manifests=0 manifest_blocks=0 segments=0 packs=5365760 journal=20480 total_blocks=5398528
+    lr533_test.go:85: LR533 repack cap=128 compact=true live_ok=true
+    lr533_test.go:15: LR533 physical cap=128 compact=true stage=repack manifests=0 manifest_blocks=0 segments=0 packs=4378624 journal=20480 total_blocks=4411392
+--- PASS: TestLR533Retention (3.44s)
+PASS
+ok  	zeros3	3.455s
