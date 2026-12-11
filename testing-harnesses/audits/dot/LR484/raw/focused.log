@@ -1,0 +1,118 @@
+=== RUN   TestLR484ActualTiles
+    lr484_actual_tiles_test.go:124: LR484-place mode=0 single=800 same_pack=798 same_file_4k_page=528 median_file_offset_distance=1411
+    lr484_actual_tiles_test.go:124: LR484-place mode=1 single=800 same_pack=798 same_file_4k_page=0 median_file_offset_distance=325888
+    lr484_actual_tiles_test.go:124: LR484-place mode=2 single=800 same_pack=798 same_file_4k_page=581 median_file_offset_distance=696
+    lr484_actual_tiles_test.go:150: LR484-list mode=0 pair=0 accept=0 windows=0 ns=6004326
+    lr484_actual_tiles_test.go:150: LR484-list mode=1 pair=0 accept=1 windows=9 ns=2258271
+    lr484_actual_tiles_test.go:150: LR484-list mode=2 pair=0 accept=1 windows=252 ns=2523572
+    lr484_actual_tiles_test.go:150: LR484-list mode=1 pair=1 accept=1 windows=9 ns=2857354
+    lr484_actual_tiles_test.go:150: LR484-list mode=2 pair=1 accept=1 windows=252 ns=2335108
+    lr484_actual_tiles_test.go:150: LR484-list mode=0 pair=1 accept=0 windows=0 ns=4370985
+    lr484_actual_tiles_test.go:150: LR484-list mode=2 pair=2 accept=1 windows=252 ns=1983067
+    lr484_actual_tiles_test.go:150: LR484-list mode=0 pair=2 accept=0 windows=0 ns=2242408
+    lr484_actual_tiles_test.go:150: LR484-list mode=1 pair=2 accept=1 windows=9 ns=1812350
+    lr484_actual_tiles_test.go:150: LR484-list mode=0 pair=3 accept=0 windows=0 ns=2132012
+    lr484_actual_tiles_test.go:150: LR484-list mode=1 pair=3 accept=1 windows=9 ns=1659390
+    lr484_actual_tiles_test.go:150: LR484-list mode=2 pair=3 accept=1 windows=252 ns=1847829
+    lr484_actual_tiles_test.go:150: LR484-list mode=1 pair=4 accept=1 windows=9 ns=3215219
+    lr484_actual_tiles_test.go:150: LR484-list mode=2 pair=4 accept=1 windows=252 ns=2197311
+    lr484_actual_tiles_test.go:150: LR484-list mode=0 pair=4 accept=0 windows=0 ns=2789132
+    lr484_actual_tiles_test.go:150: LR484-list mode=2 pair=5 accept=1 windows=252 ns=1914805
+    lr484_actual_tiles_test.go:150: LR484-list mode=0 pair=5 accept=0 windows=0 ns=2357491
+    lr484_actual_tiles_test.go:150: LR484-list mode=1 pair=5 accept=1 windows=9 ns=1632264
+    lr484_actual_tiles_test.go:150: LR484-list mode=0 pair=6 accept=0 windows=0 ns=2088011
+    lr484_actual_tiles_test.go:150: LR484-list mode=1 pair=6 accept=1 windows=9 ns=1535118
+    lr484_actual_tiles_test.go:150: LR484-list mode=2 pair=6 accept=1 windows=252 ns=1952166
+    lr484_actual_tiles_test.go:150: LR484-list mode=1 pair=7 accept=1 windows=9 ns=2698305
+    lr484_actual_tiles_test.go:150: LR484-list mode=2 pair=7 accept=1 windows=252 ns=1828410
+    lr484_actual_tiles_test.go:150: LR484-list mode=0 pair=7 accept=0 windows=0 ns=2112227
+    lr484_actual_tiles_test.go:150: LR484-list mode=2 pair=8 accept=1 windows=252 ns=1802696
+    lr484_actual_tiles_test.go:150: LR484-list mode=0 pair=8 accept=0 windows=0 ns=2072042
+    lr484_actual_tiles_test.go:150: LR484-list mode=1 pair=8 accept=1 windows=9 ns=1527912
+    lr484_actual_tiles_test.go:195: LR484-get sequential=false ranged=false mode=0 pair=0 mean=198512 p95=306667 alloc=38094
+    lr484_actual_tiles_test.go:195: LR484-get sequential=false ranged=false mode=1 pair=0 mean=214394 p95=336136 alloc=21215
+    lr484_actual_tiles_test.go:195: LR484-get sequential=false ranged=false mode=2 pair=0 mean=188196 p95=293918 alloc=21182
+    lr484_actual_tiles_test.go:195: LR484-get sequential=false ranged=false mode=1 pair=1 mean=160571 p95=221204 alloc=20989
+    lr484_actual_tiles_test.go:195: LR484-get sequential=false ranged=false mode=2 pair=1 mean=134148 p95=200703 alloc=20990
+    lr484_actual_tiles_test.go:195: LR484-get sequential=false ranged=false mode=0 pair=1 mean=142036 p95=200622 alloc=20989
+    lr484_actual_tiles_test.go:195: LR484-get sequential=false ranged=false mode=2 pair=2 mean=157163 p95=311590 alloc=21042
+    lr484_actual_tiles_test.go:195: LR484-get sequential=false ranged=false mode=0 pair=2 mean=145092 p95=209155 alloc=21025
+    lr484_actual_tiles_test.go:195: LR484-get sequential=false ranged=false mode=1 pair=2 mean=148457 p95=247332 alloc=21011
+    lr484_actual_tiles_test.go:195: LR484-get sequential=false ranged=false mode=0 pair=3 mean=162393 p95=247693 alloc=21145
+    lr484_actual_tiles_test.go:195: LR484-get sequential=false ranged=false mode=1 pair=3 mean=155045 p95=207813 alloc=21147
+    lr484_actual_tiles_test.go:195: LR484-get sequential=false ranged=false mode=2 pair=3 mean=157832 p95=310268 alloc=21188
+    lr484_actual_tiles_test.go:195: LR484-get sequential=false ranged=false mode=1 pair=4 mean=191695 p95=332991 alloc=20990
+    lr484_actual_tiles_test.go:195: LR484-get sequential=false ranged=false mode=2 pair=4 mean=181797 p95=402897 alloc=21009
+    lr484_actual_tiles_test.go:195: LR484-get sequential=false ranged=false mode=0 pair=4 mean=150939 p95=303667 alloc=20999
+    lr484_actual_tiles_test.go:195: LR484-get sequential=false ranged=false mode=2 pair=5 mean=277730 p95=215755 alloc=21028
+    lr484_actual_tiles_test.go:195: LR484-get sequential=false ranged=false mode=0 pair=5 mean=140104 p95=207302 alloc=21028
+    lr484_actual_tiles_test.go:195: LR484-get sequential=false ranged=false mode=1 pair=5 mean=153254 p95=256697 alloc=21062
+    lr484_actual_tiles_test.go:195: LR484-get sequential=false ranged=false mode=0 pair=6 mean=137529 p95=225625 alloc=21122
+    lr484_actual_tiles_test.go:195: LR484-get sequential=false ranged=false mode=1 pair=6 mean=114743 p95=222381 alloc=21122
+    lr484_actual_tiles_test.go:195: LR484-get sequential=false ranged=false mode=2 pair=6 mean=104346 p95=184589 alloc=21116
+    lr484_actual_tiles_test.go:195: LR484-get sequential=false ranged=true mode=0 pair=0 mean=140892 p95=243862 alloc=16420
+    lr484_actual_tiles_test.go:195: LR484-get sequential=false ranged=true mode=1 pair=0 mean=142129 p95=218304 alloc=16411
+    lr484_actual_tiles_test.go:195: LR484-get sequential=false ranged=true mode=2 pair=0 mean=151316 p95=271219 alloc=16452
+    lr484_actual_tiles_test.go:195: LR484-get sequential=false ranged=true mode=1 pair=1 mean=144119 p95=230022 alloc=16397
+    lr484_actual_tiles_test.go:195: LR484-get sequential=false ranged=true mode=2 pair=1 mean=149509 p95=216190 alloc=16398
+    lr484_actual_tiles_test.go:195: LR484-get sequential=false ranged=true mode=0 pair=1 mean=164380 p95=241690 alloc=16397
+    lr484_actual_tiles_test.go:195: LR484-get sequential=false ranged=true mode=2 pair=2 mean=166591 p95=255995 alloc=16409
+    lr484_actual_tiles_test.go:195: LR484-get sequential=false ranged=true mode=0 pair=2 mean=156213 p95=254964 alloc=16416
+    lr484_actual_tiles_test.go:195: LR484-get sequential=false ranged=true mode=1 pair=2 mean=153773 p95=262776 alloc=16409
+    lr484_actual_tiles_test.go:195: LR484-get sequential=false ranged=true mode=0 pair=3 mean=158132 p95=269116 alloc=16410
+    lr484_actual_tiles_test.go:195: LR484-get sequential=false ranged=true mode=1 pair=3 mean=149480 p95=260062 alloc=16450
+    lr484_actual_tiles_test.go:195: LR484-get sequential=false ranged=true mode=2 pair=3 mean=154231 p95=243106 alloc=16416
+    lr484_actual_tiles_test.go:195: LR484-get sequential=false ranged=true mode=1 pair=4 mean=148440 p95=271094 alloc=16398
+    lr484_actual_tiles_test.go:195: LR484-get sequential=false ranged=true mode=2 pair=4 mean=161559 p95=233612 alloc=16398
+    lr484_actual_tiles_test.go:195: LR484-get sequential=false ranged=true mode=0 pair=4 mean=173142 p95=232775 alloc=16398
+    lr484_actual_tiles_test.go:195: LR484-get sequential=false ranged=true mode=2 pair=5 mean=164451 p95=253973 alloc=16441
+    lr484_actual_tiles_test.go:195: LR484-get sequential=false ranged=true mode=0 pair=5 mean=157870 p95=274173 alloc=16437
+    lr484_actual_tiles_test.go:195: LR484-get sequential=false ranged=true mode=1 pair=5 mean=154984 p95=304589 alloc=16471
+    lr484_actual_tiles_test.go:195: LR484-get sequential=false ranged=true mode=0 pair=6 mean=123788 p95=227894 alloc=16402
+    lr484_actual_tiles_test.go:195: LR484-get sequential=false ranged=true mode=1 pair=6 mean=161975 p95=259421 alloc=16402
+    lr484_actual_tiles_test.go:195: LR484-get sequential=false ranged=true mode=2 pair=6 mean=143713 p95=210837 alloc=16396
+    lr484_actual_tiles_test.go:195: LR484-get sequential=true ranged=false mode=0 pair=0 mean=174462 p95=257859 alloc=21122
+    lr484_actual_tiles_test.go:195: LR484-get sequential=true ranged=false mode=1 pair=0 mean=155796 p95=217468 alloc=21137
+    lr484_actual_tiles_test.go:195: LR484-get sequential=true ranged=false mode=2 pair=0 mean=157331 p95=205194 alloc=21162
+    lr484_actual_tiles_test.go:195: LR484-get sequential=true ranged=false mode=1 pair=1 mean=149698 p95=228579 alloc=20969
+    lr484_actual_tiles_test.go:195: LR484-get sequential=true ranged=false mode=2 pair=1 mean=139582 p95=218850 alloc=20984
+    lr484_actual_tiles_test.go:195: LR484-get sequential=true ranged=false mode=0 pair=1 mean=148133 p95=240032 alloc=20977
+    lr484_actual_tiles_test.go:195: LR484-get sequential=true ranged=false mode=2 pair=2 mean=123599 p95=253016 alloc=20990
+    lr484_actual_tiles_test.go:195: LR484-get sequential=true ranged=false mode=0 pair=2 mean=139981 p95=189596 alloc=21019
+    lr484_actual_tiles_test.go:195: LR484-get sequential=true ranged=false mode=1 pair=2 mean=153522 p95=339210 alloc=21027
+    lr484_actual_tiles_test.go:195: LR484-get sequential=true ranged=false mode=0 pair=3 mean=154764 p95=235405 alloc=21119
+    lr484_actual_tiles_test.go:195: LR484-get sequential=true ranged=false mode=1 pair=3 mean=152445 p95=257629 alloc=21147
+    lr484_actual_tiles_test.go:195: LR484-get sequential=true ranged=false mode=2 pair=3 mean=139068 p95=302942 alloc=21120
+    lr484_actual_tiles_test.go:195: LR484-get sequential=true ranged=false mode=1 pair=4 mean=134614 p95=220893 alloc=21037
+    lr484_actual_tiles_test.go:195: LR484-get sequential=true ranged=false mode=2 pair=4 mean=131643 p95=202390 alloc=20996
+    lr484_actual_tiles_test.go:195: LR484-get sequential=true ranged=false mode=0 pair=4 mean=160487 p95=269597 alloc=21056
+    lr484_actual_tiles_test.go:195: LR484-get sequential=true ranged=false mode=2 pair=5 mean=129634 p95=213682 alloc=20976
+    lr484_actual_tiles_test.go:195: LR484-get sequential=true ranged=false mode=0 pair=5 mean=146064 p95=198349 alloc=20976
+    lr484_actual_tiles_test.go:195: LR484-get sequential=true ranged=false mode=1 pair=5 mean=173161 p95=361364 alloc=20976
+    lr484_actual_tiles_test.go:195: LR484-get sequential=true ranged=false mode=0 pair=6 mean=135489 p95=259826 alloc=21122
+    lr484_actual_tiles_test.go:195: LR484-get sequential=true ranged=false mode=1 pair=6 mean=165129 p95=300948 alloc=21115
+    lr484_actual_tiles_test.go:195: LR484-get sequential=true ranged=false mode=2 pair=6 mean=167239 p95=307394 alloc=21160
+    lr484_actual_tiles_test.go:195: LR484-get sequential=true ranged=true mode=0 pair=0 mean=152039 p95=212571 alloc=16403
+    lr484_actual_tiles_test.go:195: LR484-get sequential=true ranged=true mode=1 pair=0 mean=149257 p95=294233 alloc=16409
+    lr484_actual_tiles_test.go:195: LR484-get sequential=true ranged=true mode=2 pair=0 mean=147278 p95=273743 alloc=16409
+    lr484_actual_tiles_test.go:195: LR484-get sequential=true ranged=true mode=1 pair=1 mean=140829 p95=196215 alloc=16377
+    lr484_actual_tiles_test.go:195: LR484-get sequential=true ranged=true mode=2 pair=1 mean=135787 p95=235850 alloc=16377
+    lr484_actual_tiles_test.go:195: LR484-get sequential=true ranged=true mode=0 pair=1 mean=131461 p95=201284 alloc=16377
+    lr484_actual_tiles_test.go:195: LR484-get sequential=true ranged=true mode=2 pair=2 mean=146661 p95=244743 alloc=16432
+    lr484_actual_tiles_test.go:195: LR484-get sequential=true ranged=true mode=0 pair=2 mean=138657 p95=206014 alloc=16420
+    lr484_actual_tiles_test.go:195: LR484-get sequential=true ranged=true mode=1 pair=2 mean=130644 p95=201999 alloc=16406
+    lr484_actual_tiles_test.go:195: LR484-get sequential=true ranged=true mode=0 pair=3 mean=124034 p95=228804 alloc=16399
+    lr484_actual_tiles_test.go:195: LR484-get sequential=true ranged=true mode=1 pair=3 mean=126593 p95=232211 alloc=16399
+    lr484_actual_tiles_test.go:195: LR484-get sequential=true ranged=true mode=2 pair=3 mean=146050 p95=206120 alloc=16406
+    lr484_actual_tiles_test.go:195: LR484-get sequential=true ranged=true mode=1 pair=4 mean=141471 p95=233643 alloc=16404
+    lr484_actual_tiles_test.go:195: LR484-get sequential=true ranged=true mode=2 pair=4 mean=119097 p95=217758 alloc=24919
+    lr484_actual_tiles_test.go:195: LR484-get sequential=true ranged=true mode=0 pair=4 mean=118510 p95=231764 alloc=16412
+    lr484_actual_tiles_test.go:195: LR484-get sequential=true ranged=true mode=2 pair=5 mean=139452 p95=249951 alloc=16384
+    lr484_actual_tiles_test.go:195: LR484-get sequential=true ranged=true mode=0 pair=5 mean=154323 p95=234809 alloc=16392
+    lr484_actual_tiles_test.go:195: LR484-get sequential=true ranged=true mode=1 pair=5 mean=153132 p95=209886 alloc=16392
+    lr484_actual_tiles_test.go:195: LR484-get sequential=true ranged=true mode=0 pair=6 mean=154174 p95=199881 alloc=16402
+    lr484_actual_tiles_test.go:195: LR484-get sequential=true ranged=true mode=1 pair=6 mean=117537 p95=203777 alloc=16396
+    lr484_actual_tiles_test.go:195: LR484-get sequential=true ranged=true mode=2 pair=6 mean=188616 p95=389522 alloc=24911
+--- PASS: TestLR484ActualTiles (2.91s)
+PASS
+ok  	zeros3	2.919s
