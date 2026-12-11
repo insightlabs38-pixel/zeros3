@@ -1,0 +1,7 @@
+# LR549 | Timestamp admission potential from real signed listing traces
+
+Stock DF77/78, 4,096 native objects. Instrument only the existing timestamp-manifest lookup; don't insert into any additional cache. Produce 96 signed traces containing 256 exact digest identities each: repeated same prefix, sweep of all prefixes, and a repeated hot prefix mixed with rotating prefixes. Every complete response succeeded; revisited requests matched the original XML hashes. No existing manifest-cache hits occurred in these list-only cohorts.
+
+A hypothetical 512-resident-entry LRU has 7,936 hits for repeated, zero for sweep and zero for interleave (8,192 reads each). Second-touch admission has 7,680, zero and 2,304 hits respectively with the same resident capacity, **plus** up to 1,024 ghost identities. On sweep it avoids 8,192 admissions but not a single manifest read. LR550 next charges metadata identities to the budget equally.
+
+[Merlin, OSDI '26](https://www.usenix.org/system/files/osdi26-li-liujia.pdf) distinguishes frequency, recency, churn and one-pass scans. [TreePass, FAST '27 preprint](https://www.usenix.org/system/files/conference/fast27/fast27spring_prepub-yang.pdf) uses range-level metadata through copy-on-write churn. This is a trace model, not an implementation of either paper. It neither changes manifest verification nor demonstrates a latency win. A cache could change when missing/corrupt media is noticed, so don't introduce one from hit counts alone.
