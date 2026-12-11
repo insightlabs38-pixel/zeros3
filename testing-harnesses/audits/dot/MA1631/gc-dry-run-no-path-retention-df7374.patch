@@ -1,0 +1,33 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -37813,7 +37813,9 @@
+ 		}
+ 		res.ChunksUnreachable++
+ 		res.ReclaimablePayloadBytes += info.Size()
+-		unreachableChunkPaths = append(unreachableChunkPaths, path)
++		if apply {
++			unreachableChunkPaths = append(unreachableChunkPaths, path)
++		}
+ 		return nil
+ 	})
+ 	if scanErr != nil && !os.IsNotExist(scanErr) {
+@@ -37841,7 +37843,9 @@
+ 		}
+ 		res.ManifestsUnreachable++
+ 		res.ReclaimablePayloadBytes += info.Size()
+-		unreachableManifestPaths = append(unreachableManifestPaths, path)
++		if apply {
++			unreachableManifestPaths = append(unreachableManifestPaths, path)
++		}
+ 		return nil
+ 	})
+ 	if scanErr != nil && !os.IsNotExist(scanErr) {
+@@ -104770,7 +104774,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "6d90718b69dcf875392d988f05e97d957694154dac7c6c3a1ef488259a49be22"
++const rgProducerSource = "3314f076e5eee6a8ba2500ac3defa759983470c6ab8f60e329b5e8e5e51a89bf"
+ 
+ // END rgProducerSource
+ 

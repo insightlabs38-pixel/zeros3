@@ -13,6 +13,7 @@ Every artifact below was published on audit/dot only.
 | [MA1624 combined opt-in multipart page and replay workspace](MA1624/RESULT.md) | Reduces page encoding, read and digest allocation; bounded verified replay roster and leaf reuse | Exact native pages across J2 restart; signed interleaving benefits without a new format. |
 | [MA1626 oversized manifest encode-once](MA1626/RESULT.md) | Reuses verified serialized bytes on the file fallback; no placement change | Reduces transaction COPY allocation without moving a publication barrier. |
 | [MA1627 ordered history prune planner](MA1627/RESULT.md) | Ports the validated ordered and projection paths without changing reports or durable frames. | Qualified on DF73/74; independent of the manifest spill and multipart patches. |
+| [MA1631 dry-run GC path retention](MA1631/RESULT.md) | Does not buffer path strings when GC only reports. | Exact dry reports and unchanged apply and survivor checks. |
 
 Use [MA1596](MA1596/RESULT.md) instead of MA1599 if only planning metadata reuse is desired.
 Use [MA1602](MA1602/RESULT.md) instead of MA1605 if only ETag and post-proof reference scratch changes are desired.
