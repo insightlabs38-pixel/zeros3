@@ -26,3 +26,25 @@ note: unexpected skip of TestDF72CompressNearFullDisk: not in the skip policy (p
 - TestDF72CompressNearFullDisk: unexpected skip (needs ZEROS3_DF26_FULL, no policy entry). Added the exact policy entry, matching the DF26/DF28 tests,
   and ran it on a 24 MiB tmpfs together with TestDF26DiskFullRecovery, TestDF26RemoteLowDisk and TestDF28PlanCacheYieldsToPayload, -count 3: all PASS (fulldisk.txt).
 - TestP3_RepackCrashPointsWithPipelinedStaging: Q60-1 heap fault (runtime crash in mallocgc/gcAssistAlloc under checkChunksProven, "did not report a result"). Prior debt; rate check in q60-1.txt.
+## authority lane (retire-all + native), first run on 49e05fc26
+== authority: running (log /tmp/claude-0/s/825175398897/scratchpad/j/v/authority.log)
+== authority: FAIL rc=1 (1642s) -- last lines of /tmp/claude-0/s/825175398897/scratchpad/j/v/authority.log:
+t1run normal (subset, strict): 120 selected of 2446, 120 fresh, 0 reused: 109 pass, 11 skip; 0 unexpected skips, 0 failing; build 2.7s wall 54.5s (test wall 417s, cpu 182s = 88% of 4 jobs, idle slots 0s, peak rss 1322 MiB, scratch 176 MiB) bin=56a916198539 id=972d06d3 run=20261211T043636Z-5cc54bf1cbbe
+== summary
+  FAIL  1642s  authority
+== FAILED stages: authority
+t1run: 48 of 2326 selected tests have no recorded cost in /home/user/zeros3/testing-harnesses/z4/t1/costs-normal.json (refresh: -update-costs on a full run)
+t1run authority (subset, strict): 2326 selected of 2446, 2326 fresh, 0 reused: 2057 pass, 260 skip, 9 fail; 1 unexpected skips, 10 failing; build 2.1s wall 1587.1s (test wall 13465s, cpu 5495s = 87% of 4 jobs, idle slots 0s, peak rss 2827 MiB, scratch 2052 MiB) bin=0f8a6c3cf7e2 id=59ce1699 run=20261211T041009Z-5cd0c9b74d04
+t1run normal (subset, strict): 120 selected of 2446, 120 fresh, 0 reused: 109 pass, 11 skip; 0 unexpected skips, 0 failing; build 2.7s wall 54.5s (test wall 417s, cpu 182s = 88% of 4 jobs, idle slots 0s, peak rss 1322 MiB, scratch 176 MiB) bin=56a916198539 id=972d06d3 run=20261211T043636Z-5cc54bf1cbbe
+## joint race (-race: TestDF71|TestDF72|TestB4|TestG1|TestFB05|TestFB03_ConcurrentSinks|TestDF20|TestDF47|TestDF57Binary|TestFB09)
+ok  	zeros3	196.631s
+## authority triage (retire-all lane, 9 fail + the DF72 unexpected skip; native suite 109 pass / 0 fail)
+- Same 9 tests under ZEROS3_G1_RETIRE_ALL=1 per arm (auth-arms.txt): base PASS; DF71 cand fails DF33ColdDictSmallObjects, DF46ColdCarryRefusesDamage,
+  DF71FencesAndOlderBuilds; DF72 cand fails 5 DF72 tests; integrated adds DF72CompressCrashCuts. Neither candidate ran this lane.
+- Cause: retire-all moves CDC chunks onto delta bodies, so these tests' packs hold manifests only. ZMF2 manifests (hex text) compressed, so
+  LZRC/raw-pack assertions held by accident; compact manifests do not compress and the DF72 screen correctly declines them ("raw pack left":
+  48 records, all manifests). DF71Fences: body records raise the store to format 12, which a pre-feature build refuses whatever the manifest codec.
+- Fix (8c41e6446): these tests assert CDC layout or older builds on a CDC store, so they run CDC-authoritative like their siblings
+  (g1CDCSpecific "layout"; DF71Fences "storelevel"), with g1_ledger.py rules mirroring DF46/DF47/B5FeatureGate. Authority coverage of the
+  compact fence stays native (TestDF71AuthorityRevertKeepsManifestFences). Both modes PASS for TestDF33ColdDict, TestDF46ColdCarryRefusesDamage, TestDF47*, TestDF71*, TestDF72*.
+- g1_ledger.py also reports TestDF64HandlesBounded and TestDF64SpanDescriptor as unexplained; identical on base 08fcb4bc (prior debt, not touched).
