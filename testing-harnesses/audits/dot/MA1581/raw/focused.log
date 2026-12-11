@@ -1,0 +1,42 @@
+=== RUN   TestMA1581PersistentBatchRead
+    ma1581_test.go:104: MA1581 pack log=16 logical=4951786 physical=4956160 native=104
+    ma1581_test.go:104: MA1581 pack log=14 logical=5089447 physical=5095424 native=103
+    ma1581_test.go:171: MA1581 exact pair=0 log=16 arm=0 lane=sparse signed=64 gets=45 bytes=1081344 wall_ns=76396489 cpu_ns=80668000 disk_hits=0 disk_writes=66 gc=1 gc_pause_ns=224133 alloc_bytes=10533104
+    ma1581_test.go:171: MA1581 exact pair=0 log=16 arm=0 lane=wide signed=32 gets=26 bytes=1114112 wall_ns=67312422 cpu_ns=74007000 disk_hits=39 disk_writes=68 gc=1 gc_pause_ns=106751 alloc_bytes=13815800
+    ma1581_test.go:171: MA1581 exact pair=0 log=16 arm=0 lane=whole signed=4 gets=34 bytes=2555904 wall_ns=569762075 cpu_ns=721027000 disk_hits=134 disk_writes=156 gc=3 gc_pause_ns=7203184 alloc_bytes=67537080
+    ma1581_test.go:171: MA1581 exact pair=0 log=16 arm=1 lane=sparse signed=64 gets=45 bytes=1081344 wall_ns=76303773 cpu_ns=81330000 disk_hits=0 disk_writes=66 gc=1 gc_pause_ns=157318 alloc_bytes=9416632
+    ma1581_test.go:171: MA1581 exact pair=0 log=16 arm=1 lane=wide signed=32 gets=26 bytes=1114112 wall_ns=67347926 cpu_ns=72713000 disk_hits=39 disk_writes=68 gc=0 gc_pause_ns=0 alloc_bytes=12448744
+    ma1581_test.go:171: MA1581 exact pair=0 log=16 arm=1 lane=whole signed=4 gets=34 bytes=2555904 wall_ns=147449038 cpu_ns=217296000 disk_hits=134 disk_writes=156 gc=3 gc_pause_ns=270469 alloc_bytes=50930680
+    ma1581_test.go:171: MA1581 exact pair=0 log=14 arm=0 lane=sparse signed=64 gets=48 bytes=999424 wall_ns=45231967 cpu_ns=48940000 disk_hits=0 disk_writes=61 gc=0 gc_pause_ns=0 alloc_bytes=7673224
+    ma1581_test.go:171: MA1581 exact pair=0 log=14 arm=0 lane=wide signed=32 gets=30 bytes=1081344 wall_ns=53032915 cpu_ns=58388000 disk_hits=34 disk_writes=66 gc=0 gc_pause_ns=0 alloc_bytes=11393656
+    ma1581_test.go:171: MA1581 exact pair=0 log=14 arm=0 lane=whole signed=4 gets=36 bytes=2801664 wall_ns=126119986 cpu_ns=218551000 disk_hits=127 disk_writes=171 gc=2 gc_pause_ns=242715 alloc_bytes=46317264
+    ma1581_test.go:171: MA1581 exact pair=0 log=14 arm=1 lane=sparse signed=64 gets=48 bytes=999424 wall_ns=41484691 cpu_ns=46847000 disk_hits=0 disk_writes=61 gc=1 gc_pause_ns=106611 alloc_bytes=6872344
+    ma1581_test.go:171: MA1581 exact pair=0 log=14 arm=1 lane=wide signed=32 gets=30 bytes=1081344 wall_ns=48688683 cpu_ns=53978000 disk_hits=34 disk_writes=66 gc=0 gc_pause_ns=0 alloc_bytes=11258824
+    ma1581_test.go:171: MA1581 exact pair=0 log=14 arm=1 lane=whole signed=4 gets=36 bytes=2801664 wall_ns=114554192 cpu_ns=198132000 disk_hits=127 disk_writes=171 gc=2 gc_pause_ns=114003 alloc_bytes=47258848
+    ma1581_test.go:171: MA1581 exact pair=1 log=14 arm=1 lane=sparse signed=64 gets=48 bytes=999424 wall_ns=40012460 cpu_ns=43015000 disk_hits=0 disk_writes=61 gc=0 gc_pause_ns=0 alloc_bytes=6873552
+    ma1581_test.go:171: MA1581 exact pair=1 log=14 arm=1 lane=wide signed=32 gets=30 bytes=1081344 wall_ns=53824698 cpu_ns=60554000 disk_hits=34 disk_writes=66 gc=1 gc_pause_ns=65800 alloc_bytes=10852248
+    ma1581_test.go:171: MA1581 exact pair=1 log=14 arm=1 lane=whole signed=4 gets=36 bytes=2801664 wall_ns=124603580 cpu_ns=217770000 disk_hits=127 disk_writes=171 gc=1 gc_pause_ns=82294 alloc_bytes=41589304
+    ma1581_test.go:171: MA1581 exact pair=1 log=14 arm=0 lane=sparse signed=64 gets=48 bytes=999424 wall_ns=40959594 cpu_ns=44044000 disk_hits=0 disk_writes=61 gc=0 gc_pause_ns=0 alloc_bytes=6870176
+    ma1581_test.go:171: MA1581 exact pair=1 log=14 arm=0 lane=wide signed=32 gets=30 bytes=1081344 wall_ns=51956896 cpu_ns=57277000 disk_hits=34 disk_writes=66 gc=0 gc_pause_ns=0 alloc_bytes=11663928
+    ma1581_test.go:171: MA1581 exact pair=1 log=14 arm=0 lane=whole signed=4 gets=36 bytes=2801664 wall_ns=118407468 cpu_ns=208631000 disk_hits=127 disk_writes=171 gc=2 gc_pause_ns=198300 alloc_bytes=50509520
+    ma1581_test.go:171: MA1581 exact pair=1 log=16 arm=1 lane=sparse signed=64 gets=45 bytes=1081344 wall_ns=68672748 cpu_ns=75210000 disk_hits=0 disk_writes=66 gc=1 gc_pause_ns=62154 alloc_bytes=10071640
+    ma1581_test.go:171: MA1581 exact pair=1 log=16 arm=1 lane=wide signed=32 gets=26 bytes=1114112 wall_ns=59942510 cpu_ns=63934000 disk_hits=39 disk_writes=68 gc=0 gc_pause_ns=0 alloc_bytes=12178008
+    ma1581_test.go:171: MA1581 exact pair=1 log=16 arm=1 lane=whole signed=4 gets=34 bytes=2555904 wall_ns=135085630 cpu_ns=192455000 disk_hits=134 disk_writes=156 gc=1 gc_pause_ns=83455 alloc_bytes=46867088
+    ma1581_test.go:171: MA1581 exact pair=1 log=16 arm=0 lane=sparse signed=64 gets=45 bytes=1081344 wall_ns=89919064 cpu_ns=94994000 disk_hits=0 disk_writes=66 gc=1 gc_pause_ns=71468 alloc_bytes=9416328
+    ma1581_test.go:171: MA1581 exact pair=1 log=16 arm=0 lane=wide signed=32 gets=26 bytes=1114112 wall_ns=62639844 cpu_ns=66929000 disk_hits=39 disk_writes=68 gc=0 gc_pause_ns=0 alloc_bytes=12673752
+    ma1581_test.go:171: MA1581 exact pair=1 log=16 arm=0 lane=whole signed=4 gets=34 bytes=2555904 wall_ns=138842736 cpu_ns=201105000 disk_hits=134 disk_writes=156 gc=2 gc_pause_ns=237429 alloc_bytes=50284072
+    ma1581_test.go:171: MA1581 exact pair=2 log=16 arm=0 lane=sparse signed=64 gets=45 bytes=1081344 wall_ns=69872544 cpu_ns=74122000 disk_hits=0 disk_writes=66 gc=0 gc_pause_ns=0 alloc_bytes=9415296
+    ma1581_test.go:171: MA1581 exact pair=2 log=16 arm=0 lane=wide signed=32 gets=26 bytes=1114112 wall_ns=433444948 cpu_ns=494956000 disk_hits=39 disk_writes=68 gc=0 gc_pause_ns=0 alloc_bytes=12676056
+    ma1581_test.go:171: MA1581 exact pair=2 log=16 arm=0 lane=whole signed=4 gets=34 bytes=2555904 wall_ns=176628217 cpu_ns=247098000 disk_hits=134 disk_writes=156 gc=1 gc_pause_ns=344099 alloc_bytes=40309720
+    ma1581_test.go:171: MA1581 exact pair=2 log=16 arm=1 lane=sparse signed=64 gets=45 bytes=1081344 wall_ns=87536945 cpu_ns=106301000 disk_hits=0 disk_writes=66 gc=1 gc_pause_ns=43946 alloc_bytes=9415768
+    ma1581_test.go:171: MA1581 exact pair=2 log=16 arm=1 lane=wide signed=32 gets=26 bytes=1114112 wall_ns=68053972 cpu_ns=72510000 disk_hits=39 disk_writes=68 gc=0 gc_pause_ns=0 alloc_bytes=12178664
+    ma1581_test.go:171: MA1581 exact pair=2 log=16 arm=1 lane=whole signed=4 gets=34 bytes=2555904 wall_ns=132084039 cpu_ns=191578000 disk_hits=134 disk_writes=156 gc=2 gc_pause_ns=152498 alloc_bytes=42949288
+    ma1581_test.go:171: MA1581 exact pair=2 log=14 arm=0 lane=sparse signed=64 gets=48 bytes=999424 wall_ns=40201336 cpu_ns=43128000 disk_hits=0 disk_writes=61 gc=0 gc_pause_ns=0 alloc_bytes=7525856
+    ma1581_test.go:171: MA1581 exact pair=2 log=14 arm=0 lane=wide signed=32 gets=30 bytes=1081344 wall_ns=54499730 cpu_ns=62956000 disk_hits=34 disk_writes=66 gc=1 gc_pause_ns=71477 alloc_bytes=11994232
+    ma1581_test.go:171: MA1581 exact pair=2 log=14 arm=0 lane=whole signed=4 gets=36 bytes=2801664 wall_ns=114109217 cpu_ns=198498000 disk_hits=127 disk_writes=171 gc=2 gc_pause_ns=220922 alloc_bytes=50520744
+    ma1581_test.go:171: MA1581 exact pair=2 log=14 arm=1 lane=sparse signed=64 gets=48 bytes=999424 wall_ns=38731726 cpu_ns=41734000 disk_hits=0 disk_writes=61 gc=0 gc_pause_ns=0 alloc_bytes=6870432
+    ma1581_test.go:171: MA1581 exact pair=2 log=14 arm=1 lane=wide signed=32 gets=30 bytes=1081344 wall_ns=53702225 cpu_ns=61407000 disk_hits=34 disk_writes=66 gc=1 gc_pause_ns=64136 alloc_bytes=11263200
+    ma1581_test.go:171: MA1581 exact pair=2 log=14 arm=1 lane=whole signed=4 gets=36 bytes=2801664 wall_ns=120092037 cpu_ns=210495000 disk_hits=127 disk_writes=171 gc=2 gc_pause_ns=451370 alloc_bytes=49985520
+--- PASS: TestMA1581PersistentBatchRead (10.85s)
+PASS
+ok  	zeros3	10.868s
