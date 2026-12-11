@@ -15,6 +15,8 @@ Taking both cold-offload changes? Use the [combined planner + upload patch](MA15
 
 Taking the six later read/cache/prefetch fixes together? Use [MA1560](MA1560/RESULT.md); it is separate from the MA1540 offload bundle.
 
+Taking both MA1540 offload and MA1560 read-side changes? Apply [MA1564](MA1564/RESULT.md) instead of stacking them. It uses one exact source seal.
+
 Each artifact was separately qualified. When integrating more than one onto another engine revision, transplant the changes first, then regenerate **one** whole-source producer seal and revalidate the final combined source. Do not blindly stack them: their individual seals describe different tested sources.
 
 Held experiments worth retaining: [raw proof co-read](MA1510/RESULT.md) and [batched windows](MA1511/RESULT.md) cut counted local reads but didn't justify a CPU default. [Prefetch-admission changes](LR511/RESULT.md) could fetch many more unused pages. [Second-stage raw sampling](MA1513/RESULT.md) traded fewer misclassified cases for more reads and did not improve every important byte cost.

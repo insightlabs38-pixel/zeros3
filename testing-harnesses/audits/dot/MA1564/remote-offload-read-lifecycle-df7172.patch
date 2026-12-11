@@ -1,0 +1,633 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -35666,6 +35666,9 @@
+ type reachOpts struct {
+ 	deep bool
+ 	obs  rootObserver
++	// borrowed observes a verified root without converting its digests to
++	// strings. It must not retain the manifest or refs past this call.
++	borrowed func(rootScope, string, string, *reachManifest, []chunkRef)
+ 	// cur, when set, hears about every current root once, after its manifest was
+ 	// judged: m is the decoded manifest when the root is sound, nil with a reason
+ 	// when its manifest could not be read, did not match the recorded digest or
+@@ -35696,6 +35699,7 @@
+ 
+ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
+ 	deep, obs := o.deep, o.obs
++	observed := obs != nil || o.borrowed != nil
+ 	res := reachabilityResult{
+ 		ReferencedManifests: map[string]bool{},
+ 		ManifestSHA:         map[string][32]byte{},
+@@ -35736,7 +35740,7 @@
+ 	if err != nil {
+ 		return reachabilityResult{}, err
+ 	}
+-	if obs != nil {
++	if observed {
+ 		sort.Slice(curObjs, func(i, j int) bool {
+ 			return cmp.Or(cmp.Compare(curObjs[i].bucket, curObjs[j].bucket), cmp.Compare(curObjs[i].key, curObjs[j].key)) < 0
+ 		})
+@@ -35760,7 +35764,7 @@
+ 	} else {
+ 		uploads = s.snapshotUploads()
+ 	}
+-	if obs != nil {
++	if observed {
+ 		sort.Slice(uploads, func(i, j int) bool {
+ 			a, b := uploads[i], uploads[j]
+ 			return cmp.Or(cmp.Compare(a.bucket, b.bucket), cmp.Compare(a.key, b.key), cmp.Compare(a.uploadID, b.uploadID)) < 0
+@@ -35806,7 +35810,7 @@
+ 	if err != nil {
+ 		return reachabilityResult{}, err
+ 	}
+-	if obs != nil { // newest retained version first
++	if observed { // newest retained version first
+ 		sort.Slice(histObjs, func(i, j int) bool {
+ 			a, b := histObjs[i], histObjs[j]
+ 			return cmp.Or(cmp.Compare(a.bucket, b.bucket), cmp.Compare(a.key, b.key), cmp.Compare(b.entry.seq, a.entry.seq)) < 0
+@@ -35909,6 +35913,9 @@
+ 			if obs != nil {
+ 				obs(scope, bucket, key, m.chunkRefs())
+ 			}
++			if o.borrowed != nil {
++				o.borrowed(scope, bucket, key, m, nil)
++			}
+ 			return
+ 		}
+ 		for _, c := range refs {
+@@ -35919,6 +35926,9 @@
+ 		if obs != nil {
+ 			obs(scope, bucket, key, refs)
+ 		}
++		if o.borrowed != nil {
++			o.borrowed(scope, bucket, key, nil, refs)
++		}
+ 	}
+ 	mergeSteps := func(lo, hi int) {
+ 		for si := lo; si < hi; si++ {
+@@ -46875,14 +46885,17 @@
+ // remoteStore is one store's remote bucket: a signed client, a fan-out bound
+ // shared by every request, and the page cache.
+ type remoteStore struct {
+-	cfg   remoteConfig
+-	creds Credentials
+-	http  *http.Client
+-	sem   chan struct{}
+-	stats remoteStats
+-	link  remoteLink
+-	disk  *remoteDiskCache // nil: memory cache only
+-	names sync.Map         // object key -> disk cache file name (remoteDiskName)
++	// Derived from the immutable config of this client. RemoteInit
++	// replaces the client when its endpoint or prefix changes.
++	objectRoot, keyPrefix string
++	cfg                   remoteConfig
++	creds                 Credentials
++	http                  *http.Client
++	sem                   chan struct{}
++	stats                 remoteStats
++	link                  remoteLink
++	disk                  *remoteDiskCache // nil: memory cache only
++	names                 sync.Map         // object key -> disk cache file name (remoteDiskName)
+ 
+ 	mu    sync.Mutex
+ 	pages map[remotePageKey]*remotePage
+@@ -46917,6 +46930,12 @@
+ 		sem:   make(chan struct{}, remoteFanout),
+ 		pages: map[remotePageKey]*remotePage{},
+ 	}
++	if p := strings.Trim(cfg.Prefix, "/"); p != "" {
++		r.keyPrefix = p + "/" + cfg.StoreID + "/"
++	} else {
++		r.keyPrefix = cfg.StoreID + "/"
++	}
++	r.objectRoot = strings.TrimRight(cfg.Endpoint, "/") + "/" + cfg.Bucket + "/" + r.keyPrefix
+ 	r.lru.next, r.lru.prev = &r.lru, &r.lru
+ 	return r
+ }
+@@ -46976,21 +46995,15 @@
+ // keyRoot is where this store's objects live in the bucket: the prefix, then
+ // the store id, so stores sharing a bucket and prefix never see (or collect)
+ // each other's objects.
+-func (r *remoteStore) keyRoot() string {
+-	if p := strings.Trim(r.cfg.Prefix, "/"); p != "" {
+-		return p + "/" + r.cfg.StoreID + "/"
+-	}
+-	return r.cfg.StoreID + "/"
+-}
++func (r *remoteStore) keyRoot() string { return r.keyPrefix }
+ 
+ func (r *remoteStore) fullKey(key string) string { return r.keyRoot() + key }
+ 
+ func (r *remoteStore) objectURL(key, query string) string {
+-	u := strings.TrimRight(r.cfg.Endpoint, "/") + "/" + r.cfg.Bucket + "/" + r.fullKey(key)
+-	if query != "" {
+-		u += "?" + query
++	if query == "" {
++		return r.objectRoot + key
+ 	}
+-	return u
++	return r.objectRoot + key + "?" + query
+ }
+ 
+ // remoteRetryable marks a failure worth another attempt: a transport error,
+@@ -47116,7 +47129,12 @@
+ 	if off < 0 || n <= 0 || off+n > size {
+ 		return fmt.Errorf("remote: range %d+%d outside %s (%d bytes)", off, n, key, size)
+ 	}
+-	hdr := map[string]string{"Range": fmt.Sprintf("bytes=%d-%d", off, off+n-1)}
++	var span [48]byte // "bytes=", two nonnegative int64 offsets, and '-'.
++	p := append(span[:0], "bytes="...)
++	p = strconv.AppendInt(p, off, 10)
++	p = append(p, '-')
++	p = strconv.AppendInt(p, off+n-1, 10)
++	hdr := map[string]string{"Range": string(p)}
+ 	published := 0
+ 	r.link.begin()
+ 	var got int64
+@@ -47325,8 +47343,14 @@
+ // acquire returns the pages first..last of key and the indexes of those the
+ // caller must fetch (pending pages it now owns).
+ func (r *remoteStore) acquire(key string, first, last int64) ([]*remotePage, []int64) {
+-	pages := make([]*remotePage, 0, last-first+1)
+-	var owned []int64
++	return r.acquireInto(key, first, last, nil, nil)
++}
++
++// acquireInto may use caller-owned scratch. It never keeps either slice.
++func (r *remoteStore) acquireInto(key string, first, last int64, pages []*remotePage, owned []int64) ([]*remotePage, []int64) {
++	if count := last - first + 1; count > int64(cap(pages)) {
++		pages = make([]*remotePage, 0, count)
++	}
+ 	r.mu.Lock()
+ 	defer r.mu.Unlock()
+ 	for i := first; i <= last; i++ {
+@@ -47419,7 +47443,7 @@
+ // fill fetches the owned pages of key, one GET per run of consecutive pages
+ // (at most remoteMaxGetBytes), runs concurrently.
+ func (r *remoteStore) fill(key string, size int64, pages []*remotePage, owned []int64, first int64) {
+-	var wg sync.WaitGroup
++	var wg *sync.WaitGroup
+ 	maxPages := max(1, r.pieceBytes()/remotePageBytes)
+ 	name := r.diskName(key)
+ 	if name != "" {
+@@ -47449,24 +47473,39 @@
+ 			p.data = make([]byte, min(remotePageBytes, size-start))
+ 			run, dst = append(run, p), append(dst, p.data)
+ 		}
++		// The owning reader waits for this one run anyway; waiters
++		// on particular pages are still notified as bytes arrive.
++		if lo == 0 && hi == len(owned) {
++			r.fillRemoteRun(key, size, name, run, dst)
++			return
++		}
++		if wg == nil {
++			wg = &sync.WaitGroup{}
++		}
+ 		wg.Add(1)
+ 		go func() {
+ 			defer wg.Done()
+-			done := 0 // pages are published as they arrive, so a reader need not wait for the whole GET
+-			err := r.getInto(context.Background(), key, size, run[0].k.idx*remotePageBytes, dst, func(i int) {
+-				if name != "" {
+-					r.disk.put(name, run[i].k.idx, run[i].data)
+-				}
+-				r.settle(run[i:i+1], nil)
+-				done = i + 1
+-			})
+-			if done < len(run) {
+-				r.settle(run[done:], cmp.Or(err, errors.New("remote: range ended early")))
+-			}
++			r.fillRemoteRun(key, size, name, run, dst)
+ 		}()
+ 		lo = hi
+ 	}
+-	wg.Wait()
++	if wg != nil {
++		wg.Wait()
++	}
++}
++
++func (r *remoteStore) fillRemoteRun(key string, size int64, name string, run []*remotePage, dst [][]byte) {
++	done := 0 // pages are published as they arrive, so a reader need not wait for the whole GET
++	err := r.getInto(context.Background(), key, size, run[0].k.idx*remotePageBytes, dst, func(i int) {
++		if name != "" {
++			r.disk.put(name, run[i].k.idx, run[i].data)
++		}
++		r.settle(run[i:i+1], nil)
++		done = i + 1
++	})
++	if done < len(run) {
++		r.settle(run[done:], cmp.Or(err, errors.New("remote: range ended early")))
++	}
+ }
+ 
+ // readAt reads p at off of key (an object of size bytes) through the page
+@@ -47494,7 +47533,15 @@
+ 		return nil
+ 	}
+ 	first, last := off/remotePageBytes, (off+int64(len(p))-1)/remotePageBytes
+-	pages, owned := r.acquire(key, first, last)
++	var pages []*remotePage
++	var owned []int64
++	if last-first < 4 {
++		var pageScratch [4]*remotePage
++		var ownedScratch [4]int64
++		pages, owned = r.acquireInto(key, first, last, pageScratch[:0], ownedScratch[:0])
++	} else {
++		pages, owned = r.acquire(key, first, last)
++	}
+ 	if len(owned) > 0 {
+ 		r.fill(key, size, pages, owned, first)
+ 	}
+@@ -47540,8 +47587,14 @@
+ 	if remoteCacheBytes <= 0 || len(ranges) == 0 {
+ 		return
+ 	}
++	r.prefetchRanges(key, size, mergeRemoteRanges(ranges, r.gapBytes()))
++}
++
++func mergeRemoteRanges(ranges [][2]int64, gap int64) [][2]int64 {
++	if len(ranges) == 0 {
++		return nil
++	}
+ 	slices.SortFunc(ranges, func(a, b [2]int64) int { return cmp.Compare(a[0], b[0]) })
+-	gap := r.gapBytes()
+ 	merged := ranges[:1]
+ 	for _, x := range ranges[1:] {
+ 		if m := &merged[len(merged)-1]; x[0] <= m[1]+gap {
+@@ -47550,6 +47603,10 @@
+ 			merged = append(merged, x)
+ 		}
+ 	}
++	return merged
++}
++
++func (r *remoteStore) prefetchRanges(key string, size int64, merged [][2]int64) {
+ 	for _, x := range merged {
+ 		lo, hi := max(0, x[0]), min(size, x[1])
+ 		if lo >= hi {
+@@ -47786,6 +47843,11 @@
+ }
+ 
+ // put stores page idx of the object cached as name (best effort).
++var remoteDiskWriteScratch = sync.Pool{New: func() any {
++	buf := make([]byte, (16<<10)+8)
++	return &buf
++}}
++
+ func (c *remoteDiskCache) put(name string, idx int64, data []byte) {
+ 	f, fh := c.file(name, true)
+ 	if f == nil {
+@@ -47814,7 +47876,15 @@
+ 			return
+ 		}
+ 	}
+-	buf := make([]byte, len(data)+8)
++	var buf []byte
++	// WriteAt consumes this owned temporary buffer synchronously.
++	if len(data) <= 16<<10 {
++		scratch := remoteDiskWriteScratch.Get().(*[]byte)
++		defer remoteDiskWriteScratch.Put(scratch)
++		buf = (*scratch)[:len(data)+8]
++	} else {
++		buf = make([]byte, len(data)+8)
++	}
+ 	copy(buf, data)
+ 	copy(buf[len(data):], remoteDiskMagic)
+ 	binary.LittleEndian.PutUint32(buf[len(data)+4:], remoteDiskCRC(idx, data))
+@@ -48881,10 +48951,80 @@
+ 	if p.ranges == nil {
+ 		p.ranges = map[*remoteBody][][2]int64{}
+ 	}
+-	p.ranges[b] = append(p.ranges[b], [2]int64{b.side.Offset + off, b.side.Offset + end})
++	lo, hi := b.side.Offset+off, b.side.Offset+end
++	rs := p.ranges[b]
++	// Only fold touching or overlapping intervals; gap policy and
++	// prefetch admission still run at flush time.
++	if len(rs) != 0 {
++		last := &rs[len(rs)-1]
++		if lo <= last[1] && hi >= last[0] {
++			last[0], last[1] = min(last[0], lo), max(last[1], hi)
++			return
++		}
++	}
++	p.ranges[b] = append(rs, [2]int64{lo, hi})
++}
++
++// bundlePrefetchKey identifies one verified remote object, not one stub.
++type bundlePrefetchKey struct {
++	root, key, digest string
++	size              int64
++}
++
++// prefetchBundleWhole coalesces only pages already covered by each
++// original member plan. It does not bridge new gaps between members.
++func (p *remotePlan) prefetchBundleWhole() {
++	groups := make(map[bundlePrefetchKey][]*remoteBody)
++	for b := range p.ranges {
++		k := bundlePrefetchKey{b.root, b.side.Key, b.side.ObjectSHA256, b.side.ObjectSize}
++		groups[k] = append(groups[k], b)
++	}
++	for _, bodies := range groups {
++		if len(bodies) < 2 {
++			continue
++		}
++		b := bodies[0]
++		st, err := remoteStoreFor(b.root)
++		if err != nil {
++			continue
++		}
++		var pages [][2]int64
++		gap := st.gapBytes()
++		for _, m := range bodies {
++			for _, x := range mergeRemoteRanges(slices.Clone(p.ranges[m]), gap) {
++				lo, hi := max(x[0], 0), min(b.side.ObjectSize, x[1])
++				if lo < hi {
++					lo = lo / remotePageBytes * remotePageBytes
++					hi = min(b.side.ObjectSize, ((hi-1)/remotePageBytes+1)*remotePageBytes)
++					pages = append(pages, [2]int64{lo, hi})
++				}
++			}
++		}
++		if len(pages) == 0 {
++			continue
++		}
++		pages = mergeRemoteRanges(pages, 0)
++		var charged int64
++		for _, x := range pages {
++			charged += ((x[1]-1)/remotePageBytes - x[0]/remotePageBytes + 1) * remotePageBytes
++		}
++		// A whole combined plan that does not currently fit can still
++		// use the original separate member admission below.
++		if charged > remoteCacheBytes/2-st.ahead.Load() {
++			continue
++		}
++		st.noteObject(b.side)
++		st.prefetchRanges(b.side.Key, b.side.ObjectSize, pages)
++		for _, m := range bodies {
++			delete(p.ranges, m)
++		}
++	}
+ }
+ 
+-func (p *remotePlan) flush() {
++func (p *remotePlan) flush(whole bool) {
++	if whole && len(p.ranges) > 1 && remoteCacheBytes > 0 {
++		p.prefetchBundleWhole()
++	}
+ 	for b, rs := range p.ranges {
+ 		if st, err := remoteStoreFor(b.root); err == nil {
+ 			st.noteObject(b.side)
+@@ -49081,16 +49221,12 @@
+ 	// bundle, so deleting or pruning keys retires whole bundles.
+ 	st := s.packSnap()
+ 	owners := map[int32]map[string]struct{}{}
+-	rr, err := s.computeReachabilityObserved(false, func(scope rootScope, bucket, key string, chunks []chunkRef) {
++	rr, err := s.reachabilityScanOpts(reachOpts{borrowed: func(scope rootScope, bucket, key string, m *reachManifest, chunks []chunkRef) {
+ 		root := fmt.Sprint(scope) + "\x00" + bucket + "\x00" + key
+-		for _, c := range chunks {
+-			sum, err := decodeHexSHA256(c.SHA256)
+-			if err != nil {
+-				continue
+-			}
++		own := func(sum [32]byte) {
+ 			loc, ok := st.lookup(sum)
+ 			if !ok || st.packs[loc.pack].tier != tierCold {
+-				continue
++				return
+ 			}
+ 			set := owners[loc.pack]
+ 			if set == nil {
+@@ -49101,7 +49237,18 @@
+ 				set[root] = struct{}{}
+ 			}
+ 		}
+-	})
++		if m != nil {
++			for i := range m.ends {
++				own([32]byte(m.sums[i*32 : i*32+32]))
++			}
++			return
++		}
++		for _, c := range chunks {
++			if sum, err := decodeHexSHA256(c.SHA256); err == nil {
++				own(sum)
++			}
++		}
++	}})
+ 	if err != nil {
+ 		return rep, err
+ 	}
+@@ -49109,7 +49256,7 @@
+ 		return rep, errors.New("remote offload: the live set is incomplete; run verify")
+ 	}
+ 	metadata := map[string]bool{}
+-	for _, u := range s.packUsages(rr.live()) {
++	for _, u := range s.packUsagesLive(rr.liveSet()) {
+ 		if u.LiveManifestRecords > 0 {
+ 			metadata[u.ID] = true
+ 		}
+@@ -49202,6 +49349,40 @@
+ 		DiskCorrupt: a.DiskCorrupt - b.DiskCorrupt, DiskEvictions: a.DiskEvictions - b.DiskEvictions, DiskSkips: a.DiskSkips - b.DiskSkips, DiskBytes: a.DiskBytes}
+ }
+ 
++// offloadPackDigest checks the actual bytes consumed by upload. Checking
++// before the last read succeeds prevents a mismatched single PUT or multipart
++// completion. The caller still validates the local index and reads back S3.
++type offloadPackDigest struct {
++	h        hash.Hash
++	bodyLeft int64
++	footer   [packFooterSize]byte
++	footerAt int
++	id       string
++}
++
++func (d *offloadPackDigest) Write(p []byte) (int, error) {
++	n := len(p)
++	b := int(min(d.bodyLeft, int64(n)))
++	if b != 0 {
++		d.h.Write(p[:b])
++		d.bodyLeft -= int64(b)
++	}
++	if d.bodyLeft == 0 && d.footerAt == 0 {
++		var digest [32]byte
++		if hex.EncodeToString(d.h.Sum(digest[:0])) != d.id {
++			return 0, fmt.Errorf("remote: pack %s upload bytes do not hash to its id", d.id)
++		}
++	}
++	tail := p[b:]
++	if len(tail) > len(d.footer)-d.footerAt ||
++		!bytes.Equal(tail, d.footer[d.footerAt:d.footerAt+len(tail)]) {
++		return 0, fmt.Errorf("remote: pack %s footer changed before upload", d.id)
++	}
++	d.footerAt += len(tail)
++	d.h.Write(tail)
++	return n, nil
++}
++
+ // offloadObject uploads one group as one object, verifies it, and publishes
+ // each member's sidecar and stub.
+ func (s *Store) offloadObject(ctx context.Context, rs *remoteStore, g []offloadMember, online bool) (size, verified, stubs int64, err error) {
+@@ -49233,23 +49414,42 @@
+ 		readers = append(readers, bytes.NewReader(trailer))
+ 		size += int64(len(trailer))
+ 	}
+-	// The object's SHA-256 names a bundle; a single pack keeps its id.
+ 	h := sha256.New()
+-	if _, err := io.Copy(h, io.MultiReader(readers...)); err != nil {
+-		return size, 0, 0, err
+-	}
+-	sum := hex.EncodeToString(h.Sum(nil))
++	var sum string
+ 	key := "packs/" + g[0].info.id + packFileSuffix
++	var packDigest *offloadPackDigest
++	uploadReader := io.MultiReader(readers...)
+ 	if len(g) > 1 {
++		// A bundle needs its whole-object digest before picking its key.
++		if _, err := io.Copy(h, uploadReader); err != nil {
++			return size, 0, 0, err
++		}
++		sum = hex.EncodeToString(h.Sum(nil))
+ 		key = "bundles/" + sum + remoteBundleSuffix
+-	}
+-	for _, r := range readers {
+-		r.(io.Seeker).Seek(0, io.SeekStart)
++		for _, r := range readers {
++			r.(io.Seeker).Seek(0, io.SeekStart)
++		}
++		uploadReader = io.MultiReader(readers...)
++	} else {
++		if size < packHeaderSize+packFooterSize {
++			return size, 0, 0, fmt.Errorf("remote: pack %s too short to upload", g[0].info.id)
++		}
++		packDigest = &offloadPackDigest{h: h, bodyLeft: size - packFooterSize, id: g[0].info.id}
++		if _, err := files[0].ReadAt(packDigest.footer[:], size-packFooterSize); err != nil {
++			return size, 0, 0, err
++		}
++		uploadReader = io.TeeReader(uploadReader, packDigest)
+ 	}
+ 	fireTestHook(hookRemoteBeforeUpload)
+-	if err := rs.upload(ctx, key, io.MultiReader(readers...), size); err != nil {
++	if err := rs.upload(ctx, key, uploadReader, size); err != nil {
+ 		return size, 0, 0, err
+ 	}
++	if packDigest != nil {
++		if packDigest.bodyLeft != 0 || packDigest.footerAt != packFooterSize {
++			return size, 0, 0, errors.New("remote: incomplete pack digest after upload")
++		}
++		sum = hex.EncodeToString(h.Sum(nil))
++	}
+ 	fireTestHook(hookRemoteAfterUpload)
+ 	// Verification reads the stored object back; neither the ETag nor the
+ 	// endpoint's own checksum stands in for it.
+@@ -49280,6 +49480,15 @@
+ 		if err != nil {
+ 			return size, size, stubs, err
+ 		}
++		if packDigest != nil {
++			var currentFooter [packFooterSize]byte
++			if _, err := files[i].ReadAt(currentFooter[:], m.info.size-packFooterSize); err != nil {
++				return size, size, stubs, err
++			}
++			if currentFooter != packDigest.footer {
++				return size, size, stubs, fmt.Errorf("remote: pack %s footer changed before stub publication", m.info.id)
++			}
++		}
+ 		// The read index comes from the local bytes, which must hash to the pack's id.
+ 		ri, err := buildRemoteReadIndex(files[i], m.info.size, m.info.id, members[i].Offset)
+ 		if err != nil {
+@@ -49474,8 +49683,11 @@
+ 		wg    sync.WaitGroup
+ 		mu    sync.Mutex
+ 		first error
+-		slots = make(chan struct{}, remoteUploadParts)
++		slots = make(chan []byte, remoteUploadParts)
+ 	)
++	for range remoteUploadParts {
++		slots <- nil
++	}
+ 	fail := func(err error) {
+ 		mu.Lock()
+ 		if first == nil {
+@@ -49485,20 +49697,30 @@
+ 		mu.Unlock()
+ 	}
+ 	for i := range nparts {
+-		slots <- struct{}{}
++		buf := <-slots
+ 		if ctx.Err() != nil {
+-			<-slots
++			slots <- buf
+ 			break
+ 		}
+-		buf := make([]byte, min(remotePartBytes, size-int64(i)*remotePartBytes))
++		length := min(remotePartBytes, size-int64(i)*remotePartBytes)
++		if cap(buf) < int(length) {
++			buf = make([]byte, length)
++		} else {
++			buf = buf[:length]
++		}
+ 		if _, err := io.ReadFull(r, buf); err != nil {
+-			<-slots
++			slots <- buf
+ 			fail(err)
+ 			break
+ 		}
+ 		wg.Add(1)
+ 		go func() {
+-			defer func() { <-slots; wg.Done() }()
++			defer func() {
++				// The signed request and all retries are finished before
++				// another part can overwrite this buffer.
++				slots <- buf
++				wg.Done()
++			}()
+ 			etag, err := rs.put(ctx, key, fmt.Sprintf("partNumber=%d&uploadId=%s", i+1, id), buf)
+ 			if err != nil {
+ 				fail(err)
+@@ -49508,6 +49730,10 @@
+ 		}()
+ 	}
+ 	wg.Wait()
++	// Drop retained parts before completing or aborting the remote upload.
++	for range remoteUploadParts {
++		<-slots
++	}
+ 	if first == nil {
+ 		fireTestHook(hookRemoteBeforeComplete)
+ 		body, err := xml.Marshal(struct {
+@@ -53392,18 +53618,20 @@
+ 			// still costs one round trip.
+ 			cs := m.m.start(j)
+ 			lo, hi := max(m.rng.start-cs, 0), min(m.rng.end+1-cs, length)
+-			if off, end, ok := m.pr.st.remoteSpanRange(loc, b, lo, hi); ok && (lo > 0 || hi < length) {
+-				m.plan.add(b, off, end)
+-			} else {
+-				m.plan.add(b, int64(loc.off)-m.pr.st.packs[loc.pack].recHdr(), int64(loc.off)+int64(loc.stored))
++			if lo > 0 || hi < length {
++				if off, end, ok := m.pr.st.remoteSpanRange(loc, b, lo, hi); ok {
++					m.plan.add(b, off, end)
++					continue
++				}
+ 			}
++			m.plan.add(b, int64(loc.off)-m.pr.st.packs[loc.pack].recHdr(), int64(loc.off)+int64(loc.stored))
+ 		}
+ 	}
+ 	m.ahead, m.aheadMid = j, j
+ 	if half >= 0 {
+ 		m.aheadMid = half
+ 	}
+-	m.plan.flush()
++	m.plan.flush(m.rng.start == 0 && m.rng.end == m.m.man.TotalLength-1)
+ }
+ 
+ // span serves [lo, hi) of chunk i, a part of it, from the blocks of a restartable
+@@ -104075,7 +104303,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "8337c7e0fc87a1c0851bb2c3e7229a41499fa50329569539ca7302ea603f01b2"
++const rgProducerSource = "8673f6cdd8aa56fc8c2a172e5affddca49b6b968d183d318f52f98b093c08ac8"
+ 
+ // END rgProducerSource
+ 
