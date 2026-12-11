@@ -1,0 +1,7 @@
+# MA1248: guarded sparse metadata projection for offload
+
+**Outcome: standalone and MA1191 add-on candidates.** The planner already needs to keep packs with live inline manifests local. On native binary tables, take direct primary lookups only up to 4,096 manifests and at most one manifest per 16 distinct referenced chunk digests. Dense input, graph-backed input or missing tables uses the existing full binary walk. It keeps the same post-walk pack snapshot, open/gone and dictionary rules, producer keys, root observation and offload proofs.
+
+Pinned DF69/70 `08fcb4bc81baa544ca6de6cd497847a66afe47a3`. Standalone and MA1191 add-on both apply at zero fuzz and recreate source SHA-256 `226e4e39dfc6d90393e7b365f313849782f9b0c5c212098cab8b0ff5c0fb76e0`. The same six native normal and race groups passed, including guard boundaries, real cold persisted locator sparse-selection and dense-fallback cohorts, six exact signed remote ranges each (12 per lane), deep readback/lifecycle, producer identity, and Linux amd64 and arm64 no-CGO builds. Source and exact exclusion/dry plan fixtures are included.
+
+[MA1245](../MA1245/RESULT.md) measures the independent sparse plan savings; [MA1240](../MA1240/RESULT.md) shows why the fallback matters. This clean port did not remeasure throughput. Apply one form only. The standalone already includes MA1191's grouped binary port; don't stack MA1184, MA1191 or MA1242 on top of it.

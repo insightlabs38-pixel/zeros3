@@ -1,0 +1,138 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -35213,9 +35213,12 @@
+ }
+ 
+ // reachOpts selects what a scan reports beyond the live sets.
++// rootDigestView is synchronous. m and refs are borrowed only for the callback.
++type rootDigestView func(scope rootScope, bucket, key string, m *reachManifest, refs []chunkRef)
+ type reachOpts struct {
+-	deep bool
+-	obs  rootObserver
++	digestObs rootDigestView
++	deep      bool
++	obs       rootObserver
+ 	// cur, when set, hears about every current root once, after its manifest was
+ 	// judged: m is the decoded manifest when the root is sound, nil with a reason
+ 	// when its manifest could not be read, did not match the recorded digest or
+@@ -35459,6 +35462,9 @@
+ 			if obs != nil {
+ 				obs(scope, bucket, key, m.chunkRefs())
+ 			}
++			if o.digestObs != nil {
++				o.digestObs(scope, bucket, key, m, nil)
++			}
+ 			return
+ 		}
+ 		for _, c := range refs {
+@@ -35469,6 +35475,9 @@
+ 		if obs != nil {
+ 			obs(scope, bucket, key, refs)
+ 		}
++		if o.digestObs != nil {
++			o.digestObs(scope, bucket, key, nil, refs)
++		}
+ 	}
+ 	mergeSteps := func(lo, hi int) {
+ 		for si := lo; si < hi; si++ {
+@@ -48468,6 +48477,38 @@
+ 	return syncDir(s.root)
+ }
+ 
++// sparseOffloadManifests bounds point lookups on the file-backed locator.
++func sparseOffloadManifests(rr *reachabilityResult) bool {
++	if rr.tbl == nil || rr.manTbl == nil || rr.graphLive != nil {
++		return false
++	}
++	n := rr.manTbl.len()
++	return n <= 4096 && n <= rr.tbl.len()/16
++}
++
++// remoteOffloadManifestPacks preserves primary-location eligibility while
++// avoiding a whole locator walk when the binary manifest roster is sparse.
++func remoteOffloadManifestPacks(st *packState, rr *reachabilityResult) map[string]bool {
++	metadata := map[string]bool{}
++	if sparseOffloadManifests(rr) {
++		for _, sum := range rr.manTbl.keys {
++			loc, ok := st.lookup(sum)
++			if !ok || st.packs[loc.pack].open || st.isGone(uint32(loc.pack)) ||
++				loc.codec == packCodecDict || loc.codec == packCodecNativeDict {
++				continue
++			}
++			metadata[st.packs[loc.pack].id] = true
++		}
++		return metadata
++	}
++	for _, u := range packUsagesForState(st, rr.liveSet()) {
++		if u.LiveManifestRecords > 0 {
++			metadata[u.ID] = true
++		}
++	}
++	return metadata
++}
++
+ // remoteOffload uploads the selected local cold packs (see the section
+ // comment for the publication order).
+ func (s *Store) remoteOffload(opt RemoteOffloadOptions) (RemoteOffloadReport, error) {
+@@ -48494,16 +48535,12 @@
+ 	// bundle, so deleting or pruning keys retires whole bundles.
+ 	st := s.packSnap()
+ 	owners := map[int32]map[string]struct{}{}
+-	rr, err := s.computeReachabilityObserved(false, func(scope rootScope, bucket, key string, chunks []chunkRef) {
++	rr, err := s.reachabilityScanOpts(reachOpts{digestObs: func(scope rootScope, bucket, key string, m *reachManifest, refs []chunkRef) {
+ 		root := fmt.Sprint(scope) + "\x00" + bucket + "\x00" + key
+-		for _, c := range chunks {
+-			sum, err := decodeHexSHA256(c.SHA256)
+-			if err != nil {
+-				continue
+-			}
++		own := func(sum [32]byte) {
+ 			loc, ok := st.lookup(sum)
+ 			if !ok || st.packs[loc.pack].tier != tierCold {
+-				continue
++				return
+ 			}
+ 			set := owners[loc.pack]
+ 			if set == nil {
+@@ -48514,19 +48551,25 @@
+ 				set[root] = struct{}{}
+ 			}
+ 		}
+-	})
++		if m != nil {
++			for i := range m.ends {
++				own([32]byte(m.sums[i*32 : i*32+32]))
++			}
++		} else {
++			for _, ref := range refs {
++				if sum, e := decodeHexSHA256(ref.SHA256); e == nil {
++					own(sum)
++				}
++			}
++		}
++	}})
+ 	if err != nil {
+ 		return rep, err
+ 	}
+ 	if !rr.OK() {
+ 		return rep, errors.New("remote offload: the live set is incomplete; run verify")
+ 	}
+-	metadata := map[string]bool{}
+-	for _, u := range s.packUsages(rr.live()) {
+-		if u.LiveManifestRecords > 0 {
+-			metadata[u.ID] = true
+-		}
+-	}
++	metadata := remoteOffloadManifestPacks(s.packSnap(), &rr)
+ 	if opt.online {
+ 		s.offloadKept = metadata
+ 	}
+@@ -103481,7 +103524,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "70d015f6f544a60be9c1fc0a09d1d400b42cb271a6dead47a774c4a86dce1d2e"
++const rgProducerSource = "47377d5168f7dd678823fa8e56419404e8dbc2f6dd36605d01fdecf736a4dafd"
+ 
+ // END rgProducerSource
+ 

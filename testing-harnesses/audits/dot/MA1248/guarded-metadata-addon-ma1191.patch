@@ -1,0 +1,64 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -48477,6 +48477,38 @@
+ 	return syncDir(s.root)
+ }
+ 
++// sparseOffloadManifests bounds point lookups on the file-backed locator.
++func sparseOffloadManifests(rr *reachabilityResult) bool {
++	if rr.tbl == nil || rr.manTbl == nil || rr.graphLive != nil {
++		return false
++	}
++	n := rr.manTbl.len()
++	return n <= 4096 && n <= rr.tbl.len()/16
++}
++
++// remoteOffloadManifestPacks preserves primary-location eligibility while
++// avoiding a whole locator walk when the binary manifest roster is sparse.
++func remoteOffloadManifestPacks(st *packState, rr *reachabilityResult) map[string]bool {
++	metadata := map[string]bool{}
++	if sparseOffloadManifests(rr) {
++		for _, sum := range rr.manTbl.keys {
++			loc, ok := st.lookup(sum)
++			if !ok || st.packs[loc.pack].open || st.isGone(uint32(loc.pack)) ||
++				loc.codec == packCodecDict || loc.codec == packCodecNativeDict {
++				continue
++			}
++			metadata[st.packs[loc.pack].id] = true
++		}
++		return metadata
++	}
++	for _, u := range packUsagesForState(st, rr.liveSet()) {
++		if u.LiveManifestRecords > 0 {
++			metadata[u.ID] = true
++		}
++	}
++	return metadata
++}
++
+ // remoteOffload uploads the selected local cold packs (see the section
+ // comment for the publication order).
+ func (s *Store) remoteOffload(opt RemoteOffloadOptions) (RemoteOffloadReport, error) {
+@@ -48537,12 +48569,7 @@
+ 	if !rr.OK() {
+ 		return rep, errors.New("remote offload: the live set is incomplete; run verify")
+ 	}
+-	metadata := map[string]bool{}
+-	for _, u := range s.packUsagesLive(rr.liveSet()) {
+-		if u.LiveManifestRecords > 0 {
+-			metadata[u.ID] = true
+-		}
+-	}
++	metadata := remoteOffloadManifestPacks(s.packSnap(), &rr)
+ 	if opt.online {
+ 		s.offloadKept = metadata
+ 	}
+@@ -103497,7 +103524,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "4d7a2703e0e68ed4942d5ab86443da95f18ba5c1782801e7f9e505cb2e38ab81"
++const rgProducerSource = "47377d5168f7dd678823fa8e56419404e8dbc2f6dd36605d01fdecf736a4dafd"
+ 
+ // END rgProducerSource
+ 

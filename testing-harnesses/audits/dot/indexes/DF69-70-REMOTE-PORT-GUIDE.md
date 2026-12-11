@@ -9,6 +9,7 @@ checks. No tested patch changes the storage format or cache policy.
 | Port | Where it pays | Qualification |
 |---|---|---|
 | [MA1191 binary offload observer](../MA1191/RESULT.md) | Planning allocations | Independent or MA1184 add-on |
+| [MA1248 sparse offload metadata lookup](../MA1248/RESULT.md) | Cold sparse plans on persisted locators | Dense fallback; standalone includes MA1191 or use MA1191 add-on |
 | [MA1200 tier maintenance](../MA1200/RESULT.md) | Dry plan/status and repeated move allocation | Combined patch plus verifier add-on |
 | [MA1213 whole-object bundle union](../MA1213/RESULT.md) | Fewer GETs at same bytes on eligible bundled reads | Separate [overlap/fallback gate](../MA1219/RESULT.md) |
 | [MA1208 cache write frame](../MA1208/RESULT.md) | Heap traffic when disk pages are populated | Same slot bytes and origin traffic |
@@ -31,4 +32,4 @@ rejects the projected blocked-span planner on signed path value.
 holds duplicate index load coalescing. [MA1234](../MA1234/RESULT.md) verified
 signed four-slot multipart bytes and lower process allocations, but not a
 reliable speed improvement or engine patch. [MA1231](../MA1231/RESULT.md)
-separates slab sizing from admission; do not port the changed charging arm by default. See the [full index](DF69-70-REMOTE-IO.md) for experiments.
+separates slab sizing from admission. [MA1241](../MA1241/RESULT.md) did not reproduce the sized-only peer tail signal under A/A; [MA1244](../MA1244/RESULT.md) and [MA1247](../MA1247/RESULT.md) keep actual charging and foreground reservation separate, not selected defaults. See the [full index](DF69-70-REMOTE-IO.md) for experiments.
