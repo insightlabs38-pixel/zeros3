@@ -1,0 +1,50 @@
+=== RUN   TestMA1241MixedScanStockAA
+=== RUN   TestMA1241MixedScanStockAA/0s
+    ma1241_test.go:231: delay=0 pair=0 mode=0 peers=32 peak=67108864 get=109 bytes=36081853 peer_p50=1842295 peer_p95=22163691 peer_max=24629255 scan_end=76719070 settled=79185184
+    ma1241_test.go:231: delay=0 pair=0 mode=1 peers=32 peak=29360128 get=108 bytes=36081853 peer_p50=2480045 peer_p95=22240602 peer_max=27238235 scan_end=51663818 settled=51664719
+    ma1241_test.go:231: delay=0 pair=0 mode=2 peers=32 peak=67108864 get=111 bytes=36163773 peer_p50=958689 peer_p95=15290120 peer_max=15445553 scan_end=43395986 settled=45728870
+    ma1241_test.go:231: delay=0 pair=1 mode=1 peers=32 peak=22544384 get=108 bytes=36081853 peer_p50=1373299 peer_p95=13310468 peer_max=13567905 scan_end=39604660 settled=39605571
+    ma1241_test.go:231: delay=0 pair=1 mode=2 peers=32 peak=67108864 get=107 bytes=36081853 peer_p50=1619099 peer_p95=15240684 peer_max=16623807 scan_end=35995459 settled=37303128
+    ma1241_test.go:231: delay=0 pair=1 mode=0 peers=32 peak=67108864 get=109 bytes=36163773 peer_p50=716069 peer_p95=21396111 peer_max=29343415 scan_end=33894024 settled=36596229
+    ma1241_test.go:231: delay=0 pair=2 mode=2 peers=32 peak=67108864 get=109 bytes=36163773 peer_p50=764842 peer_p95=20858095 peer_max=21300141 scan_end=36997203 settled=36998184
+    ma1241_test.go:231: delay=0 pair=2 mode=0 peers=32 peak=67108864 get=108 bytes=36131005 peer_p50=702813 peer_p95=14272221 peer_max=16562015 scan_end=31220993 settled=33329524
+    ma1241_test.go:231: delay=0 pair=2 mode=1 peers=32 peak=25165824 get=108 bytes=36131005 peer_p50=570474 peer_p95=17068132 peer_max=17390898 scan_end=34453262 settled=35309481
+    ma1241_test.go:231: delay=0 pair=3 mode=0 peers=32 peak=67108864 get=107 bytes=36081853 peer_p50=793185 peer_p95=20018822 peer_max=20129959 scan_end=39472447 settled=40857833
+    ma1241_test.go:231: delay=0 pair=3 mode=1 peers=32 peak=30408704 get=107 bytes=36163773 peer_p50=730591 peer_p95=20013988 peer_max=21177201 scan_end=35330488 settled=36105255
+    ma1241_test.go:231: delay=0 pair=3 mode=2 peers=32 peak=67108864 get=110 bytes=36163773 peer_p50=1022800 peer_p95=15438042 peer_max=20996083 scan_end=37722726 settled=42112598
+    ma1241_test.go:231: delay=0 pair=4 mode=1 peers=32 peak=26738688 get=106 bytes=36081853 peer_p50=646344 peer_p95=17175089 peer_max=18135244 scan_end=34885782 settled=37793742
+    ma1241_test.go:231: delay=0 pair=4 mode=2 peers=32 peak=67108864 get=110 bytes=36163773 peer_p50=783575 peer_p95=12099228 peer_max=15958806 scan_end=33468940 settled=36154805
+    ma1241_test.go:231: delay=0 pair=4 mode=0 peers=32 peak=67108864 get=110 bytes=36163773 peer_p50=796255 peer_p95=16938648 peer_max=17434148 scan_end=30886940 settled=32289422
+    ma1241_test.go:231: delay=0 pair=5 mode=2 peers=32 peak=67108864 get=112 bytes=36163773 peer_p50=502497 peer_p95=22844822 peer_max=23063777 scan_end=30187517 settled=32621007
+    ma1241_test.go:231: delay=0 pair=5 mode=0 peers=32 peak=67108864 get=110 bytes=36163773 peer_p50=1663345 peer_p95=13333932 peer_max=17513919 scan_end=36124669 settled=36606555
+    ma1241_test.go:231: delay=0 pair=5 mode=1 peers=32 peak=26214400 get=108 bytes=36163773 peer_p50=1353729 peer_p95=14259256 peer_max=15110769 scan_end=33973384 settled=34810981
+    ma1241_test.go:231: delay=0 pair=6 mode=0 peers=32 peak=67108864 get=108 bytes=36163773 peer_p50=636579 peer_p95=15376018 peer_max=16285990 scan_end=36106462 settled=38455911
+    ma1241_test.go:231: delay=0 pair=6 mode=1 peers=32 peak=30408704 get=105 bytes=36114621 peer_p50=519753 peer_p95=21262664 peer_max=21563998 scan_end=32888204 settled=35068879
+    ma1241_test.go:231: delay=0 pair=6 mode=2 peers=32 peak=67108864 get=107 bytes=36081853 peer_p50=395300 peer_p95=14908754 peer_max=17522857 scan_end=33686202 settled=36004648
+=== RUN   TestMA1241MixedScanStockAA/3ms
+    ma1241_test.go:231: delay=3000000 pair=0 mode=0 peers=32 peak=67108864 get=108 bytes=36131005 peer_p50=4046689 peer_p95=24494052 peer_max=24512279 scan_end=52571410 settled=74678877
+    ma1241_test.go:231: delay=3000000 pair=0 mode=1 peers=32 peak=20971520 get=109 bytes=36163773 peer_p50=4536843 peer_p95=21452236 peer_max=21593723 scan_end=58219091 settled=72217264
+    ma1241_test.go:231: delay=3000000 pair=0 mode=2 peers=32 peak=67108864 get=108 bytes=36081853 peer_p50=3894275 peer_p95=19864964 peer_max=22040255 scan_end=48220262 settled=70646109
+    ma1241_test.go:231: delay=3000000 pair=1 mode=1 peers=32 peak=17825792 get=109 bytes=36163773 peer_p50=4431504 peer_p95=23957904 peer_max=24013879 scan_end=55646612 settled=71742324
+    ma1241_test.go:231: delay=3000000 pair=1 mode=2 peers=32 peak=67108864 get=111 bytes=36163773 peer_p50=4321730 peer_p95=24721073 peer_max=24828806 scan_end=50714463 settled=76859115
+    ma1241_test.go:231: delay=3000000 pair=1 mode=0 peers=32 peak=67108864 get=110 bytes=36163773 peer_p50=4500709 peer_p95=21919900 peer_max=23328000 scan_end=56962073 settled=76808805
+    ma1241_test.go:231: delay=3000000 pair=2 mode=2 peers=32 peak=67108864 get=108 bytes=36081853 peer_p50=4221808 peer_p95=23141440 peer_max=43437017 scan_end=57645482 settled=75916241
+    ma1241_test.go:231: delay=3000000 pair=2 mode=0 peers=32 peak=67108864 get=109 bytes=36163773 peer_p50=4201894 peer_p95=23170343 peer_max=23245036 scan_end=61049689 settled=75550269
+    ma1241_test.go:231: delay=3000000 pair=2 mode=1 peers=32 peak=19922944 get=110 bytes=36163773 peer_p50=9576665 peer_p95=25199284 peer_max=25555306 scan_end=66809765 settled=99315718
+    ma1241_test.go:231: delay=3000000 pair=3 mode=0 peers=32 peak=67108864 get=106 bytes=36081853 peer_p50=9178289 peer_p95=228161940 peer_max=235214371 scan_end=325899130 settled=341987767
+    ma1241_test.go:231: delay=3000000 pair=3 mode=1 peers=32 peak=29884416 get=105 bytes=36081853 peer_p50=4151623 peer_p95=23781399 peer_max=55644168 scan_end=62222411 settled=87533904
+    ma1241_test.go:231: delay=3000000 pair=3 mode=2 peers=32 peak=67108864 get=107 bytes=36081853 peer_p50=4311123 peer_p95=26090566 peer_max=26108914 scan_end=61612357 settled=76466369
+    ma1241_test.go:231: delay=3000000 pair=4 mode=1 peers=32 peak=26738688 get=108 bytes=36081853 peer_p50=4374614 peer_p95=23880427 peer_max=25291753 scan_end=53518086 settled=71347600
+    ma1241_test.go:231: delay=3000000 pair=4 mode=2 peers=32 peak=67108864 get=108 bytes=36131005 peer_p50=4787866 peer_p95=18414945 peer_max=20717995 scan_end=56936073 settled=71341811
+    ma1241_test.go:231: delay=3000000 pair=4 mode=0 peers=32 peak=67108864 get=107 bytes=36081853 peer_p50=4189384 peer_p95=26567985 peer_max=26845403 scan_end=57062820 settled=69472361
+    ma1241_test.go:231: delay=3000000 pair=5 mode=2 peers=32 peak=67108864 get=110 bytes=36163773 peer_p50=4379576 peer_p95=23896531 peer_max=38943914 scan_end=52044887 settled=70490780
+    ma1241_test.go:231: delay=3000000 pair=5 mode=0 peers=32 peak=67108864 get=109 bytes=36163773 peer_p50=4104115 peer_p95=24333360 peer_max=24461477 scan_end=58087978 settled=76229195
+    ma1241_test.go:231: delay=3000000 pair=5 mode=1 peers=32 peak=21495808 get=107 bytes=36081853 peer_p50=4811581 peer_p95=22084776 peer_max=22174792 scan_end=58180163 settled=72402199
+    ma1241_test.go:231: delay=3000000 pair=6 mode=0 peers=32 peak=67108864 get=109 bytes=36081853 peer_p50=5744770 peer_p95=21079433 peer_max=21214296 scan_end=54644878 settled=75291475
+    ma1241_test.go:231: delay=3000000 pair=6 mode=1 peers=32 peak=23068672 get=108 bytes=36081853 peer_p50=5201007 peer_p95=21179434 peer_max=22621355 scan_end=62920510 settled=77736071
+    ma1241_test.go:231: delay=3000000 pair=6 mode=2 peers=32 peak=67108864 get=110 bytes=36163773 peer_p50=4400005 peer_p95=25191330 peer_max=28750504 scan_end=68312376 settled=80837046
+--- PASS: TestMA1241MixedScanStockAA (4.65s)
+    --- PASS: TestMA1241MixedScanStockAA/0s (0.90s)
+    --- PASS: TestMA1241MixedScanStockAA/3ms (1.97s)
+PASS
+ok  	zeros3	4.662s
