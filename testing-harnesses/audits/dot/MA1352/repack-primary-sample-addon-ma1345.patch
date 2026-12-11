@@ -1,0 +1,81 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -39358,7 +39358,7 @@
+ 	if denseRawSampleEligible(u) {
+ 		return r.savingDenseRaw(u, limit)
+ 	}
+-	return r.savingIndexed(u, limit)
++	return r.savingIndexed(u, limit, false)
+ }
+ 
+ func (r *rawSampler) savingDenseRaw(u packUsage, limit int64) (float64, error) {
+@@ -39422,7 +39422,7 @@
+ 		return 0, fmt.Errorf("pack: file name does not match footer id %s", id)
+ 	}
+ 	if end != total || next != len(draws) {
+-		return r.savingIndexed(u, limit)
++		return r.savingIndexed(u, limit, false)
+ 	}
+ 	got := map[int]float64{}
+ 	var sum float64
+@@ -39460,7 +39460,16 @@
+ 	return sum / float64(n), nil
+ }
+ 
+-func (r *rawSampler) savingIndexed(u packUsage, limit int64) (float64, error) {
++// savingRepackPrimary estimates ordinary repack savings, where
++// a verified alternate copy outside the source need not be carried.
++func (r *rawSampler) savingRepackPrimary(u packUsage, limit int64) (float64, error) {
++	if denseRawSampleEligible(u) {
++		return r.savingDenseRaw(u, limit)
++	}
++	return r.savingIndexed(u, limit, true)
++}
++
++func (r *rawSampler) savingIndexed(u packUsage, limit int64, primary bool) (float64, error) {
+ 	if u.CompressedRecs > 0 || u.LiveLogicalBytes == 0 {
+ 		return 0, nil
+ 	}
+@@ -39469,12 +39478,24 @@
+ 		return 0, err
+ 	}
+ 	es = slices.DeleteFunc(es, func(e packEntry) bool { return isPackDict(e.codec) || !r.live.has(e.sha) })
++	if primary && len(es) != u.LiveRecords {
++		es = slices.DeleteFunc(es, func(e packEntry) bool {
++			loc, ok := r.st.lookup(e.sha)
++			return !ok || loc.pack != u.idx
++		})
++		if len(es) != u.LiveRecords {
++			return r.savingIndexed(u, limit, false)
++		}
++	}
+ 	ends := make([]int64, len(es)) // cumulative live logical bytes
+ 	var total int64
+ 	for i, e := range es {
+ 		total += int64(e.logical)
+ 		ends[i] = total
+ 	}
++	if primary && total != u.LiveLogicalBytes {
++		return r.savingIndexed(u, limit, false)
++	}
+ 	if total == 0 {
+ 		return 0, nil
+ 	}
+@@ -39574,7 +39595,7 @@
+ 			continue
+ 		}
+ 		res.RawCandidates++
+-		f, err := r.saving(u, math.MaxInt64)
++		f, err := r.savingRepackPrimary(u, math.MaxInt64)
+ 		if err != nil {
+ 			continue // unreadable: left to verify and repair
+ 		}
+@@ -104186,7 +104207,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "dd2693345c7add199833e6ed8ab7ad7c226edf9952598dd0e08914cd1f586ab7"
++const rgProducerSource = "2ac1faf72c625f5b21fa34d68c96c8032a1b6db8eee01cacf61545b2d820c550"
+ 
+ // END rgProducerSource
+ 
