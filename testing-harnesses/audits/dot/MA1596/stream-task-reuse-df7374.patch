@@ -1,0 +1,95 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -53529,6 +53529,7 @@
+ }
+ 
+ type pipeTask struct {
++	freeNext *pipeTask
+ 	first, n int        // chunks [first, first+n)
+ 	sums     [][32]byte // run records; nil for a single chunk read through casRead
+ 	locs     []packLoc  // parallel to sums
+@@ -53545,6 +53546,8 @@
+ 	rng      byteRange
+ 	plan     *manifestReader // planner state: next chunk, offset, failed packs
+ 	queue    []*pipeTask
++	free     *pipeTask
++	freeN    int
+ 	cur      *pipeTask
+ 	curK     int
+ 	inflight int64
+@@ -53593,27 +53596,28 @@
+ 	return &pipeReader{s: s, m: sm, rng: rng, plan: pl, sem: make(chan struct{}, pipeWorkers), cancel: make(chan struct{}), counted: true}
+ }
+ 
+-// planOnly is planRun without the I/O: it returns copies of the digests and
+-// locators of the run that starts at chunk i, or ok=false when chunk i is not
+-// served from a pack.
+-func (m *manifestReader) planOnly(i int, sum [32]byte, chunkStart int64) (sums [][32]byte, locs []packLoc, ok bool) {
+-	if !m.planRun(i, sum, chunkStart) {
+-		return nil, nil, false
+-	}
+-	return append([][32]byte(nil), m.sums...), append([]packLoc(nil), m.locs...), true
+-}
+-
+ // fill plans and launches runs until a bound is reached or the range is covered.
+ func (p *pipeReader) fill() {
+ 	pl := p.plan
+ 	for len(p.queue) < pipeMaxTasks && p.inflight < pipeInflightBytes && pl.idx < p.m.chunkCount() && pl.offset <= p.rng.end {
+ 		i, start := pl.idx, pl.offset
+-		t := &pipeTask{first: i, n: 1, done: make(chan struct{})}
+-		if sums, locs, ok := pl.planOnly(i, p.m.sum(i), start); ok {
++		t := p.free
++		if t == nil {
++			t = new(pipeTask)
++		} else {
++			p.free, t.freeNext = t.freeNext, nil
++			p.freeN--
++		}
++		t.first, t.n, t.done = i, 1, make(chan struct{})
++		sum := p.m.sum(i)
++		if pl.planRun(i, sum, start) {
+ 			pl.prefetchRemote(i)
+-			t.sums, t.locs, t.n = sums, locs, len(sums)
++			t.sums = append(t.sums[:0], pl.sums...)
++			t.locs = append(t.locs[:0], pl.locs...)
++			t.n = len(t.sums)
+ 		} else {
+-			t.sums = [][32]byte{p.m.sum(i)}
++			t.sums = append(t.sums[:0], sum)
++			t.locs = nil
+ 		}
+ 		for k := 0; k < t.n; k++ {
+ 			t.bytes += p.m.length(i + k)
+@@ -53666,6 +53670,14 @@
+ 		t.pr = nil
+ 	}
+ 	p.inflight -= t.bytes
++	// The ordered consumer has consumed the bytes and observed the task's
++	// completion. Only the planning slices survive to the next task.
++	if !p.closed && p.freeN < pipeMaxTasks && p.plan.idx < p.m.chunkCount() && p.plan.offset <= p.rng.end {
++		t.sums, t.locs = t.sums[:0], t.locs[:0]
++		t.bytes, t.data, t.errs, t.done = 0, nil, nil, nil
++		t.freeNext, p.free = p.free, t
++		p.freeN++
++	}
+ }
+ 
+ func (p *pipeReader) next() ([]byte, error) {
+@@ -53748,7 +53760,7 @@
+ 	for _, t := range p.queue {
+ 		p.release(t)
+ 	}
+-	p.queue = nil
++	p.queue, p.free, p.freeN = nil, nil, 0
+ 	p.plan.close()
+ 	if p.counted {
+ 		p.counted = false
+@@ -104770,7 +104782,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "6d90718b69dcf875392d988f05e97d957694154dac7c6c3a1ef488259a49be22"
++const rgProducerSource = "6e5521357656a9a0eae7043dd86ddf9c757ba8413111e89e11708061acd3c826"
+ 
+ // END rgProducerSource
+ 

@@ -1,0 +1,10 @@
+=== RUN   TestMA1596FragmentedPipe
+    ma1596_test.go:155: MA1596 exact lane=naturally-fragmented-stock pair=0 signed=4 bytes=42141164 cpu_ns=373433000 wall_ns=193413281 alloc=47581848 nalloc=12305
+    ma1596_test.go:155: MA1596 exact lane=naturally-fragmented-stock pair=1 signed=4 bytes=42141164 cpu_ns=337459000 wall_ns=174019925 alloc=42947824 nalloc=12184
+--- PASS: TestMA1596FragmentedPipe (2.84s)
+=== RUN   TestP2_PipeReaderCloseSemantics
+--- PASS: TestP2_PipeReaderCloseSemantics (0.39s)
+=== RUN   TestP2_PipeliningIsAdaptiveToActiveStreams
+--- PASS: TestP2_PipeliningIsAdaptiveToActiveStreams (0.34s)
+PASS
+ok  	zeros3	4.621s
