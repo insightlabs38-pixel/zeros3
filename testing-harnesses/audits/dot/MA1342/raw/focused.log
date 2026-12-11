@@ -1,0 +1,52 @@
+=== RUN   TestMA1342IndependentColdSampler
+=== RUN   TestMA1342IndependentColdSampler/records-65536-bytes-128
+    ma1342_rank_linux_test.go:117: MA1342 n=65536 size=128 limit=4194304 pair=0 mode=0 read=2048 alloc=5009104 ns=7633543 scans=0 device_read=0 resident_before=3137 resident_after=3137 pages=3137
+    ma1342_rank_linux_test.go:117: MA1342 n=65536 size=128 limit=4194304 pair=0 mode=1 read=2048 alloc=692256 ns=6608454 scans=2 device_read=0 resident_before=3137 resident_after=3137 pages=3137
+    ma1342_rank_linux_test.go:117: MA1342 n=65536 size=128 limit=4194304 pair=1 mode=1 read=2048 alloc=692064 ns=8607514 scans=2 device_read=0 resident_before=3137 resident_after=3137 pages=3137
+    ma1342_rank_linux_test.go:117: MA1342 n=65536 size=128 limit=4194304 pair=1 mode=0 read=2048 alloc=5009104 ns=7530237 scans=0 device_read=0 resident_before=3137 resident_after=3137 pages=3137
+    ma1342_rank_linux_test.go:117: MA1342 n=65536 size=128 limit=4194304 pair=2 mode=0 read=2048 alloc=5009104 ns=5934406 scans=0 device_read=0 resident_before=3137 resident_after=3137 pages=3137
+    ma1342_rank_linux_test.go:117: MA1342 n=65536 size=128 limit=4194304 pair=2 mode=1 read=2048 alloc=692240 ns=7877211 scans=2 device_read=0 resident_before=3137 resident_after=3137 pages=3137
+    ma1342_rank_linux_test.go:117: MA1342 n=65536 size=128 limit=4194304 pair=3 mode=1 read=2048 alloc=692240 ns=6426028 scans=2 device_read=0 resident_before=3137 resident_after=3137 pages=3137
+    ma1342_rank_linux_test.go:117: MA1342 n=65536 size=128 limit=4194304 pair=3 mode=0 read=2048 alloc=5009104 ns=7191545 scans=0 device_read=0 resident_before=3137 resident_after=3137 pages=3137
+    ma1342_rank_linux_test.go:117: MA1342 n=65536 size=128 limit=4194304 pair=4 mode=0 read=2048 alloc=5009104 ns=6092875 scans=0 device_read=0 resident_before=3137 resident_after=3137 pages=3137
+    ma1342_rank_linux_test.go:117: MA1342 n=65536 size=128 limit=4194304 pair=4 mode=1 read=2048 alloc=692240 ns=7503015 scans=2 device_read=0 resident_before=3137 resident_after=3137 pages=3137
+    ma1342_rank_linux_test.go:117: MA1342 n=65536 size=128 limit=4194304 pair=5 mode=1 read=2048 alloc=692064 ns=10784123 scans=2 device_read=0 resident_before=3137 resident_after=3137 pages=3137
+    ma1342_rank_linux_test.go:117: MA1342 n=65536 size=128 limit=4194304 pair=5 mode=0 read=2048 alloc=5009280 ns=9889151 scans=0 device_read=0 resident_before=3137 resident_after=3137 pages=3137
+    ma1342_rank_linux_test.go:117: MA1342 n=65536 size=128 limit=4194304 pair=6 mode=0 read=2048 alloc=5009280 ns=7881468 scans=0 device_read=0 resident_before=3137 resident_after=3137 pages=3137
+    ma1342_rank_linux_test.go:117: MA1342 n=65536 size=128 limit=4194304 pair=6 mode=1 read=2048 alloc=692064 ns=7115269 scans=2 device_read=0 resident_before=3137 resident_after=3137 pages=3137
+=== RUN   TestMA1342IndependentColdSampler/records-2048-bytes-4096
+    ma1342_rank_linux_test.go:117: MA1342 n=2048 size=4096 limit=4194304 pair=0 mode=0 read=65536 alloc=452552 ns=1517993 scans=0 device_read=0 resident_before=2083 resident_after=2083 pages=2083
+    ma1342_rank_linux_test.go:117: MA1342 n=2048 size=4096 limit=4194304 pair=0 mode=1 read=65536 alloc=282712 ns=1550112 scans=2 device_read=0 resident_before=2083 resident_after=2083 pages=2083
+    ma1342_rank_linux_test.go:117: MA1342 n=2048 size=4096 limit=4194304 pair=1 mode=1 read=65536 alloc=282712 ns=2095306 scans=2 device_read=0 resident_before=2083 resident_after=2083 pages=2083
+    ma1342_rank_linux_test.go:117: MA1342 n=2048 size=4096 limit=4194304 pair=1 mode=0 read=65536 alloc=452552 ns=1535920 scans=0 device_read=0 resident_before=2083 resident_after=2083 pages=2083
+    ma1342_rank_linux_test.go:117: MA1342 n=2048 size=4096 limit=4194304 pair=2 mode=0 read=65536 alloc=452552 ns=1553727 scans=0 device_read=0 resident_before=2083 resident_after=2083 pages=2083
+    ma1342_rank_linux_test.go:117: MA1342 n=2048 size=4096 limit=4194304 pair=2 mode=1 read=65536 alloc=282536 ns=1573357 scans=2 device_read=0 resident_before=2083 resident_after=2083 pages=2083
+    ma1342_rank_linux_test.go:117: MA1342 n=2048 size=4096 limit=4194304 pair=3 mode=1 read=65536 alloc=282536 ns=1464272 scans=2 device_read=0 resident_before=2083 resident_after=2083 pages=2083
+    ma1342_rank_linux_test.go:117: MA1342 n=2048 size=4096 limit=4194304 pair=3 mode=0 read=65536 alloc=452376 ns=1473596 scans=0 device_read=0 resident_before=2083 resident_after=2083 pages=2083
+    ma1342_rank_linux_test.go:117: MA1342 n=2048 size=4096 limit=4194304 pair=4 mode=0 read=65536 alloc=452376 ns=1407867 scans=0 device_read=0 resident_before=2083 resident_after=2083 pages=2083
+    ma1342_rank_linux_test.go:117: MA1342 n=2048 size=4096 limit=4194304 pair=4 mode=1 read=65536 alloc=282712 ns=1465875 scans=2 device_read=0 resident_before=2083 resident_after=2083 pages=2083
+    ma1342_rank_linux_test.go:117: MA1342 n=2048 size=4096 limit=4194304 pair=5 mode=1 read=65536 alloc=282584 ns=1454657 scans=2 device_read=0 resident_before=2083 resident_after=2083 pages=2083
+    ma1342_rank_linux_test.go:117: MA1342 n=2048 size=4096 limit=4194304 pair=5 mode=0 read=65536 alloc=452552 ns=1508469 scans=0 device_read=0 resident_before=2083 resident_after=2083 pages=2083
+    ma1342_rank_linux_test.go:117: MA1342 n=2048 size=4096 limit=4194304 pair=6 mode=0 read=65536 alloc=452552 ns=1442740 scans=0 device_read=0 resident_before=2083 resident_after=2083 pages=2083
+    ma1342_rank_linux_test.go:117: MA1342 n=2048 size=4096 limit=4194304 pair=6 mode=1 read=65536 alloc=282536 ns=1535740 scans=2 device_read=0 resident_before=2083 resident_after=2083 pages=2083
+=== RUN   TestMA1342IndependentColdSampler/records-128-bytes-65536
+    ma1342_rank_linux_test.go:117: MA1342 n=128 size=65536 limit=4194304 pair=0 mode=0 read=131072 alloc=582016 ns=1266132 scans=0 device_read=0 resident_before=2051 resident_after=2051 pages=2051
+    ma1342_rank_linux_test.go:117: MA1342 n=128 size=65536 limit=4194304 pair=0 mode=1 read=131072 alloc=631648 ns=842172 scans=2 device_read=0 resident_before=2051 resident_after=2051 pages=2051
+    ma1342_rank_linux_test.go:117: MA1342 n=128 size=65536 limit=4194304 pair=1 mode=1 read=131072 alloc=631824 ns=1099892 scans=2 device_read=0 resident_before=2051 resident_after=2051 pages=2051
+    ma1342_rank_linux_test.go:117: MA1342 n=128 size=65536 limit=4194304 pair=1 mode=0 read=131072 alloc=581840 ns=865988 scans=0 device_read=0 resident_before=2051 resident_after=2051 pages=2051
+    ma1342_rank_linux_test.go:117: MA1342 n=128 size=65536 limit=4194304 pair=2 mode=0 read=131072 alloc=581840 ns=847871 scans=0 device_read=0 resident_before=2051 resident_after=2051 pages=2051
+    ma1342_rank_linux_test.go:117: MA1342 n=128 size=65536 limit=4194304 pair=2 mode=1 read=131072 alloc=631648 ns=821992 scans=2 device_read=0 resident_before=2051 resident_after=2051 pages=2051
+    ma1342_rank_linux_test.go:117: MA1342 n=128 size=65536 limit=4194304 pair=3 mode=1 read=131072 alloc=631648 ns=801260 scans=2 device_read=0 resident_before=2051 resident_after=2051 pages=2051
+    ma1342_rank_linux_test.go:117: MA1342 n=128 size=65536 limit=4194304 pair=3 mode=0 read=131072 alloc=582016 ns=1083958 scans=0 device_read=0 resident_before=2051 resident_after=2051 pages=2051
+    ma1342_rank_linux_test.go:117: MA1342 n=128 size=65536 limit=4194304 pair=4 mode=0 read=131072 alloc=581840 ns=826969 scans=0 device_read=0 resident_before=2051 resident_after=2051 pages=2051
+    ma1342_rank_linux_test.go:117: MA1342 n=128 size=65536 limit=4194304 pair=4 mode=1 read=131072 alloc=631824 ns=1077458 scans=2 device_read=0 resident_before=2051 resident_after=2051 pages=2051
+    ma1342_rank_linux_test.go:117: MA1342 n=128 size=65536 limit=4194304 pair=5 mode=1 read=131072 alloc=631824 ns=1039200 scans=2 device_read=0 resident_before=2051 resident_after=2051 pages=2051
+    ma1342_rank_linux_test.go:117: MA1342 n=128 size=65536 limit=4194304 pair=5 mode=0 read=131072 alloc=582016 ns=1035775 scans=0 device_read=0 resident_before=2051 resident_after=2051 pages=2051
+    ma1342_rank_linux_test.go:117: MA1342 n=128 size=65536 limit=4194304 pair=6 mode=0 read=131072 alloc=581840 ns=966670 scans=0 device_read=0 resident_before=2051 resident_after=2051 pages=2051
+    ma1342_rank_linux_test.go:117: MA1342 n=128 size=65536 limit=4194304 pair=6 mode=1 read=131072 alloc=631648 ns=910956 scans=2 device_read=0 resident_before=2051 resident_after=2051 pages=2051
+--- PASS: TestMA1342IndependentColdSampler (0.54s)
+    --- PASS: TestMA1342IndependentColdSampler/records-65536-bytes-128 (0.31s)
+    --- PASS: TestMA1342IndependentColdSampler/records-2048-bytes-4096 (0.12s)
+    --- PASS: TestMA1342IndependentColdSampler/records-128-bytes-65536 (0.11s)
+PASS
+ok  	zeros3	0.552s
