@@ -1,0 +1,12 @@
+=== RUN   TestLR544DiscardGeometry
+=== RUN   TestLR544DiscardGeometry/interleaved
+    lr544_test.go:107: LR544 row lane=interleaved mixed=2 runs=18 logical_files=3806248 allocated_files=3809280 logical_dead_records=1903192 live_records=1895772 whole_dead_allocated=8192 aligned4k=1839104 aligned16k=1654784 aligned64k=983040 signed=16
+=== RUN   TestLR544DiscardGeometry/clustered
+    lr544_test.go:107: LR544 row lane=clustered mixed=2 runs=18 logical_files=3806248 allocated_files=3809280 logical_dead_records=1968768 live_records=1830196 whole_dead_allocated=8192 aligned4k=1949696 aligned16k=1900544 aligned64k=1769472 signed=16
+=== RUN   TestLR544DiscardGeometry/shared-bodies
+    lr544_test.go:107: LR544 row lane=shared-bodies mixed=2 runs=32 logical_files=1911764 allocated_files=1916928 logical_dead_records=10444 live_records=1895804 whole_dead_allocated=8192 aligned4k=0 aligned16k=0 aligned64k=0 signed=16
+--- PASS: TestLR544DiscardGeometry (0.11s)
+    --- PASS: TestLR544DiscardGeometry/interleaved (0.04s)
+    --- PASS: TestLR544DiscardGeometry/clustered (0.04s)
+    --- PASS: TestLR544DiscardGeometry/shared-bodies (0.03s)
+PASS
