@@ -2,7 +2,7 @@
 
 - Owner token: b76de187cbc23c96141fd9d87b40d002
 - Baseline: research/next 08fcb4bc81baa544ca6de6cd497847a66afe47a3 (DF69_COMPLETE DF70_COMPLETE DF69_DF70_INTEGRATED; engine zeros3.go e23656a2…)
-- Lease: active until 2026-12-11T05:27Z (UTC) (DF71–DF72 integration, research/df71-72-integration)
+- Lease: active until 2026-12-11T05:54Z (UTC) (DF71–DF72 integration, research/df71-72-integration)
 - Role: integration owner for DF71–DF72 (partner research/df72, same baseline 08fcb4bc confirmed)
 - Status: DF71_READY 0837a12cbea67106d1dead40801a48334dd671c5 (engine zeros3.go 5d9272d9b33f03b8…)
 - Changes: ZMF4 compact manifests written by new stores (fence manifestbin4, FORMAT manifest_binary "compact"); ZMF2/JSON
