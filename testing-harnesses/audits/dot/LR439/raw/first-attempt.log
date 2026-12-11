@@ -1,0 +1,23 @@
+=== RUN   TestLR439RepackProbeLayout
+=== RUN   TestLR439RepackProbeLayout/curl-8.14.1/front
+    lr439_test.go:101: missing packed fixture: 0
+=== RUN   TestLR439RepackProbeLayout/curl-8.14.1/back
+    lr439_test.go:101: missing packed fixture: 0
+=== RUN   TestLR439RepackProbeLayout/curl-8.14.1/interleave
+    lr439_test.go:101: missing packed fixture: 0
+=== RUN   TestLR439RepackProbeLayout/nginx-1.28.0/front
+    lr439_test.go:101: missing packed fixture: 0
+=== RUN   TestLR439RepackProbeLayout/nginx-1.28.0/back
+    lr439_test.go:101: missing packed fixture: 0
+=== RUN   TestLR439RepackProbeLayout/nginx-1.28.0/interleave
+    lr439_test.go:101: missing packed fixture: 0
+--- FAIL: TestLR439RepackProbeLayout (0.43s)
+    --- FAIL: TestLR439RepackProbeLayout/curl-8.14.1/front (0.09s)
+    --- FAIL: TestLR439RepackProbeLayout/curl-8.14.1/back (0.06s)
+    --- FAIL: TestLR439RepackProbeLayout/curl-8.14.1/interleave (0.06s)
+    --- FAIL: TestLR439RepackProbeLayout/nginx-1.28.0/front (0.04s)
+    --- FAIL: TestLR439RepackProbeLayout/nginx-1.28.0/back (0.04s)
+    --- FAIL: TestLR439RepackProbeLayout/nginx-1.28.0/interleave (0.05s)
+FAIL
+exit status 1
+FAIL	zeros3	0.434s
