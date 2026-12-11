@@ -715,3 +715,51 @@ func TestDF73SharedOpenRefusesUnfencedZJP1(t *testing.T) {
 		t.Fatal("shared open accepted an unfenced ZJP1 frame")
 	}
 }
+
+// A sealed J2 group whose frame has a frame version this build does not know
+// refuses like an unknown record type (P4 generalized); torn, it still opens.
+func TestDF73J2SealedUnknownFrameVersionFailsClosed(t *testing.T) {
+	t.Setenv("ZEROS3_JOURNAL_FORMAT", "j2")
+	for _, torn := range []bool{false, true} {
+		dir := t.TempDir()
+		s, err := OpenStore(dir)
+		mustOK(t, err)
+		mustOK(t, s.CreateBucket("b"))
+		pos := *s.journal.group
+		mustOK(t, s.Close())
+		payload := []byte(`{"bucket":"c"}`)
+		fr := make([]byte, journalHeaderSize)
+		copy(fr[0:4], journalMagic)
+		binary.BigEndian.PutUint16(fr[4:6], journalFrameVersion+1)
+		fr[6] = recordTypeCreateBucket
+		binary.BigEndian.PutUint64(fr[8:16], pos.sequence+1)
+		binary.BigEndian.PutUint32(fr[16:20], uint32(len(payload)))
+		fr = append(fr, payload...)
+		fr = binary.BigEndian.AppendUint32(fr, crc32.Checksum(fr, castagnoliTable))
+		g, _ := journalSealGroup(append(make([]byte, journalGroupBegin), fr...), pos, 1)
+		if torn {
+			g = g[:len(g)-7]
+		}
+		p := filepath.Join(dir, "journal", "visibility.log")
+		f, err := os.OpenFile(p, os.O_WRONLY|os.O_APPEND, 0)
+		mustOK(t, err)
+		_, err = f.Write(g)
+		mustOK(t, err)
+		mustOK(t, f.Close())
+		want := pos.end + int64(len(g))
+		s2, err := OpenStore(dir)
+		fi, _ := os.Stat(p)
+		if torn {
+			mustOK(t, err)
+			mustOK(t, s2.Close())
+			continue
+		}
+		if err == nil {
+			s2.Close()
+			t.Fatal("sealed group with an unknown frame version was accepted")
+		}
+		if fi.Size() != want {
+			t.Fatalf("refused open changed the journal: %d -> %d", want, fi.Size())
+		}
+	}
+}

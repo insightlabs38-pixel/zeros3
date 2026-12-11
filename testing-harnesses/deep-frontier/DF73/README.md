@@ -32,7 +32,8 @@ SHA-NI, no CPU PMU; Go 1.27.0. All A/B rows are interleaved rounds on this host 
    epoch = first frame digest; no per-append bytes. Whole blocks come from the verified seal descriptor and adopted checkpoint;
    a previous cursor is checked by a frame scan from the nearest verified boundary (segment start, sealed end, checkpoint) and
    its partial block. Same refusals as J2 (lineage, ahead/rollback, in-frame offset, substituted prefix). J2 cursors unchanged.
-3. **F27 P4** adopted: a sealed J2 group holding an unknown record type refuses (`unknown-record-type`); a torn one still opens.
+3. **F27 P4** adopted and generalized: a sealed J2 group (footer digest verifies) holding an unknown record type, frame
+   version or flags refuses (`unknown-record-type` / `invalid-sealed-group`); a torn one still opens.
 4. **Deferred seal verification** (D69-S, reframed): an open hashes every segment in the background while it adopts the
    checkpoint and replays the unsealed suffix; every sealed read waits for the verdict; every exit joins it before any change
    (tail quarantine, truncate, watermark) and a sealed-history refusal keeps its precedence, so outcomes equal the serial order.
