@@ -1,0 +1,52 @@
+=== RUN   TestMA1638BucketRuns
+=== RUN   TestMA1638BucketRuns/one
+    ma1638_test.go:77: MA1638 row lane=one pair=0 trial=true pages=0 alloc=20306224 count=58600 cpu_ns=34194000 wall_ns=30097190
+    ma1638_test.go:77: MA1638 row lane=one pair=0 trial=false pages=0 alloc=19895800 count=66715 cpu_ns=25335000 wall_ns=23935584
+    ma1638_test.go:77: MA1638 row lane=one pair=1 trial=false pages=0 alloc=20447432 count=66745 cpu_ns=26162000 wall_ns=22864881
+    ma1638_test.go:77: MA1638 row lane=one pair=1 trial=true pages=0 alloc=20317656 count=58600 cpu_ns=25823000 wall_ns=22140304
+    ma1638_test.go:77: MA1638 row lane=one pair=2 trial=true pages=0 alloc=20312376 count=58592 cpu_ns=24906000 wall_ns=21792298
+    ma1638_test.go:77: MA1638 row lane=one pair=2 trial=false pages=0 alloc=20443816 count=66750 cpu_ns=27431000 wall_ns=23627465
+    ma1638_test.go:77: MA1638 row lane=one pair=3 trial=false pages=0 alloc=20439392 count=66747 cpu_ns=28080000 wall_ns=23887131
+    ma1638_test.go:77: MA1638 row lane=one pair=3 trial=true pages=0 alloc=20309440 count=58598 cpu_ns=24299000 wall_ns=21772534
+    ma1638_test.go:77: MA1638 row lane=one pair=4 trial=true pages=0 alloc=20303808 count=58590 cpu_ns=27054000 wall_ns=23628641
+    ma1638_test.go:77: MA1638 row lane=one pair=4 trial=false pages=0 alloc=20434752 count=66747 cpu_ns=27690000 wall_ns=24226332
+    ma1638_test.go:77: MA1638 row lane=one pair=5 trial=false pages=0 alloc=20434128 count=66742 cpu_ns=33979000 wall_ns=30011145
+    ma1638_test.go:77: MA1638 row lane=one pair=5 trial=true pages=0 alloc=20304208 count=58593 cpu_ns=25546000 wall_ns=22710542
+    ma1638_test.go:77: MA1638 row lane=one pair=6 trial=true pages=0 alloc=20312120 count=58593 cpu_ns=36799000 wall_ns=32731531
+    ma1638_test.go:77: MA1638 row lane=one pair=6 trial=false pages=0 alloc=20442984 count=66749 cpu_ns=27333000 wall_ns=23987411
+=== RUN   TestMA1638BucketRuns/many
+    ma1638_test.go:77: MA1638 row lane=many pair=0 trial=true pages=0 alloc=11139960 count=30289 cpu_ns=13827000 wall_ns=13000850
+    ma1638_test.go:77: MA1638 row lane=many pair=0 trial=false pages=0 alloc=11191872 count=34217 cpu_ns=12671000 wall_ns=11527152
+    ma1638_test.go:77: MA1638 row lane=many pair=1 trial=false pages=0 alloc=11193712 count=34229 cpu_ns=13656000 wall_ns=12851008
+    ma1638_test.go:77: MA1638 row lane=many pair=1 trial=true pages=0 alloc=10590800 count=30256 cpu_ns=13551000 wall_ns=12703315
+    ma1638_test.go:77: MA1638 row lane=many pair=2 trial=true pages=0 alloc=10606704 count=30281 cpu_ns=11904000 wall_ns=10853122
+    ma1638_test.go:77: MA1638 row lane=many pair=2 trial=false pages=0 alloc=10654096 count=34216 cpu_ns=12964000 wall_ns=11927436
+    ma1638_test.go:77: MA1638 row lane=many pair=3 trial=false pages=0 alloc=11193832 count=34223 cpu_ns=16709000 wall_ns=15823948
+    ma1638_test.go:77: MA1638 row lane=many pair=3 trial=true pages=0 alloc=10596192 count=30269 cpu_ns=12183000 wall_ns=11288343
+    ma1638_test.go:77: MA1638 row lane=many pair=4 trial=true pages=0 alloc=10603216 count=30279 cpu_ns=11373000 wall_ns=10652264
+    ma1638_test.go:77: MA1638 row lane=many pair=4 trial=false pages=0 alloc=10655920 count=34218 cpu_ns=11588000 wall_ns=10806858
+    ma1638_test.go:77: MA1638 row lane=many pair=5 trial=false pages=0 alloc=10655840 count=34209 cpu_ns=13246000 wall_ns=12174279
+    ma1638_test.go:77: MA1638 row lane=many pair=5 trial=true pages=0 alloc=10603216 count=30279 cpu_ns=11667000 wall_ns=10661082
+    ma1638_test.go:77: MA1638 row lane=many pair=6 trial=true pages=0 alloc=11125840 count=30275 cpu_ns=11693000 wall_ns=10909072
+    ma1638_test.go:77: MA1638 row lane=many pair=6 trial=false pages=0 alloc=10655840 count=34209 cpu_ns=15229000 wall_ns=14456928
+=== RUN   TestMA1638BucketRuns/history
+    ma1638_test.go:77: MA1638 row lane=history pair=0 trial=true pages=0 alloc=11321168 count=29797 cpu_ns=13398000 wall_ns=12586564
+    ma1638_test.go:77: MA1638 row lane=history pair=0 trial=false pages=0 alloc=11343880 count=31822 cpu_ns=12049000 wall_ns=11255830
+    ma1638_test.go:77: MA1638 row lane=history pair=1 trial=false pages=0 alloc=11342816 count=31802 cpu_ns=11465000 wall_ns=10712750
+    ma1638_test.go:77: MA1638 row lane=history pair=1 trial=true pages=0 alloc=10778368 count=29772 cpu_ns=11390000 wall_ns=10650146
+    ma1638_test.go:77: MA1638 row lane=history pair=2 trial=true pages=0 alloc=11310160 count=29771 cpu_ns=13081000 wall_ns=11518174
+    ma1638_test.go:77: MA1638 row lane=history pair=2 trial=false pages=0 alloc=10821648 count=31825 cpu_ns=12148000 wall_ns=11316140
+    ma1638_test.go:77: MA1638 row lane=history pair=3 trial=false pages=0 alloc=10810160 count=31806 cpu_ns=11535000 wall_ns=10729031
+    ma1638_test.go:77: MA1638 row lane=history pair=3 trial=true pages=0 alloc=11316224 count=29792 cpu_ns=11904000 wall_ns=10990594
+    ma1638_test.go:77: MA1638 row lane=history pair=4 trial=true pages=0 alloc=11315392 count=29777 cpu_ns=12308000 wall_ns=10879718
+    ma1638_test.go:77: MA1638 row lane=history pair=4 trial=false pages=0 alloc=11343376 count=31807 cpu_ns=11829000 wall_ns=11066067
+    ma1638_test.go:77: MA1638 row lane=history pair=5 trial=false pages=0 alloc=11347952 count=31817 cpu_ns=11876000 wall_ns=11049343
+    ma1638_test.go:77: MA1638 row lane=history pair=5 trial=true pages=0 alloc=10788960 count=29793 cpu_ns=11869000 wall_ns=11068821
+    ma1638_test.go:77: MA1638 row lane=history pair=6 trial=true pages=0 alloc=11310224 count=29781 cpu_ns=12082000 wall_ns=11217921
+    ma1638_test.go:77: MA1638 row lane=history pair=6 trial=false pages=0 alloc=10811056 count=31804 cpu_ns=13590000 wall_ns=12668844
+--- PASS: TestMA1638BucketRuns (1.02s)
+    --- PASS: TestMA1638BucketRuns/one (0.51s)
+    --- PASS: TestMA1638BucketRuns/many (0.26s)
+    --- PASS: TestMA1638BucketRuns/history (0.25s)
+PASS
+ok  	zeros3	1.025s
