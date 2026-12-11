@@ -1,0 +1,67 @@
+=== RUN   TestMA1660StartupWorkspaceEndToEnd
+=== RUN   TestMA1660StartupWorkspaceEndToEnd/dense
+    ma1660_test.go:96: MA1660 row lane=dense owner=true pair=0 arm=0 units=6144 alloc=9273560 count=13464 cpu_ns=16450000 wall_ns=14892536
+    ma1660_test.go:96: MA1660 row lane=dense owner=true pair=0 arm=1 units=6144 alloc=9310184 count=13445 cpu_ns=11508000 wall_ns=9957483
+    ma1660_test.go:96: MA1660 row lane=dense owner=true pair=0 arm=2 units=6144 alloc=9475136 count=13454 cpu_ns=13531000 wall_ns=12140517
+    ma1660_test.go:96: MA1660 row lane=dense owner=true pair=1 arm=1 units=6144 alloc=9295304 count=13429 cpu_ns=13245000 wall_ns=11568837
+    ma1660_test.go:96: MA1660 row lane=dense owner=true pair=1 arm=2 units=6144 alloc=9502080 count=13470 cpu_ns=12535000 wall_ns=11270721
+    ma1660_test.go:96: MA1660 row lane=dense owner=true pair=1 arm=0 units=6144 alloc=9782248 count=13447 cpu_ns=15714000 wall_ns=14717787
+    ma1660_test.go:96: MA1660 row lane=dense owner=true pair=2 arm=2 units=6144 alloc=9475040 count=13445 cpu_ns=10660000 wall_ns=9756133
+    ma1660_test.go:96: MA1660 row lane=dense owner=true pair=2 arm=0 units=6144 alloc=9795008 count=13451 cpu_ns=14164000 wall_ns=13211522
+    ma1660_test.go:96: MA1660 row lane=dense owner=true pair=2 arm=1 units=6144 alloc=9303280 count=13429 cpu_ns=10807000 wall_ns=9474760
+    ma1660_test.go:96: MA1660 row lane=dense owner=true pair=3 arm=0 units=6144 alloc=9267744 count=13452 cpu_ns=13632000 wall_ns=12632488
+    ma1660_test.go:96: MA1660 row lane=dense owner=true pair=3 arm=1 units=6144 alloc=9295320 count=13431 cpu_ns=9541000 wall_ns=8696327
+    ma1660_test.go:96: MA1660 row lane=dense owner=true pair=3 arm=2 units=6144 alloc=9483512 count=13449 cpu_ns=9921000 wall_ns=8755005
+    ma1660_test.go:96: MA1660 row lane=dense owner=true pair=4 arm=1 units=6144 alloc=9295304 count=13429 cpu_ns=9692000 wall_ns=8738070
+    ma1660_test.go:96: MA1660 row lane=dense owner=true pair=4 arm=2 units=6144 alloc=8964680 count=13457 cpu_ns=10149000 wall_ns=9029678
+    ma1660_test.go:96: MA1660 row lane=dense owner=true pair=4 arm=0 units=6144 alloc=9781544 count=13442 cpu_ns=13262000 wall_ns=12350914
+    ma1660_test.go:96: MA1660 row lane=dense owner=true pair=5 arm=2 units=6144 alloc=8951000 count=13445 cpu_ns=9957000 wall_ns=8857049
+    ma1660_test.go:96: MA1660 row lane=dense owner=true pair=5 arm=0 units=6144 alloc=9786824 count=13441 cpu_ns=12948000 wall_ns=12051392
+    ma1660_test.go:96: MA1660 row lane=dense owner=true pair=5 arm=1 units=6144 alloc=9819712 count=13440 cpu_ns=9599000 wall_ns=8632210
+    ma1660_test.go:96: MA1660 row lane=dense owner=true pair=6 arm=0 units=6144 alloc=9781448 count=13433 cpu_ns=12841000 wall_ns=11950461
+    ma1660_test.go:96: MA1660 row lane=dense owner=true pair=6 arm=1 units=6144 alloc=9303848 count=13435 cpu_ns=9961000 wall_ns=8776687
+    ma1660_test.go:96: MA1660 row lane=dense owner=true pair=6 arm=2 units=6144 alloc=9475296 count=13447 cpu_ns=9415000 wall_ns=8474892
+    ma1660_test.go:96: MA1660 row lane=dense owner=true pair=7 arm=1 units=6144 alloc=9833176 count=13449 cpu_ns=9878000 wall_ns=8871250
+    ma1660_test.go:96: MA1660 row lane=dense owner=true pair=7 arm=2 units=6144 alloc=8964464 count=13454 cpu_ns=9617000 wall_ns=8706092
+    ma1660_test.go:96: MA1660 row lane=dense owner=true pair=7 arm=0 units=6144 alloc=9781528 count=13442 cpu_ns=12847000 wall_ns=11920586
+    ma1660_test.go:96: MA1660 row lane=dense owner=true pair=8 arm=2 units=6144 alloc=9483728 count=13452 cpu_ns=9798000 wall_ns=8808741
+    ma1660_test.go:96: MA1660 row lane=dense owner=true pair=8 arm=0 units=6144 alloc=9270616 count=13440 cpu_ns=12644000 wall_ns=11713449
+    ma1660_test.go:96: MA1660 row lane=dense owner=true pair=8 arm=1 units=6144 alloc=9819696 count=13440 cpu_ns=10338000 wall_ns=9397714
+    ma1660_test.go:96: MA1660 row lane=dense owner=true pair=9 arm=0 units=6144 alloc=9803144 count=13444 cpu_ns=14028000 wall_ns=12794854
+    ma1660_test.go:96: MA1660 row lane=dense owner=true pair=9 arm=1 units=6144 alloc=9295320 count=13429 cpu_ns=9896000 wall_ns=8812913
+    ma1660_test.go:96: MA1660 row lane=dense owner=true pair=9 arm=2 units=6144 alloc=9475608 count=13459 cpu_ns=11451000 wall_ns=10392969
+=== RUN   TestMA1660StartupWorkspaceEndToEnd/wide
+    ma1660_test.go:96: MA1660 row lane=wide owner=true pair=0 arm=0 units=280 alloc=2751416 count=1525 cpu_ns=5790000 wall_ns=5592629
+    ma1660_test.go:96: MA1660 row lane=wide owner=true pair=0 arm=1 units=280 alloc=3287880 count=1528 cpu_ns=5176000 wall_ns=5074798
+    ma1660_test.go:96: MA1660 row lane=wide owner=true pair=0 arm=2 units=280 alloc=3283280 count=1542 cpu_ns=6253000 wall_ns=5677026
+    ma1660_test.go:96: MA1660 row lane=wide owner=true pair=1 arm=1 units=280 alloc=3275192 count=1518 cpu_ns=5744000 wall_ns=5374610
+    ma1660_test.go:96: MA1660 row lane=wide owner=true pair=1 arm=2 units=280 alloc=3261504 count=1524 cpu_ns=5370000 wall_ns=5277384
+    ma1660_test.go:96: MA1660 row lane=wide owner=true pair=1 arm=0 units=280 alloc=2746432 count=1509 cpu_ns=5425000 wall_ns=5328466
+    ma1660_test.go:96: MA1660 row lane=wide owner=true pair=2 arm=2 units=280 alloc=2732240 count=1520 cpu_ns=5703000 wall_ns=5351200
+    ma1660_test.go:96: MA1660 row lane=wide owner=true pair=2 arm=0 units=280 alloc=3284160 count=1519 cpu_ns=5631000 wall_ns=5559283
+    ma1660_test.go:96: MA1660 row lane=wide owner=true pair=2 arm=1 units=280 alloc=3274000 count=1508 cpu_ns=5890000 wall_ns=5555182
+    ma1660_test.go:96: MA1660 row lane=wide owner=true pair=3 arm=0 units=280 alloc=2754728 count=1520 cpu_ns=5543000 wall_ns=5459113
+    ma1660_test.go:96: MA1660 row lane=wide owner=true pair=3 arm=1 units=280 alloc=3273968 count=1507 cpu_ns=5613000 wall_ns=5534195
+    ma1660_test.go:96: MA1660 row lane=wide owner=true pair=3 arm=2 units=280 alloc=2732024 count=1517 cpu_ns=5469000 wall_ns=5216272
+    ma1660_test.go:96: MA1660 row lane=wide owner=true pair=4 arm=1 units=280 alloc=3287784 count=1527 cpu_ns=5829000 wall_ns=5529284
+    ma1660_test.go:96: MA1660 row lane=wide owner=true pair=4 arm=2 units=280 alloc=3269720 count=1526 cpu_ns=5833000 wall_ns=5312576
+    ma1660_test.go:96: MA1660 row lane=wide owner=true pair=4 arm=0 units=280 alloc=3270840 count=1520 cpu_ns=5294000 wall_ns=5148279
+    ma1660_test.go:96: MA1660 row lane=wide owner=true pair=5 arm=2 units=280 alloc=3256304 count=1518 cpu_ns=5225000 wall_ns=5044493
+    ma1660_test.go:96: MA1660 row lane=wide owner=true pair=5 arm=0 units=280 alloc=2746432 count=1509 cpu_ns=5393000 wall_ns=5215211
+    ma1660_test.go:96: MA1660 row lane=wide owner=true pair=5 arm=1 units=280 alloc=3274224 count=1509 cpu_ns=5131000 wall_ns=5032535
+    ma1660_test.go:96: MA1660 row lane=wide owner=true pair=6 arm=0 units=280 alloc=3270744 count=1511 cpu_ns=5213000 wall_ns=5106315
+    ma1660_test.go:96: MA1660 row lane=wide owner=true pair=6 arm=1 units=280 alloc=3274224 count=1509 cpu_ns=5800000 wall_ns=5626291
+    ma1660_test.go:96: MA1660 row lane=wide owner=true pair=6 arm=2 units=280 alloc=3256304 count=1518 cpu_ns=5314000 wall_ns=5204610
+    ma1660_test.go:96: MA1660 row lane=wide owner=true pair=7 arm=1 units=280 alloc=2749912 count=1507 cpu_ns=5187000 wall_ns=5092049
+    ma1660_test.go:96: MA1660 row lane=wide owner=true pair=7 arm=2 units=280 alloc=3256504 count=1521 cpu_ns=5920000 wall_ns=5685613
+    ma1660_test.go:96: MA1660 row lane=wide owner=true pair=7 arm=0 units=280 alloc=2746432 count=1509 cpu_ns=5461000 wall_ns=5219602
+    ma1660_test.go:96: MA1660 row lane=wide owner=true pair=8 arm=2 units=280 alloc=3256304 count=1518 cpu_ns=5300000 wall_ns=5209762
+    ma1660_test.go:96: MA1660 row lane=wide owner=true pair=8 arm=0 units=280 alloc=3270744 count=1511 cpu_ns=5308000 wall_ns=5216637
+    ma1660_test.go:96: MA1660 row lane=wide owner=true pair=8 arm=1 units=280 alloc=2749688 count=1506 cpu_ns=5505000 wall_ns=5204549
+    ma1660_test.go:96: MA1660 row lane=wide owner=true pair=9 arm=0 units=280 alloc=3292376 count=1521 cpu_ns=6137000 wall_ns=5727948
+    ma1660_test.go:96: MA1660 row lane=wide owner=true pair=9 arm=1 units=280 alloc=2749960 count=1508 cpu_ns=5837000 wall_ns=5522774
+    ma1660_test.go:96: MA1660 row lane=wide owner=true pair=9 arm=2 units=280 alloc=3269720 count=1526 cpu_ns=5192000 wall_ns=5110437
+--- PASS: TestMA1660StartupWorkspaceEndToEnd (0.72s)
+    --- PASS: TestMA1660StartupWorkspaceEndToEnd/dense (0.49s)
+    --- PASS: TestMA1660StartupWorkspaceEndToEnd/wide (0.24s)
+PASS
