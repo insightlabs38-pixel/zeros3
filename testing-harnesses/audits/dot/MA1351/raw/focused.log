@@ -1,0 +1,16 @@
+=== RUN   TestMA1351CrossTierPrice
+=== RUN   TestMA1351CrossTierPrice/compressible-copies
+    ma1351_primary_price_linux_test.go:170: MA1351 lane=compressible-copies mode=normal-repack source_bytes=416480 stock=121200 native_pick=true corrected=83280 threshold=104120 corrected_pick=false copied=80 reclaimed=83280 recreated=333200
+    ma1351_primary_price_linux_test.go:170: MA1351 lane=compressible-copies mode=explicit-cold-destination source_bytes=416480 stock=121200 native_pick=true corrected=83280 threshold=104120 corrected_pick=false copied=100 reclaimed=43474 recreated=373006
+=== RUN   TestMA1351CrossTierPrice/incompressible
+    ma1351_primary_price_linux_test.go:170: MA1351 lane=incompressible mode=normal-repack source_bytes=416480 stock=83280 native_pick=false corrected=83280 threshold=104120 corrected_pick=false copied=80 reclaimed=83280 recreated=333200
+    ma1351_primary_price_linux_test.go:170: MA1351 lane=incompressible mode=explicit-cold-destination source_bytes=416480 stock=83280 native_pick=false corrected=83280 threshold=104120 corrected_pick=false copied=100 reclaimed=0 recreated=416480
+=== RUN   TestMA1351CrossTierPrice/compressible-owner
+    ma1351_primary_price_linux_test.go:170: MA1351 lane=compressible-owner mode=normal-repack source_bytes=416480 stock=249630 native_pick=true corrected=287060 threshold=104120 corrected_pick=true copied=80 reclaimed=292359 recreated=124121
+    ma1351_primary_price_linux_test.go:170: MA1351 lane=compressible-owner mode=explicit-cold-destination source_bytes=416480 stock=249630 native_pick=true corrected=287060 threshold=104120 corrected_pick=true copied=100 reclaimed=209079 recreated=207401
+--- PASS: TestMA1351CrossTierPrice (1.03s)
+    --- PASS: TestMA1351CrossTierPrice/compressible-copies (0.12s)
+    --- PASS: TestMA1351CrossTierPrice/incompressible (0.07s)
+    --- PASS: TestMA1351CrossTierPrice/compressible-owner (0.83s)
+PASS
+ok  	zeros3	1.045s
