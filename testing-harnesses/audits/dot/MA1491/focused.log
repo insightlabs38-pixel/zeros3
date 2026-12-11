@@ -1,0 +1,10 @@
+=== RUN   TestMA1491VerifiedSidecars
+    ma1491_test.go:84: MA1491 sidecar shape=plain pack=3093812 entries=53 raw=53 table=0 dictionary=0 byte_buffer=8480 wire=8480 stock_rows=2120 keyed_rows=848 offset_rows=424 sha=da2f46f2d4c45870add8f8523506ef05c70c0040004493da91c621715448bc05
+    ma1491_test.go:90: MA1491 complete shape=plain wire=8480 entries=53
+    ma1491_test.go:84: MA1491 sidecar shape=blocked pack=1780921 entries=56 raw=10 table=45 dictionary=1 byte_buffer=35104 wire=35104 stock_rows=2240 keyed_rows=896 offset_rows=448 sha=7d9d3915a03e84a17b0708ff135e22345c46d5db3d9b9a6efd74e168c79444a4
+    ma1491_test.go:90: MA1491 complete shape=blocked wire=35104 entries=56
+    ma1491_test.go:84: MA1491 sidecar shape=native pack=1577721 entries=61 raw=10 table=50 dictionary=1 byte_buffer=39405 wire=39405 stock_rows=2440 keyed_rows=976 offset_rows=488 sha=0fdc98f8b735e3b3c9f019cfa54cb06ced968b606ae51c6f98b1eb62837d7e4b
+    ma1491_test.go:90: MA1491 complete shape=native wire=39405 entries=61
+--- PASS: TestMA1491VerifiedSidecars (1.86s)
+PASS
+ok  	zeros3	1.877s
