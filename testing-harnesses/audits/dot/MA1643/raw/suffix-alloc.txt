@@ -1,0 +1,22 @@
+File: analysis.test
+Build ID: 4951fe3523398b5c19f18dab9abe38a7951e1f1b
+Type: alloc_space
+Time: 2026-12-11 17:42:50 EST
+Showing nodes accounting for 708.72MB, 96.94% of 731.11MB total
+Dropped 54 nodes (cum <= 3.66MB)
+Showing top 14 nodes out of 43
+      flat  flat%   sum%        cum   cum%
+  209.42MB 28.64% 28.64%   232.13MB 31.75%  zeros3.scanSegmentFile
+  159.09MB 21.76% 50.41%   325.61MB 44.54%  zeros3.readTxnUnits
+   79.51MB 10.88% 61.28%    79.51MB 10.88%  crypto/internal/fips140/sha256.New (inline)
+   77.01MB 10.53% 71.81%   156.52MB 21.41%  crypto/internal/fips140/hmac.New[go.shape.interface { BlockSize int; Reset; Size int; Sum []uint8; Write  }]
+   32.38MB  4.43% 76.24%    32.38MB  4.43%  zeros3.journalBlockHashesN.func1
+   32.38MB  4.43% 80.67%    32.38MB  4.43%  zeros3.openNSGen.func1
+   28.43MB  3.89% 84.56%    29.46MB  4.03%  zeros3.(*packState).addRecords
+   26.97MB  3.69% 88.25%    26.97MB  3.69%  zeros3.(*nsTable).readPage
+   19.77MB  2.70% 90.95%   578.51MB 79.13%  zeros3.txnUnitsOf
+   18.98MB  2.60% 93.55%    18.98MB  2.60%  zeros3.getClassBuf
+      10MB  1.37% 94.92%       10MB  1.37%  crypto/internal/fips140/sha256.(*Digest).Sum
+    5.67MB  0.78% 95.69%     5.67MB  0.78%  zeros3.(*nsOverlay[go.shape.[]*zeros3.historyVersionEntry]).set
+    4.59MB  0.63% 96.32%     4.59MB  0.63%  zeros3.newXDProgCache
+    4.50MB  0.62% 96.94%     4.50MB  0.62%  zeros3.(*Store).histPrepareCK

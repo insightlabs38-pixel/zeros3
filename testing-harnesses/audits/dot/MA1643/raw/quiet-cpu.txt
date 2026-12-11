@@ -1,0 +1,22 @@
+File: analysis.test
+Build ID: 4951fe3523398b5c19f18dab9abe38a7951e1f1b
+Type: cpu
+Time: 2026-12-11 17:42:49 EST
+Duration: 1.25s, Total samples = 1.40s (111.86%)
+Showing nodes accounting for 1.01s, 72.14% of 1.40s total
+Showing top 14 nodes out of 215
+      flat  flat%   sum%        cum   cum%
+     0.29s 20.71% 20.71%      0.29s 20.71%  internal/runtime/syscall/linux.Syscall6
+     0.25s 17.86% 38.57%      0.25s 17.86%  crypto/internal/fips140/sha256.blockSHANI
+     0.11s  7.86% 46.43%      0.11s  7.86%  runtime.memclrNoHeapPointers
+     0.09s  6.43% 52.86%      0.09s  6.43%  runtime.memmove
+     0.04s  2.86% 55.71%      0.11s  7.86%  crypto/internal/fips140/hmac.New[go.shape.interface { BlockSize int; Reset; Size int; Sum []uint8; Write  }]
+     0.04s  2.86% 58.57%      0.04s  2.86%  runtime.madvise
+     0.04s  2.86% 61.43%      0.07s  5.00%  zeros3.(*packState).addRecords
+     0.03s  2.14% 63.57%      0.03s  2.14%  crypto/internal/fips140/sha256.(*Digest).Reset
+     0.03s  2.14% 65.71%      0.11s  7.86%  crypto/internal/fips140/sha256.(*Digest).checkSum
+     0.03s  2.14% 67.86%      0.03s  2.14%  runtime.(*spanInlineMarkBits).init
+     0.02s  1.43% 69.29%      0.02s  1.43%  runtime.(*activeSweep).end
+     0.02s  1.43% 70.71%      0.02s  1.43%  runtime.(*mspan).moveInlineMarks
+     0.01s  0.71% 71.43%      0.13s  9.29%  crypto/internal/fips140/sha256.(*Digest).Sum
+     0.01s  0.71% 72.14%      0.28s 20.00%  crypto/internal/fips140/sha256.(*Digest).Write
