@@ -25,9 +25,9 @@ import (
 // DF56: unified publication units (section 4e).
 
 func df56Writer(t testing.TB, on bool) {
-	old := txnPublicationDefault
-	txnPublicationDefault = on
-	t.Cleanup(func() { txnPublicationDefault = old })
+	old := txnPublicationForce
+	txnPublicationForce = map[bool]string{true: "txn", false: "split"}[on]
+	t.Cleanup(func() { txnPublicationForce = old })
 }
 
 func df56Body(r *rand.Rand, n int) []byte {
@@ -392,7 +392,7 @@ func TestDF56FenceAndMixedStore(t *testing.T) {
 	if strings.Contains(string(fmtBytes), txnPubFeature) {
 		t.Fatal("split writer fenced the store")
 	}
-	txnPublicationDefault = true
+	txnPublicationForce = "txn"
 	s = df56Check(t, dir, want)
 	durable := df56JournalSize(t, dir)
 	want["new"] = []byte("txn writer")
@@ -403,7 +403,7 @@ func TestDF56FenceAndMixedStore(t *testing.T) {
 	if !strings.Contains(string(fmtBytes), txnPubFeature) {
 		t.Fatal("no fence")
 	}
-	txnPublicationDefault = false
+	txnPublicationForce = "split"
 	s2 := df56Check(t, img, want)
 	if s2.txnRedone != 1 || s2.txnKey != nil {
 		t.Fatalf("split reopen: redone %d, writer key %v", s2.txnRedone, s2.txnKey != nil)
@@ -581,7 +581,7 @@ func df56Acks(t *testing.T, path string) (acked, inflight map[string]string) {
 }
 
 func df56Child(t *testing.T, dir string) {
-	txnPublicationDefault = true
+	txnPublicationForce = "txn"
 	segTargetBytes = 1 << 20 // roll and seal during the run
 	store := filepath.Join(dir, "store")
 	s, err := OpenStore(store)
@@ -689,9 +689,11 @@ func df56Child(t *testing.T, dir string) {
 }
 
 // TestDF56SegmentFaults: an out-of-space segment write is durably undone and
-// transient (the next PUT succeeds without a reopen); a failed segment fsync
-// leaves the unit's durability unknown, so the journal is poisoned and the
-// next open resolves it either way, consistently.
+// transient (the next PUT succeeds without a reopen). DF75: so is a failed
+// segment fsync whose cut back is itself synced: the batch is durably absent,
+// only its members fail, and later commits proceed. A failed fsync whose cut
+// cannot be made durable leaves the unit's durability unknown, so the journal
+// is poisoned and the next open resolves it either way, consistently.
 func TestDF56SegmentFaults(t *testing.T) {
 	df56Writer(t, true)
 	dir := t.TempDir()
@@ -710,6 +712,20 @@ func TestDF56SegmentFaults(t *testing.T) {
 	}
 	segWriteAt = oldW
 	mustOK2(s.PutObject("b", "after", []byte("space again"), "", nil))
+	fails := 1
+	segSync = func(f *os.File) error {
+		if fails > 0 {
+			fails--
+			return syscall.EIO
+		}
+		return f.Sync()
+	}
+	if _, err := s.PutObject("b", "eio-cut", []byte("durably cut"), "", nil); err == nil {
+		t.Fatal("a failed fsync acknowledged")
+	} else if strings.Contains(err.Error(), "poisoned") {
+		t.Fatalf("a durably cut batch poisoned the journal: %v", err)
+	}
+	mustOK2(s.PutObject("b", "after-cut", []byte("contained"), "", nil))
 	segSync = func(f *os.File) error { return syscall.EIO }
 	if _, err := s.PutObject("b", "eio", []byte("unknown"), "", nil); err == nil {
 		t.Fatal("a failed fsync acknowledged")
@@ -720,7 +736,8 @@ func TestDF56SegmentFaults(t *testing.T) {
 	}
 	mustOK(t, s.Close())
 	for range 2 {
-		s := df56Check(t, dir, map[string][]byte{"a": []byte("first"), "after": []byte("space again"), "full": nil, "later": nil})
+		s := df56Check(t, dir, map[string][]byte{"a": []byte("first"), "after": []byte("space again"), "full": nil, "later": nil,
+			"eio-cut": nil, "after-cut": []byte("contained")})
 		if vr, err := s.Verify(true); err != nil || !vr.OK() {
 			t.Fatalf("verify -deep: %v %+v", err, vr.Issues)
 		}
@@ -847,7 +864,7 @@ func TestDF56SplitReopenSealSyncs(t *testing.T) {
 	dir, _, want, s := df56Populate(t, 7)
 	img := df56Image(t, dir, -1) // a kill: unsynced journal pages survive
 	s.Close()
-	txnPublicationDefault = false
+	txnPublicationForce = "split"
 	s2 := df56Check(t, img, want)
 	defer s2.Close()
 	var syncs atomic.Int64

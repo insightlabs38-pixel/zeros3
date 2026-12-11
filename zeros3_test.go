@@ -2686,6 +2686,7 @@ func TestCrash_AfterJournalWriteBeforeSync(t *testing.T) {
 // the same contract: if the raw WriteAt() itself fails (not just the
 // later Sync()), the journal must poison the same way.
 func TestJournal_PoisonedAfterWriteFailure(t *testing.T) {
+	df56Writer(t, false) // the split writer's journal path; with units a failed frame write after a durable unit is acknowledged (TestDF56FrameWriteFailure)
 	dir := t.TempDir()
 	store, err := OpenStore(dir)
 	if err != nil {
@@ -5470,6 +5471,7 @@ func TestCopyObject_MetadataDirectiveReplaceUsesNewMetadataZeroNewChunkBytes(t *
 	})
 	put.Body.Close()
 
+	unitsBefore := srv.store.txnUnitBytes.Load() // DF75: the copy's unit is a record, not payload
 	before, err := srv.store.computeStats(statsScope{})
 	if err != nil {
 		t.Fatal(err)
@@ -5490,8 +5492,8 @@ func TestCopyObject_MetadataDirectiveReplaceUsesNewMetadataZeroNewChunkBytes(t *
 	if err != nil {
 		t.Fatal(err)
 	}
-	if after.ChunkStoreFileBytes != before.ChunkStoreFileBytes {
-		t.Fatalf("REPLACE metadata directive must not touch chunk payload bytes: before=%d after=%d", before.ChunkStoreFileBytes, after.ChunkStoreFileBytes)
+	if units := srv.store.txnUnitBytes.Load() - unitsBefore; after.ChunkStoreFileBytes != before.ChunkStoreFileBytes+units {
+		t.Fatalf("REPLACE metadata directive must not touch chunk payload bytes: before=%d after=%d (publication units %d)", before.ChunkStoreFileBytes, after.ChunkStoreFileBytes, units)
 	}
 
 	head := doHeadObject(t, client, ts.URL, signer, "/b/dst")
@@ -10464,8 +10466,9 @@ func TestPrune_PackedHistoryReclaimedByRepack(t *testing.T) {
 	s.Close()
 	compactTestDir(t, dir)
 	before, err := gcCollect(dir, false)
-	if err != nil || before.PackedDeadChunkCount != 0 || before.PackedLiveChunkCount == 0 {
-		t.Fatalf("history should pin every packed record: %+v %v", before, err)
+	units := df75UnitRecords(t, dir) // DF75: publication units are dead records from the start
+	if err != nil || before.PackedDeadChunkCount != units || before.PackedLiveChunkCount == 0 {
+		t.Fatalf("history should pin every packed record but the %d units: %+v %v", units, before, err)
 	}
 	if res, err := pruneHistoryStore(dir, historyPruneOptions{Bucket: "b", KeepLast: pruneKeep(0)}, true); err != nil || res.VersionsPruned != 3 {
 		t.Fatalf("%+v %v", res, err)
@@ -21995,6 +21998,7 @@ func TestSnapshotRestore_ZeroNewCASPayload(t *testing.T) {
 	}
 
 	beforeFiles := countChunkFiles(t, dir)
+	unitsBefore := srv.store.txnUnitBytes.Load() // DF75: restored roots commit through units (records, not payload)
 	beforeStats, err := srv.store.computeStats(statsScope{})
 	if err != nil {
 		t.Fatal(err)
@@ -22016,8 +22020,8 @@ func TestSnapshotRestore_ZeroNewCASPayload(t *testing.T) {
 	if afterFiles != beforeFiles {
 		t.Fatalf("chunk file count changed by restore: before=%d after=%d", beforeFiles, afterFiles)
 	}
-	if afterStats.ChunkStoreFileBytes != beforeStats.ChunkStoreFileBytes {
-		t.Fatalf("ChunkStoreFileBytes changed by restore: before=%d after=%d", beforeStats.ChunkStoreFileBytes, afterStats.ChunkStoreFileBytes)
+	if units := srv.store.txnUnitBytes.Load() - unitsBefore; afterStats.ChunkStoreFileBytes != beforeStats.ChunkStoreFileBytes+units {
+		t.Fatalf("ChunkStoreFileBytes changed by restore: before=%d after=%d (publication units %d)", beforeStats.ChunkStoreFileBytes, afterStats.ChunkStoreFileBytes, units)
 	}
 }
 
