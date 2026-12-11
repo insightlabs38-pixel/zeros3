@@ -1,0 +1,7 @@
+# MA1422: stale estimate changes actual online reclaim after history prune
+
+48 real stores (24 paired fixture shapes) sampled an identical raw pack under a deliberately tiny initial rewrite budget. Then both deleted the same incompressible objects, pruned their history, confirmed the sealed pack's identity was unchanged, and ran ordinary online maintenance. One arm kept the stock estimate; the other cleared only that estimate before the second pass. The cached screen sampled zero bytes there; the fresh screen read the same marked live records under the stock estimator.
+
+Actual rewrite/decline differed in **7 of these 24 developmental shapes**. In five, fresh sampling caused one rewrite/retirement and reclaimed 76–338 KB net where the cached pass did not rewrite. In two, the cached sample caused a rewrite that the fresh estimate declined; the cached rewrites did reclaim 38–70 KB, so this is a threshold/effort tradeoff, not a claim those writes were useless. All 48 stores verified deeply after reopen and all retained object bytes matched. No deleted key returned an object.
+
+Together with MA1421's equal-geometry cases, this establishes a real selection effect without treating the fresh stochastic estimate as an oracle. No engine patch yet. The next gate is to improve liveness awareness without turning inexpensive repeated memo hits into full index scans on every partial live pack.

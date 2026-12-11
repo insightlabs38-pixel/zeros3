@@ -1,0 +1,212 @@
+=== RUN   TestMA1422RawHistory
+=== RUN   TestMA1422RawHistory/width=1024/text=12/drop=12
+=== RUN   TestMA1422RawHistory/width=1024/text=12/drop=12/mode=0
+    ma1422_raw_history_test.go:109: MA1422 width=1024 text=12 drop=12 fresh=false written=0 retired=0 declined=1 net=0 probe=0
+=== RUN   TestMA1422RawHistory/width=1024/text=12/drop=12/mode=1
+    ma1422_raw_history_test.go:109: MA1422 width=1024 text=12 drop=12 fresh=true written=0 retired=0 declined=1 net=0 probe=15445
+=== RUN   TestMA1422RawHistory/width=1024/text=12/drop=18
+=== RUN   TestMA1422RawHistory/width=1024/text=12/drop=18/mode=0
+    ma1422_raw_history_test.go:109: MA1422 width=1024 text=12 drop=18 fresh=false written=0 retired=0 declined=1 net=0 probe=0
+=== RUN   TestMA1422RawHistory/width=1024/text=12/drop=18/mode=1
+    ma1422_raw_history_test.go:109: MA1422 width=1024 text=12 drop=18 fresh=true written=0 retired=0 declined=1 net=0 probe=15445
+=== RUN   TestMA1422RawHistory/width=1024/text=24/drop=12
+=== RUN   TestMA1422RawHistory/width=1024/text=24/drop=12/mode=0
+    ma1422_raw_history_test.go:109: MA1422 width=1024 text=24 drop=12 fresh=false written=0 retired=0 declined=1 net=0 probe=0
+=== RUN   TestMA1422RawHistory/width=1024/text=24/drop=12/mode=1
+    ma1422_raw_history_test.go:109: MA1422 width=1024 text=24 drop=12 fresh=true written=0 retired=0 declined=1 net=0 probe=15445
+=== RUN   TestMA1422RawHistory/width=1024/text=24/drop=18
+=== RUN   TestMA1422RawHistory/width=1024/text=24/drop=18/mode=0
+    ma1422_raw_history_test.go:109: MA1422 width=1024 text=24 drop=18 fresh=false written=0 retired=0 declined=1 net=0 probe=0
+=== RUN   TestMA1422RawHistory/width=1024/text=24/drop=18/mode=1
+    ma1422_raw_history_test.go:109: MA1422 width=1024 text=24 drop=18 fresh=true written=0 retired=0 declined=1 net=0 probe=16384
+=== RUN   TestMA1422RawHistory/width=1024/text=40/drop=12
+=== RUN   TestMA1422RawHistory/width=1024/text=40/drop=12/mode=0
+    ma1422_raw_history_test.go:109: MA1422 width=1024 text=40 drop=12 fresh=false written=1 retired=1 declined=0 net=37794 probe=0
+=== RUN   TestMA1422RawHistory/width=1024/text=40/drop=12/mode=1
+    ma1422_raw_history_test.go:109: MA1422 width=1024 text=40 drop=12 fresh=true written=0 retired=0 declined=1 net=0 probe=15445
+=== NAME  TestMA1422RawHistory/width=1024/text=40/drop=12
+    ma1422_raw_history_test.go:115: MA1422 changed width=1024 text=40 drop=12 cached={written:1 retired:1 declined:0 net:37794 probe:0} fresh={written:0 retired:0 declined:1 net:0 probe:15445}
+=== RUN   TestMA1422RawHistory/width=1024/text=40/drop=18
+=== RUN   TestMA1422RawHistory/width=1024/text=40/drop=18/mode=0
+    ma1422_raw_history_test.go:109: MA1422 width=1024 text=40 drop=18 fresh=false written=1 retired=1 declined=0 net=45264 probe=0
+=== RUN   TestMA1422RawHistory/width=1024/text=40/drop=18/mode=1
+    ma1422_raw_history_test.go:109: MA1422 width=1024 text=40 drop=18 fresh=true written=1 retired=1 declined=0 net=45264 probe=14506
+=== RUN   TestMA1422RawHistory/width=2048/text=12/drop=12
+=== RUN   TestMA1422RawHistory/width=2048/text=12/drop=12/mode=0
+    ma1422_raw_history_test.go:109: MA1422 width=2048 text=12 drop=12 fresh=false written=0 retired=0 declined=1 net=0 probe=0
+=== RUN   TestMA1422RawHistory/width=2048/text=12/drop=12/mode=1
+    ma1422_raw_history_test.go:109: MA1422 width=2048 text=12 drop=12 fresh=true written=0 retired=0 declined=1 net=0 probe=30805
+=== RUN   TestMA1422RawHistory/width=2048/text=12/drop=18
+=== RUN   TestMA1422RawHistory/width=2048/text=12/drop=18/mode=0
+    ma1422_raw_history_test.go:109: MA1422 width=2048 text=12 drop=18 fresh=false written=0 retired=0 declined=1 net=0 probe=0
+=== RUN   TestMA1422RawHistory/width=2048/text=12/drop=18/mode=1
+    ma1422_raw_history_test.go:109: MA1422 width=2048 text=12 drop=18 fresh=true written=0 retired=0 declined=1 net=0 probe=30805
+=== RUN   TestMA1422RawHistory/width=2048/text=24/drop=12
+=== RUN   TestMA1422RawHistory/width=2048/text=24/drop=12/mode=0
+    ma1422_raw_history_test.go:109: MA1422 width=2048 text=24 drop=12 fresh=false written=0 retired=0 declined=1 net=0 probe=0
+=== RUN   TestMA1422RawHistory/width=2048/text=24/drop=12/mode=1
+    ma1422_raw_history_test.go:109: MA1422 width=2048 text=24 drop=12 fresh=true written=0 retired=0 declined=1 net=0 probe=32768
+=== RUN   TestMA1422RawHistory/width=2048/text=24/drop=18
+=== RUN   TestMA1422RawHistory/width=2048/text=24/drop=18/mode=0
+    ma1422_raw_history_test.go:109: MA1422 width=2048 text=24 drop=18 fresh=false written=1 retired=1 declined=0 net=70230 probe=0
+=== RUN   TestMA1422RawHistory/width=2048/text=24/drop=18/mode=1
+    ma1422_raw_history_test.go:109: MA1422 width=2048 text=24 drop=18 fresh=true written=0 retired=0 declined=1 net=0 probe=32768
+=== NAME  TestMA1422RawHistory/width=2048/text=24/drop=18
+    ma1422_raw_history_test.go:115: MA1422 changed width=2048 text=24 drop=18 cached={written:1 retired:1 declined:0 net:70230 probe:0} fresh={written:0 retired:0 declined:1 net:0 probe:32768}
+=== RUN   TestMA1422RawHistory/width=2048/text=40/drop=12
+=== RUN   TestMA1422RawHistory/width=2048/text=40/drop=12/mode=0
+    ma1422_raw_history_test.go:109: MA1422 width=2048 text=40 drop=12 fresh=false written=0 retired=0 declined=1 net=0 probe=0
+=== RUN   TestMA1422RawHistory/width=2048/text=40/drop=12/mode=1
+    ma1422_raw_history_test.go:109: MA1422 width=2048 text=40 drop=12 fresh=true written=1 retired=1 declined=0 net=76176 probe=32768
+=== NAME  TestMA1422RawHistory/width=2048/text=40/drop=12
+    ma1422_raw_history_test.go:115: MA1422 changed width=2048 text=40 drop=12 cached={written:0 retired:0 declined:1 net:0 probe:0} fresh={written:1 retired:1 declined:0 net:76176 probe:32768}
+=== RUN   TestMA1422RawHistory/width=2048/text=40/drop=18
+=== RUN   TestMA1422RawHistory/width=2048/text=40/drop=18/mode=0
+    ma1422_raw_history_test.go:109: MA1422 width=2048 text=40 drop=18 fresh=false written=1 retired=1 declined=0 net=89790 probe=0
+=== RUN   TestMA1422RawHistory/width=2048/text=40/drop=18/mode=1
+    ma1422_raw_history_test.go:109: MA1422 width=2048 text=40 drop=18 fresh=true written=1 retired=1 declined=0 net=89790 probe=28842
+=== RUN   TestMA1422RawHistory/width=5000/text=12/drop=12
+=== RUN   TestMA1422RawHistory/width=5000/text=12/drop=12/mode=0
+    ma1422_raw_history_test.go:109: MA1422 width=5000 text=12 drop=12 fresh=false written=0 retired=0 declined=1 net=0 probe=0
+=== RUN   TestMA1422RawHistory/width=5000/text=12/drop=12/mode=1
+    ma1422_raw_history_test.go:109: MA1422 width=5000 text=12 drop=12 fresh=true written=0 retired=0 declined=1 net=0 probe=80000
+=== RUN   TestMA1422RawHistory/width=5000/text=12/drop=18
+=== RUN   TestMA1422RawHistory/width=5000/text=12/drop=18/mode=0
+    ma1422_raw_history_test.go:109: MA1422 width=5000 text=12 drop=18 fresh=false written=0 retired=0 declined=1 net=0 probe=0
+=== RUN   TestMA1422RawHistory/width=5000/text=12/drop=18/mode=1
+    ma1422_raw_history_test.go:109: MA1422 width=5000 text=12 drop=18 fresh=true written=0 retired=0 declined=1 net=0 probe=80000
+=== RUN   TestMA1422RawHistory/width=5000/text=24/drop=12
+=== RUN   TestMA1422RawHistory/width=5000/text=24/drop=12/mode=0
+    ma1422_raw_history_test.go:109: MA1422 width=5000 text=24 drop=12 fresh=false written=0 retired=0 declined=1 net=0 probe=0
+=== RUN   TestMA1422RawHistory/width=5000/text=24/drop=12/mode=1
+    ma1422_raw_history_test.go:109: MA1422 width=5000 text=24 drop=12 fresh=true written=0 retired=0 declined=1 net=0 probe=80000
+=== RUN   TestMA1422RawHistory/width=5000/text=24/drop=18
+=== RUN   TestMA1422RawHistory/width=5000/text=24/drop=18/mode=0
+    ma1422_raw_history_test.go:109: MA1422 width=5000 text=24 drop=18 fresh=false written=0 retired=0 declined=1 net=0 probe=0
+=== RUN   TestMA1422RawHistory/width=5000/text=24/drop=18/mode=1
+    ma1422_raw_history_test.go:109: MA1422 width=5000 text=24 drop=18 fresh=true written=0 retired=0 declined=1 net=0 probe=75000
+=== RUN   TestMA1422RawHistory/width=5000/text=40/drop=12
+=== RUN   TestMA1422RawHistory/width=5000/text=40/drop=12/mode=0
+    ma1422_raw_history_test.go:109: MA1422 width=5000 text=40 drop=12 fresh=false written=1 retired=1 declined=0 net=186693 probe=0
+=== RUN   TestMA1422RawHistory/width=5000/text=40/drop=12/mode=1
+    ma1422_raw_history_test.go:109: MA1422 width=5000 text=40 drop=12 fresh=true written=1 retired=1 declined=0 net=186693 probe=75085
+=== RUN   TestMA1422RawHistory/width=5000/text=40/drop=18
+=== RUN   TestMA1422RawHistory/width=5000/text=40/drop=18/mode=0
+    ma1422_raw_history_test.go:109: MA1422 width=5000 text=40 drop=18 fresh=false written=0 retired=0 declined=1 net=0 probe=0
+=== RUN   TestMA1422RawHistory/width=5000/text=40/drop=18/mode=1
+    ma1422_raw_history_test.go:109: MA1422 width=5000 text=40 drop=18 fresh=true written=1 retired=1 declined=0 net=218019 probe=80000
+=== NAME  TestMA1422RawHistory/width=5000/text=40/drop=18
+    ma1422_raw_history_test.go:115: MA1422 changed width=5000 text=40 drop=18 cached={written:0 retired:0 declined:1 net:0 probe:0} fresh={written:1 retired:1 declined:0 net:218019 probe:80000}
+=== RUN   TestMA1422RawHistory/width=10000/text=12/drop=12
+=== RUN   TestMA1422RawHistory/width=10000/text=12/drop=12/mode=0
+    ma1422_raw_history_test.go:109: MA1422 width=10000 text=12 drop=12 fresh=false written=0 retired=0 declined=1 net=0 probe=0
+=== RUN   TestMA1422RawHistory/width=10000/text=12/drop=12/mode=1
+    ma1422_raw_history_test.go:109: MA1422 width=10000 text=12 drop=12 fresh=true written=0 retired=0 declined=1 net=0 probe=140000
+=== RUN   TestMA1422RawHistory/width=10000/text=12/drop=18
+=== RUN   TestMA1422RawHistory/width=10000/text=12/drop=18/mode=0
+    ma1422_raw_history_test.go:109: MA1422 width=10000 text=12 drop=18 fresh=false written=0 retired=0 declined=1 net=0 probe=0
+=== RUN   TestMA1422RawHistory/width=10000/text=12/drop=18/mode=1
+    ma1422_raw_history_test.go:109: MA1422 width=10000 text=12 drop=18 fresh=true written=1 retired=1 declined=0 net=260821 probe=140000
+=== NAME  TestMA1422RawHistory/width=10000/text=12/drop=18
+    ma1422_raw_history_test.go:115: MA1422 changed width=10000 text=12 drop=18 cached={written:0 retired:0 declined:1 net:0 probe:0} fresh={written:1 retired:1 declined:0 net:260821 probe:140000}
+=== RUN   TestMA1422RawHistory/width=10000/text=24/drop=12
+=== RUN   TestMA1422RawHistory/width=10000/text=24/drop=12/mode=0
+    ma1422_raw_history_test.go:109: MA1422 width=10000 text=24 drop=12 fresh=false written=0 retired=0 declined=1 net=0 probe=0
+=== RUN   TestMA1422RawHistory/width=10000/text=24/drop=12/mode=1
+    ma1422_raw_history_test.go:109: MA1422 width=10000 text=24 drop=12 fresh=true written=1 retired=1 declined=0 net=276343 probe=140000
+=== NAME  TestMA1422RawHistory/width=10000/text=24/drop=12
+    ma1422_raw_history_test.go:115: MA1422 changed width=10000 text=24 drop=12 cached={written:0 retired:0 declined:1 net:0 probe:0} fresh={written:1 retired:1 declined:0 net:276343 probe:140000}
+=== RUN   TestMA1422RawHistory/width=10000/text=24/drop=18
+=== RUN   TestMA1422RawHistory/width=10000/text=24/drop=18/mode=0
+    ma1422_raw_history_test.go:109: MA1422 width=10000 text=24 drop=18 fresh=false written=0 retired=0 declined=1 net=0 probe=0
+=== RUN   TestMA1422RawHistory/width=10000/text=24/drop=18/mode=1
+    ma1422_raw_history_test.go:109: MA1422 width=10000 text=24 drop=18 fresh=true written=1 retired=1 declined=0 net=337669 probe=140000
+=== NAME  TestMA1422RawHistory/width=10000/text=24/drop=18
+    ma1422_raw_history_test.go:115: MA1422 changed width=10000 text=24 drop=18 cached={written:0 retired:0 declined:1 net:0 probe:0} fresh={written:1 retired:1 declined:0 net:337669 probe:140000}
+=== RUN   TestMA1422RawHistory/width=10000/text=40/drop=12
+=== RUN   TestMA1422RawHistory/width=10000/text=40/drop=12/mode=0
+    ma1422_raw_history_test.go:109: MA1422 width=10000 text=40 drop=12 fresh=false written=1 retired=1 declined=0 net=378397 probe=0
+=== RUN   TestMA1422RawHistory/width=10000/text=40/drop=12/mode=1
+    ma1422_raw_history_test.go:109: MA1422 width=10000 text=40 drop=12 fresh=true written=1 retired=1 declined=0 net=378397 probe=140000
+=== RUN   TestMA1422RawHistory/width=10000/text=40/drop=18
+=== RUN   TestMA1422RawHistory/width=10000/text=40/drop=18/mode=0
+    ma1422_raw_history_test.go:109: MA1422 width=10000 text=40 drop=18 fresh=false written=1 retired=1 declined=0 net=439723 probe=0
+=== RUN   TestMA1422RawHistory/width=10000/text=40/drop=18/mode=1
+    ma1422_raw_history_test.go:109: MA1422 width=10000 text=40 drop=18 fresh=true written=1 retired=1 declined=0 net=439723 probe=140000
+=== NAME  TestMA1422RawHistory
+    ma1422_raw_history_test.go:121: MA1422 changes=7
+--- PASS: TestMA1422RawHistory (1.28s)
+    --- PASS: TestMA1422RawHistory/width=1024/text=12/drop=12 (0.03s)
+        --- PASS: TestMA1422RawHistory/width=1024/text=12/drop=12/mode=0 (0.01s)
+        --- PASS: TestMA1422RawHistory/width=1024/text=12/drop=12/mode=1 (0.01s)
+    --- PASS: TestMA1422RawHistory/width=1024/text=12/drop=18 (0.02s)
+        --- PASS: TestMA1422RawHistory/width=1024/text=12/drop=18/mode=0 (0.01s)
+        --- PASS: TestMA1422RawHistory/width=1024/text=12/drop=18/mode=1 (0.01s)
+    --- PASS: TestMA1422RawHistory/width=1024/text=24/drop=12 (0.02s)
+        --- PASS: TestMA1422RawHistory/width=1024/text=24/drop=12/mode=0 (0.01s)
+        --- PASS: TestMA1422RawHistory/width=1024/text=24/drop=12/mode=1 (0.01s)
+    --- PASS: TestMA1422RawHistory/width=1024/text=24/drop=18 (0.02s)
+        --- PASS: TestMA1422RawHistory/width=1024/text=24/drop=18/mode=0 (0.01s)
+        --- PASS: TestMA1422RawHistory/width=1024/text=24/drop=18/mode=1 (0.01s)
+    --- PASS: TestMA1422RawHistory/width=1024/text=40/drop=12 (0.03s)
+        --- PASS: TestMA1422RawHistory/width=1024/text=40/drop=12/mode=0 (0.02s)
+        --- PASS: TestMA1422RawHistory/width=1024/text=40/drop=12/mode=1 (0.01s)
+    --- PASS: TestMA1422RawHistory/width=1024/text=40/drop=18 (0.05s)
+        --- PASS: TestMA1422RawHistory/width=1024/text=40/drop=18/mode=0 (0.02s)
+        --- PASS: TestMA1422RawHistory/width=1024/text=40/drop=18/mode=1 (0.03s)
+    --- PASS: TestMA1422RawHistory/width=2048/text=12/drop=12 (0.02s)
+        --- PASS: TestMA1422RawHistory/width=2048/text=12/drop=12/mode=0 (0.01s)
+        --- PASS: TestMA1422RawHistory/width=2048/text=12/drop=12/mode=1 (0.01s)
+    --- PASS: TestMA1422RawHistory/width=2048/text=12/drop=18 (0.02s)
+        --- PASS: TestMA1422RawHistory/width=2048/text=12/drop=18/mode=0 (0.01s)
+        --- PASS: TestMA1422RawHistory/width=2048/text=12/drop=18/mode=1 (0.01s)
+    --- PASS: TestMA1422RawHistory/width=2048/text=24/drop=12 (0.02s)
+        --- PASS: TestMA1422RawHistory/width=2048/text=24/drop=12/mode=0 (0.01s)
+        --- PASS: TestMA1422RawHistory/width=2048/text=24/drop=12/mode=1 (0.01s)
+    --- PASS: TestMA1422RawHistory/width=2048/text=24/drop=18 (0.04s)
+        --- PASS: TestMA1422RawHistory/width=2048/text=24/drop=18/mode=0 (0.03s)
+        --- PASS: TestMA1422RawHistory/width=2048/text=24/drop=18/mode=1 (0.01s)
+    --- PASS: TestMA1422RawHistory/width=2048/text=40/drop=12 (0.04s)
+        --- PASS: TestMA1422RawHistory/width=2048/text=40/drop=12/mode=0 (0.01s)
+        --- PASS: TestMA1422RawHistory/width=2048/text=40/drop=12/mode=1 (0.03s)
+    --- PASS: TestMA1422RawHistory/width=2048/text=40/drop=18 (0.06s)
+        --- PASS: TestMA1422RawHistory/width=2048/text=40/drop=18/mode=0 (0.03s)
+        --- PASS: TestMA1422RawHistory/width=2048/text=40/drop=18/mode=1 (0.03s)
+    --- PASS: TestMA1422RawHistory/width=5000/text=12/drop=12 (0.02s)
+        --- PASS: TestMA1422RawHistory/width=5000/text=12/drop=12/mode=0 (0.01s)
+        --- PASS: TestMA1422RawHistory/width=5000/text=12/drop=12/mode=1 (0.01s)
+    --- PASS: TestMA1422RawHistory/width=5000/text=12/drop=18 (0.02s)
+        --- PASS: TestMA1422RawHistory/width=5000/text=12/drop=18/mode=0 (0.01s)
+        --- PASS: TestMA1422RawHistory/width=5000/text=12/drop=18/mode=1 (0.01s)
+    --- PASS: TestMA1422RawHistory/width=5000/text=24/drop=12 (0.02s)
+        --- PASS: TestMA1422RawHistory/width=5000/text=24/drop=12/mode=0 (0.01s)
+        --- PASS: TestMA1422RawHistory/width=5000/text=24/drop=12/mode=1 (0.01s)
+    --- PASS: TestMA1422RawHistory/width=5000/text=24/drop=18 (0.02s)
+        --- PASS: TestMA1422RawHistory/width=5000/text=24/drop=18/mode=0 (0.01s)
+        --- PASS: TestMA1422RawHistory/width=5000/text=24/drop=18/mode=1 (0.01s)
+    --- PASS: TestMA1422RawHistory/width=5000/text=40/drop=12 (0.06s)
+        --- PASS: TestMA1422RawHistory/width=5000/text=40/drop=12/mode=0 (0.02s)
+        --- PASS: TestMA1422RawHistory/width=5000/text=40/drop=12/mode=1 (0.03s)
+    --- PASS: TestMA1422RawHistory/width=5000/text=40/drop=18 (0.04s)
+        --- PASS: TestMA1422RawHistory/width=5000/text=40/drop=18/mode=0 (0.01s)
+        --- PASS: TestMA1422RawHistory/width=5000/text=40/drop=18/mode=1 (0.02s)
+    --- PASS: TestMA1422RawHistory/width=10000/text=12/drop=12 (0.03s)
+        --- PASS: TestMA1422RawHistory/width=10000/text=12/drop=12/mode=0 (0.01s)
+        --- PASS: TestMA1422RawHistory/width=10000/text=12/drop=12/mode=1 (0.01s)
+    --- PASS: TestMA1422RawHistory/width=10000/text=12/drop=18 (0.05s)
+        --- PASS: TestMA1422RawHistory/width=10000/text=12/drop=18/mode=0 (0.01s)
+        --- PASS: TestMA1422RawHistory/width=10000/text=12/drop=18/mode=1 (0.03s)
+    --- PASS: TestMA1422RawHistory/width=10000/text=24/drop=12 (0.37s)
+        --- PASS: TestMA1422RawHistory/width=10000/text=24/drop=12/mode=0 (0.06s)
+        --- PASS: TestMA1422RawHistory/width=10000/text=24/drop=12/mode=1 (0.27s)
+    --- PASS: TestMA1422RawHistory/width=10000/text=24/drop=18 (0.08s)
+        --- PASS: TestMA1422RawHistory/width=10000/text=24/drop=18/mode=0 (0.01s)
+        --- PASS: TestMA1422RawHistory/width=10000/text=24/drop=18/mode=1 (0.04s)
+    --- PASS: TestMA1422RawHistory/width=10000/text=40/drop=12 (0.09s)
+        --- PASS: TestMA1422RawHistory/width=10000/text=40/drop=12/mode=0 (0.04s)
+        --- PASS: TestMA1422RawHistory/width=10000/text=40/drop=12/mode=1 (0.03s)
+    --- PASS: TestMA1422RawHistory/width=10000/text=40/drop=18 (0.08s)
+        --- PASS: TestMA1422RawHistory/width=10000/text=40/drop=18/mode=0 (0.03s)
+        --- PASS: TestMA1422RawHistory/width=10000/text=40/drop=18/mode=1 (0.03s)
+PASS
+ok  	zeros3	1.301s
