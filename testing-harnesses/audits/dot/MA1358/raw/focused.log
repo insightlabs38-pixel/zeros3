@@ -1,0 +1,119 @@
+=== RUN   TestMA1358ListChurnControls
+=== RUN   TestMA1358ListChurnControls/clustered
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=clustered packs=2 pair=0 mode=0 rows=1000 wall=1022790 alloc=377672 opens=2 held=0 grouped=false
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=clustered packs=2 pair=0 mode=1 rows=1000 wall=912224 alloc=377416 opens=2 held=0 grouped=false
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=clustered packs=2 pair=0 mode=2 rows=1000 wall=1105023 alloc=377416 opens=2 held=0 grouped=false
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=clustered packs=2 pair=1 mode=1 rows=1000 wall=859544 alloc=377416 opens=2 held=0 grouped=false
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=clustered packs=2 pair=1 mode=2 rows=1000 wall=844031 alloc=377416 opens=2 held=0 grouped=false
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=clustered packs=2 pair=1 mode=0 rows=1000 wall=792003 alloc=377368 opens=2 held=0 grouped=false
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=clustered packs=2 pair=2 mode=2 rows=1000 wall=803010 alloc=377416 opens=2 held=0 grouped=false
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=clustered packs=2 pair=2 mode=0 rows=1000 wall=926465 alloc=377368 opens=2 held=0 grouped=false
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=clustered packs=2 pair=2 mode=1 rows=1000 wall=818532 alloc=377416 opens=2 held=0 grouped=false
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=clustered packs=2 pair=3 mode=0 rows=1000 wall=792654 alloc=377368 opens=2 held=0 grouped=false
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=clustered packs=2 pair=3 mode=1 rows=1000 wall=758833 alloc=377416 opens=2 held=0 grouped=false
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=clustered packs=2 pair=3 mode=2 rows=1000 wall=779453 alloc=377416 opens=2 held=0 grouped=false
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=clustered packs=2 pair=4 mode=1 rows=1000 wall=831182 alloc=377416 opens=2 held=0 grouped=false
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=clustered packs=2 pair=4 mode=2 rows=1000 wall=870741 alloc=377416 opens=2 held=0 grouped=false
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=clustered packs=2 pair=4 mode=0 rows=1000 wall=1283323 alloc=377368 opens=2 held=0 grouped=false
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=clustered packs=2 pair=5 mode=2 rows=1000 wall=793195 alloc=377416 opens=2 held=0 grouped=false
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=clustered packs=2 pair=5 mode=0 rows=1000 wall=1124053 alloc=377368 opens=2 held=0 grouped=false
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=clustered packs=2 pair=5 mode=1 rows=1000 wall=829820 alloc=377416 opens=2 held=0 grouped=false
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=clustered packs=2 pair=6 mode=0 rows=1000 wall=936170 alloc=377368 opens=2 held=0 grouped=false
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=clustered packs=2 pair=6 mode=1 rows=1000 wall=813385 alloc=377416 opens=2 held=0 grouped=false
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=clustered packs=2 pair=6 mode=2 rows=1000 wall=947738 alloc=377416 opens=2 held=0 grouped=false
+=== RUN   TestMA1358ListChurnControls/interleaved
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=interleaved packs=72 pair=0 mode=0 rows=1000 wall=12890189 alloc=411808 opens=72 held=0 grouped=false
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=interleaved packs=72 pair=0 mode=1 rows=1000 wall=991703 alloc=404856 opens=72 held=0 grouped=false
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=interleaved packs=72 pair=0 mode=2 rows=1000 wall=951934 alloc=404856 opens=72 held=0 grouped=false
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=interleaved packs=72 pair=1 mode=1 rows=1000 wall=1013727 alloc=404856 opens=72 held=0 grouped=false
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=interleaved packs=72 pair=1 mode=2 rows=1000 wall=1057964 alloc=404856 opens=72 held=0 grouped=false
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=interleaved packs=72 pair=1 mode=0 rows=1000 wall=941438 alloc=404808 opens=72 held=0 grouped=false
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=interleaved packs=72 pair=2 mode=2 rows=1000 wall=901177 alloc=404856 opens=72 held=0 grouped=false
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=interleaved packs=72 pair=2 mode=0 rows=1000 wall=1072665 alloc=404808 opens=72 held=0 grouped=false
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=interleaved packs=72 pair=2 mode=1 rows=1000 wall=1097182 alloc=404856 opens=72 held=0 grouped=false
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=interleaved packs=72 pair=3 mode=0 rows=1000 wall=1153957 alloc=404808 opens=72 held=0 grouped=false
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=interleaved packs=72 pair=3 mode=1 rows=1000 wall=926665 alloc=404856 opens=72 held=0 grouped=false
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=interleaved packs=72 pair=3 mode=2 rows=1000 wall=919584 alloc=404856 opens=72 held=0 grouped=false
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=interleaved packs=72 pair=4 mode=1 rows=1000 wall=905193 alloc=404856 opens=72 held=0 grouped=false
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=interleaved packs=72 pair=4 mode=2 rows=1000 wall=1042279 alloc=404856 opens=72 held=0 grouped=false
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=interleaved packs=72 pair=4 mode=0 rows=1000 wall=917692 alloc=404808 opens=72 held=0 grouped=false
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=interleaved packs=72 pair=5 mode=2 rows=1000 wall=990532 alloc=404856 opens=72 held=0 grouped=false
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=interleaved packs=72 pair=5 mode=0 rows=1000 wall=1051193 alloc=404808 opens=72 held=0 grouped=false
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=interleaved packs=72 pair=5 mode=1 rows=1000 wall=1071533 alloc=404856 opens=72 held=0 grouped=false
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=interleaved packs=72 pair=6 mode=0 rows=1000 wall=1105735 alloc=404808 opens=72 held=0 grouped=false
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=interleaved packs=72 pair=6 mode=1 rows=1000 wall=982169 alloc=404856 opens=72 held=0 grouped=false
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=interleaved packs=72 pair=6 mode=2 rows=1000 wall=951322 alloc=404856 opens=72 held=0 grouped=false
+=== RUN   TestMA1358ListChurnControls/fd-saturated
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=fd-saturated packs=72 pair=0 mode=0 rows=1000 wall=2892015 alloc=770224 opens=1000 held=0 grouped=false
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=fd-saturated packs=72 pair=0 mode=1 rows=1000 wall=1347239 alloc=429400 opens=72 held=1 grouped=true
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=fd-saturated packs=72 pair=0 mode=2 rows=1000 wall=1132805 alloc=429400 opens=72 held=1 grouped=true
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=fd-saturated packs=72 pair=1 mode=1 rows=1000 wall=1200538 alloc=429400 opens=72 held=1 grouped=true
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=fd-saturated packs=72 pair=1 mode=2 rows=1000 wall=1241039 alloc=429400 opens=72 held=1 grouped=true
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=fd-saturated packs=72 pair=1 mode=0 rows=1000 wall=3066528 alloc=768584 opens=1000 held=0 grouped=false
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=fd-saturated packs=72 pair=2 mode=2 rows=1000 wall=1676836 alloc=429400 opens=72 held=1 grouped=true
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=fd-saturated packs=72 pair=2 mode=0 rows=1000 wall=2729991 alloc=768584 opens=1000 held=0 grouped=false
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=fd-saturated packs=72 pair=2 mode=1 rows=1000 wall=1202110 alloc=429400 opens=72 held=1 grouped=true
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=fd-saturated packs=72 pair=3 mode=0 rows=1000 wall=2369108 alloc=768584 opens=1000 held=0 grouped=false
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=fd-saturated packs=72 pair=3 mode=1 rows=1000 wall=1254439 alloc=429400 opens=72 held=1 grouped=true
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=fd-saturated packs=72 pair=3 mode=2 rows=1000 wall=1327349 alloc=429400 opens=72 held=1 grouped=true
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=fd-saturated packs=72 pair=4 mode=1 rows=1000 wall=1204684 alloc=429400 opens=72 held=1 grouped=true
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=fd-saturated packs=72 pair=4 mode=2 rows=1000 wall=1090042 alloc=429400 opens=72 held=1 grouped=true
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=fd-saturated packs=72 pair=4 mode=0 rows=1000 wall=2762030 alloc=768584 opens=1000 held=0 grouped=false
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=fd-saturated packs=72 pair=5 mode=2 rows=1000 wall=1229361 alloc=429400 opens=72 held=1 grouped=true
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=fd-saturated packs=72 pair=5 mode=0 rows=1000 wall=2567927 alloc=768584 opens=1000 held=0 grouped=false
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=fd-saturated packs=72 pair=5 mode=1 rows=1000 wall=1342501 alloc=429400 opens=72 held=1 grouped=true
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=fd-saturated packs=72 pair=6 mode=0 rows=1000 wall=2621898 alloc=768584 opens=1000 held=0 grouped=false
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=fd-saturated packs=72 pair=6 mode=1 rows=1000 wall=1270092 alloc=429400 opens=72 held=1 grouped=true
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=fd-saturated packs=72 pair=6 mode=2 rows=1000 wall=1433038 alloc=429400 opens=72 held=1 grouped=true
+=== RUN   TestMA1358ListChurnControls/fd-limited-clustered
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=fd-limited-clustered packs=72 pair=0 mode=0 rows=1000 wall=1045455 alloc=396992 opens=46 held=0 grouped=false
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=fd-limited-clustered packs=72 pair=0 mode=1 rows=1000 wall=925013 alloc=395352 opens=46 held=0 grouped=false
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=fd-limited-clustered packs=72 pair=0 mode=2 rows=1000 wall=1027176 alloc=395352 opens=46 held=0 grouped=false
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=fd-limited-clustered packs=72 pair=1 mode=1 rows=1000 wall=1050792 alloc=395352 opens=46 held=0 grouped=false
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=fd-limited-clustered packs=72 pair=1 mode=2 rows=1000 wall=928078 alloc=395352 opens=46 held=0 grouped=false
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=fd-limited-clustered packs=72 pair=1 mode=0 rows=1000 wall=938383 alloc=395352 opens=46 held=0 grouped=false
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=fd-limited-clustered packs=72 pair=2 mode=2 rows=1000 wall=852934 alloc=395352 opens=46 held=0 grouped=false
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=fd-limited-clustered packs=72 pair=2 mode=0 rows=1000 wall=863891 alloc=395352 opens=46 held=0 grouped=false
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=fd-limited-clustered packs=72 pair=2 mode=1 rows=1000 wall=890250 alloc=395352 opens=46 held=0 grouped=false
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=fd-limited-clustered packs=72 pair=3 mode=0 rows=1000 wall=871473 alloc=395352 opens=46 held=0 grouped=false
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=fd-limited-clustered packs=72 pair=3 mode=1 rows=1000 wall=940205 alloc=395352 opens=46 held=0 grouped=false
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=fd-limited-clustered packs=72 pair=3 mode=2 rows=1000 wall=935930 alloc=395352 opens=46 held=0 grouped=false
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=fd-limited-clustered packs=72 pair=4 mode=1 rows=1000 wall=980837 alloc=395352 opens=46 held=0 grouped=false
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=fd-limited-clustered packs=72 pair=4 mode=2 rows=1000 wall=883350 alloc=395352 opens=46 held=0 grouped=false
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=fd-limited-clustered packs=72 pair=4 mode=0 rows=1000 wall=1155460 alloc=395352 opens=46 held=0 grouped=false
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=fd-limited-clustered packs=72 pair=5 mode=2 rows=1000 wall=913136 alloc=395352 opens=46 held=0 grouped=false
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=fd-limited-clustered packs=72 pair=5 mode=0 rows=1000 wall=884662 alloc=395352 opens=46 held=0 grouped=false
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=fd-limited-clustered packs=72 pair=5 mode=1 rows=1000 wall=989541 alloc=395352 opens=46 held=0 grouped=false
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=fd-limited-clustered packs=72 pair=6 mode=0 rows=1000 wall=956942 alloc=395352 opens=46 held=0 grouped=false
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=fd-limited-clustered packs=72 pair=6 mode=1 rows=1000 wall=860766 alloc=395352 opens=46 held=0 grouped=false
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=fd-limited-clustered packs=72 pair=6 mode=2 rows=1000 wall=1061809 alloc=395352 opens=46 held=0 grouped=false
+=== RUN   TestMA1358ListChurnControls/front-scatter
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=front-scatter packs=72 pair=0 mode=0 rows=1000 wall=1323724 alloc=424088 opens=117 held=0 grouped=false
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=front-scatter packs=72 pair=0 mode=1 rows=1000 wall=1475962 alloc=429400 opens=72 held=1 grouped=true
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=front-scatter packs=72 pair=0 mode=2 rows=1000 wall=1218675 alloc=422448 opens=117 held=0 grouped=false
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=front-scatter packs=72 pair=1 mode=1 rows=1000 wall=1560219 alloc=429400 opens=72 held=1 grouped=true
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=front-scatter packs=72 pair=1 mode=2 rows=1000 wall=2095546 alloc=422448 opens=117 held=0 grouped=false
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=front-scatter packs=72 pair=1 mode=0 rows=1000 wall=1196753 alloc=422448 opens=117 held=0 grouped=false
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=front-scatter packs=72 pair=2 mode=2 rows=1000 wall=1182751 alloc=422448 opens=117 held=0 grouped=false
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=front-scatter packs=72 pair=2 mode=0 rows=1000 wall=1084754 alloc=422448 opens=117 held=0 grouped=false
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=front-scatter packs=72 pair=2 mode=1 rows=1000 wall=1115249 alloc=429400 opens=72 held=1 grouped=true
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=front-scatter packs=72 pair=3 mode=0 rows=1000 wall=1002820 alloc=422448 opens=117 held=0 grouped=false
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=front-scatter packs=72 pair=3 mode=1 rows=1000 wall=1082991 alloc=429400 opens=72 held=1 grouped=true
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=front-scatter packs=72 pair=3 mode=2 rows=1000 wall=1281340 alloc=422448 opens=117 held=0 grouped=false
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=front-scatter packs=72 pair=4 mode=1 rows=1000 wall=1175110 alloc=429400 opens=72 held=1 grouped=true
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=front-scatter packs=72 pair=4 mode=2 rows=1000 wall=1146497 alloc=422448 opens=117 held=0 grouped=false
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=front-scatter packs=72 pair=4 mode=0 rows=1000 wall=1072655 alloc=422448 opens=117 held=0 grouped=false
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=front-scatter packs=72 pair=5 mode=2 rows=1000 wall=1051934 alloc=422448 opens=117 held=0 grouped=false
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=front-scatter packs=72 pair=5 mode=0 rows=1000 wall=1014948 alloc=422448 opens=117 held=0 grouped=false
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=front-scatter packs=72 pair=5 mode=1 rows=1000 wall=1358225 alloc=429400 opens=72 held=1 grouped=true
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=front-scatter packs=72 pair=6 mode=0 rows=1000 wall=1285686 alloc=422448 opens=117 held=0 grouped=false
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=front-scatter packs=72 pair=6 mode=1 rows=1000 wall=1113056 alloc=429400 opens=72 held=1 grouped=true
+    ma1358_list_handles_linux_test.go:177: MA1358 lane=front-scatter packs=72 pair=6 mode=2 rows=1000 wall=987758 alloc=422448 opens=117 held=0 grouped=false
+--- PASS: TestMA1358ListChurnControls (0.43s)
+    --- PASS: TestMA1358ListChurnControls/clustered (0.08s)
+    --- PASS: TestMA1358ListChurnControls/interleaved (0.09s)
+    --- PASS: TestMA1358ListChurnControls/fd-saturated (0.10s)
+    --- PASS: TestMA1358ListChurnControls/fd-limited-clustered (0.08s)
+    --- PASS: TestMA1358ListChurnControls/front-scatter (0.09s)
+PASS
+ok  	zeros3	0.438s

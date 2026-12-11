@@ -1,0 +1,46 @@
+=== RUN   TestMA1357SignedAdaptiveList
+=== RUN   TestMA1357SignedAdaptiveList/default-scatter
+    ma1357_signed_list_linux_test.go:80: MA1357 lane=default-scatter pair=0 mode=0 opens=40 wall=13179020 alloc=1294912 xml=212267
+    ma1357_signed_list_linux_test.go:80: MA1357 lane=default-scatter pair=0 mode=1 opens=40 wall=4422469 alloc=1196448 xml=212267
+    ma1357_signed_list_linux_test.go:80: MA1357 lane=default-scatter pair=1 mode=1 opens=40 wall=4188567 alloc=1196448 xml=212267
+    ma1357_signed_list_linux_test.go:80: MA1357 lane=default-scatter pair=1 mode=0 opens=40 wall=3714633 alloc=1198376 xml=212267
+    ma1357_signed_list_linux_test.go:80: MA1357 lane=default-scatter pair=2 mode=0 opens=40 wall=2518552 alloc=1195328 xml=212267
+    ma1357_signed_list_linux_test.go:80: MA1357 lane=default-scatter pair=2 mode=1 opens=40 wall=2238822 alloc=1198560 xml=212267
+    ma1357_signed_list_linux_test.go:80: MA1357 lane=default-scatter pair=3 mode=1 opens=40 wall=2814318 alloc=1195848 xml=212267
+    ma1357_signed_list_linux_test.go:80: MA1357 lane=default-scatter pair=3 mode=0 opens=40 wall=2625603 alloc=1199584 xml=212267
+    ma1357_signed_list_linux_test.go:80: MA1357 lane=default-scatter pair=4 mode=0 opens=40 wall=2537376 alloc=1198984 xml=212267
+    ma1357_signed_list_linux_test.go:80: MA1357 lane=default-scatter pair=4 mode=1 opens=40 wall=2228525 alloc=1197136 xml=212267
+    ma1357_signed_list_linux_test.go:80: MA1357 lane=default-scatter pair=5 mode=1 opens=40 wall=2129882 alloc=1196448 xml=212267
+    ma1357_signed_list_linux_test.go:80: MA1357 lane=default-scatter pair=5 mode=0 opens=40 wall=2115500 alloc=1197088 xml=212267
+=== RUN   TestMA1357SignedAdaptiveList/limited-scatter
+    ma1357_signed_list_linux_test.go:80: MA1357 lane=limited-scatter pair=0 mode=0 opens=1000 wall=5021125 alloc=1664136 xml=212267
+    ma1357_signed_list_linux_test.go:80: MA1357 lane=limited-scatter pair=0 mode=1 opens=40 wall=2872946 alloc=1261968 xml=212267
+    ma1357_signed_list_linux_test.go:80: MA1357 lane=limited-scatter pair=1 mode=1 opens=40 wall=2645143 alloc=1261720 xml=212267
+    ma1357_signed_list_linux_test.go:80: MA1357 lane=limited-scatter pair=1 mode=0 opens=1000 wall=5049108 alloc=1574448 xml=212267
+    ma1357_signed_list_linux_test.go:80: MA1357 lane=limited-scatter pair=2 mode=0 opens=1000 wall=5455581 alloc=1572720 xml=212267
+    ma1357_signed_list_linux_test.go:80: MA1357 lane=limited-scatter pair=2 mode=1 opens=40 wall=2129557 alloc=1262992 xml=212267
+    ma1357_signed_list_linux_test.go:80: MA1357 lane=limited-scatter pair=3 mode=1 opens=40 wall=3786717 alloc=1263816 xml=212267
+    ma1357_signed_list_linux_test.go:80: MA1357 lane=limited-scatter pair=3 mode=0 opens=1000 wall=3953358 alloc=1574448 xml=212267
+    ma1357_signed_list_linux_test.go:80: MA1357 lane=limited-scatter pair=4 mode=0 opens=1000 wall=4134466 alloc=1572568 xml=212267
+    ma1357_signed_list_linux_test.go:80: MA1357 lane=limited-scatter pair=4 mode=1 opens=40 wall=3817589 alloc=1264288 xml=212267
+    ma1357_signed_list_linux_test.go:80: MA1357 lane=limited-scatter pair=5 mode=1 opens=40 wall=4080250 alloc=1262640 xml=212267
+    ma1357_signed_list_linux_test.go:80: MA1357 lane=limited-scatter pair=5 mode=0 opens=1000 wall=4293164 alloc=1574576 xml=212267
+=== RUN   TestMA1357SignedAdaptiveList/limited-clustered
+    ma1357_signed_list_linux_test.go:80: MA1357 lane=limited-clustered pair=0 mode=0 opens=34 wall=2922701 alloc=1285168 xml=212267
+    ma1357_signed_list_linux_test.go:80: MA1357 lane=limited-clustered pair=0 mode=1 opens=34 wall=2159487 alloc=1195896 xml=212267
+    ma1357_signed_list_linux_test.go:80: MA1357 lane=limited-clustered pair=1 mode=1 opens=34 wall=2181425 alloc=1195280 xml=212267
+    ma1357_signed_list_linux_test.go:80: MA1357 lane=limited-clustered pair=1 mode=0 opens=34 wall=4210941 alloc=1197024 xml=212267
+    ma1357_signed_list_linux_test.go:80: MA1357 lane=limited-clustered pair=2 mode=0 opens=34 wall=1841382 alloc=1197112 xml=212267
+    ma1357_signed_list_linux_test.go:80: MA1357 lane=limited-clustered pair=2 mode=1 opens=34 wall=2171815 alloc=1194592 xml=212267
+    ma1357_signed_list_linux_test.go:80: MA1357 lane=limited-clustered pair=3 mode=1 opens=34 wall=2512313 alloc=1195488 xml=212267
+    ma1357_signed_list_linux_test.go:80: MA1357 lane=limited-clustered pair=3 mode=0 opens=34 wall=2157248 alloc=1195744 xml=212267
+    ma1357_signed_list_linux_test.go:80: MA1357 lane=limited-clustered pair=4 mode=0 opens=34 wall=2248216 alloc=1196816 xml=212267
+    ma1357_signed_list_linux_test.go:80: MA1357 lane=limited-clustered pair=4 mode=1 opens=34 wall=2258797 alloc=1194592 xml=212267
+    ma1357_signed_list_linux_test.go:80: MA1357 lane=limited-clustered pair=5 mode=1 opens=34 wall=2478387 alloc=1196064 xml=212267
+    ma1357_signed_list_linux_test.go:80: MA1357 lane=limited-clustered pair=5 mode=0 opens=34 wall=2486765 alloc=1197224 xml=212267
+--- PASS: TestMA1357SignedAdaptiveList (0.61s)
+    --- PASS: TestMA1357SignedAdaptiveList/default-scatter (0.45s)
+    --- PASS: TestMA1357SignedAdaptiveList/limited-scatter (0.10s)
+    --- PASS: TestMA1357SignedAdaptiveList/limited-clustered (0.07s)
+PASS
+ok  	zeros3	0.741s
