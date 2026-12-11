@@ -163,12 +163,14 @@ func df51EncoderDigest() string {
 	return hex.EncodeToString(h.Sum(nil))
 }
 
-// TestDF51EncoderGolden: D51-D1 changed how the LZRC encoder computes prices,
-// not what it emits; the streams equal the DF50 encoder's (digest generated with
-// the DF50 engine, zeros3.go de677b0e).
+// TestDF51EncoderGolden pins the LZRC encoder's streams. D51-D1 changed how the
+// encoder computes prices, not what it emits (DF50 digest 6971b35c...). DF76's
+// two-step parse (op + literal + rep0) changes the streams by design; the digest
+// is the DF76 encoder's. A change here must be deliberate: LZRC decodes any
+// valid stream, but producers that compare stored bytes see new ones.
 func TestDF51EncoderGolden(t *testing.T) {
-	const df50 = "6971b35cdc159a8db3f000a1e57c12144c0a7855b77f30f7c16972347d7ce98c"
-	if got := df51EncoderDigest(); got != df50 {
-		t.Fatalf("LZRC streams differ from DF50's: %s", got)
+	const df76 = "1a1149a00e03523453f9150723d8528d21bc52ca614f2961ad1eab544e29a37f"
+	if got := df51EncoderDigest(); got != df76 {
+		t.Fatalf("LZRC streams differ from DF76's: %s", got)
 	}
 }

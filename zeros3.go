@@ -97,56 +97,56 @@ import (
 //      895    Content-addressed chunk storage (CAS)
 //     2943    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
 //    11430    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
-//    14480    Small-object segments (inline manifests, store level 11)
-//    16168    Unified publication units: one-barrier commit groups, journal redo (DF56)
-//    16608    Manifests (immutable, JSON)
-//    18323    Visibility journal (append-only, checksummed)
-//    20875    Store: format, namespace, and object CRUD
-//    21703    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    27948    Version history/restore, history pruning, ListObjectsV2
-//    28572    SigV4 authentication (header and presigned-URL)
-//    29813    Request payload checksums and S3-shaped XML error/response types
-//    30538    HTTP routing and S3 operation handlers
-//    31396    Conditional operations (PUT/GET/HEAD preconditions)
-//    32658    CopyObject
-//    32944    Multipart upload
-//    34405    Stats and reachability scanning
-//    37407    Verify
-//    37623    Store locking and safe offline GC
-//    37954    Offline compaction (`zeros3 compact`)
-//    39596    Pack reclamation and repacking (`zeros3 repack`)
-//    41684    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    42144    Online maintenance: epochs, pins, live GC and repack (B4)
-//    44922    Optimization scheduling: dirty families, bounded slices (DF27)
-//    45434    Physical tiers: status and pack movement (`zeros3 tier`)
-//    45947    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    47158    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    50588    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    53111    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    54069    Delta sync client, credentials, and parallel transfer
-//    57353    Bulk logical-chunk transport (v2)
-//    58267    Recursive directory sync
-//    58572    Remote replication (`zeros3 replicate`)
-//    59683    Peer-assisted corruption repair (`zeros3 repair`)
-//    60385    Namespace (prefix/bucket) replication
-//    62424    Copy-on-write namespace fork (`zeros3 fork`)
-//    62632    Snapshots and restore
-//    64124    Structural diff and inspect (introspection)
-//    66744    Portable snapshot bundles (`zeros3 bundle`)
-//    67995    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    68867    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//    88120    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//    99529    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   106428    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   107514    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   108647    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   109823    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   110767    Verified decoded-window cache (B9)
-//   113053    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   114343    Windowed and estimated similarity deltas (extracted dcore)
-//   116424    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   124545    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   130817    CLI dispatch, HTTP server/startup, and main
+//    14660    Small-object segments (inline manifests, store level 11)
+//    16348    Unified publication units: one-barrier commit groups, journal redo (DF56)
+//    16788    Manifests (immutable, JSON)
+//    18503    Visibility journal (append-only, checksummed)
+//    21055    Store: format, namespace, and object CRUD
+//    21883    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+//    28128    Version history/restore, history pruning, ListObjectsV2
+//    28752    SigV4 authentication (header and presigned-URL)
+//    29993    Request payload checksums and S3-shaped XML error/response types
+//    30718    HTTP routing and S3 operation handlers
+//    31576    Conditional operations (PUT/GET/HEAD preconditions)
+//    32838    CopyObject
+//    33124    Multipart upload
+//    34585    Stats and reachability scanning
+//    37587    Verify
+//    37803    Store locking and safe offline GC
+//    38134    Offline compaction (`zeros3 compact`)
+//    39776    Pack reclamation and repacking (`zeros3 repack`)
+//    41864    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    42324    Online maintenance: epochs, pins, live GC and repack (B4)
+//    45102    Optimization scheduling: dirty families, bounded slices (DF27)
+//    45614    Physical tiers: status and pack movement (`zeros3 tier`)
+//    46127    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    47338    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    50768    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    53291    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    54249    Delta sync client, credentials, and parallel transfer
+//    57533    Bulk logical-chunk transport (v2)
+//    58447    Recursive directory sync
+//    58752    Remote replication (`zeros3 replicate`)
+//    59863    Peer-assisted corruption repair (`zeros3 repair`)
+//    60565    Namespace (prefix/bucket) replication
+//    62604    Copy-on-write namespace fork (`zeros3 fork`)
+//    62812    Snapshots and restore
+//    64304    Structural diff and inspect (introspection)
+//    66924    Portable snapshot bundles (`zeros3 bundle`)
+//    68175    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    69047    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//    88300    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//    99709    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   106608    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   107694    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   108827    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   110003    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   110947    Verified decoded-window cache (B9)
+//   113233    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   114523    Windowed and estimated similarity deltas (extracted dcore)
+//   116604    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   124725    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   130997    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -11548,94 +11548,50 @@ func lzrcSlot(d uint32) uint32 { // d = distance-1
 }
 
 // ---- range decoder -----------------------------------------------------------
+//
+// The coder (range, code, input position) lives in lzrcDecode's locals (DF76):
+// methods on a decoder struct were too large to inline, so each bit of a match
+// went through memory. Bits that steer control flow (isMatch, isRep, choice)
+// are mostly predictable and decode with a branch (rcBit). Bits of a tree
+// (literals, lengths, slots, distance tails) are not: they decode branch-free,
+// and both children's probabilities are loaded before the bit is known, as in
+// xz's x86-64 decoder, so the load leaves the dependent chain between bits.
+// Every bit normalizes first; one normalization after the last symbol gives
+// the input consumption of normalizing after each bit.
 
-type rcDec struct {
-	rng, code uint32
-	in        []byte
-	pos       int
-}
+// rcOffset is (1<<rcMoveBits) - 1 - (1<<rcProbBits) modulo 2^32:
+// p - (p + rcOffset&mask)>>rcMoveBits adapts p toward 0 (mask all ones) or 1 (mask 0).
+const rcOffset uint32 = 1<<32 + 1<<rcMoveBits - 1 - 1<<rcProbBits
 
-func (d *rcDec) init(in []byte) bool {
-	if len(in) < 4 {
-		return false
-	}
-	d.in, d.pos, d.rng, d.code = in, 4, 0xFFFFFFFF, binary.BigEndian.Uint32(in)
-	return d.code != 0xFFFFFFFF
-}
-
-// next returns the next input byte; past the end it returns zero and pos
-// keeps counting, so the caller's final check fails.
-func (d *rcDec) next() uint32 {
-	p := d.pos
-	d.pos++
-	if p < len(d.in) {
-		return uint32(d.in[p])
+// rcIn is input byte ip, or zero past the end (the final position check fails).
+func rcIn(in []byte, ip int) uint32 {
+	if uint(ip) < uint(len(in)) {
+		return uint32(in[ip])
 	}
 	return 0
 }
 
-func (d *rcDec) bit(p *uint16) uint32 {
+// rcBit decodes a bit that steers control flow; the caller normalized.
+func rcBit(rng, code uint32, p *uint16) (uint32, uint32, bool) {
 	pv := uint32(*p)
-	bound := (d.rng >> rcProbBits) * pv
-	zero := uint32((int64(d.code) - int64(bound)) >> 63) // all ones when the bit is 0
-	d.rng = bound&zero | (d.rng-bound)&^zero
-	d.code -= bound &^ zero
-	*p = uint16(pv + ((1<<rcProbBits-pv)>>rcMoveBits)&zero - (pv>>rcMoveBits)&^zero)
-	if d.rng < rcTop {
-		d.fill()
+	bound := (rng >> rcProbBits) * pv
+	if code < bound {
+		*p = uint16(pv + (1<<rcProbBits-pv)>>rcMoveBits)
+		return bound, code, false
 	}
-	return 1 &^ zero
+	*p = uint16(pv - pv>>rcMoveBits)
+	return rng - bound, code - bound, true
 }
 
-func (d *rcDec) fill() {
-	d.rng <<= 8
-	d.code = d.code<<8 | d.next()
-}
-
-func (d *rcDec) direct(n uint32) uint32 {
-	var v uint32
-	for ; n > 0; n-- {
-		d.rng >>= 1
-		var b uint32
-		if d.code >= d.rng {
-			d.code -= d.rng
-			b = 1
-		}
-		v = v<<1 | b
-		if d.rng < rcTop {
-			d.rng <<= 8
-			d.code = d.code<<8 | d.next()
-		}
+// rcSel decodes a bit branch-free with probability pv: the new range and code,
+// the bit and the adapted probability.
+func rcSel(rng, code, pv uint32) (uint32, uint32, uint32, uint16) {
+	bound := (rng >> rcProbBits) * pv
+	r, c, b := rng-bound, code-bound, uint32(1)
+	if code < bound {
+		r, c, b = bound, code, 0
 	}
-	return v
-}
-
-func (d *rcDec) tree(p []uint16, n uint32) uint32 {
-	m := uint32(1)
-	for range n {
-		m = m<<1 | d.bit(&p[m])
-	}
-	return m - 1<<n
-}
-
-func (d *rcDec) reverse(p []uint16, n uint32) uint32 {
-	m, v := uint32(1), uint32(0)
-	for i := range n {
-		b := d.bit(&p[m])
-		m = m<<1 | b
-		v |= b << i
-	}
-	return v
-}
-
-func (d *rcDec) length(l *lzrcLenProbs, ps uint32) uint32 {
-	if d.bit(&l.choice) == 0 {
-		return d.tree(l.low[ps][:], 3)
-	}
-	if d.bit(&l.choice2) == 0 {
-		return 8 + d.tree(l.mid[ps][:], 3)
-	}
-	return 16 + d.tree(l.high[:], 8)
+	return r, c, b, uint16(pv - (pv+rcOffset&(b-1))>>rcMoveBits)
 }
 
 var errLZRC = fmt.Errorf("lzrc block is malformed (%w)", errChunkCorrupt)
@@ -11643,100 +11599,57 @@ var errLZRC = fmt.Errorf("lzrc block is malformed (%w)", errChunkCorrupt)
 // lzrcDecode decodes src into win[start:], whose prefix win[:start] is the
 // dictionary; m is the starting model and is left in its final state.
 func lzrcDecode(win []byte, start int, src []byte, m *lzrcModel) error {
-	var d rcDec
-	if !d.init(src) {
+	if len(src) < 4 {
 		return errLZRC
 	}
+	in, ip := src, 4
+	rng, code := uint32(0xFFFFFFFF), binary.BigEndian.Uint32(src)
+	if code == 0xFFFFFFFF {
+		return errLZRC
+	}
+	var bit bool
 	p := &m.p
 	state, reps := m.state, m.reps
 	pos, end := start, len(win)
 	for pos < end {
 		ps := uint32(pos) & (lzrcPosStates - 1)
-		if d.bit(&p.isMatch[state<<lzrcPosBits+ps]) == 0 {
+		if rng < rcTop {
+			rng, code, ip = rng<<8, code<<8|rcIn(in, ip), ip+1
+		}
+		if rng, code, bit = rcBit(rng, code, &p.isMatch[state<<lzrcPosBits+ps]); !bit {
 			var prev uint32
 			if pos > 0 {
 				prev = uint32(win[pos-1])
 			}
-			probs := p.lit[0x300*(prev>>(8-lzrcLitBits)):][:0x300]
-			sym := uint32(1)
-			// The literal's eight bits are the hot loop: the range coder runs in locals.
-			rng, code, in, ip := d.rng, d.code, d.in, d.pos
+			probs := (*[0x300]uint16)(p.lit[0x300*(prev>>(8-lzrcLitBits)):])
+			var sym uint32
 			if state >= 7 {
-				mb := uint32(win[pos-int(reps[0])])
-				offs := uint32(0x100)
-				for sym < 0x100 {
-					mb <<= 1
-					bit := offs
-					offs &= mb
-					pr := &probs[offs+bit+sym]
-					pv := uint32(*pr)
-					bound := (rng >> rcProbBits) * pv
-					zero := uint32((int64(code) - int64(bound)) >> 63)
-					rng = bound&zero | (rng-bound)&^zero
-					code -= bound &^ zero
-					*pr = uint16(pv + ((1<<rcProbBits-pv)>>rcMoveBits)&zero - (pv>>rcMoveBits)&^zero)
-					sym = sym<<1 | 1&^zero
-					offs ^= bit & zero
-					if rng < rcTop {
-						var c uint32
-						if ip < len(in) {
-							c = uint32(in[ip])
-						}
-						ip++
-						rng, code = rng<<8, code<<8|c
-					}
-				}
+				rng, code, ip, sym = rcMatchedLit(probs, uint32(win[pos-int(reps[0])]), rng, code, in, ip)
 			} else {
-				for sym < 0x100 {
-					// Branch-free: a literal's bits are close to unpredictable.
-					pr := &probs[sym]
-					pv := uint32(*pr)
-					bound := (rng >> rcProbBits) * pv
-					zero := uint32((int64(code) - int64(bound)) >> 63) // all ones when the bit is 0
-					rng = bound&zero | (rng-bound)&^zero
-					code -= bound &^ zero
-					*pr = uint16(pv + ((1<<rcProbBits-pv)>>rcMoveBits)&zero - (pv>>rcMoveBits)&^zero)
-					sym = sym<<1 | 1&^zero
-					if rng < rcTop {
-						var c uint32
-						if ip < len(in) {
-							c = uint32(in[ip])
-						}
-						ip++
-						rng, code = rng<<8, code<<8|c
-					}
-				}
+				rng, code, ip, sym = rcLit(probs, 1, uint32(probs[1]), rng, code, in, ip)
 			}
-			d.rng, d.code, d.pos = rng, code, ip
 			win[pos] = byte(sym)
 			pos++
 			state = lzrcLitState(state)
 			continue
 		}
-		var n uint32
-		if d.bit(&p.isRep[state]) == 0 {
-			n = d.length(&p.mlen, ps) + lzrcMinMatch
-			ls := min(n-lzrcMinMatch, lzrcLenStates-1)
-			slot := d.tree(p.slot[ls][:], 6)
-			dist := slot
-			if slot >= 4 {
-				fb := slot>>1 - 1
-				dist = (2 | slot&1) << fb
-				if slot < lzrcEndPosModel {
-					dist += d.reverse(p.special[dist-slot:], fb)
-				} else {
-					dist += d.direct(fb-lzrcAlignBits) << lzrcAlignBits
-					dist += d.reverse(p.align[:], lzrcAlignBits)
-				}
-			}
-			if dist >= 1<<31 {
-				return errLZRC
-			}
-			reps = [4]uint32{dist + 1, reps[0], reps[1], reps[2]}
-			state = lzrcMatchState(state)
+		if rng < rcTop {
+			rng, code, ip = rng<<8, code<<8|rcIn(in, ip), ip+1
+		}
+		var lp *lzrcLenProbs
+		rep := 0 // repeat distance used, -1 for a new match
+		if rng, code, bit = rcBit(rng, code, &p.isRep[state]); !bit {
+			lp, rep = &p.mlen, -1
 		} else {
-			if d.bit(&p.isRepG0[state]) == 0 {
-				if d.bit(&p.isRep0Long[state<<lzrcPosBits+ps]) == 0 {
+			lp = &p.rlen
+			if rng < rcTop {
+				rng, code, ip = rng<<8, code<<8|rcIn(in, ip), ip+1
+			}
+			if rng, code, bit = rcBit(rng, code, &p.isRepG0[state]); !bit {
+				if rng < rcTop {
+					rng, code, ip = rng<<8, code<<8|rcIn(in, ip), ip+1
+				}
+				if rng, code, bit = rcBit(rng, code, &p.isRep0Long[state<<lzrcPosBits+ps]); !bit {
 					if int(reps[0]) > pos {
 						return errLZRC
 					}
@@ -11746,40 +11659,211 @@ func lzrcDecode(win []byte, start int, src []byte, m *lzrcModel) error {
 					continue
 				}
 			} else {
-				var r uint32
-				if d.bit(&p.isRepG1[state]) == 0 {
-					r = reps[1]
+				if rng < rcTop {
+					rng, code, ip = rng<<8, code<<8|rcIn(in, ip), ip+1
+				}
+				if rng, code, bit = rcBit(rng, code, &p.isRepG1[state]); !bit {
+					rep = 1
 				} else {
-					if d.bit(&p.isRepG2[state]) == 0 {
-						r = reps[2]
-					} else {
-						r, reps[3] = reps[3], reps[2]
+					if rng < rcTop {
+						rng, code, ip = rng<<8, code<<8|rcIn(in, ip), ip+1
 					}
+					rep = 2
+					if rng, code, bit = rcBit(rng, code, &p.isRepG2[state]); bit {
+						rep = 3
+					}
+				}
+			}
+		}
+		// length: choice bits, then a 3-bit low or mid tree or the 8-bit high tree
+		var t []uint16
+		var nb, n uint32
+		if rng < rcTop {
+			rng, code, ip = rng<<8, code<<8|rcIn(in, ip), ip+1
+		}
+		if rng, code, bit = rcBit(rng, code, &lp.choice); !bit {
+			t, nb = lp.low[ps][:], 3
+		} else {
+			if rng < rcTop {
+				rng, code, ip = rng<<8, code<<8|rcIn(in, ip), ip+1
+			}
+			if rng, code, bit = rcBit(rng, code, &lp.choice2); !bit {
+				t, nb, n = lp.mid[ps][:], 3, 8
+			} else {
+				t, nb, n = lp.high[:], 8, 16
+			}
+		}
+		var v uint32
+		rng, code, ip, v = rcTreeDec(t, nb, rng, code, in, ip)
+		n += v + lzrcMinMatch
+		if rep < 0 {
+			ls := min(n-lzrcMinMatch, lzrcLenStates-1)
+			var slot uint32
+			rng, code, ip, slot = rcTreeDec(p.slot[ls][:], 6, rng, code, in, ip)
+			dist := slot
+			if slot >= 4 {
+				fb := slot>>1 - 1
+				dist = (2 | slot&1) << fb
+				var r []uint16
+				if slot < lzrcEndPosModel {
+					r = p.special[dist-slot:]
+				} else {
+					// direct bits, then the 4-bit aligned tail
+					var x uint32
+					for range fb - lzrcAlignBits {
+						if rng < rcTop {
+							rng, code, ip = rng<<8, code<<8|rcIn(in, ip), ip+1
+						}
+						rng >>= 1
+						code -= rng
+						mask := uint32(int32(code) >> 31) // all ones when the bit is 0
+						code += rng & mask
+						x = x<<1 + 1 + mask
+					}
+					dist += x << lzrcAlignBits
+					r, fb = p.align[:], lzrcAlignBits
+				}
+				var x uint32
+				rng, code, ip, x = rcReverseDec(r, fb, rng, code, in, ip)
+				dist += x
+			}
+			if dist >= 1<<31 {
+				return errLZRC
+			}
+			reps = [4]uint32{dist + 1, reps[0], reps[1], reps[2]}
+			state = lzrcMatchState(state)
+		} else {
+			if rep > 0 {
+				r := reps[rep]
+				if rep == 3 {
+					reps[3] = reps[2]
+				}
+				if rep >= 2 {
 					reps[2] = reps[1]
 				}
 				reps[1], reps[0] = reps[0], r
 			}
-			n = d.length(&p.rlen, ps) + lzrcMinMatch
 			state = lzrcRepState(state)
 		}
 		dist := int(reps[0])
 		if dist > pos || int(n) > end-pos {
 			return errLZRC
 		}
-		if dist >= int(n) {
+		switch {
+		case dist >= 8 && n <= 16 && end-pos >= 16:
+			// Two word copies (DF76): bytes past the match are rewritten by
+			// the symbols that follow, and dist >= 8 keeps each word's source
+			// ahead of what it writes.
+			binary.LittleEndian.PutUint64(win[pos:], binary.LittleEndian.Uint64(win[pos-dist:]))
+			binary.LittleEndian.PutUint64(win[pos+8:], binary.LittleEndian.Uint64(win[pos-dist+8:]))
+		case dist >= int(n):
 			copy(win[pos:pos+int(n)], win[pos-dist:])
-		} else {
+		default:
 			for i := range int(n) {
 				win[pos+i] = win[pos-dist+i]
 			}
 		}
 		pos += int(n)
 	}
-	if d.pos != len(d.in) {
+	if rng < rcTop {
+		ip++
+	}
+	if ip != len(in) {
 		return errLZRC
 	}
 	m.state, m.reps = state, reps
 	return nil
+}
+
+// rcLit decodes the rest of a literal from node sym of its tree, whose
+// probability is pv; it returns the byte with its leading one (0x100 | byte).
+// Children of a node below 0x100 lie below 0x200, inside probs.
+func rcLit(probs *[0x300]uint16, sym, pv, rng, code uint32, in []byte, ip int) (uint32, uint32, int, uint32) {
+	for sym < 0x100 {
+		c0, c1 := uint32(probs[(sym<<1)&0x1FF]), uint32(probs[(sym<<1|1)&0x1FF])
+		if rng < rcTop {
+			rng, code, ip = rng<<8, code<<8|rcIn(in, ip), ip+1
+		}
+		var b uint32
+		rng, code, b, probs[sym&0x1FF] = rcSel(rng, code, pv)
+		sym, pv = sym<<1|b, c0
+		if b != 0 {
+			pv = c1
+		}
+	}
+	return rng, code, ip, sym
+}
+
+// rcMatchedLit decodes a literal after a match: while its bits equal those of
+// the match byte mb, each bit's probability also depends on the match bit.
+func rcMatchedLit(probs *[0x300]uint16, mb, rng, code uint32, in []byte, ip int) (uint32, uint32, int, uint32) {
+	mb <<= 1
+	offs, sym := uint32(0x100), uint32(1)
+	pv := uint32(probs[offs+offs&mb+sym])
+	for {
+		mbit := offs & mb
+		i := offs + mbit + sym
+		// the next index for either bit: offs keeps the match bit or drops it
+		mb <<= 1
+		o0, o1 := offs^mbit, mbit
+		i0, i1 := o0+o0&mb+sym<<1, o1+o1&mb+sym<<1|1
+		c0, c1 := uint32(probs[min(i0, 0x2FF)]), uint32(probs[min(i1, 0x2FF)])
+		if rng < rcTop {
+			rng, code, ip = rng<<8, code<<8|rcIn(in, ip), ip+1
+		}
+		var b uint32
+		rng, code, b, probs[min(i, 0x2FF)] = rcSel(rng, code, pv)
+		sym, offs, pv = sym<<1|b, o0, c0
+		if b != 0 {
+			offs, pv = o1, c1
+		}
+		if sym >= 0x100 {
+			return rng, code, ip, sym
+		}
+		if offs == 0 {
+			return rcLit(probs, sym, pv, rng, code, in, ip) // pv is probs[sym] once offs is 0
+		}
+	}
+}
+
+// rcTreeDec decodes an n-bit tree (1 <= n <= 8) from p[1 : 1<<n], loading
+// each node's two children before its bit is known.
+func rcTreeDec(p []uint16, n uint32, rng, code uint32, in []byte, ip int) (uint32, uint32, int, uint32) {
+	m := uint32(1)
+	pv := uint32(p[1])
+	for i := uint32(1); i < n; i++ {
+		c0, c1 := uint32(p[m<<1]), uint32(p[m<<1|1])
+		if rng < rcTop {
+			rng, code, ip = rng<<8, code<<8|rcIn(in, ip), ip+1
+		}
+		var b uint32
+		rng, code, b, p[m] = rcSel(rng, code, pv)
+		m, pv = m<<1|b, c0
+		if b != 0 {
+			pv = c1
+		}
+	}
+	if rng < rcTop {
+		rng, code, ip = rng<<8, code<<8|rcIn(in, ip), ip+1
+	}
+	var b uint32
+	rng, code, b, p[m] = rcSel(rng, code, pv)
+	return rng, code, ip, (m<<1 | b) - 1<<n
+}
+
+// rcReverseDec decodes an n-bit reverse tree (bits least significant first).
+func rcReverseDec(p []uint16, n uint32, rng, code uint32, in []byte, ip int) (uint32, uint32, int, uint32) {
+	m, v := uint32(1), uint32(0)
+	for i := range n {
+		if rng < rcTop {
+			rng, code, ip = rng<<8, code<<8|rcIn(in, ip), ip+1
+		}
+		var b uint32
+		rng, code, b, p[m] = rcSel(rng, code, uint32(p[m]))
+		m = m<<1 | b
+		v |= b << i
+	}
+	return rng, code, ip, v
 }
 
 // ---- range encoder -----------------------------------------------------------
@@ -11992,6 +12076,7 @@ type lzrcOpt struct {
 	op    uint32 // 0 literal, 1 short rep, 2..5 rep 0..3, 6 match
 	len   uint32
 	dist  uint32
+	tail  uint32 // > 0: op is followed by a literal (unless op is one) and a rep0 of this length
 	state uint32
 	reps  [4]uint32
 }
@@ -12329,6 +12414,40 @@ func (e *lzrcEncoder) repLen(i int, r uint32, limit int) int {
 	return lzrcCommon(e.win[i-int(r):], e.win[i:], limit)
 }
 
+// tail offers node k (window position pos+k) the two-step paths of LZMA's
+// optimum parser (DF76): after an operation op (length l, distance dist) that
+// leaves coder state st at window position j for price p, one literal that the
+// byte at distance d does not predict, then a rep0 at distance d as long as it
+// runs within the block and the segment. When op is a literal it is that
+// literal: j is node k's position and p its price. It returns the new reset
+// frontier.
+func (e *lzrcEncoder) tail(opts []lzrcOpt, ready, k, pos, end, horizon int, p, st uint32, j int, d, op uint32, l int, dist uint32) int {
+	w := e.win
+	if j+1+lzrcMinMatch > min(end, pos+horizon) || int(d) > j || w[j] == w[j-int(d)] {
+		return ready
+	}
+	n := e.repLen(j+1, d, min(e.Nice, end-j-1, pos+horizon-j-1))
+	if n < lzrcMinMatch {
+		return ready
+	}
+	ps := uint32(j) & (lzrcPosStates - 1)
+	p += rcPrice0(e.p.isMatch[st<<lzrcPosBits+ps]) + e.litPrice(st, w[j-1], w[j], w[j-int(d)])
+	st = lzrcLitState(st)
+	j++
+	ps = uint32(j) & (lzrcPosStates - 1)
+	p += rcPrice1(e.p.isMatch[st<<lzrcPosBits+ps]) + rcPrice1(e.p.isRep[st]) + rcPrice0(e.p.isRepG0[st]) +
+		rcPrice1(e.p.isRep0Long[st<<lzrcPosBits+ps]) + e.repLenPrices[ps][n]
+	t := j + n - pos
+	for ready < t {
+		ready++
+		opts[ready].price = lzrcInf
+	}
+	if p < opts[t].price {
+		opts[t] = lzrcOpt{price: p, prev: int32(k), op: op, len: uint32(l), dist: dist, tail: uint32(n)}
+	}
+	return ready
+}
+
 // parse finds the cheapest coding of window positions [pos, pos+n) under the
 // current prices, n <= lzrcSegment (shorter when a long match closes it), and
 // returns n; the chosen operations are left in e.opts for emit.
@@ -12371,6 +12490,12 @@ func (e *lzrcEncoder) parse(pos, end int) int {
 				copy(o.reps[1:r+1], pv.reps[:r])
 				o.reps[0] = v
 			}
+			if o.tail > 0 {
+				if o.op != lzrcOpLit {
+					o.state = lzrcLitState(o.state)
+				}
+				o.state = lzrcRepState(o.state)
+			}
 		}
 		i := pos + k
 		limit := min(lzrcMaxMatch, end-i)
@@ -12403,7 +12528,8 @@ func (e *lzrcEncoder) parse(pos, end int) int {
 			lit = e.litPrice(st, prev, e.win[i], mb)
 		}
 		lp := o.price + rcPrice0(e.p.isMatch[st<<lzrcPosBits+ps]) + lit
-		if lp < opts[k+1].price {
+		nextLit := lp < opts[k+1].price // node k+1 is reached by a literal (or short rep) from here
+		if nextLit {
 			opts[k+1] = lzrcOpt{price: lp, prev: int32(k), op: lzrcOpLit}
 		}
 		repBase := o.price + mPrice + rcPrice1(e.p.isRep[st])
@@ -12411,12 +12537,18 @@ func (e *lzrcEncoder) parse(pos, end int) int {
 			sp := repBase + rcPrice0(e.p.isRepG0[st]) + rcPrice0(e.p.isRep0Long[st<<lzrcPosBits+ps])
 			if sp < opts[k+1].price {
 				opts[k+1] = lzrcOpt{price: sp, prev: int32(k), op: lzrcOpShort}
+				nextLit = true
 			}
+		}
+		if !nextLit {
+			// A literal then a rep0; when the literal already reaches node
+			// k+1, that node tries the rep0 itself (xz's speed guard).
+			ready = e.tail(opts, ready, k, pos, end, horizon, o.price, st, i, o.reps[0], lzrcOpLit, 1, 0)
 		}
 		if limit < lzrcMinMatch {
 			continue
 		}
-		longest := 0
+		longest, rep0 := 0, 0
 		for r := range uint32(4) {
 			n := e.repLen(i, o.reps[r], limit)
 			if n < lzrcMinMatch {
@@ -12429,13 +12561,17 @@ func (e *lzrcEncoder) parse(pos, end int) int {
 				}
 				p := base + e.repLenPrices[ps][l]
 				if t := &opts[k+l]; p < t.price {
-					t.price, t.prev, t.op, t.len = p, int32(k), lzrcOpRep+r, uint32(l)
+					t.price, t.prev, t.op, t.len, t.tail = p, int32(k), lzrcOpRep+r, uint32(l), 0
 				}
 			}
+			ready = e.tail(opts, ready, k, pos, end, horizon, base+e.repLenPrices[ps][n], lzrcRepState(st), i+n, o.reps[r], lzrcOpRep+r, n, 0)
 			longest = max(longest, n)
+			if r == 0 {
+				rep0 = n
+			}
 		}
 		matchBase := o.price + mPrice + rcPrice0(e.p.isRep[st])
-		lo := lzrcMinMatch
+		lo := max(lzrcMinMatch, rep0+1) // a rep0 codes these lengths for less (xz's start_len)
 		lens := &e.lenPrices[ps]
 		for _, m := range ms {
 			var dp [lzrcLenStates]uint32 // the distance's price under each length state
@@ -12446,10 +12582,13 @@ func (e *lzrcEncoder) parse(pos, end int) int {
 			for l := lo; l <= hi; l++ {
 				p := dp[min(l-lzrcMinMatch, lzrcLenStates-1)] + lens[l]
 				if t := &opts[k+l]; p < t.price {
-					t.price, t.prev, t.op, t.len, t.dist = p, int32(k), lzrcOpMatch, uint32(l), m.dist
+					t.price, t.prev, t.op, t.len, t.dist, t.tail = p, int32(k), lzrcOpMatch, uint32(l), m.dist, 0
 				}
 			}
-			lo = int(m.len) + 1
+			if l := int(m.len); k+l < horizon {
+				ready = e.tail(opts, ready, k, pos, end, horizon, dp[min(l-lzrcMinMatch, lzrcLenStates-1)]+lens[l], lzrcMatchState(st), i+l, m.dist, lzrcOpMatch, l, m.dist)
+			}
+			lo = max(lo, int(m.len)+1)
 			longest = max(longest, int(m.len))
 		}
 		if longest >= e.Nice && k+longest <= horizon {
@@ -12524,76 +12663,92 @@ func (e *lzrcEncoder) emit(pos, n int) int {
 	}
 	for k := int32(0); opts[k].prev >= 0; {
 		t := opts[k].prev
-		o := &opts[t]
+		o := opts[t]
 		i := pos + int(k)
-		ps := uint32(i) & (lzrcPosStates - 1)
-		st := e.state
-		p := &e.p
-		if x := e.stats; x != nil {
-			e.account(x, o, i, st, ps)
-		}
-		switch {
-		case o.op == lzrcOpLit:
-			e.rc.bit(&p.isMatch[st<<lzrcPosBits+ps], 0)
-			var prev, mb byte
-			if i > 0 {
-				prev = e.win[i-1]
+		if o.tail > 0 {
+			// op [literal] rep0: code each operation on its own
+			main := lzrcOpt{op: o.op, len: o.len, dist: o.dist}
+			e.emitOp(&main, i)
+			if o.op != lzrcOpLit {
+				i += int(o.len)
+				e.emitOp(&lzrcOpt{op: lzrcOpLit}, i)
 			}
-			if int(e.reps[0]) <= i {
-				mb = e.win[i-int(e.reps[0])]
-			}
-			e.encodeLit(st, prev, e.win[i], mb)
-			e.state = lzrcLitState(st)
-		case o.op == lzrcOpShort:
-			e.rc.bit(&p.isMatch[st<<lzrcPosBits+ps], 1)
-			e.rc.bit(&p.isRep[st], 1)
-			e.rc.bit(&p.isRepG0[st], 0)
-			e.rc.bit(&p.isRep0Long[st<<lzrcPosBits+ps], 0)
-			e.state = lzrcShortState(st)
-		case o.op == lzrcOpMatch:
-			e.rc.bit(&p.isMatch[st<<lzrcPosBits+ps], 1)
-			e.rc.bit(&p.isRep[st], 0)
-			e.rc.length(&p.mlen, o.len-lzrcMinMatch, ps)
-			d := o.dist - 1
-			slot := lzrcSlot(d)
-			e.rc.tree(p.slot[min(o.len-lzrcMinMatch, lzrcLenStates-1)][:], 6, slot)
-			if slot >= 4 {
-				fb := slot>>1 - 1
-				base := (2 | slot&1) << fb
-				if slot < lzrcEndPosModel {
-					e.rc.reverse(p.special[base-slot:], fb, d-base)
-				} else {
-					e.rc.direct((d-base)>>lzrcAlignBits, fb-lzrcAlignBits)
-					e.rc.reverse(p.align[:], lzrcAlignBits, d&(1<<lzrcAlignBits-1))
-				}
-			}
-			e.reps = [4]uint32{o.dist, e.reps[0], e.reps[1], e.reps[2]}
-			e.state = lzrcMatchState(st)
-		default:
-			r := o.op - lzrcOpRep
-			e.rc.bit(&p.isMatch[st<<lzrcPosBits+ps], 1)
-			e.rc.bit(&p.isRep[st], 1)
-			if r == 0 {
-				e.rc.bit(&p.isRepG0[st], 0)
-				e.rc.bit(&p.isRep0Long[st<<lzrcPosBits+ps], 1)
-			} else {
-				e.rc.bit(&p.isRepG0[st], 1)
-				if r == 1 {
-					e.rc.bit(&p.isRepG1[st], 0)
-				} else {
-					e.rc.bit(&p.isRepG1[st], 1)
-					e.rc.bit(&p.isRepG2[st], r-2)
-				}
-				v := e.reps[r]
-				copy(e.reps[1:r+1], e.reps[:r])
-				e.reps[0] = v
-			}
-			e.rc.length(&p.rlen, o.len-lzrcMinMatch, ps)
-			e.state = lzrcRepState(st)
+			e.emitOp(&lzrcOpt{op: lzrcOpRep, len: o.tail}, i+1)
+		} else {
+			e.emitOp(&o, i)
 		}
 		k = t
 	}
 	return pos + n
+}
+
+// emitOp codes one operation at window position i.
+func (e *lzrcEncoder) emitOp(o *lzrcOpt, i int) {
+	ps := uint32(i) & (lzrcPosStates - 1)
+	st := e.state
+	p := &e.p
+	if x := e.stats; x != nil {
+		e.account(x, o, i, st, ps)
+	}
+	switch {
+	case o.op == lzrcOpLit:
+		e.rc.bit(&p.isMatch[st<<lzrcPosBits+ps], 0)
+		var prev, mb byte
+		if i > 0 {
+			prev = e.win[i-1]
+		}
+		if int(e.reps[0]) <= i {
+			mb = e.win[i-int(e.reps[0])]
+		}
+		e.encodeLit(st, prev, e.win[i], mb)
+		e.state = lzrcLitState(st)
+	case o.op == lzrcOpShort:
+		e.rc.bit(&p.isMatch[st<<lzrcPosBits+ps], 1)
+		e.rc.bit(&p.isRep[st], 1)
+		e.rc.bit(&p.isRepG0[st], 0)
+		e.rc.bit(&p.isRep0Long[st<<lzrcPosBits+ps], 0)
+		e.state = lzrcShortState(st)
+	case o.op == lzrcOpMatch:
+		e.rc.bit(&p.isMatch[st<<lzrcPosBits+ps], 1)
+		e.rc.bit(&p.isRep[st], 0)
+		e.rc.length(&p.mlen, o.len-lzrcMinMatch, ps)
+		d := o.dist - 1
+		slot := lzrcSlot(d)
+		e.rc.tree(p.slot[min(o.len-lzrcMinMatch, lzrcLenStates-1)][:], 6, slot)
+		if slot >= 4 {
+			fb := slot>>1 - 1
+			base := (2 | slot&1) << fb
+			if slot < lzrcEndPosModel {
+				e.rc.reverse(p.special[base-slot:], fb, d-base)
+			} else {
+				e.rc.direct((d-base)>>lzrcAlignBits, fb-lzrcAlignBits)
+				e.rc.reverse(p.align[:], lzrcAlignBits, d&(1<<lzrcAlignBits-1))
+			}
+		}
+		e.reps = [4]uint32{o.dist, e.reps[0], e.reps[1], e.reps[2]}
+		e.state = lzrcMatchState(st)
+	default:
+		r := o.op - lzrcOpRep
+		e.rc.bit(&p.isMatch[st<<lzrcPosBits+ps], 1)
+		e.rc.bit(&p.isRep[st], 1)
+		if r == 0 {
+			e.rc.bit(&p.isRepG0[st], 0)
+			e.rc.bit(&p.isRep0Long[st<<lzrcPosBits+ps], 1)
+		} else {
+			e.rc.bit(&p.isRepG0[st], 1)
+			if r == 1 {
+				e.rc.bit(&p.isRepG1[st], 0)
+			} else {
+				e.rc.bit(&p.isRepG1[st], 1)
+				e.rc.bit(&p.isRepG2[st], r-2)
+			}
+			v := e.reps[r]
+			copy(e.reps[1:r+1], e.reps[:r])
+			e.reps[0] = v
+		}
+		e.rc.length(&p.rlen, o.len-lzrcMinMatch, ps)
+		e.state = lzrcRepState(st)
+	}
 }
 
 // =============================================================================
@@ -13937,9 +14092,11 @@ func pdHuffLens(freq []int32, limit int, lens []uint8, s *pdHuffScratch) {
 }
 
 // lzrcWorthTrying is LZRC's cheap screen: false when b's order-0 entropy is
-// above 7.9 bits per byte, as for compressed, encrypted or random bytes, which
-// no block coder shrinks by the 1/16 the record rule asks; such blocks are
-// stored raw without spending an optimal parse on them.
+// above 7.9 bits per byte, as for compressed, encrypted or random bytes, and
+// b holds no repeated strings either (lzrcRepeats); no block coder shrinks
+// such bytes by the 1/16 the record rule asks, so they are stored raw without
+// spending an optimal parse on them. Order 0 alone misses high-entropy bytes
+// that repeat within the block (copies of compressed members, DF76).
 func lzrcWorthTrying(b []byte) bool {
 	if len(b) < 512 {
 		return true
@@ -13955,7 +14112,30 @@ func lzrcWorthTrying(b []byte) bool {
 			bitsTotal -= float64(k) * math.Log2(float64(k)/n)
 		}
 	}
-	return bitsTotal/n < 7.9
+	return bitsTotal/n < 7.9 || lzrcRepeats(b)
+}
+
+// lzrcRepeats reports whether a greedy scan for repeated 8-byte strings (the
+// newest earlier position per hash) covers at least 1/16 of b with matches.
+func lzrcRepeats(b []byte) bool {
+	var tab [1 << 12]int32 // position + 1
+	need, covered := len(b)/16, 0
+	for i := 0; i+8 <= len(b); {
+		v := binary.LittleEndian.Uint64(b[i:])
+		h := uint32(v*0x9E3779B97F4A7C15>>52) & (1<<12 - 1)
+		c := int(tab[h]) - 1
+		tab[h] = int32(i + 1)
+		if c < 0 || binary.LittleEndian.Uint64(b[c:]) != v {
+			i++
+			continue
+		}
+		n := 8 + lzrcCommon(b[c+8:], b[i+8:], len(b)-i-8)
+		if covered += n; covered >= need {
+			return true
+		}
+		i += n
+	}
+	return false
 }
 
 // encodeNative writes data as a restartable LZRC record (codec 6) under the
@@ -104758,8 +104938,8 @@ var rgProducerSums = map[byte]string{
 	'K': "",
 	'L': "",
 	'N': "",
-	'O': "2feed6c202f20910d943d90833f6b23f9bc8a814215dff880b599dc8fd1d4677",
-	'P': "2feed6c202f20910d943d90833f6b23f9bc8a814215dff880b599dc8fd1d4677",
+	'O': "7616ea85c412bd0f4f01e74c7f63355964623c64cef912004af88421338ce3a3",
+	'P': "7616ea85c412bd0f4f01e74c7f63355964623c64cef912004af88421338ce3a3",
 	'R': "2a0e74e62ceb332ec670bd7f2025cc0e82cc14d6bb39e7d9470d81f9f6b73023",
 	'S': "98a6beacf36dad0c3482f60cd644ea45f5f009f03af7dfd6287a2c6e631cbd8d",
 }
@@ -104770,7 +104950,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "6d90718b69dcf875392d988f05e97d957694154dac7c6c3a1ef488259a49be22"
+const rgProducerSource = "dba9619907d97b11eda3bb00fc4a1b47e3d148c1a86809cf9ad7e70a19422a3d"
 
 // END rgProducerSource
 
