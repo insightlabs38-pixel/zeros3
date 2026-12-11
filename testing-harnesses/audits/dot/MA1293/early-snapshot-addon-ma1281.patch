@@ -1,0 +1,58 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -48731,6 +48731,22 @@
+ 			r.(io.Seeker).Seek(0, io.SeekStart)
+ 		}
+ 	}
++	// Derive before PUT so only the compact proof has to remain live
++	// across HEAD/readback. Neither proof may publish the stub alone.
++	var ownedIndex []byte
++	var ownedBody [32]byte
++	owned := prepared != nil
++	if owned {
++		if e := ctx.Err(); e != nil {
++			return size, 0, 0, e
++		}
++		var e error
++		ownedIndex, e = prepared.readIndex(g[0].info.id, members[0].Offset)
++		if e != nil {
++			return size, 0, 0, e
++		}
++		ownedBody = prepared.body
++	}
+ 	fireTestHook(hookRemoteBeforeUpload)
+ 	var uploadErr error
+ 	if prepared != nil {
+@@ -48741,6 +48757,7 @@
+ 	if uploadErr != nil {
+ 		return size, 0, 0, uploadErr
+ 	}
++	prepared = nil
+ 	fireTestHook(hookRemoteAfterUpload)
+ 	// Verification reads the stored object back; neither the ETag nor the
+ 	// endpoint's own checksum stands in for it.
+@@ -48773,12 +48790,11 @@
+ 		}
+ 		// The read index comes from the local bytes, which must hash to the pack's id.
+ 		var ri []byte
+-		if prepared != nil {
+-			if id.bodySHA != prepared.body {
++		if owned {
++			if id.bodySHA != ownedBody {
+ 				return size, size, stubs, fmt.Errorf("remote: original pack %s identity differs from the upload snapshot", m.info.id)
+ 			}
+-			ri, err = prepared.readIndex(m.info.id, members[i].Offset)
+-			prepared = nil
++			ri = ownedIndex
+ 		} else {
+ 			ri, err = buildRemoteReadIndex(files[i], m.info.size, m.info.id, members[i].Offset)
+ 		}
+@@ -103568,7 +103584,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "2c6cd9c003efe368920db62f7bee40d017fe421ed938dd5ed9e2757abce51a5b"
++const rgProducerSource = "41598885d24fb1dbbc460bb53bd275a5470082ed9c90e3c03b379902d367a2ca"
+ 
+ // END rgProducerSource
+ 

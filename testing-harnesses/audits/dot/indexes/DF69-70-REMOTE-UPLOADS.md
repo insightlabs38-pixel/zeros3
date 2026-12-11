@@ -55,6 +55,9 @@
   until readback retains near its full size. Early proof reduced that
   lifetime; [MA1290](../MA1290/RESULT.md) shows it delays first PUT
   and has no universal completion-time win.
+  [MA1293](../MA1293/RESULT.md) preserves a separately qualified
+  early alternative. Use it in place of late when readback lifetime
+  matters; it does not make buffered PUT itself bounded.
 - [MA1287](../MA1287/RESULT.md) and [MA1292](../MA1292/RESULT.md)
   distinguish ordinary residency from forced cache loss. Combined
   snapshot reuse removed nearly the entire second storage-layer read

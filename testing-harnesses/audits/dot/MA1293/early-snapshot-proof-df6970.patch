@@ -1,0 +1,216 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -46419,13 +46419,20 @@
+ // that is not a throttle or server error; it returns remoteRetryable to try
+ // again. Each attempt holds one fan-out slot and has its own deadline.
+ func (r *remoteStore) do(ctx context.Context, op, method, rawURL string, body []byte, hdr map[string]string, handle func(*http.Response) error) error {
++	return r.doProved(ctx, op, method, rawURL, body, "", hdr, handle)
++}
++
++// doProved lets an existing proof of the same owned body avoid rehashing it.
++func (r *remoteStore) doProved(ctx context.Context, op, method, rawURL string, body []byte, payload string, hdr map[string]string, handle func(*http.Response) error) error {
+ 	if r.creds.AccessKeyID == "" || r.creds.SecretAccessKey == "" {
+ 		return fmt.Errorf("remote %s: ZEROS3_REMOTE_ACCESS_KEY_ID and ZEROS3_REMOTE_SECRET_ACCESS_KEY are not set", op)
+ 	}
+-	payload := emptySHA256Hex
+-	if len(body) > 0 {
+-		sum := sha256.Sum256(body)
+-		payload = hex.EncodeToString(sum[:])
++	if payload == "" {
++		payload = emptySHA256Hex
++		if len(body) > 0 {
++			sum := sha256.Sum256(body)
++			payload = hex.EncodeToString(sum[:])
++		}
+ 	}
+ 	var last error
+ 	for attempt := range remoteAttempts {
+@@ -46641,8 +46648,12 @@
+ }
+ 
+ func (r *remoteStore) put(ctx context.Context, key, query string, data []byte) (string, error) {
++	return r.putProved(ctx, key, query, data, "")
++}
++
++func (r *remoteStore) putProved(ctx context.Context, key, query string, data []byte, payload string) (string, error) {
+ 	var etag string
+-	err := r.do(ctx, "put "+key, http.MethodPut, r.objectURL(key, query), data, nil, func(resp *http.Response) error {
++	err := r.doProved(ctx, "put "+key, http.MethodPut, r.objectURL(key, query), data, payload, nil, func(resp *http.Response) error {
+ 		if resp.StatusCode != http.StatusOK {
+ 			return remoteStatusError(resp)
+ 		}
+@@ -47971,16 +47982,55 @@
+ // buildRemoteReadIndex proves that f (size bytes) is the pack id by hashing its
+ // body, and derives the pack's read index from those verified bytes; nil when
+ // no record is longer than one read block.
++// offloadSnapshot is owned and immutable throughout one eligible offload.
++// The body digest excludes the pack footer; the upload digest includes it.
++type offloadSnapshot struct {
++	data   []byte
++	body   [32]byte
++	upload [32]byte
++}
++
++func readOffloadSnapshot(r io.Reader, size int64) (*offloadSnapshot, error) {
++	if size < packHeaderSize+packFooterSize || size > remotePartBytes {
++		return nil, errors.New("remote: out-of-range offload snapshot")
++	}
++	snapshot := &offloadSnapshot{data: make([]byte, size)}
++	if _, err := io.ReadFull(r, snapshot.data); err != nil {
++		return nil, err
++	}
++	cut := len(snapshot.data) - packFooterSize
++	h := sha256.New()
++	h.Write(snapshot.data[:cut])
++	h.Sum(snapshot.body[:0])
++	h.Write(snapshot.data[cut:])
++	h.Sum(snapshot.upload[:0])
++	return snapshot, nil
++}
++
+ func buildRemoteReadIndex(f io.ReaderAt, size int64, id string, objectOffset int64) ([]byte, error) {
++	return buildRemoteReadIndexSource(f, size, id, objectOffset, nil)
++}
++
++func (snapshot *offloadSnapshot) readIndex(id string, objectOffset int64) ([]byte, error) {
++	return buildRemoteReadIndexSource(bytes.NewReader(snapshot.data), int64(len(snapshot.data)), id, objectOffset, snapshot)
++}
++
++func buildRemoteReadIndexSource(f io.ReaderAt, size int64, id string, objectOffset int64, snapshot *offloadSnapshot) ([]byte, error) {
+ 	entries, bodySHA, err := readPackLayout(f, size)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	h := sha256.New()
+-	if _, err := io.Copy(h, io.NewSectionReader(f, 0, size-packFooterSize)); err != nil {
+-		return nil, err
++	var got [32]byte
++	if snapshot != nil {
++		got = snapshot.body
++	} else {
++		h := sha256.New()
++		if _, err := io.Copy(h, io.NewSectionReader(f, 0, size-packFooterSize)); err != nil {
++			return nil, err
++		}
++		h.Sum(got[:0])
+ 	}
+-	if got := hex.EncodeToString(h.Sum(nil)); got != hex.EncodeToString(bodySHA[:]) || got != id {
++	if got != bodySHA || hex.EncodeToString(got[:]) != id {
+ 		return nil, fmt.Errorf("remote: pack %s does not hash to its id; nothing was published", id)
+ 	}
+ 	rawLog := remoteRawBlockLog
+@@ -48009,9 +48059,18 @@
+ 		start := len(data)
+ 		switch {
+ 		case e.codec == packCodecRaw && e.logical > bs:
+-			buf = slices.Grow(buf[:0], int(e.logical))[:e.logical]
+-			if _, err := f.ReadAt(buf, int64(e.off)); err != nil {
+-				return nil, err
++			if snapshot != nil {
++				end := uint64(size - packFooterSize)
++				length := uint64(e.logical)
++				if e.off > end || length > end-e.off {
++					return nil, fmt.Errorf("remote: pack %s raw record outside body", id)
++				}
++				buf = snapshot.data[e.off : e.off+length : e.off+length]
++			} else {
++				buf = slices.Grow(buf[:0], int(e.logical))[:e.logical]
++				if _, err := f.ReadAt(buf, int64(e.off)); err != nil {
++					return nil, err
++				}
+ 			}
+ 			if sha256.Sum256(buf) != e.sha {
+ 				return nil, fmt.Errorf("remote: pack %s record %x is corrupt", id, e.sha[:6])
+@@ -48647,22 +48706,58 @@
+ 		size += int64(len(trailer))
+ 	}
+ 	// The object's SHA-256 names a bundle; a single pack keeps its id.
+-	h := sha256.New()
+-	if _, err := io.Copy(h, io.MultiReader(readers...)); err != nil {
+-		return size, 0, 0, err
++	var prepared *offloadSnapshot
++	var sum string
++	if len(g) == 1 && size >= packHeaderSize+packFooterSize && size <= remotePartBytes {
++		var e error
++		prepared, e = readOffloadSnapshot(readers[0], size)
++		if e != nil {
++			return size, 0, 0, e
++		}
++		sum = hex.EncodeToString(prepared.upload[:])
++	} else {
++		h := sha256.New()
++		if _, e := io.Copy(h, io.MultiReader(readers...)); e != nil {
++			return size, 0, 0, e
++		}
++		sum = hex.EncodeToString(h.Sum(nil))
+ 	}
+-	sum := hex.EncodeToString(h.Sum(nil))
+ 	key := "packs/" + g[0].info.id + packFileSuffix
+ 	if len(g) > 1 {
+ 		key = "bundles/" + sum + remoteBundleSuffix
+ 	}
+-	for _, r := range readers {
+-		r.(io.Seeker).Seek(0, io.SeekStart)
++	if prepared == nil {
++		for _, r := range readers {
++			r.(io.Seeker).Seek(0, io.SeekStart)
++		}
++	}
++	// Derive before PUT so only the compact proof has to remain live
++	// across HEAD/readback. Neither proof may publish the stub alone.
++	var ownedIndex []byte
++	var ownedBody [32]byte
++	owned := prepared != nil
++	if owned {
++		if e := ctx.Err(); e != nil {
++			return size, 0, 0, e
++		}
++		var e error
++		ownedIndex, e = prepared.readIndex(g[0].info.id, members[0].Offset)
++		if e != nil {
++			return size, 0, 0, e
++		}
++		ownedBody = prepared.body
+ 	}
+ 	fireTestHook(hookRemoteBeforeUpload)
+-	if err := rs.upload(ctx, key, io.MultiReader(readers...), size); err != nil {
+-		return size, 0, 0, err
++	var uploadErr error
++	if prepared != nil {
++		_, uploadErr = rs.putProved(ctx, key, "", prepared.data, sum)
++	} else {
++		uploadErr = rs.upload(ctx, key, io.MultiReader(readers...), size)
++	}
++	if uploadErr != nil {
++		return size, 0, 0, uploadErr
+ 	}
++	prepared = nil
+ 	fireTestHook(hookRemoteAfterUpload)
+ 	// Verification reads the stored object back; neither the ETag nor the
+ 	// endpoint's own checksum stands in for it.
+@@ -48694,7 +48789,15 @@
+ 			return size, size, stubs, err
+ 		}
+ 		// The read index comes from the local bytes, which must hash to the pack's id.
+-		ri, err := buildRemoteReadIndex(files[i], m.info.size, m.info.id, members[i].Offset)
++		var ri []byte
++		if owned {
++			if id.bodySHA != ownedBody {
++				return size, size, stubs, fmt.Errorf("remote: original pack %s identity differs from the upload snapshot", m.info.id)
++			}
++			ri = ownedIndex
++		} else {
++			ri, err = buildRemoteReadIndex(files[i], m.info.size, m.info.id, members[i].Offset)
++		}
+ 		if err != nil {
+ 			return size, size, stubs, err
+ 		}
+@@ -103481,7 +103584,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "70d015f6f544a60be9c1fc0a09d1d400b42cb271a6dead47a774c4a86dce1d2e"
++const rgProducerSource = "41598885d24fb1dbbc460bb53bd275a5470082ed9c90e3c03b379902d367a2ca"
+ 
+ // END rgProducerSource
+ 
