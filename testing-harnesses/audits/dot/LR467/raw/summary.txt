@@ -1,0 +1,13 @@
+lane mix mode p50_us p95_us allocated_B p50_wins_vs_deflate p95_wins
+curl range-heavy block32 181.2 599.1 93562 4 2
+curl range-heavy deflate 201.9 563.6 91053 0 0
+curl range-heavy raw 149.1 359.0 84051 6 5
+curl whole-control block32 248.7 786.8 346913 3 3
+curl whole-control deflate 255.2 826.9 346285 0 0
+curl whole-control raw 230.2 539.2 339249 6 6
+jq range-heavy block32 188.0 640.4 89597 2 2
+jq range-heavy deflate 184.2 623.0 91226 0 0
+jq range-heavy raw 134.0 419.8 84194 5 4
+jq whole-control block32 215.8 850.3 346956 2 4
+jq whole-control deflate 216.1 858.0 347062 0 0
+jq whole-control raw 217.5 923.1 339134 3 3
