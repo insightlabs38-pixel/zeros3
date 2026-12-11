@@ -1,0 +1,25 @@
+=== RUN   TestLR486DirectPoint
+    lr486_direct_get_linux_test.go:183: LR486 mode=0 pair=0 direct_calls=128 direct_bytes=663552 reused_first_read=64 p50=23685 p95=109075
+    lr486_direct_get_linux_test.go:183: LR486 mode=1 pair=0 direct_calls=192 direct_bytes=937984 reused_first_read=0 p50=23436 p95=50225
+    lr486_direct_get_linux_test.go:183: LR486 mode=2 pair=0 direct_calls=131 direct_bytes=684032 reused_first_read=61 p50=22233 p95=27311
+    lr486_direct_get_linux_test.go:183: LR486 mode=1 pair=1 direct_calls=192 direct_bytes=929792 reused_first_read=0 p50=23125 p95=50275
+    lr486_direct_get_linux_test.go:183: LR486 mode=2 pair=1 direct_calls=129 direct_bytes=667648 reused_first_read=63 p50=22303 p95=30827
+    lr486_direct_get_linux_test.go:183: LR486 mode=0 pair=1 direct_calls=133 direct_bytes=700416 reused_first_read=59 p50=22624 p95=55654
+    lr486_direct_get_linux_test.go:183: LR486 mode=2 pair=2 direct_calls=126 direct_bytes=647168 reused_first_read=66 p50=22684 p95=103235
+    lr486_direct_get_linux_test.go:183: LR486 mode=0 pair=2 direct_calls=129 direct_bytes=671744 reused_first_read=63 p50=22624 p95=106330
+    lr486_direct_get_linux_test.go:183: LR486 mode=1 pair=2 direct_calls=192 direct_bytes=917504 reused_first_read=0 p50=22804 p95=31137
+    lr486_direct_get_linux_test.go:183: LR486 mode=0 pair=3 direct_calls=128 direct_bytes=663552 reused_first_read=64 p50=23085 p95=70957
+    lr486_direct_get_linux_test.go:183: LR486 mode=1 pair=3 direct_calls=192 direct_bytes=933888 reused_first_read=0 p50=23585 p95=48673
+    lr486_direct_get_linux_test.go:183: LR486 mode=2 pair=3 direct_calls=129 direct_bytes=675840 reused_first_read=63 p50=23205 p95=37556
+    lr486_direct_get_linux_test.go:183: LR486 mode=1 pair=4 direct_calls=192 direct_bytes=925696 reused_first_read=0 p50=23776 p95=78708
+    lr486_direct_get_linux_test.go:183: LR486 mode=2 pair=4 direct_calls=127 direct_bytes=655360 reused_first_read=65 p50=23766 p95=156295
+    lr486_direct_get_linux_test.go:183: LR486 mode=0 pair=4 direct_calls=128 direct_bytes=655360 reused_first_read=64 p50=23235 p95=133881
+    lr486_direct_get_linux_test.go:183: LR486 mode=2 pair=5 direct_calls=127 direct_bytes=659456 reused_first_read=65 p50=22864 p95=50896
+    lr486_direct_get_linux_test.go:183: LR486 mode=0 pair=5 direct_calls=130 direct_bytes=684032 reused_first_read=62 p50=22594 p95=51147
+    lr486_direct_get_linux_test.go:183: LR486 mode=1 pair=5 direct_calls=192 direct_bytes=933888 reused_first_read=0 p50=23546 p95=71818
+    lr486_direct_get_linux_test.go:183: LR486 mode=0 pair=6 direct_calls=133 direct_bytes=700416 reused_first_read=59 p50=23335 p95=83005
+    lr486_direct_get_linux_test.go:183: LR486 mode=1 pair=6 direct_calls=192 direct_bytes=929792 reused_first_read=0 p50=23355 p95=76044
+    lr486_direct_get_linux_test.go:183: LR486 mode=2 pair=6 direct_calls=127 direct_bytes=655360 reused_first_read=65 p50=22894 p95=28603
+--- PASS: TestLR486DirectPoint (2.50s)
+PASS
+ok  	zeros3	2.508s
