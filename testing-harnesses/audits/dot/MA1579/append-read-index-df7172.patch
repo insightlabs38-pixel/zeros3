@@ -1,0 +1,44 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -48619,24 +48619,26 @@
+ 				return nil, err
+ 			}
+ 			n := int(binary.LittleEndian.Uint16(bh[2:4]))
+-			tbl := make([]byte, packBlockHeader+n*packBlockEntry)
+-			if len(tbl) > int(e.stored) {
++			tblBytes := packBlockHeader + n*packBlockEntry
++			if tblBytes > int(e.stored) {
+ 				return nil, fmt.Errorf("remote: pack %s record %x has a truncated block table", id, e.sha[:6])
+ 			}
++			// Fill the output region directly. This table is retained only
++			// after the same shape validation as the staged record.
++			data = slices.Grow(data, tblBytes)[:len(data)+tblBytes]
++			tbl := data[start:]
+ 			if _, err := f.ReadAt(tbl, int64(e.off)); err != nil {
+ 				return nil, err
+ 			}
+ 			if _, err := parsePackBlocksCodec(e.codec, tbl, int(e.stored), e.logical); err != nil {
+ 				return nil, fmt.Errorf("remote: pack %s record %x: %w", id, e.sha[:6], err)
+ 			}
+-			data = append(data, tbl...)
+ 			kind = remoteReadTable
+ 		case (e.codec == packCodecDict || e.codec == packCodecNativeDict) && cited[e.sha]:
+-			rec := make([]byte, e.stored)
+-			if _, err := f.ReadAt(rec, int64(e.off)); err != nil {
++			data = slices.Grow(data, int(e.stored))[:len(data)+int(e.stored)]
++			if _, err := f.ReadAt(data[start:], int64(e.off)); err != nil {
+ 				return nil, err
+ 			}
+-			data = append(data, rec...)
+ 			kind = remoteReadRecord
+ 		default:
+ 			continue
+@@ -104075,7 +104077,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "8337c7e0fc87a1c0851bb2c3e7229a41499fa50329569539ca7302ea603f01b2"
++const rgProducerSource = "54c2b991ec48ac7a2551e1c46a6fd0db9bac900710fb4ddafab3c1b81f9ac5fb"
+ 
+ // END rgProducerSource
+ 

@@ -1,0 +1,32 @@
+=== RUN   TestMA1527SignedPackAndBundle
+=== RUN   TestMA1527SignedPackAndBundle/single-put
+    ma1527_signed_test.go:98: MA1527 exact lane=single-put packs=6 signed=24 gets=12 verified=6750426
+=== RUN   TestMA1527SignedPackAndBundle/bundle
+    ma1527_signed_test.go:98: MA1527 exact lane=bundle packs=8 signed=24 gets=13 verified=8696007
+=== RUN   TestMA1527SignedPackAndBundle/multipart-single
+    ma1527_signed_test.go:98: MA1527 exact lane=multipart-single packs=4 signed=12 gets=8 verified=29862644
+=== RUN   TestMA1527SignedPackAndBundle/multipart-reuse
+    ma1527_signed_test.go:98: MA1527 exact lane=multipart-reuse packs=2 signed=12 gets=4 verified=56679636
+--- PASS: TestMA1527SignedPackAndBundle (18.37s)
+    --- PASS: TestMA1527SignedPackAndBundle/single-put (1.31s)
+    --- PASS: TestMA1527SignedPackAndBundle/bundle (1.24s)
+    --- PASS: TestMA1527SignedPackAndBundle/multipart-single (5.55s)
+    --- PASS: TestMA1527SignedPackAndBundle/multipart-reuse (10.27s)
+=== RUN   TestMA1527BoundedMultipartBuffers
+=== RUN   TestMA1527BoundedMultipartBuffers/small
+    ma1527_test.go:167: MA1527 buffer fixture=small pair=0 logical=18976472 parts=4 retries=0 heap_bytes=19454408 wall_ns=139923274
+    ma1527_test.go:167: MA1527 buffer fixture=small pair=1 logical=18976472 parts=4 retries=0 heap_bytes=19577480 wall_ns=125640662
+=== RUN   TestMA1527BoundedMultipartBuffers/many
+    ma1527_test.go:167: MA1527 buffer fixture=many pair=0 logical=64801772 parts=13 retries=1 heap_bytes=66315408 wall_ns=471031245
+    ma1527_test.go:167: MA1527 buffer fixture=many pair=1 logical=64801772 parts=13 retries=1 heap_bytes=66160248 wall_ns=521654704
+--- PASS: TestMA1527BoundedMultipartBuffers (1.70s)
+    --- PASS: TestMA1527BoundedMultipartBuffers/small (0.30s)
+    --- PASS: TestMA1527BoundedMultipartBuffers/many (1.37s)
+=== RUN   TestDF22RemoteOffloadReadRecallCollect
+    zeros3_df22_remote_test.go:156: offload: {DryRun:false KeptMetadata:1 Packs:16 Objects:10 Bundles:4 PackBytes:16917531 ObjectBytes:16918681 VerifyBytes:16918681 StubBytes:131072 PendingPacks:0 PendingBytes:0 Remote:{Gets:26 GetBytes:18072508 Puts:10 PutBytes:16918681 Heads:10 Deletes:0 Lists:0 Posts:0 Retries:0 Failures:0 PageHits:0 PageMisses:0 Evictions:0 PrefetchPages:0 Waits:0 Invalidated:0 CacheBytes:0 LinkRTTms:1.4949017263173525 LinkMBps:281.7478615939605 DiskHits:0 DiskMisses:0 DiskWrites:0 DiskCorrupt:0 DiskEvictions:0 DiskSkips:0 DiskBytes:0}}
+--- PASS: TestDF22RemoteOffloadReadRecallCollect (3.63s)
+=== RUN   TestDF23RemoteSpanRaw
+    zeros3_df23_test.go:120: 4 KiB range: 28672 remote bytes per read with the read index, 88064 without
+--- PASS: TestDF23RemoteSpanRaw (1.06s)
+PASS
+ok  	zeros3	25.808s
