@@ -1,0 +1,35 @@
+=== RUN   TestMA1684GCDryLeafPath
+=== RUN   TestMA1684GCDryLeafPath/2048
+    ma1684_test.go:73: MA1684 row entries=2048 manifests=512 arm=0 pair=0 alloc=2959928 count=34495 cpu_ns=11841000 wall_ns=11232316
+    ma1684_test.go:73: MA1684 row entries=2048 manifests=512 arm=1 pair=0 alloc=2591280 count=31934 cpu_ns=11736000 wall_ns=10718605
+    ma1684_test.go:73: MA1684 row entries=2048 manifests=512 arm=1 pair=1 alloc=2591000 count=31931 cpu_ns=9254000 wall_ns=8909354
+    ma1684_test.go:73: MA1684 row entries=2048 manifests=512 arm=0 pair=1 alloc=2951728 count=34493 cpu_ns=10660000 wall_ns=9872563
+    ma1684_test.go:73: MA1684 row entries=2048 manifests=512 arm=0 pair=2 alloc=2943608 count=34492 cpu_ns=10501000 wall_ns=9685110
+    ma1684_test.go:73: MA1684 row entries=2048 manifests=512 arm=1 pair=2 alloc=2582880 count=31930 cpu_ns=9218000 wall_ns=8693758
+    ma1684_test.go:73: MA1684 row entries=2048 manifests=512 arm=1 pair=3 alloc=2591264 count=31933 cpu_ns=9712000 wall_ns=9131920
+    ma1684_test.go:73: MA1684 row entries=2048 manifests=512 arm=0 pair=3 alloc=2951560 count=34492 cpu_ns=11035000 wall_ns=10632049
+    ma1684_test.go:73: MA1684 row entries=2048 manifests=512 arm=0 pair=4 alloc=2943496 count=34491 cpu_ns=10182000 wall_ns=9531889
+    ma1684_test.go:73: MA1684 row entries=2048 manifests=512 arm=1 pair=4 alloc=2582768 count=31929 cpu_ns=9154000 wall_ns=8782417
+    ma1684_test.go:73: MA1684 row entries=2048 manifests=512 arm=1 pair=5 alloc=2591376 count=31934 cpu_ns=9370000 wall_ns=8657208
+    ma1684_test.go:73: MA1684 row entries=2048 manifests=512 arm=0 pair=5 alloc=2951448 count=34491 cpu_ns=10960000 wall_ns=10435883
+    ma1684_test.go:73: MA1684 row entries=2048 manifests=512 arm=0 pair=6 alloc=2951712 count=34493 cpu_ns=9902000 wall_ns=9267720
+    ma1684_test.go:73: MA1684 row entries=2048 manifests=512 arm=1 pair=6 alloc=2591000 count=31931 cpu_ns=12745000 wall_ns=12422923
+=== RUN   TestMA1684GCDryLeafPath/10240
+    ma1684_test.go:73: MA1684 row entries=10240 manifests=2560 arm=0 pair=0 alloc=14660128 count=157197 cpu_ns=59023000 wall_ns=54781173
+    ma1684_test.go:73: MA1684 row entries=10240 manifests=2560 arm=1 pair=0 alloc=12684840 count=144387 cpu_ns=57871000 wall_ns=54955446
+    ma1684_test.go:73: MA1684 row entries=10240 manifests=2560 arm=1 pair=1 alloc=12684856 count=144387 cpu_ns=59160000 wall_ns=56130445
+    ma1684_test.go:73: MA1684 row entries=10240 manifests=2560 arm=0 pair=1 alloc=14659768 count=157195 cpu_ns=63992000 wall_ns=59828239
+    ma1684_test.go:73: MA1684 row entries=10240 manifests=2560 arm=0 pair=2 alloc=14651088 count=157188 cpu_ns=59584000 wall_ns=55862735
+    ma1684_test.go:73: MA1684 row entries=10240 manifests=2560 arm=1 pair=2 alloc=12684712 count=144386 cpu_ns=52218000 wall_ns=48980523
+    ma1684_test.go:73: MA1684 row entries=10240 manifests=2560 arm=1 pair=3 alloc=12676216 count=144382 cpu_ns=51148000 wall_ns=48458296
+    ma1684_test.go:73: MA1684 row entries=10240 manifests=2560 arm=0 pair=3 alloc=14659304 count=157190 cpu_ns=59013000 wall_ns=55149241
+    ma1684_test.go:73: MA1684 row entries=10240 manifests=2560 arm=0 pair=4 alloc=14651104 count=157188 cpu_ns=61846000 wall_ns=58225026
+    ma1684_test.go:73: MA1684 row entries=10240 manifests=2560 arm=1 pair=4 alloc=12684904 count=144388 cpu_ns=54242000 wall_ns=51096886
+    ma1684_test.go:73: MA1684 row entries=10240 manifests=2560 arm=1 pair=5 alloc=12684904 count=144388 cpu_ns=53553000 wall_ns=50455255
+    ma1684_test.go:73: MA1684 row entries=10240 manifests=2560 arm=0 pair=5 alloc=14642904 count=157186 cpu_ns=57128000 wall_ns=53721255
+    ma1684_test.go:73: MA1684 row entries=10240 manifests=2560 arm=0 pair=6 alloc=14651104 count=157188 cpu_ns=60954000 wall_ns=57277629
+    ma1684_test.go:73: MA1684 row entries=10240 manifests=2560 arm=1 pair=6 alloc=12676512 count=144384 cpu_ns=61736000 wall_ns=58806281
+--- PASS: TestMA1684GCDryLeafPath (1.39s)
+    --- PASS: TestMA1684GCDryLeafPath/2048 (0.22s)
+    --- PASS: TestMA1684GCDryLeafPath/10240 (1.17s)
+PASS
