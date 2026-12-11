@@ -1,0 +1,28 @@
+=== RUN   TestMA1517RawSizeStrataShadow
+    ma1517_test.go:165: MA1517 shadow family=go-git shape=metadata mode=0 n=96 matched_budget=0 fp=14 fn=4 read=13274574 missed=610930 unnecessary=6210157 mae=0.058644
+    ma1517_test.go:165: MA1517 shadow family=go-git shape=metadata mode=1 n=96 matched_budget=96 fp=20 fn=14 read=2859690 missed=2116285 unnecessary=9199169 mae=0.198073
+    ma1517_test.go:165: MA1517 shadow family=go-git shape=metadata mode=2 n=96 matched_budget=96 fp=9 fn=2 read=12695052 missed=294480 unnecessary=4100230 mae=0.061777
+    ma1517_test.go:165: MA1517 shadow family=go-git shape=mixed mode=0 n=96 matched_budget=0 fp=0 fn=11 read=16657166 missed=8156346 unnecessary=0 mae=0.188943
+    ma1517_test.go:165: MA1517 shadow family=go-git shape=mixed mode=1 n=96 matched_budget=43 fp=6 fn=3 read=14267269 missed=2224458 unnecessary=11640423 mae=0.192198
+    ma1517_test.go:165: MA1517 shadow family=go-git shape=mixed mode=2 n=96 matched_budget=43 fp=6 fn=3 read=16273699 missed=2224458 unnecessary=11640423 mae=0.188528
+    ma1517_test.go:165: MA1517 shadow family=go-git shape=wide mode=0 n=96 matched_budget=0 fp=8 fn=35 read=18432984 missed=55284726 unnecessary=42008896 mae=0.264618
+    ma1517_test.go:165: MA1517 shadow family=go-git shape=wide mode=1 n=96 matched_budget=33 fp=7 fn=33 read=16985010 missed=49925481 unnecessary=36757784 mae=0.254392
+    ma1517_test.go:165: MA1517 shadow family=go-git shape=wide mode=2 n=96 matched_budget=33 fp=7 fn=33 read=17637867 missed=49925481 unnecessary=36757784 mae=0.254538
+    ma1517_test.go:165: MA1517 shadow family=go-git shape=cluster mode=0 n=96 matched_budget=0 fp=1 fn=5 read=13275694 missed=784290 unnecessary=458278 mae=0.038843
+    ma1517_test.go:165: MA1517 shadow family=go-git shape=cluster mode=1 n=96 matched_budget=96 fp=13 fn=9 read=2904006 missed=1470578 unnecessary=5819088 mae=0.182451
+    ma1517_test.go:165: MA1517 shadow family=go-git shape=cluster mode=2 n=96 matched_budget=96 fp=15 fn=6 read=12685297 missed=974780 unnecessary=6743543 mae=0.067911
+    ma1517_test.go:165: MA1517 shadow family=curl-ffmpeg shape=metadata mode=0 n=96 matched_budget=0 fp=0 fn=10 read=13330436 missed=1202234 unnecessary=0 mae=0.057993
+    ma1517_test.go:165: MA1517 shadow family=curl-ffmpeg shape=metadata mode=1 n=96 matched_budget=96 fp=13 fn=20 read=2838407 missed=3040402 unnecessary=5910426 mae=0.188641
+    ma1517_test.go:165: MA1517 shadow family=curl-ffmpeg shape=metadata mode=2 n=96 matched_budget=96 fp=2 fn=10 read=12733938 missed=1272762 unnecessary=885244 mae=0.066147
+    ma1517_test.go:165: MA1517 shadow family=curl-ffmpeg shape=mixed mode=0 n=96 matched_budget=0 fp=30 fn=16 read=16530136 missed=8016336 unnecessary=58682852 mae=0.233575
+    ma1517_test.go:165: MA1517 shadow family=curl-ffmpeg shape=mixed mode=1 n=96 matched_budget=50 fp=20 fn=14 read=14630071 missed=8139333 unnecessary=39931598 mae=0.210762
+    ma1517_test.go:165: MA1517 shadow family=curl-ffmpeg shape=mixed mode=2 n=96 matched_budget=50 fp=20 fn=14 read=16232702 missed=8139333 unnecessary=39931598 mae=0.209040
+    ma1517_test.go:165: MA1517 shadow family=curl-ffmpeg shape=wide mode=0 n=96 matched_budget=0 fp=20 fn=17 read=19617583 missed=25732613 unnecessary=105762571 mae=0.239909
+    ma1517_test.go:165: MA1517 shadow family=curl-ffmpeg shape=wide mode=1 n=96 matched_budget=42 fp=10 fn=20 read=17355434 missed=33108125 unnecessary=54564600 mae=0.254117
+    ma1517_test.go:165: MA1517 shadow family=curl-ffmpeg shape=wide mode=2 n=96 matched_budget=42 fp=10 fn=20 read=18775268 missed=33108125 unnecessary=54564600 mae=0.250085
+    ma1517_test.go:165: MA1517 shadow family=curl-ffmpeg shape=cluster mode=0 n=96 matched_budget=0 fp=0 fn=12 read=13306217 missed=1435844 unnecessary=0 mae=0.028672
+    ma1517_test.go:165: MA1517 shadow family=curl-ffmpeg shape=cluster mode=1 n=96 matched_budget=96 fp=15 fn=35 read=2810328 missed=4552533 unnecessary=7205495 mae=0.186376
+    ma1517_test.go:165: MA1517 shadow family=curl-ffmpeg shape=cluster mode=2 n=96 matched_budget=96 fp=5 fn=17 read=12748548 missed=2125263 unnecessary=2576065 mae=0.069459
+--- PASS: TestMA1517RawSizeStrataShadow (0.65s)
+PASS
+ok  	zeros3	0.661s
