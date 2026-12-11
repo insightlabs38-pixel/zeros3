@@ -1,0 +1,169 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -26082,9 +26082,8 @@
+ 	return nil
+ }
+ 
+-// parsePruneHistoryPayload validates a prune frame's structure. Live code
+-// calls it before appending so a frame replay would reject is never
+-// journaled; replay calls it so a malformed frame is journal corruption.
++// parsePruneHistoryPayload validates a prune frame's wire form during
++// replay or when generated values require JSON normalization.
+ func parsePruneHistoryPayload(payload []byte) (journalPruneHistoryPayload, error) {
+ 	var p journalPruneHistoryPayload
+ 	dec := json.NewDecoder(bytes.NewReader(payload))
+@@ -26092,19 +26091,36 @@
+ 	if err := dec.Decode(&p); err != nil {
+ 		return p, fmt.Errorf("prune-history: %w", err)
+ 	}
+-	if dec.More() || len(p.Entries) == 0 {
++	if dec.More() {
+ 		return p, errors.New("prune-history: trailing data or no entries")
+ 	}
++	return p, validatePruneHistoryEntries(p)
++}
++
++func validatePruneHistoryEntries(p journalPruneHistoryPayload) error {
++	if len(p.Entries) == 0 {
++		return errors.New("prune-history: trailing data or no entries")
++	}
+ 	for _, e := range p.Entries {
+ 		if e.Bucket == "" || e.Key == "" || !utf8.ValidString(e.Bucket) || !utf8.ValidString(e.Key) || len(e.VersionIDs) == 0 {
+-			return p, errors.New("prune-history: malformed entry")
++			return errors.New("prune-history: malformed entry")
+ 		}
+ 		for _, id := range e.VersionIDs {
+ 			if _, ok := nsParseUUID(id); !ok {
+-				return p, fmt.Errorf("prune-history: malformed version ID %q", id)
++				return fmt.Errorf("prune-history: malformed version ID %q", id)
+ 			}
+ 		}
+ 	}
++	return nil
++}
++
++// resolveGeneratedPruneFrame reuses in-process values if they have the
++// same valid form as replay. An invalid generated value goes through the
++// normal parser: JSON may normalize legacy non-UTF-8 names or IDs.
++func resolveGeneratedPruneFrame(p journalPruneHistoryPayload, payload []byte) (journalPruneHistoryPayload, error) {
++	if e := validatePruneHistoryEntries(p); e != nil {
++		return parsePruneHistoryPayload(payload)
++	}
+ 	return p, nil
+ }
+ 
+@@ -27610,6 +27626,14 @@
+ // roughly target bytes each.
+ func buildPruneFrames(vs []historyPruneVersion, target int) ([][]byte, error) {
+ 	var frames [][]byte
++	err := visitPruneFrames(vs, target, func(p []byte) error { frames = append(frames, p); return nil })
++	if err != nil {
++		return nil, err
++	}
++	return frames, nil
++}
++
++func walkPruneFrameEntries(vs []historyPruneVersion, target int, use func(journalPruneHistoryPayload) error) error {
+ 	for start := 0; start < len(vs); {
+ 		// Find the same split and count contiguous key groups.
+ 		end, groups, estimate := start, 0, 0
+@@ -27641,14 +27665,42 @@
+ 				groupStart = i
+ 			}
+ 		}
+-		b, e := json.Marshal(rb)
+-		if e != nil {
+-			return nil, e
++		if e := use(rb); e != nil {
++			return e
+ 		}
+-		frames = append(frames, b)
+ 		start = end
+ 	}
+-	return frames, nil
++	return nil
++}
++
++// visitPruneFrames hands the consumer owned payload bytes.
++func visitPruneFrames(vs []historyPruneVersion, target int, use func([]byte) error) error {
++	return walkPruneFrameEntries(vs, target, func(frame journalPruneHistoryPayload) error {
++		b, e := json.Marshal(frame)
++		if e != nil {
++			return e
++		}
++		return use(b)
++	})
++}
++
++// visitPruneFramesBorrowed hands the synchronous apply consumer a
++// slice valid until use returns. The standard encoder appends one
++// newline, which is not part of the existing journal payload.
++func visitPruneFramesBorrowed(vs []historyPruneVersion, target int, use func(journalPruneHistoryPayload, []byte) error) error {
++	var buffer bytes.Buffer
++	encoder := json.NewEncoder(&buffer)
++	return walkPruneFrameEntries(vs, target, func(frame journalPruneHistoryPayload) error {
++		buffer.Reset()
++		if e := encoder.Encode(frame); e != nil {
++			return e
++		}
++		encoded := buffer.Bytes()
++		if len(encoded) == 0 || encoded[len(encoded)-1] != '\n' {
++			return errors.New("prune-history: encoder did not terminate the frame")
++		}
++		return use(frame, encoded[:len(encoded)-1:len(encoded)-1])
++	})
+ }
+ 
+ // ApplyHistoryPrune durably retires res.Versions: FORMAT.json is raised to
+@@ -27668,17 +27720,20 @@
+ 		res.Applied = true
+ 		return nil
+ 	}
+-	frames, err := buildPruneFrames(res.Versions, frameTarget)
+-	if err != nil {
+-		return err
+-	}
+-	fireTestHook(hookPruneBeforeFormat)
+-	if err := s.ensureStoreFormat(storeFormatVersionHistoryPrune); err != nil {
+-		return fmt.Errorf("upgrading store format: %w", err)
+-	}
+-	fireTestHook(hookPruneAfterFormat)
+-	for _, payload := range frames {
+-		p, err := parsePruneHistoryPayload(payload)
++	// A frame contains only strings and slices of strings; encoding it
++	// needs no user-defined marshaler. Keep only the current wire frame
++	// live as the journal commits each of them in the original order.
++	started := false
++	err := visitPruneFramesBorrowed(res.Versions, frameTarget, func(frame journalPruneHistoryPayload, payload []byte) error {
++		if !started {
++			fireTestHook(hookPruneBeforeFormat)
++			if err := s.ensureStoreFormat(storeFormatVersionHistoryPrune); err != nil {
++				return fmt.Errorf("upgrading store format: %w", err)
++			}
++			fireTestHook(hookPruneAfterFormat)
++			started = true
++		}
++		p, err := resolveGeneratedPruneFrame(frame, payload)
+ 		if err != nil {
+ 			return err
+ 		}
+@@ -27688,6 +27743,10 @@
+ 		}
+ 		res.JournalFrames++
+ 		fireTestHook(hookPruneAfterFrame)
++		return nil
++	})
++	if err != nil {
++		return err
+ 	}
+ 	res.Applied = true
+ 	return nil
+@@ -103802,7 +103861,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "5b18a1df1a65453abae69f9e543900c8bea3ca03963861ba7eee3c8ba95e5469"
++const rgProducerSource = "3b7899c30c41f40bfe5508ec5677a0e091b7ad7b86e6c870342ff6dc39b417aa"
+ 
+ // END rgProducerSource
+ 
