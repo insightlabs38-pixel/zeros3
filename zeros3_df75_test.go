@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"errors"
 	"log"
+	"os"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -114,6 +115,7 @@ func TestDF75SharedOpenUnconfirmedUnitDegraded(t *testing.T) {
 // that cannot use units (J2, segments off) says so at open (F27 P2) and
 // publishes split.
 func TestDF75WriterSelection(t *testing.T) {
+	t.Setenv("ZEROS3_PUBLICATION", "") // each case sets the mode itself
 	read := func(t *testing.T, dir string) storeFormat {
 		t.Helper()
 		f, err := loadOrInitFormat(dir, filepath.Join(dir, "FORMAT.json"))
@@ -251,4 +253,64 @@ func df75UnitRecords(t *testing.T, dir string) int {
 		n += len(units)
 	}
 	return n
+}
+
+// TestDF75SealSyncFailureBlocksRetirement: the journal fsync before a seal
+// fails once. A later fsync may succeed without the failed pages ever having
+// reached the device, so no later seal of this process retires units, later
+// commits fail (poisoned), and the next open is exact (units redo the frames).
+func TestDF75SealSyncFailureBlocksRetirement(t *testing.T) {
+	useProductionLayout(t)
+	df56Writer(t, true)
+	dir := t.TempDir()
+	s, err := OpenStore(dir)
+	mustOK(t, err)
+	mustOK(t, s.CreateBucket("b"))
+	want := map[string][]byte{}
+	for i := range 6 {
+		k := "k" + string(rune('0'+i))
+		want[k] = []byte("acknowledged " + k)
+		mustOK2(s.PutObject("b", k, want[k], "", nil))
+	}
+	failed := 0
+	testJournalFault = func(point string, _ int) (int, error) {
+		if point == faultJournalSync && failed == 0 {
+			failed++
+			return 0, syscall.EIO
+		}
+		return 0, nil
+	}
+	defer func() { testJournalFault = nil }()
+	s.sealSegments()
+	if failed != 1 {
+		t.Fatalf("the seal did not sync the journal (%d)", failed)
+	}
+	open := func() int {
+		ents, _ := os.ReadDir(filepath.Join(dir, segDirName))
+		n := 0
+		for _, e := range ents {
+			if _, _, ok := parseSegName(e.Name()); ok {
+				n++
+			}
+		}
+		return n
+	}
+	if open() == 0 {
+		t.Fatal("a segment holding units was sealed after the journal fsync failed")
+	}
+	s.sealSegments() // the fsync would succeed now: still no retirement
+	if open() == 0 {
+		t.Fatal("a later seal retired units after a failed journal fsync")
+	}
+	if _, err := s.PutObject("b", "later", []byte("x"), "", nil); err == nil || !strings.Contains(err.Error(), "poisoned") {
+		t.Fatalf("commit after a failed journal fsync: %v", err)
+	}
+	s.Close()
+	testJournalFault = nil
+	want["later"] = nil
+	s2 := df56Check(t, dir, want)
+	if vr, err := s2.Verify(true); err != nil || !vr.OK() {
+		t.Fatalf("verify -deep: %v %+v", err, vr.Issues)
+	}
+	mustOK(t, s2.Close())
 }

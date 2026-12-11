@@ -16451,11 +16451,24 @@ type segUnitRef struct{ seg *segment }
 // txnBeforeSeal makes visibility.log durable before a segment that may hold
 // units stops being an open segment. It takes no journal lock: a commit holds
 // that lock while it waits for segment leadership.
+//
+// DF75: a failed fsync is never retried to retire units. Linux may mark the
+// pages of a failed writeback clean, so a later fsync of the same file can
+// succeed although those frames never reached the device; their units are
+// then the only durable copy. The first failure therefore blocks every later
+// seal of this process (unit-bearing segments stay open segments, redone by
+// the next owner open) and fails later commits (the journal's durability is
+// unknown, as after a failed journal fsync on the split path).
 func (s *Store) txnBeforeSeal() error {
 	if !s.txnFenced || s.journal == nil {
 		return nil
 	}
+	if p := s.journal.sealSyncFailed.Load(); p != nil {
+		return fmt.Errorf("an earlier journal fsync failed; segments that may hold units stay unsealed until the store is reopened: %w", *p)
+	}
 	if err := s.journal.syncFile(); err != nil {
+		err = fmt.Errorf("journal: fsync before a seal failed: %w", err)
+		s.journal.sealSyncFailed.CompareAndSwap(nil, &err)
 		return err
 	}
 	fireTestHook(hookTxnJournalSynced)
@@ -19205,6 +19218,9 @@ type Journal struct {
 	// prevTail holds the journal's last bytes before tailAt (section 4e).
 	prevTail []byte
 	tailAt   int64
+	// sealSyncFailed is set (without mu: a seal may not take it) when the
+	// fsync before a seal failed; the next append treats it as poison.
+	sealSyncFailed atomic.Pointer[error]
 }
 
 // tailBefore returns the up to txnTailBytes journal bytes that end at off.
@@ -19718,6 +19734,9 @@ func (j *Journal) appendFramesWith(recs []journalFrameIn, commit txnCommitFunc) 
 	j.mu.Lock()
 	defer j.mu.Unlock()
 
+	if p := j.sealSyncFailed.Load(); p != nil && j.poisoned == nil {
+		j.poisoned = *p
+	}
 	if j.poisoned != nil {
 		return 0, fmt.Errorf("journal: poisoned by a prior durability failure, refusing further mutations until the store is reopened: %w", j.poisoned)
 	}
