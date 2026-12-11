@@ -103,50 +103,50 @@ import (
 //    18114    Visibility journal (append-only, checksummed)
 //    20656    Store: format, namespace, and object CRUD
 //    21484    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    27732    Version history/restore, history pruning, ListObjectsV2
-//    28356    SigV4 authentication (header and presigned-URL)
-//    29597    Request payload checksums and S3-shaped XML error/response types
-//    30322    HTTP routing and S3 operation handlers
-//    31180    Conditional operations (PUT/GET/HEAD preconditions)
-//    32442    CopyObject
-//    32728    Multipart upload
-//    34189    Stats and reachability scanning
-//    37191    Verify
-//    37407    Store locking and safe offline GC
-//    37738    Offline compaction (`zeros3 compact`)
-//    39380    Pack reclamation and repacking (`zeros3 repack`)
-//    41468    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    41928    Online maintenance: epochs, pins, live GC and repack (B4)
-//    44706    Optimization scheduling: dirty families, bounded slices (DF27)
-//    45218    Physical tiers: status and pack movement (`zeros3 tier`)
-//    45731    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    46942    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    50372    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    52895    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    53853    Delta sync client, credentials, and parallel transfer
-//    57137    Bulk logical-chunk transport (v2)
-//    58051    Recursive directory sync
-//    58356    Remote replication (`zeros3 replicate`)
-//    59467    Peer-assisted corruption repair (`zeros3 repair`)
-//    60169    Namespace (prefix/bucket) replication
-//    62208    Copy-on-write namespace fork (`zeros3 fork`)
-//    62416    Snapshots and restore
-//    63908    Structural diff and inspect (introspection)
-//    66523    Portable snapshot bundles (`zeros3 bundle`)
-//    67774    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    68646    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//    87899    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//    99308    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   106207    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   107293    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   108426    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   109602    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   110546    Verified decoded-window cache (B9)
-//   112832    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   114122    Windowed and estimated similarity deltas (extracted dcore)
-//   116203    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   124324    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   130596    CLI dispatch, HTTP server/startup, and main
+//    27734    Version history/restore, history pruning, ListObjectsV2
+//    28358    SigV4 authentication (header and presigned-URL)
+//    29599    Request payload checksums and S3-shaped XML error/response types
+//    30324    HTTP routing and S3 operation handlers
+//    31182    Conditional operations (PUT/GET/HEAD preconditions)
+//    32444    CopyObject
+//    32730    Multipart upload
+//    34191    Stats and reachability scanning
+//    37193    Verify
+//    37409    Store locking and safe offline GC
+//    37740    Offline compaction (`zeros3 compact`)
+//    39382    Pack reclamation and repacking (`zeros3 repack`)
+//    41470    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    41930    Online maintenance: epochs, pins, live GC and repack (B4)
+//    44708    Optimization scheduling: dirty families, bounded slices (DF27)
+//    45220    Physical tiers: status and pack movement (`zeros3 tier`)
+//    45733    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    46944    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    50374    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    52897    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    53855    Delta sync client, credentials, and parallel transfer
+//    57139    Bulk logical-chunk transport (v2)
+//    58053    Recursive directory sync
+//    58358    Remote replication (`zeros3 replicate`)
+//    59469    Peer-assisted corruption repair (`zeros3 repair`)
+//    60171    Namespace (prefix/bucket) replication
+//    62210    Copy-on-write namespace fork (`zeros3 fork`)
+//    62418    Snapshots and restore
+//    63910    Structural diff and inspect (introspection)
+//    66530    Portable snapshot bundles (`zeros3 bundle`)
+//    67781    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    68653    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//    87906    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//    99315    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   106214    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   107300    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   108433    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   109609    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   110553    Verified decoded-window cache (B9)
+//   112839    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   114129    Windowed and estimated similarity deltas (extracted dcore)
+//   116210    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   124331    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   130603    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -26591,7 +26591,9 @@ func (s *Store) applyRecord(rec journalRecord) error {
 			if rec.payload[3] == journalBinPut2[3] {
 				allowed = s.compact2AllowedNow
 			}
-			if !allowed() && !s.refreshSharedFormat() {
+			// A shared reader may have loaded FORMAT.json before the owner raised
+			// the fence; it rereads it, and the frame needs the fence either way.
+			if !allowed() && !(s.refreshSharedFormat() && allowed()) {
 				return fmt.Errorf("seq %d: compact PUT lacks its required format markers", rec.seq)
 			}
 			sum, hasPrev, err = decodeJournalBinPutTo(rec.payload, &p, &prev, &prevSum, s.replayIn, &ck)
@@ -26674,7 +26676,7 @@ func (s *Store) applyRecord(rec journalRecord) error {
 		var err error
 		var ck string
 		if bytes.HasPrefix(rec.payload, []byte(journalBinDelete)) {
-			if !s.compact2AllowedNow() && !s.refreshSharedFormat() {
+			if !s.compact2AllowedNow() && !(s.refreshSharedFormat() && s.compact2AllowedNow()) {
 				return fmt.Errorf("seq %d: compact DELETE lacks its required format marker", rec.seq)
 			}
 			if sum, err = decodeJournalBinDeleteTo(rec.payload, &p, s.replayIn, &ck); err != nil {
@@ -104554,7 +104556,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "637d88f7ec5168aa7a8719130da505a7a4b81dc9b9b4a37df99b7496773cec29"
+const rgProducerSource = "1c3efd1bb63efd3b8dd1d072277ab105f60a2cf6c7bf6f1f227eb27e401c5b28"
 
 // END rgProducerSource
 

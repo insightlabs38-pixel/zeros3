@@ -272,6 +272,14 @@ func TestDF73CompactDeleteRequiresFence(t *testing.T) {
 	mustOK(t, os.WriteFile(path, data, 0o644))
 	log := filepath.Join(dir, "journal", "visibility.log")
 	before, _ := os.ReadFile(log)
+	// Shared readers reread FORMAT.json and must still refuse (DF73 review:
+	// the reread used to count as permission by itself, for ZJP1 too).
+	if r, err := OpenStoreShared(dir); err == nil {
+		r.Close()
+		t.Fatal("shared open accepted an unfenced compact frame")
+	} else if !strings.Contains(err.Error(), "lacks its required format marker") {
+		t.Fatalf("shared open: %v", err)
+	}
 	for _, ckpt := range []bool{false, true} {
 		s, err := openStore(dir, true, ckpt)
 		if err == nil {
@@ -684,4 +692,26 @@ func FuzzDF73BinPut2Decode(f *testing.F) {
 		}
 	}
 	f.Fuzz(func(t *testing.T, data []byte) { df73CheckBinPut2(t, data) })
+}
+
+// The DF40 fence too: a ZJP1 frame without journalcompact refuses a shared open.
+func TestDF73SharedOpenRefusesUnfencedZJP1(t *testing.T) {
+	t.Setenv("ZEROS3_JOURNAL_COMPACT", "put")
+	dir := t.TempDir()
+	s, err := OpenStore(dir)
+	mustOK(t, err)
+	mustOK(t, s.CreateBucket("b"))
+	_, err = s.PutObject("b", "k", []byte("x"), "", nil)
+	mustOK(t, err)
+	mustOK(t, s.Close())
+	f, err := readStoreFormat(dir)
+	mustOK(t, err)
+	f.Features = slices.DeleteFunc(f.Features, func(x string) bool { return x == journalCompactFeature })
+	f.JournalCompact = ""
+	data, _ := json.MarshalIndent(f, "", "  ")
+	mustOK(t, os.WriteFile(filepath.Join(dir, "FORMAT.json"), data, 0o644))
+	if r, err := OpenStoreShared(dir); err == nil {
+		r.Close()
+		t.Fatal("shared open accepted an unfenced ZJP1 frame")
+	}
 }

@@ -63,6 +63,9 @@ J2 writer (existing J2 stores and explicit `ZEROS3_JOURNAL_FORMAT=j2`; it is sti
 features, IDEAS D73-M). All readers kept. No store is upgraded silently; no migration tool was added.
 
 ## Compatibility and tests
+- Independent review fix: a shared reader that reread FORMAT.json treated the reread itself as permission, so it applied
+  unfenced compact frames the owner refuses (pre-existing for ZJP1, copied into ZJP2/ZJD1). The fence is now checked after
+  the reread for all three; `TestDF73CompactDeleteRequiresFence` and `TestDF73SharedOpenRefusesUnfencedZJP1` cover it.
 - raw/compat-older-build.txt: the DF71/72 build opens a fresh gen-2 store and writes JSON; after the fence it refuses by name
   (`journalcompact2`) with every file byte-identical; the final build reopens, verifies and validates its j1 cursor. DF40-profile
   stores stay openable by the old build. Pre-feature builds already refuse new stores (packhdr2, manifestbin4).
