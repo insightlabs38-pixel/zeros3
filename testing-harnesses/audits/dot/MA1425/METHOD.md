@@ -1,0 +1,5 @@
+# MA1425: exact graph-flip invalidation for raw sample estimates
+
+Test-only candidate. When incremental usage sees an actual live-membership transition, invalidate the memo for all old or new locator copies, not just the primary. An all-live memo may be reused as all-live. On a full mark or graph rebuild, partial estimates have no exact change witness and are dropped conservatively. No estimator, stage budget, proof, or runtime default changes.
+
+Across the MA1422 real-retention fixtures, compare incumbent memo behavior, a forced-fresh reference, and the candidate in both graph-disabled and graph-enabled scheduled-mark controls. Require actual incremental invalidations, real graph hit reuse without payload resampling when the partial membership is unchanged, and identical candidate/fresh decisions and physical reclaim outputs. Deeply verify all clones and check exact retained bodies. This single-pack archive panel cannot establish duplicate-index coverage or heavy churn fairness; add those before selecting a production change.
