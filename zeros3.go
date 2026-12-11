@@ -96,57 +96,57 @@ import (
 //      618    Content-defined chunking (CDC)
 //      895    Content-addressed chunk storage (CAS)
 //     2943    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
-//    11217    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
-//    14267    Small-object segments (inline manifests, store level 11)
-//    15955    Unified publication units: one-barrier commit groups, journal redo (DF56)
-//    16395    Manifests (immutable, JSON)
-//    17671    Visibility journal (append-only, checksummed)
-//    19982    Store: format, namespace, and object CRUD
-//    20802    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    26951    Version history/restore, history pruning, ListObjectsV2
-//    27575    SigV4 authentication (header and presigned-URL)
-//    28816    Request payload checksums and S3-shaped XML error/response types
-//    29541    HTTP routing and S3 operation handlers
-//    30399    Conditional operations (PUT/GET/HEAD preconditions)
-//    31661    CopyObject
-//    31947    Multipart upload
-//    33408    Stats and reachability scanning
-//    36410    Verify
-//    36626    Store locking and safe offline GC
-//    36957    Offline compaction (`zeros3 compact`)
-//    38591    Pack reclamation and repacking (`zeros3 repack`)
-//    40541    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    41001    Online maintenance: epochs, pins, live GC and repack (B4)
-//    43780    Optimization scheduling: dirty families, bounded slices (DF27)
-//    44292    Physical tiers: status and pack movement (`zeros3 tier`)
-//    44805    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    46016    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    49446    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    51969    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    52927    Delta sync client, credentials, and parallel transfer
-//    56211    Bulk logical-chunk transport (v2)
-//    57125    Recursive directory sync
-//    57430    Remote replication (`zeros3 replicate`)
-//    58541    Peer-assisted corruption repair (`zeros3 repair`)
-//    59243    Namespace (prefix/bucket) replication
-//    61273    Copy-on-write namespace fork (`zeros3 fork`)
-//    61481    Snapshots and restore
-//    62973    Structural diff and inspect (introspection)
-//    65466    Portable snapshot bundles (`zeros3 bundle`)
-//    66707    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    67579    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//    86832    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//    98240    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   105139    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   106225    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   107358    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   108534    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   109478    Verified decoded-window cache (B9)
-//   111764    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   113054    Windowed and estimated similarity deltas (extracted dcore)
-//   115135    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   123256    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   129528    CLI dispatch, HTTP server/startup, and main
+//    11221    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
+//    14271    Small-object segments (inline manifests, store level 11)
+//    15959    Unified publication units: one-barrier commit groups, journal redo (DF56)
+//    16399    Manifests (immutable, JSON)
+//    17675    Visibility journal (append-only, checksummed)
+//    19986    Store: format, namespace, and object CRUD
+//    20806    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+//    26955    Version history/restore, history pruning, ListObjectsV2
+//    27579    SigV4 authentication (header and presigned-URL)
+//    28820    Request payload checksums and S3-shaped XML error/response types
+//    29545    HTTP routing and S3 operation handlers
+//    30403    Conditional operations (PUT/GET/HEAD preconditions)
+//    31665    CopyObject
+//    31951    Multipart upload
+//    33412    Stats and reachability scanning
+//    36414    Verify
+//    36630    Store locking and safe offline GC
+//    36961    Offline compaction (`zeros3 compact`)
+//    38595    Pack reclamation and repacking (`zeros3 repack`)
+//    40677    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    41137    Online maintenance: epochs, pins, live GC and repack (B4)
+//    43915    Optimization scheduling: dirty families, bounded slices (DF27)
+//    44427    Physical tiers: status and pack movement (`zeros3 tier`)
+//    44940    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    46151    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    49581    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    52104    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    53062    Delta sync client, credentials, and parallel transfer
+//    56346    Bulk logical-chunk transport (v2)
+//    57260    Recursive directory sync
+//    57565    Remote replication (`zeros3 replicate`)
+//    58676    Peer-assisted corruption repair (`zeros3 repair`)
+//    59378    Namespace (prefix/bucket) replication
+//    61408    Copy-on-write namespace fork (`zeros3 fork`)
+//    61616    Snapshots and restore
+//    63108    Structural diff and inspect (introspection)
+//    65597    Portable snapshot bundles (`zeros3 bundle`)
+//    66838    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    67710    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//    86963    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//    98371    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   105270    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   106356    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   107489    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   108665    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   109609    Verified decoded-window cache (B9)
+//   111895    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   113185    Windowed and estimated similarity deltas (extracted dcore)
+//   115266    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   123387    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   129659    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -9445,6 +9445,10 @@ type packUsage struct {
 	DeadBytes                int64   `json:"dead_bytes"`
 	Utilization              float64 `json:"utilization"`
 	Reclaimable              int64   `json:"reclaimable_bytes"`
+	// gain is a selection's expected freed bytes: Reclaimable plus, for a
+	// fully raw pack, the estimated compression saving (DF72). Set only
+	// by the selections that rank by it.
+	gain int64
 }
 
 const (
@@ -20209,11 +20213,11 @@ type Store struct {
 	// Online maintenance (section 13d2): the operation gate, the active epoch
 	// (nil between passes), the pass coordinator, the packs a pass retired but
 	// could not unlink yet, and the inter-process leases.
-	ops              opGate // every request and job (G2)
-	wops             opGate // those that may create roots (G1)
-	maint            atomic.Pointer[maintEpoch]
-	maintMu          sync.Mutex
-	maintRawDeclines map[[2]string]uint8 // protected by maintMu; immutable pack samples
+	ops            opGate // every request and job (G2)
+	wops           opGate // those that may create roots (G1)
+	maint          atomic.Pointer[maintEpoch]
+	maintMu        sync.Mutex
+	maintRawSaving map[[2]string]rawSample // protected by maintMu; samples of immutable fully raw packs (DF72)
 	// Section 13d5, protected by maintMu: cold packs the last offload kept
 	// local for their live manifests, and when collection last ran.
 	offloadKept     map[string]bool
@@ -38681,6 +38685,11 @@ type repackOptions struct {
 	// every extra pack costs a read request, an object and a seek.
 	ConsolidateBelow int64
 	ConsolidateMin   int
+	// RawMinBenefit (0: off; `repack -raw-min-benefit`, default
+	// archiveMinBenefit) also selects, with compression and without
+	// Recompress, the fully raw live packs whose dead bytes plus estimated
+	// compression saving reach this fraction of the pack (DF72).
+	RawMinBenefit float64
 }
 
 func (o repackOptions) encoding() packEncoding {
@@ -38706,6 +38715,9 @@ type RepackResult struct {
 	BenefitSkipped      int   `json:"benefit_skipped_packs,omitempty"`
 	BenefitSkippedBytes int64 `json:"benefit_skipped_bytes,omitempty"`
 	BenefitProbeBytes   int64 `json:"benefit_probe_bytes,omitempty"`
+	// RawMinBenefit: fully raw live packs screened and selected (DF72).
+	RawCandidates int `json:"raw_candidate_packs,omitempty"`
+	RawSelected   int `json:"raw_selected_packs,omitempty"`
 	// Small-pack consolidation: live packs added only for their size.
 	ConsolidatedPacks int   `json:"consolidated_packs,omitempty"`
 	ConsolidatedBytes int64 `json:"consolidated_bytes,omitempty"`
@@ -38840,66 +38852,179 @@ func consolidateSmallPacks(us, sel []packUsage, below int64, minCount int, res *
 	return sel
 }
 
+// Raw compression screen (DF72). Ingest writes raw records on the plan that
+// maintenance compresses them later. A pack whose writer coded any record
+// holds only raw records that writer already tried and that failed to save
+// 1/16 (the DF47 carry relies on the same fact), so only fully raw packs can
+// gain from compression, and no state is needed to avoid retrying the rest.
+// For a fully raw pack, rawSampler estimates the fraction of its live
+// logical bytes the rewrite's codec saves from an exact sample of live
+// records drawn at evenly spaced byte positions: probability proportional to
+// size, so the mean of the per-record savings is an unbiased estimate for the
+// pack. The estimate only admits a rewrite; the carry verifies and codes every
+// record.
+const (
+	rawSampleStrata    = 16
+	rawSamplePackBytes = 128 << 10 // per pack: no new stratum is read past this
+)
+
+// rawSampleOrder visits the strata so that a sample cut short still spans the pack.
+var rawSampleOrder = [rawSampleStrata]uint8{0, 8, 4, 12, 2, 10, 6, 14, 1, 9, 5, 13, 3, 11, 7, 15}
+
+var errRawSampleBudget = errors.New("raw sample budget exhausted")
+
+// rawCandidate reports a pack whose live records may gain from compression.
+func (u packUsage) rawCandidate() bool { return u.LiveRecords > 0 && u.CompressedRecs == 0 }
+
+// rawSample is a remembered estimate for an immutable pack and record block size.
+type rawSample struct {
+	blocks uint8 // record block log + 1
+	saving float32
+}
+
+type rawSampler struct {
+	st      *packState
+	live    *liveSet
+	comp    *packCompressor
+	handles packHandles
+	read    int64 // payload bytes sampled
+}
+
+func newRawSampler(st *packState, live *liveSet, blockLog uint8) *rawSampler {
+	return &rawSampler{st: st, live: live, comp: newBlockCompressor(true, blockLog)}
+}
+
+func (r *rawSampler) close() { r.handles.close() }
+
+// saving estimates the saved fraction of u's live logical bytes, reading at
+// most limit payload bytes (errRawSampleBudget when even the first record
+// does not fit). A pack with a coded record gains nothing (see above).
+func (r *rawSampler) saving(u packUsage, limit int64) (float64, error) {
+	if u.CompressedRecs > 0 || u.LiveLogicalBytes == 0 {
+		return 0, nil
+	}
+	_, es, err := loadPackFile(r.st.packs[u.idx].path)
+	if err != nil {
+		return 0, err
+	}
+	es = slices.DeleteFunc(es, func(e packEntry) bool { return isPackDict(e.codec) || !r.live.has(e.sha) })
+	ends := make([]int64, len(es)) // cumulative live logical bytes
+	var total int64
+	for i, e := range es {
+		total += int64(e.logical)
+		ends[i] = total
+	}
+	if total == 0 {
+		return 0, nil
+	}
+	got := map[int]float64{}
+	var sum float64
+	var n int
+	var read int64
+	for _, k := range rawSampleOrder {
+		at := (2*int64(k) + 1) * total / (2 * rawSampleStrata)
+		i, _ := slices.BinarySearch(ends, at+1)
+		f, ok := got[i]
+		if !ok {
+			if read >= rawSamplePackBytes {
+				break
+			}
+			e := es[i]
+			if int64(e.logical) > limit-read {
+				if n == 0 {
+					return 0, errRawSampleBudget
+				}
+				break
+			}
+			loc := packLoc{pack: u.idx, tier: u.tier, codec: e.codec, logical: e.logical, stored: e.stored, off: e.off}
+			data, err := r.st.readPackedH(e.sha, loc, &r.handles)
+			if err != nil {
+				return 0, err
+			}
+			read += int64(len(data))
+			if out, codec := r.comp.encode(data); codec != packCodecRaw && len(data) > 0 {
+				f = float64(len(data)-len(out)) / float64(len(data))
+			}
+			got[i] = f
+		}
+		sum += f
+		n++
+	}
+	r.read += read
+	return sum / float64(n), nil
+}
+
+// benefit is u's expected freed bytes as its selection estimated them.
+func (u packUsage) benefit() int64 { return max(u.gain, u.Reclaimable) }
+
+// gainOf is u's expected freed bytes for an estimated saving fraction.
+func (u packUsage) gainOf(saving float64) int64 {
+	return u.Reclaimable + int64(saving*float64(u.LiveLogicalBytes))
+}
+
 // screenRepackBenefit applies repackOptions.MinBenefit to a selection. A
 // fully dead pack always stays (its removal writes nothing). For a live pack
-// the expected freed bytes are its reclaimable bytes plus, when recompressing,
-// its live raw logical bytes times the saving measured on up to three of
-// those records (each at most 512 KiB). The probe reads and compresses at most
-// 1.5 MiB per pack, and only packs that hold live raw records are probed.
+// the expected freed bytes are its reclaimable bytes plus, when recompressing
+// a fully raw pack, its estimated compression saving (rawSampler).
 func (s *Store) screenRepackBenefit(sel []packUsage, live *liveSet, opt repackOptions, res *RepackResult) []packUsage {
-	const probeRecords, probeRecordMax = 3, 512 << 10
-	st := s.packSnap()
-	var handles packHandles
-	defer handles.close()
-	var comp *packCompressor
+	r := newRawSampler(s.packSnap(), live, opt.BlockLog)
+	defer r.close()
 	keep := sel[:0]
 	for _, u := range sel {
 		if u.fullyDead() {
 			keep = append(keep, u)
 			continue
 		}
-		freed := float64(u.Reclaimable)
+		u.gain = u.Reclaimable
 		need := opt.MinBenefit * float64(u.Size)
-		if freed < need && opt.Compress && opt.Recompress && u.CompressedRecs < u.Records {
-			var rawLive, probeIn, probeOut int64
-			_, es, err := loadPackFile(st.packs[u.idx].path)
-			for _, e := range es {
-				if err != nil || e.codec != packCodecRaw || !live.has(e.sha) {
-					continue
-				}
-				rawLive += int64(e.logical)
-				if e.logical == 0 || e.logical > probeRecordMax || probeIn >= probeRecords*probeRecordMax {
-					continue
-				}
-				loc := packLoc{pack: u.idx, tier: u.tier, codec: e.codec, logical: e.logical, stored: e.stored, off: e.off}
-				data, rerr := st.readPackedH(e.sha, loc, &handles)
-				if rerr != nil {
-					err = rerr
-					break
-				}
-				if comp == nil {
-					comp = newBlockCompressor(true, opt.BlockLog)
-				}
-				out, _ := comp.encode(data)
-				probeIn, probeOut = probeIn+int64(len(data)), probeOut+int64(len(out))
-				res.BenefitProbeBytes += int64(len(data))
-			}
+		if float64(u.gain) < need && opt.Compress && opt.Recompress {
+			f, err := r.saving(u, math.MaxInt64)
 			if err != nil {
 				keep = append(keep, u) // unreadable: the rewrite reports it as before
 				continue
 			}
-			if probeIn > 0 {
-				freed += float64(rawLive) * float64(probeIn-probeOut) / float64(probeIn)
-			}
+			u.gain = u.gainOf(f)
 		}
-		if freed >= need {
+		if float64(u.gain) >= need {
 			keep = append(keep, u)
 			continue
 		}
 		res.BenefitSkipped++
 		res.BenefitSkippedBytes += u.Size
 	}
+	res.BenefitProbeBytes += r.read
 	return keep
+}
+
+// selectRawGain adds to sel the fully raw live packs whose estimated gain
+// (dead bytes plus compression saving) reaches minBenefit of the pack: the
+// deferred compression of an ordinary `repack -apply` (DF72).
+func (s *Store) selectRawGain(us, sel []packUsage, live *liveSet, minBenefit float64, blockLog uint8, res *RepackResult) []packUsage {
+	chosen := map[int32]bool{}
+	for _, u := range sel {
+		chosen[u.idx] = true
+	}
+	r := newRawSampler(s.packSnap(), live, blockLog)
+	defer r.close()
+	for _, u := range us {
+		if chosen[u.idx] || !u.rawCandidate() {
+			continue
+		}
+		res.RawCandidates++
+		f, err := r.saving(u, math.MaxInt64)
+		if err != nil {
+			continue // unreadable: left to verify and repair
+		}
+		if u.gain = u.gainOf(f); float64(u.gain) >= minBenefit*float64(u.Size) {
+			sel = append(sel, u)
+			res.RawSelected++
+			continue
+		}
+		res.BenefitSkipped++
+		res.BenefitSkippedBytes += u.Size
+	}
+	res.BenefitProbeBytes += r.read
+	return sel
 }
 
 // replacePacks removes the doomed packs after republishing every live chunk
@@ -40328,6 +40453,9 @@ func (s *Store) repack(rr reachabilityResult, opt repackOptions) (RepackResult, 
 	if opt.MinBenefit > 0 {
 		sel = s.screenRepackBenefit(sel, live, opt, &res)
 	}
+	if opt.Compress && !opt.Recompress && opt.RawMinBenefit > 0 && len(opt.Prefix) == 0 {
+		sel = s.selectRawGain(us, sel, live, opt.RawMinBenefit, opt.BlockLog, &res)
+	}
 	if opt.ConsolidateBelow > 0 && opt.ConsolidateMin > 0 {
 		sel = consolidateSmallPacks(us, sel, opt.ConsolidateBelow, opt.ConsolidateMin, &res)
 	}
@@ -40356,9 +40484,9 @@ func (s *Store) repack(rr reachabilityResult, opt repackOptions) (RepackResult, 
 	}
 	if opt.MaxSourcePacks > 0 && len(sel) > opt.MaxSourcePacks {
 		// A fully live, incompressible pack can be selected repeatedly by
-		// recompression. Prefer actual reclamation when bounding a pass.
+		// -recompress. Prefer expected freed bytes when bounding a pass.
 		slices.SortStableFunc(sel, func(a, b packUsage) int {
-			return cmp.Compare(b.Reclaimable, a.Reclaimable)
+			return cmp.Compare(b.benefit(), a.benefit())
 		})
 		res.PacksDeferred = len(sel) - opt.MaxSourcePacks
 		sel = sel[:opt.MaxSourcePacks]
@@ -40477,7 +40605,8 @@ func runRepack(args []string) {
 	compression := fs.String("compression", "auto", "record compression for rewritten packs: auto (DEFLATE when it saves space) or off (raw records)")
 	asJSON := fs.Bool("json", false, "emit JSON instead of human-readable text")
 	tierName := fs.String("tier", "all", "only repack packs in this tier: hot, warm, cold, or all (replacements always stay in their tier)")
-	recompress := fs.Bool("recompress", false, "also rewrite fully live packs that hold raw records (compresses direct-ingest packs; needs -compression auto)")
+	recompress := fs.Bool("recompress", false, "also rewrite every live pack that holds raw records, whatever it saves (needs -compression auto)")
+	rawBenefit := fs.Float64("raw-min-benefit", archiveMinBenefit, "with -compression auto, also rewrite fully raw live packs (segments, direct ingest) whose dead bytes plus sampled compression saving reach this fraction of the pack (0: off)")
 	keepUnchanged := fs.Bool("keep-unchanged", false, "prove and retain identical replacement packs during recompress (research)")
 	verifiedRaw := fs.Bool("verified-raw-carry", false, "authenticate raw carried bytes in the sealed replacement before publication (research, needs -compression off)")
 	blocksFlag := fs.String("record-blocks", "off", "restartable compressed records in rewritten packs: off, or the block size in KiB (research)")
@@ -40514,7 +40643,14 @@ func runRepack(args []string) {
 		fmt.Fprintf(os.Stderr, "zeros3: repack: %v\n", err)
 		os.Exit(2)
 	}
-	res, err := repackStore(*storeDir, repackOptions{Tier: *tierName, TargetBytes: *sizeMiB << 20, MaxLivePercent: *maxLive, MaxSourcePacks: *maxSourcePacks, DryRun: !*apply, Compress: compress, Recompress: *recompress, KeepUnchanged: *keepUnchanged, VerifiedRaw: *verifiedRaw, BlockLog: blockLog, Layout: layout, Prefix: prefix, PackFormat: *packFormat})
+	if err == nil && !(*rawBenefit >= 0 && *rawBenefit <= 1) {
+		err = errors.New("-raw-min-benefit must be between 0 and 1")
+	}
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "zeros3: repack: %v\n", err)
+		os.Exit(2)
+	}
+	res, err := repackStore(*storeDir, repackOptions{Tier: *tierName, TargetBytes: *sizeMiB << 20, MaxLivePercent: *maxLive, MaxSourcePacks: *maxSourcePacks, DryRun: !*apply, Compress: compress, Recompress: *recompress, KeepUnchanged: *keepUnchanged, VerifiedRaw: *verifiedRaw, BlockLog: blockLog, Layout: layout, Prefix: prefix, PackFormat: *packFormat, RawMinBenefit: *rawBenefit})
 	if err != nil {
 		switch {
 		case errors.Is(err, errGCStoreInUse):
@@ -41999,7 +42135,7 @@ func (o MaintOptions) encoding() packEncoding {
 }
 
 func defaultMaintOptions() MaintOptions {
-	return MaintOptions{GC: true, Repack: true, MaxSourcePacks: 8, MaxLivePercent: defaultRepackMaxLivePercent,
+	return MaintOptions{GC: true, Repack: true, MaxSourcePacks: 8, MaxLivePercent: defaultRepackMaxLivePercent, RecompressRaw: true,
 		TargetBytes: defaultPackTargetBytes, Compress: true, MaxDeletes: 1 << 18, Wait: 10 * time.Minute}
 }
 
@@ -42064,6 +42200,7 @@ type MaintReport struct {
 	RevivedRecords      int   `json:"revived_records"` // pinned while condemned, carried before the swap
 	PacksRetired        int   `json:"packs_retired"`
 	PackBytesReclaimed  int64 `json:"pack_bytes_reclaimed,omitempty"`
+	RotatedBytes        int64 `json:"rotated_bytes,omitempty"` // a quiet active segment sealed after the pass (DF72)
 
 	ChunksDeleted     int `json:"chunks_deleted"`
 	ManifestsDeleted  int `json:"manifests_deleted"`
@@ -42113,9 +42250,6 @@ func (s *Store) maintainOnline(ctx context.Context, opt MaintOptions) (rep Maint
 	if !s.maintOwner {
 		return rep, errMaintNotOwner
 	}
-	if opt.RecompressRaw && (!opt.Repack || !opt.Compress || opt.MaxRewriteBytes <= 0) {
-		return rep, errors.New("maintenance: raw recompression requires repack, compression and a source-byte budget")
-	}
 	if !s.maintMu.TryLock() {
 		return rep, errMaintBusy
 	}
@@ -42130,8 +42264,12 @@ func (s *Store) maintainOnline(ctx context.Context, opt MaintOptions) (rep Maint
 	defer s.keepBallast()
 	tg := rep.tg
 	rep.tg = nil
-	if err == nil && rep.Deferred == "" && tg != nil && ctx.Err() == nil {
-		s.maintRotate(tg, rep.Placement)
+	if err == nil && rep.Deferred == "" && ctx.Err() == nil {
+		if tg != nil {
+			s.maintRotate(tg, rep.Placement)
+		} else if opt.RecompressRaw && opt.Repack && opt.Compress {
+			s.maintRotateQuiet(&rep)
+		}
 	}
 	if err == nil && rep.Deferred == "" && rep.Placement != nil && rep.Placement.PolicyError == "" {
 		if s.maintRemote(ctx, rep.Placement) {
@@ -42189,6 +42327,32 @@ func (s *Store) maintRotate(tg *tierTargets, pr *PlacementReport) {
 	pr.RotatedBytes = size
 	if err != nil && !errors.Is(err, errSegClosed) {
 		pr.RotateError = err.Error()
+	}
+}
+
+// maintRotateQuiet (DF72) seals an active segment of at least segMinSealBytes
+// (what a clean close seals) that no write changed since the previous pass
+// looked at it, so a store that stopped writing does not keep it raw until it
+// rolls: the next pass screens the sealed pack for compression. A segment
+// seen changed keeps the store from counting as idle, so the next scheduled
+// pass looks again; placement passes rotate by their own rule (maintRotate).
+func (s *Store) maintRotateQuiet(rep *MaintReport) {
+	if s.segs == nil || s.segs.readOnly {
+		return
+	}
+	look := false
+	size, err := s.segs.rotate(func(seq uint64, _ []packEntry, size int64) bool {
+		quiet := s.rotSeq == seq && s.rotSize == size
+		s.rotSeq, s.rotSize = seq, size
+		look = !quiet && size >= segMinSealBytes
+		return quiet && size >= segMinSealBytes
+	})
+	rep.RotatedBytes = size
+	if look {
+		s.maintIdleAt.Store(nil)
+	}
+	if err != nil && !errors.Is(err, errSegClosed) {
+		log.Printf("zeros3: maintenance: sealing the quiet segment: %v", err)
 	}
 }
 
@@ -42628,22 +42792,21 @@ func (s *Store) maintDeadFiles(ep *maintEpoch, rr *reachabilityResult, live *liv
 }
 
 // maintSelectPacks picks the packs of this pass among those published by T0:
-// with no live record (GC), or mostly dead (repack), most reclaimable first.
-// A held pack (section 13d3) is left out unless it holds no live record.
+// with no live record (GC), mostly dead (repack), or fully raw with an
+// estimated gain of at least archiveMinBenefit (RecompressRaw, DF72); most
+// expected freed bytes first. A held pack (section 13d3) is left out unless
+// it holds no live record.
 func (s *Store) maintSelectPacks(ep *maintEpoch, live *liveSet, held map[[2]string]bool, opt MaintOptions, rep *MaintReport) []packUsage {
-	var sel []packUsage
-	var rawOnly map[int32]bool
-	if opt.RecompressRaw {
-		rawOnly = make(map[int32]bool)
-	}
+	var sel, raw []packUsage
 	st := s.packSnap()
+	rawOn := opt.RecompressRaw && opt.Repack && opt.Compress
 	for _, u := range s.maintPackUsages(st, live) {
 		id := [2]string{u.Tier, u.ID}
 		if !ep.packs0[id] || st.packs[u.idx].open {
 			continue
 		}
 		reclaim := opt.GC && u.fullyDead() || opt.Repack && u.partiallyDead() && u.Utilization*100 < float64(opt.MaxLivePercent)
-		probe := opt.RecompressRaw && !reclaim && u.LiveRecords > 0 && u.CompressedRecs < u.Records
+		probe := rawOn && !reclaim && u.rawCandidate()
 		if !reclaim && !probe {
 			continue
 		}
@@ -42653,25 +42816,26 @@ func (s *Store) maintSelectPacks(ep *maintEpoch, live *liveSet, held map[[2]stri
 		}
 		if probe {
 			rep.RawCandidateBytes += u.Size
-			if s.maintRawDeclines[id] == opt.BlockLog+1 {
-				rep.RawDeclined++
-				continue
-			}
-			rawOnly[u.idx] = true
+			raw = append(raw, u)
+			continue
 		}
 		sel = append(sel, u)
 	}
+	if rawOn {
+		sel = append(sel, s.maintScreenRaw(st, live, raw, opt.BlockLog, rep)...)
+	}
 	rep.CandidatePacks = len(sel)
 	if opt.MaxRewriteBytes > 0 {
-		sel = selectMaintRewriteBytes(sel, opt.MaxRewriteBytes, rep)
-		if opt.RecompressRaw {
-			sel = s.maintScreenRaw(st, sel, rawOnly, opt.BlockLog, rep)
-		}
-		return s.maintFitSpace(sel, rep)
+		return s.maintFitSpace(selectMaintRewriteBytes(sel, opt.MaxRewriteBytes, rep), rep)
 	}
 	if opt.MaxSourcePacks > 0 && len(sel) > opt.MaxSourcePacks {
-		slices.SortStableFunc(sel, func(a, b packUsage) int { return cmp.Compare(b.Reclaimable, a.Reclaimable) })
-		rep.PacksDeferred = len(sel) - opt.MaxSourcePacks
+		slices.SortStableFunc(sel, func(a, b packUsage) int {
+			return cmp.Or(cmp.Compare(btoi(b.fullyDead()), btoi(a.fullyDead())), cmp.Compare(b.benefit(), a.benefit()))
+		})
+		rep.PacksDeferred += len(sel) - opt.MaxSourcePacks
+		for _, u := range sel[opt.MaxSourcePacks:] {
+			rep.DeferredSourceBytes += u.Size
+		}
 		sel = sel[:opt.MaxSourcePacks]
 	}
 	return s.maintFitSpace(sel, rep)
@@ -42705,77 +42869,48 @@ func (s *Store) maintFitSpace(sel []packUsage, rep *MaintReport) []packUsage {
 	return kept
 }
 
-// Full or mostly live raw packs are screened with a small exact sample.
-// This is an admission estimate only; the ordinary carry verifies every
-// record. Remember a negative decision for that immutable pack and codec.
-func (s *Store) maintScreenRaw(st *packState, packs []packUsage, rawOnly map[int32]bool, blockLog uint8, rep *MaintReport) []packUsage {
-	const probeBudget = 2 << 20
-	const probeRecordMax = 512 << 10
-	keep := packs[:0]
-	var handles packHandles
-	defer handles.close()
-	comp := newBlockCompressor(true, blockLog)
-	for _, u := range packs {
-		if !rawOnly[u.idx] {
-			keep = append(keep, u)
-			continue
-		}
-		if rep.RawProbeBytes >= probeBudget {
-			rep.PacksDeferred++
-			rep.DeferredSourceBytes += u.Size
-			rep.RewriteSourceBytes -= u.Size
-			continue
-		}
-		_, es, err := loadPackFile(st.packs[u.idx].path)
-		pays, sampled, capped := false, 0, false
-		for _, e := range es {
-			if err != nil || sampled == 3 {
-				break
-			}
-			if e.codec != packCodecRaw || e.logical > probeRecordMax || e.logical == 0 {
+// rawPassSampleBytes bounds the record payload a pass samples (DF72).
+const rawPassSampleBytes = 4 << 20
+
+// maintScreenRaw keeps the fully raw candidates whose estimated gain reaches
+// archiveMinBenefit of the pack, sampling within the pass budget; a candidate
+// the budget does not reach is deferred. Estimates of immutable packs are
+// remembered for the packs still candidates, so an unchanged store samples
+// nothing again (a restart samples each once more).
+func (s *Store) maintScreenRaw(st *packState, live *liveSet, raw []packUsage, blockLog uint8, rep *MaintReport) []packUsage {
+	if len(raw) == 0 {
+		s.maintRawSaving = nil
+		return nil
+	}
+	r := newRawSampler(st, live, blockLog)
+	defer r.close()
+	prev := s.maintRawSaving
+	s.maintRawSaving = make(map[[2]string]rawSample, len(raw))
+	var keep []packUsage
+	for _, u := range raw {
+		id := [2]string{u.Tier, u.ID}
+		smp, ok := prev[id]
+		if !ok || smp.blocks != blockLog+1 {
+			f, err := r.saving(u, rawPassSampleBytes-r.read)
+			if errors.Is(err, errRawSampleBudget) {
+				rep.PacksDeferred++
+				rep.DeferredSourceBytes += u.Size
 				continue
 			}
-			if int64(e.logical) > probeBudget-rep.RawProbeBytes {
-				capped = true
-				continue
-			}
-			loc := packLoc{pack: u.idx, tier: u.tier, codec: e.codec, logical: e.logical, stored: e.stored, off: e.off}
-			rep.RawProbeBytes += int64(e.logical)
-			var data []byte
-			data, err = st.readPackedH(e.sha, loc, &handles)
 			if err != nil {
-				break
+				rep.HeldPacks++ // unreadable: left to verify and repair
+				continue
 			}
-			sampled++
-			encoded, _ := comp.encode(data)
-			if len(data)-len(encoded) >= max(1, len(data)/16) {
-				pays = true
-				break
-			}
+			smp = rawSample{blocks: blockLog + 1, saving: float32(f)}
 		}
-		if pays && err == nil {
+		s.maintRawSaving[id] = smp
+		if u.gain = u.gainOf(float64(smp.saving)); float64(u.gain) >= archiveMinBenefit*float64(u.Size) {
 			keep = append(keep, u)
-			continue
-		}
-		rep.RewriteSourceBytes -= u.Size
-		if err == nil && capped && sampled < 3 {
-			rep.PacksDeferred++
-			rep.DeferredSourceBytes += u.Size
-			continue
-		}
-		rep.CandidatePacks--
-		if err != nil {
-			rep.HeldPacks++
 			continue
 		}
 		rep.RawDeclined++
-		if s.maintRawDeclines == nil {
-			s.maintRawDeclines = make(map[[2]string]uint8)
-		}
-		if len(s.maintRawDeclines) < 4096 {
-			s.maintRawDeclines[[2]string{u.Tier, u.ID}] = blockLog + 1
-		}
 	}
+	rep.RawProbeBytes += r.read
 	return keep
 }
 
@@ -42786,12 +42921,12 @@ func selectMaintRewriteBytes(packs []packUsage, budget int64, rep *MaintReport) 
 		if n := cmp.Compare(btoi(b.fullyDead()), btoi(a.fullyDead())); n != 0 {
 			return n
 		}
-		ax := float64(a.Reclaimable) / float64(max(1, a.Size))
-		bx := float64(b.Reclaimable) / float64(max(1, b.Size))
+		ax := float64(a.benefit()) / float64(max(1, a.Size))
+		bx := float64(b.benefit()) / float64(max(1, b.Size))
 		if n := cmp.Compare(bx, ax); n != 0 {
 			return n
 		}
-		return cmp.Compare(b.Reclaimable, a.Reclaimable)
+		return cmp.Compare(b.benefit(), a.benefit())
 	})
 	selected := packs[:0]
 	for _, p := range packs {
@@ -43259,10 +43394,10 @@ func (rep *MaintReport) continuation() bool {
 	if p != nil && p.rotateRecheck {
 		return true // once per segment: is the writer quiet now?
 	}
-	progress := rep.PacksRetired > 0 || rep.PacksWritten > 0 || p != nil && (p.Packs > 0 || p.RotatedBytes > 0 || p.Offload != nil && p.Offload.Objects > 0)
+	progress := rep.PacksRetired > 0 || rep.PacksWritten > 0 || rep.RotatedBytes > 0 || p != nil && (p.Packs > 0 || p.RotatedBytes > 0 || p.Offload != nil && p.Offload.Objects > 0)
 	// A rotated segment is placed by the next pass; rotation is rate-limited
 	// by its own thresholds (maintRotate), so this cannot keep sealing.
-	pending := rep.PacksDeferred > 0 || p != nil && (p.PendingPacks > 0 || p.RotatedBytes > 0 || p.Offload != nil && p.Offload.PendingPacks > 0)
+	pending := rep.PacksDeferred > 0 || rep.RotatedBytes > 0 || p != nil && (p.PendingPacks > 0 || p.RotatedBytes > 0 || p.Offload != nil && p.Offload.PendingPacks > 0)
 	return progress && pending
 }
 
@@ -64638,7 +64773,7 @@ func runServe(args []string) {
 	optWorkMiB := fs.Int64("optimize-work-mib", 256, "-maintenance optimize: content MiB one slice may analyse afresh; deferred work continues in later slices (0: unbounded)")
 	maintEvery := fs.Duration("maintenance-interval", time.Hour, "time between online maintenance passes (0: only when requested via POST /_zeros3/v1/maintenance)")
 	maintPacks := fs.Int("maintenance-max-source-packs", 8, "online maintenance: most packs retired or rewritten per pass")
-	maintRaw := fs.Bool("maintenance-recompress-raw", false, "screen and compress verified raw packs within the online rewrite budget")
+	maintRaw := fs.Bool("maintenance-recompress-raw", true, "online repack also compresses fully raw packs (segments, direct ingest) whose sampled saving plus dead bytes reach a quarter of the pack, within the pass budget; false keeps them raw")
 	maintRewriteMiB := fs.Int64("maintenance-max-rewrite-mib", 0, "online maintenance: source MiB budget for rewrites (0 uses the pack-count policy); fully dead sources are outside this budget")
 	maintStageMiB := fs.Int64("maintenance-max-stage-mib", 0, "online maintenance: cap concurrently staged replacement pack MiB (0 is unlimited)")
 	maintDuty := fs.Int("maintenance-duty-percent", 0, "online maintenance: wall-time work target between checkpoints (0 is unrestricted)")
@@ -64705,7 +64840,7 @@ func runServe(args []string) {
 		fmt.Fprintln(os.Stderr, "zeros3: serve: invalid -maintenance-max-rewrite-mib")
 		os.Exit(2)
 	}
-	maintOpt.MaxRewriteBytes, maintOpt.RecompressRaw = *maintRewriteMiB<<20, *maintRaw
+	maintOpt.MaxRewriteBytes, maintOpt.RecompressRaw = *maintRewriteMiB<<20, *maintRaw && maintOpt.Repack
 	if *maintStageMiB < 0 || *maintStageMiB > math.MaxInt64>>20 {
 		fmt.Fprintln(os.Stderr, "zeros3: serve: invalid -maintenance-max-stage-mib")
 		os.Exit(2)
@@ -64724,10 +64859,6 @@ func runServe(args []string) {
 	}
 	if *maintExpiryDays > 0 {
 		maintOpt.MultipartExpiry = &multipartExpiryRule{Bucket: *maintExpiryBucket, Prefix: *maintExpiryPrefix, Days: *maintExpiryDays}
-	}
-	if *maintRaw && (*maintMode != "all" && *maintMode != "optimize" || maintOpt.MaxRewriteBytes <= 0) {
-		fmt.Fprintln(os.Stderr, "zeros3: serve: -maintenance-recompress-raw requires -maintenance all or optimize and a positive rewrite budget")
-		os.Exit(2)
 	}
 	repSel, err := parseRepMode(*repFlag)
 	if err != nil {
@@ -103481,7 +103612,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "70d015f6f544a60be9c1fc0a09d1d400b42cb271a6dead47a774c4a86dce1d2e"
+const rgProducerSource = "cf44b3131a0313614edce6d64ad8a8f3401d77e73df3b770f1d29173494cd614"
 
 // END rgProducerSource
 
