@@ -1,0 +1,68 @@
+=== RUN   TestMA1316StreamingEncoderReuse
+=== RUN   TestMA1316StreamingEncoderReuse/small
+    ma1316_test.go:140: lane=small ids=1024 frames=1 bytes=63429 pair=0 mode=0 wall=1173296 alloc=402024 mallocs=30
+    ma1316_test.go:140: lane=small ids=1024 frames=1 bytes=63429 pair=0 mode=1 wall=1047147 alloc=687992 mallocs=59
+    ma1316_test.go:140: lane=small ids=1024 frames=1 bytes=63429 pair=1 mode=1 wall=673324 alloc=402216 mallocs=34
+    ma1316_test.go:140: lane=small ids=1024 frames=1 bytes=63429 pair=1 mode=0 wall=717120 alloc=687800 mallocs=55
+    ma1316_test.go:140: lane=small ids=1024 frames=1 bytes=63429 pair=2 mode=0 wall=736178 alloc=687800 mallocs=55
+    ma1316_test.go:140: lane=small ids=1024 frames=1 bytes=63429 pair=2 mode=1 wall=757711 alloc=687992 mallocs=59
+    ma1316_test.go:140: lane=small ids=1024 frames=1 bytes=63429 pair=3 mode=1 wall=660103 alloc=402216 mallocs=34
+    ma1316_test.go:140: lane=small ids=1024 frames=1 bytes=63429 pair=3 mode=0 wall=646203 alloc=402024 mallocs=30
+    ma1316_test.go:140: lane=small ids=1024 frames=1 bytes=63429 pair=4 mode=0 wall=722838 alloc=687800 mallocs=55
+    ma1316_test.go:140: lane=small ids=1024 frames=1 bytes=63429 pair=4 mode=1 wall=627034 alloc=402216 mallocs=34
+    ma1316_test.go:140: lane=small ids=1024 frames=1 bytes=63429 pair=5 mode=1 wall=629157 alloc=402216 mallocs=34
+    ma1316_test.go:140: lane=small ids=1024 frames=1 bytes=63429 pair=5 mode=0 wall=639693 alloc=402024 mallocs=30
+    ma1316_test.go:140: lane=small ids=1024 frames=1 bytes=63429 pair=6 mode=0 wall=617159 alloc=402024 mallocs=30
+    ma1316_test.go:140: lane=small ids=1024 frames=1 bytes=63429 pair=6 mode=1 wall=618782 alloc=402216 mallocs=34
+=== RUN   TestMA1316StreamingEncoderReuse/wide
+    ma1316_test.go:140: lane=wide ids=32768 frames=7 bytes=1653798 pair=0 mode=0 wall=19888428 alloc=11194504 mallocs=209
+    ma1316_test.go:140: lane=wide ids=32768 frames=7 bytes=1653798 pair=0 mode=1 wall=17613964 alloc=5492688 mallocs=186
+    ma1316_test.go:140: lane=wide ids=32768 frames=7 bytes=1653798 pair=1 mode=1 wall=18836305 alloc=4305888 mallocs=157
+    ma1316_test.go:140: lane=wide ids=32768 frames=7 bytes=1653798 pair=1 mode=0 wall=21550266 alloc=11194392 mallocs=208
+    ma1316_test.go:140: lane=wide ids=32768 frames=7 bytes=1653798 pair=2 mode=0 wall=19812901 alloc=12381664 mallocs=241
+    ma1316_test.go:140: lane=wide ids=32768 frames=7 bytes=1653798 pair=2 mode=1 wall=19670545 alloc=5492672 mallocs=186
+    ma1316_test.go:140: lane=wide ids=32768 frames=7 bytes=1653798 pair=3 mode=1 wall=18968158 alloc=5492672 mallocs=186
+    ma1316_test.go:140: lane=wide ids=32768 frames=7 bytes=1653798 pair=3 mode=0 wall=19498006 alloc=11194392 mallocs=208
+    ma1316_test.go:140: lane=wide ids=32768 frames=7 bytes=1653798 pair=4 mode=0 wall=23008616 alloc=11194568 mallocs=210
+    ma1316_test.go:140: lane=wide ids=32768 frames=7 bytes=1653798 pair=4 mode=1 wall=18686329 alloc=5492688 mallocs=186
+    ma1316_test.go:140: lane=wide ids=32768 frames=7 bytes=1653798 pair=5 mode=1 wall=19014808 alloc=5492672 mallocs=186
+    ma1316_test.go:140: lane=wide ids=32768 frames=7 bytes=1653798 pair=5 mode=0 wall=18762949 alloc=11194392 mallocs=208
+    ma1316_test.go:140: lane=wide ids=32768 frames=7 bytes=1653798 pair=6 mode=0 wall=18151870 alloc=11194392 mallocs=208
+    ma1316_test.go:140: lane=wide ids=32768 frames=7 bytes=1653798 pair=6 mode=1 wall=17337945 alloc=4305792 mallocs=156
+=== RUN   TestMA1316StreamingEncoderReuse/deep
+    ma1316_test.go:140: lane=deep ids=49152 frames=8 bytes=1964615 pair=0 mode=0 wall=21145506 alloc=12998128 mallocs=231
+    ma1316_test.go:140: lane=deep ids=49152 frames=8 bytes=1964615 pair=0 mode=1 wall=29612825 alloc=6861568 mallocs=236
+    ma1316_test.go:140: lane=deep ids=49152 frames=8 bytes=1964615 pair=1 mode=1 wall=21105005 alloc=4487496 mallocs=174
+    ma1316_test.go:140: lane=deep ids=49152 frames=8 bytes=1964615 pair=1 mode=0 wall=21021846 alloc=12719600 mallocs=230
+    ma1316_test.go:140: lane=deep ids=49152 frames=8 bytes=1964615 pair=2 mode=0 wall=25075894 alloc=13906760 mallocs=262
+    ma1316_test.go:140: lane=deep ids=49152 frames=8 bytes=1964615 pair=2 mode=1 wall=20396429 alloc=4487496 mallocs=174
+    ma1316_test.go:140: lane=deep ids=49152 frames=8 bytes=1964615 pair=3 mode=1 wall=21241922 alloc=6861568 mallocs=236
+    ma1316_test.go:140: lane=deep ids=49152 frames=8 bytes=1964615 pair=3 mode=0 wall=22059293 alloc=12441072 mallocs=229
+    ma1316_test.go:140: lane=deep ids=49152 frames=8 bytes=1964615 pair=4 mode=0 wall=21212943 alloc=12998304 mallocs=233
+    ma1316_test.go:140: lane=deep ids=49152 frames=8 bytes=1964615 pair=4 mode=1 wall=18501946 alloc=4487496 mallocs=174
+    ma1316_test.go:140: lane=deep ids=49152 frames=8 bytes=1964615 pair=5 mode=1 wall=18012950 alloc=4487496 mallocs=174
+    ma1316_test.go:140: lane=deep ids=49152 frames=8 bytes=1964615 pair=5 mode=0 wall=21501092 alloc=12719776 mallocs=232
+    ma1316_test.go:140: lane=deep ids=49152 frames=8 bytes=1964615 pair=6 mode=0 wall=23586612 alloc=13906872 mallocs=263
+    ma1316_test.go:140: lane=deep ids=49152 frames=8 bytes=1964615 pair=6 mode=1 wall=20916842 alloc=4487496 mallocs=174
+=== RUN   TestMA1316StreamingEncoderReuse/narrow
+    ma1316_test.go:140: lane=narrow ids=1024 frames=1024 bytes=147168 pair=0 mode=0 wall=2783350 alloc=1162968 mallocs=24591
+    ma1316_test.go:140: lane=narrow ids=1024 frames=1024 bytes=147168 pair=0 mode=1 wall=2610470 alloc=558344 mallocs=20494
+    ma1316_test.go:140: lane=narrow ids=1024 frames=1024 bytes=147168 pair=1 mode=1 wall=2605253 alloc=558344 mallocs=20494
+    ma1316_test.go:140: lane=narrow ids=1024 frames=1024 bytes=147168 pair=1 mode=0 wall=2818854 alloc=1162968 mallocs=24591
+    ma1316_test.go:140: lane=narrow ids=1024 frames=1024 bytes=147168 pair=2 mode=0 wall=2715328 alloc=1162120 mallocs=24582
+    ma1316_test.go:140: lane=narrow ids=1024 frames=1024 bytes=147168 pair=2 mode=1 wall=2701086 alloc=559192 mallocs=20503
+    ma1316_test.go:140: lane=narrow ids=1024 frames=1024 bytes=147168 pair=3 mode=1 wall=2940977 alloc=558344 mallocs=20494
+    ma1316_test.go:140: lane=narrow ids=1024 frames=1024 bytes=147168 pair=3 mode=0 wall=2928729 alloc=1162120 mallocs=24582
+    ma1316_test.go:140: lane=narrow ids=1024 frames=1024 bytes=147168 pair=4 mode=0 wall=3050402 alloc=1162968 mallocs=24591
+    ma1316_test.go:140: lane=narrow ids=1024 frames=1024 bytes=147168 pair=4 mode=1 wall=2633154 alloc=559192 mallocs=20503
+    ma1316_test.go:140: lane=narrow ids=1024 frames=1024 bytes=147168 pair=5 mode=1 wall=2592103 alloc=558344 mallocs=20494
+    ma1316_test.go:140: lane=narrow ids=1024 frames=1024 bytes=147168 pair=5 mode=0 wall=3175281 alloc=1162968 mallocs=24591
+    ma1316_test.go:140: lane=narrow ids=1024 frames=1024 bytes=147168 pair=6 mode=0 wall=2828037 alloc=1162968 mallocs=24591
+    ma1316_test.go:140: lane=narrow ids=1024 frames=1024 bytes=147168 pair=6 mode=1 wall=2670761 alloc=558344 mallocs=20494
+--- PASS: TestMA1316StreamingEncoderReuse (0.72s)
+    --- PASS: TestMA1316StreamingEncoderReuse/small (0.02s)
+    --- PASS: TestMA1316StreamingEncoderReuse/wide (0.30s)
+    --- PASS: TestMA1316StreamingEncoderReuse/deep (0.35s)
+    --- PASS: TestMA1316StreamingEncoderReuse/narrow (0.05s)
+PASS
+ok  	zeros3	0.737s
