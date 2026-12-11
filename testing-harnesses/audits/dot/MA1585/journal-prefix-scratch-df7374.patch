@@ -1,0 +1,44 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -24318,7 +24318,31 @@
+ 			}
+ 		}
+ 	}
+-	todo := make(chan int, len(out))
++	if reuse == len(out) {
++		return out, nil
++	}
++	if len(out)-reuse == 1 {
++		off := int64(reuse) * block
++		size := to - off
++		h := sha256.New()
++		if tail != nil && off <= tailAt && tailAt <= off+size {
++			if err := h.(encoding.BinaryUnmarshaler).UnmarshalBinary(tail); err != nil {
++				return out, err
++			}
++			size -= tailAt - off
++			off = tailAt
++		}
++		if size != 0 {
++			buf := make([]byte, min(1<<20, size))
++			n, err := io.CopyBuffer(h, io.NewSectionReader(f, off, size), buf)
++			if err != nil || n != size {
++				return out, cmp.Or(err, io.ErrUnexpectedEOF)
++			}
++		}
++		h.Sum(out[reuse][:0])
++		return out, nil
++	}
++	todo := make(chan int, len(out)-reuse)
+ 	for i := reuse; i < len(out); i++ {
+ 		todo <- i
+ 	}
+@@ -104770,7 +104794,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "6d90718b69dcf875392d988f05e97d957694154dac7c6c3a1ef488259a49be22"
++const rgProducerSource = "32e0dce1417cbf1c74ea87faa8dc1cb6b6a7d820773702abf0819c91ee9cebdc"
+ 
+ // END rgProducerSource
+ 
