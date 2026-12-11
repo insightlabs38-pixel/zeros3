@@ -1,0 +1,146 @@
+package main
+
+import (
+	"bytes"
+	"fmt"
+	"slices"
+	"testing"
+)
+
+type lr469Span struct {
+	pack   int32
+	lo, hi int64
+}
+
+func lr469Costs(rows []lr469Span, gap, limit int64) (int, int64) {
+	if len(rows) == 0 {
+		return 0, 0
+	}
+	rows = slices.Clone(rows)
+	slices.SortFunc(rows, func(a, b lr469Span) int {
+		if a.pack < b.pack {
+			return -1
+		}
+		if a.pack > b.pack {
+			return 1
+		}
+		if a.lo < b.lo {
+			return -1
+		}
+		if a.lo > b.lo {
+			return 1
+		}
+		return 0
+	})
+	n, total := 0, int64(0)
+	a := rows[0]
+	for _, b := range rows[1:] {
+		if a.pack == b.pack && b.lo-a.hi <= gap && b.hi-a.lo <= limit {
+			a.hi = max(a.hi, b.hi)
+			continue
+		}
+		n++
+		total += a.hi - a.lo
+		a = b
+	}
+	return n + 1, total + a.hi - a.lo
+}
+
+func TestLR469PackLocality(t *testing.T) {
+	g1CDCSpecific(t, "layout")
+	t.Setenv("ZEROS3_MAINT_WORKERS", "2")
+	for _, shape := range []string{"round-robin", "lexical", "rich-overwrite"} {
+		t.Run(shape, func(t *testing.T) {
+			root := t.TempDir()
+			s, e := OpenStore(root)
+			mustOK(t, e)
+			mustOK(t, s.CreateBucket("b"))
+			const count = 3200
+			want := map[string][]byte{}
+			for i := range count {
+				tenant, seq := i%4, i/4
+				if shape == "lexical" {
+					tenant, seq = i/800, i%800
+				}
+				key := fmt.Sprintf("tenant-%d/item-%06d", tenant, seq)
+				width := 1024
+				if seq%3 == 0 {
+					width = 4096
+				}
+				body := df72Text(2300+i, width)
+				var fields map[string]string
+				if shape == "rich-overwrite" {
+					fields = map[string]string{"policy": string(bytes.Repeat([]byte(fmt.Sprintf("owner%d-region02-", tenant)), 25))}
+					if seq%5 == 0 {
+						_, e = s.PutObject("b", key, df72Text(6000+i, width), "text/plain", fields)
+						mustOK(t, e)
+					}
+				}
+				_, e = s.PutObject("b", key, body, "text/plain", fields)
+				mustOK(t, e)
+				want[key] = body
+			}
+			s.sealSegments()
+			mustOK(t, s.Close())
+			for _, phase := range []string{"raw", "repack"} {
+				if phase == "repack" {
+					r, e := repackStore(root, repackOptions{MaxLivePercent: 50, RawMinBenefit: archiveMinBenefit, TargetBytes: 4 << 20, Compress: true})
+					mustOK(t, e)
+					if r.PacksWritten == 0 {
+						t.Fatal("no repack")
+					}
+				}
+				st, e := OpenStore(root)
+				mustOK(t, e)
+				v, e := st.Verify(true)
+				mustOK(t, e)
+				if !v.OK() {
+					t.Fatal("deep verify")
+				}
+				ps := st.packSnap()
+				var size int64
+				for _, p := range ps.packs {
+					size += p.size
+				}
+				for _, q := range []struct {
+					prefix, after string
+					maxKeys       int
+				}{{"", "", 1000}, {"", "tenant-1/item-000199", 1000}, {"tenant-0/", "", 100}, {"tenant-0/", "tenant-0/item-000499", 100}, {"tenant-3/", "", 800}} {
+					page, e := st.ListObjectsV2("b", q.prefix, "", q.after, q.maxKeys)
+					mustOK(t, e)
+					var spans, hyp []lr469Span
+					var reqBytes, next int64
+					for _, obj := range page.contents {
+						loc, ok := ps.lookup(obj.entry.manifestSHA256)
+						if !ok {
+							t.Fatal("missing packed manifest")
+						}
+						hdr := packRecHdr(ps.packs[loc.pack].v2)
+						off := int64(loc.off)
+						spans = append(spans, lr469Span{loc.pack, off - hdr, off + int64(loc.stored)})
+						n := hdr + int64(loc.stored)
+						reqBytes += n
+						// Upper bound only: unchanged record bytes, magically adjacent for
+						// this query. The real writer must satisfy conflicting requests.
+						hyp = append(hyp, lr469Span{0, next, next + n})
+						next += n
+						_, got, e := st.GetObject("b", obj.key)
+						mustOK(t, e)
+						if !bytes.Equal(got, want[obj.key]) {
+							t.Fatal("replay changed", obj.key)
+						}
+					}
+					for _, gap := range []int64{0, 128, 512} {
+						n, read := lr469Costs(spans, gap, 16<<10)
+						best, idealBytes := lr469Costs(hyp, 0, 16<<10)
+						if idealBytes != reqBytes || read < reqBytes {
+							t.Fatal("invalid accounting")
+						}
+						t.Logf("LR469 shape=%s phase=%s prefix=%q after=%q keys=%d packs=%d pack_bytes=%d gap=%d reads=%d payload_bytes=%d served_bytes=%d ideal_reads=%d", shape, phase, q.prefix, q.after, len(spans), len(ps.packs), size, gap, n, reqBytes, read, best)
+					}
+				}
+				mustOK(t, st.Close())
+			}
+		})
+	}
+}

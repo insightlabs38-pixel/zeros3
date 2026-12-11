@@ -1,0 +1,100 @@
+=== RUN   TestLR469PackLocality
+=== RUN   TestLR469PackLocality/round-robin
+    lr469_pack_locality_linux_test.go:139: LR469 shape=round-robin phase=raw prefix="" after="" keys=1000 packs=1 pack_bytes=7264976 gap=0 reads=1000 payload_bytes=101000 served_bytes=101000 ideal_reads=7
+    lr469_pack_locality_linux_test.go:139: LR469 shape=round-robin phase=raw prefix="" after="" keys=1000 packs=1 pack_bytes=7264976 gap=128 reads=1000 payload_bytes=101000 served_bytes=101000 ideal_reads=7
+    lr469_pack_locality_linux_test.go:139: LR469 shape=round-robin phase=raw prefix="" after="" keys=1000 packs=1 pack_bytes=7264976 gap=512 reads=1000 payload_bytes=101000 served_bytes=101000 ideal_reads=7
+    lr469_pack_locality_linux_test.go:139: LR469 shape=round-robin phase=raw prefix="" after="tenant-1/item-000199" keys=1000 packs=1 pack_bytes=7264976 gap=0 reads=1000 payload_bytes=101000 served_bytes=101000 ideal_reads=7
+    lr469_pack_locality_linux_test.go:139: LR469 shape=round-robin phase=raw prefix="" after="tenant-1/item-000199" keys=1000 packs=1 pack_bytes=7264976 gap=128 reads=1000 payload_bytes=101000 served_bytes=101000 ideal_reads=7
+    lr469_pack_locality_linux_test.go:139: LR469 shape=round-robin phase=raw prefix="" after="tenant-1/item-000199" keys=1000 packs=1 pack_bytes=7264976 gap=512 reads=1000 payload_bytes=101000 served_bytes=101000 ideal_reads=7
+    lr469_pack_locality_linux_test.go:139: LR469 shape=round-robin phase=raw prefix="tenant-0/" after="" keys=100 packs=1 pack_bytes=7264976 gap=0 reads=100 payload_bytes=10100 served_bytes=10100 ideal_reads=1
+    lr469_pack_locality_linux_test.go:139: LR469 shape=round-robin phase=raw prefix="tenant-0/" after="" keys=100 packs=1 pack_bytes=7264976 gap=128 reads=100 payload_bytes=10100 served_bytes=10100 ideal_reads=1
+    lr469_pack_locality_linux_test.go:139: LR469 shape=round-robin phase=raw prefix="tenant-0/" after="" keys=100 packs=1 pack_bytes=7264976 gap=512 reads=100 payload_bytes=10100 served_bytes=10100 ideal_reads=1
+    lr469_pack_locality_linux_test.go:139: LR469 shape=round-robin phase=raw prefix="tenant-0/" after="tenant-0/item-000499" keys=100 packs=1 pack_bytes=7264976 gap=0 reads=100 payload_bytes=10100 served_bytes=10100 ideal_reads=1
+    lr469_pack_locality_linux_test.go:139: LR469 shape=round-robin phase=raw prefix="tenant-0/" after="tenant-0/item-000499" keys=100 packs=1 pack_bytes=7264976 gap=128 reads=100 payload_bytes=10100 served_bytes=10100 ideal_reads=1
+    lr469_pack_locality_linux_test.go:139: LR469 shape=round-robin phase=raw prefix="tenant-0/" after="tenant-0/item-000499" keys=100 packs=1 pack_bytes=7264976 gap=512 reads=100 payload_bytes=10100 served_bytes=10100 ideal_reads=1
+    lr469_pack_locality_linux_test.go:139: LR469 shape=round-robin phase=raw prefix="tenant-3/" after="" keys=800 packs=1 pack_bytes=7264976 gap=0 reads=800 payload_bytes=80800 served_bytes=80800 ideal_reads=5
+    lr469_pack_locality_linux_test.go:139: LR469 shape=round-robin phase=raw prefix="tenant-3/" after="" keys=800 packs=1 pack_bytes=7264976 gap=128 reads=800 payload_bytes=80800 served_bytes=80800 ideal_reads=5
+    lr469_pack_locality_linux_test.go:139: LR469 shape=round-robin phase=raw prefix="tenant-3/" after="" keys=800 packs=1 pack_bytes=7264976 gap=512 reads=800 payload_bytes=80800 served_bytes=80800 ideal_reads=5
+    lr469_pack_locality_linux_test.go:139: LR469 shape=round-robin phase=repack prefix="" after="" keys=1000 packs=2 pack_bytes=3054859 gap=0 reads=1000 payload_bytes=100995 served_bytes=100995 ideal_reads=7
+    lr469_pack_locality_linux_test.go:139: LR469 shape=round-robin phase=repack prefix="" after="" keys=1000 packs=2 pack_bytes=3054859 gap=128 reads=1000 payload_bytes=100995 served_bytes=100995 ideal_reads=7
+    lr469_pack_locality_linux_test.go:139: LR469 shape=round-robin phase=repack prefix="" after="" keys=1000 packs=2 pack_bytes=3054859 gap=512 reads=867 payload_bytes=100995 served_bytes=153149 ideal_reads=7
+    lr469_pack_locality_linux_test.go:139: LR469 shape=round-robin phase=repack prefix="" after="tenant-1/item-000199" keys=1000 packs=2 pack_bytes=3054859 gap=0 reads=1000 payload_bytes=100995 served_bytes=100995 ideal_reads=7
+    lr469_pack_locality_linux_test.go:139: LR469 shape=round-robin phase=repack prefix="" after="tenant-1/item-000199" keys=1000 packs=2 pack_bytes=3054859 gap=128 reads=1000 payload_bytes=100995 served_bytes=100995 ideal_reads=7
+    lr469_pack_locality_linux_test.go:139: LR469 shape=round-robin phase=repack prefix="" after="tenant-1/item-000199" keys=1000 packs=2 pack_bytes=3054859 gap=512 reads=867 payload_bytes=100995 served_bytes=153111 ideal_reads=7
+    lr469_pack_locality_linux_test.go:139: LR469 shape=round-robin phase=repack prefix="tenant-0/" after="" keys=100 packs=2 pack_bytes=3054859 gap=0 reads=100 payload_bytes=10100 served_bytes=10100 ideal_reads=1
+    lr469_pack_locality_linux_test.go:139: LR469 shape=round-robin phase=repack prefix="tenant-0/" after="" keys=100 packs=2 pack_bytes=3054859 gap=128 reads=100 payload_bytes=10100 served_bytes=10100 ideal_reads=1
+    lr469_pack_locality_linux_test.go:139: LR469 shape=round-robin phase=repack prefix="tenant-0/" after="" keys=100 packs=2 pack_bytes=3054859 gap=512 reads=100 payload_bytes=10100 served_bytes=10100 ideal_reads=1
+    lr469_pack_locality_linux_test.go:139: LR469 shape=round-robin phase=repack prefix="tenant-0/" after="tenant-0/item-000499" keys=100 packs=2 pack_bytes=3054859 gap=0 reads=100 payload_bytes=10100 served_bytes=10100 ideal_reads=1
+    lr469_pack_locality_linux_test.go:139: LR469 shape=round-robin phase=repack prefix="tenant-0/" after="tenant-0/item-000499" keys=100 packs=2 pack_bytes=3054859 gap=128 reads=100 payload_bytes=10100 served_bytes=10100 ideal_reads=1
+    lr469_pack_locality_linux_test.go:139: LR469 shape=round-robin phase=repack prefix="tenant-0/" after="tenant-0/item-000499" keys=100 packs=2 pack_bytes=3054859 gap=512 reads=100 payload_bytes=10100 served_bytes=10100 ideal_reads=1
+    lr469_pack_locality_linux_test.go:139: LR469 shape=round-robin phase=repack prefix="tenant-3/" after="" keys=800 packs=2 pack_bytes=3054859 gap=0 reads=800 payload_bytes=80800 served_bytes=80800 ideal_reads=5
+    lr469_pack_locality_linux_test.go:139: LR469 shape=round-robin phase=repack prefix="tenant-3/" after="" keys=800 packs=2 pack_bytes=3054859 gap=128 reads=800 payload_bytes=80800 served_bytes=80800 ideal_reads=5
+    lr469_pack_locality_linux_test.go:139: LR469 shape=round-robin phase=repack prefix="tenant-3/" after="" keys=800 packs=2 pack_bytes=3054859 gap=512 reads=800 payload_bytes=80800 served_bytes=80800 ideal_reads=5
+=== RUN   TestLR469PackLocality/lexical
+    lr469_pack_locality_linux_test.go:139: LR469 shape=lexical phase=raw prefix="" after="" keys=1000 packs=1 pack_bytes=7264976 gap=0 reads=1000 payload_bytes=101000 served_bytes=101000 ideal_reads=7
+    lr469_pack_locality_linux_test.go:139: LR469 shape=lexical phase=raw prefix="" after="" keys=1000 packs=1 pack_bytes=7264976 gap=128 reads=1000 payload_bytes=101000 served_bytes=101000 ideal_reads=7
+    lr469_pack_locality_linux_test.go:139: LR469 shape=lexical phase=raw prefix="" after="" keys=1000 packs=1 pack_bytes=7264976 gap=512 reads=1000 payload_bytes=101000 served_bytes=101000 ideal_reads=7
+    lr469_pack_locality_linux_test.go:139: LR469 shape=lexical phase=raw prefix="" after="tenant-1/item-000199" keys=1000 packs=1 pack_bytes=7264976 gap=0 reads=1000 payload_bytes=101000 served_bytes=101000 ideal_reads=7
+    lr469_pack_locality_linux_test.go:139: LR469 shape=lexical phase=raw prefix="" after="tenant-1/item-000199" keys=1000 packs=1 pack_bytes=7264976 gap=128 reads=1000 payload_bytes=101000 served_bytes=101000 ideal_reads=7
+    lr469_pack_locality_linux_test.go:139: LR469 shape=lexical phase=raw prefix="" after="tenant-1/item-000199" keys=1000 packs=1 pack_bytes=7264976 gap=512 reads=1000 payload_bytes=101000 served_bytes=101000 ideal_reads=7
+    lr469_pack_locality_linux_test.go:139: LR469 shape=lexical phase=raw prefix="tenant-0/" after="" keys=100 packs=1 pack_bytes=7264976 gap=0 reads=100 payload_bytes=10100 served_bytes=10100 ideal_reads=1
+    lr469_pack_locality_linux_test.go:139: LR469 shape=lexical phase=raw prefix="tenant-0/" after="" keys=100 packs=1 pack_bytes=7264976 gap=128 reads=100 payload_bytes=10100 served_bytes=10100 ideal_reads=1
+    lr469_pack_locality_linux_test.go:139: LR469 shape=lexical phase=raw prefix="tenant-0/" after="" keys=100 packs=1 pack_bytes=7264976 gap=512 reads=100 payload_bytes=10100 served_bytes=10100 ideal_reads=1
+    lr469_pack_locality_linux_test.go:139: LR469 shape=lexical phase=raw prefix="tenant-0/" after="tenant-0/item-000499" keys=100 packs=1 pack_bytes=7264976 gap=0 reads=100 payload_bytes=10100 served_bytes=10100 ideal_reads=1
+    lr469_pack_locality_linux_test.go:139: LR469 shape=lexical phase=raw prefix="tenant-0/" after="tenant-0/item-000499" keys=100 packs=1 pack_bytes=7264976 gap=128 reads=100 payload_bytes=10100 served_bytes=10100 ideal_reads=1
+    lr469_pack_locality_linux_test.go:139: LR469 shape=lexical phase=raw prefix="tenant-0/" after="tenant-0/item-000499" keys=100 packs=1 pack_bytes=7264976 gap=512 reads=100 payload_bytes=10100 served_bytes=10100 ideal_reads=1
+    lr469_pack_locality_linux_test.go:139: LR469 shape=lexical phase=raw prefix="tenant-3/" after="" keys=800 packs=1 pack_bytes=7264976 gap=0 reads=800 payload_bytes=80800 served_bytes=80800 ideal_reads=5
+    lr469_pack_locality_linux_test.go:139: LR469 shape=lexical phase=raw prefix="tenant-3/" after="" keys=800 packs=1 pack_bytes=7264976 gap=128 reads=800 payload_bytes=80800 served_bytes=80800 ideal_reads=5
+    lr469_pack_locality_linux_test.go:139: LR469 shape=lexical phase=raw prefix="tenant-3/" after="" keys=800 packs=1 pack_bytes=7264976 gap=512 reads=800 payload_bytes=80800 served_bytes=80800 ideal_reads=5
+    lr469_pack_locality_linux_test.go:139: LR469 shape=lexical phase=repack prefix="" after="" keys=1000 packs=2 pack_bytes=3050245 gap=0 reads=1000 payload_bytes=100989 served_bytes=100989 ideal_reads=7
+    lr469_pack_locality_linux_test.go:139: LR469 shape=lexical phase=repack prefix="" after="" keys=1000 packs=2 pack_bytes=3050245 gap=128 reads=998 payload_bytes=100989 served_bytes=101062 ideal_reads=7
+    lr469_pack_locality_linux_test.go:139: LR469 shape=lexical phase=repack prefix="" after="" keys=1000 packs=2 pack_bytes=3050245 gap=512 reads=334 payload_bytes=100989 served_bytes=362062 ideal_reads=7
+    lr469_pack_locality_linux_test.go:139: LR469 shape=lexical phase=repack prefix="" after="tenant-1/item-000199" keys=1000 packs=2 pack_bytes=3050245 gap=0 reads=1000 payload_bytes=100297 served_bytes=100297 ideal_reads=7
+    lr469_pack_locality_linux_test.go:139: LR469 shape=lexical phase=repack prefix="" after="tenant-1/item-000199" keys=1000 packs=2 pack_bytes=3050245 gap=128 reads=1000 payload_bytes=100297 served_bytes=100297 ideal_reads=7
+    lr469_pack_locality_linux_test.go:139: LR469 shape=lexical phase=repack prefix="" after="tenant-1/item-000199" keys=1000 packs=2 pack_bytes=3050245 gap=512 reads=336 payload_bytes=100297 served_bytes=361592 ideal_reads=7
+    lr469_pack_locality_linux_test.go:139: LR469 shape=lexical phase=repack prefix="tenant-0/" after="" keys=100 packs=2 pack_bytes=3050245 gap=0 reads=100 payload_bytes=10100 served_bytes=10100 ideal_reads=1
+    lr469_pack_locality_linux_test.go:139: LR469 shape=lexical phase=repack prefix="tenant-0/" after="" keys=100 packs=2 pack_bytes=3050245 gap=128 reads=100 payload_bytes=10100 served_bytes=10100 ideal_reads=1
+    lr469_pack_locality_linux_test.go:139: LR469 shape=lexical phase=repack prefix="tenant-0/" after="" keys=100 packs=2 pack_bytes=3050245 gap=512 reads=34 payload_bytes=10100 served_bytes=36116 ideal_reads=1
+    lr469_pack_locality_linux_test.go:139: LR469 shape=lexical phase=repack prefix="tenant-0/" after="tenant-0/item-000499" keys=100 packs=2 pack_bytes=3050245 gap=0 reads=100 payload_bytes=10089 served_bytes=10089 ideal_reads=1
+    lr469_pack_locality_linux_test.go:139: LR469 shape=lexical phase=repack prefix="tenant-0/" after="tenant-0/item-000499" keys=100 packs=2 pack_bytes=3050245 gap=128 reads=99 payload_bytes=10089 served_bytes=10126 ideal_reads=1
+    lr469_pack_locality_linux_test.go:139: LR469 shape=lexical phase=repack prefix="tenant-0/" after="tenant-0/item-000499" keys=100 packs=2 pack_bytes=3050245 gap=512 reads=34 payload_bytes=10089 served_bytes=35737 ideal_reads=1
+    lr469_pack_locality_linux_test.go:139: LR469 shape=lexical phase=repack prefix="tenant-3/" after="" keys=800 packs=2 pack_bytes=3050245 gap=0 reads=800 payload_bytes=76088 served_bytes=76088 ideal_reads=5
+    lr469_pack_locality_linux_test.go:139: LR469 shape=lexical phase=repack prefix="tenant-3/" after="" keys=800 packs=2 pack_bytes=3050245 gap=128 reads=800 payload_bytes=76088 served_bytes=76088 ideal_reads=5
+    lr469_pack_locality_linux_test.go:139: LR469 shape=lexical phase=repack prefix="tenant-3/" after="" keys=800 packs=2 pack_bytes=3050245 gap=512 reads=267 payload_bytes=76088 served_bytes=284244 ideal_reads=5
+=== RUN   TestLR469PackLocality/rich-overwrite
+    lr469_pack_locality_linux_test.go:139: LR469 shape=rich-overwrite phase=raw prefix="" after="" keys=1000 packs=1 pack_bytes=10295888 gap=0 reads=1000 payload_bytes=510000 served_bytes=510000 ideal_reads=32
+    lr469_pack_locality_linux_test.go:139: LR469 shape=rich-overwrite phase=raw prefix="" after="" keys=1000 packs=1 pack_bytes=10295888 gap=128 reads=1000 payload_bytes=510000 served_bytes=510000 ideal_reads=32
+    lr469_pack_locality_linux_test.go:139: LR469 shape=rich-overwrite phase=raw prefix="" after="" keys=1000 packs=1 pack_bytes=10295888 gap=512 reads=1000 payload_bytes=510000 served_bytes=510000 ideal_reads=32
+    lr469_pack_locality_linux_test.go:139: LR469 shape=rich-overwrite phase=raw prefix="" after="tenant-1/item-000199" keys=1000 packs=1 pack_bytes=10295888 gap=0 reads=1000 payload_bytes=510000 served_bytes=510000 ideal_reads=32
+    lr469_pack_locality_linux_test.go:139: LR469 shape=rich-overwrite phase=raw prefix="" after="tenant-1/item-000199" keys=1000 packs=1 pack_bytes=10295888 gap=128 reads=1000 payload_bytes=510000 served_bytes=510000 ideal_reads=32
+    lr469_pack_locality_linux_test.go:139: LR469 shape=rich-overwrite phase=raw prefix="" after="tenant-1/item-000199" keys=1000 packs=1 pack_bytes=10295888 gap=512 reads=1000 payload_bytes=510000 served_bytes=510000 ideal_reads=32
+    lr469_pack_locality_linux_test.go:139: LR469 shape=rich-overwrite phase=raw prefix="tenant-0/" after="" keys=100 packs=1 pack_bytes=10295888 gap=0 reads=100 payload_bytes=51000 served_bytes=51000 ideal_reads=4
+    lr469_pack_locality_linux_test.go:139: LR469 shape=rich-overwrite phase=raw prefix="tenant-0/" after="" keys=100 packs=1 pack_bytes=10295888 gap=128 reads=100 payload_bytes=51000 served_bytes=51000 ideal_reads=4
+    lr469_pack_locality_linux_test.go:139: LR469 shape=rich-overwrite phase=raw prefix="tenant-0/" after="" keys=100 packs=1 pack_bytes=10295888 gap=512 reads=100 payload_bytes=51000 served_bytes=51000 ideal_reads=4
+    lr469_pack_locality_linux_test.go:139: LR469 shape=rich-overwrite phase=raw prefix="tenant-0/" after="tenant-0/item-000499" keys=100 packs=1 pack_bytes=10295888 gap=0 reads=100 payload_bytes=51000 served_bytes=51000 ideal_reads=4
+    lr469_pack_locality_linux_test.go:139: LR469 shape=rich-overwrite phase=raw prefix="tenant-0/" after="tenant-0/item-000499" keys=100 packs=1 pack_bytes=10295888 gap=128 reads=100 payload_bytes=51000 served_bytes=51000 ideal_reads=4
+    lr469_pack_locality_linux_test.go:139: LR469 shape=rich-overwrite phase=raw prefix="tenant-0/" after="tenant-0/item-000499" keys=100 packs=1 pack_bytes=10295888 gap=512 reads=100 payload_bytes=51000 served_bytes=51000 ideal_reads=4
+    lr469_pack_locality_linux_test.go:139: LR469 shape=rich-overwrite phase=raw prefix="tenant-3/" after="" keys=800 packs=1 pack_bytes=10295888 gap=0 reads=800 payload_bytes=408000 served_bytes=408000 ideal_reads=25
+    lr469_pack_locality_linux_test.go:139: LR469 shape=rich-overwrite phase=raw prefix="tenant-3/" after="" keys=800 packs=1 pack_bytes=10295888 gap=128 reads=800 payload_bytes=408000 served_bytes=408000 ideal_reads=25
+    lr469_pack_locality_linux_test.go:139: LR469 shape=rich-overwrite phase=raw prefix="tenant-3/" after="" keys=800 packs=1 pack_bytes=10295888 gap=512 reads=800 payload_bytes=408000 served_bytes=408000 ideal_reads=25
+    lr469_pack_locality_linux_test.go:139: LR469 shape=rich-overwrite phase=repack prefix="" after="" keys=1000 packs=3 pack_bytes=3687851 gap=0 reads=1000 payload_bytes=100695 served_bytes=100695 ideal_reads=7
+    lr469_pack_locality_linux_test.go:139: LR469 shape=rich-overwrite phase=repack prefix="" after="" keys=1000 packs=3 pack_bytes=3687851 gap=128 reads=1000 payload_bytes=100695 served_bytes=100695 ideal_reads=7
+    lr469_pack_locality_linux_test.go:139: LR469 shape=rich-overwrite phase=repack prefix="" after="" keys=1000 packs=3 pack_bytes=3687851 gap=512 reads=893 payload_bytes=100695 served_bytes=142863 ideal_reads=7
+    lr469_pack_locality_linux_test.go:139: LR469 shape=rich-overwrite phase=repack prefix="" after="tenant-1/item-000199" keys=1000 packs=3 pack_bytes=3687851 gap=0 reads=1000 payload_bytes=99344 served_bytes=99344 ideal_reads=7
+    lr469_pack_locality_linux_test.go:139: LR469 shape=rich-overwrite phase=repack prefix="" after="tenant-1/item-000199" keys=1000 packs=3 pack_bytes=3687851 gap=128 reads=1000 payload_bytes=99344 served_bytes=99344 ideal_reads=7
+    lr469_pack_locality_linux_test.go:139: LR469 shape=rich-overwrite phase=repack prefix="" after="tenant-1/item-000199" keys=1000 packs=3 pack_bytes=3687851 gap=512 reads=894 payload_bytes=99344 served_bytes=141057 ideal_reads=7
+    lr469_pack_locality_linux_test.go:139: LR469 shape=rich-overwrite phase=repack prefix="tenant-0/" after="" keys=100 packs=3 pack_bytes=3687851 gap=0 reads=100 payload_bytes=9962 served_bytes=9962 ideal_reads=1
+    lr469_pack_locality_linux_test.go:139: LR469 shape=rich-overwrite phase=repack prefix="tenant-0/" after="" keys=100 packs=3 pack_bytes=3687851 gap=128 reads=100 payload_bytes=9962 served_bytes=9962 ideal_reads=1
+    lr469_pack_locality_linux_test.go:139: LR469 shape=rich-overwrite phase=repack prefix="tenant-0/" after="" keys=100 packs=3 pack_bytes=3687851 gap=512 reads=100 payload_bytes=9962 served_bytes=9962 ideal_reads=1
+    lr469_pack_locality_linux_test.go:139: LR469 shape=rich-overwrite phase=repack prefix="tenant-0/" after="tenant-0/item-000499" keys=100 packs=3 pack_bytes=3687851 gap=0 reads=100 payload_bytes=10162 served_bytes=10162 ideal_reads=1
+    lr469_pack_locality_linux_test.go:139: LR469 shape=rich-overwrite phase=repack prefix="tenant-0/" after="tenant-0/item-000499" keys=100 packs=3 pack_bytes=3687851 gap=128 reads=100 payload_bytes=10162 served_bytes=10162 ideal_reads=1
+    lr469_pack_locality_linux_test.go:139: LR469 shape=rich-overwrite phase=repack prefix="tenant-0/" after="tenant-0/item-000499" keys=100 packs=3 pack_bytes=3687851 gap=512 reads=100 payload_bytes=10162 served_bytes=10162 ideal_reads=1
+    lr469_pack_locality_linux_test.go:139: LR469 shape=rich-overwrite phase=repack prefix="tenant-3/" after="" keys=800 packs=3 pack_bytes=3687851 gap=0 reads=800 payload_bytes=80711 served_bytes=80711 ideal_reads=5
+    lr469_pack_locality_linux_test.go:139: LR469 shape=rich-overwrite phase=repack prefix="tenant-3/" after="" keys=800 packs=3 pack_bytes=3687851 gap=128 reads=800 payload_bytes=80711 served_bytes=80711 ideal_reads=5
+    lr469_pack_locality_linux_test.go:139: LR469 shape=rich-overwrite phase=repack prefix="tenant-3/" after="" keys=800 packs=3 pack_bytes=3687851 gap=512 reads=800 payload_bytes=80711 served_bytes=80711 ideal_reads=5
+--- PASS: TestLR469PackLocality (2.49s)
+    --- PASS: TestLR469PackLocality/round-robin (0.66s)
+    --- PASS: TestLR469PackLocality/lexical (0.66s)
+    --- PASS: TestLR469PackLocality/rich-overwrite (1.17s)
+PASS
+ok  	zeros3	2.504s
