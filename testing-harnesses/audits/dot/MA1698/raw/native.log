@@ -1,0 +1,36 @@
+=== RUN   TestMA1698GCAllocationPortfolio
+=== RUN   TestMA1698GCAllocationPortfolio/packed-true
+    ma1698_test.go:70: MA1698 row packed=true live=4096 stale=1024 pair=0 arm=0 alloc=17600048 count=72484 cpu_ns=40404000 wall_ns=27323407
+    ma1698_test.go:70: MA1698 row packed=true live=4096 stale=1024 pair=0 arm=1 alloc=12052088 count=62207 cpu_ns=38546000 wall_ns=25739912
+    ma1698_test.go:70: MA1698 row packed=true live=4096 stale=1024 pair=1 arm=1 alloc=12043120 count=62203 cpu_ns=31091000 wall_ns=21490094
+    ma1698_test.go:70: MA1698 row packed=true live=4096 stale=1024 pair=1 arm=0 alloc=17600696 count=72487 cpu_ns=40020000 wall_ns=27713196
+    ma1698_test.go:70: MA1698 row packed=true live=4096 stale=1024 pair=2 arm=0 alloc=17599752 count=72482 cpu_ns=34906000 wall_ns=23748303
+    ma1698_test.go:70: MA1698 row packed=true live=4096 stale=1024 pair=2 arm=1 alloc=12042856 count=62201 cpu_ns=27971000 wall_ns=20301543
+    ma1698_test.go:70: MA1698 row packed=true live=4096 stale=1024 pair=3 arm=1 alloc=12043584 count=62204 cpu_ns=26397000 wall_ns=18548006
+    ma1698_test.go:70: MA1698 row packed=true live=4096 stale=1024 pair=3 arm=0 alloc=17600680 count=72487 cpu_ns=33938000 wall_ns=23603981
+    ma1698_test.go:70: MA1698 row packed=true live=4096 stale=1024 pair=4 arm=0 alloc=17592232 count=72480 cpu_ns=38679000 wall_ns=25212971
+    ma1698_test.go:70: MA1698 row packed=true live=4096 stale=1024 pair=4 arm=1 alloc=12043336 count=62202 cpu_ns=29353000 wall_ns=19973279
+    ma1698_test.go:70: MA1698 row packed=true live=4096 stale=1024 pair=5 arm=1 alloc=12042840 count=62201 cpu_ns=26641000 wall_ns=19122983
+    ma1698_test.go:70: MA1698 row packed=true live=4096 stale=1024 pair=5 arm=0 alloc=17608248 count=72486 cpu_ns=34044000 wall_ns=23452694
+    ma1698_test.go:70: MA1698 row packed=true live=4096 stale=1024 pair=6 arm=0 alloc=17609176 count=72491 cpu_ns=38249000 wall_ns=25723581
+    ma1698_test.go:70: MA1698 row packed=true live=4096 stale=1024 pair=6 arm=1 alloc=12044064 count=62205 cpu_ns=29623000 wall_ns=20608692
+=== RUN   TestMA1698GCAllocationPortfolio/packed-false
+2026/12/11 18:47:19 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma1698_test.go:70: MA1698 row packed=false live=4096 stale=1024 pair=0 arm=0 alloc=30777136 count=186652 cpu_ns=101175000 wall_ns=70661411
+    ma1698_test.go:70: MA1698 row packed=false live=4096 stale=1024 pair=0 arm=1 alloc=28183792 count=172277 cpu_ns=100631000 wall_ns=69038477
+    ma1698_test.go:70: MA1698 row packed=false live=4096 stale=1024 pair=1 arm=1 alloc=28175296 count=172273 cpu_ns=95193000 wall_ns=67020394
+    ma1698_test.go:70: MA1698 row packed=false live=4096 stale=1024 pair=1 arm=0 alloc=30793368 count=186654 cpu_ns=98753000 wall_ns=68550197
+    ma1698_test.go:70: MA1698 row packed=false live=4096 stale=1024 pair=2 arm=0 alloc=30777632 count=186656 cpu_ns=549288000 wall_ns=354075819
+    ma1698_test.go:70: MA1698 row packed=false live=4096 stale=1024 pair=2 arm=1 alloc=28183496 count=172275 cpu_ns=180184000 wall_ns=115522474
+    ma1698_test.go:70: MA1698 row packed=false live=4096 stale=1024 pair=3 arm=1 alloc=28167064 count=172271 cpu_ns=112095000 wall_ns=74215449
+    ma1698_test.go:70: MA1698 row packed=false live=4096 stale=1024 pair=3 arm=0 alloc=30793616 count=186656 cpu_ns=106892000 wall_ns=76505410
+    ma1698_test.go:70: MA1698 row packed=false live=4096 stale=1024 pair=4 arm=0 alloc=30777152 count=186652 cpu_ns=135383000 wall_ns=88673746
+    ma1698_test.go:70: MA1698 row packed=false live=4096 stale=1024 pair=4 arm=1 alloc=28176024 count=172279 cpu_ns=102211000 wall_ns=70296332
+    ma1698_test.go:70: MA1698 row packed=false live=4096 stale=1024 pair=5 arm=1 alloc=28173200 count=172282 cpu_ns=111720000 wall_ns=75933208
+    ma1698_test.go:70: MA1698 row packed=false live=4096 stale=1024 pair=5 arm=0 alloc=30793616 count=186656 cpu_ns=112540000 wall_ns=78441218
+    ma1698_test.go:70: MA1698 row packed=false live=4096 stale=1024 pair=6 arm=0 alloc=30777616 count=186656 cpu_ns=117442000 wall_ns=79531241
+    ma1698_test.go:70: MA1698 row packed=false live=4096 stale=1024 pair=6 arm=1 alloc=28183776 count=172277 cpu_ns=99411000 wall_ns=68948631
+--- PASS: TestMA1698GCAllocationPortfolio (2.39s)
+    --- PASS: TestMA1698GCAllocationPortfolio/packed-true (0.52s)
+    --- PASS: TestMA1698GCAllocationPortfolio/packed-false (1.88s)
+PASS

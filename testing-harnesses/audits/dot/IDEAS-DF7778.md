@@ -17,3 +17,5 @@
 - **I77-11: Reuse per-worker verified manifest scratch in reachability.** A reachability verdict must own all digest/end bytes before another record is read. Prove exact live roots and survivor reads on raw and compressed packs before qualifying. Limit scope to the borrowing stage; do not skip manifest or pack verification.
 
 - **I77-12: Keep explicit release epochs distinct if practical.** LR551 showed class-only gains reverse under retention. LR552's epoch variant saved host pack writes at a pack-count cost; validate overlap and churn in LR553 before any recommendation. This is not a device write amplification claim.
+
+- **I77-13: Stage historical steps without growth.** MA1692 and MA1695 held direct history in normal GC despite byte savings. Keep it out of the qualified MA1697 portfolio. Revisit only if bounded block staging improves whole time without losing exact live roots.

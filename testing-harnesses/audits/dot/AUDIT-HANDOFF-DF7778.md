@@ -27,6 +27,8 @@ that engine. Do not apply prior-version source seals on this one.
 | [MA1693: LIST and reachability scratch](MA1693/RESULT.md) | Preferred verified scratch portfolio; includes MA1681 and adds private analysis workers. |
 | [MA1688: dry GC metadata walk](MA1688/RESULT.md) | Separate optional patch includes MA1685; preserves full metadata and application order. |
 
+| [MA1697: listing and GC memory portfolio](MA1697/RESULT.md) | Preferred combined patch when taking both; use instead of stacking MA1693 and MA1688, adds current-root projection. Exact holdout in MA1698. |
+
 
 DF78 routes non-segment multipart completion through seam-aware
 assembly. Do not infer that DF73/74's multipart reader allocation
