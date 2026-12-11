@@ -78,9 +78,21 @@ higher total allocated bytes and no consistent apply-time win.
   retained about 1.16 MB less at the first frame but found no reliable
   whole-apply speed or allocation improvement over prebuilding.
 - [MA1319](../MA1319/RESULT.md) removes temporary names and pointer
-  slices in live prune planning; an independent production port from
-  MA1298 is under qualification. Reopened no-op allocation is unchanged.
+  slices in live prune planning; [MA1325](../MA1325/RESULT.md) is the qualified
+  independent port from exact MA1298. Reopened no-op allocation is unchanged.
 - [MA1321](../MA1321/RESULT.md) had fewer retirement scratch allocations
   but used more allocated bytes on wide and repeated-entry lanes.
   [LR463](../LR463/RESULT.md) separates proven cleanup from future
   journal architecture ideas. No journal partitioning or new format.
+
+## Selective decoding on the durable path
+
+[MA1326](../MA1326/RESULT.md) keeps the wire frame but avoids decoding
+it again before ordinary live apply; exact add-on to MA1317.
+[MA1327](../MA1327/RESULT.md) independently skips constructing full
+records for versions being removed from a persisted history; exact
+add-on to MA1315. The corresponding durable experiment
+[MA1324](../MA1324/RESULT.md) allocated 29% less in the deep lane and
+16% less in the wide lane. Neither patch requires the other.
+Use the [clean-worktree reproduction guide](REPRODUCE-DF69-70-PRUNE.md)
+to verify individual patch forms before testing a combination.

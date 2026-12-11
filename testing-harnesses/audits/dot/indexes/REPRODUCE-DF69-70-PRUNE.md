@@ -26,6 +26,7 @@ Pick one immutable, commit-pinned row and apply it to a clean worktree.
 | MA1317 | `265e36f6d41af9176fcab0d1dae421fbd6e48c83` | `borrowed-prune-frame-buffer-df6970.patch` | `ma1317_test.go` |
 | MA1325 | `558522457f7e199626bb3181e828bcc4f460ff24` | `prune-overlay-prefix-df6970.patch` | `ma1325_test.go` |
 | MA1326 | `b63093a09d17ff048f11b3b413ac5be4325b6045` | `typed-live-prune-frame-df6970.patch` | `ma1326_test.go` |
+| MA1327 | `ecca261cbd2023b8c14293591f63bd71a134f8ca` | `projected-prune-removal-df6970.patch` | `ma1327_test.go` |
 
 For example, to reproduce MA1326:
 
