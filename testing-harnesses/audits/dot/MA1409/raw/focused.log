@@ -1,0 +1,40 @@
+=== RUN   TestMA1409RawRepackProof
+=== RUN   TestMA1409RawRepackProof/many-small-raw
+    ma1409_raw_repack_proof_test.go:105: MA1409 lane=many-small-raw mode=0 pair=0 ns=20775714 alloc=13991520 proof_ns=2662507 raw_proofs=0
+    ma1409_raw_repack_proof_test.go:105: MA1409 lane=many-small-raw mode=1 pair=0 ns=19050927 alloc=13136656 proof_ns=776726 raw_proofs=1
+    ma1409_raw_repack_proof_test.go:105: MA1409 lane=many-small-raw mode=1 pair=1 ns=19127363 alloc=13142072 proof_ns=818474 raw_proofs=1
+    ma1409_raw_repack_proof_test.go:105: MA1409 lane=many-small-raw mode=0 pair=1 ns=23216732 alloc=13974296 proof_ns=2689844 raw_proofs=0
+    ma1409_raw_repack_proof_test.go:105: MA1409 lane=many-small-raw mode=0 pair=2 ns=24289910 alloc=13974376 proof_ns=2606019 raw_proofs=0
+    ma1409_raw_repack_proof_test.go:105: MA1409 lane=many-small-raw mode=1 pair=2 ns=20151617 alloc=13135800 proof_ns=774297 raw_proofs=1
+    ma1409_raw_repack_proof_test.go:105: MA1409 lane=many-small-raw mode=1 pair=3 ns=20127575 alloc=13143752 proof_ns=962886 raw_proofs=1
+    ma1409_raw_repack_proof_test.go:105: MA1409 lane=many-small-raw mode=0 pair=3 ns=20244126 alloc=13974584 proof_ns=2698928 raw_proofs=0
+    ma1409_raw_repack_proof_test.go:105: MA1409 lane=many-small-raw mode=0 pair=4 ns=24328793 alloc=13712168 proof_ns=2401710 raw_proofs=0
+    ma1409_raw_repack_proof_test.go:105: MA1409 lane=many-small-raw mode=1 pair=4 ns=20369384 alloc=13150296 proof_ns=822971 raw_proofs=1
+=== RUN   TestMA1409RawRepackProof/large-raw
+    ma1409_raw_repack_proof_test.go:105: MA1409 lane=large-raw mode=0 pair=0 ns=70934497 alloc=49783664 proof_ns=31180758 raw_proofs=0
+    ma1409_raw_repack_proof_test.go:105: MA1409 lane=large-raw mode=1 pair=0 ns=43421425 alloc=40149080 proof_ns=7372774 raw_proofs=8
+    ma1409_raw_repack_proof_test.go:105: MA1409 lane=large-raw mode=1 pair=1 ns=44794890 alloc=39888624 proof_ns=7685817 raw_proofs=8
+    ma1409_raw_repack_proof_test.go:105: MA1409 lane=large-raw mode=0 pair=1 ns=59817844 alloc=50054720 proof_ns=26221205 raw_proofs=0
+    ma1409_raw_repack_proof_test.go:105: MA1409 lane=large-raw mode=0 pair=2 ns=65798321 alloc=49791856 proof_ns=31777783 raw_proofs=0
+    ma1409_raw_repack_proof_test.go:105: MA1409 lane=large-raw mode=1 pair=2 ns=48173037 alloc=40149264 proof_ns=7052725 raw_proofs=8
+    ma1409_raw_repack_proof_test.go:105: MA1409 lane=large-raw mode=1 pair=3 ns=47839740 alloc=40936208 proof_ns=7036438 raw_proofs=8
+    ma1409_raw_repack_proof_test.go:105: MA1409 lane=large-raw mode=0 pair=3 ns=64313646 alloc=50053736 proof_ns=25392105 raw_proofs=0
+    ma1409_raw_repack_proof_test.go:105: MA1409 lane=large-raw mode=0 pair=4 ns=72210731 alloc=49792784 proof_ns=26912500 raw_proofs=0
+    ma1409_raw_repack_proof_test.go:105: MA1409 lane=large-raw mode=1 pair=4 ns=51969745 alloc=39626840 proof_ns=8372904 raw_proofs=8
+=== RUN   TestMA1409RawRepackProof/coded-control
+    ma1409_raw_repack_proof_test.go:105: MA1409 lane=coded-control mode=0 pair=0 ns=121720875 alloc=26533056 proof_ns=12692047 raw_proofs=0
+    ma1409_raw_repack_proof_test.go:105: MA1409 lane=coded-control mode=1 pair=0 ns=104112175 alloc=25722680 proof_ns=9648485 raw_proofs=0
+    ma1409_raw_repack_proof_test.go:105: MA1409 lane=coded-control mode=1 pair=1 ns=123245743 alloc=25669144 proof_ns=10256996 raw_proofs=0
+    ma1409_raw_repack_proof_test.go:105: MA1409 lane=coded-control mode=0 pair=1 ns=111252752 alloc=26477528 proof_ns=10928452 raw_proofs=0
+    ma1409_raw_repack_proof_test.go:105: MA1409 lane=coded-control mode=0 pair=2 ns=117366617 alloc=26486240 proof_ns=10014886 raw_proofs=0
+    ma1409_raw_repack_proof_test.go:105: MA1409 lane=coded-control mode=1 pair=2 ns=106764212 alloc=26483912 proof_ns=9337771 raw_proofs=0
+    ma1409_raw_repack_proof_test.go:105: MA1409 lane=coded-control mode=1 pair=3 ns=106706575 alloc=26480568 proof_ns=9847683 raw_proofs=0
+    ma1409_raw_repack_proof_test.go:105: MA1409 lane=coded-control mode=0 pair=3 ns=108016458 alloc=26488760 proof_ns=10503061 raw_proofs=0
+    ma1409_raw_repack_proof_test.go:105: MA1409 lane=coded-control mode=0 pair=4 ns=110664961 alloc=25658088 proof_ns=9762185 raw_proofs=0
+    ma1409_raw_repack_proof_test.go:105: MA1409 lane=coded-control mode=1 pair=4 ns=98411420 alloc=26472344 proof_ns=9234070 raw_proofs=0
+--- PASS: TestMA1409RawRepackProof (3.43s)
+    --- PASS: TestMA1409RawRepackProof/many-small-raw (0.39s)
+    --- PASS: TestMA1409RawRepackProof/large-raw (1.66s)
+    --- PASS: TestMA1409RawRepackProof/coded-control (1.37s)
+PASS
+ok  	zeros3	3.442s
