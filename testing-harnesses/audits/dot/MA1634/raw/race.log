@@ -1,0 +1,90 @@
+=== RUN   TestMA1625ManifestFilePublication
+=== RUN   TestMA1625ManifestFilePublication/txn=false/compact=false/file=false
+    ma1625_test.go:88: MA1625 copy txn=false compact=false file=false round=0 bytes=3421 alloc=34416 count=111 cpu_ns=742000
+    ma1625_test.go:88: MA1625 copy txn=false compact=false file=false round=1 bytes=3421 alloc=81424 count=75 cpu_ns=663000
+    ma1625_test.go:88: MA1625 copy txn=false compact=false file=false round=2 bytes=3421 alloc=23016 count=105 cpu_ns=1084000
+    ma1625_test.go:88: MA1625 copy txn=false compact=false file=false round=3 bytes=3421 alloc=28960 count=92 cpu_ns=698000
+    ma1625_test.go:88: MA1625 copy txn=false compact=false file=false round=4 bytes=3421 alloc=29432 count=100 cpu_ns=679000
+=== RUN   TestMA1625ManifestFilePublication/txn=false/compact=false/file=true
+    ma1625_test.go:88: MA1625 copy txn=false compact=false file=true round=0 bytes=173613 alloc=1629952 count=5681 cpu_ns=29162000
+    ma1625_test.go:88: MA1625 copy txn=false compact=false file=true round=1 bytes=173613 alloc=2538208 count=5711 cpu_ns=31327000
+    ma1625_test.go:88: MA1625 copy txn=false compact=false file=true round=2 bytes=173613 alloc=1634888 count=5687 cpu_ns=32803000
+    ma1625_test.go:88: MA1625 copy txn=false compact=false file=true round=3 bytes=173613 alloc=1629360 count=5674 cpu_ns=31633000
+    ma1625_test.go:88: MA1625 copy txn=false compact=false file=true round=4 bytes=173613 alloc=2538688 count=5715 cpu_ns=31850000
+=== RUN   TestMA1625ManifestFilePublication/txn=false/compact=true/file=false
+    ma1625_test.go:88: MA1625 copy txn=false compact=true file=false round=0 bytes=1233 alloc=14000 count=83 cpu_ns=317000
+    ma1625_test.go:88: MA1625 copy txn=false compact=true file=false round=1 bytes=1233 alloc=12744 count=69 cpu_ns=276000
+    ma1625_test.go:88: MA1625 copy txn=false compact=true file=false round=2 bytes=1233 alloc=14344 count=87 cpu_ns=276000
+    ma1625_test.go:88: MA1625 copy txn=false compact=true file=false round=3 bytes=1233 alloc=12744 count=69 cpu_ns=366000
+    ma1625_test.go:88: MA1625 copy txn=false compact=true file=false round=4 bytes=1233 alloc=13216 count=77 cpu_ns=325000
+=== RUN   TestMA1625ManifestFilePublication/txn=false/compact=true/file=true
+    ma1625_test.go:88: MA1625 copy txn=false compact=true file=true round=0 bytes=67114 alloc=1430984 count=5666 cpu_ns=23870000
+    ma1625_test.go:88: MA1625 copy txn=false compact=true file=true round=1 bytes=67114 alloc=1430504 count=5662 cpu_ns=11859000
+    ma1625_test.go:88: MA1625 copy txn=false compact=true file=true round=2 bytes=67114 alloc=1430504 count=5662 cpu_ns=12146000
+    ma1625_test.go:88: MA1625 copy txn=false compact=true file=true round=3 bytes=67114 alloc=1430504 count=5662 cpu_ns=11612000
+    ma1625_test.go:88: MA1625 copy txn=false compact=true file=true round=4 bytes=67114 alloc=1430504 count=5662 cpu_ns=11689000
+=== RUN   TestMA1625ManifestFilePublication/txn=true/compact=false/file=false
+    ma1625_test.go:88: MA1625 copy txn=true compact=false file=false round=0 bytes=3420 alloc=30456 count=113 cpu_ns=791000
+    ma1625_test.go:88: MA1625 copy txn=true compact=false file=false round=1 bytes=3420 alloc=83344 count=89 cpu_ns=716000
+    ma1625_test.go:88: MA1625 copy txn=true compact=false file=false round=2 bytes=3420 alloc=23952 count=115 cpu_ns=717000
+    ma1625_test.go:88: MA1625 copy txn=true compact=false file=false round=3 bytes=3420 alloc=101176 count=118 cpu_ns=770000
+    ma1625_test.go:88: MA1625 copy txn=true compact=false file=false round=4 bytes=3420 alloc=84616 count=97 cpu_ns=715000
+=== RUN   TestMA1625ManifestFilePublication/txn=true/compact=false/file=true
+    ma1625_test.go:88: MA1625 copy txn=true compact=false file=true round=0 bytes=173613 alloc=2540000 count=5747 cpu_ns=30366000
+    ma1625_test.go:88: MA1625 copy txn=true compact=false file=true round=1 bytes=173613 alloc=1697584 count=5712 cpu_ns=30380000
+    ma1625_test.go:88: MA1625 copy txn=true compact=false file=true round=2 bytes=173613 alloc=2540120 count=5738 cpu_ns=30806000
+    ma1625_test.go:88: MA1625 copy txn=true compact=false file=true round=3 bytes=173613 alloc=1638400 count=5732 cpu_ns=31785000
+    ma1625_test.go:88: MA1625 copy txn=true compact=false file=true round=4 bytes=173613 alloc=1631752 count=5705 cpu_ns=31517000
+=== RUN   TestMA1625ManifestFilePublication/txn=true/compact=true/file=false
+    ma1625_test.go:88: MA1625 copy txn=true compact=true file=false round=0 bytes=1233 alloc=80992 count=96 cpu_ns=707000
+    ma1625_test.go:88: MA1625 copy txn=true compact=true file=false round=1 bytes=1233 alloc=80200 count=84 cpu_ns=751000
+    ma1625_test.go:88: MA1625 copy txn=true compact=true file=false round=2 bytes=1233 alloc=80816 count=98 cpu_ns=551000
+    ma1625_test.go:88: MA1625 copy txn=true compact=true file=false round=3 bytes=1233 alloc=79432 count=82 cpu_ns=829000
+    ma1625_test.go:88: MA1625 copy txn=true compact=true file=false round=4 bytes=1233 alloc=15936 count=91 cpu_ns=423000
+=== RUN   TestMA1625ManifestFilePublication/txn=true/compact=true/file=true
+    ma1625_test.go:88: MA1625 copy txn=true compact=true file=true round=0 bytes=67114 alloc=1433512 count=5703 cpu_ns=13590000
+    ma1625_test.go:88: MA1625 copy txn=true compact=true file=true round=1 bytes=67114 alloc=1498728 count=5700 cpu_ns=13581000
+    ma1625_test.go:88: MA1625 copy txn=true compact=true file=true round=2 bytes=67114 alloc=1497952 count=5690 cpu_ns=13588000
+    ma1625_test.go:88: MA1625 copy txn=true compact=true file=true round=3 bytes=67114 alloc=1434016 count=5707 cpu_ns=13708000
+    ma1625_test.go:88: MA1625 copy txn=true compact=true file=true round=4 bytes=67114 alloc=1432416 count=5689 cpu_ns=13588000
+--- PASS: TestMA1625ManifestFilePublication (2.19s)
+    --- PASS: TestMA1625ManifestFilePublication/txn=false/compact=false/file=false (0.02s)
+    --- PASS: TestMA1625ManifestFilePublication/txn=false/compact=false/file=true (0.43s)
+    --- PASS: TestMA1625ManifestFilePublication/txn=false/compact=true/file=false (0.01s)
+    --- PASS: TestMA1625ManifestFilePublication/txn=false/compact=true/file=true (0.38s)
+    --- PASS: TestMA1625ManifestFilePublication/txn=true/compact=false/file=false (0.02s)
+    --- PASS: TestMA1625ManifestFilePublication/txn=true/compact=false/file=true (0.64s)
+    --- PASS: TestMA1625ManifestFilePublication/txn=true/compact=true/file=false (0.04s)
+    --- PASS: TestMA1625ManifestFilePublication/txn=true/compact=true/file=true (0.41s)
+=== RUN   TestMA1626DeferredSegmentSpill
+=== RUN   TestMA1626DeferredSegmentSpill/txn=false/binary=false
+    ma1626_test.go:49: MA1626 file spill txn=false binary=false manifest_bytes=73896 exact_signed=1
+=== RUN   TestMA1626DeferredSegmentSpill/txn=false/binary=true
+    ma1626_test.go:49: MA1626 file spill txn=false binary=true manifest_bytes=73400 exact_signed=1
+=== RUN   TestMA1626DeferredSegmentSpill/txn=true/binary=false
+    ma1626_test.go:49: MA1626 file spill txn=true binary=false manifest_bytes=73896 exact_signed=1
+=== RUN   TestMA1626DeferredSegmentSpill/txn=true/binary=true
+    ma1626_test.go:49: MA1626 file spill txn=true binary=true manifest_bytes=73400 exact_signed=1
+--- PASS: TestMA1626DeferredSegmentSpill (0.08s)
+    --- PASS: TestMA1626DeferredSegmentSpill/txn=false/binary=false (0.02s)
+    --- PASS: TestMA1626DeferredSegmentSpill/txn=false/binary=true (0.02s)
+    --- PASS: TestMA1626DeferredSegmentSpill/txn=true/binary=false (0.02s)
+    --- PASS: TestMA1626DeferredSegmentSpill/txn=true/binary=true (0.02s)
+=== RUN   TestDF56OneBarrier
+=== RUN   TestDF56OneBarrier/txn=false
+=== RUN   TestDF56OneBarrier/txn=true
+--- PASS: TestDF56OneBarrier (0.01s)
+    --- PASS: TestDF56OneBarrier/txn=false (0.01s)
+    --- PASS: TestDF56OneBarrier/txn=true (0.01s)
+=== RUN   TestDF75WriterSelection
+=== RUN   TestDF75WriterSelection/new-store-units
+=== RUN   TestDF75WriterSelection/split-store-stays-split
+=== RUN   TestDF75WriterSelection/inapplicable-j2
+=== RUN   TestDF75WriterSelection/inapplicable-loose
+--- PASS: TestDF75WriterSelection (0.02s)
+    --- PASS: TestDF75WriterSelection/new-store-units (0.00s)
+    --- PASS: TestDF75WriterSelection/split-store-stays-split (0.01s)
+    --- PASS: TestDF75WriterSelection/inapplicable-j2 (0.00s)
+    --- PASS: TestDF75WriterSelection/inapplicable-loose (0.00s)
+PASS
+ok  	zeros3	3.331s

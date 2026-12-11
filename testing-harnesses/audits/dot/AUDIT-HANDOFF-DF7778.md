@@ -1,0 +1,15 @@
+# Dot audit handoff: DF77/78
+
+Engine base `6f3505b4ce112793e6ea6245bd2485b0f8933416`;
+`zeros3.go` Git blob `4eda202b6796f965c3d532772ecff10648ae3a61`.
+The prior [DF73/74 handoff](AUDIT-HANDOFF-DF7374.md) remains for
+that engine. Do not apply prior-version source seals on this one.
+
+| Result | Disposition |
+|---|---|
+| [MA1634: encode-once manifest spill](MA1634/RESULT.md) | Standalone patch; keeps DF75 writer/barrier order. |
+| [MA1633: grouped multipart digest text](MA1633/RESULT.md) | Hold; fewer allocations did not materially lower total memory or time. |
+
+DF78 routes non-segment multipart completion through seam-aware
+assembly. Do not infer that DF73/74's multipart reader allocation
+savings apply there. Retest the selected workload and source route.
