@@ -1,0 +1,39 @@
+=== RUN   TestMA1700ReachabilityVerdictBlockLifetime
+=== RUN   TestMA1700ReachabilityVerdictBlockLifetime/natural
+    ma1700_test.go:59: MA1700 row lane=natural roots=35072 repeated=0 block=32768 arm=0 pair=0 alloc=60944248 count=351621 cpu_ns=114254000 wall_ns=77374628
+    ma1700_test.go:59: MA1700 row lane=natural roots=35072 repeated=0 block=32768 arm=1 pair=0 alloc=60918840 count=351617 cpu_ns=111179000 wall_ns=72675196
+    ma1700_test.go:59: MA1700 row lane=natural roots=35072 repeated=0 block=32768 arm=1 pair=1 alloc=60919944 count=351619 cpu_ns=108577000 wall_ns=71597980
+    ma1700_test.go:59: MA1700 row lane=natural roots=35072 repeated=0 block=32768 arm=0 pair=1 alloc=60944344 count=351622 cpu_ns=105979000 wall_ns=70719984
+    ma1700_test.go:59: MA1700 row lane=natural roots=35072 repeated=0 block=32768 arm=0 pair=2 alloc=60943640 count=351619 cpu_ns=121912000 wall_ns=78735202
+    ma1700_test.go:59: MA1700 row lane=natural roots=35072 repeated=0 block=32768 arm=1 pair=2 alloc=60918712 count=351616 cpu_ns=124878000 wall_ns=79566066
+    ma1700_test.go:59: MA1700 row lane=natural roots=35072 repeated=0 block=32768 arm=1 pair=3 alloc=60919176 count=351620 cpu_ns=114326000 wall_ns=73277088
+    ma1700_test.go:59: MA1700 row lane=natural roots=35072 repeated=0 block=32768 arm=0 pair=3 alloc=60943320 count=351616 cpu_ns=124842000 wall_ns=79040799
+    ma1700_test.go:59: MA1700 row lane=natural roots=35072 repeated=0 block=32768 arm=0 pair=4 alloc=60944280 count=351618 cpu_ns=128764000 wall_ns=83326652
+    ma1700_test.go:59: MA1700 row lane=natural roots=35072 repeated=0 block=32768 arm=1 pair=4 alloc=60919608 count=351624 cpu_ns=417017000 wall_ns=252269154
+=== RUN   TestMA1700ReachabilityVerdictBlockLifetime/sparse-repeat
+    ma1700_test.go:59: MA1700 row lane=sparse-repeat roots=6656 repeated=512 block=512 arm=0 pair=0 alloc=12562520 count=69691 cpu_ns=24823000 wall_ns=16261615
+    ma1700_test.go:59: MA1700 row lane=sparse-repeat roots=6656 repeated=512 block=512 arm=1 pair=0 alloc=12573000 count=69698 cpu_ns=24910000 wall_ns=16585013
+    ma1700_test.go:59: MA1700 row lane=sparse-repeat roots=6656 repeated=512 block=512 arm=1 pair=1 alloc=12518272 count=69693 cpu_ns=28853000 wall_ns=17932668
+    ma1700_test.go:59: MA1700 row lane=sparse-repeat roots=6656 repeated=512 block=512 arm=0 pair=1 alloc=12562808 count=69693 cpu_ns=23074000 wall_ns=15415864
+    ma1700_test.go:59: MA1700 row lane=sparse-repeat roots=6656 repeated=512 block=512 arm=0 pair=2 alloc=12617360 count=69697 cpu_ns=21033000 wall_ns=14255563
+    ma1700_test.go:59: MA1700 row lane=sparse-repeat roots=6656 repeated=512 block=512 arm=1 pair=2 alloc=12518760 count=69697 cpu_ns=24631000 wall_ns=15944847
+    ma1700_test.go:59: MA1700 row lane=sparse-repeat roots=6656 repeated=512 block=512 arm=1 pair=3 alloc=12518744 count=69694 cpu_ns=23384000 wall_ns=15130130
+    ma1700_test.go:59: MA1700 row lane=sparse-repeat roots=6656 repeated=512 block=512 arm=0 pair=3 alloc=12572288 count=69697 cpu_ns=24404000 wall_ns=15545050
+    ma1700_test.go:59: MA1700 row lane=sparse-repeat roots=6656 repeated=512 block=512 arm=0 pair=4 alloc=12617848 count=69698 cpu_ns=23180000 wall_ns=15297675
+    ma1700_test.go:59: MA1700 row lane=sparse-repeat roots=6656 repeated=512 block=512 arm=1 pair=4 alloc=12518272 count=69693 cpu_ns=26388000 wall_ns=17384701
+=== RUN   TestMA1700ReachabilityVerdictBlockLifetime/many-repeat
+    ma1700_test.go:59: MA1700 row lane=many-repeat roots=6144 repeated=2048 block=512 arm=0 pair=0 alloc=15202840 count=72294 cpu_ns=34251000 wall_ns=21933747
+    ma1700_test.go:59: MA1700 row lane=many-repeat roots=6144 repeated=2048 block=512 arm=1 pair=0 alloc=15202360 count=72293 cpu_ns=35962000 wall_ns=22717691
+    ma1700_test.go:59: MA1700 row lane=many-repeat roots=6144 repeated=2048 block=512 arm=1 pair=1 alloc=15203336 count=72295 cpu_ns=32671000 wall_ns=21173228
+    ma1700_test.go:59: MA1700 row lane=many-repeat roots=6144 repeated=2048 block=512 arm=0 pair=1 alloc=15203792 count=72296 cpu_ns=34395000 wall_ns=21970422
+    ma1700_test.go:59: MA1700 row lane=many-repeat roots=6144 repeated=2048 block=512 arm=0 pair=2 alloc=15202832 count=72294 cpu_ns=28462000 wall_ns=18698063
+    ma1700_test.go:59: MA1700 row lane=many-repeat roots=6144 repeated=2048 block=512 arm=1 pair=2 alloc=15202280 count=72291 cpu_ns=28647000 wall_ns=19357463
+    ma1700_test.go:59: MA1700 row lane=many-repeat roots=6144 repeated=2048 block=512 arm=1 pair=3 alloc=15202352 count=72293 cpu_ns=38610000 wall_ns=24926929
+    ma1700_test.go:59: MA1700 row lane=many-repeat roots=6144 repeated=2048 block=512 arm=0 pair=3 alloc=15202360 count=72293 cpu_ns=26244000 wall_ns=17945172
+    ma1700_test.go:59: MA1700 row lane=many-repeat roots=6144 repeated=2048 block=512 arm=0 pair=4 alloc=15202640 count=72295 cpu_ns=26860000 wall_ns=17761429
+    ma1700_test.go:59: MA1700 row lane=many-repeat roots=6144 repeated=2048 block=512 arm=1 pair=4 alloc=15202832 count=72297 cpu_ns=26230000 wall_ns=17828915
+--- PASS: TestMA1700ReachabilityVerdictBlockLifetime (2.23s)
+    --- PASS: TestMA1700ReachabilityVerdictBlockLifetime/natural (1.58s)
+    --- PASS: TestMA1700ReachabilityVerdictBlockLifetime/sparse-repeat (0.31s)
+    --- PASS: TestMA1700ReachabilityVerdictBlockLifetime/many-repeat (0.34s)
+PASS

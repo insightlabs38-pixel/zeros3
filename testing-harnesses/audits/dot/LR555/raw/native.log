@@ -1,0 +1,27 @@
+=== RUN   TestLR555RepeatedRetentionAndRollback
+=== RUN   TestLR555RepeatedRetentionAndRollback/period-mixed
+    lr555_test.go:82: LR555 row layout=period-mixed tick=0 rev=0 peak=8118272 post=8118272 packs=1 reclaimed=0 actual_pack_writes=0 cumulative_pack_writes=0 signed=62
+    lr555_test.go:82: LR555 row layout=period-mixed tick=1 rev=1 peak=9773056 post=9773056 packs=2 reclaimed=0 actual_pack_writes=0 cumulative_pack_writes=0 signed=62
+    lr555_test.go:82: LR555 row layout=period-mixed tick=2 rev=2 peak=13537280 post=13537280 packs=3 reclaimed=0 actual_pack_writes=0 cumulative_pack_writes=0 signed=62
+    lr555_test.go:82: LR555 row layout=period-mixed tick=3 rev=1 peak=13549568 post=13541376 packs=4 reclaimed=8192 actual_pack_writes=3462 cumulative_pack_writes=3462 signed=62
+    lr555_test.go:82: LR555 row layout=period-mixed tick=4 rev=0 peak=13553664 post=11886592 packs=4 reclaimed=1667072 actual_pack_writes=2107414 cumulative_pack_writes=2110876 signed=62
+    lr555_test.go:82: LR555 row layout=period-mixed tick=5 rev=2 peak=15650816 post=11866112 packs=3 reclaimed=3784704 actual_pack_writes=5990775 cumulative_pack_writes=8101651 signed=62
+=== RUN   TestLR555RepeatedRetentionAndRollback/epoch
+    lr555_test.go:82: LR555 row layout=epoch tick=0 rev=0 peak=8122368 post=8122368 packs=2 reclaimed=0 actual_pack_writes=0 cumulative_pack_writes=0 signed=62
+    lr555_test.go:82: LR555 row layout=epoch tick=1 rev=1 peak=9777152 post=9777152 packs=3 reclaimed=0 actual_pack_writes=0 cumulative_pack_writes=0 signed=62
+    lr555_test.go:82: LR555 row layout=epoch tick=2 rev=2 peak=13545472 post=11894784 packs=5 reclaimed=1650688 actual_pack_writes=142342 cumulative_pack_writes=142342 signed=62
+    lr555_test.go:82: LR555 row layout=epoch tick=3 rev=1 peak=11907072 post=11898880 packs=6 reclaimed=8192 actual_pack_writes=3462 cumulative_pack_writes=145804 signed=62
+    lr555_test.go:82: LR555 row layout=epoch tick=4 rev=0 peak=13549568 post=11894784 packs=6 reclaimed=1654784 actual_pack_writes=0 cumulative_pack_writes=145804 signed=62
+    lr555_test.go:82: LR555 row layout=epoch tick=5 rev=2 peak=15663104 post=11886592 packs=6 reclaimed=3776512 actual_pack_writes=4207688 cumulative_pack_writes=4353492 signed=62
+=== RUN   TestLR555RepeatedRetentionAndRollback/epoch-family
+    lr555_test.go:82: LR555 row layout=epoch-family tick=0 rev=0 peak=8122368 post=8122368 packs=4 reclaimed=0 actual_pack_writes=0 cumulative_pack_writes=0 signed=62
+    lr555_test.go:82: LR555 row layout=epoch-family tick=1 rev=1 peak=9777152 post=9777152 packs=5 reclaimed=0 actual_pack_writes=0 cumulative_pack_writes=0 signed=62
+    lr555_test.go:82: LR555 row layout=epoch-family tick=2 rev=2 peak=13545472 post=11894784 packs=7 reclaimed=1650688 actual_pack_writes=142342 cumulative_pack_writes=142342 signed=62
+    lr555_test.go:82: LR555 row layout=epoch-family tick=3 rev=1 peak=11907072 post=11898880 packs=8 reclaimed=8192 actual_pack_writes=3462 cumulative_pack_writes=145804 signed=62
+    lr555_test.go:82: LR555 row layout=epoch-family tick=4 rev=0 peak=13549568 post=11894784 packs=8 reclaimed=1654784 actual_pack_writes=0 cumulative_pack_writes=145804 signed=62
+    lr555_test.go:82: LR555 row layout=epoch-family tick=5 rev=2 peak=15663104 post=11894784 packs=7 reclaimed=3768320 actual_pack_writes=0 cumulative_pack_writes=145804 signed=62
+--- PASS: TestLR555RepeatedRetentionAndRollback (0.93s)
+    --- PASS: TestLR555RepeatedRetentionAndRollback/period-mixed (0.33s)
+    --- PASS: TestLR555RepeatedRetentionAndRollback/epoch (0.28s)
+    --- PASS: TestLR555RepeatedRetentionAndRollback/epoch-family (0.31s)
+PASS
