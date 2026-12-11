@@ -1,0 +1,82 @@
+=== RUN   TestMA1182TierProfile
+=== RUN   TestMA1182TierProfile/1
+    ma1182_test.go:81: packs=2 pair=0 phase=plan count=1 phase_cpu=459000 phase_wall=458363
+    ma1182_test.go:81: packs=2 pair=0 phase=source_lookup count=2 phase_cpu=3000 phase_wall=2234
+    ma1182_test.go:81: packs=2 pair=0 phase=copy_stage count=2 phase_cpu=114621000 phase_wall=127934453
+    ma1182_test.go:81: packs=2 pair=0 phase=staged_verify count=2 phase_cpu=79418000 phase_wall=75624646
+    ma1182_test.go:81: packs=2 pair=0 phase=published_check count=2 phase_cpu=23536000 phase_wall=16798783
+    ma1182_test.go:81: packs=2 pair=0 phase=locator_append count=2 phase_cpu=7216000 phase_wall=4540812
+    ma1182_test.go:81: packs=2 pair=0 phase=final_reload count=1 phase_cpu=3230000 phase_wall=3173946
+    ma1182_test.go:118: packs=2 pair=0 cpu=298254000 alloc=5178896 moved=25205401 signed=3
+    ma1182_test.go:81: packs=2 pair=1 phase=plan count=1 phase_cpu=11000 phase_wall=10947
+    ma1182_test.go:81: packs=2 pair=1 phase=source_lookup count=2 phase_cpu=1000 phase_wall=1130
+    ma1182_test.go:81: packs=2 pair=1 phase=copy_stage count=2 phase_cpu=7269000 phase_wall=16480777
+    ma1182_test.go:81: packs=2 pair=1 phase=staged_verify count=2 phase_cpu=39641000 phase_wall=34464113
+    ma1182_test.go:81: packs=2 pair=1 phase=published_check count=2 phase_cpu=1500000 phase_wall=1500086
+    ma1182_test.go:81: packs=2 pair=1 phase=locator_append count=2 phase_cpu=164000 phase_wall=163016
+    ma1182_test.go:81: packs=2 pair=1 phase=final_reload count=1 phase_cpu=406000 phase_wall=417311
+    ma1182_test.go:118: packs=2 pair=1 cpu=52659000 alloc=5192864 moved=25205401 signed=3
+    ma1182_test.go:81: packs=2 pair=2 phase=plan count=1 phase_cpu=10000 phase_wall=9324
+    ma1182_test.go:81: packs=2 pair=2 phase=source_lookup count=2 phase_cpu=3000 phase_wall=1071
+    ma1182_test.go:81: packs=2 pair=2 phase=copy_stage count=2 phase_cpu=6969000 phase_wall=19571257
+    ma1182_test.go:81: packs=2 pair=2 phase=staged_verify count=2 phase_cpu=36966000 phase_wall=32526510
+    ma1182_test.go:81: packs=2 pair=2 phase=published_check count=2 phase_cpu=3832000 phase_wall=2387513
+    ma1182_test.go:81: packs=2 pair=2 phase=locator_append count=2 phase_cpu=251000 phase_wall=258311
+    ma1182_test.go:81: packs=2 pair=2 phase=final_reload count=1 phase_cpu=208000 phase_wall=207544
+    ma1182_test.go:118: packs=2 pair=2 cpu=51814000 alloc=5201072 moved=25205401 signed=3
+=== RUN   TestMA1182TierProfile/32
+    ma1182_test.go:81: packs=32 pair=0 phase=plan count=1 phase_cpu=119000 phase_wall=117878
+    ma1182_test.go:81: packs=32 pair=0 phase=source_lookup count=32 phase_cpu=46000 phase_wall=29884
+    ma1182_test.go:81: packs=32 pair=0 phase=copy_stage count=32 phase_cpu=68276000 phase_wall=78825286
+    ma1182_test.go:81: packs=32 pair=0 phase=staged_verify count=32 phase_cpu=51270000 phase_wall=39868823
+    ma1182_test.go:81: packs=32 pair=0 phase=published_check count=32 phase_cpu=2758000 phase_wall=2571250
+    ma1182_test.go:81: packs=32 pair=0 phase=locator_append count=32 phase_cpu=1444000 phase_wall=1143068
+    ma1182_test.go:81: packs=32 pair=0 phase=final_reload count=1 phase_cpu=468000 phase_wall=342994
+    ma1182_test.go:118: packs=32 pair=0 cpu=138347000 alloc=78767544 moved=25218751 signed=3
+    ma1182_test.go:81: packs=32 pair=1 phase=plan count=1 phase_cpu=173000 phase_wall=172220
+    ma1182_test.go:81: packs=32 pair=1 phase=source_lookup count=32 phase_cpu=47000 phase_wall=29626
+    ma1182_test.go:81: packs=32 pair=1 phase=copy_stage count=32 phase_cpu=45899000 phase_wall=53486264
+    ma1182_test.go:81: packs=32 pair=1 phase=staged_verify count=32 phase_cpu=53798000 phase_wall=39784727
+    ma1182_test.go:81: packs=32 pair=1 phase=published_check count=32 phase_cpu=3040000 phase_wall=2695118
+    ma1182_test.go:81: packs=32 pair=1 phase=locator_append count=32 phase_cpu=1122000 phase_wall=955197
+    ma1182_test.go:81: packs=32 pair=1 phase=final_reload count=1 phase_cpu=1274000 phase_wall=755447
+    ma1182_test.go:118: packs=32 pair=1 cpu=118168000 alloc=78729064 moved=25218751 signed=3
+    ma1182_test.go:81: packs=32 pair=2 phase=plan count=1 phase_cpu=140000 phase_wall=140072
+    ma1182_test.go:81: packs=32 pair=2 phase=source_lookup count=32 phase_cpu=57000 phase_wall=32791
+    ma1182_test.go:81: packs=32 pair=2 phase=copy_stage count=32 phase_cpu=35958000 phase_wall=41884896
+    ma1182_test.go:81: packs=32 pair=2 phase=staged_verify count=32 phase_cpu=43204000 phase_wall=36591475
+    ma1182_test.go:81: packs=32 pair=2 phase=published_check count=32 phase_cpu=4108000 phase_wall=3935497
+    ma1182_test.go:81: packs=32 pair=2 phase=locator_append count=32 phase_cpu=594000 phase_wall=561711
+    ma1182_test.go:81: packs=32 pair=2 phase=final_reload count=1 phase_cpu=1451000 phase_wall=890612
+    ma1182_test.go:118: packs=32 pair=2 cpu=94619000 alloc=78575240 moved=25218751 signed=3
+=== RUN   TestMA1182TierProfile/256
+    ma1182_test.go:81: packs=256 pair=0 phase=plan count=1 phase_cpu=2163000 phase_wall=1470222
+    ma1182_test.go:81: packs=256 pair=0 phase=source_lookup count=256 phase_cpu=825000 phase_wall=663833
+    ma1182_test.go:81: packs=256 pair=0 phase=copy_stage count=256 phase_cpu=227236000 phase_wall=232882102
+    ma1182_test.go:81: packs=256 pair=0 phase=staged_verify count=256 phase_cpu=51199000 phase_wall=43916038
+    ma1182_test.go:81: packs=256 pair=0 phase=published_check count=256 phase_cpu=11704000 phase_wall=10389401
+    ma1182_test.go:81: packs=256 pair=0 phase=locator_append count=256 phase_cpu=3852000 phase_wall=3511422
+    ma1182_test.go:81: packs=256 pair=0 phase=final_reload count=1 phase_cpu=4683000 phase_wall=2572818
+    ma1182_test.go:118: packs=256 pair=0 cpu=365870000 alloc=441408552 moved=25324842 signed=3
+    ma1182_test.go:81: packs=256 pair=1 phase=plan count=1 phase_cpu=1829000 phase_wall=1296364
+    ma1182_test.go:81: packs=256 pair=1 phase=source_lookup count=256 phase_cpu=3502000 phase_wall=3314666
+    ma1182_test.go:81: packs=256 pair=1 phase=copy_stage count=256 phase_cpu=478427000 phase_wall=419725255
+    ma1182_test.go:81: packs=256 pair=1 phase=staged_verify count=256 phase_cpu=139176000 phase_wall=95091919
+    ma1182_test.go:81: packs=256 pair=1 phase=published_check count=256 phase_cpu=67872000 phase_wall=59272801
+    ma1182_test.go:81: packs=256 pair=1 phase=locator_append count=256 phase_cpu=15713000 phase_wall=15093410
+    ma1182_test.go:81: packs=256 pair=1 phase=final_reload count=1 phase_cpu=22834000 phase_wall=14012330
+    ma1182_test.go:118: packs=256 pair=1 cpu=843231000 alloc=441256560 moved=25324842 signed=3
+    ma1182_test.go:81: packs=256 pair=2 phase=plan count=1 phase_cpu=2439000 phase_wall=2104971
+    ma1182_test.go:81: packs=256 pair=2 phase=source_lookup count=256 phase_cpu=956000 phase_wall=861055
+    ma1182_test.go:81: packs=256 pair=2 phase=copy_stage count=256 phase_cpu=219271000 phase_wall=230098049
+    ma1182_test.go:81: packs=256 pair=2 phase=staged_verify count=256 phase_cpu=51806000 phase_wall=45598841
+    ma1182_test.go:81: packs=256 pair=2 phase=published_check count=256 phase_cpu=10954000 phase_wall=11376455
+    ma1182_test.go:81: packs=256 pair=2 phase=locator_append count=256 phase_cpu=3652000 phase_wall=3318805
+    ma1182_test.go:81: packs=256 pair=2 phase=final_reload count=1 phase_cpu=3601000 phase_wall=1981685
+    ma1182_test.go:118: packs=256 pair=2 cpu=352511000 alloc=441322504 moved=25324842 signed=3
+--- PASS: TestMA1182TierProfile (6.17s)
+    --- PASS: TestMA1182TierProfile/1 (1.50s)
+    --- PASS: TestMA1182TierProfile/32 (0.89s)
+    --- PASS: TestMA1182TierProfile/256 (3.77s)
+PASS
+ok  	zeros3	6.179s
