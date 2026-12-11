@@ -1,0 +1,5 @@
+# LR453: measure delayed metadata hits before caching by burstiness
+
+[Keren, Einziger and Scalosub (NSDI '26)](https://www.usenix.org/conference/nsdi26/presentation/keren) study requests arriving while a previous miss is outstanding. Their adaptive eviction policy adds attention to burstiness as distinct from recency/frequency. ZeroS3 has overlapping but separate candidates: an in-flight cold stub-index load and a remote data-page fetch. Measure the outstanding interval and duplicate work separately; a synchronized signed burst is not evidence that an eviction policy should change.
+
+[OrbitCache (NSDI '25)](https://www.usenix.org/conference/nsdi25/presentation/kim) keeps pending request metadata separate from cache values. Its switch design is not transferable; the useful engineering comparison is avoiding an additional persistent cache/list per in-flight key. [MA1235](../MA1235/RESULT.md) tried a short-lived synchronous join under the existing path+digest identity. Actual cold local stubs seldom overlapped; artificial 1 ms latency exposed the mechanism without proving user-facing gains. No reusable policy or port was selected.

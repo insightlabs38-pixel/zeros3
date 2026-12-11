@@ -1,0 +1,52 @@
+=== RUN   TestMA1235ColdIndexOverlap
+=== RUN   TestMA1235ColdIndexOverlap/cold-same
+    ma1235_test.go:172: lane=cold-same pair=0 coalesced=false idx=8 signed=8 opened=1 parse=1 joined=0 index_bytes=11248 alloc=2295280 wall=2160590 gets=9 wire=278528
+    ma1235_test.go:172: lane=cold-same pair=0 coalesced=true idx=8 signed=8 opened=1 parse=1 joined=0 index_bytes=11248 alloc=1475016 wall=1634511 gets=9 wire=278528
+    ma1235_test.go:172: lane=cold-same pair=1 coalesced=true idx=8 signed=8 opened=1 parse=1 joined=0 index_bytes=11248 alloc=1086832 wall=2435490 gets=9 wire=278528
+    ma1235_test.go:172: lane=cold-same pair=1 coalesced=false idx=8 signed=8 opened=1 parse=1 joined=0 index_bytes=11248 alloc=1135624 wall=1559944 gets=10 wire=278528
+    ma1235_test.go:172: lane=cold-same pair=2 coalesced=false idx=8 signed=8 opened=1 parse=1 joined=0 index_bytes=11248 alloc=1075000 wall=1428946 gets=9 wire=278528
+    ma1235_test.go:172: lane=cold-same pair=2 coalesced=true idx=8 signed=8 opened=1 parse=1 joined=0 index_bytes=11248 alloc=1347848 wall=1267182 gets=9 wire=278528
+    ma1235_test.go:172: lane=cold-same pair=3 coalesced=true idx=8 signed=8 opened=1 parse=1 joined=0 index_bytes=11248 alloc=1116160 wall=1445972 gets=9 wire=278528
+    ma1235_test.go:172: lane=cold-same pair=3 coalesced=false idx=8 signed=8 opened=2 parse=2 joined=0 index_bytes=22496 alloc=1102496 wall=1206546 gets=9 wire=278528
+    ma1235_test.go:172: lane=cold-same pair=4 coalesced=false idx=8 signed=8 opened=1 parse=1 joined=0 index_bytes=11248 alloc=1408456 wall=1345780 gets=10 wire=278528
+    ma1235_test.go:172: lane=cold-same pair=4 coalesced=true idx=8 signed=8 opened=1 parse=1 joined=0 index_bytes=11248 alloc=1392584 wall=1218949 gets=9 wire=278528
+=== RUN   TestMA1235ColdIndexOverlap/cold-distinct
+    ma1235_test.go:172: lane=cold-distinct pair=0 coalesced=false idx=8 signed=8 opened=8 parse=8 joined=0 index_bytes=35456 alloc=1741200 wall=2110780 gets=8 wire=131072
+    ma1235_test.go:172: lane=cold-distinct pair=0 coalesced=true idx=8 signed=8 opened=8 parse=8 joined=0 index_bytes=35456 alloc=791128 wall=1195885 gets=8 wire=131072
+    ma1235_test.go:172: lane=cold-distinct pair=1 coalesced=true idx=8 signed=8 opened=8 parse=8 joined=0 index_bytes=35456 alloc=810232 wall=1097747 gets=8 wire=131072
+    ma1235_test.go:172: lane=cold-distinct pair=1 coalesced=false idx=8 signed=8 opened=8 parse=8 joined=0 index_bytes=35456 alloc=798400 wall=1302996 gets=8 wire=131072
+    ma1235_test.go:172: lane=cold-distinct pair=2 coalesced=false idx=8 signed=8 opened=8 parse=8 joined=0 index_bytes=35456 alloc=844576 wall=1144411 gets=8 wire=131072
+    ma1235_test.go:172: lane=cold-distinct pair=2 coalesced=true idx=8 signed=8 opened=8 parse=8 joined=0 index_bytes=35456 alloc=789024 wall=1502062 gets=8 wire=131072
+    ma1235_test.go:172: lane=cold-distinct pair=3 coalesced=true idx=8 signed=8 opened=8 parse=8 joined=0 index_bytes=35456 alloc=880056 wall=1169184 gets=8 wire=131072
+    ma1235_test.go:172: lane=cold-distinct pair=3 coalesced=false idx=8 signed=8 opened=8 parse=8 joined=0 index_bytes=35456 alloc=832072 wall=1049363 gets=8 wire=131072
+    ma1235_test.go:172: lane=cold-distinct pair=4 coalesced=false idx=8 signed=8 opened=8 parse=8 joined=0 index_bytes=35456 alloc=774048 wall=1171082 gets=8 wire=131072
+    ma1235_test.go:172: lane=cold-distinct pair=4 coalesced=true idx=8 signed=8 opened=8 parse=8 joined=0 index_bytes=35456 alloc=817864 wall=1568011 gets=8 wire=131072
+=== RUN   TestMA1235ColdIndexOverlap/warm-same
+    ma1235_test.go:172: lane=warm-same pair=0 coalesced=false idx=8 signed=8 opened=0 parse=0 joined=0 index_bytes=0 alloc=1494280 wall=1047125 gets=7 wire=262144
+    ma1235_test.go:172: lane=warm-same pair=0 coalesced=true idx=8 signed=8 opened=0 parse=0 joined=0 index_bytes=0 alloc=1561584 wall=1645107 gets=9 wire=262144
+    ma1235_test.go:172: lane=warm-same pair=1 coalesced=true idx=8 signed=8 opened=0 parse=0 joined=0 index_bytes=0 alloc=979168 wall=1692278 gets=7 wire=262144
+    ma1235_test.go:172: lane=warm-same pair=1 coalesced=false idx=8 signed=8 opened=0 parse=0 joined=0 index_bytes=0 alloc=973216 wall=1457924 gets=7 wire=262144
+    ma1235_test.go:172: lane=warm-same pair=2 coalesced=false idx=8 signed=8 opened=0 parse=0 joined=0 index_bytes=0 alloc=1114560 wall=1113415 gets=7 wire=262144
+    ma1235_test.go:172: lane=warm-same pair=2 coalesced=true idx=8 signed=8 opened=0 parse=0 joined=0 index_bytes=0 alloc=938736 wall=1029934 gets=6 wire=262144
+    ma1235_test.go:172: lane=warm-same pair=3 coalesced=true idx=8 signed=8 opened=0 parse=0 joined=0 index_bytes=0 alloc=933728 wall=984390 gets=7 wire=262144
+    ma1235_test.go:172: lane=warm-same pair=3 coalesced=false idx=8 signed=8 opened=0 parse=0 joined=0 index_bytes=0 alloc=1520168 wall=1258328 gets=7 wire=262144
+    ma1235_test.go:172: lane=warm-same pair=4 coalesced=false idx=8 signed=8 opened=0 parse=0 joined=0 index_bytes=0 alloc=936520 wall=1044672 gets=7 wire=262144
+    ma1235_test.go:172: lane=warm-same pair=4 coalesced=true idx=8 signed=8 opened=0 parse=0 joined=0 index_bytes=0 alloc=967024 wall=1045458 gets=6 wire=262144
+=== RUN   TestMA1235ColdIndexOverlap/delay-same
+    ma1235_test.go:172: lane=delay-same pair=0 coalesced=false idx=8 signed=8 opened=8 parse=8 joined=0 index_bytes=89984 alloc=1188504 wall=2350637 gets=7 wire=278528
+    ma1235_test.go:172: lane=delay-same pair=0 coalesced=true idx=8 signed=8 opened=1 parse=1 joined=7 index_bytes=11248 alloc=1102904 wall=2518359 gets=9 wire=278528
+    ma1235_test.go:172: lane=delay-same pair=1 coalesced=true idx=8 signed=8 opened=1 parse=1 joined=7 index_bytes=11248 alloc=1325760 wall=2361694 gets=8 wire=278528
+    ma1235_test.go:172: lane=delay-same pair=1 coalesced=false idx=8 signed=8 opened=8 parse=8 joined=0 index_bytes=89984 alloc=1337160 wall=2667494 gets=9 wire=278528
+    ma1235_test.go:172: lane=delay-same pair=2 coalesced=false idx=8 signed=8 opened=8 parse=8 joined=0 index_bytes=89984 alloc=1166408 wall=2335114 gets=7 wire=278528
+    ma1235_test.go:172: lane=delay-same pair=2 coalesced=true idx=8 signed=8 opened=1 parse=1 joined=7 index_bytes=11248 alloc=1359696 wall=2395695 gets=9 wire=278528
+    ma1235_test.go:172: lane=delay-same pair=3 coalesced=true idx=8 signed=8 opened=1 parse=1 joined=7 index_bytes=11248 alloc=1055584 wall=2350736 gets=7 wire=278528
+    ma1235_test.go:172: lane=delay-same pair=3 coalesced=false idx=8 signed=8 opened=8 parse=8 joined=0 index_bytes=89984 alloc=1483856 wall=2364377 gets=9 wire=278528
+    ma1235_test.go:172: lane=delay-same pair=4 coalesced=false idx=8 signed=8 opened=8 parse=8 joined=0 index_bytes=89984 alloc=1165112 wall=2239930 gets=7 wire=278528
+    ma1235_test.go:172: lane=delay-same pair=4 coalesced=true idx=8 signed=8 opened=1 parse=1 joined=7 index_bytes=11248 alloc=1597856 wall=2261202 gets=8 wire=278528
+--- PASS: TestMA1235ColdIndexOverlap (0.35s)
+    --- PASS: TestMA1235ColdIndexOverlap/cold-same (0.03s)
+    --- PASS: TestMA1235ColdIndexOverlap/cold-distinct (0.02s)
+    --- PASS: TestMA1235ColdIndexOverlap/warm-same (0.03s)
+    --- PASS: TestMA1235ColdIndexOverlap/delay-same (0.03s)
+PASS
+ok  	zeros3	0.354s
