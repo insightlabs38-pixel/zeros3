@@ -1,0 +1,35 @@
+=== RUN   TestMA1686CurrentRootsDirectly
+=== RUN   TestMA1686CurrentRootsDirectly/dense
+    ma1686_test.go:62: MA1686 row lane=dense pair=0 arm=0 roots=6144 history=0 alloc=10757160 count=61732 cpu_ns=21865000 wall_ns=13858956
+    ma1686_test.go:62: MA1686 row lane=dense pair=0 arm=1 roots=6144 history=0 alloc=9733624 count=61716 cpu_ns=17147000 wall_ns=10763058
+    ma1686_test.go:62: MA1686 row lane=dense pair=1 arm=1 roots=6144 history=0 alloc=9742224 count=61718 cpu_ns=20397000 wall_ns=13452785
+    ma1686_test.go:62: MA1686 row lane=dense pair=1 arm=0 roots=6144 history=0 alloc=10766096 count=61736 cpu_ns=20641000 wall_ns=13112370
+    ma1686_test.go:62: MA1686 row lane=dense pair=2 arm=0 roots=6144 history=0 alloc=10765952 count=61736 cpu_ns=21377000 wall_ns=13329687
+    ma1686_test.go:62: MA1686 row lane=dense pair=2 arm=1 roots=6144 history=0 alloc=9741728 count=61717 cpu_ns=17207000 wall_ns=11396143
+    ma1686_test.go:62: MA1686 row lane=dense pair=3 arm=1 roots=6144 history=0 alloc=9733496 count=61715 cpu_ns=15599000 wall_ns=10155677
+    ma1686_test.go:62: MA1686 row lane=dense pair=3 arm=0 roots=6144 history=0 alloc=10766400 count=61740 cpu_ns=16430000 wall_ns=10544358
+    ma1686_test.go:62: MA1686 row lane=dense pair=4 arm=0 roots=6144 history=0 alloc=10765376 count=61734 cpu_ns=19086000 wall_ns=12030719
+    ma1686_test.go:62: MA1686 row lane=dense pair=4 arm=1 roots=6144 history=0 alloc=9733496 count=61715 cpu_ns=16479000 wall_ns=10687464
+    ma1686_test.go:62: MA1686 row lane=dense pair=5 arm=1 roots=6144 history=0 alloc=9741712 count=61717 cpu_ns=19298000 wall_ns=11967164
+    ma1686_test.go:62: MA1686 row lane=dense pair=5 arm=0 roots=6144 history=0 alloc=10765376 count=61734 cpu_ns=21943000 wall_ns=13424841
+    ma1686_test.go:62: MA1686 row lane=dense pair=6 arm=0 roots=6144 history=0 alloc=10765376 count=61734 cpu_ns=17980000 wall_ns=11652449
+    ma1686_test.go:62: MA1686 row lane=dense pair=6 arm=1 roots=6144 history=0 alloc=9733496 count=61715 cpu_ns=16298000 wall_ns=10825713
+=== RUN   TestMA1686CurrentRootsDirectly/retained
+    ma1686_test.go:62: MA1686 row lane=retained pair=0 arm=0 roots=1024 history=2048 alloc=6594208 count=35074 cpu_ns=12973000 wall_ns=8328808
+    ma1686_test.go:62: MA1686 row lane=retained pair=0 arm=1 roots=1024 history=2048 alloc=6504464 count=35063 cpu_ns=11496000 wall_ns=7556885
+    ma1686_test.go:62: MA1686 row lane=retained pair=1 arm=1 roots=1024 history=2048 alloc=6503984 count=35062 cpu_ns=12570000 wall_ns=8448388
+    ma1686_test.go:62: MA1686 row lane=retained pair=1 arm=0 roots=1024 history=2048 alloc=6593760 count=35073 cpu_ns=12544000 wall_ns=8035235
+    ma1686_test.go:62: MA1686 row lane=retained pair=2 arm=0 roots=1024 history=2048 alloc=6593744 count=35073 cpu_ns=11304000 wall_ns=7437991
+    ma1686_test.go:62: MA1686 row lane=retained pair=2 arm=1 roots=1024 history=2048 alloc=6504000 count=35062 cpu_ns=12131000 wall_ns=7992700
+    ma1686_test.go:62: MA1686 row lane=retained pair=3 arm=1 roots=1024 history=2048 alloc=6504000 count=35062 cpu_ns=12503000 wall_ns=8052552
+    ma1686_test.go:62: MA1686 row lane=retained pair=3 arm=0 roots=1024 history=2048 alloc=6594024 count=35075 cpu_ns=15581000 wall_ns=10396745
+    ma1686_test.go:62: MA1686 row lane=retained pair=4 arm=0 roots=1024 history=2048 alloc=6594024 count=35075 cpu_ns=11214000 wall_ns=7854583
+    ma1686_test.go:62: MA1686 row lane=retained pair=4 arm=1 roots=1024 history=2048 alloc=6512480 count=35066 cpu_ns=12208000 wall_ns=7865209
+    ma1686_test.go:62: MA1686 row lane=retained pair=5 arm=1 roots=1024 history=2048 alloc=6503984 count=35062 cpu_ns=11413000 wall_ns=7535411
+    ma1686_test.go:62: MA1686 row lane=retained pair=5 arm=0 roots=1024 history=2048 alloc=6594208 count=35077 cpu_ns=13177000 wall_ns=9351276
+    ma1686_test.go:62: MA1686 row lane=retained pair=6 arm=0 roots=1024 history=2048 alloc=6593744 count=35073 cpu_ns=11219000 wall_ns=7275283
+    ma1686_test.go:62: MA1686 row lane=retained pair=6 arm=1 roots=1024 history=2048 alloc=6503984 count=35062 cpu_ns=11592000 wall_ns=7379161
+--- PASS: TestMA1686CurrentRootsDirectly (0.47s)
+    --- PASS: TestMA1686CurrentRootsDirectly/dense (0.29s)
+    --- PASS: TestMA1686CurrentRootsDirectly/retained (0.18s)
+PASS

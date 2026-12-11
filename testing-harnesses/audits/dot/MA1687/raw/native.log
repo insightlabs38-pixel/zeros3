@@ -1,0 +1,51 @@
+=== RUN   TestMA1687ReachabilityPackedScratch
+=== RUN   TestMA1687ReachabilityPackedScratch/dense
+    ma1687_test.go:73: MA1687 row lane=dense pair=0 arm=0 roots=6144 history=0 alloc=26682352 count=74018 cpu_ns=38831000 wall_ns=25878301
+    ma1687_test.go:73: MA1687 row lane=dense pair=0 arm=1 roots=6144 history=0 alloc=18034864 count=67880 cpu_ns=26896000 wall_ns=16376126
+    ma1687_test.go:73: MA1687 row lane=dense pair=1 arm=1 roots=6144 history=0 alloc=18034416 count=67876 cpu_ns=28468000 wall_ns=16866785
+    ma1687_test.go:73: MA1687 row lane=dense pair=1 arm=0 roots=6144 history=0 alloc=26682352 count=74018 cpu_ns=28384000 wall_ns=16983616
+    ma1687_test.go:73: MA1687 row lane=dense pair=2 arm=0 roots=6144 history=0 alloc=26683496 count=74023 cpu_ns=36124000 wall_ns=20230936
+    ma1687_test.go:73: MA1687 row lane=dense pair=2 arm=1 roots=6144 history=0 alloc=18035144 count=67879 cpu_ns=28926000 wall_ns=17707483
+    ma1687_test.go:73: MA1687 row lane=dense pair=3 arm=1 roots=6144 history=0 alloc=18035160 count=67879 cpu_ns=28021000 wall_ns=16696093
+    ma1687_test.go:73: MA1687 row lane=dense pair=3 arm=0 roots=6144 history=0 alloc=26682832 count=74022 cpu_ns=31682000 wall_ns=18700874
+    ma1687_test.go:73: MA1687 row lane=dense pair=4 arm=0 roots=6144 history=0 alloc=26682368 count=74018 cpu_ns=37353000 wall_ns=21372878
+    ma1687_test.go:73: MA1687 row lane=dense pair=4 arm=1 roots=6144 history=0 alloc=18034416 count=67876 cpu_ns=27457000 wall_ns=17031368
+    ma1687_test.go:73: MA1687 row lane=dense pair=5 arm=1 roots=6144 history=0 alloc=18042896 count=67880 cpu_ns=31178000 wall_ns=18203476
+    ma1687_test.go:73: MA1687 row lane=dense pair=5 arm=0 roots=6144 history=0 alloc=26682480 count=74019 cpu_ns=32139000 wall_ns=19584637
+    ma1687_test.go:73: MA1687 row lane=dense pair=6 arm=0 roots=6144 history=0 alloc=26683144 count=74021 cpu_ns=35220000 wall_ns=20710303
+    ma1687_test.go:73: MA1687 row lane=dense pair=6 arm=1 roots=6144 history=0 alloc=18042912 count=67880 cpu_ns=29267000 wall_ns=17144809
+=== RUN   TestMA1687ReachabilityPackedScratch/retained
+    ma1687_test.go:73: MA1687 row lane=retained pair=0 arm=0 roots=1024 history=2048 alloc=9248304 count=37121 cpu_ns=12636000 wall_ns=8335173
+    ma1687_test.go:73: MA1687 row lane=retained pair=0 arm=1 roots=1024 history=2048 alloc=7580176 count=34053 cpu_ns=11956000 wall_ns=7582788
+    ma1687_test.go:73: MA1687 row lane=retained pair=1 arm=1 roots=1024 history=2048 alloc=7588656 count=34057 cpu_ns=15319000 wall_ns=9509292
+    ma1687_test.go:73: MA1687 row lane=retained pair=1 arm=0 roots=1024 history=2048 alloc=9248288 count=37121 cpu_ns=17455000 wall_ns=10835331
+    ma1687_test.go:73: MA1687 row lane=retained pair=2 arm=0 roots=1024 history=2048 alloc=9248304 count=37121 cpu_ns=18588000 wall_ns=11408624
+    ma1687_test.go:73: MA1687 row lane=retained pair=2 arm=1 roots=1024 history=2048 alloc=7580160 count=34053 cpu_ns=12056000 wall_ns=7835218
+    ma1687_test.go:73: MA1687 row lane=retained pair=3 arm=1 roots=1024 history=2048 alloc=7580144 count=34053 cpu_ns=12512000 wall_ns=8022417
+    ma1687_test.go:73: MA1687 row lane=retained pair=3 arm=0 roots=1024 history=2048 alloc=9248288 count=37121 cpu_ns=12417000 wall_ns=8050007
+    ma1687_test.go:73: MA1687 row lane=retained pair=4 arm=0 roots=1024 history=2048 alloc=9248288 count=37121 cpu_ns=15309000 wall_ns=9405441
+    ma1687_test.go:73: MA1687 row lane=retained pair=4 arm=1 roots=1024 history=2048 alloc=7580176 count=34053 cpu_ns=11932000 wall_ns=7701747
+    ma1687_test.go:73: MA1687 row lane=retained pair=5 arm=1 roots=1024 history=2048 alloc=7580440 count=34055 cpu_ns=14194000 wall_ns=8768610
+    ma1687_test.go:73: MA1687 row lane=retained pair=5 arm=0 roots=1024 history=2048 alloc=9256768 count=37125 cpu_ns=19468000 wall_ns=11527850
+    ma1687_test.go:73: MA1687 row lane=retained pair=6 arm=0 roots=1024 history=2048 alloc=9248288 count=37121 cpu_ns=17907000 wall_ns=10895314
+    ma1687_test.go:73: MA1687 row lane=retained pair=6 arm=1 roots=1024 history=2048 alloc=7580160 count=34053 cpu_ns=15743000 wall_ns=9859630
+=== RUN   TestMA1687ReachabilityPackedScratch/compressed
+    ma1687_test.go:73: MA1687 row lane=compressed pair=0 arm=0 roots=1024 history=1024 alloc=7079424 count=29959 cpu_ns=12319000 wall_ns=7414124
+    ma1687_test.go:73: MA1687 row lane=compressed pair=0 arm=1 roots=1024 history=1024 alloc=5421240 count=25869 cpu_ns=11031000 wall_ns=6659567
+    ma1687_test.go:73: MA1687 row lane=compressed pair=1 arm=1 roots=1024 history=1024 alloc=5355424 count=25865 cpu_ns=10076000 wall_ns=6324136
+    ma1687_test.go:73: MA1687 row lane=compressed pair=1 arm=0 roots=1024 history=1024 alloc=7005408 count=29953 cpu_ns=9257000 wall_ns=5686341
+    ma1687_test.go:73: MA1687 row lane=compressed pair=2 arm=0 roots=1024 history=1024 alloc=7071408 count=29959 cpu_ns=10507000 wall_ns=6566365
+    ma1687_test.go:73: MA1687 row lane=compressed pair=2 arm=1 roots=1024 history=1024 alloc=5355144 count=25863 cpu_ns=10666000 wall_ns=6174160
+    ma1687_test.go:73: MA1687 row lane=compressed pair=3 arm=1 roots=1024 history=1024 alloc=5420952 count=25867 cpu_ns=12254000 wall_ns=7086896
+    ma1687_test.go:73: MA1687 row lane=compressed pair=3 arm=0 roots=1024 history=1024 alloc=7103904 count=29958 cpu_ns=13427000 wall_ns=7684386
+    ma1687_test.go:73: MA1687 row lane=compressed pair=4 arm=0 roots=1024 history=1024 alloc=7005408 count=29953 cpu_ns=11503000 wall_ns=7121789
+    ma1687_test.go:73: MA1687 row lane=compressed pair=4 arm=1 roots=1024 history=1024 alloc=5453616 count=25868 cpu_ns=10781000 wall_ns=6630833
+    ma1687_test.go:73: MA1687 row lane=compressed pair=5 arm=1 roots=1024 history=1024 alloc=5420696 count=25865 cpu_ns=11427000 wall_ns=6664084
+    ma1687_test.go:73: MA1687 row lane=compressed pair=5 arm=0 roots=1024 history=1024 alloc=7112368 count=29962 cpu_ns=12034000 wall_ns=7154583
+    ma1687_test.go:73: MA1687 row lane=compressed pair=6 arm=0 roots=1024 history=1024 alloc=7071136 count=29957 cpu_ns=11558000 wall_ns=7023175
+    ma1687_test.go:73: MA1687 row lane=compressed pair=6 arm=1 roots=1024 history=1024 alloc=5355408 count=25865 cpu_ns=11416000 wall_ns=6904355
+--- PASS: TestMA1687ReachabilityPackedScratch (0.89s)
+    --- PASS: TestMA1687ReachabilityPackedScratch/dense (0.45s)
+    --- PASS: TestMA1687ReachabilityPackedScratch/retained (0.23s)
+    --- PASS: TestMA1687ReachabilityPackedScratch/compressed (0.21s)
+PASS
