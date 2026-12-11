@@ -1,0 +1,49 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -48881,7 +48881,18 @@
+ 	if p.ranges == nil {
+ 		p.ranges = map[*remoteBody][][2]int64{}
+ 	}
+-	p.ranges[b] = append(p.ranges[b], [2]int64{b.side.Offset + off, b.side.Offset + end})
++	lo, hi := b.side.Offset+off, b.side.Offset+end
++	rs := p.ranges[b]
++	// Only fold touching or overlapping intervals; gap policy and
++	// prefetch admission still run at flush time.
++	if len(rs) != 0 {
++		last := &rs[len(rs)-1]
++		if lo <= last[1] && hi >= last[0] {
++			last[0], last[1] = min(last[0], lo), max(last[1], hi)
++			return
++		}
++	}
++	p.ranges[b] = append(rs, [2]int64{lo, hi})
+ }
+ 
+ func (p *remotePlan) flush() {
+@@ -53392,11 +53403,13 @@
+ 			// still costs one round trip.
+ 			cs := m.m.start(j)
+ 			lo, hi := max(m.rng.start-cs, 0), min(m.rng.end+1-cs, length)
+-			if off, end, ok := m.pr.st.remoteSpanRange(loc, b, lo, hi); ok && (lo > 0 || hi < length) {
+-				m.plan.add(b, off, end)
+-			} else {
+-				m.plan.add(b, int64(loc.off)-m.pr.st.packs[loc.pack].recHdr(), int64(loc.off)+int64(loc.stored))
++			if lo > 0 || hi < length {
++				if off, end, ok := m.pr.st.remoteSpanRange(loc, b, lo, hi); ok {
++					m.plan.add(b, off, end)
++					continue
++				}
+ 			}
++			m.plan.add(b, int64(loc.off)-m.pr.st.packs[loc.pack].recHdr(), int64(loc.off)+int64(loc.stored))
+ 		}
+ 	}
+ 	m.ahead, m.aheadMid = j, j
+@@ -104075,7 +104088,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "8337c7e0fc87a1c0851bb2c3e7229a41499fa50329569539ca7302ea603f01b2"
++const rgProducerSource = "3ead597decdf1ecfe8e49fc4f27f00ebbc755395f03f62c6ef7992f44e687436"
+ 
+ // END rgProducerSource
+ 

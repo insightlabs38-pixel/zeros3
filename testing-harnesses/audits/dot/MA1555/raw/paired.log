@@ -1,0 +1,24 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA1555SingleColdRun/4096/0/0-2         	    4256	     26685 ns/op	 153.49 MB/s	   22070 B/op	      91 allocs/op
+BenchmarkMA1555SingleColdRun/4096/0/1-2         	   10000	     11822 ns/op	 346.46 MB/s	   21912 B/op	      89 allocs/op
+BenchmarkMA1555SingleColdRun/4096/1/1-2         	   10376	     13434 ns/op	 304.89 MB/s	   21921 B/op	      89 allocs/op
+BenchmarkMA1555SingleColdRun/4096/1/0-2         	    4990	     25701 ns/op	 159.37 MB/s	   22072 B/op	      91 allocs/op
+BenchmarkMA1555SingleColdRun/4096/2/0-2         	    2641	    191041 ns/op	  21.44 MB/s	   22063 B/op	      90 allocs/op
+BenchmarkMA1555SingleColdRun/4096/2/1-2         	    7894	     15485 ns/op	 264.52 MB/s	   21917 B/op	      89 allocs/op
+BenchmarkMA1555SingleColdRun/65536/0/0-2        	    1778	     61480 ns/op	1065.98 MB/s	   88719 B/op	     103 allocs/op
+BenchmarkMA1555SingleColdRun/65536/0/1-2        	    3544	     32130 ns/op	2039.74 MB/s	   88536 B/op	     101 allocs/op
+BenchmarkMA1555SingleColdRun/65536/1/1-2        	    4339	     26585 ns/op	2465.12 MB/s	   88543 B/op	     101 allocs/op
+BenchmarkMA1555SingleColdRun/65536/1/0-2        	    3009	     41247 ns/op	1588.87 MB/s	   88778 B/op	     103 allocs/op
+BenchmarkMA1555SingleColdRun/65536/2/0-2        	    2545	     46523 ns/op	1408.67 MB/s	   88736 B/op	     103 allocs/op
+BenchmarkMA1555SingleColdRun/65536/2/1-2        	    4112	     29029 ns/op	2257.64 MB/s	   88539 B/op	     101 allocs/op
+BenchmarkMA1555SingleColdRun/1048576/0/0-2      	     286	    361547 ns/op	2900.25 MB/s	 1110510 B/op	     634 allocs/op
+BenchmarkMA1555SingleColdRun/1048576/0/1-2      	     420	    287344 ns/op	3649.20 MB/s	 1110280 B/op	     633 allocs/op
+BenchmarkMA1555SingleColdRun/1048576/1/1-2      	     414	    299067 ns/op	3506.15 MB/s	 1110069 B/op	     630 allocs/op
+BenchmarkMA1555SingleColdRun/1048576/1/0-2      	     417	    281356 ns/op	3726.87 MB/s	 1110281 B/op	     633 allocs/op
+BenchmarkMA1555SingleColdRun/1048576/2/0-2      	     338	    343285 ns/op	3054.53 MB/s	 1110363 B/op	     634 allocs/op
+BenchmarkMA1555SingleColdRun/1048576/2/1-2      	     430	    329193 ns/op	3185.30 MB/s	 1110324 B/op	     634 allocs/op
+PASS
+ok  	zeros3	2.596s

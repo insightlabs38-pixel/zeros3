@@ -1,0 +1,10 @@
+=== RUN   TestMA1555ExactColdRuns
+    ma1555_test.go:56: MA1555 exact width=4096 arm=0 reads=32 gets=32 bytes=622592
+    ma1555_test.go:56: MA1555 exact width=4096 arm=1 reads=32 gets=32 bytes=622592
+    ma1555_test.go:56: MA1555 exact width=65536 arm=0 reads=32 gets=32 bytes=2605056
+    ma1555_test.go:56: MA1555 exact width=65536 arm=1 reads=32 gets=32 bytes=2605056
+    ma1555_test.go:56: MA1555 exact width=1048576 arm=0 reads=32 gets=156 bytes=34062336
+    ma1555_test.go:56: MA1555 exact width=1048576 arm=1 reads=32 gets=156 bytes=34062336
+--- PASS: TestMA1555ExactColdRuns (0.06s)
+PASS
+ok  	zeros3	0.079s

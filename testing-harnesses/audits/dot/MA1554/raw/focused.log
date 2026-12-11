@@ -1,0 +1,16 @@
+=== RUN   TestMA1554WholeBundleNoGapPrefetch
+    ma1554_test.go:102: MA1554 exact lane=whole pair=0 arm=0 signed=2 bodies=35 jobs=35 get_calls=35 bytes=18999988 wall_ns=104151772
+    ma1554_test.go:102: MA1554 exact lane=mixed pair=0 arm=0 signed=6 bodies=16 jobs=16 get_calls=22 bytes=6593590 wall_ns=18333333
+    ma1554_test.go:102: MA1554 exact lane=whole pair=0 arm=1 signed=2 bodies=35 jobs=4 get_calls=15 bytes=18999988 wall_ns=56728057
+    ma1554_test.go:102: MA1554 exact lane=mixed pair=0 arm=1 signed=6 bodies=16 jobs=16 get_calls=22 bytes=6593590 wall_ns=21568286
+    ma1554_test.go:102: MA1554 exact lane=whole pair=1 arm=1 signed=2 bodies=35 jobs=4 get_calls=17 bytes=18999988 wall_ns=55723296
+    ma1554_test.go:102: MA1554 exact lane=mixed pair=1 arm=1 signed=6 bodies=16 jobs=16 get_calls=22 bytes=6593590 wall_ns=16967201
+    ma1554_test.go:102: MA1554 exact lane=whole pair=1 arm=0 signed=2 bodies=35 jobs=35 get_calls=35 bytes=18999988 wall_ns=45790192
+    ma1554_test.go:102: MA1554 exact lane=mixed pair=1 arm=0 signed=6 bodies=16 jobs=16 get_calls=22 bytes=6593590 wall_ns=16273962
+    ma1554_test.go:102: MA1554 exact lane=whole pair=2 arm=0 signed=2 bodies=35 jobs=35 get_calls=35 bytes=18999988 wall_ns=51811522
+    ma1554_test.go:102: MA1554 exact lane=mixed pair=2 arm=0 signed=6 bodies=16 jobs=16 get_calls=25 bytes=6593590 wall_ns=19642536
+    ma1554_test.go:102: MA1554 exact lane=whole pair=2 arm=1 signed=2 bodies=35 jobs=4 get_calls=16 bytes=18999988 wall_ns=54782082
+    ma1554_test.go:102: MA1554 exact lane=mixed pair=2 arm=1 signed=6 bodies=16 jobs=16 get_calls=22 bytes=6593590 wall_ns=16983962
+--- PASS: TestMA1554WholeBundleNoGapPrefetch (0.82s)
+PASS
+ok  	zeros3	0.831s
