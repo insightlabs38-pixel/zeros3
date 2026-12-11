@@ -1,0 +1,34 @@
+=== RUN   TestMA1185GroupedRootObservation
+=== RUN   TestMA1185GroupedRootObservation/16
+    ma1185_test.go:151: objects=16 pair=0 variant=false cpu=1142000 alloc=730848 selected=2 remote_bytes=0
+    ma1185_test.go:151: objects=16 pair=0 variant=true cpu=3244000 alloc=600600 selected=2 remote_bytes=0
+    ma1185_test.go:151: objects=16 pair=1 variant=true cpu=1105000 alloc=600600 selected=2 remote_bytes=0
+    ma1185_test.go:151: objects=16 pair=1 variant=false cpu=1180000 alloc=730976 selected=2 remote_bytes=0
+    ma1185_test.go:151: objects=16 pair=2 variant=false cpu=1312000 alloc=730976 selected=2 remote_bytes=0
+    ma1185_test.go:151: objects=16 pair=2 variant=true cpu=1035000 alloc=609056 selected=2 remote_bytes=0
+    ma1185_test.go:151: objects=16 pair=3 variant=true cpu=1150000 alloc=600600 selected=2 remote_bytes=0
+    ma1185_test.go:151: objects=16 pair=3 variant=false cpu=1073000 alloc=722584 selected=2 remote_bytes=0
+=== RUN   TestMA1185GroupedRootObservation/512
+    ma1185_test.go:151: objects=512 pair=0 variant=false cpu=28117000 alloc=11802856 selected=2 remote_bytes=0
+    ma1185_test.go:151: objects=512 pair=0 variant=true cpu=27811000 alloc=11079640 selected=2 remote_bytes=0
+    ma1185_test.go:151: objects=512 pair=1 variant=true cpu=29136000 alloc=11097192 selected=2 remote_bytes=0
+    ma1185_test.go:151: objects=512 pair=1 variant=false cpu=22756000 alloc=11797272 selected=2 remote_bytes=0
+    ma1185_test.go:151: objects=512 pair=2 variant=false cpu=21812000 alloc=11805984 selected=2 remote_bytes=0
+    ma1185_test.go:151: objects=512 pair=2 variant=true cpu=20630000 alloc=11089296 selected=2 remote_bytes=0
+    ma1185_test.go:151: objects=512 pair=3 variant=true cpu=20546000 alloc=11097192 selected=2 remote_bytes=0
+    ma1185_test.go:151: objects=512 pair=3 variant=false cpu=21721000 alloc=11821936 selected=2 remote_bytes=0
+=== RUN   TestMA1185GroupedRootObservation/1024
+    ma1185_test.go:151: objects=1024 pair=0 variant=false cpu=54545000 alloc=27777544 selected=2 remote_bytes=0
+    ma1185_test.go:151: objects=1024 pair=0 variant=true cpu=59288000 alloc=24676144 selected=2 remote_bytes=0
+    ma1185_test.go:151: objects=1024 pair=1 variant=true cpu=52681000 alloc=24648304 selected=2 remote_bytes=0
+    ma1185_test.go:151: objects=1024 pair=1 variant=false cpu=57399000 alloc=27808336 selected=2 remote_bytes=0
+    ma1185_test.go:151: objects=1024 pair=2 variant=false cpu=61004000 alloc=27775296 selected=2 remote_bytes=0
+    ma1185_test.go:151: objects=1024 pair=2 variant=true cpu=51136000 alloc=24662288 selected=2 remote_bytes=0
+    ma1185_test.go:151: objects=1024 pair=3 variant=true cpu=44938000 alloc=24661248 selected=2 remote_bytes=0
+    ma1185_test.go:151: objects=1024 pair=3 variant=false cpu=48695000 alloc=27744624 selected=2 remote_bytes=0
+--- PASS: TestMA1185GroupedRootObservation (4.97s)
+    --- PASS: TestMA1185GroupedRootObservation/16 (0.24s)
+    --- PASS: TestMA1185GroupedRootObservation/512 (1.18s)
+    --- PASS: TestMA1185GroupedRootObservation/1024 (3.54s)
+PASS
+ok  	zeros3	4.978s
