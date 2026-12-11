@@ -1,0 +1,5 @@
+# MA1255: singleton owner state lowers ordinary offload planning work
+
+**Outcome: qualify first-owner-inline as a conservative port candidate.** Both real grouped binary plans selected 108 cold packs and 16 bundles. The no-alias fixture had 97 singleton and 11 ordinary multi-owner packs; the alias-heavy fixture had 93 singleton, 10 multi-owner and five overflow-to-shared. The old and trial paths matched ordered member IDs, cohort hashes, all owner cardinalities and complete encoded dry reports. Both applied on localhost with exact whole readback and six exact signed archive ranges total, then deep Verify.
+
+Five crossed pairs of eight plans each. With no aliases, median paired allocation was 0.918× and CPU 0.779×; both won all five pairs. With 80 aliases, allocation 0.962× and CPU 0.950× (four of five CPU pairs). This is smaller than the isolated result and not a broad benefit for high multi-owner shares. A clean port should leave promotion, root hashing, cap and observer identical; no production upload-time improvement established.

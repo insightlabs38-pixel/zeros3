@@ -1,0 +1,30 @@
+=== RUN   TestMA1255OrdinaryCohorts
+=== RUN   TestMA1255OrdinaryCohorts/0
+    ma1255_test.go:121: aliases=0 packs=108 none=0 single=97 many=11 shared=0 bundled=16
+    ma1255_test.go:142: aliases=0 pair=0 mode=0 cpu=8336000 alloc=2709944
+    ma1255_test.go:142: aliases=0 pair=0 mode=1 cpu=5969000 alloc=2495136
+    ma1255_test.go:142: aliases=0 pair=1 mode=1 cpu=6260000 alloc=2495152
+    ma1255_test.go:142: aliases=0 pair=1 mode=0 cpu=7536000 alloc=2718160
+    ma1255_test.go:142: aliases=0 pair=2 mode=0 cpu=10915000 alloc=2726912
+    ma1255_test.go:142: aliases=0 pair=2 mode=1 cpu=6809000 alloc=2486792
+    ma1255_test.go:142: aliases=0 pair=3 mode=1 cpu=5218000 alloc=2495136
+    ma1255_test.go:142: aliases=0 pair=3 mode=0 cpu=6220000 alloc=2709928
+    ma1255_test.go:142: aliases=0 pair=4 mode=0 cpu=5876000 alloc=2717968
+    ma1255_test.go:142: aliases=0 pair=4 mode=1 cpu=4578000 alloc=2486728
+=== RUN   TestMA1255OrdinaryCohorts/80
+    ma1255_test.go:121: aliases=80 packs=108 none=0 single=93 many=10 shared=5 bundled=16
+    ma1255_test.go:142: aliases=80 pair=0 mode=0 cpu=13091000 alloc=5593464
+    ma1255_test.go:142: aliases=80 pair=0 mode=1 cpu=13002000 alloc=5397688
+    ma1255_test.go:142: aliases=80 pair=1 mode=1 cpu=14547000 alloc=5389296
+    ma1255_test.go:142: aliases=80 pair=1 mode=0 cpu=15313000 alloc=5610152
+    ma1255_test.go:142: aliases=80 pair=2 mode=0 cpu=14558000 alloc=5610168
+    ma1255_test.go:142: aliases=80 pair=2 mode=1 cpu=13155000 alloc=5397960
+    ma1255_test.go:142: aliases=80 pair=3 mode=1 cpu=12322000 alloc=5389664
+    ma1255_test.go:142: aliases=80 pair=3 mode=0 cpu=15532000 alloc=5601856
+    ma1255_test.go:142: aliases=80 pair=4 mode=0 cpu=12746000 alloc=5602272
+    ma1255_test.go:142: aliases=80 pair=4 mode=1 cpu=14006000 alloc=5397896
+--- PASS: TestMA1255OrdinaryCohorts (3.00s)
+    --- PASS: TestMA1255OrdinaryCohorts/0 (1.02s)
+    --- PASS: TestMA1255OrdinaryCohorts/80 (1.98s)
+PASS
+ok  	zeros3	3.011s

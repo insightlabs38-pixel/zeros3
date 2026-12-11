@@ -1,0 +1,5 @@
+# MA1254: active scan memory does not bound idle pool retention
+
+**Outcome: test bounded idle reuse before recommending MA1236 as a default.** Isolated same-class selector, ordinary Go sync.Pool objects, 16 equal charged leases per burst. Compare sequential bursts of each class, mixed bursts, and short-only. Measure incremental process heap with automatic GC disabled for the burst, then one and two explicit GCs. Not production RSS.
+
+At eight workers the first GC left about 68.0 → 110.8 MiB after sequential class bursts: the same maximum 64 MiB was actively leased, but separate previously used classes remained. In the mixed lane first-GC heap was 72.0 → 33.0 MiB, and in the short-only lane 68.0 → 17.9 MiB. One and two workers reproduced the direction in every pair of all three sequences. The second forced GC brought deltas near zero for both arms, so this is transient retention, not a leak. A bound on idle payload capacity is distinct from the active charge and live physical I/O. Run that comparison through native pack scans before choosing a pool policy.
