@@ -58,7 +58,9 @@ One record per distinct `ManifestUUID` in the descriptor, in ascending UUID orde
 Each manifest must hash to its SHA-256, parse as manifest v1 (CDC v1, `sha256`),
 carry its own record's UUID, list chunk references of length 1 … 262,144 whose
 sum equals `total_length`. Unreferenced, missing, duplicate, out-of-order or
-hash-conflicting records are rejected.
+hash-conflicting records are rejected. Manifest bytes are carried verbatim in any
+encoding (JSON, `ZMF2`, `ZMF4`); an import raises the store feature of each binary
+encoding it adds (`manifestbin`, `manifestbin4`), so builds that cannot read them refuse.
 
 ### Chunk records (count from the header)
 

@@ -1,0 +1,16 @@
+# BenchmarkDF71Codec, candidate binary, -count 5 -cpu 1 -benchtime 200000x, medians; ZMF2 and ZMF4 in the same binary
+meta/created-at        zmf2    1492 ns     0 B/op 0 allocs  4169 B | zmf4    1043 ns     0 B/op 0 allocs  3973 B | 0.70
+meta/decode-refs       zmf2    4869 ns  5720 B/op 7 allocs  4169 B | zmf4    4566 ns  5592 B/op 5 allocs  3973 B | 0.94
+meta/decode-rows       zmf2    4525 ns  5632 B/op 5 allocs  4169 B | zmf4    4347 ns  5504 B/op 3 allocs  3973 B | 0.96
+meta/encode            zmf2    2939 ns  4864 B/op 1 allocs  4169 B | zmf4    2850 ns  4864 B/op 1 allocs  3973 B | 0.97
+meta/served            zmf2    5060 ns  5960 B/op 8 allocs  4169 B | zmf4    4766 ns  5832 B/op 6 allocs  3973 B | 0.94
+multi16/created-at     zmf2     987 ns     0 B/op 0 allocs   905 B | zmf4     168 ns     0 B/op 0 allocs   741 B | 0.17
+multi16/decode-refs    zmf2    3175 ns  1984 B/op 7 allocs   905 B | zmf4    2110 ns  1856 B/op 5 allocs   741 B | 0.66
+multi16/decode-rows    zmf2    1722 ns   576 B/op 5 allocs   905 B | zmf4     760 ns   448 B/op 3 allocs   741 B | 0.44
+multi16/encode         zmf2    1949 ns  1024 B/op 1 allocs   905 B | zmf4    1298 ns  1024 B/op 1 allocs   741 B | 0.67
+multi16/served         zmf2    2241 ns  1504 B/op 8 allocs   905 B | zmf4    1408 ns  1376 B/op 6 allocs   741 B | 0.63
+tiny/created-at        zmf2     456 ns     0 B/op 0 allocs   281 B | zmf4      63 ns     0 B/op 0 allocs    85 B | 0.14
+tiny/decode-refs       zmf2     974 ns   424 B/op 5 allocs   281 B | zmf4     501 ns   280 B/op 3 allocs    85 B | 0.51
+tiny/decode-rows       zmf2     838 ns   336 B/op 3 allocs   281 B | zmf4     350 ns   192 B/op 1 allocs    85 B | 0.42
+tiny/encode            zmf2     594 ns   352 B/op 1 allocs   281 B | zmf4     394 ns   288 B/op 1 allocs    85 B | 0.66
+tiny/served            zmf2    1100 ns   664 B/op 6 allocs   281 B | zmf4     607 ns   520 B/op 4 allocs    85 B | 0.55

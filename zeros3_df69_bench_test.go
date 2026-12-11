@@ -13,7 +13,7 @@ import (
 func TestDF69Build(t *testing.T) {
 	dir := os.Getenv("ZEROS3_DF69_STORE")
 	if dir == "" {
-		t.Skip()
+		t.Skip("set ZEROS3_DF69_STORE")
 	}
 	n, _ := strconv.Atoi(os.Getenv("ZEROS3_DF69_N"))
 	s, err := OpenStore(dir)
@@ -87,7 +87,7 @@ func BenchmarkDF69Replay(b *testing.B) {
 func TestDF69OpenRetained(t *testing.T) {
 	dir := os.Getenv("ZEROS3_DF69_STORE")
 	if dir == "" {
-		t.Skip()
+		t.Skip("set ZEROS3_DF69_STORE")
 	}
 	var before, after runtime.MemStats
 	runtime.GC()

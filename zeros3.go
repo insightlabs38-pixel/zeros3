@@ -100,53 +100,53 @@ import (
 //    14267    Small-object segments (inline manifests, store level 11)
 //    15955    Unified publication units: one-barrier commit groups, journal redo (DF56)
 //    16395    Manifests (immutable, JSON)
-//    17671    Visibility journal (append-only, checksummed)
-//    19982    Store: format, namespace, and object CRUD
-//    20802    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    26951    Version history/restore, history pruning, ListObjectsV2
-//    27575    SigV4 authentication (header and presigned-URL)
-//    28816    Request payload checksums and S3-shaped XML error/response types
-//    29541    HTTP routing and S3 operation handlers
-//    30399    Conditional operations (PUT/GET/HEAD preconditions)
-//    31661    CopyObject
-//    31947    Multipart upload
-//    33408    Stats and reachability scanning
-//    36410    Verify
-//    36626    Store locking and safe offline GC
-//    36957    Offline compaction (`zeros3 compact`)
-//    38591    Pack reclamation and repacking (`zeros3 repack`)
-//    40541    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    41001    Online maintenance: epochs, pins, live GC and repack (B4)
-//    43780    Optimization scheduling: dirty families, bounded slices (DF27)
-//    44292    Physical tiers: status and pack movement (`zeros3 tier`)
-//    44805    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    46016    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    49446    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    51969    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    52927    Delta sync client, credentials, and parallel transfer
-//    56211    Bulk logical-chunk transport (v2)
-//    57125    Recursive directory sync
-//    57430    Remote replication (`zeros3 replicate`)
-//    58541    Peer-assisted corruption repair (`zeros3 repair`)
-//    59243    Namespace (prefix/bucket) replication
-//    61273    Copy-on-write namespace fork (`zeros3 fork`)
-//    61481    Snapshots and restore
-//    62973    Structural diff and inspect (introspection)
-//    65466    Portable snapshot bundles (`zeros3 bundle`)
-//    66707    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    67579    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//    86832    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//    98240    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   105139    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   106225    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   107358    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   108534    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   109478    Verified decoded-window cache (B9)
-//   111764    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   113054    Windowed and estimated similarity deltas (extracted dcore)
-//   115135    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   123256    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   129528    CLI dispatch, HTTP server/startup, and main
+//    18110    Visibility journal (append-only, checksummed)
+//    20421    Store: format, namespace, and object CRUD
+//    21244    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+//    27397    Version history/restore, history pruning, ListObjectsV2
+//    28021    SigV4 authentication (header and presigned-URL)
+//    29262    Request payload checksums and S3-shaped XML error/response types
+//    29987    HTTP routing and S3 operation handlers
+//    30845    Conditional operations (PUT/GET/HEAD preconditions)
+//    32107    CopyObject
+//    32393    Multipart upload
+//    33854    Stats and reachability scanning
+//    36856    Verify
+//    37072    Store locking and safe offline GC
+//    37403    Offline compaction (`zeros3 compact`)
+//    39037    Pack reclamation and repacking (`zeros3 repack`)
+//    40987    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    41447    Online maintenance: epochs, pins, live GC and repack (B4)
+//    44226    Optimization scheduling: dirty families, bounded slices (DF27)
+//    44738    Physical tiers: status and pack movement (`zeros3 tier`)
+//    45251    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    46462    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    49892    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    52415    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    53373    Delta sync client, credentials, and parallel transfer
+//    56657    Bulk logical-chunk transport (v2)
+//    57571    Recursive directory sync
+//    57876    Remote replication (`zeros3 replicate`)
+//    58987    Peer-assisted corruption repair (`zeros3 repair`)
+//    59689    Namespace (prefix/bucket) replication
+//    61719    Copy-on-write namespace fork (`zeros3 fork`)
+//    61927    Snapshots and restore
+//    63419    Structural diff and inspect (introspection)
+//    65912    Portable snapshot bundles (`zeros3 bundle`)
+//    67163    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    68035    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//    87288    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//    98697    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   105596    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   106682    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   107815    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   108991    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   109935    Verified decoded-window cache (B9)
+//   112221    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   113511    Windowed and estimated similarity deltas (extracted dcore)
+//   115592    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   123713    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   129985    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -16595,6 +16595,9 @@ func decodeBinaryManifestRows(data []byte, refs bool) (manifestV1, []byte, error
 // materialises no string field, metadata or chunk reference: only the
 // numeric fields, the creation time and the validated rows are returned.
 func decodeBinaryManifestCore(data []byte, refs, text bool) (manifestV1, []byte, error) {
+	if bytes.HasPrefix(data, []byte(manifestCompactMagic)) {
+		return decodeCompactManifest(data, refs, text)
+	}
 	m := manifestV1{ManifestFormatVersion: manifestFormatVersion, CDCFormatVersion: cdcFormatVersion, HashAlgorithm: "sha256"}
 	if len(data) < manifestBinHeader || len(data) > maxManifestBin || string(data[:4]) != manifestBinMagic ||
 		data[4]&^15 != 0 || !allZero(data[5:8]) || binary.LittleEndian.Uint64(data[8:]) > math.MaxInt64 {
@@ -16696,8 +16699,440 @@ func decodeBinaryManifestCore(data []byte, refs, text bool) (manifestV1, []byte,
 	return m, rows, nil
 }
 
+// DF71: ZMF4 is the compact manifest generation that stores created by this
+// build write. It encodes the same manifestV1 value as ZMF2, with the root
+// identity primitives the compact journal and the namespace checkpoint use
+// (raw UUID, raw MD5 ETag, version elided when it equals the UUID), and
+// without what the record's own SHA-256 or its rows already determine:
+//
+//	"ZMF4", flags (1 byte, below), forms (1 byte: ETag form in bits 0-1, Unix-time CreatedAt in bit 2)
+//	ManifestUUID       16 bytes, or text (zmf4UUIDText)
+//	VersionID          omitted when equal to ManifestUUID; else 16 bytes, or text (zmf4VersionText)
+//	ContentType        uvarint i: manifestContentTypes[i-1], or 0 and text
+//	ETag               text | MD5 16 bytes | multipart MD5 16 bytes and uvarint part count
+//	CreatedAt          int64 Unix nanoseconds (little-endian) when UTC and in range, else canonical text
+//	ObjectSHA256       32 bytes, omitted when absent or equal to the only chunk's digest
+//	metadata, chunks   as in ZMF2: uvarint count and texts; uvarint count and 36-byte rows
+//
+// TotalLength is the sum of the row lengths (ZMF2 already required that), and
+// there is no chunk-list identity: every reader binds the manifest bytes by
+// their SHA-256 (journal, namespace, bundle, content-addressed records). Text
+// is the length-prefixed UTF-8 of ZMF2. Every field takes its compact form
+// exactly when it can, so a manifest has one ZMF4 encoding, and the decoder
+// refuses any other. The manifestbin4 feature fences the first ZMF4 record.
+const (
+	manifestCompactFeature = "manifestbin4"
+	manifestCompactMagic   = "ZMF4"
+	manifestCompactMarker  = "compact" // FORMAT.json manifest_binary of a store that writes ZMF4
+	manifestCompactHeader  = 6
+
+	zmf4ChunksNil   = 1   // as ZMF2: Chunks is nil
+	zmf4MetaNil     = 2   // as ZMF2: Metadata is nil
+	zmf4ObjectSum   = 4   // as ZMF2: ObjectSHA256 is set
+	zmf4Verified    = 8   // as ZMF2: VerifiedIngest
+	zmf4UUIDText    = 16  // ManifestUUID is not a lowercase 8-4-4-4-12 UUID
+	zmf4Version     = 32  // VersionID differs from ManifestUUID
+	zmf4VersionText = 64  // ... and is not a lowercase UUID
+	zmf4SumIsChunk  = 128 // ObjectSHA256 is the digest of the only chunk
+
+	zmf4ETagText      = 0
+	zmf4ETagMD5       = 1 // 32 lowercase hex digits
+	zmf4ETagMultipart = 2 // 32 lowercase hex digits, '-', a decimal count 1..MaxInt32 without leading zeros
+	zmf4ETagMask      = 3
+	zmf4TimeUnix      = 4
+)
+
+// manifestContentTypes is part of the ZMF4 format: entries are only appended.
+var manifestContentTypes = [...]string{
+	"application/octet-stream", "binary/octet-stream", "text/plain", "text/plain; charset=utf-8", "text/html",
+	"text/html; charset=utf-8", "text/css", "text/csv", "text/javascript", "application/javascript", "application/json",
+	"application/xml", "text/xml", "text/markdown", "application/gzip", "application/x-gzip", "application/x-tar",
+	"application/zip", "application/zstd", "application/x-xz", "application/pdf", "application/wasm", "image/png",
+	"image/jpeg", "image/gif", "image/svg+xml", "image/webp", "image/x-icon", "font/woff2", "text/x-python",
+	"text/x-c", "text/x-sh", "application/x-sh", "application/yaml", "",
+}
+
+var manifestContentTypeIndex = func() map[string]uint64 {
+	m := make(map[string]uint64, len(manifestContentTypes))
+	for i, ct := range manifestContentTypes {
+		m[ct] = uint64(i + 1)
+	}
+	return m
+}()
+
+// isBinaryManifest reports whether data is a binary manifest record (ZMF2 or ZMF4); anything else is JSON.
+func isBinaryManifest(data []byte) bool {
+	return len(data) >= 4 && data[0] == 'Z' && data[1] == 'M' && data[2] == 'F' && (data[3] == '2' || data[3] == '4')
+}
+
+// manifestETagForm returns etag's ZMF4 form, its MD5 and, for a multipart ETag, its part count.
+func manifestETagForm(etag string) (form byte, md5 [16]byte, parts uint64) {
+	if len(etag) < 32 {
+		return zmf4ETagText, md5, 0
+	}
+	md5, ok := nsParseETag(etag[:32])
+	switch {
+	case !ok:
+		return zmf4ETagText, md5, 0
+	case len(etag) == 32:
+		return zmf4ETagMD5, md5, 0
+	}
+	if rest := etag[32:]; len(rest) >= 2 && len(rest) <= 11 && rest[0] == '-' && rest[1] != '0' {
+		if n, err := strconv.ParseUint(rest[1:], 10, 31); err == nil && n > 0 {
+			return zmf4ETagMultipart, md5, n
+		}
+	}
+	return zmf4ETagText, md5, 0
+}
+
+// manifestUnixNano returns t as Unix nanoseconds when ZMF4 stores it so: its
+// RFC 3339 text is in UTC ("Z") and the count represents it exactly.
+func manifestUnixNano(t time.Time) (int64, bool) {
+	if _, off := t.Zone(); off != 0 {
+		return 0, false
+	}
+	n := t.UnixNano()
+	return n, time.Unix(0, n).Equal(t)
+}
+
+func encodeCompactManifest(m manifestV1) ([]byte, error) {
+	if m.ManifestFormatVersion != manifestFormatVersion || m.CDCFormatVersion != cdcFormatVersion ||
+		m.HashAlgorithm != "sha256" || m.TotalLength < 0 || m.ManifestUUID == "" ||
+		len(m.Metadata) > 1<<20 || len(m.Chunks) > maxManifestBin/manifestBinChunk {
+		return nil, errors.New("manifest compact: unsupported manifest schema or size")
+	}
+	var scratch [64]byte
+	var stamp []byte
+	unix, unixOK := manifestUnixNano(m.CreatedAt)
+	if !unixOK {
+		var err error
+		if stamp, err = m.CreatedAt.AppendText(scratch[:0]); err != nil {
+			return nil, err
+		}
+	}
+	size := manifestCompactHeader + 6*binary.MaxVarintLen64 + len(m.ManifestUUID) + len(m.VersionID) + len(m.ContentType) +
+		len(m.ETag) + len(stamp) + 8 + sha256.Size + len(m.Chunks)*manifestBinChunk
+	for _, item := range m.Metadata {
+		size += 2*binary.MaxVarintLen64 + len(item.Key) + len(item.Value)
+	}
+	out := make([]byte, manifestCompactHeader, size)
+	copy(out, manifestCompactMagic)
+	flags, forms := byte(0), byte(0)
+	if m.Chunks == nil {
+		flags |= zmf4ChunksNil
+	}
+	if m.Metadata == nil {
+		flags |= zmf4MetaNil
+	}
+	if m.VerifiedIngest {
+		flags |= zmf4Verified
+	}
+	var objectSum [32]byte
+	if m.ObjectSHA256 != "" {
+		sum, err := decodeHexSHA256(m.ObjectSHA256)
+		if err != nil {
+			return nil, err
+		}
+		objectSum, flags = sum, flags|zmf4ObjectSum
+		if len(m.Chunks) == 1 {
+			if c, err := decodeHexSHA256(m.Chunks[0].SHA256); err == nil && c == sum {
+				flags |= zmf4SumIsChunk
+			}
+		}
+	}
+	text := func(s string) error {
+		if !utf8.ValidString(s) {
+			return errors.New("manifest compact: invalid UTF-8")
+		}
+		out = appendManifestString(out, s)
+		return nil
+	}
+	if u, ok := nsParseUUID(m.ManifestUUID); ok {
+		out = append(out, u[:]...)
+	} else if err := text(m.ManifestUUID); err != nil {
+		return nil, err
+	} else {
+		flags |= zmf4UUIDText
+	}
+	if m.VersionID != m.ManifestUUID {
+		flags |= zmf4Version
+		if v, ok := nsParseUUID(m.VersionID); ok {
+			out = append(out, v[:]...)
+		} else if err := text(m.VersionID); err != nil {
+			return nil, err
+		} else {
+			flags |= zmf4VersionText
+		}
+	}
+	if i, ok := manifestContentTypeIndex[m.ContentType]; ok {
+		out = binary.AppendUvarint(out, i)
+	} else {
+		out = append(out, 0)
+		if err := text(m.ContentType); err != nil {
+			return nil, err
+		}
+	}
+	form, md5, parts := manifestETagForm(m.ETag)
+	forms |= form
+	switch form {
+	case zmf4ETagText:
+		if err := text(m.ETag); err != nil {
+			return nil, err
+		}
+	case zmf4ETagMD5:
+		out = append(out, md5[:]...)
+	default:
+		out = binary.AppendUvarint(append(out, md5[:]...), parts)
+	}
+	if unixOK {
+		forms |= zmf4TimeUnix
+		out = binary.LittleEndian.AppendUint64(out, uint64(unix))
+	} else {
+		out = appendManifestString(out, string(stamp))
+	}
+	if flags&zmf4ObjectSum != 0 && flags&zmf4SumIsChunk == 0 {
+		out = append(out, objectSum[:]...)
+	}
+	out = binary.AppendUvarint(out, uint64(len(m.Metadata)))
+	for i, item := range m.Metadata {
+		if !utf8.ValidString(item.Key) || !utf8.ValidString(item.Value) || i > 0 && m.Metadata[i-1].Key >= item.Key {
+			return nil, errors.New("manifest compact: metadata keys must be valid UTF-8 in canonical order")
+		}
+		out = appendManifestString(out, item.Key)
+		out = appendManifestString(out, item.Value)
+	}
+	out = binary.AppendUvarint(out, uint64(len(m.Chunks)))
+	var total int64
+	for _, chunk := range m.Chunks {
+		sum, err := decodeHexSHA256(chunk.SHA256)
+		if err != nil || chunk.Length < 1 || chunk.Length > cdcMaxChunkSize {
+			return nil, errors.New("manifest compact: invalid chunk reference")
+		}
+		out = append(out, sum[:]...)
+		out = binary.LittleEndian.AppendUint32(out, uint32(chunk.Length))
+		total += chunk.Length
+	}
+	if total != m.TotalLength || len(out) > maxManifestBin {
+		return nil, errors.New("manifest compact: inconsistent or excessive manifest length")
+	}
+	out[4], out[5] = flags, forms
+	return out, nil
+}
+
+// decodeCompactManifest is decodeBinaryManifestCore for ZMF4: the same
+// results and modes (refs, text), and it accepts only canonical encodings.
+func decodeCompactManifest(data []byte, refs, text bool) (manifestV1, []byte, error) {
+	m := manifestV1{ManifestFormatVersion: manifestFormatVersion, CDCFormatVersion: cdcFormatVersion, HashAlgorithm: "sha256"}
+	if len(data) < manifestCompactHeader || len(data) > maxManifestBin || string(data[:4]) != manifestCompactMagic {
+		return m, nil, errors.New("manifest compact: invalid header")
+	}
+	flags, forms := data[4], data[5]
+	if forms&^(zmf4ETagMask|zmf4TimeUnix) != 0 || forms&zmf4ETagMask == 3 ||
+		flags&zmf4VersionText != 0 && flags&zmf4Version == 0 || flags&zmf4SumIsChunk != 0 && flags&zmf4ObjectSum == 0 {
+		return m, nil, errors.New("manifest compact: invalid header")
+	}
+	m.VerifiedIngest = flags&zmf4Verified != 0
+	r := binaryManifestReader{rest: data[manifestCompactHeader:]}
+	var uuidRaw, uuidText, versionRaw, versionText, ctypeText, etagRaw, etagText, stamp []byte
+	if flags&zmf4UUIDText != 0 {
+		uuidText = r.textBytes()
+	} else {
+		uuidRaw = r.take(16)
+	}
+	if flags&zmf4VersionText != 0 {
+		versionText = r.textBytes()
+	} else if flags&zmf4Version != 0 {
+		versionRaw = r.take(16)
+	}
+	ctype := r.uvarint(uint64(len(manifestContentTypes)))
+	if ctype == 0 {
+		ctypeText = r.textBytes()
+	}
+	var parts uint64
+	switch forms & zmf4ETagMask {
+	case zmf4ETagText:
+		etagText = r.textBytes()
+	case zmf4ETagMD5:
+		etagRaw = r.take(16)
+	default:
+		etagRaw = r.take(16)
+		parts = r.uvarint(math.MaxInt32)
+	}
+	if forms&zmf4TimeUnix != 0 {
+		if b := r.take(8); b != nil {
+			m.CreatedAt = time.Unix(0, int64(binary.LittleEndian.Uint64(b))).UTC()
+		}
+	} else {
+		stamp = r.textBytes()
+	}
+	var objectSum []byte
+	if flags&(zmf4ObjectSum|zmf4SumIsChunk) == zmf4ObjectSum {
+		objectSum = r.take(sha256.Size)
+	}
+	nm := r.count(min(len(r.rest)/2, 1<<20))
+	var kvs [][2][]byte
+	if text && (flags&zmf4MetaNil == 0 || nm != 0) {
+		kvs = make([][2][]byte, 0, nm)
+	}
+	var prev []byte
+	for i := range nm {
+		k, v := r.textBytes(), r.textBytes()
+		if i > 0 && bytes.Compare(prev, k) >= 0 { // read errors leave empty keys: unordered
+			return m, nil, errors.New("manifest compact: unordered metadata")
+		}
+		prev = k
+		if kvs != nil {
+			kvs = append(kvs, [2][]byte{k, v})
+		}
+	}
+	n := r.count(len(r.rest) / manifestBinChunk)
+	rows := r.take(n * manifestBinChunk)
+	if r.err != nil {
+		return m, nil, r.err
+	}
+	if len(r.rest) != 0 || flags&zmf4ChunksNil != 0 && n != 0 || flags&zmf4MetaNil != 0 && nm != 0 ||
+		flags&zmf4SumIsChunk != 0 && n != 1 || ctype == 0 && manifestContentTypeIndex[string(ctypeText)] != 0 {
+		return m, nil, errors.New("manifest compact: noncanonical fields, flags, or length mismatch")
+	}
+	// The rarely used text forms must hold values the compact forms cannot.
+	if flags&zmf4UUIDText != 0 {
+		if _, ok := nsParseUUID(string(uuidText)); ok || len(uuidText) == 0 {
+			return m, nil, errors.New("manifest compact: noncanonical identity")
+		}
+	}
+	if flags&zmf4VersionText != 0 {
+		if _, ok := nsParseUUID(string(versionText)); ok || flags&zmf4UUIDText != 0 && bytes.Equal(versionText, uuidText) {
+			return m, nil, errors.New("manifest compact: noncanonical identity")
+		}
+	}
+	if flags&(zmf4UUIDText|zmf4Version|zmf4VersionText) == zmf4Version && bytes.Equal(versionRaw, uuidRaw) ||
+		forms&zmf4ETagMask == zmf4ETagText && manifestETagTextCompactable(etagText) ||
+		forms&zmf4ETagMask == zmf4ETagMultipart && parts == 0 {
+		return m, nil, errors.New("manifest compact: noncanonical identity")
+	}
+	if stamp != nil {
+		var canonical [64]byte
+		if err := m.CreatedAt.UnmarshalText(stamp); err != nil {
+			return m, nil, errors.New("manifest compact: invalid creation time")
+		}
+		if c, _ := m.CreatedAt.AppendText(canonical[:0]); !bytes.Equal(c, stamp) {
+			return m, nil, errors.New("manifest compact: noncanonical creation time")
+		}
+		if _, ok := manifestUnixNano(m.CreatedAt); ok {
+			return m, nil, errors.New("manifest compact: noncanonical creation time")
+		}
+	}
+	if objectSum != nil && n == 1 && bytes.Equal(objectSum, rows[:sha256.Size]) {
+		return m, nil, errors.New("manifest compact: noncanonical object digest")
+	}
+	var total int64
+	for i := range n {
+		length := int64(binary.LittleEndian.Uint32(rows[i*manifestBinChunk+sha256.Size:]))
+		if length == 0 || length > cdcMaxChunkSize {
+			return m, nil, errors.New("manifest compact: invalid chunk length")
+		}
+		total += length
+	}
+	m.TotalLength = total
+	if text {
+		if flags&zmf4SumIsChunk != 0 {
+			objectSum = rows[:sha256.Size]
+		}
+		m.materializeCompact(flags, uuidRaw, uuidText, versionRaw, versionText, ctype, ctypeText, etagRaw, etagText, parts,
+			objectSum, kvs)
+	}
+	if refs && flags&zmf4ChunksNil == 0 {
+		m.Chunks = make([]chunkRef, n)
+		var digests strings.Builder // every chunk's hex digest, one allocation sliced per row
+		digests.Grow(n * 2 * sha256.Size)
+		for i := range n {
+			var h [2 * sha256.Size]byte
+			hex.Encode(h[:], rows[i*manifestBinChunk:i*manifestBinChunk+sha256.Size])
+			digests.Write(h[:])
+		}
+		all := digests.String()
+		for i := range n {
+			m.Chunks[i] = chunkRef{SHA256: all[i*2*sha256.Size : (i+1)*2*sha256.Size],
+				Length: int64(binary.LittleEndian.Uint32(rows[i*manifestBinChunk+sha256.Size:]))}
+		}
+	}
+	return m, rows, nil
+}
+
+// manifestETagTextCompactable reports whether an ETag stored as text has a compact form (making the text noncanonical).
+func manifestETagTextCompactable(etag []byte) bool {
+	form, _, _ := manifestETagForm(string(etag))
+	return form != zmf4ETagText
+}
+
+// materializeCompact sets the text fields of a validated ZMF4 manifest from
+// one allocation (metadata adds the slice of pairs).
+func (m *manifestV1) materializeCompact(flags byte, uuidRaw, uuidText, versionRaw, versionText []byte, ctype uint64,
+	ctypeText, etagRaw, etagText []byte, parts uint64, objectSum []byte, kvs [][2][]byte) {
+	size := 2*36 + len(uuidText) + len(versionText) + len(ctypeText) + 32 + 11 + len(etagText) + 2*sha256.Size
+	for _, kv := range kvs {
+		size += len(kv[0]) + len(kv[1])
+	}
+	var b strings.Builder
+	b.Grow(size)
+	var tmp [2 * sha256.Size]byte
+	var ends [5]int // ManifestUUID, VersionID, ContentType, ETag, ObjectSHA256 end in b
+	if flags&zmf4UUIDText == 0 {
+		b.Write(nsAppendUUID(tmp[:0], uuidRaw))
+	} else {
+		b.Write(uuidText)
+	}
+	ends[0] = b.Len()
+	switch {
+	case flags&zmf4VersionText != 0:
+		b.Write(versionText)
+	case flags&zmf4Version != 0:
+		b.Write(nsAppendUUID(tmp[:0], versionRaw))
+	}
+	ends[1] = b.Len()
+	b.Write(ctypeText)
+	ends[2] = b.Len()
+	if etagRaw != nil {
+		b.Write(hex.AppendEncode(tmp[:0], etagRaw))
+		if parts != 0 {
+			b.Write(strconv.AppendUint(append(tmp[:0], '-'), parts, 10))
+		}
+	} else {
+		b.Write(etagText)
+	}
+	ends[3] = b.Len()
+	if flags&zmf4ObjectSum != 0 {
+		b.Write(hex.AppendEncode(tmp[:0], objectSum))
+	}
+	ends[4] = b.Len()
+	for _, kv := range kvs {
+		b.Write(kv[0])
+		b.Write(kv[1])
+	}
+	all := b.String()
+	m.ManifestUUID = all[:ends[0]]
+	m.VersionID = m.ManifestUUID
+	if flags&zmf4Version != 0 {
+		m.VersionID = all[ends[0]:ends[1]]
+	}
+	m.ContentType = all[ends[1]:ends[2]]
+	if ctype != 0 {
+		m.ContentType = manifestContentTypes[ctype-1]
+	}
+	m.ETag, m.ObjectSHA256 = all[ends[2]:ends[3]], all[ends[3]:ends[4]]
+	if kvs != nil {
+		m.Metadata = make([]metadataKV, len(kvs))
+		off := ends[4]
+		for i, kv := range kvs {
+			k, v := off+len(kv[0]), off+len(kv[0])+len(kv[1])
+			m.Metadata[i] = metadataKV{Key: all[off:k], Value: all[k:v]}
+			off = v
+		}
+	}
+}
+
 func unmarshalManifest(data []byte, dest *manifestV1) error {
-	if !bytes.HasPrefix(data, []byte(manifestBinMagic)) {
+	if !isBinaryManifest(data) {
 		return json.Unmarshal(data, dest)
 	}
 	man, err := decodeBinaryManifest(data)
@@ -16711,11 +17146,15 @@ func (s *Store) marshalManifest(man manifestV1) ([]byte, error) {
 	if !s.writeBinaryManifests {
 		return json.Marshal(man)
 	}
-	data, err := encodeBinaryManifest(man)
+	encode, feature := encodeBinaryManifest, manifestBinFeature
+	if s.writeCompactManifests {
+		encode, feature = encodeCompactManifest, manifestCompactFeature
+	}
+	data, err := encode(man)
 	if err != nil {
 		return json.Marshal(man)
 	}
-	if err := s.ensureFeature(manifestBinFeature); err != nil {
+	if err := s.ensureFeature(feature); err != nil {
 		return nil, err
 	}
 	return data, nil
@@ -17048,7 +17487,7 @@ var servedHexVal = func() (t [256]byte) {
 // other fields, uppercase hex, leading zeros, huge numbers): the caller then
 // decodes the whole document with encoding/json, which defines the meaning.
 func scanCanonicalChunks(data []byte) (pre, post, sums []byte, ends []int64, ok bool) {
-	if bytes.HasPrefix(data, []byte(manifestBinMagic)) {
+	if isBinaryManifest(data) {
 		return
 	}
 	k := bytes.Index(data, servedChunksKey)
@@ -17128,7 +17567,7 @@ func scanCanonicalChunks(data []byte) (pre, post, sums []byte, ends []int64, ok 
 // caller) into their served form, with a streaming fast path for the chunk
 // list and encoding/json for everything else.
 func parseServedManifest(data []byte, id string, sha [32]byte) (*servedManifest, error) {
-	if bytes.HasPrefix(data, []byte(manifestBinMagic)) {
+	if isBinaryManifest(data) {
 		// The validated rows are copied straight into the index: no hex round trip.
 		man, rows, err := decodeBinaryManifestRows(data, false)
 		if err != nil {
@@ -20081,6 +20520,7 @@ type Store struct {
 	chunksDir             string      // filepath.Join(root, "chunks"); "" when not set at open
 	locatorFromGeneration atomic.Bool // a destructive pass first reloads authoritative pack indexes
 	writeBinaryManifests  bool
+	writeCompactManifests bool // DF71: binary manifests are ZMF4 (with writeBinaryManifests)
 	writeMetadataPages    bool
 	writeBinaryJournal    bool
 	writeCompactJournal   bool // DF40: compact PUT payloads in v1 frames
@@ -20403,8 +20843,10 @@ func openStoreWithFeatures(root string, ownSegments, useCheckpoint, maintain, lo
 	if s.journal != nil && s.journal.group == nil && ownSegments && s.formatSnapshot().compactEligible() {
 		s.writeCompactJournal = true
 	}
-	if ownSegments && s.formatSnapshot().ManifestBinary == journalSealAuto {
-		s.writeBinaryManifests = true
+	if f := s.formatSnapshot(); ownSegments {
+		// DF71: a store created writing ZMF4, or already fenced for it, writes ZMF4 binary manifests.
+		s.writeBinaryManifests = f.ManifestBinary == journalSealAuto || f.ManifestBinary == manifestCompactMarker
+		s.writeCompactManifests = f.ManifestBinary == manifestCompactMarker || slices.Contains(f.Features, manifestCompactFeature)
 	}
 	if research.binary {
 		if err := s.ensureFeature(journalBinFeature); err != nil {
@@ -25319,8 +25761,12 @@ func loadOrInitFormat(root, formatPath string) (storeFormat, error) {
 	if newStoreJournalCompact() && !slices.Contains(format.Features, journalGroupFeature) {
 		format.JournalCompact = journalSealAuto
 	}
-	if os.Getenv("ZEROS3_MANIFEST_BINARY") != "off" {
+	switch os.Getenv("ZEROS3_MANIFEST_BINARY") {
+	case "off":
+	case "zmf2": // a store the DF40-DF70 builds can open: ZMF2 records
 		format.ManifestBinary = journalSealAuto
+	default: // DF71: new stores write ZMF4; the manifestbin4 feature fences the first record.
+		format.ManifestBinary = manifestCompactMarker
 	}
 	if !packWriteV1() {
 		// DF52: a new store writes pack format 2 from the start, so maintenance
@@ -26893,7 +27339,7 @@ func (s *Store) readVerifiedManifestAs(id string, wantSHA [32]byte, h *packHandl
 		return manifestV1{}, manifestUnavailable(err)
 	}
 	var man manifestV1
-	if bytes.HasPrefix(data, []byte(manifestBinMagic)) {
+	if isBinaryManifest(data) {
 		man, _, err = decodeBinaryManifestCore(data, refs, text)
 	} else {
 		err = json.Unmarshal(data, &man)
@@ -35092,7 +35538,7 @@ func (s *Store) analyzeManifest(uuid string, sha [32]byte, h *packHandles) *reac
 
 	var man manifestV1
 	fast := false
-	if bytes.HasPrefix(data, []byte(manifestBinMagic)) {
+	if isBinaryManifest(data) {
 		// DF48: the binary rules of decodeBinaryManifest, reading the validated rows directly.
 		bm, rows, err := decodeBinaryManifestRows(data, false)
 		if err != nil {
@@ -35123,7 +35569,7 @@ func (s *Store) analyzeManifest(uuid string, sha [32]byte, h *packHandles) *reac
 	if !fast {
 		if uerr := unmarshalManifest(data, &man); uerr != nil {
 			format := "json"
-			if bytes.HasPrefix(data, []byte(manifestBinMagic)) {
+			if isBinaryManifest(data) {
 				format = "binary"
 			}
 			bad("manifest " + format + " does not parse: " + uerr.Error())
@@ -66268,6 +66714,7 @@ type stagedManifest struct{ uuid, tmp string }
 // durable with the snapshot descriptor strictly last.
 type bundleImporter struct {
 	binaryManifests    bool
+	compactManifests   bool
 	ingestProvenance   bool
 	descriptorForPages snapshotDescriptorV1
 	s                  *Store
@@ -66324,8 +66771,12 @@ func (im *bundleImporter) descriptor(d snapshotDescriptorV1, f []byte) error {
 }
 
 func (im *bundleImporter) manifest(uuid string, data []byte) error {
-	if bytes.HasPrefix(data, []byte(manifestBinMagic)) {
-		im.binaryManifests = true
+	if isBinaryManifest(data) {
+		if data[3] == '4' { // each binary generation raises its own feature
+			im.compactManifests = true
+		} else {
+			im.binaryManifests = true
+		}
 		im.ingestProvenance = im.ingestProvenance || len(data) >= manifestBinHeader && data[4]&8 != 0
 	}
 	path := filepath.Join(im.s.root, "manifests", uuid+".json")
@@ -66382,6 +66833,11 @@ func (im *bundleImporter) publish() (BundleImportResult, error) {
 	s, res := im.s, &im.res
 	if im.binaryManifests {
 		if err := s.ensureFeature(manifestBinFeature); err != nil {
+			return *res, err
+		}
+	}
+	if im.compactManifests {
+		if err := s.ensureFeature(manifestCompactFeature); err != nil {
 			return *res, err
 		}
 	}
@@ -94270,7 +94726,8 @@ func (s *Store) authLowerFloor() (int, error) {
 	// revert never rewrites: they stay too.
 	keep := slices.DeleteFunc(slices.Clone(f.Features), func(x string) bool {
 		return x != packBlockedFeature && x != packPresetFeature && x != packNativeFeature && x != nativeDictFeature && x != packHeaderV2Feature && x != segHeaderV2Feature &&
-			x != journalCompactFeature && x != journalSealFeature && x != journalGroupFeature && x != journalBinFeature
+			x != journalCompactFeature && x != journalSealFeature && x != journalGroupFeature && x != journalBinFeature &&
+			x != manifestBinFeature && x != manifestCompactFeature // manifest records stay too (DF71)
 	})
 	f.StoreFormatVersion, f.RequiredLevel, f.Features = max(f.RequiredLevel, storeFormatVersion), 0, keep
 	data, err := json.MarshalIndent(f, "", "  ")
@@ -103481,7 +103938,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "70d015f6f544a60be9c1fc0a09d1d400b42cb271a6dead47a774c4a86dce1d2e"
+const rgProducerSource = "d0e8311996efd07fd19f63991b283531e5c5a739d8c43beee49f09fe490499b0"
 
 // END rgProducerSource
 
@@ -123071,7 +123528,7 @@ func pieceTotal(ps []authPiece) (n int64) {
 // unknownFeature names a recorded store feature this build does not know ("" when it knows all of them).
 func (f storeFormat) unknownFeature() string {
 	for _, x := range f.Features {
-		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != manifestBinFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != txnPubFeature {
+		if x != authZN7Feature && x != authHardFeature && x != authIQ3Feature && x != authStreamFeature && x != authZW2Feature && x != authXD2Feature && x != authXD3Feature && x != authXD4Feature && x != authZW3Feature && x != authSeekFeature && x != authReachFeature && x != authCanonFeature && x != packBlockedFeature && x != packPresetFeature && x != packNativeFeature && x != nativeDictFeature && x != journalGroupFeature && x != agFeature && x != authExeFeature && x != spliceFeature && x != bitPatchFeature && x != deflateTranslateFeature && x != deflateTranslateRelativeFeature && x != manifestBinFeature && x != manifestCompactFeature && x != journalBinFeature && x != journalSealFeature && x != journalCompactFeature && x != journalPartPagesFeature && x != multipartAdoptFeature && x != snapshotPagesFeature && x != remotePackFeature && x != remoteManagedFeature && x != packHeaderV2Feature && x != segHeaderV2Feature && x != txnPubFeature {
 			return x
 		}
 	}
@@ -123196,10 +123653,10 @@ func (s *Store) clearNativeJournalMarkers() error {
 	s.formatMu.Lock()
 	defer s.formatMu.Unlock()
 	if slices.Contains(s.format.Features, journalCompactFeature) || slices.Contains(s.format.Features, journalSealFeature) ||
-		slices.Contains(s.format.Features, manifestBinFeature) {
+		slices.Contains(s.format.Features, manifestBinFeature) || slices.Contains(s.format.Features, manifestCompactFeature) {
 		return errors.New("store: DF40 record forms are already in use")
 	}
-	s.writeCompactJournal, s.writeBinaryManifests = false, false
+	s.writeCompactJournal, s.writeBinaryManifests, s.writeCompactManifests = false, false, false
 	// A store without packs or segments may still drop the pack format 2 fences
 	// (DF52, DF61): the legacy copy writes only format 1 packs from here on.
 	dropPackV2 := slices.Contains(s.format.Features, packHeaderV2Feature) && len(s.packSnap().packs) == 0

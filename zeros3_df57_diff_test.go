@@ -441,6 +441,9 @@ func TestDF57BinaryManifestDifferential(t *testing.T) {
 			} else {
 				bad[r.IntN(len(bad))] ^= byte(1 + k%255)
 			}
+			if bytes.HasPrefix(bad, []byte(manifestCompactMagic)) {
+				continue // a ZMF4 header: TestDF71CompactDifferential covers that generation
+			}
 			for _, refs := range []bool{true, false} {
 				g, grows, e1 := decodeBinaryManifestCore(bad, refs, true)
 				w, wrows, e0 := df57RefDecodeBinary(bad, refs)
@@ -467,6 +470,9 @@ func FuzzDF57BinaryManifest(f *testing.F) {
 		f.Add(bin)
 	}
 	f.Fuzz(func(t *testing.T, data []byte) {
+		if bytes.HasPrefix(data, []byte(manifestCompactMagic)) {
+			return // ZMF4: FuzzDF71Compact
+		}
 		for _, refs := range []bool{true, false} {
 			g, grows, e1 := decodeBinaryManifestCore(data, refs, true)
 			w, wrows, e0 := df57RefDecodeBinary(data, refs)
