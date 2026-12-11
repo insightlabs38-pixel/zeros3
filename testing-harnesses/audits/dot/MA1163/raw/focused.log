@@ -1,0 +1,62 @@
+=== RUN   TestMA1163LegacyJSONGuard
+=== RUN   TestMA1163LegacyJSONGuard/600/false
+    ma1163_test.go:65: records_setup=600 long=false round=0 variant=false elapsed=3683001 alloc=1379024 malloc=6436
+    ma1163_test.go:65: records_setup=600 long=false round=0 variant=true elapsed=2037676 alloc=1373576 malloc=6096
+    ma1163_test.go:65: records_setup=600 long=false round=1 variant=true elapsed=2174362 alloc=1373776 malloc=6099
+    ma1163_test.go:65: records_setup=600 long=false round=1 variant=false elapsed=1507478 alloc=1379000 malloc=6435
+    ma1163_test.go:65: records_setup=600 long=false round=2 variant=false elapsed=1596392 alloc=1379000 malloc=6435
+    ma1163_test.go:65: records_setup=600 long=false round=2 variant=true elapsed=1808211 alloc=1373776 malloc=6099
+    ma1163_test.go:65: records_setup=600 long=false round=3 variant=true elapsed=1788291 alloc=1373776 malloc=6099
+    ma1163_test.go:65: records_setup=600 long=false round=3 variant=false elapsed=2077125 alloc=1379200 malloc=6438
+    ma1163_test.go:65: records_setup=600 long=false round=4 variant=false elapsed=1510083 alloc=1379000 malloc=6435
+    ma1163_test.go:65: records_setup=600 long=false round=4 variant=true elapsed=1871747 alloc=1373776 malloc=6099
+    ma1163_test.go:65: records_setup=600 long=false round=5 variant=true elapsed=1560949 alloc=1373576 malloc=6096
+    ma1163_test.go:65: records_setup=600 long=false round=5 variant=false elapsed=1524023 alloc=1379000 malloc=6435
+=== RUN   TestMA1163LegacyJSONGuard/600/true
+    ma1163_test.go:65: records_setup=600 long=true round=0 variant=false elapsed=2303516 alloc=1692352 malloc=6437
+    ma1163_test.go:65: records_setup=600 long=true round=0 variant=true elapsed=2227502 alloc=1621840 malloc=6098
+    ma1163_test.go:65: records_setup=600 long=true round=1 variant=true elapsed=1854540 alloc=1621640 malloc=6095
+    ma1163_test.go:65: records_setup=600 long=true round=1 variant=false elapsed=1963644 alloc=1692352 malloc=6437
+    ma1163_test.go:65: records_setup=600 long=true round=2 variant=false elapsed=2541654 alloc=1692352 malloc=6437
+    ma1163_test.go:65: records_setup=600 long=true round=2 variant=true elapsed=1927790 alloc=1621840 malloc=6098
+    ma1163_test.go:65: records_setup=600 long=true round=3 variant=true elapsed=2102354 alloc=1621840 malloc=6098
+    ma1163_test.go:65: records_setup=600 long=true round=3 variant=false elapsed=2014622 alloc=1692352 malloc=6437
+    ma1163_test.go:65: records_setup=600 long=true round=4 variant=false elapsed=1768992 alloc=1692152 malloc=6434
+    ma1163_test.go:65: records_setup=600 long=true round=4 variant=true elapsed=1871576 alloc=1621640 malloc=6095
+    ma1163_test.go:65: records_setup=600 long=true round=5 variant=true elapsed=1886018 alloc=1621640 malloc=6095
+    ma1163_test.go:65: records_setup=600 long=true round=5 variant=false elapsed=1901552 alloc=1692352 malloc=6437
+=== RUN   TestMA1163LegacyJSONGuard/1800/false
+    ma1163_test.go:65: records_setup=1800 long=false round=0 variant=false elapsed=9675617 alloc=3742040 malloc=19267
+    ma1163_test.go:65: records_setup=1800 long=false round=0 variant=true elapsed=5275663 alloc=3724336 malloc=18151
+    ma1163_test.go:65: records_setup=1800 long=false round=1 variant=true elapsed=4512965 alloc=3724136 malloc=18148
+    ma1163_test.go:65: records_setup=1800 long=false round=1 variant=false elapsed=4483130 alloc=3742240 malloc=19270
+    ma1163_test.go:65: records_setup=1800 long=false round=2 variant=false elapsed=4311621 alloc=3742040 malloc=19267
+    ma1163_test.go:65: records_setup=1800 long=false round=2 variant=true elapsed=4464051 alloc=3724136 malloc=18148
+    ma1163_test.go:65: records_setup=1800 long=false round=3 variant=true elapsed=4086332 alloc=3724136 malloc=18148
+    ma1163_test.go:65: records_setup=1800 long=false round=3 variant=false elapsed=4513075 alloc=3742240 malloc=19270
+    ma1163_test.go:65: records_setup=1800 long=false round=4 variant=false elapsed=4534478 alloc=3742240 malloc=19270
+    ma1163_test.go:65: records_setup=1800 long=false round=4 variant=true elapsed=4129568 alloc=3724136 malloc=18148
+    ma1163_test.go:65: records_setup=1800 long=false round=5 variant=true elapsed=6484403 alloc=3724336 malloc=18151
+    ma1163_test.go:65: records_setup=1800 long=false round=5 variant=false elapsed=4786056 alloc=3742040 malloc=19267
+=== RUN   TestMA1163LegacyJSONGuard/1800/true
+    ma1163_test.go:65: records_setup=1800 long=true round=0 variant=false elapsed=8905758 alloc=4464304 malloc=19269
+    ma1163_test.go:65: records_setup=1800 long=true round=0 variant=true elapsed=5091646 alloc=4230928 malloc=18147
+    ma1163_test.go:65: records_setup=1800 long=true round=1 variant=true elapsed=6101546 alloc=4230728 malloc=18144
+    ma1163_test.go:65: records_setup=1800 long=true round=1 variant=false elapsed=5448244 alloc=4464304 malloc=19269
+    ma1163_test.go:65: records_setup=1800 long=true round=2 variant=false elapsed=5188091 alloc=4464304 malloc=19269
+    ma1163_test.go:65: records_setup=1800 long=true round=2 variant=true elapsed=5000528 alloc=4230928 malloc=18147
+    ma1163_test.go:65: records_setup=1800 long=true round=3 variant=true elapsed=4485303 alloc=4230728 malloc=18144
+    ma1163_test.go:65: records_setup=1800 long=true round=3 variant=false elapsed=5210855 alloc=4464304 malloc=19269
+    ma1163_test.go:65: records_setup=1800 long=true round=4 variant=false elapsed=5021700 alloc=4464304 malloc=19269
+    ma1163_test.go:65: records_setup=1800 long=true round=4 variant=true elapsed=4807879 alloc=4230928 malloc=18147
+    ma1163_test.go:65: records_setup=1800 long=true round=5 variant=true elapsed=6024971 alloc=4230928 malloc=18147
+    ma1163_test.go:65: records_setup=1800 long=true round=5 variant=false elapsed=8223191 alloc=4464304 malloc=19269
+--- PASS: TestMA1163LegacyJSONGuard (5.11s)
+    --- PASS: TestMA1163LegacyJSONGuard/600/false (0.64s)
+    --- PASS: TestMA1163LegacyJSONGuard/600/true (0.56s)
+    --- PASS: TestMA1163LegacyJSONGuard/1800/false (2.04s)
+    --- PASS: TestMA1163LegacyJSONGuard/1800/true (1.87s)
+=== RUN   TestDF69JSONDecodeEquivalence
+--- PASS: TestDF69JSONDecodeEquivalence (0.04s)
+PASS
+ok  	zeros3	5.216s

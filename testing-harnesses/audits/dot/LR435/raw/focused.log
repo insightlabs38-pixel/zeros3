@@ -1,0 +1,84 @@
+=== RUN   TestLR435FeedbackUnderPressure
+    lr435_test.go:70: cap=2097152 round=0 variant=false phase=0 lookups=896 hits=406 misses=490 admits=228 evictions=200 peak=1 throttles=0000000000001000
+    lr435_test.go:70: cap=2097152 round=0 variant=false phase=1 lookups=1616 hits=1126 misses=490 admits=228 evictions=200 peak=1 throttles=0000000000001000
+    lr435_test.go:70: cap=2097152 round=0 variant=false phase=2 lookups=2503 hits=1566 misses=937 admits=392 evictions=364 peak=1 throttles=0001000000101000
+    lr435_test.go:70: cap=2097152 round=0 variant=false phase=3 lookups=3223 hits=2286 misses=937 admits=392 evictions=364 peak=1 throttles=0001000000101000
+    lr435_test.go:80: cap=2097152 round=0 variant=false signed=768 cpu=344614000 alloc=478655016 admits=392 evictions=364 peak=1 throttles=0001000000101000
+    lr435_test.go:70: cap=2097152 round=0 variant=true phase=0 lookups=723 hits=407 misses=316 admits=222 evictions=194 peak=1 throttles=0000000000001000
+    lr435_test.go:70: cap=2097152 round=0 variant=true phase=1 lookups=1443 hits=1127 misses=316 admits=222 evictions=194 peak=1 throttles=0000000000001000
+    lr435_test.go:70: cap=2097152 round=0 variant=true phase=2 lookups=2170 hits=1567 misses=603 admits=384 evictions=356 peak=1 throttles=0001000000101000
+    lr435_test.go:70: cap=2097152 round=0 variant=true phase=3 lookups=2890 hits=2287 misses=603 admits=384 evictions=356 peak=1 throttles=0001000000101000
+    lr435_test.go:80: cap=2097152 round=0 variant=true signed=768 cpu=319210000 alloc=477870120 admits=384 evictions=356 peak=1 throttles=0001000000101000
+    lr435_test.go:70: cap=2097152 round=1 variant=true phase=0 lookups=722 hits=406 misses=316 admits=220 evictions=193 peak=1 throttles=0000000000001000
+    lr435_test.go:70: cap=2097152 round=1 variant=true phase=1 lookups=1442 hits=1126 misses=316 admits=220 evictions=193 peak=1 throttles=0000000000001000
+    lr435_test.go:70: cap=2097152 round=1 variant=true phase=2 lookups=2166 hits=1552 misses=614 admits=394 evictions=367 peak=1 throttles=0001000000101000
+    lr435_test.go:70: cap=2097152 round=1 variant=true phase=3 lookups=2886 hits=2272 misses=614 admits=394 evictions=367 peak=1 throttles=0001000000101000
+    lr435_test.go:80: cap=2097152 round=1 variant=true signed=768 cpu=379396000 alloc=478442200 admits=394 evictions=367 peak=1 throttles=0001000000101000
+    lr435_test.go:70: cap=2097152 round=1 variant=false phase=0 lookups=882 hits=405 misses=477 admits=222 evictions=195 peak=1 throttles=0000000000001000
+    lr435_test.go:70: cap=2097152 round=1 variant=false phase=1 lookups=1602 hits=1125 misses=477 admits=222 evictions=195 peak=1 throttles=0000000000001000
+    lr435_test.go:70: cap=2097152 round=1 variant=false phase=2 lookups=2477 hits=1550 misses=927 admits=396 evictions=368 peak=1 throttles=0001000000101000
+    lr435_test.go:70: cap=2097152 round=1 variant=false phase=3 lookups=3197 hits=2270 misses=927 admits=396 evictions=368 peak=1 throttles=0001000000101000
+    lr435_test.go:80: cap=2097152 round=1 variant=false signed=768 cpu=327474000 alloc=478334352 admits=396 evictions=368 peak=1 throttles=0001000000101000
+    lr435_test.go:70: cap=2097152 round=2 variant=false phase=0 lookups=892 hits=411 misses=481 admits=220 evictions=193 peak=1 throttles=0000000000001000
+    lr435_test.go:70: cap=2097152 round=2 variant=false phase=1 lookups=1612 hits=1131 misses=481 admits=220 evictions=193 peak=1 throttles=0000000000001000
+    lr435_test.go:70: cap=2097152 round=2 variant=false phase=2 lookups=2498 hits=1556 misses=942 admits=397 evictions=370 peak=1 throttles=0001000100111000
+    lr435_test.go:70: cap=2097152 round=2 variant=false phase=3 lookups=3218 hits=2276 misses=942 admits=397 evictions=370 peak=1 throttles=0001000100111000
+    lr435_test.go:80: cap=2097152 round=2 variant=false signed=768 cpu=912088000 alloc=474648944 admits=397 evictions=370 peak=1 throttles=0001000100111000
+    lr435_test.go:70: cap=2097152 round=2 variant=true phase=0 lookups=727 hits=411 misses=316 admits=219 evictions=192 peak=1 throttles=0000000000001000
+    lr435_test.go:70: cap=2097152 round=2 variant=true phase=1 lookups=1447 hits=1131 misses=316 admits=219 evictions=192 peak=1 throttles=0000000000001000
+    lr435_test.go:70: cap=2097152 round=2 variant=true phase=2 lookups=2172 hits=1555 misses=617 admits=396 evictions=368 peak=1 throttles=0001000100111000
+    lr435_test.go:70: cap=2097152 round=2 variant=true phase=3 lookups=2892 hits=2275 misses=617 admits=396 evictions=368 peak=1 throttles=0001000100111000
+    lr435_test.go:80: cap=2097152 round=2 variant=true signed=768 cpu=363363000 alloc=474649928 admits=396 evictions=368 peak=1 throttles=0001000100111000
+    lr435_test.go:70: cap=2097152 round=3 variant=true phase=0 lookups=722 hits=407 misses=315 admits=218 evictions=190 peak=1 throttles=0000000000001000
+    lr435_test.go:70: cap=2097152 round=3 variant=true phase=1 lookups=1474 hits=1159 misses=315 admits=218 evictions=190 peak=1 throttles=0000000000001000
+    lr435_test.go:70: cap=2097152 round=3 variant=true phase=2 lookups=2199 hits=1598 misses=601 admits=383 evictions=355 peak=1 throttles=0001000100101000
+    lr435_test.go:70: cap=2097152 round=3 variant=true phase=3 lookups=2951 hits=2350 misses=601 admits=383 evictions=355 peak=1 throttles=0001000100101000
+    lr435_test.go:80: cap=2097152 round=3 variant=true signed=768 cpu=300268000 alloc=471619120 admits=383 evictions=355 peak=1 throttles=0001000100101000
+    lr435_test.go:70: cap=2097152 round=3 variant=false phase=0 lookups=907 hits=409 misses=498 admits=216 evictions=188 peak=1 throttles=0000000000001000
+    lr435_test.go:70: cap=2097152 round=3 variant=false phase=1 lookups=1659 hits=1161 misses=498 admits=216 evictions=188 peak=1 throttles=0000000000001000
+    lr435_test.go:70: cap=2097152 round=3 variant=false phase=2 lookups=2542 hits=1597 misses=945 admits=382 evictions=354 peak=1 throttles=0001000100101000
+    lr435_test.go:70: cap=2097152 round=3 variant=false phase=3 lookups=3294 hits=2349 misses=945 admits=382 evictions=354 peak=1 throttles=0001000100101000
+    lr435_test.go:80: cap=2097152 round=3 variant=false signed=768 cpu=284834000 alloc=471902808 admits=382 evictions=354 peak=1 throttles=0001000100101000
+    lr435_test.go:70: cap=4194304 round=0 variant=false phase=0 lookups=785 hits=589 misses=196 admits=123 evictions=77 peak=0 throttles=0000000000000000
+    lr435_test.go:70: cap=4194304 round=0 variant=false phase=1 lookups=1505 hits=1309 misses=196 admits=123 evictions=77 peak=0 throttles=0000000000000000
+    lr435_test.go:70: cap=4194304 round=0 variant=false phase=2 lookups=2274 hits=1949 misses=325 admits=191 evictions=145 peak=1 throttles=0101000000000000
+    lr435_test.go:70: cap=4194304 round=0 variant=false phase=3 lookups=2994 hits=2669 misses=325 admits=191 evictions=145 peak=1 throttles=0101000000000000
+    lr435_test.go:80: cap=4194304 round=0 variant=false signed=768 cpu=276501000 alloc=404116736 admits=191 evictions=145 peak=1 throttles=0101000000000000
+    lr435_test.go:70: cap=4194304 round=0 variant=true phase=0 lookups=723 hits=589 misses=134 admits=123 evictions=77 peak=0 throttles=0000000000000000
+    lr435_test.go:70: cap=4194304 round=0 variant=true phase=1 lookups=1443 hits=1309 misses=134 admits=123 evictions=77 peak=0 throttles=0000000000000000
+    lr435_test.go:70: cap=4194304 round=0 variant=true phase=2 lookups=2170 hits=1945 misses=225 admits=194 evictions=149 peak=1 throttles=0101000000000000
+    lr435_test.go:70: cap=4194304 round=0 variant=true phase=3 lookups=2890 hits=2665 misses=225 admits=194 evictions=149 peak=1 throttles=0101000000000000
+    lr435_test.go:80: cap=4194304 round=0 variant=true signed=768 cpu=293962000 alloc=404729104 admits=194 evictions=149 peak=1 throttles=0101000000000000
+    lr435_test.go:70: cap=4194304 round=1 variant=true phase=0 lookups=722 hits=589 misses=133 admits=123 evictions=78 peak=0 throttles=0000000000000000
+    lr435_test.go:70: cap=4194304 round=1 variant=true phase=1 lookups=1442 hits=1309 misses=133 admits=123 evictions=78 peak=0 throttles=0000000000000000
+    lr435_test.go:70: cap=4194304 round=1 variant=true phase=2 lookups=2166 hits=1944 misses=222 admits=193 evictions=148 peak=1 throttles=0101000100000000
+    lr435_test.go:70: cap=4194304 round=1 variant=true phase=3 lookups=2886 hits=2664 misses=222 admits=193 evictions=148 peak=1 throttles=0101000100000000
+    lr435_test.go:80: cap=4194304 round=1 variant=true signed=768 cpu=259383000 alloc=401569400 admits=193 evictions=148 peak=1 throttles=0101000100000000
+    lr435_test.go:70: cap=4194304 round=1 variant=false phase=0 lookups=788 hits=589 misses=199 admits=123 evictions=78 peak=0 throttles=0000000000000000
+    lr435_test.go:70: cap=4194304 round=1 variant=false phase=1 lookups=1508 hits=1309 misses=199 admits=123 evictions=78 peak=0 throttles=0000000000000000
+    lr435_test.go:70: cap=4194304 round=1 variant=false phase=2 lookups=2279 hits=1944 misses=335 admits=193 evictions=148 peak=1 throttles=0101000100000000
+    lr435_test.go:70: cap=4194304 round=1 variant=false phase=3 lookups=2999 hits=2664 misses=335 admits=193 evictions=148 peak=1 throttles=0101000100000000
+    lr435_test.go:80: cap=4194304 round=1 variant=false signed=768 cpu=237401000 alloc=401548128 admits=193 evictions=148 peak=1 throttles=0101000100000000
+    lr435_test.go:70: cap=4194304 round=2 variant=false phase=0 lookups=790 hits=589 misses=201 admits=125 evictions=80 peak=1 throttles=0001000000000000
+    lr435_test.go:70: cap=4194304 round=2 variant=false phase=1 lookups=1510 hits=1309 misses=201 admits=125 evictions=80 peak=1 throttles=0001000000000000
+    lr435_test.go:70: cap=4194304 round=2 variant=false phase=2 lookups=2280 hits=1942 misses=338 admits=195 evictions=150 peak=1 throttles=0101000100000000
+    lr435_test.go:70: cap=4194304 round=2 variant=false phase=3 lookups=3000 hits=2662 misses=338 admits=195 evictions=150 peak=1 throttles=0101000100000000
+    lr435_test.go:80: cap=4194304 round=2 variant=false signed=768 cpu=382710000 alloc=398580984 admits=195 evictions=150 peak=1 throttles=0101000100000000
+    lr435_test.go:70: cap=4194304 round=2 variant=true phase=0 lookups=727 hits=590 misses=137 admits=125 evictions=80 peak=1 throttles=0001000000000000
+    lr435_test.go:70: cap=4194304 round=2 variant=true phase=1 lookups=1447 hits=1310 misses=137 admits=125 evictions=80 peak=1 throttles=0001000000000000
+    lr435_test.go:70: cap=4194304 round=2 variant=true phase=2 lookups=2171 hits=1944 misses=227 admits=195 evictions=150 peak=1 throttles=0101000100000000
+    lr435_test.go:70: cap=4194304 round=2 variant=true phase=3 lookups=2891 hits=2664 misses=227 admits=195 evictions=150 peak=1 throttles=0101000100000000
+    lr435_test.go:80: cap=4194304 round=2 variant=true signed=768 cpu=562258000 alloc=398553992 admits=195 evictions=150 peak=1 throttles=0101000100000000
+    lr435_test.go:70: cap=4194304 round=3 variant=true phase=0 lookups=722 hits=584 misses=138 admits=123 evictions=78 peak=0 throttles=0000000000000000
+    lr435_test.go:70: cap=4194304 round=3 variant=true phase=1 lookups=1474 hits=1336 misses=138 admits=123 evictions=78 peak=0 throttles=0000000000000000
+    lr435_test.go:70: cap=4194304 round=3 variant=true phase=2 lookups=2199 hits=1961 misses=238 admits=200 evictions=154 peak=1 throttles=0101000100000000
+    lr435_test.go:70: cap=4194304 round=3 variant=true phase=3 lookups=2951 hits=2713 misses=238 admits=200 evictions=154 peak=1 throttles=0101000100000000
+    lr435_test.go:80: cap=4194304 round=3 variant=true signed=768 cpu=310689000 alloc=399659400 admits=200 evictions=154 peak=1 throttles=0101000100000000
+    lr435_test.go:70: cap=4194304 round=3 variant=false phase=0 lookups=777 hits=582 misses=195 admits=125 evictions=81 peak=1 throttles=0001000000000000
+    lr435_test.go:70: cap=4194304 round=3 variant=false phase=1 lookups=1529 hits=1334 misses=195 admits=125 evictions=81 peak=1 throttles=0001000000000000
+    lr435_test.go:70: cap=4194304 round=3 variant=false phase=2 lookups=2303 hits=1959 misses=344 admits=202 evictions=156 peak=1 throttles=0101000100000000
+    lr435_test.go:70: cap=4194304 round=3 variant=false phase=3 lookups=3055 hits=2711 misses=344 admits=202 evictions=156 peak=1 throttles=0101000100000000
+    lr435_test.go:80: cap=4194304 round=3 variant=false signed=768 cpu=253864000 alloc=400173216 admits=202 evictions=156 peak=1 throttles=0101000100000000
+--- PASS: TestLR435FeedbackUnderPressure (5.13s)
+PASS
+ok  	zeros3	5.143s
