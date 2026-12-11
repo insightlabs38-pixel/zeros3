@@ -222,8 +222,8 @@ func TestDF73Budget(t *testing.T) {
 					frameBytes += v[1]
 					parts = append(parts, fmt.Sprintf("t%d:%dx%.0fB", k, v[0], float64(v[1])/float64(v[0])))
 				}
-				t.Logf("%-9s %-10s ops=%d frames=%d syncs=%d journal=%d B (%.1f B/op, wrapper %d B) store=%d alloc=%d %.2fms/op  %s",
-					w, m.name, b.ops, b.frames, b.syncs, b.journal, float64(b.journal)/float64(b.ops), b.journal-frameBytes,
+				t.Logf("%-9s %-10s ops=%d frames=%d syncs=%d journal=%d B (%.1f B/op, wrapper %d B, sealed %d B) store=%d alloc=%d %.2fms/op  %s",
+					w, m.name, b.ops, b.frames, b.syncs, b.journal, float64(b.journal)/float64(b.ops), b.journal-frameBytes, b.sealed,
 					b.store, b.alloc, float64(b.elapsed.Microseconds())/1000/float64(b.ops), strings.Join(parts, " "))
 			})
 		}
