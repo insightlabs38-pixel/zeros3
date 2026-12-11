@@ -16,6 +16,7 @@ import (
 )
 
 func TestFB04DeleteGroupPublication(t *testing.T) {
+	splitJournalWriter(t) // DF75: the split writer's journal barrier is the subject
 	for _, format := range []string{"", "j2"} {
 		t.Run(map[string]string{"": "v1", "j2": "grouped"}[format], func(t *testing.T) {
 			t.Setenv("ZEROS3_JOURNAL_FORMAT", format)

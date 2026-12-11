@@ -21,59 +21,83 @@ import (
 
 // TestDF75SharedOpenConfirmsInflightUnit: a shared open that reads the journal
 // while a unit is durable in its segment but its frames are not yet written
-// (the commit is in flight, unacknowledged) waits for the frames, then serves
-// the journal prefix at the later commit boundary: not degraded, and exact.
+// (the commit is in flight, unacknowledged). In the boot that wrote the
+// watermark the journal prefix is consistent: the view is served at once,
+// without the in-flight commit. Without that proof (here a modeled host
+// restart) the opener waits for the frames and serves the journal to the
+// later commit boundary: not degraded, and exact.
 func TestDF75SharedOpenConfirmsInflightUnit(t *testing.T) {
-	useProductionLayout(t)
-	df56Writer(t, true)
-	dir := t.TempDir()
-	s, err := OpenStore(dir)
-	mustOK(t, err)
-	defer s.Close()
-	mustOK(t, s.CreateBucket("b"))
-	mustOK2(s.PutObject("b", "a", []byte("before"), "", nil))
+	for _, restart := range []bool{false, true} {
+		t.Run(map[bool]string{false: "same-boot", true: "unproven"}[restart], func(t *testing.T) {
+			useProductionLayout(t)
+			df56Writer(t, true)
+			dir := t.TempDir()
+			s, err := OpenStore(dir)
+			mustOK(t, err)
+			defer s.Close()
+			mustOK(t, s.CreateBucket("b"))
+			mustOK2(s.PutObject("b", "a", []byte("before"), "", nil))
 
-	held, release := make(chan struct{}), make(chan struct{})
-	var once, relOnce sync.Once
-	var waits atomic.Int32
-	testHook = func(p string) {
-		switch p {
-		case hookTxnUnitDurable:
-			once.Do(func() { close(held); <-release })
-		case hookTxnSharedPending:
-			if waits.Add(1) == 2 { // the reader saw the unit and the journal without its frames
-				relOnce.Do(func() { close(release) })
+			held, release := make(chan struct{}), make(chan struct{})
+			var once, relOnce sync.Once
+			var waits atomic.Int32
+			testHook = func(p string) {
+				switch p {
+				case hookTxnUnitDurable:
+					once.Do(func() { close(held); <-release })
+				case hookTxnSharedPending:
+					if waits.Add(1) == 2 { // the reader saw the unit and the journal without its frames
+						relOnce.Do(func() { close(release) })
+					}
+				}
 			}
-		}
-	}
-	defer func() { testHook = nil }()
-	put := make(chan error, 1)
-	go func() {
-		_, err := s.PutObject("b", "x", []byte("in flight"), "", nil)
-		put <- err
-	}()
-	<-held
-	sh, err := OpenStoreShared(dir)
-	relOnce.Do(func() { close(release) })
-	mustOK(t, err)
-	defer sh.Close()
-	mustOK(t, <-put)
-	if waits.Load() < 2 {
-		t.Fatalf("the shared open did not wait for the in-flight unit (%d checks)", waits.Load())
-	}
-	if err := sh.Degraded(); err != nil {
-		t.Fatalf("degraded: %v", err)
-	}
-	for k, want := range map[string]string{"a": "before", "x": "in flight"} {
-		if _, got, err := sh.GetObject("b", k); err != nil || string(got) != want {
-			t.Fatalf("%s: %q %v", k, got, err)
-		}
+			defer func() { testHook = nil }()
+			put := make(chan error, 1)
+			go func() {
+				_, err := s.PutObject("b", "x", []byte("in flight"), "", nil)
+				put <- err
+			}()
+			<-held
+			if restart {
+				other := [16]byte{0xb0, 0x07}
+				testBootID = &other
+				defer func() { testBootID = nil }()
+			}
+			sh, err := OpenStoreShared(dir)
+			relOnce.Do(func() { close(release) })
+			mustOK(t, err)
+			defer sh.Close()
+			mustOK(t, <-put)
+			if err := sh.Degraded(); err != nil {
+				t.Fatalf("degraded: %v", err)
+			}
+			want := map[string]string{"a": "before", "x": "in flight"}
+			if !restart {
+				if waits.Load() != 0 {
+					t.Fatalf("a proven prefix waited (%d checks)", waits.Load())
+				}
+				delete(want, "x")
+				if _, _, err := sh.GetObject("b", "x"); !errors.Is(err, errNoSuchKey) {
+					t.Fatalf("an in-flight commit is visible: %v", err)
+				}
+			} else if waits.Load() < 2 {
+				t.Fatalf("the shared open did not wait for the in-flight unit (%d checks)", waits.Load())
+			}
+			for k, w := range want {
+				if _, got, err := sh.GetObject("b", k); err != nil || string(got) != w {
+					t.Fatalf("%s: %q %v", k, got, err)
+				}
+			}
+		})
 	}
 }
 
 // TestDF75SharedOpenUnconfirmedUnitDegraded: a unit whose frames never land
-// (the owner failed to write them and is poisoned, still running) keeps the
-// view degraded after the bounded wait; the prefix view lacks the object.
+// (the owner failed to write them and is poisoned, still running) belongs to a
+// commit that was reported failed, not acknowledged: in this boot the shared
+// view is the consistent prefix without it, at once (no wait). After a host
+// restart the journal may have lost acknowledged frames, so the same pending
+// unit makes the view degraded after the bounded wait.
 func TestDF75SharedOpenUnconfirmedUnitDegraded(t *testing.T) {
 	useProductionLayout(t)
 	df56Writer(t, true)
@@ -90,22 +114,37 @@ func TestDF75SharedOpenUnconfirmedUnitDegraded(t *testing.T) {
 	}
 	_, err = s.PutObject("b", "x", []byte("durable through its unit"), "", nil)
 	testJournalFault = nil
+	if err == nil {
+		t.Fatal("acknowledged without its frames")
+	}
+	var waits atomic.Int32
+	testHook = func(p string) {
+		if p == hookTxnSharedPending {
+			waits.Add(1)
+		}
+	}
+	defer func() { testHook = nil }()
+	sh, err := OpenStoreShared(dir)
 	mustOK(t, err)
+	if _, _, err := sh.GetObject("b", "x"); !errors.Is(err, errNoSuchKey) {
+		t.Fatalf("prefix view: %v", err)
+	}
+	mustOK(t, sh.Close())
+	if waits.Load() != 0 {
+		t.Fatalf("a proven prefix waited %d times", waits.Load())
+	}
+	other := [16]byte{0xb0, 0x07}
+	testBootID = &other
+	defer func() { testBootID = nil }()
 	t0 := time.Now()
 	if sh, err := OpenStoreShared(dir); !errors.Is(err, errStoreDegraded) {
 		if sh != nil {
 			sh.Close()
 		}
-		t.Fatalf("want degraded, got %v", err)
+		t.Fatalf("want degraded after a host restart, got %v", err)
 	}
 	if d := time.Since(t0); d > 5*time.Second {
 		t.Fatalf("the bounded wait took %v", d)
-	}
-	sh, err := OpenStoreSharedPrefix(dir)
-	mustOK(t, err)
-	defer sh.Close()
-	if _, _, err := sh.GetObject("b", "x"); !errors.Is(err, errNoSuchKey) {
-		t.Fatalf("prefix view: %v", err)
 	}
 }
 
@@ -341,7 +380,9 @@ func TestDF75SharedViewPartialGroup(t *testing.T) {
 	s.submitRootCommits(reqs) // one group, one unit, two frames; the frame write fails
 	testJournalFault = nil
 	for _, r := range reqs {
-		mustOK(t, r.err)
+		if r.err == nil {
+			t.Fatal("acknowledged without its frames")
+		}
 	}
 	img := df56Image(t, dir, -1)
 	s.Close()
@@ -422,4 +463,16 @@ func TestDF75RootGroupCut(t *testing.T) {
 	if got := s.rootGroupCut([]*rootCommitReq{req(true, 600), req(true, 600)}); got != 2 {
 		t.Fatalf("unbounded cut %d", got)
 	}
+}
+
+// splitJournalWriter pins the split (two-barrier) writer, in this process and
+// in helper processes it starts, for tests whose subject is the journal's own
+// barrier: journal fsync counts, journal write/sync failures and rollback, and
+// the FB-01/FB-01R torn-tail proofs. With publication units the journal is
+// fsynced only at seals and those damages are repaired from units by redo
+// (TestDF56*, TestDF75*).
+func splitJournalWriter(t *testing.T) {
+	t.Helper()
+	t.Setenv("ZEROS3_PUBLICATION", "split")
+	df56Writer(t, false)
 }

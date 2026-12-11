@@ -313,6 +313,7 @@ type fb01X14Tally struct {
 }
 
 func TestFB01X14Engine(t *testing.T) {
+	splitJournalWriter(t) // DF75: the split writer's journal barrier is the subject
 	fb01NoTailWait(t)
 	// FB-01's evidence is v1 without the ack watermark; FB-01R's harness
 	// (zeros3_fb01r_x14_test.go) runs the same images with it.

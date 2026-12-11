@@ -94,6 +94,10 @@ func fb01PutGroup(t testing.TB, s *Store, tr *fb01Truth, gateKey string, kv [][2
 // close/reopen in between, returning its truth.
 func fb01Rich(t testing.TB, dir string) (*fb01Truth, int64, int64) {
 	t.Helper()
+	// The M-A1 matrices test the journal's own tail proof: the split writer.
+	// With publication units (DF56/DF75) the damages they inflict are repaired
+	// from the units by redo (TestDF56Redo*, TestDF56KillDuringPuts).
+	df56Writer(t, false)
 	s, err := OpenStore(dir)
 	if err != nil {
 		t.Fatal(err)
@@ -262,6 +266,7 @@ func fb01SHAOf(d []byte) string { return fb01SHABytes(d) }
 // a damaged file, a foreign one, and a journal prefix it no longer matches,
 // with the checkpoint in use and with ZEROS3_NAMESPACE_CHECKPOINT=off.
 func TestFB01ConflictingCheckpoint(t *testing.T) {
+	splitJournalWriter(t) // DF75: the split writer's journal barrier is the subject
 	fb01NoTailWait(t)
 	base := t.TempDir()
 	tr := fb01SeedCheckpoint(t, base, 20, 10)
@@ -465,6 +470,8 @@ func TestFB01SalvageNeedsOfflineStore(t *testing.T) {
 // is durable. Every other failure poisons the journal until reopen.
 func TestFB01WriterRollback(t *testing.T) {
 	fb01NoTailWait(t)
+	df56Writer(t, false) // the split writer's rollback; units: TestDF56FrameWriteFailure, TestDF56SegmentFaults
+
 	for _, c := range []struct {
 		name         string
 		fault        func(point string, size int) (int, error)

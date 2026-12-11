@@ -900,7 +900,9 @@ func TestDF56FrameWriteFailure(t *testing.T) {
 	}
 	_, err = s.PutObject("b", "x", []byte("durable through its unit"), "", nil)
 	testJournalFault = nil
-	mustOK(t, err)
+	if err == nil { // DF75: no acknowledgement without the frames in visibility.log
+		t.Fatal("a commit whose frames were not written was acknowledged")
+	}
 	if _, err := s.PutObject("b", "y", []byte("no"), "", nil); err == nil {
 		t.Fatal("journal not poisoned")
 	}
@@ -954,17 +956,19 @@ func TestDF56PanicReleasesSegment(t *testing.T) {
 	}
 }
 
-// TestDF56SharedViewDegraded: a read-only view cannot restore units, so while an
-// acknowledged unit's frames are missing from the journal (here its frame write
-// failed) it reports itself degraded; after an owner open restores them it is
-// complete again.
+// TestDF56SharedViewDegraded: a read-only view cannot restore units. A unit
+// whose frames were never written (the frame write failed) belongs to a commit
+// that was not acknowledged (DF75), so in the boot that wrote the watermark the
+// view is the consistent journal prefix without it; after a host restart (the
+// journal may then have lost acknowledged frames) the view is refused as
+// degraded. An owner open restores the unit's frames either way.
 func TestDF56SharedViewDegraded(t *testing.T) {
 	df56Writer(t, true)
 	dir := t.TempDir()
 	s, err := OpenStore(dir)
 	mustOK(t, err)
 	mustOK(t, s.CreateBucket("b"))
-	want := map[string][]byte{"a": []byte("before"), "x": []byte("acknowledged through its unit")}
+	want := map[string][]byte{"a": []byte("before"), "x": []byte("durable through its unit")}
 	mustOK2(s.PutObject("b", "a", want["a"], "", nil))
 	testJournalFault = func(point string, _ int) (int, error) {
 		if point == faultJournalWrite {
@@ -974,21 +978,27 @@ func TestDF56SharedViewDegraded(t *testing.T) {
 	}
 	_, err = s.PutObject("b", "x", want["x"], "", nil)
 	testJournalFault = nil
-	mustOK(t, err)
+	if err == nil {
+		t.Fatal("acknowledged without its frames")
+	}
 	img := df56Image(t, dir, -1)
 	s.Close()
+	sh, err := OpenStoreShared(img) // same boot: the prefix is consistent
+	mustOK(t, err)
+	if _, _, err := sh.GetObject("b", "x"); !errors.Is(err, errNoSuchKey) {
+		t.Fatalf("x before the owner open: %v", err)
+	}
+	mustOK(t, sh.Close())
+	other := [16]byte{0xb0, 0x07}
+	testBootID = &other // a host restart
 	if sh, err := OpenStoreShared(img); err == nil || !errors.Is(err, errStoreDegraded) {
 		if sh != nil {
 			sh.Close()
 		}
-		t.Fatalf("shared open with a pending unit not refused as degraded: %v", err)
+		testBootID = nil
+		t.Fatalf("after a host restart a pending unit must degrade the view: %v", err)
 	}
-	sh, err := OpenStoreSharedPrefix(img)
-	mustOK(t, err)
-	if err := sh.Degraded(); err == nil || !errors.Is(err, errStoreDegraded) {
-		t.Fatalf("prefix view with a pending unit not degraded: %v", err)
-	}
-	mustOK(t, sh.Close())
+	testBootID = nil
 	df56Check(t, img, want).Close() // owner open restores
 	sh, err = OpenStoreShared(img)
 	mustOK(t, err)

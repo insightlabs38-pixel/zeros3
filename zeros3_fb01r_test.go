@@ -451,6 +451,7 @@ func fb01rRun(t *testing.T, sn fb01rSnapshot, tr fb01rTrial, want string) {
 // and every damage to acknowledged history is refused, in lazy and sync mode,
 // in the same boot and after a restart.
 func TestFB01RInterruptedGroupMatrix(t *testing.T) {
+	splitJournalWriter(t) // DF75: the split writer's journal barrier is the subject
 	fb01NoTailWait(t)
 	for _, mode := range []string{"lazy", "sync"} {
 		t.Run(mode, func(t *testing.T) {
@@ -480,6 +481,7 @@ func TestFB01RInterruptedGroupMatrix(t *testing.T) {
 // unreadable or foreign watermark, opens behave exactly as FB-01's strict
 // policy; an owner open with off removes the file.
 func TestFB01RWithoutWatermark(t *testing.T) {
+	splitJournalWriter(t) // DF75: the split writer's journal barrier is the subject
 	fb01NoTailWait(t)
 	sn := fb01rSnapshotGroup(t)
 	torn := func(dir string) []byte {
@@ -682,6 +684,7 @@ func TestFB01RWatermarkWriteFailure(t *testing.T) {
 // TestFB01RTailDiscardInterrupted: a fault while the tail is quarantined, and
 // before the cut, leaves the journal as it was; the next open recovers.
 func TestFB01RTailDiscardInterrupted(t *testing.T) {
+	splitJournalWriter(t) // DF75: the split writer's journal barrier is the subject
 	fb01NoTailWait(t)
 	sn := fb01rSnapshotGroup(t)
 	dir := fb01Copy(t, sn.dir)
@@ -775,6 +778,7 @@ func fb01rCLI(t *testing.T, args ...string) (string, error) {
 // verify, export and namespace-checkpoint refuse it. A tail the watermark
 // proves unacknowledged is a consistent view and opens normally.
 func TestFB01RDegradedViews(t *testing.T) {
+	splitJournalWriter(t) // DF75: the split writer's journal barrier is the subject
 	fb01NoTailWait(t)
 	sn := fb01rSnapshotGroup(t)
 	proven := fb01Copy(t, sn.dir)

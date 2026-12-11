@@ -91,6 +91,7 @@ type fb01rX14Tally struct {
 }
 
 func TestFB01RX14Engine(t *testing.T) {
+	splitJournalWriter(t) // DF75: the split writer's journal barrier is the subject
 	fb01NoTailWait(t)
 	trials := 4
 	if v, err := strconv.Atoi(os.Getenv("FB01_X14_TRIALS")); err == nil && v > 0 {

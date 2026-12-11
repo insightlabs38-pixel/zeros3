@@ -15979,7 +15979,7 @@ func (s *Store) loadSegmentsReadOnly() error {
 			continue
 		}
 		path := filepath.Join(dir, de.Name())
-		sc, err := s.segScans.scan(path)
+		sc, err := s.segScans.prefix(path)
 		if os.IsNotExist(err) {
 			continue // the sealed inventory will include it
 		}
@@ -16612,27 +16612,27 @@ func txnRedo(root string, format storeFormat, memo *segScanMemo) (int, error) {
 	return len(units) - k, nil
 }
 
-// txnSharedWaits paces a shared opener that found units past the journal it
-// read: a live owner writes a unit's frames right after the unit's segment
-// fsync, so a bounded wait (about 190 ms in all) sees them land. Only a unit
-// whose frames never come (its owner crashed or failed to write them) uses it
-// up, and that view is refused as before.
+// txnSharedWaits paces a shared opener that waits for a unit's frames: a live
+// owner writes them right after the unit's segment fsync, so a bounded wait
+// (about 190 ms in all) sees them land. Only frames that never come use it up,
+// and that view is refused as before.
 var txnSharedWaits = []time.Duration{0, time.Millisecond, 2 * time.Millisecond, 4 * time.Millisecond,
 	8 * time.Millisecond, 16 * time.Millisecond, 32 * time.Millisecond, 64 * time.Millisecond, 64 * time.Millisecond}
 
 // txnSharedView makes a shared opener's view of a txnpub store a consistent
 // snapshot (section 4e, DF75). The journal is read first (j holds the replayed
-// prefix, ending at V), the units second, so a unit that is not within V was
-// not acknowledged when V was read: its frames are written before its commit
-// is acknowledged, and only after its segment fsync. Such a unit is either in
-// flight or, if its frames never land (the owner crashed, or failed to write
-// them), acknowledged and missing until an owner open restores it. The opener
-// waits, boundedly, for the journal to hold every such unit's exact frames;
-// then it applies the journal from V to the end of the last one, so the view
-// is the journal prefix at a later commit boundary and includes no frame
-// whose unit was not durable. Units within V must equal the bytes the view
-// applied. It returns the number of units left unconfirmed (the view is then
-// degraded); an error means the units contradict the journal.
+// prefix, ending at V), the units second. A commit is acknowledged only after
+// its frames are in visibility.log, so a unit past V was not acknowledged when
+// V was read, unless frames were lost since (a host crash: visibility.log is
+// fsynced only at seals). The ack watermark rules that out (written in this
+// boot, or in sync mode), so then the prefix is the view. Otherwise the opener
+// waits, boundedly, for the units' exact frames to land and applies the journal
+// to the end of the last one (a later commit boundary; every frame it applies
+// had its unit made durable first), or reports the view degraded. A unit that
+// V cuts through had part of its group applied: the view always waits for the
+// rest. Units within V must equal the bytes the view applied. It returns the
+// number of units left unconfirmed; an error means the units contradict the
+// journal.
 func (s *Store) txnSharedView(root string, format storeFormat, j *Journal) (int, error) {
 	units, err := txnUnitsOf(root, format, true, &s.segScans)
 	if err != nil || len(units) == 0 {
@@ -16668,21 +16668,51 @@ func (s *Store) txnSharedView(root string, format storeFormat, j *Journal) (int,
 	if len(pend) == 0 {
 		return 0, nil
 	}
-	end := pend[len(pend)-1].end()
+	// A unit that starts before v had part of its group applied (its frames
+	// were being written): the view must reach the end of that group.
+	if pend[0].off < v {
+		if ok, err := s.txnSharedExtend(j, pend[:1], matches); err != nil || !ok {
+			return len(pend), err
+		}
+		pend = pend[1:]
+	}
+	if len(pend) == 0 {
+		return 0, nil
+	}
+	if w := j.verdict.Watermark; w != nil && !w.unpaired && (j.verdict.SameBoot || w.synced()) && w.Offset <= pend[0].off {
+		// No frame was lost since the watermark was written (the same boot,
+		// or every acknowledgement waited for a synced watermark), and an
+		// acknowledged commit has its frames in visibility.log: these units
+		// were not acknowledged when the journal was read, so the prefix is a
+		// consistent view (they are in flight, or will be redone by the next
+		// owner open after a failure that was reported, not acknowledged).
+		return 0, nil
+	}
+	if ok, err := s.txnSharedExtend(j, pend, matches); err != nil || !ok {
+		return len(pend), err
+	}
+	return 0, nil
+}
+
+// txnSharedExtend waits, boundedly (txnSharedWaits), for the journal to hold
+// the exact frames of units, then applies the journal from the view's end to
+// the end of the last of them; false when they did not land.
+func (s *Store) txnSharedExtend(j *Journal, units []txnUnit, matches func(*txnUnit) (bool, error)) (bool, error) {
+	jl, v, end := j.log, j.writeOffset, units[len(units)-1].end()
 	confirmed := false
 	for _, d := range txnSharedWaits {
 		time.Sleep(d)
 		fireTestHook(hookTxnSharedPending)
 		if fi, err := jl.Stat(); err != nil {
-			return 0, err
+			return false, err
 		} else if fi.Size() < end {
 			continue
 		}
 		confirmed = true
-		for i := range pend {
-			ok, err := matches(&pend[i])
+		for i := range units {
+			ok, err := matches(&units[i])
 			if err != nil {
-				return 0, err
+				return false, err
 			}
 			if !ok {
 				confirmed = false
@@ -16694,14 +16724,14 @@ func (s *Store) txnSharedView(root string, format storeFormat, j *Journal) (int,
 		}
 	}
 	if !confirmed {
-		return len(pend), nil
+		return false, nil
 	}
 	sc, applyErr, err := scanJournalRange(jl, v, end, j.nextSeq-1, false, s.applyRecord)
 	if err != nil || applyErr != nil {
-		return 0, cmp.Or(err, applyErr)
+		return false, cmp.Or(err, applyErr)
 	}
 	if sc.Damage != nil || sc.ValidEnd != end {
-		return 0, fmt.Errorf("the journal between %d and %d does not validate after its units' frames landed", v, end)
+		return false, fmt.Errorf("the journal between %d and %d does not validate after its units' frames landed", v, end)
 	}
 	j.writeOffset, j.nextSeq = end, sc.LastSeq+1
 	if sc.LastStart >= 0 {
@@ -16710,23 +16740,26 @@ func (s *Store) txnSharedView(root string, format storeFormat, j *Journal) (int,
 	if j.tail != nil && j.tail.Offset < end {
 		j.tail, j.tailProven = nil, false // the incomplete frame was a commit in flight, now confirmed
 	}
-	return 0, nil
+	return true, nil
 }
 
-// segScanMemo keeps validated segment scans for the rest of one open. A scan
-// is reused only while the file is the same file with the same size and
-// modification time: segment files only grow by appended records, and any
-// cut changes the size and the time, so an unchanged stat means the scanned
-// prefix is the file. Recovery cuts, seals or removes a segment only after
-// its own (possibly memoized) scan, and the memo is dropped when the open ends.
+// segScanMemo keeps validated segment scans for the rest of one open (DF75,
+// D67-X). scan reuses a scan only while the file is the same file with the
+// same size and modification time: segment files only grow by appended
+// records, and any cut changes the size and the time, so an unchanged stat
+// means the scanned prefix is the file (owner recovery needs exactly that).
+// prefix returns the scan as taken, for a shared opener, which needs only a
+// valid prefix captured after it read the journal: a live owner may have
+// appended since, and a prefix that ends earlier is still one.
 type segScanMemo struct {
 	m    map[string]segScanMemoEntry
 	done bool // the open finished: scan without keeping anything (no shared map at run time)
 }
 
 type segScanMemoEntry struct {
-	fi os.FileInfo
-	sc segScan
+	fi    os.FileInfo
+	sc    segScan
+	exact bool // the file did not change while it was scanned
 }
 
 var segScanReuse = true // DF75 A/B switch (tests)
@@ -16734,16 +16767,24 @@ var segScanReuse = true // DF75 A/B switch (tests)
 // scan returns scanSegmentFile(path), reusing a scan this open made of the
 // same, unchanged file. A nil memo always scans.
 func (c *segScanMemo) scan(path string) (segScan, error) {
+	return c.get(path, true)
+}
+
+// prefix returns a scan of path this open already made, or a new one.
+func (c *segScanMemo) prefix(path string) (segScan, error) {
+	return c.get(path, false)
+}
+
+func (c *segScanMemo) get(path string, exact bool) (segScan, error) {
+	if c != nil && c.done {
+		c = nil
+	}
 	fi, err := os.Stat(path)
 	if err != nil {
 		return segScan{}, err
 	}
-	if c != nil && c.done {
-		c = nil
-	}
 	if c != nil && segScanReuse {
-		if e, ok := c.m[path]; ok && os.SameFile(e.fi, fi) && e.fi.Size() == fi.Size() && e.fi.ModTime().Equal(fi.ModTime()) &&
-			e.sc.size == fi.Size() {
+		if e, ok := c.m[path]; ok && os.SameFile(e.fi, fi) && (!exact || e.exact && e.fi.Size() == fi.Size() && e.fi.ModTime().Equal(fi.ModTime())) {
 			return e.sc, nil
 		}
 	}
@@ -16754,9 +16795,10 @@ func (c *segScanMemo) scan(path string) (segScan, error) {
 	if c.m == nil {
 		c.m = map[string]segScanMemoEntry{}
 	}
-	if after, serr := os.Stat(path); serr == nil && os.SameFile(fi, after) && after.Size() == fi.Size() &&
-		after.ModTime().Equal(fi.ModTime()) && sc.size == fi.Size() {
-		c.m[path] = segScanMemoEntry{fi: fi, sc: sc}
+	after, serr := os.Stat(path)
+	if serr == nil && os.SameFile(fi, after) {
+		c.m[path] = segScanMemoEntry{fi: fi, sc: sc,
+			exact: after.Size() == fi.Size() && after.ModTime().Equal(fi.ModTime()) && sc.size == fi.Size()}
 	}
 	return sc, nil
 }
@@ -19724,9 +19766,12 @@ func (j *Journal) publishUnit(recs []journalFrameIn, frames []byte, first uint64
 	}
 	if werr != nil {
 		// Durable through the unit, which the next owner open restores; the
-		// segment holding it is kept unsealed for that open.
+		// segment holding it is kept unsealed for that open. DF75: the commit
+		// is not acknowledged (its outcome is reported unknown): an
+		// acknowledged commit always has its frames in visibility.log, which
+		// is what lets a shared opener's journal prefix be a consistent view.
 		j.poisoned = fmt.Errorf("journal: writing the frames of a durable publication unit failed (restored at the next open): %w", werr)
-		return first, nil
+		return 0, fmt.Errorf("%w; the commit's outcome is unknown until the store is reopened", j.poisoned)
 	}
 	if err := j.advanceWatermark(); err != nil {
 		return 0, err
@@ -27635,13 +27680,6 @@ func (s *Store) publishNew(i publicationIntent, alreadyOrdered bool) (*objectEnt
 		// commit's publication unit, behind one barrier.
 		var recs []segRecord
 		var ok bool
-		if ing := i.ingested; ing != nil && ing.seg != nil && txnDeferMaxBytes > 0 && ing.seg.bytes > txnDeferMaxBytes {
-			// DF75 experiment: a larger request's records go through the segment
-			// pipeline (their own batched fsync) and only its manifest joins the unit.
-			if err := ing.finishIngest(); err != nil {
-				return nil, fmt.Errorf("chunk publish failed: %w", err)
-			}
-		}
 		id, sum, recs, ok, err = s.prepareDeferred(i.man, i.ingested)
 		if err != nil {
 			return nil, fmt.Errorf("manifest publish failed: %w", err)
@@ -27862,11 +27900,6 @@ func (s *Store) submitRootCommits(reqs []*rootCommitReq) {
 		start = end
 	}
 }
-
-// txnDeferMaxBytes: requests with more pending record bytes write them through
-// the segment pipeline before the root commit (0: every small request defers
-// its records to the unit). DF75 experiment knob.
-var txnDeferMaxBytes = 0
 
 // txnGroupMaxBytes bounds the records one unit group writes (DF75): with
 // units, the members' records are written by the group's segment commit, so

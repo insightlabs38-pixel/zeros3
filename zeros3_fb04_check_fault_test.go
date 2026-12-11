@@ -110,6 +110,7 @@ func fb04xFaultCases() []fb04xFaultCase {
 }
 
 func TestFB04X_FaultMatrix(t *testing.T) {
+	splitJournalWriter(t) // DF75: the split writer's journal barrier is the subject
 	fb01NoTailWait(t)
 	for _, c := range fb04xFaultCases() {
 		t.Run(c.name, func(t *testing.T) {

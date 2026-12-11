@@ -2637,6 +2637,7 @@ func TestCrash_DuringPartialJournalFrame(t *testing.T) {
 // again -- a further mutation must be rejected outright, without ever
 // touching the file, until the store is reopened.
 func TestCrash_AfterJournalWriteBeforeSync(t *testing.T) {
+	splitJournalWriter(t) // DF75: the split writer's journal barrier is the subject
 	dir := t.TempDir()
 	store, err := OpenStore(dir)
 	if err != nil {
@@ -2762,6 +2763,7 @@ func TestJournal_PoisonedAfterWriteFailure(t *testing.T) {
 // vanishes, because nothing in-process can prove that one way or the
 // other (see the comment on TestCrash_AfterJournalWriteBeforeSync).
 func TestCrash_SyncFailureRecoveryIsHonest(t *testing.T) {
+	splitJournalWriter(t) // DF75: the split writer's journal barrier is the subject
 	dir := t.TempDir()
 	store, err := OpenStore(dir)
 	if err != nil {
