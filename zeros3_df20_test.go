@@ -121,7 +121,8 @@ func TestDF20RepackMinBenefit(t *testing.T) {
 	if res := repack(0); res.PacksRewritten == 0 {
 		t.Fatalf("legacy selection no longer rewrites the mixed pack: %+v", res)
 	}
-	if res := repack(0.25); res.PacksRewritten != 0 || res.BytesWritten != 0 || res.BenefitSkipped != 1 || res.BenefitProbeBytes == 0 {
+	// DF72: the pack's writer coded records, so its raw ones were tried and it is skipped unsampled.
+	if res := repack(0.25); res.PacksRewritten != 0 || res.BytesWritten != 0 || res.BenefitSkipped != 1 || res.BenefitProbeBytes != 0 {
 		t.Fatalf("min benefit rewrote an incompressible remainder: %+v", res)
 	}
 	fresh := text("b", 1<<20)
