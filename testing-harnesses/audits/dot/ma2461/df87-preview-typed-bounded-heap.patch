@@ -1,0 +1,95 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -39944,14 +39944,15 @@
+ 			}
+ 		case kept[c] >= 0:
+ 			keptNext[c] = nu
+-			heap.Push(&far, wholeFarEnt{nu, c})
++			far.push(wholeFarEnt{nu, c})
++			far.prune(keptNext)
+ 		case tbl.lens[c] <= budget:
+ 			kept[c] = r
+ 			keptNext[c] = nu
+ 			used += tbl.lens[c]
+-			heap.Push(&far, wholeFarEnt{nu, c})
++			far.push(wholeFarEnt{nu, c})
+ 			for used > budget {
+-				e := heap.Pop(&far).(wholeFarEnt)
++				e := far.pop()
+ 				if kept[e.c] < 0 || keptNext[e.c] != e.next {
+ 					continue // stale
+ 				}
+@@ -39960,6 +39961,7 @@
+ 				used -= tbl.lens[e.c]
+ 			}
+ 			p.peak = max(p.peak, used)
++			far.prune(keptNext)
+ 		}
+ 	}
+ 	return p
+@@ -39984,6 +39986,65 @@
+ 	return e
+ }
+ 
++func (f *wholeFar) push(e wholeFarEnt) {
++	h := append(*f, e)
++	i := len(h) - 1
++	for i > 0 {
++		parent := (i - 1) / 2
++		if h[parent].next >= e.next {
++			break
++		}
++		h[i] = h[parent]
++		i = parent
++	}
++	h[i] = e
++	*f = h
++}
++
++func (f *wholeFar) pop() wholeFarEnt {
++	h := *f
++	e, z := h[0], h[len(h)-1]
++	h = h[:len(h)-1]
++	if len(h) > 0 {
++		i := 0
++		for {
++			l := 2*i + 1
++			if l >= len(h) {
++				break
++			}
++			if r := l + 1; r < len(h) && h[r].next > h[l].next {
++				l = r
++			}
++			if h[l].next <= z.next {
++				break
++			}
++			h[i] = h[l]
++			i = l
++		}
++		h[i] = z
++	}
++	*f = h
++	return e
++}
++
++// There is one current future position per resident, even if nothing
++// exceeds the byte budget. Rebuild only when stale entries dominate.
++func (f *wholeFar) prune(next map[uint32]int32) {
++	h := *f
++	if len(h) <= 512 || len(h)-len(next) <= len(next) {
++		return
++	}
++	n := 0
++	for _, e := range h {
++		if next[e.c] == e.next {
++			h[n] = e
++			n++
++		}
++	}
++	*f = h[:n]
++	heap.Init(f)
++}
++
+ // wholePrefetch tells the remote page cache which offloaded records the plan
+ // reads next (DF87). The pass reads chunks out of any one object's order (a
+ // kept chunk is skipped, readers run ahead in parallel), so the sequential

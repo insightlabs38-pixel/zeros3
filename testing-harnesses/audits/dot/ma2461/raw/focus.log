@@ -1,0 +1,36 @@
+=== RUN   TestMA2461SamePlan
+--- PASS: TestMA2461SamePlan (0.63s)
+=== RUN   TestMA2461FullVerify
+=== RUN   TestMA2461FullVerify/nginx-shared
+2026/12/12 18:44:48 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2461_test.go:126: MA2461 full lane=nginx-shared rep=0 mode=0 ms=29.524 bytes=9163432 allocs=5548
+    ma2461_test.go:126: MA2461 full lane=nginx-shared rep=0 mode=1 ms=26.756 bytes=9149384 allocs=5538
+    ma2461_test.go:126: MA2461 full lane=nginx-shared rep=0 mode=2 ms=27.183 bytes=9153880 allocs=5044
+    ma2461_test.go:126: MA2461 full lane=nginx-shared rep=1 mode=1 ms=27.095 bytes=9157600 allocs=5540
+    ma2461_test.go:126: MA2461 full lane=nginx-shared rep=1 mode=2 ms=26.865 bytes=9145816 allocs=5044
+    ma2461_test.go:126: MA2461 full lane=nginx-shared rep=1 mode=0 ms=27.575 bytes=9157600 allocs=5540
+    ma2461_test.go:126: MA2461 full lane=nginx-shared rep=2 mode=2 ms=26.613 bytes=9153616 allocs=5042
+    ma2461_test.go:126: MA2461 full lane=nginx-shared rep=2 mode=0 ms=26.772 bytes=9157600 allocs=5540
+    ma2461_test.go:126: MA2461 full lane=nginx-shared rep=2 mode=1 ms=26.329 bytes=9150064 allocs=5544
+    ma2461_test.go:126: MA2461 full lane=nginx-shared rep=3 mode=0 ms=26.888 bytes=9149384 allocs=5538
+    ma2461_test.go:126: MA2461 full lane=nginx-shared rep=3 mode=1 ms=27.377 bytes=9157600 allocs=5540
+    ma2461_test.go:126: MA2461 full lane=nginx-shared rep=3 mode=2 ms=33.064 bytes=9153880 allocs=5044
+=== RUN   TestMA2461FullVerify/generated-distinct
+2026/12/12 18:44:48 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2461_test.go:126: MA2461 full lane=generated-distinct rep=0 mode=0 ms=109.434 bytes=132814664 allocs=9313
+    ma2461_test.go:126: MA2461 full lane=generated-distinct rep=0 mode=1 ms=107.340 bytes=132802296 allocs=9286
+    ma2461_test.go:126: MA2461 full lane=generated-distinct rep=0 mode=2 ms=107.317 bytes=132802432 allocs=9283
+    ma2461_test.go:126: MA2461 full lane=generated-distinct rep=1 mode=1 ms=108.472 bytes=132794352 allocs=9278
+    ma2461_test.go:126: MA2461 full lane=generated-distinct rep=1 mode=2 ms=107.487 bytes=132804424 allocs=9297
+    ma2461_test.go:126: MA2461 full lane=generated-distinct rep=1 mode=0 ms=111.665 bytes=132794296 allocs=9285
+    ma2461_test.go:126: MA2461 full lane=generated-distinct rep=2 mode=2 ms=133.953 bytes=132795800 allocs=9304
+    ma2461_test.go:126: MA2461 full lane=generated-distinct rep=2 mode=0 ms=313.964 bytes=132794872 allocs=9292
+    ma2461_test.go:126: MA2461 full lane=generated-distinct rep=2 mode=1 ms=109.107 bytes=132803120 allocs=9291
+    ma2461_test.go:126: MA2461 full lane=generated-distinct rep=3 mode=0 ms=122.516 bytes=132796344 allocs=9292
+    ma2461_test.go:126: MA2461 full lane=generated-distinct rep=3 mode=1 ms=110.446 bytes=132801952 allocs=9282
+    ma2461_test.go:126: MA2461 full lane=generated-distinct rep=3 mode=2 ms=107.874 bytes=132804232 allocs=9290
+--- PASS: TestMA2461FullVerify (2.50s)
+    --- PASS: TestMA2461FullVerify/nginx-shared (0.57s)
+    --- PASS: TestMA2461FullVerify/generated-distinct (1.93s)
+PASS
+ok  	zeros3	3.145s
