@@ -1,0 +1,36 @@
+=== RUN   TestMA2184RepeatedPricingWholeColdPlans
+=== RUN   TestMA2184RepeatedPricingWholeColdPlans/repeat
+    ma2184_test.go:121: MA2184 row shape=repeat rep=0 mode=0 calls=37 reused=0 changes=0 alloc=43279448 cpu=545142000 wall=496020175
+    ma2184_test.go:121: MA2184 row shape=repeat rep=0 mode=1 calls=11 reused=26 changes=0 alloc=22002288 cpu=83875000 wall=78645772
+    ma2184_test.go:121: MA2184 row shape=repeat rep=1 mode=1 calls=11 reused=26 changes=0 alloc=19852976 cpu=79339000 wall=73814686
+    ma2184_test.go:121: MA2184 row shape=repeat rep=1 mode=0 calls=37 reused=0 changes=0 alloc=19864664 cpu=103524000 wall=99254355
+    ma2184_test.go:121: MA2184 row shape=repeat rep=2 mode=0 calls=37 reused=0 changes=0 alloc=22067088 cpu=114888000 wall=110825505
+    ma2184_test.go:121: MA2184 row shape=repeat rep=2 mode=1 calls=11 reused=26 changes=0 alloc=20971976 cpu=69415000 wall=65544826
+    ma2184_test.go:121: MA2184 row shape=repeat rep=3 mode=1 calls=11 reused=26 changes=0 alloc=19849616 cpu=69828000 wall=65956182
+    ma2184_test.go:121: MA2184 row shape=repeat rep=3 mode=0 calls=37 reused=0 changes=0 alloc=20939992 cpu=107510000 wall=103467781
+    ma2184_test.go:121: MA2184 row shape=repeat rep=4 mode=0 calls=37 reused=0 changes=0 alloc=19849264 cpu=106030000 wall=102345012
+    ma2184_test.go:121: MA2184 row shape=repeat rep=4 mode=1 calls=11 reused=26 changes=0 alloc=20939752 cpu=67459000 wall=64304453
+    ma2184_test.go:121: MA2184 row shape=repeat rep=5 mode=1 calls=11 reused=26 changes=0 alloc=20926000 cpu=69702000 wall=65549244
+    ma2184_test.go:121: MA2184 row shape=repeat rep=5 mode=0 calls=37 reused=0 changes=0 alloc=20925648 cpu=97074000 wall=93262884
+    ma2184_test.go:121: MA2184 row shape=repeat rep=6 mode=0 calls=37 reused=0 changes=0 alloc=20939992 cpu=97828000 wall=93820294
+    ma2184_test.go:121: MA2184 row shape=repeat rep=6 mode=1 calls=11 reused=26 changes=0 alloc=20925296 cpu=66750000 wall=63653146
+=== RUN   TestMA2184RepeatedPricingWholeColdPlans/unique
+    ma2184_test.go:121: MA2184 row shape=unique rep=0 mode=0 calls=90 reused=0 changes=0 alloc=42388440 cpu=76117000 wall=68266009
+    ma2184_test.go:121: MA2184 row shape=unique rep=0 mode=1 calls=90 reused=0 changes=0 alloc=42372344 cpu=76255000 wall=67779550
+    ma2184_test.go:121: MA2184 row shape=unique rep=1 mode=1 calls=90 reused=0 changes=0 alloc=42387072 cpu=74594000 wall=65524676
+    ma2184_test.go:121: MA2184 row shape=unique rep=1 mode=0 calls=90 reused=0 changes=0 alloc=44538752 cpu=73995000 wall=65289507
+    ma2184_test.go:121: MA2184 row shape=unique rep=2 mode=0 calls=90 reused=0 changes=0 alloc=42372360 cpu=78843000 wall=69755604
+    ma2184_test.go:121: MA2184 row shape=unique rep=2 mode=1 calls=90 reused=0 changes=0 alloc=42372344 cpu=82356000 wall=73090485
+    ma2184_test.go:121: MA2184 row shape=unique rep=3 mode=1 calls=90 reused=0 changes=0 alloc=44538968 cpu=93067000 wall=82898031
+    ma2184_test.go:121: MA2184 row shape=unique rep=3 mode=0 calls=90 reused=0 changes=0 alloc=42379240 cpu=448099000 wall=406776784
+    ma2184_test.go:121: MA2184 row shape=unique rep=4 mode=0 calls=90 reused=0 changes=0 alloc=42386776 cpu=90684000 wall=81465489
+    ma2184_test.go:121: MA2184 row shape=unique rep=4 mode=1 calls=90 reused=0 changes=0 alloc=43448872 cpu=84670000 wall=75461222
+    ma2184_test.go:121: MA2184 row shape=unique rep=5 mode=1 calls=90 reused=0 changes=0 alloc=43450824 cpu=89591000 wall=81100989
+    ma2184_test.go:121: MA2184 row shape=unique rep=5 mode=0 calls=90 reused=0 changes=0 alloc=43448936 cpu=79615000 wall=71091981
+    ma2184_test.go:121: MA2184 row shape=unique rep=6 mode=0 calls=90 reused=0 changes=0 alloc=43448312 cpu=94787000 wall=83535388
+    ma2184_test.go:121: MA2184 row shape=unique rep=6 mode=1 calls=90 reused=0 changes=0 alloc=42372712 cpu=78725000 wall=69493913
+--- PASS: TestMA2184RepeatedPricingWholeColdPlans (3.54s)
+    --- PASS: TestMA2184RepeatedPricingWholeColdPlans/repeat (1.71s)
+    --- PASS: TestMA2184RepeatedPricingWholeColdPlans/unique (1.79s)
+PASS
+ok  	zeros3	3.552s
