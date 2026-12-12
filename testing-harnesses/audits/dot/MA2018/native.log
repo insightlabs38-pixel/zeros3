@@ -1,0 +1,31 @@
+=== RUN   TestMA2018VerifyDiskAdmissionAndHotDemand
+    ma2018_test.go:121: MA2018 row whole-set-fits rep=0 mode=0 verify_gets=7 verify_wire=3633736 verify_disk_writes=220 verify_evictions=0 ext4_before=40960 ext4_after=3612672 verify_ns=22962357 hot_gets=0 hot_wire=0 hot_diskhits=2
+    ma2018_test.go:121: MA2018 row whole-set-fits rep=0 mode=2 verify_gets=40 verify_wire=7156296 verify_disk_writes=0 verify_evictions=0 ext4_before=40960 ext4_after=40960 verify_ns=20004928 hot_gets=0 hot_wire=0 hot_diskhits=2
+    ma2018_test.go:121: MA2018 row whole-set-fits rep=0 mode=3 verify_gets=7 verify_wire=3633736 verify_disk_writes=220 verify_evictions=0 ext4_before=40960 ext4_after=3612672 verify_ns=15739256 hot_gets=0 hot_wire=0 hot_diskhits=2
+    ma2018_test.go:121: MA2018 row whole-set-fits rep=1 mode=2 verify_gets=40 verify_wire=7041608 verify_disk_writes=0 verify_evictions=0 ext4_before=40960 ext4_after=40960 verify_ns=19973431 hot_gets=0 hot_wire=0 hot_diskhits=2
+    ma2018_test.go:121: MA2018 row whole-set-fits rep=1 mode=3 verify_gets=7 verify_wire=3633736 verify_disk_writes=220 verify_evictions=0 ext4_before=40960 ext4_after=3612672 verify_ns=16200191 hot_gets=0 hot_wire=0 hot_diskhits=2
+    ma2018_test.go:121: MA2018 row whole-set-fits rep=1 mode=0 verify_gets=7 verify_wire=3633736 verify_disk_writes=220 verify_evictions=0 ext4_before=40960 ext4_after=3612672 verify_ns=17356039 hot_gets=0 hot_wire=0 hot_diskhits=2
+    ma2018_test.go:121: MA2018 row whole-set-fits rep=2 mode=3 verify_gets=7 verify_wire=3633736 verify_disk_writes=220 verify_evictions=0 ext4_before=40960 ext4_after=3612672 verify_ns=17062106 hot_gets=0 hot_wire=0 hot_diskhits=2
+    ma2018_test.go:121: MA2018 row whole-set-fits rep=2 mode=0 verify_gets=7 verify_wire=3633736 verify_disk_writes=220 verify_evictions=0 ext4_before=40960 ext4_after=3612672 verify_ns=16803475 hot_gets=0 hot_wire=0 hot_diskhits=2
+    ma2018_test.go:121: MA2018 row whole-set-fits rep=2 mode=2 verify_gets=40 verify_wire=7041608 verify_disk_writes=0 verify_evictions=0 ext4_before=40960 ext4_after=40960 verify_ns=17448813 hot_gets=0 hot_wire=0 hot_diskhits=2
+    ma2018_test.go:121: MA2018 row near-cap rep=0 mode=0 verify_gets=50 verify_wire=9713914 verify_disk_writes=589 verify_evictions=7 ext4_before=40960 ext4_after=3063808 verify_ns=471972404 hot_gets=0 hot_wire=0 hot_diskhits=2
+    ma2018_test.go:121: MA2018 row near-cap rep=0 mode=2 verify_gets=67 verify_wire=11548922 verify_disk_writes=0 verify_evictions=0 ext4_before=40960 ext4_after=40960 verify_ns=29170487 hot_gets=0 hot_wire=0 hot_diskhits=2
+    ma2018_test.go:121: MA2018 row near-cap rep=0 mode=3 verify_gets=25 verify_wire=6732026 verify_disk_writes=253 verify_evictions=0 ext4_before=40960 ext4_after=4198400 verify_ns=26352779 hot_gets=0 hot_wire=0 hot_diskhits=2
+    ma2018_test.go:121: MA2018 row near-cap rep=1 mode=2 verify_gets=67 verify_wire=11548922 verify_disk_writes=0 verify_evictions=0 ext4_before=40960 ext4_after=40960 verify_ns=26338753 hot_gets=0 hot_wire=0 hot_diskhits=2
+    ma2018_test.go:121: MA2018 row near-cap rep=1 mode=3 verify_gets=25 verify_wire=6732026 verify_disk_writes=253 verify_evictions=0 ext4_before=40960 ext4_after=4198400 verify_ns=40918486 hot_gets=0 hot_wire=0 hot_diskhits=2
+    ma2018_test.go:121: MA2018 row near-cap rep=1 mode=0 verify_gets=50 verify_wire=9713914 verify_disk_writes=589 verify_evictions=6 ext4_before=40960 ext4_after=3063808 verify_ns=30406599 hot_gets=0 hot_wire=0 hot_diskhits=2
+    ma2018_test.go:121: MA2018 row near-cap rep=2 mode=3 verify_gets=25 verify_wire=6732026 verify_disk_writes=253 verify_evictions=0 ext4_before=40960 ext4_after=4198400 verify_ns=27805068 hot_gets=0 hot_wire=0 hot_diskhits=2
+    ma2018_test.go:121: MA2018 row near-cap rep=2 mode=0 verify_gets=50 verify_wire=9713914 verify_disk_writes=589 verify_evictions=6 ext4_before=40960 ext4_after=3063808 verify_ns=36037229 hot_gets=0 hot_wire=0 hot_diskhits=2
+    ma2018_test.go:121: MA2018 row near-cap rep=2 mode=2 verify_gets=67 verify_wire=11548922 verify_disk_writes=0 verify_evictions=0 ext4_before=40960 ext4_after=40960 verify_ns=32066585 hot_gets=0 hot_wire=0 hot_diskhits=2
+    ma2018_test.go:121: MA2018 row overflow rep=0 mode=0 verify_gets=180 verify_wire=30975920 verify_disk_writes=1880 verify_evictions=35 ext4_before=40960 ext4_after=1507328 verify_ns=90480031 hot_gets=2 hot_wire=32768 hot_diskhits=0
+    ma2018_test.go:121: MA2018 row overflow rep=0 mode=2 verify_gets=197 verify_wire=32548784 verify_disk_writes=0 verify_evictions=0 ext4_before=40960 ext4_after=40960 verify_ns=47183024 hot_gets=0 hot_wire=0 hot_diskhits=2
+    ma2018_test.go:121: MA2018 row overflow rep=0 mode=3 verify_gets=171 verify_wire=29632432 verify_disk_writes=125 verify_evictions=0 ext4_before=40960 ext4_after=2097152 verify_ns=48926161 hot_gets=0 hot_wire=0 hot_diskhits=2
+    ma2018_test.go:121: MA2018 row overflow rep=1 mode=2 verify_gets=198 verify_wire=32483248 verify_disk_writes=0 verify_evictions=0 ext4_before=40960 ext4_after=40960 verify_ns=46303028 hot_gets=0 hot_wire=0 hot_diskhits=2
+    ma2018_test.go:121: MA2018 row overflow rep=1 mode=3 verify_gets=180 verify_wire=30435248 verify_disk_writes=125 verify_evictions=0 ext4_before=40960 ext4_after=2097152 verify_ns=50766123 hot_gets=0 hot_wire=0 hot_diskhits=2
+    ma2018_test.go:121: MA2018 row overflow rep=1 mode=0 verify_gets=187 verify_wire=31287216 verify_disk_writes=1898 verify_evictions=36 ext4_before=40960 ext4_after=1204224 verify_ns=74675454 hot_gets=2 hot_wire=32768 hot_diskhits=0
+    ma2018_test.go:121: MA2018 row overflow rep=2 mode=3 verify_gets=179 verify_wire=30386096 verify_disk_writes=125 verify_evictions=0 ext4_before=40960 ext4_after=2097152 verify_ns=47888698 hot_gets=0 hot_wire=0 hot_diskhits=2
+    ma2018_test.go:121: MA2018 row overflow rep=2 mode=0 verify_gets=179 verify_wire=30631856 verify_disk_writes=1859 verify_evictions=35 ext4_before=40960 ext4_after=1204224 verify_ns=86158803 hot_gets=2 hot_wire=32768 hot_diskhits=0
+    ma2018_test.go:121: MA2018 row overflow rep=2 mode=2 verify_gets=197 verify_wire=32614320 verify_disk_writes=0 verify_evictions=0 ext4_before=40960 ext4_after=40960 verify_ns=61010629 hot_gets=0 hot_wire=0 hot_diskhits=2
+--- PASS: TestMA2018VerifyDiskAdmissionAndHotDemand (9.11s)
+PASS
+ok  	zeros3	9.121s
