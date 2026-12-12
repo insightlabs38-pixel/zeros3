@@ -1,0 +1,48 @@
+=== RUN   TestMA2172EquivalentSummariesKeepExactPlan
+=== RUN   TestMA2172EquivalentSummariesKeepExactPlan/curl
+    ma2172_test.go:111: MA2172 row family=curl pieces=4 cache=false rep=0 mode=0 nodes=6 changes=6 alloc=7511552 cpu=27497000 wall=16667500 hits=0
+    ma2172_test.go:111: MA2172 row family=curl pieces=4 cache=false rep=0 mode=1 nodes=6 changes=6 alloc=8425648 cpu=20755000 wall=13094057 hits=1
+    ma2172_test.go:111: MA2172 row family=curl pieces=4 cache=false rep=1 mode=1 nodes=6 changes=6 alloc=8160440 cpu=20937000 wall=12920503 hits=1
+    ma2172_test.go:111: MA2172 row family=curl pieces=4 cache=false rep=1 mode=0 nodes=6 changes=6 alloc=7349112 cpu=27942000 wall=16527204 hits=0
+    ma2172_test.go:111: MA2172 row family=curl pieces=4 cache=false rep=2 mode=0 nodes=6 changes=6 alloc=7348488 cpu=27755000 wall=16922039 hits=0
+    ma2172_test.go:111: MA2172 row family=curl pieces=4 cache=false rep=2 mode=1 nodes=6 changes=6 alloc=7343864 cpu=27847000 wall=16753590 hits=1
+    ma2172_test.go:111: MA2172 row family=curl pieces=4 cache=false rep=3 mode=1 nodes=6 changes=6 alloc=8421032 cpu=26670000 wall=16041226 hits=1
+    ma2172_test.go:111: MA2172 row family=curl pieces=4 cache=false rep=3 mode=0 nodes=6 changes=6 alloc=7348472 cpu=24537000 wall=14753984 hits=0
+    ma2172_test.go:111: MA2172 row family=curl pieces=4 cache=false rep=4 mode=0 nodes=6 changes=6 alloc=7348120 cpu=24360000 wall=14853114 hits=0
+    ma2172_test.go:111: MA2172 row family=curl pieces=4 cache=false rep=4 mode=1 nodes=6 changes=6 alloc=7344168 cpu=24369000 wall=15013435 hits=1
+    ma2172_test.go:111: MA2172 row family=curl pieces=4 cache=true rep=0 mode=0 nodes=6 changes=6 alloc=1815056 cpu=4809000 wall=3420189 hits=0
+    ma2172_test.go:111: MA2172 row family=curl pieces=4 cache=true rep=0 mode=1 nodes=6 changes=6 alloc=1798984 cpu=4151000 wall=3107913 hits=1
+    ma2172_test.go:111: MA2172 row family=curl pieces=4 cache=true rep=1 mode=1 nodes=6 changes=6 alloc=1809760 cpu=3695000 wall=2931321 hits=1
+    ma2172_test.go:111: MA2172 row family=curl pieces=4 cache=true rep=1 mode=0 nodes=6 changes=6 alloc=1815136 cpu=3633000 wall=2940961 hits=0
+    ma2172_test.go:111: MA2172 row family=curl pieces=4 cache=true rep=2 mode=0 nodes=6 changes=6 alloc=1815056 cpu=3427000 wall=2744970 hits=0
+    ma2172_test.go:111: MA2172 row family=curl pieces=4 cache=true rep=2 mode=1 nodes=6 changes=6 alloc=1810848 cpu=3758000 wall=2864080 hits=1
+    ma2172_test.go:111: MA2172 row family=curl pieces=4 cache=true rep=3 mode=1 nodes=6 changes=6 alloc=1799048 cpu=3719000 wall=2907025 hits=1
+    ma2172_test.go:111: MA2172 row family=curl pieces=4 cache=true rep=3 mode=0 nodes=6 changes=6 alloc=1804216 cpu=3463000 wall=2771200 hits=0
+    ma2172_test.go:111: MA2172 row family=curl pieces=4 cache=true rep=4 mode=0 nodes=6 changes=6 alloc=1804376 cpu=3724000 wall=2783388 hits=0
+    ma2172_test.go:111: MA2172 row family=curl pieces=4 cache=true rep=4 mode=1 nodes=6 changes=6 alloc=1810944 cpu=3294000 wall=2572660 hits=1
+=== RUN   TestMA2172EquivalentSummariesKeepExactPlan/zstd
+    ma2172_test.go:111: MA2172 row family=zstd pieces=128 cache=false rep=0 mode=0 nodes=6 changes=6 alloc=10183368 cpu=27192000 wall=17402860 hits=0
+    ma2172_test.go:111: MA2172 row family=zstd pieces=128 cache=false rep=0 mode=1 nodes=6 changes=6 alloc=9675352 cpu=27800000 wall=16902239 hits=1
+    ma2172_test.go:111: MA2172 row family=zstd pieces=128 cache=false rep=1 mode=1 nodes=6 changes=6 alloc=10453784 cpu=23826000 wall=14637038 hits=1
+    ma2172_test.go:111: MA2172 row family=zstd pieces=128 cache=false rep=1 mode=0 nodes=6 changes=6 alloc=10089040 cpu=26090000 wall=16610729 hits=0
+    ma2172_test.go:111: MA2172 row family=zstd pieces=128 cache=false rep=2 mode=0 nodes=6 changes=6 alloc=10903160 cpu=25222000 wall=16039523 hits=0
+    ma2172_test.go:111: MA2172 row family=zstd pieces=128 cache=false rep=2 mode=1 nodes=6 changes=6 alloc=11529896 cpu=28646000 wall=17391713 hits=1
+    ma2172_test.go:111: MA2172 row family=zstd pieces=128 cache=false rep=3 mode=1 nodes=6 changes=6 alloc=9639648 cpu=28187000 wall=17264335 hits=1
+    ma2172_test.go:111: MA2172 row family=zstd pieces=128 cache=false rep=3 mode=0 nodes=6 changes=6 alloc=10089056 cpu=25531000 wall=16066755 hits=0
+    ma2172_test.go:111: MA2172 row family=zstd pieces=128 cache=false rep=4 mode=0 nodes=6 changes=6 alloc=11716856 cpu=24647000 wall=15849075 hits=0
+    ma2172_test.go:111: MA2172 row family=zstd pieces=128 cache=false rep=4 mode=1 nodes=6 changes=6 alloc=10453736 cpu=25471000 wall=15954866 hits=1
+    ma2172_test.go:111: MA2172 row family=zstd pieces=128 cache=true rep=0 mode=0 nodes=6 changes=6 alloc=3914704 cpu=8019000 wall=5704800 hits=0
+    ma2172_test.go:111: MA2172 row family=zstd pieces=128 cache=true rep=0 mode=1 nodes=6 changes=6 alloc=3464600 cpu=7218000 wall=5263655 hits=1
+    ma2172_test.go:111: MA2172 row family=zstd pieces=128 cache=true rep=1 mode=1 nodes=6 changes=6 alloc=3467520 cpu=6626000 wall=4728362 hits=1
+    ma2172_test.go:111: MA2172 row family=zstd pieces=128 cache=true rep=1 mode=0 nodes=6 changes=6 alloc=3914800 cpu=7061000 wall=5231962 hits=0
+    ma2172_test.go:111: MA2172 row family=zstd pieces=128 cache=true rep=2 mode=0 nodes=6 changes=6 alloc=3914704 cpu=7677000 wall=5624213 hits=0
+    ma2172_test.go:111: MA2172 row family=zstd pieces=128 cache=true rep=2 mode=1 nodes=6 changes=6 alloc=3464600 cpu=5315000 wall=4197025 hits=1
+    ma2172_test.go:111: MA2172 row family=zstd pieces=128 cache=true rep=3 mode=1 nodes=6 changes=6 alloc=3464600 cpu=5271000 wall=4001866 hits=1
+    ma2172_test.go:111: MA2172 row family=zstd pieces=128 cache=true rep=3 mode=0 nodes=6 changes=6 alloc=3914272 cpu=6547000 wall=5027594 hits=0
+    ma2172_test.go:111: MA2172 row family=zstd pieces=128 cache=true rep=4 mode=0 nodes=6 changes=6 alloc=3914272 cpu=6087000 wall=4706739 hits=0
+    ma2172_test.go:111: MA2172 row family=zstd pieces=128 cache=true rep=4 mode=1 nodes=6 changes=6 alloc=3464000 cpu=6553000 wall=4773960 hits=1
+--- PASS: TestMA2172EquivalentSummariesKeepExactPlan (0.80s)
+    --- PASS: TestMA2172EquivalentSummariesKeepExactPlan/curl (0.46s)
+    --- PASS: TestMA2172EquivalentSummariesKeepExactPlan/zstd (0.34s)
+PASS
+ok  	zeros3	0.815s
