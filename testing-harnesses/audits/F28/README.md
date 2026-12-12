@@ -3,7 +3,8 @@
 Verdict: a bounded `calibrate -> plan -> apply` loop is worth building, but only for three decisions that the
 data support: the raw-pack compression threshold, the chunk/manifest cache split under one memory budget, and
 maintenance pacing under a CPU quota. A calibrated model matched or beat every search method on the held-out
-workload at zero evaluations. Maintenance worker count is the wrong control; duty pacing is the right one.
+workload at zero evaluations. Maintenance worker count is the wrong control under a quota; duty pacing worked in
+an exploratory check that has no held-out confirmation.
 Research only: nothing here is qualified for production (no qualification lanes were run).
 
 Inputs: engine research/next 4074ce8c (DF80+DF81), go1.27.5, perf book c880e397229b. Host: 4 vCPU Xeon
