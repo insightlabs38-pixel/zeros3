@@ -1,0 +1,3 @@
+# MA2473: native descriptor reuse after LR739
+
+On immutable DF84/85 integrated source, keep first-offset local scanning semantics and all verification/precondition rules. For replication and snapshot restore, borrow ordered wire rows directly from the descriptor; de-duplicate only the negotiation list and preserve [] for an empty commit. Test signed local CDC sync, v1 and bulk relay, empty objects, duplicate transfer accounting, restore and concurrent mutation checks. The patch targets only the fixed input source and does not alter protocol, file format, or origin checksum validation. Standalone signed/race evidence only.

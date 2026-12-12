@@ -1,0 +1,8 @@
+# Verify and replication literature continuation
+
+Keep DF87 `16a1be9` and integrated DF84/85 `1e838783` read-only. Use the dedicated audit/dot branch only.
+
+- MA2467's updated alignment test uses real wide bundles and logs candidate activation at 512 KiB and production 4 MiB scan windows. The first attempt with default bundling did not construct qualifying bundles; use only sealed successful rerun receipts and never infer a phase-page cause merely from aggregated GET counts.
+- [SkySync, FAST 2026](https://www.usenix.org/conference/fast26/presentation/zhang-zhihao) suggests retaining metadata in its native role. LR739 checks an exact extracted stock planner and direct reuse of existing remote descriptors alongside consolidation of local first-offset maps, with byte-identical ordered rows. It uses CMake's already pinned opaque CDC references from LR735. MA2473 then takes the native signed/race route for that specific source pin, no digest validation changes.
+- For arbitrary compressed range granularity, the [September 2026 absolute-offset study](https://arxiv.org/abs/2609.16731) distinguishes on-disk archive overhead (tables charged) from compressed payload overhead. Its encoder pays one global entropy stream; do not assume local or remote independent access without charging whatever bytes are needed to initialize a seek. Relevant future extension: measure actual native pack bytes and wider controls, not a compression or format claim for ZeroS3.
+- Unfinished stages resume through their existing per-phase receipt markers. None require changing a protected branch or a new user prompt.
