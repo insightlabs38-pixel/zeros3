@@ -19,6 +19,6 @@ repl('inline:=mode==3||mode==4','''inline:=mode==3||mode==4||mode==5
   _,ok:=selected[id]
   return ok
  }''')
-repl('   if inline{','   if selected!=nil&&!isSelected(st.packs[loc.pack].id){continue}\n   if inline{')
+repl('   if inline{\n    v:=smallOwners[loc.pack]', '   if selected!=nil&&!isSelected(st.packs[loc.pack].id){continue}\n   if inline{\n    v:=smallOwners[loc.pack]')
 repl('len(opt.IDs) > 0 && !slices.Contains(opt.IDs, p.id)','!isSelected(p.id)')
 p.write_text(s[:a]+q+s[z:])

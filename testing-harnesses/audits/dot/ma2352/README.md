@@ -1,0 +1,7 @@
+# MA2352: typed range trees are not selected
+
+Keep Go's existing conditional moves and compare the stock A/A against fixed-width 3-level and fixed-width 3/6/8-level trees. Both warmed and first-wave signed whole, repeated 4 KiB, and rotated 4 KiB reads were tested on authentic nginx and zstd source archives (28,800 exact replies; matched remote counters). The final decoder state on valid streams and acceptance/error agreement on truncated streams passed. Another direct test compared range, code, input index, value and every updated probability on 60,000 generated valid tree states across both variants (120,000 comparisons).
+
+Across all waves, the 3-level-only candidate raised nginx whole process CPU 9–16% versus the two stock arms; the all-typed candidate raised warm nginx whole CPU 8–16% and rotated 4 KiB CPU 3–12%. Other lanes were close or noisy, with some changes inside or smaller than the A/A spread. That does not outweigh the reproducible directional whole/rotated costs in this setup. Do not carry this prototype into production. MA2353 separately shows how to reduce benchmark client allocation before assessing smaller server-side effects.
+
+Reproduce with `bash ma2352/run.sh`; the original experiment's generator was captured before the additional direct test, which was run separately via `bash ma2352/run-tree-state.sh`. Raw signed log uses split gzip/base64; the direct proof has its own phase receipt.

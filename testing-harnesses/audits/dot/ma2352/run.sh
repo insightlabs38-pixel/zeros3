@@ -19,5 +19,5 @@ gofmt -w ma2352/src/ma2352_test.go
 cd ma2352/src
 export LR631_CORPUS="$PWD/../../lr621/corpus"
 export AUDIT_INPUT_KEY="$(go version);$(sha256sum zeros3.go ma2352_test.go "$LR631_CORPUS"/checks-2328.sha256);$GOMAXPROCS"
-run_phase probe ../raw/native.log go test -short -v -run "^TestMA2352(SignedTypedTree|CodecStateEquivalence)$" -count=1 -timeout=320s
+run_phase probe ../raw/native.log go test -short -v -run "^TestMA2352(SignedTypedTree|CodecStateEquivalence|TypedTreeState)$" -count=1 -timeout=320s
 printf '0\n' >../run.exit
