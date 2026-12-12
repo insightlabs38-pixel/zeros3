@@ -1,0 +1,72 @@
+=== RUN   TestMA2021ReusableAnchorStreamOpportunity
+=== RUN   TestMA2021ReusableAnchorStreamOpportunity/curl-bases2
+    ma2021_test.go:109: MA2021 graph curl max_bases=2 signature=28f59373ee64f42b10a9bb5da46c240261ea473672a3bc59a3a4a2b64d5097a4 builds=110 encodes=1020
+    ma2021_test.go:112: MA2021 member family=curl max_bases=2 budget=1048576 total=121 hits=0 misses=121 too_large=8 potential_read_bytes=0
+    ma2021_test.go:121: MA2021 distinct family=curl max_bases=2 distinct=90 repeats=31
+    ma2021_test.go:112: MA2021 member family=curl max_bases=2 budget=4194304 total=121 hits=2 misses=119 too_large=0 potential_read_bytes=922940
+    ma2021_test.go:121: MA2021 distinct family=curl max_bases=2 distinct=90 repeats=31
+    ma2021_test.go:112: MA2021 member family=curl max_bases=2 budget=16777216 total=121 hits=11 misses=110 too_large=0 potential_read_bytes=4279364
+    ma2021_test.go:121: MA2021 distinct family=curl max_bases=2 distinct=90 repeats=31
+    ma2021_test.go:112: MA2021 member family=curl max_bases=2 budget=67108864 total=121 hits=31 misses=90 too_large=0 potential_read_bytes=16467448
+    ma2021_test.go:121: MA2021 distinct family=curl max_bases=2 distinct=90 repeats=31
+    ma2021_test.go:127: MA2021 row curl max_bases=2 budget=8388608 union_only=false hits=0 misses=110 oversize=0 potential_retained_bytes_reused=0
+    ma2021_test.go:127: MA2021 row curl max_bases=2 budget=8388608 union_only=true hits=0 misses=11 oversize=0 potential_retained_bytes_reused=0
+    ma2021_test.go:127: MA2021 row curl max_bases=2 budget=25165824 union_only=false hits=0 misses=110 oversize=0 potential_retained_bytes_reused=0
+    ma2021_test.go:127: MA2021 row curl max_bases=2 budget=25165824 union_only=true hits=0 misses=11 oversize=0 potential_retained_bytes_reused=0
+    ma2021_test.go:127: MA2021 row curl max_bases=2 budget=50331648 union_only=false hits=0 misses=110 oversize=0 potential_retained_bytes_reused=0
+    ma2021_test.go:127: MA2021 row curl max_bases=2 budget=50331648 union_only=true hits=0 misses=11 oversize=0 potential_retained_bytes_reused=0
+=== RUN   TestMA2021ReusableAnchorStreamOpportunity/curl-bases4
+    ma2021_test.go:109: MA2021 graph curl max_bases=4 signature=28f59373ee64f42b10a9bb5da46c240261ea473672a3bc59a3a4a2b64d5097a4 builds=110 encodes=1020
+    ma2021_test.go:112: MA2021 member family=curl max_bases=4 budget=1048576 total=121 hits=0 misses=121 too_large=8 potential_read_bytes=0
+    ma2021_test.go:121: MA2021 distinct family=curl max_bases=4 distinct=90 repeats=31
+    ma2021_test.go:112: MA2021 member family=curl max_bases=4 budget=4194304 total=121 hits=2 misses=119 too_large=0 potential_read_bytes=922940
+    ma2021_test.go:121: MA2021 distinct family=curl max_bases=4 distinct=90 repeats=31
+    ma2021_test.go:112: MA2021 member family=curl max_bases=4 budget=16777216 total=121 hits=11 misses=110 too_large=0 potential_read_bytes=4279364
+    ma2021_test.go:121: MA2021 distinct family=curl max_bases=4 distinct=90 repeats=31
+    ma2021_test.go:112: MA2021 member family=curl max_bases=4 budget=67108864 total=121 hits=31 misses=90 too_large=0 potential_read_bytes=16467448
+    ma2021_test.go:121: MA2021 distinct family=curl max_bases=4 distinct=90 repeats=31
+    ma2021_test.go:127: MA2021 row curl max_bases=4 budget=8388608 union_only=false hits=0 misses=110 oversize=0 potential_retained_bytes_reused=0
+    ma2021_test.go:127: MA2021 row curl max_bases=4 budget=8388608 union_only=true hits=0 misses=11 oversize=0 potential_retained_bytes_reused=0
+    ma2021_test.go:127: MA2021 row curl max_bases=4 budget=25165824 union_only=false hits=0 misses=110 oversize=0 potential_retained_bytes_reused=0
+    ma2021_test.go:127: MA2021 row curl max_bases=4 budget=25165824 union_only=true hits=0 misses=11 oversize=0 potential_retained_bytes_reused=0
+    ma2021_test.go:127: MA2021 row curl max_bases=4 budget=50331648 union_only=false hits=0 misses=110 oversize=0 potential_retained_bytes_reused=0
+    ma2021_test.go:127: MA2021 row curl max_bases=4 budget=50331648 union_only=true hits=0 misses=11 oversize=0 potential_retained_bytes_reused=0
+=== RUN   TestMA2021ReusableAnchorStreamOpportunity/nginx-bases2
+    ma2021_test.go:109: MA2021 graph nginx max_bases=2 signature=08cf054ab1ba10499002e0862f400aeb8a7597836361d9a019787472b78c51d0 builds=136 encodes=1122
+    ma2021_test.go:112: MA2021 member family=nginx max_bases=2 budget=1048576 total=141 hits=0 misses=141 too_large=11 potential_read_bytes=0
+    ma2021_test.go:121: MA2021 distinct family=nginx max_bases=2 distinct=77 repeats=64
+    ma2021_test.go:112: MA2021 member family=nginx max_bases=2 budget=4194304 total=141 hits=1 misses=140 too_large=0 potential_read_bytes=260104
+    ma2021_test.go:121: MA2021 distinct family=nginx max_bases=2 distinct=77 repeats=64
+    ma2021_test.go:112: MA2021 member family=nginx max_bases=2 budget=16777216 total=141 hits=7 misses=134 too_large=0 potential_read_bytes=2976640
+    ma2021_test.go:121: MA2021 distinct family=nginx max_bases=2 distinct=77 repeats=64
+    ma2021_test.go:112: MA2021 member family=nginx max_bases=2 budget=67108864 total=141 hits=64 misses=77 too_large=0 potential_read_bytes=34894240
+    ma2021_test.go:121: MA2021 distinct family=nginx max_bases=2 distinct=77 repeats=64
+    ma2021_test.go:127: MA2021 row nginx max_bases=2 budget=8388608 union_only=false hits=0 misses=136 oversize=0 potential_retained_bytes_reused=0
+    ma2021_test.go:127: MA2021 row nginx max_bases=2 budget=8388608 union_only=true hits=0 misses=5 oversize=0 potential_retained_bytes_reused=0
+    ma2021_test.go:127: MA2021 row nginx max_bases=2 budget=25165824 union_only=false hits=0 misses=136 oversize=0 potential_retained_bytes_reused=0
+    ma2021_test.go:127: MA2021 row nginx max_bases=2 budget=25165824 union_only=true hits=0 misses=5 oversize=0 potential_retained_bytes_reused=0
+    ma2021_test.go:127: MA2021 row nginx max_bases=2 budget=50331648 union_only=false hits=0 misses=136 oversize=0 potential_retained_bytes_reused=0
+    ma2021_test.go:127: MA2021 row nginx max_bases=2 budget=50331648 union_only=true hits=0 misses=5 oversize=0 potential_retained_bytes_reused=0
+=== RUN   TestMA2021ReusableAnchorStreamOpportunity/nginx-bases4
+    ma2021_test.go:109: MA2021 graph nginx max_bases=4 signature=08cf054ab1ba10499002e0862f400aeb8a7597836361d9a019787472b78c51d0 builds=136 encodes=1122
+    ma2021_test.go:112: MA2021 member family=nginx max_bases=4 budget=1048576 total=141 hits=0 misses=141 too_large=11 potential_read_bytes=0
+    ma2021_test.go:121: MA2021 distinct family=nginx max_bases=4 distinct=77 repeats=64
+    ma2021_test.go:112: MA2021 member family=nginx max_bases=4 budget=4194304 total=141 hits=1 misses=140 too_large=0 potential_read_bytes=260104
+    ma2021_test.go:121: MA2021 distinct family=nginx max_bases=4 distinct=77 repeats=64
+    ma2021_test.go:112: MA2021 member family=nginx max_bases=4 budget=16777216 total=141 hits=7 misses=134 too_large=0 potential_read_bytes=2976640
+    ma2021_test.go:121: MA2021 distinct family=nginx max_bases=4 distinct=77 repeats=64
+    ma2021_test.go:112: MA2021 member family=nginx max_bases=4 budget=67108864 total=141 hits=64 misses=77 too_large=0 potential_read_bytes=34894240
+    ma2021_test.go:121: MA2021 distinct family=nginx max_bases=4 distinct=77 repeats=64
+    ma2021_test.go:127: MA2021 row nginx max_bases=4 budget=8388608 union_only=false hits=0 misses=136 oversize=0 potential_retained_bytes_reused=0
+    ma2021_test.go:127: MA2021 row nginx max_bases=4 budget=8388608 union_only=true hits=0 misses=5 oversize=0 potential_retained_bytes_reused=0
+    ma2021_test.go:127: MA2021 row nginx max_bases=4 budget=25165824 union_only=false hits=0 misses=136 oversize=0 potential_retained_bytes_reused=0
+    ma2021_test.go:127: MA2021 row nginx max_bases=4 budget=25165824 union_only=true hits=0 misses=5 oversize=0 potential_retained_bytes_reused=0
+    ma2021_test.go:127: MA2021 row nginx max_bases=4 budget=50331648 union_only=false hits=0 misses=136 oversize=0 potential_retained_bytes_reused=0
+    ma2021_test.go:127: MA2021 row nginx max_bases=4 budget=50331648 union_only=true hits=0 misses=5 oversize=0 potential_retained_bytes_reused=0
+--- PASS: TestMA2021ReusableAnchorStreamOpportunity (7.04s)
+    --- PASS: TestMA2021ReusableAnchorStreamOpportunity/curl-bases2 (0.85s)
+    --- PASS: TestMA2021ReusableAnchorStreamOpportunity/curl-bases4 (1.27s)
+    --- PASS: TestMA2021ReusableAnchorStreamOpportunity/nginx-bases2 (2.41s)
+    --- PASS: TestMA2021ReusableAnchorStreamOpportunity/nginx-bases4 (2.52s)
+PASS
+ok  	zeros3	7.060s
