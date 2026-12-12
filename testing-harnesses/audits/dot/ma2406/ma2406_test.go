@@ -69,8 +69,11 @@ func ma2406TARValid(t *testing.T,b []byte){
 }
 
 func TestMA2406CurlWideHoldout(t *testing.T){
- parentBudget:=rgWinBudget
- defer func(){rgWinBudget=parentBudget;ma2402Mode=0}()
+ parentBudget,parentCutoff:=rgWinBudget,authWindowMin
+ defer func(){rgWinBudget=parentBudget;authWindowMin=parentCutoff;ma2402Mode=0}()
+ // The earlier pass followed stock selection into the small-object
+ // encoder. Lower only the test cutoff to exercise actual wide slots.
+ authWindowMin=20<<20
  orig,edits:=ma2406TAR(t)
  var reference [][]byte
  for _,budget:=range []int64{72,96,144}{
