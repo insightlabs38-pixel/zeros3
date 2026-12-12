@@ -9,6 +9,8 @@ import (
 	"fmt"
 	"math"
 	"math/rand/v2"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -127,14 +129,14 @@ func df83Copy(t testing.TB, src, dst string) {
 }
 
 type df83PackEst struct {
-	id                  string
-	size, liveLogical   int64
-	reclaim             int64
-	est, indep          float64 // sampler estimate; exact per-record independent saving
-	actual              float64 // physical saving fraction of the pack after an admit-all carry
-	actualBytes         int64   // physical bytes the pack's live records occupy after the carry
-	sampled             int64
-	sampleNS, indepNS   int64
+	id                string
+	size, liveLogical int64
+	reclaim           int64
+	est, indep        float64 // sampler estimate; exact per-record independent saving
+	actual            float64 // physical saving fraction of the pack after an admit-all carry
+	actualBytes       int64   // physical bytes the pack's live records occupy after the carry
+	sampled           int64
+	sampleNS, indepNS int64
 }
 
 // TestDF83Oracle compares, for every fully raw pack of each workload in
@@ -262,7 +264,7 @@ func TestDF83Pass(t *testing.T) {
 	base := cmp72(os.Getenv("ZEROS3_DF83_DIR"), t.TempDir())
 	for _, wl := range strings.Split(wls, ",") {
 		src := df83Store(t, base, wl)
-		dir := filepath.Join(base, "pass-"+wl)
+		dir := filepath.Join(base, "pass"+os.Getenv("ZEROS3_DF83_BLOCKLOG")+"-"+wl)
 		df83Copy(t, src, dir)
 		a0, _, _ := df72Phys(t, dir)
 		s, err := openStoreWith(dir, true, true, true)
@@ -278,6 +280,9 @@ func TestDF83Pass(t *testing.T) {
 			c0, t0 := df72CPU(), time.Now()
 			o := defaultMaintOptions()
 			o.reuse = i > 0
+			if bl := os.Getenv("ZEROS3_DF83_BLOCKLOG"); bl != "" {
+				fmt.Sscan(bl, &o.BlockLog)
+			}
 			rep, err := s.maintainOnline(context.Background(), o)
 			mustOK(t, err)
 			cpu := df72CPU() - c0
@@ -409,4 +414,148 @@ func TestDF83Foreground(t *testing.T) {
 	a, _, _ := df72Phys(t, dir)
 	t.Logf(`{"wl":%q,"arm":%q,"wall_ms":%d,"cpu_ms":%d,"gets":%d,"get_p50_us":%.1f,"get_p99_us":%.1f,"puts":%d,"put_p50_us":%.1f,"put_p99_us":%.1f,"put_p999_us":%.1f,"written":%d,"phys":%d,"yield_ms":%d,"pace_ms":%d}`,
 		wl, arm, wall.Milliseconds(), cpu.Milliseconds(), len(getLat), us(g[0]), us(g[1]), len(putLat), us(p[0]), us(p[1]), us(p[2]), rep.BytesWritten, a, rep.YieldMicros/1000, rep.PaceMicros/1000)
+}
+
+// TestDF83HTTPReads serves ZEROS3_DF83_STORE through the signed S3 handler
+// in process (no socket) and reports warm GET latency and CPU per request.
+func TestDF83HTTPReads(t *testing.T) {
+	dir := os.Getenv("ZEROS3_DF83_STORE")
+	if dir == "" {
+		t.Skip("set ZEROS3_DF83_STORE")
+	}
+	s, err := openStoreWith(dir, false, true, false)
+	mustOK(t, err)
+	defer s.Close()
+	srv, signer := newTestServerAndSignerFor(t, s)
+	ns, err := s.snapshotNamespace()
+	mustOK(t, err)
+	var keys []string
+	for _, e := range ns {
+		keys = append(keys, e.key)
+	}
+	slices.Sort(keys)
+	get := func(k string) time.Duration {
+		target := "/b/" + k
+		req, rawPath, rawQuery := mustAuthTestRequest(http.MethodGet, target, nil)
+		signTestRequest(t, req, signer, rawPath, rawQuery, nil, time.Now(), nil)
+		w := httptest.NewRecorder()
+		t0 := time.Now()
+		srv.ServeHTTP(w, req)
+		d := time.Since(t0)
+		if w.Code != 200 {
+			t.Fatalf("%s: %d", k, w.Code)
+		}
+		return d
+	}
+	for _, k := range keys {
+		get(k)
+	}
+	trace := keys
+	if z := os.Getenv("ZEROS3_DF83_ZIPF"); z != "" { // skewed trace over a shuffled key order
+		var sk float64
+		fmt.Sscan(z, &sk)
+		r := rand.New(rand.NewPCG(83, 1))
+		perm := r.Perm(len(keys))
+		zf := rand.NewZipf(r, sk, 1, uint64(len(keys)-1))
+		trace = make([]string, 4*len(keys))
+		for i := range trace {
+			trace[i] = keys[perm[zf.Uint64()]]
+		}
+		for _, k := range trace[:len(keys)] {
+			get(k)
+		}
+	}
+	for round := range 3 {
+		var lat []time.Duration
+		c0 := df72CPU()
+		for _, k := range trace {
+			lat = append(lat, get(k))
+		}
+		c := df72CPU() - c0
+		p := df72Pct(lat)
+		t.Logf(`{"store":%q,"round":%d,"n":%d,"cpu_us_per_get":%.1f,"p50_us":%.1f,"p99_us":%.1f}`, filepath.Base(dir), round, len(keys),
+			float64(c.Microseconds())/float64(len(trace)), float64(p[0].Nanoseconds())/1e3, float64(p[1].Nanoseconds())/1e3)
+	}
+}
+
+// TestDF83PresetTrials: for each workload store, take every live record of
+// its fully raw packs as one batch, choose the small-record context as a
+// carry would, and count per record whether the preset or the independent
+// coding wins, with the bytes the independent trial saves over the preset.
+func TestDF83PresetTrials(t *testing.T) {
+	wls := os.Getenv("ZEROS3_DF83_TRIALS")
+	if wls == "" {
+		t.Skip("set ZEROS3_DF83_TRIALS")
+	}
+	base := cmp72(os.Getenv("ZEROS3_DF83_DIR"), t.TempDir())
+	for _, wl := range strings.Split(wls, ",") {
+		dir := df83Store(t, base, wl)
+		s, err := openStoreWith(dir, false, true, false)
+		mustOK(t, err)
+		rr, err := s.reachabilityScan(false, nil)
+		mustOK(t, err)
+		live := rr.liveSet()
+		st := s.packSnap()
+		var batch []compactCandidate
+		for sum, loc := range st.primaries() {
+			if live.has(*sum) && !isPackDict(loc.codec) && st.packs[loc.pack].deflated == 0 {
+				batch = append(batch, compactCandidate{sum: *sum, size: int64(loc.logical)})
+			}
+		}
+		slices.SortFunc(batch, func(a, b compactCandidate) int { return strings.Compare(string(a.sum[:]), string(b.sum[:])) })
+		if len(batch) > 20000 {
+			batch = batch[:20000]
+		}
+		read := func(sum [32]byte) ([]byte, error) { return s.casRead(sum) }
+		comp := newBlockCompressor(true, 0)
+		t0 := time.Now()
+		d := chooseSmallRecordContext(batch, read, comp)
+		chooseNS := time.Since(t0)
+		if d == nil {
+			t.Logf(`{"wl":%q,"context":false}`, wl)
+			mustOK(t, s.Close())
+			continue
+		}
+		comp.blk, comp.preset = d, true
+		var nSmall, presetWin, indepWin, neither, presetFail int
+		var gap, small, out int64
+		var indepNS, presetNS time.Duration
+		for _, c := range batch {
+			data, err := read(c.sum)
+			mustOK(t, err)
+			if len(data) > packPresetMaxRecord {
+				continue
+			}
+			nSmall++
+			small += int64(len(data))
+			t1 := time.Now()
+			ind, codec := comp.encodeIndependent(data)
+			indepNS += time.Since(t1)
+			il := len(ind)
+			if codec == packCodecRaw {
+				il = len(data)
+			}
+			t1 = time.Now()
+			pre := comp.encodePreset(data, len(data)+1) // unconstrained by the incumbent
+			presetNS += time.Since(t1)
+			switch {
+			case pre == nil && codec == packCodecRaw:
+				neither++
+				out += int64(len(data))
+			case pre == nil:
+				presetFail++
+				out += int64(il)
+			case len(pre) < il:
+				presetWin++
+				out += int64(len(pre))
+			default:
+				indepWin++
+				gap += int64(len(pre) - il)
+				out += int64(il)
+			}
+		}
+		t.Logf(`{"wl":%q,"ctx_bytes":%d,"choose_ms":%.1f,"small":%d,"small_bytes":%d,"out":%d,"preset_win":%d,"indep_win":%d,"indep_gap_bytes":%d,"preset_fail":%d,"neither":%d,"indep_ms":%.1f,"preset_ms":%.1f}`,
+			wl, len(d.data), float64(chooseNS.Microseconds())/1e3, nSmall, small, out, presetWin, indepWin, gap, presetFail, neither, float64(indepNS.Microseconds())/1e3, float64(presetNS.Microseconds())/1e3)
+		mustOK(t, s.Close())
+	}
 }
