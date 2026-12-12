@@ -1,0 +1,39 @@
+=== RUN   TestLR594SegmentLifetimeOrdering
+=== RUN   TestLR594SegmentLifetimeOrdering/txn=false/pair=0/arm=0
+    lr594_test.go:133: LR594 row txn=false pair=0 arm=0 ingest_ns=535120020 initial=50528256 after_gc=50569216 after_repack=12734464 written=12608664 rotated=0
+=== RUN   TestLR594SegmentLifetimeOrdering/txn=false/pair=0/arm=1
+    lr594_test.go:133: LR594 row txn=false pair=0 arm=1 ingest_ns=430506505 initial=50528256 after_gc=16678912 after_repack=12738560 written=12608664 rotated=0
+=== RUN   TestLR594SegmentLifetimeOrdering/txn=false/pair=0/arm=2
+    lr594_test.go:133: LR594 row txn=false pair=0 arm=2 ingest_ns=660650224 initial=50540544 after_gc=12742656 after_repack=12742656 written=0 rotated=3936630
+=== RUN   TestLR594SegmentLifetimeOrdering/txn=false/pair=1/arm=1
+    lr594_test.go:133: LR594 row txn=false pair=1 arm=1 ingest_ns=423180493 initial=50528256 after_gc=16674816 after_repack=12734464 written=12608664 rotated=0
+=== RUN   TestLR594SegmentLifetimeOrdering/txn=false/pair=1/arm=2
+    lr594_test.go:133: LR594 row txn=false pair=1 arm=2 ingest_ns=401882950 initial=50536448 after_gc=12738560 after_repack=12738560 written=0 rotated=3936630
+=== RUN   TestLR594SegmentLifetimeOrdering/txn=false/pair=1/arm=0
+    lr594_test.go:133: LR594 row txn=false pair=1 arm=0 ingest_ns=447108601 initial=50528256 after_gc=50573312 after_repack=12738560 written=12608664 rotated=0
+=== RUN   TestLR594SegmentLifetimeOrdering/txn=true/pair=0/arm=0
+    lr594_test.go:133: LR594 row txn=true pair=0 arm=0 ingest_ns=388588395 initial=50573312 after_gc=50647040 after_repack=12738560 written=12608664 rotated=0
+=== RUN   TestLR594SegmentLifetimeOrdering/txn=true/pair=0/arm=1
+    lr594_test.go:133: LR594 row txn=true pair=0 arm=1 ingest_ns=353763657 initial=50565120 after_gc=16719872 after_repack=12734464 written=12608664 rotated=0
+=== RUN   TestLR594SegmentLifetimeOrdering/txn=true/pair=0/arm=2
+    lr594_test.go:133: LR594 row txn=true pair=0 arm=2 ingest_ns=379358427 initial=50573312 after_gc=12783616 after_repack=12783616 written=0 rotated=3939060
+=== RUN   TestLR594SegmentLifetimeOrdering/txn=true/pair=1/arm=1
+    lr594_test.go:133: LR594 row txn=true pair=1 arm=1 ingest_ns=394781576 initial=50565120 after_gc=16719872 after_repack=12734464 written=12608664 rotated=0
+=== RUN   TestLR594SegmentLifetimeOrdering/txn=true/pair=1/arm=2
+    lr594_test.go:133: LR594 row txn=true pair=1 arm=2 ingest_ns=807846346 initial=50573312 after_gc=12783616 after_repack=12783616 written=0 rotated=3939060
+=== RUN   TestLR594SegmentLifetimeOrdering/txn=true/pair=1/arm=0
+    lr594_test.go:133: LR594 row txn=true pair=1 arm=0 ingest_ns=461789746 initial=50569216 after_gc=50642944 after_repack=12738560 written=12608664 rotated=0
+--- PASS: TestLR594SegmentLifetimeOrdering (7.67s)
+    --- PASS: TestLR594SegmentLifetimeOrdering/txn=false/pair=0/arm=0 (0.69s)
+    --- PASS: TestLR594SegmentLifetimeOrdering/txn=false/pair=0/arm=1 (0.56s)
+    --- PASS: TestLR594SegmentLifetimeOrdering/txn=false/pair=0/arm=2 (0.76s)
+    --- PASS: TestLR594SegmentLifetimeOrdering/txn=false/pair=1/arm=1 (0.66s)
+    --- PASS: TestLR594SegmentLifetimeOrdering/txn=false/pair=1/arm=2 (0.48s)
+    --- PASS: TestLR594SegmentLifetimeOrdering/txn=false/pair=1/arm=0 (0.78s)
+    --- PASS: TestLR594SegmentLifetimeOrdering/txn=true/pair=0/arm=0 (0.53s)
+    --- PASS: TestLR594SegmentLifetimeOrdering/txn=true/pair=0/arm=1 (0.49s)
+    --- PASS: TestLR594SegmentLifetimeOrdering/txn=true/pair=0/arm=2 (0.47s)
+    --- PASS: TestLR594SegmentLifetimeOrdering/txn=true/pair=1/arm=1 (0.73s)
+    --- PASS: TestLR594SegmentLifetimeOrdering/txn=true/pair=1/arm=2 (0.91s)
+    --- PASS: TestLR594SegmentLifetimeOrdering/txn=true/pair=1/arm=0 (0.61s)
+PASS
