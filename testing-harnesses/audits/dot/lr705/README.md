@@ -1,0 +1,9 @@
+# LR705: COVER workspaces and an exact sample reduction
+The [original COVER paper](https://people.eng.unimelb.edu.au/ammoffat/abstracts/lpmw16www.pdf) chooses coverage-maximizing segments within epochs; epoch sampling, weights and ordering can alter the output. Upstream [Zstandard COVER](https://github.com/meta/zstd/blob/dev/lib/dictBuilder/cover.c) maintains active d-mer counts; [FastCover](https://github.com/meta/zstd/blob/dev/lib/dictBuilder/fastcover.c) uses bounded hashed frequency workspaces and exposes acceleration/search choices. These are primary implementation references, not equivalent recipes: ZeroS3 counts records containing each 20-bit hash and prices both durable context copies against its held-out records. Importing FastCover's sampling/scoring would be a separate algorithm with new reproduction gates.
+
+Three tests keep every score and selected byte unchanged:
+1. MA2284 allocates exact-size partitions instead of a full intermediate partition. Good negative control: mixed planner alloc fell about 9.5%, but CPU rose.
+2. MA2288 retains the exact ordinal sampling rule and source read order, including failed reads, with no descriptor arrays. Mixed planner allocated about 10.5% less without the two-partition timing penalty; zero eligible and below-threshold cases allocate nothing.
+3. MA2290 technically achieved workspace reuse but retained an extra 4 MiB per owner. Keep stress-bound retention explicit and do not select it by warm cumulative allocation alone.
+
+MA2294 tests an exact hash-key-preserving representation that can allocate less without retaining scratch across calls. It must preserve ZeroS3's hash collisions, frequency/segment counters and tie order, not merely reconstruct bytes after emitting a different dictionary. Follow corpus sampling analysis with an actual stage/repack test only on a significant Pareto improvement. This line is separate from LR706's larger-codec tradeoffs.
