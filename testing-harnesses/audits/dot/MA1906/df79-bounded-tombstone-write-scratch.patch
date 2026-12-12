@@ -1,0 +1,66 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -99629,6 +99629,9 @@
+ 	if len(report.retired) > authSimilarityMaxTombstones {
+ 		return errAuthSimilarityNeedsRebuild
+ 	}
++	if len(report.retired)*4 > 16<<10 {
++		return writeAuthSimilarityTombstonesStream(dir, report)
++	}
+ 	data := make([]byte, 4*len(report.retired))
+ 	for i, id := range report.retired {
+ 		binary.LittleEndian.PutUint32(data[4*i:], id)
+@@ -99638,6 +99641,44 @@
+ 	return writeFileDurable(dir, filepath.Join(dir, "tombstones.bin"), data)
+ }
+ 
++// Keep the same create-temp, write, sync, close, rename sequence; stage
++// publication still performs its existing directory synchronization.
++func writeAuthSimilarityTombstonesStream(dir string, report *authSimilarityStageReport) error {
++	tmp, err := os.CreateTemp(dir, "zs3-*.tmp")
++	if err != nil {
++		return err
++	}
++	name := tmp.Name()
++	defer os.Remove(name)
++	h := sha256.New()
++	buf := make([]byte, 16<<10)
++	for rest := report.retired; len(rest) > 0; {
++		n := min(len(rest), len(buf)/4)
++		block := buf[:n*4]
++		for i, id := range rest[:n] {
++			binary.LittleEndian.PutUint32(block[i*4:], id)
++		}
++		h.Write(block)
++		if _, err = tmp.Write(block); err != nil {
++			tmp.Close()
++			return err
++		}
++		rest = rest[n:]
++	}
++	report.TombstonesSHA = hex.EncodeToString(h.Sum(nil))
++	if err = tmp.Sync(); err != nil {
++		tmp.Close()
++		return err
++	}
++	if err = tmp.Close(); err != nil {
++		return err
++	}
++	if err = os.Rename(name, filepath.Join(dir, "tombstones.bin")); err != nil {
++		return err
++	}
++	return nil
++}
++
+ func readAuthSimilarityTombstones(dir string, report *authSimilarityStageReport) error {
+ 	if report.Tombstones > authSimilarityMaxTombstones || report.Tombstones > report.Objects ||
+ 		report.LiveObjects != report.Objects-report.Tombstones {
+@@ -105916,7 +105957,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1f22c2ed799a891ce982ca1ca1291701b654ff65c1ce12182f549619663dda5e"
++const rgProducerSource = "d80b1dc832844b3a39301f45be3e6da33e13de98efe7d2fbcdf8c9bea57f7b31"
+ 
+ // END rgProducerSource
+ 
