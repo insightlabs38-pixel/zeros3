@@ -1,0 +1,51 @@
+=== RUN   TestLR603RawScratchIOControl
+=== RUN   TestLR603RawScratchIOControl/authentic=false/pair=0/arm=0
+    lr603_test.go:123: LR603 row authentic=false pair=0 arm=0 ns=194459001 alloc=88711816 mallocs=5826 copied=576 written=37787984 scratch_grow=0 kernel_read_bytes=0 cpu_us=265282
+=== RUN   TestLR603RawScratchIOControl/authentic=false/pair=0/arm=1
+    lr603_test.go:123: LR603 row authentic=false pair=0 arm=1 ns=130561273 alloc=46381896 mallocs=5236 copied=576 written=37787984 scratch_grow=2 kernel_read_bytes=0 cpu_us=174014
+=== RUN   TestLR603RawScratchIOControl/authentic=false/pair=0/arm=2
+    lr603_test.go:123: LR603 row authentic=false pair=0 arm=2 ns=152593981 alloc=89244176 mallocs=5828 copied=576 written=37787984 scratch_grow=0 kernel_read_bytes=50335744 cpu_us=209316
+=== RUN   TestLR603RawScratchIOControl/authentic=false/pair=0/arm=3
+    lr603_test.go:123: LR603 row authentic=false pair=0 arm=3 ns=467189200 alloc=46661520 mallocs=5252 copied=576 written=37787984 scratch_grow=2 kernel_read_bytes=50335744 cpu_us=797221
+=== RUN   TestLR603RawScratchIOControl/authentic=false/pair=1/arm=1
+    lr603_test.go:123: LR603 row authentic=false pair=1 arm=1 ns=191481658 alloc=46396504 mallocs=5240 copied=576 written=37787984 scratch_grow=2 kernel_read_bytes=0 cpu_us=260420
+=== RUN   TestLR603RawScratchIOControl/authentic=false/pair=1/arm=2
+    lr603_test.go:123: LR603 row authentic=false pair=1 arm=2 ns=135464344 alloc=88978448 mallocs=5812 copied=576 written=37787984 scratch_grow=0 kernel_read_bytes=50278400 cpu_us=161173
+=== RUN   TestLR603RawScratchIOControl/authentic=false/pair=1/arm=3
+    lr603_test.go:123: LR603 row authentic=false pair=1 arm=3 ns=144518944 alloc=47699112 mallocs=5247 copied=576 written=37787984 scratch_grow=2 kernel_read_bytes=50335744 cpu_us=178928
+=== RUN   TestLR603RawScratchIOControl/authentic=false/pair=1/arm=0
+    lr603_test.go:123: LR603 row authentic=false pair=1 arm=0 ns=322496079 alloc=88978920 mallocs=5817 copied=576 written=37787984 scratch_grow=0 kernel_read_bytes=0 cpu_us=490253
+=== RUN   TestLR603RawScratchIOControl/authentic=true/pair=0/arm=0
+    lr603_test.go:123: LR603 row authentic=true pair=0 arm=0 ns=126740638 alloc=88718648 mallocs=5820 copied=576 written=37787984 scratch_grow=0 kernel_read_bytes=0 cpu_us=164526
+=== RUN   TestLR603RawScratchIOControl/authentic=true/pair=0/arm=1
+    lr603_test.go:123: LR603 row authentic=true pair=0 arm=1 ns=121033398 alloc=46388424 mallocs=5241 copied=576 written=37787984 scratch_grow=2 kernel_read_bytes=0 cpu_us=151174
+=== RUN   TestLR603RawScratchIOControl/authentic=true/pair=0/arm=2
+    lr603_test.go:123: LR603 row authentic=true pair=0 arm=2 ns=205976267 alloc=88730024 mallocs=5824 copied=576 written=37787984 scratch_grow=0 kernel_read_bytes=50278400 cpu_us=202029
+=== RUN   TestLR603RawScratchIOControl/authentic=true/pair=0/arm=3
+    lr603_test.go:123: LR603 row authentic=true pair=0 arm=3 ns=121797950 alloc=46649696 mallocs=5236 copied=576 written=37787984 scratch_grow=2 kernel_read_bytes=50278400 cpu_us=151214
+=== RUN   TestLR603RawScratchIOControl/authentic=true/pair=1/arm=1
+    lr603_test.go:123: LR603 row authentic=true pair=1 arm=1 ns=170082885 alloc=46387968 mallocs=5236 copied=576 written=37787984 scratch_grow=2 kernel_read_bytes=0 cpu_us=232913
+=== RUN   TestLR603RawScratchIOControl/authentic=true/pair=1/arm=2
+    lr603_test.go:123: LR603 row authentic=true pair=1 arm=2 ns=130659897 alloc=88716232 mallocs=5815 copied=576 written=37787984 scratch_grow=0 kernel_read_bytes=50278400 cpu_us=170039
+=== RUN   TestLR603RawScratchIOControl/authentic=true/pair=1/arm=3
+    lr603_test.go:123: LR603 row authentic=true pair=1 arm=3 ns=126682870 alloc=46389888 mallocs=5240 copied=576 written=37787984 scratch_grow=2 kernel_read_bytes=50335744 cpu_us=159705
+=== RUN   TestLR603RawScratchIOControl/authentic=true/pair=1/arm=0
+    lr603_test.go:123: LR603 row authentic=true pair=1 arm=0 ns=133045884 alloc=88721752 mallocs=5826 copied=576 written=37787984 scratch_grow=0 kernel_read_bytes=0 cpu_us=177521
+--- PASS: TestLR603RawScratchIOControl (8.17s)
+    --- PASS: TestLR603RawScratchIOControl/authentic=false/pair=0/arm=0 (0.58s)
+    --- PASS: TestLR603RawScratchIOControl/authentic=false/pair=0/arm=1 (0.42s)
+    --- PASS: TestLR603RawScratchIOControl/authentic=false/pair=0/arm=2 (0.48s)
+    --- PASS: TestLR603RawScratchIOControl/authentic=false/pair=0/arm=3 (0.79s)
+    --- PASS: TestLR603RawScratchIOControl/authentic=false/pair=1/arm=1 (0.57s)
+    --- PASS: TestLR603RawScratchIOControl/authentic=false/pair=1/arm=2 (0.47s)
+    --- PASS: TestLR603RawScratchIOControl/authentic=false/pair=1/arm=3 (0.48s)
+    --- PASS: TestLR603RawScratchIOControl/authentic=false/pair=1/arm=0 (0.61s)
+    --- PASS: TestLR603RawScratchIOControl/authentic=true/pair=0/arm=0 (0.41s)
+    --- PASS: TestLR603RawScratchIOControl/authentic=true/pair=0/arm=1 (0.42s)
+    --- PASS: TestLR603RawScratchIOControl/authentic=true/pair=0/arm=2 (0.48s)
+    --- PASS: TestLR603RawScratchIOControl/authentic=true/pair=0/arm=3 (0.40s)
+    --- PASS: TestLR603RawScratchIOControl/authentic=true/pair=1/arm=1 (0.77s)
+    --- PASS: TestLR603RawScratchIOControl/authentic=true/pair=1/arm=2 (0.47s)
+    --- PASS: TestLR603RawScratchIOControl/authentic=true/pair=1/arm=3 (0.40s)
+    --- PASS: TestLR603RawScratchIOControl/authentic=true/pair=1/arm=0 (0.40s)
+PASS
