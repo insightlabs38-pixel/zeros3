@@ -1,0 +1,5 @@
+# MA1725 | Repeat immutable probe metadata reuse on release histories
+
+Three independently pinned source revisions, re-encoded into the native windowed authority layout, and physically repacked with restartable records. Use the [MA1721](../MA1721/) generator on the stock DF77/78 engine. This test changes only authority record lookup within an unchanged, exclusively held observation; byte caches remain request-local.
+
+All 21 native observations had identical 146-probe digest request lists and order, estimate, layout, and reconstructed bytes. Seven alternating rounds: fresh 21.02 ms / 14,877,096 allocated bytes / 28,295 allocations; top record only 21.02 ms / 14,483,512 / 24,352; whole family 18.76 ms / 13,002,792 / 18,587. The top-only CPU gain failed to replicate. Full metadata reuse is worth retaining as a prototype, not a general change: the experimental overlay suppresses incumbent failed-body refresh and cannot be installed unaltered in production. An offline-only integration must keep that retry boundary and avoid increasing serving context cost.

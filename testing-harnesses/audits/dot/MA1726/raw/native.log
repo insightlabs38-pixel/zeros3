@@ -1,0 +1,27 @@
+=== RUN   TestMA1726PrivateSpanTable
+=== RUN   TestMA1726PrivateSpanTable/b5-text/whole
+    ma1726_test.go:76: MA1726 row fixture=b5-text layout=whole private_table=false size=4096 signed=24 packed=836855 raw_plan_probes=64 estimate_before=3.78125 estimate_after=2.78125 record_bytes=0 record_reads=0 window_reads=0 window_bytes=0 allocated=5353568 allocations=7708
+    ma1726_test.go:76: MA1726 row fixture=b5-text layout=whole private_table=false size=65536 signed=24 packed=836855 raw_plan_probes=64 estimate_before=3.78125 estimate_after=2.78125 record_bytes=0 record_reads=0 window_reads=0 window_bytes=0 allocated=12523624 allocations=8261
+    ma1726_test.go:76: MA1726 row fixture=b5-text layout=whole private_table=true size=4096 signed=24 packed=836855 raw_plan_probes=64 estimate_before=3.78125 estimate_after=2.78125 record_bytes=0 record_reads=0 window_reads=0 window_bytes=0 allocated=5345160 allocations=7658
+    ma1726_test.go:76: MA1726 row fixture=b5-text layout=whole private_table=true size=65536 signed=24 packed=836855 raw_plan_probes=64 estimate_before=3.78125 estimate_after=2.78125 record_bytes=0 record_reads=0 window_reads=0 window_bytes=0 allocated=12456640 allocations=8245
+=== RUN   TestMA1726PrivateSpanTable/b5-text/blocked
+    ma1726_test.go:76: MA1726 row fixture=b5-text layout=blocked private_table=false size=4096 signed=24 packed=842240 raw_plan_probes=64 estimate_before=3.78125 estimate_after=2.78125 record_bytes=0 record_reads=0 window_reads=0 window_bytes=0 allocated=2805864 allocations=7764
+    ma1726_test.go:76: MA1726 row fixture=b5-text layout=blocked private_table=false size=65536 signed=24 packed=842240 raw_plan_probes=64 estimate_before=3.78125 estimate_after=2.78125 record_bytes=0 record_reads=0 window_reads=0 window_bytes=0 allocated=9687176 allocations=8533
+    ma1726_test.go:76: MA1726 row fixture=b5-text layout=blocked private_table=true size=4096 signed=24 packed=842240 raw_plan_probes=64 estimate_before=3.78125 estimate_after=2.78125 record_bytes=0 record_reads=0 window_reads=0 window_bytes=0 allocated=2765744 allocations=7665
+    ma1726_test.go:76: MA1726 row fixture=b5-text layout=blocked private_table=true size=65536 signed=24 packed=842240 raw_plan_probes=64 estimate_before=3.78125 estimate_after=2.78125 record_bytes=0 record_reads=0 window_reads=0 window_bytes=0 allocated=9702600 allocations=8404
+=== RUN   TestMA1726PrivateSpanTable/release-source/whole
+    ma1726_test.go:76: MA1726 row fixture=release-source layout=whole private_table=false size=4096 signed=24 packed=1530324 raw_plan_probes=146 estimate_before=4.164383561643835 estimate_after=3.136986301369863 record_bytes=0 record_reads=0 window_reads=0 window_bytes=0 allocated=7069008 allocations=7460
+    ma1726_test.go:76: MA1726 row fixture=release-source layout=whole private_table=false size=65536 signed=24 packed=1530324 raw_plan_probes=146 estimate_before=4.164383561643835 estimate_after=3.136986301369863 record_bytes=0 record_reads=0 window_reads=0 window_bytes=0 allocated=16074480 allocations=8443
+    ma1726_test.go:76: MA1726 row fixture=release-source layout=whole private_table=true size=4096 signed=24 packed=1530324 raw_plan_probes=146 estimate_before=4.164383561643835 estimate_after=3.136986301369863 record_bytes=0 record_reads=0 window_reads=0 window_bytes=0 allocated=7067080 allocations=7445
+    ma1726_test.go:76: MA1726 row fixture=release-source layout=whole private_table=true size=65536 signed=24 packed=1530324 raw_plan_probes=146 estimate_before=4.164383561643835 estimate_after=3.136986301369863 record_bytes=0 record_reads=0 window_reads=0 window_bytes=0 allocated=15974888 allocations=8428
+=== RUN   TestMA1726PrivateSpanTable/release-source/blocked
+    ma1726_test.go:76: MA1726 row fixture=release-source layout=blocked private_table=false size=4096 signed=24 packed=1588741 raw_plan_probes=146 estimate_before=4.164383561643835 estimate_after=3.136986301369863 record_bytes=0 record_reads=0 window_reads=0 window_bytes=0 allocated=3014368 allocations=7547
+    ma1726_test.go:76: MA1726 row fixture=release-source layout=blocked private_table=false size=65536 signed=24 packed=1588741 raw_plan_probes=146 estimate_before=4.164383561643835 estimate_after=3.136986301369863 record_bytes=0 record_reads=0 window_reads=0 window_bytes=0 allocated=10415200 allocations=8976
+    ma1726_test.go:76: MA1726 row fixture=release-source layout=blocked private_table=true size=4096 signed=24 packed=1588741 raw_plan_probes=146 estimate_before=4.164383561643835 estimate_after=3.136986301369863 record_bytes=0 record_reads=0 window_reads=0 window_bytes=0 allocated=3006824 allocations=7461
+    ma1726_test.go:76: MA1726 row fixture=release-source layout=blocked private_table=true size=65536 signed=24 packed=1588741 raw_plan_probes=146 estimate_before=4.164383561643835 estimate_after=3.136986301369863 record_bytes=0 record_reads=0 window_reads=0 window_bytes=0 allocated=10289024 allocations=8704
+--- PASS: TestMA1726PrivateSpanTable (1.94s)
+    --- PASS: TestMA1726PrivateSpanTable/b5-text/whole (0.39s)
+    --- PASS: TestMA1726PrivateSpanTable/b5-text/blocked (0.36s)
+    --- PASS: TestMA1726PrivateSpanTable/release-source/whole (0.47s)
+    --- PASS: TestMA1726PrivateSpanTable/release-source/blocked (0.72s)
+PASS

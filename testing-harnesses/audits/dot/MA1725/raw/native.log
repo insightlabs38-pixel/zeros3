@@ -1,0 +1,24 @@
+=== RUN   TestMA1725ReconstructionRecordReuse
+    ma1725_test.go:58: MA1725 row pair=0 arm=0 ns=21890762 alloc=14877096 count=28295 probes=146
+    ma1725_test.go:58: MA1725 row pair=0 arm=1 ns=21442795 alloc=14483200 count=24351 probes=146
+    ma1725_test.go:58: MA1725 row pair=0 arm=2 ns=18228948 alloc=13035840 count=18590 probes=146
+    ma1725_test.go:58: MA1725 row pair=1 arm=1 ns=20177006 alloc=14515984 count=24352 probes=146
+    ma1725_test.go:58: MA1725 row pair=1 arm=2 ns=18124360 alloc=12970040 count=18586 probes=146
+    ma1725_test.go:58: MA1725 row pair=1 arm=0 ns=21020504 alloc=14877096 count=28295 probes=146
+    ma1725_test.go:58: MA1725 row pair=2 arm=2 ns=18762237 alloc=13002808 count=18587 probes=146
+    ma1725_test.go:58: MA1725 row pair=2 arm=0 ns=20894203 alloc=14877112 count=28295 probes=146
+    ma1725_test.go:58: MA1725 row pair=2 arm=1 ns=19315526 alloc=14483216 count=24351 probes=146
+    ma1725_test.go:58: MA1725 row pair=3 arm=0 ns=20712670 alloc=14877080 count=28295 probes=146
+    ma1725_test.go:58: MA1725 row pair=3 arm=1 ns=22029972 alloc=14483264 count=24352 probes=146
+    ma1725_test.go:58: MA1725 row pair=3 arm=2 ns=18690544 alloc=13002792 count=18587 probes=146
+    ma1725_test.go:58: MA1725 row pair=4 arm=1 ns=21100760 alloc=14516264 count=24354 probes=146
+    ma1725_test.go:58: MA1725 row pair=4 arm=2 ns=20611601 alloc=12970024 count=18586 probes=146
+    ma1725_test.go:58: MA1725 row pair=4 arm=0 ns=20478847 alloc=14877080 count=28295 probes=146
+    ma1725_test.go:58: MA1725 row pair=5 arm=2 ns=18875549 alloc=13002808 count=18587 probes=146
+    ma1725_test.go:58: MA1725 row pair=5 arm=0 ns=21602592 alloc=14909584 count=28294 probes=146
+    ma1725_test.go:58: MA1725 row pair=5 arm=1 ns=20705604 alloc=14483512 count=24353 probes=146
+    ma1725_test.go:58: MA1725 row pair=6 arm=0 ns=38862714 alloc=14876816 count=28293 probes=146
+    ma1725_test.go:58: MA1725 row pair=6 arm=1 ns=21016321 alloc=14516424 count=24356 probes=146
+    ma1725_test.go:58: MA1725 row pair=6 arm=2 ns=22682781 alloc=13002792 count=18587 probes=146
+--- PASS: TestMA1725ReconstructionRecordReuse (0.96s)
+PASS
