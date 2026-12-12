@@ -1,0 +1,140 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -92777,12 +92777,12 @@
+ 	head, tail *xdProgEnt // most recently used first
+ 	flight     map[xdProgKey]*xdProgFlight
+ 	ghost      map[xdProgKey]struct{} // keys decoded once and not admitted (bounded FIFO)
+-	gq         []xdProgKey
++	gq         []*[xdProgGhostBlock]xdProgKey
+ 	gi         int
+ 	// next maps content to where its last served range ended (bounded FIFO): a request that continues it is
+ 	// part of a sequential scan and admits the units it decodes on their first sighting.
+ 	next map[[32]byte]int64
+-	nq   [][32]byte
++	nq   []*[xdProgScanBlock][32]byte
+ 	ni   int
+ 	gen  uint64 // DF50: advanced by every purge; an admission prepared under an older one is refused
+ 	st   struct{ hits, first, misses, admits, evictions, waits, stale atomic.Int64 }
+@@ -92792,7 +92792,12 @@
+ // benchmarking and test switch, not a supported tuning interface.
+ var xdProgCacheDefaultBytes int64 = 16 << 20
+ 
+-const xdProgGhostKeys = 4096
++const (
++	xdProgGhostKeys  = 4096
++	xdProgGhostBlock = 64
++	xdProgScanKeys   = 1024
++	xdProgScanBlock  = 32
++)
+ 
+ func xdProgCacheBytes() int64 {
+ 	if v := os.Getenv("ZEROS3_XD_PROG_CACHE_MIB"); v != "" {
+@@ -92808,12 +92813,9 @@
+ 		return nil
+ 	}
+ 	return &xdProgCache{budget: budget, m: map[xdProgKey]*xdProgEnt{}, flight: map[xdProgKey]*xdProgFlight{},
+-		ghost: map[xdProgKey]struct{}{}, gq: make([]xdProgKey, xdProgGhostKeys),
+-		next: map[[32]byte]int64{}, nq: make([][32]byte, xdProgScanKeys)}
++		ghost: map[xdProgKey]struct{}{}, next: map[[32]byte]int64{}}
+ }
+ 
+-const xdProgScanKeys = 1024
+-
+ // continues records that a served range of content sha ends at end and reports whether it starts where the
+ // previous served range of the same content ended (a sequential scan by consecutive requests).
+ func (c *xdProgCache) continues(sha [32]byte, start, end int64) bool {
+@@ -92824,10 +92826,20 @@
+ 	defer c.mu.Unlock()
+ 	last, ok := c.next[sha]
+ 	if !ok {
+-		if old := c.nq[c.ni]; old != ([32]byte{}) {
++		if c.nq == nil {
++			c.nq = make([]*[xdProgScanBlock][32]byte, xdProgScanKeys/xdProgScanBlock)
++		}
++		i := c.ni / xdProgScanBlock
++		blk := c.nq[i]
++		if blk == nil {
++			blk = new([xdProgScanBlock][32]byte)
++			c.nq[i] = blk
++		}
++		j := c.ni % xdProgScanBlock
++		if old := blk[j]; old != ([32]byte{}) {
+ 			delete(c.next, old)
+ 		}
+-		c.nq[c.ni], c.ni = sha, (c.ni+1)%len(c.nq)
++		blk[j], c.ni = sha, (c.ni+1)%xdProgScanKeys
+ 	}
+ 	c.next[sha] = end
+ 	return ok && start > 0 && last == start
+@@ -92873,11 +92885,24 @@
+ 	c.mu.Lock()
+ 	c.gen++
+ 	c.m, c.head, c.tail, c.bytes = map[xdProgKey]*xdProgEnt{}, nil, nil, 0
++	c.clearHistory()
++	c.mu.Unlock()
++}
++
++// clearHistory resets both rings without allocating unused blocks. Called with mu held.
++func (c *xdProgCache) clearHistory() {
+ 	c.ghost, c.gi = map[xdProgKey]struct{}{}, 0
+-	clear(c.gq)
++	for _, blk := range c.gq {
++		if blk != nil {
++			clear(blk[:])
++		}
++	}
+ 	c.next, c.ni = map[[32]byte]int64{}, 0
+-	clear(c.nq)
+-	c.mu.Unlock()
++	for _, blk := range c.nq {
++		if blk != nil {
++			clear(blk[:])
++		}
++	}
+ }
+ 
+ // generation is the current purge generation (0 for a nil cache).
+@@ -92910,10 +92935,7 @@
+ 		e = next
+ 	}
+ 	c.gen++
+-	c.ghost, c.gi = map[xdProgKey]struct{}{}, 0
+-	clear(c.gq)
+-	c.next, c.ni = map[[32]byte]int64{}, 0
+-	clear(c.nq)
++	c.clearHistory()
+ }
+ 
+ // load returns the compiled frame k, from the cache or from decode (coalesced with a concurrent decode of
+@@ -92982,10 +93004,20 @@
+ 
+ // remember notes a first sighting of k (bounded FIFO). Called with mu held.
+ func (c *xdProgCache) remember(k xdProgKey) {
+-	if old := c.gq[c.gi]; old != (xdProgKey{}) {
++	if c.gq == nil {
++		c.gq = make([]*[xdProgGhostBlock]xdProgKey, xdProgGhostKeys/xdProgGhostBlock)
++	}
++	i := c.gi / xdProgGhostBlock
++	blk := c.gq[i]
++	if blk == nil {
++		blk = new([xdProgGhostBlock]xdProgKey)
++		c.gq[i] = blk
++	}
++	j := c.gi % xdProgGhostBlock
++	if old := blk[j]; old != (xdProgKey{}) {
+ 		delete(c.ghost, old)
+ 	}
+-	c.gq[c.gi], c.gi = k, (c.gi+1)%len(c.gq)
++	blk[j], c.gi = k, (c.gi+1)%xdProgGhostKeys
+ 	c.ghost[k] = struct{}{}
+ }
+ 
+@@ -106321,7 +106353,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1846deaba79b5fff27f7c0ade19d4e17e67963ab8bb0393ab9aa49a15bcc88fd"
++const rgProducerSource = "76443bea4555db5f97dd38540726d493f56d8aeb2233700b44da706f07bced84"
+ 
+ // END rgProducerSource
+ 

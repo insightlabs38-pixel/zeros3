@@ -1,0 +1,27 @@
+MA2106 pinned DF81 segmented program cache histories; run.exit=0
+144 proof envelope/layout rows identical; 54 exact signed responses.
+Focus:
+--- PASS: TestMA2053ReleaseEnvelopeAndLayout (6.59s)
+--- PASS: TestMA2063SignedReleaseLifecycle (2.37s)
+--- PASS: TestMA2106BoundedLazyHistories (0.00s)
+--- PASS: TestDF45ProducerIdentity (4.12s)
+--- PASS: TestDF50PurgeFences (0.00s)
+--- PASS: TestDF50ConcurrentPurge (0.05s)
+Race:
+--- PASS: TestMA2063SignedReleaseLifecycle (26.35s)
+--- PASS: TestMA2106BoundedLazyHistories (0.03s)
+--- PASS: TestDF50PurgeFences (0.00s)
+--- PASS: TestDF50ConcurrentPurge (0.18s)
+Linux builds:
+amd64 5076e78e96b59e4f3ebc5311376ea940c71fb1805fade8365f6dd0a4c3dbf70a
+arm64 40ea7a216ed02ea231455dec28e84d28e2b87ed24c051267479799a4b6c2e1e5
+Fresh pinned application:
+patching file zeros3.go
+68fccdd48e79e20b5606cf584db1eb3a54699c46
+Raw log SHA-256:
+b2134b07bc87dc53326d3e1e658b530fe3cd65cdd05a920d273af33ed19dbc5b  raw/focus.log
+5725487b2c2cae071dd5698753ee7a2b0cdd0a521b97863bcb1c8fae5d772653  raw/race.log
+e4871e530345b214599c31e3f3d5246be8742e96f2f2ba64892ea1d31919001a  raw/build-amd64.log
+edaa8c25c0dd6a6fd39c8716adaebc7b826f7419a884c834bc0e96051f033e13  raw/build-arm64.log
+a114d75957f07d4f267cb77678f36ab42a480eedbb479aa4b4aa7053bd76f657  raw/portable-stage.log
+ea45119bce790df96fe259749935aa4627593e31c0042b937a343fe5c8abe438  raw/producer.log
