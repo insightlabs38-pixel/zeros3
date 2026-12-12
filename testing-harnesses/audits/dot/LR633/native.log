@@ -1,0 +1,34 @@
+=== RUN   TestLR633DefaultCohortRecall
+=== RUN   TestLR633DefaultCohortRecall/curl-0
+    lr633_test.go:152: LR633 offload packs=57 objects=57 bundles=0 kept_meta=1
+    lr633_test.go:209: LR633 topology curl-0 objects=57 max_requested_members=1
+    lr633_test.go:246: LR633 row curl-0 packs=57 stock_gets=57 candidate_gets=57 stock_bytes=94920197 candidate_bytes=94920197 stock_wall_ms=320.40 candidate_wall_ms=300.98
+=== RUN   TestLR633DefaultCohortRecall/curl-15
+    lr633_test.go:152: LR633 offload packs=57 objects=57 bundles=0 kept_meta=1
+    lr633_test.go:209: LR633 topology curl-15 objects=57 max_requested_members=1
+    lr633_test.go:246: LR633 row curl-15 packs=57 stock_gets=57 candidate_gets=57 stock_bytes=94920197 candidate_bytes=94920197 stock_wall_ms=1552.16 candidate_wall_ms=1690.24
+=== RUN   TestLR633DefaultCohortRecall/nginx-0
+    lr633_test.go:152: LR633 offload packs=19 objects=19 bundles=0 kept_meta=1
+    lr633_test.go:209: LR633 topology nginx-0 objects=19 max_requested_members=1
+    lr633_test.go:246: LR633 row nginx-0 packs=19 stock_gets=19 candidate_gets=19 stock_bytes=29228677 candidate_bytes=29228677 stock_wall_ms=85.39 candidate_wall_ms=83.42
+=== RUN   TestLR633DefaultCohortRecall/nginx-15
+    lr633_test.go:152: LR633 offload packs=19 objects=19 bundles=0 kept_meta=1
+    lr633_test.go:209: LR633 topology nginx-15 objects=19 max_requested_members=1
+    lr633_test.go:246: LR633 row nginx-15 packs=19 stock_gets=19 candidate_gets=19 stock_bytes=29228677 candidate_bytes=29228677 stock_wall_ms=623.46 candidate_wall_ms=484.12
+=== RUN   TestLR633DefaultCohortRecall/zstd-0
+    lr633_test.go:152: LR633 offload packs=20 objects=20 bundles=0 kept_meta=1
+    lr633_test.go:209: LR633 topology zstd-0 objects=20 max_requested_members=1
+    lr633_test.go:246: LR633 row zstd-0 packs=20 stock_gets=20 candidate_gets=20 stock_bytes=32531461 candidate_bytes=32531461 stock_wall_ms=120.98 candidate_wall_ms=133.55
+=== RUN   TestLR633DefaultCohortRecall/zstd-15
+    lr633_test.go:152: LR633 offload packs=20 objects=20 bundles=0 kept_meta=1
+    lr633_test.go:209: LR633 topology zstd-15 objects=20 max_requested_members=1
+    lr633_test.go:246: LR633 row zstd-15 packs=20 stock_gets=20 candidate_gets=20 stock_bytes=32531461 candidate_bytes=32531461 stock_wall_ms=413.49 candidate_wall_ms=452.49
+--- PASS: TestLR633DefaultCohortRecall (14.66s)
+    --- PASS: TestLR633DefaultCohortRecall/curl-0 (3.18s)
+    --- PASS: TestLR633DefaultCohortRecall/curl-15 (5.93s)
+    --- PASS: TestLR633DefaultCohortRecall/nginx-0 (0.78s)
+    --- PASS: TestLR633DefaultCohortRecall/nginx-15 (1.70s)
+    --- PASS: TestLR633DefaultCohortRecall/zstd-0 (1.01s)
+    --- PASS: TestLR633DefaultCohortRecall/zstd-15 (2.04s)
+PASS
+ok  	zeros3	14.668s
