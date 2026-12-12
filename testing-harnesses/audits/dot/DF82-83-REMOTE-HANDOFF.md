@@ -17,3 +17,11 @@ Read-only baseline `0796cc9ed88035b0f0ab2eb330faddd6a65dd936`, engine `649a7525f
 - MA2334 strips test toggles from single-choice borrowing and checks the clean candidate's budget, expiry, purge, retirement, same-shard priority, signed readback and producer identity.
 
 Restore from the pinned root source and the individual published harness folders. `ma2328/fetch-fixtures.sh` pins the two public tarballs. Stop any duplicate run if the exact phase receipt already exists; these staged scripts do not count as completed validation. New evidence replaces the pertinent line above.
+
+## Verified and staged follow-ons
+
+- [MA2332](ma2332/README.md): clean dense-sidecar patch, focused and race checks plus both Linux builds. [MA2335](ma2335/README.md) shows that tightening the sidecar budget at an equal byte number can force all requests in a just-fitting loop to reparse, so it is intentionally excluded.
+- [MA2334](ma2334/README.md): clean single-choice verified span borrowing patch, focused signed lifecycle, race and both Linux builds. Exact clean replay MA2337 is staged.
+- [MA2331](ma2331/README.md): intrusive LRU kept the exact order and removed a linear search/copy on cached directory access. Do not interpret the hot microbenchmark as whole-object throughput; MA2339 runs signed requests with zero versus 2,048 preloaded authentic sidecar aliases. MA2340 prepares the exact clean order-only patch.
+- [MA2336](ma2336/README.md): remote block-table scratch corrected control, 3→1 parser allocations on eligible tables but no durable serving speedup; not selected. MA2338 examines separately whether offload writers can read table and dictionary bytes directly into the sidecar output arena rather than allocate/copy a temporary for each.
+- [Recovery](run-tools/REMOTE-RECOVERY.md) was tested into a fresh temporary root with 350 source blobs and 43 audit files. It does not rerun tests or change Git refs.
