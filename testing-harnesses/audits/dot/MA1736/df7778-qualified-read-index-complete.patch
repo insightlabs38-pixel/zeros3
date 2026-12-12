@@ -1,0 +1,213 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -50148,10 +50148,11 @@
+ }
+ 
+ type remoteReadIndex struct {
+-	rawLog  uint8
+-	align   int64
+-	entries []remoteReadEntry
+-	bytes   int64
++	rawLog uint8
++	align  int64
++	raw    []byte
++	starts []int // starts plus an ending sentinel
++	bytes  int64
+ }
+ 
+ // rawGrid returns where the second raw block of a record whose payload is
+@@ -50174,11 +50175,32 @@
+ }
+ 
+ func (ri *remoteReadIndex) find(off uint64) (remoteReadEntry, bool) {
+-	i, ok := slices.BinarySearchFunc(ri.entries, off, func(e remoteReadEntry, off uint64) int { return cmp.Compare(e.off, off) })
+-	if !ok {
++	n := len(ri.starts) - 1
++	if n <= 0 {
++		return remoteReadEntry{}, false
++	}
++	i := sort.Search(n, func(i int) bool {
++		raw := ri.raw[remoteReadIndexHeader+i*remoteReadIndexEntry:]
++		return binary.LittleEndian.Uint64(raw) >= off
++	})
++	if i == n {
++		return remoteReadEntry{}, false
++	}
++	raw := ri.raw[remoteReadIndexHeader+i*remoteReadIndexEntry:]
++	if binary.LittleEndian.Uint64(raw) != off {
+ 		return remoteReadEntry{}, false
+ 	}
+-	return ri.entries[i], true
++	return ri.entryAt(i), true
++}
++
++func (ri *remoteReadIndex) entryCount() int {
++	return max(0, len(ri.starts)-1)
++}
++
++func (ri *remoteReadIndex) entryAt(i int) remoteReadEntry {
++	raw := ri.raw[remoteReadIndexHeader+i*remoteReadIndexEntry:]
++	lo, hi := ri.starts[i], ri.starts[i+1]
++	return remoteReadEntry{off: binary.LittleEndian.Uint64(raw), kind: raw[8], data: ri.raw[lo:hi:hi]}
+ }
+ 
+ // isBlockedCodec reports a restartable record layout (block header and table first).
+@@ -50192,6 +50214,9 @@
+ 	if err != nil {
+ 		return nil, err
+ 	}
++	if allRawEntries(entries) {
++		return buildRawRemoteReadIndex(f, size, id, entries, bodySHA, remoteRawBlockLog, objectOffset)
++	}
+ 	h := sha256.New()
+ 	if _, err := io.Copy(h, io.NewSectionReader(f, 0, size-packFooterSize)); err != nil {
+ 		return nil, err
+@@ -50282,6 +50307,88 @@
+ 	return append(head, data...), nil
+ }
+ 
++// buildRawRemoteReadIndex validates record and body identities and builds the
++// raw lookup table in one bounded pass. Mixed codecs use the original builder.
++func buildRawRemoteReadIndex(f io.ReaderAt, size int64, id string, entries []packEntry, expected [32]byte, log uint8, offset int64) ([]byte, error) {
++	var e error
++	if hex.EncodeToString(expected[:]) != id {
++		return nil, fmt.Errorf("unexpected index pack identity")
++	}
++	align := (-offset) & ((1 << log) - 1)
++	nEntries, mx, nHashes := 0, 0, int64(0)
++	for _, entry := range entries {
++		if entry.codec != packCodecRaw {
++			return nil, errNoSpan
++		}
++		mx = max(mx, int(entry.stored))
++		if entry.logical <= 1<<log {
++			continue
++		}
++		_, n := rawGrid(int64(entry.off), int64(entry.logical), align, log)
++		nEntries++
++		nHashes += n
++	}
++	if nHashes > size/sha256.Size {
++		return nil, fmt.Errorf("invalid verified grid geometry")
++	}
++	meta := make([]byte, 0, 16+nEntries*16)
++	meta = append(meta, remoteReadIndexMagic...)
++	meta = append(meta, remoteReadIndexVersion, log, 0, 0)
++	meta = binary.LittleEndian.AppendUint32(meta, uint32(nEntries))
++	meta = binary.LittleEndian.AppendUint32(meta, uint32(align))
++	digests := make([]byte, 0, int(nHashes)*sha256.Size)
++	h := sha256.New()
++	r := bufio.NewReaderSize(io.TeeReader(io.NewSectionReader(f, 0, size-packFooterSize), h), 64<<10)
++	if _, e = io.CopyN(io.Discard, r, packHeaderSize); e != nil {
++		return nil, e
++	}
++	var got, want [packRecordHeaderSize]byte
++	buf := make([]byte, mx)
++	for _, entry := range entries {
++		depth := entry.recHdr()
++		if _, e = io.ReadFull(r, got[:depth]); e != nil {
++			return nil, e
++		}
++		putPackRecordHeader(want[:], entry)
++		if !bytes.Equal(got[:depth], want[:depth]) {
++			return nil, fmt.Errorf("unexpected verified pack header")
++		}
++		p := buf[:entry.stored]
++		if _, e = io.ReadFull(r, p); e != nil {
++			return nil, e
++		}
++		if sha256.Sum256(p) != entry.sha {
++			return nil, fmt.Errorf("unexpected raw payload identity")
++		}
++		if entry.logical <= 1<<log {
++			continue
++		}
++		o := int64(entry.off)
++		g1, n := rawGrid(o, int64(entry.logical), align, log)
++		for k := range n {
++			lo, hi := int64(0), g1-o
++			if k > 0 {
++				lo, hi = hi+(k-1)<<log, hi+k<<log
++			}
++			sum := sha256.Sum256(p[lo:min(hi, int64(entry.logical))])
++			digests = append(digests, sum[:]...)
++		}
++		meta = binary.LittleEndian.AppendUint64(meta, entry.off)
++		meta = append(meta, remoteReadRaw, 0, 0, 0)
++		meta = binary.LittleEndian.AppendUint32(meta, uint32(n*sha256.Size))
++	}
++	if _, e = io.Copy(io.Discard, r); e != nil {
++		return nil, e
++	}
++	if !bytes.Equal(h.Sum(nil), expected[:]) {
++		return nil, fmt.Errorf("remote: pack %s does not hash to its id; nothing was published", id)
++	}
++	if nEntries == 0 {
++		return nil, nil
++	}
++	return append(meta, digests...), nil
++}
++
+ // parseRemoteReadIndex validates a read index; the entries alias b.
+ func parseRemoteReadIndex(b []byte) (*remoteReadIndex, error) {
+ 	bad := func(why string) (*remoteReadIndex, error) { return nil, fmt.Errorf("read index: %s", why) }
+@@ -50297,16 +50404,20 @@
+ 		return bad("bad entry count")
+ 	}
+ 	at := remoteReadIndexHeader + int(count)*remoteReadIndexEntry
+-	ri.entries = make([]remoteReadEntry, count)
+-	for i := range ri.entries {
++	ri.raw = b
++	ri.starts = make([]int, int(count)+1)
++	ri.bytes = int64(cap(b)) + int64(cap(ri.starts))*(strconv.IntSize/8)
++	var prev uint64
++	for i := range int(count) {
+ 		e := b[remoteReadIndexHeader+i*remoteReadIndexEntry:]
+ 		off, kind, n := binary.LittleEndian.Uint64(e), e[8], int(binary.LittleEndian.Uint32(e[12:16]))
+-		if kind > remoteReadRecord || e[9]|e[10]|e[11] != 0 || i > 0 && off <= ri.entries[i-1].off || n > len(b)-at {
++		if kind > remoteReadRecord || e[9]|e[10]|e[11] != 0 || i > 0 && off <= prev || n > len(b)-at {
+ 			return bad(fmt.Sprintf("bad entry %d", i))
+ 		}
+-		ri.entries[i] = remoteReadEntry{off: off, kind: kind, data: b[at : at+n : at+n]}
++		ri.starts[i], prev = at, off
+ 		at += n
+ 	}
++	ri.starts[len(ri.starts)-1] = at
+ 	if at != len(b) {
+ 		return bad("entries do not tile the index")
+ 	}
+@@ -105844,7 +105955,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "947614292d7a587ba8b3a5a7b0689846bab29ccda1dd71d2b88c76e56678d151"
++const rgProducerSource = "0a8af7935e3e18551bd9256e4e6d44c30a99118494179ad365040024760a7491"
+ 
+ // END rgProducerSource
+ 
+--- a/zeros3_df23_test.go
++++ b/zeros3_df23_test.go
+@@ -231,7 +231,7 @@
+ 			b := slices.Clone(good)
+ 			b[i] ^= d
+ 			ri, err := parseRemoteReadIndex(b)
+-			if err == nil && (len(ri.entries) != 1 || len(ri.entries[0].data) != 32) {
++			if err == nil && (ri.entryCount() != 1 || len(ri.entryAt(0).data) != 32) {
+ 				t.Fatalf("byte %d: accepted an inconsistent index", i)
+ 			}
+ 		}
+@@ -253,10 +253,11 @@
+ 		if err != nil {
+ 			return
+ 		}
+-		total := remoteReadIndexHeader + len(ri.entries)*remoteReadIndexEntry
+-		for i, e := range ri.entries {
++		total := remoteReadIndexHeader + ri.entryCount()*remoteReadIndexEntry
++		for i := range ri.entryCount() {
++			e := ri.entryAt(i)
+ 			total += len(e.data)
+-			if i > 0 && e.off <= ri.entries[i-1].off {
++			if i > 0 && e.off <= ri.entryAt(i-1).off {
+ 				t.Fatal("unsorted entries accepted")
+ 			}
+ 		}
