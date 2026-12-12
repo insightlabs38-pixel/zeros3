@@ -1,0 +1,37 @@
+=== RUN   TestMA1732CompactRawReadIndexLookup
+=== RUN   TestMA1732CompactRawReadIndexLookup/archive
+    ma1732_test.go:48: MA1732 layout fixture=archive entries=27 encoded=4768 old_estimated_live=5848 compact_charged=4992
+    ma1732_test.go:71: MA1732 row fixture=archive pair=0 arm=0 parse_ns=24166 parse_alloc=38400 find_ns=1692412
+    ma1732_test.go:71: MA1732 row fixture=archive pair=0 arm=1 parse_ns=8653 parse_alloc=9728 find_ns=1008350
+    ma1732_test.go:71: MA1732 row fixture=archive pair=1 arm=1 parse_ns=14071 parse_alloc=9728 find_ns=975561
+    ma1732_test.go:71: MA1732 row fixture=archive pair=1 arm=0 parse_ns=24056 parse_alloc=38400 find_ns=1498249
+    ma1732_test.go:71: MA1732 row fixture=archive pair=2 arm=0 parse_ns=26890 parse_alloc=38400 find_ns=1559882
+    ma1732_test.go:71: MA1732 row fixture=archive pair=2 arm=1 parse_ns=19419 parse_alloc=9728 find_ns=1007098
+    ma1732_test.go:71: MA1732 row fixture=archive pair=3 arm=1 parse_ns=10535 parse_alloc=9728 find_ns=1008290
+    ma1732_test.go:71: MA1732 row fixture=archive pair=3 arm=0 parse_ns=27812 parse_alloc=38400 find_ns=1515856
+    ma1732_test.go:71: MA1732 row fixture=archive pair=4 arm=0 parse_ns=24407 parse_alloc=38400 find_ns=1464388
+    ma1732_test.go:71: MA1732 row fixture=archive pair=4 arm=1 parse_ns=33400 parse_alloc=9728 find_ns=1011686
+    ma1732_test.go:71: MA1732 row fixture=archive pair=5 arm=1 parse_ns=13901 parse_alloc=9728 find_ns=1014500
+    ma1732_test.go:71: MA1732 row fixture=archive pair=5 arm=0 parse_ns=27741 parse_alloc=38400 find_ns=1477008
+    ma1732_test.go:71: MA1732 row fixture=archive pair=6 arm=0 parse_ns=14221 parse_alloc=38400 find_ns=1511088
+    ma1732_test.go:71: MA1732 row fixture=archive pair=6 arm=1 parse_ns=8723 parse_alloc=9728 find_ns=981861
+=== RUN   TestMA1732CompactRawReadIndexLookup/dense
+    ma1732_test.go:48: MA1732 layout fixture=dense entries=4096 encoded=335760 old_estimated_live=499600 compact_charged=368536
+    ma1732_test.go:71: MA1732 row fixture=dense pair=0 arm=0 parse_ns=3887132 parse_alloc=5244416 find_ns=8427389
+    ma1732_test.go:71: MA1732 row fixture=dense pair=0 arm=1 parse_ns=949562 parse_alloc=1313280 find_ns=6304487
+    ma1732_test.go:71: MA1732 row fixture=dense pair=1 arm=1 parse_ns=716621 parse_alloc=1313280 find_ns=5609909
+    ma1732_test.go:71: MA1732 row fixture=dense pair=1 arm=0 parse_ns=3039413 parse_alloc=5244416 find_ns=6642677
+    ma1732_test.go:71: MA1732 row fixture=dense pair=2 arm=0 parse_ns=3688892 parse_alloc=5244416 find_ns=6920325
+    ma1732_test.go:71: MA1732 row fixture=dense pair=2 arm=1 parse_ns=784006 parse_alloc=1313280 find_ns=5914384
+    ma1732_test.go:71: MA1732 row fixture=dense pair=3 arm=1 parse_ns=644121 parse_alloc=1313280 find_ns=5889040
+    ma1732_test.go:71: MA1732 row fixture=dense pair=3 arm=0 parse_ns=4631839 parse_alloc=5244416 find_ns=6869299
+    ma1732_test.go:71: MA1732 row fixture=dense pair=4 arm=0 parse_ns=4666562 parse_alloc=5244416 find_ns=7053537
+    ma1732_test.go:71: MA1732 row fixture=dense pair=4 arm=1 parse_ns=750756 parse_alloc=1313280 find_ns=5558267
+    ma1732_test.go:71: MA1732 row fixture=dense pair=5 arm=1 parse_ns=947553 parse_alloc=1313280 find_ns=5456899
+    ma1732_test.go:71: MA1732 row fixture=dense pair=5 arm=0 parse_ns=3536503 parse_alloc=5244416 find_ns=6599241
+    ma1732_test.go:71: MA1732 row fixture=dense pair=6 arm=0 parse_ns=4599556 parse_alloc=5244416 find_ns=19133433
+    ma1732_test.go:71: MA1732 row fixture=dense pair=6 arm=1 parse_ns=575352 parse_alloc=1313280 find_ns=5603330
+--- PASS: TestMA1732CompactRawReadIndexLookup (0.48s)
+    --- PASS: TestMA1732CompactRawReadIndexLookup/archive (0.03s)
+    --- PASS: TestMA1732CompactRawReadIndexLookup/dense (0.45s)
+PASS
