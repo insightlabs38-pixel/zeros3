@@ -1,0 +1,840 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -1271,6 +1271,21 @@
+ // entry may not be durable yet. It returns the directories it created so a
+ // failed publication can remove them again.
+ func (s *Store) casEnsureShardDirs(files []casStaged) (created []string, err error) {
++	// Readiness remains advisory: casPublishClaimed still repairs a stale path
++	// after a failed rename. The slow path retains all claims and fsyncs.
++	if !pubAblate.noDirCache {
++		allReady := true
++		for _, f := range files {
++			a, b := f.sum[0], f.sum[1]
++			if !s.aaReady(a) || !s.bbReady(a, b) {
++				allReady = false
++				break
++			}
++		}
++		if allReady {
++			return nil, nil
++		}
++	}
+ 	chunks := filepath.Join(s.root, "chunks")
+ 	aaDir := func(a byte) string { return filepath.Join(chunks, fmt.Sprintf("%02x", a)) }
+ 	bbDir := func(a, b byte) string { return filepath.Join(aaDir(a), fmt.Sprintf("%02x", b)) }
+@@ -5050,7 +5065,7 @@
+ 		uniq bool // a level's primaries: digests strictly increasing
+ 	}
+ 	runs := make([]run, 0, 2*len(levels))
+-	total := 0
++	total, residentRows := 0, 0
+ 	for _, ix := range levels {
+ 		if len(ix.recs) > 0 {
+ 			runs = append(runs, run{ix.recs, true})
+@@ -5059,8 +5074,16 @@
+ 			runs = append(runs, run{ix.dups, false})
+ 		}
+ 		total += ix.size()
++		residentRows += len(ix.recs) + len(ix.dups)
+ 	}
+ 	out := &locIndex{recs: make([]locRec, 0, total)}
++	// Fixed-size sharing is only for a large merge of fully resident rows.
++	useSlab := total >= 8192 && total == residentRows
++	var slab []locRec
++	dupAt := total
++	if useSlab {
++		slab = out.recs[:total]
++	}
+ 	dropped := 0
+ 	emit := func(r *locRec) {
+ 		if gone != nil && gone(r) {
+@@ -5071,7 +5094,12 @@
+ 			if out.recs[n-1].logical() != r.logical() {
+ 				onClash(&out.recs[n-1], r)
+ 			} else {
+-				out.dups = append(out.dups, *r)
++				if useSlab {
++					dupAt--
++					slab[dupAt] = *r
++				} else {
++					out.dups = append(out.dups, *r)
++				}
+ 			}
+ 			return
+ 		}
+@@ -5127,7 +5155,24 @@
+ 			runs[k].recs = r[n:]
+ 		}
+ 	}
+-	if cap(out.recs)-len(out.recs) > len(out.recs)/16+64 {
++	if useSlab {
++		n := len(out.recs)
++		if dupAt < len(slab) {
++			out.dups = slab[dupAt:len(slab):len(slab)]
++			slices.Reverse(out.dups)
++		}
++		if dupAt-n > (n+len(out.dups))/16+64 {
++			compact := make([]locRec, n+len(out.dups))
++			copy(compact, out.recs)
++			copy(compact[n:], out.dups)
++			out.recs = compact[:n:n]
++			if n < len(compact) {
++				out.dups = compact[n:len(compact):len(compact)]
++			}
++		} else {
++			out.recs = out.recs[:n:n]
++		}
++	} else if cap(out.recs)-len(out.recs) > len(out.recs)/16+64 {
+ 		out.recs = slices.Clip(append(make([]locRec, 0, len(out.recs)), out.recs...))
+ 	}
+ 	if dropped > 0 {
+@@ -9833,6 +9878,10 @@
+ // and digest, and the cache drops every handle whenever the pack snapshot changes.
+ type packHandles struct {
+ 	st *packState
++	// Only workers with safely bounded raw-view lifetimes set this.
++	// Serving has an owned buffer; staging may lend a private, capped span.
++	verifyScratch *[]byte
++
+ 	// fds: a serving read borrows descriptors from the store's cache
+ 	// (section 4c) instead of opening its own (DF55: a GET whose manifest is a
+ 	// segment record opened and closed the segment every time).
+@@ -9942,7 +9991,18 @@
+ 	}
+ 	e := st.locEntry(sum, loc)
+ 	rh := e.recHdr()
+-	buf := make([]byte, rh+int64(loc.stored))
++	size := int(rh) + int(loc.stored)
++	var buf []byte
++	if h != nil && h.verifyScratch != nil && loc.codec == packCodecRaw {
++		prior := *h.verifyScratch
++		if cap(prior) < size {
++			prior = make([]byte, size)
++			*h.verifyScratch = prior
++		}
++		buf = prior[:size]
++	} else {
++		buf = make([]byte, size)
++	}
+ 	if _, err := f.ReadAt(buf, int64(loc.off)-rh); err != nil {
+ 		h.close()
+ 		return nil, fmt.Errorf("pack: reading chunk %x: %w", sum, err)
+@@ -13272,7 +13332,8 @@
+ 	pd     *pdEncoder // small records (DF44)
+ 	// carry, when set, names cold source records a cold pack may copy
+ 	// unchanged when it keeps their dictionary (DF46); read-only once set.
+-	carry *coldCarry
++	carry           *coldCarry
++	transportDecode []byte
+ }
+ 
+ // packDict is the dictionary of one pack being staged. It is written twice: as
+@@ -16368,12 +16429,11 @@
+ 	}
+ }
+ 
+-// disown hands the pending records, views included, to the caller; the owned
+-// buffers are then left to the collector instead of being recycled.
+-func (k *segSink) disown() []segRecord {
+-	recs := k.recs
++// disown transfers the pending records and the owner of their chunk views.
++func (k *segSink) disown() ([]segRecord, *cdcChunker) {
++	recs, owner := k.recs, k.own
+ 	k.recs, k.bytes, k.own = nil, 0, nil
+-	return recs
++	return recs, owner
+ }
+ 
+ // =============================================================================
+@@ -16693,26 +16753,28 @@
+ // prepareDeferred marshals man and takes over the records a small request has
+ // not written yet; they are written with the root commit's unit. ok is false
+ // when the manifest is too large to be a record (the caller publishes as before).
+-func (s *Store) prepareDeferred(man manifestV1, ing *ingestResult) (id string, sum [32]byte, recs []segRecord, ok bool, err error) {
++func (s *Store) prepareDeferred(man manifestV1, ing *ingestResult) (id string, sum [32]byte, recs []segRecord, owner *cdcChunker, ok bool, err error) {
+ 	data, err := s.marshalManifest(man)
+ 	if err != nil {
+-		return "", sum, nil, false, err
++		return "", sum, nil, nil, false, err
+ 	}
+ 	if len(data) > segInlineManifestMax {
+-		return "", sum, nil, false, nil
++		return "", sum, nil, nil, false, nil
+ 	}
+ 	sum = sha256.Sum256(data)
+ 	if ing != nil {
+ 		if ss := ing.seg; ss != nil {
+ 			ing.seg, ing.finish = nil, nil
+-			recs = append(recs, ss.disown()...)
++			owned, body := ss.disown()
++			recs = append(recs, owned...)
++			owner = body
+ 		} else if err := ing.finishIngest(); err != nil {
+-			return "", sum, nil, false, err
++			return "", sum, nil, nil, false, err
+ 		}
+ 	}
+ 	s.mpinManifest(man.ManifestUUID, sum, man.ObjectSHA256)
+ 	recs = append(recs, segRecord{sum: sum, data: data})
+-	return man.ManifestUUID, sum, recs, true, nil
++	return man.ManifestUUID, sum, recs, owner, true, nil
+ }
+ 
+ // txnRedo runs at an owner open of a txnpub store, before the journal is
+@@ -27963,7 +28025,13 @@
+ 		// commit's publication unit, behind one barrier.
+ 		var recs []segRecord
+ 		var ok bool
+-		id, sum, recs, ok, err = s.prepareDeferred(i.man, i.ingested)
++		var owner *cdcChunker
++		id, sum, recs, owner, ok, err = s.prepareDeferred(i.man, i.ingested)
++		if owner != nil {
++			// The root queue joins the segment commit before returning, so its
++			// readers are done with the views. Defer also covers early unwinding.
++			defer owner.release()
++		}
+ 		if err != nil {
+ 			return nil, fmt.Errorf("manifest publish failed: %w", err)
+ 		}
+@@ -39236,30 +39304,33 @@
+ 	return int(next), nil
+ }
+ 
+-// planPackBatches splits candidates (already in deterministic order) into
+-// packs of at least target bytes; a short tail joins the previous pack, or
+-// is deferred when it is the only data and under min.
++// planPackBatches splits the already ordered candidates into capped, borrowed
++// slices. Callers finish sorting the input first and treat the returned
++// slices as read-only. A short tail joins its preceding pack, or is deferred.
+ func planPackBatches(cands []compactCandidate, target, min int64) (batches [][]compactCandidate, deferred []compactCandidate) {
+-	var cur []compactCandidate
+-	var curBytes int64
+-	for _, c := range cands {
+-		cur = append(cur, c)
+-		curBytes += c.size + packRecordHeaderSize
+-		if curBytes >= target {
+-			batches = append(batches, cur)
+-			cur, curBytes = nil, 0
+-		}
+-	}
+-	switch {
+-	case len(cur) == 0:
+-	case curBytes >= min:
+-		batches = append(batches, cur)
+-	case len(batches) > 0:
+-		batches[len(batches)-1] = append(batches[len(batches)-1], cur...)
+-	default:
+-		deferred = cur
+-	}
+-	return batches, deferred
++	var bytes int64
++	start := 0
++	for i, c := range cands {
++		bytes += c.size + packRecordHeaderSize
++		if bytes >= target {
++			end := i + 1
++			batches = append(batches, cands[start:end:end])
++			start, bytes = end, 0
++		}
++	}
++	end := len(cands)
++	if start == end {
++		return batches, nil
++	}
++	if bytes >= min {
++		return append(batches, cands[start:end:end]), nil
++	}
++	if len(batches) == 0 {
++		return nil, cands[start:end:end]
++	}
++	i := len(batches) - 1
++	batches[i] = cands[start-len(batches[i]) : end : end]
++	return batches, nil
+ }
+ 
+ // compactStore opens storeDir under exclusive ownership and compacts it.
+@@ -39909,7 +39980,7 @@
+ 	return s.stagePackWithin(t, batch, read, skip, comp, -1, nil, nil)
+ }
+ 
+-func (s *Store) stagePackWithin(t tier, batch []compactCandidate, read func([32]byte) ([]byte, error), skip func(compactCandidate, error) error, comp *packCompressor, stageBytes int64, checkpoint func() error, bodyHash *[32]byte) (string, []packEntry, error) {
++func (s *Store) stagePackWithin(t tier, batch []compactCandidate, read func([32]byte) ([]byte, error), skip func(compactCandidate, error) error, comp *packCompressor, stageBytes int64, checkpoint func() error, bodyHash *[32]byte, borrow ...*rawStageWindows) (string, []packEntry, error) {
+ 	if stageBytes >= 0 && stageBytes < packFixedBytes {
+ 		return "", nil, errMaintStageBudget
+ 	}
+@@ -39969,7 +40040,7 @@
+ 		}
+ 	}
+ 	if workers := maintWorkers(); workers > 1 && len(batch) >= 2*stageWindowRecords {
+-		if err := s.stageRecordsParallel(b, batch, read, skip, comp, workers, pause); err != nil {
++		if err := s.stageRecordsParallel(b, batch, read, skip, comp, workers, pause, borrow...); err != nil {
+ 			b.Abort()
+ 			return "", nil, err
+ 		}
+@@ -39988,7 +40059,18 @@
+ 				}
+ 				continue
+ 			}
+-			data, err := read(c.sum)
++			var data []byte
++			var err error
++			if comp == nil && len(borrow) > 0 && borrow[0] != nil && c.size >= 16<<10 && c.size <= maxPackedChunkBytes {
++				w := borrow[0]
++				if need := int(c.size) + packRecordHeaderSize; cap(w.serial) < need {
++					n := min(maxPackedChunkBytes+packRecordHeaderSize, (need+32767)&^32767)
++					w.serial = make([]byte, n)
++				}
++				data, err = w.read(c.sum, w.serial)
++			} else {
++				data, err = read(c.sum)
++			}
+ 			if err != nil {
+ 				if serr := skip(c, err); serr != nil {
+ 					b.Abort()
+@@ -40284,13 +40366,40 @@
+ 	logical       int // len(data), or of the data a transported payload holds (DF46)
+ }
+ 
++// rawStageWindows belongs to one exclusive carry, and all preparation is
++// joined before its next output pack borrows the slots.
++type rawStageWindows struct {
++	read   func([32]byte, []byte) ([]byte, error)
++	slabs  [2][]byte
++	serial []byte
++}
++
+ // stageRecordsParallel fills b with the records of batch in batch order, as the
+ // serial loop does, but reads, verifies and compresses them on a bounded worker
+ // pool: windows of consecutive records are prepared concurrently while the
+ // previous window is appended. The appended bytes (and so the pack's digest)
+ // are identical to the serial result; at most two windows are in flight, each
+ // bounded by stageWindowRecords / stageWindowBytes.
+-func (s *Store) stageRecordsParallel(b *packBuilder, batch []compactCandidate, read func([32]byte) ([]byte, error), skip func(compactCandidate, error) error, tmpl *packCompressor, workers int, pause func(int64) error) error {
++// rawStageWindowCapacity is zero for windows that use ordinary owned reads.
++// Otherwise offsets (when requested) bound each worker's raw record span.
++func rawStageWindowCapacity(records []compactCandidate, offsets *[stageWindowRecords + 1]int) int {
++	n := 0
++	for i, r := range records {
++		if r.size <= 0 || r.size > stageWindowBytes {
++			return 0
++		}
++		n += int(r.size) + packRecordHeaderSize
++		if offsets != nil {
++			offsets[i+1] = n
++		}
++	}
++	if n < 1<<20 {
++		return 0
++	}
++	return n
++}
++
++func (s *Store) stageRecordsParallel(b *packBuilder, batch []compactCandidate, read func([32]byte) ([]byte, error), skip func(compactCandidate, error) error, tmpl *packCompressor, workers int, pause func(int64) error, borrow ...*rawStageWindows) error {
+ 	windowEnd := func(lo int) int {
+ 		hi, bytes := lo, int64(0)
+ 		for hi < len(batch) && hi-lo < stageWindowRecords && (hi == lo || bytes+batch[hi].size <= stageWindowBytes) {
+@@ -40299,8 +40408,38 @@
+ 		}
+ 		return hi
+ 	}
+-	prepare := func(lo, hi int) []stagedRecord {
++	// Each worker gets a disjoint capped raw-read span. The writer's
++	// synchronous packWriter.Write copy owns the data before its window
++	// can be reused; async writes/hash operate on the writer's buffers.
++	var windows *rawStageWindows
++	if len(borrow) > 0 && borrow[0] != nil && tmpl == nil {
++		windows = borrow[0]
++	}
++	prepare := func(lo, hi, slot int) []stagedRecord {
+ 		out := make([]stagedRecord, hi-lo)
++		var offsets [stageWindowRecords + 1]int
++		use := windows != nil &&
++			rawStageWindowCapacity(batch[lo:hi], &offsets) != 0
++		if use {
++			n := offsets[hi-lo]
++			if cap(windows.slabs[slot]) < n {
++				// The slot will only see every other window. Size it from those
++				// window boundaries, without reading or reserving any pack bytes.
++				// Batches with only short windows do not take a second metadata pass.
++				capacity := n
++				for next := hi; next < len(batch); {
++					same := windowEnd(next)
++					if same >= len(batch) {
++						break
++					}
++					end := windowEnd(same)
++					capacity = max(capacity, rawStageWindowCapacity(batch[same:end], nil))
++					next = end
++				}
++				windows.slabs[slot] = make([]byte, n, capacity)
++			}
++			windows.slabs[slot] = windows.slabs[slot][:n]
++		}
+ 		parallelForState(hi-lo, workers, 1, func() *packCompressor {
+ 			if tmpl == nil {
+ 				return nil
+@@ -40314,6 +40453,7 @@
+ 		}, func(c *packCompressor) {
+ 			if c != nil {
+ 				c.blk, c.dfor, c.preset, c.native, c.carry = nil, nil, false, false, nil
++				c.transportDecode = nil
+ 				stageCompressors.Put(c)
+ 			}
+ 		}, func(comp *packCompressor, k int) {
+@@ -40322,7 +40462,12 @@
+ 				r.payload, r.codec, r.logical = payload, codec, logical
+ 				return
+ 			}
+-			r.data, r.err = read(batch[lo+k].sum)
++			if use {
++				buf := windows.slabs[slot][offsets[k]:offsets[k+1]:offsets[k+1]]
++				r.data, r.err = windows.read(batch[lo+k].sum, buf)
++			} else {
++				r.data, r.err = read(batch[lo+k].sum)
++			}
+ 			if r.err != nil {
+ 				return
+ 			}
+@@ -40338,12 +40483,13 @@
+ 	}
+ 	type window struct {
+ 		lo   int
++		slot int
+ 		recs []stagedRecord
+ 	}
+-	start := func(lo int) <-chan window {
++	start := func(lo, slot int) <-chan window {
+ 		ch := make(chan window, 1)
+ 		hi := windowEnd(lo)
+-		go func() { ch <- window{lo, prepare(lo, hi)} }()
++		go func() { ch <- window{lo, slot, prepare(lo, hi, slot)} }()
+ 		return ch
+ 	}
+ 	var pending <-chan window
+@@ -40359,7 +40505,7 @@
+ 		}
+ 	}()
+ 	if len(batch) > 0 {
+-		pending = start(0)
++		pending = start(0, 0)
+ 	}
+ 	for pending != nil {
+ 		w := <-pending
+@@ -40374,7 +40520,7 @@
+ 			}
+ 		}
+ 		if next := w.lo + len(w.recs); next < len(batch) {
+-			pending = start(next)
++			pending = start(next, 1-w.slot)
+ 		}
+ 		for k, r := range w.recs {
+ 			c := batch[w.lo+k]
+@@ -40702,12 +40848,13 @@
+ 
+ // packEncoding is how replacement packs are written.
+ type packEncoding struct {
+-	Compress      bool
+-	keepUnchanged bool
+-	BlockLog      uint8 // restartable records (codec 2) of 1<<BlockLog byte blocks; 0: none
+-	Prefix        []byte
+-	maxStageBytes int64 // total bytes of simultaneously staged replacement packs
+-	verifiedRaw   bool  // raw bytes are authenticated by the sealed replacement before publication
++	privateStageFDs bool
++	Compress        bool
++	keepUnchanged   bool
++	BlockLog        uint8 // restartable records (codec 2) of 1<<BlockLog byte blocks; 0: none
++	Prefix          []byte
++	maxStageBytes   int64 // total bytes of simultaneously staged replacement packs
++	verifiedRaw     bool  // raw bytes are authenticated by the sealed replacement before publication
+ 	// order, when set, reorders the records carried into tier t (default: their source physical order).
+ 	order func(t tier, cands []compactCandidate)
+ 	// checkpoint runs before staging a replacement batch, outside publication locks.
+@@ -40726,12 +40873,13 @@
+ }
+ 
+ type repackOptions struct {
+-	Tier           string // "" or "all": every tier; otherwise only packs in that tier
+-	TargetBytes    int64
+-	MaxLivePercent int
+-	MaxSourcePacks int // zero leaves the selection unbounded
+-	DryRun         bool
+-	Compress       bool
++	exclusiveStageFDs bool   // set only by the exclusively locked offline opener
++	Tier              string // "" or "all": every tier; otherwise only packs in that tier
++	TargetBytes       int64
++	MaxLivePercent    int
++	MaxSourcePacks    int // zero leaves the selection unbounded
++	DryRun            bool
++	Compress          bool
+ 	// Recompress also selects fully live packs that still hold raw records, so
+ 	// `repack -compression auto` can compress direct-ingest packs that never
+ 	// became partly dead. It only has an effect together with Compress, and a
+@@ -40896,6 +41044,72 @@
+ 	return sel
+ }
+ 
++type repackLimitRank struct {
++	ordinal int
++	score   int64
++	dead    bool
++}
++type repackLimitHeap []repackLimitRank
++
++func (h repackLimitHeap) Len() int { return len(h) }
++func (h repackLimitHeap) Less(i, j int) bool {
++	a, b := h[i], h[j]
++	if a.dead != b.dead {
++		return !a.dead
++	}
++	return a.score < b.score || a.score == b.score && a.ordinal > b.ordinal
++}
++func (h repackLimitHeap) Swap(i, j int) { h[i], h[j] = h[j], h[i] }
++func (h *repackLimitHeap) Push(x any)   { *h = append(*h, x.(repackLimitRank)) }
++func (h *repackLimitHeap) Pop() any     { x := (*h)[len(*h)-1]; *h = (*h)[:len(*h)-1]; return x }
++
++// Bounded replacement for stable sorting when only a small prefix is used.
++// Preserve encounter order for all equal scores, including ties at the cutoff.
++func limitRepackCandidates(us []packUsage, k int, deadFirst bool) []packUsage {
++	if len(us) < 128 || k > 256 || k > len(us)/8 {
++		slices.SortStableFunc(us, func(a, b packUsage) int {
++			if deadFirst {
++				if n := cmp.Compare(btoi(b.fullyDead()), btoi(a.fullyDead())); n != 0 {
++					return n
++				}
++			}
++			return cmp.Compare(b.benefit(), a.benefit())
++		})
++		return us[:k]
++	}
++	h := make(repackLimitHeap, k)
++	for i := range h {
++		h[i] = repackLimitRank{i, us[i].benefit(), deadFirst && us[i].fullyDead()}
++	}
++	heap.Init(&h)
++	for i := k; i < len(us); i++ {
++		score, dead := us[i].benefit(), deadFirst && us[i].fullyDead()
++		worst := h[0]
++		if !dead && worst.dead || dead == worst.dead && score <= worst.score {
++			continue
++		}
++		h[0] = repackLimitRank{i, score, dead}
++		heap.Fix(&h, 0)
++	}
++	slices.SortFunc(h, func(a, b repackLimitRank) int {
++		if a.dead != b.dead {
++			if a.dead {
++				return -1
++			}
++			return 1
++		}
++		if v := cmp.Compare(b.score, a.score); v != 0 {
++			return v
++		}
++		return cmp.Compare(a.ordinal, b.ordinal)
++	})
++	out := make([]packUsage, k)
++	for i, v := range h {
++		out[i] = us[v.ordinal]
++	}
++	return out
++}
++
+ // consolidateSmallPacks adds to sel, tier by tier, every live pack smaller
+ // than below once the tier holds at least minCount such packs (counting those
+ // already selected): a tiered merge, so a byte of a small pack is rewritten
+@@ -41725,7 +41939,16 @@
+ 	if err != nil {
+ 		return nil, 0, 0, false
+ 	}
+-	if _, err := cc.decodeCarried(r, payload, packDictValue{}); err != nil {
++	if r.e.codec == packCodecDeflate && n >= 16<<10 && n <= 256<<10 {
++		if cap(comp.transportDecode) < n {
++			// Size classes reduce reallocation on small changes of the logical length.
++			capacity := min(256<<10, (n+(32<<10)-1)&^((32<<10)-1))
++			comp.transportDecode = make([]byte, capacity)
++		}
++		if _, err := decodePackPayloadD(r.e.codec, payload, r.e.logical, r.e.sha, comp.transportDecode, nil, true); err != nil {
++			return nil, 0, 0, false
++		}
++	} else if _, err := cc.decodeCarried(r, payload, packDictValue{}); err != nil {
+ 		return nil, 0, 0, false
+ 	}
+ 	cc.plainMoved.Add(1)
+@@ -42129,6 +42352,24 @@
+ 	// Replacements keep the tier of the pack whose record they carry (the
+ 	// hottest, if several doomed packs hold it): tiers are never merged.
+ 	var required [numTiers][]compactCandidate
++	reuseWorkspace := dest == nil && !enc.Compress && enc.order == nil
++	if reuseWorkspace {
++		var hints [numTiers]int
++		var all int
++		for _, u := range doomed {
++			n := min(max(u.LiveRecords, 0), (1<<18)-all)
++			hints[u.tier] += n
++			all += n
++		}
++		if all >= 4096 {
++			seen = make(map[[32]byte]bool, all)
++			for t, n := range hints {
++				if n > 0 {
++					required[t] = make([]compactCandidate, 0, n)
++				}
++			}
++		}
++	}
+ 	var packByFirst map[[32]byte][]packUsage
+ 	if enc.keepUnchanged && dest == nil {
+ 		packByFirst = make(map[[32]byte][]packUsage)
+@@ -42162,6 +42403,16 @@
+ 		cc = newColdCarry(doomed, byIdx, paths, live, dest, nativeColdRecords, plainCarryEnabled && !enc.recode)
+ 		defer cc.close()
+ 	}
++	// The exclusive offline raw path cannot gain loose files during this
++	// carry. Do not use this hint when the directory is not provably empty.
++	var emptyWide bool
++	if enc.privateStageFDs && dest == nil {
++		if d, e := os.Open(filepath.Join(s.root, "chunks")); e == nil {
++			names, e := d.Readdirnames(1)
++			emptyWide = len(names) == 0 && e == io.EOF
++			d.Close()
++		}
++	}
+ 	var need []tieredChunk
+ 	type tierBatches struct {
+ 		t       tier
+@@ -42176,6 +42427,19 @@
+ 		haveCopy := make([]bool, len(req))
+ 		parallelForState(len(req), maintWorkers(), 32, func() *packHandles { return &packHandles{} }, (*packHandles).close,
+ 			func(h *packHandles, i int) {
++				if emptyWide {
++					var locs [4]packLoc
++					elsewhere := false
++					for _, l := range s.packSnap().appendLocs(locs[:0], req[i].sum) {
++						if !skip[l.pack] {
++							elsewhere = true
++							break
++						}
++					}
++					if !elsewhere {
++						return
++					}
++				}
+ 				var err error
+ 				if dest == nil {
+ 					_, err = s.casReadH(req[i].sum, skip, h)
+@@ -42184,6 +42448,18 @@
+ 				}
+ 				haveCopy[i] = err == nil
+ 			})
++		if reuseWorkspace {
++			// Each tier owns req. The forward compaction can overwrite only
++			// entries the marks above and the range cursor have already read.
++			tneed = req[:0]
++			count := 0
++			for _, ok := range haveCopy {
++				if !ok {
++					count++
++				}
++			}
++			need = slices.Grow(need, count)
++		}
+ 		for i, c := range req {
+ 			if !haveCopy[i] {
+ 				tneed = append(tneed, c)
+@@ -42227,6 +42503,35 @@
+ 		plans = append(plans, tierBatches{t, batches})
+ 	}
+ 	read := func(sum [32]byte) ([]byte, error) { return s.casReadExcluding(sum, nil) }
++	var stageBorrow *rawStageWindows
++	if enc.privateStageFDs {
++		limit := min(16, packFDLimit())
++		if limit > 0 {
++			// These are private to staging and closed before any source retires.
++			local := &packFDCache{max: limit, m: make(map[string]*packFD)}
++			local.lru.next, local.lru.prev = &local.lru, &local.lru
++			defer local.close()
++			rawSources := true
++			for _, u := range doomed {
++				if u.CompressedRecs != 0 {
++					rawSources = false
++					break
++				}
++			}
++			if rawSources {
++				stageBorrow = &rawStageWindows{read: func(sum [32]byte, buf []byte) ([]byte, error) {
++					h := packHandles{fds: local, verifyScratch: &buf}
++					defer h.close()
++					return s.casReadH(sum, nil, &h)
++				}}
++			}
++			read = func(sum [32]byte) ([]byte, error) {
++				h := packHandles{fds: local}
++				defer h.close()
++				return s.casReadH(sum, nil, &h)
++			}
++		}
++	}
+ 	if enc.verifiedRaw {
+ 		read = s.readRawCarryCandidate
+ 	}
+@@ -42328,7 +42633,7 @@
+ 				continue
+ 			}
+ 			var hash [32]byte
+-			path, entries, err := s.stagePackWithin(pl.t, batch, read, abort, comp, stageRemaining, enc.checkpoint, &hash)
++			path, entries, err := s.stagePackWithin(pl.t, batch, read, abort, comp, stageRemaining, enc.checkpoint, &hash, stageBorrow)
+ 			if err != nil {
+ 				return nil, err
+ 			}
+@@ -42342,6 +42647,11 @@
+ 			}
+ 		}
+ 	}
++	// The publisher and final verification never consume staging windows.
++	if stageBorrow != nil {
++		stageBorrow.slabs = [2][]byte{}
++		stageBorrow.serial = nil
++	}
+ 	if bad != nil && len(*bad) > 0 {
+ 		return nil, errCarryDamaged
+ 	}
+@@ -42408,7 +42718,13 @@
+ 	// The last gate before anything is removed: every carried chunk must be
+ 	// readable (and hash to its name) from outside the doomed packs.
+ 	needErr := make([]error, len(need))
+-	parallelForState(len(need), maintWorkers(), 32, func() *packHandles { return &packHandles{} }, (*packHandles).close,
++	parallelForState(len(need), maintWorkers(), 32, func() *packHandles {
++		h := &packHandles{}
++		if enc.privateStageFDs && dest == nil {
++			h.verifyScratch = new([]byte)
++		}
++		return h
++	}, (*packHandles).close,
+ 		func(h *packHandles, i int) {
+ 			c := need[i]
+ 			if proven[c.sum] {
+@@ -42453,6 +42769,7 @@
+ 	if err != nil {
+ 		return RepackResult{}, err
+ 	}
++	opt.exclusiveStageFDs = !opt.DryRun
+ 	return store.repack(&rr, opt)
+ }
+ 
+@@ -42573,11 +42890,8 @@
+ 	if opt.MaxSourcePacks > 0 && len(sel) > opt.MaxSourcePacks {
+ 		// A fully live, incompressible pack can be selected repeatedly by
+ 		// -recompress. Prefer expected freed bytes when bounding a pass.
+-		slices.SortStableFunc(sel, func(a, b packUsage) int {
+-			return cmp.Compare(b.benefit(), a.benefit())
+-		})
+ 		res.PacksDeferred = len(sel) - opt.MaxSourcePacks
+-		sel = sel[:opt.MaxSourcePacks]
++		sel = limitRepackCandidates(sel, opt.MaxSourcePacks, false)
+ 	}
+ 	res.Selected = sel
+ 	res.PacksSelected = len(sel)
+@@ -42614,6 +42928,15 @@
+ 	}
+ 	s.removeStalePackStaging()
+ 	enc.isolate = true
++	if opt.exclusiveStageFDs && !opt.Compress && !opt.VerifiedRaw && opt.BlockLog == 0 && opt.Layout != layoutRecon {
++		enc.privateStageFDs = len(sel) > 0
++		for _, u := range sel {
++			if u.tier != tierHot {
++				enc.privateStageFDs = false
++				break
++			}
++		}
++	}
+ 	err := s.replacePacksLive(sel, live, opt.TargetBytes, enc, &res)
+ 	res.Quarantined = s.quar.list()
+ 	if err != nil {
+@@ -44942,17 +45265,37 @@
+ 	}
+ 	rep.CandidatePacks = len(sel)
+ 	if opt.MaxRewriteBytes > 0 {
++		// The source budget and the replacement staging budget measure
++		// different work. In a raw local pass, project the latter while
++		// preserving the original ranking and the actual stage guard.
++		if opt.MaxStageBytes > 0 && opt.MaxStageBytes <= opt.TargetBytes &&
++			!opt.Compress && !opt.Placement && opt.Layout != layoutRecon {
++			return s.maintFitSpace(selectMaintRewriteBudgets(sel, opt.MaxRewriteBytes, opt.MaxStageBytes, rep), rep)
++		}
+ 		return s.maintFitSpace(selectMaintRewriteBytes(sel, opt.MaxRewriteBytes, rep), rep)
+ 	}
+ 	if opt.MaxSourcePacks > 0 && len(sel) > opt.MaxSourcePacks {
+-		slices.SortStableFunc(sel, func(a, b packUsage) int {
+-			return cmp.Or(cmp.Compare(btoi(b.fullyDead()), btoi(a.fullyDead())), cmp.Compare(b.benefit(), a.benefit()))
+-		})
+-		rep.PacksDeferred += len(sel) - opt.MaxSourcePacks
+-		for _, u := range sel[opt.MaxSourcePacks:] {
+-			rep.DeferredSourceBytes += u.Size
++		if len(sel) < 128 || opt.MaxSourcePacks > 256 || opt.MaxSourcePacks > len(sel)/8 {
++			slices.SortStableFunc(sel, func(a, b packUsage) int {
++				return cmp.Or(cmp.Compare(btoi(b.fullyDead()), btoi(a.fullyDead())), cmp.Compare(b.benefit(), a.benefit()))
++			})
++			rep.PacksDeferred += len(sel) - opt.MaxSourcePacks
++			for _, u := range sel[opt.MaxSourcePacks:] {
++				rep.DeferredSourceBytes += u.Size
++			}
++			sel = sel[:opt.MaxSourcePacks]
++		} else {
++			source := int64(0)
++			for _, u := range sel {
++				source += u.Size
++			}
++			rep.PacksDeferred += len(sel) - opt.MaxSourcePacks
++			sel = limitRepackCandidates(sel, opt.MaxSourcePacks, true)
++			for _, u := range sel {
++				source -= u.Size
++			}
++			rep.DeferredSourceBytes += source
+ 		}
+-		sel = sel[:opt.MaxSourcePacks]
+ 	}
+ 	return s.maintFitSpace(sel, rep)
+ }
+@@ -45033,6 +45376,14 @@
+ // The byte mode prices the whole source for each rewrite. A dead source
+ // needs no initial carry, but still goes through pinning and retirement.
+ func selectMaintRewriteBytes(packs []packUsage, budget int64, rep *MaintReport) []packUsage {
++	return selectMaintRewriteBudgets(packs, budget, 0, rep)
++}
++
++// stage is an additional estimated allowance for raw output. It cannot
++// authorize larger writes: carryLivePacks independently enforces the real
++// staging ceiling. Fully dead packs never consume this estimate.
++func selectMaintRewriteBudgets(packs []packUsage, budget, stage int64, rep *MaintReport) []packUsage {
++	bounded := stage > 0
+ 	slices.SortStableFunc(packs, func(a, b packUsage) int {
+ 		if n := cmp.Compare(btoi(b.fullyDead()), btoi(a.fullyDead())); n != 0 {
+ 			return n
+@@ -45049,12 +45400,17 @@
+ 		if p.fullyDead() {
+ 			rep.DeadSourceBytes += p.Size
+ 		} else {
+-			if p.Size > budget-rep.RewriteSourceBytes {
++			var replacement int64
++			if bounded {
++				replacement = p.LiveLogicalBytes + int64(p.LiveRecords)*packRecordBytes + packFixedBytes
++			}
++			if p.Size > budget-rep.RewriteSourceBytes || bounded && replacement > stage {
+ 				rep.PacksDeferred++
+ 				rep.DeferredSourceBytes += p.Size
+ 				continue
+ 			}
+ 			rep.RewriteSourceBytes += p.Size
++			stage -= replacement
+ 		}
+ 		selected = append(selected, p)
+ 	}
+@@ -105916,7 +106272,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1f22c2ed799a891ce982ca1ca1291701b654ff65c1ce12182f549619663dda5e"
++const rgProducerSource = "c94d5e8d36c37a6e3c4b3fedb9c61402fc881760aa25b26ac932860b9bfdf94f"
+ 
+ // END rgProducerSource
+ 

@@ -1,0 +1,59 @@
+--- PASS: TestMA1792TxnConcurrentOwnedBuffers (0.12s)
+--- PASS: TestMA1802ScopedRawStageFit (3.91s)
+--- PASS: TestMA1806BoundedMaintenanceNative (2.81s)
+--- PASS: TestMA1816BatchViewsIdentical (0.00s)
+--- PASS: TestMA1818ScopedRawCarryWorkspace (0.30s)
+--- PASS: TestMA1824ExclusiveOutsideCopiesRetained (0.12s)
+--- PASS: TestMA1826RawVerificationScratch (1.48s)
+--- PASS: TestMA1827NativeLocatorArena (0.36s)
+--- PASS: TestMA1827LocatorArenaMatches (0.45s)
+    ma1839_test.go:57: MA1839 transported=199 deflate=122 copied=199 written=814888 signed=3
+--- PASS: TestMA1839PlainCarryAuthentic (0.28s)
+    ma1855_test.go:189: MA1855 native layout=fixed ns=205714701 alloc=14463528 mallocs=3761 copied=576 written=37788144
+    ma1855_test.go:189: MA1855 native layout=mixed ns=383552052 alloc=11158848 mallocs=3895 copied=576 written=57342608
+    ma1855_test.go:189: MA1855 native layout=wide ns=337428520 alloc=10162448 mallocs=2846 copied=288 written=75517536
+--- PASS: TestMA1855BorrowedWindowsAcrossOutputs (3.57s)
+--- PASS: TestMA1838RawCapacityBound (0.00s)
+--- PASS: TestDF20OnlineCompactionShardReadiness (0.09s)
+--- PASS: TestDF45ProducerIdentity (4.25s)
+--- PASS: TestDF47PlainCarry (0.44s)
+--- PASS: TestDF47RawCarry (0.18s)
+--- PASS: TestP3_RepackPipelineWritesIdenticalPacks (2.64s)
+--- PASS: TestMA1792TxnConcurrentOwnedBuffers (0.89s)
+--- PASS: TestMA1802ScopedRawStageFit (12.78s)
+--- PASS: TestMA1806BoundedMaintenanceNative (1.59s)
+--- PASS: TestMA1816BatchViewsIdentical (0.03s)
+--- PASS: TestMA1818ScopedRawCarryWorkspace (0.74s)
+--- PASS: TestMA1824ExclusiveOutsideCopiesRetained (0.86s)
+--- PASS: TestMA1826RawVerificationScratch (2.95s)
+--- PASS: TestMA1827NativeLocatorArena (2.18s)
+--- PASS: TestMA1827LocatorArenaMatches (6.71s)
+    ma1839_test.go:57: MA1839 transported=199 deflate=122 copied=199 written=814888 signed=3
+--- PASS: TestMA1839PlainCarryAuthentic (2.34s)
+    ma1855_test.go:189: MA1855 native layout=fixed ns=341371042 alloc=17172688 mallocs=3799 copied=576 written=37788144
+    ma1855_test.go:189: MA1855 native layout=mixed ns=508513669 alloc=14685808 mallocs=3967 copied=576 written=57342608
+    ma1855_test.go:189: MA1855 native layout=wide ns=640389987 alloc=13634176 mallocs=2901 copied=288 written=75517536
+--- PASS: TestMA1855BorrowedWindowsAcrossOutputs (7.62s)
+--- PASS: TestMA1838RawCapacityBound (0.00s)
+--- PASS: TestDF20OnlineCompactionShardReadiness (0.03s)
+--- PASS: TestDF47PlainCarry (3.39s)
+--- PASS: TestDF47RawCarry (1.10s)
+--- PASS: TestP3_RepackPipelineWritesIdenticalPacks (5.86s)
+zeros3-amd64: go1.27.0
+	path	command-line-arguments
+	build	-buildmode=exe
+	build	-compiler=gc
+	build	CGO_ENABLED=0
+	build	GOARCH=amd64
+	build	GOOS=linux
+	build	GOAMD64=v1
+9b9e9e34641392e71deeae7f893714f0764b4986316a7dec8c5b5aa7919ac11d  zeros3-amd64
+zeros3-arm64: go1.27.0
+	path	command-line-arguments
+	build	-buildmode=exe
+	build	-compiler=gc
+	build	CGO_ENABLED=0
+	build	GOARCH=arm64
+	build	GOOS=linux
+	build	GOARM64=v8.0
+e50bca137f78fe97e86dfb3a6f0cb8af3368cbc51bd2c9131567ebe07cc992ae  zeros3-arm64
