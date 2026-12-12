@@ -1,0 +1,42 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA2449/512/identical/stock-2         	     234	    503991 ns/op	  184106 B/op	     869 allocs/op
+BenchmarkMA2449/512/identical/stock-2         	     242	    509036 ns/op	  184062 B/op	     869 allocs/op
+BenchmarkMA2449/512/identical/stock-2         	     247	    499707 ns/op	  184067 B/op	     869 allocs/op
+BenchmarkMA2449/512/identical/reuse-2         	     259	    454811 ns/op	  162613 B/op	     788 allocs/op
+BenchmarkMA2449/512/identical/reuse-2         	     252	    476133 ns/op	  162606 B/op	     788 allocs/op
+BenchmarkMA2449/512/identical/reuse-2         	     100	   1456142 ns/op	  162656 B/op	     788 allocs/op
+BenchmarkMA2449/512/sparse-pair/stock-2       	     228	    533081 ns/op	  184057 B/op	     869 allocs/op
+BenchmarkMA2449/512/sparse-pair/stock-2       	     238	    473375 ns/op	  184061 B/op	     869 allocs/op
+BenchmarkMA2449/512/sparse-pair/stock-2       	     217	    519241 ns/op	  184072 B/op	     869 allocs/op
+BenchmarkMA2449/512/sparse-pair/reuse-2       	     267	    452954 ns/op	  162628 B/op	     788 allocs/op
+BenchmarkMA2449/512/sparse-pair/reuse-2       	     235	    492539 ns/op	  162653 B/op	     788 allocs/op
+BenchmarkMA2449/512/sparse-pair/reuse-2       	     219	    515569 ns/op	  162656 B/op	     788 allocs/op
+BenchmarkMA2449/8192/identical/stock-2        	      14	   8151972 ns/op	 2538201 B/op	   12967 allocs/op
+BenchmarkMA2449/8192/identical/stock-2        	      14	   7910622 ns/op	 2538313 B/op	   12968 allocs/op
+BenchmarkMA2449/8192/identical/stock-2        	      15	   7493815 ns/op	 2538144 B/op	   12967 allocs/op
+BenchmarkMA2449/8192/identical/reuse-2        	      18	   6552921 ns/op	 1116515 B/op	   11753 allocs/op
+BenchmarkMA2449/8192/identical/reuse-2        	      18	   6770530 ns/op	 1116602 B/op	   11754 allocs/op
+BenchmarkMA2449/8192/identical/reuse-2        	      16	   6778396 ns/op	 1116671 B/op	   11754 allocs/op
+BenchmarkMA2449/8192/sparse-pair/stock-2      	       2	  57116999 ns/op	 2538404 B/op	   12969 allocs/op
+BenchmarkMA2449/8192/sparse-pair/stock-2      	      14	   7436499 ns/op	 2538032 B/op	   12966 allocs/op
+BenchmarkMA2449/8192/sparse-pair/stock-2      	      14	   7877706 ns/op	 2538333 B/op	   12968 allocs/op
+BenchmarkMA2449/8192/sparse-pair/reuse-2      	      16	   7398690 ns/op	 1116572 B/op	   11754 allocs/op
+BenchmarkMA2449/8192/sparse-pair/reuse-2      	      18	   7505033 ns/op	 1116689 B/op	   11754 allocs/op
+BenchmarkMA2449/8192/sparse-pair/reuse-2      	      16	   7074943 ns/op	 1116622 B/op	   11754 allocs/op
+BenchmarkMA2449/32768/identical/stock-2       	       4	  30324726 ns/op	10102404 B/op	   51624 allocs/op
+BenchmarkMA2449/32768/identical/stock-2       	       4	  31174466 ns/op	10102208 B/op	   51622 allocs/op
+BenchmarkMA2449/32768/identical/stock-2       	       4	  29941395 ns/op	10102272 B/op	   51622 allocs/op
+BenchmarkMA2449/32768/identical/reuse-2       	       4	  26881470 ns/op	 4123022 B/op	   46721 allocs/op
+BenchmarkMA2449/32768/identical/reuse-2       	       4	  27399322 ns/op	 4122890 B/op	   46719 allocs/op
+BenchmarkMA2449/32768/identical/reuse-2       	       4	  30775144 ns/op	 4123088 B/op	   46721 allocs/op
+BenchmarkMA2449/32768/sparse-pair/stock-2     	       4	  30592476 ns/op	10102208 B/op	   51622 allocs/op
+BenchmarkMA2449/32768/sparse-pair/stock-2     	       4	  29872898 ns/op	10102274 B/op	   51623 allocs/op
+BenchmarkMA2449/32768/sparse-pair/stock-2     	       3	  33711996 ns/op	10102317 B/op	   51623 allocs/op
+BenchmarkMA2449/32768/sparse-pair/reuse-2     	       3	  38134711 ns/op	 4123109 B/op	   46721 allocs/op
+BenchmarkMA2449/32768/sparse-pair/reuse-2     	       4	  30432254 ns/op	 4123022 B/op	   46721 allocs/op
+BenchmarkMA2449/32768/sparse-pair/reuse-2     	       4	  27015510 ns/op	 4122956 B/op	   46720 allocs/op
+PASS
+ok  	zeros3	9.677s
