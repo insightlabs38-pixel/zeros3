@@ -1,0 +1,68 @@
+=== RUN   TestMA2107ProjectionCuts
+=== RUN   TestMA2107ProjectionCuts/4096
+=== RUN   TestMA2107ProjectionCuts/4096/rep=0/reuse=false
+    ma2107_test.go:77: MA2107 row span=4096 rep=0 mode=false cuts=2 record_pieces=1 alloc=24467232 wall=6965517
+=== RUN   TestMA2107ProjectionCuts/4096/rep=0/reuse=true
+    ma2107_test.go:77: MA2107 row span=4096 rep=0 mode=true cuts=1 record_pieces=1 alloc=24457776 wall=12312701
+=== RUN   TestMA2107ProjectionCuts/4096/rep=1/reuse=true
+    ma2107_test.go:77: MA2107 row span=4096 rep=1 mode=true cuts=1 record_pieces=1 alloc=24457528 wall=5297604
+=== RUN   TestMA2107ProjectionCuts/4096/rep=1/reuse=false
+    ma2107_test.go:77: MA2107 row span=4096 rep=1 mode=false cuts=2 record_pieces=1 alloc=24458416 wall=4811021
+=== RUN   TestMA2107ProjectionCuts/4096/rep=2/reuse=false
+    ma2107_test.go:77: MA2107 row span=4096 rep=2 mode=false cuts=2 record_pieces=1 alloc=24458336 wall=4547844
+=== RUN   TestMA2107ProjectionCuts/4096/rep=2/reuse=true
+    ma2107_test.go:77: MA2107 row span=4096 rep=2 mode=true cuts=1 record_pieces=1 alloc=24457792 wall=5784933
+=== RUN   TestMA2107ProjectionCuts/4096/rep=3/reuse=true
+    ma2107_test.go:77: MA2107 row span=4096 rep=3 mode=true cuts=1 record_pieces=1 alloc=24457392 wall=4847927
+=== RUN   TestMA2107ProjectionCuts/4096/rep=3/reuse=false
+    ma2107_test.go:77: MA2107 row span=4096 rep=3 mode=false cuts=2 record_pieces=1 alloc=24458368 wall=4709388
+=== RUN   TestMA2107ProjectionCuts/4096/rep=4/reuse=false
+    ma2107_test.go:77: MA2107 row span=4096 rep=4 mode=false cuts=2 record_pieces=1 alloc=24466600 wall=4115491
+=== RUN   TestMA2107ProjectionCuts/4096/rep=4/reuse=true
+    ma2107_test.go:77: MA2107 row span=4096 rep=4 mode=true cuts=1 record_pieces=1 alloc=24466008 wall=4331238
+=== RUN   TestMA2107ProjectionCuts/32768
+=== RUN   TestMA2107ProjectionCuts/32768/rep=0/reuse=false
+    ma2107_test.go:77: MA2107 row span=32768 rep=0 mode=false cuts=2 record_pieces=1 alloc=24458512 wall=5526249
+=== RUN   TestMA2107ProjectionCuts/32768/rep=0/reuse=true
+    ma2107_test.go:77: MA2107 row span=32768 rep=0 mode=true cuts=1 record_pieces=1 alloc=24466440 wall=4423016
+=== RUN   TestMA2107ProjectionCuts/32768/rep=1/reuse=true
+    ma2107_test.go:77: MA2107 row span=32768 rep=1 mode=true cuts=1 record_pieces=1 alloc=24458240 wall=4642257
+=== RUN   TestMA2107ProjectionCuts/32768/rep=1/reuse=false
+    ma2107_test.go:77: MA2107 row span=32768 rep=1 mode=false cuts=2 record_pieces=1 alloc=24458496 wall=4689383
+=== RUN   TestMA2107ProjectionCuts/32768/rep=2/reuse=false
+    ma2107_test.go:77: MA2107 row span=32768 rep=2 mode=false cuts=2 record_pieces=1 alloc=24466728 wall=5666490
+=== RUN   TestMA2107ProjectionCuts/32768/rep=2/reuse=true
+    ma2107_test.go:77: MA2107 row span=32768 rep=2 mode=true cuts=1 record_pieces=1 alloc=24466472 wall=4206180
+=== RUN   TestMA2107ProjectionCuts/32768/rep=3/reuse=true
+    ma2107_test.go:77: MA2107 row span=32768 rep=3 mode=true cuts=1 record_pieces=1 alloc=24458240 wall=5030853
+=== RUN   TestMA2107ProjectionCuts/32768/rep=3/reuse=false
+    ma2107_test.go:77: MA2107 row span=32768 rep=3 mode=false cuts=2 record_pieces=1 alloc=24458512 wall=4461945
+=== RUN   TestMA2107ProjectionCuts/32768/rep=4/reuse=false
+    ma2107_test.go:77: MA2107 row span=32768 rep=4 mode=false cuts=2 record_pieces=1 alloc=24458512 wall=4427593
+=== RUN   TestMA2107ProjectionCuts/32768/rep=4/reuse=true
+    ma2107_test.go:77: MA2107 row span=32768 rep=4 mode=true cuts=1 record_pieces=1 alloc=24458256 wall=5522243
+--- PASS: TestMA2107ProjectionCuts (0.28s)
+    --- PASS: TestMA2107ProjectionCuts/4096 (0.15s)
+        --- PASS: TestMA2107ProjectionCuts/4096/rep=0/reuse=false (0.02s)
+        --- PASS: TestMA2107ProjectionCuts/4096/rep=0/reuse=true (0.02s)
+        --- PASS: TestMA2107ProjectionCuts/4096/rep=1/reuse=true (0.01s)
+        --- PASS: TestMA2107ProjectionCuts/4096/rep=1/reuse=false (0.01s)
+        --- PASS: TestMA2107ProjectionCuts/4096/rep=2/reuse=false (0.01s)
+        --- PASS: TestMA2107ProjectionCuts/4096/rep=2/reuse=true (0.01s)
+        --- PASS: TestMA2107ProjectionCuts/4096/rep=3/reuse=true (0.01s)
+        --- PASS: TestMA2107ProjectionCuts/4096/rep=3/reuse=false (0.01s)
+        --- PASS: TestMA2107ProjectionCuts/4096/rep=4/reuse=false (0.01s)
+        --- PASS: TestMA2107ProjectionCuts/4096/rep=4/reuse=true (0.01s)
+    --- PASS: TestMA2107ProjectionCuts/32768 (0.13s)
+        --- PASS: TestMA2107ProjectionCuts/32768/rep=0/reuse=false (0.01s)
+        --- PASS: TestMA2107ProjectionCuts/32768/rep=0/reuse=true (0.01s)
+        --- PASS: TestMA2107ProjectionCuts/32768/rep=1/reuse=true (0.01s)
+        --- PASS: TestMA2107ProjectionCuts/32768/rep=1/reuse=false (0.01s)
+        --- PASS: TestMA2107ProjectionCuts/32768/rep=2/reuse=false (0.01s)
+        --- PASS: TestMA2107ProjectionCuts/32768/rep=2/reuse=true (0.01s)
+        --- PASS: TestMA2107ProjectionCuts/32768/rep=3/reuse=true (0.01s)
+        --- PASS: TestMA2107ProjectionCuts/32768/rep=3/reuse=false (0.01s)
+        --- PASS: TestMA2107ProjectionCuts/32768/rep=4/reuse=false (0.01s)
+        --- PASS: TestMA2107ProjectionCuts/32768/rep=4/reuse=true (0.01s)
+PASS
+ok  	zeros3	0.294s
