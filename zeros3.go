@@ -96412,7 +96412,7 @@ func (a *authReachCtx) finish() {
 // proof keeps up to 48 MiB), and findings are reported in the order of
 // rr.AuthLive. Dependents of one base are visited together, and a chunk one
 // body read and checked during this pass serves the others from an
-// authPiecePool of verifyReuseBudget bytes; a failed read is never kept.
+// authPiecePool of half verifyReuseBudget; a failed read is never kept.
 func (s *Store) verifyBodiesDeep(rr reachabilityResult, res *VerifyResult) {
 	n := len(rr.AuthLive)
 	type job struct {
@@ -96433,9 +96433,13 @@ func (s *Store) verifyBodiesDeep(rr reachabilityResult, res *VerifyResult) {
 		order[i] = i
 	}
 	slices.SortStableFunc(order, func(a, b int) int { return bytes.Compare(jobs[a].base[:], jobs[b].base[:]) })
-	pool := newAuthPiecePool(verifyReuseBudget())
+	// The pass pool, not each context, keeps verified pieces: one copy serves
+	// every body (half the reuse budget; DF87 py-a/pyc-a: a 32 MiB pool with
+	// scan-sized contexts used less CPU and 40% less peak memory than 32 MiB
+	// proof caches per body).
+	pool := newAuthPiecePool(verifyReuseBudget() / 2)
 	workers := maintWorkers()
-	// A windowed body holds a proof's piece cache and window (48 MiB): up to
+	// A windowed body holds a proof window (16 MiB) and its decode state: up to
 	// half the workers do, one under a memory limit below 1 GiB.
 	wn := max(1, workers/2)
 	if lim := debug.SetMemoryLimit(-1); lim > 0 && lim < 1<<30 {
@@ -96450,6 +96454,7 @@ func (s *Store) verifyBodiesDeep(rr reachabilityResult, res *VerifyResult) {
 		ctx.vp = pool
 		if rec := jobs[i].rec; rec != nil {
 			ctx.sizeForProof(rec.Size)
+			ctx.pieceCap = authScanPieceBytes
 			if rec.Size > authWindowMin {
 				wide <- struct{}{}
 				defer func() { <-wide }()
