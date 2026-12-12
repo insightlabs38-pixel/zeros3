@@ -1,0 +1,27 @@
+=== RUN   TestMA1729OfflineReconstructionRecordHints
+=== RUN   TestMA1729OfflineReconstructionRecordHints/b5
+    ma1729_test.go:42: MA1729 row fixture=b5 pair=0 arm=0 ns=10071686 allocated=6454752 allocations=13399 ctx_size=448 probes=64
+    ma1729_test.go:42: MA1729 row fixture=b5 pair=0 arm=1 ns=8192463 allocated=5855712 allocations=9114 ctx_size=448 probes=64
+    ma1729_test.go:42: MA1729 row fixture=b5 pair=1 arm=1 ns=8074831 allocated=5855696 allocations=9114 ctx_size=448 probes=64
+    ma1729_test.go:42: MA1729 row fixture=b5 pair=1 arm=0 ns=9982657 allocated=6463000 allocations=13401 ctx_size=448 probes=64
+    ma1729_test.go:42: MA1729 row fixture=b5 pair=2 arm=0 ns=10051040 allocated=6462984 allocations=13401 ctx_size=448 probes=64
+    ma1729_test.go:42: MA1729 row fixture=b5 pair=2 arm=1 ns=8405449 allocated=5831160 allocations=9115 ctx_size=448 probes=64
+    ma1729_test.go:42: MA1729 row fixture=b5 pair=3 arm=1 ns=8890846 allocated=5863928 allocations=9116 ctx_size=448 probes=64
+    ma1729_test.go:42: MA1729 row fixture=b5 pair=3 arm=0 ns=9053972 allocated=6463016 allocations=13401 ctx_size=448 probes=64
+    ma1729_test.go:42: MA1729 row fixture=b5 pair=4 arm=0 ns=10557975 allocated=6462984 allocations=13401 ctx_size=448 probes=64
+    ma1729_test.go:42: MA1729 row fixture=b5 pair=4 arm=1 ns=8325498 allocated=5855712 allocations=9114 ctx_size=448 probes=64
+=== RUN   TestMA1729OfflineReconstructionRecordHints/release
+    ma1729_test.go:42: MA1729 row fixture=release pair=0 arm=0 ns=21554061 allocated=15005800 allocations=28779 ctx_size=448 probes=146
+    ma1729_test.go:42: MA1729 row fixture=release pair=0 arm=1 ns=18387130 allocated=13037336 allocations=19073 ctx_size=448 probes=146
+    ma1729_test.go:42: MA1729 row fixture=release pair=1 arm=1 ns=18055990 allocated=13037104 allocations=19072 ctx_size=448 probes=146
+    ma1729_test.go:42: MA1729 row fixture=release pair=1 arm=0 ns=21099886 allocated=15005816 allocations=28779 ctx_size=448 probes=146
+    ma1729_test.go:42: MA1729 row fixture=release pair=2 arm=0 ns=21348701 allocated=15006080 allocations=28781 ctx_size=448 probes=146
+    ma1729_test.go:42: MA1729 row fixture=release pair=2 arm=1 ns=17748157 allocated=13037248 allocations=19073 ctx_size=448 probes=146
+    ma1729_test.go:42: MA1729 row fixture=release pair=3 arm=1 ns=18056682 allocated=13037320 allocations=19073 ctx_size=448 probes=146
+    ma1729_test.go:42: MA1729 row fixture=release pair=3 arm=0 ns=22192287 allocated=14973048 allocations=28778 ctx_size=448 probes=146
+    ma1729_test.go:42: MA1729 row fixture=release pair=4 arm=0 ns=23661836 allocated=15030680 allocations=28780 ctx_size=448 probes=146
+    ma1729_test.go:42: MA1729 row fixture=release pair=4 arm=1 ns=19885557 allocated=13037072 allocations=19071 ctx_size=448 probes=146
+--- PASS: TestMA1729OfflineReconstructionRecordHints (1.24s)
+    --- PASS: TestMA1729OfflineReconstructionRecordHints/b5 (0.53s)
+    --- PASS: TestMA1729OfflineReconstructionRecordHints/release (0.71s)
+PASS
