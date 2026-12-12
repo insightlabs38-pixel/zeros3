@@ -1,0 +1,3 @@
+# MA1712 | Keep dry-run placement records or aggregate them?
+
+Independent stock DF77/78 prototype; see MA1711 for the compile recipe. This skips sorting and storing loose candidates only when computing totals for a dry report. Apply retains the existing execution lists. All 28 complete reports and signed reads matched. Loose-store allocated bytes fell from 21,880,744 to 21,017,952 (4%); process CPU barely moved (72.9 to 72.4 ms). Packed-store allocation was unchanged and the candidate's median timing was worse in this run. Do not add a second classification path for this alone. No change to production or policy.

@@ -1,0 +1,35 @@
+=== RUN   TestMA1711BinaryPolicyDryRun
+=== RUN   TestMA1711BinaryPolicyDryRun/false
+    ma1711_test.go:73: MA1711 row packed=false pair=0 arm=0 promotion=1 alloc=21888696 count=145517 cpu_ns=92829000 wall_ns=61074104
+    ma1711_test.go:73: MA1711 row packed=false pair=0 arm=1 promotion=1 alloc=20826168 count=128898 cpu_ns=83185000 wall_ns=54846553
+    ma1711_test.go:73: MA1711 row packed=false pair=1 arm=1 promotion=1 alloc=20744168 count=128894 cpu_ns=93313000 wall_ns=62516258
+    ma1711_test.go:73: MA1711 row packed=false pair=1 arm=0 promotion=1 alloc=21834368 count=145515 cpu_ns=102489000 wall_ns=69827908
+    ma1711_test.go:73: MA1711 row packed=false pair=2 arm=0 promotion=1 alloc=21771616 count=145510 cpu_ns=106814000 wall_ns=65258141
+    ma1711_test.go:73: MA1711 row packed=false pair=2 arm=1 promotion=1 alloc=20653968 count=128891 cpu_ns=91905000 wall_ns=60740702
+    ma1711_test.go:73: MA1711 row packed=false pair=3 arm=1 promotion=1 alloc=20750176 count=128905 cpu_ns=89979000 wall_ns=58569534
+    ma1711_test.go:73: MA1711 row packed=false pair=3 arm=0 promotion=1 alloc=21943552 count=145523 cpu_ns=84463000 wall_ns=54291978
+    ma1711_test.go:73: MA1711 row packed=false pair=4 arm=0 promotion=1 alloc=21888680 count=145517 cpu_ns=280280000 wall_ns=172866480
+    ma1711_test.go:73: MA1711 row packed=false pair=4 arm=1 promotion=1 alloc=20752416 count=128896 cpu_ns=169512000 wall_ns=103179630
+    ma1711_test.go:73: MA1711 row packed=false pair=5 arm=1 promotion=1 alloc=20744184 count=128894 cpu_ns=75941000 wall_ns=49073342
+    ma1711_test.go:73: MA1711 row packed=false pair=5 arm=0 promotion=1 alloc=21880712 count=145517 cpu_ns=81913000 wall_ns=53878359
+    ma1711_test.go:73: MA1711 row packed=false pair=6 arm=0 promotion=1 alloc=21781968 count=145509 cpu_ns=76189000 wall_ns=50809754
+    ma1711_test.go:73: MA1711 row packed=false pair=6 arm=1 promotion=1 alloc=20850752 count=128900 cpu_ns=67155000 wall_ns=44637431
+=== RUN   TestMA1711BinaryPolicyDryRun/true
+    ma1711_test.go:73: MA1711 row packed=true pair=0 arm=0 promotion=1 alloc=10685896 count=61252 cpu_ns=28044000 wall_ns=18115523
+    ma1711_test.go:73: MA1711 row packed=true pair=0 arm=1 promotion=1 alloc=9631288 count=44633 cpu_ns=22272000 wall_ns=13935814
+    ma1711_test.go:73: MA1711 row packed=true pair=1 arm=1 promotion=1 alloc=9541104 count=44627 cpu_ns=20770000 wall_ns=13064155
+    ma1711_test.go:73: MA1711 row packed=true pair=1 arm=0 promotion=1 alloc=10685864 count=61252 cpu_ns=21322000 wall_ns=14082265
+    ma1711_test.go:73: MA1711 row packed=true pair=2 arm=0 promotion=1 alloc=10740472 count=61256 cpu_ns=20987000 wall_ns=14448792
+    ma1711_test.go:73: MA1711 row packed=true pair=2 arm=1 promotion=1 alloc=9549760 count=44633 cpu_ns=24871000 wall_ns=19009050
+    ma1711_test.go:73: MA1711 row packed=true pair=3 arm=1 promotion=1 alloc=9467240 count=44624 cpu_ns=15268000 wall_ns=10373794
+    ma1711_test.go:73: MA1711 row packed=true pair=3 arm=0 promotion=1 alloc=10631288 count=61248 cpu_ns=21133000 wall_ns=14567736
+    ma1711_test.go:73: MA1711 row packed=true pair=4 arm=0 promotion=1 alloc=10685880 count=61252 cpu_ns=15887000 wall_ns=10774439
+    ma1711_test.go:73: MA1711 row packed=true pair=4 arm=1 promotion=1 alloc=9631288 count=44633 cpu_ns=17711000 wall_ns=11326471
+    ma1711_test.go:73: MA1711 row packed=true pair=5 arm=1 promotion=1 alloc=9549320 count=44629 cpu_ns=18230000 wall_ns=11841978
+    ma1711_test.go:73: MA1711 row packed=true pair=5 arm=0 promotion=1 alloc=10740488 count=61256 cpu_ns=20005000 wall_ns=13583593
+    ma1711_test.go:73: MA1711 row packed=true pair=6 arm=0 promotion=1 alloc=10677584 count=61249 cpu_ns=18858000 wall_ns=12619720
+    ma1711_test.go:73: MA1711 row packed=true pair=6 arm=1 promotion=1 alloc=9467256 count=44624 cpu_ns=15107000 wall_ns=10170980
+--- PASS: TestMA1711BinaryPolicyDryRun (1.77s)
+    --- PASS: TestMA1711BinaryPolicyDryRun/false (1.48s)
+    --- PASS: TestMA1711BinaryPolicyDryRun/true (0.29s)
+PASS

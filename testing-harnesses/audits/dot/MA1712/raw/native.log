@@ -1,0 +1,35 @@
+=== RUN   TestMA1712DryLooseTotals
+=== RUN   TestMA1712DryLooseTotals/false
+    ma1712_test.go:69: MA1712 row packed=false pair=0 arm=0 promotion=1 alloc=22033848 count=145529 cpu_ns=72872000 wall_ns=48654747
+    ma1712_test.go:69: MA1712 row packed=false pair=0 arm=1 promotion=1 alloc=21108424 count=145480 cpu_ns=66671000 wall_ns=44039300
+    ma1712_test.go:69: MA1712 row packed=false pair=1 arm=1 promotion=1 alloc=21064328 count=145477 cpu_ns=64549000 wall_ns=44112611
+    ma1712_test.go:69: MA1712 row packed=false pair=1 arm=0 promotion=1 alloc=21979112 count=145523 cpu_ns=72340000 wall_ns=49813124
+    ma1712_test.go:69: MA1712 row packed=false pair=2 arm=0 promotion=1 alloc=21727688 count=145510 cpu_ns=69023000 wall_ns=46321411
+    ma1712_test.go:69: MA1712 row packed=false pair=2 arm=1 promotion=1 alloc=21107808 count=145475 cpu_ns=72357000 wall_ns=47938788
+    ma1712_test.go:69: MA1712 row packed=false pair=3 arm=1 promotion=1 alloc=20870624 count=145475 cpu_ns=138433000 wall_ns=97914748
+    ma1712_test.go:69: MA1712 row packed=false pair=3 arm=0 promotion=1 alloc=21927256 count=145523 cpu_ns=213258000 wall_ns=132551574
+    ma1712_test.go:69: MA1712 row packed=false pair=4 arm=0 promotion=1 alloc=21771480 count=145510 cpu_ns=94852000 wall_ns=60779216
+    ma1712_test.go:69: MA1712 row packed=false pair=4 arm=1 promotion=1 alloc=20908688 count=145466 cpu_ns=73353000 wall_ns=50119316
+    ma1712_test.go:69: MA1712 row packed=false pair=5 arm=1 promotion=1 alloc=21017952 count=145475 cpu_ns=77983000 wall_ns=51943675
+    ma1712_test.go:69: MA1712 row packed=false pair=5 arm=0 promotion=1 alloc=21853400 count=145510 cpu_ns=73847000 wall_ns=49340242
+    ma1712_test.go:69: MA1712 row packed=false pair=6 arm=0 promotion=1 alloc=21880744 count=145519 cpu_ns=71662000 wall_ns=48308497
+    ma1712_test.go:69: MA1712 row packed=false pair=6 arm=1 promotion=1 alloc=21001624 count=145473 cpu_ns=67599000 wall_ns=44518022
+=== RUN   TestMA1712DryLooseTotals/true
+    ma1712_test.go:69: MA1712 row packed=true pair=0 arm=0 promotion=1 alloc=10685808 count=61252 cpu_ns=16461000 wall_ns=11693267
+    ma1712_test.go:69: MA1712 row packed=true pair=0 arm=1 promotion=1 alloc=10685736 count=61249 cpu_ns=25266000 wall_ns=16421536
+    ma1712_test.go:69: MA1712 row packed=true pair=1 arm=1 promotion=1 alloc=10685736 count=61249 cpu_ns=24953000 wall_ns=15838576
+    ma1712_test.go:69: MA1712 row packed=true pair=1 arm=0 promotion=1 alloc=10685792 count=61252 cpu_ns=24782000 wall_ns=16215316
+    ma1712_test.go:69: MA1712 row packed=true pair=2 arm=0 promotion=1 alloc=10685824 count=61252 cpu_ns=21973000 wall_ns=15015727
+    ma1712_test.go:69: MA1712 row packed=true pair=2 arm=1 promotion=1 alloc=10685736 count=61249 cpu_ns=19498000 wall_ns=13210795
+    ma1712_test.go:69: MA1712 row packed=true pair=3 arm=1 promotion=1 alloc=10685736 count=61249 cpu_ns=17684000 wall_ns=12124553
+    ma1712_test.go:69: MA1712 row packed=true pair=3 arm=0 promotion=1 alloc=10740416 count=61256 cpu_ns=21132000 wall_ns=13725516
+    ma1712_test.go:69: MA1712 row packed=true pair=4 arm=0 promotion=1 alloc=10631136 count=61247 cpu_ns=23656000 wall_ns=16384941
+    ma1712_test.go:69: MA1712 row packed=true pair=4 arm=1 promotion=1 alloc=10740344 count=61253 cpu_ns=25298000 wall_ns=16084137
+    ma1712_test.go:69: MA1712 row packed=true pair=5 arm=1 promotion=1 alloc=10740328 count=61253 cpu_ns=25384000 wall_ns=16982096
+    ma1712_test.go:69: MA1712 row packed=true pair=5 arm=0 promotion=1 alloc=10740416 count=61256 cpu_ns=19225000 wall_ns=13199163
+    ma1712_test.go:69: MA1712 row packed=true pair=6 arm=0 promotion=1 alloc=10686208 count=61256 cpu_ns=21318000 wall_ns=13964492
+    ma1712_test.go:69: MA1712 row packed=true pair=6 arm=1 promotion=1 alloc=10631080 count=61244 cpu_ns=21856000 wall_ns=14412407
+--- PASS: TestMA1712DryLooseTotals (1.56s)
+    --- PASS: TestMA1712DryLooseTotals/false (1.21s)
+    --- PASS: TestMA1712DryLooseTotals/true (0.34s)
+PASS
