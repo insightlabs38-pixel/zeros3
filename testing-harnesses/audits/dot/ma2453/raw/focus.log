@@ -1,0 +1,12 @@
+=== RUN   TestMA2453TrueIncrementalSnapshotFrames
+    ma2453_test.go:98: MA2453 row rep=0 reuse=false cold_ns=9364562 incremental_ns=66362337 cold_alloc=1111976 incremental_alloc=18799024 pages=127 extents=1044480
+    ma2453_test.go:98: MA2453 row rep=0 reuse=true cold_ns=7913026 incremental_ns=57581990 cold_alloc=1111792 incremental_alloc=8474056 pages=127 extents=1044480
+    ma2453_test.go:98: MA2453 row rep=1 reuse=true cold_ns=8755017 incremental_ns=56297068 cold_alloc=1111792 incremental_alloc=8467936 pages=127 extents=1044480
+    ma2453_test.go:98: MA2453 row rep=1 reuse=false cold_ns=8269651 incremental_ns=58409669 cold_alloc=1112032 incremental_alloc=18800152 pages=127 extents=1044480
+    ma2453_test.go:98: MA2453 row rep=2 reuse=false cold_ns=8688086 incremental_ns=68618379 cold_alloc=1112000 incremental_alloc=18799560 pages=127 extents=1044480
+    ma2453_test.go:98: MA2453 row rep=2 reuse=true cold_ns=8658802 incremental_ns=55144994 cold_alloc=1111792 incremental_alloc=8468656 pages=127 extents=1044480
+    ma2453_test.go:98: MA2453 row rep=3 reuse=true cold_ns=8320457 incremental_ns=58203897 cold_alloc=1111776 incremental_alloc=8467576 pages=127 extents=1044480
+    ma2453_test.go:98: MA2453 row rep=3 reuse=false cold_ns=257493124 incremental_ns=78227647 cold_alloc=1111768 incremental_alloc=18801312 pages=127 extents=1044480
+--- PASS: TestMA2453TrueIncrementalSnapshotFrames (2.45s)
+PASS
+ok  	zeros3	2.462s

@@ -1,0 +1,6 @@
+# MA2453: real sparse snapshot history with new leaf writes
+
+MA2449 warmed both input trees before measuring existing-page comparison; this experiment includes new page writes and persisted snapshot frames on every changed generation. Build the same 8,192 immutable metadata rows and eight cumulative sparse edits in separate scratch stores, alternate runner order and use the tested snapshot path and exact per-file checks. Measure initial cold and subsequent metadata comparison/write/sync allocations/time separately. Verify identical persisted frames, surviving historical descriptors, page names and allocated file extents. Scaled descriptors are synthetic, not an end-to-end payload/restoration benchmark.
+
+## Verified result
+All four paired histories matched every durable frame SHA, the 127-file page-name set, and 1,044,480 allocated page bytes. Old, middle and final descriptors read back canonically. On eight truly new generations, total temporary allocation fell 18.80→8.47 MB and summed build/write/sync time 67.49→56.94 ms (four of four pairs faster). Cold-only allocation stayed essentially identical at 1.112 MB; cold time is not a generalized speed claim. This is synthetic metadata in real local files, not a throughput result for whole-store snapshots or payload restore.
