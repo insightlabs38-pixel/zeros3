@@ -1,0 +1,36 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA2423/1-by-1/stock-2         	  617773	       242.5 ns/op	      48 B/op	       1 allocs/op
+BenchmarkMA2423/1-by-1/stock-2         	  619078	       255.1 ns/op	      48 B/op	       1 allocs/op
+BenchmarkMA2423/1-by-1/stock-2         	  232189	       596.6 ns/op	      48 B/op	       1 allocs/op
+BenchmarkMA2423/1-by-1/stock-2         	  495112	       277.7 ns/op	      48 B/op	       1 allocs/op
+BenchmarkMA2423/1-by-1/stock-2         	  571176	       244.6 ns/op	      48 B/op	       1 allocs/op
+BenchmarkMA2423/1-by-1/reserve-2       	  608816	       234.3 ns/op	      48 B/op	       1 allocs/op
+BenchmarkMA2423/1-by-1/reserve-2       	  674960	       242.0 ns/op	      48 B/op	       1 allocs/op
+BenchmarkMA2423/1-by-1/reserve-2       	  441746	       280.4 ns/op	      48 B/op	       1 allocs/op
+BenchmarkMA2423/1-by-1/reserve-2       	  584064	       234.3 ns/op	      48 B/op	       1 allocs/op
+BenchmarkMA2423/1-by-1/reserve-2       	  663079	       230.6 ns/op	      48 B/op	       1 allocs/op
+BenchmarkMA2423/16-by-16/stock-2       	    3078	     48678 ns/op	   31361 B/op	       5 allocs/op
+BenchmarkMA2423/16-by-16/stock-2       	    3322	     48611 ns/op	   31360 B/op	       5 allocs/op
+BenchmarkMA2423/16-by-16/stock-2       	    3320	     47441 ns/op	   31360 B/op	       5 allocs/op
+BenchmarkMA2423/16-by-16/stock-2       	    3428	     46886 ns/op	   31360 B/op	       5 allocs/op
+BenchmarkMA2423/16-by-16/stock-2       	    3388	     48710 ns/op	   31360 B/op	       5 allocs/op
+BenchmarkMA2423/16-by-16/reserve-2     	    3850	     46299 ns/op	   13568 B/op	       1 allocs/op
+BenchmarkMA2423/16-by-16/reserve-2     	    4209	     75851 ns/op	   13568 B/op	       1 allocs/op
+BenchmarkMA2423/16-by-16/reserve-2     	    3442	     40490 ns/op	   13568 B/op	       1 allocs/op
+BenchmarkMA2423/16-by-16/reserve-2     	    3087	     39311 ns/op	   13568 B/op	       1 allocs/op
+BenchmarkMA2423/16-by-16/reserve-2     	    4213	     42727 ns/op	   13568 B/op	       1 allocs/op
+BenchmarkMA2423/128-by-64/stock-2      	      40	   3363279 ns/op	 1945600 B/op	      14 allocs/op
+BenchmarkMA2423/128-by-64/stock-2      	      79	   2604909 ns/op	 1945600 B/op	      14 allocs/op
+BenchmarkMA2423/128-by-64/stock-2      	      73	   2283474 ns/op	 1945603 B/op	      14 allocs/op
+BenchmarkMA2423/128-by-64/stock-2      	      62	   2784690 ns/op	 1945600 B/op	      14 allocs/op
+BenchmarkMA2423/128-by-64/stock-2      	      57	   2467568 ns/op	 1945603 B/op	      14 allocs/op
+BenchmarkMA2423/128-by-64/reserve-2    	     100	   1360343 ns/op	  393217 B/op	       1 allocs/op
+BenchmarkMA2423/128-by-64/reserve-2    	     100	   1396378 ns/op	  393216 B/op	       1 allocs/op
+BenchmarkMA2423/128-by-64/reserve-2    	     100	   1377865 ns/op	  393216 B/op	       1 allocs/op
+BenchmarkMA2423/128-by-64/reserve-2    	     100	   3060829 ns/op	  393216 B/op	       1 allocs/op
+BenchmarkMA2423/128-by-64/reserve-2    	      69	   1780057 ns/op	  393216 B/op	       1 allocs/op
+PASS
+ok  	zeros3	5.262s
