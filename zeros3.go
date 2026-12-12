@@ -102,51 +102,51 @@ import (
 //    17108    Manifests (immutable, JSON)
 //    18823    Visibility journal (append-only, checksummed)
 //    21384    Store: format, namespace, and object CRUD
-//    22236    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    28597    Version history/restore, history pruning, ListObjectsV2
-//    29221    SigV4 authentication (header and presigned-URL)
-//    30462    Request payload checksums and S3-shaped XML error/response types
-//    31187    HTTP routing and S3 operation handlers
-//    32048    Conditional operations (PUT/GET/HEAD preconditions)
-//    33310    CopyObject
-//    33596    Multipart upload
-//    35481    Stats and reachability scanning
-//    39135    Verify
-//    39351    Store locking and safe offline GC
-//    39682    Offline compaction (`zeros3 compact`)
-//    41324    Pack reclamation and repacking (`zeros3 repack`)
-//    43419    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    43879    Online maintenance: epochs, pins, live GC and repack (B4)
-//    46696    Optimization scheduling: dirty families, bounded slices (DF27)
-//    47208    Physical tiers: status and pack movement (`zeros3 tier`)
-//    47721    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    48933    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    52716    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    55239    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    56197    Delta sync client, credentials, and parallel transfer
-//    59481    Bulk logical-chunk transport (v2)
-//    60395    Recursive directory sync
-//    60700    Remote replication (`zeros3 replicate`)
-//    61811    Peer-assisted corruption repair (`zeros3 repair`)
-//    62513    Namespace (prefix/bucket) replication
-//    64552    Copy-on-write namespace fork (`zeros3 fork`)
-//    64760    Snapshots and restore
-//    66252    Structural diff and inspect (introspection)
-//    68872    Portable snapshot bundles (`zeros3 bundle`)
-//    70123    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    70995    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//    90253    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   101787    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   108699    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   109785    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   110918    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   112096    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   113040    Verified decoded-window cache (B9)
-//   115326    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   116616    Windowed and estimated similarity deltas (extracted dcore)
-//   118698    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   126819    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   133091    CLI dispatch, HTTP server/startup, and main
+//    22237    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+//    28598    Version history/restore, history pruning, ListObjectsV2
+//    29222    SigV4 authentication (header and presigned-URL)
+//    30463    Request payload checksums and S3-shaped XML error/response types
+//    31188    HTTP routing and S3 operation handlers
+//    32049    Conditional operations (PUT/GET/HEAD preconditions)
+//    33311    CopyObject
+//    33597    Multipart upload
+//    35482    Stats and reachability scanning
+//    39496    Verify
+//    39712    Store locking and safe offline GC
+//    40044    Offline compaction (`zeros3 compact`)
+//    41686    Pack reclamation and repacking (`zeros3 repack`)
+//    43781    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    44241    Online maintenance: epochs, pins, live GC and repack (B4)
+//    47070    Optimization scheduling: dirty families, bounded slices (DF27)
+//    47582    Physical tiers: status and pack movement (`zeros3 tier`)
+//    48095    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    49307    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    53090    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    55613    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    56571    Delta sync client, credentials, and parallel transfer
+//    59855    Bulk logical-chunk transport (v2)
+//    60769    Recursive directory sync
+//    61074    Remote replication (`zeros3 replicate`)
+//    62185    Peer-assisted corruption repair (`zeros3 repair`)
+//    62887    Namespace (prefix/bucket) replication
+//    64926    Copy-on-write namespace fork (`zeros3 fork`)
+//    65134    Snapshots and restore
+//    66626    Structural diff and inspect (introspection)
+//    69246    Portable snapshot bundles (`zeros3 bundle`)
+//    70497    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    71369    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//    90670    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   102204    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   109116    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   110202    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   111335    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   112513    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   113457    Verified decoded-window cache (B9)
+//   115743    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   117033    Windowed and estimated similarity deltas (extracted dcore)
+//   119115    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   127236    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   133508    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -21670,7 +21670,8 @@ type Store struct {
 	// found maintMu held; the pass holding it drops the graph (and its generation reference) when it ends.
 	graph       *liveGraph
 	graphClosed atomic.Bool
-	usage       *usageCache // DF49: the last pass's pack usage counts (under maintMu)
+	usage       *usageCache  // DF49: the last pass's pack usage counts (under maintMu)
+	graphPre    *graphPreLog // DF82: an explicit pass's record and root logs, taken before its scan (under maintMu)
 }
 
 // OpenStore opens the store rooted at root, initializing it (writing
@@ -36362,6 +36363,61 @@ type liveGraph struct {
 	// mutation, authInvalidate).
 	bodies map[[32]byte]*graphBody
 	zero   map[[32]byte]bool
+	// DF82, representation roots: the root of every live manifest UUID that has one, with the closure it was
+	// counted by, and the root files of UUIDs nothing persistent names (orphan candidates).
+	reps    map[string]*graphRep
+	repZero map[string]bool
+}
+
+// graphRep is the representation root of a live manifest UUID: the object it represents and its closure.
+type graphRep struct {
+	obj  [32]byte
+	size int64
+	own  []graphRef
+}
+
+func (r *graphRep) same(o *graphRep) bool {
+	return r.obj == o.obj && r.size == o.size && slices.Equal(r.own, o.own)
+}
+
+// graphRepFrom is a root's node: its closure must reference no authority body (the full scan refuses those).
+func graphRepFrom(root *repRoot, cl *repClosure) (*graphRep, error) {
+	if len(cl.bodies) > 0 {
+		return nil, fmt.Errorf("%w: root references bodies", errRepUnsupported)
+	}
+	r := &graphRep{obj: root.ObjSHA, size: root.ObjSize, own: make([]graphRef, len(cl.chunks))}
+	for i, c := range cl.chunks {
+		sum, err := decodeHexSHA256(c.SHA256)
+		if err != nil {
+			return nil, fmt.Errorf("%w: component digest", errRepCorrupt)
+		}
+		r.own[i] = graphRef{sum, c.Length}
+	}
+	return r, nil
+}
+
+// graphRepOf reads and validates the root of uuid (nil, nil: no root).
+func (s *Store) graphRepOf(uuid string) (*graphRep, error) {
+	if !s.rep.mayHaveRoots.Load() {
+		return nil, nil
+	}
+	root, err := s.loadRepRoot(uuid)
+	if os.IsNotExist(err) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	cl, err := s.repClosureOf(root)
+	if err != nil {
+		return nil, err
+	}
+	return graphRepFrom(root, cl)
+}
+
+// matches reports that the root represents the manifest's object.
+func (r *graphRep) matches(v *reachManifest) bool {
+	return hex.EncodeToString(r.obj[:]) == v.objSHA && r.size == v.total
 }
 
 // graphBody is a live authority record (DF82): its in-edges from live manifests served by it (nMan) and from
@@ -36437,7 +36493,7 @@ var graphAuthOn = true
 func newLiveGraph(hint int) *liveGraph {
 	return &liveGraph{chunks: newRCTable(hint, false), mans: newRCTable(hint, true), odd: map[[32]byte]string{},
 		uuids: make(map[[16]byte]uint32, hint), oddIDs: map[string]uint32{}, snaps: map[string]graphSnap{},
-		bodies: map[[32]byte]*graphBody{}, zero: map[[32]byte]bool{}}
+		bodies: map[[32]byte]*graphBody{}, zero: map[[32]byte]bool{}, reps: map[string]*graphRep{}, repZero: map[string]bool{}}
 }
 
 func (g *liveGraph) has(sum [32]byte) bool {
@@ -36524,7 +36580,10 @@ func (g *liveGraph) bytes() int64 {
 	for _, b := range g.bodies {
 		n += 160 + int64(cap(b.own))*40 + int64(cap(b.bases))*40
 	}
-	return n
+	for _, r := range g.reps {
+		n += 160 + int64(cap(r.own))*40
+	}
+	return n + int64(len(g.repZero))*64
 }
 
 // release drops the graph's generation reference.
@@ -36545,7 +36604,7 @@ func (s *Store) graphDrop() {
 // graphAdmitted: the store keeps no representation roots (their closures depend on mutable root files the graph
 // does not follow). Authority bodies are followed through the record change log (DF82).
 func (s *Store) graphAdmitted() bool {
-	return liveGraphOn && (graphAuthOn || !s.authMay()) && !s.rep.mayHaveRoots.Load()
+	return liveGraphOn && (graphAuthOn || !s.authMay() && !s.rep.mayHaveRoots.Load())
 }
 
 // graphSnap is a snapshot the graph counts: the fingerprint of its entries and, while the budget allows, its
@@ -36621,6 +36680,47 @@ type graphBuilder struct {
 	bodies  map[[32]byte]*graphBody
 	served  map[[32]byte]uint32
 	orphans [][32]byte
+	reps    map[string]*graphRep // every root the scan found live (transient roots included)
+}
+
+// rep records one root the scan found live (repReachCtx.onRoot).
+func (b *graphBuilder) rep(uuid string, root *repRoot, cl *repClosure) {
+	if b.bad != "" {
+		return
+	}
+	r, err := graphRepFrom(root, cl)
+	if err != nil {
+		b.bad = "representation root"
+		return
+	}
+	if b.reps == nil {
+		b.reps = map[string]*graphRep{}
+	}
+	b.reps[uuid] = r
+}
+
+// installReps counts the roots of live UUIDs; roots of UUIDs only this mark's transient roots name, and the
+// scan's orphan roots, become orphan candidates.
+func (b *graphBuilder) installReps(rr *reachabilityResult) bool {
+	g := b.g
+	for uuid, r := range b.reps {
+		if g.uuidCount(uuid) == 0 {
+			g.repZero[uuid] = true
+			continue
+		}
+		for _, o := range r.own {
+			c := g.chunks.slot(o.sum)
+			if g.chunks.cnt[c] > 0 && g.chunks.lens[c] != o.n || !g.chunks.add(c, 1) {
+				return false
+			}
+			g.chunks.lens[c] = o.n
+		}
+		g.reps[uuid] = r
+	}
+	for _, u := range rr.RepOrphanRoots {
+		g.repZero[u] = true
+	}
+	return true
 }
 
 // body records one record the scan found live (authReachCtx.onBody).
@@ -36714,8 +36814,8 @@ func (g *liveGraph) packsLost(st *packState) bool {
 // graphInstall makes the builder's graph the store's, bound to the mark's capture, when the scan was clean.
 func (s *Store) graphInstall(ep *maintEpoch, b *graphBuilder, rr *reachabilityResult) bool {
 	s.graphDrop()
-	if b == nil || b.bad != "" || !rr.OK() || rr.authPresent && !graphAuthOn || rr.RepRoots > 0 || len(rr.RepFaults) > 0 ||
-		ep.cap == nil || !s.graphAdmitted() || !b.installBodies(rr) {
+	if b == nil || b.bad != "" || !rr.OK() || (rr.authPresent || rr.RepRoots > 0) && !graphAuthOn || len(rr.RepFaults) > 0 ||
+		ep.cap == nil || !s.graphAdmitted() || !b.installBodies(rr) || !b.installReps(rr) {
 		return false
 	}
 	g := b.g
@@ -36789,6 +36889,7 @@ func (b *graphBuilder) installBodies(rr *reachabilityResult) bool {
 type graphDelta struct {
 	mans  map[[32]byte]*graphManDelta
 	ids   map[string]int64
+	shas  map[string][32]byte // DF82: a manifest a root added under each UUID names
 	roots int64
 	n     int // root changes
 }
@@ -36806,6 +36907,9 @@ func (d *graphDelta) root(sha [32]byte, id string, sign int64) {
 	}
 	e.net += sign
 	d.ids[id] += sign
+	if sign > 0 {
+		d.shas[id] = sha
+	}
 	d.roots += sign
 	d.n++
 }
@@ -36829,8 +36933,26 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 	}
 	// DF82: the record change log, taken before any record is read (a later change is in the next log).
 	dirty, over := s.authTakeDirty()
-	if over {
-		return res, "authority log incomplete"
+	dirtyR, overR := s.repTakeDirty()
+	concurrent := false // records or roots changed while an explicit pass's scan ran
+	if pre := s.graphPre; pre != nil && scan != nil {
+		concurrent = len(dirty)+len(dirtyR) > 0
+		over = over || pre.over
+		for k := range pre.auth {
+			if dirty == nil {
+				dirty = map[[32]byte]struct{}{}
+			}
+			dirty[k] = struct{}{}
+		}
+		for k := range pre.reps {
+			if dirtyR == nil {
+				dirtyR = map[string]struct{}{}
+			}
+			dirtyR[k] = struct{}{}
+		}
+	}
+	if over || overR {
+		return res, "authority or representation log incomplete"
 	}
 	if s.authMay() && len(s.agDamagedRegions()) > 0 {
 		return res, "authority groups damaged"
@@ -36846,7 +36968,7 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 	}
 
 	// Snapshots, read and parsed every mark.
-	d := &graphDelta{mans: map[[32]byte]*graphManDelta{}, ids: map[string]int64{}}
+	d := &graphDelta{mans: map[[32]byte]*graphManDelta{}, ids: map[string]int64{}, shas: map[string][32]byte{}}
 	snaps, issues := s.scanSnapshots()
 	if len(issues) > 0 {
 		return res, "snapshot issue"
@@ -36933,12 +37055,7 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 	}
 
 	// Manifests whose count reaches or leaves zero are read and verified; their closures move.
-	type change struct {
-		sha [32]byte
-		id  string
-		add bool
-		v   *reachManifest
-	}
+	type change = graphChange
 	var changes []change
 	for sha, e := range d.mans {
 		if e.net == 0 {
@@ -37081,6 +37198,11 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 	if ga.why != "" {
 		return res, ga.why
 	}
+	gr, why := s.graphRepsAdvance(g, d, dirtyR, changes, addChunk)
+	if why != "" {
+		return res, why
+	}
+	rep.GraphRecordReads += gr.reads
 	for sum, e := range cd {
 		cnt, n := g.chunks.count(sum)
 		if cnt > 0 && n != e.n {
@@ -37128,6 +37250,7 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 		g.addUUID(id, net)
 	}
 	ga.apply()
+	gr.apply(g)
 	g.roots += d.roots
 	for _, id := range dropped {
 		g.sroots -= len(g.snaps[id].roots)
@@ -37187,6 +37310,22 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 		for i := range v.ends {
 			tr.chunks.put([32]byte(v.sums[i*32:i*32+32]), v.ends[i]-prev)
 			prev = v.ends[i]
+		}
+	}
+	trReps := map[string]bool{} // DF82: roots of UUIDs only this mark's transient roots name
+	for _, r := range jr {
+		if trReps[r.id] || g.uuidCount(r.id) > 0 {
+			continue
+		}
+		gp, err := s.graphRepOf(r.id)
+		if err != nil || gp != nil && !gp.matches(r.v) {
+			return res, "journal root representation"
+		}
+		if gp != nil {
+			trReps[r.id] = true
+			for _, o := range gp.own {
+				tr.chunks.put(o.sum, o.n)
+			}
 		}
 	}
 	for _, up := range append(slices.Clip(ep.uploads), mk.parts...) {
@@ -37270,14 +37409,26 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 		}
 	}
 	res.AuthManifests = len(g.bodies) + len(trBodies)
+	for u := range g.repZero {
+		if !trReps[u] {
+			res.RepOrphanRoots = append(res.RepOrphanRoots, u)
+		}
+	}
+	res.RepRoots = len(g.reps) + len(trReps)
 	g.mu.RUnlock()
 	slices.Sort(res.AuthOrphans)
+	slices.Sort(res.RepOrphanRoots)
 	if scan != nil {
-		if why := graphAudit(g, tr, trIDs, scan); why != "" {
+		if concurrent {
+			// The scan read records or roots older than some the graph read: each is exact for what it read,
+			// so they are not compared; the next explicit pass audits again.
+			rep.GraphAudit = "inconclusive: records changed during the scan"
+		} else if why := graphAudit(g, tr, trIDs, scan); why != "" {
 			return res, why
-		}
-		if why := graphAuditBodies(g, trBodies, res.AuthOrphans, scan); why != "" {
+		} else if why := graphAuditBodies(g, trBodies, res.AuthOrphans, scan); why != "" {
 			return res, why
+		} else if res.RepRoots != scan.RepRoots || !slices.Equal(res.RepOrphanRoots, scan.RepOrphanRoots) {
+			return res, "audit: representation roots"
 		}
 		res.graphLive = tr
 		res.graphRefs = func(id string) bool { return trIDs[id] || g.refUUID(id) }
@@ -37343,7 +37494,25 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 			bodyAud = append(bodyAud, sha)
 		}
 	}
+	var repAud []string
+	for u := range g.reps {
+		if int(crc32.ChecksumIEEE([]byte(u)))%rot == int(slice) {
+			repAud = append(repAud, u)
+		}
+	}
 	g.mu.RUnlock()
+	for _, u := range repAud {
+		gp, err := s.graphRepOf(u)
+		rep.GraphRecordReads++
+		g.mu.RLock()
+		cur := g.reps[u]
+		ok := err == nil && gp != nil && cur != nil && cur.same(gp)
+		g.mu.RUnlock()
+		if !ok {
+			log.Printf("zeros3: live graph: representation root %s differs from the closure it is counted by; rebuilding", u)
+			return res, "rotation representation audit"
+		}
+	}
 	for _, sha := range bodyAud {
 		rec, err := s.authLoad(sha)
 		rep.GraphRecordReads++
@@ -37672,6 +37841,197 @@ func (a *graphAuth) transient(sha [32]byte, size int64, below int, tr *liveSet, 
 		}
 	}
 	return true
+}
+
+// graphPreLog is the record and root change log an explicit pass took before its full scan (DF82).
+type graphPreLog struct {
+	auth map[[32]byte]struct{}
+	reps map[string]struct{}
+	over bool
+}
+
+// graphChange is a manifest whose count reaches (add) or leaves zero in a mark, or (DF82) a live manifest whose
+// object's record changed, with its verdict.
+type graphChange struct {
+	sha [32]byte
+	id  string
+	add bool
+	v   *reachManifest
+}
+
+// graphReps is one mark's advance of the representation roots (DF82).
+type graphReps struct {
+	nodes map[string]*graphRep // decided (nil: no longer counted)
+	zero  map[string]bool      // orphan candidate changes
+	reads int
+}
+
+func (gr *graphReps) apply(g *liveGraph) {
+	for u, r := range gr.nodes {
+		if r == nil {
+			delete(g.reps, u)
+		} else {
+			g.reps[u] = r
+		}
+	}
+	for u, z := range gr.zero {
+		if z {
+			g.repZero[u] = true
+		} else {
+			delete(g.repZero, u)
+		}
+	}
+}
+
+// graphRepsAdvance follows the roots of manifest UUIDs that became live or stopped being live, and of UUIDs
+// whose root file changed (logged by repRootChanged). A root is counted once per live UUID that has one; it
+// must represent its manifest's object and reference no body, as the full scan requires.
+func (s *Store) graphRepsAdvance(g *liveGraph, d *graphDelta, logged map[string]struct{}, changes []graphChange,
+	addChunk func([32]byte, int64, int64) bool) (*graphReps, string) {
+	gr := &graphReps{nodes: map[string]*graphRep{}, zero: map[string]bool{}}
+	if !s.rep.mayHaveRoots.Load() && len(g.reps) == 0 && len(g.repZero) == 0 {
+		return gr, ""
+	}
+	present := func(u string) (bool, bool) {
+		_, err := os.Stat(s.repRootPath(u))
+		if err != nil && !os.IsNotExist(err) {
+			return false, false
+		}
+		return err == nil, true
+	}
+	after := func(u string) int64 { return g.uuidCount(u) + d.ids[u] }
+	// Manifests to check roots against: from this mark's reads, else read by the UUID's manifest digest.
+	read := map[[32]byte]*reachManifest{}
+	for _, ch := range changes {
+		read[ch.sha] = ch.v
+	}
+	type want struct {
+		id  string
+		sha [32]byte
+		v   *reachManifest
+	}
+	var touched []string
+	for u, net := range d.ids {
+		if cur := g.uuidCount(u); net != 0 && (cur == 0) != (cur+net == 0) {
+			touched = append(touched, u)
+		}
+	}
+	for u := range logged {
+		if _, dup := d.ids[u]; !dup || (g.uuidCount(u) == 0) == (after(u) == 0) {
+			touched = append(touched, u)
+		}
+	}
+	slices.Sort(touched)
+	touched = slices.Compact(touched)
+	shaOf := map[string][32]byte{}
+	var lookup []string
+	for _, u := range touched {
+		if after(u) == 0 {
+			continue
+		}
+		if sha, ok := d.shas[u]; ok && g.uuidCount(u) == 0 {
+			shaOf[u] = sha
+		} else if g.reps[u] == nil {
+			lookup = append(lookup, u)
+		}
+	}
+	if len(lookup) > 0 { // live UUIDs given a root: find a manifest that names them
+		need := map[string]bool{}
+		for _, u := range lookup {
+			need[u] = true
+		}
+		for i := range g.mans.keys {
+			if g.mans.cnt[i] > 0 {
+				if u := g.manifestID(i); need[u] {
+					shaOf[u] = g.mans.keys[i]
+				}
+			}
+		}
+		for sha, id := range g.odd {
+			if need[id] {
+				shaOf[id] = sha
+			}
+		}
+		for u, sha := range d.shas {
+			if need[u] {
+				if _, ok := shaOf[u]; !ok {
+					shaOf[u] = sha
+				}
+			}
+		}
+	}
+	var ws []want
+	for u, sha := range shaOf {
+		if read[sha] == nil {
+			ws = append(ws, want{id: u, sha: sha})
+		}
+	}
+	parallelForState(len(ws), maintWorkers(), 16, func() *packHandles { return &packHandles{} }, (*packHandles).close,
+		func(h *packHandles, k int) { ws[k].v = s.analyzeManifest(ws[k].id, ws[k].sha, h) })
+	gr.reads += len(ws)
+	for _, w := range ws {
+		read[w.sha] = w.v
+	}
+	for _, u := range touched {
+		old := g.reps[u]
+		_, isLogged := logged[u]
+		if after(u) == 0 { // not live now: its root, if any, is an orphan candidate
+			if old != nil {
+				for _, o := range old.own {
+					if !addChunk(o.sum, o.n, -1) {
+						return nil, "chunk length"
+					}
+				}
+				gr.nodes[u] = nil
+			}
+			p, ok := old != nil, true
+			if isLogged || old == nil {
+				p, ok = present(u)
+			}
+			if !ok {
+				return nil, "representation root"
+			}
+			gr.zero[u] = p
+			continue
+		}
+		gr.zero[u] = false
+		if old != nil && !isLogged {
+			continue // live before and after, unchanged
+		}
+		nw, err := s.graphRepOf(u)
+		gr.reads++
+		if err != nil {
+			return nil, "representation root"
+		}
+		if nw != nil {
+			if old != nil {
+				if nw.obj != old.obj || nw.size != old.size {
+					return nil, "representation root object"
+				}
+			} else if sha, ok := shaOf[u]; !ok || read[sha] == nil || !read[sha].loaded || !read[sha].ok || !nw.matches(read[sha]) {
+				return nil, "representation root object"
+			}
+		}
+		if old != nil && nw != nil && old.same(nw) {
+			continue
+		}
+		if old != nil {
+			for _, o := range old.own {
+				if !addChunk(o.sum, o.n, -1) {
+					return nil, "chunk length"
+				}
+			}
+		}
+		if nw != nil {
+			for _, o := range nw.own {
+				if !addChunk(o.sum, o.n, 1) {
+					return nil, "chunk length"
+				}
+			}
+		}
+		gr.nodes[u] = nw
+	}
+	return gr, ""
 }
 
 // graphAudit compares the graph plus this mark's transient roots with a full scan's live set: the same chunks
@@ -38160,6 +38520,7 @@ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
 	actx := s.newAuthReachCtx(&res)
 	if o.graph != nil {
 		actx.onBody = o.graph.body
+		rctx.onRoot = o.graph.rep
 	}
 	if o.dependencies && res.authPresent {
 		res.authRoots = make(map[[32]byte]bool)
@@ -39609,6 +39970,7 @@ func (store *Store) gcOffline(apply bool) (GCResult, error) {
 	// harmless garbage, chunks without their root never are.
 	for _, u := range rr.RepOrphanRoots {
 		fireTestHook(hookBeforeGCDelete)
+		store.repRootChanged(u) // DF82
 		if err := os.Remove(store.repRootPath(u)); err != nil && !os.IsNotExist(err) {
 			return res, fmt.Errorf("gc: removing representation root %s: %w", u, err)
 		}
@@ -44953,10 +45315,11 @@ type MaintReport struct {
 	GraphBytes  int64  `json:"graph_bytes,omitempty"`
 	// DF82: authority records the graph read (changed, newly live, transient and the rotation slice), and live
 	// manifests that moved between their CDC list and their object's record.
-	GraphRecordReads int   `json:"graph_record_reads,omitempty"`
-	GraphFlips       int   `json:"graph_side_moves,omitempty"`
-	YieldMicros      int64 `json:"yield_us,omitempty"`
-	PaceMicros       int64 `json:"pace_us,omitempty"`
+	GraphRecordReads int    `json:"graph_record_reads,omitempty"`
+	GraphFlips       int    `json:"graph_side_moves,omitempty"`
+	GraphAudit       string `json:"graph_audit,omitempty"` // an explicit pass's audit that could not compare (why)
+	YieldMicros      int64  `json:"yield_us,omitempty"`
+	PaceMicros       int64  `json:"pace_us,omitempty"`
 
 	CandidatePacks      int   `json:"candidate_packs"`
 	RewriteSourceBytes  int64 `json:"rewrite_source_bytes,omitempty"`
@@ -45156,6 +45519,14 @@ func (s *Store) markLive(ep *maintEpoch, mk *maintMark, opt MaintOptions, obs ro
 		s.graphDrop()
 	} else if s.graph != nil {
 		// An explicit pass marks by the full scan; the graph follows by its delta and must equal the scan.
+		// DF82: the record and root logs are taken before the scan reads them, so a change made while it runs
+		// is told apart (the scan and the graph may then rightly disagree: the audit is inconclusive).
+		s.graphPre = &graphPreLog{}
+		s.graphPre.auth, s.graphPre.over = s.authTakeDirty()
+		var overR bool
+		s.graphPre.reps, overR = s.repTakeDirty()
+		s.graphPre.over = s.graphPre.over || overR
+		defer func() { s.graphPre = nil }()
 		rr, err := s.reachabilityScanOpts(reachOpts{mark: mk})
 		if err != nil || !rr.OK() {
 			s.graphDrop()
@@ -45940,6 +46311,9 @@ func (s *Store) maintUnlinkFiles(ep *maintEpoch, files []doomedFile, rep *MaintR
 			if f.kind == fileAuthBody {
 				s.auth.pubMu.Unlock()
 				authGone = append(authGone, f.sha)
+			}
+			if f.kind == fileRepRoot {
+				s.repRootChanged(strings.TrimSuffix(filepath.Base(f.path), ".root")) // DF82
 			}
 			if rerr != nil && !os.IsNotExist(rerr) {
 				err = rerr
@@ -73124,6 +73498,7 @@ func (s *Store) publishRepRootAt(r *repRoot, floor int) error {
 		return err
 	}
 	fireTestHook(hookRepRootBeforeRename)
+	defer s.repRootChanged(r.ManifestUUID) // logged on every exit from here (DF82)
 	if err := os.Rename(tmpName, s.repRootPath(r.ManifestUUID)); err != nil {
 		os.Remove(tmpName)
 		return err
@@ -73137,6 +73512,33 @@ func (s *Store) publishRepRootAt(r *repRoot, floor int) error {
 	}
 	fireTestHook(hookRepRootPublished)
 	return nil
+}
+
+// repRootChanged logs that the root file of a manifest UUID changed (DF82).
+func (s *Store) repRootChanged(uuid string) {
+	r := &s.rep
+	r.dmu.Lock()
+	defer r.dmu.Unlock()
+	if r.dirtyOver {
+		return
+	}
+	if r.dirty == nil {
+		r.dirty = map[string]struct{}{}
+	}
+	r.dirty[uuid] = struct{}{}
+	if len(r.dirty) > graphLogCap {
+		r.dirty, r.dirtyOver = nil, true
+	}
+}
+
+// repTakeDirty returns and resets the root change log (DF82).
+func (s *Store) repTakeDirty() (map[string]struct{}, bool) {
+	r := &s.rep
+	r.dmu.Lock()
+	defer r.dmu.Unlock()
+	d, over := r.dirty, r.dirtyOver
+	r.dirty, r.dirtyOver = nil, false
+	return d, over
 }
 
 // loadRepRoot reads and parses the root attached to a manifest. A missing root
@@ -73175,6 +73577,7 @@ func (s *Store) loadRepRoot(manifestUUID string) (*repRoot, error) {
 // content becomes collectible by the next gc.
 func (s *Store) retireRepRoot(manifestUUID string) error {
 	fireTestHook(hookRepRootBeforeRetire)
+	defer s.repRootChanged(manifestUUID) // DF82
 	if err := os.Remove(s.repRootPath(manifestUUID)); err != nil {
 		return err
 	}
@@ -77237,6 +77640,12 @@ type repState struct {
 	// nothing). It is set when a root is published or the roots directory exists.
 	mayHaveRoots atomic.Bool
 
+	// DF82: the manifest UUIDs whose root file was published, replaced or removed since the live graph last
+	// took the log (repTakeDirty); over: the log overflowed.
+	dmu       sync.Mutex
+	dirty     map[string]struct{}
+	dirtyOver bool
+
 	// stopping is raised when the store closes: a construction in flight
 	// abandons itself at its next read or phase boundary.
 	stopping atomic.Bool
@@ -78144,6 +78553,8 @@ type repReachCtx struct {
 	byRep  map[[32]byte]*repClosure
 	seen   map[[32]byte]struct{} // logical objects already counted, across roots
 	chunks map[[32]byte]struct{} // physical chunks already counted
+	// onRoot (DF82, the live graph's builder) is told each root the scan found live with its closure.
+	onRoot func(uuid string, root *repRoot, cl *repClosure)
 }
 
 func (s *Store) newRepReachCtx(res *reachabilityResult) *repReachCtx {
@@ -78222,6 +78633,9 @@ func (rc *repReachCtx) closureOf(uuid string, man manifestV1) *repClosure {
 	rc.res.RepRoots++
 	if c, ok := rc.byRep[root.Rep]; ok {
 		cl = c
+		if rc.onRoot != nil {
+			rc.onRoot(uuid, root, c)
+		}
 		return cl
 	}
 	c, err := rc.s.repClosureOf(root)
@@ -78233,6 +78647,9 @@ func (rc *repReachCtx) closureOf(uuid string, man manifestV1) *repClosure {
 		return nil
 	}
 	rc.byRep[root.Rep] = c
+	if rc.onRoot != nil {
+		rc.onRoot(uuid, root, c) // before count, which drops the logical list (unused here)
+	}
 	rc.count(c)
 	cl = c
 	return cl
@@ -107041,7 +107458,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "cb9c1644c9f752f6cff3356665f3578c0b41e4e491df8a7f660e67857532e1b3"
+const rgProducerSource = "d560904354fef3f841aaae9e25ec74899f5d61224fdb69629afb57c3a545fc4e"
 
 // END rgProducerSource
 

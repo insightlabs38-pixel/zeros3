@@ -10,6 +10,10 @@ muts={
  'M4-no-base-propagation': ('			a.p(b.SHA).dBase++\n','			_ = b\n'),
  'M5-edges-never-change': ('	same := old != nil && nw != nil && old.sameEdges(nw)','	same := old != nil && nw != nil'),
  'M6-no-zero-on-death': ('		a.zero[sha] = true // counted until now','		a.zero[sha] = false // counted until now'),
+ 'M7-no-root-publish-log': ('	defer s.repRootChanged(r.ManifestUUID) // logged on every exit from here (DF82)','	defer func() {}()'),
+ 'M8-no-root-retire-log': ('	defer s.repRootChanged(manifestUUID) // DF82','	defer func() {}()'),
+ 'M9-root-never-replaced': ('		if old != nil && nw != nil && old.same(nw) {','		if old != nil && nw != nil {'),
+ 'M10-no-root-orphan': ('			gr.zero[u] = p\n','			gr.zero[u] = p && false\n'),
 }
 o,n=muts[m]
 assert s.count(o)==1,m

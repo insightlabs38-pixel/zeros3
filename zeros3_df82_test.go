@@ -25,6 +25,7 @@ type df82Counts struct {
 	served map[[32]byte]uint32 // object -> live manifests its record serves
 	deps   map[[32]byte]uint32 // record -> live records naming it as a base
 	side   map[[32]byte]bool   // live manifest -> served by its object's record
+	reps   map[string]bool     // live manifest UUIDs with a representation root
 }
 
 func df82Oracle(t *testing.T, s *Store) (df82Counts, reachabilityResult) {
@@ -120,6 +121,22 @@ func df82Oracle(t *testing.T, s *Store) (df82Counts, reachabilityResult) {
 			c.deps[b.SHA]++
 		}
 	}
+	// Representation roots: one closure per live UUID that has a root.
+	c.reps = map[string]bool{}
+	for id := range c.uuids {
+		root, err := s.loadRepRoot(id)
+		if err != nil {
+			continue // none (the scan, which is OK, reported no faulty root)
+		}
+		cl, err := s.repClosureOf(root)
+		mustOK(t, err)
+		c.reps[id] = true
+		for _, o := range cl.chunks {
+			d, err := decodeHexSHA256(o.SHA256)
+			mustOK(t, err)
+			chunk(d, o.Length)
+		}
+	}
 	return c, rr
 }
 
@@ -146,6 +163,9 @@ func df82Check(t *testing.T, s *Store, name string, rr reachabilityResult) {
 		if !rr.refManifest(id) {
 			t.Fatalf("%s: manifest UUID %s live in the full scan, not in the mark", name, id)
 		}
+	}
+	if !slices.Equal(rr.RepOrphanRoots, orr.RepOrphanRoots) || rr.RepRoots != orr.RepRoots {
+		t.Fatalf("%s: representation roots %d (orphans %d), full scan %d (orphans %d)", name, rr.RepRoots, len(rr.RepOrphanRoots), orr.RepRoots, len(orr.RepOrphanRoots))
 	}
 	if !slices.Equal(rr.AuthOrphans, orr.AuthOrphans) {
 		t.Fatalf("%s: orphan records %d, full scan %d", name, len(rr.AuthOrphans), len(orr.AuthOrphans))
@@ -183,6 +203,13 @@ func df82Check(t *testing.T, s *Store, name string, rr reachabilityResult) {
 	}
 	if g.chunks.live != len(gc) || g.mans.live != len(gm) {
 		t.Fatalf("%s: live counters %d/%d, entries %d/%d", name, g.chunks.live, g.mans.live, len(gc), len(gm))
+	}
+	if !maps.Equal(maps.Collect(func(yield func(string, bool) bool) {
+		for u := range g.reps {
+			yield(u, true)
+		}
+	}), want.reps) {
+		t.Fatalf("%s: counted representation roots %d, oracle %d", name, len(g.reps), len(want.reps))
 	}
 	gs, gd := map[[32]byte]uint32{}, map[[32]byte]uint32{}
 	for sha, b := range g.bodies {
@@ -488,8 +515,8 @@ func TestDF82GraphTransientRecords(t *testing.T) {
 			t.Fatalf("chunk %x live in the full scan, not in the mark", k[:4])
 		}
 	}
-	if len(rr.AuthOrphans) != 0 {
-		t.Fatalf("records reached by transient roots reported orphans: %v", rr.AuthOrphans)
+	if !slices.Equal(rr.AuthOrphans, orr.AuthOrphans) {
+		t.Fatalf("orphan records %v, full scan %v (records reached by transient roots are not orphans)", rr.AuthOrphans, orr.AuthOrphans)
 	}
 	for k := range 2 {
 		rr, rep = df49Mark(t, s, true)
@@ -569,7 +596,7 @@ func TestDF82GraphConcurrentAuthority(t *testing.T) {
 			}
 		}
 	}
-	deltas := 0
+	deltas, inconclusive := 0, 0
 	for p := range 30 {
 		opt := defaultMaintOptions()
 		opt.reuse = p%5 != 4
@@ -580,6 +607,13 @@ func TestDF82GraphConcurrentAuthority(t *testing.T) {
 		}
 		if rep.GraphMark == "delta" {
 			deltas++
+		}
+		t.Logf("pass %d: %s", p, rep.GraphMark)
+		if strings.HasPrefix(rep.GraphMark, "none") {
+			t.Fatalf("pass %d dropped the graph: %s", p, rep.GraphMark)
+		}
+		if rep.GraphAudit != "" {
+			inconclusive++
 		}
 		slice(p)
 		if p%3 == 0 {
@@ -623,5 +657,107 @@ func TestDF82GraphConcurrentAuthority(t *testing.T) {
 	if !res.OK() {
 		t.Fatalf("verify -deep: %+v", res.Issues)
 	}
-	t.Logf("%d delta marks", deltas)
+	t.Logf("%d delta marks, %d explicit audits inconclusive (records changed during the scan)", deltas, inconclusive)
+}
+
+// Representation roots (shadow mode, SQLite objects): roots built with objects, kept by retained versions and
+// snapshots, retired, rebuilt and orphaned by pruning; every scheduled mark advances the graph by delta and agrees
+// exactly with the full scan.
+func TestDF82GraphRepresentationRoots(t *testing.T) {
+	df49Verify(t)
+	s, dir := df48Store(t)
+	defer func() { s.Close() }()
+	s.setRepMode(repModeShadow)
+	put := func(k string, data []byte) {
+		_, err := s.PutObject("b", k, data, "application/octet-stream", nil)
+		mustOK(t, err)
+	}
+	for i := range 6 {
+		put(fmt.Sprintf("db%d", i), repTestSQLite(40+i, 4096, int64(i)))
+	}
+	if !s.rep.mayHaveRoots.Load() {
+		t.Fatal("no representation root was built")
+	}
+	head := func(k string) manifestV1 {
+		e, _, err := s.HeadObject("b", k)
+		mustOK(t, err)
+		m, _, err := s.readManifestSHA(e.manifestUUID, e.manifestSHA256)
+		mustOK(t, err)
+		return m
+	}
+	maintain := func() {
+		opt := defaultMaintOptions()
+		opt.reuse = true
+		_, err := s.maintainOnline(t.Context(), opt)
+		mustOK(t, err)
+	}
+	var snapID string
+	steps := []struct {
+		name    string
+		do      func()
+		rebuild bool
+	}{
+		{"none", func() {}, true},
+		{"add", func() { put("db6", repTestSQLite(47, 4096, 6)) }, false},
+		{"overwrite", func() { put("db0", repTestSQLiteUpdate(repTestSQLite(40, 4096, 0), 4096, []int{2, 5}, 99)) }, false},
+		{"retire-root", func() { mustOK(t, s.retireRepRoot(head("db1").ManifestUUID)) }, false},
+		{"rebuild-root", func() { mustOK(t, s.repBuild(head("db1"))) }, false},
+		{"snapshot", func() {
+			entries, err := s.captureSnapshotEntries("b", "")
+			mustOK(t, err)
+			snapID = newUUIDv7()
+			mustOK(t, s.publishSnapshot(snapshotDescriptorV1{SnapshotFormatVersion: snapshotFormatVersion, SnapshotID: snapID,
+				CreatedAt: time.Now().UTC(), SourceBucket: "b", Entries: entries}))
+		}, false},
+		{"delete", func() { mustOK(t, s.DeleteObject("b", "db2")) }, false},
+		{"prune", func() {
+			zero := 0
+			res, err := s.PlanHistoryPrune(historyPruneOptions{Bucket: "b", KeepLast: &zero})
+			mustOK(t, err)
+			mustOK(t, s.ApplyHistoryPrune(&res))
+		}, false},
+		{"snapshot-drop", func() { mustOK(t, s.deleteSnapshot(snapID)) }, false},
+		{"gc", maintain, false},
+		{"reopen", func() {
+			mustOK(t, s.Close())
+			var err error
+			s, err = openStoreWith(dir, true, true, true)
+			mustOK(t, err)
+			s.setRepMode(repModeShadow)
+		}, true},
+		{"after-reopen", func() { put("db7", repTestSQLite(49, 4096, 7)) }, false},
+	}
+	deltas, orphaned := 0, 0
+	for _, st := range steps {
+		st.do()
+		for k := range markMemoRotation + 1 {
+			rr, rep := df49Mark(t, s, true)
+			if !rr.OK() {
+				t.Fatalf("%s: scheduled mark has issues: %+v", st.name, rr.Issues)
+			}
+			if k == 0 {
+				t.Logf("%s: %s, %d live roots, %d orphan roots", st.name, rep.GraphMark, rr.RepRoots, len(rr.RepOrphanRoots))
+			}
+			orphaned += len(rr.RepOrphanRoots)
+			expect := "delta"
+			if k == 0 && st.rebuild {
+				expect = "rebuild"
+			}
+			if !strings.HasPrefix(rep.GraphMark, expect) {
+				t.Fatalf("%s mark %d: graph %q, want %s", st.name, k, rep.GraphMark, expect)
+			}
+			if rep.GraphMark == "delta" {
+				deltas++
+			}
+			df82Check(t, s, fmt.Sprintf("%s mark %d", st.name, k), rr)
+		}
+		rr, rep := df49Mark(t, s, false)
+		if rep.GraphMark != "audit" {
+			t.Fatalf("%s: explicit mark %q", st.name, rep.GraphMark)
+		}
+		df82Check(t, s, st.name+" explicit", rr)
+	}
+	if len(s.graph.reps) == 0 || deltas == 0 || orphaned == 0 {
+		t.Fatalf("roots %d, delta marks %d, orphan roots %d: the representation path was not exercised", len(s.graph.reps), deltas, orphaned)
+	}
 }
