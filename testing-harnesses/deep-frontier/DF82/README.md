@@ -26,9 +26,9 @@
   directory listing. A manifest moves sides only when its object's record is logged (found by prefix, confirmed by reading it).
 - **Proof kept.** Journal and snapshots every mark; newly live, loose and transient chunks checked; one rotation slice of manifests,
   records and roots re-read per mark (each must give exactly the edges it is counted by), namespace pages as before. Explicit passes,
-  verify, repair and offline GC still run the full scan; an explicit pass audits the graph against it, and when records changed during
-  its scan (a concurrent writer) the audit is reported inconclusive rather than dropping a correct graph. A placement observer still
-  forces the full scan.
+  verify, repair and offline GC still run the full scan; an explicit pass audits the graph against it. When records or roots changed
+  during its scan or the graph's own reads (logged, or in flight between becoming visible and being logged: the integration lane caught
+  that window) the audit is reported inconclusive rather than dropping a correct graph. A placement observer still forces the full scan.
 
 ## Results (interleaved fresh processes; base = `graphAuthOn=false`, the DF49 admission; A/A = second cand copy)
 | input | quiet/low-change pass CPU cand/base | alloc | rebuild (first, restart) | 20% churn | A/A |

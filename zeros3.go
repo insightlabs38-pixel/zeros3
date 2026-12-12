@@ -111,42 +111,42 @@ import (
 //    33311    CopyObject
 //    33597    Multipart upload
 //    35482    Stats and reachability scanning
-//    39496    Verify
-//    39712    Store locking and safe offline GC
-//    40044    Offline compaction (`zeros3 compact`)
-//    41686    Pack reclamation and repacking (`zeros3 repack`)
-//    43781    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    44241    Online maintenance: epochs, pins, live GC and repack (B4)
-//    47070    Optimization scheduling: dirty families, bounded slices (DF27)
-//    47582    Physical tiers: status and pack movement (`zeros3 tier`)
-//    48095    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    49307    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    53090    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    55613    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    56571    Delta sync client, credentials, and parallel transfer
-//    59855    Bulk logical-chunk transport (v2)
-//    60769    Recursive directory sync
-//    61074    Remote replication (`zeros3 replicate`)
-//    62185    Peer-assisted corruption repair (`zeros3 repair`)
-//    62887    Namespace (prefix/bucket) replication
-//    64926    Copy-on-write namespace fork (`zeros3 fork`)
-//    65134    Snapshots and restore
-//    66626    Structural diff and inspect (introspection)
-//    69246    Portable snapshot bundles (`zeros3 bundle`)
-//    70497    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    71369    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//    90670    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   102204    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   109116    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   110202    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   111335    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   112513    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   113457    Verified decoded-window cache (B9)
-//   115743    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   117033    Windowed and estimated similarity deltas (extracted dcore)
-//   119115    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   127236    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   133508    CLI dispatch, HTTP server/startup, and main
+//    39498    Verify
+//    39714    Store locking and safe offline GC
+//    40046    Offline compaction (`zeros3 compact`)
+//    41688    Pack reclamation and repacking (`zeros3 repack`)
+//    43783    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    44243    Online maintenance: epochs, pins, live GC and repack (B4)
+//    47076    Optimization scheduling: dirty families, bounded slices (DF27)
+//    47588    Physical tiers: status and pack movement (`zeros3 tier`)
+//    48101    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    49313    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    53096    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    55619    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    56577    Delta sync client, credentials, and parallel transfer
+//    59861    Bulk logical-chunk transport (v2)
+//    60775    Recursive directory sync
+//    61080    Remote replication (`zeros3 replicate`)
+//    62191    Peer-assisted corruption repair (`zeros3 repair`)
+//    62893    Namespace (prefix/bucket) replication
+//    64932    Copy-on-write namespace fork (`zeros3 fork`)
+//    65140    Snapshots and restore
+//    66632    Structural diff and inspect (introspection)
+//    69252    Portable snapshot bundles (`zeros3 bundle`)
+//    70503    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    71375    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//    90689    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   102234    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   109146    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   110232    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   111365    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   112545    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   113489    Verified decoded-window cache (B9)
+//   115775    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   117065    Windowed and estimated similarity deltas (extracted dcore)
+//   119147    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   127268    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   133540    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -37419,7 +37419,9 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 	slices.Sort(res.AuthOrphans)
 	slices.Sort(res.RepOrphanRoots)
 	if scan != nil {
-		if concurrent {
+		// Records or roots that changed while the graph read them (logged since its take) also make the
+		// comparison meaningless: the graph may have read the newer state.
+		if concurrent = concurrent || s.authDirtyPending() || s.repDirtyPending(); concurrent {
 			// The scan read records or roots older than some the graph read: each is exact for what it read,
 			// so they are not compared; the next explicit pass audits again.
 			rep.GraphAudit = "inconclusive: records changed during the scan"
@@ -46274,10 +46276,14 @@ func (s *Store) maintUnlinkFiles(ep *maintEpoch, files []doomedFile, rep *MaintR
 	const batch = 256
 	dirs := map[string]bool{}
 	var authGone [][32]byte // body records removed (DF82: the live graph's change log, on every exit)
+	s.auth.changing.Add(1)
+	s.rep.changing.Add(1) // orphan roots are removed here too (logged as each goes)
 	defer func() {
 		if len(authGone) > 0 {
 			s.authInvalidate(authGone...)
 		}
+		s.auth.changing.Add(-1)
+		s.rep.changing.Add(-1)
 	}()
 	var kept []doomedFile // revived body records
 	for lo := 0; lo < len(files); lo += batch {
@@ -73498,6 +73504,8 @@ func (s *Store) publishRepRootAt(r *repRoot, floor int) error {
 		return err
 	}
 	fireTestHook(hookRepRootBeforeRename)
+	s.rep.changing.Add(1)
+	defer s.rep.changing.Add(-1)
 	defer s.repRootChanged(r.ManifestUUID) // logged on every exit from here (DF82)
 	if err := os.Rename(tmpName, s.repRootPath(r.ManifestUUID)); err != nil {
 		os.Remove(tmpName)
@@ -73529,6 +73537,14 @@ func (s *Store) repRootChanged(uuid string) {
 	if len(r.dirty) > graphLogCap {
 		r.dirty, r.dirtyOver = nil, true
 	}
+}
+
+// repDirtyPending reports that roots changed since the log was last taken (DF82).
+func (s *Store) repDirtyPending() bool {
+	r := &s.rep
+	r.dmu.Lock()
+	defer r.dmu.Unlock()
+	return r.dirtyOver || len(r.dirty) > 0 || r.changing.Load() > 0
 }
 
 // repTakeDirty returns and resets the root change log (DF82).
@@ -73577,6 +73593,8 @@ func (s *Store) loadRepRoot(manifestUUID string) (*repRoot, error) {
 // content becomes collectible by the next gc.
 func (s *Store) retireRepRoot(manifestUUID string) error {
 	fireTestHook(hookRepRootBeforeRetire)
+	s.rep.changing.Add(1)
+	defer s.rep.changing.Add(-1)
 	defer s.repRootChanged(manifestUUID) // DF82
 	if err := os.Remove(s.repRootPath(manifestUUID)); err != nil {
 		return err
@@ -77645,6 +77663,7 @@ type repState struct {
 	dmu       sync.Mutex
 	dirty     map[string]struct{}
 	dirtyOver bool
+	changing  atomic.Int64 // root changes in flight: from before they can be seen until they are logged
 
 	// stopping is raised when the store closes: a construction in flight
 	// abandons itself at its next read or phase boundary.
@@ -92611,6 +92630,7 @@ type authState struct {
 	dmu       sync.Mutex
 	dirty     map[[32]byte]struct{}
 	dirtyOver bool
+	changing  atomic.Int64 // record changes in flight: from before they can be seen until they are logged
 }
 
 func (s *Store) authDir() string { return filepath.Join(s.root, "bodies") }
@@ -92823,6 +92843,8 @@ func (s *Store) authPublishChecked(rec *authRecord, recoverCorrupt bool) error {
 	s.auth.pubMu.Lock()
 	defer s.auth.pubMu.Unlock()
 	// Logged on every exit, a failed write included: it may have committed before its error (DF82).
+	s.auth.changing.Add(1)
+	defer s.auth.changing.Add(-1)
 	defer s.authInvalidate(rec.SHA)
 	if s.agOn() {
 		fireTestHook(hookAuthBeforeWrite)
@@ -92960,6 +92982,14 @@ func (s *Store) authInvalidate(shas ...[32]byte) {
 // record says (group compaction and regrouping copy frames verbatim).
 func (s *Store) authInvalidateMoved() {
 	s.auth.gen.Add(1)
+}
+
+// authDirtyPending reports that records changed since the log was last taken (DF82).
+func (s *Store) authDirtyPending() bool {
+	a := &s.auth
+	a.dmu.Lock()
+	defer a.dmu.Unlock()
+	return a.dirtyOver || len(a.dirty) > 0 || a.changing.Load() > 0
 }
 
 // authTakeDirty returns and resets the change log (DF82).
@@ -107458,7 +107488,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "d560904354fef3f841aaae9e25ec74899f5d61224fdb69629afb57c3a545fc4e"
+const rgProducerSource = "83c6f13c2d02bc9f59b1e243aac7fe33eb20524db1ad21d148121ca510d27a00"
 
 // END rgProducerSource
 
@@ -112128,6 +112158,8 @@ func (s *Store) authRetireMany(shas [][32]byte, missingOK bool) error {
 func (s *Store) authRetireManyLocked(shas [][32]byte, missingOK bool) error {
 	defer s.maintTouch()
 	if len(shas) > 0 {
+		s.auth.changing.Add(1)
+		defer s.auth.changing.Add(-1)
 		defer s.authInvalidate(shas...) // on every exit: a tomb may be durable before a later step fails (DF82)
 	}
 	var tombs [][]byte

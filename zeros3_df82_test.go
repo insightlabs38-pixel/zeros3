@@ -529,7 +529,7 @@ func TestDF82GraphTransientRecords(t *testing.T) {
 
 // Writers write and delete objects while scheduled passes (graph marks, GC of orphan records and reclaimed CDC
 // chunks, repack) run; between passes, as the server's optimize slices do, records are published for recent
-// contents and some are reverted. Every acknowledged object reads back, the graph after the last mark matches
+// contents. Every acknowledged object reads back, the graph after the last mark matches
 // the full scan exactly, and verify -deep is clean.
 func TestDF82GraphConcurrentAuthority(t *testing.T) {
 	if os.Getenv("DF82_BASE") != "" {
@@ -580,19 +580,17 @@ func TestDF82GraphConcurrentAuthority(t *testing.T) {
 			}
 		}()
 	}
-	slice := func(p int) { // records for some current contents; a revert now and then
+	// Records for some current contents, as an optimize slice publishes them while writers continue. (Revert is
+	// an offline command: the store is exclusively locked, so it never races writers; the sequential oracle test
+	// covers it. Raced against writers under ZEROS3_G1_RETIRE_ALL, the hook's stand-in gc retires chunks revert
+	// has just rematerialized, with the graph off as well: 4/16 runs.)
+	slice := func(p int) {
 		mu.Lock()
 		cur := slices.Clone(want)
 		mu.Unlock()
 		for k, data := range cur {
-			if data == nil || (k+p)%3 != 0 {
-				continue
-			}
-			mustOK(t, df82DeltaErr(s, base, data))
-			if (k+p)%7 == 0 {
-				if err := s.AuthorityRevert(sha256Sum(data)); err != nil && !strings.Contains(err.Error(), "no live manifest") {
-					t.Fatalf("revert: %v", err)
-				}
+			if data != nil && (k+p)%3 == 0 {
+				mustOK(t, df82DeltaErr(s, base, data))
 			}
 		}
 	}
