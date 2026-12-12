@@ -1,0 +1,30 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -105916,7 +105916,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1f22c2ed799a891ce982ca1ca1291701b654ff65c1ce12182f549619663dda5e"
++const rgProducerSource = "d83c39c257ea383df43c5baf732dfcbf2400e3345e6e21a2d1e987fd6b0de33e"
+ 
+ // END rgProducerSource
+ 
+@@ -110699,8 +110699,7 @@
+ 	}
+ 	x.mu.RLock()
+ 	var victims []*agGroup
+-	for _, q := range slices.Sorted(maps.Keys(x.groups)) {
+-		g := x.groups[q]
++	for _, g := range x.groups {
+ 		if len(g.damaged) > 0 {
+ 			rep.DamagedRetained++ // never rewritten: verify reports it, repair is explicit
+ 			continue
+@@ -110711,6 +110710,8 @@
+ 	}
+ 	x.mu.RUnlock()
+ 	if len(victims) > 0 {
++		// Preserve the oldest-first rewrite order, but sort only its inputs.
++		slices.SortFunc(victims, func(a, b *agGroup) int { return cmp.Compare(a.seq, b.seq) })
+ 		if err := s.agRewrite(victims, &rep); err != nil {
+ 			return rep, err
+ 		}
