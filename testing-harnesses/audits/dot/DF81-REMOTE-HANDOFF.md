@@ -18,3 +18,11 @@ Baseline: 4074ce8cc838b1dfee37962979978d1adcefa1ea. Artifacts are maintained on 
 
 ## Next cut
 Measure offload planning work separately from upload and repay only demonstrated redundant allocations. Test any bundle-placement counterfactual as physical geometry before evaluating it as live I/O.
+
+## Offload follow-through
+- [MA2217](ma2217/README.md): pass binary liveness directly; standalone alternative.
+- [MA2218](ma2218/README.md): add an ordered raw digest observer. Exact plans and actual verified publication kept the same groups and output bytes in the companion MA2215/16 experiments.
+- [MA2223 integrated patch](ma2223/df81-remote-serving-and-offload.patch) is the tested five-change portfolio: 14 focused, 13 race, 284 measured signed responses in each suite, producer identity, Linux amd64/arm64. Use it rather than trying to stack independently restamped patches.
+- MA2220 direct manifest lookup remains an experiment. MA2221 persisted locator memo is promising only with actual reuse; a unique-content control must precede a policy decision. MA2222 ownership bookkeeping alternatives did not pay off.
+
+Larger MA2219 holdout: 192 keys per store, shared versions and snapshot, exact ordered plans; combined planning allocation dropped 37–39% and paired wall 32–33%. No upload-speed claim.

@@ -1,0 +1,64 @@
+=== RUN   TestMA2219OffloadSharedCohortHoldout
+=== RUN   TestMA2219OffloadSharedCohortHoldout/shared
+    ma2219_test.go:96: MA2219 row lane=shared rep=0 mode=0 packs=12 groups=12 alloc=2526976 wall=4911442
+    ma2219_test.go:96: MA2219 row lane=shared rep=0 mode=1 packs=12 groups=12 alloc=2120536 wall=4175021
+    ma2219_test.go:96: MA2219 row lane=shared rep=0 mode=2 packs=12 groups=12 alloc=2000056 wall=3744834
+    ma2219_test.go:96: MA2219 row lane=shared rep=0 mode=3 packs=12 groups=12 alloc=1593944 wall=3150689
+    ma2219_test.go:96: MA2219 row lane=shared rep=1 mode=1 packs=12 groups=12 alloc=2120536 wall=3533045
+    ma2219_test.go:96: MA2219 row lane=shared rep=1 mode=2 packs=12 groups=12 alloc=2000056 wall=3737093
+    ma2219_test.go:96: MA2219 row lane=shared rep=1 mode=3 packs=12 groups=12 alloc=1593944 wall=2652888
+    ma2219_test.go:96: MA2219 row lane=shared rep=1 mode=0 packs=12 groups=12 alloc=2527104 wall=6205983
+    ma2219_test.go:96: MA2219 row lane=shared rep=2 mode=2 packs=12 groups=12 alloc=2000056 wall=3486224
+    ma2219_test.go:96: MA2219 row lane=shared rep=2 mode=3 packs=12 groups=12 alloc=1593944 wall=3001719
+    ma2219_test.go:96: MA2219 row lane=shared rep=2 mode=0 packs=12 groups=12 alloc=2527104 wall=4391033
+    ma2219_test.go:96: MA2219 row lane=shared rep=2 mode=1 packs=12 groups=12 alloc=2120536 wall=3444191
+    ma2219_test.go:96: MA2219 row lane=shared rep=3 mode=3 packs=12 groups=12 alloc=1593944 wall=2788413
+    ma2219_test.go:96: MA2219 row lane=shared rep=3 mode=0 packs=12 groups=12 alloc=2527088 wall=3716892
+    ma2219_test.go:96: MA2219 row lane=shared rep=3 mode=1 packs=12 groups=12 alloc=2120536 wall=3107052
+    ma2219_test.go:96: MA2219 row lane=shared rep=3 mode=2 packs=12 groups=12 alloc=2000056 wall=3708349
+    ma2219_test.go:96: MA2219 row lane=shared rep=4 mode=0 packs=12 groups=12 alloc=2526912 wall=4664119
+    ma2219_test.go:96: MA2219 row lane=shared rep=4 mode=1 packs=12 groups=12 alloc=2120536 wall=2787942
+    ma2219_test.go:96: MA2219 row lane=shared rep=4 mode=2 packs=12 groups=12 alloc=2000056 wall=4455566
+    ma2219_test.go:96: MA2219 row lane=shared rep=4 mode=3 packs=12 groups=12 alloc=1593944 wall=3113809
+    ma2219_test.go:96: MA2219 row lane=shared rep=5 mode=1 packs=12 groups=12 alloc=2120536 wall=2945419
+    ma2219_test.go:96: MA2219 row lane=shared rep=5 mode=2 packs=12 groups=12 alloc=2000056 wall=2714746
+    ma2219_test.go:96: MA2219 row lane=shared rep=5 mode=3 packs=12 groups=12 alloc=1594392 wall=2689934
+    ma2219_test.go:96: MA2219 row lane=shared rep=5 mode=0 packs=12 groups=12 alloc=2527104 wall=3890908
+    ma2219_test.go:96: MA2219 row lane=shared rep=6 mode=2 packs=12 groups=12 alloc=2000496 wall=3714208
+    ma2219_test.go:96: MA2219 row lane=shared rep=6 mode=3 packs=12 groups=12 alloc=1593944 wall=2525626
+    ma2219_test.go:96: MA2219 row lane=shared rep=6 mode=0 packs=12 groups=12 alloc=2527104 wall=3918927
+    ma2219_test.go:96: MA2219 row lane=shared rep=6 mode=1 packs=12 groups=12 alloc=2120536 wall=2966290
+=== RUN   TestMA2219OffloadSharedCohortHoldout/fanout
+    ma2219_test.go:96: MA2219 row lane=fanout rep=0 mode=0 packs=12 groups=11 alloc=2743224 wall=4055597
+    ma2219_test.go:96: MA2219 row lane=fanout rep=0 mode=1 packs=12 groups=11 alloc=2238768 wall=3022820
+    ma2219_test.go:96: MA2219 row lane=fanout rep=0 mode=2 packs=12 groups=11 alloc=2179752 wall=3548388
+    ma2219_test.go:96: MA2219 row lane=fanout rep=0 mode=3 packs=12 groups=11 alloc=1675488 wall=2752949
+    ma2219_test.go:96: MA2219 row lane=fanout rep=1 mode=1 packs=12 groups=11 alloc=2238768 wall=3196247
+    ma2219_test.go:96: MA2219 row lane=fanout rep=1 mode=2 packs=12 groups=11 alloc=2179928 wall=3434862
+    ma2219_test.go:96: MA2219 row lane=fanout rep=1 mode=3 packs=12 groups=11 alloc=1675488 wall=2544515
+    ma2219_test.go:96: MA2219 row lane=fanout rep=1 mode=0 packs=12 groups=11 alloc=2743032 wall=4061687
+    ma2219_test.go:96: MA2219 row lane=fanout rep=2 mode=2 packs=12 groups=11 alloc=2179752 wall=3563275
+    ma2219_test.go:96: MA2219 row lane=fanout rep=2 mode=3 packs=12 groups=11 alloc=1675488 wall=2429892
+    ma2219_test.go:96: MA2219 row lane=fanout rep=2 mode=0 packs=12 groups=11 alloc=2743224 wall=3648529
+    ma2219_test.go:96: MA2219 row lane=fanout rep=2 mode=1 packs=12 groups=11 alloc=2238768 wall=3141054
+    ma2219_test.go:96: MA2219 row lane=fanout rep=3 mode=3 packs=12 groups=11 alloc=1675488 wall=2583193
+    ma2219_test.go:96: MA2219 row lane=fanout rep=3 mode=0 packs=12 groups=11 alloc=2743032 wall=3793587
+    ma2219_test.go:96: MA2219 row lane=fanout rep=3 mode=1 packs=12 groups=11 alloc=2238768 wall=3267675
+    ma2219_test.go:96: MA2219 row lane=fanout rep=3 mode=2 packs=12 groups=11 alloc=2179664 wall=5610225
+    ma2219_test.go:96: MA2219 row lane=fanout rep=4 mode=0 packs=12 groups=11 alloc=2743032 wall=4526397
+    ma2219_test.go:96: MA2219 row lane=fanout rep=4 mode=1 packs=12 groups=11 alloc=2239032 wall=3505513
+    ma2219_test.go:96: MA2219 row lane=fanout rep=4 mode=2 packs=12 groups=11 alloc=2179928 wall=3343569
+    ma2219_test.go:96: MA2219 row lane=fanout rep=4 mode=3 packs=12 groups=11 alloc=1675488 wall=3197409
+    ma2219_test.go:96: MA2219 row lane=fanout rep=5 mode=1 packs=12 groups=11 alloc=2238768 wall=3470120
+    ma2219_test.go:96: MA2219 row lane=fanout rep=5 mode=2 packs=12 groups=11 alloc=2179472 wall=7510614
+    ma2219_test.go:96: MA2219 row lane=fanout rep=5 mode=3 packs=12 groups=11 alloc=1675936 wall=23382426
+    ma2219_test.go:96: MA2219 row lane=fanout rep=5 mode=0 packs=12 groups=11 alloc=2688408 wall=18796429
+    ma2219_test.go:96: MA2219 row lane=fanout rep=6 mode=2 packs=12 groups=11 alloc=2124848 wall=15277991
+    ma2219_test.go:96: MA2219 row lane=fanout rep=6 mode=3 packs=12 groups=11 alloc=1675488 wall=12128309
+    ma2219_test.go:96: MA2219 row lane=fanout rep=6 mode=0 packs=12 groups=11 alloc=2689032 wall=46106929
+    ma2219_test.go:96: MA2219 row lane=fanout rep=6 mode=1 packs=12 groups=11 alloc=2239216 wall=100600629
+--- PASS: TestMA2219OffloadSharedCohortHoldout (6.04s)
+    --- PASS: TestMA2219OffloadSharedCohortHoldout/shared (1.87s)
+    --- PASS: TestMA2219OffloadSharedCohortHoldout/fanout (4.17s)
+PASS
+ok  	zeros3	6.052s
