@@ -1,0 +1,35 @@
+=== RUN   TestMA1761BoundedPinnedAuthorityStatus
+=== RUN   TestMA1761BoundedPinnedAuthorityStatus/false
+    ma1761_test.go:119: MA1761 row mixed=false pair=0 arm=0 ns=1143533 alloc=663976 allocations=3902 pinned=0
+    ma1761_test.go:119: MA1761 row mixed=false pair=0 arm=1 ns=509949 alloc=349512 allocations=1360 pinned=8
+    ma1761_test.go:119: MA1761 row mixed=false pair=1 arm=1 ns=476057 alloc=349512 allocations=1360 pinned=8
+    ma1761_test.go:119: MA1761 row mixed=false pair=1 arm=0 ns=1640853 alloc=663976 allocations=3902 pinned=0
+    ma1761_test.go:119: MA1761 row mixed=false pair=2 arm=0 ns=1150053 alloc=672464 allocations=3906 pinned=0
+    ma1761_test.go:119: MA1761 row mixed=false pair=2 arm=1 ns=608467 alloc=349512 allocations=1360 pinned=8
+    ma1761_test.go:119: MA1761 row mixed=false pair=3 arm=1 ns=368946 alloc=349512 allocations=1360 pinned=8
+    ma1761_test.go:119: MA1761 row mixed=false pair=3 arm=0 ns=1064304 alloc=663976 allocations=3902 pinned=0
+    ma1761_test.go:119: MA1761 row mixed=false pair=4 arm=0 ns=887418 alloc=663976 allocations=3902 pinned=0
+    ma1761_test.go:119: MA1761 row mixed=false pair=4 arm=1 ns=519573 alloc=349512 allocations=1360 pinned=8
+    ma1761_test.go:119: MA1761 row mixed=false pair=5 arm=1 ns=406693 alloc=349512 allocations=1360 pinned=8
+    ma1761_test.go:119: MA1761 row mixed=false pair=5 arm=0 ns=1151766 alloc=663976 allocations=3902 pinned=0
+    ma1761_test.go:119: MA1761 row mixed=false pair=6 arm=0 ns=1172367 alloc=663976 allocations=3902 pinned=0
+    ma1761_test.go:119: MA1761 row mixed=false pair=6 arm=1 ns=474104 alloc=349512 allocations=1360 pinned=8
+=== RUN   TestMA1761BoundedPinnedAuthorityStatus/true
+    ma1761_test.go:119: MA1761 row mixed=true pair=0 arm=0 ns=2396783 alloc=1178856 allocations=9431 pinned=0
+    ma1761_test.go:119: MA1761 row mixed=true pair=0 arm=1 ns=2788924 alloc=1418064 allocations=11154 pinned=0
+    ma1761_test.go:119: MA1761 row mixed=true pair=1 arm=1 ns=2810355 alloc=1418064 allocations=11154 pinned=0
+    ma1761_test.go:119: MA1761 row mixed=true pair=1 arm=0 ns=2209871 alloc=1170376 allocations=9427 pinned=0
+    ma1761_test.go:119: MA1761 row mixed=true pair=2 arm=0 ns=2538306 alloc=1170376 allocations=9427 pinned=0
+    ma1761_test.go:119: MA1761 row mixed=true pair=2 arm=1 ns=2915033 alloc=1418064 allocations=11154 pinned=0
+    ma1761_test.go:119: MA1761 row mixed=true pair=3 arm=1 ns=3608999 alloc=1418064 allocations=11154 pinned=0
+    ma1761_test.go:119: MA1761 row mixed=true pair=3 arm=0 ns=2749523 alloc=1170376 allocations=9427 pinned=0
+    ma1761_test.go:119: MA1761 row mixed=true pair=4 arm=0 ns=2555271 alloc=1170376 allocations=9427 pinned=0
+    ma1761_test.go:119: MA1761 row mixed=true pair=4 arm=1 ns=3517731 alloc=1418064 allocations=11154 pinned=0
+    ma1761_test.go:119: MA1761 row mixed=true pair=5 arm=1 ns=3473936 alloc=1418064 allocations=11154 pinned=0
+    ma1761_test.go:119: MA1761 row mixed=true pair=5 arm=0 ns=2901232 alloc=1170392 allocations=9427 pinned=0
+    ma1761_test.go:119: MA1761 row mixed=true pair=6 arm=0 ns=2360909 alloc=1170648 allocations=9429 pinned=0
+    ma1761_test.go:119: MA1761 row mixed=true pair=6 arm=1 ns=3263318 alloc=1418064 allocations=11154 pinned=0
+--- PASS: TestMA1761BoundedPinnedAuthorityStatus (0.71s)
+    --- PASS: TestMA1761BoundedPinnedAuthorityStatus/false (0.37s)
+    --- PASS: TestMA1761BoundedPinnedAuthorityStatus/true (0.34s)
+PASS
