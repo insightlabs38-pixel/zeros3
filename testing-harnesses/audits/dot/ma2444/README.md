@@ -1,3 +1,6 @@
 # MA2444: signed bounded grouped multipart selection
 
 Use the current clean typed cursor comparator plus the exact MA2437 prefix slice. Toggle only an outside-lock bounded K+1 selector when the captured row count is at least 4,096 and greater than four times the page bound plus lookahead. The fallback for wide pages, late-small filtered sets and flat listing remains the slice-only sort. Compare raw signed ListMultipartUploads responses at dense, mixed, near-singleton and below-threshold shapes. Validate continuation through multiple returned real-key/ID markers, include grouping with mixed direct keys, and report same-host latency separately from deep implementation method values. This is not a production policy or scheduled writer test.
+
+## Result
+All 1,152 timed responses were raw-byte identical, as were multi-page continuation/warm controls. Instrumented selection confirmed the threshold activated in three lanes and never activated at late-small. Median p50 across repeats: dense 9.52→3.92 ms, mixed 8.75→3.54 ms, and nearly unique 9.56→6.47 ms. In a mixed repeat candidate p95 was about 61 ms, even though its paired median p95 ratio was 0.57; the identical-selector late control varied as well. Treat those tails as a reason for a separate scheduled writer check, not as evidence of a hard regression or a universally improved p95. No production change.

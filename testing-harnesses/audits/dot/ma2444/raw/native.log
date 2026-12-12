@@ -1,0 +1,36 @@
+=== RUN   TestMA2444SignedBoundedGrouped
+=== RUN   TestMA2444SignedBoundedGrouped/dense
+    ma2444_test.go:101: MA2444 row lane=dense rep=0 bounded=false samples=48 p50_ns=9522024 p95_ns=13965601
+    ma2444_test.go:101: MA2444 row lane=dense rep=0 bounded=true samples=48 p50_ns=3916805 p95_ns=6140890
+    ma2444_test.go:101: MA2444 row lane=dense rep=1 bounded=true samples=48 p50_ns=4140915 p95_ns=7781472
+    ma2444_test.go:101: MA2444 row lane=dense rep=1 bounded=false samples=48 p50_ns=9643416 p95_ns=62208424
+    ma2444_test.go:101: MA2444 row lane=dense rep=2 bounded=false samples=48 p50_ns=8875468 p95_ns=12477974
+    ma2444_test.go:101: MA2444 row lane=dense rep=2 bounded=true samples=48 p50_ns=3639090 p95_ns=7101536
+=== RUN   TestMA2444SignedBoundedGrouped/mid
+    ma2444_test.go:101: MA2444 row lane=mid rep=0 bounded=false samples=48 p50_ns=8746084 p95_ns=12055771
+    ma2444_test.go:101: MA2444 row lane=mid rep=0 bounded=true samples=48 p50_ns=3535972 p95_ns=6860977
+    ma2444_test.go:101: MA2444 row lane=mid rep=1 bounded=true samples=48 p50_ns=3946513 p95_ns=61374544
+    ma2444_test.go:101: MA2444 row lane=mid rep=1 bounded=false samples=48 p50_ns=8488432 p95_ns=11951074
+    ma2444_test.go:101: MA2444 row lane=mid rep=2 bounded=false samples=48 p50_ns=9412865 p95_ns=12479988
+    ma2444_test.go:101: MA2444 row lane=mid rep=2 bounded=true samples=48 p50_ns=3281589 p95_ns=6527246
+=== RUN   TestMA2444SignedBoundedGrouped/nearly-unique
+    ma2444_test.go:101: MA2444 row lane=nearly-unique rep=0 bounded=false samples=48 p50_ns=9561905 p95_ns=13114426
+    ma2444_test.go:101: MA2444 row lane=nearly-unique rep=0 bounded=true samples=48 p50_ns=6762148 p95_ns=30042190
+    ma2444_test.go:101: MA2444 row lane=nearly-unique rep=1 bounded=true samples=48 p50_ns=5636027 p95_ns=7135484
+    ma2444_test.go:101: MA2444 row lane=nearly-unique rep=1 bounded=false samples=48 p50_ns=9367692 p95_ns=11724087
+    ma2444_test.go:101: MA2444 row lane=nearly-unique rep=2 bounded=false samples=48 p50_ns=10036041 p95_ns=13287005
+    ma2444_test.go:101: MA2444 row lane=nearly-unique rep=2 bounded=true samples=48 p50_ns=6465656 p95_ns=9651799
+=== RUN   TestMA2444SignedBoundedGrouped/late-small
+    ma2444_test.go:101: MA2444 row lane=late-small rep=0 bounded=false samples=48 p50_ns=2216075 p95_ns=42629143
+    ma2444_test.go:101: MA2444 row lane=late-small rep=0 bounded=true samples=48 p50_ns=2274337 p95_ns=5078314
+    ma2444_test.go:101: MA2444 row lane=late-small rep=1 bounded=true samples=48 p50_ns=2214112 p95_ns=3556864
+    ma2444_test.go:101: MA2444 row lane=late-small rep=1 bounded=false samples=48 p50_ns=2002270 p95_ns=2480456
+    ma2444_test.go:101: MA2444 row lane=late-small rep=2 bounded=false samples=48 p50_ns=2004874 p95_ns=2917005
+    ma2444_test.go:101: MA2444 row lane=late-small rep=2 bounded=true samples=48 p50_ns=1927818 p95_ns=3535972
+--- PASS: TestMA2444SignedBoundedGrouped (9.13s)
+    --- PASS: TestMA2444SignedBoundedGrouped/dense (2.57s)
+    --- PASS: TestMA2444SignedBoundedGrouped/mid (2.63s)
+    --- PASS: TestMA2444SignedBoundedGrouped/nearly-unique (2.86s)
+    --- PASS: TestMA2444SignedBoundedGrouped/late-small (1.06s)
+PASS
+ok  	zeros3	9.138s
