@@ -1,0 +1,40 @@
+=== RUN   TestMA2092SignedArchivePieceFanout
+=== RUN   TestMA2092SignedArchivePieceFanout/pieces-16
+    ma2092_test.go:130: MA2092 row pieces=16 pair=0 candidate=false signed=18 hits=18 cpu=6009000 wall=4360510 alloc=934416
+    ma2092_test.go:130: MA2092 row pieces=16 pair=0 candidate=true signed=18 hits=18 cpu=4988000 wall=3929715 alloc=922608
+    ma2092_test.go:130: MA2092 row pieces=16 pair=1 candidate=true signed=18 hits=18 cpu=4068000 wall=3376431 alloc=922496
+    ma2092_test.go:130: MA2092 row pieces=16 pair=1 candidate=false signed=18 hits=18 cpu=4757000 wall=3784836 alloc=932960
+    ma2092_test.go:130: MA2092 row pieces=16 pair=2 candidate=false signed=18 hits=18 cpu=4684000 wall=3759357 alloc=935280
+    ma2092_test.go:130: MA2092 row pieces=16 pair=2 candidate=true signed=18 hits=18 cpu=5023000 wall=3960201 alloc=922144
+    ma2092_test.go:130: MA2092 row pieces=16 pair=3 candidate=true signed=18 hits=18 cpu=4932000 wall=3811341 alloc=922560
+    ma2092_test.go:130: MA2092 row pieces=16 pair=3 candidate=false signed=18 hits=18 cpu=4563000 wall=3540328 alloc=933456
+    ma2092_test.go:130: MA2092 row pieces=16 pair=4 candidate=false signed=18 hits=18 cpu=4523000 wall=3410031 alloc=937008
+    ma2092_test.go:130: MA2092 row pieces=16 pair=4 candidate=true signed=18 hits=18 cpu=4922000 wall=3589431 alloc=923360
+=== RUN   TestMA2092SignedArchivePieceFanout/pieces-256
+    ma2092_test.go:130: MA2092 row pieces=256 pair=0 candidate=true signed=18 hits=18 cpu=4918000 wall=3884858 alloc=1231296
+    ma2092_test.go:130: MA2092 row pieces=256 pair=0 candidate=false signed=18 hits=18 cpu=5558000 wall=4616761 alloc=1433872
+    ma2092_test.go:130: MA2092 row pieces=256 pair=1 candidate=false signed=18 hits=18 cpu=5693000 wall=4561397 alloc=1437576
+    ma2092_test.go:130: MA2092 row pieces=256 pair=1 candidate=true signed=18 hits=18 cpu=5414000 wall=4227003 alloc=1230752
+    ma2092_test.go:130: MA2092 row pieces=256 pair=2 candidate=true signed=18 hits=18 cpu=5805000 wall=4012510 alloc=1230944
+    ma2092_test.go:130: MA2092 row pieces=256 pair=2 candidate=false signed=18 hits=18 cpu=6074000 wall=4332792 alloc=1433104
+    ma2092_test.go:130: MA2092 row pieces=256 pair=3 candidate=false signed=18 hits=18 cpu=4927000 wall=3815103 alloc=1433616
+    ma2092_test.go:130: MA2092 row pieces=256 pair=3 candidate=true signed=18 hits=18 cpu=6328000 wall=4671424 alloc=1230656
+    ma2092_test.go:130: MA2092 row pieces=256 pair=4 candidate=true signed=18 hits=18 cpu=6861000 wall=4301335 alloc=1231792
+    ma2092_test.go:130: MA2092 row pieces=256 pair=4 candidate=false signed=18 hits=18 cpu=5997000 wall=4149631 alloc=1433104
+=== RUN   TestMA2092SignedArchivePieceFanout/pieces-1024
+    ma2092_test.go:130: MA2092 row pieces=1024 pair=0 candidate=false signed=18 hits=18 cpu=9642000 wall=7336702 alloc=3330104
+    ma2092_test.go:130: MA2092 row pieces=1024 pair=0 candidate=true signed=18 hits=18 cpu=8029000 wall=6218105 alloc=2528504
+    ma2092_test.go:130: MA2092 row pieces=1024 pair=1 candidate=true signed=18 hits=18 cpu=7414000 wall=5880857 alloc=2528616
+    ma2092_test.go:130: MA2092 row pieces=1024 pair=1 candidate=false signed=18 hits=18 cpu=9944000 wall=7271623 alloc=3343264
+    ma2092_test.go:130: MA2092 row pieces=1024 pair=2 candidate=false signed=18 hits=18 cpu=10825000 wall=7172574 alloc=3308864
+    ma2092_test.go:130: MA2092 row pieces=1024 pair=2 candidate=true signed=18 hits=18 cpu=7756000 wall=6001188 alloc=2530792
+    ma2092_test.go:130: MA2092 row pieces=1024 pair=3 candidate=true signed=18 hits=18 cpu=7853000 wall=6127213 alloc=2526520
+    ma2092_test.go:130: MA2092 row pieces=1024 pair=3 candidate=false signed=18 hits=18 cpu=8824000 wall=6449464 alloc=3306176
+    ma2092_test.go:130: MA2092 row pieces=1024 pair=4 candidate=false signed=18 hits=18 cpu=9722000 wall=7067205 alloc=3310800
+    ma2092_test.go:130: MA2092 row pieces=1024 pair=4 candidate=true signed=18 hits=18 cpu=7968000 wall=6153698 alloc=2550560
+--- PASS: TestMA2092SignedArchivePieceFanout (0.61s)
+    --- PASS: TestMA2092SignedArchivePieceFanout/pieces-16 (0.11s)
+    --- PASS: TestMA2092SignedArchivePieceFanout/pieces-256 (0.14s)
+    --- PASS: TestMA2092SignedArchivePieceFanout/pieces-1024 (0.25s)
+PASS
+ok  	zeros3	0.613s
