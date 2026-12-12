@@ -1,0 +1,47 @@
+=== RUN   TestMA1869DeepPrivateReadAndHeaderBuffers/legacy-v1
+    ma1869_test.go:121: MA1869 row width=1024 compressed=false rep=0 ns=4774531 cpu_ns=8603000 alloc=4116672 mallocs=7708 packs=65 chunks=2048
+    ma1869_test.go:121: MA1869 row width=1024 compressed=false rep=1 ns=4781607 cpu_ns=8580000 alloc=4123480 mallocs=7728 packs=65 chunks=2048
+    ma1869_test.go:121: MA1869 row width=4096 compressed=true rep=0 ns=22493611 cpu_ns=40288000 alloc=2476328 mallocs=5265 packs=21 chunks=1920
+    ma1869_test.go:121: MA1869 row width=4096 compressed=true rep=1 ns=21949972 cpu_ns=39888000 alloc=2333168 mallocs=5260 packs=21 chunks=1920
+    ma1869_test.go:121: MA1869 row width=65536 compressed=true rep=0 ns=67222364 cpu_ns=129343000 alloc=2197048 mallocs=2210 packs=17 chunks=512
+    ma1869_test.go:121: MA1869 row width=65536 compressed=true rep=1 ns=64051637 cpu_ns=126728000 alloc=2113720 mallocs=2214 packs=17 chunks=512
+    ma1869_test.go:121: MA1869 row width=65536 compressed=false rep=0 ns=39668486 cpu_ns=78555000 alloc=630648 mallocs=2166 packs=17 chunks=512
+    ma1869_test.go:121: MA1869 row width=65536 compressed=false rep=1 ns=38778989 cpu_ns=75765000 alloc=651304 mallocs=2165 packs=17 chunks=512
+--- PASS: TestMA1869DeepPrivateReadAndHeaderBuffers (1.05s)
+    --- PASS: TestMA1869DeepPrivateReadAndHeaderBuffers/legacy-v1 (0.00s)
+--- PASS: TestDF45ProducerIdentity (4.30s)
+--- PASS: TestDF55DeepVerifyFewGetsAndExact (2.04s)
+--- PASS: TestP4DeepVerifyParallelEqualsSerial (0.32s)
+ok  	zeros3	7.729s
+=== RUN   TestMA1869DeepPrivateReadAndHeaderBuffers/legacy-v1
+    ma1869_test.go:121: MA1869 row width=1024 compressed=false rep=0 ns=28450459 cpu_ns=50104000 alloc=4136536 mallocs=7753 packs=65 chunks=2048
+    ma1869_test.go:121: MA1869 row width=1024 compressed=false rep=1 ns=26663886 cpu_ns=46600000 alloc=4059888 mallocs=7758 packs=65 chunks=2048
+    ma1869_test.go:121: MA1869 row width=4096 compressed=true rep=0 ns=401639463 cpu_ns=732552000 alloc=33684832 mallocs=6255 packs=21 chunks=1920
+    ma1869_test.go:121: MA1869 row width=4096 compressed=true rep=1 ns=436347991 cpu_ns=781562000 alloc=33247704 mallocs=6241 packs=21 chunks=1920
+    ma1869_test.go:121: MA1869 row width=65536 compressed=true rep=0 ns=1745249682 cpu_ns=3419773000 alloc=10247280 mallocs=2461 packs=17 chunks=512
+    ma1869_test.go:121: MA1869 row width=65536 compressed=true rep=1 ns=1699347733 cpu_ns=3256267000 alloc=10081712 mallocs=2472 packs=17 chunks=512
+    ma1869_test.go:121: MA1869 row width=65536 compressed=false rep=0 ns=56601131 cpu_ns=106678000 alloc=664976 mallocs=2179 packs=17 chunks=512
+    ma1869_test.go:121: MA1869 row width=65536 compressed=false rep=1 ns=57299529 cpu_ns=110472000 alloc=663704 mallocs=2179 packs=17 chunks=512
+--- PASS: TestMA1869DeepPrivateReadAndHeaderBuffers (14.85s)
+    --- PASS: TestMA1869DeepPrivateReadAndHeaderBuffers/legacy-v1 (0.01s)
+--- PASS: TestDF55DeepVerifyFewGetsAndExact (15.06s)
+--- PASS: TestP4DeepVerifyParallelEqualsSerial (1.05s)
+ok  	zeros3	31.995s
+zeros3-amd64: go1.27.0
+	path	command-line-arguments
+	build	-buildmode=exe
+	build	-compiler=gc
+	build	CGO_ENABLED=0
+	build	GOARCH=amd64
+	build	GOOS=linux
+	build	GOAMD64=v1
+b1094cf1e61c8938281278c0420148a422f1e9562a2b927c402f806896d2d271  zeros3-amd64
+zeros3-arm64: go1.27.0
+	path	command-line-arguments
+	build	-buildmode=exe
+	build	-compiler=gc
+	build	CGO_ENABLED=0
+	build	GOARCH=arm64
+	build	GOOS=linux
+	build	GOARM64=v8.0
+1a40c78bb34a3e250f6618c3d142933311d1316350701385ede9b29cd5c630b9  zeros3-arm64
