@@ -1,0 +1,32 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -92024,9 +92024,6 @@
+ 	if !c.prefetch || n <= 0 {
+ 		return
+ 	}
+-	if c.pf == nil {
+-		c.pf = make(chan struct{}, authPrefetchWorkers)
+-	}
+ 	var budget int64
+ 	for i := sort.Search(len(q.offs), func(i int) bool { return q.offs[i] > off }) - 1; i >= 0 && i < len(q.pieces) && q.offs[i] < off+n && budget < authPrefetchBytes; i++ {
+ 		p := q.pieces[i]
+@@ -92065,6 +92062,10 @@
+ 			continue
+ 		}
+ 		budget += hi - lo
++		if c.pf == nil {
++			// The warm-cache path never launches a worker.
++			c.pf = make(chan struct{}, authPrefetchWorkers)
++		}
+ 		c.pf <- struct{}{}
+ 		c.pfwg.Add(1)
+ 		go func() {
+@@ -106321,7 +106322,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1846deaba79b5fff27f7c0ade19d4e17e67963ab8bb0393ab9aa49a15bcc88fd"
++const rgProducerSource = "eaaad44b7e99410cafa61d3950be7bf771eefa73d1389cb3dea2284c1a2ee9f2"
+ 
+ // END rgProducerSource
+ 

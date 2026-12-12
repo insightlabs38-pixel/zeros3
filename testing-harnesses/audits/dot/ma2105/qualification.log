@@ -1,0 +1,27 @@
+MA2105 pinned DF81 lazy prefetch worker; run.exit=0
+144 proof envelope/layout rows identical; 54 exact signed responses.
+Focus:
+--- PASS: TestMA2053ReleaseEnvelopeAndLayout (6.71s)
+--- PASS: TestMA2063SignedReleaseLifecycle (2.12s)
+--- PASS: TestMA2105LazyPinWorkerExact (0.02s)
+--- PASS: TestDF45ProducerIdentity (3.90s)
+--- PASS: TestDF70PrefetchCachedPieces (0.31s)
+--- PASS: TestDF79PrefetchFlightRegistered (0.65s)
+Race:
+--- PASS: TestMA2063SignedReleaseLifecycle (25.62s)
+--- PASS: TestMA2105LazyPinWorkerExact (0.05s)
+--- PASS: TestDF70PrefetchCachedPieces (3.45s)
+--- PASS: TestDF79PrefetchFlightRegistered (3.14s)
+Linux builds:
+amd64 6cd728dbd2db6a3adb0964e6c800449c8f77ce658e3d96e69950aecf777ff779
+arm64 5857d5328a8aed9404023501f526618465f0d1141e5a8937d4c994ed62d4f51a
+Fresh pinned application:
+patching file zeros3.go
+3b562d356a349a734705ac68eb4d5448d39b28fd
+Raw log SHA-256:
+9c526a9070e08bb377ed77ac29ad9ad53df03078a68c1aa171132b19e08d98d1  raw/focus.log
+47dd735ca202efd0b4714257e4f6422ebe2f27eadfa468674ccd240179ca9dde  raw/race.log
+2ef286f5cdcea041a6c1c1bdf8a574481de9072cc3898be9042d6602e304a700  raw/build-amd64.log
+e5b83a77a3414bbaf4db1414ce0f4da64bbf98c2724e5ddf278595821f3d4f5a  raw/build-arm64.log
+26be4bc8cfcd062cb3cc456d2ceda4b393d1d6711a302f1fac290fa24ef2e6cf  raw/portable-stage.log
+2aa174c9e1c803258f775a3996618d17a37da891e6476e86f829af381b7c5583  raw/producer.log
