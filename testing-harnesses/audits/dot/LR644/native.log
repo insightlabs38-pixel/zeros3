@@ -1,0 +1,24 @@
+=== RUN   TestLR644RepeatHistoricalPromotionLifecycle
+=== RUN   TestLR644RepeatHistoricalPromotionLifecycle/curl-shadow-false
+    lr644_test.go:159: LR644 row curl-shadow-false round=0 copied=0 maintenance_get=25228713 maintenance_put=12604396 cumulative_get=25228713 cumulative_put=12604396 local_delta=8192 payload_objects=2 actual_new_packs=1
+    lr644_test.go:159: LR644 row curl-shadow-false round=1 copied=0 maintenance_get=25336954 maintenance_put=12604668 cumulative_get=50565667 cumulative_put=25209064 local_delta=16384 payload_objects=3 actual_new_packs=1
+    lr644_test.go:159: LR644 row curl-shadow-false round=2 copied=0 maintenance_get=25246401 maintenance_put=12604328 cumulative_get=75812068 cumulative_put=37813392 local_delta=24576 payload_objects=4 actual_new_packs=1
+=== RUN   TestLR644RepeatHistoricalPromotionLifecycle/curl-shadow-true
+    lr644_test.go:159: LR644 row curl-shadow-true round=0 copied=685073 maintenance_get=1399050 maintenance_put=685901 cumulative_get=1399050 cumulative_put=685901 local_delta=16384 payload_objects=2 actual_new_packs=1
+    lr644_test.go:159: LR644 row curl-shadow-true round=1 copied=685073 maintenance_get=1392640 maintenance_put=0 cumulative_get=2791690 cumulative_put=685901 local_delta=20480 payload_objects=2 actual_new_packs=0
+    lr644_test.go:159: LR644 row curl-shadow-true round=2 copied=685073 maintenance_get=1409024 maintenance_put=0 cumulative_get=4200714 cumulative_put=685901 local_delta=24576 payload_objects=2 actual_new_packs=0
+=== RUN   TestLR644RepeatHistoricalPromotionLifecycle/zstd-shadow-false
+    lr644_test.go:159: LR644 row zstd-shadow-false round=0 copied=0 maintenance_get=14096015 maintenance_put=6998304 cumulative_get=14096015 cumulative_put=6998304 local_delta=8192 payload_objects=2 actual_new_packs=1
+    lr644_test.go:159: LR644 row zstd-shadow-false round=1 copied=0 maintenance_get=14019626 maintenance_put=6998168 cumulative_get=28115641 cumulative_put=13996472 local_delta=16384 payload_objects=3 actual_new_packs=1
+    lr644_test.go:159: LR644 row zstd-shadow-false round=2 copied=0 maintenance_get=14028759 maintenance_put=6998236 cumulative_get=42144400 cumulative_put=20994708 local_delta=24576 payload_objects=4 actual_new_packs=1
+=== RUN   TestLR644RepeatHistoricalPromotionLifecycle/zstd-shadow-true
+    lr644_test.go:159: LR644 row zstd-shadow-true round=0 copied=685073 maintenance_get=1475704 maintenance_put=685833 cumulative_get=1475704 cumulative_put=685833 local_delta=16384 payload_objects=2 actual_new_packs=1
+    lr644_test.go:159: LR644 row zstd-shadow-true round=1 copied=685073 maintenance_get=1376256 maintenance_put=0 cumulative_get=2851960 cumulative_put=685833 local_delta=20480 payload_objects=2 actual_new_packs=0
+    lr644_test.go:159: LR644 row zstd-shadow-true round=2 copied=685073 maintenance_get=1392640 maintenance_put=0 cumulative_get=4244600 cumulative_put=685833 local_delta=24576 payload_objects=2 actual_new_packs=0
+--- PASS: TestLR644RepeatHistoricalPromotionLifecycle (4.54s)
+    --- PASS: TestLR644RepeatHistoricalPromotionLifecycle/curl-shadow-false (1.76s)
+    --- PASS: TestLR644RepeatHistoricalPromotionLifecycle/curl-shadow-true (1.12s)
+    --- PASS: TestLR644RepeatHistoricalPromotionLifecycle/zstd-shadow-false (0.90s)
+    --- PASS: TestLR644RepeatHistoricalPromotionLifecycle/zstd-shadow-true (0.45s)
+PASS
+ok  	zeros3	4.551s
