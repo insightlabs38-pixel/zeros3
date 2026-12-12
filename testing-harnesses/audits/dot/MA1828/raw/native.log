@@ -1,0 +1,39 @@
+=== RUN   TestMA1828RawStageBorrowedWindows
+=== RUN   TestMA1828RawStageBorrowedWindows/authentic=false/pair=0/arm=0
+    ma1828_test.go:106: MA1828 row authentic=false pair=0 arm=0 ns=177741285 alloc=46394512 mallocs=5245 copied=576 written=37787984 window_bytes=0
+=== RUN   TestMA1828RawStageBorrowedWindows/authentic=false/pair=0/arm=1
+    ma1828_test.go:106: MA1828 row authentic=false pair=0 arm=1 ns=125232575 alloc=12342760 mallocs=5235 copied=576 written=37787984 window_bytes=8394240
+=== RUN   TestMA1828RawStageBorrowedWindows/authentic=false/pair=1/arm=1
+    ma1828_test.go:106: MA1828 row authentic=false pair=1 arm=1 ns=173129104 alloc=12606616 mallocs=5238 copied=576 written=37787984 window_bytes=8394240
+=== RUN   TestMA1828RawStageBorrowedWindows/authentic=false/pair=1/arm=0
+    ma1828_test.go:106: MA1828 row authentic=false pair=1 arm=0 ns=125749310 alloc=47443464 mallocs=5256 copied=576 written=37787984 window_bytes=0
+=== RUN   TestMA1828RawStageBorrowedWindows/authentic=false/pair=2/arm=0
+    ma1828_test.go:106: MA1828 row authentic=false pair=2 arm=0 ns=114664195 alloc=46654776 mallocs=5237 copied=576 written=37787984 window_bytes=0
+=== RUN   TestMA1828RawStageBorrowedWindows/authentic=false/pair=2/arm=1
+    ma1828_test.go:106: MA1828 row authentic=false pair=2 arm=1 ns=113863993 alloc=12606096 mallocs=5241 copied=576 written=37787984 window_bytes=8394240
+=== RUN   TestMA1828RawStageBorrowedWindows/authentic=true/pair=0/arm=0
+    ma1828_test.go:106: MA1828 row authentic=true pair=0 arm=0 ns=165127665 alloc=46392184 mallocs=5237 copied=576 written=37787984 window_bytes=0
+=== RUN   TestMA1828RawStageBorrowedWindows/authentic=true/pair=0/arm=1
+    ma1828_test.go:106: MA1828 row authentic=true pair=0 arm=1 ns=115085100 alloc=12614792 mallocs=5243 copied=576 written=37787984 window_bytes=8394240
+=== RUN   TestMA1828RawStageBorrowedWindows/authentic=true/pair=1/arm=1
+    ma1828_test.go:106: MA1828 row authentic=true pair=1 arm=1 ns=113588608 alloc=12604472 mallocs=5236 copied=576 written=37787984 window_bytes=8394240
+=== RUN   TestMA1828RawStageBorrowedWindows/authentic=true/pair=1/arm=0
+    ma1828_test.go:106: MA1828 row authentic=true pair=1 arm=0 ns=115233079 alloc=46392136 mallocs=5242 copied=576 written=37787984 window_bytes=0
+=== RUN   TestMA1828RawStageBorrowedWindows/authentic=true/pair=2/arm=0
+    ma1828_test.go:106: MA1828 row authentic=true pair=2 arm=0 ns=115749126 alloc=46653864 mallocs=5243 copied=576 written=37787984 window_bytes=0
+=== RUN   TestMA1828RawStageBorrowedWindows/authentic=true/pair=2/arm=1
+    ma1828_test.go:106: MA1828 row authentic=true pair=2 arm=1 ns=167609203 alloc=12595744 mallocs=5231 copied=576 written=37787984 window_bytes=8394240
+--- PASS: TestMA1828RawStageBorrowedWindows (6.25s)
+    --- PASS: TestMA1828RawStageBorrowedWindows/authentic=false/pair=0/arm=0 (0.61s)
+    --- PASS: TestMA1828RawStageBorrowedWindows/authentic=false/pair=0/arm=1 (0.42s)
+    --- PASS: TestMA1828RawStageBorrowedWindows/authentic=false/pair=1/arm=1 (1.03s)
+    --- PASS: TestMA1828RawStageBorrowedWindows/authentic=false/pair=1/arm=0 (0.43s)
+    --- PASS: TestMA1828RawStageBorrowedWindows/authentic=false/pair=2/arm=0 (0.45s)
+    --- PASS: TestMA1828RawStageBorrowedWindows/authentic=false/pair=2/arm=1 (0.44s)
+    --- PASS: TestMA1828RawStageBorrowedWindows/authentic=true/pair=0/arm=0 (0.70s)
+    --- PASS: TestMA1828RawStageBorrowedWindows/authentic=true/pair=0/arm=1 (0.37s)
+    --- PASS: TestMA1828RawStageBorrowedWindows/authentic=true/pair=1/arm=1 (0.39s)
+    --- PASS: TestMA1828RawStageBorrowedWindows/authentic=true/pair=1/arm=0 (0.38s)
+    --- PASS: TestMA1828RawStageBorrowedWindows/authentic=true/pair=2/arm=0 (0.48s)
+    --- PASS: TestMA1828RawStageBorrowedWindows/authentic=true/pair=2/arm=1 (0.54s)
+PASS
