@@ -1,35 +1,39 @@
 # DF80/DF81 audit handoff
-Pinned engine: `4074ce8cc838b1dfee37962979978d1adcefa1ea`.
-These are audit artifacts. No release branch or serving default changed.
+Pinned parent `4074ce8cc838b1dfee37962979978d1adcefa1ea`.
+Audit artifacts only. No release branch or format default changed.
 
-## Qualified patches
-1. [MA2012 remote/backup portfolio](MA2012/README.md): six exact
-   reductions covering sparse restore buffers, remote verifier suffixes,
-   local verifier scratch, and index recency/header/projection.
-   16 focused, 15 race, Linux amd64 and arm64.
-2. [MA2024 disk serialization scratch](MA2024/README.md): identical
-   persistent bytes and validation, transient allocation down across all
-   paired tests. Five focused, four race, both Linux builds.
-3. [MA2019 recall selection](MA2019/README.md): true large-list setup
-   and dry-run allocation, not whole transfer latency. Five focused,
-   four race, both Linux builds.
+## Qualified and portable
+- [MA2036 combined patch](MA2036/README.md): use one patch for
+  the ten changes from MA2012, MA2019, MA2024, MA2034 and MA2035.
+  Signed paths exact; 23 focused, 22 race, both Linux builds and
+  fresh-checkout preparation. Source stamp regenerated as a unit.
+- [MA2040 old-file eviction](MA2040/README.md): independent
+  bounded directory cleanup on overfull reopen; native race/builds.
+  [Real signed holdout](MA2044/README.md): prior 4096 files,
+  3.32–3.36 s to 65–69 ms, exactly the same evictions and remote GET.
+  This fixture deliberately opens at twice its configured budget.
+  [MA2045](MA2045/README.md) qualifies it on top of MA2036.
+- [MA2039 checkpoint tool](MA2039/README.md): exact receipt reuse
+  across new compiler scratch names, not a keep-alive or a scheduler.
 
-Each patch is independently producer-stamped. Where implementation
-hunks are disjoint, stacking still requires regenerating the source
-producer stamp and rerunning focused qualification.
+Do not apply two versions of overlapping production components.
+Separate patches carry their own producer identity. Regenerate that
+identity when composing, even when implementation hunks are disjoint.
 
 ## Preserve as experiments
-- [MA2023](MA2023/README.md): scoped deep Verify admits into slack
-  without evicting hot pages. Useful under pressure; no default. No claim
-  for auxiliary authority paths or exact physical cap.
-- [LR647](LR647/README.md) and [LR650](LR650/README.md): bounded hot
-  copy cut repeated historical promotion wire materially. Read-ahead
-  fueled copy overfetch; scope suppression so serving stays intact.
-- [LR649](LR649/README.md): full grouped restore strongly reduces
-  GET count on dense bundles. Wall at constrained bandwidth/mixed
-  layouts does not justify a global default.
-- [MA2022](MA2022/README.md): one shared fast page hedge can help
-  many readers, but correlated delay does not; retain no-default result.
-- [LR651](LR651/README.md), [LR653](LR653/README.md): reject target
-  sampling as default and don't add a blanket reuse cache. Exact reader
-  bytes do not imply unchanged storage costs or practical reuse.
+- [MA2026 scoped verification admission](MA2026/README.md) reduced
+  writes under real archive pressure and preserved serving cache.
+  Not all auxiliary authority paths scoped yet, no default.
+- [LR647 historical promotion](LR647/README.md) and
+  [LR654 scoped copy](LR654/README.md) cut placement traffic, exact
+  protected backup restored; normal serving read-ahead stays enabled.
+- [LR649 grouped full restore](LR649/README.md): robust dense GET
+  reduction, mixed timing on a shared cap and no default change.
+- [MA2038 aligned cache](MA2038/README.md): 11–12% less ext4
+  allocation on signed ranges. [MA2041](MA2041/README.md) tag memo
+  removed calls but no consistent warm latency improvement.
+- [LR661/662](LR661/README.md): fine slabs enable partial reclaim;
+  scan protection mattered more for modeled hot hits.
+- [MA2022](MA2022/README.md): shared hedge helped independent
+  delays, not correlated. [LR651](LR651/README.md) and
+  [LR653](LR653/README.md): no base-sampling or reuse default selected.

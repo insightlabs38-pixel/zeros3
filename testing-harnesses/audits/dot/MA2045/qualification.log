@@ -1,0 +1,67 @@
+ma2045/raw/producer.log:=== RUN   TestDF45ProducerIdentity
+ma2045/raw/producer.log:--- PASS: TestDF45ProducerIdentity (4.06s)
+ma2045/raw/producer.log:PASS
+ma2045/raw/focus.log:=== RUN   TestMA2024DiskWritesScratchExact
+ma2045/raw/focus.log:--- PASS: TestMA2024DiskWritesScratchExact (0.65s)
+ma2045/raw/focus.log:=== RUN   TestMA2024DiskScratchOnDiskParity
+ma2045/raw/focus.log:--- PASS: TestMA2024DiskScratchOnDiskParity (0.00s)
+ma2045/raw/focus.log:=== RUN   TestMA2034DescriptorStatfsDiskWriteParity
+ma2045/raw/focus.log:--- PASS: TestMA2034DescriptorStatfsDiskWriteParity (0.11s)
+ma2045/raw/focus.log:=== RUN   TestMA2034DescriptorStatfsClosedHandleFallback
+ma2045/raw/focus.log:--- PASS: TestMA2034DescriptorStatfsClosedHandleFallback (0.00s)
+ma2045/raw/focus.log:=== RUN   TestMA2035TrackedFileEvictionParity
+ma2045/raw/focus.log:--- PASS: TestMA2035TrackedFileEvictionParity (0.24s)
+ma2045/raw/focus.log:=== RUN   TestMA2035ReopenedUntrackedVictimOrder
+ma2045/raw/focus.log:--- PASS: TestMA2035ReopenedUntrackedVictimOrder (0.00s)
+ma2045/raw/focus.log:=== RUN   TestMA2040UntrackedEvictionBatchParity
+ma2045/raw/focus.log:--- PASS: TestMA2040UntrackedEvictionBatchParity (0.03s)
+ma2045/raw/focus.log:=== RUN   TestMA2040UntrackedRemoveFailureKeepsCharge
+ma2045/raw/focus.log:--- PASS: TestMA2040UntrackedRemoveFailureKeepsCharge (0.00s)
+ma2045/raw/focus.log:=== RUN   TestDF23DiskCacheRestart
+ma2045/raw/focus.log:--- PASS: TestDF23DiskCacheRestart (0.20s)
+ma2045/raw/focus.log:=== RUN   TestDF45ProducerIdentity
+ma2045/raw/focus.log:--- PASS: TestDF45ProducerIdentity (5.53s)
+ma2045/raw/focus.log:=== RUN   TestDF80DiskCacheBoundConcurrentPuts
+ma2045/raw/focus.log:--- PASS: TestDF80DiskCacheBoundConcurrentPuts (0.06s)
+ma2045/raw/focus.log:PASS
+ma2045/raw/focus.log:ok  	zeros3	6.855s
+ma2045/raw/race.log:=== RUN   TestMA2024DiskWritesScratchExact
+ma2045/raw/race.log:--- PASS: TestMA2024DiskWritesScratchExact (3.68s)
+ma2045/raw/race.log:=== RUN   TestMA2024DiskScratchOnDiskParity
+ma2045/raw/race.log:--- PASS: TestMA2024DiskScratchOnDiskParity (0.00s)
+ma2045/raw/race.log:=== RUN   TestMA2034DescriptorStatfsDiskWriteParity
+ma2045/raw/race.log:--- PASS: TestMA2034DescriptorStatfsDiskWriteParity (0.12s)
+ma2045/raw/race.log:=== RUN   TestMA2034DescriptorStatfsClosedHandleFallback
+ma2045/raw/race.log:--- PASS: TestMA2034DescriptorStatfsClosedHandleFallback (0.00s)
+ma2045/raw/race.log:=== RUN   TestMA2035TrackedFileEvictionParity
+ma2045/raw/race.log:--- PASS: TestMA2035TrackedFileEvictionParity (0.45s)
+ma2045/raw/race.log:=== RUN   TestMA2035ReopenedUntrackedVictimOrder
+ma2045/raw/race.log:--- PASS: TestMA2035ReopenedUntrackedVictimOrder (0.00s)
+ma2045/raw/race.log:=== RUN   TestMA2040UntrackedEvictionBatchParity
+ma2045/raw/race.log:--- PASS: TestMA2040UntrackedEvictionBatchParity (0.07s)
+ma2045/raw/race.log:=== RUN   TestMA2040UntrackedRemoveFailureKeepsCharge
+ma2045/raw/race.log:--- PASS: TestMA2040UntrackedRemoveFailureKeepsCharge (0.00s)
+ma2045/raw/race.log:=== RUN   TestDF23DiskCacheRestart
+ma2045/raw/race.log:--- PASS: TestDF23DiskCacheRestart (1.53s)
+ma2045/raw/race.log:=== RUN   TestDF80DiskCacheBoundConcurrentPuts
+ma2045/raw/race.log:--- PASS: TestDF80DiskCacheBoundConcurrentPuts (0.22s)
+ma2045/raw/race.log:PASS
+ma2045/raw/race.log:ok  	zeros3	7.104s
+/tmp/zeros3-build.JV44hx/zeros3-amd64: go1.27.0
+	path	command-line-arguments
+	build	-buildmode=exe
+	build	-compiler=gc
+	build	CGO_ENABLED=0
+	build	GOARCH=amd64
+	build	GOOS=linux
+	build	GOAMD64=v1
+a46323c3b01c290a5e3d87382b1152eb2061080f5d2627a9aef1a3b9974a98fc  /tmp/zeros3-build.JV44hx/zeros3-amd64
+/tmp/zeros3-build.JV44hx/zeros3-arm64: go1.27.0
+	path	command-line-arguments
+	build	-buildmode=exe
+	build	-compiler=gc
+	build	CGO_ENABLED=0
+	build	GOARCH=arm64
+	build	GOOS=linux
+	build	GOARM64=v8.0
+96202b40a7266cee8c4fc6e75317dadb7091817c4231d5658e494e7c19a22a98  /tmp/zeros3-build.JV44hx/zeros3-arm64
