@@ -1,0 +1,35 @@
+=== RUN   TestMA1782NativeLayoutCohorts
+=== RUN   TestMA1782NativeLayoutCohorts/default-small/0
+    ma1782_test.go:87: MA1782 row lane=default-small phase=ingested repeat=0 dirs=1 loose=0 dirs_bytes=4096 loose_bytes=0 total=8716288
+    ma1782_test.go:87: MA1782 row lane=default-small phase=pruned repeat=0 dirs=1 loose=0 dirs_bytes=4096 loose_bytes=0 total=9035776
+=== RUN   TestMA1782NativeLayoutCohorts/default-small/1
+    ma1782_test.go:87: MA1782 row lane=default-small phase=ingested repeat=1 dirs=1 loose=0 dirs_bytes=4096 loose_bytes=0 total=8716288
+    ma1782_test.go:87: MA1782 row lane=default-small phase=pruned repeat=1 dirs=1 loose=0 dirs_bytes=4096 loose_bytes=0 total=9035776
+=== RUN   TestMA1782NativeLayoutCohorts/default-medium/0
+    ma1782_test.go:87: MA1782 row lane=default-medium phase=ingested repeat=0 dirs=1 loose=0 dirs_bytes=4096 loose_bytes=0 total=25305088
+    ma1782_test.go:87: MA1782 row lane=default-medium phase=pruned repeat=0 dirs=1 loose=0 dirs_bytes=4096 loose_bytes=0 total=25370624
+=== RUN   TestMA1782NativeLayoutCohorts/default-medium/1
+    ma1782_test.go:87: MA1782 row lane=default-medium phase=ingested repeat=1 dirs=1 loose=0 dirs_bytes=4096 loose_bytes=0 total=25305088
+    ma1782_test.go:87: MA1782 row lane=default-medium phase=pruned repeat=1 dirs=1 loose=0 dirs_bytes=4096 loose_bytes=0 total=25370624
+=== RUN   TestMA1782NativeLayoutCohorts/default-unknown-medium/0
+    ma1782_test.go:87: MA1782 row lane=default-unknown-medium phase=ingested repeat=0 dirs=640 loose=434 dirs_bytes=2621440 loose_bytes=26075136 total=28827648
+    ma1782_test.go:87: MA1782 row lane=default-unknown-medium phase=pruned repeat=0 dirs=640 loose=59 dirs_bytes=2621440 loose_bytes=3256320 total=6045696
+=== RUN   TestMA1782NativeLayoutCohorts/default-unknown-medium/1
+    ma1782_test.go:87: MA1782 row lane=default-unknown-medium phase=ingested repeat=1 dirs=640 loose=434 dirs_bytes=2621440 loose_bytes=26075136 total=28827648
+    ma1782_test.go:87: MA1782 row lane=default-unknown-medium phase=pruned repeat=1 dirs=640 loose=59 dirs_bytes=2621440 loose_bytes=3256320 total=6045696
+=== RUN   TestMA1782NativeLayoutCohorts/forced-loose-small/0
+    ma1782_test.go:87: MA1782 row lane=forced-loose-small phase=ingested repeat=0 dirs=730 loose=512 dirs_bytes=2990080 loose_bytes=8388608 total=13606912
+    ma1782_test.go:87: MA1782 row lane=forced-loose-small phase=pruned repeat=0 dirs=730 loose=64 dirs_bytes=2990080 loose_bytes=1048576 total=4530176
+=== RUN   TestMA1782NativeLayoutCohorts/forced-loose-small/1
+    ma1782_test.go:87: MA1782 row lane=forced-loose-small phase=ingested repeat=1 dirs=730 loose=512 dirs_bytes=2990080 loose_bytes=8388608 total=13615104
+    ma1782_test.go:87: MA1782 row lane=forced-loose-small phase=pruned repeat=1 dirs=730 loose=64 dirs_bytes=2990080 loose_bytes=1048576 total=4538368
+--- PASS: TestMA1782NativeLayoutCohorts (8.53s)
+    --- PASS: TestMA1782NativeLayoutCohorts/default-small/0 (0.60s)
+    --- PASS: TestMA1782NativeLayoutCohorts/default-small/1 (0.61s)
+    --- PASS: TestMA1782NativeLayoutCohorts/default-medium/0 (0.55s)
+    --- PASS: TestMA1782NativeLayoutCohorts/default-medium/1 (0.30s)
+    --- PASS: TestMA1782NativeLayoutCohorts/default-unknown-medium/0 (1.28s)
+    --- PASS: TestMA1782NativeLayoutCohorts/default-unknown-medium/1 (0.82s)
+    --- PASS: TestMA1782NativeLayoutCohorts/forced-loose-small/0 (1.98s)
+    --- PASS: TestMA1782NativeLayoutCohorts/forced-loose-small/1 (2.39s)
+PASS
