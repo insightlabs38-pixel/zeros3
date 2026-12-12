@@ -1,0 +1,56 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -106350,20 +106350,35 @@
+ 			}
+ 		}
+ 	}
+-	byRoot := map[int32][]int32{}
++	// Union always links a larger representative to a smaller one. The
++	// minimum ordinal is the first member of each component we encounter.
+ 	g.partOf = make([]int32, n)
++	g.parts = nil
++	var counts []int
+ 	for i := range g.nodes {
+ 		r := find(int32(i))
+-		byRoot[r] = append(byRoot[r], int32(i))
+-	}
+-	roots := slices.Sorted(maps.Keys(byRoot))
+-	g.parts = nil
+-	for k, r := range roots {
+-		for _, v := range byRoot[r] {
+-			g.partOf[v] = int32(k)
++		if r == int32(i) {
++			g.partOf[i] = int32(len(counts))
++			counts = append(counts, 0)
++		} else {
++			g.partOf[i] = g.partOf[r]
+ 		}
+-		g.parts = append(g.parts, byRoot[r])
++		counts[g.partOf[i]]++
++	}
++	if len(counts) == 0 {
++		return
++	}
++	members := make([]int32, n)
++	g.parts = make([][]int32, len(counts))
++	off := 0
++	for k, nc := range counts {
++		g.parts[k] = members[off : off : off+nc]
++		off += nc
+ 	}
++	for i, k := range g.partOf {
++		g.parts[k] = append(g.parts[k], int32(i))
++	}
++
+ }
+ 
+ // markSurvivors fixes the contents the survivor horizon keeps after a prune. Every key's newest
+@@ -108120,7 +108135,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "ba57d49a624e83377ba3bf23aaeb125304329ba4b826f3c2e29f0de0576eb11d"
++const rgProducerSource = "d67b660557ad51abfd43e917876b391ddca453b0be7ebed6da21552c5e087be6"
+ 
+ // END rgProducerSource
+ 
