@@ -1,0 +1,7 @@
+workload variant n wa dev/flush meta/flush cpu_us/flush(med,AAspread) flush_p50 read_p50(med,AAspread) recs/read open_us openB residentB ok AA_bytes_rel
+rand4k-16MiB tree-4k-f64 3 1.10 34204 2093 275,178 325 7.5,2.9 1.06 23 0 0 True 0.00e+00
+rand4k-16MiB whole-object 3 94.22 2940308 0 55557,5890 30247 8.5,2.3 0.00 0 0 0 True 1.30e-07
+rand4k-256MiB tree-4k-f64 3 1.10 34271 2060 328,121 292 7.7,0.2 1.17 23 0 0 True 5.56e-05
+rand4k-256MiB whole-object 3 94.37 2945130 0 838620,47533 414446 208.6,50.8 0.00 0 0 0 True 3.23e-08
+rand4k-64MiB tree-4k-f64 3 1.11 34747 2582 296,96 298 5.6,1.1 1.12 21 0 0 True 5.48e-05
+rand4k-64MiB whole-object 3 114.46 3571936 0 230173,13477 111916 54.0,26.2 0.00 0 0 0 True 8.00e-08

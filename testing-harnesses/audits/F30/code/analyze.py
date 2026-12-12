@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """F30 scoring, written from the frozen rules (FROZEN.md). Usage:
-analyze.py block <block_*.jsonl> | policy <policy_dev.jsonl> <policy_confirm.jsonl>
+analyze.py block <block_*.jsonl> | policy <policy_dev.jsonl> <policy_confirm.jsonl> <block_dev.jsonl>
 | crash <crash_*.jsonl> | fs <fs_*.jsonl>"""
 import json, sys, math, collections, statistics as st
 
@@ -20,15 +20,20 @@ def block(p):
               f"{st.median(f('ReadRecsPerRead')):.2f} {st.median(f('OpenUs')):.0f} {st.median(f('OpenBytes')):.0f} {st.median(f('ResidentLogBytes')):.0f} "
               f"{all(f('DigestOK'))} {aa:.2e}")
 
-def policy(dev, conf):
+def policy(dev, conf, blockdev):
     d = rows(dev)
     vs = sorted(d[0]['full_wa'])
-    # frozen: single best fixed = lowest dev geomean WA among variants whose dev geomean read p50
-    # is <= 1.5x the fastest. The dev policy records carry read p50 only for picked/best/default,
-    # so the read constraint uses the block dev set medians when given, else WA only (stated).
+    # frozen: single best fixed = lowest dev geomean WA among variants whose dev geomean
+    # read p50 (block dev set) is <= 1.5x the fastest variant's
+    g = collections.defaultdict(list)
+    for r in rows(blockdev): g[r['Variant']].append(max(r['ReadP50us'], 1e-3))
+    grd = {v: gm(x) for v, x in g.items()}
+    fast = min(grd.values())
+    legal = [v for v in vs if grd[v] <= 1.5 * fast]
     gwa = {v: gm([max(r['full_wa'][v], 1e-9) for r in d]) for v in vs}
-    fixed = min(vs, key=lambda v: gwa[v])
-    print("dev geomean WA:", {v: round(x, 3) for v, x in gwa.items()}, "-> fixed", fixed)
+    fixed = min(legal, key=lambda v: gwa[v])
+    print("dev geomean WA:", {v: round(x, 3) for v, x in gwa.items()})
+    print("dev geomean read p50 us:", {v: round(x, 1) for v, x in grd.items()}, "legal:", legal, "-> fixed", fixed)
     c = rows(conf)
     pk = gm([r['picked_wa'] for r in c]); fx = gm([r['full_wa'][fixed] for r in c])
     be = gm([r['best_wa'] for r in c]); de = gm([r['default_wa'] for r in c])
@@ -53,5 +58,5 @@ def fs(p):
 
 if __name__ == '__main__':
     k = sys.argv[1]
-    {'block': lambda: block(sys.argv[2]), 'policy': lambda: policy(sys.argv[2], sys.argv[3]),
+    {'block': lambda: block(sys.argv[2]), 'policy': lambda: policy(sys.argv[2], sys.argv[3], sys.argv[4]),
      'crash': lambda: crash(sys.argv[2]), 'fs': lambda: fs(sys.argv[2])}[k]()

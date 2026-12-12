@@ -1,0 +1,12 @@
+dev geomean WA: {'dyn-64k-s1m': 3.918, 'log-16k-s1m': 2.12, 'log-64k-s1m': 3.898, 'log-64k-s4m': 2.363, 'tree-16k-f128': 2.162, 'tree-4k-f256': 1.292, 'tree-4k-f64': 1.193, 'tree-64k-f256': 4.758}
+dev geomean read p50 us: {'tree-4k-f64': 8.0, 'tree-4k-f256': 8.1, 'tree-16k-f128': 15.3, 'tree-64k-f256': 58.8, 'log-16k-s1m': 13.5, 'log-64k-s1m': 57.9, 'log-64k-s4m': 40.7, 'dyn-64k-s1m': 55.9} legal: ['tree-4k-f256', 'tree-4k-f64'] -> fixed tree-4k-f64
+  rand4k: picked log-64k-s4m 7.62 | best tree-4k-f64 1.31 | fixed 1.31 | default 1.31 | digests True
+  rand512: picked log-16k-s1m 9.76 | best log-64k-s4m 1.61 | fixed 6.48 | default 6.48 | digests True
+  seq: picked tree-4k-f256 1.03 | best log-64k-s4m 1.00 | fixed 1.03 | default 1.03 | digests True
+  burst: picked log-64k-s4m 7.07 | best tree-4k-f64 0.99 | fixed 0.99 | default 0.99 | digests True
+  churn: picked tree-4k-f256 0.27 | best tree-4k-f256 0.27 | fixed 0.27 | default 0.27 | digests True
+  mixed: picked tree-4k-f64 1.07 | best tree-4k-f64 1.07 | fixed 1.07 | default 1.07 | digests True
+  rand4k_sync: picked log-16k-s1m 4.11 | best tree-4k-f64 1.80 | fixed 1.80 | default 1.80 | digests True
+  trace:blk_confirm_mke2fs.strace: picked tree-4k-f256 0.96 | best log-64k-s1m 0.95 | fixed 0.96 | default 0.96 | digests True
+  trace:blk_confirm_sqlite_update.strace: picked tree-4k-f64 1.14 | best tree-4k-f64 1.14 | fixed 1.14 | default 1.14 | digests True
+confirm geomean WA: chooser 2.069 fixed(tree-4k-f64) 1.194 hindsight 1.017 default 1.194; chooser/fixed 1.732 (H3 needs <= 0.9)

@@ -1,11 +1,7 @@
 # F30 state
 
-Status: active
+Status: F30_COMPLETE
 Run token: 8cf1eaac04f9646a27361229c4cbb617
-Lease until: 2026-12-12T13:38Z
-Owner: F30 thread session (Duet). Branch audit/f30-unified-storage (from audit/df-f7-f14 71678f1d), directory testing-harnesses/audits/F30 only.
-Engine pin: research/next 4074ce8cc838b1dfee37962979978d1adcefa1ea (DF80_COMPLETE DF81_COMPLETE DF80_DF81_INTEGRATED). DF82 active, DF83_READY not integrated; both read-only.
-Predecessors: F28_COMPLETE audit/f28-adaptive-engine 07e4b7d70; F29_COMPLETE audit/f29-storage-frontier 7964ec303.
-
-Checkpoint: block, policy, crash and ENOSPC confirm rerunning on the fixed binary
-Remaining: finish confirm runs, mixed, README
+Lease: released
+Branch: audit/f30-unified-storage, directory testing-harnesses/audits/F30 only. Engine pin research/next 4074ce8cc838 (read-only).
+Frozen rules: code/FROZEN.md (6abda5bd7) plus listed post-freeze fixes; final numbers from one binary.
