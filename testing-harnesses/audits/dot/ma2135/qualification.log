@@ -1,0 +1,29 @@
+MA2135 pinned DF81 grouped authority tail refresh; run.exit=0
+144 proof envelope/layout rows identical; 54 exact signed responses.
+Focus:
+--- PASS: TestMA2053ReleaseEnvelopeAndLayout (7.15s)
+--- PASS: TestMA2063SignedReleaseLifecycle (2.50s)
+--- PASS: TestMA2135AuthorityTailAcrossRealGroupRollover (0.13s)
+--- PASS: TestB9GroupedLifecycle (0.36s)
+--- PASS: TestB9MixedLegacyAndGrouped (0.26s)
+--- PASS: TestB9ConcurrentGrouped (1.57s)
+--- PASS: TestDF45ProducerIdentity (4.51s)
+Race:
+--- PASS: TestMA2063SignedReleaseLifecycle (26.53s)
+--- PASS: TestMA2135AuthorityTailAcrossRealGroupRollover (1.13s)
+--- PASS: TestB9GroupedLifecycle (3.67s)
+--- PASS: TestB9MixedLegacyAndGrouped (2.46s)
+--- PASS: TestB9ConcurrentGrouped (2.13s)
+Linux builds:
+amd64 daed834aa7d2f05c864de590436a441fdcb0ea423865ade45169fbd7befc0509
+arm64 903c1b36ad0f0ad923c981d07af6933450abe4398ec4e391673f2d352a4013ba
+Fresh pinned application:
+patching file zeros3.go
+0b5088951727e8b8e207e903ea0ea79c25df2112
+Raw log SHA-256:
+3e4cf2e622211b7074104e63438fd38102dc20f516d6a5f9b4bd817a18a15d78  raw/focus.log
+0ea9b9675c0d83ecd2f1a32a3dea162d7e12da46219eb3c8c837b3c4486a9923  raw/race.log
+24242f26ad446a91613122b068ceeb55b8895148add20c3e153c36acd174cac4  raw/build-amd64.log
+08fee38e2de72b0838593106af903cc7090fbde9f9961066e6a9fa423ec91814  raw/build-arm64.log
+806aa9bfa1ecdb024377317550542c6376922a82dac7600dfe5a2312bc3e2b29  raw/portable-stage.log
+416b0faef46e70c2e0a887e468971e255aeeb1a1ee53c123224c88fc488bdae5  raw/producer.log

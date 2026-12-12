@@ -1,0 +1,92 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -106321,7 +106321,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1846deaba79b5fff27f7c0ade19d4e17e67963ab8bb0393ab9aa49a15bcc88fd"
++const rgProducerSource = "8e2045a64c9c032da0c174e4d33ecc9bef5161a8e155d5ee2e19532ee67cf93a"
+ 
+ // END rgProducerSource
+ 
+@@ -110420,6 +110420,12 @@
+ // agScan lists the valid frames of b (a whole group file from offset from). A region that fails is
+ // skipped when a valid frame follows it (damage); otherwise the scan ends there (a torn tail).
+ func agScan(b []byte, seq uint64, from int64) (ents []agEnt, end int64, sealed bool, damaged []string) {
++	return agScanAt(b, seq, from, 0)
++}
++
++// agScanAt scans the same frames in a window beginning at base. Frame
++// addresses and damage offsets always refer to the whole group file.
++func agScanAt(b []byte, seq uint64, from, base int64) (ents []agEnt, end int64, sealed bool, damaged []string) {
+ 	off := from
+ 	for off < int64(len(b)) {
+ 		kind, p, n, ok := agParse(b[off:])
+@@ -110437,19 +110443,19 @@
+ 				i += int64(j) + 1
+ 			}
+ 			if next < 0 {
+-				return ents, off, false, damaged
++				return ents, base + off, false, damaged
+ 			}
+-			damaged = append(damaged, fmt.Sprintf("group %016x bytes %d-%d", seq, off, next))
++			damaged = append(damaged, fmt.Sprintf("group %016x bytes %d-%d", seq, base+off, base+next))
+ 			off = next
+ 			continue
+ 		}
+ 		if kind == agSealFrame {
+-			return ents, off + n, true, damaged
++			return ents, base + off + n, true, damaged
+ 		}
+-		ents = append(ents, agEnt{agFrameSHA(kind, p), agLoc{seq, off, n, kind}})
++		ents = append(ents, agEnt{agFrameSHA(kind, p), agLoc{seq, base + off, n, kind}})
+ 		off += n
+ 	}
+-	return ents, off, false, damaged
++	return ents, base + off, false, damaged
+ }
+ 
+ // agOpenGroup indexes one group file.
+@@ -110593,12 +110599,16 @@
+ 			return s.agReloadLocked()
+ 		}
+ 		if fi.Size() != g.size {
+-			b, err := io.ReadAll(io.NewSectionReader(g.f, 0, fi.Size()))
++			base := g.end
++			if base < 0 || base > fi.Size() {
++				base = 0 // preserve the previous full view on a shrink
++			}
++			b, err := agReadTailWindow(g.f, base, fi.Size()-base)
+ 			if err != nil {
+ 				return err
+ 			}
+ 			g.size = fi.Size()
+-			ents, end, sealed, dmg := agScan(b, g.seq, g.end)
++			ents, end, sealed, dmg := agScanAt(b, g.seq, g.end-base, base)
+ 			g.end, g.damaged = end, append(g.damaged, dmg...)
+ 			x.apply(g, ents)
+ 			if sealed {
+@@ -110628,6 +110638,23 @@
+ 	}
+ }
+ 
++// agReadTailWindow bounds eager allocation to an ordinary group size.
++// A short read due to a changing file is handled by the ordinary scan.
++func agReadTailWindow(f *os.File, off, size int64) ([]byte, error) {
++	if size == 0 {
++		return nil, nil
++	}
++	if size > agTargetBytes {
++		return io.ReadAll(io.NewSectionReader(f, off, size))
++	}
++	b := make([]byte, size)
++	n, err := f.ReadAt(b, off)
++	if err != nil && err != io.EOF {
++		return nil, err
++	}
++	return b[:n], nil
++}
++
+ // agLookup returns the deciding frame of sha; known is false when the log never mentions it.
+ func (s *Store) agLookup(sha [32]byte) (loc agLoc, known bool, err error) {
+ 	if err := s.agRefresh(); err != nil {
