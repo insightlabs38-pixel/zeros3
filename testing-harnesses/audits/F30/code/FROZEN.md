@@ -93,3 +93,8 @@ variants. The chooser sees only the first quarter of the workload.
   split threshold is now 128 KiB. Block and policy runs were restarted from
   scratch on the fixed binary; crash, ENOSPC, file system, whole-object and GC
   confirm runs do not reach that size and were kept.
+- 12:28Z: each block and file system run now deletes its store when done
+  (t.TempDir kept every store until the test ended; the policy confirm run hit
+  ENOSPC on the host at 92 GB). The running block confirm run (old binary)
+  was kept, with an outside loop deleting finished store dirs; policy confirm
+  was rerun from scratch.

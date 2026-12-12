@@ -136,6 +136,7 @@ func retainedBytes(s *Store, bucket string) (cur, all int64, hist int) {
 // runBlock runs one workload against one variant on a fresh store.
 func runBlock(t testing.TB, wl string, ops []bop, cap uint64, v bvariant, rep int) bres {
 	dir := t.TempDir()
+	defer os.RemoveAll(dir) // runs after s.Close: keeps disk use to one store
 	s, x := labOpen(t, dir, true)
 	defer s.Close()
 	r := bres{Workload: wl, Variant: v.Name, Rep: rep, Cap: cap}
@@ -494,6 +495,7 @@ type fres struct {
 
 func runFS(t testing.TB, name string, ops []fop, variant string, rep int) fres {
 	dir := t.TempDir()
+	defer os.RemoveAll(dir)
 	s, x := labOpen(t, dir, true)
 	defer s.Close()
 	o := xfsOpts{page: xmParams{4096, 64}, maxNode: 4096}
