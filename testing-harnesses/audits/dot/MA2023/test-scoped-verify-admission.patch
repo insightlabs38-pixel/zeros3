@@ -1,0 +1,316 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -3908,6 +3908,9 @@
+ // also offers the fetched body pages to the remote page cache (seed), for a
+ // deep verify whose later whole-object pass reads the same records.
+ func verifyPackFileSeed(path string, accept func(packEntry, []byte, []byte) bool, damaged func(string, int, packEntry, error), seed bool) (packInfo, []packEntry, error) {
++ return verifyPackFileSeedPolicy(path,accept,damaged,seed,false)
++}
++func verifyPackFileSeedPolicy(path string, accept func(packEntry, []byte, []byte) bool, damaged func(string, int, packEntry, error), seed,noEvict bool) (packInfo, []packEntry, error) {
+ 	info, entries, err := statPackFile(path)
+ 	if err != nil {
+ 		if damaged != nil {
+@@ -3922,7 +3925,7 @@
+ 		}
+ 		return info, nil, err
+ 	}
+-	f.seed = seed
++	f.seed, f.ma2023NoEvict = seed,noEvict
+ 	defer f.Close()
+ 	body := sha256.New()
+ 	dicts := fileDictFunc(f, entries)
+@@ -9832,6 +9835,7 @@
+ // is only a way to read bytes: every record is still checked against its header
+ // and digest, and the cache drops every handle whenever the pack snapshot changes.
+ type packHandles struct {
++ ma2023NoEvict bool
+ 	st *packState
+ 	// fds: a serving read borrows descriptors from the store's cache
+ 	// (section 4c) instead of opening its own (DF55: a GET whose manifest is a
+@@ -9899,7 +9903,8 @@
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	h.st = st
++	f.ma2023NoEvict = h.ma2023NoEvict
++ h.st = st
+ 	i := h.n
+ 	if i < len(h.ents) {
+ 		h.n++
+@@ -37285,6 +37290,7 @@
+ 
+ // reachOpts selects what a scan reports beyond the live sets.
+ type reachOpts struct {
++ ma2023NoEvict bool
+ 	deep bool
+ 	obs  rootObserver
+ 	// cur, when set, hears about every current root once, after its manifest was
+@@ -37667,7 +37673,7 @@
+ 	// One unified chunk existence/integrity pass over every distinct referenced
+ 	// digest, regardless of which root category claimed it.
+ 	res.ChunksChecked = tbl.len()
+-	bad, remote := s.checkChunksProven(tbl, deep)
++	bad, remote := s.checkChunksProvenPolicy(tbl, deep,o.ma2023NoEvict)
+ 	res.remotePacks = remote
+ 	res.invalidChunks = make([]uint32, 0, len(bad))
+ 	for _, b := range bad {
+@@ -37746,10 +37752,13 @@
+ // dropped, so its chunks are read again from the object and reported one by
+ // one exactly as before.
+ func (s *Store) checkChunksProven(tbl *digestTable, deep bool) ([]chunkFailure, map[string]error) {
++ return s.checkChunksProvenPolicy(tbl,deep,false)
++}
++func (s *Store) checkChunksProvenPolicy(tbl *digestTable, deep,noEvict bool) ([]chunkFailure, map[string]error) {
+ 	var proven []bool
+ 	var remote map[string]error
+ 	if deep && remoteDeepStream && remoteBodyCount.Load() > 0 {
+-		proven, remote = s.proveRemotePacks(tbl)
++		proven, remote = s.proveRemotePacksPolicy(tbl,noEvict)
+ 	}
+ 	n := tbl.len()
+ 	order := make([]uint32, n)
+@@ -37778,7 +37787,7 @@
+ 	if deep {
+ 		block = 16
+ 	}
+-	parallelForState(n, maintWorkers(), block, func() *packHandles { return &packHandles{} }, (*packHandles).close,
++	parallelForState(n, maintWorkers(), block, func() *packHandles { return &packHandles{ma2023NoEvict:noEvict} }, (*packHandles).close,
+ 		func(h *packHandles, k int) {
+ 			i := order[k]
+ 			if proven != nil && proven[i] {
+@@ -37804,6 +37813,9 @@
+ // referenced length, whose record in a verified pack carries its digest has a
+ // correct readable copy, which is what the per-chunk deep read proves.
+ func (s *Store) proveRemotePacks(tbl *digestTable) ([]bool, map[string]error) {
++ return s.proveRemotePacksPolicy(tbl,false)
++}
++func (s *Store) proveRemotePacksPolicy(tbl *digestTable,noEvict bool) ([]bool, map[string]error) {
+ 	st := s.packSnap()
+ 	n := tbl.len()
+ 	holds := map[int32][]uint32{}
+@@ -37821,7 +37833,7 @@
+ 	packs := slices.Sorted(maps.Keys(holds))
+ 	errs := make([]error, len(packs))
+ 	parallelFor(len(packs), min(maintWorkers(), 4), 1, func(k int) {
+-		_, _, errs[k] = verifyPackFileSeed(st.packs[packs[k]].path, nil, nil, true)
++		_, _, errs[k] = verifyPackFileSeedPolicy(st.packs[packs[k]].path,nil,nil,true,noEvict)
+ 	})
+ 	proven := make([]bool, n)
+ 	remote := make(map[string]error, len(packs))
+@@ -38551,6 +38563,9 @@
+ // integrity problems are reported as Issues in the result, which the
+ // caller inspects via VerifyResult.OK().
+ func (s *Store) Verify(deep bool) (VerifyResult, error) {
++ return s.ma2023Verify(deep,false)
++}
++func (s *Store) ma2023Verify(deep,noEvict bool) (VerifyResult, error) {
+ 	// Verify reads the real bytes (it never uses served manifests); dropping the
+ 	// cache around it makes the next read after a finding load from storage too.
+ 	s.purgeReadCaches()
+@@ -38564,7 +38579,7 @@
+ 		res.addIssue("invalid", "FORMAT.json", "unsupported store/CDC format version or hash algorithm")
+ 	}
+ 
+-	rr, err := s.reachabilityScanOpts(reachOpts{deep: deep, keepManifests: deep})
++	rr, err := s.reachabilityScanOpts(reachOpts{deep:deep,keepManifests:deep,ma2023NoEvict:noEvict})
+ 	if err != nil {
+ 		return res, fmt.Errorf("verify: %w", err)
+ 	}
+@@ -38596,7 +38611,7 @@
+ 	// in a corrupted order -- GetObject doesn't check object_sha256 either, so
+ 	// nothing else in ZeroS3 would ever notice. This closes that gap.
+ 	if deep {
+-		s.verifyWholeObjects(&rr, &res)
++		s.verifyWholeObjectsPolicy(&rr,&res,noEvict)
+ 		s.verifyRepresentationsDeep(rr, &res)
+ 		s.verifyBodiesDeep(rr, &res)
+ 	}
+@@ -38635,13 +38650,16 @@
+ // folded into the object hash, so a copy that rots after the scan read it is
+ // still found.
+ func (s *Store) verifyWholeObjects(rr *reachabilityResult, res *VerifyResult) {
++ s.verifyWholeObjectsPolicy(rr,res,false)
++}
++func (s *Store) verifyWholeObjectsPolicy(rr *reachabilityResult,res *VerifyResult,noEvict bool) {
+ 	uuids := slices.Sorted(maps.Keys(rr.manifests))
+ 	bad := make([]bool, rr.tbl.len())
+ 	for _, i := range rr.invalidChunks {
+ 		bad[i] = true
+ 	}
+ 	found := make([][]VerifyIssue, len(uuids))
+-	parallelForState(len(uuids), maintWorkers(), 4, func() *packHandles { return &packHandles{} }, (*packHandles).close,
++	parallelForState(len(uuids), maintWorkers(), 4, func() *packHandles { return &packHandles{ma2023NoEvict:noEvict} }, (*packHandles).close,
+ 		func(h *packHandles, k int) {
+ 			id := uuids[k]
+ 			m := rr.manifests[id]
+@@ -49092,6 +49110,9 @@
+ // and refetches), so a seeded page is trusted no more than a fetched one. The
+ // disk cache is written as by fill, within its bound and the space floor.
+ func (r *remoteStore) seed(key string, size, off int64, data []byte) {
++ r.seedPolicy(key,size,off,data,false)
++}
++func (r *remoteStore) seedPolicy(key string, size, off int64, data []byte,noEvict bool) {
+ 	if remoteCacheBytes <= 0 || len(data) == 0 {
+ 		return
+ 	}
+@@ -49115,7 +49136,7 @@
+ 			// Like fill: a deep verify's whole-object pass, which follows the
+ 			// stream of every pack, reads these pages again; the memory cache
+ 			// alone holds less than one large store's offloaded packs.
+-			r.disk.put(name, idx, p.data)
++			r.disk.putPolicy(name,idx,p.data,noEvict)
+ 		}
+ 		done = append(done, p)
+ 	}
+@@ -49186,7 +49207,7 @@
+ 			done := 0 // pages are published as they arrive, so a reader need not wait for the whole GET
+ 			err := r.getInto(ctx, key, size, run[0].k.idx*remotePageBytes, dst, func(i int) {
+ 				if name != "" {
+-					r.disk.put(name, run[i].k.idx, run[i].data)
++					r.disk.putPolicy(name,run[i].k.idx,run[i].data,ctx.Value(ma2023NoEvictKey{})!=nil)
+ 				}
+ 				r.settle(run[i:i+1], nil)
+ 				done = i + 1
+@@ -49237,11 +49258,14 @@
+ 	}
+ 	first, last := off/remotePageBytes, (off+int64(len(p))-1)/remotePageBytes
+ 	pages, owned := r.acquire(key, first, last)
+-	if remoteReadahead {
+-		r.readahead(key, size, off, off+int64(len(p)), len(owned) > 0)
++	noEvict:=ctx.Value(ma2023NoEvictKey{})!=nil
++ if remoteReadahead {
++		r.readaheadPolicy(key,size,off,off+int64(len(p)),len(owned)>0,noEvict)
+ 	}
+ 	if len(owned) > 0 {
+-		r.fill(context.Background(), key, size, pages, owned, first)
++		fillCtx:=context.Background()
++  if noEvict{fillCtx=ma2023DemandContext}
++  r.fill(fillCtx,key,size,pages,owned,first)
+ 	}
+ 	for _, pg := range pages {
+ 		<-pg.ready
+@@ -49274,6 +49298,9 @@
+ // readahead and TIP's sequential estimator (Patterson et al. 1995) work the
+ // same way: detect on a miss, keep a marker in the window, double.
+ func (r *remoteStore) readahead(key string, size, off, end int64, miss bool) {
++ r.readaheadPolicy(key,size,off,end,miss,false)
++}
++func (r *remoteStore) readaheadPolicy(key string, size, off, end int64, miss,noEvict bool) {
+ 	r.smu.Lock()
+ 	r.sclock++
+ 	var st *remoteStream
+@@ -49323,7 +49350,7 @@
+ 	r.smu.Unlock()
+ 	if lo < hi {
+ 		r.stats.Readaheads.Add(1)
+-		r.prefetch(key, size, [][2]int64{{lo, hi}})
++		r.prefetchPolicy(key,size,[][2]int64{{lo,hi}},noEvict)
+ 	}
+ }
+ 
+@@ -49354,6 +49381,9 @@
+ // GET carries several records; a store-wide budget of half the cache bounds
+ // the bytes prefetched at once, and ranges past it are left to the reader.
+ func (r *remoteStore) prefetch(key string, size int64, ranges [][2]int64) {
++ r.prefetchPolicy(key,size,ranges,false)
++}
++func (r *remoteStore) prefetchPolicy(key string, size int64, ranges [][2]int64,noEvict bool) {
+ 	if remoteCacheBytes <= 0 || len(ranges) == 0 {
+ 		return
+ 	}
+@@ -49383,7 +49413,9 @@
+ 		go func() {
+ 			defer r.ahead.Add(-bytes)
+ 			if len(owned) > 0 {
+-				r.fill(remoteBackgroundCtx, key, size, pages, owned, first)
++				fillCtx:=remoteBackgroundCtx
++ if noEvict{fillCtx=ma2023BackgroundContext}
++ r.fill(fillCtx,key,size,pages,owned,first)
+ 			}
+ 		}()
+ 	}
+@@ -49604,6 +49636,18 @@
+ 
+ // put stores page idx of the object cached as name (best effort).
+ func (c *remoteDiskCache) put(name string, idx int64, data []byte) {
++ c.putPolicy(name,idx,data,false)
++}
++
++func (c *remoteDiskCache) putPolicy(name string,idx int64,data []byte,noEvict bool){
++ if noEvict{
++  if !cacheSpare(c.dir,c.slot()){return}
++  c.mu.Lock()
++  room:=c.used+c.slot()<=c.limit
++  c.mu.Unlock()
++  if !room{return}
++ }
++
+ 	f, fh := c.file(name, true)
+ 	if f == nil {
+ 		return
+@@ -49612,7 +49656,7 @@
+ 	// pass the bound and overshoot it together (DF80: read-ahead added fills).
+ 	c.mu.Lock()
+ 	if c.used+c.slot() > c.limit {
+-		c.evictTo(name, c.limit*9/10)
++		if !noEvict {c.evictTo(name,c.limit*9/10)}
+ 	}
+ 	if c.used+c.slot() > c.limit {
+ 		c.mu.Unlock()
+@@ -49630,8 +49674,9 @@
+ 		}
+ 		c.mu.Unlock()
+ 	}()
+-	if !cacheSpare(c.dir, c.slot()) {
+-		// The filesystem is short of space: give back half of the cache and
++	if !cacheSpare(c.dir,c.slot()){
++ if noEvict{return}
++ // The filesystem is short of space: give back half of the cache and
+ 		// skip the page unless that made room.
+ 		c.mu.Lock()
+ 		c.evictTo(name, c.used/2)
+@@ -49974,7 +50019,7 @@
+ 				st.noteObject(b.side)
+ 				err = st.readAtCtx(ctx, b.side.Key, b.side.ObjectSize, seg[:k], b.side.Offset+at, cached)
+ 				if err == nil && !cached && ctx.Value(remoteSeedKey{}) != nil {
+-					st.seed(b.side.Key, b.side.ObjectSize, b.side.Offset+at, seg[:k])
++					st.seedPolicy(b.side.Key,b.side.ObjectSize,b.side.Offset+at,seg[:k],ctx.Value(ma2023NoEvictKey{})!=nil)
+ 				}
+ 			}
+ 			if err != nil {
+@@ -49995,6 +50040,7 @@
+ // packFile is an open pack file. For an offloaded pack it reads through the
+ // remote overlay; otherwise it is the file itself.
+ type packFile struct {
++ ma2023NoEvict bool
+ 	*os.File
+ 	body   *remoteBody
+ 	cached bool  // body reads use the page cache (false for whole-pack scans)
+@@ -50091,7 +50137,9 @@
+ 		b := make([]byte, win)
+ 		buf = &b
+ 	}
+-	ctx, cancel := context.WithCancel(remoteBackgroundCtx)
++	scanCtx:=remoteBackgroundCtx
++ if f.ma2023NoEvict{scanCtx=ma2023BackgroundContext}
++ ctx, cancel := context.WithCancel(scanCtx)
+ 	if f.seed {
+ 		ctx = context.WithValue(ctx, remoteSeedKey{}, true)
+ 	}
+@@ -50310,11 +50358,15 @@
+ 	return &packFile{File: os.NewFile(uintptr(fd), path), body: remoteBodyAt(path), cached: cached}, nil
+ }
+ 
++type ma2023NoEvictKey struct{}
++var ma2023DemandContext=context.WithValue(context.Background(),ma2023NoEvictKey{},true)
++var ma2023BackgroundContext=context.WithValue(remoteBackgroundCtx,ma2023NoEvictKey{},true)
+ func (f *packFile) ReadAt(p []byte, off int64) (int, error) {
+ 	if f.body == nil {
+ 		return f.File.ReadAt(p, off)
+ 	}
+-	return f.body.readAt(f.File, p, off, f.cached)
++	if f.ma2023NoEvict{return f.body.readAtCtx(ma2023DemandContext,f.File,p,off,f.cached)}
++return f.body.readAt(f.File,p,off,f.cached)
+ }
+ 
+ // refetch handles remote bytes in buf (read at off) that failed verification:

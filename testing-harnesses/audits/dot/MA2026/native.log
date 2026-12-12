@@ -1,0 +1,20 @@
+=== RUN   TestMA2026ScopedVerifyOnReleaseHistories
+    ma2026_test.go:135: MA2026 row curl-2097152-r0-false packs=22 roots=20 verify_bytes=26480667 verify_writes=1593 verify_evictions=40 hot_bytes=32768 hot_hits=0 normal_whole_wire=669597 normal_whole_writes=41 normal_whole_evictions=0
+    ma2026_test.go:135: MA2026 row curl-2097152-r0-true packs=22 roots=20 verify_bytes=24563739 verify_writes=125 verify_evictions=0 hot_bytes=0 hot_hits=2 normal_whole_wire=669597 normal_whole_writes=41 normal_whole_evictions=5
+    ma2026_test.go:135: MA2026 row curl-2097152-r1-true packs=22 roots=20 verify_bytes=24678427 verify_writes=125 verify_evictions=0 hot_bytes=0 hot_hits=2 normal_whole_wire=669597 normal_whole_writes=41 normal_whole_evictions=4
+    ma2026_test.go:135: MA2026 row curl-2097152-r1-false packs=22 roots=20 verify_bytes=26431515 verify_writes=1590 verify_evictions=37 hot_bytes=32768 hot_hits=0 normal_whole_wire=669597 normal_whole_writes=41 normal_whole_evictions=2
+    ma2026_test.go:135: MA2026 row curl-16777216-r0-false packs=22 roots=20 verify_bytes=13045787 verify_writes=773 verify_evictions=0 hot_bytes=0 hot_hits=2 normal_whole_wire=0 normal_whole_writes=0 normal_whole_evictions=0
+    ma2026_test.go:135: MA2026 row curl-16777216-r0-true packs=22 roots=20 verify_bytes=13045787 verify_writes=773 verify_evictions=0 hot_bytes=0 hot_hits=2 normal_whole_wire=0 normal_whole_writes=0 normal_whole_evictions=0
+    ma2026_test.go:135: MA2026 row curl-16777216-r1-true packs=22 roots=20 verify_bytes=13045787 verify_writes=773 verify_evictions=0 hot_bytes=0 hot_hits=2 normal_whole_wire=0 normal_whole_writes=0 normal_whole_evictions=0
+    ma2026_test.go:135: MA2026 row curl-16777216-r1-false packs=22 roots=20 verify_bytes=13045787 verify_writes=773 verify_evictions=0 hot_bytes=0 hot_hits=2 normal_whole_wire=0 normal_whole_writes=0 normal_whole_evictions=0
+    ma2026_test.go:135: MA2026 row zstd-2097152-r0-false packs=13 roots=13 verify_bytes=14828679 verify_writes=892 verify_evictions=16 hot_bytes=32768 hot_hits=0 normal_whole_wire=671744 normal_whole_writes=41 normal_whole_evictions=1
+    ma2026_test.go:135: MA2026 row zstd-2097152-r0-true packs=13 roots=13 verify_bytes=12846215 verify_writes=125 verify_evictions=0 hot_bytes=0 hot_hits=2 normal_whole_wire=114688 normal_whole_writes=7 normal_whole_evictions=1
+    ma2026_test.go:135: MA2026 row zstd-2097152-r1-true packs=13 roots=13 verify_bytes=12584071 verify_writes=125 verify_evictions=0 hot_bytes=0 hot_hits=2 normal_whole_wire=98304 normal_whole_writes=6 normal_whole_evictions=1
+    ma2026_test.go:135: MA2026 row zstd-2097152-r1-false packs=13 roots=13 verify_bytes=14632071 verify_writes=879 verify_evictions=17 hot_bytes=32768 hot_hits=0 normal_whole_wire=671744 normal_whole_writes=41 normal_whole_evictions=1
+    ma2026_test.go:135: MA2026 row zstd-16777216-r0-false packs=13 roots=13 verify_bytes=7259271 verify_writes=430 verify_evictions=0 hot_bytes=0 hot_hits=2 normal_whole_wire=0 normal_whole_writes=0 normal_whole_evictions=0
+    ma2026_test.go:135: MA2026 row zstd-16777216-r0-true packs=13 roots=13 verify_bytes=7259271 verify_writes=430 verify_evictions=0 hot_bytes=0 hot_hits=2 normal_whole_wire=0 normal_whole_writes=0 normal_whole_evictions=0
+    ma2026_test.go:135: MA2026 row zstd-16777216-r1-true packs=13 roots=13 verify_bytes=7259271 verify_writes=430 verify_evictions=0 hot_bytes=0 hot_hits=2 normal_whole_wire=0 normal_whole_writes=0 normal_whole_evictions=0
+    ma2026_test.go:135: MA2026 row zstd-16777216-r1-false packs=13 roots=13 verify_bytes=7259271 verify_writes=430 verify_evictions=0 hot_bytes=0 hot_hits=2 normal_whole_wire=0 normal_whole_writes=0 normal_whole_evictions=0
+--- PASS: TestMA2026ScopedVerifyOnReleaseHistories (9.76s)
+PASS
+ok  	zeros3	9.767s
