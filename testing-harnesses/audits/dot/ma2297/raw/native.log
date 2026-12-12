@@ -1,0 +1,64 @@
+=== RUN   TestMA2297WholeRepackAllocationBundle
+=== RUN   TestMA2297WholeRepackAllocationBundle/small-only
+    ma2297_test.go:147: MA2297 row lane=small-only rep=0 mode=0 cpu=115404000 wall=80155710 alloc=22642104 fw=3 preset=2560 deflate=0 bytes=409487 packs=1
+    ma2297_test.go:147: MA2297 row lane=small-only rep=0 mode=1 cpu=77224000 wall=49547418 alloc=19979912 fw=0 preset=2560 deflate=0 bytes=409487 packs=1
+    ma2297_test.go:147: MA2297 row lane=small-only rep=0 mode=2 cpu=94970000 wall=63594627 alloc=22655224 fw=3 preset=2560 deflate=0 bytes=409487 packs=1
+    ma2297_test.go:147: MA2297 row lane=small-only rep=1 mode=1 cpu=75994000 wall=49814926 alloc=19980800 fw=0 preset=2560 deflate=0 bytes=409487 packs=1
+    ma2297_test.go:147: MA2297 row lane=small-only rep=1 mode=2 cpu=71870000 wall=47391075 alloc=22624952 fw=3 preset=2560 deflate=0 bytes=409487 packs=1
+    ma2297_test.go:147: MA2297 row lane=small-only rep=1 mode=0 cpu=64683000 wall=41450080 alloc=22632416 fw=3 preset=2560 deflate=0 bytes=409487 packs=1
+    ma2297_test.go:147: MA2297 row lane=small-only rep=2 mode=2 cpu=80869000 wall=52576174 alloc=22644176 fw=3 preset=2560 deflate=0 bytes=409487 packs=1
+    ma2297_test.go:147: MA2297 row lane=small-only rep=2 mode=0 cpu=81333000 wall=51998395 alloc=22608240 fw=3 preset=2560 deflate=0 bytes=409487 packs=1
+    ma2297_test.go:147: MA2297 row lane=small-only rep=2 mode=1 cpu=63777000 wall=41649420 alloc=19971840 fw=0 preset=2560 deflate=0 bytes=409487 packs=1
+    ma2297_test.go:147: MA2297 row lane=small-only rep=3 mode=0 cpu=85781000 wall=56165160 alloc=22615632 fw=3 preset=2560 deflate=0 bytes=409487 packs=1
+    ma2297_test.go:147: MA2297 row lane=small-only rep=3 mode=1 cpu=83482000 wall=53919417 alloc=19991832 fw=0 preset=2560 deflate=0 bytes=409487 packs=1
+    ma2297_test.go:147: MA2297 row lane=small-only rep=3 mode=2 cpu=76514000 wall=49869438 alloc=22616640 fw=3 preset=2560 deflate=0 bytes=409487 packs=1
+    ma2297_test.go:147: MA2297 row lane=small-only rep=4 mode=1 cpu=77807000 wall=49928157 alloc=20042768 fw=0 preset=2560 deflate=0 bytes=409487 packs=1
+    ma2297_test.go:147: MA2297 row lane=small-only rep=4 mode=2 cpu=83987000 wall=54676808 alloc=22684200 fw=3 preset=2560 deflate=0 bytes=409487 packs=1
+    ma2297_test.go:147: MA2297 row lane=small-only rep=4 mode=0 cpu=85952000 wall=55650484 alloc=22624904 fw=3 preset=2560 deflate=0 bytes=409487 packs=1
+    ma2297_test.go:147: MA2297 row lane=small-only rep=5 mode=2 cpu=81169000 wall=51012484 alloc=22610752 fw=3 preset=2560 deflate=0 bytes=409487 packs=1
+    ma2297_test.go:147: MA2297 row lane=small-only rep=5 mode=0 cpu=81492000 wall=53536957 alloc=22608496 fw=3 preset=2560 deflate=0 bytes=409487 packs=1
+    ma2297_test.go:147: MA2297 row lane=small-only rep=5 mode=1 cpu=70788000 wall=46439062 alloc=20094048 fw=0 preset=2560 deflate=0 bytes=409487 packs=1
+=== RUN   TestMA2297WholeRepackAllocationBundle/nginx-1.28.3.tar.gz
+    ma2297_test.go:147: MA2297 row lane=nginx-1.28.3.tar.gz rep=0 mode=0 cpu=160238000 wall=121236520 alloc=41921320 fw=3 preset=2571 deflate=173 bytes=1484061 packs=6
+    ma2297_test.go:147: MA2297 row lane=nginx-1.28.3.tar.gz rep=0 mode=1 cpu=153317000 wall=114637723 alloc=41601760 fw=3 preset=2571 deflate=173 bytes=1484061 packs=6
+    ma2297_test.go:147: MA2297 row lane=nginx-1.28.3.tar.gz rep=0 mode=2 cpu=154492000 wall=114882281 alloc=41585784 fw=3 preset=2571 deflate=173 bytes=1484061 packs=6
+    ma2297_test.go:147: MA2297 row lane=nginx-1.28.3.tar.gz rep=1 mode=1 cpu=159476000 wall=117506443 alloc=41575792 fw=3 preset=2571 deflate=173 bytes=1484061 packs=6
+    ma2297_test.go:147: MA2297 row lane=nginx-1.28.3.tar.gz rep=1 mode=2 cpu=735007000 wall=563481415 alloc=41912824 fw=3 preset=2571 deflate=173 bytes=1484061 packs=6
+    ma2297_test.go:147: MA2297 row lane=nginx-1.28.3.tar.gz rep=1 mode=0 cpu=167924000 wall=124122546 alloc=41595520 fw=3 preset=2571 deflate=173 bytes=1484061 packs=6
+    ma2297_test.go:147: MA2297 row lane=nginx-1.28.3.tar.gz rep=2 mode=2 cpu=176286000 wall=131972952 alloc=41889832 fw=3 preset=2571 deflate=173 bytes=1484061 packs=6
+    ma2297_test.go:147: MA2297 row lane=nginx-1.28.3.tar.gz rep=2 mode=0 cpu=168474000 wall=126850098 alloc=41896592 fw=3 preset=2571 deflate=173 bytes=1484061 packs=6
+    ma2297_test.go:147: MA2297 row lane=nginx-1.28.3.tar.gz rep=2 mode=1 cpu=147772000 wall=112406822 alloc=41569184 fw=3 preset=2571 deflate=173 bytes=1484061 packs=6
+    ma2297_test.go:147: MA2297 row lane=nginx-1.28.3.tar.gz rep=3 mode=0 cpu=160478000 wall=118895439 alloc=41891032 fw=3 preset=2571 deflate=173 bytes=1484061 packs=6
+    ma2297_test.go:147: MA2297 row lane=nginx-1.28.3.tar.gz rep=3 mode=1 cpu=166602000 wall=123515822 alloc=41621144 fw=3 preset=2571 deflate=173 bytes=1484061 packs=6
+    ma2297_test.go:147: MA2297 row lane=nginx-1.28.3.tar.gz rep=3 mode=2 cpu=168151000 wall=125001173 alloc=41912104 fw=3 preset=2571 deflate=173 bytes=1484061 packs=6
+    ma2297_test.go:147: MA2297 row lane=nginx-1.28.3.tar.gz rep=4 mode=1 cpu=170466000 wall=129800538 alloc=41582352 fw=3 preset=2571 deflate=173 bytes=1484061 packs=6
+    ma2297_test.go:147: MA2297 row lane=nginx-1.28.3.tar.gz rep=4 mode=2 cpu=149235000 wall=114926865 alloc=41910504 fw=3 preset=2571 deflate=173 bytes=1484061 packs=6
+    ma2297_test.go:147: MA2297 row lane=nginx-1.28.3.tar.gz rep=4 mode=0 cpu=151338000 wall=113492615 alloc=41889560 fw=3 preset=2571 deflate=173 bytes=1484061 packs=6
+    ma2297_test.go:147: MA2297 row lane=nginx-1.28.3.tar.gz rep=5 mode=2 cpu=159527000 wall=118492024 alloc=41935144 fw=3 preset=2571 deflate=173 bytes=1484061 packs=6
+    ma2297_test.go:147: MA2297 row lane=nginx-1.28.3.tar.gz rep=5 mode=0 cpu=169468000 wall=124786310 alloc=41911496 fw=3 preset=2571 deflate=173 bytes=1484061 packs=6
+    ma2297_test.go:147: MA2297 row lane=nginx-1.28.3.tar.gz rep=5 mode=1 cpu=157881000 wall=116625034 alloc=41568992 fw=3 preset=2571 deflate=173 bytes=1484061 packs=6
+=== RUN   TestMA2297WholeRepackAllocationBundle/curl-8.17.0.tar.gz
+    ma2297_test.go:147: MA2297 row lane=curl-8.17.0.tar.gz rep=0 mode=0 cpu=160970000 wall=121951682 alloc=43932928 fw=5 preset=2573 deflate=171 bytes=1659074 packs=6
+    ma2297_test.go:147: MA2297 row lane=curl-8.17.0.tar.gz rep=0 mode=1 cpu=164739000 wall=124585868 alloc=41950008 fw=3 preset=2573 deflate=171 bytes=1659074 packs=6
+    ma2297_test.go:147: MA2297 row lane=curl-8.17.0.tar.gz rep=0 mode=2 cpu=161080000 wall=124014247 alloc=43145416 fw=4 preset=2573 deflate=171 bytes=1659074 packs=6
+    ma2297_test.go:147: MA2297 row lane=curl-8.17.0.tar.gz rep=1 mode=1 cpu=170891000 wall=130447313 alloc=41951072 fw=3 preset=2573 deflate=171 bytes=1659074 packs=6
+    ma2297_test.go:147: MA2297 row lane=curl-8.17.0.tar.gz rep=1 mode=2 cpu=156387000 wall=118840188 alloc=42365528 fw=3 preset=2573 deflate=171 bytes=1659074 packs=6
+    ma2297_test.go:147: MA2297 row lane=curl-8.17.0.tar.gz rep=1 mode=0 cpu=155688000 wall=118628389 alloc=42356872 fw=3 preset=2573 deflate=171 bytes=1659074 packs=6
+    ma2297_test.go:147: MA2297 row lane=curl-8.17.0.tar.gz rep=2 mode=2 cpu=153286000 wall=116907677 alloc=42357560 fw=3 preset=2573 deflate=171 bytes=1659074 packs=6
+    ma2297_test.go:147: MA2297 row lane=curl-8.17.0.tar.gz rep=2 mode=0 cpu=153281000 wall=116722307 alloc=41569768 fw=3 preset=2573 deflate=171 bytes=1659074 packs=6
+    ma2297_test.go:147: MA2297 row lane=curl-8.17.0.tar.gz rep=2 mode=1 cpu=159720000 wall=121252724 alloc=41142528 fw=3 preset=2573 deflate=171 bytes=1659074 packs=6
+    ma2297_test.go:147: MA2297 row lane=curl-8.17.0.tar.gz rep=3 mode=0 cpu=146983000 wall=113107429 alloc=41573016 fw=3 preset=2573 deflate=171 bytes=1659074 packs=6
+    ma2297_test.go:147: MA2297 row lane=curl-8.17.0.tar.gz rep=3 mode=1 cpu=151238000 wall=114950080 alloc=41142352 fw=3 preset=2573 deflate=171 bytes=1659074 packs=6
+    ma2297_test.go:147: MA2297 row lane=curl-8.17.0.tar.gz rep=3 mode=2 cpu=155808000 wall=115531386 alloc=42652760 fw=4 preset=2573 deflate=171 bytes=1659074 packs=6
+    ma2297_test.go:147: MA2297 row lane=curl-8.17.0.tar.gz rep=4 mode=1 cpu=149571000 wall=114557684 alloc=41141312 fw=3 preset=2573 deflate=171 bytes=1659074 packs=6
+    ma2297_test.go:147: MA2297 row lane=curl-8.17.0.tar.gz rep=4 mode=2 cpu=524052000 wall=445726597 alloc=41852680 fw=3 preset=2573 deflate=171 bytes=1659074 packs=6
+    ma2297_test.go:147: MA2297 row lane=curl-8.17.0.tar.gz rep=4 mode=0 cpu=173488000 wall=133757472 alloc=41308456 fw=3 preset=2573 deflate=171 bytes=1659074 packs=6
+    ma2297_test.go:147: MA2297 row lane=curl-8.17.0.tar.gz rep=5 mode=2 cpu=157967000 wall=124228589 alloc=41568920 fw=3 preset=2573 deflate=171 bytes=1659074 packs=6
+    ma2297_test.go:147: MA2297 row lane=curl-8.17.0.tar.gz rep=5 mode=0 cpu=157079000 wall=120233328 alloc=41583696 fw=3 preset=2573 deflate=171 bytes=1659074 packs=6
+    ma2297_test.go:147: MA2297 row lane=curl-8.17.0.tar.gz rep=5 mode=1 cpu=142288000 wall=109772373 alloc=41147696 fw=3 preset=2573 deflate=171 bytes=1659074 packs=6
+--- PASS: TestMA2297WholeRepackAllocationBundle (7.99s)
+    --- PASS: TestMA2297WholeRepackAllocationBundle/small-only (1.64s)
+    --- PASS: TestMA2297WholeRepackAllocationBundle/nginx-1.28.3.tar.gz (2.99s)
+    --- PASS: TestMA2297WholeRepackAllocationBundle/curl-8.17.0.tar.gz (3.30s)
+PASS
+ok  	zeros3	8.004s
