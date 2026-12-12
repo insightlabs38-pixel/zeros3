@@ -1,0 +1,32 @@
+=== RUN   TestMA1887AuthorityVerifyWork
+=== RUN   TestMA1887AuthorityVerifyWork/small-many
+    ma1887_test.go:89: MA1887 row shape=small-many rep=0 mode=0 bodies=20 cpu_ns=44801000 wall_ns=41375634 alloc=14566144 mallocs=3667
+    ma1887_test.go:89: MA1887 row shape=small-many rep=0 mode=1 bodies=20 cpu_ns=35885000 wall_ns=33649590 alloc=9888264 mallocs=3649
+    ma1887_test.go:89: MA1887 row shape=small-many rep=0 mode=2 bodies=20 cpu_ns=33478000 wall_ns=17640592 alloc=10192184 mallocs=3664
+    ma1887_test.go:89: MA1887 row shape=small-many rep=1 mode=1 bodies=20 cpu_ns=35682000 wall_ns=33534696 alloc=9986816 mallocs=3654
+    ma1887_test.go:89: MA1887 row shape=small-many rep=1 mode=2 bodies=20 cpu_ns=31455000 wall_ns=16226711 alloc=10192024 mallocs=3662
+    ma1887_test.go:89: MA1887 row shape=small-many rep=1 mode=0 bodies=20 cpu_ns=40724000 wall_ns=37906686 alloc=14566440 mallocs=3669
+    ma1887_test.go:89: MA1887 row shape=small-many rep=2 mode=2 bodies=20 cpu_ns=35016000 wall_ns=18385101 alloc=10232984 mallocs=3661
+    ma1887_test.go:89: MA1887 row shape=small-many rep=2 mode=0 bodies=20 cpu_ns=36578000 wall_ns=32958005 alloc=14566440 mallocs=3669
+    ma1887_test.go:89: MA1887 row shape=small-many rep=2 mode=1 bodies=20 cpu_ns=34206000 wall_ns=32315490 alloc=9921192 mallocs=3652
+    ma1887_test.go:89: MA1887 row shape=small-many rep=3 mode=0 bodies=20 cpu_ns=32651000 wall_ns=30641779 alloc=14598912 mallocs=3668
+    ma1887_test.go:89: MA1887 row shape=small-many rep=3 mode=1 bodies=20 cpu_ns=33990000 wall_ns=32456828 alloc=9953784 mallocs=3651
+    ma1887_test.go:89: MA1887 row shape=small-many rep=3 mode=2 bodies=20 cpu_ns=42174000 wall_ns=21810817 alloc=10126472 mallocs=3660
+=== RUN   TestMA1887AuthorityVerifyWork/wide-fewer
+    ma1887_test.go:89: MA1887 row shape=wide-fewer rep=0 mode=0 bodies=16 cpu_ns=75838000 wall_ns=65143509 alloc=37553584 mallocs=5956
+    ma1887_test.go:89: MA1887 row shape=wide-fewer rep=0 mode=1 bodies=16 cpu_ns=67449000 wall_ns=56151839 alloc=33555888 mallocs=5939
+    ma1887_test.go:89: MA1887 row shape=wide-fewer rep=0 mode=2 bodies=16 cpu_ns=70153000 wall_ns=35378116 alloc=33851376 mallocs=5950
+    ma1887_test.go:89: MA1887 row shape=wide-fewer rep=1 mode=1 bodies=16 cpu_ns=61822000 wall_ns=51603164 alloc=33555888 mallocs=5939
+    ma1887_test.go:89: MA1887 row shape=wide-fewer rep=1 mode=2 bodies=16 cpu_ns=70953000 wall_ns=36111202 alloc=33851376 mallocs=5950
+    ma1887_test.go:89: MA1887 row shape=wide-fewer rep=1 mode=0 bodies=16 cpu_ns=63080000 wall_ns=53049867 alloc=37488312 mallocs=5956
+    ma1887_test.go:89: MA1887 row shape=wide-fewer rep=2 mode=2 bodies=16 cpu_ns=58780000 wall_ns=29854844 alloc=33851376 mallocs=5950
+    ma1887_test.go:89: MA1887 row shape=wide-fewer rep=2 mode=0 bodies=16 cpu_ns=69121000 wall_ns=59298964 alloc=37488312 mallocs=5956
+    ma1887_test.go:89: MA1887 row shape=wide-fewer rep=2 mode=1 bodies=16 cpu_ns=62279000 wall_ns=54486556 alloc=33590112 mallocs=5943
+    ma1887_test.go:89: MA1887 row shape=wide-fewer rep=3 mode=0 bodies=16 cpu_ns=66198000 wall_ns=57117332 alloc=37553848 mallocs=5958
+    ma1887_test.go:89: MA1887 row shape=wide-fewer rep=3 mode=1 bodies=16 cpu_ns=65778000 wall_ns=57833416 alloc=33588656 mallocs=5940
+    ma1887_test.go:89: MA1887 row shape=wide-fewer rep=3 mode=2 bodies=16 cpu_ns=58075000 wall_ns=29433824 alloc=33884144 mallocs=5951
+--- PASS: TestMA1887AuthorityVerifyWork (6.37s)
+    --- PASS: TestMA1887AuthorityVerifyWork/small-many (1.95s)
+    --- PASS: TestMA1887AuthorityVerifyWork/wide-fewer (4.42s)
+PASS
+ok  	command-line-arguments	6.382s
