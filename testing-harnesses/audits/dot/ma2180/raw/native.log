@@ -1,0 +1,92 @@
+=== RUN   TestMA2180PreparedCDCPricingHoldout
+=== RUN   TestMA2180PreparedCDCPricingHoldout/curl
+    ma2180_test.go:151: MA2180 row family=curl lane=present rep=0 mode=0 missing=0 feature=0 direct=0 reused=0 changes=6 alloc=60642336 cpu=254389000 wall=191790372
+    ma2180_test.go:151: MA2180 row family=curl lane=present rep=0 mode=1 missing=0 feature=0 direct=0 reused=0 changes=6 alloc=37228320 cpu=64374000 wall=43319059
+    ma2180_test.go:151: MA2180 row family=curl lane=present rep=1 mode=1 missing=0 feature=0 direct=0 reused=0 changes=6 alloc=39372792 cpu=235407000 wall=178986647
+    ma2180_test.go:151: MA2180 row family=curl lane=present rep=1 mode=0 missing=0 feature=0 direct=0 reused=0 changes=6 alloc=36144768 cpu=408410000 wall=272954094
+    ma2180_test.go:151: MA2180 row family=curl lane=present rep=2 mode=0 missing=0 feature=0 direct=0 reused=0 changes=6 alloc=39378656 cpu=84886000 wall=56477334
+    ma2180_test.go:151: MA2180 row family=curl lane=present rep=2 mode=1 missing=0 feature=0 direct=0 reused=0 changes=6 alloc=37213000 cpu=87239000 wall=56480308
+    ma2180_test.go:151: MA2180 row family=curl lane=present rep=3 mode=1 missing=0 feature=0 direct=0 reused=0 changes=6 alloc=38288256 cpu=98489000 wall=63910166
+    ma2180_test.go:151: MA2180 row family=curl lane=present rep=3 mode=0 missing=0 feature=0 direct=0 reused=0 changes=6 alloc=39103504 cpu=100453000 wall=65981033
+    ma2180_test.go:151: MA2180 row family=curl lane=present rep=4 mode=0 missing=0 feature=0 direct=0 reused=0 changes=6 alloc=37218864 cpu=70146000 wall=46081337
+    ma2180_test.go:151: MA2180 row family=curl lane=present rep=4 mode=1 missing=0 feature=0 direct=0 reused=0 changes=6 alloc=36138384 cpu=68221000 wall=44759264
+    ma2180_test.go:151: MA2180 row family=curl lane=present rep=5 mode=1 missing=0 feature=0 direct=0 reused=0 changes=6 alloc=37227736 cpu=62067000 wall=42842649
+    ma2180_test.go:151: MA2180 row family=curl lane=present rep=5 mode=0 missing=0 feature=0 direct=0 reused=0 changes=6 alloc=40454464 cpu=78104000 wall=50062275
+    ma2180_test.go:151: MA2180 row family=curl lane=present rep=6 mode=0 missing=0 feature=0 direct=0 reused=0 changes=6 alloc=38288648 cpu=76282000 wall=49370477
+    ma2180_test.go:151: MA2180 row family=curl lane=present rep=6 mode=1 missing=0 feature=0 direct=0 reused=0 changes=6 alloc=36143184 cpu=66421000 wall=45378433
+    ma2180_test.go:151: MA2180 row family=curl lane=missing rep=0 mode=0 missing=12 feature=8 direct=8 reused=0 changes=6 alloc=39699608 cpu=63229000 wall=42468194
+    ma2180_test.go:151: MA2180 row family=curl lane=missing rep=0 mode=1 missing=12 feature=8 direct=0 reused=8 changes=6 alloc=38734520 cpu=65741000 wall=41557522
+    ma2180_test.go:151: MA2180 row family=curl lane=missing rep=1 mode=1 missing=12 feature=8 direct=0 reused=8 changes=6 alloc=35427056 cpu=61233000 wall=39076711
+    ma2180_test.go:151: MA2180 row family=curl lane=missing rep=1 mode=0 missing=12 feature=8 direct=8 reused=0 changes=6 alloc=36504576 cpu=72623000 wall=48175040
+    ma2180_test.go:151: MA2180 row family=curl lane=missing rep=2 mode=0 missing=12 feature=8 direct=8 reused=0 changes=6 alloc=37625672 cpu=70037000 wall=46539959
+    ma2180_test.go:151: MA2180 row family=curl lane=missing rep=2 mode=1 missing=12 feature=8 direct=0 reused=8 changes=6 alloc=37693352 cpu=64994000 wall=41037057
+    ma2180_test.go:151: MA2180 row family=curl lane=missing rep=3 mode=1 missing=12 feature=8 direct=0 reused=8 changes=6 alloc=38687168 cpu=65293000 wall=41573145
+    ma2180_test.go:151: MA2180 row family=curl lane=missing rep=3 mode=0 missing=12 feature=8 direct=8 reused=0 changes=6 alloc=38705840 cpu=73090000 wall=47906840
+    ma2180_test.go:151: MA2180 row family=curl lane=missing rep=4 mode=0 missing=12 feature=8 direct=8 reused=0 changes=6 alloc=39829488 cpu=66391000 wall=45206995
+    ma2180_test.go:151: MA2180 row family=curl lane=missing rep=4 mode=1 missing=12 feature=8 direct=0 reused=8 changes=6 alloc=38720320 cpu=59507000 wall=39136847
+    ma2180_test.go:151: MA2180 row family=curl lane=missing rep=5 mode=1 missing=12 feature=8 direct=0 reused=8 changes=6 alloc=38752664 cpu=74265000 wall=47604781
+    ma2180_test.go:151: MA2180 row family=curl lane=missing rep=5 mode=0 missing=12 feature=8 direct=8 reused=0 changes=6 alloc=37625976 cpu=65608000 wall=43501092
+    ma2180_test.go:151: MA2180 row family=curl lane=missing rep=6 mode=0 missing=12 feature=8 direct=8 reused=0 changes=6 alloc=36517304 cpu=73341000 wall=47971523
+    ma2180_test.go:151: MA2180 row family=curl lane=missing rep=6 mode=1 missing=12 feature=8 direct=0 reused=8 changes=6 alloc=36469376 cpu=73840000 wall=45363761
+    ma2180_test.go:151: MA2180 row family=curl lane=no-cache rep=0 mode=0 missing=12 feature=0 direct=8 reused=0 changes=6 alloc=14451312 cpu=63149000 wall=40281002
+    ma2180_test.go:151: MA2180 row family=curl lane=no-cache rep=0 mode=1 missing=12 feature=0 direct=8 reused=0 changes=6 alloc=15551296 cpu=58479000 wall=35768573
+    ma2180_test.go:151: MA2180 row family=curl lane=no-cache rep=1 mode=1 missing=12 feature=0 direct=8 reused=0 changes=6 alloc=16660928 cpu=54516000 wall=34310224
+    ma2180_test.go:151: MA2180 row family=curl lane=no-cache rep=1 mode=0 missing=12 feature=0 direct=8 reused=0 changes=6 alloc=17672336 cpu=57190000 wall=35115068
+    ma2180_test.go:151: MA2180 row family=curl lane=no-cache rep=2 mode=0 missing=12 feature=0 direct=8 reused=0 changes=6 alloc=15529888 cpu=65056000 wall=39130767
+    ma2180_test.go:151: MA2180 row family=curl lane=no-cache rep=2 mode=1 missing=12 feature=0 direct=8 reused=0 changes=6 alloc=14451024 cpu=50795000 wall=32305081
+    ma2180_test.go:151: MA2180 row family=curl lane=no-cache rep=3 mode=1 missing=12 feature=0 direct=8 reused=0 changes=6 alloc=14450728 cpu=52303000 wall=32365962
+    ma2180_test.go:151: MA2180 row family=curl lane=no-cache rep=3 mode=0 missing=12 feature=0 direct=8 reused=0 changes=6 alloc=14442736 cpu=60662000 wall=37376532
+    ma2180_test.go:151: MA2180 row family=curl lane=no-cache rep=4 mode=0 missing=12 feature=0 direct=8 reused=0 changes=6 alloc=15559888 cpu=52884000 wall=33877136
+    ma2180_test.go:151: MA2180 row family=curl lane=no-cache rep=4 mode=1 missing=12 feature=0 direct=8 reused=0 changes=6 alloc=14483448 cpu=45979000 wall=29556071
+    ma2180_test.go:151: MA2180 row family=curl lane=no-cache rep=5 mode=1 missing=12 feature=0 direct=8 reused=0 changes=6 alloc=15518336 cpu=59040000 wall=36559426
+    ma2180_test.go:151: MA2180 row family=curl lane=no-cache rep=5 mode=0 missing=12 feature=0 direct=8 reused=0 changes=6 alloc=14450480 cpu=49527000 wall=30934669
+    ma2180_test.go:151: MA2180 row family=curl lane=no-cache rep=6 mode=0 missing=12 feature=0 direct=8 reused=0 changes=6 alloc=15527120 cpu=129512000 wall=78975592
+    ma2180_test.go:151: MA2180 row family=curl lane=no-cache rep=6 mode=1 missing=12 feature=0 direct=8 reused=0 changes=6 alloc=13301216 cpu=327362000 wall=225413947
+=== RUN   TestMA2180PreparedCDCPricingHoldout/nginx
+    ma2180_test.go:151: MA2180 row family=nginx lane=present rep=0 mode=0 missing=0 feature=0 direct=0 reused=0 changes=0 alloc=33944848 cpu=71908000 wall=44452109
+    ma2180_test.go:151: MA2180 row family=nginx lane=present rep=0 mode=1 missing=0 feature=0 direct=0 reused=0 changes=0 alloc=35024392 cpu=81588000 wall=49510508
+    ma2180_test.go:151: MA2180 row family=nginx lane=present rep=1 mode=1 missing=0 feature=0 direct=0 reused=0 changes=0 alloc=35007520 cpu=70567000 wall=42413701
+    ma2180_test.go:151: MA2180 row family=nginx lane=present rep=1 mode=0 missing=0 feature=0 direct=0 reused=0 changes=0 alloc=37159448 cpu=68894000 wall=42299919
+    ma2180_test.go:151: MA2180 row family=nginx lane=present rep=2 mode=0 missing=0 feature=0 direct=0 reused=0 changes=0 alloc=33945128 cpu=59866000 wall=37972046
+    ma2180_test.go:151: MA2180 row family=nginx lane=present rep=2 mode=1 missing=0 feature=0 direct=0 reused=0 changes=0 alloc=33934160 cpu=60590000 wall=37732796
+    ma2180_test.go:151: MA2180 row family=nginx lane=present rep=3 mode=1 missing=0 feature=0 direct=0 reused=0 changes=0 alloc=35007136 cpu=82918000 wall=48502930
+    ma2180_test.go:151: MA2180 row family=nginx lane=present rep=3 mode=0 missing=0 feature=0 direct=0 reused=0 changes=0 alloc=33940448 cpu=68296000 wall=41225189
+    ma2180_test.go:151: MA2180 row family=nginx lane=present rep=4 mode=0 missing=0 feature=0 direct=0 reused=0 changes=0 alloc=35006104 cpu=79253000 wall=47029709
+    ma2180_test.go:151: MA2180 row family=nginx lane=present rep=4 mode=1 missing=0 feature=0 direct=0 reused=0 changes=0 alloc=33945672 cpu=64832000 wall=39283593
+    ma2180_test.go:151: MA2180 row family=nginx lane=present rep=5 mode=1 missing=0 feature=0 direct=0 reused=0 changes=0 alloc=35834536 cpu=68253000 wall=41147261
+    ma2180_test.go:151: MA2180 row family=nginx lane=present rep=5 mode=0 missing=0 feature=0 direct=0 reused=0 changes=0 alloc=33934336 cpu=52843000 wall=32348203
+    ma2180_test.go:151: MA2180 row family=nginx lane=present rep=6 mode=0 missing=0 feature=0 direct=0 reused=0 changes=0 alloc=34754744 cpu=68213000 wall=41544881
+    ma2180_test.go:151: MA2180 row family=nginx lane=present rep=6 mode=1 missing=0 feature=0 direct=0 reused=0 changes=0 alloc=35008360 cpu=70169000 wall=41819856
+    ma2180_test.go:151: MA2180 row family=nginx lane=missing rep=0 mode=0 missing=9 feature=7 direct=7 reused=0 changes=0 alloc=36202424 cpu=68610000 wall=43405185
+    ma2180_test.go:151: MA2180 row family=nginx lane=missing rep=0 mode=1 missing=9 feature=7 direct=0 reused=7 changes=0 alloc=36251904 cpu=64705000 wall=39369878
+    ma2180_test.go:151: MA2180 row family=nginx lane=missing rep=1 mode=1 missing=9 feature=7 direct=0 reused=7 changes=0 alloc=38417200 cpu=69517000 wall=43140126
+    ma2180_test.go:151: MA2180 row family=nginx lane=missing rep=1 mode=0 missing=9 feature=7 direct=7 reused=0 changes=0 alloc=40220944 cpu=65373000 wall=43011787
+    ma2180_test.go:151: MA2180 row family=nginx lane=missing rep=2 mode=0 missing=9 feature=7 direct=7 reused=0 changes=0 alloc=38485064 cpu=86368000 wall=54825179
+    ma2180_test.go:151: MA2180 row family=nginx lane=missing rep=2 mode=1 missing=9 feature=7 direct=0 reused=7 changes=0 alloc=38419456 cpu=70319000 wall=43472252
+    ma2180_test.go:151: MA2180 row family=nginx lane=missing rep=3 mode=1 missing=9 feature=7 direct=0 reused=7 changes=0 alloc=36233912 cpu=71481000 wall=44382588
+    ma2180_test.go:151: MA2180 row family=nginx lane=missing rep=3 mode=0 missing=9 feature=7 direct=7 reused=0 changes=0 alloc=40287080 cpu=65978000 wall=43258819
+    ma2180_test.go:151: MA2180 row family=nginx lane=missing rep=4 mode=0 missing=9 feature=7 direct=7 reused=0 changes=0 alloc=36266920 cpu=73345000 wall=46385608
+    ma2180_test.go:151: MA2180 row family=nginx lane=missing rep=4 mode=1 missing=9 feature=7 direct=0 reused=7 changes=0 alloc=36979640 cpu=83584000 wall=49731436
+    ma2180_test.go:151: MA2180 row family=nginx lane=missing rep=5 mode=1 missing=9 feature=7 direct=0 reused=7 changes=0 alloc=39443072 cpu=73370000 wall=45677371
+    ma2180_test.go:151: MA2180 row family=nginx lane=missing rep=5 mode=0 missing=9 feature=7 direct=7 reused=0 changes=0 alloc=38386704 cpu=79292000 wall=49916846
+    ma2180_test.go:151: MA2180 row family=nginx lane=missing rep=6 mode=0 missing=9 feature=7 direct=7 reused=0 changes=0 alloc=39411624 cpu=78606000 wall=49405846
+    ma2180_test.go:151: MA2180 row family=nginx lane=missing rep=6 mode=1 missing=9 feature=7 direct=0 reused=7 changes=0 alloc=40549328 cpu=85061000 wall=51920951
+    ma2180_test.go:151: MA2180 row family=nginx lane=no-cache rep=0 mode=0 missing=9 feature=0 direct=7 reused=0 changes=0 alloc=15461472 cpu=60206000 wall=36204732
+    ma2180_test.go:151: MA2180 row family=nginx lane=no-cache rep=0 mode=1 missing=9 feature=0 direct=7 reused=0 changes=0 alloc=14708832 cpu=63885000 wall=36847110
+    ma2180_test.go:151: MA2180 row family=nginx lane=no-cache rep=1 mode=1 missing=9 feature=0 direct=7 reused=0 changes=0 alloc=11431760 cpu=61851000 wall=37258069
+    ma2180_test.go:151: MA2180 row family=nginx lane=no-cache rep=1 mode=0 missing=9 feature=0 direct=7 reused=0 changes=0 alloc=12503360 cpu=59192000 wall=35422623
+    ma2180_test.go:151: MA2180 row family=nginx lane=no-cache rep=2 mode=0 missing=9 feature=0 direct=7 reused=0 changes=0 alloc=11431192 cpu=48518000 wall=30790026
+    ma2180_test.go:151: MA2180 row family=nginx lane=no-cache rep=2 mode=1 missing=9 feature=0 direct=7 reused=0 changes=0 alloc=14659528 cpu=58966000 wall=35791319
+    ma2180_test.go:151: MA2180 row family=nginx lane=no-cache rep=3 mode=1 missing=9 feature=0 direct=7 reused=0 changes=0 alloc=11423752 cpu=56135000 wall=34086936
+    ma2180_test.go:151: MA2180 row family=nginx lane=no-cache rep=3 mode=0 missing=9 feature=0 direct=7 reused=0 changes=0 alloc=12499400 cpu=55358000 wall=34047009
+    ma2180_test.go:151: MA2180 row family=nginx lane=no-cache rep=4 mode=0 missing=9 feature=0 direct=7 reused=0 changes=0 alloc=11423288 cpu=55572000 wall=34097035
+    ma2180_test.go:151: MA2180 row family=nginx lane=no-cache rep=4 mode=1 missing=9 feature=0 direct=7 reused=0 changes=0 alloc=11423288 cpu=57012000 wall=34412471
+    ma2180_test.go:151: MA2180 row family=nginx lane=no-cache rep=5 mode=1 missing=9 feature=0 direct=7 reused=0 changes=0 alloc=13574880 cpu=286488000 wall=158514792
+    ma2180_test.go:151: MA2180 row family=nginx lane=no-cache rep=5 mode=0 missing=9 feature=0 direct=7 reused=0 changes=0 alloc=13570656 cpu=346678000 wall=230908237
+    ma2180_test.go:151: MA2180 row family=nginx lane=no-cache rep=6 mode=0 missing=9 feature=0 direct=7 reused=0 changes=0 alloc=12498864 cpu=58582000 wall=37583135
+    ma2180_test.go:151: MA2180 row family=nginx lane=no-cache rep=6 mode=1 missing=9 feature=0 direct=7 reused=0 changes=0 alloc=13570760 cpu=59808000 wall=36247636
+--- PASS: TestMA2180PreparedCDCPricingHoldout (5.91s)
+    --- PASS: TestMA2180PreparedCDCPricingHoldout/curl (3.37s)
+    --- PASS: TestMA2180PreparedCDCPricingHoldout/nginx (2.54s)
+PASS
+ok  	zeros3	5.927s
