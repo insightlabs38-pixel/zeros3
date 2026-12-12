@@ -1,0 +1,10 @@
+=== RUN   TestMA2395QuietPriceTrueLiveness
+=== RUN   TestMA2395QuietPriceTrueLiveness/refresh-direct
+    ma2390_test.go:122: MA2390 prior seq=1 size=349436 before_gain=12884 refreshed_gain=262154 quiet_pass_rotated=349436 quiet_pass_reclaimed=357300
+=== RUN   TestMA2395QuietPriceTrueLiveness/refresh-after-mark
+    ma2390_test.go:122: MA2390 prior seq=1 size=349436 before_gain=12884 refreshed_gain=262154 quiet_pass_rotated=349436 quiet_pass_reclaimed=357300
+--- PASS: TestMA2395QuietPriceTrueLiveness (0.03s)
+    --- PASS: TestMA2395QuietPriceTrueLiveness/refresh-direct (0.02s)
+    --- PASS: TestMA2395QuietPriceTrueLiveness/refresh-after-mark (0.01s)
+PASS
+ok  	zeros3	0.037s

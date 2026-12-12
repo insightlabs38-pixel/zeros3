@@ -1,0 +1,18 @@
+=== RUN   TestMA2390QuietPriceRefresh
+=== RUN   TestMA2390QuietPriceRefresh/refresh-direct
+    ma2390_test.go:122: MA2390 prior seq=1 size=349436 before_gain=12884 refreshed_gain=262154 quiet_pass_rotated=349436 quiet_pass_reclaimed=357300
+=== RUN   TestMA2390QuietPriceRefresh/refresh-after-mark
+    ma2390_test.go:122: MA2390 prior seq=1 size=349436 before_gain=12884 refreshed_gain=262154 quiet_pass_rotated=349436 quiet_pass_reclaimed=357300
+--- PASS: TestMA2390QuietPriceRefresh (0.03s)
+    --- PASS: TestMA2390QuietPriceRefresh/refresh-direct (0.02s)
+    --- PASS: TestMA2390QuietPriceRefresh/refresh-after-mark (0.02s)
+=== RUN   TestMA2395QuietPriceUnrelatedMarks
+=== RUN   TestMA2395QuietPriceUnrelatedMarks/false
+    ma2395_test.go:59: MA2395 reuse=false cleanMarks=16 sampler_calls=16 exact_reuses=0 steady_pass_ns=13518881
+=== RUN   TestMA2395QuietPriceUnrelatedMarks/true
+    ma2395_test.go:59: MA2395 reuse=true cleanMarks=16 sampler_calls=0 exact_reuses=16 steady_pass_ns=2717131
+--- PASS: TestMA2395QuietPriceUnrelatedMarks (0.04s)
+    --- PASS: TestMA2395QuietPriceUnrelatedMarks/false (0.03s)
+    --- PASS: TestMA2395QuietPriceUnrelatedMarks/true (0.02s)
+PASS
+ok  	zeros3	0.085s
