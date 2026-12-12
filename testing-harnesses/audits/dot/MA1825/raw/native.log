@@ -1,0 +1,39 @@
+=== RUN   TestMA1825LocatorArenaNativeMerge
+=== RUN   TestMA1825LocatorArenaNativeMerge/dead=5/pair=0/mode=0
+    ma1825_test.go:101: MA1825 row dead=5 pair=0 mode=0 alloc=106409384 mallocs=348024 ns=170738285 retired=1 copied=31128 written=4358000 merge_calls=1 merged_dups=31128
+=== RUN   TestMA1825LocatorArenaNativeMerge/dead=5/pair=0/mode=1
+    ma1825_test.go:101: MA1825 row dead=5 pair=0 mode=1 alloc=96290512 mallocs=347994 ns=163659463 retired=1 copied=31128 written=4358000 merge_calls=1 merged_dups=31128
+=== RUN   TestMA1825LocatorArenaNativeMerge/dead=5/pair=1/mode=1
+    ma1825_test.go:101: MA1825 row dead=5 pair=1 mode=1 alloc=96284744 mallocs=347978 ns=180054854 retired=1 copied=31128 written=4358000 merge_calls=1 merged_dups=31128
+=== RUN   TestMA1825LocatorArenaNativeMerge/dead=5/pair=1/mode=0
+    ma1825_test.go:101: MA1825 row dead=5 pair=1 mode=0 alloc=106466360 mallocs=347989 ns=170600202 retired=1 copied=31128 written=4358000 merge_calls=1 merged_dups=31128
+=== RUN   TestMA1825LocatorArenaNativeMerge/dead=5/pair=2/mode=0
+    ma1825_test.go:101: MA1825 row dead=5 pair=2 mode=0 alloc=106466832 mallocs=347993 ns=198191210 retired=1 copied=31128 written=4358000 merge_calls=1 merged_dups=31128
+=== RUN   TestMA1825LocatorArenaNativeMerge/dead=5/pair=2/mode=1
+    ma1825_test.go:101: MA1825 row dead=5 pair=2 mode=1 alloc=96275576 mallocs=347959 ns=200912611 retired=1 copied=31128 written=4358000 merge_calls=1 merged_dups=31128
+=== RUN   TestMA1825LocatorArenaNativeMerge/dead=50/pair=0/mode=0
+    ma1825_test.go:101: MA1825 row dead=50 pair=0 mode=0 alloc=56948024 mallocs=183158 ns=413507393 retired=1 copied=16368 written=2291600 merge_calls=1 merged_dups=16368
+=== RUN   TestMA1825LocatorArenaNativeMerge/dead=50/pair=0/mode=1
+    ma1825_test.go:101: MA1825 row dead=50 pair=0 mode=1 alloc=51525888 mallocs=183141 ns=85441005 retired=1 copied=16368 written=2291600 merge_calls=1 merged_dups=16368
+=== RUN   TestMA1825LocatorArenaNativeMerge/dead=50/pair=1/mode=1
+    ma1825_test.go:101: MA1825 row dead=50 pair=1 mode=1 alloc=51525704 mallocs=183139 ns=93279337 retired=1 copied=16368 written=2291600 merge_calls=1 merged_dups=16368
+=== RUN   TestMA1825LocatorArenaNativeMerge/dead=50/pair=1/mode=0
+    ma1825_test.go:101: MA1825 row dead=50 pair=1 mode=0 alloc=57202128 mallocs=183159 ns=82482857 retired=1 copied=16368 written=2291600 merge_calls=1 merged_dups=16368
+=== RUN   TestMA1825LocatorArenaNativeMerge/dead=50/pair=2/mode=0
+    ma1825_test.go:101: MA1825 row dead=50 pair=2 mode=0 alloc=57210200 mallocs=183161 ns=85684602 retired=1 copied=16368 written=2291600 merge_calls=1 merged_dups=16368
+=== RUN   TestMA1825LocatorArenaNativeMerge/dead=50/pair=2/mode=1
+    ma1825_test.go:101: MA1825 row dead=50 pair=2 mode=1 alloc=51525384 mallocs=183136 ns=86908442 retired=1 copied=16368 written=2291600 merge_calls=1 merged_dups=16368
+--- PASS: TestMA1825LocatorArenaNativeMerge (2.85s)
+    --- PASS: TestMA1825LocatorArenaNativeMerge/dead=5/pair=0/mode=0 (0.26s)
+    --- PASS: TestMA1825LocatorArenaNativeMerge/dead=5/pair=0/mode=1 (0.24s)
+    --- PASS: TestMA1825LocatorArenaNativeMerge/dead=5/pair=1/mode=1 (0.26s)
+    --- PASS: TestMA1825LocatorArenaNativeMerge/dead=5/pair=1/mode=0 (0.27s)
+    --- PASS: TestMA1825LocatorArenaNativeMerge/dead=5/pair=2/mode=0 (0.29s)
+    --- PASS: TestMA1825LocatorArenaNativeMerge/dead=5/pair=2/mode=1 (0.29s)
+    --- PASS: TestMA1825LocatorArenaNativeMerge/dead=50/pair=0/mode=0 (0.48s)
+    --- PASS: TestMA1825LocatorArenaNativeMerge/dead=50/pair=0/mode=1 (0.17s)
+    --- PASS: TestMA1825LocatorArenaNativeMerge/dead=50/pair=1/mode=1 (0.17s)
+    --- PASS: TestMA1825LocatorArenaNativeMerge/dead=50/pair=1/mode=0 (0.14s)
+    --- PASS: TestMA1825LocatorArenaNativeMerge/dead=50/pair=2/mode=0 (0.15s)
+    --- PASS: TestMA1825LocatorArenaNativeMerge/dead=50/pair=2/mode=1 (0.14s)
+PASS
