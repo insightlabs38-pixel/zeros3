@@ -1,0 +1,51 @@
+MA2129 pinned DF81 reader and sealed-journal portfolio; run.exit=0
+144 proof envelope/layout rows identical; 54 exact signed responses.
+Focus:
+--- PASS: TestMA2053ReleaseEnvelopeAndLayout (6.69s)
+--- PASS: TestMA2063SignedReleaseLifecycle (2.35s)
+--- PASS: TestMA2070DictionaryViewShape (0.00s)
+--- PASS: TestMA2078NativeFrameBudget (0.67s)
+--- PASS: TestMA2087OffsetWidthBoundaries (0.00s)
+--- PASS: TestMA2095AuthorityPieceCapsAndIdentity (0.02s)
+--- PASS: TestMA2105LazyPinWorkerExact (0.01s)
+--- PASS: TestMA2106BoundedLazyHistories (0.00s)
+--- PASS: TestMA2113SealedJ1Exact (0.03s)
+--- PASS: TestMA2117ProducerStampedSourceExact (0.04s)
+--- PASS: TestMA2123ShortSealWriterExact (0.01s)
+--- PASS: TestMA2127SealVerificationOrder (0.00s)
+--- PASS: TestDF40SealRoundTrip (0.09s)
+--- PASS: TestDF40SealConcurrent (0.08s)
+--- PASS: TestDF42WindowedShared (6.14s)
+--- PASS: TestDF45ProducerIdentity (3.87s)
+--- PASS: TestDF50ConcurrentPurge (0.04s)
+Race:
+--- PASS: TestMA2063SignedReleaseLifecycle (26.80s)
+--- PASS: TestMA2070DictionaryViewShape (0.01s)
+--- PASS: TestMA2078NativeFrameBudget (14.16s)
+--- PASS: TestMA2087OffsetWidthBoundaries (0.00s)
+--- PASS: TestMA2095AuthorityPieceCapsAndIdentity (0.24s)
+--- PASS: TestMA2105LazyPinWorkerExact (0.05s)
+--- PASS: TestMA2106BoundedLazyHistories (0.03s)
+--- PASS: TestMA2113SealedJ1Exact (0.15s)
+--- PASS: TestMA2117ProducerStampedSourceExact (0.07s)
+--- PASS: TestMA2123ShortSealWriterExact (0.06s)
+--- PASS: TestMA2127SealVerificationOrder (0.00s)
+--- PASS: TestDF40SealRoundTrip (0.65s)
+--- PASS: TestDF40SealConcurrent (0.69s)
+--- PASS: TestDF42WindowedShared (77.14s)
+--- PASS: TestDF50ConcurrentPurge (0.25s)
+Linux builds:
+amd64 d4b547b9df8ad60e7737a5177a55e68fdf364b9ca7459d47d49eb5711974db1b
+arm64 099490e0cf8c6dec8d76db25d6a0f1469e1c5f0ce2f7154b209dd7754087d997
+Fresh pinned application:
+patching file zeros3.go
+patching file zeros3_df42_test.go
+08f64c37124be218bd8de1d9c2932630e26df7b8
+e94c9ffeb7ff6e0edba7010c5b7e0e0d20f33bcd
+Raw log SHA-256:
+2e87cc6423adb93e6643f91f726a05961171073eff6b7bfe6366a193296166b9  raw/focus.log
+7dbecf2ef0035b2871176c861690c82a4b10209606776cab35f4bbd3e7676ef2  raw/race.log
+fb4a78e9e0a23c0f8113111fbac1c6cf966fb364fa89cd08b493201df69789a2  raw/build-amd64.log
+3552a3c077d75f24f21bdbd15691c309381c5e2f913914ff68561685b3b0f9fc  raw/build-arm64.log
+c862023915eb298e5c2b9e9087102fd85c30b495929860f02c54d4c53697103a  raw/portable-stage.log
+15c3fadc582e63c840fce36a0a35372d018b2abfb008b0d108868f53e1dfdea7  raw/producer.log

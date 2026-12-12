@@ -115,3 +115,11 @@ Exact sealed replay, 54 signed responses, 14 focus groups, 12 race
 groups, both Linux builds, and clean portable application passed.
 Per-scenario allocations are in the component reports, not a single
 end-to-end performance claim.
+
+## Integrated DF81 choice
+
+[MA2129](ma2129/) combines the exact MA2118 and MA2128 portfolios
+from pristine DF81. It is a single stamped patch, not another layer
+to apply on either smaller option. It passed 54 exact signed responses,
+17 focus and 15 race groups, clean application and both Linux builds.
+No prototype sealed-segment consolidation is included.
