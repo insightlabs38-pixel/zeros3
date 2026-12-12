@@ -20,6 +20,7 @@ import (
 	"encoding/hex"
 	"fmt"
 	"io/fs"
+	"maps"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -317,4 +318,45 @@ func TestDF87Census(t *testing.T) {
 	}
 	fmt.Printf("DF87CENSUS manifests=%d single=%d refs=%d refMB=%.1f distinct=%d distinctMB=%.1f trieMB=%.1f\n",
 		len(rr.manifests), single, refs, float64(refBytes)/1e6, len(distinct), float64(db)/1e6, float64(trieBytes)/1e6)
+}
+
+// TestDF87Plan (candidate engines only, tag df87plan): reads, references and peak kept bytes of
+// the whole-object plan at several budgets.
+func TestDF87Plan(t *testing.T) {
+	dir := os.Getenv("DF87_STORE")
+	if dir == "" {
+		t.Skip("DF87_STORE")
+	}
+	s, err := OpenStoreSharedPrefix(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	rr, err := s.reachabilityScanOpts(reachOpts{keepManifests: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var ms []wholeMember
+	for k, id := range slices.Sorted(maps.Keys(rr.manifests)) {
+		m := rr.manifests[id]
+		want, _ := decodeHexSHA256(m.objSHA)
+		n := len(m.ends)
+		if n == 0 || n == 1 && [32]byte(m.sums[:32]) == want {
+			continue
+		}
+		refs := make([]uint32, n)
+		for i := range refs {
+			refs[i] = uint32(rr.tbl.find([32]byte(m.sums[i*32 : i*32+32])))
+		}
+		ms = append(ms, wholeMember{k: int32(k), refs: refs, want: want, total: m.total})
+	}
+	for _, b := range []int64{0, 4 << 20, 16 << 20, 64 << 20, 256 << 20} {
+		t0 := time.Now()
+		p := planWhole(rr.tbl, ms, s.wholeOrder(rr.tbl, ms), b)
+		var rb int64
+		for _, c := range p.reads {
+			rb += rr.tbl.lens[c]
+		}
+		fmt.Printf("DF87PLAN budgetMiB=%d refs=%d reads=%d readMB=%.1f peakMB=%.1f plan_ms=%.1f\n", b>>20, len(p.seqM), len(p.reads), float64(rb)/1e6, float64(p.peak)/1e6, float64(time.Since(t0).Microseconds())/1000)
+	}
 }
