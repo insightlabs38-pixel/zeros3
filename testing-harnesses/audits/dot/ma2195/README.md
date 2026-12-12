@@ -1,0 +1,5 @@
+# MA2195: Remote prefetch need not parse an entire table to price a span
+
+Pinned DF81, offloaded DEFLATE blocked records, zero network bytes in the timed warm-page test. Tested two independently switchable changes: (1) skip index/span lookup when a chunk is fully covered; (2) validate the same block table but keep only the two requested physical bounds in the partial-read planner instead of three arrays. Decode still uses the stock full parser. All 720 measured signed full, 4 KiB, and 607 KiB responses were byte-identical.
+
+Per 12 measured reads, stock plans materialized 372 / 13 / 139 block tables (whole / 4 KiB / wide). The first change made that 0 / 13 / 24; the second change left the lookup count but avoided each table materialization. Both enabled: allocate 0.916 / 0.996 / 0.880×, wall 0.953 / 0.986 / 0.970×, paired medians (five trials). The whole lane's two skip-enabled arms eliminated the same work but had different observed allocation totals, so do not attribute the difference to the lean parser. Wide and whole timings are noisy at end-to-end level. Preserve direction and patches separately; qualify the low-risk whole-span short circuit first.

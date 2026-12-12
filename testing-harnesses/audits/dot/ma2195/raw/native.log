@@ -1,0 +1,70 @@
+=== RUN   TestMA2195SignedBlockedPrefetchPlanning
+2026/12/12 10:03:13 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 10:03:13 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 10:03:13 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 10:03:13 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 10:03:13 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 10:03:13 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2195_test.go:92: MA2195 row lane=whole rep=0 mode=0 signed=12 materialized=372 lean=0 skipped=0 alloc=95592536 wall=116556140
+    ma2195_test.go:92: MA2195 row lane=whole rep=0 mode=1 signed=12 materialized=0 lean=0 skipped=378 alloc=92404520 wall=109199770
+    ma2195_test.go:92: MA2195 row lane=whole rep=0 mode=2 signed=12 materialized=0 lean=372 skipped=0 alloc=64992744 wall=91533864
+    ma2195_test.go:92: MA2195 row lane=whole rep=0 mode=3 signed=12 materialized=0 lean=0 skipped=378 alloc=56570824 wall=101916381
+    ma2195_test.go:92: MA2195 row lane=whole rep=1 mode=1 signed=12 materialized=0 lean=0 skipped=378 alloc=87124480 wall=99549096
+    ma2195_test.go:92: MA2195 row lane=whole rep=1 mode=2 signed=12 materialized=0 lean=372 skipped=0 alloc=96860864 wall=98723317
+    ma2195_test.go:92: MA2195 row lane=whole rep=1 mode=3 signed=12 materialized=0 lean=0 skipped=378 alloc=76007880 wall=100695259
+    ma2195_test.go:92: MA2195 row lane=whole rep=1 mode=0 signed=12 materialized=372 lean=0 skipped=0 alloc=77497256 wall=105641501
+    ma2195_test.go:92: MA2195 row lane=whole rep=2 mode=2 signed=12 materialized=0 lean=372 skipped=0 alloc=88501224 wall=107348741
+    ma2195_test.go:92: MA2195 row lane=whole rep=2 mode=3 signed=12 materialized=0 lean=0 skipped=378 alloc=80010176 wall=101461224
+    ma2195_test.go:92: MA2195 row lane=whole rep=2 mode=0 signed=12 materialized=372 lean=0 skipped=0 alloc=87332592 wall=431737630
+    ma2195_test.go:92: MA2195 row lane=whole rep=2 mode=1 signed=12 materialized=0 lean=0 skipped=378 alloc=67615152 wall=138159172
+    ma2195_test.go:92: MA2195 row lane=whole rep=3 mode=3 signed=12 materialized=0 lean=0 skipped=378 alloc=72831096 wall=113688822
+    ma2195_test.go:92: MA2195 row lane=whole rep=3 mode=0 signed=12 materialized=372 lean=0 skipped=0 alloc=89789056 wall=105293878
+    ma2195_test.go:92: MA2195 row lane=whole rep=3 mode=1 signed=12 materialized=0 lean=0 skipped=378 alloc=59328536 wall=106290810
+    ma2195_test.go:92: MA2195 row lane=whole rep=3 mode=2 signed=12 materialized=0 lean=372 skipped=0 alloc=88396784 wall=107490984
+    ma2195_test.go:92: MA2195 row lane=whole rep=4 mode=0 signed=12 materialized=372 lean=0 skipped=0 alloc=76186808 wall=96835261
+    ma2195_test.go:92: MA2195 row lane=whole rep=4 mode=1 signed=12 materialized=0 lean=0 skipped=378 alloc=92469344 wall=114142241
+    ma2195_test.go:92: MA2195 row lane=whole rep=4 mode=2 signed=12 materialized=0 lean=372 skipped=0 alloc=64959712 wall=104117738
+    ma2195_test.go:92: MA2195 row lane=whole rep=4 mode=3 signed=12 materialized=0 lean=0 skipped=378 alloc=84535256 wall=93306756
+    ma2195_test.go:92: MA2195 row lane=partial rep=0 mode=0 signed=12 materialized=13 lean=0 skipped=0 alloc=818360 wall=3170320
+    ma2195_test.go:92: MA2195 row lane=partial rep=0 mode=1 signed=12 materialized=13 lean=0 skipped=0 alloc=681304 wall=2541577
+    ma2195_test.go:92: MA2195 row lane=partial rep=0 mode=2 signed=12 materialized=0 lean=13 skipped=0 alloc=679616 wall=2626209
+    ma2195_test.go:92: MA2195 row lane=partial rep=0 mode=3 signed=12 materialized=0 lean=13 skipped=0 alloc=679168 wall=3146473
+    ma2195_test.go:92: MA2195 row lane=partial rep=1 mode=1 signed=12 materialized=13 lean=0 skipped=0 alloc=681368 wall=3142918
+    ma2195_test.go:92: MA2195 row lane=partial rep=1 mode=2 signed=12 materialized=0 lean=13 skipped=0 alloc=679296 wall=3209017
+    ma2195_test.go:92: MA2195 row lane=partial rep=1 mode=3 signed=12 materialized=0 lean=13 skipped=0 alloc=678832 wall=2614753
+    ma2195_test.go:92: MA2195 row lane=partial rep=1 mode=0 signed=12 materialized=13 lean=0 skipped=0 alloc=681448 wall=2746130
+    ma2195_test.go:92: MA2195 row lane=partial rep=2 mode=2 signed=12 materialized=0 lean=13 skipped=0 alloc=678992 wall=2390268
+    ma2195_test.go:92: MA2195 row lane=partial rep=2 mode=3 signed=12 materialized=0 lean=13 skipped=0 alloc=678832 wall=3012396
+    ma2195_test.go:92: MA2195 row lane=partial rep=2 mode=0 signed=12 materialized=13 lean=0 skipped=0 alloc=681016 wall=3654669
+    ma2195_test.go:92: MA2195 row lane=partial rep=2 mode=1 signed=12 materialized=13 lean=0 skipped=0 alloc=681016 wall=3350550
+    ma2195_test.go:92: MA2195 row lane=partial rep=3 mode=3 signed=12 materialized=0 lean=13 skipped=0 alloc=678944 wall=3311806
+    ma2195_test.go:92: MA2195 row lane=partial rep=3 mode=0 signed=12 materialized=13 lean=0 skipped=0 alloc=681464 wall=2845450
+    ma2195_test.go:92: MA2195 row lane=partial rep=3 mode=1 signed=12 materialized=13 lean=0 skipped=0 alloc=681048 wall=3059792
+    ma2195_test.go:92: MA2195 row lane=partial rep=3 mode=2 signed=12 materialized=0 lean=13 skipped=0 alloc=678816 wall=2519333
+    ma2195_test.go:92: MA2195 row lane=partial rep=4 mode=0 signed=12 materialized=13 lean=0 skipped=0 alloc=681000 wall=3046408
+    ma2195_test.go:92: MA2195 row lane=partial rep=4 mode=1 signed=12 materialized=13 lean=0 skipped=0 alloc=681016 wall=2777597
+    ma2195_test.go:92: MA2195 row lane=partial rep=4 mode=2 signed=12 materialized=0 lean=13 skipped=0 alloc=678832 wall=2814053
+    ma2195_test.go:92: MA2195 row lane=partial rep=4 mode=3 signed=12 materialized=0 lean=13 skipped=0 alloc=678832 wall=3003261
+    ma2195_test.go:92: MA2195 row lane=wide rep=0 mode=0 signed=12 materialized=139 lean=0 skipped=0 alloc=27106392 wall=34837574
+    ma2195_test.go:92: MA2195 row lane=wide rep=0 mode=1 signed=12 materialized=24 lean=0 skipped=115 alloc=22512384 wall=36371496
+    ma2195_test.go:92: MA2195 row lane=wide rep=0 mode=2 signed=12 materialized=0 lean=139 skipped=0 alloc=21193456 wall=34071159
+    ma2195_test.go:92: MA2195 row lane=wide rep=0 mode=3 signed=12 materialized=0 lean=24 skipped=115 alloc=23847920 wall=33756879
+    ma2195_test.go:92: MA2195 row lane=wide rep=1 mode=1 signed=12 materialized=24 lean=0 skipped=115 alloc=24395152 wall=34108884
+    ma2195_test.go:92: MA2195 row lane=wide rep=1 mode=2 signed=12 materialized=0 lean=139 skipped=0 alloc=22467928 wall=38447240
+    ma2195_test.go:92: MA2195 row lane=wide rep=1 mode=3 signed=12 materialized=0 lean=24 skipped=115 alloc=19507056 wall=37854646
+    ma2195_test.go:92: MA2195 row lane=wide rep=1 mode=0 signed=12 materialized=139 lean=0 skipped=0 alloc=20948472 wall=39010139
+    ma2195_test.go:92: MA2195 row lane=wide rep=2 mode=2 signed=12 materialized=0 lean=139 skipped=0 alloc=25189408 wall=35117371
+    ma2195_test.go:92: MA2195 row lane=wide rep=2 mode=3 signed=12 materialized=0 lean=24 skipped=115 alloc=18195640 wall=36133051
+    ma2195_test.go:92: MA2195 row lane=wide rep=2 mode=0 signed=12 materialized=139 lean=0 skipped=0 alloc=22599832 wall=36925895
+    ma2195_test.go:92: MA2195 row lane=wide rep=2 mode=1 signed=12 materialized=24 lean=0 skipped=115 alloc=24159280 wall=37639148
+    ma2195_test.go:92: MA2195 row lane=wide rep=3 mode=3 signed=12 materialized=0 lean=24 skipped=115 alloc=22575192 wall=36580355
+    ma2195_test.go:92: MA2195 row lane=wide rep=3 mode=0 signed=12 materialized=139 lean=0 skipped=0 alloc=29764520 wall=37713032
+    ma2195_test.go:92: MA2195 row lane=wide rep=3 mode=1 signed=12 materialized=24 lean=0 skipped=115 alloc=25197624 wall=33407974
+    ma2195_test.go:92: MA2195 row lane=wide rep=3 mode=2 signed=12 materialized=0 lean=139 skipped=0 alloc=18195672 wall=33729037
+    ma2195_test.go:92: MA2195 row lane=wide rep=4 mode=0 signed=12 materialized=139 lean=0 skipped=0 alloc=18288080 wall=32018933
+    ma2195_test.go:92: MA2195 row lane=wide rep=4 mode=1 signed=12 materialized=24 lean=0 skipped=115 alloc=18201072 wall=34532083
+    ma2195_test.go:92: MA2195 row lane=wide rep=4 mode=2 signed=12 materialized=0 lean=139 skipped=0 alloc=21156752 wall=36125854
+    ma2195_test.go:92: MA2195 row lane=wide rep=4 mode=3 signed=12 materialized=0 lean=24 skipped=115 alloc=22198096 wall=41889810
+--- PASS: TestMA2195SignedBlockedPrefetchPlanning (3.58s)
+PASS
+ok  	zeros3	3.583s
