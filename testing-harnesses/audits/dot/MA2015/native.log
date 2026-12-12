@@ -1,0 +1,40 @@
+=== RUN   TestMA2015HedgeSharedSpeculativePageWait
+    ma2015_test.go:124: MA2015 row short-solo rep=0 next=false readers=1 min_ns=5529648 median_ns=5529648 max_ns=5529648 gets=1 wire=262144
+    ma2015_test.go:124: MA2015 row short-solo rep=0 next=true readers=1 min_ns=5563479 median_ns=5563479 max_ns=5563479 gets=1 wire=262144
+    ma2015_test.go:124: MA2015 row short-solo rep=1 next=true readers=1 min_ns=5847348 median_ns=5847348 max_ns=5847348 gets=1 wire=262144
+    ma2015_test.go:124: MA2015 row short-solo rep=1 next=false readers=1 min_ns=5743601 median_ns=5743601 max_ns=5743601 gets=1 wire=262144
+    ma2015_test.go:124: MA2015 row short-solo rep=2 next=false readers=1 min_ns=5587049 median_ns=5587049 max_ns=5587049 gets=1 wire=262144
+    ma2015_test.go:124: MA2015 row short-solo rep=2 next=true readers=1 min_ns=5500880 median_ns=5500880 max_ns=5500880 gets=1 wire=262144
+    ma2015_test.go:124: MA2015 row short-solo rep=3 next=true readers=1 min_ns=5588552 median_ns=5588552 max_ns=5588552 gets=1 wire=262144
+    ma2015_test.go:124: MA2015 row short-solo rep=3 next=false readers=1 min_ns=5676360 median_ns=5676360 max_ns=5676360 gets=1 wire=262144
+    ma2015_test.go:124: MA2015 row short-solo rep=4 next=false readers=1 min_ns=5672074 median_ns=5672074 max_ns=5672074 gets=1 wire=262144
+    ma2015_test.go:124: MA2015 row short-solo rep=4 next=true readers=1 min_ns=5537761 median_ns=5537761 max_ns=5537761 gets=1 wire=262144
+    ma2015_test.go:124: MA2015 row short-solo rep=5 next=true readers=1 min_ns=5487400 median_ns=5487400 max_ns=5487400 gets=1 wire=262144
+    ma2015_test.go:124: MA2015 row short-solo rep=5 next=false readers=1 min_ns=5482763 median_ns=5482763 max_ns=5482763 gets=1 wire=262144
+    ma2015_test.go:124: MA2015 row slow-solo rep=0 next=false readers=1 min_ns=83760049 median_ns=83760049 max_ns=83760049 gets=1 wire=262144
+    ma2015_test.go:124: MA2015 row slow-solo rep=0 next=true readers=1 min_ns=23207841 median_ns=23207841 max_ns=23207841 gets=2 wire=266240
+    ma2015_test.go:124: MA2015 row slow-solo rep=1 next=true readers=1 min_ns=22936887 median_ns=22936887 max_ns=22936887 gets=2 wire=266240
+    ma2015_test.go:124: MA2015 row slow-solo rep=1 next=false readers=1 min_ns=80730799 median_ns=80730799 max_ns=80730799 gets=1 wire=262144
+    ma2015_test.go:124: MA2015 row slow-solo rep=2 next=false readers=1 min_ns=80848164 median_ns=80848164 max_ns=80848164 gets=1 wire=262144
+    ma2015_test.go:124: MA2015 row slow-solo rep=2 next=true readers=1 min_ns=23010994 median_ns=23010994 max_ns=23010994 gets=2 wire=266240
+    ma2015_test.go:124: MA2015 row slow-solo rep=3 next=true readers=1 min_ns=44246714 median_ns=44246714 max_ns=44246714 gets=2 wire=266240
+    ma2015_test.go:124: MA2015 row slow-solo rep=3 next=false readers=1 min_ns=81829930 median_ns=81829930 max_ns=81829930 gets=1 wire=262144
+    ma2015_test.go:124: MA2015 row slow-solo rep=4 next=false readers=1 min_ns=81291006 median_ns=81291006 max_ns=81291006 gets=1 wire=262144
+    ma2015_test.go:124: MA2015 row slow-solo rep=4 next=true readers=1 min_ns=24393443 median_ns=24393443 max_ns=24393443 gets=2 wire=266240
+    ma2015_test.go:124: MA2015 row slow-solo rep=5 next=true readers=1 min_ns=23896750 median_ns=23896750 max_ns=23896750 gets=2 wire=266240
+    ma2015_test.go:124: MA2015 row slow-solo rep=5 next=false readers=1 min_ns=81955518 median_ns=81955518 max_ns=81955518 gets=1 wire=262144
+    ma2015_test.go:124: MA2015 row slow-group8 rep=0 next=false readers=8 min_ns=80978160 median_ns=81170610 max_ns=81429320 gets=1 wire=262144
+    ma2015_test.go:124: MA2015 row slow-group8 rep=0 next=true readers=8 min_ns=24148859 median_ns=83656096 max_ns=83668966 gets=2 wire=266240
+    ma2015_test.go:124: MA2015 row slow-group8 rep=1 next=true readers=8 min_ns=34978751 median_ns=81131612 max_ns=81201006 gets=2 wire=266240
+    ma2015_test.go:124: MA2015 row slow-group8 rep=1 next=false readers=8 min_ns=80817944 median_ns=80918425 max_ns=80928650 gets=1 wire=262144
+    ma2015_test.go:124: MA2015 row slow-group8 rep=2 next=false readers=8 min_ns=81069003 median_ns=81139164 max_ns=81148538 gets=1 wire=262144
+    ma2015_test.go:124: MA2015 row slow-group8 rep=2 next=true readers=8 min_ns=22752228 median_ns=80695395 max_ns=80709076 gets=2 wire=266240
+    ma2015_test.go:124: MA2015 row slow-group8 rep=3 next=true readers=8 min_ns=22812551 median_ns=81427566 max_ns=81449559 gets=2 wire=266240
+    ma2015_test.go:124: MA2015 row slow-group8 rep=3 next=false readers=8 min_ns=81140335 median_ns=81233696 max_ns=81247197 gets=1 wire=262144
+    ma2015_test.go:124: MA2015 row slow-group8 rep=4 next=false readers=8 min_ns=80921190 median_ns=81036613 max_ns=81043925 gets=1 wire=262144
+    ma2015_test.go:124: MA2015 row slow-group8 rep=4 next=true readers=8 min_ns=23083544 median_ns=81265053 max_ns=81324949 gets=2 wire=266240
+    ma2015_test.go:124: MA2015 row slow-group8 rep=5 next=true readers=8 min_ns=22848404 median_ns=80929793 max_ns=80953829 gets=2 wire=266240
+    ma2015_test.go:124: MA2015 row slow-group8 rep=5 next=false readers=8 min_ns=80902772 median_ns=80918666 max_ns=80943624 gets=1 wire=262144
+--- PASS: TestMA2015HedgeSharedSpeculativePageWait (2.76s)
+PASS
+ok  	zeros3	2.773s
