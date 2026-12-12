@@ -1,0 +1,90 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -67911,11 +67911,77 @@
+ 	length uint32
+ }
+ 
++func compareBundleChunkDigests(a, b bundleChunkDesc) int { return bytes.Compare(a.sha[:], b.sha[:]) }
++
++// Sampling chooses only the sorting implementation; it never
++// supplies an ordering result or discards any key.
++func likelyOrderedBundleChunkDigests(descs []bundleChunkDesc) bool {
++	const samples = 32
++	if len(descs) <= samples {
++		return true
++	}
++	step := (len(descs) - 1) / samples
++	rises, falls := 0, 0
++	for i := 1; i <= samples; i++ {
++		order := compareBundleChunkDigests(descs[(i-1)*step], descs[i*step])
++		if order < 0 {
++			rises++
++		} else if order > 0 {
++			falls++
++		}
++	}
++	return min(rises, falls) <= 2
++}
++
++func sortBundleChunkDigests(descs []bundleChunkDesc) {
++	if len(descs) < 1<<14 || likelyOrderedBundleChunkDigests(descs) {
++		slices.SortFunc(descs, compareBundleChunkDigests)
++		return
++	}
++	var counts, next, end [256]int
++	largest := 0
++	for _, d := range descs {
++		k := d.sha[0]
++		counts[k]++
++		largest = max(largest, counts[k])
++	}
++	if largest > len(descs)*7/8 {
++		slices.SortFunc(descs, compareBundleChunkDigests)
++		return
++	}
++	at := 0
++	for i, c := range counts {
++		next[i] = at
++		at += c
++		end[i] = at
++	}
++	// Stripe by the first byte in place. Every swap advances
++	// the destination cursor for the record that was just placed.
++	for i := range next {
++		for next[i] < end[i] {
++			here := next[i]
++			stripe := int(descs[here].sha[0])
++			if stripe == i {
++				next[i]++
++				continue
++			}
++			other := next[stripe]
++			descs[here], descs[other] = descs[other], descs[here]
++			next[stripe]++
++		}
++	}
++	at = 0
++	for _, to := range end {
++		slices.SortFunc(descs[at:to], compareBundleChunkDigests)
++		at = to
++	}
++}
++
+ // planBundleChunks sorts descs by digest and removes repeats in place,
+ // rejecting a digest recorded with two different lengths. The result is the
+ // bundle's chunk record order.
+ func planBundleChunks(descs []bundleChunkDesc) ([]bundleChunkDesc, error) {
+-	slices.SortFunc(descs, func(a, b bundleChunkDesc) int { return bytes.Compare(a.sha[:], b.sha[:]) })
++	sortBundleChunkDigests(descs)
+ 	out := descs[:0]
+ 	for _, d := range descs {
+ 		if n := len(out); n > 0 && out[n-1].sha == d.sha {
+@@ -105916,7 +105982,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1f22c2ed799a891ce982ca1ca1291701b654ff65c1ce12182f549619663dda5e"
++const rgProducerSource = "5f70e8b9726fc2ab83a208ff535c5cf630e90b581fe7ebe1e2296fa4bcb926c8"
+ 
+ // END rgProducerSource
+ 

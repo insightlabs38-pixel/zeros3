@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
-[[ $# == 4 || $# == 5 ]] || { echo "usage: $0 REPO AUDIT_REF FRESH_WORK {manifest|retained} [--prepare-only]" >&2; exit 2; }
+[[ $# == 4 || $# == 5 ]] || { echo "usage: $0 REPO AUDIT_REF FRESH_WORK {manifest|retained|sort} [--prepare-only]" >&2; exit 2; }
 repo="$(realpath "$1")"; ref="$2"; work="$(realpath -m "$3")"; mode="$4"; action="${5:-run}"
-case "$mode" in manifest|retained) ;; *) exit 2 ;; esac
+case "$mode" in manifest|retained|sort) ;; *) exit 2 ;; esac
 [[ "$action" == run || "$action" == --prepare-only ]] || exit 2
 [[ ! -e "$work" ]] || exit 2
 base=22ab85f50dd6e1d7c6a92a99bb0d6b90ff62caf1
@@ -17,6 +17,11 @@ case "$mode" in
  manifest)
   read_audit MA1965/df79-single-validate-bundle-manifests.patch | patch --batch --fuzz=0 -p1
   run='^Test(Bundle_(RoundTripPreservesIdentityAndDeduplicates|ExportIndependentOfPhysicalRepresentation|ExportIsDeterministicAndAtomic)|BundleDelta_(ExportImportRestoresTargetOverBase|SemanticsMetadataNewObjectsDeletesAndSameSnapshot|ExportDeterministicAndIndependentOfPhysicalRepresentation)|RepBundleBackfillFullDeltaAndReuse|DF45ProducerIdentity)$'
+  ;;
+ sort)
+  read_audit MA1970/df79-guarded-bundle-digest-partition.patch | patch --batch --fuzz=0 -p1
+  read_audit MA1970/ma1970_test.go >ma1970_test.go
+  run='^Test(MA1970ExactBundleSortAndGuards|Bundle_(RoundTripPreservesIdentityAndDeduplicates|ExportIndependentOfPhysicalRepresentation|ImportUsesGroupedCASPublication)|BundleDelta_(ExportImportRestoresTargetOverBase|SemanticsMetadataNewObjectsDeletesAndSameSnapshot|ImportUsesGroupedCASPublication)|DF45ProducerIdentity)$'
   ;;
  retained)
   read_audit MA1971/df79-compact-retained-bundle-inventories.patch | patch --batch --fuzz=0 -p1
