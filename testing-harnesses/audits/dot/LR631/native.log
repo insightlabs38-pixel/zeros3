@@ -1,0 +1,28 @@
+=== RUN   TestLR631SourceArchiveRecall
+=== RUN   TestLR631SourceArchiveRecall/curl-0
+    lr631_test.go:208: LR631 topology curl-0 objects=2 max_requested_members=6
+    lr631_test.go:245: LR631 row curl-0 packs=8 stock_gets=8 candidate_gets=3 stock_bytes=10795172 candidate_bytes=10801788 stock_wall_ms=38.23 candidate_wall_ms=36.09
+=== RUN   TestLR631SourceArchiveRecall/curl-15
+    lr631_test.go:208: LR631 topology curl-15 objects=2 max_requested_members=6
+    lr631_test.go:245: LR631 row curl-15 packs=8 stock_gets=8 candidate_gets=3 stock_bytes=10795172 candidate_bytes=10801788 stock_wall_ms=258.43 candidate_wall_ms=632.04
+=== RUN   TestLR631SourceArchiveRecall/nginx-0
+    lr631_test.go:208: LR631 topology nginx-0 objects=1 max_requested_members=2
+    lr631_test.go:245: LR631 row nginx-0 packs=2 stock_gets=2 candidate_gets=1 stock_bytes=2545365 candidate_bytes=2546693 stock_wall_ms=7.53 candidate_wall_ms=10.78
+=== RUN   TestLR631SourceArchiveRecall/nginx-15
+    lr631_test.go:208: LR631 topology nginx-15 objects=1 max_requested_members=2
+    lr631_test.go:245: LR631 row nginx-15 packs=2 stock_gets=2 candidate_gets=1 stock_bytes=2545365 candidate_bytes=2546693 stock_wall_ms=38.85 candidate_wall_ms=24.44
+=== RUN   TestLR631SourceArchiveRecall/zstd-0
+    lr631_test.go:208: LR631 topology zstd-0 objects=1 max_requested_members=4
+    lr631_test.go:245: LR631 row zstd-0 packs=4 stock_gets=4 candidate_gets=2 stock_bytes=5426908 candidate_bytes=5430372 stock_wall_ms=29.31 candidate_wall_ms=19.67
+=== RUN   TestLR631SourceArchiveRecall/zstd-15
+    lr631_test.go:208: LR631 topology zstd-15 objects=1 max_requested_members=4
+    lr631_test.go:245: LR631 row zstd-15 packs=4 stock_gets=4 candidate_gets=2 stock_bytes=5426908 candidate_bytes=5430372 stock_wall_ms=77.37 candidate_wall_ms=48.86
+--- PASS: TestLR631SourceArchiveRecall (2.17s)
+    --- PASS: TestLR631SourceArchiveRecall/curl-0 (0.34s)
+    --- PASS: TestLR631SourceArchiveRecall/curl-15 (1.13s)
+    --- PASS: TestLR631SourceArchiveRecall/nginx-0 (0.09s)
+    --- PASS: TestLR631SourceArchiveRecall/nginx-15 (0.14s)
+    --- PASS: TestLR631SourceArchiveRecall/zstd-0 (0.21s)
+    --- PASS: TestLR631SourceArchiveRecall/zstd-15 (0.26s)
+PASS
+ok  	zeros3	2.185s
