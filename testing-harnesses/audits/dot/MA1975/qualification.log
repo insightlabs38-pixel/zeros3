@@ -1,0 +1,52 @@
+baseline 22ab85f50dd6e1d7c6a92a99bb0d6b90ff62caf1
+engine e0d6cd16f251f0b6fbe735c72d0eabab2f78835a
+focused.log:--- PASS: TestMA1968BundleScratchAcrossCodecs (0.03s)
+focused.log:--- PASS: TestMA1970ExactBundleSortAndGuards (0.31s)
+focused.log:--- PASS: TestMA1971RetainedBundlePlanOwnership (0.01s)
+focused.log:--- PASS: TestDF45ProducerIdentity (4.63s)
+focused.log:--- PASS: TestRepBundleBackfillFullDeltaAndReuse (0.05s)
+focused.log:--- PASS: TestBundle_RoundTripPreservesIdentityAndDeduplicates (0.04s)
+focused.log:--- PASS: TestBundle_ExportIsDeterministicAndAtomic (0.03s)
+focused.log:--- PASS: TestBundle_ExportIndependentOfPhysicalRepresentation (0.08s)
+focused.log:--- PASS: TestBundle_ImportUsesGroupedCASPublication (0.12s)
+focused.log:--- PASS: TestBundleDelta_ExportImportRestoresTargetOverBase (0.46s)
+focused.log:--- PASS: TestBundleDelta_SemanticsMetadataNewObjectsDeletesAndSameSnapshot (0.06s)
+focused.log:--- PASS: TestBundleDelta_ImportUsesGroupedCASPublication (0.16s)
+focused.log:--- PASS: TestBundleDelta_ExportDeterministicAndIndependentOfPhysicalRepresentation (0.05s)
+focused.log:ok  	zeros3	6.036s
+race.log:--- PASS: TestMA1968BundleScratchAcrossCodecs (0.11s)
+race.log:--- PASS: TestMA1970ExactBundleSortAndGuards (1.40s)
+race.log:--- PASS: TestMA1971RetainedBundlePlanOwnership (0.03s)
+race.log:--- PASS: TestRepBundleBackfillFullDeltaAndReuse (0.10s)
+race.log:--- PASS: TestBundle_RoundTripPreservesIdentityAndDeduplicates (0.17s)
+race.log:--- PASS: TestBundle_ExportIsDeterministicAndAtomic (0.18s)
+race.log:--- PASS: TestBundle_ExportIndependentOfPhysicalRepresentation (0.78s)
+race.log:--- PASS: TestBundle_ImportUsesGroupedCASPublication (1.01s)
+race.log:--- PASS: TestBundleDelta_ExportImportRestoresTargetOverBase (0.26s)
+race.log:--- PASS: TestBundleDelta_SemanticsMetadataNewObjectsDeletesAndSameSnapshot (0.10s)
+race.log:--- PASS: TestBundleDelta_ImportUsesGroupedCASPublication (0.64s)
+race.log:--- PASS: TestBundleDelta_ExportDeterministicAndIndependentOfPhysicalRepresentation (0.20s)
+race.log:ok  	zeros3	6.042s
+patching file zeros3.go
+zeros3-amd64: go1.27.0
+	path	command-line-arguments
+	build	-buildmode=exe
+	build	-compiler=gc
+	build	CGO_ENABLED=0
+	build	GOARCH=amd64
+	build	GOOS=linux
+	build	GOAMD64=v1
+d6612f6e1464679f3896a504ede1a5311175d1d69f24a6adac789387601e354e  zeros3-amd64
+zeros3-arm64: go1.27.0
+	path	command-line-arguments
+	build	-buildmode=exe
+	build	-compiler=gc
+	build	CGO_ENABLED=0
+	build	GOARCH=arm64
+	build	GOOS=linux
+	build	GOARM64=v8.0
+8182d759c445172908b23b604d240dea5177983faa7a8a93ef3008eca2a52c84  zeros3-arm64
+
+Standalone reader, fresh checkout prepare-only smoke:
+patching file zeros3.go
+Prepared reader engine blob faeb5024cc6602c337d3d693de2bce2786db0d10

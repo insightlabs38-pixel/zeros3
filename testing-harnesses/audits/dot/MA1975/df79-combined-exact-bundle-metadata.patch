@@ -1,0 +1,272 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -67911,11 +67911,77 @@
+ 	length uint32
+ }
+ 
++func compareBundleChunkDigests(a, b bundleChunkDesc) int { return bytes.Compare(a.sha[:], b.sha[:]) }
++
++// Sampling chooses only the sorting implementation; it never
++// supplies an ordering result or discards any key.
++func likelyOrderedBundleChunkDigests(descs []bundleChunkDesc) bool {
++	const samples = 32
++	if len(descs) <= samples {
++		return true
++	}
++	step := (len(descs) - 1) / samples
++	rises, falls := 0, 0
++	for i := 1; i <= samples; i++ {
++		order := compareBundleChunkDigests(descs[(i-1)*step], descs[i*step])
++		if order < 0 {
++			rises++
++		} else if order > 0 {
++			falls++
++		}
++	}
++	return min(rises, falls) <= 2
++}
++
++func sortBundleChunkDigests(descs []bundleChunkDesc) {
++	if len(descs) < 1<<14 || likelyOrderedBundleChunkDigests(descs) {
++		slices.SortFunc(descs, compareBundleChunkDigests)
++		return
++	}
++	var counts, next, end [256]int
++	largest := 0
++	for _, d := range descs {
++		k := d.sha[0]
++		counts[k]++
++		largest = max(largest, counts[k])
++	}
++	if largest > len(descs)*7/8 {
++		slices.SortFunc(descs, compareBundleChunkDigests)
++		return
++	}
++	at := 0
++	for i, c := range counts {
++		next[i] = at
++		at += c
++		end[i] = at
++	}
++	// Stripe by the first byte in place. Every swap advances
++	// the destination cursor for the record that was just placed.
++	for i := range next {
++		for next[i] < end[i] {
++			here := next[i]
++			stripe := int(descs[here].sha[0])
++			if stripe == i {
++				next[i]++
++				continue
++			}
++			other := next[stripe]
++			descs[here], descs[other] = descs[other], descs[here]
++			next[stripe]++
++		}
++	}
++	at = 0
++	for _, to := range end {
++		slices.SortFunc(descs[at:to], compareBundleChunkDigests)
++		at = to
++	}
++}
++
+ // planBundleChunks sorts descs by digest and removes repeats in place,
+ // rejecting a digest recorded with two different lengths. The result is the
+ // bundle's chunk record order.
+ func planBundleChunks(descs []bundleChunkDesc) ([]bundleChunkDesc, error) {
+-	slices.SortFunc(descs, func(a, b bundleChunkDesc) int { return bytes.Compare(a.sha[:], b.sha[:]) })
++	sortBundleChunkDigests(descs)
+ 	out := descs[:0]
+ 	for _, d := range descs {
+ 		if n := len(out); n > 0 && out[n-1].sha == d.sha {
+@@ -68082,17 +68148,28 @@
+ 	return n, err
+ }
+ 
+-// readBundleManifest reads one manifest the snapshot references and fully
+-// validates it (identity, schema, chunk bounds, length sum).
+-func (s *Store) readBundleManifest(r bundleManifestRef) ([]byte, manifestV1, error) {
+-	m, data, err := s.readManifestSHA(r.uuid, r.sha)
++// readBundleManifestData fetches exactly the manifest bytes named
++// by the snapshot. A caller must still authenticate these bytes.
++func (s *Store) readBundleManifestData(r bundleManifestRef) ([]byte, error) {
++	data, err := s.loadManifestBytes(r.uuid, r.sha)
+ 	if err != nil {
+-		return nil, m, manifestUnavailable(err)
++		return nil, manifestUnavailable(err)
+ 	}
+ 	if len(data) > maxBundleManifest {
+-		return nil, m, bundleErr("manifest %s of %d bytes is too large for a bundle", r.uuid, len(data))
++		return nil, bundleErr("manifest %s of %d bytes is too large for a bundle", r.uuid, len(data))
++	}
++	return data, nil
++}
++
++// readBundleManifest uses one decode after the snapshot digest is
++// checked. All the schema and chunk invariants are verified here.
++func (s *Store) readBundleManifest(r bundleManifestRef) ([]byte, manifestV1, error) {
++	data, err := s.readBundleManifestData(r)
++	if err != nil {
++		return nil, manifestV1{}, err
+ 	}
+-	if _, err := parseBundleManifest(r.uuid, data, r.sha); err != nil {
++	m, err := parseBundleManifest(r.uuid, data, r.sha)
++	if err != nil {
+ 		return nil, m, err
+ 	}
+ 	return data, m, nil
+@@ -68140,21 +68217,37 @@
+ 	if sp.plan, err = planBundleChunks(sp.plan); err != nil {
+ 		return sp, err
+ 	}
++	sp.plan = ownedBundleSnapshotPlan(sp.plan)
+ 	for _, c := range sp.plan {
+ 		sp.uniqueBytes += int64(c.length)
+ 	}
+ 	return sp, nil
+ }
+ 
+-// writeBundleManifestRecords writes refs' manifest records (UUID order),
+-// re-reading and re-validating each manifest. Full and delta bundles share
+-// this identical section.
++// A base and target share one export lifetime. Drop a large
++// occurrence array when it has collapsed to a much smaller
++// verified inventory, without growing normal unique plans.
++func ownedBundleSnapshotPlan(plan []bundleChunkDesc) []bundleChunkDesc {
++	if cap(plan) >= 1<<16 && len(plan) <= cap(plan)/4 {
++		out := make([]bundleChunkDesc, len(plan))
++		copy(out, plan)
++		return out
++	}
++	return plan
++}
++
++// writeBundleManifestRecords writes already-planned manifest records in UUID
++// order. A fresh read must still match the planned digest, which binds the
++// exact bytes whose syntax and chunk references the plan verified.
+ func (s *Store) writeBundleManifestRecords(w io.Writer, refs []bundleManifestRef) error {
+ 	for _, r := range refs {
+-		data, _, err := s.readBundleManifest(r)
++		data, err := s.readBundleManifestData(r)
+ 		if err != nil {
+ 			return err
+ 		}
++		if sha256.Sum256(data) != r.sha {
++			return bundleErr("manifest %s does not match its recorded sha256", r.uuid)
++		}
+ 		rec := make([]byte, bundleManifestHdr)
+ 		copy(rec, r.uuid)
+ 		copy(rec[36:], r.sha[:])
+@@ -68436,6 +68529,31 @@
+ 	return plan, nil
+ }
+ 
++// bundlePayloadScratch is private to one validated bundle walk. Allocate
++// only after seeing a body record, so a delta with only base references
++// needs neither buffer. Raw records never need an inflate buffer.
++type bundlePayloadScratch struct{ payload, decoded []byte }
++
++func (x *bundlePayloadScratch) read(r io.Reader, bound uint32, codec byte, stored, logical uint32, sum [32]byte) ([]byte, error) {
++	if x.payload == nil {
++		x.payload = make([]byte, bound)
++	}
++	if _, err := io.ReadFull(r, x.payload[:stored]); err != nil {
++		if err == io.EOF || err == io.ErrUnexpectedEOF {
++			return nil, bundleErr("truncated chunk %x payload", sum)
++		}
++		return nil, err
++	}
++	if codec != bundleCodecRaw && x.decoded == nil {
++		x.decoded = make([]byte, bound)
++	}
++	data, err := decodePackPayload(codec, x.payload[:stored], logical, sum, x.decoded)
++	if err != nil {
++		return nil, bundleErr("%v", err)
++	}
++	return data, nil
++}
++
+ // readBundle fully parses and verifies one bundle: header bounds, the
+ // snapshot descriptor, exactly the manifests it references (in UUID order),
+ // exactly the unique chunks those manifests require (in digest order), every
+@@ -68481,8 +68599,10 @@
+ 		return BundleStats{}, err
+ 	}
+ 	var uniqueBytes int64
++	var largest uint32
+ 	for _, c := range plan {
+ 		uniqueBytes += int64(c.length)
++		largest = max(largest, c.length)
+ 	}
+ 	if uint64(len(plan)) != hdr.chunks {
+ 		return BundleStats{}, bundleErr("header declares %d unique chunks but the manifests require %d", hdr.chunks, len(plan))
+@@ -68493,8 +68613,7 @@
+ 	st.UniqueChunks, st.UniqueLogicalBytes = int64(len(plan)), uniqueBytes
+ 
+ 	crec := make([]byte, bundleChunkHdr)
+-	payload := make([]byte, cdcMaxChunkSize)
+-	decoded := make([]byte, cdcMaxChunkSize)
++	var scratch bundlePayloadScratch
+ 	for i, want := range plan {
+ 		if err := bundleReadFull(hr, crec, "chunk record"); err != nil {
+ 			return BundleStats{}, err
+@@ -68518,12 +68637,9 @@
+ 		if err := checkPackLengths(codec, stored, logical); err != nil {
+ 			return BundleStats{}, bundleErr("chunk %x: %v", sum, err)
+ 		}
+-		if err := bundleReadFull(hr, payload[:stored], fmt.Sprintf("chunk %x payload", sum)); err != nil {
+-			return BundleStats{}, err
+-		}
+-		data, err := decodePackPayload(codec, payload[:stored], logical, sum, decoded)
++		data, err := scratch.read(hr, largest, codec, stored, logical, sum)
+ 		if err != nil {
+-			return BundleStats{}, bundleErr("%v", err)
++			return BundleStats{}, err
+ 		}
+ 		st.StoredPayloadBytes += int64(stored)
+ 		if codec == bundleCodecDeflate {
+@@ -69688,8 +69804,10 @@
+ 		return BundleStats{}, err
+ 	}
+ 	var uniqueBytes int64
++	var largest uint32
+ 	for _, c := range plan {
+ 		uniqueBytes += int64(c.length)
++		largest = max(largest, c.length)
+ 	}
+ 	if uint64(len(plan)) != hdr.chunks {
+ 		return BundleStats{}, bundleErr("header declares %d target chunks but the manifests require %d", hdr.chunks, len(plan))
+@@ -69700,8 +69818,7 @@
+ 	st.UniqueChunks, st.UniqueLogicalBytes = int64(len(plan)), uniqueBytes
+ 
+ 	crec := make([]byte, bundleChunkHdr)
+-	payload := make([]byte, cdcMaxChunkSize)
+-	decoded := make([]byte, cdcMaxChunkSize)
++	var scratch bundlePayloadScratch
+ 	base := bp.plan
+ 	reuse := func(sum [32]byte, logical uint32) error {
+ 		st.BaseReusedChunks++
+@@ -69760,12 +69877,9 @@
+ 		if inBase {
+ 			return BundleStats{}, bundleErr("chunk %x is held by the base snapshot but carried as payload", sum)
+ 		}
+-		if err := bundleReadFull(hr, payload[:stored], fmt.Sprintf("chunk %x payload", sum)); err != nil {
+-			return BundleStats{}, err
+-		}
+-		data, err := decodePackPayload(codec, payload[:stored], logical, sum, decoded)
++		data, err := scratch.read(hr, largest, codec, stored, logical, sum)
+ 		if err != nil {
+-			return BundleStats{}, bundleErr("%v", err)
++			return BundleStats{}, err
+ 		}
+ 		st.StoredPayloadBytes += int64(stored)
+ 		st.PayloadChunks++
+@@ -105916,7 +106030,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1f22c2ed799a891ce982ca1ca1291701b654ff65c1ce12182f549619663dda5e"
++const rgProducerSource = "aad77081255a7c5b37a43e6fd36b6c33cf3d3c89e23a42b370201af3a0028b75"
+ 
+ // END rgProducerSource
+ 
