@@ -1,0 +1,70 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -3614,6 +3614,10 @@
+ }
+ 
+ func scanPackLayout(f io.ReaderAt, size int64, br *bufio.Reader, start func(n uint64), visit func(i uint64, e *packEntry) error) ([32]byte, error) {
++	return scanPackLayoutWithCRC(f, size, br, start, visit, nil)
++}
++
++func scanPackLayoutWithCRC(f io.ReaderAt, size int64, br *bufio.Reader, start func(n uint64), visit func(i uint64, e *packEntry) error, observed *uint32) ([32]byte, error) {
+ 	identity, err := readPackIndexIdentity(f, size)
+ 	if err != nil {
+ 		return [32]byte{}, err
+@@ -3706,6 +3710,9 @@
+ 			return bodySHA, errors.New("pack: invalid pack-local preset layout")
+ 		}
+ 	}
++	if observed != nil {
++		*observed = crc
++	}
+ 	return bodySHA, nil
+ }
+ 
+@@ -4037,14 +4044,15 @@
+ 	disagree := errors.New("pack: staged index disagrees with the records written")
+ 	var seen packDigestSet
+ 	n := 0
+-	footerSHA, err := scanPackLayout(f, st.Size(), nil, func(c uint64) { seen.reset(c) }, func(i uint64, e *packEntry) error {
++	var verifiedIndexCRC uint32
++	footerSHA, err := scanPackLayoutWithCRC(f, st.Size(), nil, func(c uint64) { seen.reset(c) }, func(i uint64, e *packEntry) error {
+ 		if i >= uint64(len(entries)) || *e != entries[i] || e.codec != packCodecRaw {
+ 			return disagree
+ 		}
+ 		seen.add(&e.sha)
+ 		n++
+ 		return nil
+-	})
++	}, &verifiedIndexCRC)
+ 	if err == nil {
+ 		err = seen.check(n, func(i int) *[32]byte { return &entries[i].sha })
+ 	}
+@@ -4064,16 +4072,9 @@
+ 	if n := len(entries); n > 0 {
+ 		indexOff = entries[n-1].off + uint64(entries[n-1].stored)
+ 	}
+-	indexCRC := uint32(0)
+-	var rows [64 * packIndexEntrySize]byte
+-	for lo := 0; lo < len(entries); lo += 64 {
+-		n := 0
+-		for _, e := range entries[lo:min(lo+64, len(entries))] {
+-			putPackIndexEntry(rows[n:], e)
+-			n += packIndexEntrySize
+-		}
+-		indexCRC = crc32.Update(indexCRC, packCRC, rows[:n])
+-	}
++	// The scanned bytes were canonical and matched entries field by
++	// field, so their verified CRC is also the writer's index CRC.
++	indexCRC := verifiedIndexCRC
+ 	footerOff := int64(indexOff) + int64(len(entries))*packIndexEntrySize
+ 	fixed := []struct {
+ 		name string
+@@ -107547,7 +107548,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "20bdaf881ac64920ae74da7e42ae95c93b6faee6f4f60e5071396949181a4894"
++const rgProducerSource = "5d8fe90d7b4c261fcf24b032171c909c005b3acdae00c113d1e4ddfd277fdb89"
+ 
+ // END rgProducerSource
+ 

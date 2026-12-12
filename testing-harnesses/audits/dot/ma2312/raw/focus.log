@@ -1,0 +1,66 @@
+=== RUN   TestDF45ProducerIdentity
+    zeros3_df45_test.go:152: D: 149 declarations, digest 36e5ee5968fb8406, escapes []
+    zeros3_df45_test.go:152: R: 63 declarations, digest 2a0e74e62ceb332e, escapes []
+    zeros3_df45_test.go:152: C: 119 declarations, digest 1335fb93cf220231, escapes []
+    zeros3_df45_test.go:152: S: 149 declarations, digest 98a6beacf36dad0c, escapes []
+    zeros3_df45_test.go:152: F: 4084 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: N: 3577 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: K: 3561 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: L: 3561 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: P: 539 declarations, digest 3539398100b78bb5, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:152: O: 538 declarations, digest 3539398100b78bb5, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:152: E: 149 declarations, digest 36e5ee5968fb8406, escapes []
+--- PASS: TestDF45ProducerIdentity (4.56s)
+=== RUN   TestDF67SealProvesDurableBody
+=== RUN   TestDF67SealProvesDurableBody/format2
+=== RUN   TestDF67SealProvesDurableBody/format2/payload
+2026/12/12 13:52:40 zeros3: sealing segment sg2-0000000000000001 failed: segment failed validation before sealing: segment record 60: chunk 3826698f55337b0897d0be825514c3eacb00179fb28c19e884356f2ff5401a6e is corrupt (content hash mismatch)
+=== RUN   TestDF67SealProvesDurableBody/format2/record-header
+2026/12/12 13:52:40 zeros3: sealing segment sg2-0000000000000001 failed: segment failed validation before sealing: segment record 60 header differs from what was written
+=== RUN   TestDF67SealProvesDurableBody/format2/segment-header
+2026/12/12 13:52:40 zeros3: sealing segment sg2-0000000000000001 failed: segment failed validation before sealing: segment header differs from what was written
+=== RUN   TestDF67SealProvesDurableBody/format2/last-payload
+2026/12/12 13:52:40 zeros3: sealing segment sg2-0000000000000001 failed: segment failed validation before sealing: segment record 119: chunk b2c26f5c2c077c5e954287c6a04a63ec375ce1cbdc9c72d43468eeb64398167c is corrupt (content hash mismatch)
+=== RUN   TestDF67SealProvesDurableBody/format1
+=== RUN   TestDF67SealProvesDurableBody/format1/payload
+2026/12/12 13:52:40 zeros3: sealing segment seg-0000000000000001 failed: segment failed validation before sealing: segment record 60: chunk 3826698f55337b0897d0be825514c3eacb00179fb28c19e884356f2ff5401a6e is corrupt (content hash mismatch)
+=== RUN   TestDF67SealProvesDurableBody/format1/record-header
+2026/12/12 13:52:40 zeros3: sealing segment seg-0000000000000001 failed: segment failed validation before sealing: segment record 60 header differs from what was written
+=== RUN   TestDF67SealProvesDurableBody/format1/segment-header
+2026/12/12 13:52:40 zeros3: sealing segment seg-0000000000000001 failed: segment failed validation before sealing: segment header differs from what was written
+=== RUN   TestDF67SealProvesDurableBody/format1/last-payload
+2026/12/12 13:52:40 zeros3: sealing segment seg-0000000000000001 failed: segment failed validation before sealing: segment record 119: chunk a50a208d6d078164a67c14c2c38da35ae939476d628f5864040f39500c7eede5 is corrupt (content hash mismatch)
+--- PASS: TestDF67SealProvesDurableBody (0.06s)
+    --- PASS: TestDF67SealProvesDurableBody/format2 (0.03s)
+        --- PASS: TestDF67SealProvesDurableBody/format2/payload (0.01s)
+        --- PASS: TestDF67SealProvesDurableBody/format2/record-header (0.01s)
+        --- PASS: TestDF67SealProvesDurableBody/format2/segment-header (0.01s)
+        --- PASS: TestDF67SealProvesDurableBody/format2/last-payload (0.01s)
+    --- PASS: TestDF67SealProvesDurableBody/format1 (0.03s)
+        --- PASS: TestDF67SealProvesDurableBody/format1/payload (0.01s)
+        --- PASS: TestDF67SealProvesDurableBody/format1/record-header (0.01s)
+        --- PASS: TestDF67SealProvesDurableBody/format1/segment-header (0.01s)
+        --- PASS: TestDF67SealProvesDurableBody/format1/last-payload (0.01s)
+=== RUN   TestDF67AdoptedSegmentSeals
+--- PASS: TestDF67AdoptedSegmentSeals (0.06s)
+=== RUN   TestFB07SealedRawCarry
+=== RUN   TestFB07SealedRawCarry/two-hashes
+    zeros3_fb07_test.go:308: two-hashes writer_SHA=8192 sealed_SHA=8192 fallback=false
+=== RUN   TestFB07SealedRawCarry/altered-after-proof
+    zeros3_fb07_test.go:308: altered-after-proof writer_SHA=0 sealed_SHA=0 fallback=false
+=== RUN   TestFB07SealedRawCarry/compressed-source-fallback
+    zeros3_fb07_test.go:308: compressed-source-fallback writer_SHA=0 sealed_SHA=0 fallback=true
+--- PASS: TestFB07SealedRawCarry (0.01s)
+    --- PASS: TestFB07SealedRawCarry/two-hashes (0.00s)
+    --- PASS: TestFB07SealedRawCarry/altered-after-proof (0.00s)
+    --- PASS: TestFB07SealedRawCarry/compressed-source-fallback (0.00s)
+=== RUN   TestP1C_RolloverSealsIntoVerifiablePacks
+--- PASS: TestP1C_RolloverSealsIntoVerifiablePacks (0.02s)
+=== RUN   TestP3_RepackPipelineWritesIdenticalPacks
+=== RUN   TestP3_RepackPipelineWritesIdenticalPacks/compression=off
+=== RUN   TestP3_RepackPipelineWritesIdenticalPacks/compression=auto
+--- PASS: TestP3_RepackPipelineWritesIdenticalPacks (0.44s)
+    --- PASS: TestP3_RepackPipelineWritesIdenticalPacks/compression=off (0.18s)
+    --- PASS: TestP3_RepackPipelineWritesIdenticalPacks/compression=auto (0.25s)
+PASS
+ok  	zeros3	5.156s

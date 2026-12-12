@@ -1,0 +1,53 @@
+=== RUN   TestDF67SealProvesDurableBody
+=== RUN   TestDF67SealProvesDurableBody/format2
+=== RUN   TestDF67SealProvesDurableBody/format2/payload
+2026/12/12 13:53:50 zeros3: sealing segment sg2-0000000000000001 failed: segment failed validation before sealing: segment record 60: chunk 3826698f55337b0897d0be825514c3eacb00179fb28c19e884356f2ff5401a6e is corrupt (content hash mismatch)
+=== RUN   TestDF67SealProvesDurableBody/format2/record-header
+2026/12/12 13:53:50 zeros3: sealing segment sg2-0000000000000001 failed: segment failed validation before sealing: segment record 60 header differs from what was written
+=== RUN   TestDF67SealProvesDurableBody/format2/segment-header
+2026/12/12 13:53:50 zeros3: sealing segment sg2-0000000000000001 failed: segment failed validation before sealing: segment header differs from what was written
+=== RUN   TestDF67SealProvesDurableBody/format2/last-payload
+2026/12/12 13:53:50 zeros3: sealing segment sg2-0000000000000001 failed: segment failed validation before sealing: segment record 119: chunk edea000a68e12a06cbb1511aa9bfdef2dfc45359739e64eb8cea364ef1ef6a18 is corrupt (content hash mismatch)
+=== RUN   TestDF67SealProvesDurableBody/format1
+=== RUN   TestDF67SealProvesDurableBody/format1/payload
+2026/12/12 13:53:50 zeros3: sealing segment seg-0000000000000001 failed: segment failed validation before sealing: segment record 60: chunk 3826698f55337b0897d0be825514c3eacb00179fb28c19e884356f2ff5401a6e is corrupt (content hash mismatch)
+=== RUN   TestDF67SealProvesDurableBody/format1/record-header
+2026/12/12 13:53:50 zeros3: sealing segment seg-0000000000000001 failed: segment failed validation before sealing: segment record 60 header differs from what was written
+=== RUN   TestDF67SealProvesDurableBody/format1/segment-header
+2026/12/12 13:53:50 zeros3: sealing segment seg-0000000000000001 failed: segment failed validation before sealing: segment header differs from what was written
+=== RUN   TestDF67SealProvesDurableBody/format1/last-payload
+2026/12/12 13:53:50 zeros3: sealing segment seg-0000000000000001 failed: segment failed validation before sealing: segment record 119: chunk 74c03178db3b639b8a90ddb4108486f5b71d87bffc17ce10888c832a10a948e1 is corrupt (content hash mismatch)
+--- PASS: TestDF67SealProvesDurableBody (0.23s)
+    --- PASS: TestDF67SealProvesDurableBody/format2 (0.14s)
+        --- PASS: TestDF67SealProvesDurableBody/format2/payload (0.03s)
+        --- PASS: TestDF67SealProvesDurableBody/format2/record-header (0.03s)
+        --- PASS: TestDF67SealProvesDurableBody/format2/segment-header (0.07s)
+        --- PASS: TestDF67SealProvesDurableBody/format2/last-payload (0.02s)
+    --- PASS: TestDF67SealProvesDurableBody/format1 (0.08s)
+        --- PASS: TestDF67SealProvesDurableBody/format1/payload (0.02s)
+        --- PASS: TestDF67SealProvesDurableBody/format1/record-header (0.02s)
+        --- PASS: TestDF67SealProvesDurableBody/format1/segment-header (0.02s)
+        --- PASS: TestDF67SealProvesDurableBody/format1/last-payload (0.02s)
+=== RUN   TestDF67AdoptedSegmentSeals
+--- PASS: TestDF67AdoptedSegmentSeals (0.86s)
+=== RUN   TestFB07SealedRawCarry
+=== RUN   TestFB07SealedRawCarry/two-hashes
+    zeros3_fb07_test.go:308: two-hashes writer_SHA=8192 sealed_SHA=8192 fallback=false
+=== RUN   TestFB07SealedRawCarry/altered-after-proof
+    zeros3_fb07_test.go:308: altered-after-proof writer_SHA=0 sealed_SHA=0 fallback=false
+=== RUN   TestFB07SealedRawCarry/compressed-source-fallback
+    zeros3_fb07_test.go:308: compressed-source-fallback writer_SHA=0 sealed_SHA=0 fallback=true
+--- PASS: TestFB07SealedRawCarry (0.04s)
+    --- PASS: TestFB07SealedRawCarry/two-hashes (0.01s)
+    --- PASS: TestFB07SealedRawCarry/altered-after-proof (0.01s)
+    --- PASS: TestFB07SealedRawCarry/compressed-source-fallback (0.02s)
+=== RUN   TestP1C_RolloverSealsIntoVerifiablePacks
+--- PASS: TestP1C_RolloverSealsIntoVerifiablePacks (0.09s)
+=== RUN   TestP3_RepackPipelineWritesIdenticalPacks
+=== RUN   TestP3_RepackPipelineWritesIdenticalPacks/compression=off
+=== RUN   TestP3_RepackPipelineWritesIdenticalPacks/compression=auto
+--- PASS: TestP3_RepackPipelineWritesIdenticalPacks (3.83s)
+    --- PASS: TestP3_RepackPipelineWritesIdenticalPacks/compression=off (0.81s)
+    --- PASS: TestP3_RepackPipelineWritesIdenticalPacks/compression=auto (3.01s)
+PASS
+ok  	zeros3	6.110s
