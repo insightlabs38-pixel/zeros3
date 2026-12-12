@@ -1,0 +1,55 @@
+    ma1852_test.go:78: MA1852 row width=4096 compressed=false files=20 rows=1920
+    ma1852_test.go:78: MA1852 row width=4096 compressed=true files=20 rows=1920
+    ma1852_test.go:78: MA1852 row width=65536 compressed=true files=12 rows=384
+    ma1852_test.go:78: MA1852 row width=262144 compressed=true files=4 rows=96
+--- PASS: TestMA1852SizedPhysicalVerify (0.78s)
+    ma1869_test.go:121: MA1869 row width=1024 compressed=false rep=0 ns=5214741 cpu_ns=9183000 alloc=4034368 mallocs=7702 packs=65 chunks=2048
+    ma1869_test.go:121: MA1869 row width=1024 compressed=false rep=1 ns=4672212 cpu_ns=8346000 alloc=4119552 mallocs=7740 packs=65 chunks=2048
+    ma1869_test.go:121: MA1869 row width=4096 compressed=true rep=0 ns=23741911 cpu_ns=43898000 alloc=2374328 mallocs=5267 packs=21 chunks=1920
+    ma1869_test.go:121: MA1869 row width=4096 compressed=true rep=1 ns=21484368 cpu_ns=38849000 alloc=2337720 mallocs=5264 packs=21 chunks=1920
+    ma1869_test.go:121: MA1869 row width=65536 compressed=true rep=0 ns=68459670 cpu_ns=136144000 alloc=2225768 mallocs=2214 packs=17 chunks=512
+    ma1869_test.go:121: MA1869 row width=65536 compressed=true rep=1 ns=72298414 cpu_ns=143169000 alloc=2173952 mallocs=2213 packs=17 chunks=512
+    ma1869_test.go:121: MA1869 row width=65536 compressed=false rep=0 ns=39587928 cpu_ns=76966000 alloc=630648 mallocs=2166 packs=17 chunks=512
+    ma1869_test.go:121: MA1869 row width=65536 compressed=false rep=1 ns=78079190 cpu_ns=131181000 alloc=629808 mallocs=2148 packs=17 chunks=512
+--- PASS: TestMA1869DeepPrivateReadAndHeaderBuffers (1.60s)
+--- PASS: TestDF45ProducerIdentity (4.31s)
+--- PASS: TestDF55DeepVerifyFewGetsAndExact (1.94s)
+--- PASS: TestP1A_VerifyPackExactEquivalentToFull (2.47s)
+--- PASS: TestP4DeepVerifyParallelEqualsSerial (0.37s)
+ok  	zeros3	11.476s
+    ma1852_test.go:78: MA1852 row width=4096 compressed=false files=20 rows=1920
+    ma1852_test.go:78: MA1852 row width=4096 compressed=true files=20 rows=1920
+    ma1852_test.go:78: MA1852 row width=65536 compressed=true files=12 rows=384
+    ma1852_test.go:78: MA1852 row width=262144 compressed=true files=4 rows=96
+--- PASS: TestMA1852SizedPhysicalVerify (17.09s)
+    ma1869_test.go:121: MA1869 row width=1024 compressed=false rep=0 ns=30315885 cpu_ns=50307000 alloc=4148952 mallocs=7749 packs=65 chunks=2048
+    ma1869_test.go:121: MA1869 row width=1024 compressed=false rep=1 ns=23763111 cpu_ns=40475000 alloc=4156464 mallocs=7744 packs=65 chunks=2048
+    ma1869_test.go:121: MA1869 row width=4096 compressed=true rep=0 ns=785919489 cpu_ns=1265351000 alloc=32227096 mallocs=6207 packs=21 chunks=1920
+    ma1869_test.go:121: MA1869 row width=4096 compressed=true rep=1 ns=426025205 cpu_ns=779539000 alloc=33062096 mallocs=6231 packs=21 chunks=1920
+    ma1869_test.go:121: MA1869 row width=65536 compressed=true rep=0 ns=1373520646 cpu_ns=2677018000 alloc=10859208 mallocs=2497 packs=17 chunks=512
+    ma1869_test.go:121: MA1869 row width=65536 compressed=true rep=1 ns=1257235008 cpu_ns=2464393000 alloc=10394848 mallocs=2476 packs=17 chunks=512
+    ma1869_test.go:121: MA1869 row width=65536 compressed=false rep=0 ns=50792529 cpu_ns=99116000 alloc=659792 mallocs=2176 packs=17 chunks=512
+    ma1869_test.go:121: MA1869 row width=65536 compressed=false rep=1 ns=53133857 cpu_ns=101447000 alloc=655360 mallocs=2174 packs=17 chunks=512
+--- PASS: TestMA1869DeepPrivateReadAndHeaderBuffers (14.07s)
+--- PASS: TestDF55DeepVerifyFewGetsAndExact (12.53s)
+--- PASS: TestP1A_VerifyPackExactEquivalentToFull (13.49s)
+--- PASS: TestP4DeepVerifyParallelEqualsSerial (1.07s)
+ok  	zeros3	59.312s
+zeros3-amd64: go1.27.0
+	path	command-line-arguments
+	build	-buildmode=exe
+	build	-compiler=gc
+	build	CGO_ENABLED=0
+	build	GOARCH=amd64
+	build	GOOS=linux
+	build	GOAMD64=v1
+87b7f474de0eebba58dee0179a4930b10bdf7245636dc930be99c9d9cee8125b  zeros3-amd64
+zeros3-arm64: go1.27.0
+	path	command-line-arguments
+	build	-buildmode=exe
+	build	-compiler=gc
+	build	CGO_ENABLED=0
+	build	GOARCH=arm64
+	build	GOOS=linux
+	build	GOARM64=v8.0
+d15966ecf30b8e027c309c4561008681aa52db38e7f97efcd32090471ce1d839  zeros3-arm64
