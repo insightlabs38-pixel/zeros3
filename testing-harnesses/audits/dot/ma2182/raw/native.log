@@ -1,0 +1,36 @@
+=== RUN   TestMA2182RepeatedMissingCDCPricing
+=== RUN   TestMA2182RepeatedMissingCDCPricing/true
+    ma2182_test.go:104: MA2182 row repeat=true body=1966080 chunks=8 missing=8 unique_missing=4 rep=0 mode=0 calls=72 reused=0 alloc=42888 cpu=152340000 wall=150661897
+    ma2182_test.go:104: MA2182 row repeat=true body=1966080 chunks=8 missing=8 unique_missing=4 rep=0 mode=1 calls=36 reused=36 alloc=47352 cpu=71373000 wall=70514376
+    ma2182_test.go:104: MA2182 row repeat=true body=1966080 chunks=8 missing=8 unique_missing=4 rep=1 mode=1 calls=36 reused=36 alloc=1123192 cpu=69671000 wall=69438996
+    ma2182_test.go:104: MA2182 row repeat=true body=1966080 chunks=8 missing=8 unique_missing=4 rep=1 mode=0 calls=72 reused=0 alloc=1118744 cpu=149737000 wall=149076898
+    ma2182_test.go:104: MA2182 row repeat=true body=1966080 chunks=8 missing=8 unique_missing=4 rep=2 mode=0 calls=72 reused=0 alloc=42888 cpu=156618000 wall=156081042
+    ma2182_test.go:104: MA2182 row repeat=true body=1966080 chunks=8 missing=8 unique_missing=4 rep=2 mode=1 calls=36 reused=36 alloc=1123192 cpu=73543000 wall=72804721
+    ma2182_test.go:104: MA2182 row repeat=true body=1966080 chunks=8 missing=8 unique_missing=4 rep=3 mode=1 calls=36 reused=36 alloc=1123192 cpu=71875000 wall=71506833
+    ma2182_test.go:104: MA2182 row repeat=true body=1966080 chunks=8 missing=8 unique_missing=4 rep=3 mode=0 calls=72 reused=0 alloc=42888 cpu=152868000 wall=152377314
+    ma2182_test.go:104: MA2182 row repeat=true body=1966080 chunks=8 missing=8 unique_missing=4 rep=4 mode=0 calls=72 reused=0 alloc=2194744 cpu=461856000 wall=442202301
+    ma2182_test.go:104: MA2182 row repeat=true body=1966080 chunks=8 missing=8 unique_missing=4 rep=4 mode=1 calls=36 reused=36 alloc=47352 cpu=77662000 wall=77349996
+    ma2182_test.go:104: MA2182 row repeat=true body=1966080 chunks=8 missing=8 unique_missing=4 rep=5 mode=1 calls=36 reused=36 alloc=47352 cpu=69573000 wall=68835042
+    ma2182_test.go:104: MA2182 row repeat=true body=1966080 chunks=8 missing=8 unique_missing=4 rep=5 mode=0 calls=72 reused=0 alloc=42888 cpu=143293000 wall=142417242
+    ma2182_test.go:104: MA2182 row repeat=true body=1966080 chunks=8 missing=8 unique_missing=4 rep=6 mode=0 calls=72 reused=0 alloc=42888 cpu=144377000 wall=143927359
+    ma2182_test.go:104: MA2182 row repeat=true body=1966080 chunks=8 missing=8 unique_missing=4 rep=6 mode=1 calls=36 reused=36 alloc=47352 cpu=68513000 wall=68237370
+=== RUN   TestMA2182RepeatedMissingCDCPricing/false
+    ma2182_test.go:104: MA2182 row repeat=false body=1966080 chunks=30 missing=30 unique_missing=30 rep=0 mode=0 calls=270 reused=0 alloc=1235944 cpu=7170000 wall=7157893
+    ma2182_test.go:104: MA2182 row repeat=false body=1966080 chunks=30 missing=30 unique_missing=30 rep=0 mode=1 calls=270 reused=0 alloc=230304 cpu=8400000 wall=7500560
+    ma2182_test.go:104: MA2182 row repeat=false body=1966080 chunks=30 missing=30 unique_missing=30 rep=1 mode=1 calls=270 reused=0 alloc=1306144 cpu=7797000 wall=7166957
+    ma2182_test.go:104: MA2182 row repeat=false body=1966080 chunks=30 missing=30 unique_missing=30 rep=1 mode=0 calls=270 reused=0 alloc=1235944 cpu=6674000 wall=6638901
+    ma2182_test.go:104: MA2182 row repeat=false body=1966080 chunks=30 missing=30 unique_missing=30 rep=2 mode=0 calls=270 reused=0 alloc=160104 cpu=6268000 wall=6265767
+    ma2182_test.go:104: MA2182 row repeat=false body=1966080 chunks=30 missing=30 unique_missing=30 rep=2 mode=1 calls=270 reused=0 alloc=230304 cpu=6838000 wall=6785321
+    ma2182_test.go:104: MA2182 row repeat=false body=1966080 chunks=30 missing=30 unique_missing=30 rep=3 mode=1 calls=270 reused=0 alloc=1306144 cpu=8214000 wall=8037224
+    ma2182_test.go:104: MA2182 row repeat=false body=1966080 chunks=30 missing=30 unique_missing=30 rep=3 mode=0 calls=270 reused=0 alloc=1235944 cpu=6618000 wall=6614985
+    ma2182_test.go:104: MA2182 row repeat=false body=1966080 chunks=30 missing=30 unique_missing=30 rep=4 mode=0 calls=270 reused=0 alloc=160104 cpu=7051000 wall=7083270
+    ma2182_test.go:104: MA2182 row repeat=false body=1966080 chunks=30 missing=30 unique_missing=30 rep=4 mode=1 calls=270 reused=0 alloc=1306144 cpu=6944000 wall=6815507
+    ma2182_test.go:104: MA2182 row repeat=false body=1966080 chunks=30 missing=30 unique_missing=30 rep=5 mode=1 calls=270 reused=0 alloc=230304 cpu=7220000 wall=7239506
+    ma2182_test.go:104: MA2182 row repeat=false body=1966080 chunks=30 missing=30 unique_missing=30 rep=5 mode=0 calls=270 reused=0 alloc=160104 cpu=7176000 wall=7173136
+    ma2182_test.go:104: MA2182 row repeat=false body=1966080 chunks=30 missing=30 unique_missing=30 rep=6 mode=0 calls=270 reused=0 alloc=1235944 cpu=8226000 wall=8272444
+    ma2182_test.go:104: MA2182 row repeat=false body=1966080 chunks=30 missing=30 unique_missing=30 rep=6 mode=1 calls=270 reused=0 alloc=1306144 cpu=7163000 wall=7160316
+--- PASS: TestMA2182RepeatedMissingCDCPricing (2.22s)
+    --- PASS: TestMA2182RepeatedMissingCDCPricing/true (1.92s)
+    --- PASS: TestMA2182RepeatedMissingCDCPricing/false (0.26s)
+PASS
+ok  	zeros3	2.229s
