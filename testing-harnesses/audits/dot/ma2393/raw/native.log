@@ -1,0 +1,44 @@
+=== RUN   TestMA2393AnchorStaging
+=== RUN   TestMA2393AnchorStaging/nginx
+    ma2393_test.go:99: MA2393 exact mode=0 container=bff185a30daf6be2c4cdba748115b9ee82c5c5fc8a7e294c860bb7545b5738e0 target=93a52f2cd66f33f74298efefcaa1fb6554f4df386cc89bd4cee144fbfde6559a bytes=614
+    ma2393_test.go:101: MA2393 row family=nginx rep=0 mode=0 table=262144 anchors=159859 packedEligible=true alloc=5015392 ns=15279527
+    ma2393_test.go:99: MA2393 exact mode=1 container=bff185a30daf6be2c4cdba748115b9ee82c5c5fc8a7e294c860bb7545b5738e0 target=93a52f2cd66f33f74298efefcaa1fb6554f4df386cc89bd4cee144fbfde6559a bytes=614
+    ma2393_test.go:101: MA2393 row family=nginx rep=0 mode=1 table=262144 anchors=159859 packedEligible=true alloc=3556800 ns=5942623
+    ma2393_test.go:101: MA2393 row family=nginx rep=1 mode=1 table=262144 anchors=159859 packedEligible=true alloc=3556064 ns=5877134
+    ma2393_test.go:101: MA2393 row family=nginx rep=1 mode=0 table=262144 anchors=159859 packedEligible=true alloc=5014256 ns=6841314
+    ma2393_test.go:101: MA2393 row family=nginx rep=2 mode=0 table=262144 anchors=159859 packedEligible=true alloc=5014720 ns=6718629
+    ma2393_test.go:101: MA2393 row family=nginx rep=2 mode=1 table=262144 anchors=159859 packedEligible=true alloc=3556064 ns=5984476
+=== RUN   TestMA2393AnchorStaging/zstd
+    ma2393_test.go:99: MA2393 exact mode=0 container=54db52386ba90acd94afedfc55ccf4c90c3106b266ed4bb9c191a0659d124031 target=2a0a93aa1714cc9c4f3b8d946f3571dbec726b664dd432e3c22624a7d624332f bytes=1048
+    ma2393_test.go:101: MA2393 row family=zstd rep=0 mode=0 table=262144 anchors=152356 packedEligible=true alloc=6996976 ns=7477878
+    ma2393_test.go:99: MA2393 exact mode=1 container=54db52386ba90acd94afedfc55ccf4c90c3106b266ed4bb9c191a0659d124031 target=2a0a93aa1714cc9c4f3b8d946f3571dbec726b664dd432e3c22624a7d624332f bytes=1048
+    ma2393_test.go:101: MA2393 row family=zstd rep=0 mode=1 table=262144 anchors=152356 packedEligible=true alloc=5604624 ns=129254751
+    ma2393_test.go:101: MA2393 row family=zstd rep=1 mode=1 table=262144 anchors=152356 packedEligible=true alloc=5604176 ns=35653828
+    ma2393_test.go:101: MA2393 row family=zstd rep=1 mode=0 table=262144 anchors=152356 packedEligible=true alloc=6996784 ns=70727832
+    ma2393_test.go:101: MA2393 row family=zstd rep=2 mode=0 table=262144 anchors=152356 packedEligible=true alloc=6996784 ns=29211237
+    ma2393_test.go:101: MA2393 row family=zstd rep=2 mode=1 table=262144 anchors=152356 packedEligible=true alloc=5604144 ns=6355158
+=== RUN   TestMA2393AnchorStaging/generated
+    ma2393_test.go:99: MA2393 exact mode=0 container=5d18444b62ef36659b7172405fb650e022c3a34bd5aa59fc645123d3337342d1 target=59746a0bb41c1b3c6aa3a09d9e564039b812ab75c93aa25903c2e0c9a40b5267 bytes=3393
+    ma2393_test.go:101: MA2393 row family=generated rep=0 mode=0 table=524288 anchors=262170 packedEligible=true alloc=9045392 ns=22534954
+    ma2393_test.go:99: MA2393 exact mode=1 container=5d18444b62ef36659b7172405fb650e022c3a34bd5aa59fc645123d3337342d1 target=59746a0bb41c1b3c6aa3a09d9e564039b812ab75c93aa25903c2e0c9a40b5267 bytes=3393
+    ma2393_test.go:101: MA2393 row family=generated rep=0 mode=1 table=524288 anchors=262170 packedEligible=true alloc=6620368 ns=22707556
+    ma2393_test.go:101: MA2393 row family=generated rep=1 mode=1 table=524288 anchors=262170 packedEligible=true alloc=6620848 ns=15716049
+    ma2393_test.go:101: MA2393 row family=generated rep=1 mode=0 table=524288 anchors=262170 packedEligible=true alloc=9045200 ns=16274504
+    ma2393_test.go:101: MA2393 row family=generated rep=2 mode=0 table=524288 anchors=262170 packedEligible=true alloc=9045200 ns=15559521
+    ma2393_test.go:101: MA2393 row family=generated rep=2 mode=1 table=524288 anchors=262170 packedEligible=true alloc=6620848 ns=13821288
+=== RUN   TestMA2393AnchorStaging/wide-fallback
+    ma2393_test.go:99: MA2393 exact mode=0 container=a2b8ac51499ea57126317af6014b861ed3554699e8a00c8e176f31eb041d3117 target=468374b9708fb8b5c50481ffe6dc70b6b89f9811427d0ab8325b04a8b15fc268 bytes=339
+    ma2393_test.go:101: MA2393 row family=wide-fallback rep=0 mode=0 table=2097152 anchors=1048230 packedEligible=false alloc=35669664 ns=52978218
+    ma2393_test.go:99: MA2393 exact mode=1 container=a2b8ac51499ea57126317af6014b861ed3554699e8a00c8e176f31eb041d3117 target=468374b9708fb8b5c50481ffe6dc70b6b89f9811427d0ab8325b04a8b15fc268 bytes=339
+    ma2393_test.go:101: MA2393 row family=wide-fallback rep=0 mode=1 table=2097152 anchors=1048230 packedEligible=false alloc=35668992 ns=46269385
+    ma2393_test.go:101: MA2393 row family=wide-fallback rep=1 mode=1 table=2097152 anchors=1048230 packedEligible=false alloc=35668992 ns=39568643
+    ma2393_test.go:101: MA2393 row family=wide-fallback rep=1 mode=0 table=2097152 anchors=1048230 packedEligible=false alloc=35669104 ns=41295179
+    ma2393_test.go:101: MA2393 row family=wide-fallback rep=2 mode=0 table=2097152 anchors=1048230 packedEligible=false alloc=35668992 ns=34511422
+    ma2393_test.go:101: MA2393 row family=wide-fallback rep=2 mode=1 table=2097152 anchors=1048230 packedEligible=false alloc=35668992 ns=37240767
+--- PASS: TestMA2393AnchorStaging (1.26s)
+    --- PASS: TestMA2393AnchorStaging/nginx (0.07s)
+    --- PASS: TestMA2393AnchorStaging/zstd (0.58s)
+    --- PASS: TestMA2393AnchorStaging/generated (0.28s)
+    --- PASS: TestMA2393AnchorStaging/wide-fallback (0.32s)
+PASS
+ok  	zeros3	1.276s
