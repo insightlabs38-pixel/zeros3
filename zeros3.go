@@ -36140,6 +36140,7 @@ type rcTable struct {
 	lens  []int64
 	cnt   []uint32
 	ids   [][16]byte // optional: one UUID per entry (manifests)
+	aux   []uint64   // with ids (manifests, DF82): the object digest's first 8 bytes, low bit 1 when served by a body
 	slots []uint32
 	mask  uint64
 	seed  uint64
@@ -36156,6 +36157,7 @@ func newRCTable(hint int, ids bool) *rcTable {
 	t.keys, t.lens, t.cnt = make([][32]byte, 0, hint), make([]int64, 0, hint), make([]uint32, 0, hint)
 	if ids {
 		t.ids = make([][16]byte, 0, hint)
+		t.aux = make([]uint64, 0, hint)
 	}
 	return t
 }
@@ -36200,6 +36202,7 @@ func (t *rcTable) slot(sum [32]byte) int {
 			t.keys, t.lens, t.cnt = append(t.keys, sum), append(t.lens, 0), append(t.cnt, 0)
 			if t.ids != nil {
 				t.ids = append(t.ids, [16]byte{})
+				t.aux = append(t.aux, 0)
 			}
 			t.slots[h] = uint32(len(t.keys))
 			return len(t.keys) - 1
@@ -36249,7 +36252,7 @@ func (t *rcTable) compact() {
 			p := nt.slot(t.keys[i])
 			nt.cnt[p], nt.lens[p] = t.cnt[i], t.lens[i]
 			if t.ids != nil {
-				nt.ids[p] = t.ids[i]
+				nt.ids[p], nt.aux[p] = t.ids[i], t.aux[i]
 			}
 		}
 	}
@@ -36258,7 +36261,8 @@ func (t *rcTable) compact() {
 }
 
 func (t *rcTable) bytes() int64 {
-	return int64(cap(t.keys))*32 + int64(cap(t.lens))*8 + int64(cap(t.cnt))*4 + int64(cap(t.ids))*16 + int64(len(t.slots))*4
+	return int64(cap(t.keys))*32 + int64(cap(t.lens))*8 + int64(cap(t.cnt))*4 + int64(cap(t.ids))*16 + int64(cap(t.aux))*8 +
+		int64(len(t.slots))*4
 }
 
 // nsCapture is a mark's namespace (DF49): immutable overlay blocks, the frozen overlay, the generation (held by
@@ -36351,11 +36355,81 @@ type liveGraph struct {
 	// flipC, flipM: the chunks and manifests whose count crossed zero since the pack usage counts were taken
 	// (a parity set: present = liveness differs from then); nil until usage counts exist.
 	flipC, flipM map[[32]byte]bool
+	// DF82, authority bodies: every record the persistent roots reach, with the edges it was counted by, and
+	// the committed records nothing persistent reaches (orphan candidates; presence changes only by a logged
+	// mutation, authInvalidate).
+	bodies map[[32]byte]*graphBody
+	zero   map[[32]byte]bool
 }
+
+// graphBody is a live authority record (DF82): its in-edges from live manifests served by it (nMan) and from
+// live records naming it as a base (nBase), and the out-edges it was counted by. The record may be replaced
+// or retired before the graph learns of it, so subtraction uses these edges, never a re-read.
+type graphBody struct {
+	size  int64
+	depth uint8
+	nMan  uint32
+	nBase uint32
+	own   []graphRef
+	bases []xdBaseRef
+}
+
+type graphRef struct {
+	sum [32]byte
+	n   int64
+}
+
+// sameEdges reports that b and o count the same closure.
+func (b *graphBody) sameEdges(o *graphBody) bool {
+	return b.size == o.size && b.depth == o.depth && slices.Equal(b.own, o.own) && slices.Equal(b.bases, o.bases)
+}
+
+// graphBodyOf validates rec as the full scan's authReachCtx.mark does for one record (its own chunks, delta
+// bases, recorded depth within the hard bound) and returns its edges; counts are zero.
+func (s *Store) graphBodyOf(rec *authRecord) (*graphBody, error) {
+	switch {
+	case rec.Form == authFormDelta && len(rec.Bases) == 0:
+		return nil, fmt.Errorf("%w: delta without bases", errAuthCorrupt)
+	case len(rec.Bases) == 0 && rec.Depth != 0, len(rec.Bases) > 0 && rec.Depth == 0:
+		return nil, fmt.Errorf("%w: recorded depth %d inconsistent with its bases", errAuthCorrupt, rec.Depth)
+	case rec.Depth > authHardDepth:
+		return nil, fmt.Errorf("%w: depth %d", errAuthLimit, rec.Depth)
+	}
+	own, err := s.authOwnChunks(rec)
+	if err != nil {
+		return nil, err
+	}
+	return graphBodyFrom(rec, own)
+}
+
+func graphBodyFrom(rec *authRecord, own []chunkRef) (*graphBody, error) {
+	b := &graphBody{size: rec.Size, depth: rec.Depth, own: make([]graphRef, len(own)), bases: slices.Clone(rec.Bases)}
+	for i, c := range own {
+		sum, err := decodeHexSHA256(c.SHA256)
+		if err != nil {
+			return nil, fmt.Errorf("%w: component digest", errAuthCorrupt)
+		}
+		b.own[i] = graphRef{sum, c.Length}
+	}
+	return b, nil
+}
+
+// graphObjKey is the manifest table's aux value for an object digest (served by a body when body is set).
+func graphObjKey(obj [32]byte, body bool) uint64 {
+	k := binary.LittleEndian.Uint64(obj[:8]) &^ 1
+	if body {
+		k |= 1
+	}
+	return k
+}
+
+// graphAuthOn admits stores with authority bodies to the live graph (DF82; false is the DF49 admission, a control).
+var graphAuthOn = true
 
 func newLiveGraph(hint int) *liveGraph {
 	return &liveGraph{chunks: newRCTable(hint, false), mans: newRCTable(hint, true), odd: map[[32]byte]string{},
-		uuids: make(map[[16]byte]uint32, hint), oddIDs: map[string]uint32{}, snaps: map[string]graphSnap{}}
+		uuids: make(map[[16]byte]uint32, hint), oddIDs: map[string]uint32{}, snaps: map[string]graphSnap{},
+		bodies: map[[32]byte]*graphBody{}, zero: map[[32]byte]bool{}}
 }
 
 func (g *liveGraph) has(sum [32]byte) bool {
@@ -36437,8 +36511,12 @@ func (g *liveGraph) manifestID(p int) string {
 
 // bytes estimates the graph's heap: its tables, maps and the loose list.
 func (g *liveGraph) bytes() int64 {
-	return g.chunks.bytes() + g.mans.bytes() + int64(len(g.uuids))*40 + int64(len(g.oddIDs)+len(g.odd))*96 +
-		int64(len(g.snaps))*96 + int64(g.sroots)*64 + int64(cap(g.loose))*32 + int64(len(g.packs))*64
+	n := g.chunks.bytes() + g.mans.bytes() + int64(len(g.uuids))*40 + int64(len(g.oddIDs)+len(g.odd))*96 +
+		int64(len(g.snaps))*96 + int64(g.sroots)*64 + int64(cap(g.loose))*32 + int64(len(g.packs))*64 + int64(len(g.zero))*48
+	for _, b := range g.bodies {
+		n += 160 + int64(cap(b.own))*40 + int64(cap(b.bases))*40
+	}
+	return n
 }
 
 // release drops the graph's generation reference.
@@ -36456,10 +36534,10 @@ func (s *Store) graphDrop() {
 	}
 }
 
-// graphAdmitted: the store keeps no authority bodies and no representation roots (their closures depend on
-// mutable records the graph does not follow).
+// graphAdmitted: the store keeps no representation roots (their closures depend on mutable root files the graph
+// does not follow). Authority bodies are followed through the record change log (DF82).
 func (s *Store) graphAdmitted() bool {
-	return liveGraphOn && !s.authMay() && !s.rep.mayHaveRoots.Load()
+	return liveGraphOn && (graphAuthOn || !s.authMay()) && !s.rep.mayHaveRoots.Load()
 }
 
 // graphSnap is a snapshot the graph counts: the fingerprint of its entries and, while the budget allows, its
@@ -36530,10 +36608,31 @@ func graphSnapPrint(sn *snapshotDescriptorV1) [32]byte {
 type graphBuilder struct {
 	g   *liveGraph
 	bad string
+	// DF82: every record the scan found live (transient roots included) and, per object, the live manifests
+	// it serves; graphInstall counts them.
+	bodies  map[[32]byte]*graphBody
+	served  map[[32]byte]uint32
+	orphans [][32]byte
 }
 
-// root adds one persistent root whose manifest v the scan verified.
-func (b *graphBuilder) root(sha [32]byte, id string, v *reachManifest) {
+// body records one record the scan found live (authReachCtx.onBody).
+func (b *graphBuilder) body(rec *authRecord, own []chunkRef) {
+	if b.bad != "" {
+		return
+	}
+	gb, err := graphBodyFrom(rec, own)
+	if err != nil {
+		b.bad = "authority record"
+		return
+	}
+	if b.bodies == nil {
+		b.bodies = map[[32]byte]*graphBody{}
+	}
+	b.bodies[rec.SHA] = gb
+}
+
+// root adds one persistent root whose manifest v the scan verified; handled: its object is served by a body.
+func (b *graphBuilder) root(sha [32]byte, id string, v *reachManifest, handled bool) {
 	if b.bad != "" {
 		return
 	}
@@ -36549,6 +36648,22 @@ func (b *graphBuilder) root(sha [32]byte, id string, v *reachManifest) {
 		return
 	}
 	g.setID(p, sha, id)
+	obj, err := decodeHexSHA256(v.objSHA)
+	if err != nil {
+		if handled {
+			b.bad = "object digest"
+			return
+		}
+		obj = [32]byte{} // never served by a body
+	}
+	g.mans.aux[p] = graphObjKey(obj, handled)
+	if handled {
+		if b.served == nil {
+			b.served = map[[32]byte]uint32{}
+		}
+		b.served[obj]++
+		return
+	}
 	var prev int64
 	for i := range v.ends {
 		c := g.chunks.slot([32]byte(v.sums[i*32 : i*32+32]))
@@ -36591,8 +36706,8 @@ func (g *liveGraph) packsLost(st *packState) bool {
 // graphInstall makes the builder's graph the store's, bound to the mark's capture, when the scan was clean.
 func (s *Store) graphInstall(ep *maintEpoch, b *graphBuilder, rr *reachabilityResult) bool {
 	s.graphDrop()
-	if b == nil || b.bad != "" || !rr.OK() || rr.authPresent || rr.RepRoots > 0 || len(rr.RepFaults) > 0 ||
-		ep.cap == nil || !s.graphAdmitted() {
+	if b == nil || b.bad != "" || !rr.OK() || rr.authPresent && !graphAuthOn || rr.RepRoots > 0 || len(rr.RepFaults) > 0 ||
+		ep.cap == nil || !s.graphAdmitted() || !b.installBodies(rr) {
 		return false
 	}
 	g := b.g
@@ -36610,6 +36725,55 @@ func (s *Store) graphInstall(ep *maintEpoch, b *graphBuilder, rr *reachabilityRe
 		}
 	}
 	s.graph = g
+	return true
+}
+
+// installBodies counts the scan's live records into the graph (DF82): in-edges from the manifests each serves,
+// then, from the deepest record down (a base is always shallower than its dependents), from the live records
+// naming it, each live record adding its own chunks. Records reached only by this mark's transient roots, and
+// the scan's orphans, become orphan candidates.
+func (b *graphBuilder) installBodies(rr *reachabilityResult) bool {
+	g := b.g
+	for obj, n := range b.served {
+		gb := b.bodies[obj]
+		if gb == nil {
+			return false
+		}
+		gb.nMan = n
+	}
+	order := slices.Collect(maps.Keys(b.bodies))
+	slices.SortFunc(order, func(x, y [32]byte) int {
+		return cmp.Or(cmp.Compare(b.bodies[y].depth, b.bodies[x].depth), bytes.Compare(x[:], y[:]))
+	})
+	for _, sha := range order {
+		gb := b.bodies[sha]
+		if gb.nMan+gb.nBase == 0 {
+			g.zero[sha] = true // reached only by a transient root
+			continue
+		}
+		for _, r := range gb.own {
+			c := g.chunks.slot(r.sum)
+			if g.chunks.cnt[c] > 0 && g.chunks.lens[c] != r.n || !g.chunks.add(c, 1) {
+				return false
+			}
+			g.chunks.lens[c] = r.n
+		}
+		for _, base := range gb.bases {
+			bb := b.bodies[base.SHA]
+			if bb == nil || bb.depth >= gb.depth || bb.size != base.Size {
+				return false
+			}
+			bb.nBase++
+		}
+		g.bodies[sha] = gb
+	}
+	for _, hx := range rr.AuthOrphans {
+		sha, err := decodeHexSHA256(hx)
+		if err != nil {
+			return false
+		}
+		g.zero[sha] = true
+	}
 	return true
 }
 
@@ -36654,6 +36818,14 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 		return res, "a mark in between"
 	case !s.graphAdmitted():
 		return res, "authority or representations"
+	}
+	// DF82: the record change log, taken before any record is read (a later change is in the next log).
+	dirty, over := s.authTakeDirty()
+	if over {
+		return res, "authority log incomplete"
+	}
+	if s.authMay() && len(s.agDamagedRegions()) > 0 {
+		return res, "authority groups damaged"
 	}
 	// The journal, validated as the full scan does.
 	if scan == nil {
@@ -36786,37 +36958,120 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 			return res, "uuid count"
 		}
 	}
+	// DF82: live manifests whose object's record changed since the previous mark may move sides; the table's
+	// object prefix finds them, reading the manifest confirms them.
+	var flips []change
+	if len(dirty) > 0 {
+		prefixes := make(map[uint64]bool, len(dirty))
+		for sha := range dirty {
+			prefixes[graphObjKey(sha, false)] = true
+		}
+		leaving := map[[32]byte]bool{}
+		for _, ch := range changes {
+			leaving[ch.sha] = !ch.add
+		}
+		for i := range g.mans.keys {
+			if g.mans.cnt[i] > 0 && prefixes[g.mans.aux[i]&^1] && !leaving[g.mans.keys[i]] {
+				flips = append(flips, change{sha: g.mans.keys[i], id: g.manifestID(i)})
+			}
+		}
+	}
+	nc := len(changes)
+	changes = append(changes, flips...)
 	parallelForState(len(changes), maintWorkers(), 16, func() *packHandles { return &packHandles{} }, (*packHandles).close,
 		func(h *packHandles, k int) { changes[k].v = s.analyzeManifest(changes[k].id, changes[k].sha, h) })
 	rep.GraphReads += len(changes)
+	changes, flips = changes[:nc], changes[nc:]
 	type chunkDelta struct {
 		net int64
 		n   int64
 	}
 	cd := map[[32]byte]*chunkDelta{}
+	addChunk := func(sum [32]byte, n, sign int64) bool {
+		e := cd[sum]
+		if e == nil {
+			e = &chunkDelta{n: n}
+			cd[sum] = e
+		} else if e.n != n {
+			return false
+		}
+		e.net += sign
+		return true
+	}
+	cdc := func(v *reachManifest, sign int64) bool {
+		var prev int64
+		for i := range v.ends {
+			if !addChunk([32]byte(v.sums[i*32:i*32+32]), v.ends[i]-prev, sign) {
+				return false
+			}
+			prev = v.ends[i]
+		}
+		return true
+	}
+	ga := &graphAuth{s: s, g: g, dirty: dirty, recs: map[[32]byte]*authRecord{}, pend: map[[32]byte]*graphPend{},
+		nodes: map[[32]byte]*graphBody{}, aux: map[[32]byte]uint64{}, zero: map[[32]byte]bool{}, queue: map[[32]byte]bool{},
+		add: addChunk}
 	for _, ch := range changes {
 		v := ch.v
 		if !v.loaded || !v.ok || v.sha != ch.sha || len(v.issues) > 0 {
 			return res, "manifest read"
 		}
-		sign := int64(-1)
-		if ch.add {
-			sign = 1
-		}
-		var prev int64
-		for i := range v.ends {
-			sum := [32]byte(v.sums[i*32 : i*32+32])
-			n := v.ends[i] - prev
-			prev = v.ends[i]
-			e := cd[sum]
-			if e == nil {
-				e = &chunkDelta{n: n}
-				cd[sum] = e
-			} else if e.n != n {
+		obj, objErr := decodeHexSHA256(v.objSHA)
+		if !ch.add {
+			if k := g.mans.aux[g.mans.find(ch.sha)]; k&1 == 1 {
+				if objErr != nil || graphObjKey(obj, true) != k {
+					return res, "manifest side"
+				}
+				ga.serve(obj, v.total, -1)
+			} else if !cdc(v, -1) {
 				return res, "chunk length"
 			}
-			e.net += sign
+			continue
 		}
+		if objErr == nil && ga.present(obj) {
+			ga.serve(obj, v.total, 1)
+			ga.aux[ch.sha] = graphObjKey(obj, true)
+			continue
+		}
+		if !cdc(v, 1) {
+			return res, "chunk length"
+		}
+		ga.aux[ch.sha] = graphObjKey(obj, false)
+	}
+	for _, ch := range flips {
+		v := ch.v
+		if !v.loaded || !v.ok || v.sha != ch.sha || len(v.issues) > 0 {
+			return res, "manifest read"
+		}
+		obj, err := decodeHexSHA256(v.objSHA)
+		if _, logged := dirty[obj]; err != nil || !logged {
+			continue // another object with the same prefix
+		}
+		body, now := g.mans.aux[g.mans.find(ch.sha)]&1 == 1, ga.present(obj)
+		switch {
+		case body && !now:
+			ga.serve(obj, v.total, -1)
+			if !cdc(v, 1) {
+				return res, "chunk length"
+			}
+		case !body && now:
+			ga.serve(obj, v.total, 1)
+			if !cdc(v, -1) {
+				return res, "chunk length"
+			}
+		default:
+			continue
+		}
+		ga.aux[ch.sha] = graphObjKey(obj, now)
+		rep.GraphFlips++
+	}
+	for sha := range dirty {
+		ga.touch(sha)
+	}
+	ga.resolve()
+	rep.GraphRecordReads += ga.reads
+	if ga.why != "" {
+		return res, ga.why
 	}
 	for sum, e := range cd {
 		cnt, n := g.chunks.count(sum)
@@ -36864,6 +37119,7 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 	for id, net := range d.ids {
 		g.addUUID(id, net)
 	}
+	ga.apply()
 	g.roots += d.roots
 	for _, id := range dropped {
 		g.sroots -= len(g.snaps[id].roots)
@@ -36902,18 +37158,28 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 	parallelForState(len(jr), maintWorkers(), 16, func() *packHandles { return &packHandles{} }, (*packHandles).close,
 		func(h *packHandles, k int) { jr[k].v = s.analyzeManifest(jr[k].id, jr[k].sha, h) })
 	rep.GraphReads += len(jr)
+	trBodies := map[[32]byte]bool{}
 	for _, r := range jr {
 		v := r.v
 		if !v.loaded || !v.ok || v.sha != r.sha || len(v.issues) > 0 {
 			return res, "journal root manifest"
+		}
+		tr.manifests.put(r.sha, 0)
+		trIDs[r.id] = true
+		if obj, err := decodeHexSHA256(v.objSHA); err == nil && ga.present(obj) {
+			if !ga.transient(obj, v.total, authHardDepth+1, tr, trBodies) {
+				return res, "journal root record"
+			}
+			continue
+		}
+		if ga.why != "" {
+			return res, ga.why
 		}
 		var prev int64
 		for i := range v.ends {
 			tr.chunks.put([32]byte(v.sums[i*32:i*32+32]), v.ends[i]-prev)
 			prev = v.ends[i]
 		}
-		tr.manifests.put(r.sha, 0)
-		trIDs[r.id] = true
 	}
 	for _, up := range append(slices.Clip(ep.uploads), mk.parts...) {
 		for _, p := range up.parts {
@@ -36987,8 +37253,22 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 	}
 	g.mu.Unlock()
 
+	// DF82: committed records nothing reaches (GC's orphan bodies).
+	res.authPresent = s.authMay()
+	g.mu.RLock()
+	for sha := range g.zero {
+		if !trBodies[sha] {
+			res.AuthOrphans = append(res.AuthOrphans, hex.EncodeToString(sha[:]))
+		}
+	}
+	res.AuthManifests = len(g.bodies) + len(trBodies)
+	g.mu.RUnlock()
+	slices.Sort(res.AuthOrphans)
 	if scan != nil {
 		if why := graphAudit(g, tr, trIDs, scan); why != "" {
+			return res, why
+		}
+		if why := graphAuditBodies(g, trBodies, res.AuthOrphans, scan); why != "" {
 			return res, why
 		}
 		res.graphLive = tr
@@ -37027,6 +37307,16 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 			g.mu.RUnlock()
 			return res, "rotation read"
 		}
+		if k := g.mans.aux[g.mans.find(a.sha)]; k&1 == 1 {
+			// Served by its object's record (DF82): that record must be counted; its CDC list is not live.
+			obj, err := decodeHexSHA256(v.objSHA)
+			if gb := g.bodies[obj]; err != nil || graphObjKey(obj, true) != k || gb == nil || gb.size != v.total {
+				g.mu.RUnlock()
+				log.Printf("zeros3: live graph: manifest %x is not counted on its record; rebuilding", a.sha[:6])
+				return res, "rotation audit"
+			}
+			continue
+		}
 		var prev int64
 		for i := range v.ends {
 			cnt, n := g.chunks.count([32]byte(v.sums[i*32 : i*32+32]))
@@ -37038,7 +37328,30 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 			prev = v.ends[i]
 		}
 	}
+	// DF82: the same slice of the live records is read again and must give the edges they are counted by.
+	var bodyAud [][32]byte
+	for sha := range g.bodies {
+		if int(sha[0])%rot == int(slice) {
+			bodyAud = append(bodyAud, sha)
+		}
+	}
 	g.mu.RUnlock()
+	for _, sha := range bodyAud {
+		rec, err := s.authLoad(sha)
+		rep.GraphRecordReads++
+		if err != nil || rec == nil {
+			return res, "rotation record"
+		}
+		gb, err := s.graphBodyOf(rec)
+		g.mu.RLock()
+		cur := g.bodies[sha]
+		ok := err == nil && cur != nil && cur.sameEdges(gb)
+		g.mu.RUnlock()
+		if !ok {
+			log.Printf("zeros3: live graph: record %x differs from the edges it is counted by; rebuilding", sha[:6])
+			return res, "rotation record audit"
+		}
+	}
 	if err := s.graphPageSlice(c, rot, int(slice)); err != nil {
 		s.nsFailed(err)
 		return res, "namespace page"
@@ -37052,6 +37365,305 @@ func (s *Store) graphMark(ep *maintEpoch, mk *maintMark, rep *MaintReport, scan 
 	res.graphLive = tr
 	res.graphRefs = func(id string) bool { return trIDs[id] || g.refUUID(id) }
 	return res, ""
+}
+
+// ---- authority records in the live graph (DF82) -------------------------------------------------------------
+//
+// A live manifest's effective closure is its CDC chunk list, or, when a committed record serves its object, the
+// record's closure: its own chunks (pieces, or a rep form's representation closure) and, recursively, its bases.
+// The manifest's bytes are immutable (named by SHA-256); the record of its object is not: it can be published,
+// replaced (next generation) or retired with no namespace change. So the graph keeps, beside the manifest and
+// chunk counts, one node per live record with exact in-counts (served manifests, dependent records) and the
+// edges it was counted by, and the manifest table remembers per live manifest which side it is counted on.
+//
+// Every visible record change logs the record's digest (authInvalidate; the maintaining process is the only
+// writer, and a change that names no record marks the log incomplete). A mark takes the log before it reads any
+// record, then:
+//   - manifests leaving zero subtract the side they were counted on; manifests reaching zero are counted on the
+//     side the current records give; live manifests whose object's record appeared or vanished move sides (they
+//     are found by the 8-byte object prefix the table keeps, and confirmed by reading the manifest);
+//   - record nodes are resolved from the deepest down (a base is always shallower than its dependents, as the
+//     full scan's depth check requires), so every in-count change reaches a node before the node is decided:
+//     a node reaching zero subtracts its stored edges, a node leaving zero, or a logged one, is read and
+//     validated as the full scan does; only a node whose count crosses zero, or whose record changed, touches
+//     its bases (counting, not rederivation: Gupta, Mumick and Subrahmanian, SIGMOD 1993);
+//   - orphan candidates (committed, nothing persistent reaches them) change only with a logged record or a node
+//     reaching zero.
+// Anything the full scan would report (a missing or unreadable record, a size or depth inconsistency, a depth
+// beyond the hard bound, an out-of-range count) abandons the graph: the mark runs the full scan instead.
+
+// graphAuth is one mark's advance of the record nodes.
+type graphAuth struct {
+	s     *Store
+	g     *liveGraph
+	dirty map[[32]byte]struct{}
+	recs  map[[32]byte]*authRecord // records read this mark (nil: absent)
+	reads int
+	pend  map[[32]byte]*graphPend
+	nodes map[[32]byte]*graphBody // the new state of every node decided (nil: no longer live)
+	aux   map[[32]byte]uint64     // manifest digest -> its new aux value
+	zero  map[[32]byte]bool       // orphan candidate changes (false: no longer one)
+	add   func(sum [32]byte, n int64, sign int64) bool
+	bkt   [authHardDepth + 1][][32]byte
+	queue map[[32]byte]bool
+	why   string
+}
+
+type graphPend struct {
+	dMan, dBase int64
+	size        int64 // the size its referrers claim (0: none this mark)
+	below       int   // its depth must be below this (referrers' depth)
+}
+
+func (a *graphAuth) load(sha [32]byte) (*authRecord, bool) {
+	if r, ok := a.recs[sha]; ok {
+		return r, true
+	}
+	r, err := a.s.authLoad(sha)
+	a.reads++
+	if err != nil {
+		a.fail("authority record")
+		return nil, false
+	}
+	a.recs[sha] = r
+	return r, true
+}
+
+func (a *graphAuth) fail(why string) {
+	if a.why == "" {
+		a.why = why
+	}
+}
+
+func (a *graphAuth) p(sha [32]byte) *graphPend {
+	e := a.pend[sha]
+	if e == nil {
+		e = &graphPend{below: authHardDepth + 1}
+		a.pend[sha] = e
+	}
+	return e
+}
+
+// claim records a referrer's view of a record: its size and that it is shallower than depth.
+func (a *graphAuth) claim(sha [32]byte, size int64, depth int) {
+	e := a.p(sha)
+	if e.size != 0 && e.size != size {
+		a.fail("authority size")
+	}
+	e.size = size
+	e.below = min(e.below, depth)
+}
+
+// cur is the node's state at the start of this mark's resolution (nil: not live).
+func (a *graphAuth) cur(sha [32]byte) *graphBody {
+	return a.g.bodies[sha]
+}
+
+// touch schedules a node at the depth it is resolved at: the deeper of its counted and current record.
+func (a *graphAuth) touch(sha [32]byte) {
+	if a.queue[sha] || a.why != "" {
+		return
+	}
+	d := -1
+	old := a.cur(sha)
+	if old != nil {
+		d = int(old.depth)
+	}
+	if _, logged := a.dirty[sha]; logged || old == nil {
+		rec, ok := a.load(sha)
+		if !ok {
+			return
+		}
+		if rec != nil {
+			if rec.Depth > authHardDepth {
+				a.fail("authority depth")
+				return
+			}
+			d = max(d, int(rec.Depth))
+		}
+	}
+	if d < 0 {
+		d = 0 // absent and not counted: only its orphan status is decided
+	}
+	a.queue[sha] = true
+	a.bkt[d] = append(a.bkt[d], sha)
+}
+
+// serve counts one manifest (side body) on obj, after checking the record's size against the manifest's.
+func (a *graphAuth) serve(obj [32]byte, total int64, sign int64) {
+	e := a.p(obj)
+	e.dMan += sign
+	if sign > 0 {
+		a.claim(obj, total, authHardDepth+1)
+	}
+	a.touch(obj)
+}
+
+// present reports whether obj has a committed record now (read this mark).
+func (a *graphAuth) present(obj [32]byte) bool {
+	r, ok := a.load(obj)
+	return ok && r != nil
+}
+
+// resolve decides every scheduled node, deepest first.
+func (a *graphAuth) resolve() {
+	for d := authHardDepth; d >= 0 && a.why == ""; d-- {
+		for i := 0; i < len(a.bkt[d]) && a.why == ""; i++ {
+			a.decide(a.bkt[d][i], d)
+		}
+	}
+}
+
+func (a *graphAuth) decide(sha [32]byte, at int) {
+	old := a.cur(sha)
+	e := a.pend[sha]
+	if e == nil {
+		e = &graphPend{below: authHardDepth + 1}
+	}
+	var nMan, nBase int64
+	if old != nil {
+		nMan, nBase = int64(old.nMan), int64(old.nBase)
+	}
+	nMan += e.dMan
+	nBase += e.dBase
+	if nMan < 0 || nBase < 0 || nMan > math.MaxUint32 || nBase > math.MaxUint32 {
+		log.Printf("zeros3: live graph: record %x count out of range; rebuilding", sha[:6])
+		a.fail("authority count")
+		return
+	}
+	live := nMan+nBase > 0
+	_, logged := a.dirty[sha]
+	var nw *graphBody
+	switch {
+	case live && old != nil && !logged:
+		c := *old
+		nw = &c
+	case live:
+		rec, ok := a.load(sha)
+		if !ok {
+			return
+		}
+		if rec == nil {
+			a.fail("authority record missing")
+			return
+		}
+		gb, err := a.s.graphBodyOf(rec)
+		if err != nil {
+			a.fail("authority record invalid")
+			return
+		}
+		if int(gb.depth) > at {
+			a.fail("authority depth")
+			return
+		}
+		if old != nil && (gb.size != old.size || nBase > 0 && gb.depth > old.depth) {
+			a.fail("authority record changed under a dependent")
+			return
+		}
+		nw = gb
+	}
+	if nw != nil {
+		if e.size != 0 && nw.size != e.size || int(nw.depth) >= e.below {
+			a.fail("authority size or depth")
+			return
+		}
+		nw.nMan, nw.nBase = uint32(nMan), uint32(nBase)
+	}
+	same := old != nil && nw != nil && old.sameEdges(nw)
+	if old != nil && !same {
+		for _, r := range old.own {
+			if !a.add(r.sum, r.n, -1) {
+				a.fail("chunk length")
+				return
+			}
+		}
+		for _, b := range old.bases {
+			if _, decided := a.nodes[b.SHA]; decided {
+				a.fail("authority depth order")
+				return
+			}
+			a.p(b.SHA).dBase--
+			a.touch(b.SHA)
+		}
+	}
+	if nw != nil && !same {
+		for _, r := range nw.own {
+			if !a.add(r.sum, r.n, 1) {
+				a.fail("chunk length")
+				return
+			}
+		}
+		for _, b := range nw.bases {
+			if _, decided := a.nodes[b.SHA]; decided {
+				a.fail("authority depth order")
+				return
+			}
+			a.p(b.SHA).dBase++
+			a.claim(b.SHA, b.Size, int(nw.depth))
+			a.touch(b.SHA)
+		}
+	}
+	a.nodes[sha] = nw
+	switch {
+	case live:
+		a.zero[sha] = false
+	case old != nil && !logged:
+		a.zero[sha] = true // counted until now, so committed; unchanged since (not logged)
+	default:
+		a.zero[sha] = a.present(sha)
+	}
+}
+
+// apply installs the decided nodes and orphan candidates (under g.mu).
+func (a *graphAuth) apply() {
+	g := a.g
+	for sha, nw := range a.nodes {
+		if nw == nil {
+			delete(g.bodies, sha)
+		} else {
+			g.bodies[sha] = nw
+		}
+	}
+	for sha, z := range a.zero {
+		if z {
+			g.zero[sha] = true
+		} else {
+			delete(g.zero, sha)
+		}
+	}
+	for sha, k := range a.aux {
+		if p := g.mans.find(sha); p >= 0 {
+			g.mans.aux[p] = k
+		}
+	}
+}
+
+// transient adds the closure of a record serving a transient root to tr, unless the graph already counts it.
+func (a *graphAuth) transient(sha [32]byte, size int64, below int, tr *liveSet, seen map[[32]byte]bool) bool {
+	if gb := a.g.bodies[sha]; gb != nil {
+		return gb.size == size && int(gb.depth) < below
+	}
+	if seen[sha] {
+		return true
+	}
+	rec, ok := a.load(sha)
+	if !ok || rec == nil {
+		return false
+	}
+	gb, err := a.s.graphBodyOf(rec)
+	if err != nil || gb.size != size || int(gb.depth) >= below {
+		return false
+	}
+	seen[sha] = true
+	for _, r := range gb.own {
+		tr.chunks.put(r.sum, r.n)
+	}
+	for _, b := range gb.bases {
+		if !a.transient(b.SHA, b.Size, int(gb.depth), tr, seen) {
+			return false
+		}
+	}
+	return true
 }
 
 // graphAudit compares the graph plus this mark's transient roots with a full scan's live set: the same chunks
@@ -37094,6 +37706,36 @@ func graphAudit(g *liveGraph, tr *liveSet, trIDs map[string]bool, scan *reachabi
 	}
 	if inG != len(g.uuids)+len(g.oddIDs) {
 		return "audit: extra manifest UUIDs"
+	}
+	return ""
+}
+
+// graphAuditBodies compares the graph's live records (plus those this mark's transient roots reach) and its
+// orphans with a full scan's (DF82).
+func graphAuditBodies(g *liveGraph, trBodies map[[32]byte]bool, orphans []string, scan *reachabilityResult) string {
+	g.mu.RLock()
+	defer g.mu.RUnlock()
+	n := 0
+	for _, hx := range scan.AuthLive {
+		sha, err := decodeHexSHA256(hx)
+		if err != nil {
+			return "audit: record digest"
+		}
+		if g.bodies[sha] == nil && !trBodies[sha] {
+			return "audit: record missing"
+		}
+		n++
+	}
+	for sha := range trBodies {
+		if g.bodies[sha] != nil {
+			n++ // counted twice above
+		}
+	}
+	if n != len(g.bodies)+len(trBodies) {
+		return "audit: extra records"
+	}
+	if !slices.Equal(orphans, scan.AuthOrphans) {
+		return "audit: orphan records"
 	}
 	return ""
 }
@@ -37508,6 +38150,9 @@ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
 	seenManifest := make([]bool, len(uniq))
 	rctx := s.newRepReachCtx(&res)
 	actx := s.newAuthReachCtx(&res)
+	if o.graph != nil {
+		actx.onBody = o.graph.body
+	}
 	if o.dependencies && res.authPresent {
 		res.authRoots = make(map[[32]byte]bool)
 		res.directChunks = newDigestTable(1024)
@@ -37612,9 +38257,6 @@ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
 					break
 				}
 				o.memo.keep(st.sha, v, &res)
-				if o.graph != nil && !st.jr {
-					o.graph.root(st.sha, st.uuid, v)
-				}
 				if o.cur != nil && st.scope == scopeCurrent {
 					o.cur(st.bucket, st.key, st.size, v, "")
 				}
@@ -37622,10 +38264,14 @@ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
 				res.ManifestSHA[st.uuid] = st.sha
 				// A manifest whose content has a valid authoritative body is rooted through
 				// that body; its CDC chunk list is then only a virtual index. Any doubt keeps the list.
-				if !actx.observe(manifestV1{ObjectSHA256: v.objSHA, TotalLength: v.total}, func(chunks []chunkRef) {
+				handled := actx.observe(manifestV1{ObjectSHA256: v.objSHA, TotalLength: v.total}, func(chunks []chunkRef) {
 					want(st.scope, st.bucket, st.key, nil, chunks, false)
-				}) {
+				})
+				if !handled {
 					want(st.scope, st.bucket, st.key, v, nil, true)
+				}
+				if o.graph != nil && !st.jr {
+					o.graph.root(st.sha, st.uuid, v, handled)
 				}
 				// The optional representation of a live manifest is part of the same root:
 				// its chunks are wanted (and observed) beside the manifest's own.
@@ -44297,8 +44943,12 @@ type MaintReport struct {
 	GraphReads  int    `json:"graph_manifest_reads,omitempty"`
 	GraphChecks int    `json:"graph_chunk_checks,omitempty"`
 	GraphBytes  int64  `json:"graph_bytes,omitempty"`
-	YieldMicros int64  `json:"yield_us,omitempty"`
-	PaceMicros  int64  `json:"pace_us,omitempty"`
+	// DF82: authority records the graph read (changed, newly live, transient and the rotation slice), and live
+	// manifests that moved between their CDC list and their object's record.
+	GraphRecordReads int   `json:"graph_record_reads,omitempty"`
+	GraphFlips       int   `json:"graph_side_moves,omitempty"`
+	YieldMicros      int64 `json:"yield_us,omitempty"`
+	PaceMicros       int64 `json:"pace_us,omitempty"`
 
 	CandidatePacks      int   `json:"candidate_packs"`
 	RewriteSourceBytes  int64 `json:"rewrite_source_bytes,omitempty"`
@@ -44522,6 +45172,7 @@ func (s *Store) markLive(ep *maintEpoch, mk *maintMark, opt MaintOptions, obs ro
 		n = g.mans.live
 	}
 	b := &graphBuilder{g: newLiveGraph(n)}
+	s.authTakeDirty() // the scan reads every record after this; a later change is in the next mark's log (DF82)
 	rr, err := s.reachabilityScanOpts(reachOpts{mark: mk, graph: b})
 	if err != nil {
 		s.graphDrop()
@@ -45243,7 +45894,12 @@ func (s *Store) maintSwap(ep *maintEpoch, carry *packCarry, condemned [][32]byte
 func (s *Store) maintUnlinkFiles(ep *maintEpoch, files []doomedFile, rep *MaintReport) error {
 	const batch = 256
 	dirs := map[string]bool{}
-	authTouched := false
+	var authGone [][32]byte // body records removed (DF82: the live graph's change log, on every exit)
+	defer func() {
+		if len(authGone) > 0 {
+			s.authInvalidate(authGone...)
+		}
+	}()
 	var kept []doomedFile // revived body records
 	for lo := 0; lo < len(files); lo += batch {
 		part := files[lo:min(lo+batch, len(files))]
@@ -45275,7 +45931,7 @@ func (s *Store) maintUnlinkFiles(ep *maintEpoch, files []doomedFile, rep *MaintR
 			rerr := os.Remove(f.path)
 			if f.kind == fileAuthBody {
 				s.auth.pubMu.Unlock()
-				authTouched = true
+				authGone = append(authGone, f.sha)
 			}
 			if rerr != nil && !os.IsNotExist(rerr) {
 				err = rerr
@@ -45296,8 +45952,12 @@ func (s *Store) maintUnlinkFiles(ep *maintEpoch, files []doomedFile, rep *MaintR
 			}
 		}
 		if err == nil && len(grouped) > 0 {
+			for _, f := range part {
+				if f.kind == fileAuthGrouped && !slices.Contains(revived, f.key) {
+					authGone = append(authGone, f.sha)
+				}
+			}
 			err = s.maintRetireGrouped(part, grouped, rep)
-			authTouched = true
 		}
 		ep.pins.release(keys, ch, true)
 		if err != nil {
@@ -45308,10 +45968,6 @@ func (s *Store) maintUnlinkFiles(ep *maintEpoch, files []doomedFile, rep *MaintR
 		if err := s.maintDropBrokenRevived(ep, kept, dirs, rep); err != nil {
 			return err
 		}
-		authTouched = true
-	}
-	if authTouched {
-		s.authInvalidate()
 	}
 	for _, d := range slices.Sorted(maps.Keys(dirs)) {
 		if err := syncDir(d); err != nil {
@@ -45331,7 +45987,7 @@ func (s *Store) maintUnlinkFiles(ep *maintEpoch, files []doomedFile, rep *MaintR
 func (s *Store) maintDropBrokenRevived(ep *maintEpoch, kept []doomedFile, dirs map[string]bool, rep *MaintReport) error {
 	for changed := true; changed; {
 		changed = false
-		s.authInvalidate()
+		s.authInvalidateMoved()
 		for i := 0; i < len(kept); i++ {
 			f := kept[i]
 			keys := [][32]byte{f.key}
@@ -45365,7 +46021,7 @@ func (s *Store) maintDropBrokenRevived(ep *maintEpoch, kept []doomedFile, dirs m
 				kept = slices.Delete(kept, i, i+1)
 				i--
 				changed = true
-				s.authInvalidate()
+				s.authInvalidate(f.sha)
 			}
 		}
 	}
@@ -91524,6 +92180,12 @@ type authState struct {
 	vidx map[[32]byte]authVLoc
 	vkey [2]uint64 // journal sequence and authority generation the index was built at
 	gen  atomic.Uint64
+
+	// DF82: the records whose visible state (present, absent, replaced) changed since the live graph last took
+	// the log (authTakeDirty). over: a change was made without naming its records, or the log overflowed.
+	dmu       sync.Mutex
+	dirty     map[[32]byte]struct{}
+	dirtyOver bool
 }
 
 func (s *Store) authDir() string { return filepath.Join(s.root, "bodies") }
@@ -91735,12 +92397,13 @@ func (s *Store) authPublishChecked(rec *authRecord, recoverCorrupt bool) error {
 	fireTestHook(hookAuthAfterFormat)
 	s.auth.pubMu.Lock()
 	defer s.auth.pubMu.Unlock()
+	// Logged on every exit, a failed write included: it may have committed before its error (DF82).
+	defer s.authInvalidate(rec.SHA)
 	if s.agOn() {
 		fireTestHook(hookAuthBeforeWrite)
 		if err := s.authWriteGrouped(rec, data, recoverCorrupt); err != nil {
 			return err
 		}
-		s.authInvalidate()
 		fireTestHook(hookAuthPublished)
 		return nil
 	}
@@ -91795,7 +92458,6 @@ func (s *Store) authPublishChecked(rec *authRecord, recoverCorrupt bool) error {
 	if err := syncDir(dir); err != nil {
 		return err
 	}
-	s.authInvalidate()
 	fireTestHook(hookAuthPublished)
 	return nil
 }
@@ -91847,8 +92509,42 @@ func (s *Store) authCheckClosure(rec *authRecord) error {
 	return nil
 }
 
-func (s *Store) authInvalidate() {
+// authInvalidate records that the visible records of shas changed (published, replaced or removed). A call
+// that names no record marks the change log incomplete, so the live graph rebuilds (DF82).
+func (s *Store) authInvalidate(shas ...[32]byte) {
 	s.auth.gen.Add(1)
+	a := &s.auth
+	a.dmu.Lock()
+	if len(shas) == 0 {
+		a.dirtyOver = true
+	} else if !a.dirtyOver {
+		if a.dirty == nil {
+			a.dirty = make(map[[32]byte]struct{}, len(shas))
+		}
+		for _, sha := range shas {
+			a.dirty[sha] = struct{}{}
+		}
+		if len(a.dirty) > graphLogCap {
+			a.dirty, a.dirtyOver = nil, true
+		}
+	}
+	a.dmu.Unlock()
+}
+
+// authInvalidateMoved drops cached record locations after records moved without changing what any visible
+// record says (group compaction and regrouping copy frames verbatim).
+func (s *Store) authInvalidateMoved() {
+	s.auth.gen.Add(1)
+}
+
+// authTakeDirty returns and resets the change log (DF82).
+func (s *Store) authTakeDirty() (map[[32]byte]struct{}, bool) {
+	a := &s.auth
+	a.dmu.Lock()
+	defer a.dmu.Unlock()
+	d, over := a.dirty, a.dirtyOver
+	a.dirty, a.dirtyOver = nil, false
+	return d, over
 }
 
 // authRetire removes a record. Callers must have proven no live manifest
@@ -94246,6 +94942,8 @@ type authReachCtx struct {
 	faulty  map[[32]byte]bool
 	live    map[[32]byte]bool
 	depth   map[[32]byte]int
+	// onBody (DF82, the live graph's builder) is told each record the scan found live, with its own chunks.
+	onBody func(rec *authRecord, own []chunkRef)
 }
 
 func (s *Store) newAuthReachCtx(res *reachabilityResult) *authReachCtx {
@@ -94318,22 +95016,10 @@ func (a *authReachCtx) mark(sha [32]byte, want func([]chunkRef), path map[[32]by
 	}
 	path[sha] = true
 	defer delete(path, sha)
-	var own []chunkRef
-	switch rec.Form {
-	case authFormPin, authFormDelta:
-		for _, p := range rec.Pieces {
-			own = append(own, chunkRef{SHA256: hex.EncodeToString(p.SHA[:]), Length: p.Len})
-		}
-	case authFormRep:
-		cl, cerr := a.s.repClosureOf(rec.Root)
-		if cerr == nil {
-			cerr = authRepBasesMatch(rec, cl)
-		}
-		if cerr != nil {
-			a.fault(sha, cerr)
-			return 0, cerr
-		}
-		own = cl.chunks
+	own, cerr := a.s.authOwnChunks(rec)
+	if cerr != nil {
+		a.fault(sha, cerr)
+		return 0, cerr
 	}
 	maxD := 0
 	if rec.Form == authFormDelta && len(rec.Bases) == 0 {
@@ -94362,6 +95048,9 @@ func (a *authReachCtx) mark(sha [32]byte, want func([]chunkRef), path map[[32]by
 	a.visited[sha] = true
 	a.live[sha] = true
 	a.depth[sha] = int(rec.Depth)
+	if a.onBody != nil {
+		a.onBody(rec, own)
+	}
 	a.recs[sha] = &authRecord{SHA: rec.SHA, Size: rec.Size, Depth: rec.Depth, Form: rec.Form} // later lookups need only the summary
 	if len(own) > 0 {
 		want(own)
@@ -94376,6 +95065,29 @@ func (a *authReachCtx) mark(sha [32]byte, want func([]chunkRef), path map[[32]by
 	}
 	a.res.AuthLogicalBytes += rec.Size
 	return int(rec.Depth), nil
+}
+
+// authOwnChunks is the chunks a record names itself (not through its bases): a pin's or delta's pieces, a rep
+// form's representation closure, which must declare the record's bases. One definition for the full scan and
+// the live graph (DF82).
+func (s *Store) authOwnChunks(rec *authRecord) ([]chunkRef, error) {
+	var own []chunkRef
+	switch rec.Form {
+	case authFormPin, authFormDelta:
+		for _, p := range rec.Pieces {
+			own = append(own, chunkRef{SHA256: hex.EncodeToString(p.SHA[:]), Length: p.Len})
+		}
+	case authFormRep:
+		cl, err := s.repClosureOf(rec.Root)
+		if err == nil {
+			err = authRepBasesMatch(rec, cl)
+		}
+		if err != nil {
+			return nil, err
+		}
+		own = cl.chunks
+	}
+	return own, nil
 }
 
 // observe reports whether the manifest's content is served by an authoritative
@@ -110990,6 +111702,9 @@ func (s *Store) authRetireMany(shas [][32]byte, missingOK bool) error {
 
 func (s *Store) authRetireManyLocked(shas [][32]byte, missingOK bool) error {
 	defer s.maintTouch()
+	if len(shas) > 0 {
+		defer s.authInvalidate(shas...) // on every exit: a tomb may be durable before a later step fails (DF82)
+	}
 	var tombs [][]byte
 	var grouped, files [][32]byte
 	for _, sha := range shas {
@@ -111034,7 +111749,6 @@ func (s *Store) authRetireManyLocked(shas [][32]byte, missingOK bool) error {
 			return err
 		}
 	}
-	s.authInvalidate()
 	return nil
 }
 
@@ -111211,7 +111925,7 @@ func (s *Store) agRewrite(victims []*agGroup, rep *AGReport) error {
 		return err
 	}
 	fireTestHook(hookAGUnlinked)
-	s.authInvalidate()
+	s.authInvalidateMoved() // frames copied verbatim; a dropped tomb's legacy file was unlinked first
 	return nil
 }
 
@@ -111257,7 +111971,7 @@ func (s *Store) agRegroupLocked(rep *AGReport) error {
 	rep.Regrouped += len(moved)
 	rep.LegacyUnlinked += len(stale)
 	if len(moved)+len(stale) > 0 {
-		s.authInvalidate()
+		s.authInvalidateMoved() // legacy records moved into the log unchanged; stale copies were superseded
 	}
 	return nil
 }
