@@ -1,0 +1,46 @@
+=== RUN   TestMA2190SignedRemoteCompactIndexHoldout
+    ma2190_test.go:112: MA2190 row index_reload=false rep=0 mode=0 signed=21 indexes=3 compact=0 remote_bytes=0 alloc=1057736 cpu=5168000 wall=4263097
+    ma2190_test.go:112: MA2190 row index_reload=false rep=0 mode=1 signed=21 indexes=3 compact=3 remote_bytes=0 alloc=1058584 cpu=4480000 wall=4042103
+    ma2190_test.go:112: MA2190 row index_reload=false rep=0 mode=2 signed=21 indexes=3 compact=3 remote_bytes=0 alloc=1057592 cpu=4264000 wall=3750164
+    ma2190_test.go:112: MA2190 row index_reload=false rep=1 mode=1 signed=21 indexes=3 compact=3 remote_bytes=0 alloc=1057576 cpu=4851000 wall=3920701
+    ma2190_test.go:112: MA2190 row index_reload=false rep=1 mode=2 signed=21 indexes=3 compact=3 remote_bytes=0 alloc=1057592 cpu=3909000 wall=3309944
+    ma2190_test.go:112: MA2190 row index_reload=false rep=1 mode=0 signed=21 indexes=3 compact=0 remote_bytes=0 alloc=1057560 cpu=4190000 wall=3573968
+    ma2190_test.go:112: MA2190 row index_reload=false rep=2 mode=2 signed=21 indexes=3 compact=3 remote_bytes=0 alloc=1057592 cpu=3716000 wall=3085391
+    ma2190_test.go:112: MA2190 row index_reload=false rep=2 mode=0 signed=21 indexes=3 compact=0 remote_bytes=0 alloc=1057640 cpu=4223000 wall=3567708
+    ma2190_test.go:112: MA2190 row index_reload=false rep=2 mode=1 signed=21 indexes=3 compact=3 remote_bytes=0 alloc=1057576 cpu=4575000 wall=6181258
+    ma2190_test.go:112: MA2190 row index_reload=false rep=3 mode=0 signed=21 indexes=3 compact=0 remote_bytes=0 alloc=1057576 cpu=2903000 wall=2691988
+    ma2190_test.go:112: MA2190 row index_reload=false rep=3 mode=1 signed=21 indexes=3 compact=3 remote_bytes=0 alloc=1057560 cpu=5431000 wall=4437540
+    ma2190_test.go:112: MA2190 row index_reload=false rep=3 mode=2 signed=21 indexes=3 compact=3 remote_bytes=0 alloc=1057976 cpu=4555000 wall=3745886
+    ma2190_test.go:112: MA2190 row index_reload=false rep=4 mode=1 signed=21 indexes=3 compact=3 remote_bytes=0 alloc=1059112 cpu=3839000 wall=3195217
+    ma2190_test.go:112: MA2190 row index_reload=false rep=4 mode=2 signed=21 indexes=3 compact=3 remote_bytes=0 alloc=1059064 cpu=5045000 wall=4114258
+    ma2190_test.go:112: MA2190 row index_reload=false rep=4 mode=0 signed=21 indexes=3 compact=0 remote_bytes=0 alloc=1057576 cpu=4657000 wall=3927195
+    ma2190_test.go:112: MA2190 row index_reload=false rep=5 mode=2 signed=21 indexes=3 compact=3 remote_bytes=0 alloc=1057576 cpu=4534000 wall=3720338
+    ma2190_test.go:112: MA2190 row index_reload=false rep=5 mode=0 signed=21 indexes=3 compact=0 remote_bytes=0 alloc=1057624 cpu=3875000 wall=3419995
+    ma2190_test.go:112: MA2190 row index_reload=false rep=5 mode=1 signed=21 indexes=3 compact=3 remote_bytes=0 alloc=1057672 cpu=4450000 wall=3359254
+    ma2190_test.go:112: MA2190 row index_reload=false rep=6 mode=0 signed=21 indexes=3 compact=0 remote_bytes=0 alloc=1057848 cpu=3702000 wall=3052411
+    ma2190_test.go:112: MA2190 row index_reload=false rep=6 mode=1 signed=21 indexes=3 compact=3 remote_bytes=0 alloc=1057576 cpu=4024000 wall=3380166
+    ma2190_test.go:112: MA2190 row index_reload=false rep=6 mode=2 signed=21 indexes=3 compact=3 remote_bytes=0 alloc=1057592 cpu=3833000 wall=3304541
+    ma2190_test.go:112: MA2190 row index_reload=true rep=0 mode=0 signed=21 indexes=1 compact=0 remote_bytes=0 alloc=1152832 cpu=3705000 wall=3190655
+    ma2190_test.go:112: MA2190 row index_reload=true rep=0 mode=1 signed=21 indexes=1 compact=1 remote_bytes=0 alloc=1140608 cpu=4581000 wall=3871721
+    ma2190_test.go:112: MA2190 row index_reload=true rep=0 mode=2 signed=21 indexes=1 compact=1 remote_bytes=0 alloc=1143440 cpu=4053000 wall=3525135
+    ma2190_test.go:112: MA2190 row index_reload=true rep=1 mode=1 signed=21 indexes=1 compact=1 remote_bytes=0 alloc=1141552 cpu=4337000 wall=3475724
+    ma2190_test.go:112: MA2190 row index_reload=true rep=1 mode=2 signed=21 indexes=1 compact=1 remote_bytes=0 alloc=1144544 cpu=4473000 wall=3669646
+    ma2190_test.go:112: MA2190 row index_reload=true rep=1 mode=0 signed=21 indexes=1 compact=0 remote_bytes=0 alloc=1152944 cpu=4132000 wall=3440586
+    ma2190_test.go:112: MA2190 row index_reload=true rep=2 mode=2 signed=21 indexes=1 compact=1 remote_bytes=0 alloc=1143312 cpu=4485000 wall=3762842
+    ma2190_test.go:112: MA2190 row index_reload=true rep=2 mode=0 signed=21 indexes=1 compact=0 remote_bytes=0 alloc=1152832 cpu=4585000 wall=3787214
+    ma2190_test.go:112: MA2190 row index_reload=true rep=2 mode=1 signed=21 indexes=1 compact=1 remote_bytes=0 alloc=1140624 cpu=4371000 wall=3653523
+    ma2190_test.go:112: MA2190 row index_reload=true rep=3 mode=0 signed=21 indexes=1 compact=0 remote_bytes=0 alloc=1152832 cpu=4144000 wall=3497357
+    ma2190_test.go:112: MA2190 row index_reload=true rep=3 mode=1 signed=21 indexes=1 compact=1 remote_bytes=0 alloc=1140624 cpu=3439000 wall=2954503
+    ma2190_test.go:112: MA2190 row index_reload=true rep=3 mode=2 signed=21 indexes=1 compact=1 remote_bytes=0 alloc=1143312 cpu=3086000 wall=2644176
+    ma2190_test.go:112: MA2190 row index_reload=true rep=4 mode=1 signed=21 indexes=1 compact=1 remote_bytes=0 alloc=1140624 cpu=3101000 wall=2663375
+    ma2190_test.go:112: MA2190 row index_reload=true rep=4 mode=2 signed=21 indexes=1 compact=1 remote_bytes=0 alloc=1143360 cpu=3940000 wall=3414952
+    ma2190_test.go:112: MA2190 row index_reload=true rep=4 mode=0 signed=21 indexes=1 compact=0 remote_bytes=0 alloc=1152816 cpu=3600000 wall=3061860
+    ma2190_test.go:112: MA2190 row index_reload=true rep=5 mode=2 signed=21 indexes=1 compact=1 remote_bytes=0 alloc=1143312 cpu=3443000 wall=2943953
+    ma2190_test.go:112: MA2190 row index_reload=true rep=5 mode=0 signed=21 indexes=1 compact=0 remote_bytes=0 alloc=1152832 cpu=3574000 wall=3033588
+    ma2190_test.go:112: MA2190 row index_reload=true rep=5 mode=1 signed=21 indexes=1 compact=1 remote_bytes=0 alloc=1140624 cpu=3642000 wall=3037554
+    ma2190_test.go:112: MA2190 row index_reload=true rep=6 mode=0 signed=21 indexes=1 compact=0 remote_bytes=0 alloc=1152832 cpu=3693000 wall=3235517
+    ma2190_test.go:112: MA2190 row index_reload=true rep=6 mode=1 signed=21 indexes=1 compact=1 remote_bytes=0 alloc=1140624 cpu=3194000 wall=2744618
+    ma2190_test.go:112: MA2190 row index_reload=true rep=6 mode=2 signed=21 indexes=1 compact=1 remote_bytes=0 alloc=1143312 cpu=4148000 wall=3513611
+--- PASS: TestMA2190SignedRemoteCompactIndexHoldout (0.57s)
+PASS
+ok  	zeros3	0.578s

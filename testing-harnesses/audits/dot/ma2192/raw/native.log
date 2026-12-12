@@ -1,0 +1,8 @@
+=== RUN   TestMA2192RemoteIndexActualCacheBudget
+    ma2192_test.go:97: MA2192 row mode=0 charged=false n=2 wire=4032 budget=4224 kept=2 reported=4032 backing=4992 parses=2
+    ma2192_test.go:97: MA2192 row mode=1 charged=false n=2 wire=4032 budget=4224 kept=2 reported=4032 backing=4128 parses=2
+    ma2192_test.go:97: MA2192 row mode=0 charged=true n=2 wire=4032 budget=4224 kept=1 reported=2544 backing=2544 parses=20
+    ma2192_test.go:97: MA2192 row mode=1 charged=true n=2 wire=4032 budget=4224 kept=2 reported=4128 backing=4128 parses=2
+--- PASS: TestMA2192RemoteIndexActualCacheBudget (0.54s)
+PASS
+ok  	zeros3	0.555s

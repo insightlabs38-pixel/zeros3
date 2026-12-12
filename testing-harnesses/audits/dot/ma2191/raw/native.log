@@ -1,0 +1,49 @@
+=== RUN   TestMA2191RemoteLRUThroughSignedReads
+    ma2191_test.go:124: MA2191 row shape=single packs=24 rep=0 mode=0 signed=128 mru=256 near=0 other=0 get_bytes=0 alloc=5589192 cpu=26666000 wall=22743852
+    ma2191_test.go:124: MA2191 row shape=single packs=24 rep=0 mode=1 signed=128 mru=256 near=0 other=0 get_bytes=0 alloc=5592400 cpu=28940000 wall=22454107
+    ma2191_test.go:124: MA2191 row shape=single packs=24 rep=0 mode=2 signed=128 mru=256 near=0 other=0 get_bytes=0 alloc=5589712 cpu=27374000 wall=22226173
+    ma2191_test.go:124: MA2191 row shape=single packs=24 rep=1 mode=1 signed=128 mru=256 near=0 other=0 get_bytes=0 alloc=5593504 cpu=28003000 wall=23344873
+    ma2191_test.go:124: MA2191 row shape=single packs=24 rep=1 mode=2 signed=128 mru=256 near=0 other=0 get_bytes=0 alloc=5594288 cpu=27552000 wall=22031725
+    ma2191_test.go:124: MA2191 row shape=single packs=24 rep=1 mode=0 signed=128 mru=256 near=0 other=0 get_bytes=0 alloc=5589616 cpu=27131000 wall=22530220
+    ma2191_test.go:124: MA2191 row shape=single packs=24 rep=2 mode=2 signed=128 mru=256 near=0 other=0 get_bytes=0 alloc=5589696 cpu=25518000 wall=20343531
+    ma2191_test.go:124: MA2191 row shape=single packs=24 rep=2 mode=0 signed=128 mru=256 near=0 other=0 get_bytes=0 alloc=5623168 cpu=27824000 wall=22080057
+    ma2191_test.go:124: MA2191 row shape=single packs=24 rep=2 mode=1 signed=128 mru=256 near=0 other=0 get_bytes=0 alloc=5660976 cpu=30335000 wall=23025953
+    ma2191_test.go:124: MA2191 row shape=single packs=24 rep=3 mode=0 signed=128 mru=256 near=0 other=0 get_bytes=0 alloc=5589680 cpu=24929000 wall=19664491
+    ma2191_test.go:124: MA2191 row shape=single packs=24 rep=3 mode=1 signed=128 mru=256 near=0 other=0 get_bytes=0 alloc=5589552 cpu=27613000 wall=22020824
+    ma2191_test.go:124: MA2191 row shape=single packs=24 rep=3 mode=2 signed=128 mru=256 near=0 other=0 get_bytes=0 alloc=5591280 cpu=583861000 wall=504607195
+    ma2191_test.go:124: MA2191 row shape=single packs=24 rep=4 mode=1 signed=128 mru=256 near=0 other=0 get_bytes=0 alloc=5622416 cpu=68727000 wall=59599898
+    ma2191_test.go:124: MA2191 row shape=single packs=24 rep=4 mode=2 signed=128 mru=256 near=0 other=0 get_bytes=0 alloc=5654976 cpu=37380000 wall=29307245
+    ma2191_test.go:124: MA2191 row shape=single packs=24 rep=4 mode=0 signed=128 mru=256 near=0 other=0 get_bytes=0 alloc=5589648 cpu=29940000 wall=24030046
+    ma2191_test.go:124: MA2191 row shape=alternating packs=24 rep=0 mode=0 signed=128 mru=128 near=128 other=0 get_bytes=0 alloc=5591536 cpu=36112000 wall=29812494
+    ma2191_test.go:124: MA2191 row shape=alternating packs=24 rep=0 mode=1 signed=128 mru=128 near=128 other=0 get_bytes=0 alloc=5591120 cpu=32813000 wall=25636032
+    ma2191_test.go:124: MA2191 row shape=alternating packs=24 rep=0 mode=2 signed=128 mru=128 near=128 other=0 get_bytes=0 alloc=5625312 cpu=26329000 wall=22257970
+    ma2191_test.go:124: MA2191 row shape=alternating packs=24 rep=1 mode=1 signed=128 mru=128 near=128 other=0 get_bytes=0 alloc=5593808 cpu=15229000 wall=14831176
+    ma2191_test.go:124: MA2191 row shape=alternating packs=24 rep=1 mode=2 signed=128 mru=128 near=128 other=0 get_bytes=0 alloc=5591952 cpu=35913000 wall=31587659
+    ma2191_test.go:124: MA2191 row shape=alternating packs=24 rep=1 mode=0 signed=128 mru=128 near=128 other=0 get_bytes=0 alloc=5591088 cpu=39423000 wall=32184618
+    ma2191_test.go:124: MA2191 row shape=alternating packs=24 rep=2 mode=2 signed=128 mru=128 near=128 other=0 get_bytes=0 alloc=5658880 cpu=33424000 wall=27415429
+    ma2191_test.go:124: MA2191 row shape=alternating packs=24 rep=2 mode=0 signed=128 mru=128 near=128 other=0 get_bytes=0 alloc=5592400 cpu=31352000 wall=25636202
+    ma2191_test.go:124: MA2191 row shape=alternating packs=24 rep=2 mode=1 signed=128 mru=128 near=128 other=0 get_bytes=0 alloc=5591136 cpu=34372000 wall=26020221
+    ma2191_test.go:124: MA2191 row shape=alternating packs=24 rep=3 mode=0 signed=128 mru=128 near=128 other=0 get_bytes=0 alloc=5591168 cpu=32526000 wall=25275052
+    ma2191_test.go:124: MA2191 row shape=alternating packs=24 rep=3 mode=1 signed=128 mru=128 near=128 other=0 get_bytes=0 alloc=5591248 cpu=28997000 wall=23208248
+    ma2191_test.go:124: MA2191 row shape=alternating packs=24 rep=3 mode=2 signed=128 mru=128 near=128 other=0 get_bytes=0 alloc=5591648 cpu=29777000 wall=23615196
+    ma2191_test.go:124: MA2191 row shape=alternating packs=24 rep=4 mode=1 signed=128 mru=128 near=128 other=0 get_bytes=0 alloc=5593752 cpu=31757000 wall=24769437
+    ma2191_test.go:124: MA2191 row shape=alternating packs=24 rep=4 mode=2 signed=128 mru=128 near=128 other=0 get_bytes=0 alloc=5658848 cpu=33516000 wall=27380171
+    ma2191_test.go:124: MA2191 row shape=alternating packs=24 rep=4 mode=0 signed=128 mru=128 near=128 other=0 get_bytes=0 alloc=5591664 cpu=35846000 wall=30257718
+    ma2191_test.go:124: MA2191 row shape=varied packs=24 rep=0 mode=0 signed=128 mru=153 near=1 other=102 get_bytes=0 alloc=5594832 cpu=32190000 wall=25361649
+    ma2191_test.go:124: MA2191 row shape=varied packs=24 rep=0 mode=1 signed=128 mru=153 near=1 other=102 get_bytes=0 alloc=5594864 cpu=28200000 wall=22289764
+    ma2191_test.go:124: MA2191 row shape=varied packs=24 rep=0 mode=2 signed=128 mru=153 near=1 other=102 get_bytes=0 alloc=5594832 cpu=29791000 wall=24135295
+    ma2191_test.go:124: MA2191 row shape=varied packs=24 rep=1 mode=1 signed=128 mru=153 near=1 other=102 get_bytes=0 alloc=5597456 cpu=27080000 wall=21479617
+    ma2191_test.go:124: MA2191 row shape=varied packs=24 rep=1 mode=2 signed=128 mru=153 near=1 other=102 get_bytes=0 alloc=5594704 cpu=28500000 wall=22905916
+    ma2191_test.go:124: MA2191 row shape=varied packs=24 rep=1 mode=0 signed=128 mru=153 near=1 other=102 get_bytes=0 alloc=5594864 cpu=29903000 wall=24127553
+    ma2191_test.go:124: MA2191 row shape=varied packs=24 rep=2 mode=2 signed=128 mru=153 near=1 other=102 get_bytes=0 alloc=5594864 cpu=32548000 wall=24801790
+    ma2191_test.go:124: MA2191 row shape=varied packs=24 rep=2 mode=0 signed=128 mru=153 near=1 other=102 get_bytes=0 alloc=5595296 cpu=29765000 wall=24064404
+    ma2191_test.go:124: MA2191 row shape=varied packs=24 rep=2 mode=1 signed=128 mru=153 near=1 other=102 get_bytes=0 alloc=5594832 cpu=28684000 wall=23459316
+    ma2191_test.go:124: MA2191 row shape=varied packs=24 rep=3 mode=0 signed=128 mru=153 near=1 other=102 get_bytes=0 alloc=5594832 cpu=25798000 wall=20814875
+    ma2191_test.go:124: MA2191 row shape=varied packs=24 rep=3 mode=1 signed=128 mru=153 near=1 other=102 get_bytes=0 alloc=5594816 cpu=31373000 wall=26034282
+    ma2191_test.go:124: MA2191 row shape=varied packs=24 rep=3 mode=2 signed=128 mru=153 near=1 other=102 get_bytes=0 alloc=5595232 cpu=37825000 wall=30359582
+    ma2191_test.go:124: MA2191 row shape=varied packs=24 rep=4 mode=1 signed=128 mru=153 near=1 other=102 get_bytes=0 alloc=5594848 cpu=29864000 wall=24208135
+    ma2191_test.go:124: MA2191 row shape=varied packs=24 rep=4 mode=2 signed=128 mru=153 near=1 other=102 get_bytes=0 alloc=5594944 cpu=32347000 wall=25967833
+    ma2191_test.go:124: MA2191 row shape=varied packs=24 rep=4 mode=0 signed=128 mru=153 near=1 other=102 get_bytes=0 alloc=5595472 cpu=27573000 wall=22103196
+--- PASS: TestMA2191RemoteLRUThroughSignedReads (2.30s)
+PASS
+ok  	zeros3	2.317s
