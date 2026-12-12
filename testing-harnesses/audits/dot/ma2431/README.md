@@ -1,0 +1,6 @@
+# MA2431: measure decoded verification scheduling metadata retention
+
+MA2426 found a read-only DF87 preview retaining each fully decoded authRecord just to choose the proof context size and first-base order. Use ZeroS3's actual DF84/85 auth record encoder and decoder in an isolated scheduler-lifetime probe. Compare the existing-shaped record-pointer job with a size/first-base-only job. Exact job SHA, byte size and base ordering fields must match. Read Go live heap after forced GC with the job table and original encoded input still alive. This is not an actual DF87 deep-verify benchmark and intentionally leaves its duplicate record reads, failure handling and wider proof budgets untouched. No modification to DF87.
+
+## Result
+All 15 pairs had identical canonical scheduling field digests. Median live heap beyond the original encoded fixture for 8,192 jobs: one-piece pins 2.42→0.590 MB; 128-piece pins 46.07→0.590 MB; 128-piece delta metadata 46.47→0.590 MB. Both variants decoded every record, so these are retained-heap numbers after GC, not total allocation, RSS, physical I/O, or real proof-pass savings. Use this scale proof to prioritize the narrowed job header once the DF87 implementation is frozen. Keep the independent resolver read and recency semantics as controls.

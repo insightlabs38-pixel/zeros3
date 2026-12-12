@@ -1,0 +1,25 @@
+=== RUN   TestMA2431VerificationMetadataLifetime
+=== RUN   TestMA2431VerificationMetadataLifetime/pins-short
+    ma2431_test.go:115: MA2431 row lane=pins-short rep=0 n=8192 parts=1 rich=2424848 compact=589952 sha=4bde0e7ba9c3b2777e9bf2e7c478672dc37edfcd6b741e14d0d6b931339129b0
+    ma2431_test.go:115: MA2431 row lane=pins-short rep=1 n=8192 parts=1 rich=2424848 compact=589128 sha=4bde0e7ba9c3b2777e9bf2e7c478672dc37edfcd6b741e14d0d6b931339129b0
+    ma2431_test.go:115: MA2431 row lane=pins-short rep=2 n=8192 parts=1 rich=2424152 compact=589840 sha=4bde0e7ba9c3b2777e9bf2e7c478672dc37edfcd6b741e14d0d6b931339129b0
+    ma2431_test.go:115: MA2431 row lane=pins-short rep=3 n=8192 parts=1 rich=2424848 compact=589128 sha=4bde0e7ba9c3b2777e9bf2e7c478672dc37edfcd6b741e14d0d6b931339129b0
+    ma2431_test.go:115: MA2431 row lane=pins-short rep=4 n=8192 parts=1 rich=2424136 compact=589840 sha=4bde0e7ba9c3b2777e9bf2e7c478672dc37edfcd6b741e14d0d6b931339129b0
+=== RUN   TestMA2431VerificationMetadataLifetime/pins-wide
+    ma2431_test.go:115: MA2431 row lane=pins-wide rep=0 n=8192 parts=128 rich=46071808 compact=589840 sha=f0a710640699fc626f55debaca2056e719011f7636bf2b721934412af5b4cf16
+    ma2431_test.go:115: MA2431 row lane=pins-wide rep=1 n=8192 parts=128 rich=46071824 compact=589128 sha=f0a710640699fc626f55debaca2056e719011f7636bf2b721934412af5b4cf16
+    ma2431_test.go:115: MA2431 row lane=pins-wide rep=2 n=8192 parts=128 rich=46071112 compact=589840 sha=f0a710640699fc626f55debaca2056e719011f7636bf2b721934412af5b4cf16
+    ma2431_test.go:115: MA2431 row lane=pins-wide rep=3 n=8192 parts=128 rich=46071824 compact=589128 sha=f0a710640699fc626f55debaca2056e719011f7636bf2b721934412af5b4cf16
+    ma2431_test.go:115: MA2431 row lane=pins-wide rep=4 n=8192 parts=128 rich=46071112 compact=589840 sha=f0a710640699fc626f55debaca2056e719011f7636bf2b721934412af5b4cf16
+=== RUN   TestMA2431VerificationMetadataLifetime/deltas-wide
+    ma2431_test.go:115: MA2431 row lane=deltas-wide rep=0 n=8192 parts=128 rich=46465024 compact=589840 sha=7009e660956337c91bc396337849fcfbfa6dc75ec84be7d0b6e48a4b70fad3ae
+    ma2431_test.go:115: MA2431 row lane=deltas-wide rep=1 n=8192 parts=128 rich=46465040 compact=589128 sha=7009e660956337c91bc396337849fcfbfa6dc75ec84be7d0b6e48a4b70fad3ae
+    ma2431_test.go:115: MA2431 row lane=deltas-wide rep=2 n=8192 parts=128 rich=46464328 compact=589952 sha=7009e660956337c91bc396337849fcfbfa6dc75ec84be7d0b6e48a4b70fad3ae
+    ma2431_test.go:115: MA2431 row lane=deltas-wide rep=3 n=8192 parts=128 rich=46465040 compact=589240 sha=7009e660956337c91bc396337849fcfbfa6dc75ec84be7d0b6e48a4b70fad3ae
+    ma2431_test.go:115: MA2431 row lane=deltas-wide rep=4 n=8192 parts=128 rich=46464440 compact=589840 sha=7009e660956337c91bc396337849fcfbfa6dc75ec84be7d0b6e48a4b70fad3ae
+--- PASS: TestMA2431VerificationMetadataLifetime (2.09s)
+    --- PASS: TestMA2431VerificationMetadataLifetime/pins-short (0.07s)
+    --- PASS: TestMA2431VerificationMetadataLifetime/pins-wide (1.36s)
+    --- PASS: TestMA2431VerificationMetadataLifetime/deltas-wide (0.66s)
+PASS
+ok  	zeros3	2.107s
