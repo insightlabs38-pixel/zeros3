@@ -1,0 +1,33 @@
+    ma1838_test.go:100: MA1832 row records=192 pending_second=64 exact=true
+--- PASS: TestMA1832BorrowedWindowsFinishAndAbort (0.94s)
+--- PASS: TestMA1838RawCapacityBound (0.00s)
+--- PASS: TestDF45ProducerIdentity (4.28s)
+--- PASS: TestP3_RepackPipelineWritesIdenticalPacks (0.47s)
+--- PASS: TestP3_RepackCrashPointsWithPipelinedStaging (3.05s)
+--- PASS: TestRepack_LiveDataSpanningPacksAndMultipleOutputs (0.02s)
+ok  	zeros3	8.763s
+    ma1838_test.go:100: MA1832 row records=192 pending_second=64 exact=true
+--- PASS: TestMA1832BorrowedWindowsFinishAndAbort (3.04s)
+--- PASS: TestMA1838RawCapacityBound (0.00s)
+--- PASS: TestP3_RepackPipelineWritesIdenticalPacks (4.03s)
+--- PASS: TestP3_RepackCrashPointsWithPipelinedStaging (30.31s)
+--- PASS: TestRepack_LiveDataSpanningPacksAndMultipleOutputs (0.05s)
+ok  	zeros3	38.464s
+zeros3-amd64: go1.27.0
+	path	command-line-arguments
+	build	-buildmode=exe
+	build	-compiler=gc
+	build	CGO_ENABLED=0
+	build	GOARCH=amd64
+	build	GOOS=linux
+	build	GOAMD64=v1
+6d67b95a184ca88a036e4bf9a7b2a854ffc32c6c02d84ca9d233966107b1b87e  zeros3-amd64
+zeros3-arm64: go1.27.0
+	path	command-line-arguments
+	build	-buildmode=exe
+	build	-compiler=gc
+	build	CGO_ENABLED=0
+	build	GOARCH=arm64
+	build	GOOS=linux
+	build	GOARM64=v8.0
+2f04953def91cc106bcf1507aa1b4ca0d6ebaa74f6f71390f53629684926f91b  zeros3-arm64
