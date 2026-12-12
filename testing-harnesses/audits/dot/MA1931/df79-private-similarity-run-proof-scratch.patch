@@ -1,0 +1,159 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -98679,6 +98679,18 @@
+ }
+ 
+ func openAuthSimilarityRun(src io.ReaderAt, size int64) (*authSimilarityRun, error) {
++	return openAuthSimilarityRunScratch(src, size, nil)
++}
++
++// Scratch is private to one serial verification scan. Returned runs
++// never retain its decoded directory.
++type authSimilarityOpenScratch struct {
++	raw   []byte
++	typed []uint32
++	body  *bufio.Reader
++}
++
++func openAuthSimilarityRunScratch(src io.ReaderAt, size int64, scratch *authSimilarityOpenScratch) (*authSimilarityRun, error) {
+ 	var header [authSimilarityRunHeader + 4]byte
+ 	if size < int64(len(header)) {
+ 		return nil, fmt.Errorf("%w: truncated header", errAuthSimilarityRun)
+@@ -98702,12 +98714,28 @@
+ 	if gen == 0 || count > math.MaxUint32 || size != layout.base+int64(count)*int64(layout.entry)+4 {
+ 		return nil, fmt.Errorf("%w: generation, count, or file size", errAuthSimilarityRun)
+ 	}
+-	directory := make([]byte, int(layout.base)-layout.header)
++	dirBytes := int(layout.base) - layout.header
++	var directory []byte
++	if scratch == nil {
++		directory = make([]byte, dirBytes)
++	} else {
++		if cap(scratch.raw) < dirBytes {
++			scratch.raw = make([]byte, dirBytes)
++		}
++		directory = scratch.raw[:dirBytes]
++	}
+ 	if _, err := src.ReadAt(directory, int64(layout.header)); err != nil {
+ 		return nil, err
+ 	}
+-	r := &authSimilarityRun{authSimilarityLayout: layout, src: src, size: size,
+-		generation: gen, count: uint32(count), directory: make([]uint32, len(directory)/4)}
++	r := &authSimilarityRun{authSimilarityLayout: layout, src: src, size: size, generation: gen, count: uint32(count)}
++	if scratch == nil {
++		r.directory = make([]uint32, dirBytes/4)
++	} else {
++		if cap(scratch.typed) < dirBytes/4 {
++			scratch.typed = make([]uint32, dirBytes/4)
++		}
++		r.directory = scratch.typed[:dirBytes/4]
++	}
+ 	var prev uint32
+ 	for i := range r.directory {
+ 		off := binary.LittleEndian.Uint32(directory[i*4:])
+@@ -98725,7 +98753,20 @@
+ 	verified.Write(header[:layout.header])
+ 	verified.Write(directory)
+ 	body := io.NewSectionReader(src, layout.base, size-layout.base-4)
+-	reader := bufio.NewReaderSize(io.TeeReader(body, verified), 64<<10)
++	input := io.TeeReader(body, verified)
++	var reader *bufio.Reader
++	if scratch == nil {
++		reader = bufio.NewReaderSize(input, 64<<10)
++	} else {
++		size := scanBufSize(size-layout.base-4, 64<<10)
++		if scratch.body == nil || scratch.body.Size() < size {
++			scratch.body = bufio.NewReaderSize(input, size)
++		} else {
++			scratch.body.Reset(input)
++		}
++		reader = scratch.body
++		defer reader.Reset(nil)
++	}
+ 	var raw [authSimilarityMaxEntry]byte
+ 	for bucket := 0; bucket+1 < len(r.directory); bucket++ {
+ 		start, end := r.directory[bucket], r.directory[bucket+1]
+@@ -98752,6 +98793,9 @@
+ 	}
+ 	sha.Write(trailer[:])
+ 	sha.Sum(r.digest[:0])
++	if scratch != nil {
++		r.directory = nil
++	}
+ 	return r, nil
+ }
+ 
+@@ -99814,12 +99858,13 @@
+ 	if err := catalog.Close(); err != nil {
+ 		return report, err
+ 	}
++	var scratch authSimilarityOpenScratch
+ 	for _, desc := range report.Runs {
+ 		f, err := os.Open(filepath.Join(report.Directory, desc.Name))
+ 		if err != nil {
+ 			return report, err
+ 		}
+-		run, err := openVerifiedAuthSimilarityRun(f, report, desc)
++		run, err := openVerifiedAuthSimilarityRunScratch(f, report, desc, &scratch)
+ 		if err := errors.Join(err, f.Close()); err != nil {
+ 			return report, err
+ 		}
+@@ -99861,6 +99906,10 @@
+ }
+ 
+ func openVerifiedAuthSimilarityRun(f *os.File, report authSimilarityStageReport, desc authSimilarityStageRun) (*authSimilarityRun, error) {
++	return openVerifiedAuthSimilarityRunScratch(f, report, desc, nil)
++}
++
++func openVerifiedAuthSimilarityRunScratch(f *os.File, report authSimilarityStageReport, desc authSimilarityStageRun, scratch *authSimilarityOpenScratch) (*authSimilarityRun, error) {
+ 	st, err := f.Stat()
+ 	if err != nil {
+ 		return nil, err
+@@ -99868,7 +99917,7 @@
+ 	if !st.Mode().IsRegular() {
+ 		return nil, fmt.Errorf("similarity run %s must be a regular file", desc.Name)
+ 	}
+-	run, err := openAuthSimilarityRun(f, st.Size())
++	run, err := openAuthSimilarityRunScratch(f, st.Size(), scratch)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+@@ -100148,20 +100197,24 @@
+ 	if err := verifyAuthSimilarityCatalog(catalog, report); err != nil {
+ 		return nil, err
+ 	}
++	var scratch authSimilarityOpenScratch
+ 	for i, desc := range report.Runs {
+ 		f, err := os.Open(filepath.Join(report.Directory, desc.Name))
+ 		if err != nil {
+ 			return nil, err
+ 		}
+ 		q.files = append(q.files, f)
+-		run, err := openVerifiedAuthSimilarityRun(f, report, desc)
++		var run *authSimilarityRun
++		// Older verified runs fetch one bucket instead of retaining the
++		// decoded directory, so that proof can use private reusable scratch.
++		if i < len(report.Runs)-authSimilarityCachedDirectories {
++			run, err = openVerifiedAuthSimilarityRunScratch(f, report, desc, &scratch)
++		} else {
++			run, err = openVerifiedAuthSimilarityRun(f, report, desc)
++		}
+ 		if err != nil {
+ 			return nil, err
+ 		}
+-		// Older verified runs can fetch one bucket without retaining their full directory.
+-		if i < len(report.Runs)-authSimilarityCachedDirectories {
+-			run.directory = nil
+-		}
+ 		q.runs = append(q.runs, run)
+ 	}
+ 	ok = true
+@@ -105916,7 +105969,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1f22c2ed799a891ce982ca1ca1291701b654ff65c1ce12182f549619663dda5e"
++const rgProducerSource = "0805c7de48592fb32cc1a70909b6df23586210a0576cc176244de4c5354f6541"
+ 
+ // END rgProducerSource
+ 
