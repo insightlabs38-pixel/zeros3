@@ -1,0 +1,66 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA2441/128/stock-2         	    4545	     26212 ns/op	   31145 B/op	      41 allocs/op
+BenchmarkMA2441/128/stock-2         	    4682	     30109 ns/op	   31144 B/op	      41 allocs/op
+BenchmarkMA2441/128/stock-2         	    3102	     34557 ns/op	   31144 B/op	      41 allocs/op
+BenchmarkMA2441/128/stock-2         	    4290	     27335 ns/op	   31144 B/op	      41 allocs/op
+BenchmarkMA2441/128/stock-2         	    4698	     27543 ns/op	   31144 B/op	      41 allocs/op
+BenchmarkMA2441/128/reserve-2       	    5421	     22735 ns/op	   18136 B/op	      32 allocs/op
+BenchmarkMA2441/128/reserve-2       	    5150	     23203 ns/op	   18136 B/op	      32 allocs/op
+BenchmarkMA2441/128/reserve-2       	    5461	     24087 ns/op	   18136 B/op	      32 allocs/op
+BenchmarkMA2441/128/reserve-2       	    4598	     23770 ns/op	   18136 B/op	      32 allocs/op
+BenchmarkMA2441/128/reserve-2       	    5826	     25938 ns/op	   18136 B/op	      32 allocs/op
+BenchmarkMA2441/128/compare-2       	    2762	     75310 ns/op	   11304 B/op	      21 allocs/op
+BenchmarkMA2441/128/compare-2       	    7942	     19238 ns/op	   11304 B/op	      21 allocs/op
+BenchmarkMA2441/128/compare-2       	    6820	     19686 ns/op	   11304 B/op	      21 allocs/op
+BenchmarkMA2441/128/compare-2       	    7424	     20435 ns/op	   11304 B/op	      21 allocs/op
+BenchmarkMA2441/128/compare-2       	    8002	     19811 ns/op	   11304 B/op	      21 allocs/op
+BenchmarkMA2441/1024/stock-2        	     655	    173918 ns/op	  245416 B/op	      54 allocs/op
+BenchmarkMA2441/1024/stock-2        	     686	    179600 ns/op	  245416 B/op	      54 allocs/op
+BenchmarkMA2441/1024/stock-2        	     649	    214538 ns/op	  245416 B/op	      54 allocs/op
+BenchmarkMA2441/1024/stock-2        	     481	    218693 ns/op	  245416 B/op	      54 allocs/op
+BenchmarkMA2441/1024/stock-2        	     680	    176659 ns/op	  245416 B/op	      54 allocs/op
+BenchmarkMA2441/1024/reserve-2      	    1174	     96393 ns/op	  132056 B/op	      38 allocs/op
+BenchmarkMA2441/1024/reserve-2      	    1066	    112255 ns/op	  132056 B/op	      38 allocs/op
+BenchmarkMA2441/1024/reserve-2      	    1034	    107753 ns/op	  132056 B/op	      38 allocs/op
+BenchmarkMA2441/1024/reserve-2      	    1130	    105433 ns/op	  132056 B/op	      38 allocs/op
+BenchmarkMA2441/1024/reserve-2      	     777	    133682 ns/op	  132056 B/op	      38 allocs/op
+BenchmarkMA2441/1024/compare-2      	    1327	     88759 ns/op	   83496 B/op	      21 allocs/op
+BenchmarkMA2441/1024/compare-2      	    1243	    254003 ns/op	   83496 B/op	      21 allocs/op
+BenchmarkMA2441/1024/compare-2      	    1182	    100736 ns/op	   83496 B/op	      21 allocs/op
+BenchmarkMA2441/1024/compare-2      	    1308	     90843 ns/op	   83496 B/op	      21 allocs/op
+BenchmarkMA2441/1024/compare-2      	    1320	     90132 ns/op	   83496 B/op	      21 allocs/op
+BenchmarkMA2441/8195/stock-2        	      68	   1575935 ns/op	 1954472 B/op	     340 allocs/op
+BenchmarkMA2441/8195/stock-2        	      96	   1332090 ns/op	 1954472 B/op	     340 allocs/op
+BenchmarkMA2441/8195/stock-2        	      91	   1461871 ns/op	 1954472 B/op	     340 allocs/op
+BenchmarkMA2441/8195/stock-2        	      93	   1217046 ns/op	 1954472 B/op	     340 allocs/op
+BenchmarkMA2441/8195/stock-2        	      76	   1486603 ns/op	 1954472 B/op	     340 allocs/op
+BenchmarkMA2441/8195/reserve-2      	     140	    809143 ns/op	  760168 B/op	     200 allocs/op
+BenchmarkMA2441/8195/reserve-2      	     144	    827990 ns/op	  760168 B/op	     200 allocs/op
+BenchmarkMA2441/8195/reserve-2      	     152	    781171 ns/op	  760168 B/op	     200 allocs/op
+BenchmarkMA2441/8195/reserve-2      	     145	    819082 ns/op	  760168 B/op	     200 allocs/op
+BenchmarkMA2441/8195/reserve-2      	     130	    890460 ns/op	  760168 B/op	     200 allocs/op
+BenchmarkMA2441/8195/compare-2      	     232	    542910 ns/op	   88184 B/op	      69 allocs/op
+BenchmarkMA2441/8195/compare-2      	     235	    507239 ns/op	   88184 B/op	      69 allocs/op
+BenchmarkMA2441/8195/compare-2      	     224	    527264 ns/op	   88184 B/op	      69 allocs/op
+BenchmarkMA2441/8195/compare-2      	     100	   2336285 ns/op	   88184 B/op	      69 allocs/op
+BenchmarkMA2441/8195/compare-2      	     222	    539016 ns/op	   88184 B/op	      69 allocs/op
+BenchmarkMA2441/32777/stock-2       	      21	   5113085 ns/op	 7811496 B/op	    1283 allocs/op
+BenchmarkMA2441/32777/stock-2       	      30	   4396307 ns/op	 7811496 B/op	    1283 allocs/op
+BenchmarkMA2441/32777/stock-2       	      30	   3953778 ns/op	 7811496 B/op	    1283 allocs/op
+BenchmarkMA2441/32777/stock-2       	      24	   4234750 ns/op	 7811496 B/op	    1283 allocs/op
+BenchmarkMA2441/32777/stock-2       	      25	   4572321 ns/op	 7811496 B/op	    1283 allocs/op
+BenchmarkMA2441/32777/reserve-2     	      38	   2974089 ns/op	 2911656 B/op	     731 allocs/op
+BenchmarkMA2441/32777/reserve-2     	      38	   2929467 ns/op	 2911656 B/op	     731 allocs/op
+BenchmarkMA2441/32777/reserve-2     	      34	   3003072 ns/op	 2911656 B/op	     731 allocs/op
+BenchmarkMA2441/32777/reserve-2     	      43	   2750927 ns/op	 2911656 B/op	     731 allocs/op
+BenchmarkMA2441/32777/reserve-2     	      44	   2722721 ns/op	 2911656 B/op	     731 allocs/op
+BenchmarkMA2441/32777/compare-2     	      57	   2036985 ns/op	  102264 B/op	     213 allocs/op
+BenchmarkMA2441/32777/compare-2     	      52	   2117113 ns/op	  102264 B/op	     213 allocs/op
+BenchmarkMA2441/32777/compare-2     	      52	   2037843 ns/op	  102264 B/op	     213 allocs/op
+BenchmarkMA2441/32777/compare-2     	      52	   2056089 ns/op	  102264 B/op	     213 allocs/op
+BenchmarkMA2441/32777/compare-2     	      55	   4030193 ns/op	  102264 B/op	     213 allocs/op
+PASS
+ok  	zeros3	8.054s
