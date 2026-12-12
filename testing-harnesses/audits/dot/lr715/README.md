@@ -1,0 +1,8 @@
+# LR715: bound the exact-span cache under repeated and mixed reuse
+Four rotated arms (two stocks, 128 KiB and 256 KiB), four repeats, three release archives (nginx, curl, zstd), 32 objects each, eight clients at shaped 100 Mbit/s. Exact repeat, rotated ranges, and half-repeat/half-rotated bursts, five waves each. All 34,560 signed responses matched expected bytes and status. Cache reset per trace; held-out zstd has seven raw records as well as native records.
+
+- 256 KiB: exact repeats used ~11–19% fewer cumulative remote bytes, 27–47% less process CPU, and 17–25% less wave wall time versus the two stock labels. The first repeat eliminated extra GETs for nginx and curl. The zstd fixture still had residual demand, but first-repeat bytes fell ~69%. Exact-repeat peak charge was 161–173 kB, so 128 KiB cannot hold the whole repeated footprint.
+- Bursts: the 256 KiB cap lowered cumulative bytes ~5–8%; 128 KiB saved less. Rotated ranges barely hit and retained stock fetched bytes, with aggregate wall near parity. Keep normal whole-chunk promotion on those misses.
+- This was an additional 256 KiB prototype budget, not an equal-memory production comparison. Test a per-store key, the same total decoded budget and the relevant expiry/epoch boundaries before selecting any default. No published product behavior was changed.
+
+Reproduce with bash lr715/run.sh, then python3 lr715/analyze.py lr715/raw/native.log. To recover the committed raw receipt, concatenate raw/native.log.gz.b64.part-00 through 02, then base64-decode and gzip-decompress; decoded SHA-256 ad4307fcf3d057f2c9a9761e7da16f1717471ebac563751abbb54e2e28852ebda.
