@@ -1,0 +1,93 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -45917,28 +45917,43 @@
+ 			add(doomedFile{authPinKey(sha), s.authPath(sha), fi.Size(), fileAuthBody, sha})
+ 		}
+ 	}
+-	walk := func(dir string, visit func(path string, d fs.DirEntry) bool) error {
+-		err := filepath.WalkDir(dir, func(path string, d fs.DirEntry, err error) error {
+-			if err != nil {
+-				if os.IsNotExist(err) {
+-					return nil
+-				}
+-				return err
+-			}
+-			if d.IsDir() {
++	walk := func(root string, visit func(parent string, d fs.DirEntry) bool) error {
++		info, err := os.Lstat(root)
++		if err != nil {
++			if os.IsNotExist(err) {
+ 				return nil
+ 			}
+-			if !visit(path, d) {
+-				return filepath.SkipAll
++			return err
++		}
++		if !info.IsDir() {
++			visit(filepath.Dir(root), fs.FileInfoToDirEntry(info))
++			return nil
++		}
++		var recur func(string) error
++		recur = func(parent string) error {
++			entries, err := os.ReadDir(parent)
++			if err != nil && !os.IsNotExist(err) {
++				return err
++			}
++			for _, d := range entries {
++				if d.IsDir() {
++					if err := recur(filepath.Join(parent, d.Name())); err != nil {
++						return err
++					}
++				} else if !visit(parent, d) {
++					return filepath.SkipAll
++				}
+ 			}
+ 			return nil
+-		})
+-		if os.IsNotExist(err) {
++		}
++		err = recur(root)
++		if err == filepath.SkipAll {
+ 			return nil
+ 		}
+ 		return err
+ 	}
+-	err := walk(filepath.Join(s.root, "chunks"), func(path string, d fs.DirEntry) bool {
++
++	err := walk(filepath.Join(s.root, "chunks"), func(parent string, d fs.DirEntry) bool {
+ 		sum, ok := hexDigest(d.Name())
+ 		if !ok || live.has(sum) {
+ 			return true
+@@ -45947,12 +45962,12 @@
+ 		if err != nil || !old(fi) {
+ 			return true
+ 		}
+-		return add(doomedFile{sum, path, fi.Size(), fileChunk, [32]byte{}})
++		return add(doomedFile{sum, filepath.Join(parent, d.Name()), fi.Size(), fileChunk, [32]byte{}})
+ 	})
+ 	if err != nil {
+ 		return nil, fmt.Errorf("maintenance: scanning chunks: %w", err)
+ 	}
+-	err = walk(filepath.Join(s.root, "manifests"), func(path string, d fs.DirEntry) bool {
++	err = walk(filepath.Join(s.root, "manifests"), func(parent string, d fs.DirEntry) bool {
+ 		uuid, ok := strings.CutSuffix(d.Name(), ".json")
+ 		if !ok || rr.refManifest(uuid) {
+ 			return true
+@@ -45961,7 +45976,7 @@
+ 		if err != nil || !old(fi) {
+ 			return true
+ 		}
+-		return add(doomedFile{uuidPinKey(uuid), path, fi.Size(), fileManifest, [32]byte{}})
++		return add(doomedFile{uuidPinKey(uuid), filepath.Join(parent, d.Name()), fi.Size(), fileManifest, [32]byte{}})
+ 	})
+ 	if err != nil {
+ 		return nil, fmt.Errorf("maintenance: scanning manifests: %w", err)
+@@ -107547,7 +107562,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "20bdaf881ac64920ae74da7e42ae95c93b6faee6f4f60e5071396949181a4894"
++const rgProducerSource = "bbdaa815226db705270fe6b61fc3e18f7b26b60eece76c72c9d41df5cef787a2"
+ 
+ // END rgProducerSource
+ 

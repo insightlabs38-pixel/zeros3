@@ -32,3 +32,7 @@ uses the newer caller and graph tests rather than changing another branch.
   Real source images, media guards, race and Linux builds checked.
   Discovery/holdout MA2266, MA2269 and MA2271 separate sparse benefits
   from populated-source timing noise. No schema, thresholds or format knobs.
+- [MA2278](ma2278/README.md): standalone deferred leaf paths for ordered
+  quiet GC enumeration, after the real ext4 active-graph holdouts. Same
+  ordered candidate list, mark and destructive phases. Normal lifecycle,
+  race and both Linux build receipts included. Not a storage or full-pass claim.
