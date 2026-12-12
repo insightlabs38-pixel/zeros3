@@ -1,0 +1,6 @@
+# MA2451: qualify warm exact comparison in snapshot publication
+
+Standalone DF84/85 opt-in snapshot-page change. Reuse one bounded scratch per build when checking existing immutable pages. Preserve exact descriptor/index/page bytes and the existing integrity error, never overwrite an unexpected old page, retain stable and sparse-edit snapshots, and keep cold file creation unchanged. Qualification wants independent original golden/snapshot reopen/sweep/delta tests, exact reapplication, producer identity, selected races and both Linux builds. MA2449 provides the independent warm memory measurements; this is not a new full snapshot time claim.
+
+## Verified qualification
+Clean blob `2572dc73deb5c01bbdf4621b1216de1e31452b4a`, SHA-256 `6e6beba96e64851206d05614d9bc0cbd81f62a25a51c676d3c10c98cf554139a`. Exact zero-fuzz patch, producer identity, seven focused checks, three races, Linux amd64 and arm64 passed. Original golden and portable reopen/delta/sweep behavior stayed exact; shorter, longer and changed existing files retained the correct error and were not replaced. MA2449's warm allocation results are distinct from this qualification. MA2453 separately measures cold and genuinely newly written incremental versions.

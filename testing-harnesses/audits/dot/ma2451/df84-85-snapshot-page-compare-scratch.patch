@@ -1,0 +1,51 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -65877,20 +65877,31 @@
+ 		return nil, err
+ 	}
+ 	dir := filepath.Join(s.root, snapshotPagesDir)
++	var scratch []byte
+ 	b := newMetadataTree(key, func(sum [32]byte, body []byte) error {
+ 		path := filepath.Join(dir, hex.EncodeToString(sum[:]))
+-		prior, err := readBoundedFile(path, metaPageLimit)
+-		if err == nil {
+-			if !bytes.Equal(prior, body) {
+-				return fmt.Errorf("%w: existing shared snapshot page differs", errSnapshotCorrupt)
+-			}
+-			return nil
++		f, err := os.Open(path)
++		if os.IsNotExist(err) {
++			return writeFileDurable(filepath.Join(s.root, "tmp"), path, body)
+ 		}
+-		if !os.IsNotExist(err) {
++		if err != nil {
+ 			return err
+ 		}
+-		return writeFileDurable(filepath.Join(s.root, "tmp"), path, body)
++		defer f.Close()
++		if cap(scratch) < len(body)+1 {
++			scratch = make([]byte, 0, metaPageLimit+1)
++		}
++		buf := scratch[:len(body)+1]
++		n, err := io.ReadFull(f, buf)
++		if err != nil && !errors.Is(err, io.EOF) && !errors.Is(err, io.ErrUnexpectedEOF) {
++			return err
++		}
++		if n != len(body) || !bytes.Equal(buf[:n], body) {
++			return fmt.Errorf("%w: existing shared snapshot page differs", errSnapshotCorrupt)
++		}
++		return nil
+ 	})
++
+ 	for _, e := range entries {
+ 		sum, err := decodeHexSHA256(e.ManifestSHA256)
+ 		if err != nil || !validSnapshotUUID(e.ManifestUUID) || e.Size < 0 {
+@@ -108120,7 +108131,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "ba57d49a624e83377ba3bf23aaeb125304329ba4b826f3c2e29f0de0576eb11d"
++const rgProducerSource = "540e2eafda0a3af59db7eae29a40b04afd445ff3110c2286ba00ed3c9e2addc4"
+ 
+ // END rgProducerSource
+ 

@@ -1,0 +1,10 @@
+=== RUN   TestMA2451SharedSnapshotPageNoOverwrite
+--- PASS: TestMA2451SharedSnapshotPageNoOverwrite (0.49s)
+=== RUN   TestFB11DeltaChangesOnly
+    zeros3_fb11_delta_test.go:121: 512-key v1 delta=224181 bytes, v2=1524, zero-change=525; changed=3 transferred manifests=2 reused payload refs=510
+--- PASS: TestFB11DeltaChangesOnly (1.06s)
+=== RUN   TestFB11SnapshotPagesAndPortableCompatibility
+    zeros3_fb11_test.go:181: reused 5 of 7 original pages and preserved exact portable bytes; corrupted page blocked GC
+--- PASS: TestFB11SnapshotPagesAndPortableCompatibility (0.36s)
+PASS
+ok  	zeros3	2.943s
