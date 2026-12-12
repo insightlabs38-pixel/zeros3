@@ -1,0 +1,76 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -25562,20 +25562,46 @@
+ 	return st, nil
+ }
+ 
++// sealVerifySizeClass classifies only temporary verifier scratch. The
++// descriptor range and on-disk digest must still be checked in full.
++func sealVerifySizeClass(stored int64) int {
++	body := min(int64(1<<20), max(int64(1), stored-32))
++	return bits.Len64(uint64(body - 1))
++}
++
++// sealVerifyWork orders independent verification tasks, not the persisted
++// segment chain. Largest classes first keep per-worker scratch from
++// growing through a succession of smaller allocations.
++func sealVerifyWork(segs []*sealSegRef) <-chan *sealSegRef {
++	var tiers [21][]*sealSegRef
++	for _, seg := range segs {
++		i := sealVerifySizeClass(seg.meta.Size)
++		tiers[i] = append(tiers[i], seg)
++	}
++	todo := make(chan *sealSegRef, len(segs))
++	for i := len(tiers) - 1; i >= 0; i-- {
++		for _, seg := range tiers[i] {
++			todo <- seg
++		}
++	}
++	close(todo)
++	return todo
++}
++
+ // verifySegments hashes every segment file in full (on up to 8 cores) and
+ // checks it against the descriptor, then parses each header and index.
+ func (st *sealState) verifySegments() error {
+-	todo := make(chan *sealSegRef, len(st.segs))
+-	for _, s := range st.segs {
+-		todo <- s
+-	}
+-	close(todo)
++	todo := sealVerifyWork(st.segs)
+ 	var wg sync.WaitGroup
+ 	errs := make([]error, 8)
+ 	for w := range min(runtime.GOMAXPROCS(0), 8, len(st.segs)) {
+ 		wg.Go(func() {
+-			buf := make([]byte, 1<<20)
++			var buf []byte
+ 			for s := range todo {
++				need := 1 << sealVerifySizeClass(s.meta.Size)
++				if len(buf) < need {
++					buf = make([]byte, need)
++				}
+ 				if errs[w] = s.verify(buf); errs[w] != nil {
+ 					return
+ 				}
+@@ -26044,7 +26070,10 @@
+ 	}
+ 	copy(m.SHA[:], hf.Sum(nil))
+ 	ref := &sealSegRef{meta: m, path: tmp.Name()}
+-	if err := ref.verify(make([]byte, 1<<20)); err != nil {
++	// The independent staged-file verifier never needs more buffer
++	// than the stored segment body.
++	verifyBytes := min(int64(1<<20), m.Size-32)
++	if err := ref.verify(make([]byte, max(1, verifyBytes))); err != nil {
+ 		return m, err
+ 	}
+ 	got, err := ref.index(store)
+@@ -106321,7 +106350,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1846deaba79b5fff27f7c0ade19d4e17e67963ab8bb0393ab9aa49a15bcc88fd"
++const rgProducerSource = "b990d8e056312eb7165e0bd406c97c4fe635d4f2665e57973d0bb727f054003d"
+ 
+ // END rgProducerSource
+ 

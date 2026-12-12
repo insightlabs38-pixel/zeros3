@@ -1,0 +1,29 @@
+MA2128 pinned DF81 sealed journal writer and verifier scratch; run.exit=0
+144 proof envelope/layout rows identical; 54 exact signed responses.
+Focus:
+--- PASS: TestMA2053ReleaseEnvelopeAndLayout (7.56s)
+--- PASS: TestMA2063SignedReleaseLifecycle (2.45s)
+--- PASS: TestMA2123ShortSealWriterExact (0.01s)
+--- PASS: TestMA2127SealVerificationOrder (0.00s)
+--- PASS: TestDF40SealRoundTrip (0.09s)
+--- PASS: TestDF40SealConcurrent (0.08s)
+--- PASS: TestDF45ProducerIdentity (4.28s)
+Race:
+--- PASS: TestMA2063SignedReleaseLifecycle (26.56s)
+--- PASS: TestMA2123ShortSealWriterExact (0.07s)
+--- PASS: TestMA2127SealVerificationOrder (0.00s)
+--- PASS: TestDF40SealRoundTrip (0.68s)
+--- PASS: TestDF40SealConcurrent (0.58s)
+Linux builds:
+amd64 70cd62afae9edaa700a4edb807c65b8676986871c08342a7f14c86b050bd989f
+arm64 d7150fb720e97a29aadc310b70ec520c510ddd123e7d66ab80130fb2e78b201a
+Fresh pinned application:
+patching file zeros3.go
+e892c6b3019d22098e96bc4434914270c2729d45
+Raw log SHA-256:
+11755919f00eda1b160b67032ecbd8a95fb4cae99b7a19ea3ac5ec05efbcb7b9  raw/focus.log
+2df274821f0c0e1768de9a4a7330e0fc2f2e7173f4048dacf66ac76d6517b7f2  raw/race.log
+79e6bed5ec9b1d871a4d791298a9b28e1c00377cd7130f65af42b8c0d797c4d1  raw/build-amd64.log
+07f3dc13a0b9a41692d2ef05b02ed98be5ce1270e870287fc93e1d6e90490ce3  raw/build-arm64.log
+71fce1560b1d17061fda96b288a6448c9eff7905a81dcbad8d8b11398135aa51  raw/portable-stage.log
+3e97e1d0c5237252442d20a3555d628e7f13279c1fd04931f024a21afcc61b66  raw/producer.log
