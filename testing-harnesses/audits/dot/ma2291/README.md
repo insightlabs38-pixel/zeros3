@@ -1,0 +1,6 @@
+# MA2291: standalone exact ordinal sampling
+Apply df82-83-ordinal-context-sampling.patch to read-only DF82/83 commit 0796cc9ed88035b0f0ab2eb330faddd6a65dd936 / engine 649a7525f33c60466fbab33a24e5dac106814c97. The two digest-separated groups are counted, then sampled by the original integer ordinals in original order. Failed reads still consume positions. No threshold, scoring, context cost, codec, format, or verification changes.
+
+The clean test compares against an independently copied stock function. It verifies 90 complete context decisions and exact attempted read sequences across small, mixed, large-only, just below the 64-record threshold, and read-miss cases. See MA2288 for process CPU and allocation comparisons. In that probe, mixed planner allocations dropped about 10.5%; CPU was near parity. This is not an end-to-end claim. The supplement leaves large native COVER training unchanged. Test/producer/build command: bash ma2291/run.sh.
+
+Verified clean engine blob 4407f1f4ff2b1a9773dd6faf5c8887a428adf4f6: nine focused tests plus the expected gated DF83 skip, six race tests, both Linux builds, producer regeneration, and byte-identical patch reapplication. Per-kind producer identities are unchanged.

@@ -1,0 +1,9 @@
+/tmp/zeros3-build.XtBnQt/zeros3-amd64: go1.27.0
+	path	command-line-arguments
+	build	-buildmode=exe
+	build	-compiler=gc
+	build	CGO_ENABLED=0
+	build	GOARCH=amd64
+	build	GOOS=linux
+	build	GOAMD64=v1
+bcc80459e3ea83a400e28d7f524a13c6f3533e9001ecef3ce461c0d26befcbe4  /tmp/zeros3-build.XtBnQt/zeros3-amd64

@@ -1,0 +1,98 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -41094,35 +41094,49 @@
+ )
+ 
+ func chooseSmallRecordContext(batch []compactCandidate, read func([32]byte) ([]byte, error), comp *packCompressor) *packDict {
+-	small := make([]compactCandidate, 0, len(batch))
++	// Count the two eligible subsequences, then select the same evenly
++	// spaced ordinals as indexed slices would. No descriptor copy is needed.
++	nSmall, nTrain := 0, 0
+ 	for _, c := range batch {
+-		if c.size > 0 && c.size <= packPresetMaxRecord {
+-			small = append(small, c)
++		if c.size <= 0 || c.size > packPresetMaxRecord {
++			continue
+ 		}
+-	}
+-	if len(small) < smallContextMinRecords {
+-		return nil
+-	}
+-	// Split by digest, not position: batches interleave kinds (a chunk, its manifest).
+-	train, held := make([]compactCandidate, 0, len(small)/2+1), make([]compactCandidate, 0, len(small)/2+1)
+-	for _, c := range small {
++		nSmall++
+ 		if c.sum[31]&1 == 0 {
+-			train = append(train, c)
+-		} else {
+-			held = append(held, c)
++			nTrain++
+ 		}
+ 	}
+-	sample := func(from []compactCandidate, k int) [][]byte {
+-		k = min(k, len(from))
++	if nSmall < smallContextMinRecords {
++		return nil
++	}
++	sample := func(n, k int, side byte) [][]byte {
++		k = min(n, k)
+ 		out := make([][]byte, 0, k)
+-		for i := range k {
+-			if data, err := read(from[i*len(from)/k].sum); err == nil {
+-				out = append(out, data)
++		if k == 0 {
++			return out
++		}
++		ordinal, i, next := 0, 0, 0
++		for _, c := range batch {
++			if c.size <= 0 || c.size > packPresetMaxRecord || c.sum[31]&1 != side {
++				continue
+ 			}
++			if ordinal == next {
++				// A failed read still consumes its original sample ordinal.
++				if data, err := read(c.sum); err == nil {
++					out = append(out, data)
++				}
++				i++
++				if i == k {
++					break
++				}
++				next = i * n / k
++			}
++			ordinal++
+ 		}
+ 		return out
+ 	}
+-	data := coverPackDict(sample(train, smallContextSample), smallContextBytes)
++
++	data := coverPackDict(sample(nTrain, smallContextSample, 0), smallContextBytes)
+ 	if data == nil {
+ 		return nil
+ 	}
+@@ -41131,7 +41145,7 @@
+ 	if slices.ContainsFunc(batch, func(c compactCandidate) bool { return c.sum == d.sha || c.sum == d.copySHA }) {
+ 		return nil // a pack names each digest once
+ 	}
+-	plains := sample(held, smallContextPrice)
++	plains := sample(nSmall-nTrain, smallContextPrice, 1)
+ 	comp.blk = d
+ 	saved := 0
+ 	for _, p := range plains {
+@@ -41144,7 +41158,7 @@
+ 	// The held-out records are an unbiased sample of the batch's small records;
+ 	// the estimate must repay both stored copies with a quarter to spare.
+ 	cost := int64(len(data) + len(copied) + 2*packRecordBytes)
+-	if len(plains) == 0 || int64(saved)*int64(len(small))*4 <= 5*cost*int64(len(plains)) {
++	if len(plains) == 0 || int64(saved)*int64(nSmall)*4 <= 5*cost*int64(len(plains)) {
+ 		return nil
+ 	}
+ 	return d
+@@ -107547,7 +107561,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "20bdaf881ac64920ae74da7e42ae95c93b6faee6f4f60e5071396949181a4894"
++const rgProducerSource = "ec33ad025b69f3d2ef619d4ff509f9fb1d76679c6a1df1f756f599cde5a6513a"
+ 
+ // END rgProducerSource
+ 
