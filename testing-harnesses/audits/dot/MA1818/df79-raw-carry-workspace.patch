@@ -1,0 +1,55 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -42129,6 +42129,24 @@
+ 	// Replacements keep the tier of the pack whose record they carry (the
+ 	// hottest, if several doomed packs hold it): tiers are never merged.
+ 	var required [numTiers][]compactCandidate
++	reuseWorkspace := dest == nil && !enc.Compress && enc.order == nil
++	if reuseWorkspace {
++		var hints [numTiers]int
++		var all int
++		for _, u := range doomed {
++			n := min(max(u.LiveRecords, 0), (1<<18)-all)
++			hints[u.tier] += n
++			all += n
++		}
++		if all >= 4096 {
++			seen = make(map[[32]byte]bool, all)
++			for t, n := range hints {
++				if n > 0 {
++					required[t] = make([]compactCandidate, 0, n)
++				}
++			}
++		}
++	}
+ 	var packByFirst map[[32]byte][]packUsage
+ 	if enc.keepUnchanged && dest == nil {
+ 		packByFirst = make(map[[32]byte][]packUsage)
+@@ -42184,6 +42202,18 @@
+ 				}
+ 				haveCopy[i] = err == nil
+ 			})
++		if reuseWorkspace {
++			// Each tier owns req. The forward compaction can overwrite only
++			// entries the marks above and the range cursor have already read.
++			tneed = req[:0]
++			count := 0
++			for _, ok := range haveCopy {
++				if !ok {
++					count++
++				}
++			}
++			need = slices.Grow(need, count)
++		}
+ 		for i, c := range req {
+ 			if !haveCopy[i] {
+ 				tneed = append(tneed, c)
+@@ -105916,7 +105946,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1f22c2ed799a891ce982ca1ca1291701b654ff65c1ce12182f549619663dda5e"
++const rgProducerSource = "54fcae141e9df7df06f204959bc1976696910ac2b6dec51cb567437049ad8772"
+ 
+ // END rgProducerSource
+ 

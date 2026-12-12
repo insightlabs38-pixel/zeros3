@@ -1,0 +1,19 @@
+=== RUN   TestMA1818ScopedRawCarryWorkspace
+=== RUN   TestMA1818ScopedRawCarryWorkspace/0/0
+    ma1818_test.go:104: MA1818 row pair=0 arm=0 ns=19126220 alloc=15281680 mallocs=17021 source_packs=8 output_packs=1 copied=1396 written=2595145
+--- PASS: TestMA1818ScopedRawCarryWorkspace (0.17s)
+    --- PASS: TestMA1818ScopedRawCarryWorkspace/0/0 (0.16s)
+=== RUN   TestDF38OnlineMaintenanceCollect
+--- PASS: TestDF38OnlineMaintenanceCollect (0.32s)
+=== RUN   TestDF45ProducerIdentity
+--- PASS: TestDF45ProducerIdentity (4.11s)
+=== RUN   TestRepack_LiveDataSpanningPacksAndMultipleOutputs
+--- PASS: TestRepack_LiveDataSpanningPacksAndMultipleOutputs (0.04s)
+=== RUN   TestRepack_DuplicatePackedLocations
+--- PASS: TestRepack_DuplicatePackedLocations (0.10s)
+=== RUN   TestRepack_LooseCopyCountsAsSurvivingCopy
+--- PASS: TestRepack_LooseCopyCountsAsSurvivingCopy (0.08s)
+=== RUN   TestLocality_RepackKeepsSurvivorsInSourceOrder
+--- PASS: TestLocality_RepackKeepsSurvivorsInSourceOrder (0.01s)
+PASS
+ok  	zeros3	4.842s

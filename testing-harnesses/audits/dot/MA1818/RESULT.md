@@ -1,0 +1,5 @@
+# MA1818: qualified raw carry workspace reuse
+
+Standalone patch pinned to DF79 commit `22ab85f50dd6e1d7c6a92a99bb0d6b90ff62caf1`, engine blob `5823528b8c2670ef6a7b602fae92f91b3bad5fd9`. Only local, raw carry with no reconstruction reorder uses the reduced workspace. Reserve candidate/digest capacity from bounded native per-tier primary counts; use the existing ordered candidates' private backing to filter outside copies; reserve the exact known verification length after the existing checks. No change to digest checks, selected records, ordering, per-tier operation, or file format. Compression, destination changes, and reconstruction keep the original path.
+
+MA1814 measured allocated-byte reductions ~23%/20% on 32,768-record sparse/half-dead fixtures; MA1817 many-pack Go-source case with shared outside copies fell ~2.4% (not universal). The clean patch's native exact checks and the paired experiments preserve copied counts, staged pack length, and signed post-reopen ranges. Seven focused tests, six race checks, exact zero-fuzz application and Linux amd64/arm64 builds passed; producer stamp only was recomputed, outputs remain unchanged.
