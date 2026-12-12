@@ -1,0 +1,35 @@
+MA2159 standalone one-buffer seal writer; run.exit=0
+144 proof envelope/layout rows identical; 54 exact signed responses.
+Focus:
+--- PASS: TestMA2053ReleaseEnvelopeAndLayout (6.98s)
+--- PASS: TestMA2063SignedReleaseLifecycle (2.46s)
+--- PASS: TestMA2135AuthorityTailAcrossRealGroupRollover (0.15s)
+--- PASS: TestMA2159NativeSealMatchesStock (0.08s)
+--- PASS: TestB9FrameScan (0.00s)
+--- PASS: TestB9GroupedLifecycle (0.36s)
+--- PASS: TestB9MixedLegacyAndGrouped (0.78s)
+--- PASS: TestB9ConcurrentGrouped (1.57s)
+--- PASS: TestB9ActiveGroupReclaimed (0.03s)
+--- PASS: TestDF45ProducerIdentity (5.23s)
+Race:
+--- PASS: TestMA2063SignedReleaseLifecycle (27.98s)
+--- PASS: TestMA2135AuthorityTailAcrossRealGroupRollover (1.96s)
+--- PASS: TestMA2159NativeSealMatchesStock (0.30s)
+--- PASS: TestB9FrameScan (0.02s)
+--- PASS: TestB9GroupedLifecycle (3.89s)
+--- PASS: TestB9MixedLegacyAndGrouped (3.17s)
+--- PASS: TestB9ConcurrentGrouped (2.07s)
+--- PASS: TestB9ActiveGroupReclaimed (0.13s)
+Linux builds:
+amd64 174fe7e54dbc98b87ad42af8d61a132d3a389e1df27e442776ca9012609c7930
+arm64 0738a164a07a04dd550dbbdc57758ea2c282034ef7aa8c12ac43da95602443e0
+Fresh pinned application:
+patching file zeros3.go
+2b26868d2e9e4e12e28a85f44b990392130b5a36
+Raw log SHA-256:
+4fcf122a6c5940ec9ae02d7c3373d86e61e342e50696651eb8f4f83529f986c0  raw/focus.log
+762b3e7f836fa8d79517e6df1d7154cb59c288bdc5e791903292e84f32fa3927  raw/race.log
+72f3d541ebb5e2c0a721666258bbda4fbf7cc71f6a01f8952cfdf9276711cf72  raw/build-amd64.log
+4008d64cad526a8791eea0c0e27efcb49f1a6e7f2b457518dba12922d45f05bc  raw/build-arm64.log
+bec3e8dfe92d6d8960b245e938230d745db573925dac01904b6291ceacfa5baa  raw/portable-stage.log
+214bb515077ca5bed8cdb161c7e5f6b4c4e67a3620cb4d7843b35b17dd0abb37  raw/producer.log

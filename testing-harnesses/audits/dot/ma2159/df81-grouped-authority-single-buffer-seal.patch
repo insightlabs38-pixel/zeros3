@@ -1,0 +1,55 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -106321,7 +106321,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1846deaba79b5fff27f7c0ade19d4e17e67963ab8bb0393ab9aa49a15bcc88fd"
++const rgProducerSource = "93d5aaa0f129c9a3300d09e2764713fe22d30d5d0231044752b32124259eeac7"
+ 
+ // END rgProducerSource
+ 
+@@ -110354,7 +110354,10 @@
+ }
+ 
+ func agSealPayload(ents []agEnt) []byte {
+-	b := binary.AppendUvarint(nil, uint64(len(ents)))
++	return agAppendSealPayload(nil, ents)
++}
++func agAppendSealPayload(b []byte, ents []agEnt) []byte {
++	b = binary.AppendUvarint(b, uint64(len(ents)))
+ 	for _, e := range ents {
+ 		b = append(b, e.loc.kind)
+ 		b = append(b, e.sha[:]...)
+@@ -110364,6 +110367,22 @@
+ 	return b
+ }
+ 
++// agSealFrameBytes builds the exact existing frame and leaves capacity
++// for the trailer, whose offset is chosen by the caller.
++func agSealFrameBytes(ents []agEnt) []byte {
++	width := func(v uint64) int { return max(1, (bits.Len64(v)+6)/7) }
++	n := width(uint64(len(ents))) + 33*len(ents)
++	for _, e := range ents {
++		n += width(uint64(e.loc.off)) + width(uint64(e.loc.n))
++	}
++	b := make([]byte, 9, agFrameOver+n+agTrailerLen)
++	copy(b, agFrameMagic)
++	b[4] = agSealFrame
++	binary.LittleEndian.PutUint32(b[5:9], uint32(n))
++	b = agAppendSealPayload(b, ents)
++	return binary.LittleEndian.AppendUint32(b, crc32.Checksum(b[4:], castagnoliTable))
++}
++
+ // agReadSeal returns the frames a sealed group's index lists, or ok false (the caller scans instead).
+ func agReadSeal(f *os.File, seq uint64, size int64) (ents []agEnt, end int64, ok bool) {
+ 	if size < agHeaderLen+agFrameOver+agTrailerLen {
+@@ -110882,7 +110901,7 @@
+ func (s *Store) agSeal(g *agGroup) error {
+ 	x := &s.auth.ag
+ 	x.mu.RLock()
+-	fr := agFrame(agSealFrame, agSealPayload(g.ents))
++	fr := agSealFrameBytes(g.ents)
+ 	x.mu.RUnlock()
+ 	at := g.end
+ 	if g.size > g.end && len(g.damaged) > 0 {
