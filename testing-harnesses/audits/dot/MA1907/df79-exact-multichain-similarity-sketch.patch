@@ -1,0 +1,93 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -94594,7 +94594,8 @@
+ 		if m == 0 && err != nil {
+ 			return nil, err
+ 		}
+-		for _, c := range buf[:m] {
++		head := min(xdWindow, m)
++		for _, c := range buf[:head] {
+ 			if n >= xdWindow {
+ 				h = (h-(uint64(ring[n%xdWindow])+1)*xdPow)*xdP + uint64(c) + 1
+ 			} else {
+@@ -94606,11 +94607,71 @@
+ 				sk.add(xdMix(h))
+ 			}
+ 		}
++		// Windows after the head are wholly inside this read buffer.
++		// Only the final ring state is required for the next read.
++		if m > head {
++			if m-head >= 4096 {
++				h = authSketchFourChains(buf[:m], &sk)
++			} else {
++				for i, c := range buf[head:m] {
++					h = (h-(uint64(buf[i])+1)*xdPow)*xdP + uint64(c) + 1
++					authSketchAddBelowCutoff(&sk, xdMix(h))
++				}
++			}
++			n += m - head
++			for i, c := range buf[m-xdWindow : m] {
++				ring[(n-xdWindow+i)%xdWindow] = c
++			}
++		}
+ 		off += int64(m)
+ 	}
+ 	return sk.out, nil
+ }
+ 
++func authSketchAddBelowCutoff(sk *authSketch, v uint64) {
++	if len(sk.out) < sk.k || v < sk.out[len(sk.out)-1] {
++		sk.add(v)
++	}
++}
++
++func authSketchRoll(h uint64, out, in byte) uint64 {
++	return (h-(uint64(out)+1)*xdPow)*xdP + uint64(in) + 1
++}
++
++// Four independent contiguous chains expose more instruction-level
++// parallelism while preserving the exact disjoint window set. The last
++// chain's final hash is exactly the original phase's outgoing state.
++func authSketchFourChains(buf []byte, sk *authSketch) uint64 {
++	limit := len(buf) - xdWindow
++	width := limit / 4
++	a, b, c, d := 1, 1+width, 1+2*width, 1+3*width
++	h0, h1, h2, h3 := xdWindowHash(buf[a:]), xdWindowHash(buf[b:]), xdWindowHash(buf[c:]), xdWindowHash(buf[d:])
++	for step := 1; step < width; step++ {
++		authSketchAddBelowCutoff(sk, xdMix(h0))
++		authSketchAddBelowCutoff(sk, xdMix(h1))
++		authSketchAddBelowCutoff(sk, xdMix(h2))
++		authSketchAddBelowCutoff(sk, xdMix(h3))
++		h0 = authSketchRoll(h0, buf[a], buf[a+xdWindow])
++		h1 = authSketchRoll(h1, buf[b], buf[b+xdWindow])
++		h2 = authSketchRoll(h2, buf[c], buf[c+xdWindow])
++		h3 = authSketchRoll(h3, buf[d], buf[d+xdWindow])
++		a++
++		b++
++		c++
++		d++
++	}
++	authSketchAddBelowCutoff(sk, xdMix(h0))
++	authSketchAddBelowCutoff(sk, xdMix(h1))
++	authSketchAddBelowCutoff(sk, xdMix(h2))
++	authSketchAddBelowCutoff(sk, xdMix(h3))
++	for d < limit {
++		h3 = authSketchRoll(h3, buf[d], buf[d+xdWindow])
++		authSketchAddBelowCutoff(sk, xdMix(h3))
++		d++
++	}
++	return h3
++}
++
+ // authSrcCalls/authSrcBytes count whole-source materializations (a measure of redundant decoding).
+ var authSrcCalls, authSrcBytes atomic.Int64
+ 
+@@ -105916,7 +105977,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1f22c2ed799a891ce982ca1ca1291701b654ff65c1ce12182f549619663dda5e"
++const rgProducerSource = "6eb27a7179b25e3b27d494d7fd0475b1ceb2f9c664b99fc0869192640af0f2ca"
+ 
+ // END rgProducerSource
+ 
