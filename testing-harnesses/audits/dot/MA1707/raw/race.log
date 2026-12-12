@@ -1,0 +1,57 @@
+=== RUN   TestMA1707MaintenanceBoundary
+=== RUN   TestMA1707MaintenanceBoundary/false
+=== RUN   TestMA1707MaintenanceBoundary/true
+--- PASS: TestMA1707MaintenanceBoundary (0.30s)
+    --- PASS: TestMA1707MaintenanceBoundary/false (0.17s)
+    --- PASS: TestMA1707MaintenanceBoundary/true (0.12s)
+=== RUN   TestPack_CompactCLI
+2026/12/11 19:00:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestPack_CompactCLI (1.13s)
+=== RUN   TestTier_LifecycleCompactMoveReads
+2026/12/11 19:00:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/11 19:00:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/11 19:00:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/11 19:00:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/11 19:00:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/11 19:00:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/11 19:00:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/11 19:00:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/11 19:00:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/11 19:00:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/11 19:00:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/11 19:00:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/11 19:00:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/11 19:00:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/11 19:00:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/11 19:00:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/11 19:00:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/11 19:00:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/11 19:00:03 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/11 19:00:03 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestTier_LifecycleCompactMoveReads (1.47s)
+=== RUN   TestLocality_FirstReferenceRanking
+--- PASS: TestLocality_FirstReferenceRanking (0.00s)
+=== RUN   TestLocality_CompactLayoutsEndToEnd
+=== RUN   TestLocality_CompactLayoutsEndToEnd/compress=false
+2026/12/11 19:00:03 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/11 19:00:03 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/11 19:00:03 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/11 19:00:03 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/11 19:00:03 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestLocality_CompactLayoutsEndToEnd/compress=true
+2026/12/11 19:00:03 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/11 19:00:03 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/11 19:00:03 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/11 19:00:03 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/11 19:00:03 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestLocality_CompactLayoutsEndToEnd (0.39s)
+    --- PASS: TestLocality_CompactLayoutsEndToEnd/compress=false (0.18s)
+    --- PASS: TestLocality_CompactLayoutsEndToEnd/compress=true (0.21s)
+=== RUN   TestLocality_DeterministicAcrossBuildOrder
+2026/12/11 19:00:03 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/11 19:00:03 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/11 19:00:03 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/11 19:00:03 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestLocality_DeterministicAcrossBuildOrder (0.27s)
+PASS
+ok  	zeros3	4.615s

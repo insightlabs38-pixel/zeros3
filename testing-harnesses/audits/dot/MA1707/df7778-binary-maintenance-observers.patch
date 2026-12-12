@@ -1,0 +1,44 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -39338,7 +39338,7 @@
+ 	res.Layout = opt.Layout.String()
+ 	if opt.Layout >= layoutLocality && len(cands) > 1 {
+ 		ranked, err := localityOrder(cands, func(obs rootObserver) error {
+-			_, err := s.computeReachabilityObserved(false, obs)
++			_, err := s.reachabilityScan(false, obs)
+ 			return err
+ 		})
+ 		if err != nil {
+@@ -46536,12 +46536,12 @@
+ 
+ func (s *Store) tierStatus(rr reachabilityResult) (TierStatusResult, error) {
+ 	res := TierStatusResult{StoreFormatVersion: s.formatSnapshot().StoreFormatVersion, LiveSetOK: rr.OK()}
+-	scan, err := s.scanChunkFiles(rr.ReferencedChunks)
++	scan, err := walkFileBytes(filepath.Join(s.root, "chunks"), func(string) bool { return false })
+ 	if err != nil {
+ 		return res, err
+ 	}
+ 	res.LooseChunks, res.LooseBytes = scan.totalCount, scan.totalBytes
+-	usages := s.packUsages(rr.live())
++	usages := s.packUsagesLive(rr.liveSet())
+ 	held := map[string]int{}
+ 	for _, u := range usages {
+ 		held[u.ID]++
+@@ -48185,7 +48185,7 @@
+ 		}
+ 		defer store.Close()
+ 		warnDegraded("tier status", store)
+-		rr, err := store.computeReachability(false)
++		rr, err := store.reachabilityScan(false, nil)
+ 		if err == nil {
+ 			var res TierStatusResult
+ 			if res, err = store.tierStatus(rr); err == nil {
+@@ -105844,7 +105844,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "947614292d7a587ba8b3a5a7b0689846bab29ccda1dd71d2b88c76e56678d151"
++const rgProducerSource = "e1e6be1d77af4484848458c538aae686b4354d1bfc6aa6e0ef2cb889748cafd0"
+ 
+ // END rgProducerSource
+ 
