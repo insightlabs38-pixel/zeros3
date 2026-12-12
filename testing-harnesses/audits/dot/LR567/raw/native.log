@@ -1,0 +1,53 @@
+=== RUN   TestLR567BlockStorageReadHoldout
+=== RUN   TestLR567BlockStorageReadHoldout/elf/0
+    lr567_test.go:69: LR567 row cohort=elf log=0 size=4096 pack=1408027 ext4=1409024 calls=36 bytes=971490 cpu_ns=7070000 allocated=978616 raw=1 blocked=0 deflate=37 signed=18
+    lr567_test.go:69: LR567 row cohort=elf log=0 size=65536 pack=1408027 ext4=1409024 calls=36 bytes=1535761 cpu_ns=10476000 allocated=3647448 raw=1 blocked=0 deflate=37 signed=18
+    lr567_test.go:69: LR567 row cohort=elf log=0 size=524288 pack=1408027 ext4=1409024 calls=36 bytes=5249535 cpu_ns=43965000 allocated=26697040 raw=1 blocked=0 deflate=37 signed=18
+=== RUN   TestLR567BlockStorageReadHoldout/elf/13
+    lr567_test.go:69: LR567 row cohort=elf log=13 size=4096 pack=1516493 ext4=1519616 calls=54 bytes=145257 cpu_ns=6225000 allocated=775344 raw=1 blocked=37 deflate=0 signed=18
+    lr567_test.go:69: LR567 row cohort=elf log=13 size=65536 pack=1516493 ext4=1519616 calls=75 bytes=750582 cpu_ns=72414000 allocated=4718664 raw=1 blocked=37 deflate=0 signed=18
+    lr567_test.go:69: LR567 row cohort=elf log=13 size=524288 pack=1516493 ext4=1519616 calls=72 bytes=5102702 cpu_ns=135342000 allocated=28476704 raw=1 blocked=37 deflate=0 signed=18
+=== RUN   TestLR567BlockStorageReadHoldout/elf/14
+    lr567_test.go:69: LR567 row cohort=elf log=14 size=4096 pack=1477855 ext4=1478656 calls=54 bytes=216330 cpu_ns=3080000 allocated=1012608 raw=1 blocked=37 deflate=0 signed=18
+    lr567_test.go:69: LR567 row cohort=elf log=14 size=65536 pack=1477855 ext4=1478656 calls=75 bytes=782699 cpu_ns=7637000 allocated=5400104 raw=1 blocked=37 deflate=0 signed=18
+    lr567_test.go:69: LR567 row cohort=elf log=14 size=524288 pack=1477855 ext4=1478656 calls=72 bytes=4998765 cpu_ns=49547000 allocated=31096440 raw=1 blocked=37 deflate=0 signed=18
+=== RUN   TestLR567BlockStorageReadHoldout/elf/15
+    lr567_test.go:69: LR567 row cohort=elf log=15 size=4096 pack=1460046 ext4=1462272 calls=53 bytes=311191 cpu_ns=2569000 allocated=1843048 raw=1 blocked=29 deflate=8 signed=18
+    lr567_test.go:69: LR567 row cohort=elf log=15 size=65536 pack=1460046 ext4=1462272 calls=72 bytes=903215 cpu_ns=8899000 allocated=5189896 raw=1 blocked=29 deflate=8 signed=18
+    lr567_test.go:69: LR567 row cohort=elf log=15 size=524288 pack=1460046 ext4=1462272 calls=72 bytes=4991963 cpu_ns=41981000 allocated=31252568 raw=1 blocked=29 deflate=8 signed=18
+=== RUN   TestLR567BlockStorageReadHoldout/elf/16
+    lr567_test.go:69: LR567 row cohort=elf log=16 size=4096 pack=1453987 ext4=1454080 calls=50 bytes=519808 cpu_ns=4050000 allocated=2910096 raw=1 blocked=22 deflate=15 signed=18
+    lr567_test.go:69: LR567 row cohort=elf log=16 size=65536 pack=1453987 ext4=1454080 calls=65 bytes=1147348 cpu_ns=11292000 allocated=4887200 raw=1 blocked=22 deflate=15 signed=18
+    lr567_test.go:69: LR567 row cohort=elf log=16 size=524288 pack=1453987 ext4=1454080 calls=62 bytes=5093034 cpu_ns=38289000 allocated=28626064 raw=1 blocked=22 deflate=15 signed=18
+=== RUN   TestLR567BlockStorageReadHoldout/sqlite/0
+    lr567_test.go:69: LR567 row cohort=sqlite log=0 size=4096 pack=700985 ext4=704512 calls=36 bytes=520290 cpu_ns=7220000 allocated=967520 raw=1 blocked=0 deflate=33 signed=18
+    lr567_test.go:69: LR567 row cohort=sqlite log=0 size=65536 pack=700985 ext4=704512 calls=36 bytes=605013 cpu_ns=8361000 allocated=2966992 raw=1 blocked=0 deflate=33 signed=18
+    lr567_test.go:69: LR567 row cohort=sqlite log=0 size=524288 pack=700985 ext4=704512 calls=36 bytes=1548233 cpu_ns=26723000 allocated=21208744 raw=1 blocked=0 deflate=33 signed=18
+=== RUN   TestLR567BlockStorageReadHoldout/sqlite/13
+    lr567_test.go:69: LR567 row cohort=sqlite log=13 size=4096 pack=802706 ext4=802816 calls=54 bytes=89240 cpu_ns=1093000 allocated=743696 raw=1 blocked=33 deflate=0 signed=18
+    lr567_test.go:69: LR567 row cohort=sqlite log=13 size=65536 pack=802706 ext4=802816 calls=62 bytes=228237 cpu_ns=4205000 allocated=3233272 raw=1 blocked=33 deflate=0 signed=18
+    lr567_test.go:69: LR567 row cohort=sqlite log=13 size=524288 pack=802706 ext4=802816 calls=72 bytes=1469552 cpu_ns=32031000 allocated=25255608 raw=1 blocked=33 deflate=0 signed=18
+=== RUN   TestLR567BlockStorageReadHoldout/sqlite/14
+    lr567_test.go:69: LR567 row cohort=sqlite log=14 size=4096 pack=757703 ext4=757760 calls=54 bytes=103882 cpu_ns=1272000 allocated=886864 raw=1 blocked=33 deflate=0 signed=18
+    lr567_test.go:69: LR567 row cohort=sqlite log=14 size=65536 pack=757703 ext4=757760 calls=62 bytes=239847 cpu_ns=4286000 allocated=3366968 raw=1 blocked=33 deflate=0 signed=18
+    lr567_test.go:69: LR567 row cohort=sqlite log=14 size=524288 pack=757703 ext4=757760 calls=72 bytes=1399918 cpu_ns=26421000 allocated=25344992 raw=1 blocked=33 deflate=0 signed=18
+=== RUN   TestLR567BlockStorageReadHoldout/sqlite/15
+    lr567_test.go:69: LR567 row cohort=sqlite log=15 size=4096 pack=738974 ext4=741376 calls=54 bytes=131962 cpu_ns=1815000 allocated=1175848 raw=1 blocked=33 deflate=0 signed=18
+    lr567_test.go:69: LR567 row cohort=sqlite log=15 size=65536 pack=738974 ext4=741376 calls=62 bytes=268182 cpu_ns=4447000 allocated=3683368 raw=1 blocked=33 deflate=0 signed=18
+    lr567_test.go:69: LR567 row cohort=sqlite log=15 size=524288 pack=738974 ext4=741376 calls=72 bytes=1388811 cpu_ns=27656000 allocated=25509216 raw=1 blocked=33 deflate=0 signed=18
+=== RUN   TestLR567BlockStorageReadHoldout/sqlite/16
+    lr567_test.go:69: LR567 row cohort=sqlite log=16 size=4096 pack=733209 ext4=737280 calls=54 bytes=195543 cpu_ns=2379000 allocated=1802840 raw=1 blocked=30 deflate=3 signed=18
+    lr567_test.go:69: LR567 row cohort=sqlite log=16 size=65536 pack=733209 ext4=737280 calls=62 bytes=329000 cpu_ns=4064000 allocated=4283760 raw=1 blocked=30 deflate=3 signed=18
+    lr567_test.go:69: LR567 row cohort=sqlite log=16 size=524288 pack=733209 ext4=737280 calls=72 bytes=1397179 cpu_ns=29005000 allocated=27260128 raw=1 blocked=30 deflate=3 signed=18
+--- PASS: TestLR567BlockStorageReadHoldout (1.98s)
+    --- PASS: TestLR567BlockStorageReadHoldout/elf/0 (0.15s)
+    --- PASS: TestLR567BlockStorageReadHoldout/elf/13 (0.40s)
+    --- PASS: TestLR567BlockStorageReadHoldout/elf/14 (0.21s)
+    --- PASS: TestLR567BlockStorageReadHoldout/elf/15 (0.19s)
+    --- PASS: TestLR567BlockStorageReadHoldout/elf/16 (0.17s)
+    --- PASS: TestLR567BlockStorageReadHoldout/sqlite/0 (0.12s)
+    --- PASS: TestLR567BlockStorageReadHoldout/sqlite/13 (0.24s)
+    --- PASS: TestLR567BlockStorageReadHoldout/sqlite/14 (0.18s)
+    --- PASS: TestLR567BlockStorageReadHoldout/sqlite/15 (0.16s)
+    --- PASS: TestLR567BlockStorageReadHoldout/sqlite/16 (0.14s)
+PASS
