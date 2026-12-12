@@ -1,0 +1,128 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -50481,7 +50481,9 @@
+ type remoteReadIndex struct {
+ 	rawLog  uint8
+ 	align   int64
+-	entries []remoteReadEntry
++	entries []remoteReadEntry // fallback for buffers larger than uint32
++	raw     []byte
++	starts  []uint32
+ 	bytes   int64
+ }
+ 
+@@ -50504,7 +50506,45 @@
+ 	return 1 + (a-g1)>>log
+ }
+ 
++// entryCount and entryAt describe the same validated records in both layouts.
++func (ri *remoteReadIndex) entryCount() int {
++	if ri.raw != nil {
++		return len(ri.starts)
++	}
++	return len(ri.entries)
++}
++
++func (ri *remoteReadIndex) headerAt(i int) []byte {
++	at := remoteReadIndexHeader + i*remoteReadIndexEntry
++	return ri.raw[at : at+remoteReadIndexEntry]
++}
++
++func (ri *remoteReadIndex) entryAt(i int) remoteReadEntry {
++	if ri.raw == nil {
++		return ri.entries[i]
++	}
++	e := ri.headerAt(i)
++	at := int(ri.starts[i])
++	end := at + int(binary.LittleEndian.Uint32(e[12:16]))
++	return remoteReadEntry{off: binary.LittleEndian.Uint64(e[:8]), kind: e[8], data: ri.raw[at:end:end]}
++}
++
+ func (ri *remoteReadIndex) find(off uint64) (remoteReadEntry, bool) {
++	if ri.raw != nil {
++		lo, hi := 0, len(ri.starts)
++		for lo < hi {
++			mid := lo + (hi-lo)/2
++			if binary.LittleEndian.Uint64(ri.headerAt(mid)[:8]) < off {
++				lo = mid + 1
++			} else {
++				hi = mid
++			}
++		}
++		if lo != len(ri.starts) && binary.LittleEndian.Uint64(ri.headerAt(lo)[:8]) == off {
++			return ri.entryAt(lo), true
++		}
++		return remoteReadEntry{}, false
++	}
+ 	i, ok := slices.BinarySearchFunc(ri.entries, off, func(e remoteReadEntry, off uint64) int { return cmp.Compare(e.off, off) })
+ 	if !ok {
+ 		return remoteReadEntry{}, false
+@@ -50628,15 +50668,27 @@
+ 		return bad("bad entry count")
+ 	}
+ 	at := remoteReadIndexHeader + int(count)*remoteReadIndexEntry
+-	ri.entries = make([]remoteReadEntry, count)
+-	for i := range ri.entries {
++	if uint64(len(b)) <= uint64(^uint32(0)) {
++		// Keep the validated headers in-place and store only each payload's start.
++		ri.raw = b
++		ri.starts = make([]uint32, int(count))
++	} else {
++		ri.entries = make([]remoteReadEntry, int(count))
++	}
++	var prev uint64
++	for i := range int(count) {
+ 		e := b[remoteReadIndexHeader+i*remoteReadIndexEntry:]
+-		off, kind, n := binary.LittleEndian.Uint64(e), e[8], int(binary.LittleEndian.Uint32(e[12:16]))
+-		if kind > remoteReadRecord || e[9]|e[10]|e[11] != 0 || i > 0 && off <= ri.entries[i-1].off || n > len(b)-at {
++		off, kind, n := binary.LittleEndian.Uint64(e), e[8], binary.LittleEndian.Uint32(e[12:16])
++		if kind > remoteReadRecord || e[9]|e[10]|e[11] != 0 || i > 0 && off <= prev || uint64(n) > uint64(len(b)-at) {
+ 			return bad(fmt.Sprintf("bad entry %d", i))
+ 		}
+-		ri.entries[i] = remoteReadEntry{off: off, kind: kind, data: b[at : at+n : at+n]}
+-		at += n
++		end := at + int(n)
++		if ri.raw != nil {
++			ri.starts[i] = uint32(at)
++		} else {
++			ri.entries[i] = remoteReadEntry{off: off, kind: kind, data: b[at:end:end]}
++		}
++		at, prev = end, off
+ 	}
+ 	if at != len(b) {
+ 		return bad("entries do not tile the index")
+@@ -106321,7 +106373,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1846deaba79b5fff27f7c0ade19d4e17e67963ab8bb0393ab9aa49a15bcc88fd"
++const rgProducerSource = "47c532b14635c74a34a8584b7959c7da078064ca857c996302c1910221b0f2db"
+ 
+ // END rgProducerSource
+ 
+--- a/zeros3_df23_test.go
++++ b/zeros3_df23_test.go
+@@ -232,7 +232,7 @@
+ 			b := slices.Clone(good)
+ 			b[i] ^= d
+ 			ri, err := parseRemoteReadIndex(b)
+-			if err == nil && (len(ri.entries) != 1 || len(ri.entries[0].data) != 32) {
++			if err == nil && (ri.entryCount() != 1 || len(ri.entryAt(0).data) != 32) {
+ 				t.Fatalf("byte %d: accepted an inconsistent index", i)
+ 			}
+ 		}
+@@ -254,10 +254,11 @@
+ 		if err != nil {
+ 			return
+ 		}
+-		total := remoteReadIndexHeader + len(ri.entries)*remoteReadIndexEntry
+-		for i, e := range ri.entries {
++		total := remoteReadIndexHeader + ri.entryCount()*remoteReadIndexEntry
++		for i := range ri.entryCount() {
++			e := ri.entryAt(i)
+ 			total += len(e.data)
+-			if i > 0 && e.off <= ri.entries[i-1].off {
++			if i > 0 && e.off <= ri.entryAt(i-1).off {
+ 				t.Fatal("unsorted entries accepted")
+ 			}
+ 		}
