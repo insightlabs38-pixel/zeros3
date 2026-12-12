@@ -1,0 +1,263 @@
+diff --git a/zeros3.go b/zeros3.go
+index 5823528b..86085b28 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -89724,6 +89724,8 @@ type xdEncFrame struct {
+ // xdEncodeExt frames ops like xdEncodeOpsSum (program > 0 also closes a frame once its version-1 program
+ // holds that many bytes) and gives each frame the smallest payload among the enabled codings and
+ // dictionaries. Ties keep the version-1 frame.
++var df81FrameHook func(refs []xdBaseRef, tpos int64, prog []byte)
++
+ func xdEncodeExt(bases []xdSrc, ops []xdOp, target []byte, sum [32]byte, frameSpan, program int64, o xdEncOpts) ([]byte, []xdBaseRef, error) {
+ 	if len(ops) > xdMaxOps {
+ 		ops = []xdOp{{base: -1, lit: target, n: int64(len(target))}}
+@@ -89765,7 +89767,7 @@ func xdEncodeExt(bases []xdSrc, ops []xdOp, target []byte, sum [32]byte, frameSp
+ 				cur.span += int64(n)
+ 				at += int64(n)
+ 				lit = lit[n:]
+-				if cur.span >= frameSpan || len(cur.prog) >= xdLitSplit || program > 0 && int64(len(cur.prog)) >= program {
++				if df81Cut(cur.tpos, cur.span, frameSpan) || len(cur.prog) >= xdLitSplit || program > 0 && int64(len(cur.prog)) >= program {
+ 					closeFrame()
+ 				}
+ 			}
+@@ -89778,7 +89780,7 @@ func xdEncodeExt(bases []xdSrc, ops []xdOp, target []byte, sum [32]byte, frameSp
+ 		cur.ops = append(cur.ops, xdOp{tpos: at, n: op.n, base: b, off: op.off})
+ 		cur.span += op.n
+ 		at += op.n
+-		if cur.span >= frameSpan || program > 0 && int64(len(cur.prog)) >= program {
++		if df81Cut(cur.tpos, cur.span, frameSpan) || program > 0 && int64(len(cur.prog)) >= program {
+ 			closeFrame()
+ 		}
+ 	}
+@@ -89794,6 +89796,11 @@ func xdEncodeExt(bases []xdSrc, ops []xdOp, target []byte, sum [32]byte, frameSp
+ 	modes := make([]byte, len(frames))
+ 	payloads := make([][]byte, len(frames))
+ 	ver := byte(xdVersion)
++	if df81FrameHook != nil {
++		for i := range frames {
++			df81FrameHook(refs, frames[i].tpos, frames[i].prog)
++		}
++	}
+ 	for i := range frames {
+ 		modes[i], payloads[i] = xdFramePayload(&frames[i], target[frames[i].tpos:frames[i].tpos+frames[i].span], srcs, xdSrcsAt(srcs), func(b int) int64 { return int64(len(srcs[b])) }, idx, o.coding, o.resid, o.demote)
+ 		if modes[i]&xdModeResid != 0 {
+@@ -90013,10 +90020,30 @@ func xdDeflateDict(b, dict []byte) []byte {
+ // xdFramePayload picks a frame's mode and payload: the version-1 frame, then (coding) shift-coded inline
+ // and split programs, then (idx) the best plain program and the split one primed with each candidate
+ // dictionary. Only a strictly smaller payload replaces the incumbent.
++var df81PayloadHook func([4]int)
++var df81RawHook func(z1, z2, r1, r2, lits int)
++
++var df81Grid = os.Getenv("DF81_GRID") != ""
++
++func df81Cut(tpos, span, frameSpan int64) bool {
++	if df81Grid {
++		return tpos+span >= (tpos/frameSpan+1)*frameSpan
++	}
++	return span >= frameSpan
++}
++
++var df81Q1 = os.Getenv("DF81_Q1") != ""
++
+ func xdFramePayload(f *xdEncFrame, tgt []byte, srcs [][]byte, at xdBaseAt, size func(int) int64, idx *xdDictIndex, coding, resid, demote bool) (byte, []byte) {
+ 	mode, best := byte(0), f.prog
+-	if z := xdDeflate(f.prog, 6); len(z) < len(f.prog) {
+-		mode, best = xdModeDeflate, z
++	var rp []byte
++	if resid && len(f.lits) > 0 && df81Q1 {
++		rp = xdResidProgram(f.ops, at, size)
++	}
++	if rp == nil {
++		if z := xdDeflate(f.prog, 6); len(z) < len(f.prog) {
++			mode, best = xdModeDeflate, z
++		}
+ 	}
+ 	progs := []struct {
+ 		flags byte
+@@ -90040,20 +90067,40 @@ func xdFramePayload(f *xdEncFrame, tgt []byte, srcs [][]byte, at xdBaseAt, size
+ 			}
+ 		}
+ 	}
++	var df81 [4]int
++	df81[0], df81[1], df81[2] = len(best), -1, -1
+ 	if resid && len(f.lits) > 0 {
+-		if p := xdResidProgram(f.ops, at, size); p != nil {
+-			if z := xdDeflate(p, 6); len(z) < len(best) {
++		if p := rp; p != nil || !df81Q1 {
++			if !df81Q1 {
++				p = xdResidProgram(f.ops, at, size)
++			}
++			if p == nil {
++				goto dem
++			}
++			z := xdDeflate(p, 6)
++			df81[1] = len(z)
++			if len(z) < len(best) {
+ 				mode, best = xdModeResid|xdModeSplit|xdModeShift|xdModeDeflate, z
+ 			}
+ 		}
++	dem:
+ 		if ops := xdDemote(f.ops, tgt, f.tpos); demote && ops != nil {
+ 			if p := xdResidProgram(ops, at, size); p != nil {
+-				if z := xdDeflate(p, 6); len(z) < len(best) {
++				z := xdDeflate(p, 6)
++				df81[2] = len(z)
++				if df81RawHook != nil && rp != nil {
++					df81RawHook(df81[1], len(z), len(rp), len(p), len(f.prog))
++				}
++				if len(z) < len(best) {
+ 					mode, best = xdModeResid|xdModeSplit|xdModeShift|xdModeDeflate, z
+ 				}
+ 			}
+ 		}
+ 	}
++	if df81PayloadHook != nil {
++		df81[3] = len(f.prog)
++		df81PayloadHook(df81)
++	}
+ 	if idx == nil || len(f.lits) == 0 {
+ 		return mode, best
+ 	}
+@@ -103518,9 +103565,15 @@ func (g *rgGraph) pairBegin(m *authMigrator, v int32, sub byte, bases []int32, c
+ 		n += g.nodes[b].size
+ 	}
+ 	j.run = g.spend(m, n)
++	if df81PairHook != nil {
++		df81PairHook(j.key, j.cache, j.run, sub)
++	}
+ 	return j
+ }
+ 
++var df81PairHook func(k [32]byte, cache, run bool, sub byte)
++var df81RepHook func(rep *OptimizeReport)
++
+ // planWorkers bounds the goroutines of one planning step. An online pass (DF27 paces it with yield) stays serial.
+ func (g *rgGraph) planWorkers() int {
+ 	if g.pol.yield != nil {
+@@ -105545,6 +105598,8 @@ func (g *rgGraph) multiIn(part []int32) bool {
+ }
+ 
+ // AuthorityOptimize plans (and with Apply publishes) a jointly chosen representation graph.
++var df81PlanHook func(g *rgGraph, e *rgEval)
++
+ func (s *Store) AuthorityOptimize(ctx context.Context, pol OptimizePolicy) (OptimizeReport, error) {
+ 	pol = pol.norm()
+ 	t0 := time.Now()
+@@ -105609,6 +105664,9 @@ func (s *Store) AuthorityOptimize(ctx context.Context, pol OptimizePolicy) (Opti
+ 	loc, _ := g.solve("local", pol.ReadWeight)
+ 	rep.Local = loc.state("local", true)
+ 	e, oracled := g.solve(pol.Algorithm, pol.ReadWeight)
++	if df81PlanHook != nil {
++		df81PlanHook(g, e)
++	}
+ 	rep.Planned = e.state(pol.Algorithm, true)
+ 	rep.Evals = e.evals
+ 	if pol.Algorithm != "current" && pol.Algorithm != "local" {
+@@ -105673,6 +105731,9 @@ func (s *Store) AuthorityOptimize(ctx context.Context, pol OptimizePolicy) (Opti
+ 	runtime.ReadMemStats(&ms)
+ 	rep.HeapMiB = int(ms.HeapAlloc >> 20) // live: the graph, its options and the caches are still referenced
+ 	rep.Seconds = time.Since(t0).Seconds()
++	if df81RepHook != nil {
++		df81RepHook(&rep)
++	}
+ 	return rep, ctx.Err()
+ }
+ 
+@@ -115827,6 +115888,8 @@ type dwDcoreIndex struct {
+ 	table  []uint64 // tag<<posBits | (virtual offset + 1); 0 = empty
+ 	tmask  uint64
+ 	tshift uint
++	filt   []uint64 // DF81: two bits per inserted anchor in one word (a superset of the table's hashes)
++	fshift uint
+ 	// Stats from the build (not used for correctness).
+ 	Anchors, Dropped int
+ 	touch            uint64 // insertMixed's prefetch loads land here (unused)
+@@ -115890,12 +115953,29 @@ func dwDcoreBuildIndexInto(bases [][]byte, p dwDcoreParams, recycle *[]uint64) (
+ 	}
+ 	x.tmask = 1<<tbits - 1
+ 	x.tshift = 64 - tbits
++	x.filt = make([]uint64, 1<<max(tbits-4, 0)) // 4 bits per slot: 1/16 of the table
++	x.fshift = 64 - max(tbits-4, 0)
+ 	for bi, b := range bases {
+ 		x.indexBase(bi, b)
+ 	}
+ 	return x, nil
+ }
+ 
++// dwDcoreFiltK spreads a mixed anchor hash over the presence filter independently of its slot and tag.
++const dwDcoreFiltK = 0xd6e8feb86659fd93
++
++// filtAt returns the filter word index and the two-bit mask of mixed hash m.
++func (x *dwDcoreIndex) filtAt(m uint64) (int, uint64) {
++	f := m * dwDcoreFiltK
++	return int(f >> x.fshift), 1<<(f&63) | 1<<((f>>6)&63)
++}
++
++// mayHold is false only when no anchor with mixed hash m was inserted: the probe would find no entry of m's tag.
++func (x *dwDcoreIndex) mayHold(m uint64) bool {
++	w, b := x.filtAt(m)
++	return x.filt[w]&b == b
++}
++
+ func (x *dwDcoreIndex) sampled(h uint64) bool {
+ 	return x.nbits == 0 || (h*dwDcore_sampleK)>>(64-x.nbits) == 0
+ }
+@@ -115998,6 +116078,8 @@ func (x *dwDcoreIndex) insertM(m uint64, voff int64) {
+ 			}
+ 			x.table[slot] = tag<<dwDcore_posBits | uint64(voff+1)
+ 			x.Anchors++
++			w, b := x.filtAt(m)
++			x.filt[w] |= b
+ 			return
+ 		}
+ 		if e>>dwDcore_posBits == tag {
+@@ -116091,6 +116173,9 @@ func (x *dwDcoreIndex) MatchLocal(t []byte, loc int) []dwDcoreOp {
+ 				if hb >= 0 {
+ 					hint = x.starts[hb] + hoff + int64(i-hend)
+ 				}
++				if df81ProbeHook != nil {
++					df81ProbeHook(x, t, i, x.anyVerified(t, i, h))
++				}
+ 				if fn, fback, fbi, foff := x.bestNear(t, i, start, h, hint, loc); fn > n+loc && (loc == 0 || fn >= loc) {
+ 					n, back, bi, off = fn, fback, fbi, foff
+ 				}
+@@ -116122,6 +116207,29 @@ func (x *dwDcoreIndex) MatchLocal(t []byte, loc int) []dwDcoreOp {
+ 	return ops
+ }
+ 
++var df81ProbeHook func(x *dwDcoreIndex, t []byte, i int, any bool)
++
++func (x *dwDcoreIndex) anyVerified(t []byte, i int, h uint64) bool {
++	m := dwDcore_mix64(h)
++	slot := m >> x.tshift
++	tag := (m >> 8) & 0xffffff
++	for probe := 0; probe < x.p.MaxProbe; probe++ {
++		e := x.table[slot]
++		if e == 0 {
++			break
++		}
++		if e>>dwDcore_posBits == tag {
++			v := int64(e&dwDcore_posMask) - 1
++			b, o := x.locate(v)
++			if dwDcore_commonPrefix(x.bases[b][o:], t[i:]) >= x.p.Window {
++				return true
++			}
++		}
++		slot = (slot + 1) & x.tmask
++	}
++	return false
++}
++
+ // near returns the longer verified match of t[i:] at base offsets a (aligned) and r (resumed) of base bi.
+ func (x *dwDcoreIndex) near(t []byte, i, lo, bi int, a, r int64) (n, back int, off int64) {
+ 	src := x.bases[bi]
+@@ -116152,6 +116260,9 @@ func (x *dwDcoreIndex) best(t []byte, i, lo int, h uint64) (n, back, bi int, off
+ // without a hint) loc bytes below its length; loc = 0 is best.
+ func (x *dwDcoreIndex) bestNear(t []byte, i, lo int, h uint64, hint int64, loc int) (n, back, bi int, off int64) {
+ 	m := dwDcore_mix64(h)
++	if !x.mayHold(m) {
++		return
++	}
+ 	slot := m >> x.tshift
+ 	tag := (m >> 8) & 0xffffff
+ 	score := 0

@@ -1,0 +1,189 @@
+//go:build df81lab
+
+package main
+
+// DF81 option-generation lab (research harness; copied into the repository root for a run, never committed there).
+// DF81_MANIFEST = fetch53.py manifest: every listed file version is PUT as the next version of its key (release
+// order), then the serving optimizer runs once (cold: fresh process, no plan cache). DF81_PROF = CPU profile of the
+// cold pass. Prints CPU, wall, report counters, discovery stats, stored bytes and the outcome digest; reads every
+// current object and deep-verifies the store. DF81_WARM=1 runs a second pass (unchanged store, warm cache).
+
+import (
+	"crypto/sha256"
+	"encoding/json"
+	"fmt"
+	"os"
+	"runtime"
+	"runtime/pprof"
+	"slices"
+	"strconv"
+	"strings"
+	"syscall"
+	"testing"
+	"time"
+)
+
+func df81CPU() time.Duration {
+	var ru syscall.Rusage
+	syscall.Getrusage(syscall.RUSAGE_SELF, &ru)
+	return time.Duration(ru.Utime.Nano() + ru.Stime.Nano())
+}
+
+func df81RSS() int64 {
+	var ru syscall.Rusage
+	syscall.Getrusage(syscall.RUSAGE_SELF, &ru)
+	return ru.Maxrss
+}
+
+func df81Prof(name string) func() {
+	p := os.Getenv(name)
+	if p == "" {
+		return func() {}
+	}
+	f, _ := os.Create(p)
+	pprof.StartCPUProfile(f)
+	return func() { pprof.StopCPUProfile(); f.Close() }
+}
+
+func TestDF81OptLab(t *testing.T) {
+	mf := os.Getenv("DF81_MANIFEST")
+	if mf == "" {
+		t.Skip("set DF81_MANIFEST")
+	}
+	raw, err := os.ReadFile(mf)
+	mustOK(t, err)
+	type row struct {
+		key, path string
+		vi        int
+	}
+	var rows []row
+	for _, l := range strings.Split(strings.TrimSpace(string(raw)), "\n") {
+		f := strings.Split(l, "\t")
+		vi, _ := strconv.Atoi(f[1])
+		rows = append(rows, row{f[0], f[5], vi})
+	}
+	slices.SortStableFunc(rows, func(a, b row) int { return a.vi - b.vi })
+	dir := t.TempDir()
+	if d := os.Getenv("DF81_KEEP"); d != "" {
+		dir = d
+	}
+	s, err := openStoreWith(dir, true, true, true)
+	mustOK(t, err)
+	mustOK(t, s.CreateBucket("b"))
+	cur := map[string][]byte{}
+	var logical int64
+	for _, r := range rows {
+		b, err := os.ReadFile(r.path)
+		mustOK(t, err)
+		if prev, ok := cur[r.key]; ok && string(prev) == string(b) {
+			continue
+		}
+		cur[r.key] = b
+		logical += int64(len(b))
+		_, err = s.PutObject("b", r.key, b, "application/octet-stream", nil)
+		mustOK(t, err)
+	}
+	pol := defaultServeOptimizePolicy()
+	runtime.GC()
+	stop := df81Prof("DF81_PROF")
+	c0, w0 := df81CPU(), time.Now()
+	rep, err := s.AuthorityOptimize(t.Context(), pol)
+	cpu, wall := df81CPU()-c0, time.Since(w0)
+	stop()
+	mustOK(t, err)
+	out := df39Outcome(t, s)
+	disc, _ := json.Marshal(rep.Discovery)
+	reuse, _ := json.Marshal(rep.Reuse)
+	fmt.Printf("DF81OPT\tlogical=%d\tobjs=%d\tcpu=%.3f\twall=%.3f\tcand=%.3f\tenc=%.3f\tencodes=%d\toptions=%d\tapply=%.3f\tapplied=%d\tfailed=%d\twritten=%d\tstore=%d\trss_kb=%d\toutcome=%s\n",
+		logical, len(cur), cpu.Seconds(), wall.Seconds(), rep.CandidateSeconds, rep.EncodeSeconds, rep.Encodes, rep.Options, rep.ApplySeconds, rep.Applied, rep.Failed, rep.Written, dirBytes(t, dir), df81RSS(), strings.ReplaceAll(out, " ", "_"))
+	fmt.Printf("DF81DISC\t%s\nDF81REUSE\t%s\nDF81PLANNED\t%+v\n", disc, reuse, rep.Planned)
+	if df81Stats != nil {
+		fmt.Printf("DF81STATS\t%s\n", df81Stats())
+	}
+	b4Check(t, s, cur)
+	mustOK(t, s.Close())
+	b4Verify(t, dir, cur)
+	if os.Getenv("DF81_WARM") != "" {
+		s, err := openStoreWith(dir, true, true, true)
+		mustOK(t, err)
+		stop := df81Prof("DF81_WPROF")
+		c0, w0 := df81CPU(), time.Now()
+		rep, err := s.AuthorityOptimize(t.Context(), pol)
+		cpu, wall := df81CPU()-c0, time.Since(w0)
+		stop()
+		mustOK(t, err)
+		reuse, _ := json.Marshal(rep.Reuse)
+		fmt.Printf("DF81WARM\tcpu=%.3f\twall=%.3f\tapplied=%d\tfailed=%d\tencodes=%d\treuse=%s\toutcome=%s\n", cpu.Seconds(), wall.Seconds(), rep.Applied, rep.Failed, rep.Encodes, reuse, strings.ReplaceAll(df39Outcome(t, s), " ", "_"))
+		b4Check(t, s, cur)
+		mustOK(t, s.Close())
+	}
+}
+
+var df81Stats func() string
+
+func TestDF81MatchBench(t *testing.T) {
+	mf := os.Getenv("DF81_MANIFEST")
+	if mf == "" || os.Getenv("DF81_MATCH") == "" {
+		t.Skip("set DF81_MANIFEST and DF81_MATCH")
+	}
+	raw, err := os.ReadFile(mf)
+	mustOK(t, err)
+	byKey := map[string][]string{}
+	var keys []string
+	for _, l := range strings.Split(strings.TrimSpace(string(raw)), "\n") {
+		f := strings.Split(l, "\t")
+		if _, ok := byKey[f[0]]; !ok {
+			keys = append(keys, f[0])
+		}
+		if v := byKey[f[0]]; len(v) == 0 || v[len(v)-1] != f[5] {
+			byKey[f[0]] = append(byKey[f[0]], f[5])
+		}
+	}
+	type pair struct{ b, t []byte }
+	var pairs []pair
+	for _, k := range keys {
+		vs := byKey[k]
+		for i := 1; i < len(vs); i++ {
+			for _, d := range []int{1, 3} {
+				if i-d >= 0 {
+					b, _ := os.ReadFile(vs[i-d])
+					tt, _ := os.ReadFile(vs[i])
+					if int64(len(b)) <= authWindowMin && int64(len(tt)) <= authWindowMin {
+						pairs = append(pairs, pair{b, tt})
+					}
+				}
+			}
+		}
+	}
+	reps, _ := strconv.Atoi(os.Getenv("DF81_REPS"))
+	reps = max(reps, 1)
+	prm := dwDcoreDefaultParams()
+	var bestB, bestM time.Duration = 1 << 62, 1 << 62
+	var sum [32]byte
+	var nops int
+	for range reps {
+		var tb, tm time.Duration
+		h := sha256.New()
+		nops = 0
+		for _, p := range pairs {
+			t0 := time.Now()
+			x, err := dwDcoreBuildIndex([][]byte{p.b}, prm)
+			mustOK(t, err)
+			t1 := time.Now()
+			for _, loc := range []int{0, 32, 256} {
+				ops := x.MatchLocal(p.t, loc)
+				nops += len(ops)
+				for _, o := range ops {
+					fmt.Fprintf(h, "%d,%d,%d,%d;", o.TPos, o.N, o.Base, o.Off)
+				}
+			}
+			tm += time.Since(t1)
+			tb += t1.Sub(t0)
+		}
+		bestB, bestM = min(bestB, tb), min(bestM, tm)
+		copy(sum[:], h.Sum(nil))
+	}
+	fmt.Printf("DF81MATCH\tpairs=%d\tbuild=%.3f\tmatch=%.3f\tops=%d\tdigest=%x\n", len(pairs), bestB.Seconds(), bestM.Seconds(), nops, sum[:8])
+}
+
+
