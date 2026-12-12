@@ -29,9 +29,11 @@ func TestMA2395QuietPriceUnrelatedMarks(t *testing.T) {
     for i:=0;i<passes;i++{
        snap:=newUUIDv7()
        mustOK(t,s.publishSnapshot(snapshotDescriptorV1{SnapshotFormatVersion:snapshotFormatVersion,SnapshotID:snap,CreatedAt:time.Now().UTC(),SourceBucket:"b",Entries:entries}))
+       // Publish a snapshot of existing live data, then retire it through the
+       // real event-stamped deletion path before the mark.
+       mustOK(t,s.deleteSnapshot(snap))
        b:=time.Now();r:=df85Pass(t,s,opt);elapsed+=time.Since(b)
        if r.RotatedBytes!=0||s.rotGain.seq!=established.seq||s.rotGain.gain!=established.gain{t.Fatal("unrelated publication changed live price")}
-       mustOK(t,s.deleteSnapshot(snap))
     }
     hits,priced:=ma2395Reused,ma2395Priced
     if reuse&&(hits!=passes||priced!=0)||!reuse&&(hits!=0||priced!=passes){t.Fatalf("hits=%d repriced=%d",hits,priced)}

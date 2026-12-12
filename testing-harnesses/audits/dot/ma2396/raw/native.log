@@ -1,0 +1,10 @@
+=== RUN   TestMA2396PlannerWriterContract
+    ma2396_test.go:76: MA2396 baseline initially reported=0 preserved_payload_bytes=524321
+--- PASS: TestMA2396PlannerWriterContract (0.01s)
+=== RUN   TestMA2396PlannerEnvelopeBytes
+    ma2396_test.go:106: MA2396 exact mode=0 bytes=213543 pieces=23 sha=e6a09ccfbac6d1992fbccd16057e03cf10f2bdf7333a53175c406fb96bda2e74
+    ma2396_test.go:106: MA2396 exact mode=1 bytes=213543 pieces=23 sha=e6a09ccfbac6d1992fbccd16057e03cf10f2bdf7333a53175c406fb96bda2e74
+    ma2396_test.go:106: MA2396 exact mode=2 bytes=213543 pieces=23 sha=e6a09ccfbac6d1992fbccd16057e03cf10f2bdf7333a53175c406fb96bda2e74
+--- PASS: TestMA2396PlannerEnvelopeBytes (0.34s)
+PASS
+ok  	zeros3	0.351s
