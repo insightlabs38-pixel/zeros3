@@ -1,0 +1,24 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -106321,7 +106321,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1846deaba79b5fff27f7c0ade19d4e17e67963ab8bb0393ab9aa49a15bcc88fd"
++const rgProducerSource = "fc732862602b54db0d8ca606734e9f8dba6c6772dc79fedd21daba1f6bfe90bf"
+ 
+ // END rgProducerSource
+ 
+@@ -111153,7 +111153,11 @@
+ 		for _, e := range ents {
+ 			x.mu.RLock()
+ 			w := x.win[e.sha]
+-			outside := slices.ContainsFunc(x.older[e.sha], func(q uint64) bool { return !in[q] })
++			// Only the deciding tomb can expose an older frame from a
++			// group outside this rewrite. Keep the decision under the
++			// same index lock as its winning location.
++			outside := w == e.loc && e.loc.kind == agTombFrame &&
++				slices.ContainsFunc(x.older[e.sha], func(q uint64) bool { return !in[q] })
+ 			x.mu.RUnlock()
+ 			if w != e.loc {
+ 				continue // superseded

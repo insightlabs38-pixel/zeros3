@@ -1,0 +1,35 @@
+MA2148 standalone winning-tomb-only compaction lookup; run.exit=0
+144 proof envelope/layout rows identical; 54 exact signed responses.
+Focus:
+--- PASS: TestMA2053ReleaseEnvelopeAndLayout (7.26s)
+--- PASS: TestMA2063SignedReleaseLifecycle (2.35s)
+--- PASS: TestMA2135AuthorityTailAcrossRealGroupRollover (0.17s)
+--- PASS: TestMA2148CompactionRetainsDecidingTomb (0.01s)
+--- PASS: TestB9FrameScan (0.00s)
+--- PASS: TestB9GroupedLifecycle (0.62s)
+--- PASS: TestB9MixedLegacyAndGrouped (0.32s)
+--- PASS: TestB9ConcurrentGrouped (1.59s)
+--- PASS: TestB9ActiveGroupReclaimed (0.03s)
+--- PASS: TestDF45ProducerIdentity (4.61s)
+Race:
+--- PASS: TestMA2063SignedReleaseLifecycle (27.27s)
+--- PASS: TestMA2135AuthorityTailAcrossRealGroupRollover (1.61s)
+--- PASS: TestMA2148CompactionRetainsDecidingTomb (0.02s)
+--- PASS: TestB9FrameScan (0.02s)
+--- PASS: TestB9GroupedLifecycle (3.74s)
+--- PASS: TestB9MixedLegacyAndGrouped (2.58s)
+--- PASS: TestB9ConcurrentGrouped (2.05s)
+--- PASS: TestB9ActiveGroupReclaimed (0.13s)
+Linux builds:
+amd64 6197bbead194a8f8cc4dcd5a73e3a5051d9360902f4f052677e46aa6d9f94571
+arm64 caccda2dce69badd8454f271071f1321dbf195c1bbca2cd0aef5e53ab06584de
+Fresh pinned application:
+patching file zeros3.go
+e010b881e21373aa5c257722a86605076bb2268e
+Raw log SHA-256:
+0ac8183f02a28eb80e18d60590a7b18c5c3e2ed0847a060b178c277a39d98732  raw/focus.log
+918ea47ca51e02d5227983572a9ce13f1cc6db802f3470c86f93090ac751702a  raw/race.log
+f909676834bbf028f035ae155d9655d8855629b0fec057d15a4c1b5ef7855656  raw/build-amd64.log
+7ea8aa087cfdd86295eef54401b83da8a0e3a28ce5db3cbea8c8a5d3042408b2  raw/build-arm64.log
+5ed84710a1a35a9688bde266b9847158ab9910142977e6ae71360dd09d0bdc10  raw/portable-stage.log
+675dbe4f6ab15875b14c1ce2688a413d20a544a32c2cd27792a0f7f11443e3b0  raw/producer.log
