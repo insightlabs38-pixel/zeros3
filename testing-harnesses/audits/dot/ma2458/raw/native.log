@@ -1,0 +1,42 @@
+=== RUN   TestMA2458FullRemoteVerify
+=== RUN   TestMA2458FullRemoteVerify/generated
+2026/12/12 18:39:07 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 18:39:07 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 18:39:07 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 18:39:07 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 18:39:07 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2458_test.go:113: MA2458 row lane=generated rep=0 mode=0 grouped_calls=0 gets=33 bytes=4781390 ns=20295602
+    ma2458_test.go:113: MA2458 row lane=generated rep=0 mode=1 grouped_calls=0 gets=33 bytes=4781390 ns=13161930
+    ma2458_test.go:113: MA2458 row lane=generated rep=0 mode=2 grouped_calls=2 gets=33 bytes=4781390 ns=12955563
+    ma2458_test.go:113: MA2458 row lane=generated rep=1 mode=1 grouped_calls=0 gets=33 bytes=4781390 ns=14471598
+    ma2458_test.go:113: MA2458 row lane=generated rep=1 mode=2 grouped_calls=2 gets=33 bytes=4781390 ns=12598619
+    ma2458_test.go:113: MA2458 row lane=generated rep=1 mode=0 grouped_calls=0 gets=33 bytes=4781390 ns=13583381
+    ma2458_test.go:113: MA2458 row lane=generated rep=2 mode=2 grouped_calls=2 gets=33 bytes=4781390 ns=12002627
+    ma2458_test.go:113: MA2458 row lane=generated rep=2 mode=0 grouped_calls=0 gets=33 bytes=4781390 ns=13731943
+    ma2458_test.go:113: MA2458 row lane=generated rep=2 mode=1 grouped_calls=0 gets=33 bytes=4781390 ns=12677397
+    ma2458_test.go:113: MA2458 row lane=generated rep=3 mode=0 grouped_calls=0 gets=33 bytes=4781390 ns=13274064
+    ma2458_test.go:113: MA2458 row lane=generated rep=3 mode=1 grouped_calls=0 gets=33 bytes=4781390 ns=16210171
+    ma2458_test.go:113: MA2458 row lane=generated rep=3 mode=2 grouped_calls=2 gets=33 bytes=4781390 ns=13189842
+=== RUN   TestMA2458FullRemoteVerify/nginx
+2026/12/12 18:39:07 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 18:39:07 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 18:39:07 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 18:39:07 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 18:39:07 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2458_test.go:113: MA2458 row lane=nginx rep=0 mode=0 grouped_calls=0 gets=33 bytes=4778701 ns=17236400
+    ma2458_test.go:113: MA2458 row lane=nginx rep=0 mode=1 grouped_calls=0 gets=33 bytes=4778701 ns=13649008
+    ma2458_test.go:113: MA2458 row lane=nginx rep=0 mode=2 grouped_calls=2 gets=33 bytes=4778701 ns=15211975
+    ma2458_test.go:113: MA2458 row lane=nginx rep=1 mode=1 grouped_calls=0 gets=33 bytes=4778701 ns=12983975
+    ma2458_test.go:113: MA2458 row lane=nginx rep=1 mode=2 grouped_calls=2 gets=33 bytes=4778701 ns=12313763
+    ma2458_test.go:113: MA2458 row lane=nginx rep=1 mode=0 grouped_calls=0 gets=33 bytes=4778701 ns=13606556
+    ma2458_test.go:113: MA2458 row lane=nginx rep=2 mode=2 grouped_calls=2 gets=33 bytes=4778701 ns=13445745
+    ma2458_test.go:113: MA2458 row lane=nginx rep=2 mode=0 grouped_calls=0 gets=33 bytes=4778701 ns=14809373
+    ma2458_test.go:113: MA2458 row lane=nginx rep=2 mode=1 grouped_calls=0 gets=33 bytes=4778701 ns=13500547
+    ma2458_test.go:113: MA2458 row lane=nginx rep=3 mode=0 grouped_calls=0 gets=33 bytes=4778701 ns=13685293
+    ma2458_test.go:113: MA2458 row lane=nginx rep=3 mode=1 grouped_calls=0 gets=33 bytes=4778701 ns=13887405
+    ma2458_test.go:113: MA2458 row lane=nginx rep=3 mode=2 grouped_calls=2 gets=33 bytes=4778701 ns=14832718
+--- PASS: TestMA2458FullRemoteVerify (0.58s)
+    --- PASS: TestMA2458FullRemoteVerify/generated (0.28s)
+    --- PASS: TestMA2458FullRemoteVerify/nginx (0.29s)
+PASS
+ok  	zeros3	0.586s

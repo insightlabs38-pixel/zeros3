@@ -1,0 +1,6 @@
+# MA2458: full deep Verify over actual remote bundle boundaries
+
+Run the MA2456 same-object adjacent-page dispatch experiment through the full deep Verify entry point on real native packed temp stores offloaded to a local signed S3 backend. Use independent generated and authentic nginx-source inputs, disable the persistent disk cache, reopen the remote client between arms, and include duplicated stock as an A/A control. Results require byte-identical Verify reports and count all backend GETs/bytes, including other phases. Keep preview paged cache budget unchanged. This is a loopback pipeline test, not WAN time, full owner integration or a ready branch patch.
+
+## Result
+All 24 full Verify JSON reports matched. Both the generated and nginx-derived stores used 33 backend GETs in every stock, duplicated-stock and grouped run, with 4,781,390 and 4,778,701 returned bytes respectively. The tested grouped hook ran twice per candidate arm. Thus the two-record stage improvement in MA2456 did not transfer to this default-cache full pipeline: neither GETs nor bytes changed, and short wall measurements varied across A/A as well. Keep the feature unchanged. A narrower cache and separately tracked phase counters can test whether earlier Verify phases already hydrate these pages; no inferred phase cause from the aggregate numbers alone.
