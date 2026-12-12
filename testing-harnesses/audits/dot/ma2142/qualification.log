@@ -1,0 +1,33 @@
+MA2142 standalone exact-size grouped authority open; run.exit=0
+144 proof envelope/layout rows identical; 54 exact signed responses.
+Focus:
+--- PASS: TestMA2053ReleaseEnvelopeAndLayout (7.34s)
+--- PASS: TestMA2063SignedReleaseLifecycle (2.55s)
+--- PASS: TestMA2135AuthorityTailAcrossRealGroupRollover (0.70s)
+--- PASS: TestB9FrameScan (0.00s)
+--- PASS: TestB9GroupedLifecycle (0.36s)
+--- PASS: TestB9MixedLegacyAndGrouped (0.30s)
+--- PASS: TestB9ConcurrentGrouped (1.72s)
+--- PASS: TestB9ActiveGroupReclaimed (0.04s)
+--- PASS: TestDF45ProducerIdentity (4.24s)
+Race:
+--- PASS: TestMA2063SignedReleaseLifecycle (27.97s)
+--- PASS: TestMA2135AuthorityTailAcrossRealGroupRollover (1.60s)
+--- PASS: TestB9FrameScan (0.03s)
+--- PASS: TestB9GroupedLifecycle (4.06s)
+--- PASS: TestB9MixedLegacyAndGrouped (2.57s)
+--- PASS: TestB9ConcurrentGrouped (2.06s)
+--- PASS: TestB9ActiveGroupReclaimed (0.14s)
+Linux builds:
+amd64 d23d2c6e3a4e6f4c1f39b7ea2de049fd4fc998d8fd320f1612fe0658da92de25
+arm64 77df6ff34d2cb14cbb59b0ec00dcd6611ac74168df138f6485943f3f1e4a800a
+Fresh pinned application:
+patching file zeros3.go
+5d62c717368bfd93f386e0c35aa254c6be306514
+Raw log SHA-256:
+a3138fddac7545cb1ad587e7c35f37b576aea99c52b9217aee34664fb2712bcf  raw/focus.log
+64a2dcb97501af3b34a3499877dd3a36d806e1147827238f34942caa2c50dc42  raw/race.log
+01b0176997dd9fa83a5966bc53c2664108e6a1450e1c21de63d0c54834add493  raw/build-amd64.log
+ec717798355d8d6df9e5ce0743262648a5ffcb412627484a537b04cfbfc118ca  raw/build-arm64.log
+e77ed9072f37051f1cdaa0d0e537b2dcc40184f322d07edfea8f11c8b57a3747  raw/portable-stage.log
+b8994f2411e267c2af36c1600c0e404c5cd35f677221618ad62a14ae440fd215  raw/producer.log

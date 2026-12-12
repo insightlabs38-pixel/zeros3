@@ -1,0 +1,34 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -106321,7 +106321,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1846deaba79b5fff27f7c0ade19d4e17e67963ab8bb0393ab9aa49a15bcc88fd"
++const rgProducerSource = "0ed5c6bc69888d8e2cea9e394c094bd148be2e3824e18fef6857a5f2a6588b12"
+ 
+ // END rgProducerSource
+ 
+@@ -110473,7 +110473,21 @@
+ 		g.ents, g.end, g.sealed = ents, end, true
+ 		return g, nil
+ 	}
+-	b, err := io.ReadAll(io.NewSectionReader(f, 0, g.size))
++	// A normal active group has a bounded snapshot size. Allocate exactly
++	// once; keep the streaming-growth fallback for a larger group.
++	var b []byte
++	if g.size <= agTargetBytes {
++		b = make([]byte, g.size)
++		var n int
++		n, err = f.ReadAt(b, 0)
++		b = b[:n]
++		// Match the section reader's treatment of a shorter snapshot.
++		if err == io.EOF {
++			err = nil
++		}
++	} else {
++		b, err = io.ReadAll(io.NewSectionReader(f, 0, g.size))
++	}
+ 	if err != nil {
+ 		f.Close()
+ 		return nil, err
