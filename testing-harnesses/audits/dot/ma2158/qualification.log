@@ -1,0 +1,41 @@
+MA2158 standalone typed publication closure; run.exit=0
+144 proof envelope/layout rows identical; 54 exact signed responses.
+Focus:
+--- PASS: TestMA2053ReleaseEnvelopeAndLayout (7.80s)
+--- PASS: TestMA2063SignedReleaseLifecycle (2.66s)
+--- PASS: TestMA2135AuthorityTailAcrossRealGroupRollover (0.24s)
+--- PASS: TestAuthorityDeltaLifecycleAndReclaim (1.47s)
+--- PASS: TestAuthorityConcurrentOperations (8.38s)
+--- PASS: TestAuthorityRepFormAcrossStructuralKinds (1.58s)
+--- PASS: TestAuthorityPublishRefusesIncompleteClosure (0.01s)
+--- PASS: TestB9FrameScan (0.00s)
+--- PASS: TestB9GroupedLifecycle (0.38s)
+--- PASS: TestB9MixedLegacyAndGrouped (0.29s)
+--- PASS: TestB9ConcurrentGrouped (1.59s)
+--- PASS: TestB9ActiveGroupReclaimed (0.04s)
+--- PASS: TestDF45ProducerIdentity (4.68s)
+Race:
+--- PASS: TestMA2063SignedReleaseLifecycle (28.05s)
+--- PASS: TestMA2135AuthorityTailAcrossRealGroupRollover (2.25s)
+--- PASS: TestAuthorityDeltaLifecycleAndReclaim (7.07s)
+--- PASS: TestAuthorityConcurrentOperations (17.04s)
+--- PASS: TestAuthorityRepFormAcrossStructuralKinds (6.55s)
+--- PASS: TestAuthorityPublishRefusesIncompleteClosure (0.08s)
+--- PASS: TestB9FrameScan (0.02s)
+--- PASS: TestB9GroupedLifecycle (3.51s)
+--- PASS: TestB9MixedLegacyAndGrouped (2.49s)
+--- PASS: TestB9ConcurrentGrouped (2.11s)
+--- PASS: TestB9ActiveGroupReclaimed (0.12s)
+Linux builds:
+amd64 5f19e50bca4f04c6145389d71066d2a8bc22e1fd8d0d59666108cd7ea61d3cae
+arm64 2dec43875000e994d7be3650b04d5d6da5a552c6d9777f90fa3a823f26a5a22e
+Fresh pinned application:
+patching file zeros3.go
+80cdf1076ef2afc43f6c1249ef8af8982d1c35a9
+Raw log SHA-256:
+07922a49b3f220bdb6fae00ec2294d537a9d5d3871e20bfadb2375b090d77ec1  raw/focus.log
+c07976ea8138c0f013067e5e5898dcb02d4927e528375b80e467f07bc713280b  raw/race.log
+5ce39c6e00c6d8faae5c978bf57c74c3b9bb63340881c1c7f6a86733e15e8c4e  raw/build-amd64.log
+064c18a8599b1afaa5891f7a36f8b8def67ef798a6099211527d888fdd8e81ba  raw/build-arm64.log
+01b38b135b862efd48cc6c91cbf0211c32aa4f5cebc98efe51bbd42e2a758983  raw/portable-stage.log
+709b67890e7c0e3693a640d9a2da01a0778e69524a45771beaf8cfd9e944c6c5  raw/producer.log

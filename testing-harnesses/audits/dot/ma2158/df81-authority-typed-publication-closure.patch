@@ -1,0 +1,48 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -91824,20 +91824,27 @@
+ 			return fmt.Errorf("%w: base %x size or depth inconsistent", errAuthCorrupt, b.SHA[:6])
+ 		}
+ 	}
+-	if rec.Form == authFormRep && rec.Root != nil {
+-		cl, err := s.repClosureOf(rec.Root)
+-		if err != nil {
+-			return err
+-		}
+-		if err := authRepBasesMatch(rec, cl); err != nil {
+-			return err
++	if rec.Form != authFormRep {
++		// Pieces already carry typed digests. Keep pin-before-stat and
++		// validate the declared length of every piece in order.
++		for _, c := range rec.Pieces {
++			s.mpin(c.SHA)
++			if n, err := s.casStat(c.SHA); err != nil || n != c.Len {
++				return fmt.Errorf("%w: component %x is not durable", errAuthMissing, c.SHA[:6])
++			}
+ 		}
++		return nil
+ 	}
+-	chunks, err := s.authRecordChunks(rec)
++	cl, err := s.repClosureOf(rec.Root)
+ 	if err != nil {
+ 		return err
+ 	}
+-	for _, c := range chunks {
++	if rec.Root != nil {
++		if err := authRepBasesMatch(rec, cl); err != nil {
++			return err
++		}
++	}
++	for _, c := range cl.chunks {
+ 		sum, _ := decodeHexSHA256(c.SHA256)
+ 		s.mpin(sum)
+ 		if n, err := s.casStat(sum); err != nil || n != c.Length {
+@@ -106321,7 +106328,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1846deaba79b5fff27f7c0ade19d4e17e67963ab8bb0393ab9aa49a15bcc88fd"
++const rgProducerSource = "b3cf16d90d16eeda46a49fed07bc2ba19acd8682e927bd7dd3a10b1b86c33ef7"
+ 
+ // END rgProducerSource
+ 
