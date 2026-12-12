@@ -9,7 +9,7 @@ ordered combined dictionary. Stock and all local arms share the exact
 MA2060 writer reuse so the chooser, not compressor reuse, drives differences.
 
 Pinned DF80/81 `4074ce8cc838b1dfee37962979978d1adcefa1ea`. Twelve real release
-members (eight different from LR665, four overlap) across curl, nginx and zstd.
+members across curl, nginx and zstd, with no file names overlapping LR665.
 Two incumbent policies, four arms, 96 exact reconstructed targets.
 
 | Incumbent | Stock bytes | Neighbor full windows | Pooled size delta | Median local wall | Worst file |

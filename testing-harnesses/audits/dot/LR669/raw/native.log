@@ -1,0 +1,9 @@
+=== RUN   TestLR669NewPathsHistoricalBeforeSameRelease
+    lr669_test.go:69: LR669 panel curl available=0 selected=0
+    lr669_test.go:69: LR669 panel nginx available=0 selected=0
+    lr669_test.go:69: LR669 panel zstd available=2 selected=2
+    lr669_test.go:159: LR669 row family=zstd path="lib/common/compiler.h" bytes=16644 independent=5379 baseline=5379 base_release=-1 hist_first=5379 hist_base_release=-1 num_baseline=4 num_hist=4
+    lr669_test.go:159: LR669 row family=zstd path="tests/fuzz/sequence_compression_api.c" bytes=18648 independent=4909 baseline=4909 base_release=-1 hist_first=4909 hist_base_release=-1 num_baseline=4 num_hist=4
+--- PASS: TestLR669NewPathsHistoricalBeforeSameRelease (0.93s)
+PASS
+ok  	zeros3	0.941s
