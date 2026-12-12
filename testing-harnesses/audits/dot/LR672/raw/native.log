@@ -1,0 +1,40 @@
+=== RUN   TestLR672LocalWindowStore
+=== RUN   TestLR672LocalWindowStore/curl/pair0/mode0
+    lr672_test.go:154: LR672 row family=curl pair=0 mode=0 cpu_ns=617798000 wall_ns=429687843 encodes=63 applied=15 plan=186042 plan_survivor=146432 start_ext4=385024 keep_ext4=221184 expired_ext4=180224
+=== RUN   TestLR672LocalWindowStore/curl/pair0/mode2
+    lr672_test.go:154: LR672 row family=curl pair=0 mode=2 cpu_ns=1219483000 wall_ns=783646752 encodes=63 applied=15 plan=186069 plan_survivor=151562 start_ext4=385024 keep_ext4=221184 expired_ext4=188416
+=== RUN   TestLR672LocalWindowStore/curl/pair1/mode2
+    lr672_test.go:154: LR672 row family=curl pair=1 mode=2 cpu_ns=489738000 wall_ns=386899504 encodes=63 applied=15 plan=186069 plan_survivor=151562 start_ext4=385024 keep_ext4=221184 expired_ext4=188416
+=== RUN   TestLR672LocalWindowStore/curl/pair1/mode0
+    lr672_test.go:154: LR672 row family=curl pair=1 mode=0 cpu_ns=780539000 wall_ns=524929242 encodes=63 applied=15 plan=186042 plan_survivor=146432 start_ext4=385024 keep_ext4=221184 expired_ext4=180224
+=== RUN   TestLR672LocalWindowStore/nginx/pair0/mode2
+    lr672_test.go:154: LR672 row family=nginx pair=0 mode=2 cpu_ns=136566000 wall_ns=103200147 encodes=18 applied=4 plan=98561 plan_survivor=66780 start_ext4=188416 keep_ext4=135168 expired_ext4=106496
+=== RUN   TestLR672LocalWindowStore/nginx/pair0/mode0
+    lr672_test.go:154: LR672 row family=nginx pair=0 mode=0 cpu_ns=220400000 wall_ns=144117260 encodes=18 applied=4 plan=98561 plan_survivor=66780 start_ext4=188416 keep_ext4=135168 expired_ext4=106496
+=== RUN   TestLR672LocalWindowStore/nginx/pair1/mode0
+    lr672_test.go:154: LR672 row family=nginx pair=1 mode=0 cpu_ns=186769000 wall_ns=129224087 encodes=18 applied=4 plan=98561 plan_survivor=66780 start_ext4=188416 keep_ext4=135168 expired_ext4=106496
+=== RUN   TestLR672LocalWindowStore/nginx/pair1/mode2
+    lr672_test.go:154: LR672 row family=nginx pair=1 mode=2 cpu_ns=146524000 wall_ns=106854986 encodes=18 applied=4 plan=98561 plan_survivor=66780 start_ext4=188416 keep_ext4=135168 expired_ext4=106496
+=== RUN   TestLR672LocalWindowStore/zstd/pair0/mode0
+    lr672_test.go:154: LR672 row family=zstd pair=0 mode=0 cpu_ns=575234000 wall_ns=369440313 encodes=44 applied=10 plan=165911 plan_survivor=110807 start_ext4=331776 keep_ext4=200704 expired_ext4=155648
+=== RUN   TestLR672LocalWindowStore/zstd/pair0/mode2
+    lr672_test.go:154: LR672 row family=zstd pair=0 mode=2 cpu_ns=411679000 wall_ns=283151737 encodes=44 applied=10 plan=165908 plan_survivor=110807 start_ext4=331776 keep_ext4=200704 expired_ext4=155648
+=== RUN   TestLR672LocalWindowStore/zstd/pair1/mode2
+    lr672_test.go:154: LR672 row family=zstd pair=1 mode=2 cpu_ns=1263554000 wall_ns=798750967 encodes=44 applied=10 plan=165908 plan_survivor=110807 start_ext4=331776 keep_ext4=200704 expired_ext4=155648
+=== RUN   TestLR672LocalWindowStore/zstd/pair1/mode0
+    lr672_test.go:154: LR672 row family=zstd pair=1 mode=0 cpu_ns=622198000 wall_ns=403084402 encodes=44 applied=10 plan=165911 plan_survivor=110807 start_ext4=331776 keep_ext4=200704 expired_ext4=155648
+--- PASS: TestLR672LocalWindowStore (6.91s)
+    --- PASS: TestLR672LocalWindowStore/curl/pair0/mode0 (0.56s)
+    --- PASS: TestLR672LocalWindowStore/curl/pair0/mode2 (0.91s)
+    --- PASS: TestLR672LocalWindowStore/curl/pair1/mode2 (0.54s)
+    --- PASS: TestLR672LocalWindowStore/curl/pair1/mode0 (0.73s)
+    --- PASS: TestLR672LocalWindowStore/nginx/pair0/mode2 (0.56s)
+    --- PASS: TestLR672LocalWindowStore/nginx/pair0/mode0 (0.26s)
+    --- PASS: TestLR672LocalWindowStore/nginx/pair1/mode0 (0.23s)
+    --- PASS: TestLR672LocalWindowStore/nginx/pair1/mode2 (0.20s)
+    --- PASS: TestLR672LocalWindowStore/zstd/pair0/mode0 (0.48s)
+    --- PASS: TestLR672LocalWindowStore/zstd/pair0/mode2 (0.40s)
+    --- PASS: TestLR672LocalWindowStore/zstd/pair1/mode2 (0.92s)
+    --- PASS: TestLR672LocalWindowStore/zstd/pair1/mode0 (0.52s)
+PASS
+ok  	zeros3	6.925s
