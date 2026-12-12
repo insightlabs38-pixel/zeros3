@@ -1,0 +1,22 @@
+=== RUN   TestLR630SignedRecallRanges
+=== RUN   TestLR630SignedRecallRanges/single-0
+    lr630_test.go:237: LR630 row single-0 packs=8 stock_gets=8 candidate_gets=8 stock_bytes=8642812 candidate_bytes=8642812 stock_wall_ms=24.73 candidate_wall_ms=27.43
+=== RUN   TestLR630SignedRecallRanges/single-15
+    lr630_test.go:237: LR630 row single-15 packs=8 stock_gets=8 candidate_gets=8 stock_bytes=8642812 candidate_bytes=8642812 stock_wall_ms=149.34 candidate_wall_ms=147.52
+=== RUN   TestLR630SignedRecallRanges/all-0
+    lr630_test.go:237: LR630 row all-0 packs=32 stock_gets=32 candidate_gets=9 stock_bytes=33055218 candidate_bytes=33079374 stock_wall_ms=104.50 candidate_wall_ms=110.23
+=== RUN   TestLR630SignedRecallRanges/all-15
+    lr630_test.go:237: LR630 row all-15 packs=32 stock_gets=32 candidate_gets=9 stock_bytes=33055218 candidate_bytes=33079374 stock_wall_ms=819.79 candidate_wall_ms=244.11
+=== RUN   TestLR630SignedRecallRanges/survivor-quarter-0
+    lr630_test.go:237: LR630 row survivor-quarter-0 packs=9 stock_gets=9 candidate_gets=9 stock_bytes=10300598 candidate_bytes=10300598 stock_wall_ms=30.26 candidate_wall_ms=31.46
+=== RUN   TestLR630SignedRecallRanges/survivor-quarter-15
+    lr630_test.go:237: LR630 row survivor-quarter-15 packs=9 stock_gets=9 candidate_gets=9 stock_bytes=10300598 candidate_bytes=10300598 stock_wall_ms=173.44 candidate_wall_ms=182.11
+--- PASS: TestLR630SignedRecallRanges (6.99s)
+    --- PASS: TestLR630SignedRecallRanges/single-0 (0.29s)
+    --- PASS: TestLR630SignedRecallRanges/single-15 (0.49s)
+    --- PASS: TestLR630SignedRecallRanges/all-0 (1.41s)
+    --- PASS: TestLR630SignedRecallRanges/all-15 (1.78s)
+    --- PASS: TestLR630SignedRecallRanges/survivor-quarter-0 (0.92s)
+    --- PASS: TestLR630SignedRecallRanges/survivor-quarter-15 (2.10s)
+PASS
+ok  	zeros3	7.002s
