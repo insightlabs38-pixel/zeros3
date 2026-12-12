@@ -14,6 +14,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 )
 
 // DF23 phase A: authenticated partial reads of remote pack bodies.
@@ -638,6 +639,12 @@ func TestDF23DiskCacheTorn(t *testing.T) {
 	s, rs := df23Restart(t, dir)
 	defer s.Close()
 	df22ReadAll(t, s, bodies)
+	// A GET is counted once its whole range has arrived, but its pages are
+	// served as they arrive: let a read-ahead window still streaming (DF80)
+	// finish before counting.
+	for deadline := time.Now().Add(5 * time.Second); (len(rs.sem) > 0 || rs.ahead.Load() != 0) && time.Now().Before(deadline); {
+		time.Sleep(5 * time.Millisecond)
+	}
 	st := rs.snapshot()
 	if st.DiskHits == 0 || st.Gets == 0 {
 		t.Fatalf("torn cache: %+v", st)

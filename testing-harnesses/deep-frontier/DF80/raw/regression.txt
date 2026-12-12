@@ -1,0 +1,16 @@
+# DF80 focused regression on 7d7f541a0 (engine and tests as in the candidate)
+go test -count=1 -run 'TestDF80|TestDF55|TestDF22|TestDF23|TestF12|TestF8|TestDF26Remote|TestDF26.*Recall|TestDF38|TestDF52|TestDF45ProducerIdentity' .
+ok  	zeros3	134.925s
+EXIT=0
+ZEROS3_G1_RETIRE_ALL=1 go test -count=1 -run 'TestDF80|TestDF55|TestDF22|TestDF23|TestF12|TestF8|TestDF26Remote|TestDF26.*Recall|TestDF38|TestDF52|TestDF45ProducerIdentity' .
+ok  	zeros3	367.369s
+EXIT=0
+go test -race -count=1 -run 'TestDF80|TestDF55Scan|TestDF55Deep|TestDF22.*Recall|TestDF26Remote|TestDF23DiskCache' .
+ok  	zeros3	216.949s
+EXIT=0
+
+# Earlier failures, diagnosed and repaired (no remaining failures):
+- TestDF80ScanPipelineExactBounded/depth4/slow (retired, 2/2): slow reader refilled to full depth -> packFile.slow.
+- TestDF80Readahead (race): test cleanup restored tunables while a readahead fill ran -> df80Idle before restore.
+- TestDF23DiskCacheTorn (retired 3/12, base 0/8): GETs counted while a readahead window streamed -> wait for in-flight GETs.
+- TestDF23DiskCacheEviction (native 1/1): concurrent fills overshot the disk bound -> slot reserved before write (base fails the new bound test 5/5).

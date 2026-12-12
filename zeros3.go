@@ -121,32 +121,32 @@ import (
 //    46544    Physical tiers: status and pack movement (`zeros3 tier`)
 //    47057    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
 //    48269    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    51699    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    54222    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    55180    Delta sync client, credentials, and parallel transfer
-//    58464    Bulk logical-chunk transport (v2)
-//    59378    Recursive directory sync
-//    59683    Remote replication (`zeros3 replicate`)
-//    60794    Peer-assisted corruption repair (`zeros3 repair`)
-//    61496    Namespace (prefix/bucket) replication
-//    63535    Copy-on-write namespace fork (`zeros3 fork`)
-//    63743    Snapshots and restore
-//    65235    Structural diff and inspect (introspection)
-//    67855    Portable snapshot bundles (`zeros3 bundle`)
-//    69106    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    69978    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//    89236    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   100675    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   107574    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   108660    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   109793    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   110969    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   111913    Verified decoded-window cache (B9)
-//   114199    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   115489    Windowed and estimated similarity deltas (extracted dcore)
-//   117570    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   125691    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   131963    CLI dispatch, HTTP server/startup, and main
+//    52052    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    54575    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    55533    Delta sync client, credentials, and parallel transfer
+//    58817    Bulk logical-chunk transport (v2)
+//    59731    Recursive directory sync
+//    60036    Remote replication (`zeros3 replicate`)
+//    61147    Peer-assisted corruption repair (`zeros3 repair`)
+//    61849    Namespace (prefix/bucket) replication
+//    63888    Copy-on-write namespace fork (`zeros3 fork`)
+//    64096    Snapshots and restore
+//    65588    Structural diff and inspect (introspection)
+//    68208    Portable snapshot bundles (`zeros3 bundle`)
+//    69459    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    70331    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//    89589    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   101028    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   107927    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   109013    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   110146    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   111322    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   112266    Verified decoded-window cache (B9)
+//   114552    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   115842    Windowed and estimated similarity deltas (extracted dcore)
+//   117923    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   126044    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   132316    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -4177,7 +4177,7 @@ func (r *forwardReader) ReadAt(p []byte, off int64) (int, error) {
 	if off < r.pos {
 		return r.f.ReadAt(p, off)
 	}
-	if off-r.pos > remoteScanWindow && !r.f.cur.covers(off) && !r.f.next.covers(off) {
+	if off-r.pos > remoteScanWindow && !r.f.windowCovers(off) {
 		// A gap wider than a window: one small GET beats fetching a window
 		// for a header (large records); the stream resumes after it.
 		n, err := r.f.ReadAt(p, off)
@@ -48324,6 +48324,7 @@ var (
 	remoteGapBytes       int64 = 256 << 10 // a prefetch merges ranges of one object this close
 	remoteAheadBytes     int64 = 4 << 20   // logical bytes a GET prefetches ahead of itself
 	remoteFanout               = 8         // concurrent requests per remote store
+	remoteDemandSlots          = 2         // of those, kept from speculative requests (0: shared, a control)
 	remotePartBytes      int64 = 16 << 20  // multipart part size; smaller objects use one PUT
 	remoteUploadParts          = 4         // parts in flight per upload
 	remoteAttempts             = 5
@@ -48506,6 +48507,7 @@ type remoteStats struct {
 	Invalidated                                                  atomic.Int64
 	DiskHits, DiskMisses, DiskWrites, DiskCorrupt, DiskEvictions atomic.Int64
 	DiskSkips                                                    atomic.Int64 // pages not cached: the filesystem was short of space
+	Readaheads                                                   atomic.Int64 // sequential windows requested (remoteStore.readahead)
 }
 
 // RemoteStatsSnapshot is remoteStats as plain numbers.
@@ -48545,6 +48547,11 @@ type remoteStore struct {
 	creds Credentials
 	http  *http.Client
 	sem   chan struct{}
+	// bg bounds the fan-out slots speculative requests (prefetch fills and
+	// scan windows) hold, so remoteDemandSlots stay free for a reader that
+	// waits on a miss (DF80; Patterson et al. forward prefetches only while
+	// fewer than two requests are outstanding, to keep demand ahead).
+	bg    chan struct{}
 	stats remoteStats
 	link  remoteLink
 	disk  *remoteDiskCache // nil: memory cache only
@@ -48555,7 +48562,39 @@ type remoteStore struct {
 	lru   remotePage // sentinel: lru.next is the most recently used ready page
 	used  int64      // bytes of ready pages
 	ahead atomic.Int64
+
+	// streams detects sequential cached readers that no planner prefetches
+	// for (the verify -deep whole-object pass, a pack-order scan through the
+	// page cache) and reads ahead of them (remoteStore.readahead, DF80).
+	smu     sync.Mutex
+	streams [remoteStreams]remoteStream
+	sclock  int64
 }
+
+// remoteStream is one sequential reader of one object: next is where its last
+// read ended, [raLo, raHi) the window last read ahead for it, win that size.
+type remoteStream struct {
+	key             string
+	start, next     int64
+	raLo, raHi, win int64
+	used            int64
+	misses          int // reads of the stream that missed
+}
+
+// remoteStreams bounds the sequential readers tracked per remote store; the
+// least recently used is replaced. remoteReadahead false is the control.
+const remoteStreams = 16
+
+// A stream is read ahead of once remoteStreamMisses of its reads missed or
+// its run reaches remoteStreamMin: the nearby reads of one request (DF55's
+// clustered lane, under two misses a cluster) rarely qualify, a scan through
+// the page cache does within three records.
+var (
+	remoteStreamMisses       = 3
+	remoteStreamMin    int64 = 256 << 10
+)
+
+var remoteReadahead = true
 
 type remotePageKey struct {
 	key string
@@ -48581,6 +48620,7 @@ func newRemoteStore(cfg remoteConfig) *remoteStore {
 		http: &http.Client{Transport: &http.Transport{Proxy: http.ProxyFromEnvironment, MaxIdleConnsPerHost: 2 * remoteFanout,
 			IdleConnTimeout: 90 * time.Second, ResponseHeaderTimeout: remoteAttemptTimeout, DisableCompression: true}},
 		sem:   make(chan struct{}, remoteFanout),
+		bg:    make(chan struct{}, max(1, remoteFanout-remoteDemandSlots)),
 		pages: map[remotePageKey]*remotePage{},
 	}
 	r.lru.next, r.lru.prev = &r.lru, &r.lru
@@ -48692,13 +48732,27 @@ func (r *remoteStore) do(ctx context.Context, op, method, rawURL string, body []
 				return ctx.Err()
 			}
 		}
+		bg := ctx.Value(remoteBackgroundKey{}) != nil
+		if bg {
+			select {
+			case r.bg <- struct{}{}:
+			case <-ctx.Done():
+				return ctx.Err()
+			}
+		}
 		select {
 		case r.sem <- struct{}{}:
 		case <-ctx.Done():
+			if bg {
+				<-r.bg
+			}
 			return ctx.Err()
 		}
 		err := r.once(ctx, method, rawURL, body, payload, hdr, handle)
 		<-r.sem
+		if bg {
+			<-r.bg
+		}
 		if err == nil {
 			return nil
 		}
@@ -49020,6 +49074,17 @@ func (r *remoteStore) acquire(key string, first, last int64) ([]*remotePage, []i
 // remoteSeedKey marks a scan window's context whose bytes seed the page cache.
 type remoteSeedKey struct{}
 
+// remoteBackgroundKey marks a speculative request's context (remoteStore.bg).
+type remoteBackgroundKey struct{}
+
+var remoteBackgroundCtx = context.WithValue(context.Background(), remoteBackgroundKey{}, true)
+
+// remoteProgressKey carries a func(done, total int64) that an uncached read
+// calls as each remoteProgressBytes slice of its range arrives (scan windows).
+type remoteProgressKey struct{}
+
+const remoteProgressBytes = 256 << 10
+
 // seed offers bytes just fetched at off of key to the page caches: every
 // whole page they cover that is not cached yet is published (a final partial
 // page only when it ends the object). Cached pages are checked by every reader
@@ -49084,7 +49149,7 @@ func (r *remoteStore) settle(pages []*remotePage, err error) {
 
 // fill fetches the owned pages of key, one GET per run of consecutive pages
 // (at most remoteMaxGetBytes), runs concurrently.
-func (r *remoteStore) fill(key string, size int64, pages []*remotePage, owned []int64, first int64) {
+func (r *remoteStore) fill(ctx context.Context, key string, size int64, pages []*remotePage, owned []int64, first int64) {
 	var wg sync.WaitGroup
 	maxPages := max(1, r.pieceBytes()/remotePageBytes)
 	name := r.diskName(key)
@@ -49119,7 +49184,7 @@ func (r *remoteStore) fill(key string, size int64, pages []*remotePage, owned []
 		go func() {
 			defer wg.Done()
 			done := 0 // pages are published as they arrive, so a reader need not wait for the whole GET
-			err := r.getInto(context.Background(), key, size, run[0].k.idx*remotePageBytes, dst, func(i int) {
+			err := r.getInto(ctx, key, size, run[0].k.idx*remotePageBytes, dst, func(i int) {
 				if name != "" {
 					r.disk.put(name, run[i].k.idx, run[i].data)
 				}
@@ -49150,9 +49215,20 @@ func (r *remoteStore) readAtCtx(ctx context.Context, key string, size int64, p [
 		return fmt.Errorf("remote: read %d+%d outside %s", off, len(p), key)
 	}
 	if !cached || remoteCacheBytes <= 0 {
+		prog, _ := ctx.Value(remoteProgressKey{}).(func(done, total int64))
 		for done := int64(0); done < int64(len(p)); {
 			n := min(int64(len(p))-done, remoteMaxGetBytes)
-			if err := r.getInto(ctx, key, size, off+done, [][]byte{p[done : done+n]}, nil); err != nil {
+			dst, filled := [][]byte{p[done : done+n]}, (func(int))(nil)
+			if prog != nil {
+				// Report arrival in slices, so a scan can time its next request (DF80).
+				dst = dst[:0]
+				for a := done; a < done+n; a += remoteProgressBytes {
+					dst = append(dst, p[a:min(a+remoteProgressBytes, done+n)])
+				}
+				base := done
+				filled = func(i int) { prog(min(base+int64(i+1)*remoteProgressBytes, base+n), int64(len(p))) }
+			}
+			if err := r.getInto(ctx, key, size, off+done, dst, filled); err != nil {
 				return err
 			}
 			done += n
@@ -49161,8 +49237,11 @@ func (r *remoteStore) readAtCtx(ctx context.Context, key string, size int64, p [
 	}
 	first, last := off/remotePageBytes, (off+int64(len(p))-1)/remotePageBytes
 	pages, owned := r.acquire(key, first, last)
+	if remoteReadahead {
+		r.readahead(key, size, off, off+int64(len(p)), len(owned) > 0)
+	}
 	if len(owned) > 0 {
-		r.fill(key, size, pages, owned, first)
+		r.fill(context.Background(), key, size, pages, owned, first)
 	}
 	for _, pg := range pages {
 		<-pg.ready
@@ -49174,6 +49253,78 @@ func (r *remoteStore) readAtCtx(ctx context.Context, key string, size int64, p [
 		copy(p[lo-off:hi-off], pg.data[lo-start:hi-start])
 	}
 	return nil
+}
+
+// readahead follows the cached reads of key that no planner covers (the
+// verify -deep whole-object pass once the pages its pack stream seeded were
+// evicted: DF80 measured 659 one-record GETs, 23x the wall time, where the
+// store's offloaded bytes exceed the caches). A read that misses starts a
+// stream; reads that begin where it ended (to within a page) extend it. Once
+// remoteStreamMisses of them missed or the run reaches remoteStreamMin, a
+// miss prefetches the next window from the reader in the background, and a
+// read inside the last window (a hit or a wait: the reader is consuming it)
+// prefetches the following one once it passes the window's middle, so the
+// reader does not wait a round trip at each window edge. The first window is
+// a quarter of the bandwidth-delay product or twice the run, whichever is
+// larger; each next one doubles, up to aheadBytes and an eighth of the page
+// cache, so readers cannot evict each other's windows. A reader the planners
+// serve (manifestReader.prefetchRemote) hits and never starts a stream;
+// random and clustered readers rarely qualify. Prefetch keeps its in-flight
+// bound and acquire its deduplication: no page is fetched twice. Linux's
+// readahead and TIP's sequential estimator (Patterson et al. 1995) work the
+// same way: detect on a miss, keep a marker in the window, double.
+func (r *remoteStore) readahead(key string, size, off, end int64, miss bool) {
+	r.smu.Lock()
+	r.sclock++
+	var st *remoteStream
+	for i := range r.streams {
+		x := &r.streams[i]
+		if x.key == key && off >= x.next-remotePageBytes && off <= x.next+remotePageBytes {
+			st = x
+			break
+		}
+	}
+	if st == nil {
+		if miss {
+			old := &r.streams[0]
+			for i := range r.streams {
+				if r.streams[i].used < old.used {
+					old = &r.streams[i]
+				}
+			}
+			*old = remoteStream{key: key, start: off, next: end, used: r.sclock, misses: 1}
+		}
+		r.smu.Unlock()
+		return
+	}
+	st.next, st.used = max(st.next, end), r.sclock
+	if miss {
+		st.misses++
+	}
+	inWin := st.raHi > st.raLo && off >= st.raLo && off < st.raHi
+	if !miss && !(inWin && end+st.win/2 >= st.raHi) || st.raHi >= size || st.misses < remoteStreamMisses && st.next-st.start < remoteStreamMin {
+		r.smu.Unlock()
+		return
+	}
+	limit := max(min(r.aheadBytes(), remoteCacheBytes/8), remotePageBytes)
+	if st.win == 0 {
+		// A stream past remoteStreamMin is a scan: its first window covers a
+		// quarter of the bandwidth-delay product, or twice its run if longer.
+		st.win = min(max(2*(st.next-st.start), int64(r.link.bdp()/4), 64<<10), limit)
+	} else {
+		st.win = min(2*st.win, limit)
+	}
+	lo := end // a miss restarts at the reader: a window it outran or lost is refilled
+	if !miss {
+		lo = max(end, st.raHi)
+	}
+	hi := min(size, lo+st.win)
+	st.raLo, st.raHi = lo, hi
+	r.smu.Unlock()
+	if lo < hi {
+		r.stats.Readaheads.Add(1)
+		r.prefetch(key, size, [][2]int64{{lo, hi}})
+	}
 }
 
 // invalidate drops the ready cached pages of key covering [off, off+n), so the
@@ -49232,7 +49383,7 @@ func (r *remoteStore) prefetch(key string, size int64, ranges [][2]int64) {
 		go func() {
 			defer r.ahead.Add(-bytes)
 			if len(owned) > 0 {
-				r.fill(key, size, pages, owned, first)
+				r.fill(remoteBackgroundCtx, key, size, pages, owned, first)
 			}
 		}()
 	}
@@ -49457,18 +49608,28 @@ func (c *remoteDiskCache) put(name string, idx int64, data []byte) {
 	if f == nil {
 		return
 	}
+	// The slot is reserved before the write, so concurrent fills cannot each
+	// pass the bound and overshoot it together (DF80: read-ahead added fills).
 	c.mu.Lock()
-	full := c.used+c.slot() > c.limit
-	c.mu.Unlock()
-	if full {
-		c.evict(name)
-		c.mu.Lock()
-		full = c.used+c.slot() > c.limit
-		c.mu.Unlock()
-		if full {
-			return // nothing else left to evict: the bound wins over this page
-		}
+	if c.used+c.slot() > c.limit {
+		c.evictTo(name, c.limit*9/10)
 	}
+	if c.used+c.slot() > c.limit {
+		c.mu.Unlock()
+		return // nothing else left to evict: the bound wins over this page
+	}
+	c.used += c.slot()
+	c.mu.Unlock()
+	written := false
+	defer func() {
+		c.mu.Lock()
+		if written && !f.slots[idx] && c.files[name] == f {
+			f.slots[idx] = true
+		} else {
+			c.used -= c.slot() // already counted, evicted meanwhile, or not written
+		}
+		c.mu.Unlock()
+	}()
 	if !cacheSpare(c.dir, c.slot()) {
 		// The filesystem is short of space: give back half of the cache and
 		// skip the page unless that made room.
@@ -49488,13 +49649,7 @@ func (c *remoteDiskCache) put(name string, idx int64, data []byte) {
 		return
 	}
 	c.stats.DiskWrites.Add(1)
-	c.mu.Lock()
-	if !f.slots[idx] {
-		f.slots[idx] = true
-		c.used += c.slot()
-	}
-	c.mu.Unlock()
-	c.evict(name)
+	written = true
 }
 
 // drop clears page idx of name so it reads as a miss.
@@ -49508,17 +49663,6 @@ func (c *remoteDiskCache) drop(name string, idx int64) {
 		}
 		c.mu.Unlock()
 	}
-}
-
-// evict removes least recently used object files (never keep) until the
-// cache is under nine tenths of its bound.
-func (c *remoteDiskCache) evict(keep string) {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	if c.used+c.slot() <= c.limit {
-		return
-	}
-	c.evictTo(keep, c.limit*9/10)
 }
 
 // evictTo removes least recently used object files (never keep) until the
@@ -49855,11 +49999,14 @@ type packFile struct {
 	body   *remoteBody
 	cached bool  // body reads use the page cache (false for whole-pack scans)
 	pos    int64 // Read/Seek position of an overlaid file
-	// cur and next are the scan windows of a sequential uncached Read of an
-	// overlaid pack (DF55, F23-P1 bounded): cur serves the caller, next is
-	// fetched meanwhile. Nil when no window is held.
-	cur, next *scanWindow
-	seed      bool // windows offer their pages to the page cache (deep verify)
+	// wins are the scan windows of a sequential uncached Read of an overlaid
+	// pack, in file order (DF55, F23-P1 bounded; DF80 pipelined): wins[0]
+	// serves the caller, the rest are fetched meanwhile. Empty when none is held.
+	wins []*scanWindow
+	seq  int     // windows read to their end since the last seek (a sequential streak)
+	rate float64 // bytes per second the scan's last finished window arrived at (0: unknown)
+	seed bool    // windows offer their pages to the page cache (deep verify)
+	slow bool    // the reader, not the link, bounds the scan: hold DF55's two windows
 }
 
 // remoteScanWindow is the window of a sequential whole-pack scan (recall,
@@ -49867,7 +50014,7 @@ type packFile struct {
 // DF55 every caller buffer was its own serial ranged GET: io.Copy's 32 KiB in
 // a recall, so one round trip per 32 KiB (F23: 1,144 GETs and 101 s for one
 // recall at 80 ms). A window is one ranged GET (at most remoteMaxGetBytes) and
-// a scan holds at most two. 0 disables windows (the pre-DF55 path, a control).
+// a scan holds remoteScanDepth at most. 0 disables windows (the pre-DF55 path, a control).
 var remoteScanWindow int64 = 4 << 20
 
 // remoteScanBudget bounds the bytes held by the scan windows of the whole
@@ -49876,6 +50023,12 @@ var remoteScanWindow int64 = 4 << 20
 // straight into its caller's buffer as before DF55, so the budget never
 // blocks or deadlocks a scan; it only limits how many scans run windowed.
 var remoteScanBudget int64 = 64 << 20
+
+// remoteScanDepth bounds the windows one scan holds (DF80). A scan always may
+// hold two, DF55's cur and next; a sequential streak may take more while the
+// process holds under half the budget, which a link whose bandwidth-delay
+// product exceeds a window needs to stay busy. 2 is DF55's depth (a control).
+var remoteScanDepth = 4
 
 var (
 	remoteScanHeld atomic.Int64 // bytes of windows currently held
@@ -49889,6 +50042,10 @@ type scanWindow struct {
 	buf    *[]byte
 	err    error
 	done   chan struct{}
+	near   chan struct{} // closed once the rest arrives within a round trip, or done
+	nearOn sync.Once
+	timer  *time.Timer   // closes near when the scan's known rate says so (nil: none)
+	rate   atomic.Uint64 // math.Float64bits of the measured arrival rate
 	cancel context.CancelFunc
 }
 
@@ -49896,17 +50053,36 @@ func (w *scanWindow) covers(pos int64) bool {
 	return w != nil && pos >= w.off && pos < w.off+int64(len(w.data))
 }
 
+func (w *scanWindow) end() int64 { return w.off + int64(len(w.data)) }
+
+func (w *scanWindow) markNear() { w.nearOn.Do(func() { close(w.near) }) }
+
+func closedChan(c chan struct{}) bool {
+	select {
+	case <-c:
+		return true
+	default:
+		return false
+	}
+}
+
 // startWindow fetches [off, off+remoteScanWindow) of the overlaid pack, clipped
-// to its size, in the background, or returns nil when the budget is spent.
-// Every byte still passes getInto's status, Content-Range and length checks,
-// and the scan's caller verifies the records exactly as before.
-func (f *packFile) startWindow(off int64) *scanWindow {
+// to its size, in the background, or returns nil when the budget (limit bytes
+// of the process budget) is spent. Every byte still passes getInto's status,
+// Content-Range and length checks, and the scan's caller verifies the records
+// exactly as before. The window's near channel closes once the rest of its
+// bytes, at the rate they have been arriving, will be in within one round
+// trip of the link: a request started then has its first byte arrive as this
+// one ends, so the link stays busy without the scan running further ahead
+// (DF80; Patterson et al.'s prefetch horizon). Measuring the window's own rate
+// makes concurrent scans each keep only their share of the link in flight.
+func (f *packFile) startWindow(off, limit int64) *scanWindow {
 	win := remoteScanWindow
 	size := min(win, f.body.side.Size-off)
 	if size <= 0 {
 		return nil
 	}
-	if remoteScanHeld.Add(win) > remoteScanBudget {
+	if remoteScanHeld.Add(win) > limit {
 		remoteScanHeld.Add(-win)
 		return nil
 	}
@@ -49915,13 +50091,47 @@ func (f *packFile) startWindow(off int64) *scanWindow {
 		b := make([]byte, win)
 		buf = &b
 	}
-	ctx, cancel := context.WithCancel(context.Background())
+	ctx, cancel := context.WithCancel(remoteBackgroundCtx)
 	if f.seed {
 		ctx = context.WithValue(ctx, remoteSeedKey{}, true)
 	}
-	w := &scanWindow{charge: win, off: off, data: (*buf)[:size], buf: buf, done: make(chan struct{}), cancel: cancel}
+	w := &scanWindow{charge: win, off: off, data: (*buf)[:size], buf: buf, done: make(chan struct{}), near: make(chan struct{}), cancel: cancel}
+	if st, err := remoteStoreFor(f.body.root); err == nil {
+		// Before its bytes flow, a window is near once size/rate has passed
+		// (the scan's last measured rate, else the link's): a request started
+		// then gets its first byte a round trip later, as this one ends. On a
+		// link whose bandwidth-delay product exceeds a window that is before
+		// this window's own first byte.
+		rate := f.rate
+		if rate <= 0 {
+			st.link.mu.Lock()
+			rate = st.link.bw
+			st.link.mu.Unlock()
+		}
+		if rate > 0 {
+			w.timer = time.AfterFunc(time.Duration(float64(size)/rate*float64(time.Second)), w.markNear)
+		}
+		var t1 time.Time
+		var b1 int64
+		ctx = context.WithValue(ctx, remoteProgressKey{}, func(done, total int64) {
+			now := time.Now()
+			if t1.IsZero() {
+				t1, b1 = now, done
+				return
+			}
+			st.link.mu.Lock()
+			rtt := st.link.rtt
+			st.link.mu.Unlock()
+			rate := float64(done-b1) / now.Sub(t1).Seconds()
+			w.rate.Store(math.Float64bits(rate))
+			if float64(total-done) <= rate*rtt {
+				w.markNear()
+			}
+		})
+	}
 	go func() {
 		defer close(w.done)
+		defer w.markNear()
 		n, err := f.body.readAtCtx(ctx, f.File, w.data, off, false)
 		if err == io.EOF && n == len(w.data) {
 			err = nil
@@ -49937,6 +50147,9 @@ func (w *scanWindow) release() {
 	if w == nil {
 		return
 	}
+	if w.timer != nil {
+		w.timer.Stop()
+	}
 	w.cancel()
 	<-w.done
 	if int64(cap(*w.buf)) == remoteScanWindow {
@@ -49947,37 +50160,118 @@ func (w *scanWindow) release() {
 }
 
 func (f *packFile) dropWindows() {
-	f.cur.release()
-	f.next.release()
-	f.cur, f.next = nil, nil
+	for _, w := range f.wins {
+		w.release()
+	}
+	clear(f.wins)
+	f.wins = f.wins[:0]
+}
+
+// windowCovers reports whether a held scan window covers pack offset pos.
+func (f *packFile) windowCovers(pos int64) bool {
+	for _, w := range f.wins {
+		if w.covers(pos) {
+			return true
+		}
+	}
+	return false
+}
+
+// extend starts the scan's next window when the link will soon need it: the
+// newest window is near its end (or done), no window behind the one being
+// read has completed (otherwise the reader, not the link, is the bottleneck
+// and more windows would only hold memory), and the depth and budget allow.
+// A scan that found the reader the bottleneck keeps DF55's depth of two until
+// the reader next reaches a window still arriving, so a slow reader that
+// drains its windows does not refill the whole depth each time.
+// When only the newest window's nearness is missing, wait returns its near
+// channel, which closes when extend should be tried again.
+func (f *packFile) extend() (started bool, wait <-chan struct{}) {
+	last := f.wins[len(f.wins)-1]
+	limit, depth := remoteScanBudget, 2
+	if f.seq > 0 && !f.slow {
+		depth = max(2, remoteScanDepth)
+	}
+	if len(f.wins) >= 2 {
+		limit = remoteScanBudget / 2
+	}
+	if len(f.wins) >= depth || last.end() >= f.body.side.Size {
+		return false, nil
+	}
+	for _, w := range f.wins[1:] {
+		if closedChan(w.done) {
+			f.slow = true // until the reader again waits on a window
+			return false, nil
+		}
+	}
+	if !closedChan(last.near) {
+		return false, last.near
+	}
+	w := f.startWindow(last.end(), limit)
+	if w == nil {
+		return false, nil
+	}
+	f.wins = append(f.wins, w)
+	return true, nil
 }
 
 // scanRead serves a sequential Read from the windows. A seek outside them, a
 // failed window or a spent budget drops them; without a window the read goes
 // straight to the object as before DF55.
 func (f *packFile) scanRead(p []byte) (int, error) {
-	if !f.cur.covers(f.pos) {
-		if f.next.covers(f.pos) {
-			f.cur.release()
-			f.cur, f.next = f.next, nil
-		} else {
-			f.dropWindows()
-			f.cur = f.startWindow(f.pos)
-		}
+	k := 0
+	for k < len(f.wins) && !f.wins[k].covers(f.pos) {
+		k++
 	}
-	w := f.cur
-	if w == nil {
+	if k == len(f.wins) {
+		f.dropWindows()
+		f.seq = 0
+		if w := f.startWindow(f.pos, remoteScanBudget); w != nil {
+			f.wins = append(f.wins, w)
+		}
+	} else if k > 0 {
+		for _, w := range f.wins[:k] {
+			if w.end() <= f.pos {
+				f.seq++
+			}
+			if r := math.Float64frombits(w.rate.Load()); r > 0 {
+				f.rate = r
+			}
+			w.release()
+		}
+		n := copy(f.wins, f.wins[k:])
+		clear(f.wins[n:])
+		f.wins = f.wins[:n]
+	}
+	if len(f.wins) == 0 {
 		return f.directRead(p)
 	}
-	<-w.done
+	w := f.wins[0]
+	if !closedChan(w.done) {
+		f.slow = false // the reader caught up with the link
+	}
+wait:
+	for {
+		started, near := f.extend()
+		switch {
+		case started:
+			continue
+		case near == nil:
+			<-w.done
+			break wait
+		}
+		select {
+		case <-w.done:
+			break wait
+		case <-near:
+		}
+	}
 	if w.err != nil {
 		err := w.err
 		f.dropWindows()
 		return 0, err
 	}
-	if end := w.off + int64(len(w.data)); f.next == nil && end < f.body.side.Size {
-		f.next = f.startWindow(end)
-	}
+	f.extend()
 	n := copy(p, w.data[f.pos-w.off:])
 	f.pos += int64(n)
 	return n, nil
@@ -51209,6 +51503,7 @@ type RemoteRecallReport struct {
 // retires the sidecar.
 func (s *Store) remoteRecall(ids []string, apply bool) (RemoteRecallReport, error) {
 	rep := RemoteRecallReport{DryRun: !apply}
+	var todo []packInfo
 	for _, p := range s.packSnap().packs {
 		b := remoteBodyAt(p.path)
 		if b == nil || len(ids) > 0 && !slices.Contains(ids, p.id) {
@@ -51216,48 +51511,106 @@ func (s *Store) remoteRecall(ids []string, apply bool) (RemoteRecallReport, erro
 		}
 		rep.Packs++
 		rep.Bytes += p.size
-		if !apply {
-			continue
-		}
-		if err := s.space.spare(filepath.Dir(p.path), p.size, 1); err != nil {
-			return rep, fmt.Errorf("remote: recalling %s: %w", p.id, err)
-		}
-		in, err := openPackScan(p.path)
-		if err != nil {
-			return rep, err
-		}
-		out, err := os.CreateTemp(tierTmpDir(s.root, p.tier), "recall-*.tmp")
-		if err == nil {
-			_, err = io.Copy(out, in)
-			if err == nil {
-				err = out.Sync()
+		todo = append(todo, p)
+	}
+	if !apply {
+		return rep, nil
+	}
+	// Up to remoteRecallPacks packs are recalled at once (DF80): each scan
+	// keeps its own requests a round trip ahead, but a pack's first window
+	// still waits a round trip, which a concurrent pack's transfer hides
+	// (on a fast distant link a ~10 MB pack moves in about one round trip).
+	// Each pack is still copied, synced, verified and renamed on its own; the
+	// space check charges the packs in flight (a pack that fits only once
+	// they land waits for them); the first failure stops new packs and is
+	// returned once the ones in flight finish.
+	var mu sync.Mutex
+	var pending int64
+	var first error
+	next := 0
+	worker := func() {
+		for {
+			mu.Lock()
+			if first != nil || next == len(todo) {
+				mu.Unlock()
+				return
 			}
-			if cerr := out.Close(); err == nil {
-				err = cerr
+			p := todo[next]
+			err := s.space.spare(filepath.Dir(p.path), pending+p.size, 1)
+			if err != nil && pending > 0 {
+				// Room for this pack only once the ones in flight land: leave
+				// it to a worker that finishes one (this one stops), so the
+				// recall narrows towards serial instead of failing.
+				mu.Unlock()
+				return
 			}
-		}
-		in.Close()
-		if err == nil {
-			var info packInfo
-			if info, _, err = verifyPackFile(out.Name()); err == nil && info.id != p.id {
-				err = fmt.Errorf("recalled pack names %s", info.id)
+			next++
+			if err != nil {
+				first = fmt.Errorf("remote: recalling %s: %w", p.id, err)
+				mu.Unlock()
+				return
 			}
-		}
-		if err != nil {
-			if out != nil {
-				os.Remove(out.Name())
+			pending += p.size
+			mu.Unlock()
+			err = s.recallPack(p)
+			mu.Lock()
+			pending -= p.size
+			if err != nil && first == nil {
+				first = err
 			}
-			return rep, fmt.Errorf("remote: recalling %s: %w", p.id, err)
-		}
-		if err := s.fds.unlinked(func() error { return os.Rename(out.Name(), p.path) }, p.path); err != nil {
-			os.Remove(out.Name())
-			return rep, err
-		}
-		if err := syncDir(filepath.Dir(p.path)); err != nil {
-			return rep, err
+			mu.Unlock()
 		}
 	}
-	return rep, nil
+	var wg sync.WaitGroup
+	for range min(len(todo), max(1, remoteRecallPacks)) {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			worker()
+		}()
+	}
+	wg.Wait()
+	return rep, first
+}
+
+// remoteRecallPacks bounds the packs one recall brings back at once (1 is
+// the serial pre-DF80 recall, a control).
+var remoteRecallPacks = 4
+
+// recallPack recalls one offloaded pack (remoteRecall).
+func (s *Store) recallPack(p packInfo) error {
+	in, err := openPackScan(p.path)
+	if err != nil {
+		return err
+	}
+	out, err := os.CreateTemp(tierTmpDir(s.root, p.tier), "recall-*.tmp")
+	if err == nil {
+		_, err = io.Copy(out, in)
+		if err == nil {
+			err = out.Sync()
+		}
+		if cerr := out.Close(); err == nil {
+			err = cerr
+		}
+	}
+	in.Close()
+	if err == nil {
+		var info packInfo
+		if info, _, err = verifyPackFile(out.Name()); err == nil && info.id != p.id {
+			err = fmt.Errorf("recalled pack names %s", info.id)
+		}
+	}
+	if err != nil {
+		if out != nil {
+			os.Remove(out.Name())
+		}
+		return fmt.Errorf("remote: recalling %s: %w", p.id, err)
+	}
+	if err := s.fds.unlinked(func() error { return os.Rename(out.Name(), p.path) }, p.path); err != nil {
+		os.Remove(out.Name())
+		return err
+	}
+	return syncDir(filepath.Dir(p.path))
 }
 
 // RemoteCollectReport describes one collection.
@@ -105916,7 +106269,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "1f22c2ed799a891ce982ca1ca1291701b654ff65c1ce12182f549619663dda5e"
+const rgProducerSource = "00592606d983df9c7d6625b67f5f9516043f8bee10f3051af3685eb8b69321fa"
 
 // END rgProducerSource
 
