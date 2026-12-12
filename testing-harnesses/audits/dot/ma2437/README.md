@@ -1,0 +1,3 @@
+# MA2437: remove grouped multipart prefix construction and test pre-grouping
+
+Two isolated candidates on the qualified typed cursor baseline. First, a common prefix can be sliced directly from the already prefix-checked immutable key rather than reconstructing the identical concatenation. Second, test grouping the exact selected rows before sorting: group key is the delimiter prefix and its continuation tag is the largest eligible (key,uploadID) for that group. Suppressed groups come before any newly emitted group/unit; test the statement rather than assuming it. Benchmark repeated groups, nearly unique groups, mixed direct uploads, early/late markers, and no-group controls. Extra work from grouping before sort is not a default if negative holdouts outweigh it.

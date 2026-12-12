@@ -1,0 +1,3 @@
+# MA2442: differential DF87 verification job metadata patch
+
+Read-only immutable in-progress DF87 checkpoint `ead466084cee2e5ea847191c10a6ef01d1bba71c`, engine blob `7b5e55be478bd496d8ccc290d75e1e693a013a18`. Replace only the retained scheduling pointer with its positive size; maintain the original independent resolver read, first-base ordering, proof worker selection, body-cache limits and error decisions. MA2431 reports the isolated live-heap result. This follow-up requires exact fixture-backed incumbent-equivalence tests on the real pinned DF87 source and a targeted race pass, not a full branch validation. Publish the portable diff on audit/dot only. The DF87 checkpoint is not READY and the patch would need a recheck after its lane freezes.

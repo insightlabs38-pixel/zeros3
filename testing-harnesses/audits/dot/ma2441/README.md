@@ -1,0 +1,3 @@
+# MA2441: reuse multipart journal page buffers without a format change
+
+The optional existing writer builds each content-addressed leaf from an eight-byte seed, incurring growth for every leaf, and materializes existing pages into fresh read buffers to check exact reuse. Preserve byte-identical leaf/index streams, SHA names, existing read errors, durable writes and directory sync. Isolate exact leaf/index reserve from reusing one bounded buffer for comparison of existing physical files. Native tests inspect the same decoded references and identical page paths across all implementations, plus an original signed/reopen page control. This is an allocation-focused pilot, not a default or reclaim rule. Time repeated reuse separately from cold exact publication.

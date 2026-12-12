@@ -1,0 +1,3 @@
+# MA2438: combined independently qualified multipart portfolio
+
+This standalone bundle is gated on MA2414 cursor pagination, MA2416 ETag batching, MA2428 scoped stats, MA2435 direct XML and MA2436 proven-reference reservation independently passing their clean native/race/build checks. No resident roster cache, grouped preaggregation, or speculative first-page heap; no foreign DF86/DF87 code. Compose from the immutable DF84/85 engine, regenerate producer identity, verify clean exact reapplication, and run affected tests plus targeted races and both Linux builds. Do not add method or loopback speedups together; no additional end-to-end performance claim.
