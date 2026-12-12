@@ -1,0 +1,32 @@
+nginx-1.28.3.tar.gz 1 0 tables=73 dicts=1 raw=0 output=41701 calls=2048 read=9011568
+ arm 2 cpu=1.023/1.000 alloc=1.000/1.000 allocs=1.000/1.000 calls=1.000/1.000 read=1.000/1.000
+ arm 3 cpu=0.921/0.875 alloc=0.808/0.808 allocs=0.689/0.689 calls=0.715/0.715 read=0.998/0.998
+ arm 4 cpu=0.897/0.871 alloc=0.428/0.428 allocs=0.517/0.517 calls=0.715/0.715 read=0.998/0.998
+nginx-1.28.3.tar.gz 1 12345 tables=73 dicts=1 raw=0 output=41701 calls=2048 read=9011568
+ arm 2 cpu=1.100/1.000 alloc=1.000/1.000 allocs=1.000/1.000 calls=1.000/1.000 read=1.000/1.000
+ arm 3 cpu=0.974/0.879 alloc=0.808/0.808 allocs=0.689/0.689 calls=0.715/0.715 read=0.998/0.998
+ arm 4 cpu=0.835/0.849 alloc=0.428/0.428 allocs=0.517/0.517 calls=0.715/0.715 read=0.998/0.998
+synthetic-raw 1 0 tables=0 dicts=0 raw=19 output=3264 calls=472 read=19219008
+ arm 2 cpu=0.966/1.000 alloc=1.000/1.000 allocs=1.000/1.000 calls=1.000/1.000 read=1.000/1.000
+ arm 3 cpu=0.942/1.113 alloc=1.000/1.000 allocs=1.000/1.000 calls=1.000/1.000 read=1.000/1.000
+ arm 4 cpu=0.971/1.014 alloc=0.977/0.977 allocs=0.649/0.649 calls=1.000/1.000 read=1.000/1.000
+synthetic-raw 1 12345 tables=0 dicts=0 raw=19 output=3296 calls=472 read=19219008
+ arm 2 cpu=0.950/1.000 alloc=1.000/1.000 allocs=1.000/1.000 calls=1.000/1.000 read=1.000/1.000
+ arm 3 cpu=1.076/1.031 alloc=1.000/1.000 allocs=1.000/1.000 calls=1.000/1.000 read=1.000/1.000
+ arm 4 cpu=1.004/1.020 alloc=0.977/0.977 allocs=0.649/0.649 calls=1.000/1.000 read=1.000/1.000
+synthetic-raw 2 0 tables=0 dicts=0 raw=19 output=3264 calls=472 read=19201568
+ arm 2 cpu=1.031/1.000 alloc=1.000/1.000 allocs=1.000/1.000 calls=1.000/1.000 read=1.000/1.000
+ arm 3 cpu=1.032/1.003 alloc=1.000/1.000 allocs=1.000/1.000 calls=1.000/1.000 read=1.000/1.000
+ arm 4 cpu=0.972/0.943 alloc=0.973/0.973 allocs=0.639/0.639 calls=1.000/1.000 read=1.000/1.000
+synthetic-raw 2 12345 tables=0 dicts=0 raw=19 output=3264 calls=472 read=19201568
+ arm 2 cpu=1.016/1.000 alloc=1.000/1.000 allocs=1.000/1.000 calls=1.000/1.000 read=1.000/1.000
+ arm 3 cpu=1.035/1.058 alloc=1.000/1.000 allocs=1.000/1.000 calls=1.000/1.000 read=1.000/1.000
+ arm 4 cpu=1.004/1.070 alloc=0.973/0.973 allocs=0.639/0.639 calls=1.000/1.000 read=1.000/1.000
+zstd-1.5.7.tar.gz 1 0 tables=78 dicts=1 raw=6 output=53716 calls=2424 read=18026312
+ arm 2 cpu=1.011/1.000 alloc=1.000/1.000 allocs=1.000/1.000 calls=1.000/1.000 read=1.000/1.000
+ arm 3 cpu=0.964/1.025 alloc=0.867/0.867 allocs=0.690/0.690 calls=0.743/0.743 read=0.999/0.999
+ arm 4 cpu=0.959/0.959 alloc=0.603/0.603 allocs=0.519/0.519 calls=0.743/0.743 read=0.999/0.999
+zstd-1.5.7.tar.gz 1 12345 tables=78 dicts=1 raw=6 output=53652 calls=2424 read=18026312
+ arm 2 cpu=1.029/1.000 alloc=1.000/1.000 allocs=1.000/1.000 calls=1.000/1.000 read=1.000/1.000
+ arm 3 cpu=0.973/0.949 alloc=0.867/0.867 allocs=0.690/0.690 calls=0.743/0.743 read=0.999/0.999
+ arm 4 cpu=0.994/0.963 alloc=0.603/0.603 allocs=0.519/0.519 calls=0.743/0.743 read=0.999/0.999
