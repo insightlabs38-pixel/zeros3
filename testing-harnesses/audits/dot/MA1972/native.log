@@ -1,0 +1,14 @@
+=== RUN   TestMA1972LiveBundlePlansFromCopyFanout
+    ma1972_test.go:118: MA1972 row mode=0 rep=0 aliases=730 base_occ=140352 target_occ=142006 base_unique=164 target_unique=177 pair_live_bytes=11575032 phase_alloc=119166072 first_alloc=58625488 cpu_ns=267612000
+    ma1972_test.go:118: MA1972 row mode=1 rep=0 aliases=730 base_occ=140352 target_occ=142006 base_unique=164 target_unique=177 pair_live_bytes=839088 phase_alloc=119178480 first_alloc=58631368 cpu_ns=319634000
+    ma1972_test.go:118: MA1972 row mode=1 rep=1 aliases=730 base_occ=140352 target_occ=142006 base_unique=164 target_unique=177 pair_live_bytes=839088 phase_alloc=119178744 first_alloc=58631632 cpu_ns=289305000
+    ma1972_test.go:118: MA1972 row mode=0 rep=1 aliases=730 base_occ=140352 target_occ=142006 base_unique=164 target_unique=177 pair_live_bytes=11574320 phase_alloc=119166072 first_alloc=58625488 cpu_ns=265660000
+    ma1972_test.go:118: MA1972 row mode=0 rep=2 aliases=730 base_occ=140352 target_occ=142006 base_unique=164 target_unique=177 pair_live_bytes=11574320 phase_alloc=119166072 first_alloc=58625488 cpu_ns=250395000
+    ma1972_test.go:118: MA1972 row mode=1 rep=2 aliases=730 base_occ=140352 target_occ=142006 base_unique=164 target_unique=177 pair_live_bytes=839088 phase_alloc=119178744 first_alloc=58631632 cpu_ns=276334000
+    ma1972_test.go:118: MA1972 row mode=1 rep=3 aliases=730 base_occ=140352 target_occ=142006 base_unique=164 target_unique=177 pair_live_bytes=839088 phase_alloc=119178480 first_alloc=58631368 cpu_ns=786864000
+    ma1972_test.go:118: MA1972 row mode=0 rep=3 aliases=730 base_occ=140352 target_occ=142006 base_unique=164 target_unique=177 pair_live_bytes=11574320 phase_alloc=119166072 first_alloc=58625488 cpu_ns=298937000
+    ma1972_test.go:118: MA1972 row mode=0 rep=4 aliases=730 base_occ=140352 target_occ=142006 base_unique=164 target_unique=177 pair_live_bytes=11574320 phase_alloc=119166072 first_alloc=58625488 cpu_ns=311961000
+    ma1972_test.go:118: MA1972 row mode=1 rep=4 aliases=730 base_occ=140352 target_occ=142006 base_unique=164 target_unique=177 pair_live_bytes=839088 phase_alloc=119178744 first_alloc=58631632 cpu_ns=277998000
+--- PASS: TestMA1972LiveBundlePlansFromCopyFanout (4.51s)
+PASS
+ok  	command-line-arguments	4.515s
