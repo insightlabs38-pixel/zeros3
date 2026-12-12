@@ -1,0 +1,68 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -39236,30 +39236,33 @@
+ 	return int(next), nil
+ }
+ 
+-// planPackBatches splits candidates (already in deterministic order) into
+-// packs of at least target bytes; a short tail joins the previous pack, or
+-// is deferred when it is the only data and under min.
++// planPackBatches splits the already ordered candidates into capped, borrowed
++// slices. Callers finish sorting the input first and treat the returned
++// slices as read-only. A short tail joins its preceding pack, or is deferred.
+ func planPackBatches(cands []compactCandidate, target, min int64) (batches [][]compactCandidate, deferred []compactCandidate) {
+-	var cur []compactCandidate
+-	var curBytes int64
+-	for _, c := range cands {
+-		cur = append(cur, c)
+-		curBytes += c.size + packRecordHeaderSize
+-		if curBytes >= target {
+-			batches = append(batches, cur)
+-			cur, curBytes = nil, 0
+-		}
+-	}
+-	switch {
+-	case len(cur) == 0:
+-	case curBytes >= min:
+-		batches = append(batches, cur)
+-	case len(batches) > 0:
+-		batches[len(batches)-1] = append(batches[len(batches)-1], cur...)
+-	default:
+-		deferred = cur
+-	}
+-	return batches, deferred
++	var bytes int64
++	start := 0
++	for i, c := range cands {
++		bytes += c.size + packRecordHeaderSize
++		if bytes >= target {
++			end := i + 1
++			batches = append(batches, cands[start:end:end])
++			start, bytes = end, 0
++		}
++	}
++	end := len(cands)
++	if start == end {
++		return batches, nil
++	}
++	if bytes >= min {
++		return append(batches, cands[start:end:end]), nil
++	}
++	if len(batches) == 0 {
++		return nil, cands[start:end:end]
++	}
++	i := len(batches) - 1
++	batches[i] = cands[start-len(batches[i]) : end : end]
++	return batches, nil
+ }
+ 
+ // compactStore opens storeDir under exclusive ownership and compacts it.
+@@ -105916,7 +105919,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1f22c2ed799a891ce982ca1ca1291701b654ff65c1ce12182f549619663dda5e"
++const rgProducerSource = "42f9eb3205dc3210f07d8c125e8a1c60b96d2a49a7bf1ff3e9d81ecc8bd1ceb8"
+ 
+ // END rgProducerSource
+ 

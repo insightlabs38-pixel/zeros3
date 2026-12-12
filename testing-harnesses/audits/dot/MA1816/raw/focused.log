@@ -1,0 +1,20 @@
+=== RUN   TestMA1816BatchViewsIdentical
+--- PASS: TestMA1816BatchViewsIdentical (0.00s)
+=== RUN   TestDF45ProducerIdentity
+--- PASS: TestDF45ProducerIdentity (4.53s)
+=== RUN   TestP3_RepackPipelineWritesIdenticalPacks
+=== RUN   TestP3_RepackPipelineWritesIdenticalPacks/compression=off
+=== RUN   TestP3_RepackPipelineWritesIdenticalPacks/compression=auto
+--- PASS: TestP3_RepackPipelineWritesIdenticalPacks (0.55s)
+=== RUN   TestLocality_CompactLayoutsEndToEnd
+=== RUN   TestLocality_CompactLayoutsEndToEnd/compress=false
+=== RUN   TestLocality_CompactLayoutsEndToEnd/compress=true
+--- PASS: TestLocality_CompactLayoutsEndToEnd (0.09s)
+    --- PASS: TestLocality_CompactLayoutsEndToEnd/compress=false (0.04s)
+    --- PASS: TestLocality_CompactLayoutsEndToEnd/compress=true (0.04s)
+=== RUN   TestLocality_RepackKeepsSurvivorsInSourceOrder
+--- PASS: TestLocality_RepackKeepsSurvivorsInSourceOrder (0.01s)
+=== RUN   TestLocality_RebalanceSplitKeepsSourceOrderPerTier
+--- PASS: TestLocality_RebalanceSplitKeepsSourceOrderPerTier (0.00s)
+PASS
+ok  	zeros3	5.192s

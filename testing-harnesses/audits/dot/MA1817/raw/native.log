@@ -1,0 +1,21 @@
+=== RUN   TestMA1817CarryWorkspaceDuplicateHoldout
+=== RUN   TestMA1817CarryWorkspaceDuplicateHoldout/0/0
+    ma1817_test.go:104: MA1817 row pair=0 arm=0 ns=21745169 alloc=15890144 mallocs=17060 source_packs=8 output_packs=1 copied=1396 written=2595145
+=== RUN   TestMA1817CarryWorkspaceDuplicateHoldout/0/1
+    ma1817_test.go:104: MA1817 row pair=0 arm=1 ns=20133054 alloc=15495672 mallocs=17029 source_packs=8 output_packs=1 copied=1396 written=2595145
+=== RUN   TestMA1817CarryWorkspaceDuplicateHoldout/1/1
+    ma1817_test.go:104: MA1817 row pair=1 arm=1 ns=19538824 alloc=15503952 mallocs=17031 source_packs=8 output_packs=1 copied=1396 written=2595145
+=== RUN   TestMA1817CarryWorkspaceDuplicateHoldout/1/0
+    ma1817_test.go:104: MA1817 row pair=1 arm=0 ns=20790290 alloc=15871424 mallocs=17050 source_packs=8 output_packs=1 copied=1396 written=2595145
+=== RUN   TestMA1817CarryWorkspaceDuplicateHoldout/2/0
+    ma1817_test.go:104: MA1817 row pair=2 arm=0 ns=22476451 alloc=15884888 mallocs=17063 source_packs=8 output_packs=1 copied=1396 written=2595145
+=== RUN   TestMA1817CarryWorkspaceDuplicateHoldout/2/1
+    ma1817_test.go:104: MA1817 row pair=2 arm=1 ns=18935334 alloc=15494712 mallocs=17027 source_packs=8 output_packs=1 copied=1396 written=2595145
+--- PASS: TestMA1817CarryWorkspaceDuplicateHoldout (1.07s)
+    --- PASS: TestMA1817CarryWorkspaceDuplicateHoldout/0/0 (0.21s)
+    --- PASS: TestMA1817CarryWorkspaceDuplicateHoldout/0/1 (0.16s)
+    --- PASS: TestMA1817CarryWorkspaceDuplicateHoldout/1/1 (0.16s)
+    --- PASS: TestMA1817CarryWorkspaceDuplicateHoldout/1/0 (0.18s)
+    --- PASS: TestMA1817CarryWorkspaceDuplicateHoldout/2/0 (0.19s)
+    --- PASS: TestMA1817CarryWorkspaceDuplicateHoldout/2/1 (0.17s)
+PASS

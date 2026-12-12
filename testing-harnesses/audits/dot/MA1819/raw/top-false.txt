@@ -1,0 +1,31 @@
+File: analysis.test
+Build ID: d0a811027262248703d9e2a43e819abf3036d5c4
+Type: alloc_space
+Time: 2026-12-11 22:00:53 EST
+Active filters:
+   focus=carryLivePacksOnce
+Showing nodes accounting for 82.67MB, 24.37% of 339.19MB total
+Dropped 58 nodes (cum <= 1.70MB)
+      flat  flat%   sum%        cum   cum%
+   81.04MB 23.89% 23.89%    81.04MB 23.89%  command-line-arguments.(*packState).readPackedRecord
+    1.07MB  0.32% 24.21%     1.07MB  0.32%  bufio.NewReaderSize (inline)
+    0.32MB 0.093% 24.30%     2.14MB  0.63%  command-line-arguments.(*Store).carryLivePacksOnce
+    0.25MB 0.074% 24.37%     1.33MB  0.39%  command-line-arguments.verifyPackFileSeed
+         0     0% 24.37%     2.14MB  0.63%  command-line-arguments.(*Store).carryLivePacks
+         0     0% 24.37%    40.52MB 11.95%  command-line-arguments.(*Store).carryLivePacksOnce.func12
+         0     0% 24.37%    40.52MB 11.95%  command-line-arguments.(*Store).carryLivePacksOnce.func6
+         0     0% 24.37%    81.32MB 23.97%  command-line-arguments.(*Store).casReadH
+         0     0% 24.37%     1.57MB  0.46%  command-line-arguments.(*Store).publishPack (inline)
+         0     0% 24.37%     1.57MB  0.46%  command-line-arguments.(*Store).publishPackExact
+         0     0% 24.37%     2.14MB  0.63%  command-line-arguments.(*Store).repack
+         0     0% 24.37%     2.14MB  0.63%  command-line-arguments.(*Store).replacePacksLive (inline)
+         0     0% 24.37%     2.14MB  0.63%  command-line-arguments.(*Store).replacePacksToLive
+         0     0% 24.37%    40.52MB 11.95%  command-line-arguments.(*Store).stageRecordsParallel.func2.3
+         0     0% 24.37%    81.04MB 23.89%  command-line-arguments.(*packState).readPackedT (inline)
+         0     0% 24.37%     2.14MB  0.63%  command-line-arguments.TestMA1819NormalChunkSizeStageProfile.func1
+         0     0% 24.37%    81.32MB 23.98%  command-line-arguments.parallelForState[go.shape.*uint8].func1
+         0     0% 24.37%     2.14MB  0.63%  command-line-arguments.repackStore
+         0     0% 24.37%     1.33MB  0.39%  command-line-arguments.verifyPackFile (inline)
+         0     0% 24.37%     1.33MB  0.39%  command-line-arguments.verifyPackFileReport (inline)
+         0     0% 24.37%     1.33MB  0.39%  command-line-arguments.verifyPackFileWhile
+         0     0% 24.37%     2.14MB  0.63%  testing.tRunner
