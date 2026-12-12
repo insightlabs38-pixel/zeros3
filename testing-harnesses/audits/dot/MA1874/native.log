@@ -1,0 +1,64 @@
+=== RUN   TestMA1874WholeObjectVisitOrder
+=== RUN   TestMA1874WholeObjectVisitOrder/interleaved
+=== RUN   TestMA1874WholeObjectVisitOrder/interleaved/rep=0/mode=0
+    ma1874_test.go:134: MA1874 row layout=interleaved rep=0 mode=0 ns=50678681 cpu_ns=99611000 alloc=14872824 opens=384 roots=384
+=== RUN   TestMA1874WholeObjectVisitOrder/interleaved/rep=0/mode=1
+    ma1874_test.go:134: MA1874 row layout=interleaved rep=0 mode=1 ns=45855357 cpu_ns=90578000 alloc=14755256 opens=93 roots=384
+=== RUN   TestMA1874WholeObjectVisitOrder/interleaved/rep=1/mode=1
+    ma1874_test.go:134: MA1874 row layout=interleaved rep=1 mode=1 ns=47261317 cpu_ns=93242000 alloc=14752304 opens=94 roots=384
+=== RUN   TestMA1874WholeObjectVisitOrder/interleaved/rep=1/mode=0
+    ma1874_test.go:134: MA1874 row layout=interleaved rep=1 mode=0 ns=47604124 cpu_ns=93710000 alloc=14860456 opens=384 roots=384
+=== RUN   TestMA1874WholeObjectVisitOrder/interleaved/rep=2/mode=0
+    ma1874_test.go:134: MA1874 row layout=interleaved rep=2 mode=0 ns=44292411 cpu_ns=87352000 alloc=14855608 opens=384 roots=384
+=== RUN   TestMA1874WholeObjectVisitOrder/interleaved/rep=2/mode=1
+    ma1874_test.go:134: MA1874 row layout=interleaved rep=2 mode=1 ns=41898451 cpu_ns=82585000 alloc=14752256 opens=93 roots=384
+=== RUN   TestMA1874WholeObjectVisitOrder/split
+=== RUN   TestMA1874WholeObjectVisitOrder/split/rep=0/mode=0
+    ma1874_test.go:134: MA1874 row layout=split rep=0 mode=0 ns=131491758 cpu_ns=239138000 alloc=15127304 opens=1150 roots=384
+=== RUN   TestMA1874WholeObjectVisitOrder/split/rep=0/mode=1
+    ma1874_test.go:134: MA1874 row layout=split rep=0 mode=1 ns=62829784 cpu_ns=119516000 alloc=14802088 opens=247 roots=384
+=== RUN   TestMA1874WholeObjectVisitOrder/split/rep=1/mode=1
+    ma1874_test.go:134: MA1874 row layout=split rep=1 mode=1 ns=49086119 cpu_ns=97523000 alloc=14785672 opens=246 roots=384
+=== RUN   TestMA1874WholeObjectVisitOrder/split/rep=1/mode=0
+    ma1874_test.go:134: MA1874 row layout=split rep=1 mode=0 ns=50583988 cpu_ns=99018000 alloc=15121752 opens=1152 roots=384
+=== RUN   TestMA1874WholeObjectVisitOrder/split/rep=2/mode=0
+    ma1874_test.go:134: MA1874 row layout=split rep=2 mode=0 ns=47380207 cpu_ns=93340000 alloc=15123144 opens=1152 roots=384
+=== RUN   TestMA1874WholeObjectVisitOrder/split/rep=2/mode=1
+    ma1874_test.go:134: MA1874 row layout=split rep=2 mode=1 ns=47712027 cpu_ns=95508000 alloc=14794744 opens=248 roots=384
+=== RUN   TestMA1874WholeObjectVisitOrder/grouped
+=== RUN   TestMA1874WholeObjectVisitOrder/grouped/rep=0/mode=0
+    ma1874_test.go:134: MA1874 row layout=grouped rep=0 mode=0 ns=44483513 cpu_ns=87155000 alloc=14729880 opens=93 roots=384
+=== RUN   TestMA1874WholeObjectVisitOrder/grouped/rep=0/mode=1
+    ma1874_test.go:134: MA1874 row layout=grouped rep=0 mode=1 ns=44278690 cpu_ns=86796000 alloc=14728368 opens=94 roots=384
+=== RUN   TestMA1874WholeObjectVisitOrder/grouped/rep=1/mode=1
+    ma1874_test.go:134: MA1874 row layout=grouped rep=1 mode=1 ns=43525003 cpu_ns=87189000 alloc=14737712 opens=95 roots=384
+=== RUN   TestMA1874WholeObjectVisitOrder/grouped/rep=1/mode=0
+    ma1874_test.go:134: MA1874 row layout=grouped rep=1 mode=0 ns=48897655 cpu_ns=96462000 alloc=14727520 opens=95 roots=384
+=== RUN   TestMA1874WholeObjectVisitOrder/grouped/rep=2/mode=0
+    ma1874_test.go:134: MA1874 row layout=grouped rep=2 mode=0 ns=44824068 cpu_ns=89011000 alloc=14733872 opens=96 roots=384
+=== RUN   TestMA1874WholeObjectVisitOrder/grouped/rep=2/mode=1
+    ma1874_test.go:134: MA1874 row layout=grouped rep=2 mode=1 ns=41801335 cpu_ns=83065000 alloc=14743728 opens=96 roots=384
+--- PASS: TestMA1874WholeObjectVisitOrder (3.82s)
+    --- PASS: TestMA1874WholeObjectVisitOrder/interleaved (1.34s)
+        --- PASS: TestMA1874WholeObjectVisitOrder/interleaved/rep=0/mode=0 (0.05s)
+        --- PASS: TestMA1874WholeObjectVisitOrder/interleaved/rep=0/mode=1 (0.05s)
+        --- PASS: TestMA1874WholeObjectVisitOrder/interleaved/rep=1/mode=1 (0.05s)
+        --- PASS: TestMA1874WholeObjectVisitOrder/interleaved/rep=1/mode=0 (0.05s)
+        --- PASS: TestMA1874WholeObjectVisitOrder/interleaved/rep=2/mode=0 (0.05s)
+        --- PASS: TestMA1874WholeObjectVisitOrder/interleaved/rep=2/mode=1 (0.04s)
+    --- PASS: TestMA1874WholeObjectVisitOrder/split (1.33s)
+        --- PASS: TestMA1874WholeObjectVisitOrder/split/rep=0/mode=0 (0.18s)
+        --- PASS: TestMA1874WholeObjectVisitOrder/split/rep=0/mode=1 (0.09s)
+        --- PASS: TestMA1874WholeObjectVisitOrder/split/rep=1/mode=1 (0.05s)
+        --- PASS: TestMA1874WholeObjectVisitOrder/split/rep=1/mode=0 (0.06s)
+        --- PASS: TestMA1874WholeObjectVisitOrder/split/rep=2/mode=0 (0.05s)
+        --- PASS: TestMA1874WholeObjectVisitOrder/split/rep=2/mode=1 (0.05s)
+    --- PASS: TestMA1874WholeObjectVisitOrder/grouped (1.06s)
+        --- PASS: TestMA1874WholeObjectVisitOrder/grouped/rep=0/mode=0 (0.05s)
+        --- PASS: TestMA1874WholeObjectVisitOrder/grouped/rep=0/mode=1 (0.05s)
+        --- PASS: TestMA1874WholeObjectVisitOrder/grouped/rep=1/mode=1 (0.05s)
+        --- PASS: TestMA1874WholeObjectVisitOrder/grouped/rep=1/mode=0 (0.05s)
+        --- PASS: TestMA1874WholeObjectVisitOrder/grouped/rep=2/mode=0 (0.05s)
+        --- PASS: TestMA1874WholeObjectVisitOrder/grouped/rep=2/mode=1 (0.04s)
+PASS
+ok  	command-line-arguments	3.860s

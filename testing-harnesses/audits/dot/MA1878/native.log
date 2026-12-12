@@ -1,0 +1,156 @@
+=== RUN   TestMA1878ParityResources
+=== RUN   TestMA1878ParityResources/tiny
+=== RUN   TestMA1878ParityResources/tiny/rep=0/mode=0
+    ma1878_test.go:117: MA1878 row shape=tiny rep=0 mode=0 bytes=32768 sidecar_bytes=32880 encode_alloc=2408776 restore_alloc=9749520 encode_cpu_ns=691000 restore_cpu_ns=4749000 sha=111c6e27198c590a5e452805ab143eb7fd35a0dbb5d12479ebd096f77f1546af
+=== RUN   TestMA1878ParityResources/tiny/rep=0/mode=1
+    ma1878_test.go:117: MA1878 row shape=tiny rep=0 mode=1 bytes=32768 sidecar_bytes=32880 encode_alloc=377128 restore_alloc=377872 encode_cpu_ns=351000 restore_cpu_ns=1106000 sha=111c6e27198c590a5e452805ab143eb7fd35a0dbb5d12479ebd096f77f1546af
+=== RUN   TestMA1878ParityResources/tiny/rep=0/mode=2
+    ma1878_test.go:117: MA1878 row shape=tiny rep=0 mode=2 bytes=32768 sidecar_bytes=32880 encode_alloc=2400560 restore_alloc=9741304 encode_cpu_ns=545000 restore_cpu_ns=3016000 sha=111c6e27198c590a5e452805ab143eb7fd35a0dbb5d12479ebd096f77f1546af
+=== RUN   TestMA1878ParityResources/tiny/rep=0/mode=3
+    ma1878_test.go:117: MA1878 row shape=tiny rep=0 mode=3 bytes=32768 sidecar_bytes=32880 encode_alloc=368896 restore_alloc=369640 encode_cpu_ns=255000 restore_cpu_ns=250000 sha=111c6e27198c590a5e452805ab143eb7fd35a0dbb5d12479ebd096f77f1546af
+=== RUN   TestMA1878ParityResources/tiny/rep=1/mode=1
+    ma1878_test.go:117: MA1878 row shape=tiny rep=1 mode=1 bytes=32768 sidecar_bytes=32880 encode_alloc=368912 restore_alloc=369656 encode_cpu_ns=1094000 restore_cpu_ns=830000 sha=111c6e27198c590a5e452805ab143eb7fd35a0dbb5d12479ebd096f77f1546af
+=== RUN   TestMA1878ParityResources/tiny/rep=1/mode=2
+    ma1878_test.go:117: MA1878 row shape=tiny rep=1 mode=2 bytes=32768 sidecar_bytes=32880 encode_alloc=2400560 restore_alloc=9741304 encode_cpu_ns=532000 restore_cpu_ns=2548000 sha=111c6e27198c590a5e452805ab143eb7fd35a0dbb5d12479ebd096f77f1546af
+=== RUN   TestMA1878ParityResources/tiny/rep=1/mode=3
+    ma1878_test.go:117: MA1878 row shape=tiny rep=1 mode=3 bytes=32768 sidecar_bytes=32880 encode_alloc=377128 restore_alloc=369656 encode_cpu_ns=412000 restore_cpu_ns=631000 sha=111c6e27198c590a5e452805ab143eb7fd35a0dbb5d12479ebd096f77f1546af
+=== RUN   TestMA1878ParityResources/tiny/rep=1/mode=0
+    ma1878_test.go:117: MA1878 row shape=tiny rep=1 mode=0 bytes=32768 sidecar_bytes=32880 encode_alloc=2400560 restore_alloc=9741304 encode_cpu_ns=678000 restore_cpu_ns=2438000 sha=111c6e27198c590a5e452805ab143eb7fd35a0dbb5d12479ebd096f77f1546af
+=== RUN   TestMA1878ParityResources/tiny/rep=2/mode=2
+    ma1878_test.go:117: MA1878 row shape=tiny rep=2 mode=2 bytes=32768 sidecar_bytes=32880 encode_alloc=2400560 restore_alloc=9741304 encode_cpu_ns=340000 restore_cpu_ns=905000 sha=111c6e27198c590a5e452805ab143eb7fd35a0dbb5d12479ebd096f77f1546af
+=== RUN   TestMA1878ParityResources/tiny/rep=2/mode=3
+    ma1878_test.go:117: MA1878 row shape=tiny rep=2 mode=3 bytes=32768 sidecar_bytes=32880 encode_alloc=368912 restore_alloc=377872 encode_cpu_ns=255000 restore_cpu_ns=402000 sha=111c6e27198c590a5e452805ab143eb7fd35a0dbb5d12479ebd096f77f1546af
+=== RUN   TestMA1878ParityResources/tiny/rep=2/mode=0
+    ma1878_test.go:117: MA1878 row shape=tiny rep=2 mode=0 bytes=32768 sidecar_bytes=32880 encode_alloc=2400560 restore_alloc=9741304 encode_cpu_ns=1110000 restore_cpu_ns=2254000 sha=111c6e27198c590a5e452805ab143eb7fd35a0dbb5d12479ebd096f77f1546af
+=== RUN   TestMA1878ParityResources/tiny/rep=2/mode=1
+    ma1878_test.go:117: MA1878 row shape=tiny rep=2 mode=1 bytes=32768 sidecar_bytes=32880 encode_alloc=368912 restore_alloc=369656 encode_cpu_ns=308000 restore_cpu_ns=295000 sha=111c6e27198c590a5e452805ab143eb7fd35a0dbb5d12479ebd096f77f1546af
+=== RUN   TestMA1878ParityResources/footer-cross
+=== RUN   TestMA1878ParityResources/footer-cross/rep=0/mode=0
+    ma1878_test.go:117: MA1878 row shape=footer-cross rep=0 mode=0 bytes=1048593 sidecar_bytes=1048720 encode_alloc=3424792 restore_alloc=10757288 encode_cpu_ns=8797000 restore_cpu_ns=11495000 sha=05553c9a992c9d2cc7bb1681cda0988837551ecf9952cd7df989b86926a5c95d
+=== RUN   TestMA1878ParityResources/footer-cross/rep=0/mode=1
+    ma1878_test.go:117: MA1878 row shape=footer-cross rep=0 mode=1 bytes=1048593 sidecar_bytes=1048720 encode_alloc=3416512 restore_alloc=3433664 encode_cpu_ns=6387000 restore_cpu_ns=6526000 sha=05553c9a992c9d2cc7bb1681cda0988837551ecf9952cd7df989b86926a5c95d
+=== RUN   TestMA1878ParityResources/footer-cross/rep=0/mode=2
+    ma1878_test.go:117: MA1878 row shape=footer-cross rep=0 mode=2 bytes=1048593 sidecar_bytes=1048720 encode_alloc=3416576 restore_alloc=10765504 encode_cpu_ns=4732000 restore_cpu_ns=7231000 sha=05553c9a992c9d2cc7bb1681cda0988837551ecf9952cd7df989b86926a5c95d
+=== RUN   TestMA1878ParityResources/footer-cross/rep=0/mode=3
+    ma1878_test.go:117: MA1878 row shape=footer-cross rep=0 mode=3 bytes=1048593 sidecar_bytes=1048720 encode_alloc=3424728 restore_alloc=3425448 encode_cpu_ns=3612000 restore_cpu_ns=4617000 sha=05553c9a992c9d2cc7bb1681cda0988837551ecf9952cd7df989b86926a5c95d
+=== RUN   TestMA1878ParityResources/footer-cross/rep=1/mode=1
+    ma1878_test.go:117: MA1878 row shape=footer-cross rep=1 mode=1 bytes=1048593 sidecar_bytes=1048720 encode_alloc=3416512 restore_alloc=3425448 encode_cpu_ns=4385000 restore_cpu_ns=3760000 sha=05553c9a992c9d2cc7bb1681cda0988837551ecf9952cd7df989b86926a5c95d
+=== RUN   TestMA1878ParityResources/footer-cross/rep=1/mode=2
+    ma1878_test.go:117: MA1878 row shape=footer-cross rep=1 mode=2 bytes=1048593 sidecar_bytes=1048720 encode_alloc=3416576 restore_alloc=10757288 encode_cpu_ns=3534000 restore_cpu_ns=5588000 sha=05553c9a992c9d2cc7bb1681cda0988837551ecf9952cd7df989b86926a5c95d
+=== RUN   TestMA1878ParityResources/footer-cross/rep=1/mode=3
+    ma1878_test.go:117: MA1878 row shape=footer-cross rep=1 mode=3 bytes=1048593 sidecar_bytes=1048720 encode_alloc=3424728 restore_alloc=3433664 encode_cpu_ns=3854000 restore_cpu_ns=3541000 sha=05553c9a992c9d2cc7bb1681cda0988837551ecf9952cd7df989b86926a5c95d
+=== RUN   TestMA1878ParityResources/footer-cross/rep=1/mode=0
+    ma1878_test.go:117: MA1878 row shape=footer-cross rep=1 mode=0 bytes=1048593 sidecar_bytes=1048720 encode_alloc=3416576 restore_alloc=10757288 encode_cpu_ns=4048000 restore_cpu_ns=6308000 sha=05553c9a992c9d2cc7bb1681cda0988837551ecf9952cd7df989b86926a5c95d
+=== RUN   TestMA1878ParityResources/footer-cross/rep=2/mode=2
+    ma1878_test.go:117: MA1878 row shape=footer-cross rep=2 mode=2 bytes=1048593 sidecar_bytes=1048720 encode_alloc=3424792 restore_alloc=10765504 encode_cpu_ns=4149000 restore_cpu_ns=4061000 sha=05553c9a992c9d2cc7bb1681cda0988837551ecf9952cd7df989b86926a5c95d
+=== RUN   TestMA1878ParityResources/footer-cross/rep=2/mode=3
+    ma1878_test.go:117: MA1878 row shape=footer-cross rep=2 mode=3 bytes=1048593 sidecar_bytes=1048720 encode_alloc=3424712 restore_alloc=3433664 encode_cpu_ns=3708000 restore_cpu_ns=3539000 sha=05553c9a992c9d2cc7bb1681cda0988837551ecf9952cd7df989b86926a5c95d
+=== RUN   TestMA1878ParityResources/footer-cross/rep=2/mode=0
+    ma1878_test.go:117: MA1878 row shape=footer-cross rep=2 mode=0 bytes=1048593 sidecar_bytes=1048720 encode_alloc=3424792 restore_alloc=10757288 encode_cpu_ns=4330000 restore_cpu_ns=5349000 sha=05553c9a992c9d2cc7bb1681cda0988837551ecf9952cd7df989b86926a5c95d
+=== RUN   TestMA1878ParityResources/footer-cross/rep=2/mode=1
+    ma1878_test.go:117: MA1878 row shape=footer-cross rep=2 mode=1 bytes=1048593 sidecar_bytes=1048720 encode_alloc=3416512 restore_alloc=3433664 encode_cpu_ns=4269000 restore_cpu_ns=3523000 sha=05553c9a992c9d2cc7bb1681cda0988837551ecf9952cd7df989b86926a5c95d
+=== RUN   TestMA1878ParityResources/middle
+=== RUN   TestMA1878ParityResources/middle/rep=0/mode=0
+    ma1878_test.go:117: MA1878 row shape=middle rep=0 mode=0 bytes=2621440 sidecar_bytes=1048752 encode_alloc=3425272 restore_alloc=10765952 encode_cpu_ns=10480000 restore_cpu_ns=11645000 sha=75ed297154350ed6859e3bc6a468f19d5e0a2540b0b21520ccc4c3a857181524
+=== RUN   TestMA1878ParityResources/middle/rep=0/mode=1
+    ma1878_test.go:117: MA1878 row shape=middle rep=0 mode=1 bytes=2621440 sidecar_bytes=1048752 encode_alloc=3425176 restore_alloc=4998784 encode_cpu_ns=10143000 restore_cpu_ns=9804000 sha=75ed297154350ed6859e3bc6a468f19d5e0a2540b0b21520ccc4c3a857181524
+=== RUN   TestMA1878ParityResources/middle/rep=0/mode=2
+    ma1878_test.go:117: MA1878 row shape=middle rep=0 mode=2 bytes=2621440 sidecar_bytes=1048752 encode_alloc=3425272 restore_alloc=10765952 encode_cpu_ns=8442000 restore_cpu_ns=12373000 sha=75ed297154350ed6859e3bc6a468f19d5e0a2540b0b21520ccc4c3a857181524
+=== RUN   TestMA1878ParityResources/middle/rep=0/mode=3
+    ma1878_test.go:117: MA1878 row shape=middle rep=0 mode=3 bytes=2621440 sidecar_bytes=1048752 encode_alloc=3416960 restore_alloc=4998784 encode_cpu_ns=7570000 restore_cpu_ns=10717000 sha=75ed297154350ed6859e3bc6a468f19d5e0a2540b0b21520ccc4c3a857181524
+=== RUN   TestMA1878ParityResources/middle/rep=1/mode=1
+    ma1878_test.go:117: MA1878 row shape=middle rep=1 mode=1 bytes=2621440 sidecar_bytes=1048752 encode_alloc=3425176 restore_alloc=4998784 encode_cpu_ns=9385000 restore_cpu_ns=10578000 sha=75ed297154350ed6859e3bc6a468f19d5e0a2540b0b21520ccc4c3a857181524
+=== RUN   TestMA1878ParityResources/middle/rep=1/mode=2
+    ma1878_test.go:117: MA1878 row shape=middle rep=1 mode=2 bytes=2621440 sidecar_bytes=1048752 encode_alloc=3425272 restore_alloc=10757736 encode_cpu_ns=8530000 restore_cpu_ns=10541000 sha=75ed297154350ed6859e3bc6a468f19d5e0a2540b0b21520ccc4c3a857181524
+=== RUN   TestMA1878ParityResources/middle/rep=1/mode=3
+    ma1878_test.go:117: MA1878 row shape=middle rep=1 mode=3 bytes=2621440 sidecar_bytes=1048752 encode_alloc=3416960 restore_alloc=4990568 encode_cpu_ns=7470000 restore_cpu_ns=7685000 sha=75ed297154350ed6859e3bc6a468f19d5e0a2540b0b21520ccc4c3a857181524
+=== RUN   TestMA1878ParityResources/middle/rep=1/mode=0
+    ma1878_test.go:117: MA1878 row shape=middle rep=1 mode=0 bytes=2621440 sidecar_bytes=1048752 encode_alloc=3417056 restore_alloc=10757736 encode_cpu_ns=9029000 restore_cpu_ns=12230000 sha=75ed297154350ed6859e3bc6a468f19d5e0a2540b0b21520ccc4c3a857181524
+=== RUN   TestMA1878ParityResources/middle/rep=2/mode=2
+    ma1878_test.go:117: MA1878 row shape=middle rep=2 mode=2 bytes=2621440 sidecar_bytes=1048752 encode_alloc=3417056 restore_alloc=10765952 encode_cpu_ns=8125000 restore_cpu_ns=10595000 sha=75ed297154350ed6859e3bc6a468f19d5e0a2540b0b21520ccc4c3a857181524
+=== RUN   TestMA1878ParityResources/middle/rep=2/mode=3
+    ma1878_test.go:117: MA1878 row shape=middle rep=2 mode=3 bytes=2621440 sidecar_bytes=1048752 encode_alloc=3416960 restore_alloc=4990568 encode_cpu_ns=8877000 restore_cpu_ns=8676000 sha=75ed297154350ed6859e3bc6a468f19d5e0a2540b0b21520ccc4c3a857181524
+=== RUN   TestMA1878ParityResources/middle/rep=2/mode=0
+    ma1878_test.go:117: MA1878 row shape=middle rep=2 mode=0 bytes=2621440 sidecar_bytes=1048752 encode_alloc=3425272 restore_alloc=10765952 encode_cpu_ns=9214000 restore_cpu_ns=10673000 sha=75ed297154350ed6859e3bc6a468f19d5e0a2540b0b21520ccc4c3a857181524
+=== RUN   TestMA1878ParityResources/middle/rep=2/mode=1
+    ma1878_test.go:117: MA1878 row shape=middle rep=2 mode=1 bytes=2621440 sidecar_bytes=1048752 encode_alloc=3416960 restore_alloc=4998784 encode_cpu_ns=9944000 restore_cpu_ns=9653000 sha=75ed297154350ed6859e3bc6a468f19d5e0a2540b0b21520ccc4c3a857181524
+=== RUN   TestMA1878ParityResources/two-stripe
+=== RUN   TestMA1878ParityResources/two-stripe/rep=0/mode=0
+    ma1878_test.go:117: MA1878 row shape=two-stripe rep=0 mode=0 bytes=9437184 sidecar_bytes=2097520 encode_alloc=3427336 restore_alloc=10767824 encode_cpu_ns=34295000 restore_cpu_ns=32932000 sha=3d5e5e88607bf94c609f12cbfb0e048e3fb236ed7ee83df29a46817828855e33
+=== RUN   TestMA1878ParityResources/two-stripe/rep=0/mode=1
+    ma1878_test.go:117: MA1878 row shape=two-stripe rep=0 mode=1 bytes=9437184 sidecar_bytes=2097520 encode_alloc=3427032 restore_alloc=10759592 encode_cpu_ns=32947000 restore_cpu_ns=34107000 sha=3d5e5e88607bf94c609f12cbfb0e048e3fb236ed7ee83df29a46817828855e33
+=== RUN   TestMA1878ParityResources/two-stripe/rep=0/mode=2
+    ma1878_test.go:117: MA1878 row shape=two-stripe rep=0 mode=2 bytes=9437184 sidecar_bytes=2097520 encode_alloc=3427336 restore_alloc=10767824 encode_cpu_ns=26148000 restore_cpu_ns=29066000 sha=3d5e5e88607bf94c609f12cbfb0e048e3fb236ed7ee83df29a46817828855e33
+=== RUN   TestMA1878ParityResources/two-stripe/rep=0/mode=3
+    ma1878_test.go:117: MA1878 row shape=two-stripe rep=0 mode=3 bytes=9437184 sidecar_bytes=2097520 encode_alloc=3427048 restore_alloc=10767824 encode_cpu_ns=28567000 restore_cpu_ns=28691000 sha=3d5e5e88607bf94c609f12cbfb0e048e3fb236ed7ee83df29a46817828855e33
+=== RUN   TestMA1878ParityResources/two-stripe/rep=1/mode=1
+    ma1878_test.go:117: MA1878 row shape=two-stripe rep=1 mode=1 bytes=9437184 sidecar_bytes=2097520 encode_alloc=3418832 restore_alloc=10759608 encode_cpu_ns=30894000 restore_cpu_ns=28177000 sha=3d5e5e88607bf94c609f12cbfb0e048e3fb236ed7ee83df29a46817828855e33
+=== RUN   TestMA1878ParityResources/two-stripe/rep=1/mode=2
+    ma1878_test.go:117: MA1878 row shape=two-stripe rep=1 mode=2 bytes=9437184 sidecar_bytes=2097520 encode_alloc=3419104 restore_alloc=10759592 encode_cpu_ns=25405000 restore_cpu_ns=30522000 sha=3d5e5e88607bf94c609f12cbfb0e048e3fb236ed7ee83df29a46817828855e33
+=== RUN   TestMA1878ParityResources/two-stripe/rep=1/mode=3
+    ma1878_test.go:117: MA1878 row shape=two-stripe rep=1 mode=3 bytes=9437184 sidecar_bytes=2097520 encode_alloc=3418816 restore_alloc=10767808 encode_cpu_ns=29277000 restore_cpu_ns=30478000 sha=3d5e5e88607bf94c609f12cbfb0e048e3fb236ed7ee83df29a46817828855e33
+=== RUN   TestMA1878ParityResources/two-stripe/rep=1/mode=0
+    ma1878_test.go:117: MA1878 row shape=two-stripe rep=1 mode=0 bytes=9437184 sidecar_bytes=2097520 encode_alloc=3427336 restore_alloc=10767824 encode_cpu_ns=32989000 restore_cpu_ns=30240000 sha=3d5e5e88607bf94c609f12cbfb0e048e3fb236ed7ee83df29a46817828855e33
+=== RUN   TestMA1878ParityResources/two-stripe/rep=2/mode=2
+    ma1878_test.go:117: MA1878 row shape=two-stripe rep=2 mode=2 bytes=9437184 sidecar_bytes=2097520 encode_alloc=3419120 restore_alloc=10767824 encode_cpu_ns=26126000 restore_cpu_ns=28881000 sha=3d5e5e88607bf94c609f12cbfb0e048e3fb236ed7ee83df29a46817828855e33
+=== RUN   TestMA1878ParityResources/two-stripe/rep=2/mode=3
+    ma1878_test.go:117: MA1878 row shape=two-stripe rep=2 mode=3 bytes=9437184 sidecar_bytes=2097520 encode_alloc=3418832 restore_alloc=10767824 encode_cpu_ns=27708000 restore_cpu_ns=30047000 sha=3d5e5e88607bf94c609f12cbfb0e048e3fb236ed7ee83df29a46817828855e33
+=== RUN   TestMA1878ParityResources/two-stripe/rep=2/mode=0
+    ma1878_test.go:117: MA1878 row shape=two-stripe rep=2 mode=0 bytes=9437184 sidecar_bytes=2097520 encode_alloc=3419120 restore_alloc=10759608 encode_cpu_ns=31572000 restore_cpu_ns=32866000 sha=3d5e5e88607bf94c609f12cbfb0e048e3fb236ed7ee83df29a46817828855e33
+=== RUN   TestMA1878ParityResources/two-stripe/rep=2/mode=1
+    ma1878_test.go:117: MA1878 row shape=two-stripe rep=2 mode=1 bytes=9437184 sidecar_bytes=2097520 encode_alloc=3418816 restore_alloc=10767808 encode_cpu_ns=32510000 restore_cpu_ns=36627000 sha=3d5e5e88607bf94c609f12cbfb0e048e3fb236ed7ee83df29a46817828855e33
+--- PASS: TestMA1878ParityResources (1.55s)
+    --- PASS: TestMA1878ParityResources/tiny (0.07s)
+        --- PASS: TestMA1878ParityResources/tiny/rep=0/mode=0 (0.01s)
+        --- PASS: TestMA1878ParityResources/tiny/rep=0/mode=1 (0.00s)
+        --- PASS: TestMA1878ParityResources/tiny/rep=0/mode=2 (0.01s)
+        --- PASS: TestMA1878ParityResources/tiny/rep=0/mode=3 (0.00s)
+        --- PASS: TestMA1878ParityResources/tiny/rep=1/mode=1 (0.00s)
+        --- PASS: TestMA1878ParityResources/tiny/rep=1/mode=2 (0.01s)
+        --- PASS: TestMA1878ParityResources/tiny/rep=1/mode=3 (0.00s)
+        --- PASS: TestMA1878ParityResources/tiny/rep=1/mode=0 (0.01s)
+        --- PASS: TestMA1878ParityResources/tiny/rep=2/mode=2 (0.00s)
+        --- PASS: TestMA1878ParityResources/tiny/rep=2/mode=3 (0.00s)
+        --- PASS: TestMA1878ParityResources/tiny/rep=2/mode=0 (0.01s)
+        --- PASS: TestMA1878ParityResources/tiny/rep=2/mode=1 (0.00s)
+    --- PASS: TestMA1878ParityResources/footer-cross (0.19s)
+        --- PASS: TestMA1878ParityResources/footer-cross/rep=0/mode=0 (0.02s)
+        --- PASS: TestMA1878ParityResources/footer-cross/rep=0/mode=1 (0.02s)
+        --- PASS: TestMA1878ParityResources/footer-cross/rep=0/mode=2 (0.02s)
+        --- PASS: TestMA1878ParityResources/footer-cross/rep=0/mode=3 (0.01s)
+        --- PASS: TestMA1878ParityResources/footer-cross/rep=1/mode=1 (0.01s)
+        --- PASS: TestMA1878ParityResources/footer-cross/rep=1/mode=2 (0.01s)
+        --- PASS: TestMA1878ParityResources/footer-cross/rep=1/mode=3 (0.01s)
+        --- PASS: TestMA1878ParityResources/footer-cross/rep=1/mode=0 (0.01s)
+        --- PASS: TestMA1878ParityResources/footer-cross/rep=2/mode=2 (0.01s)
+        --- PASS: TestMA1878ParityResources/footer-cross/rep=2/mode=3 (0.01s)
+        --- PASS: TestMA1878ParityResources/footer-cross/rep=2/mode=0 (0.01s)
+        --- PASS: TestMA1878ParityResources/footer-cross/rep=2/mode=1 (0.01s)
+    --- PASS: TestMA1878ParityResources/middle (0.31s)
+        --- PASS: TestMA1878ParityResources/middle/rep=0/mode=0 (0.03s)
+        --- PASS: TestMA1878ParityResources/middle/rep=0/mode=1 (0.02s)
+        --- PASS: TestMA1878ParityResources/middle/rep=0/mode=2 (0.03s)
+        --- PASS: TestMA1878ParityResources/middle/rep=0/mode=3 (0.02s)
+        --- PASS: TestMA1878ParityResources/middle/rep=1/mode=1 (0.03s)
+        --- PASS: TestMA1878ParityResources/middle/rep=1/mode=2 (0.02s)
+        --- PASS: TestMA1878ParityResources/middle/rep=1/mode=3 (0.02s)
+        --- PASS: TestMA1878ParityResources/middle/rep=1/mode=0 (0.03s)
+        --- PASS: TestMA1878ParityResources/middle/rep=2/mode=2 (0.02s)
+        --- PASS: TestMA1878ParityResources/middle/rep=2/mode=3 (0.02s)
+        --- PASS: TestMA1878ParityResources/middle/rep=2/mode=0 (0.03s)
+        --- PASS: TestMA1878ParityResources/middle/rep=2/mode=1 (0.02s)
+    --- PASS: TestMA1878ParityResources/two-stripe (0.96s)
+        --- PASS: TestMA1878ParityResources/two-stripe/rep=0/mode=0 (0.08s)
+        --- PASS: TestMA1878ParityResources/two-stripe/rep=0/mode=1 (0.08s)
+        --- PASS: TestMA1878ParityResources/two-stripe/rep=0/mode=2 (0.07s)
+        --- PASS: TestMA1878ParityResources/two-stripe/rep=0/mode=3 (0.07s)
+        --- PASS: TestMA1878ParityResources/two-stripe/rep=1/mode=1 (0.07s)
+        --- PASS: TestMA1878ParityResources/two-stripe/rep=1/mode=2 (0.07s)
+        --- PASS: TestMA1878ParityResources/two-stripe/rep=1/mode=3 (0.08s)
+        --- PASS: TestMA1878ParityResources/two-stripe/rep=1/mode=0 (0.08s)
+        --- PASS: TestMA1878ParityResources/two-stripe/rep=2/mode=2 (0.07s)
+        --- PASS: TestMA1878ParityResources/two-stripe/rep=2/mode=3 (0.07s)
+        --- PASS: TestMA1878ParityResources/two-stripe/rep=2/mode=0 (0.08s)
+        --- PASS: TestMA1878ParityResources/two-stripe/rep=2/mode=1 (0.08s)
+PASS
+ok  	command-line-arguments	1.556s

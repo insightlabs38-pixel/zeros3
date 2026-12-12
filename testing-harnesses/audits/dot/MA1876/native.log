@@ -1,0 +1,118 @@
+=== RUN   TestMA1876DeepAdaptivePackOrder
+=== RUN   TestMA1876DeepAdaptivePackOrder/packs=16/striped=false
+=== RUN   TestMA1876DeepAdaptivePackOrder/packs=16/striped=false/rep=0/mode=0
+    ma1876_test.go:135: MA1876 row shape_packs=16 striped=false rep=0 mode=0 ns=32615329 cpu_ns=62368000 order_ns=1766973 descents=0 pack_switches=0 radix=0 alloc=12613952 mallocs=34080 packs=17 chunks=16384
+=== RUN   TestMA1876DeepAdaptivePackOrder/packs=16/striped=false/rep=0/mode=1
+    ma1876_test.go:135: MA1876 row shape_packs=16 striped=false rep=0 mode=1 ns=34091034 cpu_ns=64045000 order_ns=1542125 descents=6 pack_switches=15 radix=0 alloc=12474152 mallocs=34076 packs=17 chunks=16384
+=== RUN   TestMA1876DeepAdaptivePackOrder/packs=16/striped=false/rep=0/mode=2
+    ma1876_test.go:135: MA1876 row shape_packs=16 striped=false rep=0 mode=2 ns=30364817 cpu_ns=57404000 order_ns=1161912 descents=6 pack_switches=15 radix=1 alloc=12547904 mallocs=34079 packs=17 chunks=16384
+=== RUN   TestMA1876DeepAdaptivePackOrder/packs=16/striped=false/rep=0/mode=3
+    ma1876_test.go:135: MA1876 row shape_packs=16 striped=false rep=0 mode=3 ns=35051841 cpu_ns=65344000 order_ns=2137562 descents=6 pack_switches=15 radix=0 alloc=12487616 mallocs=34085 packs=17 chunks=16384
+=== RUN   TestMA1876DeepAdaptivePackOrder/packs=16/striped=false/rep=1/mode=1
+    ma1876_test.go:135: MA1876 row shape_packs=16 striped=false rep=1 mode=1 ns=34203844 cpu_ns=65846000 order_ns=1673582 descents=6 pack_switches=15 radix=0 alloc=12487616 mallocs=34085 packs=17 chunks=16384
+=== RUN   TestMA1876DeepAdaptivePackOrder/packs=16/striped=false/rep=1/mode=2
+    ma1876_test.go:135: MA1876 row shape_packs=16 striped=false rep=1 mode=2 ns=31115819 cpu_ns=58537000 order_ns=1145056 descents=6 pack_switches=15 radix=1 alloc=12544936 mallocs=34084 packs=17 chunks=16384
+=== RUN   TestMA1876DeepAdaptivePackOrder/packs=16/striped=false/rep=1/mode=3
+    ma1876_test.go:135: MA1876 row shape_packs=16 striped=false rep=1 mode=3 ns=32218756 cpu_ns=61819000 order_ns=1905001 descents=6 pack_switches=15 radix=0 alloc=12493192 mallocs=34092 packs=17 chunks=16384
+=== RUN   TestMA1876DeepAdaptivePackOrder/packs=16/striped=false/rep=1/mode=0
+    ma1876_test.go:135: MA1876 row shape_packs=16 striped=false rep=1 mode=0 ns=39723834 cpu_ns=73095000 order_ns=1827655 descents=0 pack_switches=0 radix=0 alloc=12605224 mallocs=34076 packs=17 chunks=16384
+=== RUN   TestMA1876DeepAdaptivePackOrder/packs=16/striped=false/rep=2/mode=2
+    ma1876_test.go:135: MA1876 row shape_packs=16 striped=false rep=2 mode=2 ns=33418490 cpu_ns=62517000 order_ns=1317856 descents=6 pack_switches=15 radix=1 alloc=12547904 mallocs=34079 packs=17 chunks=16384
+=== RUN   TestMA1876DeepAdaptivePackOrder/packs=16/striped=false/rep=2/mode=3
+    ma1876_test.go:135: MA1876 row shape_packs=16 striped=false rep=2 mode=3 ns=38438270 cpu_ns=70456000 order_ns=1865522 descents=6 pack_switches=15 radix=0 alloc=12488576 mallocs=34087 packs=17 chunks=16384
+=== RUN   TestMA1876DeepAdaptivePackOrder/packs=16/striped=false/rep=2/mode=0
+    ma1876_test.go:135: MA1876 row shape_packs=16 striped=false rep=2 mode=0 ns=40772695 cpu_ns=76453000 order_ns=2088447 descents=0 pack_switches=0 radix=0 alloc=12626904 mallocs=34087 packs=17 chunks=16384
+=== RUN   TestMA1876DeepAdaptivePackOrder/packs=16/striped=false/rep=2/mode=1
+    ma1876_test.go:135: MA1876 row shape_packs=16 striped=false rep=2 mode=1 ns=35869704 cpu_ns=68033000 order_ns=1874756 descents=6 pack_switches=15 radix=0 alloc=12474152 mallocs=34076 packs=17 chunks=16384
+=== RUN   TestMA1876DeepAdaptivePackOrder/packs=64/striped=false
+=== RUN   TestMA1876DeepAdaptivePackOrder/packs=64/striped=false/rep=0/mode=0
+    ma1876_test.go:135: MA1876 row shape_packs=64 striped=false rep=0 mode=0 ns=127317999 cpu_ns=242127000 order_ns=10306945 descents=0 pack_switches=0 radix=0 alloc=50450320 mallocs=135153 packs=65 chunks=65536
+=== RUN   TestMA1876DeepAdaptivePackOrder/packs=64/striped=false/rep=0/mode=1
+    ma1876_test.go:135: MA1876 row shape_packs=64 striped=false rep=0 mode=1 ns=135875312 cpu_ns=256618000 order_ns=9911639 descents=29 pack_switches=63 radix=0 alloc=49925640 mallocs=135149 packs=65 chunks=65536
+=== RUN   TestMA1876DeepAdaptivePackOrder/packs=64/striped=false/rep=0/mode=2
+    ma1876_test.go:135: MA1876 row shape_packs=64 striped=false rep=0 mode=2 ns=255614353 cpu_ns=495823000 order_ns=6485335 descents=29 pack_switches=63 radix=1 alloc=50196864 mallocs=135158 packs=65 chunks=65536
+=== RUN   TestMA1876DeepAdaptivePackOrder/packs=64/striped=false/rep=0/mode=3
+    ma1876_test.go:135: MA1876 row shape_packs=64 striped=false rep=0 mode=3 ns=152217649 cpu_ns=283761000 order_ns=9536614 descents=29 pack_switches=63 radix=0 alloc=49934248 mallocs=135155 packs=65 chunks=65536
+=== RUN   TestMA1876DeepAdaptivePackOrder/packs=64/striped=false/rep=1/mode=1
+    ma1876_test.go:135: MA1876 row shape_packs=64 striped=false rep=1 mode=1 ns=140218849 cpu_ns=263311000 order_ns=8334783 descents=29 pack_switches=63 radix=0 alloc=49926024 mallocs=135153 packs=65 chunks=65536
+=== RUN   TestMA1876DeepAdaptivePackOrder/packs=64/striped=false/rep=1/mode=2
+    ma1876_test.go:135: MA1876 row shape_packs=64 striped=false rep=1 mode=2 ns=157862953 cpu_ns=298764000 order_ns=10848000 descents=29 pack_switches=63 radix=1 alloc=50188176 mallocs=135154 packs=65 chunks=65536
+=== RUN   TestMA1876DeepAdaptivePackOrder/packs=64/striped=false/rep=1/mode=3
+    ma1876_test.go:135: MA1876 row shape_packs=64 striped=false rep=1 mode=3 ns=136548923 cpu_ns=263529000 order_ns=8771541 descents=29 pack_switches=63 radix=0 alloc=49926296 mallocs=135155 packs=65 chunks=65536
+=== RUN   TestMA1876DeepAdaptivePackOrder/packs=64/striped=false/rep=1/mode=0
+    ma1876_test.go:135: MA1876 row shape_packs=64 striped=false rep=1 mode=0 ns=137930184 cpu_ns=259402000 order_ns=10939068 descents=0 pack_switches=0 radix=0 alloc=50458536 mallocs=135155 packs=65 chunks=65536
+=== RUN   TestMA1876DeepAdaptivePackOrder/packs=64/striped=false/rep=2/mode=2
+    ma1876_test.go:135: MA1876 row shape_packs=64 striped=false rep=2 mode=2 ns=134149086 cpu_ns=263441000 order_ns=6611485 descents=29 pack_switches=63 radix=1 alloc=50188352 mallocs=135148 packs=65 chunks=65536
+=== RUN   TestMA1876DeepAdaptivePackOrder/packs=64/striped=false/rep=2/mode=3
+    ma1876_test.go:135: MA1876 row shape_packs=64 striped=false rep=2 mode=3 ns=165663736 cpu_ns=297863000 order_ns=29282015 descents=29 pack_switches=63 radix=0 alloc=49925248 mallocs=135145 packs=65 chunks=65536
+=== RUN   TestMA1876DeepAdaptivePackOrder/packs=64/striped=false/rep=2/mode=0
+    ma1876_test.go:135: MA1876 row shape_packs=64 striped=false rep=2 mode=0 ns=135082618 cpu_ns=257514000 order_ns=9878019 descents=0 pack_switches=0 radix=0 alloc=50450320 mallocs=135153 packs=65 chunks=65536
+=== RUN   TestMA1876DeepAdaptivePackOrder/packs=64/striped=false/rep=2/mode=1
+    ma1876_test.go:135: MA1876 row shape_packs=64 striped=false rep=2 mode=1 ns=149494329 cpu_ns=284820000 order_ns=9000375 descents=29 pack_switches=63 radix=0 alloc=49926632 mallocs=135151 packs=65 chunks=65536
+=== RUN   TestMA1876DeepAdaptivePackOrder/packs=64/striped=true
+=== RUN   TestMA1876DeepAdaptivePackOrder/packs=64/striped=true/rep=0/mode=0
+    ma1876_test.go:135: MA1876 row shape_packs=64 striped=true rep=0 mode=0 ns=161627747 cpu_ns=301138000 order_ns=18414173 descents=0 pack_switches=0 radix=0 alloc=52025752 mallocs=151278 packs=65 chunks=65536
+=== RUN   TestMA1876DeepAdaptivePackOrder/packs=64/striped=true/rep=0/mode=1
+    ma1876_test.go:135: MA1876 row shape_packs=64 striped=true rep=0 mode=1 ns=142474911 cpu_ns=267564000 order_ns=13878104 descents=1919 pack_switches=4095 radix=0 alloc=51501464 mallocs=151278 packs=65 chunks=65536
+=== RUN   TestMA1876DeepAdaptivePackOrder/packs=64/striped=true/rep=0/mode=2
+    ma1876_test.go:135: MA1876 row shape_packs=64 striped=true rep=0 mode=2 ns=140413913 cpu_ns=271046000 order_ns=6842416 descents=1919 pack_switches=4095 radix=1 alloc=51763608 mallocs=151279 packs=65 chunks=65536
+=== RUN   TestMA1876DeepAdaptivePackOrder/packs=64/striped=true/rep=0/mode=3
+    ma1876_test.go:135: MA1876 row shape_packs=64 striped=true rep=0 mode=3 ns=150380099 cpu_ns=283684000 order_ns=13520455 descents=1919 pack_switches=4095 radix=0 alloc=51501464 mallocs=151278 packs=65 chunks=65536
+=== RUN   TestMA1876DeepAdaptivePackOrder/packs=64/striped=true/rep=1/mode=1
+    ma1876_test.go:135: MA1876 row shape_packs=64 striped=true rep=1 mode=1 ns=154144364 cpu_ns=290355000 order_ns=13742550 descents=1919 pack_switches=4095 radix=0 alloc=51509792 mallocs=151281 packs=65 chunks=65536
+=== RUN   TestMA1876DeepAdaptivePackOrder/packs=64/striped=true/rep=1/mode=2
+    ma1876_test.go:135: MA1876 row shape_packs=64 striped=true rep=1 mode=2 ns=151301525 cpu_ns=288923000 order_ns=6606301 descents=1919 pack_switches=4095 radix=1 alloc=51771544 mallocs=151278 packs=65 chunks=65536
+=== RUN   TestMA1876DeepAdaptivePackOrder/packs=64/striped=true/rep=1/mode=3
+    ma1876_test.go:135: MA1876 row shape_packs=64 striped=true rep=1 mode=3 ns=150999193 cpu_ns=281439000 order_ns=13681978 descents=1919 pack_switches=4095 radix=0 alloc=51501464 mallocs=151278 packs=65 chunks=65536
+=== RUN   TestMA1876DeepAdaptivePackOrder/packs=64/striped=true/rep=1/mode=0
+    ma1876_test.go:135: MA1876 row shape_packs=64 striped=true rep=1 mode=0 ns=149515381 cpu_ns=275889000 order_ns=15269672 descents=0 pack_switches=0 radix=0 alloc=52034080 mallocs=151281 packs=65 chunks=65536
+=== RUN   TestMA1876DeepAdaptivePackOrder/packs=64/striped=true/rep=2/mode=2
+    ma1876_test.go:135: MA1876 row shape_packs=64 striped=true rep=2 mode=2 ns=138785823 cpu_ns=268344000 order_ns=6219102 descents=1919 pack_switches=4095 radix=1 alloc=51763608 mallocs=151279 packs=65 chunks=65536
+=== RUN   TestMA1876DeepAdaptivePackOrder/packs=64/striped=true/rep=2/mode=3
+    ma1876_test.go:135: MA1876 row shape_packs=64 striped=true rep=2 mode=3 ns=150757816 cpu_ns=278821000 order_ns=13987830 descents=1919 pack_switches=4095 radix=0 alloc=51501464 mallocs=151278 packs=65 chunks=65536
+=== RUN   TestMA1876DeepAdaptivePackOrder/packs=64/striped=true/rep=2/mode=0
+    ma1876_test.go:135: MA1876 row shape_packs=64 striped=true rep=2 mode=0 ns=145837250 cpu_ns=270254000 order_ns=15137062 descents=0 pack_switches=0 radix=0 alloc=52033968 mallocs=151280 packs=65 chunks=65536
+=== RUN   TestMA1876DeepAdaptivePackOrder/packs=64/striped=true/rep=2/mode=1
+    ma1876_test.go:135: MA1876 row shape_packs=64 striped=true rep=2 mode=1 ns=341917770 cpu_ns=651701000 order_ns=16273816 descents=1919 pack_switches=4095 radix=0 alloc=51502048 mallocs=151281 packs=65 chunks=65536
+--- PASS: TestMA1876DeepAdaptivePackOrder (6.52s)
+    --- PASS: TestMA1876DeepAdaptivePackOrder/packs=16/striped=false (0.70s)
+        --- PASS: TestMA1876DeepAdaptivePackOrder/packs=16/striped=false/rep=0/mode=0 (0.04s)
+        --- PASS: TestMA1876DeepAdaptivePackOrder/packs=16/striped=false/rep=0/mode=1 (0.04s)
+        --- PASS: TestMA1876DeepAdaptivePackOrder/packs=16/striped=false/rep=0/mode=2 (0.03s)
+        --- PASS: TestMA1876DeepAdaptivePackOrder/packs=16/striped=false/rep=0/mode=3 (0.04s)
+        --- PASS: TestMA1876DeepAdaptivePackOrder/packs=16/striped=false/rep=1/mode=1 (0.04s)
+        --- PASS: TestMA1876DeepAdaptivePackOrder/packs=16/striped=false/rep=1/mode=2 (0.04s)
+        --- PASS: TestMA1876DeepAdaptivePackOrder/packs=16/striped=false/rep=1/mode=3 (0.04s)
+        --- PASS: TestMA1876DeepAdaptivePackOrder/packs=16/striped=false/rep=1/mode=0 (0.04s)
+        --- PASS: TestMA1876DeepAdaptivePackOrder/packs=16/striped=false/rep=2/mode=2 (0.04s)
+        --- PASS: TestMA1876DeepAdaptivePackOrder/packs=16/striped=false/rep=2/mode=3 (0.04s)
+        --- PASS: TestMA1876DeepAdaptivePackOrder/packs=16/striped=false/rep=2/mode=0 (0.05s)
+        --- PASS: TestMA1876DeepAdaptivePackOrder/packs=16/striped=false/rep=2/mode=1 (0.04s)
+    --- PASS: TestMA1876DeepAdaptivePackOrder/packs=64/striped=false (2.68s)
+        --- PASS: TestMA1876DeepAdaptivePackOrder/packs=64/striped=false/rep=0/mode=0 (0.14s)
+        --- PASS: TestMA1876DeepAdaptivePackOrder/packs=64/striped=false/rep=0/mode=1 (0.15s)
+        --- PASS: TestMA1876DeepAdaptivePackOrder/packs=64/striped=false/rep=0/mode=2 (0.27s)
+        --- PASS: TestMA1876DeepAdaptivePackOrder/packs=64/striped=false/rep=0/mode=3 (0.17s)
+        --- PASS: TestMA1876DeepAdaptivePackOrder/packs=64/striped=false/rep=1/mode=1 (0.15s)
+        --- PASS: TestMA1876DeepAdaptivePackOrder/packs=64/striped=false/rep=1/mode=2 (0.17s)
+        --- PASS: TestMA1876DeepAdaptivePackOrder/packs=64/striped=false/rep=1/mode=3 (0.15s)
+        --- PASS: TestMA1876DeepAdaptivePackOrder/packs=64/striped=false/rep=1/mode=0 (0.15s)
+        --- PASS: TestMA1876DeepAdaptivePackOrder/packs=64/striped=false/rep=2/mode=2 (0.14s)
+        --- PASS: TestMA1876DeepAdaptivePackOrder/packs=64/striped=false/rep=2/mode=3 (0.18s)
+        --- PASS: TestMA1876DeepAdaptivePackOrder/packs=64/striped=false/rep=2/mode=0 (0.14s)
+        --- PASS: TestMA1876DeepAdaptivePackOrder/packs=64/striped=false/rep=2/mode=1 (0.16s)
+    --- PASS: TestMA1876DeepAdaptivePackOrder/packs=64/striped=true (3.13s)
+        --- PASS: TestMA1876DeepAdaptivePackOrder/packs=64/striped=true/rep=0/mode=0 (0.17s)
+        --- PASS: TestMA1876DeepAdaptivePackOrder/packs=64/striped=true/rep=0/mode=1 (0.15s)
+        --- PASS: TestMA1876DeepAdaptivePackOrder/packs=64/striped=true/rep=0/mode=2 (0.15s)
+        --- PASS: TestMA1876DeepAdaptivePackOrder/packs=64/striped=true/rep=0/mode=3 (0.16s)
+        --- PASS: TestMA1876DeepAdaptivePackOrder/packs=64/striped=true/rep=1/mode=1 (0.17s)
+        --- PASS: TestMA1876DeepAdaptivePackOrder/packs=64/striped=true/rep=1/mode=2 (0.16s)
+        --- PASS: TestMA1876DeepAdaptivePackOrder/packs=64/striped=true/rep=1/mode=3 (0.16s)
+        --- PASS: TestMA1876DeepAdaptivePackOrder/packs=64/striped=true/rep=1/mode=0 (0.16s)
+        --- PASS: TestMA1876DeepAdaptivePackOrder/packs=64/striped=true/rep=2/mode=2 (0.15s)
+        --- PASS: TestMA1876DeepAdaptivePackOrder/packs=64/striped=true/rep=2/mode=3 (0.16s)
+        --- PASS: TestMA1876DeepAdaptivePackOrder/packs=64/striped=true/rep=2/mode=0 (0.15s)
+        --- PASS: TestMA1876DeepAdaptivePackOrder/packs=64/striped=true/rep=2/mode=1 (0.35s)
+PASS
+ok  	command-line-arguments	6.530s
