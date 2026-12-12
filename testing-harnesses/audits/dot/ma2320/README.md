@@ -1,0 +1,7 @@
+# MA2320: whole-read and mixed capacity guard
+
+Same-budget 256 KiB verified span reservation on the exact clean MA2317 candidate, tested with both stock labels, 2/8 MiB decoded budget, 6/8/10 rotating whole-object keys with or without 50% repeated unrelated 4 KiB reads, two release tarballs, 1 Gbit/s shaped loopback, eight clients, disk cache disabled. 51,840 signed status/body checks matched. Reported timing is the median paired ratio across three replications.
+
+Mixed reads used 9–17% fewer backend bytes and 15–36% less cumulative request-wave wall time. In the post-first-wave mix all 12 candidate cells had zero backend GETs at the median, compared with positive values in both controls. Whole-only responses fetched the same bytes/GETs on the full wave series. Several whole-only cells had higher elapsed time, so the test does not establish a no-regression timing guarantee; e.g., the 2 MiB zstd eight-key cell was 8% slower against both labels. Identical remote accounting alone cannot detect decoded-cache capacity changes. MA2321 logs whole-cache occupancy and explores decreasing the span reserve.
+
+Reproduce using MA2317/18 plus the pinned DF82/83 launcher, then `bash ma2320/run.sh`. Read `raw/paired.txt`, or concatenate `raw/native.log.gz.b64.part-*` in lexical order, base64-decode and gunzip, check `raw/native.log.sha256` and run `python3 ma2320/analyze.py ma2320/raw/native.log`. Times in the per-group columns are the median across per-wave p95 values, not pooled request quantiles or WAN latency.
