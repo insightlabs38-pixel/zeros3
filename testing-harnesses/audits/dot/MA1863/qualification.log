@@ -1,0 +1,39 @@
+    ma1863_test.go:120: MA1863 row width=4096 compressed=true rep=0 ns=23348010 cpu_ns=41765000 alloc=6349472 mallocs=5288 packs=21 chunks=1920
+    ma1863_test.go:120: MA1863 row width=4096 compressed=true rep=1 ns=23748784 cpu_ns=42975000 alloc=6279032 mallocs=5287 packs=21 chunks=1920
+    ma1863_test.go:120: MA1863 row width=65536 compressed=true rep=0 ns=74045668 cpu_ns=146815000 alloc=5311192 mallocs=2228 packs=17 chunks=512
+    ma1863_test.go:120: MA1863 row width=65536 compressed=true rep=1 ns=66266433 cpu_ns=131008000 alloc=5287848 mallocs=2228 packs=17 chunks=512
+    ma1863_test.go:120: MA1863 row width=65536 compressed=false rep=0 ns=42473733 cpu_ns=83641000 alloc=4823392 mallocs=2192 packs=17 chunks=512
+    ma1863_test.go:120: MA1863 row width=65536 compressed=false rep=1 ns=41512378 cpu_ns=81356000 alloc=4823736 mallocs=2196 packs=17 chunks=512
+--- PASS: TestMA1863DeepLocalReadBuffers (1.02s)
+--- PASS: TestDF45ProducerIdentity (4.33s)
+--- PASS: TestDF55DeepVerifyFewGetsAndExact (2.02s)
+--- PASS: TestP4DeepVerifyParallelEqualsSerial (0.33s)
+ok  	zeros3	7.705s
+    ma1863_test.go:120: MA1863 row width=4096 compressed=true rep=0 ns=435820114 cpu_ns=801621000 alloc=37569864 mallocs=6269 packs=21 chunks=1920
+    ma1863_test.go:120: MA1863 row width=4096 compressed=true rep=1 ns=434076437 cpu_ns=792335000 alloc=36641632 mallocs=6246 packs=21 chunks=1920
+    ma1863_test.go:120: MA1863 row width=65536 compressed=true rep=0 ns=1328513903 cpu_ns=2624663000 alloc=14336120 mallocs=2523 packs=17 chunks=512
+    ma1863_test.go:120: MA1863 row width=65536 compressed=true rep=1 ns=1691025932 cpu_ns=3365117000 alloc=13844600 mallocs=2508 packs=17 chunks=512
+    ma1863_test.go:120: MA1863 row width=65536 compressed=false rep=0 ns=84390064 cpu_ns=163116000 alloc=4845944 mallocs=2212 packs=17 chunks=512
+    ma1863_test.go:120: MA1863 row width=65536 compressed=false rep=1 ns=76437710 cpu_ns=148350000 alloc=4858232 mallocs=2212 packs=17 chunks=512
+--- PASS: TestMA1863DeepLocalReadBuffers (14.42s)
+--- PASS: TestDF55DeepVerifyFewGetsAndExact (14.38s)
+--- PASS: TestP4DeepVerifyParallelEqualsSerial (1.01s)
+ok  	zeros3	30.842s
+zeros3-amd64: go1.27.0
+	path	command-line-arguments
+	build	-buildmode=exe
+	build	-compiler=gc
+	build	CGO_ENABLED=0
+	build	GOARCH=amd64
+	build	GOOS=linux
+	build	GOAMD64=v1
+c9b433478eb5495ecab937ae98209e8b07a22cb96b703390f2b1d73685b38c64  zeros3-amd64
+zeros3-arm64: go1.27.0
+	path	command-line-arguments
+	build	-buildmode=exe
+	build	-compiler=gc
+	build	CGO_ENABLED=0
+	build	GOARCH=arm64
+	build	GOOS=linux
+	build	GOARM64=v8.0
+a01a2ca4c74c4b7fa320b7d6edd2c02250295e0b4d2ddf88286cb2f53c7377ed  zeros3-arm64

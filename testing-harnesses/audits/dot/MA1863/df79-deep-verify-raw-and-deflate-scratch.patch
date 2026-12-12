@@ -1,0 +1,91 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -9833,6 +9833,11 @@
+ // and digest, and the cache drops every handle whenever the pack snapshot changes.
+ type packHandles struct {
+ 	st *packState
++	// verifyScratch is worker-owned. Its raw view is consumed before the
++	// next read; serving callers never set it.
++	verifyScratch *[]byte
++	verifyDeflate bool
++	verifyDecoded []byte
+ 	// fds: a serving read borrows descriptors from the store's cache
+ 	// (section 4c) instead of opening its own (DF55: a GET whose manifest is a
+ 	// segment record opened and closed the segment every time).
+@@ -9942,7 +9947,19 @@
+ 	}
+ 	e := st.locEntry(sum, loc)
+ 	rh := e.recHdr()
+-	buf := make([]byte, rh+int64(loc.stored))
++	size := int(rh) + int(loc.stored)
++	var buf []byte
++	privateDeflate := h != nil && h.verifyDeflate && f.body == nil && loc.codec == packCodecDeflate
++	if h != nil && h.verifyScratch != nil && f.body == nil && (loc.codec == packCodecRaw || privateDeflate) {
++		b := *h.verifyScratch
++		if cap(b) < size {
++			b = make([]byte, size)
++			*h.verifyScratch = b
++		}
++		buf = b[:size]
++	} else {
++		buf = make([]byte, size)
++	}
+ 	if _, err := f.ReadAt(buf, int64(loc.off)-rh); err != nil {
+ 		h.close()
+ 		return nil, fmt.Errorf("pack: reading chunk %x: %w", sum, err)
+@@ -9963,9 +9980,17 @@
+ 	}
+ 	// Maintenance and verification read through handles and also prove a blocked record's table.
+ 	maint := h != nil && h.fds == nil
+-	data, err := decodePackPayloadD(loc.codec, buf[rh:], loc.logical, sum, nil, st.dictFor(loc.pack), maint)
++	var dst []byte
++	if privateDeflate {
++		n := int(loc.logical)
++		if cap(h.verifyDecoded) < n {
++			h.verifyDecoded = make([]byte, n)
++		}
++		dst = h.verifyDecoded[:n]
++	}
++	data, err := decodePackPayloadD(loc.codec, buf[rh:], loc.logical, sum, dst, st.dictFor(loc.pack), maint)
+ 	if err != nil && f.refetch(buf, int64(loc.off)-rh, func() bool {
+-		data, err = decodePackPayloadD(loc.codec, buf[rh:], loc.logical, sum, nil, st.dictFor(loc.pack), maint)
++		data, err = decodePackPayloadD(loc.codec, buf[rh:], loc.logical, sum, dst, st.dictFor(loc.pack), maint)
+ 		return err == nil
+ 	}) {
+ 		err = nil
+@@ -37778,7 +37803,14 @@
+ 	if deep {
+ 		block = 16
+ 	}
+-	parallelForState(n, maintWorkers(), block, func() *packHandles { return &packHandles{} }, (*packHandles).close,
++	parallelForState(n, maintWorkers(), block, func() *packHandles {
++		h := &packHandles{}
++		if deep {
++			h.verifyScratch = new([]byte)
++			h.verifyDeflate = true
++		}
++		return h
++	}, (*packHandles).close,
+ 		func(h *packHandles, k int) {
+ 			i := order[k]
+ 			if proven != nil && proven[i] {
+@@ -38641,7 +38673,9 @@
+ 		bad[i] = true
+ 	}
+ 	found := make([][]VerifyIssue, len(uuids))
+-	parallelForState(len(uuids), maintWorkers(), 4, func() *packHandles { return &packHandles{} }, (*packHandles).close,
++	parallelForState(len(uuids), maintWorkers(), 4, func() *packHandles {
++		return &packHandles{verifyScratch: new([]byte), verifyDeflate: true}
++	}, (*packHandles).close,
+ 		func(h *packHandles, k int) {
+ 			id := uuids[k]
+ 			m := rr.manifests[id]
+@@ -105916,7 +105950,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1f22c2ed799a891ce982ca1ca1291701b654ff65c1ce12182f549619663dda5e"
++const rgProducerSource = "cc34550aa02ad3e97c0336bf51308e37775ca52d4fecd85f378c102ff846cef7"
+ 
+ // END rgProducerSource
+ 
