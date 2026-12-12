@@ -1,0 +1,36 @@
+=== RUN   TestMA2417SignedMultipartLoopback
+=== RUN   TestMA2417SignedMultipartLoopback/dense-parts
+    ma2417_test.go:85: MA2417 row lane=dense-parts rep=0 clean=false samples=64 p50_ns=1029099 p95_ns=1844008
+    ma2417_test.go:85: MA2417 row lane=dense-parts rep=0 clean=true samples=64 p50_ns=337329 p95_ns=380779
+    ma2417_test.go:85: MA2417 row lane=dense-parts rep=1 clean=true samples=64 p50_ns=360699 p95_ns=524874
+    ma2417_test.go:85: MA2417 row lane=dense-parts rep=1 clean=false samples=64 p50_ns=960686 p95_ns=1948283
+    ma2417_test.go:85: MA2417 row lane=dense-parts rep=2 clean=false samples=64 p50_ns=957652 p95_ns=1105593
+    ma2417_test.go:85: MA2417 row lane=dense-parts rep=2 clean=true samples=64 p50_ns=319608 p95_ns=807547
+=== RUN   TestMA2417SignedMultipartLoopback/sparse-parts
+    ma2417_test.go:85: MA2417 row lane=sparse-parts rep=0 clean=false samples=64 p50_ns=264621 p95_ns=416006
+    ma2417_test.go:85: MA2417 row lane=sparse-parts rep=0 clean=true samples=64 p50_ns=236243 p95_ns=636422
+    ma2417_test.go:85: MA2417 row lane=sparse-parts rep=1 clean=true samples=64 p50_ns=239809 p95_ns=333608
+    ma2417_test.go:85: MA2417 row lane=sparse-parts rep=1 clean=false samples=64 p50_ns=212412 p95_ns=461881
+    ma2417_test.go:85: MA2417 row lane=sparse-parts rep=2 clean=false samples=64 p50_ns=234736 p95_ns=318667
+    ma2417_test.go:85: MA2417 row lane=sparse-parts rep=2 clean=true samples=64 p50_ns=221352 p95_ns=434088
+=== RUN   TestMA2417SignedMultipartLoopback/first-uploads
+    ma2417_test.go:85: MA2417 row lane=first-uploads rep=0 clean=false samples=64 p50_ns=32382049 p95_ns=41435764
+    ma2417_test.go:85: MA2417 row lane=first-uploads rep=0 clean=true samples=64 p50_ns=29377650 p95_ns=35863392
+    ma2417_test.go:85: MA2417 row lane=first-uploads rep=1 clean=true samples=64 p50_ns=28258198 p95_ns=38812458
+    ma2417_test.go:85: MA2417 row lane=first-uploads rep=1 clean=false samples=64 p50_ns=34024508 p95_ns=42732562
+    ma2417_test.go:85: MA2417 row lane=first-uploads rep=2 clean=false samples=64 p50_ns=31372385 p95_ns=40604567
+    ma2417_test.go:85: MA2417 row lane=first-uploads rep=2 clean=true samples=64 p50_ns=27675657 p95_ns=39615496
+=== RUN   TestMA2417SignedMultipartLoopback/late-uploads
+    ma2417_test.go:85: MA2417 row lane=late-uploads rep=0 clean=false samples=64 p50_ns=35814592 p95_ns=59360283
+    ma2417_test.go:85: MA2417 row lane=late-uploads rep=0 clean=true samples=64 p50_ns=10062377 p95_ns=14003759
+    ma2417_test.go:85: MA2417 row lane=late-uploads rep=1 clean=true samples=64 p50_ns=10693735 p95_ns=15351138
+    ma2417_test.go:85: MA2417 row lane=late-uploads rep=1 clean=false samples=64 p50_ns=32422341 p95_ns=44486997
+    ma2417_test.go:85: MA2417 row lane=late-uploads rep=2 clean=false samples=64 p50_ns=31472151 p95_ns=43703630
+    ma2417_test.go:85: MA2417 row lane=late-uploads rep=2 clean=true samples=64 p50_ns=10428899 p95_ns=19351258
+--- PASS: TestMA2417SignedMultipartLoopback (28.50s)
+    --- PASS: TestMA2417SignedMultipartLoopback/dense-parts (0.30s)
+    --- PASS: TestMA2417SignedMultipartLoopback/sparse-parts (0.11s)
+    --- PASS: TestMA2417SignedMultipartLoopback/first-uploads (16.56s)
+    --- PASS: TestMA2417SignedMultipartLoopback/late-uploads (11.48s)
+PASS
+ok  	zeros3	28.510s
