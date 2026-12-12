@@ -1,0 +1,51 @@
+=== RUN   TestLR584AuthorityGroupRetentionBudget
+=== RUN   TestLR584AuthorityGroupRetentionBudget/false/0.75
+    lr584_test.go:57: LR584 row stripe=false threshold=0.75 cycle=0 groups=1 physical=8192 logical=6390 live=6374 copied=0 copy_total=0 reclaimed=0 current=64
+    lr584_test.go:57: LR584 row stripe=false threshold=0.75 cycle=1 groups=2 physical=16384 logical=14199 live=10252 copied=3468 copy_total=3468 reclaimed=11238 current=80
+    lr584_test.go:57: LR584 row stripe=false threshold=0.75 cycle=2 groups=2 physical=16384 logical=15802 live=11854 copied=9318 copy_total=12786 reclaimed=34498 current=96
+    lr584_test.go:57: LR584 row stripe=false threshold=0.75 cycle=3 groups=2 physical=20480 logical=17369 live=13422 copied=9450 copy_total=22236 reclaimed=57857 current=112
+    lr584_test.go:57: LR584 row stripe=false threshold=0.75 cycle=4 groups=2 physical=20480 logical=18972 live=15024 copied=9480 copy_total=31716 reclaimed=81281 current=128
+    lr584_test.go:57: LR584 row stripe=false threshold=0.75 cycle=5 groups=3 physical=28672 logical=23606 live=16660 copied=9514 copy_total=41230 reclaimed=104739 current=144
+=== RUN   TestLR584AuthorityGroupRetentionBudget/false/0.55
+    lr584_test.go:57: LR584 row stripe=false threshold=0.55 cycle=0 groups=1 physical=8192 logical=6390 live=6374 copied=0 copy_total=0 reclaimed=0 current=64
+    lr584_test.go:57: LR584 row stripe=false threshold=0.55 cycle=1 groups=2 physical=16384 logical=14199 live=10252 copied=3468 copy_total=3468 reclaimed=11238 current=80
+    lr584_test.go:57: LR584 row stripe=false threshold=0.55 cycle=2 groups=2 physical=20480 logical=16699 live=11854 copied=3008 copy_total=6476 reclaimed=23359 current=96
+    lr584_test.go:57: LR584 row stripe=false threshold=0.55 cycle=3 groups=2 physical=20480 logical=19578 live=15630 copied=1538 copy_total=8014 reclaimed=34498 current=112
+    lr584_test.go:57: LR584 row stripe=false threshold=0.55 cycle=4 groups=2 physical=20480 logical=18972 live=15024 copied=7226 copy_total=15240 reclaimed=58775 current=128
+    lr584_test.go:57: LR584 row stripe=false threshold=0.55 cycle=5 groups=3 physical=28672 logical=24425 live=16660 copied=2028 copy_total=17268 reclaimed=70931 current=144
+=== RUN   TestLR584AuthorityGroupRetentionBudget/false/0.35
+    lr584_test.go:57: LR584 row stripe=false threshold=0.35 cycle=0 groups=1 physical=8192 logical=6390 live=6374 copied=0 copy_total=0 reclaimed=0 current=64
+    lr584_test.go:57: LR584 row stripe=false threshold=0.35 cycle=1 groups=2 physical=16384 logical=14199 live=10252 copied=3468 copy_total=3468 reclaimed=11238 current=80
+    lr584_test.go:57: LR584 row stripe=false threshold=0.35 cycle=2 groups=3 physical=28672 logical=25812 live=14062 copied=0 copy_total=3468 reclaimed=11238 current=96
+    lr584_test.go:57: LR584 row stripe=false threshold=0.35 cycle=3 groups=3 physical=32768 logical=28690 live=17838 copied=1538 copy_total=5006 reclaimed=22377 current=112
+    lr584_test.go:57: LR584 row stripe=false threshold=0.35 cycle=4 groups=3 physical=32768 logical=31672 live=20820 copied=2590 copy_total=7596 reclaimed=34498 current=128
+    lr584_test.go:57: LR584 row stripe=false threshold=0.35 cycle=5 groups=4 physical=49152 logical=44796 live=24664 copied=0 copy_total=7596 reclaimed=34498 current=144
+=== RUN   TestLR584AuthorityGroupRetentionBudget/true/0.75
+    lr584_test.go:57: LR584 row stripe=true threshold=0.75 cycle=0 groups=1 physical=8192 logical=6390 live=6374 copied=0 copy_total=0 reclaimed=0 current=64
+    lr584_test.go:57: LR584 row stripe=true threshold=0.75 cycle=1 groups=2 physical=16384 logical=14200 live=10218 copied=3434 copy_total=3434 reclaimed=11238 current=80
+    lr584_test.go:57: LR584 row stripe=true threshold=0.75 cycle=2 groups=2 physical=16384 logical=15769 live=11786 copied=9348 copy_total=12782 reclaimed=34597 current=96
+    lr584_test.go:57: LR584 row stripe=true threshold=0.75 cycle=3 groups=2 physical=20480 logical=17266 live=13286 copied=9412 copy_total=22194 reclaimed=58021 current=112
+    lr584_test.go:57: LR584 row stripe=true threshold=0.75 cycle=4 groups=2 physical=20480 logical=18835 live=14888 copied=9442 copy_total=31636 reclaimed=81438 current=128
+    lr584_test.go:57: LR584 row stripe=true threshold=0.75 cycle=5 groups=2 physical=24576 logical=20473 live=16524 copied=9476 copy_total=41112 reclaimed=104890 current=144
+=== RUN   TestLR584AuthorityGroupRetentionBudget/true/0.55
+    lr584_test.go:57: LR584 row stripe=true threshold=0.55 cycle=0 groups=1 physical=8192 logical=6390 live=6374 copied=0 copy_total=0 reclaimed=0 current=64
+    lr584_test.go:57: LR584 row stripe=true threshold=0.55 cycle=1 groups=2 physical=16384 logical=14200 live=10218 copied=3434 copy_total=3434 reclaimed=11238 current=80
+    lr584_test.go:57: LR584 row stripe=true threshold=0.55 cycle=2 groups=2 physical=20480 logical=16141 live=11786 copied=2548 copy_total=5982 reclaimed=23458 current=96
+    lr584_test.go:57: LR584 row stripe=true threshold=0.55 cycle=3 groups=2 physical=20480 logical=19707 live=15494 copied=2190 copy_total=8172 reclaimed=34597 current=112
+    lr584_test.go:57: LR584 row stripe=true threshold=0.55 cycle=4 groups=2 physical=20480 logical=18835 live=14888 copied=7090 copy_total=15262 reclaimed=59038 current=128
+    lr584_test.go:57: LR584 row stripe=true threshold=0.55 cycle=5 groups=3 physical=28672 logical=24125 live=16524 copied=1798 copy_total=17060 reclaimed=71159 current=144
+=== RUN   TestLR584AuthorityGroupRetentionBudget/true/0.35
+    lr584_test.go:57: LR584 row stripe=true threshold=0.35 cycle=0 groups=1 physical=8192 logical=6390 live=6374 copied=0 copy_total=0 reclaimed=0 current=64
+    lr584_test.go:57: LR584 row stripe=true threshold=0.35 cycle=1 groups=2 physical=16384 logical=14200 live=10218 copied=3434 copy_total=3434 reclaimed=11238 current=80
+    lr584_test.go:57: LR584 row stripe=true threshold=0.35 cycle=2 groups=3 physical=28672 logical=25813 live=13994 copied=0 copy_total=3434 reclaimed=11238 current=96
+    lr584_test.go:57: LR584 row stripe=true threshold=0.35 cycle=3 groups=3 physical=32768 logical=29344 live=17702 copied=2190 copy_total=5624 reclaimed=22377 current=112
+    lr584_test.go:57: LR584 row stripe=true threshold=0.35 cycle=4 groups=4 physical=45056 logical=37464 live=20914 copied=3080 copy_total=8704 reclaimed=34499 current=128
+    lr584_test.go:57: LR584 row stripe=true threshold=0.35 cycle=5 groups=5 physical=57344 logical=49760 live=24758 copied=0 copy_total=8704 reclaimed=34499 current=144
+--- PASS: TestLR584AuthorityGroupRetentionBudget (8.78s)
+    --- PASS: TestLR584AuthorityGroupRetentionBudget/false/0.75 (0.93s)
+    --- PASS: TestLR584AuthorityGroupRetentionBudget/false/0.55 (1.29s)
+    --- PASS: TestLR584AuthorityGroupRetentionBudget/false/0.35 (1.35s)
+    --- PASS: TestLR584AuthorityGroupRetentionBudget/true/0.75 (1.47s)
+    --- PASS: TestLR584AuthorityGroupRetentionBudget/true/0.55 (1.02s)
+    --- PASS: TestLR584AuthorityGroupRetentionBudget/true/0.35 (2.74s)
+PASS
