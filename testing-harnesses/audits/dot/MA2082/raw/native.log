@@ -1,0 +1,10 @@
+=== RUN   TestMA2082FrameLiveHeapPressure
+    ma2082_test.go:78: MA2082 row rep=0 charged=false recorded=4316921 frames=512 heap_delta=27398296 allocated=35941384
+    ma2082_test.go:78: MA2082 row rep=0 charged=true recorded=8370560 frames=174 heap_delta=9317976 allocated=35861480
+    ma2082_test.go:78: MA2082 row rep=1 charged=true recorded=8370560 frames=174 heap_delta=9317864 allocated=35861368
+    ma2082_test.go:78: MA2082 row rep=1 charged=false recorded=4316921 frames=512 heap_delta=27398184 allocated=35908504
+    ma2082_test.go:78: MA2082 row rep=2 charged=false recorded=4316921 frames=512 heap_delta=27398184 allocated=35908504
+    ma2082_test.go:78: MA2082 row rep=2 charged=true recorded=8370560 frames=174 heap_delta=9317864 allocated=35861368
+--- PASS: TestMA2082FrameLiveHeapPressure (0.77s)
+PASS
+ok  	zeros3	0.780s
