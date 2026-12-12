@@ -1,0 +1,33 @@
+File: zeros3.test
+Build ID: 82577ee7742138a038a362cfbf2f895adbee6bd5
+Type: cpu
+Time: 2026-12-12 15:30:37 EST
+Duration: 1.93s, Total samples = 3.75s (193.83%)
+Showing nodes accounting for 3.05s, 81.33% of 3.75s total
+Dropped 198 nodes (cum <= 0.02s)
+Showing top 24 nodes out of 209
+      flat  flat%   sum%        cum   cum%
+     0.48s 12.80% 12.80%      0.48s 12.80%  zeros3.rcSel (inline)
+     0.32s  8.53% 21.33%      1.76s 46.93%  zeros3.lzrcDecode
+     0.30s  8.00% 29.33%      0.30s  8.00%  crypto/internal/fips140/sha256.blockSHANI
+     0.30s  8.00% 37.33%      0.56s 14.93%  zeros3.rcTreeDec
+     0.28s  7.47% 44.80%      0.28s  7.47%  runtime.memclrNoHeapPointers
+     0.25s  6.67% 51.47%      0.25s  6.67%  internal/runtime/syscall/linux.Syscall6
+     0.19s  5.07% 56.53%      0.19s  5.07%  zeros3.rcBit (inline)
+     0.14s  3.73% 60.27%      0.18s  4.80%  zeros3.rcMatchedLit
+     0.13s  3.47% 63.73%      0.19s  5.07%  zeros3.rcLit
+     0.12s  3.20% 66.93%      0.12s  3.20%  memeqbody
+     0.12s  3.20% 70.13%      0.29s  7.73%  zeros3.rcReverseDec
+     0.11s  2.93% 73.07%      0.11s  2.93%  runtime.memmove
+     0.04s  1.07% 74.13%      0.05s  1.33%  runtime.(*spanSet).push
+     0.03s   0.8% 74.93%      0.03s   0.8%  encoding/binary.littleEndian.PutUint64 (inline)
+     0.03s   0.8% 75.73%      0.03s   0.8%  internal/runtime/maps.(*Map).Used
+     0.03s   0.8% 76.53%      0.03s   0.8%  runtime.getGCMask
+     0.03s   0.8% 77.33%      0.04s  1.07%  runtime.step
+     0.03s   0.8% 78.13%      0.03s   0.8%  zeros3.rcIn (inline)
+     0.02s  0.53% 78.67%      0.02s  0.53%  internal/bytealg.IndexByte
+     0.02s  0.53% 79.20%      0.02s  0.53%  internal/runtime/atomic.(*UnsafePointer).Load (inline)
+     0.02s  0.53% 79.73%      0.02s  0.53%  runtime.(*mspan).init
+     0.02s  0.53% 80.27%      0.02s  0.53%  runtime.ifaceeq
+     0.02s  0.53% 80.80%      0.02s  0.53%  runtime.nextFreeFast
+     0.02s  0.53% 81.33%      0.02s  0.53%  runtime.osyield

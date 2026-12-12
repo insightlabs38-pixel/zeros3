@@ -1,0 +1,32 @@
+File: zeros3.test
+Build ID: 82577ee7742138a038a362cfbf2f895adbee6bd5
+Type: cpu
+Time: 2026-12-12 15:30:45 EST
+Duration: 767.74ms, Total samples = 1.49s (194.08%)
+Showing nodes accounting for 1.39s, 93.29% of 1.49s total
+Showing top 24 nodes out of 197
+      flat  flat%   sum%        cum   cum%
+     0.32s 21.48% 21.48%      0.32s 21.48%  zeros3.rcSel (inline)
+     0.17s 11.41% 32.89%      1.03s 69.13%  zeros3.lzrcDecode
+     0.15s 10.07% 42.95%      0.15s 10.07%  internal/runtime/syscall/linux.Syscall6
+     0.13s  8.72% 51.68%      0.27s 18.12%  zeros3.rcTreeDec
+     0.10s  6.71% 58.39%      0.10s  6.71%  zeros3.rcBit (inline)
+     0.08s  5.37% 63.76%      0.20s 13.42%  zeros3.rcLit
+     0.07s  4.70% 68.46%      0.07s  4.70%  crypto/internal/fips140/sha256.blockSHANI
+     0.06s  4.03% 72.48%      0.06s  4.03%  runtime.memmove
+     0.06s  4.03% 76.51%      0.10s  6.71%  zeros3.rcMatchedLit
+     0.06s  4.03% 80.54%      0.14s  9.40%  zeros3.rcReverseDec
+     0.05s  3.36% 83.89%      0.05s  3.36%  zeros3.rcIn (inline)
+     0.02s  1.34% 85.23%      0.02s  1.34%  encoding/binary.littleEndian.PutUint64 (inline)
+     0.01s  0.67% 85.91%      0.01s  0.67%  crypto/internal/fips140/hmac.New[go.shape.interface { BlockSize int; Reset; Size int; Sum []uint8; Write  }]
+     0.01s  0.67% 86.58%      0.01s  0.67%  indexbytebody
+     0.01s  0.67% 87.25%      0.01s  0.67%  internal/runtime/atomic.(*Uint64).Add
+     0.01s  0.67% 87.92%      0.01s  0.67%  internal/runtime/maps.(*Map).Used
+     0.01s  0.67% 88.59%      0.01s  0.67%  internal/runtime/maps.MemHash
+     0.01s  0.67% 89.26%      0.01s  0.67%  internal/runtime/maps.memHashAES
+     0.01s  0.67% 89.93%      0.01s  0.67%  internal/stringslite.IndexByte
+     0.01s  0.67% 90.60%      0.01s  0.67%  net/http.(*Transport).tryPutIdleConn
+     0.01s  0.67% 91.28%      1.31s 87.92%  net/http.(*conn).serve
+     0.01s  0.67% 91.95%      0.02s  1.34%  net/http.(*persistConn).roundTrip
+     0.01s  0.67% 92.62%      0.02s  1.34%  net/http.persistConnWriter.Write
+     0.01s  0.67% 93.29%      0.01s  0.67%  runtime.(*mspan).moveInlineMarks

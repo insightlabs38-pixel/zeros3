@@ -1,0 +1,33 @@
+File: zeros3.test
+Build ID: 82577ee7742138a038a362cfbf2f895adbee6bd5
+Type: cpu
+Time: 2026-12-12 15:30:46 EST
+Duration: 2.32s, Total samples = 4.54s (195.78%)
+Showing nodes accounting for 3.86s, 85.02% of 4.54s total
+Dropped 239 nodes (cum <= 0.02s)
+Showing top 24 nodes out of 110
+      flat  flat%   sum%        cum   cum%
+     0.72s 15.86% 15.86%      0.73s 16.08%  zeros3.rcSel (inline)
+     0.42s  9.25% 25.11%      2.56s 56.39%  zeros3.lzrcDecode
+     0.39s  8.59% 33.70%      0.39s  8.59%  runtime.memclrNoHeapPointers
+     0.35s  7.71% 41.41%      0.35s  7.71%  internal/runtime/syscall/linux.Syscall6
+     0.34s  7.49% 48.90%      0.65s 14.32%  zeros3.rcLit
+     0.31s  6.83% 55.73%      0.31s  6.83%  crypto/internal/fips140/sha256.blockSHANI
+     0.25s  5.51% 61.23%      0.55s 12.11%  zeros3.rcTreeDec
+     0.21s  4.63% 65.86%      0.36s  7.93%  zeros3.rcMatchedLit
+     0.19s  4.19% 70.04%      0.19s  4.19%  zeros3.rcBit (inline)
+     0.14s  3.08% 73.13%      0.29s  6.39%  zeros3.rcReverseDec
+     0.13s  2.86% 75.99%      0.13s  2.86%  zeros3.rcIn (inline)
+     0.12s  2.64% 78.63%      0.12s  2.64%  runtime.memmove
+     0.08s  1.76% 80.40%      0.08s  1.76%  memeqbody
+     0.04s  0.88% 81.28%      0.04s  0.88%  encoding/binary.littleEndian.PutUint64 (inline)
+     0.03s  0.66% 81.94%      0.03s  0.66%  runtime.asyncPreempt
+     0.03s  0.66% 82.60%      0.05s  1.10%  runtime.scanObjectsSmall
+     0.03s  0.66% 83.26%      0.03s  0.66%  runtime.tryDeferToSpanScan
+     0.02s  0.44% 83.70%      2.61s 57.49%  zeros3.(*packBlocks).decodeBlock
+     0.01s  0.22% 83.92%      0.06s  1.32%  bufio.(*Reader).Peek
+     0.01s  0.22% 84.14%      0.03s  0.66%  net/textproto.CanonicalMIMEHeaderKey
+     0.01s  0.22% 84.36%      0.03s  0.66%  net/textproto.MIMEHeader.Get
+     0.01s  0.22% 84.58%      0.03s  0.66%  runtime.(*sweepLocked).sweep
+     0.01s  0.22% 84.80%      0.04s  0.88%  runtime.findRunnable
+     0.01s  0.22% 85.02%      0.03s  0.66%  runtime.mallocgcSmallScanNoHeader

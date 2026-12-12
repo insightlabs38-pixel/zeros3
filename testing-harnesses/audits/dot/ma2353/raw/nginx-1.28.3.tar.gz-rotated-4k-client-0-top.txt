@@ -1,0 +1,32 @@
+File: zeros3.test
+Build ID: 82577ee7742138a038a362cfbf2f895adbee6bd5
+Type: cpu
+Time: 2026-12-12 15:30:37 EST
+Duration: 584.01ms, Total samples = 1.14s (195.20%)
+Showing nodes accounting for 1.06s, 92.98% of 1.14s total
+Showing top 24 nodes out of 183
+      flat  flat%   sum%        cum   cum%
+     0.19s 16.67% 16.67%      0.19s 16.67%  zeros3.rcSel (inline)
+     0.13s 11.40% 28.07%      0.69s 60.53%  zeros3.lzrcDecode
+     0.12s 10.53% 38.60%      0.12s 10.53%  crypto/internal/fips140/sha256.blockSHANI
+     0.11s  9.65% 48.25%      0.11s  9.65%  zeros3.rcBit (inline)
+     0.09s  7.89% 56.14%      0.21s 18.42%  zeros3.rcTreeDec
+     0.06s  5.26% 61.40%      0.06s  5.26%  internal/runtime/syscall/linux.Syscall6
+     0.06s  5.26% 66.67%      0.09s  7.89%  zeros3.rcReverseDec
+     0.05s  4.39% 71.05%      0.08s  7.02%  zeros3.rcLit
+     0.04s  3.51% 74.56%      0.04s  3.51%  memeqbody
+     0.03s  2.63% 77.19%      0.03s  2.63%  runtime.memmove
+     0.02s  1.75% 78.95%      0.02s  1.75%  encoding/binary.littleEndian.PutUint64 (inline)
+     0.02s  1.75% 80.70%      0.02s  1.75%  runtime.futex
+     0.02s  1.75% 82.46%      0.02s  1.75%  zeros3.rcIn (inline)
+     0.02s  1.75% 84.21%      0.08s  7.02%  zeros3.rcMatchedLit
+     0.01s  0.88% 85.09%      0.01s  0.88%  internal/abi.(*MapType).IndirectKey
+     0.01s  0.88% 85.96%      0.01s  0.88%  internal/runtime/atomic.(*Uintptr).CompareAndSwap
+     0.01s  0.88% 86.84%      0.01s  0.88%  runtime.(*mspan).writeHeapBitsSmall
+     0.01s  0.88% 87.72%      0.01s  0.88%  runtime.findfunc
+     0.01s  0.88% 88.60%      0.01s  0.88%  runtime.lock2
+     0.01s  0.88% 89.47%      0.01s  0.88%  runtime.madvise
+     0.01s  0.88% 90.35%      0.02s  1.75%  runtime.makechan
+     0.01s  0.88% 91.23%      0.02s  1.75%  runtime.mallocgcSmallScanNoHeader
+     0.01s  0.88% 92.11%      0.01s  0.88%  runtime.mallocgcSmallScanNoHeaderSC5
+     0.01s  0.88% 92.98%      0.01s  0.88%  runtime.step

@@ -1,0 +1,33 @@
+File: zeros3.test
+Build ID: 82577ee7742138a038a362cfbf2f895adbee6bd5
+Type: cpu
+Time: 2026-12-12 15:30:49 EST
+Duration: 2.09s, Total samples = 4.12s (197.25%)
+Showing nodes accounting for 3.77s, 91.50% of 4.12s total
+Dropped 161 nodes (cum <= 0.02s)
+Showing top 24 nodes out of 88
+      flat  flat%   sum%        cum   cum%
+     0.90s 21.84% 21.84%      0.90s 21.84%  zeros3.rcSel (inline)
+     0.53s 12.86% 34.71%      3.05s 74.03%  zeros3.lzrcDecode
+     0.52s 12.62% 47.33%      1.01s 24.51%  zeros3.rcLit
+     0.31s  7.52% 54.85%      0.62s 15.05%  zeros3.rcTreeDec
+     0.24s  5.83% 60.68%      0.24s  5.83%  internal/runtime/syscall/linux.Syscall6
+     0.24s  5.83% 66.50%      0.24s  5.83%  zeros3.rcBit (inline)
+     0.23s  5.58% 72.09%      0.23s  5.58%  crypto/internal/fips140/sha256.blockSHANI
+     0.17s  4.13% 76.21%      0.29s  7.04%  zeros3.rcReverseDec
+     0.15s  3.64% 79.85%      0.15s  3.64%  memeqbody
+     0.14s  3.40% 83.25%      0.28s  6.80%  zeros3.rcMatchedLit
+     0.13s  3.16% 86.41%      0.13s  3.16%  zeros3.rcIn (inline)
+     0.11s  2.67% 89.08%      0.11s  2.67%  runtime.memmove
+     0.04s  0.97% 90.05%      0.04s  0.97%  encoding/binary.littleEndian.PutUint64 (inline)
+     0.01s  0.24% 90.29%      0.16s  3.88%  bufio.(*Writer).Write
+     0.01s  0.24% 90.53%      0.24s  5.83%  crypto/internal/fips140/sha256.(*Digest).Write
+     0.01s  0.24% 90.78%      0.15s  3.64%  net/http.(*chunkWriter).Write
+     0.01s  0.24% 91.02%      0.03s  0.73%  net/http.Header.writeSubset
+     0.01s  0.24% 91.26%      0.03s  0.73%  runtime.(*mcentral).cacheSpan
+     0.01s  0.24% 91.50%      3.59s 87.14%  zeros3.(*Server).ServeHTTP
+         0     0% 91.50%      0.06s  1.46%  bufio.(*Reader).Peek
+         0     0% 91.50%      0.07s  1.70%  bufio.(*Reader).Read
+         0     0% 91.50%      0.06s  1.46%  bufio.(*Reader).fill
+         0     0% 91.50%      0.04s  0.97%  bufio.(*Writer).Flush
+         0     0% 91.50%      0.05s  1.21%  bytes.Clone (inline)

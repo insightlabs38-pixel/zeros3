@@ -1,0 +1,32 @@
+File: zeros3.test
+Build ID: 82577ee7742138a038a362cfbf2f895adbee6bd5
+Type: cpu
+Time: 2026-12-12 15:30:39 EST
+Duration: 565.88ms, Total samples = 1.08s (190.85%)
+Showing nodes accounting for 1.03s, 95.37% of 1.08s total
+Showing top 24 nodes out of 180
+      flat  flat%   sum%        cum   cum%
+     0.21s 19.44% 19.44%      0.21s 19.44%  zeros3.rcSel (inline)
+     0.12s 11.11% 30.56%      0.71s 65.74%  zeros3.lzrcDecode
+     0.09s  8.33% 38.89%      0.09s  8.33%  internal/runtime/syscall/linux.Syscall6
+     0.09s  8.33% 47.22%      0.09s  8.33%  zeros3.rcBit (inline)
+     0.08s  7.41% 54.63%      0.08s  7.41%  crypto/internal/fips140/sha256.blockSHANI
+     0.08s  7.41% 62.04%      0.14s 12.96%  zeros3.rcReverseDec
+     0.08s  7.41% 69.44%      0.22s 20.37%  zeros3.rcTreeDec
+     0.04s  3.70% 73.15%      0.04s  3.70%  runtime.memmove
+     0.04s  3.70% 76.85%      0.04s  3.70%  zeros3.rcIn (inline)
+     0.04s  3.70% 80.56%      0.05s  4.63%  zeros3.rcMatchedLit
+     0.02s  1.85% 82.41%      0.02s  1.85%  internal/runtime/maps.memHashAES
+     0.02s  1.85% 84.26%      0.05s  4.63%  zeros3.rcLit
+     0.01s  0.93% 85.19%      0.01s  0.93%  encoding/binary.littleEndian.PutUint64 (inline)
+     0.01s  0.93% 86.11%      0.01s  0.93%  internal/abi.(*Type).IsDirectIface
+     0.01s  0.93% 87.04%      0.01s  0.93%  internal/bytealg.IndexByte
+     0.01s  0.93% 87.96%      0.01s  0.93%  internal/stringslite.HasPrefix
+     0.01s  0.93% 88.89%      0.01s  0.93%  net/http.Header.sortedKeyValues
+     0.01s  0.93% 89.81%      0.02s  1.85%  net/http.Header.writeSubset
+     0.01s  0.93% 90.74%      0.01s  0.93%  runtime.(*mspan).init
+     0.01s  0.93% 91.67%      0.01s  0.93%  runtime.(*mspan).writeHeapBitsSmall
+     0.01s  0.93% 92.59%      0.01s  0.93%  runtime.chanrecv
+     0.01s  0.93% 93.52%      0.01s  0.93%  runtime.concatbytes
+     0.01s  0.93% 94.44%      0.01s  0.93%  runtime.selectgo
+     0.01s  0.93% 95.37%      0.01s  0.93%  runtime.step

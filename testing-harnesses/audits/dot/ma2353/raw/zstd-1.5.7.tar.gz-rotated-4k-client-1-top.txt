@@ -1,0 +1,32 @@
+File: zeros3.test
+Build ID: 82577ee7742138a038a362cfbf2f895adbee6bd5
+Type: cpu
+Time: 2026-12-12 15:30:48 EST
+Duration: 733.13ms, Total samples = 1.41s (192.33%)
+Showing nodes accounting for 1.33s, 94.33% of 1.41s total
+Showing top 24 nodes out of 147
+      flat  flat%   sum%        cum   cum%
+     0.28s 19.86% 19.86%      0.28s 19.86%  zeros3.rcSel (inline)
+     0.22s 15.60% 35.46%      1.06s 75.18%  zeros3.lzrcDecode
+     0.18s 12.77% 48.23%      0.29s 20.57%  zeros3.rcTreeDec
+     0.11s  7.80% 56.03%      0.11s  7.80%  crypto/internal/fips140/sha256.blockSHANI
+     0.10s  7.09% 63.12%      0.20s 14.18%  zeros3.rcLit
+     0.09s  6.38% 69.50%      0.09s  6.38%  zeros3.rcBit (inline)
+     0.06s  4.26% 73.76%      0.06s  4.26%  encoding/binary.littleEndian.PutUint64 (inline)
+     0.05s  3.55% 77.30%      0.08s  5.67%  zeros3.rcMatchedLit
+     0.05s  3.55% 80.85%      0.12s  8.51%  zeros3.rcReverseDec
+     0.03s  2.13% 82.98%      0.03s  2.13%  zeros3.rcIn (inline)
+     0.02s  1.42% 84.40%      0.02s  1.42%  internal/runtime/syscall/linux.Syscall6
+     0.02s  1.42% 85.82%      0.02s  1.42%  runtime.memmove
+     0.01s  0.71% 86.52%      0.03s  2.13%  bufio.(*Reader).fill
+     0.01s  0.71% 87.23%      0.01s  0.71%  context.(*cancelCtx).cancel
+     0.01s  0.71% 87.94%      0.01s  0.71%  crypto/internal/fips140/sha256.(*Digest).Reset
+     0.01s  0.71% 88.65%      0.01s  0.71%  crypto/internal/fips140/sha256.(*Digest).Sum
+     0.01s  0.71% 89.36%      0.01s  0.71%  fmt.(*pp).doPrintf
+     0.01s  0.71% 90.07%      0.01s  0.71%  indexbytebody
+     0.01s  0.71% 90.78%      0.01s  0.71%  internal/runtime/maps.memHashAES
+     0.01s  0.71% 91.49%      0.01s  0.71%  net/textproto.(*Reader).upcomingHeaderKeys
+     0.01s  0.71% 92.20%      0.01s  0.71%  runtime.(*mcentral).cacheSpan
+     0.01s  0.71% 92.91%      0.03s  2.13%  runtime.mallocgc
+     0.01s  0.71% 93.62%      0.04s  2.84%  runtime.newobject
+     0.01s  0.71% 94.33%      0.01s  0.71%  runtime.pcvalue

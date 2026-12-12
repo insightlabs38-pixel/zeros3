@@ -1,0 +1,33 @@
+File: zeros3.test
+Build ID: 82577ee7742138a038a362cfbf2f895adbee6bd5
+Type: cpu
+Time: 2026-12-12 15:30:40 EST
+Duration: 1.61s, Total samples = 3.17s (197.14%)
+Showing nodes accounting for 2.74s, 86.44% of 3.17s total
+Dropped 140 nodes (cum <= 0.02s)
+Showing top 24 nodes out of 138
+      flat  flat%   sum%        cum   cum%
+     0.47s 14.83% 14.83%      0.47s 14.83%  zeros3.rcSel (inline)
+     0.39s 12.30% 27.13%      0.39s 12.30%  internal/runtime/syscall/linux.Syscall6
+     0.37s 11.67% 38.80%      1.71s 53.94%  zeros3.lzrcDecode
+     0.22s  6.94% 45.74%      0.22s  6.94%  runtime.memmove
+     0.21s  6.62% 52.37%      0.45s 14.20%  zeros3.rcTreeDec
+     0.19s  5.99% 58.36%      0.19s  5.99%  crypto/internal/fips140/sha256.blockSHANI
+     0.19s  5.99% 64.35%      0.19s  5.99%  zeros3.rcBit (inline)
+     0.14s  4.42% 68.77%      0.21s  6.62%  zeros3.rcMatchedLit
+     0.12s  3.79% 72.56%      0.23s  7.26%  zeros3.rcLit
+     0.11s  3.47% 76.03%      0.11s  3.47%  memeqbody
+     0.11s  3.47% 79.50%      0.23s  7.26%  zeros3.rcReverseDec
+     0.04s  1.26% 80.76%      0.04s  1.26%  encoding/binary.littleEndian.PutUint64 (inline)
+     0.03s  0.95% 81.70%      0.03s  0.95%  zeros3.rcIn (inline)
+     0.02s  0.63% 82.33%      0.02s  0.63%  internal/runtime/maps.memHashAES
+     0.02s  0.63% 82.97%      0.02s  0.63%  net/textproto.validHeaderFieldByte
+     0.02s  0.63% 83.60%      0.02s  0.63%  runtime.chanrecv
+     0.02s  0.63% 84.23%      0.02s  0.63%  runtime.nextFreeFast (inline)
+     0.01s  0.32% 84.54%      0.16s  5.05%  net/http.(*body).readLocked
+     0.01s  0.32% 84.86%      0.17s  5.36%  net/http.(*bodyEOFSignal).Read
+     0.01s  0.32% 85.17%      0.10s  3.15%  runtime.mallocgc
+     0.01s  0.32% 85.49%      0.03s  0.95%  runtime.mallocgcSmallScanNoHeader
+     0.01s  0.32% 85.80%      0.03s  0.95%  runtime.mapassign_faststr
+     0.01s  0.32% 86.12%      0.03s  0.95%  runtime.newobject
+     0.01s  0.32% 86.44%      0.03s  0.95%  runtime.park_m
