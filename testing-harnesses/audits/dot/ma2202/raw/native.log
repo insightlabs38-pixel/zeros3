@@ -1,0 +1,32 @@
+=== RUN   TestMA2202SignedRemoteDiskAbsentFile
+    ma2202_test.go:99: MA2202 row rep=0 mode=0 phase=0 signed=2 writes=77 hits=0 get_bytes=1261568 opens=74 absent=71 skipped=0 alloc=8893104 wall=6673834
+    ma2202_test.go:99: MA2202 row rep=0 mode=0 phase=1 signed=2 writes=0 hits=77 get_bytes=0 opens=3 absent=0 skipped=0 alloc=4407936 wall=2857391
+    ma2202_test.go:99: MA2202 row rep=0 mode=1 phase=0 signed=2 writes=77 hits=0 get_bytes=1261568 opens=6 absent=3 skipped=68 alloc=7889496 wall=6085712
+    ma2202_test.go:99: MA2202 row rep=0 mode=1 phase=1 signed=2 writes=0 hits=77 get_bytes=0 opens=3 absent=0 skipped=0 alloc=5792928 wall=2286727
+    ma2202_test.go:99: MA2202 row rep=1 mode=1 phase=0 signed=2 writes=77 hits=0 get_bytes=1261568 opens=6 absent=3 skipped=68 alloc=7362280 wall=5860518
+    ma2202_test.go:99: MA2202 row rep=1 mode=1 phase=1 signed=2 writes=0 hits=77 get_bytes=0 opens=3 absent=0 skipped=0 alloc=7101680 wall=4539032
+    ma2202_test.go:99: MA2202 row rep=1 mode=0 phase=0 signed=2 writes=77 hits=0 get_bytes=1261568 opens=74 absent=71 skipped=0 alloc=7649400 wall=7402656
+    ma2202_test.go:99: MA2202 row rep=1 mode=0 phase=1 signed=2 writes=0 hits=77 get_bytes=0 opens=3 absent=0 skipped=0 alloc=7101696 wall=4322595
+    ma2202_test.go:99: MA2202 row rep=2 mode=0 phase=0 signed=2 writes=77 hits=0 get_bytes=1261568 opens=74 absent=71 skipped=0 alloc=9012296 wall=7139991
+    ma2202_test.go:99: MA2202 row rep=2 mode=0 phase=1 signed=2 writes=0 hits=77 get_bytes=0 opens=3 absent=0 skipped=0 alloc=4407712 wall=2759168
+    ma2202_test.go:99: MA2202 row rep=2 mode=1 phase=0 signed=2 writes=77 hits=0 get_bytes=1261568 opens=6 absent=3 skipped=68 alloc=10009528 wall=7081323
+    ma2202_test.go:99: MA2202 row rep=2 mode=1 phase=1 signed=2 writes=0 hits=77 get_bytes=0 opens=3 absent=0 skipped=0 alloc=7101024 wall=4561580
+    ma2202_test.go:99: MA2202 row rep=3 mode=1 phase=0 signed=2 writes=77 hits=0 get_bytes=1261568 opens=6 absent=3 skipped=68 alloc=10329352 wall=6735491
+    ma2202_test.go:99: MA2202 row rep=3 mode=1 phase=1 signed=2 writes=0 hits=77 get_bytes=0 opens=3 absent=0 skipped=0 alloc=5718592 wall=2313647
+    ma2202_test.go:99: MA2202 row rep=3 mode=0 phase=0 signed=2 writes=77 hits=0 get_bytes=1261568 opens=74 absent=71 skipped=0 alloc=10290120 wall=5960082
+    ma2202_test.go:99: MA2202 row rep=3 mode=0 phase=1 signed=2 writes=0 hits=77 get_bytes=0 opens=3 absent=0 skipped=0 alloc=5718496 wall=2241618
+    ma2202_test.go:99: MA2202 row rep=4 mode=0 phase=0 signed=2 writes=77 hits=0 get_bytes=1261568 opens=74 absent=71 skipped=0 alloc=8979560 wall=6111937
+    ma2202_test.go:99: MA2202 row rep=4 mode=0 phase=1 signed=2 writes=0 hits=77 get_bytes=0 opens=3 absent=0 skipped=0 alloc=5752664 wall=3658359
+    ma2202_test.go:99: MA2202 row rep=4 mode=1 phase=0 signed=2 writes=77 hits=0 get_bytes=1261568 opens=7 absent=4 skipped=68 alloc=10503264 wall=6940385
+    ma2202_test.go:99: MA2202 row rep=4 mode=1 phase=1 signed=2 writes=0 hits=77 get_bytes=0 opens=3 absent=0 skipped=0 alloc=7069200 wall=3725760
+    ma2202_test.go:99: MA2202 row rep=5 mode=1 phase=0 signed=2 writes=77 hits=0 get_bytes=1261568 opens=6 absent=3 skipped=68 alloc=8960960 wall=6802272
+    ma2202_test.go:99: MA2202 row rep=5 mode=1 phase=1 signed=2 writes=0 hits=77 get_bytes=0 opens=3 absent=0 skipped=0 alloc=5751360 wall=2732153
+    ma2202_test.go:99: MA2202 row rep=5 mode=0 phase=0 signed=2 writes=77 hits=0 get_bytes=1261568 opens=74 absent=71 skipped=0 alloc=6603616 wall=4844961
+    ma2202_test.go:99: MA2202 row rep=5 mode=0 phase=1 signed=2 writes=0 hits=77 get_bytes=0 opens=3 absent=0 skipped=0 alloc=7029504 wall=3707977
+    ma2202_test.go:99: MA2202 row rep=6 mode=0 phase=0 signed=2 writes=77 hits=0 get_bytes=1261568 opens=74 absent=71 skipped=0 alloc=6591576 wall=5356102
+    ma2202_test.go:99: MA2202 row rep=6 mode=0 phase=1 signed=2 writes=0 hits=77 get_bytes=0 opens=3 absent=0 skipped=0 alloc=7062240 wall=2971563
+    ma2202_test.go:99: MA2202 row rep=6 mode=1 phase=0 signed=2 writes=77 hits=0 get_bytes=1261568 opens=7 absent=4 skipped=68 alloc=7872224 wall=6532320
+    ma2202_test.go:99: MA2202 row rep=6 mode=1 phase=1 signed=2 writes=0 hits=77 get_bytes=0 opens=3 absent=0 skipped=0 alloc=5718856 wall=2964478
+--- PASS: TestMA2202SignedRemoteDiskAbsentFile (0.37s)
+PASS
+ok  	zeros3	0.380s
