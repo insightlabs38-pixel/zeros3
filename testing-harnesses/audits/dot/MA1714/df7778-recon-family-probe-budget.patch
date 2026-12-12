@@ -1,0 +1,49 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -42929,10 +42929,25 @@
+ 	return b
+ }
+ 
++func reconProbeCount(size int64) int {
++	return int(min(int64(reconProbesPerBody), max(1, size/reconProbeSpacing)))
++}
++
+ // probeReconFamily collects the family's pieces and probe co-access. It returns
+ // nil when a piece is not live (the family is mid-migration or mid-revert) or
+ // the probe budget is spent.
+ func (s *Store) probeReconFamily(fam []*authRecord, live *liveSet, budget int) (*reconFamily, error) {
++	// An over-budget family never contributes a partial layout. Check the
++	// aggregate before collecting pieces or reading windows of earlier bodies.
++	for _, r := range fam {
++		if r.Form == authFormDelta {
++			n := reconProbeCount(r.Size)
++			if n > budget {
++				return nil, nil
++			}
++			budget -= n
++		}
++	}
+ 	f := &reconFamily{recs: fam, pieces: map[[32]byte]*reconPiece{}}
+ 	var coord int64
+ 	for _, r := range fam {
+@@ -42959,10 +42974,7 @@
+ 		if r.Form != authFormDelta {
+ 			continue
+ 		}
+-		k := int(min(int64(reconProbesPerBody), max(1, r.Size/reconProbeSpacing)))
+-		if budget -= k; budget < 0 {
+-			return nil, nil
+-		}
++		k := reconProbeCount(r.Size)
+ 		first := len(f.probes)
+ 		var prev int64 = -1
+ 		for i := range k {
+@@ -105844,7 +105856,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "947614292d7a587ba8b3a5a7b0689846bab29ccda1dd71d2b88c76e56678d151"
++const rgProducerSource = "2c4615df142896ab29cd3ab96b8ccc4b812aab8cf7746f3e474f78e5349980c6"
+ 
+ // END rgProducerSource
+ 
