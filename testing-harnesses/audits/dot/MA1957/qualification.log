@@ -1,0 +1,34 @@
+Baseline engine blob: 5823528b8c2670ef6a7b602fae92f91b3bad5fd9
+Candidate engine blob: 22606fa128dbd35b04412ab5e3a0695e6cb1ea26
+Producer sums unchanged; patch zero-fuzz exact.
+Focused:
+--- PASS: TestMA1950DirectPostingScatterExact (0.01s)
+--- PASS: TestMA1951BorrowedRegionWorkspaces (0.51s)
+--- PASS: TestB7FeaturesDeterministic (0.41s)
+--- PASS: TestB7FeaturesBounded (0.22s)
+--- PASS: TestB7IndexReference (0.21s)
+--- PASS: TestB7ComplementaryRetrieval (0.02s)
+--- PASS: TestB7OptimizeMultiBase (1.42s)
+--- PASS: TestB7NegativeControls (0.02s)
+--- PASS: TestB7DiscoveryDeterministic (0.28s)
+--- PASS: TestB7UnionProgramsExact (0.15s)
+--- PASS: TestDF45ProducerIdentity (3.71s)
+Race:
+--- PASS: TestMA1950DirectPostingScatterExact (0.04s)
+--- PASS: TestMA1951BorrowedRegionWorkspaces (5.52s)
+--- PASS: TestB7FeaturesDeterministic (7.47s)
+--- PASS: TestB7FeaturesBounded (1.63s)
+--- PASS: TestB7IndexReference (1.10s)
+--- PASS: TestB7ComplementaryRetrieval (0.28s)
+--- PASS: TestB7OptimizeMultiBase (13.17s)
+--- PASS: TestB7NegativeControls (0.20s)
+--- PASS: TestB7DiscoveryDeterministic (4.50s)
+--- PASS: TestB7UnionProgramsExact (1.57s)
+Linux amd64 build:
+	build	GOARCH=amd64
+	build	GOOS=linux
+f310d330420435c8969f81e5b535b2452ee4dfb9b8d14c498479500e7d34ac96
+Linux arm64 build:
+	build	GOARCH=arm64
+	build	GOOS=linux
+76d86bc19f53c0cf12a0102df38fbfcf92795979994f4b6d6c2107c8a1be7347
