@@ -10,6 +10,15 @@ b=direct.index('     for _,p:=range lane.spans{',a)
 direct=direct[:a]+direct[b:]
 direct=direct.replace('     t.Logf("MA2385 direct','     want:=int64(2);if lane.canMerge{want=1};if done.Gets!=want{t.Fatal("wrong backend GET count",lane.name,done.Gets,want)}\n     t.Logf("MA2385 direct')
 direct=direct.replace(' groups=%d','').replace('rep,mode,m,stage.Gets','rep,mode,stage.Gets')
+direct=direct.replace('     done:=remoteStatsDelta(r.snapshot(),before)','''     limit=time.Now().Add(time.Second)
+     for r.ahead.Load()!=0&&time.Now().Before(limit){time.Sleep(time.Millisecond)}
+     if r.ahead.Load()!=0{t.Fatal("demand read-ahead did not settle")}
+     done:=remoteStatsDelta(r.snapshot(),before)''')
+direct=direct.replace(' df22ReadAll(t,s,objects)',''' df22ReadAll(t,s,objects)
+ rr,e:=remoteStoreFor(dir);mustOK(t,e)
+ until:=time.Now().Add(2*time.Second)
+ for rr.ahead.Load()!=0&&time.Now().Before(until){time.Sleep(time.Millisecond)}
+ if rr.ahead.Load()!=0{t.Fatal("verification read-ahead did not settle before restoring test settings")}''')
 assert 'ma2375Mode' not in direct and 'ma2375Merged' not in direct
 Path(sys.argv[3]).write_text(direct)
 signed=Path(sys.argv[2]).read_text().replace('TestMA2379SignedBundleMemberBoundary','TestMA2385SignedBundleMemberBoundary').replace('MA2379 row','MA2385 signed')

@@ -1,0 +1,21 @@
+=== RUN   TestMA2385PrefetchGroupPressure
+2026/12/12 16:40:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 16:40:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 16:40:44 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 16:40:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 16:40:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestMA2385PrefetchGroupPressure/adjacent
+    ma2385_direct_test.go:133: MA2385 direct lane=adjacent rep=0 mode=0 pregets=1 prebytes=49152 totalgets=1 totalbytes=49152
+    ma2385_direct_test.go:133: MA2385 direct lane=adjacent rep=1 mode=1 pregets=1 prebytes=49152 totalgets=1 totalbytes=49152
+=== RUN   TestMA2385PrefetchGroupPressure/pressure-fallback
+    ma2385_direct_test.go:133: MA2385 direct lane=pressure-fallback rep=0 mode=0 pregets=1 prebytes=32768 totalgets=2 totalbytes=49152
+    ma2385_direct_test.go:133: MA2385 direct lane=pressure-fallback rep=1 mode=1 pregets=1 prebytes=32768 totalgets=2 totalbytes=49152
+=== RUN   TestMA2385PrefetchGroupPressure/different-keys
+    ma2385_direct_test.go:133: MA2385 direct lane=different-keys rep=0 mode=0 pregets=2 prebytes=49152 totalgets=2 totalbytes=49152
+    ma2385_direct_test.go:133: MA2385 direct lane=different-keys rep=1 mode=1 pregets=2 prebytes=49152 totalgets=2 totalbytes=49152
+--- PASS: TestMA2385PrefetchGroupPressure (2.58s)
+    --- PASS: TestMA2385PrefetchGroupPressure/adjacent (0.00s)
+    --- PASS: TestMA2385PrefetchGroupPressure/pressure-fallback (0.01s)
+    --- PASS: TestMA2385PrefetchGroupPressure/different-keys (0.00s)
+PASS
+ok  	zeros3	3.606s
