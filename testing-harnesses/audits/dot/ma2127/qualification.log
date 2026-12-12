@@ -1,0 +1,27 @@
+MA2127 pinned DF81 size-ordered seal verification; run.exit=0
+144 proof envelope/layout rows identical; 54 exact signed responses.
+Focus:
+--- PASS: TestMA2053ReleaseEnvelopeAndLayout (7.62s)
+--- PASS: TestMA2063SignedReleaseLifecycle (2.68s)
+--- PASS: TestMA2127SealVerificationOrder (0.00s)
+--- PASS: TestDF40SealRoundTrip (0.09s)
+--- PASS: TestDF40SealConcurrent (0.10s)
+--- PASS: TestDF45ProducerIdentity (4.72s)
+Race:
+--- PASS: TestMA2063SignedReleaseLifecycle (27.04s)
+--- PASS: TestMA2127SealVerificationOrder (0.00s)
+--- PASS: TestDF40SealRoundTrip (0.66s)
+--- PASS: TestDF40SealConcurrent (0.60s)
+Linux builds:
+amd64 31550e96a607573d830f5a6fe3bc0e7f1f6fcdcad441cb5693bce044a3a1e08c
+arm64 09b32b5a69bceba70e4d3e5d6a411f6db1af1aae62451cbfa7eba47f408ed144
+Fresh pinned application:
+patching file zeros3.go
+8d3605c4002006ff78a34fe3f25a7008469bde56
+Raw log SHA-256:
+a8a4caaae63bfc38d94254beebd0028b782b882b057675a7d24156a6192304c9  raw/focus.log
+52d3c1bc202ee5346e0b86a6bd28eb4f987011a80901d644b4f1fed3e48cd65a  raw/race.log
+3ea213877b077e10e3c88b2567be012e8fd461b86cebf678446e778561c4e888  raw/build-amd64.log
+e129e48c077017b81fc85207d84fd9b44ba46d5b3f03ed62069b2a4d4e8201e0  raw/build-arm64.log
+7b804e959267376aebda178e04882fe7462ed2f3c09932b9bd4404b3965a56b2  raw/portable-stage.log
+cb04f155bce032f88555e8d404a7c7fcc7fc473a877e787060e6a3c3a00f0a68  raw/producer.log
