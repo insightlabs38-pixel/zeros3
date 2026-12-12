@@ -1,0 +1,3 @@
+# MA2405: measure whether unused solver rollback copies matter
+
+With local partition snapshots fixed, independently avoid allocating copies in (1) current and local modes, which never take the restore branch, and (2) group starts that find no eligible move. The second case still samples the same starting objective and takes the rollback copy before the first mutation. The oracle snapshot and all acceptance rules are unchanged. Replay two stock authority fingerprints with deep verification for each of the four combinations, and count actual snapshots and copied entries. Do not claim allocator or CPU improvements from these counters alone. Separate from MA2404; intended to run only after the contiguous/local base qualifies. Pending.
