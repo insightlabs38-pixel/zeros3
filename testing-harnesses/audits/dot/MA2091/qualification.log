@@ -1,0 +1,23 @@
+Pinned 4074ce8cc838b1dfee37962979978d1adcefa1ea
+0f8d05c417ca849654a0df777904e692cd217272
+--- PASS: TestMA2053ReleaseEnvelopeAndLayout (6.76s)
+    ma2063_test.go:115: MA2063 signed family=curl file="lib/vtls/openssl.c" applied=2 framed=2 dictionary_frames=8
+    ma2063_test.go:115: MA2063 signed family=nginx file="src/http/ngx_http_upstream.c" applied=2 framed=2 dictionary_frames=0
+    ma2063_test.go:115: MA2063 signed family=zstd file="lib/compress/zstd_compress.c" applied=2 framed=2 dictionary_frames=11
+--- PASS: TestMA2063SignedReleaseLifecycle (2.16s)
+--- PASS: TestMA2091AuthorityPieceCapsAndIdentity (0.03s)
+--- PASS: TestDF42ServedReadsExact (0.35s)
+--- PASS: TestDF45ProducerIdentity (4.19s)
+    ma2063_test.go:115: MA2063 signed family=curl file="lib/vtls/openssl.c" applied=2 framed=2 dictionary_frames=8
+    ma2063_test.go:115: MA2063 signed family=nginx file="src/http/ngx_http_upstream.c" applied=2 framed=2 dictionary_frames=0
+    ma2063_test.go:115: MA2063 signed family=zstd file="lib/compress/zstd_compress.c" applied=2 framed=2 dictionary_frames=11
+--- PASS: TestMA2063SignedReleaseLifecycle (26.29s)
+--- PASS: TestMA2091AuthorityPieceCapsAndIdentity (0.25s)
+--- PASS: TestDF42ServedReadsExact (4.15s)
+8d89329cd3362eaee480705ae99fc11b3965536a6dea1b3559ff6b26019f7ac6  ma2091/raw/baseline.log
+be3ffb8bc5fb0424a1cb8854c5ee2d7a5a3deae56ff57d1a8fd9b71df8d28430  ma2091/raw/focus.log
+6202a3ccbbe794d9f2b383ec9c8c3874520a196e7e36022cb32a8d7b7925c826  ma2091/raw/race.log
+amd64 db4e0d82cfc6119adac6fa19182f79777a066564a175a69d658bc556c0f47c06
+arm64 00580dd5626c159a002fd898253103ac55c5287af84a20f5a240314d96839287
+patching file zeros3.go
+0f8d05c417ca849654a0df777904e692cd217272
