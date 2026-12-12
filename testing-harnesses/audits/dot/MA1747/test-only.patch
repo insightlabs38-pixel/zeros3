@@ -1,0 +1,41 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -91242,11 +91242,38 @@
+ }
+ 
+ // authFiles lists every content with a committed record: grouped records and legacy files the log does not decide.
++var ma1747Inventory int
++
+ func (s *Store) authFiles() ([][32]byte, error) {
+ 	files, err := s.authLegacyFiles()
+ 	if err != nil {
+ 		return nil, err
+ 	}
++	if ma1747Inventory != 0 {
++		if err := s.agRefresh(); err != nil {
++			return nil, err
++		}
++		x := &s.auth.ag
++		x.mu.RLock()
++		files = slices.DeleteFunc(files, func(sha [32]byte) bool { _, decided := x.win[sha]; return decided })
++		if ma1747Inventory == 2 {
++			n := 0
++			for _, l := range x.win {
++				if l.kind == agRecordFrame {
++					n++
++				}
++			}
++			files = slices.Grow(files, n)
++		}
++		for sha, l := range x.win {
++			if l.kind == agRecordFrame {
++				files = append(files, sha)
++			}
++		}
++		x.mu.RUnlock()
++		slices.SortFunc(files, func(a, b [32]byte) int { return bytes.Compare(a[:], b[:]) })
++		return files, nil
++	}
+ 	live, decided, err := s.agLive()
+ 	if err != nil {
+ 		return nil, err
