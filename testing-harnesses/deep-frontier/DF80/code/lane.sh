@@ -31,7 +31,7 @@ case $LANE in
     grep VmHWM /proc/$(cat $W/local.pid)/status | awk '{print "hwm_kb="$2}' >>"$O/$TAG.lg"; stopp local ;;
   restart) fresh; rm -rf $W/store/remote-cache; ZBIN=$Z start_local; net "$TAG-cold"; t0=$(date +%s%N)
     lg read -manifest $SET/manifest.jsonl -bucket b -lane $TAG-cold -mode whole -conc ${CONC:-2} -out $O/$TAG.cold.jsonl >/dev/null 2>&1; t1=$(date +%s%N); idle
-    pid=$(cat $W/local.pid); awk '/write_bytes|^wchar|syscw/{print "cold_"$1$2}' /proc/$pid/io | tr -d ':' >"$O/$TAG.lg"; grep VmHWM /proc/$pid/status | awk '{print "hwm_kb="$2}' >>"$O/$TAG.lg"
+    pid=$(cat $W/local.pid); awk '/write_bytes|^wchar|syscw/{print "cold_"$1"="$2}' /proc/$pid/io | tr -d ':' >"$O/$TAG.lg"; grep VmHWM /proc/$pid/status | awk '{print "hwm_kb="$2}' >>"$O/$TAG.lg"
     awk -v d=$(( (t1-t0)/1000000 )) 'BEGIN{print "cold_ms="d}' >>"$O/$TAG.lg"; stopp local
     echo "cache_alloc=$(du -sB1 $W/store/remote-cache | cut -f1)" >>"$O/$TAG.lg"; echo "cache_apparent=$(du -sb --apparent-size $W/store/remote-cache | cut -f1)" >>"$O/$TAG.lg"
     echo "cache_files=$(ls $W/store/remote-cache | wc -l)" >>"$O/$TAG.lg"
