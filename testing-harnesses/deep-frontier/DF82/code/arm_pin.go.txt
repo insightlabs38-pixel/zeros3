@@ -1,0 +1,10 @@
+package main
+
+// Pin build: no DF82 fields; the pin's own admission.
+func df82SetArm(string)                 {}
+func df82RecReads(*MaintReport) int     { return 0 }
+func df82Flips(*MaintReport) int        { return 0 }
+func df82Usage() string                 { return "" }
+func df82AuditExpected() bool           { return false }
+
+func df82UsageMismatch() int64 { return 0 }
