@@ -1,0 +1,128 @@
+=== RUN   TestMA2289WindowInputLifetime
+=== RUN   TestMA2289WindowInputLifetime/nginx-1.28.3.tar.gz
+=== RUN   TestMA2289WindowInputLifetime/nginx-1.28.3.tar.gz/compressed-live
+    ma2289_test.go:140: MA2289 row fixture=nginx-1.28.3.tar.gz lane=compressed-live rep=0 mode=0 alloc=10681624 heap=5053288 cpu=66040000 deflate=192 sha=cd834c7ae1249ce79f66900a2bb80a9a01c81f8c04fac38ccc8341290d593306
+    ma2289_test.go:140: MA2289 row fixture=nginx-1.28.3.tar.gz lane=compressed-live rep=0 mode=1 alloc=10413056 heap=2174416 cpu=63865000 deflate=192 sha=cd834c7ae1249ce79f66900a2bb80a9a01c81f8c04fac38ccc8341290d593306
+    ma2289_test.go:140: MA2289 row fixture=nginx-1.28.3.tar.gz lane=compressed-live rep=0 mode=2 alloc=10423120 heap=4280968 cpu=57946000 deflate=192 sha=cd834c7ae1249ce79f66900a2bb80a9a01c81f8c04fac38ccc8341290d593306
+    ma2289_test.go:140: MA2289 row fixture=nginx-1.28.3.tar.gz lane=compressed-live rep=1 mode=1 alloc=10674184 heap=2962160 cpu=57776000 deflate=192 sha=cd834c7ae1249ce79f66900a2bb80a9a01c81f8c04fac38ccc8341290d593306
+    ma2289_test.go:140: MA2289 row fixture=nginx-1.28.3.tar.gz lane=compressed-live rep=1 mode=2 alloc=10415016 heap=4272832 cpu=58864000 deflate=192 sha=cd834c7ae1249ce79f66900a2bb80a9a01c81f8c04fac38ccc8341290d593306
+    ma2289_test.go:140: MA2289 row fixture=nginx-1.28.3.tar.gz lane=compressed-live rep=1 mode=0 alloc=10415176 heap=4272496 cpu=70204000 deflate=192 sha=cd834c7ae1249ce79f66900a2bb80a9a01c81f8c04fac38ccc8341290d593306
+    ma2289_test.go:140: MA2289 row fixture=nginx-1.28.3.tar.gz lane=compressed-live rep=2 mode=2 alloc=10417608 heap=4275152 cpu=128539000 deflate=192 sha=cd834c7ae1249ce79f66900a2bb80a9a01c81f8c04fac38ccc8341290d593306
+    ma2289_test.go:140: MA2289 row fixture=nginx-1.28.3.tar.gz lane=compressed-live rep=2 mode=0 alloc=11530368 heap=4272496 cpu=180790000 deflate=192 sha=cd834c7ae1249ce79f66900a2bb80a9a01c81f8c04fac38ccc8341290d593306
+    ma2289_test.go:140: MA2289 row fixture=nginx-1.28.3.tar.gz lane=compressed-live rep=2 mode=1 alloc=11783680 heap=2961112 cpu=386900000 deflate=192 sha=cd834c7ae1249ce79f66900a2bb80a9a01c81f8c04fac38ccc8341290d593306
+    ma2289_test.go:140: MA2289 row fixture=nginx-1.28.3.tar.gz lane=compressed-live rep=3 mode=0 alloc=10414696 heap=4272496 cpu=105127000 deflate=192 sha=cd834c7ae1249ce79f66900a2bb80a9a01c81f8c04fac38ccc8341290d593306
+    ma2289_test.go:140: MA2289 row fixture=nginx-1.28.3.tar.gz lane=compressed-live rep=3 mode=1 alloc=10411392 heap=2174064 cpu=61776000 deflate=192 sha=cd834c7ae1249ce79f66900a2bb80a9a01c81f8c04fac38ccc8341290d593306
+    ma2289_test.go:140: MA2289 row fixture=nginx-1.28.3.tar.gz lane=compressed-live rep=3 mode=2 alloc=10416840 heap=4274048 cpu=61512000 deflate=192 sha=cd834c7ae1249ce79f66900a2bb80a9a01c81f8c04fac38ccc8341290d593306
+    ma2289_test.go:140: MA2289 row fixture=nginx-1.28.3.tar.gz lane=compressed-live rep=4 mode=1 alloc=10411512 heap=2174064 cpu=62730000 deflate=192 sha=cd834c7ae1249ce79f66900a2bb80a9a01c81f8c04fac38ccc8341290d593306
+    ma2289_test.go:140: MA2289 row fixture=nginx-1.28.3.tar.gz lane=compressed-live rep=4 mode=2 alloc=10679768 heap=5061928 cpu=59470000 deflate=192 sha=cd834c7ae1249ce79f66900a2bb80a9a01c81f8c04fac38ccc8341290d593306
+    ma2289_test.go:140: MA2289 row fixture=nginx-1.28.3.tar.gz lane=compressed-live rep=4 mode=0 alloc=10414680 heap=4272496 cpu=62436000 deflate=192 sha=cd834c7ae1249ce79f66900a2bb80a9a01c81f8c04fac38ccc8341290d593306
+    ma2289_test.go:140: MA2289 row fixture=nginx-1.28.3.tar.gz lane=compressed-live rep=5 mode=2 alloc=10414680 heap=4272496 cpu=82929000 deflate=192 sha=cd834c7ae1249ce79f66900a2bb80a9a01c81f8c04fac38ccc8341290d593306
+    ma2289_test.go:140: MA2289 row fixture=nginx-1.28.3.tar.gz lane=compressed-live rep=5 mode=0 alloc=10677360 heap=5060368 cpu=81928000 deflate=192 sha=cd834c7ae1249ce79f66900a2bb80a9a01c81f8c04fac38ccc8341290d593306
+    ma2289_test.go:140: MA2289 row fixture=nginx-1.28.3.tar.gz lane=compressed-live rep=5 mode=1 alloc=10674184 heap=2962272 cpu=75094000 deflate=192 sha=cd834c7ae1249ce79f66900a2bb80a9a01c81f8c04fac38ccc8341290d593306
+=== RUN   TestMA2289WindowInputLifetime/nginx-1.28.3.tar.gz/raw-live
+    ma2289_test.go:140: MA2289 row fixture=nginx-1.28.3.tar.gz lane=raw-live rep=0 mode=0 alloc=8170904 heap=1589992 cpu=17257000 deflate=0 sha=0aecf27b9bed007536993f0eea95656b9a9419c2330a7d27e3c024ff9d6a2109
+    ma2289_test.go:140: MA2289 row fixture=nginx-1.28.3.tar.gz lane=raw-live rep=0 mode=1 alloc=8428208 heap=2375392 cpu=22588000 deflate=0 sha=0aecf27b9bed007536993f0eea95656b9a9419c2330a7d27e3c024ff9d6a2109
+    ma2289_test.go:140: MA2289 row fixture=nginx-1.28.3.tar.gz lane=raw-live rep=0 mode=2 alloc=8430984 heap=2376192 cpu=18534000 deflate=0 sha=0aecf27b9bed007536993f0eea95656b9a9419c2330a7d27e3c024ff9d6a2109
+    ma2289_test.go:140: MA2289 row fixture=nginx-1.28.3.tar.gz lane=raw-live rep=1 mode=1 alloc=8426992 heap=2375136 cpu=15934000 deflate=0 sha=0aecf27b9bed007536993f0eea95656b9a9419c2330a7d27e3c024ff9d6a2109
+    ma2289_test.go:140: MA2289 row fixture=nginx-1.28.3.tar.gz lane=raw-live rep=1 mode=2 alloc=8430608 heap=2376192 cpu=17845000 deflate=0 sha=0aecf27b9bed007536993f0eea95656b9a9419c2330a7d27e3c024ff9d6a2109
+    ma2289_test.go:140: MA2289 row fixture=nginx-1.28.3.tar.gz lane=raw-live rep=1 mode=0 alloc=8430608 heap=2376192 cpu=18119000 deflate=0 sha=0aecf27b9bed007536993f0eea95656b9a9419c2330a7d27e3c024ff9d6a2109
+    ma2289_test.go:140: MA2289 row fixture=nginx-1.28.3.tar.gz lane=raw-live rep=2 mode=2 alloc=8430608 heap=2376192 cpu=16845000 deflate=0 sha=0aecf27b9bed007536993f0eea95656b9a9419c2330a7d27e3c024ff9d6a2109
+    ma2289_test.go:140: MA2289 row fixture=nginx-1.28.3.tar.gz lane=raw-live rep=2 mode=0 alloc=8430592 heap=2376208 cpu=15960000 deflate=0 sha=0aecf27b9bed007536993f0eea95656b9a9419c2330a7d27e3c024ff9d6a2109
+    ma2289_test.go:140: MA2289 row fixture=nginx-1.28.3.tar.gz lane=raw-live rep=2 mode=1 alloc=8426768 heap=2374912 cpu=18454000 deflate=0 sha=0aecf27b9bed007536993f0eea95656b9a9419c2330a7d27e3c024ff9d6a2109
+    ma2289_test.go:140: MA2289 row fixture=nginx-1.28.3.tar.gz lane=raw-live rep=3 mode=0 alloc=8431088 heap=2376192 cpu=22075000 deflate=0 sha=0aecf27b9bed007536993f0eea95656b9a9419c2330a7d27e3c024ff9d6a2109
+    ma2289_test.go:140: MA2289 row fixture=nginx-1.28.3.tar.gz lane=raw-live rep=3 mode=1 alloc=8426768 heap=2374912 cpu=14630000 deflate=0 sha=0aecf27b9bed007536993f0eea95656b9a9419c2330a7d27e3c024ff9d6a2109
+    ma2289_test.go:140: MA2289 row fixture=nginx-1.28.3.tar.gz lane=raw-live rep=3 mode=2 alloc=8430608 heap=2376192 cpu=17174000 deflate=0 sha=0aecf27b9bed007536993f0eea95656b9a9419c2330a7d27e3c024ff9d6a2109
+    ma2289_test.go:140: MA2289 row fixture=nginx-1.28.3.tar.gz lane=raw-live rep=4 mode=1 alloc=8426768 heap=2374912 cpu=16404000 deflate=0 sha=0aecf27b9bed007536993f0eea95656b9a9419c2330a7d27e3c024ff9d6a2109
+    ma2289_test.go:140: MA2289 row fixture=nginx-1.28.3.tar.gz lane=raw-live rep=4 mode=2 alloc=8430608 heap=2376192 cpu=15368000 deflate=0 sha=0aecf27b9bed007536993f0eea95656b9a9419c2330a7d27e3c024ff9d6a2109
+    ma2289_test.go:140: MA2289 row fixture=nginx-1.28.3.tar.gz lane=raw-live rep=4 mode=0 alloc=8430608 heap=2376192 cpu=16342000 deflate=0 sha=0aecf27b9bed007536993f0eea95656b9a9419c2330a7d27e3c024ff9d6a2109
+    ma2289_test.go:140: MA2289 row fixture=nginx-1.28.3.tar.gz lane=raw-live rep=5 mode=2 alloc=8430608 heap=2376192 cpu=16649000 deflate=0 sha=0aecf27b9bed007536993f0eea95656b9a9419c2330a7d27e3c024ff9d6a2109
+    ma2289_test.go:140: MA2289 row fixture=nginx-1.28.3.tar.gz lane=raw-live rep=5 mode=0 alloc=8430608 heap=2376192 cpu=16390000 deflate=0 sha=0aecf27b9bed007536993f0eea95656b9a9419c2330a7d27e3c024ff9d6a2109
+    ma2289_test.go:140: MA2289 row fixture=nginx-1.28.3.tar.gz lane=raw-live rep=5 mode=1 alloc=8426768 heap=2374912 cpu=15335000 deflate=0 sha=0aecf27b9bed007536993f0eea95656b9a9419c2330a7d27e3c024ff9d6a2109
+=== RUN   TestMA2289WindowInputLifetime/nginx-1.28.3.tar.gz/compressed-normal
+    ma2289_test.go:140: MA2289 row fixture=nginx-1.28.3.tar.gz lane=compressed-normal rep=0 mode=0 alloc=10677360 heap=0 cpu=67481000 deflate=192 sha=cd834c7ae1249ce79f66900a2bb80a9a01c81f8c04fac38ccc8341290d593306
+    ma2289_test.go:140: MA2289 row fixture=nginx-1.28.3.tar.gz lane=compressed-normal rep=0 mode=1 alloc=10411064 heap=0 cpu=70069000 deflate=192 sha=cd834c7ae1249ce79f66900a2bb80a9a01c81f8c04fac38ccc8341290d593306
+    ma2289_test.go:140: MA2289 row fixture=nginx-1.28.3.tar.gz lane=compressed-normal rep=0 mode=2 alloc=10414368 heap=0 cpu=59923000 deflate=192 sha=cd834c7ae1249ce79f66900a2bb80a9a01c81f8c04fac38ccc8341290d593306
+    ma2289_test.go:140: MA2289 row fixture=nginx-1.28.3.tar.gz lane=compressed-normal rep=1 mode=1 alloc=10673520 heap=0 cpu=60163000 deflate=192 sha=cd834c7ae1249ce79f66900a2bb80a9a01c81f8c04fac38ccc8341290d593306
+    ma2289_test.go:140: MA2289 row fixture=nginx-1.28.3.tar.gz lane=compressed-normal rep=1 mode=2 alloc=10414544 heap=0 cpu=62961000 deflate=192 sha=cd834c7ae1249ce79f66900a2bb80a9a01c81f8c04fac38ccc8341290d593306
+    ma2289_test.go:140: MA2289 row fixture=nginx-1.28.3.tar.gz lane=compressed-normal rep=1 mode=0 alloc=10677360 heap=0 cpu=68956000 deflate=192 sha=cd834c7ae1249ce79f66900a2bb80a9a01c81f8c04fac38ccc8341290d593306
+    ma2289_test.go:140: MA2289 row fixture=nginx-1.28.3.tar.gz lane=compressed-normal rep=2 mode=2 alloc=10414528 heap=0 cpu=66567000 deflate=192 sha=cd834c7ae1249ce79f66900a2bb80a9a01c81f8c04fac38ccc8341290d593306
+    ma2289_test.go:140: MA2289 row fixture=nginx-1.28.3.tar.gz lane=compressed-normal rep=2 mode=0 alloc=10677360 heap=0 cpu=64988000 deflate=192 sha=cd834c7ae1249ce79f66900a2bb80a9a01c81f8c04fac38ccc8341290d593306
+    ma2289_test.go:140: MA2289 row fixture=nginx-1.28.3.tar.gz lane=compressed-normal rep=2 mode=1 alloc=10411064 heap=0 cpu=58400000 deflate=192 sha=cd834c7ae1249ce79f66900a2bb80a9a01c81f8c04fac38ccc8341290d593306
+    ma2289_test.go:140: MA2289 row fixture=nginx-1.28.3.tar.gz lane=compressed-normal rep=3 mode=0 alloc=10414848 heap=0 cpu=60118000 deflate=192 sha=cd834c7ae1249ce79f66900a2bb80a9a01c81f8c04fac38ccc8341290d593306
+    ma2289_test.go:140: MA2289 row fixture=nginx-1.28.3.tar.gz lane=compressed-normal rep=3 mode=1 alloc=10675656 heap=0 cpu=64309000 deflate=192 sha=cd834c7ae1249ce79f66900a2bb80a9a01c81f8c04fac38ccc8341290d593306
+    ma2289_test.go:140: MA2289 row fixture=nginx-1.28.3.tar.gz lane=compressed-normal rep=3 mode=2 alloc=10679984 heap=0 cpu=64245000 deflate=192 sha=cd834c7ae1249ce79f66900a2bb80a9a01c81f8c04fac38ccc8341290d593306
+    ma2289_test.go:140: MA2289 row fixture=nginx-1.28.3.tar.gz lane=compressed-normal rep=4 mode=1 alloc=10411512 heap=0 cpu=62505000 deflate=192 sha=cd834c7ae1249ce79f66900a2bb80a9a01c81f8c04fac38ccc8341290d593306
+    ma2289_test.go:140: MA2289 row fixture=nginx-1.28.3.tar.gz lane=compressed-normal rep=4 mode=2 alloc=10414544 heap=0 cpu=63199000 deflate=192 sha=cd834c7ae1249ce79f66900a2bb80a9a01c81f8c04fac38ccc8341290d593306
+    ma2289_test.go:140: MA2289 row fixture=nginx-1.28.3.tar.gz lane=compressed-normal rep=4 mode=0 alloc=11786936 heap=0 cpu=65490000 deflate=192 sha=cd834c7ae1249ce79f66900a2bb80a9a01c81f8c04fac38ccc8341290d593306
+    ma2289_test.go:140: MA2289 row fixture=nginx-1.28.3.tar.gz lane=compressed-normal rep=5 mode=2 alloc=10677360 heap=0 cpu=61862000 deflate=192 sha=cd834c7ae1249ce79f66900a2bb80a9a01c81f8c04fac38ccc8341290d593306
+    ma2289_test.go:140: MA2289 row fixture=nginx-1.28.3.tar.gz lane=compressed-normal rep=5 mode=0 alloc=10677096 heap=0 cpu=60673000 deflate=192 sha=cd834c7ae1249ce79f66900a2bb80a9a01c81f8c04fac38ccc8341290d593306
+    ma2289_test.go:140: MA2289 row fixture=nginx-1.28.3.tar.gz lane=compressed-normal rep=5 mode=1 alloc=10411064 heap=0 cpu=66689000 deflate=192 sha=cd834c7ae1249ce79f66900a2bb80a9a01c81f8c04fac38ccc8341290d593306
+=== RUN   TestMA2289WindowInputLifetime/curl-8.17.0.tar.gz
+=== RUN   TestMA2289WindowInputLifetime/curl-8.17.0.tar.gz/compressed-live
+    ma2289_test.go:140: MA2289 row fixture=curl-8.17.0.tar.gz lane=compressed-live rep=0 mode=0 alloc=10940936 heap=4216568 cpu=67467000 deflate=192 sha=d7b5e464fe15c5606654edaa1f123adb18503af3cd83adca8981f69c80a2c30f
+    ma2289_test.go:140: MA2289 row fixture=curl-8.17.0.tar.gz lane=compressed-live rep=0 mode=1 alloc=11200176 heap=2915160 cpu=74227000 deflate=192 sha=d7b5e464fe15c5606654edaa1f123adb18503af3cd83adca8981f69c80a2c30f
+    ma2289_test.go:140: MA2289 row fixture=curl-8.17.0.tar.gz lane=compressed-live rep=0 mode=2 alloc=10940936 heap=3964352 cpu=68908000 deflate=192 sha=d7b5e464fe15c5606654edaa1f123adb18503af3cd83adca8981f69c80a2c30f
+    ma2289_test.go:140: MA2289 row fixture=curl-8.17.0.tar.gz lane=compressed-live rep=1 mode=1 alloc=11200376 heap=2915256 cpu=70213000 deflate=192 sha=d7b5e464fe15c5606654edaa1f123adb18503af3cd83adca8981f69c80a2c30f
+    ma2289_test.go:140: MA2289 row fixture=curl-8.17.0.tar.gz lane=compressed-live rep=1 mode=2 alloc=10940920 heap=3964352 cpu=72437000 deflate=192 sha=d7b5e464fe15c5606654edaa1f123adb18503af3cd83adca8981f69c80a2c30f
+    ma2289_test.go:140: MA2289 row fixture=curl-8.17.0.tar.gz lane=compressed-live rep=1 mode=0 alloc=12326232 heap=5013752 cpu=79385000 deflate=192 sha=d7b5e464fe15c5606654edaa1f123adb18503af3cd83adca8981f69c80a2c30f
+    ma2289_test.go:140: MA2289 row fixture=curl-8.17.0.tar.gz lane=compressed-live rep=2 mode=2 alloc=10940936 heap=3964352 cpu=69636000 deflate=192 sha=d7b5e464fe15c5606654edaa1f123adb18503af3cd83adca8981f69c80a2c30f
+    ma2289_test.go:140: MA2289 row fixture=curl-8.17.0.tar.gz lane=compressed-live rep=2 mode=0 alloc=12326232 heap=5013768 cpu=73733000 deflate=192 sha=d7b5e464fe15c5606654edaa1f123adb18503af3cd83adca8981f69c80a2c30f
+    ma2289_test.go:140: MA2289 row fixture=curl-8.17.0.tar.gz lane=compressed-live rep=2 mode=1 alloc=10937632 heap=1865936 cpu=69491000 deflate=192 sha=d7b5e464fe15c5606654edaa1f123adb18503af3cd83adca8981f69c80a2c30f
+    ma2289_test.go:140: MA2289 row fixture=curl-8.17.0.tar.gz lane=compressed-live rep=3 mode=0 alloc=12064048 heap=3964576 cpu=89728000 deflate=192 sha=d7b5e464fe15c5606654edaa1f123adb18503af3cd83adca8981f69c80a2c30f
+    ma2289_test.go:140: MA2289 row fixture=curl-8.17.0.tar.gz lane=compressed-live rep=3 mode=1 alloc=10937632 heap=1865920 cpu=80368000 deflate=192 sha=d7b5e464fe15c5606654edaa1f123adb18503af3cd83adca8981f69c80a2c30f
+    ma2289_test.go:140: MA2289 row fixture=curl-8.17.0.tar.gz lane=compressed-live rep=3 mode=2 alloc=12325776 heap=5014416 cpu=66766000 deflate=192 sha=d7b5e464fe15c5606654edaa1f123adb18503af3cd83adca8981f69c80a2c30f
+    ma2289_test.go:140: MA2289 row fixture=curl-8.17.0.tar.gz lane=compressed-live rep=4 mode=1 alloc=11200264 heap=2916160 cpu=277737000 deflate=192 sha=d7b5e464fe15c5606654edaa1f123adb18503af3cd83adca8981f69c80a2c30f
+    ma2289_test.go:140: MA2289 row fixture=curl-8.17.0.tar.gz lane=compressed-live rep=4 mode=2 alloc=13186272 heap=3964352 cpu=534725000 deflate=192 sha=d7b5e464fe15c5606654edaa1f123adb18503af3cd83adca8981f69c80a2c30f
+    ma2289_test.go:140: MA2289 row fixture=curl-8.17.0.tar.gz lane=compressed-live rep=4 mode=0 alloc=10940936 heap=3964352 cpu=101536000 deflate=192 sha=d7b5e464fe15c5606654edaa1f123adb18503af3cd83adca8981f69c80a2c30f
+    ma2289_test.go:140: MA2289 row fixture=curl-8.17.0.tar.gz lane=compressed-live rep=5 mode=2 alloc=11203224 heap=5013688 cpu=100757000 deflate=192 sha=d7b5e464fe15c5606654edaa1f123adb18503af3cd83adca8981f69c80a2c30f
+    ma2289_test.go:140: MA2289 row fixture=curl-8.17.0.tar.gz lane=compressed-live rep=5 mode=0 alloc=11203560 heap=5013800 cpu=84822000 deflate=192 sha=d7b5e464fe15c5606654edaa1f123adb18503af3cd83adca8981f69c80a2c30f
+    ma2289_test.go:140: MA2289 row fixture=curl-8.17.0.tar.gz lane=compressed-live rep=5 mode=1 alloc=11200336 heap=2915272 cpu=76301000 deflate=192 sha=d7b5e464fe15c5606654edaa1f123adb18503af3cd83adca8981f69c80a2c30f
+=== RUN   TestMA2289WindowInputLifetime/curl-8.17.0.tar.gz/raw-live
+    ma2289_test.go:140: MA2289 row fixture=curl-8.17.0.tar.gz lane=raw-live rep=0 mode=0 alloc=8168664 heap=1326616 cpu=28497000 deflate=0 sha=1efa335fd0f4ae91c3f54af1e910ae8f07d85fa224531586c14995270d82adf4
+    ma2289_test.go:140: MA2289 row fixture=curl-8.17.0.tar.gz lane=raw-live rep=0 mode=1 alloc=8427464 heap=2375024 cpu=25334000 deflate=0 sha=1efa335fd0f4ae91c3f54af1e910ae8f07d85fa224531586c14995270d82adf4
+    ma2289_test.go:140: MA2289 row fixture=curl-8.17.0.tar.gz lane=raw-live rep=0 mode=2 alloc=8430856 heap=2376192 cpu=25208000 deflate=0 sha=1efa335fd0f4ae91c3f54af1e910ae8f07d85fa224531586c14995270d82adf4
+    ma2289_test.go:140: MA2289 row fixture=curl-8.17.0.tar.gz lane=raw-live rep=1 mode=1 alloc=8427016 heap=2374912 cpu=19493000 deflate=0 sha=1efa335fd0f4ae91c3f54af1e910ae8f07d85fa224531586c14995270d82adf4
+    ma2289_test.go:140: MA2289 row fixture=curl-8.17.0.tar.gz lane=raw-live rep=1 mode=2 alloc=8430592 heap=2376192 cpu=23738000 deflate=0 sha=1efa335fd0f4ae91c3f54af1e910ae8f07d85fa224531586c14995270d82adf4
+    ma2289_test.go:140: MA2289 row fixture=curl-8.17.0.tar.gz lane=raw-live rep=1 mode=0 alloc=8430856 heap=2376192 cpu=25049000 deflate=0 sha=1efa335fd0f4ae91c3f54af1e910ae8f07d85fa224531586c14995270d82adf4
+    ma2289_test.go:140: MA2289 row fixture=curl-8.17.0.tar.gz lane=raw-live rep=2 mode=2 alloc=8430856 heap=2376192 cpu=23247000 deflate=0 sha=1efa335fd0f4ae91c3f54af1e910ae8f07d85fa224531586c14995270d82adf4
+    ma2289_test.go:140: MA2289 row fixture=curl-8.17.0.tar.gz lane=raw-live rep=2 mode=0 alloc=8430856 heap=2376192 cpu=18349000 deflate=0 sha=1efa335fd0f4ae91c3f54af1e910ae8f07d85fa224531586c14995270d82adf4
+    ma2289_test.go:140: MA2289 row fixture=curl-8.17.0.tar.gz lane=raw-live rep=2 mode=1 alloc=8427016 heap=2374912 cpu=21089000 deflate=0 sha=1efa335fd0f4ae91c3f54af1e910ae8f07d85fa224531586c14995270d82adf4
+    ma2289_test.go:140: MA2289 row fixture=curl-8.17.0.tar.gz lane=raw-live rep=3 mode=0 alloc=8430856 heap=2376192 cpu=18900000 deflate=0 sha=1efa335fd0f4ae91c3f54af1e910ae8f07d85fa224531586c14995270d82adf4
+    ma2289_test.go:140: MA2289 row fixture=curl-8.17.0.tar.gz lane=raw-live rep=3 mode=1 alloc=8426752 heap=2374912 cpu=20278000 deflate=0 sha=1efa335fd0f4ae91c3f54af1e910ae8f07d85fa224531586c14995270d82adf4
+    ma2289_test.go:140: MA2289 row fixture=curl-8.17.0.tar.gz lane=raw-live rep=3 mode=2 alloc=8430856 heap=2376192 cpu=18215000 deflate=0 sha=1efa335fd0f4ae91c3f54af1e910ae8f07d85fa224531586c14995270d82adf4
+    ma2289_test.go:140: MA2289 row fixture=curl-8.17.0.tar.gz lane=raw-live rep=4 mode=1 alloc=8427016 heap=2374912 cpu=16691000 deflate=0 sha=1efa335fd0f4ae91c3f54af1e910ae8f07d85fa224531586c14995270d82adf4
+    ma2289_test.go:140: MA2289 row fixture=curl-8.17.0.tar.gz lane=raw-live rep=4 mode=2 alloc=8430592 heap=2376192 cpu=16243000 deflate=0 sha=1efa335fd0f4ae91c3f54af1e910ae8f07d85fa224531586c14995270d82adf4
+    ma2289_test.go:140: MA2289 row fixture=curl-8.17.0.tar.gz lane=raw-live rep=4 mode=0 alloc=8430592 heap=2376192 cpu=16537000 deflate=0 sha=1efa335fd0f4ae91c3f54af1e910ae8f07d85fa224531586c14995270d82adf4
+    ma2289_test.go:140: MA2289 row fixture=curl-8.17.0.tar.gz lane=raw-live rep=5 mode=2 alloc=8430592 heap=2376192 cpu=15838000 deflate=0 sha=1efa335fd0f4ae91c3f54af1e910ae8f07d85fa224531586c14995270d82adf4
+    ma2289_test.go:140: MA2289 row fixture=curl-8.17.0.tar.gz lane=raw-live rep=5 mode=0 alloc=8430592 heap=2376192 cpu=16299000 deflate=0 sha=1efa335fd0f4ae91c3f54af1e910ae8f07d85fa224531586c14995270d82adf4
+    ma2289_test.go:140: MA2289 row fixture=curl-8.17.0.tar.gz lane=raw-live rep=5 mode=1 alloc=8429824 heap=2376512 cpu=17100000 deflate=0 sha=1efa335fd0f4ae91c3f54af1e910ae8f07d85fa224531586c14995270d82adf4
+=== RUN   TestMA2289WindowInputLifetime/curl-8.17.0.tar.gz/compressed-normal
+    ma2289_test.go:140: MA2289 row fixture=curl-8.17.0.tar.gz lane=compressed-normal rep=0 mode=0 alloc=12329360 heap=0 cpu=67616000 deflate=192 sha=d7b5e464fe15c5606654edaa1f123adb18503af3cd83adca8981f69c80a2c30f
+    ma2289_test.go:140: MA2289 row fixture=curl-8.17.0.tar.gz lane=compressed-normal rep=0 mode=1 alloc=10937656 heap=0 cpu=62488000 deflate=192 sha=d7b5e464fe15c5606654edaa1f123adb18503af3cd83adca8981f69c80a2c30f
+    ma2289_test.go:140: MA2289 row fixture=curl-8.17.0.tar.gz lane=compressed-normal rep=0 mode=2 alloc=10942528 heap=0 cpu=65595000 deflate=192 sha=d7b5e464fe15c5606654edaa1f123adb18503af3cd83adca8981f69c80a2c30f
+    ma2289_test.go:140: MA2289 row fixture=curl-8.17.0.tar.gz lane=compressed-normal rep=1 mode=1 alloc=11199496 heap=0 cpu=79217000 deflate=192 sha=d7b5e464fe15c5606654edaa1f123adb18503af3cd83adca8981f69c80a2c30f
+    ma2289_test.go:140: MA2289 row fixture=curl-8.17.0.tar.gz lane=compressed-normal rep=1 mode=2 alloc=11203336 heap=0 cpu=88483000 deflate=192 sha=d7b5e464fe15c5606654edaa1f123adb18503af3cd83adca8981f69c80a2c30f
+    ma2289_test.go:140: MA2289 row fixture=curl-8.17.0.tar.gz lane=compressed-normal rep=1 mode=0 alloc=11203600 heap=0 cpu=71694000 deflate=192 sha=d7b5e464fe15c5606654edaa1f123adb18503af3cd83adca8981f69c80a2c30f
+    ma2289_test.go:140: MA2289 row fixture=curl-8.17.0.tar.gz lane=compressed-normal rep=2 mode=2 alloc=10940784 heap=0 cpu=66198000 deflate=192 sha=d7b5e464fe15c5606654edaa1f123adb18503af3cd83adca8981f69c80a2c30f
+    ma2289_test.go:140: MA2289 row fixture=curl-8.17.0.tar.gz lane=compressed-normal rep=2 mode=0 alloc=11203336 heap=0 cpu=84423000 deflate=192 sha=d7b5e464fe15c5606654edaa1f123adb18503af3cd83adca8981f69c80a2c30f
+    ma2289_test.go:140: MA2289 row fixture=curl-8.17.0.tar.gz lane=compressed-normal rep=2 mode=1 alloc=10937480 heap=0 cpu=66656000 deflate=192 sha=d7b5e464fe15c5606654edaa1f123adb18503af3cd83adca8981f69c80a2c30f
+    ma2289_test.go:140: MA2289 row fixture=curl-8.17.0.tar.gz lane=compressed-normal rep=3 mode=0 alloc=10940768 heap=0 cpu=63827000 deflate=192 sha=d7b5e464fe15c5606654edaa1f123adb18503af3cd83adca8981f69c80a2c30f
+    ma2289_test.go:140: MA2289 row fixture=curl-8.17.0.tar.gz lane=compressed-normal rep=3 mode=1 alloc=10937304 heap=0 cpu=62488000 deflate=192 sha=d7b5e464fe15c5606654edaa1f123adb18503af3cd83adca8981f69c80a2c30f
+    ma2289_test.go:140: MA2289 row fixture=curl-8.17.0.tar.gz lane=compressed-normal rep=3 mode=2 alloc=11203600 heap=0 cpu=82688000 deflate=192 sha=d7b5e464fe15c5606654edaa1f123adb18503af3cd83adca8981f69c80a2c30f
+    ma2289_test.go:140: MA2289 row fixture=curl-8.17.0.tar.gz lane=compressed-normal rep=4 mode=1 alloc=10937480 heap=0 cpu=85704000 deflate=192 sha=d7b5e464fe15c5606654edaa1f123adb18503af3cd83adca8981f69c80a2c30f
+    ma2289_test.go:140: MA2289 row fixture=curl-8.17.0.tar.gz lane=compressed-normal rep=4 mode=2 alloc=12062984 heap=0 cpu=62035000 deflate=192 sha=d7b5e464fe15c5606654edaa1f123adb18503af3cd83adca8981f69c80a2c30f
+    ma2289_test.go:140: MA2289 row fixture=curl-8.17.0.tar.gz lane=compressed-normal rep=4 mode=0 alloc=10940608 heap=0 cpu=59919000 deflate=192 sha=d7b5e464fe15c5606654edaa1f123adb18503af3cd83adca8981f69c80a2c30f
+    ma2289_test.go:140: MA2289 row fixture=curl-8.17.0.tar.gz lane=compressed-normal rep=5 mode=2 alloc=13448568 heap=0 cpu=72784000 deflate=192 sha=d7b5e464fe15c5606654edaa1f123adb18503af3cd83adca8981f69c80a2c30f
+    ma2289_test.go:140: MA2289 row fixture=curl-8.17.0.tar.gz lane=compressed-normal rep=5 mode=0 alloc=10940608 heap=0 cpu=77817000 deflate=192 sha=d7b5e464fe15c5606654edaa1f123adb18503af3cd83adca8981f69c80a2c30f
+    ma2289_test.go:140: MA2289 row fixture=curl-8.17.0.tar.gz lane=compressed-normal rep=5 mode=1 alloc=11199496 heap=0 cpu=63847000 deflate=192 sha=d7b5e464fe15c5606654edaa1f123adb18503af3cd83adca8981f69c80a2c30f
+--- PASS: TestMA2289WindowInputLifetime (4.46s)
+    --- PASS: TestMA2289WindowInputLifetime/nginx-1.28.3.tar.gz (2.03s)
+        --- PASS: TestMA2289WindowInputLifetime/nginx-1.28.3.tar.gz/compressed-live (1.00s)
+        --- PASS: TestMA2289WindowInputLifetime/nginx-1.28.3.tar.gz/raw-live (0.36s)
+        --- PASS: TestMA2289WindowInputLifetime/nginx-1.28.3.tar.gz/compressed-normal (0.63s)
+    --- PASS: TestMA2289WindowInputLifetime/curl-8.17.0.tar.gz (2.43s)
+        --- PASS: TestMA2289WindowInputLifetime/curl-8.17.0.tar.gz/compressed-live (1.23s)
+        --- PASS: TestMA2289WindowInputLifetime/curl-8.17.0.tar.gz/raw-live (0.41s)
+        --- PASS: TestMA2289WindowInputLifetime/curl-8.17.0.tar.gz/compressed-normal (0.70s)
+PASS
+ok  	zeros3	4.465s
