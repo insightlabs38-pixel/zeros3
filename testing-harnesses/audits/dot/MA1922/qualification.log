@@ -1,0 +1,23 @@
+Baseline engine blob: 5823528b8c2670ef6a7b602fae92f91b3bad5fd9
+Candidate engine blob: b7960f723d17053d551fa55bce2e21778f87da9c
+Original producer sums and exact zero-fuzz reconstruction retained.
+--- PASS: TestMA1922CatalogVerifyScratchExact (0.09s)
+--- PASS: TestDF45ProducerIdentity (4.66s)
+--- PASS: TestAuthoritySimilarityRefresh (0.06s)
+--- PASS: TestAuthoritySimilaritySnapshotPinsAndReactivation (0.04s)
+--- PASS: TestAuthoritySimilarityPublicationRecovery (0.28s)
+--- PASS: TestAuthoritySimilarityCompaction (0.06s)
+Race:
+--- PASS: TestMA1922CatalogVerifyScratchExact (0.48s)
+--- PASS: TestAuthoritySimilarityRefresh (0.07s)
+--- PASS: TestAuthoritySimilaritySnapshotPinsAndReactivation (0.09s)
+--- PASS: TestAuthoritySimilarityPublicationRecovery (0.84s)
+--- PASS: TestAuthoritySimilarityCompaction (0.07s)
+Linux amd64 build:
+	build	GOARCH=amd64
+	build	GOOS=linux
+17ddd932c301c89341ceef1aebd24a9c0a8eb19dd353d0b243b17dd19d7ebcd8
+Linux arm64 build:
+	build	GOARCH=arm64
+	build	GOOS=linux
+02227bd04c0db438ed79e1cc378c8245d2c890dcde2c07184ad9e44ff0dcbeb9
