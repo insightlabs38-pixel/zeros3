@@ -1,0 +1,20 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -49979,9 +49979,16 @@
+ 	return &packFile{File: os.NewFile(uintptr(fd), path), body: remoteBodyAt(path), cached: cached}, nil
+ }
+ 
++// Test-only logical file-boundary counters, not kernel/device traces.
++var lr564PackCalls, lr564PackBytes atomic.Int64
++
+ func (f *packFile) ReadAt(p []byte, off int64) (int, error) {
+ 	if f.body == nil {
+-		return f.File.ReadAt(p, off)
++		n, err := f.File.ReadAt(p, off)
++		lr564PackCalls.Add(1)
++		lr564PackBytes.Add(int64(n))
++		lr565ObserveRead(f.Name(), off, n)
++		return n, err
+ 	}
+ 	return f.body.readAt(f.File, p, off, f.cached)
+ }
