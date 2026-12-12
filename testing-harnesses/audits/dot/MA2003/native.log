@@ -1,0 +1,36 @@
+=== RUN   TestMA2003SignedWarmStockStockCalibration
+    ma2003_test.go:126: MA2003 row aliases=32 rep=0 next=false exact=312 index_calls=652 backend_gets=0 backend_wire=0 wall_ns=176093324 cpu_ns=196116000 gc=1 alloc=14761432
+    ma2003_test.go:126: MA2003 row aliases=32 rep=0 next=true exact=312 index_calls=652 backend_gets=0 backend_wire=0 wall_ns=52097440 cpu_ns=60959000 gc=1 alloc=14758200
+    ma2003_test.go:126: MA2003 row aliases=32 rep=1 next=true exact=312 index_calls=652 backend_gets=0 backend_wire=0 wall_ns=44737147 cpu_ns=52377000 gc=1 alloc=14757896
+    ma2003_test.go:126: MA2003 row aliases=32 rep=1 next=false exact=312 index_calls=652 backend_gets=0 backend_wire=0 wall_ns=41710827 cpu_ns=49180000 gc=1 alloc=14757800
+    ma2003_test.go:126: MA2003 row aliases=32 rep=2 next=false exact=312 index_calls=652 backend_gets=0 backend_wire=0 wall_ns=52690019 cpu_ns=64056000 gc=1 alloc=14759816
+    ma2003_test.go:126: MA2003 row aliases=32 rep=2 next=true exact=312 index_calls=652 backend_gets=0 backend_wire=0 wall_ns=53153431 cpu_ns=64629000 gc=1 alloc=14758280
+    ma2003_test.go:126: MA2003 row aliases=32 rep=3 next=true exact=312 index_calls=652 backend_gets=0 backend_wire=0 wall_ns=55770211 cpu_ns=68309000 gc=1 alloc=14765768
+    ma2003_test.go:126: MA2003 row aliases=32 rep=3 next=false exact=312 index_calls=652 backend_gets=0 backend_wire=0 wall_ns=44466925 cpu_ns=52614000 gc=1 alloc=14763976
+    ma2003_test.go:126: MA2003 row aliases=32 rep=4 next=false exact=312 index_calls=652 backend_gets=0 backend_wire=0 wall_ns=46916223 cpu_ns=56952000 gc=1 alloc=14758264
+    ma2003_test.go:126: MA2003 row aliases=32 rep=4 next=true exact=312 index_calls=652 backend_gets=0 backend_wire=0 wall_ns=46426635 cpu_ns=56379000 gc=1 alloc=14758248
+    ma2003_test.go:126: MA2003 row aliases=32 rep=5 next=true exact=312 index_calls=652 backend_gets=0 backend_wire=0 wall_ns=51407621 cpu_ns=62939000 gc=2 alloc=14761296
+    ma2003_test.go:126: MA2003 row aliases=32 rep=5 next=false exact=312 index_calls=652 backend_gets=0 backend_wire=0 wall_ns=41775689 cpu_ns=50438000 gc=1 alloc=14758248
+    ma2003_test.go:126: MA2003 row aliases=32 rep=6 next=false exact=312 index_calls=652 backend_gets=0 backend_wire=0 wall_ns=41999126 cpu_ns=48694000 gc=1 alloc=14758232
+    ma2003_test.go:126: MA2003 row aliases=32 rep=6 next=true exact=312 index_calls=652 backend_gets=0 backend_wire=0 wall_ns=44955342 cpu_ns=54652000 gc=1 alloc=14757688
+    ma2003_test.go:126: MA2003 row aliases=32 rep=7 next=true exact=312 index_calls=652 backend_gets=0 backend_wire=0 wall_ns=44818274 cpu_ns=55610000 gc=2 alloc=14761328
+    ma2003_test.go:126: MA2003 row aliases=32 rep=7 next=false exact=312 index_calls=652 backend_gets=0 backend_wire=0 wall_ns=43696725 cpu_ns=52353000 gc=1 alloc=14758328
+    ma2003_test.go:126: MA2003 row aliases=4096 rep=0 next=false exact=312 index_calls=652 backend_gets=0 backend_wire=0 wall_ns=60684887 cpu_ns=74171000 gc=1 alloc=14758264
+    ma2003_test.go:126: MA2003 row aliases=4096 rep=0 next=true exact=312 index_calls=652 backend_gets=0 backend_wire=0 wall_ns=47863775 cpu_ns=55828000 gc=0 alloc=14756464
+    ma2003_test.go:126: MA2003 row aliases=4096 rep=1 next=true exact=312 index_calls=652 backend_gets=0 backend_wire=0 wall_ns=48254855 cpu_ns=58827000 gc=1 alloc=14758248
+    ma2003_test.go:126: MA2003 row aliases=4096 rep=1 next=false exact=312 index_calls=652 backend_gets=0 backend_wire=0 wall_ns=44296829 cpu_ns=53273000 gc=0 alloc=14757784
+    ma2003_test.go:126: MA2003 row aliases=4096 rep=2 next=false exact=312 index_calls=652 backend_gets=0 backend_wire=0 wall_ns=48030968 cpu_ns=57690000 gc=0 alloc=14757696
+    ma2003_test.go:126: MA2003 row aliases=4096 rep=2 next=true exact=312 index_calls=652 backend_gets=0 backend_wire=0 wall_ns=45997292 cpu_ns=54682000 gc=0 alloc=14756400
+    ma2003_test.go:126: MA2003 row aliases=4096 rep=3 next=true exact=312 index_calls=652 backend_gets=0 backend_wire=0 wall_ns=315456362 cpu_ns=362616000 gc=1 alloc=14760304
+    ma2003_test.go:126: MA2003 row aliases=4096 rep=3 next=false exact=312 index_calls=652 backend_gets=0 backend_wire=0 wall_ns=52121081 cpu_ns=60269000 gc=0 alloc=14756352
+    ma2003_test.go:126: MA2003 row aliases=4096 rep=4 next=false exact=312 index_calls=652 backend_gets=0 backend_wire=0 wall_ns=59097074 cpu_ns=73388000 gc=1 alloc=14757784
+    ma2003_test.go:126: MA2003 row aliases=4096 rep=4 next=true exact=312 index_calls=652 backend_gets=0 backend_wire=0 wall_ns=51340750 cpu_ns=63282000 gc=1 alloc=14757864
+    ma2003_test.go:126: MA2003 row aliases=4096 rep=5 next=true exact=312 index_calls=652 backend_gets=0 backend_wire=0 wall_ns=50298179 cpu_ns=64189000 gc=1 alloc=14757896
+    ma2003_test.go:126: MA2003 row aliases=4096 rep=5 next=false exact=312 index_calls=652 backend_gets=0 backend_wire=0 wall_ns=55697937 cpu_ns=65360000 gc=0 alloc=14756432
+    ma2003_test.go:126: MA2003 row aliases=4096 rep=6 next=false exact=312 index_calls=652 backend_gets=0 backend_wire=0 wall_ns=53624552 cpu_ns=67372000 gc=1 alloc=14759976
+    ma2003_test.go:126: MA2003 row aliases=4096 rep=6 next=true exact=312 index_calls=652 backend_gets=0 backend_wire=0 wall_ns=51976964 cpu_ns=64924000 gc=1 alloc=14757816
+    ma2003_test.go:126: MA2003 row aliases=4096 rep=7 next=true exact=312 index_calls=652 backend_gets=0 backend_wire=0 wall_ns=54486726 cpu_ns=68034000 gc=1 alloc=14757848
+    ma2003_test.go:126: MA2003 row aliases=4096 rep=7 next=false exact=312 index_calls=652 backend_gets=0 backend_wire=0 wall_ns=46703657 cpu_ns=56695000 gc=1 alloc=14758048
+--- PASS: TestMA2003SignedWarmStockStockCalibration (4.46s)
+PASS
+ok  	zeros3	4.472s
