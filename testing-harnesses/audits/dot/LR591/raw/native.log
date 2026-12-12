@@ -1,0 +1,27 @@
+=== RUN   TestLR591DirectoryRebirthAfterOfflineCleanup
+=== RUN   TestLR591DirectoryRebirthAfterOfflineCleanup/false/0/false
+    lr591_test.go:86: LR591 row returning=false repeat=0 clean=false initial_dirs=1780 initial_blocks=7290880 after_gc_dirs=1780 after_gc_blocks=7290880 final_dirs=2536 final_blocks=10387456 removed=0 ingest_ns=2306473098 roots=1152
+=== RUN   TestLR591DirectoryRebirthAfterOfflineCleanup/false/0/true
+    lr591_test.go:86: LR591 row returning=false repeat=0 clean=true initial_dirs=1780 initial_blocks=7290880 after_gc_dirs=585 after_gc_blocks=2396160 final_dirs=1401 final_blocks=5738496 removed=1195 ingest_ns=2521960110 roots=1152
+=== RUN   TestLR591DirectoryRebirthAfterOfflineCleanup/false/1/true
+    lr591_test.go:86: LR591 row returning=false repeat=1 clean=true initial_dirs=1780 initial_blocks=7290880 after_gc_dirs=585 after_gc_blocks=2396160 final_dirs=1401 final_blocks=5738496 removed=1195 ingest_ns=2302144499 roots=1152
+=== RUN   TestLR591DirectoryRebirthAfterOfflineCleanup/false/1/false
+    lr591_test.go:86: LR591 row returning=false repeat=1 clean=false initial_dirs=1780 initial_blocks=7290880 after_gc_dirs=1780 after_gc_blocks=7290880 final_dirs=2536 final_blocks=10387456 removed=0 ingest_ns=2149258532 roots=1152
+=== RUN   TestLR591DirectoryRebirthAfterOfflineCleanup/true/0/false
+    lr591_test.go:86: LR591 row returning=true repeat=0 clean=false initial_dirs=1780 initial_blocks=7290880 after_gc_dirs=1780 after_gc_blocks=7290880 final_dirs=1780 final_blocks=7290880 removed=0 ingest_ns=2534212193 roots=1152
+=== RUN   TestLR591DirectoryRebirthAfterOfflineCleanup/true/0/true
+    lr591_test.go:86: LR591 row returning=true repeat=0 clean=true initial_dirs=1780 initial_blocks=7290880 after_gc_dirs=585 after_gc_blocks=2396160 final_dirs=1398 final_blocks=5726208 removed=1195 ingest_ns=3185302528 roots=1152
+=== RUN   TestLR591DirectoryRebirthAfterOfflineCleanup/true/1/true
+    lr591_test.go:86: LR591 row returning=true repeat=1 clean=true initial_dirs=1780 initial_blocks=7290880 after_gc_dirs=585 after_gc_blocks=2396160 final_dirs=1398 final_blocks=5726208 removed=1195 ingest_ns=2987087643 roots=1152
+=== RUN   TestLR591DirectoryRebirthAfterOfflineCleanup/true/1/false
+    lr591_test.go:86: LR591 row returning=true repeat=1 clean=false initial_dirs=1780 initial_blocks=7290880 after_gc_dirs=1780 after_gc_blocks=7290880 final_dirs=1780 final_blocks=7290880 removed=0 ingest_ns=2494093846 roots=1152
+--- PASS: TestLR591DirectoryRebirthAfterOfflineCleanup (74.94s)
+    --- PASS: TestLR591DirectoryRebirthAfterOfflineCleanup/false/0/false (10.60s)
+    --- PASS: TestLR591DirectoryRebirthAfterOfflineCleanup/false/0/true (9.50s)
+    --- PASS: TestLR591DirectoryRebirthAfterOfflineCleanup/false/1/true (9.54s)
+    --- PASS: TestLR591DirectoryRebirthAfterOfflineCleanup/false/1/false (8.83s)
+    --- PASS: TestLR591DirectoryRebirthAfterOfflineCleanup/true/0/false (8.42s)
+    --- PASS: TestLR591DirectoryRebirthAfterOfflineCleanup/true/0/true (10.06s)
+    --- PASS: TestLR591DirectoryRebirthAfterOfflineCleanup/true/1/true (9.30s)
+    --- PASS: TestLR591DirectoryRebirthAfterOfflineCleanup/true/1/false (8.69s)
+PASS

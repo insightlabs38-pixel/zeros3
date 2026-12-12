@@ -1,0 +1,27 @@
+=== RUN   TestMA1778PiggybackNativeOfflineShardCleanup
+=== RUN   TestMA1778PiggybackNativeOfflineShardCleanup/false/0/0
+    ma1778_test.go:72: MA1778 row heavy=false pair=0 arm=0 ns=41061799 before=2266 after=2266 before_bytes=9281536 after_bytes=9281536 removed=0 chunk_deletes=512 roots=1536
+=== RUN   TestMA1778PiggybackNativeOfflineShardCleanup/false/0/1
+    ma1778_test.go:72: MA1778 row heavy=false pair=0 arm=1 ns=51185091 before=2266 after=1769 before_bytes=9281536 after_bytes=7245824 removed=497 chunk_deletes=512 roots=1536
+=== RUN   TestMA1778PiggybackNativeOfflineShardCleanup/false/1/1
+    ma1778_test.go:72: MA1778 row heavy=false pair=1 arm=1 ns=46493373 before=2266 after=1769 before_bytes=9281536 after_bytes=7245824 removed=497 chunk_deletes=512 roots=1536
+=== RUN   TestMA1778PiggybackNativeOfflineShardCleanup/false/1/0
+    ma1778_test.go:72: MA1778 row heavy=false pair=1 arm=0 ns=38922194 before=2266 after=2266 before_bytes=9281536 after_bytes=9281536 removed=0 chunk_deletes=512 roots=1536
+=== RUN   TestMA1778PiggybackNativeOfflineShardCleanup/true/0/0
+    ma1778_test.go:72: MA1778 row heavy=true pair=0 arm=0 ns=73168233 before=2266 after=2266 before_bytes=9281536 after_bytes=9281536 removed=0 chunk_deletes=1792 roots=256
+=== RUN   TestMA1778PiggybackNativeOfflineShardCleanup/true/0/1
+    ma1778_test.go:72: MA1778 row heavy=true pair=0 arm=1 ns=71454317 before=2266 after=422 before_bytes=9281536 after_bytes=1728512 removed=1844 chunk_deletes=1792 roots=256
+=== RUN   TestMA1778PiggybackNativeOfflineShardCleanup/true/1/1
+    ma1778_test.go:72: MA1778 row heavy=true pair=1 arm=1 ns=77026701 before=2266 after=422 before_bytes=9281536 after_bytes=1728512 removed=1844 chunk_deletes=1792 roots=256
+=== RUN   TestMA1778PiggybackNativeOfflineShardCleanup/true/1/0
+    ma1778_test.go:72: MA1778 row heavy=true pair=1 arm=0 ns=70149937 before=2266 after=2266 before_bytes=9281536 after_bytes=9281536 removed=0 chunk_deletes=1792 roots=256
+--- PASS: TestMA1778PiggybackNativeOfflineShardCleanup (72.81s)
+    --- PASS: TestMA1778PiggybackNativeOfflineShardCleanup/false/0/0 (7.65s)
+    --- PASS: TestMA1778PiggybackNativeOfflineShardCleanup/false/0/1 (8.55s)
+    --- PASS: TestMA1778PiggybackNativeOfflineShardCleanup/false/1/1 (7.98s)
+    --- PASS: TestMA1778PiggybackNativeOfflineShardCleanup/false/1/0 (7.40s)
+    --- PASS: TestMA1778PiggybackNativeOfflineShardCleanup/true/0/0 (12.98s)
+    --- PASS: TestMA1778PiggybackNativeOfflineShardCleanup/true/0/1 (11.80s)
+    --- PASS: TestMA1778PiggybackNativeOfflineShardCleanup/true/1/1 (9.01s)
+    --- PASS: TestMA1778PiggybackNativeOfflineShardCleanup/true/1/0 (7.43s)
+PASS
