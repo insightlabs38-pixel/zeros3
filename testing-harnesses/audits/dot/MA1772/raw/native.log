@@ -1,0 +1,45 @@
+=== RUN   TestMA1772ScopedStatsWithMixedManifestWidths
+    ma1772_test.go:60: MA1772 row scope=_ pair=0 arm=0 ns=10032670 alloc=3825184 allocations=23409 hist=16 active_parts=1
+    ma1772_test.go:60: MA1772 row scope=_ pair=0 arm=1 ns=7075689 alloc=3612008 allocations=23354 hist=16 active_parts=1
+    ma1772_test.go:60: MA1772 row scope=_ pair=1 arm=1 ns=7595637 alloc=3609400 allocations=23302 hist=16 active_parts=1
+    ma1772_test.go:60: MA1772 row scope=_ pair=1 arm=0 ns=7005147 alloc=3820480 allocations=23322 hist=16 active_parts=1
+    ma1772_test.go:60: MA1772 row scope=_ pair=2 arm=0 ns=7993727 alloc=3824584 allocations=23407 hist=16 active_parts=1
+    ma1772_test.go:60: MA1772 row scope=_ pair=2 arm=1 ns=7384854 alloc=3611592 allocations=23345 hist=16 active_parts=1
+    ma1772_test.go:60: MA1772 row scope=_ pair=3 arm=1 ns=7007356 alloc=3612272 allocations=23356 hist=16 active_parts=1
+    ma1772_test.go:60: MA1772 row scope=_ pair=3 arm=0 ns=7371303 alloc=3821384 allocations=23341 hist=16 active_parts=1
+    ma1772_test.go:60: MA1772 row scope=_ pair=4 arm=0 ns=7500870 alloc=3824648 allocations=23400 hist=16 active_parts=1
+    ma1772_test.go:60: MA1772 row scope=_ pair=4 arm=1 ns=7382076 alloc=3610048 allocations=23299 hist=16 active_parts=1
+    ma1772_test.go:60: MA1772 row scope=_ pair=5 arm=1 ns=6283159 alloc=3611288 allocations=23335 hist=16 active_parts=1
+    ma1772_test.go:60: MA1772 row scope=_ pair=5 arm=0 ns=6343570 alloc=3821864 allocations=23351 hist=16 active_parts=1
+    ma1772_test.go:60: MA1772 row scope=_ pair=6 arm=0 ns=7034091 alloc=3821616 allocations=23338 hist=16 active_parts=1
+    ma1772_test.go:60: MA1772 row scope=_ pair=6 arm=1 ns=6262077 alloc=3611480 allocations=23337 hist=16 active_parts=1
+    ma1772_test.go:60: MA1772 row scope=large_ pair=0 arm=0 ns=7056966 alloc=3821696 allocations=23341 hist=16 active_parts=1
+    ma1772_test.go:60: MA1772 row scope=large_ pair=0 arm=1 ns=7204929 alloc=3608248 allocations=23272 hist=16 active_parts=1
+    ma1772_test.go:60: MA1772 row scope=large_ pair=1 arm=1 ns=6428708 alloc=3609208 allocations=23298 hist=16 active_parts=1
+    ma1772_test.go:60: MA1772 row scope=large_ pair=1 arm=0 ns=13112722 alloc=3823024 allocations=23364 hist=16 active_parts=1
+    ma1772_test.go:60: MA1772 row scope=large_ pair=2 arm=0 ns=19612578 alloc=3824024 allocations=23396 hist=16 active_parts=1
+    ma1772_test.go:60: MA1772 row scope=large_ pair=2 arm=1 ns=101865720 alloc=3608760 allocations=23289 hist=16 active_parts=1
+    ma1772_test.go:60: MA1772 row scope=large_ pair=3 arm=1 ns=79322119 alloc=3611440 allocations=23327 hist=16 active_parts=1
+    ma1772_test.go:60: MA1772 row scope=large_ pair=3 arm=0 ns=14396221 alloc=3821880 allocations=23349 hist=16 active_parts=1
+    ma1772_test.go:60: MA1772 row scope=large_ pair=4 arm=0 ns=10683687 alloc=3822488 allocations=23368 hist=16 active_parts=1
+    ma1772_test.go:60: MA1772 row scope=large_ pair=4 arm=1 ns=9449891 alloc=3608848 allocations=23284 hist=16 active_parts=1
+    ma1772_test.go:60: MA1772 row scope=large_ pair=5 arm=1 ns=7230262 alloc=3611624 allocations=23341 hist=16 active_parts=1
+    ma1772_test.go:60: MA1772 row scope=large_ pair=5 arm=0 ns=6972823 alloc=3821800 allocations=23354 hist=16 active_parts=1
+    ma1772_test.go:60: MA1772 row scope=large_ pair=6 arm=0 ns=7164232 alloc=3825616 allocations=23418 hist=16 active_parts=1
+    ma1772_test.go:60: MA1772 row scope=large_ pair=6 arm=1 ns=6410722 alloc=3609096 allocations=23289 hist=16 active_parts=1
+    ma1772_test.go:60: MA1772 row scope=tiny_ pair=0 arm=0 ns=7703019 alloc=3830376 allocations=23351 hist=16 active_parts=1
+    ma1772_test.go:60: MA1772 row scope=tiny_ pair=0 arm=1 ns=6702481 alloc=3608904 allocations=23289 hist=16 active_parts=1
+    ma1772_test.go:60: MA1772 row scope=tiny_ pair=1 arm=1 ns=6598274 alloc=3616480 allocations=23277 hist=16 active_parts=1
+    ma1772_test.go:60: MA1772 row scope=tiny_ pair=1 arm=0 ns=7361464 alloc=3824528 allocations=23395 hist=16 active_parts=1
+    ma1772_test.go:60: MA1772 row scope=tiny_ pair=2 arm=0 ns=6473005 alloc=3822952 allocations=23378 hist=16 active_parts=1
+    ma1772_test.go:60: MA1772 row scope=tiny_ pair=2 arm=1 ns=6871546 alloc=3609528 allocations=23301 hist=16 active_parts=1
+    ma1772_test.go:60: MA1772 row scope=tiny_ pair=3 arm=1 ns=9345064 alloc=3611472 allocations=23329 hist=16 active_parts=1
+    ma1772_test.go:60: MA1772 row scope=tiny_ pair=3 arm=0 ns=6570933 alloc=3823064 allocations=23382 hist=16 active_parts=1
+    ma1772_test.go:60: MA1772 row scope=tiny_ pair=4 arm=0 ns=7678617 alloc=3821144 allocations=23339 hist=16 active_parts=1
+    ma1772_test.go:60: MA1772 row scope=tiny_ pair=4 arm=1 ns=7398109 alloc=3611248 allocations=23328 hist=16 active_parts=1
+    ma1772_test.go:60: MA1772 row scope=tiny_ pair=5 arm=1 ns=7052815 alloc=3609720 allocations=23302 hist=16 active_parts=1
+    ma1772_test.go:60: MA1772 row scope=tiny_ pair=5 arm=0 ns=7855764 alloc=3824824 allocations=23411 hist=16 active_parts=1
+    ma1772_test.go:60: MA1772 row scope=tiny_ pair=6 arm=0 ns=7220798 alloc=3825536 allocations=23422 hist=16 active_parts=1
+    ma1772_test.go:60: MA1772 row scope=tiny_ pair=6 arm=1 ns=7664705 alloc=3609096 allocations=23289 hist=16 active_parts=1
+--- PASS: TestMA1772ScopedStatsWithMixedManifestWidths (1.58s)
+PASS
