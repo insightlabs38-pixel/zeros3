@@ -1,0 +1,51 @@
+=== RUN   TestMA1733VerifiedRawIndexIsIdentical
+    ma1733_test.go:43: MA1733 exact phase sets=12
+--- PASS: TestMA1733VerifiedRawIndexIsIdentical (0.22s)
+=== RUN   TestMA1734CompactRawReadIndexLookup
+=== RUN   TestMA1734CompactRawReadIndexLookup/archive
+    ma1734_test.go:78: MA1734 layout fixture=archive entries=27 encoded=4768 old_estimated_live=5848 compact_charged=4992
+    ma1734_test.go:101: MA1734 row fixture=archive pair=0 arm=0 parse_ns=222066 parse_alloc=38400 find_ns=13377170
+    ma1734_test.go:101: MA1734 row fixture=archive pair=0 arm=1 parse_ns=172862 parse_alloc=9728 find_ns=36977499
+    ma1734_test.go:101: MA1734 row fixture=archive pair=1 arm=1 parse_ns=182456 parse_alloc=9728 find_ns=33459285
+    ma1734_test.go:101: MA1734 row fixture=archive pair=1 arm=0 parse_ns=233874 parse_alloc=38400 find_ns=14563850
+    ma1734_test.go:101: MA1734 row fixture=archive pair=2 arm=0 parse_ns=210529 parse_alloc=38400 find_ns=13477991
+    ma1734_test.go:101: MA1734 row fixture=archive pair=2 arm=1 parse_ns=166462 parse_alloc=9728 find_ns=32716240
+    ma1734_test.go:101: MA1734 row fixture=archive pair=3 arm=1 parse_ns=166662 parse_alloc=9728 find_ns=32942753
+    ma1734_test.go:101: MA1734 row fixture=archive pair=3 arm=0 parse_ns=210910 parse_alloc=38400 find_ns=13858532
+    ma1734_test.go:101: MA1734 row fixture=archive pair=4 arm=0 parse_ns=236848 parse_alloc=38400 find_ns=13921237
+    ma1734_test.go:101: MA1734 row fixture=archive pair=4 arm=1 parse_ns=177719 parse_alloc=9728 find_ns=32949032
+    ma1734_test.go:101: MA1734 row fixture=archive pair=5 arm=1 parse_ns=179942 parse_alloc=9728 find_ns=59905292
+    ma1734_test.go:101: MA1734 row fixture=archive pair=5 arm=0 parse_ns=24931619 parse_alloc=38400 find_ns=39199771
+    ma1734_test.go:101: MA1734 row fixture=archive pair=6 arm=0 parse_ns=2622979 parse_alloc=38400 find_ns=19069883
+    ma1734_test.go:101: MA1734 row fixture=archive pair=6 arm=1 parse_ns=2149132 parse_alloc=9728 find_ns=65810322
+=== RUN   TestMA1734CompactRawReadIndexLookup/dense
+    ma1734_test.go:78: MA1734 layout fixture=dense entries=512 encoded=41936 old_estimated_live=62416 compact_charged=46040
+    ma1734_test.go:101: MA1734 row fixture=dense pair=0 arm=0 parse_ns=5602618 parse_alloc=697856 find_ns=24228355
+    ma1734_test.go:101: MA1734 row fixture=dense pair=0 arm=1 parse_ns=3011047 parse_alloc=158208 find_ns=57815273
+    ma1734_test.go:101: MA1734 row fixture=dense pair=1 arm=1 parse_ns=3791597 parse_alloc=158208 find_ns=53510894
+    ma1734_test.go:101: MA1734 row fixture=dense pair=1 arm=0 parse_ns=6157503 parse_alloc=697856 find_ns=24095169
+    ma1734_test.go:101: MA1734 row fixture=dense pair=2 arm=0 parse_ns=3807862 parse_alloc=697856 find_ns=24639678
+    ma1734_test.go:101: MA1734 row fixture=dense pair=2 arm=1 parse_ns=2665183 parse_alloc=158208 find_ns=54474327
+    ma1734_test.go:101: MA1734 row fixture=dense pair=3 arm=1 parse_ns=2308133 parse_alloc=158208 find_ns=56063561
+    ma1734_test.go:101: MA1734 row fixture=dense pair=3 arm=0 parse_ns=5058326 parse_alloc=697856 find_ns=22057900
+    ma1734_test.go:101: MA1734 row fixture=dense pair=4 arm=0 parse_ns=2538131 parse_alloc=697856 find_ns=25998434
+    ma1734_test.go:101: MA1734 row fixture=dense pair=4 arm=1 parse_ns=2485561 parse_alloc=158208 find_ns=57264609
+    ma1734_test.go:101: MA1734 row fixture=dense pair=5 arm=1 parse_ns=2632914 parse_alloc=158208 find_ns=55890646
+    ma1734_test.go:101: MA1734 row fixture=dense pair=5 arm=0 parse_ns=3788738 parse_alloc=697856 find_ns=22347629
+    ma1734_test.go:101: MA1734 row fixture=dense pair=6 arm=0 parse_ns=3148335 parse_alloc=697856 find_ns=23472882
+    ma1734_test.go:101: MA1734 row fixture=dense pair=6 arm=1 parse_ns=2507766 parse_alloc=158208 find_ns=57812137
+--- PASS: TestMA1734CompactRawReadIndexLookup (1.31s)
+    --- PASS: TestMA1734CompactRawReadIndexLookup/archive (0.52s)
+    --- PASS: TestMA1734CompactRawReadIndexLookup/dense (0.78s)
+=== RUN   TestMA1737NativeReadIndexEvictionOrder
+--- PASS: TestMA1737NativeReadIndexEvictionOrder (0.00s)
+=== RUN   TestDF23NativeRemoteSpans
+2026/12/11 20:13:15 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/11 20:13:15 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/11 20:13:15 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/11 20:13:41 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/11 20:13:41 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_df23_codec_test.go:373: LZRC 4 KiB range: 26112 remote bytes per read
+--- PASS: TestDF23NativeRemoteSpans (26.82s)
+PASS
+ok  	zeros3	29.392s

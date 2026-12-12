@@ -44,8 +44,6 @@ def main(paths):
     for p in paths:
         print(p)
         for k,d in pairs(p):
-            if 'LR579' not in p and k[-1] not in (0,3):
-                continue
             cross=[D(-b)/D(c) for c,b,_ in d if c>0 and b<0]
             m=[st.median(r[i] for r in d) for i in range(3)]
             print(f'  {k}: pairs={len(d)} delta med calls/bytes/handler_ns={m}',end='')

@@ -3,11 +3,27 @@ ma1741/raw/native.log
     100 Mbit/s wins at .01/.1/1/10/50 ms per call: 0/7 0/7 0/7 0/7 0/7
     1000 Mbit/s wins at .01/.1/1/10/50 ms per call: 0/7 0/7 0/7 0/7 0/7
     8000 Mbit/s wins at .01/.1/1/10/50 ms per call: 0/7 0/7 0/7 0/7 0/7
+  ('base', 4096, 1, 1): pairs=7 delta med calls/bytes/handler_ns=[12, -240005, -2108324] break-even bytes/call=20000.4, ms at 100/1000 Mbit=1.600/0.160
+    100 Mbit/s wins at .01/.1/1/10/50 ms per call: 7/7 7/7 7/7 0/7 0/7
+    1000 Mbit/s wins at .01/.1/1/10/50 ms per call: 7/7 7/7 0/7 0/7 0/7
+    8000 Mbit/s wins at .01/.1/1/10/50 ms per call: 7/7 0/7 0/7 0/7 0/7
+  ('base', 4096, 1, 2): pairs=7 delta med calls/bytes/handler_ns=[12, -240005, -1951892] break-even bytes/call=20000.4, ms at 100/1000 Mbit=1.600/0.160
+    100 Mbit/s wins at .01/.1/1/10/50 ms per call: 7/7 7/7 7/7 0/7 0/7
+    1000 Mbit/s wins at .01/.1/1/10/50 ms per call: 7/7 7/7 0/7 0/7 0/7
+    8000 Mbit/s wins at .01/.1/1/10/50 ms per call: 7/7 0/7 0/7 0/7 0/7
   ('base', 4096, 1, 3): pairs=7 delta med calls/bytes/handler_ns=[12, -240005, -1987616] break-even bytes/call=20000.4, ms at 100/1000 Mbit=1.600/0.160
     100 Mbit/s wins at .01/.1/1/10/50 ms per call: 7/7 7/7 7/7 0/7 0/7
     1000 Mbit/s wins at .01/.1/1/10/50 ms per call: 7/7 7/7 0/7 0/7 0/7
     8000 Mbit/s wins at .01/.1/1/10/50 ms per call: 7/7 0/7 0/7 0/7 0/7
   ('base', 4096, 8, 0): pairs=7 delta med calls/bytes/handler_ns=[0, 0, 61019]
+    100 Mbit/s wins at .01/.1/1/10/50 ms per call: 0/7 0/7 0/7 0/7 0/7
+    1000 Mbit/s wins at .01/.1/1/10/50 ms per call: 0/7 0/7 0/7 0/7 0/7
+    8000 Mbit/s wins at .01/.1/1/10/50 ms per call: 0/7 0/7 0/7 0/7 0/7
+  ('base', 4096, 8, 1): pairs=7 delta med calls/bytes/handler_ns=[0, 0, 251390]
+    100 Mbit/s wins at .01/.1/1/10/50 ms per call: 0/7 0/7 0/7 0/7 0/7
+    1000 Mbit/s wins at .01/.1/1/10/50 ms per call: 0/7 0/7 0/7 0/7 0/7
+    8000 Mbit/s wins at .01/.1/1/10/50 ms per call: 0/7 0/7 0/7 0/7 0/7
+  ('base', 4096, 8, 2): pairs=7 delta med calls/bytes/handler_ns=[0, 0, 5048]
     100 Mbit/s wins at .01/.1/1/10/50 ms per call: 0/7 0/7 0/7 0/7 0/7
     1000 Mbit/s wins at .01/.1/1/10/50 ms per call: 0/7 0/7 0/7 0/7 0/7
     8000 Mbit/s wins at .01/.1/1/10/50 ms per call: 0/7 0/7 0/7 0/7 0/7
@@ -20,6 +36,14 @@ lr577/raw/native.log
     100 Mbit/s wins at .01/.1/1/10/50 ms per call: 5/5 5/5 5/5 5/5 5/5
     1000 Mbit/s wins at .01/.1/1/10/50 ms per call: 5/5 5/5 5/5 0/5 0/5
     8000 Mbit/s wins at .01/.1/1/10/50 ms per call: 5/5 5/5 0/5 0/5 0/5
+  ('base', 4096, 1, 1): pairs=5 delta med calls/bytes/handler_ns=[8, -4875059, -4351802] break-even bytes/call=609382.4, ms at 100/1000 Mbit=48.751/4.875
+    100 Mbit/s wins at .01/.1/1/10/50 ms per call: 5/5 5/5 5/5 5/5 0/5
+    1000 Mbit/s wins at .01/.1/1/10/50 ms per call: 5/5 5/5 5/5 0/5 0/5
+    8000 Mbit/s wins at .01/.1/1/10/50 ms per call: 5/5 5/5 0/5 0/5 0/5
+  ('base', 4096, 1, 2): pairs=5 delta med calls/bytes/handler_ns=[5, -4899774, -4055557] break-even bytes/call=979954.8, ms at 100/1000 Mbit=78.396/7.840
+    100 Mbit/s wins at .01/.1/1/10/50 ms per call: 5/5 5/5 5/5 5/5 5/5
+    1000 Mbit/s wins at .01/.1/1/10/50 ms per call: 5/5 5/5 5/5 0/5 0/5
+    8000 Mbit/s wins at .01/.1/1/10/50 ms per call: 5/5 5/5 0/5 0/5 0/5
   ('base', 4096, 1, 3): pairs=5 delta med calls/bytes/handler_ns=[5, -4899774, -4095215] break-even bytes/call=979954.8, ms at 100/1000 Mbit=78.396/7.840
     100 Mbit/s wins at .01/.1/1/10/50 ms per call: 5/5 5/5 5/5 5/5 5/5
     1000 Mbit/s wins at .01/.1/1/10/50 ms per call: 5/5 5/5 5/5 0/5 0/5
@@ -28,6 +52,14 @@ lr577/raw/native.log
     100 Mbit/s wins at .01/.1/1/10/50 ms per call: 5/5 5/5 5/5 5/5 0/5
     1000 Mbit/s wins at .01/.1/1/10/50 ms per call: 5/5 5/5 5/5 0/5 0/5
     8000 Mbit/s wins at .01/.1/1/10/50 ms per call: 5/5 5/5 0/5 0/5 0/5
+  ('base', 4096, 8, 1): pairs=5 delta med calls/bytes/handler_ns=[42, -682766, -596641] break-even bytes/call=16256.3, ms at 100/1000 Mbit=1.301/0.130
+    100 Mbit/s wins at .01/.1/1/10/50 ms per call: 5/5 5/5 5/5 0/5 0/5
+    1000 Mbit/s wins at .01/.1/1/10/50 ms per call: 5/5 5/5 0/5 0/5 0/5
+    8000 Mbit/s wins at .01/.1/1/10/50 ms per call: 5/5 0/5 0/5 0/5 0/5
+  ('base', 4096, 8, 2): pairs=5 delta med calls/bytes/handler_ns=[68, 1232226, 1473358]
+    100 Mbit/s wins at .01/.1/1/10/50 ms per call: 0/5 0/5 0/5 0/5 0/5
+    1000 Mbit/s wins at .01/.1/1/10/50 ms per call: 0/5 0/5 0/5 0/5 0/5
+    8000 Mbit/s wins at .01/.1/1/10/50 ms per call: 0/5 0/5 0/5 0/5 0/5
   ('base', 4096, 8, 3): pairs=5 delta med calls/bytes/handler_ns=[68, 1232226, 1077998]
     100 Mbit/s wins at .01/.1/1/10/50 ms per call: 0/5 0/5 0/5 0/5 0/5
     1000 Mbit/s wins at .01/.1/1/10/50 ms per call: 0/5 0/5 0/5 0/5 0/5
@@ -37,11 +69,27 @@ lr578/raw/native.log
     100 Mbit/s wins at .01/.1/1/10/50 ms per call: 0/5 0/5 0/5 0/5 0/5
     1000 Mbit/s wins at .01/.1/1/10/50 ms per call: 0/5 0/5 0/5 0/5 0/5
     8000 Mbit/s wins at .01/.1/1/10/50 ms per call: 0/5 0/5 0/5 0/5 0/5
+  ('source-a', 4096, 1, 1): pairs=5 delta med calls/bytes/handler_ns=[12, -288302, -2913840] break-even bytes/call=24025.2, ms at 100/1000 Mbit=1.922/0.192
+    100 Mbit/s wins at .01/.1/1/10/50 ms per call: 5/5 5/5 5/5 0/5 0/5
+    1000 Mbit/s wins at .01/.1/1/10/50 ms per call: 5/5 5/5 0/5 0/5 0/5
+    8000 Mbit/s wins at .01/.1/1/10/50 ms per call: 5/5 0/5 0/5 0/5 0/5
+  ('source-a', 4096, 1, 2): pairs=5 delta med calls/bytes/handler_ns=[12, -288302, -2916025] break-even bytes/call=24025.2, ms at 100/1000 Mbit=1.922/0.192
+    100 Mbit/s wins at .01/.1/1/10/50 ms per call: 5/5 5/5 5/5 0/5 0/5
+    1000 Mbit/s wins at .01/.1/1/10/50 ms per call: 5/5 5/5 0/5 0/5 0/5
+    8000 Mbit/s wins at .01/.1/1/10/50 ms per call: 5/5 0/5 0/5 0/5 0/5
   ('source-a', 4096, 1, 3): pairs=5 delta med calls/bytes/handler_ns=[12, -288302, -2722544] break-even bytes/call=24025.2, ms at 100/1000 Mbit=1.922/0.192
     100 Mbit/s wins at .01/.1/1/10/50 ms per call: 5/5 5/5 5/5 0/5 0/5
     1000 Mbit/s wins at .01/.1/1/10/50 ms per call: 5/5 5/5 0/5 0/5 0/5
     8000 Mbit/s wins at .01/.1/1/10/50 ms per call: 5/5 0/5 0/5 0/5 0/5
   ('source-a', 4096, 8, 0): pairs=5 delta med calls/bytes/handler_ns=[0, 0, -143626]
+    100 Mbit/s wins at .01/.1/1/10/50 ms per call: 0/5 0/5 0/5 0/5 0/5
+    1000 Mbit/s wins at .01/.1/1/10/50 ms per call: 0/5 0/5 0/5 0/5 0/5
+    8000 Mbit/s wins at .01/.1/1/10/50 ms per call: 0/5 0/5 0/5 0/5 0/5
+  ('source-a', 4096, 8, 1): pairs=5 delta med calls/bytes/handler_ns=[0, 0, -25490]
+    100 Mbit/s wins at .01/.1/1/10/50 ms per call: 0/5 0/5 0/5 0/5 0/5
+    1000 Mbit/s wins at .01/.1/1/10/50 ms per call: 0/5 0/5 0/5 0/5 0/5
+    8000 Mbit/s wins at .01/.1/1/10/50 ms per call: 0/5 0/5 0/5 0/5 0/5
+  ('source-a', 4096, 8, 2): pairs=5 delta med calls/bytes/handler_ns=[0, 0, 6803]
     100 Mbit/s wins at .01/.1/1/10/50 ms per call: 0/5 0/5 0/5 0/5 0/5
     1000 Mbit/s wins at .01/.1/1/10/50 ms per call: 0/5 0/5 0/5 0/5 0/5
     8000 Mbit/s wins at .01/.1/1/10/50 ms per call: 0/5 0/5 0/5 0/5 0/5
@@ -53,11 +101,27 @@ lr578/raw/native.log
     100 Mbit/s wins at .01/.1/1/10/50 ms per call: 0/5 0/5 0/5 0/5 0/5
     1000 Mbit/s wins at .01/.1/1/10/50 ms per call: 0/5 0/5 0/5 0/5 0/5
     8000 Mbit/s wins at .01/.1/1/10/50 ms per call: 0/5 0/5 0/5 0/5 0/5
+  ('source-a', 49152, 1, 1): pairs=5 delta med calls/bytes/handler_ns=[12, -166034, -1553232] break-even bytes/call=13836.2, ms at 100/1000 Mbit=1.107/0.111
+    100 Mbit/s wins at .01/.1/1/10/50 ms per call: 5/5 5/5 5/5 0/5 0/5
+    1000 Mbit/s wins at .01/.1/1/10/50 ms per call: 5/5 5/5 0/5 0/5 0/5
+    8000 Mbit/s wins at .01/.1/1/10/50 ms per call: 5/5 0/5 0/5 0/5 0/5
+  ('source-a', 49152, 1, 2): pairs=5 delta med calls/bytes/handler_ns=[12, -166034, -1250995] break-even bytes/call=13836.2, ms at 100/1000 Mbit=1.107/0.111
+    100 Mbit/s wins at .01/.1/1/10/50 ms per call: 5/5 5/5 5/5 0/5 0/5
+    1000 Mbit/s wins at .01/.1/1/10/50 ms per call: 5/5 5/5 0/5 0/5 0/5
+    8000 Mbit/s wins at .01/.1/1/10/50 ms per call: 5/5 0/5 0/5 0/5 0/5
   ('source-a', 49152, 1, 3): pairs=5 delta med calls/bytes/handler_ns=[12, -166034, -1590618] break-even bytes/call=13836.2, ms at 100/1000 Mbit=1.107/0.111
     100 Mbit/s wins at .01/.1/1/10/50 ms per call: 5/5 5/5 5/5 0/5 0/5
     1000 Mbit/s wins at .01/.1/1/10/50 ms per call: 5/5 5/5 0/5 0/5 0/5
     8000 Mbit/s wins at .01/.1/1/10/50 ms per call: 5/5 0/5 0/5 0/5 0/5
   ('source-a', 49152, 8, 0): pairs=5 delta med calls/bytes/handler_ns=[0, 0, -81974]
+    100 Mbit/s wins at .01/.1/1/10/50 ms per call: 0/5 0/5 0/5 0/5 0/5
+    1000 Mbit/s wins at .01/.1/1/10/50 ms per call: 0/5 0/5 0/5 0/5 0/5
+    8000 Mbit/s wins at .01/.1/1/10/50 ms per call: 0/5 0/5 0/5 0/5 0/5
+  ('source-a', 49152, 8, 1): pairs=5 delta med calls/bytes/handler_ns=[0, 0, 135854]
+    100 Mbit/s wins at .01/.1/1/10/50 ms per call: 0/5 0/5 0/5 0/5 0/5
+    1000 Mbit/s wins at .01/.1/1/10/50 ms per call: 0/5 0/5 0/5 0/5 0/5
+    8000 Mbit/s wins at .01/.1/1/10/50 ms per call: 0/5 0/5 0/5 0/5 0/5
+  ('source-a', 49152, 8, 2): pairs=5 delta med calls/bytes/handler_ns=[0, 0, -26172]
     100 Mbit/s wins at .01/.1/1/10/50 ms per call: 0/5 0/5 0/5 0/5 0/5
     1000 Mbit/s wins at .01/.1/1/10/50 ms per call: 0/5 0/5 0/5 0/5 0/5
     8000 Mbit/s wins at .01/.1/1/10/50 ms per call: 0/5 0/5 0/5 0/5 0/5
@@ -69,11 +133,27 @@ lr578/raw/native.log
     100 Mbit/s wins at .01/.1/1/10/50 ms per call: 0/5 0/5 0/5 0/5 0/5
     1000 Mbit/s wins at .01/.1/1/10/50 ms per call: 0/5 0/5 0/5 0/5 0/5
     8000 Mbit/s wins at .01/.1/1/10/50 ms per call: 0/5 0/5 0/5 0/5 0/5
+  ('source-b', 4096, 1, 1): pairs=5 delta med calls/bytes/handler_ns=[12, -309035, -3302537] break-even bytes/call=25752.9, ms at 100/1000 Mbit=2.060/0.206
+    100 Mbit/s wins at .01/.1/1/10/50 ms per call: 5/5 5/5 5/5 0/5 0/5
+    1000 Mbit/s wins at .01/.1/1/10/50 ms per call: 5/5 5/5 0/5 0/5 0/5
+    8000 Mbit/s wins at .01/.1/1/10/50 ms per call: 5/5 0/5 0/5 0/5 0/5
+  ('source-b', 4096, 1, 2): pairs=5 delta med calls/bytes/handler_ns=[12, -309035, -3016595] break-even bytes/call=25752.9, ms at 100/1000 Mbit=2.060/0.206
+    100 Mbit/s wins at .01/.1/1/10/50 ms per call: 5/5 5/5 5/5 0/5 0/5
+    1000 Mbit/s wins at .01/.1/1/10/50 ms per call: 5/5 5/5 0/5 0/5 0/5
+    8000 Mbit/s wins at .01/.1/1/10/50 ms per call: 5/5 0/5 0/5 0/5 0/5
   ('source-b', 4096, 1, 3): pairs=5 delta med calls/bytes/handler_ns=[12, -309035, -3283533] break-even bytes/call=25752.9, ms at 100/1000 Mbit=2.060/0.206
     100 Mbit/s wins at .01/.1/1/10/50 ms per call: 5/5 5/5 5/5 0/5 0/5
     1000 Mbit/s wins at .01/.1/1/10/50 ms per call: 5/5 5/5 0/5 0/5 0/5
     8000 Mbit/s wins at .01/.1/1/10/50 ms per call: 5/5 0/5 0/5 0/5 0/5
   ('source-b', 4096, 8, 0): pairs=5 delta med calls/bytes/handler_ns=[0, 0, 236148]
+    100 Mbit/s wins at .01/.1/1/10/50 ms per call: 0/5 0/5 0/5 0/5 0/5
+    1000 Mbit/s wins at .01/.1/1/10/50 ms per call: 0/5 0/5 0/5 0/5 0/5
+    8000 Mbit/s wins at .01/.1/1/10/50 ms per call: 0/5 0/5 0/5 0/5 0/5
+  ('source-b', 4096, 8, 1): pairs=5 delta med calls/bytes/handler_ns=[0, 0, 472679]
+    100 Mbit/s wins at .01/.1/1/10/50 ms per call: 0/5 0/5 0/5 0/5 0/5
+    1000 Mbit/s wins at .01/.1/1/10/50 ms per call: 0/5 0/5 0/5 0/5 0/5
+    8000 Mbit/s wins at .01/.1/1/10/50 ms per call: 0/5 0/5 0/5 0/5 0/5
+  ('source-b', 4096, 8, 2): pairs=5 delta med calls/bytes/handler_ns=[0, 0, 1453]
     100 Mbit/s wins at .01/.1/1/10/50 ms per call: 0/5 0/5 0/5 0/5 0/5
     1000 Mbit/s wins at .01/.1/1/10/50 ms per call: 0/5 0/5 0/5 0/5 0/5
     8000 Mbit/s wins at .01/.1/1/10/50 ms per call: 0/5 0/5 0/5 0/5 0/5
@@ -85,11 +165,27 @@ lr578/raw/native.log
     100 Mbit/s wins at .01/.1/1/10/50 ms per call: 0/5 0/5 0/5 0/5 0/5
     1000 Mbit/s wins at .01/.1/1/10/50 ms per call: 0/5 0/5 0/5 0/5 0/5
     8000 Mbit/s wins at .01/.1/1/10/50 ms per call: 0/5 0/5 0/5 0/5 0/5
+  ('source-b', 49152, 1, 1): pairs=5 delta med calls/bytes/handler_ns=[12, -188044, -1607655] break-even bytes/call=15670.3, ms at 100/1000 Mbit=1.254/0.125
+    100 Mbit/s wins at .01/.1/1/10/50 ms per call: 5/5 5/5 5/5 0/5 0/5
+    1000 Mbit/s wins at .01/.1/1/10/50 ms per call: 5/5 5/5 0/5 0/5 0/5
+    8000 Mbit/s wins at .01/.1/1/10/50 ms per call: 5/5 0/5 0/5 0/5 0/5
+  ('source-b', 49152, 1, 2): pairs=5 delta med calls/bytes/handler_ns=[12, -188044, -1514824] break-even bytes/call=15670.3, ms at 100/1000 Mbit=1.254/0.125
+    100 Mbit/s wins at .01/.1/1/10/50 ms per call: 5/5 5/5 5/5 0/5 0/5
+    1000 Mbit/s wins at .01/.1/1/10/50 ms per call: 5/5 5/5 0/5 0/5 0/5
+    8000 Mbit/s wins at .01/.1/1/10/50 ms per call: 5/5 0/5 0/5 0/5 0/5
   ('source-b', 49152, 1, 3): pairs=5 delta med calls/bytes/handler_ns=[12, -188044, -1826840] break-even bytes/call=15670.3, ms at 100/1000 Mbit=1.254/0.125
     100 Mbit/s wins at .01/.1/1/10/50 ms per call: 5/5 5/5 5/5 0/5 0/5
     1000 Mbit/s wins at .01/.1/1/10/50 ms per call: 5/5 5/5 0/5 0/5 0/5
     8000 Mbit/s wins at .01/.1/1/10/50 ms per call: 5/5 0/5 0/5 0/5 0/5
   ('source-b', 49152, 8, 0): pairs=5 delta med calls/bytes/handler_ns=[0, 0, 64976]
+    100 Mbit/s wins at .01/.1/1/10/50 ms per call: 0/5 0/5 0/5 0/5 0/5
+    1000 Mbit/s wins at .01/.1/1/10/50 ms per call: 0/5 0/5 0/5 0/5 0/5
+    8000 Mbit/s wins at .01/.1/1/10/50 ms per call: 0/5 0/5 0/5 0/5 0/5
+  ('source-b', 49152, 8, 1): pairs=5 delta med calls/bytes/handler_ns=[0, 0, -507024]
+    100 Mbit/s wins at .01/.1/1/10/50 ms per call: 0/5 0/5 0/5 0/5 0/5
+    1000 Mbit/s wins at .01/.1/1/10/50 ms per call: 0/5 0/5 0/5 0/5 0/5
+    8000 Mbit/s wins at .01/.1/1/10/50 ms per call: 0/5 0/5 0/5 0/5 0/5
+  ('source-b', 49152, 8, 2): pairs=5 delta med calls/bytes/handler_ns=[0, 0, 9285]
     100 Mbit/s wins at .01/.1/1/10/50 ms per call: 0/5 0/5 0/5 0/5 0/5
     1000 Mbit/s wins at .01/.1/1/10/50 ms per call: 0/5 0/5 0/5 0/5 0/5
     8000 Mbit/s wins at .01/.1/1/10/50 ms per call: 0/5 0/5 0/5 0/5 0/5
@@ -102,11 +198,27 @@ lr579/raw/native.log
     100 Mbit/s wins at .01/.1/1/10/50 ms per call: 0/4 0/4 0/4 0/4 0/4
     1000 Mbit/s wins at .01/.1/1/10/50 ms per call: 0/4 0/4 0/4 0/4 0/4
     8000 Mbit/s wins at .01/.1/1/10/50 ms per call: 0/4 0/4 0/4 0/4 0/4
+  ('base', 4096, 1, 1): pairs=4 delta med calls/bytes/handler_ns=[-3.0, -65536.0, -17645622.0]
+    100 Mbit/s wins at .01/.1/1/10/50 ms per call: 4/4 4/4 4/4 4/4 4/4
+    1000 Mbit/s wins at .01/.1/1/10/50 ms per call: 4/4 4/4 4/4 4/4 4/4
+    8000 Mbit/s wins at .01/.1/1/10/50 ms per call: 4/4 4/4 4/4 4/4 4/4
+  ('base', 4096, 1, 2): pairs=4 delta med calls/bytes/handler_ns=[0.0, 0.0, -1773087.5]
+    100 Mbit/s wins at .01/.1/1/10/50 ms per call: 0/4 0/4 0/4 0/4 0/4
+    1000 Mbit/s wins at .01/.1/1/10/50 ms per call: 0/4 0/4 0/4 0/4 0/4
+    8000 Mbit/s wins at .01/.1/1/10/50 ms per call: 0/4 0/4 0/4 0/4 0/4
   ('base', 4096, 1, 3): pairs=4 delta med calls/bytes/handler_ns=[0.0, 0.0, -918312.0]
     100 Mbit/s wins at .01/.1/1/10/50 ms per call: 0/4 0/4 0/4 0/4 0/4
     1000 Mbit/s wins at .01/.1/1/10/50 ms per call: 0/4 0/4 0/4 0/4 0/4
     8000 Mbit/s wins at .01/.1/1/10/50 ms per call: 0/4 0/4 0/4 0/4 0/4
   ('base', 4096, 8, 0): pairs=4 delta med calls/bytes/handler_ns=[0.0, 0.0, -659982.0]
+    100 Mbit/s wins at .01/.1/1/10/50 ms per call: 0/4 0/4 0/4 0/4 0/4
+    1000 Mbit/s wins at .01/.1/1/10/50 ms per call: 0/4 0/4 0/4 0/4 0/4
+    8000 Mbit/s wins at .01/.1/1/10/50 ms per call: 0/4 0/4 0/4 0/4 0/4
+  ('base', 4096, 8, 1): pairs=4 delta med calls/bytes/handler_ns=[0.0, 0.0, 406802.0]
+    100 Mbit/s wins at .01/.1/1/10/50 ms per call: 0/4 0/4 0/4 0/4 0/4
+    1000 Mbit/s wins at .01/.1/1/10/50 ms per call: 0/4 0/4 0/4 0/4 0/4
+    8000 Mbit/s wins at .01/.1/1/10/50 ms per call: 0/4 0/4 0/4 0/4 0/4
+  ('base', 4096, 8, 2): pairs=4 delta med calls/bytes/handler_ns=[0.0, 0.0, -17378.5]
     100 Mbit/s wins at .01/.1/1/10/50 ms per call: 0/4 0/4 0/4 0/4 0/4
     1000 Mbit/s wins at .01/.1/1/10/50 ms per call: 0/4 0/4 0/4 0/4 0/4
     8000 Mbit/s wins at .01/.1/1/10/50 ms per call: 0/4 0/4 0/4 0/4 0/4
