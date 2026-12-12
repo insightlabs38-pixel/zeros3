@@ -1,0 +1,44 @@
+=== RUN   TestLR650CurrentRepeatHistoricalPromotionLifecycle
+=== RUN   TestLR650CurrentRepeatHistoricalPromotionLifecycle/curl-stock
+    lr650_test.go:172: LR650 row curl-stock round=0 copied=0 copy_get=0 maintenance_get=25233881 maintenance_put=12604396 cumulative_get=25233881 cumulative_put=12604396 local_delta=8192 payload_objects=2 actual_new_packs=1
+    lr650_test.go:172: LR650 row curl-stock round=1 copied=0 copy_get=0 maintenance_get=25342054 maintenance_put=12604668 cumulative_get=50575935 cumulative_put=25209064 local_delta=16384 payload_objects=3 actual_new_packs=1
+    lr650_test.go:172: LR650 row curl-stock round=2 copied=0 copy_get=0 maintenance_get=25251773 maintenance_put=12604328 cumulative_get=75827708 cumulative_put=37813392 local_delta=24576 payload_objects=4 actual_new_packs=1
+=== RUN   TestLR650CurrentRepeatHistoricalPromotionLifecycle/curl-stock-shadow
+    lr650_test.go:172: LR650 row curl-stock-shadow round=0 copied=685073 copy_get=1540096 maintenance_get=2251018 maintenance_put=685901 cumulative_get=2251018 cumulative_put=685901 local_delta=16384 payload_objects=2 actual_new_packs=1
+    lr650_test.go:172: LR650 row curl-stock-shadow round=1 copied=685073 copy_get=1540096 maintenance_get=3080192 maintenance_put=0 cumulative_get=5331210 cumulative_put=685901 local_delta=20480 payload_objects=2 actual_new_packs=0
+    lr650_test.go:172: LR650 row curl-stock-shadow round=2 copied=685073 copy_get=1409024 maintenance_get=2949120 maintenance_put=0 cumulative_get=8280330 cumulative_put=685901 local_delta=24576 payload_objects=2 actual_new_packs=0
+=== RUN   TestLR650CurrentRepeatHistoricalPromotionLifecycle/curl-copy-no-ahead
+    lr650_test.go:172: LR650 row curl-copy-no-ahead round=0 copied=685073 copy_get=688128 maintenance_get=1399050 maintenance_put=685901 cumulative_get=1399050 cumulative_put=685901 local_delta=16384 payload_objects=2 actual_new_packs=1
+    lr650_test.go:172: LR650 row curl-copy-no-ahead round=1 copied=685073 copy_get=704512 maintenance_get=2244608 maintenance_put=0 cumulative_get=3643658 cumulative_put=685901 local_delta=20480 payload_objects=2 actual_new_packs=0
+    lr650_test.go:172: LR650 row curl-copy-no-ahead round=2 copied=685073 copy_get=704512 maintenance_get=2244608 maintenance_put=0 cumulative_get=5888266 cumulative_put=685901 local_delta=24576 payload_objects=2 actual_new_packs=0
+=== RUN   TestLR650CurrentRepeatHistoricalPromotionLifecycle/curl-maintenance-no-ahead
+    lr650_test.go:172: LR650 row curl-maintenance-no-ahead round=0 copied=685073 copy_get=688128 maintenance_get=1399050 maintenance_put=685901 cumulative_get=1399050 cumulative_put=685901 local_delta=16384 payload_objects=2 actual_new_packs=1
+    lr650_test.go:172: LR650 row curl-maintenance-no-ahead round=1 copied=685073 copy_get=704512 maintenance_get=1392640 maintenance_put=0 cumulative_get=2791690 cumulative_put=685901 local_delta=20480 payload_objects=2 actual_new_packs=0
+    lr650_test.go:172: LR650 row curl-maintenance-no-ahead round=2 copied=685073 copy_get=704512 maintenance_get=1409024 maintenance_put=0 cumulative_get=4200714 cumulative_put=685901 local_delta=24576 payload_objects=2 actual_new_packs=0
+=== RUN   TestLR650CurrentRepeatHistoricalPromotionLifecycle/zstd-stock
+    lr650_test.go:172: LR650 row zstd-stock round=0 copied=0 copy_get=0 maintenance_get=14098419 maintenance_put=6998304 cumulative_get=14098419 cumulative_put=6998304 local_delta=8192 payload_objects=2 actual_new_packs=1
+    lr650_test.go:172: LR650 row zstd-stock round=1 copied=0 copy_get=0 maintenance_get=14021962 maintenance_put=6998168 cumulative_get=28120381 cumulative_put=13996472 local_delta=16384 payload_objects=3 actual_new_packs=1
+    lr650_test.go:172: LR650 row zstd-stock round=2 copied=0 copy_get=0 maintenance_get=14030959 maintenance_put=6998236 cumulative_get=42151340 cumulative_put=20994708 local_delta=24576 payload_objects=4 actual_new_packs=1
+=== RUN   TestLR650CurrentRepeatHistoricalPromotionLifecycle/zstd-stock-shadow
+    lr650_test.go:172: LR650 row zstd-stock-shadow round=0 copied=685073 copy_get=1458176 maintenance_get=2245752 maintenance_put=685833 cumulative_get=2245752 cumulative_put=685833 local_delta=16384 payload_objects=2 actual_new_packs=1
+    lr650_test.go:172: LR650 row zstd-stock-shadow round=1 copied=685073 copy_get=1277952 maintenance_get=2359296 maintenance_put=0 cumulative_get=4605048 cumulative_put=685833 local_delta=20480 payload_objects=2 actual_new_packs=0
+    lr650_test.go:172: LR650 row zstd-stock-shadow round=2 copied=685073 copy_get=1081344 maintenance_get=2359296 maintenance_put=0 cumulative_get=6964344 cumulative_put=685833 local_delta=24576 payload_objects=2 actual_new_packs=0
+=== RUN   TestLR650CurrentRepeatHistoricalPromotionLifecycle/zstd-copy-no-ahead
+    lr650_test.go:172: LR650 row zstd-copy-no-ahead round=0 copied=685073 copy_get=688128 maintenance_get=1475704 maintenance_put=685833 cumulative_get=1475704 cumulative_put=685833 local_delta=16384 payload_objects=2 actual_new_packs=1
+    lr650_test.go:172: LR650 row zstd-copy-no-ahead round=1 copied=685073 copy_get=688128 maintenance_get=2146304 maintenance_put=0 cumulative_get=3622008 cumulative_put=685833 local_delta=20480 payload_objects=2 actual_new_packs=0
+    lr650_test.go:172: LR650 row zstd-copy-no-ahead round=2 copied=685073 copy_get=704512 maintenance_get=1982464 maintenance_put=0 cumulative_get=5604472 cumulative_put=685833 local_delta=24576 payload_objects=2 actual_new_packs=0
+=== RUN   TestLR650CurrentRepeatHistoricalPromotionLifecycle/zstd-maintenance-no-ahead
+    lr650_test.go:172: LR650 row zstd-maintenance-no-ahead round=0 copied=685073 copy_get=688128 maintenance_get=1475704 maintenance_put=685833 cumulative_get=1475704 cumulative_put=685833 local_delta=16384 payload_objects=2 actual_new_packs=1
+    lr650_test.go:172: LR650 row zstd-maintenance-no-ahead round=1 copied=685073 copy_get=688128 maintenance_get=1376256 maintenance_put=0 cumulative_get=2851960 cumulative_put=685833 local_delta=20480 payload_objects=2 actual_new_packs=0
+    lr650_test.go:172: LR650 row zstd-maintenance-no-ahead round=2 copied=685073 copy_get=704512 maintenance_get=1392640 maintenance_put=0 cumulative_get=4244600 cumulative_put=685833 local_delta=24576 payload_objects=2 actual_new_packs=0
+--- PASS: TestLR650CurrentRepeatHistoricalPromotionLifecycle (5.92s)
+    --- PASS: TestLR650CurrentRepeatHistoricalPromotionLifecycle/curl-stock (1.25s)
+    --- PASS: TestLR650CurrentRepeatHistoricalPromotionLifecycle/curl-stock-shadow (0.82s)
+    --- PASS: TestLR650CurrentRepeatHistoricalPromotionLifecycle/curl-copy-no-ahead (0.66s)
+    --- PASS: TestLR650CurrentRepeatHistoricalPromotionLifecycle/curl-maintenance-no-ahead (0.59s)
+    --- PASS: TestLR650CurrentRepeatHistoricalPromotionLifecycle/zstd-stock (1.26s)
+    --- PASS: TestLR650CurrentRepeatHistoricalPromotionLifecycle/zstd-stock-shadow (0.44s)
+    --- PASS: TestLR650CurrentRepeatHistoricalPromotionLifecycle/zstd-copy-no-ahead (0.42s)
+    --- PASS: TestLR650CurrentRepeatHistoricalPromotionLifecycle/zstd-maintenance-no-ahead (0.45s)
+PASS
+ok  	zeros3	5.940s
