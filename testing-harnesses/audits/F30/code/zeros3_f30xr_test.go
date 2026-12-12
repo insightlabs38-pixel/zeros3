@@ -936,8 +936,9 @@ type xdNext struct {
 	sealed bool
 }
 
-// xdLogRecMax bounds one log record (the store's pack record limit is 1 MiB).
-const xdLogRecMax = 256 << 10
+// xdLogRecMax bounds one log record: the store refuses records over 256 KiB
+// (cdcMaxChunkSize); one more page of entries may follow the threshold.
+const xdLogRecMax = 128 << 10
 
 func (d *xdObj) prepare(b *xrBatch, forceSeal bool) (xdNext, error) {
 	P := d.m.p.page

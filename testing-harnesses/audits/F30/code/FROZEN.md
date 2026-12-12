@@ -86,3 +86,10 @@ same fractions). Other hooks are checked as killed only.
 Objective = write amplification (device bytes / logical bytes); constraint =
 cold 4 KiB read p50 <= 1.5x the fastest candidate; candidates = the eight dev
 variants. The chooser sees only the first quarter of the workload.
+
+## Post-freeze prototype fixes (rules unchanged)
+- 12:13Z: log overlay records were split at 256 KiB, but the store refuses
+  records over 256 KiB, so large bursts failed to flush (dev policy run). The
+  split threshold is now 128 KiB. Block and policy runs were restarted from
+  scratch on the fixed binary; crash, ENOSPC, file system, whole-object and GC
+  confirm runs do not reach that size and were kept.
