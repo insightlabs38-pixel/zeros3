@@ -45527,8 +45527,8 @@ func (s *Store) maintRotate(tg *tierTargets, pr *PlacementReport) {
 // 4e), plus the sampled compression saving of its live records, less a
 // pack's fixed cost (segPackCost). It is sealed once that gain is at least
 // archiveMinBenefit of the segment (the share the compressing pass admits)
-// and gain x quiet time reaches segRotateRent, the rent the 8 MiB rule
-// already pays (archiveMinBenefit of segMinSealBytes for an hour): a segment
+// and gain x quiet time reaches the rent the 8 MiB rule already pays
+// (archiveMinBenefit of segMinSealBytes for segRotateRentHours): a segment
 // holding back 1 MiB is sealed after two quiet hours, 64 KiB after 32; one
 // whose live records do not compress never is, unless enough of it dies.
 // Quiet time runs from the segment file's last modification (its last
@@ -45548,7 +45548,8 @@ func (s *Store) maintRotateQuiet(rep *MaintReport, live *liveSet, blockLog uint8
 	var es []packEntry
 	_, err := s.segs.rotate(func(sq uint64, entries []packEntry, sz int64) bool {
 		seq, size = sq, sz
-		if sz < segMinSealBytes && live != nil && (s.rotGain.seq != sq || s.rotGain.size != sz) {
+		g := s.rotGain
+		if sz < segMinSealBytes && live != nil && (g.seq != sq || g.size != sz || !g.exact && s.rotSeq == sq && s.rotSize == sz) {
 			es = slices.Clone(entries)
 		}
 		return false
@@ -45563,6 +45564,7 @@ func (s *Store) maintRotateQuiet(rep *MaintReport, live *liveSet, blockLog uint8
 	g := s.rotGain
 	if es != nil {
 		g = s.segPrice(seq, size, es, live, blockLog)
+		g.exact = quiet // every record predates the mark: none counted dead for being newer
 	} else if g.seq != seq || g.size != size {
 		g = segGain{seq: seq, size: size} // not priced (no undamaged mark): never due
 	} else if fi, err := os.Stat(segPath(s.root, seq, g.v2)); err == nil {
@@ -45595,8 +45597,8 @@ func (s *Store) maintRotateQuiet(rep *MaintReport, live *liveSet, blockLog uint8
 	}
 }
 
-// segRotateRentHours scales segRotateRent (a variable so tests shrink it), and
-// maintNow is the clock quiet time is read against (a test seam).
+// segRotateRentHours is the rent's time factor, in hours (a variable so tests
+// shrink it), and maintNow is the clock quiet time is read against (a test seam).
 var (
 	segRotateRentHours = 1.0
 	maintNow           = time.Now
@@ -45614,10 +45616,11 @@ type segGain struct {
 	gain  int64     // bytes a seal plus its compressing pass would free, less segPackCost
 	mtime time.Time // the segment file's last modification
 	v2    bool      // the segment's pack format (its file name)
+	exact bool      // priced at a quiet look (a growing segment's newest records may postdate the mark)
 }
 
-// dueAt is when the segment's rent reaches segRotateRent; false when a seal
-// would not pay at all.
+// dueAt is when the segment's gain x quiet time reaches the rent; false when a
+// seal would not pay at all.
 func (g segGain) dueAt() (time.Time, bool) {
 	if g.mtime.IsZero() || g.gain <= 0 || float64(g.gain) < archiveMinBenefit*float64(g.size) {
 		return time.Time{}, false
@@ -46152,7 +46155,7 @@ func (s *Store) maintSelectPacks(ep *maintEpoch, live *liveSet, held map[[2]stri
 		}
 		reclaim := opt.GC && u.fullyDead() || opt.Repack && u.partiallyDead() && u.Utilization*100 < float64(opt.MaxLivePercent)
 		probe := rawOn && !reclaim && u.rawCandidate()
-		if rawOn && !reclaim && !held[id] && u.LiveRecords > 0 && u.Size < archiveConsolidateBelow {
+		if rawOn && !reclaim && !held[id] && u.tier == tierHot && u.LiveRecords > 0 && u.Size < archiveConsolidateBelow {
 			small = append(small, u)
 		}
 		if !reclaim && !probe {
@@ -46267,8 +46270,9 @@ func (s *Store) maintScreenRaw(st *packState, live *liveSet, raw []packUsage, bl
 // Small-pack merge (DF85). Sealing a small quiet segment (maintRotateQuiet)
 // makes a pack per quiet period of a store that writes little: a pack a day
 // for one written to daily, thousands in a decade, each with its fixed bytes,
-// a partly used filesystem block, an open-time and a read-path cost. Once a
-// tier holds smallMergeFanIn live packs below archiveConsolidateBelow (the
+// a partly used filesystem block, an open-time and a read-path cost. Only the
+// hot tier, where segments seal, is merged (archive tiers keep DF21's opt-in
+// consolidation). Once it holds smallMergeFanIn live packs below archiveConsolidateBelow (the
 // size a merged pack leaves the merge at), a pass merges smallMergeFanIn of
 // them consecutive in seal order (pack file time), the run with the fewest
 // bytes: a tiered merge, so a small pack's byte is rewritten about

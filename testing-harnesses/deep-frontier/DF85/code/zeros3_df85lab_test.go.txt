@@ -6,7 +6,8 @@ package main
 // tree as zeros3_df85lab_test.go and build with -tags df85lab (code/lab.sh does both).
 //
 // DF85_MANIFEST: F29/F25 fetcher manifest rows (key, version_index, version, sha256, size, path), or
-// "synth:<kind>:<n>" for generated inputs (rand: incompressible, text: compressible small objects).
+// "synth:<kind>:<n>" for generated inputs (rand: incompressible, text: compressible small objects), or
+// "synth:zipf:<keys>:<versions>" (text versions of Zipf(1.1)-chosen keys: skewed overwrite lifetimes).
 // DF85_SCRIPT: comma-separated steps executed in order:
 //   put           every manifest row as the next version of its key (unchanged bytes skipped)
 //   putN:<k>      the next k versions round-robin over keys (low-ingest slices)
@@ -83,6 +84,27 @@ func df85Rows(t *testing.T, spec string) []df85Row {
 		r := rand.New(rand.NewSource(85))
 		var rows []df85Row
 		words := []string{"alpha", "beta", "gamma", "delta", "func", "return", "if", "else", "for", "range", "{", "}", "(", ")", "\n\t"}
+		if f[0] == "zipf" { // zipf:<keys>:<versions>: text versions, keys drawn Zipf(1.1): hot keys overwritten often
+			v, _ := strconv.Atoi(f[2])
+			z := rand.NewZipf(r, 1.1, 1, uint64(n-1))
+			perm := r.Perm(n) // hot keys spread over the key space
+			seen := map[string]int{}
+			for i := 0; i < v; i++ {
+				key := fmt.Sprintf("z%05d", perm[z.Uint64()])
+				size := 512 + r.Intn(12<<10)
+				b := make([]byte, 0, size+16)
+				for len(b) < size {
+					b = append(b, words[r.Intn(len(words))]...)
+					b = append(b, ' ')
+					if r.Intn(6) == 0 {
+						b = strconv.AppendInt(b, int64(r.Intn(1e6)), 10)
+					}
+				}
+				rows = append(rows, df85Row{key: key, vi: seen[key], body: b})
+				seen[key]++
+			}
+			return rows
+		}
 		for i := 0; i < n; i++ {
 			size := 512 + r.Intn(12<<10)
 			b := make([]byte, 0, size)
@@ -267,15 +289,29 @@ func (l *df85Lab) pass() MaintReport {
 	return rep
 }
 
-// age moves the store's segment files' modification times back by d: what the
+// age moves the modification times of the store's segment and pack files back
+// by d (each inode once: a sealed segment's pack is a hard link): what the
 // engine can see of d passing (only file times, never a lab clock in the engine).
 func (l *df85Lab) age(d time.Duration) {
-	es, _ := os.ReadDir(filepath.Join(l.dir, "segments"))
-	for _, e := range es {
-		p := filepath.Join(l.dir, "segments", e.Name())
-		if fi, err := os.Stat(p); err == nil {
+	seen := map[uint64]bool{}
+	for _, sub := range []string{"segments", "packs", "tiers"} {
+		filepath.WalkDir(filepath.Join(l.dir, sub), func(p string, e fs.DirEntry, err error) error {
+			if err != nil || e.IsDir() {
+				return nil
+			}
+			fi, err := os.Stat(p)
+			if err != nil {
+				return nil
+			}
+			if st, ok := fi.Sys().(*syscall.Stat_t); ok {
+				if seen[st.Ino] {
+					return nil
+				}
+				seen[st.Ino] = true
+			}
 			mustOK(l.t, os.Chtimes(p, fi.ModTime().Add(-d), fi.ModTime().Add(-d)))
-		}
+			return nil
+		})
 	}
 }
 
