@@ -1,0 +1,3 @@
+# MA2391: clean compact-only DF85 small-pack ordering
+
+Sort lightweight entries containing a timestamp and pack ordinal instead of moving entire usage records and hashing ordinal lookups at every comparison. Keep the original stable time/ID ordering, per-tier grouping, cost math, fan-in, selected exclusions, and physical rewrite behavior. The rolling-sum experiment is excluded. MA2386/MA2388 verified both hypothetical and applied physical plans; the measured benefit is selector CPU with many timestamps tied and ~5% allocation reduction, not whole maintenance. Require the actual DF85 merge/restart/crash controls, producer stamps, exact patch reapplication and two Linux builds. Pending.
