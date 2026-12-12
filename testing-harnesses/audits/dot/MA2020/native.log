@@ -1,0 +1,16 @@
+=== RUN   TestMA2020DiskWritesScratchExact
+    ma2020_test.go:66: MA2020 row stage=signed-whole rep=0 stock=false writes=265 gets=12 wire=4294236 alloc=24254968 cpu_ms=23.44 elapsed_ms=17.09
+    ma2020_test.go:75: MA2020 row stage=verify-deep rep=0 stock=false writes=787 gets=28 wire=13040108 alloc=81866992 cpu_ms=92.53 elapsed_ms=50.55
+    ma2020_test.go:66: MA2020 row stage=signed-whole rep=0 stock=true writes=265 gets=15 wire=4294236 alloc=24636752 cpu_ms=63.71 elapsed_ms=47.00
+    ma2020_test.go:75: MA2020 row stage=verify-deep rep=0 stock=true writes=787 gets=28 wire=13040108 alloc=85235664 cpu_ms=98.93 elapsed_ms=55.22
+    ma2020_test.go:66: MA2020 row stage=signed-whole rep=1 stock=true writes=265 gets=14 wire=4294236 alloc=23294440 cpu_ms=20.09 elapsed_ms=14.21
+    ma2020_test.go:75: MA2020 row stage=verify-deep rep=1 stock=true writes=787 gets=28 wire=13040108 alloc=87734824 cpu_ms=73.81 elapsed_ms=47.60
+    ma2020_test.go:66: MA2020 row stage=signed-whole rep=1 stock=false writes=265 gets=14 wire=4294236 alloc=20037000 cpu_ms=18.53 elapsed_ms=13.79
+    ma2020_test.go:75: MA2020 row stage=verify-deep rep=1 stock=false writes=787 gets=28 wire=13040108 alloc=72363416 cpu_ms=73.55 elapsed_ms=40.92
+    ma2020_test.go:66: MA2020 row stage=signed-whole rep=2 stock=false writes=265 gets=12 wire=4294236 alloc=18661032 cpu_ms=20.00 elapsed_ms=15.33
+    ma2020_test.go:75: MA2020 row stage=verify-deep rep=2 stock=false writes=787 gets=28 wire=13040108 alloc=69881696 cpu_ms=75.65 elapsed_ms=42.21
+    ma2020_test.go:66: MA2020 row stage=signed-whole rep=2 stock=true writes=265 gets=14 wire=4294236 alloc=27223536 cpu_ms=22.38 elapsed_ms=15.41
+    ma2020_test.go:75: MA2020 row stage=verify-deep rep=2 stock=true writes=787 gets=28 wire=13040108 alloc=86308560 cpu_ms=124.23 elapsed_ms=73.59
+--- PASS: TestMA2020DiskWritesScratchExact (3.50s)
+PASS
+ok  	zeros3	3.573s

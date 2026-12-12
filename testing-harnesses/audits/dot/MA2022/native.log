@@ -1,0 +1,52 @@
+=== RUN   TestMA2022HedgeSharedSpeculativePageWait
+    ma2022_test.go:125: MA2022 row short-solo rep=0 next=false readers=1 min_ns=5457390 median_ns=5457390 max_ns=5457390 gets=1 wire=262144
+    ma2022_test.go:125: MA2022 row short-solo rep=0 next=true readers=1 min_ns=5736051 median_ns=5736051 max_ns=5736051 gets=1 wire=262144
+    ma2022_test.go:125: MA2022 row short-solo rep=1 next=true readers=1 min_ns=5570378 median_ns=5570378 max_ns=5570378 gets=1 wire=262144
+    ma2022_test.go:125: MA2022 row short-solo rep=1 next=false readers=1 min_ns=5674499 median_ns=5674499 max_ns=5674499 gets=1 wire=262144
+    ma2022_test.go:125: MA2022 row short-solo rep=2 next=false readers=1 min_ns=5602006 median_ns=5602006 max_ns=5602006 gets=1 wire=262144
+    ma2022_test.go:125: MA2022 row short-solo rep=2 next=true readers=1 min_ns=5608255 median_ns=5608255 max_ns=5608255 gets=1 wire=262144
+    ma2022_test.go:125: MA2022 row short-solo rep=3 next=true readers=1 min_ns=5607434 median_ns=5607434 max_ns=5607434 gets=1 wire=262144
+    ma2022_test.go:125: MA2022 row short-solo rep=3 next=false readers=1 min_ns=5585732 median_ns=5585732 max_ns=5585732 gets=1 wire=262144
+    ma2022_test.go:125: MA2022 row short-solo rep=4 next=false readers=1 min_ns=5567804 median_ns=5567804 max_ns=5567804 gets=1 wire=262144
+    ma2022_test.go:125: MA2022 row short-solo rep=4 next=true readers=1 min_ns=5641099 median_ns=5641099 max_ns=5641099 gets=1 wire=262144
+    ma2022_test.go:125: MA2022 row short-solo rep=5 next=true readers=1 min_ns=5575325 median_ns=5575325 max_ns=5575325 gets=1 wire=262144
+    ma2022_test.go:125: MA2022 row short-solo rep=5 next=false readers=1 min_ns=5654405 median_ns=5654405 max_ns=5654405 gets=1 wire=262144
+    ma2022_test.go:125: MA2022 row slow-solo rep=0 next=false readers=1 min_ns=80942655 median_ns=80942655 max_ns=80942655 gets=1 wire=262144
+    ma2022_test.go:125: MA2022 row slow-solo rep=0 next=true readers=1 min_ns=23197473 median_ns=23197473 max_ns=23197473 gets=2 wire=278528
+    ma2022_test.go:125: MA2022 row slow-solo rep=1 next=true readers=1 min_ns=23122464 median_ns=23122464 max_ns=23122464 gets=2 wire=278528
+    ma2022_test.go:125: MA2022 row slow-solo rep=1 next=false readers=1 min_ns=80918808 median_ns=80918808 max_ns=80918808 gets=1 wire=262144
+    ma2022_test.go:125: MA2022 row slow-solo rep=2 next=false readers=1 min_ns=81036573 median_ns=81036573 max_ns=81036573 gets=1 wire=262144
+    ma2022_test.go:125: MA2022 row slow-solo rep=2 next=true readers=1 min_ns=23164683 median_ns=23164683 max_ns=23164683 gets=2 wire=278528
+    ma2022_test.go:125: MA2022 row slow-solo rep=3 next=true readers=1 min_ns=22913780 median_ns=22913780 max_ns=22913780 gets=2 wire=278528
+    ma2022_test.go:125: MA2022 row slow-solo rep=3 next=false readers=1 min_ns=80883635 median_ns=80883635 max_ns=80883635 gets=1 wire=262144
+    ma2022_test.go:125: MA2022 row slow-solo rep=4 next=false readers=1 min_ns=80871103 median_ns=80871103 max_ns=80871103 gets=1 wire=262144
+    ma2022_test.go:125: MA2022 row slow-solo rep=4 next=true readers=1 min_ns=22927196 median_ns=22927196 max_ns=22927196 gets=2 wire=278528
+    ma2022_test.go:125: MA2022 row slow-solo rep=5 next=true readers=1 min_ns=23164097 median_ns=23164097 max_ns=23164097 gets=2 wire=278528
+    ma2022_test.go:125: MA2022 row slow-solo rep=5 next=false readers=1 min_ns=121172872 median_ns=121172872 max_ns=121172872 gets=1 wire=262144
+    ma2022_test.go:125: MA2022 row slow-group8 rep=0 next=false readers=8 min_ns=114341002 median_ns=114563578 max_ns=115525758 gets=1 wire=262144
+    ma2022_test.go:125: MA2022 row slow-group8 rep=0 next=true readers=8 min_ns=25494325 median_ns=25594716 max_ns=25891564 gets=2 wire=278528
+    ma2022_test.go:125: MA2022 row slow-group8 rep=1 next=true readers=8 min_ns=23624748 median_ns=23788985 max_ns=23917539 gets=2 wire=278528
+    ma2022_test.go:125: MA2022 row slow-group8 rep=1 next=false readers=8 min_ns=80743015 median_ns=80853791 max_ns=81060463 gets=1 wire=262144
+    ma2022_test.go:125: MA2022 row slow-group8 rep=2 next=false readers=8 min_ns=81262556 median_ns=81483419 max_ns=81600776 gets=1 wire=262144
+    ma2022_test.go:125: MA2022 row slow-group8 rep=2 next=true readers=8 min_ns=24163770 median_ns=24325944 max_ns=24444293 gets=2 wire=278528
+    ma2022_test.go:125: MA2022 row slow-group8 rep=3 next=true readers=8 min_ns=22918227 median_ns=23269587 max_ns=23301124 gets=2 wire=278528
+    ma2022_test.go:125: MA2022 row slow-group8 rep=3 next=false readers=8 min_ns=80513644 median_ns=80646138 max_ns=80661402 gets=1 wire=262144
+    ma2022_test.go:125: MA2022 row slow-group8 rep=4 next=false readers=8 min_ns=80806440 median_ns=80816636 max_ns=80826426 gets=1 wire=262144
+    ma2022_test.go:125: MA2022 row slow-group8 rep=4 next=true readers=8 min_ns=22879744 median_ns=22953556 max_ns=23027217 gets=2 wire=278528
+    ma2022_test.go:125: MA2022 row slow-group8 rep=5 next=true readers=8 min_ns=20667819 median_ns=23665078 max_ns=23682574 gets=2 wire=278528
+    ma2022_test.go:125: MA2022 row slow-group8 rep=5 next=false readers=8 min_ns=80805142 median_ns=80926149 max_ns=80935222 gets=1 wire=262144
+    ma2022_test.go:125: MA2022 row correlated-group8 rep=0 next=false readers=8 min_ns=80912036 median_ns=80923354 max_ns=80930804 gets=1 wire=262144
+    ma2022_test.go:125: MA2022 row correlated-group8 rep=0 next=true readers=8 min_ns=81143313 median_ns=81258718 max_ns=81269653 gets=2 wire=278528
+    ma2022_test.go:125: MA2022 row correlated-group8 rep=1 next=true readers=8 min_ns=82858510 median_ns=82979292 max_ns=83048391 gets=2 wire=278528
+    ma2022_test.go:125: MA2022 row correlated-group8 rep=1 next=false readers=8 min_ns=80832662 median_ns=80844009 max_ns=80857409 gets=1 wire=262144
+    ma2022_test.go:125: MA2022 row correlated-group8 rep=2 next=false readers=8 min_ns=80980044 median_ns=80991221 max_ns=81001556 gets=1 wire=262144
+    ma2022_test.go:125: MA2022 row correlated-group8 rep=2 next=true readers=8 min_ns=81014149 median_ns=81025426 max_ns=81031364 gets=2 wire=278528
+    ma2022_test.go:125: MA2022 row correlated-group8 rep=3 next=true readers=8 min_ns=83572641 median_ns=83584359 max_ns=83592420 gets=2 wire=278528
+    ma2022_test.go:125: MA2022 row correlated-group8 rep=3 next=false readers=8 min_ns=80723819 median_ns=80740090 max_ns=80818272 gets=1 wire=262144
+    ma2022_test.go:125: MA2022 row correlated-group8 rep=4 next=false readers=8 min_ns=80807061 median_ns=80817938 max_ns=80833181 gets=1 wire=262144
+    ma2022_test.go:125: MA2022 row correlated-group8 rep=4 next=true readers=8 min_ns=98390644 median_ns=99273205 max_ns=99508361 gets=2 wire=278528
+    ma2022_test.go:125: MA2022 row correlated-group8 rep=5 next=true readers=8 min_ns=88422859 median_ns=88707739 max_ns=88915963 gets=2 wire=278528
+    ma2022_test.go:125: MA2022 row correlated-group8 rep=5 next=false readers=8 min_ns=81672591 median_ns=81847165 max_ns=81944421 gets=1 wire=262144
+--- PASS: TestMA2022HedgeSharedSpeculativePageWait (4.07s)
+PASS
+ok  	zeros3	4.095s
