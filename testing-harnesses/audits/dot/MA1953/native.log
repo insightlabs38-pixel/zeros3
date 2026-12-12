@@ -1,0 +1,92 @@
+=== RUN   TestMA1953ExactZeroRegionScanning
+=== RUN   TestMA1953ExactZeroRegionScanning/sparse-file
+=== RUN   TestMA1953ExactZeroRegionScanning/sparse-file/mem
+    ma1953_test.go:115: MA1953 row shape=sparse-file path=mem mode=0 rep=0 features=2 level=11 reads_all=true cpu_ns=50008000 wall_ns=25464984 alloc=2768
+    ma1953_test.go:115: MA1953 row shape=sparse-file path=mem mode=1 rep=0 features=2 level=11 reads_all=true cpu_ns=32075000 wall_ns=16036023 alloc=3136
+    ma1953_test.go:115: MA1953 row shape=sparse-file path=mem mode=1 rep=1 features=2 level=11 reads_all=true cpu_ns=32670000 wall_ns=17215509 alloc=2288
+    ma1953_test.go:115: MA1953 row shape=sparse-file path=mem mode=0 rep=1 features=2 level=11 reads_all=true cpu_ns=49976000 wall_ns=25162369 alloc=2288
+    ma1953_test.go:115: MA1953 row shape=sparse-file path=mem mode=0 rep=2 features=2 level=11 reads_all=true cpu_ns=50209000 wall_ns=25437663 alloc=2768
+    ma1953_test.go:115: MA1953 row shape=sparse-file path=mem mode=1 rep=2 features=2 level=11 reads_all=true cpu_ns=31436000 wall_ns=16490498 alloc=2768
+    ma1953_test.go:115: MA1953 row shape=sparse-file path=mem mode=1 rep=3 features=2 level=11 reads_all=true cpu_ns=33208000 wall_ns=17951137 alloc=2768
+    ma1953_test.go:115: MA1953 row shape=sparse-file path=mem mode=0 rep=3 features=2 level=11 reads_all=true cpu_ns=51665000 wall_ns=25877926 alloc=2288
+=== RUN   TestMA1953ExactZeroRegionScanning/sparse-file/stream
+    ma1953_test.go:115: MA1953 row shape=sparse-file path=stream mode=0 rep=0 features=1 level=12 reads_all=true cpu_ns=208946000 wall_ns=207143047 alloc=1057520
+    ma1953_test.go:115: MA1953 row shape=sparse-file path=stream mode=1 rep=0 features=1 level=12 reads_all=true cpu_ns=173993000 wall_ns=174037876 alloc=1057520
+    ma1953_test.go:115: MA1953 row shape=sparse-file path=stream mode=1 rep=1 features=1 level=12 reads_all=true cpu_ns=173332000 wall_ns=172814333 alloc=1057520
+    ma1953_test.go:115: MA1953 row shape=sparse-file path=stream mode=0 rep=1 features=1 level=12 reads_all=true cpu_ns=268723000 wall_ns=267117232 alloc=1057520
+    ma1953_test.go:115: MA1953 row shape=sparse-file path=stream mode=0 rep=2 features=1 level=12 reads_all=true cpu_ns=209722000 wall_ns=209110541 alloc=1057520
+    ma1953_test.go:115: MA1953 row shape=sparse-file path=stream mode=1 rep=2 features=1 level=12 reads_all=true cpu_ns=174348000 wall_ns=173790914 alloc=1057520
+    ma1953_test.go:115: MA1953 row shape=sparse-file path=stream mode=1 rep=3 features=1 level=12 reads_all=true cpu_ns=375669000 wall_ns=389697133 alloc=1057520
+    ma1953_test.go:115: MA1953 row shape=sparse-file path=stream mode=0 rep=3 features=1 level=12 reads_all=true cpu_ns=240680000 wall_ns=240013086 alloc=1057520
+=== RUN   TestMA1953ExactZeroRegionScanning/false-zero-probes
+=== RUN   TestMA1953ExactZeroRegionScanning/false-zero-probes/mem
+    ma1953_test.go:115: MA1953 row shape=false-zero-probes path=mem mode=0 rep=0 features=2 level=11 reads_all=true cpu_ns=51873000 wall_ns=26344987 alloc=4848
+    ma1953_test.go:115: MA1953 row shape=false-zero-probes path=mem mode=1 rep=0 features=2 level=11 reads_all=true cpu_ns=54543000 wall_ns=27970768 alloc=4816
+    ma1953_test.go:115: MA1953 row shape=false-zero-probes path=mem mode=1 rep=1 features=2 level=11 reads_all=true cpu_ns=54577000 wall_ns=27567910 alloc=4832
+    ma1953_test.go:115: MA1953 row shape=false-zero-probes path=mem mode=0 rep=1 features=2 level=11 reads_all=true cpu_ns=53045000 wall_ns=26626742 alloc=4816
+    ma1953_test.go:115: MA1953 row shape=false-zero-probes path=mem mode=0 rep=2 features=2 level=11 reads_all=true cpu_ns=49921000 wall_ns=25342165 alloc=4816
+    ma1953_test.go:115: MA1953 row shape=false-zero-probes path=mem mode=1 rep=2 features=2 level=11 reads_all=true cpu_ns=54189000 wall_ns=27179805 alloc=4816
+    ma1953_test.go:115: MA1953 row shape=false-zero-probes path=mem mode=1 rep=3 features=2 level=11 reads_all=true cpu_ns=51836000 wall_ns=26094149 alloc=5296
+    ma1953_test.go:115: MA1953 row shape=false-zero-probes path=mem mode=0 rep=3 features=2 level=11 reads_all=true cpu_ns=52614000 wall_ns=26351156 alloc=5408
+=== RUN   TestMA1953ExactZeroRegionScanning/false-zero-probes/stream
+    ma1953_test.go:115: MA1953 row shape=false-zero-probes path=stream mode=0 rep=0 features=1 level=12 reads_all=true cpu_ns=209760000 wall_ns=209081524 alloc=1059312
+    ma1953_test.go:115: MA1953 row shape=false-zero-probes path=stream mode=1 rep=0 features=1 level=12 reads_all=true cpu_ns=217113000 wall_ns=215870570 alloc=1059312
+    ma1953_test.go:115: MA1953 row shape=false-zero-probes path=stream mode=1 rep=1 features=1 level=12 reads_all=true cpu_ns=218913000 wall_ns=217522150 alloc=1059312
+    ma1953_test.go:115: MA1953 row shape=false-zero-probes path=stream mode=0 rep=1 features=1 level=12 reads_all=true cpu_ns=212989000 wall_ns=212236376 alloc=1059312
+    ma1953_test.go:115: MA1953 row shape=false-zero-probes path=stream mode=0 rep=2 features=1 level=12 reads_all=true cpu_ns=214691000 wall_ns=214009984 alloc=1059312
+    ma1953_test.go:115: MA1953 row shape=false-zero-probes path=stream mode=1 rep=2 features=1 level=12 reads_all=true cpu_ns=351585000 wall_ns=349298436 alloc=1059312
+    ma1953_test.go:115: MA1953 row shape=false-zero-probes path=stream mode=1 rep=3 features=1 level=12 reads_all=true cpu_ns=300074000 wall_ns=297190747 alloc=1059312
+    ma1953_test.go:115: MA1953 row shape=false-zero-probes path=stream mode=0 rep=3 features=1 level=12 reads_all=true cpu_ns=207498000 wall_ns=206271771 alloc=1059312
+=== RUN   TestMA1953ExactZeroRegionScanning/authentic
+=== RUN   TestMA1953ExactZeroRegionScanning/authentic/mem
+    ma1953_test.go:115: MA1953 row shape=authentic path=mem mode=0 rep=0 features=2274 level=11 reads_all=true cpu_ns=55436000 wall_ns=29356164 alloc=1199824
+    ma1953_test.go:115: MA1953 row shape=authentic path=mem mode=1 rep=0 features=2274 level=11 reads_all=true cpu_ns=55426000 wall_ns=29256666 alloc=1199824
+    ma1953_test.go:115: MA1953 row shape=authentic path=mem mode=1 rep=1 features=2274 level=11 reads_all=true cpu_ns=56356000 wall_ns=30118533 alloc=1199824
+    ma1953_test.go:115: MA1953 row shape=authentic path=mem mode=0 rep=1 features=2274 level=11 reads_all=true cpu_ns=53601000 wall_ns=28458764 alloc=1199824
+    ma1953_test.go:115: MA1953 row shape=authentic path=mem mode=0 rep=2 features=2274 level=11 reads_all=true cpu_ns=53789000 wall_ns=27923577 alloc=1199824
+    ma1953_test.go:115: MA1953 row shape=authentic path=mem mode=1 rep=2 features=2274 level=11 reads_all=true cpu_ns=58734000 wall_ns=30923754 alloc=1199824
+    ma1953_test.go:115: MA1953 row shape=authentic path=mem mode=1 rep=3 features=2274 level=11 reads_all=true cpu_ns=55200000 wall_ns=29335904 alloc=1199824
+    ma1953_test.go:115: MA1953 row shape=authentic path=mem mode=0 rep=3 features=2274 level=11 reads_all=true cpu_ns=53861000 wall_ns=28215838 alloc=1199824
+=== RUN   TestMA1953ExactZeroRegionScanning/authentic/stream
+    ma1953_test.go:115: MA1953 row shape=authentic path=stream mode=0 rep=0 features=1150 level=12 reads_all=true cpu_ns=204473000 wall_ns=203822385 alloc=1562352
+    ma1953_test.go:115: MA1953 row shape=authentic path=stream mode=1 rep=0 features=1150 level=12 reads_all=true cpu_ns=204584000 wall_ns=203280249 alloc=1562352
+    ma1953_test.go:115: MA1953 row shape=authentic path=stream mode=1 rep=1 features=1150 level=12 reads_all=true cpu_ns=221732000 wall_ns=222294287 alloc=1562352
+    ma1953_test.go:115: MA1953 row shape=authentic path=stream mode=0 rep=1 features=1150 level=12 reads_all=true cpu_ns=283957000 wall_ns=282993030 alloc=1562352
+    ma1953_test.go:115: MA1953 row shape=authentic path=stream mode=0 rep=2 features=1150 level=12 reads_all=true cpu_ns=233860000 wall_ns=232608010 alloc=1562352
+    ma1953_test.go:115: MA1953 row shape=authentic path=stream mode=1 rep=2 features=1150 level=12 reads_all=true cpu_ns=207468000 wall_ns=206621458 alloc=1562352
+    ma1953_test.go:115: MA1953 row shape=authentic path=stream mode=1 rep=3 features=1150 level=12 reads_all=true cpu_ns=208096000 wall_ns=207180550 alloc=1562352
+    ma1953_test.go:115: MA1953 row shape=authentic path=stream mode=0 rep=3 features=1150 level=12 reads_all=true cpu_ns=211040000 wall_ns=210386475 alloc=1562352
+=== RUN   TestMA1953ExactZeroRegionScanning/zero-samples-control
+=== RUN   TestMA1953ExactZeroRegionScanning/zero-samples-control/mem
+    ma1953_test.go:115: MA1953 row shape=zero-samples-control path=mem mode=0 rep=0 features=1 level=0 reads_all=true cpu_ns=16189000 wall_ns=13714973 alloc=26793560
+    ma1953_test.go:115: MA1953 row shape=zero-samples-control path=mem mode=1 rep=0 features=1 level=0 reads_all=true cpu_ns=8000000 wall_ns=6158399 alloc=26793560
+    ma1953_test.go:115: MA1953 row shape=zero-samples-control path=mem mode=1 rep=1 features=1 level=0 reads_all=true cpu_ns=8373000 wall_ns=6880736 alloc=26793560
+    ma1953_test.go:115: MA1953 row shape=zero-samples-control path=mem mode=0 rep=1 features=1 level=0 reads_all=true cpu_ns=7673000 wall_ns=6072364 alloc=26793560
+    ma1953_test.go:115: MA1953 row shape=zero-samples-control path=mem mode=0 rep=2 features=1 level=0 reads_all=true cpu_ns=6473000 wall_ns=5331400 alloc=26793560
+    ma1953_test.go:115: MA1953 row shape=zero-samples-control path=mem mode=1 rep=2 features=1 level=0 reads_all=true cpu_ns=8204000 wall_ns=5942159 alloc=26793560
+    ma1953_test.go:115: MA1953 row shape=zero-samples-control path=mem mode=1 rep=3 features=1 level=0 reads_all=true cpu_ns=6341000 wall_ns=5269326 alloc=26793560
+    ma1953_test.go:115: MA1953 row shape=zero-samples-control path=mem mode=0 rep=3 features=1 level=0 reads_all=true cpu_ns=6167000 wall_ns=5140136 alloc=26793560
+=== RUN   TestMA1953ExactZeroRegionScanning/zero-samples-control/stream
+    ma1953_test.go:115: MA1953 row shape=zero-samples-control path=stream mode=0 rep=0 features=1 level=0 reads_all=true cpu_ns=9109000 wall_ns=7297067 alloc=23655680
+    ma1953_test.go:115: MA1953 row shape=zero-samples-control path=stream mode=1 rep=0 features=1 level=0 reads_all=true cpu_ns=6614000 wall_ns=6029755 alloc=23655680
+    ma1953_test.go:115: MA1953 row shape=zero-samples-control path=stream mode=1 rep=1 features=1 level=0 reads_all=true cpu_ns=6064000 wall_ns=5709389 alloc=23655680
+    ma1953_test.go:115: MA1953 row shape=zero-samples-control path=stream mode=0 rep=1 features=1 level=0 reads_all=true cpu_ns=5924000 wall_ns=5673138 alloc=23655680
+    ma1953_test.go:115: MA1953 row shape=zero-samples-control path=stream mode=0 rep=2 features=1 level=0 reads_all=true cpu_ns=7522000 wall_ns=6980371 alloc=23655680
+    ma1953_test.go:115: MA1953 row shape=zero-samples-control path=stream mode=1 rep=2 features=1 level=0 reads_all=true cpu_ns=5992000 wall_ns=5573313 alloc=23655680
+    ma1953_test.go:115: MA1953 row shape=zero-samples-control path=stream mode=1 rep=3 features=1 level=0 reads_all=true cpu_ns=8075000 wall_ns=6460624 alloc=23655680
+    ma1953_test.go:115: MA1953 row shape=zero-samples-control path=stream mode=0 rep=3 features=1 level=0 reads_all=true cpu_ns=31107000 wall_ns=18010988 alloc=23655680
+--- PASS: TestMA1953ExactZeroRegionScanning (7.44s)
+    --- PASS: TestMA1953ExactZeroRegionScanning/sparse-file (2.30s)
+        --- PASS: TestMA1953ExactZeroRegionScanning/sparse-file/mem (0.20s)
+        --- PASS: TestMA1953ExactZeroRegionScanning/sparse-file/stream (2.10s)
+    --- PASS: TestMA1953ExactZeroRegionScanning/false-zero-probes (2.46s)
+        --- PASS: TestMA1953ExactZeroRegionScanning/false-zero-probes/mem (0.25s)
+        --- PASS: TestMA1953ExactZeroRegionScanning/false-zero-probes/stream (2.19s)
+    --- PASS: TestMA1953ExactZeroRegionScanning/authentic (2.42s)
+        --- PASS: TestMA1953ExactZeroRegionScanning/authentic/mem (0.27s)
+        --- PASS: TestMA1953ExactZeroRegionScanning/authentic/stream (2.04s)
+    --- PASS: TestMA1953ExactZeroRegionScanning/zero-samples-control (0.25s)
+        --- PASS: TestMA1953ExactZeroRegionScanning/zero-samples-control/mem (0.17s)
+        --- PASS: TestMA1953ExactZeroRegionScanning/zero-samples-control/stream (0.08s)
+PASS
+ok  	command-line-arguments	7.448s

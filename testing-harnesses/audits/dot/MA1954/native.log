@@ -1,0 +1,98 @@
+=== RUN   TestMA1954ExactBoundedRank
+=== RUN   TestMA1954ExactBoundedRank/ssa.tar
+=== RUN   TestMA1954ExactBoundedRank/ssa.tar/source-locality
+    ma1954_test.go:91: MA1954 row corpus=ssa.tar shape=source-locality mode=0 rep=0 targets=96 cpu_ns=9849000 wall_ns=8738760 alloc=1895880
+    ma1954_test.go:91: MA1954 row corpus=ssa.tar shape=source-locality mode=1 rep=0 targets=96 cpu_ns=8371000 wall_ns=8308291 alloc=1718328
+    ma1954_test.go:91: MA1954 row corpus=ssa.tar shape=source-locality mode=2 rep=0 targets=96 cpu_ns=7768000 wall_ns=7718342 alloc=1895864
+    ma1954_test.go:91: MA1954 row corpus=ssa.tar shape=source-locality mode=3 rep=0 targets=96 cpu_ns=6886000 wall_ns=6840120 alloc=1522696
+    ma1954_test.go:91: MA1954 row corpus=ssa.tar shape=source-locality mode=4 rep=0 targets=96 cpu_ns=6728000 wall_ns=6679005 alloc=1345160
+    ma1954_test.go:91: MA1954 row corpus=ssa.tar shape=source-locality mode=1 rep=1 targets=96 cpu_ns=7980000 wall_ns=7913568 alloc=1718328
+    ma1954_test.go:91: MA1954 row corpus=ssa.tar shape=source-locality mode=2 rep=1 targets=96 cpu_ns=8314000 wall_ns=8259638 alloc=1895864
+    ma1954_test.go:91: MA1954 row corpus=ssa.tar shape=source-locality mode=3 rep=1 targets=96 cpu_ns=10153000 wall_ns=10102146 alloc=1522696
+    ma1954_test.go:91: MA1954 row corpus=ssa.tar shape=source-locality mode=4 rep=1 targets=96 cpu_ns=7525000 wall_ns=7451651 alloc=1345160
+    ma1954_test.go:91: MA1954 row corpus=ssa.tar shape=source-locality mode=0 rep=1 targets=96 cpu_ns=7504000 wall_ns=7453013 alloc=1895864
+    ma1954_test.go:91: MA1954 row corpus=ssa.tar shape=source-locality mode=2 rep=2 targets=96 cpu_ns=6605000 wall_ns=6558075 alloc=1895864
+    ma1954_test.go:91: MA1954 row corpus=ssa.tar shape=source-locality mode=3 rep=2 targets=96 cpu_ns=5799000 wall_ns=5795574 alloc=1522696
+    ma1954_test.go:91: MA1954 row corpus=ssa.tar shape=source-locality mode=4 rep=2 targets=96 cpu_ns=7445000 wall_ns=7401444 alloc=1345160
+    ma1954_test.go:91: MA1954 row corpus=ssa.tar shape=source-locality mode=0 rep=2 targets=96 cpu_ns=6694000 wall_ns=6655632 alloc=1895864
+    ma1954_test.go:91: MA1954 row corpus=ssa.tar shape=source-locality mode=1 rep=2 targets=96 cpu_ns=6859000 wall_ns=6814370 alloc=1718328
+    ma1954_test.go:91: MA1954 row corpus=ssa.tar shape=source-locality mode=3 rep=3 targets=96 cpu_ns=6303000 wall_ns=6254576 alloc=1522696
+    ma1954_test.go:91: MA1954 row corpus=ssa.tar shape=source-locality mode=4 rep=3 targets=96 cpu_ns=7388000 wall_ns=7334184 alloc=1345160
+    ma1954_test.go:91: MA1954 row corpus=ssa.tar shape=source-locality mode=0 rep=3 targets=96 cpu_ns=7419000 wall_ns=7363157 alloc=1895864
+    ma1954_test.go:91: MA1954 row corpus=ssa.tar shape=source-locality mode=1 rep=3 targets=96 cpu_ns=8760000 wall_ns=8699242 alloc=1718328
+    ma1954_test.go:91: MA1954 row corpus=ssa.tar shape=source-locality mode=2 rep=3 targets=96 cpu_ns=6463000 wall_ns=6412585 alloc=1895864
+=== RUN   TestMA1954ExactBoundedRank/ssa.tar/wide-competition
+    ma1954_test.go:91: MA1954 row corpus=ssa.tar shape=wide-competition mode=0 rep=0 targets=96 cpu_ns=9581000 wall_ns=8531929 alloc=2009568
+    ma1954_test.go:91: MA1954 row corpus=ssa.tar shape=wide-competition mode=1 rep=0 targets=96 cpu_ns=19114000 wall_ns=19905375 alloc=1819344
+    ma1954_test.go:91: MA1954 row corpus=ssa.tar shape=wide-competition mode=2 rep=0 targets=96 cpu_ns=11988000 wall_ns=10925417 alloc=2009568
+    ma1954_test.go:91: MA1954 row corpus=ssa.tar shape=wide-competition mode=3 rep=0 targets=96 cpu_ns=7767000 wall_ns=7762990 alloc=1598352
+    ma1954_test.go:91: MA1954 row corpus=ssa.tar shape=wide-competition mode=4 rep=0 targets=96 cpu_ns=7853000 wall_ns=7846786 alloc=1408128
+    ma1954_test.go:91: MA1954 row corpus=ssa.tar shape=wide-competition mode=1 rep=1 targets=96 cpu_ns=8361000 wall_ns=8358608 alloc=1819344
+    ma1954_test.go:91: MA1954 row corpus=ssa.tar shape=wide-competition mode=2 rep=1 targets=96 cpu_ns=8551000 wall_ns=8546021 alloc=2009568
+    ma1954_test.go:91: MA1954 row corpus=ssa.tar shape=wide-competition mode=3 rep=1 targets=96 cpu_ns=11339000 wall_ns=11288743 alloc=1598352
+    ma1954_test.go:91: MA1954 row corpus=ssa.tar shape=wide-competition mode=4 rep=1 targets=96 cpu_ns=8447000 wall_ns=8408793 alloc=1408128
+    ma1954_test.go:91: MA1954 row corpus=ssa.tar shape=wide-competition mode=0 rep=1 targets=96 cpu_ns=8115000 wall_ns=8058045 alloc=2009568
+    ma1954_test.go:91: MA1954 row corpus=ssa.tar shape=wide-competition mode=2 rep=2 targets=96 cpu_ns=8517000 wall_ns=8472059 alloc=2009568
+    ma1954_test.go:91: MA1954 row corpus=ssa.tar shape=wide-competition mode=3 rep=2 targets=96 cpu_ns=9429000 wall_ns=9378755 alloc=1598352
+    ma1954_test.go:91: MA1954 row corpus=ssa.tar shape=wide-competition mode=4 rep=2 targets=96 cpu_ns=8564000 wall_ns=8524077 alloc=1408128
+    ma1954_test.go:91: MA1954 row corpus=ssa.tar shape=wide-competition mode=0 rep=2 targets=96 cpu_ns=8899000 wall_ns=8852942 alloc=2009568
+    ma1954_test.go:91: MA1954 row corpus=ssa.tar shape=wide-competition mode=1 rep=2 targets=96 cpu_ns=8271000 wall_ns=8235291 alloc=1819344
+    ma1954_test.go:91: MA1954 row corpus=ssa.tar shape=wide-competition mode=3 rep=3 targets=96 cpu_ns=9061000 wall_ns=9018102 alloc=1598352
+    ma1954_test.go:91: MA1954 row corpus=ssa.tar shape=wide-competition mode=4 rep=3 targets=96 cpu_ns=8135000 wall_ns=8107439 alloc=1408128
+    ma1954_test.go:91: MA1954 row corpus=ssa.tar shape=wide-competition mode=0 rep=3 targets=96 cpu_ns=8466000 wall_ns=8435925 alloc=2009568
+    ma1954_test.go:91: MA1954 row corpus=ssa.tar shape=wide-competition mode=1 rep=3 targets=96 cpu_ns=9107000 wall_ns=9101767 alloc=1819344
+    ma1954_test.go:91: MA1954 row corpus=ssa.tar shape=wide-competition mode=2 rep=3 targets=96 cpu_ns=8606000 wall_ns=8603208 alloc=2009568
+=== RUN   TestMA1954ExactBoundedRank/net-http.tar
+=== RUN   TestMA1954ExactBoundedRank/net-http.tar/source-locality
+    ma1954_test.go:91: MA1954 row corpus=net-http.tar shape=source-locality mode=0 rep=0 targets=96 cpu_ns=17567000 wall_ns=16436453 alloc=2438216
+    ma1954_test.go:91: MA1954 row corpus=net-http.tar shape=source-locality mode=1 rep=0 targets=96 cpu_ns=18607000 wall_ns=17592625 alloc=2084552
+    ma1954_test.go:91: MA1954 row corpus=net-http.tar shape=source-locality mode=2 rep=0 targets=96 cpu_ns=18122000 wall_ns=16974542 alloc=2438216
+    ma1954_test.go:91: MA1954 row corpus=net-http.tar shape=source-locality mode=3 rep=0 targets=96 cpu_ns=17206000 wall_ns=16095959 alloc=1924296
+    ma1954_test.go:91: MA1954 row corpus=net-http.tar shape=source-locality mode=4 rep=0 targets=96 cpu_ns=18214000 wall_ns=17143148 alloc=1570632
+    ma1954_test.go:91: MA1954 row corpus=net-http.tar shape=source-locality mode=1 rep=1 targets=96 cpu_ns=22267000 wall_ns=21157968 alloc=2084552
+    ma1954_test.go:91: MA1954 row corpus=net-http.tar shape=source-locality mode=2 rep=1 targets=96 cpu_ns=18767000 wall_ns=17947940 alloc=2438216
+    ma1954_test.go:91: MA1954 row corpus=net-http.tar shape=source-locality mode=3 rep=1 targets=96 cpu_ns=16237000 wall_ns=16116741 alloc=1924296
+    ma1954_test.go:91: MA1954 row corpus=net-http.tar shape=source-locality mode=4 rep=1 targets=96 cpu_ns=19388000 wall_ns=19272136 alloc=1570632
+    ma1954_test.go:91: MA1954 row corpus=net-http.tar shape=source-locality mode=0 rep=1 targets=96 cpu_ns=18002000 wall_ns=17695960 alloc=2438216
+    ma1954_test.go:91: MA1954 row corpus=net-http.tar shape=source-locality mode=2 rep=2 targets=96 cpu_ns=17647000 wall_ns=17558894 alloc=2438216
+    ma1954_test.go:91: MA1954 row corpus=net-http.tar shape=source-locality mode=3 rep=2 targets=96 cpu_ns=21079000 wall_ns=20953560 alloc=1924296
+    ma1954_test.go:91: MA1954 row corpus=net-http.tar shape=source-locality mode=4 rep=2 targets=96 cpu_ns=17607000 wall_ns=17497631 alloc=1570632
+    ma1954_test.go:91: MA1954 row corpus=net-http.tar shape=source-locality mode=0 rep=2 targets=96 cpu_ns=17733000 wall_ns=17642570 alloc=2438216
+    ma1954_test.go:91: MA1954 row corpus=net-http.tar shape=source-locality mode=1 rep=2 targets=96 cpu_ns=18170000 wall_ns=18029754 alloc=2084552
+    ma1954_test.go:91: MA1954 row corpus=net-http.tar shape=source-locality mode=3 rep=3 targets=96 cpu_ns=17181000 wall_ns=17080313 alloc=1924296
+    ma1954_test.go:91: MA1954 row corpus=net-http.tar shape=source-locality mode=4 rep=3 targets=96 cpu_ns=17594000 wall_ns=17507961 alloc=1570632
+    ma1954_test.go:91: MA1954 row corpus=net-http.tar shape=source-locality mode=0 rep=3 targets=96 cpu_ns=16876000 wall_ns=16837086 alloc=2438216
+    ma1954_test.go:91: MA1954 row corpus=net-http.tar shape=source-locality mode=1 rep=3 targets=96 cpu_ns=17519000 wall_ns=17476119 alloc=2084552
+    ma1954_test.go:91: MA1954 row corpus=net-http.tar shape=source-locality mode=2 rep=3 targets=96 cpu_ns=17874000 wall_ns=17798135 alloc=2438216
+=== RUN   TestMA1954ExactBoundedRank/net-http.tar/wide-competition
+    ma1954_test.go:91: MA1954 row corpus=net-http.tar shape=wide-competition mode=0 rep=0 targets=96 cpu_ns=21109000 wall_ns=19978982 alloc=2561632
+    ma1954_test.go:91: MA1954 row corpus=net-http.tar shape=wide-competition mode=1 rep=0 targets=96 cpu_ns=27352000 wall_ns=26984164 alloc=2209120
+    ma1954_test.go:91: MA1954 row corpus=net-http.tar shape=wide-competition mode=2 rep=0 targets=96 cpu_ns=21303000 wall_ns=21012028 alloc=2561632
+    ma1954_test.go:91: MA1954 row corpus=net-http.tar shape=wide-competition mode=3 rep=0 targets=96 cpu_ns=19468000 wall_ns=19518237 alloc=2032880
+    ma1954_test.go:91: MA1954 row corpus=net-http.tar shape=wide-competition mode=4 rep=0 targets=96 cpu_ns=20504000 wall_ns=20356821 alloc=1680368
+    ma1954_test.go:91: MA1954 row corpus=net-http.tar shape=wide-competition mode=1 rep=1 targets=96 cpu_ns=43098000 wall_ns=44173776 alloc=2209120
+    ma1954_test.go:91: MA1954 row corpus=net-http.tar shape=wide-competition mode=2 rep=1 targets=96 cpu_ns=133313000 wall_ns=134882238 alloc=2561632
+    ma1954_test.go:91: MA1954 row corpus=net-http.tar shape=wide-competition mode=3 rep=1 targets=96 cpu_ns=136241000 wall_ns=131865977 alloc=2032880
+    ma1954_test.go:91: MA1954 row corpus=net-http.tar shape=wide-competition mode=4 rep=1 targets=96 cpu_ns=22064000 wall_ns=21685968 alloc=1680368
+    ma1954_test.go:91: MA1954 row corpus=net-http.tar shape=wide-competition mode=0 rep=1 targets=96 cpu_ns=22715000 wall_ns=22603967 alloc=2561632
+    ma1954_test.go:91: MA1954 row corpus=net-http.tar shape=wide-competition mode=2 rep=2 targets=96 cpu_ns=19654000 wall_ns=19568653 alloc=2561632
+    ma1954_test.go:91: MA1954 row corpus=net-http.tar shape=wide-competition mode=3 rep=2 targets=96 cpu_ns=18525000 wall_ns=18408590 alloc=2032880
+    ma1954_test.go:91: MA1954 row corpus=net-http.tar shape=wide-competition mode=4 rep=2 targets=96 cpu_ns=19742000 wall_ns=19653491 alloc=1680368
+    ma1954_test.go:91: MA1954 row corpus=net-http.tar shape=wide-competition mode=0 rep=2 targets=96 cpu_ns=19160000 wall_ns=19074788 alloc=2561632
+    ma1954_test.go:91: MA1954 row corpus=net-http.tar shape=wide-competition mode=1 rep=2 targets=96 cpu_ns=19441000 wall_ns=19361110 alloc=2209120
+    ma1954_test.go:91: MA1954 row corpus=net-http.tar shape=wide-competition mode=3 rep=3 targets=96 cpu_ns=18245000 wall_ns=18126790 alloc=2032880
+    ma1954_test.go:91: MA1954 row corpus=net-http.tar shape=wide-competition mode=4 rep=3 targets=96 cpu_ns=18332000 wall_ns=18250567 alloc=1680368
+    ma1954_test.go:91: MA1954 row corpus=net-http.tar shape=wide-competition mode=0 rep=3 targets=96 cpu_ns=18273000 wall_ns=18198028 alloc=2561632
+    ma1954_test.go:91: MA1954 row corpus=net-http.tar shape=wide-competition mode=1 rep=3 targets=96 cpu_ns=19564000 wall_ns=19481591 alloc=2209120
+    ma1954_test.go:91: MA1954 row corpus=net-http.tar shape=wide-competition mode=2 rep=3 targets=96 cpu_ns=20022000 wall_ns=19937709 alloc=2561632
+--- PASS: TestMA1954ExactBoundedRank (2.19s)
+    --- PASS: TestMA1954ExactBoundedRank/ssa.tar (0.72s)
+        --- PASS: TestMA1954ExactBoundedRank/ssa.tar/source-locality (0.34s)
+        --- PASS: TestMA1954ExactBoundedRank/ssa.tar/wide-competition (0.38s)
+    --- PASS: TestMA1954ExactBoundedRank/net-http.tar (1.46s)
+        --- PASS: TestMA1954ExactBoundedRank/net-http.tar/source-locality (0.54s)
+        --- PASS: TestMA1954ExactBoundedRank/net-http.tar/wide-competition (0.92s)
+=== RUN   TestMA1954TopTies
+--- PASS: TestMA1954TopTies (0.01s)
+PASS
+ok  	command-line-arguments	2.211s
