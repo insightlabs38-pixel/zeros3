@@ -1,0 +1,110 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -51554,10 +51554,11 @@
+ }
+ 
+ type remoteReadIndex struct {
+-	rawLog  uint8
+-	align   int64
+-	entries []remoteReadEntry
+-	bytes   int64
++	rawLog          uint8
++	align           int64
++	raw             []byte
++	offsets, starts []uint64 // dense wire offsets and prefix boundaries in one allocation
++	bytes           int64
+ }
+ 
+ // rawGrid returns where the second raw block of a record whose payload is
+@@ -51579,12 +51580,18 @@
+ 	return 1 + (a-g1)>>log
+ }
+ 
++func (ri *remoteReadIndex) entryAt(i int) remoteReadEntry {
++	start, end := ri.starts[i], ri.starts[i+1]
++	kind := ri.raw[remoteReadIndexHeader+i*remoteReadIndexEntry+8]
++	return remoteReadEntry{off: ri.offsets[i], kind: kind, data: ri.raw[start:end:end]}
++}
++
+ func (ri *remoteReadIndex) find(off uint64) (remoteReadEntry, bool) {
+-	i, ok := slices.BinarySearchFunc(ri.entries, off, func(e remoteReadEntry, off uint64) int { return cmp.Compare(e.off, off) })
++	i, ok := slices.BinarySearch(ri.offsets, off)
+ 	if !ok {
+ 		return remoteReadEntry{}, false
+ 	}
+-	return ri.entries[i], true
++	return ri.entryAt(i), true
+ }
+ 
+ // isBlockedCodec reports a restartable record layout (block header and table first).
+@@ -51694,7 +51701,7 @@
+ 	if len(b) < remoteReadIndexHeader || string(b[:4]) != remoteReadIndexMagic || b[4] != remoteReadIndexVersion {
+ 		return bad("bad header")
+ 	}
+-	ri := &remoteReadIndex{rawLog: b[5], bytes: int64(len(b)), align: int64(binary.LittleEndian.Uint32(b[12:16]))}
++	ri := &remoteReadIndex{raw: b, rawLog: b[5], bytes: int64(len(b)), align: int64(binary.LittleEndian.Uint32(b[12:16]))}
+ 	if ri.rawLog < packBlockMinLog || ri.rawLog > packBlockMaxLog || b[6] != 0 || b[7] != 0 || ri.align >= 1<<ri.rawLog {
+ 		return bad("bad raw block size")
+ 	}
+@@ -51703,19 +51710,22 @@
+ 		return bad("bad entry count")
+ 	}
+ 	at := remoteReadIndexHeader + int(count)*remoteReadIndexEntry
+-	ri.entries = make([]remoteReadEntry, count)
+-	for i := range ri.entries {
++	nrows := int(count)
++	directory := make([]uint64, 2*nrows+1)
++	ri.offsets, ri.starts = directory[:nrows:nrows], directory[nrows:]
++	for i := range ri.offsets {
+ 		e := b[remoteReadIndexHeader+i*remoteReadIndexEntry:]
+ 		off, kind, n := binary.LittleEndian.Uint64(e), e[8], int(binary.LittleEndian.Uint32(e[12:16]))
+-		if kind > remoteReadRecord || e[9]|e[10]|e[11] != 0 || i > 0 && off <= ri.entries[i-1].off || n > len(b)-at {
++		if kind > remoteReadRecord || e[9]|e[10]|e[11] != 0 || i > 0 && off <= ri.offsets[i-1] || n > len(b)-at {
+ 			return bad(fmt.Sprintf("bad entry %d", i))
+ 		}
+-		ri.entries[i] = remoteReadEntry{off: off, kind: kind, data: b[at : at+n : at+n]}
++		ri.offsets[i], ri.starts[i] = off, uint64(at)
+ 		at += n
+ 	}
+ 	if at != len(b) {
+ 		return bad("entries do not tile the index")
+ 	}
++	ri.starts[nrows] = uint64(at)
+ 	return ri, nil
+ }
+ 
+@@ -107547,7 +107557,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "20bdaf881ac64920ae74da7e42ae95c93b6faee6f4f60e5071396949181a4894"
++const rgProducerSource = "41abf7fb7cb0b6e5cd1e00555a830393df5bd0271b719c3b4c187035b04020d9"
+ 
+ // END rgProducerSource
+ 
+--- a/zeros3_df23_test.go
++++ b/zeros3_df23_test.go
+@@ -232,7 +232,7 @@
+ 			b := slices.Clone(good)
+ 			b[i] ^= d
+ 			ri, err := parseRemoteReadIndex(b)
+-			if err == nil && (len(ri.entries) != 1 || len(ri.entries[0].data) != 32) {
++			if err == nil && (len(ri.offsets) != 1 || len(ri.entryAt(0).data) != 32) {
+ 				t.Fatalf("byte %d: accepted an inconsistent index", i)
+ 			}
+ 		}
+@@ -254,10 +254,11 @@
+ 		if err != nil {
+ 			return
+ 		}
+-		total := remoteReadIndexHeader + len(ri.entries)*remoteReadIndexEntry
+-		for i, e := range ri.entries {
++		total := remoteReadIndexHeader + len(ri.offsets)*remoteReadIndexEntry
++		for i := range ri.offsets {
++			e := ri.entryAt(i)
+ 			total += len(e.data)
+-			if i > 0 && e.off <= ri.entries[i-1].off {
++			if i > 0 && e.off <= ri.offsets[i-1] {
+ 				t.Fatal("unsorted entries accepted")
+ 			}
+ 		}
