@@ -1,0 +1,84 @@
+nginx-1.28.3.tar.gz 4k 0
+ waves=0-4 arm=2 gets=1.000;1.000 bytes=1.000;1.000 index_hits=0.993;1.000 alloc=0.992;1.000 allocs=0.998;1.000 cpu=1.098;1.000 wall=1.076;1.000
+ waves=0-4 arm=1 gets=1.000;1.000 bytes=1.000;1.000 index_hits=0.987;0.987 alloc=0.975;0.989 allocs=0.998;1.000 cpu=1.101;1.017 wall=1.099;1.021
+ waves=0-4 arm=3 gets=1.000;1.000 bytes=1.000;1.000 index_hits=1.000;0.987 alloc=0.985;0.981 allocs=0.997;1.000 cpu=0.959;0.885 wall=1.018;0.946
+ waves=1-4 arm=2 gets=1.000;1.000 bytes=1.000;1.000 index_hits=0.984;1.000 alloc=0.974;1.000 allocs=0.999;1.000 cpu=1.149;1.000 wall=1.155;1.000
+ waves=1-4 arm=1 gets=1.000;1.000 bytes=1.000;1.000 index_hits=0.969;0.984 alloc=0.974;1.000 allocs=0.998;0.999 cpu=1.147;1.071 wall=1.160;1.036
+ waves=1-4 arm=3 gets=1.000;1.000 bytes=1.000;1.000 index_hits=1.016;1.000 alloc=0.994;1.021 allocs=1.000;1.001 cpu=0.961;0.921 wall=1.044;0.933
+nginx-1.28.3.tar.gz 4k 2048
+ waves=0-4 arm=2 gets=1.000;1.000 bytes=1.000;1.000 index_hits=1.007;1.000 alloc=1.039;1.000 allocs=1.001;1.000 cpu=0.895;1.000 wall=0.883;1.000
+ waves=0-4 arm=1 gets=1.000;1.000 bytes=1.000;1.000 index_hits=1.007;1.007 alloc=1.014;0.980 allocs=1.001;1.000 cpu=0.851;0.886 wall=0.866;0.931
+ waves=0-4 arm=3 gets=1.000;1.000 bytes=1.000;1.000 index_hits=1.000;1.000 alloc=0.990;0.984 allocs=1.002;1.001 cpu=0.877;0.909 wall=0.878;0.955
+ waves=1-4 arm=2 gets=1.000;1.000 bytes=1.000;1.000 index_hits=1.000;1.000 alloc=1.030;1.000 allocs=1.000;1.000 cpu=0.996;1.000 wall=0.995;1.000
+ waves=1-4 arm=1 gets=1.000;1.000 bytes=1.000;1.000 index_hits=1.000;0.985 alloc=0.995;0.963 allocs=0.999;0.998 cpu=0.856;0.886 wall=0.878;0.908
+ waves=1-4 arm=3 gets=1.000;1.000 bytes=1.000;1.000 index_hits=1.000;1.000 alloc=0.990;0.964 allocs=1.000;1.000 cpu=0.879;0.902 wall=0.933;0.938
+nginx-1.28.3.tar.gz rotated-4k 0
+ waves=0-4 arm=2 gets=1.000;1.000 bytes=1.000;1.000 index_hits=0.995;1.000 alloc=0.997;1.000 allocs=1.000;1.000 cpu=1.083;1.000 wall=1.066;1.000
+ waves=0-4 arm=1 gets=1.000;1.000 bytes=1.000;1.000 index_hits=0.995;1.005 alloc=0.983;0.907 allocs=0.999;0.999 cpu=0.974;0.924 wall=0.984;0.936
+ waves=0-4 arm=3 gets=1.000;1.000 bytes=1.000;1.000 index_hits=1.000;1.009 alloc=0.949;0.945 allocs=1.000;1.000 cpu=1.079;0.997 wall=1.071;1.005
+ waves=1-4 arm=2 gets=1.000;1.000 bytes=1.000;1.000 index_hits=0.984;1.000 alloc=0.972;1.000 allocs=1.000;1.000 cpu=1.074;1.000 wall=1.013;1.000
+ waves=1-4 arm=1 gets=1.000;1.000 bytes=1.000;1.000 index_hits=0.992;1.008 alloc=0.978;0.890 allocs=1.000;1.000 cpu=0.945;0.867 wall=0.936;0.923
+ waves=1-4 arm=3 gets=1.000;1.000 bytes=1.000;1.000 index_hits=0.992;1.008 alloc=0.952;0.915 allocs=0.999;0.999 cpu=1.087;1.012 wall=1.064;1.050
+nginx-1.28.3.tar.gz rotated-4k 2048
+ waves=0-4 arm=2 gets=1.000;1.000 bytes=1.000;1.000 index_hits=0.995;1.000 alloc=0.991;1.000 allocs=0.999;1.000 cpu=0.967;1.000 wall=0.983;1.000
+ waves=0-4 arm=1 gets=1.000;1.000 bytes=1.000;1.000 index_hits=1.000;1.005 alloc=1.013;1.010 allocs=1.000;1.001 cpu=1.035;1.032 wall=1.028;0.976
+ waves=0-4 arm=3 gets=1.000;1.000 bytes=1.000;1.000 index_hits=1.000;1.000 alloc=0.985;1.015 allocs=1.000;1.000 cpu=1.023;1.028 wall=1.003;1.054
+ waves=1-4 arm=2 gets=1.000;1.000 bytes=1.000;1.000 index_hits=1.000;1.000 alloc=1.014;1.000 allocs=1.000;1.000 cpu=0.983;1.000 wall=1.000;1.000
+ waves=1-4 arm=1 gets=1.000;1.000 bytes=1.000;1.000 index_hits=1.000;1.008 alloc=0.986;0.961 allocs=1.000;1.001 cpu=1.127;1.155 wall=1.117;1.118
+ waves=1-4 arm=3 gets=1.000;1.000 bytes=1.000;1.000 index_hits=1.000;1.000 alloc=1.005;1.005 allocs=1.001;1.000 cpu=1.071;1.090 wall=1.049;1.049
+nginx-1.28.3.tar.gz whole 0
+ waves=0-4 arm=2 gets=1.000;1.000 bytes=1.000;1.000 index_hits=0.906;1.000 alloc=1.009;1.000 allocs=0.984;1.000 cpu=0.985;1.000 wall=0.981;1.000
+ waves=0-4 arm=1 gets=1.000;1.000 bytes=1.000;1.000 index_hits=0.935;0.997 alloc=0.992;0.981 allocs=0.990;1.000 cpu=0.845;0.903 wall=0.839;0.909
+ waves=0-4 arm=3 gets=1.000;1.000 bytes=1.000;1.000 index_hits=0.966;1.063 alloc=1.003;1.002 allocs=0.995;1.010 cpu=0.911;0.925 wall=0.914;0.932
+ waves=1-4 arm=2 gets=abs0/0;abs0/0 bytes=abs0/0;abs0/0 index_hits=0.857;1.000 alloc=1.009;1.000 allocs=0.978;1.000 cpu=0.891;1.000 wall=0.893;1.000
+ waves=1-4 arm=1 gets=abs0/0;abs0/0 bytes=abs0/0;abs0/0 index_hits=0.898;0.995 alloc=0.985;0.998 allocs=0.985;1.000 cpu=0.830;0.932 wall=0.826;0.926
+ waves=1-4 arm=3 gets=abs0/0;abs0/0 bytes=abs0/0;abs0/0 index_hits=0.944;1.098 alloc=0.993;0.989 allocs=0.992;1.013 cpu=0.925;1.038 wall=0.925;1.037
+nginx-1.28.3.tar.gz whole 2048
+ waves=0-4 arm=2 gets=1.000;1.000 bytes=1.000;1.000 index_hits=0.964;1.000 alloc=0.980;1.000 allocs=0.993;1.000 cpu=0.969;1.000 wall=0.975;1.000
+ waves=0-4 arm=1 gets=1.000;1.000 bytes=1.000;1.000 index_hits=1.006;1.015 alloc=0.988;1.015 allocs=1.001;1.004 cpu=1.021;1.054 wall=1.037;1.063
+ waves=0-4 arm=3 gets=1.000;1.000 bytes=1.000;1.000 index_hits=0.973;0.991 alloc=0.977;0.999 allocs=0.995;1.001 cpu=0.980;1.012 wall=0.989;1.018
+ waves=1-4 arm=2 gets=abs0/0;abs0/0 bytes=abs0/0;abs0/0 index_hits=0.943;1.000 alloc=0.986;1.000 allocs=0.988;1.000 cpu=0.980;1.000 wall=0.976;1.000
+ waves=1-4 arm=1 gets=abs0/0;abs0/0 bytes=abs0/0;abs0/0 index_hits=1.009;1.024 alloc=1.009;1.013 allocs=1.003;1.006 cpu=1.072;1.116 wall=1.071;1.116
+ waves=1-4 arm=3 gets=abs0/0;abs0/0 bytes=abs0/0;abs0/0 index_hits=0.962;0.986 alloc=0.970;0.991 allocs=0.993;1.001 cpu=0.982;1.000 wall=0.980;1.003
+zstd-1.5.7.tar.gz 4k 0
+ waves=0-4 arm=2 gets=1.000;1.000 bytes=1.000;1.000 index_hits=1.021;1.000 alloc=1.006;1.000 allocs=1.000;1.000 cpu=1.094;1.000 wall=1.073;1.000
+ waves=0-4 arm=1 gets=1.000;1.000 bytes=1.000;1.000 index_hits=1.000;0.990 alloc=0.986;0.962 allocs=1.003;0.998 cpu=0.897;0.820 wall=0.935;0.871
+ waves=0-4 arm=3 gets=1.000;1.000 bytes=1.000;1.000 index_hits=1.005;1.000 alloc=0.995;0.938 allocs=0.998;0.996 cpu=0.978;0.894 wall=0.969;0.903
+ waves=1-4 arm=2 gets=1.000;1.000 bytes=1.000;1.000 index_hits=1.041;1.000 alloc=1.056;1.000 allocs=1.004;1.000 cpu=1.087;1.000 wall=1.001;1.000
+ waves=1-4 arm=1 gets=1.000;1.000 bytes=1.000;1.000 index_hits=1.000;0.980 alloc=1.002;0.956 allocs=1.001;0.998 cpu=0.960;0.862 wall=0.953;0.953
+ waves=1-4 arm=3 gets=1.000;1.000 bytes=1.000;1.000 index_hits=1.010;1.000 alloc=0.992;0.981 allocs=1.000;0.997 cpu=1.027;0.948 wall=0.998;1.007
+zstd-1.5.7.tar.gz 4k 2048
+ waves=0-4 arm=2 gets=1.000;1.000 bytes=1.000;1.000 index_hits=1.000;1.000 alloc=0.992;1.000 allocs=1.000;1.000 cpu=1.151;1.000 wall=1.130;1.000
+ waves=0-4 arm=1 gets=1.000;1.000 bytes=1.000;1.000 index_hits=1.011;1.010 alloc=1.031;1.042 allocs=1.001;1.000 cpu=0.952;0.915 wall=0.928;0.920
+ waves=0-4 arm=3 gets=1.000;1.000 bytes=1.000;1.000 index_hits=1.010;1.010 alloc=1.001;1.016 allocs=1.001;0.998 cpu=1.000;0.869 wall=0.959;0.861
+ waves=1-4 arm=2 gets=1.000;1.000 bytes=1.000;1.000 index_hits=1.000;1.000 alloc=1.009;1.000 allocs=1.002;1.000 cpu=1.141;1.000 wall=1.148;1.000
+ waves=1-4 arm=1 gets=1.000;1.000 bytes=1.000;1.000 index_hits=1.010;1.020 alloc=1.043;1.025 allocs=1.000;1.000 cpu=0.963;0.899 wall=0.942;0.882
+ waves=1-4 arm=3 gets=1.000;1.000 bytes=1.000;1.000 index_hits=1.020;1.010 alloc=1.011;1.010 allocs=1.004;1.003 cpu=1.030;0.903 wall=0.970;0.845
+zstd-1.5.7.tar.gz rotated-4k 0
+ waves=0-4 arm=2 gets=0.989;1.000 bytes=1.000;1.000 index_hits=0.996;1.000 alloc=1.012;1.000 allocs=0.998;1.000 cpu=0.931;1.000 wall=0.934;1.000
+ waves=0-4 arm=1 gets=1.000;1.011 bytes=1.000;1.000 index_hits=1.004;1.004 alloc=1.003;0.913 allocs=0.999;1.003 cpu=0.963;1.034 wall=0.968;1.037
+ waves=0-4 arm=3 gets=1.000;1.011 bytes=1.000;1.000 index_hits=0.996;1.000 alloc=0.947;0.936 allocs=0.998;1.002 cpu=0.957;1.010 wall=0.970;1.038
+ waves=1-4 arm=2 gets=0.979;1.000 bytes=1.000;1.000 index_hits=1.000;1.000 alloc=1.032;1.000 allocs=0.996;1.000 cpu=0.934;1.000 wall=0.936;1.000
+ waves=1-4 arm=1 gets=1.000;1.022 bytes=1.000;1.000 index_hits=1.006;1.006 alloc=1.011;0.878 allocs=0.999;1.005 cpu=0.940;0.984 wall=0.955;1.012
+ waves=1-4 arm=3 gets=1.000;1.022 bytes=1.000;1.000 index_hits=0.994;1.006 alloc=0.946;0.917 allocs=0.998;1.002 cpu=0.980;1.056 wall=0.988;1.063
+zstd-1.5.7.tar.gz rotated-4k 2048
+ waves=0-4 arm=2 gets=1.000;1.000 bytes=1.000;1.000 index_hits=1.000;1.000 alloc=1.004;1.000 allocs=1.000;1.000 cpu=0.991;1.000 wall=0.982;1.000
+ waves=0-4 arm=1 gets=1.000;1.000 bytes=1.000;1.000 index_hits=0.996;0.996 alloc=0.970;0.999 allocs=1.000;1.002 cpu=1.119;1.171 wall=1.100;1.152
+ waves=0-4 arm=3 gets=1.000;1.000 bytes=1.000;1.000 index_hits=1.004;1.004 alloc=1.000;0.996 allocs=0.999;1.002 cpu=1.003;1.009 wall=1.014;1.016
+ waves=1-4 arm=2 gets=1.000;1.000 bytes=1.000;1.000 index_hits=1.000;1.000 alloc=1.007;1.000 allocs=0.996;1.000 cpu=0.976;1.000 wall=0.961;1.000
+ waves=1-4 arm=1 gets=1.000;1.000 bytes=1.000;1.000 index_hits=0.989;0.989 alloc=0.993;0.989 allocs=0.998;1.002 cpu=1.039;1.081 wall=1.046;1.100
+ waves=1-4 arm=3 gets=1.000;1.000 bytes=1.000;1.000 index_hits=1.006;0.994 alloc=0.994;0.988 allocs=0.999;1.004 cpu=1.009;1.035 wall=0.998;1.039
+zstd-1.5.7.tar.gz whole 0
+ waves=0-4 arm=2 gets=1.000;1.000 bytes=1.000;1.000 index_hits=1.023;1.000 alloc=1.004;1.000 allocs=1.001;1.000 cpu=0.942;1.000 wall=0.940;1.000
+ waves=0-4 arm=1 gets=1.000;1.000 bytes=1.000;1.000 index_hits=1.027;0.983 alloc=1.002;0.997 allocs=0.999;0.999 cpu=0.999;0.925 wall=1.003;0.927
+ waves=0-4 arm=3 gets=1.000;1.000 bytes=1.000;1.000 index_hits=0.940;0.919 alloc=1.023;1.021 allocs=0.991;0.989 cpu=0.973;0.985 wall=0.969;0.994
+ waves=1-4 arm=2 gets=abs0/0;abs0/0 bytes=abs0/0;abs0/0 index_hits=1.031;1.000 alloc=0.997;1.000 allocs=1.002;1.000 cpu=0.950;1.000 wall=0.949;1.000
+ waves=1-4 arm=1 gets=abs0/0;abs0/0 bytes=abs0/0;abs0/0 index_hits=1.043;0.972 alloc=1.000;0.992 allocs=0.998;1.000 cpu=1.030;0.933 wall=1.028;0.937
+ waves=1-4 arm=3 gets=abs0/0;abs0/0 bytes=abs0/0;abs0/0 index_hits=0.909;0.881 alloc=1.018;1.018 allocs=0.986;0.983 cpu=0.935;0.984 wall=0.936;0.986
+zstd-1.5.7.tar.gz whole 2048
+ waves=0-4 arm=2 gets=1.000;1.000 bytes=1.000;1.000 index_hits=1.034;1.000 alloc=1.028;1.000 allocs=1.001;1.000 cpu=1.016;1.000 wall=1.003;1.000
+ waves=0-4 arm=1 gets=1.000;1.000 bytes=1.000;1.000 index_hits=1.062;1.026 alloc=1.015;0.986 allocs=1.009;1.004 cpu=1.072;1.055 wall=1.080;1.064
+ waves=0-4 arm=3 gets=1.000;1.000 bytes=1.000;1.000 index_hits=1.023;0.989 alloc=0.987;0.994 allocs=1.005;0.994 cpu=0.979;0.969 wall=0.965;0.970
+ waves=1-4 arm=2 gets=abs0/0;abs0/0 bytes=abs0/0;abs0/0 index_hits=1.056;1.000 alloc=1.030;1.000 allocs=1.002;1.000 cpu=1.068;1.000 wall=1.065;1.000
+ waves=1-4 arm=1 gets=abs0/0;abs0/0 bytes=abs0/0;abs0/0 index_hits=1.102;1.043 alloc=0.996;0.982 allocs=1.010;1.008 cpu=1.127;1.055 wall=1.123;1.054
+ waves=1-4 arm=3 gets=abs0/0;abs0/0 bytes=abs0/0;abs0/0 index_hits=1.039;0.983 alloc=0.999;1.000 allocs=1.008;0.995 cpu=0.979;0.923 wall=0.988;0.927

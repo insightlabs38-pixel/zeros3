@@ -1,0 +1,7 @@
+# MA2339: signed replay through constant-time sidecar LRU
+
+Actual offloaded nginx and zstd release-derived packs, 1 Gbit/s shaped loopback, eight clients. Compare stock A/A, tail shortcut and MA2331 linked order with zero or 2,048 preloaded authentic aliases, at the same 64 MiB sidecar and 8 MiB decoded-cache budgets in each arm. Five 48-read waves, three interleaved repetitions, repeated and rotated 4 KiB plus whole-read controls. All 34,560 signed response statuses and bytes matched. Median fetched bytes were identical in every cell; index hits and GET counts showed small scheduling variation. Seeded aliases use one verified stub under different paths to isolate list cardinality, not a corpus-diversity or WAN claim.
+
+At 2,048 resident aliases, linked order improved repeated-short cumulative wall by about 5–14% versus either stock label, with timing noise and inconsistent CPU comparisons on zstd. Most rotated and whole comparisons were close; no generic full-request speedup. In the zstd rotating/high-residency lane the tail-only shortcut used 12–17% more CPU than stock. Prefer the exact constant-time order candidate over the shortcut, subject to clean patch qualification.
+
+Reproduce using the pinned source and MA2318/2330/2331 inputs via `bash ma2339/run.sh`. Restore raw log by joining ordered gzip/base64 parts, decoding, gunzipping and verifying the SHA. `python3 ma2339/analyze.py ma2339/raw/native.log` checks the paired input matrix.
