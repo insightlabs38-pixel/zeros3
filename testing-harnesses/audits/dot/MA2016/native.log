@@ -1,0 +1,27 @@
+=== RUN   TestMA2016DryRecallSelectionExact
+    ma2016_test.go:67: MA2016 dry all packs=36 ids=0 alloc_old=7.00 alloc_new=0.00
+    ma2016_test.go:67: MA2016 dry wide packs=36 ids=124 alloc_old=2.00 alloc_new=3.00
+    ma2016_test.go:67: MA2016 dry small packs=36 ids=2 alloc_old=2.00 alloc_new=0.00
+--- PASS: TestMA2016DryRecallSelectionExact (1.35s)
+=== RUN   TestMA2016SelectionWork
+    ma2016_test.go:128: MA2016 model n=1024 k=1 rep=0 baseline_us=4.43 candidate_us=5.50
+    ma2016_test.go:128: MA2016 model n=1024 k=1 rep=1 baseline_us=4.32 candidate_us=5.87
+    ma2016_test.go:128: MA2016 model n=1024 k=1 rep=2 baseline_us=4.55 candidate_us=5.45
+    ma2016_test.go:128: MA2016 model n=1024 k=16 rep=0 baseline_us=49.98 candidate_us=56.82
+    ma2016_test.go:128: MA2016 model n=1024 k=16 rep=1 baseline_us=47.04 candidate_us=58.27
+    ma2016_test.go:128: MA2016 model n=1024 k=16 rep=2 baseline_us=48.31 candidate_us=53.45
+    ma2016_test.go:128: MA2016 model n=1024 k=64 rep=0 baseline_us=181.00 candidate_us=12.72
+    ma2016_test.go:128: MA2016 model n=1024 k=64 rep=1 baseline_us=180.27 candidate_us=13.16
+    ma2016_test.go:128: MA2016 model n=1024 k=64 rep=2 baseline_us=183.95 candidate_us=12.23
+    ma2016_test.go:128: MA2016 model n=8192 k=256 rep=0 baseline_us=5957.50 candidate_us=101.00
+    ma2016_test.go:128: MA2016 model n=8192 k=256 rep=1 baseline_us=5852.00 candidate_us=94.00
+    ma2016_test.go:128: MA2016 model n=8192 k=256 rep=2 baseline_us=6136.00 candidate_us=92.00
+    ma2016_test.go:128: MA2016 model n=32768 k=4096 rep=0 baseline_us=484168.00 candidate_us=38782.00
+    ma2016_test.go:128: MA2016 model n=32768 k=4096 rep=1 baseline_us=416445.00 candidate_us=4755.00
+    ma2016_test.go:128: MA2016 model n=32768 k=4096 rep=2 baseline_us=467542.00 candidate_us=4313.00
+    ma2016_test.go:128: MA2016 model n=65536 k=16384 rep=0 baseline_us=3648548.00 candidate_us=14412.00
+    ma2016_test.go:128: MA2016 model n=65536 k=16384 rep=1 baseline_us=3802289.00 candidate_us=4650.00
+    ma2016_test.go:128: MA2016 model n=65536 k=16384 rep=2 baseline_us=4034801.00 candidate_us=18721.00
+--- PASS: TestMA2016SelectionWork (17.92s)
+PASS
+ok  	zeros3	19.306s
