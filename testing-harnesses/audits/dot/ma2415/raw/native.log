@@ -1,0 +1,76 @@
+=== RUN   TestMA2415ScheduledWriterWait
+=== RUN   TestMA2415ScheduledWriterWait/42000000/0/-1
+    ma2415_test.go:115: MA2415 row interval_ms=42 rep=0 mode=-1 sha=52f4b66f17ce8b6d6f68a1221800260143d6f070d40ffb7bb8731f902dc92fcf writer_acquire_p95_ns=103024 writer_acquire_p99_ns=7589297 writer_over_100us=19 writer_dispatch_p95_ns=2916133 writer_scheduled_p95_ns=4989763 list_scheduled_p95_ns=654190214 mean_collection_ns=0
+=== RUN   TestMA2415ScheduledWriterWait/42000000/0/0
+    ma2415_test.go:115: MA2415 row interval_ms=42 rep=0 mode=0 sha=52f4b66f17ce8b6d6f68a1221800260143d6f070d40ffb7bb8731f902dc92fcf writer_acquire_p95_ns=4712658 writer_acquire_p99_ns=9861530 writer_over_100us=24 writer_dispatch_p95_ns=2732418 writer_scheduled_p95_ns=5730275 list_scheduled_p95_ns=33616756 mean_collection_ns=6768117
+=== RUN   TestMA2415ScheduledWriterWait/42000000/0/1
+    ma2415_test.go:115: MA2415 row interval_ms=42 rep=0 mode=1 sha=52f4b66f17ce8b6d6f68a1221800260143d6f070d40ffb7bb8731f902dc92fcf writer_acquire_p95_ns=2626634 writer_acquire_p99_ns=15605148 writer_over_100us=24 writer_dispatch_p95_ns=119566962 writer_scheduled_p95_ns=122566872 list_scheduled_p95_ns=330464100 mean_collection_ns=14385465
+=== RUN   TestMA2415ScheduledWriterWait/42000000/0/2
+    ma2415_test.go:115: MA2415 row interval_ms=42 rep=0 mode=2 sha=52f4b66f17ce8b6d6f68a1221800260143d6f070d40ffb7bb8731f902dc92fcf writer_acquire_p95_ns=6857796 writer_acquire_p99_ns=10882655 writer_over_100us=24 writer_dispatch_p95_ns=4933349 writer_scheduled_p95_ns=7932157 list_scheduled_p95_ns=13810458 mean_collection_ns=8974580
+=== RUN   TestMA2415ScheduledWriterWait/42000000/1/0
+    ma2415_test.go:115: MA2415 row interval_ms=42 rep=1 mode=0 sha=52f4b66f17ce8b6d6f68a1221800260143d6f070d40ffb7bb8731f902dc92fcf writer_acquire_p95_ns=2105353 writer_acquire_p99_ns=13308669 writer_over_100us=24 writer_dispatch_p95_ns=41458048 writer_scheduled_p95_ns=44457947 list_scheduled_p95_ns=285329569 mean_collection_ns=10834888
+=== RUN   TestMA2415ScheduledWriterWait/42000000/1/1
+    ma2415_test.go:115: MA2415 row interval_ms=42 rep=1 mode=1 sha=52f4b66f17ce8b6d6f68a1221800260143d6f070d40ffb7bb8731f902dc92fcf writer_acquire_p95_ns=3914354 writer_acquire_p99_ns=8990430 writer_over_100us=24 writer_dispatch_p95_ns=2758437 writer_scheduled_p95_ns=5757305 list_scheduled_p95_ns=16380293 mean_collection_ns=7272076
+=== RUN   TestMA2415ScheduledWriterWait/42000000/1/2
+    ma2415_test.go:115: MA2415 row interval_ms=42 rep=1 mode=2 sha=52f4b66f17ce8b6d6f68a1221800260143d6f070d40ffb7bb8731f902dc92fcf writer_acquire_p95_ns=2496574 writer_acquire_p99_ns=8915398 writer_over_100us=24 writer_dispatch_p95_ns=327085076 writer_scheduled_p95_ns=330084986 list_scheduled_p95_ns=369662564 mean_collection_ns=23149561
+=== RUN   TestMA2415ScheduledWriterWait/42000000/1/-1
+    ma2415_test.go:115: MA2415 row interval_ms=42 rep=1 mode=-1 sha=52f4b66f17ce8b6d6f68a1221800260143d6f070d40ffb7bb8731f902dc92fcf writer_acquire_p95_ns=2455167 writer_acquire_p99_ns=8583397 writer_over_100us=24 writer_dispatch_p95_ns=2027689 writer_scheduled_p95_ns=4959302 list_scheduled_p95_ns=38790629 mean_collection_ns=0
+=== RUN   TestMA2415ScheduledWriterWait/42000000/2/1
+    ma2415_test.go:115: MA2415 row interval_ms=42 rep=2 mode=1 sha=52f4b66f17ce8b6d6f68a1221800260143d6f070d40ffb7bb8731f902dc92fcf writer_acquire_p95_ns=2305077 writer_acquire_p99_ns=9665857 writer_over_100us=24 writer_dispatch_p95_ns=362776720 writer_scheduled_p95_ns=365776630 list_scheduled_p95_ns=422839725 mean_collection_ns=23213620
+=== RUN   TestMA2415ScheduledWriterWait/42000000/2/2
+    ma2415_test.go:115: MA2415 row interval_ms=42 rep=2 mode=2 sha=52f4b66f17ce8b6d6f68a1221800260143d6f070d40ffb7bb8731f902dc92fcf writer_acquire_p95_ns=7520604 writer_acquire_p99_ns=10644301 writer_over_100us=24 writer_dispatch_p95_ns=5572360 writer_scheduled_p95_ns=8570788 list_scheduled_p95_ns=14604350 mean_collection_ns=9676930
+=== RUN   TestMA2415ScheduledWriterWait/42000000/2/-1
+    ma2415_test.go:115: MA2415 row interval_ms=42 rep=2 mode=-1 sha=52f4b66f17ce8b6d6f68a1221800260143d6f070d40ffb7bb8731f902dc92fcf writer_acquire_p95_ns=1744171 writer_acquire_p99_ns=10098679 writer_over_100us=19 writer_dispatch_p95_ns=104925787 writer_scheduled_p95_ns=107925697 list_scheduled_p95_ns=401333549 mean_collection_ns=0
+=== RUN   TestMA2415ScheduledWriterWait/42000000/2/0
+    ma2415_test.go:115: MA2415 row interval_ms=42 rep=2 mode=0 sha=52f4b66f17ce8b6d6f68a1221800260143d6f070d40ffb7bb8731f902dc92fcf writer_acquire_p95_ns=3887797 writer_acquire_p99_ns=9089067 writer_over_100us=24 writer_dispatch_p95_ns=2965521 writer_scheduled_p95_ns=5962357 list_scheduled_p95_ns=34702936 mean_collection_ns=6668534
+=== RUN   TestMA2415ScheduledWriterWait/13000000/0/-1
+    ma2415_test.go:115: MA2415 row interval_ms=13 rep=0 mode=-1 sha=52f4b66f17ce8b6d6f68a1221800260143d6f070d40ffb7bb8731f902dc92fcf writer_acquire_p95_ns=1711545 writer_acquire_p99_ns=8201117 writer_over_100us=24 writer_dispatch_p95_ns=3474545 writer_scheduled_p95_ns=6473203 list_scheduled_p95_ns=774535016 mean_collection_ns=0
+=== RUN   TestMA2415ScheduledWriterWait/13000000/0/0
+    ma2415_test.go:115: MA2415 row interval_ms=13 rep=0 mode=0 sha=52f4b66f17ce8b6d6f68a1221800260143d6f070d40ffb7bb8731f902dc92fcf writer_acquire_p95_ns=2073685 writer_acquire_p99_ns=7137641 writer_over_100us=24 writer_dispatch_p95_ns=1054393 writer_scheduled_p95_ns=3426720 list_scheduled_p95_ns=266393699 mean_collection_ns=4659473
+=== RUN   TestMA2415ScheduledWriterWait/13000000/0/1
+    ma2415_test.go:115: MA2415 row interval_ms=13 rep=0 mode=1 sha=52f4b66f17ce8b6d6f68a1221800260143d6f070d40ffb7bb8731f902dc92fcf writer_acquire_p95_ns=969229 writer_acquire_p99_ns=6438676 writer_over_100us=22 writer_dispatch_p95_ns=1079237 writer_scheduled_p95_ns=3207625 list_scheduled_p95_ns=12005150 mean_collection_ns=3965987
+=== RUN   TestMA2415ScheduledWriterWait/13000000/0/2
+    ma2415_test.go:115: MA2415 row interval_ms=13 rep=0 mode=2 sha=52f4b66f17ce8b6d6f68a1221800260143d6f070d40ffb7bb8731f902dc92fcf writer_acquire_p95_ns=4422522 writer_acquire_p99_ns=8856621 writer_over_100us=24 writer_dispatch_p95_ns=3266454 writer_scheduled_p95_ns=6265672 list_scheduled_p95_ns=22707561 mean_collection_ns=8101617
+=== RUN   TestMA2415ScheduledWriterWait/13000000/1/0
+    ma2415_test.go:115: MA2415 row interval_ms=13 rep=1 mode=0 sha=52f4b66f17ce8b6d6f68a1221800260143d6f070d40ffb7bb8731f902dc92fcf writer_acquire_p95_ns=1373527 writer_acquire_p99_ns=9265508 writer_over_100us=23 writer_dispatch_p95_ns=3521123 writer_scheduled_p95_ns=6520913 list_scheduled_p95_ns=294546875 mean_collection_ns=6691808
+=== RUN   TestMA2415ScheduledWriterWait/13000000/1/1
+    ma2415_test.go:115: MA2415 row interval_ms=13 rep=1 mode=1 sha=52f4b66f17ce8b6d6f68a1221800260143d6f070d40ffb7bb8731f902dc92fcf writer_acquire_p95_ns=1789755 writer_acquire_p99_ns=9794309 writer_over_100us=23 writer_dispatch_p95_ns=2216406 writer_scheduled_p95_ns=4593973 list_scheduled_p95_ns=14165498 mean_collection_ns=5958848
+=== RUN   TestMA2415ScheduledWriterWait/13000000/1/2
+    ma2415_test.go:115: MA2415 row interval_ms=13 rep=1 mode=2 sha=52f4b66f17ce8b6d6f68a1221800260143d6f070d40ffb7bb8731f902dc92fcf writer_acquire_p95_ns=3701167 writer_acquire_p99_ns=7533330 writer_over_100us=24 writer_dispatch_p95_ns=2217109 writer_scheduled_p95_ns=5216969 list_scheduled_p95_ns=10328203 mean_collection_ns=6895140
+=== RUN   TestMA2415ScheduledWriterWait/13000000/1/-1
+    ma2415_test.go:115: MA2415 row interval_ms=13 rep=1 mode=-1 sha=52f4b66f17ce8b6d6f68a1221800260143d6f070d40ffb7bb8731f902dc92fcf writer_acquire_p95_ns=1315318 writer_acquire_p99_ns=10811715 writer_over_100us=21 writer_dispatch_p95_ns=72697236 writer_scheduled_p95_ns=75697135 list_scheduled_p95_ns=739196323 mean_collection_ns=0
+=== RUN   TestMA2415ScheduledWriterWait/13000000/2/1
+    ma2415_test.go:115: MA2415 row interval_ms=13 rep=2 mode=1 sha=52f4b66f17ce8b6d6f68a1221800260143d6f070d40ffb7bb8731f902dc92fcf writer_acquire_p95_ns=836351 writer_acquire_p99_ns=5891579 writer_over_100us=21 writer_dispatch_p95_ns=1058152 writer_scheduled_p95_ns=2860735 list_scheduled_p95_ns=11375159 mean_collection_ns=3716817
+=== RUN   TestMA2415ScheduledWriterWait/13000000/2/2
+    ma2415_test.go:115: MA2415 row interval_ms=13 rep=2 mode=2 sha=52f4b66f17ce8b6d6f68a1221800260143d6f070d40ffb7bb8731f902dc92fcf writer_acquire_p95_ns=3890115 writer_acquire_p99_ns=6729703 writer_over_100us=24 writer_dispatch_p95_ns=2220167 writer_scheduled_p95_ns=4775830 list_scheduled_p95_ns=8997924 mean_collection_ns=6161989
+=== RUN   TestMA2415ScheduledWriterWait/13000000/2/-1
+    ma2415_test.go:115: MA2415 row interval_ms=13 rep=2 mode=-1 sha=52f4b66f17ce8b6d6f68a1221800260143d6f070d40ffb7bb8731f902dc92fcf writer_acquire_p95_ns=1413129 writer_acquire_p99_ns=7337537 writer_over_100us=22 writer_dispatch_p95_ns=1158513 writer_scheduled_p95_ns=3588782 list_scheduled_p95_ns=383584280 mean_collection_ns=0
+=== RUN   TestMA2415ScheduledWriterWait/13000000/2/0
+    ma2415_test.go:115: MA2415 row interval_ms=13 rep=2 mode=0 sha=52f4b66f17ce8b6d6f68a1221800260143d6f070d40ffb7bb8731f902dc92fcf writer_acquire_p95_ns=2085887 writer_acquire_p99_ns=10010410 writer_over_100us=24 writer_dispatch_p95_ns=6660777 writer_scheduled_p95_ns=9659385 list_scheduled_p95_ns=546287245 mean_collection_ns=7366720
+--- PASS: TestMA2415ScheduledWriterWait (29.48s)
+    --- PASS: TestMA2415ScheduledWriterWait/42000000/0/-1 (1.63s)
+    --- PASS: TestMA2415ScheduledWriterWait/42000000/0/0 (1.17s)
+    --- PASS: TestMA2415ScheduledWriterWait/42000000/0/1 (1.17s)
+    --- PASS: TestMA2415ScheduledWriterWait/42000000/0/2 (1.16s)
+    --- PASS: TestMA2415ScheduledWriterWait/42000000/1/0 (1.17s)
+    --- PASS: TestMA2415ScheduledWriterWait/42000000/1/1 (1.15s)
+    --- PASS: TestMA2415ScheduledWriterWait/42000000/1/2 (1.16s)
+    --- PASS: TestMA2415ScheduledWriterWait/42000000/1/-1 (1.19s)
+    --- PASS: TestMA2415ScheduledWriterWait/42000000/2/1 (1.15s)
+    --- PASS: TestMA2415ScheduledWriterWait/42000000/2/2 (1.16s)
+    --- PASS: TestMA2415ScheduledWriterWait/42000000/2/-1 (1.31s)
+    --- PASS: TestMA2415ScheduledWriterWait/42000000/2/0 (1.17s)
+    --- PASS: TestMA2415ScheduledWriterWait/13000000/0/-1 (1.18s)
+    --- PASS: TestMA2415ScheduledWriterWait/13000000/0/0 (1.16s)
+    --- PASS: TestMA2415ScheduledWriterWait/13000000/0/1 (1.22s)
+    --- PASS: TestMA2415ScheduledWriterWait/13000000/0/2 (1.24s)
+    --- PASS: TestMA2415ScheduledWriterWait/13000000/1/0 (1.67s)
+    --- PASS: TestMA2415ScheduledWriterWait/13000000/1/1 (1.24s)
+    --- PASS: TestMA2415ScheduledWriterWait/13000000/1/2 (1.21s)
+    --- PASS: TestMA2415ScheduledWriterWait/13000000/1/-1 (1.17s)
+    --- PASS: TestMA2415ScheduledWriterWait/13000000/2/1 (1.15s)
+    --- PASS: TestMA2415ScheduledWriterWait/13000000/2/2 (1.22s)
+    --- PASS: TestMA2415ScheduledWriterWait/13000000/2/-1 (1.22s)
+    --- PASS: TestMA2415ScheduledWriterWait/13000000/2/0 (1.17s)
+PASS
+ok  	zeros3	29.489s
