@@ -1,0 +1,7 @@
+# MA2338: build verified sidecar payload bytes in place
+
+During remote offload, `buildRemoteReadIndex` previously read each native block table and cited dictionary into a new temporary, then copied it into the sidecar payload. Read directly into newly reserved output space instead. Packing and verification read the same ranges; the candidate requires the full ReadAt count as well as no error, and retains pack identity verification and native table parsing.
+
+Two genuine native packs built from nginx and zstd release bodies plus two generated raw-pack controls. Run at two object-offset alignments, with seven interleaved repetitions and two stock labels. All 1,792 builder calls produced byte-identical read indexes, with equal read counts and bytes. Direct table-plus-dictionary output used 12–18% fewer allocated bytes and ~16% fewer allocations for native packs. Table-only saved comparable allocation counts but only 2–4% bytes. Raw controls were unchanged in allocations; CPU differences were mixed. This is a builder allocation improvement, not reduced disk/network traffic or a full offload speedup.
+
+Reproduce with the pin and MA2328 archived inputs via `bash ma2338/run.sh`. Join compressed/base64 log parts, decode and gunzip, check `raw/native.log.sha256` and run the paired analyzer. Retain both direct-write mechanisms; MA2341 tests redundant blocked-header reads separately before any clean combined patch.

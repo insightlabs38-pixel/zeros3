@@ -1,0 +1,32 @@
+nginx-1.28.3.tar.gz 1 0 tables=73 dicts=1 raw=0 output=41701 calls=2048 read=9011568
+ arm 2 cpu=0.864/1.000 alloc=1.000/1.000 allocs=1.000/1.000
+ arm 1 cpu=0.892/0.956 alloc=0.823/0.823 allocs=0.843/0.843
+ arm 3 cpu=0.928/1.024 alloc=0.963/0.963 allocs=0.845/0.845
+nginx-1.28.3.tar.gz 1 12345 tables=73 dicts=1 raw=0 output=41701 calls=2048 read=9011568
+ arm 2 cpu=0.902/1.000 alloc=1.000/1.000 allocs=1.000/1.000
+ arm 1 cpu=0.901/1.038 alloc=0.823/0.823 allocs=0.843/0.843
+ arm 3 cpu=1.002/0.959 alloc=0.963/0.963 allocs=0.845/0.845
+synthetic-raw 1 0 tables=0 dicts=0 raw=19 output=3264 calls=472 read=19219008
+ arm 2 cpu=0.945/1.000 alloc=1.000/1.000 allocs=1.000/1.000
+ arm 1 cpu=0.982/1.016 alloc=1.000/1.000 allocs=1.000/1.000
+ arm 3 cpu=1.021/1.102 alloc=1.000/1.000 allocs=1.000/1.000
+synthetic-raw 1 12345 tables=0 dicts=0 raw=19 output=3296 calls=472 read=19219008
+ arm 2 cpu=0.980/1.000 alloc=1.000/1.000 allocs=1.000/1.000
+ arm 1 cpu=0.990/1.003 alloc=1.000/1.000 allocs=1.000/1.000
+ arm 3 cpu=1.011/1.006 alloc=1.000/1.000 allocs=1.000/1.000
+synthetic-raw 2 0 tables=0 dicts=0 raw=19 output=3264 calls=472 read=19201568
+ arm 2 cpu=0.971/1.000 alloc=1.000/1.000 allocs=1.000/1.000
+ arm 1 cpu=0.956/0.984 alloc=1.000/1.000 allocs=1.000/1.000
+ arm 3 cpu=0.977/1.027 alloc=1.000/1.000 allocs=1.000/1.000
+synthetic-raw 2 12345 tables=0 dicts=0 raw=19 output=3264 calls=472 read=19201568
+ arm 2 cpu=1.028/1.000 alloc=1.000/1.000 allocs=1.000/1.000
+ arm 1 cpu=1.013/0.987 alloc=1.000/1.000 allocs=1.000/1.000
+ arm 3 cpu=1.053/1.026 alloc=1.000/1.000 allocs=1.000/1.000
+zstd-1.5.7.tar.gz 1 0 tables=78 dicts=1 raw=6 output=53716 calls=2424 read=18026312
+ arm 2 cpu=1.084/1.000 alloc=1.000/1.000 allocs=1.000/1.000
+ arm 1 cpu=1.023/0.946 alloc=0.875/0.875 allocs=0.843/0.843
+ arm 3 cpu=1.033/1.002 alloc=0.981/0.981 allocs=0.845/0.845
+zstd-1.5.7.tar.gz 1 12345 tables=78 dicts=1 raw=6 output=53652 calls=2424 read=18026312
+ arm 2 cpu=0.996/1.000 alloc=1.000/1.000 allocs=1.000/1.000
+ arm 1 cpu=0.966/0.945 alloc=0.875/0.875 allocs=0.843/0.843
+ arm 3 cpu=1.030/0.983 alloc=0.981/0.981 allocs=0.845/0.845
