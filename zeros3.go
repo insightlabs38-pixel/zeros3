@@ -9578,7 +9578,7 @@ type usageCache struct {
 
 // graphUsageVerify makes every incremental usage be compared with the full walk (tests); mismatches are counted.
 var graphUsageVerify bool
-var graphUsageMismatch, graphUsageDeltas atomic.Int64
+var graphUsageMismatch, graphUsageDeltas, graphUsageFull atomic.Int64
 
 // usageCountsFull is the full walk, every pack counted.
 func usageCountsFull(st *packState, live *liveSet) []usageCount {
@@ -9642,10 +9642,12 @@ func (s *Store) maintPackUsages(st *packState, live *liveSet) []packUsage {
 	s.usage = &usageCache{g: g, st: st, tr: live, counts: counts}
 	g.flipC, g.flipM = map[[32]byte]bool{}, map[[32]byte]bool{}
 	out := usagesFromCounts(st, counts)
+	if delta {
+		graphUsageDeltas.Add(1)
+	} else {
+		graphUsageFull.Add(1)
+	}
 	if graphUsageVerify {
-		if delta {
-			graphUsageDeltas.Add(1)
-		}
 		if want := packUsagesForState(st, live); !slices.EqualFunc(out, want, func(a, b packUsage) bool { return a == b }) {
 			graphUsageMismatch.Add(1)
 			log.Printf("zeros3: incremental pack usage differs from the full walk (delta %v)", delta)
@@ -107033,7 +107035,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "9003c51f385bd3ca12fbfe5b9129e5ebc5ff31372c4f950f68bc8dbce0ec19ff"
+const rgProducerSource = "fc44c202f6322df0a1f4212daa94d622e5ef936a7b5f6c236bb8560919cea2d8"
 
 // END rgProducerSource
 
