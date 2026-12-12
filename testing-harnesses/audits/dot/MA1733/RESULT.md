@@ -1,0 +1,5 @@
+# MA1733 | Qualify the one-pass raw remote read-index builder
+
+Independent patch for DF77/78 6f3505b4ce112793e6ea6245bd2485b0f8933416; apply with patch --fuzz=0 -p1. When all entries are raw, verify record identities and the full pack in the same bounded stream that derives the existing raw range index. The index is only returned after successful identity verification. Mixed codecs retain the old builder. Serialization, pack format, trust anchoring, actual offload and readback protocol are unchanged. This does not enable a new local persisted index.
+
+Twelve native raw-only archive/grid/alignment combinations produce byte-identical serialized data against the untouched builder. Five focused checks and four race tests, including healthy localhost native remote span, offload/recall/collect and native cold record controls. Linux amd64 and arm64 build, exact zero-fuzz replacement, and unchanged producer checksum table. [LR572](../LR572/) measured about half the local file bytes to build these raw indexes. That is a setup result, not upload, serving or disk-device throughput.
