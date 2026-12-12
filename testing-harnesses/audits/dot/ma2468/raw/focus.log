@@ -1,0 +1,146 @@
+=== RUN   TestMA2468FullVerify
+=== RUN   TestMA2468FullVerify/nginx-shared
+2026/12/12 18:51:51 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2468_test.go:78: MA2468 full lane=nginx-shared rep=0 mode=0 ms=27.314 bytes=9163696 allocs=5550
+    ma2468_test.go:78: MA2468 full lane=nginx-shared rep=0 mode=1 ms=25.001 bytes=9158080 allocs=5541
+    ma2468_test.go:78: MA2468 full lane=nginx-shared rep=0 mode=2 ms=25.240 bytes=9147808 allocs=5448
+    ma2468_test.go:78: MA2468 full lane=nginx-shared rep=0 mode=3 ms=24.859 bytes=9148680 allocs=5450
+    ma2468_test.go:78: MA2468 full lane=nginx-shared rep=1 mode=1 ms=28.823 bytes=9163592 allocs=5551
+    ma2468_test.go:78: MA2468 full lane=nginx-shared rep=1 mode=2 ms=24.262 bytes=9155232 allocs=5447
+    ma2468_test.go:78: MA2468 full lane=nginx-shared rep=1 mode=3 ms=23.924 bytes=9146536 allocs=5444
+    ma2468_test.go:78: MA2468 full lane=nginx-shared rep=1 mode=0 ms=23.390 bytes=9149384 allocs=5538
+    ma2468_test.go:78: MA2468 full lane=nginx-shared rep=2 mode=2 ms=24.782 bytes=9155168 allocs=5450
+    ma2468_test.go:78: MA2468 full lane=nginx-shared rep=2 mode=3 ms=23.851 bytes=9154752 allocs=5446
+    ma2468_test.go:78: MA2468 full lane=nginx-shared rep=2 mode=0 ms=24.577 bytes=9149384 allocs=5538
+    ma2468_test.go:78: MA2468 full lane=nginx-shared rep=2 mode=1 ms=24.012 bytes=9157840 allocs=5542
+=== RUN   TestMA2468FullVerify/generated-distinct
+2026/12/12 18:51:51 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2468_test.go:78: MA2468 full lane=generated-distinct rep=0 mode=0 ms=106.212 bytes=132803776 allocs=9298
+    ma2468_test.go:78: MA2468 full lane=generated-distinct rep=0 mode=1 ms=109.026 bytes=132798016 allocs=9290
+    ma2468_test.go:78: MA2468 full lane=generated-distinct rep=0 mode=2 ms=111.007 bytes=132786952 allocs=9194
+    ma2468_test.go:78: MA2468 full lane=generated-distinct rep=0 mode=3 ms=121.006 bytes=132776152 allocs=9096
+    ma2468_test.go:78: MA2468 full lane=generated-distinct rep=1 mode=1 ms=114.399 bytes=132799320 allocs=9296
+    ma2468_test.go:78: MA2468 full lane=generated-distinct rep=1 mode=2 ms=116.370 bytes=132796200 allocs=9208
+    ma2468_test.go:78: MA2468 full lane=generated-distinct rep=1 mode=3 ms=117.919 bytes=132775608 allocs=9108
+    ma2468_test.go:78: MA2468 full lane=generated-distinct rep=1 mode=0 ms=456.252 bytes=132789904 allocs=9288
+    ma2468_test.go:78: MA2468 full lane=generated-distinct rep=2 mode=2 ms=130.876 bytes=132787296 allocs=9198
+    ma2468_test.go:78: MA2468 full lane=generated-distinct rep=2 mode=3 ms=116.517 bytes=132774840 allocs=9098
+    ma2468_test.go:78: MA2468 full lane=generated-distinct rep=2 mode=0 ms=118.590 bytes=132789112 allocs=9280
+    ma2468_test.go:78: MA2468 full lane=generated-distinct rep=2 mode=1 ms=118.220 bytes=132797328 allocs=9282
+--- PASS: TestMA2468FullVerify (2.58s)
+    --- PASS: TestMA2468FullVerify/nginx-shared (0.48s)
+    --- PASS: TestMA2468FullVerify/generated-distinct (2.10s)
+=== RUN   TestMA2468SerialAndParallelReports
+=== RUN   TestMA2468SerialAndParallelReports/plan
+=== RUN   TestMA2468SerialAndParallelReports/plan/loose
+2026/12/12 18:51:53 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestMA2468SerialAndParallelReports/plan/production
+=== RUN   TestMA2468SerialAndParallelReports/logical
+=== RUN   TestMA2468SerialAndParallelReports/reread
+=== RUN   TestMA2468SerialAndParallelReports/reread/corrupt
+=== RUN   TestMA2468SerialAndParallelReports/reread/corrupt/loose
+2026/12/12 18:51:54 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 18:51:54 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 18:51:55 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 18:51:55 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 18:51:55 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 18:51:55 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestMA2468SerialAndParallelReports/reread/corrupt/production
+=== RUN   TestMA2468SerialAndParallelReports/reread/remove
+=== RUN   TestMA2468SerialAndParallelReports/reread/remove/loose
+2026/12/12 18:51:56 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 18:51:57 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 18:51:57 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 18:51:57 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 18:51:57 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 18:51:58 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestMA2468SerialAndParallelReports/reread/remove/production
+--- PASS: TestMA2468SerialAndParallelReports (5.60s)
+    --- PASS: TestMA2468SerialAndParallelReports/plan (0.64s)
+        --- PASS: TestMA2468SerialAndParallelReports/plan/loose (0.33s)
+        --- PASS: TestMA2468SerialAndParallelReports/plan/production (0.31s)
+    --- PASS: TestMA2468SerialAndParallelReports/logical (0.33s)
+    --- PASS: TestMA2468SerialAndParallelReports/reread (4.63s)
+        --- PASS: TestMA2468SerialAndParallelReports/reread/corrupt (2.20s)
+            --- PASS: TestMA2468SerialAndParallelReports/reread/corrupt/loose (1.34s)
+            --- PASS: TestMA2468SerialAndParallelReports/reread/corrupt/production (0.86s)
+        --- PASS: TestMA2468SerialAndParallelReports/reread/remove (2.42s)
+            --- PASS: TestMA2468SerialAndParallelReports/reread/remove/loose (1.40s)
+            --- PASS: TestMA2468SerialAndParallelReports/reread/remove/production (1.03s)
+=== RUN   TestMA2468WindowPlan
+2026/12/12 18:51:59 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2468_test.go:156: MA2468 native budget=-1 workers=1 rep=0 mode=0 reads=16384 ns=60175610 bytes=20512864 allocs=114694
+    ma2468_test.go:156: MA2468 native budget=-1 workers=1 rep=0 mode=1 reads=16384 ns=60275354 bytes=20512864 allocs=114694
+    ma2468_test.go:156: MA2468 native budget=-1 workers=1 rep=0 mode=2 reads=16384 ns=56973955 bytes=20250832 allocs=106503
+    ma2468_test.go:156: MA2468 native budget=-1 workers=1 rep=0 mode=3 reads=16384 ns=57556985 bytes=19202384 allocs=98312
+    ma2468_test.go:156: MA2468 native budget=-1 workers=1 rep=1 mode=1 reads=16384 ns=59113200 bytes=20512864 allocs=114694
+    ma2468_test.go:156: MA2468 native budget=-1 workers=1 rep=1 mode=2 reads=16384 ns=60426174 bytes=20250832 allocs=106503
+    ma2468_test.go:156: MA2468 native budget=-1 workers=1 rep=1 mode=3 reads=16384 ns=57963798 bytes=19202384 allocs=98312
+    ma2468_test.go:156: MA2468 native budget=-1 workers=1 rep=1 mode=0 reads=16384 ns=56804913 bytes=20512864 allocs=114694
+    ma2468_test.go:156: MA2468 native budget=-1 workers=2 rep=0 mode=0 reads=16384 ns=68989376 bytes=20530400 allocs=114711
+    ma2468_test.go:156: MA2468 native budget=-1 workers=2 rep=0 mode=1 reads=16384 ns=112302029 bytes=20530400 allocs=114711
+    ma2468_test.go:156: MA2468 native budget=-1 workers=2 rep=0 mode=2 reads=16384 ns=307413554 bytes=20268480 allocs=106521
+    ma2468_test.go:156: MA2468 native budget=-1 workers=2 rep=0 mode=3 reads=16384 ns=82320356 bytes=19220160 allocs=98331
+    ma2468_test.go:156: MA2468 native budget=-1 workers=2 rep=1 mode=1 reads=16384 ns=68272944 bytes=20530400 allocs=114711
+    ma2468_test.go:156: MA2468 native budget=-1 workers=2 rep=1 mode=2 reads=16384 ns=71299395 bytes=20268480 allocs=106521
+    ma2468_test.go:156: MA2468 native budget=-1 workers=2 rep=1 mode=3 reads=16384 ns=68551711 bytes=19220160 allocs=98331
+    ma2468_test.go:156: MA2468 native budget=-1 workers=2 rep=1 mode=0 reads=16384 ns=69456166 bytes=20530400 allocs=114711
+    ma2468_test.go:156: MA2468 native budget=-1 workers=4 rep=0 mode=0 reads=16384 ns=64440035 bytes=20531424 allocs=114721
+    ma2468_test.go:156: MA2468 native budget=-1 workers=4 rep=0 mode=1 reads=16384 ns=62526370 bytes=20531424 allocs=114721
+    ma2468_test.go:156: MA2468 native budget=-1 workers=4 rep=0 mode=2 reads=16384 ns=66077166 bytes=20269728 allocs=106533
+    ma2468_test.go:156: MA2468 native budget=-1 workers=4 rep=0 mode=3 reads=16384 ns=72747814 bytes=19221664 allocs=98345
+    ma2468_test.go:156: MA2468 native budget=-1 workers=4 rep=1 mode=1 reads=16384 ns=58191800 bytes=20531424 allocs=114721
+    ma2468_test.go:156: MA2468 native budget=-1 workers=4 rep=1 mode=2 reads=16384 ns=58914641 bytes=20269728 allocs=106533
+    ma2468_test.go:156: MA2468 native budget=-1 workers=4 rep=1 mode=3 reads=16384 ns=60197152 bytes=19221664 allocs=98345
+    ma2468_test.go:156: MA2468 native budget=-1 workers=4 rep=1 mode=0 reads=16384 ns=57634846 bytes=20531424 allocs=114721
+    ma2468_test.go:156: MA2468 native budget=384 workers=1 rep=0 mode=0 reads=8208 ns=30418135 bytes=11085280 allocs=65638
+    ma2468_test.go:156: MA2468 native budget=384 workers=1 rep=0 mode=1 reads=8208 ns=31418623 bytes=11085280 allocs=65638
+    ma2468_test.go:156: MA2468 native budget=384 workers=1 rep=0 mode=2 reads=8208 ns=31895366 bytes=10823248 allocs=57447
+    ma2468_test.go:156: MA2468 native budget=384 workers=1 rep=0 mode=3 reads=8208 ns=30928558 bytes=10822736 allocs=57443
+    ma2468_test.go:156: MA2468 native budget=384 workers=1 rep=1 mode=1 reads=8208 ns=32561935 bytes=11085280 allocs=65638
+    ma2468_test.go:156: MA2468 native budget=384 workers=1 rep=1 mode=2 reads=8208 ns=32418490 bytes=10823248 allocs=57447
+    ma2468_test.go:156: MA2468 native budget=384 workers=1 rep=1 mode=3 reads=8208 ns=30719156 bytes=10822736 allocs=57443
+    ma2468_test.go:156: MA2468 native budget=384 workers=1 rep=1 mode=0 reads=8208 ns=32584017 bytes=11085280 allocs=65638
+    ma2468_test.go:156: MA2468 native budget=384 workers=2 rep=0 mode=0 reads=8208 ns=42908857 bytes=11095904 allocs=65655
+    ma2468_test.go:156: MA2468 native budget=384 workers=2 rep=0 mode=1 reads=8208 ns=39451982 bytes=11095904 allocs=65655
+    ma2468_test.go:156: MA2468 native budget=384 workers=2 rep=0 mode=2 reads=8208 ns=40504826 bytes=10833984 allocs=57465
+    ma2468_test.go:156: MA2468 native budget=384 workers=2 rep=0 mode=3 reads=8208 ns=40564316 bytes=10832960 allocs=57457
+    ma2468_test.go:156: MA2468 native budget=384 workers=2 rep=1 mode=1 reads=8208 ns=39143931 bytes=11095904 allocs=65655
+    ma2468_test.go:156: MA2468 native budget=384 workers=2 rep=1 mode=2 reads=8208 ns=39817964 bytes=10833984 allocs=57465
+    ma2468_test.go:156: MA2468 native budget=384 workers=2 rep=1 mode=3 reads=8208 ns=43378647 bytes=10833184 allocs=57459
+    ma2468_test.go:156: MA2468 native budget=384 workers=2 rep=1 mode=0 reads=8208 ns=40757314 bytes=11096128 allocs=65657
+    ma2468_test.go:156: MA2468 native budget=384 workers=4 rep=0 mode=0 reads=8208 ns=42190114 bytes=11097600 allocs=65671
+    ma2468_test.go:156: MA2468 native budget=384 workers=4 rep=0 mode=1 reads=8208 ns=38897362 bytes=11097600 allocs=65671
+    ma2468_test.go:156: MA2468 native budget=384 workers=4 rep=0 mode=2 reads=8208 ns=38140145 bytes=10835344 allocs=57478
+    ma2468_test.go:156: MA2468 native budget=384 workers=4 rep=0 mode=3 reads=8208 ns=38630611 bytes=10835232 allocs=57477
+    ma2468_test.go:156: MA2468 native budget=384 workers=4 rep=1 mode=1 reads=8208 ns=39658523 bytes=11096928 allocs=65665
+    ma2468_test.go:156: MA2468 native budget=384 workers=4 rep=1 mode=2 reads=8208 ns=38781016 bytes=10835232 allocs=57477
+    ma2468_test.go:156: MA2468 native budget=384 workers=4 rep=1 mode=3 reads=8208 ns=38673735 bytes=10835456 allocs=57479
+    ma2468_test.go:156: MA2468 native budget=384 workers=4 rep=1 mode=0 reads=8208 ns=39462198 bytes=11097376 allocs=65669
+    ma2468_test.go:156: MA2468 native budget=1048576 workers=1 rep=0 mode=0 reads=32 ns=3087834 bytes=1610080 allocs=16582
+    ma2468_test.go:156: MA2468 native budget=1048576 workers=1 rep=0 mode=1 reads=32 ns=2875256 bytes=1610080 allocs=16582
+    ma2468_test.go:156: MA2468 native budget=1048576 workers=1 rep=0 mode=2 reads=32 ns=2475265 bytes=1348048 allocs=8391
+    ma2468_test.go:156: MA2468 native budget=1048576 workers=1 rep=0 mode=3 reads=32 ns=2581895 bytes=1347536 allocs=8387
+    ma2468_test.go:156: MA2468 native budget=1048576 workers=1 rep=1 mode=1 reads=32 ns=2794995 bytes=1610080 allocs=16582
+    ma2468_test.go:156: MA2468 native budget=1048576 workers=1 rep=1 mode=2 reads=32 ns=2594734 bytes=1348048 allocs=8391
+    ma2468_test.go:156: MA2468 native budget=1048576 workers=1 rep=1 mode=3 reads=32 ns=2731380 bytes=1347536 allocs=8387
+    ma2468_test.go:156: MA2468 native budget=1048576 workers=1 rep=1 mode=0 reads=32 ns=2586292 bytes=1610080 allocs=16582
+    ma2468_test.go:156: MA2468 native budget=1048576 workers=2 rep=0 mode=0 reads=32 ns=4476678 bytes=1611264 allocs=16599
+    ma2468_test.go:156: MA2468 native budget=1048576 workers=2 rep=0 mode=1 reads=32 ns=4664762 bytes=1611264 allocs=16599
+    ma2468_test.go:156: MA2468 native budget=1048576 workers=2 rep=0 mode=2 reads=32 ns=4728387 bytes=1349344 allocs=8409
+    ma2468_test.go:156: MA2468 native budget=1048576 workers=2 rep=0 mode=3 reads=32 ns=3826042 bytes=1348320 allocs=8401
+    ma2468_test.go:156: MA2468 native budget=1048576 workers=2 rep=1 mode=1 reads=32 ns=4153183 bytes=1611264 allocs=16599
+    ma2468_test.go:156: MA2468 native budget=1048576 workers=2 rep=1 mode=2 reads=32 ns=4207275 bytes=1349344 allocs=8409
+    ma2468_test.go:156: MA2468 native budget=1048576 workers=2 rep=1 mode=3 reads=32 ns=3662968 bytes=1348320 allocs=8401
+    ma2468_test.go:156: MA2468 native budget=1048576 workers=2 rep=1 mode=0 reads=32 ns=4366202 bytes=1611264 allocs=16599
+    ma2468_test.go:156: MA2468 native budget=1048576 workers=4 rep=0 mode=0 reads=32 ns=4899223 bytes=1612288 allocs=16609
+    ma2468_test.go:156: MA2468 native budget=1048576 workers=4 rep=0 mode=1 reads=32 ns=4533364 bytes=1612288 allocs=16609
+    ma2468_test.go:156: MA2468 native budget=1048576 workers=4 rep=0 mode=2 reads=32 ns=4462228 bytes=1350592 allocs=8421
+    ma2468_test.go:156: MA2468 native budget=1048576 workers=4 rep=0 mode=3 reads=32 ns=5043410 bytes=1350592 allocs=8421
+    ma2468_test.go:156: MA2468 native budget=1048576 workers=4 rep=1 mode=1 reads=32 ns=4400085 bytes=1612288 allocs=16609
+    ma2468_test.go:156: MA2468 native budget=1048576 workers=4 rep=1 mode=2 reads=32 ns=4196007 bytes=1350592 allocs=8421
+    ma2468_test.go:156: MA2468 native budget=1048576 workers=4 rep=1 mode=3 reads=32 ns=4311692 bytes=1350592 allocs=8421
+    ma2468_test.go:156: MA2468 native budget=1048576 workers=4 rep=1 mode=0 reads=32 ns=4821417 bytes=1612288 allocs=16609
+--- PASS: TestMA2468WindowPlan (2.99s)
+PASS
+ok  	zeros3	11.185s
