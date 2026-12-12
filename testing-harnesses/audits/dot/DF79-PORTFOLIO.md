@@ -4,6 +4,8 @@ Pin: `research/next` DF79 close `22ab85f50dd6e1d7c6a92a99bb0d6b90ff62caf1`; `zer
 
 ## Qualified integration points
 
+- **Start here: [MA1831 combined storage carry patch](MA1831/)**. Integrates MA1808, MA1821, MA1824, MA1826, and MA1827 with one stamp. Twelve focused tests, eleven race checks, amd64/arm64. Do not apply the overlapping standalone patches below as well.
+
 - [MA1808 early bundle](MA1808/): ready CAS shards, unified writer buffer ownership, stable capped repack ranking, explicit raw staging-budget planning. Ten focused tests, nine race checks, amd64/arm64.
 - [MA1821 carry bundle](MA1821/): private exclusive raw-stage descriptors, borrowed candidate batches, scoped carry workspace reuse. Eight focused tests, seven race checks, amd64/arm64.
 - [MA1824 exact packed-only preflight](MA1824/) and [MA1826 raw final-read scratch](MA1826/): separate qualified supersets of MA1815, not of one another. Both retain mandatory existing verification and fsync/retirement ordering. Both tested the real offline wrapper.
@@ -18,4 +20,6 @@ Each standalone patch applies to the pinned engine at zero fuzz and has its own 
 - [MA1782](MA1782/) and [MA1787](MA1787/): unknown-length ingest and shared-pack retention are material, but one policy does not dominate on both. No upload or directory format change.
 - [LR599–LR601](LR601/): more representative compression samples improve heuristic estimates, not hard staging bounds.
 - [MA1807](MA1807/): the projected reader saves substantial allocations in its helper, but not enough in full maintenance. It is not in any qualified patch.
-- [MA1825](MA1825/) and [MA1828](MA1828/): exact native results merit further qualification. Do not confuse test generators with the qualified patches above. [LR602](LR602/) documents the buffer ownership and durability constraints.
+- [MA1827 single-arena locator merge](MA1827/) is qualified and included above; [MA1825](MA1825/) isolates an approximately 10% full-operation allocation reduction in its native fixture.
+- [MA1828](MA1828/), [MA1830](MA1830/), and [LR604](LR604/): the raw staging prototype cut total allocation and passed cancellation/race checks; sampled RSS was mixed. Do not infer memory or throughput gains beyond the tested scope. [LR602](LR602/) documents buffer ownership and durability constraints.
+- [LR606](LR606/): one-epoch expiry hints were mixed against the nonpredictive headroom control; no new cleanup policy.
