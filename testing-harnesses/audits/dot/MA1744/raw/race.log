@@ -1,0 +1,12 @@
+=== RUN   TestMA1742AuthorityMarkMatchesObserved
+--- PASS: TestMA1742AuthorityMarkMatchesObserved (3.23s)
+=== RUN   TestAuthorityDeltaLifecycleAndReclaim
+    zeros3_authority_test.go:310: physical 11248375 -> 3872899 (0.344x), admitted 4/6
+    zeros3_g1_test.go:32: G1 covered: admission-from-cdc-exact
+--- PASS: TestAuthorityDeltaLifecycleAndReclaim (6.70s)
+=== RUN   TestB5ReconRelayout
+--- PASS: TestB5ReconRelayout (7.30s)
+=== RUN   TestAuthoritySimilaritySnapshotPinsAndReactivation
+--- PASS: TestAuthoritySimilaritySnapshotPinsAndReactivation (0.03s)
+PASS
+ok  	zeros3	18.283s
