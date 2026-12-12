@@ -1,0 +1,46 @@
+=== RUN   TestMA1890FullVerifyAuthorityHoldout
+=== RUN   TestMA1890FullVerifyAuthorityHoldout/small-many
+    ma1890_test.go:86: MA1890 row shape=small-many rep=0 mode=0 bodies=28 cpu_ns=28678000 wall_ns=23392190 alloc=17538368 mallocs=6762
+    ma1890_test.go:86: MA1890 row shape=small-many rep=0 mode=1 bodies=28 cpu_ns=23473000 wall_ns=20443695 alloc=10525712 mallocs=6732
+    ma1890_test.go:86: MA1890 row shape=small-many rep=0 mode=2 bodies=28 cpu_ns=25482000 wall_ns=14351953 alloc=10756312 mallocs=6748
+    ma1890_test.go:86: MA1890 row shape=small-many rep=1 mode=1 bodies=28 cpu_ns=30533000 wall_ns=24241986 alloc=10535200 mallocs=6738
+    ma1890_test.go:86: MA1890 row shape=small-many rep=1 mode=2 bodies=28 cpu_ns=28264000 wall_ns=15777772 alloc=10936384 mallocs=6751
+    ma1890_test.go:86: MA1890 row shape=small-many rep=1 mode=0 bodies=28 cpu_ns=24408000 wall_ns=21728076 alloc=17464880 mallocs=6760
+    ma1890_test.go:86: MA1890 row shape=small-many rep=2 mode=2 bodies=28 cpu_ns=24742000 wall_ns=13388430 alloc=11058864 mallocs=6745
+    ma1890_test.go:86: MA1890 row shape=small-many rep=2 mode=0 bodies=28 cpu_ns=25168000 wall_ns=22110408 alloc=17530416 mallocs=6762
+    ma1890_test.go:86: MA1890 row shape=small-many rep=2 mode=1 bodies=28 cpu_ns=23480000 wall_ns=21243561 alloc=10534208 mallocs=6736
+    ma1890_test.go:86: MA1890 row shape=small-many rep=3 mode=0 bodies=28 cpu_ns=27536000 wall_ns=24282873 alloc=17538616 mallocs=6764
+    ma1890_test.go:86: MA1890 row shape=small-many rep=3 mode=1 bodies=28 cpu_ns=22416000 wall_ns=21081186 alloc=10566696 mallocs=6735
+    ma1890_test.go:86: MA1890 row shape=small-many rep=3 mode=2 bodies=28 cpu_ns=27618000 wall_ns=15044017 alloc=11002096 mallocs=6753
+=== RUN   TestMA1890FullVerifyAuthorityHoldout/wide-fewer
+    ma1890_test.go:86: MA1890 row shape=wide-fewer rep=0 mode=0 bodies=12 cpu_ns=114476000 wall_ns=99512362 alloc=46251928 mallocs=7065
+    ma1890_test.go:86: MA1890 row shape=wide-fewer rep=0 mode=1 bodies=12 cpu_ns=360386000 wall_ns=312752306 alloc=43294592 mallocs=7050
+    ma1890_test.go:86: MA1890 row shape=wide-fewer rep=0 mode=2 bodies=12 cpu_ns=124844000 wall_ns=71281711 alloc=43622800 mallocs=7062
+    ma1890_test.go:86: MA1890 row shape=wide-fewer rep=1 mode=1 bodies=12 cpu_ns=123259000 wall_ns=107789600 alloc=43335704 mallocs=7054
+    ma1890_test.go:86: MA1890 row shape=wide-fewer rep=1 mode=2 bodies=12 cpu_ns=114332000 wall_ns=71583511 alloc=43623008 mallocs=7064
+    ma1890_test.go:86: MA1890 row shape=wide-fewer rep=1 mode=0 bodies=12 cpu_ns=106830000 wall_ns=95291027 alloc=46252040 mallocs=7066
+    ma1890_test.go:86: MA1890 row shape=wide-fewer rep=2 mode=2 bodies=12 cpu_ns=105312000 wall_ns=58836680 alloc=43622896 mallocs=7063
+    ma1890_test.go:86: MA1890 row shape=wide-fewer rep=2 mode=0 bodies=12 cpu_ns=112985000 wall_ns=101477444 alloc=46243712 mallocs=7063
+    ma1890_test.go:86: MA1890 row shape=wide-fewer rep=2 mode=1 bodies=12 cpu_ns=112926000 wall_ns=101156976 alloc=43368552 mallocs=7056
+    ma1890_test.go:86: MA1890 row shape=wide-fewer rep=3 mode=0 bodies=12 cpu_ns=115534000 wall_ns=103773534 alloc=46243824 mallocs=7064
+    ma1890_test.go:86: MA1890 row shape=wide-fewer rep=3 mode=1 bodies=12 cpu_ns=110475000 wall_ns=99577665 alloc=43294592 mallocs=7050
+    ma1890_test.go:86: MA1890 row shape=wide-fewer rep=3 mode=2 bodies=12 cpu_ns=123257000 wall_ns=71795601 alloc=43622504 mallocs=7060
+=== RUN   TestMA1890FullVerifyAuthorityHoldout/no-authority
+    ma1890_test.go:86: MA1890 row shape=no-authority rep=0 mode=0 bodies=0 cpu_ns=19428000 wall_ns=11525986 alloc=8604584 mallocs=931
+    ma1890_test.go:86: MA1890 row shape=no-authority rep=0 mode=1 bodies=0 cpu_ns=16700000 wall_ns=9910320 alloc=8579856 mallocs=930
+    ma1890_test.go:86: MA1890 row shape=no-authority rep=0 mode=2 bodies=0 cpu_ns=16140000 wall_ns=9579171 alloc=8579976 mallocs=933
+    ma1890_test.go:86: MA1890 row shape=no-authority rep=1 mode=1 bodies=0 cpu_ns=16465000 wall_ns=9729928 alloc=8547088 mallocs=929
+    ma1890_test.go:86: MA1890 row shape=no-authority rep=1 mode=2 bodies=0 cpu_ns=16653000 wall_ns=10145105 alloc=8538992 mallocs=930
+    ma1890_test.go:86: MA1890 row shape=no-authority rep=1 mode=0 bodies=0 cpu_ns=16655000 wall_ns=9936169 alloc=8571640 mallocs=928
+    ma1890_test.go:86: MA1890 row shape=no-authority rep=2 mode=2 bodies=0 cpu_ns=17139000 wall_ns=10118855 alloc=8580152 mallocs=935
+    ma1890_test.go:86: MA1890 row shape=no-authority rep=2 mode=0 bodies=0 cpu_ns=16741000 wall_ns=10244154 alloc=8539048 mallocs=929
+    ma1890_test.go:86: MA1890 row shape=no-authority rep=2 mode=1 bodies=0 cpu_ns=16311000 wall_ns=9863089 alloc=8547264 mallocs=931
+    ma1890_test.go:86: MA1890 row shape=no-authority rep=3 mode=0 bodies=0 cpu_ns=17460000 wall_ns=10956568 alloc=8539880 mallocs=935
+    ma1890_test.go:86: MA1890 row shape=no-authority rep=3 mode=1 bodies=0 cpu_ns=16842000 wall_ns=10069351 alloc=8547088 mallocs=929
+    ma1890_test.go:86: MA1890 row shape=no-authority rep=3 mode=2 bodies=0 cpu_ns=15908000 wall_ns=9672903 alloc=8547496 mallocs=934
+--- PASS: TestMA1890FullVerifyAuthorityHoldout (5.23s)
+    --- PASS: TestMA1890FullVerifyAuthorityHoldout/small-many (0.87s)
+    --- PASS: TestMA1890FullVerifyAuthorityHoldout/wide-fewer (4.03s)
+    --- PASS: TestMA1890FullVerifyAuthorityHoldout/no-authority (0.32s)
+PASS
+ok  	command-line-arguments	5.233s
