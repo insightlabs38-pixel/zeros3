@@ -1,0 +1,23 @@
+=== RUN   TestMA1824ExclusiveOutsideCopiesRetained
+=== RUN   TestMA1824ExclusiveOutsideCopiesRetained/empty
+    ma1824_test.go:99: MA1824 row lane=empty copied=3072 written=626768
+=== RUN   TestMA1824ExclusiveOutsideCopiesRetained/loose-survivor
+    ma1824_test.go:99: MA1824 row lane=loose-survivor copied=3071 written=626564
+=== RUN   TestMA1824ExclusiveOutsideCopiesRetained/packed-survivor
+    ma1824_test.go:99: MA1824 row lane=packed-survivor copied=3071 written=626564
+--- PASS: TestMA1824ExclusiveOutsideCopiesRetained (0.79s)
+    --- PASS: TestMA1824ExclusiveOutsideCopiesRetained/empty (0.48s)
+    --- PASS: TestMA1824ExclusiveOutsideCopiesRetained/loose-survivor (0.16s)
+    --- PASS: TestMA1824ExclusiveOutsideCopiesRetained/packed-survivor (0.14s)
+=== RUN   TestP3_RepackPipelineWritesIdenticalPacks
+=== RUN   TestP3_RepackPipelineWritesIdenticalPacks/compression=off
+=== RUN   TestP3_RepackPipelineWritesIdenticalPacks/compression=auto
+--- PASS: TestP3_RepackPipelineWritesIdenticalPacks (4.35s)
+=== RUN   TestRepack_SourcePackLimitAcrossReopen
+--- PASS: TestRepack_SourcePackLimitAcrossReopen (0.06s)
+=== RUN   TestRepack_DuplicatePackedLocations
+--- PASS: TestRepack_DuplicatePackedLocations (0.40s)
+=== RUN   TestRepack_LooseCopyCountsAsSurvivingCopy
+--- PASS: TestRepack_LooseCopyCountsAsSurvivingCopy (0.34s)
+PASS
+ok  	zeros3	6.974s
