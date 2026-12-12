@@ -1,0 +1,40 @@
+=== RUN   TestLR564SignedAuthorityPhysicalLocality
+=== RUN   TestLR564SignedAuthorityPhysicalLocality/b5-text/whole
+    lr564_test.go:77: LR564 row fixture=b5-text layout=whole windows=false size=4096 signed=24 packed=836855 raw_plan_probes=64 estimate_before=3.78125 estimate_after=2.78125 record_bytes=0 record_reads=0 window_reads=0 window_bytes=0 file_calls=108 file_bytes=1296051
+    lr564_test.go:77: LR564 row fixture=b5-text layout=whole windows=false size=65536 signed=24 packed=836855 raw_plan_probes=64 estimate_before=3.78125 estimate_after=2.78125 record_bytes=0 record_reads=0 window_reads=0 window_bytes=0 file_calls=131 file_bytes=2118703
+    lr564_test.go:77: LR564 row fixture=b5-text layout=whole windows=true size=4096 signed=24 packed=836855 raw_plan_probes=64 estimate_before=3.78125 estimate_after=2.78125 record_bytes=0 record_reads=0 window_reads=41 window_bytes=4110118 file_calls=65 file_bytes=4136638
+    lr564_test.go:77: LR564 row fixture=b5-text layout=whole windows=true size=65536 signed=24 packed=836855 raw_plan_probes=64 estimate_before=3.78125 estimate_after=2.78125 record_bytes=0 record_reads=0 window_reads=57 window_bytes=6369444 file_calls=81 file_bytes=6395964
+=== RUN   TestLR564SignedAuthorityPhysicalLocality/b5-text/blocked
+    lr564_test.go:77: LR564 row fixture=b5-text layout=blocked windows=false size=4096 signed=24 packed=842240 raw_plan_probes=64 estimate_before=3.78125 estimate_after=2.78125 record_bytes=0 record_reads=0 window_reads=0 window_bytes=0 file_calls=133 file_bytes=646775
+    lr564_test.go:77: LR564 row fixture=b5-text layout=blocked windows=false size=65536 signed=24 packed=842240 raw_plan_probes=64 estimate_before=3.78125 estimate_after=2.78125 record_bytes=0 record_reads=0 window_reads=0 window_bytes=0 file_calls=188 file_bytes=1399725
+    lr564_test.go:77: LR564 row fixture=b5-text layout=blocked windows=true size=4096 signed=24 packed=842240 raw_plan_probes=64 estimate_before=3.78125 estimate_after=2.78125 record_bytes=0 record_reads=0 window_reads=40 window_bytes=4038656 file_calls=64 file_bytes=4065176
+    lr564_test.go:77: LR564 row fixture=b5-text layout=blocked windows=true size=65536 signed=24 packed=842240 raw_plan_probes=64 estimate_before=3.78125 estimate_after=2.78125 record_bytes=0 record_reads=0 window_reads=59 window_bytes=6588877 file_calls=83 file_bytes=6615397
+=== RUN   TestLR564SignedAuthorityPhysicalLocality/b5-text/blocked-recon
+    lr564_test.go:77: LR564 row fixture=b5-text layout=blocked-recon windows=false size=4096 signed=24 packed=842240 raw_plan_probes=64 estimate_before=3.78125 estimate_after=2.78125 record_bytes=0 record_reads=0 window_reads=0 window_bytes=0 file_calls=133 file_bytes=646775
+    lr564_test.go:77: LR564 row fixture=b5-text layout=blocked-recon windows=false size=65536 signed=24 packed=842240 raw_plan_probes=64 estimate_before=3.78125 estimate_after=2.78125 record_bytes=0 record_reads=0 window_reads=0 window_bytes=0 file_calls=184 file_bytes=1370014
+    lr564_test.go:77: LR564 row fixture=b5-text layout=blocked-recon windows=true size=4096 signed=24 packed=842240 raw_plan_probes=64 estimate_before=3.78125 estimate_after=2.78125 record_bytes=0 record_reads=0 window_reads=38 window_bytes=4980736 file_calls=62 file_bytes=5007256
+    lr564_test.go:77: LR564 row fixture=b5-text layout=blocked-recon windows=true size=65536 signed=24 packed=842240 raw_plan_probes=64 estimate_before=3.78125 estimate_after=2.78125 record_bytes=0 record_reads=0 window_reads=53 window_bytes=6991981 file_calls=77 file_bytes=7018501
+=== RUN   TestLR564SignedAuthorityPhysicalLocality/release-source/whole
+    lr564_test.go:77: LR564 row fixture=release-source layout=whole windows=false size=4096 signed=24 packed=1530324 raw_plan_probes=146 estimate_before=4.164383561643835 estimate_after=3.136986301369863 record_bytes=0 record_reads=0 window_reads=0 window_bytes=0 file_calls=90 file_bytes=1405647
+    lr564_test.go:77: LR564 row fixture=release-source layout=whole windows=false size=65536 signed=24 packed=1530324 raw_plan_probes=146 estimate_before=4.164383561643835 estimate_after=3.136986301369863 record_bytes=0 record_reads=0 window_reads=0 window_bytes=0 file_calls=126 file_bytes=2612001
+    lr564_test.go:77: LR564 row fixture=release-source layout=whole windows=true size=4096 signed=24 packed=1530324 raw_plan_probes=146 estimate_before=4.164383561643835 estimate_after=3.136986301369863 record_bytes=0 record_reads=0 window_reads=40 window_bytes=4735973 file_calls=64 file_bytes=4783805
+    lr564_test.go:77: LR564 row fixture=release-source layout=whole windows=true size=65536 signed=24 packed=1530324 raw_plan_probes=146 estimate_before=4.164383561643835 estimate_after=3.136986301369863 record_bytes=0 record_reads=0 window_reads=67 window_bytes=8404483 file_calls=91 file_bytes=8452315
+=== RUN   TestLR564SignedAuthorityPhysicalLocality/release-source/blocked
+    lr564_test.go:77: LR564 row fixture=release-source layout=blocked windows=false size=4096 signed=24 packed=1588741 raw_plan_probes=146 estimate_before=4.164383561643835 estimate_after=3.136986301369863 record_bytes=0 record_reads=0 window_reads=0 window_bytes=0 file_calls=114 file_bytes=516845
+    lr564_test.go:77: LR564 row fixture=release-source layout=blocked windows=false size=65536 signed=24 packed=1588741 raw_plan_probes=146 estimate_before=4.164383561643835 estimate_after=3.136986301369863 record_bytes=0 record_reads=0 window_reads=0 window_bytes=0 file_calls=215 file_bytes=1397448
+    lr564_test.go:77: LR564 row fixture=release-source layout=blocked windows=true size=4096 signed=24 packed=1588741 raw_plan_probes=146 estimate_before=4.164383561643835 estimate_after=3.136986301369863 record_bytes=0 record_reads=0 window_reads=44 window_bytes=5772391 file_calls=68 file_bytes=5820223
+    lr564_test.go:77: LR564 row fixture=release-source layout=blocked windows=true size=65536 signed=24 packed=1588741 raw_plan_probes=146 estimate_before=4.164383561643835 estimate_after=3.136986301369863 record_bytes=0 record_reads=0 window_reads=80 window_bytes=10544390 file_calls=104 file_bytes=10592222
+=== RUN   TestLR564SignedAuthorityPhysicalLocality/release-source/blocked-recon
+    lr564_test.go:77: LR564 row fixture=release-source layout=blocked-recon windows=false size=4096 signed=24 packed=1588741 raw_plan_probes=146 estimate_before=4.164383561643835 estimate_after=3.136986301369863 record_bytes=0 record_reads=0 window_reads=0 window_bytes=0 file_calls=114 file_bytes=516845
+    lr564_test.go:77: LR564 row fixture=release-source layout=blocked-recon windows=false size=65536 signed=24 packed=1588741 raw_plan_probes=146 estimate_before=4.164383561643835 estimate_after=3.136986301369863 record_bytes=0 record_reads=0 window_reads=0 window_bytes=0 file_calls=221 file_bytes=1464560
+    lr564_test.go:77: LR564 row fixture=release-source layout=blocked-recon windows=true size=4096 signed=24 packed=1588741 raw_plan_probes=146 estimate_before=4.164383561643835 estimate_after=3.136986301369863 record_bytes=0 record_reads=0 window_reads=44 window_bytes=5792179 file_calls=68 file_bytes=5840011
+    lr564_test.go:77: LR564 row fixture=release-source layout=blocked-recon windows=true size=65536 signed=24 packed=1588741 raw_plan_probes=146 estimate_before=4.164383561643835 estimate_after=3.136986301369863 record_bytes=0 record_reads=0 window_reads=78 window_bytes=10302571 file_calls=102 file_bytes=10350403
+--- PASS: TestLR564SignedAuthorityPhysicalLocality (2.95s)
+    --- PASS: TestLR564SignedAuthorityPhysicalLocality/b5-text/whole (0.39s)
+    --- PASS: TestLR564SignedAuthorityPhysicalLocality/b5-text/blocked (0.38s)
+    --- PASS: TestLR564SignedAuthorityPhysicalLocality/b5-text/blocked-recon (0.39s)
+    --- PASS: TestLR564SignedAuthorityPhysicalLocality/release-source/whole (0.64s)
+    --- PASS: TestLR564SignedAuthorityPhysicalLocality/release-source/blocked (0.59s)
+    --- PASS: TestLR564SignedAuthorityPhysicalLocality/release-source/blocked-recon (0.55s)
+PASS
+ok  	zeros3	2.954s
