@@ -1,0 +1,155 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -37285,8 +37285,9 @@
+ 
+ // reachOpts selects what a scan reports beyond the live sets.
+ type reachOpts struct {
+-	deep bool
+-	obs  rootObserver
++	ma1766Facts *ma1766Facts
++	deep        bool
++	obs         rootObserver
+ 	// cur, when set, hears about every current root once, after its manifest was
+ 	// judged: m is the decoded manifest when the root is sound, nil with a reason
+ 	// when its manifest could not be read, did not match the recorded digest or
+@@ -37508,6 +37509,7 @@
+ 	seenManifest := make([]bool, len(uniq))
+ 	rctx := s.newRepReachCtx(&res)
+ 	actx := s.newAuthReachCtx(&res)
++	actx.ma1766Facts = o.ma1766Facts
+ 	if o.dependencies && res.authPresent {
+ 		res.authRoots = make(map[[32]byte]bool)
+ 		res.directChunks = newDigestTable(1024)
+@@ -38312,7 +38314,16 @@
+ 	obsTbl := newDigestTable(1024)
+ 	var obsFlags []scopeFlags
+ 	var scanErr error
+-	rr, err := s.reachabilityScanOpts(reachOpts{dependencies: true, cur: func(bucket, key string, size int64, m *reachManifest, why string) {
++	var authFacts *ma1766Facts
++	ma1766Retained, ma1766Charged = 0, 0
++	if ma1766Arm >= 2 {
++		limit := 128 << 10
++		if ma1766Arm == 4 {
++			limit = 512 << 10
++		}
++		authFacts = &ma1766Facts{records: map[[32]byte]*authRecord{}, limit: limit}
++	}
++	rr, err := s.reachabilityScanOpts(reachOpts{dependencies: true, ma1766Facts: authFacts, cur: func(bucket, key string, size int64, m *reachManifest, why string) {
+ 		if m == nil {
+ 			if scanErr == nil {
+ 				scanErr = fmt.Errorf("stats: reading manifest for %s/%s: %w: %s", bucket, key, errManifestUnavailable, why)
+@@ -38466,7 +38477,10 @@
+ 	res.ReclaimableBytes += s.repOrphanRootBytes(rr.RepOrphanRoots)
+ 
+ 	if rr.AuthFiles > 0 || rr.AuthFaults > 0 {
+-		authority, err := s.authorityStorage(rr)
++		authority, err := s.authorityStorage(rr, authFacts)
++		if authFacts != nil {
++			ma1766Retained, ma1766Charged = len(authFacts.records), authFacts.bytes
++		}
+ 		if err != nil {
+ 			return StatsResult{}, fmt.Errorf("stats: authority storage: %w", err)
+ 		}
+@@ -93845,15 +93859,24 @@
+ 
+ // ---- reachability -----------------------------------------------------------
+ 
++// Test-only storage observation; no changes to reachabilityResult layout.
++type ma1766Facts struct {
++	records      map[[32]byte]*authRecord
++	bytes, limit int
++}
++
++var ma1766Arm, ma1766Retained, ma1766Charged int
++
+ type authReachCtx struct {
+-	s       *Store
+-	res     *reachabilityResult
+-	files   map[[32]byte]bool // body records present, listed once per scan
+-	recs    map[[32]byte]*authRecord
+-	visited map[[32]byte]bool
+-	faulty  map[[32]byte]bool
+-	live    map[[32]byte]bool
+-	depth   map[[32]byte]int
++	ma1766Facts *ma1766Facts
++	s           *Store
++	res         *reachabilityResult
++	files       map[[32]byte]bool // body records present, listed once per scan
++	recs        map[[32]byte]*authRecord
++	visited     map[[32]byte]bool
++	faulty      map[[32]byte]bool
++	live        map[[32]byte]bool
++	depth       map[[32]byte]int
+ }
+ 
+ func (s *Store) newAuthReachCtx(res *reachabilityResult) *authReachCtx {
+@@ -93971,6 +93994,13 @@
+ 	a.live[sha] = true
+ 	a.depth[sha] = int(rec.Depth)
+ 	a.recs[sha] = &authRecord{SHA: rec.SHA, Size: rec.Size, Depth: rec.Depth, Form: rec.Form} // later lookups need only the summary
++	if memo := a.ma1766Facts; memo != nil && rec.Form != authFormRep {
++		charge := 192 + 40*cap(rec.Pieces) + 40*cap(rec.Bases) + 8*cap(rec.Sketch)
++		if charge <= memo.limit-memo.bytes {
++			memo.records[sha] = rec
++			memo.bytes += charge
++		}
++	}
+ 	if len(own) > 0 {
+ 		want(own)
+ 	}
+@@ -96781,7 +96811,7 @@
+ 	return b.Flush()
+ }
+ 
+-func (s *Store) authorityStorage(rr reachabilityResult) (AuthorityStorage, error) {
++func (s *Store) authorityStorage(rr reachabilityResult, memo *ma1766Facts) (AuthorityStorage, error) {
+ 	st := AuthorityStorage{
+ 		LiveByForm:    map[string]int{"pin": rr.AuthPins, "rep": rr.AuthReps, "delta": rr.AuthDeltas},
+ 		OrphanRecords: len(rr.AuthOrphans), UnavailableRecords: rr.AuthFaults,
+@@ -96806,9 +96836,16 @@
+ 		sum, _ := decodeHexSHA256(id)
+ 		recordBytes := s.authRecordBytes(sum)
+ 		st.LiveRecordFileBytes += recordBytes
+-		r, err := s.authLoad(sum)
+-		if err != nil {
+-			return st, err
++		var r *authRecord
++		if memo != nil {
++			r = memo.records[sum]
++		}
++		if r == nil {
++			var err error
++			r, err = s.authLoad(sum)
++			if err != nil {
++				return st, err
++			}
+ 		}
+ 		if r == nil {
+ 			continue
+@@ -96823,6 +96860,15 @@
+ 			dependents[base.SHA]++
+ 			st.MaxDirectDependents = max(st.MaxDirectDependents, dependents[base.SHA])
+ 		}
++		if (ma1766Arm == 1 || ma1766Arm >= 3) && r.Form != authFormRep {
++			for _, p := range r.Pieces {
++				components.add(p.SHA, p.Len)
++				if st.DependencyOnly != nil && rr.authRoots[r.SHA] {
++					rr.directChunks.put(p.SHA, p.Len)
++				}
++			}
++			continue
++		}
+ 		chunks, err := s.authRecordChunks(r)
+ 		if err != nil {
+ 			return st, err
+--- a/zeros3_df0_linux_test.go
++++ b/zeros3_df0_linux_test.go
+@@ -241,7 +241,7 @@
+ 		}
+ 	}
+ 	report["live_record_bytes"], report["live_record_unknown_lengths"] = liveBytes, unknownLengths
+-	storage, err := l.s.authorityStorage(reach)
++	storage, err := l.s.authorityStorage(reach, nil)
+ 	mustOK(t, err)
+ 	report["authority_storage"] = storage
+ 	l.verifyOK("DF0 native prepared closure")
