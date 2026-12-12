@@ -1,0 +1,82 @@
+=== RUN   TestMA2235BoundedSingletonOffloadReadReuse
+=== RUN   TestMA2235BoundedSingletonOffloadReadReuse/raw
+    ma2235_test.go:127: MA2235 row lane=raw rep=0 mode=0 packs=12 objects=12 buffered=0 local_calls=987 local_bytes=47138099 verified=11792453 get_bytes=12620331 alloc=39099544 heap_delta=15758888 wall=130304721
+    ma2235_test.go:127: MA2235 row lane=raw rep=0 mode=1 packs=12 objects=12 buffered=12 local_calls=12 local_bytes=11792453 verified=11792453 get_bytes=12620331 alloc=37589608 heap_delta=9636752 wall=124917322
+    ma2235_test.go:127: MA2235 row lane=raw rep=1 mode=1 packs=12 objects=12 buffered=12 local_calls=12 local_bytes=11792453 verified=11792453 get_bytes=12620331 alloc=31919808 heap_delta=6323528 wall=120073082
+    ma2235_test.go:127: MA2235 row lane=raw rep=1 mode=0 packs=12 objects=12 buffered=0 local_calls=987 local_bytes=47138099 verified=11792453 get_bytes=12620331 alloc=35272552 heap_delta=20685792 wall=129246339
+    ma2235_test.go:127: MA2235 row lane=raw rep=2 mode=0 packs=12 objects=12 buffered=0 local_calls=987 local_bytes=47138099 verified=11792453 get_bytes=12620331 alloc=30872488 heap_delta=9893976 wall=121574367
+    ma2235_test.go:127: MA2235 row lane=raw rep=2 mode=1 packs=12 objects=12 buffered=12 local_calls=12 local_bytes=11792453 verified=11792453 get_bytes=12620331 alloc=29507288 heap_delta=18244528 wall=519258995
+    ma2235_test.go:127: MA2235 row lane=raw rep=3 mode=1 packs=12 objects=12 buffered=12 local_calls=12 local_bytes=11792453 verified=11792453 get_bytes=12620331 alloc=30619120 heap_delta=13972512 wall=119559102
+    ma2235_test.go:127: MA2235 row lane=raw rep=3 mode=0 packs=12 objects=12 buffered=0 local_calls=987 local_bytes=47138099 verified=11792453 get_bytes=12620331 alloc=29690752 heap_delta=12390816 wall=123216259
+    ma2235_test.go:127: MA2235 row lane=raw rep=4 mode=0 packs=12 objects=12 buffered=0 local_calls=987 local_bytes=47138099 verified=11792453 get_bytes=12620331 alloc=29598392 heap_delta=10792992 wall=121149606
+    ma2235_test.go:127: MA2235 row lane=raw rep=4 mode=1 packs=12 objects=12 buffered=12 local_calls=12 local_bytes=11792453 verified=11792453 get_bytes=12620331 alloc=30442848 heap_delta=8024672 wall=114540279
+=== RUN   TestMA2235BoundedSingletonOffloadReadReuse/native
+2026/12/12 11:20:00 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:20:00 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:20:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:20:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:20:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:20:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2235_test.go:127: MA2235 row lane=native rep=0 mode=0 packs=1 objects=1 buffered=0 local_calls=271 local_bytes=4737000 verified=1558680 get_bytes=1606932 alloc=8872480 heap_delta=6641728 wall=19847542
+2026/12/12 11:20:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:20:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:20:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:20:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2235_test.go:127: MA2235 row lane=native rep=0 mode=1 packs=1 objects=1 buffered=1 local_calls=1 local_bytes=1558680 verified=1558680 get_bytes=1606932 alloc=8461832 heap_delta=8461832 wall=18563486
+2026/12/12 11:20:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:20:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:20:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:20:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2235_test.go:127: MA2235 row lane=native rep=1 mode=1 packs=1 objects=1 buffered=1 local_calls=1 local_bytes=1558680 verified=1558680 get_bytes=1606932 alloc=4279600 heap_delta=4279600 wall=15788387
+2026/12/12 11:20:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:20:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:20:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:20:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2235_test.go:127: MA2235 row lane=native rep=1 mode=0 packs=1 objects=1 buffered=0 local_calls=271 local_bytes=4737000 verified=1558680 get_bytes=1606932 alloc=8587792 heap_delta=6720544 wall=18033891
+2026/12/12 11:20:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:20:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:20:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:20:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2235_test.go:127: MA2235 row lane=native rep=2 mode=0 packs=1 objects=1 buffered=0 local_calls=271 local_bytes=4737000 verified=1558680 get_bytes=1606932 alloc=8500520 heap_delta=8500520 wall=16830304
+2026/12/12 11:20:03 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:20:03 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:20:03 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:20:03 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2235_test.go:127: MA2235 row lane=native rep=2 mode=1 packs=1 objects=1 buffered=1 local_calls=1 local_bytes=1558680 verified=1558680 get_bytes=1606932 alloc=8826736 heap_delta=8826736 wall=19093334
+2026/12/12 11:20:03 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:20:03 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:20:03 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:20:03 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2235_test.go:127: MA2235 row lane=native rep=3 mode=1 packs=1 objects=1 buffered=1 local_calls=1 local_bytes=1558680 verified=1558680 get_bytes=1606932 alloc=8825776 heap_delta=8825776 wall=16021870
+2026/12/12 11:20:03 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:20:03 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:20:03 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:20:03 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2235_test.go:127: MA2235 row lane=native rep=3 mode=0 packs=1 objects=1 buffered=0 local_calls=271 local_bytes=4737000 verified=1558680 get_bytes=1606932 alloc=8858824 heap_delta=8858824 wall=16697754
+2026/12/12 11:20:03 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:20:03 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:20:03 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:20:03 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2235_test.go:127: MA2235 row lane=native rep=4 mode=0 packs=1 objects=1 buffered=0 local_calls=271 local_bytes=4737000 verified=1558680 get_bytes=1606932 alloc=4314880 heap_delta=4314880 wall=15691236
+2026/12/12 11:20:03 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:20:03 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:20:03 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:20:03 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2235_test.go:127: MA2235 row lane=native rep=4 mode=1 packs=1 objects=1 buffered=1 local_calls=1 local_bytes=1558680 verified=1558680 get_bytes=1606932 alloc=8462528 heap_delta=8462528 wall=16270736
+=== RUN   TestMA2235BoundedSingletonOffloadReadReuse/bundled
+    ma2235_test.go:127: MA2235 row lane=bundled rep=0 mode=0 packs=12 objects=7 buffered=0 local_calls=987 local_bytes=47138099 verified=11793367 get_bytes=12621245 alloc=39788688 heap_delta=15184568 wall=300878316
+    ma2235_test.go:127: MA2235 row lane=bundled rep=0 mode=1 packs=12 objects=7 buffered=4 local_calls=660 local_bytes=35346454 verified=11793367 get_bytes=12621245 alloc=41716336 heap_delta=26648224 wall=119587994
+    ma2235_test.go:127: MA2235 row lane=bundled rep=1 mode=1 packs=12 objects=7 buffered=4 local_calls=660 local_bytes=35346454 verified=11793367 get_bytes=12621245 alloc=39600800 heap_delta=19222192 wall=122346740
+    ma2235_test.go:127: MA2235 row lane=bundled rep=1 mode=0 packs=12 objects=7 buffered=0 local_calls=987 local_bytes=47138099 verified=11793367 get_bytes=12621245 alloc=35099408 heap_delta=9291072 wall=126681731
+    ma2235_test.go:127: MA2235 row lane=bundled rep=2 mode=0 packs=12 objects=7 buffered=0 local_calls=987 local_bytes=47138099 verified=11793367 get_bytes=12621245 alloc=34583056 heap_delta=25277264 wall=114615032
+    ma2235_test.go:127: MA2235 row lane=bundled rep=2 mode=1 packs=12 objects=7 buffered=4 local_calls=660 local_bytes=35346454 verified=11793367 get_bytes=12621245 alloc=34002952 heap_delta=21164624 wall=114597320
+    ma2235_test.go:127: MA2235 row lane=bundled rep=3 mode=1 packs=12 objects=7 buffered=4 local_calls=660 local_bytes=35346454 verified=11793367 get_bytes=12621245 alloc=33138080 heap_delta=13367480 wall=121821729
+    ma2235_test.go:127: MA2235 row lane=bundled rep=3 mode=0 packs=12 objects=7 buffered=0 local_calls=987 local_bytes=47138099 verified=11793367 get_bytes=12621245 alloc=34950504 heap_delta=19299056 wall=109060662
+    ma2235_test.go:127: MA2235 row lane=bundled rep=4 mode=0 packs=12 objects=7 buffered=0 local_calls=987 local_bytes=47138099 verified=11793367 get_bytes=12621245 alloc=33628960 heap_delta=17518328 wall=110280698
+    ma2235_test.go:127: MA2235 row lane=bundled rep=4 mode=1 packs=12 objects=7 buffered=4 local_calls=660 local_bytes=35346454 verified=11793367 get_bytes=12621245 alloc=30079416 heap_delta=30079416 wall=128945800
+--- PASS: TestMA2235BoundedSingletonOffloadReadReuse (7.49s)
+    --- PASS: TestMA2235BoundedSingletonOffloadReadReuse/raw (2.16s)
+    --- PASS: TestMA2235BoundedSingletonOffloadReadReuse/native (3.30s)
+    --- PASS: TestMA2235BoundedSingletonOffloadReadReuse/bundled (2.03s)
+PASS
+ok  	zeros3	7.504s
