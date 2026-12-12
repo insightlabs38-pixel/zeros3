@@ -25,5 +25,13 @@ assert s.count(old)==1
 s=s.replace(old,'g.searchB7(ev, part, start)')
 assert s.count('ma2401Selection(saved, k, v)')==2
 s=s.replace('ma2401Selection(saved, k, v)','saved[k]')
+a=s.index('func (g *rgGraph) solve(')
+b=s.index('// partSig',a)
+block=s[a:b]
+old='\t\t\tfor _, v := range part {\n\t\t\t\te.set(v, saved[v])\n\t\t\t}'
+assert block.count(old)==1
+block=block.replace(old,'\t\t\trestoreSel(e, part, saved)')
+assert 'saved[v]' not in block
+s=s[:a]+block+s[b:]
 assert 'ma2401' not in s
 p.write_text(s)

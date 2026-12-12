@@ -14,3 +14,6 @@ Compare authoritative records directly as sorted serialized bytes, not a truncat
 At six real four-version histories (24 nodes, six partitions), copied rollback slots dropped from 864 to 144. At 24 histories (96 nodes, 24 partitions) they dropped from 13,824 to 576. In both stores the full sorted serialized authority records, restored objects and deep verification matched. These are respectively 83% and 96% reductions in this copying, not in optimizer allocations. The larger whole optimize allocated approximately 763–764 MB in both arms; avoiding ~53 KiB of rollback copies there is too small for a measured end-to-end CPU claim.
 
 In the 65,536-node microbenchmark, snapshotting a 64-node partition allocated 256 bytes instead of 262,144. A whole-graph partition allocated the same 262,144 bytes and gathering was slower (median 121 vs 86 microseconds). MA2404 retains a bulk-copy path for sorted contiguous members, including the single giant partition, and independently qualifies the local snapshot patch. The extra idea of skipping unnecessary snapshots is not included.
+
+
+The follow-on MA2404 qualification exercised a minimum-gain rollback that the two measured histories did not enter. Its standalone generator corrects that additional call site before full qualification. Treat MA2401 as a scoped measurement, not an applicable patch.
