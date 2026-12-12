@@ -1,0 +1,60 @@
+=== RUN   TestMA1910RetirementMembership
+=== RUN   TestMA1910RetirementMembership/none
+    ma1910_test.go:118: MA1910 row lane=none mode=0 rep=0 rows=32768 prior_retired=0 alloc=1901480 cpu_ns=10693000 wall_ns=7827171
+    ma1910_test.go:118: MA1910 row lane=none mode=1 rep=0 rows=32768 prior_retired=0 alloc=1901496 cpu_ns=4594000 wall_ns=3942452
+    ma1910_test.go:118: MA1910 row lane=none mode=2 rep=0 rows=32768 prior_retired=0 alloc=1901480 cpu_ns=5004000 wall_ns=4591040
+    ma1910_test.go:118: MA1910 row lane=none mode=1 rep=1 rows=32768 prior_retired=0 alloc=1901480 cpu_ns=3497000 wall_ns=3250038
+    ma1910_test.go:118: MA1910 row lane=none mode=2 rep=1 rows=32768 prior_retired=0 alloc=1901480 cpu_ns=3954000 wall_ns=3607376
+    ma1910_test.go:118: MA1910 row lane=none mode=0 rep=1 rows=32768 prior_retired=0 alloc=1901480 cpu_ns=3791000 wall_ns=3564904
+    ma1910_test.go:118: MA1910 row lane=none mode=2 rep=2 rows=32768 prior_retired=0 alloc=1901480 cpu_ns=3193000 wall_ns=3085972
+    ma1910_test.go:118: MA1910 row lane=none mode=0 rep=2 rows=32768 prior_retired=0 alloc=1901480 cpu_ns=3407000 wall_ns=3184339
+    ma1910_test.go:118: MA1910 row lane=none mode=1 rep=2 rows=32768 prior_retired=0 alloc=1901512 cpu_ns=3319000 wall_ns=3172611
+    ma1910_test.go:118: MA1910 row lane=none mode=0 rep=3 rows=32768 prior_retired=0 alloc=1901480 cpu_ns=3995000 wall_ns=3761880
+    ma1910_test.go:118: MA1910 row lane=none mode=1 rep=3 rows=32768 prior_retired=0 alloc=1901480 cpu_ns=3454000 wall_ns=3259182
+    ma1910_test.go:118: MA1910 row lane=none mode=2 rep=3 rows=32768 prior_retired=0 alloc=1901480 cpu_ns=4378000 wall_ns=4165036
+=== RUN   TestMA1910RetirementMembership/sparse
+    ma1910_test.go:118: MA1910 row lane=sparse mode=0 rep=0 rows=131072 prior_retired=1024 alloc=7419448 cpu_ns=25175000 wall_ns=24779756
+    ma1910_test.go:118: MA1910 row lane=sparse mode=1 rep=0 rows=131072 prior_retired=1024 alloc=7419560 cpu_ns=18053000 wall_ns=17498702
+    ma1910_test.go:118: MA1910 row lane=sparse mode=2 rep=0 rows=131072 prior_retired=1024 alloc=7419448 cpu_ns=17864000 wall_ns=17528984
+    ma1910_test.go:118: MA1910 row lane=sparse mode=1 rep=1 rows=131072 prior_retired=1024 alloc=7419448 cpu_ns=17497000 wall_ns=17109157
+    ma1910_test.go:118: MA1910 row lane=sparse mode=2 rep=1 rows=131072 prior_retired=1024 alloc=7419448 cpu_ns=18691000 wall_ns=18221062
+    ma1910_test.go:118: MA1910 row lane=sparse mode=0 rep=1 rows=131072 prior_retired=1024 alloc=7419448 cpu_ns=17573000 wall_ns=17266404
+    ma1910_test.go:118: MA1910 row lane=sparse mode=2 rep=2 rows=131072 prior_retired=1024 alloc=7419448 cpu_ns=19830000 wall_ns=19439772
+    ma1910_test.go:118: MA1910 row lane=sparse mode=0 rep=2 rows=131072 prior_retired=1024 alloc=7419448 cpu_ns=18000000 wall_ns=17630836
+    ma1910_test.go:118: MA1910 row lane=sparse mode=1 rep=2 rows=131072 prior_retired=1024 alloc=7419448 cpu_ns=16888000 wall_ns=16491935
+    ma1910_test.go:118: MA1910 row lane=sparse mode=0 rep=3 rows=131072 prior_retired=1024 alloc=7419448 cpu_ns=18923000 wall_ns=17860303
+    ma1910_test.go:118: MA1910 row lane=sparse mode=1 rep=3 rows=131072 prior_retired=1024 alloc=7419448 cpu_ns=19064000 wall_ns=18643514
+    ma1910_test.go:118: MA1910 row lane=sparse mode=2 rep=3 rows=131072 prior_retired=1024 alloc=7419448 cpu_ns=17302000 wall_ns=16945359
+=== RUN   TestMA1910RetirementMembership/dense-striped
+    ma1910_test.go:118: MA1910 row lane=dense-striped mode=0 rep=0 rows=131072 prior_retired=65536 alloc=8579896 cpu_ns=89701000 wall_ns=86280851
+    ma1910_test.go:118: MA1910 row lane=dense-striped mode=1 rep=0 rows=131072 prior_retired=65536 alloc=8579896 cpu_ns=16224000 wall_ns=15759897
+    ma1910_test.go:118: MA1910 row lane=dense-striped mode=2 rep=0 rows=131072 prior_retired=65536 alloc=8596280 cpu_ns=15695000 wall_ns=15238195
+    ma1910_test.go:118: MA1910 row lane=dense-striped mode=1 rep=1 rows=131072 prior_retired=65536 alloc=8579896 cpu_ns=15813000 wall_ns=15288131
+    ma1910_test.go:118: MA1910 row lane=dense-striped mode=2 rep=1 rows=131072 prior_retired=65536 alloc=8596280 cpu_ns=14676000 wall_ns=14113816
+    ma1910_test.go:118: MA1910 row lane=dense-striped mode=0 rep=1 rows=131072 prior_retired=65536 alloc=8579896 cpu_ns=18130000 wall_ns=17109432
+    ma1910_test.go:118: MA1910 row lane=dense-striped mode=2 rep=2 rows=131072 prior_retired=65536 alloc=8596280 cpu_ns=18454000 wall_ns=17837509
+    ma1910_test.go:118: MA1910 row lane=dense-striped mode=0 rep=2 rows=131072 prior_retired=65536 alloc=8579896 cpu_ns=22474000 wall_ns=22141120
+    ma1910_test.go:118: MA1910 row lane=dense-striped mode=1 rep=2 rows=131072 prior_retired=65536 alloc=8579896 cpu_ns=14838000 wall_ns=14379366
+    ma1910_test.go:118: MA1910 row lane=dense-striped mode=0 rep=3 rows=131072 prior_retired=65536 alloc=8579896 cpu_ns=18256000 wall_ns=17779345
+    ma1910_test.go:118: MA1910 row lane=dense-striped mode=1 rep=3 rows=131072 prior_retired=65536 alloc=8579896 cpu_ns=16236000 wall_ns=15693361
+    ma1910_test.go:118: MA1910 row lane=dense-striped mode=2 rep=3 rows=131072 prior_retired=65536 alloc=8596280 cpu_ns=14112000 wall_ns=13639636
+=== RUN   TestMA1910RetirementMembership/dense-clustered
+    ma1910_test.go:118: MA1910 row lane=dense-clustered mode=0 rep=0 rows=131072 prior_retired=65536 alloc=8579928 cpu_ns=19002000 wall_ns=17904834
+    ma1910_test.go:118: MA1910 row lane=dense-clustered mode=1 rep=0 rows=131072 prior_retired=65536 alloc=8579928 cpu_ns=14215000 wall_ns=13733328
+    ma1910_test.go:118: MA1910 row lane=dense-clustered mode=2 rep=0 rows=131072 prior_retired=65536 alloc=8596312 cpu_ns=13754000 wall_ns=13293054
+    ma1910_test.go:118: MA1910 row lane=dense-clustered mode=1 rep=1 rows=131072 prior_retired=65536 alloc=8579928 cpu_ns=14156000 wall_ns=13659778
+    ma1910_test.go:118: MA1910 row lane=dense-clustered mode=2 rep=1 rows=131072 prior_retired=65536 alloc=8596312 cpu_ns=14773000 wall_ns=14072801
+    ma1910_test.go:118: MA1910 row lane=dense-clustered mode=0 rep=1 rows=131072 prior_retired=65536 alloc=8579928 cpu_ns=15299000 wall_ns=14899247
+    ma1910_test.go:118: MA1910 row lane=dense-clustered mode=2 rep=2 rows=131072 prior_retired=65536 alloc=8596312 cpu_ns=20149000 wall_ns=19834383
+    ma1910_test.go:118: MA1910 row lane=dense-clustered mode=0 rep=2 rows=131072 prior_retired=65536 alloc=8579928 cpu_ns=15224000 wall_ns=14890502
+    ma1910_test.go:118: MA1910 row lane=dense-clustered mode=1 rep=2 rows=131072 prior_retired=65536 alloc=8579928 cpu_ns=13898000 wall_ns=13379159
+    ma1910_test.go:118: MA1910 row lane=dense-clustered mode=0 rep=3 rows=131072 prior_retired=65536 alloc=8579928 cpu_ns=14752000 wall_ns=14492363
+    ma1910_test.go:118: MA1910 row lane=dense-clustered mode=1 rep=3 rows=131072 prior_retired=65536 alloc=8579928 cpu_ns=16184000 wall_ns=15483451
+    ma1910_test.go:118: MA1910 row lane=dense-clustered mode=2 rep=3 rows=131072 prior_retired=65536 alloc=8596312 cpu_ns=15258000 wall_ns=14872405
+--- PASS: TestMA1910RetirementMembership (2.09s)
+    --- PASS: TestMA1910RetirementMembership/none (0.13s)
+    --- PASS: TestMA1910RetirementMembership/sparse (0.57s)
+    --- PASS: TestMA1910RetirementMembership/dense-striped (0.90s)
+    --- PASS: TestMA1910RetirementMembership/dense-clustered (0.49s)
+PASS
+ok  	command-line-arguments	2.094s
