@@ -1,0 +1,50 @@
+=== RUN   TestMA2221OffloadLocatorMemoHoldout
+=== RUN   TestMA2221OffloadLocatorMemoHoldout/shared
+    ma2221_test.go:108: MA2221 row lane=shared rep=0 mode=0 packs=12 groups=12 alloc=1600952 wall=3036491 runs=0 probes=3464 hits=0
+    ma2221_test.go:108: MA2221 row lane=shared rep=0 mode=1 packs=12 groups=12 alloc=1603688 wall=3343390 runs=0 probes=2711 hits=753
+    ma2221_test.go:108: MA2221 row lane=shared rep=0 mode=2 packs=12 groups=12 alloc=1621432 wall=2594976 runs=0 probes=1548 hits=1916
+    ma2221_test.go:108: MA2221 row lane=shared rep=1 mode=1 packs=12 groups=12 alloc=1603640 wall=2534655 runs=0 probes=2711 hits=753
+    ma2221_test.go:108: MA2221 row lane=shared rep=1 mode=2 packs=12 groups=12 alloc=1621912 wall=2761462 runs=0 probes=1548 hits=1916
+    ma2221_test.go:108: MA2221 row lane=shared rep=1 mode=0 packs=12 groups=12 alloc=1601432 wall=2602302 runs=0 probes=3464 hits=0
+    ma2221_test.go:108: MA2221 row lane=shared rep=2 mode=2 packs=12 groups=12 alloc=1621432 wall=2848833 runs=0 probes=1548 hits=1916
+    ma2221_test.go:108: MA2221 row lane=shared rep=2 mode=0 packs=12 groups=12 alloc=1600952 wall=2758848 runs=0 probes=3464 hits=0
+    ma2221_test.go:108: MA2221 row lane=shared rep=2 mode=1 packs=12 groups=12 alloc=1603640 wall=2756100 runs=0 probes=2711 hits=753
+    ma2221_test.go:108: MA2221 row lane=shared rep=3 mode=0 packs=12 groups=12 alloc=1600952 wall=2684526 runs=0 probes=3464 hits=0
+    ma2221_test.go:108: MA2221 row lane=shared rep=3 mode=1 packs=12 groups=12 alloc=1603640 wall=2732048 runs=0 probes=2711 hits=753
+    ma2221_test.go:108: MA2221 row lane=shared rep=3 mode=2 packs=12 groups=12 alloc=1621432 wall=2129690 runs=0 probes=1548 hits=1916
+    ma2221_test.go:108: MA2221 row lane=shared rep=4 mode=1 packs=12 groups=12 alloc=1603640 wall=3165351 runs=0 probes=2711 hits=753
+    ma2221_test.go:108: MA2221 row lane=shared rep=4 mode=2 packs=12 groups=12 alloc=1621432 wall=2329160 runs=0 probes=1548 hits=1916
+    ma2221_test.go:108: MA2221 row lane=shared rep=4 mode=0 packs=12 groups=12 alloc=1600952 wall=2757125 runs=0 probes=3464 hits=0
+    ma2221_test.go:108: MA2221 row lane=shared rep=5 mode=2 packs=12 groups=12 alloc=1621432 wall=2994363 runs=0 probes=1548 hits=1916
+    ma2221_test.go:108: MA2221 row lane=shared rep=5 mode=0 packs=12 groups=12 alloc=1600952 wall=2909325 runs=0 probes=3464 hits=0
+    ma2221_test.go:108: MA2221 row lane=shared rep=5 mode=1 packs=12 groups=12 alloc=1603640 wall=2568101 runs=0 probes=2711 hits=753
+    ma2221_test.go:108: MA2221 row lane=shared rep=6 mode=0 packs=12 groups=12 alloc=1600952 wall=3048275 runs=0 probes=3464 hits=0
+    ma2221_test.go:108: MA2221 row lane=shared rep=6 mode=1 packs=12 groups=12 alloc=1603640 wall=2932680 runs=0 probes=2711 hits=753
+    ma2221_test.go:108: MA2221 row lane=shared rep=6 mode=2 packs=12 groups=12 alloc=1621432 wall=2274548 runs=0 probes=1548 hits=1916
+=== RUN   TestMA2221OffloadLocatorMemoHoldout/fanout
+    ma2221_test.go:108: MA2221 row lane=fanout rep=0 mode=0 packs=12 groups=11 alloc=4252840 wall=5868746 runs=7 probes=3687 hits=0
+    ma2221_test.go:108: MA2221 row lane=fanout rep=0 mode=1 packs=12 groups=11 alloc=4077608 wall=5357526 runs=7 probes=2297 hits=1390
+    ma2221_test.go:108: MA2221 row lane=fanout rep=0 mode=2 packs=12 groups=11 alloc=3906456 wall=5077524 runs=7 probes=821 hits=2866
+    ma2221_test.go:108: MA2221 row lane=fanout rep=1 mode=1 packs=12 groups=11 alloc=4078048 wall=4892736 runs=7 probes=2297 hits=1390
+    ma2221_test.go:108: MA2221 row lane=fanout rep=1 mode=2 packs=12 groups=11 alloc=3906456 wall=5703712 runs=7 probes=821 hits=2866
+    ma2221_test.go:108: MA2221 row lane=fanout rep=1 mode=0 packs=12 groups=11 alloc=4253104 wall=7096322 runs=7 probes=3687 hits=0
+    ma2221_test.go:108: MA2221 row lane=fanout rep=2 mode=2 packs=12 groups=11 alloc=3906456 wall=6472467 runs=7 probes=821 hits=2866
+    ma2221_test.go:108: MA2221 row lane=fanout rep=2 mode=0 packs=12 groups=11 alloc=4253280 wall=6966647 runs=7 probes=3687 hits=0
+    ma2221_test.go:108: MA2221 row lane=fanout rep=2 mode=1 packs=12 groups=11 alloc=4077592 wall=6308244 runs=7 probes=2297 hits=1390
+    ma2221_test.go:108: MA2221 row lane=fanout rep=3 mode=0 packs=12 groups=11 alloc=4253104 wall=7590331 runs=7 probes=3687 hits=0
+    ma2221_test.go:108: MA2221 row lane=fanout rep=3 mode=1 packs=12 groups=11 alloc=4077592 wall=5574873 runs=7 probes=2297 hits=1390
+    ma2221_test.go:108: MA2221 row lane=fanout rep=3 mode=2 packs=12 groups=11 alloc=3906456 wall=5105361 runs=7 probes=821 hits=2866
+    ma2221_test.go:108: MA2221 row lane=fanout rep=4 mode=1 packs=12 groups=11 alloc=4077592 wall=6100176 runs=7 probes=2297 hits=1390
+    ma2221_test.go:108: MA2221 row lane=fanout rep=4 mode=2 packs=12 groups=11 alloc=3906456 wall=4601897 runs=7 probes=821 hits=2866
+    ma2221_test.go:108: MA2221 row lane=fanout rep=4 mode=0 packs=12 groups=11 alloc=4253272 wall=6573744 runs=7 probes=3687 hits=0
+    ma2221_test.go:108: MA2221 row lane=fanout rep=5 mode=2 packs=12 groups=11 alloc=3906912 wall=5805687 runs=7 probes=821 hits=2866
+    ma2221_test.go:108: MA2221 row lane=fanout rep=5 mode=0 packs=12 groups=11 alloc=4253280 wall=6656284 runs=7 probes=3687 hits=0
+    ma2221_test.go:108: MA2221 row lane=fanout rep=5 mode=1 packs=12 groups=11 alloc=4077592 wall=5727965 runs=7 probes=2297 hits=1390
+    ma2221_test.go:108: MA2221 row lane=fanout rep=6 mode=0 packs=12 groups=11 alloc=4252824 wall=7254760 runs=7 probes=3687 hits=0
+    ma2221_test.go:108: MA2221 row lane=fanout rep=6 mode=1 packs=12 groups=11 alloc=4077592 wall=7470381 runs=7 probes=2297 hits=1390
+    ma2221_test.go:108: MA2221 row lane=fanout rep=6 mode=2 packs=12 groups=11 alloc=3906456 wall=11800323 runs=7 probes=821 hits=2866
+--- PASS: TestMA2221OffloadLocatorMemoHoldout (5.57s)
+    --- PASS: TestMA2221OffloadLocatorMemoHoldout/shared (1.82s)
+    --- PASS: TestMA2221OffloadLocatorMemoHoldout/fanout (3.75s)
+PASS
+ok  	zeros3	5.582s

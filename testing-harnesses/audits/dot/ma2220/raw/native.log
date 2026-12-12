@@ -1,0 +1,49 @@
+=== RUN   TestMA2220MetadataExclusionByDirectLookup
+=== RUN   TestMA2220MetadataExclusionByDirectLookup/inline
+    ma2220_test.go:72: MA2220 row lane=inline rep=0 mode=0 packs=7 kept=1 alloc=382592 wall=5281022
+    ma2220_test.go:72: MA2220 row lane=inline rep=0 mode=1 packs=7 kept=1 alloc=367280 wall=1688846
+    ma2220_test.go:72: MA2220 row lane=inline rep=1 mode=1 packs=7 kept=1 alloc=375672 wall=1167490
+    ma2220_test.go:72: MA2220 row lane=inline rep=1 mode=0 packs=7 kept=1 alloc=377080 wall=1118877
+    ma2220_test.go:72: MA2220 row lane=inline rep=2 mode=0 packs=7 kept=1 alloc=368688 wall=826716
+    ma2220_test.go:72: MA2220 row lane=inline rep=2 mode=1 packs=7 kept=1 alloc=375720 wall=2165505
+    ma2220_test.go:72: MA2220 row lane=inline rep=3 mode=1 packs=7 kept=1 alloc=375672 wall=1471339
+    ma2220_test.go:72: MA2220 row lane=inline rep=3 mode=0 packs=7 kept=1 alloc=368688 wall=906146
+    ma2220_test.go:72: MA2220 row lane=inline rep=4 mode=0 packs=7 kept=1 alloc=368688 wall=1739874
+    ma2220_test.go:72: MA2220 row lane=inline rep=4 mode=1 packs=7 kept=1 alloc=375672 wall=803312
+    ma2220_test.go:72: MA2220 row lane=inline rep=5 mode=1 packs=7 kept=1 alloc=367280 wall=647537
+    ma2220_test.go:72: MA2220 row lane=inline rep=5 mode=0 packs=7 kept=1 alloc=377080 wall=1180750
+    ma2220_test.go:72: MA2220 row lane=inline rep=6 mode=0 packs=7 kept=1 alloc=377080 wall=1034801
+    ma2220_test.go:72: MA2220 row lane=inline rep=6 mode=1 packs=7 kept=1 alloc=375672 wall=762931
+    ma2220_test.go:72: MA2220 row lane=inline rep=7 mode=1 packs=7 kept=1 alloc=367280 wall=966577
+    ma2220_test.go:72: MA2220 row lane=inline rep=7 mode=0 packs=7 kept=1 alloc=368688 wall=920167
+    ma2220_test.go:72: MA2220 row lane=inline rep=8 mode=0 packs=7 kept=1 alloc=368752 wall=1391919
+    ma2220_test.go:72: MA2220 row lane=inline rep=8 mode=1 packs=7 kept=1 alloc=367280 wall=1201111
+=== RUN   TestMA2220MetadataExclusionByDirectLookup/files
+2026/12/12 10:48:19 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 10:48:19 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 10:48:19 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 10:48:19 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 10:48:19 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2220_test.go:72: MA2220 row lane=files rep=0 mode=0 packs=48 kept=0 alloc=415272 wall=801494
+    ma2220_test.go:72: MA2220 row lane=files rep=0 mode=1 packs=48 kept=0 alloc=408992 wall=682024
+    ma2220_test.go:72: MA2220 row lane=files rep=1 mode=1 packs=48 kept=0 alloc=400776 wall=708904
+    ma2220_test.go:72: MA2220 row lane=files rep=1 mode=0 packs=48 kept=0 alloc=417184 wall=754057
+    ma2220_test.go:72: MA2220 row lane=files rep=2 mode=0 packs=48 kept=0 alloc=408968 wall=758038
+    ma2220_test.go:72: MA2220 row lane=files rep=2 mode=1 packs=48 kept=0 alloc=408992 wall=711272
+    ma2220_test.go:72: MA2220 row lane=files rep=3 mode=1 packs=48 kept=0 alloc=400776 wall=711623
+    ma2220_test.go:72: MA2220 row lane=files rep=3 mode=0 packs=48 kept=0 alloc=408968 wall=719805
+    ma2220_test.go:72: MA2220 row lane=files rep=4 mode=0 packs=48 kept=0 alloc=408968 wall=578358
+    ma2220_test.go:72: MA2220 row lane=files rep=4 mode=1 packs=48 kept=0 alloc=400776 wall=3032458
+    ma2220_test.go:72: MA2220 row lane=files rep=5 mode=1 packs=48 kept=0 alloc=408992 wall=598597
+    ma2220_test.go:72: MA2220 row lane=files rep=5 mode=0 packs=48 kept=0 alloc=417184 wall=626064
+    ma2220_test.go:72: MA2220 row lane=files rep=6 mode=0 packs=48 kept=0 alloc=408968 wall=647802
+    ma2220_test.go:72: MA2220 row lane=files rep=6 mode=1 packs=48 kept=0 alloc=408992 wall=576774
+    ma2220_test.go:72: MA2220 row lane=files rep=7 mode=1 packs=48 kept=0 alloc=400776 wall=584416
+    ma2220_test.go:72: MA2220 row lane=files rep=7 mode=0 packs=48 kept=0 alloc=417184 wall=626560
+    ma2220_test.go:72: MA2220 row lane=files rep=8 mode=0 packs=48 kept=0 alloc=408968 wall=633711
+    ma2220_test.go:72: MA2220 row lane=files rep=8 mode=1 packs=48 kept=0 alloc=400776 wall=537806
+--- PASS: TestMA2220MetadataExclusionByDirectLookup (14.44s)
+    --- PASS: TestMA2220MetadataExclusionByDirectLookup/inline (13.78s)
+    --- PASS: TestMA2220MetadataExclusionByDirectLookup/files (0.66s)
+PASS
+ok  	zeros3	14.447s
