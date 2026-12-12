@@ -1,0 +1,13 @@
+=== RUN   TestLR634SmallHistoryOffloadGeometry
+=== RUN   TestLR634SmallHistoryOffloadGeometry/curl
+    lr634_test.go:111: LR634 row curl versions=24 submitted_bytes=16773615 cold_pack_files=1 cold_pack_file_bytes=16812773 cold_pack_live_body_logical_bytes=16773615 live_manifest_count=24 live_manifest_logical_bytes=11232 live_loose_chunks=0 live_loose_file_bytes=0 offload_eligible=0
+=== RUN   TestLR634SmallHistoryOffloadGeometry/nginx
+    lr634_test.go:111: LR634 row nginx versions=8 submitted_bytes=4937323 cold_pack_files=1 cold_pack_file_bytes=4949805 cold_pack_live_body_logical_bytes=4937323 live_manifest_count=8 live_manifest_logical_bytes=3528 live_loose_chunks=0 live_loose_file_bytes=0 offload_eligible=0
+=== RUN   TestLR634SmallHistoryOffloadGeometry/zstd
+    lr634_test.go:111: LR634 row zstd versions=15 submitted_bytes=9442628 cold_pack_files=1 cold_pack_file_bytes=9465938 cold_pack_live_body_logical_bytes=9442628 live_manifest_count=15 live_manifest_logical_bytes=6615 live_loose_chunks=0 live_loose_file_bytes=0 offload_eligible=0
+--- PASS: TestLR634SmallHistoryOffloadGeometry (0.29s)
+    --- PASS: TestLR634SmallHistoryOffloadGeometry/curl (0.14s)
+    --- PASS: TestLR634SmallHistoryOffloadGeometry/nginx (0.06s)
+    --- PASS: TestLR634SmallHistoryOffloadGeometry/zstd (0.09s)
+PASS
+ok  	zeros3	0.301s
