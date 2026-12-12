@@ -1,0 +1,9 @@
+=== RUN   TestMA1764GroupedStatusReleasesPinnedHandles
+=== RUN   TestMA1764GroupedStatusReleasesPinnedHandles/false
+    ma1764_test.go:62: MA1764 row over=false before=8 after=8 reports=160 grouped=true
+=== RUN   TestMA1764GroupedStatusReleasesPinnedHandles/true
+    ma1764_test.go:62: MA1764 row over=true before=109 after=109 reports=160 grouped=false
+--- PASS: TestMA1764GroupedStatusReleasesPinnedHandles (0.84s)
+    --- PASS: TestMA1764GroupedStatusReleasesPinnedHandles/false (0.45s)
+    --- PASS: TestMA1764GroupedStatusReleasesPinnedHandles/true (0.39s)
+PASS

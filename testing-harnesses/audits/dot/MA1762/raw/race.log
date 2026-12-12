@@ -1,0 +1,74 @@
+=== RUN   TestMA1762GroupStatusBoundedFallback
+=== RUN   TestMA1762GroupStatusBoundedFallback/dense
+    ma1762_test.go:93: MA1762 row fixture=dense pair=0 arm=0 ns=4857279 alloc=663640 allocations=3899 records=640 grouped=true
+    ma1762_test.go:93: MA1762 row fixture=dense pair=0 arm=1 ns=2583754 alloc=349464 allocations=1359 records=640 grouped=true
+    ma1762_test.go:93: MA1762 row fixture=dense pair=1 arm=1 ns=3525933 alloc=349464 allocations=1359 records=640 grouped=true
+    ma1762_test.go:93: MA1762 row fixture=dense pair=1 arm=0 ns=5590256 alloc=663640 allocations=3899 records=640 grouped=true
+    ma1762_test.go:93: MA1762 row fixture=dense pair=2 arm=0 ns=7003164 alloc=663640 allocations=3899 records=640 grouped=true
+    ma1762_test.go:93: MA1762 row fixture=dense pair=2 arm=1 ns=2710505 alloc=349464 allocations=1359 records=640 grouped=true
+    ma1762_test.go:93: MA1762 row fixture=dense pair=3 arm=1 ns=2340117 alloc=349464 allocations=1359 records=640 grouped=true
+    ma1762_test.go:93: MA1762 row fixture=dense pair=3 arm=0 ns=5633976 alloc=671856 allocations=3901 records=640 grouped=true
+    ma1762_test.go:93: MA1762 row fixture=dense pair=4 arm=0 ns=5063452 alloc=671856 allocations=3901 records=640 grouped=true
+    ma1762_test.go:93: MA1762 row fixture=dense pair=4 arm=1 ns=2686369 alloc=349464 allocations=1359 records=640 grouped=true
+    ma1762_test.go:93: MA1762 row fixture=dense pair=5 arm=1 ns=2501410 alloc=349464 allocations=1359 records=640 grouped=true
+    ma1762_test.go:93: MA1762 row fixture=dense pair=5 arm=0 ns=5643225 alloc=663640 allocations=3899 records=640 grouped=true
+    ma1762_test.go:93: MA1762 row fixture=dense pair=6 arm=0 ns=4958878 alloc=671856 allocations=3901 records=640 grouped=true
+    ma1762_test.go:93: MA1762 row fixture=dense pair=6 arm=1 ns=2606569 alloc=349464 allocations=1359 records=640 grouped=true
+=== RUN   TestMA1762GroupStatusBoundedFallback/mixed
+    ma1762_test.go:93: MA1762 row fixture=mixed pair=0 arm=0 ns=17445662 alloc=1453992 allocations=9517 records=640 grouped=false
+    ma1762_test.go:93: MA1762 row fixture=mixed pair=0 arm=1 ns=15937429 alloc=1536152 allocations=9537 records=640 grouped=false
+    ma1762_test.go:93: MA1762 row fixture=mixed pair=1 arm=1 ns=15370966 alloc=1445776 allocations=9515 records=640 grouped=false
+    ma1762_test.go:93: MA1762 row fixture=mixed pair=1 arm=0 ns=14117976 alloc=1486856 allocations=9525 records=640 grouped=false
+    ma1762_test.go:93: MA1762 row fixture=mixed pair=2 arm=0 ns=14669323 alloc=1478640 allocations=9523 records=640 grouped=false
+    ma1762_test.go:93: MA1762 row fixture=mixed pair=2 arm=1 ns=15692145 alloc=1552584 allocations=9541 records=640 grouped=false
+    ma1762_test.go:93: MA1762 row fixture=mixed pair=3 arm=1 ns=16941102 alloc=1429344 allocations=9511 records=640 grouped=false
+    ma1762_test.go:93: MA1762 row fixture=mixed pair=3 arm=0 ns=16474698 alloc=1396480 allocations=9503 records=640 grouped=false
+    ma1762_test.go:93: MA1762 row fixture=mixed pair=4 arm=0 ns=17803061 alloc=1453992 allocations=9517 records=640 grouped=false
+    ma1762_test.go:93: MA1762 row fixture=mixed pair=4 arm=1 ns=16957156 alloc=1486856 allocations=9525 records=640 grouped=false
+    ma1762_test.go:93: MA1762 row fixture=mixed pair=5 arm=1 ns=13252132 alloc=1437832 allocations=9515 records=640 grouped=false
+    ma1762_test.go:93: MA1762 row fixture=mixed pair=5 arm=0 ns=15515512 alloc=1412912 allocations=9507 records=640 grouped=false
+    ma1762_test.go:93: MA1762 row fixture=mixed pair=6 arm=0 ns=16378694 alloc=1470424 allocations=9521 records=640 grouped=false
+    ma1762_test.go:93: MA1762 row fixture=mixed pair=6 arm=1 ns=13383566 alloc=1519720 allocations=9533 records=640 grouped=false
+=== RUN   TestMA1762GroupStatusBoundedFallback/many-groups
+    ma1762_test.go:93: MA1762 row fixture=many-groups pair=0 arm=0 ns=4911172 alloc=663640 allocations=3899 records=640 grouped=false
+    ma1762_test.go:93: MA1762 row fixture=many-groups pair=0 arm=1 ns=4878742 alloc=704760 allocations=3975 records=640 grouped=false
+    ma1762_test.go:93: MA1762 row fixture=many-groups pair=1 arm=1 ns=5432136 alloc=704760 allocations=3975 records=640 grouped=false
+    ma1762_test.go:93: MA1762 row fixture=many-groups pair=1 arm=0 ns=5019435 alloc=663640 allocations=3899 records=640 grouped=false
+    ma1762_test.go:93: MA1762 row fixture=many-groups pair=2 arm=0 ns=5457535 alloc=663640 allocations=3899 records=640 grouped=false
+    ma1762_test.go:93: MA1762 row fixture=many-groups pair=2 arm=1 ns=5050941 alloc=696544 allocations=3973 records=640 grouped=false
+    ma1762_test.go:93: MA1762 row fixture=many-groups pair=3 arm=1 ns=5539238 alloc=696544 allocations=3973 records=640 grouped=false
+    ma1762_test.go:93: MA1762 row fixture=many-groups pair=3 arm=0 ns=4888508 alloc=663640 allocations=3899 records=640 grouped=false
+    ma1762_test.go:93: MA1762 row fixture=many-groups pair=4 arm=0 ns=4882248 alloc=671856 allocations=3901 records=640 grouped=false
+    ma1762_test.go:93: MA1762 row fixture=many-groups pair=4 arm=1 ns=5578557 alloc=696544 allocations=3973 records=640 grouped=false
+    ma1762_test.go:93: MA1762 row fixture=many-groups pair=5 arm=1 ns=5557115 alloc=696544 allocations=3973 records=640 grouped=false
+    ma1762_test.go:93: MA1762 row fixture=many-groups pair=5 arm=0 ns=5709956 alloc=663640 allocations=3899 records=640 grouped=false
+    ma1762_test.go:93: MA1762 row fixture=many-groups pair=6 arm=0 ns=6294176 alloc=663640 allocations=3899 records=640 grouped=false
+    ma1762_test.go:93: MA1762 row fixture=many-groups pair=6 arm=1 ns=5355221 alloc=696544 allocations=3973 records=640 grouped=false
+=== RUN   TestMA1762GroupStatusBoundedFallback/small
+    ma1762_test.go:93: MA1762 row fixture=small pair=0 arm=0 ns=436458 alloc=58384 allocations=337 records=50 grouped=false
+    ma1762_test.go:93: MA1762 row fixture=small pair=0 arm=1 ns=347163 alloc=50168 allocations=335 records=50 grouped=false
+    ma1762_test.go:93: MA1762 row fixture=small pair=1 arm=1 ns=404540 alloc=58384 allocations=337 records=50 grouped=false
+    ma1762_test.go:93: MA1762 row fixture=small pair=1 arm=0 ns=634236 alloc=50168 allocations=335 records=50 grouped=false
+    ma1762_test.go:93: MA1762 row fixture=small pair=2 arm=0 ns=401926 alloc=50168 allocations=335 records=50 grouped=false
+    ma1762_test.go:93: MA1762 row fixture=small pair=2 arm=1 ns=408105 alloc=50168 allocations=335 records=50 grouped=false
+    ma1762_test.go:93: MA1762 row fixture=small pair=3 arm=1 ns=358821 alloc=58384 allocations=337 records=50 grouped=false
+    ma1762_test.go:93: MA1762 row fixture=small pair=3 arm=0 ns=358440 alloc=50168 allocations=335 records=50 grouped=false
+    ma1762_test.go:93: MA1762 row fixture=small pair=4 arm=0 ns=356998 alloc=50168 allocations=335 records=50 grouped=false
+    ma1762_test.go:93: MA1762 row fixture=small pair=4 arm=1 ns=421906 alloc=58384 allocations=337 records=50 grouped=false
+    ma1762_test.go:93: MA1762 row fixture=small pair=5 arm=1 ns=369667 alloc=58384 allocations=337 records=50 grouped=false
+    ma1762_test.go:93: MA1762 row fixture=small pair=5 arm=0 ns=372121 alloc=50168 allocations=335 records=50 grouped=false
+    ma1762_test.go:93: MA1762 row fixture=small pair=6 arm=0 ns=438871 alloc=50168 allocations=335 records=50 grouped=false
+    ma1762_test.go:93: MA1762 row fixture=small pair=6 arm=1 ns=362706 alloc=58384 allocations=337 records=50 grouped=false
+--- PASS: TestMA1762GroupStatusBoundedFallback (8.87s)
+    --- PASS: TestMA1762GroupStatusBoundedFallback/dense (2.78s)
+    --- PASS: TestMA1762GroupStatusBoundedFallback/mixed (3.00s)
+    --- PASS: TestMA1762GroupStatusBoundedFallback/many-groups (2.92s)
+    --- PASS: TestMA1762GroupStatusBoundedFallback/small (0.18s)
+=== RUN   TestMA1762StatusDuringHealthyAppends
+--- PASS: TestMA1762StatusDuringHealthyAppends (0.89s)
+=== RUN   TestB9GroupedLifecycle
+--- PASS: TestB9GroupedLifecycle (3.58s)
+=== RUN   TestB9ConcurrentGrouped
+--- PASS: TestB9ConcurrentGrouped (2.12s)
+PASS
+ok  	zeros3	16.498s

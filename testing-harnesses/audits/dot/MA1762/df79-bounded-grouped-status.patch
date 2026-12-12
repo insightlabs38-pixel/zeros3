@@ -1,0 +1,153 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -97216,6 +97216,17 @@
+ 	if err != nil {
+ 		return st, err
+ 	}
++	if grouped, ok := s.agGroupedStatus(files); ok {
++		st.RecordBytes = grouped.bytes
++		st.Records = len(files)
++		st.MaxDepth = grouped.depth
++		for form, count := range grouped.forms {
++			if count != 0 {
++				st.ByForm[[...]string{"", "pin", "rep", "delta"}[form]] = count
++			}
++		}
++		return st, nil
++	}
+ 	for _, f := range files {
+ 		st.RecordBytes += s.authRecordBytes(f)
+ 		r, err := s.authLoad(f)
+@@ -97229,6 +97240,123 @@
+ 	return st, nil
+ }
+ 
++type agStatusCounts struct {
++	bytes int64
++	depth int
++	forms [4]int
++}
++
++// A wholly grouped inventory can be read as one exact snapshot. Pin only a
++// bounded set of descriptors during this call, then release the index lock
++// before sorting, reading and decoding. If the inventory no longer matches
++// or an old frame cannot be verified, the caller uses its normal status loop.
++func (s *Store) agGroupedStatus(files [][32]byte) (out agStatusCounts, ok bool) {
++	const maxRows, maxGroups, maxPinned, maxWindow = 8192, 32, 16 << 20, 64 << 10
++	if len(files) < 96 || len(files) > maxRows {
++		return out, false
++	}
++	type row struct {
++		loc     agLoc
++		ordinal int32
++	}
++	var rows []row
++	var descriptors map[uint64]*os.File
++	defer func() {
++		for _, f := range descriptors {
++			f.Close()
++		}
++	}()
++	x := &s.auth.ag
++	if !func() bool {
++		x.mu.RLock()
++		defer x.mu.RUnlock()
++		if !x.loaded || x.appending || len(x.win) < len(files) || len(x.win) > 2*len(files) {
++			return false
++		}
++		n := 0
++		for _, loc := range x.win {
++			if loc.kind == agRecordFrame {
++				n++
++			}
++		}
++		if n != len(files) {
++			return false
++		}
++		rows = make([]row, 0, n)
++		descriptors = make(map[uint64]*os.File)
++		var pinned int64
++		for i, sha := range files {
++			loc, found := x.win[sha]
++			if !found || loc.kind != agRecordFrame || loc.n <= 0 || loc.n > maxWindow {
++				return false
++			}
++			rows = append(rows, row{loc, int32(i)})
++			if descriptors[loc.seq] != nil {
++				continue
++			}
++			g := x.groups[loc.seq]
++			if g == nil || len(descriptors) >= maxGroups || g.size < 0 || g.size > maxPinned-pinned {
++				return false
++			}
++			syscall.ForkLock.RLock()
++			fd, err := syscall.Dup(int(g.f.Fd()))
++			if err == nil {
++				syscall.CloseOnExec(fd)
++			}
++			syscall.ForkLock.RUnlock()
++			if err != nil {
++				return false
++			}
++			pinned += g.size
++			descriptors[loc.seq] = os.NewFile(uintptr(fd), "authority group status snapshot")
++		}
++		return true
++	}() {
++		return out, false
++	}
++	slices.SortFunc(rows, func(a, b row) int {
++		return cmp.Or(cmp.Compare(a.loc.seq, b.loc.seq), cmp.Compare(a.loc.off, b.loc.off))
++	})
++	var buf []byte
++	for i := 0; i < len(rows); {
++		first := rows[i].loc
++		start, end := first.off, first.off+first.n
++		j := i + 1
++		for j < len(rows) {
++			n := rows[j].loc
++			if n.seq != first.seq || n.off != end || n.off+n.n-start > maxWindow {
++				break
++			}
++			end = n.off + n.n
++			j++
++		}
++		if int64(cap(buf)) < end-start {
++			buf = make([]byte, max(4096, 1<<bits.Len(uint(end-start-1))))
++		}
++		window := buf[:end-start]
++		if _, err := descriptors[first.seq].ReadAt(window, start); err != nil {
++			return out, false
++		}
++		for _, r := range rows[i:j] {
++			pos := r.loc.off - start
++			kind, p, consumed, valid := agParse(window[pos : pos+r.loc.n])
++			want := files[r.ordinal]
++			if !valid || kind != agRecordFrame || consumed != r.loc.n || agFrameSHA(kind, p) != want {
++				return out, false
++			}
++			record, err := unmarshalAuthRecord(p)
++			if err != nil || record.SHA != want {
++				return out, false
++			}
++			out.bytes += r.loc.n
++			out.depth = max(out.depth, int(record.Depth))
++			out.forms[record.Form]++
++		}
++		i = j
++	}
++	return out, true
++}
++
+ // ---- capability negotiation and native closure transfer -----------------------
+ 
+ const authXferVersion = 1
+@@ -105916,7 +106044,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1f22c2ed799a891ce982ca1ca1291701b654ff65c1ce12182f549619663dda5e"
++const rgProducerSource = "0347fcc56034f6d4567af8e85709a0b539db40f472e136462ab831baa316759a"
+ 
+ // END rgProducerSource
+ 
