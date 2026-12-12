@@ -1,0 +1,67 @@
+=== RUN   TestLR649ReleaseHistoryRestores
+=== RUN   TestLR649ReleaseHistoryRestores/curl
+    lr649_test.go:110: LR649 span family=curl object=0 bundle=true lo=2911057 hi=3440090
+    lr649_test.go:110: LR649 span family=curl object=1 bundle=true lo=3428334 hi=4013482
+    lr649_test.go:110: LR649 span family=curl object=0 bundle=true lo=7573633 hi=8131577
+    lr649_test.go:110: LR649 span family=curl object=0 bundle=true lo=1760524 hi=2379389
+    lr649_test.go:110: LR649 span family=curl object=1 bundle=true lo=4013926 hi=4473503
+    lr649_test.go:110: LR649 span family=curl object=0 bundle=true lo=16 hi=568903
+    lr649_test.go:110: LR649 span family=curl object=1 bundle=true lo=16 hi=593266
+    lr649_test.go:110: LR649 span family=curl object=0 bundle=true lo=6438358 hi=7029301
+    lr649_test.go:110: LR649 span family=curl object=1 bundle=true lo=2901637 hi=3427942
+    lr649_test.go:110: LR649 span family=curl object=1 bundle=true lo=593918 hi=1215976
+    lr649_test.go:110: LR649 span family=curl object=1 bundle=true lo=1749043 hi=2291534
+    lr649_test.go:110: LR649 span family=curl object=0 bundle=true lo=2379885 hi=2910509
+    lr649_test.go:110: LR649 span family=curl object=0 bundle=true lo=3440690 hi=3984827
+    lr649_test.go:110: LR649 span family=curl object=0 bundle=true lo=1107872 hi=1760028
+    lr649_test.go:110: LR649 span family=curl object=0 bundle=true lo=4591077 hi=5147304
+    lr649_test.go:110: LR649 span family=curl object=1 bundle=true lo=1216628 hi=1748703
+    lr649_test.go:110: LR649 span family=curl object=0 bundle=true lo=3985323 hi=4590529
+    lr649_test.go:110: LR649 span family=curl object=0 bundle=true lo=5147800 hi=5676833
+    lr649_test.go:110: LR649 span family=curl object=0 bundle=true lo=7029953 hi=7573033
+    lr649_test.go:110: LR649 span family=curl object=0 bundle=true lo=569347 hi=1107272
+    lr649_test.go:110: LR649 span family=curl object=1 bundle=true lo=2292082 hi=2901193
+    lr649_test.go:110: LR649 span family=curl object=0 bundle=true lo=5677381 hi=6437706
+    lr649_test.go:170: LR649 row family=curl delay_ms=0 aggregate_mib_s=0 rep=0 candidate=false packs=22 historical=18 gets=22 payload=12594400 ms=181.23
+    lr649_test.go:170: LR649 row family=curl delay_ms=0 aggregate_mib_s=0 rep=0 candidate=true packs=22 historical=18 gets=4 payload=12605048 ms=177.59
+    lr649_test.go:170: LR649 row family=curl delay_ms=0 aggregate_mib_s=0 rep=1 candidate=true packs=22 historical=18 gets=4 payload=12605048 ms=165.11
+    lr649_test.go:170: LR649 row family=curl delay_ms=0 aggregate_mib_s=0 rep=1 candidate=false packs=22 historical=18 gets=22 payload=12594400 ms=141.34
+    lr649_test.go:170: LR649 row family=curl delay_ms=80 aggregate_mib_s=0 rep=0 candidate=false packs=22 historical=18 gets=22 payload=12594400 ms=617.39
+    lr649_test.go:170: LR649 row family=curl delay_ms=80 aggregate_mib_s=0 rep=0 candidate=true packs=22 historical=18 gets=4 payload=12605048 ms=500.32
+    lr649_test.go:170: LR649 row family=curl delay_ms=80 aggregate_mib_s=0 rep=1 candidate=true packs=22 historical=18 gets=4 payload=12605048 ms=342.25
+    lr649_test.go:170: LR649 row family=curl delay_ms=80 aggregate_mib_s=0 rep=1 candidate=false packs=22 historical=18 gets=22 payload=12594400 ms=621.30
+    lr649_test.go:170: LR649 row family=curl delay_ms=80 aggregate_mib_s=20 rep=0 candidate=false packs=22 historical=18 gets=22 payload=12594400 ms=1157.32
+    lr649_test.go:170: LR649 row family=curl delay_ms=80 aggregate_mib_s=20 rep=0 candidate=true packs=22 historical=18 gets=4 payload=12605048 ms=1037.78
+    lr649_test.go:170: LR649 row family=curl delay_ms=80 aggregate_mib_s=20 rep=1 candidate=true packs=22 historical=18 gets=4 payload=12605048 ms=1241.22
+    lr649_test.go:170: LR649 row family=curl delay_ms=80 aggregate_mib_s=20 rep=1 candidate=false packs=22 historical=18 gets=22 payload=12594400 ms=1093.70
+=== RUN   TestLR649ReleaseHistoryRestores/zstd
+    lr649_test.go:110: LR649 span family=zstd object=0 bundle=true lo=16 hi=551712
+    lr649_test.go:110: LR649 span family=zstd object=0 bundle=true lo=2863446 hi=3444410
+    lr649_test.go:110: LR649 span family=zstd object=0 bundle=true lo=552260 hi=1135023
+    lr649_test.go:110: LR649 span family=zstd object=0 bundle=true lo=4046195 hi=4570192
+    lr649_test.go:110: LR649 span family=zstd object=0 bundle=true lo=6208547 hi=6749021
+    lr649_test.go:110: LR649 span family=zstd object=0 bundle=true lo=4570844 hi=5134242
+    lr649_test.go:110: LR649 span family=zstd object=0 bundle=true lo=6749569 hi=6999060
+    lr649_test.go:110: LR649 span family=zstd object=0 bundle=true lo=1135519 hi=1733770
+    lr649_test.go:110: LR649 span family=zstd object=0 bundle=true lo=1734318 hi=2303033
+    lr649_test.go:110: LR649 span family=zstd object=0 bundle=true lo=5134842 hi=5674658
+    lr649_test.go:110: LR649 span family=zstd object=0 bundle=true lo=5675102 hi=6207999
+    lr649_test.go:110: LR649 span family=zstd object=0 bundle=true lo=3444854 hi=4045595
+    lr649_test.go:110: LR649 span family=zstd object=0 bundle=true lo=2303529 hi=2862846
+    lr649_test.go:170: LR649 row family=zstd delay_ms=0 aggregate_mib_s=0 rep=0 candidate=false packs=13 historical=11 gets=13 payload=6992520 ms=681.53
+    lr649_test.go:170: LR649 row family=zstd delay_ms=0 aggregate_mib_s=0 rep=0 candidate=true packs=13 historical=11 gets=2 payload=6999044 ms=120.79
+    lr649_test.go:170: LR649 row family=zstd delay_ms=0 aggregate_mib_s=0 rep=1 candidate=true packs=13 historical=11 gets=2 payload=6999044 ms=109.21
+    lr649_test.go:170: LR649 row family=zstd delay_ms=0 aggregate_mib_s=0 rep=1 candidate=false packs=13 historical=11 gets=13 payload=6992520 ms=90.32
+    lr649_test.go:170: LR649 row family=zstd delay_ms=80 aggregate_mib_s=0 rep=0 candidate=false packs=13 historical=11 gets=13 payload=6992520 ms=406.61
+    lr649_test.go:170: LR649 row family=zstd delay_ms=80 aggregate_mib_s=0 rep=0 candidate=true packs=13 historical=11 gets=2 payload=6999044 ms=210.97
+    lr649_test.go:170: LR649 row family=zstd delay_ms=80 aggregate_mib_s=0 rep=1 candidate=true packs=13 historical=11 gets=2 payload=6999044 ms=214.38
+    lr649_test.go:170: LR649 row family=zstd delay_ms=80 aggregate_mib_s=0 rep=1 candidate=false packs=13 historical=11 gets=13 payload=6992520 ms=533.12
+    lr649_test.go:170: LR649 row family=zstd delay_ms=80 aggregate_mib_s=20 rep=0 candidate=false packs=13 historical=11 gets=13 payload=6992520 ms=672.65
+    lr649_test.go:170: LR649 row family=zstd delay_ms=80 aggregate_mib_s=20 rep=0 candidate=true packs=13 historical=11 gets=2 payload=6999044 ms=548.58
+    lr649_test.go:170: LR649 row family=zstd delay_ms=80 aggregate_mib_s=20 rep=1 candidate=true packs=13 historical=11 gets=2 payload=6999044 ms=605.33
+    lr649_test.go:170: LR649 row family=zstd delay_ms=80 aggregate_mib_s=20 rep=1 candidate=false packs=13 historical=11 gets=13 payload=6992520 ms=661.76
+--- PASS: TestLR649ReleaseHistoryRestores (14.66s)
+    --- PASS: TestLR649ReleaseHistoryRestores/curl (8.86s)
+    --- PASS: TestLR649ReleaseHistoryRestores/zstd (5.80s)
+PASS
+ok  	zeros3	14.674s
