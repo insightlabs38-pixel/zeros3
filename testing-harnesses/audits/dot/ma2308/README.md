@@ -1,0 +1,4 @@
+# MA2308: tighter fixed COVER capacity trades warm CPU for allocation
+Keep the same packed keys and exact scores; compare the selected 2x worst-case slot bound with a 1.5x starting capacity (both rounded to a power of two; no rehashing) and two dense controls. Reused MA2299's direct pre-pricing dictionary comparisons and all four scheduler lanes, 128 exact planner sequences.
+
+The tighter table halved the slot count on JSON and reduced warm allocation to .326 of dense vs .551 with the wider fixed table. But warm CPU was 1.170–1.375 vs the dense labels and generally worse than the wider table. Near-unique and small real TAR fixtures landed on the same rounded capacity in both sparse cases. The A/A timing spread is significant, so this does not establish a universal penalty magnitude. Both tighter and growing variants traded ephemeral bytes for uncertain or negative warm CPU. Retain the already-qualified MA2305 fixed bound. No production patch. Run bash ma2308/run.sh.
