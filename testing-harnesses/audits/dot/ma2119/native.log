@@ -1,0 +1,64 @@
+=== RUN   TestMA2119SealVerifierAllocation
+=== RUN   TestMA2119SealVerifierAllocation/short
+    ma2119_test.go:99: MA2119 row case=short largest=2068 segments=8 rep=0 mode=0 checks=32 alloc=67613520 cpu=34467000 wall=20903452
+    ma2119_test.go:99: MA2119 row case=short largest=2068 segments=8 rep=0 mode=1 checks=32 alloc=624072 cpu=4356000 wall=2880587
+    ma2119_test.go:99: MA2119 row case=short largest=2068 segments=8 rep=0 mode=2 checks=32 alloc=67549992 cpu=37906000 wall=22397446
+    ma2119_test.go:99: MA2119 row case=short largest=2068 segments=8 rep=0 mode=3 checks=32 alloc=562768 cpu=2396000 wall=1642389
+    ma2119_test.go:99: MA2119 row case=short largest=2068 segments=8 rep=1 mode=1 checks=32 alloc=623160 cpu=2835000 wall=1798994
+    ma2119_test.go:99: MA2119 row case=short largest=2068 segments=8 rep=1 mode=2 checks=32 alloc=67549784 cpu=35932000 wall=21056418
+    ma2119_test.go:99: MA2119 row case=short largest=2068 segments=8 rep=1 mode=3 checks=32 alloc=559888 cpu=2260000 wall=1546072
+    ma2119_test.go:99: MA2119 row case=short largest=2068 segments=8 rep=1 mode=0 checks=32 alloc=67612040 cpu=34453000 wall=20334754
+    ma2119_test.go:99: MA2119 row case=short largest=2068 segments=8 rep=2 mode=2 checks=32 alloc=67548256 cpu=33315000 wall=19269552
+    ma2119_test.go:99: MA2119 row case=short largest=2068 segments=8 rep=2 mode=3 checks=32 alloc=559888 cpu=2459000 wall=1714452
+    ma2119_test.go:99: MA2119 row case=short largest=2068 segments=8 rep=2 mode=0 checks=32 alloc=67610672 cpu=30851000 wall=17741821
+    ma2119_test.go:99: MA2119 row case=short largest=2068 segments=8 rep=2 mode=1 checks=32 alloc=623376 cpu=4039000 wall=2983071
+    ma2119_test.go:99: MA2119 row case=short largest=2068 segments=8 rep=3 mode=3 checks=32 alloc=559624 cpu=2986000 wall=2078366
+    ma2119_test.go:99: MA2119 row case=short largest=2068 segments=8 rep=3 mode=0 checks=32 alloc=67612272 cpu=36712000 wall=21639082
+    ma2119_test.go:99: MA2119 row case=short largest=2068 segments=8 rep=3 mode=1 checks=32 alloc=623640 cpu=4014000 wall=2708873
+    ma2119_test.go:99: MA2119 row case=short largest=2068 segments=8 rep=3 mode=2 checks=32 alloc=67549016 cpu=32076000 wall=18598258
+    ma2119_test.go:99: MA2119 row case=short largest=2068 segments=8 rep=4 mode=0 checks=32 alloc=67614256 cpu=36899000 wall=21576368
+    ma2119_test.go:99: MA2119 row case=short largest=2068 segments=8 rep=4 mode=1 checks=32 alloc=624120 cpu=4107000 wall=2689429
+    ma2119_test.go:99: MA2119 row case=short largest=2068 segments=8 rep=4 mode=2 checks=32 alloc=67549000 cpu=35798000 wall=21281207
+    ma2119_test.go:99: MA2119 row case=short largest=2068 segments=8 rep=4 mode=3 checks=32 alloc=563512 cpu=3100000 wall=2146168
+    ma2119_test.go:99: MA2119 row case=short largest=2068 segments=8 rep=5 mode=1 checks=32 alloc=624552 cpu=2947000 wall=2029367
+    ma2119_test.go:99: MA2119 row case=short largest=2068 segments=8 rep=5 mode=2 checks=32 alloc=67550952 cpu=33782000 wall=20097190
+    ma2119_test.go:99: MA2119 row case=short largest=2068 segments=8 rep=5 mode=3 checks=32 alloc=560152 cpu=2279000 wall=1561866
+    ma2119_test.go:99: MA2119 row case=short largest=2068 segments=8 rep=5 mode=0 checks=32 alloc=67612800 cpu=30450000 wall=17525020
+    ma2119_test.go:99: MA2119 row case=short largest=2068 segments=8 rep=6 mode=2 checks=32 alloc=67548896 cpu=27535000 wall=15597340
+    ma2119_test.go:99: MA2119 row case=short largest=2068 segments=8 rep=6 mode=3 checks=32 alloc=560152 cpu=3171000 wall=1805464
+    ma2119_test.go:99: MA2119 row case=short largest=2068 segments=8 rep=6 mode=0 checks=32 alloc=67612520 cpu=28012000 wall=15838409
+    ma2119_test.go:99: MA2119 row case=short largest=2068 segments=8 rep=6 mode=1 checks=32 alloc=623376 cpu=3872000 wall=2304176
+=== RUN   TestMA2119SealVerifierAllocation/mixed
+    ma2119_test.go:99: MA2119 row case=mixed largest=1473514 segments=3 rep=0 mode=0 checks=32 alloc=67362536 cpu=52112000 wall=38444089
+    ma2119_test.go:99: MA2119 row case=mixed largest=1473514 segments=3 rep=0 mode=1 checks=32 alloc=67360640 cpu=53575000 wall=38936873
+    ma2119_test.go:99: MA2119 row case=mixed largest=1473514 segments=3 rep=0 mode=2 checks=32 alloc=67339112 cpu=56726000 wall=39434443
+    ma2119_test.go:99: MA2119 row case=mixed largest=1473514 segments=3 rep=0 mode=3 checks=32 alloc=67340936 cpu=54913000 wall=38440374
+    ma2119_test.go:99: MA2119 row case=mixed largest=1473514 segments=3 rep=1 mode=1 checks=32 alloc=67361216 cpu=52400000 wall=37630982
+    ma2119_test.go:99: MA2119 row case=mixed largest=1473514 segments=3 rep=1 mode=2 checks=32 alloc=67337672 cpu=61437000 wall=40540603
+    ma2119_test.go:99: MA2119 row case=mixed largest=1473514 segments=3 rep=1 mode=3 checks=32 alloc=67337408 cpu=51517000 wall=37750223
+    ma2119_test.go:99: MA2119 row case=mixed largest=1473514 segments=3 rep=1 mode=0 checks=32 alloc=67361216 cpu=51899000 wall=38212420
+    ma2119_test.go:99: MA2119 row case=mixed largest=1473514 segments=3 rep=2 mode=2 checks=32 alloc=67337672 cpu=55887000 wall=39771552
+    ma2119_test.go:99: MA2119 row case=mixed largest=1473514 segments=3 rep=2 mode=3 checks=32 alloc=67337408 cpu=51161000 wall=38092729
+    ma2119_test.go:99: MA2119 row case=mixed largest=1473514 segments=3 rep=2 mode=0 checks=32 alloc=67361216 cpu=50291000 wall=37173672
+    ma2119_test.go:99: MA2119 row case=mixed largest=1473514 segments=3 rep=2 mode=1 checks=32 alloc=67361480 cpu=51693000 wall=39375955
+    ma2119_test.go:99: MA2119 row case=mixed largest=1473514 segments=3 rep=3 mode=3 checks=32 alloc=67336352 cpu=51739000 wall=37978857
+    ma2119_test.go:99: MA2119 row case=mixed largest=1473514 segments=3 rep=3 mode=0 checks=32 alloc=67361744 cpu=52177000 wall=38600646
+    ma2119_test.go:99: MA2119 row case=mixed largest=1473514 segments=3 rep=3 mode=1 checks=32 alloc=67360688 cpu=49319000 wall=36523156
+    ma2119_test.go:99: MA2119 row case=mixed largest=1473514 segments=3 rep=3 mode=2 checks=32 alloc=67337672 cpu=49294000 wall=36491368
+    ma2119_test.go:99: MA2119 row case=mixed largest=1473514 segments=3 rep=4 mode=0 checks=32 alloc=67362008 cpu=51251000 wall=37953920
+    ma2119_test.go:99: MA2119 row case=mixed largest=1473514 segments=3 rep=4 mode=1 checks=32 alloc=67361744 cpu=52351000 wall=37973988
+    ma2119_test.go:99: MA2119 row case=mixed largest=1473514 segments=3 rep=4 mode=2 checks=32 alloc=67336880 cpu=59564000 wall=42762520
+    ma2119_test.go:99: MA2119 row case=mixed largest=1473514 segments=3 rep=4 mode=3 checks=32 alloc=67336616 cpu=52559000 wall=38513349
+    ma2119_test.go:99: MA2119 row case=mixed largest=1473514 segments=3 rep=5 mode=1 checks=32 alloc=67362008 cpu=51569000 wall=38002239
+    ma2119_test.go:99: MA2119 row case=mixed largest=1473514 segments=3 rep=5 mode=2 checks=32 alloc=67337672 cpu=50736000 wall=37480040
+    ma2119_test.go:99: MA2119 row case=mixed largest=1473514 segments=3 rep=5 mode=3 checks=32 alloc=67336880 cpu=46380000 wall=35362593
+    ma2119_test.go:99: MA2119 row case=mixed largest=1473514 segments=3 rep=5 mode=0 checks=32 alloc=67359104 cpu=48938000 wall=35314652
+    ma2119_test.go:99: MA2119 row case=mixed largest=1473514 segments=3 rep=6 mode=2 checks=32 alloc=67335032 cpu=444942000 wall=278583571
+    ma2119_test.go:99: MA2119 row case=mixed largest=1473514 segments=3 rep=6 mode=3 checks=32 alloc=67335032 cpu=117598000 wall=73515314
+    ma2119_test.go:99: MA2119 row case=mixed largest=1473514 segments=3 rep=6 mode=0 checks=32 alloc=67359368 cpu=64224000 wall=51204338
+    ma2119_test.go:99: MA2119 row case=mixed largest=1473514 segments=3 rep=6 mode=1 checks=32 alloc=67360952 cpu=52751000 wall=40119881
+--- PASS: TestMA2119SealVerifierAllocation (2.01s)
+    --- PASS: TestMA2119SealVerifierAllocation/short (0.35s)
+    --- PASS: TestMA2119SealVerifierAllocation/mixed (1.66s)
+PASS
+ok  	zeros3	2.029s
