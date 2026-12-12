@@ -17,7 +17,8 @@ Targets: `combined` runs MA1851, the current integrated carry patch; `storage` r
 MA1839's compressed carry checks; `preset` recreates and runs MA1840's
 three-arm actual preset consolidation benchmark. `raw` reproduces
 MA1855's standalone staging patch and `coverage` reproduces MA1850's
-standalone exact-group dictionary patch. Append `--prepare-only`
+standalone exact-group dictionary patch. `verify` uses the combined
+MA1870 deep Verify and sealed scrub patch. Append `--prepare-only`
 to create the source and exact Go compiler corpus without compiling.
 
 The script extracts only pinned root Go/module files into a new directory.
@@ -25,7 +26,7 @@ It never switches the supplied checkout, rewrites an existing workspace,
 publishes a commit, or touches the repository's live branch. It verifies
 the original engine blob, regenerates and checks the LR596 corpus, and
 either applies the selected standalone patch with zero fuzz or generates
-the test-only engine. All six preparation modes was tested
+the test-only engine. All seven preparation modes was tested
 from fresh, fetched read-only refs and reconstructed byte-identical
 engine sources from the original runs. Preparation is not a fresh
 test or build result; the original receipts are in the audit folders.

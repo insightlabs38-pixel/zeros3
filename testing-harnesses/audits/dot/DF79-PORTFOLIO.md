@@ -17,6 +17,8 @@ Pin: `research/next` DF79 close `22ab85f50dd6e1d7c6a92a99bb0d6b90ff62caf1`; `zer
 
 Each standalone patch applies to the pinned engine at zero fuzz and has its own regenerated producer source stamp. Do not stack duplicate patches or apply conflicting stamp hunks. For a combined port, combine code changes, regenerate the source stamp once, verify the unchanged producer output sums and run focused/race checks. Combined qualification does not imply additive performance gains.
 
+- **Verification portfolio:** [MA1870 combined ordinary deep Verify and sealed scrub](MA1870/) supersedes MA1869 and MA1852. [MA1873 independent A/B](MA1873/) checks both complete report digests and signed ranges. These overlap the raw-input scratch mechanism of the carry portfolio; do not blindly stack stamp or reader hunks.
+
 ## Evidence and rejected defaults
 
 - [LR589/LR591](LR591/): native ext4 empty directories retain real blocks, but returning streams pay to recreate them. Don't make empty-shard cleanup a new default.
