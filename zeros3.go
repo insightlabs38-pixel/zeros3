@@ -89677,13 +89677,14 @@ func xdEncodeOpsSum(bases []xdSrc, ops []xdOp, target []byte, sum [32]byte, fram
 
 // xdEncOpts selects the delta framing and the DF16 frame extensions (all off: xdEncodeOpsSum).
 type xdEncOpts struct {
-	span, program       int64 // frame span; program > 0 also closes a frame at that many program bytes
-	dict, coding        bool  // base-primed frames; shift-coded copies and split literals
-	dictWindow          bool  // only one contiguous dictionary range per frame (bounded base reads)
-	resid               bool  // DF25: also try residual copies (version-3 frames)
-	demote              bool  // DF30: also try residual copies over demoted short copies (xdDemote)
-	altSpan, altProgram int64 // altSpan > 0: also encode with this framing and keep the smaller envelope
-	full                bool  // DF81 reference: every frame also tries its version-1 DEFLATE (no policy sets it)
+	span, program       int64     // frame span; program > 0 also closes a frame at that many program bytes
+	dict, coding        bool      // base-primed frames; shift-coded copies and split literals
+	dictWindow          bool      // only one contiguous dictionary range per frame (bounded base reads)
+	resid               bool      // DF25: also try residual copies (version-3 frames)
+	demote              bool      // DF30: also try residual copies over demoted short copies (xdDemote)
+	altSpan, altProgram int64     // altSpan > 0: also encode with this framing and keep the smaller envelope
+	full                bool      // DF81 reference: every frame also tries its version-1 DEFLATE (no policy sets it)
+	lay                 *[][]xdOp // DF81: receives each frame's decoded copies (xdEncodeOpsPol)
 }
 
 func (p AuthPolicy) xdOpts() xdEncOpts {
@@ -89700,28 +89701,30 @@ func (p AuthPolicy) xdLZRC() bool {
 
 // xdEncodeOpsPol encodes a matched program under a policy's framing and frame extensions. With none
 // enabled it is xdEncodeOpsSum byte for byte; otherwise an envelope that uses no extended frame mode is
-// still written as version 1.
+// still written as version 1. o.lay, when set, receives each frame's decoded copies (DF81: xdDecodeFrameWith's
+// ops with base >= 0, without residual bytes), so a planner can lay the envelope out without decoding it;
+// nil for a plain envelope.
 func xdEncodeOpsPol(bases []xdSrc, ops []xdOp, target []byte, sum [32]byte, o xdEncOpts) ([]byte, []xdBaseRef, error) {
-	blob, refs, _, err := xdEncodeOpsLay(bases, ops, target, sum, o)
-	return blob, refs, err
-}
-
-// xdEncodeOpsLay is xdEncodeOpsPol that also returns, for each frame of an extended envelope, the copies
-// its payload decodes to (xdDecodeFrameWith's ops with base >= 0, without residual bytes), so a planner
-// can lay the envelope out without decoding it (DF81). The copies are nil for a plain envelope.
-func xdEncodeOpsLay(bases []xdSrc, ops []xdOp, target []byte, sum [32]byte, o xdEncOpts) ([]byte, []xdBaseRef, [][]xdOp, error) {
+	lay := func(fc [][]xdOp) {
+		if o.lay != nil {
+			*o.lay = fc
+		}
+	}
+	lay(nil)
 	if o.program <= 0 && !o.dict && !o.coding && !o.resid && o.altSpan <= 0 {
-		blob, refs, err := xdEncodeOpsSum(bases, ops, target, sum, o.span)
-		return blob, refs, nil, err
+		return xdEncodeOpsSum(bases, ops, target, sum, o.span)
 	}
 	blob, refs, fc, err := xdEncodeFramed(bases, ops, target, sum, o.span, o.program, o)
-	if err != nil || o.altSpan <= 0 {
-		return blob, refs, fc, err
+	if err != nil {
+		return blob, refs, err
 	}
-	if b2, r2, f2, err := xdEncodeFramed(bases, ops, target, sum, o.altSpan, o.altProgram, o); err == nil && len(b2) < len(blob) {
-		return b2, r2, f2, nil
+	if o.altSpan > 0 {
+		if b2, r2, f2, err := xdEncodeFramed(bases, ops, target, sum, o.altSpan, o.altProgram, o); err == nil && len(b2) < len(blob) {
+			blob, refs, fc = b2, r2, f2
+		}
 	}
-	return blob, refs, fc, nil
+	lay(fc)
+	return blob, refs, nil
 }
 
 type xdEncFrame struct {
@@ -89739,7 +89742,7 @@ func xdEncodeExt(bases []xdSrc, ops []xdOp, target []byte, sum [32]byte, frameSp
 	return blob, refs, err
 }
 
-// xdEncodeFramed is xdEncodeExt that also returns each frame's decoded copies (xdEncodeOpsLay).
+// xdEncodeFramed is xdEncodeExt that also returns each frame's decoded copies (xdEncOpts.lay).
 func xdEncodeFramed(bases []xdSrc, ops []xdOp, target []byte, sum [32]byte, frameSpan, program int64, o xdEncOpts) ([]byte, []xdBaseRef, [][]xdOp, error) {
 	if len(ops) > xdMaxOps {
 		ops = []xdOp{{base: -1, lit: target, n: int64(len(target))}}
@@ -102679,7 +102682,7 @@ func (w *rgBlob) finish() []int {
 }
 
 // deltaOpt prices an envelope as an option: its pieces become components at the pack writer's price.
-// fcopies, when the encoder gave them (xdEncodeOpsLay), are the frames' decoded copies.
+// fcopies, when the encoder gave them (xdEncOpts.lay), are the frames' decoded copies.
 func (g *rgGraph) deltaOpt(nd *rgNode, blob []byte, ends []int, bases []int32, loc int, win bool, comp *packCompressor, fcopies [][]xdOp) (*rgOpt, error) {
 	o := &rgOpt{kind: rgDelta, bases: bases, loc: loc, win: win, sum: sha256.Sum256(blob)}
 	o.label = "delta"
@@ -103755,7 +103758,9 @@ func (g *rgGraph) memOptsPar(ctx context.Context, m *authMigrator, v int32, cs r
 		}
 		t0 := time.Now()
 		tr := &j.tr[k]
-		tr.blob, tr.refs, tr.copies, tr.err = xdEncodeOpsLay(j.srcs, xdFromDw(ops), target, nd.sha, opts)
+		eo := opts
+		eo.lay = &tr.copies
+		tr.blob, tr.refs, tr.err = xdEncodeOpsPol(j.srcs, xdFromDw(ops), target, nd.sha, eo)
 		tr.ns = time.Since(t0).Nanoseconds()
 		tr.ops = ops
 	})
@@ -103847,7 +103852,10 @@ func (g *rgGraph) memOpts(ctx context.Context, m *authMigrator, v int32, cs rgCa
 	var singles []single
 	enc := func(emit func(*rgOpt), srcs []xdSrc, bases []int32, ops []dwDcoreOp, loc int, union bool) error {
 		t0 := time.Now()
-		blob, refs, fcopies, err := xdEncodeOpsLay(srcs, xdFromDw(ops), target, nd.sha, g.pol.xdOpts())
+		var fcopies [][]xdOp
+		eo := g.pol.xdOpts()
+		eo.lay = &fcopies
+		blob, refs, err := xdEncodeOpsPol(srcs, xdFromDw(ops), target, nd.sha, eo)
 		g.encs++
 		g.encNS += time.Since(t0).Nanoseconds()
 		if err != nil || len(refs) == 0 {
@@ -105948,8 +105956,8 @@ var rgProducerSums = map[byte]string{
 	'K': "",
 	'L': "",
 	'N': "",
-	'O': "865e7392fd10e6175f9ce3fa64ebd988c57b7f7229d2607945431ccfd8f00ecc",
-	'P': "865e7392fd10e6175f9ce3fa64ebd988c57b7f7229d2607945431ccfd8f00ecc",
+	'O': "d0f323f1e2f37a49e9bfa0153b4849239191d45446dfdd9c005781c4099aacd4",
+	'P': "d0f323f1e2f37a49e9bfa0153b4849239191d45446dfdd9c005781c4099aacd4",
 	'R': "2a0e74e62ceb332ec670bd7f2025cc0e82cc14d6bb39e7d9470d81f9f6b73023",
 	'S': "98a6beacf36dad0c3482f60cd644ea45f5f009f03af7dfd6287a2c6e631cbd8d",
 }
@@ -105960,7 +105968,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "e465e427617b3bda2f2d48d54248b706360d5ff2e65a59439e2fb1676916fb57"
+const rgProducerSource = "9ac283ca7a4cb8d9680340aa82198add86814032c1e4a6a420c36626c632f97a"
 
 // END rgProducerSource
 

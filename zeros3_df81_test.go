@@ -43,7 +43,7 @@ func df81Opts() map[string]xdEncOpts {
 	return map[string]xdEncOpts{"default": def, "all": all, "nodemote": noDemote, "small": small, "dict": dict}
 }
 
-// df81FrameCopies is the copies the engine's decoder yields for frame i, as xdEncodeOpsLay returns them.
+// df81FrameCopies is the copies the engine's decoder yields for frame i, as xdEncOpts.lay receives them.
 func df81FrameCopies(t *testing.T, blob []byte, i int, bases [][]byte) []xdOp {
 	t.Helper()
 	h, _, err := xdParseHeader(blob)
@@ -71,21 +71,24 @@ func df81OpEq(a, b xdOp) bool {
 	return a.tpos == b.tpos && a.n == b.n && a.base == b.base && a.off == b.off && a.lit == nil && b.lit == nil && a.res == nil && b.res == nil
 }
 
-// TestDF81LayoutCopiesMatchDecode: the copies xdEncodeOpsLay returns for each frame are exactly those the
-// decoder reads back from the frame's payload, in every mode the encoder picks, and the envelope itself is
-// xdEncodeOpsPol's byte for byte.
+// TestDF81LayoutCopiesMatchDecode: the copies xdEncOpts.lay receives for each frame are exactly those the
+// decoder reads back from the frame's payload, in every mode the encoder picks, and asking for them leaves
+// the envelope byte for byte the same.
 func TestDF81LayoutCopiesMatchDecode(t *testing.T) {
 	modes := map[byte]int{}
 	for _, c := range df81Cases() {
 		ops := df16Match(t, c.bases, c.target)
 		sum := sha256.Sum256(c.target)
 		for on, o := range df81Opts() {
-			blob, refs, fc, err := xdEncodeOpsLay(df16Srcs(c.bases), ops, c.target, sum, o)
+			var fc [][]xdOp
+			lo := o
+			lo.lay = &fc
+			blob, refs, err := xdEncodeOpsPol(df16Srcs(c.bases), ops, c.target, sum, lo)
 			mustOKTB(t, err)
 			b2, r2, err := xdEncodeOpsPol(df16Srcs(c.bases), ops, c.target, sum, o)
 			mustOKTB(t, err)
 			if !bytes.Equal(blob, b2) || !slices.Equal(refs, r2) {
-				t.Fatalf("%s/%s: xdEncodeOpsLay's envelope differs from xdEncodeOpsPol's", c.name, on)
+				t.Fatalf("%s/%s: the envelope differs when frame copies are asked for", c.name, on)
 			}
 			h, _, err := xdParseHeader(blob)
 			mustOKTB(t, err)

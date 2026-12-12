@@ -15,9 +15,10 @@ Lifecycle A/B: `TestDF27Lifecycle` (eager) over the DF20 dev and holdout sets. R
   version-1 program. The residual program carries the same literals and copies plus residual copies, and won 96% of the
   contested frames (`raw/frames-dev.txt`). Only the in-memory envelope encoder is lean; ZW3 windowed segments keep the full
   search. `xdEncOpts.full` keeps the old search as the test reference.
-- **Encoder-supplied trial layouts (exact).** `xdEncodeOpsLay` returns each frame's decoded copies, so `deltaOpt` lays a trial
-  out without inflating and parsing the envelope it just wrote. Primed (dictionary) frames are still decoded.
-  `code/laycheck.diff` compared both on every trial frame: 0 mismatches in 38,103 frames and 11.7M copies (`raw/laycheck.txt`).
+- **Encoder-supplied trial layouts (exact).** `xdEncodeOpsPol` hands each frame's decoded copies to `xdEncOpts.lay`, so
+  `deltaOpt` lays a trial out without inflating and parsing the envelope it just wrote. Primed (dictionary) frames are still
+  decoded. `code/laycheck.diff` compared both on every trial frame: 0 mismatches in 38,103 frames and 11.7M copies
+  (`raw/laycheck.txt`); the final candidate repeats it on dev with the same outcome hash.
 - Producer identity regenerated: the `'O'`/`'P'` digests change, so cached options from the old encoder are rejected.
 
 ## Results (`raw/ab-*.txt`, `raw/plan-regret.txt`)
