@@ -1,0 +1,43 @@
+--- PASS: TestMA1792TxnConcurrentOwnedBuffers (0.11s)
+--- PASS: TestMA1802ScopedRawStageFit (1.59s)
+--- PASS: TestMA1806BoundedMaintenanceNative (0.47s)
+--- PASS: TestMA1816BatchViewsIdentical (0.00s)
+--- PASS: TestMA1818ScopedRawCarryWorkspace (0.21s)
+--- PASS: TestMA1824ExclusiveOutsideCopiesRetained (0.08s)
+--- PASS: TestMA1826RawVerificationScratch (1.02s)
+--- PASS: TestMA1827NativeLocatorArena (0.38s)
+--- PASS: TestMA1827LocatorArenaMatches (0.91s)
+--- PASS: TestDF20OnlineCompactionShardReadiness (0.01s)
+--- PASS: TestDF45ProducerIdentity (3.91s)
+--- PASS: TestP3_RepackPipelineWritesIdenticalPacks (0.75s)
+ok  	zeros3	9.445s
+--- PASS: TestMA1792TxnConcurrentOwnedBuffers (0.56s)
+--- PASS: TestMA1802ScopedRawStageFit (10.49s)
+--- PASS: TestMA1806BoundedMaintenanceNative (0.25s)
+--- PASS: TestMA1816BatchViewsIdentical (0.02s)
+--- PASS: TestMA1818ScopedRawCarryWorkspace (0.62s)
+--- PASS: TestMA1824ExclusiveOutsideCopiesRetained (0.46s)
+--- PASS: TestMA1826RawVerificationScratch (2.93s)
+--- PASS: TestMA1827NativeLocatorArena (2.07s)
+--- PASS: TestMA1827LocatorArenaMatches (6.40s)
+--- PASS: TestDF20OnlineCompactionShardReadiness (0.01s)
+--- PASS: TestP3_RepackPipelineWritesIdenticalPacks (4.05s)
+ok  	zeros3	28.892s
+zeros3-amd64: go1.27.0
+	path	command-line-arguments
+	build	-buildmode=exe
+	build	-compiler=gc
+	build	CGO_ENABLED=0
+	build	GOARCH=amd64
+	build	GOOS=linux
+	build	GOAMD64=v1
+9832922c1b7764c20882c346883467b824f1c463327a64aedf4656ed64fbc473  zeros3-amd64
+zeros3-arm64: go1.27.0
+	path	command-line-arguments
+	build	-buildmode=exe
+	build	-compiler=gc
+	build	CGO_ENABLED=0
+	build	GOARCH=arm64
+	build	GOOS=linux
+	build	GOARM64=v8.0
+08e7a16d7b9efe6eb6dcfb74b25873dfeca1c7bfc552531c3e95c29f705d17df  zeros3-arm64
