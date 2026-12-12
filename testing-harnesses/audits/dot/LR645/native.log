@@ -1,0 +1,58 @@
+=== RUN   TestLR645CurrentConcurrentRecallAgainstGrouping
+=== RUN   TestLR645CurrentConcurrentRecallAgainstGrouping/single-0-r0
+    lr645_test.go:239: LR645 row single-0-r0 packs=8 stock_gets=8 candidate_gets=8 stock_bytes=8642812 candidate_bytes=8642812 old_model_gets=8 stock_parallel=4 stock_wall_ms=25.36 candidate_wall_ms=35.75
+=== RUN   TestLR645CurrentConcurrentRecallAgainstGrouping/single-0-r1
+    lr645_test.go:239: LR645 row single-0-r1 packs=8 stock_gets=8 candidate_gets=8 stock_bytes=8642812 candidate_bytes=8642812 old_model_gets=8 stock_parallel=4 stock_wall_ms=15.88 candidate_wall_ms=28.33
+=== RUN   TestLR645CurrentConcurrentRecallAgainstGrouping/single-15-r0
+    lr645_test.go:239: LR645 row single-15-r0 packs=8 stock_gets=8 candidate_gets=8 stock_bytes=8642812 candidate_bytes=8642812 old_model_gets=8 stock_parallel=4 stock_wall_ms=44.07 candidate_wall_ms=148.70
+=== RUN   TestLR645CurrentConcurrentRecallAgainstGrouping/single-15-r1
+    lr645_test.go:239: LR645 row single-15-r1 packs=8 stock_gets=8 candidate_gets=8 stock_bytes=8642812 candidate_bytes=8642812 old_model_gets=8 stock_parallel=4 stock_wall_ms=46.43 candidate_wall_ms=158.27
+=== RUN   TestLR645CurrentConcurrentRecallAgainstGrouping/single-80-r0
+    lr645_test.go:239: LR645 row single-80-r0 packs=8 stock_gets=8 candidate_gets=8 stock_bytes=8642812 candidate_bytes=8642812 old_model_gets=8 stock_parallel=4 stock_wall_ms=185.20 candidate_wall_ms=735.26
+=== RUN   TestLR645CurrentConcurrentRecallAgainstGrouping/single-80-r1
+    lr645_test.go:239: LR645 row single-80-r1 packs=8 stock_gets=8 candidate_gets=8 stock_bytes=8642812 candidate_bytes=8642812 old_model_gets=8 stock_parallel=4 stock_wall_ms=508.70 candidate_wall_ms=671.98
+=== RUN   TestLR645CurrentConcurrentRecallAgainstGrouping/all-0-r0
+    lr645_test.go:239: LR645 row all-0-r0 packs=32 stock_gets=32 candidate_gets=9 stock_bytes=33055218 candidate_bytes=33079374 old_model_gets=32 stock_parallel=4 stock_wall_ms=73.98 candidate_wall_ms=107.12
+=== RUN   TestLR645CurrentConcurrentRecallAgainstGrouping/all-0-r1
+    lr645_test.go:239: LR645 row all-0-r1 packs=32 stock_gets=32 candidate_gets=9 stock_bytes=33055218 candidate_bytes=33079374 old_model_gets=32 stock_parallel=4 stock_wall_ms=62.34 candidate_wall_ms=104.77
+=== RUN   TestLR645CurrentConcurrentRecallAgainstGrouping/all-15-r0
+    lr645_test.go:239: LR645 row all-15-r0 packs=32 stock_gets=32 candidate_gets=9 stock_bytes=33055218 candidate_bytes=33079374 old_model_gets=32 stock_parallel=4 stock_wall_ms=159.02 candidate_wall_ms=235.00
+=== RUN   TestLR645CurrentConcurrentRecallAgainstGrouping/all-15-r1
+    lr645_test.go:239: LR645 row all-15-r1 packs=32 stock_gets=32 candidate_gets=9 stock_bytes=33055218 candidate_bytes=33079374 old_model_gets=32 stock_parallel=4 stock_wall_ms=521.15 candidate_wall_ms=246.57
+=== RUN   TestLR645CurrentConcurrentRecallAgainstGrouping/all-80-r0
+    lr645_test.go:239: LR645 row all-80-r0 packs=32 stock_gets=32 candidate_gets=9 stock_bytes=33055218 candidate_bytes=33079374 old_model_gets=32 stock_parallel=4 stock_wall_ms=967.96 candidate_wall_ms=833.57
+=== RUN   TestLR645CurrentConcurrentRecallAgainstGrouping/all-80-r1
+    lr645_test.go:239: LR645 row all-80-r1 packs=32 stock_gets=32 candidate_gets=9 stock_bytes=33055218 candidate_bytes=33079374 old_model_gets=32 stock_parallel=4 stock_wall_ms=955.86 candidate_wall_ms=829.35
+=== RUN   TestLR645CurrentConcurrentRecallAgainstGrouping/survivor-quarter-0-r0
+    lr645_test.go:239: LR645 row survivor-quarter-0-r0 packs=9 stock_gets=9 candidate_gets=9 stock_bytes=10300598 candidate_bytes=10300598 old_model_gets=9 stock_parallel=4 stock_wall_ms=20.90 candidate_wall_ms=30.12
+=== RUN   TestLR645CurrentConcurrentRecallAgainstGrouping/survivor-quarter-0-r1
+    lr645_test.go:239: LR645 row survivor-quarter-0-r1 packs=9 stock_gets=9 candidate_gets=9 stock_bytes=10300598 candidate_bytes=10300598 old_model_gets=9 stock_parallel=4 stock_wall_ms=25.09 candidate_wall_ms=38.22
+=== RUN   TestLR645CurrentConcurrentRecallAgainstGrouping/survivor-quarter-15-r0
+    lr645_test.go:239: LR645 row survivor-quarter-15-r0 packs=9 stock_gets=9 candidate_gets=9 stock_bytes=10300598 candidate_bytes=10300598 old_model_gets=9 stock_parallel=4 stock_wall_ms=61.45 candidate_wall_ms=167.28
+=== RUN   TestLR645CurrentConcurrentRecallAgainstGrouping/survivor-quarter-15-r1
+    lr645_test.go:239: LR645 row survivor-quarter-15-r1 packs=9 stock_gets=9 candidate_gets=9 stock_bytes=10300598 candidate_bytes=10300598 old_model_gets=9 stock_parallel=4 stock_wall_ms=60.88 candidate_wall_ms=169.84
+=== RUN   TestLR645CurrentConcurrentRecallAgainstGrouping/survivor-quarter-80-r0
+    lr645_test.go:239: LR645 row survivor-quarter-80-r0 packs=9 stock_gets=9 candidate_gets=9 stock_bytes=10300598 candidate_bytes=10300598 old_model_gets=9 stock_parallel=4 stock_wall_ms=284.19 candidate_wall_ms=1057.13
+=== RUN   TestLR645CurrentConcurrentRecallAgainstGrouping/survivor-quarter-80-r1
+    lr645_test.go:239: LR645 row survivor-quarter-80-r1 packs=9 stock_gets=9 candidate_gets=9 stock_bytes=10300598 candidate_bytes=10300598 old_model_gets=9 stock_parallel=4 stock_wall_ms=281.70 candidate_wall_ms=865.96
+--- PASS: TestLR645CurrentConcurrentRecallAgainstGrouping (27.57s)
+    --- PASS: TestLR645CurrentConcurrentRecallAgainstGrouping/single-0-r0 (0.29s)
+    --- PASS: TestLR645CurrentConcurrentRecallAgainstGrouping/single-0-r1 (0.25s)
+    --- PASS: TestLR645CurrentConcurrentRecallAgainstGrouping/single-15-r0 (0.40s)
+    --- PASS: TestLR645CurrentConcurrentRecallAgainstGrouping/single-15-r1 (0.42s)
+    --- PASS: TestLR645CurrentConcurrentRecallAgainstGrouping/single-80-r0 (1.71s)
+    --- PASS: TestLR645CurrentConcurrentRecallAgainstGrouping/single-80-r1 (1.44s)
+    --- PASS: TestLR645CurrentConcurrentRecallAgainstGrouping/all-0-r0 (0.95s)
+    --- PASS: TestLR645CurrentConcurrentRecallAgainstGrouping/all-0-r1 (0.88s)
+    --- PASS: TestLR645CurrentConcurrentRecallAgainstGrouping/all-15-r0 (1.49s)
+    --- PASS: TestLR645CurrentConcurrentRecallAgainstGrouping/all-15-r1 (1.46s)
+    --- PASS: TestLR645CurrentConcurrentRecallAgainstGrouping/all-80-r0 (2.57s)
+    --- PASS: TestLR645CurrentConcurrentRecallAgainstGrouping/all-80-r1 (2.51s)
+    --- PASS: TestLR645CurrentConcurrentRecallAgainstGrouping/survivor-quarter-0-r0 (0.82s)
+    --- PASS: TestLR645CurrentConcurrentRecallAgainstGrouping/survivor-quarter-0-r1 (1.24s)
+    --- PASS: TestLR645CurrentConcurrentRecallAgainstGrouping/survivor-quarter-15-r0 (1.30s)
+    --- PASS: TestLR645CurrentConcurrentRecallAgainstGrouping/survivor-quarter-15-r1 (1.66s)
+    --- PASS: TestLR645CurrentConcurrentRecallAgainstGrouping/survivor-quarter-80-r0 (4.04s)
+    --- PASS: TestLR645CurrentConcurrentRecallAgainstGrouping/survivor-quarter-80-r1 (4.11s)
+PASS
+ok  	zeros3	27.585s
