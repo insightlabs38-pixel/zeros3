@@ -2,7 +2,7 @@
 
 A pin/delta record already contains typed component digests. On the publication path, avoid encoding those digests as heap strings and decoding them before pin/stat. For the representation form, use the same closure after checking its declared bases, rather than building it a second time. Both changes leave validation order and checks intact.
 
-Seven paired native tests per mode use real nginx source content and a native generated representation. Each case publishes through the appender and reopens to check exact original object data.
+Seven paired native tests per mode use real nginx source content and a native generated representation. Each case publishes through the normal authority writer and reopens to check exact original object data.
 
 | Isolated arm | Allocated bytes | Median CPU | Median wall |
 | --- | ---: | ---: | ---: |

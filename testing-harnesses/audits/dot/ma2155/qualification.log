@@ -1,0 +1,35 @@
+MA2155 standalone sealed authority reload scratch; run.exit=0
+144 proof envelope/layout rows identical; 54 exact signed responses.
+Focus:
+--- PASS: TestMA2053ReleaseEnvelopeAndLayout (6.93s)
+--- PASS: TestMA2063SignedReleaseLifecycle (2.45s)
+--- PASS: TestMA2135AuthorityTailAcrossRealGroupRollover (0.16s)
+--- PASS: TestMA2155SealedScratchDoesNotEscapeReload (0.08s)
+--- PASS: TestB9FrameScan (0.00s)
+--- PASS: TestB9GroupedLifecycle (0.35s)
+--- PASS: TestB9MixedLegacyAndGrouped (0.25s)
+--- PASS: TestB9ConcurrentGrouped (1.58s)
+--- PASS: TestB9ActiveGroupReclaimed (0.04s)
+--- PASS: TestDF45ProducerIdentity (4.21s)
+Race:
+--- PASS: TestMA2063SignedReleaseLifecycle (27.10s)
+--- PASS: TestMA2135AuthorityTailAcrossRealGroupRollover (2.07s)
+--- PASS: TestMA2155SealedScratchDoesNotEscapeReload (0.30s)
+--- PASS: TestB9FrameScan (0.02s)
+--- PASS: TestB9GroupedLifecycle (3.92s)
+--- PASS: TestB9MixedLegacyAndGrouped (2.45s)
+--- PASS: TestB9ConcurrentGrouped (2.06s)
+--- PASS: TestB9ActiveGroupReclaimed (0.13s)
+Linux builds:
+amd64 0d080ad0aecca6622023b9ca516bbae6b8275c3283735d1b754fbbc7553f7b7d
+arm64 0a2fd5f4672c0113d8cc623f7b82247c268c6a4e0836e8faa00271059fdaf9c7
+Fresh pinned application:
+patching file zeros3.go
+02a816ac78fa626a77be965e697e875d701d49dc
+Raw log SHA-256:
+19f19e1c7c4e4d9852f3e2dd03fb1c0fcb1ccacd701112422f73bb5b99e73035  raw/focus.log
+32351d6bf7d939fb721fcf7802d98e19e956a5984db685e41e4c7be108f54ddd  raw/race.log
+a3da8d96dcbd1f7600cfb8eade3bba1c0a3f513ff886d346f571486f3aa7b4c5  raw/build-amd64.log
+e2d75cb420c39ac928ad05addf779f82d09e9f7983f961777431c8fe1c7ed8f1  raw/build-arm64.log
+af5dc5f7e986fa3caa3bf59b5c465aeb509b6cfe14bb79ccddb209d1b04c9de4  raw/portable-stage.log
+4ac66c2131a7edf0376f8000ed094dc8736f6eee4f4af7d96d5059e84883dc3e  raw/producer.log
