@@ -1,0 +1,64 @@
+=== RUN   TestMA2215OffloadBinaryDryPlan
+=== RUN   TestMA2215OffloadBinaryDryPlan/versions
+    ma2215_test.go:88: MA2215 row lane=versions rep=0 mode=0 packs=36 groups=19 alloc=618152 wall=745239
+    ma2215_test.go:88: MA2215 row lane=versions rep=0 mode=1 packs=36 groups=19 alloc=441872 wall=710962
+    ma2215_test.go:88: MA2215 row lane=versions rep=0 mode=2 packs=36 groups=19 alloc=512904 wall=740101
+    ma2215_test.go:88: MA2215 row lane=versions rep=0 mode=3 packs=36 groups=19 alloc=328008 wall=684177
+    ma2215_test.go:88: MA2215 row lane=versions rep=1 mode=1 packs=36 groups=19 alloc=450088 wall=759170
+    ma2215_test.go:88: MA2215 row lane=versions rep=1 mode=2 packs=36 groups=19 alloc=512504 wall=921805
+    ma2215_test.go:88: MA2215 row lane=versions rep=1 mode=3 packs=36 groups=19 alloc=336224 wall=711062
+    ma2215_test.go:88: MA2215 row lane=versions rep=1 mode=0 packs=36 groups=19 alloc=626576 wall=818935
+    ma2215_test.go:88: MA2215 row lane=versions rep=2 mode=2 packs=36 groups=19 alloc=504496 wall=624653
+    ma2215_test.go:88: MA2215 row lane=versions rep=2 mode=3 packs=36 groups=19 alloc=336224 wall=506142
+    ma2215_test.go:88: MA2215 row lane=versions rep=2 mode=0 packs=36 groups=19 alloc=618152 wall=777872
+    ma2215_test.go:88: MA2215 row lane=versions rep=2 mode=1 packs=36 groups=19 alloc=450088 wall=535217
+    ma2215_test.go:88: MA2215 row lane=versions rep=3 mode=3 packs=36 groups=19 alloc=336224 wall=471872
+    ma2215_test.go:88: MA2215 row lane=versions rep=3 mode=0 packs=36 groups=19 alloc=626368 wall=712755
+    ma2215_test.go:88: MA2215 row lane=versions rep=3 mode=1 packs=36 groups=19 alloc=450088 wall=706044
+    ma2215_test.go:88: MA2215 row lane=versions rep=3 mode=2 packs=36 groups=19 alloc=512504 wall=634306
+    ma2215_test.go:88: MA2215 row lane=versions rep=4 mode=0 packs=36 groups=19 alloc=626576 wall=787628
+    ma2215_test.go:88: MA2215 row lane=versions rep=4 mode=1 packs=36 groups=19 alloc=450280 wall=645944
+    ma2215_test.go:88: MA2215 row lane=versions rep=4 mode=2 packs=36 groups=19 alloc=512536 wall=661297
+    ma2215_test.go:88: MA2215 row lane=versions rep=4 mode=3 packs=36 groups=19 alloc=328008 wall=467765
+    ma2215_test.go:88: MA2215 row lane=versions rep=5 mode=1 packs=36 groups=19 alloc=450088 wall=576139
+    ma2215_test.go:88: MA2215 row lane=versions rep=5 mode=2 packs=36 groups=19 alloc=512504 wall=632543
+    ma2215_test.go:88: MA2215 row lane=versions rep=5 mode=3 packs=36 groups=19 alloc=336224 wall=565663
+    ma2215_test.go:88: MA2215 row lane=versions rep=5 mode=0 packs=36 groups=19 alloc=626768 wall=1060679
+    ma2215_test.go:88: MA2215 row lane=versions rep=6 mode=2 packs=36 groups=19 alloc=504288 wall=633335
+    ma2215_test.go:88: MA2215 row lane=versions rep=6 mode=3 packs=36 groups=19 alloc=328072 wall=462287
+    ma2215_test.go:88: MA2215 row lane=versions rep=6 mode=0 packs=36 groups=19 alloc=626400 wall=662309
+    ma2215_test.go:88: MA2215 row lane=versions rep=6 mode=1 packs=36 groups=19 alloc=450088 wall=721698
+=== RUN   TestMA2215OffloadBinaryDryPlan/release
+    ma2215_test.go:88: MA2215 row lane=release rep=0 mode=0 packs=15 groups=9 alloc=385832 wall=479052
+    ma2215_test.go:88: MA2215 row lane=release rep=0 mode=1 packs=15 groups=9 alloc=309040 wall=498791
+    ma2215_test.go:88: MA2215 row lane=release rep=0 mode=2 packs=15 groups=9 alloc=247296 wall=303237
+    ma2215_test.go:88: MA2215 row lane=release rep=0 mode=3 packs=15 groups=9 alloc=178944 wall=326062
+    ma2215_test.go:88: MA2215 row lane=release rep=1 mode=1 packs=15 groups=9 alloc=317448 wall=340123
+    ma2215_test.go:88: MA2215 row lane=release rep=1 mode=2 packs=15 groups=9 alloc=247296 wall=313473
+    ma2215_test.go:88: MA2215 row lane=release rep=1 mode=3 packs=15 groups=9 alloc=170536 wall=308375
+    ma2215_test.go:88: MA2215 row lane=release rep=1 mode=0 packs=15 groups=9 alloc=385800 wall=379301
+    ma2215_test.go:88: MA2215 row lane=release rep=2 mode=2 packs=15 groups=9 alloc=255720 wall=351950
+    ma2215_test.go:88: MA2215 row lane=release rep=2 mode=3 packs=15 groups=9 alloc=178944 wall=270187
+    ma2215_test.go:88: MA2215 row lane=release rep=2 mode=0 packs=15 groups=9 alloc=394224 wall=489378
+    ma2215_test.go:88: MA2215 row lane=release rep=2 mode=1 packs=15 groups=9 alloc=317448 wall=339682
+    ma2215_test.go:88: MA2215 row lane=release rep=3 mode=3 packs=15 groups=9 alloc=178944 wall=373964
+    ma2215_test.go:88: MA2215 row lane=release rep=3 mode=0 packs=15 groups=9 alloc=385800 wall=379452
+    ma2215_test.go:88: MA2215 row lane=release rep=3 mode=1 packs=15 groups=9 alloc=309040 wall=347885
+    ma2215_test.go:88: MA2215 row lane=release rep=3 mode=2 packs=15 groups=9 alloc=255720 wall=308244
+    ma2215_test.go:88: MA2215 row lane=release rep=4 mode=0 packs=15 groups=9 alloc=385800 wall=394905
+    ma2215_test.go:88: MA2215 row lane=release rep=4 mode=1 packs=15 groups=9 alloc=317448 wall=415917
+    ma2215_test.go:88: MA2215 row lane=release rep=4 mode=2 packs=15 groups=9 alloc=255720 wall=370909
+    ma2215_test.go:88: MA2215 row lane=release rep=4 mode=3 packs=15 groups=9 alloc=170536 wall=274614
+    ma2215_test.go:88: MA2215 row lane=release rep=5 mode=1 packs=15 groups=9 alloc=309040 wall=339862
+    ma2215_test.go:88: MA2215 row lane=release rep=5 mode=2 packs=15 groups=9 alloc=255720 wall=308384
+    ma2215_test.go:88: MA2215 row lane=release rep=5 mode=3 packs=15 groups=9 alloc=170584 wall=497089
+    ma2215_test.go:88: MA2215 row lane=release rep=5 mode=0 packs=15 groups=9 alloc=394224 wall=402036
+    ma2215_test.go:88: MA2215 row lane=release rep=6 mode=2 packs=15 groups=9 alloc=255720 wall=386233
+    ma2215_test.go:88: MA2215 row lane=release rep=6 mode=3 packs=15 groups=9 alloc=178944 wall=368926
+    ma2215_test.go:88: MA2215 row lane=release rep=6 mode=0 packs=15 groups=9 alloc=385800 wall=414785
+    ma2215_test.go:88: MA2215 row lane=release rep=6 mode=1 packs=15 groups=9 alloc=317448 wall=445181
+--- PASS: TestMA2215OffloadBinaryDryPlan (1.51s)
+    --- PASS: TestMA2215OffloadBinaryDryPlan/versions (1.02s)
+    --- PASS: TestMA2215OffloadBinaryDryPlan/release (0.48s)
+PASS
+ok  	zeros3	1.512s
