@@ -1,0 +1,95 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -50540,18 +50540,30 @@
+ 	// cite; the second copy is reached through the pack itself (DF33: with larger
+ 	// dictionaries, indexing it too doubled their local cost).
+ 	cited := map[[32]byte]bool{}
++	// A dictionary-free pack does not need a block-header prepass. Otherwise
++	// the same header read can supply the block count used to copy the table.
++	var blockCounts []uint16
+ 	for _, e := range entries {
+-		if isBlockedCodec(e.codec) && e.stored >= packBlockHeader {
+-			var bh [packBlockHeader]byte
+-			if _, err := f.ReadAt(bh[:], int64(e.off)); err != nil {
+-				return nil, err
++		if e.codec == packCodecDict || e.codec == packCodecNativeDict {
++			blockCounts = make([]uint16, len(entries))
++			break
++		}
++	}
++	if blockCounts != nil {
++		for i, e := range entries {
++			if isBlockedCodec(e.codec) && e.stored >= packBlockHeader {
++				var bh [packBlockHeader]byte
++				if _, err := f.ReadAt(bh[:], int64(e.off)); err != nil {
++					return nil, err
++				}
++				cited[[32]byte(bh[4:36])] = true
++				blockCounts[i] = binary.LittleEndian.Uint16(bh[2:4])
+ 			}
+-			cited[[32]byte(bh[4:36])] = true
+ 		}
+ 	}
+ 	var data, buf []byte
+ 	count := 0
+-	for _, e := range entries {
++	for i, e := range entries {
+ 		var kind byte
+ 		start := len(data)
+ 		switch {
+@@ -50574,29 +50586,36 @@
+ 			}
+ 			kind = remoteReadRaw
+ 		case isBlockedCodec(e.codec):
+-			var bh [packBlockHeader]byte
+-			if _, err := f.ReadAt(bh[:], int64(e.off)); err != nil {
+-				return nil, err
++			var n int
++			if blockCounts != nil && e.stored >= packBlockHeader {
++				n = int(blockCounts[i])
++			} else {
++				var bh [packBlockHeader]byte
++				if _, err := f.ReadAt(bh[:], int64(e.off)); err != nil {
++					return nil, err
++				}
++				n = int(binary.LittleEndian.Uint16(bh[2:4]))
+ 			}
+-			n := int(binary.LittleEndian.Uint16(bh[2:4]))
+-			tbl := make([]byte, packBlockHeader+n*packBlockEntry)
+-			if len(tbl) > int(e.stored) {
++			tableBytes := packBlockHeader + n*packBlockEntry
++			if tableBytes > int(e.stored) {
+ 				return nil, fmt.Errorf("remote: pack %s record %x has a truncated block table", id, e.sha[:6])
+ 			}
++			data = slices.Grow(data, tableBytes)[:len(data)+tableBytes]
++			tbl := data[start:]
+ 			if _, err := f.ReadAt(tbl, int64(e.off)); err != nil {
+ 				return nil, err
+ 			}
+ 			if _, err := parsePackBlocksCodec(e.codec, tbl, int(e.stored), e.logical); err != nil {
+ 				return nil, fmt.Errorf("remote: pack %s record %x: %w", id, e.sha[:6], err)
+ 			}
+-			data = append(data, tbl...)
++
+ 			kind = remoteReadTable
+ 		case (e.codec == packCodecDict || e.codec == packCodecNativeDict) && cited[e.sha]:
+-			rec := make([]byte, e.stored)
+-			if _, err := f.ReadAt(rec, int64(e.off)); err != nil {
++			n := int(e.stored)
++			data = slices.Grow(data, n)[:len(data)+n]
++			if _, err := f.ReadAt(data[start:], int64(e.off)); err != nil {
+ 				return nil, err
+ 			}
+-			data = append(data, rec...)
+ 			kind = remoteReadRecord
+ 		default:
+ 			continue
+@@ -106321,7 +106340,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1846deaba79b5fff27f7c0ade19d4e17e67963ab8bb0393ab9aa49a15bcc88fd"
++const rgProducerSource = "3188139ed3ae0746101e7d9fb78d784d3e0725d221aebd099bfb4b137a72177d"
+ 
+ // END rgProducerSource
+ 
