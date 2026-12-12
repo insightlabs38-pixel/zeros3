@@ -1,0 +1,11 @@
+=== RUN   TestMA2423ProvenMultipartRefs
+--- PASS: TestMA2423ProvenMultipartRefs (0.01s)
+=== RUN   TestFB10MultipartFrontierExact
+    zeros3_fb10_publication_test.go:117: signed in-order completion used zero payload reads after reopen; exact 8444327-byte object, 115 native CDC references and layered MD5 ETag
+--- PASS: TestFB10MultipartFrontierExact (1.14s)
+=== RUN   TestFB10MultipartReplacedPredecessorUsesReader
+--- PASS: TestFB10MultipartReplacedPredecessorUsesReader (1.00s)
+=== RUN   TestMultipart_HappyPath_TwoParts_GetHeadRangeCopy
+--- PASS: TestMultipart_HappyPath_TwoParts_GetHeadRangeCopy (0.96s)
+PASS
+ok  	zeros3	4.155s

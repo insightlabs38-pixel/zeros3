@@ -1,0 +1,39 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -34087,7 +34087,8 @@
+ 	if err != nil {
+ 		return ingestResult{}, false
+ 	}
+-	res := ingestResult{chunks: []chunkRef{}, objSHA256: sum}
++	res := ingestResult{objSHA256: sum}
++	refs := 0
+ 	for _, part := range parts {
+ 		var length int64
+ 		for _, ref := range part.chunks {
+@@ -34104,9 +34105,16 @@
+ 		if length != part.size || length > math.MaxInt64-res.size {
+ 			return ingestResult{}, false
+ 		}
+-		res.chunks = append(res.chunks, part.chunks...)
++		if len(part.chunks) > math.MaxInt-refs {
++			return ingestResult{}, false
++		}
++		refs += len(part.chunks)
+ 		res.size += length
+ 	}
++	res.chunks = make([]chunkRef, 0, refs)
++	for _, part := range parts {
++		res.chunks = append(res.chunks, part.chunks...)
++	}
+ 	return res, true
+ }
+ 
+@@ -108120,7 +108128,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "ba57d49a624e83377ba3bf23aaeb125304329ba4b826f3c2e29f0de0576eb11d"
++const rgProducerSource = "832087c31b83d9368f96e1413d1a3808e66afb009da26d82d25d39221d45b386"
+ 
+ // END rgProducerSource
+ 
