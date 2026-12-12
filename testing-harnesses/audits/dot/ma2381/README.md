@@ -1,0 +1,3 @@
+# MA2381: can an active segment's quiet price become stale as snapshots expire?
+
+DF85's rent price is keyed by segment sequence, size and whether the prior price used a quiet mark. That is enough when deletion appends active-segment data, which its existing test covers. Snapshot unlink is a legitimate release of roots without an active-segment append. The integrated-base audit pins incompressible data in a snapshot, retires current/history references, takes a quiet price, expires the snapshot and compares the cached price against a newly verified live set. A restart serves as the fresh-cache control; also check exact survivors. No change to production until established.

@@ -1,0 +1,28 @@
+=== RUN   TestMA2373NativeDictionarySharingOpportunity
+=== RUN   TestMA2373NativeDictionarySharingOpportunity/nginx-1.28.3.tar.gz
+2026/12/12 16:09:16 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 16:09:16 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 16:09:16 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 16:09:26 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2373_test.go:112: MA2373 data=nginx-1.28.3.tar.gz target=524288 native_packs=39 dictionary_records=78 copy_records=39 unique_logical=39 same_logical_across=0 exact_wire_across=0 different_model_across=0
+2026/12/12 16:09:26 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 16:09:26 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 16:09:26 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 16:09:35 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2373_test.go:112: MA2373 data=nginx-1.28.3.tar.gz target=1572864 native_packs=15 dictionary_records=30 copy_records=15 unique_logical=15 same_logical_across=0 exact_wire_across=0 different_model_across=0
+=== RUN   TestMA2373NativeDictionarySharingOpportunity/zstd-1.5.7.tar.gz
+2026/12/12 16:09:35 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 16:09:35 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 16:09:35 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 16:09:44 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2373_test.go:112: MA2373 data=zstd-1.5.7.tar.gz target=524288 native_packs=31 dictionary_records=62 copy_records=31 unique_logical=31 same_logical_across=0 exact_wire_across=0 different_model_across=0
+2026/12/12 16:09:44 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 16:09:44 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 16:09:44 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 16:09:52 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2373_test.go:112: MA2373 data=zstd-1.5.7.tar.gz target=1572864 native_packs=14 dictionary_records=28 copy_records=14 unique_logical=14 same_logical_across=0 exact_wire_across=0 different_model_across=0
+--- PASS: TestMA2373NativeDictionarySharingOpportunity (36.17s)
+    --- PASS: TestMA2373NativeDictionarySharingOpportunity/nginx-1.28.3.tar.gz (19.22s)
+    --- PASS: TestMA2373NativeDictionarySharingOpportunity/zstd-1.5.7.tar.gz (16.95s)
+PASS
+ok  	zeros3	36.185s
