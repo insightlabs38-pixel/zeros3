@@ -1,0 +1,40 @@
+=== RUN   TestLR635ConfiguredCohortRecall
+=== RUN   TestLR635ConfiguredCohortRecall/curl-0
+    lr635_test.go:152: LR635 default dry-run packs=57 bundles=0 cold_under_1MiB=1 cold_1to2MiB=57
+    lr635_test.go:152: LR635 offload packs=57 objects=34 bundles=13 kept_meta=1
+    lr635_test.go:209: LR635 topology curl-0 objects=34 max_requested_members=3
+    lr635_test.go:246: LR635 row curl-0 packs=57 stock_gets=57 candidate_gets=44 stock_bytes=94920197 candidate_bytes=94938313 stock_wall_ms=309.29 candidate_wall_ms=309.66
+=== RUN   TestLR635ConfiguredCohortRecall/curl-15
+    lr635_test.go:152: LR635 default dry-run packs=57 bundles=0 cold_under_1MiB=1 cold_1to2MiB=57
+    lr635_test.go:152: LR635 offload packs=57 objects=34 bundles=13 kept_meta=1
+    lr635_test.go:209: LR635 topology curl-15 objects=34 max_requested_members=3
+    lr635_test.go:246: LR635 row curl-15 packs=57 stock_gets=57 candidate_gets=44 stock_bytes=94920197 candidate_bytes=94938313 stock_wall_ms=1193.57 candidate_wall_ms=1498.99
+=== RUN   TestLR635ConfiguredCohortRecall/nginx-0
+    lr635_test.go:152: LR635 default dry-run packs=19 bundles=0 cold_under_1MiB=2 cold_1to2MiB=18
+    lr635_test.go:152: LR635 offload packs=19 objects=14 bundles=4 kept_meta=1
+    lr635_test.go:209: LR635 topology nginx-0 objects=14 max_requested_members=3
+    lr635_test.go:246: LR635 row nginx-0 packs=19 stock_gets=19 candidate_gets=15 stock_bytes=29228677 candidate_bytes=29231781 stock_wall_ms=104.87 candidate_wall_ms=112.33
+=== RUN   TestLR635ConfiguredCohortRecall/nginx-15
+    lr635_test.go:152: LR635 default dry-run packs=19 bundles=0 cold_under_1MiB=2 cold_1to2MiB=18
+    lr635_test.go:152: LR635 offload packs=19 objects=14 bundles=4 kept_meta=1
+    lr635_test.go:209: LR635 topology nginx-15 objects=14 max_requested_members=3
+    lr635_test.go:246: LR635 row nginx-15 packs=19 stock_gets=19 candidate_gets=15 stock_bytes=29228677 candidate_bytes=29231781 stock_wall_ms=806.15 candidate_wall_ms=333.83
+=== RUN   TestLR635ConfiguredCohortRecall/zstd-0
+    lr635_test.go:152: LR635 default dry-run packs=20 bundles=0 cold_under_1MiB=1 cold_1to2MiB=20
+    lr635_test.go:152: LR635 offload packs=20 objects=12 bundles=5 kept_meta=1
+    lr635_test.go:209: LR635 topology zstd-0 objects=12 max_requested_members=3
+    lr635_test.go:246: LR635 row zstd-0 packs=20 stock_gets=20 candidate_gets=15 stock_bytes=32531461 candidate_bytes=32537925 stock_wall_ms=94.50 candidate_wall_ms=108.27
+=== RUN   TestLR635ConfiguredCohortRecall/zstd-15
+    lr635_test.go:152: LR635 default dry-run packs=20 bundles=0 cold_under_1MiB=1 cold_1to2MiB=20
+    lr635_test.go:152: LR635 offload packs=20 objects=12 bundles=5 kept_meta=1
+    lr635_test.go:209: LR635 topology zstd-15 objects=12 max_requested_members=3
+    lr635_test.go:246: LR635 row zstd-15 packs=20 stock_gets=20 candidate_gets=15 stock_bytes=32531461 candidate_bytes=32537925 stock_wall_ms=449.77 candidate_wall_ms=744.07
+--- PASS: TestLR635ConfiguredCohortRecall (14.31s)
+    --- PASS: TestLR635ConfiguredCohortRecall/curl-0 (3.35s)
+    --- PASS: TestLR635ConfiguredCohortRecall/curl-15 (4.92s)
+    --- PASS: TestLR635ConfiguredCohortRecall/nginx-0 (1.48s)
+    --- PASS: TestLR635ConfiguredCohortRecall/nginx-15 (1.78s)
+    --- PASS: TestLR635ConfiguredCohortRecall/zstd-0 (0.91s)
+    --- PASS: TestLR635ConfiguredCohortRecall/zstd-15 (1.85s)
+PASS
+ok  	zeros3	14.323s
