@@ -1,0 +1,80 @@
+=== RUN   TestMA1882VerifyParityCapture
+=== RUN   TestMA1882VerifyParityCapture/two-stripe
+=== RUN   TestMA1882VerifyParityCapture/two-stripe/rep=0/mode=0
+    ma1882_test.go:118: MA1882 row shape=two-stripe rep=0 mode=0 bytes=9437184 sidecar_bytes=2097520 encode_alloc=3427096 restore_alloc=10767856 encode_cpu_ns=34204000 restore_cpu_ns=39611000 sha=3d5e5e88607bf94c609f12cbfb0e048e3fb236ed7ee83df29a46817828855e33
+=== RUN   TestMA1882VerifyParityCapture/two-stripe/rep=0/mode=1
+    ma1882_test.go:118: MA1882 row shape=two-stripe rep=0 mode=1 bytes=9437184 sidecar_bytes=2097520 encode_alloc=3435608 restore_alloc=10759640 encode_cpu_ns=29616000 restore_cpu_ns=37008000 sha=3d5e5e88607bf94c609f12cbfb0e048e3fb236ed7ee83df29a46817828855e33
+=== RUN   TestMA1882VerifyParityCapture/two-stripe/rep=0/mode=2
+    ma1882_test.go:118: MA1882 row shape=two-stripe rep=0 mode=2 bytes=9437184 sidecar_bytes=2097520 encode_alloc=2378160 restore_alloc=10767856 encode_cpu_ns=26756000 restore_cpu_ns=33179000 sha=3d5e5e88607bf94c609f12cbfb0e048e3fb236ed7ee83df29a46817828855e33
+=== RUN   TestMA1882VerifyParityCapture/two-stripe/rep=1/mode=1
+    ma1882_test.go:118: MA1882 row shape=two-stripe rep=1 mode=1 bytes=9437184 sidecar_bytes=2097520 encode_alloc=3427648 restore_alloc=10767856 encode_cpu_ns=27451000 restore_cpu_ns=291188000 sha=3d5e5e88607bf94c609f12cbfb0e048e3fb236ed7ee83df29a46817828855e33
+=== RUN   TestMA1882VerifyParityCapture/two-stripe/rep=1/mode=2
+    ma1882_test.go:118: MA1882 row shape=two-stripe rep=1 mode=2 bytes=9437184 sidecar_bytes=2097520 encode_alloc=2378160 restore_alloc=10767856 encode_cpu_ns=37705000 restore_cpu_ns=69588000 sha=3d5e5e88607bf94c609f12cbfb0e048e3fb236ed7ee83df29a46817828855e33
+=== RUN   TestMA1882VerifyParityCapture/two-stripe/rep=1/mode=0
+    ma1882_test.go:118: MA1882 row shape=two-stripe rep=1 mode=0 bytes=9437184 sidecar_bytes=2097520 encode_alloc=3427080 restore_alloc=10767856 encode_cpu_ns=27362000 restore_cpu_ns=40535000 sha=3d5e5e88607bf94c609f12cbfb0e048e3fb236ed7ee83df29a46817828855e33
+=== RUN   TestMA1882VerifyParityCapture/two-stripe/rep=2/mode=2
+    ma1882_test.go:118: MA1882 row shape=two-stripe rep=2 mode=2 bytes=9437184 sidecar_bytes=2097520 encode_alloc=2378160 restore_alloc=10767856 encode_cpu_ns=25387000 restore_cpu_ns=29188000 sha=3d5e5e88607bf94c609f12cbfb0e048e3fb236ed7ee83df29a46817828855e33
+=== RUN   TestMA1882VerifyParityCapture/two-stripe/rep=2/mode=0
+    ma1882_test.go:118: MA1882 row shape=two-stripe rep=2 mode=0 bytes=9437184 sidecar_bytes=2097520 encode_alloc=3418864 restore_alloc=10759640 encode_cpu_ns=25808000 restore_cpu_ns=32078000 sha=3d5e5e88607bf94c609f12cbfb0e048e3fb236ed7ee83df29a46817828855e33
+=== RUN   TestMA1882VerifyParityCapture/two-stripe/rep=2/mode=1
+    ma1882_test.go:118: MA1882 row shape=two-stripe rep=2 mode=1 bytes=9437184 sidecar_bytes=2097520 encode_alloc=3435400 restore_alloc=10759640 encode_cpu_ns=26853000 restore_cpu_ns=29928000 sha=3d5e5e88607bf94c609f12cbfb0e048e3fb236ed7ee83df29a46817828855e33
+=== RUN   TestMA1882VerifyParityCapture/two-stripe/rep=3/mode=0
+    ma1882_test.go:118: MA1882 row shape=two-stripe rep=3 mode=0 bytes=9437184 sidecar_bytes=2097520 encode_alloc=3427080 restore_alloc=10767856 encode_cpu_ns=25972000 restore_cpu_ns=31973000 sha=3d5e5e88607bf94c609f12cbfb0e048e3fb236ed7ee83df29a46817828855e33
+=== RUN   TestMA1882VerifyParityCapture/two-stripe/rep=3/mode=1
+    ma1882_test.go:118: MA1882 row shape=two-stripe rep=3 mode=1 bytes=9437184 sidecar_bytes=2097520 encode_alloc=3426912 restore_alloc=10759640 encode_cpu_ns=27066000 restore_cpu_ns=28687000 sha=3d5e5e88607bf94c609f12cbfb0e048e3fb236ed7ee83df29a46817828855e33
+=== RUN   TestMA1882VerifyParityCapture/two-stripe/rep=3/mode=2
+    ma1882_test.go:118: MA1882 row shape=two-stripe rep=3 mode=2 bytes=9437184 sidecar_bytes=2097520 encode_alloc=2378160 restore_alloc=10759640 encode_cpu_ns=25189000 restore_cpu_ns=30947000 sha=3d5e5e88607bf94c609f12cbfb0e048e3fb236ed7ee83df29a46817828855e33
+=== RUN   TestMA1882VerifyParityCapture/many-stripe
+=== RUN   TestMA1882VerifyParityCapture/many-stripe/rep=0/mode=0
+    ma1882_test.go:118: MA1882 row shape=many-stripe rep=0 mode=0 bytes=34603008 sidecar_bytes=5244016 encode_alloc=3446384 restore_alloc=10770728 encode_cpu_ns=100049000 restore_cpu_ns=104934000 sha=f69ae3c40b0e6a6feb0bb29cedc1907d6b08e83c678a36ce12d136f6bb403a6c
+=== RUN   TestMA1882VerifyParityCapture/many-stripe/rep=0/mode=1
+    ma1882_test.go:118: MA1882 row shape=many-stripe rep=0 mode=1 bytes=34603008 sidecar_bytes=5244016 encode_alloc=3458120 restore_alloc=10770728 encode_cpu_ns=96092000 restore_cpu_ns=110169000 sha=f69ae3c40b0e6a6feb0bb29cedc1907d6b08e83c678a36ce12d136f6bb403a6c
+=== RUN   TestMA1882VerifyParityCapture/many-stripe/rep=0/mode=2
+    ma1882_test.go:118: MA1882 row shape=many-stripe rep=0 mode=2 bytes=34603008 sidecar_bytes=5244016 encode_alloc=2408840 restore_alloc=10778944 encode_cpu_ns=94174000 restore_cpu_ns=108669000 sha=f69ae3c40b0e6a6feb0bb29cedc1907d6b08e83c678a36ce12d136f6bb403a6c
+=== RUN   TestMA1882VerifyParityCapture/many-stripe/rep=1/mode=1
+    ma1882_test.go:118: MA1882 row shape=many-stripe rep=1 mode=1 bytes=34603008 sidecar_bytes=5244016 encode_alloc=3449312 restore_alloc=10770728 encode_cpu_ns=98373000 restore_cpu_ns=95440000 sha=f69ae3c40b0e6a6feb0bb29cedc1907d6b08e83c678a36ce12d136f6bb403a6c
+=== RUN   TestMA1882VerifyParityCapture/many-stripe/rep=1/mode=2
+    ma1882_test.go:118: MA1882 row shape=many-stripe rep=1 mode=2 bytes=34603008 sidecar_bytes=5244016 encode_alloc=2408840 restore_alloc=10770728 encode_cpu_ns=92465000 restore_cpu_ns=134839000 sha=f69ae3c40b0e6a6feb0bb29cedc1907d6b08e83c678a36ce12d136f6bb403a6c
+=== RUN   TestMA1882VerifyParityCapture/many-stripe/rep=1/mode=0
+    ma1882_test.go:118: MA1882 row shape=many-stripe rep=1 mode=0 bytes=34603008 sidecar_bytes=5244016 encode_alloc=3438168 restore_alloc=10770728 encode_cpu_ns=165776000 restore_cpu_ns=131317000 sha=f69ae3c40b0e6a6feb0bb29cedc1907d6b08e83c678a36ce12d136f6bb403a6c
+=== RUN   TestMA1882VerifyParityCapture/many-stripe/rep=2/mode=2
+    ma1882_test.go:118: MA1882 row shape=many-stripe rep=2 mode=2 bytes=34603008 sidecar_bytes=5244016 encode_alloc=2408552 restore_alloc=10778944 encode_cpu_ns=90460000 restore_cpu_ns=125492000 sha=f69ae3c40b0e6a6feb0bb29cedc1907d6b08e83c678a36ce12d136f6bb403a6c
+=== RUN   TestMA1882VerifyParityCapture/many-stripe/rep=2/mode=0
+    ma1882_test.go:118: MA1882 row shape=many-stripe rep=2 mode=0 bytes=34603008 sidecar_bytes=5244016 encode_alloc=3429952 restore_alloc=10778944 encode_cpu_ns=91741000 restore_cpu_ns=113774000 sha=f69ae3c40b0e6a6feb0bb29cedc1907d6b08e83c678a36ce12d136f6bb403a6c
+=== RUN   TestMA1882VerifyParityCapture/many-stripe/rep=2/mode=1
+    ma1882_test.go:118: MA1882 row shape=many-stripe rep=2 mode=1 bytes=34603008 sidecar_bytes=5244016 encode_alloc=3457528 restore_alloc=10770728 encode_cpu_ns=92332000 restore_cpu_ns=101037000 sha=f69ae3c40b0e6a6feb0bb29cedc1907d6b08e83c678a36ce12d136f6bb403a6c
+=== RUN   TestMA1882VerifyParityCapture/many-stripe/rep=3/mode=0
+    ma1882_test.go:118: MA1882 row shape=many-stripe rep=3 mode=0 bytes=34603008 sidecar_bytes=5244016 encode_alloc=3429952 restore_alloc=10770728 encode_cpu_ns=91855000 restore_cpu_ns=99736000 sha=f69ae3c40b0e6a6feb0bb29cedc1907d6b08e83c678a36ce12d136f6bb403a6c
+=== RUN   TestMA1882VerifyParityCapture/many-stripe/rep=3/mode=1
+    ma1882_test.go:118: MA1882 row shape=many-stripe rep=3 mode=1 bytes=34603008 sidecar_bytes=5244016 encode_alloc=3457304 restore_alloc=10778944 encode_cpu_ns=99948000 restore_cpu_ns=101323000 sha=f69ae3c40b0e6a6feb0bb29cedc1907d6b08e83c678a36ce12d136f6bb403a6c
+=== RUN   TestMA1882VerifyParityCapture/many-stripe/rep=3/mode=2
+    ma1882_test.go:118: MA1882 row shape=many-stripe rep=3 mode=2 bytes=34603008 sidecar_bytes=5244016 encode_alloc=2400336 restore_alloc=10778944 encode_cpu_ns=90171000 restore_cpu_ns=103280000 sha=f69ae3c40b0e6a6feb0bb29cedc1907d6b08e83c678a36ce12d136f6bb403a6c
+--- PASS: TestMA1882VerifyParityCapture (4.41s)
+    --- PASS: TestMA1882VerifyParityCapture/two-stripe (1.27s)
+        --- PASS: TestMA1882VerifyParityCapture/two-stripe/rep=0/mode=0 (0.09s)
+        --- PASS: TestMA1882VerifyParityCapture/two-stripe/rep=0/mode=1 (0.07s)
+        --- PASS: TestMA1882VerifyParityCapture/two-stripe/rep=0/mode=2 (0.08s)
+        --- PASS: TestMA1882VerifyParityCapture/two-stripe/rep=1/mode=1 (0.33s)
+        --- PASS: TestMA1882VerifyParityCapture/two-stripe/rep=1/mode=2 (0.13s)
+        --- PASS: TestMA1882VerifyParityCapture/two-stripe/rep=1/mode=0 (0.09s)
+        --- PASS: TestMA1882VerifyParityCapture/two-stripe/rep=2/mode=2 (0.07s)
+        --- PASS: TestMA1882VerifyParityCapture/two-stripe/rep=2/mode=0 (0.08s)
+        --- PASS: TestMA1882VerifyParityCapture/two-stripe/rep=2/mode=1 (0.06s)
+        --- PASS: TestMA1882VerifyParityCapture/two-stripe/rep=3/mode=0 (0.08s)
+        --- PASS: TestMA1882VerifyParityCapture/two-stripe/rep=3/mode=1 (0.06s)
+        --- PASS: TestMA1882VerifyParityCapture/two-stripe/rep=3/mode=2 (0.07s)
+    --- PASS: TestMA1882VerifyParityCapture/many-stripe (3.13s)
+        --- PASS: TestMA1882VerifyParityCapture/many-stripe/rep=0/mode=0 (0.25s)
+        --- PASS: TestMA1882VerifyParityCapture/many-stripe/rep=0/mode=1 (0.22s)
+        --- PASS: TestMA1882VerifyParityCapture/many-stripe/rep=0/mode=2 (0.25s)
+        --- PASS: TestMA1882VerifyParityCapture/many-stripe/rep=1/mode=1 (0.20s)
+        --- PASS: TestMA1882VerifyParityCapture/many-stripe/rep=1/mode=2 (0.29s)
+        --- PASS: TestMA1882VerifyParityCapture/many-stripe/rep=1/mode=0 (0.35s)
+        --- PASS: TestMA1882VerifyParityCapture/many-stripe/rep=2/mode=2 (0.27s)
+        --- PASS: TestMA1882VerifyParityCapture/many-stripe/rep=2/mode=0 (0.26s)
+        --- PASS: TestMA1882VerifyParityCapture/many-stripe/rep=2/mode=1 (0.20s)
+        --- PASS: TestMA1882VerifyParityCapture/many-stripe/rep=3/mode=0 (0.24s)
+        --- PASS: TestMA1882VerifyParityCapture/many-stripe/rep=3/mode=1 (0.21s)
+        --- PASS: TestMA1882VerifyParityCapture/many-stripe/rep=3/mode=2 (0.24s)
+PASS
+ok  	command-line-arguments	4.414s
