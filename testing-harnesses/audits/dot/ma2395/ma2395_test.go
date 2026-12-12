@@ -45,3 +45,10 @@ func TestMA2395QuietPriceUnrelatedMarks(t *testing.T) {
     b4Verify(t,dir,want)
  })}
 }
+
+func TestMA2395QuietPriceTrueLiveness(t *testing.T) {
+ ma2395Reuse=true
+ defer func(){ma2395Reuse=false}()
+ // Repeat both real retirement boundaries with the reuse policy actually on.
+ TestMA2390QuietPriceRefresh(t)
+}

@@ -22,6 +22,7 @@ gofmt -w ma2395/src/{zeros3,ma2395_test}.go
 cd ma2395/src
 export LR631_CORPUS="$PWD/../../lr621/corpus"
 export AUDIT_INPUT_KEY="$(go version);$(sha256sum zeros3.go ma2395_test.go ma2390_test.go);$GOMAXPROCS"
-run_phase full ../raw/native.log go test -short -v -run '^TestMA(2390QuietPriceRefresh|2395QuietPriceUnrelatedMarks)$' -count=1 -timeout=320s
+run_phase full ../raw/native.log go test -short -v -run '^TestMA(2390QuietPriceRefresh|2395QuietPrice(UnrelatedMarks|TrueLiveness))$' -count=1 -timeout=320s
 grep -q '^--- PASS: TestMA2395QuietPriceUnrelatedMarks' ../raw/native.log
+grep -q '^--- PASS: TestMA2395QuietPriceTrueLiveness' ../raw/native.log
 printf '0\n' >../run.exit

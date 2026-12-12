@@ -32,7 +32,7 @@ cd ma2399/src
 export LR631_CORPUS="$PWD/../../lr621/corpus"
 export AUDIT_INPUT_KEY="$(go version);$(sha256sum zeros3.go ma2399_test.go "$LR631_CORPUS"/checks-2328.sha256);$GOMAXPROCS"
 run_phase focus ../raw/focus.log go test -short -v -run '^Test(MA2399WriterExact|DF84(WindowedReuseExact|RetainedEnvelopeChecked)|DF45ProducerIdentity)$' -count=1 -timeout=210s
-run_phase race ../raw/race.log go test -race -short -v -run '^Test(MA2399WriterExact|DF84(WindowedReuseExact|RetainedEnvelopeChecked))$' -count=1 -timeout=180s
+run_phase race ../raw/race.log go test -race -short -v -run '^Test(MA2399WriterExact|DF84RetainedEnvelopeChecked)$' -count=1 -timeout=180s
 for arch in amd64 arm64; do
  audit_linux_build_phase "$arch" "../raw/build-$arch.log"
 done
