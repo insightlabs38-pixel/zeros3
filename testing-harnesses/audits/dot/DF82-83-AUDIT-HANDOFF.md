@@ -19,3 +19,7 @@ uses the newer caller and graph tests rather than changing another branch.
   exact streaming and in-memory paths. It excludes all sparse heuristics.
   Nine focused and six race checks include the relevant upstream graph and
   preset first-coding coverage; both Linux builds passed.
+- [MA2268](ma2268/README.md): bounded 4 MiB singletons, small aligned groups,
+  and raw byte views rebased on the integrated pin; exact 192 signed
+  ranges, native histories, relevant graph checks, race and both builds.
+  This is not a new timing or peak-memory measurement.

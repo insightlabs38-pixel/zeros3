@@ -1,0 +1,45 @@
+=== RUN   TestMA2261VerifiedSmallBundleExact
+=== RUN   TestMA2261VerifiedSmallBundleExact/nginx
+    ma2261_test.go:202: MA2261 row lane=nginx rep=0 packs=4 bundles=1 eligible_groups=1 verified=4943220 wall=152673447 alloc=18103144
+    ma2261_test.go:202: MA2261 row lane=nginx rep=1 packs=4 bundles=1 eligible_groups=1 verified=4943220 wall=138479027 alloc=16597960
+=== RUN   TestMA2261VerifiedSmallBundleExact/zstd
+    ma2261_test.go:202: MA2261 row lane=zstd rep=0 packs=4 bundles=0 eligible_groups=0 verified=9452740 wall=329749613 alloc=37334664
+    ma2261_test.go:202: MA2261 row lane=zstd rep=1 packs=4 bundles=0 eligible_groups=0 verified=9452740 wall=322593327 alloc=30549424
+=== RUN   TestMA2261VerifiedSmallBundleExact/curl
+    ma2261_test.go:202: MA2261 row lane=curl rep=0 packs=4 bundles=0 eligible_groups=0 verified=16790731 wall=576429637 alloc=43759192
+    ma2261_test.go:202: MA2261 row lane=curl rep=1 packs=4 bundles=0 eligible_groups=0 verified=16790731 wall=515226065 alloc=31082600
+--- PASS: TestMA2261VerifiedSmallBundleExact (5.59s)
+    --- PASS: TestMA2261VerifiedSmallBundleExact/nginx (1.32s)
+    --- PASS: TestMA2261VerifiedSmallBundleExact/zstd (1.41s)
+    --- PASS: TestMA2261VerifiedSmallBundleExact/curl (2.86s)
+=== RUN   TestDF22RemoteOffloadReadRecallCollect
+    zeros3_df22_remote_test.go:156: offload: {DryRun:false KeptMetadata:1 Packs:16 Objects:10 Bundles:4 PackBytes:16917531 ObjectBytes:16918681 VerifyBytes:16918681 StubBytes:131072 PendingPacks:0 PendingBytes:0 Remote:{Gets:26 GetBytes:18072508 Puts:10 PutBytes:16918681 Heads:10 Deletes:0 Lists:0 Posts:0 Retries:0 Failures:0 PageHits:0 PageMisses:0 Evictions:0 PrefetchPages:0 Waits:0 Invalidated:0 CacheBytes:0 LinkRTTms:1.6571986500464493 LinkMBps:317.7412043872697 DiskHits:0 DiskMisses:0 DiskWrites:0 DiskCorrupt:0 DiskEvictions:0 DiskSkips:0 DiskBytes:0}}
+--- PASS: TestDF22RemoteOffloadReadRecallCollect (3.59s)
+=== RUN   TestDF23RemoteSpanRaw
+    zeros3_df23_test.go:121: 4 KiB range: 28672 remote bytes per read with the read index, 88064 without
+--- PASS: TestDF23RemoteSpanRaw (1.38s)
+=== RUN   TestDF23RemoteSpanBlocked
+2026/12/12 12:38:17 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 12:38:18 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 12:38:22 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 12:38:22 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 12:38:22 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_df23_test.go:212: blocked 4 KiB range: 25088 remote bytes per read
+--- PASS: TestDF23RemoteSpanBlocked (6.72s)
+=== RUN   TestDF82GraphRepresentationRoots
+    zeros3_df82_test.go:737: none: rebuild: no graph, 6 live roots, 0 orphan roots
+    zeros3_df82_test.go:737: add: delta, 7 live roots, 0 orphan roots
+    zeros3_df82_test.go:737: overwrite: delta, 8 live roots, 0 orphan roots
+    zeros3_df82_test.go:737: retire-root: delta, 7 live roots, 0 orphan roots
+    zeros3_df82_test.go:737: rebuild-root: delta, 8 live roots, 0 orphan roots
+    zeros3_df82_test.go:737: snapshot: delta, 8 live roots, 0 orphan roots
+    zeros3_df82_test.go:737: delete: delta, 8 live roots, 0 orphan roots
+    zeros3_df82_test.go:737: prune: delta, 7 live roots, 1 orphan roots
+    zeros3_df82_test.go:737: snapshot-drop: delta, 6 live roots, 2 orphan roots
+    zeros3_df82_test.go:737: gc: delta, 6 live roots, 0 orphan roots
+    zeros3_df82_test.go:737: reopen: rebuild: no graph, 6 live roots, 0 orphan roots
+    zeros3_df82_test.go:737: after-reopen: delta, 7 live roots, 0 orphan roots
+    zeros3_df49_test.go:57: pack usages: 117 incremental, verified against the full walk
+--- PASS: TestDF82GraphRepresentationRoots (1.18s)
+PASS
+ok  	zeros3	19.520s
