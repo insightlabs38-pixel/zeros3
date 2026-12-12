@@ -1,0 +1,22 @@
+=== RUN   TestMA2043CoalesceConcurrentFirstSignedCacheOpen
+    ma2043_test.go:101: MA2043 row prior=1024 readers=1 rep=0 gate=false opened_before_http=0 opened_first_http=1 signed_gets=1 signed_bytes=16384 elapsed_ns=3896959
+    ma2043_test.go:101: MA2043 row prior=1024 readers=1 rep=0 gate=true opened_before_http=0 opened_first_http=1 signed_gets=1 signed_bytes=16384 elapsed_ns=3354817
+    ma2043_test.go:101: MA2043 row prior=1024 readers=1 rep=1 gate=true opened_before_http=0 opened_first_http=1 signed_gets=1 signed_bytes=16384 elapsed_ns=3483770
+    ma2043_test.go:101: MA2043 row prior=1024 readers=1 rep=1 gate=false opened_before_http=0 opened_first_http=1 signed_gets=1 signed_bytes=16384 elapsed_ns=3347740
+    ma2043_test.go:101: MA2043 row prior=1024 readers=1 rep=2 gate=false opened_before_http=0 opened_first_http=1 signed_gets=1 signed_bytes=16384 elapsed_ns=3066177
+    ma2043_test.go:101: MA2043 row prior=1024 readers=1 rep=2 gate=true opened_before_http=0 opened_first_http=1 signed_gets=1 signed_bytes=16384 elapsed_ns=2827411
+    ma2043_test.go:101: MA2043 row prior=1024 readers=8 rep=0 gate=false opened_before_http=0 opened_first_http=2 signed_gets=8 signed_bytes=131072 elapsed_ns=20057417
+    ma2043_test.go:101: MA2043 row prior=1024 readers=8 rep=0 gate=true opened_before_http=0 opened_first_http=1 signed_gets=8 signed_bytes=131072 elapsed_ns=4100193
+    ma2043_test.go:101: MA2043 row prior=1024 readers=8 rep=1 gate=true opened_before_http=0 opened_first_http=1 signed_gets=8 signed_bytes=131072 elapsed_ns=3839657
+    ma2043_test.go:101: MA2043 row prior=1024 readers=8 rep=1 gate=false opened_before_http=0 opened_first_http=2 signed_gets=8 signed_bytes=131072 elapsed_ns=4726574
+    ma2043_test.go:101: MA2043 row prior=1024 readers=8 rep=2 gate=false opened_before_http=0 opened_first_http=3 signed_gets=8 signed_bytes=131072 elapsed_ns=4193175
+    ma2043_test.go:101: MA2043 row prior=1024 readers=8 rep=2 gate=true opened_before_http=0 opened_first_http=1 signed_gets=8 signed_bytes=131072 elapsed_ns=8048500
+    ma2043_test.go:101: MA2043 row prior=1024 readers=16 rep=0 gate=false opened_before_http=0 opened_first_http=2 signed_gets=16 signed_bytes=262144 elapsed_ns=5446389
+    ma2043_test.go:101: MA2043 row prior=1024 readers=16 rep=0 gate=true opened_before_http=0 opened_first_http=1 signed_gets=16 signed_bytes=262144 elapsed_ns=8445094
+    ma2043_test.go:101: MA2043 row prior=1024 readers=16 rep=1 gate=true opened_before_http=0 opened_first_http=1 signed_gets=16 signed_bytes=262144 elapsed_ns=13484048
+    ma2043_test.go:101: MA2043 row prior=1024 readers=16 rep=1 gate=false opened_before_http=0 opened_first_http=2 signed_gets=16 signed_bytes=262144 elapsed_ns=8623711
+    ma2043_test.go:101: MA2043 row prior=1024 readers=16 rep=2 gate=false opened_before_http=0 opened_first_http=2 signed_gets=16 signed_bytes=262144 elapsed_ns=22881694
+    ma2043_test.go:101: MA2043 row prior=1024 readers=16 rep=2 gate=true opened_before_http=0 opened_first_http=1 signed_gets=16 signed_bytes=262144 elapsed_ns=6761691
+--- PASS: TestMA2043CoalesceConcurrentFirstSignedCacheOpen (11.98s)
+PASS
+ok  	zeros3	11.990s
