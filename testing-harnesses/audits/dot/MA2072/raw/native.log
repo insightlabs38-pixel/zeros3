@@ -1,0 +1,43 @@
+=== RUN   TestMA2072ColdSignedDictionaryViews
+=== RUN   TestMA2072ColdSignedDictionaryViews/curl
+    ma2072_test.go:134: MA2072 row family=curl pair=0 view=false alloc=4798224 cpu=15872000 wall=11144316 dictionaries=13 borrowed=0
+    ma2072_test.go:134: MA2072 row family=curl pair=0 view=true alloc=4496352 cpu=12704000 wall=8663606 dictionaries=13 borrowed=4
+    ma2072_test.go:134: MA2072 row family=curl pair=1 view=true alloc=4565640 cpu=12854000 wall=8307110 dictionaries=13 borrowed=4
+    ma2072_test.go:134: MA2072 row family=curl pair=1 view=false alloc=4719016 cpu=13059000 wall=8072265 dictionaries=13 borrowed=0
+    ma2072_test.go:134: MA2072 row family=curl pair=2 view=false alloc=4727184 cpu=14391000 wall=8767765 dictionaries=13 borrowed=0
+    ma2072_test.go:134: MA2072 row family=curl pair=2 view=true alloc=4493096 cpu=11319000 wall=7669163 dictionaries=13 borrowed=4
+    ma2072_test.go:134: MA2072 row family=curl pair=3 view=true alloc=4526144 cpu=14490000 wall=9248028 dictionaries=13 borrowed=4
+    ma2072_test.go:134: MA2072 row family=curl pair=3 view=false alloc=4601744 cpu=11972000 wall=7626423 dictionaries=13 borrowed=0
+    ma2072_test.go:134: MA2072 row family=curl pair=4 view=false alloc=4723400 cpu=13217000 wall=8344192 dictionaries=13 borrowed=0
+    ma2072_test.go:134: MA2072 row family=curl pair=4 view=true alloc=4535840 cpu=14442000 wall=8950990 dictionaries=13 borrowed=4
+    ma2072_test.go:139: MA2072 signed family=curl file="lib/vtls/openssl.c" applied=2 framed=2 dictionary_frames=8
+=== RUN   TestMA2072ColdSignedDictionaryViews/nginx
+    ma2072_test.go:134: MA2072 row family=nginx pair=0 view=true alloc=3400360 cpu=9074000 wall=6389029 dictionaries=0 borrowed=0
+    ma2072_test.go:134: MA2072 row family=nginx pair=0 view=false alloc=3344944 cpu=10699000 wall=7875103 dictionaries=0 borrowed=0
+    ma2072_test.go:134: MA2072 row family=nginx pair=1 view=false alloc=3311040 cpu=8590000 wall=5961695 dictionaries=0 borrowed=0
+    ma2072_test.go:134: MA2072 row family=nginx pair=1 view=true alloc=3298040 cpu=8153000 wall=5726951 dictionaries=0 borrowed=0
+    ma2072_test.go:134: MA2072 row family=nginx pair=2 view=true alloc=3325488 cpu=6669000 wall=4899519 dictionaries=0 borrowed=0
+    ma2072_test.go:134: MA2072 row family=nginx pair=2 view=false alloc=3385248 cpu=8365000 wall=5871204 dictionaries=0 borrowed=0
+    ma2072_test.go:134: MA2072 row family=nginx pair=3 view=false alloc=3384096 cpu=8063000 wall=5579249 dictionaries=0 borrowed=0
+    ma2072_test.go:134: MA2072 row family=nginx pair=3 view=true alloc=3296304 cpu=7570000 wall=5201915 dictionaries=0 borrowed=0
+    ma2072_test.go:134: MA2072 row family=nginx pair=4 view=true alloc=3348400 cpu=7805000 wall=5514481 dictionaries=0 borrowed=0
+    ma2072_test.go:134: MA2072 row family=nginx pair=4 view=false alloc=3353064 cpu=7783000 wall=5433985 dictionaries=0 borrowed=0
+    ma2072_test.go:139: MA2072 signed family=nginx file="src/http/ngx_http_upstream.c" applied=2 framed=2 dictionary_frames=0
+=== RUN   TestMA2072ColdSignedDictionaryViews/zstd
+    ma2072_test.go:134: MA2072 row family=zstd pair=0 view=false alloc=5861560 cpu=48953000 wall=31949753 dictionaries=18 borrowed=0
+    ma2072_test.go:134: MA2072 row family=zstd pair=0 view=true alloc=5690840 cpu=54214000 wall=36203803 dictionaries=18 borrowed=12
+    ma2072_test.go:134: MA2072 row family=zstd pair=1 view=true alloc=5651784 cpu=188998000 wall=119999775 dictionaries=18 borrowed=12
+    ma2072_test.go:134: MA2072 row family=zstd pair=1 view=false alloc=5895712 cpu=235495000 wall=155759876 dictionaries=18 borrowed=0
+    ma2072_test.go:134: MA2072 row family=zstd pair=2 view=false alloc=5896272 cpu=52634000 wall=41273886 dictionaries=18 borrowed=0
+    ma2072_test.go:134: MA2072 row family=zstd pair=2 view=true alloc=5589808 cpu=26148000 wall=18335494 dictionaries=18 borrowed=12
+    ma2072_test.go:134: MA2072 row family=zstd pair=3 view=true alloc=5631752 cpu=19900000 wall=15084474 dictionaries=18 borrowed=12
+    ma2072_test.go:134: MA2072 row family=zstd pair=3 view=false alloc=5938520 cpu=22749000 wall=15602546 dictionaries=18 borrowed=0
+    ma2072_test.go:134: MA2072 row family=zstd pair=4 view=false alloc=5856560 cpu=15074000 wall=10065594 dictionaries=18 borrowed=0
+    ma2072_test.go:134: MA2072 row family=zstd pair=4 view=true alloc=5565352 cpu=11418000 wall=8229177 dictionaries=18 borrowed=12
+    ma2072_test.go:139: MA2072 signed family=zstd file="lib/compress/zstd_compress.c" applied=2 framed=2 dictionary_frames=11
+--- PASS: TestMA2072ColdSignedDictionaryViews (3.14s)
+    --- PASS: TestMA2072ColdSignedDictionaryViews/curl (1.53s)
+    --- PASS: TestMA2072ColdSignedDictionaryViews/nginx (0.34s)
+    --- PASS: TestMA2072ColdSignedDictionaryViews/zstd (1.27s)
+PASS
+ok  	zeros3	3.153s
