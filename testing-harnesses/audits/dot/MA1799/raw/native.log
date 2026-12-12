@@ -1,0 +1,8 @@
+=== RUN   TestMA1799BoundedMaintenanceNative
+    ma1799_test.go:88: MA1799 row cap=1 selected=1 deferred=187 deferred_bytes=5834878 held=4
+    ma1799_test.go:88: MA1799 row cap=8 selected=8 deferred=180 deferred_bytes=5558840 held=4
+    ma1799_test.go:88: MA1799 row cap=16 selected=16 deferred=172 deferred_bytes=5276136 held=4
+    ma1799_test.go:88: MA1799 row cap=32 selected=32 deferred=156 deferred_bytes=4841120 held=4
+    ma1799_test.go:88: MA1799 row cap=0 selected=188 deferred=0 deferred_bytes=0 held=4
+--- PASS: TestMA1799BoundedMaintenanceNative (0.88s)
+PASS

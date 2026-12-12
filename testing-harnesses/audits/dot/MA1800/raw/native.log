@@ -1,0 +1,27 @@
+=== RUN   TestMA1800StageProgressOnline
+=== RUN   TestMA1800StageProgressOnline/source=false/rep=0/mode=0
+    ma1800_test.go:129: MA1800 row source=false repeat=0 mode=0 charged=18929664 before=49823744 after=34832384 written=3940698 retired=2 defer=""
+=== RUN   TestMA1800StageProgressOnline/source=false/rep=0/mode=1
+    ma1800_test.go:129: MA1800 row source=false repeat=0 mode=1 charged=18929664 before=49823744 after=34832384 written=3940698 retired=2 defer=""
+=== RUN   TestMA1800StageProgressOnline/source=false/rep=1/mode=1
+    ma1800_test.go:129: MA1800 row source=false repeat=1 mode=1 charged=18929664 before=49823744 after=34832384 written=3940698 retired=2 defer=""
+=== RUN   TestMA1800StageProgressOnline/source=false/rep=1/mode=0
+    ma1800_test.go:129: MA1800 row source=false repeat=1 mode=0 charged=18929664 before=49823744 after=34832384 written=3940698 retired=2 defer=""
+=== RUN   TestMA1800StageProgressOnline/source=true/rep=0/mode=0
+    ma1800_test.go:129: MA1800 row source=true repeat=0 mode=0 charged=14299065 before=36548608 after=26652672 written=4411006 retired=3 defer=""
+=== RUN   TestMA1800StageProgressOnline/source=true/rep=0/mode=1
+    ma1800_test.go:129: MA1800 row source=true repeat=0 mode=1 charged=14299065 before=36548608 after=26652672 written=4411006 retired=3 defer=""
+=== RUN   TestMA1800StageProgressOnline/source=true/rep=1/mode=1
+    ma1800_test.go:129: MA1800 row source=true repeat=1 mode=1 charged=14299065 before=36548608 after=26652672 written=4411006 retired=3 defer=""
+=== RUN   TestMA1800StageProgressOnline/source=true/rep=1/mode=0
+    ma1800_test.go:129: MA1800 row source=true repeat=1 mode=0 charged=14299065 before=36548608 after=26652672 written=4411006 retired=3 defer=""
+--- PASS: TestMA1800StageProgressOnline (4.70s)
+    --- PASS: TestMA1800StageProgressOnline/source=false/rep=0/mode=0 (0.84s)
+    --- PASS: TestMA1800StageProgressOnline/source=false/rep=0/mode=1 (0.50s)
+    --- PASS: TestMA1800StageProgressOnline/source=false/rep=1/mode=1 (0.48s)
+    --- PASS: TestMA1800StageProgressOnline/source=false/rep=1/mode=0 (0.47s)
+    --- PASS: TestMA1800StageProgressOnline/source=true/rep=0/mode=0 (0.40s)
+    --- PASS: TestMA1800StageProgressOnline/source=true/rep=0/mode=1 (1.14s)
+    --- PASS: TestMA1800StageProgressOnline/source=true/rep=1/mode=1 (0.43s)
+    --- PASS: TestMA1800StageProgressOnline/source=true/rep=1/mode=0 (0.42s)
+PASS
