@@ -1,0 +1,198 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -9973,6 +9973,9 @@
+ 	if err != nil {
+ 		return nil, fmt.Errorf("pack: %w", err)
+ 	}
++	if f.body == nil {
++		st.lr576Offer(sum, loc, data)
++	}
+ 	return data, nil
+ }
+ 
+@@ -10524,6 +10527,35 @@
+ 			return st.readRemoteSpan(sum, loc, b, off, n, tr)
+ 		}
+ 	}
++	if loc.codec == packCodecRaw && int(loc.pack) < len(st.packs) && !st.packs[loc.pack].open {
++		path := st.packs[loc.pack].path
++		if ri := lr569Indexes[path]; ri != nil {
++			if entry, ok := ri.find(loc.off); ok && entry.kind == remoteReadRaw {
++				end := min(off+n, int64(loc.logical))
++				if off < 0 || n <= 0 || off >= end {
++					return nil, 0, fmt.Errorf("pack: span %d+%d outside chunk %x", off, n, sum)
++				}
++				f, err := openPack(path)
++				if err != nil {
++					return nil, 0, err
++				}
++				defer f.Close()
++				return st.lr569IndexedRaw(f, sum, loc, ri, entry, off, end, tr)
++			}
++		}
++	}
++	if pr, ok := st.lr576Get(loc); ok && pr.sum == sum {
++		end := min(off+n, int64(loc.logical))
++		if off < 0 || n <= 0 || off >= end {
++			return nil, 0, fmt.Errorf("pack: span %d+%d outside chunk %x", off, n, sum)
++		}
++		f, err := openPack(st.packs[loc.pack].path)
++		if err != nil {
++			return nil, 0, err
++		}
++		defer f.Close()
++		return st.lr569IndexedRaw(f, sum, loc, &lr576Grid, pr.entry, off, end, tr)
++	}
+ 	if !isBlockedCodec(loc.codec) || int(loc.pack) >= len(st.packs) {
+ 		data, err := st.readPackedT(sum, loc, nil, tr)
+ 		return data, 0, err
+@@ -13189,6 +13221,9 @@
+ 			errs[k] = fmt.Errorf("pack: %w", err)
+ 			continue
+ 		}
++		if f.body == nil {
++			r.st.lr576Offer(sums[k], l, data)
++		}
+ 		out[k] = data
+ 		if r.decoded += int(l.logical); readYieldBytes > 0 && r.decoded >= readYieldBytes && !r.noYield {
+ 			r.decoded = 0
+@@ -49979,9 +50014,15 @@
+ 	return &packFile{File: os.NewFile(uintptr(fd), path), body: remoteBodyAt(path), cached: cached}, nil
+ }
+ 
++// Test-only logical file-boundary counters, not kernel/device traces.
++var lr564PackCalls, lr564PackBytes atomic.Int64
++
+ func (f *packFile) ReadAt(p []byte, off int64) (int, error) {
+ 	if f.body == nil {
+-		return f.File.ReadAt(p, off)
++		n, err := f.File.ReadAt(p, off)
++		lr564PackCalls.Add(1)
++		lr564PackBytes.Add(int64(n))
++		return n, err
+ 	}
+ 	return f.body.readAt(f.File, p, off, f.cached)
+ }
+@@ -50387,6 +50428,12 @@
+ 	if loc.codec != packCodecRaw || loc.logical <= 1<<packBlockMinLog {
+ 		return false
+ 	}
++	if _, ok := st.lr576Get(loc); ok {
++		return true
++	}
++	if lr569Indexes[st.packs[loc.pack].path] != nil {
++		return true
++	}
+ 	b := remoteBodyAt(st.packs[loc.pack].path)
+ 	return b != nil && b.side.ReadIndexBytes > 0
+ }
+@@ -50432,6 +50479,109 @@
+ 
+ // readRemoteSpan is readPackedSpan for a remote body: block metadata from the
+ // local read index, payload from the object through the page cache.
++
++// Audit-only immutable packs. Entries exist only during the sealed test observation.
++var lr569Indexes map[string]*remoteReadIndex
++
++type lr576Key struct {
++	id  string
++	off uint64
++}
++type lr576Proof struct {
++	sum     [32]byte
++	logical uint32
++	entry   remoteReadEntry
++}
++
++var lr576Enabled bool
++var lr576Mu sync.Mutex
++var lr576Proofs map[lr576Key]lr576Proof
++var lr576Charge int64
++var lr576Grid = remoteReadIndex{rawLog: 14}
++
++func (st *packState) lr576Key(l packLoc) (lr576Key, bool) {
++	if !lr576Enabled || l.codec != packCodecRaw || l.logical < 32<<10 || l.pack < 0 || int(l.pack) >= len(st.packs) || st.packs[l.pack].open {
++		return lr576Key{}, false
++	}
++	return lr576Key{st.packs[l.pack].id, l.off}, true
++}
++func (st *packState) lr576Get(l packLoc) (lr576Proof, bool) {
++	key, ok := st.lr576Key(l)
++	if !ok {
++		return lr576Proof{}, false
++	}
++	lr576Mu.Lock()
++	defer lr576Mu.Unlock()
++	v, ok := lr576Proofs[key]
++	return v, ok && v.logical == l.logical
++}
++func (st *packState) lr576Offer(sum [32]byte, l packLoc, data []byte) {
++	key, ok := st.lr576Key(l)
++	if !ok || len(data) != int(l.logical) {
++		return
++	}
++	lr576Mu.Lock()
++	defer lr576Mu.Unlock()
++	if _, ok := lr576Proofs[key]; ok {
++		return
++	}
++	const lg = 14
++	o := int64(l.off)
++	g1, n := rawGrid(o, int64(len(data)), 0, lg)
++	// Experimental charged allocation, inclusive of a conservative per-entry allowance.
++	charge := int64(128) + n*sha256.Size
++	if lr576Charge+charge > 32<<10 {
++		return
++	}
++	out := make([]byte, 0, n*sha256.Size)
++	for k := range n {
++		lo, hi := int64(0), g1-o
++		if k > 0 {
++			lo, hi = hi+(k-1)<<lg, hi+k<<lg
++		}
++		h := sha256.Sum256(data[lo:min(hi, int64(len(data)))])
++		out = append(out, h[:]...)
++	}
++	lr576Proofs[key] = lr576Proof{sum, l.logical, remoteReadEntry{off: l.off, kind: remoteReadRaw, data: out}}
++	lr576Charge += charge
++}
++
++func (st *packState) lr569IndexedRaw(f *packFile, sum [32]byte, loc packLoc, ri *remoteReadIndex, e remoteReadEntry, off, end int64, tr *packTrace) ([]byte, int64, error) {
++	var t0 time.Time
++	if tr != nil && tr.OnRecord != nil {
++		t0 = time.Now()
++	}
++	log, o := ri.rawLog, int64(loc.off)
++	g1, nb := rawGrid(o, int64(loc.logical), ri.align, log)
++	if int64(len(e.data)) != nb*sha256.Size {
++		return nil, 0, errNoSpan
++	}
++	start := func(k int64) int64 { // payload offset of raw block k
++		if k == 0 {
++			return 0
++		}
++		return g1 - o + (k-1)<<log
++	}
++	first, last := rawBlock(o+off, g1, log), rawBlock(o+end-1, g1, log)
++	lo, hi := start(first), min(int64(loc.logical), start(last+1))
++	out := make([]byte, hi-lo)
++	if _, err := f.ReadAt(out, o+lo); err != nil {
++		return nil, 0, fmt.Errorf("pack: reading chunk %x: %w", sum, err)
++	}
++	t1 := time.Now()
++	for k := first; k <= last; k++ {
++		blo, bhi := start(k)-lo, min(int64(loc.logical), start(k+1))-lo
++		if sha256.Sum256(out[blo:bhi]) != [32]byte(e.data[k*sha256.Size:]) {
++			f.invalidate(o+lo, hi-lo)
++			return nil, 0, fmt.Errorf("pack: chunk %x block %d is corrupt (%w)", sum, k, errChunkCorrupt)
++		}
++	}
++	if !t0.IsZero() {
++		tr.OnRecord(&sum, loc.pack, int64(loc.off), uint32(len(out)), uint32(len(out)), loc.codec, int64(t1.Sub(t0)), int64(time.Since(t1)))
++	}
++	return out, lo, nil
++}
++
+ func (st *packState) readRemoteSpan(sum [32]byte, loc packLoc, b *remoteBody, off, n int64, tr *packTrace) ([]byte, int64, error) {
+ 	path := st.packs[loc.pack].path
+ 	ri := b.readIndex(path)
