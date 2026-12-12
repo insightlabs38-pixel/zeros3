@@ -1,0 +1,84 @@
+=== RUN   TestMA2156NativeGroupedWriterPacking
+=== RUN   TestMA2156NativeGroupedWriterPacking/1
+    ma2156_test.go:121: MA2156 row pieces=1 rep=0 mode=0 commits=64 groups=1 alloc=440136 cpu=5463000 wall=31444613 sync_wall=26287339 sync_calls=65
+    ma2156_test.go:121: MA2156 row pieces=1 rep=0 mode=1 commits=64 groups=1 alloc=430136 cpu=6220000 wall=37246387 sync_wall=31892450 sync_calls=65
+    ma2156_test.go:121: MA2156 row pieces=1 rep=1 mode=1 commits=64 groups=1 alloc=420368 cpu=6212000 wall=32984070 sync_wall=27658552 sync_calls=65
+    ma2156_test.go:121: MA2156 row pieces=1 rep=1 mode=0 commits=64 groups=1 alloc=440360 cpu=5445000 wall=30042869 sync_wall=25223469 sync_calls=65
+    ma2156_test.go:121: MA2156 row pieces=1 rep=2 mode=0 commits=64 groups=1 alloc=440360 cpu=6321000 wall=31037649 sync_wall=25545363 sync_calls=65
+    ma2156_test.go:121: MA2156 row pieces=1 rep=2 mode=1 commits=64 groups=1 alloc=420368 cpu=6635000 wall=32515535 sync_wall=26444937 sync_calls=65
+    ma2156_test.go:121: MA2156 row pieces=1 rep=3 mode=1 commits=64 groups=1 alloc=420608 cpu=4937000 wall=30137437 sync_wall=25316565 sync_calls=65
+    ma2156_test.go:121: MA2156 row pieces=1 rep=3 mode=0 commits=64 groups=1 alloc=431920 cpu=6127000 wall=31685481 sync_wall=26360095 sync_calls=65
+    ma2156_test.go:121: MA2156 row pieces=1 rep=4 mode=0 commits=64 groups=1 alloc=440584 cpu=5672000 wall=30563345 sync_wall=25802561 sync_calls=65
+    ma2156_test.go:121: MA2156 row pieces=1 rep=4 mode=1 commits=64 groups=1 alloc=425944 cpu=5954000 wall=30251666 sync_wall=25372384 sync_calls=65
+    ma2156_test.go:121: MA2156 row pieces=1 rep=5 mode=1 commits=64 groups=1 alloc=430088 cpu=6793000 wall=40804747 sync_wall=34406583 sync_calls=65
+    ma2156_test.go:121: MA2156 row pieces=1 rep=5 mode=0 commits=64 groups=1 alloc=440328 cpu=6112000 wall=37993678 sync_wall=31569367 sync_calls=65
+    ma2156_test.go:121: MA2156 row pieces=1 rep=6 mode=0 commits=64 groups=1 alloc=440312 cpu=6095000 wall=28662568 sync_wall=23891622 sync_calls=65
+    ma2156_test.go:121: MA2156 row pieces=1 rep=6 mode=1 commits=64 groups=1 alloc=430344 cpu=5668000 wall=33218644 sync_wall=28453423 sync_calls=65
+=== RUN   TestMA2156NativeGroupedWriterPacking/64
+    ma2156_test.go:121: MA2156 row pieces=64 rep=0 mode=0 commits=64 groups=1 alloc=4506392 cpu=15428000 wall=45716403 sync_wall=32420033 sync_calls=65
+    ma2156_test.go:121: MA2156 row pieces=64 rep=0 mode=1 commits=64 groups=1 alloc=4053592 cpu=15267000 wall=45638976 sync_wall=32639704 sync_calls=65
+    ma2156_test.go:121: MA2156 row pieces=64 rep=1 mode=1 commits=64 groups=1 alloc=4053816 cpu=20280000 wall=130912570 sync_wall=116847330 sync_calls=65
+    ma2156_test.go:121: MA2156 row pieces=64 rep=1 mode=0 commits=64 groups=1 alloc=4506424 cpu=16925000 wall=69584892 sync_wall=38571977 sync_calls=65
+    ma2156_test.go:121: MA2156 row pieces=64 rep=2 mode=0 commits=64 groups=1 alloc=4505976 cpu=16357000 wall=48554137 sync_wall=34525183 sync_calls=65
+    ma2156_test.go:121: MA2156 row pieces=64 rep=2 mode=1 commits=64 groups=1 alloc=4053560 cpu=14428000 wall=43369330 sync_wall=31368973 sync_calls=65
+    ma2156_test.go:121: MA2156 row pieces=64 rep=3 mode=1 commits=64 groups=1 alloc=4059168 cpu=14573000 wall=43023307 sync_wall=31178712 sync_calls=65
+    ma2156_test.go:121: MA2156 row pieces=64 rep=3 mode=0 commits=64 groups=1 alloc=4506200 cpu=14113000 wall=44890388 sync_wall=32635830 sync_calls=65
+    ma2156_test.go:121: MA2156 row pieces=64 rep=4 mode=0 commits=64 groups=1 alloc=4506424 cpu=15096000 wall=53105170 sync_wall=39167809 sync_calls=65
+    ma2156_test.go:121: MA2156 row pieces=64 rep=4 mode=1 commits=64 groups=1 alloc=4053368 cpu=14558000 wall=43084109 sync_wall=30568679 sync_calls=65
+    ma2156_test.go:121: MA2156 row pieces=64 rep=5 mode=1 commits=64 groups=1 alloc=4053592 cpu=19123000 wall=61147731 sync_wall=46356871 sync_calls=65
+    ma2156_test.go:121: MA2156 row pieces=64 rep=5 mode=0 commits=64 groups=1 alloc=4506200 cpu=15253000 wall=45883139 sync_wall=32836405 sync_calls=65
+    ma2156_test.go:121: MA2156 row pieces=64 rep=6 mode=0 commits=64 groups=1 alloc=4514640 cpu=25720000 wall=70231047 sync_wall=50154569 sync_calls=65
+    ma2156_test.go:121: MA2156 row pieces=64 rep=6 mode=1 commits=64 groups=1 alloc=4053560 cpu=216142000 wall=253289879 sync_wall=67275700 sync_calls=65
+=== RUN   TestMA2156NativeGroupedWriterPacking/1024
+    ma2156_test.go:121: MA2156 row pieces=1024 rep=0 mode=0 commits=12 groups=2 alloc=13061008 cpu=40912000 wall=50631388 sync_wall=10567490 sync_calls=15
+    ma2156_test.go:121: MA2156 row pieces=1024 rep=0 mode=1 commits=12 groups=2 alloc=11225104 cpu=36193000 wall=47026379 sync_wall=11573379 sync_calls=15
+    ma2156_test.go:121: MA2156 row pieces=1024 rep=1 mode=1 commits=12 groups=2 alloc=11225520 cpu=33719000 wall=43295764 sync_wall=10321076 sync_calls=15
+    ma2156_test.go:121: MA2156 row pieces=1024 rep=1 mode=0 commits=12 groups=2 alloc=13061008 cpu=29194000 wall=41215282 sync_wall=10708018 sync_calls=15
+    ma2156_test.go:121: MA2156 row pieces=1024 rep=2 mode=0 commits=12 groups=2 alloc=13060752 cpu=32434000 wall=40947138 sync_wall=9844264 sync_calls=15
+    ma2156_test.go:121: MA2156 row pieces=1024 rep=2 mode=1 commits=12 groups=2 alloc=11225008 cpu=25902000 wall=34896565 sync_wall=9095046 sync_calls=15
+    ma2156_test.go:121: MA2156 row pieces=1024 rep=3 mode=1 commits=12 groups=2 alloc=11224880 cpu=28722000 wall=40023917 sync_wall=10992161 sync_calls=15
+    ma2156_test.go:121: MA2156 row pieces=1024 rep=3 mode=0 commits=12 groups=2 alloc=13061232 cpu=27573000 wall=37049668 sync_wall=10372047 sync_calls=15
+    ma2156_test.go:121: MA2156 row pieces=1024 rep=4 mode=0 commits=12 groups=2 alloc=13060784 cpu=26951000 wall=36779110 sync_wall=10107617 sync_calls=15
+    ma2156_test.go:121: MA2156 row pieces=1024 rep=4 mode=1 commits=12 groups=2 alloc=11233320 cpu=27397000 wall=36909856 sync_wall=9315370 sync_calls=15
+    ma2156_test.go:121: MA2156 row pieces=1024 rep=5 mode=1 commits=12 groups=2 alloc=11224880 cpu=31532000 wall=43354337 sync_wall=11131314 sync_calls=15
+    ma2156_test.go:121: MA2156 row pieces=1024 rep=5 mode=0 commits=12 groups=2 alloc=13061008 cpu=33232000 wall=48690918 sync_wall=12068822 sync_calls=15
+    ma2156_test.go:121: MA2156 row pieces=1024 rep=6 mode=0 commits=12 groups=2 alloc=13069264 cpu=33949000 wall=42978596 sync_wall=11730967 sync_calls=15
+    ma2156_test.go:121: MA2156 row pieces=1024 rep=6 mode=1 commits=12 groups=2 alloc=11233544 cpu=25417000 wall=35977511 sync_wall=10427031 sync_calls=15
+=== RUN   TestMA2156NativeGroupedWriterPacking/4096
+    ma2156_test.go:121: MA2156 row pieces=4096 rep=0 mode=0 commits=12 groups=6 alloc=54002096 cpu=129116000 wall=140733591 sync_wall=19284768 sync_calls=23
+    ma2156_test.go:121: MA2156 row pieces=4096 rep=0 mode=1 commits=12 groups=6 alloc=45767328 cpu=122669000 wall=133315011 sync_wall=15777744 sync_calls=23
+    ma2156_test.go:121: MA2156 row pieces=4096 rep=1 mode=1 commits=12 groups=6 alloc=45768776 cpu=114229000 wall=127287934 sync_wall=17729130 sync_calls=23
+    ma2156_test.go:121: MA2156 row pieces=4096 rep=1 mode=0 commits=12 groups=6 alloc=54001664 cpu=127789000 wall=140305238 sync_wall=18002545 sync_calls=23
+    ma2156_test.go:121: MA2156 row pieces=4096 rep=2 mode=0 commits=12 groups=6 alloc=54001896 cpu=722277000 wall=621812126 sync_wall=26685592 sync_calls=23
+    ma2156_test.go:121: MA2156 row pieces=4096 rep=2 mode=1 commits=12 groups=6 alloc=45768672 cpu=174149000 wall=186591602 sync_wall=22141008 sync_calls=23
+    ma2156_test.go:121: MA2156 row pieces=4096 rep=3 mode=1 commits=12 groups=6 alloc=45776216 cpu=128756000 wall=140622267 sync_wall=18133971 sync_calls=23
+    ma2156_test.go:121: MA2156 row pieces=4096 rep=3 mode=0 commits=12 groups=6 alloc=54002616 cpu=125624000 wall=134564620 sync_wall=16539492 sync_calls=23
+    ma2156_test.go:121: MA2156 row pieces=4096 rep=4 mode=0 commits=12 groups=6 alloc=54001448 cpu=112667000 wall=124971542 sync_wall=17463807 sync_calls=23
+    ma2156_test.go:121: MA2156 row pieces=4096 rep=4 mode=1 commits=12 groups=6 alloc=45767104 cpu=149196000 wall=160329704 sync_wall=18419780 sync_calls=23
+    ma2156_test.go:121: MA2156 row pieces=4096 rep=5 mode=1 commits=12 groups=6 alloc=45768760 cpu=123672000 wall=134354798 sync_wall=17824775 sync_calls=23
+    ma2156_test.go:121: MA2156 row pieces=4096 rep=5 mode=0 commits=12 groups=6 alloc=54002136 cpu=117376000 wall=126934932 sync_wall=17258990 sync_calls=23
+    ma2156_test.go:121: MA2156 row pieces=4096 rep=6 mode=0 commits=12 groups=6 alloc=54001912 cpu=130049000 wall=134541390 sync_wall=16776255 sync_calls=23
+    ma2156_test.go:121: MA2156 row pieces=4096 rep=6 mode=1 commits=12 groups=6 alloc=45767952 cpu=108160000 wall=120080939 sync_wall=16371772 sync_calls=23
+=== RUN   TestMA2156NativeGroupedWriterPacking/0
+    ma2156_test.go:121: MA2156 row pieces=0 rep=0 mode=0 commits=64 groups=1 alloc=2051264 cpu=11050000 wall=47562993 sync_wall=35165893 sync_calls=65
+    ma2156_test.go:121: MA2156 row pieces=0 rep=0 mode=1 commits=64 groups=1 alloc=1501976 cpu=9743000 wall=38489804 sync_wall=28279694 sync_calls=65
+    ma2156_test.go:121: MA2156 row pieces=0 rep=1 mode=1 commits=64 groups=1 alloc=1500664 cpu=344218000 wall=380690292 sync_wall=80346747 sync_calls=65
+    ma2156_test.go:121: MA2156 row pieces=0 rep=1 mode=0 commits=64 groups=1 alloc=1500728 cpu=13693000 wall=48231566 sync_wall=33982361 sync_calls=65
+    ma2156_test.go:121: MA2156 row pieces=0 rep=2 mode=0 commits=64 groups=1 alloc=1780728 cpu=9958000 wall=48341787 sync_wall=36775471 sync_calls=65
+    ma2156_test.go:121: MA2156 row pieces=0 rep=2 mode=1 commits=64 groups=1 alloc=1780728 cpu=9807000 wall=47783760 sync_wall=36942246 sync_calls=65
+    ma2156_test.go:121: MA2156 row pieces=0 rep=3 mode=1 commits=64 groups=1 alloc=1500520 cpu=9178000 wall=60476136 sync_wall=47345550 sync_calls=65
+    ma2156_test.go:121: MA2156 row pieces=0 rep=3 mode=0 commits=64 groups=1 alloc=1771216 cpu=10553000 wall=51927242 sync_wall=41112249 sync_calls=65
+    ma2156_test.go:121: MA2156 row pieces=0 rep=4 mode=0 commits=64 groups=1 alloc=1501928 cpu=9809000 wall=47187141 sync_wall=36116500 sync_calls=65
+    ma2156_test.go:121: MA2156 row pieces=0 rep=4 mode=1 commits=64 groups=1 alloc=1500520 cpu=8678000 wall=43093885 sync_wall=33017090 sync_calls=65
+    ma2156_test.go:121: MA2156 row pieces=0 rep=5 mode=1 commits=64 groups=1 alloc=1780728 cpu=10538000 wall=46225661 sync_wall=34863347 sync_calls=65
+    ma2156_test.go:121: MA2156 row pieces=0 rep=5 mode=0 commits=64 groups=1 alloc=1780632 cpu=10195000 wall=48519679 sync_wall=37724518 sync_calls=65
+    ma2156_test.go:121: MA2156 row pieces=0 rep=6 mode=0 commits=64 groups=1 alloc=1780616 cpu=10833000 wall=49008306 sync_wall=37313606 sync_calls=65
+    ma2156_test.go:121: MA2156 row pieces=0 rep=6 mode=1 commits=64 groups=1 alloc=1500616 cpu=12286000 wall=53039314 sync_wall=38897720 sync_calls=65
+--- PASS: TestMA2156NativeGroupedWriterPacking (11.94s)
+    --- PASS: TestMA2156NativeGroupedWriterPacking/1 (0.53s)
+    --- PASS: TestMA2156NativeGroupedWriterPacking/64 (1.28s)
+    --- PASS: TestMA2156NativeGroupedWriterPacking/1024 (1.80s)
+    --- PASS: TestMA2156NativeGroupedWriterPacking/4096 (7.13s)
+    --- PASS: TestMA2156NativeGroupedWriterPacking/0 (1.15s)
+PASS
+ok  	zeros3	11.951s
