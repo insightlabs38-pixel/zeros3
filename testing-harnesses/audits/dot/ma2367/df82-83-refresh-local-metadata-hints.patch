@@ -1,0 +1,44 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -45978,7 +45978,22 @@
+ 	var sel, raw []packUsage
+ 	st := s.packSnap()
+ 	rawOn := opt.RecompressRaw && opt.Repack && opt.Compress
++	// A verified placement mark can release obsolete negative offload
++	// hints at no additional locator scan. The actual offload still runs
++	// its own authoritative scan. Under maintMu, mark the subset still
++	// carrying metadata across all tiers (the hints are keyed by ID).
++	refreshOffload := opt.Placement && rep.LiveSetOK && len(s.offloadKept) != 0
++	if refreshOffload {
++		for id := range s.offloadKept {
++			s.offloadKept[id] = false
++		}
++	}
+ 	for _, u := range s.maintPackUsages(st, live) {
++		if refreshOffload && u.LiveManifestRecords != 0 {
++			if _, held := s.offloadKept[u.ID]; held {
++				s.offloadKept[u.ID] = true
++			}
++		}
+ 		id := [2]string{u.Tier, u.ID}
+ 		if !ep.packs0[id] || st.packs[u.idx].open {
+ 			continue
+@@ -45999,6 +46014,9 @@
+ 		}
+ 		sel = append(sel, u)
+ 	}
++	if refreshOffload {
++		maps.DeleteFunc(s.offloadKept, func(_ string, live bool) bool { return !live })
++	}
+ 	if rawOn {
+ 		sel = append(sel, s.maintScreenRaw(st, live, raw, opt.BlockLog, rep)...)
+ 	}
+@@ -107547,7 +107565,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "20bdaf881ac64920ae74da7e42ae95c93b6faee6f4f60e5071396949181a4894"
++const rgProducerSource = "7cdd52b983e65ba7cfee4a0b8563f0410c9d2a844dde0cf25a616156b04e34b6"
+ 
+ // END rgProducerSource
+ 

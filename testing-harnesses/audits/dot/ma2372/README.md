@@ -1,0 +1,3 @@
+# MA2372: signed cross-store sidecar admission pressure
+
+Two separately stored and offloaded native packs sets per real fixture. Prewarm signed 4 KiB on one store and size its parsed-index cap by the actual charged directories. Pass whole native reads through the second store, with the proven early whole-prefetch guard held constant in all arms. Compare keeping dictionary-only misses resident versus returning a validated directory without admission; verify exact signed output. Observe preserved hot metadata on return and the cost when the formerly whole store switches to 4 KiB. This is an intentionally pressurized cap test, not evidence to change the default.

@@ -1,0 +1,23 @@
+=== RUN   TestMA2367PlacementReleasesRetiredMetadata
+=== RUN   TestMA2367PlacementReleasesRetiredMetadata/snapshot-pin-false
+    ma2367_test.go:186: MA2364 refresh=true automatic=true offloaded=1 physical_before=53248 stub=8192
+=== RUN   TestMA2367PlacementReleasesRetiredMetadata/snapshot-pin-true
+    ma2367_test.go:186: MA2364 refresh=true automatic=true offloaded=1 physical_before=53248 stub=8192
+--- PASS: TestMA2367PlacementReleasesRetiredMetadata (0.09s)
+    --- PASS: TestMA2367PlacementReleasesRetiredMetadata/snapshot-pin-false (0.05s)
+    --- PASS: TestMA2367PlacementReleasesRetiredMetadata/snapshot-pin-true (0.04s)
+=== RUN   TestDF23RemoteSpanRaw
+    zeros3_df23_test.go:121: 4 KiB range: 28672 remote bytes per read with the read index, 88064 without
+--- PASS: TestDF23RemoteSpanRaw (1.39s)
+=== RUN   TestDF23DiskCacheRestart
+    zeros3_df23_test.go:509: cold: 5 GETs, 2420006 bytes; warm restart: 149 disk hits, 0 GETs
+--- PASS: TestDF23DiskCacheRestart (1.04s)
+=== RUN   TestDF33RemoteIndexCitedDict
+2026/12/12 15:56:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 15:56:38 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 15:56:38 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 15:56:41 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 15:56:41 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestDF33RemoteIndexCitedDict (5.72s)
+PASS
+ok  	zeros3	9.285s
