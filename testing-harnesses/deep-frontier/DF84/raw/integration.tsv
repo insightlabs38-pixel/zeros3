@@ -1,0 +1,50 @@
+# DF84+DF85 combined (research/df84-85-integration 73786cc70) vs pin 0796cc9ed; interleaved, 2 runs each (scratch q9.sh).
+# kub: DF84 lab DF84_STAGES=owgP (optimize, warm re-optimize, maintenance, prune) + readback. low24h: DF85 lab DF85_MAXLIVE=50 DF85_MANIFEST=synth:text:3000 DF85_SCRIPT=loop:150:putN:20;passN:2;clock:24h;passN:2,dissect:end,reads:2000,reopen x3,pass,pass
+kub-int-1	DF84STAGE	put	cpu=1.833	wall=0.904	rchar=557922631	read_bytes=0	minflt=52780	majflt=0	rss_peak_mib=217	heap_peak_mib=111	gc=4	gc_cpu=0.008	keys=1	logical=308724624	phys=249319930
+kub-int-1	DF84STAGE	o-optimize	cpu=67.533	wall=45.560	rchar=1143825404	read_bytes=0	minflt=2078858	majflt=0	rss_peak_mib=1470	heap_peak_mib=1422	gc=246	gc_cpu=0.580	applied=4	failed=0	written=5509840	nodes=6	options=36	encodes=30	encode_s=18.93	apply_s=7.91	planned=44355150
+kub-int-1	DF84STAGE	w-optimize	cpu=5.769	wall=4.826	rchar=23691091	read_bytes=0	minflt=486091	majflt=0	rss_peak_mib=620	heap_peak_mib=577	gc=145	gc_cpu=0.751	applied=0	failed=0	written=0	nodes=6	options=42	encodes=0	encode_s=0.00	apply_s=0.00	planned=42308011
+kub-int-1	DF84STAGE	maint	cpu=1.819	wall=0.815	rchar=163565216	read_bytes=0	minflt=9065	majflt=0	rss_peak_mib=435	heap_peak_mib=31	gc=46	gc_cpu=0.062	phys=52601516
+kub-int-1	DF84STAGE	prune	cpu=0.000	wall=0.001	rchar=125	read_bytes=0	minflt=53	majflt=0	rss_peak_mib=49	heap_peak_mib=2	gc=0	gc_cpu=0.000	pruned=4
+kub-int-1	DF84STAGE	readback	cpu=2.543	wall=1.598	rchar=36265673	read_bytes=0	minflt=134188	majflt=0	rss_peak_mib=289	heap_peak_mib=181	gc=46	gc_cpu=0.714	reads=2
+kub-int-1	digest	digest=28b0d9096aa907b7d4c7b32d
+kub-int-2	DF84STAGE	put	cpu=1.758	wall=0.876	rchar=557922655	read_bytes=4096	minflt=52594	majflt=0	rss_peak_mib=223	heap_peak_mib=158	gc=4	gc_cpu=0.008	keys=1	logical=308724624	phys=249319930
+kub-int-2	DF84STAGE	o-optimize	cpu=67.425	wall=45.536	rchar=1143825387	read_bytes=0	minflt=2061937	majflt=0	rss_peak_mib=1479	heap_peak_mib=1428	gc=241	gc_cpu=0.539	applied=4	failed=0	written=5509840	nodes=6	options=36	encodes=30	encode_s=18.84	apply_s=7.96	planned=44355150
+kub-int-2	DF84STAGE	w-optimize	cpu=5.858	wall=4.958	rchar=23691086	read_bytes=0	minflt=475684	majflt=0	rss_peak_mib=620	heap_peak_mib=577	gc=148	gc_cpu=0.701	applied=0	failed=0	written=0	nodes=6	options=42	encodes=0	encode_s=0.00	apply_s=0.00	planned=42308011
+kub-int-2	DF84STAGE	maint	cpu=1.882	wall=0.839	rchar=163565219	read_bytes=4096	minflt=7805	majflt=0	rss_peak_mib=436	heap_peak_mib=33	gc=49	gc_cpu=0.070	phys=52601516
+kub-int-2	DF84STAGE	prune	cpu=0.000	wall=0.001	rchar=136	read_bytes=0	minflt=50	majflt=0	rss_peak_mib=53	heap_peak_mib=2	gc=0	gc_cpu=0.000	pruned=4
+kub-int-2	DF84STAGE	readback	cpu=2.394	wall=1.538	rchar=36265668	read_bytes=0	minflt=137985	majflt=0	rss_peak_mib=284	heap_peak_mib=193	gc=47	gc_cpu=0.613	reads=2
+kub-int-2	digest	digest=28b0d9096aa907b7d4c7b32d
+kub-pin-1	DF84STAGE	put	cpu=1.736	wall=0.869	rchar=557922623	read_bytes=20480	minflt=52845	majflt=0	rss_peak_mib=219	heap_peak_mib=111	gc=4	gc_cpu=0.004	keys=1	logical=308724624	phys=249319930
+kub-pin-1	DF84STAGE	o-optimize	cpu=87.896	wall=56.285	rchar=2009740616	read_bytes=8192	minflt=2482858	majflt=0	rss_peak_mib=1357	heap_peak_mib=1314	gc=303	gc_cpu=0.664	applied=4	failed=0	written=5509840	nodes=6	options=36	encodes=30	encode_s=22.95	apply_s=13.33	planned=44355150
+kub-pin-1	DF84STAGE	w-optimize	cpu=4.671	wall=4.164	rchar=23691088	read_bytes=0	minflt=139864	majflt=0	rss_peak_mib=1097	heap_peak_mib=740	gc=62	gc_cpu=0.333	applied=0	failed=0	written=0	nodes=6	options=42	encodes=0	encode_s=0.00	apply_s=0.00	planned=42308011
+kub-pin-1	DF84STAGE	maint	cpu=1.687	wall=0.756	rchar=163336876	read_bytes=0	minflt=20	majflt=0	rss_peak_mib=816	heap_peak_mib=97	gc=7	gc_cpu=0.012	phys=52601510
+kub-pin-1	DF84STAGE	prune	cpu=0.000	wall=0.000	rchar=129	read_bytes=0	minflt=43	majflt=0	rss_peak_mib=633	heap_peak_mib=34	gc=0	gc_cpu=0.000	pruned=4
+kub-pin-1	DF84STAGE	readback	cpu=1.701	wall=1.163	rchar=36265677	read_bytes=0	minflt=75305	majflt=0	rss_peak_mib=604	heap_peak_mib=190	gc=46	gc_cpu=0.298	reads=2
+kub-pin-1	digest	digest=28b0d9096aa907b7d4c7b32d
+kub-pin-2	DF84STAGE	put	cpu=1.743	wall=0.868	rchar=557922615	read_bytes=0	minflt=65333	majflt=0	rss_peak_mib=212	heap_peak_mib=107	gc=5	gc_cpu=0.005	keys=1	logical=308724624	phys=249319930
+kub-pin-2	DF84STAGE	o-optimize	cpu=86.364	wall=55.197	rchar=2009781462	read_bytes=4096	minflt=2442234	majflt=0	rss_peak_mib=1296	heap_peak_mib=1240	gc=306	gc_cpu=0.725	applied=4	failed=0	written=5509840	nodes=6	options=36	encodes=30	encode_s=22.28	apply_s=13.33	planned=44355150
+kub-pin-2	DF84STAGE	w-optimize	cpu=4.489	wall=4.058	rchar=23691095	read_bytes=0	minflt=132060	majflt=0	rss_peak_mib=1096	heap_peak_mib=646	gc=61	gc_cpu=0.246	applied=0	failed=0	written=0	nodes=6	options=42	encodes=0	encode_s=0.00	apply_s=0.00	planned=42308011
+kub-pin-2	DF84STAGE	maint	cpu=1.654	wall=0.761	rchar=163336859	read_bytes=4096	minflt=21	majflt=0	rss_peak_mib=771	heap_peak_mib=95	gc=7	gc_cpu=0.013	phys=52601510
+kub-pin-2	DF84STAGE	prune	cpu=0.000	wall=0.001	rchar=128	read_bytes=0	minflt=43	majflt=0	rss_peak_mib=588	heap_peak_mib=33	gc=0	gc_cpu=0.000	pruned=4
+kub-pin-2	DF84STAGE	readback	cpu=1.629	wall=1.109	rchar=36265668	read_bytes=0	minflt=53466	majflt=0	rss_peak_mib=570	heap_peak_mib=191	gc=47	gc_cpu=0.280	reads=2
+kub-pin-2	digest	digest=28b0d9096aa907b7d4c7b32d
+low24h-int-1	DF85STEP	601	reads:2000	cpu=0.0445	wall=0.0418	write_bytes=0	app=5830184	alloc=5877760	packs=12	segs=0	get_p50_us=18.2	get_p99_us=61.3
+low24h-int-1	DF85STEP	602	reopen	cpu=0.0049	wall=0.0043	write_bytes=0	app=5830184	alloc=5877760	packs=12	segs=0	open_ms=3.63
+low24h-int-1	DF85STEP	606	pass	cpu=0.0040	wall=0.0031	write_bytes=0	app=5829624	alloc=5861376	packs=5	segs=0
+low24h-int-1	DF85CHECK	reads=3000	verify_deep=ok	byte_steps=1851248640	byte_hours=10955685888	write_bytes=55218176	heap_sys=74383360
+low24h-int-2	DF85STEP	601	reads:2000	cpu=0.0399	wall=0.0386	write_bytes=0	app=5830054	alloc=5877760	packs=12	segs=0	get_p50_us=16.8	get_p99_us=71.0
+low24h-int-2	DF85STEP	602	reopen	cpu=0.0036	wall=0.0036	write_bytes=0	app=5830054	alloc=5877760	packs=12	segs=0	open_ms=3.03
+low24h-int-2	DF85STEP	606	pass	cpu=0.0031	wall=0.0022	write_bytes=0	app=5829494	alloc=5861376	packs=5	segs=0
+low24h-int-2	DF85CHECK	reads=3000	verify_deep=ok	byte_steps=1851101184	byte_hours=10954604544	write_bytes=55083008	heap_sys=78741504
+low24h-pin-1	DF85STEP	601	reads:2000	cpu=0.0340	wall=0.0307	write_bytes=0	app=9186930	alloc=9216000	packs=2	segs=1	get_p50_us=11.9	get_p99_us=56.7
+low24h-pin-1	DF85STEP	602	reopen	cpu=0.0087	wall=0.0092	write_bytes=8192	app=9186930	alloc=9216000	packs=2	segs=1	open_ms=8.65
+low24h-pin-1	DF85STEP	606	pass	cpu=0.0026	wall=0.0021	write_bytes=0	app=9186930	alloc=9216000	packs=2	segs=1
+low24h-pin-1	DF85CHECK	reads=3000	verify_deep=ok	byte_steps=3540701184	byte_hours=20937768960	write_bytes=38895616	heap_sys=86867968
+low24h-pin-2	DF85STEP	601	reads:2000	cpu=0.0326	wall=0.0288	write_bytes=0	app=9176384	alloc=9211904	packs=2	segs=1	get_p50_us=11.1	get_p99_us=57.6
+low24h-pin-2	DF85STEP	602	reopen	cpu=0.0084	wall=0.0086	write_bytes=28672	app=9176384	alloc=9211904	packs=2	segs=1	open_ms=8.21
+low24h-pin-2	DF85STEP	606	pass	cpu=0.0020	wall=0.0015	write_bytes=0	app=9176384	alloc=9211904	packs=2	segs=1
+low24h-pin-2	DF85CHECK	reads=3000	verify_deep=ok	byte_steps=3539787776	byte_hours=20932460544	write_bytes=38879232	heap_sys=82706432
+kub-int-1	DF84CHECK	reads=2	exact=2	verify_deep=ok
+kub-int-2	DF84CHECK	reads=2	exact=2	verify_deep=ok
+kub-pin-1	DF84CHECK	reads=2	exact=2	verify_deep=ok
+kub-pin-2	DF84CHECK	reads=2	exact=2	verify_deep=ok
