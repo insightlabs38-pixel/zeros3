@@ -1,0 +1,79 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -41922,9 +41922,12 @@
+ 	pos  map[uint64][]int32
+ 	filt []uint64 // 1<<ctxCoverFilterLog bit filter of window hashes
+ 	mu   sync.Mutex
+-	hit  []bool // window start i is covered
+-	left int    // context bytes not yet covered
+-	byte []bool
++	// Claimed positions are published into byte coverage under mu.
++	// complete is called after all coverage feeds have joined.
++	claimed []atomic.Uint64
++	full    atomic.Bool
++	left    int // context bytes not yet covered
++	byte    []bool
+ 	// ends holds every fed record's first and last w-1 bytes (record joints).
+ 	heads, tails [][]byte
+ }
+@@ -41941,7 +41944,7 @@
+ 	}
+ 	w := min(ctxCoverWindow, len(ctx))
+ 	c := &ctxCover{ctx: ctx, w: w, pos: map[uint64][]int32{}, filt: make([]uint64, 1<<ctxCoverFilterLog/64),
+-		hit: make([]bool, len(ctx)-w+1), left: len(ctx), byte: make([]bool, len(ctx))}
++		claimed: make([]atomic.Uint64, (len(ctx)-w+1+63)/64), left: len(ctx), byte: make([]bool, len(ctx))}
+ 	c.pow = 1
+ 	for range w - 1 {
+ 		c.pow *= ctxCoverBase
+@@ -41963,7 +41966,7 @@
+ 
+ // feed marks the context windows that occur in data, a live record.
+ func (c *ctxCover) feed(data []byte) {
+-	if c == nil || len(data) == 0 {
++	if c == nil || len(data) == 0 || c.full.Load() {
+ 		return
+ 	}
+ 	e := min(len(data), c.w-1)
+@@ -41984,7 +41987,11 @@
+ 			continue
+ 		}
+ 		for _, p := range c.pos[h] {
+-			if bytes.Equal(c.ctx[p:int(p)+w], data[i-w+1:i+1]) {
++			mark := uint64(1) << uint(p&63)
++			word := &c.claimed[p>>6]
++			// Reserve the position only after exact comparison; the rolling
++			// filter and hash cannot mark any byte as covered.
++			if word.Load()&mark == 0 && bytes.Equal(c.ctx[p:int(p)+w], data[i-w+1:i+1]) && word.Or(mark)&mark == 0 {
+ 				found = append(found, p)
+ 			}
+ 		}
+@@ -41993,10 +42000,6 @@
+ 	defer c.mu.Unlock()
+ 	c.heads, c.tails = append(c.heads, head), append(c.tails, tail)
+ 	for _, p := range found {
+-		if c.hit[p] {
+-			continue
+-		}
+-		c.hit[p] = true
+ 		for j := int(p); j < int(p)+w; j++ {
+ 			if !c.byte[j] {
+ 				c.byte[j] = true
+@@ -42004,6 +42007,9 @@
+ 			}
+ 		}
+ 	}
++	if c.left == 0 {
++		c.full.Store(true)
++	}
+ }
+ 
+ // hits reports whether any context window occurs in data.
+@@ -105916,7 +105922,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1f22c2ed799a891ce982ca1ca1291701b654ff65c1ce12182f549619663dda5e"
++const rgProducerSource = "69e85da6f5378691eb16d5f48f6c34313ba312c09a354d173a0d3aa6a4854926"
+ 
+ // END rgProducerSource
+ 
