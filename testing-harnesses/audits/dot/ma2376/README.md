@@ -1,0 +1,3 @@
+# MA2376: narrow offloaded reads and redundant descriptor opens
+
+Local spans can borrow a bounded existing store descriptor; remote span path opens the stub on each call. Test borrowing only when the held descriptor carries the exact same registered remote-body pointer as the verified sidecar path. On a mismatch, release the descriptor and keep the old fresh-open behavior. Do not change hash checks, invalidation, metadata authorization or publish ordering. Use cold/warm whole and short/rotating signed controls and record actual pack opens/borrows separately from CPU. Retirement/recall/race qualification would remain mandatory for any selected patch. Pending native result.

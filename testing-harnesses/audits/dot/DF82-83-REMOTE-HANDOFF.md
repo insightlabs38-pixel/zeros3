@@ -27,3 +27,5 @@ Read-only `research/next` baseline `0796cc9ed88035b0f0ab2eb330faddd6a65dd936`, e
 - [MA2368](ma2368/README.md) qualifies sparse metadata lookup plus MA2357 with a 128-manifest cutoff. [MA2366](ma2366/README.md) contains the seven-pair holdout and [MA2359](ma2359/README.md) the dense regression control. Preserve the dense fallback; offload is still verified from a full live scan.
 - [MA2361](ma2361/README.md) isolates an eligibility hint after root retention. [MA2364](ma2364/README.md) verifies the automatic prototype, and [MA2367](ma2367/README.md) qualifies the clean port with an actual snapshot root.
 - [MA2365](ma2365/README.md) isolates wasted whole-prefetch planning separately from needed native dictionary sidecar loads. [The clean MA2370 patch](ma2370/README.md) passed focused, race, and both build checks; do not bypass native dictionary verification. [LR726](lr726/README.md) models the admission tradeoff for dictionary-only first touches.
+
+- [MA2371](ma2371/README.md) now verifies automatic hint release with actual online placement passes and exact surviving bytes.
