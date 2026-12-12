@@ -1,0 +1,3 @@
+# MA2397: clean transient windowed anchor staging
+
+Qualify the allocation result from MA2393 as a standalone patch on the exact integrated DF84/85 source. The clean variant reuses the existing two-slice staging record and allocates only the first slice in a compact lane: no per-chunk header growth, no mode knob, and original wide-table fallback. Probe order, tags, offsets, sampling, table size and encoded layout are unchanged. Compare the exact stock envelope fingerprints for the four pilot fixtures, plus table identity across one, two and four scanner workers. Retain DF84's signed/engine and pool controls, race tests and both builds. Pending.
