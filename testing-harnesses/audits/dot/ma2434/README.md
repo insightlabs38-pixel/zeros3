@@ -1,0 +1,6 @@
+# MA2434: signed multipart roster invalidation through actual mutation paths
+
+MA2429's optional two-hit sidecar strongly helps stable walks but offers no win during same-bucket create/abort churn. This test-only wiring routes flat pages through that sidecar while preserving the normal grouped and prefixed handlers, and attaches invalidation at actual typed create/abort/complete mutation points. Validate resulting raw signed pages against the clean route, including same-key continuation, unrelated bucket progress, part replacement, completion, and journal reopen. New state is opt-in for the test and is not an integration recommendation. Concurrent/build controls would still be needed before a clean patch.
+
+## Verified scope
+The signed lifecycle matched raw stock XML for initial/same-key/grouped pages; after another bucket's initiation and same-upload part replacement the selected revision and cached roster stayed intact. Signed abort and completion removed the correct IDs immediately, and a reopened store reproduced exact remaining membership. The focused run passed. This native exercise does not prove shared-opener refresh semantics, multiple simultaneous rebuilds, production writer waits or RSS goals; retain the cache pilot separately from the qualified portfolio.
