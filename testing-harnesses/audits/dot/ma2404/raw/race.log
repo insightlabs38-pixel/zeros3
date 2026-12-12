@@ -1,0 +1,14 @@
+=== RUN   TestMA2404ExactSnapshotLayout
+--- PASS: TestMA2404ExactSnapshotLayout (0.00s)
+=== RUN   TestMA2404OptimizeRecordMatches
+=== RUN   TestMA2404OptimizeRecordMatches/6
+    ma2404_test.go:65: MA2404 histories=6 nodes=24 partitions=6 sha=5a9dcbb7d9f7262ac74c305bdc920784a76b088290f7de7296d3ac33a360092e
+=== RUN   TestMA2404OptimizeRecordMatches/24
+    ma2404_test.go:65: MA2404 histories=24 nodes=96 partitions=24 sha=88f30738fc8aefc12d1308406c8098080da18af66670ddb1522c3b7d6c7bfa16
+--- PASS: TestMA2404OptimizeRecordMatches (15.84s)
+    --- PASS: TestMA2404OptimizeRecordMatches/6 (4.14s)
+    --- PASS: TestMA2404OptimizeRecordMatches/24 (11.70s)
+=== RUN   TestB7OptimizeMultiBase
+--- PASS: TestB7OptimizeMultiBase (10.78s)
+PASS
+ok  	zeros3	27.649s

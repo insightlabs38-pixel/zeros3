@@ -1,0 +1,101 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -107201,7 +107201,7 @@
+ 	}()
+ 	ev := newRGEval(g, slices.Clone(e.sel))
+ 	j0, start := ev.objective(), snapshotSel(ev, part)
+-	g.searchB7(ev, part, slices.Clone(e.sel))
++	g.searchB7(ev, part, start)
+ 	g.searchGroups(ev, part)
+ 	if !ev.feasibleAll(part) || ev.objective() > j0 {
+ 		restoreSel(ev, part, start)
+@@ -107407,7 +107407,7 @@
+ 			}
+ 		}
+ 		j0, bytes0 := e.objective(), e.retainedBytes()
+-		saved := slices.Clone(e.sel)
++		saved := snapshotSel(e, part)
+ 		valid := e.feasibleAll(part)
+ 		switch alg {
+ 		case "current":
+@@ -107492,9 +107492,7 @@
+ 			}
+ 		}
+ 		if alg != "local" && alg != "current" && j0-e.objective() < g.pol.MinGain*float64(stored) {
+-			for _, v := range part {
+-				e.set(v, saved[v])
+-			}
++			restoreSel(e, part, saved)
+ 		}
+ 		if memo && all(part, func(v int32) bool { return e.sel[v] == g.nodes[v].curOpt }) {
+ 			g.pc.put('S', settled, []byte{1})
+@@ -107612,8 +107610,8 @@
+ 	for k, v := range part {
+ 		selA[k] = e.sel[v]
+ 	}
+-	for _, v := range part {
+-		e.set(v, saved[v])
++	for k, v := range part {
++		e.set(v, saved[k])
+ 	}
+ 	e.localSearch(part, g.pol.MaxEvals/2)
+ 	if ja < e.objective() {
+@@ -107627,7 +107625,7 @@
+ 		jb, selB := e.objective(), make([]int32, len(part))
+ 		for k, v := range part {
+ 			selB[k] = e.sel[v]
+-			e.set(v, saved[v])
++			e.set(v, saved[k])
+ 		}
+ 		e.maxBases = 1
+ 		e.arborescence(part)
+@@ -107654,15 +107652,27 @@
+ 	return false
+ }
+ 
++// Snapshot only this partition's selections. Partition members are sorted
++// and unique. The common contiguous case (including all-node placement)
++// retains the original efficient bulk clone.
+ func snapshotSel(e *rgEval, part []int32) []int32 {
+-	out := slices.Clone(e.sel)
+-	_ = part
++	if len(part) == 0 {
++		return nil
++	}
++	lo, hi := int(part[0]), int(part[len(part)-1])
++	if hi-lo == len(part)-1 {
++		return slices.Clone(e.sel[lo : hi+1])
++	}
++	out := make([]int32, len(part))
++	for k, v := range part {
++		out[k] = e.sel[v]
++	}
+ 	return out
+ }
+ 
+ func restoreSel(e *rgEval, part []int32, sel []int32) {
+-	for _, v := range part {
+-		e.set(v, sel[v])
++	for k, v := range part {
++		e.set(v, sel[k])
+ 	}
+ }
+ 
+@@ -108111,7 +108121,7 @@
+ 	'O': "e5bba16b24164ca432319679a00f148cece8aedf425528305fde3358e09824af",
+ 	'P': "e5bba16b24164ca432319679a00f148cece8aedf425528305fde3358e09824af",
+ 	'R': "2a0e74e62ceb332ec670bd7f2025cc0e82cc14d6bb39e7d9470d81f9f6b73023",
+-	'S': "98a6beacf36dad0c3482f60cd644ea45f5f009f03af7dfd6287a2c6e631cbd8d",
++	'S': "06c83c4edbbffcbc21e5d50ca3fab416b1c8251fc51a16bae0ad1941e45d22b8",
+ }
+ 
+ // END rgProducerSums
+@@ -108120,7 +108130,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "ba57d49a624e83377ba3bf23aaeb125304329ba4b826f3c2e29f0de0576eb11d"
++const rgProducerSource = "2c3f75121feeee2d4a1e4e3c8cd28398381bfaf380cee8dfe2df2fc4e30a3afb"
+ 
+ // END rgProducerSource
+ 
