@@ -19,6 +19,8 @@ Each standalone patch applies to the pinned engine at zero fuzz and has its own 
 
 - **Verification portfolio:** [MA1870 combined ordinary deep Verify and sealed scrub](MA1870/) supersedes MA1869 and MA1852. [MA1873 independent A/B](MA1873/) checks both complete report digests and signed ranges. These overlap the raw-input scratch mechanism of the carry portfolio; do not blindly stack stamp or reader hunks.
 
+- **Combined [MA1891 verification, sealed scrub, parity, and authority scratch](MA1891/)** supersedes the overlapping verification candidates as one exact patch. [MA1880](MA1880/) and [MA1889](MA1889/) remain independently usable. These patches do not change the parity wire format, report order, or default scheduling. Compare MA1870 when only ordinary Verify and sealed scrub are in scope.
+
 ## Evidence and rejected defaults
 
 - [LR589/LR591](LR591/): native ext4 empty directories retain real blocks, but returning streams pay to recreate them. Don't make empty-shard cleanup a new default.
@@ -30,3 +32,5 @@ Each standalone patch applies to the pinned engine at zero fuzz and has its own 
 - [MA1827 single-arena locator merge](MA1827/) is qualified and included above; [MA1825](MA1825/) isolates an approximately 10% full-operation allocation reduction in its native fixture.
 - [MA1828](MA1828/), [MA1830](MA1830/), and [LR604](LR604/): the raw staging prototype cut total allocation and passed cancellation/race checks; sampled RSS was mixed. Do not infer memory or throughput gains beyond the tested scope. [LR602](LR602/) documents buffer ownership and durability constraints.
 - [LR606](LR606/): one-epoch expiry hints were mixed against the nonpredictive headroom control; no new cleanup policy.
+- [LR611](LR611/) charges both parity size and expired packs held for reconstruction. [MA1886](MA1886/) shows that a one-pass prototype cut logical read bytes but not kernel-accounted physical read bytes in this cache regime. Neither changes the default.
+- [LR612](LR612/) follows the Verify latency result through shared and separate processes on the same two CPUs. No automatic yield or worker policy change.

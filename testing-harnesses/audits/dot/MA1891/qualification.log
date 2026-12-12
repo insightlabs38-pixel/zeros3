@@ -1,0 +1,32 @@
+Baseline engine blob: 5823528b8c2670ef6a7b602fae92f91b3bad5fd9
+Candidate engine blob: 1f9d232f9a59ed9e7fb948b58a13d04fc89456c2
+Zero-fuzz apply against pinned source and bytewise compare passed.
+Producer sums and non-stamp source equality passed.
+--- PASS: TestMA1852SizedPhysicalVerify (0.96s)
+--- PASS: TestMA1869DeepPrivateReadAndHeaderBuffers (1.95s)
+--- PASS: TestMA1880ParityExactSizes (1.92s)
+    ma1889_test.go:66: signed exact checks=60
+    ma1889_test.go:66: signed exact checks=48
+--- PASS: TestMA1889PrivateAuthorityScratch (4.43s)
+--- PASS: TestAuthorityDeltaLifecycleAndReclaim (0.80s)
+--- PASS: TestDF45ProducerIdentity (4.18s)
+--- PASS: TestDF55DeepVerifyFewGetsAndExact (2.41s)
+--- PASS: TestPack_ParityRestoresExactPackAndRefusesMultipleLoss (0.36s)
+Race:
+--- PASS: TestMA1852SizedPhysicalVerify (17.05s)
+--- PASS: TestMA1869DeepPrivateReadAndHeaderBuffers (14.90s)
+--- PASS: TestMA1880ParityExactSizes (3.14s)
+    ma1889_test.go:66: signed exact checks=60
+    ma1889_test.go:66: signed exact checks=48
+--- PASS: TestMA1889PrivateAuthorityScratch (39.02s)
+--- PASS: TestAuthorityDeltaLifecycleAndReclaim (6.19s)
+--- PASS: TestDF55DeepVerifyFewGetsAndExact (13.14s)
+--- PASS: TestPack_ParityRestoresExactPackAndRefusesMultipleLoss (0.83s)
+Linux amd64 build:
+	build	GOARCH=amd64
+	build	GOOS=linux
+2af0c5acd422ca43880e11d149f2378eb83d674b103c56b34ca1a2307e2edb59
+Linux arm64 build:
+	build	GOARCH=arm64
+	build	GOOS=linux
+ccee460994a284d90a6aafe5dc1aa92532e63f9f574e12de7fa77e8c8c33e265

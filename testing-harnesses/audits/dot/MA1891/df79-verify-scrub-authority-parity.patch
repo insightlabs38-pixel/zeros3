@@ -1,0 +1,278 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -3934,7 +3934,15 @@
+ 		return info, nil, fmt.Errorf("pack: reading header: %w", err)
+ 	}
+ 	var want, got [packRecordHeaderSize]byte
+-	payload := make([]byte, maxPackedChunkBytes)
++	// Layout validation has already checked the lengths for each codec.
++	var storedCap, decodedCap int
++	for _, e := range entries {
++		storedCap = max(storedCap, int(e.stored))
++		if e.codec != packCodecRaw && !isPackDict(e.codec) {
++			decodedCap = max(decodedCap, int(e.logical))
++		}
++	}
++	payload := make([]byte, storedCap)
+ 	var decoded []byte
+ 	var firstDamage error
+ 	for i, e := range entries {
+@@ -3963,8 +3971,8 @@
+ 			}
+ 			return info, nil, fmt.Errorf("pack: record %d payload truncated: %w", i, err)
+ 		}
+-		if e.codec != packCodecRaw && decoded == nil {
+-			decoded = make([]byte, maxPackedChunkBytes)
++		if e.codec != packCodecRaw && !isPackDict(e.codec) && decoded == nil {
++			decoded = make([]byte, decodedCap)
+ 		}
+ 		logical, err := decodePackPayloadD(e.codec, buf, e.logical, e.sha, decoded, dicts, true)
+ 		if err != nil {
+@@ -4205,7 +4213,7 @@
+ // repeats its index entry. casRead proves referenced chunk payloads;
+ // the two preset copies are checked here because neither is indexed by CAS.
+ func checkPackRecords(path string) error {
+-	_, entries, err := loadPackFile(path)
++	info, entries, err := loadPackFile(path)
+ 	if err != nil {
+ 		return err
+ 	}
+@@ -4214,15 +4222,12 @@
+ 		return err
+ 	}
+ 	defer f.Close()
+-	// Visit the records in file order, reading neighbouring headers from one
+-	// window instead of one pread per record. The error reported is the one for
+-	// the lowest index position, as when the records were checked in index order.
+-	order := make([]int32, len(entries))
+-	for i := range order {
+-		order[i] = int32(i)
++	// scanPackLayout requires contiguous offsets, so these validated
++	// entries already are in physical and original index order.
++	window := 256 << 10
++	if f.body == nil {
++		window = 64 << 10
+ 	}
+-	slices.SortFunc(order, func(a, b int32) int { return cmp.Compare(entries[a].off, entries[b].off) })
+-	const window = 256 << 10
+ 	var win []byte
+ 	var wlo, whi int64
+ 	var want, got [packRecordHeaderSize]byte
+@@ -4234,14 +4239,13 @@
+ 	if f.body != nil && remoteScanWindow > 0 {
+ 		readAt = (&forwardReader{f: f}).ReadAt
+ 	}
+-	firstBad, firstErr := int32(-1), error(nil)
+-	fail := func(i int32, err error) {
++	firstBad, firstErr := -1, error(nil)
++	fail := func(i int, err error) {
+ 		if firstBad < 0 || i < firstBad {
+ 			firstBad, firstErr = i, err
+ 		}
+ 	}
+-	for k, oi := range order {
+-		e := entries[oi]
++	for oi, e := range entries {
+ 		if e.codec == packCodecPresetDict || e.codec == packCodecDict || e.codec == packCodecNativeDict {
+ 			// Dictionary records are no chunk's copy, so the chunk walk never reads them.
+ 			data := make([]byte, e.stored)
+@@ -4260,12 +4264,17 @@
+ 		hdr := int64(e.off) - h
+ 		if hdr < wlo || hdr+h > whi {
+ 			next := int64(-1)
+-			if k+1 < len(order) {
+-				next = int64(entries[order[k+1]].off) - entries[order[k+1]].recHdr()
++			if oi+1 < len(entries) {
++				p := entries[oi+1]
++				next = int64(p.off) - p.recHdr()
+ 			}
+-			if next >= 0 && next-hdr < window/2 { // neighbours are close: read them together
++			if next >= 0 && next-hdr < int64(window/2) { // neighbours are close: read them together
+ 				if win == nil {
+-					win = make([]byte, window)
++					size := window
++					if f.body == nil {
++						size = int(min(int64(window), info.size))
++					}
++					win = make([]byte, size)
+ 				}
+ 				n, rerr := readAt(win, hdr)
+ 				if rerr != nil && rerr != io.EOF || int64(n) < h {
+@@ -4318,17 +4327,21 @@
+ // member and one XOR block. The trailer binds the complete pack and sidecar.
+ func encodePackParity(src io.Reader, size int64, bodySHA string, dst io.Writer) (packParityReport, error) {
+ 	var report packParityReport
+-	sideHash, fullHash, bodyHash := sha256.New(), sha256.New(), sha256.New()
++	sideHash, fullHash := sha256.New(), sha256.New()
++	var bodyDigest []byte
++	var bodySum [sha256.Size]byte
+ 	out := io.MultiWriter(dst, sideHash)
+ 	header := binary.LittleEndian.AppendUint64([]byte(packParityMagic), uint64(size))
+ 	if _, err := out.Write(header); err != nil {
+ 		return report, err
+ 	}
+-	original, parity := make([]byte, packParityBlock), make([]byte, packParityBlock)
++	capacity := min(max(size, 0), packParityBlock)
++	original, parity := make([]byte, capacity), make([]byte, capacity)
++	var checksumBuf [packParityMembers * sha256.Size]byte
+ 	for off := int64(0); off < size; {
+ 		span := min(size-off, packParityStripe)
+ 		members := (span + packParityBlock - 1) / packParityBlock
+-		checksums := make([]byte, 0, members*sha256.Size)
++		checksums := checksumBuf[: 0 : members*sha256.Size]
+ 		blockParity := parity[:min(span, packParityBlock)]
+ 		clear(blockParity)
+ 		for pos := int64(0); pos < span; pos += packParityBlock {
+@@ -4339,8 +4352,18 @@
+ 			sum := sha256.Sum256(block)
+ 			checksums = append(checksums, sum[:]...)
+ 			subtle.XORBytes(blockParity, blockParity, block)
+-			fullHash.Write(block)
+-			bodyHash.Write(block[:min(int64(len(block)), max(0, size-packFooterSize-off-pos))])
++			if bodyDigest == nil {
++				prefix := min(int64(len(block)), max(0, size-packFooterSize-off-pos))
++				fullHash.Write(block[:prefix])
++				block = block[prefix:]
++				if len(block) != 0 {
++					// Sum snapshots the body hash without advancing the state.
++					bodyDigest = fullHash.Sum(bodySum[:0])
++				}
++			}
++			if len(block) != 0 {
++				fullHash.Write(block)
++			}
+ 		}
+ 		if _, err := out.Write(checksums); err != nil {
+ 			return report, err
+@@ -4350,7 +4373,10 @@
+ 		}
+ 		off += span
+ 	}
+-	if hex.EncodeToString(bodyHash.Sum(nil)) != bodySHA {
++	if bodyDigest == nil {
++		bodyDigest = fullHash.Sum(bodySum[:0])
++	}
++	if hex.EncodeToString(bodyDigest) != bodySHA {
+ 		return report, errors.New("pack changed while encoding parity")
+ 	}
+ 	digest := fullHash.Sum(nil)
+@@ -4376,7 +4402,8 @@
+ 	if size < packFixedBytes || sideSize != packParitySize(size) || packSize > size {
+ 		return report, errors.New("pack and parity sizes disagree")
+ 	}
+-	stripe, parity := make([]byte, packParityStripe), make([]byte, packParityBlock)
++	stripe := make([]byte, min(size, packParityStripe))
++	parity := make([]byte, min(size, packParityBlock))
+ 	var checksums [packParityMembers * sha256.Size]byte
+ 	restored := 0
+ 	for off := int64(0); off < size; {
+@@ -9833,6 +9860,11 @@
+ // and digest, and the cache drops every handle whenever the pack snapshot changes.
+ type packHandles struct {
+ 	st *packState
++	// verifyScratch is worker-owned. Its raw view is consumed before the
++	// next read; serving callers never set it.
++	verifyScratch *[]byte
++	verifyDeflate bool
++	verifyDecoded []byte
+ 	// fds: a serving read borrows descriptors from the store's cache
+ 	// (section 4c) instead of opening its own (DF55: a GET whose manifest is a
+ 	// segment record opened and closed the segment every time).
+@@ -9942,7 +9974,19 @@
+ 	}
+ 	e := st.locEntry(sum, loc)
+ 	rh := e.recHdr()
+-	buf := make([]byte, rh+int64(loc.stored))
++	size := int(rh) + int(loc.stored)
++	var buf []byte
++	privateDeflate := h != nil && h.verifyDeflate && f.body == nil && loc.codec == packCodecDeflate
++	if h != nil && h.verifyScratch != nil && f.body == nil && (loc.codec == packCodecRaw || privateDeflate) {
++		b := *h.verifyScratch
++		if cap(b) < size {
++			b = make([]byte, size)
++			*h.verifyScratch = b
++		}
++		buf = b[:size]
++	} else {
++		buf = make([]byte, size)
++	}
+ 	if _, err := f.ReadAt(buf, int64(loc.off)-rh); err != nil {
+ 		h.close()
+ 		return nil, fmt.Errorf("pack: reading chunk %x: %w", sum, err)
+@@ -9963,9 +10007,17 @@
+ 	}
+ 	// Maintenance and verification read through handles and also prove a blocked record's table.
+ 	maint := h != nil && h.fds == nil
+-	data, err := decodePackPayloadD(loc.codec, buf[rh:], loc.logical, sum, nil, st.dictFor(loc.pack), maint)
++	var dst []byte
++	if privateDeflate {
++		n := int(loc.logical)
++		if cap(h.verifyDecoded) < n {
++			h.verifyDecoded = make([]byte, n)
++		}
++		dst = h.verifyDecoded[:n]
++	}
++	data, err := decodePackPayloadD(loc.codec, buf[rh:], loc.logical, sum, dst, st.dictFor(loc.pack), maint)
+ 	if err != nil && f.refetch(buf, int64(loc.off)-rh, func() bool {
+-		data, err = decodePackPayloadD(loc.codec, buf[rh:], loc.logical, sum, nil, st.dictFor(loc.pack), maint)
++		data, err = decodePackPayloadD(loc.codec, buf[rh:], loc.logical, sum, dst, st.dictFor(loc.pack), maint)
+ 		return err == nil
+ 	}) {
+ 		err = nil
+@@ -37778,7 +37830,14 @@
+ 	if deep {
+ 		block = 16
+ 	}
+-	parallelForState(n, maintWorkers(), block, func() *packHandles { return &packHandles{} }, (*packHandles).close,
++	parallelForState(n, maintWorkers(), block, func() *packHandles {
++		h := &packHandles{}
++		if deep {
++			h.verifyScratch = new([]byte)
++			h.verifyDeflate = true
++		}
++		return h
++	}, (*packHandles).close,
+ 		func(h *packHandles, k int) {
+ 			i := order[k]
+ 			if proven != nil && proven[i] {
+@@ -38641,7 +38700,9 @@
+ 		bad[i] = true
+ 	}
+ 	found := make([][]VerifyIssue, len(uuids))
+-	parallelForState(len(uuids), maintWorkers(), 4, func() *packHandles { return &packHandles{} }, (*packHandles).close,
++	parallelForState(len(uuids), maintWorkers(), 4, func() *packHandles {
++		return &packHandles{verifyScratch: new([]byte), verifyDeflate: true}
++	}, (*packHandles).close,
+ 		func(h *packHandles, k int) {
+ 			id := uuids[k]
+ 			m := rr.manifests[id]
+@@ -94038,6 +94099,7 @@
+ // verifyBodiesDeep reconstructs every live body through the production
+ // resolver (no cache) and compares length and SHA-256.
+ func (s *Store) verifyBodiesDeep(rr reachabilityResult, res *VerifyResult) {
++	var scratch []byte
+ 	for _, hx := range rr.AuthLive {
+ 		sha, _ := decodeHexSHA256(hx)
+ 		ctx := s.newAuthScanCtx()
+@@ -94045,7 +94107,11 @@
+ 		if err == nil {
+ 			h := sha256.New()
+ 			var n int64
+-			buf := make([]byte, authReadPiece)
++			need := int(min(max(0, body.Size()), authReadPiece))
++			if cap(scratch) < need {
++				scratch = make([]byte, need)
++			}
++			buf := scratch[:need]
+ 			for off := int64(0); off < body.Size() && err == nil; {
+ 				k := int(min(int64(len(buf)), body.Size()-off))
+ 				var rk int
+@@ -105916,7 +105982,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1f22c2ed799a891ce982ca1ca1291701b654ff65c1ce12182f549619663dda5e"
++const rgProducerSource = "053117fa0b6c2177bde3a4929dc2010e91add775eddbd824a91724c7d4916b39"
+ 
+ // END rgProducerSource
+ 

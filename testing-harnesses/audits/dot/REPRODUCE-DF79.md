@@ -30,3 +30,10 @@ the test-only engine. All seven preparation modes was tested
 from fresh, fetched read-only refs and reconstructed byte-identical
 engine sources from the original runs. Preparation is not a fresh
 test or build result; the original receipts are in the audit folders.
+
+Additional modes: `parity` runs the standalone parity generation and
+restore qualification; `authority` runs the private serial scratch
+qualification for authority bodies; `verify-all` applies the single
+integrated patch and runs all four selected verification scopes.
+The last two modes also prepare the pinned net/http tar automatically.
+Use a fresh private work directory for each mode.

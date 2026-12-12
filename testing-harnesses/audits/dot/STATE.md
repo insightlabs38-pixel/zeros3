@@ -1,6 +1,13 @@
 # Audit checkpoint
 
-## Current checkpoint · DF77/78
+## Current checkpoint · DF79
+
+- Read-only development pin: `research/next` at `22ab85f50dd6e1d7c6a92a99bb0d6b90ff62caf1`, engine blob `5823528b8c2670ef6a7b602fae92f91b3bad5fd9`. Publication artifacts only on `audit/dot`.
+- [Verification bundle](MA1891/) covers ordinary deep Verify, physical sealed scrub, parity generation/recovery, and serial authority scratch. [Reproduction](REPRODUCE-DF79.md) has separate and combined modes; [physical storage and carry portfolio](DF79-PORTFOLIO.md) remains independent.
+- Retained [parity economics](LR611/), [fixed-rate and separate-process scheduling controls](LR612/), and [authority scratch holdout](MA1890/). No parity geometry, worker policy, or foreground scheduling default was changed. [Frontier ideas and decision boundaries](IDEAS-DF79-VERIFY.md).
+- Next evidence: representation-root allocation and inventory scans, independent authority worker tests with foreground reads, and publication only after native validation.
+
+## Earlier checkpoint · DF77/78
 
 - 2026-12-11 23:48 UTC. Read-only pin: `research/next` at `6f3505b4ce112793e6ea6245bd2485b0f8933416`, engine blob `4eda202b6796f965c3d532772ecff10648ae3a61`. Audit artifacts only on `audit/dot`. Older dates and lease text below are historical.
 - [Handoff](AUDIT-HANDOFF-DF7778.md). [MA1658](MA1658/RESULT.md) bundles startup changes and supersedes its three standalones; [MA1657](MA1657/RESULT.md) observed about 38% less allocated bytes on both dense opens, 5–15% on mixed widths, 120 exact signed responses.
