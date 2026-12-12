@@ -1,0 +1,3 @@
+# MA2205: Keep only intersecting rows in the remote decode table
+
+No changed bytes were found across 648 signed warm-page responses on actual blocked records with 4 KiB blocks. The candidate validates every row but materializes only those intersecting the requested range; the prefetch path is stock. In 4 KiB reads, retained rows dropped 179→24 per batch of 12; in wider ranges, 173→111. Paired allocation ratios 0.986 and 0.880×; wall 1.005 and 0.982×. Whole-file control parses no tables through this function; measured variation is not attributable to the narrow path alone. Keep as experimental until the larger-range allocation result survives a second codec and avoids a shared-decoder regression.

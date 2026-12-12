@@ -1,0 +1,64 @@
+=== RUN   TestMA2205SignedShortDecodeTable
+2026/12/12 10:18:24 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 10:18:24 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 10:18:24 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 10:18:24 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 10:18:24 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 10:18:24 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2205_test.go:91: MA2205 row lane=whole rep=0 mode=0 signed=12 rows=0 kept=0 alloc=87432280 wall=102571360
+    ma2205_test.go:91: MA2205 row lane=whole rep=0 mode=1 signed=12 rows=0 kept=0 alloc=77834008 wall=108784214
+    ma2205_test.go:91: MA2205 row lane=whole rep=1 mode=1 signed=12 rows=0 kept=0 alloc=80551880 wall=112138740
+    ma2205_test.go:91: MA2205 row lane=whole rep=1 mode=0 signed=12 rows=0 kept=0 alloc=79143280 wall=106270794
+    ma2205_test.go:91: MA2205 row lane=whole rep=2 mode=0 signed=12 rows=0 kept=0 alloc=89011648 wall=142936213
+    ma2205_test.go:91: MA2205 row lane=whole rep=2 mode=1 signed=12 rows=0 kept=0 alloc=101471504 wall=137162091
+    ma2205_test.go:91: MA2205 row lane=whole rep=3 mode=1 signed=12 rows=0 kept=0 alloc=76515432 wall=105891690
+    ma2205_test.go:91: MA2205 row lane=whole rep=3 mode=0 signed=12 rows=0 kept=0 alloc=79174184 wall=103646289
+    ma2205_test.go:91: MA2205 row lane=whole rep=4 mode=0 signed=12 rows=0 kept=0 alloc=69575816 wall=106763964
+    ma2205_test.go:91: MA2205 row lane=whole rep=4 mode=1 signed=12 rows=0 kept=0 alloc=75278848 wall=491361598
+    ma2205_test.go:91: MA2205 row lane=whole rep=5 mode=1 signed=12 rows=0 kept=0 alloc=77932088 wall=113669157
+    ma2205_test.go:91: MA2205 row lane=whole rep=5 mode=0 signed=12 rows=0 kept=0 alloc=56978424 wall=103417720
+    ma2205_test.go:91: MA2205 row lane=whole rep=6 mode=0 signed=12 rows=0 kept=0 alloc=98613128 wall=110041900
+    ma2205_test.go:91: MA2205 row lane=whole rep=6 mode=1 signed=12 rows=0 kept=0 alloc=57079600 wall=105759014
+    ma2205_test.go:91: MA2205 row lane=whole rep=7 mode=1 signed=12 rows=0 kept=0 alloc=90293088 wall=117720248
+    ma2205_test.go:91: MA2205 row lane=whole rep=7 mode=0 signed=12 rows=0 kept=0 alloc=76515200 wall=100371358
+    ma2205_test.go:91: MA2205 row lane=whole rep=8 mode=0 signed=12 rows=0 kept=0 alloc=89044616 wall=111067675
+    ma2205_test.go:91: MA2205 row lane=whole rep=8 mode=1 signed=12 rows=0 kept=0 alloc=57079992 wall=99636997
+    ma2205_test.go:91: MA2205 row lane=partial rep=0 mode=0 signed=12 rows=179 kept=179 alloc=589344 wall=3187879
+    ma2205_test.go:91: MA2205 row lane=partial rep=0 mode=1 signed=12 rows=179 kept=24 alloc=478856 wall=2748372
+    ma2205_test.go:91: MA2205 row lane=partial rep=1 mode=1 signed=12 rows=179 kept=24 alloc=478856 wall=2410783
+    ma2205_test.go:91: MA2205 row lane=partial rep=1 mode=0 signed=12 rows=179 kept=179 alloc=485848 wall=2561306
+    ma2205_test.go:91: MA2205 row lane=partial rep=2 mode=0 signed=12 rows=179 kept=179 alloc=485880 wall=2830626
+    ma2205_test.go:91: MA2205 row lane=partial rep=2 mode=1 signed=12 rows=179 kept=24 alloc=513784 wall=2022308
+    ma2205_test.go:91: MA2205 row lane=partial rep=3 mode=1 signed=12 rows=179 kept=24 alloc=478856 wall=2497314
+    ma2205_test.go:91: MA2205 row lane=partial rep=3 mode=0 signed=12 rows=179 kept=179 alloc=485880 wall=2418747
+    ma2205_test.go:91: MA2205 row lane=partial rep=4 mode=0 signed=12 rows=179 kept=179 alloc=486280 wall=1863738
+    ma2205_test.go:91: MA2205 row lane=partial rep=4 mode=1 signed=12 rows=179 kept=24 alloc=478856 wall=2401811
+    ma2205_test.go:91: MA2205 row lane=partial rep=5 mode=1 signed=12 rows=179 kept=24 alloc=478968 wall=2140212
+    ma2205_test.go:91: MA2205 row lane=partial rep=5 mode=0 signed=12 rows=179 kept=179 alloc=518616 wall=2691511
+    ma2205_test.go:91: MA2205 row lane=partial rep=6 mode=0 signed=12 rows=179 kept=179 alloc=485896 wall=2332341
+    ma2205_test.go:91: MA2205 row lane=partial rep=6 mode=1 signed=12 rows=179 kept=24 alloc=548712 wall=2342851
+    ma2205_test.go:91: MA2205 row lane=partial rep=7 mode=1 signed=12 rows=179 kept=24 alloc=478856 wall=2509117
+    ma2205_test.go:91: MA2205 row lane=partial rep=7 mode=0 signed=12 rows=179 kept=179 alloc=485864 wall=2112194
+    ma2205_test.go:91: MA2205 row lane=partial rep=8 mode=0 signed=12 rows=179 kept=179 alloc=485912 wall=2007065
+    ma2205_test.go:91: MA2205 row lane=partial rep=8 mode=1 signed=12 rows=179 kept=24 alloc=478856 wall=2319937
+    ma2205_test.go:91: MA2205 row lane=wide rep=0 mode=0 signed=12 rows=173 kept=173 alloc=23874008 wall=38766359
+    ma2205_test.go:91: MA2205 row lane=wide rep=0 mode=1 signed=12 rows=173 kept=111 alloc=18319088 wall=38890241
+    ma2205_test.go:91: MA2205 row lane=wide rep=1 mode=1 signed=12 rows=173 kept=111 alloc=21008928 wall=42809795
+    ma2205_test.go:91: MA2205 row lane=wide rep=1 mode=0 signed=12 rows=173 kept=173 alloc=23874512 wall=38461245
+    ma2205_test.go:91: MA2205 row lane=wide rep=2 mode=0 signed=12 rows=173 kept=173 alloc=23911376 wall=39614254
+    ma2205_test.go:91: MA2205 row lane=wide rep=2 mode=1 signed=12 rows=173 kept=111 alloc=18251136 wall=38914984
+    ma2205_test.go:91: MA2205 row lane=wide rep=3 mode=1 signed=12 rows=173 kept=111 alloc=25250840 wall=40610419
+    ma2205_test.go:91: MA2205 row lane=wide rep=3 mode=0 signed=12 rows=173 kept=173 alloc=26597944 wall=46048467
+    ma2205_test.go:91: MA2205 row lane=wide rep=4 mode=0 signed=12 rows=173 kept=173 alloc=23638752 wall=38651727
+    ma2205_test.go:91: MA2205 row lane=wide rep=4 mode=1 signed=12 rows=173 kept=111 alloc=18251336 wall=36781840
+    ma2205_test.go:91: MA2205 row lane=wide rep=5 mode=1 signed=12 rows=173 kept=111 alloc=23902560 wall=37627790
+    ma2205_test.go:91: MA2205 row lane=wide rep=5 mode=0 signed=12 rows=173 kept=173 alloc=23941320 wall=41396214
+    ma2205_test.go:91: MA2205 row lane=wide rep=6 mode=0 signed=12 rows=173 kept=173 alloc=23570840 wall=36578778
+    ma2205_test.go:91: MA2205 row lane=wide rep=6 mode=1 signed=12 rows=173 kept=111 alloc=18318624 wall=35232815
+    ma2205_test.go:91: MA2205 row lane=wide rep=7 mode=1 signed=12 rows=173 kept=111 alloc=21278856 wall=36521427
+    ma2205_test.go:91: MA2205 row lane=wide rep=7 mode=0 signed=12 rows=173 kept=173 alloc=20977888 wall=35658616
+    ma2205_test.go:91: MA2205 row lane=wide rep=8 mode=0 signed=12 rows=173 kept=173 alloc=25116880 wall=34965722
+    ma2205_test.go:91: MA2205 row lane=wide rep=8 mode=1 signed=12 rows=173 kept=111 alloc=26630616 wall=36362952
+--- PASS: TestMA2205SignedShortDecodeTable (3.64s)
+PASS
+ok  	zeros3	3.654s
