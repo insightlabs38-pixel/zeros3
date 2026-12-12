@@ -50,9 +50,9 @@ case "$mode" in
   run='^Test(MA1906DurableSimilarityWriteExact|AuthoritySimilarityRefresh|AuthoritySimilarityPublicationRecovery|AuthoritySimilarityCompaction|DF45ProducerIdentity)$'
   ;;
  query)
-  read_audit MA1939/df79-private-posting-query-scratch.patch | patch --batch --fuzz=0 -p1
-  read_audit MA1939/ma1939_test.go >ma1939_test.go
-  run='^Test(MA1939PostingScratchOwnership|C15SimilarityRunGeometry|AuthoritySimilarity(RunLookup|HotPostingsAcrossRuns|HotPostingsRetainOlderScopedBase|IndexedCandidatesScopeAndFallback|QueryBoundsResidentDirectories|Compaction|Refresh)|DF45ProducerIdentity)$'
+  read_audit MA1945/df79-owned-target-posting-scratch.patch | patch --batch --fuzz=0 -p1
+  read_audit MA1945/ma1945_test.go >ma1945_test.go
+  run='^Test(MA1945PostingScratchOwnership|C15SimilarityRunGeometry|AuthoritySimilarity(RunLookup|HotPostingsAcrossRuns|HotPostingsRetainOlderScopedBase|IndexedCandidatesScopeAndFallback|QueryBoundsResidentDirectories|Compaction|Refresh|OneTargetUsesPriorGeneration|UsesScopedAliasForIndexedDiscovery)|DF45ProducerIdentity)$'
   ;;
  metadata)
   read_audit MA1932/df79-reviewed-similarity-metadata-portfolio.patch | patch --batch --fuzz=0 -p1

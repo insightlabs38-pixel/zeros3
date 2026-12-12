@@ -1,0 +1,142 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -95600,8 +95600,9 @@
+ 	}
+ 	score := make(map[int]int)
+ 	resolved := make(map[uint32]int)
++	var lookupScratch authSimilarityLookupScratch
+ 	for _, feature := range sk {
+-		best, err := q.postingWindow(feature, authSimilarityRunScanLimit)
++		best, err := q.postingWindowScratch(feature, authSimilarityRunScanLimit, &lookupScratch)
+ 		if err != nil {
+ 			return nil, err
+ 		}
+@@ -98761,6 +98762,19 @@
+ }
+ 
+ func (r *authSimilarityRun) lookupNewest(feature uint64, limit int) ([]uint32, error) {
++	return r.lookupNewestScratch(feature, limit, nil)
++}
++
++type authSimilarityLookupScratch struct {
++	bounds  [8]byte
++	raw     [authSimilarityRunScanLimit * authSimilarityMaxEntry]byte
++	matches [authSimilarityRunScanLimit]uint32
++}
++
++// A caller supplying private scratch must consume the ID slice immediately.
++func (r *authSimilarityRun) lookupNewestScratch(feature uint64, limit int, scratch *authSimilarityLookupScratch) ([]uint32, error) {
++	borrowed := scratch != nil
++
+ 	bucket := feature >> (64 - r.prefix)
+ 	want := feature & r.mask
+ 	if limit <= 0 {
+@@ -98770,7 +98784,12 @@
+ 	if r.directory != nil {
+ 		start, end = r.directory[bucket], r.directory[bucket+1]
+ 	} else {
+-		var bounds [8]byte
++		var bounds []byte
++		if borrowed {
++			bounds = scratch.bounds[:]
++		} else {
++			bounds = make([]byte, 8)
++		}
+ 		if _, err := r.src.ReadAt(bounds[:], int64(r.header)+int64(bucket)*4); err != nil {
+ 			return nil, err
+ 		}
+@@ -98784,7 +98803,12 @@
+ 		// Only the newest matches are needed. Find their upper bound, then
+ 		// read a bounded suffix which may also contain preceding features.
+ 		lo, hi := start, end
+-		var entry [authSimilarityMaxEntry]byte
++		var entry []byte
++		if borrowed {
++			entry = scratch.raw[:authSimilarityMaxEntry]
++		} else {
++			entry = make([]byte, authSimilarityMaxEntry)
++		}
+ 		for lo < hi {
+ 			mid := lo + (hi-lo)/2
+ 			if _, err := r.src.ReadAt(entry[:r.entry], r.base+int64(mid)*int64(r.entry)); err != nil {
+@@ -98807,12 +98831,20 @@
+ 	if n == 0 {
+ 		return nil, nil
+ 	}
+-	var raw [authSimilarityRunScanLimit * authSimilarityMaxEntry]byte
++	var raw []byte
++	if borrowed {
++		raw = scratch.raw[:]
++	} else {
++		raw = make([]byte, authSimilarityRunScanLimit*authSimilarityMaxEntry)
++	}
+ 	if _, err := r.src.ReadAt(raw[:n*r.entry], r.base+int64(start)*int64(r.entry)); err != nil {
+ 		return nil, err
+ 	}
+ 	var matches [authSimilarityRunScanLimit]uint32
+ 	ids := matches[:0]
++	if borrowed {
++		ids = scratch.matches[:0]
++	}
+ 	var prev uint32
+ 	for i := range n {
+ 		at := i * r.entry
+@@ -98832,7 +98864,15 @@
+ 	if len(ids) == 0 {
+ 		return nil, nil
+ 	}
+-	return slices.Clone(ids[max(0, len(ids)-limit):]), nil
++	startID := max(0, len(ids)-limit)
++	// Name the borrowed array explicitly. Returning ids here would
++	// also make the standalone local array escape on every run.
++	if borrowed {
++		return scratch.matches[startID:len(ids)], nil
++	}
++	owned := make([]uint32, len(ids)-startID)
++	copy(owned, ids[startID:])
++	return owned, nil
+ }
+ 
+ func inspectAuthSimilarityRun(args []string, out io.Writer) error {
+@@ -100200,14 +100240,20 @@
+ }
+ 
+ func (q *authSimilarityQuery) postingWindow(feature uint64, limit int) ([]uint32, error) {
++	var scratch authSimilarityLookupScratch
++	return q.postingWindowScratch(feature, limit, &scratch)
++}
++
++func (q *authSimilarityQuery) postingWindowScratch(feature uint64, limit int, scratch *authSimilarityLookupScratch) ([]uint32, error) {
+ 	scanLimit := min(limit+len(q.report.retired), authSimilarityRunScanLimit)
+ 	var best []uint32
++
+ 	for i := len(q.runs) - 1; i >= 0; i-- {
+ 		run := q.runs[i]
+ 		if len(best) == scanLimit && run.highestID <= best[0] {
+ 			continue
+ 		}
+-		ids, err := run.lookupNewest(feature, scanLimit)
++		ids, err := run.lookupNewestScratch(feature, scanLimit, scratch)
+ 		if err != nil {
+ 			return nil, err
+ 		}
+@@ -102820,8 +102866,9 @@
+ 	target := g.nodes[v]
+ 	score := make(map[int32]int)
+ 	resolved := make(map[uint32]int32)
++	var lookupScratch authSimilarityLookupScratch
+ 	for _, feature := range target.sk {
+-		ids, err := q.postingWindow(feature, authSimilarityRunScanLimit)
++		ids, err := q.postingWindowScratch(feature, authSimilarityRunScanLimit, &lookupScratch)
+ 		if err != nil {
+ 			return nil, err
+ 		}
+@@ -105916,7 +105963,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1f22c2ed799a891ce982ca1ca1291701b654ff65c1ce12182f549619663dda5e"
++const rgProducerSource = "a77a4740565343c1d3fbdbde22376e8890571ba6982a4787ef789b4f8d843abe"
+ 
+ // END rgProducerSource
+ 

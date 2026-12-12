@@ -1,0 +1,36 @@
+Baseline engine blob: 5823528b8c2670ef6a7b602fae92f91b3bad5fd9
+Candidate engine blob: d6325b364f1db26d2467288008ca78dcb6cea0a6
+Producer sums unchanged; patch zero-fuzz exact.
+Focused:
+--- PASS: TestMA1945PostingScratchOwnership (0.00s)
+--- PASS: TestC15SimilarityRunGeometry (0.07s)
+--- PASS: TestDF45ProducerIdentity (4.02s)
+--- PASS: TestAuthoritySimilarityRunLookup (0.00s)
+--- PASS: TestAuthoritySimilarityHotPostingsAcrossRuns (0.01s)
+--- PASS: TestAuthoritySimilarityRefresh (0.06s)
+--- PASS: TestAuthoritySimilarityCompaction (0.06s)
+--- PASS: TestAuthoritySimilarityIndexedCandidatesScopeAndFallback (0.03s)
+--- PASS: TestAuthoritySimilarityHotPostingsRetainOlderScopedBase (0.22s)
+--- PASS: TestAuthoritySimilarityUsesScopedAliasForIndexedDiscovery (0.11s)
+--- PASS: TestAuthoritySimilarityQueryBoundsResidentDirectories (0.02s)
+--- PASS: TestAuthoritySimilarityOneTargetUsesPriorGeneration (0.14s)
+Race:
+--- PASS: TestMA1945PostingScratchOwnership (0.00s)
+--- PASS: TestC15SimilarityRunGeometry (0.69s)
+--- PASS: TestAuthoritySimilarityRunLookup (0.03s)
+--- PASS: TestAuthoritySimilarityHotPostingsAcrossRuns (0.07s)
+--- PASS: TestAuthoritySimilarityRefresh (0.19s)
+--- PASS: TestAuthoritySimilarityCompaction (0.33s)
+--- PASS: TestAuthoritySimilarityIndexedCandidatesScopeAndFallback (0.10s)
+--- PASS: TestAuthoritySimilarityHotPostingsRetainOlderScopedBase (0.96s)
+--- PASS: TestAuthoritySimilarityUsesScopedAliasForIndexedDiscovery (0.51s)
+--- PASS: TestAuthoritySimilarityQueryBoundsResidentDirectories (0.02s)
+--- PASS: TestAuthoritySimilarityOneTargetUsesPriorGeneration (1.88s)
+Linux amd64 build:
+	build	GOARCH=amd64
+	build	GOOS=linux
+43d5356012166a34e9325f289039a29f413d5fb8eb68ffbabbd062111bb9e4a8
+Linux arm64 build:
+	build	GOARCH=arm64
+	build	GOOS=linux
+33286eb45bed18a46e105d5e07e5edc3ca571523fc65f988578ce425698b2340
