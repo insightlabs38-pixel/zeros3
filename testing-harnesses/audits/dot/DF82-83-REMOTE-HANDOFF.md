@@ -1,27 +1,23 @@
-# DF82/83 verified remote-read work
+# DF82/83 verified remote-read and offload work
 
-Read-only baseline `0796cc9ed88035b0f0ab2eb330faddd6a65dd936`, engine `649a7525f33c60466fbab33a24e5dac106814c97`. Audit-branch artifacts, not deployed defaults. The test endpoint is loopback. See LR719 for the research rationale.
+Read-only `research/next` baseline `0796cc9ed88035b0f0ab2eb330faddd6a65dd936`, engine `649a7525f33c60466fbab33a24e5dac106814c97`. These are `audit/dot` artifacts, not deployed defaults. All service tests use a loopback endpoint. Linux arm64 was cross-built, not run.
 
-| Area | Evidence and decision |
+| Ready to review | Evidence |
 | --- | --- |
-| Fixed verified-slice cache | MA2317/18: clean original A/B at equal budget. MA2320/21/22: 256 KiB has a measurable 2 MiB whole-cache capacity cost; a smaller reserve helps some mixes but still blocks 123 KiB entries. Do not make the original carve-out a blanket default. |
-| Borrowed verified slices | MA2325 and MA2327 preserve incumbent whole-cache capacity; same-shard reclaim and epoch fencing passed race. Mixed traffic saved 8–11% backend bytes in steady tests and 6–8% over phase changes; whole-read return waves can fetch more because narrower preceding reads did not promote whole chunks. MA2326: two places bring little mixed benefit, leave out. |
-| Compact sidecar directory | MA2328: dense offset vector used 52–57% less parser allocation and 16–22% less lookup CPU on eight genuine sidecars. MA2330 exact signed replay had unchanged remote bytes; whole-request speed was mixed. Keep scoped as metadata. |
-| Not selected | MA2319 pointer-slice reuse gave under 1% alloc-count improvement. Fixed slice accounting diagnostics MA2324 remain an optional patch for the fixed layout, not evidence for borrowing. |
+| [MA2332 compact sidecar directory](ma2332/README.md) | 52–57% less parsing allocation, 16–22% less lookup CPU across eight real sidecars. Exact signed replay did not move fewer remote bytes. |
+| [MA2334 verified slice borrowing](ma2334/README.md) | Exact clean phase test MA2337 saved 4.6–7.7% backend bytes across mixed phases, with some larger first-return whole waves. Preserves incumbent whole capacity. Fixed reservations do not. |
+| [MA2340 exact constant-time LRU](ma2340/README.md) | Preserves eviction order. MA2339 repeated-short wall fell 5–14% with 2,048 preloaded aliases; rotated and whole were mixed. |
+| [MA2344 optional reader bundle](ma2344/README.md) | All three reader changes together, 9 focus/4 race and both Linux builds. MA2346 did not reproduce the initial cold whole-read outlier. Do not add their measured improvements. |
+| [MA2347 one-arena sidecar writer](ma2347/README.md) | Same sidecars, 40–57% less builder allocation on two native pack families and 26–29% fewer ReaderAt calls. Independent of reader changes; no full offload throughput claim. |
 
-## Staged, not yet qualified
+## Current follow-ups
 
-- MA2331 compares exact equivalent MRU/LRU bookkeeping on real verified sidecars under different numbers of resident keys. It is an experiment, not a new eviction policy.
-- MA2332 is a clean compact-directory candidate: one backing allocation for dense heads and data starts, unchanged byte/digest contracts and existing cache-limit semantics. Use the test generator and wait for focus, race and both build receipts before taking its patch.
-- MA2333 isolates stack scratch for the remote block-table parse. Do not infer a whole-read win from the parser micro alone.
-- MA2334 strips test toggles from single-choice borrowing and checks the clean candidate's budget, expiry, purge, retirement, same-shard priority, signed readback and producer identity.
+- [MA2351](ma2351/README.md): real multi-pack layouts; 9–11% lower process CPU with 24 selected IDs out of 216, exact order and cohorts. Broad timing near controls.
+- [MA2354](ma2354/README.md): binary liveness removes a binary-to-hex-to-binary round trip. Exact plans with an actual kept inline metadata pack; 25–28% lower allocated bytes. MA2357 clean two-call patch is in qualification. MA2359 tests the more aggressive targeted metadata lookup on real resident/persisted locators before considering it.
+- [MA2353](ma2353/README.md): bounded benchmark client reduced its own allocation and clarified LZRC CPU; not an engine speedup. [MA2352](ma2352/README.md) fixed-width trees and [MA2355](ma2355/README.md) overlap copy not selected.
+- [MA2358](ma2358/README.md): whole-record prefetch bypass of a discarded partial-read index result, signed A/A and partial controls staged. No result until native receipts.
+- [LR722](lr722/README.md), [LR723](lr723/README.md) and [LR724](lr724/README.md) document primary implementation and recent storage studies with stated applicability.
 
-Restore from the pinned root source and the individual published harness folders. `ma2328/fetch-fixtures.sh` pins the two public tarballs. Stop any duplicate run if the exact phase receipt already exists; these staged scripts do not count as completed validation. New evidence replaces the pertinent line above.
+## Recovery
 
-## Verified and staged follow-ons
-
-- [MA2332](ma2332/README.md): clean dense-sidecar patch, focused and race checks plus both Linux builds. [MA2335](ma2335/README.md) shows that tightening the sidecar budget at an equal byte number can force all requests in a just-fitting loop to reparse, so it is intentionally excluded.
-- [MA2334](ma2334/README.md): clean single-choice verified span borrowing patch, focused signed lifecycle, race and both Linux builds. Exact clean replay MA2337 is staged.
-- [MA2331](ma2331/README.md): intrusive LRU kept the exact order and removed a linear search/copy on cached directory access. Do not interpret the hot microbenchmark as whole-object throughput; MA2339 runs signed requests with zero versus 2,048 preloaded authentic sidecar aliases. MA2340 prepares the exact clean order-only patch.
-- [MA2336](ma2336/README.md): remote block-table scratch corrected control, 3→1 parser allocations on eligible tables but no durable serving speedup; not selected. MA2338 examines separately whether offload writers can read table and dictionary bytes directly into the sidecar output arena rather than allocate/copy a temporary for each.
-- [Recovery](run-tools/REMOTE-RECOVERY.md) was tested into a fresh temporary root with 350 source blobs and 43 audit files. It does not rerun tests or change Git refs.
+[The recovery procedure](run-tools/REMOTE-RECOVERY.md) was tested from Git into an empty directory with 350 source blobs and 43 audit files. MA2328 pins both public fixture tarballs. Recover source and exact experiment scripts before retrying; for a completed stage retain source/command receipt and raw checks instead of redoing it.
