@@ -1,0 +1,123 @@
+=== RUN   TestMA2370WholeSidecar
+=== RUN   TestMA2370WholeSidecar/nginx-1.28.3.tar.gz
+2026/12/12 15:59:04 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 15:59:04 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestMA2370WholeSidecar/nginx-1.28.3.tar.gz/rep-0-native-true
+2026/12/12 15:59:05 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 15:59:08 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 15:59:08 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 15:59:08 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 15:59:08 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 15:59:08 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2370_test.go:231: MA2370 row source=nginx-1.28.3.tar.gz native=true rep=0 mode=0 budget=0 total=8388608 seq=0 mbit=1000 workers=8 kind=4k requests=48 gets=44 bytes=1028718 invalidated=0 evictions=0 retries=0 pending_at_end=0 index_slots=4 index_bytes=45687 alloc=13802176 allocs=26198 cpu=70475000 wall=51931186 p50=5038237 p95=23209973
+    ma2370_test.go:231: MA2370 row source=nginx-1.28.3.tar.gz native=true rep=0 mode=0 budget=0 total=8388608 seq=1 mbit=1000 workers=8 kind=4k requests=48 gets=8 bytes=131072 invalidated=0 evictions=0 retries=0 pending_at_end=0 index_slots=4 index_bytes=45687 alloc=7625896 allocs=13219 cpu=47908000 wall=25056805 p50=2692978 p95=12798254
+2026/12/12 15:59:08 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2370_test.go:231: MA2370 row source=nginx-1.28.3.tar.gz native=true rep=0 mode=0 budget=0 total=8388608 seq=0 mbit=1000 workers=8 kind=rotated-4k requests=48 gets=44 bytes=1028718 invalidated=0 evictions=0 retries=0 pending_at_end=0 index_slots=4 index_bytes=45687 alloc=10735008 allocs=25313 cpu=55743000 wall=31426504 p50=5054061 p95=7614391
+    ma2370_test.go:231: MA2370 row source=nginx-1.28.3.tar.gz native=true rep=0 mode=0 budget=0 total=8388608 seq=1 mbit=1000 workers=8 kind=rotated-4k requests=48 gets=13 bytes=229376 invalidated=0 evictions=0 retries=0 pending_at_end=0 index_slots=4 index_bytes=45687 alloc=8937408 allocs=14560 cpu=39116000 wall=19866185 p50=2223457 p95=6940965
+2026/12/12 15:59:08 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2370_test.go:231: MA2370 row source=nginx-1.28.3.tar.gz native=true rep=0 mode=0 budget=0 total=8388608 seq=0 mbit=1000 workers=8 kind=whole requests=48 gets=33 bytes=1290862 invalidated=0 evictions=0 retries=0 pending_at_end=0 index_slots=4 index_bytes=45687 alloc=12875048 allocs=23141 cpu=113070000 wall=65139308 p50=10338971 p95=16927295
+    ma2370_test.go:231: MA2370 row source=nginx-1.28.3.tar.gz native=true rep=0 mode=0 budget=0 total=8388608 seq=1 mbit=1000 workers=8 kind=whole requests=48 gets=0 bytes=0 invalidated=0 evictions=0 retries=0 pending_at_end=0 index_slots=4 index_bytes=45687 alloc=8559224 allocs=10592 cpu=62724000 wall=31577493 p50=3533942 p95=14861454
+=== RUN   TestMA2370WholeSidecar/nginx-1.28.3.tar.gz/rep-0-native-false
+2026/12/12 15:59:08 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 15:59:08 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 15:59:08 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 15:59:08 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 15:59:08 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 15:59:08 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2370_test.go:231: MA2370 row source=nginx-1.28.3.tar.gz native=false rep=0 mode=0 budget=0 total=8388608 seq=0 mbit=1000 workers=8 kind=4k requests=48 gets=57 bytes=1130496 invalidated=0 evictions=0 retries=0 pending_at_end=0 index_slots=4 index_bytes=62104 alloc=12646000 allocs=29709 cpu=30069000 wall=31026336 p50=4037875 p95=8730821
+    ma2370_test.go:231: MA2370 row source=nginx-1.28.3.tar.gz native=false rep=0 mode=0 budget=0 total=8388608 seq=1 mbit=1000 workers=8 kind=4k requests=48 gets=22 bytes=409600 invalidated=0 evictions=0 retries=0 pending_at_end=0 index_slots=4 index_bytes=62104 alloc=7494944 allocs=16913 cpu=18806000 wall=12097895 p50=1200751 p95=4443189
+2026/12/12 15:59:08 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2370_test.go:231: MA2370 row source=nginx-1.28.3.tar.gz native=false rep=0 mode=0 budget=0 total=8388608 seq=0 mbit=1000 workers=8 kind=rotated-4k requests=48 gets=57 bytes=1130496 invalidated=0 evictions=0 retries=0 pending_at_end=0 index_slots=4 index_bytes=62104 alloc=8598904 allocs=28478 cpu=26687000 wall=30979562 p50=4034419 p95=6933985
+    ma2370_test.go:231: MA2370 row source=nginx-1.28.3.tar.gz native=false rep=0 mode=0 budget=0 total=8388608 seq=1 mbit=1000 workers=8 kind=rotated-4k requests=48 gets=27 bytes=442368 invalidated=0 evictions=0 retries=0 pending_at_end=0 index_slots=4 index_bytes=62104 alloc=8105824 allocs=18281 cpu=19354000 wall=12694150 p50=653305 p95=5748546
+2026/12/12 15:59:08 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2370_test.go:231: MA2370 row source=nginx-1.28.3.tar.gz native=false rep=0 mode=0 budget=0 total=8388608 seq=0 mbit=1000 workers=8 kind=whole requests=48 gets=36 bytes=1720320 invalidated=0 evictions=0 retries=0 pending_at_end=0 index_slots=0 index_bytes=0 alloc=14992184 allocs=23508 cpu=50180000 wall=35606906 p50=5415219 p95=11878643
+    ma2370_test.go:231: MA2370 row source=nginx-1.28.3.tar.gz native=false rep=0 mode=0 budget=0 total=8388608 seq=1 mbit=1000 workers=8 kind=whole requests=48 gets=0 bytes=0 invalidated=0 evictions=0 retries=0 pending_at_end=0 index_slots=0 index_bytes=0 alloc=6414480 allocs=10149 cpu=23841000 wall=11978031 p50=1433773 p95=4375534
+=== RUN   TestMA2370WholeSidecar/zstd-1.5.7.tar.gz
+2026/12/12 15:59:08 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 15:59:08 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestMA2370WholeSidecar/zstd-1.5.7.tar.gz/rep-0-native-true
+2026/12/12 15:59:08 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 15:59:12 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 15:59:12 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 15:59:12 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 15:59:12 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 15:59:12 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2370_test.go:231: MA2370 row source=zstd-1.5.7.tar.gz native=true rep=0 mode=0 budget=0 total=8388608 seq=0 mbit=1000 workers=8 kind=4k requests=48 gets=49 bytes=1271452 invalidated=0 evictions=0 retries=0 pending_at_end=0 index_slots=4 index_bytes=64947 alloc=13391136 allocs=27712 cpu=66349000 wall=38373453 p50=5652724 p95=9162621
+    ma2370_test.go:231: MA2370 row source=zstd-1.5.7.tar.gz native=true rep=0 mode=0 budget=0 total=8388608 seq=1 mbit=1000 workers=8 kind=4k requests=48 gets=19 bytes=458752 invalidated=0 evictions=0 retries=0 pending_at_end=0 index_slots=4 index_bytes=64947 alloc=8837864 allocs=16845 cpu=67594000 wall=36923449 p50=3517689 p95=12684896
+2026/12/12 15:59:12 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2370_test.go:231: MA2370 row source=zstd-1.5.7.tar.gz native=true rep=0 mode=0 budget=0 total=8388608 seq=0 mbit=1000 workers=8 kind=rotated-4k requests=48 gets=48 bytes=1255068 invalidated=0 evictions=0 retries=0 pending_at_end=0 index_slots=4 index_bytes=64947 alloc=10486896 allocs=26310 cpu=56233000 wall=33421725 p50=4961572 p95=7260293
+    ma2370_test.go:231: MA2370 row source=zstd-1.5.7.tar.gz native=true rep=0 mode=0 budget=0 total=8388608 seq=1 mbit=1000 workers=8 kind=rotated-4k requests=48 gets=24 bytes=475136 invalidated=0 evictions=0 retries=0 pending_at_end=0 index_slots=4 index_bytes=64947 alloc=10040344 allocs=18174 cpu=55522000 wall=28768753 p50=3871371 p95=11846014
+2026/12/12 15:59:12 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2370_test.go:231: MA2370 row source=zstd-1.5.7.tar.gz native=true rep=0 mode=0 budget=0 total=8388608 seq=0 mbit=1000 workers=8 kind=whole requests=48 gets=35 bytes=2287260 invalidated=0 evictions=0 retries=0 pending_at_end=0 index_slots=4 index_bytes=64947 alloc=14211376 allocs=24446 cpu=186384000 wall=97139225 p50=14026914 p95=29862925
+    ma2370_test.go:231: MA2370 row source=zstd-1.5.7.tar.gz native=true rep=0 mode=0 budget=0 total=8388608 seq=1 mbit=1000 workers=8 kind=whole requests=48 gets=0 bytes=0 invalidated=0 evictions=0 retries=0 pending_at_end=0 index_slots=4 index_bytes=64947 alloc=7799576 allocs=10929 cpu=70318000 wall=35176653 p50=4286435 p95=11607363
+=== RUN   TestMA2370WholeSidecar/zstd-1.5.7.tar.gz/rep-0-native-false
+2026/12/12 15:59:12 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 15:59:12 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 15:59:12 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 15:59:12 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 15:59:12 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 15:59:12 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2370_test.go:231: MA2370 row source=zstd-1.5.7.tar.gz native=false rep=0 mode=0 budget=0 total=8388608 seq=0 mbit=1000 workers=8 kind=4k requests=48 gets=54 bytes=1177841 invalidated=0 evictions=0 retries=0 pending_at_end=0 index_slots=4 index_bytes=65976 alloc=11431312 allocs=28979 cpu=27527000 wall=24213080 p50=3855492 p95=5267679
+    ma2370_test.go:231: MA2370 row source=zstd-1.5.7.tar.gz native=false rep=0 mode=0 budget=0 total=8388608 seq=1 mbit=1000 workers=8 kind=4k requests=48 gets=35 bytes=901120 invalidated=0 evictions=0 retries=0 pending_at_end=0 index_slots=4 index_bytes=65976 alloc=9738264 allocs=21135 cpu=26281000 wall=18841717 p50=3499536 p95=6478361
+2026/12/12 15:59:12 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2370_test.go:231: MA2370 row source=zstd-1.5.7.tar.gz native=false rep=0 mode=0 budget=0 total=8388608 seq=0 mbit=1000 workers=8 kind=rotated-4k requests=48 gets=55 bytes=1177841 invalidated=0 evictions=0 retries=0 pending_at_end=0 index_slots=4 index_bytes=65976 alloc=7623584 allocs=28039 cpu=25269000 wall=31346984 p50=4174989 p95=7529439
+    ma2370_test.go:231: MA2370 row source=zstd-1.5.7.tar.gz native=false rep=0 mode=0 budget=0 total=8388608 seq=1 mbit=1000 workers=8 kind=rotated-4k requests=48 gets=40 bytes=704512 invalidated=0 evictions=0 retries=0 pending_at_end=0 index_slots=4 index_bytes=65976 alloc=8702208 allocs=22238 cpu=25279000 wall=18770500 p50=3184547 p95=5369316
+2026/12/12 15:59:12 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2370_test.go:231: MA2370 row source=zstd-1.5.7.tar.gz native=false rep=0 mode=0 budget=0 total=8388608 seq=0 mbit=1000 workers=8 kind=whole requests=48 gets=36 bytes=2767089 invalidated=0 evictions=0 retries=0 pending_at_end=0 index_slots=0 index_bytes=0 alloc=14555824 allocs=24159 cpu=50048000 wall=38784205 p50=6096125 p95=16705945
+    ma2370_test.go:231: MA2370 row source=zstd-1.5.7.tar.gz native=false rep=0 mode=0 budget=0 total=8388608 seq=1 mbit=1000 workers=8 kind=whole requests=48 gets=0 bytes=0 invalidated=0 evictions=0 retries=0 pending_at_end=0 index_slots=0 index_bytes=0 alloc=7533832 allocs=10727 cpu=28675000 wall=14541490 p50=1797105 p95=5306437
+--- PASS: TestMA2370WholeSidecar (8.29s)
+    --- PASS: TestMA2370WholeSidecar/nginx-1.28.3.tar.gz (4.30s)
+        --- PASS: TestMA2370WholeSidecar/nginx-1.28.3.tar.gz/rep-0-native-true (3.49s)
+        --- PASS: TestMA2370WholeSidecar/nginx-1.28.3.tar.gz/rep-0-native-false (0.35s)
+    --- PASS: TestMA2370WholeSidecar/zstd-1.5.7.tar.gz (3.99s)
+        --- PASS: TestMA2370WholeSidecar/zstd-1.5.7.tar.gz/rep-0-native-true (3.45s)
+        --- PASS: TestMA2370WholeSidecar/zstd-1.5.7.tar.gz/rep-0-native-false (0.41s)
+=== RUN   TestDF22RemoteOffloadReadRecallCollect
+    zeros3_df22_remote_test.go:156: offload: {DryRun:false KeptMetadata:1 Packs:16 Objects:10 Bundles:4 PackBytes:16917531 ObjectBytes:16918681 VerifyBytes:16918681 StubBytes:131072 PendingPacks:0 PendingBytes:0 Remote:{Gets:26 GetBytes:18072508 Puts:10 PutBytes:16918681 Heads:10 Deletes:0 Lists:0 Posts:0 Retries:0 Failures:0 PageHits:0 PageMisses:0 Evictions:0 PrefetchPages:0 Waits:0 Invalidated:0 CacheBytes:0 LinkRTTms:0.6186625744594523 LinkMBps:750.1891949393932 DiskHits:0 DiskMisses:0 DiskWrites:0 DiskCorrupt:0 DiskEvictions:0 DiskSkips:0 DiskBytes:0}}
+--- PASS: TestDF22RemoteOffloadReadRecallCollect (0.65s)
+=== RUN   TestDF23NativeRemoteSpans
+2026/12/12 15:59:13 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 15:59:13 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 15:59:13 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 15:59:15 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 15:59:15 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_df23_codec_test.go:373: LZRC 4 KiB range: 26112 remote bytes per read
+--- PASS: TestDF23NativeRemoteSpans (1.97s)
+=== RUN   TestDF23RemoteSpanRaw
+    zeros3_df23_test.go:121: 4 KiB range: 28672 remote bytes per read with the read index, 88064 without
+--- PASS: TestDF23RemoteSpanRaw (0.16s)
+=== RUN   TestDF23RemoteSpanBlocked
+2026/12/12 15:59:15 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 15:59:15 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 15:59:15 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 15:59:15 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 15:59:15 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_df23_test.go:212: blocked 4 KiB range: 25088 remote bytes per read
+--- PASS: TestDF23RemoteSpanBlocked (0.57s)
+=== RUN   TestDF23ReadIndexParse
+--- PASS: TestDF23ReadIndexParse (0.00s)
+=== RUN   TestDF23DiskCacheRestart
+    zeros3_df23_test.go:509: cold: 7 GETs, 2420006 bytes; warm restart: 149 disk hits, 0 GETs
+--- PASS: TestDF23DiskCacheRestart (0.18s)
+=== RUN   TestDF33RemoteIndexCitedDict
+2026/12/12 15:59:16 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 15:59:16 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 15:59:16 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 15:59:16 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 15:59:16 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestDF33RemoteIndexCitedDict (0.53s)
+=== RUN   TestDF45ProducerIdentity
+    zeros3_df45_test.go:152: K: 3560 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: L: 3560 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: O: 538 declarations, digest 3539398100b78bb5, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:152: N: 3576 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: R: 63 declarations, digest 2a0e74e62ceb332e, escapes []
+    zeros3_df45_test.go:152: C: 119 declarations, digest 1335fb93cf220231, escapes []
+    zeros3_df45_test.go:152: P: 539 declarations, digest 3539398100b78bb5, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:152: S: 149 declarations, digest 98a6beacf36dad0c, escapes []
+    zeros3_df45_test.go:152: E: 149 declarations, digest 36e5ee5968fb8406, escapes []
+    zeros3_df45_test.go:152: F: 4083 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: D: 149 declarations, digest 36e5ee5968fb8406, escapes []
+--- PASS: TestDF45ProducerIdentity (3.96s)
+PASS
+ok  	zeros3	16.334s
