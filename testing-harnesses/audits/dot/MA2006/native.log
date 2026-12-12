@@ -1,0 +1,130 @@
+=== RUN   TestMA2006SourceArchiveIndexBuildHoldout
+=== RUN   TestMA2006SourceArchiveIndexBuildHoldout/ssa-nativefalse
+2026/12/12 02:31:17 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 02:31:17 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 02:31:17 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2006_test.go:143: MA2006 row ssa-nativefalse offset=0 rep=0 next=false blocked=15 dict=2 pack=359263 read_calls=60 read_bytes=374251 alloc=107808 cpu_ns=250000
+    ma2006_test.go:143: MA2006 row ssa-nativefalse offset=0 rep=0 next=true blocked=15 dict=2 pack=359263 read_calls=45 read_bytes=373171 alloc=102160 cpu_ns=245000
+    ma2006_test.go:143: MA2006 row ssa-nativefalse offset=0 rep=1 next=true blocked=15 dict=2 pack=359263 read_calls=45 read_bytes=373171 alloc=102176 cpu_ns=965000
+    ma2006_test.go:143: MA2006 row ssa-nativefalse offset=0 rep=1 next=false blocked=15 dict=2 pack=359263 read_calls=60 read_bytes=374251 alloc=107808 cpu_ns=687000
+    ma2006_test.go:143: MA2006 row ssa-nativefalse offset=0 rep=2 next=false blocked=15 dict=2 pack=359263 read_calls=60 read_bytes=374251 alloc=107808 cpu_ns=737000
+    ma2006_test.go:143: MA2006 row ssa-nativefalse offset=0 rep=2 next=true blocked=15 dict=2 pack=359263 read_calls=45 read_bytes=373171 alloc=102160 cpu_ns=270000
+    ma2006_test.go:143: MA2006 row ssa-nativefalse offset=0 rep=3 next=true blocked=15 dict=2 pack=359263 read_calls=45 read_bytes=373171 alloc=102160 cpu_ns=274000
+    ma2006_test.go:143: MA2006 row ssa-nativefalse offset=0 rep=3 next=false blocked=15 dict=2 pack=359263 read_calls=60 read_bytes=374251 alloc=107808 cpu_ns=246000
+    ma2006_test.go:143: MA2006 row ssa-nativefalse offset=16247 rep=0 next=false blocked=15 dict=2 pack=359263 read_calls=60 read_bytes=374251 alloc=107808 cpu_ns=249000
+    ma2006_test.go:143: MA2006 row ssa-nativefalse offset=16247 rep=0 next=true blocked=15 dict=2 pack=359263 read_calls=45 read_bytes=373171 alloc=102160 cpu_ns=262000
+    ma2006_test.go:143: MA2006 row ssa-nativefalse offset=16247 rep=1 next=true blocked=15 dict=2 pack=359263 read_calls=45 read_bytes=373171 alloc=102160 cpu_ns=233000
+    ma2006_test.go:143: MA2006 row ssa-nativefalse offset=16247 rep=1 next=false blocked=15 dict=2 pack=359263 read_calls=60 read_bytes=374251 alloc=107808 cpu_ns=265000
+    ma2006_test.go:143: MA2006 row ssa-nativefalse offset=16247 rep=2 next=false blocked=15 dict=2 pack=359263 read_calls=60 read_bytes=374251 alloc=107808 cpu_ns=249000
+    ma2006_test.go:143: MA2006 row ssa-nativefalse offset=16247 rep=2 next=true blocked=15 dict=2 pack=359263 read_calls=45 read_bytes=373171 alloc=102160 cpu_ns=232000
+    ma2006_test.go:143: MA2006 row ssa-nativefalse offset=16247 rep=3 next=true blocked=15 dict=2 pack=359263 read_calls=45 read_bytes=373171 alloc=102160 cpu_ns=240000
+    ma2006_test.go:143: MA2006 row ssa-nativefalse offset=16247 rep=3 next=false blocked=15 dict=2 pack=359263 read_calls=60 read_bytes=374251 alloc=107808 cpu_ns=240000
+=== RUN   TestMA2006SourceArchiveIndexBuildHoldout/ssa-nativetrue
+2026/12/12 02:31:17 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 02:31:17 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 02:31:17 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2006_test.go:143: MA2006 row ssa-nativetrue offset=0 rep=0 next=false blocked=15 dict=2 pack=254263 read_calls=57 read_bytes=275222 alloc=126768 cpu_ns=552000
+    ma2006_test.go:143: MA2006 row ssa-nativetrue offset=0 rep=0 next=true blocked=15 dict=2 pack=254263 read_calls=42 read_bytes=274142 alloc=124688 cpu_ns=477000
+    ma2006_test.go:143: MA2006 row ssa-nativetrue offset=0 rep=1 next=true blocked=15 dict=2 pack=254263 read_calls=42 read_bytes=274142 alloc=124688 cpu_ns=372000
+    ma2006_test.go:143: MA2006 row ssa-nativetrue offset=0 rep=1 next=false blocked=15 dict=2 pack=254263 read_calls=57 read_bytes=275222 alloc=126768 cpu_ns=569000
+    ma2006_test.go:143: MA2006 row ssa-nativetrue offset=0 rep=2 next=false blocked=15 dict=2 pack=254263 read_calls=57 read_bytes=275222 alloc=126768 cpu_ns=561000
+    ma2006_test.go:143: MA2006 row ssa-nativetrue offset=0 rep=2 next=true blocked=15 dict=2 pack=254263 read_calls=42 read_bytes=274142 alloc=124688 cpu_ns=668000
+    ma2006_test.go:143: MA2006 row ssa-nativetrue offset=0 rep=3 next=true blocked=15 dict=2 pack=254263 read_calls=42 read_bytes=274142 alloc=124688 cpu_ns=187000
+    ma2006_test.go:143: MA2006 row ssa-nativetrue offset=0 rep=3 next=false blocked=15 dict=2 pack=254263 read_calls=57 read_bytes=275222 alloc=126768 cpu_ns=745000
+    ma2006_test.go:143: MA2006 row ssa-nativetrue offset=16247 rep=0 next=false blocked=15 dict=2 pack=254263 read_calls=57 read_bytes=275222 alloc=126768 cpu_ns=1025000
+    ma2006_test.go:143: MA2006 row ssa-nativetrue offset=16247 rep=0 next=true blocked=15 dict=2 pack=254263 read_calls=42 read_bytes=274142 alloc=124688 cpu_ns=748000
+    ma2006_test.go:143: MA2006 row ssa-nativetrue offset=16247 rep=1 next=true blocked=15 dict=2 pack=254263 read_calls=42 read_bytes=274142 alloc=124688 cpu_ns=214000
+    ma2006_test.go:143: MA2006 row ssa-nativetrue offset=16247 rep=1 next=false blocked=15 dict=2 pack=254263 read_calls=57 read_bytes=275222 alloc=126768 cpu_ns=176000
+    ma2006_test.go:143: MA2006 row ssa-nativetrue offset=16247 rep=2 next=false blocked=15 dict=2 pack=254263 read_calls=57 read_bytes=275222 alloc=126768 cpu_ns=223000
+    ma2006_test.go:143: MA2006 row ssa-nativetrue offset=16247 rep=2 next=true blocked=15 dict=2 pack=254263 read_calls=42 read_bytes=274142 alloc=124688 cpu_ns=174000
+    ma2006_test.go:143: MA2006 row ssa-nativetrue offset=16247 rep=3 next=true blocked=15 dict=2 pack=254263 read_calls=42 read_bytes=274142 alloc=124688 cpu_ns=186000
+    ma2006_test.go:143: MA2006 row ssa-nativetrue offset=16247 rep=3 next=false blocked=15 dict=2 pack=254263 read_calls=57 read_bytes=275222 alloc=126768 cpu_ns=408000
+=== RUN   TestMA2006SourceArchiveIndexBuildHoldout/net-http-nativefalse
+2026/12/12 02:31:17 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 02:31:17 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 02:31:17 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2006_test.go:143: MA2006 row net-http-nativefalse offset=0 rep=0 next=false blocked=23 dict=2 pack=574187 read_calls=91 read_bytes=594767 alloc=135752 cpu_ns=1249000
+    ma2006_test.go:143: MA2006 row net-http-nativefalse offset=0 rep=0 next=true blocked=23 dict=2 pack=574187 read_calls=68 read_bytes=593111 alloc=129608 cpu_ns=1091000
+    ma2006_test.go:143: MA2006 row net-http-nativefalse offset=0 rep=1 next=true blocked=23 dict=2 pack=574187 read_calls=68 read_bytes=593111 alloc=129608 cpu_ns=1017000
+    ma2006_test.go:143: MA2006 row net-http-nativefalse offset=0 rep=1 next=false blocked=23 dict=2 pack=574187 read_calls=91 read_bytes=594767 alloc=135752 cpu_ns=928000
+    ma2006_test.go:143: MA2006 row net-http-nativefalse offset=0 rep=2 next=false blocked=23 dict=2 pack=574187 read_calls=91 read_bytes=594767 alloc=135752 cpu_ns=779000
+    ma2006_test.go:143: MA2006 row net-http-nativefalse offset=0 rep=2 next=true blocked=23 dict=2 pack=574187 read_calls=68 read_bytes=593111 alloc=129608 cpu_ns=895000
+    ma2006_test.go:143: MA2006 row net-http-nativefalse offset=0 rep=3 next=true blocked=23 dict=2 pack=574187 read_calls=68 read_bytes=593111 alloc=129608 cpu_ns=403000
+    ma2006_test.go:143: MA2006 row net-http-nativefalse offset=0 rep=3 next=false blocked=23 dict=2 pack=574187 read_calls=91 read_bytes=594767 alloc=135752 cpu_ns=633000
+    ma2006_test.go:143: MA2006 row net-http-nativefalse offset=16247 rep=0 next=false blocked=23 dict=2 pack=574187 read_calls=91 read_bytes=594767 alloc=135752 cpu_ns=542000
+    ma2006_test.go:143: MA2006 row net-http-nativefalse offset=16247 rep=0 next=true blocked=23 dict=2 pack=574187 read_calls=68 read_bytes=593111 alloc=129608 cpu_ns=400000
+    ma2006_test.go:143: MA2006 row net-http-nativefalse offset=16247 rep=1 next=true blocked=23 dict=2 pack=574187 read_calls=68 read_bytes=593111 alloc=129608 cpu_ns=406000
+    ma2006_test.go:143: MA2006 row net-http-nativefalse offset=16247 rep=1 next=false blocked=23 dict=2 pack=574187 read_calls=91 read_bytes=594767 alloc=135752 cpu_ns=417000
+    ma2006_test.go:143: MA2006 row net-http-nativefalse offset=16247 rep=2 next=false blocked=23 dict=2 pack=574187 read_calls=91 read_bytes=594767 alloc=135752 cpu_ns=390000
+    ma2006_test.go:143: MA2006 row net-http-nativefalse offset=16247 rep=2 next=true blocked=23 dict=2 pack=574187 read_calls=68 read_bytes=593111 alloc=129608 cpu_ns=459000
+    ma2006_test.go:143: MA2006 row net-http-nativefalse offset=16247 rep=3 next=true blocked=23 dict=2 pack=574187 read_calls=68 read_bytes=593111 alloc=129608 cpu_ns=468000
+    ma2006_test.go:143: MA2006 row net-http-nativefalse offset=16247 rep=3 next=false blocked=23 dict=2 pack=574187 read_calls=91 read_bytes=594767 alloc=135752 cpu_ns=416000
+=== RUN   TestMA2006SourceArchiveIndexBuildHoldout/net-http-nativetrue
+2026/12/12 02:31:17 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 02:31:17 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 02:31:19 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2006_test.go:143: MA2006 row net-http-nativetrue offset=0 rep=0 next=false blocked=23 dict=2 pack=463443 read_calls=88 read_bytes=480637 alloc=103904 cpu_ns=580000
+    ma2006_test.go:143: MA2006 row net-http-nativetrue offset=0 rep=0 next=true blocked=23 dict=2 pack=463443 read_calls=65 read_bytes=478981 alloc=101408 cpu_ns=531000
+    ma2006_test.go:143: MA2006 row net-http-nativetrue offset=0 rep=1 next=true blocked=23 dict=2 pack=463443 read_calls=65 read_bytes=478981 alloc=101408 cpu_ns=696000
+    ma2006_test.go:143: MA2006 row net-http-nativetrue offset=0 rep=1 next=false blocked=23 dict=2 pack=463443 read_calls=88 read_bytes=480637 alloc=103904 cpu_ns=607000
+    ma2006_test.go:143: MA2006 row net-http-nativetrue offset=0 rep=2 next=false blocked=23 dict=2 pack=463443 read_calls=88 read_bytes=480637 alloc=103904 cpu_ns=804000
+    ma2006_test.go:143: MA2006 row net-http-nativetrue offset=0 rep=2 next=true blocked=23 dict=2 pack=463443 read_calls=65 read_bytes=478981 alloc=101408 cpu_ns=437000
+    ma2006_test.go:143: MA2006 row net-http-nativetrue offset=0 rep=3 next=true blocked=23 dict=2 pack=463443 read_calls=65 read_bytes=478981 alloc=101408 cpu_ns=834000
+    ma2006_test.go:143: MA2006 row net-http-nativetrue offset=0 rep=3 next=false blocked=23 dict=2 pack=463443 read_calls=88 read_bytes=480637 alloc=103904 cpu_ns=747000
+    ma2006_test.go:143: MA2006 row net-http-nativetrue offset=16247 rep=0 next=false blocked=23 dict=2 pack=463443 read_calls=88 read_bytes=480637 alloc=103904 cpu_ns=381000
+    ma2006_test.go:143: MA2006 row net-http-nativetrue offset=16247 rep=0 next=true blocked=23 dict=2 pack=463443 read_calls=65 read_bytes=478981 alloc=101408 cpu_ns=333000
+    ma2006_test.go:143: MA2006 row net-http-nativetrue offset=16247 rep=1 next=true blocked=23 dict=2 pack=463443 read_calls=65 read_bytes=478981 alloc=101408 cpu_ns=324000
+    ma2006_test.go:143: MA2006 row net-http-nativetrue offset=16247 rep=1 next=false blocked=23 dict=2 pack=463443 read_calls=88 read_bytes=480637 alloc=103904 cpu_ns=372000
+    ma2006_test.go:143: MA2006 row net-http-nativetrue offset=16247 rep=2 next=false blocked=23 dict=2 pack=463443 read_calls=88 read_bytes=480637 alloc=103904 cpu_ns=599000
+    ma2006_test.go:143: MA2006 row net-http-nativetrue offset=16247 rep=2 next=true blocked=23 dict=2 pack=463443 read_calls=65 read_bytes=478981 alloc=101408 cpu_ns=331000
+    ma2006_test.go:143: MA2006 row net-http-nativetrue offset=16247 rep=3 next=true blocked=23 dict=2 pack=463443 read_calls=65 read_bytes=478981 alloc=101408 cpu_ns=388000
+    ma2006_test.go:143: MA2006 row net-http-nativetrue offset=16247 rep=3 next=false blocked=23 dict=2 pack=463443 read_calls=88 read_bytes=480637 alloc=103904 cpu_ns=316000
+=== RUN   TestMA2006SourceArchiveIndexBuildHoldout/stdlib-extra-nativefalse
+2026/12/12 02:31:19 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 02:31:19 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 02:31:19 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2006_test.go:143: MA2006 row stdlib-extra-nativefalse offset=0 rep=0 next=false blocked=17 dict=2 pack=860153 read_calls=84 read_bytes=1021430 alloc=280248 cpu_ns=806000
+    ma2006_test.go:143: MA2006 row stdlib-extra-nativefalse offset=0 rep=0 next=true blocked=17 dict=2 pack=860153 read_calls=67 read_bytes=1020206 alloc=274936 cpu_ns=754000
+    ma2006_test.go:143: MA2006 row stdlib-extra-nativefalse offset=0 rep=1 next=true blocked=17 dict=2 pack=860153 read_calls=67 read_bytes=1020206 alloc=274936 cpu_ns=5535000
+    ma2006_test.go:143: MA2006 row stdlib-extra-nativefalse offset=0 rep=1 next=false blocked=17 dict=2 pack=860153 read_calls=84 read_bytes=1021430 alloc=280248 cpu_ns=904000
+    ma2006_test.go:143: MA2006 row stdlib-extra-nativefalse offset=0 rep=2 next=false blocked=17 dict=2 pack=860153 read_calls=84 read_bytes=1021430 alloc=280248 cpu_ns=1159000
+    ma2006_test.go:143: MA2006 row stdlib-extra-nativefalse offset=0 rep=2 next=true blocked=17 dict=2 pack=860153 read_calls=67 read_bytes=1020206 alloc=274936 cpu_ns=818000
+    ma2006_test.go:143: MA2006 row stdlib-extra-nativefalse offset=0 rep=3 next=true blocked=17 dict=2 pack=860153 read_calls=67 read_bytes=1020206 alloc=274936 cpu_ns=734000
+    ma2006_test.go:143: MA2006 row stdlib-extra-nativefalse offset=0 rep=3 next=false blocked=17 dict=2 pack=860153 read_calls=84 read_bytes=1021430 alloc=280248 cpu_ns=730000
+    ma2006_test.go:143: MA2006 row stdlib-extra-nativefalse offset=16247 rep=0 next=false blocked=17 dict=2 pack=860153 read_calls=84 read_bytes=1021430 alloc=280248 cpu_ns=795000
+    ma2006_test.go:143: MA2006 row stdlib-extra-nativefalse offset=16247 rep=0 next=true blocked=17 dict=2 pack=860153 read_calls=67 read_bytes=1020206 alloc=274936 cpu_ns=756000
+    ma2006_test.go:143: MA2006 row stdlib-extra-nativefalse offset=16247 rep=1 next=true blocked=17 dict=2 pack=860153 read_calls=67 read_bytes=1020206 alloc=274936 cpu_ns=760000
+    ma2006_test.go:143: MA2006 row stdlib-extra-nativefalse offset=16247 rep=1 next=false blocked=17 dict=2 pack=860153 read_calls=84 read_bytes=1021430 alloc=280248 cpu_ns=755000
+    ma2006_test.go:143: MA2006 row stdlib-extra-nativefalse offset=16247 rep=2 next=false blocked=17 dict=2 pack=860153 read_calls=84 read_bytes=1021430 alloc=280248 cpu_ns=884000
+    ma2006_test.go:143: MA2006 row stdlib-extra-nativefalse offset=16247 rep=2 next=true blocked=17 dict=2 pack=860153 read_calls=67 read_bytes=1020206 alloc=274936 cpu_ns=736000
+    ma2006_test.go:143: MA2006 row stdlib-extra-nativefalse offset=16247 rep=3 next=true blocked=17 dict=2 pack=860153 read_calls=67 read_bytes=1020206 alloc=274936 cpu_ns=734000
+    ma2006_test.go:143: MA2006 row stdlib-extra-nativefalse offset=16247 rep=3 next=false blocked=17 dict=2 pack=860153 read_calls=84 read_bytes=1021430 alloc=280248 cpu_ns=783000
+=== RUN   TestMA2006SourceArchiveIndexBuildHoldout/stdlib-extra-nativetrue
+2026/12/12 02:31:19 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 02:31:19 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 02:31:20 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2006_test.go:143: MA2006 row stdlib-extra-nativetrue offset=0 rep=0 next=false blocked=17 dict=2 pack=771018 read_calls=81 read_bytes=932604 alloc=267376 cpu_ns=825000
+    ma2006_test.go:143: MA2006 row stdlib-extra-nativetrue offset=0 rep=0 next=true blocked=17 dict=2 pack=771018 read_calls=64 read_bytes=931380 alloc=265408 cpu_ns=1046000
+    ma2006_test.go:143: MA2006 row stdlib-extra-nativetrue offset=0 rep=1 next=true blocked=17 dict=2 pack=771018 read_calls=64 read_bytes=931380 alloc=265408 cpu_ns=1143000
+    ma2006_test.go:143: MA2006 row stdlib-extra-nativetrue offset=0 rep=1 next=false blocked=17 dict=2 pack=771018 read_calls=81 read_bytes=932604 alloc=267376 cpu_ns=1166000
+    ma2006_test.go:143: MA2006 row stdlib-extra-nativetrue offset=0 rep=2 next=false blocked=17 dict=2 pack=771018 read_calls=81 read_bytes=932604 alloc=267376 cpu_ns=1073000
+    ma2006_test.go:143: MA2006 row stdlib-extra-nativetrue offset=0 rep=2 next=true blocked=17 dict=2 pack=771018 read_calls=64 read_bytes=931380 alloc=265408 cpu_ns=720000
+    ma2006_test.go:143: MA2006 row stdlib-extra-nativetrue offset=0 rep=3 next=true blocked=17 dict=2 pack=771018 read_calls=64 read_bytes=931380 alloc=265408 cpu_ns=715000
+    ma2006_test.go:143: MA2006 row stdlib-extra-nativetrue offset=0 rep=3 next=false blocked=17 dict=2 pack=771018 read_calls=81 read_bytes=932604 alloc=267376 cpu_ns=671000
+    ma2006_test.go:143: MA2006 row stdlib-extra-nativetrue offset=16247 rep=0 next=false blocked=17 dict=2 pack=771018 read_calls=81 read_bytes=932604 alloc=267376 cpu_ns=671000
+    ma2006_test.go:143: MA2006 row stdlib-extra-nativetrue offset=16247 rep=0 next=true blocked=17 dict=2 pack=771018 read_calls=64 read_bytes=931380 alloc=265408 cpu_ns=989000
+    ma2006_test.go:143: MA2006 row stdlib-extra-nativetrue offset=16247 rep=1 next=true blocked=17 dict=2 pack=771018 read_calls=64 read_bytes=931380 alloc=265408 cpu_ns=1043000
+    ma2006_test.go:143: MA2006 row stdlib-extra-nativetrue offset=16247 rep=1 next=false blocked=17 dict=2 pack=771018 read_calls=81 read_bytes=932604 alloc=267376 cpu_ns=992000
+    ma2006_test.go:143: MA2006 row stdlib-extra-nativetrue offset=16247 rep=2 next=false blocked=17 dict=2 pack=771018 read_calls=81 read_bytes=932604 alloc=267376 cpu_ns=975000
+    ma2006_test.go:143: MA2006 row stdlib-extra-nativetrue offset=16247 rep=2 next=true blocked=17 dict=2 pack=771018 read_calls=64 read_bytes=931380 alloc=265408 cpu_ns=1027000
+    ma2006_test.go:143: MA2006 row stdlib-extra-nativetrue offset=16247 rep=3 next=true blocked=17 dict=2 pack=771018 read_calls=64 read_bytes=931380 alloc=265408 cpu_ns=1012000
+    ma2006_test.go:143: MA2006 row stdlib-extra-nativetrue offset=16247 rep=3 next=false blocked=17 dict=2 pack=771018 read_calls=81 read_bytes=932604 alloc=267376 cpu_ns=998000
+--- PASS: TestMA2006SourceArchiveIndexBuildHoldout (2.99s)
+    --- PASS: TestMA2006SourceArchiveIndexBuildHoldout/ssa-nativefalse (0.08s)
+    --- PASS: TestMA2006SourceArchiveIndexBuildHoldout/ssa-nativetrue (0.67s)
+    --- PASS: TestMA2006SourceArchiveIndexBuildHoldout/net-http-nativefalse (0.10s)
+    --- PASS: TestMA2006SourceArchiveIndexBuildHoldout/net-http-nativetrue (1.21s)
+    --- PASS: TestMA2006SourceArchiveIndexBuildHoldout/stdlib-extra-nativefalse (0.12s)
+    --- PASS: TestMA2006SourceArchiveIndexBuildHoldout/stdlib-extra-nativetrue (0.77s)
+PASS
+ok  	zeros3	2.994s
