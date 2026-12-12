@@ -1,0 +1,124 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -51162,6 +51162,13 @@
+ 		DiskCorrupt: a.DiskCorrupt - b.DiskCorrupt, DiskEvictions: a.DiskEvictions - b.DiskEvictions, DiskSkips: a.DiskSkips - b.DiskSkips, DiskBytes: a.DiskBytes}
+ }
+ 
++// Bound alternate proof preparation independently of the multipart limit.
++const remoteSingletonProofMax = 2 << 20
++
++func remoteCanBufferSingleton(members int, size, partBytes int64) bool {
++	return members == 1 && size > 0 && size <= remoteSingletonProofMax && size <= partBytes
++}
++
+ // offloadObject uploads one group as one object, verifies it, and publishes
+ // each member's sidecar and stub.
+ func (s *Store) offloadObject(ctx context.Context, rs *remoteStore, g []offloadMember, online bool) (size, verified, stubs int64, err error) {
+@@ -51193,22 +51200,57 @@
+ 		readers = append(readers, bytes.NewReader(trailer))
+ 		size += int64(len(trailer))
+ 	}
+-	// The object's SHA-256 names a bundle; a single pack keeps its id.
+-	h := sha256.New()
+-	if _, err := io.Copy(h, io.MultiReader(readers...)); err != nil {
+-		return size, 0, 0, err
+-	}
+-	sum := hex.EncodeToString(h.Sum(nil))
+ 	key := "packs/" + g[0].info.id + packFileSuffix
+-	if len(g) > 1 {
+-		key = "bundles/" + sum + remoteBundleSuffix
+-	}
+-	for _, r := range readers {
+-		r.(io.Seeker).Seek(0, io.SeekStart)
+-	}
+-	fireTestHook(hookRemoteBeforeUpload)
+-	if err := rs.upload(ctx, key, io.MultiReader(readers...), size); err != nil {
+-		return size, 0, 0, err
++	var sum string
++	var preparedID packIndexIdentity
++	var preparedIndex []byte
++	buffered := remoteCanBufferSingleton(len(g), size, remotePartBytes)
++	if buffered {
++		// An ordinary small PUT buffers this pack anyway. Verify the exact same
++		// bytes and prepare their read index before PUT. Do not keep the upload
++		// buffer alive for the independent remote verification that follows.
++		err := func() error {
++			data := make([]byte, int(size))
++			if _, e := io.ReadFull(readers[0], data); e != nil {
++				return e
++			}
++			proof := bytes.NewReader(data)
++			var e error
++			preparedID, e = readPackIndexIdentity(proof, size)
++			if e != nil {
++				return e
++			}
++			preparedIndex, e = buildRemoteReadIndex(proof, size, g[0].info.id, 0)
++			if e != nil {
++				return e
++			}
++			check := sha256.Sum256(data)
++			sum = hex.EncodeToString(check[:])
++			fireTestHook(hookRemoteBeforeUpload)
++			_, e = rs.put(ctx, key, "", data)
++			return e
++		}()
++		if err != nil {
++			return size, 0, 0, err
++		}
++	} else {
++		// The object's SHA-256 names a bundle; a single pack keeps its id.
++		h := sha256.New()
++		if _, err := io.Copy(h, io.MultiReader(readers...)); err != nil {
++			return size, 0, 0, err
++		}
++		sum = hex.EncodeToString(h.Sum(nil))
++
++		if len(g) > 1 {
++			key = "bundles/" + sum + remoteBundleSuffix
++		}
++		for _, r := range readers {
++			r.(io.Seeker).Seek(0, io.SeekStart)
++		}
++		fireTestHook(hookRemoteBeforeUpload)
++		if err := rs.upload(ctx, key, io.MultiReader(readers...), size); err != nil {
++			return size, 0, 0, err
++		}
+ 	}
+ 	fireTestHook(hookRemoteAfterUpload)
+ 	// Verification reads the stored object back; neither the ETag nor the
+@@ -51236,14 +51278,17 @@
+ 	}
+ 	dir := tierPackDir(s.root, tierCold)
+ 	for i, m := range g {
+-		id, err := readPackIndexIdentity(files[i], m.info.size)
+-		if err != nil {
+-			return size, size, stubs, err
+-		}
+-		// The read index comes from the local bytes, which must hash to the pack's id.
+-		ri, err := buildRemoteReadIndex(files[i], m.info.size, m.info.id, members[i].Offset)
+-		if err != nil {
+-			return size, size, stubs, err
++		id, ri := preparedID, preparedIndex
++		var err error
++		if !buffered {
++			id, err = readPackIndexIdentity(files[i], m.info.size)
++			if err != nil {
++				return size, size, stubs, err
++			}
++			ri, err = buildRemoteReadIndex(files[i], m.info.size, m.info.id, members[i].Offset)
++			if err != nil {
++				return size, size, stubs, err
++			}
+ 		}
+ 		if !remoteReadIndexBuild {
+ 			ri = nil
+@@ -106321,7 +106366,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1846deaba79b5fff27f7c0ade19d4e17e67963ab8bb0393ab9aa49a15bcc88fd"
++const rgProducerSource = "2cc5dc04cb6e187d239aed85a0eb32549656056d39c446bf23b10022ee625113"
+ 
+ // END rgProducerSource
+ 

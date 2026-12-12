@@ -2,6 +2,8 @@
 
 Baseline: 4074ce8cc838b1dfee37962979978d1adcefa1ea. Artifacts are maintained on audit/dot; no changes to the other branches. These are replay-tested audit patches, not merges.
 
+For the current integrated source, use [MA2234](ma2234/README.md): one patch for the earlier serving/offload changes, sparse manifest lookup on persisted locators, and direct read-index construction. The upload-buffer work is deliberately separate from that already-qualified portfolio.
+
 ## Qualified
 - MA2193 compact read-index layout: 18% lower native backing and 81% lower parser allocations; 882 companion signed responses exact, mixed endpoint timing, no wire format or accounting change.
 - MA2198 skip discarded whole-chunk span planning: 372 avoided parses per 12 full reads; 336 companion cold responses use identical ordered plans and origin bytes.
@@ -26,3 +28,8 @@ Measure offload planning work separately from upload and repay only demonstrated
 - MA2220 direct manifest lookup remains an experiment. MA2221 persisted locator memo is promising only with actual reuse; a unique-content control must precede a policy decision. MA2222 ownership bookkeeping alternatives did not pay off.
 
 Larger MA2219 holdout: 192 keys per store, shared versions and snapshot, exact ordered plans; combined planning allocation dropped 37–39% and paired wall 32–33%. No upload-speed claim.
+
+
+The MA2234 suite passed 17 focused and 16 split race checks, with both Linux builds. In the write-index allocation split, direct fill alone cut temporary bytes 15.1% for blocked DEFLATE and 19.5% for LZRC, so the shared decoder was left alone.
+
+MA2236 qualifies the separate <=2 MiB singleton upload buffer path. MA2235 locally supplied 75% fewer raw and 67% fewer LZRC bytes with identical verified origin contents and stub/sidecar hashes. Small multi-pack bundles are still a separate research experiment.
