@@ -1,0 +1,94 @@
+=== RUN   TestMA2175MatchedPlannerReportReuse
+=== RUN   TestMA2175MatchedPlannerReportReuse/nginx
+    ma2175_test.go:122: MA2175 row family=nginx pieces=96 cache=false rep=0 mode=0 nodes=9 changes=7 alloc=21635728 cpu=84517000 wall=53949178 hits=0
+    ma2175_test.go:122: MA2175 row family=nginx pieces=96 cache=false rep=0 mode=1 nodes=9 changes=7 alloc=22362936 cpu=86291000 wall=54445716 hits=1
+    ma2175_test.go:122: MA2175 row family=nginx pieces=96 cache=false rep=1 mode=1 nodes=9 changes=7 alloc=22390496 cpu=79080000 wall=50258896 hits=1
+    ma2175_test.go:122: MA2175 row family=nginx pieces=96 cache=false rep=1 mode=0 nodes=9 changes=7 alloc=21664992 cpu=85829000 wall=54056030 hits=0
+    ma2175_test.go:122: MA2175 row family=nginx pieces=96 cache=false rep=2 mode=0 nodes=9 changes=7 alloc=23783512 cpu=74210000 wall=47173832 hits=0
+    ma2175_test.go:122: MA2175 row family=nginx pieces=96 cache=false rep=2 mode=1 nodes=9 changes=7 alloc=21282384 cpu=85130000 wall=53775587 hits=1
+    ma2175_test.go:122: MA2175 row family=nginx pieces=96 cache=false rep=3 mode=1 nodes=9 changes=7 alloc=21281296 cpu=73505000 wall=47527799 hits=1
+    ma2175_test.go:122: MA2175 row family=nginx pieces=96 cache=false rep=3 mode=0 nodes=9 changes=7 alloc=22753200 cpu=90017000 wall=56715048 hits=0
+    ma2175_test.go:122: MA2175 row family=nginx pieces=96 cache=false rep=4 mode=0 nodes=9 changes=7 alloc=22703976 cpu=85002000 wall=54837007 hits=0
+    ma2175_test.go:122: MA2175 row family=nginx pieces=96 cache=false rep=4 mode=1 nodes=9 changes=7 alloc=21279664 cpu=69764000 wall=45344995 hits=1
+    ma2175_test.go:122: MA2175 row family=nginx pieces=96 cache=false rep=5 mode=1 nodes=9 changes=7 alloc=22391464 cpu=91268000 wall=56083176 hits=1
+    ma2175_test.go:122: MA2175 row family=nginx pieces=96 cache=false rep=5 mode=0 nodes=9 changes=7 alloc=21365784 cpu=73610000 wall=47830380 hits=0
+    ma2175_test.go:122: MA2175 row family=nginx pieces=96 cache=false rep=6 mode=0 nodes=9 changes=7 alloc=22737944 cpu=97430000 wall=62003233 hits=0
+    ma2175_test.go:122: MA2175 row family=nginx pieces=96 cache=false rep=6 mode=1 nodes=9 changes=7 alloc=23171016 cpu=99638000 wall=64247191 hits=1
+    ma2175_test.go:122: MA2175 row family=nginx pieces=96 cache=true rep=0 mode=0 nodes=9 changes=7 alloc=6348832 cpu=23335000 wall=20174430 hits=0
+    ma2175_test.go:122: MA2175 row family=nginx pieces=96 cache=true rep=0 mode=1 nodes=9 changes=7 alloc=6001128 cpu=21476000 wall=18948863 hits=1
+    ma2175_test.go:122: MA2175 row family=nginx pieces=96 cache=true rep=1 mode=1 nodes=9 changes=7 alloc=6000560 cpu=22416000 wall=19298959 hits=1
+    ma2175_test.go:122: MA2175 row family=nginx pieces=96 cache=true rep=1 mode=0 nodes=9 changes=7 alloc=6383040 cpu=25412000 wall=21339331 hits=0
+    ma2175_test.go:122: MA2175 row family=nginx pieces=96 cache=true rep=2 mode=0 nodes=9 changes=7 alloc=6348832 cpu=21495000 wall=18262477 hits=0
+    ma2175_test.go:122: MA2175 row family=nginx pieces=96 cache=true rep=2 mode=1 nodes=9 changes=7 alloc=6014664 cpu=21837000 wall=18643902 hits=1
+    ma2175_test.go:122: MA2175 row family=nginx pieces=96 cache=true rep=3 mode=1 nodes=9 changes=7 alloc=6000848 cpu=20525000 wall=17342229 hits=1
+    ma2175_test.go:122: MA2175 row family=nginx pieces=96 cache=true rep=3 mode=0 nodes=9 changes=7 alloc=6384432 cpu=19057000 wall=16411206 hits=0
+    ma2175_test.go:122: MA2175 row family=nginx pieces=96 cache=true rep=4 mode=0 nodes=9 changes=7 alloc=6355200 cpu=17943000 wall=15428531 hits=0
+    ma2175_test.go:122: MA2175 row family=nginx pieces=96 cache=true rep=4 mode=1 nodes=9 changes=7 alloc=6000560 cpu=16874000 wall=14548488 hits=1
+    ma2175_test.go:122: MA2175 row family=nginx pieces=96 cache=true rep=5 mode=1 nodes=9 changes=7 alloc=6014440 cpu=17110000 wall=15169656 hits=1
+    ma2175_test.go:122: MA2175 row family=nginx pieces=96 cache=true rep=5 mode=0 nodes=9 changes=7 alloc=6362936 cpu=22975000 wall=20152787 hits=0
+    ma2175_test.go:122: MA2175 row family=nginx pieces=96 cache=true rep=6 mode=0 nodes=9 changes=7 alloc=6348976 cpu=18830000 wall=16062490 hits=0
+    ma2175_test.go:122: MA2175 row family=nginx pieces=96 cache=true rep=6 mode=1 nodes=9 changes=7 alloc=6003760 cpu=18443000 wall=15988669 hits=1
+=== RUN   TestMA2175MatchedPlannerReportReuse/curl
+    ma2175_test.go:122: MA2175 row family=curl pieces=8 cache=false rep=0 mode=0 nodes=9 changes=7 alloc=9184016 cpu=39094000 wall=23094967 hits=0
+    ma2175_test.go:122: MA2175 row family=curl pieces=8 cache=false rep=0 mode=1 nodes=9 changes=7 alloc=8349528 cpu=29405000 wall=17474058 hits=1
+    ma2175_test.go:122: MA2175 row family=curl pieces=8 cache=false rep=1 mode=1 nodes=9 changes=7 alloc=9154784 cpu=41284000 wall=24389052 hits=1
+    ma2175_test.go:122: MA2175 row family=curl pieces=8 cache=false rep=1 mode=0 nodes=9 changes=7 alloc=8370336 cpu=31303000 wall=18364030 hits=0
+    ma2175_test.go:122: MA2175 row family=curl pieces=8 cache=false rep=2 mode=0 nodes=9 changes=7 alloc=9184016 cpu=36027000 wall=21227737 hits=0
+    ma2175_test.go:122: MA2175 row family=curl pieces=8 cache=false rep=2 mode=1 nodes=9 changes=7 alloc=9417104 cpu=32153000 wall=18753487 hits=1
+    ma2175_test.go:122: MA2175 row family=curl pieces=8 cache=false rep=3 mode=1 nodes=9 changes=7 alloc=9417424 cpu=28737000 wall=16959834 hits=1
+    ma2175_test.go:122: MA2175 row family=curl pieces=8 cache=false rep=3 mode=0 nodes=9 changes=7 alloc=9446624 cpu=27713000 wall=16279429 hits=0
+    ma2175_test.go:122: MA2175 row family=curl pieces=8 cache=false rep=4 mode=0 nodes=9 changes=7 alloc=9184192 cpu=30355000 wall=18388337 hits=0
+    ma2175_test.go:122: MA2175 row family=curl pieces=8 cache=false rep=4 mode=1 nodes=9 changes=7 alloc=9417392 cpu=27316000 wall=16099437 hits=1
+    ma2175_test.go:122: MA2175 row family=curl pieces=8 cache=false rep=5 mode=1 nodes=9 changes=7 alloc=9154608 cpu=30970000 wall=18355287 hits=1
+    ma2175_test.go:122: MA2175 row family=curl pieces=8 cache=false rep=5 mode=0 nodes=9 changes=7 alloc=8370608 cpu=31869000 wall=18638834 hits=0
+    ma2175_test.go:122: MA2175 row family=curl pieces=8 cache=false rep=6 mode=0 nodes=9 changes=7 alloc=8370432 cpu=33916000 wall=20072315 hits=0
+    ma2175_test.go:122: MA2175 row family=curl pieces=8 cache=false rep=6 mode=1 nodes=9 changes=7 alloc=9163384 cpu=34249000 wall=20311406 hits=1
+    ma2175_test.go:122: MA2175 row family=curl pieces=8 cache=true rep=0 mode=0 nodes=9 changes=7 alloc=2357264 cpu=4779000 wall=3623031 hits=0
+    ma2175_test.go:122: MA2175 row family=curl pieces=8 cache=true rep=0 mode=1 nodes=9 changes=7 alloc=2333952 cpu=4670000 wall=3537582 hits=1
+    ma2175_test.go:122: MA2175 row family=curl pieces=8 cache=true rep=1 mode=1 nodes=9 changes=7 alloc=2342168 cpu=5390000 wall=4348434 hits=1
+    ma2175_test.go:122: MA2175 row family=curl pieces=8 cache=true rep=1 mode=0 nodes=9 changes=7 alloc=2363168 cpu=4955000 wall=3751085 hits=0
+    ma2175_test.go:122: MA2175 row family=curl pieces=8 cache=true rep=2 mode=0 nodes=9 changes=7 alloc=2357264 cpu=5138000 wall=3710288 hits=0
+    ma2175_test.go:122: MA2175 row family=curl pieces=8 cache=true rep=2 mode=1 nodes=9 changes=7 alloc=2342232 cpu=5318000 wall=4028843 hits=1
+    ma2175_test.go:122: MA2175 row family=curl pieces=8 cache=true rep=3 mode=1 nodes=9 changes=7 alloc=2342168 cpu=5918000 wall=4268484 hits=1
+    ma2175_test.go:122: MA2175 row family=curl pieces=8 cache=true rep=3 mode=0 nodes=9 changes=7 alloc=2357248 cpu=5258000 wall=3833668 hits=0
+    ma2175_test.go:122: MA2175 row family=curl pieces=8 cache=true rep=4 mode=0 nodes=9 changes=7 alloc=2371384 cpu=5209000 wall=4113881 hits=0
+    ma2175_test.go:122: MA2175 row family=curl pieces=8 cache=true rep=4 mode=1 nodes=9 changes=7 alloc=2342152 cpu=4611000 wall=3404451 hits=1
+    ma2175_test.go:122: MA2175 row family=curl pieces=8 cache=true rep=5 mode=1 nodes=9 changes=7 alloc=2334160 cpu=5258000 wall=4078503 hits=1
+    ma2175_test.go:122: MA2175 row family=curl pieces=8 cache=true rep=5 mode=0 nodes=9 changes=7 alloc=2363184 cpu=5205000 wall=4016584 hits=0
+    ma2175_test.go:122: MA2175 row family=curl pieces=8 cache=true rep=6 mode=0 nodes=9 changes=7 alloc=2363168 cpu=4706000 wall=3513086 hits=0
+    ma2175_test.go:122: MA2175 row family=curl pieces=8 cache=true rep=6 mode=1 nodes=9 changes=7 alloc=2328176 cpu=4750000 wall=3524272 hits=1
+=== RUN   TestMA2175MatchedPlannerReportReuse/zstd
+    ma2175_test.go:122: MA2175 row family=zstd pieces=192 cache=false rep=0 mode=0 nodes=9 changes=7 alloc=19996976 cpu=76977000 wall=54139871 hits=0
+    ma2175_test.go:122: MA2175 row family=zstd pieces=192 cache=false rep=0 mode=1 nodes=9 changes=7 alloc=20359824 cpu=84082000 wall=57957616 hits=1
+    ma2175_test.go:122: MA2175 row family=zstd pieces=192 cache=false rep=1 mode=1 nodes=9 changes=7 alloc=18199968 cpu=64620000 wall=44260138 hits=1
+    ma2175_test.go:122: MA2175 row family=zstd pieces=192 cache=false rep=1 mode=0 nodes=9 changes=7 alloc=17865256 cpu=136821000 wall=101740976 hits=0
+    ma2175_test.go:122: MA2175 row family=zstd pieces=192 cache=false rep=2 mode=0 nodes=9 changes=7 alloc=20014520 cpu=72680000 wall=52432103 hits=0
+    ma2175_test.go:122: MA2175 row family=zstd pieces=192 cache=false rep=2 mode=1 nodes=9 changes=7 alloc=19255064 cpu=60991000 wall=43413683 hits=1
+    ma2175_test.go:122: MA2175 row family=zstd pieces=192 cache=false rep=3 mode=1 nodes=9 changes=7 alloc=18169216 cpu=63875000 wall=45612858 hits=1
+    ma2175_test.go:122: MA2175 row family=zstd pieces=192 cache=false rep=3 mode=0 nodes=9 changes=7 alloc=17864592 cpu=83492000 wall=57170855 hits=0
+    ma2175_test.go:122: MA2175 row family=zstd pieces=192 cache=false rep=4 mode=0 nodes=9 changes=7 alloc=18920104 cpu=87633000 wall=59550382 hits=0
+    ma2175_test.go:122: MA2175 row family=zstd pieces=192 cache=false rep=4 mode=1 nodes=9 changes=7 alloc=20322136 cpu=84956000 wall=56576755 hits=1
+    ma2175_test.go:122: MA2175 row family=zstd pieces=192 cache=false rep=5 mode=1 nodes=9 changes=7 alloc=18199384 cpu=91993000 wall=60030575 hits=1
+    ma2175_test.go:122: MA2175 row family=zstd pieces=192 cache=false rep=5 mode=0 nodes=9 changes=7 alloc=18911536 cpu=80940000 wall=57138825 hits=0
+    ma2175_test.go:122: MA2175 row family=zstd pieces=192 cache=false rep=6 mode=0 nodes=9 changes=7 alloc=17835432 cpu=73401000 wall=50583596 hits=0
+    ma2175_test.go:122: MA2175 row family=zstd pieces=192 cache=false rep=6 mode=1 nodes=9 changes=7 alloc=17102032 cpu=64466000 wall=43934893 hits=1
+    ma2175_test.go:122: MA2175 row family=zstd pieces=192 cache=true rep=0 mode=0 nodes=9 changes=7 alloc=8400488 cpu=25809000 wall=22601348 hits=0
+    ma2175_test.go:122: MA2175 row family=zstd pieces=192 cache=true rep=0 mode=1 nodes=9 changes=7 alloc=7630824 cpu=25220000 wall=21837626 hits=1
+    ma2175_test.go:122: MA2175 row family=zstd pieces=192 cache=true rep=1 mode=1 nodes=9 changes=7 alloc=7664248 cpu=27444000 wall=23452189 hits=1
+    ma2175_test.go:122: MA2175 row family=zstd pieces=192 cache=true rep=1 mode=0 nodes=9 changes=7 alloc=8373024 cpu=28621000 wall=24595483 hits=0
+    ma2175_test.go:122: MA2175 row family=zstd pieces=192 cache=true rep=2 mode=0 nodes=9 changes=7 alloc=8445272 cpu=29496000 wall=24953825 hits=0
+    ma2175_test.go:122: MA2175 row family=zstd pieces=192 cache=true rep=2 mode=1 nodes=9 changes=7 alloc=7673488 cpu=26436000 wall=22775583 hits=1
+    ma2175_test.go:122: MA2175 row family=zstd pieces=192 cache=true rep=3 mode=1 nodes=9 changes=7 alloc=7658520 cpu=26752000 wall=23639146 hits=1
+    ma2175_test.go:122: MA2175 row family=zstd pieces=192 cache=true rep=3 mode=0 nodes=9 changes=7 alloc=8386984 cpu=30350000 wall=25261235 hits=0
+    ma2175_test.go:122: MA2175 row family=zstd pieces=192 cache=true rep=4 mode=0 nodes=9 changes=7 alloc=8417608 cpu=51442000 wall=42101501 hits=0
+    ma2175_test.go:122: MA2175 row family=zstd pieces=192 cache=true rep=4 mode=1 nodes=9 changes=7 alloc=7631208 cpu=56528000 wall=49678002 hits=1
+    ma2175_test.go:122: MA2175 row family=zstd pieces=192 cache=true rep=5 mode=1 nodes=9 changes=7 alloc=7660312 cpu=33311000 wall=29286017 hits=1
+    ma2175_test.go:122: MA2175 row family=zstd pieces=192 cache=true rep=5 mode=0 nodes=9 changes=7 alloc=8412600 cpu=34860000 wall=30120520 hits=0
+    ma2175_test.go:122: MA2175 row family=zstd pieces=192 cache=true rep=6 mode=0 nodes=9 changes=7 alloc=8372744 cpu=28351000 wall=24162992 hits=0
+    ma2175_test.go:122: MA2175 row family=zstd pieces=192 cache=true rep=6 mode=1 nodes=9 changes=7 alloc=7675040 cpu=25736000 wall=21823875 hits=1
+--- PASS: TestMA2175MatchedPlannerReportReuse (7.33s)
+    --- PASS: TestMA2175MatchedPlannerReportReuse/nginx (2.69s)
+    --- PASS: TestMA2175MatchedPlannerReportReuse/curl (0.72s)
+    --- PASS: TestMA2175MatchedPlannerReportReuse/zstd (3.91s)
+PASS
+ok  	zeros3	7.343s

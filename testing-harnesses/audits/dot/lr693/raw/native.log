@@ -1,0 +1,32 @@
+=== RUN   TestLR693PlannerReportDependencyReuseBound
+=== RUN   TestLR693PlannerReportDependencyReuseBound/curl
+    lr693_test.go:109: LR693 graph family=curl warm=false compares=[{live:10 sameRoot:2 sameClosure:2} {live:10 sameRoot:10 sameClosure:10} {live:10 sameRoot:7 sameClosure:7} {live:10 sameRoot:3 sameClosure:3}]
+    lr693_test.go:110: LR693 row family=curl pieces=4 cache=false rep=0 mode=0 nodes=10 changes=3 alloc=8036136 cpu=21167000 wall=13518053
+    lr693_test.go:109: LR693 graph family=curl warm=false compares=[{live:10 sameRoot:2 sameClosure:2} {live:10 sameRoot:10 sameClosure:10} {live:10 sameRoot:7 sameClosure:7} {live:10 sameRoot:3 sameClosure:3}]
+    lr693_test.go:110: LR693 row family=curl pieces=4 cache=false rep=1 mode=0 nodes=10 changes=3 alloc=7554608 cpu=21745000 wall=13385017
+    lr693_test.go:109: LR693 graph family=curl warm=false compares=[{live:10 sameRoot:2 sameClosure:2} {live:10 sameRoot:10 sameClosure:10} {live:10 sameRoot:7 sameClosure:7} {live:10 sameRoot:3 sameClosure:3}]
+    lr693_test.go:110: LR693 row family=curl pieces=4 cache=false rep=2 mode=0 nodes=10 changes=3 alloc=7555624 cpu=28959000 wall=17690127
+    lr693_test.go:109: LR693 graph family=curl warm=true compares=[{live:10 sameRoot:2 sameClosure:2} {live:10 sameRoot:10 sameClosure:10} {live:10 sameRoot:7 sameClosure:7} {live:10 sameRoot:3 sameClosure:3}]
+    lr693_test.go:110: LR693 row family=curl pieces=4 cache=true rep=0 mode=0 nodes=10 changes=3 alloc=1801904 cpu=5117000 wall=3552641
+    lr693_test.go:109: LR693 graph family=curl warm=true compares=[{live:10 sameRoot:2 sameClosure:2} {live:10 sameRoot:10 sameClosure:10} {live:10 sameRoot:7 sameClosure:7} {live:10 sameRoot:3 sameClosure:3}]
+    lr693_test.go:110: LR693 row family=curl pieces=4 cache=true rep=1 mode=0 nodes=10 changes=3 alloc=1800480 cpu=3725000 wall=2775574
+    lr693_test.go:109: LR693 graph family=curl warm=true compares=[{live:10 sameRoot:2 sameClosure:2} {live:10 sameRoot:10 sameClosure:10} {live:10 sameRoot:7 sameClosure:7} {live:10 sameRoot:3 sameClosure:3}]
+    lr693_test.go:110: LR693 row family=curl pieces=4 cache=true rep=2 mode=0 nodes=10 changes=3 alloc=1805088 cpu=3715000 wall=2696355
+=== RUN   TestLR693PlannerReportDependencyReuseBound/zstd
+    lr693_test.go:109: LR693 graph family=zstd warm=false compares=[{live:10 sameRoot:2 sameClosure:2} {live:10 sameRoot:10 sameClosure:10} {live:10 sameRoot:7 sameClosure:7} {live:10 sameRoot:3 sameClosure:3}]
+    lr693_test.go:110: LR693 row family=zstd pieces=128 cache=false rep=0 mode=0 nodes=10 changes=3 alloc=11219488 cpu=419870000 wall=281833496
+    lr693_test.go:109: LR693 graph family=zstd warm=false compares=[{live:10 sameRoot:2 sameClosure:2} {live:10 sameRoot:10 sameClosure:10} {live:10 sameRoot:7 sameClosure:7} {live:10 sameRoot:3 sameClosure:3}]
+    lr693_test.go:110: LR693 row family=zstd pieces=128 cache=false rep=1 mode=0 nodes=10 changes=3 alloc=10522664 cpu=43189000 wall=31727768
+    lr693_test.go:109: LR693 graph family=zstd warm=false compares=[{live:10 sameRoot:2 sameClosure:2} {live:10 sameRoot:10 sameClosure:10} {live:10 sameRoot:7 sameClosure:7} {live:10 sameRoot:3 sameClosure:3}]
+    lr693_test.go:110: LR693 row family=zstd pieces=128 cache=false rep=2 mode=0 nodes=10 changes=3 alloc=10507904 cpu=35900000 wall=22533298
+    lr693_test.go:109: LR693 graph family=zstd warm=true compares=[{live:10 sameRoot:2 sameClosure:2} {live:10 sameRoot:10 sameClosure:10} {live:10 sameRoot:7 sameClosure:7} {live:10 sameRoot:3 sameClosure:3}]
+    lr693_test.go:110: LR693 row family=zstd pieces=128 cache=true rep=0 mode=0 nodes=10 changes=3 alloc=4317616 cpu=9261000 wall=7005225
+    lr693_test.go:109: LR693 graph family=zstd warm=true compares=[{live:10 sameRoot:2 sameClosure:2} {live:10 sameRoot:10 sameClosure:10} {live:10 sameRoot:7 sameClosure:7} {live:10 sameRoot:3 sameClosure:3}]
+    lr693_test.go:110: LR693 row family=zstd pieces=128 cache=true rep=1 mode=0 nodes=10 changes=3 alloc=4317632 cpu=12079000 wall=9128526
+    lr693_test.go:109: LR693 graph family=zstd warm=true compares=[{live:10 sameRoot:2 sameClosure:2} {live:10 sameRoot:10 sameClosure:10} {live:10 sameRoot:7 sameClosure:7} {live:10 sameRoot:3 sameClosure:3}]
+    lr693_test.go:110: LR693 row family=zstd pieces=128 cache=true rep=2 mode=0 nodes=10 changes=3 alloc=4317520 cpu=9504000 wall=7327952
+--- PASS: TestLR693PlannerReportDependencyReuseBound (0.93s)
+    --- PASS: TestLR693PlannerReportDependencyReuseBound/curl (0.31s)
+    --- PASS: TestLR693PlannerReportDependencyReuseBound/zstd (0.62s)
+PASS
+ok  	zeros3	0.938s
