@@ -1,0 +1,29 @@
+--- PASS: TestMA1847CoverBoundaries (0.00s)
+--- PASS: TestMA1850MixedCoverageBucket (0.00s)
+--- PASS: TestDF45ProducerIdentity (4.21s)
+--- PASS: TestDF47PresetKeep (0.27s)
+--- PASS: TestDF47KeepRefusedForDeletedBytes (1.45s)
+ok  	zeros3	5.933s
+--- PASS: TestMA1847CoverBoundaries (0.00s)
+--- PASS: TestMA1850MixedCoverageBucket (0.00s)
+--- PASS: TestDF47PresetKeep (2.73s)
+--- PASS: TestDF47KeepRefusedForDeletedBytes (12.19s)
+ok  	zeros3	15.967s
+zeros3-amd64: go1.27.0
+	path	command-line-arguments
+	build	-buildmode=exe
+	build	-compiler=gc
+	build	CGO_ENABLED=0
+	build	GOARCH=amd64
+	build	GOOS=linux
+	build	GOAMD64=v1
+f7325fa0486f004989c721183596af24642a866b6c10013e55c27ab239e6aeb7  zeros3-amd64
+zeros3-arm64: go1.27.0
+	path	command-line-arguments
+	build	-buildmode=exe
+	build	-compiler=gc
+	build	CGO_ENABLED=0
+	build	GOARCH=arm64
+	build	GOOS=linux
+	build	GOARM64=v8.0
+53baa88cb0a4184e8bdbfecda8552bc211bc37de8504b836a4c1c47091dfb529  zeros3-arm64

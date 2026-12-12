@@ -1,0 +1,140 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -41916,15 +41916,19 @@
+ // Anything else -- above all bytes only deleted records held -- refuses the
+ // context (liveCovered). feed is safe for concurrent use.
+ type ctxCover struct {
+-	ctx  []byte
+-	w    int
+-	pow  uint64 // ctxCoverBase^(w-1)
+-	pos  map[uint64][]int32
+-	filt []uint64 // 1<<ctxCoverFilterLog bit filter of window hashes
+-	mu   sync.Mutex
+-	hit  []bool // window start i is covered
+-	left int    // context bytes not yet covered
+-	byte []bool
++	ctx   []byte
++	w     int
++	pow   uint64 // ctxCoverBase^(w-1)
++	pos   map[uint64][]int32
++	mixed map[uint64]struct{} // absent for buckets with only one exact byte pattern
++	filt  []uint64            // 1<<ctxCoverFilterLog bit filter of window hashes
++	mu    sync.Mutex
++	// Claimed positions are published into byte coverage under mu.
++	// complete is called after all coverage feeds have joined.
++	claimed []atomic.Uint64
++	full    atomic.Bool
++	left    int // context bytes not yet covered
++	byte    []bool
+ 	// ends holds every fed record's first and last w-1 bytes (record joints).
+ 	heads, tails [][]byte
+ }
+@@ -41941,7 +41945,7 @@
+ 	}
+ 	w := min(ctxCoverWindow, len(ctx))
+ 	c := &ctxCover{ctx: ctx, w: w, pos: map[uint64][]int32{}, filt: make([]uint64, 1<<ctxCoverFilterLog/64),
+-		hit: make([]bool, len(ctx)-w+1), left: len(ctx), byte: make([]bool, len(ctx))}
++		claimed: make([]atomic.Uint64, (len(ctx)-w+1+63)/64), left: len(ctx), byte: make([]bool, len(ctx))}
+ 	c.pow = 1
+ 	for range w - 1 {
+ 		c.pow *= ctxCoverBase
+@@ -41953,7 +41957,18 @@
+ 		}
+ 		h = h*ctxCoverBase + uint64(b)
+ 		if i >= w-1 {
+-			c.pos[h] = append(c.pos[h], int32(i-w+1))
++			k := i - w + 1
++			group := c.pos[h]
++			if len(group) > 0 {
++				first := int(group[0])
++				if _, ok := c.mixed[h]; !ok && !bytes.Equal(ctx[first:first+w], ctx[k:k+w]) {
++					if c.mixed == nil {
++						c.mixed = make(map[uint64]struct{})
++					}
++					c.mixed[h] = struct{}{}
++				}
++			}
++			c.pos[h] = append(group, int32(k))
+ 			f := h >> (64 - ctxCoverFilterLog)
+ 			c.filt[f/64] |= 1 << (f % 64)
+ 		}
+@@ -41963,7 +41978,7 @@
+ 
+ // feed marks the context windows that occur in data, a live record.
+ func (c *ctxCover) feed(data []byte) {
+-	if c == nil || len(data) == 0 {
++	if c == nil || len(data) == 0 || c.full.Load() {
+ 		return
+ 	}
+ 	e := min(len(data), c.w-1)
+@@ -41983,8 +41998,18 @@
+ 		if c.filt[f/64]&(1<<(f%64)) == 0 {
+ 			continue
+ 		}
+-		for _, p := range c.pos[h] {
+-			if bytes.Equal(c.ctx[p:int(p)+w], data[i-w+1:i+1]) {
++		dataWindow := data[i-w+1 : i+1]
++		group := c.pos[h]
++		if len(group) > 1 {
++			if _, mixed := c.mixed[h]; !mixed {
++				if c.claim(group[0], dataWindow) {
++					found = append(found, group...)
++				}
++				continue
++			}
++		}
++		for _, p := range group {
++			if c.claim(p, dataWindow) {
+ 				found = append(found, p)
+ 			}
+ 		}
+@@ -41993,10 +42018,6 @@
+ 	defer c.mu.Unlock()
+ 	c.heads, c.tails = append(c.heads, head), append(c.tails, tail)
+ 	for _, p := range found {
+-		if c.hit[p] {
+-			continue
+-		}
+-		c.hit[p] = true
+ 		for j := int(p); j < int(p)+w; j++ {
+ 			if !c.byte[j] {
+ 				c.byte[j] = true
+@@ -42004,6 +42025,16 @@
+ 			}
+ 		}
+ 	}
++	if c.left == 0 {
++		c.full.Store(true)
++	}
++}
++
++// claim reserves coverage for an exact match only. No fingerprint is a proof.
++func (c *ctxCover) claim(p int32, data []byte) bool {
++	mark := uint64(1) << uint(p&63)
++	word := &c.claimed[p>>6]
++	return word.Load()&mark == 0 && bytes.Equal(c.ctx[p:int(p)+c.w], data) && word.Or(mark)&mark == 0
+ }
+ 
+ // hits reports whether any context window occurs in data.
+@@ -42025,7 +42056,11 @@
+ 		if c.filt[f/64]&(1<<(f%64)) == 0 {
+ 			continue
+ 		}
+-		for _, p := range c.pos[h] {
++		group := c.pos[h]
++		if _, mixed := c.mixed[h]; len(group) > 1 && !mixed {
++			group = group[:1]
++		}
++		for _, p := range group {
+ 			if bytes.Equal(c.ctx[p:int(p)+w], data[i-w+1:i+1]) {
+ 				return true
+ 			}
+@@ -105916,7 +105951,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1f22c2ed799a891ce982ca1ca1291701b654ff65c1ce12182f549619663dda5e"
++const rgProducerSource = "faa810a2d1a3272784f03448f814bd3bf5d9755d69657cdda9f0a13c231f0509"
+ 
+ // END rgProducerSource
+ 
