@@ -1,0 +1,84 @@
+=== RUN   TestMA2315WholeRepackFinalization
+=== RUN   TestMA2315WholeRepackFinalization/small-only
+    ma2315_test.go:173: MA2315 row lane=small-only rep=0 mode=0 cpu=74418000 wall=49194763 alloc=22668560 rawproof=0 preset=2560 deflate=0 bytes=409024 packs=1
+    ma2315_test.go:173: MA2315 row lane=small-only rep=0 mode=1 cpu=75798000 wall=50223333 alloc=21818648 rawproof=0 preset=2560 deflate=0 bytes=409024 packs=1
+    ma2315_test.go:173: MA2315 row lane=small-only rep=0 mode=2 cpu=81423000 wall=52848219 alloc=22676824 rawproof=0 preset=2560 deflate=0 bytes=409024 packs=1
+    ma2315_test.go:173: MA2315 row lane=small-only rep=1 mode=1 cpu=87617000 wall=56241675 alloc=21811904 rawproof=0 preset=2560 deflate=0 bytes=409024 packs=1
+    ma2315_test.go:173: MA2315 row lane=small-only rep=1 mode=2 cpu=74254000 wall=47777916 alloc=22630848 rawproof=0 preset=2560 deflate=0 bytes=409024 packs=1
+    ma2315_test.go:173: MA2315 row lane=small-only rep=1 mode=0 cpu=75691000 wall=49718142 alloc=22626352 rawproof=0 preset=2560 deflate=0 bytes=409024 packs=1
+    ma2315_test.go:173: MA2315 row lane=small-only rep=2 mode=2 cpu=85337000 wall=54381466 alloc=22644024 rawproof=0 preset=2560 deflate=0 bytes=409024 packs=1
+    ma2315_test.go:173: MA2315 row lane=small-only rep=2 mode=0 cpu=74931000 wall=48192998 alloc=22633376 rawproof=0 preset=2560 deflate=0 bytes=409024 packs=1
+    ma2315_test.go:173: MA2315 row lane=small-only rep=2 mode=1 cpu=75194000 wall=48643351 alloc=22093648 rawproof=0 preset=2560 deflate=0 bytes=409024 packs=1
+    ma2315_test.go:173: MA2315 row lane=small-only rep=3 mode=0 cpu=75594000 wall=47992936 alloc=22653712 rawproof=0 preset=2560 deflate=0 bytes=409024 packs=1
+    ma2315_test.go:173: MA2315 row lane=small-only rep=3 mode=1 cpu=125360000 wall=78589274 alloc=22091568 rawproof=0 preset=2560 deflate=0 bytes=409024 packs=1
+    ma2315_test.go:173: MA2315 row lane=small-only rep=3 mode=2 cpu=84390000 wall=54280239 alloc=22637368 rawproof=0 preset=2560 deflate=0 bytes=409024 packs=1
+    ma2315_test.go:173: MA2315 row lane=small-only rep=4 mode=1 cpu=1102483000 wall=733952811 alloc=21852504 rawproof=0 preset=2560 deflate=0 bytes=409024 packs=1
+    ma2315_test.go:173: MA2315 row lane=small-only rep=4 mode=2 cpu=119537000 wall=83565892 alloc=22369024 rawproof=0 preset=2560 deflate=0 bytes=409024 packs=1
+    ma2315_test.go:173: MA2315 row lane=small-only rep=4 mode=0 cpu=91413000 wall=59068827 alloc=22652632 rawproof=0 preset=2560 deflate=0 bytes=409024 packs=1
+    ma2315_test.go:173: MA2315 row lane=small-only rep=5 mode=2 cpu=84233000 wall=57269053 alloc=22661760 rawproof=0 preset=2560 deflate=0 bytes=409024 packs=1
+    ma2315_test.go:173: MA2315 row lane=small-only rep=5 mode=0 cpu=77250000 wall=52382178 alloc=22641704 rawproof=0 preset=2560 deflate=0 bytes=409024 packs=1
+    ma2315_test.go:173: MA2315 row lane=small-only rep=5 mode=1 cpu=92091000 wall=62045989 alloc=22094056 rawproof=0 preset=2560 deflate=0 bytes=409024 packs=1
+=== RUN   TestMA2315WholeRepackFinalization/raw-reclaim
+    ma2315_test.go:173: MA2315 row lane=raw-reclaim rep=0 mode=0 cpu=28074000 wall=17840402 alloc=10826680 rawproof=358921 preset=0 deflate=0 bytes=498265 packs=1
+    ma2315_test.go:173: MA2315 row lane=raw-reclaim rep=0 mode=1 cpu=20994000 wall=14051309 alloc=10723520 rawproof=358921 preset=0 deflate=0 bytes=498265 packs=1
+    ma2315_test.go:173: MA2315 row lane=raw-reclaim rep=0 mode=2 cpu=28616000 wall=19739950 alloc=10844168 rawproof=358921 preset=0 deflate=0 bytes=498265 packs=1
+    ma2315_test.go:173: MA2315 row lane=raw-reclaim rep=1 mode=1 cpu=21233000 wall=13628452 alloc=10749224 rawproof=358921 preset=0 deflate=0 bytes=498265 packs=1
+    ma2315_test.go:173: MA2315 row lane=raw-reclaim rep=1 mode=2 cpu=20816000 wall=14337156 alloc=10818456 rawproof=358921 preset=0 deflate=0 bytes=498265 packs=1
+    ma2315_test.go:173: MA2315 row lane=raw-reclaim rep=1 mode=0 cpu=21122000 wall=14367011 alloc=10844056 rawproof=358921 preset=0 deflate=0 bytes=498265 packs=1
+    ma2315_test.go:173: MA2315 row lane=raw-reclaim rep=2 mode=2 cpu=19843000 wall=13598953 alloc=10835952 rawproof=358921 preset=0 deflate=0 bytes=498265 packs=1
+    ma2315_test.go:173: MA2315 row lane=raw-reclaim rep=2 mode=0 cpu=21916000 wall=14428283 alloc=10835944 rawproof=358921 preset=0 deflate=0 bytes=498265 packs=1
+    ma2315_test.go:173: MA2315 row lane=raw-reclaim rep=2 mode=1 cpu=19675000 wall=13058820 alloc=10723368 rawproof=358921 preset=0 deflate=0 bytes=498265 packs=1
+    ma2315_test.go:173: MA2315 row lane=raw-reclaim rep=3 mode=0 cpu=19386000 wall=12957381 alloc=10826688 rawproof=358921 preset=0 deflate=0 bytes=498265 packs=1
+    ma2315_test.go:173: MA2315 row lane=raw-reclaim rep=3 mode=1 cpu=18076000 wall=12402004 alloc=10741016 rawproof=358921 preset=0 deflate=0 bytes=498265 packs=1
+    ma2315_test.go:173: MA2315 row lane=raw-reclaim rep=3 mode=2 cpu=20413000 wall=13827383 alloc=10835952 rawproof=358921 preset=0 deflate=0 bytes=498265 packs=1
+    ma2315_test.go:173: MA2315 row lane=raw-reclaim rep=4 mode=1 cpu=18833000 wall=12801181 alloc=10734096 rawproof=358921 preset=0 deflate=0 bytes=498265 packs=1
+    ma2315_test.go:173: MA2315 row lane=raw-reclaim rep=4 mode=2 cpu=34661000 wall=20981566 alloc=10849632 rawproof=358921 preset=0 deflate=0 bytes=498265 packs=1
+    ma2315_test.go:173: MA2315 row lane=raw-reclaim rep=4 mode=0 cpu=23564000 wall=15633636 alloc=10844184 rawproof=358921 preset=0 deflate=0 bytes=498265 packs=1
+    ma2315_test.go:173: MA2315 row lane=raw-reclaim rep=5 mode=2 cpu=21432000 wall=14871521 alloc=10844184 rawproof=358921 preset=0 deflate=0 bytes=498265 packs=1
+    ma2315_test.go:173: MA2315 row lane=raw-reclaim rep=5 mode=0 cpu=24482000 wall=15397870 alloc=10827656 rawproof=358921 preset=0 deflate=0 bytes=498265 packs=1
+    ma2315_test.go:173: MA2315 row lane=raw-reclaim rep=5 mode=1 cpu=26156000 wall=17727827 alloc=10741496 rawproof=358921 preset=0 deflate=0 bytes=498265 packs=1
+=== RUN   TestMA2315WholeRepackFinalization/nginx-1.28.3.tar.gz
+    ma2315_test.go:173: MA2315 row lane=nginx-1.28.3.tar.gz rep=0 mode=0 cpu=187904000 wall=144420594 alloc=41586856 rawproof=0 preset=2571 deflate=173 bytes=1484324 packs=6
+    ma2315_test.go:173: MA2315 row lane=nginx-1.28.3.tar.gz rep=0 mode=1 cpu=160524000 wall=121787229 alloc=38902640 rawproof=0 preset=2571 deflate=173 bytes=1484324 packs=6
+    ma2315_test.go:173: MA2315 row lane=nginx-1.28.3.tar.gz rep=0 mode=2 cpu=168230000 wall=124928229 alloc=41854456 rawproof=0 preset=2571 deflate=173 bytes=1484324 packs=6
+    ma2315_test.go:173: MA2315 row lane=nginx-1.28.3.tar.gz rep=1 mode=1 cpu=154914000 wall=117940726 alloc=38887208 rawproof=0 preset=2571 deflate=173 bytes=1484324 packs=6
+    ma2315_test.go:173: MA2315 row lane=nginx-1.28.3.tar.gz rep=1 mode=2 cpu=156062000 wall=117505509 alloc=41864208 rawproof=0 preset=2571 deflate=173 bytes=1484324 packs=6
+    ma2315_test.go:173: MA2315 row lane=nginx-1.28.3.tar.gz rep=1 mode=0 cpu=151054000 wall=114849967 alloc=41920832 rawproof=0 preset=2571 deflate=173 bytes=1484324 packs=6
+    ma2315_test.go:173: MA2315 row lane=nginx-1.28.3.tar.gz rep=2 mode=2 cpu=156366000 wall=116307293 alloc=41848808 rawproof=0 preset=2571 deflate=173 bytes=1484324 packs=6
+    ma2315_test.go:173: MA2315 row lane=nginx-1.28.3.tar.gz rep=2 mode=0 cpu=1392594000 wall=954400898 alloc=41586968 rawproof=0 preset=2571 deflate=173 bytes=1484324 packs=6
+    ma2315_test.go:173: MA2315 row lane=nginx-1.28.3.tar.gz rep=2 mode=1 cpu=163440000 wall=119924827 alloc=38889368 rawproof=0 preset=2571 deflate=173 bytes=1484324 packs=6
+    ma2315_test.go:173: MA2315 row lane=nginx-1.28.3.tar.gz rep=3 mode=0 cpu=181259000 wall=137107427 alloc=41522072 rawproof=0 preset=2571 deflate=173 bytes=1484324 packs=6
+    ma2315_test.go:173: MA2315 row lane=nginx-1.28.3.tar.gz rep=3 mode=1 cpu=165611000 wall=122835965 alloc=38889480 rawproof=0 preset=2571 deflate=173 bytes=1484324 packs=6
+    ma2315_test.go:173: MA2315 row lane=nginx-1.28.3.tar.gz rep=3 mode=2 cpu=181920000 wall=140378757 alloc=41849368 rawproof=0 preset=2571 deflate=173 bytes=1484324 packs=6
+    ma2315_test.go:173: MA2315 row lane=nginx-1.28.3.tar.gz rep=4 mode=1 cpu=195281000 wall=149527904 alloc=38884336 rawproof=0 preset=2571 deflate=173 bytes=1484324 packs=6
+    ma2315_test.go:173: MA2315 row lane=nginx-1.28.3.tar.gz rep=4 mode=2 cpu=166679000 wall=122315904 alloc=41830368 rawproof=0 preset=2571 deflate=173 bytes=1484324 packs=6
+    ma2315_test.go:173: MA2315 row lane=nginx-1.28.3.tar.gz rep=4 mode=0 cpu=161487000 wall=121640331 alloc=41857136 rawproof=0 preset=2571 deflate=173 bytes=1484324 packs=6
+    ma2315_test.go:173: MA2315 row lane=nginx-1.28.3.tar.gz rep=5 mode=2 cpu=163785000 wall=120424229 alloc=41871624 rawproof=0 preset=2571 deflate=173 bytes=1484324 packs=6
+    ma2315_test.go:173: MA2315 row lane=nginx-1.28.3.tar.gz rep=5 mode=0 cpu=174021000 wall=130010895 alloc=41848744 rawproof=0 preset=2571 deflate=173 bytes=1484324 packs=6
+    ma2315_test.go:173: MA2315 row lane=nginx-1.28.3.tar.gz rep=5 mode=1 cpu=162762000 wall=124857601 alloc=38898928 rawproof=0 preset=2571 deflate=173 bytes=1484324 packs=6
+=== RUN   TestMA2315WholeRepackFinalization/curl-8.17.0.tar.gz
+    ma2315_test.go:173: MA2315 row lane=curl-8.17.0.tar.gz rep=0 mode=0 cpu=542346000 wall=320120936 alloc=43095848 rawproof=0 preset=2573 deflate=171 bytes=1659223 packs=6
+    ma2315_test.go:173: MA2315 row lane=curl-8.17.0.tar.gz rep=0 mode=1 cpu=460579000 wall=365008833 alloc=39102272 rawproof=0 preset=2573 deflate=171 bytes=1659223 packs=6
+    ma2315_test.go:173: MA2315 row lane=curl-8.17.0.tar.gz rep=0 mode=2 cpu=176502000 wall=135284928 alloc=41738504 rawproof=0 preset=2573 deflate=171 bytes=1659223 packs=6
+    ma2315_test.go:173: MA2315 row lane=curl-8.17.0.tar.gz rep=1 mode=1 cpu=178739000 wall=138305016 alloc=39371632 rawproof=0 preset=2573 deflate=171 bytes=1659223 packs=6
+    ma2315_test.go:173: MA2315 row lane=curl-8.17.0.tar.gz rep=1 mode=2 cpu=157888000 wall=121450421 alloc=41214296 rawproof=0 preset=2573 deflate=171 bytes=1659223 packs=6
+    ma2315_test.go:173: MA2315 row lane=curl-8.17.0.tar.gz rep=1 mode=0 cpu=154874000 wall=118282305 alloc=41752256 rawproof=0 preset=2573 deflate=171 bytes=1659223 packs=6
+    ma2315_test.go:173: MA2315 row lane=curl-8.17.0.tar.gz rep=2 mode=2 cpu=190054000 wall=150653083 alloc=41745048 rawproof=0 preset=2573 deflate=171 bytes=1659223 packs=6
+    ma2315_test.go:173: MA2315 row lane=curl-8.17.0.tar.gz rep=2 mode=0 cpu=156951000 wall=121506560 alloc=41494944 rawproof=0 preset=2573 deflate=171 bytes=1659223 packs=6
+    ma2315_test.go:173: MA2315 row lane=curl-8.17.0.tar.gz rep=2 mode=1 cpu=161915000 wall=123656446 alloc=39097968 rawproof=0 preset=2573 deflate=171 bytes=1659223 packs=6
+    ma2315_test.go:173: MA2315 row lane=curl-8.17.0.tar.gz rep=3 mode=0 cpu=179977000 wall=140422668 alloc=42016160 rawproof=0 preset=2573 deflate=171 bytes=1659223 packs=6
+    ma2315_test.go:173: MA2315 row lane=curl-8.17.0.tar.gz rep=3 mode=1 cpu=172756000 wall=134545143 alloc=38836088 rawproof=0 preset=2573 deflate=171 bytes=1659223 packs=6
+    ma2315_test.go:173: MA2315 row lane=curl-8.17.0.tar.gz rep=3 mode=2 cpu=173264000 wall=129137357 alloc=41999352 rawproof=0 preset=2573 deflate=171 bytes=1659223 packs=6
+    ma2315_test.go:173: MA2315 row lane=curl-8.17.0.tar.gz rep=4 mode=1 cpu=165916000 wall=126971417 alloc=38585424 rawproof=0 preset=2573 deflate=171 bytes=1659223 packs=6
+    ma2315_test.go:173: MA2315 row lane=curl-8.17.0.tar.gz rep=4 mode=2 cpu=148167000 wall=115380857 alloc=41474792 rawproof=0 preset=2573 deflate=171 bytes=1659223 packs=6
+    ma2315_test.go:173: MA2315 row lane=curl-8.17.0.tar.gz rep=4 mode=0 cpu=781316000 wall=593170366 alloc=41744232 rawproof=0 preset=2573 deflate=171 bytes=1659223 packs=6
+    ma2315_test.go:173: MA2315 row lane=curl-8.17.0.tar.gz rep=5 mode=2 cpu=163200000 wall=124586423 alloc=41212704 rawproof=0 preset=2573 deflate=171 bytes=1659223 packs=6
+    ma2315_test.go:173: MA2315 row lane=curl-8.17.0.tar.gz rep=5 mode=0 cpu=167075000 wall=130998813 alloc=41482872 rawproof=0 preset=2573 deflate=171 bytes=1659223 packs=6
+    ma2315_test.go:173: MA2315 row lane=curl-8.17.0.tar.gz rep=5 mode=1 cpu=159571000 wall=125109180 alloc=38824432 rawproof=0 preset=2573 deflate=171 bytes=1659223 packs=6
+--- PASS: TestMA2315WholeRepackFinalization (9.77s)
+    --- PASS: TestMA2315WholeRepackFinalization/small-only (1.93s)
+    --- PASS: TestMA2315WholeRepackFinalization/raw-reclaim (0.47s)
+    --- PASS: TestMA2315WholeRepackFinalization/nginx-1.28.3.tar.gz (3.50s)
+    --- PASS: TestMA2315WholeRepackFinalization/curl-8.17.0.tar.gz (3.82s)
+PASS
+ok  	zeros3	9.782s
