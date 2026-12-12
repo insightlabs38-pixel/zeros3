@@ -1,0 +1,86 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -108108,8 +108108,8 @@
+ 	'K': "",
+ 	'L': "",
+ 	'N': "",
+-	'O': "e5bba16b24164ca432319679a00f148cece8aedf425528305fde3358e09824af",
+-	'P': "e5bba16b24164ca432319679a00f148cece8aedf425528305fde3358e09824af",
++	'O': "b32ebbccf72861dff3a7104df104f23d16ec4c4922ef4b8ffaeb6406a4653e18",
++	'P': "b32ebbccf72861dff3a7104df104f23d16ec4c4922ef4b8ffaeb6406a4653e18",
+ 	'R': "2a0e74e62ceb332ec670bd7f2025cc0e82cc14d6bb39e7d9470d81f9f6b73023",
+ 	'S': "98a6beacf36dad0c3482f60cd644ea45f5f009f03af7dfd6287a2c6e631cbd8d",
+ }
+@@ -108120,7 +108120,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "ba57d49a624e83377ba3bf23aaeb125304329ba4b826f3c2e29f0de0576eb11d"
++const rgProducerSource = "f59625680f9deee8a81f69f7f561b95c84e5186cd8be49383378cee4b4a4c39f"
+ 
+ // END rgProducerSource
+ 
+@@ -118625,6 +118625,9 @@
+ 	x.table = make([]uint64, 1<<tbits)
+ 	x.tmask = 1<<tbits - 1
+ 	x.tshift = 64 - tbits
++	// Chunk-local offsets need 20 bits. With the original 24-bit tag, at
++	// most 20 bits remain for the home slot. Wider tables keep raw anchors.
++	packed := tbits <= 20
+ 
+ 	const chunk = 1 << 20 // per-worker scan buffer: workers*(1 MiB+window) rather than workers*4 MiB
+ 	var wg sync.WaitGroup
+@@ -118671,11 +118674,19 @@
+ 				ca := &found[c]
+ 				if x.nbits < 63 { // about owned>>nbits sampled anchors (DF84: no regrowth)
+ 					n := int(owned>>x.nbits) + int(owned>>x.nbits)/8 + 16
+-					ca.h, ca.off = make([]uint64, 0, n), make([]int64, 0, n)
++					ca.h = make([]uint64, 0, n)
++					if !packed {
++						ca.off = make([]int64, 0, n)
++					}
+ 				}
+ 				for i := int64(0); i < owned; i++ {
+ 					if x.sampled(h) {
+-						ca.h, ca.off = append(ca.h, h), append(ca.off, start+i)
++						if packed {
++							m := dwDcore_mix64(h)
++							ca.h = append(ca.h, (m>>x.tshift)<<44|((m>>8)&0xffffff)<<20|uint64(i))
++						} else {
++							ca.h, ca.off = append(ca.h, h), append(ca.off, start+i)
++						}
+ 					}
+ 					if i+1 < owned {
+ 						h = dwDcore_rollNext(h, b[i], b[i+int64(p.Window)], p.Window)
+@@ -118716,9 +118727,17 @@
+ 	}
+ 	x.BuildReads = reads.Load()
+ 	for c := range found {
+-		for k, h := range found[c].h {
+-			if x.insertSeq(h, found[c].off[k]) {
+-				x.Anchors++
++		if packed {
++			for _, w := range found[c].h {
++				if x.insertAnchor(w>>44, (w>>20)&0xffffff, int64(c)*chunk+int64(w&(chunk-1))) {
++					x.Anchors++
++				}
++			}
++		} else {
++			for k, h := range found[c].h {
++				if x.insertSeq(h, found[c].off[k]) {
++					x.Anchors++
++				}
+ 			}
+ 		}
+ 		found[c] = dwDcore_chunkAnchors{}
+@@ -118750,6 +118769,10 @@
+ 	m := dwDcore_mix64(h)
+ 	slot := m >> x.tshift
+ 	tag := (m >> 8) & 0xffffff
++	return x.insertAnchor(slot, tag, off)
++}
++
++func (x *dwDcoreWIndex) insertAnchor(slot, tag uint64, off int64) bool {
+ 	n := 0
+ 	for probe := 0; probe < x.p.MaxProbe; probe++ {
+ 		e := x.table[slot]
