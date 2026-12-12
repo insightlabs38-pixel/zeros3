@@ -1,0 +1,25 @@
+=== RUN   TestMA1721ReconstructionRecordReuse
+    ma1721_test.go:45: MA1721 row pair=0 arm=0 ns=10241150 alloc=6431504 count=13085 probes=64
+    ma1721_test.go:45: MA1721 row pair=0 arm=1 ns=8723417 alloc=6215952 count=11292 probes=64
+    ma1721_test.go:45: MA1721 row pair=0 arm=2 ns=7782676 alloc=5777120 count=8798 probes=64
+    ma1721_test.go:45: MA1721 row pair=1 arm=1 ns=9488292 alloc=6248720 count=11293 probes=64
+    ma1721_test.go:45: MA1721 row pair=1 arm=2 ns=8561272 alloc=5777120 count=8798 probes=64
+    ma1721_test.go:45: MA1721 row pair=1 arm=0 ns=9157723 alloc=6398736 count=13084 probes=64
+    ma1721_test.go:45: MA1721 row pair=2 arm=2 ns=8181889 alloc=5777120 count=8798 probes=64
+    ma1721_test.go:45: MA1721 row pair=2 arm=0 ns=9645490 alloc=6398736 count=13084 probes=64
+    ma1721_test.go:45: MA1721 row pair=2 arm=1 ns=8601392 alloc=6215952 count=11292 probes=64
+    ma1721_test.go:45: MA1721 row pair=3 arm=0 ns=9033365 alloc=6398736 count=13084 probes=64
+    ma1721_test.go:45: MA1721 row pair=3 arm=1 ns=10021898 alloc=6215952 count=11292 probes=64
+    ma1721_test.go:45: MA1721 row pair=3 arm=2 ns=8412047 alloc=5809888 count=8799 probes=64
+    ma1721_test.go:45: MA1721 row pair=4 arm=1 ns=9625299 alloc=6215968 count=11292 probes=64
+    ma1721_test.go:45: MA1721 row pair=4 arm=2 ns=8989213 alloc=5777120 count=8798 probes=64
+    ma1721_test.go:45: MA1721 row pair=4 arm=0 ns=10157728 alloc=6398752 count=13084 probes=64
+    ma1721_test.go:45: MA1721 row pair=5 arm=2 ns=8224098 alloc=5809888 count=8799 probes=64
+    ma1721_test.go:45: MA1721 row pair=5 arm=0 ns=9458692 alloc=6398752 count=13084 probes=64
+    ma1721_test.go:45: MA1721 row pair=5 arm=1 ns=8854580 alloc=6215968 count=11292 probes=64
+    ma1721_test.go:45: MA1721 row pair=6 arm=0 ns=9102935 alloc=6398736 count=13084 probes=64
+    ma1721_test.go:45: MA1721 row pair=6 arm=1 ns=8715254 alloc=6248720 count=11293 probes=64
+    ma1721_test.go:45: MA1721 row pair=6 arm=2 ns=7638328 alloc=5776856 count=8796 probes=64
+--- PASS: TestMA1721ReconstructionRecordReuse (0.58s)
+PASS
+ok  	zeros3	0.594s
