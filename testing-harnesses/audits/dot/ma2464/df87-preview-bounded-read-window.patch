@@ -1,0 +1,110 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -40120,9 +40120,32 @@
+ 		}
+ 		st.hs = nil
+ 	}
+-	data := make([][]byte, len(p.reads))
+-	errs := make([]error, len(p.reads))
+-	left := slices.Clone(p.uses)
++	// Only already-consumed reads with later uses need storage beyond
++	// the bounded reader window. Queue jobs own their slice references.
++	type readResult struct {
++		data  []byte
++		err   error
++		left  int32
++		ready bool
++	}
++	var retained map[int32]readResult
++	consume := func(r int32, fresh readResult) readResult {
++		out := fresh
++		if fresh.ready {
++			out.left = p.uses[r]
++		} else {
++			out = retained[r]
++		}
++		if out.left--; out.left > 0 {
++			if retained == nil {
++				retained = make(map[int32]readResult)
++			}
++			retained[r] = out
++		} else if !fresh.ready {
++			delete(retained, r)
++		}
++		return out
++	}
+ 	pre := s.newWholePrefetch()
+ 	if workers <= 1 {
+ 		h := &packHandles{}
+@@ -40130,25 +40153,26 @@
+ 		next := int32(0)
+ 		for q, j := range p.seqM {
+ 			r := p.seqR[q]
++			var fresh readResult
+ 			if r == next {
+ 				pre.at(tbl, p, int(r))
+-				data[r], errs[r] = s.casReadH(tbl.keys[p.reads[r]], nil, h)
++				fresh.data, fresh.err = s.casReadH(tbl.keys[p.reads[r]], nil, h)
++				fresh.ready = true
+ 				next++
+ 			}
+-			feed(int(j), data[r], errs[r])
+-			if left[r]--; left[r] == 0 {
+-				data[r] = nil
+-			}
++			out := consume(r, fresh)
++			feed(int(j), out.data, out.err)
+ 		}
+ 		return
+ 	}
+-	// readers: claim reads in order, at most window ahead of the first use
++	// Readers claim sequential ordinals in a ring. Clear the slot under
++	// the lock before consumption advances and another reader can reuse it.
+ 	var mu sync.Mutex
+ 	cond := sync.NewCond(&mu)
+-	ready := make([]bool, len(p.reads))
+ 	var claimed, consumed int
+ 	stop := false
+ 	window := 2 * workers
++	ring := make([]readResult, min(window, len(p.reads)))
+ 	var wg sync.WaitGroup
+ 	for w := 0; w < min(workers, len(p.reads)); w++ {
+ 		wg.Add(1)
+@@ -40170,7 +40194,7 @@
+ 				mu.Unlock()
+ 				d, err := s.casReadH(tbl.keys[p.reads[r]], nil, h)
+ 				mu.Lock()
+-				data[r], errs[r], ready[r] = d, err, true
++				ring[r%len(ring)] = readResult{data: d, err: err, ready: true}
+ 				cond.Broadcast()
+ 				mu.Unlock()
+ 			}
+@@ -40197,21 +40221,23 @@
+ 	next := int32(0)
+ 	for q, j := range p.seqM {
+ 		r := p.seqR[q]
++		var fresh readResult
+ 		if r == next {
+ 			pre.at(tbl, p, int(r))
+ 			mu.Lock()
+-			for !ready[r] {
++			slot := &ring[int(r)%len(ring)]
++			for !slot.ready {
+ 				cond.Wait()
+ 			}
++			fresh = *slot
++			*slot = readResult{}
+ 			consumed = int(r) + 1
+ 			cond.Broadcast()
+ 			mu.Unlock()
+ 			next++
+ 		}
+-		chans[int(j)%workers] <- job{int32(j), data[r], errs[r]}
+-		if left[r]--; left[r] == 0 {
+-			data[r] = nil
+-		}
++		out := consume(r, fresh)
++		chans[int(j)%workers] <- job{int32(j), out.data, out.err}
+ 	}
+ 	for _, c := range chans {
+ 		close(c)
