@@ -1,0 +1,28 @@
+=== RUN   TestMA2405OptimizeRecordMatches
+=== RUN   TestMA2405OptimizeRecordMatches/6/0
+    ma2405_test.go:48: MA2405 histories=6 mode=0 nodes=24 partitions=6 copies=36 slots=144 sha=5a9dcbb7d9f7262ac74c305bdc920784a76b088290f7de7296d3ac33a360092e
+=== RUN   TestMA2405OptimizeRecordMatches/6/1
+    ma2405_test.go:48: MA2405 histories=6 mode=1 nodes=24 partitions=6 copies=24 slots=96 sha=5a9dcbb7d9f7262ac74c305bdc920784a76b088290f7de7296d3ac33a360092e
+=== RUN   TestMA2405OptimizeRecordMatches/6/2
+    ma2405_test.go:48: MA2405 histories=6 mode=2 nodes=24 partitions=6 copies=24 slots=96 sha=5a9dcbb7d9f7262ac74c305bdc920784a76b088290f7de7296d3ac33a360092e
+=== RUN   TestMA2405OptimizeRecordMatches/6/3
+    ma2405_test.go:48: MA2405 histories=6 mode=3 nodes=24 partitions=6 copies=12 slots=48 sha=5a9dcbb7d9f7262ac74c305bdc920784a76b088290f7de7296d3ac33a360092e
+=== RUN   TestMA2405OptimizeRecordMatches/24/0
+    ma2405_test.go:48: MA2405 histories=24 mode=0 nodes=96 partitions=24 copies=144 slots=576 sha=88f30738fc8aefc12d1308406c8098080da18af66670ddb1522c3b7d6c7bfa16
+=== RUN   TestMA2405OptimizeRecordMatches/24/1
+    ma2405_test.go:48: MA2405 histories=24 mode=1 nodes=96 partitions=24 copies=96 slots=384 sha=88f30738fc8aefc12d1308406c8098080da18af66670ddb1522c3b7d6c7bfa16
+=== RUN   TestMA2405OptimizeRecordMatches/24/2
+    ma2405_test.go:48: MA2405 histories=24 mode=2 nodes=96 partitions=24 copies=96 slots=384 sha=88f30738fc8aefc12d1308406c8098080da18af66670ddb1522c3b7d6c7bfa16
+=== RUN   TestMA2405OptimizeRecordMatches/24/3
+    ma2405_test.go:48: MA2405 histories=24 mode=3 nodes=96 partitions=24 copies=48 slots=192 sha=88f30738fc8aefc12d1308406c8098080da18af66670ddb1522c3b7d6c7bfa16
+--- PASS: TestMA2405OptimizeRecordMatches (5.69s)
+    --- PASS: TestMA2405OptimizeRecordMatches/6/0 (0.40s)
+    --- PASS: TestMA2405OptimizeRecordMatches/6/1 (0.25s)
+    --- PASS: TestMA2405OptimizeRecordMatches/6/2 (0.24s)
+    --- PASS: TestMA2405OptimizeRecordMatches/6/3 (0.39s)
+    --- PASS: TestMA2405OptimizeRecordMatches/24/0 (1.40s)
+    --- PASS: TestMA2405OptimizeRecordMatches/24/1 (0.90s)
+    --- PASS: TestMA2405OptimizeRecordMatches/24/2 (1.28s)
+    --- PASS: TestMA2405OptimizeRecordMatches/24/3 (0.83s)
+PASS
+ok  	zeros3	5.695s
