@@ -1,0 +1,76 @@
+=== RUN   TestMA2017CurrentLocalRestoreGrouping
+=== RUN   TestMA2017CurrentLocalRestoreGrouping/single-0-r0
+    ma2017_test.go:180: MA2017 row single-0-r0 candidate=false exact=8 gets=8 recalled_bytes=8651096 total_ms=47.41
+    ma2017_test.go:180: MA2017 row single-0-r0 candidate=true exact=8 gets=8 recalled_bytes=8651096 total_ms=44.36
+=== RUN   TestMA2017CurrentLocalRestoreGrouping/single-0-r1
+    ma2017_test.go:180: MA2017 row single-0-r1 candidate=true exact=8 gets=8 recalled_bytes=8651096 total_ms=35.26
+    ma2017_test.go:180: MA2017 row single-0-r1 candidate=false exact=8 gets=8 recalled_bytes=8651096 total_ms=39.10
+=== RUN   TestMA2017CurrentLocalRestoreGrouping/single-0-r2
+    ma2017_test.go:180: MA2017 row single-0-r2 candidate=false exact=8 gets=8 recalled_bytes=8651096 total_ms=36.29
+    ma2017_test.go:180: MA2017 row single-0-r2 candidate=true exact=8 gets=8 recalled_bytes=8651096 total_ms=40.28
+=== RUN   TestMA2017CurrentLocalRestoreGrouping/single-15-r0
+    ma2017_test.go:180: MA2017 row single-15-r0 candidate=false exact=8 gets=8 recalled_bytes=8651096 total_ms=71.73
+    ma2017_test.go:180: MA2017 row single-15-r0 candidate=true exact=8 gets=8 recalled_bytes=8651096 total_ms=67.20
+=== RUN   TestMA2017CurrentLocalRestoreGrouping/single-15-r1
+    ma2017_test.go:180: MA2017 row single-15-r1 candidate=true exact=8 gets=8 recalled_bytes=8651096 total_ms=87.10
+    ma2017_test.go:180: MA2017 row single-15-r1 candidate=false exact=8 gets=8 recalled_bytes=8651096 total_ms=69.93
+=== RUN   TestMA2017CurrentLocalRestoreGrouping/single-15-r2
+    ma2017_test.go:180: MA2017 row single-15-r2 candidate=false exact=8 gets=8 recalled_bytes=8651096 total_ms=66.97
+    ma2017_test.go:180: MA2017 row single-15-r2 candidate=true exact=8 gets=8 recalled_bytes=8651096 total_ms=73.05
+=== RUN   TestMA2017CurrentLocalRestoreGrouping/single-80-r0
+    ma2017_test.go:180: MA2017 row single-80-r0 candidate=false exact=8 gets=8 recalled_bytes=8651096 total_ms=199.16
+    ma2017_test.go:180: MA2017 row single-80-r0 candidate=true exact=8 gets=8 recalled_bytes=8651096 total_ms=197.13
+=== RUN   TestMA2017CurrentLocalRestoreGrouping/single-80-r1
+    ma2017_test.go:180: MA2017 row single-80-r1 candidate=true exact=8 gets=8 recalled_bytes=8651096 total_ms=199.82
+    ma2017_test.go:180: MA2017 row single-80-r1 candidate=false exact=8 gets=8 recalled_bytes=8651096 total_ms=409.11
+=== RUN   TestMA2017CurrentLocalRestoreGrouping/single-80-r2
+    ma2017_test.go:180: MA2017 row single-80-r2 candidate=false exact=8 gets=8 recalled_bytes=8651096 total_ms=199.45
+    ma2017_test.go:180: MA2017 row single-80-r2 candidate=true exact=8 gets=8 recalled_bytes=8651096 total_ms=199.27
+=== RUN   TestMA2017CurrentLocalRestoreGrouping/dense-0-r0
+    ma2017_test.go:180: MA2017 row dense-0-r0 candidate=false exact=32 gets=32 recalled_bytes=33084194 total_ms=129.29
+    ma2017_test.go:180: MA2017 row dense-0-r0 candidate=true exact=32 gets=9 recalled_bytes=33084194 total_ms=165.58
+=== RUN   TestMA2017CurrentLocalRestoreGrouping/dense-0-r1
+    ma2017_test.go:180: MA2017 row dense-0-r1 candidate=true exact=32 gets=9 recalled_bytes=33084194 total_ms=167.59
+    ma2017_test.go:180: MA2017 row dense-0-r1 candidate=false exact=32 gets=32 recalled_bytes=33084194 total_ms=154.51
+=== RUN   TestMA2017CurrentLocalRestoreGrouping/dense-0-r2
+    ma2017_test.go:180: MA2017 row dense-0-r2 candidate=false exact=32 gets=32 recalled_bytes=33084194 total_ms=124.58
+    ma2017_test.go:180: MA2017 row dense-0-r2 candidate=true exact=32 gets=9 recalled_bytes=33084194 total_ms=187.76
+=== RUN   TestMA2017CurrentLocalRestoreGrouping/dense-15-r0
+    ma2017_test.go:180: MA2017 row dense-15-r0 candidate=false exact=32 gets=32 recalled_bytes=33084194 total_ms=238.52
+    ma2017_test.go:180: MA2017 row dense-15-r0 candidate=true exact=32 gets=9 recalled_bytes=33084194 total_ms=236.43
+=== RUN   TestMA2017CurrentLocalRestoreGrouping/dense-15-r1
+    ma2017_test.go:180: MA2017 row dense-15-r1 candidate=true exact=32 gets=9 recalled_bytes=33084194 total_ms=251.76
+    ma2017_test.go:180: MA2017 row dense-15-r1 candidate=false exact=32 gets=32 recalled_bytes=33084194 total_ms=244.02
+=== RUN   TestMA2017CurrentLocalRestoreGrouping/dense-15-r2
+    ma2017_test.go:180: MA2017 row dense-15-r2 candidate=false exact=32 gets=32 recalled_bytes=33084194 total_ms=728.77
+    ma2017_test.go:180: MA2017 row dense-15-r2 candidate=true exact=32 gets=9 recalled_bytes=33084194 total_ms=244.79
+=== RUN   TestMA2017CurrentLocalRestoreGrouping/dense-80-r0
+    ma2017_test.go:180: MA2017 row dense-80-r0 candidate=false exact=32 gets=32 recalled_bytes=33084194 total_ms=759.76
+    ma2017_test.go:180: MA2017 row dense-80-r0 candidate=true exact=32 gets=9 recalled_bytes=33084194 total_ms=1008.37
+=== RUN   TestMA2017CurrentLocalRestoreGrouping/dense-80-r1
+    ma2017_test.go:180: MA2017 row dense-80-r1 candidate=true exact=32 gets=9 recalled_bytes=33084194 total_ms=574.64
+    ma2017_test.go:180: MA2017 row dense-80-r1 candidate=false exact=32 gets=32 recalled_bytes=33084194 total_ms=762.52
+=== RUN   TestMA2017CurrentLocalRestoreGrouping/dense-80-r2
+    ma2017_test.go:180: MA2017 row dense-80-r2 candidate=false exact=32 gets=32 recalled_bytes=33084194 total_ms=834.67
+    ma2017_test.go:180: MA2017 row dense-80-r2 candidate=true exact=32 gets=9 recalled_bytes=33084194 total_ms=613.25
+--- PASS: TestMA2017CurrentLocalRestoreGrouping (21.75s)
+    --- PASS: TestMA2017CurrentLocalRestoreGrouping/single-0-r0 (0.40s)
+    --- PASS: TestMA2017CurrentLocalRestoreGrouping/single-0-r1 (0.33s)
+    --- PASS: TestMA2017CurrentLocalRestoreGrouping/single-0-r2 (0.31s)
+    --- PASS: TestMA2017CurrentLocalRestoreGrouping/single-15-r0 (0.37s)
+    --- PASS: TestMA2017CurrentLocalRestoreGrouping/single-15-r1 (0.80s)
+    --- PASS: TestMA2017CurrentLocalRestoreGrouping/single-15-r2 (0.41s)
+    --- PASS: TestMA2017CurrentLocalRestoreGrouping/single-80-r0 (0.65s)
+    --- PASS: TestMA2017CurrentLocalRestoreGrouping/single-80-r1 (1.12s)
+    --- PASS: TestMA2017CurrentLocalRestoreGrouping/single-80-r2 (0.67s)
+    --- PASS: TestMA2017CurrentLocalRestoreGrouping/dense-0-r0 (1.19s)
+    --- PASS: TestMA2017CurrentLocalRestoreGrouping/dense-0-r1 (1.48s)
+    --- PASS: TestMA2017CurrentLocalRestoreGrouping/dense-0-r2 (1.67s)
+    --- PASS: TestMA2017CurrentLocalRestoreGrouping/dense-15-r0 (1.29s)
+    --- PASS: TestMA2017CurrentLocalRestoreGrouping/dense-15-r1 (1.82s)
+    --- PASS: TestMA2017CurrentLocalRestoreGrouping/dense-15-r2 (1.80s)
+    --- PASS: TestMA2017CurrentLocalRestoreGrouping/dense-80-r0 (2.60s)
+    --- PASS: TestMA2017CurrentLocalRestoreGrouping/dense-80-r1 (2.55s)
+    --- PASS: TestMA2017CurrentLocalRestoreGrouping/dense-80-r2 (2.27s)
+PASS
+ok  	zeros3	21.763s
