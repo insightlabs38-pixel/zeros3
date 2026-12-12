@@ -1,0 +1,28 @@
+File: zeros3.test
+Build ID: d7ed3b0ced4ecd5c62711cb91dfe08209a695442
+Type: cpu
+Time: 2026-12-12 15:20:26 EST
+Duration: 2.66s, Total samples = 5.17s (194.49%)
+Active filters:
+   focus=runtime.memclrNoHeapPointers
+Showing nodes accounting for 0.33s, 6.38% of 5.17s total
+Showing top 18 nodes out of 23
+      flat  flat%   sum%        cum   cum%
+     0.33s  6.38%  6.38%      0.33s  6.38%  runtime.memclrNoHeapPointers
+         0     0%  6.38%      0.31s  6.00%  sync.(*WaitGroup).Go.func1
+         0     0%  6.38%      0.31s  6.00%  zeros3.TestMA2348ProfileWarmOffloadedReads.func3.1.2
+         0     0%  6.38%      0.30s  5.80%  io.ReadAll
+         0     0%  6.38%      0.04s  0.77%  runtime.growslice
+         0     0%  6.38%      0.02s  0.39%  net/http.(*conn).serve
+         0     0%  6.38%      0.02s  0.39%  net/http.serverHandler.ServeHTTP
+         0     0%  6.38%      0.02s  0.39%  runtime.makeslice
+         0     0%  6.38%      0.02s  0.39%  runtime.mallocgc
+         0     0%  6.38%      0.02s  0.39%  runtime.mallocgcLarge
+         0     0%  6.38%      0.02s  0.39%  runtime.memclrNoHeapPointersChunked
+         0     0%  6.38%      0.02s  0.39%  zeros3.(*Server).ServeHTTP
+         0     0%  6.38%      0.02s  0.39%  zeros3.(*Server).handleGetObject
+         0     0%  6.38%      0.02s  0.39%  zeros3.(*Server).streamObject
+         0     0%  6.38%      0.02s  0.39%  zeros3.(*manifestReader).chunk
+         0     0%  6.38%      0.02s  0.39%  zeros3.(*manifestReader).fetchRun
+         0     0%  6.38%      0.02s  0.39%  zeros3.(*manifestReader).next
+         0     0%  6.38%      0.02s  0.39%  zeros3.(*packRunReader).read
