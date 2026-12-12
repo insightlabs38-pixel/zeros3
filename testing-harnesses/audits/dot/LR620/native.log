@@ -1,0 +1,53 @@
+=== RUN   TestLR620HistoricalCandidateBudget
+=== RUN   TestLR620HistoricalCandidateBudget/nginx
+    lr620_test.go:240: LR620 rows family=nginx release=1 lane=updated targets=56 unique=308 budget=4
+    lr620_test.go:242: LR620 mode family=nginx release=1 lane=updated mode=0 envelope=21755 base_if_full_read=2081214 prior=55 same_path=55 trials=224 changed=0
+    lr620_test.go:242: LR620 mode family=nginx release=1 lane=updated mode=1 envelope=21755 base_if_full_read=2081214 prior=55 same_path=55 trials=224 changed=0
+    lr620_test.go:242: LR620 mode family=nginx release=1 lane=updated mode=2 envelope=21755 base_if_full_read=2081214 prior=55 same_path=55 trials=224 changed=0
+    lr620_test.go:240: LR620 rows family=nginx release=1 lane=new-path targets=21 unique=308 budget=4
+    lr620_test.go:242: LR620 mode family=nginx release=1 lane=new-path mode=0 envelope=101677 base_if_full_read=85688 prior=1 same_path=0 trials=84 changed=0
+    lr620_test.go:242: LR620 mode family=nginx release=1 lane=new-path mode=1 envelope=101677 base_if_full_read=85688 prior=1 same_path=0 trials=84 changed=8
+    lr620_test.go:242: LR620 mode family=nginx release=1 lane=new-path mode=2 envelope=101677 base_if_full_read=85688 prior=1 same_path=0 trials=84 changed=0
+    lr620_test.go:240: LR620 rows family=nginx release=2 lane=updated targets=42 unique=308 budget=4
+    lr620_test.go:242: LR620 mode family=nginx release=2 lane=updated mode=0 envelope=23913 base_if_full_read=1472231 prior=39 same_path=39 trials=168 changed=0
+    lr620_test.go:242: LR620 mode family=nginx release=2 lane=updated mode=1 envelope=23913 base_if_full_read=1472231 prior=39 same_path=39 trials=168 changed=0
+    lr620_test.go:242: LR620 mode family=nginx release=2 lane=updated mode=2 envelope=23913 base_if_full_read=1472231 prior=39 same_path=39 trials=168 changed=0
+    lr620_test.go:240: LR620 rows family=nginx release=2 lane=new-path targets=2 unique=308 budget=4
+    lr620_test.go:242: LR620 mode family=nginx release=2 lane=new-path mode=0 envelope=6019 base_if_full_read=8453 prior=0 same_path=0 trials=8 changed=0
+    lr620_test.go:242: LR620 mode family=nginx release=2 lane=new-path mode=1 envelope=6019 base_if_full_read=8453 prior=0 same_path=0 trials=8 changed=0
+    lr620_test.go:242: LR620 mode family=nginx release=2 lane=new-path mode=2 envelope=6019 base_if_full_read=8453 prior=0 same_path=0 trials=8 changed=0
+    lr620_test.go:240: LR620 rows family=nginx release=3 lane=updated targets=32 unique=308 budget=4
+    lr620_test.go:242: LR620 mode family=nginx release=3 lane=updated mode=0 envelope=7051 base_if_full_read=1322739 prior=32 same_path=32 trials=128 changed=0
+    lr620_test.go:242: LR620 mode family=nginx release=3 lane=updated mode=1 envelope=7051 base_if_full_read=1322739 prior=32 same_path=32 trials=128 changed=0
+    lr620_test.go:242: LR620 mode family=nginx release=3 lane=updated mode=2 envelope=7051 base_if_full_read=1322739 prior=32 same_path=32 trials=128 changed=0
+    lr620_test.go:172: LR620 empty family=nginx release=3 lane=new-path
+=== RUN   TestLR620HistoricalCandidateBudget/curl
+    lr620_test.go:240: LR620 rows family=curl release=1 lane=updated targets=64 unique=530 budget=4
+    lr620_test.go:242: LR620 mode family=curl release=1 lane=updated mode=0 envelope=23714 base_if_full_read=1887222 prior=64 same_path=64 trials=256 changed=0
+    lr620_test.go:242: LR620 mode family=curl release=1 lane=updated mode=1 envelope=23714 base_if_full_read=1887222 prior=64 same_path=64 trials=256 changed=0
+    lr620_test.go:242: LR620 mode family=curl release=1 lane=updated mode=2 envelope=23714 base_if_full_read=1887222 prior=64 same_path=64 trials=256 changed=0
+    lr620_test.go:240: LR620 rows family=curl release=1 lane=new-path targets=1 unique=530 budget=4
+    lr620_test.go:242: LR620 mode family=curl release=1 lane=new-path mode=0 envelope=3206 base_if_full_read=10812 prior=1 same_path=0 trials=4 changed=0
+    lr620_test.go:242: LR620 mode family=curl release=1 lane=new-path mode=1 envelope=3206 base_if_full_read=10812 prior=1 same_path=0 trials=4 changed=0
+    lr620_test.go:242: LR620 mode family=curl release=1 lane=new-path mode=2 envelope=3206 base_if_full_read=10812 prior=1 same_path=0 trials=4 changed=0
+    lr620_test.go:240: LR620 rows family=curl release=2 lane=updated targets=64 unique=530 budget=4
+    lr620_test.go:242: LR620 mode family=curl release=2 lane=updated mode=0 envelope=44576 base_if_full_read=2239078 prior=64 same_path=64 trials=256 changed=0
+    lr620_test.go:242: LR620 mode family=curl release=2 lane=updated mode=1 envelope=44576 base_if_full_read=2239078 prior=64 same_path=64 trials=256 changed=0
+    lr620_test.go:242: LR620 mode family=curl release=2 lane=updated mode=2 envelope=44576 base_if_full_read=2239078 prior=64 same_path=64 trials=256 changed=0
+    lr620_test.go:240: LR620 rows family=curl release=2 lane=new-path targets=2 unique=530 budget=4
+    lr620_test.go:242: LR620 mode family=curl release=2 lane=new-path mode=0 envelope=6633 base_if_full_read=52939 prior=2 same_path=0 trials=8 changed=0
+    lr620_test.go:242: LR620 mode family=curl release=2 lane=new-path mode=1 envelope=6633 base_if_full_read=52939 prior=2 same_path=0 trials=8 changed=0
+    lr620_test.go:242: LR620 mode family=curl release=2 lane=new-path mode=2 envelope=6633 base_if_full_read=52939 prior=2 same_path=0 trials=8 changed=0
+    lr620_test.go:240: LR620 rows family=curl release=3 lane=updated targets=64 unique=530 budget=4
+    lr620_test.go:242: LR620 mode family=curl release=3 lane=updated mode=0 envelope=34985 base_if_full_read=1788420 prior=64 same_path=64 trials=256 changed=0
+    lr620_test.go:242: LR620 mode family=curl release=3 lane=updated mode=1 envelope=34985 base_if_full_read=1788420 prior=64 same_path=64 trials=256 changed=0
+    lr620_test.go:242: LR620 mode family=curl release=3 lane=updated mode=2 envelope=34985 base_if_full_read=1788420 prior=64 same_path=64 trials=256 changed=0
+    lr620_test.go:240: LR620 rows family=curl release=3 lane=new-path targets=5 unique=530 budget=4
+    lr620_test.go:242: LR620 mode family=curl release=3 lane=new-path mode=0 envelope=7795 base_if_full_read=141827 prior=2 same_path=0 trials=20 changed=0
+    lr620_test.go:242: LR620 mode family=curl release=3 lane=new-path mode=1 envelope=7795 base_if_full_read=141827 prior=2 same_path=0 trials=20 changed=0
+    lr620_test.go:242: LR620 mode family=curl release=3 lane=new-path mode=2 envelope=7795 base_if_full_read=141827 prior=2 same_path=0 trials=20 changed=0
+--- PASS: TestLR620HistoricalCandidateBudget (2.90s)
+    --- PASS: TestLR620HistoricalCandidateBudget/nginx (1.18s)
+    --- PASS: TestLR620HistoricalCandidateBudget/curl (1.73s)
+PASS
+ok  	command-line-arguments	2.911s
