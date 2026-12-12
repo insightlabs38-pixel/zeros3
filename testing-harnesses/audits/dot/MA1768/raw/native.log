@@ -1,0 +1,67 @@
+=== RUN   TestMA1768StatsBorrowedManifestRows
+=== RUN   TestMA1768StatsBorrowedManifestRows/json
+    ma1768_test.go:48: MA1768 row lane=json pair=0 arm=0 ns=2689286 alloc=1534272 allocations=6035 inline=false objects=256 references=2816
+    ma1768_test.go:48: MA1768 row lane=json pair=0 arm=1 ns=3434556 alloc=1516176 allocations=5988 inline=false objects=256 references=2816
+    ma1768_test.go:48: MA1768 row lane=json pair=1 arm=1 ns=3142581 alloc=1516160 allocations=5992 inline=false objects=256 references=2816
+    ma1768_test.go:48: MA1768 row lane=json pair=1 arm=0 ns=2511594 alloc=1524360 allocations=5989 inline=false objects=256 references=2816
+    ma1768_test.go:48: MA1768 row lane=json pair=2 arm=0 ns=2976285 alloc=1529272 allocations=6094 inline=false objects=256 references=2816
+    ma1768_test.go:48: MA1768 row lane=json pair=2 arm=1 ns=3110697 alloc=1525304 allocations=6012 inline=false objects=256 references=2816
+    ma1768_test.go:48: MA1768 row lane=json pair=3 arm=1 ns=3128925 alloc=1524024 allocations=5983 inline=false objects=256 references=2816
+    ma1768_test.go:48: MA1768 row lane=json pair=3 arm=0 ns=3457801 alloc=1535704 allocations=6060 inline=false objects=256 references=2816
+    ma1768_test.go:48: MA1768 row lane=json pair=4 arm=0 ns=2388388 alloc=1514384 allocations=5950 inline=false objects=256 references=2816
+    ma1768_test.go:48: MA1768 row lane=json pair=4 arm=1 ns=2276109 alloc=1527592 allocations=6062 inline=false objects=256 references=2816
+    ma1768_test.go:48: MA1768 row lane=json pair=5 arm=1 ns=2248157 alloc=1531104 allocations=6030 inline=false objects=256 references=2816
+    ma1768_test.go:48: MA1768 row lane=json pair=5 arm=0 ns=2532235 alloc=1527864 allocations=6062 inline=false objects=256 references=2816
+    ma1768_test.go:48: MA1768 row lane=json pair=6 arm=0 ns=2351778 alloc=1520832 allocations=6087 inline=false objects=256 references=2816
+    ma1768_test.go:48: MA1768 row lane=json pair=6 arm=1 ns=2513887 alloc=1522200 allocations=5943 inline=false objects=256 references=2816
+=== RUN   TestMA1768StatsBorrowedManifestRows/binary
+    ma1768_test.go:48: MA1768 row lane=binary pair=0 arm=0 ns=2097032 alloc=1222256 allocations=5844 inline=false objects=256 references=2816
+    ma1768_test.go:48: MA1768 row lane=binary pair=0 arm=1 ns=2671117 alloc=1107848 allocations=5334 inline=false objects=256 references=2816
+    ma1768_test.go:48: MA1768 row lane=binary pair=1 arm=1 ns=3570454 alloc=1107848 allocations=5334 inline=false objects=256 references=2816
+    ma1768_test.go:48: MA1768 row lane=binary pair=1 arm=0 ns=3259745 alloc=1222648 allocations=5847 inline=false objects=256 references=2816
+    ma1768_test.go:48: MA1768 row lane=binary pair=2 arm=0 ns=2400826 alloc=1222632 allocations=5847 inline=false objects=256 references=2816
+    ma1768_test.go:48: MA1768 row lane=binary pair=2 arm=1 ns=2347324 alloc=1116064 allocations=5336 inline=false objects=256 references=2816
+    ma1768_test.go:48: MA1768 row lane=binary pair=3 arm=1 ns=2237750 alloc=1116064 allocations=5336 inline=false objects=256 references=2816
+    ma1768_test.go:48: MA1768 row lane=binary pair=3 arm=0 ns=2324735 alloc=1222536 allocations=5846 inline=false objects=256 references=2816
+    ma1768_test.go:48: MA1768 row lane=binary pair=4 arm=0 ns=2453950 alloc=1222536 allocations=5846 inline=false objects=256 references=2816
+    ma1768_test.go:48: MA1768 row lane=binary pair=4 arm=1 ns=1846964 alloc=1116064 allocations=5336 inline=false objects=256 references=2816
+    ma1768_test.go:48: MA1768 row lane=binary pair=5 arm=1 ns=1711150 alloc=1107832 allocations=5334 inline=false objects=256 references=2816
+    ma1768_test.go:48: MA1768 row lane=binary pair=5 arm=0 ns=1789649 alloc=1230752 allocations=5848 inline=false objects=256 references=2816
+    ma1768_test.go:48: MA1768 row lane=binary pair=6 arm=0 ns=1733894 alloc=1230752 allocations=5848 inline=false objects=256 references=2816
+    ma1768_test.go:48: MA1768 row lane=binary pair=6 arm=1 ns=1663138 alloc=1116112 allocations=5337 inline=false objects=256 references=2816
+=== RUN   TestMA1768StatsBorrowedManifestRows/compact
+    ma1768_test.go:48: MA1768 row lane=compact pair=0 arm=0 ns=2399974 alloc=1144728 allocations=5334 inline=false objects=256 references=2816
+    ma1768_test.go:48: MA1768 row lane=compact pair=0 arm=1 ns=2421161 alloc=1022088 allocations=4822 inline=false objects=256 references=2816
+    ma1768_test.go:48: MA1768 row lane=compact pair=1 arm=1 ns=1867636 alloc=1021808 allocations=4820 inline=false objects=256 references=2816
+    ma1768_test.go:48: MA1768 row lane=compact pair=1 arm=0 ns=1859799 alloc=1144992 allocations=5336 inline=false objects=256 references=2816
+    ma1768_test.go:48: MA1768 row lane=compact pair=2 arm=0 ns=4382303 alloc=1144992 allocations=5336 inline=false objects=256 references=2816
+    ma1768_test.go:48: MA1768 row lane=compact pair=2 arm=1 ns=2341496 alloc=1030304 allocations=4824 inline=false objects=256 references=2816
+    ma1768_test.go:48: MA1768 row lane=compact pair=3 arm=1 ns=1996350 alloc=1030304 allocations=4824 inline=false objects=256 references=2816
+    ma1768_test.go:48: MA1768 row lane=compact pair=3 arm=0 ns=1569011 alloc=1144976 allocations=5336 inline=false objects=256 references=2816
+    ma1768_test.go:48: MA1768 row lane=compact pair=4 arm=0 ns=1640558 alloc=1144992 allocations=5336 inline=false objects=256 references=2816
+    ma1768_test.go:48: MA1768 row lane=compact pair=4 arm=1 ns=1848768 alloc=1022072 allocations=4822 inline=false objects=256 references=2816
+    ma1768_test.go:48: MA1768 row lane=compact pair=5 arm=1 ns=1513913 alloc=1022072 allocations=4822 inline=false objects=256 references=2816
+    ma1768_test.go:48: MA1768 row lane=compact pair=5 arm=0 ns=1740134 alloc=1136776 allocations=5334 inline=false objects=256 references=2816
+    ma1768_test.go:48: MA1768 row lane=compact pair=6 arm=0 ns=1554133 alloc=1136760 allocations=5334 inline=false objects=256 references=2816
+    ma1768_test.go:48: MA1768 row lane=compact pair=6 arm=1 ns=1566958 alloc=1030304 allocations=4824 inline=false objects=256 references=2816
+=== RUN   TestMA1768StatsBorrowedManifestRows/small-compact
+    ma1768_test.go:48: MA1768 row lane=small-compact pair=0 arm=0 ns=3212920 alloc=1786360 allocations=9475 inline=true objects=1024 references=1024
+    ma1768_test.go:48: MA1768 row lane=small-compact pair=0 arm=1 ns=2799230 alloc=1737168 allocations=7425 inline=true objects=1024 references=1024
+    ma1768_test.go:48: MA1768 row lane=small-compact pair=1 arm=1 ns=2539839 alloc=1737448 allocations=7427 inline=true objects=1024 references=1024
+    ma1768_test.go:48: MA1768 row lane=small-compact pair=1 arm=0 ns=2214640 alloc=1778128 allocations=9473 inline=true objects=1024 references=1024
+    ma1768_test.go:48: MA1768 row lane=small-compact pair=2 arm=0 ns=2538208 alloc=1778392 allocations=9475 inline=true objects=1024 references=1024
+    ma1768_test.go:48: MA1768 row lane=small-compact pair=2 arm=1 ns=2033231 alloc=1745384 allocations=7427 inline=true objects=1024 references=1024
+    ma1768_test.go:48: MA1768 row lane=small-compact pair=3 arm=1 ns=2547687 alloc=1745648 allocations=7429 inline=true objects=1024 references=1024
+    ma1768_test.go:48: MA1768 row lane=small-compact pair=3 arm=0 ns=2313964 alloc=1786360 allocations=9475 inline=true objects=1024 references=1024
+    ma1768_test.go:48: MA1768 row lane=small-compact pair=4 arm=0 ns=2450505 alloc=1778408 allocations=9475 inline=true objects=1024 references=1024
+    ma1768_test.go:48: MA1768 row lane=small-compact pair=4 arm=1 ns=2036475 alloc=1745384 allocations=7427 inline=true objects=1024 references=1024
+    ma1768_test.go:48: MA1768 row lane=small-compact pair=5 arm=1 ns=2408171 alloc=1737432 allocations=7427 inline=true objects=1024 references=1024
+    ma1768_test.go:48: MA1768 row lane=small-compact pair=5 arm=0 ns=2018459 alloc=1786360 allocations=9475 inline=true objects=1024 references=1024
+    ma1768_test.go:48: MA1768 row lane=small-compact pair=6 arm=0 ns=2289117 alloc=1786608 allocations=9477 inline=true objects=1024 references=1024
+    ma1768_test.go:48: MA1768 row lane=small-compact pair=6 arm=1 ns=2502489 alloc=1745384 allocations=7427 inline=true objects=1024 references=1024
+--- PASS: TestMA1768StatsBorrowedManifestRows (2.63s)
+    --- PASS: TestMA1768StatsBorrowedManifestRows/json (0.76s)
+    --- PASS: TestMA1768StatsBorrowedManifestRows/binary (0.77s)
+    --- PASS: TestMA1768StatsBorrowedManifestRows/compact (1.05s)
+    --- PASS: TestMA1768StatsBorrowedManifestRows/small-compact (0.06s)
+PASS

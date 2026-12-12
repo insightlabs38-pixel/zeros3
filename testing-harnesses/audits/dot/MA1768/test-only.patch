@@ -1,0 +1,206 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -35958,18 +35958,36 @@
+ 
+ // reachManifest is a worker's verdict on one manifest UUID.
+ type reachManifest struct {
+-	loaded bool // the bytes were read; false: issues explains why not
+-	issues []VerifyIssue
+-	sha    [32]byte // SHA-256 of the bytes actually read
+-	ok     bool     // structurally valid: its chunk list may be used
+-	total  int64
+-	objSHA string
+-	sums   []byte  // 32 bytes per chunk, in manifest order
+-	ends   []int64 // cumulative logical end of each chunk
++	ma1768Borrowed []byte // private test view of already validated rows
++	loaded         bool   // the bytes were read; false: issues explains why not
++	issues         []VerifyIssue
++	sha            [32]byte // SHA-256 of the bytes actually read
++	ok             bool     // structurally valid: its chunk list may be used
++	total          int64
++	objSHA         string
++	sums           []byte  // 32 bytes per chunk, in manifest order
++	ends           []int64 // cumulative logical end of each chunk
++}
++
++func (m *reachManifest) chunkCount() int {
++	if m.ma1768Borrowed != nil {
++		return len(m.ma1768Borrowed) / manifestBinChunk
++	}
++	return len(m.ends)
++}
++
++func (m *reachManifest) ma1768Chunk(i int) ([32]byte, int64) {
++	if m.ma1768Borrowed != nil {
++		row := m.ma1768Borrowed[i*manifestBinChunk:]
++		return [32]byte(row[:32]), int64(binary.LittleEndian.Uint32(row[32:]))
++	}
++	var before int64
++	if i > 0 {
++		before = m.ends[i-1]
++	}
++	return [32]byte(m.sums[i*32 : i*32+32]), m.ends[i] - before
+ }
+ 
+-func (m *reachManifest) chunkCount() int { return len(m.ends) }
+-
+ // ---- the mark memo (DF48) ---------------------------------------------------
+ //
+ // A manifest's closure (its chunk digests and lengths, object digest and size) is a pure function of its bytes,
+@@ -37129,11 +37147,10 @@
+ }
+ 
+ func (m *reachManifest) chunkRefs() []chunkRef {
+-	refs := make([]chunkRef, len(m.ends))
+-	var prev int64
++	refs := make([]chunkRef, m.chunkCount())
+ 	for i := range refs {
+-		refs[i] = chunkRef{SHA256: hex.EncodeToString(m.sums[i*32 : i*32+32]), Length: m.ends[i] - prev}
+-		prev = m.ends[i]
++		d, n := m.ma1768Chunk(i)
++		refs[i] = chunkRef{SHA256: hex.EncodeToString(d[:]), Length: n}
+ 	}
+ 	return refs
+ }
+@@ -37141,6 +37158,10 @@
+ // analyzeManifest reads manifest uuid (whose journal-recorded digest is sha) from
+ // storage and judges it. The subject of each issue is supplied by the merge.
+ func (s *Store) analyzeManifest(uuid string, sha [32]byte, h *packHandles) *reachManifest {
++	return s.ma1768AnalyzeManifest(uuid, sha, h, false)
++}
++
++func (s *Store) ma1768AnalyzeManifest(uuid string, sha [32]byte, h *packHandles, borrow bool) *reachManifest {
+ 	m := &reachManifest{}
+ 	data, verified, rerr := s.loadManifestBytesV(uuid, sha, h)
+ 	if rerr != nil {
+@@ -37170,14 +37191,18 @@
+ 			bad("manifest binary does not parse: " + err.Error())
+ 			return m
+ 		}
+-		n := len(rows) / manifestBinChunk
+-		m.sums, m.ends = make([]byte, 32*n), make([]int64, n)
+-		var end int64
+-		for i := range n {
+-			row := rows[i*manifestBinChunk:]
+-			copy(m.sums[i*32:], row[:32])
+-			end += int64(binary.LittleEndian.Uint32(row[32:]))
+-			m.ends[i] = end
++		if borrow && len(rows) > 0 {
++			m.ma1768Borrowed = rows
++		} else {
++			n := len(rows) / manifestBinChunk
++			m.sums, m.ends = make([]byte, 32*n), make([]int64, n)
++			var end int64
++			for i := range n {
++				row := rows[i*manifestBinChunk:]
++				copy(m.sums[i*32:], row[:32])
++				end += int64(binary.LittleEndian.Uint32(row[32:]))
++				m.ends[i] = end
++			}
+ 		}
+ 		man, fast = bm, true
+ 	} else if pre, post, sums, ends, ok := scanCanonicalChunks(data); ok {
+@@ -37204,12 +37229,14 @@
+ 	m.total, m.objSHA = man.TotalLength, man.ObjectSHA256
+ 	if man.ManifestFormatVersion != manifestFormatVersion || man.CDCFormatVersion != cdcFormatVersion || man.HashAlgorithm != "sha256" {
+ 		bad("manifest declares an unsupported format/CDC/hash version")
+-		m.sums, m.ends = nil, nil
++		m.sums, m.ends, m.ma1768Borrowed = nil, nil, nil
+ 		return m
+ 	}
+ 	var sum int64
+ 	if fast {
+-		if n := len(m.ends); n > 0 {
++		if m.ma1768Borrowed != nil {
++			sum = man.TotalLength // binary decoder already checked the total of its validated rows
++		} else if n := len(m.ends); n > 0 {
+ 			sum = m.ends[n-1]
+ 		}
+ 	} else {
+@@ -37231,13 +37258,13 @@
+ 			m.sums, m.ends = append(m.sums, d[:]...), append(m.ends, sum)
+ 		}
+ 		if !valid {
+-			m.sums, m.ends = nil, nil
++			m.sums, m.ends, m.ma1768Borrowed = nil, nil, nil
+ 			return m
+ 		}
+ 	}
+ 	if sum != man.TotalLength {
+ 		bad(fmt.Sprintf("manifest chunk lengths sum to %d, want total_length %d", sum, man.TotalLength))
+-		m.sums, m.ends = nil, nil
++		m.sums, m.ends, m.ma1768Borrowed = nil, nil, nil
+ 		return m
+ 	}
+ 	m.ok = true
+@@ -37285,8 +37312,9 @@
+ 
+ // reachOpts selects what a scan reports beyond the live sets.
+ type reachOpts struct {
+-	deep bool
+-	obs  rootObserver
++	ma1768StatsView bool
++	deep            bool
++	obs             rootObserver
+ 	// cur, when set, hears about every current root once, after its manifest was
+ 	// judged: m is the decoded manifest when the root is sound, nil with a reason
+ 	// when its manifest could not be read, did not match the recorded digest or
+@@ -37499,7 +37527,8 @@
+ 			func(h *packHandles, k int) {
+ 				i := visit[k]
+ 				st := &steps[uniq[i]]
+-				verdicts[i] = s.analyzeManifest(st.uuid, st.sha, h)
++				verdicts[i] = s.ma1768AnalyzeManifest(st.uuid, st.sha, h,
++					o.ma1768StatsView && o.obs == nil && o.graph == nil && o.memo == nil && !o.keepManifests)
+ 			})
+ 	}
+ 
+@@ -37520,12 +37549,9 @@
+ 			}
+ 		}
+ 		if m != nil {
+-			for i := range m.ends {
+-				prev := int64(0)
+-				if i > 0 {
+-					prev = m.ends[i-1]
+-				}
+-				add([32]byte(m.sums[i*32:i*32+32]), m.ends[i]-prev)
++			for i := range m.chunkCount() {
++				d, n := m.ma1768Chunk(i)
++				add(d, n)
+ 			}
+ 			if obs != nil {
+ 				obs(scope, bucket, key, m.chunkRefs())
+@@ -38281,6 +38307,8 @@
+ // 12a), which is what closes the historical-version/multipart gap this
+ // milestone's Phase F/O requires: a chunk kept alive only by history or an
+ // in-progress multipart upload is no longer misreported as reclaimable.
++var ma1768View bool
++
+ func (s *Store) computeStats(sel statsScope) (StatsResult, error) {
+ 	all, err := s.snapshotNamespace()
+ 	if err != nil {
+@@ -38312,7 +38340,7 @@
+ 	obsTbl := newDigestTable(1024)
+ 	var obsFlags []scopeFlags
+ 	var scanErr error
+-	rr, err := s.reachabilityScanOpts(reachOpts{dependencies: true, cur: func(bucket, key string, size int64, m *reachManifest, why string) {
++	rr, err := s.reachabilityScanOpts(reachOpts{dependencies: true, ma1768StatsView: ma1768View, cur: func(bucket, key string, size int64, m *reachManifest, why string) {
+ 		if m == nil {
+ 			if scanErr == nil {
+ 				scanErr = fmt.Errorf("stats: reading manifest for %s/%s: %w: %s", bucket, key, errManifestUnavailable, why)
+@@ -38324,11 +38352,9 @@
+ 			res.CurrentObjectCount++
+ 			res.LogicalCurrentBytes += size
+ 		}
+-		var prev int64
+-		for i := range m.ends {
+-			length := m.ends[i] - prev
+-			prev = m.ends[i]
+-			idx, isNew := obsTbl.add([32]byte(m.sums[i*32:i*32+32]), length)
++		for i := range m.chunkCount() {
++			d, length := m.ma1768Chunk(i)
++			idx, isNew := obsTbl.add(d, length)
+ 			if isNew {
+ 				obsFlags = append(obsFlags, 0)
+ 			}
