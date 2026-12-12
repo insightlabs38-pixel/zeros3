@@ -1,0 +1,7 @@
+# MA2356: split remote-table scratch planning and decoding, not selected
+
+Follow-up to MA2336 with a bounded HTTP benchmark client. The normal parser continues to validate the same header, layout and all block lengths. Compare stock A/A with short-table scratch on planning only, decoding only, and both. Arrays cover up to 16 blocks; larger tables take the normal allocation path. Whole, 4 KiB repeated and 4 KiB rotated signed lanes produced 36,000 exact responses and equal backend request and payload counts by arm.
+
+There was no robust reduction in end-to-end allocation. The combined arm lowered zstd whole CPU 7–8% but increased its rotated 4 KiB CPU 3–11%, and nginx showed a 2–16% increase on repeated 4 KiB depending on the A/A reference. The first nginx stock split itself reached 16%. Do not select a scratch-based serving change from these lanes.
+
+The separate corrected direct check used real valid tables and the larger-array fallback, confirmed equal parsed descriptors/block hashes, plus truncated-table and incorrect-length guards. The first bulk log's direct check alone included below-minimum block widths and does not establish valid parsing; `raw/table-state.log` is the corrected receipt. Use `bash ma2356/run.sh` from a fresh directory and `bash ma2356/run-table-state.sh` to isolate the direct check. Exact experiment source hash is `ea7085e5b1ecc3c5b6d64c9969dda999ceb818e9`.
