@@ -1,0 +1,5 @@
+# MA1792: qualified buffer reuse for unified transaction PUT
+
+Standalone patch on DF79 commit `22ab85f50dd6e1d7c6a92a99bb0d6b90ff62caf1` (engine blob `5823528b8c2670ef6a7b602fae92f91b3bad5fd9`). Transfer the pooled CDC buffer owner with pending views, then release it after the root queue and nested segment commit have finished reading them. Defer also covers rejection and pre-submit unwinding. No change to the split writer, durability barriers, object format, or acknowledgement timing. Source stamp regenerated; producer sums unchanged.
+
+MA1791 measured 57–87% less total allocated memory in three unified lanes and verified 2,496 signed whole reads after reopen. The new concurrent qualification added 64 authorized successful conditional creates, 64 normal 412 responses for an unchanged object, and 65 signed exact reopened objects. Native root suite selection covered redo, segment write/failure paths, concurrent ordering, and replay: 11 focused tests and 10 under the race detector. Exact zero-fuzz application and Linux amd64 and arm64 builds passed. No peak memory or throughput claim.

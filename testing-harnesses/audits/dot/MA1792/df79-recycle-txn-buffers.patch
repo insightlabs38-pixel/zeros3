@@ -1,0 +1,78 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -16368,12 +16368,11 @@
+ 	}
+ }
+ 
+-// disown hands the pending records, views included, to the caller; the owned
+-// buffers are then left to the collector instead of being recycled.
+-func (k *segSink) disown() []segRecord {
+-	recs := k.recs
++// disown transfers the pending records and the owner of their chunk views.
++func (k *segSink) disown() ([]segRecord, *cdcChunker) {
++	recs, owner := k.recs, k.own
+ 	k.recs, k.bytes, k.own = nil, 0, nil
+-	return recs
++	return recs, owner
+ }
+ 
+ // =============================================================================
+@@ -16693,26 +16692,28 @@
+ // prepareDeferred marshals man and takes over the records a small request has
+ // not written yet; they are written with the root commit's unit. ok is false
+ // when the manifest is too large to be a record (the caller publishes as before).
+-func (s *Store) prepareDeferred(man manifestV1, ing *ingestResult) (id string, sum [32]byte, recs []segRecord, ok bool, err error) {
++func (s *Store) prepareDeferred(man manifestV1, ing *ingestResult) (id string, sum [32]byte, recs []segRecord, owner *cdcChunker, ok bool, err error) {
+ 	data, err := s.marshalManifest(man)
+ 	if err != nil {
+-		return "", sum, nil, false, err
++		return "", sum, nil, nil, false, err
+ 	}
+ 	if len(data) > segInlineManifestMax {
+-		return "", sum, nil, false, nil
++		return "", sum, nil, nil, false, nil
+ 	}
+ 	sum = sha256.Sum256(data)
+ 	if ing != nil {
+ 		if ss := ing.seg; ss != nil {
+ 			ing.seg, ing.finish = nil, nil
+-			recs = append(recs, ss.disown()...)
++			owned, body := ss.disown()
++			recs = append(recs, owned...)
++			owner = body
+ 		} else if err := ing.finishIngest(); err != nil {
+-			return "", sum, nil, false, err
++			return "", sum, nil, nil, false, err
+ 		}
+ 	}
+ 	s.mpinManifest(man.ManifestUUID, sum, man.ObjectSHA256)
+ 	recs = append(recs, segRecord{sum: sum, data: data})
+-	return man.ManifestUUID, sum, recs, true, nil
++	return man.ManifestUUID, sum, recs, owner, true, nil
+ }
+ 
+ // txnRedo runs at an owner open of a txnpub store, before the journal is
+@@ -27963,7 +27964,13 @@
+ 		// commit's publication unit, behind one barrier.
+ 		var recs []segRecord
+ 		var ok bool
+-		id, sum, recs, ok, err = s.prepareDeferred(i.man, i.ingested)
++		var owner *cdcChunker
++		id, sum, recs, owner, ok, err = s.prepareDeferred(i.man, i.ingested)
++		if owner != nil {
++			// The root queue joins the segment commit before returning, so its
++			// readers are done with the views. Defer also covers early unwinding.
++			defer owner.release()
++		}
+ 		if err != nil {
+ 			return nil, fmt.Errorf("manifest publish failed: %w", err)
+ 		}
+@@ -105916,7 +105923,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1f22c2ed799a891ce982ca1ca1291701b654ff65c1ce12182f549619663dda5e"
++const rgProducerSource = "65a027289b6e30091f835e85dc883b66041619726cb54927a01c8d31f285ffba"
+ 
+ // END rgProducerSource
+ 

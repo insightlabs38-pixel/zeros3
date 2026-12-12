@@ -1,0 +1,48 @@
+=== RUN   TestMA1792TxnConcurrentOwnedBuffers
+--- PASS: TestMA1792TxnConcurrentOwnedBuffers (0.10s)
+=== RUN   TestDF45ProducerIdentity
+--- PASS: TestDF45ProducerIdentity (3.92s)
+=== RUN   TestDF56OneBarrier
+=== RUN   TestDF56OneBarrier/txn=false
+=== RUN   TestDF56OneBarrier/txn=true
+--- PASS: TestDF56OneBarrier (0.02s)
+    --- PASS: TestDF56OneBarrier/txn=false (0.00s)
+    --- PASS: TestDF56OneBarrier/txn=true (0.02s)
+=== RUN   TestDF56RedoLostJournal
+=== RUN   TestDF56RedoLostJournal/zeros
+=== RUN   TestDF56RedoLostJournal/holes
+=== RUN   TestDF56RedoLostJournal/intact
+=== RUN   TestDF56RedoLostJournal/lost
+=== RUN   TestDF56RedoLostJournal/torn
+--- PASS: TestDF56RedoLostJournal (0.24s)
+    --- PASS: TestDF56RedoLostJournal/zeros (0.04s)
+    --- PASS: TestDF56RedoLostJournal/holes (0.04s)
+    --- PASS: TestDF56RedoLostJournal/intact (0.04s)
+    --- PASS: TestDF56RedoLostJournal/lost (0.04s)
+    --- PASS: TestDF56RedoLostJournal/torn (0.04s)
+=== RUN   TestDF56TornInflightUnit
+--- PASS: TestDF56TornInflightUnit (0.01s)
+=== RUN   TestDF56SegmentFaults
+--- PASS: TestDF56SegmentFaults (0.00s)
+=== RUN   TestDF56SealWaitsForFrames
+--- PASS: TestDF56SealWaitsForFrames (0.20s)
+=== RUN   TestDF56FrameWriteFailure
+--- PASS: TestDF56FrameWriteFailure (0.00s)
+=== RUN   TestDF56PanicReleasesSegment
+=== RUN   TestDF56PanicReleasesSegment/seg-before-sync
+=== RUN   TestDF56PanicReleasesSegment/seg-after-sync
+=== RUN   TestDF56PanicReleasesSegment/txn-unit-durable
+--- PASS: TestDF56PanicReleasesSegment (0.00s)
+    --- PASS: TestDF56PanicReleasesSegment/seg-before-sync (0.00s)
+    --- PASS: TestDF56PanicReleasesSegment/seg-after-sync (0.00s)
+    --- PASS: TestDF56PanicReleasesSegment/txn-unit-durable (0.00s)
+=== RUN   TestDF75SharedOpenConfirmsInflightUnit
+=== RUN   TestDF75SharedOpenConfirmsInflightUnit/same-boot
+=== RUN   TestDF75SharedOpenConfirmsInflightUnit/unproven
+--- PASS: TestDF75SharedOpenConfirmsInflightUnit (0.01s)
+    --- PASS: TestDF75SharedOpenConfirmsInflightUnit/same-boot (0.00s)
+    --- PASS: TestDF75SharedOpenConfirmsInflightUnit/unproven (0.00s)
+=== RUN   TestDF75RootGroupCut
+--- PASS: TestDF75RootGroupCut (0.00s)
+PASS
+ok  	zeros3	4.514s
