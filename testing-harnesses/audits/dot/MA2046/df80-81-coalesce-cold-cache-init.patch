@@ -1,0 +1,58 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -48627,6 +48627,19 @@
+ 	return r
+ }
+ 
++// Cold initialization reads the config and can scan all disk-cache files.
++// Coalesce it without adding a lock to existing-client reads. Close uses
++// the same stripe; already-started readers retain the preceding contract.
++var remoteStoreInitLocks [64]sync.Mutex
++
++func remoteStoreInitStripe(root string) *sync.Mutex {
++	h := uint64(14695981039346656037)
++	for i := 0; i < len(root); i++ {
++		h = (h ^ uint64(root[i])) * 1099511628211
++	}
++	return &remoteStoreInitLocks[h%uint64(len(remoteStoreInitLocks))]
++}
++
+ // remoteStoreFor returns the store root's remote client, built once from its
+ // REMOTE.json and the environment.
+ func remoteStoreFor(root string) (*remoteStore, error) {
+@@ -48634,6 +48647,13 @@
+ 	if v, ok := remoteStores.Load(root); ok {
+ 		return v.(*remoteStore), nil
+ 	}
++	gate := remoteStoreInitStripe(root)
++	gate.Lock()
++	defer gate.Unlock()
++	if v, ok := remoteStores.Load(root); ok {
++		return v.(*remoteStore), nil
++	}
++
+ 	cfg, err := readRemoteConfig(root)
+ 	if err != nil {
+ 		return nil, fmt.Errorf("remote: store %s has no usable %s: %w", root, remoteConfigName, err)
+@@ -48653,7 +48673,11 @@
+ // disk cache files and idle connections; a request still running on it
+ // finishes, bypassing the closed disk cache.
+ func closeRemoteStore(root string) {
+-	if v, ok := remoteStores.LoadAndDelete(filepath.Clean(root)); ok {
++	root = filepath.Clean(root)
++	gate := remoteStoreInitStripe(root)
++	gate.Lock()
++	defer gate.Unlock()
++	if v, ok := remoteStores.LoadAndDelete(root); ok {
+ 		v.(*remoteStore).close()
+ 	}
+ }
+@@ -106321,7 +106345,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1846deaba79b5fff27f7c0ade19d4e17e67963ab8bb0393ab9aa49a15bcc88fd"
++const rgProducerSource = "ada99b9178ab654ce6386321b721d59395f2c797e6eb077034d0aa6070601b67"
+ 
+ // END rgProducerSource
+ 

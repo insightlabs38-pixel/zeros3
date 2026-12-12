@@ -1,0 +1,47 @@
+ma2046/raw/producer.log:=== RUN   TestDF45ProducerIdentity
+ma2046/raw/producer.log:--- PASS: TestDF45ProducerIdentity (4.30s)
+ma2046/raw/producer.log:PASS
+ma2046/raw/focus.log:=== RUN   TestMA2046ColdStoresIndependentAndPrimaryShared
+ma2046/raw/focus.log:    ma2046_test.go:84: MA2046 cold wave 0: two distinct live roots, one client each, exact signed reads
+ma2046/raw/focus.log:    ma2046_test.go:84: MA2046 cold wave 1: two distinct live roots, one client each, exact signed reads
+ma2046/raw/focus.log:--- PASS: TestMA2046ColdStoresIndependentAndPrimaryShared (0.71s)
+ma2046/raw/focus.log:=== RUN   TestDF22RemoteOffloadReadRecallCollect
+ma2046/raw/focus.log:--- PASS: TestDF22RemoteOffloadReadRecallCollect (0.49s)
+ma2046/raw/focus.log:=== RUN   TestDF23DiskCacheRestart
+ma2046/raw/focus.log:--- PASS: TestDF23DiskCacheRestart (0.65s)
+ma2046/raw/focus.log:=== RUN   TestDF45ProducerIdentity
+ma2046/raw/focus.log:--- PASS: TestDF45ProducerIdentity (3.70s)
+ma2046/raw/focus.log:=== RUN   TestDF80DiskCacheBoundConcurrentPuts
+ma2046/raw/focus.log:--- PASS: TestDF80DiskCacheBoundConcurrentPuts (0.04s)
+ma2046/raw/focus.log:PASS
+ma2046/raw/focus.log:ok  	zeros3	5.629s
+ma2046/raw/race.log:=== RUN   TestMA2046ColdStoresIndependentAndPrimaryShared
+ma2046/raw/race.log:    ma2046_test.go:84: MA2046 cold wave 0: two distinct live roots, one client each, exact signed reads
+ma2046/raw/race.log:    ma2046_test.go:84: MA2046 cold wave 1: two distinct live roots, one client each, exact signed reads
+ma2046/raw/race.log:--- PASS: TestMA2046ColdStoresIndependentAndPrimaryShared (3.89s)
+ma2046/raw/race.log:=== RUN   TestDF22RemoteOffloadReadRecallCollect
+ma2046/raw/race.log:--- PASS: TestDF22RemoteOffloadReadRecallCollect (3.44s)
+ma2046/raw/race.log:=== RUN   TestDF23DiskCacheRestart
+ma2046/raw/race.log:--- PASS: TestDF23DiskCacheRestart (1.43s)
+ma2046/raw/race.log:=== RUN   TestDF80DiskCacheBoundConcurrentPuts
+ma2046/raw/race.log:--- PASS: TestDF80DiskCacheBoundConcurrentPuts (0.22s)
+ma2046/raw/race.log:PASS
+ma2046/raw/race.log:ok  	zeros3	10.012s
+/tmp/zeros3-build.MNbuht/zeros3-amd64: go1.27.0
+	path	command-line-arguments
+	build	-buildmode=exe
+	build	-compiler=gc
+	build	CGO_ENABLED=0
+	build	GOARCH=amd64
+	build	GOOS=linux
+	build	GOAMD64=v1
+f418358c95b1bdc2ee8951a26b49d1a7c728b58e7eb24bab9eddfd138ce0ca41  /tmp/zeros3-build.MNbuht/zeros3-amd64
+/tmp/zeros3-build.MNbuht/zeros3-arm64: go1.27.0
+	path	command-line-arguments
+	build	-buildmode=exe
+	build	-compiler=gc
+	build	CGO_ENABLED=0
+	build	GOARCH=arm64
+	build	GOOS=linux
+	build	GOARM64=v8.0
+1fed190bc38a0a44c0fbbf71a6a7c46ab7361e75304ccd47a03d1cc2409d6655  /tmp/zeros3-build.MNbuht/zeros3-arm64
