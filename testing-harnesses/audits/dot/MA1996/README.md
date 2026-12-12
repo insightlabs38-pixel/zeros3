@@ -3,8 +3,10 @@
 Replayed the MA1994 signed logical range responses in three
 rotating orders: stock, exact first touch for eligible within-page
 operands up to 8 KiB, and the same up to 12 KiB. Every response
-matched the true object bytes. The receiver cache stayed disabled
-to expose backend wire costs. This is a test-only policy hook.
+matched the true object bytes. The remote disk cache stayed disabled
+to expose backend wire costs. The isolated lanes invalidated
+backend pages but used the stock precise serving purge, so upper
+serving caches could persist. This is a test-only policy hook.
 
 | Cold 4 KiB logical reads | Stock GETs / wire bytes | 8 KiB cutoff | 12 KiB cutoff |
 | --- | ---: | ---: | ---: |
