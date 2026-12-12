@@ -1,0 +1,38 @@
+baseline 22ab85f50dd6e1d7c6a92a99bb0d6b90ff62caf1
+engine 8dd152197ac742b5c24df41b54335031032b1f30
+focused.log:--- PASS: TestMA1982CaptureCopySharedSparseWorkspace (0.14s)
+focused.log:--- PASS: TestDF38ManagedBackupSurvivesCollect (0.34s)
+focused.log:--- PASS: TestDF38RolesAndCopies (0.24s)
+focused.log:--- PASS: TestDF38BundleRetainedWhole (0.46s)
+focused.log:--- PASS: TestDF38OwnerRestore (0.91s)
+focused.log:--- PASS: TestDF38LegacyAdoption (0.22s)
+focused.log:--- PASS: TestDF40ManagedBackupSealed (0.34s)
+focused.log:--- PASS: TestDF45ProducerIdentity (4.33s)
+focused.log:ok  	zeros3	7.012s
+race.log:--- PASS: TestMA1982CaptureCopySharedSparseWorkspace (0.16s)
+race.log:--- PASS: TestDF38ManagedBackupSurvivesCollect (2.18s)
+race.log:--- PASS: TestDF38RolesAndCopies (1.34s)
+race.log:--- PASS: TestDF38BundleRetainedWhole (3.12s)
+race.log:--- PASS: TestDF38OwnerRestore (2.48s)
+race.log:--- PASS: TestDF38LegacyAdoption (1.44s)
+race.log:--- PASS: TestDF40ManagedBackupSealed (2.16s)
+race.log:ok  	zeros3	13.930s
+patching file zeros3.go
+zeros3-amd64: go1.27.0
+	path	command-line-arguments
+	build	-buildmode=exe
+	build	-compiler=gc
+	build	CGO_ENABLED=0
+	build	GOARCH=amd64
+	build	GOOS=linux
+	build	GOAMD64=v1
+11df69c428c9530dbc5ab465807f3147fafd798437f423901f7aaed62263ea08  zeros3-amd64
+zeros3-arm64: go1.27.0
+	path	command-line-arguments
+	build	-buildmode=exe
+	build	-compiler=gc
+	build	CGO_ENABLED=0
+	build	GOARCH=arm64
+	build	GOOS=linux
+	build	GOARM64=v8.0
+5cc5866d051f6438caceeae431de460a68e8ba8e4d8dfc6bc84a37030e852e39  zeros3-arm64

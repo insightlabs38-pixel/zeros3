@@ -1,0 +1,92 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -52679,7 +52679,13 @@
+ // the source's holes as holes, and hashes the logical content (holes as
+ // zeros) into h. Where the filesystem cannot report holes it copies all.
+ func copySparse(dst, src *os.File, size int64, h hash.Hash) error {
+-	buf := make([]byte, 1<<20)
++	var workspace []byte
++	return copySparseWithWorkspace(dst, src, size, h, &workspace)
++}
++
++// copySparseWithWorkspace borrows scratch for this copy only. A sequential
++// image traversal can retain it across files; no scratch is needed for holes.
++func copySparseWithWorkspace(dst, src *os.File, size int64, h hash.Hash, workspace *[]byte) error {
+ 	var off int64
+ 	for off < size {
+ 		data, err := src.Seek(off, seekData)
+@@ -52700,6 +52706,13 @@
+ 			h.Write(zeroPage[:n])
+ 			z -= n
+ 		}
++		if data < hole {
++			need := int(min(int64(1<<20), hole-data))
++			if cap(*workspace) < need {
++				*workspace = make([]byte, 1<<bits.Len(uint(max(need, 4<<10)-1)))
++			}
++		}
++		buf := *workspace
+ 		for p := data; p < hole; {
+ 			n := int(min(int64(len(buf)), hole-p))
+ 			k, err := src.ReadAt(buf[:n], p)
+@@ -52751,6 +52764,7 @@
+ // link or special file refuses the capture.
+ func captureStore(src, dst string, inv io.Writer, managed []byte) (captureStats, error) {
+ 	var st captureStats
++	var workspace []byte
+ 	var walk func(srcDir, rel, dstDir string) error
+ 	walk = func(srcDir, rel, dstDir string) error {
+ 		ents, err := os.ReadDir(srcDir)
+@@ -52810,7 +52824,7 @@
+ 					size = int64(len(managed))
+ 				} else {
+ 					var err error
+-					if size, err = copyFileSparse(sp, dp, h); err != nil {
++					if size, err = copyFileSparse(sp, dp, h, &workspace); err != nil {
+ 						return fmt.Errorf("backup: copying %s: %w", r, err)
+ 					}
+ 				}
+@@ -52830,7 +52844,7 @@
+ 	return st, err
+ }
+ 
+-func copyFileSparse(src, dst string, h hash.Hash) (int64, error) {
++func copyFileSparse(src, dst string, h hash.Hash, workspace *[]byte) (int64, error) {
+ 	in, err := os.Open(src)
+ 	if err != nil {
+ 		return 0, err
+@@ -52844,7 +52858,7 @@
+ 	if err != nil {
+ 		return 0, err
+ 	}
+-	err = copySparse(out, in, fi.Size(), h)
++	err = copySparseWithWorkspace(out, in, fi.Size(), h, workspace)
+ 	if err == nil {
+ 		err = out.Sync()
+ 	}
+@@ -53971,6 +53985,7 @@
+ 		}
+ 	}()
+ 	image := filepath.Join(opt.Artifact, backupImageDir)
++	var workspace []byte
+ 	_, _, err = readBackupInventory(filepath.Join(opt.Artifact, backupInventoryName), func(l backupInventoryLine) error {
+ 		to := filepath.Join(tmp, filepath.FromSlash(l.path))
+ 		if l.dir {
+@@ -53980,7 +53995,7 @@
+ 			return err
+ 		}
+ 		h := sha256.New()
+-		n, err := copyFileSparse(filepath.Join(image, filepath.FromSlash(l.path)), to, h)
++		n, err := copyFileSparse(filepath.Join(image, filepath.FromSlash(l.path)), to, h, &workspace)
+ 		if err != nil {
+ 			return err
+ 		}
+@@ -105916,7 +105931,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1f22c2ed799a891ce982ca1ca1291701b654ff65c1ce12182f549619663dda5e"
++const rgProducerSource = "154b4e01b701a0ae79608485128164131499b7a8d6bc93a61407875941ae04ae"
+ 
+ // END rgProducerSource
+ 
