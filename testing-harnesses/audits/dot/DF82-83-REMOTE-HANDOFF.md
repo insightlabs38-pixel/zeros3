@@ -13,7 +13,7 @@ Read-only `research/next` baseline `0796cc9ed88035b0f0ab2eb330faddd6a65dd936`, e
 ## Current follow-ups
 
 - [MA2351](ma2351/README.md): real multi-pack layouts; 9–11% lower process CPU with 24 selected IDs out of 216, exact order and cohorts. Broad timing near controls.
-- [MA2354](ma2354/README.md): binary liveness removes a binary-to-hex-to-binary round trip. Exact plans with an actual kept inline metadata pack; 25–28% lower allocated bytes. MA2357 clean two-call patch is in qualification. MA2359 tests the more aggressive targeted metadata lookup on real resident/persisted locators before considering it.
+- [MA2354](ma2354/README.md): binary liveness removes a binary-to-hex-to-binary round trip. Exact plans with an actual kept inline metadata pack; 25–28% lower allocated bytes. [MA2357 clean two-call patch](ma2357/README.md) passed focused and race checks plus both builds. MA2359 tests the more aggressive targeted metadata lookup on real resident/persisted locators before considering it.
 - [MA2353](ma2353/README.md): bounded benchmark client reduced its own allocation and clarified LZRC CPU; not an engine speedup. [MA2352](ma2352/README.md) fixed-width trees and [MA2355](ma2355/README.md) overlap copy not selected.
 - [MA2358](ma2358/README.md): whole-record prefetch bypass of a discarded partial-read index result, signed A/A and partial controls staged. No result until native receipts.
 - [LR722](lr722/README.md), [LR723](lr723/README.md) and [LR724](lr724/README.md) document primary implementation and recent storage studies with stated applicability.
