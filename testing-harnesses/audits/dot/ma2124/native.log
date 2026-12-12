@@ -1,0 +1,50 @@
+=== RUN   TestMA2124SealBufferGrowth
+=== RUN   TestMA2124SealBufferGrowth/rising
+    ma2124_test.go:99: MA2124 row case=rising largest=1473341 segments=7 rep=0 mode=0 checks=32 alloc=67599368 cpu=83077000 wall=51055180
+    ma2124_test.go:99: MA2124 row case=rising largest=1473341 segments=7 rep=0 mode=1 checks=32 alloc=67592088 cpu=80563000 wall=50901389
+    ma2124_test.go:99: MA2124 row case=rising largest=1473341 segments=7 rep=0 mode=4 checks=32 alloc=100096992 cpu=82642000 wall=52211603
+    ma2124_test.go:99: MA2124 row case=rising largest=1473341 segments=7 rep=1 mode=1 checks=32 alloc=67591224 cpu=81209000 wall=49914561
+    ma2124_test.go:99: MA2124 row case=rising largest=1473341 segments=7 rep=1 mode=4 checks=32 alloc=100098832 cpu=90080000 wall=56373355
+    ma2124_test.go:99: MA2124 row case=rising largest=1473341 segments=7 rep=1 mode=0 checks=32 alloc=67590248 cpu=77987000 wall=49523812
+    ma2124_test.go:99: MA2124 row case=rising largest=1473341 segments=7 rep=2 mode=4 checks=32 alloc=100096912 cpu=87312000 wall=54812143
+    ma2124_test.go:99: MA2124 row case=rising largest=1473341 segments=7 rep=2 mode=0 checks=32 alloc=67589208 cpu=78076000 wall=48480299
+    ma2124_test.go:99: MA2124 row case=rising largest=1473341 segments=7 rep=2 mode=1 checks=32 alloc=67589472 cpu=77437000 wall=48218675
+    ma2124_test.go:99: MA2124 row case=rising largest=1473341 segments=7 rep=3 mode=0 checks=32 alloc=67589160 cpu=74594000 wall=46485332
+    ma2124_test.go:99: MA2124 row case=rising largest=1473341 segments=7 rep=3 mode=1 checks=32 alloc=67589736 cpu=85691000 wall=51606201
+    ma2124_test.go:99: MA2124 row case=rising largest=1473341 segments=7 rep=3 mode=4 checks=32 alloc=100096120 cpu=86132000 wall=54151678
+    ma2124_test.go:99: MA2124 row case=rising largest=1473341 segments=7 rep=4 mode=1 checks=32 alloc=67588944 cpu=79798000 wall=49685106
+    ma2124_test.go:99: MA2124 row case=rising largest=1473341 segments=7 rep=4 mode=4 checks=32 alloc=99048480 cpu=95443000 wall=61258739
+    ma2124_test.go:99: MA2124 row case=rising largest=1473341 segments=7 rep=4 mode=0 checks=32 alloc=67589168 cpu=81407000 wall=49905337
+    ma2124_test.go:99: MA2124 row case=rising largest=1473341 segments=7 rep=5 mode=4 checks=32 alloc=100097704 cpu=83912000 wall=51204650
+    ma2124_test.go:99: MA2124 row case=rising largest=1473341 segments=7 rep=5 mode=0 checks=32 alloc=67588416 cpu=82385000 wall=49962979
+    ma2124_test.go:99: MA2124 row case=rising largest=1473341 segments=7 rep=5 mode=1 checks=32 alloc=67589424 cpu=74047000 wall=46681173
+    ma2124_test.go:99: MA2124 row case=rising largest=1473341 segments=7 rep=6 mode=0 checks=32 alloc=67588944 cpu=448314000 wall=290732961
+    ma2124_test.go:99: MA2124 row case=rising largest=1473341 segments=7 rep=6 mode=1 checks=32 alloc=67593728 cpu=386959000 wall=220997146
+    ma2124_test.go:99: MA2124 row case=rising largest=1473341 segments=7 rep=6 mode=4 checks=32 alloc=96950920 cpu=107638000 wall=64375912
+=== RUN   TestMA2124SealBufferGrowth/falling
+    ma2124_test.go:99: MA2124 row case=falling largest=1473478 segments=7 rep=0 mode=0 checks=32 alloc=67588680 cpu=85256000 wall=43355666
+    ma2124_test.go:99: MA2124 row case=falling largest=1473478 segments=7 rep=0 mode=1 checks=32 alloc=67589160 cpu=80976000 wall=41772550
+    ma2124_test.go:99: MA2124 row case=falling largest=1473478 segments=7 rep=0 mode=4 checks=32 alloc=67588368 cpu=74643000 wall=38273926
+    ma2124_test.go:99: MA2124 row case=falling largest=1473478 segments=7 rep=1 mode=1 checks=32 alloc=67590384 cpu=88358000 wall=46938705
+    ma2124_test.go:99: MA2124 row case=falling largest=1473478 segments=7 rep=1 mode=4 checks=32 alloc=67588944 cpu=82043000 wall=42071971
+    ma2124_test.go:99: MA2124 row case=falling largest=1473478 segments=7 rep=1 mode=0 checks=32 alloc=67588152 cpu=80656000 wall=42011659
+    ma2124_test.go:99: MA2124 row case=falling largest=1473478 segments=7 rep=2 mode=4 checks=32 alloc=67588432 cpu=75880000 wall=39010087
+    ma2124_test.go:99: MA2124 row case=falling largest=1473478 segments=7 rep=2 mode=0 checks=32 alloc=67588680 cpu=77153000 wall=39475668
+    ma2124_test.go:99: MA2124 row case=falling largest=1473478 segments=7 rep=2 mode=1 checks=32 alloc=67588152 cpu=78487000 wall=40618038
+    ma2124_test.go:99: MA2124 row case=falling largest=1473478 segments=7 rep=3 mode=0 checks=32 alloc=67588152 cpu=76882000 wall=39711753
+    ma2124_test.go:99: MA2124 row case=falling largest=1473478 segments=7 rep=3 mode=1 checks=32 alloc=67589424 cpu=75551000 wall=38612937
+    ma2124_test.go:99: MA2124 row case=falling largest=1473478 segments=7 rep=3 mode=4 checks=32 alloc=67592184 cpu=74982000 wall=38942479
+    ma2124_test.go:99: MA2124 row case=falling largest=1473478 segments=7 rep=4 mode=1 checks=32 alloc=67590336 cpu=74812000 wall=39069370
+    ma2124_test.go:99: MA2124 row case=falling largest=1473478 segments=7 rep=4 mode=4 checks=32 alloc=67588680 cpu=80254000 wall=41043004
+    ma2124_test.go:99: MA2124 row case=falling largest=1473478 segments=7 rep=4 mode=0 checks=32 alloc=67588696 cpu=74116000 wall=38754786
+    ma2124_test.go:99: MA2124 row case=falling largest=1473478 segments=7 rep=5 mode=4 checks=32 alloc=67588416 cpu=80175000 wall=40893364
+    ma2124_test.go:99: MA2124 row case=falling largest=1473478 segments=7 rep=5 mode=0 checks=32 alloc=67588168 cpu=80610000 wall=40232804
+    ma2124_test.go:99: MA2124 row case=falling largest=1473478 segments=7 rep=5 mode=1 checks=32 alloc=67588792 cpu=74902000 wall=39037889
+    ma2124_test.go:99: MA2124 row case=falling largest=1473478 segments=7 rep=6 mode=0 checks=32 alloc=67588416 cpu=71993000 wall=37364966
+    ma2124_test.go:99: MA2124 row case=falling largest=1473478 segments=7 rep=6 mode=1 checks=32 alloc=67588280 cpu=76592000 wall=39278280
+    ma2124_test.go:99: MA2124 row case=falling largest=1473478 segments=7 rep=6 mode=4 checks=32 alloc=67588168 cpu=73566000 wall=37929877
+--- PASS: TestMA2124SealBufferGrowth (3.17s)
+    --- PASS: TestMA2124SealBufferGrowth/rising (1.91s)
+    --- PASS: TestMA2124SealBufferGrowth/falling (1.26s)
+PASS
+ok  	zeros3	3.187s
