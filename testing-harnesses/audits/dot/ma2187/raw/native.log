@@ -1,0 +1,36 @@
+=== RUN   TestMA2187SeparatedPricingWholeColdPlans
+=== RUN   TestMA2187SeparatedPricingWholeColdPlans/repeat
+    ma2187_test.go:124: MA2187 row shape=repeat rep=0 mode=0 calls=34 reused=0 changes=1 alloc=264012672 cpu=1268446000 wall=793610984
+    ma2187_test.go:124: MA2187 row shape=repeat rep=0 mode=1 calls=15 reused=19 changes=1 alloc=243529992 cpu=1560403000 wall=857478887
+    ma2187_test.go:124: MA2187 row shape=repeat rep=1 mode=1 calls=15 reused=19 changes=1 alloc=242701872 cpu=941934000 wall=557535046
+    ma2187_test.go:124: MA2187 row shape=repeat rep=1 mode=0 calls=34 reused=0 changes=1 alloc=242715944 cpu=905581000 wall=561120574
+    ma2187_test.go:124: MA2187 row shape=repeat rep=2 mode=0 calls=34 reused=0 changes=1 alloc=241639656 cpu=1886281000 wall=1164012811
+    ma2187_test.go:124: MA2187 row shape=repeat rep=2 mode=1 calls=15 reused=19 changes=1 alloc=241893136 cpu=886629000 wall=542545141
+    ma2187_test.go:124: MA2187 row shape=repeat rep=3 mode=1 calls=15 reused=19 changes=1 alloc=240301568 cpu=984423000 wall=566706013
+    ma2187_test.go:124: MA2187 row shape=repeat rep=3 mode=0 calls=34 reused=0 changes=1 alloc=241639776 cpu=1084390000 wall=640995470
+    ma2187_test.go:124: MA2187 row shape=repeat rep=4 mode=0 calls=34 reused=0 changes=1 alloc=240811584 cpu=1341767000 wall=942547921
+    ma2187_test.go:124: MA2187 row shape=repeat rep=4 mode=1 calls=15 reused=19 changes=1 alloc=242439136 cpu=965483000 wall=556649571
+    ma2187_test.go:124: MA2187 row shape=repeat rep=5 mode=1 calls=15 reused=19 changes=1 alloc=241672896 cpu=1051048000 wall=650085373
+    ma2187_test.go:124: MA2187 row shape=repeat rep=5 mode=0 calls=34 reused=0 changes=1 alloc=239489232 cpu=3500237000 wall=1827680877
+    ma2187_test.go:124: MA2187 row shape=repeat rep=6 mode=0 calls=34 reused=0 changes=1 alloc=242715568 cpu=1031898000 wall=646200281
+    ma2187_test.go:124: MA2187 row shape=repeat rep=6 mode=1 calls=15 reused=19 changes=1 alloc=240549800 cpu=1806453000 wall=1034573585
+=== RUN   TestMA2187SeparatedPricingWholeColdPlans/unique
+    ma2187_test.go:124: MA2187 row shape=unique rep=0 mode=0 calls=90 reused=0 changes=0 alloc=43453576 cpu=86306000 wall=76970489
+    ma2187_test.go:124: MA2187 row shape=unique rep=0 mode=1 calls=90 reused=0 changes=0 alloc=42395792 cpu=80240000 wall=70330840
+    ma2187_test.go:124: MA2187 row shape=unique rep=1 mode=1 calls=90 reused=0 changes=0 alloc=41313696 cpu=85065000 wall=74199745
+    ma2187_test.go:124: MA2187 row shape=unique rep=1 mode=0 calls=90 reused=0 changes=0 alloc=42386880 cpu=83637000 wall=74172839
+    ma2187_test.go:124: MA2187 row shape=unique rep=2 mode=0 calls=90 reused=0 changes=0 alloc=42388320 cpu=79841000 wall=70824525
+    ma2187_test.go:124: MA2187 row shape=unique rep=2 mode=1 calls=90 reused=0 changes=0 alloc=42386848 cpu=86076000 wall=75739432
+    ma2187_test.go:124: MA2187 row shape=unique rep=3 mode=1 calls=90 reused=0 changes=0 alloc=42372552 cpu=87082000 wall=76734512
+    ma2187_test.go:124: MA2187 row shape=unique rep=3 mode=0 calls=90 reused=0 changes=0 alloc=42373160 cpu=77886000 wall=69271673
+    ma2187_test.go:124: MA2187 row shape=unique rep=4 mode=0 calls=90 reused=0 changes=0 alloc=43462784 cpu=88259000 wall=76820207
+    ma2187_test.go:124: MA2187 row shape=unique rep=4 mode=1 calls=90 reused=0 changes=0 alloc=43448392 cpu=82950000 wall=72779845
+    ma2187_test.go:124: MA2187 row shape=unique rep=5 mode=1 calls=90 reused=0 changes=0 alloc=41311056 cpu=89528000 wall=78675735
+    ma2187_test.go:124: MA2187 row shape=unique rep=5 mode=0 calls=90 reused=0 changes=0 alloc=41311504 cpu=86258000 wall=75954552
+    ma2187_test.go:124: MA2187 row shape=unique rep=6 mode=0 calls=90 reused=0 changes=0 alloc=42373016 cpu=85448000 wall=75262157
+    ma2187_test.go:124: MA2187 row shape=unique rep=6 mode=1 calls=90 reused=0 changes=0 alloc=42390048 cpu=87982000 wall=77599165
+--- PASS: TestMA2187SeparatedPricingWholeColdPlans (12.90s)
+    --- PASS: TestMA2187SeparatedPricingWholeColdPlans/repeat (11.55s)
+    --- PASS: TestMA2187SeparatedPricingWholeColdPlans/unique (1.31s)
+PASS
+ok  	zeros3	12.914s
