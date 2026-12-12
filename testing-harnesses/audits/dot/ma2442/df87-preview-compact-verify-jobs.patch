@@ -1,0 +1,33 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -96417,7 +96417,7 @@
+ 	n := len(rr.AuthLive)
+ 	type job struct {
+ 		sha  [32]byte
+-		rec  *authRecord
++		size int64
+ 		base [32]byte // first base, the visiting key
+ 	}
+ 	jobs := make([]job, n)
+@@ -96425,7 +96425,7 @@
+ 	for i, hx := range rr.AuthLive {
+ 		jobs[i].sha, _ = decodeHexSHA256(hx)
+ 		if rec, err := s.authLoad(jobs[i].sha); err == nil && rec != nil {
+-			jobs[i].rec = rec
++			jobs[i].size = rec.Size
+ 			if len(rec.Bases) > 0 {
+ 				jobs[i].base = rec.Bases[0].SHA
+ 			}
+@@ -96448,9 +96448,9 @@
+ 		ctx := s.newAuthScanCtx()
+ 		defer ctx.close()
+ 		ctx.vp = pool
+-		if rec := jobs[i].rec; rec != nil {
+-			ctx.sizeForProof(rec.Size)
+-			if rec.Size > authWindowMin {
++		if size := jobs[i].size; size > 0 {
++			ctx.sizeForProof(size)
++			if size > authWindowMin {
+ 				wide <- struct{}{}
+ 				defer func() { <-wide }()
+ 			}
