@@ -1,0 +1,41 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -94936,6 +94936,17 @@
+ 	const slice = 4 << 20
+ 	n := len(b) - xdWindow + 1 // window starts
+ 	parts := (n + slice - 1) / slice
++	if parts == 1 {
++		sk := authSketch{k: k}
++		h := xdWindowHash(b)
++		sk.add(xdMix(h))
++		for i, in := range b[xdWindow:] {
++			h = (h-(uint64(b[i])+1)*xdPow)*xdP + uint64(in) + 1
++			sk.add(xdMix(h))
++		}
++		return sk.out
++	}
++
+ 	sks := make([]authSketch, parts)
+ 	var wg sync.WaitGroup
+ 	sem := make(chan struct{}, min(runtime.GOMAXPROCS(0), 4))
+@@ -106321,7 +106332,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1846deaba79b5fff27f7c0ade19d4e17e67963ab8bb0393ab9aa49a15bcc88fd"
++const rgProducerSource = "4a070199dcf1d69b085e505911aaf8482f805e20300242149ef85a67110c5ffc"
+ 
+ // END rgProducerSource
+ 
+@@ -108068,6 +108079,11 @@
+ 	lvl0 := p.level(int64(len(b)))
+ 	const slice = 4 << 20
+ 	parts := (n + slice - 1) / slice
++	if parts == 1 {
++		fs := rsScan(nil, b, 0, n, 0, &lvl0, 2*p.MaxFeat+64)
++		return rsNorm(fs, lvl0), lvl0
++	}
++
+ 	outs := make([][]rsFeat, parts)
+ 	lvls := make([]uint8, parts)
+ 	var wg sync.WaitGroup

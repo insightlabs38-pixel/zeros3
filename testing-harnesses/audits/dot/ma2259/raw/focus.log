@@ -1,0 +1,67 @@
+=== RUN   TestMA2259ExactSinglePartFeatures
+--- PASS: TestMA2259ExactSinglePartFeatures (0.38s)
+=== RUN   TestMA2259ReleaseMemberFeatures
+=== RUN   TestMA2259ReleaseMemberFeatures/nginx
+    ma2259_test.go:122: MA2259 row lane=nginx rep=0 mode=0 members=144 logical=5509919 cpu=36504000 alloc=3149072 allocs=4179 digest=600c1eb233899e2e9f8aa188c61babdb4e1f63d6a6228dfa2f4aad6d4d563551
+    ma2259_test.go:122: MA2259 row lane=nginx rep=0 mode=1 members=144 logical=5509919 cpu=37197000 alloc=2289168 allocs=2162 digest=600c1eb233899e2e9f8aa188c61babdb4e1f63d6a6228dfa2f4aad6d4d563551
+    ma2259_test.go:122: MA2259 row lane=nginx rep=1 mode=1 members=144 logical=5509919 cpu=33714000 alloc=2289152 allocs=2162 digest=600c1eb233899e2e9f8aa188c61babdb4e1f63d6a6228dfa2f4aad6d4d563551
+    ma2259_test.go:122: MA2259 row lane=nginx rep=1 mode=0 members=144 logical=5509919 cpu=37687000 alloc=3149696 allocs=4180 digest=600c1eb233899e2e9f8aa188c61babdb4e1f63d6a6228dfa2f4aad6d4d563551
+    ma2259_test.go:122: MA2259 row lane=nginx rep=2 mode=0 members=144 logical=5509919 cpu=46752000 alloc=3148960 allocs=4178 digest=600c1eb233899e2e9f8aa188c61babdb4e1f63d6a6228dfa2f4aad6d4d563551
+    ma2259_test.go:122: MA2259 row lane=nginx rep=2 mode=1 members=144 logical=5509919 cpu=33425000 alloc=2289152 allocs=2162 digest=600c1eb233899e2e9f8aa188c61babdb4e1f63d6a6228dfa2f4aad6d4d563551
+    ma2259_test.go:122: MA2259 row lane=nginx rep=3 mode=1 members=144 logical=5509919 cpu=32774000 alloc=2289152 allocs=2162 digest=600c1eb233899e2e9f8aa188c61babdb4e1f63d6a6228dfa2f4aad6d4d563551
+    ma2259_test.go:122: MA2259 row lane=nginx rep=3 mode=0 members=144 logical=5509919 cpu=36937000 alloc=3149440 allocs=4179 digest=600c1eb233899e2e9f8aa188c61babdb4e1f63d6a6228dfa2f4aad6d4d563551
+    ma2259_test.go:122: MA2259 row lane=nginx rep=4 mode=0 members=144 logical=5509919 cpu=37934000 alloc=3148960 allocs=4178 digest=600c1eb233899e2e9f8aa188c61babdb4e1f63d6a6228dfa2f4aad6d4d563551
+    ma2259_test.go:122: MA2259 row lane=nginx rep=4 mode=1 members=144 logical=5509919 cpu=32868000 alloc=2289152 allocs=2162 digest=600c1eb233899e2e9f8aa188c61babdb4e1f63d6a6228dfa2f4aad6d4d563551
+=== RUN   TestMA2259ReleaseMemberFeatures/zstd
+    ma2259_test.go:122: MA2259 row lane=zstd rep=0 mode=0 members=144 logical=5236809 cpu=37746000 alloc=2909296 allocs=4125 digest=996c6ed243a4916c6e0e8ab6280289db6780aa38717ce00a0ea19c9fd209d623
+    ma2259_test.go:122: MA2259 row lane=zstd rep=0 mode=1 members=144 logical=5236809 cpu=34334000 alloc=2084320 allocs=2111 digest=996c6ed243a4916c6e0e8ab6280289db6780aa38717ce00a0ea19c9fd209d623
+    ma2259_test.go:122: MA2259 row lane=zstd rep=1 mode=1 members=144 logical=5236809 cpu=42912000 alloc=2084320 allocs=2111 digest=996c6ed243a4916c6e0e8ab6280289db6780aa38717ce00a0ea19c9fd209d623
+    ma2259_test.go:122: MA2259 row lane=zstd rep=1 mode=0 members=144 logical=5236809 cpu=249559000 alloc=2910960 allocs=4130 digest=996c6ed243a4916c6e0e8ab6280289db6780aa38717ce00a0ea19c9fd209d623
+    ma2259_test.go:122: MA2259 row lane=zstd rep=2 mode=0 members=144 logical=5236809 cpu=64066000 alloc=2909904 allocs=4127 digest=996c6ed243a4916c6e0e8ab6280289db6780aa38717ce00a0ea19c9fd209d623
+    ma2259_test.go:122: MA2259 row lane=zstd rep=2 mode=1 members=144 logical=5236809 cpu=33990000 alloc=2084320 allocs=2111 digest=996c6ed243a4916c6e0e8ab6280289db6780aa38717ce00a0ea19c9fd209d623
+    ma2259_test.go:122: MA2259 row lane=zstd rep=3 mode=1 members=144 logical=5236809 cpu=38803000 alloc=2084320 allocs=2111 digest=996c6ed243a4916c6e0e8ab6280289db6780aa38717ce00a0ea19c9fd209d623
+    ma2259_test.go:122: MA2259 row lane=zstd rep=3 mode=0 members=144 logical=5236809 cpu=36956000 alloc=2909408 allocs=4126 digest=996c6ed243a4916c6e0e8ab6280289db6780aa38717ce00a0ea19c9fd209d623
+    ma2259_test.go:122: MA2259 row lane=zstd rep=4 mode=0 members=144 logical=5236809 cpu=46704000 alloc=2909312 allocs=4125 digest=996c6ed243a4916c6e0e8ab6280289db6780aa38717ce00a0ea19c9fd209d623
+    ma2259_test.go:122: MA2259 row lane=zstd rep=4 mode=1 members=144 logical=5236809 cpu=31753000 alloc=2084320 allocs=2111 digest=996c6ed243a4916c6e0e8ab6280289db6780aa38717ce00a0ea19c9fd209d623
+=== RUN   TestMA2259ReleaseMemberFeatures/curl
+    ma2259_test.go:122: MA2259 row lane=curl rep=0 mode=0 members=144 logical=3575197 cpu=34156000 alloc=1843184 allocs=4137 digest=ac9d99952a09812d6cc6000541476618334af96db56a0cdf6a1e2d3e465c7db6
+    ma2259_test.go:122: MA2259 row lane=curl rep=0 mode=1 members=144 logical=3575197 cpu=23365000 alloc=1265600 allocs=2121 digest=ac9d99952a09812d6cc6000541476618334af96db56a0cdf6a1e2d3e465c7db6
+    ma2259_test.go:122: MA2259 row lane=curl rep=1 mode=1 members=144 logical=3575197 cpu=24443000 alloc=1265600 allocs=2121 digest=ac9d99952a09812d6cc6000541476618334af96db56a0cdf6a1e2d3e465c7db6
+    ma2259_test.go:122: MA2259 row lane=curl rep=1 mode=0 members=144 logical=3575197 cpu=34616000 alloc=1843184 allocs=4137 digest=ac9d99952a09812d6cc6000541476618334af96db56a0cdf6a1e2d3e465c7db6
+    ma2259_test.go:122: MA2259 row lane=curl rep=2 mode=0 members=144 logical=3575197 cpu=26670000 alloc=1843184 allocs=4137 digest=ac9d99952a09812d6cc6000541476618334af96db56a0cdf6a1e2d3e465c7db6
+    ma2259_test.go:122: MA2259 row lane=curl rep=2 mode=1 members=144 logical=3575197 cpu=22523000 alloc=1265600 allocs=2121 digest=ac9d99952a09812d6cc6000541476618334af96db56a0cdf6a1e2d3e465c7db6
+    ma2259_test.go:122: MA2259 row lane=curl rep=3 mode=1 members=144 logical=3575197 cpu=21142000 alloc=1265600 allocs=2121 digest=ac9d99952a09812d6cc6000541476618334af96db56a0cdf6a1e2d3e465c7db6
+    ma2259_test.go:122: MA2259 row lane=curl rep=3 mode=0 members=144 logical=3575197 cpu=25960000 alloc=1843200 allocs=4137 digest=ac9d99952a09812d6cc6000541476618334af96db56a0cdf6a1e2d3e465c7db6
+    ma2259_test.go:122: MA2259 row lane=curl rep=4 mode=0 members=144 logical=3575197 cpu=25420000 alloc=1843184 allocs=4137 digest=ac9d99952a09812d6cc6000541476618334af96db56a0cdf6a1e2d3e465c7db6
+    ma2259_test.go:122: MA2259 row lane=curl rep=4 mode=1 members=144 logical=3575197 cpu=21824000 alloc=1265600 allocs=2121 digest=ac9d99952a09812d6cc6000541476618334af96db56a0cdf6a1e2d3e465c7db6
+--- PASS: TestMA2259ReleaseMemberFeatures (1.85s)
+    --- PASS: TestMA2259ReleaseMemberFeatures/nginx (0.47s)
+    --- PASS: TestMA2259ReleaseMemberFeatures/zstd (0.90s)
+    --- PASS: TestMA2259ReleaseMemberFeatures/curl (0.47s)
+=== RUN   TestAuthorityPlannerReusesPlansAndReverts
+    zeros3_authority_test.go:2758: cdc=11248376 final=3872900 (0.344x) admitted=4/6 reuse=4 repNotBuilt=0 secs=0.08
+--- PASS: TestAuthorityPlannerReusesPlansAndReverts (0.66s)
+=== RUN   TestAuthorityPlannerRepGroupsExact
+    zeros3_authority_test.go:2789: admitted 2/9, reuse=3 repNotBuilt=0
+--- PASS: TestAuthorityPlannerRepGroupsExact (1.71s)
+=== RUN   TestB7FeaturesDeterministic
+--- PASS: TestB7FeaturesDeterministic (0.38s)
+=== RUN   TestB7FeaturesBounded
+--- PASS: TestB7FeaturesBounded (0.17s)
+=== RUN   TestB7OptimizeMultiBase
+--- PASS: TestB7OptimizeMultiBase (1.39s)
+=== RUN   TestDF45ProducerIdentity
+    zeros3_df45_test.go:152: L: 3560 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: P: 539 declarations, digest d0f323f1e2f37a49, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:152: E: 149 declarations, digest 36e5ee5968fb8406, escapes []
+    zeros3_df45_test.go:152: N: 3576 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: R: 63 declarations, digest 2a0e74e62ceb332e, escapes []
+    zeros3_df45_test.go:152: S: 149 declarations, digest 98a6beacf36dad0c, escapes []
+    zeros3_df45_test.go:152: F: 4083 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: O: 538 declarations, digest d0f323f1e2f37a49, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:152: D: 149 declarations, digest 36e5ee5968fb8406, escapes []
+    zeros3_df45_test.go:152: C: 119 declarations, digest 1335fb93cf220231, escapes []
+    zeros3_df45_test.go:152: K: 3560 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+--- PASS: TestDF45ProducerIdentity (4.21s)
+PASS
+ok  	zeros3	10.778s
