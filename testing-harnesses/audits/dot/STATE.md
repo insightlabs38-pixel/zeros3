@@ -227,3 +227,8 @@ Pinned `research/next` `0796cc9ed88035b0f0ab2eb330faddd6a65dd936`, engine `649a7
 - [MA2332](ma2332/README.md) publishes the qualified compact directory patch for external integration review; six focused, three race, both Linux builds and exact patch replay. MA2330's 17,280 signed requests support read parity rather than a whole-request speedup.
 - [MA2327](ma2327/README.md) closes the in-place three-wave phase controls plus focused priority/epoch/restart race tests. One-location borrowing is the candidate; keep the fixed and two-choice artifacts for comparison. Clean borrowing remains MA2334 pending.
 - Active staged units: MA2331 equivalent LRU cost, MA2333 small block-table allocation, MA2334 clean borrowing, MA2335 strict sidecar charge. If a machine resets, recover the exact root blobs and published harnesses, check phase logs and do not rerun validated published cells. Change research direction if a candidate fails its own matched control.
+
+
+### Follow-on: remote planning, retention and sidecar work
+
+[Updated remote handoff](DF82-83-REMOTE-HANDOFF.md) records the immutable DF82/83 pin and evidence. MA2344/MA2347 are qualified independent read/write improvements; MA2357/MA2368 qualify binary/sparse planning with a semantic-equivalent dense fallback. MA2364 demonstrated stale negative offload hints after manifest retention. MA2365 separated needless whole-record planning queries from required native dictionary lookups. Current clean-candidate and follow-up states are in the handoff.

@@ -1,0 +1,70 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -52090,6 +52090,35 @@
+ 	return syncDir(s.root)
+ }
+ 
++// remoteDirectManifestLimit bounds point lookups on compact locator runs.
++// Where manifests are dense the ordinary sequential pass avoids one
++// per-manifest temporary lookup result (MA2359/MA2366).
++const remoteDirectManifestLimit = 128
++
++func offloadMetadataPacks(st *packState, live *liveSet) map[string]bool {
++	metadata := map[string]bool{}
++	// The ordinary offload reachability scan supplies binary tables, not
++	// a graph-backed live set. Preserve the full walk for any other source.
++	if live.g == nil && live.manifests != nil && live.manifests.len() <= remoteDirectManifestLimit {
++		for _, sum := range live.manifests.keys {
++			loc, ok := st.lookup(sum)
++			if !ok || st.isGone(uint32(loc.pack)) || loc.codec == packCodecDict || loc.codec == packCodecNativeDict {
++				continue
++			}
++			if p := st.packs[loc.pack]; !p.open {
++				metadata[p.id] = true
++			}
++		}
++		return metadata
++	}
++	for _, u := range packUsagesForState(st, live) {
++		if u.LiveManifestRecords > 0 {
++			metadata[u.ID] = true
++		}
++	}
++	return metadata
++}
++
+ // remoteOffload uploads the selected local cold packs (see the section
+ // comment for the publication order).
+ func (s *Store) remoteOffload(opt RemoteOffloadOptions) (RemoteOffloadReport, error) {
+@@ -52116,7 +52145,7 @@
+ 	// bundle, so deleting or pruning keys retires whole bundles.
+ 	st := s.packSnap()
+ 	owners := map[int32]map[string]struct{}{}
+-	rr, err := s.computeReachabilityObserved(false, func(scope rootScope, bucket, key string, chunks []chunkRef) {
++	rr, err := s.reachabilityScan(false, func(scope rootScope, bucket, key string, chunks []chunkRef) {
+ 		root := fmt.Sprint(scope) + "\x00" + bucket + "\x00" + key
+ 		for _, c := range chunks {
+ 			sum, err := decodeHexSHA256(c.SHA256)
+@@ -52143,12 +52172,7 @@
+ 	if !rr.OK() {
+ 		return rep, errors.New("remote offload: the live set is incomplete; run verify")
+ 	}
+-	metadata := map[string]bool{}
+-	for _, u := range s.packUsages(rr.live()) {
+-		if u.LiveManifestRecords > 0 {
+-			metadata[u.ID] = true
+-		}
+-	}
++	metadata := offloadMetadataPacks(s.packSnap(), rr.liveSet())
+ 	if opt.online {
+ 		s.offloadKept = metadata
+ 	}
+@@ -107547,7 +107571,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "20bdaf881ac64920ae74da7e42ae95c93b6faee6f4f60e5071396949181a4894"
++const rgProducerSource = "3ec48f14989ec611faa04e6177db71aac22e9fc33018d2276b54dbae7786f476"
+ 
+ // END rgProducerSource
+ 

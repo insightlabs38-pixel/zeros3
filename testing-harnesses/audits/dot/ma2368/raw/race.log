@@ -1,0 +1,27 @@
+=== RUN   TestMA2368MixedMetadataOffload
+2026/12/12 15:53:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 15:53:47 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 15:53:47 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestMA2368MixedMetadataOffload (3.48s)
+=== RUN   TestMA2368MetadataThreshold
+DF18_FIXTURE {"cpu_ns":19279000,"inventory":"88daf62ebc6dce35fe21bda872853e06da0c2eda6cde2ba27fa3e01380ac8318","spec":{"records":8192,"pack_records":512,"dup_permille":60,"seed":2368},"wall_ns":18040655}
+=== RUN   TestMA2368MetadataThreshold/runs-false
+=== RUN   TestMA2368MetadataThreshold/runs-true
+--- PASS: TestMA2368MetadataThreshold (0.34s)
+    --- PASS: TestMA2368MetadataThreshold/runs-false (0.07s)
+    --- PASS: TestMA2368MetadataThreshold/runs-true (0.25s)
+=== RUN   TestDF23RemoteSpanRaw
+    zeros3_df23_test.go:121: 4 KiB range: 28672 remote bytes per read with the read index, 88064 without
+--- PASS: TestDF23RemoteSpanRaw (1.00s)
+=== RUN   TestDF23DiskCacheRestart
+    zeros3_df23_test.go:509: cold: 3 GETs, 2420006 bytes; warm restart: 149 disk hits, 0 GETs
+--- PASS: TestDF23DiskCacheRestart (1.47s)
+=== RUN   TestDF33RemoteIndexCitedDict
+2026/12/12 15:53:52 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 15:53:52 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 15:53:52 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 15:53:56 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 15:53:56 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestDF33RemoteIndexCitedDict (6.29s)
+PASS
+ok  	zeros3	13.599s
