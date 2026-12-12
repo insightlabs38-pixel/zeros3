@@ -1,0 +1,64 @@
+=== RUN   TestMA2304SealTailAllocation
+=== RUN   TestMA2304SealTailAllocation/tiny-v2
+    ma2304_test.go:89: MA2304 row lane=tiny-v2 rep=0 mode=0 n=31 bytes=10525 digest=ea78408974845773f55773998e9f865e3e810aca273f09cfdee9f48ea22bce86 alloc=27928 cpu=168000
+    ma2304_test.go:89: MA2304 row lane=tiny-v2 rep=0 mode=1 n=31 bytes=10525 digest=ea78408974845773f55773998e9f865e3e810aca273f09cfdee9f48ea22bce86 alloc=15840 cpu=128000
+    ma2304_test.go:89: MA2304 row lane=tiny-v2 rep=0 mode=2 n=31 bytes=10525 digest=ea78408974845773f55773998e9f865e3e810aca273f09cfdee9f48ea22bce86 alloc=18208 cpu=141000
+    ma2304_test.go:89: MA2304 row lane=tiny-v2 rep=1 mode=1 n=31 bytes=10525 digest=ea78408974845773f55773998e9f865e3e810aca273f09cfdee9f48ea22bce86 alloc=24856 cpu=304000
+    ma2304_test.go:89: MA2304 row lane=tiny-v2 rep=1 mode=2 n=31 bytes=10525 digest=ea78408974845773f55773998e9f865e3e810aca273f09cfdee9f48ea22bce86 alloc=27224 cpu=128000
+    ma2304_test.go:89: MA2304 row lane=tiny-v2 rep=1 mode=0 n=31 bytes=10525 digest=ea78408974845773f55773998e9f865e3e810aca273f09cfdee9f48ea22bce86 alloc=27224 cpu=172000
+    ma2304_test.go:89: MA2304 row lane=tiny-v2 rep=2 mode=2 n=31 bytes=10525 digest=ea78408974845773f55773998e9f865e3e810aca273f09cfdee9f48ea22bce86 alloc=17728 cpu=1131000
+    ma2304_test.go:89: MA2304 row lane=tiny-v2 rep=2 mode=0 n=31 bytes=10525 digest=ea78408974845773f55773998e9f865e3e810aca273f09cfdee9f48ea22bce86 alloc=17728 cpu=110000
+    ma2304_test.go:89: MA2304 row lane=tiny-v2 rep=2 mode=1 n=31 bytes=10525 digest=ea78408974845773f55773998e9f865e3e810aca273f09cfdee9f48ea22bce86 alloc=24856 cpu=196000
+    ma2304_test.go:89: MA2304 row lane=tiny-v2 rep=3 mode=0 n=31 bytes=10525 digest=ea78408974845773f55773998e9f865e3e810aca273f09cfdee9f48ea22bce86 alloc=17728 cpu=137000
+    ma2304_test.go:89: MA2304 row lane=tiny-v2 rep=3 mode=1 n=31 bytes=10525 digest=ea78408974845773f55773998e9f865e3e810aca273f09cfdee9f48ea22bce86 alloc=24856 cpu=140000
+    ma2304_test.go:89: MA2304 row lane=tiny-v2 rep=3 mode=2 n=31 bytes=10525 digest=ea78408974845773f55773998e9f865e3e810aca273f09cfdee9f48ea22bce86 alloc=27224 cpu=155000
+    ma2304_test.go:89: MA2304 row lane=tiny-v2 rep=4 mode=1 n=31 bytes=10525 digest=ea78408974845773f55773998e9f865e3e810aca273f09cfdee9f48ea22bce86 alloc=15360 cpu=125000
+    ma2304_test.go:89: MA2304 row lane=tiny-v2 rep=4 mode=2 n=31 bytes=10525 digest=ea78408974845773f55773998e9f865e3e810aca273f09cfdee9f48ea22bce86 alloc=18208 cpu=357000
+    ma2304_test.go:89: MA2304 row lane=tiny-v2 rep=4 mode=0 n=31 bytes=10525 digest=ea78408974845773f55773998e9f865e3e810aca273f09cfdee9f48ea22bce86 alloc=18464 cpu=143000
+    ma2304_test.go:89: MA2304 row lane=tiny-v2 rep=5 mode=2 n=31 bytes=10525 digest=ea78408974845773f55773998e9f865e3e810aca273f09cfdee9f48ea22bce86 alloc=27224 cpu=148000
+    ma2304_test.go:89: MA2304 row lane=tiny-v2 rep=5 mode=0 n=31 bytes=10525 digest=ea78408974845773f55773998e9f865e3e810aca273f09cfdee9f48ea22bce86 alloc=17728 cpu=147000
+    ma2304_test.go:89: MA2304 row lane=tiny-v2 rep=5 mode=1 n=31 bytes=10525 digest=ea78408974845773f55773998e9f865e3e810aca273f09cfdee9f48ea22bce86 alloc=15360 cpu=190000
+=== RUN   TestMA2304SealTailAllocation/large-v2
+    ma2304_test.go:89: MA2304 row lane=large-v2 rep=0 mode=0 n=16384 bytes=5439173 digest=ebece3dcc2552e33cd70dc307be94dc147570f783d3360e2ebbe3edc83a03ab9 alloc=3393216 cpu=12275000
+    ma2304_test.go:89: MA2304 row lane=large-v2 rep=0 mode=1 n=16384 bytes=5439173 digest=ebece3dcc2552e33cd70dc307be94dc147570f783d3360e2ebbe3edc83a03ab9 alloc=2327712 cpu=13775000
+    ma2304_test.go:89: MA2304 row lane=large-v2 rep=0 mode=2 n=16384 bytes=5439173 digest=ebece3dcc2552e33cd70dc307be94dc147570f783d3360e2ebbe3edc83a03ab9 alloc=3392736 cpu=13736000
+    ma2304_test.go:89: MA2304 row lane=large-v2 rep=1 mode=1 n=16384 bytes=5439173 digest=ebece3dcc2552e33cd70dc307be94dc147570f783d3360e2ebbe3edc83a03ab9 alloc=2327712 cpu=13691000
+    ma2304_test.go:89: MA2304 row lane=large-v2 rep=1 mode=2 n=16384 bytes=5439173 digest=ebece3dcc2552e33cd70dc307be94dc147570f783d3360e2ebbe3edc83a03ab9 alloc=3392736 cpu=13765000
+    ma2304_test.go:89: MA2304 row lane=large-v2 rep=1 mode=0 n=16384 bytes=5439173 digest=ebece3dcc2552e33cd70dc307be94dc147570f783d3360e2ebbe3edc83a03ab9 alloc=3392736 cpu=13744000
+    ma2304_test.go:89: MA2304 row lane=large-v2 rep=2 mode=2 n=16384 bytes=5439173 digest=ebece3dcc2552e33cd70dc307be94dc147570f783d3360e2ebbe3edc83a03ab9 alloc=3392736 cpu=13459000
+    ma2304_test.go:89: MA2304 row lane=large-v2 rep=2 mode=0 n=16384 bytes=5439173 digest=ebece3dcc2552e33cd70dc307be94dc147570f783d3360e2ebbe3edc83a03ab9 alloc=3392736 cpu=62930000
+    ma2304_test.go:89: MA2304 row lane=large-v2 rep=2 mode=1 n=16384 bytes=5439173 digest=ebece3dcc2552e33cd70dc307be94dc147570f783d3360e2ebbe3edc83a03ab9 alloc=2327712 cpu=19341000
+    ma2304_test.go:89: MA2304 row lane=large-v2 rep=3 mode=0 n=16384 bytes=5439173 digest=ebece3dcc2552e33cd70dc307be94dc147570f783d3360e2ebbe3edc83a03ab9 alloc=3392736 cpu=13910000
+    ma2304_test.go:89: MA2304 row lane=large-v2 rep=3 mode=1 n=16384 bytes=5439173 digest=ebece3dcc2552e33cd70dc307be94dc147570f783d3360e2ebbe3edc83a03ab9 alloc=2327712 cpu=13232000
+    ma2304_test.go:89: MA2304 row lane=large-v2 rep=3 mode=2 n=16384 bytes=5439173 digest=ebece3dcc2552e33cd70dc307be94dc147570f783d3360e2ebbe3edc83a03ab9 alloc=3392736 cpu=15013000
+    ma2304_test.go:89: MA2304 row lane=large-v2 rep=4 mode=1 n=16384 bytes=5439173 digest=ebece3dcc2552e33cd70dc307be94dc147570f783d3360e2ebbe3edc83a03ab9 alloc=2327712 cpu=12467000
+    ma2304_test.go:89: MA2304 row lane=large-v2 rep=4 mode=2 n=16384 bytes=5439173 digest=ebece3dcc2552e33cd70dc307be94dc147570f783d3360e2ebbe3edc83a03ab9 alloc=2868424 cpu=12620000
+    ma2304_test.go:89: MA2304 row lane=large-v2 rep=4 mode=0 n=16384 bytes=5439173 digest=ebece3dcc2552e33cd70dc307be94dc147570f783d3360e2ebbe3edc83a03ab9 alloc=2868424 cpu=16719000
+    ma2304_test.go:89: MA2304 row lane=large-v2 rep=5 mode=2 n=16384 bytes=5439173 digest=ebece3dcc2552e33cd70dc307be94dc147570f783d3360e2ebbe3edc83a03ab9 alloc=2344112 cpu=12428000
+    ma2304_test.go:89: MA2304 row lane=large-v2 rep=5 mode=0 n=16384 bytes=5439173 digest=ebece3dcc2552e33cd70dc307be94dc147570f783d3360e2ebbe3edc83a03ab9 alloc=2344112 cpu=12909000
+    ma2304_test.go:89: MA2304 row lane=large-v2 rep=5 mode=1 n=16384 bytes=5439173 digest=ebece3dcc2552e33cd70dc307be94dc147570f783d3360e2ebbe3edc83a03ab9 alloc=1279088 cpu=12286000
+=== RUN   TestMA2304SealTailAllocation/large-v1
+    ma2304_test.go:89: MA2304 row lane=large-v1 rep=0 mode=0 n=16384 bytes=5897925 digest=de5c650c55e903fd3db869ab8a3472838d076c39aa5c850d0c96394a7aeeae94 alloc=2344112 cpu=14853000
+    ma2304_test.go:89: MA2304 row lane=large-v1 rep=0 mode=1 n=16384 bytes=5897925 digest=de5c650c55e903fd3db869ab8a3472838d076c39aa5c850d0c96394a7aeeae94 alloc=2327712 cpu=12070000
+    ma2304_test.go:89: MA2304 row lane=large-v1 rep=0 mode=2 n=16384 bytes=5897925 digest=de5c650c55e903fd3db869ab8a3472838d076c39aa5c850d0c96394a7aeeae94 alloc=3392736 cpu=10664000
+    ma2304_test.go:89: MA2304 row lane=large-v1 rep=1 mode=1 n=16384 bytes=5897925 digest=de5c650c55e903fd3db869ab8a3472838d076c39aa5c850d0c96394a7aeeae94 alloc=2327712 cpu=10662000
+    ma2304_test.go:89: MA2304 row lane=large-v1 rep=1 mode=2 n=16384 bytes=5897925 digest=de5c650c55e903fd3db869ab8a3472838d076c39aa5c850d0c96394a7aeeae94 alloc=3392736 cpu=10660000
+    ma2304_test.go:89: MA2304 row lane=large-v1 rep=1 mode=0 n=16384 bytes=5897925 digest=de5c650c55e903fd3db869ab8a3472838d076c39aa5c850d0c96394a7aeeae94 alloc=3392736 cpu=12803000
+    ma2304_test.go:89: MA2304 row lane=large-v1 rep=2 mode=2 n=16384 bytes=5897925 digest=de5c650c55e903fd3db869ab8a3472838d076c39aa5c850d0c96394a7aeeae94 alloc=3392736 cpu=14561000
+    ma2304_test.go:89: MA2304 row lane=large-v1 rep=2 mode=0 n=16384 bytes=5897925 digest=de5c650c55e903fd3db869ab8a3472838d076c39aa5c850d0c96394a7aeeae94 alloc=3392736 cpu=12178000
+    ma2304_test.go:89: MA2304 row lane=large-v1 rep=2 mode=1 n=16384 bytes=5897925 digest=de5c650c55e903fd3db869ab8a3472838d076c39aa5c850d0c96394a7aeeae94 alloc=2327712 cpu=10519000
+    ma2304_test.go:89: MA2304 row lane=large-v1 rep=3 mode=0 n=16384 bytes=5897925 digest=de5c650c55e903fd3db869ab8a3472838d076c39aa5c850d0c96394a7aeeae94 alloc=3392736 cpu=12568000
+    ma2304_test.go:89: MA2304 row lane=large-v1 rep=3 mode=1 n=16384 bytes=5897925 digest=de5c650c55e903fd3db869ab8a3472838d076c39aa5c850d0c96394a7aeeae94 alloc=2327712 cpu=14582000
+    ma2304_test.go:89: MA2304 row lane=large-v1 rep=3 mode=2 n=16384 bytes=5897925 digest=de5c650c55e903fd3db869ab8a3472838d076c39aa5c850d0c96394a7aeeae94 alloc=3393216 cpu=13006000
+    ma2304_test.go:89: MA2304 row lane=large-v1 rep=4 mode=1 n=16384 bytes=5897925 digest=de5c650c55e903fd3db869ab8a3472838d076c39aa5c850d0c96394a7aeeae94 alloc=2327712 cpu=12993000
+    ma2304_test.go:89: MA2304 row lane=large-v1 rep=4 mode=2 n=16384 bytes=5897925 digest=de5c650c55e903fd3db869ab8a3472838d076c39aa5c850d0c96394a7aeeae94 alloc=3392736 cpu=13935000
+    ma2304_test.go:89: MA2304 row lane=large-v1 rep=4 mode=0 n=16384 bytes=5897925 digest=de5c650c55e903fd3db869ab8a3472838d076c39aa5c850d0c96394a7aeeae94 alloc=3392736 cpu=13553000
+    ma2304_test.go:89: MA2304 row lane=large-v1 rep=5 mode=2 n=16384 bytes=5897925 digest=de5c650c55e903fd3db869ab8a3472838d076c39aa5c850d0c96394a7aeeae94 alloc=2344592 cpu=11905000
+    ma2304_test.go:89: MA2304 row lane=large-v1 rep=5 mode=0 n=16384 bytes=5897925 digest=de5c650c55e903fd3db869ab8a3472838d076c39aa5c850d0c96394a7aeeae94 alloc=2868424 cpu=11700000
+    ma2304_test.go:89: MA2304 row lane=large-v1 rep=5 mode=1 n=16384 bytes=5897925 digest=de5c650c55e903fd3db869ab8a3472838d076c39aa5c850d0c96394a7aeeae94 alloc=1279568 cpu=11469000
+--- PASS: TestMA2304SealTailAllocation (2.17s)
+    --- PASS: TestMA2304SealTailAllocation/tiny-v2 (0.05s)
+    --- PASS: TestMA2304SealTailAllocation/large-v2 (1.33s)
+    --- PASS: TestMA2304SealTailAllocation/large-v1 (0.72s)
+PASS
+ok  	zeros3	2.184s
