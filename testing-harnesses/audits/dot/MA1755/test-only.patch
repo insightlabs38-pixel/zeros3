@@ -1,0 +1,57 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -110663,6 +110663,30 @@
+ // agCompact regroups legacy record files (when grouping is on) and rewrites sealed groups whose live
+ // fraction is below agCompactLive. The caller owns reclamation: an exclusive store lock, or online
+ // maintenance holding the reader lease. Readers of this process wait only for the index swap.
++var ma1755Filter bool
++
++func ma1755Victims(groups map[uint64]*agGroup, filter bool) (victims []*agGroup, damaged int) {
++	consider := func(g *agGroup) {
++		if len(g.damaged) > 0 {
++			damaged++
++			return
++		}
++		if g.sealed && float64(g.live) < agCompactLive*float64(g.end-agHeaderLen) {
++			victims = append(victims, g)
++		}
++	}
++	if filter {
++		for _, g := range groups {
++			consider(g)
++		}
++	} else {
++		for _, key := range slices.Sorted(maps.Keys(groups)) {
++			consider(groups[key])
++		}
++	}
++	return
++}
++
+ func (s *Store) agCompact(regroup bool) (rep AGReport, err error) {
+ 	if !s.authMay() {
+ 		return rep, nil
+@@ -110698,18 +110722,12 @@
+ 		}
+ 	}
+ 	x.mu.RLock()
+-	var victims []*agGroup
+-	for _, q := range slices.Sorted(maps.Keys(x.groups)) {
+-		g := x.groups[q]
+-		if len(g.damaged) > 0 {
+-			rep.DamagedRetained++ // never rewritten: verify reports it, repair is explicit
+-			continue
+-		}
+-		if g.sealed && float64(g.live) < agCompactLive*float64(g.end-agHeaderLen) {
+-			victims = append(victims, g)
+-		}
+-	}
++	victims, damaged := ma1755Victims(x.groups, ma1755Filter)
+ 	x.mu.RUnlock()
++	rep.DamagedRetained += damaged
++	if ma1755Filter {
++		slices.SortFunc(victims, func(a, b *agGroup) int { return cmp.Compare(a.seq, b.seq) })
++	}
+ 	if len(victims) > 0 {
+ 		if err := s.agRewrite(victims, &rep); err != nil {
+ 			return rep, err
