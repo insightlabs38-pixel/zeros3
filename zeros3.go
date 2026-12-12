@@ -39956,6 +39956,101 @@ func (f *wholeFar) Pop() any {
 	return e
 }
 
+// wholePrefetch tells the remote page cache which offloaded records the plan
+// reads next (DF87). The pass reads chunks out of any one object's order (a
+// kept chunk is skipped, readers run ahead in parallel), so the sequential
+// readahead of DF80 would see no stream and fetch record by record; the plan
+// knows its reads, as manifestReader.prefetchRemote knows a range's. Once the
+// pass reaches the middle of what was planned, the next aheadBytes are posted.
+type wholePrefetch struct {
+	s         *Store
+	st        *packState
+	ahead     int64
+	next, mid int
+	plan      remotePlan
+	pages     map[wholePage]struct{}
+}
+
+type wholePage struct {
+	b  *remoteBody
+	pg int64
+}
+
+func (s *Store) newWholePrefetch() *wholePrefetch {
+	if !remoteReadahead || remoteBodyCount.Load() == 0 {
+		return nil // planned prefetch is read-ahead: off under its control
+	}
+	f := &wholePrefetch{s: s, st: s.packSnap(), ahead: remoteAheadBytes, pages: map[wholePage]struct{}{}}
+	if rs, err := remoteStoreFor(s.root); err == nil {
+		f.ahead = rs.aheadBytes()
+	}
+	// remoteStore.prefetch drops ranges past half the cache; with the window
+	// posted again at its middle, up to 1.5 windows are in flight, so a
+	// third of the cache keeps every planned range admitted.
+	f.ahead = max(min(f.ahead, remoteCacheBytes/3), remotePageBytes)
+	return f
+}
+
+// at is called as the pass reaches read r of p.
+func (f *wholePrefetch) at(tbl *digestTable, p *wholePlan, r int) {
+	if f == nil || r < f.mid {
+		return
+	}
+	var planned int64
+	half := -1
+	j := max(r, f.next)
+	var locs [4]packLoc
+	for ; j < len(p.reads) && planned < f.ahead; j++ {
+		if half < 0 && planned >= f.ahead/2 {
+			half = j
+		}
+		l := f.st.appendLocs(locs[:0], tbl.keys[p.reads[j]])
+		if len(l) == 0 || int(l[0].pack) >= len(f.st.packs) {
+			continue
+		}
+		pk := &f.st.packs[l[0].pack]
+		if b := remoteBodyAt(pk.path); b != nil {
+			// Counted as the cache holds it: the distinct pages planned.
+			lo, hi := int64(l[0].off)-pk.recHdr(), int64(l[0].off)+int64(l[0].stored)
+			for pg := (b.side.Offset + lo) / remotePageBytes; pg <= (b.side.Offset+hi-1)/remotePageBytes; pg++ {
+				if _, ok := f.pages[wholePage{b, pg}]; !ok {
+					f.pages[wholePage{b, pg}] = struct{}{}
+					planned += remotePageBytes
+				}
+			}
+			f.plan.add(b, lo, hi)
+		}
+	}
+	clear(f.pages)
+	f.next, f.mid = j, j
+	if half >= 0 {
+		f.mid = half
+	}
+	// Each run of adjacent pages is posted on its own: remoteStore.prefetch
+	// would bridge gaps of up to gapBytes, and with a cache smaller than the
+	// pass's spread the bridged ranges outgrow its budget and are dropped
+	// whole, leaving the reads to fetch page by page.
+	for b, rs := range f.plan.ranges {
+		delete(f.plan.ranges, b)
+		st, err := remoteStoreFor(b.root)
+		if err != nil {
+			continue
+		}
+		st.noteObject(b.side)
+		slices.SortFunc(rs, func(x, y [2]int64) int { return cmp.Compare(x[0], y[0]) })
+		run := rs[0]
+		for _, x := range rs[1:] {
+			if x[0]/remotePageBytes <= (run[1]-1)/remotePageBytes+1 {
+				run[1] = max(run[1], x[1])
+				continue
+			}
+			st.prefetch(b.side.Key, b.side.ObjectSize, [][2]int64{run})
+			run = x
+		}
+		st.prefetch(b.side.Key, b.side.ObjectSize, [][2]int64{run})
+	}
+}
+
 // runWhole executes a plan: reads run ahead of their first use on up to
 // workers goroutines (a window of 2*workers reads, each at most one chunk),
 // and every member is hashed in order by one of workers hashers. report is
@@ -40000,6 +40095,7 @@ func (s *Store) runWhole(tbl *digestTable, ms []wholeMember, p *wholePlan, worke
 	data := make([][]byte, len(p.reads))
 	errs := make([]error, len(p.reads))
 	left := slices.Clone(p.uses)
+	pre := s.newWholePrefetch()
 	if workers <= 1 {
 		h := &packHandles{}
 		defer h.close()
@@ -40007,6 +40103,7 @@ func (s *Store) runWhole(tbl *digestTable, ms []wholeMember, p *wholePlan, worke
 		for q, j := range p.seqM {
 			r := p.seqR[q]
 			if r == next {
+				pre.at(tbl, p, int(r))
 				data[r], errs[r] = s.casReadH(tbl.keys[p.reads[r]], nil, h)
 				next++
 			}
@@ -40073,6 +40170,7 @@ func (s *Store) runWhole(tbl *digestTable, ms []wholeMember, p *wholePlan, worke
 	for q, j := range p.seqM {
 		r := p.seqR[q]
 		if r == next {
+			pre.at(tbl, p, int(r))
 			mu.Lock()
 			for !ready[r] {
 				cond.Wait()
