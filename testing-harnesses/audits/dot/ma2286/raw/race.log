@@ -1,0 +1,22 @@
+=== RUN   TestMA2286WriterLifetime
+--- PASS: TestMA2286WriterLifetime (0.01s)
+=== RUN   TestC13PresetPackPublication
+=== RUN   TestC13PresetPackPublication/pack-before-publish
+=== RUN   TestC13PresetPackPublication/pack-after-rename
+--- PASS: TestC13PresetPackPublication (0.49s)
+    --- PASS: TestC13PresetPackPublication/pack-before-publish (0.25s)
+    --- PASS: TestC13PresetPackPublication/pack-after-rename (0.24s)
+=== RUN   TestDF23NativeColdRoundTrip
+--- PASS: TestDF23NativeColdRoundTrip (27.07s)
+=== RUN   TestDF23NativePricedByDeflate
+--- PASS: TestDF23NativePricedByDeflate (1.11s)
+=== RUN   TestDF83PresetFirstCoding
+--- PASS: TestDF83PresetFirstCoding (0.92s)
+=== RUN   TestP3_RepackPipelineWritesIdenticalPacks
+=== RUN   TestP3_RepackPipelineWritesIdenticalPacks/compression=off
+=== RUN   TestP3_RepackPipelineWritesIdenticalPacks/compression=auto
+--- PASS: TestP3_RepackPipelineWritesIdenticalPacks (3.90s)
+    --- PASS: TestP3_RepackPipelineWritesIdenticalPacks/compression=off (1.03s)
+    --- PASS: TestP3_RepackPipelineWritesIdenticalPacks/compression=auto (2.87s)
+PASS
+ok  	zeros3	34.569s

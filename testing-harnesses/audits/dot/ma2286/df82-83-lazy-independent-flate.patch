@@ -1,0 +1,50 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -13329,11 +13329,7 @@
+ }
+ 
+ func newPackCompressor() *packCompressor {
+-	fw, err := flate.NewWriter(io.Discard, packDeflateLevel)
+-	if err != nil {
+-		panic(err)
+-	}
+-	return &packCompressor{fw: fw}
++	return &packCompressor{}
+ }
+ 
+ // encode returns the payload and codec to store for data. The result
+@@ -13391,6 +13387,14 @@
+ 		}
+ 		return c.out.b, packCodecDeflate
+ 	}
++	// Preset and small-record coding do not need the independent writer.
++	if c.fw == nil {
++		fw, err := flate.NewWriter(io.Discard, packDeflateLevel)
++		if err != nil {
++			panic(err)
++		}
++		c.fw = fw
++	}
+ 	c.fw.Reset(&c.out)
+ 	if _, err := c.fw.Write(data); err != nil {
+ 		return data, packCodecRaw
+@@ -107535,8 +107539,8 @@
+ 	'K': "",
+ 	'L': "",
+ 	'N': "",
+-	'O': "3539398100b78bb5dbe33db385e4a0b97d40e2033ad350c1a6debe8122edfa2f",
+-	'P': "3539398100b78bb5dbe33db385e4a0b97d40e2033ad350c1a6debe8122edfa2f",
++	'O': "58538a4c001bd7a33d8efcbae6671a89b9fa2534f99074f3b6e7e5183844ca73",
++	'P': "58538a4c001bd7a33d8efcbae6671a89b9fa2534f99074f3b6e7e5183844ca73",
+ 	'R': "2a0e74e62ceb332ec670bd7f2025cc0e82cc14d6bb39e7d9470d81f9f6b73023",
+ 	'S': "98a6beacf36dad0c3482f60cd644ea45f5f009f03af7dfd6287a2c6e631cbd8d",
+ }
+@@ -107547,7 +107551,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "20bdaf881ac64920ae74da7e42ae95c93b6faee6f4f60e5071396949181a4894"
++const rgProducerSource = "356c667ff57c821d65cd3671caf6d1fc29e024e34fe9de0246a99133eebfaf8d"
+ 
+ // END rgProducerSource
+ 
