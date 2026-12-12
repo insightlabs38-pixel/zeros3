@@ -1,0 +1,6 @@
+# MA2456: physical remote preview for bundle-aware whole-verify read runs
+
+MA2433 identified duplicate accounting and separate run dispatch across remote-body pointers in DF87's whole-verify plan. Isolate the easier second effect: with exactly the same planned records and byte budget, coalesce adjacent absolute pages belonging to the same verified immutable bundle identity. Leave planned page accounting unchanged for this probe. Use the pinned 16a1be9 DF87 preview, actual native direct-pack chunks offloaded to a local signed S3 backend, exact readback, no disk cache, and separate near-boundary / single-record / other-object controls. Wait for background prefetch to settle before measuring demand. Do not claim real WAN, changed payload proof, owner readiness, or write to DF87.
+
+## Result
+All 24 local backend cases returned exact CAS-verified bytes. On two adjacent physical members of the same immutable bundle, scheduled whole-prefetch GETs and final GETs both fell 2→1 in all four pairs, with exactly the same 147,456 bytes. One-record and foreign-object controls kept the same request count and bytes. This tests actual signed backend dispatch for a controlled two-record whole-prefetch plan; it does not establish complete Verify or WAN behavior. Keep the page accounting change separate and test full Verify before choosing the grouping.

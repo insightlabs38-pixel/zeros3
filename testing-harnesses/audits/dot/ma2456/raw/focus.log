@@ -1,0 +1,39 @@
+=== RUN   TestMA2456WholePrefetchBundlePageRuns
+2026/12/12 18:37:20 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 18:37:20 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 18:37:21 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 18:37:21 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 18:37:21 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestMA2456WholePrefetchBundlePageRuns/adjacent
+    ma2456_test.go:138: MA2456 row lane=adjacent rep=0 object=false pregets=2 prebytes=147456 gets=2 bytes=147456
+    ma2456_test.go:138: MA2456 row lane=adjacent rep=0 object=true pregets=1 prebytes=147456 gets=1 bytes=147456
+    ma2456_test.go:138: MA2456 row lane=adjacent rep=1 object=true pregets=1 prebytes=147456 gets=1 bytes=147456
+    ma2456_test.go:138: MA2456 row lane=adjacent rep=1 object=false pregets=2 prebytes=147456 gets=2 bytes=147456
+    ma2456_test.go:138: MA2456 row lane=adjacent rep=2 object=false pregets=2 prebytes=147456 gets=2 bytes=147456
+    ma2456_test.go:138: MA2456 row lane=adjacent rep=2 object=true pregets=1 prebytes=147456 gets=1 bytes=147456
+    ma2456_test.go:138: MA2456 row lane=adjacent rep=3 object=true pregets=1 prebytes=147456 gets=1 bytes=147456
+    ma2456_test.go:138: MA2456 row lane=adjacent rep=3 object=false pregets=2 prebytes=147456 gets=2 bytes=147456
+=== RUN   TestMA2456WholePrefetchBundlePageRuns/one
+    ma2456_test.go:138: MA2456 row lane=one rep=0 object=false pregets=1 prebytes=114688 gets=1 bytes=114688
+    ma2456_test.go:138: MA2456 row lane=one rep=0 object=true pregets=1 prebytes=114688 gets=1 bytes=114688
+    ma2456_test.go:138: MA2456 row lane=one rep=1 object=true pregets=1 prebytes=114688 gets=1 bytes=114688
+    ma2456_test.go:138: MA2456 row lane=one rep=1 object=false pregets=1 prebytes=114688 gets=1 bytes=114688
+    ma2456_test.go:138: MA2456 row lane=one rep=2 object=false pregets=1 prebytes=114688 gets=1 bytes=114688
+    ma2456_test.go:138: MA2456 row lane=one rep=2 object=true pregets=1 prebytes=114688 gets=1 bytes=114688
+    ma2456_test.go:138: MA2456 row lane=one rep=3 object=true pregets=1 prebytes=114688 gets=1 bytes=114688
+    ma2456_test.go:138: MA2456 row lane=one rep=3 object=false pregets=1 prebytes=114688 gets=1 bytes=114688
+=== RUN   TestMA2456WholePrefetchBundlePageRuns/foreign
+    ma2456_test.go:138: MA2456 row lane=foreign rep=0 object=false pregets=2 prebytes=180224 gets=2 bytes=180224
+    ma2456_test.go:138: MA2456 row lane=foreign rep=0 object=true pregets=2 prebytes=180224 gets=2 bytes=180224
+    ma2456_test.go:138: MA2456 row lane=foreign rep=1 object=true pregets=2 prebytes=180224 gets=2 bytes=180224
+    ma2456_test.go:138: MA2456 row lane=foreign rep=1 object=false pregets=2 prebytes=180224 gets=2 bytes=180224
+    ma2456_test.go:138: MA2456 row lane=foreign rep=2 object=false pregets=2 prebytes=180224 gets=2 bytes=180224
+    ma2456_test.go:138: MA2456 row lane=foreign rep=2 object=true pregets=2 prebytes=180224 gets=2 bytes=180224
+    ma2456_test.go:138: MA2456 row lane=foreign rep=3 object=true pregets=2 prebytes=180224 gets=2 bytes=180224
+    ma2456_test.go:138: MA2456 row lane=foreign rep=3 object=false pregets=2 prebytes=180224 gets=2 bytes=180224
+--- PASS: TestMA2456WholePrefetchBundlePageRuns (0.24s)
+    --- PASS: TestMA2456WholePrefetchBundlePageRuns/adjacent (0.01s)
+    --- PASS: TestMA2456WholePrefetchBundlePageRuns/one (0.01s)
+    --- PASS: TestMA2456WholePrefetchBundlePageRuns/foreign (0.01s)
+PASS
+ok  	zeros3	0.251s
