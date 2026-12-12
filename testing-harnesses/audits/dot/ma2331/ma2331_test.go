@@ -72,11 +72,13 @@ func TestMA2331SidecarQueue(t *testing.T) {
 			c := &remoteReadIndexes
 			c.Lock()
 			var order []string
+			cycle := false
 			if mode == 3 {
 				for p := c.head; p != nil; p = p.ma2331Next {
 					order = append(order, p.ma2331Key.path)
 					if len(order) > len(c.m) {
-						t.Fatal("order cycle")
+						cycle = true
+						break
 					}
 				}
 			} else {
@@ -84,10 +86,11 @@ func TestMA2331SidecarQueue(t *testing.T) {
 					order = append(order, k.path)
 				}
 			}
-			if len(order) != len(c.m) || c.used != int64(len(order))*master.bytes || c.used > remoteReadIndexCacheBytes {
+			valid := !cycle && len(order) == len(c.m) && c.used == int64(len(order))*master.bytes && c.used <= remoteReadIndexCacheBytes
+			c.Unlock()
+			if !valid {
 				t.Fatal("inconsistent cache order", mode, step)
 			}
-			c.Unlock()
 			if mode == 0 {
 				reference = append(reference, order)
 			} else if !slices.Equal(order, reference[step]) {
