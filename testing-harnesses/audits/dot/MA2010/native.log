@@ -1,0 +1,36 @@
+=== RUN   TestMA2010CleanIndexProjectionPhase
+2026/12/12 02:47:19 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 02:47:19 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestMA2010CleanIndexProjectionPhase/raw
+2026/12/12 02:47:20 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2010_test.go:135: MA2010 row raw fixture=0 rep=0 compact=false entries=18 wire=3216 estimate_old=3984 estimate_new=3432 parse_cpu_ns=374000 parse_alloc=816000 lookup_cpu_ns=1103000 proof=4044608
+    ma2010_test.go:135: MA2010 row raw fixture=0 rep=0 compact=true entries=18 wire=3216 estimate_old=3984 estimate_new=3432 parse_cpu_ns=87000 parse_alloc=224000 lookup_cpu_ns=928000 proof=4044608
+    ma2010_test.go:135: MA2010 row raw fixture=0 rep=1 compact=true entries=18 wire=3216 estimate_old=3984 estimate_new=3432 parse_cpu_ns=95000 parse_alloc=224000 lookup_cpu_ns=924000 proof=4044608
+    ma2010_test.go:135: MA2010 row raw fixture=0 rep=1 compact=false entries=18 wire=3216 estimate_old=3984 estimate_new=3432 parse_cpu_ns=408000 parse_alloc=816000 lookup_cpu_ns=1028000 proof=4044608
+    ma2010_test.go:135: MA2010 row raw fixture=0 rep=2 compact=false entries=18 wire=3216 estimate_old=3984 estimate_new=3432 parse_cpu_ns=290000 parse_alloc=816000 lookup_cpu_ns=963000 proof=4044608
+    ma2010_test.go:135: MA2010 row raw fixture=0 rep=2 compact=true entries=18 wire=3216 estimate_old=3984 estimate_new=3432 parse_cpu_ns=123000 parse_alloc=224000 lookup_cpu_ns=876000 proof=4044608
+    ma2010_test.go:135: MA2010 row raw fixture=0 rep=3 compact=true entries=18 wire=3216 estimate_old=3984 estimate_new=3432 parse_cpu_ns=80000 parse_alloc=224000 lookup_cpu_ns=1083000 proof=4044608
+    ma2010_test.go:135: MA2010 row raw fixture=0 rep=3 compact=false entries=18 wire=3216 estimate_old=3984 estimate_new=3432 parse_cpu_ns=317000 parse_alloc=816000 lookup_cpu_ns=1039000 proof=4044608
+    ma2010_test.go:135: MA2010 row raw fixture=1 rep=0 compact=false entries=11 wire=1792 estimate_old=2280 estimate_new=1952 parse_cpu_ns=168000 parse_alloc=496000 lookup_cpu_ns=1104000 proof=3636384
+    ma2010_test.go:135: MA2010 row raw fixture=1 rep=0 compact=true entries=11 wire=1792 estimate_old=2280 estimate_new=1952 parse_cpu_ns=61000 parse_alloc=176000 lookup_cpu_ns=835000 proof=3636384
+    ma2010_test.go:135: MA2010 row raw fixture=1 rep=1 compact=true entries=11 wire=1792 estimate_old=2280 estimate_new=1952 parse_cpu_ns=61000 parse_alloc=176000 lookup_cpu_ns=801000 proof=3636384
+    ma2010_test.go:135: MA2010 row raw fixture=1 rep=1 compact=false entries=11 wire=1792 estimate_old=2280 estimate_new=1952 parse_cpu_ns=216000 parse_alloc=496000 lookup_cpu_ns=906000 proof=3636384
+    ma2010_test.go:135: MA2010 row raw fixture=1 rep=2 compact=false entries=11 wire=1792 estimate_old=2280 estimate_new=1952 parse_cpu_ns=222000 parse_alloc=496000 lookup_cpu_ns=894000 proof=3636384
+    ma2010_test.go:135: MA2010 row raw fixture=1 rep=2 compact=true entries=11 wire=1792 estimate_old=2280 estimate_new=1952 parse_cpu_ns=135000 parse_alloc=176000 lookup_cpu_ns=910000 proof=3636384
+    ma2010_test.go:135: MA2010 row raw fixture=1 rep=3 compact=true entries=11 wire=1792 estimate_old=2280 estimate_new=1952 parse_cpu_ns=66000 parse_alloc=176000 lookup_cpu_ns=942000 proof=3636384
+    ma2010_test.go:135: MA2010 row raw fixture=1 rep=3 compact=false entries=11 wire=1792 estimate_old=2280 estimate_new=1952 parse_cpu_ns=189000 parse_alloc=496000 lookup_cpu_ns=898000 proof=3636384
+=== RUN   TestMA2010CleanIndexProjectionPhase/blocked
+2026/12/12 02:47:20 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2010_test.go:135: MA2010 row blocked fixture=0 rep=0 compact=false entries=61 wire=44240 estimate_old=46728 estimate_new=44800 parse_cpu_ns=2260000 parse_alloc=2736000 lookup_cpu_ns=1596000 proof=17729448
+    ma2010_test.go:135: MA2010 row blocked fixture=0 rep=0 compact=true entries=61 wire=44240 estimate_old=46728 estimate_new=44800 parse_cpu_ns=312000 parse_alloc=592000 lookup_cpu_ns=1035000 proof=17729448
+    ma2010_test.go:135: MA2010 row blocked fixture=0 rep=1 compact=true entries=61 wire=44240 estimate_old=46728 estimate_new=44800 parse_cpu_ns=290000 parse_alloc=592000 lookup_cpu_ns=908000 proof=17729448
+    ma2010_test.go:135: MA2010 row blocked fixture=0 rep=1 compact=false entries=61 wire=44240 estimate_old=46728 estimate_new=44800 parse_cpu_ns=2257000 parse_alloc=2736000 lookup_cpu_ns=1399000 proof=17729448
+    ma2010_test.go:135: MA2010 row blocked fixture=0 rep=2 compact=false entries=61 wire=44240 estimate_old=46728 estimate_new=44800 parse_cpu_ns=1938000 parse_alloc=2736000 lookup_cpu_ns=1903000 proof=17729448
+    ma2010_test.go:135: MA2010 row blocked fixture=0 rep=2 compact=true entries=61 wire=44240 estimate_old=46728 estimate_new=44800 parse_cpu_ns=195000 parse_alloc=592000 lookup_cpu_ns=949000 proof=17729448
+    ma2010_test.go:135: MA2010 row blocked fixture=0 rep=3 compact=true entries=61 wire=44240 estimate_old=46728 estimate_new=44800 parse_cpu_ns=200000 parse_alloc=592000 lookup_cpu_ns=995000 proof=17729448
+    ma2010_test.go:135: MA2010 row blocked fixture=0 rep=3 compact=false entries=61 wire=44240 estimate_old=46728 estimate_new=44800 parse_cpu_ns=2141000 parse_alloc=2736000 lookup_cpu_ns=1311000 proof=17729448
+--- PASS: TestMA2010CleanIndexProjectionPhase (0.38s)
+    --- PASS: TestMA2010CleanIndexProjectionPhase/raw (0.03s)
+    --- PASS: TestMA2010CleanIndexProjectionPhase/blocked (0.02s)
+PASS
+ok  	zeros3	0.387s

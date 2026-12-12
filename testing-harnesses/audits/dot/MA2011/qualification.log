@@ -1,0 +1,48 @@
+baseline 22ab85f50dd6e1d7c6a92a99bb0d6b90ff62caf1
+engine 669704156ca508e68a10241f6dab58936b051e99
+focused.log:--- PASS: TestMA1998RemoteReadIndexBudgetAndRecency (0.00s)
+focused.log:--- PASS: TestMA1998RemoteReadIndexParallelIdentity (0.19s)
+focused.log:--- PASS: TestMA2007BuildRemoteIndexOutputParity (0.39s)
+focused.log:--- PASS: TestMA2009RemoteIndexProjectionExact (0.25s)
+focused.log:--- PASS: TestDF22RemoteOffloadReadRecallCollect (1.14s)
+focused.log:--- PASS: TestDF23RemoteSpanRaw (0.16s)
+focused.log:--- PASS: TestDF23RemoteSpanBlocked (0.37s)
+focused.log:--- PASS: TestDF23RebalanceRecodeOffload (2.51s)
+focused.log:--- PASS: TestDF23DiskCacheRestart (0.19s)
+focused.log:--- PASS: TestDF33RemoteIndexCitedDict (0.54s)
+focused.log:--- PASS: TestDF38BundleRetainedWhole (1.08s)
+focused.log:--- PASS: TestDF45ProducerIdentity (4.22s)
+focused.log:ok  	zeros3	11.085s
+race.log:--- PASS: TestMA1998RemoteReadIndexBudgetAndRecency (0.00s)
+race.log:--- PASS: TestMA1998RemoteReadIndexParallelIdentity (1.10s)
+race.log:--- PASS: TestMA2007BuildRemoteIndexOutputParity (5.44s)
+race.log:--- PASS: TestMA2009RemoteIndexProjectionExact (1.23s)
+race.log:--- PASS: TestDF22RemoteOffloadReadRecallCollect (3.78s)
+race.log:--- PASS: TestDF23RemoteSpanRaw (1.21s)
+race.log:--- PASS: TestDF23RemoteSpanBlocked (6.21s)
+race.log:--- PASS: TestDF23RebalanceRecodeOffload (30.97s)
+race.log:--- PASS: TestDF23DiskCacheRestart (1.16s)
+race.log:--- PASS: TestDF33RemoteIndexCitedDict (5.14s)
+race.log:--- PASS: TestDF38BundleRetainedWhole (2.41s)
+race.log:ok  	zeros3	59.727s
+patching file zeros3.go
+patching file zeros3_df23_test.go
+patching file zeros3_df23_cold_linux_test.go
+zeros3-amd64: go1.27.0
+	path	command-line-arguments
+	build	-buildmode=exe
+	build	-compiler=gc
+	build	CGO_ENABLED=0
+	build	GOARCH=amd64
+	build	GOOS=linux
+	build	GOAMD64=v1
+706c203562541e44def5703df1f178ecedbfa39c03991f6aff5b2c9f263704e8  zeros3-amd64
+zeros3-arm64: go1.27.0
+	path	command-line-arguments
+	build	-buildmode=exe
+	build	-compiler=gc
+	build	CGO_ENABLED=0
+	build	GOARCH=arm64
+	build	GOOS=linux
+	build	GOARM64=v8.0
+6ae1ce19256af8cddafafaf1a23f58f5846898e7373e7ff7c8f341f9c3891b33  zeros3-arm64
