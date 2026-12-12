@@ -1,0 +1,3 @@
+# MA2416: qualify bounded scratch and batching for multipart ETags
+
+Use a 256-byte local buffer to decode canonical binary part tags and write several tags per digest update. MA2413 found both reuse and batching improved the isolated routine; neither changes the S3-compatible wire ETag, stored-tag error, part order, checksum proof or object publication. Check exact stock digests through the maximum number of parts and errors on a batch boundary; re-run genuine signed completion, replacement, checksum and single-PUT-vs-multipart controls. Both Linux builds and targeted races are required. No claim about latency of real multi-gigabyte completions. Pending.

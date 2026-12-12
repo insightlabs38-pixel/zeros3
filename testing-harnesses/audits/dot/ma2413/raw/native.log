@@ -1,0 +1,22 @@
+=== RUN   TestMA2413ExactMultipartETag
+--- PASS: TestMA2413ExactMultipartETag (0.01s)
+=== RUN   TestMA2413SignedMultipartETag
+=== RUN   TestMA2413SignedMultipartETag/1
+=== RUN   TestMA2413SignedMultipartETag/1/complete
+=== RUN   TestMA2413SignedMultipartETag/1/replace
+=== RUN   TestMA2413SignedMultipartETag/1/compare
+=== RUN   TestMA2413SignedMultipartETag/2
+=== RUN   TestMA2413SignedMultipartETag/2/complete
+=== RUN   TestMA2413SignedMultipartETag/2/replace
+=== RUN   TestMA2413SignedMultipartETag/2/compare
+--- PASS: TestMA2413SignedMultipartETag (0.29s)
+    --- PASS: TestMA2413SignedMultipartETag/1 (0.16s)
+        --- PASS: TestMA2413SignedMultipartETag/1/complete (0.15s)
+        --- PASS: TestMA2413SignedMultipartETag/1/replace (0.00s)
+        --- PASS: TestMA2413SignedMultipartETag/1/compare (0.00s)
+    --- PASS: TestMA2413SignedMultipartETag/2 (0.13s)
+        --- PASS: TestMA2413SignedMultipartETag/2/complete (0.12s)
+        --- PASS: TestMA2413SignedMultipartETag/2/replace (0.00s)
+        --- PASS: TestMA2413SignedMultipartETag/2/compare (0.00s)
+PASS
+ok  	zeros3	0.305s

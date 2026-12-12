@@ -1,0 +1,66 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA2413MultipartETag/1/0-2         	  366000	       306.6 ns/op	      80 B/op	       3 allocs/op
+BenchmarkMA2413MultipartETag/1/0-2         	  437072	       208.6 ns/op	      80 B/op	       3 allocs/op
+BenchmarkMA2413MultipartETag/1/0-2         	  369712	       224.9 ns/op	      80 B/op	       3 allocs/op
+BenchmarkMA2413MultipartETag/1/0-2         	  431322	       215.5 ns/op	      80 B/op	       3 allocs/op
+BenchmarkMA2413MultipartETag/1/0-2         	  432876	       225.8 ns/op	      80 B/op	       3 allocs/op
+BenchmarkMA2413MultipartETag/1/1-2         	  475321	       206.4 ns/op	      64 B/op	       2 allocs/op
+BenchmarkMA2413MultipartETag/1/1-2         	  544334	       195.5 ns/op	      64 B/op	       2 allocs/op
+BenchmarkMA2413MultipartETag/1/1-2         	  444442	       195.6 ns/op	      64 B/op	       2 allocs/op
+BenchmarkMA2413MultipartETag/1/1-2         	  490827	       214.7 ns/op	      64 B/op	       2 allocs/op
+BenchmarkMA2413MultipartETag/1/1-2         	  446384	       197.0 ns/op	      64 B/op	       2 allocs/op
+BenchmarkMA2413MultipartETag/1/2-2         	  393872	       205.2 ns/op	      64 B/op	       2 allocs/op
+BenchmarkMA2413MultipartETag/1/2-2         	  475906	       188.2 ns/op	      64 B/op	       2 allocs/op
+BenchmarkMA2413MultipartETag/1/2-2         	  521028	       188.1 ns/op	      64 B/op	       2 allocs/op
+BenchmarkMA2413MultipartETag/1/2-2         	  471403	       190.5 ns/op	      64 B/op	       2 allocs/op
+BenchmarkMA2413MultipartETag/1/2-2         	  486238	       196.7 ns/op	      64 B/op	       2 allocs/op
+BenchmarkMA2413MultipartETag/16/0-2        	   89212	       996.7 ns/op	     320 B/op	      18 allocs/op
+BenchmarkMA2413MultipartETag/16/0-2        	   89209	      1001 ns/op	     320 B/op	      18 allocs/op
+BenchmarkMA2413MultipartETag/16/0-2        	   89462	      1762 ns/op	     320 B/op	      18 allocs/op
+BenchmarkMA2413MultipartETag/16/0-2        	   85322	       992.1 ns/op	     320 B/op	      18 allocs/op
+BenchmarkMA2413MultipartETag/16/0-2        	   81078	       995.3 ns/op	     320 B/op	      18 allocs/op
+BenchmarkMA2413MultipartETag/16/1-2        	  118035	       895.2 ns/op	      64 B/op	       2 allocs/op
+BenchmarkMA2413MultipartETag/16/1-2        	  120675	       912.7 ns/op	      64 B/op	       2 allocs/op
+BenchmarkMA2413MultipartETag/16/1-2        	  118898	       966.5 ns/op	      64 B/op	       2 allocs/op
+BenchmarkMA2413MultipartETag/16/1-2        	  120465	       929.3 ns/op	      64 B/op	       2 allocs/op
+BenchmarkMA2413MultipartETag/16/1-2        	  113952	       853.5 ns/op	      64 B/op	       2 allocs/op
+BenchmarkMA2413MultipartETag/16/2-2        	  105451	       844.4 ns/op	      64 B/op	       2 allocs/op
+BenchmarkMA2413MultipartETag/16/2-2        	  126684	       780.2 ns/op	      64 B/op	       2 allocs/op
+BenchmarkMA2413MultipartETag/16/2-2        	  127670	       821.8 ns/op	      64 B/op	       2 allocs/op
+BenchmarkMA2413MultipartETag/16/2-2        	  120532	       792.1 ns/op	      64 B/op	       2 allocs/op
+BenchmarkMA2413MultipartETag/16/2-2        	  123434	       756.2 ns/op	      64 B/op	       2 allocs/op
+BenchmarkMA2413MultipartETag/512/0-2       	    3817	     26214 ns/op	    8259 B/op	     515 allocs/op
+BenchmarkMA2413MultipartETag/512/0-2       	    3784	     28447 ns/op	    8259 B/op	     515 allocs/op
+BenchmarkMA2413MultipartETag/512/0-2       	    3843	     26829 ns/op	    8259 B/op	     515 allocs/op
+BenchmarkMA2413MultipartETag/512/0-2       	    3250	     26494 ns/op	    8259 B/op	     515 allocs/op
+BenchmarkMA2413MultipartETag/512/0-2       	    3567	     26890 ns/op	    8259 B/op	     515 allocs/op
+BenchmarkMA2413MultipartETag/512/1-2       	    4740	     24826 ns/op	      67 B/op	       3 allocs/op
+BenchmarkMA2413MultipartETag/512/1-2       	    3894	     25840 ns/op	      67 B/op	       3 allocs/op
+BenchmarkMA2413MultipartETag/512/1-2       	    4359	     20936 ns/op	      67 B/op	       3 allocs/op
+BenchmarkMA2413MultipartETag/512/1-2       	    4231	     21093 ns/op	      67 B/op	       3 allocs/op
+BenchmarkMA2413MultipartETag/512/1-2       	    4569	     21140 ns/op	      67 B/op	       3 allocs/op
+BenchmarkMA2413MultipartETag/512/2-2       	    5104	     18371 ns/op	      67 B/op	       3 allocs/op
+BenchmarkMA2413MultipartETag/512/2-2       	    5162	     18302 ns/op	      67 B/op	       3 allocs/op
+BenchmarkMA2413MultipartETag/512/2-2       	    5296	     18307 ns/op	      67 B/op	       3 allocs/op
+BenchmarkMA2413MultipartETag/512/2-2       	    5320	     19360 ns/op	      67 B/op	       3 allocs/op
+BenchmarkMA2413MultipartETag/512/2-2       	    5292	     18196 ns/op	      67 B/op	       3 allocs/op
+BenchmarkMA2413MultipartETag/10000/0-2     	     177	    603349 ns/op	  160070 B/op	   10003 allocs/op
+BenchmarkMA2413MultipartETag/10000/0-2     	     177	    533758 ns/op	  160070 B/op	   10003 allocs/op
+BenchmarkMA2413MultipartETag/10000/0-2     	     176	    533299 ns/op	  160072 B/op	   10003 allocs/op
+BenchmarkMA2413MultipartETag/10000/0-2     	     135	    658967 ns/op	  160070 B/op	   10003 allocs/op
+BenchmarkMA2413MultipartETag/10000/0-2     	     169	    550070 ns/op	  160074 B/op	   10003 allocs/op
+BenchmarkMA2413MultipartETag/10000/1-2     	     234	    407077 ns/op	      69 B/op	       3 allocs/op
+BenchmarkMA2413MultipartETag/10000/1-2     	     100	    942560 ns/op	      69 B/op	       3 allocs/op
+BenchmarkMA2413MultipartETag/10000/1-2     	      73	   1436038 ns/op	      69 B/op	       3 allocs/op
+BenchmarkMA2413MultipartETag/10000/1-2     	     224	    402798 ns/op	      69 B/op	       3 allocs/op
+BenchmarkMA2413MultipartETag/10000/1-2     	     226	    424525 ns/op	      69 B/op	       3 allocs/op
+BenchmarkMA2413MultipartETag/10000/2-2     	     256	    391242 ns/op	      69 B/op	       3 allocs/op
+BenchmarkMA2413MultipartETag/10000/2-2     	     231	    366787 ns/op	      69 B/op	       3 allocs/op
+BenchmarkMA2413MultipartETag/10000/2-2     	     261	    352726 ns/op	      69 B/op	       3 allocs/op
+BenchmarkMA2413MultipartETag/10000/2-2     	     268	    357914 ns/op	      69 B/op	       3 allocs/op
+BenchmarkMA2413MultipartETag/10000/2-2     	     258	    360909 ns/op	      69 B/op	       3 allocs/op
+PASS
+ok  	zeros3	7.775s
