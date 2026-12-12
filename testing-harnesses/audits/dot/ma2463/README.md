@@ -1,0 +1,3 @@
+# MA2463: flattened groups inside the exact verification planner
+
+Extract the stock DF87 planner and try contiguous group membership in place of per-group map/slice allocation; group sort still uses earliest native pack position and the same root tie-break, and the logical-offset heap still visits the same ordered members. Compare duplicate stock arms and candidate in 64- and 32,768-member shapes, including mostly isolated/partly shared/fully connected controls. Check every plan slice and budget figure exactly against stock across random length/position/collision combinations and budgets. Initial measurements are from the extracted planner, not full native Verify.

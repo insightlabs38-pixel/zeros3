@@ -1,0 +1,3 @@
+# MA2465: avoid future-use planning when every reference is unique
+
+The whole-object planner already recognizes a second reference in its ownership pass. If none occurs, preserve the exact physical/group and logical order, use the existing ordered chunk array as the fresh-read list, and assign an identity ordinal/one use for each. Do not bypass union-find/group order or the repeat case. Compare two stock arms, candidate, highly shared controls, and exact synthetic plans across budgets. This is an extracted native planner experiment, not a full store benchmark or external publication of the preview.
