@@ -32,16 +32,16 @@ s+=r'''
 func TestMA2356TableScratch(t *testing.T){
  for _,n:=range []int{1,2,4,9,16,17,64}{
   for _,codec:=range []byte{packCodecNative,packCodecBlocked}{
-   for _,last:=range []int{1024,143}{
+   for _,last:=range []int{1 << packBlockMinLog,143}{
     tbl:=packBlockHeader+n*packBlockEntry
     b:=make([]byte,tbl)
-    b[0]=10
+    b[0]=packBlockMinLog
     if codec==packCodecNative{b[1]=packCoderLZRC}else{b[1]=packCoderDeflate}
     binary.LittleEndian.PutUint16(b[2:4],uint16(n))
     var total int
     for i:=range n{
      off:=packBlockHeader+i*packBlockEntry
-     m:=1024
+     m:=1 << packBlockMinLog
      if i==n-1{m=last}
      if i%2==0{binary.LittleEndian.PutUint32(b[off:],uint32(m)|packBlockRaw)}else{m/=2;binary.LittleEndian.PutUint32(b[off:],uint32(m))}
      total+=m
@@ -51,9 +51,10 @@ func TestMA2356TableScratch(t *testing.T){
     var scratch ma2356TableScratch
     for _,full:=range []int{tbl+total,tbl+total+1,tbl+total-1}{
      for _,split:=range []int{tbl,tbl-1}{
-      a,e:=parsePackBlocksCodec(codec,b[:split],full,uint32(1024*(n-1)+last))
-      c,f:=ma2356Parse(codec,b[:split],full,uint32(1024*(n-1)+last),&scratch)
-      if fmt.Sprint(e)!=fmt.Sprint(f)||(e==nil&&!reflect.DeepEqual(a,c)){t.Fatal(n,codec,last,full,split,e,f)}
+      a,e:=parsePackBlocksCodec(codec,b[:split],full,uint32((1 << packBlockMinLog)*(n-1)+last))
+      c,f:=ma2356Parse(codec,b[:split],full,uint32((1 << packBlockMinLog)*(n-1)+last),&scratch)
+      wantOK:=full==tbl+total&&split==tbl&&(n>=2||codec==packCodecNative)
+      if (e==nil)!=wantOK||fmt.Sprint(e)!=fmt.Sprint(f)||(e==nil&&!reflect.DeepEqual(a,c)){t.Fatal(n,codec,last,full,split,wantOK,e,f)}
      }
     }
    }

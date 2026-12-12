@@ -18,5 +18,8 @@ gofmt -w ma2354/src/ma2354_test.go
 cd ma2354/src
 export LR631_CORPUS="$PWD/../../lr621/corpus"
 export AUDIT_INPUT_KEY="$(go version);$(sha256sum zeros3.go ma2354_test.go);$GOMAXPROCS"
-run_phase probe ../raw/native.log go test -short -v -run "^TestMA2354MetadataPlanner$${MA2354_SUBTEST:-}" -count=1 -timeout=320s
+selector='^TestMA2354MetadataPlanner$'
+selector+="${MA2354_SUBTEST:-}"
+run_phase probe ../raw/native.log go test -short -v -run "$selector" -count=1 -timeout=320s
+grep -q '^--- PASS: TestMA2354MetadataPlanner ' ../raw/native.log
 printf '0\n' >../run.exit
