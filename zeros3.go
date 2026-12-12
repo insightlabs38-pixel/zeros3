@@ -9468,6 +9468,9 @@ type packUsage struct {
 	// fully raw pack, the estimated compression saving (DF72). Set only
 	// by the selections that rank by it.
 	gain int64
+	// optional: selected only for its compression gain, with nothing to
+	// reclaim (discretionary work, DF83).
+	optional bool
 }
 
 const (
@@ -13273,6 +13276,9 @@ type packCompressor struct {
 	// carry, when set, names cold source records a cold pack may copy
 	// unchanged when it keeps their dictionary (DF46); read-only once set.
 	carry *coldCarry
+	// fanout, when set, narrows the encoding workers of each staging window
+	// (discretionary maintenance under foreground load, DF83); templates only.
+	fanout func(workers int) int
 }
 
 // packDict is the dictionary of one pack being staged. It is written twice: as
@@ -40299,7 +40305,7 @@ func (s *Store) stageRecordsParallel(b *packBuilder, batch []compactCandidate, r
 		}
 		return hi
 	}
-	prepare := func(lo, hi int) []stagedRecord {
+	prepare := func(lo, hi, workers int) []stagedRecord {
 		out := make([]stagedRecord, hi-lo)
 		parallelForState(hi-lo, workers, 1, func() *packCompressor {
 			if tmpl == nil {
@@ -40343,7 +40349,13 @@ func (s *Store) stageRecordsParallel(b *packBuilder, batch []compactCandidate, r
 	start := func(lo int) <-chan window {
 		ch := make(chan window, 1)
 		hi := windowEnd(lo)
-		go func() { ch <- window{lo, prepare(lo, hi)} }()
+		if tmpl != nil && tmpl.fanout != nil && tmpl.fanout(workers) == 1 {
+			// Narrowed: encode in the stage goroutine, not ahead of it,
+			// so the pass occupies one core.
+			ch <- window{lo, prepare(lo, hi, 1)}
+			return ch
+		}
+		go func() { ch <- window{lo, prepare(lo, hi, workers)} }()
 		return ch
 	}
 	var pending <-chan window
@@ -40723,6 +40735,8 @@ type packEncoding struct {
 	// self-contained DEFLATE record is copied unchanged when its replacement
 	// would code it alone (DF47).
 	recode bool
+	// fanout narrows the encoding workers per staging window (packCompressor.fanout).
+	fanout func(workers int) int
 }
 
 type repackOptions struct {
@@ -42255,6 +42269,7 @@ func (s *Store) carryLivePacksOnce(doomed []packUsage, live *liveSet, dest func(
 		}
 	}()
 	comp := newBlockCompressor(enc.Compress, enc.BlockLog)
+	comp.fanout = enc.fanout
 	if comp != nil {
 		comp.prefix = enc.Prefix
 		if cc != nil {
@@ -44307,16 +44322,19 @@ type MaintReport struct {
 	RawCandidateBytes   int64 `json:"raw_candidate_source_bytes,omitempty"`
 	RawProbeBytes       int64 `json:"raw_probe_bytes,omitempty"`
 	RawDeclined         int   `json:"raw_declined,omitempty"`
-	PacksDeferred       int   `json:"packs_deferred,omitempty"`
-	SpaceDeferred       int   `json:"space_deferred,omitempty"` // of those, rewrites that would cross the free-space floor
-	PacksWritten        int   `json:"packs_written"`
-	RecordsCopied       int   `json:"records_copied"`
-	BytesWritten        int64 `json:"bytes_written"`
-	LateRecords         int   `json:"late_records"`    // pinned before condemnation, carried
-	RevivedRecords      int   `json:"revived_records"` // pinned while condemned, carried before the swap
-	PacksRetired        int   `json:"packs_retired"`
-	PackBytesReclaimed  int64 `json:"pack_bytes_reclaimed,omitempty"`
-	RotatedBytes        int64 `json:"rotated_bytes,omitempty"` // a quiet active segment sealed after the pass (DF72)
+	// OptionalNarrowed counts staging windows of a compress-only pass encoded
+	// by one worker because foreground requests were seen (DF83).
+	OptionalNarrowed   int   `json:"optional_narrowed_windows,omitempty"`
+	PacksDeferred      int   `json:"packs_deferred,omitempty"`
+	SpaceDeferred      int   `json:"space_deferred,omitempty"` // of those, rewrites that would cross the free-space floor
+	PacksWritten       int   `json:"packs_written"`
+	RecordsCopied      int   `json:"records_copied"`
+	BytesWritten       int64 `json:"bytes_written"`
+	LateRecords        int   `json:"late_records"`    // pinned before condemnation, carried
+	RevivedRecords     int   `json:"revived_records"` // pinned while condemned, carried before the swap
+	PacksRetired       int   `json:"packs_retired"`
+	PackBytesReclaimed int64 `json:"pack_bytes_reclaimed,omitempty"`
+	RotatedBytes       int64 `json:"rotated_bytes,omitempty"` // a quiet active segment sealed after the pass (DF72)
 
 	ChunksDeleted     int `json:"chunks_deleted"`
 	ManifestsDeleted  int `json:"manifests_deleted"`
@@ -44691,6 +44709,11 @@ func (s *Store) maintainPass(ctx context.Context, opt MaintOptions) (rep MaintRe
 			return rep, err
 		}
 	}
+	if dest == nil && opt.Layout != layoutRecon && len(doomed) > 0 && !slices.ContainsFunc(doomed, func(u packUsage) bool { return !u.optional }) {
+		var narrowed int
+		enc.fanout = s.fg.optionalFanout(&narrowed)
+		defer func() { rep.OptionalNarrowed = narrowed }()
+	}
 	var carry *packCarry
 	if len(doomed) > 0 {
 		for _, u := range doomed {
@@ -45021,6 +45044,7 @@ func (s *Store) maintScreenRaw(st *packState, live *liveSet, raw []packUsage, bl
 		}
 		s.maintRawSaving[id] = smp
 		if u.gain = u.gainOf(float64(smp.saving)); float64(u.gain) >= archiveMinBenefit*float64(u.Size) {
+			u.optional = true
 			keep = append(keep, u)
 			continue
 		}
@@ -77058,12 +77082,40 @@ var repDeferStarvation = 5 * time.Second
 // fgGate counts requests in flight so deferred work can yield to them.
 type fgGate struct {
 	n       atomic.Int64
+	seen    atomic.Uint64 // requests ever entered: activity between two looks
 	mu      sync.Mutex
 	cond    *sync.Cond
 	waiters int
 }
 
-func (g *fgGate) enter() { g.n.Add(1) }
+func (g *fgGate) enter() { g.n.Add(1); g.seen.Add(1) }
+
+// optionalFanout returns the encoding fan-out of a compress-only pass (DF83).
+// Compression of fully live raw packs frees no space that anything waits for,
+// so it runs in the capacity foreground requests leave: a staging window
+// that follows one in which a request was in flight or entered is encoded by
+// one worker; the full fan-out returns only after two quiet windows in a row
+// (hysteresis against flapping at each request). Reclamation, placement and
+// relayout passes never take this path. *narrowed counts narrowed windows;
+// windows are started one at a time by the stage loop.
+func (g *fgGate) optionalFanout(narrowed *int) func(int) int {
+	last := g.seen.Load()
+	quiet := 2
+	return func(workers int) int {
+		seen := g.seen.Load()
+		if seen != last || g.n.Load() > 0 {
+			quiet = 0
+		} else {
+			quiet++
+		}
+		last = seen
+		if quiet >= 2 || workers <= 1 {
+			return workers
+		}
+		*narrowed++
+		return 1
+	}
+}
 func (g *fgGate) exit() {
 	if g.n.Add(-1) == 0 {
 		g.mu.Lock()
