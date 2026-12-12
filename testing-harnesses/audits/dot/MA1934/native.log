@@ -1,0 +1,46 @@
+=== RUN   TestMA1934ExactTwoLevelDirectory
+=== RUN   TestMA1934ExactTwoLevelDirectory/uniform
+    ma1934_test.go:134: MA1934 row shape=uniform mode=0 rep=0 postings=262144 payload=262148 wide_groups=0 probes=2048 hits=1365 reads=2048 bytes=83330 cpu_ns=1690000 wall_ns=1689948 alloc=3156656
+    ma1934_test.go:134: MA1934 row shape=uniform mode=1 rep=0 postings=262144 payload=132102 wide_groups=0 probes=2048 hits=1365 reads=2048 bytes=83330 cpu_ns=3586000 wall_ns=2351916 alloc=3156672
+    ma1934_test.go:134: MA1934 row shape=uniform mode=2 rep=0 postings=262144 payload=0 wide_groups=0 probes=2048 hits=1365 reads=4096 bytes=99714 cpu_ns=2630000 wall_ns=2629275 alloc=3173040
+    ma1934_test.go:134: MA1934 row shape=uniform mode=1 rep=1 postings=262144 payload=132102 wide_groups=0 probes=2048 hits=1365 reads=2048 bytes=83330 cpu_ns=2178000 wall_ns=2177423 alloc=3156656
+    ma1934_test.go:134: MA1934 row shape=uniform mode=2 rep=1 postings=262144 payload=0 wide_groups=0 probes=2048 hits=1365 reads=4096 bytes=99714 cpu_ns=2024000 wall_ns=1973296 alloc=3173040
+    ma1934_test.go:134: MA1934 row shape=uniform mode=0 rep=1 postings=262144 payload=262148 wide_groups=0 probes=2048 hits=1365 reads=2048 bytes=83330 cpu_ns=1458000 wall_ns=1457427 alloc=3156656
+    ma1934_test.go:134: MA1934 row shape=uniform mode=2 rep=2 postings=262144 payload=0 wide_groups=0 probes=2048 hits=1365 reads=4096 bytes=99714 cpu_ns=1665000 wall_ns=1664279 alloc=3173040
+    ma1934_test.go:134: MA1934 row shape=uniform mode=0 rep=2 postings=262144 payload=262148 wide_groups=0 probes=2048 hits=1365 reads=2048 bytes=83330 cpu_ns=1151000 wall_ns=1149704 alloc=3156656
+    ma1934_test.go:134: MA1934 row shape=uniform mode=1 rep=2 postings=262144 payload=132102 wide_groups=0 probes=2048 hits=1365 reads=2048 bytes=83330 cpu_ns=1742000 wall_ns=1741115 alloc=3156656
+    ma1934_test.go:134: MA1934 row shape=uniform mode=0 rep=3 postings=262144 payload=262148 wide_groups=0 probes=2048 hits=1365 reads=2048 bytes=83330 cpu_ns=1807000 wall_ns=1788577 alloc=3156656
+    ma1934_test.go:134: MA1934 row shape=uniform mode=1 rep=3 postings=262144 payload=132102 wide_groups=0 probes=2048 hits=1365 reads=2048 bytes=83330 cpu_ns=1500000 wall_ns=1497979 alloc=3156656
+    ma1934_test.go:134: MA1934 row shape=uniform mode=2 rep=3 postings=262144 payload=0 wide_groups=0 probes=2048 hits=1365 reads=4096 bytes=99714 cpu_ns=2005000 wall_ns=2002620 alloc=3173040
+=== RUN   TestMA1934ExactTwoLevelDirectory/native-sketches
+    ma1934_test.go:134: MA1934 row shape=native-sketches mode=0 rep=0 postings=262144 payload=262148 wide_groups=0 probes=2048 hits=1365 reads=9312 bytes=733380 cpu_ns=3278000 wall_ns=3278433 alloc=3189760
+    ma1934_test.go:134: MA1934 row shape=native-sketches mode=1 rep=0 postings=262144 payload=132102 wide_groups=0 probes=2048 hits=1365 reads=9312 bytes=733380 cpu_ns=5242000 wall_ns=3788112 alloc=3189792
+    ma1934_test.go:134: MA1934 row shape=native-sketches mode=2 rep=0 postings=262144 payload=0 wide_groups=0 probes=2048 hits=1365 reads=11360 bytes=749764 cpu_ns=3741000 wall_ns=3423542 alloc=3206144
+    ma1934_test.go:134: MA1934 row shape=native-sketches mode=1 rep=1 postings=262144 payload=132102 wide_groups=0 probes=2048 hits=1365 reads=9312 bytes=733380 cpu_ns=2937000 wall_ns=2850799 alloc=3189760
+    ma1934_test.go:134: MA1934 row shape=native-sketches mode=2 rep=1 postings=262144 payload=0 wide_groups=0 probes=2048 hits=1365 reads=11360 bytes=749764 cpu_ns=4563000 wall_ns=4565514 alloc=3206144
+    ma1934_test.go:134: MA1934 row shape=native-sketches mode=0 rep=1 postings=262144 payload=262148 wide_groups=0 probes=2048 hits=1365 reads=9312 bytes=733380 cpu_ns=3687000 wall_ns=3688191 alloc=3189760
+    ma1934_test.go:134: MA1934 row shape=native-sketches mode=2 rep=2 postings=262144 payload=0 wide_groups=0 probes=2048 hits=1365 reads=11360 bytes=749764 cpu_ns=3752000 wall_ns=3751155 alloc=3206144
+    ma1934_test.go:134: MA1934 row shape=native-sketches mode=0 rep=2 postings=262144 payload=262148 wide_groups=0 probes=2048 hits=1365 reads=9312 bytes=733380 cpu_ns=3543000 wall_ns=3541820 alloc=3189760
+    ma1934_test.go:134: MA1934 row shape=native-sketches mode=1 rep=2 postings=262144 payload=132102 wide_groups=0 probes=2048 hits=1365 reads=9312 bytes=733380 cpu_ns=3186000 wall_ns=3155718 alloc=3189760
+    ma1934_test.go:134: MA1934 row shape=native-sketches mode=0 rep=3 postings=262144 payload=262148 wide_groups=0 probes=2048 hits=1365 reads=9312 bytes=733380 cpu_ns=3398000 wall_ns=3397172 alloc=3189760
+    ma1934_test.go:134: MA1934 row shape=native-sketches mode=1 rep=3 postings=262144 payload=132102 wide_groups=0 probes=2048 hits=1365 reads=9312 bytes=733380 cpu_ns=3360000 wall_ns=3324292 alloc=3189760
+    ma1934_test.go:134: MA1934 row shape=native-sketches mode=2 rep=3 postings=262144 payload=0 wide_groups=0 probes=2048 hits=1365 reads=11360 bytes=749764 cpu_ns=3771000 wall_ns=3769754 alloc=3206144
+=== RUN   TestMA1934ExactTwoLevelDirectory/clustered
+    ma1934_test.go:134: MA1934 row shape=clustered mode=0 rep=0 postings=262144 payload=262148 wide_groups=1 probes=2048 hits=1365 reads=30721 bytes=614140 cpu_ns=9000000 wall_ns=7942335 alloc=3189424
+    ma1934_test.go:134: MA1934 row shape=clustered mode=1 rep=0 postings=262144 payload=133126 wide_groups=1 probes=2048 hits=1365 reads=30721 bytes=614140 cpu_ns=8303000 wall_ns=7888555 alloc=3189424
+    ma1934_test.go:134: MA1934 row shape=clustered mode=2 rep=0 postings=262144 payload=0 wide_groups=1 probes=2048 hits=1365 reads=32769 bytes=630524 cpu_ns=14728000 wall_ns=14365000 alloc=3205808
+    ma1934_test.go:134: MA1934 row shape=clustered mode=1 rep=1 postings=262144 payload=133126 wide_groups=1 probes=2048 hits=1365 reads=30721 bytes=614140 cpu_ns=7989000 wall_ns=7950387 alloc=3189424
+    ma1934_test.go:134: MA1934 row shape=clustered mode=2 rep=1 postings=262144 payload=0 wide_groups=1 probes=2048 hits=1365 reads=32769 bytes=630524 cpu_ns=7833000 wall_ns=7780391 alloc=3205808
+    ma1934_test.go:134: MA1934 row shape=clustered mode=0 rep=1 postings=262144 payload=262148 wide_groups=1 probes=2048 hits=1365 reads=30721 bytes=614140 cpu_ns=7216000 wall_ns=7168248 alloc=3189424
+    ma1934_test.go:134: MA1934 row shape=clustered mode=2 rep=2 postings=262144 payload=0 wide_groups=1 probes=2048 hits=1365 reads=32769 bytes=630524 cpu_ns=9604000 wall_ns=9561947 alloc=3205808
+    ma1934_test.go:134: MA1934 row shape=clustered mode=0 rep=2 postings=262144 payload=262148 wide_groups=1 probes=2048 hits=1365 reads=30721 bytes=614140 cpu_ns=7369000 wall_ns=7369092 alloc=3189424
+    ma1934_test.go:134: MA1934 row shape=clustered mode=1 rep=2 postings=262144 payload=133126 wide_groups=1 probes=2048 hits=1365 reads=30721 bytes=614140 cpu_ns=7177000 wall_ns=7143281 alloc=3189424
+    ma1934_test.go:134: MA1934 row shape=clustered mode=0 rep=3 postings=262144 payload=262148 wide_groups=1 probes=2048 hits=1365 reads=30721 bytes=614140 cpu_ns=7217000 wall_ns=7176570 alloc=3189424
+    ma1934_test.go:134: MA1934 row shape=clustered mode=1 rep=3 postings=262144 payload=133126 wide_groups=1 probes=2048 hits=1365 reads=30721 bytes=614140 cpu_ns=7091000 wall_ns=7046936 alloc=3189424
+    ma1934_test.go:134: MA1934 row shape=clustered mode=2 rep=3 postings=262144 payload=0 wide_groups=1 probes=2048 hits=1365 reads=32769 bytes=630524 cpu_ns=7554000 wall_ns=7555001 alloc=3205808
+--- PASS: TestMA1934ExactTwoLevelDirectory (0.41s)
+    --- PASS: TestMA1934ExactTwoLevelDirectory/uniform (0.08s)
+    --- PASS: TestMA1934ExactTwoLevelDirectory/native-sketches (0.16s)
+    --- PASS: TestMA1934ExactTwoLevelDirectory/clustered (0.16s)
+PASS
+ok  	command-line-arguments	0.413s

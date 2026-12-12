@@ -1,0 +1,58 @@
+=== RUN   TestMA1933RunPrefixPareto
+=== RUN   TestMA1933RunPrefixPareto/uniform
+    ma1933_test.go:134: MA1933 row shape=uniform state=0 prefix=12 rep=0 file=2900000 dir=16388 probes=2048 hits=1365 read_calls=2048 read_bytes=1442089 cpu_ns=2291000 wall_ns=2288844 alloc=3156656
+    ma1933_test.go:134: MA1933 row shape=uniform state=0 prefix=16 rep=0 file=2883612 dir=262148 probes=2048 hits=1365 read_calls=2048 read_bytes=83330 cpu_ns=1664000 wall_ns=1679594 alloc=3156656
+    ma1933_test.go:134: MA1933 row shape=uniform state=0 prefix=16 rep=1 file=2883612 dir=262148 probes=2048 hits=1365 read_calls=2048 read_bytes=83330 cpu_ns=3189000 wall_ns=2193380 alloc=3156688
+    ma1933_test.go:134: MA1933 row shape=uniform state=0 prefix=12 rep=1 file=2900000 dir=16388 probes=2048 hits=1365 read_calls=2048 read_bytes=1442089 cpu_ns=2092000 wall_ns=2090755 alloc=3156656
+    ma1933_test.go:134: MA1933 row shape=uniform state=0 prefix=12 rep=2 file=2900000 dir=16388 probes=2048 hits=1365 read_calls=2048 read_bytes=1442089 cpu_ns=1958000 wall_ns=1955831 alloc=3156656
+    ma1933_test.go:134: MA1933 row shape=uniform state=0 prefix=16 rep=2 file=2883612 dir=262148 probes=2048 hits=1365 read_calls=2048 read_bytes=83330 cpu_ns=1459000 wall_ns=1457309 alloc=3156656
+    ma1933_test.go:134: MA1933 row shape=uniform state=0 prefix=16 rep=3 file=2883612 dir=262148 probes=2048 hits=1365 read_calls=2048 read_bytes=83330 cpu_ns=1681000 wall_ns=1644230 alloc=3156656
+    ma1933_test.go:134: MA1933 row shape=uniform state=0 prefix=12 rep=3 file=2900000 dir=16388 probes=2048 hits=1365 read_calls=2048 read_bytes=1442089 cpu_ns=2125000 wall_ns=2121972 alloc=3156656
+    ma1933_test.go:134: MA1933 row shape=uniform state=1 prefix=12 rep=0 file=2900000 dir=0 probes=2048 hits=1365 read_calls=4096 read_bytes=1458473 cpu_ns=2537000 wall_ns=2534554 alloc=3173040
+    ma1933_test.go:134: MA1933 row shape=uniform state=1 prefix=16 rep=0 file=2883612 dir=0 probes=2048 hits=1365 read_calls=4096 read_bytes=99714 cpu_ns=2033000 wall_ns=2031475 alloc=3173040
+    ma1933_test.go:134: MA1933 row shape=uniform state=1 prefix=16 rep=1 file=2883612 dir=0 probes=2048 hits=1365 read_calls=4096 read_bytes=99714 cpu_ns=1988000 wall_ns=1952747 alloc=3173040
+    ma1933_test.go:134: MA1933 row shape=uniform state=1 prefix=12 rep=1 file=2900000 dir=0 probes=2048 hits=1365 read_calls=4096 read_bytes=1458473 cpu_ns=2289000 wall_ns=2287151 alloc=3173040
+    ma1933_test.go:134: MA1933 row shape=uniform state=1 prefix=12 rep=2 file=2900000 dir=0 probes=2048 hits=1365 read_calls=4096 read_bytes=1458473 cpu_ns=2392000 wall_ns=2389185 alloc=3173040
+    ma1933_test.go:134: MA1933 row shape=uniform state=1 prefix=16 rep=2 file=2883612 dir=0 probes=2048 hits=1365 read_calls=4096 read_bytes=99714 cpu_ns=1971000 wall_ns=1967309 alloc=3173040
+    ma1933_test.go:134: MA1933 row shape=uniform state=1 prefix=16 rep=3 file=2883612 dir=0 probes=2048 hits=1365 read_calls=4096 read_bytes=99714 cpu_ns=1713000 wall_ns=1686505 alloc=3173040
+    ma1933_test.go:134: MA1933 row shape=uniform state=1 prefix=12 rep=3 file=2900000 dir=0 probes=2048 hits=1365 read_calls=4096 read_bytes=1458473 cpu_ns=2257000 wall_ns=2254922 alloc=3173040
+=== RUN   TestMA1933RunPrefixPareto/native-sketches
+    ma1933_test.go:134: MA1933 row shape=native-sketches state=0 prefix=12 rep=0 file=2900000 dir=16388 probes=2048 hits=1365 read_calls=21299 read_bytes=598466 cpu_ns=6848000 wall_ns=6847082 alloc=3237744
+    ma1933_test.go:134: MA1933 row shape=native-sketches state=0 prefix=16 rep=0 file=2883612 dir=262148 probes=2048 hits=1365 read_calls=9312 read_bytes=733380 cpu_ns=4795000 wall_ns=3754405 alloc=3189760
+    ma1933_test.go:134: MA1933 row shape=native-sketches state=0 prefix=16 rep=1 file=2883612 dir=262148 probes=2048 hits=1365 read_calls=9312 read_bytes=733380 cpu_ns=3779000 wall_ns=3336975 alloc=3189760
+    ma1933_test.go:134: MA1933 row shape=native-sketches state=0 prefix=12 rep=1 file=2900000 dir=16388 probes=2048 hits=1365 read_calls=21299 read_bytes=598466 cpu_ns=6883000 wall_ns=6186575 alloc=3237744
+    ma1933_test.go:134: MA1933 row shape=native-sketches state=0 prefix=12 rep=2 file=2900000 dir=16388 probes=2048 hits=1365 read_calls=21299 read_bytes=598466 cpu_ns=5031000 wall_ns=5028678 alloc=3237744
+    ma1933_test.go:134: MA1933 row shape=native-sketches state=0 prefix=16 rep=2 file=2883612 dir=262148 probes=2048 hits=1365 read_calls=9312 read_bytes=733380 cpu_ns=3154000 wall_ns=3128761 alloc=3189760
+    ma1933_test.go:134: MA1933 row shape=native-sketches state=0 prefix=16 rep=3 file=2883612 dir=262148 probes=2048 hits=1365 read_calls=9312 read_bytes=733380 cpu_ns=2819000 wall_ns=2816720 alloc=3189760
+    ma1933_test.go:134: MA1933 row shape=native-sketches state=0 prefix=12 rep=3 file=2900000 dir=16388 probes=2048 hits=1365 read_calls=21299 read_bytes=598466 cpu_ns=5518000 wall_ns=5474851 alloc=3237744
+    ma1933_test.go:134: MA1933 row shape=native-sketches state=1 prefix=12 rep=0 file=2900000 dir=0 probes=2048 hits=1365 read_calls=23347 read_bytes=614850 cpu_ns=5733000 wall_ns=5730888 alloc=3254128
+    ma1933_test.go:134: MA1933 row shape=native-sketches state=1 prefix=16 rep=0 file=2883612 dir=0 probes=2048 hits=1365 read_calls=11360 read_bytes=749764 cpu_ns=3860000 wall_ns=3827856 alloc=3206144
+    ma1933_test.go:134: MA1933 row shape=native-sketches state=1 prefix=16 rep=1 file=2883612 dir=0 probes=2048 hits=1365 read_calls=11360 read_bytes=749764 cpu_ns=3751000 wall_ns=3748907 alloc=3206144
+    ma1933_test.go:134: MA1933 row shape=native-sketches state=1 prefix=12 rep=1 file=2900000 dir=0 probes=2048 hits=1365 read_calls=23347 read_bytes=614850 cpu_ns=5743000 wall_ns=5706861 alloc=3254128
+    ma1933_test.go:134: MA1933 row shape=native-sketches state=1 prefix=12 rep=2 file=2900000 dir=0 probes=2048 hits=1365 read_calls=23347 read_bytes=614850 cpu_ns=5992000 wall_ns=5989648 alloc=3254128
+    ma1933_test.go:134: MA1933 row shape=native-sketches state=1 prefix=16 rep=2 file=2883612 dir=0 probes=2048 hits=1365 read_calls=11360 read_bytes=749764 cpu_ns=4035000 wall_ns=4018984 alloc=3206144
+    ma1933_test.go:134: MA1933 row shape=native-sketches state=1 prefix=16 rep=3 file=2883612 dir=0 probes=2048 hits=1365 read_calls=11360 read_bytes=749764 cpu_ns=3378000 wall_ns=3375253 alloc=3206144
+    ma1933_test.go:134: MA1933 row shape=native-sketches state=1 prefix=12 rep=3 file=2900000 dir=0 probes=2048 hits=1365 read_calls=23347 read_bytes=614850 cpu_ns=6259000 wall_ns=6221769 alloc=3254128
+=== RUN   TestMA1933RunPrefixPareto/clustered
+    ma1933_test.go:134: MA1933 row shape=clustered state=0 prefix=12 rep=0 file=2900000 dir=16388 probes=2048 hits=1365 read_calls=38912 read_bytes=765952 cpu_ns=16507000 wall_ns=14711599 alloc=3189424
+    ma1933_test.go:134: MA1933 row shape=clustered state=0 prefix=16 rep=0 file=2883612 dir=262148 probes=2048 hits=1365 read_calls=30721 read_bytes=614140 cpu_ns=12136000 wall_ns=10741467 alloc=3189424
+    ma1933_test.go:134: MA1933 row shape=clustered state=0 prefix=16 rep=1 file=2883612 dir=262148 probes=2048 hits=1365 read_calls=30721 read_bytes=614140 cpu_ns=9985000 wall_ns=9732505 alloc=3189424
+    ma1933_test.go:134: MA1933 row shape=clustered state=0 prefix=12 rep=1 file=2900000 dir=16388 probes=2048 hits=1365 read_calls=38912 read_bytes=765952 cpu_ns=10045000 wall_ns=9991136 alloc=3189424
+    ma1933_test.go:134: MA1933 row shape=clustered state=0 prefix=12 rep=2 file=2900000 dir=16388 probes=2048 hits=1365 read_calls=38912 read_bytes=765952 cpu_ns=10428000 wall_ns=10381353 alloc=3189424
+    ma1933_test.go:134: MA1933 row shape=clustered state=0 prefix=16 rep=2 file=2883612 dir=262148 probes=2048 hits=1365 read_calls=30721 read_bytes=614140 cpu_ns=8064000 wall_ns=8016677 alloc=3189424
+    ma1933_test.go:134: MA1933 row shape=clustered state=0 prefix=16 rep=3 file=2883612 dir=262148 probes=2048 hits=1365 read_calls=30721 read_bytes=614140 cpu_ns=9235000 wall_ns=9190477 alloc=3189424
+    ma1933_test.go:134: MA1933 row shape=clustered state=0 prefix=12 rep=3 file=2900000 dir=16388 probes=2048 hits=1365 read_calls=38912 read_bytes=765952 cpu_ns=9548000 wall_ns=9498863 alloc=3189424
+    ma1933_test.go:134: MA1933 row shape=clustered state=1 prefix=12 rep=0 file=2900000 dir=0 probes=2048 hits=1365 read_calls=40960 read_bytes=782336 cpu_ns=10032000 wall_ns=9846207 alloc=3205808
+    ma1933_test.go:134: MA1933 row shape=clustered state=1 prefix=16 rep=0 file=2883612 dir=0 probes=2048 hits=1365 read_calls=32769 read_bytes=630524 cpu_ns=8475000 wall_ns=8432994 alloc=3205808
+    ma1933_test.go:134: MA1933 row shape=clustered state=1 prefix=16 rep=1 file=2883612 dir=0 probes=2048 hits=1365 read_calls=32769 read_bytes=630524 cpu_ns=10036000 wall_ns=9967300 alloc=3205808
+    ma1933_test.go:134: MA1933 row shape=clustered state=1 prefix=12 rep=1 file=2900000 dir=0 probes=2048 hits=1365 read_calls=40960 read_bytes=782336 cpu_ns=10502000 wall_ns=10434955 alloc=3205808
+    ma1933_test.go:134: MA1933 row shape=clustered state=1 prefix=12 rep=2 file=2900000 dir=0 probes=2048 hits=1365 read_calls=40960 read_bytes=782336 cpu_ns=12092000 wall_ns=12052075 alloc=3205808
+    ma1933_test.go:134: MA1933 row shape=clustered state=1 prefix=16 rep=2 file=2883612 dir=0 probes=2048 hits=1365 read_calls=32769 read_bytes=630524 cpu_ns=8769000 wall_ns=8767059 alloc=3205808
+    ma1933_test.go:134: MA1933 row shape=clustered state=1 prefix=16 rep=3 file=2883612 dir=0 probes=2048 hits=1365 read_calls=32769 read_bytes=630524 cpu_ns=7740000 wall_ns=7702532 alloc=3205808
+    ma1933_test.go:134: MA1933 row shape=clustered state=1 prefix=12 rep=3 file=2900000 dir=0 probes=2048 hits=1365 read_calls=40960 read_bytes=782336 cpu_ns=10040000 wall_ns=10005688 alloc=3205808
+--- PASS: TestMA1933RunPrefixPareto (1.03s)
+    --- PASS: TestMA1933RunPrefixPareto/uniform (0.16s)
+    --- PASS: TestMA1933RunPrefixPareto/native-sketches (0.24s)
+    --- PASS: TestMA1933RunPrefixPareto/clustered (0.63s)
+PASS
+ok  	command-line-arguments	1.043s
