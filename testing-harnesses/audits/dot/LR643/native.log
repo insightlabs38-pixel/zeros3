@@ -1,0 +1,49 @@
+=== RUN   TestLR643PersistentCacheAfterHistoricalPromotion
+=== RUN   TestLR643PersistentCacheAfterHistoricalPromotion/curl-cache-0
+    lr643_test.go:149: LR643 row curl phase=0 cache_limit=0 get_requests=1 get_bytes=688128 disk_hits=0 disk_writes=0 additional_local=0 backed_view=0
+    lr643_test.go:149: LR643 row curl phase=1 cache_limit=0 get_requests=1 get_bytes=688128 disk_hits=0 disk_writes=0 additional_local=0 backed_view=0
+    lr643_test.go:149: LR643 row curl phase=2 cache_limit=0 get_requests=1 get_bytes=688128 disk_hits=0 disk_writes=0 additional_local=0 backed_view=0
+=== RUN   TestLR643PersistentCacheAfterHistoricalPromotion/curl-cache-65536
+    lr643_test.go:149: LR643 row curl phase=0 cache_limit=65536 get_requests=1 get_bytes=688128 disk_hits=0 disk_writes=3 additional_local=53248 backed_view=49176
+    lr643_test.go:149: LR643 row curl phase=1 cache_limit=65536 get_requests=1 get_bytes=638976 disk_hits=3 disk_writes=0 additional_local=53248 backed_view=53248
+    lr643_test.go:149: LR643 row curl phase=2 cache_limit=65536 get_requests=1 get_bytes=638976 disk_hits=3 disk_writes=0 additional_local=53248 backed_view=53248
+=== RUN   TestLR643PersistentCacheAfterHistoricalPromotion/curl-cache-2097152
+    lr643_test.go:149: LR643 row curl phase=0 cache_limit=2097152 get_requests=1 get_bytes=688128 disk_hits=0 disk_writes=42 additional_local=692224 backed_view=688464
+    lr643_test.go:149: LR643 row curl phase=1 cache_limit=2097152 get_requests=0 get_bytes=0 disk_hits=42 disk_writes=0 additional_local=692224 backed_view=692224
+    lr643_test.go:149: LR643 row curl phase=2 cache_limit=2097152 get_requests=0 get_bytes=0 disk_hits=42 disk_writes=0 additional_local=692224 backed_view=692224
+=== RUN   TestLR643PersistentCacheAfterHistoricalPromotion/nginx-cache-0
+    lr643_test.go:149: LR643 row nginx phase=0 cache_limit=0 get_requests=1 get_bytes=688128 disk_hits=0 disk_writes=0 additional_local=0 backed_view=0
+    lr643_test.go:149: LR643 row nginx phase=1 cache_limit=0 get_requests=1 get_bytes=688128 disk_hits=0 disk_writes=0 additional_local=0 backed_view=0
+    lr643_test.go:149: LR643 row nginx phase=2 cache_limit=0 get_requests=1 get_bytes=688128 disk_hits=0 disk_writes=0 additional_local=0 backed_view=0
+=== RUN   TestLR643PersistentCacheAfterHistoricalPromotion/nginx-cache-65536
+    lr643_test.go:149: LR643 row nginx phase=0 cache_limit=65536 get_requests=1 get_bytes=688128 disk_hits=0 disk_writes=3 additional_local=53248 backed_view=49176
+    lr643_test.go:149: LR643 row nginx phase=1 cache_limit=65536 get_requests=1 get_bytes=638976 disk_hits=3 disk_writes=0 additional_local=53248 backed_view=53248
+    lr643_test.go:149: LR643 row nginx phase=2 cache_limit=65536 get_requests=1 get_bytes=638976 disk_hits=3 disk_writes=0 additional_local=53248 backed_view=53248
+=== RUN   TestLR643PersistentCacheAfterHistoricalPromotion/nginx-cache-2097152
+    lr643_test.go:149: LR643 row nginx phase=0 cache_limit=2097152 get_requests=1 get_bytes=688128 disk_hits=0 disk_writes=42 additional_local=692224 backed_view=688464
+    lr643_test.go:149: LR643 row nginx phase=1 cache_limit=2097152 get_requests=0 get_bytes=0 disk_hits=42 disk_writes=0 additional_local=692224 backed_view=692224
+    lr643_test.go:149: LR643 row nginx phase=2 cache_limit=2097152 get_requests=0 get_bytes=0 disk_hits=42 disk_writes=0 additional_local=692224 backed_view=692224
+=== RUN   TestLR643PersistentCacheAfterHistoricalPromotion/zstd-cache-0
+    lr643_test.go:149: LR643 row zstd phase=0 cache_limit=0 get_requests=1 get_bytes=688128 disk_hits=0 disk_writes=0 additional_local=0 backed_view=0
+    lr643_test.go:149: LR643 row zstd phase=1 cache_limit=0 get_requests=1 get_bytes=688128 disk_hits=0 disk_writes=0 additional_local=0 backed_view=0
+    lr643_test.go:149: LR643 row zstd phase=2 cache_limit=0 get_requests=1 get_bytes=688128 disk_hits=0 disk_writes=0 additional_local=0 backed_view=0
+=== RUN   TestLR643PersistentCacheAfterHistoricalPromotion/zstd-cache-65536
+    lr643_test.go:149: LR643 row zstd phase=0 cache_limit=65536 get_requests=1 get_bytes=688128 disk_hits=0 disk_writes=3 additional_local=53248 backed_view=49176
+    lr643_test.go:149: LR643 row zstd phase=1 cache_limit=65536 get_requests=1 get_bytes=638976 disk_hits=3 disk_writes=0 additional_local=53248 backed_view=53248
+    lr643_test.go:149: LR643 row zstd phase=2 cache_limit=65536 get_requests=1 get_bytes=638976 disk_hits=3 disk_writes=0 additional_local=53248 backed_view=53248
+=== RUN   TestLR643PersistentCacheAfterHistoricalPromotion/zstd-cache-2097152
+    lr643_test.go:149: LR643 row zstd phase=0 cache_limit=2097152 get_requests=1 get_bytes=688128 disk_hits=0 disk_writes=42 additional_local=692224 backed_view=688464
+    lr643_test.go:149: LR643 row zstd phase=1 cache_limit=2097152 get_requests=0 get_bytes=0 disk_hits=42 disk_writes=0 additional_local=692224 backed_view=692224
+    lr643_test.go:149: LR643 row zstd phase=2 cache_limit=2097152 get_requests=0 get_bytes=0 disk_hits=42 disk_writes=0 additional_local=692224 backed_view=692224
+--- PASS: TestLR643PersistentCacheAfterHistoricalPromotion (3.14s)
+    --- PASS: TestLR643PersistentCacheAfterHistoricalPromotion/curl-cache-0 (0.49s)
+    --- PASS: TestLR643PersistentCacheAfterHistoricalPromotion/curl-cache-65536 (0.44s)
+    --- PASS: TestLR643PersistentCacheAfterHistoricalPromotion/curl-cache-2097152 (0.42s)
+    --- PASS: TestLR643PersistentCacheAfterHistoricalPromotion/nginx-cache-0 (0.17s)
+    --- PASS: TestLR643PersistentCacheAfterHistoricalPromotion/nginx-cache-65536 (0.62s)
+    --- PASS: TestLR643PersistentCacheAfterHistoricalPromotion/nginx-cache-2097152 (0.24s)
+    --- PASS: TestLR643PersistentCacheAfterHistoricalPromotion/zstd-cache-0 (0.27s)
+    --- PASS: TestLR643PersistentCacheAfterHistoricalPromotion/zstd-cache-65536 (0.24s)
+    --- PASS: TestLR643PersistentCacheAfterHistoricalPromotion/zstd-cache-2097152 (0.24s)
+PASS
+ok  	zeros3	3.149s
