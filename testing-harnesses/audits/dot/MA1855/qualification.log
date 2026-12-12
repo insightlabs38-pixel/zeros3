@@ -1,0 +1,39 @@
+    ma1855_test.go:100: MA1855 row records=192 pending_second=64 exact=true
+    ma1855_test.go:189: MA1855 native layout=fixed ns=112147647 alloc=15934584 mallocs=5407 copied=576 written=37788144
+    ma1855_test.go:189: MA1855 native layout=mixed ns=176527802 alloc=11817864 mallocs=5543 copied=576 written=57342608
+    ma1855_test.go:189: MA1855 native layout=wide ns=315740883 alloc=10364840 mallocs=3625 copied=288 written=75517536
+--- PASS: TestMA1855BorrowedWindowsAcrossOutputs (3.56s)
+--- PASS: TestMA1838RawCapacityBound (0.00s)
+--- PASS: TestDF45ProducerIdentity (3.83s)
+--- PASS: TestP3_RepackPipelineWritesIdenticalPacks (0.46s)
+--- PASS: TestP3_RepackCrashPointsWithPipelinedStaging (2.86s)
+--- PASS: TestRepack_LiveDataSpanningPacksAndMultipleOutputs (0.01s)
+ok  	zeros3	10.737s
+    ma1855_test.go:100: MA1855 row records=192 pending_second=64 exact=true
+    ma1855_test.go:189: MA1855 native layout=fixed ns=264892992 alloc=17794288 mallocs=5449 copied=576 written=37788144
+    ma1855_test.go:189: MA1855 native layout=mixed ns=371966408 alloc=12433312 mallocs=5574 copied=576 written=57342608
+    ma1855_test.go:189: MA1855 native layout=wide ns=502109084 alloc=11478888 mallocs=3658 copied=288 written=75517536
+--- PASS: TestMA1855BorrowedWindowsAcrossOutputs (6.07s)
+--- PASS: TestMA1838RawCapacityBound (0.00s)
+--- PASS: TestP3_RepackPipelineWritesIdenticalPacks (4.19s)
+--- PASS: TestP3_RepackCrashPointsWithPipelinedStaging (30.67s)
+--- PASS: TestRepack_LiveDataSpanningPacksAndMultipleOutputs (0.05s)
+ok  	zeros3	42.043s
+zeros3-amd64: go1.27.0
+	path	command-line-arguments
+	build	-buildmode=exe
+	build	-compiler=gc
+	build	CGO_ENABLED=0
+	build	GOARCH=amd64
+	build	GOOS=linux
+	build	GOAMD64=v1
+11e69ded9f431cb3b89c3f92095567fc6c5c4d3bae56176e63ea1261c74ad3f2  zeros3-amd64
+zeros3-arm64: go1.27.0
+	path	command-line-arguments
+	build	-buildmode=exe
+	build	-compiler=gc
+	build	CGO_ENABLED=0
+	build	GOARCH=arm64
+	build	GOOS=linux
+	build	GOARM64=v8.0
+0995f475769fd76b48c1529fa7f5b235a9695ee3f7042f54af5bd8edc9d3e65c  zeros3-arm64
