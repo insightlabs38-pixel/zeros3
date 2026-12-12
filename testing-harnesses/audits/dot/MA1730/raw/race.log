@@ -1,0 +1,33 @@
+=== RUN   TestMA1730OfflineReconstructionRecordHints
+    ma1730_test.go:22: MA1730 serving context bytes: before=448 actual_new=448 old_struct=440 new_struct=448
+=== RUN   TestMA1730OfflineReconstructionRecordHints/b5
+    ma1730_test.go:54: MA1730 row fixture=b5 pair=0 arm=0 ns=143331317 allocated=7557456 allocations=13444 ctx_size=448 probes=64
+    ma1730_test.go:54: MA1730 row fixture=b5 pair=0 arm=1 ns=138795885 allocated=6890480 allocations=9157 ctx_size=448 probes=64
+    ma1730_test.go:54: MA1730 row fixture=b5 pair=1 arm=1 ns=157300207 allocated=6857448 allocations=9154 ctx_size=448 probes=64
+    ma1730_test.go:54: MA1730 row fixture=b5 pair=1 arm=0 ns=154661644 allocated=7688256 allocations=13446 ctx_size=448 probes=64
+    ma1730_test.go:54: MA1730 row fixture=b5 pair=2 arm=0 ns=165220709 allocated=7491936 allocations=13442 ctx_size=448 probes=64
+    ma1730_test.go:54: MA1730 row fixture=b5 pair=2 arm=1 ns=440155923 allocated=7152624 allocations=9165 ctx_size=448 probes=64
+    ma1730_test.go:54: MA1730 row fixture=b5 pair=3 arm=1 ns=160194699 allocated=7021728 allocations=9163 ctx_size=448 probes=64
+    ma1730_test.go:54: MA1730 row fixture=b5 pair=3 arm=0 ns=155505837 allocated=8130864 allocations=13458 ctx_size=448 probes=64
+    ma1730_test.go:54: MA1730 row fixture=b5 pair=4 arm=0 ns=146781693 allocated=7852384 allocations=13453 ctx_size=448 probes=64
+    ma1730_test.go:54: MA1730 row fixture=b5 pair=4 arm=1 ns=148667695 allocated=7070656 allocations=9159 ctx_size=448 probes=64
+=== RUN   TestMA1730OfflineReconstructionRecordHints/release
+    ma1730_test.go:54: MA1730 row fixture=release pair=0 arm=0 ns=947699209 allocated=16751328 allocations=28853 ctx_size=448 probes=146
+    ma1730_test.go:54: MA1730 row fixture=release pair=0 arm=1 ns=415661322 allocated=14637624 allocations=19137 ctx_size=448 probes=146
+    ma1730_test.go:54: MA1730 row fixture=release pair=1 arm=1 ns=324963583 allocated=14826280 allocations=19143 ctx_size=448 probes=146
+    ma1730_test.go:54: MA1730 row fixture=release pair=1 arm=0 ns=360002076 allocated=16841168 allocations=28852 ctx_size=448 probes=146
+    ma1730_test.go:54: MA1730 row fixture=release pair=2 arm=0 ns=348270075 allocated=16563032 allocations=28844 ctx_size=448 probes=146
+    ma1730_test.go:54: MA1730 row fixture=release pair=2 arm=1 ns=681907995 allocated=14531104 allocations=19132 ctx_size=448 probes=146
+    ma1730_test.go:54: MA1730 row fixture=release pair=3 arm=1 ns=396294307 allocated=14563872 allocations=19133 ctx_size=448 probes=146
+    ma1730_test.go:54: MA1730 row fixture=release pair=3 arm=0 ns=387517358 allocated=16579024 allocations=28844 ctx_size=448 probes=146
+    ma1730_test.go:54: MA1730 row fixture=release pair=4 arm=0 ns=343747664 allocated=16825000 allocations=28850 ctx_size=448 probes=146
+    ma1730_test.go:54: MA1730 row fixture=release pair=4 arm=1 ns=324614224 allocated=14899768 allocations=19145 ctx_size=448 probes=146
+--- PASS: TestMA1730OfflineReconstructionRecordHints (20.19s)
+    --- PASS: TestMA1730OfflineReconstructionRecordHints/b5 (7.04s)
+    --- PASS: TestMA1730OfflineReconstructionRecordHints/release (13.14s)
+=== RUN   TestB5ReconRelayout
+--- PASS: TestB5ReconRelayout (6.37s)
+=== RUN   TestB5RepeatedSpanAdmitsAuthority
+--- PASS: TestB5RepeatedSpanAdmitsAuthority (4.56s)
+PASS
+ok  	zeros3	32.144s

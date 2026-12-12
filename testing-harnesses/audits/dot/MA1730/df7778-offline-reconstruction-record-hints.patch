@@ -1,0 +1,110 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -40726,6 +40726,8 @@
+ }
+ 
+ type repackOptions struct {
++	// Offline owner allows verified planner records to be reused within one probe family.
++	reconImmutable bool
+ 	Tier           string // "" or "all": every tier; otherwise only packs in that tier
+ 	TargetBytes    int64
+ 	MaxLivePercent int
+@@ -42453,6 +42455,7 @@
+ 	if err != nil {
+ 		return RepackResult{}, err
+ 	}
++	opt.reconImmutable = true
+ 	return store.repack(rr, opt)
+ }
+ 
+@@ -42542,7 +42545,7 @@
+ 	}
+ 	enc := opt.encoding()
+ 	if opt.Layout == layoutRecon {
+-		plan, err := s.planRecon(live, false)
++		plan, err := s.planReconWithRecordHints(live, false, opt.reconImmutable)
+ 		if err != nil {
+ 			return res, fmt.Errorf("repack: reconstruction layout: %w", err)
+ 		}
+@@ -42823,6 +42826,9 @@
+ // planRecon plans every authority family whose pieces are all live (at most reconMaxProbes probes),
+ // ranking those the estimator admits, or all of them for compaction (all).
+ func (s *Store) planRecon(live *liveSet, all bool) (*reconPlan, error) {
++	return s.planReconWithRecordHints(live, all, false)
++}
++func (s *Store) planReconWithRecordHints(live *liveSet, all, immutable bool) (*reconPlan, error) {
+ 	plan := &reconPlan{rank: map[[32]byte]int{}, packs: map[int32]bool{}}
+ 	files, err := s.authFiles()
+ 	if err != nil {
+@@ -42876,7 +42882,7 @@
+ 			continue // a lone pin is ordinary CDC order already
+ 		}
+ 		plan.Families++
+-		f, err := s.probeReconFamily(fam, live, reconMaxProbes-plan.Probes)
++		f, err := s.probeReconFamilyWithHints(fam, live, reconMaxProbes-plan.Probes, immutable)
+ 		if err != nil || f == nil {
+ 			plan.SkippedFamilies++
+ 			continue
+@@ -42933,6 +42939,9 @@
+ // nil when a piece is not live (the family is mid-migration or mid-revert) or
+ // the probe budget is spent.
+ func (s *Store) probeReconFamily(fam []*authRecord, live *liveSet, budget int) (*reconFamily, error) {
++	return s.probeReconFamilyWithHints(fam, live, budget, false)
++}
++func (s *Store) probeReconFamilyWithHints(fam []*authRecord, live *liveSet, budget int, immutable bool) (*reconFamily, error) {
+ 	f := &reconFamily{recs: fam, pieces: map[[32]byte]*reconPiece{}}
+ 	var coord int64
+ 	for _, r := range fam {
+@@ -42955,6 +42964,13 @@
+ 			coord += r.Size
+ 		}
+ 	}
++	var hints map[[32]byte]*authRecord
++	if immutable {
++		hints = make(map[[32]byte]*authRecord, len(fam))
++		for _, r := range fam {
++			hints[r.SHA] = r
++		}
++	}
+ 	for _, r := range fam {
+ 		if r.Form != authFormDelta {
+ 			continue
+@@ -42971,6 +42987,7 @@
+ 			var got [][32]byte
+ 			var mu sync.Mutex
+ 			ctx := s.newAuthCtx()
++			ctx.reconRecords = hints
+ 			ctx.sparse, ctx.cc = true, nil
+ 			ctx.trace = func(kind byte, sha [32]byte, _, _ int64) {
+ 				if kind == 'r' {
+@@ -91498,6 +91515,9 @@
+ 	// trace, when set, observes reconstruction events: 'r' chunk requested, 'c' chunk fetched, 'w' window reconstructed,
+ 	// 'p' program parsed, 'i' pinned interval read (experiments only; sha names the chunk or the record).
+ 	trace func(kind byte, sha [32]byte, off, n int64)
++	// reconRecords is preloaded metadata only for an exclusive offline probe.
++	// Unlike overlay, it must not suppress the ordinary reload-on-error path.
++	reconRecords map[[32]byte]*authRecord
+ }
+ 
+ // authReadStats counts the reconstruction work of one context (pricing, tests and traces).
+@@ -91641,6 +91661,11 @@
+ 	if c.topRec != nil && c.topRec.SHA == sha {
+ 		return c.topRec, nil // the served request's own record, loaded and checked by authOpenReader
+ 	}
++	if c.reconRecords != nil {
++		if rec := c.reconRecords[sha]; rec != nil {
++			return rec, nil
++		}
++	}
+ 	return c.s.authLoad(sha)
+ }
+ 
+@@ -105844,7 +105869,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "947614292d7a587ba8b3a5a7b0689846bab29ccda1dd71d2b88c76e56678d151"
++const rgProducerSource = "60d8f9bdb7e059061b0e530dfd9a686b7b2f3ee9d919fe58b52c7c3f9486ebef"
+ 
+ // END rgProducerSource
+ 

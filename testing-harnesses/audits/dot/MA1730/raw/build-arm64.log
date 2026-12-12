@@ -1,0 +1,9 @@
+../tmp/zeros3-arm64: go1.27.0
+	path	command-line-arguments
+	build	-buildmode=exe
+	build	-compiler=gc
+	build	CGO_ENABLED=0
+	build	GOARCH=arm64
+	build	GOOS=linux
+	build	GOARM64=v8.0
+123126b9bb00a25e5e94e4a3626b44dfc77c4666e0858db74c75dd82ff682aca  ../tmp/zeros3-arm64
