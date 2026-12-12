@@ -2,10 +2,14 @@ package main
 
 import (
 	"cmp"
+	"context"
+	"errors"
 	"fmt"
 	"maps"
+	"os"
 	"slices"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 )
@@ -417,4 +421,207 @@ func TestDF82GraphAuthorityMatchesFullScan(t *testing.T) {
 	if deltas == 0 || flips == 0 {
 		t.Fatalf("the authority path was not exercised: %d delta marks, %d side moves", deltas, flips)
 	}
+}
+
+// df82DeltaErr is df82Delta for goroutines: errors are returned.
+func df82DeltaErr(s *Store, base, data []byte) error {
+	bsha := sha256Sum(base)
+	if br, err := s.authLoad(bsha); err != nil {
+		return err
+	} else if br == nil {
+		if _, err := g1Pin(s, base); err != nil {
+			return err
+		}
+	}
+	sha := sha256Sum(data)
+	if rec, err := s.authLoad(sha); err != nil || rec != nil {
+		return err
+	}
+	blob, refs, err := xdEncode([]xdSrc{{bsha, base}}, data, 0)
+	if err != nil {
+		return err
+	}
+	rec := &authRecord{SHA: sha, Size: int64(len(data)), Gen: 1, Form: authFormDelta, Depth: 1, Bases: refs}
+	if rec.Pieces, err = s.authWritePieces(context.Background(), blob); err != nil {
+		return err
+	}
+	if err := s.authPublish(rec); errors.Is(err, errAuthStale) {
+		return nil // another writer published it first
+	} else {
+		return err
+	}
+}
+
+// Records published and served objects written after T0 (transient roots) are live in the mark through their
+// records; the next mark counts them persistently.
+func TestDF82GraphTransientRecords(t *testing.T) {
+	df49Verify(t)
+	s, _ := df48Store(t)
+	defer s.Close()
+	base := b4Body(4243, 6000)
+	variant := func(i int) []byte {
+		b := slices.Clone(base)
+		b[200+i] ^= 0x33
+		return append(b, byte(i))
+	}
+	for i := range 6 {
+		_, err := s.PutObject("b", fmt.Sprintf("k%02d", i), variant(i), "application/octet-stream", nil)
+		mustOK(t, err)
+	}
+	df49Mark(t, s, true)
+	rr, rep := df49MarkDuring(t, s, true, func() {
+		for i := 6; i < 10; i++ {
+			_, err := s.PutObject("b", fmt.Sprintf("k%02d", i), variant(i), "application/octet-stream", nil)
+			mustOK(t, err)
+			mustOK(t, df82DeltaErr(s, base, variant(i)))
+		}
+		mustOK(t, df82DeltaErr(s, base, variant(1))) // a persistent root's object gains a record after T0
+	})
+	if rep.GraphMark != "delta" || rr.JournalRootCount == 0 {
+		t.Fatalf("mark %q, %d journal roots", rep.GraphMark, rr.JournalRootCount)
+	}
+	orr, err := s.reachabilityScan(false, nil)
+	mustOK(t, err)
+	got, _ := df49Sets(rr)
+	for i, k := range orr.tbl.keys {
+		if got[k] != orr.tbl.lens[i] {
+			t.Fatalf("chunk %x live in the full scan, not in the mark", k[:4])
+		}
+	}
+	if len(rr.AuthOrphans) != 0 {
+		t.Fatalf("records reached by transient roots reported orphans: %v", rr.AuthOrphans)
+	}
+	for k := range 2 {
+		rr, rep = df49Mark(t, s, true)
+		if rep.GraphMark != "delta" {
+			t.Fatalf("mark %d: %q", k, rep.GraphMark)
+		}
+		df82Check(t, s, fmt.Sprintf("after transient %d", k), rr)
+	}
+}
+
+// Writers write and delete objects while scheduled passes (graph marks, GC of orphan records and reclaimed CDC
+// chunks, repack) run; between passes, as the server's optimize slices do, records are published for recent
+// contents and some are reverted. Every acknowledged object reads back, the graph after the last mark matches
+// the full scan exactly, and verify -deep is clean.
+func TestDF82GraphConcurrentAuthority(t *testing.T) {
+	if os.Getenv("DF82_BASE") != "" {
+		graphAuthOn = false
+		defer func() { graphAuthOn = true }()
+	}
+	df49Verify(t)
+	s, _ := df48Store(t)
+	defer s.Close()
+	const keys = 32
+	base := b4Body(4244, 8000)
+	body := func(w, n int) []byte {
+		b := slices.Clone(base)
+		b[(w*977+n*31)%7000] ^= byte(n) | 1
+		return append(b, byte(w), byte(n), byte(n>>8))
+	}
+	_, err := s.PutObject("c", "base", base, "application/octet-stream", nil) // keeps the shared base pin served
+	mustOK(t, err)
+	var mu sync.Mutex
+	want := make([][]byte, keys)
+	stop := make(chan struct{})
+	done := make(chan error, 4)
+	for w := range 4 {
+		go func() {
+			for n := 0; ; n++ {
+				select {
+				case <-stop:
+					done <- nil
+					return
+				default:
+				}
+				k := w*(keys/4) + n%(keys/4)
+				data := body(w, n)
+				var err error
+				if n%9 == 4 {
+					err = s.DeleteObject("b", fmt.Sprintf("k%02d", k))
+					data = nil
+				} else {
+					_, err = s.PutObject("b", fmt.Sprintf("k%02d", k), data, "application/octet-stream", nil)
+				}
+				if err != nil {
+					done <- fmt.Errorf("worker %d op %d: %w", w, n, err)
+					return
+				}
+				mu.Lock()
+				want[k] = data
+				mu.Unlock()
+			}
+		}()
+	}
+	slice := func(p int) { // records for some current contents; a revert now and then
+		mu.Lock()
+		cur := slices.Clone(want)
+		mu.Unlock()
+		for k, data := range cur {
+			if data == nil || (k+p)%3 != 0 {
+				continue
+			}
+			mustOK(t, df82DeltaErr(s, base, data))
+			if (k+p)%7 == 0 {
+				if err := s.AuthorityRevert(sha256Sum(data)); err != nil && !strings.Contains(err.Error(), "no live manifest") {
+					t.Fatalf("revert: %v", err)
+				}
+			}
+		}
+	}
+	deltas := 0
+	for p := range 30 {
+		opt := defaultMaintOptions()
+		opt.reuse = p%5 != 4
+		rep, err := s.maintainOnline(t.Context(), opt)
+		if err != nil {
+			close(stop)
+			t.Fatalf("pass %d: %v (graph %q, issues %+v)", p, err, rep.GraphMark, rep.Issues)
+		}
+		if rep.GraphMark == "delta" {
+			deltas++
+		}
+		slice(p)
+		if p%3 == 0 {
+			zero := 1
+			res, err := s.PlanHistoryPrune(historyPruneOptions{Bucket: "b", KeepLast: &zero})
+			mustOK(t, err)
+			mustOK(t, s.ApplyHistoryPrune(&res))
+		}
+	}
+	close(stop)
+	for range 4 {
+		mustOK(t, <-done)
+	}
+	if deltas == 0 {
+		t.Fatal("no delta mark under concurrent authority changes")
+	}
+	rr, rep := df49Mark(t, s, true)
+	if rep.GraphMark != "delta" {
+		t.Fatalf("final mark %q", rep.GraphMark)
+	}
+	df82Check(t, s, "after concurrent authority changes", rr)
+	opt := defaultMaintOptions()
+	opt.reuse = true
+	_, err = s.maintainOnline(t.Context(), opt)
+	mustOK(t, err)
+	for i := range keys {
+		_, got, err := s.GetObject("b", fmt.Sprintf("k%02d", i))
+		if want[i] == nil {
+			if err == nil {
+				t.Fatalf("k%02d: deleted object reads", i)
+			}
+			continue
+		}
+		mustOK(t, err)
+		if !slices.Equal(got, want[i]) {
+			t.Fatalf("k%02d: content differs", i)
+		}
+	}
+	res, err := s.Verify(true)
+	mustOK(t, err)
+	if !res.OK() {
+		t.Fatalf("verify -deep: %+v", res.Issues)
+	}
+	t.Logf("%d delta marks", deltas)
 }
