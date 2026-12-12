@@ -1,0 +1,15 @@
+=== RUN   TestMA2069BorrowableDictionarySegments
+=== RUN   TestMA2069BorrowableDictionarySegments/curl
+    ma2063_test.go:115: MA2063 signed family=curl file="lib/vtls/openssl.c" applied=2 framed=2 dictionary_frames=8
+=== RUN   TestMA2069BorrowableDictionarySegments/nginx
+    ma2063_test.go:115: MA2063 signed family=nginx file="src/http/ngx_http_upstream.c" applied=2 framed=2 dictionary_frames=0
+=== RUN   TestMA2069BorrowableDictionarySegments/zstd
+    ma2063_test.go:115: MA2063 signed family=zstd file="lib/compress/zstd_compress.c" applied=2 framed=2 dictionary_frames=11
+=== NAME  TestMA2069BorrowableDictionarySegments
+    ma2069_test.go:17: MA2069 row total=140 one_segment=94 from_pin=82 single_verified_span=71 bytes=1859584 mismatches=0
+--- PASS: TestMA2069BorrowableDictionarySegments (2.31s)
+    --- PASS: TestMA2069BorrowableDictionarySegments/curl (0.89s)
+    --- PASS: TestMA2069BorrowableDictionarySegments/nginx (0.31s)
+    --- PASS: TestMA2069BorrowableDictionarySegments/zstd (1.11s)
+PASS
+ok  	zeros3	2.322s

@@ -1,0 +1,12 @@
+=== RUN   TestLR674PreviousRootReferenceFloor
+    lr674_test.go:195: LR674 row family=nginx reset=0 ops=82 compact=82 native_journal=14500 prior=60 usable=60 full_fallback=0 id_guard_bound=1200 digest_guard_bound=2160
+    lr674_test.go:195: LR674 row family=nginx reset=32 ops=82 compact=82 native_journal=14500 prior=60 usable=22 full_fallback=38 id_guard_bound=440 digest_guard_bound=792
+    lr674_test.go:195: LR674 row family=nginx reset=128 ops=82 compact=82 native_journal=14500 prior=60 usable=60 full_fallback=0 id_guard_bound=1200 digest_guard_bound=2160
+    lr674_test.go:195: LR674 row family=nginx reset=512 ops=82 compact=82 native_journal=14500 prior=60 usable=60 full_fallback=0 id_guard_bound=1200 digest_guard_bound=2160
+    lr674_test.go:195: LR674 row family=zstd reset=0 ops=62 compact=62 native_journal=10914 prior=45 usable=45 full_fallback=0 id_guard_bound=900 digest_guard_bound=1620
+    lr674_test.go:195: LR674 row family=zstd reset=32 ops=62 compact=62 native_journal=10914 prior=45 usable=30 full_fallback=15 id_guard_bound=600 digest_guard_bound=1080
+    lr674_test.go:195: LR674 row family=zstd reset=128 ops=62 compact=62 native_journal=10914 prior=45 usable=45 full_fallback=0 id_guard_bound=900 digest_guard_bound=1620
+    lr674_test.go:195: LR674 row family=zstd reset=512 ops=62 compact=62 native_journal=10914 prior=45 usable=45 full_fallback=0 id_guard_bound=900 digest_guard_bound=1620
+--- PASS: TestLR674PreviousRootReferenceFloor (0.27s)
+PASS
+ok  	zeros3	0.275s

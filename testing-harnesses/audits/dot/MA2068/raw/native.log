@@ -1,0 +1,10 @@
+=== RUN   TestMA2068DescriptorReuseBudget
+    ma2068_test.go:112: MA2068 row family=curl one_window=false frames=33 primed=24 dict_bytes=786432 saved_1_2_4=[0 0 0] adjacent_primed_bytes=524288 adjacent_exact_reuse=0
+    ma2068_test.go:112: MA2068 row family=curl one_window=true frames=33 primed=24 dict_bytes=786432 saved_1_2_4=[0 32768 32768] adjacent_primed_bytes=524288 adjacent_exact_reuse=0
+    ma2068_test.go:112: MA2068 row family=nginx one_window=false frames=16 primed=2 dict_bytes=65536 saved_1_2_4=[0 0 0] adjacent_primed_bytes=0 adjacent_exact_reuse=0
+    ma2068_test.go:112: MA2068 row family=nginx one_window=true frames=16 primed=2 dict_bytes=65536 saved_1_2_4=[0 0 0] adjacent_primed_bytes=0 adjacent_exact_reuse=0
+    ma2068_test.go:112: MA2068 row family=zstd one_window=false frames=46 primed=32 dict_bytes=961461 saved_1_2_4=[0 0 0] adjacent_primed_bytes=777498 adjacent_exact_reuse=0
+    ma2068_test.go:112: MA2068 row family=zstd one_window=true frames=46 primed=32 dict_bytes=1048191 saved_1_2_4=[65536 65536 65536] adjacent_primed_bytes=786047 adjacent_exact_reuse=65536
+--- PASS: TestMA2068DescriptorReuseBudget (1.11s)
+PASS
+ok  	zeros3	1.119s
