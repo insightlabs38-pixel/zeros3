@@ -1,0 +1,15 @@
+=== RUN   TestLR571BuildRawIndexInExistingVerifiedScan
+    lr571_test.go:78: LR571 row rev=0 log=12 offset=0 pack_bytes=1782555 index_bytes=15392 baseline_file_bytes=3564550 scanner_file_bytes=1784183 baseline_alloc=300416 scanner_alloc=1407856
+    lr571_test.go:78: LR571 row rev=0 log=12 offset=4093 pack_bytes=1782555 index_bytes=15392 baseline_file_bytes=3564550 scanner_file_bytes=1784183 baseline_alloc=300416 scanner_alloc=1399120
+    lr571_test.go:78: LR571 row rev=0 log=12 offset=16367 pack_bytes=1782555 index_bytes=15392 baseline_file_bytes=3564550 scanner_file_bytes=1784183 baseline_alloc=300416 scanner_alloc=1399384
+    lr571_test.go:78: LR571 row rev=0 log=14 offset=0 pack_bytes=1782555 index_bytes=4960 baseline_file_bytes=3564550 scanner_file_bytes=1784183 baseline_alloc=244352 scanner_alloc=1343352
+    lr571_test.go:78: LR571 row rev=0 log=14 offset=4093 pack_bytes=1782555 index_bytes=4960 baseline_file_bytes=3564550 scanner_file_bytes=1784183 baseline_alloc=244352 scanner_alloc=1343320
+    lr571_test.go:78: LR571 row rev=0 log=14 offset=16367 pack_bytes=1782555 index_bytes=4960 baseline_file_bytes=3564550 scanner_file_bytes=1784183 baseline_alloc=244400 scanner_alloc=1343320
+    lr571_test.go:78: LR571 row rev=2 log=12 offset=0 pack_bytes=1786343 index_bytes=15280 baseline_file_bytes=3572174 scanner_file_bytes=1787815 baseline_alloc=365616 scanner_alloc=1407320
+    lr571_test.go:78: LR571 row rev=2 log=12 offset=4093 pack_bytes=1786343 index_bytes=15280 baseline_file_bytes=3572174 scanner_file_bytes=1787815 baseline_alloc=365616 scanner_alloc=1399048
+    lr571_test.go:78: LR571 row rev=2 log=12 offset=16367 pack_bytes=1786343 index_bytes=15248 baseline_file_bytes=3572174 scanner_file_bytes=1787815 baseline_alloc=365616 scanner_alloc=1407264
+    lr571_test.go:78: LR571 row rev=2 log=14 offset=0 pack_bytes=1786343 index_bytes=4816 baseline_file_bytes=3572174 scanner_file_bytes=1787815 baseline_alloc=309040 scanner_alloc=1342472
+    lr571_test.go:78: LR571 row rev=2 log=14 offset=4093 pack_bytes=1786343 index_bytes=4848 baseline_file_bytes=3572174 scanner_file_bytes=1787815 baseline_alloc=309040 scanner_alloc=1350688
+    lr571_test.go:78: LR571 row rev=2 log=14 offset=16367 pack_bytes=1786343 index_bytes=4784 baseline_file_bytes=3572174 scanner_file_bytes=1787815 baseline_alloc=309040 scanner_alloc=1350688
+--- PASS: TestLR571BuildRawIndexInExistingVerifiedScan (0.11s)
+PASS

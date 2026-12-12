@@ -1,0 +1,43 @@
+=== RUN   TestLR568ArchiveRetainedHistoryReadGrain
+=== RUN   TestLR568ArchiveRetainedHistoryReadGrain/0/keep0
+    lr568_test.go:76: LR568 row width=0 keep=0 size=4096 before=2215013 phys_before=2220032 after=1783762 phys=1789952 packs=3 ingest_pack_writes=2215013 maintenance_writes=1567226 calls=18 bytes=1738634 signed=18
+    lr568_test.go:76: LR568 row width=0 keep=0 size=65536 before=2215013 phys_before=2220032 after=1783762 phys=1789952 packs=3 ingest_pack_writes=2215013 maintenance_writes=1567226 calls=19 bytes=2785864 signed=18
+    lr568_test.go:76: LR568 row width=0 keep=0 size=524288 before=2215013 phys_before=2220032 after=1783762 phys=1789952 packs=3 ingest_pack_writes=2215013 maintenance_writes=1567226 calls=28 bytes=11193683 signed=18
+=== RUN   TestLR568ArchiveRetainedHistoryReadGrain/0/keep1
+    lr568_test.go:76: LR568 row width=0 keep=1 size=4096 before=2215013 phys_before=2220032 after=1999684 phys=2007040 packs=4 ingest_pack_writes=2215013 maintenance_writes=1567226 calls=18 bytes=1738634 signed=18
+    lr568_test.go:76: LR568 row width=0 keep=1 size=65536 before=2215013 phys_before=2220032 after=1999684 phys=2007040 packs=4 ingest_pack_writes=2215013 maintenance_writes=1567226 calls=19 bytes=2785864 signed=18
+    lr568_test.go:76: LR568 row width=0 keep=1 size=524288 before=2215013 phys_before=2220032 after=1999684 phys=2007040 packs=4 ingest_pack_writes=2215013 maintenance_writes=1567226 calls=28 bytes=11193683 signed=18
+=== RUN   TestLR568ArchiveRetainedHistoryReadGrain/8192/keep0
+    lr568_test.go:76: LR568 row width=8192 keep=0 size=4096 before=5387293 phys_before=5394432 after=1796318 phys=1798144 packs=1 ingest_pack_writes=5387293 maintenance_writes=0 calls=18 bytes=147744 signed=18
+    lr568_test.go:76: LR568 row width=8192 keep=0 size=65536 before=5387293 phys_before=5394432 after=1796318 phys=1798144 packs=1 ingest_pack_writes=5387293 maintenance_writes=0 calls=18 bytes=1329696 signed=18
+    lr568_test.go:76: LR568 row width=8192 keep=0 size=524288 before=5387293 phys_before=5394432 after=1796318 phys=1798144 packs=1 ingest_pack_writes=5387293 maintenance_writes=0 calls=36 bytes=9603360 signed=18
+=== RUN   TestLR568ArchiveRetainedHistoryReadGrain/8192/keep1
+    lr568_test.go:76: LR568 row width=8192 keep=1 size=4096 before=5387293 phys_before=5394432 after=3592022 phys=3596288 packs=2 ingest_pack_writes=5387293 maintenance_writes=0 calls=18 bytes=147744 signed=18
+    lr568_test.go:76: LR568 row width=8192 keep=1 size=65536 before=5387293 phys_before=5394432 after=3592022 phys=3596288 packs=2 ingest_pack_writes=5387293 maintenance_writes=0 calls=18 bytes=1329696 signed=18
+    lr568_test.go:76: LR568 row width=8192 keep=1 size=524288 before=5387293 phys_before=5394432 after=3592022 phys=3596288 packs=2 ingest_pack_writes=5387293 maintenance_writes=0 calls=36 bytes=9603360 signed=18
+=== RUN   TestLR568ArchiveRetainedHistoryReadGrain/16384/keep0
+    lr568_test.go:76: LR568 row width=16384 keep=0 size=4096 before=5365057 phys_before=5369856 after=1788906 phys=1789952 packs=1 ingest_pack_writes=5365057 maintenance_writes=0 calls=18 bytes=295200 signed=18
+    lr568_test.go:76: LR568 row width=16384 keep=0 size=65536 before=5365057 phys_before=5369856 after=1788906 phys=1789952 packs=1 ingest_pack_writes=5365057 maintenance_writes=0 calls=18 bytes=1476000 signed=18
+    lr568_test.go:76: LR568 row width=16384 keep=0 size=524288 before=5365057 phys_before=5369856 after=1788906 phys=1789952 packs=1 ingest_pack_writes=5365057 maintenance_writes=0 calls=18 bytes=9741600 signed=18
+=== RUN   TestLR568ArchiveRetainedHistoryReadGrain/16384/keep1
+    lr568_test.go:76: LR568 row width=16384 keep=1 size=4096 before=5365057 phys_before=5369856 after=3577198 phys=3579904 packs=2 ingest_pack_writes=5365057 maintenance_writes=0 calls=18 bytes=295200 signed=18
+    lr568_test.go:76: LR568 row width=16384 keep=1 size=65536 before=5365057 phys_before=5369856 after=3577198 phys=3579904 packs=2 ingest_pack_writes=5365057 maintenance_writes=0 calls=18 bytes=1476000 signed=18
+    lr568_test.go:76: LR568 row width=16384 keep=1 size=524288 before=5365057 phys_before=5369856 after=3577198 phys=3579904 packs=2 ingest_pack_writes=5365057 maintenance_writes=0 calls=18 bytes=9741600 signed=18
+=== RUN   TestLR568ArchiveRetainedHistoryReadGrain/32768/keep0
+    lr568_test.go:76: LR568 row width=32768 keep=0 size=4096 before=5354041 phys_before=5357568 after=1785234 phys=1785856 packs=1 ingest_pack_writes=5354041 maintenance_writes=0 calls=18 bytes=590112 signed=18
+    lr568_test.go:76: LR568 row width=32768 keep=0 size=65536 before=5354041 phys_before=5357568 after=1785234 phys=1785856 packs=1 ingest_pack_writes=5354041 maintenance_writes=0 calls=18 bytes=1770336 signed=18
+    lr568_test.go:76: LR568 row width=32768 keep=0 size=524288 before=5354041 phys_before=5357568 after=1785234 phys=1785856 packs=1 ingest_pack_writes=5354041 maintenance_writes=0 calls=18 bytes=10031904 signed=18
+=== RUN   TestLR568ArchiveRetainedHistoryReadGrain/32768/keep1
+    lr568_test.go:76: LR568 row width=32768 keep=1 size=4096 before=5354041 phys_before=5357568 after=3569854 phys=3571712 packs=2 ingest_pack_writes=5354041 maintenance_writes=0 calls=18 bytes=590112 signed=18
+    lr568_test.go:76: LR568 row width=32768 keep=1 size=65536 before=5354041 phys_before=5357568 after=3569854 phys=3571712 packs=2 ingest_pack_writes=5354041 maintenance_writes=0 calls=18 bytes=1770336 signed=18
+    lr568_test.go:76: LR568 row width=32768 keep=1 size=524288 before=5354041 phys_before=5357568 after=3569854 phys=3571712 packs=2 ingest_pack_writes=5354041 maintenance_writes=0 calls=18 bytes=10031904 signed=18
+--- PASS: TestLR568ArchiveRetainedHistoryReadGrain (0.82s)
+    --- PASS: TestLR568ArchiveRetainedHistoryReadGrain/0/keep0 (0.09s)
+    --- PASS: TestLR568ArchiveRetainedHistoryReadGrain/0/keep1 (0.22s)
+    --- PASS: TestLR568ArchiveRetainedHistoryReadGrain/8192/keep0 (0.10s)
+    --- PASS: TestLR568ArchiveRetainedHistoryReadGrain/8192/keep1 (0.08s)
+    --- PASS: TestLR568ArchiveRetainedHistoryReadGrain/16384/keep0 (0.07s)
+    --- PASS: TestLR568ArchiveRetainedHistoryReadGrain/16384/keep1 (0.08s)
+    --- PASS: TestLR568ArchiveRetainedHistoryReadGrain/32768/keep0 (0.08s)
+    --- PASS: TestLR568ArchiveRetainedHistoryReadGrain/32768/keep1 (0.07s)
+PASS
