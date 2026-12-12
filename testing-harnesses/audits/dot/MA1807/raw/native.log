@@ -1,0 +1,39 @@
+=== RUN   TestMA1807LargePackCondemnOnline
+=== RUN   TestMA1807LargePackCondemnOnline/dead=5/pair=0/mode=0
+    ma1807_test.go:92: MA1807 row dead=5 pair=0 mode=0 alloc=126714840 mallocs=348856 ns=192874002 retired=1 copied=31128 written=4358000
+=== RUN   TestMA1807LargePackCondemnOnline/dead=5/pair=0/mode=1
+    ma1807_test.go:92: MA1807 row dead=5 pair=0 mode=1 alloc=127781280 mallocs=348849 ns=205024040 retired=1 copied=31128 written=4358000
+=== RUN   TestMA1807LargePackCondemnOnline/dead=5/pair=1/mode=1
+    ma1807_test.go:92: MA1807 row dead=5 pair=1 mode=1 alloc=126066664 mallocs=348824 ns=443494649 retired=1 copied=31128 written=4358000
+=== RUN   TestMA1807LargePackCondemnOnline/dead=5/pair=1/mode=0
+    ma1807_test.go:92: MA1807 row dead=5 pair=1 mode=0 alloc=128397056 mallocs=348822 ns=203439166 retired=1 copied=31128 written=4358000
+=== RUN   TestMA1807LargePackCondemnOnline/dead=5/pair=2/mode=0
+    ma1807_test.go:92: MA1807 row dead=5 pair=2 mode=0 alloc=128478104 mallocs=348818 ns=193030708 retired=1 copied=31128 written=4358000
+=== RUN   TestMA1807LargePackCondemnOnline/dead=5/pair=2/mode=1
+    ma1807_test.go:92: MA1807 row dead=5 pair=2 mode=1 alloc=126066816 mallocs=348826 ns=199419903 retired=1 copied=31128 written=4358000
+=== RUN   TestMA1807LargePackCondemnOnline/dead=50/pair=0/mode=0
+    ma1807_test.go:92: MA1807 row dead=50 pair=0 mode=0 alloc=77706304 mallocs=184577 ns=96892363 retired=1 copied=16368 written=2291600
+=== RUN   TestMA1807LargePackCondemnOnline/dead=50/pair=0/mode=1
+    ma1807_test.go:92: MA1807 row dead=50 pair=0 mode=1 alloc=76854664 mallocs=184579 ns=99830917 retired=1 copied=16368 written=2291600
+=== RUN   TestMA1807LargePackCondemnOnline/dead=50/pair=1/mode=1
+    ma1807_test.go:92: MA1807 row dead=50 pair=1 mode=1 alloc=77745352 mallocs=184582 ns=94392134 retired=1 copied=16368 written=2291600
+=== RUN   TestMA1807LargePackCondemnOnline/dead=50/pair=1/mode=0
+    ma1807_test.go:92: MA1807 row dead=50 pair=1 mode=0 alloc=77725344 mallocs=184582 ns=107448027 retired=1 copied=16368 written=2291600
+=== RUN   TestMA1807LargePackCondemnOnline/dead=50/pair=2/mode=0
+    ma1807_test.go:92: MA1807 row dead=50 pair=2 mode=0 alloc=76854064 mallocs=184574 ns=98994656 retired=1 copied=16368 written=2291600
+=== RUN   TestMA1807LargePackCondemnOnline/dead=50/pair=2/mode=1
+    ma1807_test.go:92: MA1807 row dead=50 pair=2 mode=1 alloc=77707480 mallocs=184586 ns=182724124 retired=1 copied=16368 written=2291600
+--- PASS: TestMA1807LargePackCondemnOnline (3.28s)
+    --- PASS: TestMA1807LargePackCondemnOnline/dead=5/pair=0/mode=0 (0.28s)
+    --- PASS: TestMA1807LargePackCondemnOnline/dead=5/pair=0/mode=1 (0.29s)
+    --- PASS: TestMA1807LargePackCondemnOnline/dead=5/pair=1/mode=1 (0.56s)
+    --- PASS: TestMA1807LargePackCondemnOnline/dead=5/pair=1/mode=0 (0.28s)
+    --- PASS: TestMA1807LargePackCondemnOnline/dead=5/pair=2/mode=0 (0.26s)
+    --- PASS: TestMA1807LargePackCondemnOnline/dead=5/pair=2/mode=1 (0.37s)
+    --- PASS: TestMA1807LargePackCondemnOnline/dead=50/pair=0/mode=0 (0.16s)
+    --- PASS: TestMA1807LargePackCondemnOnline/dead=50/pair=0/mode=1 (0.16s)
+    --- PASS: TestMA1807LargePackCondemnOnline/dead=50/pair=1/mode=1 (0.15s)
+    --- PASS: TestMA1807LargePackCondemnOnline/dead=50/pair=1/mode=0 (0.17s)
+    --- PASS: TestMA1807LargePackCondemnOnline/dead=50/pair=2/mode=0 (0.16s)
+    --- PASS: TestMA1807LargePackCondemnOnline/dead=50/pair=2/mode=1 (0.44s)
+PASS
