@@ -1,0 +1,15 @@
+=== RUN   TestMA1820OfflineNoOutsideCopies
+=== RUN   TestMA1820OfflineNoOutsideCopies/loose=false/mode=0
+    ma1820_test.go:110: MA1820 row loose=false arm=0 ns=55793825 alloc=43461944 mallocs=101255 copied=12288 written=2408528 skipped=0
+=== RUN   TestMA1820OfflineNoOutsideCopies/loose=false/mode=1
+    ma1820_test.go:110: MA1820 row loose=false arm=1 ns=49266450 alloc=37363968 mallocs=64389 copied=12288 written=2408528 skipped=12288
+=== RUN   TestMA1820OfflineNoOutsideCopies/loose=true/mode=0
+    ma1820_test.go:110: MA1820 row loose=true arm=0 ns=59077230 alloc=43263440 mallocs=101226 copied=12287 written=2408332 skipped=0
+=== RUN   TestMA1820OfflineNoOutsideCopies/loose=true/mode=1
+    ma1820_test.go:110: MA1820 row loose=true arm=1 ns=59801450 alloc=43265184 mallocs=101242 copied=12287 written=2408332 skipped=0
+--- PASS: TestMA1820OfflineNoOutsideCopies (0.42s)
+    --- PASS: TestMA1820OfflineNoOutsideCopies/loose=false/mode=0 (0.11s)
+    --- PASS: TestMA1820OfflineNoOutsideCopies/loose=false/mode=1 (0.09s)
+    --- PASS: TestMA1820OfflineNoOutsideCopies/loose=true/mode=0 (0.10s)
+    --- PASS: TestMA1820OfflineNoOutsideCopies/loose=true/mode=1 (0.10s)
+PASS
