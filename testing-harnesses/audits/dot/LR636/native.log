@@ -1,0 +1,22 @@
+=== RUN   TestLR636PolicyRebalanceSmallHistoryBeforeOffload
+=== RUN   TestLR636PolicyRebalanceSmallHistoryBeforeOffload/curl-currentcold-false
+    lr636_test.go:116: LR636 row curl-currentcold-false initial_offload_candidates=0 rebalanced_offload_packs=1 remote_object_bytes=12604464 local_before=16859136 local_after=4300800 local_delta=-12558336
+=== RUN   TestLR636PolicyRebalanceSmallHistoryBeforeOffload/curl-currentcold-true
+    lr636_test.go:116: LR636 row curl-currentcold-true initial_offload_candidates=0 rebalanced_offload_packs=1 remote_object_bytes=16791239 local_before=16863232 local_after=126976 local_delta=-16736256
+=== RUN   TestLR636PolicyRebalanceSmallHistoryBeforeOffload/nginx-currentcold-false
+    lr636_test.go:116: LR636 row nginx-currentcold-false initial_offload_candidates=0 rebalanced_offload_packs=1 remote_object_bytes=3656581 local_before=4984832 local_after=1351680 local_delta=-3633152
+=== RUN   TestLR636PolicyRebalanceSmallHistoryBeforeOffload/nginx-currentcold-true
+    lr636_test.go:116: LR636 row nginx-currentcold-true initial_offload_candidates=0 rebalanced_offload_packs=1 remote_object_bytes=4942843 local_before=4988928 local_after=77824 local_delta=-4911104
+=== RUN   TestLR636PolicyRebalanceSmallHistoryBeforeOffload/zstd-currentcold-false
+    lr636_test.go:116: LR636 row zstd-currentcold-false initial_offload_candidates=0 rebalanced_offload_packs=1 remote_object_bytes=6998372 local_before=9506816 local_after=2535424 local_delta=-6971392
+=== RUN   TestLR636PolicyRebalanceSmallHistoryBeforeOffload/zstd-currentcold-true
+    lr636_test.go:116: LR636 row zstd-currentcold-true initial_offload_candidates=0 rebalanced_offload_packs=1 remote_object_bytes=9452908 local_before=9510912 local_after=94208 local_delta=-9416704
+--- PASS: TestLR636PolicyRebalanceSmallHistoryBeforeOffload (2.41s)
+    --- PASS: TestLR636PolicyRebalanceSmallHistoryBeforeOffload/curl-currentcold-false (0.79s)
+    --- PASS: TestLR636PolicyRebalanceSmallHistoryBeforeOffload/curl-currentcold-true (0.78s)
+    --- PASS: TestLR636PolicyRebalanceSmallHistoryBeforeOffload/nginx-currentcold-false (0.15s)
+    --- PASS: TestLR636PolicyRebalanceSmallHistoryBeforeOffload/nginx-currentcold-true (0.17s)
+    --- PASS: TestLR636PolicyRebalanceSmallHistoryBeforeOffload/zstd-currentcold-false (0.25s)
+    --- PASS: TestLR636PolicyRebalanceSmallHistoryBeforeOffload/zstd-currentcold-true (0.26s)
+PASS
+ok  	zeros3	2.424s
