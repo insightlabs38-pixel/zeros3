@@ -1,0 +1,65 @@
+# F28 settings classification at engine pin 4074ce8c (zeros3.go). Classes: ID=format/identity (creation or explicit upgrade; never auto-tuned), DUR=durability/retention (operator decision; never benchmarked in unsafe mode), OPS=operator constraint (input to a planner, not an output), EXE=adaptive execution (semantics-preserving, online), CACHE=memory/disk budget, POL=derived physical-representation policy (changes bytes/CPU/latency trade, reversible by maintenance), RSCH=research/A-B/instrumentation switch, CRED=secret.
+# scope: create|reopen|online|migration|producer-identity|instrumentation. sized_from: what the incumbent derives it from. f28: what a calibrated planner may do with it.
+name	kind	default	class	scope	sized_from	f28
+ZEROS3_PACK_FORMAT	env	2 (1 = compat)	ID	create	-	never; compatibility input
+ZEROS3_JOURNAL_FORMAT	env	v1 (j2 opt-in)	ID	create	-	never
+ZEROS3_JOURNAL_SEAL	env	on	ID	create	-	never
+ZEROS3_JOURNAL_COMPACT	env	on	ID	create	-	never
+ZEROS3_MANIFEST_BINARY	env	auto	ID	create	-	never
+ZEROS3_RECORD_GROUPS	env	off	ID	create+feature raise	-	never (research)
+serve -binary-journal/-metadata-pages/-multipart-pages/-multipart-adopt/-snapshot-pages/-binary-manifests	flag	off	ID	feature raise	-	never (research)
+ZEROS3_JOURNAL_WATERMARK	env	lazy	DUR	reopen	-	never; off/sync are durability modes
+ZEROS3_PUBLICATION	env	txn (DF71)	DUR	reopen	-	never
+ZEROS3_NAMESPACE_CHECKPOINT / serve -namespace-checkpoint	env/flag	on	DUR	reopen	-	never (restart-time trade, not a knob)
+serve -maintenance-keep-versions	flag	-1	DUR	online	-	never (retention is policy)
+serve -maintenance-abort-multipart-days	flag	0	DUR	online	-	never
+serve -reserve-free-mib	flag	1% fs in 4-256 MiB	OPS	online	fs size	constraint input
+serve -max-concurrent-uploads	flag	4*CPU, >=8	OPS/EXE	reopen	NumCPU via GOMAXPROCS	candidate admission control (calibrated per-PUT cost)
+serve -maintenance	flag	off	OPS	reopen	-	operator enables; planner sizes within it
+serve -maintenance-interval / -maintenance-wait / -maintenance-duty-percent	flag	1h / 10m / 0	OPS/EXE	online	-	duty = foreground/background share: planner output under tail constraint
+serve -background-yield	flag	off	EXE	reopen	-	candidate (research)
+ZEROS3_MAINT_WORKERS / serve -maintenance-workers	env/flag	min(CPU,8) offline; GOMAXPROCS/2 serve	EXE	online	GOMAXPROCS	planner output (two different defaults today)
+ZEROS3_CAS_SYNC_WORKERS	env	4	EXE	reopen(init)	constant	planner output from fsync latency + CPU
+ZEROS3_CAS_BATCH_MIB	env	(constant) records 256	EXE	reopen(init)	constant	planner output
+ZEROS3_PIPE_WORKERS	env	min(3,GOMAXPROCS-1)	EXE	reopen(init)	GOMAXPROCS	planner output
+ZEROS3_PIPE_STREAMS	env	GOMAXPROCS/2	EXE	reopen(init)	GOMAXPROCS	planner output
+ZEROS3_PIPE_INFLIGHT_MIB / ZEROS3_PIPE_RUN_KIB / ZEROS3_PIPE_MIN_MIB	env	consts (MIN 4 MiB)	EXE/CACHE	reopen(init)	constant	transient-memory budget member
+ingest pipeBuffers/pipeSumWorkers	const	6 / 2	EXE	build	constant	transient-memory budget member
+ZEROS3_INGEST_ABLATE	env	none	RSCH	reopen	-	never
+ZEROS3_ZN7_WORKERS	env	min(4,GOMAXPROCS)	EXE	reopen	GOMAXPROCS	planner output
+ZEROS3_PQ_WORKERS	env	min(4,NumCPU)	EXE	reopen	NumCPU (ignores CPU quota)	planner output; defect: NumCPU
+authority -workers (migrate)	flag	sets GOMAXPROCS=min(NumCPU,workers)	EXE	process	NumCPU	planner output
+ZEROS3_READ_YIELD_KIB	env	0 (off)	EXE	reopen(init)	constant	candidate fg/bg fairness knob
+ZEROS3_BULK_TARGET_MIB	env	const	EXE	reopen(init)	constant	minor
+ZEROS3_GZIP_SEQUENTIAL / ZEROS3_CONCAT_TREE_RANGES / ZEROS3_PACK_WINDOWS	env	off	RSCH/EXE	reopen	-	research A/B only
+ZEROS3_CHUNK_CACHE_MIB	env	32 MiB	CACHE	reopen	constant	member of one process budget
+ZEROS3_MANIFEST_CACHE_MIB	env	32 MiB	CACHE	reopen	constant	member of one process budget
+ZEROS3_NS_PAGE_CACHE_MIB	env	32 MiB	CACHE	reopen	constant	member of one process budget
+ZEROS3_WINDOW_CACHE_MIB	env	off	CACHE	reopen/online(SetWindowCache)	constant	member; only useful with windowed reps
+ZEROS3_XD_PROG_CACHE_MIB	env	16 MiB	CACHE	reopen	constant	member
+ZEROS3_REMOTE_CACHE_MIB	env	64 MiB	CACHE	reopen	constant	member (remote tiers only)
+ZEROS3_REMOTE_DISK_CACHE_MIB	env	1 GiB	CACHE(disk)	reopen	constant	disk budget member; bounded by reserve-free
+ZEROS3_PLAN_CACHE (+_EVICT, _IDENTITY)	env	256 MiB on disk	CACHE(disk)/RSCH	online	constant	disk budget member; key includes rgModel (producer-identity)
+ZEROS3_LOCATOR_RESIDENT	env	1<<20 records	CACHE	reopen	constant	memory budget member
+ZEROS3_LOCATOR_LEVELS	env	4	EXE	reopen	constant	leave
+ZEROS3_PACK_FDS	env	256	CACHE(fd)	reopen	constant	constraint from RLIMIT_NOFILE
+authority -max-memory-mib	flag	0	OPS	process	-	constraint input (soft memory limit)
+ZEROS3_DIRECT_PACK_MIB/_KIB/_FLUSH_KIB	env	256 KiB / 64 KiB flush	POL	online(init)	constant	policy: small-file vs pack trade (fsync count vs pack count)
+ZEROS3_DIRECT_PACK_COMPRESS	env	off (raw)	POL	online(init)	constant	policy: CPU at PUT vs deferred (DF72)
+ZEROS3_SMALL_OBJECT_STORAGE / _SEGMENT_TARGET_MIB / _SEGMENT_MAX_KIB	env	segments on	POL	online(init)	constant	policy
+serve -maintenance-recompress-raw	flag	true	POL	online	-	planner output (storage vs CPU vs read latency)
+repack -raw-min-benefit (archiveMinBenefit)	flag/const	1/4 pack	POL	online	constant	planner output: payback threshold
+repack -compression / packEncoding	flag	auto (adaptive DEFLATE)	POL	online	sampled ratio	planner output from codec calibration
+serve -maintenance-max-source-packs / -max-rewrite-mib / -max-stage-mib / -max-live-percent / -max-deletes	flag	8 / 0 / 0 / default / 1<<18	POL/OPS	online	constant	budget members (I/O, staged disk)
+serve -maintenance-record-blocks / -maintenance-layout / -maintenance-placement	flag	off / locality / false	POL	online	-	research policies
+OptimizePolicy.Profile (archive/mixed/hot) and weights	struct/flag	mixed	POL	online	rgProfiles	workload-derived objective
+rgDefaultModel (optimizer read-cost µs)	const	B6 fit (old codecs)	POL/producer-identity	build	B6 virtio fit	calibration target (F28 E3)
+serve -optimize-settle / -optimize-max-delay / -optimize-work-mib	flag	10m / 1h / 256	EXE/POL	online	-	budget members
+serve -representations / -representation-build / -workers / -queue	flag	off / inline / 1 / const	POL/EXE	reopen	-	research; workers is EXE
+ZEROS3_ARCHIVE_WORK_PRICE / _EXPLICIT_HEADERS / _BUCKET_REPLAY	env	0/off/off	RSCH/POL	online	-	research
+ZEROS3_EXPERIMENTAL_ELF / _ONNX	env	off	RSCH	online	-	never
+ZEROS3_READ_CACHE_STATS	env	off	RSCH	instrumentation	-	instrumentation (bounded observation source)
+ZEROS3_SERVING_PURGE / ZEROS3_PUB_ABLATE	env	off	RSCH	reopen	-	never
+ZEROS3_REMOTE_ACCESS_KEY_ID / _SECRET_ACCESS_KEY	env	-	CRED	reopen	-	never recorded in calibration
+remote tuning consts (remoteFanout, remoteScanDepth, remoteRecallPacks, remoteDemandSlots, aheadBytes)	const	DF22/DF80	EXE	build	constant	calibrate only against local simulated endpoint
+GOMAXPROCS / GOMEMLIMIT / GOGC	runtime env	cgroup-aware procs / none / 100 (offline 25)	OPS/EXE	process	cgroup cpu.max (Go>=1.25)	constraint inputs; offline sets GOGC 25
