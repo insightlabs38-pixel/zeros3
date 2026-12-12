@@ -1,0 +1,22 @@
+=== RUN   TestLR637PolicyRebalanceIdempotenceAndReads
+=== RUN   TestLR637PolicyRebalanceIdempotenceAndReads/curl-currentcold-false
+    lr637_test.go:157: LR637 row curl-currentcold-false initial_offload_candidates=0 rebalanced_offload_packs=1 remote_object_bytes=12604464 local_before=16859136 local_after=4300800 local_delta=-12558336 repeat_allocated=4300800 repeat_offload_packs=0 current_read_gets=0 current_read_wire=0
+=== RUN   TestLR637PolicyRebalanceIdempotenceAndReads/curl-currentcold-true
+    lr637_test.go:157: LR637 row curl-currentcold-true initial_offload_candidates=0 rebalanced_offload_packs=1 remote_object_bytes=16791239 local_before=16863232 local_after=126976 local_delta=-16736256 repeat_allocated=126976 repeat_offload_packs=0 current_read_gets=6 current_read_wire=4208327
+=== RUN   TestLR637PolicyRebalanceIdempotenceAndReads/nginx-currentcold-false
+    lr637_test.go:157: LR637 row nginx-currentcold-false initial_offload_candidates=0 rebalanced_offload_packs=1 remote_object_bytes=3656581 local_before=4984832 local_after=1351680 local_delta=-3633152 repeat_allocated=1351680 repeat_offload_packs=0 current_read_gets=0 current_read_wire=0
+=== RUN   TestLR637PolicyRebalanceIdempotenceAndReads/nginx-currentcold-true
+    lr637_test.go:157: LR637 row nginx-currentcold-true initial_offload_candidates=0 rebalanced_offload_packs=1 remote_object_bytes=4942843 local_before=4988928 local_after=77824 local_delta=-4911104 repeat_allocated=77824 repeat_offload_packs=0 current_read_gets=2 current_read_wire=1289211
+=== RUN   TestLR637PolicyRebalanceIdempotenceAndReads/zstd-currentcold-false
+    lr637_test.go:157: LR637 row zstd-currentcold-false initial_offload_candidates=0 rebalanced_offload_packs=1 remote_object_bytes=6998372 local_before=9506816 local_after=2535424 local_delta=-6971392 repeat_allocated=2535424 repeat_offload_packs=0 current_read_gets=0 current_read_wire=0
+=== RUN   TestLR637PolicyRebalanceIdempotenceAndReads/zstd-currentcold-true
+    lr637_test.go:157: LR637 row zstd-currentcold-true initial_offload_candidates=0 rebalanced_offload_packs=1 remote_object_bytes=9452908 local_before=9510912 local_after=94208 local_delta=-9416704 repeat_allocated=94208 repeat_offload_packs=0 current_read_gets=4 current_read_wire=2473324
+--- PASS: TestLR637PolicyRebalanceIdempotenceAndReads (3.67s)
+    --- PASS: TestLR637PolicyRebalanceIdempotenceAndReads/curl-currentcold-false (1.14s)
+    --- PASS: TestLR637PolicyRebalanceIdempotenceAndReads/curl-currentcold-true (1.14s)
+    --- PASS: TestLR637PolicyRebalanceIdempotenceAndReads/nginx-currentcold-false (0.19s)
+    --- PASS: TestLR637PolicyRebalanceIdempotenceAndReads/nginx-currentcold-true (0.64s)
+    --- PASS: TestLR637PolicyRebalanceIdempotenceAndReads/zstd-currentcold-false (0.30s)
+    --- PASS: TestLR637PolicyRebalanceIdempotenceAndReads/zstd-currentcold-true (0.28s)
+PASS
+ok  	zeros3	3.686s

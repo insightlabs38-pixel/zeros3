@@ -1,0 +1,14 @@
+=== RUN   TestMA1994SignedReadDemandGeometry
+=== RUN   TestMA1994SignedReadDemandGeometry/ordinary
+    ma1994_test.go:143: MA1994 row ordinary trace=cold4k requests=48 logical_calls=50 request_subpage=17 request_cached=50 request_cached_subpage=17 isolated_cached_subpage=13 input_bytes=740671 subpage_input_bytes=199999 actual_wire=786432 actual_gets=48
+    ma1994_test.go:143: MA1994 row ordinary trace=cold64k requests=48 logical_calls=76 request_subpage=9 request_cached=76 request_cached_subpage=9 isolated_cached_subpage=1 input_bytes=4015185 subpage_input_bytes=97210 actual_wire=4161536 actual_gets=56
+    ma1994_test.go:143: MA1994 row ordinary trace=mixed4k requests=48 logical_calls=19 request_subpage=8 request_cached=19 request_cached_subpage=8 isolated_cached_subpage=6 input_bytes=481364 subpage_input_bytes=104734 actual_wire=475136 actual_gets=21
+=== RUN   TestMA1994SignedReadDemandGeometry/zstd-release
+    ma1994_test.go:143: MA1994 row zstd-release trace=cold4k requests=48 logical_calls=15 request_subpage=5 request_cached=15 request_cached_subpage=5 isolated_cached_subpage=3 input_bytes=219817 subpage_input_bytes=55977 actual_wire=229376 actual_gets=14
+    ma1994_test.go:143: MA1994 row zstd-release trace=cold64k requests=48 logical_calls=26 request_subpage=3 request_cached=26 request_cached_subpage=3 isolated_cached_subpage=0 input_bytes=1265383 subpage_input_bytes=25850 actual_wire=1327104 actual_gets=17
+    ma1994_test.go:143: MA1994 row zstd-release trace=mixed4k requests=48 logical_calls=4 request_subpage=0 request_cached=4 request_cached_subpage=0 isolated_cached_subpage=0 input_bytes=65536 subpage_input_bytes=0 actual_wire=65536 actual_gets=4
+--- PASS: TestMA1994SignedReadDemandGeometry (0.56s)
+    --- PASS: TestMA1994SignedReadDemandGeometry/ordinary (0.37s)
+    --- PASS: TestMA1994SignedReadDemandGeometry/zstd-release (0.19s)
+PASS
+ok  	zeros3	0.572s
