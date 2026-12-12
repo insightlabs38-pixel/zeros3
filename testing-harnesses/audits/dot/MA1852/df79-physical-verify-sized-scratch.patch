@@ -1,0 +1,39 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -3934,7 +3934,15 @@
+ 		return info, nil, fmt.Errorf("pack: reading header: %w", err)
+ 	}
+ 	var want, got [packRecordHeaderSize]byte
+-	payload := make([]byte, maxPackedChunkBytes)
++	// Layout validation has already checked the lengths for each codec.
++	var storedCap, decodedCap int
++	for _, e := range entries {
++		storedCap = max(storedCap, int(e.stored))
++		if e.codec != packCodecRaw && !isPackDict(e.codec) {
++			decodedCap = max(decodedCap, int(e.logical))
++		}
++	}
++	payload := make([]byte, storedCap)
+ 	var decoded []byte
+ 	var firstDamage error
+ 	for i, e := range entries {
+@@ -3963,8 +3971,8 @@
+ 			}
+ 			return info, nil, fmt.Errorf("pack: record %d payload truncated: %w", i, err)
+ 		}
+-		if e.codec != packCodecRaw && decoded == nil {
+-			decoded = make([]byte, maxPackedChunkBytes)
++		if e.codec != packCodecRaw && !isPackDict(e.codec) && decoded == nil {
++			decoded = make([]byte, decodedCap)
+ 		}
+ 		logical, err := decodePackPayloadD(e.codec, buf, e.logical, e.sha, decoded, dicts, true)
+ 		if err != nil {
+@@ -105916,7 +105924,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1f22c2ed799a891ce982ca1ca1291701b654ff65c1ce12182f549619663dda5e"
++const rgProducerSource = "472567dda3d6b4c22cb6ee673bc8a747f6af8b161ede50c35797994083a5c87c"
+ 
+ // END rgProducerSource
+ 
