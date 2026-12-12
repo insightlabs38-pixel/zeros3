@@ -6,6 +6,7 @@ import (
 	"io"
 	"math/rand/v2"
 	"path/filepath"
+	"sync"
 	"syscall"
 	"testing"
 	"time"
@@ -321,4 +322,74 @@ func TestDF80Readahead(t *testing.T) {
 		df80Idle(t, rs)
 		t.Logf("deep verify through 3 damaged answers: failed=%v", damaged)
 	})
+}
+
+// The disk page cache reserves a slot before writing it, so concurrent fills
+// never take it past its bound, its byte count matches its files, and every
+// page reads back exact or as a miss.
+func TestDF80DiskCacheBoundConcurrentPuts(t *testing.T) {
+	var stats remoteStats
+	slot := remotePageBytes + 8
+	limit := 8 * slot
+	c := openRemoteDiskCache(t.TempDir(), limit, &stats)
+	t.Cleanup(c.close)
+	names := []string{"a.rpc", "b.rpc", "c.rpc", "d.rpc"}
+	page := func(name string, idx int64) []byte {
+		b := make([]byte, remotePageBytes)
+		r := rand.New(rand.NewPCG(uint64(idx), uint64(name[0])))
+		for i := range b {
+			b[i] = byte(r.Uint32())
+		}
+		return b
+	}
+	stop := make(chan struct{})
+	peak := make(chan int64, 1)
+	go func() {
+		var p int64
+		for {
+			select {
+			case <-stop:
+				peak <- p
+				return
+			default:
+				p = max(p, c.bytes())
+			}
+		}
+	}()
+	var wg sync.WaitGroup
+	for g := range 32 {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for k := range 16 {
+				name := names[(g+k)%len(names)]
+				c.put(name, int64(g*16+k)%40, page(name, int64(g*16+k)%40))
+			}
+		}()
+	}
+	wg.Wait()
+	close(stop)
+	if p := <-peak; p > limit {
+		t.Fatalf("disk cache held %d bytes, bound %d", p, limit)
+	}
+	c.mu.Lock()
+	var counted int64
+	for _, f := range c.files {
+		counted += f.base + int64(len(f.slots))*slot
+	}
+	used := c.used
+	c.mu.Unlock()
+	if used != counted || used > limit {
+		t.Fatalf("disk cache counts %d bytes, its files %d, bound %d", used, counted, limit)
+	}
+	for _, name := range names {
+		for idx := range int64(40) {
+			if got, ok := c.get(name, idx, int(remotePageBytes)); ok && !bytes.Equal(got, page(name, idx)) {
+				t.Fatalf("%s page %d reads back wrong", name, idx)
+			}
+		}
+	}
+	if stats.DiskWrites.Load() == 0 || stats.DiskEvictions.Load() == 0 {
+		t.Fatalf("writes %d, evictions %d", stats.DiskWrites.Load(), stats.DiskEvictions.Load())
+	}
 }

@@ -121,32 +121,32 @@ import (
 //    46544    Physical tiers: status and pack movement (`zeros3 tier`)
 //    47057    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
 //    48269    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    52059    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    54582    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    55540    Delta sync client, credentials, and parallel transfer
-//    58824    Bulk logical-chunk transport (v2)
-//    59738    Recursive directory sync
-//    60043    Remote replication (`zeros3 replicate`)
-//    61154    Peer-assisted corruption repair (`zeros3 repair`)
-//    61856    Namespace (prefix/bucket) replication
-//    63895    Copy-on-write namespace fork (`zeros3 fork`)
-//    64103    Snapshots and restore
-//    65595    Structural diff and inspect (introspection)
-//    68215    Portable snapshot bundles (`zeros3 bundle`)
-//    69466    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    70338    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//    89596    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   101035    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   107934    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   109020    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   110153    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   111329    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   112273    Verified decoded-window cache (B9)
-//   114559    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   115849    Windowed and estimated similarity deltas (extracted dcore)
-//   117930    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   126051    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   132323    CLI dispatch, HTTP server/startup, and main
+//    52052    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    54575    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    55533    Delta sync client, credentials, and parallel transfer
+//    58817    Bulk logical-chunk transport (v2)
+//    59731    Recursive directory sync
+//    60036    Remote replication (`zeros3 replicate`)
+//    61147    Peer-assisted corruption repair (`zeros3 repair`)
+//    61849    Namespace (prefix/bucket) replication
+//    63888    Copy-on-write namespace fork (`zeros3 fork`)
+//    64096    Snapshots and restore
+//    65588    Structural diff and inspect (introspection)
+//    68208    Portable snapshot bundles (`zeros3 bundle`)
+//    69459    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    70331    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//    89589    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   101028    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   107927    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   109013    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   110146    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   111322    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   112266    Verified decoded-window cache (B9)
+//   114552    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   115842    Windowed and estimated similarity deltas (extracted dcore)
+//   117923    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   126044    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   132316    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -49608,18 +49608,28 @@ func (c *remoteDiskCache) put(name string, idx int64, data []byte) {
 	if f == nil {
 		return
 	}
+	// The slot is reserved before the write, so concurrent fills cannot each
+	// pass the bound and overshoot it together (DF80: read-ahead added fills).
 	c.mu.Lock()
-	full := c.used+c.slot() > c.limit
-	c.mu.Unlock()
-	if full {
-		c.evict(name)
-		c.mu.Lock()
-		full = c.used+c.slot() > c.limit
-		c.mu.Unlock()
-		if full {
-			return // nothing else left to evict: the bound wins over this page
-		}
+	if c.used+c.slot() > c.limit {
+		c.evictTo(name, c.limit*9/10)
 	}
+	if c.used+c.slot() > c.limit {
+		c.mu.Unlock()
+		return // nothing else left to evict: the bound wins over this page
+	}
+	c.used += c.slot()
+	c.mu.Unlock()
+	written := false
+	defer func() {
+		c.mu.Lock()
+		if written && !f.slots[idx] && c.files[name] == f {
+			f.slots[idx] = true
+		} else {
+			c.used -= c.slot() // already counted, evicted meanwhile, or not written
+		}
+		c.mu.Unlock()
+	}()
 	if !cacheSpare(c.dir, c.slot()) {
 		// The filesystem is short of space: give back half of the cache and
 		// skip the page unless that made room.
@@ -49639,13 +49649,7 @@ func (c *remoteDiskCache) put(name string, idx int64, data []byte) {
 		return
 	}
 	c.stats.DiskWrites.Add(1)
-	c.mu.Lock()
-	if !f.slots[idx] {
-		f.slots[idx] = true
-		c.used += c.slot()
-	}
-	c.mu.Unlock()
-	c.evict(name)
+	written = true
 }
 
 // drop clears page idx of name so it reads as a miss.
@@ -49659,17 +49663,6 @@ func (c *remoteDiskCache) drop(name string, idx int64) {
 		}
 		c.mu.Unlock()
 	}
-}
-
-// evict removes least recently used object files (never keep) until the
-// cache is under nine tenths of its bound.
-func (c *remoteDiskCache) evict(keep string) {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	if c.used+c.slot() <= c.limit {
-		return
-	}
-	c.evictTo(keep, c.limit*9/10)
 }
 
 // evictTo removes least recently used object files (never keep) until the
@@ -106276,7 +106269,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "e5f6ea91e31b7e64dc2d31237dac3c7fd0c0fcdc960517ddb2d6da7eaebc4507"
+const rgProducerSource = "00592606d983df9c7d6625b67f5f9516043f8bee10f3051af3685eb8b69321fa"
 
 // END rgProducerSource
 
