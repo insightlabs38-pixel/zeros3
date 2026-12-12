@@ -1,0 +1,71 @@
+=== RUN   TestLR579RemoteCapacityGuard
+=== RUN   TestLR579RemoteCapacityGuard/1
+    lr579_test.go:74: LR579 row mib=1 pair=0 arm=0 burst=0 ns=75387695 gets=10 bytes=311296 misses=19 hits=2 signed=10
+    lr579_test.go:74: LR579 row mib=1 pair=0 arm=0 burst=1 ns=25301707 gets=3 bytes=65536 misses=4 hits=45 signed=10
+    lr579_test.go:74: LR579 row mib=1 pair=0 arm=0 burst=2 ns=9610794 gets=0 bytes=0 misses=0 hits=49 signed=10
+    lr579_test.go:74: LR579 row mib=1 pair=0 arm=0 burst=3 ns=9019662 gets=0 bytes=0 misses=0 hits=49 signed=10
+    lr579_test.go:74: LR579 row mib=1 pair=0 arm=1 burst=0 ns=81859185 gets=10 bytes=311296 misses=19 hits=2 signed=10
+    lr579_test.go:74: LR579 row mib=1 pair=0 arm=1 burst=1 ns=6893496 gets=0 bytes=0 misses=0 hits=40 signed=10
+    lr579_test.go:74: LR579 row mib=1 pair=0 arm=1 burst=2 ns=7011336 gets=0 bytes=0 misses=0 hits=40 signed=10
+    lr579_test.go:74: LR579 row mib=1 pair=0 arm=1 burst=3 ns=6775563 gets=0 bytes=0 misses=0 hits=40 signed=10
+    lr579_test.go:74: LR579 row mib=1 pair=1 arm=1 burst=0 ns=76582253 gets=10 bytes=311296 misses=19 hits=2 signed=10
+    lr579_test.go:74: LR579 row mib=1 pair=1 arm=1 burst=1 ns=7066129 gets=0 bytes=0 misses=0 hits=40 signed=10
+    lr579_test.go:74: LR579 row mib=1 pair=1 arm=1 burst=2 ns=7047620 gets=0 bytes=0 misses=0 hits=40 signed=10
+    lr579_test.go:74: LR579 row mib=1 pair=1 arm=1 burst=3 ns=6778215 gets=0 bytes=0 misses=0 hits=40 signed=10
+    lr579_test.go:74: LR579 row mib=1 pair=1 arm=0 burst=0 ns=76873004 gets=10 bytes=311296 misses=19 hits=2 signed=10
+    lr579_test.go:74: LR579 row mib=1 pair=1 arm=0 burst=1 ns=23949162 gets=3 bytes=65536 misses=4 hits=45 signed=10
+    lr579_test.go:74: LR579 row mib=1 pair=1 arm=0 burst=2 ns=8954024 gets=0 bytes=0 misses=0 hits=49 signed=10
+    lr579_test.go:74: LR579 row mib=1 pair=1 arm=0 burst=3 ns=8470264 gets=0 bytes=0 misses=0 hits=49 signed=10
+    lr579_test.go:74: LR579 row mib=1 pair=2 arm=0 burst=0 ns=75180403 gets=10 bytes=311296 misses=19 hits=2 signed=10
+    lr579_test.go:74: LR579 row mib=1 pair=2 arm=0 burst=1 ns=24182090 gets=3 bytes=65536 misses=4 hits=45 signed=10
+    lr579_test.go:74: LR579 row mib=1 pair=2 arm=0 burst=2 ns=7671473 gets=0 bytes=0 misses=0 hits=49 signed=10
+    lr579_test.go:74: LR579 row mib=1 pair=2 arm=0 burst=3 ns=8451230 gets=0 bytes=0 misses=0 hits=49 signed=10
+    lr579_test.go:74: LR579 row mib=1 pair=2 arm=1 burst=0 ns=151000935 gets=10 bytes=311296 misses=19 hits=2 signed=10
+    lr579_test.go:74: LR579 row mib=1 pair=2 arm=1 burst=1 ns=21436912 gets=0 bytes=0 misses=0 hits=40 signed=10
+    lr579_test.go:74: LR579 row mib=1 pair=2 arm=1 burst=2 ns=19678393 gets=0 bytes=0 misses=0 hits=40 signed=10
+    lr579_test.go:74: LR579 row mib=1 pair=2 arm=1 burst=3 ns=17519804 gets=0 bytes=0 misses=0 hits=40 signed=10
+    lr579_test.go:74: LR579 row mib=1 pair=3 arm=1 burst=0 ns=93821760 gets=10 bytes=311296 misses=19 hits=2 signed=10
+    lr579_test.go:74: LR579 row mib=1 pair=3 arm=1 burst=1 ns=6660105 gets=0 bytes=0 misses=0 hits=40 signed=10
+    lr579_test.go:74: LR579 row mib=1 pair=3 arm=1 burst=2 ns=6862081 gets=0 bytes=0 misses=0 hits=40 signed=10
+    lr579_test.go:74: LR579 row mib=1 pair=3 arm=1 burst=3 ns=7816810 gets=0 bytes=0 misses=0 hits=40 signed=10
+    lr579_test.go:74: LR579 row mib=1 pair=3 arm=0 burst=0 ns=79046744 gets=10 bytes=311296 misses=19 hits=2 signed=10
+    lr579_test.go:74: LR579 row mib=1 pair=3 arm=0 burst=1 ns=25603011 gets=3 bytes=65536 misses=4 hits=45 signed=10
+    lr579_test.go:74: LR579 row mib=1 pair=3 arm=0 burst=2 ns=8501852 gets=0 bytes=0 misses=0 hits=49 signed=10
+    lr579_test.go:74: LR579 row mib=1 pair=3 arm=0 burst=3 ns=7961385 gets=0 bytes=0 misses=0 hits=49 signed=10
+=== RUN   TestLR579RemoteCapacityGuard/8
+    lr579_test.go:74: LR579 row mib=8 pair=0 arm=0 burst=0 ns=77348377 gets=10 bytes=311296 misses=19 hits=2 signed=10
+    lr579_test.go:74: LR579 row mib=8 pair=0 arm=0 burst=1 ns=25201902 gets=3 bytes=65536 misses=4 hits=45 signed=10
+    lr579_test.go:74: LR579 row mib=8 pair=0 arm=0 burst=2 ns=223386 gets=0 bytes=0 misses=0 hits=0 signed=10
+    lr579_test.go:74: LR579 row mib=8 pair=0 arm=0 burst=3 ns=81462 gets=0 bytes=0 misses=0 hits=0 signed=10
+    lr579_test.go:74: LR579 row mib=8 pair=0 arm=1 burst=0 ns=77396690 gets=10 bytes=311296 misses=19 hits=2 signed=10
+    lr579_test.go:74: LR579 row mib=8 pair=0 arm=1 burst=1 ns=27946548 gets=3 bytes=65536 misses=4 hits=45 signed=10
+    lr579_test.go:74: LR579 row mib=8 pair=0 arm=1 burst=2 ns=185807 gets=0 bytes=0 misses=0 hits=0 signed=10
+    lr579_test.go:74: LR579 row mib=8 pair=0 arm=1 burst=3 ns=71758 gets=0 bytes=0 misses=0 hits=0 signed=10
+    lr579_test.go:74: LR579 row mib=8 pair=1 arm=1 burst=0 ns=75663212 gets=10 bytes=311296 misses=19 hits=2 signed=10
+    lr579_test.go:74: LR579 row mib=8 pair=1 arm=1 burst=1 ns=25391248 gets=3 bytes=65536 misses=4 hits=45 signed=10
+    lr579_test.go:74: LR579 row mib=8 pair=1 arm=1 burst=2 ns=123886 gets=0 bytes=0 misses=0 hits=0 signed=10
+    lr579_test.go:74: LR579 row mib=8 pair=1 arm=1 burst=3 ns=181816 gets=0 bytes=0 misses=0 hits=0 signed=10
+    lr579_test.go:74: LR579 row mib=8 pair=1 arm=0 burst=0 ns=81137837 gets=10 bytes=311296 misses=19 hits=2 signed=10
+    lr579_test.go:74: LR579 row mib=8 pair=1 arm=0 burst=1 ns=25208191 gets=3 bytes=65536 misses=4 hits=45 signed=10
+    lr579_test.go:74: LR579 row mib=8 pair=1 arm=0 burst=2 ns=186882 gets=0 bytes=0 misses=0 hits=0 signed=10
+    lr579_test.go:74: LR579 row mib=8 pair=1 arm=0 burst=3 ns=75525 gets=0 bytes=0 misses=0 hits=0 signed=10
+    lr579_test.go:74: LR579 row mib=8 pair=2 arm=0 burst=0 ns=76412261 gets=10 bytes=311296 misses=19 hits=2 signed=10
+    lr579_test.go:74: LR579 row mib=8 pair=2 arm=0 burst=1 ns=31658805 gets=3 bytes=65536 misses=4 hits=45 signed=10
+    lr579_test.go:74: LR579 row mib=8 pair=2 arm=0 burst=2 ns=105821 gets=0 bytes=0 misses=0 hits=0 signed=10
+    lr579_test.go:74: LR579 row mib=8 pair=2 arm=0 burst=3 ns=69576 gets=0 bytes=0 misses=0 hits=0 signed=10
+    lr579_test.go:74: LR579 row mib=8 pair=2 arm=1 burst=0 ns=75043984 gets=10 bytes=311296 misses=19 hits=2 signed=10
+    lr579_test.go:74: LR579 row mib=8 pair=2 arm=1 burst=1 ns=24759641 gets=3 bytes=65536 misses=4 hits=45 signed=10
+    lr579_test.go:74: LR579 row mib=8 pair=2 arm=1 burst=2 ns=108643 gets=0 bytes=0 misses=0 hits=0 signed=10
+    lr579_test.go:74: LR579 row mib=8 pair=2 arm=1 burst=3 ns=83888 gets=0 bytes=0 misses=0 hits=0 signed=10
+    lr579_test.go:74: LR579 row mib=8 pair=3 arm=1 burst=0 ns=86031397 gets=10 bytes=311296 misses=19 hits=2 signed=10
+    lr579_test.go:74: LR579 row mib=8 pair=3 arm=1 burst=1 ns=25419672 gets=3 bytes=65536 misses=4 hits=45 signed=10
+    lr579_test.go:74: LR579 row mib=8 pair=3 arm=1 burst=2 ns=189496 gets=0 bytes=0 misses=0 hits=0 signed=10
+    lr579_test.go:74: LR579 row mib=8 pair=3 arm=1 burst=3 ns=287763 gets=0 bytes=0 misses=0 hits=0 signed=10
+    lr579_test.go:74: LR579 row mib=8 pair=3 arm=0 burst=0 ns=78210013 gets=10 bytes=311296 misses=19 hits=2 signed=10
+    lr579_test.go:74: LR579 row mib=8 pair=3 arm=0 burst=1 ns=24789125 gets=3 bytes=65536 misses=4 hits=45 signed=10
+    lr579_test.go:74: LR579 row mib=8 pair=3 arm=0 burst=2 ns=111278 gets=0 bytes=0 misses=0 hits=0 signed=10
+    lr579_test.go:74: LR579 row mib=8 pair=3 arm=0 burst=3 ns=70778 gets=0 bytes=0 misses=0 hits=0 signed=10
+--- PASS: TestLR579RemoteCapacityGuard (4.68s)
+    --- PASS: TestLR579RemoteCapacityGuard/1 (1.03s)
+    --- PASS: TestLR579RemoteCapacityGuard/8 (0.85s)
+PASS
