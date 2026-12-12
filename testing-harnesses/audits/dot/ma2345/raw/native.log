@@ -1,0 +1,25 @@
+=== RUN   TestMA2345RawBlocksInRestartableRecords
+=== RUN   TestMA2345RawBlocksInRestartableRecords/nginx-1.28.3.tar.gz
+2026/12/12 15:13:49 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 15:13:49 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 15:13:49 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 15:13:52 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2345_test.go:118: MA2345 source=nginx-1.28.3.tar.gz packs=1 records=84 raw_records=0 blocked=84 mixed=0 all_raw=0 blocks=172 raw_blocks=0 starts_4k=8175700 one_raw_4k=0 run_raw_4k=0
+=== RUN   TestMA2345RawBlocksInRestartableRecords/zstd-1.5.7.tar.gz
+2026/12/12 15:13:52 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 15:13:52 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 15:13:52 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 15:13:55 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2345_test.go:118: MA2345 source=zstd-1.5.7.tar.gz packs=1 records=100 raw_records=8 blocked=91 mixed=2 all_raw=0 blocks=170 raw_blocks=2 starts_4k=7698838 one_raw_4k=20673 run_raw_4k=20673
+=== RUN   TestMA2345RawBlocksInRestartableRecords/synthetic-striped
+2026/12/12 15:13:55 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 15:13:55 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 15:13:55 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 15:13:58 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2345_test.go:118: MA2345 source=synthetic-striped packs=1 records=112 raw_records=2 blocked=109 mixed=10 all_raw=0 blocks=154 raw_blocks=10 starts_4k=5886666 one_raw_4k=118964 run_raw_4k=118964
+--- PASS: TestMA2345RawBlocksInRestartableRecords (8.87s)
+    --- PASS: TestMA2345RawBlocksInRestartableRecords/nginx-1.28.3.tar.gz (2.91s)
+    --- PASS: TestMA2345RawBlocksInRestartableRecords/zstd-1.5.7.tar.gz (3.05s)
+    --- PASS: TestMA2345RawBlocksInRestartableRecords/synthetic-striped (2.91s)
+PASS
+ok  	zeros3	8.880s
