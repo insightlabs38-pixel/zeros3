@@ -1,0 +1,3 @@
+# MA2414: interaction and measured clean paths for multipart listing
+
+Combine only independently qualified MA2410 bounded part pages and MA2411 upload cursor filtering. Reapply the same stamped final patch, replay both exact matrices and real signed list/overwrite/restart/concurrency invariants, then run race and both builds. The paired selector benchmarks compare the clean paths directly to the untouched stock methods (same roster shape and API-level paging controls); they are not HTTP or concurrent writer latency. Excludes the speculative first-page selection and ETag work. Pending independent prerequisites.
