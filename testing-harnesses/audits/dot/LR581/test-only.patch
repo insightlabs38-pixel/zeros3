@@ -1,0 +1,41 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -50016,9 +50016,15 @@
+ 	return &packFile{File: os.NewFile(uintptr(fd), path), body: remoteBodyAt(path), cached: cached}, nil
+ }
+ 
++// Test-only logical file-boundary counters, not kernel/device traces.
++var lr564PackCalls, lr564PackBytes atomic.Int64
++
+ func (f *packFile) ReadAt(p []byte, off int64) (int, error) {
+ 	if f.body == nil {
+-		return f.File.ReadAt(p, off)
++		n, err := f.File.ReadAt(p, off)
++		lr564PackCalls.Add(1)
++		lr564PackBytes.Add(int64(n))
++		return n, err
+ 	}
+ 	return f.body.readAt(f.File, p, off, f.cached)
+ }
+@@ -54375,6 +54381,12 @@
+ 	return c
+ }
+ 
++var ma1741Guard bool
++
++func (c *chunkCache) canFit(length int64) bool {
++	return c.enabled() && length > 0 && length <= c.budget/chunkCacheShards-128
++}
++
+ func (c *chunkCache) enabled() bool { return c != nil && c.budget > 0 }
+ 
+ func (c *chunkCache) shard(sum *[32]byte) *chunkCacheShard {
+@@ -55089,7 +55101,7 @@
+ 	if loc, ok := m.primary(sum, length); !ok || !m.pr.st.spanReadable(loc) {
+ 		return nil, false
+ 	}
+-	if _, ok := m.cc.get(&sum); ok || m.admit && m.cc.repeat(&sum) {
++	if _, ok := m.cc.get(&sum); ok || m.admit && (!ma1741Guard || m.cc.canFit(length)) && m.cc.repeat(&sum) {
+ 		return nil, false // cached, or read recently: the whole read lets the cache admit it
+ 	}
+ 	m.prefetchRemote(i) // the range's other chunks travel with this one

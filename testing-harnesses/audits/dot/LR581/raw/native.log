@@ -1,0 +1,383 @@
+=== RUN   TestLR581DiverseBlockedHoldout
+=== RUN   TestLR581DiverseBlockedHoldout/source-a
+=== RUN   TestLR581DiverseBlockedHoldout/source-a/1
+    lr581_test.go:41: LR581 trace source=source-a mib=1 sha=ab4eedf6062e1fe33020507b3e2b2928487e984b58616be16cf3ae30d41f85ad chunk=205559 stored=41094 offset=12288 codec=2
+    lr581_test.go:41: LR581 trace source=source-a mib=1 sha=23c0e061e59d8352ba84885c47688a2367ecbfa0f475f79d8448dd2808109ba2 chunk=262144 stored=39200 offset=217847 codec=2
+    lr581_test.go:41: LR581 trace source=source-a mib=1 sha=078b8da71c68512c010cda2a4d2ec6f32fc2cc41b58d6e83f06b6a6e64b7620c chunk=262144 stored=43261 offset=479991 codec=2
+    lr581_test.go:41: LR581 trace source=source-a mib=1 sha=345f477200e3e2b42754f93410e29a2522a76a2dab892681dbda34b8b7d36043 chunk=262144 stored=51116 offset=742135 codec=2
+    lr581_test.go:41: LR581 trace source=source-a mib=1 sha=22418d2bdc1a45976586d8b4b1c94ded75d91e93833ceebdee07034415242962 chunk=262144 stored=51245 offset=1004279 codec=2
+    lr581_test.go:41: LR581 trace source=source-a mib=1 sha=b511a7236642bb976ae5c6ddabde5bb24114ab9d4a653049da34db6e6fbd41d3 chunk=86584 stored=17783 offset=1266423 codec=2
+    lr581_test.go:41: LR581 trace source=source-a mib=1 sha=c960bcca430a389d36274f3c0acc938ce9bbc8e3e2205f62a59ff58f803c8c53 chunk=109817 stored=21343 offset=1463747 codec=2
+    lr581_test.go:41: LR581 trace source=source-a mib=1 sha=48bbdad63dba5e9b7c5fe34d8c4175e6ee0ee967b588798444c081c913ec5473 chunk=94819 stored=26073 offset=1573564 codec=2
+    lr581_test.go:41: LR581 trace source=source-a mib=1 sha=5cc40d14fb4fb684b8a2587629b14bcfe96c39bdd8f6d34c792b336459fd713a chunk=226629 stored=18296 offset=1705872 codec=2
+    lr581_test.go:41: LR581 trace source=source-a mib=1 sha=0f5952754f7d976333a66748d11c226fbc13e43bb21cdd24b8de3681812a6f53 chunk=262144 stored=17082 offset=1932501 codec=2
+    lr581_test.go:41: LR581 trace source=source-a mib=1 sha=8c62eb7fd4b735897a5ada755c839be9ac285a162cae302585ff74db82442c36 chunk=198496 stored=12807 offset=2194645 codec=2
+    lr581_test.go:41: LR581 trace source=source-a mib=1 sha=721c122598a1d3c27ec6a54aef759122ec8b46d6bf34b05c0c98ecd1020874ad chunk=168335 stored=10609 offset=2439622 codec=2
+    lr581_test.go:64: LR581 row source=source-a width=4096 mib=1 pair=0 arm=0 burst=0 ns=927412 calls=24 bytes=87240 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=4096 mib=1 pair=0 arm=0 burst=1 ns=3680231 calls=14 bytes=301069 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=4096 mib=1 pair=0 arm=0 burst=2 ns=3745065 calls=14 bytes=301069 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=4096 mib=1 pair=0 arm=0 burst=3 ns=4299494 calls=14 bytes=301069 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=4096 mib=1 pair=0 arm=1 burst=0 ns=986842 calls=24 bytes=87240 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=4096 mib=1 pair=0 arm=1 burst=1 ns=960750 calls=24 bytes=87240 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=4096 mib=1 pair=0 arm=1 burst=2 ns=1103768 calls=24 bytes=87240 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=4096 mib=1 pair=0 arm=1 burst=3 ns=914820 calls=24 bytes=87240 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=4096 mib=1 pair=1 arm=1 burst=0 ns=1724906 calls=24 bytes=87240 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=4096 mib=1 pair=1 arm=1 burst=1 ns=948022 calls=24 bytes=87240 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=4096 mib=1 pair=1 arm=1 burst=2 ns=860419 calls=24 bytes=87240 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=4096 mib=1 pair=1 arm=1 burst=3 ns=871678 calls=24 bytes=87240 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=4096 mib=1 pair=1 arm=0 burst=0 ns=846840 calls=24 bytes=87240 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=4096 mib=1 pair=1 arm=0 burst=1 ns=3502148 calls=14 bytes=301069 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=4096 mib=1 pair=1 arm=0 burst=2 ns=4671256 calls=14 bytes=301069 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=4096 mib=1 pair=1 arm=0 burst=3 ns=3592526 calls=14 bytes=301069 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=4096 mib=1 pair=2 arm=0 burst=0 ns=839366 calls=24 bytes=87240 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=4096 mib=1 pair=2 arm=0 burst=1 ns=4148655 calls=14 bytes=301069 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=4096 mib=1 pair=2 arm=0 burst=2 ns=3546115 calls=14 bytes=301069 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=4096 mib=1 pair=2 arm=0 burst=3 ns=4886596 calls=14 bytes=301069 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=4096 mib=1 pair=2 arm=1 burst=0 ns=1183138 calls=24 bytes=87240 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=4096 mib=1 pair=2 arm=1 burst=1 ns=1047803 calls=24 bytes=87240 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=4096 mib=1 pair=2 arm=1 burst=2 ns=1314766 calls=24 bytes=87240 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=4096 mib=1 pair=2 arm=1 burst=3 ns=800951 calls=24 bytes=87240 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=4096 mib=1 pair=3 arm=1 burst=0 ns=837552 calls=24 bytes=87240 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=4096 mib=1 pair=3 arm=1 burst=1 ns=1134524 calls=24 bytes=87240 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=4096 mib=1 pair=3 arm=1 burst=2 ns=992797 calls=24 bytes=87240 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=4096 mib=1 pair=3 arm=1 burst=3 ns=1251719 calls=24 bytes=87240 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=4096 mib=1 pair=3 arm=0 burst=0 ns=847391 calls=24 bytes=87240 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=4096 mib=1 pair=3 arm=0 burst=1 ns=3862234 calls=14 bytes=301069 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=4096 mib=1 pair=3 arm=0 burst=2 ns=4479617 calls=14 bytes=301069 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=4096 mib=1 pair=3 arm=0 burst=3 ns=4214938 calls=14 bytes=301069 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=4096 mib=1 pair=4 arm=0 burst=0 ns=1100172 calls=24 bytes=87240 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=4096 mib=1 pair=4 arm=0 burst=1 ns=3860579 calls=14 bytes=301069 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=4096 mib=1 pair=4 arm=0 burst=2 ns=3622281 calls=14 bytes=301069 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=4096 mib=1 pair=4 arm=0 burst=3 ns=4234140 calls=14 bytes=301069 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=4096 mib=1 pair=4 arm=1 burst=0 ns=1069116 calls=24 bytes=87240 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=4096 mib=1 pair=4 arm=1 burst=1 ns=817964 calls=24 bytes=87240 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=4096 mib=1 pair=4 arm=1 burst=2 ns=897876 calls=24 bytes=87240 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=4096 mib=1 pair=4 arm=1 burst=3 ns=787210 calls=24 bytes=87240 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=49152 mib=1 pair=0 arm=0 burst=0 ns=1596160 calls=24 bytes=147347 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=49152 mib=1 pair=0 arm=0 burst=1 ns=3783512 calls=14 bytes=310140 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=49152 mib=1 pair=0 arm=0 burst=2 ns=4171256 calls=14 bytes=310140 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=49152 mib=1 pair=0 arm=0 burst=3 ns=4311734 calls=14 bytes=310140 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=49152 mib=1 pair=0 arm=1 burst=0 ns=1730316 calls=24 bytes=147347 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=49152 mib=1 pair=0 arm=1 burst=1 ns=1510162 calls=24 bytes=147347 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=49152 mib=1 pair=0 arm=1 burst=2 ns=1563241 calls=24 bytes=147347 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=49152 mib=1 pair=0 arm=1 burst=3 ns=1539166 calls=24 bytes=147347 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=49152 mib=1 pair=1 arm=1 burst=0 ns=2105704 calls=24 bytes=147347 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=49152 mib=1 pair=1 arm=1 burst=1 ns=1546556 calls=24 bytes=147347 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=49152 mib=1 pair=1 arm=1 burst=2 ns=1647678 calls=24 bytes=147347 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=49152 mib=1 pair=1 arm=1 burst=3 ns=1621490 calls=24 bytes=147347 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=49152 mib=1 pair=1 arm=0 burst=0 ns=1491302 calls=24 bytes=147347 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=49152 mib=1 pair=1 arm=0 burst=1 ns=4101551 calls=14 bytes=310140 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=49152 mib=1 pair=1 arm=0 burst=2 ns=4011491 calls=14 bytes=310140 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=49152 mib=1 pair=1 arm=0 burst=3 ns=4030996 calls=14 bytes=310140 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=49152 mib=1 pair=2 arm=0 burst=0 ns=1569769 calls=24 bytes=147347 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=49152 mib=1 pair=2 arm=0 burst=1 ns=4095075 calls=14 bytes=310140 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=49152 mib=1 pair=2 arm=0 burst=2 ns=3773852 calls=14 bytes=310140 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=49152 mib=1 pair=2 arm=0 burst=3 ns=3720992 calls=14 bytes=310140 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=49152 mib=1 pair=2 arm=1 burst=0 ns=1564954 calls=24 bytes=147347 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=49152 mib=1 pair=2 arm=1 burst=1 ns=1554708 calls=24 bytes=147347 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=49152 mib=1 pair=2 arm=1 burst=2 ns=1929425 calls=24 bytes=147347 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=49152 mib=1 pair=2 arm=1 burst=3 ns=1473587 calls=24 bytes=147347 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=49152 mib=1 pair=3 arm=1 burst=0 ns=1641938 calls=24 bytes=147347 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=49152 mib=1 pair=3 arm=1 burst=1 ns=1565536 calls=24 bytes=147347 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=49152 mib=1 pair=3 arm=1 burst=2 ns=1488959 calls=24 bytes=147347 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=49152 mib=1 pair=3 arm=1 burst=3 ns=1480037 calls=24 bytes=147347 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=49152 mib=1 pair=3 arm=0 burst=0 ns=1920546 calls=24 bytes=147347 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=49152 mib=1 pair=3 arm=0 burst=1 ns=4298134 calls=14 bytes=310140 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=49152 mib=1 pair=3 arm=0 burst=2 ns=4226474 calls=14 bytes=310140 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=49152 mib=1 pair=3 arm=0 burst=3 ns=4382248 calls=14 bytes=310140 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=49152 mib=1 pair=4 arm=0 burst=0 ns=1873023 calls=24 bytes=147347 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=49152 mib=1 pair=4 arm=0 burst=1 ns=3761451 calls=14 bytes=310140 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=49152 mib=1 pair=4 arm=0 burst=2 ns=3628010 calls=14 bytes=310140 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=49152 mib=1 pair=4 arm=0 burst=3 ns=3960436 calls=14 bytes=310140 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=49152 mib=1 pair=4 arm=1 burst=0 ns=1650502 calls=24 bytes=147347 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=49152 mib=1 pair=4 arm=1 burst=1 ns=1506856 calls=24 bytes=147347 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=49152 mib=1 pair=4 arm=1 burst=2 ns=1496741 calls=24 bytes=147347 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=49152 mib=1 pair=4 arm=1 burst=3 ns=1451692 calls=24 bytes=147347 signed=12
+=== RUN   TestLR581DiverseBlockedHoldout/source-a/8
+    lr581_test.go:41: LR581 trace source=source-a mib=8 sha=ab4eedf6062e1fe33020507b3e2b2928487e984b58616be16cf3ae30d41f85ad chunk=205559 stored=41094 offset=12288 codec=2
+    lr581_test.go:41: LR581 trace source=source-a mib=8 sha=23c0e061e59d8352ba84885c47688a2367ecbfa0f475f79d8448dd2808109ba2 chunk=262144 stored=39200 offset=217847 codec=2
+    lr581_test.go:41: LR581 trace source=source-a mib=8 sha=078b8da71c68512c010cda2a4d2ec6f32fc2cc41b58d6e83f06b6a6e64b7620c chunk=262144 stored=43261 offset=479991 codec=2
+    lr581_test.go:41: LR581 trace source=source-a mib=8 sha=345f477200e3e2b42754f93410e29a2522a76a2dab892681dbda34b8b7d36043 chunk=262144 stored=51116 offset=742135 codec=2
+    lr581_test.go:41: LR581 trace source=source-a mib=8 sha=22418d2bdc1a45976586d8b4b1c94ded75d91e93833ceebdee07034415242962 chunk=262144 stored=51245 offset=1004279 codec=2
+    lr581_test.go:41: LR581 trace source=source-a mib=8 sha=b511a7236642bb976ae5c6ddabde5bb24114ab9d4a653049da34db6e6fbd41d3 chunk=86584 stored=17783 offset=1266423 codec=2
+    lr581_test.go:41: LR581 trace source=source-a mib=8 sha=c960bcca430a389d36274f3c0acc938ce9bbc8e3e2205f62a59ff58f803c8c53 chunk=109817 stored=21343 offset=1463747 codec=2
+    lr581_test.go:41: LR581 trace source=source-a mib=8 sha=48bbdad63dba5e9b7c5fe34d8c4175e6ee0ee967b588798444c081c913ec5473 chunk=94819 stored=26073 offset=1573564 codec=2
+    lr581_test.go:41: LR581 trace source=source-a mib=8 sha=5cc40d14fb4fb684b8a2587629b14bcfe96c39bdd8f6d34c792b336459fd713a chunk=226629 stored=18296 offset=1705872 codec=2
+    lr581_test.go:41: LR581 trace source=source-a mib=8 sha=0f5952754f7d976333a66748d11c226fbc13e43bb21cdd24b8de3681812a6f53 chunk=262144 stored=17082 offset=1932501 codec=2
+    lr581_test.go:41: LR581 trace source=source-a mib=8 sha=8c62eb7fd4b735897a5ada755c839be9ac285a162cae302585ff74db82442c36 chunk=198496 stored=12807 offset=2194645 codec=2
+    lr581_test.go:41: LR581 trace source=source-a mib=8 sha=721c122598a1d3c27ec6a54aef759122ec8b46d6bf34b05c0c98ecd1020874ad chunk=168335 stored=10609 offset=2439622 codec=2
+    lr581_test.go:64: LR581 row source=source-a width=4096 mib=8 pair=0 arm=0 burst=0 ns=856404 calls=24 bytes=87240 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=4096 mib=8 pair=0 arm=0 burst=1 ns=4987927 calls=14 bytes=301069 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=4096 mib=8 pair=0 arm=0 burst=2 ns=204805 calls=4 bytes=12854 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=4096 mib=8 pair=0 arm=0 burst=3 ns=241634 calls=4 bytes=12854 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=4096 mib=8 pair=0 arm=1 burst=0 ns=1236826 calls=24 bytes=87240 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=4096 mib=8 pair=0 arm=1 burst=1 ns=4342487 calls=14 bytes=301069 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=4096 mib=8 pair=0 arm=1 burst=2 ns=277768 calls=4 bytes=12854 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=4096 mib=8 pair=0 arm=1 burst=3 ns=242546 calls=4 bytes=12854 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=4096 mib=8 pair=1 arm=1 burst=0 ns=834899 calls=24 bytes=87240 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=4096 mib=8 pair=1 arm=1 burst=1 ns=4485377 calls=14 bytes=301069 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=4096 mib=8 pair=1 arm=1 burst=2 ns=188525 calls=4 bytes=12854 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=4096 mib=8 pair=1 arm=1 burst=3 ns=164777 calls=4 bytes=12854 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=4096 mib=8 pair=1 arm=0 burst=0 ns=1014409 calls=24 bytes=87240 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=4096 mib=8 pair=1 arm=0 burst=1 ns=3850667 calls=14 bytes=301069 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=4096 mib=8 pair=1 arm=0 burst=2 ns=330439 calls=4 bytes=12854 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=4096 mib=8 pair=1 arm=0 burst=3 ns=857391 calls=4 bytes=12854 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=4096 mib=8 pair=2 arm=0 burst=0 ns=1343400 calls=24 bytes=87240 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=4096 mib=8 pair=2 arm=0 burst=1 ns=6987966 calls=14 bytes=301069 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=4096 mib=8 pair=2 arm=0 burst=2 ns=348205 calls=4 bytes=12854 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=4096 mib=8 pair=2 arm=0 burst=3 ns=175637 calls=4 bytes=12854 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=4096 mib=8 pair=2 arm=1 burst=0 ns=1099409 calls=24 bytes=87240 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=4096 mib=8 pair=2 arm=1 burst=1 ns=5359835 calls=14 bytes=301069 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=4096 mib=8 pair=2 arm=1 burst=2 ns=209195 calls=4 bytes=12854 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=4096 mib=8 pair=2 arm=1 burst=3 ns=233565 calls=4 bytes=12854 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=4096 mib=8 pair=3 arm=1 burst=0 ns=3541747 calls=24 bytes=87240 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=4096 mib=8 pair=3 arm=1 burst=1 ns=4513638 calls=14 bytes=301069 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=4096 mib=8 pair=3 arm=1 burst=2 ns=180642 calls=4 bytes=12854 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=4096 mib=8 pair=3 arm=1 burst=3 ns=308074 calls=4 bytes=12854 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=4096 mib=8 pair=3 arm=0 burst=0 ns=2397859 calls=24 bytes=87240 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=4096 mib=8 pair=3 arm=0 burst=1 ns=8843269 calls=14 bytes=301069 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=4096 mib=8 pair=3 arm=0 burst=2 ns=315997 calls=4 bytes=12854 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=4096 mib=8 pair=3 arm=0 burst=3 ns=388717 calls=4 bytes=12854 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=4096 mib=8 pair=4 arm=0 burst=0 ns=2861690 calls=24 bytes=87240 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=4096 mib=8 pair=4 arm=0 burst=1 ns=12720874 calls=14 bytes=301069 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=4096 mib=8 pair=4 arm=0 burst=2 ns=930883 calls=4 bytes=12854 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=4096 mib=8 pair=4 arm=0 burst=3 ns=823343 calls=4 bytes=12854 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=4096 mib=8 pair=4 arm=1 burst=0 ns=2284709 calls=24 bytes=87240 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=4096 mib=8 pair=4 arm=1 burst=1 ns=20735995 calls=14 bytes=301069 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=4096 mib=8 pair=4 arm=1 burst=2 ns=20000068 calls=4 bytes=12854 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=4096 mib=8 pair=4 arm=1 burst=3 ns=2724646 calls=4 bytes=12854 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=49152 mib=8 pair=0 arm=0 burst=0 ns=18691532 calls=24 bytes=147347 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=49152 mib=8 pair=0 arm=0 burst=1 ns=134456410 calls=14 bytes=310140 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=49152 mib=8 pair=0 arm=0 burst=2 ns=10152023 calls=4 bytes=21925 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=49152 mib=8 pair=0 arm=0 burst=3 ns=7606608 calls=4 bytes=21925 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=49152 mib=8 pair=0 arm=1 burst=0 ns=9286678 calls=24 bytes=147347 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=49152 mib=8 pair=0 arm=1 burst=1 ns=19986367 calls=14 bytes=310140 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=49152 mib=8 pair=0 arm=1 burst=2 ns=5565376 calls=4 bytes=21925 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=49152 mib=8 pair=0 arm=1 burst=3 ns=598924 calls=4 bytes=21925 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=49152 mib=8 pair=1 arm=1 burst=0 ns=4101034 calls=24 bytes=147347 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=49152 mib=8 pair=1 arm=1 burst=1 ns=5445243 calls=14 bytes=310140 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=49152 mib=8 pair=1 arm=1 burst=2 ns=457041 calls=4 bytes=21925 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=49152 mib=8 pair=1 arm=1 burst=3 ns=524393 calls=4 bytes=21925 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=49152 mib=8 pair=1 arm=0 burst=0 ns=3187144 calls=24 bytes=147347 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=49152 mib=8 pair=1 arm=0 burst=1 ns=5942115 calls=14 bytes=310140 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=49152 mib=8 pair=1 arm=0 burst=2 ns=845027 calls=4 bytes=21925 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=49152 mib=8 pair=1 arm=0 burst=3 ns=334723 calls=4 bytes=21925 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=49152 mib=8 pair=2 arm=0 burst=0 ns=1931799 calls=24 bytes=147347 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=49152 mib=8 pair=2 arm=0 burst=1 ns=3920681 calls=14 bytes=310140 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=49152 mib=8 pair=2 arm=0 burst=2 ns=345842 calls=4 bytes=21925 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=49152 mib=8 pair=2 arm=0 burst=3 ns=324849 calls=4 bytes=21925 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=49152 mib=8 pair=2 arm=1 burst=0 ns=1665455 calls=24 bytes=147347 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=49152 mib=8 pair=2 arm=1 burst=1 ns=5088904 calls=14 bytes=310140 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=49152 mib=8 pair=2 arm=1 burst=2 ns=1565534 calls=4 bytes=21925 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=49152 mib=8 pair=2 arm=1 burst=3 ns=337309 calls=4 bytes=21925 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=49152 mib=8 pair=3 arm=1 burst=0 ns=1657133 calls=24 bytes=147347 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=49152 mib=8 pair=3 arm=1 burst=1 ns=3614199 calls=14 bytes=310140 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=49152 mib=8 pair=3 arm=1 burst=2 ns=327914 calls=4 bytes=21925 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=49152 mib=8 pair=3 arm=1 burst=3 ns=298682 calls=4 bytes=21925 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=49152 mib=8 pair=3 arm=0 burst=0 ns=2184115 calls=24 bytes=147347 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=49152 mib=8 pair=3 arm=0 burst=1 ns=4228557 calls=14 bytes=310140 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=49152 mib=8 pair=3 arm=0 burst=2 ns=372686 calls=4 bytes=21925 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=49152 mib=8 pair=3 arm=0 burst=3 ns=320796 calls=4 bytes=21925 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=49152 mib=8 pair=4 arm=0 burst=0 ns=1771636 calls=24 bytes=147347 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=49152 mib=8 pair=4 arm=0 burst=1 ns=4453439 calls=14 bytes=310140 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=49152 mib=8 pair=4 arm=0 burst=2 ns=326843 calls=4 bytes=21925 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=49152 mib=8 pair=4 arm=0 burst=3 ns=707806 calls=4 bytes=21925 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=49152 mib=8 pair=4 arm=1 burst=0 ns=1755666 calls=24 bytes=147347 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=49152 mib=8 pair=4 arm=1 burst=1 ns=4217071 calls=14 bytes=310140 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=49152 mib=8 pair=4 arm=1 burst=2 ns=346354 calls=4 bytes=21925 signed=12
+    lr581_test.go:64: LR581 row source=source-a width=49152 mib=8 pair=4 arm=1 burst=3 ns=321384 calls=4 bytes=21925 signed=12
+=== RUN   TestLR581DiverseBlockedHoldout/source-b
+=== RUN   TestLR581DiverseBlockedHoldout/source-b/1
+    lr581_test.go:41: LR581 trace source=source-b mib=1 sha=4803b3ccffb3efb22b52c897f9f9605f21eaa35b0017346bcde58b3b26a30a40 chunk=92605 stored=47012 offset=75509 codec=2
+    lr581_test.go:41: LR581 trace source=source-b mib=1 sha=f98904aa09560a4ea0d8426d837050e8a87001eba214e4afbb6476580a69061d chunk=190947 stored=105805 offset=217883 codec=2
+    lr581_test.go:41: LR581 trace source=source-b mib=1 sha=3d19ad4d8fbd548016c47067951cb21043365d721d11a4653849f3249a9d18a6 chunk=79614 stored=43074 offset=408830 codec=2
+    lr581_test.go:41: LR581 trace source=source-b mib=1 sha=af9b7ab8a6400905efdbf67d6a165936e40ef4b3b8eca202ba59640368f06784 chunk=84018 stored=40882 offset=488444 codec=2
+    lr581_test.go:41: LR581 trace source=source-b mib=1 sha=0b8a85bc15d73e85586af133bc68c48ae332b389d9a62d9b3a4aecdfc7cd44af chunk=86998 stored=43538 offset=631217 codec=2
+    lr581_test.go:41: LR581 trace source=source-b mib=1 sha=7a836514ffed45881b86d54b3dcf5eed4b3b5d7c88719f8003369b8afd3348fd chunk=82052 stored=39549 offset=750658 codec=2
+    lr581_test.go:41: LR581 trace source=source-b mib=1 sha=180d960fe7bd33f4ba1713892050b1af5b16b60b70b42d4c4fa18f63f4565676 chunk=68880 stored=31143 offset=849112 codec=2
+    lr581_test.go:41: LR581 trace source=source-b mib=1 sha=05266e4c75bf6ae0c3f6ba6bc6c2203c5a21e2babcf3de1d194ba679ef9685c1 chunk=214977 stored=99072 offset=952978 codec=2
+    lr581_test.go:41: LR581 trace source=source-b mib=1 sha=e0c549df2abb1d7aeb7a2e1aa0ef2de872e761384f31c56235c069a8b8d74f6e chunk=262144 stored=110130 offset=1206304 codec=2
+    lr581_test.go:41: LR581 trace source=source-b mib=1 sha=b60df6b6c97aac9c58353d80c2879040417d9ef6b3306a6690b443250206df70 chunk=150263 stored=38052 offset=1468448 codec=2
+    lr581_test.go:41: LR581 trace source=source-b mib=1 sha=574b6a2ac1163d53d2c935268f1d8be9f184624c06e343b4b4a05a9a9140b0c1 chunk=86232 stored=55633 offset=1618711 codec=2
+    lr581_test.go:41: LR581 trace source=source-b mib=1 sha=3ad51b2aad5501172d512902b8656a359dfd6fd64a77d4e54fbef8d66096e870 chunk=77523 stored=52721 offset=1877162 codec=2
+    lr581_test.go:64: LR581 row source=source-b width=4096 mib=1 pair=0 arm=0 burst=0 ns=1622271 calls=24 bytes=213277 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=4096 mib=1 pair=0 arm=0 burst=1 ns=5804298 calls=12 bytes=706803 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=4096 mib=1 pair=0 arm=0 burst=2 ns=5134489 calls=12 bytes=706803 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=4096 mib=1 pair=0 arm=0 burst=3 ns=5451813 calls=12 bytes=706803 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=4096 mib=1 pair=0 arm=1 burst=0 ns=3344510 calls=24 bytes=213277 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=4096 mib=1 pair=0 arm=1 burst=1 ns=2101333 calls=24 bytes=213277 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=4096 mib=1 pair=0 arm=1 burst=2 ns=1577602 calls=24 bytes=213277 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=4096 mib=1 pair=0 arm=1 burst=3 ns=2072901 calls=24 bytes=213277 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=4096 mib=1 pair=1 arm=1 burst=0 ns=1344061 calls=24 bytes=213277 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=4096 mib=1 pair=1 arm=1 burst=1 ns=1625624 calls=24 bytes=213277 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=4096 mib=1 pair=1 arm=1 burst=2 ns=1497312 calls=24 bytes=213277 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=4096 mib=1 pair=1 arm=1 burst=3 ns=1811646 calls=24 bytes=213277 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=4096 mib=1 pair=1 arm=0 burst=0 ns=1871185 calls=24 bytes=213277 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=4096 mib=1 pair=1 arm=0 burst=1 ns=5721816 calls=12 bytes=706803 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=4096 mib=1 pair=1 arm=0 burst=2 ns=4836216 calls=12 bytes=706803 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=4096 mib=1 pair=1 arm=0 burst=3 ns=5208203 calls=12 bytes=706803 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=4096 mib=1 pair=2 arm=0 burst=0 ns=1427478 calls=24 bytes=213277 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=4096 mib=1 pair=2 arm=0 burst=1 ns=5073754 calls=12 bytes=706803 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=4096 mib=1 pair=2 arm=0 burst=2 ns=4990229 calls=12 bytes=706803 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=4096 mib=1 pair=2 arm=0 burst=3 ns=5379856 calls=12 bytes=706803 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=4096 mib=1 pair=2 arm=1 burst=0 ns=1874867 calls=24 bytes=213277 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=4096 mib=1 pair=2 arm=1 burst=1 ns=1862665 calls=24 bytes=213277 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=4096 mib=1 pair=2 arm=1 burst=2 ns=1599957 calls=24 bytes=213277 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=4096 mib=1 pair=2 arm=1 burst=3 ns=1516723 calls=24 bytes=213277 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=4096 mib=1 pair=3 arm=1 burst=0 ns=1758117 calls=24 bytes=213277 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=4096 mib=1 pair=3 arm=1 burst=1 ns=2213855 calls=24 bytes=213277 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=4096 mib=1 pair=3 arm=1 burst=2 ns=1333295 calls=24 bytes=213277 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=4096 mib=1 pair=3 arm=1 burst=3 ns=1910953 calls=24 bytes=213277 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=4096 mib=1 pair=3 arm=0 burst=0 ns=1469218 calls=24 bytes=213277 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=4096 mib=1 pair=3 arm=0 burst=1 ns=5410738 calls=12 bytes=706803 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=4096 mib=1 pair=3 arm=0 burst=2 ns=5272976 calls=12 bytes=706803 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=4096 mib=1 pair=3 arm=0 burst=3 ns=5160284 calls=12 bytes=706803 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=4096 mib=1 pair=4 arm=0 burst=0 ns=1647171 calls=24 bytes=213277 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=4096 mib=1 pair=4 arm=0 burst=1 ns=4608611 calls=12 bytes=706803 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=4096 mib=1 pair=4 arm=0 burst=2 ns=5605990 calls=12 bytes=706803 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=4096 mib=1 pair=4 arm=0 burst=3 ns=5276583 calls=12 bytes=706803 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=4096 mib=1 pair=4 arm=1 burst=0 ns=1461347 calls=24 bytes=213277 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=4096 mib=1 pair=4 arm=1 burst=1 ns=1594649 calls=24 bytes=213277 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=4096 mib=1 pair=4 arm=1 burst=2 ns=1373285 calls=24 bytes=213277 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=4096 mib=1 pair=4 arm=1 burst=3 ns=1424492 calls=24 bytes=213277 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=49152 mib=1 pair=0 arm=0 burst=0 ns=3058268 calls=24 bytes=409227 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=49152 mib=1 pair=0 arm=0 burst=1 ns=5412353 calls=12 bytes=706803 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=49152 mib=1 pair=0 arm=0 burst=2 ns=5305834 calls=12 bytes=706803 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=49152 mib=1 pair=0 arm=0 burst=3 ns=5104723 calls=12 bytes=706803 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=49152 mib=1 pair=0 arm=1 burst=0 ns=2716885 calls=24 bytes=409227 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=49152 mib=1 pair=0 arm=1 burst=1 ns=2934112 calls=24 bytes=409227 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=49152 mib=1 pair=0 arm=1 burst=2 ns=2495680 calls=24 bytes=409227 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=49152 mib=1 pair=0 arm=1 burst=3 ns=3509188 calls=24 bytes=409227 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=49152 mib=1 pair=1 arm=1 burst=0 ns=3498776 calls=24 bytes=409227 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=49152 mib=1 pair=1 arm=1 burst=1 ns=3175884 calls=24 bytes=409227 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=49152 mib=1 pair=1 arm=1 burst=2 ns=2645856 calls=24 bytes=409227 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=49152 mib=1 pair=1 arm=1 burst=3 ns=2851677 calls=24 bytes=409227 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=49152 mib=1 pair=1 arm=0 burst=0 ns=2959608 calls=24 bytes=409227 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=49152 mib=1 pair=1 arm=0 burst=1 ns=4955822 calls=12 bytes=706803 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=49152 mib=1 pair=1 arm=0 burst=2 ns=5195181 calls=12 bytes=706803 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=49152 mib=1 pair=1 arm=0 burst=3 ns=5144025 calls=12 bytes=706803 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=49152 mib=1 pair=2 arm=0 burst=0 ns=2805477 calls=24 bytes=409227 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=49152 mib=1 pair=2 arm=0 burst=1 ns=5462438 calls=12 bytes=706803 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=49152 mib=1 pair=2 arm=0 burst=2 ns=5205222 calls=12 bytes=706803 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=49152 mib=1 pair=2 arm=0 burst=3 ns=4939921 calls=12 bytes=706803 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=49152 mib=1 pair=2 arm=1 burst=0 ns=3125134 calls=24 bytes=409227 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=49152 mib=1 pair=2 arm=1 burst=1 ns=3191505 calls=24 bytes=409227 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=49152 mib=1 pair=2 arm=1 burst=2 ns=5092292 calls=24 bytes=409227 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=49152 mib=1 pair=2 arm=1 burst=3 ns=2763622 calls=24 bytes=409227 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=49152 mib=1 pair=3 arm=1 burst=0 ns=4399987 calls=24 bytes=409227 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=49152 mib=1 pair=3 arm=1 burst=1 ns=3212730 calls=24 bytes=409227 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=49152 mib=1 pair=3 arm=1 burst=2 ns=4079750 calls=24 bytes=409227 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=49152 mib=1 pair=3 arm=1 burst=3 ns=9315501 calls=24 bytes=409227 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=49152 mib=1 pair=3 arm=0 burst=0 ns=3313215 calls=24 bytes=409227 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=49152 mib=1 pair=3 arm=0 burst=1 ns=6419599 calls=12 bytes=706803 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=49152 mib=1 pair=3 arm=0 burst=2 ns=5699226 calls=12 bytes=706803 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=49152 mib=1 pair=3 arm=0 burst=3 ns=5498064 calls=12 bytes=706803 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=49152 mib=1 pair=4 arm=0 burst=0 ns=2880941 calls=24 bytes=409227 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=49152 mib=1 pair=4 arm=0 burst=1 ns=6019325 calls=12 bytes=706803 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=49152 mib=1 pair=4 arm=0 burst=2 ns=6032761 calls=12 bytes=706803 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=49152 mib=1 pair=4 arm=0 burst=3 ns=6254080 calls=12 bytes=706803 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=49152 mib=1 pair=4 arm=1 burst=0 ns=3306631 calls=24 bytes=409227 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=49152 mib=1 pair=4 arm=1 burst=1 ns=2720991 calls=24 bytes=409227 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=49152 mib=1 pair=4 arm=1 burst=2 ns=3046982 calls=24 bytes=409227 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=49152 mib=1 pair=4 arm=1 burst=3 ns=3523549 calls=24 bytes=409227 signed=12
+=== RUN   TestLR581DiverseBlockedHoldout/source-b/8
+    lr581_test.go:41: LR581 trace source=source-b mib=8 sha=4803b3ccffb3efb22b52c897f9f9605f21eaa35b0017346bcde58b3b26a30a40 chunk=92605 stored=47012 offset=75509 codec=2
+    lr581_test.go:41: LR581 trace source=source-b mib=8 sha=f98904aa09560a4ea0d8426d837050e8a87001eba214e4afbb6476580a69061d chunk=190947 stored=105805 offset=217883 codec=2
+    lr581_test.go:41: LR581 trace source=source-b mib=8 sha=3d19ad4d8fbd548016c47067951cb21043365d721d11a4653849f3249a9d18a6 chunk=79614 stored=43074 offset=408830 codec=2
+    lr581_test.go:41: LR581 trace source=source-b mib=8 sha=af9b7ab8a6400905efdbf67d6a165936e40ef4b3b8eca202ba59640368f06784 chunk=84018 stored=40882 offset=488444 codec=2
+    lr581_test.go:41: LR581 trace source=source-b mib=8 sha=0b8a85bc15d73e85586af133bc68c48ae332b389d9a62d9b3a4aecdfc7cd44af chunk=86998 stored=43538 offset=631217 codec=2
+    lr581_test.go:41: LR581 trace source=source-b mib=8 sha=7a836514ffed45881b86d54b3dcf5eed4b3b5d7c88719f8003369b8afd3348fd chunk=82052 stored=39549 offset=750658 codec=2
+    lr581_test.go:41: LR581 trace source=source-b mib=8 sha=180d960fe7bd33f4ba1713892050b1af5b16b60b70b42d4c4fa18f63f4565676 chunk=68880 stored=31143 offset=849112 codec=2
+    lr581_test.go:41: LR581 trace source=source-b mib=8 sha=05266e4c75bf6ae0c3f6ba6bc6c2203c5a21e2babcf3de1d194ba679ef9685c1 chunk=214977 stored=99072 offset=952978 codec=2
+    lr581_test.go:41: LR581 trace source=source-b mib=8 sha=e0c549df2abb1d7aeb7a2e1aa0ef2de872e761384f31c56235c069a8b8d74f6e chunk=262144 stored=110130 offset=1206304 codec=2
+    lr581_test.go:41: LR581 trace source=source-b mib=8 sha=b60df6b6c97aac9c58353d80c2879040417d9ef6b3306a6690b443250206df70 chunk=150263 stored=38052 offset=1468448 codec=2
+    lr581_test.go:41: LR581 trace source=source-b mib=8 sha=574b6a2ac1163d53d2c935268f1d8be9f184624c06e343b4b4a05a9a9140b0c1 chunk=86232 stored=55633 offset=1618711 codec=2
+    lr581_test.go:41: LR581 trace source=source-b mib=8 sha=3ad51b2aad5501172d512902b8656a359dfd6fd64a77d4e54fbef8d66096e870 chunk=77523 stored=52721 offset=1877162 codec=2
+    lr581_test.go:64: LR581 row source=source-b width=4096 mib=8 pair=0 arm=0 burst=0 ns=1850017 calls=24 bytes=213277 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=4096 mib=8 pair=0 arm=0 burst=1 ns=5938084 calls=12 bytes=706803 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=4096 mib=8 pair=0 arm=0 burst=2 ns=88011 calls=0 bytes=0 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=4096 mib=8 pair=0 arm=0 burst=3 ns=60763 calls=0 bytes=0 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=4096 mib=8 pair=0 arm=1 burst=0 ns=1629529 calls=24 bytes=213277 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=4096 mib=8 pair=0 arm=1 burst=1 ns=6780816 calls=12 bytes=706803 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=4096 mib=8 pair=0 arm=1 burst=2 ns=74211 calls=0 bytes=0 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=4096 mib=8 pair=0 arm=1 burst=3 ns=61444 calls=0 bytes=0 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=4096 mib=8 pair=1 arm=1 burst=0 ns=1833087 calls=24 bytes=213277 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=4096 mib=8 pair=1 arm=1 burst=1 ns=5932085 calls=12 bytes=706803 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=4096 mib=8 pair=1 arm=1 burst=2 ns=82764 calls=0 bytes=0 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=4096 mib=8 pair=1 arm=1 burst=3 ns=207734 calls=0 bytes=0 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=4096 mib=8 pair=1 arm=0 burst=0 ns=1419243 calls=24 bytes=213277 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=4096 mib=8 pair=1 arm=0 burst=1 ns=5651144 calls=12 bytes=706803 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=4096 mib=8 pair=1 arm=0 burst=2 ns=85879 calls=0 bytes=0 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=4096 mib=8 pair=1 arm=0 burst=3 ns=61746 calls=0 bytes=0 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=4096 mib=8 pair=2 arm=0 burst=0 ns=1385381 calls=24 bytes=213277 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=4096 mib=8 pair=2 arm=0 burst=1 ns=4551244 calls=12 bytes=706803 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=4096 mib=8 pair=2 arm=0 burst=2 ns=328407 calls=0 bytes=0 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=4096 mib=8 pair=2 arm=0 burst=3 ns=66580 calls=0 bytes=0 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=4096 mib=8 pair=2 arm=1 burst=0 ns=1562320 calls=24 bytes=213277 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=4096 mib=8 pair=2 arm=1 burst=1 ns=4934062 calls=12 bytes=706803 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=4096 mib=8 pair=2 arm=1 burst=2 ns=77679 calls=0 bytes=0 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=4096 mib=8 pair=2 arm=1 burst=3 ns=345717 calls=0 bytes=0 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=4096 mib=8 pair=3 arm=1 burst=0 ns=1507447 calls=24 bytes=213277 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=4096 mib=8 pair=3 arm=1 burst=1 ns=6207458 calls=12 bytes=706803 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=4096 mib=8 pair=3 arm=1 burst=2 ns=74322 calls=0 bytes=0 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=4096 mib=8 pair=3 arm=1 burst=3 ns=61159 calls=0 bytes=0 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=4096 mib=8 pair=3 arm=0 burst=0 ns=1504505 calls=24 bytes=213277 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=4096 mib=8 pair=3 arm=0 burst=1 ns=5127144 calls=12 bytes=706803 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=4096 mib=8 pair=3 arm=0 burst=2 ns=223998 calls=0 bytes=0 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=4096 mib=8 pair=3 arm=0 burst=3 ns=58689 calls=0 bytes=0 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=4096 mib=8 pair=4 arm=0 burst=0 ns=1471620 calls=24 bytes=213277 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=4096 mib=8 pair=4 arm=0 burst=1 ns=5386257 calls=12 bytes=706803 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=4096 mib=8 pair=4 arm=0 burst=2 ns=139158 calls=0 bytes=0 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=4096 mib=8 pair=4 arm=0 burst=3 ns=63127 calls=0 bytes=0 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=4096 mib=8 pair=4 arm=1 burst=0 ns=1822698 calls=24 bytes=213277 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=4096 mib=8 pair=4 arm=1 burst=1 ns=5014020 calls=12 bytes=706803 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=4096 mib=8 pair=4 arm=1 burst=2 ns=66800 calls=0 bytes=0 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=4096 mib=8 pair=4 arm=1 burst=3 ns=60030 calls=0 bytes=0 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=49152 mib=8 pair=0 arm=0 burst=0 ns=3564624 calls=24 bytes=409227 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=49152 mib=8 pair=0 arm=0 burst=1 ns=5458704 calls=12 bytes=706803 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=49152 mib=8 pair=0 arm=0 burst=2 ns=203197 calls=0 bytes=0 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=49152 mib=8 pair=0 arm=0 burst=3 ns=246422 calls=0 bytes=0 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=49152 mib=8 pair=0 arm=1 burst=0 ns=3318918 calls=24 bytes=409227 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=49152 mib=8 pair=0 arm=1 burst=1 ns=4859050 calls=12 bytes=706803 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=49152 mib=8 pair=0 arm=1 burst=2 ns=318630 calls=0 bytes=0 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=49152 mib=8 pair=0 arm=1 burst=3 ns=123606 calls=0 bytes=0 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=49152 mib=8 pair=1 arm=1 burst=0 ns=2756526 calls=24 bytes=409227 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=49152 mib=8 pair=1 arm=1 burst=1 ns=5256590 calls=12 bytes=706803 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=49152 mib=8 pair=1 arm=1 burst=2 ns=326374 calls=0 bytes=0 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=49152 mib=8 pair=1 arm=1 burst=3 ns=96197 calls=0 bytes=0 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=49152 mib=8 pair=1 arm=0 burst=0 ns=2667448 calls=24 bytes=409227 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=49152 mib=8 pair=1 arm=0 burst=1 ns=5335375 calls=12 bytes=706803 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=49152 mib=8 pair=1 arm=0 burst=2 ns=290035 calls=0 bytes=0 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=49152 mib=8 pair=1 arm=0 burst=3 ns=151828 calls=0 bytes=0 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=49152 mib=8 pair=2 arm=0 burst=0 ns=2895044 calls=24 bytes=409227 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=49152 mib=8 pair=2 arm=0 burst=1 ns=5685771 calls=12 bytes=706803 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=49152 mib=8 pair=2 arm=0 burst=2 ns=115885 calls=0 bytes=0 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=49152 mib=8 pair=2 arm=0 burst=3 ns=111850 calls=0 bytes=0 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=49152 mib=8 pair=2 arm=1 burst=0 ns=3680434 calls=24 bytes=409227 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=49152 mib=8 pair=2 arm=1 burst=1 ns=5596530 calls=12 bytes=706803 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=49152 mib=8 pair=2 arm=1 burst=2 ns=199952 calls=0 bytes=0 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=49152 mib=8 pair=2 arm=1 burst=3 ns=513220 calls=0 bytes=0 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=49152 mib=8 pair=3 arm=1 burst=0 ns=3259413 calls=24 bytes=409227 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=49152 mib=8 pair=3 arm=1 burst=1 ns=5800427 calls=12 bytes=706803 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=49152 mib=8 pair=3 arm=1 burst=2 ns=106180 calls=0 bytes=0 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=49152 mib=8 pair=3 arm=1 burst=3 ns=281435 calls=0 bytes=0 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=49152 mib=8 pair=3 arm=0 burst=0 ns=3086530 calls=24 bytes=409227 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=49152 mib=8 pair=3 arm=0 burst=1 ns=5745074 calls=12 bytes=706803 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=49152 mib=8 pair=3 arm=0 burst=2 ns=119582 calls=0 bytes=0 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=49152 mib=8 pair=3 arm=0 burst=3 ns=385862 calls=0 bytes=0 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=49152 mib=8 pair=4 arm=0 burst=0 ns=3661649 calls=24 bytes=409227 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=49152 mib=8 pair=4 arm=0 burst=1 ns=7449404 calls=12 bytes=706803 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=49152 mib=8 pair=4 arm=0 burst=2 ns=160175 calls=0 bytes=0 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=49152 mib=8 pair=4 arm=0 burst=3 ns=269528 calls=0 bytes=0 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=49152 mib=8 pair=4 arm=1 burst=0 ns=3234263 calls=24 bytes=409227 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=49152 mib=8 pair=4 arm=1 burst=1 ns=5637690 calls=12 bytes=706803 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=49152 mib=8 pair=4 arm=1 burst=2 ns=283488 calls=0 bytes=0 signed=12
+    lr581_test.go:64: LR581 row source=source-b width=49152 mib=8 pair=4 arm=1 burst=3 ns=526209 calls=0 bytes=0 signed=12
+--- PASS: TestLR581DiverseBlockedHoldout (1.59s)
+    --- PASS: TestLR581DiverseBlockedHoldout/source-a (0.94s)
+        --- PASS: TestLR581DiverseBlockedHoldout/source-a/1 (0.20s)
+        --- PASS: TestLR581DiverseBlockedHoldout/source-a/8 (0.49s)
+    --- PASS: TestLR581DiverseBlockedHoldout/source-b (0.64s)
+        --- PASS: TestLR581DiverseBlockedHoldout/source-b/1 (0.31s)
+        --- PASS: TestLR581DiverseBlockedHoldout/source-b/8 (0.18s)
+PASS
