@@ -5,7 +5,9 @@ package main
 import (
 	"context"
 	"fmt"
+	"maps"
 	"math/rand/v2"
+	"slices"
 	"testing"
 )
 
@@ -120,9 +122,39 @@ func TestDF83CompressOnlyPassYieldsToForeground(t *testing.T) {
 	g1CDCSpecific(t, "layout") // asserts compression of physical raw packs
 	dir := t.TempDir()
 	s, want := df72Segments(t, dir, 400, 6<<10, df72Text)
-	s.fg.enter() // a request in flight for the whole pass
+	// Foreground readers and a writer run through the pass, marked as the
+	// HTTP server marks requests; the windows alternate between modes.
+	stop := make(chan struct{})
+	done := make(chan map[string][]byte)
+	keys := slices.Sorted(maps.Keys(want))
+	go func() {
+		put := map[string][]byte{}
+		for i := 0; ; i++ {
+			select {
+			case <-stop:
+				done <- put
+				return
+			default:
+			}
+			s.fg.enter()
+			k := keys[i%len(keys)]
+			_, got, err := s.GetObject("b", k)
+			if err != nil || string(got) != string(want[k]) {
+				t.Errorf("GET %s during the pass: %v", k, err)
+			}
+			if i%16 == 0 {
+				nk := fmt.Sprintf("fg%05d", i)
+				put[nk] = df72Text(5000+i, 3000)
+				if _, err := s.PutObject("b", nk, put[nk], "text/plain", nil); err != nil {
+					t.Errorf("PUT during the pass: %v", err)
+				}
+			}
+			s.fg.exit()
+		}
+	}()
 	rep, err := s.maintainOnline(context.Background(), df72TestOpts())
-	s.fg.exit()
+	close(stop)
+	maps.Copy(want, <-done)
 	mustOK(t, err)
 	if rep.PacksRetired == 0 || rep.PacksWritten == 0 {
 		t.Fatalf("compress-only pass did no work: %+v", rep)
@@ -130,10 +162,21 @@ func TestDF83CompressOnlyPassYieldsToForeground(t *testing.T) {
 	if rep.OptionalNarrowed == 0 {
 		t.Fatalf("compress-only pass under load was not narrowed: %+v", rep)
 	}
+	s.sealSegments() // the objects written during the pass
+	for i := 0; ; i++ {
+		again, err := s.maintainOnline(context.Background(), df72TestOpts())
+		mustOK(t, err)
+		if again.foundNothing() {
+			break
+		}
+		if i == 3 {
+			t.Fatalf("no convergence after the loaded pass: %+v", again)
+		}
+	}
 	again, err := s.maintainOnline(context.Background(), df72TestOpts())
 	mustOK(t, err)
-	if !again.foundNothing() || again.RawProbeBytes != 0 {
-		t.Fatalf("pass after convergence: %+v", again)
+	if !again.foundNothing() || again.RawProbeBytes != 0 || again.PacksWritten != 0 {
+		t.Fatalf("a converged store was probed or rewritten again: %+v", again)
 	}
 	// Reclaimable work: delete most objects, so the compressed pack is
 	// mostly dead; a pass under load must run at full fan-out.

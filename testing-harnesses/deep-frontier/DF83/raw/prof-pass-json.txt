@@ -1,0 +1,54 @@
+File: zeros3.test
+Build ID: b731678e5d981c7a5de6abec0bfee5308dee9366
+Type: cpu
+Time: 2026-12-12 09:05:17 UTC
+Duration: 1.04s, Total samples = 2.55s (246.06%)
+Showing nodes accounting for 1.28s, 50.20% of 2.55s total
+Dropped 114 nodes (cum <= 0.01s)
+Showing top 45 nodes out of 186
+      flat  flat%   sum%        cum   cum%
+     0.01s  0.39%  0.39%      2.10s 82.35%  zeros3.parallelForState[go.shape.*uint8].func1
+         0     0%  0.39%      1.62s 63.53%  zeros3.(*Store).stageRecordsParallel.func2.3
+         0     0%  0.39%      1.34s 52.55%  zeros3.(*packCompressor).encode
+     0.06s  2.35%  2.75%      1.34s 52.55%  zeros3.(*pdEncoder).Encode
+     0.22s  8.63% 11.37%      0.86s 33.73%  zeros3.(*pdEncoder).write
+         0     0% 11.37%      0.79s 30.98%  zeros3.(*packCompressor).encodePreset
+         0     0% 11.37%      0.65s 25.49%  zeros3.(*Store).casReadH
+         0     0% 11.37%      0.55s 21.57%  zeros3.(*packCompressor).encodeIndependent
+         0     0% 11.37%      0.55s 21.57%  zeros3.(*packCompressor).encodeIndependentBelow
+     0.24s  9.41% 20.78%      0.51s 20.00%  zeros3.pdHuffLens
+     0.02s  0.78% 21.57%      0.48s 18.82%  zeros3.(*packState).readPackedRecord
+         0     0% 21.57%      0.48s 18.82%  zeros3.(*packState).readPackedT (inline)
+         0     0% 21.57%      0.34s 13.33%  testing.tRunner
+         0     0% 21.57%      0.34s 13.33%  zeros3.TestDF83Pass
+     0.33s 12.94% 34.51%      0.33s 12.94%  internal/runtime/syscall/linux.Syscall6
+         0     0% 34.51%      0.32s 12.55%  syscall.RawSyscall6
+         0     0% 34.51%      0.32s 12.55%  syscall.Syscall6
+         0     0% 34.51%      0.32s 12.55%  zeros3.(*Store).maintainOnline
+         0     0% 34.51%      0.32s 12.55%  zeros3.(*Store).maintainPass
+         0     0% 34.51%      0.28s 10.98%  zeros3.(*Store).carryLivePacksOnce.func5
+         0     0% 34.51%      0.28s 10.98%  zeros3.(*Store).casReadExcluding (inline)
+     0.23s  9.02% 43.53%      0.26s 10.20%  zeros3.(*pdEncoder).find
+         0     0% 43.53%      0.24s  9.41%  slices.Sort[go.shape.[]uint64,go.shape.uint64] (inline)
+     0.01s  0.39% 43.92%      0.24s  9.41%  slices.pdqsortOrdered[go.shape.uint64]
+     0.01s  0.39% 44.31%      0.19s  7.45%  zeros3.decodePackPayloadD
+         0     0% 44.31%      0.18s  7.06%  internal/poll.(*FD).Pread
+         0     0% 44.31%      0.18s  7.06%  os.(*File).ReadAt
+         0     0% 44.31%      0.18s  7.06%  os.(*File).pread (inline)
+         0     0% 44.31%      0.18s  7.06%  syscall.Open (inline)
+         0     0% 44.31%      0.18s  7.06%  syscall.openat
+         0     0% 44.31%      0.18s  7.06%  zeros3.(*Store).carryLivePacks
+     0.02s  0.78% 45.10%      0.18s  7.06%  zeros3.(*Store).carryLivePacksOnce
+     0.01s  0.39% 45.49%      0.18s  7.06%  zeros3.(*Store).carryLivePacksOnce.func11
+         0     0% 45.49%      0.18s  7.06%  zeros3.(*packFile).ReadAt
+     0.01s  0.39% 45.88%      0.16s  6.27%  zeros3.(*Store).carryLivePacksOnce.func4
+         0     0% 45.88%      0.15s  5.88%  internal/poll.(*FD).Pread.func1 (inline)
+         0     0% 45.88%      0.15s  5.88%  internal/poll.ignoringEINTR2[go.shape.int] (inline)
+         0     0% 45.88%      0.15s  5.88%  syscall.Pread (inline)
+         0     0% 45.88%      0.15s  5.88%  syscall.pread
+     0.11s  4.31% 50.20%      0.13s  5.10%  slices.partitionOrdered[go.shape.uint64]
+         0     0% 50.20%      0.12s  4.71%  zeros3.(*Store).casReadH.func1
+         0     0% 50.20%      0.10s  3.92%  os.Open (inline)
+         0     0% 50.20%      0.10s  3.92%  os.OpenFile
+         0     0% 50.20%      0.10s  3.92%  os.ReadFile
+         0     0% 50.20%      0.10s  3.92%  os.ignoringEINTR (inline)
