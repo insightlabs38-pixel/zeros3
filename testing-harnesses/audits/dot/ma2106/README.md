@@ -12,7 +12,8 @@ change; compiled data still uses the same configured resident cap.
 [MA2104](../ma2104/) preserved that saving after sparse activity and avoided
 nearly all progressive-append traffic, at a 9–13 KB full-history
 retained cost. That tradeoff is cache metadata, not whole-store RSS
-or a throughput promise. A separate saturated CPU control is pending.
+or a throughput promise. [MA2111](../ma2111/) found near-parity hot/loop
+bookkeeping and minor extra CPU in a frequent-purge stress case.
 
 Six focus and four race cases include native wrap and resets,
 concurrent purge, exact release proofs, 54 signed lifecycle results,

@@ -1,0 +1,84 @@
+=== RUN   TestMA2111HistoryCpuControls
+=== RUN   TestMA2111HistoryCpuControls/mostly-hit
+    ma2111_test.go:75: MA2111 row case=mostly-hit pair=0 mode=0 requests=262144 continued=131072 hits=261952 first=96 cpu=19970000 wall=19742899 alloc=258736
+    ma2111_test.go:75: MA2111 row case=mostly-hit pair=0 mode=3 requests=262144 continued=131072 hits=261952 first=96 cpu=20256000 wall=20006566 alloc=71360
+    ma2111_test.go:75: MA2111 row case=mostly-hit pair=1 mode=3 requests=262144 continued=131072 hits=261952 first=96 cpu=20504000 wall=20341843 alloc=71344
+    ma2111_test.go:75: MA2111 row case=mostly-hit pair=1 mode=0 requests=262144 continued=131072 hits=261952 first=96 cpu=20274000 wall=20204134 alloc=258736
+    ma2111_test.go:75: MA2111 row case=mostly-hit pair=2 mode=0 requests=262144 continued=131072 hits=261952 first=96 cpu=19925000 wall=19838594 alloc=258736
+    ma2111_test.go:75: MA2111 row case=mostly-hit pair=2 mode=3 requests=262144 continued=131072 hits=261952 first=96 cpu=19653000 wall=19601377 alloc=71344
+    ma2111_test.go:75: MA2111 row case=mostly-hit pair=3 mode=3 requests=262144 continued=131072 hits=261952 first=96 cpu=19454000 wall=19310608 alloc=71376
+    ma2111_test.go:75: MA2111 row case=mostly-hit pair=3 mode=0 requests=262144 continued=131072 hits=261952 first=96 cpu=19288000 wall=19200481 alloc=258736
+    ma2111_test.go:75: MA2111 row case=mostly-hit pair=4 mode=0 requests=262144 continued=131072 hits=261952 first=96 cpu=19478000 wall=19384749 alloc=258736
+    ma2111_test.go:75: MA2111 row case=mostly-hit pair=4 mode=3 requests=262144 continued=131072 hits=261952 first=96 cpu=19475000 wall=19386432 alloc=71344
+    ma2111_test.go:75: MA2111 row case=mostly-hit pair=5 mode=3 requests=262144 continued=131072 hits=261952 first=96 cpu=23227000 wall=23034232 alloc=71344
+    ma2111_test.go:75: MA2111 row case=mostly-hit pair=5 mode=0 requests=262144 continued=131072 hits=261952 first=96 cpu=21714000 wall=21605317 alloc=258736
+    ma2111_test.go:75: MA2111 row case=mostly-hit pair=6 mode=0 requests=262144 continued=131072 hits=261952 first=96 cpu=19917000 wall=19872315 alloc=258736
+    ma2111_test.go:75: MA2111 row case=mostly-hit pair=6 mode=3 requests=262144 continued=131072 hits=261952 first=96 cpu=21283000 wall=21157362 alloc=71344
+    ma2111_test.go:75: MA2111 row case=mostly-hit pair=7 mode=3 requests=262144 continued=131072 hits=261952 first=96 cpu=20868000 wall=20704910 alloc=71344
+    ma2111_test.go:75: MA2111 row case=mostly-hit pair=7 mode=0 requests=262144 continued=131072 hits=261952 first=96 cpu=20558000 wall=20470737 alloc=258736
+    ma2111_test.go:75: MA2111 row case=mostly-hit pair=8 mode=0 requests=262144 continued=131072 hits=261952 first=96 cpu=21391000 wall=21298435 alloc=258736
+    ma2111_test.go:75: MA2111 row case=mostly-hit pair=8 mode=3 requests=262144 continued=131072 hits=261952 first=96 cpu=20606000 wall=20507077 alloc=71344
+=== RUN   TestMA2111HistoryCpuControls/saturated-loop
+    ma2111_test.go:75: MA2111 row case=saturated-loop pair=0 mode=0 requests=262144 continued=0 hits=0 first=262144 cpu=64743000 wall=64299784 alloc=1666832
+    ma2111_test.go:75: MA2111 row case=saturated-loop pair=0 mode=3 requests=262144 continued=0 hits=0 first=262144 cpu=54299000 wall=53796436 alloc=2069264
+    ma2111_test.go:75: MA2111 row case=saturated-loop pair=1 mode=3 requests=262144 continued=0 hits=0 first=262144 cpu=55128000 wall=54352675 alloc=1970896
+    ma2111_test.go:75: MA2111 row case=saturated-loop pair=1 mode=0 requests=262144 continued=0 hits=0 first=262144 cpu=55028000 wall=54031631 alloc=1863568
+    ma2111_test.go:75: MA2111 row case=saturated-loop pair=2 mode=0 requests=262144 continued=0 hits=0 first=262144 cpu=55847000 wall=55130348 alloc=1863568
+    ma2111_test.go:75: MA2111 row case=saturated-loop pair=2 mode=3 requests=262144 continued=0 hits=0 first=262144 cpu=56220000 wall=55538139 alloc=1872640
+    ma2111_test.go:75: MA2111 row case=saturated-loop pair=3 mode=3 requests=262144 continued=0 hits=0 first=262144 cpu=53323000 wall=52573422 alloc=2069264
+    ma2111_test.go:75: MA2111 row case=saturated-loop pair=3 mode=0 requests=262144 continued=0 hits=0 first=262144 cpu=60109000 wall=59178011 alloc=1666832
+    ma2111_test.go:75: MA2111 row case=saturated-loop pair=4 mode=0 requests=262144 continued=0 hits=0 first=262144 cpu=55245000 wall=54522721 alloc=2060304
+    ma2111_test.go:75: MA2111 row case=saturated-loop pair=4 mode=3 requests=262144 continued=0 hits=0 first=262144 cpu=57045000 wall=56233567 alloc=1970896
+    ma2111_test.go:75: MA2111 row case=saturated-loop pair=5 mode=3 requests=262144 continued=0 hits=0 first=262144 cpu=57755000 wall=56963132 alloc=1675792
+    ma2111_test.go:75: MA2111 row case=saturated-loop pair=5 mode=0 requests=262144 continued=0 hits=0 first=262144 cpu=58933000 wall=58002824 alloc=1863568
+    ma2111_test.go:75: MA2111 row case=saturated-loop pair=6 mode=0 requests=262144 continued=0 hits=0 first=262144 cpu=58841000 wall=57962058 alloc=1765200
+    ma2111_test.go:75: MA2111 row case=saturated-loop pair=6 mode=3 requests=262144 continued=0 hits=0 first=262144 cpu=56254000 wall=55739266 alloc=1872528
+    ma2111_test.go:75: MA2111 row case=saturated-loop pair=7 mode=3 requests=262144 continued=0 hits=0 first=262144 cpu=59673000 wall=58886882 alloc=1872528
+    ma2111_test.go:75: MA2111 row case=saturated-loop pair=7 mode=0 requests=262144 continued=0 hits=0 first=262144 cpu=55367000 wall=54686629 alloc=1863568
+    ma2111_test.go:75: MA2111 row case=saturated-loop pair=8 mode=0 requests=262144 continued=0 hits=0 first=262144 cpu=57808000 wall=55885447 alloc=1666832
+    ma2111_test.go:75: MA2111 row case=saturated-loop pair=8 mode=3 requests=262144 continued=0 hits=0 first=262144 cpu=165469000 wall=159652392 alloc=2069264
+=== RUN   TestMA2111HistoryCpuControls/short-lived
+    ma2111_test.go:75: MA2111 row case=short-lived pair=0 mode=0 requests=131072 continued=65472 hits=114688 first=8192 cpu=179841000 wall=151192556 alloc=6468352
+    ma2111_test.go:75: MA2111 row case=short-lived pair=0 mode=3 requests=131072 continued=65472 hits=114688 first=8192 cpu=27709000 wall=23390279 alloc=6277344
+    ma2111_test.go:75: MA2111 row case=short-lived pair=1 mode=3 requests=131072 continued=65472 hits=114688 first=8192 cpu=19613000 wall=16710637 alloc=6277456
+    ma2111_test.go:75: MA2111 row case=short-lived pair=1 mode=0 requests=131072 continued=65472 hits=114688 first=8192 cpu=22581000 wall=20029532 alloc=6468336
+    ma2111_test.go:75: MA2111 row case=short-lived pair=2 mode=0 requests=131072 continued=65472 hits=114688 first=8192 cpu=27577000 wall=24617549 alloc=6468576
+    ma2111_test.go:75: MA2111 row case=short-lived pair=2 mode=3 requests=131072 continued=65472 hits=114688 first=8192 cpu=26411000 wall=24826705 alloc=6277440
+    ma2111_test.go:75: MA2111 row case=short-lived pair=3 mode=3 requests=131072 continued=65472 hits=114688 first=8192 cpu=20009000 wall=17349295 alloc=6277232
+    ma2111_test.go:75: MA2111 row case=short-lived pair=3 mode=0 requests=131072 continued=65472 hits=114688 first=8192 cpu=29187000 wall=26300884 alloc=6468304
+    ma2111_test.go:75: MA2111 row case=short-lived pair=4 mode=0 requests=131072 continued=65472 hits=114688 first=8192 cpu=26564000 wall=24508655 alloc=6468352
+    ma2111_test.go:75: MA2111 row case=short-lived pair=4 mode=3 requests=131072 continued=65472 hits=114688 first=8192 cpu=20314000 wall=17020540 alloc=6277344
+    ma2111_test.go:75: MA2111 row case=short-lived pair=5 mode=3 requests=131072 continued=65472 hits=114688 first=8192 cpu=18975000 wall=16159371 alloc=6277456
+    ma2111_test.go:75: MA2111 row case=short-lived pair=5 mode=0 requests=131072 continued=65472 hits=114688 first=8192 cpu=16814000 wall=15054629 alloc=6468448
+    ma2111_test.go:75: MA2111 row case=short-lived pair=6 mode=0 requests=131072 continued=65472 hits=114688 first=8192 cpu=19411000 wall=17254557 alloc=6468448
+    ma2111_test.go:75: MA2111 row case=short-lived pair=6 mode=3 requests=131072 continued=65472 hits=114688 first=8192 cpu=17997000 wall=15927661 alloc=6277264
+    ma2111_test.go:75: MA2111 row case=short-lived pair=7 mode=3 requests=131072 continued=65472 hits=114688 first=8192 cpu=20095000 wall=18178675 alloc=6277232
+    ma2111_test.go:75: MA2111 row case=short-lived pair=7 mode=0 requests=131072 continued=65472 hits=114688 first=8192 cpu=18773000 wall=16921405 alloc=6468368
+    ma2111_test.go:75: MA2111 row case=short-lived pair=8 mode=0 requests=131072 continued=65472 hits=114688 first=8192 cpu=22154000 wall=19625141 alloc=6468352
+    ma2111_test.go:75: MA2111 row case=short-lived pair=8 mode=3 requests=131072 continued=65472 hits=114688 first=8192 cpu=19002000 wall=16476734 alloc=6277248
+=== RUN   TestMA2111HistoryCpuControls/saturated-purge
+    ma2111_test.go:75: MA2111 row case=saturated-purge pair=0 mode=0 requests=262144 continued=0 hits=0 first=262144 cpu=121424000 wall=97007236 alloc=62784128
+    ma2111_test.go:75: MA2111 row case=saturated-purge pair=0 mode=3 requests=262144 continued=0 hits=0 first=262144 cpu=124429000 wall=98451761 alloc=62793200
+    ma2111_test.go:75: MA2111 row case=saturated-purge pair=1 mode=3 requests=262144 continued=0 hits=0 first=262144 cpu=105362000 wall=79665479 alloc=62792752
+    ma2111_test.go:75: MA2111 row case=saturated-purge pair=1 mode=0 requests=262144 continued=0 hits=0 first=262144 cpu=107123000 wall=81010445 alloc=62783792
+    ma2111_test.go:75: MA2111 row case=saturated-purge pair=2 mode=0 requests=262144 continued=0 hits=0 first=262144 cpu=104395000 wall=80433773 alloc=62783792
+    ma2111_test.go:75: MA2111 row case=saturated-purge pair=2 mode=3 requests=262144 continued=0 hits=0 first=262144 cpu=108444000 wall=85099422 alloc=62793312
+    ma2111_test.go:75: MA2111 row case=saturated-purge pair=3 mode=3 requests=262144 continued=0 hits=0 first=262144 cpu=116185000 wall=93219140 alloc=62792752
+    ma2111_test.go:75: MA2111 row case=saturated-purge pair=3 mode=0 requests=262144 continued=0 hits=0 first=262144 cpu=89487000 wall=74400154 alloc=62783792
+    ma2111_test.go:75: MA2111 row case=saturated-purge pair=4 mode=0 requests=262144 continued=0 hits=0 first=262144 cpu=93663000 wall=76193302 alloc=62783792
+    ma2111_test.go:75: MA2111 row case=saturated-purge pair=4 mode=3 requests=262144 continued=0 hits=0 first=262144 cpu=105541000 wall=85423896 alloc=62792752
+    ma2111_test.go:75: MA2111 row case=saturated-purge pair=5 mode=3 requests=262144 continued=0 hits=0 first=262144 cpu=116514000 wall=88402467 alloc=62792752
+    ma2111_test.go:75: MA2111 row case=saturated-purge pair=5 mode=0 requests=262144 continued=0 hits=0 first=262144 cpu=124397000 wall=96030799 alloc=62783792
+    ma2111_test.go:75: MA2111 row case=saturated-purge pair=6 mode=0 requests=262144 continued=0 hits=0 first=262144 cpu=118091000 wall=91733224 alloc=62783792
+    ma2111_test.go:75: MA2111 row case=saturated-purge pair=6 mode=3 requests=262144 continued=0 hits=0 first=262144 cpu=109260000 wall=85461142 alloc=62792752
+    ma2111_test.go:75: MA2111 row case=saturated-purge pair=7 mode=3 requests=262144 continued=0 hits=0 first=262144 cpu=108129000 wall=83341201 alloc=62792752
+    ma2111_test.go:75: MA2111 row case=saturated-purge pair=7 mode=0 requests=262144 continued=0 hits=0 first=262144 cpu=100757000 wall=79315490 alloc=62783792
+    ma2111_test.go:75: MA2111 row case=saturated-purge pair=8 mode=0 requests=262144 continued=0 hits=0 first=262144 cpu=94349000 wall=75563588 alloc=62783792
+    ma2111_test.go:75: MA2111 row case=saturated-purge pair=8 mode=3 requests=262144 continued=0 hits=0 first=262144 cpu=116740000 wall=92061107 alloc=62792752
+--- PASS: TestMA2111HistoryCpuControls (3.60s)
+    --- PASS: TestMA2111HistoryCpuControls/mostly-hit (0.38s)
+    --- PASS: TestMA2111HistoryCpuControls/saturated-loop (1.14s)
+    --- PASS: TestMA2111HistoryCpuControls/short-lived (0.52s)
+    --- PASS: TestMA2111HistoryCpuControls/saturated-purge (1.55s)
+PASS
+ok  	zeros3	3.621s
