@@ -1,0 +1,78 @@
+MA2160 integrated reader and grouped-authority I/O portfolio; run.exit=0
+144 proof envelope/layout rows identical; 54 exact signed responses.
+Focus:
+--- PASS: TestMA2053ReleaseEnvelopeAndLayout (7.46s)
+--- PASS: TestMA2063SignedReleaseLifecycle (2.63s)
+--- PASS: TestMA2070DictionaryViewShape (0.00s)
+--- PASS: TestMA2078NativeFrameBudget (1.22s)
+--- PASS: TestMA2087OffsetWidthBoundaries (0.00s)
+--- PASS: TestMA2095AuthorityPieceCapsAndIdentity (0.02s)
+--- PASS: TestMA2105LazyPinWorkerExact (0.01s)
+--- PASS: TestMA2106BoundedLazyHistories (0.01s)
+--- PASS: TestMA2113SealedJ1Exact (0.03s)
+--- PASS: TestMA2117ProducerStampedSourceExact (0.03s)
+--- PASS: TestMA2123ShortSealWriterExact (0.01s)
+--- PASS: TestMA2127SealVerificationOrder (0.00s)
+--- PASS: TestMA2135AuthorityTailAcrossRealGroupRollover (0.10s)
+--- PASS: TestMA2145OversizedNormalGroupReopen (0.09s)
+--- PASS: TestMA2148CompactionRetainsDecidingTomb (0.01s)
+--- PASS: TestMA2155SealedScratchDoesNotEscapeReload (0.07s)
+--- PASS: TestMA2159NativeSealMatchesStock (0.08s)
+--- PASS: TestAuthorityDeltaLifecycleAndReclaim (0.80s)
+--- PASS: TestAuthorityRepFormAcrossStructuralKinds (1.53s)
+--- PASS: TestAuthorityPublishRefusesIncompleteClosure (0.01s)
+--- PASS: TestB9GroupedLifecycle (0.39s)
+--- PASS: TestB9MixedLegacyAndGrouped (0.30s)
+--- PASS: TestB9OnlineMaintenance (0.21s)
+--- PASS: TestB9ConcurrentGrouped (1.59s)
+--- PASS: TestB9CrossProcess (0.10s)
+--- PASS: TestB9ActiveGroupReclaimed (0.03s)
+--- PASS: TestDF40SealRoundTrip (0.08s)
+--- PASS: TestDF40SealConcurrent (0.08s)
+--- PASS: TestDF42WindowedShared (6.24s)
+--- PASS: TestDF45ProducerIdentity (3.87s)
+--- PASS: TestDF50ConcurrentPurge (0.04s)
+Race:
+--- PASS: TestMA2063SignedReleaseLifecycle (26.93s)
+--- PASS: TestMA2070DictionaryViewShape (0.01s)
+--- PASS: TestMA2078NativeFrameBudget (13.86s)
+--- PASS: TestMA2087OffsetWidthBoundaries (0.00s)
+--- PASS: TestMA2095AuthorityPieceCapsAndIdentity (0.27s)
+--- PASS: TestMA2105LazyPinWorkerExact (0.06s)
+--- PASS: TestMA2106BoundedLazyHistories (0.03s)
+--- PASS: TestMA2113SealedJ1Exact (0.14s)
+--- PASS: TestMA2117ProducerStampedSourceExact (0.07s)
+--- PASS: TestMA2123ShortSealWriterExact (0.05s)
+--- PASS: TestMA2127SealVerificationOrder (0.00s)
+--- PASS: TestMA2135AuthorityTailAcrossRealGroupRollover (0.90s)
+--- PASS: TestMA2145OversizedNormalGroupReopen (0.69s)
+--- PASS: TestMA2148CompactionRetainsDecidingTomb (0.01s)
+--- PASS: TestMA2155SealedScratchDoesNotEscapeReload (0.25s)
+--- PASS: TestMA2159NativeSealMatchesStock (0.24s)
+--- PASS: TestAuthorityDeltaLifecycleAndReclaim (6.22s)
+--- PASS: TestAuthorityRepFormAcrossStructuralKinds (6.69s)
+--- PASS: TestAuthorityPublishRefusesIncompleteClosure (0.07s)
+--- PASS: TestB9GroupedLifecycle (3.37s)
+--- PASS: TestB9MixedLegacyAndGrouped (2.62s)
+--- PASS: TestB9OnlineMaintenance (1.94s)
+--- PASS: TestB9ConcurrentGrouped (2.07s)
+--- PASS: TestB9CrossProcess (1.66s)
+--- PASS: TestB9ActiveGroupReclaimed (0.13s)
+--- PASS: TestDF40SealRoundTrip (0.72s)
+--- PASS: TestDF40SealConcurrent (0.63s)
+--- PASS: TestDF50ConcurrentPurge (0.38s)
+Linux builds:
+amd64 9ee9bffe01e0968974894bbc6f2b1a32525f049d738914822ce9ee85aa7fa683
+arm64 6470401374e4855298ef4c8819cd09e98e83f22b78ebc5da7acbd757bb111707
+Fresh pinned application:
+patching file zeros3.go
+patching file zeros3_df42_test.go
+6690e1207cd94671e219d81af84336efe8e7dd3f
+e94c9ffeb7ff6e0edba7010c5b7e0e0d20f33bcd
+Raw log SHA-256:
+c2aa659251484cc56d41e895f8a60a75123d5aebd1c425f9d4e98815e76c27ce  raw/focus.log
+a4dae95a302716bccd8e1aa091704eb304ad6f9adb94ff33da6eb0c35d9322fb  raw/race.log
+bbab0f5f575d24ff1a45640eef6197150fde5e4223776d3a4652776bd2a5b668  raw/build-amd64.log
+979508f83e03dd0dbf3e59d9bf142c493cc676a0018979a09ddaaf0fe0f356a6  raw/build-arm64.log
+785bc27d96e273d379c3392f6bccd13f345a8c0e693b93971c6b3742046bf046  raw/portable-stage.log
+952b80101287dee25807ea45dd90450f263f0eed887999f681cb3a542cb18760  raw/producer.log

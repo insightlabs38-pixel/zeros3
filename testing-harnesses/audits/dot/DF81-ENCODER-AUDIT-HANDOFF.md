@@ -132,3 +132,12 @@ producer stamp and passes 21 focus and 19 race groups. Do not stack
 these patches. [MA2136](ma2136/) reports exact intermittent-append
 replay: 8,400 signed responses; 27% fewer allocated bytes at 1% dirty
 reads, with the no-append control flat.
+
+## Integrated authority I/O choice
+
+[MA2160](ma2160/) is the current single patch from pristine DF81. It
+includes MA2145 plus qualified seal-open, seal-write, density-aware
+compaction, deciding-tomb and typed closure changes. Apply instead of
+stacking. [MA2162](ma2162/) is a separate wide-publish allocation patch.
+No idle-group policy, checksum algebra, or index-format experiments are
+part of either artifact.

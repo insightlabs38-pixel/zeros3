@@ -49,3 +49,12 @@ with MA2137 and an oversized fallback control. Use as a single bundle
 instead of stacking. Compaction scratch and placement experiments are
 not included. See [LR685](lr685/) and [LR687](lr687/) for the copied-bytes
 versus occupied-space tradeoff and the no-boundary-crossing control.
+
+## Integrated authority I/O choice
+
+[MA2160](ma2160/) is the current single patch from pristine DF81. It
+includes MA2145 plus qualified seal-open, seal-write, density-aware
+compaction, deciding-tomb and typed closure changes. Apply instead of
+stacking. [MA2162](ma2162/) is a separate wide-publish allocation patch.
+No idle-group policy, checksum algebra, or index-format experiments are
+part of either artifact.
