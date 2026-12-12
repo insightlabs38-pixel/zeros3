@@ -1,0 +1,62 @@
+=== RUN   TestMA2116LargeHashBorderControl
+=== RUN   TestMA2116LargeHashBorderControl/one-block-and-tail
+    ma2116_test.go:102: MA2116 row case=one-block-and-tail rep=0 mode=0 iterations=20 bytes=336726260 calls=340 alloc=41974456 wall=241529240 cpu=265336000
+    ma2116_test.go:102: MA2116 row case=one-block-and-tail rep=0 mode=3 iterations=20 bytes=336726260 calls=340 alloc=41967664 wall=239611037 cpu=260821000
+    ma2116_test.go:102: MA2116 row case=one-block-and-tail rep=0 mode=7 iterations=20 bytes=336726260 calls=340 alloc=41966544 wall=223817347 cpu=242647000
+    ma2116_test.go:102: MA2116 row case=one-block-and-tail rep=1 mode=3 iterations=20 bytes=336726260 calls=340 alloc=41967296 wall=238012155 cpu=255478000
+    ma2116_test.go:102: MA2116 row case=one-block-and-tail rep=1 mode=7 iterations=20 bytes=336726260 calls=340 alloc=41969536 wall=375866246 cpu=440472000
+    ma2116_test.go:102: MA2116 row case=one-block-and-tail rep=1 mode=0 iterations=20 bytes=336726260 calls=340 alloc=41971528 wall=413242409 cpu=588755000
+    ma2116_test.go:102: MA2116 row case=one-block-and-tail rep=2 mode=7 iterations=20 bytes=336726260 calls=340 alloc=41965952 wall=231763898 cpu=264663000
+    ma2116_test.go:102: MA2116 row case=one-block-and-tail rep=2 mode=0 iterations=20 bytes=336726260 calls=340 alloc=41966000 wall=218506590 cpu=237357000
+    ma2116_test.go:102: MA2116 row case=one-block-and-tail rep=2 mode=3 iterations=20 bytes=336726260 calls=340 alloc=41965632 wall=221911003 cpu=239894000
+    ma2116_test.go:102: MA2116 row case=one-block-and-tail rep=3 mode=0 iterations=20 bytes=336726260 calls=340 alloc=41966064 wall=229877616 cpu=247841000
+    ma2116_test.go:102: MA2116 row case=one-block-and-tail rep=3 mode=3 iterations=20 bytes=336726260 calls=340 alloc=41968768 wall=226194564 cpu=244192000
+    ma2116_test.go:102: MA2116 row case=one-block-and-tail rep=3 mode=7 iterations=20 bytes=336726260 calls=340 alloc=41965952 wall=224952688 cpu=252274000
+    ma2116_test.go:102: MA2116 row case=one-block-and-tail rep=4 mode=3 iterations=20 bytes=336726260 calls=340 alloc=41965632 wall=233880346 cpu=257201000
+    ma2116_test.go:102: MA2116 row case=one-block-and-tail rep=4 mode=7 iterations=20 bytes=336726260 calls=340 alloc=41965952 wall=458215454 cpu=577121000
+    ma2116_test.go:102: MA2116 row case=one-block-and-tail rep=4 mode=0 iterations=20 bytes=336726260 calls=340 alloc=41966000 wall=276700433 cpu=309772000
+    ma2116_test.go:102: MA2116 row case=one-block-and-tail rep=5 mode=7 iterations=20 bytes=336726260 calls=340 alloc=41965952 wall=239128675 cpu=267603000
+    ma2116_test.go:102: MA2116 row case=one-block-and-tail rep=5 mode=0 iterations=20 bytes=336726260 calls=340 alloc=41965952 wall=238265719 cpu=259648000
+    ma2116_test.go:102: MA2116 row case=one-block-and-tail rep=5 mode=3 iterations=20 bytes=336726260 calls=340 alloc=41965632 wall=272308748 cpu=293374000
+    ma2116_test.go:102: MA2116 row case=one-block-and-tail rep=6 mode=0 iterations=20 bytes=336726260 calls=340 alloc=41965952 wall=232482616 cpu=256995000
+    ma2116_test.go:102: MA2116 row case=one-block-and-tail rep=6 mode=3 iterations=20 bytes=336726260 calls=340 alloc=41965632 wall=246118423 cpu=268351000
+    ma2116_test.go:102: MA2116 row case=one-block-and-tail rep=6 mode=7 iterations=20 bytes=336726260 calls=340 alloc=41965952 wall=234258031 cpu=263497000
+    ma2116_test.go:102: MA2116 row case=one-block-and-tail rep=7 mode=3 iterations=20 bytes=336726260 calls=340 alloc=41965632 wall=251406906 cpu=272904000
+    ma2116_test.go:102: MA2116 row case=one-block-and-tail rep=7 mode=7 iterations=20 bytes=336726260 calls=340 alloc=41965952 wall=431244022 cpu=544744000
+    ma2116_test.go:102: MA2116 row case=one-block-and-tail rep=7 mode=0 iterations=20 bytes=336726260 calls=340 alloc=41965952 wall=225201734 cpu=247719000
+    ma2116_test.go:102: MA2116 row case=one-block-and-tail rep=8 mode=7 iterations=20 bytes=336726260 calls=340 alloc=41965952 wall=226405799 cpu=250431000
+    ma2116_test.go:102: MA2116 row case=one-block-and-tail rep=8 mode=0 iterations=20 bytes=336726260 calls=340 alloc=41967872 wall=240458108 cpu=260653000
+    ma2116_test.go:102: MA2116 row case=one-block-and-tail rep=8 mode=3 iterations=20 bytes=336726260 calls=340 alloc=41967552 wall=223426935 cpu=257116000
+=== RUN   TestMA2116LargeHashBorderControl/only-tail
+    ma2116_test.go:102: MA2116 row case=only-tail rep=0 mode=0 iterations=20 bytes=1181940 calls=20 alloc=20987552 wall=3062264 cpu=4216000
+    ma2116_test.go:102: MA2116 row case=only-tail rep=0 mode=3 iterations=20 bytes=1181940 calls=20 alloc=1326432 wall=959145 cpu=1009000
+    ma2116_test.go:102: MA2116 row case=only-tail rep=0 mode=7 iterations=20 bytes=1181940 calls=20 alloc=1326752 wall=884663 cpu=914000
+    ma2116_test.go:102: MA2116 row case=only-tail rep=1 mode=3 iterations=20 bytes=1181940 calls=20 alloc=1326432 wall=851423 cpu=887000
+    ma2116_test.go:102: MA2116 row case=only-tail rep=1 mode=7 iterations=20 bytes=1181940 calls=20 alloc=1326752 wall=845283 cpu=874000
+    ma2116_test.go:102: MA2116 row case=only-tail rep=1 mode=0 iterations=20 bytes=1181940 calls=20 alloc=20987552 wall=4179643 cpu=6438000
+    ma2116_test.go:102: MA2116 row case=only-tail rep=2 mode=7 iterations=20 bytes=1181940 calls=20 alloc=1326752 wall=949551 cpu=979000
+    ma2116_test.go:102: MA2116 row case=only-tail rep=2 mode=0 iterations=20 bytes=1181940 calls=20 alloc=20987552 wall=3483343 cpu=5053000
+    ma2116_test.go:102: MA2116 row case=only-tail rep=2 mode=3 iterations=20 bytes=1181940 calls=20 alloc=1326432 wall=949530 cpu=980000
+    ma2116_test.go:102: MA2116 row case=only-tail rep=3 mode=0 iterations=20 bytes=1181940 calls=20 alloc=20987552 wall=3657212 cpu=5328000
+    ma2116_test.go:102: MA2116 row case=only-tail rep=3 mode=3 iterations=20 bytes=1181940 calls=20 alloc=1326432 wall=950943 cpu=983000
+    ma2116_test.go:102: MA2116 row case=only-tail rep=3 mode=7 iterations=20 bytes=1181940 calls=20 alloc=1326752 wall=859385 cpu=893000
+    ma2116_test.go:102: MA2116 row case=only-tail rep=4 mode=3 iterations=20 bytes=1181940 calls=20 alloc=1326432 wall=852244 cpu=882000
+    ma2116_test.go:102: MA2116 row case=only-tail rep=4 mode=7 iterations=20 bytes=1181940 calls=20 alloc=1326752 wall=847457 cpu=876000
+    ma2116_test.go:102: MA2116 row case=only-tail rep=4 mode=0 iterations=20 bytes=1181940 calls=20 alloc=20987552 wall=3395511 cpu=5086000
+    ma2116_test.go:102: MA2116 row case=only-tail rep=5 mode=7 iterations=20 bytes=1181940 calls=20 alloc=1326752 wall=943071 cpu=972000
+    ma2116_test.go:102: MA2116 row case=only-tail rep=5 mode=0 iterations=20 bytes=1181940 calls=20 alloc=20987552 wall=6781384 cpu=6534000
+    ma2116_test.go:102: MA2116 row case=only-tail rep=5 mode=3 iterations=20 bytes=1181940 calls=20 alloc=1326432 wall=2569882 cpu=2586000
+    ma2116_test.go:102: MA2116 row case=only-tail rep=6 mode=0 iterations=20 bytes=1181940 calls=20 alloc=20987552 wall=9267030 cpu=12830000
+    ma2116_test.go:102: MA2116 row case=only-tail rep=6 mode=3 iterations=20 bytes=1181940 calls=20 alloc=1326432 wall=986867 cpu=1020000
+    ma2116_test.go:102: MA2116 row case=only-tail rep=6 mode=7 iterations=20 bytes=1181940 calls=20 alloc=1326752 wall=884362 cpu=914000
+    ma2116_test.go:102: MA2116 row case=only-tail rep=7 mode=3 iterations=20 bytes=1181940 calls=20 alloc=1326432 wall=864312 cpu=902000
+    ma2116_test.go:102: MA2116 row case=only-tail rep=7 mode=7 iterations=20 bytes=1181940 calls=20 alloc=1326752 wall=1053488 cpu=1084000
+    ma2116_test.go:102: MA2116 row case=only-tail rep=7 mode=0 iterations=20 bytes=1181940 calls=20 alloc=20987552 wall=4546331 cpu=6817000
+    ma2116_test.go:102: MA2116 row case=only-tail rep=8 mode=7 iterations=20 bytes=1181940 calls=20 alloc=1326752 wall=933947 cpu=968000
+    ma2116_test.go:102: MA2116 row case=only-tail rep=8 mode=0 iterations=20 bytes=1181940 calls=20 alloc=20987552 wall=4486931 cpu=6542000
+    ma2116_test.go:102: MA2116 row case=only-tail rep=8 mode=3 iterations=20 bytes=1181940 calls=20 alloc=1326432 wall=1076822 cpu=1114000
+--- PASS: TestMA2116LargeHashBorderControl (7.41s)
+    --- PASS: TestMA2116LargeHashBorderControl/one-block-and-tail (7.18s)
+    --- PASS: TestMA2116LargeHashBorderControl/only-tail (0.08s)
+PASS
+ok  	zeros3	7.428s

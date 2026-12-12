@@ -22,3 +22,8 @@ normal/concurrent journal sealing, exact signed release lifecycle,
 and producer signature checks. Six focus and four race groups,
 both Linux builds and clean pinned application. Producer closure
 digests unchanged.
+
+[MA2112](../ma2112/) confirmed the allocation reduction on an actual
+reopened J1 cursor at the default block size. [MA2116](../ma2116/)
+did not reproduce MA2114's intermediate-lane slowdown in a longer
+holdout and confirmed the short-tail benefit.
