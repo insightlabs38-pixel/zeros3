@@ -1,0 +1,57 @@
+ma2019/raw/producer.log:=== RUN   TestDF45ProducerIdentity
+ma2019/raw/producer.log:--- PASS: TestDF45ProducerIdentity (4.38s)
+ma2019/raw/producer.log:PASS
+ma2019/raw/focus.log:=== RUN   TestMA2019DryRecallSelectionExact
+ma2019/raw/focus.log:    ma2019_test.go:66: MA2019 dry all packs=36 ids=0 alloc_old=7.00 alloc_new=0.00
+ma2019/raw/focus.log:    ma2019_test.go:66: MA2019 dry wide packs=36 ids=124 alloc_old=2.00 alloc_new=3.00
+ma2019/raw/focus.log:    ma2019_test.go:66: MA2019 dry small packs=36 ids=2 alloc_old=2.00 alloc_new=0.00
+ma2019/raw/focus.log:--- PASS: TestMA2019DryRecallSelectionExact (1.39s)
+ma2019/raw/focus.log:=== RUN   TestDF22RemoteOffloadReadRecallCollect
+ma2019/raw/focus.log:--- PASS: TestDF22RemoteOffloadReadRecallCollect (0.47s)
+ma2019/raw/focus.log:=== RUN   TestDF38BundleRetainedWhole
+ma2019/raw/focus.log:--- PASS: TestDF38BundleRetainedWhole (0.42s)
+ma2019/raw/focus.log:=== RUN   TestDF45ProducerIdentity
+ma2019/raw/focus.log:--- PASS: TestDF45ProducerIdentity (4.46s)
+ma2019/raw/focus.log:=== RUN   TestDF80RecallConcurrentAndSpace
+ma2019/raw/focus.log:=== RUN   TestDF80RecallConcurrentAndSpace/serial
+ma2019/raw/focus.log:=== RUN   TestDF80RecallConcurrentAndSpace/x4
+ma2019/raw/focus.log:=== RUN   TestDF80RecallConcurrentAndSpace/x4-room-for-one
+ma2019/raw/focus.log:=== RUN   TestDF80RecallConcurrentAndSpace/x4-no-room
+ma2019/raw/focus.log:--- PASS: TestDF80RecallConcurrentAndSpace (2.42s)
+ma2019/raw/focus.log:PASS
+ma2019/raw/focus.log:ok  	zeros3	9.185s
+ma2019/raw/race.log:=== RUN   TestMA2019DryRecallSelectionExact
+ma2019/raw/race.log:    ma2019_test.go:66: MA2019 dry all packs=36 ids=0 alloc_old=7.00 alloc_new=0.00
+ma2019/raw/race.log:    ma2019_test.go:66: MA2019 dry wide packs=36 ids=124 alloc_old=2.00 alloc_new=3.00
+ma2019/raw/race.log:    ma2019_test.go:66: MA2019 dry small packs=36 ids=2 alloc_old=2.00 alloc_new=0.00
+ma2019/raw/race.log:--- PASS: TestMA2019DryRecallSelectionExact (6.59s)
+ma2019/raw/race.log:=== RUN   TestDF22RemoteOffloadReadRecallCollect
+ma2019/raw/race.log:--- PASS: TestDF22RemoteOffloadReadRecallCollect (3.82s)
+ma2019/raw/race.log:=== RUN   TestDF38BundleRetainedWhole
+ma2019/raw/race.log:--- PASS: TestDF38BundleRetainedWhole (2.74s)
+ma2019/raw/race.log:=== RUN   TestDF80RecallConcurrentAndSpace
+ma2019/raw/race.log:=== RUN   TestDF80RecallConcurrentAndSpace/serial
+ma2019/raw/race.log:=== RUN   TestDF80RecallConcurrentAndSpace/x4
+ma2019/raw/race.log:=== RUN   TestDF80RecallConcurrentAndSpace/x4-room-for-one
+ma2019/raw/race.log:=== RUN   TestDF80RecallConcurrentAndSpace/x4-no-room
+ma2019/raw/race.log:--- PASS: TestDF80RecallConcurrentAndSpace (17.40s)
+ma2019/raw/race.log:PASS
+ma2019/raw/race.log:ok  	zeros3	31.590s
+/tmp/zeros3-build.C0RLE5/zeros3-amd64: go1.27.0
+	path	command-line-arguments
+	build	-buildmode=exe
+	build	-compiler=gc
+	build	CGO_ENABLED=0
+	build	GOARCH=amd64
+	build	GOOS=linux
+	build	GOAMD64=v1
+d651736c7c5e1296fbc317878c9bb1279d73d12131eb60e501ad1049ac49d6b3  /tmp/zeros3-build.C0RLE5/zeros3-amd64
+/tmp/zeros3-build.C0RLE5/zeros3-arm64: go1.27.0
+	path	command-line-arguments
+	build	-buildmode=exe
+	build	-compiler=gc
+	build	CGO_ENABLED=0
+	build	GOARCH=arm64
+	build	GOOS=linux
+	build	GOARM64=v8.0
+3aaf74ee1f9f9e3a6867b312cefe170541ce51e9a016ec721409f8f01e986fd2  /tmp/zeros3-build.C0RLE5/zeros3-arm64

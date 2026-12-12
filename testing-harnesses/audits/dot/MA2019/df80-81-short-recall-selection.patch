@@ -1,0 +1,48 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -51504,14 +51504,30 @@
+ func (s *Store) remoteRecall(ids []string, apply bool) (RemoteRecallReport, error) {
+ 	rep := RemoteRecallReport{DryRun: !apply}
+ 	var todo []packInfo
+-	for _, p := range s.packSnap().packs {
+-		b := remoteBodyAt(p.path)
+-		if b == nil || len(ids) > 0 && !slices.Contains(ids, p.id) {
+-			continue
+-		}
++	packs := s.packSnap().packs
++	add := func(p packInfo) {
+ 		rep.Packs++
+ 		rep.Bytes += p.size
+-		todo = append(todo, p)
++		if apply {
++			todo = append(todo, p)
++		}
++	}
++	if len(ids) <= 32 || len(packs) <= 32 {
++		for _, p := range packs {
++			if remoteBodyAt(p.path) != nil && (len(ids) == 0 || slices.Contains(ids, p.id)) {
++				add(p)
++			}
++		}
++	} else {
++		selected := make(map[string]struct{}, len(ids))
++		for _, id := range ids {
++			selected[id] = struct{}{}
++		}
++		for _, p := range packs {
++			if _, ok := selected[p.id]; ok && remoteBodyAt(p.path) != nil {
++				add(p)
++			}
++		}
+ 	}
+ 	if !apply {
+ 		return rep, nil
+@@ -106321,7 +106337,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1846deaba79b5fff27f7c0ade19d4e17e67963ab8bb0393ab9aa49a15bcc88fd"
++const rgProducerSource = "c6e220734b91c7ac75565f894a23a5b9ec86e136848dded4d2d8f2233ea6b708"
+ 
+ // END rgProducerSource
+ 
