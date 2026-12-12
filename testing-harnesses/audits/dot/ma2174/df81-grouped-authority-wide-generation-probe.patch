@@ -1,0 +1,159 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -91381,6 +91381,12 @@
+ }
+ 
+ func unmarshalAuthRecord(b []byte) (*authRecord, error) {
++	return decodeAuthRecord(b, true)
++}
++
++// A generation-only query keeps every validation but need not retain the
++// decoded sketch, bases and pieces. Representation roots are still parsed.
++func decodeAuthRecord(b []byte, detail bool) (*authRecord, error) {
+ 	if len(b) < 8+32+4 || len(b) > authMaxRecord {
+ 		return nil, errAuthCorrupt
+ 	}
+@@ -91423,9 +91429,13 @@
+ 	if ns > 16 || len(body)-pos < ns*8 {
+ 		return nil, errAuthCorrupt
+ 	}
+-	for i := 0; i < ns; i++ {
+-		r.Sketch = append(r.Sketch, binary.LittleEndian.Uint64(body[pos:]))
+-		pos += 8
++	if detail {
++		for i := 0; i < ns; i++ {
++			r.Sketch = append(r.Sketch, binary.LittleEndian.Uint64(body[pos:]))
++			pos += 8
++		}
++	} else {
++		pos += ns * 8
+ 	}
+ 	if pos >= len(body) {
+ 		return nil, errAuthCorrupt
+@@ -91440,23 +91450,34 @@
+ 			return nil, errAuthCorrupt
+ 		}
+ 		var x xdBaseRef
+-		copy(x.SHA[:], body[pos:])
++		if detail {
++			copy(x.SHA[:], body[pos:])
++		}
+ 		pos += 32
+ 		s, ok := uv()
+ 		if !ok || int64(s) < 1 || int64(s) > authMaxContent {
+ 			return nil, errAuthCorrupt
+ 		}
+ 		x.Size = int64(s)
+-		r.Bases = append(r.Bases, x)
++		if detail {
++			r.Bases = append(r.Bases, x)
++		}
+ 	}
+ 	np, ok := uv()
+ 	if !ok || np > authMaxPieces || np > uint64(len(body)-pos)/33 {
+ 		return nil, errAuthCorrupt
+ 	}
++	// The count and minimum encoded bytes have already been checked.
++	// Bound eager capacity to an ordinary group-sized record.
++	if detail && np > 1 && np <= uint64(agTargetBytes)/33 {
++		r.Pieces = make([]authPiece, 0, np)
++	}
+ 	var psum int64
+ 	for i := uint64(0); i < np; i++ {
+ 		var p authPiece
+-		copy(p.SHA[:], body[pos:])
++		if detail {
++			copy(p.SHA[:], body[pos:])
++		}
+ 		pos += 32
+ 		l, ok := uv()
+ 		if !ok || l < 1 || l > maxPackedChunkBytes {
+@@ -91464,20 +91485,22 @@
+ 		}
+ 		p.Len = int64(l)
+ 		psum += p.Len
+-		r.Pieces = append(r.Pieces, p)
++		if detail {
++			r.Pieces = append(r.Pieces, p)
++		}
+ 	}
+ 	switch r.Form {
+ 	case authFormPin:
+-		if psum != r.Size || len(r.Bases) != 0 || r.Depth != 0 {
++		if psum != r.Size || nb != 0 || r.Depth != 0 {
+ 			return nil, fmt.Errorf("%w: pin lengths", errAuthCorrupt)
+ 		}
+ 	case authFormDelta:
+-		if len(r.Pieces) == 0 || len(r.Bases) == 0 || r.Depth == 0 {
++		if np == 0 || nb == 0 || r.Depth == 0 {
+ 			return nil, fmt.Errorf("%w: delta shape", errAuthCorrupt)
+ 		}
+ 	case authFormRep:
+ 		// B8: a rep may reference bodies (canonical streams); they are its bases and set its depth.
+-		if len(r.Pieces) != 0 || (len(r.Bases) == 0) != (r.Depth == 0) {
++		if np != 0 || (nb == 0) != (r.Depth == 0) {
+ 			return nil, fmt.Errorf("%w: rep shape", errAuthCorrupt)
+ 		}
+ 		rl, ok := uv()
+@@ -91599,6 +91622,18 @@
+ 
+ // authLoad returns the committed record for a content SHA-256, nil when none.
+ func (s *Store) authLoad(sha [32]byte) (*authRecord, error) {
++	return s.authLoadRecord(sha, true)
++}
++
++func (s *Store) authGeneration(sha [32]byte) (uint64, bool, error) {
++	r, err := s.authLoadRecord(sha, false)
++	if err != nil || r == nil {
++		return 0, false, err
++	}
++	return r.Gen, true, nil
++}
++
++func (s *Store) authLoadRecord(sha [32]byte, detail bool) (*authRecord, error) {
+ 	if !s.authMay() {
+ 		return nil, nil
+ 	}
+@@ -91623,7 +91658,7 @@
+ 			return nil, err
+ 		}
+ 	}
+-	r, err := unmarshalAuthRecord(data)
++	r, err := decodeAuthRecord(data, detail)
+ 	if err != nil {
+ 		return nil, fmt.Errorf("body %x: %w", sha[:6], err)
+ 	}
+@@ -106321,7 +106356,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1846deaba79b5fff27f7c0ade19d4e17e67963ab8bb0393ab9aa49a15bcc88fd"
++const rgProducerSource = "8f9d5a9b15e29658faaf1941a59ef1fdbf507f4ce23cf75f3fe8d99685cd873a"
+ 
+ // END rgProducerSource
+ 
+@@ -110946,11 +110981,22 @@
+ 		return err
+ 	}
+ 	err := s.agAppendHooks([][]byte{agFrame(agRecordFrame, data)}, func() error {
+-		cur, err := s.authLoad(rec.SHA)
++		var generation uint64
++		var exists bool
++		var err error
++		if len(rec.Pieces) >= 64 && (rec.Form == authFormPin || rec.Form == authFormDelta) {
++			generation, exists, err = s.authGeneration(rec.SHA)
++		} else {
++			var cur *authRecord
++			cur, err = s.authLoad(rec.SHA)
++			if cur != nil {
++				generation, exists = cur.Gen, true
++			}
++		}
+ 		if err != nil && !(recoverCorrupt && errors.Is(err, errAuthCorrupt)) {
+ 			return err
+ 		}
+-		if (cur == nil && rec.Gen != 1) || (cur != nil && rec.Gen != cur.Gen+1) {
++		if (!exists && rec.Gen != 1) || (exists && rec.Gen != generation+1) {
+ 			return errAuthStale
+ 		}
+ 		return nil

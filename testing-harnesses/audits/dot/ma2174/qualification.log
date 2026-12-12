@@ -1,0 +1,35 @@
+MA2174 standalone validated grouped generation probe; run.exit=0
+144 proof envelope/layout rows identical; 54 exact signed responses.
+Focus:
+--- PASS: TestMA2053ReleaseEnvelopeAndLayout (7.18s)
+--- PASS: TestMA2063SignedReleaseLifecycle (2.44s)
+--- PASS: TestMA2135AuthorityTailAcrossRealGroupRollover (0.19s)
+--- PASS: TestMA2174WideGenerationFenceExact (0.11s)
+--- PASS: TestB9FrameScan (0.00s)
+--- PASS: TestB9GroupedLifecycle (0.34s)
+--- PASS: TestB9MixedLegacyAndGrouped (0.28s)
+--- PASS: TestB9ConcurrentGrouped (1.58s)
+--- PASS: TestB9ActiveGroupReclaimed (0.03s)
+--- PASS: TestDF45ProducerIdentity (4.53s)
+Race:
+--- PASS: TestMA2063SignedReleaseLifecycle (27.36s)
+--- PASS: TestMA2135AuthorityTailAcrossRealGroupRollover (1.47s)
+--- PASS: TestMA2174WideGenerationFenceExact (1.58s)
+--- PASS: TestB9FrameScan (0.02s)
+--- PASS: TestB9GroupedLifecycle (3.99s)
+--- PASS: TestB9MixedLegacyAndGrouped (2.74s)
+--- PASS: TestB9ConcurrentGrouped (2.09s)
+--- PASS: TestB9ActiveGroupReclaimed (0.13s)
+Linux builds:
+amd64 7224985f4f94f86e36f2c74a900243f9af92e47538057707250d43d656a221b8
+arm64 43435e5ab5010c5c28d15653a2ed356c3e8588fff69bda13c099d22366e9f0a8
+Fresh pinned application:
+patching file zeros3.go
+57f2f818c9bb5c1f3255759478299a5c78d5c490
+Raw log SHA-256:
+1469acb749734b261d58aedde3c8fbf068fc642a00f04fa2964c50b855a6cb89  raw/focus.log
+150d2933062598f30f2cbd6c44612194c63c9a441dce0e65471b56dc8e2b69a5  raw/race.log
+df6eb6eb354eb8221ce2d100dbb112fa4bccdb725ab62c3c1f8d60f2b9c12f49  raw/build-amd64.log
+28be7d7295169242d609cf76004b830e6f335e9de9bed03b2365fd1a106db4c3  raw/build-arm64.log
+93a97efb0ffb848c6f36fa00ea8f607b72e926b9e33e34524b7d9823e90815da  raw/portable-stage.log
+e623c314618206b1dcfdfe548d292a434d45023b32d1fb44a2364d14a8d2db81  raw/producer.log
