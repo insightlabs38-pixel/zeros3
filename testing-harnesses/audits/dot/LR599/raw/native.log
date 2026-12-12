@@ -1,0 +1,45 @@
+=== RUN   TestLR599CompressionForecastAgainstStaging
+=== RUN   TestLR599CompressionForecastAgainstStaging/lane=0/seed=0
+    lr599_test.go:101: LR599 row lane=0 seed=0 source_live=2952072 rows=67 sample=142608 prediction=2956708 actual=2956708 sample_ns=197698 stage_ns=10977208
+    lr599_test.go:101: LR599 row lane=0 seed=0 source_live=2623870 rows=55 sample=290136 prediction=2627690 actual=2627690 sample_ns=724036 stage_ns=6141666
+    lr599_test.go:101: LR599 row lane=0 seed=0 source_live=2755059 rows=57 sample=193791 prediction=2759015 actual=2759015 sample_ns=267022 stage_ns=7402695
+    lr599_test.go:101: LR599 row lane=0 seed=0 source_live=2230285 rows=46 sample=138515 prediction=2233493 actual=2233493 sample_ns=245830 stage_ns=6190539
+    lr599_test.go:101: LR599 row lane=0 seed=0 source_live=3214189 rows=65 sample=213329 prediction=3218689 actual=3218689 sample_ns=304138 stage_ns=9024230
+=== RUN   TestLR599CompressionForecastAgainstStaging/lane=0/seed=1
+    lr599_test.go:101: LR599 row lane=0 seed=1 source_live=2755311 rows=64 sample=241159 prediction=2759743 actual=2759743 sample_ns=1890339 stage_ns=69948073
+    lr599_test.go:101: LR599 row lane=0 seed=1 source_live=2951892 rows=62 sample=157383 prediction=2956188 actual=2956188 sample_ns=8342382 stage_ns=82392632
+    lr599_test.go:101: LR599 row lane=0 seed=1 source_live=2230213 rows=44 sample=173391 prediction=2233285 actual=2233285 sample_ns=7687926 stage_ns=33927764
+    lr599_test.go:101: LR599 row lane=0 seed=1 source_live=2623802 rows=54 sample=249888 prediction=2627554 actual=2627554 sample_ns=4141321 stage_ns=21023237
+    lr599_test.go:101: LR599 row lane=0 seed=1 source_live=3214585 rows=76 sample=164028 prediction=3219833 actual=3219833 sample_ns=582158 stage_ns=13090482
+=== RUN   TestLR599CompressionForecastAgainstStaging/lane=1/seed=0
+    lr599_test.go:101: LR599 row lane=1 seed=0 source_live=2865560 rows=39 sample=131072 prediction=206555 actual=253288 sample_ns=1896329 stage_ns=18075791
+    lr599_test.go:101: LR599 row lane=1 seed=0 source_live=2754035 rows=33 sample=131072 prediction=611555 actual=330599 sample_ns=1517827 stage_ns=19906660
+    lr599_test.go:101: LR599 row lane=1 seed=0 source_live=2544709 rows=47 sample=131072 prediction=550476 actual=326927 sample_ns=1755225 stage_ns=19348157
+    lr599_test.go:101: LR599 row lane=1 seed=0 source_live=2628769 rows=32 sample=131072 prediction=421063 actual=267650 sample_ns=1117925 stage_ns=18753201
+    lr599_test.go:101: LR599 row lane=1 seed=0 source_live=2691861 rows=41 sample=311671 prediction=296848 actual=227973 sample_ns=2202059 stage_ns=17134471
+=== RUN   TestLR599CompressionForecastAgainstStaging/lane=1/seed=1
+    lr599_test.go:101: LR599 row lane=1 seed=1 source_live=2511591 rows=36 sample=188209 prediction=667280 actual=207514 sample_ns=2807090 stage_ns=14933340
+    lr599_test.go:101: LR599 row lane=1 seed=1 source_live=2718803 rows=41 sample=131072 prediction=86897 actual=179273 sample_ns=614907 stage_ns=14344417
+    lr599_test.go:101: LR599 row lane=1 seed=1 source_live=2736004 rows=38 sample=383506 prediction=532051 actual=206981 sample_ns=2405725 stage_ns=15285476
+    lr599_test.go:101: LR599 row lane=1 seed=1 source_live=2688354 rows=41 sample=200306 prediction=239332 actual=163196 sample_ns=1216934 stage_ns=14526311
+    lr599_test.go:101: LR599 row lane=1 seed=1 source_live=2810079 rows=57 sample=282677 prediction=466074 actual=212085 sample_ns=1864180 stage_ns=15633620
+=== RUN   TestLR599CompressionForecastAgainstStaging/lane=2/seed=0
+    lr599_test.go:101: LR599 row lane=2 seed=0 source_live=3214265 rows=68 sample=171184 prediction=3218969 actual=2434010 sample_ns=218760 stage_ns=12353937
+    lr599_test.go:101: LR599 row lane=2 seed=0 source_live=2951896 rows=63 sample=245464 prediction=1508651 actual=1996695 sample_ns=782970 stage_ns=10157657
+    lr599_test.go:101: LR599 row lane=2 seed=0 source_live=2623514 rows=46 sample=201859 prediction=1356828 actual=1937220 sample_ns=1540812 stage_ns=12909309
+    lr599_test.go:101: LR599 row lane=2 seed=0 source_live=2229969 rows=39 sample=131072 prediction=482252 actual=1635318 sample_ns=1686111 stage_ns=7682067
+    lr599_test.go:101: LR599 row lane=2 seed=0 source_live=2754671 rows=48 sample=177141 prediction=2758015 actual=1826371 sample_ns=252441 stage_ns=9156209
+=== RUN   TestLR599CompressionForecastAgainstStaging/lane=2/seed=1
+    lr599_test.go:101: LR599 row lane=2 seed=1 source_live=2623694 rows=51 sample=249888 prediction=2627242 actual=1842625 sample_ns=622739 stage_ns=8804533
+    lr599_test.go:101: LR599 row lane=2 seed=1 source_live=2951648 rows=57 sample=145589 prediction=2955604 actual=2100336 sample_ns=276166 stage_ns=9227470
+    lr599_test.go:101: LR599 row lane=2 seed=1 source_live=2230037 rows=40 sample=207744 prediction=2232837 actual=1555769 sample_ns=232029 stage_ns=6620477
+    lr599_test.go:101: LR599 row lane=2 seed=1 source_live=3214297 rows=68 sample=139629 prediction=103230 actual=2311756 sample_ns=542147 stage_ns=9055808
+    lr599_test.go:101: LR599 row lane=2 seed=1 source_live=2754951 rows=54 sample=393104 prediction=1862192 actual=1830650 sample_ns=1195632 stage_ns=9725587
+--- PASS: TestLR599CompressionForecastAgainstStaging (2.96s)
+    --- PASS: TestLR599CompressionForecastAgainstStaging/lane=0/seed=0 (0.49s)
+    --- PASS: TestLR599CompressionForecastAgainstStaging/lane=0/seed=1 (0.72s)
+    --- PASS: TestLR599CompressionForecastAgainstStaging/lane=1/seed=0 (0.48s)
+    --- PASS: TestLR599CompressionForecastAgainstStaging/lane=1/seed=1 (0.41s)
+    --- PASS: TestLR599CompressionForecastAgainstStaging/lane=2/seed=0 (0.42s)
+    --- PASS: TestLR599CompressionForecastAgainstStaging/lane=2/seed=1 (0.43s)
+PASS
