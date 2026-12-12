@@ -1,0 +1,173 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -51162,6 +51162,64 @@
+ 		DiskCorrupt: a.DiskCorrupt - b.DiskCorrupt, DiskEvictions: a.DiskEvictions - b.DiskEvictions, DiskSkips: a.DiskSkips - b.DiskSkips, DiskBytes: a.DiskBytes}
+ }
+ 
++// Bound alternate proof preparation independently of the multipart limit.
++const remoteSingletonProofMax = 2 << 20
++
++func remoteCanBufferSingleton(members int, size, partBytes int64) bool {
++	return members == 1 && size > 0 && size <= remoteSingletonProofMax && size <= partBytes
++}
++
++const (
++	remoteSmallBundleProofMax = 4 << 20
++	remoteSmallBundleMembers  = 16
++	remoteBundleProofMemory   = 256 << 10
++)
++
++func remoteCanBufferGroup(members int, size, partBytes int64) bool {
++	if members == 1 {
++		return remoteCanBufferSingleton(members, size, partBytes)
++	}
++	return members > 1 && members <= remoteSmallBundleMembers && size > 0 && size <= remoteSmallBundleProofMax && size <= partBytes
++}
++
++type remotePreparedPackProof struct {
++	id    packIndexIdentity
++	index []byte
++}
++
++// remotePreparePackProofs proves each sealed pack from the same immutable
++// bytes that will be sent. Hitting the retained-memory cap does not skip a
++// proof: after PUT and independent readback the caller rebuilds the indexes
++// through the ordinary publication path.
++func remotePreparePackProofs(data []byte, members []remoteBundleMember, budget int) ([]remotePreparedPackProof, error) {
++	out := make([]remotePreparedPackProof, len(members))
++	used := 0
++	for i, m := range members {
++		if m.Offset < 0 || m.Size < 0 || m.Offset > int64(len(data)) || m.Size > int64(len(data))-m.Offset {
++			return nil, errors.New("remote: buffered member outside uploaded object")
++		}
++		view := bytes.NewReader(data[m.Offset : m.Offset+m.Size])
++		id, err := readPackIndexIdentity(view, m.Size)
++		if err != nil {
++			return nil, err
++		}
++		ri, err := buildRemoteReadIndex(view, m.Size, m.ID, m.Offset)
++		if err != nil {
++			return nil, err
++		}
++		if out == nil {
++			continue
++		}
++		used += cap(ri)
++		if used > budget {
++			out = nil
++			continue
++		}
++		out[i] = remotePreparedPackProof{id, ri}
++	}
++	return out, nil
++}
++
+ // offloadObject uploads one group as one object, verifies it, and publishes
+ // each member's sidecar and stub.
+ func (s *Store) offloadObject(ctx context.Context, rs *remoteStore, g []offloadMember, online bool) (size, verified, stubs int64, err error) {
+@@ -51193,22 +51251,52 @@
+ 		readers = append(readers, bytes.NewReader(trailer))
+ 		size += int64(len(trailer))
+ 	}
+-	// The object's SHA-256 names a bundle; a single pack keeps its id.
+-	h := sha256.New()
+-	if _, err := io.Copy(h, io.MultiReader(readers...)); err != nil {
+-		return size, 0, 0, err
+-	}
+-	sum := hex.EncodeToString(h.Sum(nil))
+ 	key := "packs/" + g[0].info.id + packFileSuffix
+-	if len(g) > 1 {
+-		key = "bundles/" + sum + remoteBundleSuffix
+-	}
+-	for _, r := range readers {
+-		r.(io.Seeker).Seek(0, io.SeekStart)
+-	}
+-	fireTestHook(hookRemoteBeforeUpload)
+-	if err := rs.upload(ctx, key, io.MultiReader(readers...), size); err != nil {
+-		return size, 0, 0, err
++	var sum string
++	var prepared []remotePreparedPackProof
++	if remoteCanBufferGroup(len(g), size, remotePartBytes) {
++		// As with the ordinary single-PUT path, keep the upload buffer only
++		// through PUT. Independent remote readback still follows.
++		err := func() error {
++			data := make([]byte, int(size))
++			if _, e := io.ReadFull(io.MultiReader(readers...), data); e != nil {
++				return e
++			}
++			var e error
++			prepared, e = remotePreparePackProofs(data, members, remoteBundleProofMemory)
++			if e != nil {
++				return e
++			}
++			check := sha256.Sum256(data)
++			sum = hex.EncodeToString(check[:])
++			if len(g) > 1 {
++				key = "bundles/" + sum + remoteBundleSuffix
++			}
++			fireTestHook(hookRemoteBeforeUpload)
++			_, e = rs.put(ctx, key, "", data)
++			return e
++		}()
++		if err != nil {
++			return size, 0, 0, err
++		}
++	} else {
++		// The object's SHA-256 names a bundle; a single pack keeps its id.
++		h := sha256.New()
++		if _, err := io.Copy(h, io.MultiReader(readers...)); err != nil {
++			return size, 0, 0, err
++		}
++		sum = hex.EncodeToString(h.Sum(nil))
++
++		if len(g) > 1 {
++			key = "bundles/" + sum + remoteBundleSuffix
++		}
++		for _, r := range readers {
++			r.(io.Seeker).Seek(0, io.SeekStart)
++		}
++		fireTestHook(hookRemoteBeforeUpload)
++		if err := rs.upload(ctx, key, io.MultiReader(readers...), size); err != nil {
++			return size, 0, 0, err
++		}
+ 	}
+ 	fireTestHook(hookRemoteAfterUpload)
+ 	// Verification reads the stored object back; neither the ETag nor the
+@@ -51236,14 +51324,20 @@
+ 	}
+ 	dir := tierPackDir(s.root, tierCold)
+ 	for i, m := range g {
+-		id, err := readPackIndexIdentity(files[i], m.info.size)
+-		if err != nil {
+-			return size, size, stubs, err
+-		}
+-		// The read index comes from the local bytes, which must hash to the pack's id.
+-		ri, err := buildRemoteReadIndex(files[i], m.info.size, m.info.id, members[i].Offset)
+-		if err != nil {
+-			return size, size, stubs, err
++		var id packIndexIdentity
++		var ri []byte
++		var err error
++		if prepared != nil {
++			id, ri = prepared[i].id, prepared[i].index
++		} else {
++			id, err = readPackIndexIdentity(files[i], m.info.size)
++			if err != nil {
++				return size, size, stubs, err
++			}
++			ri, err = buildRemoteReadIndex(files[i], m.info.size, m.info.id, members[i].Offset)
++			if err != nil {
++				return size, size, stubs, err
++			}
+ 		}
+ 		if !remoteReadIndexBuild {
+ 			ri = nil
+@@ -106321,7 +106415,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1846deaba79b5fff27f7c0ade19d4e17e67963ab8bb0393ab9aa49a15bcc88fd"
++const rgProducerSource = "67be30e2f9727c46277d5ac17480b58c5281715b21c0f7ba7a08eedca62d24d4"
+ 
+ // END rgProducerSource
+ 

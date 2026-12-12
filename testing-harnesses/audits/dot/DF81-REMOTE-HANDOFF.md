@@ -32,4 +32,10 @@ Larger MA2219 holdout: 192 keys per store, shared versions and snapshot, exact o
 
 The MA2234 suite passed 17 focused and 16 split race checks, with both Linux builds. In the write-index allocation split, direct fill alone cut temporary bytes 15.1% for blocked DEFLATE and 19.5% for LZRC, so the shared decoder was left alone.
 
-MA2236 qualifies the separate <=2 MiB singleton upload buffer path. MA2235 locally supplied 75% fewer raw and 67% fewer LZRC bytes with identical verified origin contents and stub/sidecar hashes. Small multi-pack bundles are still a separate research experiment.
+MA2236 qualifies the separate <=2 MiB singleton upload buffer path. MA2235 locally supplied 75% fewer raw and 67% fewer LZRC bytes with identical verified origin contents and stub/sidecar hashes. The bounded small multi-pack variant is independently qualified in MA2240. Its wider singleton threshold remains experimental.
+
+[MA2240](ma2240/README.md) is a standalone alternate patch from DF81 for bounded
+multi-pack proofs. Seven focused checks, six race checks, both Linux builds.
+Do not stack it on MA2239; it overlaps MA2239's singleton path. [MA2241](ma2241/README.md)
+has real 4 MiB singleton threshold measurements, not a new default.
+[MA2242](ma2242/README.md) ruled out per-manifest batched locator owner queries.
