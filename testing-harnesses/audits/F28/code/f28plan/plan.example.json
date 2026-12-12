@@ -1,0 +1,73 @@
+{
+  "schema": "zeros3.plan/v0",
+  "profile": "balanced",
+  "calibration_sha256_12": "9b2d5f6b2297",
+  "hardware_facts": {
+    "cgroup_cpu_quota": 0,
+    "cgroup_mem_limit": 14338293760,
+    "cpu_model": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+    "exe_sha256_12": "0adf491e97b0",
+    "fs_dev": "254:0",
+    "fs_type": "0xef53",
+    "go": "go1.27.5",
+    "gomaxprocs": 4,
+    "kernel": "6.18.44-fc-v1607",
+    "num_cpu": 4
+  },
+  "workload_facts": {
+    "schema": "zeros3.workload/v0",
+    "logical_gib": 120,
+    "raw_share": 0.6,
+    "sampled_saving": 0.45,
+    "range_ops_per_day": 20000000,
+    "whole_gib_per_day": 40,
+    "foreground_cpu": 0.6,
+    "hot_set_mib": 48
+  },
+  "measured_costs": {
+    "added_decode_us_per_range": 440.26229466759,
+    "cdc_mean_record_bytes": 131072,
+    "deflate_encode_ns_per_byte_max": 20.53661872673563,
+    "inflate_ns_per_byte_max": 3.358934743252487,
+    "pread_4KiB_cold_p99_us": 84.54324999999994,
+    "store_get_4KiB_p99_us": 57.306429999999985
+  },
+  "constraints": {
+    "cache_memory_mib": 32,
+    "tail_factor": 0,
+    "horizon_days": 90
+  },
+  "actions": [
+    {
+      "name": "maintenance.recompress_raw_min_benefit",
+      "value": 0.307,
+      "scope": "online",
+      "incumbent": 0.25,
+      "why": "storage saved over the horizon exceeds encode plus added decode CPU",
+      "predicted_usd_over_horizon": -7.758359178839651
+    },
+    {
+      "name": "cache.chunk_mib",
+      "value": 32,
+      "scope": "reopen",
+      "incumbent": 32,
+      "why": "decoded-record hits dominate; budget member of one process limit"
+    },
+    {
+      "name": "cache.manifest_mib",
+      "value": 0,
+      "scope": "reopen",
+      "incumbent": 32,
+      "why": "no measured benefit at this budget in E2"
+    },
+    {
+      "name": "maintenance.workers",
+      "value": 3,
+      "scope": "online",
+      "incumbent": "GOMAXPROCS/2 (serve)",
+      "why": "CPU capacity minus observed foreground"
+    }
+  ],
+  "confidence": "per-byte costs: CV\u003c=5% across restarts; tail latencies: single-run p99 varies up to 40-80%, so tail bounds use medians of runs",
+  "rollback": "every action is online or reopen-scoped and keeps the store format; the plan records the incumbent values to restore"
+}

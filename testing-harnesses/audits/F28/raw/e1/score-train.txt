@@ -1,0 +1,57 @@
+
+[storage] best per rep: {'0': 5}
+  0              feasible 5/5  median regret    0.00%  max    0.00%
+  0.0625         feasible 5/5  median regret    0.45%  max    0.85%
+  def            feasible 5/5  median regret    4.40%  max    7.27%
+  0.5            feasible 5/5  median regret   16.50%  max   18.87%
+  auto:storage   feasible 5/5  median regret    0.06%  max    0.37%
+  0.125          feasible 5/5  median regret    1.54%  max    2.76%
+  0.25           feasible 5/5  median regret    4.40%  max    7.27%
+  auto:balanced  feasible 5/5  median regret    2.63%  max    4.78%
+  auto:latency   feasible 5/5  median regret  103.50%  max  111.10%
+  off            feasible 5/5  median regret  103.50%  max  111.10%
+  0.375          feasible 5/5  median regret   11.42%  max   13.18%
+
+[balanced] best per rep: {'0': 1, '0.0625': 2, 'auto:balanced': 1, 'auto:storage': 1}
+  0              feasible 5/5  median regret    0.53%  max    0.98%
+  0.0625         feasible 5/5  median regret    0.52%  max    3.17%
+  def            feasible 5/5  median regret    1.92%  max    4.08%
+  0.5            feasible 5/5  median regret    8.77%  max   11.02%
+  auto:storage   feasible 5/5  median regret    0.71%  max    2.41%
+  0.125          feasible 5/5  median regret    0.75%  max    3.47%
+  0.25           feasible 5/5  median regret    2.09%  max    3.25%
+  auto:balanced  feasible 5/5  median regret    0.85%  max    1.93%
+  auto:latency   feasible 5/5  median regret   64.30%  max   68.87%
+  off            feasible 5/5  median regret   63.66%  max   68.03%
+  0.375          feasible 5/5  median regret    4.84%  max    6.96%
+
+[latency] best per rep: {'off': 5}
+  0              feasible 0/5  median regret     nan%  max     nan%
+  0.0625         feasible 0/5  median regret     nan%  max     nan%
+  def            feasible 0/5  median regret     nan%  max     nan%
+  0.5            feasible 0/5  median regret     nan%  max     nan%
+  auto:storage   feasible 0/5  median regret     nan%  max     nan%
+  0.125          feasible 0/5  median regret     nan%  max     nan%
+  0.25           feasible 0/5  median regret     nan%  max     nan%
+  auto:balanced  feasible 0/5  median regret     nan%  max     nan%
+  auto:latency   feasible 3/5  median regret    3.03%  max    5.98%
+  off            feasible 5/5  median regret    0.00%  max    0.00%
+  0.375          feasible 0/5  median regret     nan%  max     nan%
+
+per-plan medians over reps:
+  0              alloc   22.3 MiB  maint cpu  1.18s  range p50    340 p99    906 us  cpu/op    372 us  whole p50   4814  declined    0
+  0.0625         alloc   22.5 MiB  maint cpu  1.15s  range p50    327 p99    962 us  cpu/op    372 us  whole p50   5166  declined   34
+  def            alloc   23.3 MiB  maint cpu  1.02s  range p50    318 p99    955 us  cpu/op    353 us  whole p50   4622  declined   61
+  0.5            alloc   26.4 MiB  maint cpu  0.79s  range p50    225 p99   1051 us  cpu/op    310 us  whole p50   3985  declined   85
+  auto:storage   alloc   22.3 MiB  maint cpu  1.19s  range p50    340 p99    984 us  cpu/op    379 us  whole p50   4828  declined   27
+  0.125          alloc   22.8 MiB  maint cpu  1.12s  range p50    336 p99    977 us  cpu/op    365 us  whole p50   4422  declined   45
+  0.25           alloc   23.3 MiB  maint cpu  1.00s  range p50    300 p99    951 us  cpu/op    351 us  whole p50   4869  declined   61
+  auto:balanced  alloc   22.9 MiB  maint cpu  1.00s  range p50    308 p99    890 us  cpu/op    354 us  whole p50   4669  declined   53
+  auto:latency   alloc   46.6 MiB  maint cpu  0.00s  range p50    115 p99    388 us  cpu/op    146 us  whole p50   2932  declined    0
+  off            alloc   46.6 MiB  maint cpu  0.00s  range p50    114 p99    291 us  cpu/op    139 us  whole p50   3033  declined    0
+  0.375          alloc   25.3 MiB  maint cpu  0.94s  range p50    270 p99   1059 us  cpu/op    348 us  whole p50   4581  declined   73
+A/A def vs 0.25 alloc_after            median |diff|   0.0%  max   0.0%
+A/A def vs 0.25 maint_cpu_s            median |diff|   3.4%  max   5.7%
+A/A def vs 0.25 range_p50_us           median |diff|   5.6%  max  12.0%
+A/A def vs 0.25 range_p99_us           median |diff|   5.9%  max  10.3%
+A/A def vs 0.25 range_cpu_us_per_op    median |diff|   2.0%  max   4.5%
