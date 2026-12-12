@@ -1,0 +1,34 @@
+=== RUN   TestMA1921PhysicalSparseSketchHoldout
+=== RUN   TestMA1921PhysicalSparseSketchHoldout/authentic
+    ma1921_test.go:118: MA1921 row shape=authentic mode=0 rep=0 objects=8 runs=1 alloc=10618936 cpu_ns=66948000 wall_ns=68240602
+    ma1921_test.go:118: MA1921 row shape=authentic mode=3 rep=0 objects=8 runs=1 alloc=4090176 cpu_ns=55408000 wall_ns=58449180
+    ma1921_test.go:118: MA1921 row shape=authentic mode=3 rep=1 objects=8 runs=1 alloc=2956808 cpu_ns=55076000 wall_ns=58156742
+    ma1921_test.go:118: MA1921 row shape=authentic mode=0 rep=1 objects=8 runs=1 alloc=331648 cpu_ns=55282000 wall_ns=57614573
+    ma1921_test.go:118: MA1921 row shape=authentic mode=0 rep=2 objects=8 runs=1 alloc=330800 cpu_ns=56824000 wall_ns=58567470
+    ma1921_test.go:118: MA1921 row shape=authentic mode=3 rep=2 objects=8 runs=1 alloc=1382488 cpu_ns=51883000 wall_ns=54468891
+    ma1921_test.go:118: MA1921 row shape=authentic mode=3 rep=3 objects=8 runs=1 alloc=331632 cpu_ns=51142000 wall_ns=53964089
+    ma1921_test.go:118: MA1921 row shape=authentic mode=0 rep=3 objects=8 runs=1 alloc=330800 cpu_ns=52465000 wall_ns=55074414
+=== RUN   TestMA1921PhysicalSparseSketchHoldout/true-zero-extents
+    ma1921_test.go:118: MA1921 row shape=true-zero-extents mode=0 rep=0 objects=8 runs=1 alloc=2179352 cpu_ns=106940000 wall_ns=108856509
+    ma1921_test.go:118: MA1921 row shape=true-zero-extents mode=3 rep=0 objects=8 runs=1 alloc=2426768 cpu_ns=88369000 wall_ns=90145183
+    ma1921_test.go:118: MA1921 row shape=true-zero-extents mode=3 rep=1 objects=8 runs=1 alloc=315472 cpu_ns=86497000 wall_ns=89221609
+    ma1921_test.go:118: MA1921 row shape=true-zero-extents mode=0 rep=1 objects=8 runs=1 alloc=1366328 cpu_ns=88739000 wall_ns=91636140
+    ma1921_test.go:118: MA1921 row shape=true-zero-extents mode=0 rep=2 objects=8 runs=1 alloc=1366344 cpu_ns=97122000 wall_ns=99948791
+    ma1921_test.go:118: MA1921 row shape=true-zero-extents mode=3 rep=2 objects=8 runs=1 alloc=315488 cpu_ns=89564000 wall_ns=92147882
+    ma1921_test.go:118: MA1921 row shape=true-zero-extents mode=3 rep=3 objects=8 runs=1 alloc=315504 cpu_ns=88679000 wall_ns=91201886
+    ma1921_test.go:118: MA1921 row shape=true-zero-extents mode=0 rep=3 objects=8 runs=1 alloc=1366296 cpu_ns=91210000 wall_ns=94458935
+=== RUN   TestMA1921PhysicalSparseSketchHoldout/prefix-only
+    ma1921_test.go:118: MA1921 row shape=prefix-only mode=0 rep=0 objects=8 runs=1 alloc=11641760 cpu_ns=141089000 wall_ns=145177444
+    ma1921_test.go:118: MA1921 row shape=prefix-only mode=3 rep=0 objects=8 runs=1 alloc=8277232 cpu_ns=302563000 wall_ns=295418182
+    ma1921_test.go:118: MA1921 row shape=prefix-only mode=3 rep=1 objects=8 runs=1 alloc=596192 cpu_ns=62838000 wall_ns=66437859
+    ma1921_test.go:118: MA1921 row shape=prefix-only mode=0 rep=1 objects=8 runs=1 alloc=1381784 cpu_ns=60967000 wall_ns=63393911
+    ma1921_test.go:118: MA1921 row shape=prefix-only mode=0 rep=2 objects=8 runs=1 alloc=1382616 cpu_ns=53495000 wall_ns=56765203
+    ma1921_test.go:118: MA1921 row shape=prefix-only mode=3 rep=2 objects=8 runs=1 alloc=330928 cpu_ns=53735000 wall_ns=56656318
+    ma1921_test.go:118: MA1921 row shape=prefix-only mode=3 rep=3 objects=8 runs=1 alloc=1382616 cpu_ns=54645000 wall_ns=56667806
+    ma1921_test.go:118: MA1921 row shape=prefix-only mode=0 rep=3 objects=8 runs=1 alloc=1382616 cpu_ns=53142000 wall_ns=59829101
+--- PASS: TestMA1921PhysicalSparseSketchHoldout (2.36s)
+    --- PASS: TestMA1921PhysicalSparseSketchHoldout/authentic (0.58s)
+    --- PASS: TestMA1921PhysicalSparseSketchHoldout/true-zero-extents (0.84s)
+    --- PASS: TestMA1921PhysicalSparseSketchHoldout/prefix-only (0.94s)
+PASS
+ok  	command-line-arguments	2.364s

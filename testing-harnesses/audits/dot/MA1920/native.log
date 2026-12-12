@@ -1,0 +1,76 @@
+=== RUN   TestMA1920ExactCatalogVerifyScratch
+=== RUN   TestMA1920ExactCatalogVerifyScratch/4
+    ma1920_test.go:75: MA1920 row entries=4 mode=0 rep=0 cycles=128 alloc=8476784 cpu_ns=6822000 wall_ns=5447759
+    ma1920_test.go:75: MA1920 row entries=4 mode=1 rep=0 cycles=128 alloc=612352 cpu_ns=266000 wall_ns=261434
+    ma1920_test.go:75: MA1920 row entries=4 mode=2 rep=0 cycles=128 alloc=8470528 cpu_ns=2509000 wall_ns=1720674
+    ma1920_test.go:75: MA1920 row entries=4 mode=3 rep=0 cycles=128 alloc=606208 cpu_ns=541000 wall_ns=529348
+    ma1920_test.go:75: MA1920 row entries=4 mode=1 rep=1 cycles=128 alloc=612352 cpu_ns=732000 wall_ns=442797
+    ma1920_test.go:75: MA1920 row entries=4 mode=2 rep=1 cycles=128 alloc=8470528 cpu_ns=4941000 wall_ns=3274146
+    ma1920_test.go:75: MA1920 row entries=4 mode=3 rep=1 cycles=128 alloc=606208 cpu_ns=1319000 wall_ns=634937
+    ma1920_test.go:75: MA1920 row entries=4 mode=0 rep=1 cycles=128 alloc=8476784 cpu_ns=4141000 wall_ns=2518822
+    ma1920_test.go:75: MA1920 row entries=4 mode=2 rep=2 cycles=128 alloc=8470640 cpu_ns=4139000 wall_ns=2318466
+    ma1920_test.go:75: MA1920 row entries=4 mode=3 rep=2 cycles=128 alloc=606256 cpu_ns=624000 wall_ns=566484
+    ma1920_test.go:75: MA1920 row entries=4 mode=0 rep=2 cycles=128 alloc=8476784 cpu_ns=4330000 wall_ns=2790668
+    ma1920_test.go:75: MA1920 row entries=4 mode=1 rep=2 cycles=128 alloc=612352 cpu_ns=1289000 wall_ns=642219
+    ma1920_test.go:75: MA1920 row entries=4 mode=3 rep=3 cycles=128 alloc=606208 cpu_ns=425000 wall_ns=313412
+    ma1920_test.go:75: MA1920 row entries=4 mode=0 rep=3 cycles=128 alloc=8476672 cpu_ns=4122000 wall_ns=2652779
+    ma1920_test.go:75: MA1920 row entries=4 mode=1 rep=3 cycles=128 alloc=612352 cpu_ns=1278000 wall_ns=629519
+    ma1920_test.go:75: MA1920 row entries=4 mode=2 rep=3 cycles=128 alloc=8470528 cpu_ns=4129000 wall_ns=2435843
+=== RUN   TestMA1920ExactCatalogVerifyScratch/64
+    ma1920_test.go:75: MA1920 row entries=64 mode=0 rep=0 cycles=128 alloc=8476672 cpu_ns=4629000 wall_ns=2767618
+    ma1920_test.go:75: MA1920 row entries=64 mode=1 rep=0 cycles=128 alloc=612352 cpu_ns=1793000 wall_ns=1115893
+    ma1920_test.go:75: MA1920 row entries=64 mode=2 rep=0 cycles=128 alloc=8470528 cpu_ns=4062000 wall_ns=3035357
+    ma1920_test.go:75: MA1920 row entries=64 mode=3 rep=0 cycles=128 alloc=606208 cpu_ns=1311000 wall_ns=723671
+    ma1920_test.go:75: MA1920 row entries=64 mode=1 rep=1 cycles=128 alloc=612352 cpu_ns=690000 wall_ns=539894
+    ma1920_test.go:75: MA1920 row entries=64 mode=2 rep=1 cycles=128 alloc=8470528 cpu_ns=5755000 wall_ns=3464493
+    ma1920_test.go:75: MA1920 row entries=64 mode=3 rep=1 cycles=128 alloc=606208 cpu_ns=1772000 wall_ns=893307
+    ma1920_test.go:75: MA1920 row entries=64 mode=0 rep=1 cycles=128 alloc=8476672 cpu_ns=4498000 wall_ns=2767683
+    ma1920_test.go:75: MA1920 row entries=64 mode=2 rep=2 cycles=128 alloc=8470528 cpu_ns=4946000 wall_ns=2707001
+    ma1920_test.go:75: MA1920 row entries=64 mode=3 rep=2 cycles=128 alloc=606208 cpu_ns=1399000 wall_ns=947639
+    ma1920_test.go:75: MA1920 row entries=64 mode=0 rep=2 cycles=128 alloc=8476832 cpu_ns=4419000 wall_ns=2564687
+    ma1920_test.go:75: MA1920 row entries=64 mode=1 rep=2 cycles=128 alloc=612352 cpu_ns=1524000 wall_ns=979337
+    ma1920_test.go:75: MA1920 row entries=64 mode=3 rep=3 cycles=128 alloc=606208 cpu_ns=659000 wall_ns=563790
+    ma1920_test.go:75: MA1920 row entries=64 mode=0 rep=3 cycles=128 alloc=8476672 cpu_ns=4187000 wall_ns=2582654
+    ma1920_test.go:75: MA1920 row entries=64 mode=1 rep=3 cycles=128 alloc=612352 cpu_ns=1198000 wall_ns=786376
+    ma1920_test.go:75: MA1920 row entries=64 mode=2 rep=3 cycles=128 alloc=8470528 cpu_ns=3523000 wall_ns=2221580
+=== RUN   TestMA1920ExactCatalogVerifyScratch/2048
+    ma1920_test.go:75: MA1920 row entries=2048 mode=0 rep=0 cycles=128 alloc=8476672 cpu_ns=19920000 wall_ns=16769564
+    ma1920_test.go:75: MA1920 row entries=2048 mode=1 rep=0 cycles=128 alloc=8476672 cpu_ns=25292000 wall_ns=23376896
+    ma1920_test.go:75: MA1920 row entries=2048 mode=2 rep=0 cycles=128 alloc=8470528 cpu_ns=12947000 wall_ns=10609337
+    ma1920_test.go:75: MA1920 row entries=2048 mode=3 rep=0 cycles=128 alloc=8470528 cpu_ns=39276000 wall_ns=35205340
+    ma1920_test.go:75: MA1920 row entries=2048 mode=1 rep=1 cycles=128 alloc=8476672 cpu_ns=156772000 wall_ns=127375284
+    ma1920_test.go:75: MA1920 row entries=2048 mode=2 rep=1 cycles=128 alloc=8470528 cpu_ns=197847000 wall_ns=145633458
+    ma1920_test.go:75: MA1920 row entries=2048 mode=3 rep=1 cycles=128 alloc=8470528 cpu_ns=35921000 wall_ns=31089124
+    ma1920_test.go:75: MA1920 row entries=2048 mode=0 rep=1 cycles=128 alloc=8476672 cpu_ns=30172000 wall_ns=28604158
+    ma1920_test.go:75: MA1920 row entries=2048 mode=2 rep=2 cycles=128 alloc=8470528 cpu_ns=12684000 wall_ns=10752346
+    ma1920_test.go:75: MA1920 row entries=2048 mode=3 rep=2 cycles=128 alloc=8470528 cpu_ns=11294000 wall_ns=10265829
+    ma1920_test.go:75: MA1920 row entries=2048 mode=0 rep=2 cycles=128 alloc=8476672 cpu_ns=12723000 wall_ns=11788564
+    ma1920_test.go:75: MA1920 row entries=2048 mode=1 rep=2 cycles=128 alloc=8476784 cpu_ns=12503000 wall_ns=11206947
+    ma1920_test.go:75: MA1920 row entries=2048 mode=3 rep=3 cycles=128 alloc=8470640 cpu_ns=17511000 wall_ns=16210742
+    ma1920_test.go:75: MA1920 row entries=2048 mode=0 rep=3 cycles=128 alloc=8476672 cpu_ns=12675000 wall_ns=11663105
+    ma1920_test.go:75: MA1920 row entries=2048 mode=1 rep=3 cycles=128 alloc=8476672 cpu_ns=12175000 wall_ns=11204393
+    ma1920_test.go:75: MA1920 row entries=2048 mode=2 rep=3 cycles=128 alloc=8470528 cpu_ns=16965000 wall_ns=15289873
+=== RUN   TestMA1920ExactCatalogVerifyScratch/131072
+    ma1920_test.go:75: MA1920 row entries=131072 mode=0 rep=0 cycles=3 alloc=198672 cpu_ns=17877000 wall_ns=16364905
+    ma1920_test.go:75: MA1920 row entries=131072 mode=1 rep=0 cycles=3 alloc=198672 cpu_ns=15803000 wall_ns=15730817
+    ma1920_test.go:75: MA1920 row entries=131072 mode=2 rep=0 cycles=3 alloc=198528 cpu_ns=13063000 wall_ns=12823254
+    ma1920_test.go:75: MA1920 row entries=131072 mode=3 rep=0 cycles=3 alloc=198528 cpu_ns=13050000 wall_ns=12366596
+    ma1920_test.go:75: MA1920 row entries=131072 mode=1 rep=1 cycles=3 alloc=198672 cpu_ns=17036000 wall_ns=16381198
+    ma1920_test.go:75: MA1920 row entries=131072 mode=2 rep=1 cycles=3 alloc=198528 cpu_ns=12421000 wall_ns=12037178
+    ma1920_test.go:75: MA1920 row entries=131072 mode=3 rep=1 cycles=3 alloc=198528 cpu_ns=12805000 wall_ns=12719799
+    ma1920_test.go:75: MA1920 row entries=131072 mode=0 rep=1 cycles=3 alloc=198672 cpu_ns=14700000 wall_ns=14652392
+    ma1920_test.go:75: MA1920 row entries=131072 mode=2 rep=2 cycles=3 alloc=198528 cpu_ns=12103000 wall_ns=12058801
+    ma1920_test.go:75: MA1920 row entries=131072 mode=3 rep=2 cycles=3 alloc=198528 cpu_ns=12358000 wall_ns=12264761
+    ma1920_test.go:75: MA1920 row entries=131072 mode=0 rep=2 cycles=3 alloc=198672 cpu_ns=14314000 wall_ns=14265160
+    ma1920_test.go:75: MA1920 row entries=131072 mode=1 rep=2 cycles=3 alloc=198672 cpu_ns=14713000 wall_ns=14669169
+    ma1920_test.go:75: MA1920 row entries=131072 mode=3 rep=3 cycles=3 alloc=198528 cpu_ns=12867000 wall_ns=12778188
+    ma1920_test.go:75: MA1920 row entries=131072 mode=0 rep=3 cycles=3 alloc=198672 cpu_ns=15067000 wall_ns=15020239
+    ma1920_test.go:75: MA1920 row entries=131072 mode=1 rep=3 cycles=3 alloc=198672 cpu_ns=14547000 wall_ns=14465702
+    ma1920_test.go:75: MA1920 row entries=131072 mode=2 rep=3 cycles=3 alloc=198528 cpu_ns=12464000 wall_ns=12408122
+--- PASS: TestMA1920ExactCatalogVerifyScratch (0.94s)
+    --- PASS: TestMA1920ExactCatalogVerifyScratch/4 (0.04s)
+    --- PASS: TestMA1920ExactCatalogVerifyScratch/64 (0.04s)
+    --- PASS: TestMA1920ExactCatalogVerifyScratch/2048 (0.58s)
+    --- PASS: TestMA1920ExactCatalogVerifyScratch/131072 (0.28s)
+PASS
+ok  	command-line-arguments	0.955s

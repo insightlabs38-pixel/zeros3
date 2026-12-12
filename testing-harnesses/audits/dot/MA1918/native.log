@@ -1,0 +1,46 @@
+=== RUN   TestMA1918MemoStageHoldout
+=== RUN   TestMA1918MemoStageHoldout/authentic
+    ma1918_test.go:157: MA1918 row shape=authentic mode=0 rep=0 objects=7 runs=1 compressed=287 alloc=12785888 cpu_ns=86811000 wall_ns=88304831
+    ma1918_test.go:157: MA1918 row shape=authentic mode=2 rep=0 objects=7 runs=1 compressed=287 alloc=29181152 cpu_ns=86228000 wall_ns=89532823
+    ma1918_test.go:157: MA1918 row shape=authentic mode=3 rep=0 objects=7 runs=1 compressed=287 alloc=11439488 cpu_ns=73192000 wall_ns=78437577
+    ma1918_test.go:157: MA1918 row shape=authentic mode=2 rep=1 objects=7 runs=1 compressed=287 alloc=11474512 cpu_ns=72090000 wall_ns=74858155
+    ma1918_test.go:157: MA1918 row shape=authentic mode=3 rep=1 objects=7 runs=1 compressed=287 alloc=420424 cpu_ns=71745000 wall_ns=73957873
+    ma1918_test.go:157: MA1918 row shape=authentic mode=0 rep=1 objects=7 runs=1 compressed=287 alloc=421224 cpu_ns=78096000 wall_ns=79991609
+    ma1918_test.go:157: MA1918 row shape=authentic mode=3 rep=2 objects=7 runs=1 compressed=287 alloc=11474512 cpu_ns=76151000 wall_ns=78784510
+    ma1918_test.go:157: MA1918 row shape=authentic mode=0 rep=2 objects=7 runs=1 compressed=287 alloc=11474512 cpu_ns=74326000 wall_ns=77313122
+    ma1918_test.go:157: MA1918 row shape=authentic mode=2 rep=2 objects=7 runs=1 compressed=287 alloc=11505024 cpu_ns=111281000 wall_ns=115776386
+    ma1918_test.go:157: MA1918 row shape=authentic mode=0 rep=3 objects=7 runs=1 compressed=287 alloc=424280 cpu_ns=179094000 wall_ns=184820075
+    ma1918_test.go:157: MA1918 row shape=authentic mode=2 rep=3 objects=7 runs=1 compressed=287 alloc=421224 cpu_ns=80031000 wall_ns=82468804
+    ma1918_test.go:157: MA1918 row shape=authentic mode=3 rep=3 objects=7 runs=1 compressed=287 alloc=420424 cpu_ns=72076000 wall_ns=74948512
+=== RUN   TestMA1918MemoStageHoldout/sparse
+    ma1918_test.go:157: MA1918 row shape=sparse mode=0 rep=0 objects=7 runs=1 compressed=287 alloc=11462384 cpu_ns=119799000 wall_ns=119436549
+    ma1918_test.go:157: MA1918 row shape=sparse mode=2 rep=0 objects=7 runs=1 compressed=287 alloc=27426296 cpu_ns=112304000 wall_ns=112885993
+    ma1918_test.go:157: MA1918 row shape=sparse mode=3 rep=0 objects=7 runs=1 compressed=287 alloc=421032 cpu_ns=97596000 wall_ns=100642456
+    ma1918_test.go:157: MA1918 row shape=sparse mode=2 rep=1 objects=7 runs=1 compressed=287 alloc=11474320 cpu_ns=98026000 wall_ns=100538404
+    ma1918_test.go:157: MA1918 row shape=sparse mode=3 rep=1 objects=7 runs=1 compressed=287 alloc=421032 cpu_ns=95075000 wall_ns=98102231
+    ma1918_test.go:157: MA1918 row shape=sparse mode=0 rep=1 objects=7 runs=1 compressed=287 alloc=11474304 cpu_ns=93466000 wall_ns=95060216
+    ma1918_test.go:157: MA1918 row shape=sparse mode=3 rep=2 objects=7 runs=1 compressed=287 alloc=421032 cpu_ns=94380000 wall_ns=96904982
+    ma1918_test.go:157: MA1918 row shape=sparse mode=0 rep=2 objects=7 runs=1 compressed=287 alloc=11473552 cpu_ns=95410000 wall_ns=97813876
+    ma1918_test.go:157: MA1918 row shape=sparse mode=2 rep=2 objects=7 runs=1 compressed=287 alloc=11474320 cpu_ns=94769000 wall_ns=97996642
+    ma1918_test.go:157: MA1918 row shape=sparse mode=0 rep=3 objects=7 runs=1 compressed=287 alloc=11474320 cpu_ns=93922000 wall_ns=102442745
+    ma1918_test.go:157: MA1918 row shape=sparse mode=2 rep=3 objects=7 runs=1 compressed=287 alloc=11474320 cpu_ns=100975000 wall_ns=104099031
+    ma1918_test.go:157: MA1918 row shape=sparse mode=3 rep=3 objects=7 runs=1 compressed=287 alloc=456824 cpu_ns=114184000 wall_ns=116858342
+=== RUN   TestMA1918MemoStageHoldout/repetitive-prefix
+    ma1918_test.go:157: MA1918 row shape=repetitive-prefix mode=0 rep=0 objects=7 runs=1 compressed=287 alloc=12772832 cpu_ns=82096000 wall_ns=82298522
+    ma1918_test.go:157: MA1918 row shape=repetitive-prefix mode=2 rep=0 objects=7 runs=1 compressed=287 alloc=16522168 cpu_ns=260869000 wall_ns=259431209
+    ma1918_test.go:157: MA1918 row shape=repetitive-prefix mode=3 rep=0 objects=7 runs=1 compressed=287 alloc=426424 cpu_ns=74428000 wall_ns=77410709
+    ma1918_test.go:157: MA1918 row shape=repetitive-prefix mode=2 rep=1 objects=7 runs=1 compressed=287 alloc=12790432 cpu_ns=98451000 wall_ns=99085654
+    ma1918_test.go:157: MA1918 row shape=repetitive-prefix mode=3 rep=1 objects=7 runs=1 compressed=287 alloc=12790432 cpu_ns=85854000 wall_ns=89330208
+    ma1918_test.go:157: MA1918 row shape=repetitive-prefix mode=0 rep=1 objects=7 runs=1 compressed=287 alloc=12790432 cpu_ns=83010000 wall_ns=86066247
+    ma1918_test.go:157: MA1918 row shape=repetitive-prefix mode=3 rep=2 objects=7 runs=1 compressed=287 alloc=425592 cpu_ns=72974000 wall_ns=75682704
+    ma1918_test.go:157: MA1918 row shape=repetitive-prefix mode=0 rep=2 objects=7 runs=1 compressed=287 alloc=12790432 cpu_ns=76964000 wall_ns=78781445
+    ma1918_test.go:157: MA1918 row shape=repetitive-prefix mode=2 rep=2 objects=7 runs=1 compressed=287 alloc=426424 cpu_ns=83858000 wall_ns=86464527
+    ma1918_test.go:157: MA1918 row shape=repetitive-prefix mode=0 rep=3 objects=7 runs=1 compressed=287 alloc=12790432 cpu_ns=79269000 wall_ns=80973479
+    ma1918_test.go:157: MA1918 row shape=repetitive-prefix mode=2 rep=3 objects=7 runs=1 compressed=287 alloc=426424 cpu_ns=89379000 wall_ns=91613339
+    ma1918_test.go:157: MA1918 row shape=repetitive-prefix mode=3 rep=3 objects=7 runs=1 compressed=287 alloc=426424 cpu_ns=76432000 wall_ns=78309574
+--- PASS: TestMA1918MemoStageHoldout (4.27s)
+    --- PASS: TestMA1918MemoStageHoldout/authentic (1.35s)
+    --- PASS: TestMA1918MemoStageHoldout/sparse (1.46s)
+    --- PASS: TestMA1918MemoStageHoldout/repetitive-prefix (1.43s)
+PASS
+ok  	command-line-arguments	4.283s

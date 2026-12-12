@@ -1,0 +1,24 @@
+=== RUN   TestMA1919FullSimilarityReuseStage
+=== RUN   TestMA1919FullSimilarityReuseStage/striped
+    ma1919_test.go:115: MA1919 row lane=striped mode=0 rep=0 objects=2048 tombstones=946 runs=1 alloc=343000 cpu_ns=6297000 wall_ns=8091701
+    ma1919_test.go:115: MA1919 row lane=striped mode=3 rep=0 objects=2048 tombstones=946 runs=1 alloc=341592 cpu_ns=1297000 wall_ns=4772866
+    ma1919_test.go:115: MA1919 row lane=striped mode=3 rep=1 objects=2048 tombstones=946 runs=1 alloc=345256 cpu_ns=2805000 wall_ns=5810961
+    ma1919_test.go:115: MA1919 row lane=striped mode=0 rep=1 objects=2048 tombstones=946 runs=1 alloc=341592 cpu_ns=1126000 wall_ns=5012959
+    ma1919_test.go:115: MA1919 row lane=striped mode=0 rep=2 objects=2048 tombstones=946 runs=1 alloc=345256 cpu_ns=669000 wall_ns=3879629
+    ma1919_test.go:115: MA1919 row lane=striped mode=3 rep=2 objects=2048 tombstones=946 runs=1 alloc=345256 cpu_ns=722000 wall_ns=3560549
+    ma1919_test.go:115: MA1919 row lane=striped mode=3 rep=3 objects=2048 tombstones=946 runs=1 alloc=345256 cpu_ns=728000 wall_ns=4004347
+    ma1919_test.go:115: MA1919 row lane=striped mode=0 rep=3 objects=2048 tombstones=946 runs=1 alloc=341592 cpu_ns=899000 wall_ns=4648550
+=== RUN   TestMA1919FullSimilarityReuseStage/clustered
+    ma1919_test.go:115: MA1919 row lane=clustered mode=0 rep=0 objects=2048 tombstones=946 runs=1 alloc=341592 cpu_ns=824000 wall_ns=4135665
+    ma1919_test.go:115: MA1919 row lane=clustered mode=3 rep=0 objects=2048 tombstones=946 runs=1 alloc=345256 cpu_ns=789000 wall_ns=4157528
+    ma1919_test.go:115: MA1919 row lane=clustered mode=3 rep=1 objects=2048 tombstones=946 runs=1 alloc=345240 cpu_ns=629000 wall_ns=3682232
+    ma1919_test.go:115: MA1919 row lane=clustered mode=0 rep=1 objects=2048 tombstones=946 runs=1 alloc=341592 cpu_ns=705000 wall_ns=4071849
+    ma1919_test.go:115: MA1919 row lane=clustered mode=0 rep=2 objects=2048 tombstones=946 runs=1 alloc=341592 cpu_ns=663000 wall_ns=3226865
+    ma1919_test.go:115: MA1919 row lane=clustered mode=3 rep=2 objects=2048 tombstones=946 runs=1 alloc=345256 cpu_ns=714000 wall_ns=3773830
+    ma1919_test.go:115: MA1919 row lane=clustered mode=3 rep=3 objects=2048 tombstones=946 runs=1 alloc=345256 cpu_ns=521000 wall_ns=2926353
+    ma1919_test.go:115: MA1919 row lane=clustered mode=0 rep=3 objects=2048 tombstones=946 runs=1 alloc=345256 cpu_ns=693000 wall_ns=4119641
+--- PASS: TestMA1919FullSimilarityReuseStage (2.87s)
+    --- PASS: TestMA1919FullSimilarityReuseStage/striped (0.07s)
+    --- PASS: TestMA1919FullSimilarityReuseStage/clustered (0.04s)
+PASS
+ok  	command-line-arguments	2.877s
