@@ -1,0 +1,116 @@
+=== RUN   TestMA1963ValidatedManifestExportReuse
+=== RUN   TestMA1963ValidatedManifestExportReuse/small-metadata
+=== RUN   TestMA1963ValidatedManifestExportReuse/small-metadata/full
+    ma1963_test.go:111: MA1963 row lane=small-metadata shape=full mode=0 rep=0 objects=612 manifests=612 bytes=443986 cpu_ns=7922000 wall_ns=7875149 alloc=3041672
+    ma1963_test.go:111: MA1963 row lane=small-metadata shape=full mode=1 rep=0 objects=612 manifests=612 bytes=443986 cpu_ns=6441000 wall_ns=6439957 alloc=2439040
+    ma1963_test.go:111: MA1963 row lane=small-metadata shape=full mode=2 rep=0 objects=612 manifests=612 bytes=443986 cpu_ns=6263000 wall_ns=6136029 alloc=2444360
+    ma1963_test.go:111: MA1963 row lane=small-metadata shape=full mode=3 rep=0 objects=612 manifests=612 bytes=443986 cpu_ns=7350000 wall_ns=6506547 alloc=2140400
+    ma1963_test.go:111: MA1963 row lane=small-metadata shape=full mode=1 rep=1 objects=612 manifests=612 bytes=443986 cpu_ns=6334000 wall_ns=6173023 alloc=2444360
+    ma1963_test.go:111: MA1963 row lane=small-metadata shape=full mode=2 rep=1 objects=612 manifests=612 bytes=443986 cpu_ns=5921000 wall_ns=5920003 alloc=2444360
+    ma1963_test.go:111: MA1963 row lane=small-metadata shape=full mode=3 rep=1 objects=612 manifests=612 bytes=443986 cpu_ns=5587000 wall_ns=5552248 alloc=2140384
+    ma1963_test.go:111: MA1963 row lane=small-metadata shape=full mode=0 rep=1 objects=612 manifests=612 bytes=443986 cpu_ns=7038000 wall_ns=6995935 alloc=3036352
+    ma1963_test.go:111: MA1963 row lane=small-metadata shape=full mode=2 rep=2 objects=612 manifests=612 bytes=443986 cpu_ns=6444000 wall_ns=6444623 alloc=2439040
+    ma1963_test.go:111: MA1963 row lane=small-metadata shape=full mode=3 rep=2 objects=612 manifests=612 bytes=443986 cpu_ns=6743000 wall_ns=6663724 alloc=2140384
+    ma1963_test.go:111: MA1963 row lane=small-metadata shape=full mode=0 rep=2 objects=612 manifests=612 bytes=443986 cpu_ns=6542000 wall_ns=6503732 alloc=3036352
+    ma1963_test.go:111: MA1963 row lane=small-metadata shape=full mode=1 rep=2 objects=612 manifests=612 bytes=443986 cpu_ns=6071000 wall_ns=6070260 alloc=2439040
+    ma1963_test.go:111: MA1963 row lane=small-metadata shape=full mode=3 rep=3 objects=612 manifests=612 bytes=443986 cpu_ns=5486000 wall_ns=5455212 alloc=2145704
+    ma1963_test.go:111: MA1963 row lane=small-metadata shape=full mode=0 rep=3 objects=612 manifests=612 bytes=443986 cpu_ns=7026000 wall_ns=6985469 alloc=3041672
+    ma1963_test.go:111: MA1963 row lane=small-metadata shape=full mode=1 rep=3 objects=612 manifests=612 bytes=443986 cpu_ns=5764000 wall_ns=5763276 alloc=2439040
+    ma1963_test.go:111: MA1963 row lane=small-metadata shape=full mode=2 rep=3 objects=612 manifests=612 bytes=443986 cpu_ns=5897000 wall_ns=5860954 alloc=2439040
+=== RUN   TestMA1963ValidatedManifestExportReuse/small-metadata/delta
+    ma1963_test.go:111: MA1963 row lane=small-metadata shape=delta mode=0 rep=0 objects=612 manifests=612 bytes=319230 cpu_ns=9851000 wall_ns=9578056 alloc=4357568
+    ma1963_test.go:111: MA1963 row lane=small-metadata shape=delta mode=1 rep=0 objects=612 manifests=612 bytes=319230 cpu_ns=9441000 wall_ns=8833793 alloc=3461600
+    ma1963_test.go:111: MA1963 row lane=small-metadata shape=delta mode=2 rep=0 objects=612 manifests=612 bytes=319230 cpu_ns=8412000 wall_ns=7998896 alloc=3765544
+    ma1963_test.go:111: MA1963 row lane=small-metadata shape=delta mode=3 rep=0 objects=612 manifests=612 bytes=319230 cpu_ns=7190000 wall_ns=7155955 alloc=3162944
+    ma1963_test.go:111: MA1963 row lane=small-metadata shape=delta mode=1 rep=1 objects=612 manifests=612 bytes=319230 cpu_ns=8024000 wall_ns=7827177 alloc=3461600
+    ma1963_test.go:111: MA1963 row lane=small-metadata shape=delta mode=2 rep=1 objects=612 manifests=612 bytes=319230 cpu_ns=7833000 wall_ns=7800366 alloc=3760256
+    ma1963_test.go:111: MA1963 row lane=small-metadata shape=delta mode=3 rep=1 objects=612 manifests=612 bytes=319230 cpu_ns=7186000 wall_ns=7145681 alloc=3162944
+    ma1963_test.go:111: MA1963 row lane=small-metadata shape=delta mode=0 rep=1 objects=612 manifests=612 bytes=319230 cpu_ns=8474000 wall_ns=8474103 alloc=4357568
+    ma1963_test.go:111: MA1963 row lane=small-metadata shape=delta mode=2 rep=2 objects=612 manifests=612 bytes=319230 cpu_ns=7937000 wall_ns=7909502 alloc=3760256
+    ma1963_test.go:111: MA1963 row lane=small-metadata shape=delta mode=3 rep=2 objects=612 manifests=612 bytes=319230 cpu_ns=7078000 wall_ns=7039549 alloc=3168232
+    ma1963_test.go:111: MA1963 row lane=small-metadata shape=delta mode=0 rep=2 objects=612 manifests=612 bytes=319230 cpu_ns=8565000 wall_ns=8563998 alloc=4362856
+    ma1963_test.go:111: MA1963 row lane=small-metadata shape=delta mode=1 rep=2 objects=612 manifests=612 bytes=319230 cpu_ns=7474000 wall_ns=7473524 alloc=3461600
+    ma1963_test.go:111: MA1963 row lane=small-metadata shape=delta mode=3 rep=3 objects=612 manifests=612 bytes=319230 cpu_ns=7422000 wall_ns=7399463 alloc=3168232
+    ma1963_test.go:111: MA1963 row lane=small-metadata shape=delta mode=0 rep=3 objects=612 manifests=612 bytes=319230 cpu_ns=8265000 wall_ns=8226519 alloc=4357568
+    ma1963_test.go:111: MA1963 row lane=small-metadata shape=delta mode=1 rep=3 objects=612 manifests=612 bytes=319230 cpu_ns=7550000 wall_ns=7522918 alloc=3461600
+    ma1963_test.go:111: MA1963 row lane=small-metadata shape=delta mode=2 rep=3 objects=612 manifests=612 bytes=319230 cpu_ns=7784000 wall_ns=7781168 alloc=3760256
+=== RUN   TestMA1963ValidatedManifestExportReuse/small-metadata/changes-only
+    ma1963_test.go:111: MA1963 row lane=small-metadata shape=changes-only mode=0 rep=0 objects=612 manifests=612 bytes=115728 cpu_ns=11329000 wall_ns=10288287 alloc=4004216
+    ma1963_test.go:111: MA1963 row lane=small-metadata shape=changes-only mode=1 rep=0 objects=612 manifests=612 bytes=115728 cpu_ns=6343000 wall_ns=6340948 alloc=3114872
+    ma1963_test.go:111: MA1963 row lane=small-metadata shape=changes-only mode=2 rep=0 objects=612 manifests=612 bytes=115728 cpu_ns=7179000 wall_ns=6870065 alloc=3637520
+    ma1963_test.go:111: MA1963 row lane=small-metadata shape=changes-only mode=3 rep=0 objects=612 manifests=612 bytes=115728 cpu_ns=6112000 wall_ns=6093303 alloc=3040208
+    ma1963_test.go:111: MA1963 row lane=small-metadata shape=changes-only mode=1 rep=1 objects=612 manifests=612 bytes=115728 cpu_ns=6322000 wall_ns=6259264 alloc=3114872
+    ma1963_test.go:111: MA1963 row lane=small-metadata shape=changes-only mode=2 rep=1 objects=612 manifests=612 bytes=115728 cpu_ns=6699000 wall_ns=6698947 alloc=3637520
+    ma1963_test.go:111: MA1963 row lane=small-metadata shape=changes-only mode=3 rep=1 objects=612 manifests=612 bytes=115728 cpu_ns=6074000 wall_ns=6054656 alloc=3040208
+    ma1963_test.go:111: MA1963 row lane=small-metadata shape=changes-only mode=0 rep=1 objects=612 manifests=612 bytes=115728 cpu_ns=6786000 wall_ns=6765297 alloc=3786848
+    ma1963_test.go:111: MA1963 row lane=small-metadata shape=changes-only mode=2 rep=2 objects=612 manifests=612 bytes=115728 cpu_ns=7253000 wall_ns=7251289 alloc=3854888
+    ma1963_test.go:111: MA1963 row lane=small-metadata shape=changes-only mode=3 rep=2 objects=612 manifests=612 bytes=115728 cpu_ns=6288000 wall_ns=6277391 alloc=3040208
+    ma1963_test.go:111: MA1963 row lane=small-metadata shape=changes-only mode=0 rep=2 objects=612 manifests=612 bytes=115728 cpu_ns=7012000 wall_ns=7011929 alloc=3786848
+    ma1963_test.go:111: MA1963 row lane=small-metadata shape=changes-only mode=1 rep=2 objects=612 manifests=612 bytes=115728 cpu_ns=6131000 wall_ns=6128577 alloc=3114872
+    ma1963_test.go:111: MA1963 row lane=small-metadata shape=changes-only mode=3 rep=3 objects=612 manifests=612 bytes=115728 cpu_ns=6149000 wall_ns=6135247 alloc=3040208
+    ma1963_test.go:111: MA1963 row lane=small-metadata shape=changes-only mode=0 rep=3 objects=612 manifests=612 bytes=115728 cpu_ns=6770000 wall_ns=6771045 alloc=3786848
+    ma1963_test.go:111: MA1963 row lane=small-metadata shape=changes-only mode=1 rep=3 objects=612 manifests=612 bytes=115728 cpu_ns=6722000 wall_ns=6720899 alloc=3332240
+    ma1963_test.go:111: MA1963 row lane=small-metadata shape=changes-only mode=2 rep=3 objects=612 manifests=612 bytes=115728 cpu_ns=6861000 wall_ns=6847851 alloc=3854888
+=== RUN   TestMA1963ValidatedManifestExportReuse/wide-manifests
+=== RUN   TestMA1963ValidatedManifestExportReuse/wide-manifests/full
+    ma1963_test.go:111: MA1963 row lane=wide-manifests shape=full mode=0 rep=0 objects=23 manifests=23 bytes=9555978 cpu_ns=13535000 wall_ns=12768075 alloc=10025896
+    ma1963_test.go:111: MA1963 row lane=wide-manifests shape=full mode=1 rep=0 objects=23 manifests=23 bytes=9555978 cpu_ns=12351000 wall_ns=12334481 alloc=9982880
+    ma1963_test.go:111: MA1963 row lane=wide-manifests shape=full mode=2 rep=0 objects=23 manifests=23 bytes=9555978 cpu_ns=12327000 wall_ns=12308312 alloc=9990696
+    ma1963_test.go:111: MA1963 row lane=wide-manifests shape=full mode=3 rep=0 objects=23 manifests=23 bytes=9555978 cpu_ns=12316000 wall_ns=12258055 alloc=9965280
+    ma1963_test.go:111: MA1963 row lane=wide-manifests shape=full mode=1 rep=1 objects=23 manifests=23 bytes=9555978 cpu_ns=12398000 wall_ns=12545920 alloc=9990696
+    ma1963_test.go:111: MA1963 row lane=wide-manifests shape=full mode=2 rep=1 objects=23 manifests=23 bytes=9555978 cpu_ns=12209000 wall_ns=12188611 alloc=9990696
+    ma1963_test.go:111: MA1963 row lane=wide-manifests shape=full mode=3 rep=1 objects=23 manifests=23 bytes=9555978 cpu_ns=12593000 wall_ns=12579410 alloc=9973096
+    ma1963_test.go:111: MA1963 row lane=wide-manifests shape=full mode=0 rep=1 objects=23 manifests=23 bytes=9555978 cpu_ns=12821000 wall_ns=12723122 alloc=10025896
+    ma1963_test.go:111: MA1963 row lane=wide-manifests shape=full mode=2 rep=2 objects=23 manifests=23 bytes=9555978 cpu_ns=12206000 wall_ns=12185747 alloc=9982880
+    ma1963_test.go:111: MA1963 row lane=wide-manifests shape=full mode=3 rep=2 objects=23 manifests=23 bytes=9555978 cpu_ns=12343000 wall_ns=12330013 alloc=9973096
+    ma1963_test.go:111: MA1963 row lane=wide-manifests shape=full mode=0 rep=2 objects=23 manifests=23 bytes=9555978 cpu_ns=12381000 wall_ns=12361752 alloc=10025896
+    ma1963_test.go:111: MA1963 row lane=wide-manifests shape=full mode=1 rep=2 objects=23 manifests=23 bytes=9555978 cpu_ns=12629000 wall_ns=12582114 alloc=9990696
+    ma1963_test.go:111: MA1963 row lane=wide-manifests shape=full mode=3 rep=3 objects=23 manifests=23 bytes=9555978 cpu_ns=12349000 wall_ns=12366478 alloc=9973096
+    ma1963_test.go:111: MA1963 row lane=wide-manifests shape=full mode=0 rep=3 objects=23 manifests=23 bytes=9555978 cpu_ns=12305000 wall_ns=12294140 alloc=10018080
+    ma1963_test.go:111: MA1963 row lane=wide-manifests shape=full mode=1 rep=3 objects=23 manifests=23 bytes=9555978 cpu_ns=12581000 wall_ns=12558408 alloc=9990696
+    ma1963_test.go:111: MA1963 row lane=wide-manifests shape=full mode=2 rep=3 objects=23 manifests=23 bytes=9555978 cpu_ns=12405000 wall_ns=12393569 alloc=9990696
+=== RUN   TestMA1963ValidatedManifestExportReuse/wide-manifests/delta
+    ma1963_test.go:111: MA1963 row lane=wide-manifests shape=delta mode=0 rep=0 objects=23 manifests=23 bytes=1246835 cpu_ns=3465000 wall_ns=2431755 alloc=1504320
+    ma1963_test.go:111: MA1963 row lane=wide-manifests shape=delta mode=1 rep=0 objects=23 manifests=23 bytes=1246835 cpu_ns=1874000 wall_ns=1872963 alloc=1443000
+    ma1963_test.go:111: MA1963 row lane=wide-manifests shape=delta mode=2 rep=0 objects=23 manifests=23 bytes=1246835 cpu_ns=2745000 wall_ns=2239415 alloc=1469120
+    ma1963_test.go:111: MA1963 row lane=wide-manifests shape=delta mode=3 rep=0 objects=23 manifests=23 bytes=1246835 cpu_ns=1889000 wall_ns=1887385 alloc=1425400
+    ma1963_test.go:111: MA1963 row lane=wide-manifests shape=delta mode=1 rep=1 objects=23 manifests=23 bytes=1246835 cpu_ns=1883000 wall_ns=1866824 alloc=1451520
+    ma1963_test.go:111: MA1963 row lane=wide-manifests shape=delta mode=2 rep=1 objects=23 manifests=23 bytes=1246835 cpu_ns=1926000 wall_ns=1924431 alloc=1469120
+    ma1963_test.go:111: MA1963 row lane=wide-manifests shape=delta mode=3 rep=1 objects=23 manifests=23 bytes=1246835 cpu_ns=1867000 wall_ns=1865782 alloc=1425400
+    ma1963_test.go:111: MA1963 row lane=wide-manifests shape=delta mode=0 rep=1 objects=23 manifests=23 bytes=1246835 cpu_ns=1958000 wall_ns=1956408 alloc=1504320
+    ma1963_test.go:111: MA1963 row lane=wide-manifests shape=delta mode=2 rep=2 objects=23 manifests=23 bytes=1246835 cpu_ns=1851000 wall_ns=1835567 alloc=1460600
+    ma1963_test.go:111: MA1963 row lane=wide-manifests shape=delta mode=3 rep=2 objects=23 manifests=23 bytes=1246835 cpu_ns=1940000 wall_ns=1937791 alloc=1433920
+    ma1963_test.go:111: MA1963 row lane=wide-manifests shape=delta mode=0 rep=2 objects=23 manifests=23 bytes=1246835 cpu_ns=1904000 wall_ns=1902437 alloc=1495800
+    ma1963_test.go:111: MA1963 row lane=wide-manifests shape=delta mode=1 rep=2 objects=23 manifests=23 bytes=1246835 cpu_ns=1980000 wall_ns=1978272 alloc=1451520
+    ma1963_test.go:111: MA1963 row lane=wide-manifests shape=delta mode=3 rep=3 objects=23 manifests=23 bytes=1246835 cpu_ns=1949000 wall_ns=1921827 alloc=1425400
+    ma1963_test.go:111: MA1963 row lane=wide-manifests shape=delta mode=0 rep=3 objects=23 manifests=23 bytes=1246835 cpu_ns=2068000 wall_ns=2067286 alloc=1495800
+    ma1963_test.go:111: MA1963 row lane=wide-manifests shape=delta mode=1 rep=3 objects=23 manifests=23 bytes=1246835 cpu_ns=2464000 wall_ns=2464034 alloc=1443000
+    ma1963_test.go:111: MA1963 row lane=wide-manifests shape=delta mode=2 rep=3 objects=23 manifests=23 bytes=1246835 cpu_ns=1991000 wall_ns=1989589 alloc=1469120
+=== RUN   TestMA1963ValidatedManifestExportReuse/wide-manifests/changes-only
+    ma1963_test.go:111: MA1963 row lane=wide-manifests shape=changes-only mode=0 rep=0 objects=23 manifests=23 bytes=1235259 cpu_ns=1909000 wall_ns=1894926 alloc=1477392
+    ma1963_test.go:111: MA1963 row lane=wide-manifests shape=changes-only mode=1 rep=0 objects=23 manifests=23 bytes=1235259 cpu_ns=1833000 wall_ns=1831872 alloc=1423384
+    ma1963_test.go:111: MA1963 row lane=wide-manifests shape=changes-only mode=2 rep=0 objects=23 manifests=23 bytes=1235259 cpu_ns=2691000 wall_ns=2169279 alloc=1468304
+    ma1963_test.go:111: MA1963 row lane=wide-manifests shape=changes-only mode=3 rep=0 objects=23 manifests=23 bytes=1235259 cpu_ns=1916000 wall_ns=1914466 alloc=1433104
+    ma1963_test.go:111: MA1963 row lane=wide-manifests shape=changes-only mode=1 rep=1 objects=23 manifests=23 bytes=1235259 cpu_ns=1871000 wall_ns=1852933 alloc=1423384
+    ma1963_test.go:111: MA1963 row lane=wide-manifests shape=changes-only mode=2 rep=1 objects=23 manifests=23 bytes=1235259 cpu_ns=1877000 wall_ns=1876107 alloc=1468304
+    ma1963_test.go:111: MA1963 row lane=wide-manifests shape=changes-only mode=3 rep=1 objects=23 manifests=23 bytes=1235259 cpu_ns=1862000 wall_ns=1860254 alloc=1418840
+    ma1963_test.go:111: MA1963 row lane=wide-manifests shape=changes-only mode=0 rep=1 objects=23 manifests=23 bytes=1235259 cpu_ns=1858000 wall_ns=1856288 alloc=1477392
+    ma1963_test.go:111: MA1963 row lane=wide-manifests shape=changes-only mode=2 rep=2 objects=23 manifests=23 bytes=1235259 cpu_ns=1906000 wall_ns=1916078 alloc=1454040
+    ma1963_test.go:111: MA1963 row lane=wide-manifests shape=changes-only mode=3 rep=2 objects=23 manifests=23 bytes=1235259 cpu_ns=1792000 wall_ns=1779282 alloc=1418840
+    ma1963_test.go:111: MA1963 row lane=wide-manifests shape=changes-only mode=0 rep=2 objects=23 manifests=23 bytes=1235259 cpu_ns=1901000 wall_ns=1899453 alloc=1477392
+    ma1963_test.go:111: MA1963 row lane=wide-manifests shape=changes-only mode=1 rep=2 objects=23 manifests=23 bytes=1235259 cpu_ns=1826000 wall_ns=1825591 alloc=1423384
+    ma1963_test.go:111: MA1963 row lane=wide-manifests shape=changes-only mode=3 rep=3 objects=23 manifests=23 bytes=1235259 cpu_ns=1879000 wall_ns=1877290 alloc=1418840
+    ma1963_test.go:111: MA1963 row lane=wide-manifests shape=changes-only mode=0 rep=3 objects=23 manifests=23 bytes=1235259 cpu_ns=1865000 wall_ns=1848977 alloc=1477392
+    ma1963_test.go:111: MA1963 row lane=wide-manifests shape=changes-only mode=1 rep=3 objects=23 manifests=23 bytes=1235259 cpu_ns=14791000 wall_ns=14774959 alloc=1423384
+    ma1963_test.go:111: MA1963 row lane=wide-manifests shape=changes-only mode=2 rep=3 objects=23 manifests=23 bytes=1235259 cpu_ns=1931000 wall_ns=1929118 alloc=1454040
+--- PASS: TestMA1963ValidatedManifestExportReuse (1.75s)
+    --- PASS: TestMA1963ValidatedManifestExportReuse/small-metadata (1.22s)
+        --- PASS: TestMA1963ValidatedManifestExportReuse/small-metadata/full (0.15s)
+        --- PASS: TestMA1963ValidatedManifestExportReuse/small-metadata/delta (0.22s)
+        --- PASS: TestMA1963ValidatedManifestExportReuse/small-metadata/changes-only (0.15s)
+    --- PASS: TestMA1963ValidatedManifestExportReuse/wide-manifests (0.52s)
+        --- PASS: TestMA1963ValidatedManifestExportReuse/wide-manifests/full (0.28s)
+        --- PASS: TestMA1963ValidatedManifestExportReuse/wide-manifests/delta (0.05s)
+        --- PASS: TestMA1963ValidatedManifestExportReuse/wide-manifests/changes-only (0.06s)
+PASS
+ok  	command-line-arguments	1.760s

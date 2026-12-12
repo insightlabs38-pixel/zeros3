@@ -1,0 +1,52 @@
+=== RUN   TestMA1966RetainedPlanPair
+=== RUN   TestMA1966RetainedPlanPair/unique
+    ma1966_test.go:94: MA1966 row shape=unique mode=0 rep=0 unique=524288 one_live=18874384 pair_live=37748752 alloc=37748768 cpu_ns=355453000 wall_ns=352075055
+    ma1966_test.go:94: MA1966 row shape=unique mode=1 rep=0 unique=524288 one_live=18873720 pair_live=37748088 alloc=37748736 cpu_ns=360577000 wall_ns=358098306
+    ma1966_test.go:94: MA1966 row shape=unique mode=1 rep=1 unique=524288 one_live=18873720 pair_live=37748088 alloc=37748736 cpu_ns=353207000 wall_ns=351322666
+    ma1966_test.go:94: MA1966 row shape=unique mode=0 rep=1 unique=524288 one_live=18873720 pair_live=37748088 alloc=37748736 cpu_ns=679038000 wall_ns=674925130
+    ma1966_test.go:94: MA1966 row shape=unique mode=0 rep=2 unique=524288 one_live=18873720 pair_live=37748104 alloc=37748752 cpu_ns=370047000 wall_ns=368370148
+    ma1966_test.go:94: MA1966 row shape=unique mode=1 rep=2 unique=524288 one_live=18873720 pair_live=37748088 alloc=37748736 cpu_ns=351783000 wall_ns=350946177
+    ma1966_test.go:94: MA1966 row shape=unique mode=1 rep=3 unique=524288 one_live=18873720 pair_live=37748088 alloc=37748736 cpu_ns=361773000 wall_ns=360417806
+    ma1966_test.go:94: MA1966 row shape=unique mode=0 rep=3 unique=524288 one_live=18873720 pair_live=37748088 alloc=37748736 cpu_ns=666954000 wall_ns=651054680
+    ma1966_test.go:94: MA1966 row shape=unique mode=0 rep=4 unique=524288 one_live=18873720 pair_live=37748088 alloc=37748736 cpu_ns=439558000 wall_ns=440465311
+    ma1966_test.go:94: MA1966 row shape=unique mode=1 rep=4 unique=524288 one_live=18873720 pair_live=37748088 alloc=37748736 cpu_ns=372618000 wall_ns=369478221
+=== RUN   TestMA1966RetainedPlanPair/repeat4
+    ma1966_test.go:94: MA1966 row shape=repeat4 mode=0 rep=0 unique=131072 one_live=18873360 pair_live=37747728 alloc=37748736 cpu_ns=358863000 wall_ns=350460956
+    ma1966_test.go:94: MA1966 row shape=repeat4 mode=1 rep=0 unique=131072 one_live=4717944 pair_live=9436536 alloc=47185920 cpu_ns=761637000 wall_ns=746936217
+    ma1966_test.go:94: MA1966 row shape=repeat4 mode=1 rep=1 unique=131072 one_live=4717944 pair_live=9436536 alloc=47185920 cpu_ns=360883000 wall_ns=356316120
+    ma1966_test.go:94: MA1966 row shape=repeat4 mode=0 rep=1 unique=131072 one_live=18873720 pair_live=37748088 alloc=37748736 cpu_ns=381256000 wall_ns=376055257
+    ma1966_test.go:94: MA1966 row shape=repeat4 mode=0 rep=2 unique=131072 one_live=18873720 pair_live=37748088 alloc=37748736 cpu_ns=350706000 wall_ns=347929294
+    ma1966_test.go:94: MA1966 row shape=repeat4 mode=1 rep=2 unique=131072 one_live=4717944 pair_live=9436536 alloc=47185920 cpu_ns=359016000 wall_ns=355824720
+    ma1966_test.go:94: MA1966 row shape=repeat4 mode=1 rep=3 unique=131072 one_live=4717944 pair_live=9436536 alloc=47185920 cpu_ns=648917000 wall_ns=628916286
+    ma1966_test.go:94: MA1966 row shape=repeat4 mode=0 rep=3 unique=131072 one_live=18873720 pair_live=37748088 alloc=37748736 cpu_ns=370773000 wall_ns=367965547
+    ma1966_test.go:94: MA1966 row shape=repeat4 mode=0 rep=4 unique=131072 one_live=18873720 pair_live=37748088 alloc=37748736 cpu_ns=361420000 wall_ns=358324472
+    ma1966_test.go:94: MA1966 row shape=repeat4 mode=1 rep=4 unique=131072 one_live=4717944 pair_live=9436536 alloc=47185920 cpu_ns=375563000 wall_ns=372130047
+=== RUN   TestMA1966RetainedPlanPair/repeat16
+    ma1966_test.go:94: MA1966 row shape=repeat16 mode=0 rep=0 unique=32768 one_live=18874368 pair_live=37748736 alloc=37748736 cpu_ns=326040000 wall_ns=320769051
+    ma1966_test.go:94: MA1966 row shape=repeat16 mode=1 rep=0 unique=32768 one_live=1179000 pair_live=2358648 alloc=40108032 cpu_ns=625913000 wall_ns=621436879
+    ma1966_test.go:94: MA1966 row shape=repeat16 mode=1 rep=1 unique=32768 one_live=1179000 pair_live=2358648 alloc=40108032 cpu_ns=313792000 wall_ns=310945249
+    ma1966_test.go:94: MA1966 row shape=repeat16 mode=0 rep=1 unique=32768 one_live=18873720 pair_live=37748088 alloc=37748736 cpu_ns=323126000 wall_ns=320383549
+    ma1966_test.go:94: MA1966 row shape=repeat16 mode=0 rep=2 unique=32768 one_live=18873720 pair_live=37748088 alloc=37748736 cpu_ns=309749000 wall_ns=304951135
+    ma1966_test.go:94: MA1966 row shape=repeat16 mode=1 rep=2 unique=32768 one_live=1179000 pair_live=2358648 alloc=40108032 cpu_ns=324019000 wall_ns=320464226
+    ma1966_test.go:94: MA1966 row shape=repeat16 mode=1 rep=3 unique=32768 one_live=1179000 pair_live=2358648 alloc=40108032 cpu_ns=316999000 wall_ns=312500774
+    ma1966_test.go:94: MA1966 row shape=repeat16 mode=0 rep=3 unique=32768 one_live=18873720 pair_live=37748088 alloc=37748736 cpu_ns=750322000 wall_ns=731864786
+    ma1966_test.go:94: MA1966 row shape=repeat16 mode=0 rep=4 unique=32768 one_live=18873720 pair_live=37748088 alloc=37748736 cpu_ns=304263000 wall_ns=302677452
+    ma1966_test.go:94: MA1966 row shape=repeat16 mode=1 rep=4 unique=32768 one_live=1179000 pair_live=2358648 alloc=40108032 cpu_ns=312756000 wall_ns=310241893
+=== RUN   TestMA1966RetainedPlanPair/four-hot
+    ma1966_test.go:94: MA1966 row shape=four-hot mode=0 rep=0 unique=4 one_live=18874368 pair_live=37748736 alloc=37748736 cpu_ns=56931000 wall_ns=56210663
+    ma1966_test.go:94: MA1966 row shape=four-hot mode=1 rep=0 unique=4 one_live=-504 pair_live=-360 alloc=37749024 cpu_ns=63456000 wall_ns=61496234
+    ma1966_test.go:94: MA1966 row shape=four-hot mode=1 rep=1 unique=4 one_live=-504 pair_live=-248 alloc=37749024 cpu_ns=58849000 wall_ns=56793782
+    ma1966_test.go:94: MA1966 row shape=four-hot mode=0 rep=1 unique=4 one_live=18873720 pair_live=37748088 alloc=37748736 cpu_ns=68237000 wall_ns=68301682
+    ma1966_test.go:94: MA1966 row shape=four-hot mode=0 rep=2 unique=4 one_live=18873720 pair_live=37748088 alloc=37748736 cpu_ns=58210000 wall_ns=57016137
+    ma1966_test.go:94: MA1966 row shape=four-hot mode=1 rep=2 unique=4 one_live=-504 pair_live=-360 alloc=37749024 cpu_ns=63569000 wall_ns=62036432
+    ma1966_test.go:94: MA1966 row shape=four-hot mode=1 rep=3 unique=4 one_live=-504 pair_live=-360 alloc=37749024 cpu_ns=64783000 wall_ns=62885544
+    ma1966_test.go:94: MA1966 row shape=four-hot mode=0 rep=3 unique=4 one_live=18873720 pair_live=37748088 alloc=37748736 cpu_ns=65019000 wall_ns=63909697
+    ma1966_test.go:94: MA1966 row shape=four-hot mode=0 rep=4 unique=4 one_live=18873720 pair_live=37748088 alloc=37748736 cpu_ns=57108000 wall_ns=57015685
+    ma1966_test.go:94: MA1966 row shape=four-hot mode=1 rep=4 unique=4 one_live=-504 pair_live=-360 alloc=37749024 cpu_ns=61863000 wall_ns=60006313
+--- PASS: TestMA1966RetainedPlanPair (15.08s)
+    --- PASS: TestMA1966RetainedPlanPair/unique (5.19s)
+    --- PASS: TestMA1966RetainedPlanPair/repeat4 (4.80s)
+    --- PASS: TestMA1966RetainedPlanPair/repeat16 (4.22s)
+    --- PASS: TestMA1966RetainedPlanPair/four-hot (0.68s)
+PASS
+ok  	command-line-arguments	15.088s
