@@ -1,0 +1,50 @@
+=== RUN   TestMA2211ColdCodecShortDecodeTable
+2026/12/12 10:28:38 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 10:28:38 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 10:28:38 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 10:28:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2211_test.go:106: MA2211 row lane=partial rep=0 mode=0 exact=6 native=6 rows=14 kept=14 alloc=467176 wall=8321717
+    ma2211_test.go:106: MA2211 row lane=partial rep=0 mode=1 exact=6 native=6 rows=14 kept=6 alloc=466832 wall=4612571
+    ma2211_test.go:106: MA2211 row lane=partial rep=1 mode=1 exact=6 native=6 rows=14 kept=6 alloc=466832 wall=4838762
+    ma2211_test.go:106: MA2211 row lane=partial rep=1 mode=0 exact=6 native=6 rows=14 kept=14 alloc=467624 wall=3962980
+    ma2211_test.go:106: MA2211 row lane=partial rep=2 mode=0 exact=6 native=6 rows=14 kept=14 alloc=468136 wall=3996942
+    ma2211_test.go:106: MA2211 row lane=partial rep=2 mode=1 exact=6 native=6 rows=14 kept=6 alloc=469712 wall=4061749
+    ma2211_test.go:106: MA2211 row lane=partial rep=3 mode=1 exact=6 native=6 rows=14 kept=6 alloc=663464 wall=4787225
+    ma2211_test.go:106: MA2211 row lane=partial rep=3 mode=0 exact=6 native=6 rows=14 kept=14 alloc=467176 wall=4154419
+    ma2211_test.go:106: MA2211 row lane=partial rep=4 mode=0 exact=6 native=6 rows=14 kept=14 alloc=663808 wall=4052966
+    ma2211_test.go:106: MA2211 row lane=partial rep=4 mode=1 exact=6 native=6 rows=14 kept=6 alloc=663464 wall=4074518
+    ma2211_test.go:106: MA2211 row lane=partial rep=5 mode=1 exact=6 native=6 rows=14 kept=6 alloc=466832 wall=4769167
+    ma2211_test.go:106: MA2211 row lane=partial rep=5 mode=0 exact=6 native=6 rows=14 kept=14 alloc=467176 wall=4226538
+    ma2211_test.go:106: MA2211 row lane=partial rep=6 mode=0 exact=6 native=6 rows=14 kept=14 alloc=663808 wall=4277164
+    ma2211_test.go:106: MA2211 row lane=partial rep=6 mode=1 exact=6 native=6 rows=14 kept=6 alloc=466832 wall=4210214
+    ma2211_test.go:106: MA2211 row lane=wide rep=0 mode=0 exact=6 native=6 rows=14 kept=14 alloc=2616920 wall=51351942
+    ma2211_test.go:106: MA2211 row lane=wide rep=0 mode=1 exact=6 native=6 rows=14 kept=11 alloc=839504 wall=41987220
+    ma2211_test.go:106: MA2211 row lane=wide rep=1 mode=1 exact=6 native=6 rows=14 kept=11 alloc=839056 wall=43405701
+    ma2211_test.go:106: MA2211 row lane=wide rep=1 mode=0 exact=6 native=6 rows=14 kept=14 alloc=839632 wall=42246132
+    ma2211_test.go:106: MA2211 row lane=wide rep=2 mode=0 exact=6 native=6 rows=14 kept=14 alloc=839184 wall=43134923
+    ma2211_test.go:106: MA2211 row lane=wide rep=2 mode=1 exact=6 native=6 rows=14 kept=11 alloc=2420560 wall=46457699
+    ma2211_test.go:106: MA2211 row lane=wide rep=3 mode=1 exact=6 native=6 rows=14 kept=11 alloc=2420128 wall=41536091
+    ma2211_test.go:106: MA2211 row lane=wide rep=3 mode=0 exact=6 native=6 rows=14 kept=14 alloc=2420256 wall=43373188
+    ma2211_test.go:106: MA2211 row lane=wide rep=4 mode=0 exact=6 native=6 rows=14 kept=14 alloc=4006304 wall=47019826
+    ma2211_test.go:106: MA2211 row lane=wide rep=4 mode=1 exact=6 native=6 rows=14 kept=11 alloc=840496 wall=43325471
+    ma2211_test.go:106: MA2211 row lane=wide rep=5 mode=1 exact=6 native=6 rows=14 kept=11 alloc=2426016 wall=54888218
+    ma2211_test.go:106: MA2211 row lane=wide rep=5 mode=0 exact=6 native=6 rows=14 kept=14 alloc=839184 wall=50688572
+    ma2211_test.go:106: MA2211 row lane=wide rep=6 mode=0 exact=6 native=6 rows=14 kept=14 alloc=840008 wall=49957191
+    ma2211_test.go:106: MA2211 row lane=wide rep=6 mode=1 exact=6 native=6 rows=14 kept=11 alloc=839536 wall=48021069
+    ma2211_test.go:106: MA2211 row lane=whole rep=0 mode=0 exact=6 native=0 rows=0 kept=0 alloc=10336768 wall=96776459
+    ma2211_test.go:106: MA2211 row lane=whole rep=0 mode=1 exact=6 native=0 rows=0 kept=0 alloc=10139912 wall=102931305
+    ma2211_test.go:106: MA2211 row lane=whole rep=1 mode=1 exact=6 native=0 rows=0 kept=0 alloc=243912 wall=93040137
+    ma2211_test.go:106: MA2211 row lane=whole rep=1 mode=0 exact=6 native=0 rows=0 kept=0 alloc=244120 wall=97912830
+    ma2211_test.go:106: MA2211 row lane=whole rep=2 mode=0 exact=6 native=0 rows=0 kept=0 alloc=244104 wall=99868481
+    ma2211_test.go:106: MA2211 row lane=whole rep=2 mode=1 exact=6 native=0 rows=0 kept=0 alloc=9942872 wall=87161230
+    ma2211_test.go:106: MA2211 row lane=whole rep=3 mode=1 exact=6 native=0 rows=0 kept=0 alloc=440936 wall=100416588
+    ma2211_test.go:106: MA2211 row lane=whole rep=3 mode=0 exact=6 native=0 rows=0 kept=0 alloc=243112 wall=88473537
+    ma2211_test.go:106: MA2211 row lane=whole rep=4 mode=0 exact=6 native=0 rows=0 kept=0 alloc=9943272 wall=109047042
+    ma2211_test.go:106: MA2211 row lane=whole rep=4 mode=1 exact=6 native=0 rows=0 kept=0 alloc=10140248 wall=112549068
+    ma2211_test.go:106: MA2211 row lane=whole rep=5 mode=1 exact=6 native=0 rows=0 kept=0 alloc=243752 wall=84734545
+    ma2211_test.go:106: MA2211 row lane=whole rep=5 mode=0 exact=6 native=0 rows=0 kept=0 alloc=243768 wall=236690336
+    ma2211_test.go:106: MA2211 row lane=whole rep=6 mode=0 exact=6 native=0 rows=0 kept=0 alloc=244168 wall=215797666
+    ma2211_test.go:106: MA2211 row lane=whole rep=6 mode=1 exact=6 native=0 rows=0 kept=0 alloc=243560 wall=83153103
+--- PASS: TestMA2211ColdCodecShortDecodeTable (5.41s)
+PASS
+ok  	zeros3	5.421s
