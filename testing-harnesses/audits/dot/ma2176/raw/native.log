@@ -1,0 +1,56 @@
+=== RUN   TestMA2176PartialReportProbeReuse
+=== RUN   TestMA2176PartialReportProbeReuse/curl
+    ma2176_test.go:116: MA2176 row family=curl pieces=4 cache=false rep=0 mode=0 nodes=10 changes=3 alloc=8035496 cpu=26166000 wall=15315736 full_hits=0 probe_hits=0
+    ma2176_test.go:116: MA2176 row family=curl pieces=4 cache=false rep=0 mode=1 nodes=10 changes=3 alloc=8360424 cpu=18713000 wall=11906926 full_hits=1 probe_hits=0
+    ma2176_test.go:116: MA2176 row family=curl pieces=4 cache=false rep=0 mode=2 nodes=10 changes=3 alloc=8358824 cpu=24675000 wall=14460932 full_hits=0 probe_hits=17
+    ma2176_test.go:116: MA2176 row family=curl pieces=4 cache=false rep=0 mode=3 nodes=10 changes=3 alloc=6730248 cpu=22130000 wall=13370873 full_hits=1 probe_hits=7
+    ma2176_test.go:116: MA2176 row family=curl pieces=4 cache=false rep=1 mode=1 nodes=10 changes=3 alloc=7546112 cpu=18444000 wall=11518701 full_hits=1 probe_hits=0
+    ma2176_test.go:116: MA2176 row family=curl pieces=4 cache=false rep=1 mode=2 nodes=10 changes=3 alloc=7545112 cpu=22248000 wall=13231974 full_hits=0 probe_hits=17
+    ma2176_test.go:116: MA2176 row family=curl pieces=4 cache=false rep=1 mode=3 nodes=10 changes=3 alloc=8357416 cpu=21892000 wall=13259696 full_hits=1 probe_hits=7
+    ma2176_test.go:116: MA2176 row family=curl pieces=4 cache=false rep=1 mode=0 nodes=10 changes=3 alloc=8366808 cpu=18975000 wall=11820726 full_hits=0 probe_hits=0
+    ma2176_test.go:116: MA2176 row family=curl pieces=4 cache=false rep=2 mode=2 nodes=10 changes=3 alloc=7545144 cpu=20704000 wall=13355270 full_hits=0 probe_hits=17
+    ma2176_test.go:116: MA2176 row family=curl pieces=4 cache=false rep=2 mode=3 nodes=10 changes=3 alloc=6729552 cpu=28949000 wall=17669400 full_hits=1 probe_hits=7
+    ma2176_test.go:116: MA2176 row family=curl pieces=4 cache=false rep=2 mode=0 nodes=10 changes=3 alloc=7552864 cpu=29579000 wall=17873332 full_hits=0 probe_hits=0
+    ma2176_test.go:116: MA2176 row family=curl pieces=4 cache=false rep=2 mode=1 nodes=10 changes=3 alloc=8360728 cpu=29572000 wall=17914940 full_hits=1 probe_hits=0
+    ma2176_test.go:116: MA2176 row family=curl pieces=4 cache=true rep=0 mode=0 nodes=10 changes=3 alloc=1789808 cpu=4770000 wall=3617034 full_hits=0 probe_hits=0
+    ma2176_test.go:116: MA2176 row family=curl pieces=4 cache=true rep=0 mode=1 nodes=10 changes=3 alloc=1790032 cpu=5395000 wall=3957452 full_hits=1 probe_hits=0
+    ma2176_test.go:116: MA2176 row family=curl pieces=4 cache=true rep=0 mode=2 nodes=10 changes=3 alloc=1791656 cpu=4495000 wall=3454067 full_hits=0 probe_hits=17
+    ma2176_test.go:116: MA2176 row family=curl pieces=4 cache=true rep=0 mode=3 nodes=10 changes=3 alloc=1779168 cpu=4510000 wall=3352619 full_hits=1 probe_hits=7
+    ma2176_test.go:116: MA2176 row family=curl pieces=4 cache=true rep=1 mode=1 nodes=10 changes=3 alloc=1794368 cpu=5537000 wall=4168971 full_hits=1 probe_hits=0
+    ma2176_test.go:116: MA2176 row family=curl pieces=4 cache=true rep=1 mode=2 nodes=10 changes=3 alloc=1791808 cpu=5321000 wall=3839929 full_hits=0 probe_hits=17
+    ma2176_test.go:116: MA2176 row family=curl pieces=4 cache=true rep=1 mode=3 nodes=10 changes=3 alloc=1789056 cpu=5201000 wall=3681911 full_hits=1 probe_hits=7
+    ma2176_test.go:116: MA2176 row family=curl pieces=4 cache=true rep=1 mode=0 nodes=10 changes=3 alloc=1801200 cpu=6103000 wall=4451537 full_hits=0 probe_hits=0
+    ma2176_test.go:116: MA2176 row family=curl pieces=4 cache=true rep=2 mode=2 nodes=10 changes=3 alloc=1791744 cpu=5477000 wall=4130943 full_hits=0 probe_hits=17
+    ma2176_test.go:116: MA2176 row family=curl pieces=4 cache=true rep=2 mode=3 nodes=10 changes=3 alloc=1787472 cpu=6168000 wall=4742890 full_hits=1 probe_hits=7
+    ma2176_test.go:116: MA2176 row family=curl pieces=4 cache=true rep=2 mode=0 nodes=10 changes=3 alloc=1788768 cpu=3964000 wall=2968635 full_hits=0 probe_hits=0
+    ma2176_test.go:116: MA2176 row family=curl pieces=4 cache=true rep=2 mode=1 nodes=10 changes=3 alloc=1794384 cpu=5362000 wall=3759258 full_hits=1 probe_hits=0
+=== RUN   TestMA2176PartialReportProbeReuse/zstd
+    ma2176_test.go:116: MA2176 row family=zstd pieces=128 cache=false rep=0 mode=0 nodes=10 changes=3 alloc=12032816 cpu=42815000 wall=25790043 full_hits=0 probe_hits=0
+    ma2176_test.go:116: MA2176 row family=zstd pieces=128 cache=false rep=0 mode=1 nodes=10 changes=3 alloc=10077248 cpu=61971000 wall=35634531 full_hits=1 probe_hits=0
+    ma2176_test.go:116: MA2176 row family=zstd pieces=128 cache=false rep=0 mode=2 nodes=10 changes=3 alloc=9955688 cpu=32887000 wall=20398737 full_hits=0 probe_hits=17
+    ma2176_test.go:116: MA2176 row family=zstd pieces=128 cache=false rep=0 mode=3 nodes=10 changes=3 alloc=9864576 cpu=30889000 wall=19525771 full_hits=1 probe_hits=7
+    ma2176_test.go:116: MA2176 row family=zstd pieces=128 cache=false rep=1 mode=1 nodes=10 changes=3 alloc=10044848 cpu=34832000 wall=21415003 full_hits=1 probe_hits=0
+    ma2176_test.go:116: MA2176 row family=zstd pieces=128 cache=false rep=1 mode=2 nodes=10 changes=3 alloc=9946712 cpu=34261000 wall=21183250 full_hits=0 probe_hits=17
+    ma2176_test.go:116: MA2176 row family=zstd pieces=128 cache=false rep=1 mode=3 nodes=10 changes=3 alloc=9860128 cpu=33416000 wall=20082534 full_hits=1 probe_hits=7
+    ma2176_test.go:116: MA2176 row family=zstd pieces=128 cache=false rep=1 mode=0 nodes=10 changes=3 alloc=10494776 cpu=28715000 wall=18462669 full_hits=0 probe_hits=0
+    ma2176_test.go:116: MA2176 row family=zstd pieces=128 cache=false rep=2 mode=2 nodes=10 changes=3 alloc=9946536 cpu=30554000 wall=19542220 full_hits=0 probe_hits=17
+    ma2176_test.go:116: MA2176 row family=zstd pieces=128 cache=false rep=2 mode=3 nodes=10 changes=3 alloc=9859880 cpu=32723000 wall=20130647 full_hits=1 probe_hits=7
+    ma2176_test.go:116: MA2176 row family=zstd pieces=128 cache=false rep=2 mode=0 nodes=10 changes=3 alloc=10494848 cpu=31982000 wall=19846349 full_hits=0 probe_hits=0
+    ma2176_test.go:116: MA2176 row family=zstd pieces=128 cache=false rep=2 mode=1 nodes=10 changes=3 alloc=10042840 cpu=33532000 wall=20544847 full_hits=1 probe_hits=0
+    ma2176_test.go:116: MA2176 row family=zstd pieces=128 cache=true rep=0 mode=0 nodes=10 changes=3 alloc=4314712 cpu=10473000 wall=7995826 full_hits=0 probe_hits=0
+    ma2176_test.go:116: MA2176 row family=zstd pieces=128 cache=true rep=0 mode=1 nodes=10 changes=3 alloc=3862040 cpu=7989000 wall=5878741 full_hits=1 probe_hits=0
+    ma2176_test.go:116: MA2176 row family=zstd pieces=128 cache=true rep=0 mode=2 nodes=10 changes=3 alloc=3766008 cpu=8393000 wall=5888015 full_hits=0 probe_hits=17
+    ma2176_test.go:116: MA2176 row family=zstd pieces=128 cache=true rep=0 mode=3 nodes=10 changes=3 alloc=3678888 cpu=8012000 wall=6005192 full_hits=1 probe_hits=7
+    ma2176_test.go:116: MA2176 row family=zstd pieces=128 cache=true rep=1 mode=1 nodes=10 changes=3 alloc=3861608 cpu=7448000 wall=5463905 full_hits=1 probe_hits=0
+    ma2176_test.go:116: MA2176 row family=zstd pieces=128 cache=true rep=1 mode=2 nodes=10 changes=3 alloc=3765544 cpu=7784000 wall=5692742 full_hits=0 probe_hits=17
+    ma2176_test.go:116: MA2176 row family=zstd pieces=128 cache=true rep=1 mode=3 nodes=10 changes=3 alloc=3679912 cpu=7493000 wall=5544238 full_hits=1 probe_hits=7
+    ma2176_test.go:116: MA2176 row family=zstd pieces=128 cache=true rep=1 mode=0 nodes=10 changes=3 alloc=4314952 cpu=8833000 wall=6842643 full_hits=0 probe_hits=0
+    ma2176_test.go:116: MA2176 row family=zstd pieces=128 cache=true rep=2 mode=2 nodes=10 changes=3 alloc=3765688 cpu=6893000 wall=5004463 full_hits=0 probe_hits=17
+    ma2176_test.go:116: MA2176 row family=zstd pieces=128 cache=true rep=2 mode=3 nodes=10 changes=3 alloc=3679360 cpu=5694000 wall=4513673 full_hits=1 probe_hits=7
+    ma2176_test.go:116: MA2176 row family=zstd pieces=128 cache=true rep=2 mode=0 nodes=10 changes=3 alloc=4314952 cpu=8313000 wall=6293226 full_hits=0 probe_hits=0
+    ma2176_test.go:116: MA2176 row family=zstd pieces=128 cache=true rep=2 mode=1 nodes=10 changes=3 alloc=3862496 cpu=5624000 wall=4567033 full_hits=1 probe_hits=0
+--- PASS: TestMA2176PartialReportProbeReuse (1.02s)
+    --- PASS: TestMA2176PartialReportProbeReuse/curl (0.53s)
+    --- PASS: TestMA2176PartialReportProbeReuse/zstd (0.49s)
+PASS
+ok  	zeros3	1.031s
