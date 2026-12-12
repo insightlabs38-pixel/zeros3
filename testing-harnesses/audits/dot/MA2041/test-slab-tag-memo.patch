@@ -1,0 +1,170 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -49419,7 +49419,11 @@
+ 
+ const remoteDiskMagic = "ZRCP"
+ 
++var ma2038Aligned,ma2041Memo atomic.Bool
++var ma2041TagFetch,ma2041TagHit atomic.Int64
++
+ type remoteDiskCache struct {
++ aligned,memo bool
+ 	dir   string
+ 	limit int64
+ 	stats *remoteStats
+@@ -49439,6 +49443,12 @@
+ var remoteDiskOpenFiles = 256
+ 
+ type remoteDiskFile struct {
++ ma2041Mu sync.Mutex
++ tagFH *os.File
++ tagOff int64
++ tagBytes []byte
++ tagValid int
++
+ 	f          *os.File       // nil while closed to stay under remoteDiskOpenFiles
+ 	slots      map[int64]bool // slots this process wrote or found intact (counted in used)
+ 	base       int64          // bytes found allocated at open, counted in used
+@@ -49451,7 +49461,7 @@
+ 		log.Printf("zeros3: remote disk cache %s: %v; memory cache only", dir, err)
+ 		return nil
+ 	}
+-	c := &remoteDiskCache{dir: dir, limit: limit, stats: stats, files: map[string]*remoteDiskFile{}}
++	c := &remoteDiskCache{dir:dir,limit:limit,stats:stats,files:map[string]*remoteDiskFile{}, aligned:ma2038Aligned.Load(),memo:ma2041Memo.Load()}
+ 	c.lru.next, c.lru.prev = &c.lru, &c.lru
+ 	ents, _ := os.ReadDir(dir)
+ 	for _, e := range ents {
+@@ -49491,7 +49501,12 @@
+ 	if f.f == nil {
+ 		return
+ 	}
+-	f.f.Close()
++	if c.memo{
++   f.ma2041Mu.Lock()
++   f.f.Close()
++   f.tagBytes,f.tagFH=nil,nil
++   f.ma2041Mu.Unlock()
++ }else{f.f.Close()}
+ 	f.f = nil
+ 	f.prev.next, f.next.prev = f.next, f.prev
+ 	f.prev, f.next = nil, nil
+@@ -49511,7 +49526,9 @@
+ 		return
+ 	}
+ 	if _, ok := r.names.Load(side.Key); !ok {
+-		r.names.Store(side.Key, remoteDiskName(r.cfg.Endpoint+"/"+r.cfg.Bucket+"/"+r.keyRoot(), side.Key, side.ObjectSHA256))
++		ns:=r.cfg.Endpoint+"/"+r.cfg.Bucket+"/"+r.keyRoot()
++ if r.disk.aligned{ns+="/aligned-test-v2"}
++ r.names.Store(side.Key,remoteDiskName(ns,side.Key,side.ObjectSHA256))
+ 	}
+ }
+ 
+@@ -49569,6 +49586,13 @@
+ }
+ 
+ func (c *remoteDiskCache) slot() int64 { return remotePageBytes + 8 }
++func(c *remoteDiskCache) alignedOffsets(idx int64)(int64,int64){
++ const pages=512
++ span:=pages*remotePageBytes+4096
++ slab,u:=idx/pages,idx%pages
++ return slab*span+u*remotePageBytes,slab*span+pages*remotePageBytes+8*u
++}
++
+ 
+ func remoteDiskCRC(idx int64, data []byte) uint32 {
+ 	var b [8]byte
+@@ -49576,6 +49600,38 @@
+ 	return crc32.Update(crc32.Checksum(b[:], packCRC), packCRC, data)
+ }
+ 
++
++func(f *remoteDiskFile)ma2041ReadTag(fh *os.File,tag int64,out []byte)error{
++ const sector=4096
++ start:=tag &^ (sector-1)
++ f.ma2041Mu.Lock()
++ defer f.ma2041Mu.Unlock()
++ if f.tagFH!=fh||f.tagOff!=start||f.tagBytes==nil{
++    v:=f.tagBytes
++    f.tagFH,f.tagValid=nil,0
++    if len(v)!=sector{v=make([]byte,sector)}
++    n,e:=fh.ReadAt(v,start)
++    if e!=nil && e!=io.EOF{return e}
++    f.tagFH,f.tagOff,f.tagBytes,f.tagValid=fh,start,v,n
++    ma2041TagFetch.Add(1)
++ }else{ma2041TagHit.Add(1)}
++ at:=int(tag-start)
++ if at+len(out)>f.tagValid{return io.ErrUnexpectedEOF}
++ copy(out,f.tagBytes[at:at+len(out)])
++ return nil
++}
++
++func(f *remoteDiskFile)ma2041Write(fh *os.File,at int64,b []byte,tagAt int64,tag []byte)error{
++ f.ma2041Mu.Lock()
++ defer f.ma2041Mu.Unlock()
++ f.tagFH=nil // invalidate before producing a new on-disk answer
++ if len(b)>0 {
++  if _,e:=fh.WriteAt(b,at);e!=nil{return e}
++ }
++ _,e:=fh.WriteAt(tag,tagAt)
++ return e
++}
++
+ // get returns page idx (n bytes) of the object cached as name, if intact.
+ func (c *remoteDiskCache) get(name string, idx int64, n int) ([]byte, bool) {
+ 	f, fh := c.file(name, false)
+@@ -49584,7 +49640,15 @@
+ 		return nil, false
+ 	}
+ 	buf := make([]byte, n+8)
+-	if _, err := fh.ReadAt(buf, idx*c.slot()); err != nil {
++	var loadErr error
++ if c.aligned{
++  at,tag:=c.alignedOffsets(idx)
++  _,loadErr=fh.ReadAt(buf[:n],at)
++  if loadErr==nil{
++  if c.memo {loadErr=f.ma2041ReadTag(fh,tag,buf[n:])}else{_,loadErr=fh.ReadAt(buf[n:],tag)}
++ }
++ }else{_,loadErr=fh.ReadAt(buf,idx*c.slot())}
++ if loadErr!=nil{
+ 		c.stats.DiskMisses.Add(1)
+ 		return nil, false
+ 	}
+@@ -49641,13 +49705,26 @@
+ 			return
+ 		}
+ 	}
+-	buf := make([]byte, len(data)+8)
++	if c.aligned{
++   at,tag:=c.alignedOffsets(idx)
++   var checked [8]byte
++   copy(checked[:],remoteDiskMagic)
++   binary.LittleEndian.PutUint32(checked[4:],remoteDiskCRC(idx,data))
++   if c.memo{
++    if e:=f.ma2041Write(fh,at,data,tag,checked[:]);e!=nil{return}
++   }else{
++    if _,e:=fh.WriteAt(data,at);e!=nil{return}
++    if _,e:=fh.WriteAt(checked[:],tag);e!=nil{return}
++   }
++ }else{
++   buf := make([]byte, len(data)+8)
+ 	copy(buf, data)
+ 	copy(buf[len(data):], remoteDiskMagic)
+ 	binary.LittleEndian.PutUint32(buf[len(data)+4:], remoteDiskCRC(idx, data))
+ 	if _, err := fh.WriteAt(buf, idx*c.slot()); err != nil {
+ 		return
+ 	}
++ }
+ 	c.stats.DiskWrites.Add(1)
+ 	written = true
+ }
+@@ -49655,7 +49732,9 @@
+ // drop clears page idx of name so it reads as a miss.
+ func (c *remoteDiskCache) drop(name string, idx int64) {
+ 	if f, fh := c.file(name, false); f != nil {
+-		fh.WriteAt(make([]byte, 8), idx*c.slot()+remotePageBytes)
++		at:=idx*c.slot()+remotePageBytes
++ if c.aligned{_,at=c.alignedOffsets(idx)}
++ if c.memo{f.ma2041Write(fh,0,nil,at,make([]byte,8))}else{fh.WriteAt(make([]byte,8),at)}
+ 		c.mu.Lock()
+ 		if f.slots[idx] {
+ 			delete(f.slots, idx)

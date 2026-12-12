@@ -1,0 +1,16 @@
+=== RUN   TestMA2041AlignedDiskPagesOnSignedArchiveRanges
+    ma2041_test.go:145: MA2041 row family=curl rep=0 layout=0 exact=40 cold_get=20 cold_wire=360448 writes=22 ext4=442368 warm_hit=22 warm_wire=0 cold_ns=13066135 warm_ns=3964126 tag_reads=0 tag_hits=0
+    ma2041_test.go:145: MA2041 row family=curl rep=0 layout=1 exact=40 cold_get=20 cold_wire=360448 writes=22 ext4=389120 warm_hit=22 warm_wire=0 cold_ns=9093813 warm_ns=5042043 tag_reads=0 tag_hits=0
+    ma2041_test.go:145: MA2041 row family=curl rep=0 layout=2 exact=40 cold_get=20 cold_wire=360448 writes=22 ext4=389120 warm_hit=22 warm_wire=0 cold_ns=7373339 warm_ns=3439927 tag_reads=7 tag_hits=15
+    ma2041_test.go:145: MA2041 row family=curl rep=1 layout=1 exact=40 cold_get=20 cold_wire=360448 writes=22 ext4=389120 warm_hit=22 warm_wire=0 cold_ns=8241693 warm_ns=3442591 tag_reads=0 tag_hits=0
+    ma2041_test.go:145: MA2041 row family=curl rep=1 layout=2 exact=40 cold_get=20 cold_wire=360448 writes=22 ext4=389120 warm_hit=22 warm_wire=0 cold_ns=8621605 warm_ns=4056487 tag_reads=7 tag_hits=15
+    ma2041_test.go:145: MA2041 row family=curl rep=1 layout=0 exact=40 cold_get=20 cold_wire=360448 writes=22 ext4=442368 warm_hit=22 warm_wire=0 cold_ns=7072159 warm_ns=3248844 tag_reads=0 tag_hits=0
+    ma2041_test.go:145: MA2041 row family=zstd rep=0 layout=0 exact=24 cold_get=12 cold_wire=212992 writes=13 ext4=258048 warm_hit=13 warm_wire=0 cold_ns=7839967 warm_ns=2838571 tag_reads=0 tag_hits=0
+    ma2041_test.go:145: MA2041 row family=zstd rep=0 layout=1 exact=24 cold_get=12 cold_wire=212992 writes=13 ext4=229376 warm_hit=13 warm_wire=0 cold_ns=5465281 warm_ns=2792982 tag_reads=0 tag_hits=0
+    ma2041_test.go:145: MA2041 row family=zstd rep=0 layout=2 exact=24 cold_get=12 cold_wire=212992 writes=13 ext4=229376 warm_hit=13 warm_wire=0 cold_ns=7226506 warm_ns=2788815 tag_reads=4 tag_hits=9
+    ma2041_test.go:145: MA2041 row family=zstd rep=1 layout=1 exact=24 cold_get=12 cold_wire=212992 writes=13 ext4=229376 warm_hit=13 warm_wire=0 cold_ns=4692645 warm_ns=2314605 tag_reads=0 tag_hits=0
+    ma2041_test.go:145: MA2041 row family=zstd rep=1 layout=2 exact=24 cold_get=12 cold_wire=212992 writes=13 ext4=229376 warm_hit=13 warm_wire=0 cold_ns=5980568 warm_ns=3318364 tag_reads=4 tag_hits=9
+    ma2041_test.go:145: MA2041 row family=zstd rep=1 layout=0 exact=24 cold_get=12 cold_wire=212992 writes=13 ext4=258048 warm_hit=13 warm_wire=0 cold_ns=4817670 warm_ns=2249031 tag_reads=0 tag_hits=0
+--- PASS: TestMA2041AlignedDiskPagesOnSignedArchiveRanges (6.68s)
+PASS
+ok  	zeros3	6.692s
