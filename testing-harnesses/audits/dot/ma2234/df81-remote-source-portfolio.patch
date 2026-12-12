@@ -1,0 +1,424 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -37287,6 +37287,9 @@
+ type reachOpts struct {
+ 	deep bool
+ 	obs  rootObserver
++	// manifestObserver receives the same ordered, validated root stream as
++	// obs, but can consume the decoded binary digests without hex conversion.
++	manifestObserver func(rootScope, string, string, *reachManifest, []chunkRef)
+ 	// cur, when set, hears about every current root once, after its manifest was
+ 	// judged: m is the decoded manifest when the root is sound, nil with a reason
+ 	// when its manifest could not be read, did not match the recorded digest or
+@@ -37357,7 +37360,7 @@
+ 	if err != nil {
+ 		return reachabilityResult{}, err
+ 	}
+-	if obs != nil {
++	if obs != nil || o.manifestObserver != nil {
+ 		sort.Slice(curObjs, func(i, j int) bool {
+ 			return cmp.Or(cmp.Compare(curObjs[i].bucket, curObjs[j].bucket), cmp.Compare(curObjs[i].key, curObjs[j].key)) < 0
+ 		})
+@@ -37381,7 +37384,7 @@
+ 	} else {
+ 		uploads = s.snapshotUploads()
+ 	}
+-	if obs != nil {
++	if obs != nil || o.manifestObserver != nil {
+ 		sort.Slice(uploads, func(i, j int) bool {
+ 			a, b := uploads[i], uploads[j]
+ 			return cmp.Or(cmp.Compare(a.bucket, b.bucket), cmp.Compare(a.key, b.key), cmp.Compare(a.uploadID, b.uploadID)) < 0
+@@ -37427,7 +37430,7 @@
+ 	if err != nil {
+ 		return reachabilityResult{}, err
+ 	}
+-	if obs != nil { // newest retained version first
++	if obs != nil || o.manifestObserver != nil { // newest retained version first
+ 		sort.Slice(histObjs, func(i, j int) bool {
+ 			a, b := histObjs[i], histObjs[j]
+ 			return cmp.Or(cmp.Compare(a.bucket, b.bucket), cmp.Compare(a.key, b.key), cmp.Compare(b.entry.seq, a.entry.seq)) < 0
+@@ -37527,6 +37530,9 @@
+ 				}
+ 				add([32]byte(m.sums[i*32:i*32+32]), m.ends[i]-prev)
+ 			}
++			if o.manifestObserver != nil {
++				o.manifestObserver(scope, bucket, key, m, refs)
++			}
+ 			if obs != nil {
+ 				obs(scope, bucket, key, m.chunkRefs())
+ 			}
+@@ -37537,6 +37543,9 @@
+ 				add(d, c.Length)
+ 			}
+ 		}
++		if o.manifestObserver != nil {
++			o.manifestObserver(scope, bucket, key, m, refs)
++		}
+ 		if obs != nil {
+ 			obs(scope, bucket, key, refs)
+ 		}
+@@ -49602,6 +49611,12 @@
+ 	return buf[:n:n], true
+ }
+ 
++// Remote cache page writes are synchronous. Reuse their framing scratch
++// without retaining more than four idle buffers; a burst never waits here.
++const remoteDiskScratchBytes = 16 << 10
++
++var remoteDiskScratch = make(chan *[remoteDiskScratchBytes + 8]byte, 4)
++
+ // put stores page idx of the object cached as name (best effort).
+ func (c *remoteDiskCache) put(name string, idx int64, data []byte) {
+ 	f, fh := c.file(name, true)
+@@ -49641,7 +49656,24 @@
+ 			return
+ 		}
+ 	}
+-	buf := make([]byte, len(data)+8)
++	var buf []byte
++	if len(data) <= remoteDiskScratchBytes {
++		var scratch *[remoteDiskScratchBytes + 8]byte
++		select {
++		case scratch = <-remoteDiskScratch:
++		default:
++			scratch = new([remoteDiskScratchBytes + 8]byte)
++		}
++		defer func() {
++			select {
++			case remoteDiskScratch <- scratch:
++			default:
++			}
++		}()
++		buf = scratch[:len(data)+8]
++	} else {
++		buf = make([]byte, len(data)+8)
++	}
+ 	copy(buf, data)
+ 	copy(buf[len(data):], remoteDiskMagic)
+ 	binary.LittleEndian.PutUint32(buf[len(data)+4:], remoteDiskCRC(idx, data))
+@@ -50481,7 +50513,9 @@
+ type remoteReadIndex struct {
+ 	rawLog  uint8
+ 	align   int64
+-	entries []remoteReadEntry
++	entries []remoteReadEntry // fallback for buffers larger than uint32
++	raw     []byte
++	starts  []uint32
+ 	bytes   int64
+ }
+ 
+@@ -50504,7 +50538,45 @@
+ 	return 1 + (a-g1)>>log
+ }
+ 
++// entryCount and entryAt describe the same validated records in both layouts.
++func (ri *remoteReadIndex) entryCount() int {
++	if ri.raw != nil {
++		return len(ri.starts)
++	}
++	return len(ri.entries)
++}
++
++func (ri *remoteReadIndex) headerAt(i int) []byte {
++	at := remoteReadIndexHeader + i*remoteReadIndexEntry
++	return ri.raw[at : at+remoteReadIndexEntry]
++}
++
++func (ri *remoteReadIndex) entryAt(i int) remoteReadEntry {
++	if ri.raw == nil {
++		return ri.entries[i]
++	}
++	e := ri.headerAt(i)
++	at := int(ri.starts[i])
++	end := at + int(binary.LittleEndian.Uint32(e[12:16]))
++	return remoteReadEntry{off: binary.LittleEndian.Uint64(e[:8]), kind: e[8], data: ri.raw[at:end:end]}
++}
++
+ func (ri *remoteReadIndex) find(off uint64) (remoteReadEntry, bool) {
++	if ri.raw != nil {
++		lo, hi := 0, len(ri.starts)
++		for lo < hi {
++			mid := lo + (hi-lo)/2
++			if binary.LittleEndian.Uint64(ri.headerAt(mid)[:8]) < off {
++				lo = mid + 1
++			} else {
++				hi = mid
++			}
++		}
++		if lo != len(ri.starts) && binary.LittleEndian.Uint64(ri.headerAt(lo)[:8]) == off {
++			return ri.entryAt(lo), true
++		}
++		return remoteReadEntry{}, false
++	}
+ 	i, ok := slices.BinarySearchFunc(ri.entries, off, func(e remoteReadEntry, off uint64) int { return cmp.Compare(e.off, off) })
+ 	if !ok {
+ 		return remoteReadEntry{}, false
+@@ -50540,18 +50612,30 @@
+ 	// cite; the second copy is reached through the pack itself (DF33: with larger
+ 	// dictionaries, indexing it too doubled their local cost).
+ 	cited := map[[32]byte]bool{}
++	// A dictionary-free pack does not need a block-header prepass. Otherwise
++	// the same header read can supply the block count used to copy the table.
++	var blockCounts []uint16
+ 	for _, e := range entries {
+-		if isBlockedCodec(e.codec) && e.stored >= packBlockHeader {
+-			var bh [packBlockHeader]byte
+-			if _, err := f.ReadAt(bh[:], int64(e.off)); err != nil {
+-				return nil, err
++		if e.codec == packCodecDict || e.codec == packCodecNativeDict {
++			blockCounts = make([]uint16, len(entries))
++			break
++		}
++	}
++	if blockCounts != nil {
++		for i, e := range entries {
++			if isBlockedCodec(e.codec) && e.stored >= packBlockHeader {
++				var bh [packBlockHeader]byte
++				if _, err := f.ReadAt(bh[:], int64(e.off)); err != nil {
++					return nil, err
++				}
++				cited[[32]byte(bh[4:36])] = true
++				blockCounts[i] = binary.LittleEndian.Uint16(bh[2:4])
+ 			}
+-			cited[[32]byte(bh[4:36])] = true
+ 		}
+ 	}
+ 	var data, buf []byte
+ 	count := 0
+-	for _, e := range entries {
++	for i, e := range entries {
+ 		var kind byte
+ 		start := len(data)
+ 		switch {
+@@ -50574,29 +50658,36 @@
+ 			}
+ 			kind = remoteReadRaw
+ 		case isBlockedCodec(e.codec):
+-			var bh [packBlockHeader]byte
+-			if _, err := f.ReadAt(bh[:], int64(e.off)); err != nil {
+-				return nil, err
++			var n int
++			if blockCounts != nil && e.stored >= packBlockHeader {
++				n = int(blockCounts[i])
++			} else {
++				var bh [packBlockHeader]byte
++				if _, err := f.ReadAt(bh[:], int64(e.off)); err != nil {
++					return nil, err
++				}
++				n = int(binary.LittleEndian.Uint16(bh[2:4]))
+ 			}
+-			n := int(binary.LittleEndian.Uint16(bh[2:4]))
+-			tbl := make([]byte, packBlockHeader+n*packBlockEntry)
+-			if len(tbl) > int(e.stored) {
++			tableBytes := packBlockHeader + n*packBlockEntry
++			if tableBytes > int(e.stored) {
+ 				return nil, fmt.Errorf("remote: pack %s record %x has a truncated block table", id, e.sha[:6])
+ 			}
++			data = slices.Grow(data, tableBytes)[:len(data)+tableBytes]
++			tbl := data[start:]
+ 			if _, err := f.ReadAt(tbl, int64(e.off)); err != nil {
+ 				return nil, err
+ 			}
+ 			if _, err := parsePackBlocksCodec(e.codec, tbl, int(e.stored), e.logical); err != nil {
+ 				return nil, fmt.Errorf("remote: pack %s record %x: %w", id, e.sha[:6], err)
+ 			}
+-			data = append(data, tbl...)
++
+ 			kind = remoteReadTable
+ 		case (e.codec == packCodecDict || e.codec == packCodecNativeDict) && cited[e.sha]:
+-			rec := make([]byte, e.stored)
+-			if _, err := f.ReadAt(rec, int64(e.off)); err != nil {
++			n := int(e.stored)
++			data = slices.Grow(data, n)[:len(data)+n]
++			if _, err := f.ReadAt(data[start:], int64(e.off)); err != nil {
+ 				return nil, err
+ 			}
+-			data = append(data, rec...)
+ 			kind = remoteReadRecord
+ 		default:
+ 			continue
+@@ -50628,15 +50719,27 @@
+ 		return bad("bad entry count")
+ 	}
+ 	at := remoteReadIndexHeader + int(count)*remoteReadIndexEntry
+-	ri.entries = make([]remoteReadEntry, count)
+-	for i := range ri.entries {
++	if uint64(len(b)) <= uint64(^uint32(0)) {
++		// Keep the validated headers in-place and store only each payload's start.
++		ri.raw = b
++		ri.starts = make([]uint32, int(count))
++	} else {
++		ri.entries = make([]remoteReadEntry, int(count))
++	}
++	var prev uint64
++	for i := range int(count) {
+ 		e := b[remoteReadIndexHeader+i*remoteReadIndexEntry:]
+-		off, kind, n := binary.LittleEndian.Uint64(e), e[8], int(binary.LittleEndian.Uint32(e[12:16]))
+-		if kind > remoteReadRecord || e[9]|e[10]|e[11] != 0 || i > 0 && off <= ri.entries[i-1].off || n > len(b)-at {
++		off, kind, n := binary.LittleEndian.Uint64(e), e[8], binary.LittleEndian.Uint32(e[12:16])
++		if kind > remoteReadRecord || e[9]|e[10]|e[11] != 0 || i > 0 && off <= prev || uint64(n) > uint64(len(b)-at) {
+ 			return bad(fmt.Sprintf("bad entry %d", i))
+ 		}
+-		ri.entries[i] = remoteReadEntry{off: off, kind: kind, data: b[at : at+n : at+n]}
+-		at += n
++		end := at + int(n)
++		if ri.raw != nil {
++			ri.starts[i] = uint32(at)
++		} else {
++			ri.entries[i] = remoteReadEntry{off: off, kind: kind, data: b[at:end:end]}
++		}
++		at, prev = end, off
+ 	}
+ 	if at != len(b) {
+ 		return bad("entries do not tile the index")
+@@ -51015,6 +51118,44 @@
+ 	return syncDir(s.root)
+ }
+ 
++// On disk, the full primary iterator materializes rows unrelated to the
++// question we ask here: which sealed packs have a live primary manifest?
++// Use individual lookup only when the in-pass manifest set is sparse relative
++// to the existing disk runs. Keep the scan for resident or graph-backed sets.
++func remoteOffloadProbeManifests(st *packState, live *liveSet) bool {
++	if live.g != nil {
++		return false
++	}
++	var rows int64
++	for _, ix := range st.levels {
++		if ix.run != nil {
++			rows += int64(ix.run.run.count)
++		}
++	}
++	return rows > 0 && int64(live.manifests.len()) <= rows/2
++}
++
++func remoteOffloadMetadataPacks(st *packState, live *liveSet) map[string]bool {
++	kept := map[string]bool{}
++	if remoteOffloadProbeManifests(st, live) {
++		for _, sum := range live.manifests.keys {
++			if loc, ok := st.lookup(sum); ok {
++				p := st.packs[loc.pack]
++				if !p.open && loc.codec != packCodecDict && loc.codec != packCodecNativeDict {
++					kept[p.id] = true
++				}
++			}
++		}
++		return kept
++	}
++	for _, u := range packUsagesForState(st, live) {
++		if u.LiveManifestRecords > 0 {
++			kept[u.ID] = true
++		}
++	}
++	return kept
++}
++
+ // remoteOffload uploads the selected local cold packs (see the section
+ // comment for the publication order).
+ func (s *Store) remoteOffload(opt RemoteOffloadOptions) (RemoteOffloadReport, error) {
+@@ -51041,16 +51182,12 @@
+ 	// bundle, so deleting or pruning keys retires whole bundles.
+ 	st := s.packSnap()
+ 	owners := map[int32]map[string]struct{}{}
+-	rr, err := s.computeReachabilityObserved(false, func(scope rootScope, bucket, key string, chunks []chunkRef) {
++	rr, err := s.reachabilityScanOpts(reachOpts{manifestObserver: func(scope rootScope, bucket, key string, m *reachManifest, refs []chunkRef) {
+ 		root := fmt.Sprint(scope) + "\x00" + bucket + "\x00" + key
+-		for _, c := range chunks {
+-			sum, err := decodeHexSHA256(c.SHA256)
+-			if err != nil {
+-				continue
+-			}
++		add := func(sum [32]byte) {
+ 			loc, ok := st.lookup(sum)
+ 			if !ok || st.packs[loc.pack].tier != tierCold {
+-				continue
++				return
+ 			}
+ 			set := owners[loc.pack]
+ 			if set == nil {
+@@ -51061,19 +51198,25 @@
+ 				set[root] = struct{}{}
+ 			}
+ 		}
+-	})
++		if m != nil {
++			for i := range m.ends {
++				add([32]byte(m.sums[i*32 : i*32+32]))
++			}
++		} else {
++			for _, c := range refs {
++				if sum, err := decodeHexSHA256(c.SHA256); err == nil {
++					add(sum)
++				}
++			}
++		}
++	}})
+ 	if err != nil {
+ 		return rep, err
+ 	}
+ 	if !rr.OK() {
+ 		return rep, errors.New("remote offload: the live set is incomplete; run verify")
+ 	}
+-	metadata := map[string]bool{}
+-	for _, u := range s.packUsages(rr.live()) {
+-		if u.LiveManifestRecords > 0 {
+-			metadata[u.ID] = true
+-		}
+-	}
++	metadata := remoteOffloadMetadataPacks(s.packSnap(), rr.liveSet())
+ 	if opt.online {
+ 		s.offloadKept = metadata
+ 	}
+@@ -55411,11 +55554,13 @@
+ 			// still costs one round trip.
+ 			cs := m.m.start(j)
+ 			lo, hi := max(m.rng.start-cs, 0), min(m.rng.end+1-cs, length)
+-			if off, end, ok := m.pr.st.remoteSpanRange(loc, b, lo, hi); ok && (lo > 0 || hi < length) {
+-				m.plan.add(b, off, end)
+-			} else {
+-				m.plan.add(b, int64(loc.off)-m.pr.st.packs[loc.pack].recHdr(), int64(loc.off)+int64(loc.stored))
++			if lo > 0 || hi < length {
++				if off, end, ok := m.pr.st.remoteSpanRange(loc, b, lo, hi); ok {
++					m.plan.add(b, off, end)
++					continue
++				}
+ 			}
++			m.plan.add(b, int64(loc.off)-m.pr.st.packs[loc.pack].recHdr(), int64(loc.off)+int64(loc.stored))
+ 		}
+ 	}
+ 	m.ahead, m.aheadMid = j, j
+@@ -106321,7 +106466,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1846deaba79b5fff27f7c0ade19d4e17e67963ab8bb0393ab9aa49a15bcc88fd"
++const rgProducerSource = "0e66b0af16848bf16664d6c65ae58585d4b659f5ab8a5abd0de41550a71dfeae"
+ 
+ // END rgProducerSource
+ 
+--- a/zeros3_df23_test.go
++++ b/zeros3_df23_test.go
+@@ -232,7 +232,7 @@
+ 			b := slices.Clone(good)
+ 			b[i] ^= d
+ 			ri, err := parseRemoteReadIndex(b)
+-			if err == nil && (len(ri.entries) != 1 || len(ri.entries[0].data) != 32) {
++			if err == nil && (ri.entryCount() != 1 || len(ri.entryAt(0).data) != 32) {
+ 				t.Fatalf("byte %d: accepted an inconsistent index", i)
+ 			}
+ 		}
+@@ -254,10 +254,11 @@
+ 		if err != nil {
+ 			return
+ 		}
+-		total := remoteReadIndexHeader + len(ri.entries)*remoteReadIndexEntry
+-		for i, e := range ri.entries {
++		total := remoteReadIndexHeader + ri.entryCount()*remoteReadIndexEntry
++		for i := range ri.entryCount() {
++			e := ri.entryAt(i)
+ 			total += len(e.data)
+-			if i > 0 && e.off <= ri.entries[i-1].off {
++			if i > 0 && e.off <= ri.entryAt(i-1).off {
+ 				t.Fatal("unsorted entries accepted")
+ 			}
+ 		}

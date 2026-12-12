@@ -1,0 +1,39 @@
+=== RUN   TestMA2218OffloadApplyByteIdentity
+    ma2218_test.go:106: MA2218 publish mode=0 packs=12 hashed_files=24 signed=18
+    ma2218_test.go:106: MA2218 publish mode=1 packs=12 hashed_files=24 signed=18
+--- PASS: TestMA2218OffloadApplyByteIdentity (2.59s)
+=== RUN   TestMA2224OffloadResumesInlineAndPagedMultipart
+    ma2224_test.go:95: MA2224 exact signed=2 offloaded_packs=2 verified_bytes=18024196 origin_gets=62 origin_bytes=18024196
+--- PASS: TestMA2224OffloadResumesInlineAndPagedMultipart (2.88s)
+=== RUN   TestMA2228SparsePersistedMetadataGuard
+=== RUN   TestMA2228SparsePersistedMetadataGuard/inline
+2026/12/12 11:23:56 zeros3: locator run manifest: the manifest changed while the run was written
+    ma2228_test.go:49: MA2225 locator lane=inline runs=3 resident=0
+    ma2228_test.go:93: MA2228 preserved lane=inline kept=1 packs=3 manifests=48 persisted_rows=233
+=== RUN   TestMA2228SparsePersistedMetadataGuard/files
+2026/12/12 11:24:50 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:24:50 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:24:55 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:24:56 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:24:56 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2228_test.go:49: MA2225 locator lane=files runs=4 resident=0
+    ma2228_test.go:93: MA2228 preserved lane=files kept=0 packs=48 manifests=48 persisted_rows=807
+--- PASS: TestMA2228SparsePersistedMetadataGuard (63.83s)
+    --- PASS: TestMA2228SparsePersistedMetadataGuard/inline (55.62s)
+    --- PASS: TestMA2228SparsePersistedMetadataGuard/files (8.21s)
+=== RUN   TestDF22RemoteOffloadReadRecallCollect
+    zeros3_df22_remote_test.go:156: offload: {DryRun:false KeptMetadata:1 Packs:16 Objects:10 Bundles:4 PackBytes:16917531 ObjectBytes:16918681 VerifyBytes:16918681 StubBytes:131072 PendingPacks:0 PendingBytes:0 Remote:{Gets:26 GetBytes:18072508 Puts:10 PutBytes:16918681 Heads:10 Deletes:0 Lists:0 Posts:0 Retries:0 Failures:0 PageHits:0 PageMisses:0 Evictions:0 PrefetchPages:0 Waits:0 Invalidated:0 CacheBytes:0 LinkRTTms:1.7539538433428772 LinkMBps:245.6468952840146 DiskHits:0 DiskMisses:0 DiskWrites:0 DiskCorrupt:0 DiskEvictions:0 DiskSkips:0 DiskBytes:0}}
+--- PASS: TestDF22RemoteOffloadReadRecallCollect (3.34s)
+=== RUN   TestDF23RebalanceRecodeOffload
+2026/12/12 11:25:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:25:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:25:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:25:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:25:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_df23_test.go:342: recoded 3 packs, wrote 1558680 bytes for 4608000 misplaced logical; offloaded 1 packs in 1 objects
+2026/12/12 11:25:28 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestDF23RebalanceRecodeOffload (27.80s)
+=== RUN   TestDF23ColdManifestsSeparate
+--- PASS: TestDF23ColdManifestsSeparate (44.56s)
+PASS
+ok  	zeros3	146.038s
