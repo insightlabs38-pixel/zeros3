@@ -1,0 +1,76 @@
+=== RUN   TestLR632RecallEqualWindowBudget
+=== RUN   TestLR632RecallEqualWindowBudget/curl-budget-0
+    lr632_test.go:203: LR632 row curl-budget-0 mode="exact serial" rep=0 gets=8 wire=10795172 scratch=4194304 latency_ns=35296481
+    lr632_test.go:203: LR632 row curl-budget-0 mode="group serial" rep=0 gets=3 wire=10801788 scratch=4194304 latency_ns=34153272
+    lr632_test.go:203: LR632 row curl-budget-0 mode="exact four" rep=0 gets=16 wire=10795172 scratch=4194304 latency_ns=25771673
+    lr632_test.go:203: LR632 row curl-budget-0 mode="group two" rep=0 gets=6 wire=10801788 scratch=4194304 latency_ns=29302907
+    lr632_test.go:203: LR632 row curl-budget-0 mode="group serial" rep=1 gets=3 wire=10801788 scratch=4194304 latency_ns=34392868
+    lr632_test.go:203: LR632 row curl-budget-0 mode="exact four" rep=1 gets=16 wire=10795172 scratch=4194304 latency_ns=26233660
+    lr632_test.go:203: LR632 row curl-budget-0 mode="group two" rep=1 gets=6 wire=10801788 scratch=4194304 latency_ns=25877008
+    lr632_test.go:203: LR632 row curl-budget-0 mode="exact serial" rep=1 gets=8 wire=10795172 scratch=4194304 latency_ns=29678673
+    lr632_test.go:203: LR632 row curl-budget-0 mode="exact four" rep=2 gets=16 wire=10795172 scratch=4194304 latency_ns=23019035
+    lr632_test.go:203: LR632 row curl-budget-0 mode="group two" rep=2 gets=6 wire=10801788 scratch=4194304 latency_ns=23897770
+    lr632_test.go:203: LR632 row curl-budget-0 mode="exact serial" rep=2 gets=8 wire=10795172 scratch=4194304 latency_ns=26439550
+    lr632_test.go:203: LR632 row curl-budget-0 mode="group serial" rep=2 gets=3 wire=10801788 scratch=4194304 latency_ns=28534533
+    lr632_test.go:203: LR632 row curl-budget-0 mode="group two" rep=3 gets=6 wire=10801788 scratch=4194304 latency_ns=25142225
+    lr632_test.go:203: LR632 row curl-budget-0 mode="exact serial" rep=3 gets=8 wire=10795172 scratch=4194304 latency_ns=25641497
+    lr632_test.go:203: LR632 row curl-budget-0 mode="group serial" rep=3 gets=3 wire=10801788 scratch=4194304 latency_ns=29211900
+    lr632_test.go:203: LR632 row curl-budget-0 mode="exact four" rep=3 gets=16 wire=10795172 scratch=4194304 latency_ns=26995258
+=== RUN   TestLR632RecallEqualWindowBudget/curl-budget-15
+    lr632_test.go:203: LR632 row curl-budget-15 mode="exact serial" rep=0 gets=8 wire=10795172 scratch=4194304 latency_ns=157799040
+    lr632_test.go:203: LR632 row curl-budget-15 mode="group serial" rep=0 gets=3 wire=10801788 scratch=4194304 latency_ns=81723062
+    lr632_test.go:203: LR632 row curl-budget-15 mode="exact four" rep=0 gets=16 wire=10795172 scratch=4194304 latency_ns=87753795
+    lr632_test.go:203: LR632 row curl-budget-15 mode="group two" rep=0 gets=6 wire=10801788 scratch=4194304 latency_ns=74150803
+    lr632_test.go:203: LR632 row curl-budget-15 mode="group serial" rep=1 gets=3 wire=10801788 scratch=4194304 latency_ns=79766842
+    lr632_test.go:203: LR632 row curl-budget-15 mode="exact four" rep=1 gets=16 wire=10795172 scratch=4194304 latency_ns=119201004
+    lr632_test.go:203: LR632 row curl-budget-15 mode="group two" rep=1 gets=6 wire=10801788 scratch=4194304 latency_ns=139037066
+    lr632_test.go:203: LR632 row curl-budget-15 mode="exact serial" rep=1 gets=8 wire=10795172 scratch=4194304 latency_ns=158952444
+    lr632_test.go:203: LR632 row curl-budget-15 mode="exact four" rep=2 gets=16 wire=10795172 scratch=4194304 latency_ns=96643805
+    lr632_test.go:203: LR632 row curl-budget-15 mode="group two" rep=2 gets=6 wire=10801788 scratch=4194304 latency_ns=77797059
+    lr632_test.go:203: LR632 row curl-budget-15 mode="exact serial" rep=2 gets=8 wire=10795172 scratch=4194304 latency_ns=158959975
+    lr632_test.go:203: LR632 row curl-budget-15 mode="group serial" rep=2 gets=3 wire=10801788 scratch=4194304 latency_ns=82710875
+    lr632_test.go:203: LR632 row curl-budget-15 mode="group two" rep=3 gets=6 wire=10801788 scratch=4194304 latency_ns=76532753
+    lr632_test.go:203: LR632 row curl-budget-15 mode="exact serial" rep=3 gets=8 wire=10795172 scratch=4194304 latency_ns=156520888
+    lr632_test.go:203: LR632 row curl-budget-15 mode="group serial" rep=3 gets=3 wire=10801788 scratch=4194304 latency_ns=78151773
+    lr632_test.go:203: LR632 row curl-budget-15 mode="exact four" rep=3 gets=16 wire=10795172 scratch=4194304 latency_ns=93348162
+=== RUN   TestLR632RecallEqualWindowBudget/zstd-budget-0
+    lr632_test.go:203: LR632 row zstd-budget-0 mode="exact serial" rep=0 gets=4 wire=5426908 scratch=4194304 latency_ns=18836091
+    lr632_test.go:203: LR632 row zstd-budget-0 mode="group serial" rep=0 gets=2 wire=5430372 scratch=4194304 latency_ns=16588142
+    lr632_test.go:203: LR632 row zstd-budget-0 mode="exact four" rep=0 gets=8 wire=5426908 scratch=4194304 latency_ns=12898371
+    lr632_test.go:203: LR632 row zstd-budget-0 mode="group two" rep=0 gets=3 wire=5430372 scratch=4194304 latency_ns=14461396
+    lr632_test.go:203: LR632 row zstd-budget-0 mode="group serial" rep=1 gets=2 wire=5430372 scratch=4194304 latency_ns=16097583
+    lr632_test.go:203: LR632 row zstd-budget-0 mode="exact four" rep=1 gets=8 wire=5426908 scratch=4194304 latency_ns=12251696
+    lr632_test.go:203: LR632 row zstd-budget-0 mode="group two" rep=1 gets=3 wire=5430372 scratch=4194304 latency_ns=12965272
+    lr632_test.go:203: LR632 row zstd-budget-0 mode="exact serial" rep=1 gets=4 wire=5426908 scratch=4194304 latency_ns=18582438
+    lr632_test.go:203: LR632 row zstd-budget-0 mode="exact four" rep=2 gets=8 wire=5426908 scratch=4194304 latency_ns=13277552
+    lr632_test.go:203: LR632 row zstd-budget-0 mode="group two" rep=2 gets=3 wire=5430372 scratch=4194304 latency_ns=19676478
+    lr632_test.go:203: LR632 row zstd-budget-0 mode="exact serial" rep=2 gets=4 wire=5426908 scratch=4194304 latency_ns=23827775
+    lr632_test.go:203: LR632 row zstd-budget-0 mode="group serial" rep=2 gets=2 wire=5430372 scratch=4194304 latency_ns=16402002
+    lr632_test.go:203: LR632 row zstd-budget-0 mode="group two" rep=3 gets=3 wire=5430372 scratch=4194304 latency_ns=15275924
+    lr632_test.go:203: LR632 row zstd-budget-0 mode="exact serial" rep=3 gets=4 wire=5426908 scratch=4194304 latency_ns=16607532
+    lr632_test.go:203: LR632 row zstd-budget-0 mode="group serial" rep=3 gets=2 wire=5430372 scratch=4194304 latency_ns=20506137
+    lr632_test.go:203: LR632 row zstd-budget-0 mode="exact four" rep=3 gets=8 wire=5426908 scratch=4194304 latency_ns=16744193
+=== RUN   TestLR632RecallEqualWindowBudget/zstd-budget-15
+    lr632_test.go:203: LR632 row zstd-budget-15 mode="exact serial" rep=0 gets=4 wire=5426908 scratch=4194304 latency_ns=81425131
+    lr632_test.go:203: LR632 row zstd-budget-15 mode="group serial" rep=0 gets=2 wire=5430372 scratch=4194304 latency_ns=69373637
+    lr632_test.go:203: LR632 row zstd-budget-15 mode="exact four" rep=0 gets=8 wire=5426908 scratch=4194304 latency_ns=150403162
+    lr632_test.go:203: LR632 row zstd-budget-15 mode="group two" rep=0 gets=3 wire=5430372 scratch=4194304 latency_ns=164705159
+    lr632_test.go:203: LR632 row zstd-budget-15 mode="group serial" rep=1 gets=2 wire=5430372 scratch=4194304 latency_ns=73569987
+    lr632_test.go:203: LR632 row zstd-budget-15 mode="exact four" rep=1 gets=8 wire=5426908 scratch=4194304 latency_ns=48579000
+    lr632_test.go:203: LR632 row zstd-budget-15 mode="group two" rep=1 gets=3 wire=5430372 scratch=4194304 latency_ns=47857303
+    lr632_test.go:203: LR632 row zstd-budget-15 mode="exact serial" rep=1 gets=4 wire=5426908 scratch=4194304 latency_ns=83619064
+    lr632_test.go:203: LR632 row zstd-budget-15 mode="exact four" rep=2 gets=8 wire=5426908 scratch=4194304 latency_ns=49850275
+    lr632_test.go:203: LR632 row zstd-budget-15 mode="group two" rep=2 gets=3 wire=5430372 scratch=4194304 latency_ns=49246506
+    lr632_test.go:203: LR632 row zstd-budget-15 mode="exact serial" rep=2 gets=4 wire=5426908 scratch=4194304 latency_ns=86056894
+    lr632_test.go:203: LR632 row zstd-budget-15 mode="group serial" rep=2 gets=2 wire=5430372 scratch=4194304 latency_ns=52076591
+    lr632_test.go:203: LR632 row zstd-budget-15 mode="group two" rep=3 gets=3 wire=5430372 scratch=4194304 latency_ns=44987717
+    lr632_test.go:203: LR632 row zstd-budget-15 mode="exact serial" rep=3 gets=4 wire=5426908 scratch=4194304 latency_ns=79448247
+    lr632_test.go:203: LR632 row zstd-budget-15 mode="group serial" rep=3 gets=2 wire=5430372 scratch=4194304 latency_ns=48727175
+    lr632_test.go:203: LR632 row zstd-budget-15 mode="exact four" rep=3 gets=8 wire=5426908 scratch=4194304 latency_ns=43998922
+--- PASS: TestLR632RecallEqualWindowBudget (5.43s)
+    --- PASS: TestLR632RecallEqualWindowBudget/curl-budget-0 (0.74s)
+    --- PASS: TestLR632RecallEqualWindowBudget/curl-budget-15 (2.69s)
+    --- PASS: TestLR632RecallEqualWindowBudget/zstd-budget-0 (0.42s)
+    --- PASS: TestLR632RecallEqualWindowBudget/zstd-budget-15 (1.58s)
+PASS
+ok  	zeros3	5.445s
