@@ -1,0 +1,132 @@
+=== RUN   TestWriterChecksums
+--- PASS: TestWriterChecksums (0.16s)
+=== RUN   TestWriterChecksums
+--- PASS: TestWriterChecksums (0.14s)
+=== RUN   TestWriterChecksums
+--- PASS: TestWriterChecksums (0.08s)
+=== RUN   TestWriterChecksums
+--- PASS: TestWriterChecksums (0.09s)
+=== RUN   TestWriterChecksums
+--- PASS: TestWriterChecksums (0.07s)
+=== RUN   TestWriterChecksums
+--- PASS: TestWriterChecksums (0.07s)
+=== RUN   TestWriterChecksums
+--- PASS: TestWriterChecksums (0.07s)
+goos: linux
+goarch: amd64
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkWriterCRC32C
+BenchmarkWriterCRC32C/bytes=100/algebra=false
+BenchmarkWriterCRC32C/bytes=100/algebra=false-2         	 4198353	        11.53 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=100/algebra=false-2         	 4449002	        10.92 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=100/algebra=false-2         	 4158115	        11.62 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=100/algebra=false-2         	 4460986	        11.05 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=100/algebra=false-2         	 4176646	        10.98 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=100/algebra=false-2         	 4476475	        11.23 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=100/algebra=false-2         	 4334107	        11.25 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=100/algebra=true
+BenchmarkWriterCRC32C/bytes=100/algebra=true-2          	 1000000	        42.39 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=100/algebra=true-2          	 1000000	        40.50 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=100/algebra=true-2          	 1000000	        41.65 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=100/algebra=true-2          	 1000000	        40.59 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=100/algebra=true-2          	 1000000	        40.25 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=100/algebra=true-2          	 1000000	        40.97 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=100/algebra=true-2          	 1000000	        41.42 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=500/algebra=false
+BenchmarkWriterCRC32C/bytes=500/algebra=false-2         	 1737884	        28.20 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=500/algebra=false-2         	 1686265	        28.65 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=500/algebra=false-2         	 1651324	        28.75 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=500/algebra=false-2         	 1669232	        28.35 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=500/algebra=false-2         	 1652446	        28.83 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=500/algebra=false-2         	 1718395	        27.86 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=500/algebra=false-2         	 1678039	        28.74 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=500/algebra=true
+BenchmarkWriterCRC32C/bytes=500/algebra=true-2          	  593890	        84.74 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=500/algebra=true-2          	  552230	        83.44 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=500/algebra=true-2          	  560124	        83.24 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=500/algebra=true-2          	  543710	        84.33 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=500/algebra=true-2          	  574898	        82.83 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=500/algebra=true-2          	  562900	        83.24 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=500/algebra=true-2          	  570750	        83.33 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=2048/algebra=false
+BenchmarkWriterCRC32C/bytes=2048/algebra=false-2        	  470556	       103.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=2048/algebra=false-2        	  468664	       103.3 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=2048/algebra=false-2        	  476284	       103.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=2048/algebra=false-2        	  481941	       101.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=2048/algebra=false-2        	  452535	       100.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=2048/algebra=false-2        	  462528	       115.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=2048/algebra=false-2        	  427982	       122.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=2048/algebra=true
+BenchmarkWriterCRC32C/bytes=2048/algebra=true-2         	 1515284	        30.54 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=2048/algebra=true-2         	 1449342	        34.96 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=2048/algebra=true-2         	 1535132	        31.36 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=2048/algebra=true-2         	 1395262	        33.07 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=2048/algebra=true-2         	 1511480	        31.84 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=2048/algebra=true-2         	 1756915	        28.25 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=2048/algebra=true-2         	 1766575	        27.69 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=8192/algebra=false
+BenchmarkWriterCRC32C/bytes=8192/algebra=false-2        	  145094	       332.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=8192/algebra=false-2        	  149004	       320.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=8192/algebra=false-2        	  157231	       315.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=8192/algebra=false-2        	  152694	       349.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=8192/algebra=false-2        	  152282	       331.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=8192/algebra=false-2        	  160039	       333.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=8192/algebra=false-2        	  148016	       324.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=8192/algebra=true
+BenchmarkWriterCRC32C/bytes=8192/algebra=true-2         	 1332572	        36.53 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=8192/algebra=true-2         	 1327016	        36.24 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=8192/algebra=true-2         	 1271584	        37.60 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=8192/algebra=true-2         	 1278976	        37.40 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=8192/algebra=true-2         	 1291256	        36.79 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=8192/algebra=true-2         	 1352496	        35.69 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=8192/algebra=true-2         	 1287708	        37.27 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=32768/algebra=false
+BenchmarkWriterCRC32C/bytes=32768/algebra=false-2       	   36738	      1300 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=32768/algebra=false-2       	   37912	      1270 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=32768/algebra=false-2       	   38380	      1280 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=32768/algebra=false-2       	   37174	      1297 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=32768/algebra=false-2       	   30240	      1512 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=32768/algebra=false-2       	   33988	      1314 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=32768/algebra=false-2       	   34233	      1760 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=32768/algebra=true
+BenchmarkWriterCRC32C/bytes=32768/algebra=true-2        	 1324246	        36.35 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=32768/algebra=true-2        	 1000000	        40.27 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=32768/algebra=true-2        	 1379352	        34.67 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=32768/algebra=true-2        	 1414376	        33.82 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=32768/algebra=true-2        	 1308974	        36.89 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=32768/algebra=true-2        	 1308711	        36.00 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=32768/algebra=true-2        	 1388149	        34.40 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=131072/algebra=false
+BenchmarkWriterCRC32C/bytes=131072/algebra=false-2      	    9525	      5264 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=131072/algebra=false-2      	    9300	      5149 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=131072/algebra=false-2      	    9782	      5165 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=131072/algebra=false-2      	    9723	      5012 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=131072/algebra=false-2      	    9739	      5019 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=131072/algebra=false-2      	    9697	      5367 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=131072/algebra=false-2      	    9081	      4951 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=131072/algebra=true
+BenchmarkWriterCRC32C/bytes=131072/algebra=true-2       	 1430188	        33.36 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=131072/algebra=true-2       	 1382492	        34.48 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=131072/algebra=true-2       	 1337962	        34.58 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=131072/algebra=true-2       	 1516458	        31.45 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=131072/algebra=true-2       	 1698246	        28.53 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=131072/algebra=true-2       	 1740525	        27.58 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=131072/algebra=true-2       	 1666953	        27.82 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=1048576/algebra=false
+BenchmarkWriterCRC32C/bytes=1048576/algebra=false-2     	    1068	     42993 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=1048576/algebra=false-2     	    1064	     45062 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=1048576/algebra=false-2     	    1058	     52015 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=1048576/algebra=false-2     	    1107	     42829 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=1048576/algebra=false-2     	    1040	     45724 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=1048576/algebra=false-2     	    1158	     42086 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=1048576/algebra=false-2     	    1084	     43848 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=1048576/algebra=true
+BenchmarkWriterCRC32C/bytes=1048576/algebra=true-2      	 1280961	        36.45 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=1048576/algebra=true-2      	 1426660	        34.11 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=1048576/algebra=true-2      	 1403193	        34.18 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=1048576/algebra=true-2      	 1406654	        33.84 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=1048576/algebra=true-2      	 1429670	        33.82 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=1048576/algebra=true-2      	 1434500	        33.48 ns/op	       0 B/op	       0 allocs/op
+BenchmarkWriterCRC32C/bytes=1048576/algebra=true-2      	 1410741	        33.96 ns/op	       0 B/op	       0 allocs/op
+PASS
+ok  	command-line-arguments	5.625s
