@@ -1,0 +1,76 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -35660,9 +35660,61 @@
+ // scanManifestFiles walks store/manifests and classifies every published
+ // manifest file's bytes as reachable or not, by its UUID filename.
+ func (s *Store) scanManifestFiles(reachable map[string]bool) (fileScanTotals, error) {
+-	return walkFileBytes(filepath.Join(s.root, "manifests"), func(name string) bool {
+-		return !reachable[strings.TrimSuffix(name, ".json")]
+-	})
++	root := filepath.Join(s.root, "manifests")
++	classify := func(name string) bool { return !reachable[strings.TrimSuffix(name, ".json")] }
++	if totals, ok := scanFlatManifestBytes(root, classify); ok {
++		return totals, nil
++	}
++	return walkFileBytes(root, classify)
++}
++
++// The native manifest directory is flat and manifest files are published
++// immutably. Stream the ordinary leaf without sorting or recursing, and
++// fall back to the original traversal on read errors, nested layouts,
++// or any observed change to the open directory or its name.
++func scanFlatManifestBytes(root string, isUnreachable func(string) bool) (out fileScanTotals, ok bool) {
++	f, err := os.OpenFile(root, os.O_RDONLY|syscall.O_DIRECTORY|syscall.O_NOFOLLOW, 0)
++	if err != nil {
++		return out, false
++	}
++	defer f.Close()
++	before, err := f.Stat()
++	if err != nil {
++		return out, false
++	}
++	first, ok := before.Sys().(*syscall.Stat_t)
++	if !ok {
++		return out, false
++	}
++	for {
++		entries, err := f.Readdir(256)
++		for _, fi := range entries {
++			if fi.IsDir() {
++				return out, false
++			}
++			size := fi.Size()
++			out.totalBytes += size
++			out.totalCount++
++			if isUnreachable(fi.Name()) {
++				out.unreachableBytes += size
++				out.unreachableCount++
++			}
++		}
++		if err == io.EOF {
++			break
++		}
++		if err != nil {
++			return out, false
++		}
++	}
++	// The named directory at the end must still be the same inode and
++	// generation. Never accept a partial or unconfirmed leaf as a total.
++	after, err := os.Lstat(root)
++	if err != nil || !after.IsDir() || !os.SameFile(before, after) {
++		return out, false
++	}
++	last, ok := after.Sys().(*syscall.Stat_t)
++	return out, ok && first.Ctim == last.Ctim && first.Mtim == last.Mtim && first.Size == last.Size
+ }
+ 
+ func dirSizeBytes(root string) (int64, error) {
+@@ -105916,7 +105968,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1f22c2ed799a891ce982ca1ca1291701b654ff65c1ce12182f549619663dda5e"
++const rgProducerSource = "942634b5f00c8f435ef1e5c343adccce72482fa4d0912a7d7b67b0346a668ebf"
+ 
+ // END rgProducerSource
+ 
