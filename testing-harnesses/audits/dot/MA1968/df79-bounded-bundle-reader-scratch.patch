@@ -1,0 +1,115 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -68436,6 +68436,31 @@
+ 	return plan, nil
+ }
+ 
++// bundlePayloadScratch is private to one validated bundle walk. Allocate
++// only after seeing a body record, so a delta with only base references
++// needs neither buffer. Raw records never need an inflate buffer.
++type bundlePayloadScratch struct{ payload, decoded []byte }
++
++func (x *bundlePayloadScratch) read(r io.Reader, bound uint32, codec byte, stored, logical uint32, sum [32]byte) ([]byte, error) {
++	if x.payload == nil {
++		x.payload = make([]byte, bound)
++	}
++	if _, err := io.ReadFull(r, x.payload[:stored]); err != nil {
++		if err == io.EOF || err == io.ErrUnexpectedEOF {
++			return nil, bundleErr("truncated chunk %x payload", sum)
++		}
++		return nil, err
++	}
++	if codec != bundleCodecRaw && x.decoded == nil {
++		x.decoded = make([]byte, bound)
++	}
++	data, err := decodePackPayload(codec, x.payload[:stored], logical, sum, x.decoded)
++	if err != nil {
++		return nil, bundleErr("%v", err)
++	}
++	return data, nil
++}
++
+ // readBundle fully parses and verifies one bundle: header bounds, the
+ // snapshot descriptor, exactly the manifests it references (in UUID order),
+ // exactly the unique chunks those manifests require (in digest order), every
+@@ -68481,8 +68506,10 @@
+ 		return BundleStats{}, err
+ 	}
+ 	var uniqueBytes int64
++	var largest uint32
+ 	for _, c := range plan {
+ 		uniqueBytes += int64(c.length)
++		largest = max(largest, c.length)
+ 	}
+ 	if uint64(len(plan)) != hdr.chunks {
+ 		return BundleStats{}, bundleErr("header declares %d unique chunks but the manifests require %d", hdr.chunks, len(plan))
+@@ -68493,8 +68520,7 @@
+ 	st.UniqueChunks, st.UniqueLogicalBytes = int64(len(plan)), uniqueBytes
+ 
+ 	crec := make([]byte, bundleChunkHdr)
+-	payload := make([]byte, cdcMaxChunkSize)
+-	decoded := make([]byte, cdcMaxChunkSize)
++	var scratch bundlePayloadScratch
+ 	for i, want := range plan {
+ 		if err := bundleReadFull(hr, crec, "chunk record"); err != nil {
+ 			return BundleStats{}, err
+@@ -68518,12 +68544,9 @@
+ 		if err := checkPackLengths(codec, stored, logical); err != nil {
+ 			return BundleStats{}, bundleErr("chunk %x: %v", sum, err)
+ 		}
+-		if err := bundleReadFull(hr, payload[:stored], fmt.Sprintf("chunk %x payload", sum)); err != nil {
+-			return BundleStats{}, err
+-		}
+-		data, err := decodePackPayload(codec, payload[:stored], logical, sum, decoded)
++		data, err := scratch.read(hr, largest, codec, stored, logical, sum)
+ 		if err != nil {
+-			return BundleStats{}, bundleErr("%v", err)
++			return BundleStats{}, err
+ 		}
+ 		st.StoredPayloadBytes += int64(stored)
+ 		if codec == bundleCodecDeflate {
+@@ -69688,8 +69711,10 @@
+ 		return BundleStats{}, err
+ 	}
+ 	var uniqueBytes int64
++	var largest uint32
+ 	for _, c := range plan {
+ 		uniqueBytes += int64(c.length)
++		largest = max(largest, c.length)
+ 	}
+ 	if uint64(len(plan)) != hdr.chunks {
+ 		return BundleStats{}, bundleErr("header declares %d target chunks but the manifests require %d", hdr.chunks, len(plan))
+@@ -69700,8 +69725,7 @@
+ 	st.UniqueChunks, st.UniqueLogicalBytes = int64(len(plan)), uniqueBytes
+ 
+ 	crec := make([]byte, bundleChunkHdr)
+-	payload := make([]byte, cdcMaxChunkSize)
+-	decoded := make([]byte, cdcMaxChunkSize)
++	var scratch bundlePayloadScratch
+ 	base := bp.plan
+ 	reuse := func(sum [32]byte, logical uint32) error {
+ 		st.BaseReusedChunks++
+@@ -69760,12 +69784,9 @@
+ 		if inBase {
+ 			return BundleStats{}, bundleErr("chunk %x is held by the base snapshot but carried as payload", sum)
+ 		}
+-		if err := bundleReadFull(hr, payload[:stored], fmt.Sprintf("chunk %x payload", sum)); err != nil {
+-			return BundleStats{}, err
+-		}
+-		data, err := decodePackPayload(codec, payload[:stored], logical, sum, decoded)
++		data, err := scratch.read(hr, largest, codec, stored, logical, sum)
+ 		if err != nil {
+-			return BundleStats{}, bundleErr("%v", err)
++			return BundleStats{}, err
+ 		}
+ 		st.StoredPayloadBytes += int64(stored)
+ 		st.PayloadChunks++
+@@ -105916,7 +105937,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1f22c2ed799a891ce982ca1ca1291701b654ff65c1ce12182f549619663dda5e"
++const rgProducerSource = "89d83be3cb7441bef9d5cc9bca3efbe1bb8d5ac181245808a12b70e57c2f3360"
+ 
+ // END rgProducerSource
+ 
