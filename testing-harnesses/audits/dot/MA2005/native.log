@@ -1,0 +1,123 @@
+=== RUN   TestMA2005RemoteIndexHeaderReuse
+2026/12/12 02:29:25 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 02:29:25 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestMA2005RemoteIndexHeaderReuse/raw
+2026/12/12 02:29:25 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2005_test.go:85: MA2005 geometry raw pack=1201304 blocked=0 dictionaries=0
+    ma2005_test.go:130: MA2005 row raw file=0 offset=0 mode=0 rep=0 pack_size=1201304 index_size=3216 read_calls=58 read_bytes=2402256 cpu_ns=2345000 alloc=182704
+    ma2005_test.go:130: MA2005 row raw file=0 offset=0 mode=1 rep=0 pack_size=1201304 index_size=3216 read_calls=58 read_bytes=2402256 cpu_ns=2287000 alloc=182704
+    ma2005_test.go:130: MA2005 row raw file=0 offset=0 mode=2 rep=0 pack_size=1201304 index_size=3216 read_calls=58 read_bytes=2402256 cpu_ns=2259000 alloc=182704
+    ma2005_test.go:130: MA2005 row raw file=0 offset=0 mode=1 rep=1 pack_size=1201304 index_size=3216 read_calls=58 read_bytes=2402256 cpu_ns=2338000 alloc=182704
+    ma2005_test.go:130: MA2005 row raw file=0 offset=0 mode=2 rep=1 pack_size=1201304 index_size=3216 read_calls=58 read_bytes=2402256 cpu_ns=2291000 alloc=182704
+    ma2005_test.go:130: MA2005 row raw file=0 offset=0 mode=0 rep=1 pack_size=1201304 index_size=3216 read_calls=58 read_bytes=2402256 cpu_ns=2211000 alloc=182704
+    ma2005_test.go:130: MA2005 row raw file=0 offset=0 mode=2 rep=2 pack_size=1201304 index_size=3216 read_calls=58 read_bytes=2402256 cpu_ns=2152000 alloc=182704
+    ma2005_test.go:130: MA2005 row raw file=0 offset=0 mode=0 rep=2 pack_size=1201304 index_size=3216 read_calls=58 read_bytes=2402256 cpu_ns=2112000 alloc=182704
+    ma2005_test.go:130: MA2005 row raw file=0 offset=0 mode=1 rep=2 pack_size=1201304 index_size=3216 read_calls=58 read_bytes=2402256 cpu_ns=2112000 alloc=182704
+    ma2005_test.go:130: MA2005 row raw file=0 offset=0 mode=0 rep=3 pack_size=1201304 index_size=3216 read_calls=58 read_bytes=2402256 cpu_ns=2144000 alloc=182704
+    ma2005_test.go:130: MA2005 row raw file=0 offset=0 mode=1 rep=3 pack_size=1201304 index_size=3216 read_calls=58 read_bytes=2402256 cpu_ns=2223000 alloc=182704
+    ma2005_test.go:130: MA2005 row raw file=0 offset=0 mode=2 rep=3 pack_size=1201304 index_size=3216 read_calls=58 read_bytes=2402256 cpu_ns=2235000 alloc=182704
+    ma2005_test.go:130: MA2005 row raw file=0 offset=37 mode=0 rep=0 pack_size=1201304 index_size=3216 read_calls=58 read_bytes=2402256 cpu_ns=2356000 alloc=182704
+    ma2005_test.go:130: MA2005 row raw file=0 offset=37 mode=1 rep=0 pack_size=1201304 index_size=3216 read_calls=58 read_bytes=2402256 cpu_ns=2266000 alloc=182704
+    ma2005_test.go:130: MA2005 row raw file=0 offset=37 mode=2 rep=0 pack_size=1201304 index_size=3216 read_calls=58 read_bytes=2402256 cpu_ns=2210000 alloc=182704
+    ma2005_test.go:130: MA2005 row raw file=0 offset=37 mode=1 rep=1 pack_size=1201304 index_size=3216 read_calls=58 read_bytes=2402256 cpu_ns=2117000 alloc=182704
+    ma2005_test.go:130: MA2005 row raw file=0 offset=37 mode=2 rep=1 pack_size=1201304 index_size=3216 read_calls=58 read_bytes=2402256 cpu_ns=2478000 alloc=182704
+    ma2005_test.go:130: MA2005 row raw file=0 offset=37 mode=0 rep=1 pack_size=1201304 index_size=3216 read_calls=58 read_bytes=2402256 cpu_ns=2225000 alloc=182704
+    ma2005_test.go:130: MA2005 row raw file=0 offset=37 mode=2 rep=2 pack_size=1201304 index_size=3216 read_calls=58 read_bytes=2402256 cpu_ns=2116000 alloc=182704
+    ma2005_test.go:130: MA2005 row raw file=0 offset=37 mode=0 rep=2 pack_size=1201304 index_size=3216 read_calls=58 read_bytes=2402256 cpu_ns=2188000 alloc=182704
+    ma2005_test.go:130: MA2005 row raw file=0 offset=37 mode=1 rep=2 pack_size=1201304 index_size=3216 read_calls=58 read_bytes=2402256 cpu_ns=2166000 alloc=182704
+    ma2005_test.go:130: MA2005 row raw file=0 offset=37 mode=0 rep=3 pack_size=1201304 index_size=3216 read_calls=58 read_bytes=2402256 cpu_ns=2159000 alloc=182704
+    ma2005_test.go:130: MA2005 row raw file=0 offset=37 mode=1 rep=3 pack_size=1201304 index_size=3216 read_calls=58 read_bytes=2402256 cpu_ns=2143000 alloc=182704
+    ma2005_test.go:130: MA2005 row raw file=0 offset=37 mode=2 rep=3 pack_size=1201304 index_size=3216 read_calls=58 read_bytes=2402256 cpu_ns=2130000 alloc=182704
+    ma2005_test.go:130: MA2005 row raw file=0 offset=16151 mode=0 rep=0 pack_size=1201304 index_size=3248 read_calls=58 read_bytes=2402256 cpu_ns=2415000 alloc=182704
+    ma2005_test.go:130: MA2005 row raw file=0 offset=16151 mode=1 rep=0 pack_size=1201304 index_size=3248 read_calls=58 read_bytes=2402256 cpu_ns=2445000 alloc=182704
+    ma2005_test.go:130: MA2005 row raw file=0 offset=16151 mode=2 rep=0 pack_size=1201304 index_size=3248 read_calls=58 read_bytes=2402256 cpu_ns=2189000 alloc=182704
+    ma2005_test.go:130: MA2005 row raw file=0 offset=16151 mode=1 rep=1 pack_size=1201304 index_size=3248 read_calls=58 read_bytes=2402256 cpu_ns=2209000 alloc=182704
+    ma2005_test.go:130: MA2005 row raw file=0 offset=16151 mode=2 rep=1 pack_size=1201304 index_size=3248 read_calls=58 read_bytes=2402256 cpu_ns=2348000 alloc=182704
+    ma2005_test.go:130: MA2005 row raw file=0 offset=16151 mode=0 rep=1 pack_size=1201304 index_size=3248 read_calls=58 read_bytes=2402256 cpu_ns=2278000 alloc=182704
+    ma2005_test.go:130: MA2005 row raw file=0 offset=16151 mode=2 rep=2 pack_size=1201304 index_size=3248 read_calls=58 read_bytes=2402256 cpu_ns=2146000 alloc=182704
+    ma2005_test.go:130: MA2005 row raw file=0 offset=16151 mode=0 rep=2 pack_size=1201304 index_size=3248 read_calls=58 read_bytes=2402256 cpu_ns=2327000 alloc=182704
+    ma2005_test.go:130: MA2005 row raw file=0 offset=16151 mode=1 rep=2 pack_size=1201304 index_size=3248 read_calls=58 read_bytes=2402256 cpu_ns=2153000 alloc=182704
+    ma2005_test.go:130: MA2005 row raw file=0 offset=16151 mode=0 rep=3 pack_size=1201304 index_size=3248 read_calls=58 read_bytes=2402256 cpu_ns=2117000 alloc=182704
+    ma2005_test.go:130: MA2005 row raw file=0 offset=16151 mode=1 rep=3 pack_size=1201304 index_size=3248 read_calls=58 read_bytes=2402256 cpu_ns=2238000 alloc=182704
+    ma2005_test.go:130: MA2005 row raw file=0 offset=16151 mode=2 rep=3 pack_size=1201304 index_size=3248 read_calls=58 read_bytes=2402256 cpu_ns=2136000 alloc=182704
+    ma2005_test.go:85: MA2005 geometry raw pack=651805 blocked=0 dictionaries=0
+    ma2005_test.go:130: MA2005 row raw file=1 offset=0 mode=0 rep=0 pack_size=651805 index_size=1792 read_calls=34 read_bytes=1292261 cpu_ns=1250000 alloc=324528
+    ma2005_test.go:130: MA2005 row raw file=1 offset=0 mode=1 rep=0 pack_size=651805 index_size=1792 read_calls=34 read_bytes=1292261 cpu_ns=1172000 alloc=324528
+    ma2005_test.go:130: MA2005 row raw file=1 offset=0 mode=2 rep=0 pack_size=651805 index_size=1792 read_calls=34 read_bytes=1292261 cpu_ns=1160000 alloc=324528
+    ma2005_test.go:130: MA2005 row raw file=1 offset=0 mode=1 rep=1 pack_size=651805 index_size=1792 read_calls=34 read_bytes=1292261 cpu_ns=1229000 alloc=324528
+    ma2005_test.go:130: MA2005 row raw file=1 offset=0 mode=2 rep=1 pack_size=651805 index_size=1792 read_calls=34 read_bytes=1292261 cpu_ns=1224000 alloc=324528
+    ma2005_test.go:130: MA2005 row raw file=1 offset=0 mode=0 rep=1 pack_size=651805 index_size=1792 read_calls=34 read_bytes=1292261 cpu_ns=1333000 alloc=324528
+    ma2005_test.go:130: MA2005 row raw file=1 offset=0 mode=2 rep=2 pack_size=651805 index_size=1792 read_calls=34 read_bytes=1292261 cpu_ns=1242000 alloc=324528
+    ma2005_test.go:130: MA2005 row raw file=1 offset=0 mode=0 rep=2 pack_size=651805 index_size=1792 read_calls=34 read_bytes=1292261 cpu_ns=1162000 alloc=324528
+    ma2005_test.go:130: MA2005 row raw file=1 offset=0 mode=1 rep=2 pack_size=651805 index_size=1792 read_calls=34 read_bytes=1292261 cpu_ns=1189000 alloc=324528
+    ma2005_test.go:130: MA2005 row raw file=1 offset=0 mode=0 rep=3 pack_size=651805 index_size=1792 read_calls=34 read_bytes=1292261 cpu_ns=1232000 alloc=324528
+    ma2005_test.go:130: MA2005 row raw file=1 offset=0 mode=1 rep=3 pack_size=651805 index_size=1792 read_calls=34 read_bytes=1292261 cpu_ns=1261000 alloc=324528
+    ma2005_test.go:130: MA2005 row raw file=1 offset=0 mode=2 rep=3 pack_size=651805 index_size=1792 read_calls=34 read_bytes=1292261 cpu_ns=1280000 alloc=324528
+    ma2005_test.go:130: MA2005 row raw file=1 offset=37 mode=0 rep=0 pack_size=651805 index_size=1792 read_calls=34 read_bytes=1292261 cpu_ns=1144000 alloc=324528
+    ma2005_test.go:130: MA2005 row raw file=1 offset=37 mode=1 rep=0 pack_size=651805 index_size=1792 read_calls=34 read_bytes=1292261 cpu_ns=1265000 alloc=324528
+    ma2005_test.go:130: MA2005 row raw file=1 offset=37 mode=2 rep=0 pack_size=651805 index_size=1792 read_calls=34 read_bytes=1292261 cpu_ns=1220000 alloc=324528
+    ma2005_test.go:130: MA2005 row raw file=1 offset=37 mode=1 rep=1 pack_size=651805 index_size=1792 read_calls=34 read_bytes=1292261 cpu_ns=1232000 alloc=324528
+    ma2005_test.go:130: MA2005 row raw file=1 offset=37 mode=2 rep=1 pack_size=651805 index_size=1792 read_calls=34 read_bytes=1292261 cpu_ns=1142000 alloc=324528
+    ma2005_test.go:130: MA2005 row raw file=1 offset=37 mode=0 rep=1 pack_size=651805 index_size=1792 read_calls=34 read_bytes=1292261 cpu_ns=1192000 alloc=324528
+    ma2005_test.go:130: MA2005 row raw file=1 offset=37 mode=2 rep=2 pack_size=651805 index_size=1792 read_calls=34 read_bytes=1292261 cpu_ns=1218000 alloc=324528
+    ma2005_test.go:130: MA2005 row raw file=1 offset=37 mode=0 rep=2 pack_size=651805 index_size=1792 read_calls=34 read_bytes=1292261 cpu_ns=1378000 alloc=324528
+    ma2005_test.go:130: MA2005 row raw file=1 offset=37 mode=1 rep=2 pack_size=651805 index_size=1792 read_calls=34 read_bytes=1292261 cpu_ns=1352000 alloc=324528
+    ma2005_test.go:130: MA2005 row raw file=1 offset=37 mode=0 rep=3 pack_size=651805 index_size=1792 read_calls=34 read_bytes=1292261 cpu_ns=1159000 alloc=324528
+    ma2005_test.go:130: MA2005 row raw file=1 offset=37 mode=1 rep=3 pack_size=651805 index_size=1792 read_calls=34 read_bytes=1292261 cpu_ns=1158000 alloc=324528
+    ma2005_test.go:130: MA2005 row raw file=1 offset=37 mode=2 rep=3 pack_size=651805 index_size=1792 read_calls=34 read_bytes=1292261 cpu_ns=1164000 alloc=324528
+    ma2005_test.go:130: MA2005 row raw file=1 offset=16151 mode=0 rep=0 pack_size=651805 index_size=1824 read_calls=34 read_bytes=1292261 cpu_ns=1196000 alloc=324784
+    ma2005_test.go:130: MA2005 row raw file=1 offset=16151 mode=1 rep=0 pack_size=651805 index_size=1824 read_calls=34 read_bytes=1292261 cpu_ns=1175000 alloc=324784
+    ma2005_test.go:130: MA2005 row raw file=1 offset=16151 mode=2 rep=0 pack_size=651805 index_size=1824 read_calls=34 read_bytes=1292261 cpu_ns=1183000 alloc=324784
+    ma2005_test.go:130: MA2005 row raw file=1 offset=16151 mode=1 rep=1 pack_size=651805 index_size=1824 read_calls=34 read_bytes=1292261 cpu_ns=1174000 alloc=324784
+    ma2005_test.go:130: MA2005 row raw file=1 offset=16151 mode=2 rep=1 pack_size=651805 index_size=1824 read_calls=34 read_bytes=1292261 cpu_ns=1146000 alloc=324784
+    ma2005_test.go:130: MA2005 row raw file=1 offset=16151 mode=0 rep=1 pack_size=651805 index_size=1824 read_calls=34 read_bytes=1292261 cpu_ns=1143000 alloc=324784
+    ma2005_test.go:130: MA2005 row raw file=1 offset=16151 mode=2 rep=2 pack_size=651805 index_size=1824 read_calls=34 read_bytes=1292261 cpu_ns=1161000 alloc=324784
+    ma2005_test.go:130: MA2005 row raw file=1 offset=16151 mode=0 rep=2 pack_size=651805 index_size=1824 read_calls=34 read_bytes=1292261 cpu_ns=1154000 alloc=324784
+    ma2005_test.go:130: MA2005 row raw file=1 offset=16151 mode=1 rep=2 pack_size=651805 index_size=1824 read_calls=34 read_bytes=1292261 cpu_ns=1146000 alloc=324784
+    ma2005_test.go:130: MA2005 row raw file=1 offset=16151 mode=0 rep=3 pack_size=651805 index_size=1824 read_calls=34 read_bytes=1292261 cpu_ns=1170000 alloc=324784
+    ma2005_test.go:130: MA2005 row raw file=1 offset=16151 mode=1 rep=3 pack_size=651805 index_size=1824 read_calls=34 read_bytes=1292261 cpu_ns=1180000 alloc=324784
+    ma2005_test.go:130: MA2005 row raw file=1 offset=16151 mode=2 rep=3 pack_size=651805 index_size=1824 read_calls=34 read_bytes=1292261 cpu_ns=1177000 alloc=324784
+=== RUN   TestMA2005RemoteIndexHeaderReuse/blocked
+2026/12/12 02:29:25 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2005_test.go:85: MA2005 geometry blocked pack=1657996 blocked=62 dictionaries=2
+    ma2005_test.go:130: MA2005 row blocked file=0 offset=0 mode=0 rep=0 pack_size=1657996 index_size=45988 read_calls=241 read_bytes=1710820 cpu_ns=1929000 alloc=241944
+    ma2005_test.go:130: MA2005 row blocked file=0 offset=0 mode=1 rep=0 pack_size=1657996 index_size=45988 read_calls=241 read_bytes=1708588 cpu_ns=1091000 alloc=241944
+    ma2005_test.go:130: MA2005 row blocked file=0 offset=0 mode=2 rep=0 pack_size=1657996 index_size=45988 read_calls=179 read_bytes=1706356 cpu_ns=1076000 alloc=228488
+    ma2005_test.go:130: MA2005 row blocked file=0 offset=0 mode=1 rep=1 pack_size=1657996 index_size=45988 read_calls=241 read_bytes=1708588 cpu_ns=1189000 alloc=241944
+    ma2005_test.go:130: MA2005 row blocked file=0 offset=0 mode=2 rep=1 pack_size=1657996 index_size=45988 read_calls=179 read_bytes=1706356 cpu_ns=1117000 alloc=228488
+    ma2005_test.go:130: MA2005 row blocked file=0 offset=0 mode=0 rep=1 pack_size=1657996 index_size=45988 read_calls=241 read_bytes=1710820 cpu_ns=1089000 alloc=241944
+    ma2005_test.go:130: MA2005 row blocked file=0 offset=0 mode=2 rep=2 pack_size=1657996 index_size=45988 read_calls=179 read_bytes=1706356 cpu_ns=1162000 alloc=228488
+    ma2005_test.go:130: MA2005 row blocked file=0 offset=0 mode=0 rep=2 pack_size=1657996 index_size=45988 read_calls=241 read_bytes=1710820 cpu_ns=1210000 alloc=241944
+    ma2005_test.go:130: MA2005 row blocked file=0 offset=0 mode=1 rep=2 pack_size=1657996 index_size=45988 read_calls=241 read_bytes=1708588 cpu_ns=1128000 alloc=241944
+    ma2005_test.go:130: MA2005 row blocked file=0 offset=0 mode=0 rep=3 pack_size=1657996 index_size=45988 read_calls=241 read_bytes=1710820 cpu_ns=1124000 alloc=241944
+    ma2005_test.go:130: MA2005 row blocked file=0 offset=0 mode=1 rep=3 pack_size=1657996 index_size=45988 read_calls=241 read_bytes=1708588 cpu_ns=1124000 alloc=241944
+    ma2005_test.go:130: MA2005 row blocked file=0 offset=0 mode=2 rep=3 pack_size=1657996 index_size=45988 read_calls=179 read_bytes=1706356 cpu_ns=1131000 alloc=228488
+    ma2005_test.go:130: MA2005 row blocked file=0 offset=37 mode=0 rep=0 pack_size=1657996 index_size=45988 read_calls=241 read_bytes=1710820 cpu_ns=1117000 alloc=241944
+    ma2005_test.go:130: MA2005 row blocked file=0 offset=37 mode=1 rep=0 pack_size=1657996 index_size=45988 read_calls=241 read_bytes=1708588 cpu_ns=1223000 alloc=241944
+    ma2005_test.go:130: MA2005 row blocked file=0 offset=37 mode=2 rep=0 pack_size=1657996 index_size=45988 read_calls=179 read_bytes=1706356 cpu_ns=1082000 alloc=228488
+    ma2005_test.go:130: MA2005 row blocked file=0 offset=37 mode=1 rep=1 pack_size=1657996 index_size=45988 read_calls=241 read_bytes=1708588 cpu_ns=1117000 alloc=241944
+    ma2005_test.go:130: MA2005 row blocked file=0 offset=37 mode=2 rep=1 pack_size=1657996 index_size=45988 read_calls=179 read_bytes=1706356 cpu_ns=1100000 alloc=228488
+    ma2005_test.go:130: MA2005 row blocked file=0 offset=37 mode=0 rep=1 pack_size=1657996 index_size=45988 read_calls=241 read_bytes=1710820 cpu_ns=1286000 alloc=241944
+    ma2005_test.go:130: MA2005 row blocked file=0 offset=37 mode=2 rep=2 pack_size=1657996 index_size=45988 read_calls=179 read_bytes=1706356 cpu_ns=1301000 alloc=228488
+    ma2005_test.go:130: MA2005 row blocked file=0 offset=37 mode=0 rep=2 pack_size=1657996 index_size=45988 read_calls=241 read_bytes=1710820 cpu_ns=1150000 alloc=241944
+    ma2005_test.go:130: MA2005 row blocked file=0 offset=37 mode=1 rep=2 pack_size=1657996 index_size=45988 read_calls=241 read_bytes=1708588 cpu_ns=1184000 alloc=241944
+    ma2005_test.go:130: MA2005 row blocked file=0 offset=37 mode=0 rep=3 pack_size=1657996 index_size=45988 read_calls=241 read_bytes=1710820 cpu_ns=1072000 alloc=241944
+    ma2005_test.go:130: MA2005 row blocked file=0 offset=37 mode=1 rep=3 pack_size=1657996 index_size=45988 read_calls=241 read_bytes=1708588 cpu_ns=1181000 alloc=241944
+    ma2005_test.go:130: MA2005 row blocked file=0 offset=37 mode=2 rep=3 pack_size=1657996 index_size=45988 read_calls=179 read_bytes=1706356 cpu_ns=1090000 alloc=228488
+    ma2005_test.go:130: MA2005 row blocked file=0 offset=16151 mode=0 rep=0 pack_size=1657996 index_size=45988 read_calls=241 read_bytes=1710820 cpu_ns=1116000 alloc=241944
+    ma2005_test.go:130: MA2005 row blocked file=0 offset=16151 mode=1 rep=0 pack_size=1657996 index_size=45988 read_calls=241 read_bytes=1708588 cpu_ns=1075000 alloc=241944
+    ma2005_test.go:130: MA2005 row blocked file=0 offset=16151 mode=2 rep=0 pack_size=1657996 index_size=45988 read_calls=179 read_bytes=1706356 cpu_ns=1058000 alloc=228488
+    ma2005_test.go:130: MA2005 row blocked file=0 offset=16151 mode=1 rep=1 pack_size=1657996 index_size=45988 read_calls=241 read_bytes=1708588 cpu_ns=1173000 alloc=241944
+    ma2005_test.go:130: MA2005 row blocked file=0 offset=16151 mode=2 rep=1 pack_size=1657996 index_size=45988 read_calls=179 read_bytes=1706356 cpu_ns=1075000 alloc=228488
+    ma2005_test.go:130: MA2005 row blocked file=0 offset=16151 mode=0 rep=1 pack_size=1657996 index_size=45988 read_calls=241 read_bytes=1710820 cpu_ns=1102000 alloc=241944
+    ma2005_test.go:130: MA2005 row blocked file=0 offset=16151 mode=2 rep=2 pack_size=1657996 index_size=45988 read_calls=179 read_bytes=1706356 cpu_ns=1138000 alloc=228488
+    ma2005_test.go:130: MA2005 row blocked file=0 offset=16151 mode=0 rep=2 pack_size=1657996 index_size=45988 read_calls=241 read_bytes=1710820 cpu_ns=1095000 alloc=241944
+    ma2005_test.go:130: MA2005 row blocked file=0 offset=16151 mode=1 rep=2 pack_size=1657996 index_size=45988 read_calls=241 read_bytes=1708588 cpu_ns=1138000 alloc=241944
+    ma2005_test.go:130: MA2005 row blocked file=0 offset=16151 mode=0 rep=3 pack_size=1657996 index_size=45988 read_calls=241 read_bytes=1710820 cpu_ns=1191000 alloc=241944
+    ma2005_test.go:130: MA2005 row blocked file=0 offset=16151 mode=1 rep=3 pack_size=1657996 index_size=45988 read_calls=241 read_bytes=1708588 cpu_ns=1103000 alloc=241944
+    ma2005_test.go:130: MA2005 row blocked file=0 offset=16151 mode=2 rep=3 pack_size=1657996 index_size=45988 read_calls=179 read_bytes=1706356 cpu_ns=1085000 alloc=228488
+--- PASS: TestMA2005RemoteIndexHeaderReuse (0.55s)
+    --- PASS: TestMA2005RemoteIndexHeaderReuse/raw (0.16s)
+    --- PASS: TestMA2005RemoteIndexHeaderReuse/blocked (0.07s)
+PASS
+ok  	zeros3	0.555s

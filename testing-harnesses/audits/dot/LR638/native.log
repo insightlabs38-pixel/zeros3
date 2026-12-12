@@ -1,0 +1,13 @@
+=== RUN   TestLR638ReadPromotedHistoryBeforeAndAfterPlacement
+=== RUN   TestLR638ReadPromotedHistoryBeforeAndAfterPlacement/curl
+    lr638_test.go:158: LR638 row curl bytes=685073 ext4_initial=4300800 ext4_after_placement=4308992 promotion_gets=0 pre_placement_read_gets=1 pre_placement_wire=688128 post_placement_read_gets=0 post_placement_wire=0 new_offload_packs=1
+=== RUN   TestLR638ReadPromotedHistoryBeforeAndAfterPlacement/nginx
+    lr638_test.go:158: LR638 row nginx bytes=685073 ext4_initial=1351680 ext4_after_placement=1359872 promotion_gets=0 pre_placement_read_gets=1 pre_placement_wire=688128 post_placement_read_gets=0 post_placement_wire=0 new_offload_packs=1
+=== RUN   TestLR638ReadPromotedHistoryBeforeAndAfterPlacement/zstd
+    lr638_test.go:158: LR638 row zstd bytes=685073 ext4_initial=2535424 ext4_after_placement=2543616 promotion_gets=0 pre_placement_read_gets=1 pre_placement_wire=688128 post_placement_read_gets=0 post_placement_wire=0 new_offload_packs=1
+--- PASS: TestLR638ReadPromotedHistoryBeforeAndAfterPlacement (1.96s)
+    --- PASS: TestLR638ReadPromotedHistoryBeforeAndAfterPlacement/curl (1.18s)
+    --- PASS: TestLR638ReadPromotedHistoryBeforeAndAfterPlacement/nginx (0.30s)
+    --- PASS: TestLR638ReadPromotedHistoryBeforeAndAfterPlacement/zstd (0.47s)
+PASS
+ok  	zeros3	1.971s
