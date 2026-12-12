@@ -1,0 +1,32 @@
+=== RUN   TestMA2150SealedReloadScratch
+    ma2150_test.go:132: MA2150 row rep=0 mode=0 groups=8 opens=12 alloc=11011856 cpu=18413000 wall=15096203
+    ma2150_test.go:132: MA2150 row rep=0 mode=1 groups=8 opens=12 alloc=7409176 cpu=16772000 wall=13429364
+    ma2150_test.go:132: MA2150 row rep=0 mode=2 groups=8 opens=12 alloc=9264816 cpu=14501000 wall=11621952
+    ma2150_test.go:132: MA2150 row rep=0 mode=3 groups=8 opens=12 alloc=6726792 cpu=14823000 wall=12671886
+    ma2150_test.go:132: MA2150 row rep=1 mode=1 groups=8 opens=12 alloc=7403232 cpu=13730000 wall=11615126
+    ma2150_test.go:132: MA2150 row rep=1 mode=2 groups=8 opens=12 alloc=9272696 cpu=15666000 wall=12664345
+    ma2150_test.go:132: MA2150 row rep=1 mode=3 groups=8 opens=12 alloc=6183224 cpu=14785000 wall=12175952
+    ma2150_test.go:132: MA2150 row rep=1 mode=0 groups=8 opens=12 alloc=9954768 cpu=17856000 wall=13659135
+    ma2150_test.go:132: MA2150 row rep=2 mode=2 groups=8 opens=12 alloc=9281112 cpu=14035000 wall=11856216
+    ma2150_test.go:132: MA2150 row rep=2 mode=3 groups=8 opens=12 alloc=6182080 cpu=11219000 wall=9888697
+    ma2150_test.go:132: MA2150 row rep=2 mode=0 groups=8 opens=12 alloc=11023160 cpu=16159000 wall=12543353
+    ma2150_test.go:132: MA2150 row rep=2 mode=1 groups=8 opens=12 alloc=8474960 cpu=14075000 wall=11667255
+    ma2150_test.go:132: MA2150 row rep=3 mode=3 groups=8 opens=12 alloc=7789176 cpu=13374000 wall=11620395
+    ma2150_test.go:132: MA2150 row rep=3 mode=0 groups=8 opens=12 alloc=9966408 cpu=15690000 wall=12360737
+    ma2150_test.go:132: MA2150 row rep=3 mode=1 groups=8 opens=12 alloc=7944304 cpu=12746000 wall=10801313
+    ma2150_test.go:132: MA2150 row rep=3 mode=2 groups=8 opens=12 alloc=9283568 cpu=15470000 wall=12548715
+    ma2150_test.go:132: MA2150 row rep=4 mode=0 groups=8 opens=12 alloc=10485320 cpu=14338000 wall=11759719
+    ma2150_test.go:132: MA2150 row rep=4 mode=1 groups=8 opens=12 alloc=7940784 cpu=14168000 wall=11616474
+    ma2150_test.go:132: MA2150 row rep=4 mode=2 groups=8 opens=12 alloc=9811432 cpu=15497000 wall=12587545
+    ma2150_test.go:132: MA2150 row rep=4 mode=3 groups=8 opens=12 alloc=7245544 cpu=14540000 wall=11577385
+    ma2150_test.go:132: MA2150 row rep=5 mode=1 groups=8 opens=12 alloc=8457640 cpu=13125000 wall=11135743
+    ma2150_test.go:132: MA2150 row rep=5 mode=2 groups=8 opens=12 alloc=9258488 cpu=13515000 wall=11360688
+    ma2150_test.go:132: MA2150 row rep=5 mode=3 groups=8 opens=12 alloc=7244288 cpu=13073000 wall=11409056
+    ma2150_test.go:132: MA2150 row rep=5 mode=0 groups=8 opens=12 alloc=9969680 cpu=14971000 wall=11974204
+    ma2150_test.go:132: MA2150 row rep=6 mode=2 groups=8 opens=12 alloc=10886432 cpu=14761000 wall=12096893
+    ma2150_test.go:132: MA2150 row rep=6 mode=3 groups=8 opens=12 alloc=7231168 cpu=13204000 wall=11391935
+    ma2150_test.go:132: MA2150 row rep=6 mode=0 groups=8 opens=12 alloc=11017720 cpu=16553000 wall=13351511
+    ma2150_test.go:132: MA2150 row rep=6 mode=1 groups=8 opens=12 alloc=7933952 cpu=16444000 wall=13287960
+--- PASS: TestMA2150SealedReloadScratch (0.56s)
+PASS
+ok  	zeros3	0.569s

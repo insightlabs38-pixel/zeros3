@@ -1,0 +1,36 @@
+=== RUN   TestMA2149SealedGroupCountSizing
+=== RUN   TestMA2149SealedGroupCountSizing/0
+    ma2149_test.go:110: MA2149 row case=0 bytes=1068289 records=469 rep=0 mode=0 loads=25 alloc=2111208 cpu=1192000 wall=853497
+    ma2149_test.go:110: MA2149 row case=0 bytes=1068289 records=469 rep=0 mode=1 loads=25 alloc=1293608 cpu=455000 wall=452543
+    ma2149_test.go:110: MA2149 row case=0 bytes=1068289 records=469 rep=1 mode=1 loads=25 alloc=1293608 cpu=383000 wall=381976
+    ma2149_test.go:110: MA2149 row case=0 bytes=1068289 records=469 rep=1 mode=0 loads=25 alloc=2111208 cpu=654000 wall=769360
+    ma2149_test.go:110: MA2149 row case=0 bytes=1068289 records=469 rep=2 mode=0 loads=25 alloc=2111208 cpu=1267000 wall=814048
+    ma2149_test.go:110: MA2149 row case=0 bytes=1068289 records=469 rep=2 mode=1 loads=25 alloc=1293608 cpu=384000 wall=381786
+    ma2149_test.go:110: MA2149 row case=0 bytes=1068289 records=469 rep=3 mode=1 loads=25 alloc=1293608 cpu=400000 wall=396278
+    ma2149_test.go:110: MA2149 row case=0 bytes=1068289 records=469 rep=3 mode=0 loads=25 alloc=2111208 cpu=262000 wall=691953
+    ma2149_test.go:110: MA2149 row case=0 bytes=1068289 records=469 rep=4 mode=0 loads=25 alloc=2111208 cpu=1500000 wall=1202233
+    ma2149_test.go:110: MA2149 row case=0 bytes=1068289 records=469 rep=4 mode=1 loads=25 alloc=1293608 cpu=334000 wall=332592
+    ma2149_test.go:110: MA2149 row case=0 bytes=1068289 records=469 rep=5 mode=1 loads=25 alloc=1293608 cpu=441000 wall=439914
+    ma2149_test.go:110: MA2149 row case=0 bytes=1068289 records=469 rep=5 mode=0 loads=25 alloc=2111208 cpu=786000 wall=674667
+    ma2149_test.go:110: MA2149 row case=0 bytes=1068289 records=469 rep=6 mode=0 loads=25 alloc=2111208 cpu=309000 wall=706545
+    ma2149_test.go:110: MA2149 row case=0 bytes=1068289 records=469 rep=6 mode=1 loads=25 alloc=1293608 cpu=1267000 wall=737994
+=== RUN   TestMA2149SealedGroupCountSizing/1
+    ma2149_test.go:110: MA2149 row case=1 bytes=526416 records=235 rep=0 mode=0 loads=25 alloc=27655064 cpu=17690000 wall=12011167
+    ma2149_test.go:110: MA2149 row case=1 bytes=526416 records=235 rep=0 mode=1 loads=25 alloc=27654904 cpu=15467000 wall=10579439
+    ma2149_test.go:110: MA2149 row case=1 bytes=526416 records=235 rep=1 mode=1 loads=25 alloc=27654936 cpu=15845000 wall=10635833
+    ma2149_test.go:110: MA2149 row case=1 bytes=526416 records=235 rep=1 mode=0 loads=25 alloc=27654872 cpu=14484000 wall=9986523
+    ma2149_test.go:110: MA2149 row case=1 bytes=526416 records=235 rep=2 mode=0 loads=25 alloc=27655032 cpu=17740000 wall=11491944
+    ma2149_test.go:110: MA2149 row case=1 bytes=526416 records=235 rep=2 mode=1 loads=25 alloc=27654952 cpu=18640000 wall=11217489
+    ma2149_test.go:110: MA2149 row case=1 bytes=526416 records=235 rep=3 mode=1 loads=25 alloc=27654920 cpu=17159000 wall=11047664
+    ma2149_test.go:110: MA2149 row case=1 bytes=526416 records=235 rep=3 mode=0 loads=25 alloc=27654904 cpu=17994000 wall=12026581
+    ma2149_test.go:110: MA2149 row case=1 bytes=526416 records=235 rep=4 mode=0 loads=25 alloc=27654904 cpu=15036000 wall=10534871
+    ma2149_test.go:110: MA2149 row case=1 bytes=526416 records=235 rep=4 mode=1 loads=25 alloc=27654920 cpu=17628000 wall=11637033
+    ma2149_test.go:110: MA2149 row case=1 bytes=526416 records=235 rep=5 mode=1 loads=25 alloc=27654872 cpu=17980000 wall=12042395
+    ma2149_test.go:110: MA2149 row case=1 bytes=526416 records=235 rep=5 mode=0 loads=25 alloc=27654904 cpu=21558000 wall=14058746
+    ma2149_test.go:110: MA2149 row case=1 bytes=526416 records=235 rep=6 mode=0 loads=25 alloc=27654872 cpu=18453000 wall=12156296
+    ma2149_test.go:110: MA2149 row case=1 bytes=526416 records=235 rep=6 mode=1 loads=25 alloc=27654888 cpu=20826000 wall=13528456
+--- PASS: TestMA2149SealedGroupCountSizing (0.36s)
+    --- PASS: TestMA2149SealedGroupCountSizing/0 (0.02s)
+    --- PASS: TestMA2149SealedGroupCountSizing/1 (0.17s)
+PASS
+ok  	zeros3	0.372s
