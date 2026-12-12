@@ -1,0 +1,3 @@
+# MA2393: packed transient window-anchor staging
+
+Compare exact stock worker staging against a compact value containing mixed home slot, original 24-bit tag and chunk-relative position. Fall back unchanged when the table needs more than 20 slot bits. Window scanners keep the same ownership and order; the merge performs the same bounded insertions, from the same start slot with the same tag and absolute offset. Explicitly check every final table slot, index read/anchor counts, and encoded container SHA. Test borrowed memory, authentic ReaderAt, high-entropy data and >20-bit table fallback. This experiment does not change resident index size or envelope admission. Pending native result.
