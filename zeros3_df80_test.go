@@ -295,6 +295,7 @@ func TestDF80Readahead(t *testing.T) {
 			t.Logf("readahead %v: %d remote bytes, %d GETs, %d GET bytes", on, rbytes, d.Gets, d.GetBytes)
 			df80Idle(t, rs)
 			df22ReadAll(t, s, bodies)
+			df80Idle(t, rs) // nothing in flight reads the tunables restored below
 			remoteReadahead = old
 		}
 		if gets[true]*2 > gets[false] {
@@ -317,6 +318,7 @@ func TestDF80Readahead(t *testing.T) {
 		if res, err := s.Verify(true); err != nil || !res.OK() {
 			t.Fatalf("clean deep verify after damaged answers: %+v %v", res, err)
 		}
+		df80Idle(t, rs)
 		t.Logf("deep verify through 3 damaged answers: failed=%v", damaged)
 	})
 }
