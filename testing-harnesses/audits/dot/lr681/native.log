@@ -1,0 +1,140 @@
+=== RUN   TestLR681ReframeReleaseHistory
+    lr681_test.go:73: LR681 space class=stock bytes=100685 physical=135168 segments=32
+=== RUN   TestLR681ReframeReleaseHistory/pair-copy
+    lr681_test.go:110: LR681 space class=pair-copy bytes=97997 physical=135168 segments=16
+    lr681_test.go:127: LR681 row class=pair-copy anchor=0 trial=0 mode=0 opens=4 wall=12771045
+    lr681_test.go:127: LR681 row class=pair-copy anchor=0 trial=0 mode=1 opens=4 wall=10842740
+    lr681_test.go:127: LR681 row class=pair-copy anchor=0 trial=1 mode=1 opens=4 wall=10082234
+    lr681_test.go:127: LR681 row class=pair-copy anchor=0 trial=1 mode=0 opens=4 wall=10926907
+    lr681_test.go:127: LR681 row class=pair-copy anchor=0 trial=2 mode=0 opens=4 wall=10985669
+    lr681_test.go:127: LR681 row class=pair-copy anchor=0 trial=2 mode=1 opens=4 wall=12907261
+    lr681_test.go:127: LR681 row class=pair-copy anchor=0 trial=3 mode=1 opens=4 wall=18192380
+    lr681_test.go:127: LR681 row class=pair-copy anchor=0 trial=3 mode=0 opens=4 wall=18142273
+    lr681_test.go:127: LR681 row class=pair-copy anchor=0 trial=4 mode=0 opens=4 wall=34129122
+    lr681_test.go:127: LR681 row class=pair-copy anchor=0 trial=4 mode=1 opens=4 wall=21356889
+    lr681_test.go:127: LR681 row class=pair-copy anchor=0 trial=5 mode=1 opens=4 wall=10280392
+    lr681_test.go:127: LR681 row class=pair-copy anchor=0 trial=5 mode=0 opens=4 wall=11439690
+    lr681_test.go:127: LR681 row class=pair-copy anchor=0 trial=6 mode=0 opens=4 wall=11349733
+    lr681_test.go:127: LR681 row class=pair-copy anchor=0 trial=6 mode=1 opens=4 wall=11907605
+    lr681_test.go:127: LR681 row class=pair-copy anchor=1 trial=0 mode=0 opens=4 wall=12860780
+    lr681_test.go:127: LR681 row class=pair-copy anchor=1 trial=0 mode=1 opens=4 wall=12972089
+    lr681_test.go:127: LR681 row class=pair-copy anchor=1 trial=1 mode=1 opens=4 wall=12405264
+    lr681_test.go:127: LR681 row class=pair-copy anchor=1 trial=1 mode=0 opens=4 wall=12321107
+    lr681_test.go:127: LR681 row class=pair-copy anchor=1 trial=2 mode=0 opens=4 wall=10967758
+    lr681_test.go:127: LR681 row class=pair-copy anchor=1 trial=2 mode=1 opens=4 wall=11601463
+    lr681_test.go:127: LR681 row class=pair-copy anchor=1 trial=3 mode=1 opens=4 wall=11398086
+    lr681_test.go:127: LR681 row class=pair-copy anchor=1 trial=3 mode=0 opens=4 wall=13189226
+    lr681_test.go:127: LR681 row class=pair-copy anchor=1 trial=4 mode=0 opens=4 wall=13206041
+    lr681_test.go:127: LR681 row class=pair-copy anchor=1 trial=4 mode=1 opens=4 wall=12258487
+    lr681_test.go:127: LR681 row class=pair-copy anchor=1 trial=5 mode=1 opens=4 wall=12150866
+    lr681_test.go:127: LR681 row class=pair-copy anchor=1 trial=5 mode=0 opens=4 wall=15581831
+    lr681_test.go:127: LR681 row class=pair-copy anchor=1 trial=6 mode=0 opens=4 wall=13581151
+    lr681_test.go:127: LR681 row class=pair-copy anchor=1 trial=6 mode=1 opens=4 wall=12971693
+    lr681_test.go:127: LR681 row class=pair-copy anchor=2 trial=0 mode=0 opens=4 wall=19104880
+    lr681_test.go:127: LR681 row class=pair-copy anchor=2 trial=0 mode=1 opens=4 wall=13080472
+    lr681_test.go:127: LR681 row class=pair-copy anchor=2 trial=1 mode=1 opens=4 wall=13107648
+    lr681_test.go:127: LR681 row class=pair-copy anchor=2 trial=1 mode=0 opens=4 wall=13502128
+    lr681_test.go:127: LR681 row class=pair-copy anchor=2 trial=2 mode=0 opens=4 wall=13831909
+    lr681_test.go:127: LR681 row class=pair-copy anchor=2 trial=2 mode=1 opens=4 wall=12193445
+    lr681_test.go:127: LR681 row class=pair-copy anchor=2 trial=3 mode=1 opens=4 wall=12314938
+    lr681_test.go:127: LR681 row class=pair-copy anchor=2 trial=3 mode=0 opens=4 wall=12944487
+    lr681_test.go:127: LR681 row class=pair-copy anchor=2 trial=4 mode=0 opens=4 wall=12801271
+    lr681_test.go:127: LR681 row class=pair-copy anchor=2 trial=4 mode=1 opens=4 wall=13296111
+    lr681_test.go:127: LR681 row class=pair-copy anchor=2 trial=5 mode=1 opens=4 wall=12381293
+    lr681_test.go:127: LR681 row class=pair-copy anchor=2 trial=5 mode=0 opens=4 wall=14665971
+    lr681_test.go:127: LR681 row class=pair-copy anchor=2 trial=6 mode=0 opens=4 wall=11743441
+    lr681_test.go:127: LR681 row class=pair-copy anchor=2 trial=6 mode=1 opens=4 wall=13213753
+=== RUN   TestLR681ReframeReleaseHistory/reframe-16k
+    lr681_test.go:110: LR681 space class=reframe-16k bytes=85799 physical=90112 segments=1
+    lr681_test.go:127: LR681 row class=reframe-16k anchor=0 trial=0 mode=0 opens=4 wall=10675357
+    lr681_test.go:127: LR681 row class=reframe-16k anchor=0 trial=0 mode=1 opens=4 wall=12836369
+    lr681_test.go:127: LR681 row class=reframe-16k anchor=0 trial=1 mode=1 opens=4 wall=10730120
+    lr681_test.go:127: LR681 row class=reframe-16k anchor=0 trial=1 mode=0 opens=4 wall=12979059
+    lr681_test.go:127: LR681 row class=reframe-16k anchor=0 trial=2 mode=0 opens=4 wall=11257128
+    lr681_test.go:127: LR681 row class=reframe-16k anchor=0 trial=2 mode=1 opens=4 wall=9412469
+    lr681_test.go:127: LR681 row class=reframe-16k anchor=0 trial=3 mode=1 opens=4 wall=10483924
+    lr681_test.go:127: LR681 row class=reframe-16k anchor=0 trial=3 mode=0 opens=4 wall=11615444
+    lr681_test.go:127: LR681 row class=reframe-16k anchor=0 trial=4 mode=0 opens=4 wall=9669828
+    lr681_test.go:127: LR681 row class=reframe-16k anchor=0 trial=4 mode=1 opens=4 wall=11165165
+    lr681_test.go:127: LR681 row class=reframe-16k anchor=0 trial=5 mode=1 opens=4 wall=10591566
+    lr681_test.go:127: LR681 row class=reframe-16k anchor=0 trial=5 mode=0 opens=4 wall=11035299
+    lr681_test.go:127: LR681 row class=reframe-16k anchor=0 trial=6 mode=0 opens=4 wall=11631905
+    lr681_test.go:127: LR681 row class=reframe-16k anchor=0 trial=6 mode=1 opens=4 wall=10546372
+    lr681_test.go:127: LR681 row class=reframe-16k anchor=1 trial=0 mode=0 opens=4 wall=16048345
+    lr681_test.go:127: LR681 row class=reframe-16k anchor=1 trial=0 mode=1 opens=4 wall=434207595
+    lr681_test.go:127: LR681 row class=reframe-16k anchor=1 trial=1 mode=1 opens=4 wall=110564896
+    lr681_test.go:127: LR681 row class=reframe-16k anchor=1 trial=1 mode=0 opens=4 wall=24300951
+    lr681_test.go:127: LR681 row class=reframe-16k anchor=1 trial=2 mode=0 opens=4 wall=15344512
+    lr681_test.go:127: LR681 row class=reframe-16k anchor=1 trial=2 mode=1 opens=4 wall=13627119
+    lr681_test.go:127: LR681 row class=reframe-16k anchor=1 trial=3 mode=1 opens=4 wall=14982282
+    lr681_test.go:127: LR681 row class=reframe-16k anchor=1 trial=3 mode=0 opens=4 wall=15175033
+    lr681_test.go:127: LR681 row class=reframe-16k anchor=1 trial=4 mode=0 opens=4 wall=12334138
+    lr681_test.go:127: LR681 row class=reframe-16k anchor=1 trial=4 mode=1 opens=4 wall=10885648
+    lr681_test.go:127: LR681 row class=reframe-16k anchor=1 trial=5 mode=1 opens=4 wall=13678755
+    lr681_test.go:127: LR681 row class=reframe-16k anchor=1 trial=5 mode=0 opens=4 wall=10994313
+    lr681_test.go:127: LR681 row class=reframe-16k anchor=1 trial=6 mode=0 opens=4 wall=11250007
+    lr681_test.go:127: LR681 row class=reframe-16k anchor=1 trial=6 mode=1 opens=4 wall=10981503
+    lr681_test.go:127: LR681 row class=reframe-16k anchor=2 trial=0 mode=0 opens=4 wall=15355068
+    lr681_test.go:127: LR681 row class=reframe-16k anchor=2 trial=0 mode=1 opens=4 wall=28371220
+    lr681_test.go:127: LR681 row class=reframe-16k anchor=2 trial=1 mode=1 opens=4 wall=14853107
+    lr681_test.go:127: LR681 row class=reframe-16k anchor=2 trial=1 mode=0 opens=4 wall=14912671
+    lr681_test.go:127: LR681 row class=reframe-16k anchor=2 trial=2 mode=0 opens=4 wall=12378260
+    lr681_test.go:127: LR681 row class=reframe-16k anchor=2 trial=2 mode=1 opens=4 wall=13550626
+    lr681_test.go:127: LR681 row class=reframe-16k anchor=2 trial=3 mode=1 opens=4 wall=11778886
+    lr681_test.go:127: LR681 row class=reframe-16k anchor=2 trial=3 mode=0 opens=4 wall=12519181
+    lr681_test.go:127: LR681 row class=reframe-16k anchor=2 trial=4 mode=0 opens=4 wall=10863265
+    lr681_test.go:127: LR681 row class=reframe-16k anchor=2 trial=4 mode=1 opens=4 wall=11916011
+    lr681_test.go:127: LR681 row class=reframe-16k anchor=2 trial=5 mode=1 opens=4 wall=10814291
+    lr681_test.go:127: LR681 row class=reframe-16k anchor=2 trial=5 mode=0 opens=4 wall=14338335
+    lr681_test.go:127: LR681 row class=reframe-16k anchor=2 trial=6 mode=0 opens=4 wall=11828575
+    lr681_test.go:127: LR681 row class=reframe-16k anchor=2 trial=6 mode=1 opens=4 wall=13053258
+=== RUN   TestLR681ReframeReleaseHistory/reframe-256k
+    lr681_test.go:110: LR681 space class=reframe-256k bytes=72534 physical=77824 segments=1
+    lr681_test.go:127: LR681 row class=reframe-256k anchor=0 trial=0 mode=0 opens=4 wall=16662251
+    lr681_test.go:127: LR681 row class=reframe-256k anchor=0 trial=0 mode=1 opens=4 wall=9668183
+    lr681_test.go:127: LR681 row class=reframe-256k anchor=0 trial=1 mode=1 opens=4 wall=9131768
+    lr681_test.go:127: LR681 row class=reframe-256k anchor=0 trial=1 mode=0 opens=4 wall=10337020
+    lr681_test.go:127: LR681 row class=reframe-256k anchor=0 trial=2 mode=0 opens=4 wall=9230136
+    lr681_test.go:127: LR681 row class=reframe-256k anchor=0 trial=2 mode=1 opens=4 wall=9155683
+    lr681_test.go:127: LR681 row class=reframe-256k anchor=0 trial=3 mode=1 opens=4 wall=8928737
+    lr681_test.go:127: LR681 row class=reframe-256k anchor=0 trial=3 mode=0 opens=4 wall=10512985
+    lr681_test.go:127: LR681 row class=reframe-256k anchor=0 trial=4 mode=0 opens=4 wall=9984710
+    lr681_test.go:127: LR681 row class=reframe-256k anchor=0 trial=4 mode=1 opens=4 wall=10109732
+    lr681_test.go:127: LR681 row class=reframe-256k anchor=0 trial=5 mode=1 opens=4 wall=9867422
+    lr681_test.go:127: LR681 row class=reframe-256k anchor=0 trial=5 mode=0 opens=4 wall=11864925
+    lr681_test.go:127: LR681 row class=reframe-256k anchor=0 trial=6 mode=0 opens=4 wall=9445437
+    lr681_test.go:127: LR681 row class=reframe-256k anchor=0 trial=6 mode=1 opens=4 wall=9936587
+    lr681_test.go:127: LR681 row class=reframe-256k anchor=1 trial=0 mode=0 opens=4 wall=11453088
+    lr681_test.go:127: LR681 row class=reframe-256k anchor=1 trial=0 mode=1 opens=4 wall=10666938
+    lr681_test.go:127: LR681 row class=reframe-256k anchor=1 trial=1 mode=1 opens=4 wall=9286867
+    lr681_test.go:127: LR681 row class=reframe-256k anchor=1 trial=1 mode=0 opens=4 wall=13544823
+    lr681_test.go:127: LR681 row class=reframe-256k anchor=1 trial=2 mode=0 opens=4 wall=12352575
+    lr681_test.go:127: LR681 row class=reframe-256k anchor=1 trial=2 mode=1 opens=4 wall=10155617
+    lr681_test.go:127: LR681 row class=reframe-256k anchor=1 trial=3 mode=1 opens=4 wall=10580629
+    lr681_test.go:127: LR681 row class=reframe-256k anchor=1 trial=3 mode=0 opens=4 wall=10607693
+    lr681_test.go:127: LR681 row class=reframe-256k anchor=1 trial=4 mode=0 opens=4 wall=14388891
+    lr681_test.go:127: LR681 row class=reframe-256k anchor=1 trial=4 mode=1 opens=4 wall=15940903
+    lr681_test.go:127: LR681 row class=reframe-256k anchor=1 trial=5 mode=1 opens=4 wall=13922288
+    lr681_test.go:127: LR681 row class=reframe-256k anchor=1 trial=5 mode=0 opens=4 wall=12361594
+    lr681_test.go:127: LR681 row class=reframe-256k anchor=1 trial=6 mode=0 opens=4 wall=12339071
+    lr681_test.go:127: LR681 row class=reframe-256k anchor=1 trial=6 mode=1 opens=4 wall=9964984
+    lr681_test.go:127: LR681 row class=reframe-256k anchor=2 trial=0 mode=0 opens=4 wall=12499402
+    lr681_test.go:127: LR681 row class=reframe-256k anchor=2 trial=0 mode=1 opens=4 wall=13959625
+    lr681_test.go:127: LR681 row class=reframe-256k anchor=2 trial=1 mode=1 opens=4 wall=9748213
+    lr681_test.go:127: LR681 row class=reframe-256k anchor=2 trial=1 mode=0 opens=4 wall=12948689
+    lr681_test.go:127: LR681 row class=reframe-256k anchor=2 trial=2 mode=0 opens=4 wall=12940723
+    lr681_test.go:127: LR681 row class=reframe-256k anchor=2 trial=2 mode=1 opens=4 wall=10317981
+    lr681_test.go:127: LR681 row class=reframe-256k anchor=2 trial=3 mode=1 opens=4 wall=9862707
+    lr681_test.go:127: LR681 row class=reframe-256k anchor=2 trial=3 mode=0 opens=4 wall=12962580
+    lr681_test.go:127: LR681 row class=reframe-256k anchor=2 trial=4 mode=0 opens=4 wall=13087674
+    lr681_test.go:127: LR681 row class=reframe-256k anchor=2 trial=4 mode=1 opens=4 wall=10351968
+    lr681_test.go:127: LR681 row class=reframe-256k anchor=2 trial=5 mode=1 opens=4 wall=10399300
+    lr681_test.go:127: LR681 row class=reframe-256k anchor=2 trial=5 mode=0 opens=4 wall=11905926
+    lr681_test.go:127: LR681 row class=reframe-256k anchor=2 trial=6 mode=0 opens=4 wall=23706626
+    lr681_test.go:127: LR681 row class=reframe-256k anchor=2 trial=6 mode=1 opens=4 wall=10460342
+--- PASS: TestLR681ReframeReleaseHistory (2.49s)
+    --- PASS: TestLR681ReframeReleaseHistory/pair-copy (0.60s)
+    --- PASS: TestLR681ReframeReleaseHistory/reframe-16k (1.10s)
+    --- PASS: TestLR681ReframeReleaseHistory/reframe-256k (0.52s)
+PASS
+ok  	zeros3	2.501s
