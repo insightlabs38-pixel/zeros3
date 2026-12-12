@@ -1,0 +1,31 @@
+=== RUN   TestMA1716ReconstructionNativeHeaderGeometry
+=== RUN   TestMA1716ReconstructionNativeHeaderGeometry/false
+    ma1716_test.go:39: MA1716 row v2=false near_boundary=-48 native=2 stock_current=2 stock_plan=2
+    ma1716_test.go:39: MA1716 row v2=false near_boundary=-42 native=2 stock_current=2 stock_plan=2
+    ma1716_test.go:39: MA1716 row v2=false near_boundary=-28 native=2 stock_current=2 stock_plan=2
+    ma1716_test.go:39: MA1716 row v2=false near_boundary=-16 native=2 stock_current=2 stock_plan=2
+    ma1716_test.go:39: MA1716 row v2=false near_boundary=-1 native=2 stock_current=2 stock_plan=2
+    ma1716_test.go:39: MA1716 row v2=false near_boundary=0 native=1 stock_current=1 stock_plan=1
+    ma1716_test.go:39: MA1716 row v2=false near_boundary=1 native=1 stock_current=1 stock_plan=1
+    ma1716_test.go:39: MA1716 row v2=false near_boundary=8 native=1 stock_current=1 stock_plan=1
+    ma1716_test.go:39: MA1716 row v2=false near_boundary=16 native=1 stock_current=1 stock_plan=1
+    ma1716_test.go:39: MA1716 row v2=false near_boundary=28 native=1 stock_current=1 stock_plan=1
+    ma1716_test.go:39: MA1716 row v2=false near_boundary=39 native=1 stock_current=1 stock_plan=1
+    ma1716_test.go:39: MA1716 row v2=false near_boundary=44 native=1 stock_current=1 stock_plan=1
+=== RUN   TestMA1716ReconstructionNativeHeaderGeometry/true
+    ma1716_test.go:39: MA1716 row v2=true near_boundary=-48 native=2 stock_current=2 stock_plan=2
+    ma1716_test.go:39: MA1716 row v2=true near_boundary=-42 native=2 stock_current=2 stock_plan=2
+    ma1716_test.go:39: MA1716 row v2=true near_boundary=-28 native=2 stock_current=2 stock_plan=1
+    ma1716_test.go:39: MA1716 row v2=true near_boundary=-16 native=2 stock_current=2 stock_plan=1
+    ma1716_test.go:39: MA1716 row v2=true near_boundary=-1 native=2 stock_current=2 stock_plan=1
+    ma1716_test.go:39: MA1716 row v2=true near_boundary=0 native=1 stock_current=2 stock_plan=1
+    ma1716_test.go:39: MA1716 row v2=true near_boundary=1 native=1 stock_current=2 stock_plan=1
+    ma1716_test.go:39: MA1716 row v2=true near_boundary=8 native=1 stock_current=2 stock_plan=1
+    ma1716_test.go:39: MA1716 row v2=true near_boundary=16 native=1 stock_current=2 stock_plan=1
+    ma1716_test.go:39: MA1716 row v2=true near_boundary=28 native=1 stock_current=1 stock_plan=1
+    ma1716_test.go:39: MA1716 row v2=true near_boundary=39 native=1 stock_current=1 stock_plan=1
+    ma1716_test.go:39: MA1716 row v2=true near_boundary=44 native=1 stock_current=1 stock_plan=1
+--- PASS: TestMA1716ReconstructionNativeHeaderGeometry (0.04s)
+    --- PASS: TestMA1716ReconstructionNativeHeaderGeometry/false (0.02s)
+    --- PASS: TestMA1716ReconstructionNativeHeaderGeometry/true (0.02s)
+PASS
