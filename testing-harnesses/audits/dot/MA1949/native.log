@@ -1,0 +1,84 @@
+=== RUN   TestMA1949ShortlistKeyStreaming
+=== RUN   TestMA1949ShortlistKeyStreaming/small
+    ma1949_test.go:94: MA1949 row lane=small mode=0 rep=0 features=128 candidates=4 keys=4096 alloc=13631536 cpu_ns=14143000 wall_ns=11617503
+    ma1949_test.go:94: MA1949 row lane=small mode=1 rep=0 features=128 candidates=4 keys=4096 alloc=6094848 cpu_ns=6790000 wall_ns=5794896
+    ma1949_test.go:94: MA1949 row lane=small mode=2 rep=0 features=128 candidates=4 keys=4096 alloc=18546800 cpu_ns=11254000 wall_ns=8665153
+    ma1949_test.go:94: MA1949 row lane=small mode=1 rep=1 features=128 candidates=4 keys=4096 alloc=6094848 cpu_ns=5769000 wall_ns=5249835
+    ma1949_test.go:94: MA1949 row lane=small mode=2 rep=1 features=128 candidates=4 keys=4096 alloc=18546688 cpu_ns=10047000 wall_ns=7884260
+    ma1949_test.go:94: MA1949 row lane=small mode=0 rep=1 features=128 candidates=4 keys=4096 alloc=13631488 cpu_ns=11032000 wall_ns=9538555
+    ma1949_test.go:94: MA1949 row lane=small mode=2 rep=2 features=128 candidates=4 keys=4096 alloc=18546688 cpu_ns=10783000 wall_ns=8353014
+    ma1949_test.go:94: MA1949 row lane=small mode=0 rep=2 features=128 candidates=4 keys=4096 alloc=13631600 cpu_ns=13890000 wall_ns=11456433
+    ma1949_test.go:94: MA1949 row lane=small mode=1 rep=2 features=128 candidates=4 keys=4096 alloc=6094960 cpu_ns=6725000 wall_ns=5863729
+    ma1949_test.go:94: MA1949 row lane=small mode=0 rep=3 features=128 candidates=4 keys=4096 alloc=13631488 cpu_ns=12522000 wall_ns=10717453
+    ma1949_test.go:94: MA1949 row lane=small mode=1 rep=3 features=128 candidates=4 keys=4096 alloc=6094960 cpu_ns=6017000 wall_ns=5343472
+    ma1949_test.go:94: MA1949 row lane=small mode=2 rep=3 features=128 candidates=4 keys=4096 alloc=18546800 cpu_ns=13110000 wall_ns=9745343
+    ma1949_test.go:94: MA1949 row lane=small mode=1 rep=4 features=128 candidates=4 keys=4096 alloc=6094848 cpu_ns=6637000 wall_ns=5794940
+    ma1949_test.go:94: MA1949 row lane=small mode=2 rep=4 features=128 candidates=4 keys=4096 alloc=18546688 cpu_ns=12221000 wall_ns=9020459
+    ma1949_test.go:94: MA1949 row lane=small mode=0 rep=4 features=128 candidates=4 keys=4096 alloc=13631488 cpu_ns=13090000 wall_ns=10790003
+    ma1949_test.go:94: MA1949 row lane=small mode=2 rep=5 features=128 candidates=4 keys=4096 alloc=18546688 cpu_ns=12088000 wall_ns=9050024
+    ma1949_test.go:94: MA1949 row lane=small mode=0 rep=5 features=128 candidates=4 keys=4096 alloc=13631488 cpu_ns=13568000 wall_ns=11334108
+    ma1949_test.go:94: MA1949 row lane=small mode=1 rep=5 features=128 candidates=4 keys=4096 alloc=6094848 cpu_ns=6762000 wall_ns=5776506
+=== RUN   TestMA1949ShortlistKeyStreaming/mid
+    ma1949_test.go:94: MA1949 row lane=mid mode=0 rep=0 features=2048 candidates=12 keys=1024 alloc=158073168 cpu_ns=136310000 wall_ns=106854535
+    ma1949_test.go:94: MA1949 row lane=mid mode=1 rep=0 features=2048 candidates=12 keys=1024 alloc=47480832 cpu_ns=42679000 wall_ns=35641054
+    ma1949_test.go:94: MA1949 row lane=mid mode=2 rep=0 features=2048 candidates=12 keys=1024 alloc=9699328 cpu_ns=30182000 wall_ns=28682297
+    ma1949_test.go:94: MA1949 row lane=mid mode=1 rep=1 features=2048 candidates=12 keys=1024 alloc=47480832 cpu_ns=41770000 wall_ns=35241580
+    ma1949_test.go:94: MA1949 row lane=mid mode=2 rep=1 features=2048 candidates=12 keys=1024 alloc=9699328 cpu_ns=31785000 wall_ns=30245459
+    ma1949_test.go:94: MA1949 row lane=mid mode=0 rep=1 features=2048 candidates=12 keys=1024 alloc=158078408 cpu_ns=138695000 wall_ns=109217609
+    ma1949_test.go:94: MA1949 row lane=mid mode=2 rep=2 features=2048 candidates=12 keys=1024 alloc=9699328 cpu_ns=32987000 wall_ns=30702321
+    ma1949_test.go:94: MA1949 row lane=mid mode=0 rep=2 features=2048 candidates=12 keys=1024 alloc=158073056 cpu_ns=149565000 wall_ns=111990937
+    ma1949_test.go:94: MA1949 row lane=mid mode=1 rep=2 features=2048 candidates=12 keys=1024 alloc=47480832 cpu_ns=42635000 wall_ns=35186847
+    ma1949_test.go:94: MA1949 row lane=mid mode=0 rep=3 features=2048 candidates=12 keys=1024 alloc=158072832 cpu_ns=155956000 wall_ns=114011322
+    ma1949_test.go:94: MA1949 row lane=mid mode=1 rep=3 features=2048 candidates=12 keys=1024 alloc=47480832 cpu_ns=48879000 wall_ns=38493459
+    ma1949_test.go:94: MA1949 row lane=mid mode=2 rep=3 features=2048 candidates=12 keys=1024 alloc=9699328 cpu_ns=30895000 wall_ns=29313112
+    ma1949_test.go:94: MA1949 row lane=mid mode=1 rep=4 features=2048 candidates=12 keys=1024 alloc=47480832 cpu_ns=40969000 wall_ns=34407502
+    ma1949_test.go:94: MA1949 row lane=mid mode=2 rep=4 features=2048 candidates=12 keys=1024 alloc=9699328 cpu_ns=32045000 wall_ns=30205979
+    ma1949_test.go:94: MA1949 row lane=mid mode=0 rep=4 features=2048 candidates=12 keys=1024 alloc=158072832 cpu_ns=139765000 wall_ns=107314310
+    ma1949_test.go:94: MA1949 row lane=mid mode=2 rep=5 features=2048 candidates=12 keys=1024 alloc=9699328 cpu_ns=42655000 wall_ns=40456771
+    ma1949_test.go:94: MA1949 row lane=mid mode=0 rep=5 features=2048 candidates=12 keys=1024 alloc=158072832 cpu_ns=153420000 wall_ns=116777531
+    ma1949_test.go:94: MA1949 row lane=mid mode=1 rep=5 features=2048 candidates=12 keys=1024 alloc=47480832 cpu_ns=49955000 wall_ns=40104594
+=== RUN   TestMA1949ShortlistKeyStreaming/wide
+    ma1949_test.go:94: MA1949 row lane=wide mode=0 rep=0 features=16384 candidates=28 keys=256 alloc=830144736 cpu_ns=546393000 wall_ns=434610029
+    ma1949_test.go:94: MA1949 row lane=wide mode=1 rep=0 features=16384 candidates=28 keys=256 alloc=169680896 cpu_ns=366233000 wall_ns=305179259
+    ma1949_test.go:94: MA1949 row lane=wide mode=2 rep=0 features=16384 candidates=28 keys=256 alloc=11337728 cpu_ns=130840000 wall_ns=127642609
+    ma1949_test.go:94: MA1949 row lane=wide mode=1 rep=1 features=16384 candidates=28 keys=256 alloc=169680896 cpu_ns=178592000 wall_ns=155866851
+    ma1949_test.go:94: MA1949 row lane=wide mode=2 rep=1 features=16384 candidates=28 keys=256 alloc=11337728 cpu_ns=141493000 wall_ns=136894783
+    ma1949_test.go:94: MA1949 row lane=wide mode=0 rep=1 features=16384 candidates=28 keys=256 alloc=830144512 cpu_ns=771186000 wall_ns=600077453
+    ma1949_test.go:94: MA1949 row lane=wide mode=2 rep=2 features=16384 candidates=28 keys=256 alloc=11337728 cpu_ns=122662000 wall_ns=119343794
+    ma1949_test.go:94: MA1949 row lane=wide mode=0 rep=2 features=16384 candidates=28 keys=256 alloc=830144960 cpu_ns=680585000 wall_ns=538158546
+    ma1949_test.go:94: MA1949 row lane=wide mode=1 rep=2 features=16384 candidates=28 keys=256 alloc=169680896 cpu_ns=161586000 wall_ns=139818725
+    ma1949_test.go:94: MA1949 row lane=wide mode=0 rep=3 features=16384 candidates=28 keys=256 alloc=830144624 cpu_ns=1015983000 wall_ns=807962174
+    ma1949_test.go:94: MA1949 row lane=wide mode=1 rep=3 features=16384 candidates=28 keys=256 alloc=169680896 cpu_ns=168534000 wall_ns=146227163
+    ma1949_test.go:94: MA1949 row lane=wide mode=2 rep=3 features=16384 candidates=28 keys=256 alloc=11337728 cpu_ns=115203000 wall_ns=112740171
+    ma1949_test.go:94: MA1949 row lane=wide mode=1 rep=4 features=16384 candidates=28 keys=256 alloc=169680896 cpu_ns=200377000 wall_ns=168907686
+    ma1949_test.go:94: MA1949 row lane=wide mode=2 rep=4 features=16384 candidates=28 keys=256 alloc=11337728 cpu_ns=153738000 wall_ns=149395153
+    ma1949_test.go:94: MA1949 row lane=wide mode=0 rep=4 features=16384 candidates=28 keys=256 alloc=830144512 cpu_ns=647973000 wall_ns=514395349
+    ma1949_test.go:94: MA1949 row lane=wide mode=2 rep=5 features=16384 candidates=28 keys=256 alloc=11337728 cpu_ns=118177000 wall_ns=115361070
+    ma1949_test.go:94: MA1949 row lane=wide mode=0 rep=5 features=16384 candidates=28 keys=256 alloc=830144512 cpu_ns=992749000 wall_ns=770624167
+    ma1949_test.go:94: MA1949 row lane=wide mode=1 rep=5 features=16384 candidates=28 keys=256 alloc=169680896 cpu_ns=167096000 wall_ns=143409653
+=== RUN   TestMA1949ShortlistKeyStreaming/unequal-slice
+    ma1949_test.go:94: MA1949 row lane=unequal-slice mode=0 rep=0 features=2048 candidates=12 keys=256 alloc=39518320 cpu_ns=40121000 wall_ns=30258716
+    ma1949_test.go:94: MA1949 row lane=unequal-slice mode=1 rep=0 features=2048 candidates=12 keys=256 alloc=39519216 cpu_ns=43524000 wall_ns=32537429
+    ma1949_test.go:94: MA1949 row lane=unequal-slice mode=2 rep=0 features=2048 candidates=12 keys=256 alloc=39518432 cpu_ns=45578000 wall_ns=34772652
+    ma1949_test.go:94: MA1949 row lane=unequal-slice mode=1 rep=1 features=2048 candidates=12 keys=256 alloc=39518544 cpu_ns=50970000 wall_ns=38116341
+    ma1949_test.go:94: MA1949 row lane=unequal-slice mode=2 rep=1 features=2048 candidates=12 keys=256 alloc=39518320 cpu_ns=41181000 wall_ns=30436629
+    ma1949_test.go:94: MA1949 row lane=unequal-slice mode=0 rep=1 features=2048 candidates=12 keys=256 alloc=39518208 cpu_ns=48064000 wall_ns=34467666
+    ma1949_test.go:94: MA1949 row lane=unequal-slice mode=2 rep=2 features=2048 candidates=12 keys=256 alloc=39518208 cpu_ns=44226000 wall_ns=31224989
+    ma1949_test.go:94: MA1949 row lane=unequal-slice mode=0 rep=2 features=2048 candidates=12 keys=256 alloc=39518208 cpu_ns=48070000 wall_ns=37345153
+    ma1949_test.go:94: MA1949 row lane=unequal-slice mode=1 rep=2 features=2048 candidates=12 keys=256 alloc=39518208 cpu_ns=44236000 wall_ns=30193908
+    ma1949_test.go:94: MA1949 row lane=unequal-slice mode=0 rep=3 features=2048 candidates=12 keys=256 alloc=39518208 cpu_ns=46353000 wall_ns=32755789
+    ma1949_test.go:94: MA1949 row lane=unequal-slice mode=1 rep=3 features=2048 candidates=12 keys=256 alloc=39518208 cpu_ns=39498000 wall_ns=30285407
+    ma1949_test.go:94: MA1949 row lane=unequal-slice mode=2 rep=3 features=2048 candidates=12 keys=256 alloc=39518208 cpu_ns=40175000 wall_ns=30013472
+    ma1949_test.go:94: MA1949 row lane=unequal-slice mode=1 rep=4 features=2048 candidates=12 keys=256 alloc=39518208 cpu_ns=38754000 wall_ns=29199437
+    ma1949_test.go:94: MA1949 row lane=unequal-slice mode=2 rep=4 features=2048 candidates=12 keys=256 alloc=39518208 cpu_ns=39502000 wall_ns=30089481
+    ma1949_test.go:94: MA1949 row lane=unequal-slice mode=0 rep=4 features=2048 candidates=12 keys=256 alloc=39518208 cpu_ns=37189000 wall_ns=27927834
+    ma1949_test.go:94: MA1949 row lane=unequal-slice mode=2 rep=5 features=2048 candidates=12 keys=256 alloc=39518208 cpu_ns=38463000 wall_ns=28935826
+    ma1949_test.go:94: MA1949 row lane=unequal-slice mode=0 rep=5 features=2048 candidates=12 keys=256 alloc=39518208 cpu_ns=44497000 wall_ns=33894181
+    ma1949_test.go:94: MA1949 row lane=unequal-slice mode=1 rep=5 features=2048 candidates=12 keys=256 alloc=39518208 cpu_ns=40190000 wall_ns=30444541
+--- PASS: TestMA1949ShortlistKeyStreaming (7.39s)
+    --- PASS: TestMA1949ShortlistKeyStreaming/small (0.16s)
+    --- PASS: TestMA1949ShortlistKeyStreaming/mid (1.09s)
+    --- PASS: TestMA1949ShortlistKeyStreaming/wide (5.56s)
+    --- PASS: TestMA1949ShortlistKeyStreaming/unequal-slice (0.59s)
+PASS
+ok  	command-line-arguments	7.399s

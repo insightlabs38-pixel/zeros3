@@ -1,0 +1,112 @@
+=== RUN   TestMA1947SplitPostingBuild
+=== RUN   TestMA1947SplitPostingBuild/ssa.tar
+=== RUN   TestMA1947SplitPostingBuild/ssa.tar/spread
+    ma1947_test.go:88: MA1947 row source=ssa.tar shape=spread mode=0 rep=0 objects=4096 postings=236528 cpu_ns=8637000 wall_ns=8597782 alloc=7160000 index_payload=3202884
+    ma1947_test.go:88: MA1947 row source=ssa.tar shape=spread mode=1 rep=0 objects=4096 postings=236528 cpu_ns=7226000 wall_ns=7182197 alloc=6897856 index_payload=3202884
+    ma1947_test.go:88: MA1947 row source=ssa.tar shape=spread mode=2 rep=0 objects=4096 postings=236528 cpu_ns=6081000 wall_ns=5873135 alloc=3469872 index_payload=3202884
+    ma1947_test.go:88: MA1947 row source=ssa.tar shape=spread mode=3 rep=0 objects=4096 postings=236528 cpu_ns=6696000 wall_ns=5724220 alloc=3207712 index_payload=3202884
+    ma1947_test.go:88: MA1947 row source=ssa.tar shape=spread mode=1 rep=1 objects=4096 postings=236528 cpu_ns=9172000 wall_ns=8025560 alloc=6897856 index_payload=3202884
+    ma1947_test.go:88: MA1947 row source=ssa.tar shape=spread mode=2 rep=1 objects=4096 postings=236528 cpu_ns=5177000 wall_ns=5174681 alloc=3469856 index_payload=3202884
+    ma1947_test.go:88: MA1947 row source=ssa.tar shape=spread mode=3 rep=1 objects=4096 postings=236528 cpu_ns=5714000 wall_ns=4990955 alloc=3207712 index_payload=3202884
+    ma1947_test.go:88: MA1947 row source=ssa.tar shape=spread mode=0 rep=1 objects=4096 postings=236528 cpu_ns=8394000 wall_ns=7269700 alloc=7160000 index_payload=3202884
+    ma1947_test.go:88: MA1947 row source=ssa.tar shape=spread mode=2 rep=2 objects=4096 postings=236528 cpu_ns=4851000 wall_ns=4849892 alloc=3469856 index_payload=3202884
+    ma1947_test.go:88: MA1947 row source=ssa.tar shape=spread mode=3 rep=2 objects=4096 postings=236528 cpu_ns=5728000 wall_ns=5221703 alloc=3207712 index_payload=3202884
+    ma1947_test.go:88: MA1947 row source=ssa.tar shape=spread mode=0 rep=2 objects=4096 postings=236528 cpu_ns=8653000 wall_ns=7559647 alloc=7160000 index_payload=3202884
+    ma1947_test.go:88: MA1947 row source=ssa.tar shape=spread mode=1 rep=2 objects=4096 postings=236528 cpu_ns=6007000 wall_ns=5963250 alloc=6897856 index_payload=3202884
+    ma1947_test.go:88: MA1947 row source=ssa.tar shape=spread mode=3 rep=3 objects=4096 postings=236528 cpu_ns=5259000 wall_ns=5257417 alloc=3207712 index_payload=3202884
+    ma1947_test.go:88: MA1947 row source=ssa.tar shape=spread mode=0 rep=3 objects=4096 postings=236528 cpu_ns=6087000 wall_ns=5990451 alloc=7160000 index_payload=3202884
+    ma1947_test.go:88: MA1947 row source=ssa.tar shape=spread mode=1 rep=3 objects=4096 postings=236528 cpu_ns=6000000 wall_ns=5999645 alloc=6897856 index_payload=3202884
+    ma1947_test.go:88: MA1947 row source=ssa.tar shape=spread mode=2 rep=3 objects=4096 postings=236528 cpu_ns=5283000 wall_ns=5281242 alloc=3469856 index_payload=3202884
+    ma1947_test.go:88: MA1947 row source=ssa.tar shape=spread mode=0 rep=4 objects=4096 postings=236528 cpu_ns=6088000 wall_ns=6007146 alloc=7160000 index_payload=3202884
+    ma1947_test.go:88: MA1947 row source=ssa.tar shape=spread mode=1 rep=4 objects=4096 postings=236528 cpu_ns=6339000 wall_ns=6337875 alloc=6897856 index_payload=3202884
+    ma1947_test.go:88: MA1947 row source=ssa.tar shape=spread mode=2 rep=4 objects=4096 postings=236528 cpu_ns=6018000 wall_ns=6015189 alloc=3469856 index_payload=3202884
+    ma1947_test.go:88: MA1947 row source=ssa.tar shape=spread mode=3 rep=4 objects=4096 postings=236528 cpu_ns=5195000 wall_ns=5105086 alloc=3207712 index_payload=3202884
+    ma1947_test.go:88: MA1947 row source=ssa.tar shape=spread mode=1 rep=5 objects=4096 postings=236528 cpu_ns=6771000 wall_ns=6771108 alloc=6897856 index_payload=3202884
+    ma1947_test.go:88: MA1947 row source=ssa.tar shape=spread mode=2 rep=5 objects=4096 postings=236528 cpu_ns=5837000 wall_ns=5836069 alloc=3469856 index_payload=3202884
+    ma1947_test.go:88: MA1947 row source=ssa.tar shape=spread mode=3 rep=5 objects=4096 postings=236528 cpu_ns=5537000 wall_ns=5456606 alloc=3207712 index_payload=3202884
+    ma1947_test.go:88: MA1947 row source=ssa.tar shape=spread mode=0 rep=5 objects=4096 postings=236528 cpu_ns=7095000 wall_ns=6965080 alloc=7160000 index_payload=3202884
+=== RUN   TestMA1947SplitPostingBuild/ssa.tar/dense-prefix-control
+    ma1947_test.go:88: MA1947 row source=ssa.tar shape=dense-prefix-control mode=0 rep=0 objects=4096 postings=236528 cpu_ns=46805000 wall_ns=45646809 alloc=7160000 index_payload=3202884
+    ma1947_test.go:88: MA1947 row source=ssa.tar shape=dense-prefix-control mode=1 rep=0 objects=4096 postings=236528 cpu_ns=48630000 wall_ns=47458519 alloc=6897856 index_payload=3202884
+    ma1947_test.go:88: MA1947 row source=ssa.tar shape=dense-prefix-control mode=2 rep=0 objects=4096 postings=236528 cpu_ns=40846000 wall_ns=40081698 alloc=3375344 index_payload=3202884
+    ma1947_test.go:88: MA1947 row source=ssa.tar shape=dense-prefix-control mode=3 rep=0 objects=4096 postings=236528 cpu_ns=41876000 wall_ns=40806471 alloc=3113200 index_payload=3202884
+    ma1947_test.go:88: MA1947 row source=ssa.tar shape=dense-prefix-control mode=1 rep=1 objects=4096 postings=236528 cpu_ns=50706000 wall_ns=49402460 alloc=6897856 index_payload=3202884
+    ma1947_test.go:88: MA1947 row source=ssa.tar shape=dense-prefix-control mode=2 rep=1 objects=4096 postings=236528 cpu_ns=39106000 wall_ns=38961319 alloc=3375344 index_payload=3202884
+    ma1947_test.go:88: MA1947 row source=ssa.tar shape=dense-prefix-control mode=3 rep=1 objects=4096 postings=236528 cpu_ns=41979000 wall_ns=41007724 alloc=3113200 index_payload=3202884
+    ma1947_test.go:88: MA1947 row source=ssa.tar shape=dense-prefix-control mode=0 rep=1 objects=4096 postings=236528 cpu_ns=48049000 wall_ns=47040169 alloc=7160000 index_payload=3202884
+    ma1947_test.go:88: MA1947 row source=ssa.tar shape=dense-prefix-control mode=2 rep=2 objects=4096 postings=236528 cpu_ns=39168000 wall_ns=39026908 alloc=3375344 index_payload=3202884
+    ma1947_test.go:88: MA1947 row source=ssa.tar shape=dense-prefix-control mode=3 rep=2 objects=4096 postings=236528 cpu_ns=39067000 wall_ns=38435576 alloc=3113200 index_payload=3202884
+    ma1947_test.go:88: MA1947 row source=ssa.tar shape=dense-prefix-control mode=0 rep=2 objects=4096 postings=236528 cpu_ns=47555000 wall_ns=46401627 alloc=7160000 index_payload=3202884
+    ma1947_test.go:88: MA1947 row source=ssa.tar shape=dense-prefix-control mode=1 rep=2 objects=4096 postings=236528 cpu_ns=44475000 wall_ns=44347098 alloc=6897856 index_payload=3202884
+    ma1947_test.go:88: MA1947 row source=ssa.tar shape=dense-prefix-control mode=3 rep=3 objects=4096 postings=236528 cpu_ns=40005000 wall_ns=39902147 alloc=3113200 index_payload=3202884
+    ma1947_test.go:88: MA1947 row source=ssa.tar shape=dense-prefix-control mode=0 rep=3 objects=4096 postings=236528 cpu_ns=45656000 wall_ns=45446165 alloc=7160000 index_payload=3202884
+    ma1947_test.go:88: MA1947 row source=ssa.tar shape=dense-prefix-control mode=1 rep=3 objects=4096 postings=236528 cpu_ns=44500000 wall_ns=44357644 alloc=6897856 index_payload=3202884
+    ma1947_test.go:88: MA1947 row source=ssa.tar shape=dense-prefix-control mode=2 rep=3 objects=4096 postings=236528 cpu_ns=38873000 wall_ns=38717021 alloc=3375344 index_payload=3202884
+    ma1947_test.go:88: MA1947 row source=ssa.tar shape=dense-prefix-control mode=0 rep=4 objects=4096 postings=236528 cpu_ns=43970000 wall_ns=43745531 alloc=7160000 index_payload=3202884
+    ma1947_test.go:88: MA1947 row source=ssa.tar shape=dense-prefix-control mode=1 rep=4 objects=4096 postings=236528 cpu_ns=44097000 wall_ns=43935563 alloc=6897856 index_payload=3202884
+    ma1947_test.go:88: MA1947 row source=ssa.tar shape=dense-prefix-control mode=2 rep=4 objects=4096 postings=236528 cpu_ns=38978000 wall_ns=38807847 alloc=3375344 index_payload=3202884
+    ma1947_test.go:88: MA1947 row source=ssa.tar shape=dense-prefix-control mode=3 rep=4 objects=4096 postings=236528 cpu_ns=40050000 wall_ns=39810182 alloc=3113200 index_payload=3202884
+    ma1947_test.go:88: MA1947 row source=ssa.tar shape=dense-prefix-control mode=1 rep=5 objects=4096 postings=236528 cpu_ns=45409000 wall_ns=45133684 alloc=6897856 index_payload=3202884
+    ma1947_test.go:88: MA1947 row source=ssa.tar shape=dense-prefix-control mode=2 rep=5 objects=4096 postings=236528 cpu_ns=39190000 wall_ns=39058586 alloc=3375344 index_payload=3202884
+    ma1947_test.go:88: MA1947 row source=ssa.tar shape=dense-prefix-control mode=3 rep=5 objects=4096 postings=236528 cpu_ns=38445000 wall_ns=38271540 alloc=3113200 index_payload=3202884
+    ma1947_test.go:88: MA1947 row source=ssa.tar shape=dense-prefix-control mode=0 rep=5 objects=4096 postings=236528 cpu_ns=43696000 wall_ns=43522084 alloc=7160000 index_payload=3202884
+=== RUN   TestMA1947SplitPostingBuild/net-http.tar
+=== RUN   TestMA1947SplitPostingBuild/net-http.tar/spread
+    ma1947_test.go:88: MA1947 row source=net-http.tar shape=spread mode=0 rep=0 objects=4096 postings=447176 cpu_ns=12404000 wall_ns=11362427 alloc=13590720 index_payload=5992804
+    ma1947_test.go:88: MA1947 row source=net-http.tar shape=spread mode=1 rep=0 objects=4096 postings=447176 cpu_ns=11919000 wall_ns=10869615 alloc=13066432 index_payload=5992804
+    ma1947_test.go:88: MA1947 row source=net-http.tar shape=spread mode=2 rep=0 objects=4096 postings=447176 cpu_ns=10086000 wall_ns=10053314 alloc=7226656 index_payload=5992804
+    ma1947_test.go:88: MA1947 row source=net-http.tar shape=spread mode=3 rep=0 objects=4096 postings=447176 cpu_ns=10663000 wall_ns=9604508 alloc=6702368 index_payload=5992804
+    ma1947_test.go:88: MA1947 row source=net-http.tar shape=spread mode=1 rep=1 objects=4096 postings=447176 cpu_ns=15655000 wall_ns=14906058 alloc=13066432 index_payload=5992804
+    ma1947_test.go:88: MA1947 row source=net-http.tar shape=spread mode=2 rep=1 objects=4096 postings=447176 cpu_ns=10110000 wall_ns=10064671 alloc=7226656 index_payload=5992804
+    ma1947_test.go:88: MA1947 row source=net-http.tar shape=spread mode=3 rep=1 objects=4096 postings=447176 cpu_ns=10526000 wall_ns=9408442 alloc=6702368 index_payload=5992804
+    ma1947_test.go:88: MA1947 row source=net-http.tar shape=spread mode=0 rep=1 objects=4096 postings=447176 cpu_ns=11617000 wall_ns=11209037 alloc=13590720 index_payload=5992804
+    ma1947_test.go:88: MA1947 row source=net-http.tar shape=spread mode=2 rep=2 objects=4096 postings=447176 cpu_ns=16641000 wall_ns=17797848 alloc=7226656 index_payload=5992804
+    ma1947_test.go:88: MA1947 row source=net-http.tar shape=spread mode=3 rep=2 objects=4096 postings=447176 cpu_ns=401130000 wall_ns=369116148 alloc=6702368 index_payload=5992804
+    ma1947_test.go:88: MA1947 row source=net-http.tar shape=spread mode=0 rep=2 objects=4096 postings=447176 cpu_ns=23227000 wall_ns=22130749 alloc=13590720 index_payload=5992804
+    ma1947_test.go:88: MA1947 row source=net-http.tar shape=spread mode=1 rep=2 objects=4096 postings=447176 cpu_ns=10459000 wall_ns=10414789 alloc=13066432 index_payload=5992804
+    ma1947_test.go:88: MA1947 row source=net-http.tar shape=spread mode=3 rep=3 objects=4096 postings=447176 cpu_ns=11761000 wall_ns=11714267 alloc=6702368 index_payload=5992804
+    ma1947_test.go:88: MA1947 row source=net-http.tar shape=spread mode=0 rep=3 objects=4096 postings=447176 cpu_ns=11498000 wall_ns=11203559 alloc=13590720 index_payload=5992804
+    ma1947_test.go:88: MA1947 row source=net-http.tar shape=spread mode=1 rep=3 objects=4096 postings=447176 cpu_ns=10383000 wall_ns=10358244 alloc=13066432 index_payload=5992804
+    ma1947_test.go:88: MA1947 row source=net-http.tar shape=spread mode=2 rep=3 objects=4096 postings=447176 cpu_ns=10902000 wall_ns=10843706 alloc=7226656 index_payload=5992804
+    ma1947_test.go:88: MA1947 row source=net-http.tar shape=spread mode=0 rep=4 objects=4096 postings=447176 cpu_ns=12411000 wall_ns=12052768 alloc=13590720 index_payload=5992804
+    ma1947_test.go:88: MA1947 row source=net-http.tar shape=spread mode=1 rep=4 objects=4096 postings=447176 cpu_ns=11892000 wall_ns=11852086 alloc=13066432 index_payload=5992804
+    ma1947_test.go:88: MA1947 row source=net-http.tar shape=spread mode=2 rep=4 objects=4096 postings=447176 cpu_ns=11252000 wall_ns=11225361 alloc=7226656 index_payload=5992804
+    ma1947_test.go:88: MA1947 row source=net-http.tar shape=spread mode=3 rep=4 objects=4096 postings=447176 cpu_ns=9623000 wall_ns=9602324 alloc=6702368 index_payload=5992804
+    ma1947_test.go:88: MA1947 row source=net-http.tar shape=spread mode=1 rep=5 objects=4096 postings=447176 cpu_ns=15581000 wall_ns=15095525 alloc=13066432 index_payload=5992804
+    ma1947_test.go:88: MA1947 row source=net-http.tar shape=spread mode=2 rep=5 objects=4096 postings=447176 cpu_ns=9424000 wall_ns=9390325 alloc=7226656 index_payload=5992804
+    ma1947_test.go:88: MA1947 row source=net-http.tar shape=spread mode=3 rep=5 objects=4096 postings=447176 cpu_ns=10522000 wall_ns=9453841 alloc=6702368 index_payload=5992804
+    ma1947_test.go:88: MA1947 row source=net-http.tar shape=spread mode=0 rep=5 objects=4096 postings=447176 cpu_ns=11229000 wall_ns=10960432 alloc=13590720 index_payload=5992804
+=== RUN   TestMA1947SplitPostingBuild/net-http.tar/dense-prefix-control
+    ma1947_test.go:88: MA1947 row source=net-http.tar shape=dense-prefix-control mode=0 rep=0 objects=4096 postings=447176 cpu_ns=84448000 wall_ns=83113038 alloc=13590720 index_payload=5992804
+    ma1947_test.go:88: MA1947 row source=net-http.tar shape=dense-prefix-control mode=1 rep=0 objects=4096 postings=447176 cpu_ns=81112000 wall_ns=79790541 alloc=13066432 index_payload=5992804
+    ma1947_test.go:88: MA1947 row source=net-http.tar shape=dense-prefix-control mode=2 rep=0 objects=4096 postings=447176 cpu_ns=70705000 wall_ns=70486234 alloc=6431008 index_payload=5992804
+    ma1947_test.go:88: MA1947 row source=net-http.tar shape=dense-prefix-control mode=3 rep=0 objects=4096 postings=447176 cpu_ns=72890000 wall_ns=71661227 alloc=5906720 index_payload=5992804
+    ma1947_test.go:88: MA1947 row source=net-http.tar shape=dense-prefix-control mode=1 rep=1 objects=4096 postings=447176 cpu_ns=79830000 wall_ns=79338830 alloc=13066432 index_payload=5992804
+    ma1947_test.go:88: MA1947 row source=net-http.tar shape=dense-prefix-control mode=2 rep=1 objects=4096 postings=447176 cpu_ns=70721000 wall_ns=70531303 alloc=6431008 index_payload=5992804
+    ma1947_test.go:88: MA1947 row source=net-http.tar shape=dense-prefix-control mode=3 rep=1 objects=4096 postings=447176 cpu_ns=72159000 wall_ns=70892438 alloc=5906720 index_payload=5992804
+    ma1947_test.go:88: MA1947 row source=net-http.tar shape=dense-prefix-control mode=0 rep=1 objects=4096 postings=447176 cpu_ns=81227000 wall_ns=79915619 alloc=13590720 index_payload=5992804
+    ma1947_test.go:88: MA1947 row source=net-http.tar shape=dense-prefix-control mode=2 rep=2 objects=4096 postings=447176 cpu_ns=71688000 wall_ns=71449804 alloc=6431008 index_payload=5992804
+    ma1947_test.go:88: MA1947 row source=net-http.tar shape=dense-prefix-control mode=3 rep=2 objects=4096 postings=447176 cpu_ns=72032000 wall_ns=70818666 alloc=5906720 index_payload=5992804
+    ma1947_test.go:88: MA1947 row source=net-http.tar shape=dense-prefix-control mode=0 rep=2 objects=4096 postings=447176 cpu_ns=79047000 wall_ns=78582671 alloc=13590720 index_payload=5992804
+    ma1947_test.go:88: MA1947 row source=net-http.tar shape=dense-prefix-control mode=1 rep=2 objects=4096 postings=447176 cpu_ns=77492000 wall_ns=77213926 alloc=13066432 index_payload=5992804
+    ma1947_test.go:88: MA1947 row source=net-http.tar shape=dense-prefix-control mode=3 rep=3 objects=4096 postings=447176 cpu_ns=73876000 wall_ns=73689919 alloc=5906720 index_payload=5992804
+    ma1947_test.go:88: MA1947 row source=net-http.tar shape=dense-prefix-control mode=0 rep=3 objects=4096 postings=447176 cpu_ns=82107000 wall_ns=80824759 alloc=13590720 index_payload=5992804
+    ma1947_test.go:88: MA1947 row source=net-http.tar shape=dense-prefix-control mode=1 rep=3 objects=4096 postings=447176 cpu_ns=78848000 wall_ns=78649331 alloc=13066432 index_payload=5992804
+    ma1947_test.go:88: MA1947 row source=net-http.tar shape=dense-prefix-control mode=2 rep=3 objects=4096 postings=447176 cpu_ns=72576000 wall_ns=72317385 alloc=6431008 index_payload=5992804
+    ma1947_test.go:88: MA1947 row source=net-http.tar shape=dense-prefix-control mode=0 rep=4 objects=4096 postings=447176 cpu_ns=80196000 wall_ns=79750100 alloc=13590720 index_payload=5992804
+    ma1947_test.go:88: MA1947 row source=net-http.tar shape=dense-prefix-control mode=1 rep=4 objects=4096 postings=447176 cpu_ns=79766000 wall_ns=79467513 alloc=13066432 index_payload=5992804
+    ma1947_test.go:88: MA1947 row source=net-http.tar shape=dense-prefix-control mode=2 rep=4 objects=4096 postings=447176 cpu_ns=72489000 wall_ns=72274651 alloc=6431008 index_payload=5992804
+    ma1947_test.go:88: MA1947 row source=net-http.tar shape=dense-prefix-control mode=3 rep=4 objects=4096 postings=447176 cpu_ns=146878000 wall_ns=149417551 alloc=5906720 index_payload=5992804
+    ma1947_test.go:88: MA1947 row source=net-http.tar shape=dense-prefix-control mode=1 rep=5 objects=4096 postings=447176 cpu_ns=129908000 wall_ns=129308727 alloc=13066432 index_payload=5992804
+    ma1947_test.go:88: MA1947 row source=net-http.tar shape=dense-prefix-control mode=2 rep=5 objects=4096 postings=447176 cpu_ns=76013000 wall_ns=75780997 alloc=6431008 index_payload=5992804
+    ma1947_test.go:88: MA1947 row source=net-http.tar shape=dense-prefix-control mode=3 rep=5 objects=4096 postings=447176 cpu_ns=82819000 wall_ns=81699738 alloc=5906720 index_payload=5992804
+    ma1947_test.go:88: MA1947 row source=net-http.tar shape=dense-prefix-control mode=0 rep=5 objects=4096 postings=447176 cpu_ns=88837000 wall_ns=88206017 alloc=13590720 index_payload=5992804
+--- PASS: TestMA1947SplitPostingBuild (4.90s)
+    --- PASS: TestMA1947SplitPostingBuild/ssa.tar (1.63s)
+        --- PASS: TestMA1947SplitPostingBuild/ssa.tar/spread (0.35s)
+        --- PASS: TestMA1947SplitPostingBuild/ssa.tar/dense-prefix-control (1.27s)
+    --- PASS: TestMA1947SplitPostingBuild/net-http.tar (3.27s)
+        --- PASS: TestMA1947SplitPostingBuild/net-http.tar/spread (0.90s)
+        --- PASS: TestMA1947SplitPostingBuild/net-http.tar/dense-prefix-control (2.37s)
+PASS
+ok  	command-line-arguments	4.905s

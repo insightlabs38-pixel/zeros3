@@ -1,0 +1,68 @@
+=== RUN   TestMA1948FeatureWorkspaces
+=== RUN   TestMA1948FeatureWorkspaces/ssa.tar
+=== RUN   TestMA1948FeatureWorkspaces/ssa.tar/small-native
+    ma1948_test.go:122: MA1948 row corpus=ssa.tar lane=small-native mode=0 rep=0 objects=480 alloc=3215760 cpu_ns=21729000 wall_ns=20449666
+    ma1948_test.go:122: MA1948 row corpus=ssa.tar lane=small-native mode=1 rep=0 objects=480 alloc=2213696 cpu_ns=16002000 wall_ns=15853408
+    ma1948_test.go:122: MA1948 row corpus=ssa.tar lane=small-native mode=1 rep=1 objects=480 alloc=2213696 cpu_ns=17362000 wall_ns=17190163
+    ma1948_test.go:122: MA1948 row corpus=ssa.tar lane=small-native mode=0 rep=1 objects=480 alloc=3216368 cpu_ns=22775000 wall_ns=20698246
+    ma1948_test.go:122: MA1948 row corpus=ssa.tar lane=small-native mode=0 rep=2 objects=480 alloc=3215872 cpu_ns=27767000 wall_ns=25725684
+    ma1948_test.go:122: MA1948 row corpus=ssa.tar lane=small-native mode=1 rep=2 objects=480 alloc=2213696 cpu_ns=18275000 wall_ns=18063559
+    ma1948_test.go:122: MA1948 row corpus=ssa.tar lane=small-native mode=1 rep=3 objects=480 alloc=2213696 cpu_ns=17935000 wall_ns=18200476
+    ma1948_test.go:122: MA1948 row corpus=ssa.tar lane=small-native mode=0 rep=3 objects=480 alloc=3215760 cpu_ns=25880000 wall_ns=23905796
+=== RUN   TestMA1948FeatureWorkspaces/ssa.tar/stream-production
+    ma1948_test.go:122: MA1948 row corpus=ssa.tar lane=stream-production mode=0 rep=0 objects=3 alloc=4687040 cpu_ns=729232000 wall_ns=726231761
+    ma1948_test.go:122: MA1948 row corpus=ssa.tar lane=stream-production mode=1 rep=0 objects=3 alloc=2573520 cpu_ns=646907000 wall_ns=643454871
+    ma1948_test.go:122: MA1948 row corpus=ssa.tar lane=stream-production mode=1 rep=1 objects=3 alloc=2573536 cpu_ns=714742000 wall_ns=718544132
+    ma1948_test.go:122: MA1948 row corpus=ssa.tar lane=stream-production mode=0 rep=1 objects=3 alloc=4687040 cpu_ns=637220000 wall_ns=634999409
+    ma1948_test.go:122: MA1948 row corpus=ssa.tar lane=stream-production mode=0 rep=2 objects=3 alloc=4687040 cpu_ns=726774000 wall_ns=723849990
+    ma1948_test.go:122: MA1948 row corpus=ssa.tar lane=stream-production mode=1 rep=2 objects=3 alloc=2573504 cpu_ns=680016000 wall_ns=681479055
+    ma1948_test.go:122: MA1948 row corpus=ssa.tar lane=stream-production mode=1 rep=3 objects=3 alloc=2573504 cpu_ns=673250000 wall_ns=670195576
+    ma1948_test.go:122: MA1948 row corpus=ssa.tar lane=stream-production mode=0 rep=3 objects=3 alloc=4687040 cpu_ns=635691000 wall_ns=633888654
+=== RUN   TestMA1948FeatureWorkspaces/ssa.tar/short-read-boundary
+    ma1948_test.go:122: MA1948 row corpus=ssa.tar lane=short-read-boundary mode=0 rep=0 objects=7 alloc=8409280 cpu_ns=18607000 wall_ns=17081940
+    ma1948_test.go:122: MA1948 row corpus=ssa.tar lane=short-read-boundary mode=1 rep=0 objects=7 alloc=2068672 cpu_ns=17939000 wall_ns=15788751
+    ma1948_test.go:122: MA1948 row corpus=ssa.tar lane=short-read-boundary mode=1 rep=1 objects=7 alloc=2068672 cpu_ns=20455000 wall_ns=16914267
+    ma1948_test.go:122: MA1948 row corpus=ssa.tar lane=short-read-boundary mode=0 rep=1 objects=7 alloc=8409280 cpu_ns=19824000 wall_ns=17344956
+    ma1948_test.go:122: MA1948 row corpus=ssa.tar lane=short-read-boundary mode=0 rep=2 objects=7 alloc=8409280 cpu_ns=17633000 wall_ns=15916293
+    ma1948_test.go:122: MA1948 row corpus=ssa.tar lane=short-read-boundary mode=1 rep=2 objects=7 alloc=2068672 cpu_ns=16883000 wall_ns=15256388
+    ma1948_test.go:122: MA1948 row corpus=ssa.tar lane=short-read-boundary mode=1 rep=3 objects=7 alloc=2068672 cpu_ns=16853000 wall_ns=15193824
+    ma1948_test.go:122: MA1948 row corpus=ssa.tar lane=short-read-boundary mode=0 rep=3 objects=7 alloc=8409280 cpu_ns=17023000 wall_ns=15376159
+=== RUN   TestMA1948FeatureWorkspaces/net-http.tar
+=== RUN   TestMA1948FeatureWorkspaces/net-http.tar/small-native
+    ma1948_test.go:122: MA1948 row corpus=net-http.tar lane=small-native mode=0 rep=0 objects=480 alloc=3148480 cpu_ns=30347000 wall_ns=25719635
+    ma1948_test.go:122: MA1948 row corpus=net-http.tar lane=small-native mode=1 rep=0 objects=480 alloc=2172704 cpu_ns=17272000 wall_ns=15705445
+    ma1948_test.go:122: MA1948 row corpus=net-http.tar lane=small-native mode=1 rep=1 objects=480 alloc=2172704 cpu_ns=16339000 wall_ns=15061705
+    ma1948_test.go:122: MA1948 row corpus=net-http.tar lane=small-native mode=0 rep=1 objects=480 alloc=3147264 cpu_ns=28119000 wall_ns=23221425
+    ma1948_test.go:122: MA1948 row corpus=net-http.tar lane=small-native mode=0 rep=2 objects=480 alloc=3147264 cpu_ns=25155000 wall_ns=20204707
+    ma1948_test.go:122: MA1948 row corpus=net-http.tar lane=small-native mode=1 rep=2 objects=480 alloc=2172704 cpu_ns=18235000 wall_ns=16022292
+    ma1948_test.go:122: MA1948 row corpus=net-http.tar lane=small-native mode=1 rep=3 objects=480 alloc=2172704 cpu_ns=15160000 wall_ns=15082776
+    ma1948_test.go:122: MA1948 row corpus=net-http.tar lane=small-native mode=0 rep=3 objects=480 alloc=3147376 cpu_ns=40989000 wall_ns=37552067
+=== RUN   TestMA1948FeatureWorkspaces/net-http.tar/stream-production
+    ma1948_test.go:122: MA1948 row corpus=net-http.tar lane=stream-production mode=0 rep=0 objects=3 alloc=4687040 cpu_ns=624588000 wall_ns=620768449
+    ma1948_test.go:122: MA1948 row corpus=net-http.tar lane=stream-production mode=1 rep=0 objects=3 alloc=2573504 cpu_ns=707436000 wall_ns=694406538
+    ma1948_test.go:122: MA1948 row corpus=net-http.tar lane=stream-production mode=1 rep=1 objects=3 alloc=2573504 cpu_ns=653801000 wall_ns=641724592
+    ma1948_test.go:122: MA1948 row corpus=net-http.tar lane=stream-production mode=0 rep=1 objects=3 alloc=4687040 cpu_ns=649338000 wall_ns=647288889
+    ma1948_test.go:122: MA1948 row corpus=net-http.tar lane=stream-production mode=0 rep=2 objects=3 alloc=4687040 cpu_ns=674819000 wall_ns=669859663
+    ma1948_test.go:122: MA1948 row corpus=net-http.tar lane=stream-production mode=1 rep=2 objects=3 alloc=2573504 cpu_ns=652200000 wall_ns=650334616
+    ma1948_test.go:122: MA1948 row corpus=net-http.tar lane=stream-production mode=1 rep=3 objects=3 alloc=2573504 cpu_ns=651935000 wall_ns=650972593
+    ma1948_test.go:122: MA1948 row corpus=net-http.tar lane=stream-production mode=0 rep=3 objects=3 alloc=4687040 cpu_ns=691454000 wall_ns=687899778
+=== RUN   TestMA1948FeatureWorkspaces/net-http.tar/short-read-boundary
+    ma1948_test.go:122: MA1948 row corpus=net-http.tar lane=short-read-boundary mode=0 rep=0 objects=7 alloc=8409312 cpu_ns=28461000 wall_ns=24391283
+    ma1948_test.go:122: MA1948 row corpus=net-http.tar lane=short-read-boundary mode=1 rep=0 objects=7 alloc=2068688 cpu_ns=17831000 wall_ns=16323086
+    ma1948_test.go:122: MA1948 row corpus=net-http.tar lane=short-read-boundary mode=1 rep=1 objects=7 alloc=2068688 cpu_ns=17083000 wall_ns=15766878
+    ma1948_test.go:122: MA1948 row corpus=net-http.tar lane=short-read-boundary mode=0 rep=1 objects=7 alloc=8409312 cpu_ns=21603000 wall_ns=18607630
+    ma1948_test.go:122: MA1948 row corpus=net-http.tar lane=short-read-boundary mode=0 rep=2 objects=7 alloc=8409312 cpu_ns=19924000 wall_ns=16977688
+    ma1948_test.go:122: MA1948 row corpus=net-http.tar lane=short-read-boundary mode=1 rep=2 objects=7 alloc=2068688 cpu_ns=17193000 wall_ns=15754209
+    ma1948_test.go:122: MA1948 row corpus=net-http.tar lane=short-read-boundary mode=1 rep=3 objects=7 alloc=2068688 cpu_ns=17383000 wall_ns=15767829
+    ma1948_test.go:122: MA1948 row corpus=net-http.tar lane=short-read-boundary mode=0 rep=3 objects=7 alloc=8409312 cpu_ns=20267000 wall_ns=17291741
+--- PASS: TestMA1948FeatureWorkspaces (14.10s)
+    --- PASS: TestMA1948FeatureWorkspaces/ssa.tar (7.02s)
+        --- PASS: TestMA1948FeatureWorkspaces/ssa.tar/small-native (0.19s)
+        --- PASS: TestMA1948FeatureWorkspaces/ssa.tar/stream-production (6.63s)
+        --- PASS: TestMA1948FeatureWorkspaces/ssa.tar/short-read-boundary (0.18s)
+    --- PASS: TestMA1948FeatureWorkspaces/net-http.tar (7.08s)
+        --- PASS: TestMA1948FeatureWorkspaces/net-http.tar/small-native (0.20s)
+        --- PASS: TestMA1948FeatureWorkspaces/net-http.tar/stream-production (6.67s)
+        --- PASS: TestMA1948FeatureWorkspaces/net-http.tar/short-read-boundary (0.21s)
+PASS
+ok  	command-line-arguments	14.118s
