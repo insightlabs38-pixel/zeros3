@@ -1,0 +1,137 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -51554,10 +51554,13 @@
+ }
+ 
+ type remoteReadIndex struct {
+-	rawLog  uint8
+-	align   int64
+-	entries []remoteReadEntry
+-	bytes   int64
++	// The directory is immutable to readers. These fields are owned by the cache lock.
++	lruPrev, lruNext *remoteReadIndex
++	lruKey           remoteReadIndexKey
++	rawLog           uint8
++	align            int64
++	entries          []remoteReadEntry
++	bytes            int64
+ }
+ 
+ // rawGrid returns where the second raw block of a record whose payload is
+@@ -51720,12 +51723,38 @@
+ }
+ 
+ // remoteReadIndexes caches parsed read indexes by stub path and digest (LRU).
+-var remoteReadIndexes = struct {
++type remoteReadIndexCacheState struct {
+ 	sync.Mutex
+-	m     map[remoteReadIndexKey]*remoteReadIndex
+-	order []remoteReadIndexKey // least recently used first
+-	used  int64
+-}{m: map[remoteReadIndexKey]*remoteReadIndex{}}
++	m          map[remoteReadIndexKey]*remoteReadIndex
++	head, tail *remoteReadIndex
++	used       int64
++}
++
++var remoteReadIndexes = remoteReadIndexCacheState{m: map[remoteReadIndexKey]*remoteReadIndex{}}
++
++// linkRecent and unlink are called under the cache lock.
++func (c *remoteReadIndexCacheState) linkRecent(r *remoteReadIndex) {
++	r.lruPrev, r.lruNext = c.tail, nil
++	if c.tail != nil {
++		c.tail.lruNext = r
++	} else {
++		c.head = r
++	}
++	c.tail = r
++}
++func (c *remoteReadIndexCacheState) unlink(r *remoteReadIndex) {
++	if r.lruPrev != nil {
++		r.lruPrev.lruNext = r.lruNext
++	} else {
++		c.head = r.lruNext
++	}
++	if r.lruNext != nil {
++		r.lruNext.lruPrev = r.lruPrev
++	} else {
++		c.tail = r.lruPrev
++	}
++	r.lruPrev, r.lruNext = nil, nil
++}
+ 
+ type remoteReadIndexKey struct{ path, sha string }
+ 
+@@ -51739,8 +51768,9 @@
+ 	c := &remoteReadIndexes
+ 	c.Lock()
+ 	if ri := c.m[k]; ri != nil {
+-		if i := slices.Index(c.order, k); i >= 0 {
+-			c.order = append(slices.Delete(c.order, i, i+1), k)
++		if c.tail != ri {
++			c.unlink(ri)
++			c.linkRecent(ri)
+ 		}
+ 		c.Unlock()
+ 		return ri
+@@ -51770,12 +51800,14 @@
+ 	if old := c.m[k]; old != nil {
+ 		return old
+ 	}
+-	c.m[k], c.order, c.used = ri, append(c.order, k), c.used+ri.bytes
+-	for c.used > remoteReadIndexCacheBytes && len(c.order) > 1 {
+-		v := c.order[0]
+-		c.order = c.order[1:]
+-		c.used -= c.m[v].bytes
+-		delete(c.m, v)
++	ri.lruKey = k
++	c.m[k], c.used = ri, c.used+ri.bytes
++	c.linkRecent(ri)
++	for c.used > remoteReadIndexCacheBytes && len(c.m) > 1 {
++		victim := c.head
++		c.unlink(victim)
++		c.used -= victim.bytes
++		delete(c.m, victim.lruKey)
+ 	}
+ 	return ri
+ }
+@@ -107547,7 +107579,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "20bdaf881ac64920ae74da7e42ae95c93b6faee6f4f60e5071396949181a4894"
++const rgProducerSource = "3c587ddfdef3078349299b2a530eedab1302ddd5290611782d040a9db45e8fb2"
+ 
+ // END rgProducerSource
+ 
+--- a/zeros3_df23_test.go
++++ b/zeros3_df23_test.go
+@@ -173,7 +173,7 @@
+ 		f.Close()
+ 	}
+ 	remoteReadIndexes.Lock()
+-	remoteReadIndexes.m, remoteReadIndexes.order, remoteReadIndexes.used = map[remoteReadIndexKey]*remoteReadIndex{}, nil, 0
++	remoteReadIndexes.m, remoteReadIndexes.head, remoteReadIndexes.tail, remoteReadIndexes.used = map[remoteReadIndexKey]*remoteReadIndex{}, nil, nil, 0
+ 	remoteReadIndexes.Unlock()
+ 	df23Ranges(t, s, bodies, 3, 4096)
+ 	for _, p := range s.packSnap().packs {
+@@ -484,7 +484,7 @@
+ 	packDicts.order = nil
+ 	packDicts.Unlock()
+ 	remoteReadIndexes.Lock()
+-	remoteReadIndexes.m, remoteReadIndexes.order, remoteReadIndexes.used = map[remoteReadIndexKey]*remoteReadIndex{}, nil, 0
++	remoteReadIndexes.m, remoteReadIndexes.head, remoteReadIndexes.tail, remoteReadIndexes.used = map[remoteReadIndexKey]*remoteReadIndex{}, nil, nil, 0
+ 	remoteReadIndexes.Unlock()
+ }
+ 
+--- a/zeros3_df23_cold_linux_test.go
++++ b/zeros3_df23_cold_linux_test.go
+@@ -56,7 +56,7 @@
+ 	packDicts.order = nil
+ 	packDicts.Unlock()
+ 	remoteReadIndexes.Lock()
+-	remoteReadIndexes.m, remoteReadIndexes.order, remoteReadIndexes.used = map[remoteReadIndexKey]*remoteReadIndex{}, nil, 0
++	remoteReadIndexes.m, remoteReadIndexes.head, remoteReadIndexes.tail, remoteReadIndexes.used = map[remoteReadIndexKey]*remoteReadIndex{}, nil, nil, 0
+ 	remoteReadIndexes.Unlock()
+ }
+ 
