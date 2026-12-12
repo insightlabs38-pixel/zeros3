@@ -1,3 +1,6 @@
 # MA2463: flattened groups inside the exact verification planner
 
 Extract the stock DF87 planner and try contiguous group membership in place of per-group map/slice allocation; group sort still uses earliest native pack position and the same root tie-break, and the logical-offset heap still visits the same ordered members. Compare duplicate stock arms and candidate in 64- and 32,768-member shapes, including mostly isolated/partly shared/fully connected controls. Check every plan slice and budget figure exactly against stock across random length/position/collision combinations and budgets. Initial measurements are from the extracted planner, not full native Verify.
+
+## Result
+All 1,200 seed/budget pairs and three wide controls preserved complete stock plans. At 32,768 members, mostly isolated groups went from 32.3/36.8 ms in stock A/A to 12.0 ms, 13.80→10.66 MB and 33,248→86 allocations. Partly shared groups went from 29.6/32.8 to 13.3 ms, 11.58→9.88 MB and roughly 33,140→4,782 allocations. The fully connected control was in the stock CPU bracket, including at 64 members. This is an extracted-implementation result. Next check the exact portable candidate in full native Verify, and keep the already tested typed heap as a separate component.
