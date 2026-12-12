@@ -1,0 +1,184 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -21887,6 +21887,11 @@
+ 	}
+ 	fireTestHook(hookOpenAfterFormat)
+ 
++	decodedBudget := chunkCacheBytes()
++	spanBudget := int64(0)
++	if decodedBudget >= 2<<20 && slices.Contains(format.Features, remotePackFeature) {
++		spanBudget = 256 << 10
++	}
+ 	journalPath := filepath.Join(root, "journal", "visibility.log")
+ 	s := &Store{
+ 		root:      root,
+@@ -21895,9 +21900,10 @@
+ 		buckets:   map[string]*bucketEntry{},
+ 		uploads:   map[string]*multipartUpload{},
+ 		mcache:    newManifestCache(manifestCacheBytes()),
+-		ccache:    newChunkCache(chunkCacheBytes()),
++		ccache:    newChunkCache(decodedBudget - spanBudget),
+ 		xdprogs:   newXDProgCache(xdProgCacheBytes()),
+ 	}
++	s.ccache.spanBudget = spanBudget
+ 	s.space.floor = -1
+ 	s.ns.init()
+ 	s.ns.auto, s.ns.publish = ownSegments, useCheckpoint
+@@ -55757,10 +55763,12 @@
+ var chunkCacheDefaultBytes int64 = 32 << 20
+ 
+ type chunkCache struct {
+-	budget  int64
+-	retired *retireLog    // DF50: inserts tagged with a retired manifest are refused
+-	epoch   atomic.Uint64 // bumped by purge before the shards are cleared
+-	shards  [chunkCacheShards]chunkCacheShard
++	spanBudget int64
++	spans      clockShard[[]byte]
++	budget     int64
++	retired    *retireLog    // DF50: inserts tagged with a retired manifest are refused
++	epoch      atomic.Uint64 // bumped by purge before the shards are cleared
++	shards     [chunkCacheShards]chunkCacheShard
+ }
+ 
+ type chunkCacheShard struct {
+@@ -55933,6 +55941,7 @@
+ 		return
+ 	}
+ 	c.epoch.Add(1)
++	c.purgeSpans()
+ 	for i := range c.shards {
+ 		sh := &c.shards[i]
+ 		sh.mu.Lock()
+@@ -55954,6 +55963,7 @@
+ 		return
+ 	}
+ 	c.epoch.Add(1)
++	c.purgeSpans()
+ 	for i := range c.shards {
+ 		sh := &c.shards[i]
+ 		sh.mu.Lock()
+@@ -56502,6 +56512,77 @@
+ 
+ // span serves [lo, hi) of chunk i, a part of it, from the blocks of a restartable
+ // primary record (codec 2); ok is false when the chunk is read whole as before.
++// shortSpanKey binds a verified range to its current store, physical pack,
++// chunk, manifest, and serving generation. The cache belongs to the Store.
++func (m *manifestReader) shortSpanKey(loc packLoc, sum [32]byte, lo, hi int64) ([32]byte, bool) {
++	if !m.admit || m.cc.spanBudget == 0 || hi-lo > 4096 || 8*(hi-lo) > int64(loc.logical) || !isBlockedCodec(loc.codec) {
++		return [32]byte{}, false
++	}
++	p := m.pr.st.packs[loc.pack]
++	if len(p.id) != 64 || remoteBodyAt(p.path) == nil || !m.shortSpanCurrent() {
++		return [32]byte{}, false
++	}
++	var buf [160]byte
++	copy(buf[0:64], p.id)
++	copy(buf[64:96], sum[:])
++	copy(buf[96:128], m.m.sha[:])
++	binary.LittleEndian.PutUint64(buf[128:136], uint64(lo))
++	binary.LittleEndian.PutUint64(buf[136:144], uint64(hi))
++	binary.LittleEndian.PutUint64(buf[144:152], m.epoch)
++	binary.LittleEndian.PutUint64(buf[152:160], m.agen)
++	return sha256.Sum256(buf[:]), true
++}
++
++func (m *manifestReader) shortSpanCurrent() bool {
++	return m.cc.epoch.Load() == m.epoch && m.s.auth.gen.Load() == m.agen && !m.cc.retired.has(m.m.sha)
++}
++
++func (m *manifestReader) getShortSpan(key [32]byte) []byte {
++	sh := &m.cc.spans
++	sh.mu.Lock()
++	defer sh.mu.Unlock()
++	if !m.shortSpanCurrent() {
++		return nil
++	}
++	e := sh.getLocked(key)
++	if e == nil {
++		return nil
++	}
++	if e.expired() {
++		sh.removeLocked(e)
++		return nil
++	}
++	return e.val
++}
++
++func (m *manifestReader) putShortSpan(key [32]byte, data []byte) {
++	sh := &m.cc.spans
++	sh.mu.Lock()
++	defer sh.mu.Unlock()
++	if !m.shortSpanCurrent() {
++		return
++	}
++	if sh.m == nil {
++		sh.init(m.cc.spanBudget)
++	}
++	if sh.getLocked(key) == nil {
++		cp := bytes.Clone(data)
++		sh.insertLocked(key, cp, int64(len(cp))+128, sh.gen)
++	}
++}
++
++func (c *chunkCache) purgeSpans() {
++	if c.spanBudget == 0 {
++		return
++	}
++	sh := &c.spans
++	sh.mu.Lock()
++	if sh.m != nil {
++		sh.purgeLocked()
++	}
++	sh.mu.Unlock()
++}
++
+ func (m *manifestReader) span(i int, sum [32]byte, lo, hi int64) ([]byte, bool) {
+ 	length := m.m.length(i)
+ 	if lo == 0 && hi == length || m.qh < len(m.q) {
+@@ -56514,18 +56595,33 @@
+ 			return nil, false
+ 		}
+ 	}
+-	if loc, ok := m.primary(sum, length); !ok || !m.pr.st.spanReadable(loc) {
++	loc, ok := m.primary(sum, length)
++	if !ok || !m.pr.st.spanReadable(loc) {
+ 		return nil, false
+ 	}
+-	if _, ok := m.cc.get(&sum); ok || m.admit && m.cc.repeat(&sum) {
+-		return nil, false // cached, or read recently: the whole read lets the cache admit it
++	if _, ok := m.cc.get(&sum); ok {
++		return nil, false
++	}
++	key, cacheSpan := m.shortSpanKey(loc, sum, lo, hi)
++	if cacheSpan {
++		if out := m.getShortSpan(key); out != nil {
++			return out, true
++		}
++	}
++	if m.admit && m.cc.repeat(&sum) {
++		return nil, false
+ 	}
++
+ 	m.prefetchRemote(i) // the range's other chunks travel with this one
+ 	data, at, whole, err := m.s.casReadSpan(sum, length, lo, hi-lo, nil)
+ 	if err != nil || whole || at > lo || at+int64(len(data)) < hi {
+ 		return nil, false // the whole-chunk path decides, and reports any failure
+ 	}
+-	return data[lo-at : hi-at], true
++	out := data[lo-at : hi-at]
++	if cacheSpan {
++		m.putShortSpan(key, out)
++	}
++	return out, true
+ }
+ 
+ // primary is the packed record casRead would serve for sum if it verifies:
+@@ -107547,7 +107643,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "20bdaf881ac64920ae74da7e42ae95c93b6faee6f4f60e5071396949181a4894"
++const rgProducerSource = "37cf31ad2e701487c3af1705ca4c82b89fcdcb5aacdfdf808585779d654be871"
+ 
+ // END rgProducerSource
+ 

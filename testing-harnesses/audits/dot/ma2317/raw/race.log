@@ -1,0 +1,16 @@
+=== RUN   TestMA2317VerifiedSpanLifecycle
+2026/12/12 14:23:00 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 14:23:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 14:23:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 14:23:41 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 14:23:41 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 14:23:41 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 14:23:41 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestMA2317VerifiedSpanLifecycle (42.09s)
+=== RUN   TestDF23RemoteSpanRaw
+    zeros3_df23_test.go:121: 4 KiB range: 28672 remote bytes per read with the read index, 88064 without
+--- PASS: TestDF23RemoteSpanRaw (1.01s)
+=== RUN   TestP1C_ReadersNeverSeeMissingOffsetsAcrossSeal
+--- PASS: TestP1C_ReadersNeverSeeMissingOffsetsAcrossSeal (0.16s)
+PASS
+ok  	zeros3	44.304s
