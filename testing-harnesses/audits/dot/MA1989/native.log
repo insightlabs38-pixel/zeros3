@@ -1,0 +1,32 @@
+=== RUN   TestMA1989ManagedVerifyTailIntegration
+=== RUN   TestMA1989ManagedVerifyTailIntegration/ordinary
+    ma1989_test.go:70: MA1989 row ordinary pair=0 candidate=false wire=12883592 gets=12 cpu_ns=62986000 wall_ns=32036616 process_alloc=85526464
+    ma1989_test.go:70: MA1989 row ordinary pair=0 candidate=true wire=12883592 gets=12 cpu_ns=24981000 wall_ns=12756728 process_alloc=3747104
+    ma1989_test.go:70: MA1989 row ordinary pair=1 candidate=true wire=12883592 gets=12 cpu_ns=20026000 wall_ns=10243647 process_alloc=732048
+    ma1989_test.go:70: MA1989 row ordinary pair=1 candidate=false wire=12883592 gets=12 cpu_ns=45761000 wall_ns=24453843 process_alloc=72039960
+    ma1989_test.go:70: MA1989 row ordinary pair=2 candidate=false wire=12883592 gets=12 cpu_ns=47232000 wall_ns=24118362 process_alloc=70797968
+    ma1989_test.go:70: MA1989 row ordinary pair=2 candidate=true wire=12883592 gets=12 cpu_ns=21203000 wall_ns=10952947 process_alloc=3307232
+    ma1989_test.go:70: MA1989 row ordinary pair=3 candidate=true wire=12883592 gets=12 cpu_ns=20071000 wall_ns=10160300 process_alloc=676704
+    ma1989_test.go:70: MA1989 row ordinary pair=3 candidate=false wire=12883592 gets=12 cpu_ns=53083000 wall_ns=25921403 process_alloc=70995040
+    ma1989_test.go:70: MA1989 row ordinary pair=4 candidate=false wire=12883592 gets=12 cpu_ns=41957000 wall_ns=21182658 process_alloc=72106656
+    ma1989_test.go:70: MA1989 row ordinary pair=4 candidate=true wire=12883592 gets=12 cpu_ns=20519000 wall_ns=10911374 process_alloc=3273632
+    ma1989_test.go:70: MA1989 row ordinary pair=5 candidate=true wire=12883592 gets=12 cpu_ns=19419000 wall_ns=9810202 process_alloc=580216
+    ma1989_test.go:70: MA1989 row ordinary pair=5 candidate=false wire=12883592 gets=12 cpu_ns=44552000 wall_ns=23093070 process_alloc=69410376
+=== RUN   TestMA1989ManagedVerifyTailIntegration/bundle
+    ma1989_test.go:70: MA1989 row bundle pair=0 candidate=false wire=33087691 gets=5 cpu_ns=113211000 wall_ns=57543538 process_alloc=69639000
+    ma1989_test.go:70: MA1989 row bundle pair=0 candidate=true wire=33087691 gets=5 cpu_ns=75229000 wall_ns=38926957 process_alloc=9829384
+    ma1989_test.go:70: MA1989 row bundle pair=1 candidate=true wire=33087691 gets=5 cpu_ns=70425000 wall_ns=35948123 process_alloc=9762792
+    ma1989_test.go:70: MA1989 row bundle pair=1 candidate=false wire=33087691 gets=5 cpu_ns=106864000 wall_ns=56022087 process_alloc=52730392
+    ma1989_test.go:70: MA1989 row bundle pair=2 candidate=false wire=33087691 gets=5 cpu_ns=91385000 wall_ns=48229004 process_alloc=60392272
+    ma1989_test.go:70: MA1989 row bundle pair=2 candidate=true wire=33087691 gets=5 cpu_ns=73132000 wall_ns=37114983 process_alloc=5600688
+    ma1989_test.go:70: MA1989 row bundle pair=3 candidate=true wire=33087691 gets=5 cpu_ns=71254000 wall_ns=37808955 process_alloc=9795448
+    ma1989_test.go:70: MA1989 row bundle pair=3 candidate=false wire=33087691 gets=5 cpu_ns=84928000 wall_ns=43069834 process_alloc=56926288
+    ma1989_test.go:70: MA1989 row bundle pair=4 candidate=false wire=33087691 gets=5 cpu_ns=81626000 wall_ns=41481161 process_alloc=56993960
+    ma1989_test.go:70: MA1989 row bundle pair=4 candidate=true wire=33087691 gets=5 cpu_ns=73860000 wall_ns=37689099 process_alloc=5632856
+    ma1989_test.go:70: MA1989 row bundle pair=5 candidate=true wire=33087691 gets=5 cpu_ns=66598000 wall_ns=34449201 process_alloc=5567496
+    ma1989_test.go:70: MA1989 row bundle pair=5 candidate=false wire=33087691 gets=5 cpu_ns=83199000 wall_ns=41855917 process_alloc=56086712
+--- PASS: TestMA1989ManagedVerifyTailIntegration (2.15s)
+    --- PASS: TestMA1989ManagedVerifyTailIntegration/ordinary (0.54s)
+    --- PASS: TestMA1989ManagedVerifyTailIntegration/bundle (1.61s)
+PASS
+ok  	zeros3	2.158s
