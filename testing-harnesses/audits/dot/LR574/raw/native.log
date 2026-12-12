@@ -1,0 +1,63 @@
+=== RUN   TestLR574SignedArchiveIndexTiming
+=== RUN   TestLR574SignedArchiveIndexTiming/0
+    lr574_test.go:73: LR574 row rev=0 warm=false pair=0 arm=0 ns=4712814 bytes=4389632 calls=48 allocated=1708008 signed=48
+    lr574_test.go:73: LR574 row rev=0 warm=false pair=0 arm=1 ns=2146299 bytes=865969 calls=53 allocated=2035808 signed=48
+    lr574_test.go:73: LR574 row rev=0 warm=false pair=1 arm=1 ns=1495848 bytes=865969 calls=53 allocated=2035456 signed=48
+    lr574_test.go:73: LR574 row rev=0 warm=false pair=1 arm=0 ns=4081849 bytes=4389632 calls=48 allocated=1429040 signed=48
+    lr574_test.go:73: LR574 row rev=0 warm=false pair=2 arm=0 ns=3733076 bytes=4389632 calls=48 allocated=1158784 signed=48
+    lr574_test.go:73: LR574 row rev=0 warm=false pair=2 arm=1 ns=1534329 bytes=865969 calls=53 allocated=2035824 signed=48
+    lr574_test.go:73: LR574 row rev=0 warm=false pair=3 arm=1 ns=1841670 bytes=865969 calls=53 allocated=2035944 signed=48
+    lr574_test.go:73: LR574 row rev=0 warm=false pair=3 arm=0 ns=4126741 bytes=4389632 calls=48 allocated=1429040 signed=48
+    lr574_test.go:73: LR574 row rev=0 warm=false pair=4 arm=0 ns=3724472 bytes=4389632 calls=48 allocated=1157608 signed=48
+    lr574_test.go:73: LR574 row rev=0 warm=false pair=4 arm=1 ns=1828202 bytes=865969 calls=53 allocated=2036616 signed=48
+    lr574_test.go:73: LR574 row rev=0 warm=false pair=5 arm=1 ns=1732772 bytes=865969 calls=53 allocated=2035624 signed=48
+    lr574_test.go:73: LR574 row rev=0 warm=false pair=5 arm=0 ns=3831799 bytes=4389632 calls=48 allocated=1429360 signed=48
+    lr574_test.go:73: LR574 row rev=0 warm=false pair=6 arm=0 ns=3413927 bytes=4389632 calls=48 allocated=1157592 signed=48
+    lr574_test.go:73: LR574 row rev=0 warm=false pair=6 arm=1 ns=1920950 bytes=865969 calls=53 allocated=2036632 signed=48
+    lr574_test.go:73: LR574 row rev=0 warm=true pair=0 arm=0 ns=835291 bytes=303356 calls=3 allocated=1442856 signed=48
+    lr574_test.go:73: LR574 row rev=0 warm=true pair=0 arm=1 ns=653070 bytes=303356 calls=3 allocated=1173776 signed=48
+    lr574_test.go:73: LR574 row rev=0 warm=true pair=1 arm=1 ns=481423 bytes=303356 calls=3 allocated=1172232 signed=48
+    lr574_test.go:73: LR574 row rev=0 warm=true pair=1 arm=0 ns=701777 bytes=303356 calls=3 allocated=1173040 signed=48
+    lr574_test.go:73: LR574 row rev=0 warm=true pair=2 arm=0 ns=676431 bytes=303356 calls=3 allocated=1173056 signed=48
+    lr574_test.go:73: LR574 row rev=0 warm=true pair=2 arm=1 ns=465064 bytes=303356 calls=3 allocated=1172232 signed=48
+    lr574_test.go:73: LR574 row rev=0 warm=true pair=3 arm=1 ns=749569 bytes=303356 calls=3 allocated=1173728 signed=48
+    lr574_test.go:73: LR574 row rev=0 warm=true pair=3 arm=0 ns=445630 bytes=303356 calls=3 allocated=1172232 signed=48
+    lr574_test.go:73: LR574 row rev=0 warm=true pair=4 arm=0 ns=472703 bytes=303356 calls=3 allocated=1172232 signed=48
+    lr574_test.go:73: LR574 row rev=0 warm=true pair=4 arm=1 ns=445056 bytes=303356 calls=3 allocated=1172232 signed=48
+    lr574_test.go:73: LR574 row rev=0 warm=true pair=5 arm=1 ns=574393 bytes=303356 calls=3 allocated=1173008 signed=48
+    lr574_test.go:73: LR574 row rev=0 warm=true pair=5 arm=0 ns=587345 bytes=303356 calls=3 allocated=1443376 signed=48
+    lr574_test.go:73: LR574 row rev=0 warm=true pair=6 arm=0 ns=455242 bytes=303356 calls=3 allocated=1172232 signed=48
+    lr574_test.go:73: LR574 row rev=0 warm=true pair=6 arm=1 ns=486088 bytes=303356 calls=3 allocated=1172232 signed=48
+=== RUN   TestLR574SignedArchiveIndexTiming/2
+    lr574_test.go:73: LR574 row rev=2 warm=false pair=0 arm=0 ns=3396800 bytes=3778406 calls=48 allocated=1408576 signed=48
+    lr574_test.go:73: LR574 row rev=2 warm=false pair=0 arm=1 ns=2111370 bytes=900378 calls=51 allocated=2036408 signed=48
+    lr574_test.go:73: LR574 row rev=2 warm=false pair=1 arm=1 ns=1920555 bytes=900378 calls=51 allocated=2035200 signed=48
+    lr574_test.go:73: LR574 row rev=2 warm=false pair=1 arm=0 ns=3741628 bytes=3778406 calls=48 allocated=1677248 signed=48
+    lr574_test.go:73: LR574 row rev=2 warm=false pair=2 arm=0 ns=3479245 bytes=3778406 calls=48 allocated=1136304 signed=48
+    lr574_test.go:73: LR574 row rev=2 warm=false pair=2 arm=1 ns=1552632 bytes=900378 calls=51 allocated=2035824 signed=48
+    lr574_test.go:73: LR574 row rev=2 warm=false pair=3 arm=1 ns=1611129 bytes=900378 calls=51 allocated=2035736 signed=48
+    lr574_test.go:73: LR574 row rev=2 warm=false pair=3 arm=0 ns=3367761 bytes=3778406 calls=48 allocated=1677968 signed=48
+    lr574_test.go:73: LR574 row rev=2 warm=false pair=4 arm=0 ns=3604443 bytes=3778406 calls=48 allocated=1135464 signed=48
+    lr574_test.go:73: LR574 row rev=2 warm=false pair=4 arm=1 ns=1861957 bytes=900378 calls=51 allocated=2035736 signed=48
+    lr574_test.go:73: LR574 row rev=2 warm=false pair=5 arm=1 ns=1802697 bytes=900378 calls=51 allocated=2035736 signed=48
+    lr574_test.go:73: LR574 row rev=2 warm=false pair=5 arm=0 ns=3711496 bytes=3778406 calls=48 allocated=1406912 signed=48
+    lr574_test.go:73: LR574 row rev=2 warm=false pair=6 arm=0 ns=3141640 bytes=3778406 calls=48 allocated=1135464 signed=48
+    lr574_test.go:73: LR574 row rev=2 warm=false pair=6 arm=1 ns=1982470 bytes=900378 calls=51 allocated=2036472 signed=48
+    lr574_test.go:73: LR574 row rev=2 warm=true pair=0 arm=0 ns=698321 bytes=531058 calls=7 allocated=1673704 signed=48
+    lr574_test.go:73: LR574 row rev=2 warm=true pair=0 arm=1 ns=636716 bytes=531058 calls=7 allocated=1403368 signed=48
+    lr574_test.go:73: LR574 row rev=2 warm=true pair=1 arm=1 ns=629226 bytes=531058 calls=7 allocated=1403368 signed=48
+    lr574_test.go:73: LR574 row rev=2 warm=true pair=1 arm=0 ns=685281 bytes=531058 calls=7 allocated=1403368 signed=48
+    lr574_test.go:73: LR574 row rev=2 warm=true pair=2 arm=0 ns=733152 bytes=531058 calls=7 allocated=1403368 signed=48
+    lr574_test.go:73: LR574 row rev=2 warm=true pair=2 arm=1 ns=632940 bytes=531058 calls=7 allocated=1403368 signed=48
+    lr574_test.go:73: LR574 row rev=2 warm=true pair=3 arm=1 ns=761312 bytes=531058 calls=7 allocated=1673992 signed=48
+    lr574_test.go:73: LR574 row rev=2 warm=true pair=3 arm=0 ns=943909 bytes=531058 calls=7 allocated=1404928 signed=48
+    lr574_test.go:73: LR574 row rev=2 warm=true pair=4 arm=0 ns=874599 bytes=531058 calls=7 allocated=1675248 signed=48
+    lr574_test.go:73: LR574 row rev=2 warm=true pair=4 arm=1 ns=931177 bytes=531058 calls=7 allocated=1403904 signed=48
+    lr574_test.go:73: LR574 row rev=2 warm=true pair=5 arm=1 ns=791259 bytes=531058 calls=7 allocated=1403632 signed=48
+    lr574_test.go:73: LR574 row rev=2 warm=true pair=5 arm=0 ns=657360 bytes=531058 calls=7 allocated=1403672 signed=48
+    lr574_test.go:73: LR574 row rev=2 warm=true pair=6 arm=0 ns=672604 bytes=531058 calls=7 allocated=1403368 signed=48
+    lr574_test.go:73: LR574 row rev=2 warm=true pair=6 arm=1 ns=923487 bytes=531058 calls=7 allocated=1404864 signed=48
+--- PASS: TestLR574SignedArchiveIndexTiming (0.32s)
+    --- PASS: TestLR574SignedArchiveIndexTiming/0 (0.16s)
+    --- PASS: TestLR574SignedArchiveIndexTiming/2 (0.17s)
+PASS

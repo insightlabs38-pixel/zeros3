@@ -1,0 +1,79 @@
+=== RUN   TestLR575ProofSetupAcrossNativePackTurnover
+=== RUN   TestLR575ProofSetupAcrossNativePackTurnover/release
+    lr575_test.go:97: LR575 row fixture=release tick=0 mode=0 current_packs=1 live_packs=1 built=0 reused=0 setup_bytes=0 response_bytes=908509 file_calls=10 meta_bytes=0 rewrite=0 signed=10
+    lr575_test.go:97: LR575 row fixture=release tick=0 mode=1 current_packs=1 live_packs=1 built=1 reused=0 setup_bytes=1784183 response_bytes=182187 file_calls=11 meta_bytes=4960 rewrite=0 signed=10
+    lr575_test.go:97: LR575 row fixture=release tick=0 mode=2 current_packs=1 live_packs=1 built=0 reused=0 setup_bytes=0 response_bytes=908509 file_calls=10 meta_bytes=0 rewrite=0 signed=10
+    lr575_test.go:97: LR575 row fixture=release tick=1 mode=0 current_packs=2 live_packs=2 built=0 reused=0 setup_bytes=0 response_bytes=1040087 file_calls=10 meta_bytes=0 rewrite=0 signed=10
+    lr575_test.go:97: LR575 row fixture=release tick=1 mode=1 current_packs=2 live_packs=2 built=1 reused=1 setup_bytes=1595178 response_bytes=197030 file_calls=12 meta_bytes=9136 rewrite=0 signed=10
+    lr575_test.go:97: LR575 row fixture=release tick=1 mode=2 current_packs=2 live_packs=2 built=1 reused=0 setup_bytes=1784183 response_bytes=1037670 file_calls=10 meta_bytes=4960 rewrite=0 signed=10
+    lr575_test.go:97: LR575 row fixture=release tick=2 mode=0 current_packs=3 live_packs=3 built=0 reused=0 setup_bytes=0 response_bytes=799877 file_calls=10 meta_bytes=0 rewrite=191361 signed=10
+    lr575_test.go:97: LR575 row fixture=release tick=2 mode=1 current_packs=3 live_packs=3 built=2 reused=1 setup_bytes=1679631 response_bytes=187250 file_calls=10 meta_bytes=8736 rewrite=191361 signed=10
+    lr575_test.go:97: LR575 row fixture=release tick=2 mode=2 current_packs=3 live_packs=3 built=1 reused=0 setup_bytes=1595178 response_bytes=799877 file_calls=10 meta_bytes=4176 rewrite=191361 signed=10
+    lr575_test.go:97: LR575 row fixture=release tick=3 mode=0 current_packs=2 live_packs=3 built=0 reused=0 setup_bytes=0 response_bytes=1040087 file_calls=10 meta_bytes=0 rewrite=0 signed=10
+    lr575_test.go:97: LR575 row fixture=release tick=3 mode=1 current_packs=2 live_packs=3 built=0 reused=2 setup_bytes=0 response_bytes=180646 file_calls=12 meta_bytes=8736 rewrite=0 signed=10
+    lr575_test.go:97: LR575 row fixture=release tick=3 mode=2 current_packs=2 live_packs=3 built=1 reused=1 setup_bytes=191637 response_bytes=180646 file_calls=12 meta_bytes=4784 rewrite=0 signed=10
+    lr575_test.go:97: LR575 row fixture=release tick=4 mode=0 current_packs=2 live_packs=3 built=0 reused=0 setup_bytes=0 response_bytes=908509 file_calls=10 meta_bytes=0 rewrite=0 signed=10
+    lr575_test.go:97: LR575 row fixture=release tick=4 mode=1 current_packs=2 live_packs=3 built=1 reused=1 setup_bytes=1592642 response_bytes=165803 file_calls=11 meta_bytes=9152 rewrite=0 signed=10
+    lr575_test.go:97: LR575 row fixture=release tick=4 mode=2 current_packs=2 live_packs=3 built=0 reused=1 setup_bytes=0 response_bytes=889708 file_calls=10 meta_bytes=4784 rewrite=0 signed=10
+    lr575_test.go:97: LR575 row fixture=release tick=5 mode=0 current_packs=3 live_packs=4 built=0 reused=0 setup_bytes=0 response_bytes=799877 file_calls=10 meta_bytes=0 rewrite=108308 signed=10
+    lr575_test.go:97: LR575 row fixture=release tick=5 mode=1 current_packs=3 live_packs=4 built=2 reused=1 setup_bytes=1596370 response_bytes=187250 file_calls=10 meta_bytes=9184 rewrite=108308 signed=10
+    lr575_test.go:97: LR575 row fixture=release tick=5 mode=2 current_packs=3 live_packs=4 built=0 reused=1 setup_bytes=0 response_bytes=781076 file_calls=10 meta_bytes=608 rewrite=108308 signed=10
+    lr575_test.go:97: LR575 row fixture=release tick=6 mode=0 current_packs=3 live_packs=4 built=0 reused=0 setup_bytes=0 response_bytes=1040087 file_calls=10 meta_bytes=0 rewrite=0 signed=10
+    lr575_test.go:97: LR575 row fixture=release tick=6 mode=1 current_packs=3 live_packs=4 built=1 reused=2 setup_bytes=1486898 response_bytes=180646 file_calls=12 meta_bytes=8720 rewrite=0 signed=10
+    lr575_test.go:97: LR575 row fixture=release tick=6 mode=2 current_packs=3 live_packs=4 built=1 reused=1 setup_bytes=108376 response_bytes=1021286 file_calls=10 meta_bytes=864 rewrite=0 signed=10
+    lr575_test.go:97: LR575 row fixture=release tick=7 mode=0 current_packs=2 live_packs=4 built=0 reused=0 setup_bytes=0 response_bytes=908509 file_calls=10 meta_bytes=0 rewrite=0 signed=10
+    lr575_test.go:97: LR575 row fixture=release tick=7 mode=1 current_packs=2 live_packs=4 built=1 reused=1 setup_bytes=1592642 response_bytes=165803 file_calls=11 meta_bytes=9136 rewrite=0 signed=10
+    lr575_test.go:97: LR575 row fixture=release tick=7 mode=2 current_packs=2 live_packs=4 built=0 reused=1 setup_bytes=0 response_bytes=889708 file_calls=10 meta_bytes=864 rewrite=0 signed=10
+    lr575_test.go:97: LR575 row fixture=release tick=8 mode=0 current_packs=3 live_packs=4 built=0 reused=0 setup_bytes=0 response_bytes=799877 file_calls=10 meta_bytes=0 rewrite=0 signed=10
+    lr575_test.go:97: LR575 row fixture=release tick=8 mode=1 current_packs=3 live_packs=4 built=1 reused=2 setup_bytes=1487994 response_bytes=187250 file_calls=10 meta_bytes=9184 rewrite=0 signed=10
+    lr575_test.go:97: LR575 row fixture=release tick=8 mode=2 current_packs=3 live_packs=4 built=0 reused=2 setup_bytes=0 response_bytes=781076 file_calls=10 meta_bytes=864 rewrite=0 signed=10
+    lr575_test.go:97: LR575 row fixture=release tick=9 mode=0 current_packs=3 live_packs=4 built=0 reused=0 setup_bytes=0 response_bytes=1040087 file_calls=10 meta_bytes=0 rewrite=0 signed=10
+    lr575_test.go:97: LR575 row fixture=release tick=9 mode=1 current_packs=3 live_packs=4 built=1 reused=2 setup_bytes=1486898 response_bytes=180646 file_calls=12 meta_bytes=8720 rewrite=0 signed=10
+    lr575_test.go:97: LR575 row fixture=release tick=9 mode=2 current_packs=3 live_packs=4 built=0 reused=2 setup_bytes=0 response_bytes=1021286 file_calls=10 meta_bytes=864 rewrite=0 signed=10
+    lr575_test.go:97: LR575 row fixture=release tick=10 mode=0 current_packs=2 live_packs=4 built=0 reused=0 setup_bytes=0 response_bytes=908509 file_calls=10 meta_bytes=0 rewrite=0 signed=10
+    lr575_test.go:97: LR575 row fixture=release tick=10 mode=1 current_packs=2 live_packs=4 built=1 reused=1 setup_bytes=1592642 response_bytes=165803 file_calls=11 meta_bytes=9136 rewrite=0 signed=10
+    lr575_test.go:97: LR575 row fixture=release tick=10 mode=2 current_packs=2 live_packs=4 built=0 reused=1 setup_bytes=0 response_bytes=889708 file_calls=10 meta_bytes=864 rewrite=0 signed=10
+    lr575_test.go:97: LR575 row fixture=release tick=11 mode=0 current_packs=3 live_packs=4 built=0 reused=0 setup_bytes=0 response_bytes=1040087 file_calls=10 meta_bytes=0 rewrite=0 signed=10
+    lr575_test.go:97: LR575 row fixture=release tick=11 mode=1 current_packs=3 live_packs=4 built=0 reused=3 setup_bytes=0 response_bytes=180646 file_calls=12 meta_bytes=9136 rewrite=0 signed=10
+    lr575_test.go:97: LR575 row fixture=release tick=11 mode=2 current_packs=3 live_packs=4 built=1 reused=2 setup_bytes=1486898 response_bytes=180646 file_calls=12 meta_bytes=4768 rewrite=0 signed=10
+=== RUN   TestLR575ProofSetupAcrossNativePackTurnover/shifted
+    lr575_test.go:97: LR575 row fixture=shifted tick=0 mode=0 current_packs=1 live_packs=1 built=0 reused=0 setup_bytes=0 response_bytes=908509 file_calls=10 meta_bytes=0 rewrite=0 signed=10
+    lr575_test.go:97: LR575 row fixture=shifted tick=0 mode=1 current_packs=1 live_packs=1 built=1 reused=0 setup_bytes=1784183 response_bytes=182187 file_calls=11 meta_bytes=4960 rewrite=0 signed=10
+    lr575_test.go:97: LR575 row fixture=shifted tick=0 mode=2 current_packs=1 live_packs=1 built=0 reused=0 setup_bytes=0 response_bytes=908509 file_calls=10 meta_bytes=0 rewrite=0 signed=10
+    lr575_test.go:97: LR575 row fixture=shifted tick=1 mode=0 current_packs=2 live_packs=2 built=0 reused=0 setup_bytes=0 response_bytes=908872 file_calls=10 meta_bytes=0 rewrite=0 signed=10
+    lr575_test.go:97: LR575 row fixture=shifted tick=1 mode=1 current_packs=2 live_packs=2 built=1 reused=1 setup_bytes=216042 response_bytes=182187 file_calls=11 meta_bytes=5488 rewrite=0 signed=10
+    lr575_test.go:97: LR575 row fixture=shifted tick=1 mode=2 current_packs=2 live_packs=2 built=1 reused=0 setup_bytes=1784183 response_bytes=341521 file_calls=11 meta_bytes=4960 rewrite=0 signed=10
+    lr575_test.go:97: LR575 row fixture=shifted tick=2 mode=0 current_packs=3 live_packs=4 built=0 reused=0 setup_bytes=0 response_bytes=994741 file_calls=10 meta_bytes=0 rewrite=1567226 signed=10
+    lr575_test.go:97: LR575 row fixture=shifted tick=2 mode=1 current_packs=3 live_packs=4 built=3 reused=0 setup_bytes=1785422 response_bytes=204548 file_calls=13 meta_bytes=5520 rewrite=1567226 signed=10
+    lr575_test.go:97: LR575 row fixture=shifted tick=2 mode=2 current_packs=3 live_packs=4 built=0 reused=0 setup_bytes=0 response_bytes=994741 file_calls=10 meta_bytes=0 rewrite=1567226 signed=10
+    lr575_test.go:97: LR575 row fixture=shifted tick=3 mode=0 current_packs=3 live_packs=4 built=0 reused=0 setup_bytes=0 response_bytes=908872 file_calls=10 meta_bytes=0 rewrite=0 signed=10
+    lr575_test.go:97: LR575 row fixture=shifted tick=3 mode=1 current_packs=3 live_packs=4 built=0 reused=3 setup_bytes=0 response_bytes=189570 file_calls=11 meta_bytes=5520 rewrite=0 signed=10
+    lr575_test.go:97: LR575 row fixture=shifted tick=3 mode=2 current_packs=3 live_packs=4 built=3 reused=0 setup_bytes=1784808 response_bytes=189570 file_calls=11 meta_bytes=4992 rewrite=0 signed=10
+    lr575_test.go:97: LR575 row fixture=shifted tick=4 mode=0 current_packs=3 live_packs=4 built=0 reused=0 setup_bytes=0 response_bytes=908509 file_calls=10 meta_bytes=0 rewrite=0 signed=10
+    lr575_test.go:97: LR575 row fixture=shifted tick=4 mode=1 current_packs=3 live_packs=4 built=1 reused=2 setup_bytes=215609 response_bytes=189570 file_calls=11 meta_bytes=5520 rewrite=0 signed=10
+    lr575_test.go:97: LR575 row fixture=shifted tick=4 mode=2 current_packs=3 live_packs=4 built=0 reused=2 setup_bytes=0 response_bytes=348541 file_calls=11 meta_bytes=4992 rewrite=0 signed=10
+    lr575_test.go:97: LR575 row fixture=shifted tick=5 mode=0 current_packs=3 live_packs=4 built=0 reused=0 setup_bytes=0 response_bytes=994741 file_calls=10 meta_bytes=0 rewrite=0 signed=10
+    lr575_test.go:97: LR575 row fixture=shifted tick=5 mode=1 current_packs=3 live_packs=4 built=1 reused=2 setup_bytes=216656 response_bytes=204548 file_calls=13 meta_bytes=5520 rewrite=0 signed=10
+    lr575_test.go:97: LR575 row fixture=shifted tick=5 mode=2 current_packs=3 live_packs=4 built=0 reused=2 setup_bytes=0 response_bytes=364496 file_calls=13 meta_bytes=4464 rewrite=0 signed=10
+    lr575_test.go:97: LR575 row fixture=shifted tick=6 mode=0 current_packs=3 live_packs=4 built=0 reused=0 setup_bytes=0 response_bytes=908872 file_calls=10 meta_bytes=0 rewrite=0 signed=10
+    lr575_test.go:97: LR575 row fixture=shifted tick=6 mode=1 current_packs=3 live_packs=4 built=1 reused=2 setup_bytes=216042 response_bytes=189570 file_calls=11 meta_bytes=5520 rewrite=0 signed=10
+    lr575_test.go:97: LR575 row fixture=shifted tick=6 mode=2 current_packs=3 live_packs=4 built=0 reused=2 setup_bytes=0 response_bytes=348904 file_calls=11 meta_bytes=4464 rewrite=0 signed=10
+    lr575_test.go:97: LR575 row fixture=shifted tick=7 mode=0 current_packs=3 live_packs=4 built=0 reused=0 setup_bytes=0 response_bytes=908509 file_calls=10 meta_bytes=0 rewrite=0 signed=10
+    lr575_test.go:97: LR575 row fixture=shifted tick=7 mode=1 current_packs=3 live_packs=4 built=1 reused=2 setup_bytes=215609 response_bytes=189570 file_calls=11 meta_bytes=5520 rewrite=0 signed=10
+    lr575_test.go:97: LR575 row fixture=shifted tick=7 mode=2 current_packs=3 live_packs=4 built=0 reused=2 setup_bytes=0 response_bytes=348541 file_calls=11 meta_bytes=4464 rewrite=0 signed=10
+    lr575_test.go:97: LR575 row fixture=shifted tick=8 mode=0 current_packs=3 live_packs=4 built=0 reused=0 setup_bytes=0 response_bytes=994741 file_calls=10 meta_bytes=0 rewrite=0 signed=10
+    lr575_test.go:97: LR575 row fixture=shifted tick=8 mode=1 current_packs=3 live_packs=4 built=1 reused=2 setup_bytes=216656 response_bytes=204548 file_calls=13 meta_bytes=5520 rewrite=0 signed=10
+    lr575_test.go:97: LR575 row fixture=shifted tick=8 mode=2 current_packs=3 live_packs=4 built=0 reused=2 setup_bytes=0 response_bytes=364496 file_calls=13 meta_bytes=4464 rewrite=0 signed=10
+    lr575_test.go:97: LR575 row fixture=shifted tick=9 mode=0 current_packs=3 live_packs=4 built=0 reused=0 setup_bytes=0 response_bytes=908872 file_calls=10 meta_bytes=0 rewrite=0 signed=10
+    lr575_test.go:97: LR575 row fixture=shifted tick=9 mode=1 current_packs=3 live_packs=4 built=1 reused=2 setup_bytes=216042 response_bytes=189570 file_calls=11 meta_bytes=5520 rewrite=0 signed=10
+    lr575_test.go:97: LR575 row fixture=shifted tick=9 mode=2 current_packs=3 live_packs=4 built=0 reused=2 setup_bytes=0 response_bytes=348904 file_calls=11 meta_bytes=4464 rewrite=0 signed=10
+    lr575_test.go:97: LR575 row fixture=shifted tick=10 mode=0 current_packs=3 live_packs=4 built=0 reused=0 setup_bytes=0 response_bytes=908509 file_calls=10 meta_bytes=0 rewrite=0 signed=10
+    lr575_test.go:97: LR575 row fixture=shifted tick=10 mode=1 current_packs=3 live_packs=4 built=1 reused=2 setup_bytes=215609 response_bytes=189570 file_calls=11 meta_bytes=5520 rewrite=0 signed=10
+    lr575_test.go:97: LR575 row fixture=shifted tick=10 mode=2 current_packs=3 live_packs=4 built=0 reused=2 setup_bytes=0 response_bytes=348541 file_calls=11 meta_bytes=4464 rewrite=0 signed=10
+    lr575_test.go:97: LR575 row fixture=shifted tick=11 mode=0 current_packs=3 live_packs=4 built=0 reused=0 setup_bytes=0 response_bytes=908872 file_calls=10 meta_bytes=0 rewrite=0 signed=10
+    lr575_test.go:97: LR575 row fixture=shifted tick=11 mode=1 current_packs=3 live_packs=4 built=0 reused=3 setup_bytes=0 response_bytes=189570 file_calls=11 meta_bytes=5520 rewrite=0 signed=10
+    lr575_test.go:97: LR575 row fixture=shifted tick=11 mode=2 current_packs=3 live_packs=4 built=1 reused=2 setup_bytes=216042 response_bytes=189570 file_calls=11 meta_bytes=4992 rewrite=0 signed=10
+--- PASS: TestLR575ProofSetupAcrossNativePackTurnover (0.34s)
+    --- PASS: TestLR575ProofSetupAcrossNativePackTurnover/release (0.19s)
+    --- PASS: TestLR575ProofSetupAcrossNativePackTurnover/shifted (0.15s)
+PASS

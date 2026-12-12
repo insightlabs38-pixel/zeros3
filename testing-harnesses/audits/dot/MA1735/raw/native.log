@@ -1,0 +1,51 @@
+=== RUN   TestMA1735IndexCacheLRU
+=== RUN   TestMA1735IndexCacheLRU/64
+    ma1735_test.go:91: MA1735 row entries=64 pair=0 arm=0 ns=3233358 hits=44594
+    ma1735_test.go:91: MA1735 row entries=64 pair=0 arm=1 ns=2028988 hits=44594
+    ma1735_test.go:91: MA1735 row entries=64 pair=1 arm=1 ns=1960084 hits=44594
+    ma1735_test.go:91: MA1735 row entries=64 pair=1 arm=0 ns=3063447 hits=44594
+    ma1735_test.go:91: MA1735 row entries=64 pair=2 arm=0 ns=3153137 hits=44594
+    ma1735_test.go:91: MA1735 row entries=64 pair=2 arm=1 ns=1992604 hits=44594
+    ma1735_test.go:91: MA1735 row entries=64 pair=3 arm=1 ns=1932442 hits=44594
+    ma1735_test.go:91: MA1735 row entries=64 pair=3 arm=0 ns=3071489 hits=44594
+    ma1735_test.go:91: MA1735 row entries=64 pair=4 arm=0 ns=3048764 hits=44594
+    ma1735_test.go:91: MA1735 row entries=64 pair=4 arm=1 ns=1909087 hits=44594
+    ma1735_test.go:91: MA1735 row entries=64 pair=5 arm=1 ns=2034867 hits=44594
+    ma1735_test.go:91: MA1735 row entries=64 pair=5 arm=0 ns=3068594 hits=44594
+    ma1735_test.go:91: MA1735 row entries=64 pair=6 arm=0 ns=3070408 hits=44594
+    ma1735_test.go:91: MA1735 row entries=64 pair=6 arm=1 ns=1938351 hits=44594
+=== RUN   TestMA1735IndexCacheLRU/512
+    ma1735_test.go:91: MA1735 row entries=512 pair=0 arm=0 ns=12766481 hits=61931
+    ma1735_test.go:91: MA1735 row entries=512 pair=0 arm=1 ns=2611716 hits=61931
+    ma1735_test.go:91: MA1735 row entries=512 pair=1 arm=1 ns=2315700 hits=61931
+    ma1735_test.go:91: MA1735 row entries=512 pair=1 arm=0 ns=12159725 hits=61931
+    ma1735_test.go:91: MA1735 row entries=512 pair=2 arm=0 ns=12143461 hits=61931
+    ma1735_test.go:91: MA1735 row entries=512 pair=2 arm=1 ns=2337192 hits=61931
+    ma1735_test.go:91: MA1735 row entries=512 pair=3 arm=1 ns=2293106 hits=61931
+    ma1735_test.go:91: MA1735 row entries=512 pair=3 arm=0 ns=12035739 hits=61931
+    ma1735_test.go:91: MA1735 row entries=512 pair=4 arm=0 ns=12217942 hits=61931
+    ma1735_test.go:91: MA1735 row entries=512 pair=4 arm=1 ns=2346096 hits=61931
+    ma1735_test.go:91: MA1735 row entries=512 pair=5 arm=1 ns=2318965 hits=61931
+    ma1735_test.go:91: MA1735 row entries=512 pair=5 arm=0 ns=11969939 hits=61931
+    ma1735_test.go:91: MA1735 row entries=512 pair=6 arm=0 ns=12428971 hits=61931
+    ma1735_test.go:91: MA1735 row entries=512 pair=6 arm=1 ns=2558135 hits=61931
+=== RUN   TestMA1735IndexCacheLRU/4096
+    ma1735_test.go:91: MA1735 row entries=4096 pair=0 arm=0 ns=103656274 hits=65185
+    ma1735_test.go:91: MA1735 row entries=4096 pair=0 arm=1 ns=3531783 hits=65185
+    ma1735_test.go:91: MA1735 row entries=4096 pair=1 arm=1 ns=3085920 hits=65185
+    ma1735_test.go:91: MA1735 row entries=4096 pair=1 arm=0 ns=89790551 hits=65185
+    ma1735_test.go:91: MA1735 row entries=4096 pair=2 arm=0 ns=89224078 hits=65185
+    ma1735_test.go:91: MA1735 row entries=4096 pair=2 arm=1 ns=3394155 hits=65185
+    ma1735_test.go:91: MA1735 row entries=4096 pair=3 arm=1 ns=3337760 hits=65185
+    ma1735_test.go:91: MA1735 row entries=4096 pair=3 arm=0 ns=89112981 hits=65185
+    ma1735_test.go:91: MA1735 row entries=4096 pair=4 arm=0 ns=89415217 hits=65185
+    ma1735_test.go:91: MA1735 row entries=4096 pair=4 arm=1 ns=3469859 hits=65185
+    ma1735_test.go:91: MA1735 row entries=4096 pair=5 arm=1 ns=3062996 hits=65185
+    ma1735_test.go:91: MA1735 row entries=4096 pair=5 arm=0 ns=88856556 hits=65185
+    ma1735_test.go:91: MA1735 row entries=4096 pair=6 arm=0 ns=91406377 hits=65185
+    ma1735_test.go:91: MA1735 row entries=4096 pair=6 arm=1 ns=3915721 hits=65185
+--- PASS: TestMA1735IndexCacheLRU (0.84s)
+    --- PASS: TestMA1735IndexCacheLRU/64 (0.04s)
+    --- PASS: TestMA1735IndexCacheLRU/512 (0.11s)
+    --- PASS: TestMA1735IndexCacheLRU/4096 (0.70s)
+PASS
