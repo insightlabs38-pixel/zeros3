@@ -1,0 +1,46 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA2401Snapshots/1/false-2         	    1882	     48467 ns/op	  262144 B/op	       1 allocs/op
+BenchmarkMA2401Snapshots/1/false-2         	    2646	     37217 ns/op	  262144 B/op	       1 allocs/op
+BenchmarkMA2401Snapshots/1/false-2         	    2590	     37240 ns/op	  262144 B/op	       1 allocs/op
+BenchmarkMA2401Snapshots/1/false-2         	    2475	     37367 ns/op	  262144 B/op	       1 allocs/op
+BenchmarkMA2401Snapshots/1/false-2         	    2456	     39433 ns/op	  262144 B/op	       1 allocs/op
+BenchmarkMA2401Snapshots/1/true-2          	 9117704	        10.08 ns/op	       4 B/op	       1 allocs/op
+BenchmarkMA2401Snapshots/1/true-2          	 9609625	        10.02 ns/op	       4 B/op	       1 allocs/op
+BenchmarkMA2401Snapshots/1/true-2          	 9754783	        10.15 ns/op	       4 B/op	       1 allocs/op
+BenchmarkMA2401Snapshots/1/true-2          	 9680514	         9.877 ns/op	       4 B/op	       1 allocs/op
+BenchmarkMA2401Snapshots/1/true-2          	 9948074	        10.34 ns/op	       4 B/op	       1 allocs/op
+BenchmarkMA2401Snapshots/64/false-2        	    2077	     51398 ns/op	  262144 B/op	       1 allocs/op
+BenchmarkMA2401Snapshots/64/false-2        	    2341	    146696 ns/op	  262144 B/op	       1 allocs/op
+BenchmarkMA2401Snapshots/64/false-2        	    2434	     37697 ns/op	  262144 B/op	       1 allocs/op
+BenchmarkMA2401Snapshots/64/false-2        	    2754	     36760 ns/op	  262144 B/op	       1 allocs/op
+BenchmarkMA2401Snapshots/64/false-2        	    2403	     36170 ns/op	  262144 B/op	       1 allocs/op
+BenchmarkMA2401Snapshots/64/true-2         	  409063	       242.5 ns/op	     256 B/op	       1 allocs/op
+BenchmarkMA2401Snapshots/64/true-2         	  294488	       299.4 ns/op	     256 B/op	       1 allocs/op
+BenchmarkMA2401Snapshots/64/true-2         	  393450	       295.1 ns/op	     256 B/op	       1 allocs/op
+BenchmarkMA2401Snapshots/64/true-2         	  415924	       224.2 ns/op	     256 B/op	       1 allocs/op
+BenchmarkMA2401Snapshots/64/true-2         	  413582	       224.3 ns/op	     256 B/op	       1 allocs/op
+BenchmarkMA2401Snapshots/4096/false-2      	    1932	     53986 ns/op	  262144 B/op	       1 allocs/op
+BenchmarkMA2401Snapshots/4096/false-2      	     987	     85921 ns/op	  262144 B/op	       1 allocs/op
+BenchmarkMA2401Snapshots/4096/false-2      	    1377	     92273 ns/op	  262144 B/op	       1 allocs/op
+BenchmarkMA2401Snapshots/4096/false-2      	    1108	     73622 ns/op	  262144 B/op	       1 allocs/op
+BenchmarkMA2401Snapshots/4096/false-2      	    1641	     54915 ns/op	  262144 B/op	       1 allocs/op
+BenchmarkMA2401Snapshots/4096/true-2       	   10000	     33679 ns/op	   16384 B/op	       1 allocs/op
+BenchmarkMA2401Snapshots/4096/true-2       	   15796	      6098 ns/op	   16384 B/op	       1 allocs/op
+BenchmarkMA2401Snapshots/4096/true-2       	   15765	      6326 ns/op	   16384 B/op	       1 allocs/op
+BenchmarkMA2401Snapshots/4096/true-2       	   10000	      9726 ns/op	   16384 B/op	       1 allocs/op
+BenchmarkMA2401Snapshots/4096/true-2       	   15457	      8065 ns/op	   16384 B/op	       1 allocs/op
+BenchmarkMA2401Snapshots/65536/false-2     	    1170	     81640 ns/op	  262144 B/op	       1 allocs/op
+BenchmarkMA2401Snapshots/65536/false-2     	    1302	    104522 ns/op	  262144 B/op	       1 allocs/op
+BenchmarkMA2401Snapshots/65536/false-2     	    1560	     86093 ns/op	  262144 B/op	       1 allocs/op
+BenchmarkMA2401Snapshots/65536/false-2     	    1045	     76884 ns/op	  262144 B/op	       1 allocs/op
+BenchmarkMA2401Snapshots/65536/false-2     	    1197	     94698 ns/op	  262144 B/op	       1 allocs/op
+BenchmarkMA2401Snapshots/65536/true-2      	     777	    118475 ns/op	  262144 B/op	       1 allocs/op
+BenchmarkMA2401Snapshots/65536/true-2      	     696	    136162 ns/op	  262144 B/op	       1 allocs/op
+BenchmarkMA2401Snapshots/65536/true-2      	     754	    134976 ns/op	  262144 B/op	       1 allocs/op
+BenchmarkMA2401Snapshots/65536/true-2      	     939	    100453 ns/op	  262144 B/op	       1 allocs/op
+BenchmarkMA2401Snapshots/65536/true-2      	     771	    121389 ns/op	  262144 B/op	       1 allocs/op
+PASS
+ok  	zeros3	5.844s

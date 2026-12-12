@@ -1,0 +1,18 @@
+=== RUN   TestMA2401SelectionOrder
+--- PASS: TestMA2401SelectionOrder (0.00s)
+=== RUN   TestMA2401MultiHistoryExact
+=== RUN   TestMA2401MultiHistoryExact/6/0
+    ma2401_test.go:78: MA2401 exact families=6 mode=0 nodes=24 partitions=6 largest=4 slots=864 alloc=228370696 wall_ns=318665952 sha=5a9dcbb7d9f7262ac74c305bdc920784a76b088290f7de7296d3ac33a360092e
+=== RUN   TestMA2401MultiHistoryExact/6/1
+    ma2401_test.go:78: MA2401 exact families=6 mode=1 nodes=24 partitions=6 largest=4 slots=144 alloc=207925392 wall_ns=188299696 sha=5a9dcbb7d9f7262ac74c305bdc920784a76b088290f7de7296d3ac33a360092e
+=== RUN   TestMA2401MultiHistoryExact/24/0
+    ma2401_test.go:78: MA2401 exact families=24 mode=0 nodes=96 partitions=24 largest=4 slots=13824 alloc=763372968 wall_ns=1122245080 sha=88f30738fc8aefc12d1308406c8098080da18af66670ddb1522c3b7d6c7bfa16
+=== RUN   TestMA2401MultiHistoryExact/24/1
+    ma2401_test.go:78: MA2401 exact families=24 mode=1 nodes=96 partitions=24 largest=4 slots=576 alloc=764357552 wall_ns=757011087 sha=88f30738fc8aefc12d1308406c8098080da18af66670ddb1522c3b7d6c7bfa16
+--- PASS: TestMA2401MultiHistoryExact (2.87s)
+    --- PASS: TestMA2401MultiHistoryExact/6/0 (0.36s)
+    --- PASS: TestMA2401MultiHistoryExact/6/1 (0.23s)
+    --- PASS: TestMA2401MultiHistoryExact/24/0 (1.32s)
+    --- PASS: TestMA2401MultiHistoryExact/24/1 (0.96s)
+PASS
+ok  	zeros3	2.876s
