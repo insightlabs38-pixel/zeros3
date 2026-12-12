@@ -1,0 +1,336 @@
+//go:build df84lab
+
+package main
+
+// DF84 large-object optimizer lab (research harness, build tag df84lab). Copy into the engine root as
+// zeros3_df84lab_test.go; never part of the ordinary suite.
+// DF84_FX: comma-separated manifest files; each line "key<TAB>path", versions in file order.
+// DF84_STAGES: o optimize, w warm re-optimize, g maintenance until quiet, P prune to DF84_KEEPLAST (default 1).
+// DF84_PPROF=prefix: CPU profile of every o/w stage (prefix-<n>.cpu) and an alloc/heap profile after it.
+// DF84_GOMEMLIMIT (MiB) sets a soft memory limit for the run (small-memory runs).
+// Every stage prints DF84STAGE with CPU, wall, I/O, page faults, peak RSS of the stage (clear_refs),
+// peak Go heap (sampled), GC cycles and GC CPU; then the authority digest, physical bytes, exact
+// readback of every live version and verify -deep.
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/json"
+	"fmt"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"runtime"
+	"runtime/debug"
+	"runtime/metrics"
+	"runtime/pprof"
+	"slices"
+	"strconv"
+	"strings"
+	"sync/atomic"
+	"syscall"
+	"testing"
+	"time"
+)
+
+type df84Ver struct {
+	key, path string
+	sha       [32]byte
+}
+
+func df84Rusage() syscall.Rusage {
+	var ru syscall.Rusage
+	syscall.Getrusage(syscall.RUSAGE_SELF, &ru)
+	return ru
+}
+
+func df84ProcIO() (rchar, readBytes int64) {
+	b, _ := os.ReadFile("/proc/self/io")
+	for _, l := range strings.Split(string(b), "\n") {
+		f := strings.Fields(l)
+		if len(f) == 2 {
+			v, _ := strconv.ParseInt(f[1], 10, 64)
+			switch f[0] {
+			case "rchar:":
+				rchar = v
+			case "read_bytes:":
+				readBytes = v
+			}
+		}
+	}
+	return
+}
+
+func df84HWM() int64 { // peak RSS since the last clear_refs, KiB
+	b, _ := os.ReadFile("/proc/self/status")
+	for _, l := range strings.Split(string(b), "\n") {
+		if strings.HasPrefix(l, "VmHWM:") {
+			f := strings.Fields(l)
+			v, _ := strconv.ParseInt(f[1], 10, 64)
+			return v
+		}
+	}
+	return 0
+}
+
+func df84GC() (cycles uint64, gcCPU float64) {
+	s := []metrics.Sample{{Name: "/gc/cycles/total:gc-cycles"}, {Name: "/cpu/classes/gc/total:cpu-seconds"}}
+	metrics.Read(s)
+	return s[0].Value.Uint64(), s[1].Value.Float64()
+}
+
+type df84Stage struct {
+	name     string
+	ru       syscall.Rusage
+	w0       time.Time
+	rc, rb   int64
+	gc       uint64
+	gcs      float64
+	peakHeap atomic.Int64
+	stop     chan struct{}
+	done     chan struct{}
+}
+
+func df84Begin(name string) *df84Stage {
+	runtime.GC()
+	_ = os.WriteFile("/proc/self/clear_refs", []byte("5"), 0)
+	st := &df84Stage{name: name, ru: df84Rusage(), w0: time.Now(), stop: make(chan struct{}), done: make(chan struct{})}
+	st.rc, st.rb = df84ProcIO()
+	st.gc, st.gcs = df84GC()
+	go func() {
+		defer close(st.done)
+		s := []metrics.Sample{{Name: "/memory/classes/heap/objects:bytes"}}
+		tk := time.NewTicker(10 * time.Millisecond)
+		defer tk.Stop()
+		for {
+			metrics.Read(s)
+			if v := int64(s[0].Value.Uint64()); v > st.peakHeap.Load() {
+				st.peakHeap.Store(v)
+			}
+			select {
+			case <-st.stop:
+				return
+			case <-tk.C:
+			}
+		}
+	}()
+	return st
+}
+
+func (st *df84Stage) end(extra string) {
+	close(st.stop)
+	<-st.done
+	ru := df84Rusage()
+	rc, rb := df84ProcIO()
+	gc, gcs := df84GC()
+	cpu := time.Duration(ru.Utime.Nano() + ru.Stime.Nano() - st.ru.Utime.Nano() - st.ru.Stime.Nano())
+	fmt.Printf("DF84STAGE\t%s\tcpu=%.3f\twall=%.3f\trchar=%d\tread_bytes=%d\tminflt=%d\tmajflt=%d\trss_peak_mib=%d\theap_peak_mib=%d\tgc=%d\tgc_cpu=%.3f%s\n",
+		st.name, cpu.Seconds(), time.Since(st.w0).Seconds(), rc-st.rc, rb-st.rb, ru.Minflt-st.ru.Minflt, ru.Majflt-st.ru.Majflt,
+		df84HWM()>>10, st.peakHeap.Load()>>20, gc-st.gc, gcs-st.gcs, extra)
+}
+
+func df84Digest(t *testing.T, s *Store) string {
+	files, err := s.authFiles()
+	mustOK(t, err)
+	var all [][]byte
+	forms := map[int]int{}
+	for _, f := range files {
+		r, err := s.authLoad(f)
+		mustOK(t, err)
+		if r == nil {
+			continue
+		}
+		b, err := r.marshal()
+		mustOK(t, err)
+		all = append(all, b)
+		forms[int(r.Form)]++
+	}
+	slices.SortFunc(all, bytes.Compare)
+	h := sha256.New()
+	for _, b := range all {
+		h.Write(b)
+	}
+	return fmt.Sprintf("records=%d\tforms=%v\tdigest=%x", len(all), forms, h.Sum(nil)[:12])
+}
+
+func df84Phys(dir string) int64 {
+	var n int64
+	filepath.WalkDir(dir, func(p string, d fs.DirEntry, err error) error {
+		if err == nil && !d.IsDir() {
+			if fi, err := d.Info(); err == nil {
+				n += fi.Size()
+			}
+		}
+		return nil
+	})
+	return n
+}
+
+func TestDF84Lab(t *testing.T) {
+	fx := os.Getenv("DF84_FX")
+	if fx == "" {
+		t.Skip("set DF84_FX")
+	}
+	if v, _ := strconv.Atoi(os.Getenv("DF84_GOMEMLIMIT")); v > 0 {
+		debug.SetMemoryLimit(int64(v) << 20)
+	}
+	if v, _ := strconv.Atoi(os.Getenv("DF84_WIN_MIB")); v > 0 { // research knob of the lab build (DF84 candidate only)
+		rgWinBudget = int64(v) << 20
+	}
+	var vers []df84Ver
+	for _, m := range strings.Split(fx, ",") {
+		raw, err := os.ReadFile(m)
+		mustOK(t, err)
+		for _, l := range strings.Split(strings.TrimSpace(string(raw)), "\n") {
+			f := strings.Split(l, "\t")
+			vers = append(vers, df84Ver{key: f[0], path: f[1]})
+		}
+	}
+	dir := t.TempDir()
+	if d := os.Getenv("DF84_DIR"); d != "" {
+		dir = d
+	}
+	s, err := openStoreWith(dir, true, true, true)
+	mustOK(t, err)
+	mustOK(t, s.CreateBucket("b"))
+	hist := map[string][]int{}
+	st := df84Begin("put")
+	var logical int64
+	for i := range vers {
+		b, err := os.ReadFile(vers[i].path)
+		mustOK(t, err)
+		vers[i].sha = sha256.Sum256(b)
+		if h := hist[vers[i].key]; len(h) > 0 && vers[h[len(h)-1]].sha == vers[i].sha {
+			continue
+		}
+		hist[vers[i].key] = append(hist[vers[i].key], i)
+		logical += int64(len(b))
+		_, err = s.PutObject("b", vers[i].key, b, "application/octet-stream", nil)
+		mustOK(t, err)
+	}
+	st.end(fmt.Sprintf("\tkeys=%d\tlogical=%d\tphys=%d", len(hist), logical, df84Phys(dir)))
+	pol := defaultServeOptimizePolicy()
+	if os.Getenv("DF84_POLICY") == "deep" {
+		pol.Profile = "archive"
+		pol.MaxDepth, pol.MaxBases, pol.Candidates, pol.MinSaving = 4, 4, 8, 0.02
+	}
+	nopt := 0
+	for _, stage := range os.Getenv("DF84_STAGES") {
+		switch stage {
+		case 'o', 'w':
+			nopt++
+			pp := os.Getenv("DF84_PPROF")
+			var pf *os.File
+			if pp != "" {
+				pf, err = os.Create(fmt.Sprintf("%s-%d.cpu", pp, nopt))
+				mustOK(t, err)
+				mustOK(t, pprof.StartCPUProfile(pf))
+			}
+			st := df84Begin(string(stage) + "-optimize")
+			rep, err := s.AuthorityOptimize(t.Context(), pol)
+			mustOK(t, err)
+			if pp != "" {
+				pprof.StopCPUProfile()
+				pf.Close()
+			}
+			st.end(fmt.Sprintf("\tapplied=%d\tfailed=%d\twritten=%d\tnodes=%d\toptions=%d\tencodes=%d\tencode_s=%.2f\tapply_s=%.2f\tplanned=%.0f",
+				rep.Applied, rep.Failed, rep.Written, rep.Nodes, rep.Options, rep.Encodes, rep.EncodeSeconds, rep.ApplySeconds, rep.Planned.Objective))
+			if pp != "" {
+				hf, _ := os.Create(fmt.Sprintf("%s-%d.heap", pp, nopt))
+				pprof.Lookup("allocs").WriteTo(hf, 0)
+				hf.Close()
+			}
+			j, _ := json.Marshal(struct {
+				Discovery *DiscoveryStats
+				Windowed  *WindowedStats
+				Planned   OptimizeState
+				Reuse     *PlanReuse
+				Changes   []OptimizeChange
+			}{rep.Discovery, rep.Windowed, rep.Planned, rep.Reuse, rep.Changes})
+			fmt.Printf("DF84OPTREP\t%c\t%s\n", stage, j)
+			fmt.Printf("DF84OUT\t%c\t%s\tphys=%d\n", stage, df84Digest(t, s), df84Phys(dir))
+			if w, _ := json.Marshal(rep.Windowed); rep.Windowed != nil {
+				fmt.Printf("DF84WIN\t%c\t%s\n", stage, w)
+			}
+		case 'g':
+			st := df84Begin("maint")
+			idle := 0
+			for i := 0; i < 8 && idle < 2; i++ {
+				rep, err := s.maintainOnline(t.Context(), defaultMaintOptions())
+				mustOK(t, err)
+				j, _ := json.Marshal(rep)
+				var m map[string]any
+				_ = json.Unmarshal(j, &m)
+				busy := false
+				for _, k := range []string{"packs_written", "bytes_reclaimed", "rotated_bytes", "chunks_deleted", "manifests_deleted",
+					"authority_bodies_deleted", "representation_roots_deleted", "packs_retired", "records_copied"} {
+					if v, ok := m[k].(float64); ok && v != 0 {
+						busy = true
+					}
+				}
+				if busy {
+					idle = 0
+				} else {
+					idle++
+				}
+			}
+			st.end(fmt.Sprintf("\tphys=%d", df84Phys(dir)))
+		case 'P':
+			keep := 1
+			if v := os.Getenv("DF84_KEEPLAST"); v != "" {
+				keep, _ = strconv.Atoi(v)
+			}
+			st := df84Begin("prune")
+			res, err := s.PlanHistoryPrune(historyPruneOptions{Bucket: "b", KeepLast: &keep})
+			mustOK(t, err)
+			mustOK(t, s.ApplyHistoryPrune(&res))
+			for k, h := range hist {
+				if len(h) > keep+1 {
+					hist[k] = h[len(h)-keep-1:]
+				}
+			}
+			st.end(fmt.Sprintf("\tpruned=%d", res.VersionsPruned))
+		}
+	}
+	mustOK(t, s.Close())
+	s, err = openStoreWith(dir, true, true, true)
+	mustOK(t, err)
+	st = df84Begin("readback")
+	nread := 0
+	for key, idx := range hist {
+		_, got, err := s.GetObject("b", key)
+		mustOK(t, err)
+		if sha256.Sum256(got) != vers[idx[len(idx)-1]].sha {
+			t.Fatalf("%s: current differs", key)
+		}
+		nread++
+		old, _, err := s.ListVersions("b", key)
+		mustOK(t, err)
+		if len(old) != len(idx)-1 {
+			t.Fatalf("%s: %d historical versions, want %d", key, len(old), len(idx)-1)
+		}
+		for i, v := range old {
+			man, err := s.readVerifiedManifest(v.manifestUUID, v.manifestSHA256)
+			mustOK(t, err)
+			b, err := s.readManifestRange(man, byteRange{0, man.TotalLength - 1})
+			mustOK(t, err)
+			if sha256.Sum256(b) != vers[idx[i]].sha {
+				t.Fatalf("%s: historical version %d differs", key, i)
+			}
+			nread++
+		}
+	}
+	st.end(fmt.Sprintf("\treads=%d", nread))
+	mustOK(t, s.Close())
+	if os.Getenv("DF84_NOVERIFY") == "" {
+		s, err = OpenStore(dir)
+		mustOK(t, err)
+		v, err := s.Verify(true)
+		mustOK(t, err)
+		if !v.OK() {
+			t.Fatalf("verify -deep: %+v", v.Issues)
+		}
+		mustOK(t, s.Close())
+	}
+	fmt.Printf("DF84CHECK\treads=%d\texact=%d\tverify_deep=ok\n", nread, nread)
+}
