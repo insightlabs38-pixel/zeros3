@@ -1,0 +1,31 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -83031,7 +83031,8 @@
+ 		if m == 0 && err != nil {
+ 			return nil, err
+ 		}
+-		for _, c := range buf[:m] {
++		head := min(xdWindow, m)
++		for _, c := range buf[:head] {
+ 			if n >= xdWindow {
+ 				h = (h-(uint64(ring[n%xdWindow])+1)*xdPow)*xdP + uint64(c) + 1
+ 			} else {
+@@ -83043,6 +83044,18 @@
+ 				sk.add(xdMix(h))
+ 			}
+ 		}
++		// Windows after the head are wholly inside this read buffer.
++		// Only the final ring state is required for the next read.
++		if m > head {
++			for i, c := range buf[head:m] {
++				h = (h-(uint64(buf[i])+1)*xdPow)*xdP + uint64(c) + 1
++				sk.add(xdMix(h))
++			}
++			n += m - head
++			for i, c := range buf[m-xdWindow : m] {
++				ring[(n-xdWindow+i)%xdWindow] = c
++			}
++		}
+ 		off += int64(m)
+ 	}
+ 	return sk.out, nil

@@ -1,0 +1,45 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -99654,7 +99654,22 @@
+ 		return err
+ 	}
+ 	size := int(report.Tombstones) * 4
+-	data, err := io.ReadAll(io.LimitReader(f, int64(size)+1))
++	limited := io.LimitReader(f, int64(size)+1)
++	var data []byte
++	sized := false
++	if size >= 1024 {
++		if info, statErr := f.Stat(); statErr == nil && info.Mode().IsRegular() && info.Size() == int64(size) {
++			// The declared size is only a capacity hint; still read one byte beyond
++			// it so a file that changes size does not bypass the exact checks below.
++			var buf bytes.Buffer
++			buf.Grow(size + bytes.MinRead)
++			_, err = buf.ReadFrom(limited)
++			data, sized = buf.Bytes(), true
++		}
++	}
++	if !sized {
++		data, err = io.ReadAll(limited)
++	}
+ 	if err := errors.Join(err, f.Close()); err != nil {
+ 		return err
+ 	}
+@@ -99662,6 +99677,9 @@
+ 	if len(data) != size || hex.EncodeToString(sum[:]) != report.TombstonesSHA {
+ 		return errors.New("similarity tombstone digest or length mismatch")
+ 	}
++	if report.Tombstones >= 8 {
++		report.retired = slices.Grow(report.retired, int(report.Tombstones))
++	}
+ 	var prev uint32
+ 	for i := 0; i < size; i += 4 {
+ 		id := binary.LittleEndian.Uint32(data[i:])
+@@ -105916,7 +105934,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1f22c2ed799a891ce982ca1ca1291701b654ff65c1ce12182f549619663dda5e"
++const rgProducerSource = "c0b95bab39f24585ce81441d21aa2114d80b156c33d0970c5c431683acb11f11"
+ 
+ // END rgProducerSource
+ 

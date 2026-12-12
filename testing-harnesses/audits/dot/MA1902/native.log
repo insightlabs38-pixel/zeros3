@@ -1,0 +1,46 @@
+=== RUN   TestMA1902DurableSimilarityWriteResources
+=== RUN   TestMA1902DurableSimilarityWriteResources/32
+    ma1902_test.go:83: MA1902 row entries=32 mode=0 rep=0 cycles=3 alloc=5880 cpu_ns=447000 wall_ns=6133353
+    ma1902_test.go:83: MA1902 row entries=32 mode=1 rep=0 cycles=3 alloc=7080 cpu_ns=275000 wall_ns=2230355
+    ma1902_test.go:83: MA1902 row entries=32 mode=2 rep=0 cycles=3 alloc=7080 cpu_ns=195000 wall_ns=2197125
+    ma1902_test.go:83: MA1902 row entries=32 mode=1 rep=1 cycles=3 alloc=7080 cpu_ns=359000 wall_ns=2374162
+    ma1902_test.go:83: MA1902 row entries=32 mode=2 rep=1 cycles=3 alloc=7080 cpu_ns=332000 wall_ns=2294482
+    ma1902_test.go:83: MA1902 row entries=32 mode=0 rep=1 cycles=3 alloc=5880 cpu_ns=316000 wall_ns=2603798
+    ma1902_test.go:83: MA1902 row entries=32 mode=2 rep=2 cycles=3 alloc=7080 cpu_ns=210000 wall_ns=2072978
+    ma1902_test.go:83: MA1902 row entries=32 mode=0 rep=2 cycles=3 alloc=5880 cpu_ns=592000 wall_ns=2449174
+    ma1902_test.go:83: MA1902 row entries=32 mode=1 rep=2 cycles=3 alloc=7080 cpu_ns=272000 wall_ns=2282864
+    ma1902_test.go:83: MA1902 row entries=32 mode=0 rep=3 cycles=3 alloc=5880 cpu_ns=346000 wall_ns=3603356
+    ma1902_test.go:83: MA1902 row entries=32 mode=1 rep=3 cycles=3 alloc=7096 cpu_ns=337000 wall_ns=2339299
+    ma1902_test.go:83: MA1902 row entries=32 mode=2 rep=3 cycles=3 alloc=7080 cpu_ns=196000 wall_ns=1916351
+=== RUN   TestMA1902DurableSimilarityWriteResources/4096
+    ma1902_test.go:83: MA1902 row entries=4096 mode=0 rep=0 cycles=3 alloc=54648 cpu_ns=425000 wall_ns=2971873
+    ma1902_test.go:83: MA1902 row entries=4096 mode=1 rep=0 cycles=3 alloc=55848 cpu_ns=419000 wall_ns=2599622
+    ma1902_test.go:83: MA1902 row entries=4096 mode=2 rep=0 cycles=3 alloc=55848 cpu_ns=461000 wall_ns=2291627
+    ma1902_test.go:83: MA1902 row entries=4096 mode=1 rep=1 cycles=3 alloc=55848 cpu_ns=469000 wall_ns=2509536
+    ma1902_test.go:83: MA1902 row entries=4096 mode=2 rep=1 cycles=3 alloc=55848 cpu_ns=279000 wall_ns=2006227
+    ma1902_test.go:83: MA1902 row entries=4096 mode=0 rep=1 cycles=3 alloc=54648 cpu_ns=231000 wall_ns=1919225
+    ma1902_test.go:83: MA1902 row entries=4096 mode=2 rep=2 cycles=3 alloc=55848 cpu_ns=446000 wall_ns=2667955
+    ma1902_test.go:83: MA1902 row entries=4096 mode=0 rep=2 cycles=3 alloc=54648 cpu_ns=561000 wall_ns=2505681
+    ma1902_test.go:83: MA1902 row entries=4096 mode=1 rep=2 cycles=3 alloc=55848 cpu_ns=509000 wall_ns=2409996
+    ma1902_test.go:83: MA1902 row entries=4096 mode=0 rep=3 cycles=3 alloc=54648 cpu_ns=422000 wall_ns=2342895
+    ma1902_test.go:83: MA1902 row entries=4096 mode=1 rep=3 cycles=3 alloc=55848 cpu_ns=388000 wall_ns=2289614
+    ma1902_test.go:83: MA1902 row entries=4096 mode=2 rep=3 cycles=3 alloc=55848 cpu_ns=340000 wall_ns=1960988
+=== RUN   TestMA1902DurableSimilarityWriteResources/524288
+    ma1902_test.go:83: MA1902 row entries=524288 mode=0 rep=0 cycles=3 alloc=6297048 cpu_ns=23768000 wall_ns=19631818
+    ma1902_test.go:83: MA1902 row entries=524288 mode=1 rep=0 cycles=3 alloc=55944 cpu_ns=9090000 wall_ns=12314348
+    ma1902_test.go:83: MA1902 row entries=524288 mode=2 rep=0 cycles=3 alloc=203400 cpu_ns=17786000 wall_ns=22978036
+    ma1902_test.go:83: MA1902 row entries=524288 mode=1 rep=1 cycles=3 alloc=55944 cpu_ns=8631000 wall_ns=13569201
+    ma1902_test.go:83: MA1902 row entries=524288 mode=2 rep=1 cycles=3 alloc=203400 cpu_ns=8343000 wall_ns=11723618
+    ma1902_test.go:83: MA1902 row entries=524288 mode=0 rep=1 cycles=3 alloc=6297048 cpu_ns=10861000 wall_ns=12528720
+    ma1902_test.go:83: MA1902 row entries=524288 mode=2 rep=2 cycles=3 alloc=203400 cpu_ns=7649000 wall_ns=13512346
+    ma1902_test.go:83: MA1902 row entries=524288 mode=0 rep=2 cycles=3 alloc=6297048 cpu_ns=9835000 wall_ns=13316435
+    ma1902_test.go:83: MA1902 row entries=524288 mode=1 rep=2 cycles=3 alloc=55944 cpu_ns=8659000 wall_ns=11748655
+    ma1902_test.go:83: MA1902 row entries=524288 mode=0 rep=3 cycles=3 alloc=6297048 cpu_ns=10677000 wall_ns=12223055
+    ma1902_test.go:83: MA1902 row entries=524288 mode=1 rep=3 cycles=3 alloc=55944 cpu_ns=20133000 wall_ns=24006797
+    ma1902_test.go:83: MA1902 row entries=524288 mode=2 rep=3 cycles=3 alloc=203400 cpu_ns=47287000 wall_ns=46835488
+--- PASS: TestMA1902DurableSimilarityWriteResources (0.70s)
+    --- PASS: TestMA1902DurableSimilarityWriteResources/32 (0.04s)
+    --- PASS: TestMA1902DurableSimilarityWriteResources/4096 (0.04s)
+    --- PASS: TestMA1902DurableSimilarityWriteResources/524288 (0.62s)
+PASS
+ok  	command-line-arguments	0.714s

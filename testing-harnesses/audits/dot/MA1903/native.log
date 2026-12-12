@@ -1,0 +1,56 @@
+=== RUN   TestMA1903ExactSketchChains
+=== RUN   TestMA1903ExactSketchChains/unaligned-small
+    ma1903_test.go:84: MA1903 row lane=unaligned-small mode=0 rep=0 bytes=6515 iterations=128 alloc=1146144 cpu_ns=4705000 wall_ns=4218514
+    ma1903_test.go:84: MA1903 row lane=unaligned-small mode=1 rep=0 bytes=6515 iterations=128 alloc=1146144 cpu_ns=4483000 wall_ns=4437285
+    ma1903_test.go:84: MA1903 row lane=unaligned-small mode=2 rep=0 bytes=6515 iterations=128 alloc=1146144 cpu_ns=3209000 wall_ns=3186257
+    ma1903_test.go:84: MA1903 row lane=unaligned-small mode=3 rep=0 bytes=6515 iterations=128 alloc=97544 cpu_ns=2487000 wall_ns=2452901
+    ma1903_test.go:84: MA1903 row lane=unaligned-small mode=1 rep=1 bytes=6515 iterations=128 alloc=97544 cpu_ns=3866000 wall_ns=3875777
+    ma1903_test.go:84: MA1903 row lane=unaligned-small mode=2 rep=1 bytes=6515 iterations=128 alloc=97544 cpu_ns=2854000 wall_ns=2850661
+    ma1903_test.go:84: MA1903 row lane=unaligned-small mode=3 rep=1 bytes=6515 iterations=128 alloc=97560 cpu_ns=2512000 wall_ns=2457688
+    ma1903_test.go:84: MA1903 row lane=unaligned-small mode=0 rep=1 bytes=6515 iterations=128 alloc=97544 cpu_ns=4368000 wall_ns=4360798
+    ma1903_test.go:84: MA1903 row lane=unaligned-small mode=2 rep=2 bytes=6515 iterations=128 alloc=97544 cpu_ns=2975000 wall_ns=2971142
+    ma1903_test.go:84: MA1903 row lane=unaligned-small mode=3 rep=2 bytes=6515 iterations=128 alloc=97544 cpu_ns=2585000 wall_ns=2539691
+    ma1903_test.go:84: MA1903 row lane=unaligned-small mode=0 rep=2 bytes=6515 iterations=128 alloc=97544 cpu_ns=4374000 wall_ns=4370283
+    ma1903_test.go:84: MA1903 row lane=unaligned-small mode=1 rep=2 bytes=6515 iterations=128 alloc=97544 cpu_ns=3871000 wall_ns=3817989
+=== RUN   TestMA1903ExactSketchChains/archive
+    ma1903_test.go:84: MA1903 row lane=archive mode=0 rep=0 bytes=2097198 iterations=5 alloc=4072 cpu_ns=51055000 wall_ns=50895040
+    ma1903_test.go:84: MA1903 row lane=archive mode=1 rep=0 bytes=2097198 iterations=5 alloc=4072 cpu_ns=51742000 wall_ns=51603328
+    ma1903_test.go:84: MA1903 row lane=archive mode=2 rep=0 bytes=2097198 iterations=5 alloc=4072 cpu_ns=32419000 wall_ns=32338256
+    ma1903_test.go:84: MA1903 row lane=archive mode=3 rep=0 bytes=2097198 iterations=5 alloc=1052672 cpu_ns=29598000 wall_ns=29517540
+    ma1903_test.go:84: MA1903 row lane=archive mode=1 rep=1 bytes=2097198 iterations=5 alloc=1052672 cpu_ns=46394000 wall_ns=46246918
+    ma1903_test.go:84: MA1903 row lane=archive mode=2 rep=1 bytes=2097198 iterations=5 alloc=4072 cpu_ns=32252000 wall_ns=32142480
+    ma1903_test.go:84: MA1903 row lane=archive mode=3 rep=1 bytes=2097198 iterations=5 alloc=4072 cpu_ns=28732000 wall_ns=28393224
+    ma1903_test.go:84: MA1903 row lane=archive mode=0 rep=1 bytes=2097198 iterations=5 alloc=1052672 cpu_ns=53570000 wall_ns=53384966
+    ma1903_test.go:84: MA1903 row lane=archive mode=2 rep=2 bytes=2097198 iterations=5 alloc=4072 cpu_ns=35195000 wall_ns=35037678
+    ma1903_test.go:84: MA1903 row lane=archive mode=3 rep=2 bytes=2097198 iterations=5 alloc=4072 cpu_ns=28813000 wall_ns=28572694
+    ma1903_test.go:84: MA1903 row lane=archive mode=0 rep=2 bytes=2097198 iterations=5 alloc=4072 cpu_ns=58670000 wall_ns=58474063
+    ma1903_test.go:84: MA1903 row lane=archive mode=1 rep=2 bytes=2097198 iterations=5 alloc=4072 cpu_ns=47604000 wall_ns=47370372
+=== RUN   TestMA1903ExactSketchChains/repetitive
+    ma1903_test.go:84: MA1903 row lane=repetitive mode=0 rep=0 bytes=1835008 iterations=5 alloc=2152 cpu_ns=61273000 wall_ns=61044411
+    ma1903_test.go:84: MA1903 row lane=repetitive mode=1 rep=0 bytes=1835008 iterations=5 alloc=1050752 cpu_ns=61545000 wall_ns=61374900
+    ma1903_test.go:84: MA1903 row lane=repetitive mode=2 rep=0 bytes=1835008 iterations=5 alloc=1050752 cpu_ns=57270000 wall_ns=57029915
+    ma1903_test.go:84: MA1903 row lane=repetitive mode=3 rep=0 bytes=1835008 iterations=5 alloc=2152 cpu_ns=54514000 wall_ns=54337624
+    ma1903_test.go:84: MA1903 row lane=repetitive mode=1 rep=1 bytes=1835008 iterations=5 alloc=2152 cpu_ns=57622000 wall_ns=57153922
+    ma1903_test.go:84: MA1903 row lane=repetitive mode=2 rep=1 bytes=1835008 iterations=5 alloc=1050752 cpu_ns=56804000 wall_ns=56380415
+    ma1903_test.go:84: MA1903 row lane=repetitive mode=3 rep=1 bytes=1835008 iterations=5 alloc=2152 cpu_ns=54386000 wall_ns=54222530
+    ma1903_test.go:84: MA1903 row lane=repetitive mode=0 rep=1 bytes=1835008 iterations=5 alloc=2152 cpu_ns=65355000 wall_ns=64843192
+    ma1903_test.go:84: MA1903 row lane=repetitive mode=2 rep=2 bytes=1835008 iterations=5 alloc=1050752 cpu_ns=59723000 wall_ns=59515590
+    ma1903_test.go:84: MA1903 row lane=repetitive mode=3 rep=2 bytes=1835008 iterations=5 alloc=1050752 cpu_ns=55361000 wall_ns=55201412
+    ma1903_test.go:84: MA1903 row lane=repetitive mode=0 rep=2 bytes=1835008 iterations=5 alloc=1050752 cpu_ns=63034000 wall_ns=62788112
+    ma1903_test.go:84: MA1903 row lane=repetitive mode=1 rep=2 bytes=1835008 iterations=5 alloc=1050752 cpu_ns=61754000 wall_ns=61513770
+=== RUN   TestMA1903ExactSketchChains/edge-0
+=== RUN   TestMA1903ExactSketchChains/edge-1
+=== RUN   TestMA1903ExactSketchChains/edge-15
+=== RUN   TestMA1903ExactSketchChains/edge-16
+=== RUN   TestMA1903ExactSketchChains/edge-17
+--- PASS: TestMA1903ExactSketchChains (1.29s)
+    --- PASS: TestMA1903ExactSketchChains/unaligned-small (0.05s)
+    --- PASS: TestMA1903ExactSketchChains/archive (0.51s)
+    --- PASS: TestMA1903ExactSketchChains/repetitive (0.73s)
+    --- PASS: TestMA1903ExactSketchChains/edge-0 (0.00s)
+    --- PASS: TestMA1903ExactSketchChains/edge-1 (0.00s)
+    --- PASS: TestMA1903ExactSketchChains/edge-15 (0.00s)
+    --- PASS: TestMA1903ExactSketchChains/edge-16 (0.00s)
+    --- PASS: TestMA1903ExactSketchChains/edge-17 (0.00s)
+PASS
+ok  	command-line-arguments	1.295s

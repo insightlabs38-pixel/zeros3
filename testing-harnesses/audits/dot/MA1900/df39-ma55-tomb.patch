@@ -1,0 +1,66 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -88080,22 +88080,51 @@
+ 		return err
+ 	}
+ 	size := int(report.Tombstones) * 4
+-	data, err := io.ReadAll(io.LimitReader(f, int64(size)+1))
+-	if err := errors.Join(err, f.Close()); err != nil {
++	ids := make([]uint32, report.Tombstones)
++	h := sha256.New()
++	buf := make([]byte, min(size, 16<<10))
++	var invalid bool
++	var prev uint32
++	index := 0
++	for rem := size; rem > 0; {
++		n := min(rem, len(buf))
++		if _, err := io.ReadFull(f, buf[:n]); err != nil {
++			if err == io.EOF || err == io.ErrUnexpectedEOF {
++				if closeErr := f.Close(); closeErr != nil {
++					return errors.Join(closeErr)
++				}
++				return errors.New("similarity tombstone digest or length mismatch")
++			}
++			return errors.Join(err, f.Close())
++		}
++		h.Write(buf[:n])
++		for j := 0; j < n; j += 4 {
++			id := binary.LittleEndian.Uint32(buf[j:])
++			invalid = invalid || id <= prev || id > report.Objects
++			ids[index], prev = id, id
++			index++
++		}
++		rem -= n
++	}
++	var extra [1]byte
++	n, err := io.ReadFull(f, extra[:])
++	if err == io.EOF {
++		err = nil
++	}
++	if err = errors.Join(err, f.Close()); err != nil {
+ 		return err
+ 	}
+-	sum := sha256.Sum256(data)
+-	if len(data) != size || hex.EncodeToString(sum[:]) != report.TombstonesSHA {
++	if n != 0 || hex.EncodeToString(h.Sum(nil)) != report.TombstonesSHA {
+ 		return errors.New("similarity tombstone digest or length mismatch")
+ 	}
+-	var prev uint32
+-	for i := 0; i < size; i += 4 {
+-		id := binary.LittleEndian.Uint32(data[i:])
+-		if id <= prev || id > report.Objects {
+-			return errors.New("invalid or unordered similarity tombstone ID")
+-		}
+-		report.retired = append(report.retired, id)
+-		prev = id
++	if invalid {
++		return errors.New("invalid or unordered similarity tombstone ID")
++	}
++	// Publish the typed list only after length, digest and order all pass.
++	if len(report.retired) == 0 {
++		report.retired = ids
++	} else {
++		report.retired = append(report.retired, ids...)
+ 	}
+ 	return nil
+ }

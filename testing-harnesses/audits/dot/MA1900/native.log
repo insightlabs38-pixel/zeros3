@@ -1,0 +1,76 @@
+=== RUN   TestMA1900SimilarityTombstoneAlloc
+=== RUN   TestMA1900SimilarityTombstoneAlloc/32
+    ma1900_test.go:62: MA1900 row entries=32 cycles=128 rep=0 mode=0 alloc=203776 cpu_ns=633000 wall_ns=557451 mallocs=1920 bytes=128
+    ma1900_test.go:62: MA1900 row entries=32 cycles=128 rep=0 mode=3 alloc=188448 cpu_ns=595000 wall_ns=478141 mallocs=1409 bytes=128
+    ma1900_test.go:62: MA1900 row entries=32 cycles=128 rep=0 mode=4 alloc=140416 cpu_ns=468000 wall_ns=414956 mallocs=1536 bytes=128
+    ma1900_test.go:62: MA1900 row entries=32 cycles=128 rep=0 mode=5 alloc=140416 cpu_ns=576000 wall_ns=449107 mallocs=1536 bytes=128
+    ma1900_test.go:62: MA1900 row entries=32 cycles=128 rep=1 mode=3 alloc=188416 cpu_ns=490000 wall_ns=437530 mallocs=1408 bytes=128
+    ma1900_test.go:62: MA1900 row entries=32 cycles=128 rep=1 mode=4 alloc=140416 cpu_ns=456000 wall_ns=367905 mallocs=1536 bytes=128
+    ma1900_test.go:62: MA1900 row entries=32 cycles=128 rep=1 mode=5 alloc=140416 cpu_ns=422000 wall_ns=374855 mallocs=1536 bytes=128
+    ma1900_test.go:62: MA1900 row entries=32 cycles=128 rep=1 mode=0 alloc=203776 cpu_ns=502000 wall_ns=400344 mallocs=1920 bytes=128
+    ma1900_test.go:62: MA1900 row entries=32 cycles=128 rep=2 mode=4 alloc=140416 cpu_ns=470000 wall_ns=407985 mallocs=1536 bytes=128
+    ma1900_test.go:62: MA1900 row entries=32 cycles=128 rep=2 mode=5 alloc=140416 cpu_ns=701000 wall_ns=521587 mallocs=1536 bytes=128
+    ma1900_test.go:62: MA1900 row entries=32 cycles=128 rep=2 mode=0 alloc=203776 cpu_ns=484000 wall_ns=429678 mallocs=1920 bytes=128
+    ma1900_test.go:62: MA1900 row entries=32 cycles=128 rep=2 mode=3 alloc=188416 cpu_ns=524000 wall_ns=427675 mallocs=1408 bytes=128
+    ma1900_test.go:62: MA1900 row entries=32 cycles=128 rep=3 mode=5 alloc=140416 cpu_ns=479000 wall_ns=422468 mallocs=1536 bytes=128
+    ma1900_test.go:62: MA1900 row entries=32 cycles=128 rep=3 mode=0 alloc=203776 cpu_ns=537000 wall_ns=435667 mallocs=1920 bytes=128
+    ma1900_test.go:62: MA1900 row entries=32 cycles=128 rep=3 mode=3 alloc=188416 cpu_ns=420000 wall_ns=393493 mallocs=1408 bytes=128
+    ma1900_test.go:62: MA1900 row entries=32 cycles=128 rep=3 mode=4 alloc=140416 cpu_ns=461000 wall_ns=418712 mallocs=1536 bytes=128
+=== RUN   TestMA1900SimilarityTombstoneAlloc/4096
+    ma1900_test.go:62: MA1900 row entries=4096 cycles=128 rep=0 mode=0 alloc=11312400 cpu_ns=8355000 wall_ns=6679988 mallocs=4610 bytes=16384
+    ma1900_test.go:62: MA1900 row entries=4096 cycles=128 rep=0 mode=3 alloc=4589568 cpu_ns=3902000 wall_ns=3218295 mallocs=1536 bytes=16384
+    ma1900_test.go:62: MA1900 row entries=4096 cycles=128 rep=0 mode=4 alloc=4307560 cpu_ns=3819000 wall_ns=3277565 mallocs=1543 bytes=16384
+    ma1900_test.go:62: MA1900 row entries=4096 cycles=128 rep=0 mode=5 alloc=4301968 cpu_ns=3178000 wall_ns=3064683 mallocs=1536 bytes=16384
+    ma1900_test.go:62: MA1900 row entries=4096 cycles=128 rep=1 mode=3 alloc=4589568 cpu_ns=3637000 wall_ns=3099015 mallocs=1536 bytes=16384
+    ma1900_test.go:62: MA1900 row entries=4096 cycles=128 rep=1 mode=4 alloc=4301984 cpu_ns=3989000 wall_ns=3704694 mallocs=1536 bytes=16384
+    ma1900_test.go:62: MA1900 row entries=4096 cycles=128 rep=1 mode=5 alloc=4301984 cpu_ns=3366000 wall_ns=3060197 mallocs=1536 bytes=16384
+    ma1900_test.go:62: MA1900 row entries=4096 cycles=128 rep=1 mode=0 alloc=11312176 cpu_ns=6332000 wall_ns=5044554 mallocs=4608 bytes=16384
+    ma1900_test.go:62: MA1900 row entries=4096 cycles=128 rep=2 mode=4 alloc=4301984 cpu_ns=4247000 wall_ns=3588478 mallocs=1536 bytes=16384
+    ma1900_test.go:62: MA1900 row entries=4096 cycles=128 rep=2 mode=5 alloc=4302112 cpu_ns=4596000 wall_ns=3761064 mallocs=1537 bytes=16384
+    ma1900_test.go:62: MA1900 row entries=4096 cycles=128 rep=2 mode=0 alloc=11312192 cpu_ns=6672000 wall_ns=5091351 mallocs=4608 bytes=16384
+    ma1900_test.go:62: MA1900 row entries=4096 cycles=128 rep=2 mode=3 alloc=4589568 cpu_ns=3694000 wall_ns=3166853 mallocs=1536 bytes=16384
+    ma1900_test.go:62: MA1900 row entries=4096 cycles=128 rep=3 mode=5 alloc=4302080 cpu_ns=3818000 wall_ns=3240258 mallocs=1537 bytes=16384
+    ma1900_test.go:62: MA1900 row entries=4096 cycles=128 rep=3 mode=0 alloc=11312160 cpu_ns=6337000 wall_ns=5071365 mallocs=4608 bytes=16384
+    ma1900_test.go:62: MA1900 row entries=4096 cycles=128 rep=3 mode=3 alloc=4589568 cpu_ns=3836000 wall_ns=3256222 mallocs=1536 bytes=16384
+    ma1900_test.go:62: MA1900 row entries=4096 cycles=128 rep=3 mode=4 alloc=4301968 cpu_ns=3879000 wall_ns=3479790 mallocs=1536 bytes=16384
+=== RUN   TestMA1900SimilarityTombstoneAlloc/131072
+    ma1900_test.go:62: MA1900 row entries=131072 cycles=4 rep=0 mode=0 alloc=14362592 cpu_ns=9505000 wall_ns=7011717 mallocs=234 bytes=524288
+    ma1900_test.go:62: MA1900 row entries=131072 cycles=4 rep=0 mode=3 alloc=4231232 cpu_ns=6893000 wall_ns=4685098 mallocs=48 bytes=524288
+    ma1900_test.go:62: MA1900 row entries=131072 cycles=4 rep=0 mode=4 alloc=2166080 cpu_ns=2751000 wall_ns=2379119 mallocs=48 bytes=524288
+    ma1900_test.go:62: MA1900 row entries=131072 cycles=4 rep=0 mode=5 alloc=2362688 cpu_ns=2739000 wall_ns=2421984 mallocs=48 bytes=524288
+    ma1900_test.go:62: MA1900 row entries=131072 cycles=4 rep=1 mode=3 alloc=4231232 cpu_ns=4326000 wall_ns=3295161 mallocs=48 bytes=524288
+    ma1900_test.go:62: MA1900 row entries=131072 cycles=4 rep=1 mode=4 alloc=2166080 cpu_ns=2761000 wall_ns=2438669 mallocs=48 bytes=524288
+    ma1900_test.go:62: MA1900 row entries=131072 cycles=4 rep=1 mode=5 alloc=2362688 cpu_ns=2612000 wall_ns=2355493 mallocs=48 bytes=524288
+    ma1900_test.go:62: MA1900 row entries=131072 cycles=4 rep=1 mode=0 alloc=14362368 cpu_ns=11603000 wall_ns=8014811 mallocs=232 bytes=524288
+    ma1900_test.go:62: MA1900 row entries=131072 cycles=4 rep=2 mode=4 alloc=2166080 cpu_ns=3317000 wall_ns=2703940 mallocs=48 bytes=524288
+    ma1900_test.go:62: MA1900 row entries=131072 cycles=4 rep=2 mode=5 alloc=2362688 cpu_ns=4138000 wall_ns=3140769 mallocs=48 bytes=524288
+    ma1900_test.go:62: MA1900 row entries=131072 cycles=4 rep=2 mode=0 alloc=14362368 cpu_ns=10573000 wall_ns=7138498 mallocs=232 bytes=524288
+    ma1900_test.go:62: MA1900 row entries=131072 cycles=4 rep=2 mode=3 alloc=4231232 cpu_ns=3943000 wall_ns=3124473 mallocs=48 bytes=524288
+    ma1900_test.go:62: MA1900 row entries=131072 cycles=4 rep=3 mode=5 alloc=2362688 cpu_ns=2827000 wall_ns=2518028 mallocs=48 bytes=524288
+    ma1900_test.go:62: MA1900 row entries=131072 cycles=4 rep=3 mode=0 alloc=14362368 cpu_ns=10932000 wall_ns=7460675 mallocs=232 bytes=524288
+    ma1900_test.go:62: MA1900 row entries=131072 cycles=4 rep=3 mode=3 alloc=4231232 cpu_ns=5584000 wall_ns=4013154 mallocs=48 bytes=524288
+    ma1900_test.go:62: MA1900 row entries=131072 cycles=4 rep=3 mode=4 alloc=2166080 cpu_ns=3495000 wall_ns=2872684 mallocs=48 bytes=524288
+=== RUN   TestMA1900SimilarityTombstoneAlloc/524288
+    ma1900_test.go:62: MA1900 row entries=524288 cycles=3 rep=0 mode=0 alloc=45841728 cpu_ns=45579000 wall_ns=27668184 mallocs=204 bytes=2097152
+    ma1900_test.go:62: MA1900 row entries=524288 cycles=3 rep=0 mode=3 alloc=12610608 cpu_ns=11042000 wall_ns=8525932 mallocs=36 bytes=2097152
+    ma1900_test.go:62: MA1900 row entries=524288 cycles=3 rep=0 mode=4 alloc=6343160 cpu_ns=10164000 wall_ns=9090158 mallocs=36 bytes=2097152
+    ma1900_test.go:62: MA1900 row entries=524288 cycles=3 rep=0 mode=5 alloc=6490616 cpu_ns=8068000 wall_ns=7375086 mallocs=36 bytes=2097152
+    ma1900_test.go:62: MA1900 row entries=524288 cycles=3 rep=1 mode=3 alloc=12610608 cpu_ns=9917000 wall_ns=8387893 mallocs=36 bytes=2097152
+    ma1900_test.go:62: MA1900 row entries=524288 cycles=3 rep=1 mode=4 alloc=6343160 cpu_ns=10176000 wall_ns=8973051 mallocs=36 bytes=2097152
+    ma1900_test.go:62: MA1900 row entries=524288 cycles=3 rep=1 mode=5 alloc=6490616 cpu_ns=9395000 wall_ns=8935204 mallocs=36 bytes=2097152
+    ma1900_test.go:62: MA1900 row entries=524288 cycles=3 rep=1 mode=0 alloc=45841840 cpu_ns=47438000 wall_ns=28820257 mallocs=205 bytes=2097152
+    ma1900_test.go:62: MA1900 row entries=524288 cycles=3 rep=2 mode=4 alloc=6343160 cpu_ns=10442000 wall_ns=9135061 mallocs=36 bytes=2097152
+    ma1900_test.go:62: MA1900 row entries=524288 cycles=3 rep=2 mode=5 alloc=6490616 cpu_ns=9630000 wall_ns=8739925 mallocs=36 bytes=2097152
+    ma1900_test.go:62: MA1900 row entries=524288 cycles=3 rep=2 mode=0 alloc=45841728 cpu_ns=41884000 wall_ns=25921104 mallocs=204 bytes=2097152
+    ma1900_test.go:62: MA1900 row entries=524288 cycles=3 rep=2 mode=3 alloc=12610608 cpu_ns=18863000 wall_ns=12245990 mallocs=36 bytes=2097152
+    ma1900_test.go:62: MA1900 row entries=524288 cycles=3 rep=3 mode=5 alloc=6490616 cpu_ns=8444000 wall_ns=7575098 mallocs=36 bytes=2097152
+    ma1900_test.go:62: MA1900 row entries=524288 cycles=3 rep=3 mode=0 alloc=45841728 cpu_ns=39521000 wall_ns=24730097 mallocs=204 bytes=2097152
+    ma1900_test.go:62: MA1900 row entries=524288 cycles=3 rep=3 mode=3 alloc=12610608 cpu_ns=17452000 wall_ns=11700837 mallocs=36 bytes=2097152
+    ma1900_test.go:62: MA1900 row entries=524288 cycles=3 rep=3 mode=4 alloc=6343160 cpu_ns=9283000 wall_ns=8175473 mallocs=36 bytes=2097152
+--- PASS: TestMA1900SimilarityTombstoneAlloc (0.38s)
+    --- PASS: TestMA1900SimilarityTombstoneAlloc/32 (0.01s)
+    --- PASS: TestMA1900SimilarityTombstoneAlloc/4096 (0.07s)
+    --- PASS: TestMA1900SimilarityTombstoneAlloc/131072 (0.08s)
+    --- PASS: TestMA1900SimilarityTombstoneAlloc/524288 (0.23s)
+PASS
+ok  	command-line-arguments	0.389s
