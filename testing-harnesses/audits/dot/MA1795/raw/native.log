@@ -1,0 +1,45 @@
+=== RUN   TestMA1795StableRepackTop
+--- PASS: TestMA1795StableRepackTop (0.36s)
+=== RUN   TestMA1795SparseTopWork
+    ma1795_test.go:71: MA1795 row n=512 k=8 trial=0 arm=0 ns_op=202879 alloc_op=0 malloc_op=0
+    ma1795_test.go:71: MA1795 row n=512 k=8 trial=0 arm=1 ns_op=3890 alloc_op=1560 malloc_op=3
+    ma1795_test.go:71: MA1795 row n=512 k=8 trial=1 arm=1 ns_op=1825 alloc_op=1560 malloc_op=3
+    ma1795_test.go:71: MA1795 row n=512 k=8 trial=1 arm=0 ns_op=186555 alloc_op=0 malloc_op=0
+    ma1795_test.go:71: MA1795 row n=512 k=8 trial=2 arm=0 ns_op=199682 alloc_op=0 malloc_op=0
+    ma1795_test.go:71: MA1795 row n=512 k=8 trial=2 arm=1 ns_op=2598 alloc_op=1560 malloc_op=3
+    ma1795_test.go:71: MA1795 row n=512 k=8 trial=3 arm=1 ns_op=8286 alloc_op=1560 malloc_op=3
+    ma1795_test.go:71: MA1795 row n=512 k=8 trial=3 arm=0 ns_op=195554 alloc_op=0 malloc_op=0
+    ma1795_test.go:71: MA1795 row n=512 k=8 trial=4 arm=0 ns_op=227955 alloc_op=0 malloc_op=0
+    ma1795_test.go:71: MA1795 row n=512 k=8 trial=4 arm=1 ns_op=2997 alloc_op=1560 malloc_op=3
+    ma1795_test.go:71: MA1795 row n=8192 k=16 trial=0 arm=0 ns_op=6077179 alloc_op=0 malloc_op=0
+    ma1795_test.go:71: MA1795 row n=8192 k=16 trial=0 arm=1 ns_op=57383 alloc_op=3352 malloc_op=3
+    ma1795_test.go:71: MA1795 row n=8192 k=16 trial=1 arm=1 ns_op=55034 alloc_op=3352 malloc_op=3
+    ma1795_test.go:71: MA1795 row n=8192 k=16 trial=1 arm=0 ns_op=5747445 alloc_op=0 malloc_op=0
+    ma1795_test.go:71: MA1795 row n=8192 k=16 trial=2 arm=0 ns_op=5758334 alloc_op=0 malloc_op=0
+    ma1795_test.go:71: MA1795 row n=8192 k=16 trial=2 arm=1 ns_op=56840 alloc_op=3352 malloc_op=3
+    ma1795_test.go:71: MA1795 row n=8192 k=16 trial=3 arm=1 ns_op=55619 alloc_op=3352 malloc_op=3
+    ma1795_test.go:71: MA1795 row n=8192 k=16 trial=3 arm=0 ns_op=6041517 alloc_op=0 malloc_op=0
+    ma1795_test.go:71: MA1795 row n=8192 k=16 trial=4 arm=0 ns_op=5878192 alloc_op=0 malloc_op=0
+    ma1795_test.go:71: MA1795 row n=8192 k=16 trial=4 arm=1 ns_op=58562 alloc_op=3352 malloc_op=3
+    ma1795_test.go:71: MA1795 row n=32768 k=32 trial=0 arm=0 ns_op=29292015 alloc_op=0 malloc_op=0
+    ma1795_test.go:71: MA1795 row n=32768 k=32 trial=0 arm=1 ns_op=236067 alloc_op=6680 malloc_op=3
+    ma1795_test.go:71: MA1795 row n=32768 k=32 trial=1 arm=1 ns_op=236691 alloc_op=6680 malloc_op=3
+    ma1795_test.go:71: MA1795 row n=32768 k=32 trial=1 arm=0 ns_op=42153949 alloc_op=0 malloc_op=0
+    ma1795_test.go:71: MA1795 row n=32768 k=32 trial=2 arm=0 ns_op=29455392 alloc_op=0 malloc_op=0
+    ma1795_test.go:71: MA1795 row n=32768 k=32 trial=2 arm=1 ns_op=234795 alloc_op=6680 malloc_op=3
+    ma1795_test.go:71: MA1795 row n=32768 k=32 trial=3 arm=1 ns_op=218710 alloc_op=6680 malloc_op=3
+    ma1795_test.go:71: MA1795 row n=32768 k=32 trial=3 arm=0 ns_op=28729349 alloc_op=0 malloc_op=0
+    ma1795_test.go:71: MA1795 row n=32768 k=32 trial=4 arm=0 ns_op=29850072 alloc_op=0 malloc_op=0
+    ma1795_test.go:71: MA1795 row n=32768 k=32 trial=4 arm=1 ns_op=224516 alloc_op=6680 malloc_op=3
+    ma1795_test.go:71: MA1795 row n=32768 k=4096 trial=0 arm=0 ns_op=40649312 alloc_op=0 malloc_op=0
+    ma1795_test.go:71: MA1795 row n=32768 k=4096 trial=0 arm=1 ns_op=3208959 alloc_op=753688 malloc_op=3
+    ma1795_test.go:71: MA1795 row n=32768 k=4096 trial=1 arm=1 ns_op=2848249 alloc_op=753688 malloc_op=3
+    ma1795_test.go:71: MA1795 row n=32768 k=4096 trial=1 arm=0 ns_op=30488682 alloc_op=0 malloc_op=0
+    ma1795_test.go:71: MA1795 row n=32768 k=4096 trial=2 arm=0 ns_op=29390129 alloc_op=0 malloc_op=0
+    ma1795_test.go:71: MA1795 row n=32768 k=4096 trial=2 arm=1 ns_op=2423921 alloc_op=753688 malloc_op=3
+    ma1795_test.go:71: MA1795 row n=32768 k=4096 trial=3 arm=1 ns_op=2267208 alloc_op=753688 malloc_op=3
+    ma1795_test.go:71: MA1795 row n=32768 k=4096 trial=3 arm=0 ns_op=29059137 alloc_op=0 malloc_op=0
+    ma1795_test.go:71: MA1795 row n=32768 k=4096 trial=4 arm=0 ns_op=38737782 alloc_op=0 malloc_op=0
+    ma1795_test.go:71: MA1795 row n=32768 k=4096 trial=4 arm=1 ns_op=3556588 alloc_op=753688 malloc_op=3
+--- PASS: TestMA1795SparseTopWork (6.50s)
+PASS
