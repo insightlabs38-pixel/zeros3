@@ -1,3 +1,6 @@
 # MA2465: avoid future-use planning when every reference is unique
 
 The whole-object planner already recognizes a second reference in its ownership pass. If none occurs, preserve the exact physical/group and logical order, use the existing ordered chunk array as the fresh-read list, and assign an identity ordinal/one use for each. Do not bypass union-find/group order or the repeat case. Compare two stock arms, candidate, highly shared controls, and exact synthetic plans across budgets. This is an extracted native planner experiment, not a full store benchmark or external publication of the preview.
+
+## Result
+The 1,200 random/budget comparisons and all three wide controls matched every plan field. At 32,768 entirely disjoint members the method used 9.86 MB versus 13.80 MB in both stock arms (~29% lower), with median CPU 29.9 versus 30.6/32.9 ms; allocation is the stronger result. At 64 disjoint members it saved roughly 4 KiB. The wide partly shared/fully connected cases were essentially unchanged, including A/A variability. Keep the shortcut independent from the prior group-layout change; require native full proof and compose only if the same-format archive and race controls agree.
