@@ -1,0 +1,7 @@
+# MA2330: signed request replay for compact verified sidecars
+
+Runs both MA2328 directory candidates and two incumbent labels with identical DF82/83 config: 8 MiB decoded cache, 1 Gbit shaped loopback, 8 clients, 48 signed GETs per wave, five waves, three interleaved repetitions. Both release families cover exact repeated/rotating 4 KiB ranges and whole reads. Disk cache disabled and index/page/serving caches reset before each trace. The cold range waves verified the intended real index layout was loaded. All 17,280 responses matched expected body and status. Paired median remote GETs and fetched bytes were unchanged for both formats in every cell.
+
+The large parser/lookup improvements from MA2328 were scoped to the metadata directory. Whole-process allocation and CPU timing on actual requests were mixed and often within A/A noise. The dense candidate reduced paired process CPU by about 9–11% in the zstd same-range test, but did not repeat the gain on nginx. No generic end-to-end speedup claimed. Keep dense heads as a compact metadata candidate with real read parity, and corroborate charge/in-memory bounds and normal pack lifecycle before selection. Waiving digests or altering read scope was not tested.
+
+Reproduce via the pinned baseline and MA2318/MA2328 fixtures, then `bash ma2330/run.sh`. Join the ordered compressed/base64 log parts, decode, gunzip, and check the native log SHA. Timing aggregates are paired process totals over test waves, not a cloud network measurement.
