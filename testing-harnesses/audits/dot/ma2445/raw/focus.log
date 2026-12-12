@@ -1,0 +1,48 @@
+=== RUN   TestMA2445MultipartInlineVsPages
+=== RUN   TestMA2445MultipartInlineVsPages/16MiB/false
+    ma2445_test.go:46: MA2445 row shape=16MiB pages=false stage=empty journal=4096 page_files=0 page_bytes=0 store=8192
+    ma2445_test.go:46: MA2445 row shape=16MiB pages=false stage=first journal=24576 page_files=0 page_bytes=0 store=16826368
+    ma2445_test.go:46: MA2445 row shape=16MiB pages=false stage=duplicate journal=49152 page_files=0 page_bytes=0 store=16850944
+    ma2445_test.go:46: MA2445 row shape=16MiB pages=false stage=replace journal=73728 page_files=0 page_bytes=0 store=33673216
+    ma2445_test.go:46: MA2445 row shape=16MiB pages=false stage=loaded journal=98304 page_files=0 page_bytes=0 store=50495488
+    ma2445_test.go:46: MA2445 row shape=16MiB pages=false stage=retired journal=98304 page_files=0 page_bytes=0 store=50515968
+    ma2445_test.go:46: MA2445 row shape=16MiB pages=false stage=checkpoint journal=102400 page_files=0 page_bytes=0 store=50520064
+    ma2445_test.go:46: MA2445 row shape=16MiB pages=false stage=maintenance journal=102400 page_files=0 page_bytes=0 store=16924672
+    ma2445_test.go:46: MA2445 row shape=16MiB pages=false stage=reopen journal=102400 page_files=0 page_bytes=0 store=16924672
+=== RUN   TestMA2445MultipartInlineVsPages/16MiB/true
+    ma2445_test.go:46: MA2445 row shape=16MiB pages=true stage=empty journal=4096 page_files=0 page_bytes=0 store=8192
+    ma2445_test.go:46: MA2445 row shape=16MiB pages=true stage=first journal=20480 page_files=2 page_bytes=16384 store=16822272
+    ma2445_test.go:46: MA2445 row shape=16MiB pages=true stage=duplicate journal=20480 page_files=2 page_bytes=16384 store=16822272
+    ma2445_test.go:46: MA2445 row shape=16MiB pages=true stage=replace journal=36864 page_files=4 page_bytes=32768 store=33636352
+    ma2445_test.go:46: MA2445 row shape=16MiB pages=true stage=loaded journal=53248 page_files=6 page_bytes=49152 store=50450432
+    ma2445_test.go:46: MA2445 row shape=16MiB pages=true stage=retired journal=53248 page_files=6 page_bytes=49152 store=50470912
+    ma2445_test.go:46: MA2445 row shape=16MiB pages=true stage=checkpoint journal=57344 page_files=6 page_bytes=49152 store=50475008
+    ma2445_test.go:46: MA2445 row shape=16MiB pages=true stage=maintenance journal=57344 page_files=6 page_bytes=49152 store=16879616
+    ma2445_test.go:46: MA2445 row shape=16MiB pages=true stage=reopen journal=57344 page_files=6 page_bytes=49152 store=16879616
+=== RUN   TestMA2445MultipartInlineVsPages/72MiB/false
+    ma2445_test.go:46: MA2445 row shape=72MiB pages=false stage=empty journal=4096 page_files=0 page_bytes=0 store=8192
+    ma2445_test.go:46: MA2445 row shape=72MiB pages=false stage=first journal=110592 page_files=0 page_bytes=0 store=75927552
+    ma2445_test.go:46: MA2445 row shape=72MiB pages=false stage=duplicate journal=217088 page_files=0 page_bytes=0 store=76034048
+    ma2445_test.go:46: MA2445 row shape=72MiB pages=false stage=replace journal=319488 page_files=0 page_bytes=0 store=151949312
+    ma2445_test.go:46: MA2445 row shape=72MiB pages=false stage=loaded journal=425984 page_files=0 page_bytes=0 store=227893248
+    ma2445_test.go:46: MA2445 row shape=72MiB pages=false stage=retired journal=425984 page_files=0 page_bytes=0 store=227946496
+    ma2445_test.go:46: MA2445 row shape=72MiB pages=false stage=checkpoint journal=430080 page_files=0 page_bytes=0 store=227950592
+    ma2445_test.go:46: MA2445 row shape=72MiB pages=false stage=maintenance journal=430080 page_files=0 page_bytes=0 store=76324864
+    ma2445_test.go:46: MA2445 row shape=72MiB pages=false stage=reopen journal=430080 page_files=0 page_bytes=0 store=76324864
+=== RUN   TestMA2445MultipartInlineVsPages/72MiB/true
+    ma2445_test.go:46: MA2445 row shape=72MiB pages=true stage=empty journal=4096 page_files=0 page_bytes=0 store=8192
+    ma2445_test.go:46: MA2445 row shape=72MiB pages=true stage=first journal=57344 page_files=3 page_bytes=53248 store=75874304
+    ma2445_test.go:46: MA2445 row shape=72MiB pages=true stage=duplicate journal=57344 page_files=3 page_bytes=53248 store=75874304
+    ma2445_test.go:46: MA2445 row shape=72MiB pages=true stage=replace journal=106496 page_files=6 page_bytes=102400 store=151736320
+    ma2445_test.go:46: MA2445 row shape=72MiB pages=true stage=loaded journal=159744 page_files=9 page_bytes=155648 store=227627008
+    ma2445_test.go:46: MA2445 row shape=72MiB pages=true stage=retired journal=159744 page_files=9 page_bytes=155648 store=227680256
+    ma2445_test.go:46: MA2445 row shape=72MiB pages=true stage=checkpoint journal=163840 page_files=9 page_bytes=155648 store=227684352
+    ma2445_test.go:46: MA2445 row shape=72MiB pages=true stage=maintenance journal=163840 page_files=9 page_bytes=155648 store=76058624
+    ma2445_test.go:46: MA2445 row shape=72MiB pages=true stage=reopen journal=163840 page_files=9 page_bytes=155648 store=76058624
+--- PASS: TestMA2445MultipartInlineVsPages (5.02s)
+    --- PASS: TestMA2445MultipartInlineVsPages/16MiB/false (0.48s)
+    --- PASS: TestMA2445MultipartInlineVsPages/16MiB/true (0.43s)
+    --- PASS: TestMA2445MultipartInlineVsPages/72MiB/false (2.06s)
+    --- PASS: TestMA2445MultipartInlineVsPages/72MiB/true (2.05s)
+PASS
+ok  	zeros3	5.048s
