@@ -39,3 +39,12 @@ multi-pack proofs. Seven focused checks, six race checks, both Linux builds.
 Do not stack it on MA2239; it overlaps MA2239's singleton path. [MA2241](ma2241/README.md)
 has real 4 MiB singleton threshold measurements, not a new default.
 [MA2242](ma2242/README.md) ruled out per-manifest batched locator owner queries.
+
+[MA2250](ma2250/README.md) is the qualified MA2240 alternative that also
+avoids raw record scratch copies. Its pure builder allocations fell by about
+80% on nginx/zstd (MA2246); full apply did not show a comparable latency win
+(MA2243). The 2 MiB singleton bound remains. MA2247 measured the separate
+4 MiB candidate's live buffer lifetime with the origin running in another
+process and a deliberate retention control. Run
+`python3 df81-bounded-summary.py` here to regenerate the paired summary
+for proof thresholds, scratch, live heap and the separate exact sketch patch.

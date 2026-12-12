@@ -1,0 +1,24 @@
+ma2241 logical local reads, independent origin bytes unchanged
+curl 67,159,036 → 29,553,639 alloc ratio 1.029
+nginx 4,942,879 → 4,942,879 alloc ratio 1.074
+zstd 37,808,720 → 9,452,740 alloc ratio 0.986
+ma2243 logical local reads, independent origin bytes unchanged
+curl 29,553,639 → 29,553,639 alloc ratio 1.062
+nginx 4,942,879 → 4,942,879 alloc ratio 0.964
+zstd 9,452,740 → 9,452,740 alloc ratio 0.975
+ma2246 isolated builder
+lzrc alloc ratio 1.000 CPU ratio 0.992
+nginx alloc ratio 0.204 CPU ratio 0.943
+zstd alloc ratio 0.192 CPU ratio 0.919
+ma2247 forced-GC checkpoint live heap, not peak
+curl live_after_put_max threshold -608 retention control +4,209,240
+curl live_after_verify_max threshold +11,856 retention control +4,209,192
+zstd live_after_put_max threshold +58,992 retention control +2,425,552
+zstd live_after_verify_max threshold +59,744 retention control +2,437,224
+ma2249 file-backed extractor CPU
+curl/false 0.686
+curl/true 0.755
+nginx/false 0.689
+nginx/true 0.832
+zstd/false 0.623
+zstd/true 0.757
