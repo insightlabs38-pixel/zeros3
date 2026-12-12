@@ -1,0 +1,34 @@
+File: analysis.test
+Build ID: 1ca2a7e1552c43d9683a01cb539a053a6d7b5f74
+Type: alloc_space
+Time: 2026-12-11 21:51:27 EST
+Active filters:
+   focus=maintainPass
+Showing nodes accounting for 81209.88kB, 47.91% of 169503.33kB total
+Dropped 84 nodes (cum <= 847.52kB)
+Showing top 24 nodes out of 55
+      flat  flat%   sum%        cum   cum%
+30388.05kB 17.93% 17.93% 64258.87kB 37.91%  command-line-arguments.(*Store).carryLivePacksOnce
+ 8286.19kB  4.89% 22.82%  8286.19kB  4.89%  command-line-arguments.mergeLevels.func1 (inline)
+ 7591.10kB  4.48% 27.29%  7591.10kB  4.48%  command-line-arguments.planPackBatches
+ 6442.42kB  3.80% 31.10%  6955.66kB  4.10%  command-line-arguments.(*rcTable).slot
+ 5953.09kB  3.51% 34.61%  6466.12kB  3.81%  command-line-arguments.(*digestTable).put
+    4912kB  2.90% 37.51% 13310.19kB  7.85%  command-line-arguments.mergeLevels
+    3496kB  2.06% 39.57%     3752kB  2.21%  command-line-arguments.readPackLayout.func1
+ 2049.02kB  1.21% 40.78%  2049.02kB  1.21%  command-line-arguments.init.func16
+ 1796.07kB  1.06% 41.84%  1796.07kB  1.06%  bufio.NewReaderSize (inline)
+    1704kB  1.01% 42.84%  1964.19kB  1.16%  command-line-arguments.(*Store).newPackBuilder
+    1584kB  0.93% 43.78%  3121.02kB  1.84%  command-line-arguments.(*packBuilder).Finish
+    1584kB  0.93% 44.71% 14975.86kB  8.84%  command-line-arguments.(*packState).addRecords
+ 1225.07kB  0.72% 45.43%  2323.26kB  1.37%  command-line-arguments.(*Store).analyzeManifest
+    1096kB  0.65% 46.08%     1096kB  0.65%  os.readFileContents
+    1024kB   0.6% 46.68%     1152kB  0.68%  command-line-arguments.ma1804CondemnRows.func1
+  513.24kB   0.3% 46.99%   513.24kB   0.3%  command-line-arguments.(*rcTable).grow (inline)
+  513.03kB   0.3% 47.29%   513.03kB   0.3%  command-line-arguments.(*digestTable).grow (inline)
+     480kB  0.28% 47.57%      480kB  0.28%  command-line-arguments.(*packDigestSet).check
+  310.82kB  0.18% 47.76%   554.32kB  0.33%  command-line-arguments.(*Store).maintainPass.func4 (inline)
+     256kB  0.15% 47.91%     3536kB  2.09%  command-line-arguments.verifyPackFileSeed
+    2.32kB 0.0014% 47.91% 13424.10kB  7.92%  command-line-arguments.(*Store).reachabilityScanOpts.func6
+    1.34kB 0.00079% 47.91% 82385.77kB 48.60%  command-line-arguments.(*Store).maintainPass
+    1.06kB 0.00063% 47.91% 14976.92kB  8.84%  command-line-arguments.(*packState).withPackF
+    1.04kB 0.00061% 47.91%  1648.66kB  0.97%  command-line-arguments.ma1804CondemnRows

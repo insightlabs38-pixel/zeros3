@@ -1,0 +1,7 @@
+=== RUN   TestMA1810StageTightThenRelaxed
+2026/12/11 21:51:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/11 21:51:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma1810_test.go:70: MA1810 row tight_retired=1 tight_written=0 deferred=2 relaxed_retired=2 relaxed_written=82680
+--- PASS: TestMA1810StageTightThenRelaxed (0.02s)
+PASS
+ok  	zeros3	0.025s

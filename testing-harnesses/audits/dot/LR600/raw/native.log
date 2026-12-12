@@ -1,0 +1,45 @@
+=== RUN   TestLR600WindowForecastAgainstStaging
+=== RUN   TestLR600WindowForecastAgainstStaging/lane=0/seed=0
+    lr600_test.go:134: LR600 row lane=0 seed=0 source_live=3214189 rows=65 full_sample=215255 window_sample=131072 prediction=3218689 window_prediction=3218689 guarded_prediction=3218689 actual=3218689 sample_ns=335295 window_ns=220102 stage_ns=12661385
+    lr600_test.go:134: LR600 row lane=0 seed=0 source_live=2623870 rows=55 full_sample=136141 window_sample=131072 prediction=2627690 window_prediction=2627690 guarded_prediction=2627690 actual=2627690 sample_ns=226481 window_ns=314984 stage_ns=7461048
+    lr600_test.go:134: LR600 row lane=0 seed=0 source_live=2755059 rows=57 full_sample=163472 window_sample=131072 prediction=2759015 window_prediction=2759015 guarded_prediction=2759015 actual=2759015 sample_ns=246121 window_ns=188013 stage_ns=6784198
+    lr600_test.go:134: LR600 row lane=0 seed=0 source_live=2952072 rows=67 full_sample=207355 window_sample=131072 prediction=2956708 window_prediction=2956708 guarded_prediction=2956708 actual=2956708 sample_ns=321785 window_ns=285060 stage_ns=5540148
+    lr600_test.go:134: LR600 row lane=0 seed=0 source_live=2230285 rows=46 full_sample=187154 window_sample=131072 prediction=2233493 window_prediction=2233493 guarded_prediction=2233493 actual=2233493 sample_ns=260262 window_ns=294494 stage_ns=5747331
+=== RUN   TestLR600WindowForecastAgainstStaging/lane=0/seed=1
+    lr600_test.go:134: LR600 row lane=0 seed=1 source_live=2623802 rows=54 full_sample=249888 window_sample=131072 prediction=2627554 window_prediction=2627554 guarded_prediction=2627554 actual=2627554 sample_ns=721327 window_ns=170427 stage_ns=6965867
+    lr600_test.go:134: LR600 row lane=0 seed=1 source_live=2951892 rows=62 full_sample=167213 window_sample=131072 prediction=2956188 window_prediction=2956188 guarded_prediction=2956188 actual=2956188 sample_ns=221914 window_ns=248524 stage_ns=7524634
+    lr600_test.go:134: LR600 row lane=0 seed=1 source_live=3214585 rows=76 full_sample=177677 window_sample=131072 prediction=3219833 window_prediction=3219833 guarded_prediction=3219833 actual=3219833 sample_ns=220142 window_ns=281134 stage_ns=8480044
+    lr600_test.go:134: LR600 row lane=0 seed=1 source_live=2755311 rows=64 full_sample=235697 window_sample=131072 prediction=2759743 window_prediction=2759743 guarded_prediction=2759743 actual=2759743 sample_ns=597300 window_ns=321935 stage_ns=8744007
+    lr600_test.go:134: LR600 row lane=0 seed=1 source_live=2230213 rows=44 full_sample=197660 window_sample=131072 prediction=2233285 window_prediction=2233285 guarded_prediction=2233285 actual=2233285 sample_ns=266101 window_ns=291790 stage_ns=4683693
+=== RUN   TestLR600WindowForecastAgainstStaging/lane=1/seed=0
+    lr600_test.go:134: LR600 row lane=1 seed=0 source_live=2628769 rows=32 full_sample=131072 window_sample=131072 prediction=421063 window_prediction=331895 guarded_prediction=594771 actual=267650 sample_ns=1264175 window_ns=1614604 stage_ns=18054217
+    lr600_test.go:134: LR600 row lane=1 seed=0 source_live=2544709 rows=47 full_sample=305838 window_sample=131072 prediction=443114 window_prediction=378560 guarded_prediction=633030 actual=326927 sample_ns=2214337 window_ns=1332008 stage_ns=24844760
+    lr600_test.go:134: LR600 row lane=1 seed=0 source_live=2691861 rows=41 full_sample=212617 window_sample=131072 prediction=425116 window_prediction=311358 guarded_prediction=580544 actual=227973 sample_ns=954969 window_ns=1315672 stage_ns=17229864
+    lr600_test.go:134: LR600 row lane=1 seed=0 source_live=2865560 rows=39 full_sample=131072 window_sample=131072 prediction=206555 window_prediction=324394 guarded_prediction=610950 actual=253288 sample_ns=678252 window_ns=1065796 stage_ns=16399433
+    lr600_test.go:134: LR600 row lane=1 seed=0 source_live=2754035 rows=33 full_sample=150161 window_sample=131072 prediction=302751 window_prediction=378326 guarded_prediction=653729 actual=330599 sample_ns=1623497 window_ns=1084084 stage_ns=18722344
+=== RUN   TestLR600WindowForecastAgainstStaging/lane=1/seed=1
+    lr600_test.go:134: LR600 row lane=1 seed=1 source_live=2736004 rows=38 full_sample=367516 window_sample=131072 prediction=608354 window_prediction=379440 guarded_prediction=653040 actual=206981 sample_ns=2634209 window_ns=1226669 stage_ns=16801643
+    lr600_test.go:134: LR600 row lane=1 seed=1 source_live=2511591 rows=36 full_sample=188209 window_sample=131072 prediction=667280 window_prediction=299173 guarded_prediction=550332 actual=207514 sample_ns=2088597 window_ns=984994 stage_ns=15979036
+    lr600_test.go:134: LR600 row lane=1 seed=1 source_live=2810079 rows=57 full_sample=288765 window_sample=131072 prediction=291306 window_prediction=397772 guarded_prediction=678779 actual=212085 sample_ns=3878625 window_ns=1141680 stage_ns=19365353
+    lr600_test.go:134: LR600 row lane=1 seed=1 source_live=2718803 rows=41 full_sample=131072 window_sample=128949 prediction=86897 window_prediction=353416 guarded_prediction=625296 actual=179273 sample_ns=642498 window_ns=1163473 stage_ns=14798740
+    lr600_test.go:134: LR600 row lane=1 seed=1 source_live=2688354 rows=41 full_sample=200306 window_sample=131072 prediction=239332 window_prediction=277565 guarded_prediction=546400 actual=163196 sample_ns=1520741 window_ns=1125215 stage_ns=24013758
+=== RUN   TestLR600WindowForecastAgainstStaging/lane=2/seed=0
+    lr600_test.go:134: LR600 row lane=2 seed=0 source_live=2754671 rows=48 full_sample=200073 window_sample=131072 prediction=2758015 window_prediction=1800294 guarded_prediction=2075761 actual=1826371 sample_ns=358741 window_ns=823622 stage_ns=14689967
+    lr600_test.go:134: LR600 row lane=2 seed=0 source_live=2951896 rows=63 full_sample=218577 window_sample=131072 prediction=1508651 window_prediction=1982061 guarded_prediction=2277250 actual=1996695 sample_ns=900927 window_ns=862189 stage_ns=23634756
+    lr600_test.go:134: LR600 row lane=2 seed=0 source_live=2623514 rows=46 full_sample=201859 window_sample=131072 prediction=1356828 window_prediction=1858174 guarded_prediction=2120525 actual=1937220 sample_ns=918584 window_ns=532954 stage_ns=11810728
+    lr600_test.go:134: LR600 row lane=2 seed=0 source_live=3214265 rows=68 full_sample=171184 window_sample=131072 prediction=3218969 window_prediction=2578994 guarded_prediction=2900420 actual=2434010 sample_ns=290488 window_ns=614496 stage_ns=14095410
+    lr600_test.go:134: LR600 row lane=2 seed=0 source_live=2229969 rows=39 full_sample=131072 window_sample=131072 prediction=482252 window_prediction=1470623 guarded_prediction=1693619 actual=1635318 sample_ns=1500722 window_ns=602107 stage_ns=9143064
+=== RUN   TestLR600WindowForecastAgainstStaging/lane=2/seed=1
+    lr600_test.go:134: LR600 row lane=2 seed=1 source_live=2623694 rows=51 full_sample=143328 window_sample=131072 prediction=2627242 window_prediction=1899436 guarded_prediction=2161805 actual=1842625 sample_ns=213963 window_ns=594235 stage_ns=15498024
+    lr600_test.go:134: LR600 row lane=2 seed=1 source_live=2754951 rows=54 full_sample=383506 window_sample=131072 prediction=536805 window_prediction=1771627 guarded_prediction=2047122 actual=1830650 sample_ns=2776794 window_ns=725573 stage_ns=16527225
+    lr600_test.go:134: LR600 row lane=2 seed=1 source_live=2951648 rows=57 full_sample=163593 window_sample=131072 prediction=2955604 window_prediction=2120566 guarded_prediction=2415730 actual=2100336 sample_ns=274273 window_ns=388625 stage_ns=9920860
+    lr600_test.go:134: LR600 row lane=2 seed=1 source_live=3214297 rows=68 full_sample=139629 window_sample=131072 prediction=103230 window_prediction=2345437 guarded_prediction=2666866 actual=2311756 sample_ns=558822 window_ns=694787 stage_ns=11020888
+    lr600_test.go:134: LR600 row lane=2 seed=1 source_live=2230037 rows=40 full_sample=207744 window_sample=131072 prediction=2232837 window_prediction=1592657 guarded_prediction=1815660 actual=1555769 sample_ns=330488 window_ns=524040 stage_ns=6813617
+--- PASS: TestLR600WindowForecastAgainstStaging (3.51s)
+    --- PASS: TestLR600WindowForecastAgainstStaging/lane=0/seed=0 (0.78s)
+    --- PASS: TestLR600WindowForecastAgainstStaging/lane=0/seed=1 (0.69s)
+    --- PASS: TestLR600WindowForecastAgainstStaging/lane=1/seed=0 (0.71s)
+    --- PASS: TestLR600WindowForecastAgainstStaging/lane=1/seed=1 (0.43s)
+    --- PASS: TestLR600WindowForecastAgainstStaging/lane=2/seed=0 (0.44s)
+    --- PASS: TestLR600WindowForecastAgainstStaging/lane=2/seed=1 (0.46s)
+PASS

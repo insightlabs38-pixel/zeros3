@@ -1,0 +1,34 @@
+File: analysis.test
+Build ID: 1ca2a7e1552c43d9683a01cb539a053a6d7b5f74
+Type: alloc_space
+Time: 2026-12-11 21:49:48 EST
+Active filters:
+   focus=maintainPass
+Showing nodes accounting for 81976.03kB, 48.18% of 170147.30kB total
+Dropped 76 nodes (cum <= 850.74kB)
+Showing top 24 nodes out of 53
+      flat  flat%   sum%        cum   cum%
+30391.21kB 17.86% 17.86% 64285.25kB 37.78%  command-line-arguments.(*Store).carryLivePacksOnce
+ 8287.25kB  4.87% 22.73%  8287.25kB  4.87%  command-line-arguments.mergeLevels.func1 (inline)
+ 7592.30kB  4.46% 27.19%  7592.30kB  4.46%  command-line-arguments.planPackBatches
+ 6444.28kB  3.79% 30.98%  6955.94kB  4.09%  command-line-arguments.(*rcTable).slot
+ 5952.57kB  3.50% 34.48%  6464.03kB  3.80%  command-line-arguments.(*digestTable).put
+    5288kB  3.11% 37.59%     5672kB  3.33%  command-line-arguments.readPackLayout.func1
+    4912kB  2.89% 40.48% 13311.25kB  7.82%  command-line-arguments.mergeLevels
+ 2049.02kB  1.20% 41.68%  2049.02kB  1.20%  command-line-arguments.init.func16
+ 1796.07kB  1.06% 42.74%  1796.07kB  1.06%  bufio.NewReaderSize (inline)
+    1704kB  1.00% 43.74%  1962.12kB  1.15%  command-line-arguments.(*Store).newPackBuilder
+    1584kB  0.93% 44.67%  3123.22kB  1.84%  command-line-arguments.(*packBuilder).Finish
+    1584kB  0.93% 45.60% 14976.91kB  8.80%  command-line-arguments.(*packState).addRecords
+    1224kB  0.72% 46.32%  2321.10kB  1.36%  command-line-arguments.(*Store).analyzeManifest
+    1096kB  0.64% 46.96%     1096kB  0.64%  os.readFileContents
+  511.66kB   0.3% 47.26%   511.66kB   0.3%  command-line-arguments.(*rcTable).grow (inline)
+  511.45kB   0.3% 47.56%   511.45kB   0.3%  command-line-arguments.(*digestTable).grow (inline)
+     480kB  0.28% 47.85%      480kB  0.28%  command-line-arguments.(*packDigestSet).check
+  308.70kB  0.18% 48.03%   559.50kB  0.33%  command-line-arguments.(*Store).maintainPass.func4 (inline)
+     256kB  0.15% 48.18%  3537.13kB  2.08%  command-line-arguments.verifyPackFileSeed
+    1.34kB 0.00079% 48.18% 83092.97kB 48.84%  command-line-arguments.(*Store).maintainPass
+    1.12kB 0.00066% 48.18% 14978.04kB  8.80%  command-line-arguments.(*packState).withPackF
+    1.04kB 0.00061% 48.18%  2323.24kB  1.37%  command-line-arguments.parallelForState[go.shape.*uint8]
+         0     0% 48.18% 14978.04kB  8.80%  command-line-arguments.(*Store).addPack
+         0     0% 48.18% 64285.25kB 37.78%  command-line-arguments.(*Store).carryLivePacks

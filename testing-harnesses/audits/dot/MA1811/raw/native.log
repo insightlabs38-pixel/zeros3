@@ -1,0 +1,39 @@
+=== RUN   TestMA1811OfflineReplacementFDs
+=== RUN   TestMA1811OfflineReplacementFDs/dead=5/pair=0/mode=0
+    ma1811_test.go:99: MA1811 row dead=5 pair=0 mode=0 alloc=105483864 mallocs=348023 ns=171406813 retired=1 copied=31128 written=4358000 private_opens=0
+=== RUN   TestMA1811OfflineReplacementFDs/dead=5/pair=0/mode=1
+    ma1811_test.go:99: MA1811 row dead=5 pair=0 mode=1 alloc=94517488 mallocs=254621 ns=115541885 retired=1 copied=31128 written=4358000 private_opens=1
+=== RUN   TestMA1811OfflineReplacementFDs/dead=5/pair=1/mode=1
+    ma1811_test.go:99: MA1811 row dead=5 pair=1 mode=1 alloc=94519968 mallocs=254628 ns=145710008 retired=1 copied=31128 written=4358000 private_opens=2
+=== RUN   TestMA1811OfflineReplacementFDs/dead=5/pair=1/mode=0
+    ma1811_test.go:99: MA1811 row dead=5 pair=1 mode=0 alloc=105968208 mallocs=347990 ns=165053012 retired=1 copied=31128 written=4358000 private_opens=0
+=== RUN   TestMA1811OfflineReplacementFDs/dead=5/pair=2/mode=0
+    ma1811_test.go:99: MA1811 row dead=5 pair=2 mode=0 alloc=105970184 mallocs=347991 ns=163613985 retired=1 copied=31128 written=4358000 private_opens=0
+=== RUN   TestMA1811OfflineReplacementFDs/dead=5/pair=2/mode=1
+    ma1811_test.go:99: MA1811 row dead=5 pair=2 mode=1 alloc=94437016 mallocs=254622 ns=258394563 retired=1 copied=31128 written=4358000 private_opens=2
+=== RUN   TestMA1811OfflineReplacementFDs/dead=50/pair=0/mode=0
+    ma1811_test.go:99: MA1811 row dead=50 pair=0 mode=0 alloc=57209624 mallocs=183156 ns=93349187 retired=1 copied=16368 written=2291600 private_opens=0
+=== RUN   TestMA1811OfflineReplacementFDs/dead=50/pair=0/mode=1
+    ma1811_test.go:99: MA1811 row dead=50 pair=0 mode=1 alloc=50925168 mallocs=134062 ns=67169549 retired=1 copied=16368 written=2291600 private_opens=1
+=== RUN   TestMA1811OfflineReplacementFDs/dead=50/pair=1/mode=1
+    ma1811_test.go:99: MA1811 row dead=50 pair=1 mode=1 alloc=50925168 mallocs=134062 ns=83414751 retired=1 copied=16368 written=2291600 private_opens=1
+=== RUN   TestMA1811OfflineReplacementFDs/dead=50/pair=1/mode=0
+    ma1811_test.go:99: MA1811 row dead=50 pair=1 mode=0 alloc=57209600 mallocs=183156 ns=93106219 retired=1 copied=16368 written=2291600 private_opens=0
+=== RUN   TestMA1811OfflineReplacementFDs/dead=50/pair=2/mode=0
+    ma1811_test.go:99: MA1811 row dead=50 pair=2 mode=0 alloc=57211976 mallocs=183164 ns=93997698 retired=1 copied=16368 written=2291600 private_opens=0
+=== RUN   TestMA1811OfflineReplacementFDs/dead=50/pair=2/mode=1
+    ma1811_test.go:99: MA1811 row dead=50 pair=2 mode=1 alloc=50925280 mallocs=134063 ns=69728765 retired=1 copied=16368 written=2291600 private_opens=1
+--- PASS: TestMA1811OfflineReplacementFDs (2.72s)
+    --- PASS: TestMA1811OfflineReplacementFDs/dead=5/pair=0/mode=0 (0.28s)
+    --- PASS: TestMA1811OfflineReplacementFDs/dead=5/pair=0/mode=1 (0.19s)
+    --- PASS: TestMA1811OfflineReplacementFDs/dead=5/pair=1/mode=1 (0.22s)
+    --- PASS: TestMA1811OfflineReplacementFDs/dead=5/pair=1/mode=0 (0.25s)
+    --- PASS: TestMA1811OfflineReplacementFDs/dead=5/pair=2/mode=0 (0.24s)
+    --- PASS: TestMA1811OfflineReplacementFDs/dead=5/pair=2/mode=1 (0.63s)
+    --- PASS: TestMA1811OfflineReplacementFDs/dead=50/pair=0/mode=0 (0.16s)
+    --- PASS: TestMA1811OfflineReplacementFDs/dead=50/pair=0/mode=1 (0.15s)
+    --- PASS: TestMA1811OfflineReplacementFDs/dead=50/pair=1/mode=1 (0.14s)
+    --- PASS: TestMA1811OfflineReplacementFDs/dead=50/pair=1/mode=0 (0.16s)
+    --- PASS: TestMA1811OfflineReplacementFDs/dead=50/pair=2/mode=0 (0.16s)
+    --- PASS: TestMA1811OfflineReplacementFDs/dead=50/pair=2/mode=1 (0.13s)
+PASS
