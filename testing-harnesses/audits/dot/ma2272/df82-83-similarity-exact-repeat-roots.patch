@@ -1,0 +1,36 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -100610,6 +100610,14 @@
+ 	r.arena = append(r.arena, uuid...)
+ }
+ 
++// compactExactManifestRoots is for a full similarity build, not the
++// refresh-path counting or liveness policies. Call on UUID-sorted roots.
++func (r *authRoots) compactExactManifestRoots() {
++	r.refs = slices.CompactFunc(r.refs, func(a, b authRootRef) bool {
++		return a.sha == b.sha && bytes.Equal(r.arena[a.off:a.off+uint32(a.n)], r.arena[b.off:b.off+uint32(b.n)])
++	})
++}
++
+ func (r *authRoots) len() int { return len(r.refs) }
+ 
+ func (r *authRoots) uuid(i int) string {
+@@ -100757,6 +100765,9 @@
+ 	if err != nil {
+ 		return report, err
+ 	}
++	// Roots are sorted under the exclusive store lock. The same
++	// durable manifest identity can be reached from several snapshots.
++	roots.compactExactManifestRoots()
+ 	return s.writeAuthSimilarityStage(report, roots, nil, nil, false)
+ }
+ 
+@@ -107547,7 +107558,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "20bdaf881ac64920ae74da7e42ae95c93b6faee6f4f60e5071396949181a4894"
++const rgProducerSource = "28a458174ee31a6a0f32f3fdc48b8c03db5b8b89363a1fe8874ee27bb85dbf5a"
+ 
+ // END rgProducerSource
+ 

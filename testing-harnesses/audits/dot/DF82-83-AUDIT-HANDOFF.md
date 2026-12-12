@@ -23,3 +23,7 @@ uses the newer caller and graph tests rather than changing another branch.
   and raw byte views rebased on the integrated pin; exact 192 signed
   ranges, native histories, relevant graph checks, race and both builds.
   This is not a new timing or peak-memory measurement.
+- [MA2272](ma2272/README.md): skip only exact repeated manifest identities
+  after sorting during full exclusive similarity rebuilds. Rolling snapshots
+  kept all distinct roots and index bytes; refresh-path accounting is not
+  altered. Independent patch against the same pin.

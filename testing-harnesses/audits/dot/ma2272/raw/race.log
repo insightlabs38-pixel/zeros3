@@ -1,0 +1,65 @@
+=== RUN   TestMA2272ActualSimilarityIndexBuild
+=== RUN   TestMA2272ActualSimilarityIndexBuild/stable
+    ma2272_test.go:130: MA2272 row lane=stable rep=0 mode=0 logical=532416 objects=128 runs=1 cpu=764166000 wall=613980709 alloc=55438696 roots_before=1664 roots_after=1664 catalog=ee88603735177c3d3a41f5b8c6c870909ca33a619ea3e192e8cdba0fcbd1a732
+    ma2272_test.go:130: MA2272 row lane=stable rep=0 mode=1 logical=532416 objects=128 runs=1 cpu=235368000 wall=194733273 alloc=58826528 roots_before=1664 roots_after=128 catalog=ee88603735177c3d3a41f5b8c6c870909ca33a619ea3e192e8cdba0fcbd1a732
+    ma2272_test.go:130: MA2272 row lane=stable rep=1 mode=1 logical=532416 objects=128 runs=1 cpu=159434000 wall=125987145 alloc=47296320 roots_before=1664 roots_after=128 catalog=ee88603735177c3d3a41f5b8c6c870909ca33a619ea3e192e8cdba0fcbd1a732
+    ma2272_test.go:130: MA2272 row lane=stable rep=1 mode=0 logical=532416 objects=128 runs=1 cpu=177892000 wall=153114404 alloc=44878768 roots_before=1664 roots_after=1664 catalog=ee88603735177c3d3a41f5b8c6c870909ca33a619ea3e192e8cdba0fcbd1a732
+    ma2272_test.go:130: MA2272 row lane=stable rep=2 mode=0 logical=532416 objects=128 runs=1 cpu=174557000 wall=157805948 alloc=38693616 roots_before=1664 roots_after=1664 catalog=ee88603735177c3d3a41f5b8c6c870909ca33a619ea3e192e8cdba0fcbd1a732
+    ma2272_test.go:130: MA2272 row lane=stable rep=2 mode=1 logical=532416 objects=128 runs=1 cpu=127640000 wall=107084340 alloc=53384872 roots_before=1664 roots_after=128 catalog=ee88603735177c3d3a41f5b8c6c870909ca33a619ea3e192e8cdba0fcbd1a732
+    ma2272_test.go:130: MA2272 row lane=stable rep=3 mode=1 logical=532416 objects=128 runs=1 cpu=121801000 wall=105048585 alloc=35304088 roots_before=1664 roots_after=128 catalog=ee88603735177c3d3a41f5b8c6c870909ca33a619ea3e192e8cdba0fcbd1a732
+    ma2272_test.go:130: MA2272 row lane=stable rep=3 mode=0 logical=532416 objects=128 runs=1 cpu=161856000 wall=141123866 alloc=41570624 roots_before=1664 roots_after=1664 catalog=ee88603735177c3d3a41f5b8c6c870909ca33a619ea3e192e8cdba0fcbd1a732
+    ma2272_test.go:130: MA2272 row lane=stable rep=4 mode=0 logical=532416 objects=128 runs=1 cpu=154106000 wall=134260058 alloc=44812056 roots_before=1664 roots_after=1664 catalog=ee88603735177c3d3a41f5b8c6c870909ca33a619ea3e192e8cdba0fcbd1a732
+    ma2272_test.go:130: MA2272 row lane=stable rep=4 mode=1 logical=532416 objects=128 runs=1 cpu=132370000 wall=110277966 alloc=39758896 roots_before=1664 roots_after=128 catalog=ee88603735177c3d3a41f5b8c6c870909ca33a619ea3e192e8cdba0fcbd1a732
+=== RUN   TestMA2272ActualSimilarityIndexBuild/rolling
+    ma2272_test.go:130: MA2272 row lane=rolling rep=0 mode=0 logical=2129664 objects=512 runs=1 cpu=1358987000 wall=1083640277 alloc=187982720 roots_before=2048 roots_after=2048 catalog=cf577cff5ceb57d65f3d18d51eeff4f2eecfd85d2832cb41544675a604323461
+    ma2272_test.go:130: MA2272 row lane=rolling rep=0 mode=1 logical=2129664 objects=512 runs=1 cpu=442818000 wall=347696815 alloc=190969840 roots_before=2048 roots_after=512 catalog=cf577cff5ceb57d65f3d18d51eeff4f2eecfd85d2832cb41544675a604323461
+    ma2272_test.go:130: MA2272 row lane=rolling rep=1 mode=1 logical=2129664 objects=512 runs=1 cpu=329991000 wall=261360482 alloc=160520304 roots_before=2048 roots_after=512 catalog=cf577cff5ceb57d65f3d18d51eeff4f2eecfd85d2832cb41544675a604323461
+    ma2272_test.go:130: MA2272 row lane=rolling rep=1 mode=0 logical=2129664 objects=512 runs=1 cpu=326589000 wall=274038693 alloc=153932080 roots_before=2048 roots_after=2048 catalog=cf577cff5ceb57d65f3d18d51eeff4f2eecfd85d2832cb41544675a604323461
+    ma2272_test.go:130: MA2272 row lane=rolling rep=2 mode=0 logical=2129664 objects=512 runs=1 cpu=306603000 wall=257293442 alloc=158509848 roots_before=2048 roots_after=2048 catalog=cf577cff5ceb57d65f3d18d51eeff4f2eecfd85d2832cb41544675a604323461
+    ma2272_test.go:130: MA2272 row lane=rolling rep=2 mode=1 logical=2129664 objects=512 runs=1 cpu=275083000 wall=227373089 alloc=156472744 roots_before=2048 roots_after=512 catalog=cf577cff5ceb57d65f3d18d51eeff4f2eecfd85d2832cb41544675a604323461
+    ma2272_test.go:130: MA2272 row lane=rolling rep=3 mode=1 logical=2129664 objects=512 runs=1 cpu=278872000 wall=229468419 alloc=145975072 roots_before=2048 roots_after=512 catalog=cf577cff5ceb57d65f3d18d51eeff4f2eecfd85d2832cb41544675a604323461
+    ma2272_test.go:130: MA2272 row lane=rolling rep=3 mode=0 logical=2129664 objects=512 runs=1 cpu=1087926000 wall=863802566 alloc=177398048 roots_before=2048 roots_after=2048 catalog=cf577cff5ceb57d65f3d18d51eeff4f2eecfd85d2832cb41544675a604323461
+    ma2272_test.go:130: MA2272 row lane=rolling rep=4 mode=0 logical=2129664 objects=512 runs=1 cpu=326683000 wall=276219859 alloc=146413296 roots_before=2048 roots_after=2048 catalog=cf577cff5ceb57d65f3d18d51eeff4f2eecfd85d2832cb41544675a604323461
+    ma2272_test.go:130: MA2272 row lane=rolling rep=4 mode=1 logical=2129664 objects=512 runs=1 cpu=317668000 wall=251911500 alloc=168552920 roots_before=2048 roots_after=512 catalog=cf577cff5ceb57d65f3d18d51eeff4f2eecfd85d2832cb41544675a604323461
+=== RUN   TestMA2272ActualSimilarityIndexBuild/same-body-distinct-manifests
+    ma2272_test.go:130: MA2272 row lane=same-body-distinct-manifests rep=0 mode=0 logical=525248 objects=16 runs=1 cpu=10204000 wall=8472729 alloc=4007200 roots_before=128 roots_after=128 catalog=12102a665c61ddb6514dda6a964545dd1c07cc708d89aceb46de425ed4f52962
+    ma2272_test.go:130: MA2272 row lane=same-body-distinct-manifests rep=0 mode=1 logical=525248 objects=16 runs=1 cpu=10978000 wall=8470997 alloc=4842424 roots_before=128 roots_after=128 catalog=12102a665c61ddb6514dda6a964545dd1c07cc708d89aceb46de425ed4f52962
+    ma2272_test.go:130: MA2272 row lane=same-body-distinct-manifests rep=1 mode=1 logical=525248 objects=16 runs=1 cpu=20854000 wall=13939520 alloc=13670112 roots_before=128 roots_after=128 catalog=12102a665c61ddb6514dda6a964545dd1c07cc708d89aceb46de425ed4f52962
+    ma2272_test.go:130: MA2272 row lane=same-body-distinct-manifests rep=1 mode=0 logical=525248 objects=16 runs=1 cpu=12152000 wall=9202621 alloc=6050568 roots_before=128 roots_after=128 catalog=12102a665c61ddb6514dda6a964545dd1c07cc708d89aceb46de425ed4f52962
+    ma2272_test.go:130: MA2272 row lane=same-body-distinct-manifests rep=2 mode=0 logical=525248 objects=16 runs=1 cpu=17477000 wall=12104587 alloc=7107376 roots_before=128 roots_after=128 catalog=12102a665c61ddb6514dda6a964545dd1c07cc708d89aceb46de425ed4f52962
+    ma2272_test.go:130: MA2272 row lane=same-body-distinct-manifests rep=2 mode=1 logical=525248 objects=16 runs=1 cpu=14209000 wall=10319295 alloc=9466960 roots_before=128 roots_after=128 catalog=12102a665c61ddb6514dda6a964545dd1c07cc708d89aceb46de425ed4f52962
+    ma2272_test.go:130: MA2272 row lane=same-body-distinct-manifests rep=3 mode=1 logical=525248 objects=16 runs=1 cpu=9602000 wall=7916371 alloc=5274248 roots_before=128 roots_after=128 catalog=12102a665c61ddb6514dda6a964545dd1c07cc708d89aceb46de425ed4f52962
+    ma2272_test.go:130: MA2272 row lane=same-body-distinct-manifests rep=3 mode=0 logical=525248 objects=16 runs=1 cpu=10207000 wall=8072897 alloc=6058768 roots_before=128 roots_after=128 catalog=12102a665c61ddb6514dda6a964545dd1c07cc708d89aceb46de425ed4f52962
+    ma2272_test.go:130: MA2272 row lane=same-body-distinct-manifests rep=4 mode=0 logical=525248 objects=16 runs=1 cpu=9272000 wall=8039055 alloc=5009936 roots_before=128 roots_after=128 catalog=12102a665c61ddb6514dda6a964545dd1c07cc708d89aceb46de425ed4f52962
+    ma2272_test.go:130: MA2272 row lane=same-body-distinct-manifests rep=4 mode=1 logical=525248 objects=16 runs=1 cpu=8154000 wall=7098016 alloc=4223440 roots_before=128 roots_after=128 catalog=12102a665c61ddb6514dda6a964545dd1c07cc708d89aceb46de425ed4f52962
+--- PASS: TestMA2272ActualSimilarityIndexBuild (7.19s)
+    --- PASS: TestMA2272ActualSimilarityIndexBuild/stable (2.24s)
+    --- PASS: TestMA2272ActualSimilarityIndexBuild/rolling (4.79s)
+    --- PASS: TestMA2272ActualSimilarityIndexBuild/same-body-distinct-manifests (0.16s)
+=== RUN   TestMA2272ExactRootEquality
+--- PASS: TestMA2272ExactRootEquality (0.00s)
+=== RUN   TestDF82GraphRepresentationRoots
+    zeros3_df82_test.go:737: none: rebuild: no graph, 6 live roots, 0 orphan roots
+    zeros3_df82_test.go:737: add: delta, 7 live roots, 0 orphan roots
+    zeros3_df82_test.go:737: overwrite: delta, 8 live roots, 0 orphan roots
+    zeros3_df82_test.go:737: retire-root: delta, 7 live roots, 0 orphan roots
+    zeros3_df82_test.go:737: rebuild-root: delta, 8 live roots, 0 orphan roots
+    zeros3_df82_test.go:737: snapshot: delta, 8 live roots, 0 orphan roots
+    zeros3_df82_test.go:737: delete: delta, 8 live roots, 0 orphan roots
+    zeros3_df82_test.go:737: prune: delta, 7 live roots, 1 orphan roots
+    zeros3_df82_test.go:737: snapshot-drop: delta, 6 live roots, 2 orphan roots
+    zeros3_df82_test.go:737: gc: delta, 6 live roots, 0 orphan roots
+    zeros3_df82_test.go:737: reopen: rebuild: no graph, 6 live roots, 0 orphan roots
+    zeros3_df82_test.go:737: after-reopen: delta, 7 live roots, 0 orphan roots
+    zeros3_df49_test.go:57: pack usages: 117 incremental, verified against the full walk
+--- PASS: TestDF82GraphRepresentationRoots (1.89s)
+=== RUN   TestAuthoritySimilarityStage
+=== RUN   TestAuthoritySimilarityStage/interrupted-publish
+--- PASS: TestAuthoritySimilarityStage (0.01s)
+    --- PASS: TestAuthoritySimilarityStage/interrupted-publish (0.00s)
+=== RUN   TestAuthoritySimilaritySnapshotPinsAndReactivation
+--- PASS: TestAuthoritySimilaritySnapshotPinsAndReactivation (0.02s)
+=== RUN   TestAuthoritySimilarityRebuildAfterIndexLoss
+--- PASS: TestAuthoritySimilarityRebuildAfterIndexLoss (0.01s)
+PASS
+ok  	zeros3	10.150s
