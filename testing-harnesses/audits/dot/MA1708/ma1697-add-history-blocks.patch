@@ -1,0 +1,131 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -37414,6 +37414,68 @@
+ 	return steps, s.nsFailed(v.err)
+ }
+ 
++// appendHistoryReachSteps stages tested 512-row blocks and flattens once.
++func (s *Store) appendHistoryReachSteps(steps []reachStep) ([]reachStep, error) {
++	s.mu.Lock()
++	v, release, err := s.nsHistoryView("")
++	s.mu.Unlock()
++	if err != nil {
++		return nil, err
++	}
++	defer release()
++	const block = 512
++	{ // Use the original gather when there may be fewer than one block of live rows.
++		remaining := 0
++		if v.base.t != nil {
++			remaining = v.base.t.dir.Rows
++		}
++		for _, l := range v.layers {
++			for _, b := range l.blocks {
++				remaining -= len(b)
++			}
++		}
++		if remaining < block {
++			old, err := s.collectHistory(v)
++			if err != nil {
++				return nil, err
++			}
++			for _, o := range old {
++				e := o.entry
++				steps = append(steps, reachStep{kind: stepManifest, scope: scopeHistory, bucket: o.bucket, key: o.key, key2: e.versionID, uuid: e.manifestUUID, sha: e.manifestSHA256})
++			}
++			return steps, nil
++		}
++	}
++	var blocks [][]reachStep
++	n := 0
++	for v.next() {
++		list, err := v.value()
++		if err != nil {
++			return nil, s.nsFailed(err)
++		}
++		bucket, key, _ := strings.Cut(string(v.key), "\x00")
++		for _, e := range list {
++			if n%block == 0 {
++				blocks = append(blocks, make([]reachStep, block))
++			}
++			blocks[len(blocks)-1][n%block] = reachStep{kind: stepManifest, scope: scopeHistory, bucket: bucket, key: key, key2: e.versionID, uuid: e.manifestUUID, sha: e.manifestSHA256}
++			n++
++		}
++	}
++	if err := s.nsFailed(v.err); err != nil {
++		return nil, err
++	}
++	if n == 0 {
++		return steps, nil
++	}
++	out := make([]reachStep, len(steps)+n)
++	off := copy(out, steps)
++	for _, b := range blocks {
++		off += copy(out[off:], b)
++	}
++	return out, nil
++}
++
+ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
+ 	deep, obs := o.deep, o.obs
+ 	res := reachabilityResult{
+@@ -37525,25 +37587,33 @@
+ 			steps = append(steps, reachStep{kind: stepManifest, scope: scopeSnapshot, bucket: snap.SourceBucket, key: se.Key, key2: snap.SnapshotID, uuid: se.ManifestUUID, sha: sum})
+ 		}
+ 	}
+-	var histObjs []historyNamespaceObject
+-	if o.mark != nil {
+-		histObjs, err = s.collectHistory(o.mark.ep.hist)
++	if o.mark == nil && obs == nil {
++		steps, err = s.appendHistoryReachSteps(steps)
++		if err != nil {
++			return reachabilityResult{}, err
++		}
+ 	} else {
+-		histObjs, err = s.snapshotHistory()
+-	}
+-	if err != nil {
+-		return reachabilityResult{}, err
+-	}
+-	if obs != nil { // newest retained version first
+-		sort.Slice(histObjs, func(i, j int) bool {
+-			a, b := histObjs[i], histObjs[j]
+-			return cmp.Or(cmp.Compare(a.bucket, b.bucket), cmp.Compare(a.key, b.key), cmp.Compare(b.entry.seq, a.entry.seq)) < 0
+-		})
+-	}
+-	for _, o := range histObjs {
+-		steps = append(steps, reachStep{kind: stepManifest, scope: scopeHistory, bucket: o.bucket, key: o.key, key2: o.entry.versionID, uuid: o.entry.manifestUUID, sha: o.entry.manifestSHA256})
++		var histObjs []historyNamespaceObject
++		if o.mark != nil {
++			histObjs, err = s.collectHistory(o.mark.ep.hist)
++		} else {
++			histObjs, err = s.snapshotHistory()
++		}
++		if err != nil {
++			return reachabilityResult{}, err
++		}
++		if obs != nil { // newest retained version first
++			sort.Slice(histObjs, func(i, j int) bool {
++				a, b := histObjs[i], histObjs[j]
++				return cmp.Or(cmp.Compare(a.bucket, b.bucket), cmp.Compare(a.key, b.key), cmp.Compare(b.entry.seq, a.entry.seq)) < 0
++			})
++		}
++		for _, o := range histObjs {
++			steps = append(steps, reachStep{kind: stepManifest, scope: scopeHistory, bucket: o.bucket, key: o.key, key2: o.entry.versionID, uuid: o.entry.manifestUUID, sha: o.entry.manifestSHA256})
++		}
++		histObjs = nil
++
+ 	}
+-	histObjs = nil
+ 
+ 	// Stage 2: analyse each distinct manifest UUID once, a block at a time. The
+ 	// digest the journal recorded for the first root that names a UUID is the one
+@@ -106004,7 +106074,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "8b9e9ce28d8756ee3b78b93a04c07f32540dfbc54032fed7a622b3a126a4c6bc"
++const rgProducerSource = "519c9ca5aa238bb2444e11d70dca655929fe70b9f000238eb62947c099922317"
+ 
+ // END rgProducerSource
+ 

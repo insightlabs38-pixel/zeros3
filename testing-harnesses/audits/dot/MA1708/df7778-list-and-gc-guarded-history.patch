@@ -1,0 +1,499 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -9832,7 +9832,11 @@
+ // is only a way to read bytes: every record is still checked against its header
+ // and digest, and the cache drops every handle whenever the pack snapshot changes.
+ type packHandles struct {
+-	st *packState
++	// A private synchronous consumer may loan one reusable record buffer.
++	// Any raw payload returned through it expires when the next read starts.
++	recordScratch  *[]byte
++	decodedScratch *[]byte
++	st             *packState
+ 	// fds: a serving read borrows descriptors from the store's cache
+ 	// (section 4c) instead of opening its own (DF55: a GET whose manifest is a
+ 	// segment record opened and closed the segment every time).
+@@ -9922,6 +9926,19 @@
+ 	return st.readPackedRecord(sum, loc, h, tr, false)
+ }
+ 
++// A synchronous borrower owns this buffer and caps its retained capacity.
++const recordScratchMax = 64 << 10
++
++func takeRecordScratch(p *[]byte, n int) []byte {
++	if n > recordScratchMax {
++		return make([]byte, n)
++	}
++	if cap(*p) < n {
++		*p = make([]byte, min(recordScratchMax, max(n, 2*cap(*p))))
++	}
++	return (*p)[:n]
++}
++
+ func (st *packState) readPackedRecord(sum [32]byte, loc packLoc, h *packHandles, tr *packTrace, deferRawHash bool) ([]byte, error) {
+ 	if int(loc.pack) >= len(st.packs) {
+ 		return nil, fmt.Errorf("pack: locator for chunk %x is from a replaced pack set", sum)
+@@ -9942,7 +9959,14 @@
+ 	}
+ 	e := st.locEntry(sum, loc)
+ 	rh := e.recHdr()
+-	buf := make([]byte, rh+int64(loc.stored))
++	n := rh + int64(loc.stored)
++	var buf []byte
++	if h != nil && h.recordScratch != nil && n <= recordScratchMax {
++		p := h.recordScratch
++		buf = takeRecordScratch(p, int(n))
++	} else {
++		buf = make([]byte, n)
++	}
+ 	if _, err := f.ReadAt(buf, int64(loc.off)-rh); err != nil {
+ 		h.close()
+ 		return nil, fmt.Errorf("pack: reading chunk %x: %w", sum, err)
+@@ -9963,9 +9987,16 @@
+ 	}
+ 	// Maintenance and verification read through handles and also prove a blocked record's table.
+ 	maint := h != nil && h.fds == nil
+-	data, err := decodePackPayloadD(loc.codec, buf[rh:], loc.logical, sum, nil, st.dictFor(loc.pack), maint)
++	var decoded []byte
++	if h != nil && h.decodedScratch != nil && loc.logical <= recordScratchMax &&
++		(loc.codec == packCodecDeflate || loc.codec == packCodecPreset || isBlockedCodec(loc.codec)) {
++		// Do not alias the stored record: refetch verifies into the same two
++		// separate request buffers if a read has to be retried.
++		decoded = takeRecordScratch(h.decodedScratch, int(loc.logical))
++	}
++	data, err := decodePackPayloadD(loc.codec, buf[rh:], loc.logical, sum, decoded, st.dictFor(loc.pack), maint)
+ 	if err != nil && f.refetch(buf, int64(loc.off)-rh, func() bool {
+-		data, err = decodePackPayloadD(loc.codec, buf[rh:], loc.logical, sum, nil, st.dictFor(loc.pack), maint)
++		data, err = decodePackPayloadD(loc.codec, buf[rh:], loc.logical, sum, decoded, st.dictFor(loc.pack), maint)
+ 		return err == nil
+ 	}) {
+ 		err = nil
+@@ -23200,20 +23231,28 @@
+ }
+ 
+ func (g *nsGen) decodeObject(payload []byte) (*objectEntry, error) {
++	e := new(objectEntry)
++	if err := g.decodeObjectInto(payload, e); err != nil {
++		return nil, err
++	}
++	return e, nil
++}
++
++func (g *nsGen) decodeObjectInto(payload []byte, e *objectEntry) error {
+ 	r := nsReader{b: payload, strs: g.strs}
+-	e := &objectEntry{contentType: r.ref()}
++	*e = objectEntry{contentType: r.ref()}
+ 	flags := r.take(1)
+ 	if r.err != nil {
+-		return nil, r.err
++		return r.err
+ 	}
+ 	copy(e.manifestSHA256[:], r.take(sha256.Size))
+ 	e.size = int64(r.uv())
+ 	e.seq = r.uv()
+ 	e.manifestUUID, e.etag = r.identity(flags[0])
+ 	if r.err != nil || len(r.b) != 0 || e.size < 0 {
+-		return nil, errNSCorrupt
++		return errNSCorrupt
+ 	}
+-	return e, nil
++	return nil
+ }
+ 
+ func (d *nsDict) appendHistory(b []byte, list []*historyVersionEntry) ([]byte, error) {
+@@ -28540,7 +28579,7 @@
+ 	if isBinaryManifest(data) {
+ 		man, _, err = decodeBinaryManifestCore(data, refs, text)
+ 	} else {
+-		err = json.Unmarshal(data, &man)
++		man, err = decodeLegacyManifestValue(data)
+ 	}
+ 	if err != nil {
+ 		return manifestV1{}, manifestUnavailable(fmt.Errorf("manifest %s is corrupt: %w", id, err))
+@@ -28551,6 +28590,14 @@
+ 	return man, nil
+ }
+ 
++// Keep the legacy generic JSON target separate: compact reads should not
++// allocate a manifest just because this other branch passes one to Unmarshal.
++func decodeLegacyManifestValue(data []byte) (manifestV1, error) {
++	var m manifestV1
++	err := json.Unmarshal(data, &m)
++	return m, err
++}
++
+ // manifestCreatedAt is an object's creation time, which only its manifest
+ // records. A listing visits many manifests once, so it uses a cached entry when
+ // there is one but never inserts: a scan must not evict the working set. h
+@@ -29145,10 +29192,16 @@
+ 		}
+ 	}
+ 	s.mu.Lock()
+-	if _, ok := s.buckets[bucket]; !ok {
++	be, ok := s.buckets[bucket]
++	if !ok {
+ 		s.mu.Unlock()
+ 		return page, errNoSuchBucket
+ 	}
++	// Only a plain first page can price the candidate count without a scan.
++	n := 0
++	if prefix == "" && delimiter == "" && startAfterKey == "" {
++		n = min(1000, maxKeys, be.count)
++	}
+ 	view, release, err := s.nsObjectView(from)
+ 	s.mu.Unlock()
+ 	if err != nil {
+@@ -29159,6 +29212,10 @@
+ 		return page, nil
+ 	}
+ 
++	if n > 0 {
++		page.contents = make([]listedObject, 0, n)
++	}
++
+ 	var lastGroup, last []byte
+ 	haveGroup, folded := false, 0
+ 	for view.next() {
+@@ -33269,6 +33326,11 @@
+ 		b = xmlAppendElem(b, "NextContinuationToken", encodeContinuationToken(page.lastConsumedKey))
+ 	}
+ 	h := &packHandles{fds: &srv.store.fds}
++	var scratch, decoded []byte
++	if len(page.contents) >= 16 {
++		h.recordScratch = &scratch
++		h.decodedScratch = &decoded
++	}
+ 	for _, obj := range page.contents {
+ 		createdAt, merr := srv.store.manifestCreatedAt(obj.entry, h)
+ 		if merr != nil {
+@@ -37315,6 +37377,105 @@
+ 	jEnd  int64 // the journal is validated up to here: later frames may be in flight
+ }
+ 
++func (s *Store) currentReachSteps() ([]reachStep, error) {
++	s.mu.Lock()
++	v, release, err := s.nsObjectView("")
++	// Buckets and the pinned view represent the same instant.
++	hint := 0
++	for _, b := range s.buckets {
++		if b.count > 0 && b.count <= math.MaxInt-hint {
++			hint += b.count
++		}
++	}
++	s.mu.Unlock()
++	if err != nil {
++		return nil, err
++	}
++	defer release()
++	var steps []reachStep
++	if hint > 0 {
++		steps = make([]reachStep, 0, hint)
++	}
++	var row objectEntry
++	for v.next() {
++		var e *objectEntry
++		if v.from < 0 {
++			err = v.base.t.g.decodeObjectInto(v.payload, &row)
++			e = &row
++		} else {
++			e, err = v.value()
++		}
++		if err != nil {
++			return nil, s.nsFailed(err)
++		}
++		bucket, key, _ := strings.Cut(string(v.key), "\x00")
++		steps = append(steps, reachStep{kind: stepManifest, scope: scopeCurrent, bucket: bucket, key: key, uuid: e.manifestUUID, sha: e.manifestSHA256, size: e.size})
++	}
++	return steps, s.nsFailed(v.err)
++}
++
++// appendHistoryReachSteps stages tested 512-row blocks and flattens once.
++func (s *Store) appendHistoryReachSteps(steps []reachStep) ([]reachStep, error) {
++	s.mu.Lock()
++	v, release, err := s.nsHistoryView("")
++	s.mu.Unlock()
++	if err != nil {
++		return nil, err
++	}
++	defer release()
++	const block = 512
++	{ // Use the original gather when there may be fewer than one block of live rows.
++		remaining := 0
++		if v.base.t != nil {
++			remaining = v.base.t.dir.Rows
++		}
++		for _, l := range v.layers {
++			for _, b := range l.blocks {
++				remaining -= len(b)
++			}
++		}
++		if remaining < block {
++			old, err := s.collectHistory(v)
++			if err != nil {
++				return nil, err
++			}
++			for _, o := range old {
++				e := o.entry
++				steps = append(steps, reachStep{kind: stepManifest, scope: scopeHistory, bucket: o.bucket, key: o.key, key2: e.versionID, uuid: e.manifestUUID, sha: e.manifestSHA256})
++			}
++			return steps, nil
++		}
++	}
++	var blocks [][]reachStep
++	n := 0
++	for v.next() {
++		list, err := v.value()
++		if err != nil {
++			return nil, s.nsFailed(err)
++		}
++		bucket, key, _ := strings.Cut(string(v.key), "\x00")
++		for _, e := range list {
++			if n%block == 0 {
++				blocks = append(blocks, make([]reachStep, block))
++			}
++			blocks[len(blocks)-1][n%block] = reachStep{kind: stepManifest, scope: scopeHistory, bucket: bucket, key: key, key2: e.versionID, uuid: e.manifestUUID, sha: e.manifestSHA256}
++			n++
++		}
++	}
++	if err := s.nsFailed(v.err); err != nil {
++		return nil, err
++	}
++	if n == 0 {
++		return steps, nil
++	}
++	out := make([]reachStep, len(steps)+n)
++	off := copy(out, steps)
++	for _, b := range blocks {
++		off += copy(out[off:], b)
++	}
++	return out, nil
++}
++
+ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
+ 	deep, obs := o.deep, o.obs
+ 	res := reachabilityResult{
+@@ -37348,25 +37509,33 @@
+ 	var steps []reachStep
+ 	var ups []*multipartUpload // multipart steps point here
+ 	var issues []VerifyIssue   // so do issue steps
+-	var curObjs []namespaceObject
+-	if o.mark != nil {
+-		curObjs, err = s.collectObjects(o.mark.ep.objs)
++	if o.mark == nil && obs == nil {
++		steps, err = s.currentReachSteps()
++		if err != nil {
++			return reachabilityResult{}, err
++		}
+ 	} else {
+-		curObjs, err = s.snapshotNamespace()
+-	}
+-	if err != nil {
+-		return reachabilityResult{}, err
+-	}
+-	if obs != nil {
+-		sort.Slice(curObjs, func(i, j int) bool {
+-			return cmp.Or(cmp.Compare(curObjs[i].bucket, curObjs[j].bucket), cmp.Compare(curObjs[i].key, curObjs[j].key)) < 0
+-		})
+-	}
+-	steps = make([]reachStep, 0, len(curObjs))
+-	for _, o := range curObjs {
+-		steps = append(steps, reachStep{kind: stepManifest, scope: scopeCurrent, bucket: o.bucket, key: o.key, uuid: o.entry.manifestUUID, sha: o.entry.manifestSHA256, size: o.entry.size})
++		var curObjs []namespaceObject
++		if o.mark != nil {
++			curObjs, err = s.collectObjects(o.mark.ep.objs)
++		} else {
++			curObjs, err = s.snapshotNamespace()
++		}
++		if err != nil {
++			return reachabilityResult{}, err
++		}
++		if obs != nil {
++			sort.Slice(curObjs, func(i, j int) bool {
++				return cmp.Or(cmp.Compare(curObjs[i].bucket, curObjs[j].bucket), cmp.Compare(curObjs[i].key, curObjs[j].key)) < 0
++			})
++		}
++		steps = make([]reachStep, 0, len(curObjs))
++		for _, o := range curObjs {
++			steps = append(steps, reachStep{kind: stepManifest, scope: scopeCurrent, bucket: o.bucket, key: o.key, uuid: o.entry.manifestUUID, sha: o.entry.manifestSHA256, size: o.entry.size})
++		}
++		curObjs = nil
+ 	}
+-	curObjs = nil
++
+ 	var uploads []*multipartUpload
+ 	if o.mark != nil {
+ 		for _, r := range o.mark.mans {
+@@ -37418,25 +37587,33 @@
+ 			steps = append(steps, reachStep{kind: stepManifest, scope: scopeSnapshot, bucket: snap.SourceBucket, key: se.Key, key2: snap.SnapshotID, uuid: se.ManifestUUID, sha: sum})
+ 		}
+ 	}
+-	var histObjs []historyNamespaceObject
+-	if o.mark != nil {
+-		histObjs, err = s.collectHistory(o.mark.ep.hist)
++	if o.mark == nil && obs == nil {
++		steps, err = s.appendHistoryReachSteps(steps)
++		if err != nil {
++			return reachabilityResult{}, err
++		}
+ 	} else {
+-		histObjs, err = s.snapshotHistory()
+-	}
+-	if err != nil {
+-		return reachabilityResult{}, err
+-	}
+-	if obs != nil { // newest retained version first
+-		sort.Slice(histObjs, func(i, j int) bool {
+-			a, b := histObjs[i], histObjs[j]
+-			return cmp.Or(cmp.Compare(a.bucket, b.bucket), cmp.Compare(a.key, b.key), cmp.Compare(b.entry.seq, a.entry.seq)) < 0
+-		})
+-	}
+-	for _, o := range histObjs {
+-		steps = append(steps, reachStep{kind: stepManifest, scope: scopeHistory, bucket: o.bucket, key: o.key, key2: o.entry.versionID, uuid: o.entry.manifestUUID, sha: o.entry.manifestSHA256})
++		var histObjs []historyNamespaceObject
++		if o.mark != nil {
++			histObjs, err = s.collectHistory(o.mark.ep.hist)
++		} else {
++			histObjs, err = s.snapshotHistory()
++		}
++		if err != nil {
++			return reachabilityResult{}, err
++		}
++		if obs != nil { // newest retained version first
++			sort.Slice(histObjs, func(i, j int) bool {
++				a, b := histObjs[i], histObjs[j]
++				return cmp.Or(cmp.Compare(a.bucket, b.bucket), cmp.Compare(a.key, b.key), cmp.Compare(b.entry.seq, a.entry.seq)) < 0
++			})
++		}
++		for _, o := range histObjs {
++			steps = append(steps, reachStep{kind: stepManifest, scope: scopeHistory, bucket: o.bucket, key: o.key, key2: o.entry.versionID, uuid: o.entry.manifestUUID, sha: o.entry.manifestSHA256})
++		}
++		histObjs = nil
++
+ 	}
+-	histObjs = nil
+ 
+ 	// Stage 2: analyse each distinct manifest UUID once, a block at a time. The
+ 	// digest the journal recorded for the first root that names a UUID is the one
+@@ -37495,12 +37672,21 @@
+ 				return cmp.Or(cmp.Compare(where[int(a)-ub].pack, where[int(b)-ub].pack), cmp.Compare(where[int(a)-ub].off, where[int(b)-ub].off), cmp.Compare(a, b))
+ 			})
+ 		}
+-		parallelForState(len(visit), maintWorkers(), 64, func() *packHandles { return &packHandles{} }, (*packHandles).close,
+-			func(h *packHandles, k int) {
+-				i := visit[k]
+-				st := &steps[uniq[i]]
+-				verdicts[i] = s.analyzeManifest(st.uuid, st.sha, h)
+-			})
++		type scanWorker struct {
++			h            packHandles
++			raw, decoded []byte
++		}
++		parallelForState(len(visit), maintWorkers(), 64, func() *scanWorker {
++			w := &scanWorker{}
++			w.h.recordScratch = &w.raw
++			w.h.decodedScratch = &w.decoded
++			return w
++		}, func(w *scanWorker) { w.h.close() }, func(w *scanWorker, k int) {
++			i := visit[k]
++			st := &steps[uniq[i]]
++			// analyzeManifest retains owned digest/end slices, not the read payload.
++			verdicts[i] = s.analyzeManifest(st.uuid, st.sha, &w.h)
++		})
+ 	}
+ 
+ 	// Stage 3: merge in enumeration order.
+@@ -38843,6 +39029,42 @@
+ }
+ 
+ // gcOffline requires exclusive ownership, also held across archive finalization.
++// Only the two dry-run callbacks (which do not use file paths or skip
++// sentinels) may call this. Match the incumbent sorted physical walk
++// and never follow a symlink. Keep the normal root/error edge behavior.
++func walkGCDryEntries(root string, visit fs.WalkDirFunc) error {
++	info, err := os.Lstat(root)
++	if err != nil {
++		return visit(root, nil, err)
++	}
++	if !info.IsDir() {
++		return visit(root, fs.FileInfoToDirEntry(info), nil)
++	}
++	return walkGCDryDir(root, fs.FileInfoToDirEntry(info), visit)
++}
++
++func walkGCDryDir(dir string, entry fs.DirEntry, visit fs.WalkDirFunc) error {
++	if err := visit(dir, entry, nil); err != nil {
++		return err
++	}
++	entries, err := os.ReadDir(dir)
++	if err != nil {
++		if e := visit(dir, entry, err); e != nil {
++			return e
++		}
++	}
++	for _, e := range entries {
++		if e.IsDir() {
++			if err := walkGCDryDir(filepath.Join(dir, e.Name()), e, visit); err != nil {
++				return err
++			}
++		} else if err := visit("", e, nil); err != nil {
++			return err
++		}
++	}
++	return nil
++}
++
+ func (store *Store) gcOffline(apply bool) (GCResult, error) {
+ 	if apply {
+ 		store.relieveSpace()
+@@ -38865,7 +39087,11 @@
+ 	}
+ 
+ 	var unreachableChunkPaths, unreachableManifestPaths []string
+-	scanErr := filepath.WalkDir(filepath.Join(store.root, "chunks"), func(path string, d fs.DirEntry, err error) error {
++	walk := filepath.WalkDir
++	if !apply {
++		walk = walkGCDryEntries
++	}
++	scanErr := walk(filepath.Join(store.root, "chunks"), func(path string, d fs.DirEntry, err error) error {
+ 		if err != nil {
+ 			if os.IsNotExist(err) {
+ 				return nil
+@@ -38887,14 +39113,16 @@
+ 		}
+ 		res.ChunksUnreachable++
+ 		res.ReclaimablePayloadBytes += info.Size()
+-		unreachableChunkPaths = append(unreachableChunkPaths, path)
++		if apply {
++			unreachableChunkPaths = append(unreachableChunkPaths, path)
++		}
+ 		return nil
+ 	})
+ 	if scanErr != nil && !os.IsNotExist(scanErr) {
+ 		return res, fmt.Errorf("gc: scanning chunks: %w", scanErr)
+ 	}
+ 
+-	scanErr = filepath.WalkDir(filepath.Join(store.root, "manifests"), func(path string, d fs.DirEntry, err error) error {
++	scanErr = walk(filepath.Join(store.root, "manifests"), func(path string, d fs.DirEntry, err error) error {
+ 		if err != nil {
+ 			if os.IsNotExist(err) {
+ 				return nil
+@@ -38915,7 +39143,9 @@
+ 		}
+ 		res.ManifestsUnreachable++
+ 		res.ReclaimablePayloadBytes += info.Size()
+-		unreachableManifestPaths = append(unreachableManifestPaths, path)
++		if apply {
++			unreachableManifestPaths = append(unreachableManifestPaths, path)
++		}
+ 		return nil
+ 	})
+ 	if scanErr != nil && !os.IsNotExist(scanErr) {
+@@ -105844,7 +106074,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "947614292d7a587ba8b3a5a7b0689846bab29ccda1dd71d2b88c76e56678d151"
++const rgProducerSource = "519c9ca5aa238bb2444e11d70dca655929fe70b9f000238eb62947c099922317"
+ 
+ // END rgProducerSource
+ 

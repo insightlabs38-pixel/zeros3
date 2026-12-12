@@ -1,0 +1,74 @@
+=== RUN   TestMA1667PlainFirstPageCapacity
+--- PASS: TestMA1667PlainFirstPageCapacity (0.14s)
+=== RUN   TestMA1674PrivateListRecordScratch
+=== RUN   TestMA1674PrivateListRecordScratch/on
+    ma1674_test.go:74: MA1674 exact: mode=on scratch=101 signed=73 proof=2252066bada8a23939eb5034f676c140176bb8b350b66a2aa7819fbe836305c9
+=== RUN   TestMA1674PrivateListRecordScratch/off
+    ma1674_test.go:74: MA1674 exact: mode=off scratch=547 signed=73 proof=8310fbccae98a742a8d16cfb9265797575569e100804bedf7168e233d6c2131f
+--- PASS: TestMA1674PrivateListRecordScratch (0.71s)
+    --- PASS: TestMA1674PrivateListRecordScratch/on (0.13s)
+    --- PASS: TestMA1674PrivateListRecordScratch/off (0.58s)
+=== RUN   TestMA1681PrivateCompressedListScratch
+=== RUN   TestMA1681PrivateCompressedListScratch/on
+    ma1681_test.go:80: MA1681 exact: mode=on scratch=141 signed=73 proof=7daa53905858b6d57989da231d9a364439766a4656ac9e263b0e27b0800c97fd
+=== RUN   TestMA1681PrivateCompressedListScratch/off
+    ma1681_test.go:80: MA1681 exact: mode=off scratch=152 signed=73 proof=777bd4c5f58116885f6695c12221c716982c86b93220673d0b628e596b34c167
+--- PASS: TestMA1681PrivateCompressedListScratch (2.75s)
+    --- PASS: TestMA1681PrivateCompressedListScratch/on (0.89s)
+    --- PASS: TestMA1681PrivateCompressedListScratch/off (1.86s)
+=== RUN   TestMA1685GCDryApplyContinuity
+=== RUN   TestMA1685GCDryApplyContinuity/32
+=== RUN   TestMA1685GCDryApplyContinuity/512
+--- PASS: TestMA1685GCDryApplyContinuity (0.09s)
+    --- PASS: TestMA1685GCDryApplyContinuity/32 (0.01s)
+    --- PASS: TestMA1685GCDryApplyContinuity/512 (0.08s)
+=== RUN   TestMA1688SortedDryMetadataWalk
+--- PASS: TestMA1688SortedDryMetadataWalk (0.00s)
+=== RUN   TestMA1693ReachabilityVerdictsOwnVerifiedBytes
+=== RUN   TestMA1693ReachabilityVerdictsOwnVerifiedBytes/false
+    ma1693_test.go:70: MA1693 exact: packed=263 compressed=0 concurrent_scans=4 signed=3
+=== RUN   TestMA1693ReachabilityVerdictsOwnVerifiedBytes/true
+    ma1693_test.go:70: MA1693 exact: packed=263 compressed=263 concurrent_scans=4 signed=3
+--- PASS: TestMA1693ReachabilityVerdictsOwnVerifiedBytes (0.80s)
+    --- PASS: TestMA1693ReachabilityVerdictsOwnVerifiedBytes/false (0.44s)
+    --- PASS: TestMA1693ReachabilityVerdictsOwnVerifiedBytes/true (0.36s)
+=== RUN   TestMA1697CurrentBaseOverlayProjection
+--- PASS: TestMA1697CurrentBaseOverlayProjection (0.05s)
+=== RUN   TestMA1701HistoryBlocksKeepOrderedExactTail
+--- PASS: TestMA1701HistoryBlocksKeepOrderedExactTail (0.55s)
+=== RUN   TestMA1708ConservativeHistoryThreshold
+--- PASS: TestMA1708ConservativeHistoryThreshold (0.24s)
+=== RUN   TestDF48MemoMarkMatchesFullScan
+--- PASS: TestDF48MemoMarkMatchesFullScan (2.44s)
+=== RUN   TestDF68ListObjectsV2MatchesIncumbent
+--- PASS: TestDF68ListObjectsV2MatchesIncumbent (2.18s)
+=== RUN   TestDF68ListObjectsV2ManifestError
+--- PASS: TestDF68ListObjectsV2ManifestError (0.02s)
+=== RUN   TestDF77SuffixMatchesReplay
+=== RUN   TestDF77SuffixMatchesReplay/cache=0
+=== RUN   TestDF77SuffixMatchesReplay/cache=1
+=== RUN   TestDF77SuffixMatchesReplay/cache=32
+--- PASS: TestDF77SuffixMatchesReplay (2.16s)
+    --- PASS: TestDF77SuffixMatchesReplay/cache=0 (0.30s)
+    --- PASS: TestDF77SuffixMatchesReplay/cache=1 (0.25s)
+    --- PASS: TestDF77SuffixMatchesReplay/cache=32 (0.20s)
+=== RUN   TestP1B_MediumPack_DeadPacksCollectedByGC
+2026/12/11 19:06:35 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/11 19:06:35 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/11 19:06:35 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_p1b_test.go:965: packs before gc 4, after 1 ({JournalSeal:<nil> Applied:true RecordGroups:<nil> CurrentRootCount:1 HistoricalRootCount:0 MultipartRootCount:0 SnapshotRootCount:0 LiveSetOK:true Issues:[] Damage: ChunksScanned:0 ChunksReachable:0 ChunksUnreachable:0 ManifestsScanned:2 ManifestsUnreachable:1 RepresentationOrphanRoots:0 RepresentationRootsDeleted:0 AuthorityOrphanBodies:0 AuthorityBodiesDeleted:0 ReachablePayloadBytes:0 ReclaimablePayloadBytes:729 ReclaimableDiskBytes:11546451 PackSummary:{PackCount:4 PackedChunkCount:181 PackFileBytes:12595738 PackedLiveManifestRecords:0 OpenSegments:0 OpenSegmentBytes:0 OpenSegmentRecords:0 PackedRawRecords:181 PackedCompressedRecs:0 PackedLogicalBytes:12583110 PackedStoredBytes:12583110 PackCompressionSaved:0 PackCompressionRatio:1 PackedLiveChunkCount:20 PackedLiveBytes:1048576 PackedLiveLogicalBytes:1048576 PackedDeadChunkCount:161 PackedDeadBytes:11534534 PacksFullyDead:3 PacksPartiallyDead:0 PackUtilization:0.083362800972837 PackWholeReclaimBytes:11545722 PackRepackReclaimBytes:0} ChunksDeleted:0 ManifestsDeleted:1 PacksDeleted:3 BytesDeleted:11546451})
+--- PASS: TestP1B_MediumPack_DeadPacksCollectedByGC (0.51s)
+=== RUN   TestP3_ReachabilityMatchesReference_Healthy
+=== RUN   TestP3_ReachabilityMatchesReference_Healthy/loose
+=== RUN   TestP3_ReachabilityMatchesReference_Healthy/production
+--- PASS: TestP3_ReachabilityMatchesReference_Healthy (1.90s)
+    --- PASS: TestP3_ReachabilityMatchesReference_Healthy/loose (1.12s)
+    --- PASS: TestP3_ReachabilityMatchesReference_Healthy/production (0.77s)
+=== RUN   TestReachability_CoversAllThreeRootCategories
+--- PASS: TestReachability_CoversAllThreeRootCategories (0.22s)
+=== RUN   TestGC_DryRunDeletesNothing
+--- PASS: TestGC_DryRunDeletesNothing (0.00s)
+=== RUN   TestSnapshotGC_PinsContentWithNoOtherRoot
+--- PASS: TestSnapshotGC_PinsContentWithNoOtherRoot (0.01s)
+PASS
+ok  	zeros3	15.846s
