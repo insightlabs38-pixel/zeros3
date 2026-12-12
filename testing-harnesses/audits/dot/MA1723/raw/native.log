@@ -1,0 +1,28 @@
+=== RUN   TestMA1723ReusePackBlockHeaderPrefix
+=== RUN   TestMA1723ReusePackBlockHeaderPrefix/b5-text/whole
+    ma1723_test.go:78: MA1723 row fixture=b5-text layout=whole reuse=false size=4096 signed=24 packed=836855 raw_plan_probes=64 estimate_before=3.78125 estimate_after=2.78125 record_bytes=0 record_reads=0 window_reads=0 window_bytes=0 file_calls=108 file_bytes=1296051
+    ma1723_test.go:78: MA1723 row fixture=b5-text layout=whole reuse=false size=65536 signed=24 packed=836855 raw_plan_probes=64 estimate_before=3.78125 estimate_after=2.78125 record_bytes=0 record_reads=0 window_reads=0 window_bytes=0 file_calls=131 file_bytes=2118703
+    ma1723_test.go:78: MA1723 row fixture=b5-text layout=whole reuse=true size=4096 signed=24 packed=836855 raw_plan_probes=64 estimate_before=3.78125 estimate_after=2.78125 record_bytes=0 record_reads=0 window_reads=0 window_bytes=0 file_calls=108 file_bytes=1296051
+    ma1723_test.go:78: MA1723 row fixture=b5-text layout=whole reuse=true size=65536 signed=24 packed=836855 raw_plan_probes=64 estimate_before=3.78125 estimate_after=2.78125 record_bytes=0 record_reads=0 window_reads=0 window_bytes=0 file_calls=131 file_bytes=2118703
+=== RUN   TestMA1723ReusePackBlockHeaderPrefix/b5-text/blocked
+    ma1723_test.go:78: MA1723 row fixture=b5-text layout=blocked reuse=false size=4096 signed=24 packed=842240 raw_plan_probes=64 estimate_before=3.78125 estimate_after=2.78125 record_bytes=0 record_reads=0 window_reads=0 window_bytes=0 file_calls=133 file_bytes=646775
+    ma1723_test.go:78: MA1723 row fixture=b5-text layout=blocked reuse=false size=65536 signed=24 packed=842240 raw_plan_probes=64 estimate_before=3.78125 estimate_after=2.78125 record_bytes=0 record_reads=0 window_reads=0 window_bytes=0 file_calls=184 file_bytes=1373364
+    ma1723_test.go:78: MA1723 row fixture=b5-text layout=blocked reuse=true size=4096 signed=24 packed=842240 raw_plan_probes=64 estimate_before=3.78125 estimate_after=2.78125 record_bytes=0 record_reads=0 window_reads=0 window_bytes=0 file_calls=133 file_bytes=642959
+    ma1723_test.go:78: MA1723 row fixture=b5-text layout=blocked reuse=true size=65536 signed=24 packed=842240 raw_plan_probes=64 estimate_before=3.78125 estimate_after=2.78125 record_bytes=0 record_reads=0 window_reads=0 window_bytes=0 file_calls=188 file_bytes=1387731
+=== RUN   TestMA1723ReusePackBlockHeaderPrefix/release-source/whole
+    ma1723_test.go:78: MA1723 row fixture=release-source layout=whole reuse=false size=4096 signed=24 packed=1530324 raw_plan_probes=146 estimate_before=4.164383561643835 estimate_after=3.136986301369863 record_bytes=0 record_reads=0 window_reads=0 window_bytes=0 file_calls=90 file_bytes=1405647
+    ma1723_test.go:78: MA1723 row fixture=release-source layout=whole reuse=false size=65536 signed=24 packed=1530324 raw_plan_probes=146 estimate_before=4.164383561643835 estimate_after=3.136986301369863 record_bytes=0 record_reads=0 window_reads=0 window_bytes=0 file_calls=126 file_bytes=2612001
+    ma1723_test.go:78: MA1723 row fixture=release-source layout=whole reuse=true size=4096 signed=24 packed=1530324 raw_plan_probes=146 estimate_before=4.164383561643835 estimate_after=3.136986301369863 record_bytes=0 record_reads=0 window_reads=0 window_bytes=0 file_calls=90 file_bytes=1405647
+    ma1723_test.go:78: MA1723 row fixture=release-source layout=whole reuse=true size=65536 signed=24 packed=1530324 raw_plan_probes=146 estimate_before=4.164383561643835 estimate_after=3.136986301369863 record_bytes=0 record_reads=0 window_reads=0 window_bytes=0 file_calls=126 file_bytes=2612001
+=== RUN   TestMA1723ReusePackBlockHeaderPrefix/release-source/blocked
+    ma1723_test.go:78: MA1723 row fixture=release-source layout=blocked reuse=false size=4096 signed=24 packed=1588741 raw_plan_probes=146 estimate_before=4.164383561643835 estimate_after=3.136986301369863 record_bytes=0 record_reads=0 window_reads=0 window_bytes=0 file_calls=114 file_bytes=516845
+    ma1723_test.go:78: MA1723 row fixture=release-source layout=blocked reuse=false size=65536 signed=24 packed=1588741 raw_plan_probes=146 estimate_before=4.164383561643835 estimate_after=3.136986301369863 record_bytes=0 record_reads=0 window_reads=0 window_bytes=0 file_calls=215 file_bytes=1397448
+    ma1723_test.go:78: MA1723 row fixture=release-source layout=blocked reuse=true size=4096 signed=24 packed=1588741 raw_plan_probes=146 estimate_before=4.164383561643835 estimate_after=3.136986301369863 record_bytes=0 record_reads=0 window_reads=0 window_bytes=0 file_calls=114 file_bytes=510797
+    ma1723_test.go:78: MA1723 row fixture=release-source layout=blocked reuse=true size=65536 signed=24 packed=1588741 raw_plan_probes=146 estimate_before=4.164383561643835 estimate_after=3.136986301369863 record_bytes=0 record_reads=0 window_reads=0 window_bytes=0 file_calls=219 file_bytes=1418804
+--- PASS: TestMA1723ReusePackBlockHeaderPrefix (1.95s)
+    --- PASS: TestMA1723ReusePackBlockHeaderPrefix/b5-text/whole (0.43s)
+    --- PASS: TestMA1723ReusePackBlockHeaderPrefix/b5-text/blocked (0.37s)
+    --- PASS: TestMA1723ReusePackBlockHeaderPrefix/release-source/whole (0.51s)
+    --- PASS: TestMA1723ReusePackBlockHeaderPrefix/release-source/blocked (0.64s)
+PASS
+ok  	zeros3	1.956s
