@@ -1,0 +1,85 @@
+=== RUN   TestLR648FourWorkerWindowGrouping
+=== RUN   TestLR648FourWorkerWindowGrouping/single-0-r0
+    lr648_test.go:288: LR648 row single-0-r0 packs=8 stock_gets=8 candidate_gets=8 stock_bytes=8642812 candidate_bytes=8642812 old_model_gets=8 stock_parallel=4 candidate_parallel=4 stock_wall_ms=21.26 candidate_wall_ms=28.98
+=== RUN   TestLR648FourWorkerWindowGrouping/single-0-r1
+    lr648_test.go:288: LR648 row single-0-r1 packs=8 stock_gets=8 candidate_gets=8 stock_bytes=8642812 candidate_bytes=8642812 old_model_gets=8 stock_parallel=4 candidate_parallel=4 stock_wall_ms=14.94 candidate_wall_ms=32.29
+=== RUN   TestLR648FourWorkerWindowGrouping/single-0-r2
+    lr648_test.go:288: LR648 row single-0-r2 packs=8 stock_gets=8 candidate_gets=8 stock_bytes=8642812 candidate_bytes=8642812 old_model_gets=8 stock_parallel=4 candidate_parallel=4 stock_wall_ms=21.09 candidate_wall_ms=25.84
+=== RUN   TestLR648FourWorkerWindowGrouping/single-15-r0
+    lr648_test.go:288: LR648 row single-15-r0 packs=8 stock_gets=8 candidate_gets=8 stock_bytes=8642812 candidate_bytes=8642812 old_model_gets=8 stock_parallel=4 candidate_parallel=4 stock_wall_ms=43.87 candidate_wall_ms=52.06
+=== RUN   TestLR648FourWorkerWindowGrouping/single-15-r1
+    lr648_test.go:288: LR648 row single-15-r1 packs=8 stock_gets=8 candidate_gets=8 stock_bytes=8642812 candidate_bytes=8642812 old_model_gets=8 stock_parallel=4 candidate_parallel=4 stock_wall_ms=46.39 candidate_wall_ms=53.21
+=== RUN   TestLR648FourWorkerWindowGrouping/single-15-r2
+    lr648_test.go:288: LR648 row single-15-r2 packs=8 stock_gets=8 candidate_gets=8 stock_bytes=8642812 candidate_bytes=8642812 old_model_gets=8 stock_parallel=4 candidate_parallel=4 stock_wall_ms=45.48 candidate_wall_ms=54.35
+=== RUN   TestLR648FourWorkerWindowGrouping/single-80-r0
+    lr648_test.go:288: LR648 row single-80-r0 packs=8 stock_gets=8 candidate_gets=8 stock_bytes=8642812 candidate_bytes=8642812 old_model_gets=8 stock_parallel=4 candidate_parallel=4 stock_wall_ms=281.03 candidate_wall_ms=183.40
+=== RUN   TestLR648FourWorkerWindowGrouping/single-80-r1
+    lr648_test.go:288: LR648 row single-80-r1 packs=8 stock_gets=8 candidate_gets=8 stock_bytes=8642812 candidate_bytes=8642812 old_model_gets=8 stock_parallel=4 candidate_parallel=4 stock_wall_ms=174.47 candidate_wall_ms=187.35
+=== RUN   TestLR648FourWorkerWindowGrouping/single-80-r2
+    lr648_test.go:288: LR648 row single-80-r2 packs=8 stock_gets=8 candidate_gets=8 stock_bytes=8642812 candidate_bytes=8642812 old_model_gets=8 stock_parallel=4 candidate_parallel=4 stock_wall_ms=185.73 candidate_wall_ms=186.10
+=== RUN   TestLR648FourWorkerWindowGrouping/all-0-r0
+    lr648_test.go:288: LR648 row all-0-r0 packs=32 stock_gets=32 candidate_gets=9 stock_bytes=33055218 candidate_bytes=33079374 old_model_gets=32 stock_parallel=4 candidate_parallel=4 stock_wall_ms=88.00 candidate_wall_ms=437.42
+=== RUN   TestLR648FourWorkerWindowGrouping/all-0-r1
+    lr648_test.go:288: LR648 row all-0-r1 packs=32 stock_gets=32 candidate_gets=9 stock_bytes=33055218 candidate_bytes=33079374 old_model_gets=32 stock_parallel=4 candidate_parallel=4 stock_wall_ms=56.68 candidate_wall_ms=97.05
+=== RUN   TestLR648FourWorkerWindowGrouping/all-0-r2
+    lr648_test.go:288: LR648 row all-0-r2 packs=32 stock_gets=32 candidate_gets=9 stock_bytes=33055218 candidate_bytes=33079374 old_model_gets=32 stock_parallel=4 candidate_parallel=4 stock_wall_ms=64.61 candidate_wall_ms=102.56
+=== RUN   TestLR648FourWorkerWindowGrouping/all-15-r0
+    lr648_test.go:288: LR648 row all-15-r0 packs=32 stock_gets=32 candidate_gets=9 stock_bytes=33055218 candidate_bytes=33079374 old_model_gets=32 stock_parallel=4 candidate_parallel=4 stock_wall_ms=168.62 candidate_wall_ms=129.34
+=== RUN   TestLR648FourWorkerWindowGrouping/all-15-r1
+    lr648_test.go:288: LR648 row all-15-r1 packs=32 stock_gets=32 candidate_gets=9 stock_bytes=33055218 candidate_bytes=33079374 old_model_gets=32 stock_parallel=4 candidate_parallel=4 stock_wall_ms=166.67 candidate_wall_ms=117.00
+=== RUN   TestLR648FourWorkerWindowGrouping/all-15-r2
+    lr648_test.go:288: LR648 row all-15-r2 packs=32 stock_gets=32 candidate_gets=9 stock_bytes=33055218 candidate_bytes=33079374 old_model_gets=32 stock_parallel=4 candidate_parallel=4 stock_wall_ms=166.94 candidate_wall_ms=120.69
+=== RUN   TestLR648FourWorkerWindowGrouping/all-80-r0
+    lr648_test.go:288: LR648 row all-80-r0 packs=32 stock_gets=32 candidate_gets=9 stock_bytes=33055218 candidate_bytes=33079374 old_model_gets=32 stock_parallel=4 candidate_parallel=4 stock_wall_ms=886.88 candidate_wall_ms=335.63
+=== RUN   TestLR648FourWorkerWindowGrouping/all-80-r1
+    lr648_test.go:288: LR648 row all-80-r1 packs=32 stock_gets=32 candidate_gets=9 stock_bytes=33055218 candidate_bytes=33079374 old_model_gets=32 stock_parallel=4 candidate_parallel=4 stock_wall_ms=844.23 candidate_wall_ms=308.63
+=== RUN   TestLR648FourWorkerWindowGrouping/all-80-r2
+    lr648_test.go:288: LR648 row all-80-r2 packs=32 stock_gets=32 candidate_gets=9 stock_bytes=33055218 candidate_bytes=33079374 old_model_gets=32 stock_parallel=4 candidate_parallel=4 stock_wall_ms=687.09 candidate_wall_ms=337.37
+=== RUN   TestLR648FourWorkerWindowGrouping/survivor-quarter-0-r0
+    lr648_test.go:288: LR648 row survivor-quarter-0-r0 packs=9 stock_gets=9 candidate_gets=9 stock_bytes=10300598 candidate_bytes=10300598 old_model_gets=9 stock_parallel=4 candidate_parallel=4 stock_wall_ms=20.28 candidate_wall_ms=29.83
+=== RUN   TestLR648FourWorkerWindowGrouping/survivor-quarter-0-r1
+    lr648_test.go:288: LR648 row survivor-quarter-0-r1 packs=9 stock_gets=9 candidate_gets=9 stock_bytes=10300598 candidate_bytes=10300598 old_model_gets=9 stock_parallel=4 candidate_parallel=4 stock_wall_ms=15.65 candidate_wall_ms=24.36
+=== RUN   TestLR648FourWorkerWindowGrouping/survivor-quarter-0-r2
+    lr648_test.go:288: LR648 row survivor-quarter-0-r2 packs=9 stock_gets=9 candidate_gets=9 stock_bytes=10300598 candidate_bytes=10300598 old_model_gets=9 stock_parallel=4 candidate_parallel=4 stock_wall_ms=17.39 candidate_wall_ms=28.37
+=== RUN   TestLR648FourWorkerWindowGrouping/survivor-quarter-15-r0
+    lr648_test.go:288: LR648 row survivor-quarter-15-r0 packs=9 stock_gets=9 candidate_gets=9 stock_bytes=10300598 candidate_bytes=10300598 old_model_gets=9 stock_parallel=4 candidate_parallel=4 stock_wall_ms=58.76 candidate_wall_ms=68.98
+=== RUN   TestLR648FourWorkerWindowGrouping/survivor-quarter-15-r1
+    lr648_test.go:288: LR648 row survivor-quarter-15-r1 packs=9 stock_gets=9 candidate_gets=9 stock_bytes=10300598 candidate_bytes=10300598 old_model_gets=9 stock_parallel=4 candidate_parallel=4 stock_wall_ms=61.56 candidate_wall_ms=68.30
+=== RUN   TestLR648FourWorkerWindowGrouping/survivor-quarter-15-r2
+    lr648_test.go:288: LR648 row survivor-quarter-15-r2 packs=9 stock_gets=9 candidate_gets=9 stock_bytes=10300598 candidate_bytes=10300598 old_model_gets=9 stock_parallel=4 candidate_parallel=4 stock_wall_ms=63.72 candidate_wall_ms=69.59
+=== RUN   TestLR648FourWorkerWindowGrouping/survivor-quarter-80-r0
+    lr648_test.go:288: LR648 row survivor-quarter-80-r0 packs=9 stock_gets=9 candidate_gets=9 stock_bytes=10300598 candidate_bytes=10300598 old_model_gets=9 stock_parallel=4 candidate_parallel=4 stock_wall_ms=260.89 candidate_wall_ms=265.74
+=== RUN   TestLR648FourWorkerWindowGrouping/survivor-quarter-80-r1
+    lr648_test.go:288: LR648 row survivor-quarter-80-r1 packs=9 stock_gets=9 candidate_gets=9 stock_bytes=10300598 candidate_bytes=10300598 old_model_gets=9 stock_parallel=4 candidate_parallel=4 stock_wall_ms=267.96 candidate_wall_ms=492.54
+=== RUN   TestLR648FourWorkerWindowGrouping/survivor-quarter-80-r2
+    lr648_test.go:288: LR648 row survivor-quarter-80-r2 packs=9 stock_gets=9 candidate_gets=9 stock_bytes=10300598 candidate_bytes=10300598 old_model_gets=9 stock_parallel=4 candidate_parallel=4 stock_wall_ms=257.16 candidate_wall_ms=265.90
+--- PASS: TestLR648FourWorkerWindowGrouping (34.16s)
+    --- PASS: TestLR648FourWorkerWindowGrouping/single-0-r0 (0.30s)
+    --- PASS: TestLR648FourWorkerWindowGrouping/single-0-r1 (0.79s)
+    --- PASS: TestLR648FourWorkerWindowGrouping/single-0-r2 (0.26s)
+    --- PASS: TestLR648FourWorkerWindowGrouping/single-15-r0 (0.35s)
+    --- PASS: TestLR648FourWorkerWindowGrouping/single-15-r1 (0.30s)
+    --- PASS: TestLR648FourWorkerWindowGrouping/single-15-r2 (0.30s)
+    --- PASS: TestLR648FourWorkerWindowGrouping/single-80-r0 (1.06s)
+    --- PASS: TestLR648FourWorkerWindowGrouping/single-80-r1 (0.57s)
+    --- PASS: TestLR648FourWorkerWindowGrouping/single-80-r2 (0.58s)
+    --- PASS: TestLR648FourWorkerWindowGrouping/all-0-r0 (1.25s)
+    --- PASS: TestLR648FourWorkerWindowGrouping/all-0-r1 (0.82s)
+    --- PASS: TestLR648FourWorkerWindowGrouping/all-0-r2 (0.93s)
+    --- PASS: TestLR648FourWorkerWindowGrouping/all-15-r0 (1.28s)
+    --- PASS: TestLR648FourWorkerWindowGrouping/all-15-r1 (0.98s)
+    --- PASS: TestLR648FourWorkerWindowGrouping/all-15-r2 (1.18s)
+    --- PASS: TestLR648FourWorkerWindowGrouping/all-80-r0 (1.90s)
+    --- PASS: TestLR648FourWorkerWindowGrouping/all-80-r1 (1.85s)
+    --- PASS: TestLR648FourWorkerWindowGrouping/all-80-r2 (1.73s)
+    --- PASS: TestLR648FourWorkerWindowGrouping/survivor-quarter-0-r0 (1.14s)
+    --- PASS: TestLR648FourWorkerWindowGrouping/survivor-quarter-0-r1 (0.75s)
+    --- PASS: TestLR648FourWorkerWindowGrouping/survivor-quarter-0-r2 (1.14s)
+    --- PASS: TestLR648FourWorkerWindowGrouping/survivor-quarter-15-r0 (1.17s)
+    --- PASS: TestLR648FourWorkerWindowGrouping/survivor-quarter-15-r1 (1.56s)
+    --- PASS: TestLR648FourWorkerWindowGrouping/survivor-quarter-15-r2 (1.58s)
+    --- PASS: TestLR648FourWorkerWindowGrouping/survivor-quarter-80-r0 (3.54s)
+    --- PASS: TestLR648FourWorkerWindowGrouping/survivor-quarter-80-r1 (3.55s)
+    --- PASS: TestLR648FourWorkerWindowGrouping/survivor-quarter-80-r2 (3.28s)
+PASS
+ok  	zeros3	34.181s
