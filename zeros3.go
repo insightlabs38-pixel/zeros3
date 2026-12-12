@@ -50021,7 +50021,7 @@ type packFile struct {
 // DF55 every caller buffer was its own serial ranged GET: io.Copy's 32 KiB in
 // a recall, so one round trip per 32 KiB (F23: 1,144 GETs and 101 s for one
 // recall at 80 ms). A window is one ranged GET (at most remoteMaxGetBytes) and
-// a scan holds at most two. 0 disables windows (the pre-DF55 path, a control).
+// a scan holds remoteScanDepth at most. 0 disables windows (the pre-DF55 path, a control).
 var remoteScanWindow int64 = 4 << 20
 
 // remoteScanBudget bounds the bytes held by the scan windows of the whole
