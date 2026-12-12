@@ -1,0 +1,162 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -93773,19 +93773,38 @@
+ 
+ // ---- reachability -----------------------------------------------------------
+ 
++var ma1739MarkState bool
++
++const (
++	ma1739Listed = 1
++	ma1739Fault  = 2
++	ma1739Live   = 4
++)
++
++type ma1739Status struct{ flags, depth uint8 }
+ type authReachCtx struct {
+-	s       *Store
+-	res     *reachabilityResult
+-	files   map[[32]byte]bool // body records present, listed once per scan
+-	recs    map[[32]byte]*authRecord
+-	visited map[[32]byte]bool
+-	faulty  map[[32]byte]bool
+-	live    map[[32]byte]bool
+-	depth   map[[32]byte]int
++	packedState map[[32]byte]ma1739Status
++	s           *Store
++	res         *reachabilityResult
++	files       map[[32]byte]bool // body records present, listed once per scan
++	recs        map[[32]byte]*authRecord
++	visited     map[[32]byte]bool
++	faulty      map[[32]byte]bool
++	live        map[[32]byte]bool
++	depth       map[[32]byte]int
+ }
+ 
+ func (s *Store) newAuthReachCtx(res *reachabilityResult) *authReachCtx {
+-	a := &authReachCtx{s: s, res: res, files: map[[32]byte]bool{}, recs: map[[32]byte]*authRecord{}, visited: map[[32]byte]bool{}, faulty: map[[32]byte]bool{}, live: map[[32]byte]bool{}, depth: map[[32]byte]int{}}
++	a := &authReachCtx{s: s, res: res, recs: map[[32]byte]*authRecord{}}
++	if ma1739MarkState {
++		a.packedState = map[[32]byte]ma1739Status{}
++	} else {
++		a.files = map[[32]byte]bool{}
++		a.faulty = map[[32]byte]bool{}
++		a.live = map[[32]byte]bool{}
++		a.visited = map[[32]byte]bool{}
++		a.depth = map[[32]byte]int{}
++	}
+ 	if s.authMay() {
+ 		res.authPresent = true
+ 		list, err := s.authFiles()
+@@ -93793,7 +93812,11 @@
+ 			res.addIssue("invalid", "bodies", err.Error())
+ 		}
+ 		for _, f := range list {
+-			a.files[f] = true
++			if a.packedState != nil {
++				a.packedState[f] = ma1739Status{flags: ma1739Listed}
++			} else {
++				a.files[f] = true
++			}
+ 		}
+ 		// A damaged region of an unsealed group hides whatever frames it held:
+ 		// a live record there is simply absent from the listing.
+@@ -93822,17 +93845,33 @@
+ 		kind = "missing"
+ 	}
+ 	a.res.addIssue(kind, fmt.Sprintf("authority %x", sha[:6]), err.Error())
+-	a.faulty[sha] = true
++	if a.packedState != nil {
++		v := a.packedState[sha]
++		v.flags |= ma1739Fault
++		a.packedState[sha] = v
++	} else {
++		a.faulty[sha] = true
++	}
+ }
+ 
+ // mark adds a body's own chunks to want and walks its bases. It returns the
+ // recorded depth; a fault anywhere in the closure marks the root faulty.
+ func (a *authReachCtx) mark(sha [32]byte, want func([]chunkRef), path map[[32]byte]bool, depth int) (int, error) {
+-	if a.faulty[sha] {
+-		return 0, fmt.Errorf("%w: %x", errAuthCorrupt, sha[:6])
+-	}
+-	if a.visited[sha] {
+-		return a.depth[sha], nil
++	if a.packedState != nil {
++		cur := a.packedState[sha]
++		if cur.flags&ma1739Fault != 0 {
++			return 0, fmt.Errorf("%w: %x", errAuthCorrupt, sha[:6])
++		}
++		if cur.flags&ma1739Live != 0 {
++			return int(cur.depth), nil
++		}
++	} else {
++		if a.faulty[sha] {
++			return 0, fmt.Errorf("%w: %x", errAuthCorrupt, sha[:6])
++		}
++		if a.visited[sha] {
++			return a.depth[sha], nil
++		}
+ 	}
+ 	if path[sha] {
+ 		err := fmt.Errorf("%w: dependency cycle at %x", errAuthCorrupt, sha[:6])
+@@ -93895,9 +93934,16 @@
+ 		a.fault(sha, err)
+ 		return 0, err
+ 	}
+-	a.visited[sha] = true
+-	a.live[sha] = true
+-	a.depth[sha] = int(rec.Depth)
++	if a.packedState != nil {
++		cur := a.packedState[sha]
++		cur.flags |= ma1739Live
++		cur.depth = uint8(rec.Depth)
++		a.packedState[sha] = cur
++	} else {
++		a.visited[sha] = true
++		a.live[sha] = true
++		a.depth[sha] = int(rec.Depth)
++	}
+ 	a.recs[sha] = &authRecord{SHA: rec.SHA, Size: rec.Size, Depth: rec.Depth, Form: rec.Form} // later lookups need only the summary
+ 	if len(own) > 0 {
+ 		want(own)
+@@ -93924,7 +93970,7 @@
+ 	if err != nil {
+ 		return false
+ 	}
+-	if !a.files[sha] {
++	if a.packedState != nil && a.packedState[sha].flags&ma1739Listed == 0 || a.packedState == nil && !a.files[sha] {
+ 		return false
+ 	}
+ 	rec, err := a.load(sha)
+@@ -93950,6 +93996,29 @@
+ 
+ // finish records body files no live manifest or dependent reaches.
+ func (a *authReachCtx) finish() {
++	if a.packedState != nil {
++		listed := make([][32]byte, 0, len(a.packedState))
++		faults := 0
++		for sha, st := range a.packedState {
++			if st.flags&ma1739Listed != 0 {
++				listed = append(listed, sha)
++			}
++			if st.flags&ma1739Fault != 0 {
++				faults++
++			}
++		}
++		slices.SortFunc(listed, func(x, y [32]byte) int { return bytes.Compare(x[:], y[:]) })
++		a.res.AuthFiles, a.res.AuthFaults = len(listed), faults
++		for _, sha := range listed {
++			st := a.packedState[sha]
++			if st.flags&ma1739Live != 0 {
++				a.res.AuthLive = append(a.res.AuthLive, hex.EncodeToString(sha[:]))
++			} else if st.flags&ma1739Fault == 0 {
++				a.res.AuthOrphans = append(a.res.AuthOrphans, hex.EncodeToString(sha[:]))
++			}
++		}
++		return
++	}
+ 	files := slices.SortedFunc(maps.Keys(a.files), func(x, y [32]byte) int { return bytes.Compare(x[:], y[:]) })
+ 	a.res.AuthFiles = len(files)
+ 	a.res.AuthFaults = len(a.faulty)

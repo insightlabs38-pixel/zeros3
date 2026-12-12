@@ -1,0 +1,67 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -37508,6 +37508,13 @@
+ 	seenManifest := make([]bool, len(uniq))
+ 	rctx := s.newRepReachCtx(&res)
+ 	actx := s.newAuthReachCtx(&res)
++	if ma1738BinaryPieces && obs == nil {
++		actx.wantPieces = func(pieces []authPiece) {
++			for _, p := range pieces {
++				tbl.put(p.SHA, p.Len)
++			}
++		}
++	}
+ 	if o.dependencies && res.authPresent {
+ 		res.authRoots = make(map[[32]byte]bool)
+ 		res.directChunks = newDigestTable(1024)
+@@ -93773,15 +93780,18 @@
+ 
+ // ---- reachability -----------------------------------------------------------
+ 
++var ma1738BinaryPieces bool
++
+ type authReachCtx struct {
+-	s       *Store
+-	res     *reachabilityResult
+-	files   map[[32]byte]bool // body records present, listed once per scan
+-	recs    map[[32]byte]*authRecord
+-	visited map[[32]byte]bool
+-	faulty  map[[32]byte]bool
+-	live    map[[32]byte]bool
+-	depth   map[[32]byte]int
++	wantPieces func([]authPiece)
++	s          *Store
++	res        *reachabilityResult
++	files      map[[32]byte]bool // body records present, listed once per scan
++	recs       map[[32]byte]*authRecord
++	visited    map[[32]byte]bool
++	faulty     map[[32]byte]bool
++	live       map[[32]byte]bool
++	depth      map[[32]byte]int
+ }
+ 
+ func (s *Store) newAuthReachCtx(res *reachabilityResult) *authReachCtx {
+@@ -93857,8 +93867,10 @@
+ 	var own []chunkRef
+ 	switch rec.Form {
+ 	case authFormPin, authFormDelta:
+-		for _, p := range rec.Pieces {
+-			own = append(own, chunkRef{SHA256: hex.EncodeToString(p.SHA[:]), Length: p.Len})
++		if a.wantPieces == nil {
++			for _, p := range rec.Pieces {
++				own = append(own, chunkRef{SHA256: hex.EncodeToString(p.SHA[:]), Length: p.Len})
++			}
+ 		}
+ 	case authFormRep:
+ 		cl, cerr := a.s.repClosureOf(rec.Root)
+@@ -93899,7 +93911,9 @@
+ 	a.live[sha] = true
+ 	a.depth[sha] = int(rec.Depth)
+ 	a.recs[sha] = &authRecord{SHA: rec.SHA, Size: rec.Size, Depth: rec.Depth, Form: rec.Form} // later lookups need only the summary
+-	if len(own) > 0 {
++	if a.wantPieces != nil && (rec.Form == authFormPin || rec.Form == authFormDelta) {
++		a.wantPieces(rec.Pieces)
++	} else if len(own) > 0 {
+ 		want(own)
+ 	}
+ 	switch rec.Form {

@@ -1,0 +1,35 @@
+=== RUN   TestMA1739PackedAuthorityMarkState
+=== RUN   TestMA1739PackedAuthorityMarkState/0
+    ma1739_test.go:65: MA1739 row added_pins=0 pair=0 arm=0 ns=153842 allocated=53192 allocations=398 pins=1 deltas=2 chunks=33
+    ma1739_test.go:65: MA1739 row added_pins=0 pair=0 arm=1 ns=172010 allocated=51872 allocations=386 pins=1 deltas=2 chunks=33
+    ma1739_test.go:65: MA1739 row added_pins=0 pair=1 arm=1 ns=83436 allocated=51872 allocations=386 pins=1 deltas=2 chunks=33
+    ma1739_test.go:65: MA1739 row added_pins=0 pair=1 arm=0 ns=78428 allocated=53192 allocations=398 pins=1 deltas=2 chunks=33
+    ma1739_test.go:65: MA1739 row added_pins=0 pair=2 arm=0 ns=75754 allocated=53192 allocations=398 pins=1 deltas=2 chunks=33
+    ma1739_test.go:65: MA1739 row added_pins=0 pair=2 arm=1 ns=122064 allocated=51872 allocations=386 pins=1 deltas=2 chunks=33
+    ma1739_test.go:65: MA1739 row added_pins=0 pair=3 arm=1 ns=80722 allocated=51872 allocations=386 pins=1 deltas=2 chunks=33
+    ma1739_test.go:65: MA1739 row added_pins=0 pair=3 arm=0 ns=74192 allocated=53192 allocations=398 pins=1 deltas=2 chunks=33
+    ma1739_test.go:65: MA1739 row added_pins=0 pair=4 arm=0 ns=73541 allocated=53192 allocations=398 pins=1 deltas=2 chunks=33
+    ma1739_test.go:65: MA1739 row added_pins=0 pair=4 arm=1 ns=77336 allocated=51872 allocations=386 pins=1 deltas=2 chunks=33
+    ma1739_test.go:65: MA1739 row added_pins=0 pair=5 arm=1 ns=73360 allocated=51872 allocations=386 pins=1 deltas=2 chunks=33
+    ma1739_test.go:65: MA1739 row added_pins=0 pair=5 arm=0 ns=93030 allocated=53192 allocations=398 pins=1 deltas=2 chunks=33
+    ma1739_test.go:65: MA1739 row added_pins=0 pair=6 arm=0 ns=85008 allocated=53192 allocations=398 pins=1 deltas=2 chunks=33
+    ma1739_test.go:65: MA1739 row added_pins=0 pair=6 arm=1 ns=69014 allocated=51872 allocations=386 pins=1 deltas=2 chunks=33
+=== RUN   TestMA1739PackedAuthorityMarkState/192
+    ma1739_test.go:65: MA1739 row added_pins=192 pair=0 arm=0 ns=5756325 allocated=1629008 allocations=12562 pins=193 deltas=2 chunks=489
+    ma1739_test.go:65: MA1739 row added_pins=192 pair=0 arm=1 ns=3521807 allocated=1559696 allocations=12511 pins=193 deltas=2 chunks=489
+    ma1739_test.go:65: MA1739 row added_pins=192 pair=1 arm=1 ns=3393303 allocated=1559696 allocations=12511 pins=193 deltas=2 chunks=489
+    ma1739_test.go:65: MA1739 row added_pins=192 pair=1 arm=0 ns=3850583 allocated=1628728 allocations=12558 pins=193 deltas=2 chunks=489
+    ma1739_test.go:65: MA1739 row added_pins=192 pair=2 arm=0 ns=3495768 allocated=1629008 allocations=12562 pins=193 deltas=2 chunks=489
+    ma1739_test.go:65: MA1739 row added_pins=192 pair=2 arm=1 ns=3288385 allocated=1559696 allocations=12511 pins=193 deltas=2 chunks=489
+    ma1739_test.go:65: MA1739 row added_pins=192 pair=3 arm=1 ns=4955667 allocated=1559712 allocations=12511 pins=193 deltas=2 chunks=489
+    ma1739_test.go:65: MA1739 row added_pins=192 pair=3 arm=0 ns=4459760 allocated=1629296 allocations=12564 pins=193 deltas=2 chunks=489
+    ma1739_test.go:65: MA1739 row added_pins=192 pair=4 arm=0 ns=2987587 allocated=1629008 allocations=12562 pins=193 deltas=2 chunks=489
+    ma1739_test.go:65: MA1739 row added_pins=192 pair=4 arm=1 ns=3543305 allocated=1559712 allocations=12511 pins=193 deltas=2 chunks=489
+    ma1739_test.go:65: MA1739 row added_pins=192 pair=5 arm=1 ns=3155616 allocated=1559696 allocations=12511 pins=193 deltas=2 chunks=489
+    ma1739_test.go:65: MA1739 row added_pins=192 pair=5 arm=0 ns=2900090 allocated=1629008 allocations=12562 pins=193 deltas=2 chunks=489
+    ma1739_test.go:65: MA1739 row added_pins=192 pair=6 arm=0 ns=3094283 allocated=1629008 allocations=12562 pins=193 deltas=2 chunks=489
+    ma1739_test.go:65: MA1739 row added_pins=192 pair=6 arm=1 ns=2642272 allocated=1559984 allocations=12513 pins=193 deltas=2 chunks=489
+--- PASS: TestMA1739PackedAuthorityMarkState (1.04s)
+    --- PASS: TestMA1739PackedAuthorityMarkState/0 (0.30s)
+    --- PASS: TestMA1739PackedAuthorityMarkState/192 (0.74s)
+PASS
