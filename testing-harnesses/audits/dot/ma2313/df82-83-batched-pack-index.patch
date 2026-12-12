@@ -1,0 +1,52 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -40867,11 +40867,27 @@
+ 	if b.limitHit {
+ 		return fail(errMaintStageBudget)
+ 	}
+-	index := make([]byte, len(b.entries)*packIndexEntrySize)
+-	for i, e := range b.entries {
+-		putPackIndexEntry(index[i*packIndexEntrySize:], e)
++	var crc uint32
++	if len(b.entries) >= 1024 {
++		const entriesPerBlock = 128
++		var block [entriesPerBlock * packIndexEntrySize]byte
++		for start := 0; start < len(b.entries); start += entriesPerBlock {
++			n := min(entriesPerBlock, len(b.entries)-start)
++			index := block[:n*packIndexEntrySize]
++			for i, e := range b.entries[start : start+n] {
++				putPackIndexEntry(index[i*packIndexEntrySize:], e)
++			}
++			crc = crc32.Update(crc, packCRC, index)
++			b.w.Write(index)
++		}
++	} else {
++		index := make([]byte, len(b.entries)*packIndexEntrySize)
++		for i, e := range b.entries {
++			putPackIndexEntry(index[i*packIndexEntrySize:], e)
++		}
++		b.w.Write(index)
++		crc = crc32.Checksum(index, packCRC)
+ 	}
+-	b.w.Write(index)
+ 	if err := b.w.Flush(); err != nil {
+ 		return fail(err)
+ 	}
+@@ -40879,7 +40895,7 @@
+ 	b.w.close()
+ 	b.sum = bodySHA
+ 	var ft [packFooterSize]byte
+-	putPackFooterV(ft[:], uint64(len(b.entries)), b.off, bodySHA, crc32.Checksum(index, packCRC), b.v2)
++	putPackFooterV(ft[:], uint64(len(b.entries)), b.off, bodySHA, crc, b.v2)
+ 	if _, err := b.f.Write(ft[:]); err != nil {
+ 		return fail(err)
+ 	}
+@@ -107547,7 +107563,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "20bdaf881ac64920ae74da7e42ae95c93b6faee6f4f60e5071396949181a4894"
++const rgProducerSource = "442a05a1a86f65190fcc643e12066955f6fe228e786798fb34b0bd4bc0a3125d"
+ 
+ // END rgProducerSource
+ 

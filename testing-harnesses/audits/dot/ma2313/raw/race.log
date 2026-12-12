@@ -1,0 +1,27 @@
+=== RUN   TestMA2313PackIndexGolden
+=== RUN   TestMA2313PackIndexGolden/small-v2
+=== RUN   TestMA2313PackIndexGolden/threshold-v2
+=== RUN   TestMA2313PackIndexGolden/large-v2
+=== RUN   TestMA2313PackIndexGolden/large-v1
+--- PASS: TestMA2313PackIndexGolden (0.73s)
+    --- PASS: TestMA2313PackIndexGolden/small-v2 (0.00s)
+    --- PASS: TestMA2313PackIndexGolden/threshold-v2 (0.01s)
+    --- PASS: TestMA2313PackIndexGolden/large-v2 (0.11s)
+    --- PASS: TestMA2313PackIndexGolden/large-v1 (0.11s)
+=== RUN   TestP1C_RolloverSealsIntoVerifiablePacks
+--- PASS: TestP1C_RolloverSealsIntoVerifiablePacks (0.55s)
+=== RUN   TestP3_RepackPipelineWritesIdenticalPacks
+=== RUN   TestP3_RepackPipelineWritesIdenticalPacks/compression=off
+=== RUN   TestP3_RepackPipelineWritesIdenticalPacks/compression=auto
+--- PASS: TestP3_RepackPipelineWritesIdenticalPacks (4.25s)
+    --- PASS: TestP3_RepackPipelineWritesIdenticalPacks/compression=off (0.91s)
+    --- PASS: TestP3_RepackPipelineWritesIdenticalPacks/compression=auto (3.33s)
+=== RUN   TestPack_StoreFormatVersionGate
+2026/12/12 13:57:56 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 13:57:57 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestPack_StoreFormatVersionGate (0.57s)
+=== RUN   TestDirectPack_AdaptiveCompressionOptionStillValidPackV1
+2026/12/12 13:57:57 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestDirectPack_AdaptiveCompressionOptionStillValidPackV1 (0.23s)
+PASS
+ok  	zeros3	7.367s
