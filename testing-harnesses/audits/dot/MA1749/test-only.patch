@@ -1,0 +1,65 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -10570,7 +10570,7 @@
+ 	if off < 0 || n <= 0 || off >= end {
+ 		return nil, 0, fmt.Errorf("pack: span %d+%d outside chunk %x", off, n, sum)
+ 	}
+-	return st.decodeSpan(sum, loc, b, off, end, rd, t0, tr)
++	return st.decodeSpan(sum, loc, b, off, end, rd, t0, tr, head[rh:])
+ }
+ 
+ // packReader reads a pack file by path, through a request's windows when set.
+@@ -10588,12 +10588,23 @@
+ 
+ // decodeSpan reads from f only the blocks of the restartable record at loc that
+ // cover [off, end), decodes them and checks each against its table digest.
+-func (st *packState) decodeSpan(sum [32]byte, loc packLoc, b packBlocks, off, end int64, f io.ReaderAt, t0 time.Time, tr *packTrace) ([]byte, int64, error) {
++var ma1749Reuse int
++
++func (st *packState) decodeSpan(sum [32]byte, loc packLoc, b packBlocks, off, end int64, f io.ReaderAt, t0 time.Time, tr *packTrace, head []byte) ([]byte, int64, error) {
+ 	first, last := int(off>>b.log), int((end-1)>>b.log)
+ 	p0, p1 := b.offs[first], b.offs[last]+int(b.lens[last]&^packBlockRaw)
+-	payload := make([]byte, p1-p0)
+-	if _, err := f.ReadAt(payload, int64(loc.off)+int64(p0)); err != nil {
+-		return nil, 0, fmt.Errorf("pack: reading chunk %x: %w", sum, err)
++	var payload []byte
++	if ma1749Reuse != 0 && p1 <= len(head) {
++		payload = head[p0:p1:p1]
++	} else {
++		payload = make([]byte, p1-p0)
++		start := 0
++		if ma1749Reuse == 2 && p0 < len(head) {
++			start = copy(payload, head[p0:])
++		}
++		if _, err := f.ReadAt(payload[start:], int64(loc.off)+int64(p0+start)); err != nil {
++			return nil, 0, fmt.Errorf("pack: reading chunk %x: %w", sum, err)
++		}
+ 	}
+ 	var t1 time.Time
+ 	if !t0.IsZero() {
+@@ -50016,9 +50027,15 @@
+ 	return &packFile{File: os.NewFile(uintptr(fd), path), body: remoteBodyAt(path), cached: cached}, nil
+ }
+ 
++// Test-only logical file-boundary counters, not kernel/device traces.
++var lr564PackCalls, lr564PackBytes atomic.Int64
++
+ func (f *packFile) ReadAt(p []byte, off int64) (int, error) {
+ 	if f.body == nil {
+-		return f.File.ReadAt(p, off)
++		n, err := f.File.ReadAt(p, off)
++		lr564PackCalls.Add(1)
++		lr564PackBytes.Add(int64(n))
++		return n, err
+ 	}
+ 	return f.body.readAt(f.File, p, off, f.cached)
+ }
+@@ -50528,7 +50545,7 @@
+ 		if err != nil {
+ 			return nil, 0, errNoSpan
+ 		}
+-		data, at, err := st.decodeSpan(sum, loc, blk, off, end, f, t0, tr)
++		data, at, err := st.decodeSpan(sum, loc, blk, off, end, f, t0, tr, nil)
+ 		if err != nil {
+ 			f.invalidate(int64(loc.off), int64(loc.stored))
+ 		}
