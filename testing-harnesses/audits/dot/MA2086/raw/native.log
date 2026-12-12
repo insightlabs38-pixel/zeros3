@@ -1,0 +1,53 @@
+=== RUN   TestMA2086ExactOperationSlab
+    ma2086_test.go:115: MA2086 ledger file="CMakeLists.txt" frames=512 target=16908288 envelope=4238151 budget=8388608 stock_charge=4316921 stock_estimated_held=24628540 stock_evictions=0 stock_peak=24628540 exact_charge=8370560 exact_estimated_held=8370560 exact_evictions=338 exact_peak=8370560
+    ma2086_test.go:211: MA2086 row trace=forward policy=compressed-guess rep=0 reads=512 hits=0 evictions=0 estimated_peak=24628540 allocated=35908384 cpu=33080000 wall=26428309
+    ma2086_test.go:211: MA2086 row trace=forward policy=decoded-capacity rep=0 reads=512 hits=0 evictions=338 estimated_peak=8370560 allocated=35861312 cpu=26266000 wall=22175278
+    ma2086_test.go:211: MA2086 row trace=forward policy=compiled-local-bound rep=0 reads=512 hits=0 evictions=258 estimated_peak=8372348 allocated=52698176 cpu=29395000 wall=25816698
+    ma2086_test.go:211: MA2086 row trace=forward policy=slab-local-bound rep=0 reads=512 hits=0 evictions=271 estimated_peak=8382252 allocated=44247872 cpu=26643000 wall=23780153
+    ma2086_test.go:211: MA2086 row trace=forward policy=decoded-capacity rep=1 reads=512 hits=0 evictions=338 estimated_peak=8370560 allocated=35872024 cpu=25630000 wall=22964388
+    ma2086_test.go:211: MA2086 row trace=forward policy=compiled-local-bound rep=1 reads=512 hits=0 evictions=258 estimated_peak=8372348 allocated=52698160 cpu=27446000 wall=24903621
+    ma2086_test.go:211: MA2086 row trace=forward policy=slab-local-bound rep=1 reads=512 hits=0 evictions=271 estimated_peak=8382252 allocated=44248096 cpu=26155000 wall=23792376
+    ma2086_test.go:211: MA2086 row trace=forward policy=compressed-guess rep=1 reads=512 hits=0 evictions=0 estimated_peak=24628540 allocated=35875416 cpu=24898000 wall=23140584
+    ma2086_test.go:211: MA2086 row trace=forward policy=compiled-local-bound rep=2 reads=512 hits=0 evictions=258 estimated_peak=8372348 allocated=52731152 cpu=27259000 wall=24964599
+    ma2086_test.go:211: MA2086 row trace=forward policy=slab-local-bound rep=2 reads=512 hits=0 evictions=271 estimated_peak=8382252 allocated=44215216 cpu=24031000 wall=21755190
+    ma2086_test.go:211: MA2086 row trace=forward policy=compressed-guess rep=2 reads=512 hits=0 evictions=0 estimated_peak=24628540 allocated=35875416 cpu=26802000 wall=24077719
+    ma2086_test.go:211: MA2086 row trace=forward policy=decoded-capacity rep=2 reads=512 hits=0 evictions=338 estimated_peak=8370560 allocated=35861048 cpu=23200000 wall=22233321
+    ma2086_test.go:211: MA2086 row trace=forward policy=slab-local-bound rep=3 reads=512 hits=0 evictions=271 estimated_peak=8382252 allocated=44280640 cpu=25256000 wall=22953742
+    ma2086_test.go:211: MA2086 row trace=forward policy=compressed-guess rep=3 reads=512 hits=0 evictions=0 estimated_peak=24628540 allocated=35875416 cpu=26674000 wall=24168209
+    ma2086_test.go:211: MA2086 row trace=forward policy=decoded-capacity rep=3 reads=512 hits=0 evictions=338 estimated_peak=8370560 allocated=35806488 cpu=23993000 wall=23158827
+    ma2086_test.go:211: MA2086 row trace=forward policy=compiled-local-bound rep=3 reads=512 hits=0 evictions=258 estimated_peak=8372348 allocated=52730928 cpu=26469000 wall=24071914
+    ma2086_test.go:211: MA2086 row trace=reverse-repeat policy=compressed-guess rep=0 reads=1024 hits=512 evictions=0 estimated_peak=24628540 allocated=35875416 cpu=26438000 wall=23966019
+    ma2086_test.go:211: MA2086 row trace=reverse-repeat policy=decoded-capacity rep=0 reads=1024 hits=174 evictions=676 estimated_peak=8370600 allocated=59448616 cpu=39779000 wall=37290655
+    ma2086_test.go:211: MA2086 row trace=reverse-repeat policy=compiled-local-bound rep=0 reads=1024 hits=254 evictions=516 estimated_peak=8372348 allocated=79231712 cpu=40368000 wall=36609458
+    ma2086_test.go:211: MA2086 row trace=reverse-repeat policy=slab-local-bound rep=0 reads=1024 hits=241 evictions=542 estimated_peak=8382664 allocated=67549784 cpu=40471000 wall=36123620
+    ma2086_test.go:211: MA2086 row trace=reverse-repeat policy=decoded-capacity rep=1 reads=1024 hits=174 evictions=676 estimated_peak=8370600 allocated=59448616 cpu=42685000 wall=37847475
+    ma2086_test.go:211: MA2086 row trace=reverse-repeat policy=compiled-local-bound rep=1 reads=1024 hits=254 evictions=516 estimated_peak=8372348 allocated=79264384 cpu=40544000 wall=36875018
+    ma2086_test.go:211: MA2086 row trace=reverse-repeat policy=slab-local-bound rep=1 reads=1024 hits=241 evictions=542 estimated_peak=8382664 allocated=67615320 cpu=40423000 wall=36173340
+    ma2086_test.go:211: MA2086 row trace=reverse-repeat policy=compressed-guess rep=1 reads=1024 hits=512 evictions=0 estimated_peak=24628540 allocated=35908184 cpu=28168000 wall=25424519
+    ma2086_test.go:211: MA2086 row trace=reverse-repeat policy=compiled-local-bound rep=2 reads=1024 hits=254 evictions=516 estimated_peak=8372348 allocated=79297280 cpu=673474000 wall=600270338
+    ma2086_test.go:211: MA2086 row trace=reverse-repeat policy=slab-local-bound rep=2 reads=1024 hits=241 evictions=542 estimated_peak=8382664 allocated=67582552 cpu=49469000 wall=45120662
+    ma2086_test.go:211: MA2086 row trace=reverse-repeat policy=compressed-guess rep=2 reads=1024 hits=512 evictions=0 estimated_peak=24628540 allocated=35875416 cpu=22876000 wall=21475036
+    ma2086_test.go:211: MA2086 row trace=reverse-repeat policy=decoded-capacity rep=2 reads=1024 hits=174 evictions=676 estimated_peak=8370600 allocated=59448616 cpu=36766000 wall=34774560
+    ma2086_test.go:211: MA2086 row trace=reverse-repeat policy=slab-local-bound rep=3 reads=1024 hits=241 evictions=542 estimated_peak=8382664 allocated=67549896 cpu=41195000 wall=36506953
+    ma2086_test.go:211: MA2086 row trace=reverse-repeat policy=compressed-guess rep=3 reads=1024 hits=512 evictions=0 estimated_peak=24628540 allocated=35908184 cpu=26195000 wall=23481414
+    ma2086_test.go:211: MA2086 row trace=reverse-repeat policy=decoded-capacity rep=3 reads=1024 hits=174 evictions=676 estimated_peak=8370600 allocated=59481496 cpu=37030000 wall=34294726
+    ma2086_test.go:211: MA2086 row trace=reverse-repeat policy=compiled-local-bound rep=3 reads=1024 hits=254 evictions=516 estimated_peak=8372348 allocated=79231616 cpu=40223000 wall=35233662
+    ma2086_test.go:211: MA2086 row trace=striped policy=compressed-guess rep=0 reads=1536 hits=1024 evictions=0 estimated_peak=24628540 allocated=35875416 cpu=27823000 wall=25253157
+    ma2086_test.go:211: MA2086 row trace=striped policy=decoded-capacity rep=0 reads=1536 hits=1024 evictions=338 estimated_peak=8370560 allocated=35861048 cpu=20658000 wall=20035624
+    ma2086_test.go:211: MA2086 row trace=striped policy=compiled-local-bound rep=0 reads=1536 hits=1024 evictions=258 estimated_peak=8372348 allocated=52730928 cpu=25766000 wall=23167690
+    ma2086_test.go:211: MA2086 row trace=striped policy=slab-local-bound rep=0 reads=1536 hits=1024 evictions=271 estimated_peak=8382252 allocated=44215216 cpu=22798000 wall=20839076
+    ma2086_test.go:211: MA2086 row trace=striped policy=decoded-capacity rep=1 reads=1536 hits=1024 evictions=338 estimated_peak=8370560 allocated=35828280 cpu=25654000 wall=22815369
+    ma2086_test.go:211: MA2086 row trace=striped policy=compiled-local-bound rep=1 reads=1536 hits=1024 evictions=258 estimated_peak=8372348 allocated=52731040 cpu=29721000 wall=27108905
+    ma2086_test.go:211: MA2086 row trace=striped policy=slab-local-bound rep=1 reads=1536 hits=1024 evictions=271 estimated_peak=8382252 allocated=44215216 cpu=26704000 wall=24141679
+    ma2086_test.go:211: MA2086 row trace=striped policy=compressed-guess rep=1 reads=1536 hits=1024 evictions=0 estimated_peak=24628540 allocated=35875416 cpu=28517000 wall=26921563
+    ma2086_test.go:211: MA2086 row trace=striped policy=compiled-local-bound rep=2 reads=1536 hits=1024 evictions=258 estimated_peak=8372348 allocated=52698288 cpu=26072000 wall=23395383
+    ma2086_test.go:211: MA2086 row trace=striped policy=slab-local-bound rep=2 reads=1536 hits=1024 evictions=271 estimated_peak=8382252 allocated=44280640 cpu=23520000 wall=21704112
+    ma2086_test.go:211: MA2086 row trace=striped policy=compressed-guess rep=2 reads=1536 hits=1024 evictions=0 estimated_peak=24628540 allocated=35875416 cpu=26774000 wall=23914006
+    ma2086_test.go:211: MA2086 row trace=striped policy=decoded-capacity rep=2 reads=1536 hits=1024 evictions=338 estimated_peak=8370560 allocated=35828280 cpu=21466000 wall=20700748
+    ma2086_test.go:211: MA2086 row trace=striped policy=slab-local-bound rep=3 reads=1536 hits=1024 evictions=271 estimated_peak=8382252 allocated=44215104 cpu=24068000 wall=21856121
+    ma2086_test.go:211: MA2086 row trace=striped policy=compressed-guess rep=3 reads=1536 hits=1024 evictions=0 estimated_peak=24628540 allocated=35908184 cpu=24504000 wall=22875669
+    ma2086_test.go:211: MA2086 row trace=striped policy=decoded-capacity rep=3 reads=1536 hits=1024 evictions=338 estimated_peak=8370560 allocated=35828544 cpu=22774000 wall=21031988
+    ma2086_test.go:211: MA2086 row trace=striped policy=compiled-local-bound rep=3 reads=1536 hits=1024 evictions=258 estimated_peak=8372348 allocated=52730944 cpu=27456000 wall=23940646
+--- PASS: TestMA2086ExactOperationSlab (2.57s)
+PASS
+ok  	zeros3	2.579s

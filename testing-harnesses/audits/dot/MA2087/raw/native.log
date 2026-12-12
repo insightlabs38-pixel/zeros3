@@ -1,0 +1,17 @@
+=== RUN   TestMA2087OffsetWidthBoundaries
+--- PASS: TestMA2087OffsetWidthBoundaries (0.00s)
+=== RUN   TestMA2087ArchiveCompiledOffsetEconomics
+    ma2087_test.go:111: MA2087 row family=curl programs=27 narrow=27 ops=1152 old_bytes=39968 new_bytes=35360
+    ma2087_test.go:111: MA2087 row family=nginx programs=11 narrow=11 ops=187 old_bytes=7715 new_bytes=6967
+    ma2087_test.go:111: MA2087 row family=zstd programs=39 narrow=39 ops=1832 old_bytes=88975 new_bytes=81647
+--- PASS: TestMA2087ArchiveCompiledOffsetEconomics (1.46s)
+=== RUN   TestDF42CompileMatchesDecoder
+    zeros3_df42_test.go:135: 13 frames checked (0 residual ops, modes 0x1)
+--- PASS: TestDF42CompileMatchesDecoder (0.21s)
+=== RUN   TestDF42ServedReadsExact
+    zeros3_df42_test.go:207: {Entries:13 Bytes:64010 Budget:16777216 Hits:910 First:26 Misses:26 Admits:26 Evictions:0 Waits:0}
+--- PASS: TestDF42ServedReadsExact (0.35s)
+=== RUN   TestDF42WindowedShared
+--- PASS: TestDF42WindowedShared (6.44s)
+PASS
+ok  	zeros3	8.476s
