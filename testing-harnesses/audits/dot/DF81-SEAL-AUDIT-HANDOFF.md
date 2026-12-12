@@ -58,3 +58,9 @@ compaction, deciding-tomb and typed closure changes. Apply instead of
 stacking. [MA2162](ma2162/) is a separate wide-publish allocation patch.
 No idle-group policy, checksum algebra, or index-format experiments are
 part of either artifact.
+
+[MA2181](ma2181/) supersedes MA2160 for this full pinned portfolio.
+It adds the qualified wide publication/decoder and exact warm/cold
+planner patches. One patch from pristine DF81, not a stack. All 36
+focused and 33 race groups passed. Experimental idle reclaim, duplicate
+price memo and CRC arithmetic are excluded.
