@@ -1,0 +1,43 @@
+=== RUN   TestMA2253ActualSimilarityIndexBuild
+=== RUN   TestMA2253ActualSimilarityIndexBuild/nginx
+    ma2253_test.go:68: MA2253 pack lane=nginx receipt={DryRun:false Tier:hot Layout:locality LocalityRanked:0 Recon:<nil> LooseChunks:0 UnreachableLoose:0 Skipped:0 DeferredChunks:0 ChunksPacked:0 PacksWritten:0 PackBytes:0 RawRecords:0 CompressedRecords:0 LogicalBytes:0 StoredBytes:0 LooseRemoved:0 LooseBytesRemoved:0 Issues:[]}
+    ma2253_test.go:113: MA2253 row lane=nginx rep=0 mode=0 logical=30738944 objects=4 runs=1 cpu=187551000 wall=182686408 alloc=7357576 catalog=545e9299de5a996234cb85d57d16b55ae244aa0a472901bf61a6b6f3f358fac9
+    ma2253_test.go:113: MA2253 row lane=nginx rep=0 mode=1 logical=30738944 objects=4 runs=1 cpu=152539000 wall=149805688 alloc=10034536 catalog=545e9299de5a996234cb85d57d16b55ae244aa0a472901bf61a6b6f3f358fac9
+    ma2253_test.go:113: MA2253 row lane=nginx rep=1 mode=1 logical=30738944 objects=4 runs=1 cpu=529878000 wall=511736325 alloc=5649952 catalog=545e9299de5a996234cb85d57d16b55ae244aa0a472901bf61a6b6f3f358fac9
+    ma2253_test.go:113: MA2253 row lane=nginx rep=1 mode=0 logical=30738944 objects=4 runs=1 cpu=222030000 wall=219161546 alloc=5649056 catalog=545e9299de5a996234cb85d57d16b55ae244aa0a472901bf61a6b6f3f358fac9
+    ma2253_test.go:113: MA2253 row lane=nginx rep=2 mode=0 logical=30738944 objects=4 runs=1 cpu=186802000 wall=183852491 alloc=5649056 catalog=545e9299de5a996234cb85d57d16b55ae244aa0a472901bf61a6b6f3f358fac9
+    ma2253_test.go:113: MA2253 row lane=nginx rep=2 mode=1 logical=30738944 objects=4 runs=1 cpu=140387000 wall=137862749 alloc=5648608 catalog=545e9299de5a996234cb85d57d16b55ae244aa0a472901bf61a6b6f3f358fac9
+    ma2253_test.go:113: MA2253 row lane=nginx rep=3 mode=1 logical=30738944 objects=4 runs=1 cpu=139636000 wall=136901059 alloc=5649056 catalog=545e9299de5a996234cb85d57d16b55ae244aa0a472901bf61a6b6f3f358fac9
+    ma2253_test.go:113: MA2253 row lane=nginx rep=3 mode=0 logical=30738944 objects=4 runs=1 cpu=175784000 wall=174634590 alloc=394648 catalog=545e9299de5a996234cb85d57d16b55ae244aa0a472901bf61a6b6f3f358fac9
+    ma2253_test.go:113: MA2253 row lane=nginx rep=4 mode=0 logical=30738944 objects=4 runs=1 cpu=172376000 wall=172247911 alloc=395080 catalog=545e9299de5a996234cb85d57d16b55ae244aa0a472901bf61a6b6f3f358fac9
+    ma2253_test.go:113: MA2253 row lane=nginx rep=4 mode=1 logical=30738944 objects=4 runs=1 cpu=131030000 wall=130151252 alloc=394648 catalog=545e9299de5a996234cb85d57d16b55ae244aa0a472901bf61a6b6f3f358fac9
+=== RUN   TestMA2253ActualSimilarityIndexBuild/zstd
+    ma2253_test.go:68: MA2253 pack lane=zstd receipt={DryRun:false Tier:hot Layout:locality LocalityRanked:0 Recon:<nil> LooseChunks:0 UnreachableLoose:0 Skipped:0 DeferredChunks:0 ChunksPacked:0 PacksWritten:0 PackBytes:0 RawRecords:0 CompressedRecords:0 LogicalBytes:0 StoredBytes:0 LooseRemoved:0 LooseBytesRemoved:0 Issues:[]}
+    ma2253_test.go:113: MA2253 row lane=zstd rep=0 mode=0 logical=34396160 objects=4 runs=1 cpu=213102000 wall=210054143 alloc=7002712 catalog=0bd5f0b6fd945fa8bdf781842894ba5a3a1bd150bf01d1a5f4d81c3c5b52a8f6
+    ma2253_test.go:113: MA2253 row lane=zstd rep=0 mode=1 logical=34396160 objects=4 runs=1 cpu=660212000 wall=619471048 alloc=11351120 catalog=0bd5f0b6fd945fa8bdf781842894ba5a3a1bd150bf01d1a5f4d81c3c5b52a8f6
+    ma2253_test.go:113: MA2253 row lane=zstd rep=1 mode=1 logical=34396160 objects=4 runs=1 cpu=217707000 wall=215593731 alloc=5681432 catalog=0bd5f0b6fd945fa8bdf781842894ba5a3a1bd150bf01d1a5f4d81c3c5b52a8f6
+    ma2253_test.go:113: MA2253 row lane=zstd rep=1 mode=0 logical=34396160 objects=4 runs=1 cpu=208756000 wall=207630592 alloc=5934808 catalog=0bd5f0b6fd945fa8bdf781842894ba5a3a1bd150bf01d1a5f4d81c3c5b52a8f6
+    ma2253_test.go:113: MA2253 row lane=zstd rep=2 mode=0 logical=34396160 objects=4 runs=1 cpu=207124000 wall=205772898 alloc=1476208 catalog=0bd5f0b6fd945fa8bdf781842894ba5a3a1bd150bf01d1a5f4d81c3c5b52a8f6
+    ma2253_test.go:113: MA2253 row lane=zstd rep=2 mode=1 logical=34396160 objects=4 runs=1 cpu=191928000 wall=189640030 alloc=429416 catalog=0bd5f0b6fd945fa8bdf781842894ba5a3a1bd150bf01d1a5f4d81c3c5b52a8f6
+    ma2253_test.go:113: MA2253 row lane=zstd rep=3 mode=1 logical=34396160 objects=4 runs=1 cpu=156074000 wall=155227864 alloc=427592 catalog=0bd5f0b6fd945fa8bdf781842894ba5a3a1bd150bf01d1a5f4d81c3c5b52a8f6
+    ma2253_test.go:113: MA2253 row lane=zstd rep=3 mode=0 logical=34396160 objects=4 runs=1 cpu=237960000 wall=236420777 alloc=5678648 catalog=0bd5f0b6fd945fa8bdf781842894ba5a3a1bd150bf01d1a5f4d81c3c5b52a8f6
+    ma2253_test.go:113: MA2253 row lane=zstd rep=4 mode=0 logical=34396160 objects=4 runs=1 cpu=206001000 wall=204302870 alloc=5670512 catalog=0bd5f0b6fd945fa8bdf781842894ba5a3a1bd150bf01d1a5f4d81c3c5b52a8f6
+    ma2253_test.go:113: MA2253 row lane=zstd rep=4 mode=1 logical=34396160 objects=4 runs=1 cpu=156184000 wall=155652114 alloc=5672752 catalog=0bd5f0b6fd945fa8bdf781842894ba5a3a1bd150bf01d1a5f4d81c3c5b52a8f6
+=== RUN   TestMA2253ActualSimilarityIndexBuild/curl
+    ma2253_test.go:68: MA2253 pack lane=curl receipt={DryRun:false Tier:hot Layout:locality LocalityRanked:0 Recon:<nil> LooseChunks:0 UnreachableLoose:0 Skipped:0 DeferredChunks:0 ChunksPacked:0 PacksWritten:0 PackBytes:0 RawRecords:0 CompressedRecords:0 LogicalBytes:0 StoredBytes:0 LooseRemoved:0 LooseBytesRemoved:0 Issues:[]}
+    ma2253_test.go:113: MA2253 row lane=curl rep=0 mode=0 logical=97280000 objects=4 runs=1 cpu=635988000 wall=629697658 alloc=7359728 catalog=c9d9406c8a1e0290c7e66d17a0e3b2d8ebfd5a07565dcad031469381292b2474
+    ma2253_test.go:113: MA2253 row lane=curl rep=0 mode=1 logical=97280000 objects=4 runs=1 cpu=486488000 wall=470115869 alloc=11165824 catalog=c9d9406c8a1e0290c7e66d17a0e3b2d8ebfd5a07565dcad031469381292b2474
+    ma2253_test.go:113: MA2253 row lane=curl rep=1 mode=1 logical=97280000 objects=4 runs=1 cpu=897285000 wall=863422811 alloc=546832 catalog=c9d9406c8a1e0290c7e66d17a0e3b2d8ebfd5a07565dcad031469381292b2474
+    ma2253_test.go:113: MA2253 row lane=curl rep=1 mode=0 logical=97280000 objects=4 runs=1 cpu=605177000 wall=600478148 alloc=5800408 catalog=c9d9406c8a1e0290c7e66d17a0e3b2d8ebfd5a07565dcad031469381292b2474
+    ma2253_test.go:113: MA2253 row lane=curl rep=2 mode=0 logical=97280000 objects=4 runs=1 cpu=606173000 wall=603848148 alloc=546448 catalog=c9d9406c8a1e0290c7e66d17a0e3b2d8ebfd5a07565dcad031469381292b2474
+    ma2253_test.go:113: MA2253 row lane=curl rep=2 mode=1 logical=97280000 objects=4 runs=1 cpu=433873000 wall=431082990 alloc=5799512 catalog=c9d9406c8a1e0290c7e66d17a0e3b2d8ebfd5a07565dcad031469381292b2474
+    ma2253_test.go:113: MA2253 row lane=curl rep=3 mode=1 logical=97280000 objects=4 runs=1 cpu=818795000 wall=823203420 alloc=5800856 catalog=c9d9406c8a1e0290c7e66d17a0e3b2d8ebfd5a07565dcad031469381292b2474
+    ma2253_test.go:113: MA2253 row lane=curl rep=3 mode=0 logical=97280000 objects=4 runs=1 cpu=591933000 wall=588516002 alloc=545936 catalog=c9d9406c8a1e0290c7e66d17a0e3b2d8ebfd5a07565dcad031469381292b2474
+    ma2253_test.go:113: MA2253 row lane=curl rep=4 mode=0 logical=97280000 objects=4 runs=1 cpu=583889000 wall=581495314 alloc=546384 catalog=c9d9406c8a1e0290c7e66d17a0e3b2d8ebfd5a07565dcad031469381292b2474
+    ma2253_test.go:113: MA2253 row lane=curl rep=4 mode=1 logical=97280000 objects=4 runs=1 cpu=747280000 wall=746607045 alloc=5800792 catalog=c9d9406c8a1e0290c7e66d17a0e3b2d8ebfd5a07565dcad031469381292b2474
+--- PASS: TestMA2253ActualSimilarityIndexBuild (13.05s)
+    --- PASS: TestMA2253ActualSimilarityIndexBuild/nginx (2.37s)
+    --- PASS: TestMA2253ActualSimilarityIndexBuild/zstd (2.78s)
+    --- PASS: TestMA2253ActualSimilarityIndexBuild/curl (7.90s)
+PASS
+ok  	zeros3	13.066s
