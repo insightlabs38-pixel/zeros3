@@ -1,0 +1,141 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -42935,6 +42935,10 @@
+ 	return b
+ }
+ 
++func reconProbeCount(size int64) int {
++	return int(min(int64(reconProbesPerBody), max(1, size/reconProbeSpacing)))
++}
++
+ // probeReconFamily collects the family's pieces and probe co-access. It returns
+ // nil when a piece is not live (the family is mid-migration or mid-revert) or
+ // the probe budget is spent.
+@@ -42942,6 +42946,17 @@
+ 	return s.probeReconFamilyWithHints(fam, live, budget, false)
+ }
+ func (s *Store) probeReconFamilyWithHints(fam []*authRecord, live *liveSet, budget int, immutable bool) (*reconFamily, error) {
++	// An over-budget family never contributes a partial layout. Check the
++	// aggregate before collecting pieces or reading windows of earlier bodies.
++	for _, r := range fam {
++		if r.Form == authFormDelta {
++			n := reconProbeCount(r.Size)
++			if n > budget {
++				return nil, nil
++			}
++			budget -= n
++		}
++	}
+ 	f := &reconFamily{recs: fam, pieces: map[[32]byte]*reconPiece{}}
+ 	var coord int64
+ 	for _, r := range fam {
+@@ -42975,10 +42990,7 @@
+ 		if r.Form != authFormDelta {
+ 			continue
+ 		}
+-		k := int(min(int64(reconProbesPerBody), max(1, r.Size/reconProbeSpacing)))
+-		if budget -= k; budget < 0 {
+-			return nil, nil
+-		}
++		k := reconProbeCount(r.Size)
+ 		first := len(f.probes)
+ 		var prev int64 = -1
+ 		for i := range k {
+@@ -43158,45 +43170,68 @@
+ 		pack int64
+ 		w    int64
+ 	}
+-	cur := map[[32]byte][2]int64{} // pack, offset
++	type extent struct{ pack, first, last int64 }
++	type record struct {
++		now, planned    extent
++		hasPlan         bool
++		stored, logical int64
++	}
++	where := make(map[[32]byte]record, len(f.pieces))
+ 	for sha := range f.pieces {
+-		if loc, ok := st.lookup(sha); ok {
+-			cur[sha] = [2]int64{int64(loc.pack), int64(loc.off)}
++		if l, ok := st.lookup(sha); ok {
++			off := int64(l.off)
++			row := record{now: extent{int64(l.pack), (off - packRecordHeaderSize) >> reconWindow, (off + int64(l.stored) - 1) >> reconWindow}, stored: int64(l.stored), logical: int64(l.logical)}
++			where[sha] = row
+ 		}
+ 	}
+-	plan := map[[32]byte][2]int64{}
+-	// Planned packs get negative numbers so they never alias a current pack.
+ 	var vpack, voff, vlog int64 = 0, 0, defaultPackTargetBytes
+ 	for _, sha := range order {
+-		loc, ok := st.lookup(sha)
++		row, ok := where[sha]
+ 		if !ok {
+-			continue
++			// The incumbent accepts order entries outside f.pieces, and
++			// still accounts for their effect on subsequent planned spans.
++			l, found := st.lookup(sha)
++			if !found {
++				continue
++			}
++			row.stored, row.logical = int64(l.stored), int64(l.logical)
+ 		}
+ 		if vlog >= defaultPackTargetBytes {
+ 			vpack, voff, vlog = vpack-1, packHeaderSize, 0
+ 		}
+-		plan[sha] = [2]int64{vpack, voff + packRecordHeaderSize}
+-		voff += packRecordHeaderSize + int64(loc.stored)
+-		vlog += int64(loc.logical) + packRecordHeaderSize
+-	}
+-	count := func(where map[[32]byte][2]int64, got [][32]byte) int {
+-		ws := map[win]bool{}
++		row.planned = extent{vpack, voff >> reconWindow, (voff + packRecordHeaderSize + row.stored - 1) >> reconWindow}
++		// An entry only in order must be eligible in the planned metric
++		// and remain absent in the current metric.
++		if !ok {
++			row.now = extent{first: 1, last: 0}
++		}
++		row.hasPlan = true
++		where[sha] = row
++		voff += packRecordHeaderSize + row.stored
++		vlog += row.logical + packRecordHeaderSize
++	}
++	ws := map[win]bool{}
++	count := func(planned bool, got [][32]byte) int {
++		clear(ws)
+ 		for _, sha := range got {
+-			p, ok := where[sha]
+-			if !ok {
++			row, ok := where[sha]
++			if !ok || planned && !row.hasPlan {
+ 				continue
+ 			}
+-			loc, _ := st.lookup(sha)
+-			for w := (p[1] - packRecordHeaderSize) >> reconWindow; w <= (p[1]+int64(loc.stored)-1)>>reconWindow; w++ {
+-				ws[win{p[0], w}] = true
++			e := row.now
++			if planned {
++				e = row.planned
++			}
++			for w := e.first; w <= e.last; w++ {
++				ws[win{e.pack, w}] = true
+ 			}
+ 		}
+ 		return len(ws)
+ 	}
+ 	var a, b int
+ 	for _, got := range f.probes {
+-		a += count(cur, got)
+-		b += count(plan, got)
++		a += count(false, got)
++		b += count(true, got)
+ 	}
+ 	if len(f.probes) == 0 {
+ 		return 0, 0
+@@ -105869,7 +105904,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "60d8f9bdb7e059061b0e530dfd9a686b7b2f3ee9d919fe58b52c7c3f9486ebef"
++const rgProducerSource = "9d9ca378171ae247b9e5f798db4749752955e05d11cd2ce58550a0b9216ff17c"
+ 
+ // END rgProducerSource
+ 
