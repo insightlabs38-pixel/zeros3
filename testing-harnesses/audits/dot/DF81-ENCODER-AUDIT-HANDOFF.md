@@ -54,3 +54,20 @@ Check exact packed bytes and decode before comparing optimizer time.
 - [MA2067](MA2067): read-side preallocation is independent of the encoder
   bundle and leaves reviewed producer digests unchanged. Targeted to
   multi-segment dictionaries. Single-window allocation is unchanged.
+
+## Reader costs and local budgets
+
+- [MA2070](MA2070) is a verified read-only one-span view; [MA2072](MA2072)
+  found 4–5% less allocation on actual curl/zstd signed cold reads, no
+  portable latency guarantee. The view includes MA2067's copy fallback.
+- [MA2068](MA2068) found no repeat-descriptor memo worth shipping.
+- [MA2076](MA2076) and [MA2077](MA2077) identify a separate local frame
+  backing-capacity undercount. Keep capacity and actual process RSS distinct;
+  the default budget includes a minimum of sixteen frames.
+- [LR674](LR674) and [MA2075](MA2075) leave journal layout and key memos
+  unchanged: guard-preserving savings are limited and pool-state noise
+  explained the apparent larger replay allocator result.
+- [MA2078](MA2078) is the standalone accounting candidate: measured
+  backing stays close to the soft budget under the constructed
+  pressure case, exact signed and evicted-frame replay pass. Use for
+  memory accounting, not as a blanket latency optimization.

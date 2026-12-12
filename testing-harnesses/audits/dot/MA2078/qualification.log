@@ -1,0 +1,28 @@
+Pinned DF80/81 4074ce8cc838b1dfee37962979978d1adcefa1ea
+868278220390caececb35454554b72693d5e4101
+--- PASS: TestMA2053ReleaseEnvelopeAndLayout (6.53s)
+    ma2063_test.go:115: MA2063 signed family=curl file="lib/vtls/openssl.c" applied=2 framed=2 dictionary_frames=8
+    ma2063_test.go:115: MA2063 signed family=nginx file="src/http/ngx_http_upstream.c" applied=2 framed=2 dictionary_frames=0
+    ma2063_test.go:115: MA2063 signed family=zstd file="lib/compress/zstd_compress.c" applied=2 framed=2 dictionary_frames=11
+--- PASS: TestMA2063SignedReleaseLifecycle (2.38s)
+    ma2078_test.go:14: MA2078 lzrc alias=true charged=11859 dict_prefix=10240
+    ma2078_test.go:14: MA2078 lzrc alias=false charged=80 dict_prefix=10240
+    ma2078_test.go:97: MA2078 row file="CMakeLists.txt" frames=512 target=16908288 envelope=4238151 budget=8388608 stock_charge=4316921 stock_estimated_held=24628540 stock_evictions=0 stock_peak=24628540 exact_charge=8370560 exact_estimated_held=8370560 exact_evictions=338 exact_peak=8370560
+--- PASS: TestMA2078NativeFrameBudget (0.71s)
+--- PASS: TestDF45ProducerIdentity (4.49s)
+    ma2063_test.go:115: MA2063 signed family=curl file="lib/vtls/openssl.c" applied=2 framed=2 dictionary_frames=8
+    ma2063_test.go:115: MA2063 signed family=nginx file="src/http/ngx_http_upstream.c" applied=2 framed=2 dictionary_frames=0
+    ma2063_test.go:115: MA2063 signed family=zstd file="lib/compress/zstd_compress.c" applied=2 framed=2 dictionary_frames=11
+--- PASS: TestMA2063SignedReleaseLifecycle (29.03s)
+    ma2078_test.go:14: MA2078 lzrc alias=true charged=11859 dict_prefix=10240
+    ma2078_test.go:14: MA2078 lzrc alias=false charged=80 dict_prefix=10240
+    ma2078_test.go:97: MA2078 row file="CMakeLists.txt" frames=512 target=16908288 envelope=4238151 budget=8388608 stock_charge=4316921 stock_estimated_held=24628540 stock_evictions=0 stock_peak=24628540 exact_charge=8370560 exact_estimated_held=8370560 exact_evictions=338 exact_peak=8370560
+--- PASS: TestMA2078NativeFrameBudget (15.62s)
+--- PASS: TestDF81LeanDeterministic (16.07s)
+8d89329cd3362eaee480705ae99fc11b3965536a6dea1b3559ff6b26019f7ac6  ma2078/raw/baseline.log
+a38e5ed37c5a96fbd94495632e447de53a465e7f92bf130240129f7d5174b0d7  ma2078/raw/focus.log
+80e1bf1a24c55cc5f2872ef6cb7614aaca10314adc9158381ea499ea6ee3f1f8  ma2078/raw/race.log
+amd64 4e6ca9e2a52327a4a7bcd62064e7d86a5f949b1058f668f3484338abb12ec461
+arm64 7a408387faf4fd02836daa8a235e0086ffb6502c13cc70e2f442b770eadc6326
+patching file zeros3.go
+868278220390caececb35454554b72693d5e4101

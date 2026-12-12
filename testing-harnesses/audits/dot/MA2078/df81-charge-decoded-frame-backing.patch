@@ -1,0 +1,226 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -91092,11 +91092,18 @@
+ // xdDecodeFrameWith is xdDecodeFrame with dict, which materializes a primed frame's dictionary from
+ // the envelope's bases (nil rejects primed frames).
+ func xdDecodeFrameWith(h *xdHeader, i int, payload []byte, dict func([]xdDictSeg) ([]byte, error)) ([]xdOp, error) {
++	return xdDecodeFrameCharged(h, i, payload, dict, nil)
++}
++
++// xdDecodeFrameCharged reports the reachable byte-slice and operation
++// backing capacities when these operations are retained by a body.
++func xdDecodeFrameCharged(h *xdHeader, i int, payload []byte, dict func([]xdDictSeg) ([]byte, error), charge *int64) ([]xdOp, error) {
+ 	f := h.frames[i]
+ 	if int64(len(payload)) != f.plen || !xdModeValid(h.ver, f.mode) {
+ 		return nil, errDelta
+ 	}
+ 	prog := payload
++	var retainedPrefix int64
+ 	if f.mode&(xdModeDeflate|xdModeLZRC) != 0 {
+ 		var d []byte
+ 		if f.mode&xdModeDict != 0 {
+@@ -91120,6 +91127,7 @@
+ 		limit := min(8*f.span+(64<<10), xdMaxProgram)
+ 		if f.mode&xdModeLZRC != 0 {
+ 			prog, err = xdLZRCDecode(payload, d, limit)
++			retainedPrefix = int64(len(d))
+ 		} else {
+ 			prog, err = xdInflateDict(payload, d, limit)
+ 		}
+@@ -91230,6 +91238,15 @@
+ 	if tpos != f.tpos+f.span || len(lits) != 0 || len(res) != 0 {
+ 		return nil, errDelta
+ 	}
++	if charge != nil {
++		*charge = int64(cap(ops)) * 80
++		for _, op := range ops {
++			if len(op.lit) > 0 || len(op.res) > 0 {
++				*charge += int64(cap(prog)) + retainedPrefix
++				break
++			}
++		}
++	}
+ 	return ops, nil
+ }
+ 
+@@ -92622,13 +92639,18 @@
+ 	return n, nil
+ }
+ 
++type xdLocalFrame struct {
++	ops    []xdOp
++	charge int64
++}
++
+ type authDeltaBody struct {
+ 	c      *authCtx
+ 	rec    *authRecord
+ 	hdr    xdHeader
+ 	blob   *pieceSeq
+ 	bases  []authBody
+-	frames map[int][]xdOp // FIFO of decoded frames (range reads revisit neighbours, nested reads their bases)
++	frames map[int]xdLocalFrame // FIFO of decoded frames (range reads revisit neighbours, nested reads their bases)
+ 	order  []int
+ 	held   int64 // bytes the cached frames hold (xdFrameBytes)
+ 	x      authExecState
+@@ -93055,12 +93077,16 @@
+ 
+ // decodeFrame reads and decodes frame i from the envelope (no caching).
+ func (d *authDeltaBody) decodeFrame(i int) ([]xdOp, error) {
++	return d.decodeFrameCharged(i, nil)
++}
++
++func (d *authDeltaBody) decodeFrameCharged(i int, charge *int64) ([]xdOp, error) {
+ 	f := d.hdr.frames[i]
+ 	buf := make([]byte, f.plen)
+ 	if _, err := d.blob.ReadAt(buf, f.poff); err != nil && !(err == io.EOF && int64(len(buf)) == f.plen) {
+ 		return nil, err
+ 	}
+-	return xdDecodeFrameWith(&d.hdr, i, buf, d.dict)
++	return xdDecodeFrameCharged(&d.hdr, i, buf, d.dict, charge)
+ }
+ 
+ // xdOpScratch recycles the operation slices served reads materialize (cleared before reuse: they alias
+@@ -93104,17 +93130,18 @@
+ 		return p, nil // nil: this request serves the frame from its own decode (first sighting, or no compile)
+ 	}
+ 	p, err := d.c.pc.loadAs(xdProgKey{d.progKey(), int32(i), 0}, d.c.pcScan, d.c.tag, d.c.pcGen, d.c.agen, func() (*xdProg, error) {
+-		ops, ok := d.frames[i]
++		frame, ok := d.frames[i]
++		ops, charge := frame.ops, frame.charge
+ 		if !ok {
+ 			var err error
+-			if ops, err = d.decodeFrame(i); err != nil {
++			if ops, err = d.decodeFrameCharged(i, &charge); err != nil {
+ 				return nil, err
+ 			}
+ 			d.noteFrame(i)
+ 		}
+ 		pr := xdCompile(d.hdr.frames[i], ops)
+ 		if pr == nil && !ok {
+-			d.retainFrame(i, ops) // loadFrame serves it without decoding it again
++			d.retainFrame(i, ops, charge) // loadFrame serves it without decoding it again
+ 		}
+ 		return pr, nil
+ 	})
+@@ -93168,7 +93195,7 @@
+ 	if hdr.total != blob.size || hdr.size != rec.Size || hdr.sha != rec.SHA || len(hdr.bases) != len(rec.Bases) || len(hdr.bases) == 0 {
+ 		return nil, fmt.Errorf("%w: envelope does not match its record", errAuthCorrupt)
+ 	}
+-	d := &authDeltaBody{c: c, rec: rec, hdr: hdr, blob: blob, frames: map[int][]xdOp{}}
++	d := &authDeltaBody{c: c, rec: rec, hdr: hdr, blob: blob, frames: map[int]xdLocalFrame{}}
+ 	maxDepth := 0
+ 	for i, br := range hdr.bases {
+ 		if br != rec.Bases[i] {
+@@ -93190,26 +93217,27 @@
+ func (d *authDeltaBody) Size() int64 { return d.rec.Size }
+ 
+ func (d *authDeltaBody) loadFrame(i int) ([]xdOp, error) {
+-	if ops, ok := d.frames[i]; ok {
+-		return ops, nil
++	if entry, ok := d.frames[i]; ok {
++		return entry.ops, nil
+ 	}
+ 	f := d.hdr.frames[i]
+ 	buf := make([]byte, f.plen)
+ 	if _, err := d.blob.ReadAt(buf, f.poff); err != nil && !(err == io.EOF && int64(len(buf)) == f.plen) {
+ 		return nil, err
+ 	}
+-	ops, err := xdDecodeFrameWith(&d.hdr, i, buf, d.dict)
++	var charge int64
++	ops, err := xdDecodeFrameCharged(&d.hdr, i, buf, d.dict, &charge)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	d.keepFrame(i, ops)
++	d.keepFrame(i, ops, charge)
+ 	return ops, nil
+ }
+ 
+ // keepFrame counts a decoded frame and caches its operations.
+-func (d *authDeltaBody) keepFrame(i int, ops []xdOp) {
++func (d *authDeltaBody) keepFrame(i int, ops []xdOp, charge int64) {
+ 	d.noteFrame(i)
+-	d.retainFrame(i, ops)
++	d.retainFrame(i, ops, charge)
+ }
+ 
+ // noteFrame counts a decoded frame.
+@@ -93223,19 +93251,18 @@
+ }
+ 
+ // retainFrame caches a decoded frame's operations in the body.
+-func (d *authDeltaBody) retainFrame(i int, ops []xdOp) {
+-	f := d.hdr.frames[i]
++func (d *authDeltaBody) retainFrame(i int, ops []xdOp, charge int64) {
+ 	// A proof or planning reader keeps frameCap frames; a served read keeps 16, and more while they hold
+ 	// at most authServedFrameBytes.
+-	n := xdFrameBytes(f, ops)
++	n := charge
+ 	for len(d.order) > 0 && (d.c.frameCap > 0 && len(d.order) >= d.c.frameCap ||
+ 		d.c.frameCap == 0 && len(d.order) >= 16 && d.held+n > authServedFrameBytes) {
+ 		old := d.order[0]
+-		d.held -= xdFrameBytes(d.hdr.frames[old], d.frames[old])
++		d.held -= d.frames[old].charge
+ 		delete(d.frames, old)
+ 		d.order = d.order[1:]
+ 	}
+-	d.frames[i] = ops
++	d.frames[i] = xdLocalFrame{ops, charge}
+ 	d.order = append(d.order, i)
+ 	d.held += n
+ }
+@@ -93247,10 +93274,11 @@
+ // loadFrame, which decodes it again and reports the error.
+ func (d *authDeltaBody) prefetchFrames(lo, hi int) {
+ 	type job struct {
+-		i   int
+-		buf []byte
+-		ops []xdOp
+-		err error
++		i      int
++		buf    []byte
++		ops    []xdOp
++		err    error
++		charge int64
+ 	}
+ 	var jobs []job
+ 	for i := lo; i <= hi && len(jobs) < 8; i++ {
+@@ -93271,7 +93299,7 @@
+ 	work := func() {
+ 		for k := int(next.Add(1)) - 1; k < len(jobs); k = int(next.Add(1)) - 1 {
+ 			j := &jobs[k]
+-			j.ops, j.err = xdDecodeFrameWith(&d.hdr, j.i, j.buf, nil)
++			j.ops, j.err = xdDecodeFrameCharged(&d.hdr, j.i, j.buf, nil, &j.charge)
+ 		}
+ 	}
+ 	var wg sync.WaitGroup
+@@ -93285,7 +93313,7 @@
+ 	wg.Wait()
+ 	for _, j := range jobs {
+ 		if j.err == nil {
+-			d.keepFrame(j.i, j.ops)
++			d.keepFrame(j.i, j.ops, j.charge)
+ 		}
+ 	}
+ }
+@@ -106309,8 +106337,8 @@
+ 	'K': "",
+ 	'L': "",
+ 	'N': "",
+-	'O': "d0f323f1e2f37a49e9bfa0153b4849239191d45446dfdd9c005781c4099aacd4",
+-	'P': "d0f323f1e2f37a49e9bfa0153b4849239191d45446dfdd9c005781c4099aacd4",
++	'O': "a6f6c6b7226f6c52c4d5d12ecc9aca056ba0188ff1965dfc7e5111e5955c2d8f",
++	'P': "a6f6c6b7226f6c52c4d5d12ecc9aca056ba0188ff1965dfc7e5111e5955c2d8f",
+ 	'R': "2a0e74e62ceb332ec670bd7f2025cc0e82cc14d6bb39e7d9470d81f9f6b73023",
+ 	'S': "98a6beacf36dad0c3482f60cd644ea45f5f009f03af7dfd6287a2c6e631cbd8d",
+ }
+@@ -106321,7 +106349,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1846deaba79b5fff27f7c0ade19d4e17e67963ab8bb0393ab9aa49a15bcc88fd"
++const rgProducerSource = "c37a64522ac34a2d0b8377433ce84458d0be090f50ee2908da246f69045fc691"
+ 
+ // END rgProducerSource
+ 
