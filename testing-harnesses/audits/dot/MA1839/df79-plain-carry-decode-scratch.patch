@@ -1,0 +1,47 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -13272,7 +13272,8 @@
+ 	pd     *pdEncoder // small records (DF44)
+ 	// carry, when set, names cold source records a cold pack may copy
+ 	// unchanged when it keeps their dictionary (DF46); read-only once set.
+-	carry *coldCarry
++	carry           *coldCarry
++	transportDecode []byte
+ }
+ 
+ // packDict is the dictionary of one pack being staged. It is written twice: as
+@@ -40314,6 +40315,7 @@
+ 		}, func(c *packCompressor) {
+ 			if c != nil {
+ 				c.blk, c.dfor, c.preset, c.native, c.carry = nil, nil, false, false, nil
++				c.transportDecode = nil
+ 				stageCompressors.Put(c)
+ 			}
+ 		}, func(comp *packCompressor, k int) {
+@@ -41725,7 +41727,16 @@
+ 	if err != nil {
+ 		return nil, 0, 0, false
+ 	}
+-	if _, err := cc.decodeCarried(r, payload, packDictValue{}); err != nil {
++	if r.e.codec == packCodecDeflate && n >= 16<<10 && n <= 256<<10 {
++		if cap(comp.transportDecode) < n {
++			// Size classes reduce reallocation on small changes of the logical length.
++			capacity := min(256<<10, (n+(32<<10)-1)&^((32<<10)-1))
++			comp.transportDecode = make([]byte, capacity)
++		}
++		if _, err := decodePackPayloadD(r.e.codec, payload, r.e.logical, r.e.sha, comp.transportDecode, nil, true); err != nil {
++			return nil, 0, 0, false
++		}
++	} else if _, err := cc.decodeCarried(r, payload, packDictValue{}); err != nil {
+ 		return nil, 0, 0, false
+ 	}
+ 	cc.plainMoved.Add(1)
+@@ -105916,7 +105927,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1f22c2ed799a891ce982ca1ca1291701b654ff65c1ce12182f549619663dda5e"
++const rgProducerSource = "f718d84a35d54719e6451b345375efefe0607813ed32990ded90a84bb40a4abc"
+ 
+ // END rgProducerSource
+ 

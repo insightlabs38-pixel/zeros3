@@ -1,0 +1,31 @@
+    ma1839_test.go:57: MA1839 transported=199 deflate=122 copied=199 written=814888 signed=3
+--- PASS: TestMA1839PlainCarryAuthentic (0.15s)
+--- PASS: TestDF45ProducerIdentity (4.31s)
+--- PASS: TestDF47PlainCarry (0.29s)
+--- PASS: TestDF47RawCarry (0.08s)
+--- PASS: TestP3_RepackPipelineWritesIdenticalPacks (0.43s)
+ok  	zeros3	5.270s
+    ma1839_test.go:57: MA1839 transported=199 deflate=122 copied=199 written=814888 signed=3
+--- PASS: TestMA1839PlainCarryAuthentic (2.32s)
+--- PASS: TestDF47PlainCarry (3.42s)
+--- PASS: TestDF47RawCarry (0.99s)
+--- PASS: TestP3_RepackPipelineWritesIdenticalPacks (3.78s)
+ok  	zeros3	11.562s
+zeros3-amd64: go1.27.0
+	path	command-line-arguments
+	build	-buildmode=exe
+	build	-compiler=gc
+	build	CGO_ENABLED=0
+	build	GOARCH=amd64
+	build	GOOS=linux
+	build	GOAMD64=v1
+bea1bb62be7b6f831d192aa075f74c48caf2c61ac80ace34185af0fb72b8b131  zeros3-amd64
+zeros3-arm64: go1.27.0
+	path	command-line-arguments
+	build	-buildmode=exe
+	build	-compiler=gc
+	build	CGO_ENABLED=0
+	build	GOARCH=arm64
+	build	GOOS=linux
+	build	GOARM64=v8.0
+8f3be14eeb2a7ebd476c56a2d53c4b440a7f07862db0419099117ac78535f58b  zeros3-arm64
