@@ -1,0 +1,104 @@
+=== RUN   TestMA1886CaptureHoldout
+=== RUN   TestMA1886CaptureHoldout/footer-cross
+=== RUN   TestMA1886CaptureHoldout/footer-cross/rep=0/mode=0
+    ma1886_test.go:138: MA1886 row shape=footer-cross rep=0 mode=0 bytes=1048593 sidecar_bytes=1048720 encode_alloc=3428728 restore_alloc=3433776 encode_cpu_ns=12551000 restore_cpu_ns=10613000 cold=false encode_wall_ns=11063413 process_read_bytes=0 logical_read_bytes=2097572 sha=d0afdc93adbe7afd0245d2df848f29e13925fc4d35452368da5303fa4c690d9c
+=== RUN   TestMA1886CaptureHoldout/footer-cross/rep=0/mode=2
+    ma1886_test.go:138: MA1886 row shape=footer-cross rep=0 mode=2 bytes=1048593 sidecar_bytes=1048720 encode_alloc=2377568 restore_alloc=3433744 encode_cpu_ns=3890000 restore_cpu_ns=5325000 cold=false encode_wall_ns=5561707 process_read_bytes=0 logical_read_bytes=1049385 sha=d0afdc93adbe7afd0245d2df848f29e13925fc4d35452368da5303fa4c690d9c
+=== RUN   TestMA1886CaptureHoldout/footer-cross/rep=1/mode=0
+    ma1886_test.go:138: MA1886 row shape=footer-cross rep=1 mode=0 bytes=1048593 sidecar_bytes=1048720 encode_alloc=3428744 restore_alloc=3433744 encode_cpu_ns=5069000 restore_cpu_ns=5067000 cold=true encode_wall_ns=6820444 process_read_bytes=1052672 logical_read_bytes=2097574 sha=d0afdc93adbe7afd0245d2df848f29e13925fc4d35452368da5303fa4c690d9c
+=== RUN   TestMA1886CaptureHoldout/footer-cross/rep=1/mode=2
+    ma1886_test.go:138: MA1886 row shape=footer-cross rep=1 mode=2 bytes=1048593 sidecar_bytes=1048720 encode_alloc=2377600 restore_alloc=3433744 encode_cpu_ns=3875000 restore_cpu_ns=5569000 cold=true encode_wall_ns=6425519 process_read_bytes=1052672 logical_read_bytes=1049391 sha=d0afdc93adbe7afd0245d2df848f29e13925fc4d35452368da5303fa4c690d9c
+=== RUN   TestMA1886CaptureHoldout/footer-cross/rep=2/mode=2
+    ma1886_test.go:138: MA1886 row shape=footer-cross rep=2 mode=2 bytes=1048593 sidecar_bytes=1048720 encode_alloc=2377600 restore_alloc=3433744 encode_cpu_ns=3921000 restore_cpu_ns=6590000 cold=false encode_wall_ns=5338329 process_read_bytes=0 logical_read_bytes=1049391 sha=d0afdc93adbe7afd0245d2df848f29e13925fc4d35452368da5303fa4c690d9c
+=== RUN   TestMA1886CaptureHoldout/footer-cross/rep=2/mode=0
+    ma1886_test.go:138: MA1886 row shape=footer-cross rep=2 mode=0 bytes=1048593 sidecar_bytes=1048720 encode_alloc=3428744 restore_alloc=3433728 encode_cpu_ns=4064000 restore_cpu_ns=5027000 cold=false encode_wall_ns=5314463 process_read_bytes=0 logical_read_bytes=2097582 sha=d0afdc93adbe7afd0245d2df848f29e13925fc4d35452368da5303fa4c690d9c
+=== RUN   TestMA1886CaptureHoldout/footer-cross/rep=3/mode=2
+    ma1886_test.go:138: MA1886 row shape=footer-cross rep=3 mode=2 bytes=1048593 sidecar_bytes=1048720 encode_alloc=2386104 restore_alloc=3433744 encode_cpu_ns=4295000 restore_cpu_ns=4480000 cold=true encode_wall_ns=6097504 process_read_bytes=1052672 logical_read_bytes=1049393 sha=d0afdc93adbe7afd0245d2df848f29e13925fc4d35452368da5303fa4c690d9c
+=== RUN   TestMA1886CaptureHoldout/footer-cross/rep=3/mode=0
+    ma1886_test.go:138: MA1886 row shape=footer-cross rep=3 mode=0 bytes=1048593 sidecar_bytes=1048720 encode_alloc=3420544 restore_alloc=3433744 encode_cpu_ns=4423000 restore_cpu_ns=4835000 cold=true encode_wall_ns=6082221 process_read_bytes=1052672 logical_read_bytes=2097582 sha=d0afdc93adbe7afd0245d2df848f29e13925fc4d35452368da5303fa4c690d9c
+=== RUN   TestMA1886CaptureHoldout/footer-cross/rep=4/mode=0
+    ma1886_test.go:138: MA1886 row shape=footer-cross rep=4 mode=0 bytes=1048593 sidecar_bytes=1048720 encode_alloc=3428760 restore_alloc=3433744 encode_cpu_ns=4336000 restore_cpu_ns=4456000 cold=false encode_wall_ns=5600114 process_read_bytes=0 logical_read_bytes=2097582 sha=d0afdc93adbe7afd0245d2df848f29e13925fc4d35452368da5303fa4c690d9c
+=== RUN   TestMA1886CaptureHoldout/footer-cross/rep=4/mode=2
+    ma1886_test.go:138: MA1886 row shape=footer-cross rep=4 mode=2 bytes=1048593 sidecar_bytes=1048720 encode_alloc=2386104 restore_alloc=3433744 encode_cpu_ns=3967000 restore_cpu_ns=4796000 cold=false encode_wall_ns=5467774 process_read_bytes=0 logical_read_bytes=1049394 sha=d0afdc93adbe7afd0245d2df848f29e13925fc4d35452368da5303fa4c690d9c
+=== RUN   TestMA1886CaptureHoldout/footer-cross/rep=5/mode=0
+    ma1886_test.go:138: MA1886 row shape=footer-cross rep=5 mode=0 bytes=1048593 sidecar_bytes=1048720 encode_alloc=3420544 restore_alloc=3433744 encode_cpu_ns=4386000 restore_cpu_ns=4420000 cold=true encode_wall_ns=6062722 process_read_bytes=1052672 logical_read_bytes=2097583 sha=d0afdc93adbe7afd0245d2df848f29e13925fc4d35452368da5303fa4c690d9c
+=== RUN   TestMA1886CaptureHoldout/footer-cross/rep=5/mode=2
+    ma1886_test.go:138: MA1886 row shape=footer-cross rep=5 mode=2 bytes=1048593 sidecar_bytes=1048720 encode_alloc=2377600 restore_alloc=3433744 encode_cpu_ns=4300000 restore_cpu_ns=5980000 cold=true encode_wall_ns=6079332 process_read_bytes=1052672 logical_read_bytes=1049395 sha=d0afdc93adbe7afd0245d2df848f29e13925fc4d35452368da5303fa4c690d9c
+=== RUN   TestMA1886CaptureHoldout/footer-cross/rep=6/mode=2
+    ma1886_test.go:138: MA1886 row shape=footer-cross rep=6 mode=2 bytes=1048593 sidecar_bytes=1048720 encode_alloc=2377600 restore_alloc=3433744 encode_cpu_ns=3528000 restore_cpu_ns=5535000 cold=false encode_wall_ns=5196334 process_read_bytes=0 logical_read_bytes=1049395 sha=d0afdc93adbe7afd0245d2df848f29e13925fc4d35452368da5303fa4c690d9c
+=== RUN   TestMA1886CaptureHoldout/footer-cross/rep=6/mode=0
+    ma1886_test.go:138: MA1886 row shape=footer-cross rep=6 mode=0 bytes=1048593 sidecar_bytes=1048720 encode_alloc=3420544 restore_alloc=3433744 encode_cpu_ns=4630000 restore_cpu_ns=4742000 cold=false encode_wall_ns=6067219 process_read_bytes=0 logical_read_bytes=2097585 sha=d0afdc93adbe7afd0245d2df848f29e13925fc4d35452368da5303fa4c690d9c
+=== RUN   TestMA1886CaptureHoldout/footer-cross/rep=7/mode=2
+    ma1886_test.go:138: MA1886 row shape=footer-cross rep=7 mode=2 bytes=1048593 sidecar_bytes=1048720 encode_alloc=2386104 restore_alloc=3433744 encode_cpu_ns=4087000 restore_cpu_ns=5014000 cold=true encode_wall_ns=6428063 process_read_bytes=1052672 logical_read_bytes=1049396 sha=d0afdc93adbe7afd0245d2df848f29e13925fc4d35452368da5303fa4c690d9c
+=== RUN   TestMA1886CaptureHoldout/footer-cross/rep=7/mode=0
+    ma1886_test.go:138: MA1886 row shape=footer-cross rep=7 mode=0 bytes=1048593 sidecar_bytes=1048720 encode_alloc=3428744 restore_alloc=3433728 encode_cpu_ns=5595000 restore_cpu_ns=7182000 cold=true encode_wall_ns=12303452 process_read_bytes=1052672 logical_read_bytes=2097585 sha=d0afdc93adbe7afd0245d2df848f29e13925fc4d35452368da5303fa4c690d9c
+=== RUN   TestMA1886CaptureHoldout/archive
+=== RUN   TestMA1886CaptureHoldout/archive/rep=0/mode=0
+    ma1886_test.go:138: MA1886 row shape=archive rep=0 mode=0 bytes=100663495 sidecar_bytes=12586295 encode_alloc=3469856 restore_alloc=10806680 encode_cpu_ns=292393000 restore_cpu_ns=298079000 cold=false encode_wall_ns=300742097 process_read_bytes=0 logical_read_bytes=201347151 sha=ca3666d57948105fd0758de2df492c38139874360f4e7624a2dbff9812e87f20
+=== RUN   TestMA1886CaptureHoldout/archive/rep=0/mode=2
+    ma1886_test.go:138: MA1886 row shape=archive rep=0 mode=2 bytes=100663495 sidecar_bytes=12586295 encode_alloc=2468024 restore_alloc=10814896 encode_cpu_ns=255318000 restore_cpu_ns=692028000 cold=false encode_wall_ns=262960839 process_read_bytes=0 logical_read_bytes=100703829 sha=ca3666d57948105fd0758de2df492c38139874360f4e7624a2dbff9812e87f20
+=== RUN   TestMA1886CaptureHoldout/archive/rep=1/mode=0
+    ma1886_test.go:138: MA1886 row shape=archive rep=1 mode=0 bytes=100663495 sidecar_bytes=12586295 encode_alloc=3461656 restore_alloc=10806680 encode_cpu_ns=308348000 restore_cpu_ns=318390000 cold=true encode_wall_ns=313487445 process_read_bytes=100667392 logical_read_bytes=201347161 sha=ca3666d57948105fd0758de2df492c38139874360f4e7624a2dbff9812e87f20
+=== RUN   TestMA1886CaptureHoldout/archive/rep=1/mode=2
+    ma1886_test.go:138: MA1886 row shape=archive rep=1 mode=2 bytes=100663495 sidecar_bytes=12586295 encode_alloc=2468344 restore_alloc=10806680 encode_cpu_ns=273100000 restore_cpu_ns=282031000 cold=true encode_wall_ns=277662401 process_read_bytes=100667392 logical_read_bytes=100703832 sha=ca3666d57948105fd0758de2df492c38139874360f4e7624a2dbff9812e87f20
+=== RUN   TestMA1886CaptureHoldout/archive/rep=2/mode=2
+    ma1886_test.go:138: MA1886 row shape=archive rep=2 mode=2 bytes=100663495 sidecar_bytes=12586295 encode_alloc=2468056 restore_alloc=10806680 encode_cpu_ns=504880000 restore_cpu_ns=317676000 cold=false encode_wall_ns=497123194 process_read_bytes=0 logical_read_bytes=100703832 sha=ca3666d57948105fd0758de2df492c38139874360f4e7624a2dbff9812e87f20
+=== RUN   TestMA1886CaptureHoldout/archive/rep=2/mode=0
+    ma1886_test.go:138: MA1886 row shape=archive rep=2 mode=0 bytes=100663495 sidecar_bytes=12586295 encode_alloc=3469888 restore_alloc=10806680 encode_cpu_ns=311479000 restore_cpu_ns=296056000 cold=false encode_wall_ns=318695436 process_read_bytes=0 logical_read_bytes=201347171 sha=ca3666d57948105fd0758de2df492c38139874360f4e7624a2dbff9812e87f20
+=== RUN   TestMA1886CaptureHoldout/archive/rep=3/mode=2
+    ma1886_test.go:138: MA1886 row shape=archive rep=3 mode=2 bytes=100663495 sidecar_bytes=12586295 encode_alloc=2459840 restore_alloc=10806680 encode_cpu_ns=301064000 restore_cpu_ns=379909000 cold=true encode_wall_ns=309368005 process_read_bytes=100667392 logical_read_bytes=100703832 sha=ca3666d57948105fd0758de2df492c38139874360f4e7624a2dbff9812e87f20
+=== RUN   TestMA1886CaptureHoldout/archive/rep=3/mode=0
+    ma1886_test.go:138: MA1886 row shape=archive rep=3 mode=0 bytes=100663495 sidecar_bytes=12586295 encode_alloc=3469888 restore_alloc=10806680 encode_cpu_ns=349623000 restore_cpu_ns=325870000 cold=true encode_wall_ns=350773127 process_read_bytes=100667392 logical_read_bytes=201347171 sha=ca3666d57948105fd0758de2df492c38139874360f4e7624a2dbff9812e87f20
+=== RUN   TestMA1886CaptureHoldout/archive/rep=4/mode=0
+    ma1886_test.go:138: MA1886 row shape=archive rep=4 mode=0 bytes=100663495 sidecar_bytes=12586295 encode_alloc=3461672 restore_alloc=10806680 encode_cpu_ns=278465000 restore_cpu_ns=300705000 cold=false encode_wall_ns=278931402 process_read_bytes=0 logical_read_bytes=201347157 sha=ca3666d57948105fd0758de2df492c38139874360f4e7624a2dbff9812e87f20
+=== RUN   TestMA1886CaptureHoldout/archive/rep=4/mode=2
+    ma1886_test.go:138: MA1886 row shape=archive rep=4 mode=2 bytes=100663495 sidecar_bytes=12586295 encode_alloc=2459840 restore_alloc=10806680 encode_cpu_ns=261138000 restore_cpu_ns=586358000 cold=false encode_wall_ns=268584457 process_read_bytes=0 logical_read_bytes=100703834 sha=ca3666d57948105fd0758de2df492c38139874360f4e7624a2dbff9812e87f20
+=== RUN   TestMA1886CaptureHoldout/archive/rep=5/mode=0
+    ma1886_test.go:138: MA1886 row shape=archive rep=5 mode=0 bytes=100663495 sidecar_bytes=12586295 encode_alloc=3469888 restore_alloc=10806680 encode_cpu_ns=287625000 restore_cpu_ns=295945000 cold=true encode_wall_ns=292493015 process_read_bytes=100667392 logical_read_bytes=201347173 sha=ca3666d57948105fd0758de2df492c38139874360f4e7624a2dbff9812e87f20
+=== RUN   TestMA1886CaptureHoldout/archive/rep=5/mode=2
+    ma1886_test.go:138: MA1886 row shape=archive rep=5 mode=2 bytes=100663495 sidecar_bytes=12586295 encode_alloc=2468344 restore_alloc=10806680 encode_cpu_ns=267836000 restore_cpu_ns=279458000 cold=true encode_wall_ns=277679315 process_read_bytes=100667392 logical_read_bytes=100703835 sha=ca3666d57948105fd0758de2df492c38139874360f4e7624a2dbff9812e87f20
+=== RUN   TestMA1886CaptureHoldout/archive/rep=6/mode=2
+    ma1886_test.go:138: MA1886 row shape=archive rep=6 mode=2 bytes=100663495 sidecar_bytes=12586295 encode_alloc=2468344 restore_alloc=10806680 encode_cpu_ns=530081000 restore_cpu_ns=324392000 cold=false encode_wall_ns=528594078 process_read_bytes=0 logical_read_bytes=100703835 sha=ca3666d57948105fd0758de2df492c38139874360f4e7624a2dbff9812e87f20
+=== RUN   TestMA1886CaptureHoldout/archive/rep=6/mode=0
+    ma1886_test.go:138: MA1886 row shape=archive rep=6 mode=0 bytes=100663495 sidecar_bytes=12586295 encode_alloc=3461672 restore_alloc=10806680 encode_cpu_ns=286273000 restore_cpu_ns=298350000 cold=false encode_wall_ns=280781331 process_read_bytes=0 logical_read_bytes=201347174 sha=ca3666d57948105fd0758de2df492c38139874360f4e7624a2dbff9812e87f20
+=== RUN   TestMA1886CaptureHoldout/archive/rep=7/mode=2
+    ma1886_test.go:138: MA1886 row shape=archive rep=7 mode=2 bytes=100663495 sidecar_bytes=12586295 encode_alloc=2468344 restore_alloc=10806680 encode_cpu_ns=256869000 restore_cpu_ns=277974000 cold=true encode_wall_ns=263476030 process_read_bytes=100667392 logical_read_bytes=100703835 sha=ca3666d57948105fd0758de2df492c38139874360f4e7624a2dbff9812e87f20
+=== RUN   TestMA1886CaptureHoldout/archive/rep=7/mode=0
+    ma1886_test.go:138: MA1886 row shape=archive rep=7 mode=0 bytes=100663495 sidecar_bytes=12586295 encode_alloc=3469888 restore_alloc=10806680 encode_cpu_ns=444468000 restore_cpu_ns=322743000 cold=true encode_wall_ns=433620325 process_read_bytes=100667392 logical_read_bytes=201347174 sha=ca3666d57948105fd0758de2df492c38139874360f4e7624a2dbff9812e87f20
+--- PASS: TestMA1886CaptureHoldout (14.16s)
+    --- PASS: TestMA1886CaptureHoldout/footer-cross (0.27s)
+        --- PASS: TestMA1886CaptureHoldout/footer-cross/rep=0/mode=0 (0.02s)
+        --- PASS: TestMA1886CaptureHoldout/footer-cross/rep=0/mode=2 (0.02s)
+        --- PASS: TestMA1886CaptureHoldout/footer-cross/rep=1/mode=0 (0.02s)
+        --- PASS: TestMA1886CaptureHoldout/footer-cross/rep=1/mode=2 (0.02s)
+        --- PASS: TestMA1886CaptureHoldout/footer-cross/rep=2/mode=2 (0.02s)
+        --- PASS: TestMA1886CaptureHoldout/footer-cross/rep=2/mode=0 (0.01s)
+        --- PASS: TestMA1886CaptureHoldout/footer-cross/rep=3/mode=2 (0.01s)
+        --- PASS: TestMA1886CaptureHoldout/footer-cross/rep=3/mode=0 (0.01s)
+        --- PASS: TestMA1886CaptureHoldout/footer-cross/rep=4/mode=0 (0.01s)
+        --- PASS: TestMA1886CaptureHoldout/footer-cross/rep=4/mode=2 (0.01s)
+        --- PASS: TestMA1886CaptureHoldout/footer-cross/rep=5/mode=0 (0.01s)
+        --- PASS: TestMA1886CaptureHoldout/footer-cross/rep=5/mode=2 (0.02s)
+        --- PASS: TestMA1886CaptureHoldout/footer-cross/rep=6/mode=2 (0.01s)
+        --- PASS: TestMA1886CaptureHoldout/footer-cross/rep=6/mode=0 (0.01s)
+        --- PASS: TestMA1886CaptureHoldout/footer-cross/rep=7/mode=2 (0.01s)
+        --- PASS: TestMA1886CaptureHoldout/footer-cross/rep=7/mode=0 (0.02s)
+    --- PASS: TestMA1886CaptureHoldout/archive (13.89s)
+        --- PASS: TestMA1886CaptureHoldout/archive/rep=0/mode=0 (0.79s)
+        --- PASS: TestMA1886CaptureHoldout/archive/rep=0/mode=2 (1.13s)
+        --- PASS: TestMA1886CaptureHoldout/archive/rep=1/mode=0 (0.76s)
+        --- PASS: TestMA1886CaptureHoldout/archive/rep=1/mode=2 (0.70s)
+        --- PASS: TestMA1886CaptureHoldout/archive/rep=2/mode=2 (1.02s)
+        --- PASS: TestMA1886CaptureHoldout/archive/rep=2/mode=0 (0.81s)
+        --- PASS: TestMA1886CaptureHoldout/archive/rep=3/mode=2 (0.84s)
+        --- PASS: TestMA1886CaptureHoldout/archive/rep=3/mode=0 (0.81s)
+        --- PASS: TestMA1886CaptureHoldout/archive/rep=4/mode=0 (0.78s)
+        --- PASS: TestMA1886CaptureHoldout/archive/rep=4/mode=2 (1.04s)
+        --- PASS: TestMA1886CaptureHoldout/archive/rep=5/mode=0 (0.72s)
+        --- PASS: TestMA1886CaptureHoldout/archive/rep=5/mode=2 (0.68s)
+        --- PASS: TestMA1886CaptureHoldout/archive/rep=6/mode=2 (1.05s)
+        --- PASS: TestMA1886CaptureHoldout/archive/rep=6/mode=0 (0.77s)
+        --- PASS: TestMA1886CaptureHoldout/archive/rep=7/mode=2 (0.69s)
+        --- PASS: TestMA1886CaptureHoldout/archive/rep=7/mode=0 (0.93s)
+PASS
+ok  	command-line-arguments	14.170s
