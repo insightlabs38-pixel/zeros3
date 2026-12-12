@@ -1,0 +1,179 @@
+//go:build linux
+
+package main
+
+import (
+	"bytes"
+	"crypto/md5"
+	"crypto/sha256"
+	"encoding/binary"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"runtime"
+	"slices"
+	"sync"
+	"sync/atomic"
+	"testing"
+	"time"
+)
+
+func TestMA1872SustainedVerifyWithReaders(t *testing.T) {
+	kind := os.Getenv("MA1872_LAYOUT")
+	if kind != "raw" && kind != "deflate" {
+		t.Fatal("bad layout", kind)
+	}
+	df56Writer(t, false)
+	source, e := os.ReadFile(os.Getenv("LR596_CORPUS"))
+	mustOK(t, e)
+	if len(source) < 1<<20 {
+		t.Fatal("absent known source fixture")
+	}
+	const packs, perPack, width = 16, 32, 65536
+	root := t.TempDir()
+	s, e := OpenStore(root)
+	mustOK(t, e)
+	mustOK(t, s.CreateBucket("b"))
+	expected := make([][]byte, packs)
+	for i := range packs {
+		var comp *packCompressor
+		if kind == "deflate" {
+			comp = newPackCompressor()
+		}
+		b, e := s.newPackBuilder(tierHot, comp, perPack)
+		mustOK(t, e)
+		var ing ingestResult
+		var obj []byte
+		for j := range perPack {
+			chunk := make([]byte, width)
+			off := (i*210511 + j*40193) % (len(source) - width)
+			copy(chunk, source[off:off+width])
+			binary.LittleEndian.PutUint64(chunk[:8], uint64(i*1000+j))
+			sum := sha256.Sum256(chunk)
+			b.Add(sum, chunk)
+			ing.chunks = append(ing.chunks, chunkRef{SHA256: hex.EncodeToString(sum[:]), Length: width})
+			obj = append(obj, chunk...)
+		}
+		path, entries, e := b.Finish()
+		mustOK(t, e)
+		_, e = s.publishPack(tierHot, path, entries)
+		mustOK(t, e)
+		ing.size = int64(len(obj))
+		ing.objSHA256 = sha256.Sum256(obj)
+		ing.etagMD5 = md5.Sum(obj)
+		_, e = s.commitIngested("b", fmt.Sprintf("o-%02d", i), ing, "application/octet-stream", nil, putCondition{})
+		mustOK(t, e)
+		expected[i] = bytes.Clone(obj[width-2048 : width+2048])
+	}
+	mustOK(t, s.Close())
+	s, e = OpenStore(root)
+	mustOK(t, e)
+	defer s.Close()
+	h, sig := newTestServerAndSignerFor(t, s)
+	plainExpected, e := s.Verify(true)
+	mustOK(t, e)
+	if !plainExpected.OK() || plainExpected.CurrentRootCount != packs {
+		t.Fatal("invalid initial fixture", plainExpected)
+	}
+	stamp, e := json.Marshal(plainExpected)
+	mustOK(t, e)
+	runtime.GC()
+	var a, z runtime.MemStats
+	runtime.ReadMemStats(&a)
+	var active atomic.Bool
+	var invalid atomic.Int64
+	type sample struct {
+		ns     int64
+		active bool
+	}
+	const lanes = 2
+	const reqs = 112
+	samples := make([]sample, lanes*reqs)
+	start := make(chan struct{})
+	var ready sync.WaitGroup
+	ready.Add(lanes)
+	var done sync.WaitGroup
+	done.Add(lanes)
+	for lane := range lanes {
+		go func() {
+			defer done.Done()
+			tick := time.NewTicker(3200 * time.Microsecond)
+			defer tick.Stop()
+			ready.Done()
+			<-start
+			for j := range reqs {
+				if j > 0 {
+					<-tick.C
+				}
+				i := (j*7 + lane) % packs
+				uri := fmt.Sprintf("/b/o-%02d", i)
+				q := httptest.NewRequest(http.MethodGet, uri, nil)
+				q.Header.Set("Range", fmt.Sprintf("bytes=%d-%d", width-2048, width+2047))
+				signTestRequest(t, q, sig, uri, "", nil, time.Now(), nil)
+				w := httptest.NewRecorder()
+				during := active.Load()
+				begin := time.Now()
+				h.ServeHTTP(w, q)
+				slot := lane*reqs + j
+				samples[slot] = sample{time.Since(begin).Nanoseconds(), during && active.Load()}
+				if w.Code != 206 || !bytes.Equal(w.Body.Bytes(), expected[i]) {
+					invalid.Add(1)
+				}
+			}
+		}()
+	}
+	ready.Wait()
+	stop := make(chan time.Time, 1)
+	go func() { done.Wait(); stop <- time.Now() }()
+	active.Store(true)
+	begin := time.Now()
+	close(start)
+	var completed []time.Time
+	var readerEnded time.Time
+runVerify:
+	for {
+		report, e := s.Verify(true)
+		mustOK(t, e)
+		b, e := json.Marshal(report)
+		mustOK(t, e)
+		if !bytes.Equal(stamp, b) {
+			t.Errorf("deep report differed during valid reads")
+		}
+		completed = append(completed, time.Now())
+		select {
+		case readerEnded = <-stop:
+			break runVerify
+		default:
+		}
+	}
+	verifyNS := time.Since(begin).Nanoseconds()
+	clientNS := readerEnded.Sub(begin).Nanoseconds()
+	passesBeforeReadersEnded := 0
+	for _, m := range completed {
+		if !m.After(readerEnded) {
+			passesBeforeReadersEnded++
+		}
+	}
+	active.Store(false)
+	runtime.ReadMemStats(&z)
+	if invalid.Load() != 0 {
+		t.Fatal("signed reads differed", invalid.Load())
+	}
+	all, overlapping := make([]int64, 0, len(samples)), make([]int64, 0, len(samples))
+	for _, v := range samples {
+		all = append(all, v.ns)
+		if v.active {
+			overlapping = append(overlapping, v.ns)
+		}
+	}
+	if len(overlapping) != len(samples) {
+		t.Fatal("maintenance paused during an active request", kind, len(overlapping))
+	}
+	slices.Sort(all)
+	slices.Sort(overlapping)
+	p95 := func(x []int64) int64 { return x[(95*len(x)-1)/100] }
+	t.Logf("MA1872 row layout=%s verify_ns=%d client_ns=%d passes=%d passes_while_clients=%d all_p95_ns=%d overlap_p95_ns=%d overlap=%d reads=%d alloc=%d mallocs=%d", kind, verifyNS, clientNS, len(completed), passesBeforeReadersEnded, p95(all), p95(overlapping), len(overlapping), len(all), z.TotalAlloc-a.TotalAlloc, z.Mallocs-a.Mallocs)
+}
