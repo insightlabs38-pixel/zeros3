@@ -1,0 +1,100 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -10524,6 +10524,23 @@
+ 			return st.readRemoteSpan(sum, loc, b, off, n, tr)
+ 		}
+ 	}
++	if loc.codec == packCodecRaw && int(loc.pack) < len(st.packs) && !st.packs[loc.pack].open {
++		path := st.packs[loc.pack].path
++		if ri := lr569Indexes[path]; ri != nil {
++			if entry, ok := ri.find(loc.off); ok && entry.kind == remoteReadRaw {
++				end := min(off+n, int64(loc.logical))
++				if off < 0 || n <= 0 || off >= end {
++					return nil, 0, fmt.Errorf("pack: span %d+%d outside chunk %x", off, n, sum)
++				}
++				f, err := openPack(path)
++				if err != nil {
++					return nil, 0, err
++				}
++				defer f.Close()
++				return st.lr569IndexedRaw(f, sum, loc, ri, entry, off, end, tr)
++			}
++		}
++	}
+ 	if !isBlockedCodec(loc.codec) || int(loc.pack) >= len(st.packs) {
+ 		data, err := st.readPackedT(sum, loc, nil, tr)
+ 		return data, 0, err
+@@ -49979,9 +49996,15 @@
+ 	return &packFile{File: os.NewFile(uintptr(fd), path), body: remoteBodyAt(path), cached: cached}, nil
+ }
+ 
++// Test-only logical file-boundary counters, not kernel/device traces.
++var lr564PackCalls, lr564PackBytes atomic.Int64
++
+ func (f *packFile) ReadAt(p []byte, off int64) (int, error) {
+ 	if f.body == nil {
+-		return f.File.ReadAt(p, off)
++		n, err := f.File.ReadAt(p, off)
++		lr564PackCalls.Add(1)
++		lr564PackBytes.Add(int64(n))
++		return n, err
+ 	}
+ 	return f.body.readAt(f.File, p, off, f.cached)
+ }
+@@ -50387,6 +50410,9 @@
+ 	if loc.codec != packCodecRaw || loc.logical <= 1<<packBlockMinLog {
+ 		return false
+ 	}
++	if lr569Indexes[st.packs[loc.pack].path] != nil {
++		return true
++	}
+ 	b := remoteBodyAt(st.packs[loc.pack].path)
+ 	return b != nil && b.side.ReadIndexBytes > 0
+ }
+@@ -50432,6 +50458,46 @@
+ 
+ // readRemoteSpan is readPackedSpan for a remote body: block metadata from the
+ // local read index, payload from the object through the page cache.
++
++// Audit-only immutable packs. Entries exist only during the sealed test observation.
++var lr569Indexes map[string]*remoteReadIndex
++
++func (st *packState) lr569IndexedRaw(f *packFile, sum [32]byte, loc packLoc, ri *remoteReadIndex, e remoteReadEntry, off, end int64, tr *packTrace) ([]byte, int64, error) {
++	var t0 time.Time
++	if tr != nil && tr.OnRecord != nil {
++		t0 = time.Now()
++	}
++	log, o := ri.rawLog, int64(loc.off)
++	g1, nb := rawGrid(o, int64(loc.logical), ri.align, log)
++	if int64(len(e.data)) != nb*sha256.Size {
++		return nil, 0, errNoSpan
++	}
++	start := func(k int64) int64 { // payload offset of raw block k
++		if k == 0 {
++			return 0
++		}
++		return g1 - o + (k-1)<<log
++	}
++	first, last := rawBlock(o+off, g1, log), rawBlock(o+end-1, g1, log)
++	lo, hi := start(first), min(int64(loc.logical), start(last+1))
++	out := make([]byte, hi-lo)
++	if _, err := f.ReadAt(out, o+lo); err != nil {
++		return nil, 0, fmt.Errorf("pack: reading chunk %x: %w", sum, err)
++	}
++	t1 := time.Now()
++	for k := first; k <= last; k++ {
++		blo, bhi := start(k)-lo, min(int64(loc.logical), start(k+1))-lo
++		if sha256.Sum256(out[blo:bhi]) != [32]byte(e.data[k*sha256.Size:]) {
++			f.invalidate(o+lo, hi-lo)
++			return nil, 0, fmt.Errorf("pack: chunk %x block %d is corrupt (%w)", sum, k, errChunkCorrupt)
++		}
++	}
++	if !t0.IsZero() {
++		tr.OnRecord(&sum, loc.pack, int64(loc.off), uint32(len(out)), uint32(len(out)), loc.codec, int64(t1.Sub(t0)), int64(time.Since(t1)))
++	}
++	return out, lo, nil
++}
++
+ func (st *packState) readRemoteSpan(sum [32]byte, loc packLoc, b *remoteBody, off, n int64, tr *packTrace) ([]byte, int64, error) {
+ 	path := st.packs[loc.pack].path
+ 	ri := b.readIndex(path)

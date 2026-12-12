@@ -1,0 +1,25 @@
+=== RUN   TestLR569LocalRawIndexRangeReads
+=== RUN   TestLR569LocalRawIndexRangeReads/0
+    lr569_test.go:69: LR569 row rev=0 log=0 size=4096 calls=18 bytes=1804692 index_entries=0 index_bytes=0 build_bytes=0 signed=18
+    lr569_test.go:69: LR569 row rev=0 log=0 size=65536 calls=18 bytes=2783910 index_entries=0 index_bytes=0 build_bytes=0 signed=18
+    lr569_test.go:69: LR569 row rev=0 log=0 size=524288 calls=18 bytes=11190752 index_entries=0 index_bytes=0 build_bytes=0 signed=18
+    lr569_test.go:69: LR569 row rev=0 log=12 size=4096 calls=20 bytes=143265 index_entries=31 index_bytes=15392 build_bytes=3564550 signed=18
+    lr569_test.go:69: LR569 row rev=0 log=12 size=65536 calls=31 bytes=1525836 index_entries=31 index_bytes=15392 build_bytes=3564550 signed=18
+    lr569_test.go:69: LR569 row rev=0 log=12 size=524288 calls=36 bytes=10301830 index_entries=31 index_bytes=15392 build_bytes=3564550 signed=18
+    lr569_test.go:69: LR569 row rev=0 log=14 size=4096 calls=20 bytes=281299 index_entries=31 index_bytes=4960 build_bytes=3564550 signed=18
+    lr569_test.go:69: LR569 row rev=0 log=14 size=65536 calls=31 bytes=1677753 index_entries=31 index_bytes=4960 build_bytes=3564550 signed=18
+    lr569_test.go:69: LR569 row rev=0 log=14 size=524288 calls=36 bytes=10404198 index_entries=31 index_bytes=4960 build_bytes=3564550 signed=18
+=== RUN   TestLR569LocalRawIndexRangeReads/2
+    lr569_test.go:69: LR569 row rev=2 log=0 size=4096 calls=18 bytes=1431897 index_entries=0 index_bytes=0 build_bytes=0 signed=18
+    lr569_test.go:69: LR569 row rev=2 log=0 size=65536 calls=18 bytes=2564926 index_entries=0 index_bytes=0 build_bytes=0 signed=18
+    lr569_test.go:69: LR569 row rev=2 log=0 size=524288 calls=18 bytes=10980217 index_entries=0 index_bytes=0 build_bytes=0 signed=18
+    lr569_test.go:69: LR569 row rev=2 log=12 size=4096 calls=18 bytes=147456 index_entries=28 index_bytes=15280 build_bytes=3572174 signed=18
+    lr569_test.go:69: LR569 row rev=2 log=12 size=65536 calls=32 bytes=1533673 index_entries=28 index_bytes=15280 build_bytes=3572174 signed=18
+    lr569_test.go:69: LR569 row rev=2 log=12 size=524288 calls=36 bytes=10242817 index_entries=28 index_bytes=15280 build_bytes=3572174 signed=18
+    lr569_test.go:69: LR569 row rev=2 log=14 size=4096 calls=18 bytes=325103 index_entries=28 index_bytes=4816 build_bytes=3572174 signed=18
+    lr569_test.go:69: LR569 row rev=2 log=14 size=65536 calls=32 bytes=1706719 index_entries=28 index_bytes=4816 build_bytes=3572174 signed=18
+    lr569_test.go:69: LR569 row rev=2 log=14 size=524288 calls=36 bytes=10348889 index_entries=28 index_bytes=4816 build_bytes=3572174 signed=18
+--- PASS: TestLR569LocalRawIndexRangeReads (0.16s)
+    --- PASS: TestLR569LocalRawIndexRangeReads/0 (0.08s)
+    --- PASS: TestLR569LocalRawIndexRangeReads/2 (0.08s)
+PASS
