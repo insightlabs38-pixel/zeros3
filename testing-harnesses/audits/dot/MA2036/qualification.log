@@ -1,0 +1,133 @@
+ma2036/raw/producer.log:=== RUN   TestDF45ProducerIdentity
+ma2036/raw/producer.log:--- PASS: TestDF45ProducerIdentity (4.25s)
+ma2036/raw/producer.log:PASS
+ma2036/raw/focus.log:=== RUN   TestMA1982CaptureCopySharedSparseWorkspace
+ma2036/raw/focus.log:--- PASS: TestMA1982CaptureCopySharedSparseWorkspace (0.14s)
+ma2036/raw/focus.log:=== RUN   TestMA1987RemoteTailBoundedExact
+ma2036/raw/focus.log:--- PASS: TestMA1987RemoteTailBoundedExact (0.14s)
+ma2036/raw/focus.log:=== RUN   TestMA1988BackupImageSequentialVerify
+ma2036/raw/focus.log:=== RUN   TestMA1998RemoteReadIndexBudgetAndRecency
+ma2036/raw/focus.log:--- PASS: TestMA1998RemoteReadIndexBudgetAndRecency (0.00s)
+ma2036/raw/focus.log:=== RUN   TestMA1998RemoteReadIndexParallelIdentity
+ma2036/raw/focus.log:--- PASS: TestMA1998RemoteReadIndexParallelIdentity (0.20s)
+ma2036/raw/focus.log:=== RUN   TestMA2007BuildRemoteIndexOutputParity
+ma2036/raw/focus.log:=== RUN   TestMA2007BuildRemoteIndexOutputParity/raw
+ma2036/raw/focus.log:=== RUN   TestMA2007BuildRemoteIndexOutputParity/blocked
+ma2036/raw/focus.log:--- PASS: TestMA2007BuildRemoteIndexOutputParity (0.37s)
+ma2036/raw/focus.log:=== RUN   TestMA2009RemoteIndexProjectionExact
+ma2036/raw/focus.log:--- PASS: TestMA2009RemoteIndexProjectionExact (0.58s)
+ma2036/raw/focus.log:=== RUN   TestMA2019DryRecallSelectionExact
+ma2036/raw/focus.log:--- PASS: TestMA2019DryRecallSelectionExact (1.00s)
+ma2036/raw/focus.log:=== RUN   TestMA2024DiskWritesScratchExact
+ma2036/raw/focus.log:--- PASS: TestMA2024DiskWritesScratchExact (0.53s)
+ma2036/raw/focus.log:=== RUN   TestMA2024DiskScratchOnDiskParity
+ma2036/raw/focus.log:--- PASS: TestMA2024DiskScratchOnDiskParity (0.00s)
+ma2036/raw/focus.log:=== RUN   TestMA2034DescriptorStatfsDiskWriteParity
+ma2036/raw/focus.log:--- PASS: TestMA2034DescriptorStatfsDiskWriteParity (0.07s)
+ma2036/raw/focus.log:=== RUN   TestMA2034DescriptorStatfsClosedHandleFallback
+ma2036/raw/focus.log:--- PASS: TestMA2034DescriptorStatfsClosedHandleFallback (0.00s)
+ma2036/raw/focus.log:=== RUN   TestMA2035TrackedFileEvictionParity
+ma2036/raw/focus.log:--- PASS: TestMA2035TrackedFileEvictionParity (0.20s)
+ma2036/raw/focus.log:=== RUN   TestMA2035ReopenedUntrackedVictimOrder
+ma2036/raw/focus.log:--- PASS: TestMA2035ReopenedUntrackedVictimOrder (0.00s)
+ma2036/raw/focus.log:=== RUN   TestDF22RemoteOffloadReadRecallCollect
+ma2036/raw/focus.log:--- PASS: TestDF22RemoteOffloadReadRecallCollect (0.89s)
+ma2036/raw/focus.log:=== RUN   TestDF23RemoteSpanRaw
+ma2036/raw/focus.log:--- PASS: TestDF23RemoteSpanRaw (0.16s)
+ma2036/raw/focus.log:=== RUN   TestDF23RemoteSpanBlocked
+ma2036/raw/focus.log:--- PASS: TestDF23RemoteSpanBlocked (0.34s)
+ma2036/raw/focus.log:=== RUN   TestDF23DiskCacheRestart
+ma2036/raw/focus.log:--- PASS: TestDF23DiskCacheRestart (0.18s)
+ma2036/raw/focus.log:=== RUN   TestDF33RemoteIndexCitedDict
+ma2036/raw/focus.log:--- PASS: TestDF33RemoteIndexCitedDict (0.55s)
+ma2036/raw/focus.log:=== RUN   TestDF38BundleRetainedWhole
+ma2036/raw/focus.log:--- PASS: TestDF38BundleRetainedWhole (0.78s)
+ma2036/raw/focus.log:=== RUN   TestDF45ProducerIdentity
+ma2036/raw/focus.log:--- PASS: TestDF45ProducerIdentity (3.78s)
+ma2036/raw/focus.log:=== RUN   TestDF80RecallConcurrentAndSpace
+ma2036/raw/focus.log:=== RUN   TestDF80RecallConcurrentAndSpace/serial
+ma2036/raw/focus.log:=== RUN   TestDF80RecallConcurrentAndSpace/x4
+ma2036/raw/focus.log:=== RUN   TestDF80RecallConcurrentAndSpace/x4-room-for-one
+ma2036/raw/focus.log:=== RUN   TestDF80RecallConcurrentAndSpace/x4-no-room
+ma2036/raw/focus.log:--- PASS: TestDF80RecallConcurrentAndSpace (2.77s)
+ma2036/raw/focus.log:=== RUN   TestDF80DiskCacheBoundConcurrentPuts
+ma2036/raw/focus.log:--- PASS: TestDF80DiskCacheBoundConcurrentPuts (0.04s)
+ma2036/raw/focus.log:=== RUN   TestMA1988BackupImageSequentialVerify/image-0
+ma2036/raw/focus.log:=== RUN   TestMA1988BackupImageSequentialVerify/image-1
+ma2036/raw/focus.log:--- PASS: TestMA1988BackupImageSequentialVerify (0.00s)
+ma2036/raw/focus.log:PASS
+ma2036/raw/focus.log:ok  	zeros3	12.740s
+ma2036/raw/race.log:=== RUN   TestMA1982CaptureCopySharedSparseWorkspace
+ma2036/raw/race.log:--- PASS: TestMA1982CaptureCopySharedSparseWorkspace (0.17s)
+ma2036/raw/race.log:=== RUN   TestMA1987RemoteTailBoundedExact
+ma2036/raw/race.log:--- PASS: TestMA1987RemoteTailBoundedExact (2.03s)
+ma2036/raw/race.log:=== RUN   TestMA1988BackupImageSequentialVerify
+ma2036/raw/race.log:=== RUN   TestMA1998RemoteReadIndexBudgetAndRecency
+ma2036/raw/race.log:--- PASS: TestMA1998RemoteReadIndexBudgetAndRecency (0.00s)
+ma2036/raw/race.log:=== RUN   TestMA1998RemoteReadIndexParallelIdentity
+ma2036/raw/race.log:--- PASS: TestMA1998RemoteReadIndexParallelIdentity (1.46s)
+ma2036/raw/race.log:=== RUN   TestMA2007BuildRemoteIndexOutputParity
+ma2036/raw/race.log:=== RUN   TestMA2007BuildRemoteIndexOutputParity/raw
+ma2036/raw/race.log:=== RUN   TestMA2007BuildRemoteIndexOutputParity/blocked
+ma2036/raw/race.log:--- PASS: TestMA2007BuildRemoteIndexOutputParity (5.30s)
+ma2036/raw/race.log:=== RUN   TestMA2009RemoteIndexProjectionExact
+ma2036/raw/race.log:--- PASS: TestMA2009RemoteIndexProjectionExact (1.48s)
+ma2036/raw/race.log:=== RUN   TestMA2019DryRecallSelectionExact
+ma2036/raw/race.log:--- PASS: TestMA2019DryRecallSelectionExact (7.12s)
+ma2036/raw/race.log:=== RUN   TestMA2024DiskWritesScratchExact
+ma2036/raw/race.log:--- PASS: TestMA2024DiskWritesScratchExact (2.98s)
+ma2036/raw/race.log:=== RUN   TestMA2024DiskScratchOnDiskParity
+ma2036/raw/race.log:--- PASS: TestMA2024DiskScratchOnDiskParity (0.00s)
+ma2036/raw/race.log:=== RUN   TestMA2034DescriptorStatfsDiskWriteParity
+ma2036/raw/race.log:--- PASS: TestMA2034DescriptorStatfsDiskWriteParity (0.12s)
+ma2036/raw/race.log:=== RUN   TestMA2034DescriptorStatfsClosedHandleFallback
+ma2036/raw/race.log:--- PASS: TestMA2034DescriptorStatfsClosedHandleFallback (0.00s)
+ma2036/raw/race.log:=== RUN   TestMA2035TrackedFileEvictionParity
+ma2036/raw/race.log:--- PASS: TestMA2035TrackedFileEvictionParity (0.41s)
+ma2036/raw/race.log:=== RUN   TestMA2035ReopenedUntrackedVictimOrder
+ma2036/raw/race.log:--- PASS: TestMA2035ReopenedUntrackedVictimOrder (0.00s)
+ma2036/raw/race.log:=== RUN   TestDF22RemoteOffloadReadRecallCollect
+ma2036/raw/race.log:--- PASS: TestDF22RemoteOffloadReadRecallCollect (3.37s)
+ma2036/raw/race.log:=== RUN   TestDF23RemoteSpanRaw
+ma2036/raw/race.log:--- PASS: TestDF23RemoteSpanRaw (1.01s)
+ma2036/raw/race.log:=== RUN   TestDF23RemoteSpanBlocked
+ma2036/raw/race.log:--- PASS: TestDF23RemoteSpanBlocked (6.21s)
+ma2036/raw/race.log:=== RUN   TestDF23DiskCacheRestart
+ma2036/raw/race.log:--- PASS: TestDF23DiskCacheRestart (1.14s)
+ma2036/raw/race.log:=== RUN   TestDF33RemoteIndexCitedDict
+ma2036/raw/race.log:--- PASS: TestDF33RemoteIndexCitedDict (5.16s)
+ma2036/raw/race.log:=== RUN   TestDF38BundleRetainedWhole
+ma2036/raw/race.log:--- PASS: TestDF38BundleRetainedWhole (2.31s)
+ma2036/raw/race.log:=== RUN   TestDF80RecallConcurrentAndSpace
+ma2036/raw/race.log:=== RUN   TestDF80RecallConcurrentAndSpace/serial
+ma2036/raw/race.log:=== RUN   TestDF80RecallConcurrentAndSpace/x4
+ma2036/raw/race.log:=== RUN   TestDF80RecallConcurrentAndSpace/x4-room-for-one
+ma2036/raw/race.log:=== RUN   TestDF80RecallConcurrentAndSpace/x4-no-room
+ma2036/raw/race.log:--- PASS: TestDF80RecallConcurrentAndSpace (16.39s)
+ma2036/raw/race.log:=== RUN   TestDF80DiskCacheBoundConcurrentPuts
+ma2036/raw/race.log:--- PASS: TestDF80DiskCacheBoundConcurrentPuts (0.22s)
+ma2036/raw/race.log:=== RUN   TestMA1988BackupImageSequentialVerify/image-0
+ma2036/raw/race.log:=== RUN   TestMA1988BackupImageSequentialVerify/image-1
+ma2036/raw/race.log:--- PASS: TestMA1988BackupImageSequentialVerify (0.00s)
+ma2036/raw/race.log:PASS
+ma2036/raw/race.log:ok  	zeros3	57.995s
+/tmp/zeros3-build.GYWZbD/zeros3-amd64: go1.27.0
+	path	command-line-arguments
+	build	-buildmode=exe
+	build	-compiler=gc
+	build	CGO_ENABLED=0
+	build	GOARCH=amd64
+	build	GOOS=linux
+	build	GOAMD64=v1
+bd78c000f68a85ef58938b0ba4590f06469bc20f346ac10d63fbbd000c6bce25  /tmp/zeros3-build.GYWZbD/zeros3-amd64
+/tmp/zeros3-build.GYWZbD/zeros3-arm64: go1.27.0
+	path	command-line-arguments
+	build	-buildmode=exe
+	build	-compiler=gc
+	build	CGO_ENABLED=0
+	build	GOARCH=arm64
+	build	GOOS=linux
+	build	GOARM64=v8.0
+4afc530ad8cb569979b5e4a9afd75069feac39545c0331f3c213c89a0062954f  /tmp/zeros3-build.GYWZbD/zeros3-arm64
+checkpoints: reused focus [4d749047b396]
+Fresh compiler scratch did not rerun the corrected 23-test focus phase.
