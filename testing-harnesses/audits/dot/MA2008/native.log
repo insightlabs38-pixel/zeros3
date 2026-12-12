@@ -1,0 +1,130 @@
+=== RUN   TestMA2008DiscardUnusedIndexBuildBlockTables
+=== RUN   TestMA2008DiscardUnusedIndexBuildBlockTables/ssa-nativefalse
+2026/12/12 02:38:12 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 02:38:12 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 02:38:12 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2008_test.go:143: MA2008 row ssa-nativefalse offset=0 rep=0 next=false blocked=15 dict=2 pack=359263 read_calls=45 read_bytes=373171 alloc=102160 cpu_ns=268000
+    ma2008_test.go:143: MA2008 row ssa-nativefalse offset=0 rep=0 next=true blocked=15 dict=2 pack=359263 read_calls=45 read_bytes=373171 alloc=96288 cpu_ns=272000
+    ma2008_test.go:143: MA2008 row ssa-nativefalse offset=0 rep=1 next=true blocked=15 dict=2 pack=359263 read_calls=45 read_bytes=373171 alloc=96288 cpu_ns=524000
+    ma2008_test.go:143: MA2008 row ssa-nativefalse offset=0 rep=1 next=false blocked=15 dict=2 pack=359263 read_calls=45 read_bytes=373171 alloc=102160 cpu_ns=846000
+    ma2008_test.go:143: MA2008 row ssa-nativefalse offset=0 rep=2 next=false blocked=15 dict=2 pack=359263 read_calls=45 read_bytes=373171 alloc=102160 cpu_ns=239000
+    ma2008_test.go:143: MA2008 row ssa-nativefalse offset=0 rep=2 next=true blocked=15 dict=2 pack=359263 read_calls=45 read_bytes=373171 alloc=96288 cpu_ns=232000
+    ma2008_test.go:143: MA2008 row ssa-nativefalse offset=0 rep=3 next=true blocked=15 dict=2 pack=359263 read_calls=45 read_bytes=373171 alloc=96288 cpu_ns=248000
+    ma2008_test.go:143: MA2008 row ssa-nativefalse offset=0 rep=3 next=false blocked=15 dict=2 pack=359263 read_calls=45 read_bytes=373171 alloc=102160 cpu_ns=286000
+    ma2008_test.go:143: MA2008 row ssa-nativefalse offset=16247 rep=0 next=false blocked=15 dict=2 pack=359263 read_calls=45 read_bytes=373171 alloc=102160 cpu_ns=262000
+    ma2008_test.go:143: MA2008 row ssa-nativefalse offset=16247 rep=0 next=true blocked=15 dict=2 pack=359263 read_calls=45 read_bytes=373171 alloc=96288 cpu_ns=249000
+    ma2008_test.go:143: MA2008 row ssa-nativefalse offset=16247 rep=1 next=true blocked=15 dict=2 pack=359263 read_calls=45 read_bytes=373171 alloc=96288 cpu_ns=241000
+    ma2008_test.go:143: MA2008 row ssa-nativefalse offset=16247 rep=1 next=false blocked=15 dict=2 pack=359263 read_calls=45 read_bytes=373171 alloc=102160 cpu_ns=256000
+    ma2008_test.go:143: MA2008 row ssa-nativefalse offset=16247 rep=2 next=false blocked=15 dict=2 pack=359263 read_calls=45 read_bytes=373171 alloc=102160 cpu_ns=233000
+    ma2008_test.go:143: MA2008 row ssa-nativefalse offset=16247 rep=2 next=true blocked=15 dict=2 pack=359263 read_calls=45 read_bytes=373171 alloc=96288 cpu_ns=240000
+    ma2008_test.go:143: MA2008 row ssa-nativefalse offset=16247 rep=3 next=true blocked=15 dict=2 pack=359263 read_calls=45 read_bytes=373171 alloc=96288 cpu_ns=234000
+    ma2008_test.go:143: MA2008 row ssa-nativefalse offset=16247 rep=3 next=false blocked=15 dict=2 pack=359263 read_calls=45 read_bytes=373171 alloc=102160 cpu_ns=251000
+=== RUN   TestMA2008DiscardUnusedIndexBuildBlockTables/ssa-nativetrue
+2026/12/12 02:38:12 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 02:38:12 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 02:38:12 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2008_test.go:143: MA2008 row ssa-nativetrue offset=0 rep=0 next=false blocked=15 dict=2 pack=254263 read_calls=42 read_bytes=274142 alloc=124688 cpu_ns=661000
+    ma2008_test.go:143: MA2008 row ssa-nativetrue offset=0 rep=0 next=true blocked=15 dict=2 pack=254263 read_calls=42 read_bytes=274142 alloc=123040 cpu_ns=635000
+    ma2008_test.go:143: MA2008 row ssa-nativetrue offset=0 rep=1 next=true blocked=15 dict=2 pack=254263 read_calls=42 read_bytes=274142 alloc=123040 cpu_ns=338000
+    ma2008_test.go:143: MA2008 row ssa-nativetrue offset=0 rep=1 next=false blocked=15 dict=2 pack=254263 read_calls=42 read_bytes=274142 alloc=124688 cpu_ns=174000
+    ma2008_test.go:143: MA2008 row ssa-nativetrue offset=0 rep=2 next=false blocked=15 dict=2 pack=254263 read_calls=42 read_bytes=274142 alloc=124688 cpu_ns=359000
+    ma2008_test.go:143: MA2008 row ssa-nativetrue offset=0 rep=2 next=true blocked=15 dict=2 pack=254263 read_calls=42 read_bytes=274142 alloc=123040 cpu_ns=761000
+    ma2008_test.go:143: MA2008 row ssa-nativetrue offset=0 rep=3 next=true blocked=15 dict=2 pack=254263 read_calls=42 read_bytes=274142 alloc=123040 cpu_ns=777000
+    ma2008_test.go:143: MA2008 row ssa-nativetrue offset=0 rep=3 next=false blocked=15 dict=2 pack=254263 read_calls=42 read_bytes=274142 alloc=124688 cpu_ns=388000
+    ma2008_test.go:143: MA2008 row ssa-nativetrue offset=16247 rep=0 next=false blocked=15 dict=2 pack=254263 read_calls=42 read_bytes=274142 alloc=124688 cpu_ns=263000
+    ma2008_test.go:143: MA2008 row ssa-nativetrue offset=16247 rep=0 next=true blocked=15 dict=2 pack=254263 read_calls=42 read_bytes=274142 alloc=123040 cpu_ns=388000
+    ma2008_test.go:143: MA2008 row ssa-nativetrue offset=16247 rep=1 next=true blocked=15 dict=2 pack=254263 read_calls=42 read_bytes=274142 alloc=123040 cpu_ns=432000
+    ma2008_test.go:143: MA2008 row ssa-nativetrue offset=16247 rep=1 next=false blocked=15 dict=2 pack=254263 read_calls=42 read_bytes=274142 alloc=124688 cpu_ns=239000
+    ma2008_test.go:143: MA2008 row ssa-nativetrue offset=16247 rep=2 next=false blocked=15 dict=2 pack=254263 read_calls=42 read_bytes=274142 alloc=124688 cpu_ns=208000
+    ma2008_test.go:143: MA2008 row ssa-nativetrue offset=16247 rep=2 next=true blocked=15 dict=2 pack=254263 read_calls=42 read_bytes=274142 alloc=123040 cpu_ns=221000
+    ma2008_test.go:143: MA2008 row ssa-nativetrue offset=16247 rep=3 next=true blocked=15 dict=2 pack=254263 read_calls=42 read_bytes=274142 alloc=123040 cpu_ns=213000
+    ma2008_test.go:143: MA2008 row ssa-nativetrue offset=16247 rep=3 next=false blocked=15 dict=2 pack=254263 read_calls=42 read_bytes=274142 alloc=124688 cpu_ns=225000
+=== RUN   TestMA2008DiscardUnusedIndexBuildBlockTables/net-http-nativefalse
+2026/12/12 02:38:12 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 02:38:12 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 02:38:12 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2008_test.go:143: MA2008 row net-http-nativefalse offset=0 rep=0 next=false blocked=23 dict=2 pack=574187 read_calls=68 read_bytes=593111 alloc=129608 cpu_ns=388000
+    ma2008_test.go:143: MA2008 row net-http-nativefalse offset=0 rep=0 next=true blocked=23 dict=2 pack=574187 read_calls=68 read_bytes=593111 alloc=123424 cpu_ns=646000
+    ma2008_test.go:143: MA2008 row net-http-nativefalse offset=0 rep=1 next=true blocked=23 dict=2 pack=574187 read_calls=68 read_bytes=593111 alloc=123424 cpu_ns=404000
+    ma2008_test.go:143: MA2008 row net-http-nativefalse offset=0 rep=1 next=false blocked=23 dict=2 pack=574187 read_calls=68 read_bytes=593111 alloc=129608 cpu_ns=1102000
+    ma2008_test.go:143: MA2008 row net-http-nativefalse offset=0 rep=2 next=false blocked=23 dict=2 pack=574187 read_calls=68 read_bytes=593111 alloc=129608 cpu_ns=924000
+    ma2008_test.go:143: MA2008 row net-http-nativefalse offset=0 rep=2 next=true blocked=23 dict=2 pack=574187 read_calls=68 read_bytes=593111 alloc=123424 cpu_ns=399000
+    ma2008_test.go:143: MA2008 row net-http-nativefalse offset=0 rep=3 next=true blocked=23 dict=2 pack=574187 read_calls=68 read_bytes=593111 alloc=123424 cpu_ns=387000
+    ma2008_test.go:143: MA2008 row net-http-nativefalse offset=0 rep=3 next=false blocked=23 dict=2 pack=574187 read_calls=68 read_bytes=593111 alloc=129608 cpu_ns=382000
+    ma2008_test.go:143: MA2008 row net-http-nativefalse offset=16247 rep=0 next=false blocked=23 dict=2 pack=574187 read_calls=68 read_bytes=593111 alloc=129656 cpu_ns=467000
+    ma2008_test.go:143: MA2008 row net-http-nativefalse offset=16247 rep=0 next=true blocked=23 dict=2 pack=574187 read_calls=68 read_bytes=593111 alloc=123424 cpu_ns=374000
+    ma2008_test.go:143: MA2008 row net-http-nativefalse offset=16247 rep=1 next=true blocked=23 dict=2 pack=574187 read_calls=68 read_bytes=593111 alloc=123424 cpu_ns=378000
+    ma2008_test.go:143: MA2008 row net-http-nativefalse offset=16247 rep=1 next=false blocked=23 dict=2 pack=574187 read_calls=68 read_bytes=593111 alloc=129608 cpu_ns=421000
+    ma2008_test.go:143: MA2008 row net-http-nativefalse offset=16247 rep=2 next=false blocked=23 dict=2 pack=574187 read_calls=68 read_bytes=593111 alloc=129608 cpu_ns=366000
+    ma2008_test.go:143: MA2008 row net-http-nativefalse offset=16247 rep=2 next=true blocked=23 dict=2 pack=574187 read_calls=68 read_bytes=593111 alloc=123424 cpu_ns=363000
+    ma2008_test.go:143: MA2008 row net-http-nativefalse offset=16247 rep=3 next=true blocked=23 dict=2 pack=574187 read_calls=68 read_bytes=593111 alloc=123424 cpu_ns=553000
+    ma2008_test.go:143: MA2008 row net-http-nativefalse offset=16247 rep=3 next=false blocked=23 dict=2 pack=574187 read_calls=68 read_bytes=593111 alloc=129608 cpu_ns=570000
+=== RUN   TestMA2008DiscardUnusedIndexBuildBlockTables/net-http-nativetrue
+2026/12/12 02:38:12 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 02:38:12 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 02:38:13 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2008_test.go:143: MA2008 row net-http-nativetrue offset=0 rep=0 next=false blocked=23 dict=2 pack=463443 read_calls=65 read_bytes=478981 alloc=101408 cpu_ns=316000
+    ma2008_test.go:143: MA2008 row net-http-nativetrue offset=0 rep=0 next=true blocked=23 dict=2 pack=463443 read_calls=65 read_bytes=478981 alloc=99616 cpu_ns=920000
+    ma2008_test.go:143: MA2008 row net-http-nativetrue offset=0 rep=1 next=true blocked=23 dict=2 pack=463443 read_calls=65 read_bytes=478981 alloc=99616 cpu_ns=958000
+    ma2008_test.go:143: MA2008 row net-http-nativetrue offset=0 rep=1 next=false blocked=23 dict=2 pack=463443 read_calls=65 read_bytes=478981 alloc=101408 cpu_ns=880000
+    ma2008_test.go:143: MA2008 row net-http-nativetrue offset=0 rep=2 next=false blocked=23 dict=2 pack=463443 read_calls=65 read_bytes=478981 alloc=101408 cpu_ns=841000
+    ma2008_test.go:143: MA2008 row net-http-nativetrue offset=0 rep=2 next=true blocked=23 dict=2 pack=463443 read_calls=65 read_bytes=478981 alloc=99616 cpu_ns=1005000
+    ma2008_test.go:143: MA2008 row net-http-nativetrue offset=0 rep=3 next=true blocked=23 dict=2 pack=463443 read_calls=65 read_bytes=478981 alloc=99616 cpu_ns=432000
+    ma2008_test.go:143: MA2008 row net-http-nativetrue offset=0 rep=3 next=false blocked=23 dict=2 pack=463443 read_calls=65 read_bytes=478981 alloc=101408 cpu_ns=447000
+    ma2008_test.go:143: MA2008 row net-http-nativetrue offset=16247 rep=0 next=false blocked=23 dict=2 pack=463443 read_calls=65 read_bytes=478981 alloc=101408 cpu_ns=509000
+    ma2008_test.go:143: MA2008 row net-http-nativetrue offset=16247 rep=0 next=true blocked=23 dict=2 pack=463443 read_calls=65 read_bytes=478981 alloc=99616 cpu_ns=519000
+    ma2008_test.go:143: MA2008 row net-http-nativetrue offset=16247 rep=1 next=true blocked=23 dict=2 pack=463443 read_calls=65 read_bytes=478981 alloc=99616 cpu_ns=429000
+    ma2008_test.go:143: MA2008 row net-http-nativetrue offset=16247 rep=1 next=false blocked=23 dict=2 pack=463443 read_calls=65 read_bytes=478981 alloc=101408 cpu_ns=324000
+    ma2008_test.go:143: MA2008 row net-http-nativetrue offset=16247 rep=2 next=false blocked=23 dict=2 pack=463443 read_calls=65 read_bytes=478981 alloc=101408 cpu_ns=305000
+    ma2008_test.go:143: MA2008 row net-http-nativetrue offset=16247 rep=2 next=true blocked=23 dict=2 pack=463443 read_calls=65 read_bytes=478981 alloc=99616 cpu_ns=353000
+    ma2008_test.go:143: MA2008 row net-http-nativetrue offset=16247 rep=3 next=true blocked=23 dict=2 pack=463443 read_calls=65 read_bytes=478981 alloc=99616 cpu_ns=326000
+    ma2008_test.go:143: MA2008 row net-http-nativetrue offset=16247 rep=3 next=false blocked=23 dict=2 pack=463443 read_calls=65 read_bytes=478981 alloc=101408 cpu_ns=422000
+=== RUN   TestMA2008DiscardUnusedIndexBuildBlockTables/stdlib-extra-nativefalse
+2026/12/12 02:38:14 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 02:38:14 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 02:38:14 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2008_test.go:143: MA2008 row stdlib-extra-nativefalse offset=0 rep=0 next=false blocked=17 dict=2 pack=860153 read_calls=67 read_bytes=1020206 alloc=274936 cpu_ns=758000
+    ma2008_test.go:143: MA2008 row stdlib-extra-nativefalse offset=0 rep=0 next=true blocked=17 dict=2 pack=860153 read_calls=67 read_bytes=1020206 alloc=269264 cpu_ns=1261000
+    ma2008_test.go:143: MA2008 row stdlib-extra-nativefalse offset=0 rep=1 next=true blocked=17 dict=2 pack=860153 read_calls=67 read_bytes=1020206 alloc=269264 cpu_ns=1946000
+    ma2008_test.go:143: MA2008 row stdlib-extra-nativefalse offset=0 rep=1 next=false blocked=17 dict=2 pack=860153 read_calls=67 read_bytes=1020206 alloc=274936 cpu_ns=1967000
+    ma2008_test.go:143: MA2008 row stdlib-extra-nativefalse offset=0 rep=2 next=false blocked=17 dict=2 pack=860153 read_calls=67 read_bytes=1020206 alloc=274936 cpu_ns=956000
+    ma2008_test.go:143: MA2008 row stdlib-extra-nativefalse offset=0 rep=2 next=true blocked=17 dict=2 pack=860153 read_calls=67 read_bytes=1020206 alloc=269264 cpu_ns=921000
+    ma2008_test.go:143: MA2008 row stdlib-extra-nativefalse offset=0 rep=3 next=true blocked=17 dict=2 pack=860153 read_calls=67 read_bytes=1020206 alloc=269264 cpu_ns=895000
+    ma2008_test.go:143: MA2008 row stdlib-extra-nativefalse offset=0 rep=3 next=false blocked=17 dict=2 pack=860153 read_calls=67 read_bytes=1020206 alloc=274936 cpu_ns=878000
+    ma2008_test.go:143: MA2008 row stdlib-extra-nativefalse offset=16247 rep=0 next=false blocked=17 dict=2 pack=860153 read_calls=67 read_bytes=1020206 alloc=274936 cpu_ns=724000
+    ma2008_test.go:143: MA2008 row stdlib-extra-nativefalse offset=16247 rep=0 next=true blocked=17 dict=2 pack=860153 read_calls=67 read_bytes=1020206 alloc=269264 cpu_ns=754000
+    ma2008_test.go:143: MA2008 row stdlib-extra-nativefalse offset=16247 rep=1 next=true blocked=17 dict=2 pack=860153 read_calls=67 read_bytes=1020206 alloc=269264 cpu_ns=853000
+    ma2008_test.go:143: MA2008 row stdlib-extra-nativefalse offset=16247 rep=1 next=false blocked=17 dict=2 pack=860153 read_calls=67 read_bytes=1020206 alloc=274936 cpu_ns=711000
+    ma2008_test.go:143: MA2008 row stdlib-extra-nativefalse offset=16247 rep=2 next=false blocked=17 dict=2 pack=860153 read_calls=67 read_bytes=1020206 alloc=274936 cpu_ns=720000
+    ma2008_test.go:143: MA2008 row stdlib-extra-nativefalse offset=16247 rep=2 next=true blocked=17 dict=2 pack=860153 read_calls=67 read_bytes=1020206 alloc=269264 cpu_ns=733000
+    ma2008_test.go:143: MA2008 row stdlib-extra-nativefalse offset=16247 rep=3 next=true blocked=17 dict=2 pack=860153 read_calls=67 read_bytes=1020206 alloc=269264 cpu_ns=702000
+    ma2008_test.go:143: MA2008 row stdlib-extra-nativefalse offset=16247 rep=3 next=false blocked=17 dict=2 pack=860153 read_calls=67 read_bytes=1020206 alloc=274936 cpu_ns=864000
+=== RUN   TestMA2008DiscardUnusedIndexBuildBlockTables/stdlib-extra-nativetrue
+2026/12/12 02:38:14 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 02:38:14 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 02:38:14 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2008_test.go:143: MA2008 row stdlib-extra-nativetrue offset=0 rep=0 next=false blocked=17 dict=2 pack=771018 read_calls=64 read_bytes=931380 alloc=265408 cpu_ns=719000
+    ma2008_test.go:143: MA2008 row stdlib-extra-nativetrue offset=0 rep=0 next=true blocked=17 dict=2 pack=771018 read_calls=64 read_bytes=931380 alloc=263760 cpu_ns=1444000
+    ma2008_test.go:143: MA2008 row stdlib-extra-nativetrue offset=0 rep=1 next=true blocked=17 dict=2 pack=771018 read_calls=64 read_bytes=931380 alloc=263760 cpu_ns=1308000
+    ma2008_test.go:143: MA2008 row stdlib-extra-nativetrue offset=0 rep=1 next=false blocked=17 dict=2 pack=771018 read_calls=64 read_bytes=931380 alloc=265408 cpu_ns=1293000
+    ma2008_test.go:143: MA2008 row stdlib-extra-nativetrue offset=0 rep=2 next=false blocked=17 dict=2 pack=771018 read_calls=64 read_bytes=931380 alloc=265408 cpu_ns=1096000
+    ma2008_test.go:143: MA2008 row stdlib-extra-nativetrue offset=0 rep=2 next=true blocked=17 dict=2 pack=771018 read_calls=64 read_bytes=931380 alloc=263760 cpu_ns=684000
+    ma2008_test.go:143: MA2008 row stdlib-extra-nativetrue offset=0 rep=3 next=true blocked=17 dict=2 pack=771018 read_calls=64 read_bytes=931380 alloc=263760 cpu_ns=672000
+    ma2008_test.go:143: MA2008 row stdlib-extra-nativetrue offset=0 rep=3 next=false blocked=17 dict=2 pack=771018 read_calls=64 read_bytes=931380 alloc=265408 cpu_ns=685000
+    ma2008_test.go:143: MA2008 row stdlib-extra-nativetrue offset=16247 rep=0 next=false blocked=17 dict=2 pack=771018 read_calls=64 read_bytes=931380 alloc=265408 cpu_ns=682000
+    ma2008_test.go:143: MA2008 row stdlib-extra-nativetrue offset=16247 rep=0 next=true blocked=17 dict=2 pack=771018 read_calls=64 read_bytes=931380 alloc=263760 cpu_ns=668000
+    ma2008_test.go:143: MA2008 row stdlib-extra-nativetrue offset=16247 rep=1 next=true blocked=17 dict=2 pack=771018 read_calls=64 read_bytes=931380 alloc=263760 cpu_ns=676000
+    ma2008_test.go:143: MA2008 row stdlib-extra-nativetrue offset=16247 rep=1 next=false blocked=17 dict=2 pack=771018 read_calls=64 read_bytes=931380 alloc=265408 cpu_ns=673000
+    ma2008_test.go:143: MA2008 row stdlib-extra-nativetrue offset=16247 rep=2 next=false blocked=17 dict=2 pack=771018 read_calls=64 read_bytes=931380 alloc=265408 cpu_ns=846000
+    ma2008_test.go:143: MA2008 row stdlib-extra-nativetrue offset=16247 rep=2 next=true blocked=17 dict=2 pack=771018 read_calls=64 read_bytes=931380 alloc=263760 cpu_ns=675000
+    ma2008_test.go:143: MA2008 row stdlib-extra-nativetrue offset=16247 rep=3 next=true blocked=17 dict=2 pack=771018 read_calls=64 read_bytes=931380 alloc=263760 cpu_ns=704000
+    ma2008_test.go:143: MA2008 row stdlib-extra-nativetrue offset=16247 rep=3 next=false blocked=17 dict=2 pack=771018 read_calls=64 read_bytes=931380 alloc=265408 cpu_ns=713000
+--- PASS: TestMA2008DiscardUnusedIndexBuildBlockTables (2.73s)
+    --- PASS: TestMA2008DiscardUnusedIndexBuildBlockTables/ssa-nativefalse (0.07s)
+    --- PASS: TestMA2008DiscardUnusedIndexBuildBlockTables/ssa-nativetrue (0.62s)
+    --- PASS: TestMA2008DiscardUnusedIndexBuildBlockTables/net-http-nativefalse (0.09s)
+    --- PASS: TestMA2008DiscardUnusedIndexBuildBlockTables/net-http-nativetrue (1.15s)
+    --- PASS: TestMA2008DiscardUnusedIndexBuildBlockTables/stdlib-extra-nativefalse (0.10s)
+    --- PASS: TestMA2008DiscardUnusedIndexBuildBlockTables/stdlib-extra-nativetrue (0.67s)
+PASS
+ok  	zeros3	2.737s
