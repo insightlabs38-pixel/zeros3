@@ -1,0 +1,169 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -35964,12 +35964,25 @@
+ 	ok     bool     // structurally valid: its chunk list may be used
+ 	total  int64
+ 	objSHA string
+-	sums   []byte  // 32 bytes per chunk, in manifest order
++	sums   []byte  // 32 bytes per chunk; wide loose stats only: rows when ends == nil
+ 	ends   []int64 // cumulative logical end of each chunk
+ }
+ 
+ func (m *reachManifest) chunkCount() int { return len(m.ends) }
+ 
++// Only enabled for short stats scans of already-validated, wide loose
++// binary manifests. Other verdict consumers retain the original layout.
++func (m *reachManifest) wideStatsRows() bool {
++	return m.ends == nil && len(m.sums) > 0
++}
++
++func walkWideManifestRows(rows []byte, use func([32]byte, int64)) {
++	for len(rows) > 0 {
++		use([32]byte(rows[:32]), int64(binary.LittleEndian.Uint32(rows[32:36])))
++		rows = rows[manifestBinChunk:]
++	}
++}
++
+ // ---- the mark memo (DF48) ---------------------------------------------------
+ //
+ // A manifest's closure (its chunk digests and lengths, object digest and size) is a pure function of its bytes,
+@@ -37141,6 +37154,10 @@
+ // analyzeManifest reads manifest uuid (whose journal-recorded digest is sha) from
+ // storage and judges it. The subject of each issue is supplied by the merge.
+ func (s *Store) analyzeManifest(uuid string, sha [32]byte, h *packHandles) *reachManifest {
++	return s.analyzeManifestLayout(uuid, sha, h, false)
++}
++
++func (s *Store) analyzeManifestLayout(uuid string, sha [32]byte, h *packHandles, borrowWide bool) *reachManifest {
+ 	m := &reachManifest{}
+ 	data, verified, rerr := s.loadManifestBytesV(uuid, sha, h)
+ 	if rerr != nil {
+@@ -37171,13 +37188,17 @@
+ 			return m
+ 		}
+ 		n := len(rows) / manifestBinChunk
+-		m.sums, m.ends = make([]byte, 32*n), make([]int64, n)
+-		var end int64
+-		for i := range n {
+-			row := rows[i*manifestBinChunk:]
+-			copy(m.sums[i*32:], row[:32])
+-			end += int64(binary.LittleEndian.Uint32(row[32:]))
+-			m.ends[i] = end
++		if borrowWide && !verified && n >= 64 {
++			m.sums = rows // the loose file buffer is owned by this verdict
++		} else {
++			m.sums, m.ends = make([]byte, 32*n), make([]int64, n)
++			var end int64
++			for i := range n {
++				row := rows[i*manifestBinChunk:]
++				copy(m.sums[i*32:], row[:32])
++				end += int64(binary.LittleEndian.Uint32(row[32:]))
++				m.ends[i] = end
++			}
+ 		}
+ 		man, fast = bm, true
+ 	} else if pre, post, sums, ends, ok := scanCanonicalChunks(data); ok {
+@@ -37209,7 +37230,9 @@
+ 	}
+ 	var sum int64
+ 	if fast {
+-		if n := len(m.ends); n > 0 {
++		if m.wideStatsRows() {
++			sum = man.TotalLength // binary decoder already checked the sum of validated rows
++		} else if n := len(m.ends); n > 0 {
+ 			sum = m.ends[n-1]
+ 		}
+ 	} else {
+@@ -37285,8 +37308,9 @@
+ 
+ // reachOpts selects what a scan reports beyond the live sets.
+ type reachOpts struct {
+-	deep bool
+-	obs  rootObserver
++	deep                bool
++	borrowWideStatsRows bool
++	obs                 rootObserver
+ 	// cur, when set, hears about every current root once, after its manifest was
+ 	// judged: m is the decoded manifest when the root is sound, nil with a reason
+ 	// when its manifest could not be read, did not match the recorded digest or
+@@ -37499,7 +37523,8 @@
+ 			func(h *packHandles, k int) {
+ 				i := visit[k]
+ 				st := &steps[uniq[i]]
+-				verdicts[i] = s.analyzeManifest(st.uuid, st.sha, h)
++				verdicts[i] = s.analyzeManifestLayout(st.uuid, st.sha, h,
++					o.borrowWideStatsRows && o.cur != nil && o.obs == nil && o.graph == nil && o.memo == nil && !o.keepManifests)
+ 			})
+ 	}
+ 
+@@ -37520,6 +37545,10 @@
+ 			}
+ 		}
+ 		if m != nil {
++			if m.wideStatsRows() {
++				walkWideManifestRows(m.sums, add)
++				return // borrowed views never reach an observer or graph
++			}
+ 			for i := range m.ends {
+ 				prev := int64(0)
+ 				if i > 0 {
+@@ -38282,6 +38311,10 @@
+ // milestone's Phase F/O requires: a chunk kept alive only by history or an
+ // in-progress multipart upload is no longer misreported as reclaimable.
+ func (s *Store) computeStats(sel statsScope) (StatsResult, error) {
++	return s.computeStatsLayout(sel, true)
++}
++
++func (s *Store) computeStatsLayout(sel statsScope, borrowWide bool) (StatsResult, error) {
+ 	all, err := s.snapshotNamespace()
+ 	if err != nil {
+ 		return StatsResult{}, err
+@@ -38312,7 +38345,7 @@
+ 	obsTbl := newDigestTable(1024)
+ 	var obsFlags []scopeFlags
+ 	var scanErr error
+-	rr, err := s.reachabilityScanOpts(reachOpts{dependencies: true, cur: func(bucket, key string, size int64, m *reachManifest, why string) {
++	rr, err := s.reachabilityScanOpts(reachOpts{dependencies: true, borrowWideStatsRows: borrowWide, cur: func(bucket, key string, size int64, m *reachManifest, why string) {
+ 		if m == nil {
+ 			if scanErr == nil {
+ 				scanErr = fmt.Errorf("stats: reading manifest for %s/%s: %w: %s", bucket, key, errManifestUnavailable, why)
+@@ -38324,11 +38357,8 @@
+ 			res.CurrentObjectCount++
+ 			res.LogicalCurrentBytes += size
+ 		}
+-		var prev int64
+-		for i := range m.ends {
+-			length := m.ends[i] - prev
+-			prev = m.ends[i]
+-			idx, isNew := obsTbl.add([32]byte(m.sums[i*32:i*32+32]), length)
++		visit := func(d [32]byte, length int64) {
++			idx, isNew := obsTbl.add(d, length)
+ 			if isNew {
+ 				obsFlags = append(obsFlags, 0)
+ 			}
+@@ -38340,6 +38370,16 @@
+ 				obsFlags[idx] |= flagOut
+ 			}
+ 		}
++		if m.wideStatsRows() {
++			walkWideManifestRows(m.sums, visit)
++		} else {
++			var prev int64
++			for i := range m.ends {
++				length := m.ends[i] - prev
++				prev = m.ends[i]
++				visit([32]byte(m.sums[i*32:i*32+32]), length)
++			}
++		}
+ 	}})
+ 	if err != nil {
+ 		return StatsResult{}, fmt.Errorf("stats: %w", err)
+@@ -105916,7 +105956,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1f22c2ed799a891ce982ca1ca1291701b654ff65c1ce12182f549619663dda5e"
++const rgProducerSource = "06eb93f6d120f1c360f0d4e96f71af5eb8580c3cee95d3d1fe7742c34b9480df"
+ 
+ // END rgProducerSource
+ 
