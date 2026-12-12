@@ -1,0 +1,3 @@
+# MA2395: exact pricing reuse under unrelated epoch churn
+
+MA2390 invalidates an estimate when a complete mark changes. Test whether another complete mark with exactly the same per-record active-segment liveness may reuse the previous successful sample. Match full bits, not a summary count or digest. Hold immutable segment identity, quiet state, codec block size and successful sampling fixed; don't reuse failed samples, first observations or a changed liveness mask. Test actual snapshot publication and expiry of roots already live, pricing under changed block size, and the prior true-liveness-change control. Compare whole maintenance elapsed only descriptively; require sampler call receipts. This is a trial, not part of standalone MA2390. Pending.

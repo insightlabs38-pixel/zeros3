@@ -1,0 +1,3 @@
+# MA2396: planning writer counts and bulk envelope append
+
+On the integrated DF84/85 pin, `rgBlob.Write` returns zero after consuming the input; existing windowed encoders check error and not the count, so this is an interface mismatch, not evidence of corrupted existing output. A count-only patch and a count-plus-bulk-append candidate are compared separately. Preserve every manually aligned/full-sized piece boundary and backing payload, with the planning CAS writer as independent reference. Check actual windowed encode/restore and standard writer consumption. Sweep 2/30/32/128/1024 KiB append units; the widest lanes test pressure, not measured frequencies or whole planner speed. Pending.
