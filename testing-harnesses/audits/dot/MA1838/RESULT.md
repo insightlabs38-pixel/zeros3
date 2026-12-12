@@ -15,7 +15,7 @@ gates remain unchanged.
 Zero-fuzz exact application, unchanged producer sums, 6 focused tests,
 5 race checks and both Linux builds. Exact signed reopened reads, native
 pipeline/crash checks, a pending-window abort, and bounded capacity
-controls for small, large, invalid and mixed-size record windows passed.
+controls for small, large and out-of-range record windows passed. The mixed-size allocation comparison is from MA1834 below.
 No full-suite claim.
 
 See [MA1834](../MA1834/) for the separate prototype measurement (36.88→17.69 MB
