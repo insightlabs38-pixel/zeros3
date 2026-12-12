@@ -1,0 +1,41 @@
+=== RUN   TestMA1813PackBatchViewsNative
+=== RUN   TestMA1813PackBatchViewsNative/dead=5/pair=0/mode=0
+    ma1813_test.go:99: MA1813 row dead=5 pair=0 mode=0 alloc=104988248 mallocs=348024 ns=167524516 retired=1 copied=31128 written=4358000
+=== RUN   TestMA1813PackBatchViewsNative/dead=5/pair=0/mode=1
+    ma1813_test.go:99: MA1813 row dead=5 pair=0 mode=1 alloc=97711736 mallocs=347995 ns=150165594 retired=1 copied=31128 written=4358000
+=== RUN   TestMA1813PackBatchViewsNative/dead=5/pair=1/mode=1
+    ma1813_test.go:99: MA1813 row dead=5 pair=1 mode=1 alloc=97613456 mallocs=347957 ns=150806722 retired=1 copied=31128 written=4358000
+=== RUN   TestMA1813PackBatchViewsNative/dead=5/pair=1/mode=0
+    ma1813_test.go:99: MA1813 row dead=5 pair=1 mode=0 alloc=104971712 mallocs=347987 ns=159849697 retired=1 copied=31128 written=4358000
+=== RUN   TestMA1813PackBatchViewsNative/dead=5/pair=2/mode=0
+    ma1813_test.go:99: MA1813 row dead=5 pair=2 mode=0 alloc=105469488 mallocs=347984 ns=186087350 retired=1 copied=31128 written=4358000
+=== RUN   TestMA1813PackBatchViewsNative/dead=5/pair=2/mode=1
+    ma1813_test.go:99: MA1813 row dead=5 pair=2 mode=1 alloc=97197240 mallocs=347960 ns=463188570 retired=1 copied=31128 written=4358000
+=== RUN   TestMA1813PackBatchViewsNative/dead=50/pair=0/mode=0
+    ma1813_test.go:99: MA1813 row dead=50 pair=0 mode=0 alloc=57215016 mallocs=183595 ns=95443726 retired=1 copied=16368 written=2291840
+=== RUN   TestMA1813PackBatchViewsNative/dead=50/pair=0/mode=1
+    ma1813_test.go:99: MA1813 row dead=50 pair=0 mode=1 alloc=54339392 mallocs=183530 ns=93068873 retired=1 copied=16368 written=2291840
+=== RUN   TestMA1813PackBatchViewsNative/dead=50/pair=1/mode=1
+    ma1813_test.go:99: MA1813 row dead=50 pair=1 mode=1 alloc=54339272 mallocs=183530 ns=96447981 retired=1 copied=16368 written=2291840
+=== RUN   TestMA1813PackBatchViewsNative/dead=50/pair=1/mode=0
+    ma1813_test.go:99: MA1813 row dead=50 pair=1 mode=0 alloc=57214288 mallocs=183589 ns=99544700 retired=1 copied=16368 written=2291840
+=== RUN   TestMA1813PackBatchViewsNative/dead=50/pair=2/mode=0
+    ma1813_test.go:99: MA1813 row dead=50 pair=2 mode=0 alloc=56952984 mallocs=183594 ns=97940673 retired=1 copied=16368 written=2291840
+=== RUN   TestMA1813PackBatchViewsNative/dead=50/pair=2/mode=1
+    ma1813_test.go:99: MA1813 row dead=50 pair=2 mode=1 alloc=54330888 mallocs=183526 ns=97438812 retired=1 copied=16368 written=2291840
+--- PASS: TestMA1813PackBatchViewsNative (2.82s)
+    --- PASS: TestMA1813PackBatchViewsNative/dead=5/pair=0/mode=0 (0.28s)
+    --- PASS: TestMA1813PackBatchViewsNative/dead=5/pair=0/mode=1 (0.25s)
+    --- PASS: TestMA1813PackBatchViewsNative/dead=5/pair=1/mode=1 (0.23s)
+    --- PASS: TestMA1813PackBatchViewsNative/dead=5/pair=1/mode=0 (0.24s)
+    --- PASS: TestMA1813PackBatchViewsNative/dead=5/pair=2/mode=0 (0.27s)
+    --- PASS: TestMA1813PackBatchViewsNative/dead=5/pair=2/mode=1 (0.58s)
+    --- PASS: TestMA1813PackBatchViewsNative/dead=50/pair=0/mode=0 (0.15s)
+    --- PASS: TestMA1813PackBatchViewsNative/dead=50/pair=0/mode=1 (0.16s)
+    --- PASS: TestMA1813PackBatchViewsNative/dead=50/pair=1/mode=1 (0.15s)
+    --- PASS: TestMA1813PackBatchViewsNative/dead=50/pair=1/mode=0 (0.17s)
+    --- PASS: TestMA1813PackBatchViewsNative/dead=50/pair=2/mode=0 (0.16s)
+    --- PASS: TestMA1813PackBatchViewsNative/dead=50/pair=2/mode=1 (0.16s)
+=== RUN   TestMA1813BatchViewsIdentical
+--- PASS: TestMA1813BatchViewsIdentical (0.00s)
+PASS

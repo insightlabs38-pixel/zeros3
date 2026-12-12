@@ -1,0 +1,21 @@
+=== RUN   TestMA1812MultiplePackStageFDs
+=== RUN   TestMA1812MultiplePackStageFDs/0/0
+    ma1812_test.go:104: MA1812 row pair=0 arm=0 ns=92385795 alloc=48202032 mallocs=79620 opens=0 source_packs=24 output_packs=3 copied=7023 written=11261548
+=== RUN   TestMA1812MultiplePackStageFDs/0/1
+    ma1812_test.go:104: MA1812 row pair=0 arm=1 ns=75417920 alloc=45307840 mallocs=58689 opens=31 source_packs=24 output_packs=3 copied=7023 written=11261548
+=== RUN   TestMA1812MultiplePackStageFDs/1/1
+    ma1812_test.go:104: MA1812 row pair=1 arm=1 ns=70784209 alloc=45096752 mallocs=58713 opens=35 source_packs=24 output_packs=3 copied=7023 written=11261548
+=== RUN   TestMA1812MultiplePackStageFDs/1/0
+    ma1812_test.go:104: MA1812 row pair=1 arm=0 ns=83999477 alloc=47569360 mallocs=79616 opens=0 source_packs=24 output_packs=3 copied=7023 written=11261548
+=== RUN   TestMA1812MultiplePackStageFDs/2/0
+    ma1812_test.go:104: MA1812 row pair=2 arm=0 ns=84837640 alloc=47754656 mallocs=79601 opens=0 source_packs=24 output_packs=3 copied=7023 written=11261548
+=== RUN   TestMA1812MultiplePackStageFDs/2/1
+    ma1812_test.go:104: MA1812 row pair=2 arm=1 ns=73672395 alloc=45104984 mallocs=58715 opens=35 source_packs=24 output_packs=3 copied=7023 written=11261548
+--- PASS: TestMA1812MultiplePackStageFDs (1.95s)
+    --- PASS: TestMA1812MultiplePackStageFDs/0/0 (0.70s)
+    --- PASS: TestMA1812MultiplePackStageFDs/0/1 (0.25s)
+    --- PASS: TestMA1812MultiplePackStageFDs/1/1 (0.24s)
+    --- PASS: TestMA1812MultiplePackStageFDs/1/0 (0.25s)
+    --- PASS: TestMA1812MultiplePackStageFDs/2/0 (0.25s)
+    --- PASS: TestMA1812MultiplePackStageFDs/2/1 (0.25s)
+PASS
