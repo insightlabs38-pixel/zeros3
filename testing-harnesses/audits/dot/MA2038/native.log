@@ -1,0 +1,12 @@
+=== RUN   TestMA2038AlignedDiskPagesOnSignedArchiveRanges
+    ma2038_test.go:141: MA2038 row family=curl rep=0 aligned=false exact=40 cold_get=20 cold_wire=360448 writes=22 ext4=442368 warm_hit=22 warm_wire=0 cold_ns=14178830 warm_ns=3581750
+    ma2038_test.go:141: MA2038 row family=curl rep=0 aligned=true exact=40 cold_get=20 cold_wire=360448 writes=22 ext4=389120 warm_hit=22 warm_wire=0 cold_ns=13056032 warm_ns=5784271
+    ma2038_test.go:141: MA2038 row family=curl rep=1 aligned=true exact=40 cold_get=20 cold_wire=360448 writes=22 ext4=389120 warm_hit=22 warm_wire=0 cold_ns=15320811 warm_ns=6372371
+    ma2038_test.go:141: MA2038 row family=curl rep=1 aligned=false exact=40 cold_get=20 cold_wire=360448 writes=22 ext4=442368 warm_hit=22 warm_wire=0 cold_ns=9074155 warm_ns=4627827
+    ma2038_test.go:141: MA2038 row family=zstd rep=0 aligned=false exact=24 cold_get=12 cold_wire=212992 writes=13 ext4=258048 warm_hit=13 warm_wire=0 cold_ns=8670105 warm_ns=2306878
+    ma2038_test.go:141: MA2038 row family=zstd rep=0 aligned=true exact=24 cold_get=12 cold_wire=212992 writes=13 ext4=229376 warm_hit=13 warm_wire=0 cold_ns=6044198 warm_ns=2268420
+    ma2038_test.go:141: MA2038 row family=zstd rep=1 aligned=true exact=24 cold_get=12 cold_wire=212992 writes=13 ext4=229376 warm_hit=13 warm_wire=0 cold_ns=4938956 warm_ns=2404840
+    ma2038_test.go:141: MA2038 row family=zstd rep=1 aligned=false exact=24 cold_get=12 cold_wire=212992 writes=13 ext4=258048 warm_hit=13 warm_wire=0 cold_ns=13880762 warm_ns=2757547
+--- PASS: TestMA2038AlignedDiskPagesOnSignedArchiveRanges (5.45s)
+PASS
+ok  	zeros3	5.457s
