@@ -1,0 +1,10 @@
+=== RUN   TestMA2093SharedProgramLiveHeap
+    ma2093_test.go:130: MA2093 row rep=0 wide=true programs=7392 charged=13119168 live_delta=13759824
+    ma2093_test.go:130: MA2093 row rep=0 wide=false programs=7392 charged=11901504 live_delta=12484912
+    ma2093_test.go:130: MA2093 row rep=1 wide=false programs=7392 charged=11901504 live_delta=12485136
+    ma2093_test.go:130: MA2093 row rep=1 wide=true programs=7392 charged=13119168 live_delta=13760032
+    ma2093_test.go:130: MA2093 row rep=2 wide=true programs=7392 charged=13119168 live_delta=13759856
+    ma2093_test.go:130: MA2093 row rep=2 wide=false programs=7392 charged=11901504 live_delta=12485232
+--- PASS: TestMA2093SharedProgramLiveHeap (0.86s)
+PASS
+ok  	zeros3	0.875s
