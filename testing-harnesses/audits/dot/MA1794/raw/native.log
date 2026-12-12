@@ -1,0 +1,147 @@
+=== RUN   TestMA1794ReuseTxnPutBuffers
+=== RUN   TestMA1794ReuseTxnPutBuffers/txn-medium-serial/0/0
+    ma1794_test.go:100: MA1794 row lane=txn-medium-serial pair=0 arm=0 ns=358101570 alloc=5995488 mallocs=22252 exact=96
+=== RUN   TestMA1794ReuseTxnPutBuffers/txn-medium-serial/0/1
+    ma1794_test.go:100: MA1794 row lane=txn-medium-serial pair=0 arm=1 ns=303389144 alloc=5674536 mallocs=21843 exact=96
+=== RUN   TestMA1794ReuseTxnPutBuffers/txn-medium-serial/0/2
+    ma1794_test.go:100: MA1794 row lane=txn-medium-serial pair=0 arm=2 ns=279618293 alloc=5835480 mallocs=22130 exact=96
+=== RUN   TestMA1794ReuseTxnPutBuffers/txn-medium-serial/0/3
+    ma1794_test.go:100: MA1794 row lane=txn-medium-serial pair=0 arm=3 ns=705494941 alloc=6502784 mallocs=21851 exact=96
+=== RUN   TestMA1794ReuseTxnPutBuffers/txn-medium-serial/1/1
+    ma1794_test.go:100: MA1794 row lane=txn-medium-serial pair=1 arm=1 ns=281249356 alloc=5673640 mallocs=21836 exact=96
+=== RUN   TestMA1794ReuseTxnPutBuffers/txn-medium-serial/1/2
+    ma1794_test.go:100: MA1794 row lane=txn-medium-serial pair=1 arm=2 ns=335756143 alloc=6386464 mallocs=22192 exact=96
+=== RUN   TestMA1794ReuseTxnPutBuffers/txn-medium-serial/1/3
+    ma1794_test.go:100: MA1794 row lane=txn-medium-serial pair=1 arm=3 ns=289968163 alloc=5673448 mallocs=21835 exact=96
+=== RUN   TestMA1794ReuseTxnPutBuffers/txn-medium-serial/1/0
+    ma1794_test.go:100: MA1794 row lane=txn-medium-serial pair=1 arm=0 ns=297791747 alloc=7032152 mallocs=22134 exact=96
+=== RUN   TestMA1794ReuseTxnPutBuffers/txn-medium-serial/2/2
+    ma1794_test.go:100: MA1794 row lane=txn-medium-serial pair=2 arm=2 ns=483154717 alloc=6663104 mallocs=22135 exact=96
+=== RUN   TestMA1794ReuseTxnPutBuffers/txn-medium-serial/2/3
+    ma1794_test.go:100: MA1794 row lane=txn-medium-serial pair=2 arm=3 ns=268895300 alloc=5673480 mallocs=21834 exact=96
+=== RUN   TestMA1794ReuseTxnPutBuffers/txn-medium-serial/2/0
+    ma1794_test.go:100: MA1794 row lane=txn-medium-serial pair=2 arm=0 ns=270197068 alloc=6233496 mallocs=22106 exact=96
+=== RUN   TestMA1794ReuseTxnPutBuffers/txn-medium-serial/2/1
+    ma1794_test.go:100: MA1794 row lane=txn-medium-serial pair=2 arm=1 ns=270247580 alloc=5674344 mallocs=21842 exact=96
+=== RUN   TestMA1794ReuseTxnPutBuffers/txn-medium-parallel/0/0
+    ma1794_test.go:100: MA1794 row lane=txn-medium-parallel pair=0 arm=0 ns=187695038 alloc=14946632 mallocs=19973 exact=96
+=== RUN   TestMA1794ReuseTxnPutBuffers/txn-medium-parallel/0/1
+    ma1794_test.go:100: MA1794 row lane=txn-medium-parallel pair=0 arm=1 ns=138854149 alloc=18647616 mallocs=19861 exact=96
+=== RUN   TestMA1794ReuseTxnPutBuffers/txn-medium-parallel/0/2
+    ma1794_test.go:100: MA1794 row lane=txn-medium-parallel pair=0 arm=2 ns=155315578 alloc=12543800 mallocs=20258 exact=96
+=== RUN   TestMA1794ReuseTxnPutBuffers/txn-medium-parallel/0/3
+    ma1794_test.go:100: MA1794 row lane=txn-medium-parallel pair=0 arm=3 ns=400926444 alloc=18183744 mallocs=19725 exact=96
+=== RUN   TestMA1794ReuseTxnPutBuffers/txn-medium-parallel/1/1
+    ma1794_test.go:100: MA1794 row lane=txn-medium-parallel pair=1 arm=1 ns=194413175 alloc=15520080 mallocs=20569 exact=96
+=== RUN   TestMA1794ReuseTxnPutBuffers/txn-medium-parallel/1/2
+    ma1794_test.go:100: MA1794 row lane=txn-medium-parallel pair=1 arm=2 ns=139265108 alloc=16913856 mallocs=20523 exact=96
+=== RUN   TestMA1794ReuseTxnPutBuffers/txn-medium-parallel/1/3
+    ma1794_test.go:100: MA1794 row lane=txn-medium-parallel pair=1 arm=3 ns=142310204 alloc=12320152 mallocs=19913 exact=96
+=== RUN   TestMA1794ReuseTxnPutBuffers/txn-medium-parallel/1/0
+    ma1794_test.go:100: MA1794 row lane=txn-medium-parallel pair=1 arm=0 ns=153969914 alloc=16891336 mallocs=20222 exact=96
+=== RUN   TestMA1794ReuseTxnPutBuffers/txn-medium-parallel/2/2
+    ma1794_test.go:100: MA1794 row lane=txn-medium-parallel pair=2 arm=2 ns=156474023 alloc=14586408 mallocs=21040 exact=96
+=== RUN   TestMA1794ReuseTxnPutBuffers/txn-medium-parallel/2/3
+    ma1794_test.go:100: MA1794 row lane=txn-medium-parallel pair=2 arm=3 ns=153499636 alloc=14669992 mallocs=20174 exact=96
+=== RUN   TestMA1794ReuseTxnPutBuffers/txn-medium-parallel/2/0
+    ma1794_test.go:100: MA1794 row lane=txn-medium-parallel pair=2 arm=0 ns=134861765 alloc=14523072 mallocs=20415 exact=96
+=== RUN   TestMA1794ReuseTxnPutBuffers/txn-medium-parallel/2/1
+    ma1794_test.go:100: MA1794 row lane=txn-medium-parallel pair=2 arm=1 ns=148237608 alloc=14273928 mallocs=19944 exact=96
+=== RUN   TestMA1794ReuseTxnPutBuffers/txn-small-parallel/0/0
+    ma1794_test.go:100: MA1794 row lane=txn-small-parallel pair=0 arm=0 ns=49688507 alloc=4033936 mallocs=21746 exact=128
+=== RUN   TestMA1794ReuseTxnPutBuffers/txn-small-parallel/0/1
+    ma1794_test.go:100: MA1794 row lane=txn-small-parallel pair=0 arm=1 ns=41953062 alloc=4287368 mallocs=21326 exact=128
+=== RUN   TestMA1794ReuseTxnPutBuffers/txn-small-parallel/0/2
+    ma1794_test.go:100: MA1794 row lane=txn-small-parallel pair=0 arm=2 ns=52586190 alloc=3674992 mallocs=21653 exact=128
+=== RUN   TestMA1794ReuseTxnPutBuffers/txn-small-parallel/0/3
+    ma1794_test.go:100: MA1794 row lane=txn-small-parallel pair=0 arm=3 ns=45414108 alloc=3903544 mallocs=21352 exact=128
+=== RUN   TestMA1794ReuseTxnPutBuffers/txn-small-parallel/1/1
+    ma1794_test.go:100: MA1794 row lane=txn-small-parallel pair=1 arm=1 ns=42671429 alloc=3938520 mallocs=21267 exact=128
+=== RUN   TestMA1794ReuseTxnPutBuffers/txn-small-parallel/1/2
+    ma1794_test.go:100: MA1794 row lane=txn-small-parallel pair=1 arm=2 ns=44481272 alloc=4511000 mallocs=21654 exact=128
+=== RUN   TestMA1794ReuseTxnPutBuffers/txn-small-parallel/1/3
+    ma1794_test.go:100: MA1794 row lane=txn-small-parallel pair=1 arm=3 ns=46141405 alloc=3792024 mallocs=21414 exact=128
+=== RUN   TestMA1794ReuseTxnPutBuffers/txn-small-parallel/1/0
+    ma1794_test.go:100: MA1794 row lane=txn-small-parallel pair=1 arm=0 ns=48591499 alloc=3450480 mallocs=21665 exact=128
+=== RUN   TestMA1794ReuseTxnPutBuffers/txn-small-parallel/2/2
+    ma1794_test.go:100: MA1794 row lane=txn-small-parallel pair=2 arm=2 ns=47353111 alloc=3672664 mallocs=21669 exact=128
+=== RUN   TestMA1794ReuseTxnPutBuffers/txn-small-parallel/2/3
+    ma1794_test.go:100: MA1794 row lane=txn-small-parallel pair=2 arm=3 ns=42616787 alloc=4130368 mallocs=21231 exact=128
+=== RUN   TestMA1794ReuseTxnPutBuffers/txn-small-parallel/2/0
+    ma1794_test.go:100: MA1794 row lane=txn-small-parallel pair=2 arm=0 ns=39528977 alloc=4528744 mallocs=21633 exact=128
+=== RUN   TestMA1794ReuseTxnPutBuffers/txn-small-parallel/2/1
+    ma1794_test.go:100: MA1794 row lane=txn-small-parallel pair=2 arm=1 ns=43895594 alloc=3966856 mallocs=21388 exact=128
+=== RUN   TestMA1794ReuseTxnPutBuffers/split-control/0/0
+    ma1794_test.go:100: MA1794 row lane=split-control pair=0 arm=0 ns=173745520 alloc=13510632 mallocs=20169 exact=96
+=== RUN   TestMA1794ReuseTxnPutBuffers/split-control/0/1
+    ma1794_test.go:100: MA1794 row lane=split-control pair=0 arm=1 ns=146161749 alloc=12595352 mallocs=20022 exact=96
+=== RUN   TestMA1794ReuseTxnPutBuffers/split-control/0/2
+    ma1794_test.go:100: MA1794 row lane=split-control pair=0 arm=2 ns=149761105 alloc=11430520 mallocs=20172 exact=96
+=== RUN   TestMA1794ReuseTxnPutBuffers/split-control/0/3
+    ma1794_test.go:100: MA1794 row lane=split-control pair=0 arm=3 ns=145667003 alloc=13098640 mallocs=20014 exact=96
+=== RUN   TestMA1794ReuseTxnPutBuffers/split-control/1/1
+    ma1794_test.go:100: MA1794 row lane=split-control pair=1 arm=1 ns=164751842 alloc=12607016 mallocs=20032 exact=96
+=== RUN   TestMA1794ReuseTxnPutBuffers/split-control/1/2
+    ma1794_test.go:100: MA1794 row lane=split-control pair=1 arm=2 ns=158544115 alloc=10263184 mallocs=19994 exact=96
+=== RUN   TestMA1794ReuseTxnPutBuffers/split-control/1/3
+    ma1794_test.go:100: MA1794 row lane=split-control pair=1 arm=3 ns=143537092 alloc=12279424 mallocs=20041 exact=96
+=== RUN   TestMA1794ReuseTxnPutBuffers/split-control/1/0
+    ma1794_test.go:100: MA1794 row lane=split-control pair=1 arm=0 ns=146690847 alloc=11897328 mallocs=20032 exact=96
+=== RUN   TestMA1794ReuseTxnPutBuffers/split-control/2/2
+    ma1794_test.go:100: MA1794 row lane=split-control pair=2 arm=2 ns=150345030 alloc=16637776 mallocs=20062 exact=96
+=== RUN   TestMA1794ReuseTxnPutBuffers/split-control/2/3
+    ma1794_test.go:100: MA1794 row lane=split-control pair=2 arm=3 ns=155890535 alloc=11459520 mallocs=20195 exact=96
+=== RUN   TestMA1794ReuseTxnPutBuffers/split-control/2/0
+    ma1794_test.go:100: MA1794 row lane=split-control pair=2 arm=0 ns=145822452 alloc=9856400 mallocs=20020 exact=96
+=== RUN   TestMA1794ReuseTxnPutBuffers/split-control/2/1
+    ma1794_test.go:100: MA1794 row lane=split-control pair=2 arm=1 ns=152527134 alloc=11437616 mallocs=20070 exact=96
+--- PASS: TestMA1794ReuseTxnPutBuffers (12.19s)
+    --- PASS: TestMA1794ReuseTxnPutBuffers/txn-medium-serial/0/0 (0.43s)
+    --- PASS: TestMA1794ReuseTxnPutBuffers/txn-medium-serial/0/1 (0.37s)
+    --- PASS: TestMA1794ReuseTxnPutBuffers/txn-medium-serial/0/2 (0.35s)
+    --- PASS: TestMA1794ReuseTxnPutBuffers/txn-medium-serial/0/3 (0.81s)
+    --- PASS: TestMA1794ReuseTxnPutBuffers/txn-medium-serial/1/1 (0.35s)
+    --- PASS: TestMA1794ReuseTxnPutBuffers/txn-medium-serial/1/2 (0.40s)
+    --- PASS: TestMA1794ReuseTxnPutBuffers/txn-medium-serial/1/3 (0.36s)
+    --- PASS: TestMA1794ReuseTxnPutBuffers/txn-medium-serial/1/0 (0.37s)
+    --- PASS: TestMA1794ReuseTxnPutBuffers/txn-medium-serial/2/2 (0.62s)
+    --- PASS: TestMA1794ReuseTxnPutBuffers/txn-medium-serial/2/3 (0.34s)
+    --- PASS: TestMA1794ReuseTxnPutBuffers/txn-medium-serial/2/0 (0.34s)
+    --- PASS: TestMA1794ReuseTxnPutBuffers/txn-medium-serial/2/1 (0.33s)
+    --- PASS: TestMA1794ReuseTxnPutBuffers/txn-medium-parallel/0/0 (0.27s)
+    --- PASS: TestMA1794ReuseTxnPutBuffers/txn-medium-parallel/0/1 (0.23s)
+    --- PASS: TestMA1794ReuseTxnPutBuffers/txn-medium-parallel/0/2 (0.23s)
+    --- PASS: TestMA1794ReuseTxnPutBuffers/txn-medium-parallel/0/3 (0.49s)
+    --- PASS: TestMA1794ReuseTxnPutBuffers/txn-medium-parallel/1/1 (0.27s)
+    --- PASS: TestMA1794ReuseTxnPutBuffers/txn-medium-parallel/1/2 (0.23s)
+    --- PASS: TestMA1794ReuseTxnPutBuffers/txn-medium-parallel/1/3 (0.23s)
+    --- PASS: TestMA1794ReuseTxnPutBuffers/txn-medium-parallel/1/0 (0.24s)
+    --- PASS: TestMA1794ReuseTxnPutBuffers/txn-medium-parallel/2/2 (0.23s)
+    --- PASS: TestMA1794ReuseTxnPutBuffers/txn-medium-parallel/2/3 (0.23s)
+    --- PASS: TestMA1794ReuseTxnPutBuffers/txn-medium-parallel/2/0 (0.21s)
+    --- PASS: TestMA1794ReuseTxnPutBuffers/txn-medium-parallel/2/1 (0.48s)
+    --- PASS: TestMA1794ReuseTxnPutBuffers/txn-small-parallel/0/0 (0.07s)
+    --- PASS: TestMA1794ReuseTxnPutBuffers/txn-small-parallel/0/1 (0.06s)
+    --- PASS: TestMA1794ReuseTxnPutBuffers/txn-small-parallel/0/2 (0.08s)
+    --- PASS: TestMA1794ReuseTxnPutBuffers/txn-small-parallel/0/3 (0.07s)
+    --- PASS: TestMA1794ReuseTxnPutBuffers/txn-small-parallel/1/1 (0.06s)
+    --- PASS: TestMA1794ReuseTxnPutBuffers/txn-small-parallel/1/2 (0.06s)
+    --- PASS: TestMA1794ReuseTxnPutBuffers/txn-small-parallel/1/3 (0.07s)
+    --- PASS: TestMA1794ReuseTxnPutBuffers/txn-small-parallel/1/0 (0.07s)
+    --- PASS: TestMA1794ReuseTxnPutBuffers/txn-small-parallel/2/2 (0.07s)
+    --- PASS: TestMA1794ReuseTxnPutBuffers/txn-small-parallel/2/3 (0.06s)
+    --- PASS: TestMA1794ReuseTxnPutBuffers/txn-small-parallel/2/0 (0.06s)
+    --- PASS: TestMA1794ReuseTxnPutBuffers/txn-small-parallel/2/1 (0.06s)
+    --- PASS: TestMA1794ReuseTxnPutBuffers/split-control/0/0 (0.24s)
+    --- PASS: TestMA1794ReuseTxnPutBuffers/split-control/0/1 (0.22s)
+    --- PASS: TestMA1794ReuseTxnPutBuffers/split-control/0/2 (0.23s)
+    --- PASS: TestMA1794ReuseTxnPutBuffers/split-control/0/3 (0.22s)
+    --- PASS: TestMA1794ReuseTxnPutBuffers/split-control/1/1 (0.46s)
+    --- PASS: TestMA1794ReuseTxnPutBuffers/split-control/1/2 (0.23s)
+    --- PASS: TestMA1794ReuseTxnPutBuffers/split-control/1/3 (0.21s)
+    --- PASS: TestMA1794ReuseTxnPutBuffers/split-control/1/0 (0.21s)
+    --- PASS: TestMA1794ReuseTxnPutBuffers/split-control/2/2 (0.22s)
+    --- PASS: TestMA1794ReuseTxnPutBuffers/split-control/2/3 (0.23s)
+    --- PASS: TestMA1794ReuseTxnPutBuffers/split-control/2/0 (0.22s)
+    --- PASS: TestMA1794ReuseTxnPutBuffers/split-control/2/1 (0.22s)
+PASS

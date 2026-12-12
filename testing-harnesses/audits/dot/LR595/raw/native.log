@@ -1,0 +1,27 @@
+=== RUN   TestLR595LifetimeMisclassification
+=== RUN   TestLR595LifetimeMisclassification/bad=0/shared=false/pair=0
+    lr595_test.go:149: LR595 row bad=0 shared=false pair=0 ingest_ns=451312727 initial=50573312 after_gc=12779520 after_repack=12779520 written=0 rotated=3939060
+=== RUN   TestLR595LifetimeMisclassification/bad=1/shared=false/pair=0
+    lr595_test.go:149: LR595 row bad=1 shared=false pair=0 ingest_ns=401588984 initial=50577408 after_gc=46297088 after_repack=12779520 written=394277 rotated=4332928
+=== RUN   TestLR595LifetimeMisclassification/bad=4/shared=false/pair=0
+    lr595_test.go:149: LR595 row bad=4 shared=false pair=0 ingest_ns=598665357 initial=50573312 after_gc=50638848 after_repack=12775424 written=1576244 rotated=5514791
+=== RUN   TestLR595LifetimeMisclassification/bad=0/shared=true/pair=0
+    lr595_test.go:149: LR595 row bad=0 shared=true pair=0 ingest_ns=365476488 initial=26832896 after_gc=26890240 after_repack=6979584 written=186749 rotated=20073369
+=== RUN   TestLR595LifetimeMisclassification/bad=1/shared=false/pair=1
+    lr595_test.go:149: LR595 row bad=1 shared=false pair=1 ingest_ns=370710297 initial=50577408 after_gc=46297088 after_repack=12779520 written=394277 rotated=4332928
+=== RUN   TestLR595LifetimeMisclassification/bad=4/shared=false/pair=1
+    lr595_test.go:149: LR595 row bad=4 shared=false pair=1 ingest_ns=384199220 initial=50573312 after_gc=50634752 after_repack=12775424 written=1576244 rotated=5514791
+=== RUN   TestLR595LifetimeMisclassification/bad=0/shared=true/pair=1
+    lr595_test.go:149: LR595 row bad=0 shared=true pair=1 ingest_ns=340083511 initial=26832896 after_gc=26894336 after_repack=6983680 written=186749 rotated=20073369
+=== RUN   TestLR595LifetimeMisclassification/bad=0/shared=false/pair=1
+    lr595_test.go:149: LR595 row bad=0 shared=false pair=1 ingest_ns=603595001 initial=50573312 after_gc=12783616 after_repack=12783616 written=0 rotated=3939060
+--- PASS: TestLR595LifetimeMisclassification (4.32s)
+    --- PASS: TestLR595LifetimeMisclassification/bad=0/shared=false/pair=0 (0.54s)
+    --- PASS: TestLR595LifetimeMisclassification/bad=1/shared=false/pair=0 (0.49s)
+    --- PASS: TestLR595LifetimeMisclassification/bad=4/shared=false/pair=0 (0.72s)
+    --- PASS: TestLR595LifetimeMisclassification/bad=0/shared=true/pair=0 (0.46s)
+    --- PASS: TestLR595LifetimeMisclassification/bad=1/shared=false/pair=1 (0.46s)
+    --- PASS: TestLR595LifetimeMisclassification/bad=4/shared=false/pair=1 (0.49s)
+    --- PASS: TestLR595LifetimeMisclassification/bad=0/shared=true/pair=1 (0.46s)
+    --- PASS: TestLR595LifetimeMisclassification/bad=0/shared=false/pair=1 (0.70s)
+PASS
