@@ -1,0 +1,88 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -90784,26 +90784,50 @@
+ func (x *xdDictIndex) window(need []uint64) []xdDictSeg {
+ 	const block = 1 << 10
+ 	by := x.blocks(need, block)
+-	score := make(map[xdBlockKey]int, len(by))
++	type point struct {
++		k xdBlockKey
++		n int
++	}
++	pts := make([]point, 0, len(by))
+ 	for k, l := range by {
+-		score[k] = len(l)
++		pts = append(pts, point{k, len(l)})
+ 	}
+-	nb := int64(xdDictMax / block)
++	slices.SortFunc(pts, func(a, b point) int {
++		if a.k.base != b.k.base {
++			return a.k.base - b.k.base
++		}
++		return cmp.Compare(a.k.blk, b.k.blk)
++	})
++	nb := int64(xdDictMax) / block
+ 	best, bk := 0, xdBlockKey{}
+-	for k := range score {
+-		for _, s := range []int64{k.blk, k.blk - nb + 1} {
+-			if s < 0 {
+-				continue
+-			}
+-			sum := 0
+-			for j := s; j < s+nb; j++ {
+-				sum += score[xdBlockKey{k.base, j}]
+-			}
+-			c := xdBlockKey{k.base, s}
+-			if sum > best || sum == best && sum > 0 && (c.base < bk.base || c.base == bk.base && c.blk < bk.blk) {
+-				best, bk = sum, c
++	for len(pts) > 0 {
++		m := 1
++		for m < len(pts) && pts[m].k.base == pts[0].k.base {
++			m++
++		}
++		v := pts[:m]
++		// Both candidate classes are monotone within a single base.
++		for _, startOffset := range []int64{0, 1 - nb} {
++			lo, hi, total := 0, 0, 0
++			for _, k := range v {
++				start := k.k.blk + startOffset
++				if start < 0 {
++					continue
++				}
++				for hi < len(v) && v[hi].k.blk < start+nb {
++					total += v[hi].n
++					hi++
++				}
++				for lo < hi && v[lo].k.blk < start {
++					total -= v[lo].n
++					lo++
++				}
++				if total > best || total == best && total > 0 && (k.k.base < bk.base || k.k.base == bk.base && start < bk.blk) {
++					best, bk = total, xdBlockKey{k.k.base, start}
++				}
+ 			}
+ 		}
++		pts = pts[m:]
+ 	}
+ 	if best == 0 {
+ 		return nil
+@@ -106309,8 +106333,8 @@
+ 	'K': "",
+ 	'L': "",
+ 	'N': "",
+-	'O': "d0f323f1e2f37a49e9bfa0153b4849239191d45446dfdd9c005781c4099aacd4",
+-	'P': "d0f323f1e2f37a49e9bfa0153b4849239191d45446dfdd9c005781c4099aacd4",
++	'O': "02b712bde20170a9be439bff40dd657760a4a373136781b69d2c5cb1ccbfa548",
++	'P': "02b712bde20170a9be439bff40dd657760a4a373136781b69d2c5cb1ccbfa548",
+ 	'R': "2a0e74e62ceb332ec670bd7f2025cc0e82cc14d6bb39e7d9470d81f9f6b73023",
+ 	'S': "98a6beacf36dad0c3482f60cd644ea45f5f009f03af7dfd6287a2c6e631cbd8d",
+ }
+@@ -106321,7 +106345,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1846deaba79b5fff27f7c0ade19d4e17e67963ab8bb0393ab9aa49a15bcc88fd"
++const rgProducerSource = "5f6b581f123f29993af0d990d54609a43922aa9711d95954979bff49b38845a7"
+ 
+ // END rgProducerSource
+ 

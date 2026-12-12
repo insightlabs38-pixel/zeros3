@@ -1,0 +1,15 @@
+Pinned DF80/81 4074ce8cc838b1dfee37962979978d1adcefa1ea
+f0b7ffe942776b5ce22c1307224a8b33899e0c0c
+--- PASS: TestMA2053ReleaseEnvelopeAndLayout (7.15s)
+--- PASS: TestMA2061WindowScoreAgainstStock (0.38s)
+--- PASS: TestDF45ProducerIdentity (4.57s)
+--- PASS: TestMA2061WindowScoreAgainstStock (0.81s)
+--- PASS: TestDF81LeanDeterministic (8.64s)
+8d89329cd3362eaee480705ae99fc11b3965536a6dea1b3559ff6b26019f7ac6  ma2061/raw/baseline.log
+10beff46770f0f90fb83381940b39bf9afaed5d54443701b1e633e972f8dff09  ma2061/raw/focus.log
+9c34171673626c2cd701d3d587fbd1590dfa15ae0b3ff4635c065b3e0aa7f76b  ma2061/raw/race.log
+144 exact release rows identical to MA2053/release-exact.log.
+amd64 e0bb8e94d0768916b3097b9335b2e4af4ad12249b72e0e431b82d4e0ad69b883
+arm64 dbf38db106b7104564ba18664847efd049ccb237850367cb1f6f04522a605727
+patching file zeros3.go
+f0b7ffe942776b5ce22c1307224a8b33899e0c0c
