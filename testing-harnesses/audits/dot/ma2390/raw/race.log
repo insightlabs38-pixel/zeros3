@@ -1,0 +1,16 @@
+=== RUN   TestMA2390QuietPriceRefresh
+=== RUN   TestMA2390QuietPriceRefresh/refresh-direct
+    ma2390_test.go:122: MA2390 prior seq=1 size=349436 before_gain=12884 refreshed_gain=262154 quiet_pass_rotated=349436 quiet_pass_reclaimed=357300
+=== RUN   TestMA2390QuietPriceRefresh/refresh-after-mark
+    ma2390_test.go:122: MA2390 prior seq=1 size=349436 before_gain=12884 refreshed_gain=262154 quiet_pass_rotated=349436 quiet_pass_reclaimed=357300
+--- PASS: TestMA2390QuietPriceRefresh (0.19s)
+    --- PASS: TestMA2390QuietPriceRefresh/refresh-direct (0.09s)
+    --- PASS: TestMA2390QuietPriceRefresh/refresh-after-mark (0.10s)
+=== RUN   TestDF85SmallSegmentRent
+--- PASS: TestDF85SmallSegmentRent (0.34s)
+=== RUN   TestDF85IncompressibleWaitsForDeath
+--- PASS: TestDF85IncompressibleWaitsForDeath (0.07s)
+=== RUN   TestDF85SmallPackMerge
+--- PASS: TestDF85SmallPackMerge (1.57s)
+PASS
+ok  	zeros3	3.206s

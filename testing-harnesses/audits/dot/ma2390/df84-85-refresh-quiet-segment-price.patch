@@ -1,0 +1,69 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -45314,6 +45314,7 @@
+ 	// live is the pass's live set (an undamaged mark only), kept only until
+ 	// maintRotateQuiet has priced the active segment with it (DF85).
+ 	live           *liveSet
++	segMarkEvents  uint64        // events sampled before the authoritative mark
+ 	ExpiredUploads int           `json:"expired_multipart_uploads,omitempty"`
+ 	RecordGroups   *AGReport     `json:"record_groups,omitempty"`
+ 	Pass           uint64        `json:"pass"`
+@@ -45549,7 +45550,8 @@
+ 	_, err := s.segs.rotate(func(sq uint64, entries []packEntry, sz int64) bool {
+ 		seq, size = sq, sz
+ 		g := s.rotGain
+-		if sz < segMinSealBytes && live != nil && (g.seq != sq || g.size != sz || !g.exact && s.rotSeq == sq && s.rotSize == sz) {
++		if sz < segMinSealBytes && live != nil && (g.seq != sq || g.size != sz ||
++			(g.markSeq != rep.MarkSeq || g.markEvents != rep.segMarkEvents) || !g.exact && s.rotSeq == sq && s.rotSize == sz) {
+ 			es = slices.Clone(entries)
+ 		}
+ 		return false
+@@ -45564,8 +45566,10 @@
+ 	g := s.rotGain
+ 	if es != nil {
+ 		g = s.segPrice(seq, size, es, live, blockLog)
++		g.markSeq, g.markEvents = rep.MarkSeq, rep.segMarkEvents
+ 		g.exact = quiet // every record predates the mark: none counted dead for being newer
+-	} else if g.seq != seq || g.size != size {
++	} else if g.seq != seq || g.size != size ||
++		(g.markSeq != rep.MarkSeq || g.markEvents != rep.segMarkEvents) {
+ 		g = segGain{seq: seq, size: size} // not priced (no undamaged mark): never due
+ 	} else if fi, err := os.Stat(segPath(s.root, seq, g.v2)); err == nil {
+ 		g.mtime = fi.ModTime() // read again: the file's time, not this process's memory, is the record
+@@ -45611,12 +45615,13 @@
+ 
+ // segGain prices an active segment (seq, size) for maintRotateQuiet.
+ type segGain struct {
+-	seq   uint64
+-	size  int64
+-	gain  int64     // bytes a seal plus its compressing pass would free, less segPackCost
+-	mtime time.Time // the segment file's last modification
+-	v2    bool      // the segment's pack format (its file name)
+-	exact bool      // priced at a quiet look (a growing segment's newest records may postdate the mark)
++	seq                 uint64
++	size                int64
++	gain                int64     // bytes a seal plus its compressing pass would free, less segPackCost
++	mtime               time.Time // the segment file's last modification
++	v2                  bool      // the segment's pack format (its file name)
++	exact               bool      // priced at a quiet look (a growing segment's newest records may postdate the mark)
++	markSeq, markEvents uint64    // inputs observed by this price's live mark
+ }
+ 
+ // dueAt is when the segment's gain x quiet time reaches the rent; false when a
+@@ -45833,6 +45838,7 @@
+ 	defer s.maintEnd(ep)
+ 	defer s.retire.dropUnswapped()
+ 	rep.MarkSeq = ep.jSeq
++	rep.segMarkEvents = ep.idle.events
+ 	fireTestHook(hookMaintMarked)
+ 
+ 	t = time.Now()
+@@ -108120,7 +108126,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "ba57d49a624e83377ba3bf23aaeb125304329ba4b826f3c2e29f0de0576eb11d"
++const rgProducerSource = "1446097bd584dd51393c87842ab1135e226287102ee8651df832508830e1f98b"
+ 
+ // END rgProducerSource
+ 
