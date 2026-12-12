@@ -8,7 +8,7 @@ direct=direct.replace(';m0:=ma2375Merged.Load()','')
 a=direct.index('     m:=ma2375Merged.Load()-m0')
 b=direct.index('     for _,p:=range lane.spans{',a)
 direct=direct[:a]+direct[b:]
-direct=direct.replace('     t.Logf("MA2385 direct','     want:=uint64(2);if lane.canMerge{want=1};if done.Gets!=want{t.Fatal("wrong backend GET count",lane.name,done.Gets,want)}\n     t.Logf("MA2385 direct')
+direct=direct.replace('     t.Logf("MA2385 direct','     want:=int64(2);if lane.canMerge{want=1};if done.Gets!=want{t.Fatal("wrong backend GET count",lane.name,done.Gets,want)}\n     t.Logf("MA2385 direct')
 direct=direct.replace(' groups=%d','').replace('rep,mode,m,stage.Gets','rep,mode,stage.Gets')
 assert 'ma2375Mode' not in direct and 'ma2375Merged' not in direct
 Path(sys.argv[3]).write_text(direct)

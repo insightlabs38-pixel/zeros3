@@ -22,6 +22,7 @@ b=''' beforeStable:=ma2383Prices.Load()
  if ma2383Prices.Load()!=beforeStable{t.Fatal("unchanged quiet mark unnecessarily repriced")}
  if lane=="refresh-after-mark"{
   oldHook:=testHook
+  defer func(){testHook=oldHook}()
   called:=false
   testHook=func(stage string){
    if oldHook!=nil{oldHook(stage)}
