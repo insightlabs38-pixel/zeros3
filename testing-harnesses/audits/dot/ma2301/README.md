@@ -1,0 +1,6 @@
+# MA2301: worker-local slabs avoid the worst shared-arena penalty
+Unlike MA2296's window-wide logical reservations, each worker acquires an ephemeral 1 KiB or 2 KiB slab only when emitting small preset payloads; only emitted bytes consume its current slab. Buffers are not retained in a returned compressor, and other paths retain their old behavior. Eight rotated four-arm rounds across five lanes: 160 pack SHA, physical size and codec-map comparisons and 160 exact warm-ups.
+
+The 1 KiB setting cut allocation count 70% on the pure preset pack, 66% with interleaved random raw records and 57% on preset+large. Total allocated bytes stayed within 0.3% of stock in those three lanes. Process CPU ratios for those lanes were .975/.921, .994/.967, and 1.023/1.025 respectively. The positive lane is narrowly the preset-only stage and not a reliable mixed/general speedup. Larger-only and serial controls never allocated a slab. The 2 KiB setting cut a few more objects but was 13–15% slower for pure preset; do not prefer it.
+
+Keep separate: far better than reserving a logical-size shared arena, but a worthwhile production win requires sustained allocator/GC effects at pack-rewrite scale and a mixed-workload cutoff. No change selected. Run bash ma2301/run.sh; use run-tools/summarize-paired.py with stock labels 0,3 and candidate 1 or 2.
