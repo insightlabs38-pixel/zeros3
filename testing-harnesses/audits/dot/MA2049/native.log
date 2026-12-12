@@ -1,0 +1,56 @@
+=== RUN   TestMA2049ServingReadaheadIsolation
+=== RUN   TestMA2049ServingReadaheadIsolation/curl
+    ma2049_test.go:125: MA2049 row curl sparse delay_ms=0 rep=0 disabled=false requests=20 client_bytes=81920 gets=21 wire=425984 readahead=0 median_ns=668262 p95_ns=1050263
+    ma2049_test.go:125: MA2049 row curl sparse delay_ms=0 rep=0 disabled=true requests=20 client_bytes=81920 gets=21 wire=425984 readahead=0 median_ns=439693 p95_ns=679674
+    ma2049_test.go:125: MA2049 row curl sparse delay_ms=0 rep=1 disabled=true requests=20 client_bytes=81920 gets=21 wire=425984 readahead=0 median_ns=474971 p95_ns=873716
+    ma2049_test.go:125: MA2049 row curl sparse delay_ms=0 rep=1 disabled=false requests=20 client_bytes=81920 gets=21 wire=425984 readahead=0 median_ns=465722 p95_ns=742594
+    ma2049_test.go:125: MA2049 row curl sparse delay_ms=30 rep=0 disabled=false requests=20 client_bytes=81920 gets=21 wire=425984 readahead=0 median_ns=31172407 p95_ns=31735780
+    ma2049_test.go:125: MA2049 row curl sparse delay_ms=30 rep=0 disabled=true requests=20 client_bytes=81920 gets=21 wire=425984 readahead=0 median_ns=33393142 p95_ns=84453273
+    ma2049_test.go:125: MA2049 row curl sparse delay_ms=30 rep=1 disabled=true requests=20 client_bytes=81920 gets=21 wire=425984 readahead=0 median_ns=32230494 p95_ns=37803293
+    ma2049_test.go:125: MA2049 row curl sparse delay_ms=30 rep=1 disabled=false requests=20 client_bytes=81920 gets=21 wire=425984 readahead=0 median_ns=31652088 p95_ns=34725427
+    ma2049_test.go:125: MA2049 row curl clustered delay_ms=0 rep=0 disabled=false requests=18 client_bytes=1179648 gets=24 wire=1458176 readahead=0 median_ns=878875 p95_ns=10093248
+    ma2049_test.go:125: MA2049 row curl clustered delay_ms=0 rep=0 disabled=true requests=18 client_bytes=1179648 gets=24 wire=1458176 readahead=0 median_ns=1180249 p95_ns=2826306
+    ma2049_test.go:125: MA2049 row curl clustered delay_ms=0 rep=1 disabled=true requests=18 client_bytes=1179648 gets=24 wire=1458176 readahead=0 median_ns=599133 p95_ns=2331005
+    ma2049_test.go:125: MA2049 row curl clustered delay_ms=0 rep=1 disabled=false requests=18 client_bytes=1179648 gets=24 wire=1458176 readahead=0 median_ns=513980 p95_ns=991054
+    ma2049_test.go:125: MA2049 row curl clustered delay_ms=30 rep=0 disabled=false requests=18 client_bytes=1179648 gets=24 wire=1458176 readahead=0 median_ns=31198731 p95_ns=64770417
+    ma2049_test.go:125: MA2049 row curl clustered delay_ms=30 rep=0 disabled=true requests=18 client_bytes=1179648 gets=24 wire=1458176 readahead=0 median_ns=33703835 p95_ns=38399025
+    ma2049_test.go:125: MA2049 row curl clustered delay_ms=30 rep=1 disabled=true requests=18 client_bytes=1179648 gets=24 wire=1458176 readahead=0 median_ns=31426040 p95_ns=32562476
+    ma2049_test.go:125: MA2049 row curl clustered delay_ms=30 rep=1 disabled=false requests=18 client_bytes=1179648 gets=24 wire=1458176 readahead=0 median_ns=31212176 p95_ns=32769142
+    ma2049_test.go:125: MA2049 row curl whole delay_ms=0 rep=0 disabled=false requests=5 client_bytes=3959197 gets=15 wire=3995549 readahead=0 median_ns=5906859 p95_ns=7888257
+    ma2049_test.go:125: MA2049 row curl whole delay_ms=0 rep=0 disabled=true requests=5 client_bytes=3959197 gets=16 wire=3995549 readahead=0 median_ns=4518067 p95_ns=7870220
+    ma2049_test.go:125: MA2049 row curl whole delay_ms=0 rep=1 disabled=true requests=5 client_bytes=3959197 gets=12 wire=3995549 readahead=0 median_ns=2291009 p95_ns=3271701
+    ma2049_test.go:125: MA2049 row curl whole delay_ms=0 rep=1 disabled=false requests=5 client_bytes=3959197 gets=16 wire=3995549 readahead=0 median_ns=2008678 p95_ns=3943906
+    ma2049_test.go:125: MA2049 row curl whole delay_ms=30 rep=0 disabled=false requests=5 client_bytes=3959197 gets=11 wire=3995549 readahead=0 median_ns=66410733 p95_ns=205949376
+    ma2049_test.go:125: MA2049 row curl whole delay_ms=30 rep=0 disabled=true requests=5 client_bytes=3959197 gets=11 wire=3995549 readahead=0 median_ns=66747389 p95_ns=75068217
+    ma2049_test.go:125: MA2049 row curl whole delay_ms=30 rep=1 disabled=true requests=5 client_bytes=3959197 gets=11 wire=3995549 readahead=0 median_ns=63330673 p95_ns=64219274
+    ma2049_test.go:125: MA2049 row curl whole delay_ms=30 rep=1 disabled=false requests=5 client_bytes=3959197 gets=11 wire=3995549 readahead=0 median_ns=63520194 p95_ns=65400623
+=== RUN   TestMA2049ServingReadaheadIsolation/zstd
+    ma2049_test.go:125: MA2049 row zstd sparse delay_ms=0 rep=0 disabled=false requests=20 client_bytes=81920 gets=26 wire=606208 readahead=0 median_ns=685373 p95_ns=1114641
+    ma2049_test.go:125: MA2049 row zstd sparse delay_ms=0 rep=0 disabled=true requests=20 client_bytes=81920 gets=26 wire=606208 readahead=0 median_ns=547260 p95_ns=912682
+    ma2049_test.go:125: MA2049 row zstd sparse delay_ms=0 rep=1 disabled=true requests=20 client_bytes=81920 gets=26 wire=606208 readahead=0 median_ns=529644 p95_ns=1030214
+    ma2049_test.go:125: MA2049 row zstd sparse delay_ms=0 rep=1 disabled=false requests=20 client_bytes=81920 gets=26 wire=606208 readahead=0 median_ns=504701 p95_ns=960419
+    ma2049_test.go:125: MA2049 row zstd sparse delay_ms=30 rep=0 disabled=false requests=20 client_bytes=81920 gets=26 wire=606208 readahead=0 median_ns=31120184 p95_ns=46573721
+    ma2049_test.go:125: MA2049 row zstd sparse delay_ms=30 rep=0 disabled=true requests=20 client_bytes=81920 gets=26 wire=606208 readahead=0 median_ns=33373923 p95_ns=48913578
+    ma2049_test.go:125: MA2049 row zstd sparse delay_ms=30 rep=1 disabled=true requests=20 client_bytes=81920 gets=26 wire=606208 readahead=0 median_ns=31558776 p95_ns=32333995
+    ma2049_test.go:125: MA2049 row zstd sparse delay_ms=30 rep=1 disabled=false requests=20 client_bytes=81920 gets=26 wire=606208 readahead=0 median_ns=31678492 p95_ns=33258369
+    ma2049_test.go:125: MA2049 row zstd clustered delay_ms=0 rep=0 disabled=false requests=18 client_bytes=1179648 gets=29 wire=1458176 readahead=2 median_ns=918905 p95_ns=6810539
+    ma2049_test.go:125: MA2049 row zstd clustered delay_ms=0 rep=0 disabled=true requests=18 client_bytes=1179648 gets=29 wire=1327104 readahead=0 median_ns=561962 p95_ns=2774948
+    ma2049_test.go:125: MA2049 row zstd clustered delay_ms=0 rep=1 disabled=true requests=18 client_bytes=1179648 gets=29 wire=1327104 readahead=0 median_ns=5530931 p95_ns=36764229
+    ma2049_test.go:125: MA2049 row zstd clustered delay_ms=0 rep=1 disabled=false requests=18 client_bytes=1179648 gets=29 wire=1458176 readahead=2 median_ns=5235744 p95_ns=27712617
+    ma2049_test.go:125: MA2049 row zstd clustered delay_ms=30 rep=0 disabled=false requests=18 client_bytes=1179648 gets=29 wire=1458176 readahead=2 median_ns=32715680 p95_ns=34133367
+    ma2049_test.go:125: MA2049 row zstd clustered delay_ms=30 rep=0 disabled=true requests=18 client_bytes=1179648 gets=29 wire=1327104 readahead=0 median_ns=31323525 p95_ns=33340261
+    ma2049_test.go:125: MA2049 row zstd clustered delay_ms=30 rep=1 disabled=true requests=18 client_bytes=1179648 gets=29 wire=1327104 readahead=0 median_ns=31044040 p95_ns=32546912
+    ma2049_test.go:125: MA2049 row zstd clustered delay_ms=30 rep=1 disabled=false requests=18 client_bytes=1179648 gets=29 wire=1458176 readahead=2 median_ns=31095764 p95_ns=65838158
+    ma2049_test.go:125: MA2049 row zstd whole delay_ms=0 rep=0 disabled=false requests=5 client_bytes=3735293 gets=10 wire=3784704 readahead=0 median_ns=9070061 p95_ns=60588222
+    ma2049_test.go:125: MA2049 row zstd whole delay_ms=0 rep=0 disabled=true requests=5 client_bytes=3735293 gets=10 wire=3784704 readahead=0 median_ns=3480022 p95_ns=6008821
+    ma2049_test.go:125: MA2049 row zstd whole delay_ms=0 rep=1 disabled=true requests=5 client_bytes=3735293 gets=12 wire=3784704 readahead=0 median_ns=1998503 p95_ns=4456929
+    ma2049_test.go:125: MA2049 row zstd whole delay_ms=0 rep=1 disabled=false requests=5 client_bytes=3735293 gets=10 wire=3784704 readahead=0 median_ns=1939840 p95_ns=2448147
+    ma2049_test.go:125: MA2049 row zstd whole delay_ms=30 rep=0 disabled=false requests=5 client_bytes=3735293 gets=10 wire=3784704 readahead=0 median_ns=62938721 p95_ns=63470363
+    ma2049_test.go:125: MA2049 row zstd whole delay_ms=30 rep=0 disabled=true requests=5 client_bytes=3735293 gets=10 wire=3784704 readahead=0 median_ns=63028732 p95_ns=63873355
+    ma2049_test.go:125: MA2049 row zstd whole delay_ms=30 rep=1 disabled=true requests=5 client_bytes=3735293 gets=10 wire=3784704 readahead=0 median_ns=63147857 p95_ns=63476400
+    ma2049_test.go:125: MA2049 row zstd whole delay_ms=30 rep=1 disabled=false requests=5 client_bytes=3735293 gets=10 wire=3784704 readahead=1 median_ns=37361677 p95_ns=68855938
+--- PASS: TestMA2049ServingReadaheadIsolation (14.03s)
+    --- PASS: TestMA2049ServingReadaheadIsolation/curl (6.99s)
+    --- PASS: TestMA2049ServingReadaheadIsolation/zstd (7.03s)
+PASS
+ok  	zeros3	14.036s
