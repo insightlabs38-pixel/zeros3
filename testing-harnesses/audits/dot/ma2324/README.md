@@ -1,0 +1,7 @@
+# MA2324: expose actual verified-span charge in diagnostic dumps
+
+Optional add-on to MA2317 clean engine 963c516621ddacbad1de78e4e0d0c9c0bbc72353. The existing opt-in `ZEROS3_READ_CACHE_STATS` JSON line now includes `verified_span` with Entries, Bytes and Budget only when configured. The two existing objects and whole-chunk counters retain their meanings; local stores keep the two-key schema. Values are captured under the span lock, with no new operation on the serving path and no promise of an atomic snapshot across separate caches. The accounting is charged cache capacity, not RSS.
+
+Native signed lifecycle passed with zero, populated and purged states independently checked against the dump. Existing disk-cache restart and the new signed lifecycle passed with `-race`. The audited add-on reapplies byte-for-byte, regenerates the source stamp without changing producer sums, and is equivalent to the tested unreformatted source after normalizing the stamps and Go formatting. Final add-on engine blob: 609d06269ef35bf6ec4acd7c445e4f5c3d5a5afd. No full suite. The stats use the current fixed-span layout and would need separate verification if a borrowing policy is selected.
+
+Use `ma2317-span-accounting.patch` after MA2317, or `bash ma2324/run.sh` with the pinned baseline and prior audit harness. To regenerate the add-on from the already stamped MA2317 engine, pass `--add-on` to this generator, format and run the pinned producer updater.

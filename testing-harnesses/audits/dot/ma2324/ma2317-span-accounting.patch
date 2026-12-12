@@ -1,0 +1,42 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -18796,7 +18796,8 @@
+ 	line, err := json.Marshal(struct {
+ 		Manifest manifestCacheStats `json:"manifest"`
+ 		Chunk    chunkCacheStats    `json:"chunk"`
+-	}{s.mcache.stats(), s.ccache.stats()})
++		Span     *spanCacheStats    `json:"verified_span,omitempty"`
++	}{s.mcache.stats(), s.ccache.stats(), s.ccache.spanStats()})
+ 	if err != nil {
+ 		return
+ 	}
+@@ -55983,6 +55984,20 @@
+ 	}
+ }
+ 
++// spanCacheStats mirrors retained charged data, not memory allocator overhead.
++type spanCacheStats struct{ Entries, Bytes, Budget int64 }
++
++func (c *chunkCache) spanStats() *spanCacheStats {
++	if c == nil || c.spanBudget == 0 {
++		return nil
++	}
++	sh := &c.spans
++	sh.mu.RLock()
++	st := spanCacheStats{Entries: int64(len(sh.m)), Bytes: sh.bytes, Budget: c.spanBudget}
++	sh.mu.RUnlock()
++	return &st
++}
++
+ type chunkCacheStats struct {
+ 	Entries, Bytes, Budget                                    int64
+ 	Hits, Misses, Admits, Evictions, StaleDrop, Revalidations int64
+@@ -107643,7 +107658,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "37cf31ad2e701487c3af1705ca4c82b89fcdcb5aacdfdf808585779d654be871"
++const rgProducerSource = "fd9c23820bb1eeb91a5d67486ecc72f99eb5292c6ed3f638e2d5715b75ad1b10"
+ 
+ // END rgProducerSource
+ 
