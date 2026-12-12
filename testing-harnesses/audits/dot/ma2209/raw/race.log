@@ -1,0 +1,35 @@
+=== RUN   TestMA2209SignedRemoteDiskWriteScratch
+    ma2209_test.go:86: MA2209 row rep=0 phase=0 signed=2 writes=77 hits=0 get_bytes=1261568 alloc=13045872 wall=45963395
+    ma2209_test.go:86: MA2209 row rep=0 phase=1 signed=2 writes=0 hits=77 get_bytes=0 alloc=7196752 wall=26503734
+    ma2209_test.go:86: MA2209 row rep=1 phase=0 signed=2 writes=77 hits=0 get_bytes=1261568 alloc=11597912 wall=41199643
+    ma2209_test.go:86: MA2209 row rep=1 phase=1 signed=2 writes=0 hits=77 get_bytes=0 alloc=8507120 wall=38239344
+    ma2209_test.go:86: MA2209 row rep=2 phase=0 signed=2 writes=77 hits=0 get_bytes=1261568 alloc=13206072 wall=38391072
+    ma2209_test.go:86: MA2209 row rep=2 phase=1 signed=2 writes=0 hits=77 get_bytes=0 alloc=9836584 wall=30951556
+--- PASS: TestMA2209SignedRemoteDiskWriteScratch (1.49s)
+=== RUN   TestDF23RemoteSpanRaw
+    zeros3_df23_test.go:121: 4 KiB range: 28672 remote bytes per read with the read index, 88064 without
+--- PASS: TestDF23RemoteSpanRaw (0.96s)
+=== RUN   TestDF23RemoteSpanBlocked
+2026/12/12 10:25:35 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 10:25:35 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 10:25:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 10:25:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 10:25:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_df23_test.go:212: blocked 4 KiB range: 25088 remote bytes per read
+--- PASS: TestDF23RemoteSpanBlocked (6.95s)
+=== RUN   TestDF23RebalanceRecodeOffload
+2026/12/12 10:25:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 10:25:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 10:25:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 10:25:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 10:25:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_df23_test.go:341: recoded 3 packs, wrote 1558680 bytes for 4608000 misplaced logical; offloaded 1 packs in 1 objects
+2026/12/12 10:26:08 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestDF23RebalanceRecodeOffload (28.17s)
+=== RUN   TestDF23DiskCacheRestart
+    zeros3_df23_test.go:509: cold: 4 GETs, 2420006 bytes; warm restart: 149 disk hits, 0 GETs
+--- PASS: TestDF23DiskCacheRestart (1.08s)
+=== RUN   TestDF23DiskCacheEviction
+--- PASS: TestDF23DiskCacheEviction (1.02s)
+PASS
+ok  	zeros3	40.710s

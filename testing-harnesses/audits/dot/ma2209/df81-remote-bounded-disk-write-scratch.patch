@@ -1,0 +1,50 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -49602,6 +49602,12 @@
+ 	return buf[:n:n], true
+ }
+ 
++// Remote cache page writes are synchronous. Reuse their framing scratch
++// without retaining more than four idle buffers; a burst never waits here.
++const remoteDiskScratchBytes = 16 << 10
++
++var remoteDiskScratch = make(chan *[remoteDiskScratchBytes + 8]byte, 4)
++
+ // put stores page idx of the object cached as name (best effort).
+ func (c *remoteDiskCache) put(name string, idx int64, data []byte) {
+ 	f, fh := c.file(name, true)
+@@ -49641,7 +49647,24 @@
+ 			return
+ 		}
+ 	}
+-	buf := make([]byte, len(data)+8)
++	var buf []byte
++	if len(data) <= remoteDiskScratchBytes {
++		var scratch *[remoteDiskScratchBytes + 8]byte
++		select {
++		case scratch = <-remoteDiskScratch:
++		default:
++			scratch = new([remoteDiskScratchBytes + 8]byte)
++		}
++		defer func() {
++			select {
++			case remoteDiskScratch <- scratch:
++			default:
++			}
++		}()
++		buf = scratch[:len(data)+8]
++	} else {
++		buf = make([]byte, len(data)+8)
++	}
+ 	copy(buf, data)
+ 	copy(buf[len(data):], remoteDiskMagic)
+ 	binary.LittleEndian.PutUint32(buf[len(data)+4:], remoteDiskCRC(idx, data))
+@@ -106321,7 +106344,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1846deaba79b5fff27f7c0ade19d4e17e67963ab8bb0393ab9aa49a15bcc88fd"
++const rgProducerSource = "ff88f87f9a307828ccc1d922fcdd4b54388a078b0d3bb8c22582088cea2636fd"
+ 
+ // END rgProducerSource
+ 
