@@ -1,0 +1,165 @@
+diff --git a/zeros3.go b/zeros3.go
+index 35aa81b31..649e44017 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -101386,6 +101386,7 @@ type rgModel struct {
+ var rgDefaultModel = rgModel{Fixed: 164, Node: 209, Rec: 128, Byte: 0.0064, RecB: 128, ByteB: 0.0064, RawByte: 0.0018, Copy: 0.0004, WRec: 340, WByte: 0.0018, WCopy: 0.0064}
+ 
+ type rgGraph struct {
++	f29         f29Reuse // F29 research patch: exact reuse of base indexes and decoded sources within one optimize
+ 	s           *Store
+ 	pol         OptimizePolicy
+ 	nodes       []*rgNode
+@@ -104368,10 +104369,14 @@ const rgMemSource = 128 << 20
+ // source returns a reader of the content: decoded in memory up to rgMemSource, else streamed.
+ func (g *rgGraph) source(ctx context.Context, man manifestV1) (io.ReaderAt, func(), error) {
+ 	if man.TotalLength <= rgMemSource {
++		if b := g.f29.srcGet(man); b != nil {
++			return bytes.NewReader(b), func() {}, nil
++		}
+ 		b, err := g.s.manifestBytes(man)
+ 		if err != nil {
+ 			return nil, nil, err
+ 		}
++		g.f29.srcPut(man, b)
+ 		return bytes.NewReader(b), func() {}, nil
+ 	}
+ 	if g.wc == nil {
+@@ -104409,7 +104414,7 @@ func (g *rgGraph) windowedOpts(ctx context.Context, m *authMigrator, v int32, ca
+ 				debug.FreeOSMemory()
+ 			}()
+ 			wp := g.wparams(un.size)
+-			idx, err := dwDcoreBuildWIndex(base, un.size, wp.Anchor, wp.Workers, &un.sha)
++			idx, err := g.f29.windex(base, un.size, wp.Anchor, wp.Workers, &un.sha)
+ 			if err != nil {
+ 				m.gaps++ // a streamed base: a read error surfaces here
+ 				return nil
+@@ -107814,7 +107819,7 @@ func (g *rgGraph) encodeFor(ctx context.Context, nd *rgNode, o *rgOpt, rep *Opti
+ 			wp.Segment = g.pol.SegmentKiB << 10
+ 		}
+ 		wp.Locality = o.loc
+-		idx, err := dwDcoreBuildWIndex(base, un.size, wp.Anchor, wp.Workers, &un.sha)
++		idx, err := g.f29.windex(base, un.size, wp.Anchor, wp.Workers, &un.sha)
+ 		if err != nil {
+ 			return nil, err
+ 		}
+@@ -151476,3 +151481,119 @@ func repManagedReadGroup(c *repCall, id [32]byte) ([]byte, error) {
+ 	}
+ 	return c.get(id)
+ }
++
++// ---- F29 research patch (private worktree only; not for production) ----------------------------------
++// f29Reuse memoizes, within one AuthorityOptimize graph, (1) windowed base indexes, which depend only on the
++// base's bytes (named by its verified SHA-256), its size and the anchor parameters, and (2) decoded in-memory
++// sources, read-only byte slices of a verified object. Both are exact: every encode reads the same index and
++// bytes it would have rebuilt. ZEROS3_F29_REUSE selects them: bit 1 indexes, bit 2 sources (0: off).
++type f29WKey struct {
++	sha  [32]byte
++	size int64
++	p    dwDcoreParams
++}
++
++type f29Reuse struct {
++	mu        sync.Mutex
++	w         map[f29WKey]*dwDcoreWIndex
++	src       map[string][]byte
++	srcOrder  []string
++	srcBytes  int64
++	WBuilds   int64
++	WHits     int64
++	SrcDecode int64
++	SrcHits   int64
++}
++
++var f29ReuseMode = func() int { n, _ := strconv.Atoi(os.Getenv("ZEROS3_F29_REUSE")); return n }()
++
++// F29ReuseTotals accumulates every graph's counters (read by the F29 lab).
++var F29ReuseTotals struct {
++	sync.Mutex
++	WBuilds, WHits, SrcDecode, SrcHits int64
++}
++
++const f29SrcCacheMax = 384 << 20
++
++func (r *f29Reuse) windex(base io.ReaderAt, size int64, p dwDcoreParams, workers int, known *[32]byte) (*dwDcoreWIndex, error) {
++	if f29ReuseMode&1 == 0 || known == nil {
++		F29ReuseTotals.Lock()
++		F29ReuseTotals.WBuilds++
++		F29ReuseTotals.Unlock()
++		return dwDcoreBuildWIndex(base, size, p, workers, known)
++	}
++	k := f29WKey{*known, size, p}
++	r.mu.Lock()
++	if x, ok := r.w[k]; ok {
++		r.mu.Unlock()
++		F29ReuseTotals.Lock()
++		F29ReuseTotals.WHits++
++		F29ReuseTotals.Unlock()
++		return x, nil
++	}
++	r.mu.Unlock()
++	x, err := dwDcoreBuildWIndex(base, size, p, workers, known)
++	if err != nil {
++		return nil, err
++	}
++	F29ReuseTotals.Lock()
++	F29ReuseTotals.WBuilds++
++	F29ReuseTotals.Unlock()
++	r.mu.Lock()
++	if r.w == nil {
++		r.w = map[f29WKey]*dwDcoreWIndex{}
++	}
++	r.w[k] = x
++	r.mu.Unlock()
++	return x, nil
++}
++
++func (r *f29Reuse) srcKey(man manifestV1) string {
++	if man.ObjectSHA256 == "" {
++		return ""
++	}
++	return man.ObjectSHA256 + "/" + strconv.FormatInt(man.TotalLength, 10)
++}
++
++func (r *f29Reuse) srcGet(man manifestV1) []byte {
++	F29ReuseTotals.Lock()
++	defer F29ReuseTotals.Unlock()
++	if f29ReuseMode&2 == 0 {
++		F29ReuseTotals.SrcDecode++
++		return nil
++	}
++	k := r.srcKey(man)
++	r.mu.Lock()
++	b := r.src[k]
++	r.mu.Unlock()
++	if b == nil || k == "" {
++		F29ReuseTotals.SrcDecode++
++		return nil
++	}
++	F29ReuseTotals.SrcHits++
++	return b
++}
++
++func (r *f29Reuse) srcPut(man manifestV1, b []byte) {
++	k := r.srcKey(man)
++	if f29ReuseMode&2 == 0 || k == "" || int64(len(b)) > f29SrcCacheMax/2 || int64(len(b)) != man.TotalLength {
++		return
++	}
++	r.mu.Lock()
++	defer r.mu.Unlock()
++	if r.src == nil {
++		r.src = map[string][]byte{}
++	}
++	if _, ok := r.src[k]; ok {
++		return
++	}
++	for r.srcBytes+int64(len(b)) > f29SrcCacheMax && len(r.srcOrder) > 0 {
++		old := r.srcOrder[0]
++		r.srcOrder = r.srcOrder[1:]
++		r.srcBytes -= int64(len(r.src[old]))
++		delete(r.src, old)
++	}
++	r.src[k] = b
++	r.srcOrder = append(r.srcOrder, k)
++	r.srcBytes += int64(len(b))
++}

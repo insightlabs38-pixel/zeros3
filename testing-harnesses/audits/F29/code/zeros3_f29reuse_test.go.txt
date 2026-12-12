@@ -1,0 +1,13 @@
+//go:build f29lab && f29reuse
+
+package main
+
+import "fmt"
+
+// f29ReuseReport prints the F29 reuse patch's counters (built only with the private patch applied).
+func f29ReuseReport() {
+	t := &F29ReuseTotals
+	t.Lock()
+	defer t.Unlock()
+	fmt.Printf("F29REUSE\tmode=%d\twbuilds=%d\twhits=%d\tsrc_decode=%d\tsrc_hits=%d\n", f29ReuseMode, t.WBuilds, t.WHits, t.SrcDecode, t.SrcHits)
+}
