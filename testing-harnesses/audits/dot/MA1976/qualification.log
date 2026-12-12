@@ -1,0 +1,28 @@
+Baseline engine blob: 5823528b8c2670ef6a7b602fae92f91b3bad5fd9
+Candidate engine blob: 9cdbfe98a5c24f213fba3a206fa5cb819b5f1c98
+Producer sums unchanged; patch zero-fuzz exact.
+Focused:
+--- PASS: TestMA1976RepeatedBundleManifestVectors (0.08s)
+--- PASS: TestDF45ProducerIdentity (4.53s)
+--- PASS: TestBundle_RoundTripPreservesIdentityAndDeduplicates (0.05s)
+--- PASS: TestBundle_ExportIndependentOfPhysicalRepresentation (0.11s)
+--- PASS: TestBundle_ImportUsesGroupedCASPublication (0.11s)
+--- PASS: TestBundleDelta_ExportImportRestoresTargetOverBase (0.09s)
+--- PASS: TestBundleDelta_SemanticsMetadataNewObjectsDeletesAndSameSnapshot (0.04s)
+--- PASS: TestBundleDelta_ImportUsesGroupedCASPublication (0.12s)
+Race:
+--- PASS: TestMA1976RepeatedBundleManifestVectors (0.51s)
+--- PASS: TestBundle_RoundTripPreservesIdentityAndDeduplicates (0.72s)
+--- PASS: TestBundle_ExportIndependentOfPhysicalRepresentation (0.89s)
+--- PASS: TestBundle_ImportUsesGroupedCASPublication (0.68s)
+--- PASS: TestBundleDelta_ExportImportRestoresTargetOverBase (0.27s)
+--- PASS: TestBundleDelta_SemanticsMetadataNewObjectsDeletesAndSameSnapshot (0.54s)
+--- PASS: TestBundleDelta_ImportUsesGroupedCASPublication (0.67s)
+Linux amd64 build:
+	build	GOARCH=amd64
+	build	GOOS=linux
+8cbfea35ccfc0f8f0fcc1676d0ea82646288c87894e11bb4faf4ac9a4d5fd706
+Linux arm64 build:
+	build	GOARCH=arm64
+	build	GOOS=linux
+c1ff1e37943a07adbe7fd63e530b2afdb8c8d1ba327232b0b02a413340d5bf64

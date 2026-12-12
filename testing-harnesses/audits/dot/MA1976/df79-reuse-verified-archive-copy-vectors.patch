@@ -1,0 +1,62 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -68127,16 +68127,48 @@
+ 	if sp.refs, err = bundleManifestRefs(sp.d); err != nil {
+ 		return sp, err
+ 	}
+-	for _, r := range sp.refs {
++	type verifiedVector struct {
++		objectSHA string
++		chunks    []chunkRef
++	}
++	var recent [2]verifiedVector
++	memo := len(sp.refs) >= 128
++	memoHits := 0
++	for i, r := range sp.refs {
+ 		_, m, err := s.readBundleManifest(r)
+ 		if err != nil {
+ 			return sp, err
+ 		}
++		q := int64(len(m.Chunks))
++		if sp.occurrences > int64(maxBundleChunkOccurrences)-q {
++			return sp, bundleErr("snapshot references more than %d chunk occurrences", maxBundleChunkOccurrences)
++		}
++		sp.occurrences += q
++		// All UUID, SHA, schema, and chunk checks have already run. An
++		// exact earlier vector cannot add any new dependencies. Keep only
++		// two bounded prior vectors; a matching object hash alone is not
++		// sufficient to skip a list.
++		if memo && i == 32 && memoHits < 2 {
++			memo = false
++			recent = [2]verifiedVector{}
++		}
++		if memo && len(m.Chunks) >= 8 && len(m.Chunks) <= 4096 {
++			if m.ObjectSHA256 == recent[0].objectSHA && slices.Equal(recent[0].chunks, m.Chunks) {
++				memoHits++
++				continue
++			}
++			if m.ObjectSHA256 == recent[1].objectSHA && slices.Equal(recent[1].chunks, m.Chunks) {
++				recent[0], recent[1] = recent[1], recent[0]
++				memoHits++
++				continue
++			}
++			recent[1], recent[0] = recent[0], verifiedVector{m.ObjectSHA256, m.Chunks}
++		}
+ 		if sp.plan, err = appendManifestChunks(sp.plan, m); err != nil {
+ 			return sp, err
+ 		}
+ 	}
+-	sp.occurrences = int64(len(sp.plan))
++
+ 	if sp.plan, err = planBundleChunks(sp.plan); err != nil {
+ 		return sp, err
+ 	}
+@@ -105916,7 +105948,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1f22c2ed799a891ce982ca1ca1291701b654ff65c1ce12182f549619663dda5e"
++const rgProducerSource = "cd3dbdcb3ad3026cf777a5a7855ac2a45ae2884f1d50dda0426599a74d25c96f"
+ 
+ // END rgProducerSource
+ 
