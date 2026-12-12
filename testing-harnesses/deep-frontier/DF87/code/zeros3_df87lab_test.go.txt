@@ -360,3 +360,27 @@ func TestDF87Plan(t *testing.T) {
 		fmt.Printf("DF87PLAN budgetMiB=%d refs=%d reads=%d readMB=%.1f peakMB=%.1f plan_ms=%.1f\n", b>>20, len(p.seqM), len(p.reads), float64(rb)/1e6, float64(p.peak)/1e6, float64(time.Since(t0).Microseconds())/1000)
 	}
 }
+
+// TestDF87Optimize: DF87_STORE: authority optimize (DF87_POLICY=deep: archive, depth/bases 4) then
+// reclaim with the offline CLI (gc -apply) afterwards.
+func TestDF87Optimize(t *testing.T) {
+	dir := os.Getenv("DF87_STORE")
+	if dir == "" {
+		t.Skip("DF87_STORE")
+	}
+	s, err := OpenStore(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	pol := defaultServeOptimizePolicy()
+	if os.Getenv("DF87_POLICY") == "deep" {
+		pol.Profile = "archive"
+		pol.MaxDepth, pol.MaxBases, pol.Candidates, pol.MinSaving = 4, 4, 8, 0.02
+	}
+	rep, err := s.AuthorityOptimize(t.Context(), pol)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fmt.Printf("DF87OPT applied=%d failed=%d written=%d\n", rep.Applied, rep.Failed, rep.Written)
+}

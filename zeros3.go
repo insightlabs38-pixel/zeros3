@@ -93743,7 +93743,9 @@ type authCtx struct {
 	st       authReadStats
 	// cc, when set, is the store's chunk cache: served reads share the verified chunks their dependencies
 	// revisit (base chunks are read by every dependent). Proofs, verification and pricing read storage.
-	cc      *chunkCache
+	cc *chunkCache
+	// vp (deep verify only) holds chunks this verify pass already read and checked, for its other bodies (DF87).
+	vp      *authPiecePool
 	ccEpoch uint64
 	// tag is the journal digest of the manifest a served read resolved (DF50; zero otherwise): the chunk and
 	// program cache entries it inserts carry it, so a prune of that manifest evicts them.
@@ -94049,7 +94051,7 @@ func (c *authCtx) readPieceOwned(p authPiece, probe bool, mine chan struct{}) ([
 	}
 	if shared = shared && int64(len(data)) == p.Len; shared {
 		c.st.sharedHits.Add(1)
-	} else {
+	} else if data = c.vp.get(&p.SHA, p.Len); data == nil {
 		var err error
 		if data, err = c.s.casReadWin(p.SHA, c.win); err != nil {
 			return nil, err
@@ -94057,6 +94059,7 @@ func (c *authCtx) readPieceOwned(p authPiece, probe bool, mine chan struct{}) ([
 		if int64(len(data)) != p.Len {
 			return nil, fmt.Errorf("%w: chunk %x is %d bytes, record says %d", errAuthCorrupt, p.SHA[:6], len(data), p.Len)
 		}
+		c.vp.put(&p.SHA, data)
 	}
 	return c.keepPiece(p, data, shared), nil
 }
@@ -96275,36 +96278,56 @@ func (a *authReachCtx) finish() {
 }
 
 // verifyBodiesDeep reconstructs every live body through the production
-// resolver (no cache) and compares length and SHA-256.
+// resolver (no store cache) and compares length and SHA-256.
+//
+// Each body is proved by its own context, sized as the publication proof sizes
+// one (DF87: the 2 MiB scan context re-read each windowed base ~3x). Bodies run
+// on the maintenance workers, at most half of them windowed at once (a windowed
+// proof keeps up to 48 MiB), and findings are reported in the order of
+// rr.AuthLive. Dependents of one base are visited together, and a chunk one
+// body read and checked during this pass serves the others from an
+// authPiecePool of verifyWholeReuseBudget bytes; a failed read is never kept.
 func (s *Store) verifyBodiesDeep(rr reachabilityResult, res *VerifyResult) {
-	for _, hx := range rr.AuthLive {
-		sha, _ := decodeHexSHA256(hx)
-		ctx := s.newAuthScanCtx()
-		body, _, err := ctx.body(sha, 0, 1)
-		if err == nil {
-			h := sha256.New()
-			var n int64
-			buf := make([]byte, authReadPiece)
-			for off := int64(0); off < body.Size() && err == nil; {
-				k := int(min(int64(len(buf)), body.Size()-off))
-				var rk int
-				rk, err = body.ReadAt(buf[:k], off)
-				if rk == k {
-					err = nil
-				}
-				h.Write(buf[:rk])
-				n += int64(rk)
-				off += int64(rk)
-			}
-			if err == nil {
-				var got [32]byte
-				copy(got[:], h.Sum(nil))
-				if n != body.Size() || got != sha {
-					err = errAuthMismatch
-				}
+	n := len(rr.AuthLive)
+	type job struct {
+		sha  [32]byte
+		rec  *authRecord
+		base [32]byte // first base, the visiting key
+	}
+	jobs := make([]job, n)
+	order := make([]int, n)
+	for i, hx := range rr.AuthLive {
+		jobs[i].sha, _ = decodeHexSHA256(hx)
+		if rec, err := s.authLoad(jobs[i].sha); err == nil && rec != nil {
+			jobs[i].rec = rec
+			if len(rec.Bases) > 0 {
+				jobs[i].base = rec.Bases[0].SHA
 			}
 		}
-		ctx.close()
+		order[i] = i
+	}
+	slices.SortStableFunc(order, func(a, b int) int { return bytes.Compare(jobs[a].base[:], jobs[b].base[:]) })
+	pool := newAuthPiecePool(verifyWholeReuseBudget)
+	workers := maintWorkers()
+	wide := make(chan struct{}, max(1, workers/2))
+	errs := make([]error, n)
+	forEachBounded(n, workers, func(k int) error {
+		i := order[k]
+		ctx := s.newAuthScanCtx()
+		defer ctx.close()
+		ctx.vp = pool
+		if rec := jobs[i].rec; rec != nil {
+			ctx.sizeForProof(rec.Size)
+			if rec.Size > authWindowMin {
+				wide <- struct{}{}
+				defer func() { <-wide }()
+			}
+		}
+		errs[i] = s.verifyBodyIn(ctx, jobs[i].sha)
+		return nil
+	})
+	for i, hx := range rr.AuthLive {
+		err := errs[i]
 		subject := "authority " + hx[:12]
 		switch {
 		case err == nil:
@@ -96314,6 +96337,95 @@ func (s *Store) verifyBodiesDeep(rr reachabilityResult, res *VerifyResult) {
 		default:
 			res.addIssue("corrupt", subject, "reconstruction failed: "+err.Error())
 		}
+	}
+}
+
+// verifyBodyIn reconstructs one body through ctx and checks its length and digest.
+func (s *Store) verifyBodyIn(ctx *authCtx, sha [32]byte) error {
+	body, _, err := ctx.body(sha, 0, 1)
+	if err != nil {
+		return err
+	}
+	scanInOrder(body)
+	h := sha256.New()
+	var n int64
+	buf := make([]byte, authReadPiece)
+	for off := int64(0); off < body.Size() && err == nil; {
+		k := int(min(int64(len(buf)), body.Size()-off))
+		var rk int
+		rk, err = body.ReadAt(buf[:k], off)
+		if rk == k {
+			err = nil
+		}
+		h.Write(buf[:rk])
+		n += int64(rk)
+		off += int64(rk)
+	}
+	if err != nil {
+		return err
+	}
+	if n != body.Size() || [32]byte(h.Sum(nil)) != sha {
+		return errAuthMismatch
+	}
+	return nil
+}
+
+// authPiecePool is one deep verify's byte-bounded LRU of chunks a body's context
+// read from physical storage and checked against their digests during the pass
+// (DF87). It never outlives the pass and never holds a failed read. A nil pool
+// keeps nothing.
+type authPiecePool struct {
+	mu        sync.Mutex
+	at        map[[32]byte]*list.Element
+	lru       list.List // of *authPoolEnt, least recent first
+	used, cap int64
+}
+
+type authPoolEnt struct {
+	sha  [32]byte
+	data []byte
+}
+
+func newAuthPiecePool(cap int64) *authPiecePool {
+	return &authPiecePool{at: map[[32]byte]*list.Element{}, cap: cap}
+}
+
+// get returns the kept bytes of sha when they have the expected length.
+func (p *authPiecePool) get(sha *[32]byte, n int64) []byte {
+	if p == nil {
+		return nil
+	}
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	e := p.at[*sha]
+	if e == nil {
+		return nil
+	}
+	p.lru.MoveToBack(e)
+	if d := e.Value.(*authPoolEnt).data; int64(len(d)) == n {
+		return d
+	}
+	return nil
+}
+
+// put keeps verified bytes, evicting the least recently used beyond cap.
+func (p *authPiecePool) put(sha *[32]byte, data []byte) {
+	if p == nil || int64(len(data)) > p.cap {
+		return
+	}
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if p.at[*sha] != nil {
+		return
+	}
+	p.at[*sha] = p.lru.PushBack(&authPoolEnt{*sha, data})
+	p.used += int64(len(data))
+	for p.used > p.cap {
+		e := p.lru.Front()
+		v := e.Value.(*authPoolEnt)
+		p.lru.Remove(e)
+		delete(p.at, v.sha)
+		p.used -= int64(len(v.data))
 	}
 }
 
@@ -96969,6 +97081,25 @@ func authCandidateOverlay(rec *authRecord, pins map[[32]byte]*authRecord) (map[[
 	return overlay, nil
 }
 
+// sizeForProof sizes a scan context for one in-order proof of a body of size
+// bytes (publication and deep verify). A windowed body re-reads nearby base
+// windows and chunks while it is checked: keep them for this one proof. Every
+// chunk is still read from physical storage and verified once, by this context.
+func (c *authCtx) sizeForProof(size int64) {
+	if size > authWindowMin {
+		c.wc, c.pieceCap = newAuthWinCache(authProofWinBytes), authProofPieceBytes
+	}
+	c.frameCap = authProofFrames
+}
+
+// scanInOrder prepares a body for one in-order scan: it reuses its last output
+// buffer and caches only base windows.
+func scanInOrder(body authBody) {
+	if b, ok := body.(*authWinBody); ok {
+		b.wc = nil
+	}
+}
+
 func (s *Store) authProveContext(runCtx context.Context, rec *authRecord, pins map[[32]byte]*authRecord, probes int) (fetched int64, probeFetched float64, err error) {
 	return s.authProveWithOutput(runCtx, rec, pins, probes, nil)
 }
@@ -96992,20 +97123,12 @@ func (s *Store) authProveWithOutput(runCtx context.Context, rec *authRecord, pin
 			ctx.gzipReplay.ForegroundBusy = func() bool { return s.fg.n.Load() > 0 }
 		}
 	}
-	if rec.Size > authWindowMin {
-		// A windowed body re-reads nearby base windows and chunks while it is checked: keep them for this one
-		// proof. Every chunk is still read from physical storage and verified once, by this context.
-		ctx.wc, ctx.pieceCap = newAuthWinCache(authProofWinBytes), authProofPieceBytes
-	}
-	ctx.frameCap = authProofFrames
+	ctx.sizeForProof(rec.Size)
 	body, _, err := ctx.body(rec.SHA, 0, 1)
 	if err != nil {
 		return 0, 0, err
 	}
-	// The candidate is scanned in order. Reuse its last output buffer and cache only base windows.
-	if b, ok := body.(*authWinBody); ok {
-		b.wc = nil
-	}
+	scanInOrder(body)
 	h := sha256.New()
 	buf := make([]byte, authReadPiece)
 	for off := int64(0); off < body.Size(); {

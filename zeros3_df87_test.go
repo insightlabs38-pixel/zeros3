@@ -3,8 +3,10 @@ package main
 import (
 	"crypto/sha256"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"maps"
+	"os"
 	"slices"
 	"strings"
 	"testing"
@@ -300,6 +302,118 @@ func TestDF87WholeDamageAfterScanEqualsIncumbent(t *testing.T) {
 					}
 				}
 			})
+		})
+	}
+}
+
+// df87BodiesIncumbent is the incumbent body pass (DF86 pin): serial, one plain
+// scan context per body.
+func df87BodiesIncumbent(s *Store, rr reachabilityResult) (verified int, out []VerifyIssue) {
+	for _, hx := range rr.AuthLive {
+		sha, _ := decodeHexSHA256(hx)
+		ctx := s.newAuthScanCtx()
+		body, _, err := ctx.body(sha, 0, 1)
+		if err == nil {
+			h := sha256.New()
+			var n int64
+			buf := make([]byte, authReadPiece)
+			for off := int64(0); off < body.Size() && err == nil; {
+				k := int(min(int64(len(buf)), body.Size()-off))
+				var rk int
+				rk, err = body.ReadAt(buf[:k], off)
+				if rk == k {
+					err = nil
+				}
+				h.Write(buf[:rk])
+				n += int64(rk)
+				off += int64(rk)
+			}
+			if err == nil && (n != body.Size() || [32]byte(h.Sum(nil)) != sha) {
+				err = errAuthMismatch
+			}
+		}
+		ctx.close()
+		subject := "authority " + hx[:12]
+		switch {
+		case err == nil:
+			verified++
+		case errors.Is(err, errAuthMissing) || errors.Is(err, errRepMissing) || os.IsNotExist(err):
+			out = append(out, VerifyIssue{Kind: "missing", Subject: subject, Detail: "reconstruction failed: " + err.Error()})
+		default:
+			out = append(out, VerifyIssue{Kind: "corrupt", Subject: subject, Detail: "reconstruction failed: " + err.Error()})
+		}
+	}
+	return
+}
+
+func df87Bodies(t *testing.T, s *Store, rr reachabilityResult, budget int64, workers string) (int, []VerifyIssue) {
+	t.Setenv("ZEROS3_MAINT_WORKERS", workers)
+	old := verifyWholeReuseBudget
+	verifyWholeReuseBudget = budget
+	defer func() { verifyWholeReuseBudget = old }()
+	var res VerifyResult
+	s.verifyBodiesDeep(rr, &res)
+	return res.AuthoritiesVerified, res.Issues
+}
+
+// The body pass (proof-sized contexts, a pass-scoped pool of verified chunks,
+// parallel bodies) reports what the incumbent serial pass reported, on a
+// healthy history whose deltas share bases and after damage to a shared base
+// chunk or the removal of a base record.
+func TestDF87BodiesEqualIncumbent(t *testing.T) {
+	for _, damage := range []string{"none", "base-chunk", "base-record"} {
+		t.Run(damage, func(t *testing.T) {
+			l := authHistoryLab(t, 87, 6, 900_000)
+			l.migrate(AuthPolicy{MinSaving: 0.05, MaxDepth: 2, AllowDelta: true})
+			l.reclaim()
+			s := l.s
+			rr := df87Scan(t, s)
+			if len(rr.AuthLive) < 4 {
+				t.Fatalf("only %d live bodies", len(rr.AuthLive))
+			}
+			// the base most bodies depend on
+			deps := map[[32]byte]int{}
+			var base [32]byte
+			for _, hx := range rr.AuthLive {
+				sha, _ := decodeHexSHA256(hx)
+				rec, err := s.authLoad(sha)
+				if err != nil || rec == nil {
+					t.Fatal(err)
+				}
+				for _, b := range rec.Bases {
+					if deps[b.SHA]++; deps[b.SHA] > deps[base] {
+						base = b.SHA
+					}
+				}
+			}
+			if deps[base] < 2 {
+				t.Fatalf("no base shared by two bodies: %v", deps)
+			}
+			switch damage {
+			case "base-chunk":
+				rec, err := s.authLoad(base)
+				if err != nil || rec == nil || len(rec.Pieces) == 0 {
+					t.Fatalf("shared base has no pieces: %+v %v", rec, err)
+				}
+				corruptChunkAnyLayout(t, s, rec.Pieces[len(rec.Pieces)/2].SHA)
+			case "base-record":
+				if err := os.Remove(s.authPath(base)); err != nil {
+					t.Fatal(err)
+				}
+				s.authInvalidate()
+			}
+			wantN, want := df87BodiesIncumbent(s, rr)
+			if damage != "none" && len(want) < 2 {
+				t.Fatalf("the incumbent found %d damaged bodies", len(want))
+			}
+			for _, b := range []int64{0, 64 << 20} {
+				for _, w := range []string{"1", "4"} {
+					n, got := df87Bodies(t, s, rr, b, w)
+					if n != wantN || df87Fmt(got) != df87Fmt(want) {
+						t.Fatalf("budget %d workers %s: %d verified, want %d\n got %s\nwant %s", b, w, n, wantN, df87Fmt(got), df87Fmt(want))
+					}
+				}
+			}
 		})
 	}
 }
