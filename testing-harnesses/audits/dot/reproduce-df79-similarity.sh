@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Reproduce one independently qualified DF79 similarity index patch.
 set -euo pipefail
-usage(){ echo "usage: $0 REPO AUDIT_REF FRESH_WORK {sketch|sketch-zero|tombstone-read|tombstone-write|tombstone-io|metadata|query} [--prepare-only]" >&2; exit 2; }
+usage(){ echo "usage: $0 REPO AUDIT_REF FRESH_WORK {sketch|sketch-zero|tombstone-read|tombstone-write|tombstone-io|metadata|query|metadata-query} [--prepare-only]" >&2; exit 2; }
 [[ $# == 4 || $# == 5 ]] || usage
 repo="$(realpath "$1")"; audit="$2"; work="$(realpath -m "$3")"; mode="$4"; action="${5:-run}"
 [[ "$action" == run || "$action" == --prepare-only ]] || usage
-case "$mode" in sketch|sketch-zero|tombstone-read|tombstone-write|tombstone-io|metadata|query) ;; *) usage ;; esac
+case "$mode" in sketch|sketch-zero|tombstone-read|tombstone-write|tombstone-io|metadata|query|metadata-query) ;; *) usage ;; esac
 [[ ! -e "$work" ]] || { echo "work directory already exists" >&2; exit 2; }
 base=22ab85f50dd6e1d7c6a92a99bb0d6b90ff62caf1
 blob=5823528b8c2670ef6a7b602fae92f91b3bad5fd9
@@ -48,6 +48,17 @@ case "$mode" in
   read_audit MA1906/df79-bounded-tombstone-write-scratch.patch | patch --batch --fuzz=0 -p1
   read_audit MA1906/ma1906_test.go >ma1906_test.go
   run='^Test(MA1906DurableSimilarityWriteExact|AuthoritySimilarityRefresh|AuthoritySimilarityPublicationRecovery|AuthoritySimilarityCompaction|DF45ProducerIdentity)$'
+  ;;
+ metadata-query)
+  read_audit MA1959/df79-combined-similarity-metadata-and-query.patch | patch --batch --fuzz=0 -p1
+  read_audit MA1905/ma1905_test.go >ma1905_test.go
+  read_audit MA1906/ma1906_test.go >ma1906_test.go
+  read_audit MA1917/ma1917_test.go >ma1917_test.go
+  read_audit MA1922/ma1922_test.go >ma1922_test.go
+  read_audit MA1931/ma1929_test.go >ma1929_test.go
+  read_audit MA1931/ma1930_test.go >ma1930_test.go
+  read_audit MA1945/ma1945_test.go >ma1945_test.go
+  run='^Test(MA1905SimilarityTombstoneExact|MA1906DurableSimilarityWriteExact|MA1917CatalogBatchingExact|MA1922CatalogVerifyScratchExact|MA1931FreshQueryProofExact|MA1931FullGenerationProofExact|AuthoritySimilarityQueryBoundsResidentDirectories|AuthoritySimilarityRefresh|AuthoritySimilarityPublicationRecovery|AuthoritySimilarityCompaction|MA1945PostingScratchOwnership|AuthoritySimilarityHotPostingsRetainOlderScopedBase|AuthoritySimilarityOneTargetUsesPriorGeneration|AuthoritySimilarityUsesScopedAliasForIndexedDiscovery|DF45ProducerIdentity)$'
   ;;
  query)
   read_audit MA1945/df79-owned-target-posting-scratch.patch | patch --batch --fuzz=0 -p1

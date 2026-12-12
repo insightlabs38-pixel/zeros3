@@ -14,6 +14,9 @@
 - [Target-owned posting scratch](MA1945/) supersedes MA1939. The full narrow-query study includes exact ownership, native posting traces, and a rejected speculative tail read.
 - [Region discovery audit](LR619/) has independent exact posting construction, feature extraction, and shortlist key experiments. [MA1951](MA1951/) is the qualified extraction workspace patch.
 
+- [Combined region patch](MA1957/) and [region handoff](DF79-REGION-PORTFOLIO.md). The separately qualified cache-key change (MA1952) preserves plan contents but intentionally incurs one D/E cold generation under the existing producer guard.
+- [Combined similarity metadata and query scratch](MA1959/) qualifies both high-confidence improvements under one source stamp. The next audit measures portable bundle export/verification with valid store-produced data.
+
 ## Earlier checkpoint · DF77/78
 
 - 2026-12-11 23:48 UTC. Read-only pin: `research/next` at `6f3505b4ce112793e6ea6245bd2485b0f8933416`, engine blob `4eda202b6796f965c3d532772ecff10648ae3a61`. Audit artifacts only on `audit/dot`. Older dates and lease text below are historical.

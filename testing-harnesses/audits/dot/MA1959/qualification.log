@@ -1,0 +1,42 @@
+Baseline engine blob: 5823528b8c2670ef6a7b602fae92f91b3bad5fd9
+Candidate engine blob: 95571fc033887d2943303f94a8a31c3bfa4ec44d
+Producer sums unchanged; patch zero-fuzz exact.
+Focused:
+--- PASS: TestMA1905SimilarityTombstoneExact (0.01s)
+--- PASS: TestMA1906DurableSimilarityWriteExact (0.02s)
+--- PASS: TestMA1917CatalogBatchingExact (0.32s)
+--- PASS: TestMA1922CatalogVerifyScratchExact (0.08s)
+--- PASS: TestMA1931FullGenerationProofExact (0.36s)
+--- PASS: TestMA1931FreshQueryProofExact (0.35s)
+--- PASS: TestMA1945PostingScratchOwnership (0.00s)
+--- PASS: TestDF45ProducerIdentity (4.52s)
+--- PASS: TestAuthoritySimilarityRefresh (0.02s)
+--- PASS: TestAuthoritySimilarityPublicationRecovery (0.06s)
+--- PASS: TestAuthoritySimilarityCompaction (0.01s)
+--- PASS: TestAuthoritySimilarityHotPostingsRetainOlderScopedBase (0.14s)
+--- PASS: TestAuthoritySimilarityUsesScopedAliasForIndexedDiscovery (0.07s)
+--- PASS: TestAuthoritySimilarityQueryBoundsResidentDirectories (0.00s)
+--- PASS: TestAuthoritySimilarityOneTargetUsesPriorGeneration (0.11s)
+Race:
+--- PASS: TestMA1905SimilarityTombstoneExact (0.09s)
+--- PASS: TestMA1906DurableSimilarityWriteExact (0.16s)
+--- PASS: TestMA1917CatalogBatchingExact (2.29s)
+--- PASS: TestMA1922CatalogVerifyScratchExact (0.45s)
+--- PASS: TestMA1931FullGenerationProofExact (4.21s)
+--- PASS: TestMA1931FreshQueryProofExact (5.50s)
+--- PASS: TestMA1945PostingScratchOwnership (0.00s)
+--- PASS: TestAuthoritySimilarityRefresh (0.02s)
+--- PASS: TestAuthoritySimilarityPublicationRecovery (0.36s)
+--- PASS: TestAuthoritySimilarityCompaction (0.03s)
+--- PASS: TestAuthoritySimilarityHotPostingsRetainOlderScopedBase (1.35s)
+--- PASS: TestAuthoritySimilarityUsesScopedAliasForIndexedDiscovery (0.43s)
+--- PASS: TestAuthoritySimilarityQueryBoundsResidentDirectories (0.01s)
+--- PASS: TestAuthoritySimilarityOneTargetUsesPriorGeneration (1.87s)
+Linux amd64 build:
+	build	GOARCH=amd64
+	build	GOOS=linux
+43ea4abaee497ec71d34c8dab1b2765f742c5f6c5139274e1a36e54702ec105f
+Linux arm64 build:
+	build	GOARCH=arm64
+	build	GOOS=linux
+8eaea25d6265d7cb9b9bab10fa6364d3332ffe15ed94d1a26d514f808dff0ed7

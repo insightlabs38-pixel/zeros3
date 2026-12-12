@@ -25,6 +25,10 @@ features. [MA1944](MA1944/) measured the allocation and CPU effects
 on three source-derived traces. No merge policy, wire change, or
 directory compression is included. Do not stack producer stamps blindly.
 
+[MA1959](MA1959/) bundles MA1932 and MA1945 with a single source
+stamp. Use `metadata-query` if taking both. It excludes sketch
+work and any alternative ranking or directory representation.
+
 MA1899 is a dual-presized reference, not a patch to stack with MA1905
 or MA1911. Other experiments: [MA1910](MA1910/) screened a cursor initially; [MA1914](MA1914/) then validated the exact batch/cursor combination. There is
 no bitmap default, and [LR615](LR615/) bounds a hypothetical format
@@ -41,7 +45,7 @@ bash testing-harnesses/audits/dot/reproduce-df79-similarity.sh \
   /path/to/local/zeros3 AUDIT_REF /new/private/workdir sketch
 ```
 
-Use `query` for MA1945 posting queries. Use `metadata` for the MA1932 bundle. Use `sketch-zero` for the standalone MA1926 sketch, or `tombstone-read`, `tombstone-write`, or `tombstone-io` for the other
+Use `metadata-query` for the combined handoff. Use `query` for MA1945 posting queries. Use `metadata` for the MA1932 bundle. Use `sketch-zero` for the standalone MA1926 sketch, or `tombstone-read`, `tombstone-write`, or `tombstone-io` for the other
 modes. A mode extracts exact DF79 source to fresh scratch. Pass
 `--prepare-only` to reconstruct without running tests. Each patch
 owns a producer source stamp; combine logic and regenerate once
