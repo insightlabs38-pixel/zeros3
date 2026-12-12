@@ -1,0 +1,36 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA2450/absent/all-2         	       4	  36737183 ns/op	16083496 B/op	      35 allocs/op
+BenchmarkMA2450/absent/all-2         	       4	  36563912 ns/op	16083500 B/op	      35 allocs/op
+BenchmarkMA2450/absent/all-2         	       4	  35313288 ns/op	16083496 B/op	      35 allocs/op
+BenchmarkMA2450/absent/selected-2    	  126417	      1101 ns/op	     112 B/op	       2 allocs/op
+BenchmarkMA2450/absent/selected-2    	  147220	       971.0 ns/op	     112 B/op	       2 allocs/op
+BenchmarkMA2450/absent/selected-2    	  152011	       941.9 ns/op	     112 B/op	       2 allocs/op
+BenchmarkMA2450/few/all-2            	       3	 137039187 ns/op	16192853 B/op	    1079 allocs/op
+BenchmarkMA2450/few/all-2            	       3	  50449307 ns/op	16190114 B/op	    1078 allocs/op
+BenchmarkMA2450/few/all-2            	       3	  40804739 ns/op	16195592 B/op	    1080 allocs/op
+BenchmarkMA2450/few/selected-2       	     986	    132311 ns/op	  106413 B/op	    1042 allocs/op
+BenchmarkMA2450/few/selected-2       	    1036	    123684 ns/op	  106411 B/op	    1042 allocs/op
+BenchmarkMA2450/few/selected-2       	    1183	    142524 ns/op	  106414 B/op	    1042 allocs/op
+BenchmarkMA2450/dense/all-2          	      10	  12441104 ns/op	 5748706 B/op	   32887 allocs/op
+BenchmarkMA2450/dense/all-2          	      10	  12088598 ns/op	 5751212 B/op	   32888 allocs/op
+BenchmarkMA2450/dense/all-2          	      12	  11411827 ns/op	 5748182 B/op	   32887 allocs/op
+BenchmarkMA2450/dense/selected-2     	      21	   7278427 ns/op	 3936710 B/op	   32798 allocs/op
+BenchmarkMA2450/dense/selected-2     	      18	   7641674 ns/op	 3936518 B/op	   32798 allocs/op
+BenchmarkMA2450/dense/selected-2     	      20	   6559579 ns/op	 3937213 B/op	   32798 allocs/op
+BenchmarkMA2450/mostly-unreferenced/all-2         	      19	   7749890 ns/op	 4085975 B/op	   32880 allocs/op
+BenchmarkMA2450/mostly-unreferenced/all-2         	      18	  23887621 ns/op	 4086163 B/op	   32880 allocs/op
+BenchmarkMA2450/mostly-unreferenced/all-2         	      22	   5657111 ns/op	 4086608 B/op	   32880 allocs/op
+BenchmarkMA2450/mostly-unreferenced/selected-2    	      38	   5246789 ns/op	 3086095 B/op	   32798 allocs/op
+BenchmarkMA2450/mostly-unreferenced/selected-2    	      39	   4565783 ns/op	 3085855 B/op	   32798 allocs/op
+BenchmarkMA2450/mostly-unreferenced/selected-2    	      36	   4482872 ns/op	 3086320 B/op	   32798 allocs/op
+BenchmarkMA2450/fallback/all-2                    	      34	   4027299 ns/op	 1845799 B/op	      26 allocs/op
+BenchmarkMA2450/fallback/all-2                    	      34	   3850903 ns/op	 1845799 B/op	      26 allocs/op
+BenchmarkMA2450/fallback/all-2                    	      33	   5041459 ns/op	 1845798 B/op	      26 allocs/op
+BenchmarkMA2450/fallback/selected-2               	      50	   3310656 ns/op	  909424 B/op	       4 allocs/op
+BenchmarkMA2450/fallback/selected-2               	      44	   3441674 ns/op	  909424 B/op	       4 allocs/op
+BenchmarkMA2450/fallback/selected-2               	      45	   3338838 ns/op	  909424 B/op	       4 allocs/op
+PASS
+ok  	zeros3	5.386s
