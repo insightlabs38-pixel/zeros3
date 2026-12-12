@@ -1,0 +1,9 @@
+escape-probe.go:7:10: leaking param: s to result ~r0 level=0
+escape-probe.go:7:21: input does not escape
+escape-probe.go:9:6: moved to heap: local
+escape-probe.go:12:12: append escapes to heap
+escape-probe.go:15:15: append escapes to heap
+escape-probe.go:19:15: leaking param: s to result ~r0 level=0
+escape-probe.go:19:26: input does not escape
+escape-probe.go:24:12: append does not escape
+escape-probe.go:27:11: make([]uint32, len(ids)) escapes to heap

@@ -1,0 +1,100 @@
+=== RUN   TestMA1944NativeSketchQueryReuse
+=== RUN   TestMA1944NativeSketchQueryReuse/ssa.tar
+    ma1944_test.go:151: MA1944 row corpus=ssa.tar mode=0 rep=0 probes=320 hits=220 wide=4 cpu_ns=36788000 wall_ns=30656217 alloc=17829456
+    ma1944_test.go:151: MA1944 row corpus=ssa.tar mode=1 rep=0 probes=320 hits=220 wide=4 cpu_ns=27412000 wall_ns=24043756 alloc=6652208
+    ma1944_test.go:151: MA1944 row corpus=ssa.tar mode=2 rep=0 probes=320 hits=220 wide=4 cpu_ns=19967000 wall_ns=19416033 alloc=785168
+    ma1944_test.go:151: MA1944 row corpus=ssa.tar mode=3 rep=0 probes=320 hits=220 wide=4 cpu_ns=24238000 wall_ns=22254159 alloc=5961952
+    ma1944_test.go:151: MA1944 row corpus=ssa.tar mode=4 rep=0 probes=320 hits=220 wide=4 cpu_ns=18371000 wall_ns=17966146 alloc=94448
+    ma1944_test.go:151: MA1944 row corpus=ssa.tar mode=1 rep=1 probes=320 hits=220 wide=4 cpu_ns=23284000 wall_ns=21828362 alloc=6652192
+    ma1944_test.go:151: MA1944 row corpus=ssa.tar mode=2 rep=1 probes=320 hits=220 wide=4 cpu_ns=18927000 wall_ns=18613934 alloc=785168
+    ma1944_test.go:151: MA1944 row corpus=ssa.tar mode=3 rep=1 probes=320 hits=220 wide=4 cpu_ns=29367000 wall_ns=24880507 alloc=5961968
+    ma1944_test.go:151: MA1944 row corpus=ssa.tar mode=4 rep=1 probes=320 hits=220 wide=4 cpu_ns=19140000 wall_ns=18630418 alloc=94448
+    ma1944_test.go:151: MA1944 row corpus=ssa.tar mode=0 rep=1 probes=320 hits=220 wide=4 cpu_ns=40707000 wall_ns=34283344 alloc=17829664
+    ma1944_test.go:151: MA1944 row corpus=ssa.tar mode=2 rep=2 probes=320 hits=220 wide=4 cpu_ns=18916000 wall_ns=18432980 alloc=785168
+    ma1944_test.go:151: MA1944 row corpus=ssa.tar mode=3 rep=2 probes=320 hits=220 wide=4 cpu_ns=26237000 wall_ns=23897531 alloc=5961936
+    ma1944_test.go:151: MA1944 row corpus=ssa.tar mode=4 rep=2 probes=320 hits=220 wide=4 cpu_ns=19815000 wall_ns=18946124 alloc=94448
+    ma1944_test.go:151: MA1944 row corpus=ssa.tar mode=0 rep=2 probes=320 hits=220 wide=4 cpu_ns=30783000 wall_ns=26245059 alloc=17829632
+    ma1944_test.go:151: MA1944 row corpus=ssa.tar mode=1 rep=2 probes=320 hits=220 wide=4 cpu_ns=25274000 wall_ns=23026739 alloc=6652320
+    ma1944_test.go:151: MA1944 row corpus=ssa.tar mode=3 rep=3 probes=320 hits=220 wide=4 cpu_ns=23804000 wall_ns=22235226 alloc=5961952
+    ma1944_test.go:151: MA1944 row corpus=ssa.tar mode=4 rep=3 probes=320 hits=220 wide=4 cpu_ns=18118000 wall_ns=17614066 alloc=94448
+    ma1944_test.go:151: MA1944 row corpus=ssa.tar mode=0 rep=3 probes=320 hits=220 wide=4 cpu_ns=35710000 wall_ns=28996460 alloc=17829424
+    ma1944_test.go:151: MA1944 row corpus=ssa.tar mode=1 rep=3 probes=320 hits=220 wide=4 cpu_ns=24109000 wall_ns=22061951 alloc=6652208
+    ma1944_test.go:151: MA1944 row corpus=ssa.tar mode=2 rep=3 probes=320 hits=220 wide=4 cpu_ns=19068000 wall_ns=18787594 alloc=785168
+    ma1944_test.go:151: MA1944 row corpus=ssa.tar mode=4 rep=4 probes=320 hits=220 wide=4 cpu_ns=18559000 wall_ns=18280110 alloc=94448
+    ma1944_test.go:151: MA1944 row corpus=ssa.tar mode=0 rep=4 probes=320 hits=220 wide=4 cpu_ns=30987000 wall_ns=26155024 alloc=17829472
+    ma1944_test.go:151: MA1944 row corpus=ssa.tar mode=1 rep=4 probes=320 hits=220 wide=4 cpu_ns=26577000 wall_ns=24737862 alloc=6652208
+    ma1944_test.go:151: MA1944 row corpus=ssa.tar mode=2 rep=4 probes=320 hits=220 wide=4 cpu_ns=19155000 wall_ns=18747965 alloc=785168
+    ma1944_test.go:151: MA1944 row corpus=ssa.tar mode=3 rep=4 probes=320 hits=220 wide=4 cpu_ns=23318000 wall_ns=21768278 alloc=5961952
+    ma1944_test.go:151: MA1944 row corpus=ssa.tar mode=0 rep=5 probes=320 hits=220 wide=4 cpu_ns=30624000 wall_ns=26202735 alloc=17829440
+    ma1944_test.go:151: MA1944 row corpus=ssa.tar mode=1 rep=5 probes=320 hits=220 wide=4 cpu_ns=23231000 wall_ns=21361964 alloc=6652192
+    ma1944_test.go:151: MA1944 row corpus=ssa.tar mode=2 rep=5 probes=320 hits=220 wide=4 cpu_ns=19260000 wall_ns=18953465 alloc=785168
+    ma1944_test.go:151: MA1944 row corpus=ssa.tar mode=3 rep=5 probes=320 hits=220 wide=4 cpu_ns=21873000 wall_ns=20446204 alloc=5961952
+    ma1944_test.go:151: MA1944 row corpus=ssa.tar mode=4 rep=5 probes=320 hits=220 wide=4 cpu_ns=18367000 wall_ns=17807868 alloc=94448
+=== RUN   TestMA1944NativeSketchQueryReuse/net-http.tar
+    ma1944_test.go:151: MA1944 row corpus=net-http.tar mode=0 rep=0 probes=320 hits=220 wide=4 cpu_ns=31370000 wall_ns=26322196 alloc=16218344
+    ma1944_test.go:151: MA1944 row corpus=net-http.tar mode=1 rep=0 probes=320 hits=220 wide=4 cpu_ns=20716000 wall_ns=19382571 alloc=6142296
+    ma1944_test.go:151: MA1944 row corpus=net-http.tar mode=2 rep=0 probes=320 hits=220 wide=4 cpu_ns=18655000 wall_ns=18328803 alloc=823112
+    ma1944_test.go:151: MA1944 row corpus=net-http.tar mode=3 rep=0 probes=320 hits=220 wide=4 cpu_ns=21516000 wall_ns=20155002 alloc=5452072
+    ma1944_test.go:151: MA1944 row corpus=net-http.tar mode=4 rep=0 probes=320 hits=220 wide=4 cpu_ns=17043000 wall_ns=16584374 alloc=132392
+    ma1944_test.go:151: MA1944 row corpus=net-http.tar mode=1 rep=1 probes=320 hits=220 wide=4 cpu_ns=23767000 wall_ns=21978813 alloc=6142296
+    ma1944_test.go:151: MA1944 row corpus=net-http.tar mode=2 rep=1 probes=320 hits=220 wide=4 cpu_ns=24233000 wall_ns=23609702 alloc=823112
+    ma1944_test.go:151: MA1944 row corpus=net-http.tar mode=3 rep=1 probes=320 hits=220 wide=4 cpu_ns=21371000 wall_ns=19940598 alloc=5452056
+    ma1944_test.go:151: MA1944 row corpus=net-http.tar mode=4 rep=1 probes=320 hits=220 wide=4 cpu_ns=17954000 wall_ns=17531752 alloc=132392
+    ma1944_test.go:151: MA1944 row corpus=net-http.tar mode=0 rep=1 probes=320 hits=220 wide=4 cpu_ns=30382000 wall_ns=26500758 alloc=16218296
+    ma1944_test.go:151: MA1944 row corpus=net-http.tar mode=2 rep=2 probes=320 hits=220 wide=4 cpu_ns=20733000 wall_ns=19555883 alloc=823112
+    ma1944_test.go:151: MA1944 row corpus=net-http.tar mode=3 rep=2 probes=320 hits=220 wide=4 cpu_ns=23135000 wall_ns=20894228 alloc=5452072
+    ma1944_test.go:151: MA1944 row corpus=net-http.tar mode=4 rep=2 probes=320 hits=220 wide=4 cpu_ns=17421000 wall_ns=17097538 alloc=132392
+    ma1944_test.go:151: MA1944 row corpus=net-http.tar mode=0 rep=2 probes=320 hits=220 wide=4 cpu_ns=30452000 wall_ns=25991221 alloc=16218328
+    ma1944_test.go:151: MA1944 row corpus=net-http.tar mode=1 rep=2 probes=320 hits=220 wide=4 cpu_ns=22099000 wall_ns=20713187 alloc=6142312
+    ma1944_test.go:151: MA1944 row corpus=net-http.tar mode=3 rep=3 probes=320 hits=220 wide=4 cpu_ns=34370000 wall_ns=29863055 alloc=5452056
+    ma1944_test.go:151: MA1944 row corpus=net-http.tar mode=4 rep=3 probes=320 hits=220 wide=4 cpu_ns=18831000 wall_ns=18113489 alloc=132392
+    ma1944_test.go:151: MA1944 row corpus=net-http.tar mode=0 rep=3 probes=320 hits=220 wide=4 cpu_ns=32941000 wall_ns=28106774 alloc=16218328
+    ma1944_test.go:151: MA1944 row corpus=net-http.tar mode=1 rep=3 probes=320 hits=220 wide=4 cpu_ns=22426000 wall_ns=20694023 alloc=6142312
+    ma1944_test.go:151: MA1944 row corpus=net-http.tar mode=2 rep=3 probes=320 hits=220 wide=4 cpu_ns=20588000 wall_ns=20142026 alloc=823112
+    ma1944_test.go:151: MA1944 row corpus=net-http.tar mode=4 rep=4 probes=320 hits=220 wide=4 cpu_ns=18423000 wall_ns=18073889 alloc=132392
+    ma1944_test.go:151: MA1944 row corpus=net-http.tar mode=0 rep=4 probes=320 hits=220 wide=4 cpu_ns=34769000 wall_ns=29818378 alloc=16218344
+    ma1944_test.go:151: MA1944 row corpus=net-http.tar mode=1 rep=4 probes=320 hits=220 wide=4 cpu_ns=21534000 wall_ns=19951398 alloc=6142296
+    ma1944_test.go:151: MA1944 row corpus=net-http.tar mode=2 rep=4 probes=320 hits=220 wide=4 cpu_ns=19099000 wall_ns=18692051 alloc=823112
+    ma1944_test.go:151: MA1944 row corpus=net-http.tar mode=3 rep=4 probes=320 hits=220 wide=4 cpu_ns=25185000 wall_ns=23049296 alloc=5452056
+    ma1944_test.go:151: MA1944 row corpus=net-http.tar mode=0 rep=5 probes=320 hits=220 wide=4 cpu_ns=32704000 wall_ns=27385993 alloc=16218552
+    ma1944_test.go:151: MA1944 row corpus=net-http.tar mode=1 rep=5 probes=320 hits=220 wide=4 cpu_ns=22520000 wall_ns=20425799 alloc=6142312
+    ma1944_test.go:151: MA1944 row corpus=net-http.tar mode=2 rep=5 probes=320 hits=220 wide=4 cpu_ns=18232000 wall_ns=17811293 alloc=823112
+    ma1944_test.go:151: MA1944 row corpus=net-http.tar mode=3 rep=5 probes=320 hits=220 wide=4 cpu_ns=27081000 wall_ns=24695643 alloc=5452072
+    ma1944_test.go:151: MA1944 row corpus=net-http.tar mode=4 rep=5 probes=320 hits=220 wide=4 cpu_ns=17568000 wall_ns=17042375 alloc=132392
+=== RUN   TestMA1944NativeSketchQueryReuse/stdlib-extra.tar
+    ma1944_test.go:151: MA1944 row corpus=stdlib-extra.tar mode=0 rep=0 probes=320 hits=220 wide=4 cpu_ns=34532000 wall_ns=28263616 alloc=16713448
+    ma1944_test.go:151: MA1944 row corpus=stdlib-extra.tar mode=1 rep=0 probes=320 hits=220 wide=4 cpu_ns=22174000 wall_ns=20131746 alloc=6303656
+    ma1944_test.go:151: MA1944 row corpus=stdlib-extra.tar mode=2 rep=0 probes=320 hits=220 wide=4 cpu_ns=26812000 wall_ns=26404374 alloc=813448
+    ma1944_test.go:151: MA1944 row corpus=stdlib-extra.tar mode=3 rep=0 probes=320 hits=220 wide=4 cpu_ns=20214000 wall_ns=18686242 alloc=5613400
+    ma1944_test.go:151: MA1944 row corpus=stdlib-extra.tar mode=4 rep=0 probes=320 hits=220 wide=4 cpu_ns=16007000 wall_ns=15619320 alloc=122728
+    ma1944_test.go:151: MA1944 row corpus=stdlib-extra.tar mode=1 rep=1 probes=320 hits=220 wide=4 cpu_ns=22168000 wall_ns=20002244 alloc=6303656
+    ma1944_test.go:151: MA1944 row corpus=stdlib-extra.tar mode=2 rep=1 probes=320 hits=220 wide=4 cpu_ns=16919000 wall_ns=16551004 alloc=813448
+    ma1944_test.go:151: MA1944 row corpus=stdlib-extra.tar mode=3 rep=1 probes=320 hits=220 wide=4 cpu_ns=19154000 wall_ns=18049573 alloc=5613416
+    ma1944_test.go:151: MA1944 row corpus=stdlib-extra.tar mode=4 rep=1 probes=320 hits=220 wide=4 cpu_ns=16990000 wall_ns=16502070 alloc=122728
+    ma1944_test.go:151: MA1944 row corpus=stdlib-extra.tar mode=0 rep=1 probes=320 hits=220 wide=4 cpu_ns=31794000 wall_ns=27284040 alloc=16713384
+    ma1944_test.go:151: MA1944 row corpus=stdlib-extra.tar mode=2 rep=2 probes=320 hits=220 wide=4 cpu_ns=20041000 wall_ns=18789226 alloc=813448
+    ma1944_test.go:151: MA1944 row corpus=stdlib-extra.tar mode=3 rep=2 probes=320 hits=220 wide=4 cpu_ns=25028000 wall_ns=21907115 alloc=5613400
+    ma1944_test.go:151: MA1944 row corpus=stdlib-extra.tar mode=4 rep=2 probes=320 hits=220 wide=4 cpu_ns=17813000 wall_ns=16828262 alloc=122728
+    ma1944_test.go:151: MA1944 row corpus=stdlib-extra.tar mode=0 rep=2 probes=320 hits=220 wide=4 cpu_ns=33304000 wall_ns=27580446 alloc=16713464
+    ma1944_test.go:151: MA1944 row corpus=stdlib-extra.tar mode=1 rep=2 probes=320 hits=220 wide=4 cpu_ns=22554000 wall_ns=20477612 alloc=6303640
+    ma1944_test.go:151: MA1944 row corpus=stdlib-extra.tar mode=3 rep=3 probes=320 hits=220 wide=4 cpu_ns=20589000 wall_ns=19209214 alloc=5613400
+    ma1944_test.go:151: MA1944 row corpus=stdlib-extra.tar mode=4 rep=3 probes=320 hits=220 wide=4 cpu_ns=16675000 wall_ns=16173946 alloc=122728
+    ma1944_test.go:151: MA1944 row corpus=stdlib-extra.tar mode=0 rep=3 probes=320 hits=220 wide=4 cpu_ns=40862000 wall_ns=34013932 alloc=16713432
+    ma1944_test.go:151: MA1944 row corpus=stdlib-extra.tar mode=1 rep=3 probes=320 hits=220 wide=4 cpu_ns=24958000 wall_ns=22278801 alloc=6303656
+    ma1944_test.go:151: MA1944 row corpus=stdlib-extra.tar mode=2 rep=3 probes=320 hits=220 wide=4 cpu_ns=18189000 wall_ns=17537771 alloc=813448
+    ma1944_test.go:151: MA1944 row corpus=stdlib-extra.tar mode=4 rep=4 probes=320 hits=220 wide=4 cpu_ns=17277000 wall_ns=16850305 alloc=122728
+    ma1944_test.go:151: MA1944 row corpus=stdlib-extra.tar mode=0 rep=4 probes=320 hits=220 wide=4 cpu_ns=38691000 wall_ns=32900484 alloc=16713416
+    ma1944_test.go:151: MA1944 row corpus=stdlib-extra.tar mode=1 rep=4 probes=320 hits=220 wide=4 cpu_ns=151556000 wall_ns=125461320 alloc=6303656
+    ma1944_test.go:151: MA1944 row corpus=stdlib-extra.tar mode=2 rep=4 probes=320 hits=220 wide=4 cpu_ns=97511000 wall_ns=93137797 alloc=813448
+    ma1944_test.go:151: MA1944 row corpus=stdlib-extra.tar mode=3 rep=4 probes=320 hits=220 wide=4 cpu_ns=36687000 wall_ns=33616693 alloc=5613400
+    ma1944_test.go:151: MA1944 row corpus=stdlib-extra.tar mode=0 rep=5 probes=320 hits=220 wide=4 cpu_ns=39598000 wall_ns=34701078 alloc=16713384
+    ma1944_test.go:151: MA1944 row corpus=stdlib-extra.tar mode=1 rep=5 probes=320 hits=220 wide=4 cpu_ns=32412000 wall_ns=28053939 alloc=6303672
+    ma1944_test.go:151: MA1944 row corpus=stdlib-extra.tar mode=2 rep=5 probes=320 hits=220 wide=4 cpu_ns=16631000 wall_ns=16668191 alloc=813448
+    ma1944_test.go:151: MA1944 row corpus=stdlib-extra.tar mode=3 rep=5 probes=320 hits=220 wide=4 cpu_ns=40583000 wall_ns=37835927 alloc=5613384
+    ma1944_test.go:151: MA1944 row corpus=stdlib-extra.tar mode=4 rep=5 probes=320 hits=220 wide=4 cpu_ns=18372000 wall_ns=17674497 alloc=122728
+--- PASS: TestMA1944NativeSketchQueryReuse (4.57s)
+    --- PASS: TestMA1944NativeSketchQueryReuse/ssa.tar (1.35s)
+    --- PASS: TestMA1944NativeSketchQueryReuse/net-http.tar (1.62s)
+    --- PASS: TestMA1944NativeSketchQueryReuse/stdlib-extra.tar (1.61s)
+PASS
+ok  	command-line-arguments	4.581s

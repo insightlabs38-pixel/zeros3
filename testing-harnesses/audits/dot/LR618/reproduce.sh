@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
-[[ $# == 4 ]] || { echo "usage: $0 REPO AUDIT_REF FRESH_WORK {1940|1941|1942}" >&2; exit 2; }
+[[ $# == 4 ]] || { echo "usage: $0 REPO AUDIT_REF FRESH_WORK {1940|1941|1942|1944}" >&2; exit 2; }
 repo="$(realpath "$1")"; ref="$2"; work="$(realpath -m "$3")"; mode="$4"
-case "$mode" in 1940|1941|1942) ;; *) exit 2 ;; esac
+case "$mode" in 1940|1941|1942|1944) ;; *) exit 2 ;; esac
 [[ ! -e "$work" ]] || exit 2
 export GOTOOLCHAIN=local GOMAXPROCS=2 GOGC=72 GOMEMLIMIT=3000MiB GOFLAGS="-p=1 -buildvcs=false"
 [[ "$(go version)" == 'go version go1.27.0 linux/'* ]] || exit 2
@@ -15,7 +15,8 @@ test "$(git hash-object zeros3.go)" = 5823528b8c2670ef6a7b602fae92f91b3bad5fd9
 cp zeros3.go baseline.go
 transform MA1937 baseline.go
 gofmt -w zeros3.go
-if [[ "$mode" == 1940 ]];then transform MA1938; gofmt -w zeros3.go; transform MA1940; fi
+if [[ "$mode" == 1940 || "$mode" == 1944 ]];then transform MA1938; gofmt -w zeros3.go; transform MA1940; fi
+if [[ "$mode" == 1944 ]];then gofmt -w zeros3.go; transform MA1944; fi
 if [[ "$mode" == 1941 ]];then transform MA1941; fi
 read_audit "MA$mode/ma${mode}_test.go" >experiment_test.go
 gofmt -w zeros3.go experiment_test.go
@@ -30,5 +31,6 @@ sha256sum -c <<'CHECK'
 4b522e40fa52f5a0dc5533e844a7dc0b4916bf63c512e1024ae6b55e96b0e1dc  stdlib-extra.tar
 CHECK
 export MA1940_CORPORA="$work/ssa.tar:$work/net-http.tar:$work/stdlib-extra.tar"
+export MA1944_CORPORA="$MA1940_CORPORA"
 export MA1942_CORPORA="$MA1940_CORPORA" MA1941_CORPUS="$work/ssa.tar"
 go test -short -v -count=1 -run "^TestMA$mode" -timeout=150s zeros3.go experiment_test.go
