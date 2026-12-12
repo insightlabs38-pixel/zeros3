@@ -1,8 +1,8 @@
 # DF82 state
 
-- Owner token: df84-1797094634-7253 (recovery by the DF84/DF85 designated integrator; previous owner df82-1797066144-23545, lease expired 2026-12-12T14:54Z unrenewed)
-- Role: DF82 contributor and DF82/DF83 integrator (incremental reachability, closure accounting, mutation capture, audit execution). Partner: DF83 (DF83_READY d9cd31879, candidate 8e6f04fa8). Integration: research/df82-83-integration.
+- Owner token: released
+- Role: DF82 contributor and DF82/DF83 integrator. Recovered and closed by the DF84/DF85 designated integrator after the lease expired.
 - Baseline: research/next 4074ce8cc838b1dfee37962979978d1adcefa1ea (DF80_COMPLETE DF81_COMPLETE DF80_DF81_INTEGRATED)
-- Lease: active until 2026-12-12T17:57Z (UTC); recovery in progress: registering the five DF83 env-gated harness tests in z4/t1/skip-policy.tsv (authorized by the owner in the DF84 prompt) and rerunning only those under the strict retired lane.
-- Checkpoint: DF82_READY candidate 1e00674ad (DF82_READY c72550a4c on research/df82; repairs d361add8b). Integrated with DF83_READY on research/df82-83-integration 3580a74b8. validate.sh fast PASS and the combined affected-subsystem regression PASS (on bb4ba4c4c, before the repair); validate.sh authority: native lane PASS, retired lane found 2 failures (DF82 audit window + a test racing an offline command: repaired, affected coverage retested PASS on 3580a74b8; DF55DeepVerifyFaults: pre-existing load flake, pin alike) and 5 unexpected skips. See DF82/raw/validation.txt.
-- Remaining (not published to research/next): the strict authority gate rejects DF83's five env-gated harness tests (TestDF83Oracle, TestDF83Pass, TestDF83Foreground, TestDF83HTTPReads, TestDF83PresetTrials in zeros3_df83_bench_test.go) as unexpected skips. Register them in testing-harnesses/z4/t1/skip-policy.tsv (as the DF75-78 integrations did) or move the harness out of the root package; both need explicit owner approval (refused in the unattended session). Then rerun only those five tests under the strict retired lane, publish 3580a74b8 + receipts to research/next (non-forced fast-forward from 4074ce8c) and close both STATEs with DF82_COMPLETE DF83_COMPLETE DF82_DF83_INTEGRATED.
+- Lease: released.
+- Status: DF82_COMPLETE DF83_COMPLETE DF82_DF83_INTEGRATED. Integrated tree 3580a74b8 (DF82_READY candidate 1e00674ad, DF83_READY candidate 8e6f04fa8) plus the five DF83 skip-policy entries; published to research/next. Validation and its limits: raw/validation.txt.
+- Remaining: none (future work in IDEAS.md).

@@ -49,3 +49,13 @@ the audit decision and one DF82 test.
 ## Outcome: NOT PUBLISHED. The strict authority gate still fails on DF83's five env-gated harness tests (unexpected skips) until
 ## they are registered in z4/t1/skip-policy.tsv or the harness leaves the root package; both need explicit approval. After that, only
 ## those five tests need the strict retired lane again.
+
+## Recovery by the DF84/DF85 designated integrator (DF82 lease expired 2026-12-12T14:54Z unrenewed)
+## The owner's DF84 prompt authorized registering DF83's five benchmark-only env gates in z4/t1/skip-policy.tsv after checking them:
+## each skips only when its ZEROS3_DF83_* input is unset and is a measurement harness (zeros3_df83_bench_test.go header: "DF83 measurement
+## harness"); DF83's correctness tests (zeros3_df83_test.go) are not gated. No other entry, selector or baseline changed.
+## Tree d8f6040dc (3580a74b8 + receipts + the five policy lines); only those five cases, strict retired lane:
+t1run authority (subset, strict): 5 selected of 2529, 5 fresh, 0 reused: 5 skip; 0 unexpected skips, 0 failing; bin=2084dcc2bbba id=6bf4a6db run=20261212T165811Z-10fda045d7c7
+## Outcome: published (non-forced fast-forward of research/next from 4074ce8c). Not a fully green final authority run: the retired lane's
+## TestDF55DeepVerifyFaults load flake (pin alike) and the pre-repair evidence above stand as recorded; the 1,072-test combined selection
+## and full qualification were not replayed (per the owner's recovery instructions).

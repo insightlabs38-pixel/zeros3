@@ -47,7 +47,8 @@
   usage equalled the full walk and the final audit matched. DF83 mixed load: PUT p99 4.70 → 2.22 ms, GET p99 369 → 249 µs.
 - fast PASS; combined regression native PASS, retire-all PASS but for a process-wide heap bound polluted by other tests (isolated PASS).
   The authority stage found a DF82 audit window and a test that raced an offline command; both repaired and retested (affected coverage).
-  **Not published:** the strict gate rejects DF83's five env-gated harness tests until they are registered (needs approval).
+  Recovery (DF84/DF85 integrator, owner-authorized): DF83's five env-gated harness tests registered in the skip policy; those five
+  strict retired-lane cases 5 skip, 0 unexpected, 0 failing. Published to research/next. Not a fully green final authority run (see raw).
 
 ## Not done / limits
 - Dead-file discovery, loose record pieces and placement plans stay O(store) per pass (IDEAS D82-I1..I3). No persisted graph: a restart
