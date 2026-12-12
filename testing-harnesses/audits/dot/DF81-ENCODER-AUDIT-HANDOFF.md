@@ -95,7 +95,7 @@ Check exact packed bytes and decode before comparing optimizer time.
   [MA2099](ma2099) improves isolated cut bookkeeping without changing
   any boundary; that is not an ingest performance result.
 
-## Latest qualified reader bundle
+## Qualified reader-only bundle
 
 - [MA2108](ma2108/) is the newest combined patch. It takes MA2095's
   stricter cutoff, [MA2105](ma2105/) lazy pin prefetch work, and
@@ -105,3 +105,13 @@ Check exact packed bytes and decode before comparing optimizer time.
 - [MA2103–04](ma2103/) measured 192 KiB less idle Go heap per real
   opened store and tested cold/partial cache growth separately.
   [MA2109](ma2109/) tests independent journal scratch and is not included.
+
+## Qualified reader, journal and source bundle
+
+[MA2118](ma2118/) combines MA2108's reader portfolio with the
+[verified journal binding](ma2113/) and [one-copy producer identity](ma2117/)
+patches. Apply to pristine DF81 instead of stacking stamped artifacts.
+Exact sealed replay, 54 signed responses, 14 focus groups, 12 race
+groups, both Linux builds, and clean portable application passed.
+Per-scenario allocations are in the component reports, not a single
+end-to-end performance claim.

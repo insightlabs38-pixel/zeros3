@@ -1,0 +1,45 @@
+MA2118 pinned DF81 reader, journal and producer portfolio; run.exit=0
+144 proof envelope/layout rows identical; 54 exact signed responses.
+Focus:
+--- PASS: TestMA2053ReleaseEnvelopeAndLayout (6.09s)
+--- PASS: TestMA2063SignedReleaseLifecycle (2.32s)
+--- PASS: TestMA2070DictionaryViewShape (0.00s)
+--- PASS: TestMA2078NativeFrameBudget (0.97s)
+--- PASS: TestMA2087OffsetWidthBoundaries (0.00s)
+--- PASS: TestMA2095AuthorityPieceCapsAndIdentity (0.02s)
+--- PASS: TestMA2105LazyPinWorkerExact (0.01s)
+--- PASS: TestMA2106BoundedLazyHistories (0.00s)
+--- PASS: TestMA2113SealedJ1Exact (0.03s)
+--- PASS: TestMA2117ProducerStampedSourceExact (0.04s)
+--- PASS: TestDF40SealConcurrent (0.10s)
+--- PASS: TestDF42WindowedShared (5.77s)
+--- PASS: TestDF45ProducerIdentity (3.95s)
+--- PASS: TestDF50ConcurrentPurge (0.05s)
+Race:
+--- PASS: TestMA2063SignedReleaseLifecycle (27.64s)
+--- PASS: TestMA2070DictionaryViewShape (0.02s)
+--- PASS: TestMA2078NativeFrameBudget (15.34s)
+--- PASS: TestMA2087OffsetWidthBoundaries (0.00s)
+--- PASS: TestMA2095AuthorityPieceCapsAndIdentity (0.25s)
+--- PASS: TestMA2105LazyPinWorkerExact (0.06s)
+--- PASS: TestMA2106BoundedLazyHistories (0.03s)
+--- PASS: TestMA2113SealedJ1Exact (0.16s)
+--- PASS: TestMA2117ProducerStampedSourceExact (0.06s)
+--- PASS: TestDF40SealConcurrent (0.66s)
+--- PASS: TestDF42WindowedShared (77.49s)
+--- PASS: TestDF50ConcurrentPurge (0.16s)
+Linux builds:
+amd64 1f199203f812867b032317114450dd6327e362d496b14ebd5cb98499f50caa47
+arm64 ef45de193633d5f4b9b16196da90fe87ac4a81217a890492e46dc3ad9f24c708
+Fresh pinned application:
+patching file zeros3.go
+patching file zeros3_df42_test.go
+c4c95cb1c8e3e2258ebd7fbc8a1d4d29409b61a5
+e94c9ffeb7ff6e0edba7010c5b7e0e0d20f33bcd
+Raw log SHA-256:
+dea651932dd57e3d0d1a0084bd853b4c6675764733f02bce81f960588732c092  raw/focus.log
+7a378de86b7d52cb2571a08766f637bc581685303963d76d14d9b0279acbcb1d  raw/race.log
+177d4174bee117457be4d8eef941f3a5d2d49983d45662edfa647da9763db22b  raw/build-amd64.log
+85be016c47a19607f132d52a2a3213b3263846f5b9c8ba12fcac6294acccdc73  raw/build-arm64.log
+26adaec0b08f0118cb6c66efddd5bc3e76adee62446271f6f087928538a75a99  raw/portable-stage.log
+ce8506f60292e4eb251dade957863cbf03d050d398ac662c801aaf9036500c60  raw/producer.log
