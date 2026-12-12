@@ -1,0 +1,10 @@
+=== RUN   TestMA2364RefreshKeptPackAfterRetention
+=== RUN   TestMA2364RefreshKeptPackAfterRetention/refresh-false
+    ma2364_test.go:170: MA2364 refresh=false automatic=false offloaded=1 physical_before=53248 stub=8192
+=== RUN   TestMA2364RefreshKeptPackAfterRetention/refresh-true
+    ma2364_test.go:170: MA2364 refresh=true automatic=true offloaded=1 physical_before=53248 stub=8192
+--- PASS: TestMA2364RefreshKeptPackAfterRetention (0.03s)
+    --- PASS: TestMA2364RefreshKeptPackAfterRetention/refresh-false (0.02s)
+    --- PASS: TestMA2364RefreshKeptPackAfterRetention/refresh-true (0.01s)
+PASS
+ok  	zeros3	0.044s
