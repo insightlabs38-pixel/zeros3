@@ -1,0 +1,28 @@
+=== RUN   TestMA2098NativePieceGeometryLedger
+    ma2098_test.go:83: MA2098 row family=curl kind=pin-input item="archive-0" bytes=4250332 pieces=62 geometry=variable
+    ma2098_test.go:83: MA2098 row family=curl kind=pin-input item="archive-1" bytes=4164379 pieces=69 geometry=variable
+    ma2098_test.go:83: MA2098 row family=curl kind=pin-input item="archive-2" bytes=4176617 pieces=53 geometry=variable
+    ma2098_test.go:83: MA2098 row family=curl kind=pin-input item="archive-3" bytes=4182287 pieces=63 geometry=variable
+    ma2098_test.go:123: MA2098 row family=curl kind=delta-envelope item="lib/vtls/openssl.c" bytes=7028 pieces=1 geometry=singleton
+    ma2098_test.go:123: MA2098 row family=curl kind=delta-envelope item="lib/ftp.c" bytes=2559 pieces=1 geometry=singleton
+    ma2098_test.go:123: MA2098 row family=curl kind=delta-envelope item="lib/vssh/libssh2.c" bytes=2266 pieces=1 geometry=singleton
+    ma2098_test.go:123: MA2098 row family=curl kind=delta-envelope item="lib/vtls/schannel_verify.c" bytes=491 pieces=1 geometry=singleton
+    ma2098_test.go:83: MA2098 row family=nginx kind=pin-input item="archive-0" bytes=1112471 pieces=17 geometry=variable
+    ma2098_test.go:83: MA2098 row family=nginx kind=pin-input item="archive-1" bytes=1260179 pieces=15 geometry=variable
+    ma2098_test.go:83: MA2098 row family=nginx kind=pin-input item="archive-2" bytes=1280111 pieces=21 geometry=variable
+    ma2098_test.go:83: MA2098 row family=nginx kind=pin-input item="archive-3" bytes=1284562 pieces=24 geometry=variable
+    ma2098_test.go:123: MA2098 row family=nginx kind=delta-envelope item="src/http/ngx_http_upstream.c" bytes=771 pieces=1 geometry=singleton
+    ma2098_test.go:123: MA2098 row family=nginx kind=delta-envelope item="src/event/ngx_event_openssl.c" bytes=513 pieces=1 geometry=singleton
+    ma2098_test.go:123: MA2098 row family=nginx kind=delta-envelope item="src/http/v2/ngx_http_v2.c" bytes=1099 pieces=1 geometry=singleton
+    ma2098_test.go:123: MA2098 row family=nginx kind=delta-envelope item="src/http/v3/ngx_http_v3_parse.c" bytes=154 pieces=1 geometry=singleton
+    ma2098_test.go:83: MA2098 row family=zstd kind=pin-input item="archive-0" bytes=2178759 pieces=31 geometry=variable
+    ma2098_test.go:83: MA2098 row family=zstd kind=pin-input item="archive-1" bytes=2386533 pieces=38 geometry=variable
+    ma2098_test.go:83: MA2098 row family=zstd kind=pin-input item="archive-2" bytes=2425452 pieces=38 geometry=variable
+    ma2098_test.go:83: MA2098 row family=zstd kind=pin-input item="archive-3" bytes=2451884 pieces=37 geometry=variable
+    ma2098_test.go:123: MA2098 row family=zstd kind=delta-envelope item="lib/compress/zstd_compress.c" bytes=13278 pieces=2 geometry=uniform
+    ma2098_test.go:123: MA2098 row family=zstd kind=delta-envelope item="tests/fuzzer.c" bytes=3454 pieces=1 geometry=singleton
+    ma2098_test.go:123: MA2098 row family=zstd kind=delta-envelope item="lib/zstd.h" bytes=4565 pieces=1 geometry=singleton
+    ma2098_test.go:123: MA2098 row family=zstd kind=delta-envelope item="tests/fullbench.c" bytes=4686 pieces=1 geometry=singleton
+--- PASS: TestMA2098NativePieceGeometryLedger (1.19s)
+PASS
+ok  	zeros3	1.212s
