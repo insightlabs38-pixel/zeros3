@@ -1,0 +1,84 @@
+=== RUN   TestMA2171IncrementalValidatedGenerationReuse
+=== RUN   TestMA2171IncrementalValidatedGenerationReuse/1
+    ma2171_test.go:121: MA2171 row pieces=1 rep=0 mode=0 commits=64 groups=1 alloc=423952 cpu=5358000 wall=29971646 sync_wall=24982842 sync_calls=65
+    ma2171_test.go:121: MA2171 row pieces=1 rep=0 mode=1 commits=64 groups=1 alloc=420928 cpu=6496000 wall=30837491 sync_wall=25545108 sync_calls=65
+    ma2171_test.go:121: MA2171 row pieces=1 rep=1 mode=1 commits=64 groups=1 alloc=420880 cpu=5026000 wall=27017815 sync_wall=22803975 sync_calls=65
+    ma2171_test.go:121: MA2171 row pieces=1 rep=1 mode=0 commits=64 groups=1 alloc=423952 cpu=5913000 wall=30477509 sync_wall=25725019 sync_calls=65
+    ma2171_test.go:121: MA2171 row pieces=1 rep=2 mode=0 commits=64 groups=1 alloc=423952 cpu=5152000 wall=27687550 sync_wall=23392397 sync_calls=65
+    ma2171_test.go:121: MA2171 row pieces=1 rep=2 mode=1 commits=64 groups=1 alloc=430680 cpu=5484000 wall=26588727 sync_wall=21875941 sync_calls=65
+    ma2171_test.go:121: MA2171 row pieces=1 rep=3 mode=1 commits=64 groups=1 alloc=430904 cpu=7767000 wall=30132869 sync_wall=25778130 sync_calls=65
+    ma2171_test.go:121: MA2171 row pieces=1 rep=3 mode=0 commits=64 groups=1 alloc=423952 cpu=5474000 wall=28413355 sync_wall=23963626 sync_calls=65
+    ma2171_test.go:121: MA2171 row pieces=1 rep=4 mode=0 commits=64 groups=1 alloc=423920 cpu=5314000 wall=27915099 sync_wall=23112934 sync_calls=65
+    ma2171_test.go:121: MA2171 row pieces=1 rep=4 mode=1 commits=64 groups=1 alloc=420928 cpu=5985000 wall=30342579 sync_wall=25304112 sync_calls=65
+    ma2171_test.go:121: MA2171 row pieces=1 rep=5 mode=1 commits=64 groups=1 alloc=430872 cpu=5614000 wall=27459065 sync_wall=22664414 sync_calls=65
+    ma2171_test.go:121: MA2171 row pieces=1 rep=5 mode=0 commits=64 groups=1 alloc=423952 cpu=5060000 wall=26849756 sync_wall=22394574 sync_calls=65
+    ma2171_test.go:121: MA2171 row pieces=1 rep=6 mode=0 commits=64 groups=1 alloc=423952 cpu=5394000 wall=28619175 sync_wall=24396432 sync_calls=65
+    ma2171_test.go:121: MA2171 row pieces=1 rep=6 mode=1 commits=64 groups=1 alloc=421136 cpu=5593000 wall=32936399 sync_wall=28272325 sync_calls=65
+=== RUN   TestMA2171IncrementalValidatedGenerationReuse/64
+    ma2171_test.go:121: MA2171 row pieces=64 rep=0 mode=0 commits=64 groups=1 alloc=3257920 cpu=13099000 wall=42826965 sync_wall=31190559 sync_calls=65
+    ma2171_test.go:121: MA2171 row pieces=64 rep=0 mode=1 commits=64 groups=1 alloc=3089272 cpu=15372000 wall=45362605 sync_wall=33848995 sync_calls=65
+    ma2171_test.go:121: MA2171 row pieces=64 rep=1 mode=1 commits=64 groups=1 alloc=3089496 cpu=15873000 wall=47416924 sync_wall=34452307 sync_calls=65
+    ma2171_test.go:121: MA2171 row pieces=64 rep=1 mode=0 commits=64 groups=1 alloc=3258128 cpu=13460000 wall=46864811 sync_wall=35895260 sync_calls=65
+    ma2171_test.go:121: MA2171 row pieces=64 rep=2 mode=0 commits=64 groups=1 alloc=3258648 cpu=15119000 wall=44408316 sync_wall=31988690 sync_calls=65
+    ma2171_test.go:121: MA2171 row pieces=64 rep=2 mode=1 commits=64 groups=1 alloc=3089080 cpu=12611000 wall=42733054 sync_wall=32274901 sync_calls=65
+    ma2171_test.go:121: MA2171 row pieces=64 rep=3 mode=1 commits=64 groups=1 alloc=3089080 cpu=13646000 wall=45411920 sync_wall=34040712 sync_calls=65
+    ma2171_test.go:121: MA2171 row pieces=64 rep=3 mode=0 commits=64 groups=1 alloc=3266376 cpu=15312000 wall=56917581 sync_wall=43977130 sync_calls=65
+    ma2171_test.go:121: MA2171 row pieces=64 rep=4 mode=0 commits=64 groups=1 alloc=3257904 cpu=17012000 wall=57070002 sync_wall=41793999 sync_calls=65
+    ma2171_test.go:121: MA2171 row pieces=64 rep=4 mode=1 commits=64 groups=1 alloc=3088560 cpu=14970000 wall=52346156 sync_wall=39604025 sync_calls=65
+    ma2171_test.go:121: MA2171 row pieces=64 rep=5 mode=1 commits=64 groups=1 alloc=3097760 cpu=14287000 wall=43643302 sync_wall=32232798 sync_calls=65
+    ma2171_test.go:121: MA2171 row pieces=64 rep=5 mode=0 commits=64 groups=1 alloc=3258424 cpu=12862000 wall=45619683 sync_wall=34228684 sync_calls=65
+    ma2171_test.go:121: MA2171 row pieces=64 rep=6 mode=0 commits=64 groups=1 alloc=3178944 cpu=126252000 wall=172868848 sync_wall=62472872 sync_calls=65
+    ma2171_test.go:121: MA2171 row pieces=64 rep=6 mode=1 commits=64 groups=1 alloc=3088832 cpu=100060000 wall=145846461 sync_wall=58956285 sync_calls=65
+=== RUN   TestMA2171IncrementalValidatedGenerationReuse/1024
+    ma2171_test.go:121: MA2171 row pieces=1024 rep=0 mode=0 commits=12 groups=2 alloc=8849592 cpu=35846000 wall=46272933 sync_wall=10139689 sync_calls=15
+    ma2171_test.go:121: MA2171 row pieces=1024 rep=0 mode=1 commits=12 groups=2 alloc=8407488 cpu=26629000 wall=34824573 sync_wall=9700954 sync_calls=15
+    ma2171_test.go:121: MA2171 row pieces=1024 rep=1 mode=1 commits=12 groups=2 alloc=8398824 cpu=41987000 wall=50933467 sync_wall=10929091 sync_calls=15
+    ma2171_test.go:121: MA2171 row pieces=1024 rep=1 mode=0 commits=12 groups=2 alloc=8849384 cpu=31027000 wall=40933545 sync_wall=10501403 sync_calls=15
+    ma2171_test.go:121: MA2171 row pieces=1024 rep=2 mode=0 commits=12 groups=2 alloc=8849832 cpu=31122000 wall=44172001 sync_wall=12044811 sync_calls=15
+    ma2171_test.go:121: MA2171 row pieces=1024 rep=2 mode=1 commits=12 groups=2 alloc=8399272 cpu=32395000 wall=42286057 sync_wall=10880103 sync_calls=15
+    ma2171_test.go:121: MA2171 row pieces=1024 rep=3 mode=1 commits=12 groups=2 alloc=8407264 cpu=26754000 wall=36396651 sync_wall=10464998 sync_calls=15
+    ma2171_test.go:121: MA2171 row pieces=1024 rep=3 mode=0 commits=12 groups=2 alloc=8849608 cpu=25657000 wall=36281697 sync_wall=11817541 sync_calls=15
+    ma2171_test.go:121: MA2171 row pieces=1024 rep=4 mode=0 commits=12 groups=2 alloc=8849832 cpu=23456000 wall=33668290 sync_wall=10490530 sync_calls=15
+    ma2171_test.go:121: MA2171 row pieces=1024 rep=4 mode=1 commits=12 groups=2 alloc=8399240 cpu=65628000 wall=79326368 sync_wall=12267577 sync_calls=15
+    ma2171_test.go:121: MA2171 row pieces=1024 rep=5 mode=1 commits=12 groups=2 alloc=8399272 cpu=26726000 wall=40432325 sync_wall=11159873 sync_calls=15
+    ma2171_test.go:121: MA2171 row pieces=1024 rep=5 mode=0 commits=12 groups=2 alloc=8849832 cpu=28673000 wall=37403525 sync_wall=10099167 sync_calls=15
+    ma2171_test.go:121: MA2171 row pieces=1024 rep=6 mode=0 commits=12 groups=2 alloc=8858048 cpu=24215000 wall=34233097 sync_wall=10805934 sync_calls=15
+    ma2171_test.go:121: MA2171 row pieces=1024 rep=6 mode=1 commits=12 groups=2 alloc=8398824 cpu=25130000 wall=34810358 sync_wall=11027847 sync_calls=15
+=== RUN   TestMA2171IncrementalValidatedGenerationReuse/4096
+    ma2171_test.go:121: MA2171 row pieces=4096 rep=0 mode=0 commits=12 groups=6 alloc=34306104 cpu=149599000 wall=159133982 sync_wall=18811534 sync_calls=23
+    ma2171_test.go:121: MA2171 row pieces=4096 rep=0 mode=1 commits=12 groups=6 alloc=32503624 cpu=138099000 wall=147838510 sync_wall=16943967 sync_calls=23
+    ma2171_test.go:121: MA2171 row pieces=4096 rep=1 mode=1 commits=12 groups=6 alloc=32504088 cpu=109799000 wall=122977322 sync_wall=18420938 sync_calls=23
+    ma2171_test.go:121: MA2171 row pieces=4096 rep=1 mode=0 commits=12 groups=6 alloc=34305864 cpu=123425000 wall=136111479 sync_wall=18148080 sync_calls=23
+    ma2171_test.go:121: MA2171 row pieces=4096 rep=2 mode=0 commits=12 groups=6 alloc=34314528 cpu=136886000 wall=148013730 sync_wall=18279136 sync_calls=23
+    ma2171_test.go:121: MA2171 row pieces=4096 rep=2 mode=1 commits=12 groups=6 alloc=32503624 cpu=105023000 wall=120309067 sync_wall=16761756 sync_calls=23
+    ma2171_test.go:121: MA2171 row pieces=4096 rep=3 mode=1 commits=12 groups=6 alloc=32503512 cpu=124468000 wall=134748231 sync_wall=16837642 sync_calls=23
+    ma2171_test.go:121: MA2171 row pieces=4096 rep=3 mode=0 commits=12 groups=6 alloc=34305920 cpu=115782000 wall=126637750 sync_wall=16317040 sync_calls=23
+    ma2171_test.go:121: MA2171 row pieces=4096 rep=4 mode=0 commits=12 groups=6 alloc=34306352 cpu=635714000 wall=521541292 sync_wall=38532853 sync_calls=23
+    ma2171_test.go:121: MA2171 row pieces=4096 rep=4 mode=1 commits=12 groups=6 alloc=31713448 cpu=133065000 wall=148705069 sync_wall=20380479 sync_calls=23
+    ma2171_test.go:121: MA2171 row pieces=4096 rep=5 mode=1 commits=12 groups=6 alloc=30925848 cpu=111986000 wall=123130524 sync_wall=16848314 sync_calls=23
+    ma2171_test.go:121: MA2171 row pieces=4096 rep=5 mode=0 commits=12 groups=6 alloc=34306088 cpu=97040000 wall=107933101 sync_wall=14563281 sync_calls=23
+    ma2171_test.go:121: MA2171 row pieces=4096 rep=6 mode=0 commits=12 groups=6 alloc=34306560 cpu=112282000 wall=123652136 sync_wall=16327671 sync_calls=23
+    ma2171_test.go:121: MA2171 row pieces=4096 rep=6 mode=1 commits=12 groups=6 alloc=32504072 cpu=100034000 wall=112765097 sync_wall=17594639 sync_calls=23
+=== RUN   TestMA2171IncrementalValidatedGenerationReuse/0
+    ma2171_test.go:121: MA2171 row pieces=0 rep=0 mode=0 commits=64 groups=1 alloc=1703592 cpu=193551000 wall=238223723 sync_wall=63569939 sync_calls=65
+    ma2171_test.go:121: MA2171 row pieces=0 rep=0 mode=1 commits=64 groups=1 alloc=1147464 cpu=106433000 wall=151514623 sync_wall=46253804 sync_calls=65
+    ma2171_test.go:121: MA2171 row pieces=0 rep=1 mode=1 commits=64 groups=1 alloc=1161048 cpu=10565000 wall=48780089 sync_wall=37495013 sync_calls=65
+    ma2171_test.go:121: MA2171 row pieces=0 rep=1 mode=0 commits=64 groups=1 alloc=1441176 cpu=12015000 wall=46569033 sync_wall=34905379 sync_calls=65
+    ma2171_test.go:121: MA2171 row pieces=0 rep=2 mode=0 commits=64 groups=1 alloc=1441320 cpu=11697000 wall=41538475 sync_wall=27867439 sync_calls=65
+    ma2171_test.go:121: MA2171 row pieces=0 rep=2 mode=1 commits=64 groups=1 alloc=1441272 cpu=13460000 wall=41790866 sync_wall=27574466 sync_calls=65
+    ma2171_test.go:121: MA2171 row pieces=0 rep=3 mode=1 commits=64 groups=1 alloc=1711776 cpu=9360000 wall=39785686 sync_wall=29389741 sync_calls=65
+    ma2171_test.go:121: MA2171 row pieces=0 rep=3 mode=0 commits=64 groups=1 alloc=1433056 cpu=9549000 wall=38046096 sync_wall=27987902 sync_calls=65
+    ma2171_test.go:121: MA2171 row pieces=0 rep=4 mode=0 commits=64 groups=1 alloc=1441272 cpu=9607000 wall=41636163 sync_wall=32081608 sync_calls=65
+    ma2171_test.go:121: MA2171 row pieces=0 rep=4 mode=1 commits=64 groups=1 alloc=1161160 cpu=8692000 wall=41414298 sync_wall=31841665 sync_calls=65
+    ma2171_test.go:121: MA2171 row pieces=0 rep=5 mode=1 commits=64 groups=1 alloc=1441320 cpu=7915000 wall=38257974 sync_wall=29250516 sync_calls=65
+    ma2171_test.go:121: MA2171 row pieces=0 rep=5 mode=0 commits=64 groups=1 alloc=1441272 cpu=8368000 wall=36723571 sync_wall=27540867 sync_calls=65
+    ma2171_test.go:121: MA2171 row pieces=0 rep=6 mode=0 commits=64 groups=1 alloc=1431744 cpu=7981000 wall=39710497 sync_wall=30566766 sync_calls=65
+    ma2171_test.go:121: MA2171 row pieces=0 rep=6 mode=1 commits=64 groups=1 alloc=1161160 cpu=7386000 wall=34292203 sync_wall=25771379 sync_calls=65
+--- PASS: TestMA2171IncrementalValidatedGenerationReuse (11.82s)
+    --- PASS: TestMA2171IncrementalValidatedGenerationReuse/1 (0.47s)
+    --- PASS: TestMA2171IncrementalValidatedGenerationReuse/64 (1.23s)
+    --- PASS: TestMA2171IncrementalValidatedGenerationReuse/1024 (1.93s)
+    --- PASS: TestMA2171IncrementalValidatedGenerationReuse/4096 (7.02s)
+    --- PASS: TestMA2171IncrementalValidatedGenerationReuse/0 (1.12s)
+PASS
+ok  	zeros3	11.833s
