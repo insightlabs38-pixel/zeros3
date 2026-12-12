@@ -1,0 +1,42 @@
+=== RUN   TestMA2270ActualSimilarityIndexBuild
+=== RUN   TestMA2270ActualSimilarityIndexBuild/stable
+    ma2270_test.go:132: MA2270 row lane=stable rep=0 mode=0 logical=532416 objects=128 runs=1 cpu=17860000 wall=15537582 alloc=6322512 roots_before=1664 roots_after=1664 catalog=b54cfaa7bf223a86fd6124d1a9116cefd5387cff2bbd82b36fd3d6109b96839c
+    ma2270_test.go:132: MA2270 row lane=stable rep=0 mode=1 logical=532416 objects=128 runs=1 cpu=11667000 wall=9448464 alloc=4933752 roots_before=1664 roots_after=128 catalog=b54cfaa7bf223a86fd6124d1a9116cefd5387cff2bbd82b36fd3d6109b96839c
+    ma2270_test.go:132: MA2270 row lane=stable rep=1 mode=1 logical=532416 objects=128 runs=1 cpu=11956000 wall=10763956 alloc=4287792 roots_before=1664 roots_after=128 catalog=b54cfaa7bf223a86fd6124d1a9116cefd5387cff2bbd82b36fd3d6109b96839c
+    ma2270_test.go:132: MA2270 row lane=stable rep=1 mode=0 logical=532416 objects=128 runs=1 cpu=17515000 wall=14025173 alloc=7319760 roots_before=1664 roots_after=1664 catalog=b54cfaa7bf223a86fd6124d1a9116cefd5387cff2bbd82b36fd3d6109b96839c
+    ma2270_test.go:132: MA2270 row lane=stable rep=2 mode=0 logical=532416 objects=128 runs=1 cpu=15796000 wall=13846018 alloc=6270584 roots_before=1664 roots_after=1664 catalog=b54cfaa7bf223a86fd6124d1a9116cefd5387cff2bbd82b36fd3d6109b96839c
+    ma2270_test.go:132: MA2270 row lane=stable rep=2 mode=1 logical=532416 objects=128 runs=1 cpu=13350000 wall=10592083 alloc=4560536 roots_before=1664 roots_after=128 catalog=b54cfaa7bf223a86fd6124d1a9116cefd5387cff2bbd82b36fd3d6109b96839c
+    ma2270_test.go:132: MA2270 row lane=stable rep=3 mode=1 logical=532416 objects=128 runs=1 cpu=14944000 wall=11164666 alloc=4289920 roots_before=1664 roots_after=128 catalog=b54cfaa7bf223a86fd6124d1a9116cefd5387cff2bbd82b36fd3d6109b96839c
+    ma2270_test.go:132: MA2270 row lane=stable rep=3 mode=0 logical=532416 objects=128 runs=1 cpu=20055000 wall=16244354 alloc=7320176 roots_before=1664 roots_after=1664 catalog=b54cfaa7bf223a86fd6124d1a9116cefd5387cff2bbd82b36fd3d6109b96839c
+    ma2270_test.go:132: MA2270 row lane=stable rep=4 mode=0 logical=532416 objects=128 runs=1 cpu=14866000 wall=15730784 alloc=6270576 roots_before=1664 roots_after=1664 catalog=b54cfaa7bf223a86fd6124d1a9116cefd5387cff2bbd82b36fd3d6109b96839c
+    ma2270_test.go:132: MA2270 row lane=stable rep=4 mode=1 logical=532416 objects=128 runs=1 cpu=11369000 wall=9020959 alloc=4290024 roots_before=1664 roots_after=128 catalog=b54cfaa7bf223a86fd6124d1a9116cefd5387cff2bbd82b36fd3d6109b96839c
+=== RUN   TestMA2270ActualSimilarityIndexBuild/rolling
+    ma2270_test.go:132: MA2270 row lane=rolling rep=0 mode=0 logical=2129664 objects=512 runs=1 cpu=29519000 wall=26274424 alloc=8815760 roots_before=2048 roots_after=2048 catalog=39eaa49a5231c01cfb6f27ec6eed204ddf0134209c915f597a24d2adde108560
+    ma2270_test.go:132: MA2270 row lane=rolling rep=0 mode=1 logical=2129664 objects=512 runs=1 cpu=26345000 wall=23454502 alloc=7784208 roots_before=2048 roots_after=512 catalog=39eaa49a5231c01cfb6f27ec6eed204ddf0134209c915f597a24d2adde108560
+    ma2270_test.go:132: MA2270 row lane=rolling rep=1 mode=1 logical=2129664 objects=512 runs=1 cpu=20365000 wall=19068922 alloc=5870264 roots_before=2048 roots_after=512 catalog=39eaa49a5231c01cfb6f27ec6eed204ddf0134209c915f597a24d2adde108560
+    ma2270_test.go:132: MA2270 row lane=rolling rep=1 mode=0 logical=2129664 objects=512 runs=1 cpu=25352000 wall=24029374 alloc=7607848 roots_before=2048 roots_after=2048 catalog=39eaa49a5231c01cfb6f27ec6eed204ddf0134209c915f597a24d2adde108560
+    ma2270_test.go:132: MA2270 row lane=rolling rep=2 mode=0 logical=2129664 objects=512 runs=1 cpu=26502000 wall=25545320 alloc=7873264 roots_before=2048 roots_after=2048 catalog=39eaa49a5231c01cfb6f27ec6eed204ddf0134209c915f597a24d2adde108560
+    ma2270_test.go:132: MA2270 row lane=rolling rep=2 mode=1 logical=2129664 objects=512 runs=1 cpu=19492000 wall=18583033 alloc=5607488 roots_before=2048 roots_after=512 catalog=39eaa49a5231c01cfb6f27ec6eed204ddf0134209c915f597a24d2adde108560
+    ma2270_test.go:132: MA2270 row lane=rolling rep=3 mode=1 logical=2129664 objects=512 runs=1 cpu=22159000 wall=21121430 alloc=4398544 roots_before=2048 roots_after=512 catalog=39eaa49a5231c01cfb6f27ec6eed204ddf0134209c915f597a24d2adde108560
+    ma2270_test.go:132: MA2270 row lane=rolling rep=3 mode=0 logical=2129664 objects=512 runs=1 cpu=28671000 wall=26612534 alloc=7602480 roots_before=2048 roots_after=2048 catalog=39eaa49a5231c01cfb6f27ec6eed204ddf0134209c915f597a24d2adde108560
+    ma2270_test.go:132: MA2270 row lane=rolling rep=4 mode=0 logical=2129664 objects=512 runs=1 cpu=26356000 wall=24520239 alloc=7873264 roots_before=2048 roots_after=2048 catalog=39eaa49a5231c01cfb6f27ec6eed204ddf0134209c915f597a24d2adde108560
+    ma2270_test.go:132: MA2270 row lane=rolling rep=4 mode=1 logical=2129664 objects=512 runs=1 cpu=21621000 wall=19948872 alloc=5610008 roots_before=2048 roots_after=512 catalog=39eaa49a5231c01cfb6f27ec6eed204ddf0134209c915f597a24d2adde108560
+=== RUN   TestMA2270ActualSimilarityIndexBuild/same-body-distinct-manifests
+    ma2270_test.go:132: MA2270 row lane=same-body-distinct-manifests rep=0 mode=0 logical=525248 objects=16 runs=1 cpu=2454000 wall=1618911 alloc=1865760 roots_before=128 roots_after=128 catalog=31eab1e5318906da44de4f24375a42b04c22f41de7950a2acebb974e8ce57de2
+    ma2270_test.go:132: MA2270 row lane=same-body-distinct-manifests rep=0 mode=1 logical=525248 objects=16 runs=1 cpu=903000 wall=899726 alloc=611960 roots_before=128 roots_after=128 catalog=31eab1e5318906da44de4f24375a42b04c22f41de7950a2acebb974e8ce57de2
+    ma2270_test.go:132: MA2270 row lane=same-body-distinct-manifests rep=1 mode=1 logical=525248 objects=16 runs=1 cpu=1631000 wall=1193459 alloc=1581552 roots_before=128 roots_after=128 catalog=31eab1e5318906da44de4f24375a42b04c22f41de7950a2acebb974e8ce57de2
+    ma2270_test.go:132: MA2270 row lane=same-body-distinct-manifests rep=1 mode=0 logical=525248 objects=16 runs=1 cpu=4248000 wall=2658513 alloc=1581552 roots_before=128 roots_after=128 catalog=31eab1e5318906da44de4f24375a42b04c22f41de7950a2acebb974e8ce57de2
+    ma2270_test.go:132: MA2270 row lane=same-body-distinct-manifests rep=2 mode=0 logical=525248 objects=16 runs=1 cpu=888000 wall=884383 alloc=522232 roots_before=128 roots_after=128 catalog=31eab1e5318906da44de4f24375a42b04c22f41de7950a2acebb974e8ce57de2
+    ma2270_test.go:132: MA2270 row lane=same-body-distinct-manifests rep=2 mode=1 logical=525248 objects=16 runs=1 cpu=2210000 wall=1854346 alloc=2630320 roots_before=128 roots_after=128 catalog=31eab1e5318906da44de4f24375a42b04c22f41de7950a2acebb974e8ce57de2
+    ma2270_test.go:132: MA2270 row lane=same-body-distinct-manifests rep=3 mode=1 logical=525248 objects=16 runs=1 cpu=1066000 wall=1062762 alloc=1573064 roots_before=128 roots_after=128 catalog=31eab1e5318906da44de4f24375a42b04c22f41de7950a2acebb974e8ce57de2
+    ma2270_test.go:132: MA2270 row lane=same-body-distinct-manifests rep=3 mode=0 logical=525248 objects=16 runs=1 cpu=1671000 wall=1273550 alloc=1581280 roots_before=128 roots_after=128 catalog=31eab1e5318906da44de4f24375a42b04c22f41de7950a2acebb974e8ce57de2
+    ma2270_test.go:132: MA2270 row lane=same-body-distinct-manifests rep=4 mode=0 logical=525248 objects=16 runs=1 cpu=1164000 wall=1085456 alloc=1581280 roots_before=128 roots_after=128 catalog=31eab1e5318906da44de4f24375a42b04c22f41de7950a2acebb974e8ce57de2
+    ma2270_test.go:132: MA2270 row lane=same-body-distinct-manifests rep=4 mode=1 logical=525248 objects=16 runs=1 cpu=1018000 wall=1014850 alloc=1581280 roots_before=128 roots_after=128 catalog=31eab1e5318906da44de4f24375a42b04c22f41de7950a2acebb974e8ce57de2
+--- PASS: TestMA2270ActualSimilarityIndexBuild (0.46s)
+    --- PASS: TestMA2270ActualSimilarityIndexBuild/stable (0.16s)
+    --- PASS: TestMA2270ActualSimilarityIndexBuild/rolling (0.28s)
+    --- PASS: TestMA2270ActualSimilarityIndexBuild/same-body-distinct-manifests (0.03s)
+=== RUN   TestMA2270ExactRootEquality
+--- PASS: TestMA2270ExactRootEquality (0.00s)
+PASS
+ok  	zeros3	0.468s
