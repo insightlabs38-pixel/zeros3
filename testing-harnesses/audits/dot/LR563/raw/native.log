@@ -1,0 +1,35 @@
+=== RUN   TestLR563ColdPlacementAndOffloadObservation
+=== RUN   TestLR563ColdPlacementAndOffloadObservation/packed-meta-false
+    lr563_test.go:92: LR563 row meta=false pair=0 arm=0 candidates=2 kept=0 alloc=17495072 count=108038 cpu_ns=52284000 wall_ns=29755367
+    lr563_test.go:92: LR563 row meta=false pair=0 arm=1 candidates=2 kept=0 alloc=9321584 count=58711 cpu_ns=25963000 wall_ns=15310139
+    lr563_test.go:92: LR563 row meta=false pair=1 arm=1 candidates=2 kept=0 alloc=9313560 count=58711 cpu_ns=26465000 wall_ns=15587447
+    lr563_test.go:92: LR563 row meta=false pair=1 arm=0 candidates=2 kept=0 alloc=17504424 count=108049 cpu_ns=61174000 wall_ns=33775593
+    lr563_test.go:92: LR563 row meta=false pair=2 arm=0 candidates=2 kept=0 alloc=17495744 count=108043 cpu_ns=65591000 wall_ns=36168297
+    lr563_test.go:92: LR563 row meta=false pair=2 arm=1 candidates=2 kept=0 alloc=9322600 count=58720 cpu_ns=25808000 wall_ns=15172217
+    lr563_test.go:92: LR563 row meta=false pair=3 arm=1 candidates=2 kept=0 alloc=9313360 count=58709 cpu_ns=27724000 wall_ns=16267487
+    lr563_test.go:92: LR563 row meta=false pair=3 arm=0 candidates=2 kept=0 alloc=17487992 count=108045 cpu_ns=56593000 wall_ns=31888048
+    lr563_test.go:92: LR563 row meta=false pair=4 arm=0 candidates=2 kept=0 alloc=17495872 count=108045 cpu_ns=48478000 wall_ns=27397253
+    lr563_test.go:92: LR563 row meta=false pair=4 arm=1 candidates=2 kept=0 alloc=9322352 count=58718 cpu_ns=24406000 wall_ns=14602319
+    lr563_test.go:92: LR563 row meta=false pair=5 arm=1 candidates=2 kept=0 alloc=9322344 count=58718 cpu_ns=27448000 wall_ns=15861275
+    lr563_test.go:92: LR563 row meta=false pair=5 arm=0 candidates=2 kept=0 alloc=17496224 count=108047 cpu_ns=53313000 wall_ns=30061394
+    lr563_test.go:92: LR563 row meta=false pair=6 arm=0 candidates=2 kept=0 alloc=17503488 count=108041 cpu_ns=49598000 wall_ns=28124591
+    lr563_test.go:92: LR563 row meta=false pair=6 arm=1 candidates=2 kept=0 alloc=9322120 count=58715 cpu_ns=25704000 wall_ns=15159054
+=== RUN   TestLR563ColdPlacementAndOffloadObservation/packed-meta-true
+    lr563_test.go:92: LR563 row meta=true pair=0 arm=0 candidates=0 kept=1 alloc=13882984 count=95728 cpu_ns=36741000 wall_ns=21729505
+    lr563_test.go:92: LR563 row meta=true pair=0 arm=1 candidates=0 kept=1 alloc=7650064 count=52536 cpu_ns=18331000 wall_ns=11425127
+    lr563_test.go:92: LR563 row meta=true pair=1 arm=1 candidates=0 kept=1 alloc=7642296 count=52537 cpu_ns=18031000 wall_ns=11509172
+    lr563_test.go:92: LR563 row meta=true pair=1 arm=0 candidates=0 kept=1 alloc=13875224 count=95730 cpu_ns=39342000 wall_ns=23584559
+    lr563_test.go:92: LR563 row meta=true pair=2 arm=0 candidates=0 kept=1 alloc=13883928 count=95736 cpu_ns=37061000 wall_ns=22210219
+    lr563_test.go:92: LR563 row meta=true pair=2 arm=1 candidates=0 kept=1 alloc=7650104 count=52536 cpu_ns=21696000 wall_ns=13547084
+    lr563_test.go:92: LR563 row meta=true pair=3 arm=1 candidates=0 kept=1 alloc=7650088 count=52536 cpu_ns=22420000 wall_ns=13763821
+    lr563_test.go:92: LR563 row meta=true pair=3 arm=0 candidates=0 kept=1 alloc=13891824 count=95736 cpu_ns=34473000 wall_ns=20705460
+    lr563_test.go:92: LR563 row meta=true pair=4 arm=0 candidates=0 kept=1 alloc=13883624 count=95734 cpu_ns=32934000 wall_ns=19924224
+    lr563_test.go:92: LR563 row meta=true pair=4 arm=1 candidates=0 kept=1 alloc=7650096 count=52536 cpu_ns=17520000 wall_ns=11453648
+    lr563_test.go:92: LR563 row meta=true pair=5 arm=1 candidates=0 kept=1 alloc=7642344 count=52538 cpu_ns=19348000 wall_ns=12444273
+    lr563_test.go:92: LR563 row meta=true pair=5 arm=0 candidates=0 kept=1 alloc=13882992 count=95728 cpu_ns=31489000 wall_ns=19053682
+    lr563_test.go:92: LR563 row meta=true pair=6 arm=0 candidates=0 kept=1 alloc=13891656 count=95734 cpu_ns=35436000 wall_ns=20910940
+    lr563_test.go:92: LR563 row meta=true pair=6 arm=1 candidates=0 kept=1 alloc=7650544 count=52540 cpu_ns=18043000 wall_ns=12108787
+--- PASS: TestLR563ColdPlacementAndOffloadObservation (1.06s)
+    --- PASS: TestLR563ColdPlacementAndOffloadObservation/packed-meta-false (0.73s)
+    --- PASS: TestLR563ColdPlacementAndOffloadObservation/packed-meta-true (0.33s)
+PASS
