@@ -1,0 +1,79 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -4318,17 +4318,21 @@
+ // member and one XOR block. The trailer binds the complete pack and sidecar.
+ func encodePackParity(src io.Reader, size int64, bodySHA string, dst io.Writer) (packParityReport, error) {
+ 	var report packParityReport
+-	sideHash, fullHash, bodyHash := sha256.New(), sha256.New(), sha256.New()
++	sideHash, fullHash := sha256.New(), sha256.New()
++	var bodyDigest []byte
++	var bodySum [sha256.Size]byte
+ 	out := io.MultiWriter(dst, sideHash)
+ 	header := binary.LittleEndian.AppendUint64([]byte(packParityMagic), uint64(size))
+ 	if _, err := out.Write(header); err != nil {
+ 		return report, err
+ 	}
+-	original, parity := make([]byte, packParityBlock), make([]byte, packParityBlock)
++	capacity := min(max(size, 0), packParityBlock)
++	original, parity := make([]byte, capacity), make([]byte, capacity)
++	var checksumBuf [packParityMembers * sha256.Size]byte
+ 	for off := int64(0); off < size; {
+ 		span := min(size-off, packParityStripe)
+ 		members := (span + packParityBlock - 1) / packParityBlock
+-		checksums := make([]byte, 0, members*sha256.Size)
++		checksums := checksumBuf[: 0 : members*sha256.Size]
+ 		blockParity := parity[:min(span, packParityBlock)]
+ 		clear(blockParity)
+ 		for pos := int64(0); pos < span; pos += packParityBlock {
+@@ -4339,8 +4343,18 @@
+ 			sum := sha256.Sum256(block)
+ 			checksums = append(checksums, sum[:]...)
+ 			subtle.XORBytes(blockParity, blockParity, block)
+-			fullHash.Write(block)
+-			bodyHash.Write(block[:min(int64(len(block)), max(0, size-packFooterSize-off-pos))])
++			if bodyDigest == nil {
++				prefix := min(int64(len(block)), max(0, size-packFooterSize-off-pos))
++				fullHash.Write(block[:prefix])
++				block = block[prefix:]
++				if len(block) != 0 {
++					// Sum snapshots the body hash without advancing the state.
++					bodyDigest = fullHash.Sum(bodySum[:0])
++				}
++			}
++			if len(block) != 0 {
++				fullHash.Write(block)
++			}
+ 		}
+ 		if _, err := out.Write(checksums); err != nil {
+ 			return report, err
+@@ -4350,7 +4364,10 @@
+ 		}
+ 		off += span
+ 	}
+-	if hex.EncodeToString(bodyHash.Sum(nil)) != bodySHA {
++	if bodyDigest == nil {
++		bodyDigest = fullHash.Sum(bodySum[:0])
++	}
++	if hex.EncodeToString(bodyDigest) != bodySHA {
+ 		return report, errors.New("pack changed while encoding parity")
+ 	}
+ 	digest := fullHash.Sum(nil)
+@@ -4376,7 +4393,8 @@
+ 	if size < packFixedBytes || sideSize != packParitySize(size) || packSize > size {
+ 		return report, errors.New("pack and parity sizes disagree")
+ 	}
+-	stripe, parity := make([]byte, packParityStripe), make([]byte, packParityBlock)
++	stripe := make([]byte, min(size, packParityStripe))
++	parity := make([]byte, min(size, packParityBlock))
+ 	var checksums [packParityMembers * sha256.Size]byte
+ 	restored := 0
+ 	for off := int64(0); off < size; {
+@@ -105916,7 +105934,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1f22c2ed799a891ce982ca1ca1291701b654ff65c1ce12182f549619663dda5e"
++const rgProducerSource = "1439b2bca1abc9b82b4984d56e888678135d6df001b48b75783e126d6873ecdb"
+ 
+ // END rgProducerSource
+ 
