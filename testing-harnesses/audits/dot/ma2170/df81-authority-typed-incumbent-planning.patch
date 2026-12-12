@@ -1,0 +1,53 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -102714,16 +102714,11 @@
+ 	for _, b := range r.Bases {
+ 		o.bases = append(o.bases, g.idx[b.SHA])
+ 	}
+-	chunks, err := g.s.authRecordChunks(r)
+-	if err != nil {
+-		return nil, err
+-	}
+ 	seen := map[int32]bool{}
+-	for _, c := range chunks {
+-		sum, _ := decodeHexSHA256(c.SHA256)
++	add := func(sum [32]byte, length int64) {
+ 		id, ok := g.cid[sum]
+ 		if !ok {
+-			id = g.comp(sum, c.Length, g.s.physChunk(sum, c.Length, map[[32]byte]int64{}, g.pol.PriceCurrentStorage))
++			id = g.comp(sum, length, g.s.physChunk(sum, length, map[[32]byte]int64{}, g.pol.PriceCurrentStorage))
+ 		}
+ 		o.pieces = append(o.pieces, id)
+ 		if !seen[id] {
+@@ -102731,6 +102726,22 @@
+ 			o.comps = append(o.comps, id)
+ 		}
+ 	}
++	if r.Form == authFormRep {
++		chunks, err := g.s.authRecordChunks(r)
++		if err != nil {
++			return nil, err
++		}
++		for _, c := range chunks {
++			sum, _ := decodeHexSHA256(c.SHA256)
++			add(sum, c.Length)
++		}
++	} else {
++		// Pin/delta records hold typed identities already. Preserve their
++		// order and the same first-seen current/repacked physical prices.
++		for _, p := range r.Pieces {
++			add(p.SHA, p.Len)
++		}
++	}
+ 	switch r.Form {
+ 	case authFormPin:
+ 		o.chunky = true
+@@ -106321,7 +106332,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1846deaba79b5fff27f7c0ade19d4e17e67963ab8bb0393ab9aa49a15bcc88fd"
++const rgProducerSource = "a51e2abf8f38a0111a287341dc5511b6719208d7c8af026ff2d93f8bf73d1075"
+ 
+ // END rgProducerSource
+ 
