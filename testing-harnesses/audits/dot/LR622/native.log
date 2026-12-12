@@ -1,0 +1,92 @@
+=== RUN   TestLR622FirstTrialRetentionProxy
+=== RUN   TestLR622FirstTrialRetentionProxy/nginx
+    lr622_test.go:160: LR622 rows family=nginx release=1 lane=updated targets=56 unique=308 budget=4
+    lr622_test.go:171: LR622 mode family=nginx release=1 lane=updated mode=0 envelope=21755 base_if_full_read=2081214 trials=224 trigger=0 regressed=0 max_extra=0 retained_roots=55 retained_deflate_proxy=438073
+    lr622_test.go:171: LR622 mode family=nginx release=1 lane=updated mode=1 envelope=21755 base_if_full_read=2081214 trials=113 trigger=37 regressed=0 max_extra=0 retained_roots=55 retained_deflate_proxy=438073
+    lr622_test.go:171: LR622 mode family=nginx release=1 lane=updated mode=2 envelope=21755 base_if_full_read=2081214 trials=182 trigger=14 regressed=0 max_extra=0 retained_roots=55 retained_deflate_proxy=438073
+    lr622_test.go:171: LR622 mode family=nginx release=1 lane=updated mode=3 envelope=21755 base_if_full_read=2081214 trials=125 trigger=33 regressed=0 max_extra=0 retained_roots=55 retained_deflate_proxy=438073
+    lr622_test.go:160: LR622 rows family=nginx release=1 lane=new-path targets=21 unique=308 budget=4
+    lr622_test.go:171: LR622 mode family=nginx release=1 lane=new-path mode=0 envelope=101677 base_if_full_read=85688 trials=84 trigger=0 regressed=0 max_extra=0 retained_roots=1 retained_deflate_proxy=12676
+    lr622_test.go:171: LR622 mode family=nginx release=1 lane=new-path mode=1 envelope=101677 base_if_full_read=85688 trials=84 trigger=0 regressed=0 max_extra=0 retained_roots=1 retained_deflate_proxy=12676
+    lr622_test.go:171: LR622 mode family=nginx release=1 lane=new-path mode=2 envelope=101677 base_if_full_read=85688 trials=84 trigger=0 regressed=0 max_extra=0 retained_roots=1 retained_deflate_proxy=12676
+    lr622_test.go:171: LR622 mode family=nginx release=1 lane=new-path mode=3 envelope=101677 base_if_full_read=85688 trials=84 trigger=0 regressed=0 max_extra=0 retained_roots=1 retained_deflate_proxy=12676
+    lr622_test.go:160: LR622 rows family=nginx release=2 lane=updated targets=42 unique=308 budget=4
+    lr622_test.go:171: LR622 mode family=nginx release=2 lane=updated mode=0 envelope=23913 base_if_full_read=1472231 trials=168 trigger=0 regressed=0 max_extra=0 retained_roots=39 retained_deflate_proxy=308724
+    lr622_test.go:171: LR622 mode family=nginx release=2 lane=updated mode=1 envelope=24010 base_if_full_read=1488555 trials=114 trigger=18 regressed=3 max_extra=65 retained_roots=39 retained_deflate_proxy=311876
+    lr622_test.go:171: LR622 mode family=nginx release=2 lane=updated mode=2 envelope=23913 base_if_full_read=1472231 trials=153 trigger=5 regressed=0 max_extra=0 retained_roots=39 retained_deflate_proxy=308724
+    lr622_test.go:171: LR622 mode family=nginx release=2 lane=updated mode=3 envelope=24010 base_if_full_read=1488555 trials=123 trigger=15 regressed=3 max_extra=65 retained_roots=39 retained_deflate_proxy=311876
+    lr622_test.go:160: LR622 rows family=nginx release=2 lane=new-path targets=2 unique=308 budget=4
+    lr622_test.go:171: LR622 mode family=nginx release=2 lane=new-path mode=0 envelope=6019 base_if_full_read=8453 trials=8 trigger=0 regressed=0 max_extra=0 retained_roots=0 retained_deflate_proxy=0
+    lr622_test.go:171: LR622 mode family=nginx release=2 lane=new-path mode=1 envelope=6019 base_if_full_read=8453 trials=8 trigger=0 regressed=0 max_extra=0 retained_roots=0 retained_deflate_proxy=0
+    lr622_test.go:171: LR622 mode family=nginx release=2 lane=new-path mode=2 envelope=6019 base_if_full_read=8453 trials=8 trigger=0 regressed=0 max_extra=0 retained_roots=0 retained_deflate_proxy=0
+    lr622_test.go:171: LR622 mode family=nginx release=2 lane=new-path mode=3 envelope=6019 base_if_full_read=8453 trials=8 trigger=0 regressed=0 max_extra=0 retained_roots=0 retained_deflate_proxy=0
+    lr622_test.go:160: LR622 rows family=nginx release=3 lane=updated targets=32 unique=308 budget=4
+    lr622_test.go:171: LR622 mode family=nginx release=3 lane=updated mode=0 envelope=7051 base_if_full_read=1322739 trials=128 trigger=0 regressed=0 max_extra=0 retained_roots=32 retained_deflate_proxy=284141
+    lr622_test.go:171: LR622 mode family=nginx release=3 lane=updated mode=1 envelope=7173 base_if_full_read=1322384 trials=56 trigger=24 regressed=1 max_extra=122 retained_roots=32 retained_deflate_proxy=284086
+    lr622_test.go:171: LR622 mode family=nginx release=3 lane=updated mode=2 envelope=7051 base_if_full_read=1322739 trials=83 trigger=15 regressed=0 max_extra=0 retained_roots=32 retained_deflate_proxy=284141
+    lr622_test.go:171: LR622 mode family=nginx release=3 lane=updated mode=3 envelope=7051 base_if_full_read=1322739 trials=71 trigger=19 regressed=0 max_extra=0 retained_roots=32 retained_deflate_proxy=284141
+    lr622_test.go:84: LR622 empty family=nginx release=3 lane=new-path
+=== RUN   TestLR622FirstTrialRetentionProxy/curl
+    lr622_test.go:160: LR622 rows family=curl release=1 lane=updated targets=64 unique=530 budget=4
+    lr622_test.go:171: LR622 mode family=curl release=1 lane=updated mode=0 envelope=23714 base_if_full_read=1887222 trials=256 trigger=0 regressed=0 max_extra=0 retained_roots=64 retained_deflate_proxy=575113
+    lr622_test.go:171: LR622 mode family=curl release=1 lane=updated mode=1 envelope=23714 base_if_full_read=1887222 trials=124 trigger=44 regressed=0 max_extra=0 retained_roots=64 retained_deflate_proxy=575113
+    lr622_test.go:171: LR622 mode family=curl release=1 lane=updated mode=2 envelope=23714 base_if_full_read=1887222 trials=211 trigger=15 regressed=0 max_extra=0 retained_roots=64 retained_deflate_proxy=575113
+    lr622_test.go:171: LR622 mode family=curl release=1 lane=updated mode=3 envelope=23714 base_if_full_read=1887222 trials=145 trigger=37 regressed=0 max_extra=0 retained_roots=64 retained_deflate_proxy=575113
+    lr622_test.go:160: LR622 rows family=curl release=1 lane=new-path targets=1 unique=530 budget=4
+    lr622_test.go:171: LR622 mode family=curl release=1 lane=new-path mode=0 envelope=3206 base_if_full_read=10812 trials=4 trigger=0 regressed=0 max_extra=0 retained_roots=1 retained_deflate_proxy=3400
+    lr622_test.go:171: LR622 mode family=curl release=1 lane=new-path mode=1 envelope=3206 base_if_full_read=10812 trials=4 trigger=0 regressed=0 max_extra=0 retained_roots=1 retained_deflate_proxy=3400
+    lr622_test.go:171: LR622 mode family=curl release=1 lane=new-path mode=2 envelope=3206 base_if_full_read=10812 trials=4 trigger=0 regressed=0 max_extra=0 retained_roots=1 retained_deflate_proxy=3400
+    lr622_test.go:171: LR622 mode family=curl release=1 lane=new-path mode=3 envelope=3206 base_if_full_read=10812 trials=4 trigger=0 regressed=0 max_extra=0 retained_roots=1 retained_deflate_proxy=3400
+    lr622_test.go:160: LR622 rows family=curl release=2 lane=updated targets=64 unique=530 budget=4
+    lr622_test.go:171: LR622 mode family=curl release=2 lane=updated mode=0 envelope=44576 base_if_full_read=2239078 trials=256 trigger=0 regressed=0 max_extra=0 retained_roots=64 retained_deflate_proxy=674636
+    lr622_test.go:171: LR622 mode family=curl release=2 lane=updated mode=1 envelope=44792 base_if_full_read=2239397 trials=160 trigger=32 regressed=6 max_extra=91 retained_roots=64 retained_deflate_proxy=674694
+    lr622_test.go:171: LR622 mode family=curl release=2 lane=updated mode=2 envelope=44613 base_if_full_read=2239342 trials=232 trigger=8 regressed=2 max_extra=26 retained_roots=64 retained_deflate_proxy=674678
+    lr622_test.go:171: LR622 mode family=curl release=2 lane=updated mode=3 envelope=44710 base_if_full_read=2239368 trials=208 trigger=16 regressed=4 max_extra=91 retained_roots=64 retained_deflate_proxy=674681
+    lr622_test.go:160: LR622 rows family=curl release=2 lane=new-path targets=2 unique=530 budget=4
+    lr622_test.go:171: LR622 mode family=curl release=2 lane=new-path mode=0 envelope=6633 base_if_full_read=52939 trials=8 trigger=0 regressed=0 max_extra=0 retained_roots=2 retained_deflate_proxy=17108
+    lr622_test.go:171: LR622 mode family=curl release=2 lane=new-path mode=1 envelope=6633 base_if_full_read=52939 trials=8 trigger=0 regressed=0 max_extra=0 retained_roots=2 retained_deflate_proxy=17108
+    lr622_test.go:171: LR622 mode family=curl release=2 lane=new-path mode=2 envelope=6633 base_if_full_read=52939 trials=8 trigger=0 regressed=0 max_extra=0 retained_roots=2 retained_deflate_proxy=17108
+    lr622_test.go:171: LR622 mode family=curl release=2 lane=new-path mode=3 envelope=6633 base_if_full_read=52939 trials=8 trigger=0 regressed=0 max_extra=0 retained_roots=2 retained_deflate_proxy=17108
+    lr622_test.go:160: LR622 rows family=curl release=3 lane=updated targets=64 unique=530 budget=4
+    lr622_test.go:171: LR622 mode family=curl release=3 lane=updated mode=0 envelope=34985 base_if_full_read=1788420 trials=256 trigger=0 regressed=0 max_extra=0 retained_roots=64 retained_deflate_proxy=545369
+    lr622_test.go:171: LR622 mode family=curl release=3 lane=updated mode=1 envelope=35116 base_if_full_read=1789710 trials=154 trigger=34 regressed=5 max_extra=42 retained_roots=64 retained_deflate_proxy=545724
+    lr622_test.go:171: LR622 mode family=curl release=3 lane=updated mode=2 envelope=35032 base_if_full_read=1788952 trials=208 trigger=16 regressed=2 max_extra=24 retained_roots=64 retained_deflate_proxy=545553
+    lr622_test.go:171: LR622 mode family=curl release=3 lane=updated mode=3 envelope=35101 base_if_full_read=1788974 trials=178 trigger=26 regressed=4 max_extra=42 retained_roots=64 retained_deflate_proxy=545571
+    lr622_test.go:160: LR622 rows family=curl release=3 lane=new-path targets=5 unique=530 budget=4
+    lr622_test.go:171: LR622 mode family=curl release=3 lane=new-path mode=0 envelope=7795 base_if_full_read=141827 trials=20 trigger=0 regressed=0 max_extra=0 retained_roots=2 retained_deflate_proxy=12151
+    lr622_test.go:171: LR622 mode family=curl release=3 lane=new-path mode=1 envelope=7795 base_if_full_read=141827 trials=20 trigger=0 regressed=0 max_extra=0 retained_roots=2 retained_deflate_proxy=12151
+    lr622_test.go:171: LR622 mode family=curl release=3 lane=new-path mode=2 envelope=7795 base_if_full_read=141827 trials=20 trigger=0 regressed=0 max_extra=0 retained_roots=2 retained_deflate_proxy=12151
+    lr622_test.go:171: LR622 mode family=curl release=3 lane=new-path mode=3 envelope=7795 base_if_full_read=141827 trials=20 trigger=0 regressed=0 max_extra=0 retained_roots=2 retained_deflate_proxy=12151
+=== RUN   TestLR622FirstTrialRetentionProxy/zstd
+    lr622_test.go:160: LR622 rows family=zstd release=1 lane=updated targets=14 unique=112 budget=4
+    lr622_test.go:171: LR622 mode family=zstd release=1 lane=updated mode=0 envelope=7065 base_if_full_read=716913 trials=56 trigger=0 regressed=0 max_extra=0 retained_roots=14 retained_deflate_proxy=201300
+    lr622_test.go:171: LR622 mode family=zstd release=1 lane=updated mode=1 envelope=7065 base_if_full_read=716913 trials=23 trigger=11 regressed=0 max_extra=0 retained_roots=14 retained_deflate_proxy=201300
+    lr622_test.go:171: LR622 mode family=zstd release=1 lane=updated mode=2 envelope=7065 base_if_full_read=716913 trials=44 trigger=4 regressed=0 max_extra=0 retained_roots=14 retained_deflate_proxy=201300
+    lr622_test.go:171: LR622 mode family=zstd release=1 lane=updated mode=3 envelope=7065 base_if_full_read=716913 trials=29 trigger=9 regressed=0 max_extra=0 retained_roots=14 retained_deflate_proxy=201300
+    lr622_test.go:84: LR622 empty family=zstd release=1 lane=new-path
+    lr622_test.go:160: LR622 rows family=zstd release=2 lane=updated targets=30 unique=112 budget=4
+    lr622_test.go:171: LR622 mode family=zstd release=2 lane=updated mode=0 envelope=24320 base_if_full_read=1397518 trials=120 trigger=0 regressed=0 max_extra=0 retained_roots=30 retained_deflate_proxy=390298
+    lr622_test.go:171: LR622 mode family=zstd release=2 lane=updated mode=1 envelope=24366 base_if_full_read=1397739 trials=63 trigger=19 regressed=2 max_extra=39 retained_roots=30 retained_deflate_proxy=390317
+    lr622_test.go:171: LR622 mode family=zstd release=2 lane=updated mode=2 envelope=24320 base_if_full_read=1397518 trials=111 trigger=3 regressed=0 max_extra=0 retained_roots=30 retained_deflate_proxy=390298
+    lr622_test.go:171: LR622 mode family=zstd release=2 lane=updated mode=3 envelope=24366 base_if_full_read=1397739 trials=87 trigger=11 regressed=2 max_extra=39 retained_roots=30 retained_deflate_proxy=390317
+    lr622_test.go:160: LR622 rows family=zstd release=2 lane=new-path targets=1 unique=112 budget=4
+    lr622_test.go:171: LR622 mode family=zstd release=2 lane=new-path mode=0 envelope=1217 base_if_full_read=103138 trials=4 trigger=0 regressed=0 max_extra=0 retained_roots=0 retained_deflate_proxy=0
+    lr622_test.go:171: LR622 mode family=zstd release=2 lane=new-path mode=1 envelope=1217 base_if_full_read=103138 trials=4 trigger=0 regressed=0 max_extra=0 retained_roots=0 retained_deflate_proxy=0
+    lr622_test.go:171: LR622 mode family=zstd release=2 lane=new-path mode=2 envelope=1217 base_if_full_read=103138 trials=4 trigger=0 regressed=0 max_extra=0 retained_roots=0 retained_deflate_proxy=0
+    lr622_test.go:171: LR622 mode family=zstd release=2 lane=new-path mode=3 envelope=1217 base_if_full_read=103138 trials=4 trigger=0 regressed=0 max_extra=0 retained_roots=0 retained_deflate_proxy=0
+    lr622_test.go:160: LR622 rows family=zstd release=3 lane=updated targets=28 unique=112 budget=4
+    lr622_test.go:171: LR622 mode family=zstd release=3 lane=updated mode=0 envelope=14933 base_if_full_read=1275478 trials=112 trigger=0 regressed=0 max_extra=0 retained_roots=28 retained_deflate_proxy=357524
+    lr622_test.go:171: LR622 mode family=zstd release=3 lane=updated mode=1 envelope=15157 base_if_full_read=1274954 trials=67 trigger=15 regressed=3 max_extra=169 retained_roots=28 retained_deflate_proxy=357424
+    lr622_test.go:171: LR622 mode family=zstd release=3 lane=updated mode=2 envelope=14933 base_if_full_read=1275478 trials=100 trigger=4 regressed=0 max_extra=0 retained_roots=28 retained_deflate_proxy=357524
+    lr622_test.go:171: LR622 mode family=zstd release=3 lane=updated mode=3 envelope=14988 base_if_full_read=1275378 trials=79 trigger=11 regressed=2 max_extra=47 retained_roots=28 retained_deflate_proxy=357493
+    lr622_test.go:160: LR622 rows family=zstd release=3 lane=new-path targets=1 unique=112 budget=4
+    lr622_test.go:171: LR622 mode family=zstd release=3 lane=new-path mode=0 envelope=2706 base_if_full_read=0 trials=4 trigger=0 regressed=0 max_extra=0 retained_roots=0 retained_deflate_proxy=0
+    lr622_test.go:171: LR622 mode family=zstd release=3 lane=new-path mode=1 envelope=2706 base_if_full_read=0 trials=4 trigger=0 regressed=0 max_extra=0 retained_roots=0 retained_deflate_proxy=0
+    lr622_test.go:171: LR622 mode family=zstd release=3 lane=new-path mode=2 envelope=2706 base_if_full_read=0 trials=4 trigger=0 regressed=0 max_extra=0 retained_roots=0 retained_deflate_proxy=0
+    lr622_test.go:171: LR622 mode family=zstd release=3 lane=new-path mode=3 envelope=2706 base_if_full_read=0 trials=4 trigger=0 regressed=0 max_extra=0 retained_roots=0 retained_deflate_proxy=0
+--- PASS: TestLR622FirstTrialRetentionProxy (4.40s)
+    --- PASS: TestLR622FirstTrialRetentionProxy/nginx (1.50s)
+    --- PASS: TestLR622FirstTrialRetentionProxy/curl (1.92s)
+    --- PASS: TestLR622FirstTrialRetentionProxy/zstd (0.98s)
+PASS
+ok  	command-line-arguments	4.402s
