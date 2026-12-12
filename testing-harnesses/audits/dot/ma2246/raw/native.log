@@ -1,0 +1,55 @@
+=== RUN   TestMA2246RawViewLocalProof
+=== RUN   TestMA2246RawViewLocalProof/nginx
+    ma2246_test.go:109: MA2246 row lane=nginx rep=0 mode=0 packs=5 alloc=4980576 cpu=42782000 avoided=0 output=cc0e8938ebfdd0066f5bb5aa9e1c39bcd8f2b616d84357e6128549fcf67efb70
+    ma2246_test.go:109: MA2246 row lane=nginx rep=0 mode=1 packs=5 alloc=1015632 cpu=41342000 avoided=19676240 output=cc0e8938ebfdd0066f5bb5aa9e1c39bcd8f2b616d84357e6128549fcf67efb70
+    ma2246_test.go:109: MA2246 row lane=nginx rep=1 mode=1 packs=5 alloc=1015632 cpu=38001000 avoided=19676240 output=cc0e8938ebfdd0066f5bb5aa9e1c39bcd8f2b616d84357e6128549fcf67efb70
+    ma2246_test.go:109: MA2246 row lane=nginx rep=1 mode=0 packs=5 alloc=4980576 cpu=37629000 avoided=0 output=cc0e8938ebfdd0066f5bb5aa9e1c39bcd8f2b616d84357e6128549fcf67efb70
+    ma2246_test.go:109: MA2246 row lane=nginx rep=2 mode=0 packs=5 alloc=4980576 cpu=42876000 avoided=0 output=cc0e8938ebfdd0066f5bb5aa9e1c39bcd8f2b616d84357e6128549fcf67efb70
+    ma2246_test.go:109: MA2246 row lane=nginx rep=2 mode=1 packs=5 alloc=1015632 cpu=39171000 avoided=19676240 output=cc0e8938ebfdd0066f5bb5aa9e1c39bcd8f2b616d84357e6128549fcf67efb70
+    ma2246_test.go:109: MA2246 row lane=nginx rep=3 mode=1 packs=5 alloc=1015632 cpu=38482000 avoided=19676240 output=cc0e8938ebfdd0066f5bb5aa9e1c39bcd8f2b616d84357e6128549fcf67efb70
+    ma2246_test.go:109: MA2246 row lane=nginx rep=3 mode=0 packs=5 alloc=4980576 cpu=40371000 avoided=0 output=cc0e8938ebfdd0066f5bb5aa9e1c39bcd8f2b616d84357e6128549fcf67efb70
+    ma2246_test.go:109: MA2246 row lane=nginx rep=4 mode=0 packs=5 alloc=4980576 cpu=44853000 avoided=0 output=cc0e8938ebfdd0066f5bb5aa9e1c39bcd8f2b616d84357e6128549fcf67efb70
+    ma2246_test.go:109: MA2246 row lane=nginx rep=4 mode=1 packs=5 alloc=1015632 cpu=39899000 avoided=19676240 output=cc0e8938ebfdd0066f5bb5aa9e1c39bcd8f2b616d84357e6128549fcf67efb70
+    ma2246_test.go:109: MA2246 row lane=nginx rep=5 mode=1 packs=5 alloc=1015632 cpu=37509000 avoided=19676240 output=cc0e8938ebfdd0066f5bb5aa9e1c39bcd8f2b616d84357e6128549fcf67efb70
+    ma2246_test.go:109: MA2246 row lane=nginx rep=5 mode=0 packs=5 alloc=4980576 cpu=41840000 avoided=0 output=cc0e8938ebfdd0066f5bb5aa9e1c39bcd8f2b616d84357e6128549fcf67efb70
+    ma2246_test.go:109: MA2246 row lane=nginx rep=6 mode=0 packs=5 alloc=4980576 cpu=42164000 avoided=0 output=cc0e8938ebfdd0066f5bb5aa9e1c39bcd8f2b616d84357e6128549fcf67efb70
+    ma2246_test.go:109: MA2246 row lane=nginx rep=6 mode=1 packs=5 alloc=1015632 cpu=39763000 avoided=19676240 output=cc0e8938ebfdd0066f5bb5aa9e1c39bcd8f2b616d84357e6128549fcf67efb70
+=== RUN   TestMA2246RawViewLocalProof/zstd
+    ma2246_test.go:109: MA2246 row lane=zstd rep=0 mode=0 packs=5 alloc=6748368 cpu=75876000 avoided=0 output=9e32713a17077e1dd44c477507f7a65b2f32e4e18775f76628779a383ff12bcc
+    ma2246_test.go:109: MA2246 row lane=zstd rep=0 mode=1 packs=5 alloc=1298128 cpu=69767000 avoided=37770512 output=9e32713a17077e1dd44c477507f7a65b2f32e4e18775f76628779a383ff12bcc
+    ma2246_test.go:109: MA2246 row lane=zstd rep=1 mode=1 packs=5 alloc=1298128 cpu=71272000 avoided=37770512 output=9e32713a17077e1dd44c477507f7a65b2f32e4e18775f76628779a383ff12bcc
+    ma2246_test.go:109: MA2246 row lane=zstd rep=1 mode=0 packs=5 alloc=6748368 cpu=72990000 avoided=0 output=9e32713a17077e1dd44c477507f7a65b2f32e4e18775f76628779a383ff12bcc
+    ma2246_test.go:109: MA2246 row lane=zstd rep=2 mode=0 packs=5 alloc=6748368 cpu=75182000 avoided=0 output=9e32713a17077e1dd44c477507f7a65b2f32e4e18775f76628779a383ff12bcc
+    ma2246_test.go:109: MA2246 row lane=zstd rep=2 mode=1 packs=5 alloc=1298128 cpu=363689000 avoided=37770512 output=9e32713a17077e1dd44c477507f7a65b2f32e4e18775f76628779a383ff12bcc
+    ma2246_test.go:109: MA2246 row lane=zstd rep=3 mode=1 packs=5 alloc=1298128 cpu=115923000 avoided=37770512 output=9e32713a17077e1dd44c477507f7a65b2f32e4e18775f76628779a383ff12bcc
+    ma2246_test.go:109: MA2246 row lane=zstd rep=3 mode=0 packs=5 alloc=6748368 cpu=77594000 avoided=0 output=9e32713a17077e1dd44c477507f7a65b2f32e4e18775f76628779a383ff12bcc
+    ma2246_test.go:109: MA2246 row lane=zstd rep=4 mode=0 packs=5 alloc=6748368 cpu=76401000 avoided=0 output=9e32713a17077e1dd44c477507f7a65b2f32e4e18775f76628779a383ff12bcc
+    ma2246_test.go:109: MA2246 row lane=zstd rep=4 mode=1 packs=5 alloc=1298128 cpu=67881000 avoided=37770512 output=9e32713a17077e1dd44c477507f7a65b2f32e4e18775f76628779a383ff12bcc
+    ma2246_test.go:109: MA2246 row lane=zstd rep=5 mode=1 packs=5 alloc=1298128 cpu=68545000 avoided=37770512 output=9e32713a17077e1dd44c477507f7a65b2f32e4e18775f76628779a383ff12bcc
+    ma2246_test.go:109: MA2246 row lane=zstd rep=5 mode=0 packs=5 alloc=6748368 cpu=103535000 avoided=0 output=9e32713a17077e1dd44c477507f7a65b2f32e4e18775f76628779a383ff12bcc
+    ma2246_test.go:109: MA2246 row lane=zstd rep=6 mode=0 packs=5 alloc=6748416 cpu=85355000 avoided=0 output=9e32713a17077e1dd44c477507f7a65b2f32e4e18775f76628779a383ff12bcc
+    ma2246_test.go:109: MA2246 row lane=zstd rep=6 mode=1 packs=5 alloc=1298128 cpu=77665000 avoided=37770512 output=9e32713a17077e1dd44c477507f7a65b2f32e4e18775f76628779a383ff12bcc
+=== RUN   TestMA2246RawViewLocalProof/lzrc
+2026/12/12 11:51:38 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:51:38 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:51:41 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2246_test.go:109: MA2246 row lane=lzrc rep=0 mode=0 packs=1 alloc=1127552 cpu=4960000 avoided=0 output=d99ca39f801aee80c8b4c92c16be09b7a9de269c389bf92a6b482cece9e38553
+    ma2246_test.go:109: MA2246 row lane=lzrc rep=0 mode=1 packs=1 alloc=1127552 cpu=4531000 avoided=0 output=d99ca39f801aee80c8b4c92c16be09b7a9de269c389bf92a6b482cece9e38553
+    ma2246_test.go:109: MA2246 row lane=lzrc rep=1 mode=1 packs=1 alloc=1127552 cpu=4112000 avoided=0 output=d99ca39f801aee80c8b4c92c16be09b7a9de269c389bf92a6b482cece9e38553
+    ma2246_test.go:109: MA2246 row lane=lzrc rep=1 mode=0 packs=1 alloc=1127552 cpu=4171000 avoided=0 output=d99ca39f801aee80c8b4c92c16be09b7a9de269c389bf92a6b482cece9e38553
+    ma2246_test.go:109: MA2246 row lane=lzrc rep=2 mode=0 packs=1 alloc=1127552 cpu=4009000 avoided=0 output=d99ca39f801aee80c8b4c92c16be09b7a9de269c389bf92a6b482cece9e38553
+    ma2246_test.go:109: MA2246 row lane=lzrc rep=2 mode=1 packs=1 alloc=1127552 cpu=3878000 avoided=0 output=d99ca39f801aee80c8b4c92c16be09b7a9de269c389bf92a6b482cece9e38553
+    ma2246_test.go:109: MA2246 row lane=lzrc rep=3 mode=1 packs=1 alloc=1127552 cpu=4005000 avoided=0 output=d99ca39f801aee80c8b4c92c16be09b7a9de269c389bf92a6b482cece9e38553
+    ma2246_test.go:109: MA2246 row lane=lzrc rep=3 mode=0 packs=1 alloc=1127552 cpu=4013000 avoided=0 output=d99ca39f801aee80c8b4c92c16be09b7a9de269c389bf92a6b482cece9e38553
+    ma2246_test.go:109: MA2246 row lane=lzrc rep=4 mode=0 packs=1 alloc=1127552 cpu=3977000 avoided=0 output=d99ca39f801aee80c8b4c92c16be09b7a9de269c389bf92a6b482cece9e38553
+    ma2246_test.go:109: MA2246 row lane=lzrc rep=4 mode=1 packs=1 alloc=1127552 cpu=3945000 avoided=0 output=d99ca39f801aee80c8b4c92c16be09b7a9de269c389bf92a6b482cece9e38553
+    ma2246_test.go:109: MA2246 row lane=lzrc rep=5 mode=1 packs=1 alloc=1127552 cpu=4092000 avoided=0 output=d99ca39f801aee80c8b4c92c16be09b7a9de269c389bf92a6b482cece9e38553
+    ma2246_test.go:109: MA2246 row lane=lzrc rep=5 mode=0 packs=1 alloc=1127552 cpu=3971000 avoided=0 output=d99ca39f801aee80c8b4c92c16be09b7a9de269c389bf92a6b482cece9e38553
+    ma2246_test.go:109: MA2246 row lane=lzrc rep=6 mode=0 packs=1 alloc=1127552 cpu=3942000 avoided=0 output=d99ca39f801aee80c8b4c92c16be09b7a9de269c389bf92a6b482cece9e38553
+    ma2246_test.go:109: MA2246 row lane=lzrc rep=6 mode=1 packs=1 alloc=1127552 cpu=3965000 avoided=0 output=d99ca39f801aee80c8b4c92c16be09b7a9de269c389bf92a6b482cece9e38553
+--- PASS: TestMA2246RawViewLocalProof (4.72s)
+    --- PASS: TestMA2246RawViewLocalProof/nginx (0.63s)
+    --- PASS: TestMA2246RawViewLocalProof/zstd (1.52s)
+    --- PASS: TestMA2246RawViewLocalProof/lzrc (2.56s)
+PASS
+ok  	zeros3	4.726s
