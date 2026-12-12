@@ -1,0 +1,79 @@
+=== RUN   TestMA1769WideNativeManifestHoldout
+=== RUN   TestMA1769WideNativeManifestHoldout/false
+    ma1769_test.go:66: MA1769 row compact=false lane=analyze pair=0 arm=0 ns=699063 alloc=457728 allocations=512 objects=32 refs=5056 first_manifest_bytes=5927 first_manifest_capacity=5928 first_rows=158
+    ma1769_test.go:66: MA1769 row compact=false lane=analyze pair=0 arm=1 ns=469538 alloc=244736 allocations=448 objects=32 refs=5056 first_manifest_bytes=5927 first_manifest_capacity=5928 first_rows=158
+    ma1769_test.go:66: MA1769 row compact=false lane=analyze pair=1 arm=1 ns=921278 alloc=244736 allocations=448 objects=32 refs=5056 first_manifest_bytes=5927 first_manifest_capacity=5928 first_rows=158
+    ma1769_test.go:66: MA1769 row compact=false lane=analyze pair=1 arm=0 ns=1001810 alloc=457728 allocations=512 objects=32 refs=5056 first_manifest_bytes=5927 first_manifest_capacity=5928 first_rows=158
+    ma1769_test.go:66: MA1769 row compact=false lane=analyze pair=2 arm=0 ns=570350 alloc=457728 allocations=512 objects=32 refs=5056 first_manifest_bytes=5927 first_manifest_capacity=5928 first_rows=158
+    ma1769_test.go:66: MA1769 row compact=false lane=analyze pair=2 arm=1 ns=518932 alloc=244736 allocations=448 objects=32 refs=5056 first_manifest_bytes=5927 first_manifest_capacity=5928 first_rows=158
+    ma1769_test.go:66: MA1769 row compact=false lane=analyze pair=3 arm=1 ns=463659 alloc=244736 allocations=448 objects=32 refs=5056 first_manifest_bytes=5927 first_manifest_capacity=5928 first_rows=158
+    ma1769_test.go:66: MA1769 row compact=false lane=analyze pair=3 arm=0 ns=656009 alloc=457728 allocations=512 objects=32 refs=5056 first_manifest_bytes=5927 first_manifest_capacity=5928 first_rows=158
+    ma1769_test.go:66: MA1769 row compact=false lane=analyze pair=4 arm=0 ns=717502 alloc=457728 allocations=512 objects=32 refs=5056 first_manifest_bytes=5927 first_manifest_capacity=5928 first_rows=158
+    ma1769_test.go:66: MA1769 row compact=false lane=analyze pair=4 arm=1 ns=1002221 alloc=244736 allocations=448 objects=32 refs=5056 first_manifest_bytes=5927 first_manifest_capacity=5928 first_rows=158
+    ma1769_test.go:66: MA1769 row compact=false lane=analyze pair=5 arm=1 ns=667236 alloc=244736 allocations=448 objects=32 refs=5056 first_manifest_bytes=5927 first_manifest_capacity=5928 first_rows=158
+    ma1769_test.go:66: MA1769 row compact=false lane=analyze pair=5 arm=0 ns=554356 alloc=457728 allocations=512 objects=32 refs=5056 first_manifest_bytes=5927 first_manifest_capacity=5928 first_rows=158
+    ma1769_test.go:66: MA1769 row compact=false lane=analyze pair=6 arm=0 ns=649829 alloc=457776 allocations=513 objects=32 refs=5056 first_manifest_bytes=5927 first_manifest_capacity=5928 first_rows=158
+    ma1769_test.go:66: MA1769 row compact=false lane=analyze pair=6 arm=1 ns=447195 alloc=244736 allocations=448 objects=32 refs=5056 first_manifest_bytes=5927 first_manifest_capacity=5928 first_rows=158
+    ma1769_test.go:66: MA1769 row compact=false lane=analyze pair=7 arm=1 ns=429377 alloc=244736 allocations=448 objects=32 refs=5056 first_manifest_bytes=5927 first_manifest_capacity=5928 first_rows=158
+    ma1769_test.go:66: MA1769 row compact=false lane=analyze pair=7 arm=0 ns=974479 alloc=457728 allocations=512 objects=32 refs=5056 first_manifest_bytes=5927 first_manifest_capacity=5928 first_rows=158
+    ma1769_test.go:66: MA1769 row compact=false lane=analyze pair=8 arm=0 ns=558702 alloc=457728 allocations=512 objects=32 refs=5056 first_manifest_bytes=5927 first_manifest_capacity=5928 first_rows=158
+    ma1769_test.go:66: MA1769 row compact=false lane=analyze pair=8 arm=1 ns=637051 alloc=244736 allocations=448 objects=32 refs=5056 first_manifest_bytes=5927 first_manifest_capacity=5928 first_rows=158
+    ma1769_test.go:66: MA1769 row compact=false lane=stats pair=0 arm=0 ns=1031385 alloc=608928 allocations=1063 objects=32 refs=5056 first_manifest_bytes=5927 first_manifest_capacity=5928 first_rows=158
+    ma1769_test.go:66: MA1769 row compact=false lane=stats pair=0 arm=1 ns=931164 alloc=395936 allocations=999 objects=32 refs=5056 first_manifest_bytes=5927 first_manifest_capacity=5928 first_rows=158
+    ma1769_test.go:66: MA1769 row compact=false lane=stats pair=1 arm=1 ns=1429825 alloc=404152 allocations=1001 objects=32 refs=5056 first_manifest_bytes=5927 first_manifest_capacity=5928 first_rows=158
+    ma1769_test.go:66: MA1769 row compact=false lane=stats pair=1 arm=0 ns=1467393 alloc=609240 allocations=1066 objects=32 refs=5056 first_manifest_bytes=5927 first_manifest_capacity=5928 first_rows=158
+    ma1769_test.go:66: MA1769 row compact=false lane=stats pair=2 arm=0 ns=945956 alloc=608928 allocations=1063 objects=32 refs=5056 first_manifest_bytes=5927 first_manifest_capacity=5928 first_rows=158
+    ma1769_test.go:66: MA1769 row compact=false lane=stats pair=2 arm=1 ns=827557 alloc=395936 allocations=999 objects=32 refs=5056 first_manifest_bytes=5927 first_manifest_capacity=5928 first_rows=158
+    ma1769_test.go:66: MA1769 row compact=false lane=stats pair=3 arm=1 ns=736460 alloc=395936 allocations=999 objects=32 refs=5056 first_manifest_bytes=5927 first_manifest_capacity=5928 first_rows=158
+    ma1769_test.go:66: MA1769 row compact=false lane=stats pair=3 arm=0 ns=817102 alloc=608928 allocations=1063 objects=32 refs=5056 first_manifest_bytes=5927 first_manifest_capacity=5928 first_rows=158
+    ma1769_test.go:66: MA1769 row compact=false lane=stats pair=4 arm=0 ns=977434 alloc=608928 allocations=1063 objects=32 refs=5056 first_manifest_bytes=5927 first_manifest_capacity=5928 first_rows=158
+    ma1769_test.go:66: MA1769 row compact=false lane=stats pair=4 arm=1 ns=712244 alloc=395936 allocations=999 objects=32 refs=5056 first_manifest_bytes=5927 first_manifest_capacity=5928 first_rows=158
+    ma1769_test.go:66: MA1769 row compact=false lane=stats pair=5 arm=1 ns=665473 alloc=395936 allocations=999 objects=32 refs=5056 first_manifest_bytes=5927 first_manifest_capacity=5928 first_rows=158
+    ma1769_test.go:66: MA1769 row compact=false lane=stats pair=5 arm=0 ns=732655 alloc=608928 allocations=1063 objects=32 refs=5056 first_manifest_bytes=5927 first_manifest_capacity=5928 first_rows=158
+    ma1769_test.go:66: MA1769 row compact=false lane=stats pair=6 arm=0 ns=804923 alloc=608928 allocations=1063 objects=32 refs=5056 first_manifest_bytes=5927 first_manifest_capacity=5928 first_rows=158
+    ma1769_test.go:66: MA1769 row compact=false lane=stats pair=6 arm=1 ns=675639 alloc=395936 allocations=999 objects=32 refs=5056 first_manifest_bytes=5927 first_manifest_capacity=5928 first_rows=158
+    ma1769_test.go:66: MA1769 row compact=false lane=stats pair=7 arm=1 ns=652754 alloc=395936 allocations=999 objects=32 refs=5056 first_manifest_bytes=5927 first_manifest_capacity=5928 first_rows=158
+    ma1769_test.go:66: MA1769 row compact=false lane=stats pair=7 arm=0 ns=739505 alloc=608928 allocations=1063 objects=32 refs=5056 first_manifest_bytes=5927 first_manifest_capacity=5928 first_rows=158
+    ma1769_test.go:66: MA1769 row compact=false lane=stats pair=8 arm=0 ns=729630 alloc=608928 allocations=1063 objects=32 refs=5056 first_manifest_bytes=5927 first_manifest_capacity=5928 first_rows=158
+    ma1769_test.go:66: MA1769 row compact=false lane=stats pair=8 arm=1 ns=656609 alloc=395936 allocations=999 objects=32 refs=5056 first_manifest_bytes=5927 first_manifest_capacity=5928 first_rows=158
+=== RUN   TestMA1769WideNativeManifestHoldout/true
+    ma1769_test.go:66: MA1769 row compact=true lane=analyze pair=0 arm=0 ns=690622 alloc=448768 allocations=384 objects=32 refs=5056 first_manifest_bytes=5770 first_manifest_capacity=5771 first_rows=158
+    ma1769_test.go:66: MA1769 row compact=true lane=analyze pair=0 arm=1 ns=580566 alloc=235776 allocations=320 objects=32 refs=5056 first_manifest_bytes=5770 first_manifest_capacity=5771 first_rows=158
+    ma1769_test.go:66: MA1769 row compact=true lane=analyze pair=1 arm=1 ns=261133 alloc=235776 allocations=320 objects=32 refs=5056 first_manifest_bytes=5770 first_manifest_capacity=5771 first_rows=158
+    ma1769_test.go:66: MA1769 row compact=true lane=analyze pair=1 arm=0 ns=652754 alloc=448768 allocations=384 objects=32 refs=5056 first_manifest_bytes=5770 first_manifest_capacity=5771 first_rows=158
+    ma1769_test.go:66: MA1769 row compact=true lane=analyze pair=2 arm=0 ns=814487 alloc=448768 allocations=384 objects=32 refs=5056 first_manifest_bytes=5770 first_manifest_capacity=5771 first_rows=158
+    ma1769_test.go:66: MA1769 row compact=true lane=analyze pair=2 arm=1 ns=427033 alloc=235776 allocations=320 objects=32 refs=5056 first_manifest_bytes=5770 first_manifest_capacity=5771 first_rows=158
+    ma1769_test.go:66: MA1769 row compact=true lane=analyze pair=3 arm=1 ns=336598 alloc=235776 allocations=320 objects=32 refs=5056 first_manifest_bytes=5770 first_manifest_capacity=5771 first_rows=158
+    ma1769_test.go:66: MA1769 row compact=true lane=analyze pair=3 arm=0 ns=528637 alloc=448768 allocations=384 objects=32 refs=5056 first_manifest_bytes=5770 first_manifest_capacity=5771 first_rows=158
+    ma1769_test.go:66: MA1769 row compact=true lane=analyze pair=4 arm=0 ns=462507 alloc=448768 allocations=384 objects=32 refs=5056 first_manifest_bytes=5770 first_manifest_capacity=5771 first_rows=158
+    ma1769_test.go:66: MA1769 row compact=true lane=analyze pair=4 arm=1 ns=374665 alloc=235776 allocations=320 objects=32 refs=5056 first_manifest_bytes=5770 first_manifest_capacity=5771 first_rows=158
+    ma1769_test.go:66: MA1769 row compact=true lane=analyze pair=5 arm=1 ns=288124 alloc=235776 allocations=320 objects=32 refs=5056 first_manifest_bytes=5770 first_manifest_capacity=5771 first_rows=158
+    ma1769_test.go:66: MA1769 row compact=true lane=analyze pair=5 arm=0 ns=366172 alloc=448768 allocations=384 objects=32 refs=5056 first_manifest_bytes=5770 first_manifest_capacity=5771 first_rows=158
+    ma1769_test.go:66: MA1769 row compact=true lane=analyze pair=6 arm=0 ns=465652 alloc=448768 allocations=384 objects=32 refs=5056 first_manifest_bytes=5770 first_manifest_capacity=5771 first_rows=158
+    ma1769_test.go:66: MA1769 row compact=true lane=analyze pair=6 arm=1 ns=290688 alloc=235776 allocations=320 objects=32 refs=5056 first_manifest_bytes=5770 first_manifest_capacity=5771 first_rows=158
+    ma1769_test.go:66: MA1769 row compact=true lane=analyze pair=7 arm=1 ns=338871 alloc=235776 allocations=320 objects=32 refs=5056 first_manifest_bytes=5770 first_manifest_capacity=5771 first_rows=158
+    ma1769_test.go:66: MA1769 row compact=true lane=analyze pair=7 arm=0 ns=409127 alloc=448768 allocations=384 objects=32 refs=5056 first_manifest_bytes=5770 first_manifest_capacity=5771 first_rows=158
+    ma1769_test.go:66: MA1769 row compact=true lane=analyze pair=8 arm=0 ns=375215 alloc=448768 allocations=384 objects=32 refs=5056 first_manifest_bytes=5770 first_manifest_capacity=5771 first_rows=158
+    ma1769_test.go:66: MA1769 row compact=true lane=analyze pair=8 arm=1 ns=342937 alloc=235776 allocations=320 objects=32 refs=5056 first_manifest_bytes=5770 first_manifest_capacity=5771 first_rows=158
+    ma1769_test.go:66: MA1769 row compact=true lane=stats pair=0 arm=0 ns=885606 alloc=599968 allocations=935 objects=32 refs=5056 first_manifest_bytes=5770 first_manifest_capacity=5771 first_rows=158
+    ma1769_test.go:66: MA1769 row compact=true lane=stats pair=0 arm=1 ns=679304 alloc=386976 allocations=871 objects=32 refs=5056 first_manifest_bytes=5770 first_manifest_capacity=5771 first_rows=158
+    ma1769_test.go:66: MA1769 row compact=true lane=stats pair=1 arm=1 ns=618353 alloc=386976 allocations=871 objects=32 refs=5056 first_manifest_bytes=5770 first_manifest_capacity=5771 first_rows=158
+    ma1769_test.go:66: MA1769 row compact=true lane=stats pair=1 arm=0 ns=814949 alloc=599968 allocations=935 objects=32 refs=5056 first_manifest_bytes=5770 first_manifest_capacity=5771 first_rows=158
+    ma1769_test.go:66: MA1769 row compact=true lane=stats pair=2 arm=0 ns=2552063 alloc=608448 allocations=939 objects=32 refs=5056 first_manifest_bytes=5770 first_manifest_capacity=5771 first_rows=158
+    ma1769_test.go:66: MA1769 row compact=true lane=stats pair=2 arm=1 ns=879415 alloc=386976 allocations=871 objects=32 refs=5056 first_manifest_bytes=5770 first_manifest_capacity=5771 first_rows=158
+    ma1769_test.go:66: MA1769 row compact=true lane=stats pair=3 arm=1 ns=772975 alloc=386976 allocations=871 objects=32 refs=5056 first_manifest_bytes=5770 first_manifest_capacity=5771 first_rows=158
+    ma1769_test.go:66: MA1769 row compact=true lane=stats pair=3 arm=0 ns=1029401 alloc=599968 allocations=935 objects=32 refs=5056 first_manifest_bytes=5770 first_manifest_capacity=5771 first_rows=158
+    ma1769_test.go:66: MA1769 row compact=true lane=stats pair=4 arm=0 ns=643430 alloc=599968 allocations=935 objects=32 refs=5056 first_manifest_bytes=5770 first_manifest_capacity=5771 first_rows=158
+    ma1769_test.go:66: MA1769 row compact=true lane=stats pair=4 arm=1 ns=604371 alloc=386976 allocations=871 objects=32 refs=5056 first_manifest_bytes=5770 first_manifest_capacity=5771 first_rows=158
+    ma1769_test.go:66: MA1769 row compact=true lane=stats pair=5 arm=1 ns=599244 alloc=386976 allocations=871 objects=32 refs=5056 first_manifest_bytes=5770 first_manifest_capacity=5771 first_rows=158
+    ma1769_test.go:66: MA1769 row compact=true lane=stats pair=5 arm=0 ns=688247 alloc=599968 allocations=935 objects=32 refs=5056 first_manifest_bytes=5770 first_manifest_capacity=5771 first_rows=158
+    ma1769_test.go:66: MA1769 row compact=true lane=stats pair=6 arm=0 ns=631372 alloc=599968 allocations=935 objects=32 refs=5056 first_manifest_bytes=5770 first_manifest_capacity=5771 first_rows=158
+    ma1769_test.go:66: MA1769 row compact=true lane=stats pair=6 arm=1 ns=561386 alloc=386976 allocations=871 objects=32 refs=5056 first_manifest_bytes=5770 first_manifest_capacity=5771 first_rows=158
+    ma1769_test.go:66: MA1769 row compact=true lane=stats pair=7 arm=1 ns=555558 alloc=386976 allocations=871 objects=32 refs=5056 first_manifest_bytes=5770 first_manifest_capacity=5771 first_rows=158
+    ma1769_test.go:66: MA1769 row compact=true lane=stats pair=7 arm=0 ns=705764 alloc=599968 allocations=935 objects=32 refs=5056 first_manifest_bytes=5770 first_manifest_capacity=5771 first_rows=158
+    ma1769_test.go:66: MA1769 row compact=true lane=stats pair=8 arm=0 ns=716540 alloc=599968 allocations=935 objects=32 refs=5056 first_manifest_bytes=5770 first_manifest_capacity=5771 first_rows=158
+    ma1769_test.go:66: MA1769 row compact=true lane=stats pair=8 arm=1 ns=1135011 alloc=386976 allocations=871 objects=32 refs=5056 first_manifest_bytes=5770 first_manifest_capacity=5771 first_rows=158
+--- PASS: TestMA1769WideNativeManifestHoldout (1.87s)
+    --- PASS: TestMA1769WideNativeManifestHoldout/false (0.87s)
+    --- PASS: TestMA1769WideNativeManifestHoldout/true (0.99s)
+PASS
