@@ -2,7 +2,7 @@
 
 Baseline: 4074ce8cc838b1dfee37962979978d1adcefa1ea. Artifacts are maintained on audit/dot; no changes to the other branches. These are replay-tested audit patches, not merges.
 
-For the current integrated source, use [MA2234](ma2234/README.md): one patch for the earlier serving/offload changes, sparse manifest lookup on persisted locators, and direct read-index construction. The upload-buffer work is deliberately separate from that already-qualified portfolio.
+For the current integrated source, use [MA2234](ma2234/README.md): one patch for the earlier serving/offload changes, sparse manifest lookup on persisted locators, and direct read-index construction. For the same tested changes plus the verified <=2 MiB singleton upload-buffer path, use [MA2239](ma2239/README.md). Small multi-pack bundles remain separate.
 
 ## Qualified
 - MA2193 compact read-index layout: 18% lower native backing and 81% lower parser allocations; 882 companion signed responses exact, mixed endpoint timing, no wire format or accounting change.

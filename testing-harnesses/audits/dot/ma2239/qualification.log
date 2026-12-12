@@ -1,0 +1,9 @@
+clean_engine 4e1ffa2b430306a00dce56dfced02cd144b4770f
+focus 18
+race_serving 10
+race_offload 7
+    ma2236_test.go:135: MA2236 row lane=native rep=0 packs=1 objects=1 eligible=1 oversized=0 verified=1558680 get_bytes=1606932 alloc=8457168 wall=22426222
+    ma2236_test.go:135: MA2236 row lane=oversize rep=0 packs=8 objects=8 eligible=2 oversized=6 verified=20578743 get_bytes=21253246 alloc=54244928 wall=231419462
+--- PASS: TestDF45ProducerIdentity (4.53s)
+linux-amd64 5db37b5ac62ad084f243c79241fb2671bd8753801cab6a8d3c3d258f76653991
+linux-arm64 8c33bb28c3bf419ae0ed210b98a42a720802e54730e817fe51e1425dedb5c7ed
