@@ -1,0 +1,132 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -40896,6 +40896,72 @@
+ 	return sel
+ }
+ 
++type repackLimitRank struct {
++	ordinal int
++	score   int64
++	dead    bool
++}
++type repackLimitHeap []repackLimitRank
++
++func (h repackLimitHeap) Len() int { return len(h) }
++func (h repackLimitHeap) Less(i, j int) bool {
++	a, b := h[i], h[j]
++	if a.dead != b.dead {
++		return !a.dead
++	}
++	return a.score < b.score || a.score == b.score && a.ordinal > b.ordinal
++}
++func (h repackLimitHeap) Swap(i, j int) { h[i], h[j] = h[j], h[i] }
++func (h *repackLimitHeap) Push(x any)   { *h = append(*h, x.(repackLimitRank)) }
++func (h *repackLimitHeap) Pop() any     { x := (*h)[len(*h)-1]; *h = (*h)[:len(*h)-1]; return x }
++
++// Bounded replacement for stable sorting when only a small prefix is used.
++// Preserve encounter order for all equal scores, including ties at the cutoff.
++func limitRepackCandidates(us []packUsage, k int, deadFirst bool) []packUsage {
++	if len(us) < 128 || k > 256 || k > len(us)/8 {
++		slices.SortStableFunc(us, func(a, b packUsage) int {
++			if deadFirst {
++				if n := cmp.Compare(btoi(b.fullyDead()), btoi(a.fullyDead())); n != 0 {
++					return n
++				}
++			}
++			return cmp.Compare(b.benefit(), a.benefit())
++		})
++		return us[:k]
++	}
++	h := make(repackLimitHeap, k)
++	for i := range h {
++		h[i] = repackLimitRank{i, us[i].benefit(), deadFirst && us[i].fullyDead()}
++	}
++	heap.Init(&h)
++	for i := k; i < len(us); i++ {
++		score, dead := us[i].benefit(), deadFirst && us[i].fullyDead()
++		worst := h[0]
++		if !dead && worst.dead || dead == worst.dead && score <= worst.score {
++			continue
++		}
++		h[0] = repackLimitRank{i, score, dead}
++		heap.Fix(&h, 0)
++	}
++	slices.SortFunc(h, func(a, b repackLimitRank) int {
++		if a.dead != b.dead {
++			if a.dead {
++				return -1
++			}
++			return 1
++		}
++		if v := cmp.Compare(b.score, a.score); v != 0 {
++			return v
++		}
++		return cmp.Compare(a.ordinal, b.ordinal)
++	})
++	out := make([]packUsage, k)
++	for i, v := range h {
++		out[i] = us[v.ordinal]
++	}
++	return out
++}
++
+ // consolidateSmallPacks adds to sel, tier by tier, every live pack smaller
+ // than below once the tier holds at least minCount such packs (counting those
+ // already selected): a tiered merge, so a byte of a small pack is rewritten
+@@ -42573,11 +42639,8 @@
+ 	if opt.MaxSourcePacks > 0 && len(sel) > opt.MaxSourcePacks {
+ 		// A fully live, incompressible pack can be selected repeatedly by
+ 		// -recompress. Prefer expected freed bytes when bounding a pass.
+-		slices.SortStableFunc(sel, func(a, b packUsage) int {
+-			return cmp.Compare(b.benefit(), a.benefit())
+-		})
+ 		res.PacksDeferred = len(sel) - opt.MaxSourcePacks
+-		sel = sel[:opt.MaxSourcePacks]
++		sel = limitRepackCandidates(sel, opt.MaxSourcePacks, false)
+ 	}
+ 	res.Selected = sel
+ 	res.PacksSelected = len(sel)
+@@ -44945,14 +45008,27 @@
+ 		return s.maintFitSpace(selectMaintRewriteBytes(sel, opt.MaxRewriteBytes, rep), rep)
+ 	}
+ 	if opt.MaxSourcePacks > 0 && len(sel) > opt.MaxSourcePacks {
+-		slices.SortStableFunc(sel, func(a, b packUsage) int {
+-			return cmp.Or(cmp.Compare(btoi(b.fullyDead()), btoi(a.fullyDead())), cmp.Compare(b.benefit(), a.benefit()))
+-		})
+-		rep.PacksDeferred += len(sel) - opt.MaxSourcePacks
+-		for _, u := range sel[opt.MaxSourcePacks:] {
+-			rep.DeferredSourceBytes += u.Size
++		if len(sel) < 128 || opt.MaxSourcePacks > 256 || opt.MaxSourcePacks > len(sel)/8 {
++			slices.SortStableFunc(sel, func(a, b packUsage) int {
++				return cmp.Or(cmp.Compare(btoi(b.fullyDead()), btoi(a.fullyDead())), cmp.Compare(b.benefit(), a.benefit()))
++			})
++			rep.PacksDeferred += len(sel) - opt.MaxSourcePacks
++			for _, u := range sel[opt.MaxSourcePacks:] {
++				rep.DeferredSourceBytes += u.Size
++			}
++			sel = sel[:opt.MaxSourcePacks]
++		} else {
++			source := int64(0)
++			for _, u := range sel {
++				source += u.Size
++			}
++			rep.PacksDeferred += len(sel) - opt.MaxSourcePacks
++			sel = limitRepackCandidates(sel, opt.MaxSourcePacks, true)
++			for _, u := range sel {
++				source -= u.Size
++			}
++			rep.DeferredSourceBytes += source
+ 		}
+-		sel = sel[:opt.MaxSourcePacks]
+ 	}
+ 	return s.maintFitSpace(sel, rep)
+ }
+@@ -105916,7 +105992,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1f22c2ed799a891ce982ca1ca1291701b654ff65c1ce12182f549619663dda5e"
++const rgProducerSource = "d5c2e951131fc40debaf3768c528612bfc6b405ead282da2c153145fcf340454"
+ 
+ // END rgProducerSource
+ 

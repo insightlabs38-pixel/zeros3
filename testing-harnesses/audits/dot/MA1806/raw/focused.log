@@ -1,0 +1,23 @@
+=== RUN   TestMA1806BoundedMaintenanceNative
+    ma1806_test.go:113: MA1806 row cap=1 selected=1 deferred=187 deferred_bytes=5834878 held=4
+    ma1806_test.go:113: MA1806 row cap=8 selected=8 deferred=180 deferred_bytes=5558840 held=4
+    ma1806_test.go:113: MA1806 row cap=16 selected=16 deferred=172 deferred_bytes=5276136 held=4
+    ma1806_test.go:113: MA1806 row cap=32 selected=32 deferred=156 deferred_bytes=4841120 held=4
+    ma1806_test.go:113: MA1806 row cap=0 selected=188 deferred=0 deferred_bytes=0 held=4
+--- PASS: TestMA1806BoundedMaintenanceNative (0.06s)
+=== RUN   TestDF38OnlineMaintenanceCollect
+--- PASS: TestDF38OnlineMaintenanceCollect (0.33s)
+=== RUN   TestDF45ProducerIdentity
+--- PASS: TestDF45ProducerIdentity (4.00s)
+=== RUN   TestFB05RewriteBudgetRetiresDeadSeparately
+--- PASS: TestFB05RewriteBudgetRetiresDeadSeparately (0.03s)
+=== RUN   TestFB05RawCompressionAdmission
+=== RUN   TestFB05RawCompressionAdmission/compressible
+=== RUN   TestFB05RawCompressionAdmission/entropy
+--- PASS: TestFB05RawCompressionAdmission (0.03s)
+    --- PASS: TestFB05RawCompressionAdmission/compressible (0.02s)
+    --- PASS: TestFB05RawCompressionAdmission/entropy (0.01s)
+=== RUN   TestRepack_SourcePackLimitAcrossReopen
+--- PASS: TestRepack_SourcePackLimitAcrossReopen (0.02s)
+PASS
+ok  	zeros3	4.497s
