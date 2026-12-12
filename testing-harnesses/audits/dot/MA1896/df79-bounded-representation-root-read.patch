@@ -1,0 +1,42 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -71943,6 +71943,10 @@
+ 	if nd > uint64(len(body)-pos)/36 {
+ 		return nil, fmt.Errorf("%w: %d descriptors in %d bytes", errRepDescriptor, nd, len(body)-pos)
+ 	}
++	if nd >= 8 {
++		// Avoid arbitrarily large reservation from an unparsed descriptor list.
++		r.Descs = make(map[[32]byte]*repDesc, min(nd, 4096))
++	}
+ 	var prev [32]byte
+ 	for i := uint64(0); i < nd; i++ {
+ 		if len(body)-pos < 32 {
+@@ -72139,7 +72143,18 @@
+ 		return nil, fmt.Errorf("%w: root length %d", errRepDescriptor, info.Size())
+ 	}
+ 	// Bound the read too: a damaged file may grow after Stat.
+-	data, err := io.ReadAll(io.LimitReader(f, repMaxRootSize+1))
++	limited := io.LimitReader(f, repMaxRootSize+1)
++	var data []byte
++	if info.Mode().IsRegular() && info.Size() >= 512 && info.Size() <= 1<<20 {
++		// Stat is only a capacity hint. The reader and parser still enforce
++		// the length and checksum if the file changes while being read.
++		var b bytes.Buffer
++		b.Grow(int(info.Size()) + bytes.MinRead)
++		_, err = b.ReadFrom(limited)
++		data = b.Bytes()
++	} else {
++		data, err = io.ReadAll(limited)
++	}
+ 	if err != nil {
+ 		return nil, err
+ 	}
+@@ -105916,7 +105931,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1f22c2ed799a891ce982ca1ca1291701b654ff65c1ce12182f549619663dda5e"
++const rgProducerSource = "6b6e317c688f4409ac4984ea810aa7b7d110ff0ffa98d51a0d43011ef36f6684"
+ 
+ // END rgProducerSource
+ 
