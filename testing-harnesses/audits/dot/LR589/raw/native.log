@@ -1,0 +1,17 @@
+=== RUN   TestLR589EmptyShardBlocksAfterOfflineGC
+    lr589_test.go:82: LR589 row stage=0 round=0 ns=20298871 alloc=2763968 allocations=34545 dirs=4225 dir_blocks=17305600 files=512 bytes=4454400 removed=0
+    lr589_test.go:82: LR589 row stage=0 round=1 ns=18497491 alloc=2755488 allocations=34541 dirs=4225 dir_blocks=17305600 files=512 bytes=4454400 removed=0
+    lr589_test.go:82: LR589 row stage=0 round=2 ns=17445912 alloc=2763976 allocations=34545 dirs=4225 dir_blocks=17305600 files=512 bytes=4454400 removed=0
+    lr589_test.go:82: LR589 row stage=0 round=3 ns=17881002 alloc=2763968 allocations=34545 dirs=4225 dir_blocks=17305600 files=512 bytes=4454400 removed=0
+    lr589_test.go:82: LR589 row stage=0 round=4 ns=16172247 alloc=2755488 allocations=34541 dirs=4225 dir_blocks=17305600 files=512 bytes=4454400 removed=0
+    lr589_test.go:82: LR589 row stage=0 round=5 ns=16503140 alloc=2763984 allocations=34545 dirs=4225 dir_blocks=17305600 files=512 bytes=4454400 removed=0
+    lr589_test.go:82: LR589 row stage=0 round=6 ns=17304613 alloc=2764176 allocations=34547 dirs=4225 dir_blocks=17305600 files=512 bytes=4454400 removed=0
+    lr589_test.go:82: LR589 row stage=1 round=0 ns=3801579 alloc=884776 allocations=9204 dirs=735 dir_blocks=3010560 files=512 bytes=4454400 removed=3490
+    lr589_test.go:82: LR589 row stage=1 round=1 ns=4327442 alloc=885056 allocations=9206 dirs=735 dir_blocks=3010560 files=512 bytes=4454400 removed=3490
+    lr589_test.go:82: LR589 row stage=1 round=2 ns=3843092 alloc=884776 allocations=9204 dirs=735 dir_blocks=3010560 files=512 bytes=4454400 removed=3490
+    lr589_test.go:82: LR589 row stage=1 round=3 ns=4516056 alloc=893272 allocations=9208 dirs=735 dir_blocks=3010560 files=512 bytes=4454400 removed=3490
+    lr589_test.go:82: LR589 row stage=1 round=4 ns=3357059 alloc=884776 allocations=9204 dirs=735 dir_blocks=3010560 files=512 bytes=4454400 removed=3490
+    lr589_test.go:82: LR589 row stage=1 round=5 ns=3851910 alloc=885040 allocations=9206 dirs=735 dir_blocks=3010560 files=512 bytes=4454400 removed=3490
+    lr589_test.go:82: LR589 row stage=1 round=6 ns=3322106 alloc=884776 allocations=9204 dirs=735 dir_blocks=3010560 files=512 bytes=4454400 removed=3490
+--- PASS: TestLR589EmptyShardBlocksAfterOfflineGC (17.86s)
+PASS
