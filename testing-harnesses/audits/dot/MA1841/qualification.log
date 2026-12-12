@@ -1,0 +1,37 @@
+    ma1841_test.go:100: MA1841 row records=192 pending_second=64 exact=true
+    ma1841_test.go:183: MA1841 native authentic=false ns=112058758 alloc=14881472 mallocs=5405 copied=576 written=37788144
+    ma1841_test.go:183: MA1841 native authentic=true ns=181610280 alloc=71355576 mallocs=5546 copied=576 written=57342608
+--- PASS: TestMA1841BorrowedWindowsAcrossOutputs (1.72s)
+--- PASS: TestMA1838RawCapacityBound (0.00s)
+--- PASS: TestDF45ProducerIdentity (4.35s)
+--- PASS: TestP3_RepackPipelineWritesIdenticalPacks (0.53s)
+--- PASS: TestP3_RepackCrashPointsWithPipelinedStaging (3.67s)
+--- PASS: TestRepack_LiveDataSpanningPacksAndMultipleOutputs (0.02s)
+ok  	zeros3	10.433s
+    ma1841_test.go:100: MA1841 row records=192 pending_second=64 exact=true
+    ma1841_test.go:183: MA1841 native authentic=false ns=287323900 alloc=17822520 mallocs=5455 copied=576 written=37788144
+    ma1841_test.go:183: MA1841 native authentic=true ns=467002545 alloc=72714512 mallocs=5587 copied=576 written=57342608
+--- PASS: TestMA1841BorrowedWindowsAcrossOutputs (4.30s)
+--- PASS: TestMA1838RawCapacityBound (0.00s)
+--- PASS: TestP3_RepackPipelineWritesIdenticalPacks (4.50s)
+--- PASS: TestP3_RepackCrashPointsWithPipelinedStaging (30.84s)
+--- PASS: TestRepack_LiveDataSpanningPacksAndMultipleOutputs (0.05s)
+ok  	zeros3	40.721s
+zeros3-amd64: go1.27.0
+	path	command-line-arguments
+	build	-buildmode=exe
+	build	-compiler=gc
+	build	CGO_ENABLED=0
+	build	GOARCH=amd64
+	build	GOOS=linux
+	build	GOAMD64=v1
+98f529c6c63cc06c1a1a7b4313b1c28ffe5f427578c952311a51374b32483ac6  zeros3-amd64
+zeros3-arm64: go1.27.0
+	path	command-line-arguments
+	build	-buildmode=exe
+	build	-compiler=gc
+	build	CGO_ENABLED=0
+	build	GOARCH=arm64
+	build	GOOS=linux
+	build	GOARM64=v8.0
+9b20d0f1f2864b0630d88116e4199b21e7a8a748d93ba6f44b36d45b9db565ef  zeros3-arm64
