@@ -1,0 +1,265 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -1271,6 +1271,21 @@
+ // entry may not be durable yet. It returns the directories it created so a
+ // failed publication can remove them again.
+ func (s *Store) casEnsureShardDirs(files []casStaged) (created []string, err error) {
++	// Readiness remains advisory: casPublishClaimed still repairs a stale path
++	// after a failed rename. The slow path retains all claims and fsyncs.
++	if !pubAblate.noDirCache {
++		allReady := true
++		for _, f := range files {
++			a, b := f.sum[0], f.sum[1]
++			if !s.aaReady(a) || !s.bbReady(a, b) {
++				allReady = false
++				break
++			}
++		}
++		if allReady {
++			return nil, nil
++		}
++	}
+ 	chunks := filepath.Join(s.root, "chunks")
+ 	aaDir := func(a byte) string { return filepath.Join(chunks, fmt.Sprintf("%02x", a)) }
+ 	bbDir := func(a, b byte) string { return filepath.Join(aaDir(a), fmt.Sprintf("%02x", b)) }
+@@ -16368,12 +16383,11 @@
+ 	}
+ }
+ 
+-// disown hands the pending records, views included, to the caller; the owned
+-// buffers are then left to the collector instead of being recycled.
+-func (k *segSink) disown() []segRecord {
+-	recs := k.recs
++// disown transfers the pending records and the owner of their chunk views.
++func (k *segSink) disown() ([]segRecord, *cdcChunker) {
++	recs, owner := k.recs, k.own
+ 	k.recs, k.bytes, k.own = nil, 0, nil
+-	return recs
++	return recs, owner
+ }
+ 
+ // =============================================================================
+@@ -16693,26 +16707,28 @@
+ // prepareDeferred marshals man and takes over the records a small request has
+ // not written yet; they are written with the root commit's unit. ok is false
+ // when the manifest is too large to be a record (the caller publishes as before).
+-func (s *Store) prepareDeferred(man manifestV1, ing *ingestResult) (id string, sum [32]byte, recs []segRecord, ok bool, err error) {
++func (s *Store) prepareDeferred(man manifestV1, ing *ingestResult) (id string, sum [32]byte, recs []segRecord, owner *cdcChunker, ok bool, err error) {
+ 	data, err := s.marshalManifest(man)
+ 	if err != nil {
+-		return "", sum, nil, false, err
++		return "", sum, nil, nil, false, err
+ 	}
+ 	if len(data) > segInlineManifestMax {
+-		return "", sum, nil, false, nil
++		return "", sum, nil, nil, false, nil
+ 	}
+ 	sum = sha256.Sum256(data)
+ 	if ing != nil {
+ 		if ss := ing.seg; ss != nil {
+ 			ing.seg, ing.finish = nil, nil
+-			recs = append(recs, ss.disown()...)
++			owned, body := ss.disown()
++			recs = append(recs, owned...)
++			owner = body
+ 		} else if err := ing.finishIngest(); err != nil {
+-			return "", sum, nil, false, err
++			return "", sum, nil, nil, false, err
+ 		}
+ 	}
+ 	s.mpinManifest(man.ManifestUUID, sum, man.ObjectSHA256)
+ 	recs = append(recs, segRecord{sum: sum, data: data})
+-	return man.ManifestUUID, sum, recs, true, nil
++	return man.ManifestUUID, sum, recs, owner, true, nil
+ }
+ 
+ // txnRedo runs at an owner open of a txnpub store, before the journal is
+@@ -27963,7 +27979,13 @@
+ 		// commit's publication unit, behind one barrier.
+ 		var recs []segRecord
+ 		var ok bool
+-		id, sum, recs, ok, err = s.prepareDeferred(i.man, i.ingested)
++		var owner *cdcChunker
++		id, sum, recs, owner, ok, err = s.prepareDeferred(i.man, i.ingested)
++		if owner != nil {
++			// The root queue joins the segment commit before returning, so its
++			// readers are done with the views. Defer also covers early unwinding.
++			defer owner.release()
++		}
+ 		if err != nil {
+ 			return nil, fmt.Errorf("manifest publish failed: %w", err)
+ 		}
+@@ -40896,6 +40918,72 @@
+ 	return sel
+ }
+ 
++type repackLimitRank struct {
++	ordinal int
++	score   int64
++	dead    bool
++}
++type repackLimitHeap []repackLimitRank
++
++func (h repackLimitHeap) Len() int { return len(h) }
++func (h repackLimitHeap) Less(i, j int) bool {
++	a, b := h[i], h[j]
++	if a.dead != b.dead {
++		return !a.dead
++	}
++	return a.score < b.score || a.score == b.score && a.ordinal > b.ordinal
++}
++func (h repackLimitHeap) Swap(i, j int) { h[i], h[j] = h[j], h[i] }
++func (h *repackLimitHeap) Push(x any)   { *h = append(*h, x.(repackLimitRank)) }
++func (h *repackLimitHeap) Pop() any     { x := (*h)[len(*h)-1]; *h = (*h)[:len(*h)-1]; return x }
++
++// Bounded replacement for stable sorting when only a small prefix is used.
++// Preserve encounter order for all equal scores, including ties at the cutoff.
++func limitRepackCandidates(us []packUsage, k int, deadFirst bool) []packUsage {
++	if len(us) < 128 || k > 256 || k > len(us)/8 {
++		slices.SortStableFunc(us, func(a, b packUsage) int {
++			if deadFirst {
++				if n := cmp.Compare(btoi(b.fullyDead()), btoi(a.fullyDead())); n != 0 {
++					return n
++				}
++			}
++			return cmp.Compare(b.benefit(), a.benefit())
++		})
++		return us[:k]
++	}
++	h := make(repackLimitHeap, k)
++	for i := range h {
++		h[i] = repackLimitRank{i, us[i].benefit(), deadFirst && us[i].fullyDead()}
++	}
++	heap.Init(&h)
++	for i := k; i < len(us); i++ {
++		score, dead := us[i].benefit(), deadFirst && us[i].fullyDead()
++		worst := h[0]
++		if !dead && worst.dead || dead == worst.dead && score <= worst.score {
++			continue
++		}
++		h[0] = repackLimitRank{i, score, dead}
++		heap.Fix(&h, 0)
++	}
++	slices.SortFunc(h, func(a, b repackLimitRank) int {
++		if a.dead != b.dead {
++			if a.dead {
++				return -1
++			}
++			return 1
++		}
++		if v := cmp.Compare(b.score, a.score); v != 0 {
++			return v
++		}
++		return cmp.Compare(a.ordinal, b.ordinal)
++	})
++	out := make([]packUsage, k)
++	for i, v := range h {
++		out[i] = us[v.ordinal]
++	}
++	return out
++}
++
+ // consolidateSmallPacks adds to sel, tier by tier, every live pack smaller
+ // than below once the tier holds at least minCount such packs (counting those
+ // already selected): a tiered merge, so a byte of a small pack is rewritten
+@@ -42573,11 +42661,8 @@
+ 	if opt.MaxSourcePacks > 0 && len(sel) > opt.MaxSourcePacks {
+ 		// A fully live, incompressible pack can be selected repeatedly by
+ 		// -recompress. Prefer expected freed bytes when bounding a pass.
+-		slices.SortStableFunc(sel, func(a, b packUsage) int {
+-			return cmp.Compare(b.benefit(), a.benefit())
+-		})
+ 		res.PacksDeferred = len(sel) - opt.MaxSourcePacks
+-		sel = sel[:opt.MaxSourcePacks]
++		sel = limitRepackCandidates(sel, opt.MaxSourcePacks, false)
+ 	}
+ 	res.Selected = sel
+ 	res.PacksSelected = len(sel)
+@@ -44942,17 +45027,37 @@
+ 	}
+ 	rep.CandidatePacks = len(sel)
+ 	if opt.MaxRewriteBytes > 0 {
++		// The source budget and the replacement staging budget measure
++		// different work. In a raw local pass, project the latter while
++		// preserving the original ranking and the actual stage guard.
++		if opt.MaxStageBytes > 0 && opt.MaxStageBytes <= opt.TargetBytes &&
++			!opt.Compress && !opt.Placement && opt.Layout != layoutRecon {
++			return s.maintFitSpace(selectMaintRewriteBudgets(sel, opt.MaxRewriteBytes, opt.MaxStageBytes, rep), rep)
++		}
+ 		return s.maintFitSpace(selectMaintRewriteBytes(sel, opt.MaxRewriteBytes, rep), rep)
+ 	}
+ 	if opt.MaxSourcePacks > 0 && len(sel) > opt.MaxSourcePacks {
+-		slices.SortStableFunc(sel, func(a, b packUsage) int {
+-			return cmp.Or(cmp.Compare(btoi(b.fullyDead()), btoi(a.fullyDead())), cmp.Compare(b.benefit(), a.benefit()))
+-		})
+-		rep.PacksDeferred += len(sel) - opt.MaxSourcePacks
+-		for _, u := range sel[opt.MaxSourcePacks:] {
+-			rep.DeferredSourceBytes += u.Size
++		if len(sel) < 128 || opt.MaxSourcePacks > 256 || opt.MaxSourcePacks > len(sel)/8 {
++			slices.SortStableFunc(sel, func(a, b packUsage) int {
++				return cmp.Or(cmp.Compare(btoi(b.fullyDead()), btoi(a.fullyDead())), cmp.Compare(b.benefit(), a.benefit()))
++			})
++			rep.PacksDeferred += len(sel) - opt.MaxSourcePacks
++			for _, u := range sel[opt.MaxSourcePacks:] {
++				rep.DeferredSourceBytes += u.Size
++			}
++			sel = sel[:opt.MaxSourcePacks]
++		} else {
++			source := int64(0)
++			for _, u := range sel {
++				source += u.Size
++			}
++			rep.PacksDeferred += len(sel) - opt.MaxSourcePacks
++			sel = limitRepackCandidates(sel, opt.MaxSourcePacks, true)
++			for _, u := range sel {
++				source -= u.Size
++			}
++			rep.DeferredSourceBytes += source
+ 		}
+-		sel = sel[:opt.MaxSourcePacks]
+ 	}
+ 	return s.maintFitSpace(sel, rep)
+ }
+@@ -45033,6 +45138,14 @@
+ // The byte mode prices the whole source for each rewrite. A dead source
+ // needs no initial carry, but still goes through pinning and retirement.
+ func selectMaintRewriteBytes(packs []packUsage, budget int64, rep *MaintReport) []packUsage {
++	return selectMaintRewriteBudgets(packs, budget, 0, rep)
++}
++
++// stage is an additional estimated allowance for raw output. It cannot
++// authorize larger writes: carryLivePacks independently enforces the real
++// staging ceiling. Fully dead packs never consume this estimate.
++func selectMaintRewriteBudgets(packs []packUsage, budget, stage int64, rep *MaintReport) []packUsage {
++	bounded := stage > 0
+ 	slices.SortStableFunc(packs, func(a, b packUsage) int {
+ 		if n := cmp.Compare(btoi(b.fullyDead()), btoi(a.fullyDead())); n != 0 {
+ 			return n
+@@ -45049,12 +45162,17 @@
+ 		if p.fullyDead() {
+ 			rep.DeadSourceBytes += p.Size
+ 		} else {
+-			if p.Size > budget-rep.RewriteSourceBytes {
++			var replacement int64
++			if bounded {
++				replacement = p.LiveLogicalBytes + int64(p.LiveRecords)*packRecordBytes + packFixedBytes
++			}
++			if p.Size > budget-rep.RewriteSourceBytes || bounded && replacement > stage {
+ 				rep.PacksDeferred++
+ 				rep.DeferredSourceBytes += p.Size
+ 				continue
+ 			}
+ 			rep.RewriteSourceBytes += p.Size
++			stage -= replacement
+ 		}
+ 		selected = append(selected, p)
+ 	}
+@@ -105916,7 +106034,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1f22c2ed799a891ce982ca1ca1291701b654ff65c1ce12182f549619663dda5e"
++const rgProducerSource = "bc8e44a755e1084ab51ef94a23f77f540aed861499e69662fdc8f007cbf4bdb0"
+ 
+ // END rgProducerSource
+ 
