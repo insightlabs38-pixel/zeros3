@@ -1,0 +1,39 @@
+=== RUN   TestMA1823RawRetirementVerificationScratch
+=== RUN   TestMA1823RawRetirementVerificationScratch/authentic=false/pair=0/arm=0
+    ma1823_test.go:106: MA1823 row authentic=false pair=0 arm=0 ns=180568781 alloc=88709688 mallocs=5804 copied=576 written=37787984 scratch_grow=0
+=== RUN   TestMA1823RawRetirementVerificationScratch/authentic=false/pair=0/arm=1
+    ma1823_test.go:106: MA1823 row authentic=false pair=0 arm=1 ns=509712750 alloc=47438304 mallocs=5242 copied=576 written=37787984 scratch_grow=2
+=== RUN   TestMA1823RawRetirementVerificationScratch/authentic=false/pair=1/arm=1
+    ma1823_test.go:106: MA1823 row authentic=false pair=1 arm=1 ns=116196502 alloc=46911760 mallocs=5235 copied=576 written=37787984 scratch_grow=2
+=== RUN   TestMA1823RawRetirementVerificationScratch/authentic=false/pair=1/arm=0
+    ma1823_test.go:106: MA1823 row authentic=false pair=1 arm=0 ns=117195403 alloc=88715000 mallocs=5800 copied=576 written=37787984 scratch_grow=0
+=== RUN   TestMA1823RawRetirementVerificationScratch/authentic=false/pair=2/arm=0
+    ma1823_test.go:106: MA1823 row authentic=false pair=2 arm=0 ns=127975051 alloc=89248096 mallocs=5806 copied=576 written=37787984 scratch_grow=0
+=== RUN   TestMA1823RawRetirementVerificationScratch/authentic=false/pair=2/arm=1
+    ma1823_test.go:106: MA1823 row authentic=false pair=2 arm=1 ns=124100116 alloc=47437016 mallocs=5234 copied=576 written=37787984 scratch_grow=2
+=== RUN   TestMA1823RawRetirementVerificationScratch/authentic=true/pair=0/arm=0
+    ma1823_test.go:106: MA1823 row authentic=true pair=0 arm=0 ns=142626296 alloc=88705976 mallocs=5792 copied=576 written=37787984 scratch_grow=0
+=== RUN   TestMA1823RawRetirementVerificationScratch/authentic=true/pair=0/arm=1
+    ma1823_test.go:106: MA1823 row authentic=true pair=0 arm=1 ns=129990506 alloc=46388056 mallocs=5226 copied=576 written=37787984 scratch_grow=2
+=== RUN   TestMA1823RawRetirementVerificationScratch/authentic=true/pair=1/arm=1
+    ma1823_test.go:106: MA1823 row authentic=true pair=1 arm=1 ns=123024614 alloc=46386936 mallocs=5226 copied=576 written=37787984 scratch_grow=2
+=== RUN   TestMA1823RawRetirementVerificationScratch/authentic=true/pair=1/arm=0
+    ma1823_test.go:106: MA1823 row authentic=true pair=1 arm=0 ns=172023631 alloc=88714192 mallocs=5794 copied=576 written=37787984 scratch_grow=0
+=== RUN   TestMA1823RawRetirementVerificationScratch/authentic=true/pair=2/arm=0
+    ma1823_test.go:106: MA1823 row authentic=true pair=2 arm=0 ns=336493888 alloc=88718200 mallocs=5811 copied=576 written=37787984 scratch_grow=0
+=== RUN   TestMA1823RawRetirementVerificationScratch/authentic=true/pair=2/arm=1
+    ma1823_test.go:106: MA1823 row authentic=true pair=2 arm=1 ns=125619627 alloc=46652592 mallocs=5237 copied=576 written=37787984 scratch_grow=2
+--- PASS: TestMA1823RawRetirementVerificationScratch (6.33s)
+    --- PASS: TestMA1823RawRetirementVerificationScratch/authentic=false/pair=0/arm=0 (0.59s)
+    --- PASS: TestMA1823RawRetirementVerificationScratch/authentic=false/pair=0/arm=1 (0.83s)
+    --- PASS: TestMA1823RawRetirementVerificationScratch/authentic=false/pair=1/arm=1 (0.56s)
+    --- PASS: TestMA1823RawRetirementVerificationScratch/authentic=false/pair=1/arm=0 (0.41s)
+    --- PASS: TestMA1823RawRetirementVerificationScratch/authentic=false/pair=2/arm=0 (0.41s)
+    --- PASS: TestMA1823RawRetirementVerificationScratch/authentic=false/pair=2/arm=1 (0.42s)
+    --- PASS: TestMA1823RawRetirementVerificationScratch/authentic=true/pair=0/arm=0 (0.70s)
+    --- PASS: TestMA1823RawRetirementVerificationScratch/authentic=true/pair=0/arm=1 (0.39s)
+    --- PASS: TestMA1823RawRetirementVerificationScratch/authentic=true/pair=1/arm=1 (0.41s)
+    --- PASS: TestMA1823RawRetirementVerificationScratch/authentic=true/pair=1/arm=0 (0.44s)
+    --- PASS: TestMA1823RawRetirementVerificationScratch/authentic=true/pair=2/arm=0 (0.73s)
+    --- PASS: TestMA1823RawRetirementVerificationScratch/authentic=true/pair=2/arm=1 (0.44s)
+PASS
