@@ -1,0 +1,13 @@
+=== RUN   TestLR642HotCopyLifecycleAndOrdinaryPlacement
+=== RUN   TestLR642HotCopyLifecycleAndOrdinaryPlacement/curl
+    lr642_test.go:266: LR642 row curl hot_matches=12 hot_copy_read=688128 hot_copy_write=0 extra_local_at_copy=692224 ordinary_maintenance_get=710922 ordinary_maintenance_put=685901 ordinary_pack_writes=2 final_local=4317184 exact_current_get_wire=0 restored_packs=2
+=== RUN   TestLR642HotCopyLifecycleAndOrdinaryPlacement/nginx
+    lr642_test.go:266: LR642 row nginx hot_matches=11 hot_copy_read=688128 hot_copy_write=0 extra_local_at_copy=692224 ordinary_maintenance_get=725532 ordinary_maintenance_put=685833 ordinary_pack_writes=2 final_local=1368064 exact_current_get_wire=0 restored_packs=2
+=== RUN   TestLR642HotCopyLifecycleAndOrdinaryPlacement/zstd
+    lr642_test.go:266: LR642 row zstd hot_matches=11 hot_copy_read=688128 hot_copy_write=0 extra_local_at_copy=692224 ordinary_maintenance_get=787576 ordinary_maintenance_put=685833 ordinary_pack_writes=2 final_local=2551808 exact_current_get_wire=0 restored_packs=2
+--- PASS: TestLR642HotCopyLifecycleAndOrdinaryPlacement (1.42s)
+    --- PASS: TestLR642HotCopyLifecycleAndOrdinaryPlacement/curl (0.71s)
+    --- PASS: TestLR642HotCopyLifecycleAndOrdinaryPlacement/nginx (0.29s)
+    --- PASS: TestLR642HotCopyLifecycleAndOrdinaryPlacement/zstd (0.42s)
+PASS
+ok  	zeros3	1.432s
