@@ -1,0 +1,132 @@
+=== RUN   TestMA2349CohortSetsMatch
+--- PASS: TestMA2349CohortSetsMatch (0.00s)
+=== RUN   TestMA2349DryRunCohortOwnership
+=== RUN   TestMA2349DryRunCohortOwnership/sparse-cold
+2026/12/12 15:21:25 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 15:21:25 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 15:21:25 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 15:21:25 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 15:21:25 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2349_test.go:134: MA2349 row fixture=sparse-cold hot-and-cold=192 cold=8 packs=8 objects=8 bundles=0 rep=0 mode=0 rounds=4 cpu=11238000 alloc=4784024 allocs=26644
+    ma2349_test.go:134: MA2349 row fixture=sparse-cold hot-and-cold=192 cold=8 packs=8 objects=8 bundles=0 rep=0 mode=1 rounds=4 cpu=11525000 alloc=4742712 allocs=25172
+    ma2349_test.go:134: MA2349 row fixture=sparse-cold hot-and-cold=192 cold=8 packs=8 objects=8 bundles=0 rep=0 mode=2 rounds=4 cpu=11550000 alloc=4783424 allocs=26638
+    ma2349_test.go:134: MA2349 row fixture=sparse-cold hot-and-cold=192 cold=8 packs=8 objects=8 bundles=0 rep=0 mode=3 rounds=4 cpu=11102000 alloc=4777832 allocs=26485
+    ma2349_test.go:134: MA2349 row fixture=sparse-cold hot-and-cold=192 cold=8 packs=8 objects=8 bundles=0 rep=0 mode=4 rounds=4 cpu=10784000 alloc=4737032 allocs=25016
+    ma2349_test.go:134: MA2349 row fixture=sparse-cold hot-and-cold=192 cold=8 packs=8 objects=8 bundles=0 rep=1 mode=2 rounds=4 cpu=10130000 alloc=4783360 allocs=26639
+    ma2349_test.go:134: MA2349 row fixture=sparse-cold hot-and-cold=192 cold=8 packs=8 objects=8 bundles=0 rep=1 mode=3 rounds=4 cpu=12011000 alloc=4778744 allocs=26490
+    ma2349_test.go:134: MA2349 row fixture=sparse-cold hot-and-cold=192 cold=8 packs=8 objects=8 bundles=0 rep=1 mode=4 rounds=4 cpu=11136000 alloc=4736320 allocs=25010
+    ma2349_test.go:134: MA2349 row fixture=sparse-cold hot-and-cold=192 cold=8 packs=8 objects=8 bundles=0 rep=1 mode=0 rounds=4 cpu=10698000 alloc=4769696 allocs=26643
+    ma2349_test.go:134: MA2349 row fixture=sparse-cold hot-and-cold=192 cold=8 packs=8 objects=8 bundles=0 rep=1 mode=1 rounds=4 cpu=11124000 alloc=4728792 allocs=25173
+    ma2349_test.go:134: MA2349 row fixture=sparse-cold hot-and-cold=192 cold=8 packs=8 objects=8 bundles=0 rep=2 mode=4 rounds=4 cpu=10291000 alloc=4728344 allocs=25011
+    ma2349_test.go:134: MA2349 row fixture=sparse-cold hot-and-cold=192 cold=8 packs=8 objects=8 bundles=0 rep=2 mode=0 rounds=4 cpu=11619000 alloc=4783976 allocs=26644
+    ma2349_test.go:134: MA2349 row fixture=sparse-cold hot-and-cold=192 cold=8 packs=8 objects=8 bundles=0 rep=2 mode=1 rounds=4 cpu=10323000 alloc=4750696 allocs=25173
+    ma2349_test.go:134: MA2349 row fixture=sparse-cold hot-and-cold=192 cold=8 packs=8 objects=8 bundles=0 rep=2 mode=2 rounds=4 cpu=11174000 alloc=4783528 allocs=26639
+    ma2349_test.go:134: MA2349 row fixture=sparse-cold hot-and-cold=192 cold=8 packs=8 objects=8 bundles=0 rep=2 mode=3 rounds=4 cpu=9703000 alloc=4769160 allocs=26479
+    ma2349_test.go:134: MA2349 row fixture=sparse-cold hot-and-cold=192 cold=8 packs=8 objects=8 bundles=0 rep=3 mode=1 rounds=4 cpu=11611000 alloc=4743120 allocs=25169
+    ma2349_test.go:134: MA2349 row fixture=sparse-cold hot-and-cold=192 cold=8 packs=8 objects=8 bundles=0 rep=3 mode=2 rounds=4 cpu=11224000 alloc=4778016 allocs=26644
+    ma2349_test.go:134: MA2349 row fixture=sparse-cold hot-and-cold=192 cold=8 packs=8 objects=8 bundles=0 rep=3 mode=3 rounds=4 cpu=11476000 alloc=4786488 allocs=26488
+    ma2349_test.go:134: MA2349 row fixture=sparse-cold hot-and-cold=192 cold=8 packs=8 objects=8 bundles=0 rep=3 mode=4 rounds=4 cpu=11447000 alloc=4737528 allocs=25018
+    ma2349_test.go:134: MA2349 row fixture=sparse-cold hot-and-cold=192 cold=8 packs=8 objects=8 bundles=0 rep=3 mode=0 rounds=4 cpu=10862000 alloc=4775064 allocs=26636
+    ma2349_test.go:134: MA2349 row fixture=sparse-cold hot-and-cold=192 cold=8 packs=8 objects=8 bundles=0 rep=4 mode=3 rounds=4 cpu=12221000 alloc=4771080 allocs=26483
+    ma2349_test.go:134: MA2349 row fixture=sparse-cold hot-and-cold=192 cold=8 packs=8 objects=8 bundles=0 rep=4 mode=4 rounds=4 cpu=11342000 alloc=4738864 allocs=25014
+    ma2349_test.go:134: MA2349 row fixture=sparse-cold hot-and-cold=192 cold=8 packs=8 objects=8 bundles=0 rep=4 mode=0 rounds=4 cpu=10614000 alloc=4783248 allocs=26637
+    ma2349_test.go:134: MA2349 row fixture=sparse-cold hot-and-cold=192 cold=8 packs=8 objects=8 bundles=0 rep=4 mode=1 rounds=4 cpu=12834000 alloc=4742504 allocs=25169
+    ma2349_test.go:134: MA2349 row fixture=sparse-cold hot-and-cold=192 cold=8 packs=8 objects=8 bundles=0 rep=4 mode=2 rounds=4 cpu=14726000 alloc=4784376 allocs=26647
+    ma2349_test.go:134: MA2349 row fixture=sparse-cold hot-and-cold=192 cold=8 packs=8 objects=8 bundles=0 rep=5 mode=0 rounds=4 cpu=13073000 alloc=4775312 allocs=26636
+    ma2349_test.go:134: MA2349 row fixture=sparse-cold hot-and-cold=192 cold=8 packs=8 objects=8 bundles=0 rep=5 mode=1 rounds=4 cpu=11330000 alloc=4742536 allocs=25170
+    ma2349_test.go:134: MA2349 row fixture=sparse-cold hot-and-cold=192 cold=8 packs=8 objects=8 bundles=0 rep=5 mode=2 rounds=4 cpu=10057000 alloc=4783472 allocs=26641
+    ma2349_test.go:134: MA2349 row fixture=sparse-cold hot-and-cold=192 cold=8 packs=8 objects=8 bundles=0 rep=5 mode=3 rounds=4 cpu=11509000 alloc=4777912 allocs=26486
+    ma2349_test.go:134: MA2349 row fixture=sparse-cold hot-and-cold=192 cold=8 packs=8 objects=8 bundles=0 rep=5 mode=4 rounds=4 cpu=12007000 alloc=4736128 allocs=25008
+    ma2349_test.go:134: MA2349 row fixture=sparse-cold hot-and-cold=192 cold=8 packs=8 objects=8 bundles=0 rep=6 mode=2 rounds=4 cpu=11696000 alloc=4783528 allocs=26639
+    ma2349_test.go:134: MA2349 row fixture=sparse-cold hot-and-cold=192 cold=8 packs=8 objects=8 bundles=0 rep=6 mode=3 rounds=4 cpu=11041000 alloc=4777360 allocs=26482
+    ma2349_test.go:134: MA2349 row fixture=sparse-cold hot-and-cold=192 cold=8 packs=8 objects=8 bundles=0 rep=6 mode=4 rounds=4 cpu=10790000 alloc=4728344 allocs=25011
+    ma2349_test.go:134: MA2349 row fixture=sparse-cold hot-and-cold=192 cold=8 packs=8 objects=8 bundles=0 rep=6 mode=0 rounds=4 cpu=11570000 alloc=4767256 allocs=26637
+    ma2349_test.go:134: MA2349 row fixture=sparse-cold hot-and-cold=192 cold=8 packs=8 objects=8 bundles=0 rep=6 mode=1 rounds=4 cpu=10897000 alloc=4742680 allocs=25170
+=== RUN   TestMA2349DryRunCohortOwnership/broad-cold
+2026/12/12 15:21:25 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 15:21:25 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 15:21:26 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 15:21:26 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 15:21:26 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2349_test.go:134: MA2349 row fixture=broad-cold hot-and-cold=192 cold=192 packs=192 objects=192 bundles=0 rep=0 mode=0 rounds=4 cpu=15455000 alloc=6043184 allocs=36298
+    ma2349_test.go:134: MA2349 row fixture=broad-cold hot-and-cold=192 cold=192 packs=192 objects=192 bundles=0 rep=0 mode=1 rounds=4 cpu=15695000 alloc=6051096 allocs=36297
+    ma2349_test.go:134: MA2349 row fixture=broad-cold hot-and-cold=192 cold=192 packs=192 objects=192 bundles=0 rep=0 mode=2 rounds=4 cpu=14830000 alloc=6051208 allocs=36298
+    ma2349_test.go:134: MA2349 row fixture=broad-cold hot-and-cold=192 cold=192 packs=192 objects=192 bundles=0 rep=0 mode=3 rounds=4 cpu=17009000 alloc=5920560 allocs=32458
+    ma2349_test.go:134: MA2349 row fixture=broad-cold hot-and-cold=192 cold=192 packs=192 objects=192 bundles=0 rep=0 mode=4 rounds=4 cpu=24190000 alloc=5928936 allocs=32461
+    ma2349_test.go:134: MA2349 row fixture=broad-cold hot-and-cold=192 cold=192 packs=192 objects=192 bundles=0 rep=1 mode=2 rounds=4 cpu=20323000 alloc=6042944 allocs=36294
+    ma2349_test.go:134: MA2349 row fixture=broad-cold hot-and-cold=192 cold=192 packs=192 objects=192 bundles=0 rep=1 mode=3 rounds=4 cpu=15429000 alloc=5928760 allocs=32459
+    ma2349_test.go:134: MA2349 row fixture=broad-cold hot-and-cold=192 cold=192 packs=192 objects=192 bundles=0 rep=1 mode=4 rounds=4 cpu=17207000 alloc=5930152 allocs=32472
+    ma2349_test.go:134: MA2349 row fixture=broad-cold hot-and-cold=192 cold=192 packs=192 objects=192 bundles=0 rep=1 mode=0 rounds=4 cpu=18258000 alloc=6042536 allocs=36291
+    ma2349_test.go:134: MA2349 row fixture=broad-cold hot-and-cold=192 cold=192 packs=192 objects=192 bundles=0 rep=1 mode=1 rounds=4 cpu=19167000 alloc=6051208 allocs=36298
+    ma2349_test.go:134: MA2349 row fixture=broad-cold hot-and-cold=192 cold=192 packs=192 objects=192 bundles=0 rep=2 mode=4 rounds=4 cpu=14176000 alloc=5928640 allocs=32459
+    ma2349_test.go:134: MA2349 row fixture=broad-cold hot-and-cold=192 cold=192 packs=192 objects=192 bundles=0 rep=2 mode=0 rounds=4 cpu=14900000 alloc=6043136 allocs=36298
+    ma2349_test.go:134: MA2349 row fixture=broad-cold hot-and-cold=192 cold=192 packs=192 objects=192 bundles=0 rep=2 mode=1 rounds=4 cpu=14810000 alloc=6050792 allocs=36293
+    ma2349_test.go:134: MA2349 row fixture=broad-cold hot-and-cold=192 cold=192 packs=192 objects=192 bundles=0 rep=2 mode=2 rounds=4 cpu=17431000 alloc=6051448 allocs=36301
+    ma2349_test.go:134: MA2349 row fixture=broad-cold hot-and-cold=192 cold=192 packs=192 objects=192 bundles=0 rep=2 mode=3 rounds=4 cpu=14835000 alloc=5929096 allocs=32465
+    ma2349_test.go:134: MA2349 row fixture=broad-cold hot-and-cold=192 cold=192 packs=192 objects=192 bundles=0 rep=3 mode=1 rounds=4 cpu=17499000 alloc=6051176 allocs=36296
+    ma2349_test.go:134: MA2349 row fixture=broad-cold hot-and-cold=192 cold=192 packs=192 objects=192 bundles=0 rep=3 mode=2 rounds=4 cpu=15469000 alloc=6043248 allocs=36297
+    ma2349_test.go:134: MA2349 row fixture=broad-cold hot-and-cold=192 cold=192 packs=192 objects=192 bundles=0 rep=3 mode=3 rounds=4 cpu=15487000 alloc=5928984 allocs=32462
+    ma2349_test.go:134: MA2349 row fixture=broad-cold hot-and-cold=192 cold=192 packs=192 objects=192 bundles=0 rep=3 mode=4 rounds=4 cpu=16124000 alloc=5920752 allocs=32458
+    ma2349_test.go:134: MA2349 row fixture=broad-cold hot-and-cold=192 cold=192 packs=192 objects=192 bundles=0 rep=3 mode=0 rounds=4 cpu=14347000 alloc=6042768 allocs=36294
+    ma2349_test.go:134: MA2349 row fixture=broad-cold hot-and-cold=192 cold=192 packs=192 objects=192 bundles=0 rep=4 mode=3 rounds=4 cpu=14101000 alloc=5929160 allocs=32465
+    ma2349_test.go:134: MA2349 row fixture=broad-cold hot-and-cold=192 cold=192 packs=192 objects=192 bundles=0 rep=4 mode=4 rounds=4 cpu=14219000 alloc=5929160 allocs=32464
+    ma2349_test.go:134: MA2349 row fixture=broad-cold hot-and-cold=192 cold=192 packs=192 objects=192 bundles=0 rep=4 mode=0 rounds=4 cpu=14029000 alloc=6042712 allocs=36294
+    ma2349_test.go:134: MA2349 row fixture=broad-cold hot-and-cold=192 cold=192 packs=192 objects=192 bundles=0 rep=4 mode=1 rounds=4 cpu=15348000 alloc=6042712 allocs=36292
+    ma2349_test.go:134: MA2349 row fixture=broad-cold hot-and-cold=192 cold=192 packs=192 objects=192 bundles=0 rep=4 mode=2 rounds=4 cpu=15631000 alloc=6042912 allocs=36294
+    ma2349_test.go:134: MA2349 row fixture=broad-cold hot-and-cold=192 cold=192 packs=192 objects=192 bundles=0 rep=5 mode=0 rounds=4 cpu=15421000 alloc=6051448 allocs=36300
+    ma2349_test.go:134: MA2349 row fixture=broad-cold hot-and-cold=192 cold=192 packs=192 objects=192 bundles=0 rep=5 mode=1 rounds=4 cpu=18272000 alloc=6051880 allocs=36301
+    ma2349_test.go:134: MA2349 row fixture=broad-cold hot-and-cold=192 cold=192 packs=192 objects=192 bundles=0 rep=5 mode=2 rounds=4 cpu=18282000 alloc=6043376 allocs=36300
+    ma2349_test.go:134: MA2349 row fixture=broad-cold hot-and-cold=192 cold=192 packs=192 objects=192 bundles=0 rep=5 mode=3 rounds=4 cpu=46089000 alloc=5928896 allocs=32462
+    ma2349_test.go:134: MA2349 row fixture=broad-cold hot-and-cold=192 cold=192 packs=192 objects=192 bundles=0 rep=5 mode=4 rounds=4 cpu=206001000 alloc=5929592 allocs=32467
+    ma2349_test.go:134: MA2349 row fixture=broad-cold hot-and-cold=192 cold=192 packs=192 objects=192 bundles=0 rep=6 mode=2 rounds=4 cpu=71850000 alloc=6051640 allocs=36301
+    ma2349_test.go:134: MA2349 row fixture=broad-cold hot-and-cold=192 cold=192 packs=192 objects=192 bundles=0 rep=6 mode=3 rounds=4 cpu=45561000 alloc=5920528 allocs=32456
+    ma2349_test.go:134: MA2349 row fixture=broad-cold hot-and-cold=192 cold=192 packs=192 objects=192 bundles=0 rep=6 mode=4 rounds=4 cpu=38827000 alloc=5928888 allocs=32460
+    ma2349_test.go:134: MA2349 row fixture=broad-cold hot-and-cold=192 cold=192 packs=192 objects=192 bundles=0 rep=6 mode=0 rounds=4 cpu=19982000 alloc=6051432 allocs=36300
+    ma2349_test.go:134: MA2349 row fixture=broad-cold hot-and-cold=192 cold=192 packs=192 objects=192 bundles=0 rep=6 mode=1 rounds=4 cpu=18753000 alloc=6043152 allocs=36296
+=== RUN   TestMA2349DryRunCohortOwnership/shared-cold
+2026/12/12 15:21:26 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 15:21:27 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 15:21:27 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 15:21:27 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 15:21:27 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2349_test.go:134: MA2349 row fixture=shared-cold hot-and-cold=192 cold=192 packs=192 objects=192 bundles=0 rep=0 mode=0 rounds=4 cpu=14187000 alloc=5167160 allocs=34693
+    ma2349_test.go:134: MA2349 row fixture=shared-cold hot-and-cold=192 cold=192 packs=192 objects=192 bundles=0 rep=0 mode=1 rounds=4 cpu=13805000 alloc=5167080 allocs=34691
+    ma2349_test.go:134: MA2349 row fixture=shared-cold hot-and-cold=192 cold=192 packs=192 objects=192 bundles=0 rep=0 mode=2 rounds=4 cpu=12901000 alloc=5175328 allocs=34693
+    ma2349_test.go:134: MA2349 row fixture=shared-cold hot-and-cold=192 cold=192 packs=192 objects=192 bundles=0 rep=0 mode=3 rounds=4 cpu=19497000 alloc=5046312 allocs=30883
+    ma2349_test.go:134: MA2349 row fixture=shared-cold hot-and-cold=192 cold=192 packs=192 objects=192 bundles=0 rep=0 mode=4 rounds=4 cpu=14668000 alloc=5045960 allocs=30877
+    ma2349_test.go:134: MA2349 row fixture=shared-cold hot-and-cold=192 cold=192 packs=192 objects=192 bundles=0 rep=1 mode=2 rounds=4 cpu=22842000 alloc=5167352 allocs=34695
+    ma2349_test.go:134: MA2349 row fixture=shared-cold hot-and-cold=192 cold=192 packs=192 objects=192 bundles=0 rep=1 mode=3 rounds=4 cpu=16003000 alloc=5045944 allocs=30879
+    ma2349_test.go:134: MA2349 row fixture=shared-cold hot-and-cold=192 cold=192 packs=192 objects=192 bundles=0 rep=1 mode=4 rounds=4 cpu=14589000 alloc=5054784 allocs=30887
+    ma2349_test.go:134: MA2349 row fixture=shared-cold hot-and-cold=192 cold=192 packs=192 objects=192 bundles=0 rep=1 mode=0 rounds=4 cpu=14736000 alloc=5167112 allocs=34691
+    ma2349_test.go:134: MA2349 row fixture=shared-cold hot-and-cold=192 cold=192 packs=192 objects=192 bundles=0 rep=1 mode=1 rounds=4 cpu=15966000 alloc=5175744 allocs=34699
+    ma2349_test.go:134: MA2349 row fixture=shared-cold hot-and-cold=192 cold=192 packs=192 objects=192 bundles=0 rep=2 mode=4 rounds=4 cpu=15097000 alloc=5054096 allocs=30880
+    ma2349_test.go:134: MA2349 row fixture=shared-cold hot-and-cold=192 cold=192 packs=192 objects=192 bundles=0 rep=2 mode=0 rounds=4 cpu=15430000 alloc=5167720 allocs=34699
+    ma2349_test.go:134: MA2349 row fixture=shared-cold hot-and-cold=192 cold=192 packs=192 objects=192 bundles=0 rep=2 mode=1 rounds=4 cpu=16043000 alloc=5175376 allocs=34695
+    ma2349_test.go:134: MA2349 row fixture=shared-cold hot-and-cold=192 cold=192 packs=192 objects=192 bundles=0 rep=2 mode=2 rounds=4 cpu=17109000 alloc=5167016 allocs=34691
+    ma2349_test.go:134: MA2349 row fixture=shared-cold hot-and-cold=192 cold=192 packs=192 objects=192 bundles=0 rep=2 mode=3 rounds=4 cpu=16326000 alloc=5045688 allocs=30875
+    ma2349_test.go:134: MA2349 row fixture=shared-cold hot-and-cold=192 cold=192 packs=192 objects=192 bundles=0 rep=3 mode=1 rounds=4 cpu=14695000 alloc=5167752 allocs=34699
+    ma2349_test.go:134: MA2349 row fixture=shared-cold hot-and-cold=192 cold=192 packs=192 objects=192 bundles=0 rep=3 mode=2 rounds=4 cpu=12547000 alloc=5175744 allocs=34699
+    ma2349_test.go:134: MA2349 row fixture=shared-cold hot-and-cold=192 cold=192 packs=192 objects=192 bundles=0 rep=3 mode=3 rounds=4 cpu=15673000 alloc=5054328 allocs=30882
+    ma2349_test.go:134: MA2349 row fixture=shared-cold hot-and-cold=192 cold=192 packs=192 objects=192 bundles=0 rep=3 mode=4 rounds=4 cpu=15405000 alloc=5054352 allocs=30882
+    ma2349_test.go:134: MA2349 row fixture=shared-cold hot-and-cold=192 cold=192 packs=192 objects=192 bundles=0 rep=3 mode=0 rounds=4 cpu=12990000 alloc=5175520 allocs=34695
+    ma2349_test.go:134: MA2349 row fixture=shared-cold hot-and-cold=192 cold=192 packs=192 objects=192 bundles=0 rep=4 mode=3 rounds=4 cpu=14311000 alloc=5045912 allocs=30878
+    ma2349_test.go:134: MA2349 row fixture=shared-cold hot-and-cold=192 cold=192 packs=192 objects=192 bundles=0 rep=4 mode=4 rounds=4 cpu=14356000 alloc=5045880 allocs=30877
+    ma2349_test.go:134: MA2349 row fixture=shared-cold hot-and-cold=192 cold=192 packs=192 objects=192 bundles=0 rep=4 mode=0 rounds=4 cpu=13554000 alloc=5167512 allocs=34696
+    ma2349_test.go:134: MA2349 row fixture=shared-cold hot-and-cold=192 cold=192 packs=192 objects=192 bundles=0 rep=4 mode=1 rounds=4 cpu=15834000 alloc=5167320 allocs=34695
+    ma2349_test.go:134: MA2349 row fixture=shared-cold hot-and-cold=192 cold=192 packs=192 objects=192 bundles=0 rep=4 mode=2 rounds=4 cpu=36862000 alloc=5166624 allocs=34687
+    ma2349_test.go:134: MA2349 row fixture=shared-cold hot-and-cold=192 cold=192 packs=192 objects=192 bundles=0 rep=5 mode=0 rounds=4 cpu=14454000 alloc=5175952 allocs=34699
+    ma2349_test.go:134: MA2349 row fixture=shared-cold hot-and-cold=192 cold=192 packs=192 objects=192 bundles=0 rep=5 mode=1 rounds=4 cpu=15401000 alloc=5158688 allocs=34687
+    ma2349_test.go:134: MA2349 row fixture=shared-cold hot-and-cold=192 cold=192 packs=192 objects=192 bundles=0 rep=5 mode=2 rounds=4 cpu=16818000 alloc=5175520 allocs=34696
+    ma2349_test.go:134: MA2349 row fixture=shared-cold hot-and-cold=192 cold=192 packs=192 objects=192 bundles=0 rep=5 mode=3 rounds=4 cpu=17211000 alloc=5054424 allocs=30883
+    ma2349_test.go:134: MA2349 row fixture=shared-cold hot-and-cold=192 cold=192 packs=192 objects=192 bundles=0 rep=5 mode=4 rounds=4 cpu=20111000 alloc=5045720 allocs=30876
+    ma2349_test.go:134: MA2349 row fixture=shared-cold hot-and-cold=192 cold=192 packs=192 objects=192 bundles=0 rep=6 mode=2 rounds=4 cpu=14638000 alloc=5159104 allocs=34692
+    ma2349_test.go:134: MA2349 row fixture=shared-cold hot-and-cold=192 cold=192 packs=192 objects=192 bundles=0 rep=6 mode=3 rounds=4 cpu=17690000 alloc=5054288 allocs=30882
+    ma2349_test.go:134: MA2349 row fixture=shared-cold hot-and-cold=192 cold=192 packs=192 objects=192 bundles=0 rep=6 mode=4 rounds=4 cpu=15018000 alloc=5054144 allocs=30880
+    ma2349_test.go:134: MA2349 row fixture=shared-cold hot-and-cold=192 cold=192 packs=192 objects=192 bundles=0 rep=6 mode=0 rounds=4 cpu=13612000 alloc=5167232 allocs=34694
+    ma2349_test.go:134: MA2349 row fixture=shared-cold hot-and-cold=192 cold=192 packs=192 objects=192 bundles=0 rep=6 mode=1 rounds=4 cpu=12906000 alloc=5167816 allocs=34697
+--- PASS: TestMA2349DryRunCohortOwnership (2.64s)
+    --- PASS: TestMA2349DryRunCohortOwnership/sparse-cold (0.58s)
+    --- PASS: TestMA2349DryRunCohortOwnership/broad-cold (1.15s)
+    --- PASS: TestMA2349DryRunCohortOwnership/shared-cold (0.91s)
+PASS
+ok  	zeros3	2.645s
