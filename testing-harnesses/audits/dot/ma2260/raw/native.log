@@ -1,0 +1,70 @@
+=== RUN   TestMA2260RealOffloadPlannerGeometry
+2026/12/12 12:17:59 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 12:17:59 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 12:17:59 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 12:17:59 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 12:17:59 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 12:17:59 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestMA2260RealOffloadPlannerGeometry/all_single
+    ma2260_test.go:91: MA2260 row lane=all_single rep=0 mode=0 packs=384 groups=384 bundles=0 cpu=8019000 alloc=2193888 allocs=13349 digest=e88cb4f626e3f3e24da5f267871e974ccab33643c5973b0b0042aaef8663be5c
+    ma2260_test.go:91: MA2260 row lane=all_single rep=0 mode=1 packs=384 groups=384 bundles=0 cpu=7248000 alloc=2166752 allocs=13310 digest=e88cb4f626e3f3e24da5f267871e974ccab33643c5973b0b0042aaef8663be5c
+    ma2260_test.go:91: MA2260 row lane=all_single rep=0 mode=2 packs=384 groups=384 bundles=0 cpu=7366000 alloc=2170672 allocs=12925 digest=e88cb4f626e3f3e24da5f267871e974ccab33643c5973b0b0042aaef8663be5c
+    ma2260_test.go:91: MA2260 row lane=all_single rep=0 mode=3 packs=384 groups=384 bundles=0 cpu=6661000 alloc=2170720 allocs=12926 digest=e88cb4f626e3f3e24da5f267871e974ccab33643c5973b0b0042aaef8663be5c
+    ma2260_test.go:91: MA2260 row lane=all_single rep=1 mode=1 packs=384 groups=384 bundles=0 cpu=7084000 alloc=2166752 allocs=13310 digest=e88cb4f626e3f3e24da5f267871e974ccab33643c5973b0b0042aaef8663be5c
+    ma2260_test.go:91: MA2260 row lane=all_single rep=1 mode=2 packs=384 groups=384 bundles=0 cpu=7424000 alloc=2170672 allocs=12925 digest=e88cb4f626e3f3e24da5f267871e974ccab33643c5973b0b0042aaef8663be5c
+    ma2260_test.go:91: MA2260 row lane=all_single rep=1 mode=3 packs=384 groups=384 bundles=0 cpu=7268000 alloc=2170912 allocs=12928 digest=e88cb4f626e3f3e24da5f267871e974ccab33643c5973b0b0042aaef8663be5c
+    ma2260_test.go:91: MA2260 row lane=all_single rep=1 mode=0 packs=384 groups=384 bundles=0 cpu=8341000 alloc=2166768 allocs=13310 digest=e88cb4f626e3f3e24da5f267871e974ccab33643c5973b0b0042aaef8663be5c
+    ma2260_test.go:91: MA2260 row lane=all_single rep=2 mode=2 packs=384 groups=384 bundles=0 cpu=7623000 alloc=2170672 allocs=12925 digest=e88cb4f626e3f3e24da5f267871e974ccab33643c5973b0b0042aaef8663be5c
+    ma2260_test.go:91: MA2260 row lane=all_single rep=2 mode=3 packs=384 groups=384 bundles=0 cpu=6978000 alloc=2170848 allocs=12927 digest=e88cb4f626e3f3e24da5f267871e974ccab33643c5973b0b0042aaef8663be5c
+    ma2260_test.go:91: MA2260 row lane=all_single rep=2 mode=0 packs=384 groups=384 bundles=0 cpu=6866000 alloc=2166576 allocs=13308 digest=e88cb4f626e3f3e24da5f267871e974ccab33643c5973b0b0042aaef8663be5c
+    ma2260_test.go:91: MA2260 row lane=all_single rep=2 mode=1 packs=384 groups=384 bundles=0 cpu=7057000 alloc=2166560 allocs=13308 digest=e88cb4f626e3f3e24da5f267871e974ccab33643c5973b0b0042aaef8663be5c
+    ma2260_test.go:91: MA2260 row lane=all_single rep=3 mode=3 packs=384 groups=384 bundles=0 cpu=7033000 alloc=2170848 allocs=12927 digest=e88cb4f626e3f3e24da5f267871e974ccab33643c5973b0b0042aaef8663be5c
+    ma2260_test.go:91: MA2260 row lane=all_single rep=3 mode=0 packs=384 groups=384 bundles=0 cpu=6814000 alloc=2167056 allocs=13309 digest=e88cb4f626e3f3e24da5f267871e974ccab33643c5973b0b0042aaef8663be5c
+    ma2260_test.go:91: MA2260 row lane=all_single rep=3 mode=1 packs=384 groups=384 bundles=0 cpu=7023000 alloc=2167232 allocs=13311 digest=e88cb4f626e3f3e24da5f267871e974ccab33643c5973b0b0042aaef8663be5c
+    ma2260_test.go:91: MA2260 row lane=all_single rep=3 mode=2 packs=384 groups=384 bundles=0 cpu=6848000 alloc=2170832 allocs=12927 digest=e88cb4f626e3f3e24da5f267871e974ccab33643c5973b0b0042aaef8663be5c
+    ma2260_test.go:91: MA2260 row lane=all_single rep=4 mode=0 packs=384 groups=384 bundles=0 cpu=7118000 alloc=2166736 allocs=13310 digest=e88cb4f626e3f3e24da5f267871e974ccab33643c5973b0b0042aaef8663be5c
+    ma2260_test.go:91: MA2260 row lane=all_single rep=4 mode=1 packs=384 groups=384 bundles=0 cpu=6629000 alloc=2167056 allocs=13309 digest=e88cb4f626e3f3e24da5f267871e974ccab33643c5973b0b0042aaef8663be5c
+    ma2260_test.go:91: MA2260 row lane=all_single rep=4 mode=2 packs=384 groups=384 bundles=0 cpu=7206000 alloc=2171136 allocs=12926 digest=e88cb4f626e3f3e24da5f267871e974ccab33643c5973b0b0042aaef8663be5c
+    ma2260_test.go:91: MA2260 row lane=all_single rep=4 mode=3 packs=384 groups=384 bundles=0 cpu=7093000 alloc=2170672 allocs=12925 digest=e88cb4f626e3f3e24da5f267871e974ccab33643c5973b0b0042aaef8663be5c
+    ma2260_test.go:91: MA2260 row lane=all_single rep=5 mode=1 packs=384 groups=384 bundles=0 cpu=5094000 alloc=2167008 allocs=13312 digest=e88cb4f626e3f3e24da5f267871e974ccab33643c5973b0b0042aaef8663be5c
+    ma2260_test.go:91: MA2260 row lane=all_single rep=5 mode=2 packs=384 groups=384 bundles=0 cpu=5869000 alloc=2171152 allocs=12926 digest=e88cb4f626e3f3e24da5f267871e974ccab33643c5973b0b0042aaef8663be5c
+    ma2260_test.go:91: MA2260 row lane=all_single rep=5 mode=3 packs=384 groups=384 bundles=0 cpu=7522000 alloc=2170672 allocs=12925 digest=e88cb4f626e3f3e24da5f267871e974ccab33643c5973b0b0042aaef8663be5c
+    ma2260_test.go:91: MA2260 row lane=all_single rep=5 mode=0 packs=384 groups=384 bundles=0 cpu=5823000 alloc=2166576 allocs=13308 digest=e88cb4f626e3f3e24da5f267871e974ccab33643c5973b0b0042aaef8663be5c
+    ma2260_test.go:91: MA2260 row lane=all_single rep=6 mode=2 packs=384 groups=384 bundles=0 cpu=5891000 alloc=2171136 allocs=12926 digest=e88cb4f626e3f3e24da5f267871e974ccab33643c5973b0b0042aaef8663be5c
+    ma2260_test.go:91: MA2260 row lane=all_single rep=6 mode=3 packs=384 groups=384 bundles=0 cpu=5441000 alloc=2170672 allocs=12925 digest=e88cb4f626e3f3e24da5f267871e974ccab33643c5973b0b0042aaef8663be5c
+    ma2260_test.go:91: MA2260 row lane=all_single rep=6 mode=0 packs=384 groups=384 bundles=0 cpu=7705000 alloc=2166736 allocs=13310 digest=e88cb4f626e3f3e24da5f267871e974ccab33643c5973b0b0042aaef8663be5c
+    ma2260_test.go:91: MA2260 row lane=all_single rep=6 mode=1 packs=384 groups=384 bundles=0 cpu=8167000 alloc=2166560 allocs=13308 digest=e88cb4f626e3f3e24da5f267871e974ccab33643c5973b0b0042aaef8663be5c
+=== RUN   TestMA2260RealOffloadPlannerGeometry/grouped
+    ma2260_test.go:91: MA2260 row lane=grouped rep=0 mode=0 packs=384 groups=256 bundles=128 cpu=7219000 alloc=2170848 allocs=13309 digest=afb664c904f82518522a4f7cf3ef6e6a20843bbf328d75df659326319f310c65
+    ma2260_test.go:91: MA2260 row lane=grouped rep=0 mode=1 packs=384 groups=256 bundles=128 cpu=7218000 alloc=2170848 allocs=13309 digest=afb664c904f82518522a4f7cf3ef6e6a20843bbf328d75df659326319f310c65
+    ma2260_test.go:91: MA2260 row lane=grouped rep=0 mode=2 packs=384 groups=256 bundles=128 cpu=5396000 alloc=2170848 allocs=13309 digest=afb664c904f82518522a4f7cf3ef6e6a20843bbf328d75df659326319f310c65
+    ma2260_test.go:91: MA2260 row lane=grouped rep=0 mode=3 packs=384 groups=256 bundles=128 cpu=7013000 alloc=2170848 allocs=13309 digest=afb664c904f82518522a4f7cf3ef6e6a20843bbf328d75df659326319f310c65
+    ma2260_test.go:91: MA2260 row lane=grouped rep=1 mode=1 packs=384 groups=256 bundles=128 cpu=6150000 alloc=2170656 allocs=13307 digest=afb664c904f82518522a4f7cf3ef6e6a20843bbf328d75df659326319f310c65
+    ma2260_test.go:91: MA2260 row lane=grouped rep=1 mode=2 packs=384 groups=256 bundles=128 cpu=5290000 alloc=2170672 allocs=13307 digest=afb664c904f82518522a4f7cf3ef6e6a20843bbf328d75df659326319f310c65
+    ma2260_test.go:91: MA2260 row lane=grouped rep=1 mode=3 packs=384 groups=256 bundles=128 cpu=6804000 alloc=2170672 allocs=13307 digest=afb664c904f82518522a4f7cf3ef6e6a20843bbf328d75df659326319f310c65
+    ma2260_test.go:91: MA2260 row lane=grouped rep=1 mode=0 packs=384 groups=256 bundles=128 cpu=7095000 alloc=2170656 allocs=13307 digest=afb664c904f82518522a4f7cf3ef6e6a20843bbf328d75df659326319f310c65
+    ma2260_test.go:91: MA2260 row lane=grouped rep=2 mode=2 packs=384 groups=256 bundles=128 cpu=6970000 alloc=2170848 allocs=13309 digest=afb664c904f82518522a4f7cf3ef6e6a20843bbf328d75df659326319f310c65
+    ma2260_test.go:91: MA2260 row lane=grouped rep=2 mode=3 packs=384 groups=256 bundles=128 cpu=6940000 alloc=2170656 allocs=13307 digest=afb664c904f82518522a4f7cf3ef6e6a20843bbf328d75df659326319f310c65
+    ma2260_test.go:91: MA2260 row lane=grouped rep=2 mode=0 packs=384 groups=256 bundles=128 cpu=4736000 alloc=2170848 allocs=13309 digest=afb664c904f82518522a4f7cf3ef6e6a20843bbf328d75df659326319f310c65
+    ma2260_test.go:91: MA2260 row lane=grouped rep=2 mode=1 packs=384 groups=256 bundles=128 cpu=5498000 alloc=2170848 allocs=13309 digest=afb664c904f82518522a4f7cf3ef6e6a20843bbf328d75df659326319f310c65
+    ma2260_test.go:91: MA2260 row lane=grouped rep=3 mode=3 packs=384 groups=256 bundles=128 cpu=7938000 alloc=2170688 allocs=13307 digest=afb664c904f82518522a4f7cf3ef6e6a20843bbf328d75df659326319f310c65
+    ma2260_test.go:91: MA2260 row lane=grouped rep=3 mode=0 packs=384 groups=256 bundles=128 cpu=6319000 alloc=2171120 allocs=13311 digest=afb664c904f82518522a4f7cf3ef6e6a20843bbf328d75df659326319f310c65
+    ma2260_test.go:91: MA2260 row lane=grouped rep=3 mode=1 packs=384 groups=256 bundles=128 cpu=7203000 alloc=2170656 allocs=13307 digest=afb664c904f82518522a4f7cf3ef6e6a20843bbf328d75df659326319f310c65
+    ma2260_test.go:91: MA2260 row lane=grouped rep=3 mode=2 packs=384 groups=256 bundles=128 cpu=7173000 alloc=2170672 allocs=13307 digest=afb664c904f82518522a4f7cf3ef6e6a20843bbf328d75df659326319f310c65
+    ma2260_test.go:91: MA2260 row lane=grouped rep=4 mode=0 packs=384 groups=256 bundles=128 cpu=5457000 alloc=2170656 allocs=13307 digest=afb664c904f82518522a4f7cf3ef6e6a20843bbf328d75df659326319f310c65
+    ma2260_test.go:91: MA2260 row lane=grouped rep=4 mode=1 packs=384 groups=256 bundles=128 cpu=7074000 alloc=2170864 allocs=13309 digest=afb664c904f82518522a4f7cf3ef6e6a20843bbf328d75df659326319f310c65
+    ma2260_test.go:91: MA2260 row lane=grouped rep=4 mode=2 packs=384 groups=256 bundles=128 cpu=5717000 alloc=2170656 allocs=13307 digest=afb664c904f82518522a4f7cf3ef6e6a20843bbf328d75df659326319f310c65
+    ma2260_test.go:91: MA2260 row lane=grouped rep=4 mode=3 packs=384 groups=256 bundles=128 cpu=5291000 alloc=2170672 allocs=13307 digest=afb664c904f82518522a4f7cf3ef6e6a20843bbf328d75df659326319f310c65
+    ma2260_test.go:91: MA2260 row lane=grouped rep=5 mode=1 packs=384 groups=256 bundles=128 cpu=5494000 alloc=2170672 allocs=13307 digest=afb664c904f82518522a4f7cf3ef6e6a20843bbf328d75df659326319f310c65
+    ma2260_test.go:91: MA2260 row lane=grouped rep=5 mode=2 packs=384 groups=256 bundles=128 cpu=5849000 alloc=2170656 allocs=13307 digest=afb664c904f82518522a4f7cf3ef6e6a20843bbf328d75df659326319f310c65
+    ma2260_test.go:91: MA2260 row lane=grouped rep=5 mode=3 packs=384 groups=256 bundles=128 cpu=5769000 alloc=2170656 allocs=13307 digest=afb664c904f82518522a4f7cf3ef6e6a20843bbf328d75df659326319f310c65
+    ma2260_test.go:91: MA2260 row lane=grouped rep=5 mode=0 packs=384 groups=256 bundles=128 cpu=5491000 alloc=2170656 allocs=13307 digest=afb664c904f82518522a4f7cf3ef6e6a20843bbf328d75df659326319f310c65
+    ma2260_test.go:91: MA2260 row lane=grouped rep=6 mode=2 packs=384 groups=256 bundles=128 cpu=4986000 alloc=2170672 allocs=13307 digest=afb664c904f82518522a4f7cf3ef6e6a20843bbf328d75df659326319f310c65
+    ma2260_test.go:91: MA2260 row lane=grouped rep=6 mode=3 packs=384 groups=256 bundles=128 cpu=5207000 alloc=2170656 allocs=13307 digest=afb664c904f82518522a4f7cf3ef6e6a20843bbf328d75df659326319f310c65
+    ma2260_test.go:91: MA2260 row lane=grouped rep=6 mode=0 packs=384 groups=256 bundles=128 cpu=5600000 alloc=2170672 allocs=13307 digest=afb664c904f82518522a4f7cf3ef6e6a20843bbf328d75df659326319f310c65
+    ma2260_test.go:91: MA2260 row lane=grouped rep=6 mode=1 packs=384 groups=256 bundles=128 cpu=7254000 alloc=2170672 allocs=13307 digest=afb664c904f82518522a4f7cf3ef6e6a20843bbf328d75df659326319f310c65
+--- PASS: TestMA2260RealOffloadPlannerGeometry (0.64s)
+    --- PASS: TestMA2260RealOffloadPlannerGeometry/all_single (0.14s)
+    --- PASS: TestMA2260RealOffloadPlannerGeometry/grouped (0.13s)
+PASS
+ok  	zeros3	0.649s
