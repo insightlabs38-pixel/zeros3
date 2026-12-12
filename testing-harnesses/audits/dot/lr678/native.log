@@ -1,0 +1,80 @@
+=== RUN   TestLR678CoalescedSealedHistory
+=== RUN   TestLR678CoalescedSealedHistory/manual-short
+    lr678_test.go:194: LR678 space case=manual-short segments_before=32 segments_after=1 bytes_before=66617 bytes_after=61409 physical_before=135168 physical_after=65536
+    lr678_test.go:249: LR678 cursor case=manual-short anchor=31764 mode=0 trial=0 checks=7 alloc=15317336 wall=6682249
+    lr678_test.go:249: LR678 cursor case=manual-short anchor=31764 mode=1 trial=0 checks=7 alloc=16228568 wall=6912350
+    lr678_test.go:249: LR678 cursor case=manual-short anchor=31764 mode=1 trial=1 checks=7 alloc=16048240 wall=7732727
+    lr678_test.go:249: LR678 cursor case=manual-short anchor=31764 mode=0 trial=1 checks=7 alloc=15251056 wall=5281746
+    lr678_test.go:249: LR678 cursor case=manual-short anchor=31764 mode=0 trial=2 checks=7 alloc=15284104 wall=5989319
+    lr678_test.go:249: LR678 cursor case=manual-short anchor=31764 mode=1 trial=2 checks=7 alloc=16116184 wall=7818461
+    lr678_test.go:249: LR678 cursor case=manual-short anchor=31764 mode=1 trial=3 checks=7 alloc=16142368 wall=8084927
+    lr678_test.go:249: LR678 cursor case=manual-short anchor=31764 mode=0 trial=3 checks=7 alloc=15284072 wall=5952268
+    lr678_test.go:249: LR678 cursor case=manual-short anchor=31764 mode=0 trial=4 checks=7 alloc=15251480 wall=6468781
+    lr678_test.go:249: LR678 cursor case=manual-short anchor=31764 mode=1 trial=4 checks=7 alloc=16111600 wall=7291350
+    lr678_test.go:249: LR678 cursor case=manual-short anchor=31764 mode=1 trial=5 checks=7 alloc=16108464 wall=7605875
+    lr678_test.go:249: LR678 cursor case=manual-short anchor=31764 mode=0 trial=5 checks=7 alloc=15251336 wall=5332649
+    lr678_test.go:249: LR678 cursor case=manual-short anchor=31764 mode=0 trial=6 checks=7 alloc=15316872 wall=5765791
+    lr678_test.go:249: LR678 cursor case=manual-short anchor=31764 mode=1 trial=6 checks=7 alloc=16159304 wall=7303645
+    lr678_test.go:249: LR678 cursor case=manual-short anchor=59924 mode=0 trial=0 checks=7 alloc=15619080 wall=5063017
+    lr678_test.go:249: LR678 cursor case=manual-short anchor=59924 mode=1 trial=0 checks=7 alloc=17137984 wall=9525199
+    lr678_test.go:249: LR678 cursor case=manual-short anchor=59924 mode=1 trial=1 checks=7 alloc=17144488 wall=7467176
+    lr678_test.go:249: LR678 cursor case=manual-short anchor=59924 mode=0 trial=1 checks=7 alloc=15553544 wall=5366609
+    lr678_test.go:249: LR678 cursor case=manual-short anchor=59924 mode=0 trial=2 checks=7 alloc=15651848 wall=6040666
+    lr678_test.go:249: LR678 cursor case=manual-short anchor=59924 mode=1 trial=2 checks=7 alloc=17170856 wall=7512540
+    lr678_test.go:249: LR678 cursor case=manual-short anchor=59924 mode=1 trial=3 checks=7 alloc=17111800 wall=7406120
+    lr678_test.go:249: LR678 cursor case=manual-short anchor=59924 mode=0 trial=3 checks=7 alloc=15619024 wall=4750221
+    lr678_test.go:249: LR678 cursor case=manual-short anchor=59924 mode=0 trial=4 checks=7 alloc=15619096 wall=6027010
+    lr678_test.go:249: LR678 cursor case=manual-short anchor=59924 mode=1 trial=4 checks=7 alloc=17072808 wall=8484916
+    lr678_test.go:249: LR678 cursor case=manual-short anchor=59924 mode=1 trial=5 checks=7 alloc=17174872 wall=8252515
+    lr678_test.go:249: LR678 cursor case=manual-short anchor=59924 mode=0 trial=5 checks=7 alloc=15586504 wall=4641266
+    lr678_test.go:249: LR678 cursor case=manual-short anchor=59924 mode=0 trial=6 checks=7 alloc=15684632 wall=5728541
+    lr678_test.go:249: LR678 cursor case=manual-short anchor=59924 mode=1 trial=6 checks=7 alloc=17075328 wall=8073285
+    lr678_test.go:249: LR678 cursor case=manual-short anchor=109204 mode=0 trial=0 checks=7 alloc=16295792 wall=8321399
+    lr678_test.go:249: LR678 cursor case=manual-short anchor=109204 mode=1 trial=0 checks=7 alloc=18700984 wall=9126523
+    lr678_test.go:249: LR678 cursor case=manual-short anchor=109204 mode=1 trial=1 checks=7 alloc=18537176 wall=11331757
+    lr678_test.go:249: LR678 cursor case=manual-short anchor=109204 mode=0 trial=1 checks=7 alloc=16262744 wall=7377442
+    lr678_test.go:249: LR678 cursor case=manual-short anchor=109204 mode=0 trial=2 checks=7 alloc=16197488 wall=8562958
+    lr678_test.go:249: LR678 cursor case=manual-short anchor=109204 mode=1 trial=2 checks=7 alloc=18602504 wall=10381120
+    lr678_test.go:249: LR678 cursor case=manual-short anchor=109204 mode=1 trial=3 checks=7 alloc=18668672 wall=11424542
+    lr678_test.go:249: LR678 cursor case=manual-short anchor=109204 mode=0 trial=3 checks=7 alloc=16262744 wall=7148406
+    lr678_test.go:249: LR678 cursor case=manual-short anchor=109204 mode=0 trial=4 checks=7 alloc=16295512 wall=8794678
+    lr678_test.go:249: LR678 cursor case=manual-short anchor=109204 mode=1 trial=4 checks=7 alloc=18536808 wall=10564987
+    lr678_test.go:249: LR678 cursor case=manual-short anchor=109204 mode=1 trial=5 checks=7 alloc=18503848 wall=10856410
+    lr678_test.go:249: LR678 cursor case=manual-short anchor=109204 mode=0 trial=5 checks=7 alloc=16229976 wall=6728052
+    lr678_test.go:249: LR678 cursor case=manual-short anchor=109204 mode=0 trial=6 checks=7 alloc=16328280 wall=8948384
+    lr678_test.go:249: LR678 cursor case=manual-short anchor=109204 mode=1 trial=6 checks=7 alloc=18635432 wall=12088589
+=== RUN   TestLR678CoalescedSealedHistory/ordinary-floor
+    lr678_test.go:194: LR678 space case=ordinary-floor segments_before=4 segments_after=1 bytes_before=2555402 bytes_after=2554898 physical_before=2560000 physical_after=2560000
+    lr678_test.go:249: LR678 cursor case=ordinary-floor anchor=2229844 mode=0 trial=0 checks=7 alloc=39759672 wall=62756663
+    lr678_test.go:249: LR678 cursor case=ordinary-floor anchor=2229844 mode=1 trial=0 checks=7 alloc=89717096 wall=466662713
+    lr678_test.go:249: LR678 cursor case=ordinary-floor anchor=2229844 mode=1 trial=1 checks=7 alloc=89331616 wall=110528020
+    lr678_test.go:249: LR678 cursor case=ordinary-floor anchor=2229844 mode=0 trial=1 checks=7 alloc=39759672 wall=66082605
+    lr678_test.go:249: LR678 cursor case=ordinary-floor anchor=2229844 mode=0 trial=2 checks=7 alloc=39759896 wall=58297011
+    lr678_test.go:249: LR678 cursor case=ordinary-floor anchor=2229844 mode=1 trial=2 checks=7 alloc=89299376 wall=109151461
+    lr678_test.go:249: LR678 cursor case=ordinary-floor anchor=2229844 mode=1 trial=3 checks=7 alloc=89331440 wall=112917155
+    lr678_test.go:249: LR678 cursor case=ordinary-floor anchor=2229844 mode=0 trial=3 checks=7 alloc=39792440 wall=53307282
+    lr678_test.go:249: LR678 cursor case=ordinary-floor anchor=2229844 mode=0 trial=4 checks=7 alloc=39825648 wall=59160021
+    lr678_test.go:249: LR678 cursor case=ordinary-floor anchor=2229844 mode=1 trial=4 checks=7 alloc=89298688 wall=107341968
+    lr678_test.go:249: LR678 cursor case=ordinary-floor anchor=2229844 mode=1 trial=5 checks=7 alloc=89299024 wall=106704008
+    lr678_test.go:249: LR678 cursor case=ordinary-floor anchor=2229844 mode=0 trial=5 checks=7 alloc=39825488 wall=66188124
+    lr678_test.go:249: LR678 cursor case=ordinary-floor anchor=2229844 mode=0 trial=6 checks=7 alloc=39792704 wall=59946907
+    lr678_test.go:249: LR678 cursor case=ordinary-floor anchor=2229844 mode=1 trial=6 checks=7 alloc=89331648 wall=116658320
+    lr678_test.go:249: LR678 cursor case=ordinary-floor anchor=3344724 mode=0 trial=0 checks=7 alloc=52342648 wall=78625278
+    lr678_test.go:249: LR678 cursor case=ordinary-floor anchor=3344724 mode=1 trial=0 checks=7 alloc=114851520 wall=138013815
+    lr678_test.go:249: LR678 cursor case=ordinary-floor anchor=3344724 mode=1 trial=1 checks=7 alloc=114819016 wall=138131483
+    lr678_test.go:249: LR678 cursor case=ordinary-floor anchor=3344724 mode=0 trial=1 checks=7 alloc=52342824 wall=82691967
+    lr678_test.go:249: LR678 cursor case=ordinary-floor anchor=3344724 mode=0 trial=2 checks=7 alloc=52342648 wall=82811618
+    lr678_test.go:249: LR678 cursor case=ordinary-floor anchor=3344724 mode=1 trial=2 checks=7 alloc=114589760 wall=151019827
+    lr678_test.go:249: LR678 cursor case=ordinary-floor anchor=3344724 mode=1 trial=3 checks=7 alloc=114368264 wall=143087822
+    lr678_test.go:249: LR678 cursor case=ordinary-floor anchor=3344724 mode=0 trial=3 checks=7 alloc=52309616 wall=78100417
+    lr678_test.go:249: LR678 cursor case=ordinary-floor anchor=3344724 mode=0 trial=4 checks=7 alloc=52310408 wall=517721024
+    lr678_test.go:249: LR678 cursor case=ordinary-floor anchor=3344724 mode=1 trial=4 checks=7 alloc=114786392 wall=156030373
+    lr678_test.go:249: LR678 cursor case=ordinary-floor anchor=3344724 mode=1 trial=5 checks=7 alloc=114401064 wall=143555421
+    lr678_test.go:249: LR678 cursor case=ordinary-floor anchor=3344724 mode=0 trial=5 checks=7 alloc=52342560 wall=83132893
+    lr678_test.go:249: LR678 cursor case=ordinary-floor anchor=3344724 mode=0 trial=6 checks=7 alloc=52277112 wall=95811035
+    lr678_test.go:249: LR678 cursor case=ordinary-floor anchor=3344724 mode=1 trial=6 checks=7 alloc=114786496 wall=135417071
+--- PASS: TestLR678CoalescedSealedHistory (4.57s)
+    --- PASS: TestLR678CoalescedSealedHistory/manual-short (0.49s)
+    --- PASS: TestLR678CoalescedSealedHistory/ordinary-floor (4.08s)
+PASS
+ok  	zeros3	4.581s
