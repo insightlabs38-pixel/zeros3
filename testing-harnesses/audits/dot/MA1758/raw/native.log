@@ -1,0 +1,63 @@
+=== RUN   TestMA1758AuthorityReportRecordSizes
+=== RUN   TestMA1758AuthorityReportRecordSizes/false
+    ma1758_test.go:39: MA1758 row mixed=false pair=0 arm=0 ns=4067609 alloc=2634200 allocations=15169 orphans=103 frame_bytes=49356
+    ma1758_test.go:39: MA1758 row mixed=false pair=0 arm=1 ns=4017648 alloc=2633456 allocations=15166 orphans=103 frame_bytes=49356
+    ma1758_test.go:39: MA1758 row mixed=false pair=0 arm=2 ns=4664754 alloc=2576896 allocations=14660 orphans=103 frame_bytes=49356
+    ma1758_test.go:39: MA1758 row mixed=false pair=0 arm=3 ns=3772879 alloc=2577368 allocations=14660 orphans=103 frame_bytes=49356
+    ma1758_test.go:39: MA1758 row mixed=false pair=1 arm=1 ns=4377231 alloc=2633936 allocations=15167 orphans=103 frame_bytes=49356
+    ma1758_test.go:39: MA1758 row mixed=false pair=1 arm=2 ns=3565326 alloc=2584640 allocations=14661 orphans=103 frame_bytes=49356
+    ma1758_test.go:39: MA1758 row mixed=false pair=1 arm=3 ns=3461138 alloc=2584368 allocations=14659 orphans=103 frame_bytes=49356
+    ma1758_test.go:39: MA1758 row mixed=false pair=1 arm=0 ns=3792369 alloc=2633832 allocations=15169 orphans=103 frame_bytes=49356
+    ma1758_test.go:39: MA1758 row mixed=false pair=2 arm=2 ns=3298512 alloc=2576152 allocations=14657 orphans=103 frame_bytes=49356
+    ma1758_test.go:39: MA1758 row mixed=false pair=2 arm=3 ns=3568001 alloc=2576152 allocations=14657 orphans=103 frame_bytes=49356
+    ma1758_test.go:39: MA1758 row mixed=false pair=2 arm=0 ns=3228657 alloc=2633840 allocations=15169 orphans=103 frame_bytes=49356
+    ma1758_test.go:39: MA1758 row mixed=false pair=2 arm=1 ns=3401018 alloc=2633456 allocations=15166 orphans=103 frame_bytes=49356
+    ma1758_test.go:39: MA1758 row mixed=false pair=3 arm=3 ns=3457374 alloc=2576656 allocations=14661 orphans=103 frame_bytes=49356
+    ma1758_test.go:39: MA1758 row mixed=false pair=3 arm=0 ns=3142187 alloc=2633456 allocations=15166 orphans=103 frame_bytes=49356
+    ma1758_test.go:39: MA1758 row mixed=false pair=3 arm=1 ns=3574290 alloc=2633720 allocations=15168 orphans=103 frame_bytes=49356
+    ma1758_test.go:39: MA1758 row mixed=false pair=3 arm=2 ns=3006374 alloc=2576152 allocations=14657 orphans=103 frame_bytes=49356
+    ma1758_test.go:39: MA1758 row mixed=false pair=4 arm=0 ns=3565115 alloc=2633456 allocations=15166 orphans=103 frame_bytes=49356
+    ma1758_test.go:39: MA1758 row mixed=false pair=4 arm=1 ns=3261317 alloc=2633728 allocations=15168 orphans=103 frame_bytes=49356
+    ma1758_test.go:39: MA1758 row mixed=false pair=4 arm=2 ns=3499011 alloc=2576152 allocations=14657 orphans=103 frame_bytes=49356
+    ma1758_test.go:39: MA1758 row mixed=false pair=4 arm=3 ns=3229950 alloc=2576424 allocations=14659 orphans=103 frame_bytes=49356
+    ma1758_test.go:39: MA1758 row mixed=false pair=5 arm=1 ns=3286145 alloc=2633456 allocations=15166 orphans=103 frame_bytes=49356
+    ma1758_test.go:39: MA1758 row mixed=false pair=5 arm=2 ns=3604701 alloc=2584632 allocations=14661 orphans=103 frame_bytes=49356
+    ma1758_test.go:39: MA1758 row mixed=false pair=5 arm=3 ns=5035172 alloc=2576152 allocations=14657 orphans=103 frame_bytes=49356
+    ma1758_test.go:39: MA1758 row mixed=false pair=5 arm=0 ns=4187849 alloc=2641936 allocations=15170 orphans=103 frame_bytes=49356
+    ma1758_test.go:39: MA1758 row mixed=false pair=6 arm=2 ns=3263741 alloc=2576264 allocations=14658 orphans=103 frame_bytes=49356
+    ma1758_test.go:39: MA1758 row mixed=false pair=6 arm=3 ns=3623754 alloc=2576152 allocations=14657 orphans=103 frame_bytes=49356
+    ma1758_test.go:39: MA1758 row mixed=false pair=6 arm=0 ns=3424042 alloc=2634320 allocations=15170 orphans=103 frame_bytes=49356
+    ma1758_test.go:39: MA1758 row mixed=false pair=6 arm=1 ns=3283521 alloc=2633936 allocations=15167 orphans=103 frame_bytes=49356
+=== RUN   TestMA1758AuthorityReportRecordSizes/true
+    ma1758_test.go:39: MA1758 row mixed=true pair=0 arm=0 ns=7077313 alloc=3537384 allocations=25453 orphans=103 frame_bytes=46860
+    ma1758_test.go:39: MA1758 row mixed=true pair=0 arm=1 ns=6166342 alloc=3529424 allocations=25453 orphans=103 frame_bytes=46860
+    ma1758_test.go:39: MA1758 row mixed=true pair=0 arm=2 ns=6401168 alloc=3293552 allocations=23216 orphans=103 frame_bytes=46860
+    ma1758_test.go:39: MA1758 row mixed=true pair=0 arm=3 ns=5565736 alloc=3293288 allocations=23214 orphans=103 frame_bytes=46860
+    ma1758_test.go:39: MA1758 row mixed=true pair=1 arm=1 ns=6990476 alloc=3529544 allocations=25454 orphans=103 frame_bytes=46860
+    ma1758_test.go:39: MA1758 row mixed=true pair=1 arm=2 ns=5473633 alloc=3293400 allocations=23215 orphans=103 frame_bytes=46860
+    ma1758_test.go:39: MA1758 row mixed=true pair=1 arm=3 ns=6020157 alloc=3293680 allocations=23217 orphans=103 frame_bytes=46860
+    ma1758_test.go:39: MA1758 row mixed=true pair=1 arm=0 ns=6025847 alloc=3537368 allocations=25453 orphans=103 frame_bytes=46860
+    ma1758_test.go:39: MA1758 row mixed=true pair=2 arm=2 ns=5453994 alloc=3293560 allocations=23216 orphans=103 frame_bytes=46860
+    ma1758_test.go:39: MA1758 row mixed=true pair=2 arm=3 ns=8494112 alloc=3293304 allocations=23214 orphans=103 frame_bytes=46860
+    ma1758_test.go:39: MA1758 row mixed=true pair=2 arm=0 ns=12186555 alloc=3529424 allocations=25453 orphans=103 frame_bytes=46860
+    ma1758_test.go:39: MA1758 row mixed=true pair=2 arm=1 ns=8375800 alloc=3529432 allocations=25453 orphans=103 frame_bytes=46860
+    ma1758_test.go:39: MA1758 row mixed=true pair=3 arm=3 ns=6950310 alloc=3293288 allocations=23214 orphans=103 frame_bytes=46860
+    ma1758_test.go:39: MA1758 row mixed=true pair=3 arm=0 ns=7819140 alloc=3529416 allocations=25453 orphans=103 frame_bytes=46860
+    ma1758_test.go:39: MA1758 row mixed=true pair=3 arm=1 ns=7173967 alloc=3529152 allocations=25451 orphans=103 frame_bytes=46860
+    ma1758_test.go:39: MA1758 row mixed=true pair=3 arm=2 ns=7130312 alloc=3301784 allocations=23218 orphans=103 frame_bytes=46860
+    ma1758_test.go:39: MA1758 row mixed=true pair=4 arm=0 ns=9797283 alloc=3537368 allocations=25453 orphans=103 frame_bytes=46860
+    ma1758_test.go:39: MA1758 row mixed=true pair=4 arm=1 ns=7377142 alloc=3529432 allocations=25453 orphans=103 frame_bytes=46860
+    ma1758_test.go:39: MA1758 row mixed=true pair=4 arm=2 ns=7211969 alloc=3293304 allocations=23214 orphans=103 frame_bytes=46860
+    ma1758_test.go:39: MA1758 row mixed=true pair=4 arm=3 ns=5991554 alloc=3293560 allocations=23216 orphans=103 frame_bytes=46860
+    ma1758_test.go:39: MA1758 row mixed=true pair=5 arm=1 ns=7214934 alloc=3529648 allocations=25452 orphans=103 frame_bytes=46860
+    ma1758_test.go:39: MA1758 row mixed=true pair=5 arm=2 ns=5708832 alloc=3293576 allocations=23216 orphans=103 frame_bytes=46860
+    ma1758_test.go:39: MA1758 row mixed=true pair=5 arm=3 ns=5932194 alloc=3293552 allocations=23216 orphans=103 frame_bytes=46860
+    ma1758_test.go:39: MA1758 row mixed=true pair=5 arm=0 ns=5715858 alloc=3529648 allocations=25452 orphans=103 frame_bytes=46860
+    ma1758_test.go:39: MA1758 row mixed=true pair=6 arm=2 ns=7817507 alloc=3302264 allocations=23219 orphans=103 frame_bytes=46860
+    ma1758_test.go:39: MA1758 row mixed=true pair=6 arm=3 ns=6927536 alloc=3293304 allocations=23214 orphans=103 frame_bytes=46860
+    ma1758_test.go:39: MA1758 row mixed=true pair=6 arm=0 ns=7330232 alloc=3529416 allocations=25453 orphans=103 frame_bytes=46860
+    ma1758_test.go:39: MA1758 row mixed=true pair=6 arm=1 ns=7688948 alloc=3537384 allocations=25453 orphans=103 frame_bytes=46860
+--- PASS: TestMA1758AuthorityReportRecordSizes (0.75s)
+    --- PASS: TestMA1758AuthorityReportRecordSizes/false (0.34s)
+    --- PASS: TestMA1758AuthorityReportRecordSizes/true (0.41s)
+PASS

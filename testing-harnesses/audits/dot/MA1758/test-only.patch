@@ -1,0 +1,56 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -96790,12 +96790,24 @@
+ 	if err != nil {
+ 		return st, err
+ 	}
++	recordBytes := s.authRecordBytes
++	if ma1758Sizes&2 != 0 {
++		sizes := make(map[[32]byte]int64, len(files))
++		recordBytes = func(sha [32]byte) int64 {
++			if n, ok := sizes[sha]; ok {
++				return n
++			}
++			n := s.authRecordBytes(sha)
++			sizes[sha] = n
++			return n
++		}
++	}
+ 	for _, sum := range files {
+-		st.RecordFileBytes += s.authRecordBytes(sum)
++		st.RecordFileBytes += recordBytes(sum)
+ 	}
+ 	for _, id := range rr.AuthOrphans {
+ 		sum, _ := decodeHexSHA256(id)
+-		st.OrphanFileBytes += s.authRecordBytes(sum)
++		st.OrphanFileBytes += recordBytes(sum)
+ 	}
+ 	components := newDigestTable(1024)
+ 	dependents := make(map[[32]byte]int)
+@@ -96804,7 +96816,7 @@
+ 	}
+ 	for _, id := range rr.AuthLive {
+ 		sum, _ := decodeHexSHA256(id)
+-		recordBytes := s.authRecordBytes(sum)
++		recordBytes := recordBytes(sum)
+ 		st.LiveRecordFileBytes += recordBytes
+ 		r, err := s.authLoad(sum)
+ 		if err != nil {
+@@ -110634,8 +110646,16 @@
+ }
+ 
+ // authRecordBytes is the physical bytes of the record deciding sha: its frame or its legacy file.
++var ma1758Sizes int
++
+ func (s *Store) authRecordBytes(sha [32]byte) int64 {
+-	if _, known, _ := s.agLookup(sha); known {
++	if loc, known, _ := s.agLookup(sha); known {
++		if ma1758Sizes&1 != 0 {
++			if loc.kind == agRecordFrame {
++				return loc.n
++			}
++			return 0
++		}
+ 		return s.agFrameBytes(sha)
+ 	}
+ 	n, _ := fileSizeOrZero(s.authPath(sha))
