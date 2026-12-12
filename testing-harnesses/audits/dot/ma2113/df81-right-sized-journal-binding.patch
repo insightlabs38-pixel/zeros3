@@ -1,0 +1,45 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -24892,16 +24892,30 @@
+ 			}
+ 		}
+ 	}
+-	todo := make(chan int, len(out))
++	pending := len(out) - reuse
++	if pending == 0 {
++		return out, nil
++	}
++	// Bound scratch by bytes that can actually be read. A partial
++	// final block can continue from the sealed SHA state.
++	bufBytes := min(int64(1<<20), block)
++	if pending == 1 {
++		off := int64(reuse) * block
++		if tail != nil && off <= tailAt && tailAt <= to {
++			off = tailAt
++		}
++		bufBytes = min(bufBytes, to-off)
++	}
++	todo := make(chan int, pending)
+ 	for i := reuse; i < len(out); i++ {
+ 		todo <- i
+ 	}
+ 	close(todo)
+ 	var wg sync.WaitGroup
+ 	errs := make([]error, 8)
+-	for w := range min(runtime.GOMAXPROCS(0), 8, max(len(out)-reuse, 1)) {
++	for w := range min(runtime.GOMAXPROCS(0), 8, pending) {
+ 		wg.Go(func() {
+-			buf := make([]byte, 1<<20)
++			buf := make([]byte, max(1, bufBytes))
+ 			for i := range todo {
+ 				off := int64(i) * block
+ 				size := min(block, to-off)
+@@ -106321,7 +106335,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1846deaba79b5fff27f7c0ade19d4e17e67963ab8bb0393ab9aa49a15bcc88fd"
++const rgProducerSource = "9a08d313b6a92266f7d5450ac339284f7fea69397c45fe50ec300b0010743e5a"
+ 
+ // END rgProducerSource
+ 
