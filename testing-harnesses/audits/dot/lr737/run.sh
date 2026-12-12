@@ -37,5 +37,6 @@ done
 export AUDIT_INPUT_KEY="$AUDIT_INPUT_KEY;$(sha256sum lr736/measure.py lr737/raw/*.json)"
 run_phase model lr737/raw/holdouts.csv python3 lr736/measure.py lr737/raw/{plain,gzip}-*.json
 test "$(wc -l <lr737/raw/holdouts.csv)" = 49
+sha256sum lr737/tmp/*.refs >lr737/raw/references.sha256
 sha256sum lr737/raw/*.{json,csv} >lr737/raw/results.sha256
 printf '0\n' >lr737/run.exit
