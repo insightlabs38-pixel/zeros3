@@ -23,3 +23,5 @@ Recovery: `run-tools/DF84-85-RESUME.md`, the 25-input multipart-active checkpoin
 ## Combined patch
 
 [MA2438](ma2438/README.md) supplies `df84-85-multipart-qualified-portfolio.patch`: zero-fuzz application, producer identity, 19 focused checks, seven targeted races, and both Linux builds. Engine blob `94f863c6a918a7189b24fbc6cda7b53d6e299da2`.
+
+Later independent qualification: [MA2443](ma2443/README.md) supplies `df84-85-multipart-common-prefix-slice.patch`, keeping result bytes and cursors while removing repeated prefix allocations. It is not part of the original MA2438 engine blob.
