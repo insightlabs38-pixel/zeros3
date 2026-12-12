@@ -89,6 +89,9 @@ func f29Policy(name string) OptimizePolicy {
 	default:
 		panic("policy " + name)
 	}
+	if os.Getenv("F29_ORACLE") == "1" { // exhaustive solve of small partitions; the report carries the gap
+		p.Oracle = true
+	}
 	return p
 }
 
@@ -186,7 +189,10 @@ func TestF29Lab(t *testing.T) {
 			j, _ := json.Marshal(struct {
 				Discovery        *DiscoveryStats
 				CDCOnly, Planned OptimizeState
-			}{rep.Discovery, rep.CDCOnly, rep.Planned})
+				Oracle           *OptimizeState
+				OracleParts      int
+				Ablations        []OptimizeState
+			}{rep.Discovery, rep.CDCOnly, rep.Planned, rep.Oracle, rep.OracleParts, rep.Ablations})
 			fmt.Printf("F29OPTREP\t%s\n", j)
 		case 'g':
 			st := f29Begin("maint")
