@@ -1,0 +1,927 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -24892,16 +24892,30 @@
+ 			}
+ 		}
+ 	}
+-	todo := make(chan int, len(out))
++	pending := len(out) - reuse
++	if pending == 0 {
++		return out, nil
++	}
++	// Bound scratch by bytes that can actually be read. A partial
++	// final block can continue from the sealed SHA state.
++	bufBytes := min(int64(1<<20), block)
++	if pending == 1 {
++		off := int64(reuse) * block
++		if tail != nil && off <= tailAt && tailAt <= to {
++			off = tailAt
++		}
++		bufBytes = min(bufBytes, to-off)
++	}
++	todo := make(chan int, pending)
+ 	for i := reuse; i < len(out); i++ {
+ 		todo <- i
+ 	}
+ 	close(todo)
+ 	var wg sync.WaitGroup
+ 	errs := make([]error, 8)
+-	for w := range min(runtime.GOMAXPROCS(0), 8, max(len(out)-reuse, 1)) {
++	for w := range min(runtime.GOMAXPROCS(0), 8, pending) {
+ 		wg.Go(func() {
+-			buf := make([]byte, 1<<20)
++			buf := make([]byte, max(1, bufBytes))
+ 			for i := range todo {
+ 				off := int64(i) * block
+ 				size := min(block, to-off)
+@@ -25562,20 +25576,46 @@
+ 	return st, nil
+ }
+ 
++// sealVerifySizeClass classifies only temporary verifier scratch. The
++// descriptor range and on-disk digest must still be checked in full.
++func sealVerifySizeClass(stored int64) int {
++	body := min(int64(1<<20), max(int64(1), stored-32))
++	return bits.Len64(uint64(body - 1))
++}
++
++// sealVerifyWork orders independent verification tasks, not the persisted
++// segment chain. Largest classes first keep per-worker scratch from
++// growing through a succession of smaller allocations.
++func sealVerifyWork(segs []*sealSegRef) <-chan *sealSegRef {
++	var tiers [21][]*sealSegRef
++	for _, seg := range segs {
++		i := sealVerifySizeClass(seg.meta.Size)
++		tiers[i] = append(tiers[i], seg)
++	}
++	todo := make(chan *sealSegRef, len(segs))
++	for i := len(tiers) - 1; i >= 0; i-- {
++		for _, seg := range tiers[i] {
++			todo <- seg
++		}
++	}
++	close(todo)
++	return todo
++}
++
+ // verifySegments hashes every segment file in full (on up to 8 cores) and
+ // checks it against the descriptor, then parses each header and index.
+ func (st *sealState) verifySegments() error {
+-	todo := make(chan *sealSegRef, len(st.segs))
+-	for _, s := range st.segs {
+-		todo <- s
+-	}
+-	close(todo)
++	todo := sealVerifyWork(st.segs)
+ 	var wg sync.WaitGroup
+ 	errs := make([]error, 8)
+ 	for w := range min(runtime.GOMAXPROCS(0), 8, len(st.segs)) {
+ 		wg.Go(func() {
+-			buf := make([]byte, 1<<20)
++			var buf []byte
+ 			for s := range todo {
++				need := 1 << sealVerifySizeClass(s.meta.Size)
++				if len(buf) < need {
++					buf = make([]byte, need)
++				}
+ 				if errs[w] = s.verify(buf); errs[w] != nil {
+ 					return
+ 				}
+@@ -26044,7 +26084,10 @@
+ 	}
+ 	copy(m.SHA[:], hf.Sum(nil))
+ 	ref := &sealSegRef{meta: m, path: tmp.Name()}
+-	if err := ref.verify(make([]byte, 1<<20)); err != nil {
++	// The independent staged-file verifier never needs more buffer
++	// than the stored segment body.
++	verifyBytes := min(int64(1<<20), m.Size-32)
++	if err := ref.verify(make([]byte, max(1, verifyBytes))); err != nil {
+ 		return m, err
+ 	}
+ 	got, err := ref.index(store)
+@@ -91092,11 +91135,18 @@
+ // xdDecodeFrameWith is xdDecodeFrame with dict, which materializes a primed frame's dictionary from
+ // the envelope's bases (nil rejects primed frames).
+ func xdDecodeFrameWith(h *xdHeader, i int, payload []byte, dict func([]xdDictSeg) ([]byte, error)) ([]xdOp, error) {
++	return xdDecodeFrameCharged(h, i, payload, dict, nil)
++}
++
++// xdDecodeFrameCharged reports the reachable byte-slice and operation
++// backing capacities when these operations are retained by a body.
++func xdDecodeFrameCharged(h *xdHeader, i int, payload []byte, dict func([]xdDictSeg) ([]byte, error), charge *int64) ([]xdOp, error) {
+ 	f := h.frames[i]
+ 	if int64(len(payload)) != f.plen || !xdModeValid(h.ver, f.mode) {
+ 		return nil, errDelta
+ 	}
+ 	prog := payload
++	var retainedPrefix int64
+ 	if f.mode&(xdModeDeflate|xdModeLZRC) != 0 {
+ 		var d []byte
+ 		if f.mode&xdModeDict != 0 {
+@@ -91120,6 +91170,7 @@
+ 		limit := min(8*f.span+(64<<10), xdMaxProgram)
+ 		if f.mode&xdModeLZRC != 0 {
+ 			prog, err = xdLZRCDecode(payload, d, limit)
++			retainedPrefix = int64(len(d))
+ 		} else {
+ 			prog, err = xdInflateDict(payload, d, limit)
+ 		}
+@@ -91230,6 +91281,15 @@
+ 	if tpos != f.tpos+f.span || len(lits) != 0 || len(res) != 0 {
+ 		return nil, errDelta
+ 	}
++	if charge != nil {
++		*charge = int64(cap(ops)) * 80
++		for _, op := range ops {
++			if len(op.lit) > 0 || len(op.res) > 0 {
++				*charge += int64(cap(prog)) + retainedPrefix
++				break
++			}
++		}
++	}
+ 	return ops, nil
+ }
+ 
+@@ -91453,8 +91513,16 @@
+ 	if !ok || np > authMaxPieces || np > uint64(len(body)-pos)/33 {
+ 		return nil, errAuthCorrupt
+ 	}
++	if np >= 64 && np <= 2048 {
++		// Reserve medium lists exactly; a prefix reserve that would still
++		// grow wastes work on wide records.
++		r.Pieces = make([]authPiece, 0, int(np))
++	}
+ 	var psum int64
+ 	for i := uint64(0); i < np; i++ {
++		if len(body)-pos < 32 {
++			return nil, errAuthCorrupt
++		}
+ 		var p authPiece
+ 		copy(p.SHA[:], body[pos:])
+ 		pos += 32
+@@ -92024,9 +92092,6 @@
+ 	if !c.prefetch || n <= 0 {
+ 		return
+ 	}
+-	if c.pf == nil {
+-		c.pf = make(chan struct{}, authPrefetchWorkers)
+-	}
+ 	var budget int64
+ 	for i := sort.Search(len(q.offs), func(i int) bool { return q.offs[i] > off }) - 1; i >= 0 && i < len(q.pieces) && q.offs[i] < off+n && budget < authPrefetchBytes; i++ {
+ 		p := q.pieces[i]
+@@ -92065,6 +92130,10 @@
+ 			continue
+ 		}
+ 		budget += hi - lo
++		if c.pf == nil {
++			// The warm-cache path never launches a worker.
++			c.pf = make(chan struct{}, authPrefetchWorkers)
++		}
+ 		c.pf <- struct{}{}
+ 		c.pfwg.Add(1)
+ 		go func() {
+@@ -92409,6 +92478,23 @@
+ 	return q
+ }
+ 
++// fetchPiece fills the same verified last-piece/span cache for copying
++// and immediate read-only views.
++func (q *pieceSeq) fetchPiece(i int, lo, hi int64) error {
++	var data []byte
++	at, err := int64(0), error(nil)
++	if q.c.sparse && q.c.ranged && hi-lo < q.pieces[i].Len {
++		data, at, err = q.c.readPieceSpan(q.pieces[i], lo, hi-lo)
++	} else {
++		data, err = q.c.readPiece(q.pieces[i])
++	}
++	if err != nil {
++		return err
++	}
++	q.lastI, q.last, q.lastAt = i, data, at
++	return nil
++}
++
+ func (q *pieceSeq) ReadAt(p []byte, off int64) (int, error) {
+ 	n := 0
+ 	for n < len(p) && off < q.size {
+@@ -92416,17 +92502,9 @@
+ 		lo := off - q.offs[i]
+ 		hi := min(q.pieces[i].Len, lo+int64(len(p)-n))
+ 		if i != q.lastI || lo < q.lastAt || hi > q.lastAt+int64(len(q.last)) {
+-			var data []byte
+-			at, err := int64(0), error(nil)
+-			if q.c.sparse && q.c.ranged && hi-lo < q.pieces[i].Len {
+-				data, at, err = q.c.readPieceSpan(q.pieces[i], lo, hi-lo)
+-			} else {
+-				data, err = q.c.readPiece(q.pieces[i])
+-			}
+-			if err != nil {
++			if err := q.fetchPiece(i, lo, hi); err != nil {
+ 				return n, err
+ 			}
+-			q.lastI, q.last, q.lastAt = i, data, at
+ 		}
+ 		c := copy(p[n:], q.last[lo-q.lastAt:])
+ 		n += c
+@@ -92467,6 +92545,39 @@
+ 	return b.q.ReadAt(p, off)
+ }
+ 
++// dictionaryView borrows a verified contiguous cache span for the immediate
++// read-only inflater. It does not retain a new slice in any cache. Spanning
++// pieces and non-pin bases remain on their normal copying paths.
++func (b *authPinBody) dictionaryView(off, n int64) ([]byte, bool, error) {
++	// Keep the exact read-before-fetch trace order for pricing and proof.
++	if b.c.trace != nil {
++		return nil, false, nil
++	}
++	if b.q == nil {
++		b.q = newPieceSeq(b.c, b.rec.Pieces)
++	}
++	q := b.q
++	if off < 0 || off >= q.size || n <= 0 || n > q.size-off {
++		return nil, false, nil
++	}
++	i := sort.Search(len(q.offs), func(i int) bool { return q.offs[i] > off }) - 1
++	lo := off - q.offs[i]
++	hi := lo + n
++	if hi > q.pieces[i].Len {
++		return nil, false, nil
++	}
++	if i != q.lastI || lo < q.lastAt || hi > q.lastAt+int64(len(q.last)) {
++		if err := q.fetchPiece(i, lo, hi); err != nil {
++			return nil, true, err
++		}
++	}
++	first, last := lo-q.lastAt, hi-q.lastAt
++	if first < 0 || last > int64(len(q.last)) {
++		return nil, false, nil
++	}
++	return q.last[first:last:last], true, nil
++}
++
+ // authRepBody materializes a structural representation (bounded, disposable). In a ranged context a seekable
+ // codec representation serves each read from its restart points instead.
+ type authRepBody struct {
+@@ -92622,13 +92733,18 @@
+ 	return n, nil
+ }
+ 
++type xdLocalFrame struct {
++	ops    []xdOp
++	charge int64
++}
++
+ type authDeltaBody struct {
+ 	c      *authCtx
+ 	rec    *authRecord
+ 	hdr    xdHeader
+ 	blob   *pieceSeq
+ 	bases  []authBody
+-	frames map[int][]xdOp // FIFO of decoded frames (range reads revisit neighbours, nested reads their bases)
++	frames map[int]xdLocalFrame // FIFO of decoded frames (range reads revisit neighbours, nested reads their bases)
+ 	order  []int
+ 	held   int64 // bytes the cached frames hold (xdFrameBytes)
+ 	x      authExecState
+@@ -92672,7 +92788,7 @@
+ type xdProg struct {
+ 	tpos, span int64
+ 	rel        []uint32 // operation start relative to tpos, ascending; rel[0] == 0
+-	off        []int64  // base offset (COPY)
++	off        []uint32 // base offsets: one word each, or low/high pairs
+ 	dat        []uint32 // offset in data of the literal (ADD) or residual (COPY with res), or xdNoData
+ 	base       []int8   // -1: ADD
+ 	data       []byte   // literal and residual bytes in operation order
+@@ -92686,20 +92802,28 @@
+ 		return nil
+ 	}
+ 	var dn int
++	stride := 1
+ 	for _, o := range ops {
+ 		dn += len(o.lit) + len(o.res)
++		if o.off < 0 || o.off > int64(^uint32(0)) {
++			stride = 2
++		}
+ 	}
+ 	if dn >= 1<<32-1 {
+ 		return nil
+ 	}
+-	p := &xdProg{tpos: f.tpos, span: f.span, rel: make([]uint32, len(ops)), off: make([]int64, len(ops)),
++	p := &xdProg{tpos: f.tpos, span: f.span, rel: make([]uint32, len(ops)), off: make([]uint32, len(ops)*stride),
+ 		dat: make([]uint32, len(ops)), base: make([]int8, len(ops)), data: make([]byte, 0, dn)}
+ 	at := f.tpos
+ 	for i, o := range ops {
+ 		if o.tpos != at || o.n <= 0 || o.base >= xdMaxBases || o.base < -1 {
+ 			return nil
+ 		}
+-		p.rel[i], p.off[i], p.base[i], p.dat[i] = uint32(o.tpos-f.tpos), o.off, int8(o.base), xdNoData
++		p.rel[i], p.base[i], p.dat[i] = uint32(o.tpos-f.tpos), int8(o.base), xdNoData
++		p.off[i*stride] = uint32(o.off)
++		if stride == 2 {
++			p.off[i*stride+1] = uint32(uint64(o.off) >> 32)
++		}
+ 		switch {
+ 		case o.base < 0:
+ 			if int64(len(o.lit)) != o.n {
+@@ -92723,19 +92847,29 @@
+ }
+ 
+ // size is the memory the program holds.
+-func (p *xdProg) size() int64 { return int64(len(p.rel))*17 + int64(cap(p.data)) + 160 }
++func (p *xdProg) size() int64 {
++	return int64(len(p.rel))*9 + int64(cap(p.off))*4 + int64(cap(p.data)) + 160
++}
+ 
+ // ops appends to dst at most max operations covering target bytes [off, end) of the frame, from the one
+ // holding off; they alias p.data read-only.
+ func (p *xdProg) ops(dst []xdOp, off, end int64, max int) []xdOp {
+ 	lo := uint32(off - p.tpos)
++	stride := 1
++	if len(p.off) != len(p.rel) {
++		stride = 2
++	}
+ 	i := sort.Search(len(p.rel), func(i int) bool { return p.rel[i] > lo }) - 1
+ 	for ; i < len(p.rel) && p.tpos+int64(p.rel[i]) < end && max > 0; i, max = i+1, max-1 {
+ 		n := p.span - int64(p.rel[i])
+ 		if i+1 < len(p.rel) {
+ 			n = int64(p.rel[i+1] - p.rel[i])
+ 		}
+-		o := xdOp{tpos: p.tpos + int64(p.rel[i]), n: n, base: int(p.base[i]), off: p.off[i]}
++		oOff := uint64(p.off[i*stride])
++		if stride == 2 {
++			oOff |= uint64(p.off[i*stride+1]) << 32
++		}
++		o := xdOp{tpos: p.tpos + int64(p.rel[i]), n: n, base: int(p.base[i]), off: int64(oOff)}
+ 		if d := p.dat[i]; d != xdNoData {
+ 			b := p.data[d : int64(d)+n : int64(d)+n]
+ 			if o.base < 0 {
+@@ -92777,12 +92911,12 @@
+ 	head, tail *xdProgEnt // most recently used first
+ 	flight     map[xdProgKey]*xdProgFlight
+ 	ghost      map[xdProgKey]struct{} // keys decoded once and not admitted (bounded FIFO)
+-	gq         []xdProgKey
++	gq         []*[xdProgGhostBlock]xdProgKey
+ 	gi         int
+ 	// next maps content to where its last served range ended (bounded FIFO): a request that continues it is
+ 	// part of a sequential scan and admits the units it decodes on their first sighting.
+ 	next map[[32]byte]int64
+-	nq   [][32]byte
++	nq   []*[xdProgScanBlock][32]byte
+ 	ni   int
+ 	gen  uint64 // DF50: advanced by every purge; an admission prepared under an older one is refused
+ 	st   struct{ hits, first, misses, admits, evictions, waits, stale atomic.Int64 }
+@@ -92792,7 +92926,12 @@
+ // benchmarking and test switch, not a supported tuning interface.
+ var xdProgCacheDefaultBytes int64 = 16 << 20
+ 
+-const xdProgGhostKeys = 4096
++const (
++	xdProgGhostKeys  = 4096
++	xdProgGhostBlock = 64
++	xdProgScanKeys   = 1024
++	xdProgScanBlock  = 32
++)
+ 
+ func xdProgCacheBytes() int64 {
+ 	if v := os.Getenv("ZEROS3_XD_PROG_CACHE_MIB"); v != "" {
+@@ -92808,12 +92947,9 @@
+ 		return nil
+ 	}
+ 	return &xdProgCache{budget: budget, m: map[xdProgKey]*xdProgEnt{}, flight: map[xdProgKey]*xdProgFlight{},
+-		ghost: map[xdProgKey]struct{}{}, gq: make([]xdProgKey, xdProgGhostKeys),
+-		next: map[[32]byte]int64{}, nq: make([][32]byte, xdProgScanKeys)}
++		ghost: map[xdProgKey]struct{}{}, next: map[[32]byte]int64{}}
+ }
+ 
+-const xdProgScanKeys = 1024
+-
+ // continues records that a served range of content sha ends at end and reports whether it starts where the
+ // previous served range of the same content ended (a sequential scan by consecutive requests).
+ func (c *xdProgCache) continues(sha [32]byte, start, end int64) bool {
+@@ -92824,10 +92960,20 @@
+ 	defer c.mu.Unlock()
+ 	last, ok := c.next[sha]
+ 	if !ok {
+-		if old := c.nq[c.ni]; old != ([32]byte{}) {
++		if c.nq == nil {
++			c.nq = make([]*[xdProgScanBlock][32]byte, xdProgScanKeys/xdProgScanBlock)
++		}
++		i := c.ni / xdProgScanBlock
++		blk := c.nq[i]
++		if blk == nil {
++			blk = new([xdProgScanBlock][32]byte)
++			c.nq[i] = blk
++		}
++		j := c.ni % xdProgScanBlock
++		if old := blk[j]; old != ([32]byte{}) {
+ 			delete(c.next, old)
+ 		}
+-		c.nq[c.ni], c.ni = sha, (c.ni+1)%len(c.nq)
++		blk[j], c.ni = sha, (c.ni+1)%xdProgScanKeys
+ 	}
+ 	c.next[sha] = end
+ 	return ok && start > 0 && last == start
+@@ -92873,11 +93019,24 @@
+ 	c.mu.Lock()
+ 	c.gen++
+ 	c.m, c.head, c.tail, c.bytes = map[xdProgKey]*xdProgEnt{}, nil, nil, 0
++	c.clearHistory()
++	c.mu.Unlock()
++}
++
++// clearHistory resets both rings without allocating unused blocks. Called with mu held.
++func (c *xdProgCache) clearHistory() {
+ 	c.ghost, c.gi = map[xdProgKey]struct{}{}, 0
+-	clear(c.gq)
++	for _, blk := range c.gq {
++		if blk != nil {
++			clear(blk[:])
++		}
++	}
+ 	c.next, c.ni = map[[32]byte]int64{}, 0
+-	clear(c.nq)
+-	c.mu.Unlock()
++	for _, blk := range c.nq {
++		if blk != nil {
++			clear(blk[:])
++		}
++	}
+ }
+ 
+ // generation is the current purge generation (0 for a nil cache).
+@@ -92910,10 +93069,7 @@
+ 		e = next
+ 	}
+ 	c.gen++
+-	c.ghost, c.gi = map[xdProgKey]struct{}{}, 0
+-	clear(c.gq)
+-	c.next, c.ni = map[[32]byte]int64{}, 0
+-	clear(c.nq)
++	c.clearHistory()
+ }
+ 
+ // load returns the compiled frame k, from the cache or from decode (coalesced with a concurrent decode of
+@@ -92982,10 +93138,20 @@
+ 
+ // remember notes a first sighting of k (bounded FIFO). Called with mu held.
+ func (c *xdProgCache) remember(k xdProgKey) {
+-	if old := c.gq[c.gi]; old != (xdProgKey{}) {
++	if c.gq == nil {
++		c.gq = make([]*[xdProgGhostBlock]xdProgKey, xdProgGhostKeys/xdProgGhostBlock)
++	}
++	i := c.gi / xdProgGhostBlock
++	blk := c.gq[i]
++	if blk == nil {
++		blk = new([xdProgGhostBlock]xdProgKey)
++		c.gq[i] = blk
++	}
++	j := c.gi % xdProgGhostBlock
++	if old := blk[j]; old != (xdProgKey{}) {
+ 		delete(c.ghost, old)
+ 	}
+-	c.gq[c.gi], c.gi = k, (c.gi+1)%len(c.gq)
++	blk[j], c.gi = k, (c.gi+1)%xdProgGhostKeys
+ 	c.ghost[k] = struct{}{}
+ }
+ 
+@@ -93045,6 +93211,21 @@
+ 	h.Write(rec.SHA[:])
+ 	h.Write(binary.AppendUvarint(b[:0], uint64(rec.Size)))
+ 	h.Write(binary.AppendUvarint(b[:0], uint64(len(rec.Pieces))))
++	if len(rec.Pieces) >= 256 {
++		var scratch [1024]byte
++		buf := scratch[:0]
++		for _, p := range rec.Pieces {
++			if cap(buf)-len(buf) < len(p.SHA)+binary.MaxVarintLen64 {
++				h.Write(buf)
++				buf = buf[:0]
++			}
++			buf = append(buf, p.SHA[:]...)
++			buf = binary.AppendUvarint(buf, uint64(p.Len))
++		}
++		h.Write(buf)
++		h.Sum(k[:0])
++		return k
++	}
+ 	for _, p := range rec.Pieces {
+ 		h.Write(p.SHA[:])
+ 		h.Write(binary.AppendUvarint(b[:0], uint64(p.Len)))
+@@ -93055,12 +93236,16 @@
+ 
+ // decodeFrame reads and decodes frame i from the envelope (no caching).
+ func (d *authDeltaBody) decodeFrame(i int) ([]xdOp, error) {
++	return d.decodeFrameCharged(i, nil)
++}
++
++func (d *authDeltaBody) decodeFrameCharged(i int, charge *int64) ([]xdOp, error) {
+ 	f := d.hdr.frames[i]
+ 	buf := make([]byte, f.plen)
+ 	if _, err := d.blob.ReadAt(buf, f.poff); err != nil && !(err == io.EOF && int64(len(buf)) == f.plen) {
+ 		return nil, err
+ 	}
+-	return xdDecodeFrameWith(&d.hdr, i, buf, d.dict)
++	return xdDecodeFrameCharged(&d.hdr, i, buf, d.dict, charge)
+ }
+ 
+ // xdOpScratch recycles the operation slices served reads materialize (cleared before reuse: they alias
+@@ -93104,17 +93289,18 @@
+ 		return p, nil // nil: this request serves the frame from its own decode (first sighting, or no compile)
+ 	}
+ 	p, err := d.c.pc.loadAs(xdProgKey{d.progKey(), int32(i), 0}, d.c.pcScan, d.c.tag, d.c.pcGen, d.c.agen, func() (*xdProg, error) {
+-		ops, ok := d.frames[i]
++		frame, ok := d.frames[i]
++		ops, charge := frame.ops, frame.charge
+ 		if !ok {
+ 			var err error
+-			if ops, err = d.decodeFrame(i); err != nil {
++			if ops, err = d.decodeFrameCharged(i, &charge); err != nil {
+ 				return nil, err
+ 			}
+ 			d.noteFrame(i)
+ 		}
+ 		pr := xdCompile(d.hdr.frames[i], ops)
+ 		if pr == nil && !ok {
+-			d.retainFrame(i, ops) // loadFrame serves it without decoding it again
++			d.retainFrame(i, ops, charge) // loadFrame serves it without decoding it again
+ 		}
+ 		return pr, nil
+ 	})
+@@ -93168,7 +93354,7 @@
+ 	if hdr.total != blob.size || hdr.size != rec.Size || hdr.sha != rec.SHA || len(hdr.bases) != len(rec.Bases) || len(hdr.bases) == 0 {
+ 		return nil, fmt.Errorf("%w: envelope does not match its record", errAuthCorrupt)
+ 	}
+-	d := &authDeltaBody{c: c, rec: rec, hdr: hdr, blob: blob, frames: map[int][]xdOp{}}
++	d := &authDeltaBody{c: c, rec: rec, hdr: hdr, blob: blob, frames: map[int]xdLocalFrame{}}
+ 	maxDepth := 0
+ 	for i, br := range hdr.bases {
+ 		if br != rec.Bases[i] {
+@@ -93190,26 +93376,27 @@
+ func (d *authDeltaBody) Size() int64 { return d.rec.Size }
+ 
+ func (d *authDeltaBody) loadFrame(i int) ([]xdOp, error) {
+-	if ops, ok := d.frames[i]; ok {
+-		return ops, nil
++	if entry, ok := d.frames[i]; ok {
++		return entry.ops, nil
+ 	}
+ 	f := d.hdr.frames[i]
+ 	buf := make([]byte, f.plen)
+ 	if _, err := d.blob.ReadAt(buf, f.poff); err != nil && !(err == io.EOF && int64(len(buf)) == f.plen) {
+ 		return nil, err
+ 	}
+-	ops, err := xdDecodeFrameWith(&d.hdr, i, buf, d.dict)
++	var charge int64
++	ops, err := xdDecodeFrameCharged(&d.hdr, i, buf, d.dict, &charge)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	d.keepFrame(i, ops)
++	d.keepFrame(i, ops, charge)
+ 	return ops, nil
+ }
+ 
+ // keepFrame counts a decoded frame and caches its operations.
+-func (d *authDeltaBody) keepFrame(i int, ops []xdOp) {
++func (d *authDeltaBody) keepFrame(i int, ops []xdOp, charge int64) {
+ 	d.noteFrame(i)
+-	d.retainFrame(i, ops)
++	d.retainFrame(i, ops, charge)
+ }
+ 
+ // noteFrame counts a decoded frame.
+@@ -93223,19 +93410,18 @@
+ }
+ 
+ // retainFrame caches a decoded frame's operations in the body.
+-func (d *authDeltaBody) retainFrame(i int, ops []xdOp) {
+-	f := d.hdr.frames[i]
++func (d *authDeltaBody) retainFrame(i int, ops []xdOp, charge int64) {
+ 	// A proof or planning reader keeps frameCap frames; a served read keeps 16, and more while they hold
+ 	// at most authServedFrameBytes.
+-	n := xdFrameBytes(f, ops)
++	n := charge
+ 	for len(d.order) > 0 && (d.c.frameCap > 0 && len(d.order) >= d.c.frameCap ||
+ 		d.c.frameCap == 0 && len(d.order) >= 16 && d.held+n > authServedFrameBytes) {
+ 		old := d.order[0]
+-		d.held -= xdFrameBytes(d.hdr.frames[old], d.frames[old])
++		d.held -= d.frames[old].charge
+ 		delete(d.frames, old)
+ 		d.order = d.order[1:]
+ 	}
+-	d.frames[i] = ops
++	d.frames[i] = xdLocalFrame{ops, charge}
+ 	d.order = append(d.order, i)
+ 	d.held += n
+ }
+@@ -93247,10 +93433,11 @@
+ // loadFrame, which decodes it again and reports the error.
+ func (d *authDeltaBody) prefetchFrames(lo, hi int) {
+ 	type job struct {
+-		i   int
+-		buf []byte
+-		ops []xdOp
+-		err error
++		i      int
++		buf    []byte
++		ops    []xdOp
++		err    error
++		charge int64
+ 	}
+ 	var jobs []job
+ 	for i := lo; i <= hi && len(jobs) < 8; i++ {
+@@ -93271,7 +93458,7 @@
+ 	work := func() {
+ 		for k := int(next.Add(1)) - 1; k < len(jobs); k = int(next.Add(1)) - 1 {
+ 			j := &jobs[k]
+-			j.ops, j.err = xdDecodeFrameWith(&d.hdr, j.i, j.buf, nil)
++			j.ops, j.err = xdDecodeFrameCharged(&d.hdr, j.i, j.buf, nil, &j.charge)
+ 		}
+ 	}
+ 	var wg sync.WaitGroup
+@@ -93285,30 +93472,58 @@
+ 	wg.Wait()
+ 	for _, j := range jobs {
+ 		if j.err == nil {
+-			d.keepFrame(j.i, j.ops)
++			d.keepFrame(j.i, j.ops, j.charge)
+ 		}
+ 	}
+ }
+ 
+ // dict rebuilds a primed frame's dictionary from the envelope's bases (already verified dependencies).
+ func (d *authDeltaBody) dict(segs []xdDictSeg) ([]byte, error) {
++	if len(segs) == 1 {
++		s := segs[0]
++		if p, ok := d.bases[s.base].(*authPinBody); ok {
++			if view, handled, err := p.dictionaryView(s.off, s.n); handled {
++				if err != nil {
++					if err == io.EOF {
++						err = errDelta
++					}
++					return nil, err
++				}
++				d.dictionaryDone(int64(len(view)))
++				return view, nil
++			}
++		}
++	}
++	// The parsed descriptor bounds all segments together to xdDictMax.
++	// Reserve once so disjoint ranges do not copy the filled prefix.
+ 	var out []byte
++	var total int64
++	for _, s := range segs {
++		total += s.n
++	}
++	if total != 0 {
++		out = make([]byte, total)
++	}
++	var at int64
+ 	for _, s := range segs {
+-		at := len(out)
+-		out = append(out, make([]byte, s.n)...)
+-		if n, err := d.bases[s.base].ReadAt(out[at:], s.off); int64(n) != s.n {
++		if n, err := d.bases[s.base].ReadAt(out[at:at+s.n:at+s.n], s.off); int64(n) != s.n {
+ 			if err == nil || err == io.EOF {
+ 				err = errDelta
+ 			}
+ 			return nil, err
+ 		}
++		at += s.n
+ 	}
++	d.dictionaryDone(int64(len(out)))
++	return out, nil
++}
++
++func (d *authDeltaBody) dictionaryDone(n int64) {
+ 	d.c.st.dicts.Add(1)
+-	d.c.st.dictBytes.Add(int64(len(out)))
++	d.c.st.dictBytes.Add(n)
+ 	if d.c.trace != nil {
+-		d.c.trace('d', d.rec.SHA, 0, int64(len(out)))
++		d.c.trace('d', d.rec.SHA, 0, n)
+ 	}
+-	return out, nil
+ }
+ 
+ func (d *authDeltaBody) ReadAt(p []byte, off int64) (int, error) {
+@@ -106309,8 +106524,8 @@
+ 	'K': "",
+ 	'L': "",
+ 	'N': "",
+-	'O': "d0f323f1e2f37a49e9bfa0153b4849239191d45446dfdd9c005781c4099aacd4",
+-	'P': "d0f323f1e2f37a49e9bfa0153b4849239191d45446dfdd9c005781c4099aacd4",
++	'O': "a6f6c6b7226f6c52c4d5d12ecc9aca056ba0188ff1965dfc7e5111e5955c2d8f",
++	'P': "a6f6c6b7226f6c52c4d5d12ecc9aca056ba0188ff1965dfc7e5111e5955c2d8f",
+ 	'R': "2a0e74e62ceb332ec670bd7f2025cc0e82cc14d6bb39e7d9470d81f9f6b73023",
+ 	'S': "98a6beacf36dad0c3482f60cd644ea45f5f009f03af7dfd6287a2c6e631cbd8d",
+ }
+@@ -106321,7 +106536,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1846deaba79b5fff27f7c0ade19d4e17e67963ab8bb0393ab9aa49a15bcc88fd"
++const rgProducerSource = "685200d3069f2f4734b7a51f92c9c02d56915d7235632593d2b13512424ce835"
+ 
+ // END rgProducerSource
+ 
+@@ -106334,10 +106549,39 @@
+ //go:embed zeros3.go
+ var rgEmbeddedSource []byte
+ 
+-// rgSourceDigest digests src's Go token stream (comments and layout excluded, an inserted semicolon equal to
+-// a written one) with the contents of the generated BEGIN/END blocks removed, so a doc-only edit or the
+-// table's own regeneration does not change it and any code edit does.
+-func rgSourceDigest(src []byte) [32]byte {
++// rgSourceWithoutStamps omits the two generated blocks in one sized copy
++// when they are present and disjoint. The sequential fallback retains
++// the old behavior for incomplete or overlapping markers.
++func rgSourceWithoutStamps(src []byte) []byte {
++	type cut struct{ start, from, to int }
++	cuts := [2]cut{}
++	complete := true
++	for i, name := range []string{"rgProducerSums", "rgProducerSource"} {
++		prefix, suffix := []byte("// BEGIN "+name+"\n"), []byte("\n// END "+name)
++		x := bytes.Index(src, prefix)
++		if x < 0 {
++			complete = false
++			break
++		}
++		y := bytes.Index(src[x:], suffix)
++		if y < len(prefix) {
++			complete = false
++			break
++		}
++		cuts[i] = cut{x, x + len(prefix), x + y}
++	}
++	if complete {
++		if cuts[1].start < cuts[0].start {
++			cuts[0], cuts[1] = cuts[1], cuts[0]
++		}
++		f, l := cuts[0], cuts[1]
++		if f.to <= l.start {
++			out := make([]byte, 0, len(src)-(f.to-f.from)-(l.to-l.from))
++			out = append(out, src[:f.from]...)
++			out = append(out, src[f.to:l.from]...)
++			return append(out, src[l.to:]...)
++		}
++	}
+ 	for _, name := range []string{"rgProducerSums", "rgProducerSource"} {
+ 		begin, end := []byte("// BEGIN "+name+"\n"), []byte("\n// END "+name)
+ 		if i := bytes.Index(src, begin); i >= 0 {
+@@ -106346,6 +106590,14 @@
+ 			}
+ 		}
+ 	}
++	return src
++}
++
++// rgSourceDigest digests src's Go token stream (comments and layout excluded, an inserted semicolon equal to
++// a written one) with the contents of the generated BEGIN/END blocks removed, so a doc-only edit or the
++// table's own regeneration does not change it and any code edit does.
++func rgSourceDigest(src []byte) [32]byte {
++	src = rgSourceWithoutStamps(src)
+ 	fset := token.NewFileSet()
+ 	var sc scanner.Scanner
+ 	var bad bool
+@@ -110420,6 +110672,12 @@
+ // agScan lists the valid frames of b (a whole group file from offset from). A region that fails is
+ // skipped when a valid frame follows it (damage); otherwise the scan ends there (a torn tail).
+ func agScan(b []byte, seq uint64, from int64) (ents []agEnt, end int64, sealed bool, damaged []string) {
++	return agScanAt(b, seq, from, 0)
++}
++
++// agScanAt scans the same frames in a window beginning at base. Frame
++// addresses and damage offsets always refer to the whole group file.
++func agScanAt(b []byte, seq uint64, from, base int64) (ents []agEnt, end int64, sealed bool, damaged []string) {
+ 	off := from
+ 	for off < int64(len(b)) {
+ 		kind, p, n, ok := agParse(b[off:])
+@@ -110437,19 +110695,19 @@
+ 				i += int64(j) + 1
+ 			}
+ 			if next < 0 {
+-				return ents, off, false, damaged
++				return ents, base + off, false, damaged
+ 			}
+-			damaged = append(damaged, fmt.Sprintf("group %016x bytes %d-%d", seq, off, next))
++			damaged = append(damaged, fmt.Sprintf("group %016x bytes %d-%d", seq, base+off, base+next))
+ 			off = next
+ 			continue
+ 		}
+ 		if kind == agSealFrame {
+-			return ents, off + n, true, damaged
++			return ents, base + off + n, true, damaged
+ 		}
+-		ents = append(ents, agEnt{agFrameSHA(kind, p), agLoc{seq, off, n, kind}})
++		ents = append(ents, agEnt{agFrameSHA(kind, p), agLoc{seq, base + off, n, kind}})
+ 		off += n
+ 	}
+-	return ents, off, false, damaged
++	return ents, base + off, false, damaged
+ }
+ 
+ // agOpenGroup indexes one group file.
+@@ -110473,7 +110731,21 @@
+ 		g.ents, g.end, g.sealed = ents, end, true
+ 		return g, nil
+ 	}
+-	b, err := io.ReadAll(io.NewSectionReader(f, 0, g.size))
++	// A normal active group has a bounded snapshot size. Allocate exactly
++	// once; keep the streaming-growth fallback for a larger group.
++	var b []byte
++	if g.size <= agTargetBytes {
++		b = make([]byte, g.size)
++		var n int
++		n, err = f.ReadAt(b, 0)
++		b = b[:n]
++		// Match the section reader's treatment of a shorter snapshot.
++		if err == io.EOF {
++			err = nil
++		}
++	} else {
++		b, err = io.ReadAll(io.NewSectionReader(f, 0, g.size))
++	}
+ 	if err != nil {
+ 		f.Close()
+ 		return nil, err
+@@ -110593,12 +110865,16 @@
+ 			return s.agReloadLocked()
+ 		}
+ 		if fi.Size() != g.size {
+-			b, err := io.ReadAll(io.NewSectionReader(g.f, 0, fi.Size()))
++			base := g.end
++			if base < 0 || base > fi.Size() {
++				base = 0 // preserve the previous full view on a shrink
++			}
++			b, err := agReadTailWindow(g.f, base, fi.Size()-base)
+ 			if err != nil {
+ 				return err
+ 			}
+ 			g.size = fi.Size()
+-			ents, end, sealed, dmg := agScan(b, g.seq, g.end)
++			ents, end, sealed, dmg := agScanAt(b, g.seq, g.end-base, base)
+ 			g.end, g.damaged = end, append(g.damaged, dmg...)
+ 			x.apply(g, ents)
+ 			if sealed {
+@@ -110628,6 +110904,23 @@
+ 	}
+ }
+ 
++// agReadTailWindow bounds eager allocation to an ordinary group size.
++// A short read due to a changing file is handled by the ordinary scan.
++func agReadTailWindow(f *os.File, off, size int64) ([]byte, error) {
++	if size == 0 {
++		return nil, nil
++	}
++	if size > agTargetBytes {
++		return io.ReadAll(io.NewSectionReader(f, off, size))
++	}
++	b := make([]byte, size)
++	n, err := f.ReadAt(b, off)
++	if err != nil && err != io.EOF {
++		return nil, err
++	}
++	return b[:n], nil
++}
++
+ // agLookup returns the deciding frame of sha; known is false when the log never mentions it.
+ func (s *Store) agLookup(sha [32]byte) (loc agLoc, known bool, err error) {
+ 	if err := s.agRefresh(); err != nil {
+--- a/zeros3_df42_test.go
++++ b/zeros3_df42_test.go
+@@ -211,7 +211,7 @@
+ // recently used out), oversized programs are never kept, and purge forgets sightings.
+ func TestDF42Admission(t *testing.T) {
+ 	prog := func(n int) *xdProg {
+-		return &xdProg{span: int64(n), rel: make([]uint32, 1), off: make([]int64, 1), dat: make([]uint32, 1), base: make([]int8, 1), data: make([]byte, n)}
++		return &xdProg{span: int64(n), rel: make([]uint32, 1), off: make([]uint32, 1), dat: make([]uint32, 1), base: make([]int8, 1), data: make([]byte, n)}
+ 	}
+ 	c := newXDProgCache(64 << 10)
+ 	if newXDProgCache(0) != nil {
+@@ -289,7 +289,7 @@
+ 						// let a waiter join
+ 					}
+ 				}
+-				return &xdProg{span: 1, rel: []uint32{0}, off: []int64{0}, dat: []uint32{xdNoData}, base: []int8{0}}, nil
++				return &xdProg{span: 1, rel: []uint32{0}, off: []uint32{0}, dat: []uint32{xdNoData}, base: []int8{0}}, nil
+ 			})
+ 			if err != nil || p == nil {
+ 				t.Error(err)
+@@ -324,7 +324,7 @@
+ 	w0 := c.stats().Waits
+ 	wg2.Go(func() {
+ 		wp, werr = c.load(k2, false, func() (*xdProg, error) {
+-			return &xdProg{span: 1, rel: []uint32{0}, off: []int64{0}, dat: []uint32{xdNoData}, base: []int8{0}}, nil
++			return &xdProg{span: 1, rel: []uint32{0}, off: []uint32{0}, dat: []uint32{xdNoData}, base: []int8{0}}, nil
+ 		})
+ 	})
+ 	for c.stats().Waits == w0 {
+@@ -460,7 +460,7 @@
+ 		}
+ 	}
+ 	k := xdProgKey{prog: [32]byte{3}}
+-	prog := &xdProg{span: 1, rel: []uint32{0}, off: []int64{0}, dat: []uint32{xdNoData}, base: []int8{0}}
++	prog := &xdProg{span: 1, rel: []uint32{0}, off: []uint32{0}, dat: []uint32{xdNoData}, base: []int8{0}}
+ 	if p, _ := c.load(k, true, func() (*xdProg, error) { return prog, nil }); p == nil || !c.has(k) {
+ 		t.Fatal("a scan did not admit on first sighting")
+ 	}

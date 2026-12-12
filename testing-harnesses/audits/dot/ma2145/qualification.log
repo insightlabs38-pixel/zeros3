@@ -1,0 +1,63 @@
+MA2145 pinned DF81 reader, grouped journal and exact-size open portfolio; run.exit=0
+144 proof envelope/layout rows identical; 54 exact signed responses.
+Focus:
+--- PASS: TestMA2053ReleaseEnvelopeAndLayout (7.07s)
+--- PASS: TestMA2063SignedReleaseLifecycle (2.34s)
+--- PASS: TestMA2070DictionaryViewShape (0.00s)
+--- PASS: TestMA2078NativeFrameBudget (0.64s)
+--- PASS: TestMA2087OffsetWidthBoundaries (0.00s)
+--- PASS: TestMA2095AuthorityPieceCapsAndIdentity (0.02s)
+--- PASS: TestMA2105LazyPinWorkerExact (0.01s)
+--- PASS: TestMA2106BoundedLazyHistories (0.00s)
+--- PASS: TestMA2113SealedJ1Exact (0.03s)
+--- PASS: TestMA2117ProducerStampedSourceExact (0.01s)
+--- PASS: TestMA2123ShortSealWriterExact (0.01s)
+--- PASS: TestMA2127SealVerificationOrder (0.00s)
+--- PASS: TestMA2135AuthorityTailAcrossRealGroupRollover (0.10s)
+--- PASS: TestMA2145OversizedNormalGroupReopen (0.10s)
+--- PASS: TestB9GroupedLifecycle (0.34s)
+--- PASS: TestB9MixedLegacyAndGrouped (0.24s)
+--- PASS: TestB9ConcurrentGrouped (1.58s)
+--- PASS: TestDF40SealRoundTrip (0.10s)
+--- PASS: TestDF40SealConcurrent (0.10s)
+--- PASS: TestDF42WindowedShared (6.15s)
+--- PASS: TestDF45ProducerIdentity (4.32s)
+--- PASS: TestDF50ConcurrentPurge (0.03s)
+Race:
+--- PASS: TestMA2063SignedReleaseLifecycle (27.45s)
+--- PASS: TestMA2070DictionaryViewShape (0.01s)
+--- PASS: TestMA2078NativeFrameBudget (14.97s)
+--- PASS: TestMA2087OffsetWidthBoundaries (0.00s)
+--- PASS: TestMA2095AuthorityPieceCapsAndIdentity (0.28s)
+--- PASS: TestMA2105LazyPinWorkerExact (0.08s)
+--- PASS: TestMA2106BoundedLazyHistories (0.03s)
+--- PASS: TestMA2113SealedJ1Exact (0.15s)
+--- PASS: TestMA2117ProducerStampedSourceExact (0.08s)
+--- PASS: TestMA2123ShortSealWriterExact (0.05s)
+--- PASS: TestMA2127SealVerificationOrder (0.00s)
+--- PASS: TestMA2135AuthorityTailAcrossRealGroupRollover (0.84s)
+--- PASS: TestMA2145OversizedNormalGroupReopen (0.81s)
+--- PASS: TestB9GroupedLifecycle (3.48s)
+--- PASS: TestB9MixedLegacyAndGrouped (2.75s)
+--- PASS: TestB9ConcurrentGrouped (2.19s)
+--- PASS: TestDF40SealRoundTrip (0.92s)
+--- PASS: TestDF40SealConcurrent (0.72s)
+--- PASS: TestDF42WindowedShared (78.45s)
+--- PASS: TestDF50ConcurrentPurge (0.26s)
+Oversized ordinary-group fallback:
+    ma2145_test.go:65: MA2145 group=1 snapshot=1122081 target=1048576 pieces=34000 object_bytes=1088000 sealed=false
+Linux builds:
+amd64 0554201fbd8ef34a182c5ffb34da99fb9c58f9d2238e62eb9d65bb927eeed78f
+arm64 39ef8c01640d680c1fc917b8a93d4edf5175a59b3d8fb5d90f20add90ecf5337
+Fresh pinned application:
+patching file zeros3.go
+patching file zeros3_df42_test.go
+9acd57b1f44d5861732089a255e30c0c90d93874
+e94c9ffeb7ff6e0edba7010c5b7e0e0d20f33bcd
+Raw log SHA-256:
+82b1b1e02328af9b1f2ae2f6349021915755bbf5d6b609d95ee5e8d3cde3c6bb  raw/focus.log
+a42adba34141ad59e0ad6a24fa7bafa574ad1a7f4b6ac85748e79e7e00cddda3  raw/race.log
+934a0a944fc8540691189ad792dabeb7f0d8e743f37458c508c2c5b552ccbd24  raw/build-amd64.log
+0e685b665a0335504cfbf130cdfe426cbcd1fc6b462c02d1801584565074a4f1  raw/build-arm64.log
+d324a9716a1a6cde4c1c1750bf2b192564c79f0d3c5f51a47af54c95dc4e9936  raw/portable-stage.log
+547ff6a87fe86d84f68dd9dc827b0d913df114227f9fff81029f055ca9be1444  raw/producer.log

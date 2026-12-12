@@ -43,3 +43,9 @@ producer stamp and passes 21 focus and 19 race groups. Do not stack
 these patches. [MA2136](ma2136/) reports exact intermittent-append
 replay: 8,400 signed responses; 27% fewer allocated bytes at 1% dirty
 reads, with the no-append control flat.
+
+[MA2145](ma2145/) includes the [exact-size active-group open](ma2142/)
+with MA2137 and an oversized fallback control. Use as a single bundle
+instead of stacking. Compaction scratch and placement experiments are
+not included. See [LR685](lr685/) and [LR687](lr687/) for the copied-bytes
+versus occupied-space tradeoff and the no-boundary-crossing control.
