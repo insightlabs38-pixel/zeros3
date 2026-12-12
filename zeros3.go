@@ -39681,48 +39681,28 @@ func (s *Store) verifyWholeObjects(rr *reachabilityResult, res *VerifyResult) {
 		bad[i] = true
 	}
 	found := make([][]VerifyIssue, len(uuids))
-	var ms []wholeMember
-	for k, id := range uuids {
-		m := rr.manifests[id]
-		if testHook != nil {
+	if testHook != nil {
+		for range uuids { // once per manifest, before any read
 			fireTestHook(hookVerifyWholeObj)
 		}
-		wantSum, herr := decodeHexSHA256(m.objSHA)
-		if herr != nil {
-			found[k] = append(found[k], VerifyIssue{Kind: "invalid", Subject: "manifest " + id, Detail: "object_sha256 is malformed: " + herr.Error()})
-			continue
+	}
+	// Members are collected from metadata in blocks on the workers, then
+	// joined in manifest order.
+	const blk = 1024
+	parts := make([][]wholeMember, (len(uuids)+blk-1)/blk)
+	forEachBounded(len(parts), maintWorkers(), func(b int) error {
+		var refBuf []uint32
+		for k := b * blk; k < min(len(uuids), (b+1)*blk); k++ {
+			parts[b] = s.wholeCollect(rr, bad, uuids[k], k, &refBuf, &found[k], parts[b])
 		}
-		n := len(m.ends)
-		refs := make([]uint32, n)
-		skip := false
-		for i := 0; i < n; i++ {
-			idx := rr.tbl.find([32]byte(m.sums[i*32 : i*32+32]))
-			if idx < 0 || bad[idx] {
-				skip = true
-				break
-			}
-			refs[i] = uint32(idx)
-		}
-		if skip || n == 1 && [32]byte(m.sums[:32]) == wantSum {
-			continue
-		}
-		if n == 0 { // nothing to read: the empty stream is the whole object
-			switch {
-			case m.total != 0:
-				found[k] = append(found[k], VerifyIssue{Kind: "corrupt", Subject: "manifest " + id, Detail: fmt.Sprintf("streamed %d chunk bytes, want total_length %d", 0, m.total)})
-			case sha256.Sum256(nil) != wantSum:
-				found[k] = append(found[k], VerifyIssue{Kind: "corrupt", Subject: "manifest " + id, Detail: "whole-object sha256 does not match manifest object_sha256"})
-			}
-			continue
-		}
-		ms = append(ms, wholeMember{k: int32(k), refs: refs, want: wantSum, total: m.total})
+		return nil
+	})
+	var ms []wholeMember
+	for _, pt := range parts {
+		ms = append(ms, pt...)
 	}
 	if len(ms) > 0 {
-		budget := verifyWholeReuseBudget
-		if lim := debug.SetMemoryLimit(-1); lim > 0 && lim < math.MaxInt64 {
-			budget = min(budget, lim/8)
-		}
-		p := planWhole(rr.tbl, ms, s.wholeOrder(rr.tbl, ms), budget)
+		p := planWhole(rr.tbl, ms, s.wholeOrder(rr.tbl, ms), verifyReuseBudget())
 		s.runWhole(rr.tbl, ms, p, maintWorkers(), func(j int, kind, detail string) {
 			k := ms[j].k
 			found[k] = append(found[k], VerifyIssue{Kind: kind, Subject: "manifest " + uuids[k], Detail: detail})
@@ -39735,10 +39715,58 @@ func (s *Store) verifyWholeObjects(rr *reachabilityResult, res *VerifyResult) {
 	}
 }
 
+// wholeCollect appends manifest id (position k) to ms when the whole-object
+// pass must hash it, or records in *found what metadata alone settles.
+func (s *Store) wholeCollect(rr *reachabilityResult, bad []bool, id string, k int, refBuf *[]uint32, found *[]VerifyIssue, ms []wholeMember) []wholeMember {
+	m := rr.manifests[id]
+	wantSum, herr := decodeHexSHA256(m.objSHA)
+	if herr != nil {
+		*found = append(*found, VerifyIssue{Kind: "invalid", Subject: "manifest " + id, Detail: "object_sha256 is malformed: " + herr.Error()})
+		return ms
+	}
+	n := len(m.ends)
+	if len(*refBuf) < n {
+		*refBuf = make([]uint32, max(n, 4096))
+	}
+	refs := (*refBuf)[:n:n]
+	skip := false
+	for i := 0; i < n; i++ {
+		idx := rr.tbl.find([32]byte(m.sums[i*32 : i*32+32]))
+		if idx < 0 || bad[idx] {
+			skip = true
+			break
+		}
+		refs[i] = uint32(idx)
+	}
+	if skip || n == 1 && [32]byte(m.sums[:32]) == wantSum {
+		return ms
+	}
+	if n == 0 { // nothing to read: the empty stream is the whole object
+		switch {
+		case m.total != 0:
+			*found = append(*found, VerifyIssue{Kind: "corrupt", Subject: "manifest " + id, Detail: fmt.Sprintf("streamed %d chunk bytes, want total_length %d", 0, m.total)})
+		case sha256.Sum256(nil) != wantSum:
+			*found = append(*found, VerifyIssue{Kind: "corrupt", Subject: "manifest " + id, Detail: "whole-object sha256 does not match manifest object_sha256"})
+		}
+		return ms
+	}
+	*refBuf = (*refBuf)[n:]
+	return append(ms, wholeMember{k: int32(k), refs: refs, want: wantSum, total: m.total})
+}
+
 // verifyWholeReuseBudget bounds the decoded chunk bytes the whole-object pass
 // keeps between two references of the same chunk (DF87). A process memory limit
 // lowers it to an eighth of the limit; 0 reads every reference again.
 var verifyWholeReuseBudget int64 = 64 << 20
+
+// verifyReuseBudget is verifyWholeReuseBudget, at most an eighth of a set
+// memory limit.
+func verifyReuseBudget() int64 {
+	if lim := debug.SetMemoryLimit(-1); lim > 0 && lim < math.MaxInt64 {
+		return min(verifyWholeReuseBudget, lim/8)
+	}
+	return verifyWholeReuseBudget
+}
 
 // wholeMember is one manifest the whole-object pass hashes.
 type wholeMember struct {
@@ -96384,7 +96412,7 @@ func (a *authReachCtx) finish() {
 // proof keeps up to 48 MiB), and findings are reported in the order of
 // rr.AuthLive. Dependents of one base are visited together, and a chunk one
 // body read and checked during this pass serves the others from an
-// authPiecePool of verifyWholeReuseBudget bytes; a failed read is never kept.
+// authPiecePool of verifyReuseBudget bytes; a failed read is never kept.
 func (s *Store) verifyBodiesDeep(rr reachabilityResult, res *VerifyResult) {
 	n := len(rr.AuthLive)
 	type job struct {
@@ -96405,9 +96433,15 @@ func (s *Store) verifyBodiesDeep(rr reachabilityResult, res *VerifyResult) {
 		order[i] = i
 	}
 	slices.SortStableFunc(order, func(a, b int) int { return bytes.Compare(jobs[a].base[:], jobs[b].base[:]) })
-	pool := newAuthPiecePool(verifyWholeReuseBudget)
+	pool := newAuthPiecePool(verifyReuseBudget())
 	workers := maintWorkers()
-	wide := make(chan struct{}, max(1, workers/2))
+	// A windowed body holds a proof's piece cache and window (48 MiB): up to
+	// half the workers do, one under a memory limit below 1 GiB.
+	wn := max(1, workers/2)
+	if lim := debug.SetMemoryLimit(-1); lim > 0 && lim < 1<<30 {
+		wn = 1
+	}
+	wide := make(chan struct{}, wn)
 	errs := make([]error, n)
 	forEachBounded(n, workers, func(k int) error {
 		i := order[k]
