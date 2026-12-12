@@ -1,0 +1,38 @@
+baseline 22ab85f50dd6e1d7c6a92a99bb0d6b90ff62caf1
+engine d594f296bf941a3daab8a160ea88d1bded84ec4f
+focused.log:--- PASS: TestMA2007BuildRemoteIndexOutputParity (0.36s)
+focused.log:--- PASS: TestDF22RemoteOffloadReadRecallCollect (0.50s)
+focused.log:--- PASS: TestDF23RemoteSpanRaw (0.15s)
+focused.log:--- PASS: TestDF23RemoteSpanBlocked (0.74s)
+focused.log:--- PASS: TestDF23RebalanceRecodeOffload (2.53s)
+focused.log:--- PASS: TestDF23DiskCacheRestart (0.18s)
+focused.log:--- PASS: TestDF38BundleRetainedWhole (0.49s)
+focused.log:--- PASS: TestDF45ProducerIdentity (4.56s)
+focused.log:ok  	zeros3	9.550s
+race.log:--- PASS: TestMA2007BuildRemoteIndexOutputParity (5.74s)
+race.log:--- PASS: TestDF22RemoteOffloadReadRecallCollect (3.40s)
+race.log:--- PASS: TestDF23RemoteSpanRaw (1.30s)
+race.log:--- PASS: TestDF23RemoteSpanBlocked (6.25s)
+race.log:--- PASS: TestDF23RebalanceRecodeOffload (28.38s)
+race.log:--- PASS: TestDF23DiskCacheRestart (1.07s)
+race.log:--- PASS: TestDF38BundleRetainedWhole (2.35s)
+race.log:ok  	zeros3	49.546s
+patching file zeros3.go
+zeros3-amd64: go1.27.0
+	path	command-line-arguments
+	build	-buildmode=exe
+	build	-compiler=gc
+	build	CGO_ENABLED=0
+	build	GOARCH=amd64
+	build	GOOS=linux
+	build	GOAMD64=v1
+f91b3b3e4491024c0a19b4b997cb0a09eebd288a0d5e90742dadf67e6ae2e860  zeros3-amd64
+zeros3-arm64: go1.27.0
+	path	command-line-arguments
+	build	-buildmode=exe
+	build	-compiler=gc
+	build	CGO_ENABLED=0
+	build	GOARCH=arm64
+	build	GOOS=linux
+	build	GOARM64=v8.0
+2a4b5f2d95f7a320348649d03d00274bbbb09e19e7cc5b632c629029b6e1b2cb  zeros3-arm64
