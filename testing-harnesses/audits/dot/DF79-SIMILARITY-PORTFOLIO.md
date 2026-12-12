@@ -9,6 +9,7 @@ storage carry and Verify bundles.
 | Qualified candidate | Measured effect | Scope |
 |---|---|---|
 | [MA1907 exact multichain sketch](MA1907/) | Full index stage CPU 23.39→15.14 ms small, 72.33→39.58 ms wide | Same catalog, similarity ranks, posting digests, SHA and boundaries |
+| [MA1926 exact zero-block shortcut](MA1926/) | Full stage CPU 92.60→17.84 ms on genuinely zero-heavy objects; ordinary controls unchanged | Standalone four-chain + zero-span patch; same SHA proof still reads every byte |
 | [MA1905 streamed tombstone reads](MA1905/) | 15.28→2.11 MB allocated at 524,288 IDs | Historical MA55 port; exact ordered IDs, all checks kept |
 | [MA1906 bounded durable tombstone writes](MA1906/) | 2.10 MB→18.65 kB allocated for large file, median wall unchanged | Same temp/write/sync/rename ordering and bytes |
 | [MA1911 combined tombstone read/write](MA1911/) | Combined qualification, no additive performance claim | Supersedes MA1905 and MA1906 for integration together |
@@ -30,7 +31,7 @@ bash testing-harnesses/audits/dot/reproduce-df79-similarity.sh \
   /path/to/local/zeros3 AUDIT_REF /new/private/workdir sketch
 ```
 
-Use `tombstone-read`, `tombstone-write`, or `tombstone-io` for the other
+Use `sketch-zero` for the standalone MA1926 sketch, or `tombstone-read`, `tombstone-write`, or `tombstone-io` for the other
 modes. A mode extracts exact DF79 source to fresh scratch. Pass
 `--prepare-only` to reconstruct without running tests. Each patch
 owns a producer source stamp; combine logic and regenerate once
