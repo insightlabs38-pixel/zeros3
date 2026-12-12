@@ -1,0 +1,112 @@
+curl-8.17.0.tar.gz 65536 false
+  stock-size        full  11368.7 bytes  887.42 CPU-us  range  11368.7 bytes  552.41 CPU-us  native 40
+  independent       full  12673.2 bytes  122.54 CPU-us  range  12673.2 bytes  114.29 CPU-us  native  0
+  native-eligible   full  11368.7 bytes  527.33 CPU-us  range  11368.7 bytes  525.76 CPU-us  native 40
+    span 0.00 MB/s   12.5 independent       vs stock-size 0.632
+    span 0.00 MB/s    125 independent       vs stock-size 0.229
+    span 0.00 MB/s   1000 independent       vs stock-size 0.150
+    span 0.25 MB/s   12.5 independent       vs stock-size 0.662
+    span 0.25 MB/s    125 independent       vs stock-size 0.248
+    span 0.25 MB/s   1000 independent       vs stock-size 0.163
+    span 0.75 MB/s   12.5 independent       vs stock-size 0.731
+    span 0.75 MB/s    125 independent       vs stock-size 0.299
+    span 0.75 MB/s   1000 independent       vs stock-size 0.199
+    span 0.95 MB/s   12.5 independent       vs stock-size 0.763
+    span 0.95 MB/s    125 independent       vs stock-size 0.327
+    span 0.95 MB/s   1000 independent       vs stock-size 0.219
+curl-8.17.0.tar.gz 65536 true
+  stock-size        full  65536.0 bytes   44.61 CPU-us  range   4096.0 bytes    0.27 CPU-us  native  0
+  independent       full  65536.0 bytes   41.82 CPU-us  range   4096.0 bytes    0.44 CPU-us  native  0
+  native-eligible   full  65536.0 bytes   42.35 CPU-us  range   4096.0 bytes    0.36 CPU-us  native  0
+    span 0.00 MB/s   12.5 independent       vs stock-size 0.999
+    span 0.00 MB/s    125 independent       vs stock-size 0.995
+    span 0.00 MB/s   1000 independent       vs stock-size 0.975
+    span 0.25 MB/s   12.5 independent       vs stock-size 0.999
+    span 0.25 MB/s    125 independent       vs stock-size 0.995
+    span 0.25 MB/s   1000 independent       vs stock-size 0.976
+    span 0.75 MB/s   12.5 independent       vs stock-size 1.000
+    span 0.75 MB/s    125 independent       vs stock-size 0.997
+    span 0.75 MB/s   1000 independent       vs stock-size 0.981
+    span 0.95 MB/s   12.5 native-eligible   vs stock-size 1.000
+    span 0.95 MB/s    125 native-eligible   vs stock-size 1.000
+    span 0.95 MB/s   1000 native-eligible   vs stock-size 0.998
+curl-8.17.0.tar.gz 262144 false
+  stock-size        full  45638.0 bytes 2197.32 CPU-us  range  14166.8 bytes  576.71 CPU-us  native 37
+  independent       full  48258.3 bytes  462.68 CPU-us  range  48258.3 bytes  455.57 CPU-us  native  0
+  native-eligible   full  45713.5 bytes 2247.28 CPU-us  range  12634.3 bytes  561.82 CPU-us  native 40
+    span 0.00 MB/s   12.5 independent       vs stock-size 0.739
+    span 0.00 MB/s    125 independent       vs stock-size 0.331
+    span 0.00 MB/s   1000 independent       vs stock-size 0.228
+    span 0.25 MB/s   12.5 independent       vs stock-size 0.898
+    span 0.25 MB/s    125 independent       vs stock-size 0.404
+    span 0.25 MB/s   1000 independent       vs stock-size 0.278
+    span 0.75 MB/s   12.5 native-eligible   vs stock-size 0.968
+    span 0.75 MB/s    125 independent       vs stock-size 0.728
+    span 0.75 MB/s   1000 independent       vs stock-size 0.504
+    span 0.95 MB/s   12.5 native-eligible   vs stock-size 0.933
+    span 0.95 MB/s    125 native-eligible   vs stock-size 0.970
+    span 0.95 MB/s   1000 independent       vs stock-size 0.749
+nginx-1.28.3.tar.gz 65536 false
+  stock-size        full  10637.0 bytes  526.97 CPU-us  range  10637.0 bytes  506.46 CPU-us  native 40
+  independent       full  11983.7 bytes  123.90 CPU-us  range  11983.7 bytes  122.08 CPU-us  native  0
+  native-eligible   full  10637.0 bytes  550.94 CPU-us  range  10637.0 bytes  491.14 CPU-us  native 40
+    span 0.00 MB/s   12.5 independent       vs stock-size 0.786
+    span 0.00 MB/s    125 independent       vs stock-size 0.359
+    span 0.00 MB/s   1000 independent       vs stock-size 0.253
+    span 0.25 MB/s   12.5 independent       vs stock-size 0.788
+    span 0.25 MB/s    125 independent       vs stock-size 0.361
+    span 0.25 MB/s   1000 independent       vs stock-size 0.254
+    span 0.75 MB/s   12.5 independent       vs stock-size 0.794
+    span 0.75 MB/s    125 independent       vs stock-size 0.366
+    span 0.75 MB/s   1000 independent       vs stock-size 0.258
+    span 0.95 MB/s   12.5 independent       vs stock-size 0.796
+    span 0.95 MB/s    125 independent       vs stock-size 0.368
+    span 0.95 MB/s   1000 independent       vs stock-size 0.259
+nginx-1.28.3.tar.gz 262144 false
+  stock-size        full  41806.6 bytes 2400.34 CPU-us  range  11343.3 bytes  514.50 CPU-us  native 40
+  independent       full  44853.1 bytes  467.61 CPU-us  range  44853.1 bytes  468.48 CPU-us  native  0
+  native-eligible   full  41806.6 bytes 2276.01 CPU-us  range  11343.3 bytes  522.68 CPU-us  native 40
+    span 0.00 MB/s   12.5 independent       vs stock-size 0.706
+    span 0.00 MB/s    125 independent       vs stock-size 0.302
+    span 0.00 MB/s   1000 independent       vs stock-size 0.210
+    span 0.25 MB/s   12.5 independent       vs stock-size 0.870
+    span 0.25 MB/s    125 independent       vs stock-size 0.375
+    span 0.25 MB/s   1000 independent       vs stock-size 0.261
+    span 0.75 MB/s   12.5 native-eligible   vs stock-size 0.990
+    span 0.75 MB/s    125 independent       vs stock-size 0.727
+    span 0.75 MB/s   1000 independent       vs stock-size 0.511
+    span 0.95 MB/s   12.5 stock-size        vs stock-size 1.000
+    span 0.95 MB/s    125 stock-size        vs stock-size 1.000
+    span 0.95 MB/s   1000 independent       vs stock-size 0.826
+zstd-1.5.7.tar.gz 65536 false
+  stock-size        full  17016.2 bytes  682.87 CPU-us  range  13944.2 bytes  570.74 CPU-us  native 38
+  independent       full  18425.1 bytes  133.04 CPU-us  range  15353.1 bytes  122.42 CPU-us  native  0
+  native-eligible   full  17016.2 bytes  645.89 CPU-us  range  13944.2 bytes  594.06 CPU-us  native 38
+    span 0.00 MB/s   12.5 independent       vs stock-size 0.786
+    span 0.00 MB/s    125 independent       vs stock-size 0.342
+    span 0.00 MB/s   1000 independent       vs stock-size 0.216
+    span 0.25 MB/s   12.5 independent       vs stock-size 0.789
+    span 0.25 MB/s    125 independent       vs stock-size 0.346
+    span 0.25 MB/s   1000 independent       vs stock-size 0.221
+    span 0.75 MB/s   12.5 independent       vs stock-size 0.797
+    span 0.75 MB/s    125 independent       vs stock-size 0.355
+    span 0.75 MB/s   1000 independent       vs stock-size 0.230
+    span 0.95 MB/s   12.5 independent       vs stock-size 0.800
+    span 0.95 MB/s    125 independent       vs stock-size 0.358
+    span 0.95 MB/s   1000 independent       vs stock-size 0.234
+zstd-1.5.7.tar.gz 262144 false
+  stock-size        full  71165.7 bytes 2876.23 CPU-us  range  20096.0 bytes  756.64 CPU-us  native 40
+  independent       full  75900.4 bytes  510.41 CPU-us  range  62998.1 bytes  481.29 CPU-us  native  0
+  native-eligible   full  71165.7 bytes 2921.51 CPU-us  range  20096.0 bytes  740.05 CPU-us  native 40
+    span 0.00 MB/s   12.5 independent       vs stock-size 0.768
+    span 0.00 MB/s    125 independent       vs stock-size 0.324
+    span 0.00 MB/s   1000 independent       vs stock-size 0.199
+    span 0.25 MB/s   12.5 independent       vs stock-size 0.900
+    span 0.25 MB/s    125 independent       vs stock-size 0.385
+    span 0.25 MB/s   1000 independent       vs stock-size 0.239
+    span 0.75 MB/s   12.5 native-eligible   vs stock-size 1.000
+    span 0.75 MB/s    125 independent       vs stock-size 0.657
+    span 0.75 MB/s   1000 independent       vs stock-size 0.420
+    span 0.95 MB/s   12.5 native-eligible   vs stock-size 0.995
+    span 0.95 MB/s    125 independent       vs stock-size 0.950
+    span 0.95 MB/s   1000 independent       vs stock-size 0.617
