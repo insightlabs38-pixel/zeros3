@@ -1,0 +1,27 @@
+=== RUN   TestMA2103ActualStoreOpenHistory
+    ma2103_test.go:55: MA2103 row mode=0 round=0 opened=12 heap=2976512 alloc=3278800 wall=2326814
+    ma2103_test.go:55: MA2103 row mode=1 round=0 opened=12 heap=629568 alloc=913264 wall=1498921
+    ma2103_test.go:55: MA2103 row mode=2 round=0 opened=12 heap=629552 alloc=913248 wall=1203656
+    ma2103_test.go:55: MA2103 row mode=1 round=1 opened=12 heap=629552 alloc=913248 wall=1383136
+    ma2103_test.go:55: MA2103 row mode=2 round=1 opened=12 heap=629552 alloc=913248 wall=1115853
+    ma2103_test.go:55: MA2103 row mode=0 round=1 opened=12 heap=2988784 alloc=3273080 wall=1592362
+    ma2103_test.go:55: MA2103 row mode=2 round=2 opened=12 heap=629552 alloc=913248 wall=1152448
+    ma2103_test.go:55: MA2103 row mode=0 round=2 opened=12 heap=2988848 alloc=3287160 wall=2505459
+    ma2103_test.go:55: MA2103 row mode=1 round=2 opened=12 heap=629552 alloc=913248 wall=904594
+    ma2103_test.go:55: MA2103 row mode=0 round=3 opened=12 heap=2988880 alloc=3273744 wall=1802659
+    ma2103_test.go:55: MA2103 row mode=1 round=3 opened=12 heap=629552 alloc=913248 wall=1206790
+    ma2103_test.go:55: MA2103 row mode=2 round=3 opened=12 heap=629552 alloc=913248 wall=1144666
+    ma2103_test.go:55: MA2103 row mode=1 round=4 opened=12 heap=629552 alloc=913248 wall=1089493
+    ma2103_test.go:55: MA2103 row mode=2 round=4 opened=12 heap=629552 alloc=913248 wall=982893
+    ma2103_test.go:55: MA2103 row mode=0 round=4 opened=12 heap=2988864 alloc=3273728 wall=2292067
+    ma2103_test.go:55: MA2103 row mode=2 round=5 opened=12 heap=629552 alloc=913248 wall=1316055
+    ma2103_test.go:55: MA2103 row mode=0 round=5 opened=12 heap=2988864 alloc=3287096 wall=2052084
+    ma2103_test.go:55: MA2103 row mode=1 round=5 opened=12 heap=629552 alloc=913248 wall=1292169
+    ma2103_test.go:55: MA2103 row mode=0 round=6 opened=12 heap=2988944 alloc=3273728 wall=2216032
+    ma2103_test.go:55: MA2103 row mode=1 round=6 opened=12 heap=629552 alloc=913248 wall=1166410
+    ma2103_test.go:55: MA2103 row mode=2 round=6 opened=12 heap=629552 alloc=913248 wall=1292860
+--- PASS: TestMA2103ActualStoreOpenHistory (0.06s)
+=== RUN   TestMA2103ActualPinOnlyTouchesScanHistory
+--- PASS: TestMA2103ActualPinOnlyTouchesScanHistory (0.01s)
+PASS
+ok  	zeros3	0.078s
