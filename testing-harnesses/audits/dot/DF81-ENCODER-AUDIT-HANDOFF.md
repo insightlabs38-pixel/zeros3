@@ -80,7 +80,7 @@ Check exact packed bytes and decode before comparing optimizer time.
 ## Authority and compiled-program additions
 
 - [MA2089](MA2089) narrows compiled program offsets and preserves the
-  wide fallback. [MA2093](ma2093) found approximately 9% less held
+  wide fallback. [MA2093](MA2093) found approximately 9% less held
   native program heap; [MA2097](ma2097) rejected the fixed admission
   guard as a general default. [LR676](lr676) found batch compaction
   added 15–19% temporary allocation for at most two extra hits.

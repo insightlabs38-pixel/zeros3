@@ -2,7 +2,7 @@
 
 Standalone from pinned DF81 `4074ce8cc838b1dfee37962979978d1adcefa1ea`.
 Built engine `5210852d0a205f09d98606ddc4626a6260d89e0e`.
-Reserve the complete parsed pointer roster at 64–2,048 pieces, not
+Reserve the complete parsed piece list at 64–2,048 pieces, not
 MA2091's broader threshold. Batch canonical digest writes at 256
 pieces as before. Exact proof, record, digest and layout are unchanged.
 This avoids changing the small-list allocation shape given mixed
