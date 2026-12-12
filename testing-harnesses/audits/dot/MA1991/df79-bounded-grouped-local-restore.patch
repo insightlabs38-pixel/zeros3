@@ -1,0 +1,313 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -51219,47 +51219,265 @@
+ 		if !apply {
+ 			continue
+ 		}
+-		if err := s.space.spare(filepath.Dir(p.path), p.size, 1); err != nil {
+-			return rep, fmt.Errorf("remote: recalling %s: %w", p.id, err)
+-		}
+-		in, err := openPackScan(p.path)
+-		if err != nil {
++		if err := s.recallVerifiedPack(p, func() (io.ReadCloser, error) { return openPackScan(p.path) }); err != nil {
+ 			return rep, err
+ 		}
+-		out, err := os.CreateTemp(tierTmpDir(s.root, p.tier), "recall-*.tmp")
++	}
++	return rep, nil
++}
++
++// recallVerifiedPack preserves the same publication rule for each reconstructed
++// pack: spare check, whole bytes, fsync, verified pack ID, rename, directory sync.
++func (s *Store) recallVerifiedPack(p packInfo, open func() (io.ReadCloser, error)) error {
++	if err := s.space.spare(filepath.Dir(p.path), p.size, 1); err != nil {
++		return fmt.Errorf("remote: recalling %s: %w", p.id, err)
++	}
++	in, err := open()
++	if err != nil {
++		return err
++	}
++	out, err := os.CreateTemp(tierTmpDir(s.root, p.tier), "recall-*.tmp")
++	if err == nil {
++		_, err = io.Copy(out, in)
+ 		if err == nil {
+-			_, err = io.Copy(out, in)
+-			if err == nil {
+-				err = out.Sync()
+-			}
+-			if cerr := out.Close(); err == nil {
+-				err = cerr
+-			}
++			err = out.Sync()
+ 		}
+-		in.Close()
+-		if err == nil {
+-			var info packInfo
+-			if info, _, err = verifyPackFile(out.Name()); err == nil && info.id != p.id {
+-				err = fmt.Errorf("recalled pack names %s", info.id)
+-			}
++		if cerr := out.Close(); err == nil {
++			err = cerr
+ 		}
+-		if err != nil {
+-			if out != nil {
+-				os.Remove(out.Name())
+-			}
+-			return rep, fmt.Errorf("remote: recalling %s: %w", p.id, err)
++	}
++	in.Close()
++	if err == nil {
++		var info packInfo
++		if info, _, err = verifyPackFile(out.Name()); err == nil && info.id != p.id {
++			err = fmt.Errorf("recalled pack names %s", info.id)
+ 		}
+-		if err := s.fds.unlinked(func() error { return os.Rename(out.Name(), p.path) }, p.path); err != nil {
++	}
++	if err != nil {
++		if out != nil {
+ 			os.Remove(out.Name())
+-			return rep, err
+ 		}
+-		if err := syncDir(filepath.Dir(p.path)); err != nil {
++		return fmt.Errorf("remote: recalling %s: %w", p.id, err)
++	}
++	if err := s.fds.unlinked(func() error { return os.Rename(out.Name(), p.path) }, p.path); err != nil {
++		os.Remove(out.Name())
++		return err
++	}
++	if err := syncDir(filepath.Dir(p.path)); err != nil {
++		return err
++	}
++	return nil
++}
++
++type restoreRecallMember struct {
++	pack packInfo
++	side remoteSidecar
++}
++type restoreRecallWindow struct{ lo, hi int64 }
++type restoreRecallGroup struct {
++	members []restoreRecallMember
++	windows []restoreRecallWindow
++}
++
++func planRestoreRecallGroup(m []restoreRecallMember, size int64) []restoreRecallWindow {
++	// Groups consisting of a lone pack or huge numbers of entries use stock.
++	if len(m) < 2 || len(m) > 4096 || size < 64<<10 {
++		return nil
++	}
++	slices.SortFunc(m, func(a, b restoreRecallMember) int { return cmp.Compare(a.side.Offset, b.side.Offset) })
++	var want, fetch, prev, singles int64
++	var windows []restoreRecallWindow
++	for _, member := range m {
++		side := member.side
++		if side.Offset < prev || side.Offset < 0 || side.Size <= side.IndexOffset || side.IndexOffset <= packHeaderSize ||
++			side.ObjectSize != m[0].side.ObjectSize || side.ObjectSHA256 != m[0].side.ObjectSHA256 || side.Offset > side.ObjectSize-side.Size {
++			return nil
++		}
++		lo, hi := side.Offset+packHeaderSize, side.Offset+side.IndexOffset
++		n := hi - lo
++		singles += 1 + (n-1)/size
++		if singles > 4096 {
++			return nil
++		}
++		want += n
++		prev = side.Offset + side.Size
++		for lo < hi {
++			if len(windows) > 0 {
++				w := &windows[len(windows)-1]
++				if lo-w.hi <= 4<<10 && lo-w.lo < size {
++					end := min(hi, w.lo+size)
++					fetch += end - w.hi
++					w.hi, lo = end, end
++					continue
++				}
++			}
++			end := lo + min(hi-lo, size)
++			windows = append(windows, restoreRecallWindow{lo, end})
++			fetch += end - lo
++			lo = end
++		}
++	}
++	if int64(len(windows)) >= singles || fetch-want > want/100 {
++		return nil
++	}
++	return windows
++}
++
++type restoreRecallCursor struct {
++	st       *remoteStore
++	side     remoteSidecar
++	upcoming []restoreRecallWindow
++	current  restoreRecallWindow
++	buf      []byte
++}
++
++func (c *restoreRecallCursor) read(p []byte, off int64) (int, error) {
++	if off < c.current.lo || off >= c.current.hi {
++		for len(c.upcoming) > 0 && c.upcoming[0].hi <= off {
++			c.upcoming = c.upcoming[1:]
++		}
++		if len(c.upcoming) == 0 || c.upcoming[0].lo > off {
++			return 0, io.ErrUnexpectedEOF
++		}
++		w := c.upcoming[0]
++		if err := c.st.readAt(c.side.Key, c.side.ObjectSize, c.buf[:w.hi-w.lo], w.lo, false); err != nil {
++			return 0, err
++		}
++		c.current = w
++	}
++	w := c.current
++	return copy(p, c.buf[off-w.lo:w.hi-w.lo]), nil
++}
++
++type restoreRecallPayload struct {
++	cursor   *restoreRecallCursor
++	off, end int64
++}
++
++func (r *restoreRecallPayload) Read(p []byte) (int, error) {
++	if r.off >= r.end {
++		return 0, io.EOF
++	}
++	n, err := r.cursor.read(p[:min(int64(len(p)), r.end-r.off)], r.off)
++	r.off += int64(n)
++	return n, err
++}
++
++type restoreRecallInput struct {
++	io.Reader
++	io.Closer
++}
++
++func openRestoreRecallInput(p restoreRecallMember, c *restoreRecallCursor) (io.ReadCloser, error) {
++	f, err := os.Open(p.pack.path)
++	if err != nil {
++		return nil, err
++	}
++	var stub [packHeaderSize]byte
++	if _, err = f.ReadAt(stub[:], 0); err != nil {
++		f.Close()
++		return nil, err
++	}
++	h, err := stubPackHeader(stub[:])
++	if err != nil {
++		f.Close()
++		return nil, err
++	}
++	b := p.side
++	pay := &restoreRecallPayload{cursor: c, off: b.Offset + packHeaderSize, end: b.Offset + b.IndexOffset}
++	idx := io.NewSectionReader(f, b.IndexOffset, b.Size-b.IndexOffset)
++	return &restoreRecallInput{Reader: io.MultiReader(bytes.NewReader(h[:]), pay, idx), Closer: f}, nil
++}
++
++// remoteRecallForRestore is only used for a newly constructed, unpublished
++// restore directory. The standalone recall command keeps its old pack order
++// and partial failure behavior.
++func (s *Store) remoteRecallForRestore() (RemoteRecallReport, error) {
++	win := min(remoteScanWindow, remoteMaxGetBytes)
++	if win < 64<<10 || remoteIndexRemote {
++		return s.remoteRecall(nil, true)
++	}
++	packs := s.packSnap().packs
++	groups := map[string]*restoreRecallGroup{}
++	for _, p := range packs {
++		b := remoteBodyAt(p.path)
++		if b == nil || !strings.HasPrefix(b.side.Key, "bundles/") {
++			continue
++		}
++		g := groups[b.side.Key]
++		if g == nil {
++			g = &restoreRecallGroup{}
++			groups[b.side.Key] = g
++		}
++		g.members = append(g.members, restoreRecallMember{p, b.side})
++	}
++	for k, g := range groups {
++		g.windows = planRestoreRecallGroup(g.members, win)
++		if len(g.windows) == 0 {
++			delete(groups, k)
++		}
++	}
++	if len(groups) == 0 {
++		return s.remoteRecall(nil, true)
++	}
++	done := make(map[string]bool, len(groups))
++	var rep RemoteRecallReport
++	for _, p := range packs {
++		b := remoteBodyAt(p.path)
++		if b == nil {
++			continue
++		}
++		g := groups[b.side.Key]
++		if done[b.side.Key] {
++			continue
++		}
++		if g != nil {
++			if remoteScanHeld.Add(win) <= remoteScanBudget {
++				err := s.recallRestoreGroup(g, b, win, &rep)
++				if err != nil {
++					return rep, err
++				}
++				done[b.side.Key] = true
++				continue
++			}
++			remoteScanHeld.Add(-win)
++			delete(groups, b.side.Key)
++		}
++		rep.Packs++
++		rep.Bytes += p.size
++		if err := s.recallVerifiedPack(p, func() (io.ReadCloser, error) { return openPackScan(p.path) }); err != nil {
+ 			return rep, err
+ 		}
+ 	}
+ 	return rep, nil
+ }
+ 
++func (s *Store) recallRestoreGroup(g *restoreRecallGroup, b *remoteBody, win int64, rep *RemoteRecallReport) error {
++	defer remoteScanHeld.Add(-win)
++	buf, _ := remoteScanBufs.Get().(*[]byte)
++	if buf == nil || int64(cap(*buf)) != win {
++		b := make([]byte, win)
++		buf = &b
++	}
++	if win == remoteScanWindow {
++		defer remoteScanBufs.Put(buf)
++	}
++	rs, err := remoteStoreFor(b.root)
++	if err != nil {
++		return err
++	}
++	rs.noteObject(b.side)
++	c := restoreRecallCursor{st: rs, side: b.side, upcoming: g.windows, buf: *buf}
++	for _, m := range g.members {
++		rep.Packs++
++		rep.Bytes += m.pack.size
++		if err = s.recallVerifiedPack(m.pack, func() (io.ReadCloser, error) { return openRestoreRecallInput(m, &c) }); err != nil {
++			return err
++		}
++	}
++	return nil
++}
++
+ // RemoteCollectReport describes one collection.
+ type RemoteCollectReport struct {
+ 	DryRun          bool     `json:"dry_run"`
+@@ -54050,7 +54268,7 @@
+ 	if err != nil {
+ 		return err
+ 	}
+-	rr, err := s.remoteRecall(nil, true)
++	rr, err := s.remoteRecallForRestore()
+ 	rep.RecalledPacks, rep.RecalledBytes = rr.Packs, rr.Bytes
+ 	if err == nil {
+ 		s.reloadPacks()
+@@ -105916,7 +106134,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1f22c2ed799a891ce982ca1ca1291701b654ff65c1ce12182f549619663dda5e"
++const rgProducerSource = "2d02922f79da66ee64fb902734ad72215faa7c378fc64eda2cbe0e9629978002"
+ 
+ // END rgProducerSource
+ 

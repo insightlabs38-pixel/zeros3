@@ -1,0 +1,44 @@
+baseline 22ab85f50dd6e1d7c6a92a99bb0d6b90ff62caf1
+engine bb9b4d5af86b9fe08dc2782c1bcd3dfb2ff40b35
+focused.log:    ma1991_test.go:51: MA1991 restore singles packs=8 exact_objects=8 range_gets=8 pack_file_bytes=8651096
+focused.log:    ma1991_test.go:51: MA1991 restore bundles packs=32 exact_objects=32 range_gets=9 pack_file_bytes=33084194
+focused.log:--- PASS: TestMA1991RestoreUsesBoundedGroupedRecall (1.69s)
+focused.log:--- PASS: TestMA1991GroupedRecallBudgetAndDenseGuard (0.00s)
+focused.log:--- PASS: TestDF38ManagedBackupSurvivesCollect (0.31s)
+focused.log:--- PASS: TestDF38RolesAndCopies (0.23s)
+focused.log:--- PASS: TestDF38BundleRetainedWhole (0.42s)
+focused.log:--- PASS: TestDF38OwnerRestore (0.71s)
+focused.log:--- PASS: TestDF38LegacyAdoption (0.30s)
+focused.log:--- PASS: TestDF40ManagedBackupSealed (0.36s)
+focused.log:--- PASS: TestDF45ProducerIdentity (3.86s)
+focused.log:ok  	zeros3	7.913s
+race.log:    ma1991_test.go:51: MA1991 restore singles packs=8 exact_objects=8 range_gets=8 pack_file_bytes=8651096
+race.log:    ma1991_test.go:51: MA1991 restore bundles packs=32 exact_objects=32 range_gets=9 pack_file_bytes=33084194
+race.log:--- PASS: TestMA1991RestoreUsesBoundedGroupedRecall (9.13s)
+race.log:--- PASS: TestMA1991GroupedRecallBudgetAndDenseGuard (0.04s)
+race.log:--- PASS: TestDF38ManagedBackupSurvivesCollect (2.10s)
+race.log:--- PASS: TestDF38RolesAndCopies (1.54s)
+race.log:--- PASS: TestDF38BundleRetainedWhole (2.43s)
+race.log:--- PASS: TestDF38OwnerRestore (3.15s)
+race.log:--- PASS: TestDF38LegacyAdoption (1.43s)
+race.log:--- PASS: TestDF40ManagedBackupSealed (2.24s)
+race.log:ok  	zeros3	23.123s
+patching file zeros3.go
+zeros3-amd64: go1.27.0
+	path	command-line-arguments
+	build	-buildmode=exe
+	build	-compiler=gc
+	build	CGO_ENABLED=0
+	build	GOARCH=amd64
+	build	GOOS=linux
+	build	GOAMD64=v1
+4739977010d89de477ae81173f86437ff1ac12effb7d785fa0e6431c936b0dff  zeros3-amd64
+zeros3-arm64: go1.27.0
+	path	command-line-arguments
+	build	-buildmode=exe
+	build	-compiler=gc
+	build	CGO_ENABLED=0
+	build	GOARCH=arm64
+	build	GOOS=linux
+	build	GOARM64=v8.0
+cb6a9add47ccdeeed11631e789f30d0ac3c84042d826a76e79dc54f98c966e0a  zeros3-arm64
