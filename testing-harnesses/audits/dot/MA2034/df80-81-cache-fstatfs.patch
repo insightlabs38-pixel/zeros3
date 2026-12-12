@@ -1,0 +1,49 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -49603,6 +49603,21 @@
+ }
+ 
+ // put stores page idx of the object cached as name (best effort).
++
++func cacheSpareForOpenPageFile(dir string, fh *os.File, n int64) bool {
++	raw, e := fh.SyscallConn()
++	if e != nil {
++		return cacheSpare(dir, n)
++	}
++	var st syscall.Statfs_t
++	var ferr error
++	e = raw.Control(func(fd uintptr) { ferr = syscall.Fstatfs(int(fd), &st) })
++	if e != nil || ferr != nil {
++		return cacheSpare(dir, n)
++	}
++	return int64(st.Bavail)*st.Bsize-n >= 2*spaceFloorAuto(int64(st.Blocks)*st.Bsize)
++}
++
+ func (c *remoteDiskCache) put(name string, idx int64, data []byte) {
+ 	f, fh := c.file(name, true)
+ 	if f == nil {
+@@ -49630,13 +49645,13 @@
+ 		}
+ 		c.mu.Unlock()
+ 	}()
+-	if !cacheSpare(c.dir, c.slot()) {
++	if !cacheSpareForOpenPageFile(c.dir, fh, c.slot()) {
+ 		// The filesystem is short of space: give back half of the cache and
+ 		// skip the page unless that made room.
+ 		c.mu.Lock()
+ 		c.evictTo(name, c.used/2)
+ 		c.mu.Unlock()
+-		if !cacheSpare(c.dir, c.slot()) {
++		if !cacheSpareForOpenPageFile(c.dir, fh, c.slot()) {
+ 			c.stats.DiskSkips.Add(1)
+ 			return
+ 		}
+@@ -106321,7 +106336,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1846deaba79b5fff27f7c0ade19d4e17e67963ab8bb0393ab9aa49a15bcc88fd"
++const rgProducerSource = "1d92c646a68916dbc1b1c1e06bb3ea98521cdc86c36a98e862b111fc610ab871"
+ 
+ // END rgProducerSource
+ 

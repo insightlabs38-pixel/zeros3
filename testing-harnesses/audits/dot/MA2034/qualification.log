@@ -1,0 +1,45 @@
+ma2034/raw/producer.log:=== RUN   TestDF45ProducerIdentity
+ma2034/raw/producer.log:--- PASS: TestDF45ProducerIdentity (4.18s)
+ma2034/raw/producer.log:PASS
+ma2034/raw/focus.log:=== RUN   TestMA2034DescriptorStatfsDiskWriteParity
+ma2034/raw/focus.log:    ma2034_test.go:86: MA2034 row pages=2048 cpu_ns=39105000 wall_ns=29523211 sha=85e0ff7be21b68df5e02df425757fcb68af60d6685f2fc8e447b11a55a0807a9
+ma2034/raw/focus.log:--- PASS: TestMA2034DescriptorStatfsDiskWriteParity (0.06s)
+ma2034/raw/focus.log:=== RUN   TestMA2034DescriptorStatfsClosedHandleFallback
+ma2034/raw/focus.log:--- PASS: TestMA2034DescriptorStatfsClosedHandleFallback (0.00s)
+ma2034/raw/focus.log:=== RUN   TestDF23DiskCacheRestart
+ma2034/raw/focus.log:--- PASS: TestDF23DiskCacheRestart (0.18s)
+ma2034/raw/focus.log:=== RUN   TestDF45ProducerIdentity
+ma2034/raw/focus.log:--- PASS: TestDF45ProducerIdentity (3.76s)
+ma2034/raw/focus.log:=== RUN   TestDF80DiskCacheBoundConcurrentPuts
+ma2034/raw/focus.log:--- PASS: TestDF80DiskCacheBoundConcurrentPuts (0.26s)
+ma2034/raw/focus.log:PASS
+ma2034/raw/focus.log:ok  	zeros3	4.294s
+ma2034/raw/race.log:=== RUN   TestMA2034DescriptorStatfsDiskWriteParity
+ma2034/raw/race.log:    ma2034_test.go:86: MA2034 row pages=2048 cpu_ns=74298000 wall_ns=63489679 sha=85e0ff7be21b68df5e02df425757fcb68af60d6685f2fc8e447b11a55a0807a9
+ma2034/raw/race.log:--- PASS: TestMA2034DescriptorStatfsDiskWriteParity (0.10s)
+ma2034/raw/race.log:=== RUN   TestMA2034DescriptorStatfsClosedHandleFallback
+ma2034/raw/race.log:--- PASS: TestMA2034DescriptorStatfsClosedHandleFallback (0.00s)
+ma2034/raw/race.log:=== RUN   TestDF23DiskCacheRestart
+ma2034/raw/race.log:--- PASS: TestDF23DiskCacheRestart (1.01s)
+ma2034/raw/race.log:=== RUN   TestDF80DiskCacheBoundConcurrentPuts
+ma2034/raw/race.log:--- PASS: TestDF80DiskCacheBoundConcurrentPuts (0.24s)
+ma2034/raw/race.log:PASS
+ma2034/raw/race.log:ok  	zeros3	2.384s
+/tmp/zeros3-build.MNWOGW/zeros3-amd64: go1.27.0
+	path	command-line-arguments
+	build	-buildmode=exe
+	build	-compiler=gc
+	build	CGO_ENABLED=0
+	build	GOARCH=amd64
+	build	GOOS=linux
+	build	GOAMD64=v1
+0626c589594cffa7a5a9768430b8b5b0b1e501559d1e4af28252ea360d23196b  /tmp/zeros3-build.MNWOGW/zeros3-amd64
+/tmp/zeros3-build.MNWOGW/zeros3-arm64: go1.27.0
+	path	command-line-arguments
+	build	-buildmode=exe
+	build	-compiler=gc
+	build	CGO_ENABLED=0
+	build	GOARCH=arm64
+	build	GOOS=linux
+	build	GOARM64=v8.0
+5acefe270d4e85848448c8a8e1db398d1c20d66152a9f17d2626ee8dcd81491f  /tmp/zeros3-build.MNWOGW/zeros3-arm64
