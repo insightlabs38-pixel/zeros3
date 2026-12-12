@@ -79571,12 +79571,25 @@ func (s *Store) verifyRepresentationsDeep(rr reachabilityResult, res *VerifyResu
 		skipped      bool
 	}
 	out := make([]outcome, len(uuids))
+	// One listing of the roots directory stands in for an open per manifest
+	// (DF87: 120k failed opens cost 0.3 CPU-s on a store without roots); a
+	// manifest without a root file is skipped either way. If the listing
+	// fails, every manifest is opened as before.
+	var listed map[string]bool
+	if ents, err := os.ReadDir(s.repRootsDir()); err == nil || os.IsNotExist(err) {
+		listed = make(map[string]bool, len(ents))
+		for _, e := range ents {
+			if u, ok := strings.CutSuffix(e.Name(), ".root"); ok {
+				listed[u] = true
+			}
+		}
+	}
 	// Roots are independent: each reconstructs through its own Source. They run
 	// on the P3 maintenance pool (ZEROS3_MAINT_WORKERS=1 gives the serial proof); results are
 	// folded in sorted order so the report does not depend on scheduling.
 	forEachBounded(len(uuids), maintWorkers(), func(i int) error {
 		uuid := uuids[i]
-		if _, bad := rr.RepFaults[uuid]; bad {
+		if _, bad := rr.RepFaults[uuid]; bad || listed != nil && !listed[uuid] {
 			out[i].skipped = true
 			return nil
 		}
