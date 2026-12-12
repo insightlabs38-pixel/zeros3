@@ -1,0 +1,192 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -51605,87 +51605,127 @@
+ 	if got := hex.EncodeToString(h.Sum(nil)); got != hex.EncodeToString(bodySHA[:]) || got != id {
+ 		return nil, fmt.Errorf("remote: pack %s does not hash to its id; nothing was published", id)
+ 	}
++
+ 	rawLog := remoteRawBlockLog
+ 	bs := uint32(1) << rawLog
+-	align := (-objectOffset) & int64(bs-1) // pack offsets on the object's page grid
+-	head := []byte(remoteReadIndexMagic)
+-	head = append(head, remoteReadIndexVersion, rawLog, 0, 0, 0, 0, 0, 0)
+-	head = binary.LittleEndian.AppendUint32(head, uint32(align))
+-	// Readers look a dictionary up in the index only by the digest block headers
+-	// cite; the second copy is reached through the pack itself (DF33: with larger
+-	// dictionaries, indexing it too doubled their local cost).
++	align := (-objectOffset) & int64(bs-1)
+ 	cited := map[[32]byte]bool{}
+-	for _, e := range entries {
+-		if isBlockedCodec(e.codec) && e.stored >= packBlockHeader {
+-			var bh [packBlockHeader]byte
+-			if _, err := f.ReadAt(bh[:], int64(e.off)); err != nil {
+-				return nil, err
+-			}
+-			cited[[32]byte(bh[4:36])] = true
++	var counts []uint16
++	var bh [packBlockHeader]byte
++	readFull := func(p []byte, at int64) error {
++		n, err := f.ReadAt(p, at)
++		if err == nil && n != len(p) {
++			err = io.ErrUnexpectedEOF
+ 		}
++		return err
+ 	}
+-	var data, buf []byte
+-	count := 0
+-	for _, e := range entries {
+-		var kind byte
+-		start := len(data)
++	for i, e := range entries {
++		if !isBlockedCodec(e.codec) {
++			continue
++		}
++		if err := readFull(bh[:], int64(e.off)); err != nil {
++			return nil, err
++		}
++		if e.stored < packBlockHeader {
++			return nil, fmt.Errorf("remote: pack %s record %x has a truncated block table", id, e.sha[:6])
++		}
++		if counts == nil {
++			counts = make([]uint16, len(entries))
++		}
++		counts[i] = binary.LittleEndian.Uint16(bh[2:4])
++		cited[[32]byte(bh[4:36])] = true
++	}
++	kindWidth := func(i int, e packEntry) (byte, int64) {
+ 		switch {
+ 		case e.codec == packCodecRaw && e.logical > bs:
++			_, n := rawGrid(int64(e.off), int64(e.logical), align, rawLog)
++			return remoteReadRaw, n * sha256.Size
++		case isBlockedCodec(e.codec):
++			return remoteReadTable, int64(packBlockHeader) + int64(counts[i])*packBlockEntry
++		case (e.codec == packCodecDict || e.codec == packCodecNativeDict) && cited[e.sha]:
++			return remoteReadRecord, int64(e.stored)
++		}
++		return 0xff, 0
++	}
++	count := int64(0)
++	dataBytes := int64(0)
++	for i, e := range entries {
++		kind, n := kindWidth(i, e)
++		if kind == 0xff {
++			continue
++		}
++		if n < 0 || n > int64(^uint32(0)) || dataBytes > math.MaxInt64-n {
++			return nil, errors.New("remote: read index length overflow")
++		}
++		if kind == remoteReadTable && n > int64(e.stored) {
++			return nil, fmt.Errorf("remote: pack %s record %x has a truncated block table", id, e.sha[:6])
++		}
++		count++
++		dataBytes += n
++	}
++	if count == 0 {
++		return nil, nil
++	}
++	maxInt := int64(int(^uint(0) >> 1))
++	if count > int64(^uint32(0)) || maxInt-dataBytes < remoteReadIndexHeader+count*remoteReadIndexEntry {
++		return nil, errors.New("remote: read index too large")
++	}
++	head := int64(remoteReadIndexHeader) + count*remoteReadIndexEntry
++	out := make([]byte, head+dataBytes)
++	copy(out, remoteReadIndexMagic)
++	out[4], out[5] = remoteReadIndexVersion, rawLog
++	binary.LittleEndian.PutUint32(out[8:12], uint32(count))
++	binary.LittleEndian.PutUint32(out[12:16], uint32(align))
++	var buf []byte
++	j := remoteReadIndexHeader
++	at := head
++	for i, e := range entries {
++		kind, n := kindWidth(i, e)
++		if kind == 0xff {
++			continue
++		}
++		row := out[j : j+remoteReadIndexEntry]
++		binary.LittleEndian.PutUint64(row, e.off)
++		row[8] = kind
++		binary.LittleEndian.PutUint32(row[12:16], uint32(n))
++		dst := out[at : at+n : at+n]
++		switch kind {
++		case remoteReadRaw:
+ 			buf = slices.Grow(buf[:0], int(e.logical))[:e.logical]
+-			if _, err := f.ReadAt(buf, int64(e.off)); err != nil {
++			if err := readFull(buf, int64(e.off)); err != nil {
+ 				return nil, err
+ 			}
+ 			if sha256.Sum256(buf) != e.sha {
+ 				return nil, fmt.Errorf("remote: pack %s record %x is corrupt", id, e.sha[:6])
+ 			}
+-			g1, n := rawGrid(int64(e.off), int64(e.logical), align, rawLog)
+-			for k := range n {
++			g1, blocks := rawGrid(int64(e.off), int64(e.logical), align, rawLog)
++			for k := range blocks {
+ 				lo, hi := int64(0), g1-int64(e.off)
+ 				if k > 0 {
+ 					lo, hi = hi+(k-1)<<rawLog, hi+k<<rawLog
+ 				}
+ 				sum := sha256.Sum256(buf[lo:min(int64(e.logical), hi)])
+-				data = append(data, sum[:]...)
++				copy(dst[k*sha256.Size:(k+1)*sha256.Size], sum[:])
+ 			}
+-			kind = remoteReadRaw
+-		case isBlockedCodec(e.codec):
+-			var bh [packBlockHeader]byte
+-			if _, err := f.ReadAt(bh[:], int64(e.off)); err != nil {
++		case remoteReadTable:
++			if err := readFull(dst, int64(e.off)); err != nil {
+ 				return nil, err
+ 			}
+-			n := int(binary.LittleEndian.Uint16(bh[2:4]))
+-			tbl := make([]byte, packBlockHeader+n*packBlockEntry)
+-			if len(tbl) > int(e.stored) {
+-				return nil, fmt.Errorf("remote: pack %s record %x has a truncated block table", id, e.sha[:6])
++			if binary.LittleEndian.Uint16(dst[2:4]) != counts[i] {
++				return nil, fmt.Errorf("remote: pack %s record %x changed its block count while building the read index", id, e.sha[:6])
+ 			}
+-			if _, err := f.ReadAt(tbl, int64(e.off)); err != nil {
+-				return nil, err
+-			}
+-			if _, err := parsePackBlocksCodec(e.codec, tbl, int(e.stored), e.logical); err != nil {
++			if _, err := parsePackBlocksCodec(e.codec, dst, int(e.stored), e.logical); err != nil {
+ 				return nil, fmt.Errorf("remote: pack %s record %x: %w", id, e.sha[:6], err)
+ 			}
+-			data = append(data, tbl...)
+-			kind = remoteReadTable
+-		case (e.codec == packCodecDict || e.codec == packCodecNativeDict) && cited[e.sha]:
+-			rec := make([]byte, e.stored)
+-			if _, err := f.ReadAt(rec, int64(e.off)); err != nil {
++		case remoteReadRecord:
++			if err := readFull(dst, int64(e.off)); err != nil {
+ 				return nil, err
+ 			}
+-			data = append(data, rec...)
+-			kind = remoteReadRecord
+-		default:
+-			continue
+ 		}
+-		head = binary.LittleEndian.AppendUint64(head, e.off)
+-		head = append(head, kind, 0, 0, 0)
+-		head = binary.LittleEndian.AppendUint32(head, uint32(len(data)-start))
+-		count++
+-	}
+-	if count == 0 {
+-		return nil, nil
++		j += remoteReadIndexEntry
++		at += n
+ 	}
+-	binary.LittleEndian.PutUint32(head[8:12], uint32(count))
+-	return append(head, data...), nil
++	return out, nil
+ }
+ 
+ // parseRemoteReadIndex validates a read index; the entries alias b.
+@@ -107547,7 +107587,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "20bdaf881ac64920ae74da7e42ae95c93b6faee6f4f60e5071396949181a4894"
++const rgProducerSource = "7a6c648c4d682c0c418dda167d3e233caac25ec454fa9b7722a87c4700b052a1"
+ 
+ // END rgProducerSource
+ 
