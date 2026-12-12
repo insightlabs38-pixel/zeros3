@@ -1,0 +1,28 @@
+=== RUN   TestMA1893RepresentationInventory
+=== RUN   TestMA1893RepresentationInventory/none
+    ma1893_test.go:111: MA1893 row lane=none rep=0 mode=0 roots=0 opens=1536 wall_ns=52074095 cpu_ns=86701000 alloc=21002528
+    ma1893_test.go:111: MA1893 row lane=none rep=0 mode=1 roots=0 opens=0 wall_ns=27002968 cpu_ns=39441000 alloc=19125896
+    ma1893_test.go:111: MA1893 row lane=none rep=1 mode=1 roots=0 opens=0 wall_ns=24226654 cpu_ns=35604000 alloc=19127960
+    ma1893_test.go:111: MA1893 row lane=none rep=1 mode=0 roots=0 opens=1536 wall_ns=23990433 cpu_ns=35812000 alloc=20905208
+    ma1893_test.go:111: MA1893 row lane=none rep=2 mode=0 roots=0 opens=1536 wall_ns=25594916 cpu_ns=41079000 alloc=20906456
+    ma1893_test.go:111: MA1893 row lane=none rep=2 mode=1 roots=0 opens=0 wall_ns=21786542 cpu_ns=31335000 alloc=19117480
+=== RUN   TestMA1893RepresentationInventory/sparse
+    ma1893_test.go:111: MA1893 row lane=sparse rep=0 mode=0 roots=8 opens=1544 wall_ns=53858026 cpu_ns=84679000 alloc=46203320
+    ma1893_test.go:111: MA1893 row lane=sparse rep=0 mode=1 roots=8 opens=8 wall_ns=44697085 cpu_ns=71535000 alloc=44687080
+    ma1893_test.go:111: MA1893 row lane=sparse rep=1 mode=1 roots=8 opens=8 wall_ns=45003701 cpu_ns=70823000 alloc=44696296
+    ma1893_test.go:111: MA1893 row lane=sparse rep=1 mode=0 roots=8 opens=1544 wall_ns=51383191 cpu_ns=82987000 alloc=46472680
+    ma1893_test.go:111: MA1893 row lane=sparse rep=2 mode=0 roots=8 opens=1544 wall_ns=48795296 cpu_ns=78692000 alloc=46465280
+    ma1893_test.go:111: MA1893 row lane=sparse rep=2 mode=1 roots=8 opens=8 wall_ns=45442007 cpu_ns=72315000 alloc=44686600
+=== RUN   TestMA1893RepresentationInventory/dense
+    ma1893_test.go:111: MA1893 row lane=dense rep=0 mode=0 roots=32 opens=96 wall_ns=70038976 cpu_ns=128441000 alloc=80889176
+    ma1893_test.go:111: MA1893 row lane=dense rep=0 mode=1 roots=32 opens=96 wall_ns=62967569 cpu_ns=118115000 alloc=80632144
+    ma1893_test.go:111: MA1893 row lane=dense rep=1 mode=1 roots=32 opens=96 wall_ns=63352765 cpu_ns=120079000 alloc=80631736
+    ma1893_test.go:111: MA1893 row lane=dense rep=1 mode=0 roots=32 opens=96 wall_ns=63294311 cpu_ns=116013000 alloc=80627416
+    ma1893_test.go:111: MA1893 row lane=dense rep=2 mode=0 roots=32 opens=96 wall_ns=62871243 cpu_ns=114269000 alloc=80898640
+    ma1893_test.go:111: MA1893 row lane=dense rep=2 mode=1 roots=32 opens=96 wall_ns=64275370 cpu_ns=116605000 alloc=80632816
+--- PASS: TestMA1893RepresentationInventory (4.47s)
+    --- PASS: TestMA1893RepresentationInventory/none (1.85s)
+    --- PASS: TestMA1893RepresentationInventory/sparse (1.49s)
+    --- PASS: TestMA1893RepresentationInventory/dense (1.12s)
+PASS
+ok  	command-line-arguments	4.478s
