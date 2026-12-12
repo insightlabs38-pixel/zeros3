@@ -1,0 +1,42 @@
+nginx-1.28.3.tar.gz 4k
+ waves=0-4 arm=2 gets=1.000;1.000 bytes=1.000;1.000 alloc=0.983;1.000 allocs=0.996;1.000 cpu=0.946;1.000 wall=0.929;1.000
+ waves=0-4 arm=1 gets=1.000;1.000 bytes=1.000;1.000 alloc=0.991;1.003 allocs=1.000;1.000 cpu=1.175;1.292 wall=1.184;1.275
+ waves=0-4 arm=3 gets=1.000;1.000 bytes=1.000;1.000 alloc=0.994;1.010 allocs=0.997;1.002 cpu=1.174;1.278 wall=1.247;1.224
+ waves=1-4 arm=2 gets=1.000;1.000 bytes=1.000;1.000 alloc=0.995;1.000 allocs=0.999;1.000 cpu=0.914;1.000 wall=0.922;1.000
+ waves=1-4 arm=1 gets=1.000;1.000 bytes=1.000;1.000 alloc=1.001;0.984 allocs=1.000;0.999 cpu=1.067;1.347 wall=1.076;1.344
+ waves=1-4 arm=3 gets=1.000;1.000 bytes=1.000;1.000 alloc=1.030;1.006 allocs=1.001;1.000 cpu=1.177;1.337 wall=1.198;1.319
+nginx-1.28.3.tar.gz rotated-4k
+ waves=0-4 arm=2 gets=1.000;1.000 bytes=1.000;1.000 alloc=0.998;1.000 allocs=1.000;1.000 cpu=1.116;1.000 wall=1.068;1.000
+ waves=0-4 arm=1 gets=1.000;1.000 bytes=1.000;1.000 alloc=0.988;0.985 allocs=0.999;1.001 cpu=1.310;1.196 wall=1.277;1.222
+ waves=0-4 arm=3 gets=1.000;1.000 bytes=1.000;1.000 alloc=0.985;0.982 allocs=0.999;0.999 cpu=1.205;1.208 wall=1.153;1.208
+ waves=1-4 arm=2 gets=1.000;1.000 bytes=1.000;1.000 alloc=1.020;1.000 allocs=0.998;1.000 cpu=1.123;1.000 wall=1.126;1.000
+ waves=1-4 arm=1 gets=1.000;1.000 bytes=1.000;1.000 alloc=1.008;0.977 allocs=1.000;1.003 cpu=1.357;1.208 wall=1.316;1.169
+ waves=1-4 arm=3 gets=1.000;1.000 bytes=1.000;1.000 alloc=0.979;0.950 allocs=0.998;1.000 cpu=1.246;1.236 wall=1.156;1.196
+nginx-1.28.3.tar.gz whole
+ waves=0-4 arm=2 gets=1.000;1.000 bytes=1.000;1.000 alloc=1.009;1.000 allocs=1.001;1.000 cpu=1.115;1.000 wall=1.090;1.000
+ waves=0-4 arm=1 gets=1.000;1.000 bytes=1.000;1.000 alloc=1.016;0.995 allocs=1.003;1.002 cpu=1.223;1.055 wall=1.225;1.060
+ waves=0-4 arm=3 gets=1.000;1.000 bytes=1.000;1.000 alloc=1.018;0.997 allocs=1.008;1.001 cpu=1.328;1.296 wall=1.321;1.291
+ waves=1-4 arm=2 gets=abs0/0;abs0/0 bytes=abs0/0;abs0/0 alloc=1.021;1.000 allocs=1.003;1.000 cpu=0.997;1.000 wall=1.002;1.000
+ waves=1-4 arm=1 gets=abs0/0;abs0/0 bytes=abs0/0;abs0/0 alloc=1.016;0.991 allocs=1.006;1.003 cpu=1.332;1.166 wall=1.336;1.168
+ waves=1-4 arm=3 gets=abs0/0;abs0/0 bytes=abs0/0;abs0/0 alloc=1.006;1.005 allocs=1.012;1.002 cpu=1.308;1.257 wall=1.311;1.258
+zstd-1.5.7.tar.gz 4k
+ waves=0-4 arm=2 gets=1.000;1.000 bytes=1.000;1.000 alloc=0.944;1.000 allocs=0.999;1.000 cpu=1.032;1.000 wall=1.037;1.000
+ waves=0-4 arm=1 gets=1.000;1.000 bytes=1.000;1.000 alloc=0.941;0.997 allocs=0.999;1.000 cpu=1.276;1.241 wall=1.236;1.173
+ waves=0-4 arm=3 gets=1.000;1.000 bytes=1.000;1.000 alloc=0.971;0.994 allocs=1.000;0.999 cpu=1.272;1.197 wall=1.269;1.169
+ waves=1-4 arm=2 gets=1.000;1.000 bytes=1.000;1.000 alloc=0.996;1.000 allocs=1.000;1.000 cpu=1.061;1.000 wall=1.085;1.000
+ waves=1-4 arm=1 gets=1.000;1.000 bytes=1.000;1.000 alloc=1.002;0.995 allocs=0.999;0.999 cpu=1.353;1.267 wall=1.333;1.196
+ waves=1-4 arm=3 gets=1.000;1.000 bytes=1.000;1.000 alloc=0.970;0.991 allocs=0.999;0.999 cpu=1.292;1.184 wall=1.303;1.188
+zstd-1.5.7.tar.gz rotated-4k
+ waves=0-4 arm=2 gets=1.000;1.000 bytes=1.000;1.000 alloc=1.004;1.000 allocs=1.000;1.000 cpu=0.980;1.000 wall=0.999;1.000
+ waves=0-4 arm=1 gets=1.000;1.000 bytes=1.000;1.000 alloc=1.006;0.964 allocs=1.000;0.999 cpu=1.306;1.256 wall=1.291;1.227
+ waves=0-4 arm=3 gets=1.000;1.000 bytes=1.000;1.000 alloc=0.971;0.973 allocs=1.000;1.000 cpu=1.251;1.272 wall=1.238;1.225
+ waves=1-4 arm=2 gets=1.000;1.000 bytes=1.000;1.000 alloc=1.011;1.000 allocs=1.000;1.000 cpu=1.006;1.000 wall=1.016;1.000
+ waves=1-4 arm=1 gets=1.000;1.000 bytes=1.000;1.000 alloc=1.008;0.959 allocs=0.999;0.999 cpu=1.257;1.197 wall=1.268;1.165
+ waves=1-4 arm=3 gets=1.000;1.000 bytes=1.000;1.000 alloc=0.970;0.957 allocs=1.000;1.001 cpu=1.237;1.290 wall=1.252;1.265
+zstd-1.5.7.tar.gz whole
+ waves=0-4 arm=2 gets=1.000;1.000 bytes=1.000;1.000 alloc=0.978;1.000 allocs=1.004;1.000 cpu=0.950;1.000 wall=0.945;1.000
+ waves=0-4 arm=1 gets=1.000;1.000 bytes=1.000;1.000 alloc=0.990;1.011 allocs=1.000;1.002 cpu=1.195;1.234 wall=1.184;1.232
+ waves=0-4 arm=3 gets=1.000;1.000 bytes=1.000;1.000 alloc=0.968;0.989 allocs=0.998;1.000 cpu=1.214;1.273 wall=1.211;1.280
+ waves=1-4 arm=2 gets=abs0/0;abs0/0 bytes=abs0/0;abs0/0 alloc=0.969;1.000 allocs=1.005;1.000 cpu=0.915;1.000 wall=0.914;1.000
+ waves=1-4 arm=1 gets=abs0/0;abs0/0 bytes=abs0/0;abs0/0 alloc=0.978;1.011 allocs=1.000;1.003 cpu=1.154;1.410 wall=1.153;1.405
+ waves=1-4 arm=3 gets=abs0/0;abs0/0 bytes=abs0/0;abs0/0 alloc=0.966;0.988 allocs=0.998;0.999 cpu=1.181;1.263 wall=1.185;1.264
