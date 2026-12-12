@@ -1,0 +1,197 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -39236,30 +39236,33 @@
+ 	return int(next), nil
+ }
+ 
+-// planPackBatches splits candidates (already in deterministic order) into
+-// packs of at least target bytes; a short tail joins the previous pack, or
+-// is deferred when it is the only data and under min.
++// planPackBatches splits the already ordered candidates into capped, borrowed
++// slices. Callers finish sorting the input first and treat the returned
++// slices as read-only. A short tail joins its preceding pack, or is deferred.
+ func planPackBatches(cands []compactCandidate, target, min int64) (batches [][]compactCandidate, deferred []compactCandidate) {
+-	var cur []compactCandidate
+-	var curBytes int64
+-	for _, c := range cands {
+-		cur = append(cur, c)
+-		curBytes += c.size + packRecordHeaderSize
+-		if curBytes >= target {
+-			batches = append(batches, cur)
+-			cur, curBytes = nil, 0
+-		}
+-	}
+-	switch {
+-	case len(cur) == 0:
+-	case curBytes >= min:
+-		batches = append(batches, cur)
+-	case len(batches) > 0:
+-		batches[len(batches)-1] = append(batches[len(batches)-1], cur...)
+-	default:
+-		deferred = cur
+-	}
+-	return batches, deferred
++	var bytes int64
++	start := 0
++	for i, c := range cands {
++		bytes += c.size + packRecordHeaderSize
++		if bytes >= target {
++			end := i + 1
++			batches = append(batches, cands[start:end:end])
++			start, bytes = end, 0
++		}
++	}
++	end := len(cands)
++	if start == end {
++		return batches, nil
++	}
++	if bytes >= min {
++		return append(batches, cands[start:end:end]), nil
++	}
++	if len(batches) == 0 {
++		return nil, cands[start:end:end]
++	}
++	i := len(batches) - 1
++	batches[i] = cands[start-len(batches[i]) : end : end]
++	return batches, nil
+ }
+ 
+ // compactStore opens storeDir under exclusive ownership and compacts it.
+@@ -40702,12 +40705,13 @@
+ 
+ // packEncoding is how replacement packs are written.
+ type packEncoding struct {
+-	Compress      bool
+-	keepUnchanged bool
+-	BlockLog      uint8 // restartable records (codec 2) of 1<<BlockLog byte blocks; 0: none
+-	Prefix        []byte
+-	maxStageBytes int64 // total bytes of simultaneously staged replacement packs
+-	verifiedRaw   bool  // raw bytes are authenticated by the sealed replacement before publication
++	privateStageFDs bool
++	Compress        bool
++	keepUnchanged   bool
++	BlockLog        uint8 // restartable records (codec 2) of 1<<BlockLog byte blocks; 0: none
++	Prefix          []byte
++	maxStageBytes   int64 // total bytes of simultaneously staged replacement packs
++	verifiedRaw     bool  // raw bytes are authenticated by the sealed replacement before publication
+ 	// order, when set, reorders the records carried into tier t (default: their source physical order).
+ 	order func(t tier, cands []compactCandidate)
+ 	// checkpoint runs before staging a replacement batch, outside publication locks.
+@@ -40726,12 +40730,13 @@
+ }
+ 
+ type repackOptions struct {
+-	Tier           string // "" or "all": every tier; otherwise only packs in that tier
+-	TargetBytes    int64
+-	MaxLivePercent int
+-	MaxSourcePacks int // zero leaves the selection unbounded
+-	DryRun         bool
+-	Compress       bool
++	exclusiveStageFDs bool   // set only by the exclusively locked offline opener
++	Tier              string // "" or "all": every tier; otherwise only packs in that tier
++	TargetBytes       int64
++	MaxLivePercent    int
++	MaxSourcePacks    int // zero leaves the selection unbounded
++	DryRun            bool
++	Compress          bool
+ 	// Recompress also selects fully live packs that still hold raw records, so
+ 	// `repack -compression auto` can compress direct-ingest packs that never
+ 	// became partly dead. It only has an effect together with Compress, and a
+@@ -42129,6 +42134,24 @@
+ 	// Replacements keep the tier of the pack whose record they carry (the
+ 	// hottest, if several doomed packs hold it): tiers are never merged.
+ 	var required [numTiers][]compactCandidate
++	reuseWorkspace := dest == nil && !enc.Compress && enc.order == nil
++	if reuseWorkspace {
++		var hints [numTiers]int
++		var all int
++		for _, u := range doomed {
++			n := min(max(u.LiveRecords, 0), (1<<18)-all)
++			hints[u.tier] += n
++			all += n
++		}
++		if all >= 4096 {
++			seen = make(map[[32]byte]bool, all)
++			for t, n := range hints {
++				if n > 0 {
++					required[t] = make([]compactCandidate, 0, n)
++				}
++			}
++		}
++	}
+ 	var packByFirst map[[32]byte][]packUsage
+ 	if enc.keepUnchanged && dest == nil {
+ 		packByFirst = make(map[[32]byte][]packUsage)
+@@ -42184,6 +42207,18 @@
+ 				}
+ 				haveCopy[i] = err == nil
+ 			})
++		if reuseWorkspace {
++			// Each tier owns req. The forward compaction can overwrite only
++			// entries the marks above and the range cursor have already read.
++			tneed = req[:0]
++			count := 0
++			for _, ok := range haveCopy {
++				if !ok {
++					count++
++				}
++			}
++			need = slices.Grow(need, count)
++		}
+ 		for i, c := range req {
+ 			if !haveCopy[i] {
+ 				tneed = append(tneed, c)
+@@ -42227,6 +42262,20 @@
+ 		plans = append(plans, tierBatches{t, batches})
+ 	}
+ 	read := func(sum [32]byte) ([]byte, error) { return s.casReadExcluding(sum, nil) }
++	if enc.privateStageFDs {
++		limit := min(16, packFDLimit())
++		if limit > 0 {
++			// These are private to staging and closed before any source retires.
++			local := &packFDCache{max: limit, m: make(map[string]*packFD)}
++			local.lru.next, local.lru.prev = &local.lru, &local.lru
++			defer local.close()
++			read = func(sum [32]byte) ([]byte, error) {
++				h := packHandles{fds: local}
++				defer h.close()
++				return s.casReadH(sum, nil, &h)
++			}
++		}
++	}
+ 	if enc.verifiedRaw {
+ 		read = s.readRawCarryCandidate
+ 	}
+@@ -42453,6 +42502,7 @@
+ 	if err != nil {
+ 		return RepackResult{}, err
+ 	}
++	opt.exclusiveStageFDs = !opt.DryRun
+ 	return store.repack(&rr, opt)
+ }
+ 
+@@ -42614,6 +42664,15 @@
+ 	}
+ 	s.removeStalePackStaging()
+ 	enc.isolate = true
++	if opt.exclusiveStageFDs && !opt.Compress && !opt.VerifiedRaw && opt.BlockLog == 0 && opt.Layout != layoutRecon {
++		enc.privateStageFDs = len(sel) > 0
++		for _, u := range sel {
++			if u.tier != tierHot {
++				enc.privateStageFDs = false
++				break
++			}
++		}
++	}
+ 	err := s.replacePacksLive(sel, live, opt.TargetBytes, enc, &res)
+ 	res.Quarantined = s.quar.list()
+ 	if err != nil {
+@@ -105916,7 +105975,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1f22c2ed799a891ce982ca1ca1291701b654ff65c1ce12182f549619663dda5e"
++const rgProducerSource = "673cfa9065525bea01f2acb159c8c78198ed2e3d5b37a2a053a55cc09959f23b"
+ 
+ // END rgProducerSource
+ 

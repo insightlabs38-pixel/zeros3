@@ -1,0 +1,29 @@
+=== RUN   TestMA1815ExclusiveStageDescriptorScope
+=== RUN   TestMA1815ExclusiveStageDescriptorScope/0/0
+    ma1815_test.go:93: MA1815 row pair=0 cap=0 source_packs=24 output_packs=3 copied=7023 written=11261548
+=== RUN   TestMA1815ExclusiveStageDescriptorScope/0/1
+    ma1815_test.go:93: MA1815 row pair=0 cap=16 source_packs=24 output_packs=3 copied=7023 written=11261548
+--- PASS: TestMA1815ExclusiveStageDescriptorScope (0.38s)
+    --- PASS: TestMA1815ExclusiveStageDescriptorScope/0/0 (0.20s)
+    --- PASS: TestMA1815ExclusiveStageDescriptorScope/0/1 (0.17s)
+=== RUN   TestMA1816BatchViewsIdentical
+--- PASS: TestMA1816BatchViewsIdentical (0.00s)
+=== RUN   TestMA1818ScopedRawCarryWorkspace
+=== RUN   TestMA1818ScopedRawCarryWorkspace/0/0
+    ma1818_test.go:104: MA1818 row pair=0 arm=0 ns=17029235 alloc=15027648 mallocs=17008 source_packs=8 output_packs=1 copied=1396 written=2595145
+--- PASS: TestMA1818ScopedRawCarryWorkspace (0.14s)
+    --- PASS: TestMA1818ScopedRawCarryWorkspace/0/0 (0.13s)
+=== RUN   TestDF45ProducerIdentity
+--- PASS: TestDF45ProducerIdentity (4.47s)
+=== RUN   TestP3_RepackPipelineWritesIdenticalPacks
+=== RUN   TestP3_RepackPipelineWritesIdenticalPacks/compression=off
+=== RUN   TestP3_RepackPipelineWritesIdenticalPacks/compression=auto
+--- PASS: TestP3_RepackPipelineWritesIdenticalPacks (0.47s)
+=== RUN   TestRepack_DuplicatePackedLocations
+--- PASS: TestRepack_DuplicatePackedLocations (0.09s)
+=== RUN   TestRepack_LooseCopyCountsAsSurvivingCopy
+--- PASS: TestRepack_LooseCopyCountsAsSurvivingCopy (0.08s)
+=== RUN   TestLocality_RebalanceSplitKeepsSourceOrderPerTier
+--- PASS: TestLocality_RebalanceSplitKeepsSourceOrderPerTier (0.01s)
+PASS
+ok  	zeros3	5.649s
