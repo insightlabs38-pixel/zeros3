@@ -1,0 +1,25 @@
+=== RUN   TestLR629RecallBundleRanges
+=== RUN   TestLR629RecallBundleRanges/single
+    lr629_test.go:93: LR629 row single packs=8 remote_objects=8 actual_recall_gets=8 actual_get_bytes=8642812 gap=0 model_gets=8 model_bytes=8642812 overfetch=0
+    lr629_test.go:93: LR629 row single packs=8 remote_objects=8 actual_recall_gets=8 actual_get_bytes=8642812 gap=4096 model_gets=8 model_bytes=8642812 overfetch=0
+    lr629_test.go:93: LR629 row single packs=8 remote_objects=8 actual_recall_gets=8 actual_get_bytes=8642812 gap=16384 model_gets=8 model_bytes=8642812 overfetch=0
+    lr629_test.go:93: LR629 row single packs=8 remote_objects=8 actual_recall_gets=8 actual_get_bytes=8642812 gap=65536 model_gets=8 model_bytes=8642812 overfetch=0
+    lr629_test.go:93: LR629 row single packs=8 remote_objects=8 actual_recall_gets=8 actual_get_bytes=8642812 gap=262144 model_gets=8 model_bytes=8642812 overfetch=0
+=== RUN   TestLR629RecallBundleRanges/bundle8
+    lr629_test.go:93: LR629 row bundle8 packs=8 remote_objects=2 actual_recall_gets=8 actual_get_bytes=8642812 gap=0 model_gets=8 model_bytes=8642812 overfetch=0
+    lr629_test.go:93: LR629 row bundle8 packs=8 remote_objects=2 actual_recall_gets=8 actual_get_bytes=8642812 gap=4096 model_gets=3 model_bytes=8649272 overfetch=6460
+    lr629_test.go:93: LR629 row bundle8 packs=8 remote_objects=2 actual_recall_gets=8 actual_get_bytes=8642812 gap=16384 model_gets=3 model_bytes=8649272 overfetch=6460
+    lr629_test.go:93: LR629 row bundle8 packs=8 remote_objects=2 actual_recall_gets=8 actual_get_bytes=8642812 gap=65536 model_gets=3 model_bytes=8649272 overfetch=6460
+    lr629_test.go:93: LR629 row bundle8 packs=8 remote_objects=2 actual_recall_gets=8 actual_get_bytes=8642812 gap=262144 model_gets=3 model_bytes=8649272 overfetch=6460
+=== RUN   TestLR629RecallBundleRanges/bundle32
+    lr629_test.go:93: LR629 row bundle32 packs=32 remote_objects=5 actual_recall_gets=32 actual_get_bytes=33055218 gap=0 model_gets=32 model_bytes=33055218 overfetch=0
+    lr629_test.go:93: LR629 row bundle32 packs=32 remote_objects=5 actual_recall_gets=32 actual_get_bytes=33055218 gap=4096 model_gets=9 model_bytes=33079374 overfetch=24156
+    lr629_test.go:93: LR629 row bundle32 packs=32 remote_objects=5 actual_recall_gets=32 actual_get_bytes=33055218 gap=16384 model_gets=9 model_bytes=33079374 overfetch=24156
+    lr629_test.go:93: LR629 row bundle32 packs=32 remote_objects=5 actual_recall_gets=32 actual_get_bytes=33055218 gap=65536 model_gets=9 model_bytes=33079374 overfetch=24156
+    lr629_test.go:93: LR629 row bundle32 packs=32 remote_objects=5 actual_recall_gets=32 actual_get_bytes=33055218 gap=262144 model_gets=9 model_bytes=33079374 overfetch=24156
+--- PASS: TestLR629RecallBundleRanges (1.88s)
+    --- PASS: TestLR629RecallBundleRanges/single (0.29s)
+    --- PASS: TestLR629RecallBundleRanges/bundle8 (0.23s)
+    --- PASS: TestLR629RecallBundleRanges/bundle32 (1.36s)
+PASS
+ok  	zeros3	1.896s
