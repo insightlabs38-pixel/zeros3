@@ -1,0 +1,3 @@
+# MA2423: materialize proven multipart references only after validation
+
+The opt-in proven path incrementally appends chunk references while validating parts against the actual CAS, so a later ordinary fallback discards the whole partially grown sequence. After validating the same proofs, pins, lengths and CAS rows in the same order, size the part-reference sequence once and copy only on success. Preserve the original empty slice convention and immutable reference values. Test genuine signed canonical proof, replacements/fallback, multipart page reconciliation and exact stock behavior on scale-shaped metadata pointing at actual stored payload. This is not a claim that full large upload throughput changes.

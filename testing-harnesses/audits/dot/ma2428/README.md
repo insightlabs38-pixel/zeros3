@@ -1,0 +1,3 @@
+# MA2428: qualify the scoped multipart stats snapshot patch
+
+Take exactly the MA2421 hybrid: aggregate small selected maps at the existing Stats snapshot point, and clone only large selected maps for the summation after unlock. This leaves reachability, journal, ordering, live state, and durable formats independent. The MA2424 pressure test found no repeated wide writer-acquisition regression; retain its dispatch caveat. Qualify the clean implementation on the frozen DF84/85 pin, deleting temporary measurement helpers from production. Run the exact signed/scoped stats controls, simultaneous replacement and large-map counting, GC/expiry controls, producer identity, targeted races and Linux amd64/arm64 builds.
