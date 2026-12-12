@@ -88,3 +88,44 @@ index 35aa81b31..47b32aad7 100644
  }
  
  // Port source: zeros3-z3/parquetz3/decode.go
+diff --git a/zeros3_f28raw_test.go b/zeros3_f28raw_test.go
+new file mode 100644
+index 000000000..6e6e81dcb
+--- /dev/null
++++ b/zeros3_f28raw_test.go
+@@ -0,0 +1,35 @@
++package main
++
++// F28: the online raw-pack admission threshold (MaintOptions.RawMinBenefit, serve -maintenance-raw-min-benefit).
++
++import (
++	"context"
++	"testing"
++)
++
++// A compressible raw pack that passes the default quarter is declined at a threshold above its sampled
++// saving, and the option's zero value keeps archiveMinBenefit.
++func TestF28RawMinBenefitOption(t *testing.T) {
++	g1CDCSpecific(t, "layout") // asserts compression of physical raw packs of CDC chunks
++	if (MaintOptions{}).rawMinBenefit() != archiveMinBenefit || (MaintOptions{RawMinBenefit: 2}).rawMinBenefit() != archiveMinBenefit {
++		t.Fatal("unset or out-of-range RawMinBenefit does not keep archiveMinBenefit")
++	}
++	dir := t.TempDir()
++	s, want := df72Segments(t, dir, 64, 20<<10, df72Text)
++	o := df72TestOpts()
++	o.RawMinBenefit = 0.99
++	high, err := s.maintainOnline(context.Background(), o)
++	mustOK(t, err)
++	if high.RawProbeBytes == 0 || high.RawDeclined == 0 || high.PacksWritten != 0 {
++		t.Fatalf("threshold 0.99 admitted a raw pack: %+v", high)
++	}
++	mustOK(t, s.Close())
++	s = b4OpenMaint(t, dir) // a fresh process samples again
++	def, err := s.maintainOnline(context.Background(), df72TestOpts())
++	mustOK(t, err)
++	if def.PacksWritten == 0 || def.RawDeclined != 0 {
++		t.Fatalf("default threshold did not compress the raw pack: %+v", def)
++	}
++	mustOK(t, s.Close())
++	b4Verify(t, dir, want)
++}

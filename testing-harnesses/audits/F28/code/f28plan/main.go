@@ -60,6 +60,7 @@ type action struct {
 	Name      string  `json:"name"`
 	Value     any     `json:"value"`
 	Scope     string  `json:"scope"` // online | reopen
+	Apply     string  `json:"apply"` // the existing (or proposed) knob that carries the value
 	Incumbent any     `json:"incumbent"`
 	Why       string  `json:"why"`
 	PredUSD   float64 `json:"predicted_usd_over_horizon,omitempty"`
@@ -145,7 +146,7 @@ func main() {
 	}
 	dread := infl * rec / 1e3
 	theta := cpuUSDPerS * (enc*1e-9 + dread*1e-6*pv[0]*pv[1]/gib) / (gibMonthUSD * pv[1] / 30 / gib)
-	a := action{Name: "maintenance.recompress_raw_min_benefit", Scope: "online", Incumbent: 0.25}
+	a := action{Name: "maintenance.recompress_raw_min_benefit", Scope: "online", Apply: "serve -maintenance-raw-min-benefit (proposed patch); \"off\": -maintenance-recompress-raw=false", Incumbent: 0.25}
 	rawP99 := c.p99("store_get_4KiB_warm") + c.p99("pread4k_cold_own_fadvise")
 	switch {
 	case pv[2] > 0 && rawP99 > 0 && (rawP99+dread)/rawP99 > pv[2]:
@@ -169,8 +170,8 @@ func main() {
 	p.Measured = map[string]float64{"deflate_encode_ns_per_byte_max": enc, "inflate_ns_per_byte_max": infl, "cdc_mean_record_bytes": rec,
 		"added_decode_us_per_range": dread, "store_get_4KiB_p99_us": c.p99("store_get_4KiB_warm"), "pread_4KiB_cold_p99_us": c.p99("pread4k_cold_own_fadvise")}
 	// Cache budget split: the chunk cache holds decoded records; F28 E2 found manifest-cache value small.
-	p.Actions = append(p.Actions, action{Name: "cache.chunk_mib", Value: *mem, Scope: "reopen", Incumbent: 32, Why: "decoded-record hits dominate; budget member of one process limit"},
-		action{Name: "cache.manifest_mib", Value: 0, Scope: "reopen", Incumbent: 32, Why: "no measured benefit at this budget in E2"})
+	p.Actions = append(p.Actions, action{Name: "cache.chunk_mib", Value: *mem, Scope: "reopen", Apply: "ZEROS3_CHUNK_CACHE_MIB", Incumbent: 32, Why: "decoded-record hits dominate; budget member of one process limit"},
+		action{Name: "cache.manifest_mib", Value: 0, Scope: "reopen", Apply: "ZEROS3_MANIFEST_CACHE_MIB", Incumbent: 32, Why: "E2: under a 32 MiB budget, 32/0 beat 16/16 by 40-45% throughput on train and hold"})
 	// Maintenance workers: CPU capacity (cgroup quota else GOMAXPROCS) minus observed foreground CPU.
 	capCPU, _ := c.Host["gomaxprocs"].(float64)
 	if q, _ := c.Host["cgroup_cpu_quota"].(float64); q > 0 && q < capCPU {
@@ -182,8 +183,19 @@ func main() {
 			eff = s.Effect
 		}
 	}
-	mw := max(1, min(int(math.Floor(capCPU-w.ForegroundCPU)), 8, eff))
-	p.Actions = append(p.Actions, action{Name: "maintenance.workers", Value: mw, Scope: "online", Incumbent: "GOMAXPROCS/2 (serve)", Why: "CPU capacity minus observed foreground"})
+	// F28 E3: worker count barely changed pass time (2.1-2.9 s for 1..8 workers) and could not keep GET p99 within
+	// 3x under a CFS quota; E3x (exploratory, train only) found duty pacing could: quota 2 with one worker at 50%
+	// duty met the SLO 3/3 at about 2x the pass time; quota 1 met it 1/3 even at 10% duty.
+	head := capCPU - w.ForegroundCPU
+	mw, duty, why := max(1, min(2, int(math.Floor(head)), eff)), 0, "headroom >= 2.5 CPUs: unpaced; more than two workers bought no pass time in E3"
+	switch {
+	case head < 1.5:
+		mw, duty, why = 1, 10, "headroom < 1.5 CPUs: even 10% duty missed the tail bound in E3x at quota 1; prefer a quiet window"
+	case head < 2.5:
+		mw, duty, why = 1, 50, "headroom 1.5-2.5 CPUs: one worker at 50% duty kept GET p99 within 3x in E3x at quota 2"
+	}
+	p.Actions = append(p.Actions, action{Name: "maintenance.workers", Value: mw, Scope: "online", Apply: "serve -maintenance-workers", Incumbent: "GOMAXPROCS/2 (serve)", Why: why},
+		action{Name: "maintenance.duty_percent", Value: duty, Scope: "online", Apply: "serve -maintenance-duty-percent", Incumbent: 0, Why: "CPU capacity (quota, else GOMAXPROCS) minus observed foreground CPU"})
 	p.Confidence = "per-byte costs: CV<=5% across restarts; tail latencies: single-run p99 varies up to 40-80%, so tail bounds use medians of runs"
 	out, _ := json.MarshalIndent(p, "", "  ")
 	fmt.Println(string(out))

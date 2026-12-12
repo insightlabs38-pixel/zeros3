@@ -1,0 +1,60 @@
+
+[train.jsonl quota none] none GET p99 per rep: 1511, 1690, 1454 us
+  auto   workers   3  SLO ok 3/3  maint wall   2.76s  cpu  4.54s  GET p99    2256us  PUT p99    3412us
+  w1d0   workers   1  SLO ok 3/3  maint wall   2.88s  cpu  4.51s  GET p99    1882us  PUT p99    2394us
+  w2d0   workers   2  SLO ok 3/3  maint wall   2.75s  cpu  4.42s  GET p99    1830us  PUT p99    2861us
+  w2d50  workers   2  SLO ok 3/3  maint wall   5.13s  cpu  5.74s  GET p99    1867us  PUT p99    2644us
+  w4d0   workers   4  SLO ok 3/3  maint wall   2.69s  cpu  4.38s  GET p99    1992us  PUT p99    3120us
+  w8d0   workers   8  SLO ok 3/3  maint wall   2.68s  cpu  4.37s  GET p99    2097us  PUT p99    2496us
+  strict: best w8d0 (2.68s); offline min(GOMAXPROCS,8) w4d0: +0% wall; serve GOMAXPROCS/2 w2d0: +3% wall; auto auto: +3% wall
+  majority: best w8d0 (2.68s); offline min(GOMAXPROCS,8) w4d0: +0% wall; serve GOMAXPROCS/2 w2d0: +3% wall; auto auto: +3% wall
+
+[train.jsonl quota 2.0] none GET p99 per rep: 1543, 1418, 1430 us
+  auto   workers   1  SLO ok 2/3  maint wall   2.84s  cpu  4.14s  GET p99    4037us  PUT p99    4400us
+  w1d0   workers   1  SLO ok 3/3  maint wall   2.79s  cpu  4.05s  GET p99    3489us  PUT p99    4019us
+  w2d0   workers   2  SLO ok 0/3  maint wall   2.78s  cpu  4.13s  GET p99   11650us  PUT p99   10183us
+  w2d50  workers   2  SLO ok 0/3  maint wall   5.08s  cpu  5.36s  GET p99    8015us  PUT p99    8151us
+  w4d0   workers   4  SLO ok 0/3  maint wall   2.71s  cpu  4.06s  GET p99    9881us  PUT p99   11859us
+  w8d0   workers   8  SLO ok 0/3  maint wall   2.70s  cpu  4.00s  GET p99   11608us  PUT p99    8011us
+  strict: best w1d0 (2.79s); offline min(GOMAXPROCS,8) w2d0: infeasible; serve GOMAXPROCS/2 w1d0: +0% wall; auto auto: infeasible
+  majority: best w1d0 (2.79s); offline min(GOMAXPROCS,8) w2d0: infeasible; serve GOMAXPROCS/2 w1d0: +0% wall; auto auto: +2% wall
+
+[train.jsonl quota 1.0] none GET p99 per rep: 1401, 1441, 1477 us
+  auto   workers   1  SLO ok 0/3  maint wall   5.07s  cpu  5.11s  GET p99   65102us  PUT p99   70236us
+  w1d0   workers   1  SLO ok 0/3  maint wall   4.98s  cpu  5.02s  GET p99   64583us  PUT p99   65299us
+  w2d0   workers   2  SLO ok 0/3  maint wall   5.21s  cpu  5.26s  GET p99   65367us  PUT p99   68032us
+  w2d50  workers   2  SLO ok 0/3  maint wall   6.09s  cpu  5.84s  GET p99   33222us  PUT p99   35676us
+  w4d0   workers   4  SLO ok 0/3  maint wall   5.04s  cpu  5.07s  GET p99   65415us  PUT p99   69263us
+  w8d0   workers   8  SLO ok 0/3  maint wall   5.24s  cpu  5.29s  GET p99   62880us  PUT p99   66968us
+  strict: no plan feasible
+  majority: no plan feasible
+
+[hold.jsonl quota none] none GET p99 per rep: 1505, 1454, 1457 us
+  auto   workers   3  SLO ok 3/3  maint wall   2.27s  cpu  3.63s  GET p99    2064us  PUT p99    3289us
+  w1d0   workers   1  SLO ok 3/3  maint wall   2.25s  cpu  3.52s  GET p99    2072us  PUT p99    2772us
+  w2d0   workers   2  SLO ok 3/3  maint wall   2.14s  cpu  3.35s  GET p99    1997us  PUT p99    2634us
+  w2d50  workers   2  SLO ok 3/3  maint wall   4.28s  cpu  4.74s  GET p99    2011us  PUT p99    3040us
+  w4d0   workers   4  SLO ok 3/3  maint wall   2.17s  cpu  3.48s  GET p99    2011us  PUT p99    3015us
+  w8d0   workers   8  SLO ok 3/3  maint wall   2.28s  cpu  3.63s  GET p99    2141us  PUT p99    3186us
+  strict: best w2d0 (2.14s); offline min(GOMAXPROCS,8) w4d0: +1% wall; serve GOMAXPROCS/2 w2d0: +0% wall; auto auto: +6% wall
+  majority: best w2d0 (2.14s); offline min(GOMAXPROCS,8) w4d0: +1% wall; serve GOMAXPROCS/2 w2d0: +0% wall; auto auto: +6% wall
+
+[hold.jsonl quota 2.0] none GET p99 per rep: 1513, 1457, 1490 us
+  auto   workers   1  SLO ok 1/3  maint wall   2.26s  cpu  3.22s  GET p99    6111us  PUT p99   10686us
+  w1d0   workers   1  SLO ok 0/3  maint wall   2.34s  cpu  3.31s  GET p99    4623us  PUT p99    7686us
+  w2d0   workers   2  SLO ok 0/3  maint wall   2.18s  cpu  3.16s  GET p99    8933us  PUT p99    8298us
+  w2d50  workers   2  SLO ok 0/3  maint wall   4.03s  cpu  4.14s  GET p99    7500us  PUT p99    6292us
+  w4d0   workers   4  SLO ok 0/3  maint wall   2.17s  cpu  3.19s  GET p99   10199us  PUT p99    6926us
+  w8d0   workers   8  SLO ok 0/3  maint wall   2.20s  cpu  3.15s  GET p99    9077us  PUT p99   11584us
+  strict: no plan feasible
+  majority: no plan feasible
+
+[hold.jsonl quota 1.0] none GET p99 per rep: 1442, 1432, 1369 us
+  auto   workers   1  SLO ok 0/3  maint wall   4.33s  cpu  4.35s  GET p99   64158us  PUT p99   73777us
+  w1d0   workers   1  SLO ok 0/3  maint wall   3.49s  cpu  3.55s  GET p99   60023us  PUT p99   65834us
+  w2d0   workers   2  SLO ok 0/3  maint wall   3.96s  cpu  3.99s  GET p99   64213us  PUT p99   75518us
+  w2d50  workers   2  SLO ok 0/3  maint wall   4.49s  cpu  4.10s  GET p99   30563us  PUT p99   34113us
+  w4d0   workers   4  SLO ok 0/3  maint wall   3.56s  cpu  3.59s  GET p99   62070us  PUT p99   68477us
+  w8d0   workers   8  SLO ok 0/3  maint wall   3.69s  cpu  3.74s  GET p99   61071us  PUT p99   65358us
+  strict: no plan feasible
+  majority: no plan feasible

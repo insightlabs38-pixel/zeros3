@@ -42,6 +42,7 @@
       "name": "maintenance.recompress_raw_min_benefit",
       "value": 0.307,
       "scope": "online",
+      "apply": "serve -maintenance-raw-min-benefit (proposed patch); \"off\": -maintenance-recompress-raw=false",
       "incumbent": 0.25,
       "why": "storage saved over the horizon exceeds encode plus added decode CPU",
       "predicted_usd_over_horizon": -7.758359178839651
@@ -50,6 +51,7 @@
       "name": "cache.chunk_mib",
       "value": 32,
       "scope": "reopen",
+      "apply": "ZEROS3_CHUNK_CACHE_MIB",
       "incumbent": 32,
       "why": "decoded-record hits dominate; budget member of one process limit"
     },
@@ -57,15 +59,25 @@
       "name": "cache.manifest_mib",
       "value": 0,
       "scope": "reopen",
+      "apply": "ZEROS3_MANIFEST_CACHE_MIB",
       "incumbent": 32,
-      "why": "no measured benefit at this budget in E2"
+      "why": "E2: under a 32 MiB budget, 32/0 beat 16/16 by 40-45% throughput on train and hold"
     },
     {
       "name": "maintenance.workers",
-      "value": 3,
+      "value": 2,
       "scope": "online",
+      "apply": "serve -maintenance-workers",
       "incumbent": "GOMAXPROCS/2 (serve)",
-      "why": "CPU capacity minus observed foreground"
+      "why": "headroom \u003e= 2.5 CPUs: unpaced; more than two workers bought no pass time in E3"
+    },
+    {
+      "name": "maintenance.duty_percent",
+      "value": 0,
+      "scope": "online",
+      "apply": "serve -maintenance-duty-percent",
+      "incumbent": 0,
+      "why": "CPU capacity (quota, else GOMAXPROCS) minus observed foreground CPU"
     }
   ],
   "confidence": "per-byte costs: CV\u003c=5% across restarts; tail latencies: single-run p99 varies up to 40-80%, so tail bounds use medians of runs",
