@@ -1,3 +1,7 @@
 # MA2382: pacing explicit memory reclamation in DF84 windowed optimization
 
 DF84 explicitly forces collection and tries to return pages after each windowed pair, while retaining reused inputs in a pass-scoped pool. Compare A/A stock, one explicit collection every four pair sites, and no pair-site forced collection (pass teardown unchanged). Run in fresh child processes at 160 and 768 MiB Go limits, on the native generated lineage and a Zstandard-source-derived version history. Assert byte-identical authority records, reads and verification, then measure forced GC count, total allocations, CPU and separately sampled RSS. Neither the limit nor the telemetry is a hard OS RSS cap. This is a probe; keep the current policy unless stable memory measurements justify relaxing it.
+
+## Result
+
+48 fresh-process cases matched their lane's exact authority records, signed/readback checks and deep verification. Stock forced collection at all eight pair sites; pacing reduced that to two and skipping to zero, with pass teardown still unchanged. Under 160 MiB, pacing increased sampled peak RSS about 2.5–4%; omitting pair collection increased it about 11–15%. Neither had a reliable CPU gain across both histories. Under 768 MiB, pacing saved about 5% CPU on the generated lineage but increased CPU on the source-derived lineage. Keep the stock cadence. This does not rule out a selective policy based on measured pressure for much larger objects; it rules out the blanket pacing/skip tested here.

@@ -1,0 +1,3 @@
+# MA2386: exact small-pack merge plan mechanics on DF85
+
+Compare two stock arms, compact stable sorting by timestamp plus original pack ordinal, and the same compact order with a rolling eight-pack byte sum. Preserve tier, file-time and lexical tie ordering, existing selected exclusions, exact weights, and chosen pack IDs. The synthetic selector fixture uses real local filesystem stat calls, includes ties and missing stat entries, and does not claim end-to-end maintenance performance. Only pursue a clean variant if planner cost moves beyond the stock split; no change to merge fan-in, rent policy or live accounting. Pending.
