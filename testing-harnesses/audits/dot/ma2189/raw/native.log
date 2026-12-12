@@ -1,0 +1,280 @@
+=== RUN   TestMA2189RemoteIndexExactLRUHits
+=== RUN   TestMA2189RemoteIndexExactLRUHits/1-mru
+    ma2189_test.go:81: MA2189 row n=1 shape=mru rep=0 mode=0 hits=16000 alloc=0 cpu=600000 wall=529669
+    ma2189_test.go:81: MA2189 row n=1 shape=mru rep=0 mode=1 hits=16000 alloc=32 cpu=710000 wall=503459
+    ma2189_test.go:81: MA2189 row n=1 shape=mru rep=0 mode=2 hits=16000 alloc=0 cpu=459000 wall=396699
+    ma2189_test.go:81: MA2189 row n=1 shape=mru rep=1 mode=1 hits=16000 alloc=0 cpu=497000 wall=409096
+    ma2189_test.go:81: MA2189 row n=1 shape=mru rep=1 mode=2 hits=16000 alloc=0 cpu=533000 wall=421215
+    ma2189_test.go:81: MA2189 row n=1 shape=mru rep=1 mode=0 hits=16000 alloc=0 cpu=657000 wall=573245
+    ma2189_test.go:81: MA2189 row n=1 shape=mru rep=2 mode=2 hits=16000 alloc=0 cpu=519000 wall=435787
+    ma2189_test.go:81: MA2189 row n=1 shape=mru rep=2 mode=0 hits=16000 alloc=0 cpu=680000 wall=583019
+    ma2189_test.go:81: MA2189 row n=1 shape=mru rep=2 mode=1 hits=16000 alloc=16 cpu=900000 wall=752544
+    ma2189_test.go:81: MA2189 row n=1 shape=mru rep=3 mode=0 hits=16000 alloc=0 cpu=601000 wall=525452
+    ma2189_test.go:81: MA2189 row n=1 shape=mru rep=3 mode=1 hits=16000 alloc=0 cpu=824000 wall=719705
+    ma2189_test.go:81: MA2189 row n=1 shape=mru rep=3 mode=2 hits=16000 alloc=0 cpu=528000 wall=428045
+    ma2189_test.go:81: MA2189 row n=1 shape=mru rep=4 mode=1 hits=16000 alloc=0 cpu=527000 wall=439503
+    ma2189_test.go:81: MA2189 row n=1 shape=mru rep=4 mode=2 hits=16000 alloc=0 cpu=550000 wall=488546
+    ma2189_test.go:81: MA2189 row n=1 shape=mru rep=4 mode=0 hits=16000 alloc=0 cpu=598000 wall=541907
+    ma2189_test.go:81: MA2189 row n=1 shape=mru rep=5 mode=2 hits=16000 alloc=0 cpu=485000 wall=421495
+    ma2189_test.go:81: MA2189 row n=1 shape=mru rep=5 mode=0 hits=16000 alloc=0 cpu=1140000 wall=980138
+    ma2189_test.go:81: MA2189 row n=1 shape=mru rep=5 mode=1 hits=16000 alloc=0 cpu=518000 wall=434596
+    ma2189_test.go:81: MA2189 row n=1 shape=mru rep=6 mode=0 hits=16000 alloc=0 cpu=611000 wall=530710
+    ma2189_test.go:81: MA2189 row n=1 shape=mru rep=6 mode=1 hits=16000 alloc=0 cpu=446000 wall=399592
+    ma2189_test.go:81: MA2189 row n=1 shape=mru rep=6 mode=2 hits=16000 alloc=0 cpu=465000 wall=405311
+=== RUN   TestMA2189RemoteIndexExactLRUHits/1-alternating
+    ma2189_test.go:81: MA2189 row n=1 shape=alternating rep=0 mode=0 hits=16000 alloc=0 cpu=586000 wall=503088
+    ma2189_test.go:81: MA2189 row n=1 shape=alternating rep=0 mode=1 hits=16000 alloc=0 cpu=705000 wall=505122
+    ma2189_test.go:81: MA2189 row n=1 shape=alternating rep=0 mode=2 hits=16000 alloc=0 cpu=506000 wall=440444
+    ma2189_test.go:81: MA2189 row n=1 shape=alternating rep=1 mode=1 hits=16000 alloc=0 cpu=557000 wall=494245
+    ma2189_test.go:81: MA2189 row n=1 shape=alternating rep=1 mode=2 hits=16000 alloc=0 cpu=504000 wall=450068
+    ma2189_test.go:81: MA2189 row n=1 shape=alternating rep=1 mode=0 hits=16000 alloc=0 cpu=594000 wall=518202
+    ma2189_test.go:81: MA2189 row n=1 shape=alternating rep=2 mode=2 hits=16000 alloc=0 cpu=487000 wall=416338
+    ma2189_test.go:81: MA2189 row n=1 shape=alternating rep=2 mode=0 hits=16000 alloc=0 cpu=563000 wall=499843
+    ma2189_test.go:81: MA2189 row n=1 shape=alternating rep=2 mode=1 hits=16000 alloc=0 cpu=440000 wall=395827
+    ma2189_test.go:81: MA2189 row n=1 shape=alternating rep=3 mode=0 hits=16000 alloc=0 cpu=547000 wall=506614
+    ma2189_test.go:81: MA2189 row n=1 shape=alternating rep=3 mode=1 hits=16000 alloc=0 cpu=471000 wall=416648
+    ma2189_test.go:81: MA2189 row n=1 shape=alternating rep=3 mode=2 hits=16000 alloc=0 cpu=491000 wall=431200
+    ma2189_test.go:81: MA2189 row n=1 shape=alternating rep=4 mode=1 hits=16000 alloc=0 cpu=482000 wall=434876
+    ma2189_test.go:81: MA2189 row n=1 shape=alternating rep=4 mode=2 hits=16000 alloc=0 cpu=458000 wall=403859
+    ma2189_test.go:81: MA2189 row n=1 shape=alternating rep=4 mode=0 hits=16000 alloc=0 cpu=624000 wall=552934
+    ma2189_test.go:81: MA2189 row n=1 shape=alternating rep=5 mode=2 hits=16000 alloc=0 cpu=456000 wall=397168
+    ma2189_test.go:81: MA2189 row n=1 shape=alternating rep=5 mode=0 hits=16000 alloc=0 cpu=601000 wall=509959
+    ma2189_test.go:81: MA2189 row n=1 shape=alternating rep=5 mode=1 hits=16000 alloc=0 cpu=455000 wall=412362
+    ma2189_test.go:81: MA2189 row n=1 shape=alternating rep=6 mode=0 hits=16000 alloc=0 cpu=564000 wall=498842
+    ma2189_test.go:81: MA2189 row n=1 shape=alternating rep=6 mode=1 hits=16000 alloc=0 cpu=447000 wall=396247
+    ma2189_test.go:81: MA2189 row n=1 shape=alternating rep=6 mode=2 hits=16000 alloc=0 cpu=537000 wall=425792
+=== RUN   TestMA2189RemoteIndexExactLRUHits/1-uniform
+    ma2189_test.go:81: MA2189 row n=1 shape=uniform rep=0 mode=0 hits=16000 alloc=0 cpu=589000 wall=522318
+    ma2189_test.go:81: MA2189 row n=1 shape=uniform rep=0 mode=1 hits=16000 alloc=0 cpu=1092000 wall=884172
+    ma2189_test.go:81: MA2189 row n=1 shape=uniform rep=0 mode=2 hits=16000 alloc=0 cpu=499000 wall=425371
+    ma2189_test.go:81: MA2189 row n=1 shape=uniform rep=1 mode=1 hits=16000 alloc=0 cpu=488000 wall=433984
+    ma2189_test.go:81: MA2189 row n=1 shape=uniform rep=1 mode=2 hits=16000 alloc=0 cpu=473000 wall=414505
+    ma2189_test.go:81: MA2189 row n=1 shape=uniform rep=1 mode=0 hits=16000 alloc=0 cpu=568000 wall=499613
+    ma2189_test.go:81: MA2189 row n=1 shape=uniform rep=2 mode=2 hits=16000 alloc=0 cpu=472000 wall=404951
+    ma2189_test.go:81: MA2189 row n=1 shape=uniform rep=2 mode=0 hits=16000 alloc=0 cpu=1099000 wall=968060
+    ma2189_test.go:81: MA2189 row n=1 shape=uniform rep=2 mode=1 hits=16000 alloc=0 cpu=467000 wall=413654
+    ma2189_test.go:81: MA2189 row n=1 shape=uniform rep=3 mode=0 hits=16000 alloc=0 cpu=576000 wall=499843
+    ma2189_test.go:81: MA2189 row n=1 shape=uniform rep=3 mode=1 hits=16000 alloc=0 cpu=441000 wall=391580
+    ma2189_test.go:81: MA2189 row n=1 shape=uniform rep=3 mode=2 hits=16000 alloc=0 cpu=812000 wall=720195
+    ma2189_test.go:81: MA2189 row n=1 shape=uniform rep=4 mode=1 hits=16000 alloc=0 cpu=819000 wall=713826
+    ma2189_test.go:81: MA2189 row n=1 shape=uniform rep=4 mode=2 hits=16000 alloc=0 cpu=807000 wall=700837
+    ma2189_test.go:81: MA2189 row n=1 shape=uniform rep=4 mode=0 hits=16000 alloc=0 cpu=637000 wall=551902
+    ma2189_test.go:81: MA2189 row n=1 shape=uniform rep=5 mode=2 hits=16000 alloc=0 cpu=833000 wall=732545
+    ma2189_test.go:81: MA2189 row n=1 shape=uniform rep=5 mode=0 hits=16000 alloc=0 cpu=559000 wall=503569
+    ma2189_test.go:81: MA2189 row n=1 shape=uniform rep=5 mode=1 hits=16000 alloc=0 cpu=425000 wall=398521
+    ma2189_test.go:81: MA2189 row n=1 shape=uniform rep=6 mode=0 hits=16000 alloc=0 cpu=577000 wall=555067
+    ma2189_test.go:81: MA2189 row n=1 shape=uniform rep=6 mode=1 hits=16000 alloc=0 cpu=425000 wall=407705
+    ma2189_test.go:81: MA2189 row n=1 shape=uniform rep=6 mode=2 hits=16000 alloc=0 cpu=407000 wall=404971
+=== RUN   TestMA2189RemoteIndexExactLRUHits/16-mru
+    ma2189_test.go:81: MA2189 row n=16 shape=mru rep=0 mode=0 hits=16000 alloc=0 cpu=879000 wall=877904
+    ma2189_test.go:81: MA2189 row n=16 shape=mru rep=0 mode=1 hits=16000 alloc=0 cpu=394000 wall=392432
+    ma2189_test.go:81: MA2189 row n=16 shape=mru rep=0 mode=2 hits=16000 alloc=0 cpu=394000 wall=392301
+    ma2189_test.go:81: MA2189 row n=16 shape=mru rep=1 mode=1 hits=16000 alloc=0 cpu=497000 wall=494906
+    ma2189_test.go:81: MA2189 row n=16 shape=mru rep=1 mode=2 hits=16000 alloc=0 cpu=437000 wall=435867
+    ma2189_test.go:81: MA2189 row n=16 shape=mru rep=1 mode=0 hits=16000 alloc=0 cpu=891000 wall=890022
+    ma2189_test.go:81: MA2189 row n=16 shape=mru rep=2 mode=2 hits=16000 alloc=0 cpu=422000 wall=420314
+    ma2189_test.go:81: MA2189 row n=16 shape=mru rep=2 mode=0 hits=16000 alloc=0 cpu=973000 wall=937834
+    ma2189_test.go:81: MA2189 row n=16 shape=mru rep=2 mode=1 hits=16000 alloc=0 cpu=410000 wall=409087
+    ma2189_test.go:81: MA2189 row n=16 shape=mru rep=3 mode=0 hits=16000 alloc=0 cpu=911000 wall=910172
+    ma2189_test.go:81: MA2189 row n=16 shape=mru rep=3 mode=1 hits=16000 alloc=0 cpu=410000 wall=408225
+    ma2189_test.go:81: MA2189 row n=16 shape=mru rep=3 mode=2 hits=16000 alloc=0 cpu=393000 wall=392251
+    ma2189_test.go:81: MA2189 row n=16 shape=mru rep=4 mode=1 hits=16000 alloc=0 cpu=449000 wall=446994
+    ma2189_test.go:81: MA2189 row n=16 shape=mru rep=4 mode=2 hits=16000 alloc=0 cpu=527000 wall=523749
+    ma2189_test.go:81: MA2189 row n=16 shape=mru rep=4 mode=0 hits=16000 alloc=0 cpu=891000 wall=889852
+    ma2189_test.go:81: MA2189 row n=16 shape=mru rep=5 mode=2 hits=16000 alloc=0 cpu=429000 wall=426734
+    ma2189_test.go:81: MA2189 row n=16 shape=mru rep=5 mode=0 hits=16000 alloc=0 cpu=899000 wall=897333
+    ma2189_test.go:81: MA2189 row n=16 shape=mru rep=5 mode=1 hits=16000 alloc=0 cpu=411000 wall=409337
+    ma2189_test.go:81: MA2189 row n=16 shape=mru rep=6 mode=0 hits=16000 alloc=0 cpu=881000 wall=879235
+    ma2189_test.go:81: MA2189 row n=16 shape=mru rep=6 mode=1 hits=16000 alloc=0 cpu=409000 wall=406924
+    ma2189_test.go:81: MA2189 row n=16 shape=mru rep=6 mode=2 hits=16000 alloc=0 cpu=477000 wall=474045
+=== RUN   TestMA2189RemoteIndexExactLRUHits/16-alternating
+    ma2189_test.go:81: MA2189 row n=16 shape=alternating rep=0 mode=0 hits=16000 alloc=0 cpu=935000 wall=932426
+    ma2189_test.go:81: MA2189 row n=16 shape=alternating rep=0 mode=1 hits=16000 alloc=0 cpu=912000 wall=909631
+    ma2189_test.go:81: MA2189 row n=16 shape=alternating rep=0 mode=2 hits=16000 alloc=0 cpu=501000 wall=499042
+    ma2189_test.go:81: MA2189 row n=16 shape=alternating rep=1 mode=1 hits=16000 alloc=0 cpu=995000 wall=993538
+    ma2189_test.go:81: MA2189 row n=16 shape=alternating rep=1 mode=2 hits=16000 alloc=0 cpu=499000 wall=496518
+    ma2189_test.go:81: MA2189 row n=16 shape=alternating rep=1 mode=0 hits=16000 alloc=0 cpu=846000 wall=843192
+    ma2189_test.go:81: MA2189 row n=16 shape=alternating rep=2 mode=2 hits=16000 alloc=0 cpu=493000 wall=491460
+    ma2189_test.go:81: MA2189 row n=16 shape=alternating rep=2 mode=0 hits=16000 alloc=0 cpu=877000 wall=873787
+    ma2189_test.go:81: MA2189 row n=16 shape=alternating rep=2 mode=1 hits=16000 alloc=0 cpu=933000 wall=931815
+    ma2189_test.go:81: MA2189 row n=16 shape=alternating rep=3 mode=0 hits=16000 alloc=0 cpu=857000 wall=854458
+    ma2189_test.go:81: MA2189 row n=16 shape=alternating rep=3 mode=1 hits=16000 alloc=0 cpu=924000 wall=922541
+    ma2189_test.go:81: MA2189 row n=16 shape=alternating rep=3 mode=2 hits=16000 alloc=0 cpu=486000 wall=484341
+    ma2189_test.go:81: MA2189 row n=16 shape=alternating rep=4 mode=1 hits=16000 alloc=0 cpu=926000 wall=924194
+    ma2189_test.go:81: MA2189 row n=16 shape=alternating rep=4 mode=2 hits=16000 alloc=0 cpu=484000 wall=481857
+    ma2189_test.go:81: MA2189 row n=16 shape=alternating rep=4 mode=0 hits=16000 alloc=0 cpu=923000 wall=921619
+    ma2189_test.go:81: MA2189 row n=16 shape=alternating rep=5 mode=2 hits=16000 alloc=0 cpu=483000 wall=481386
+    ma2189_test.go:81: MA2189 row n=16 shape=alternating rep=5 mode=0 hits=16000 alloc=0 cpu=849000 wall=847187
+    ma2189_test.go:81: MA2189 row n=16 shape=alternating rep=5 mode=1 hits=16000 alloc=0 cpu=1020000 wall=985826
+    ma2189_test.go:81: MA2189 row n=16 shape=alternating rep=6 mode=0 hits=16000 alloc=0 cpu=896000 wall=893117
+    ma2189_test.go:81: MA2189 row n=16 shape=alternating rep=6 mode=1 hits=16000 alloc=0 cpu=1216000 wall=1212938
+    ma2189_test.go:81: MA2189 row n=16 shape=alternating rep=6 mode=2 hits=16000 alloc=0 cpu=500000 wall=498572
+=== RUN   TestMA2189RemoteIndexExactLRUHits/16-uniform
+    ma2189_test.go:81: MA2189 row n=16 shape=uniform rep=0 mode=0 hits=16000 alloc=0 cpu=1345000 wall=1342865
+    ma2189_test.go:81: MA2189 row n=16 shape=uniform rep=0 mode=1 hits=16000 alloc=0 cpu=1443000 wall=1440902
+    ma2189_test.go:81: MA2189 row n=16 shape=uniform rep=0 mode=2 hits=16000 alloc=0 cpu=1366000 wall=1364067
+    ma2189_test.go:81: MA2189 row n=16 shape=uniform rep=1 mode=1 hits=16000 alloc=0 cpu=1364000 wall=1362454
+    ma2189_test.go:81: MA2189 row n=16 shape=uniform rep=1 mode=2 hits=16000 alloc=0 cpu=1510000 wall=1507783
+    ma2189_test.go:81: MA2189 row n=16 shape=uniform rep=1 mode=0 hits=16000 alloc=0 cpu=1343000 wall=1341032
+    ma2189_test.go:81: MA2189 row n=16 shape=uniform rep=2 mode=2 hits=16000 alloc=0 cpu=1418000 wall=1415364
+    ma2189_test.go:81: MA2189 row n=16 shape=uniform rep=2 mode=0 hits=16000 alloc=0 cpu=1344000 wall=1342293
+    ma2189_test.go:81: MA2189 row n=16 shape=uniform rep=2 mode=1 hits=16000 alloc=0 cpu=1648000 wall=1605040
+    ma2189_test.go:81: MA2189 row n=16 shape=uniform rep=3 mode=0 hits=16000 alloc=0 cpu=1369000 wall=1366109
+    ma2189_test.go:81: MA2189 row n=16 shape=uniform rep=3 mode=1 hits=16000 alloc=0 cpu=1326000 wall=1324367
+    ma2189_test.go:81: MA2189 row n=16 shape=uniform rep=3 mode=2 hits=16000 alloc=0 cpu=2032000 wall=2030592
+    ma2189_test.go:81: MA2189 row n=16 shape=uniform rep=4 mode=1 hits=16000 alloc=0 cpu=1415000 wall=1413571
+    ma2189_test.go:81: MA2189 row n=16 shape=uniform rep=4 mode=2 hits=16000 alloc=0 cpu=1804000 wall=1802487
+    ma2189_test.go:81: MA2189 row n=16 shape=uniform rep=4 mode=0 hits=16000 alloc=0 cpu=1320000 wall=1318558
+    ma2189_test.go:81: MA2189 row n=16 shape=uniform rep=5 mode=2 hits=16000 alloc=0 cpu=1373000 wall=1371087
+    ma2189_test.go:81: MA2189 row n=16 shape=uniform rep=5 mode=0 hits=16000 alloc=0 cpu=1737000 wall=1734324
+    ma2189_test.go:81: MA2189 row n=16 shape=uniform rep=5 mode=1 hits=16000 alloc=0 cpu=1501000 wall=1498750
+    ma2189_test.go:81: MA2189 row n=16 shape=uniform rep=6 mode=0 hits=16000 alloc=0 cpu=1406000 wall=1402494
+    ma2189_test.go:81: MA2189 row n=16 shape=uniform rep=6 mode=1 hits=16000 alloc=0 cpu=1421000 wall=1386741
+    ma2189_test.go:81: MA2189 row n=16 shape=uniform rep=6 mode=2 hits=16000 alloc=0 cpu=1444000 wall=1442224
+=== RUN   TestMA2189RemoteIndexExactLRUHits/128-mru
+    ma2189_test.go:81: MA2189 row n=128 shape=mru rep=0 mode=0 hits=16000 alloc=0 cpu=3095000 wall=3092402
+    ma2189_test.go:81: MA2189 row n=128 shape=mru rep=0 mode=1 hits=16000 alloc=0 cpu=396000 wall=394495
+    ma2189_test.go:81: MA2189 row n=128 shape=mru rep=0 mode=2 hits=16000 alloc=0 cpu=395000 wall=393403
+    ma2189_test.go:81: MA2189 row n=128 shape=mru rep=1 mode=1 hits=16000 alloc=0 cpu=425000 wall=422707
+    ma2189_test.go:81: MA2189 row n=128 shape=mru rep=1 mode=2 hits=16000 alloc=0 cpu=425000 wall=423248
+    ma2189_test.go:81: MA2189 row n=128 shape=mru rep=1 mode=0 hits=16000 alloc=0 cpu=3109000 wall=3078391
+    ma2189_test.go:81: MA2189 row n=128 shape=mru rep=2 mode=2 hits=16000 alloc=0 cpu=465000 wall=463008
+    ma2189_test.go:81: MA2189 row n=128 shape=mru rep=2 mode=0 hits=16000 alloc=0 cpu=3987000 wall=3984358
+    ma2189_test.go:81: MA2189 row n=128 shape=mru rep=2 mode=1 hits=16000 alloc=0 cpu=461000 wall=458411
+    ma2189_test.go:81: MA2189 row n=128 shape=mru rep=3 mode=0 hits=16000 alloc=0 cpu=2916000 wall=2877949
+    ma2189_test.go:81: MA2189 row n=128 shape=mru rep=3 mode=1 hits=16000 alloc=0 cpu=407000 wall=406442
+    ma2189_test.go:81: MA2189 row n=128 shape=mru rep=3 mode=2 hits=16000 alloc=0 cpu=409000 wall=407434
+    ma2189_test.go:81: MA2189 row n=128 shape=mru rep=4 mode=1 hits=16000 alloc=0 cpu=494000 wall=492683
+    ma2189_test.go:81: MA2189 row n=128 shape=mru rep=4 mode=2 hits=16000 alloc=0 cpu=574000 wall=572333
+    ma2189_test.go:81: MA2189 row n=128 shape=mru rep=4 mode=0 hits=16000 alloc=0 cpu=2892000 wall=2890027
+    ma2189_test.go:81: MA2189 row n=128 shape=mru rep=5 mode=2 hits=16000 alloc=0 cpu=424000 wall=421276
+    ma2189_test.go:81: MA2189 row n=128 shape=mru rep=5 mode=0 hits=16000 alloc=0 cpu=3154000 wall=3120214
+    ma2189_test.go:81: MA2189 row n=128 shape=mru rep=5 mode=1 hits=16000 alloc=0 cpu=420000 wall=418331
+    ma2189_test.go:81: MA2189 row n=128 shape=mru rep=6 mode=0 hits=16000 alloc=0 cpu=3223000 wall=3220225
+    ma2189_test.go:81: MA2189 row n=128 shape=mru rep=6 mode=1 hits=16000 alloc=0 cpu=396000 wall=394445
+    ma2189_test.go:81: MA2189 row n=128 shape=mru rep=6 mode=2 hits=16000 alloc=0 cpu=398000 wall=396338
+=== RUN   TestMA2189RemoteIndexExactLRUHits/128-alternating
+    ma2189_test.go:81: MA2189 row n=128 shape=alternating rep=0 mode=0 hits=16000 alloc=0 cpu=3090000 wall=3052953
+    ma2189_test.go:81: MA2189 row n=128 shape=alternating rep=0 mode=1 hits=16000 alloc=0 cpu=3388000 wall=3385814
+    ma2189_test.go:81: MA2189 row n=128 shape=alternating rep=0 mode=2 hits=16000 alloc=0 cpu=528000 wall=525712
+    ma2189_test.go:81: MA2189 row n=128 shape=alternating rep=1 mode=1 hits=16000 alloc=0 cpu=2999000 wall=2996408
+    ma2189_test.go:81: MA2189 row n=128 shape=alternating rep=1 mode=2 hits=16000 alloc=0 cpu=589000 wall=557661
+    ma2189_test.go:81: MA2189 row n=128 shape=alternating rep=1 mode=0 hits=16000 alloc=0 cpu=2941000 wall=2939582
+    ma2189_test.go:81: MA2189 row n=128 shape=alternating rep=2 mode=2 hits=16000 alloc=0 cpu=798000 wall=795440
+    ma2189_test.go:81: MA2189 row n=128 shape=alternating rep=2 mode=0 hits=16000 alloc=0 cpu=3549000 wall=3546066
+    ma2189_test.go:81: MA2189 row n=128 shape=alternating rep=2 mode=1 hits=16000 alloc=0 cpu=3635000 wall=3601049
+    ma2189_test.go:81: MA2189 row n=128 shape=alternating rep=3 mode=0 hits=16000 alloc=0 cpu=2963000 wall=2961355
+    ma2189_test.go:81: MA2189 row n=128 shape=alternating rep=3 mode=1 hits=16000 alloc=0 cpu=3300000 wall=3298403
+    ma2189_test.go:81: MA2189 row n=128 shape=alternating rep=3 mode=2 hits=16000 alloc=0 cpu=612000 wall=584912
+    ma2189_test.go:81: MA2189 row n=128 shape=alternating rep=4 mode=1 hits=16000 alloc=0 cpu=3000000 wall=2998560
+    ma2189_test.go:81: MA2189 row n=128 shape=alternating rep=4 mode=2 hits=16000 alloc=0 cpu=539000 wall=537470
+    ma2189_test.go:81: MA2189 row n=128 shape=alternating rep=4 mode=0 hits=16000 alloc=0 cpu=3196000 wall=3194305
+    ma2189_test.go:81: MA2189 row n=128 shape=alternating rep=5 mode=2 hits=16000 alloc=0 cpu=562000 wall=560245
+    ma2189_test.go:81: MA2189 row n=128 shape=alternating rep=5 mode=0 hits=16000 alloc=0 cpu=3118000 wall=3086573
+    ma2189_test.go:81: MA2189 row n=128 shape=alternating rep=5 mode=1 hits=16000 alloc=0 cpu=3058000 wall=3055677
+    ma2189_test.go:81: MA2189 row n=128 shape=alternating rep=6 mode=0 hits=16000 alloc=0 cpu=2933000 wall=2930908
+    ma2189_test.go:81: MA2189 row n=128 shape=alternating rep=6 mode=1 hits=16000 alloc=0 cpu=3276000 wall=3200955
+    ma2189_test.go:81: MA2189 row n=128 shape=alternating rep=6 mode=2 hits=16000 alloc=0 cpu=637000 wall=635458
+=== RUN   TestMA2189RemoteIndexExactLRUHits/128-uniform
+    ma2189_test.go:81: MA2189 row n=128 shape=uniform rep=0 mode=0 hits=16000 alloc=0 cpu=4524000 wall=4520575
+    ma2189_test.go:81: MA2189 row n=128 shape=uniform rep=0 mode=1 hits=16000 alloc=0 cpu=4605000 wall=4505462
+    ma2189_test.go:81: MA2189 row n=128 shape=uniform rep=0 mode=2 hits=16000 alloc=0 cpu=4638000 wall=4635579
+    ma2189_test.go:81: MA2189 row n=128 shape=uniform rep=1 mode=1 hits=16000 alloc=0 cpu=4679000 wall=4647095
+    ma2189_test.go:81: MA2189 row n=128 shape=uniform rep=1 mode=2 hits=16000 alloc=0 cpu=5147000 wall=5140970
+    ma2189_test.go:81: MA2189 row n=128 shape=uniform rep=1 mode=0 hits=16000 alloc=0 cpu=4730000 wall=4660786
+    ma2189_test.go:81: MA2189 row n=128 shape=uniform rep=2 mode=2 hits=16000 alloc=0 cpu=4309000 wall=4308176
+    ma2189_test.go:81: MA2189 row n=128 shape=uniform rep=2 mode=0 hits=16000 alloc=0 cpu=4518000 wall=4486884
+    ma2189_test.go:81: MA2189 row n=128 shape=uniform rep=2 mode=1 hits=16000 alloc=0 cpu=4580000 wall=4577761
+    ma2189_test.go:81: MA2189 row n=128 shape=uniform rep=3 mode=0 hits=16000 alloc=0 cpu=4618000 wall=4583099
+    ma2189_test.go:81: MA2189 row n=128 shape=uniform rep=3 mode=1 hits=16000 alloc=0 cpu=4396000 wall=4393354
+    ma2189_test.go:81: MA2189 row n=128 shape=uniform rep=3 mode=2 hits=16000 alloc=0 cpu=5180000 wall=5151076
+    ma2189_test.go:81: MA2189 row n=128 shape=uniform rep=4 mode=1 hits=16000 alloc=0 cpu=4793000 wall=4791043
+    ma2189_test.go:81: MA2189 row n=128 shape=uniform rep=4 mode=2 hits=16000 alloc=0 cpu=4734000 wall=4694838
+    ma2189_test.go:81: MA2189 row n=128 shape=uniform rep=4 mode=0 hits=16000 alloc=0 cpu=4346000 wall=4344680
+    ma2189_test.go:81: MA2189 row n=128 shape=uniform rep=5 mode=2 hits=16000 alloc=0 cpu=4654000 wall=4620436
+    ma2189_test.go:81: MA2189 row n=128 shape=uniform rep=5 mode=0 hits=16000 alloc=0 cpu=4507000 wall=4505723
+    ma2189_test.go:81: MA2189 row n=128 shape=uniform rep=5 mode=1 hits=16000 alloc=0 cpu=5394000 wall=5350416
+    ma2189_test.go:81: MA2189 row n=128 shape=uniform rep=6 mode=0 hits=16000 alloc=0 cpu=4365000 wall=4362116
+    ma2189_test.go:81: MA2189 row n=128 shape=uniform rep=6 mode=1 hits=16000 alloc=0 cpu=4376000 wall=4347764
+    ma2189_test.go:81: MA2189 row n=128 shape=uniform rep=6 mode=2 hits=16000 alloc=0 cpu=4614000 wall=4610972
+=== RUN   TestMA2189RemoteIndexExactLRUHits/1024-mru
+    ma2189_test.go:81: MA2189 row n=1024 shape=mru rep=0 mode=0 hits=16000 alloc=0 cpu=11387000 wall=11347237
+    ma2189_test.go:81: MA2189 row n=1024 shape=mru rep=0 mode=1 hits=16000 alloc=0 cpu=421000 wall=417950
+    ma2189_test.go:81: MA2189 row n=1024 shape=mru rep=0 mode=2 hits=16000 alloc=0 cpu=419000 wall=416298
+    ma2189_test.go:81: MA2189 row n=1024 shape=mru rep=1 mode=1 hits=16000 alloc=0 cpu=418000 wall=416798
+    ma2189_test.go:81: MA2189 row n=1024 shape=mru rep=1 mode=2 hits=16000 alloc=0 cpu=433000 wall=430739
+    ma2189_test.go:81: MA2189 row n=1024 shape=mru rep=1 mode=0 hits=16000 alloc=0 cpu=11611000 wall=11570603
+    ma2189_test.go:81: MA2189 row n=1024 shape=mru rep=2 mode=2 hits=16000 alloc=0 cpu=538000 wall=537180
+    ma2189_test.go:81: MA2189 row n=1024 shape=mru rep=2 mode=0 hits=16000 alloc=0 cpu=12152000 wall=12116066
+    ma2189_test.go:81: MA2189 row n=1024 shape=mru rep=2 mode=1 hits=16000 alloc=0 cpu=419000 wall=417470
+    ma2189_test.go:81: MA2189 row n=1024 shape=mru rep=3 mode=0 hits=16000 alloc=0 cpu=11878000 wall=11568801
+    ma2189_test.go:81: MA2189 row n=1024 shape=mru rep=3 mode=1 hits=16000 alloc=0 cpu=418000 wall=416889
+    ma2189_test.go:81: MA2189 row n=1024 shape=mru rep=3 mode=2 hits=16000 alloc=0 cpu=419000 wall=416958
+    ma2189_test.go:81: MA2189 row n=1024 shape=mru rep=4 mode=1 hits=16000 alloc=0 cpu=421000 wall=418190
+    ma2189_test.go:81: MA2189 row n=1024 shape=mru rep=4 mode=2 hits=16000 alloc=0 cpu=441000 wall=439442
+    ma2189_test.go:81: MA2189 row n=1024 shape=mru rep=4 mode=0 hits=16000 alloc=0 cpu=11945000 wall=11650654
+    ma2189_test.go:81: MA2189 row n=1024 shape=mru rep=5 mode=2 hits=16000 alloc=0 cpu=422000 wall=420354
+    ma2189_test.go:81: MA2189 row n=1024 shape=mru rep=5 mode=0 hits=16000 alloc=0 cpu=13563000 wall=13467914
+    ma2189_test.go:81: MA2189 row n=1024 shape=mru rep=5 mode=1 hits=16000 alloc=0 cpu=436000 wall=434295
+    ma2189_test.go:81: MA2189 row n=1024 shape=mru rep=6 mode=0 hits=16000 alloc=0 cpu=11673000 wall=11630624
+    ma2189_test.go:81: MA2189 row n=1024 shape=mru rep=6 mode=1 hits=16000 alloc=0 cpu=635000 wall=631271
+    ma2189_test.go:81: MA2189 row n=1024 shape=mru rep=6 mode=2 hits=16000 alloc=0 cpu=446000 wall=444660
+=== RUN   TestMA2189RemoteIndexExactLRUHits/1024-alternating
+    ma2189_test.go:81: MA2189 row n=1024 shape=alternating rep=0 mode=0 hits=16000 alloc=0 cpu=11780000 wall=11740049
+    ma2189_test.go:81: MA2189 row n=1024 shape=alternating rep=0 mode=1 hits=16000 alloc=0 cpu=12545000 wall=12419694
+    ma2189_test.go:81: MA2189 row n=1024 shape=alternating rep=0 mode=2 hits=16000 alloc=0 cpu=536000 wall=532483
+    ma2189_test.go:81: MA2189 row n=1024 shape=alternating rep=1 mode=1 hits=16000 alloc=0 cpu=11603000 wall=11561179
+    ma2189_test.go:81: MA2189 row n=1024 shape=alternating rep=1 mode=2 hits=16000 alloc=0 cpu=525000 wall=522628
+    ma2189_test.go:81: MA2189 row n=1024 shape=alternating rep=1 mode=0 hits=16000 alloc=0 cpu=12834000 wall=12794299
+    ma2189_test.go:81: MA2189 row n=1024 shape=alternating rep=2 mode=2 hits=16000 alloc=0 cpu=543000 wall=540444
+    ma2189_test.go:81: MA2189 row n=1024 shape=alternating rep=2 mode=0 hits=16000 alloc=0 cpu=12334000 wall=12287394
+    ma2189_test.go:81: MA2189 row n=1024 shape=alternating rep=2 mode=1 hits=16000 alloc=0 cpu=11643000 wall=11599557
+    ma2189_test.go:81: MA2189 row n=1024 shape=alternating rep=3 mode=0 hits=16000 alloc=0 cpu=13178000 wall=13138428
+    ma2189_test.go:81: MA2189 row n=1024 shape=alternating rep=3 mode=1 hits=16000 alloc=0 cpu=12580000 wall=12507596
+    ma2189_test.go:81: MA2189 row n=1024 shape=alternating rep=3 mode=2 hits=16000 alloc=0 cpu=592000 wall=589398
+    ma2189_test.go:81: MA2189 row n=1024 shape=alternating rep=4 mode=1 hits=16000 alloc=0 cpu=21914000 wall=21795157
+    ma2189_test.go:81: MA2189 row n=1024 shape=alternating rep=4 mode=2 hits=16000 alloc=0 cpu=522000 wall=519824
+    ma2189_test.go:81: MA2189 row n=1024 shape=alternating rep=4 mode=0 hits=16000 alloc=0 cpu=11677000 wall=11631956
+    ma2189_test.go:81: MA2189 row n=1024 shape=alternating rep=5 mode=2 hits=16000 alloc=0 cpu=557000 wall=555106
+    ma2189_test.go:81: MA2189 row n=1024 shape=alternating rep=5 mode=0 hits=16000 alloc=0 cpu=12192000 wall=12118900
+    ma2189_test.go:81: MA2189 row n=1024 shape=alternating rep=5 mode=1 hits=16000 alloc=0 cpu=12108000 wall=12073642
+    ma2189_test.go:81: MA2189 row n=1024 shape=alternating rep=6 mode=0 hits=16000 alloc=0 cpu=12204000 wall=12162727
+    ma2189_test.go:81: MA2189 row n=1024 shape=alternating rep=6 mode=1 hits=16000 alloc=0 cpu=11699000 wall=11661560
+    ma2189_test.go:81: MA2189 row n=1024 shape=alternating rep=6 mode=2 hits=16000 alloc=0 cpu=549000 wall=548387
+=== RUN   TestMA2189RemoteIndexExactLRUHits/1024-uniform
+    ma2189_test.go:81: MA2189 row n=1024 shape=uniform rep=0 mode=0 hits=16000 alloc=0 cpu=34348000 wall=34209203
+    ma2189_test.go:81: MA2189 row n=1024 shape=uniform rep=0 mode=1 hits=16000 alloc=0 cpu=33334000 wall=33170327
+    ma2189_test.go:81: MA2189 row n=1024 shape=uniform rep=0 mode=2 hits=16000 alloc=0 cpu=31659000 wall=31579128
+    ma2189_test.go:81: MA2189 row n=1024 shape=uniform rep=1 mode=1 hits=16000 alloc=0 cpu=31182000 wall=34021981
+    ma2189_test.go:81: MA2189 row n=1024 shape=uniform rep=1 mode=2 hits=16000 alloc=0 cpu=55058000 wall=50553042
+    ma2189_test.go:81: MA2189 row n=1024 shape=uniform rep=1 mode=0 hits=16000 alloc=0 cpu=78906000 wall=73653342
+    ma2189_test.go:81: MA2189 row n=1024 shape=uniform rep=2 mode=2 hits=16000 alloc=0 cpu=41470000 wall=39948455
+    ma2189_test.go:81: MA2189 row n=1024 shape=uniform rep=2 mode=0 hits=16000 alloc=0 cpu=32092000 wall=31864548
+    ma2189_test.go:81: MA2189 row n=1024 shape=uniform rep=2 mode=1 hits=16000 alloc=0 cpu=32905000 wall=32838316
+    ma2189_test.go:81: MA2189 row n=1024 shape=uniform rep=3 mode=0 hits=16000 alloc=0 cpu=33873000 wall=33711442
+    ma2189_test.go:81: MA2189 row n=1024 shape=uniform rep=3 mode=1 hits=16000 alloc=0 cpu=31520000 wall=31419768
+    ma2189_test.go:81: MA2189 row n=1024 shape=uniform rep=3 mode=2 hits=16000 alloc=0 cpu=34193000 wall=34081310
+    ma2189_test.go:81: MA2189 row n=1024 shape=uniform rep=4 mode=1 hits=16000 alloc=0 cpu=32973000 wall=32801501
+    ma2189_test.go:81: MA2189 row n=1024 shape=uniform rep=4 mode=2 hits=16000 alloc=0 cpu=31074000 wall=30973565
+    ma2189_test.go:81: MA2189 row n=1024 shape=uniform rep=4 mode=0 hits=16000 alloc=0 cpu=32965000 wall=32854891
+    ma2189_test.go:81: MA2189 row n=1024 shape=uniform rep=5 mode=2 hits=16000 alloc=0 cpu=31372000 wall=31261940
+    ma2189_test.go:81: MA2189 row n=1024 shape=uniform rep=5 mode=0 hits=16000 alloc=0 cpu=31618000 wall=31506338
+    ma2189_test.go:81: MA2189 row n=1024 shape=uniform rep=5 mode=1 hits=16000 alloc=0 cpu=32935000 wall=32827930
+    ma2189_test.go:81: MA2189 row n=1024 shape=uniform rep=6 mode=0 hits=16000 alloc=0 cpu=31933000 wall=31806910
+    ma2189_test.go:81: MA2189 row n=1024 shape=uniform rep=6 mode=1 hits=16000 alloc=0 cpu=34604000 wall=34407622
+    ma2189_test.go:81: MA2189 row n=1024 shape=uniform rep=6 mode=2 hits=16000 alloc=0 cpu=31877000 wall=31718218
+--- PASS: TestMA2189RemoteIndexExactLRUHits (1.50s)
+    --- PASS: TestMA2189RemoteIndexExactLRUHits/1-mru (0.02s)
+    --- PASS: TestMA2189RemoteIndexExactLRUHits/1-alternating (0.02s)
+    --- PASS: TestMA2189RemoteIndexExactLRUHits/1-uniform (0.02s)
+    --- PASS: TestMA2189RemoteIndexExactLRUHits/16-mru (0.02s)
+    --- PASS: TestMA2189RemoteIndexExactLRUHits/16-alternating (0.02s)
+    --- PASS: TestMA2189RemoteIndexExactLRUHits/16-uniform (0.04s)
+    --- PASS: TestMA2189RemoteIndexExactLRUHits/128-mru (0.04s)
+    --- PASS: TestMA2189RemoteIndexExactLRUHits/128-alternating (0.06s)
+    --- PASS: TestMA2189RemoteIndexExactLRUHits/128-uniform (0.11s)
+    --- PASS: TestMA2189RemoteIndexExactLRUHits/1024-mru (0.10s)
+    --- PASS: TestMA2189RemoteIndexExactLRUHits/1024-alternating (0.19s)
+    --- PASS: TestMA2189RemoteIndexExactLRUHits/1024-uniform (0.87s)
+PASS
+ok  	zeros3	1.522s
