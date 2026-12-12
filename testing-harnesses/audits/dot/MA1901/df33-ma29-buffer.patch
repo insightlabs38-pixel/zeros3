@@ -1,0 +1,35 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -58247,10 +58247,28 @@
+ 	if info.Size() > repMaxRootSize {
+ 		return nil, fmt.Errorf("%w: root length %d", errRepDescriptor, info.Size())
+ 	}
+-	// Bound the read too: a damaged file may grow after Stat.
+-	data, err := io.ReadAll(io.LimitReader(f, repMaxRootSize+1))
+-	if err != nil {
+-		return nil, err
++	// A published root is immutable. Size the buffer from this open file,
++	// but preserve the read-to-EOF semantics for an unexpected size change.
++	data := make([]byte, int(info.Size()))
++	n, readErr := io.ReadFull(f, data)
++	if readErr != nil && readErr != io.EOF && readErr != io.ErrUnexpectedEOF {
++		return nil, readErr
++	}
++	data = data[:n]
++	if readErr == nil {
++		var next [1]byte
++		n, readErr := f.Read(next[:])
++		if readErr != nil && readErr != io.EOF {
++			return nil, readErr
++		}
++		if n != 0 {
++			data = append(data, next[0])
++			more, err := io.ReadAll(io.LimitReader(f, int64(repMaxRootSize+1-len(data))))
++			if err != nil {
++				return nil, err
++			}
++			data = append(data, more...)
++		}
+ 	}
+ 	r, err := unmarshalRepRoot(data)
+ 	if err != nil {

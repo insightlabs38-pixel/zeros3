@@ -1,0 +1,60 @@
+=== RUN   TestMA1901RepRootLoader
+=== RUN   TestMA1901RepRootLoader/tar-members-1
+    ma1901_test.go:119: MA1901 row lane=tar-1 rep=0 mode=0 root_bytes=255 descs=1 alloc=157920 cpu_ns=376000
+    ma1901_test.go:119: MA1901 row lane=tar-1 rep=0 mode=3 root_bytes=255 descs=1 alloc=157920 cpu_ns=574000
+    ma1901_test.go:119: MA1901 row lane=tar-1 rep=0 mode=4 root_bytes=255 descs=1 alloc=141120 cpu_ns=301000
+    ma1901_test.go:119: MA1901 row lane=tar-1 rep=0 mode=6 root_bytes=255 descs=1 alloc=141120 cpu_ns=356000
+    ma1901_test.go:119: MA1901 row lane=tar-1 rep=1 mode=3 root_bytes=255 descs=1 alloc=157920 cpu_ns=298000
+    ma1901_test.go:119: MA1901 row lane=tar-1 rep=1 mode=4 root_bytes=255 descs=1 alloc=141120 cpu_ns=306000
+    ma1901_test.go:119: MA1901 row lane=tar-1 rep=1 mode=6 root_bytes=255 descs=1 alloc=141120 cpu_ns=353000
+    ma1901_test.go:119: MA1901 row lane=tar-1 rep=1 mode=0 root_bytes=255 descs=1 alloc=157920 cpu_ns=302000
+    ma1901_test.go:119: MA1901 row lane=tar-1 rep=2 mode=4 root_bytes=255 descs=1 alloc=141120 cpu_ns=349000
+    ma1901_test.go:119: MA1901 row lane=tar-1 rep=2 mode=6 root_bytes=255 descs=1 alloc=141120 cpu_ns=276000
+    ma1901_test.go:119: MA1901 row lane=tar-1 rep=2 mode=0 root_bytes=255 descs=1 alloc=157920 cpu_ns=288000
+    ma1901_test.go:119: MA1901 row lane=tar-1 rep=2 mode=3 root_bytes=255 descs=1 alloc=157920 cpu_ns=300000
+=== RUN   TestMA1901RepRootLoader/tar-members-16
+    ma1901_test.go:119: MA1901 row lane=tar-16 rep=0 mode=0 root_bytes=2858 descs=16 alloc=931680 cpu_ns=793000
+    ma1901_test.go:119: MA1901 row lane=tar-16 rep=0 mode=3 root_bytes=2858 descs=16 alloc=638880 cpu_ns=1997000
+    ma1901_test.go:119: MA1901 row lane=tar-16 rep=0 mode=4 root_bytes=2858 descs=16 alloc=676800 cpu_ns=570000
+    ma1901_test.go:119: MA1901 row lane=tar-16 rep=0 mode=6 root_bytes=2858 descs=16 alloc=614400 cpu_ns=486000
+    ma1901_test.go:119: MA1901 row lane=tar-16 rep=1 mode=3 root_bytes=2858 descs=16 alloc=638880 cpu_ns=507000
+    ma1901_test.go:119: MA1901 row lane=tar-16 rep=1 mode=4 root_bytes=2858 descs=16 alloc=676800 cpu_ns=1045000
+    ma1901_test.go:119: MA1901 row lane=tar-16 rep=1 mode=6 root_bytes=2858 descs=16 alloc=614400 cpu_ns=483000
+    ma1901_test.go:119: MA1901 row lane=tar-16 rep=1 mode=0 root_bytes=2858 descs=16 alloc=931680 cpu_ns=641000
+    ma1901_test.go:119: MA1901 row lane=tar-16 rep=2 mode=4 root_bytes=2858 descs=16 alloc=676800 cpu_ns=521000
+    ma1901_test.go:119: MA1901 row lane=tar-16 rep=2 mode=6 root_bytes=2858 descs=16 alloc=614400 cpu_ns=946000
+    ma1901_test.go:119: MA1901 row lane=tar-16 rep=2 mode=0 root_bytes=2858 descs=16 alloc=931680 cpu_ns=739000
+    ma1901_test.go:119: MA1901 row lane=tar-16 rep=2 mode=3 root_bytes=2858 descs=16 alloc=638880 cpu_ns=8008000
+=== RUN   TestMA1901RepRootLoader/tar-members-64
+    ma1901_test.go:119: MA1901 row lane=tar-64 rep=0 mode=0 root_bytes=10807 descs=64 alloc=3210720 cpu_ns=2533000
+    ma1901_test.go:119: MA1901 row lane=tar-64 rep=0 mode=3 root_bytes=10807 descs=64 alloc=2130720 cpu_ns=1098000
+    ma1901_test.go:119: MA1901 row lane=tar-64 rep=0 mode=4 root_bytes=10807 descs=64 alloc=2356800 cpu_ns=1365000
+    ma1901_test.go:119: MA1901 row lane=tar-64 rep=0 mode=6 root_bytes=10807 descs=64 alloc=2044800 cpu_ns=1438000
+    ma1901_test.go:119: MA1901 row lane=tar-64 rep=1 mode=3 root_bytes=10807 descs=64 alloc=2130720 cpu_ns=1147000
+    ma1901_test.go:119: MA1901 row lane=tar-64 rep=1 mode=4 root_bytes=10807 descs=64 alloc=2356800 cpu_ns=1418000
+    ma1901_test.go:119: MA1901 row lane=tar-64 rep=1 mode=6 root_bytes=10807 descs=64 alloc=2044800 cpu_ns=1121000
+    ma1901_test.go:119: MA1901 row lane=tar-64 rep=1 mode=0 root_bytes=10807 descs=64 alloc=3210720 cpu_ns=1624000
+    ma1901_test.go:119: MA1901 row lane=tar-64 rep=2 mode=4 root_bytes=10807 descs=64 alloc=2356800 cpu_ns=1278000
+    ma1901_test.go:119: MA1901 row lane=tar-64 rep=2 mode=6 root_bytes=10807 descs=64 alloc=2044800 cpu_ns=1059000
+    ma1901_test.go:119: MA1901 row lane=tar-64 rep=2 mode=0 root_bytes=10807 descs=64 alloc=3210720 cpu_ns=2218000
+    ma1901_test.go:119: MA1901 row lane=tar-64 rep=2 mode=3 root_bytes=10807 descs=64 alloc=2130720 cpu_ns=1141000
+=== RUN   TestMA1901RepRootLoader/wide-metadata-only
+    ma1901_test.go:166: MA1901 row lane=wide rep=0 mode=0 root_bytes=315113 descs=3000 alloc=28877152 cpu_ns=53100000
+    ma1901_test.go:166: MA1901 row lane=wide rep=0 mode=3 root_bytes=315113 descs=3000 alloc=18826368 cpu_ns=27688000
+    ma1901_test.go:166: MA1901 row lane=wide rep=0 mode=4 root_bytes=315113 descs=3000 alloc=22261952 cpu_ns=31703000
+    ma1901_test.go:166: MA1901 row lane=wide rep=0 mode=6 root_bytes=315113 descs=3000 alloc=18825920 cpu_ns=28729000
+    ma1901_test.go:166: MA1901 row lane=wide rep=1 mode=3 root_bytes=315113 descs=3000 alloc=18826368 cpu_ns=26297000
+    ma1901_test.go:166: MA1901 row lane=wide rep=1 mode=4 root_bytes=315113 descs=3000 alloc=22261968 cpu_ns=22454000
+    ma1901_test.go:166: MA1901 row lane=wide rep=1 mode=6 root_bytes=315113 descs=3000 alloc=18825936 cpu_ns=28350000
+    ma1901_test.go:166: MA1901 row lane=wide rep=1 mode=0 root_bytes=315113 descs=3000 alloc=28877424 cpu_ns=35635000
+    ma1901_test.go:166: MA1901 row lane=wide rep=2 mode=4 root_bytes=315113 descs=3000 alloc=22262048 cpu_ns=22334000
+    ma1901_test.go:166: MA1901 row lane=wide rep=2 mode=6 root_bytes=315113 descs=3000 alloc=18826064 cpu_ns=29758000
+    ma1901_test.go:166: MA1901 row lane=wide rep=2 mode=0 root_bytes=315113 descs=3000 alloc=28877296 cpu_ns=44918000
+    ma1901_test.go:166: MA1901 row lane=wide rep=2 mode=3 root_bytes=315113 descs=3000 alloc=18826512 cpu_ns=29761000
+--- PASS: TestMA1901RepRootLoader (2.41s)
+    --- PASS: TestMA1901RepRootLoader/tar-members-1 (0.07s)
+    --- PASS: TestMA1901RepRootLoader/tar-members-16 (0.60s)
+    --- PASS: TestMA1901RepRootLoader/tar-members-64 (1.41s)
+    --- PASS: TestMA1901RepRootLoader/wide-metadata-only (0.33s)
+PASS
+ok  	command-line-arguments	2.416s
