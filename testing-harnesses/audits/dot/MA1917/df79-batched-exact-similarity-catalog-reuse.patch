@@ -1,0 +1,71 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -99684,29 +99684,42 @@
+ 	if _, err := reader.Discard(12); err != nil {
+ 		return err
+ 	}
+-	var row [44]byte
+-	for i := uint32(0); i < prior.Objects; i++ {
+-		if _, err := io.ReadFull(reader, row[:]); err != nil {
++	// The prior generation validated sequential ordinals and a sorted
++	// retired list. Borrow each slab only until it has been written.
++	cursor := 0
++	for start := uint32(0); start < prior.Objects; {
++		count := min(uint32((32<<10)/44), prior.Objects-start)
++		slab, err := reader.Peek(int(count) * 44)
++		if err != nil {
+ 			return err
+ 		}
+-		var sum [32]byte
+-		copy(sum[:], row[4:36])
+-		_, wasRetired := slices.BinarySearch(prior.retired, i+1)
+-		isLive := false
+-		if live != nil {
+-			_, isLive = live.get(sum)
+-		}
+-		if (wasRetired || reconcile) && !isLive {
+-			*retired = append(*retired, i+1)
+-			if len(*retired) > authSimilarityMaxTombstones {
+-				return errAuthSimilarityNeedsRebuild
++		for i := uint32(0); i < count; i++ {
++			row := slab[44*i : 44*(i+1)]
++			id := start + i + 1
++			var sum [32]byte
++			copy(sum[:], row[4:36])
++			for cursor < len(prior.retired) && prior.retired[cursor] < id {
++				cursor++
++			}
++			wasRetired := cursor < len(prior.retired) && prior.retired[cursor] == id
++			isLive := false
++			if live != nil {
++				_, isLive = live.get(sum)
++			}
++			if (wasRetired || reconcile) && !isLive {
++				*retired = append(*retired, id)
++				if len(*retired) > authSimilarityMaxTombstones {
++					return errAuthSimilarityNeedsRebuild
++				}
++			} else if live == nil || isLive {
++				contents.put(sum, int64(binary.LittleEndian.Uint64(row[36:])))
+ 			}
+-		} else if live == nil || isLive {
+-			contents.put(sum, int64(binary.LittleEndian.Uint64(row[36:])))
+ 		}
+-		if _, err := out.Write(row[:]); err != nil {
++		if _, err := out.Write(slab); err != nil {
+ 			return err
+ 		}
++		reader.Discard(len(slab))
++		start += count
+ 	}
+ 	for _, run := range prior.Runs {
+ 		old := filepath.Join(prior.Directory, run.Name)
+@@ -105916,7 +105929,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1f22c2ed799a891ce982ca1ca1291701b654ff65c1ce12182f549619663dda5e"
++const rgProducerSource = "386704887c9e2b5ea19308cc78d056b901d76888124deeeaa13841646b005edd"
+ 
+ // END rgProducerSource
+ 
