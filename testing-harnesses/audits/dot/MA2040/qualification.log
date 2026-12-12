@@ -1,0 +1,43 @@
+ma2040/raw/producer.log:=== RUN   TestDF45ProducerIdentity
+ma2040/raw/producer.log:--- PASS: TestDF45ProducerIdentity (4.01s)
+ma2040/raw/producer.log:PASS
+ma2040/raw/focus.log:=== RUN   TestMA2040UntrackedEvictionBatchParity
+ma2040/raw/focus.log:--- PASS: TestMA2040UntrackedEvictionBatchParity (0.05s)
+ma2040/raw/focus.log:=== RUN   TestMA2040UntrackedRemoveFailureKeepsCharge
+ma2040/raw/focus.log:--- PASS: TestMA2040UntrackedRemoveFailureKeepsCharge (0.00s)
+ma2040/raw/focus.log:=== RUN   TestDF23DiskCacheRestart
+ma2040/raw/focus.log:--- PASS: TestDF23DiskCacheRestart (0.17s)
+ma2040/raw/focus.log:=== RUN   TestDF45ProducerIdentity
+ma2040/raw/focus.log:--- PASS: TestDF45ProducerIdentity (4.12s)
+ma2040/raw/focus.log:=== RUN   TestDF80DiskCacheBoundConcurrentPuts
+ma2040/raw/focus.log:--- PASS: TestDF80DiskCacheBoundConcurrentPuts (0.04s)
+ma2040/raw/focus.log:PASS
+ma2040/raw/focus.log:ok  	zeros3	4.410s
+ma2040/raw/race.log:=== RUN   TestMA2040UntrackedEvictionBatchParity
+ma2040/raw/race.log:--- PASS: TestMA2040UntrackedEvictionBatchParity (0.08s)
+ma2040/raw/race.log:=== RUN   TestMA2040UntrackedRemoveFailureKeepsCharge
+ma2040/raw/race.log:--- PASS: TestMA2040UntrackedRemoveFailureKeepsCharge (0.00s)
+ma2040/raw/race.log:=== RUN   TestDF23DiskCacheRestart
+ma2040/raw/race.log:--- PASS: TestDF23DiskCacheRestart (1.01s)
+ma2040/raw/race.log:=== RUN   TestDF80DiskCacheBoundConcurrentPuts
+ma2040/raw/race.log:--- PASS: TestDF80DiskCacheBoundConcurrentPuts (0.60s)
+ma2040/raw/race.log:PASS
+ma2040/raw/race.log:ok  	zeros3	2.729s
+/tmp/zeros3-build.2g4bE9/zeros3-amd64: go1.27.0
+	path	command-line-arguments
+	build	-buildmode=exe
+	build	-compiler=gc
+	build	CGO_ENABLED=0
+	build	GOARCH=amd64
+	build	GOOS=linux
+	build	GOAMD64=v1
+8aa31e2c72531c510b19b09df5fad4cf70bd4d1f79c159bb61c2b9d957c910ac  /tmp/zeros3-build.2g4bE9/zeros3-amd64
+/tmp/zeros3-build.2g4bE9/zeros3-arm64: go1.27.0
+	path	command-line-arguments
+	build	-buildmode=exe
+	build	-compiler=gc
+	build	CGO_ENABLED=0
+	build	GOARCH=arm64
+	build	GOOS=linux
+	build	GOARM64=v8.0
+4b50d41a91c1435af1e5274b537515d4e4424f355b6e4a2bb75af8ea699d0af3  /tmp/zeros3-build.2g4bE9/zeros3-arm64

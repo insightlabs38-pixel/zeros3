@@ -1,0 +1,66 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -49676,18 +49676,7 @@
+ 			}
+ 		}
+ 		if victim == "" {
+-			// Files from earlier processes are not open: evict those first.
+-			ents, _ := os.ReadDir(c.dir)
+-			for _, e := range ents {
+-				if n := e.Name(); n != keep && c.files[n] == nil && strings.HasSuffix(n, ".rpc") {
+-					c.used -= allocatedBytes(filepath.Join(c.dir, n))
+-					os.Remove(filepath.Join(c.dir, n))
+-					c.stats.DiskEvictions.Add(1)
+-					victim = n
+-					break
+-				}
+-			}
+-			if victim == "" {
++			if !c.evictUntrackedBatch(keep, target) {
+ 				return
+ 			}
+ 			continue
+@@ -49701,6 +49690,34 @@
+ 	}
+ }
+ 
++// evictUntrackedBatch uses one sorted directory snapshot for a bounded
++// group of prior-process victims. Tracked files retain their existing
++// precedence. The next batch re-enumerates, and a failed remove does not
++// claim that its occupied space was released. c.mu is held.
++func (c *remoteDiskCache) evictUntrackedBatch(keep string, target int64) bool {
++	const batch = 64
++	entries, _ := os.ReadDir(c.dir)
++	removed := 0
++	for _, entry := range entries {
++		n := entry.Name()
++		if n == keep || c.files[n] != nil || !strings.HasSuffix(n, ".rpc") {
++			continue
++		}
++		path := filepath.Join(c.dir, n)
++		bytes := allocatedBytes(path)
++		if err := os.Remove(path); err != nil {
++			continue
++		}
++		c.used -= bytes
++		c.stats.DiskEvictions.Add(1)
++		removed++
++		if removed >= batch || c.used <= target {
++			break
++		}
++	}
++	return removed > 0
++}
++
+ // forget deletes the cache file of an object that no longer exists remotely.
+ func (c *remoteDiskCache) forget(name string) {
+ 	if c == nil {
+@@ -106321,7 +106338,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1846deaba79b5fff27f7c0ade19d4e17e67963ab8bb0393ab9aa49a15bcc88fd"
++const rgProducerSource = "0d115ab6e6084d694ea3ca9fe57eac25efe44c10bb62dd75484604322b236e89"
+ 
+ // END rgProducerSource
+ 
