@@ -1,0 +1,73 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -93845,15 +93845,18 @@
+ 
+ // ---- reachability -----------------------------------------------------------
+ 
++var ma1746Inventory int
++
+ type authReachCtx struct {
+-	s       *Store
+-	res     *reachabilityResult
+-	files   map[[32]byte]bool // body records present, listed once per scan
+-	recs    map[[32]byte]*authRecord
+-	visited map[[32]byte]bool
+-	faulty  map[[32]byte]bool
+-	live    map[[32]byte]bool
+-	depth   map[[32]byte]int
++	sortedFiles [][32]byte
++	s           *Store
++	res         *reachabilityResult
++	files       map[[32]byte]bool // body records present, listed once per scan
++	recs        map[[32]byte]*authRecord
++	visited     map[[32]byte]bool
++	faulty      map[[32]byte]bool
++	live        map[[32]byte]bool
++	depth       map[[32]byte]int
+ }
+ 
+ func (s *Store) newAuthReachCtx(res *reachabilityResult) *authReachCtx {
+@@ -93864,8 +93867,16 @@
+ 		if err != nil {
+ 			res.addIssue("invalid", "bodies", err.Error())
+ 		}
+-		for _, f := range list {
+-			a.files[f] = true
++		if ma1746Inventory != 0 {
++			list = slices.Compact(list) // preserve exact set semantics including aliases
++			a.sortedFiles = list
++		}
++		if ma1746Inventory == 2 {
++			a.files = nil
++		} else {
++			for _, f := range list {
++				a.files[f] = true
++			}
+ 		}
+ 		// A damaged region of an unsealed group hides whatever frames it held:
+ 		// a live record there is simply absent from the listing.
+@@ -93996,7 +94007,11 @@
+ 	if err != nil {
+ 		return false
+ 	}
+-	if !a.files[sha] {
++	present := a.files[sha]
++	if ma1746Inventory == 2 {
++		_, present = slices.BinarySearchFunc(a.sortedFiles, sha, func(x, y [32]byte) int { return bytes.Compare(x[:], y[:]) })
++	}
++	if !present {
+ 		return false
+ 	}
+ 	rec, err := a.load(sha)
+@@ -94022,7 +94037,10 @@
+ 
+ // finish records body files no live manifest or dependent reaches.
+ func (a *authReachCtx) finish() {
+-	files := slices.SortedFunc(maps.Keys(a.files), func(x, y [32]byte) int { return bytes.Compare(x[:], y[:]) })
++	files := a.sortedFiles
++	if ma1746Inventory == 0 {
++		files = slices.SortedFunc(maps.Keys(a.files), func(x, y [32]byte) int { return bytes.Compare(x[:], y[:]) })
++	}
+ 	a.res.AuthFiles = len(files)
+ 	a.res.AuthFaults = len(a.faulty)
+ 	for _, f := range files {
