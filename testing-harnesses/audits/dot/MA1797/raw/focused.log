@@ -1,0 +1,31 @@
+=== RUN   TestMA1797BoundedRepackNative
+    ma1797_test.go:108: MA1797 row selected=8 deferred=156 deleted=8 exact=164
+--- PASS: TestMA1797BoundedRepackNative (0.10s)
+=== RUN   TestDF45ProducerIdentity
+--- PASS: TestDF45ProducerIdentity (4.34s)
+=== RUN   TestRepack_ControlledUtilizationMatrix
+=== RUN   TestRepack_ControlledUtilizationMatrix/completely_live
+=== RUN   TestRepack_ControlledUtilizationMatrix/mostly_live
+=== RUN   TestRepack_ControlledUtilizationMatrix/half_live_borderline
+=== RUN   TestRepack_ControlledUtilizationMatrix/mostly_dead
+=== RUN   TestRepack_ControlledUtilizationMatrix/mixed_with_one_dead_pack
+=== RUN   TestRepack_ControlledUtilizationMatrix/only_dead_packs
+--- PASS: TestRepack_ControlledUtilizationMatrix (0.06s)
+    --- PASS: TestRepack_ControlledUtilizationMatrix/completely_live (0.01s)
+    --- PASS: TestRepack_ControlledUtilizationMatrix/mostly_live (0.01s)
+    --- PASS: TestRepack_ControlledUtilizationMatrix/half_live_borderline (0.01s)
+    --- PASS: TestRepack_ControlledUtilizationMatrix/mostly_dead (0.01s)
+    --- PASS: TestRepack_ControlledUtilizationMatrix/mixed_with_one_dead_pack (0.01s)
+    --- PASS: TestRepack_ControlledUtilizationMatrix/only_dead_packs (0.01s)
+=== RUN   TestRepack_SourcePackLimitAcrossReopen
+--- PASS: TestRepack_SourcePackLimitAcrossReopen (0.01s)
+=== RUN   TestRepack_LiveDataSpanningPacksAndMultipleOutputs
+--- PASS: TestRepack_LiveDataSpanningPacksAndMultipleOutputs (0.02s)
+=== RUN   TestRepack_DuplicatePackedLocations
+--- PASS: TestRepack_DuplicatePackedLocations (0.09s)
+=== RUN   TestPackCompression_RepackSelectionUsesPhysicalBytes
+--- PASS: TestPackCompression_RepackSelectionUsesPhysicalBytes (0.02s)
+=== RUN   TestLocality_RepackCombinesPacksInPackOrderAndDedups
+--- PASS: TestLocality_RepackCombinesPacksInPackOrderAndDedups (0.00s)
+PASS
+ok  	zeros3	4.654s
