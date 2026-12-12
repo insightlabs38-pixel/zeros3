@@ -1,0 +1,20 @@
+=== RUN   TestLR627BoundedExactManifestFrames
+=== RUN   TestLR627BoundedExactManifestFrames/copy-fanout
+    lr627_test.go:198: LR627 row shape=copy-fanout mode=meta512K-6 archive=7063277 stock_allocated=7065600 metadata=5165246 stored=2053408 allocated=2056192 blocks=10 used=10 largest=522884 encode_cpu_ns=16775000 decode_cpu_ns=28223000
+    lr627_test.go:198: LR627 row shape=copy-fanout mode=outer6 archive=7063277 stock_allocated=7065600 metadata=5165246 stored=1852562 allocated=1855488 blocks=1 used=1 largest=7063277 encode_cpu_ns=20272000 decode_cpu_ns=5964000
+=== RUN   TestLR627BoundedExactManifestFrames/copy-alternating
+    lr627_test.go:198: LR627 row shape=copy-alternating mode=meta512K-6 archive=7619850 stock_allocated=7622656 metadata=5106432 stored=2682084 allocated=2682880 blocks=10 used=10 largest=523290 encode_cpu_ns=15478000 decode_cpu_ns=12618000
+    lr627_test.go:198: LR627 row shape=copy-alternating mode=outer6 archive=7619850 stock_allocated=7622656 metadata=5106432 stored=2471718 allocated=2473984 blocks=1 used=1 largest=7619850 encode_cpu_ns=101202000 decode_cpu_ns=30594000
+=== RUN   TestLR627BoundedExactManifestFrames/tiny-distinct
+    lr627_test.go:198: LR627 row shape=tiny-distinct mode=meta512K-6 archive=478637 stock_allocated=479232 metadata=100480 stored=456556 allocated=458752 blocks=1 used=1 largest=100480 encode_cpu_ns=1976000 decode_cpu_ns=1516000
+    lr627_test.go:198: LR627 row shape=tiny-distinct mode=outer6 archive=478637 stock_allocated=479232 metadata=100480 stored=345719 allocated=348160 blocks=1 used=1 largest=478637 encode_cpu_ns=10357000 decode_cpu_ns=1424000
+=== RUN   TestLR627BoundedExactManifestFrames/wide-distinct
+    lr627_test.go:198: LR627 row shape=wide-distinct mode=meta512K-6 archive=2242228 stock_allocated=2244608 metadata=15372 stored=2238175 allocated=2240512 blocks=1 used=1 largest=15372 encode_cpu_ns=323000 decode_cpu_ns=468000
+    lr627_test.go:198: LR627 row shape=wide-distinct mode=outer6 archive=2242228 stock_allocated=2244608 metadata=15372 stored=2218773 allocated=2220032 blocks=1 used=1 largest=2242228 encode_cpu_ns=13022000 decode_cpu_ns=29838000
+--- PASS: TestLR627BoundedExactManifestFrames (4.06s)
+    --- PASS: TestLR627BoundedExactManifestFrames/copy-fanout (1.63s)
+    --- PASS: TestLR627BoundedExactManifestFrames/copy-alternating (1.61s)
+    --- PASS: TestLR627BoundedExactManifestFrames/tiny-distinct (0.39s)
+    --- PASS: TestLR627BoundedExactManifestFrames/wide-distinct (0.42s)
+PASS
+ok  	command-line-arguments	4.067s

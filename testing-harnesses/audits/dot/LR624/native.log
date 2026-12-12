@@ -1,0 +1,28 @@
+=== RUN   TestLR624ExactBundleManifestStorageOpportunity
+=== RUN   TestLR624ExactBundleManifestStorageOpportunity/copy-fanout
+    lr624_test.go:137: LR624 row shape=copy-fanout mode=one manifests=731 archive=7063277 metadata=5165246 stored_metadata=5180597 modeled_archive=7078660 groups=731 encode_cpu_ns=3654000 decode_cpu_ns=9409000
+    lr624_test.go:137: LR624 row shape=copy-fanout mode=group32 manifests=731 archive=7063277 metadata=5165246 stored_metadata=1077457 modeled_archive=2975520 groups=23 encode_cpu_ns=13631000 decode_cpu_ns=11608000
+    lr624_test.go:137: LR624 row shape=copy-fanout mode=group128 manifests=731 archive=7063277 metadata=5165246 stored_metadata=846524 modeled_archive=2744587 groups=6 encode_cpu_ns=15344000 decode_cpu_ns=12988000
+    lr624_test.go:137: LR624 row shape=copy-fanout mode=all1 manifests=731 archive=7063277 metadata=5165246 stored_metadata=735516 modeled_archive=2633579 groups=1 encode_cpu_ns=11795000 decode_cpu_ns=11026000
+    lr624_test.go:137: LR624 row shape=copy-fanout mode=all6 manifests=731 archive=7063277 metadata=5165246 stored_metadata=101261 modeled_archive=1999324 groups=1 encode_cpu_ns=18354000 decode_cpu_ns=4066000
+    lr624_test.go:153: LR624 outer shape=copy-fanout bytes=7063277 compressed=2475284
+=== RUN   TestLR624ExactBundleManifestStorageOpportunity/tiny-distinct
+    lr624_test.go:137: LR624 row shape=tiny-distinct mode=one manifests=640 archive=478637 metadata=100480 stored_metadata=113920 modeled_archive=492109 groups=640 encode_cpu_ns=5832000 decode_cpu_ns=104448000
+    lr624_test.go:137: LR624 row shape=tiny-distinct mode=group32 manifests=640 archive=478637 metadata=100480 stored_metadata=80840 modeled_archive=459029 groups=20 encode_cpu_ns=31805000 decode_cpu_ns=31356000
+    lr624_test.go:137: LR624 row shape=tiny-distinct mode=group128 manifests=640 archive=478637 metadata=100480 stored_metadata=79286 modeled_archive=457475 groups=5 encode_cpu_ns=35712000 decode_cpu_ns=28279000
+    lr624_test.go:137: LR624 row shape=tiny-distinct mode=all1 manifests=640 archive=478637 metadata=100480 stored_metadata=79126 modeled_archive=457315 groups=1 encode_cpu_ns=27769000 decode_cpu_ns=6972000
+    lr624_test.go:137: LR624 row shape=tiny-distinct mode=all6 manifests=640 archive=478637 metadata=100480 stored_metadata=78336 modeled_archive=456525 groups=1 encode_cpu_ns=35308000 decode_cpu_ns=7973000
+    lr624_test.go:153: LR624 outer shape=tiny-distinct bytes=478637 compressed=348239
+=== RUN   TestLR624ExactBundleManifestStorageOpportunity/wide-distinct
+    lr624_test.go:137: LR624 row shape=wide-distinct mode=one manifests=48 archive=2242228 metadata=15372 stored_metadata=16380 modeled_archive=2243268 groups=48 encode_cpu_ns=332000 decode_cpu_ns=304000
+    lr624_test.go:137: LR624 row shape=wide-distinct mode=group32 manifests=48 archive=2242228 metadata=15372 stored_metadata=11647 modeled_archive=2238535 groups=2 encode_cpu_ns=252000 decode_cpu_ns=112000
+    lr624_test.go:137: LR624 row shape=wide-distinct mode=group128 manifests=48 archive=2242228 metadata=15372 stored_metadata=11476 modeled_archive=2238364 groups=1 encode_cpu_ns=199000 decode_cpu_ns=134000
+    lr624_test.go:137: LR624 row shape=wide-distinct mode=all1 manifests=48 archive=2242228 metadata=15372 stored_metadata=11476 modeled_archive=2238364 groups=1 encode_cpu_ns=175000 decode_cpu_ns=93000
+    lr624_test.go:137: LR624 row shape=wide-distinct mode=all6 manifests=48 archive=2242228 metadata=15372 stored_metadata=11284 modeled_archive=2238172 groups=1 encode_cpu_ns=306000 decode_cpu_ns=92000
+    lr624_test.go:153: LR624 outer shape=wide-distinct bytes=2242228 compressed=2231681
+--- PASS: TestLR624ExactBundleManifestStorageOpportunity (2.58s)
+    --- PASS: TestLR624ExactBundleManifestStorageOpportunity/copy-fanout (1.42s)
+    --- PASS: TestLR624ExactBundleManifestStorageOpportunity/tiny-distinct (0.68s)
+    --- PASS: TestLR624ExactBundleManifestStorageOpportunity/wide-distinct (0.47s)
+PASS
+ok  	command-line-arguments	2.590s

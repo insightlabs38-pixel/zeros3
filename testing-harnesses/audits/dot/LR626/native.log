@@ -1,0 +1,36 @@
+=== RUN   TestLR626BoundedExactManifestFrames
+=== RUN   TestLR626BoundedExactManifestFrames/copy-fanout
+    lr626_test.go:194: LR626 row shape=copy-fanout mode=meta64K-6 archive=7063277 stock_allocated=7065600 metadata=5165246 stored=2484659 allocated=2486272 blocks=82 used=82 largest=63594 encode_cpu_ns=33633000 decode_cpu_ns=65226000
+    lr626_test.go:194: LR626 row shape=copy-fanout mode=meta512K-1 archive=7063277 stock_allocated=7065600 metadata=5165246 stored=2710424 allocated=2711552 blocks=10 used=10 largest=522884 encode_cpu_ns=9805000 decode_cpu_ns=83095000
+    lr626_test.go:194: LR626 row shape=copy-fanout mode=meta512K-6 archive=7063277 stock_allocated=7065600 metadata=5165246 stored=2053365 allocated=2056192 blocks=10 used=10 largest=522884 encode_cpu_ns=17132000 decode_cpu_ns=9316000
+    lr626_test.go:194: LR626 row shape=copy-fanout mode=meta2M-6 archive=7063277 stock_allocated=7065600 metadata=5165246 stored=2011371 allocated=2015232 blocks=3 used=3 largest=2091536 encode_cpu_ns=20395000 decode_cpu_ns=7419000
+    lr626_test.go:194: LR626 row shape=copy-fanout mode=outer1 archive=7063277 stock_allocated=7065600 metadata=5165246 stored=2476732 allocated=2478080 blocks=1 used=1 largest=7063277 encode_cpu_ns=11399000 decode_cpu_ns=10796000
+    lr626_test.go:194: LR626 row shape=copy-fanout mode=outer6 archive=7063277 stock_allocated=7065600 metadata=5165246 stored=1852608 allocated=1855488 blocks=1 used=1 largest=7063277 encode_cpu_ns=21620000 decode_cpu_ns=8331000
+=== RUN   TestLR626BoundedExactManifestFrames/copy-alternating
+    lr626_test.go:194: LR626 row shape=copy-alternating mode=meta64K-6 archive=7619850 stock_allocated=7622656 metadata=5106432 stored=3189139 allocated=3190784 blocks=82 used=82 largest=62874 encode_cpu_ns=39335000 decode_cpu_ns=17878000
+    lr626_test.go:194: LR626 row shape=copy-alternating mode=meta512K-1 archive=7619850 stock_allocated=7622656 metadata=5106432 stored=3156164 allocated=3158016 blocks=10 used=10 largest=523290 encode_cpu_ns=10531000 decode_cpu_ns=9383000
+    lr626_test.go:194: LR626 row shape=copy-alternating mode=meta512K-6 archive=7619850 stock_allocated=7622656 metadata=5106432 stored=2682229 allocated=2682880 blocks=10 used=10 largest=523290 encode_cpu_ns=17265000 decode_cpu_ns=68777000
+    lr626_test.go:194: LR626 row shape=copy-alternating mode=meta2M-6 archive=7619850 stock_allocated=7622656 metadata=5106432 stored=2632874 allocated=2633728 blocks=3 used=3 largest=2092800 encode_cpu_ns=17269000 decode_cpu_ns=10196000
+    lr626_test.go:194: LR626 row shape=copy-alternating mode=outer1 archive=7619850 stock_allocated=7622656 metadata=5106432 stored=3017295 allocated=3018752 blocks=1 used=1 largest=7619850 encode_cpu_ns=12954000 decode_cpu_ns=14386000
+    lr626_test.go:194: LR626 row shape=copy-alternating mode=outer6 archive=7619850 stock_allocated=7622656 metadata=5106432 stored=2471985 allocated=2473984 blocks=1 used=1 largest=7619850 encode_cpu_ns=22349000 decode_cpu_ns=16543000
+=== RUN   TestLR626BoundedExactManifestFrames/tiny-distinct
+    lr626_test.go:194: LR626 row shape=tiny-distinct mode=meta64K-6 archive=478637 stock_allocated=479232 metadata=100480 stored=456937 allocated=458752 blocks=2 used=2 largest=65469 encode_cpu_ns=6916000 decode_cpu_ns=3825000
+    lr626_test.go:194: LR626 row shape=tiny-distinct mode=meta512K-1 archive=478637 stock_allocated=479232 metadata=100480 stored=457514 allocated=458752 blocks=1 used=1 largest=100480 encode_cpu_ns=890000 decode_cpu_ns=1983000
+    lr626_test.go:194: LR626 row shape=tiny-distinct mode=meta512K-6 archive=478637 stock_allocated=479232 metadata=100480 stored=456952 allocated=458752 blocks=1 used=1 largest=100480 encode_cpu_ns=1991000 decode_cpu_ns=1591000
+    lr626_test.go:194: LR626 row shape=tiny-distinct mode=meta2M-6 archive=478637 stock_allocated=479232 metadata=100480 stored=456952 allocated=458752 blocks=1 used=1 largest=100480 encode_cpu_ns=5509000 decode_cpu_ns=779000
+    lr626_test.go:194: LR626 row shape=tiny-distinct mode=outer1 archive=478637 stock_allocated=479232 metadata=100480 stored=348724 allocated=352256 blocks=1 used=1 largest=478637 encode_cpu_ns=2272000 decode_cpu_ns=2078000
+    lr626_test.go:194: LR626 row shape=tiny-distinct mode=outer6 archive=478637 stock_allocated=479232 metadata=100480 stored=346146 allocated=348160 blocks=1 used=1 largest=478637 encode_cpu_ns=8417000 decode_cpu_ns=1571000
+=== RUN   TestLR626BoundedExactManifestFrames/wide-distinct
+    lr626_test.go:194: LR626 row shape=wide-distinct mode=meta64K-6 archive=2242228 stock_allocated=2244608 metadata=15372 stored=2238175 allocated=2240512 blocks=1 used=1 largest=15372 encode_cpu_ns=343000 decode_cpu_ns=3615000
+    lr626_test.go:194: LR626 row shape=wide-distinct mode=meta512K-1 archive=2242228 stock_allocated=2244608 metadata=15372 stored=2238383 allocated=2240512 blocks=1 used=1 largest=15372 encode_cpu_ns=216000 decode_cpu_ns=332000
+    lr626_test.go:194: LR626 row shape=wide-distinct mode=meta512K-6 archive=2242228 stock_allocated=2244608 metadata=15372 stored=2238175 allocated=2240512 blocks=1 used=1 largest=15372 encode_cpu_ns=313000 decode_cpu_ns=2236000
+    lr626_test.go:194: LR626 row shape=wide-distinct mode=meta2M-6 archive=2242228 stock_allocated=2244608 metadata=15372 stored=2238175 allocated=2240512 blocks=1 used=1 largest=15372 encode_cpu_ns=318000 decode_cpu_ns=355000
+    lr626_test.go:194: LR626 row shape=wide-distinct mode=outer1 archive=2242228 stock_allocated=2244608 metadata=15372 stored=2231693 allocated=2232320 blocks=1 used=1 largest=2242228 encode_cpu_ns=9730000 decode_cpu_ns=1724000
+    lr626_test.go:194: LR626 row shape=wide-distinct mode=outer6 archive=2242228 stock_allocated=2244608 metadata=15372 stored=2218775 allocated=2220032 blocks=1 used=1 largest=2242228 encode_cpu_ns=5756000 decode_cpu_ns=1941000
+--- PASS: TestLR626BoundedExactManifestFrames (5.87s)
+    --- PASS: TestLR626BoundedExactManifestFrames/copy-fanout (2.02s)
+    --- PASS: TestLR626BoundedExactManifestFrames/copy-alternating (2.47s)
+    --- PASS: TestLR626BoundedExactManifestFrames/tiny-distinct (0.80s)
+    --- PASS: TestLR626BoundedExactManifestFrames/wide-distinct (0.57s)
+PASS
+ok  	command-line-arguments	5.873s
