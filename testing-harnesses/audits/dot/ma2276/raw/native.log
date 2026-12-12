@@ -1,0 +1,96 @@
+=== RUN   TestMA2276ReadOnlyNativeGCEnumeration
+2026/12/12 12:49:34 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 12:49:35 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestMA2276ReadOnlyNativeGCEnumeration/quiet
+    ma2276_test.go:64: MA2276 graph lane=quiet mark=delta root_path_bytes=17
+    ma2276_test.go:100: MA2276 row lane=quiet rep=0 mode=0 candidates=0 cpu=29080000 alloc=4906936 allocs=87404 digest=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    ma2276_test.go:100: MA2276 row lane=quiet rep=0 mode=1 candidates=0 cpu=27393000 alloc=3833792 allocs=75116 digest=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    ma2276_test.go:100: MA2276 row lane=quiet rep=0 mode=2 candidates=0 cpu=34223000 alloc=4906952 allocs=87404 digest=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    ma2276_test.go:100: MA2276 row lane=quiet rep=1 mode=1 candidates=0 cpu=27253000 alloc=3833528 allocs=75114 digest=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    ma2276_test.go:100: MA2276 row lane=quiet rep=1 mode=2 candidates=0 cpu=34160000 alloc=4898472 allocs=87400 digest=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    ma2276_test.go:100: MA2276 row lane=quiet rep=1 mode=0 candidates=0 cpu=45105000 alloc=4906672 allocs=87402 digest=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    ma2276_test.go:100: MA2276 row lane=quiet rep=2 mode=2 candidates=0 cpu=220157000 alloc=4915168 allocs=87406 digest=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    ma2276_test.go:100: MA2276 row lane=quiet rep=2 mode=0 candidates=0 cpu=78370000 alloc=4915168 allocs=87406 digest=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    ma2276_test.go:100: MA2276 row lane=quiet rep=2 mode=1 candidates=0 cpu=40450000 alloc=3825576 allocs=75114 digest=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    ma2276_test.go:100: MA2276 row lane=quiet rep=3 mode=0 candidates=0 cpu=38807000 alloc=4898736 allocs=87402 digest=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    ma2276_test.go:100: MA2276 row lane=quiet rep=3 mode=1 candidates=0 cpu=29577000 alloc=3817360 allocs=75112 digest=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    ma2276_test.go:100: MA2276 row lane=quiet rep=3 mode=2 candidates=0 cpu=30347000 alloc=4906936 allocs=87404 digest=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    ma2276_test.go:100: MA2276 row lane=quiet rep=4 mode=1 candidates=0 cpu=35713000 alloc=3817080 allocs=75110 digest=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    ma2276_test.go:100: MA2276 row lane=quiet rep=4 mode=2 candidates=0 cpu=29786000 alloc=4906672 allocs=87402 digest=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    ma2276_test.go:100: MA2276 row lane=quiet rep=4 mode=0 candidates=0 cpu=47043000 alloc=4906688 allocs=87402 digest=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    ma2276_test.go:100: MA2276 row lane=quiet rep=5 mode=2 candidates=0 cpu=43906000 alloc=4906672 allocs=87402 digest=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    ma2276_test.go:100: MA2276 row lane=quiet rep=5 mode=0 candidates=0 cpu=41139000 alloc=4906688 allocs=87402 digest=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    ma2276_test.go:100: MA2276 row lane=quiet rep=5 mode=1 candidates=0 cpu=27481000 alloc=3825296 allocs=75112 digest=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    ma2276_test.go:100: MA2276 row lane=quiet rep=6 mode=0 candidates=0 cpu=28881000 alloc=4906672 allocs=87402 digest=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    ma2276_test.go:100: MA2276 row lane=quiet rep=6 mode=1 candidates=0 cpu=38733000 alloc=3825296 allocs=75112 digest=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    ma2276_test.go:100: MA2276 row lane=quiet rep=6 mode=2 candidates=0 cpu=29728000 alloc=4914888 allocs=87404 digest=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    ma2276_test.go:100: MA2276 row lane=quiet rep=7 mode=1 candidates=0 cpu=53163000 alloc=3825312 allocs=75112 digest=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    ma2276_test.go:100: MA2276 row lane=quiet rep=7 mode=2 candidates=0 cpu=33298000 alloc=4898472 allocs=87400 digest=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    ma2276_test.go:100: MA2276 row lane=quiet rep=7 mode=0 candidates=0 cpu=37465000 alloc=4906672 allocs=87402 digest=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    ma2276_test.go:100: MA2276 row lane=quiet rep=8 mode=2 candidates=0 cpu=38720000 alloc=4914904 allocs=87404 digest=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    ma2276_test.go:100: MA2276 row lane=quiet rep=8 mode=0 candidates=0 cpu=29971000 alloc=4906688 allocs=87402 digest=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    ma2276_test.go:100: MA2276 row lane=quiet rep=8 mode=1 candidates=0 cpu=27470000 alloc=3825328 allocs=75112 digest=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+=== RUN   TestMA2276ReadOnlyNativeGCEnumeration/expired-all
+    ma2276_test.go:64: MA2276 graph lane=expired-all mark=delta root_path_bytes=17
+    ma2276_test.go:100: MA2276 row lane=expired-all rep=0 mode=0 candidates=1024 cpu=37889000 alloc=5937360 allocs=97823 digest=0de8fe7704d4121e67c4ac182a3f236c7eb3c74a1db56cbfe3a192294f2b7de0
+    ma2276_test.go:100: MA2276 row lane=expired-all rep=0 mode=1 candidates=1024 cpu=32831000 alloc=4847768 allocs=85531 digest=0de8fe7704d4121e67c4ac182a3f236c7eb3c74a1db56cbfe3a192294f2b7de0
+    ma2276_test.go:100: MA2276 row lane=expired-all rep=0 mode=2 candidates=1024 cpu=38035000 alloc=5929144 allocs=97821 digest=0de8fe7704d4121e67c4ac182a3f236c7eb3c74a1db56cbfe3a192294f2b7de0
+    ma2276_test.go:100: MA2276 row lane=expired-all rep=1 mode=1 candidates=1024 cpu=37702000 alloc=4847504 allocs=85529 digest=0de8fe7704d4121e67c4ac182a3f236c7eb3c74a1db56cbfe3a192294f2b7de0
+    ma2276_test.go:100: MA2276 row lane=expired-all rep=1 mode=2 candidates=1024 cpu=42909000 alloc=5929160 allocs=97821 digest=0de8fe7704d4121e67c4ac182a3f236c7eb3c74a1db56cbfe3a192294f2b7de0
+    ma2276_test.go:100: MA2276 row lane=expired-all rep=1 mode=0 candidates=1024 cpu=38475000 alloc=5920664 allocs=97817 digest=0de8fe7704d4121e67c4ac182a3f236c7eb3c74a1db56cbfe3a192294f2b7de0
+    ma2276_test.go:100: MA2276 row lane=expired-all rep=2 mode=2 candidates=1024 cpu=39213000 alloc=5929144 allocs=97821 digest=0de8fe7704d4121e67c4ac182a3f236c7eb3c74a1db56cbfe3a192294f2b7de0
+    ma2276_test.go:100: MA2276 row lane=expired-all rep=2 mode=0 candidates=1024 cpu=38418000 alloc=5929144 allocs=97821 digest=0de8fe7704d4121e67c4ac182a3f236c7eb3c74a1db56cbfe3a192294f2b7de0
+    ma2276_test.go:100: MA2276 row lane=expired-all rep=2 mode=1 candidates=1024 cpu=35312000 alloc=4847520 allocs=85529 digest=0de8fe7704d4121e67c4ac182a3f236c7eb3c74a1db56cbfe3a192294f2b7de0
+    ma2276_test.go:100: MA2276 row lane=expired-all rep=3 mode=0 candidates=1024 cpu=40301000 alloc=5928880 allocs=97819 digest=0de8fe7704d4121e67c4ac182a3f236c7eb3c74a1db56cbfe3a192294f2b7de0
+    ma2276_test.go:100: MA2276 row lane=expired-all rep=3 mode=1 candidates=1024 cpu=34116000 alloc=4855736 allocs=85531 digest=0de8fe7704d4121e67c4ac182a3f236c7eb3c74a1db56cbfe3a192294f2b7de0
+    ma2276_test.go:100: MA2276 row lane=expired-all rep=3 mode=2 candidates=1024 cpu=35800000 alloc=5937376 allocs=97823 digest=0de8fe7704d4121e67c4ac182a3f236c7eb3c74a1db56cbfe3a192294f2b7de0
+    ma2276_test.go:100: MA2276 row lane=expired-all rep=4 mode=1 candidates=1024 cpu=32239000 alloc=4839288 allocs=85527 digest=0de8fe7704d4121e67c4ac182a3f236c7eb3c74a1db56cbfe3a192294f2b7de0
+    ma2276_test.go:100: MA2276 row lane=expired-all rep=4 mode=2 candidates=1024 cpu=37272000 alloc=5937360 allocs=97823 digest=0de8fe7704d4121e67c4ac182a3f236c7eb3c74a1db56cbfe3a192294f2b7de0
+    ma2276_test.go:100: MA2276 row lane=expired-all rep=4 mode=0 candidates=1024 cpu=36322000 alloc=5928880 allocs=97819 digest=0de8fe7704d4121e67c4ac182a3f236c7eb3c74a1db56cbfe3a192294f2b7de0
+    ma2276_test.go:100: MA2276 row lane=expired-all rep=5 mode=2 candidates=1024 cpu=36179000 alloc=5929160 allocs=97821 digest=0de8fe7704d4121e67c4ac182a3f236c7eb3c74a1db56cbfe3a192294f2b7de0
+    ma2276_test.go:100: MA2276 row lane=expired-all rep=5 mode=0 candidates=1024 cpu=38375000 alloc=5929144 allocs=97821 digest=0de8fe7704d4121e67c4ac182a3f236c7eb3c74a1db56cbfe3a192294f2b7de0
+    ma2276_test.go:100: MA2276 row lane=expired-all rep=5 mode=1 candidates=1024 cpu=36147000 alloc=4847520 allocs=85529 digest=0de8fe7704d4121e67c4ac182a3f236c7eb3c74a1db56cbfe3a192294f2b7de0
+    ma2276_test.go:100: MA2276 row lane=expired-all rep=6 mode=0 candidates=1024 cpu=37709000 alloc=5937360 allocs=97823 digest=0de8fe7704d4121e67c4ac182a3f236c7eb3c74a1db56cbfe3a192294f2b7de0
+    ma2276_test.go:100: MA2276 row lane=expired-all rep=6 mode=1 candidates=1024 cpu=34480000 alloc=4847520 allocs=85529 digest=0de8fe7704d4121e67c4ac182a3f236c7eb3c74a1db56cbfe3a192294f2b7de0
+    ma2276_test.go:100: MA2276 row lane=expired-all rep=6 mode=2 candidates=1024 cpu=38517000 alloc=5937112 allocs=97821 digest=0de8fe7704d4121e67c4ac182a3f236c7eb3c74a1db56cbfe3a192294f2b7de0
+    ma2276_test.go:100: MA2276 row lane=expired-all rep=7 mode=1 candidates=1024 cpu=31045000 alloc=4847504 allocs=85529 digest=0de8fe7704d4121e67c4ac182a3f236c7eb3c74a1db56cbfe3a192294f2b7de0
+    ma2276_test.go:100: MA2276 row lane=expired-all rep=7 mode=2 candidates=1024 cpu=37303000 alloc=5937360 allocs=97823 digest=0de8fe7704d4121e67c4ac182a3f236c7eb3c74a1db56cbfe3a192294f2b7de0
+    ma2276_test.go:100: MA2276 row lane=expired-all rep=7 mode=0 candidates=1024 cpu=33614000 alloc=5929144 allocs=97821 digest=0de8fe7704d4121e67c4ac182a3f236c7eb3c74a1db56cbfe3a192294f2b7de0
+    ma2276_test.go:100: MA2276 row lane=expired-all rep=8 mode=2 candidates=1024 cpu=36648000 alloc=5937360 allocs=97823 digest=0de8fe7704d4121e67c4ac182a3f236c7eb3c74a1db56cbfe3a192294f2b7de0
+    ma2276_test.go:100: MA2276 row lane=expired-all rep=8 mode=0 candidates=1024 cpu=36434000 alloc=5937376 allocs=97823 digest=0de8fe7704d4121e67c4ac182a3f236c7eb3c74a1db56cbfe3a192294f2b7de0
+    ma2276_test.go:100: MA2276 row lane=expired-all rep=8 mode=1 candidates=1024 cpu=37655000 alloc=4847520 allocs=85529 digest=0de8fe7704d4121e67c4ac182a3f236c7eb3c74a1db56cbfe3a192294f2b7de0
+=== RUN   TestMA2276ReadOnlyNativeGCEnumeration/expired-budget
+    ma2276_test.go:64: MA2276 graph lane=expired-budget mark=delta root_path_bytes=17
+    ma2276_test.go:100: MA2276 row lane=expired-budget rep=0 mode=0 candidates=32 cpu=6017000 alloc=1370864 allocs=18521 digest=78a52d3e7fbbedd3324dd734e6eed4a9d479d93b3bdbf6dc5246518a01766607
+    ma2276_test.go:100: MA2276 row lane=expired-budget rep=0 mode=1 candidates=32 cpu=5238000 alloc=1334544 allocs=18141 digest=78a52d3e7fbbedd3324dd734e6eed4a9d479d93b3bdbf6dc5246518a01766607
+    ma2276_test.go:100: MA2276 row lane=expired-budget rep=0 mode=2 candidates=32 cpu=4123000 alloc=1370864 allocs=18521 digest=78a52d3e7fbbedd3324dd734e6eed4a9d479d93b3bdbf6dc5246518a01766607
+    ma2276_test.go:100: MA2276 row lane=expired-budget rep=1 mode=1 candidates=32 cpu=3827000 alloc=1326328 allocs=18139 digest=78a52d3e7fbbedd3324dd734e6eed4a9d479d93b3bdbf6dc5246518a01766607
+    ma2276_test.go:100: MA2276 row lane=expired-budget rep=1 mode=2 candidates=32 cpu=4034000 alloc=1370864 allocs=18521 digest=78a52d3e7fbbedd3324dd734e6eed4a9d479d93b3bdbf6dc5246518a01766607
+    ma2276_test.go:100: MA2276 row lane=expired-budget rep=1 mode=0 candidates=32 cpu=4762000 alloc=1370864 allocs=18521 digest=78a52d3e7fbbedd3324dd734e6eed4a9d479d93b3bdbf6dc5246518a01766607
+    ma2276_test.go:100: MA2276 row lane=expired-budget rep=2 mode=2 candidates=32 cpu=4199000 alloc=1362648 allocs=18519 digest=78a52d3e7fbbedd3324dd734e6eed4a9d479d93b3bdbf6dc5246518a01766607
+    ma2276_test.go:100: MA2276 row lane=expired-budget rep=2 mode=0 candidates=32 cpu=3543000 alloc=1370864 allocs=18521 digest=78a52d3e7fbbedd3324dd734e6eed4a9d479d93b3bdbf6dc5246518a01766607
+    ma2276_test.go:100: MA2276 row lane=expired-budget rep=2 mode=1 candidates=32 cpu=3316000 alloc=1326328 allocs=18139 digest=78a52d3e7fbbedd3324dd734e6eed4a9d479d93b3bdbf6dc5246518a01766607
+    ma2276_test.go:100: MA2276 row lane=expired-budget rep=3 mode=0 candidates=32 cpu=3393000 alloc=1362648 allocs=18519 digest=78a52d3e7fbbedd3324dd734e6eed4a9d479d93b3bdbf6dc5246518a01766607
+    ma2276_test.go:100: MA2276 row lane=expired-budget rep=3 mode=1 candidates=32 cpu=3305000 alloc=1334544 allocs=18141 digest=78a52d3e7fbbedd3324dd734e6eed4a9d479d93b3bdbf6dc5246518a01766607
+    ma2276_test.go:100: MA2276 row lane=expired-budget rep=3 mode=2 candidates=32 cpu=3453000 alloc=1362648 allocs=18519 digest=78a52d3e7fbbedd3324dd734e6eed4a9d479d93b3bdbf6dc5246518a01766607
+    ma2276_test.go:100: MA2276 row lane=expired-budget rep=4 mode=1 candidates=32 cpu=3093000 alloc=1326328 allocs=18139 digest=78a52d3e7fbbedd3324dd734e6eed4a9d479d93b3bdbf6dc5246518a01766607
+    ma2276_test.go:100: MA2276 row lane=expired-budget rep=4 mode=2 candidates=32 cpu=3078000 alloc=1370864 allocs=18521 digest=78a52d3e7fbbedd3324dd734e6eed4a9d479d93b3bdbf6dc5246518a01766607
+    ma2276_test.go:100: MA2276 row lane=expired-budget rep=4 mode=0 candidates=32 cpu=2927000 alloc=1370864 allocs=18521 digest=78a52d3e7fbbedd3324dd734e6eed4a9d479d93b3bdbf6dc5246518a01766607
+    ma2276_test.go:100: MA2276 row lane=expired-budget rep=5 mode=2 candidates=32 cpu=2641000 alloc=1370864 allocs=18521 digest=78a52d3e7fbbedd3324dd734e6eed4a9d479d93b3bdbf6dc5246518a01766607
+    ma2276_test.go:100: MA2276 row lane=expired-budget rep=5 mode=0 candidates=32 cpu=2979000 alloc=1362648 allocs=18519 digest=78a52d3e7fbbedd3324dd734e6eed4a9d479d93b3bdbf6dc5246518a01766607
+    ma2276_test.go:100: MA2276 row lane=expired-budget rep=5 mode=1 candidates=32 cpu=2940000 alloc=1326328 allocs=18139 digest=78a52d3e7fbbedd3324dd734e6eed4a9d479d93b3bdbf6dc5246518a01766607
+    ma2276_test.go:100: MA2276 row lane=expired-budget rep=6 mode=0 candidates=32 cpu=3140000 alloc=1362648 allocs=18519 digest=78a52d3e7fbbedd3324dd734e6eed4a9d479d93b3bdbf6dc5246518a01766607
+    ma2276_test.go:100: MA2276 row lane=expired-budget rep=6 mode=1 candidates=32 cpu=2547000 alloc=1326328 allocs=18139 digest=78a52d3e7fbbedd3324dd734e6eed4a9d479d93b3bdbf6dc5246518a01766607
+    ma2276_test.go:100: MA2276 row lane=expired-budget rep=6 mode=2 candidates=32 cpu=2531000 alloc=1370864 allocs=18521 digest=78a52d3e7fbbedd3324dd734e6eed4a9d479d93b3bdbf6dc5246518a01766607
+    ma2276_test.go:100: MA2276 row lane=expired-budget rep=7 mode=1 candidates=32 cpu=2539000 alloc=1334544 allocs=18141 digest=78a52d3e7fbbedd3324dd734e6eed4a9d479d93b3bdbf6dc5246518a01766607
+    ma2276_test.go:100: MA2276 row lane=expired-budget rep=7 mode=2 candidates=32 cpu=3209000 alloc=1370864 allocs=18521 digest=78a52d3e7fbbedd3324dd734e6eed4a9d479d93b3bdbf6dc5246518a01766607
+    ma2276_test.go:100: MA2276 row lane=expired-budget rep=7 mode=0 candidates=32 cpu=4091000 alloc=1370864 allocs=18521 digest=78a52d3e7fbbedd3324dd734e6eed4a9d479d93b3bdbf6dc5246518a01766607
+    ma2276_test.go:100: MA2276 row lane=expired-budget rep=8 mode=2 candidates=32 cpu=4122000 alloc=1362648 allocs=18519 digest=78a52d3e7fbbedd3324dd734e6eed4a9d479d93b3bdbf6dc5246518a01766607
+    ma2276_test.go:100: MA2276 row lane=expired-budget rep=8 mode=0 candidates=32 cpu=4396000 alloc=1362648 allocs=18519 digest=78a52d3e7fbbedd3324dd734e6eed4a9d479d93b3bdbf6dc5246518a01766607
+    ma2276_test.go:100: MA2276 row lane=expired-budget rep=8 mode=1 candidates=32 cpu=3781000 alloc=1334544 allocs=18141 digest=78a52d3e7fbbedd3324dd734e6eed4a9d479d93b3bdbf6dc5246518a01766607
+--- PASS: TestMA2276ReadOnlyNativeGCEnumeration (3.15s)
+    --- PASS: TestMA2276ReadOnlyNativeGCEnumeration/quiet (1.13s)
+    --- PASS: TestMA2276ReadOnlyNativeGCEnumeration/expired-all (1.11s)
+    --- PASS: TestMA2276ReadOnlyNativeGCEnumeration/expired-budget (0.15s)
+PASS
+ok  	zeros3	3.157s
