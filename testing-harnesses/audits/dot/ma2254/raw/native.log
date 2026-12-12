@@ -1,0 +1,42 @@
+=== RUN   TestMA2254ExactSinglePartFeatures
+--- PASS: TestMA2254ExactSinglePartFeatures (0.42s)
+=== RUN   TestMA2254ReleaseMemberFeatures
+=== RUN   TestMA2254ReleaseMemberFeatures/nginx
+    ma2254_test.go:122: MA2254 row lane=nginx rep=0 mode=0 members=144 logical=5509919 cpu=44599000 alloc=3155384 allocs=4332 digest=600c1eb233899e2e9f8aa188c61babdb4e1f63d6a6228dfa2f4aad6d4d563551
+    ma2254_test.go:122: MA2254 row lane=nginx rep=0 mode=1 members=144 logical=5509919 cpu=31561000 alloc=2289152 allocs=2162 digest=600c1eb233899e2e9f8aa188c61babdb4e1f63d6a6228dfa2f4aad6d4d563551
+    ma2254_test.go:122: MA2254 row lane=nginx rep=1 mode=1 members=144 logical=5509919 cpu=31368000 alloc=2289152 allocs=2162 digest=600c1eb233899e2e9f8aa188c61babdb4e1f63d6a6228dfa2f4aad6d4d563551
+    ma2254_test.go:122: MA2254 row lane=nginx rep=1 mode=0 members=144 logical=5509919 cpu=42692000 alloc=3149072 allocs=4323 digest=600c1eb233899e2e9f8aa188c61babdb4e1f63d6a6228dfa2f4aad6d4d563551
+    ma2254_test.go:122: MA2254 row lane=nginx rep=2 mode=0 members=144 logical=5509919 cpu=38698000 alloc=3148960 allocs=4322 digest=600c1eb233899e2e9f8aa188c61babdb4e1f63d6a6228dfa2f4aad6d4d563551
+    ma2254_test.go:122: MA2254 row lane=nginx rep=2 mode=1 members=144 logical=5509919 cpu=33067000 alloc=2289152 allocs=2162 digest=600c1eb233899e2e9f8aa188c61babdb4e1f63d6a6228dfa2f4aad6d4d563551
+    ma2254_test.go:122: MA2254 row lane=nginx rep=3 mode=1 members=144 logical=5509919 cpu=33045000 alloc=2289152 allocs=2162 digest=600c1eb233899e2e9f8aa188c61babdb4e1f63d6a6228dfa2f4aad6d4d563551
+    ma2254_test.go:122: MA2254 row lane=nginx rep=3 mode=0 members=144 logical=5509919 cpu=40989000 alloc=3148960 allocs=4322 digest=600c1eb233899e2e9f8aa188c61babdb4e1f63d6a6228dfa2f4aad6d4d563551
+    ma2254_test.go:122: MA2254 row lane=nginx rep=4 mode=0 members=144 logical=5509919 cpu=51663000 alloc=3149440 allocs=4323 digest=600c1eb233899e2e9f8aa188c61babdb4e1f63d6a6228dfa2f4aad6d4d563551
+    ma2254_test.go:122: MA2254 row lane=nginx rep=4 mode=1 members=144 logical=5509919 cpu=34524000 alloc=2289152 allocs=2162 digest=600c1eb233899e2e9f8aa188c61babdb4e1f63d6a6228dfa2f4aad6d4d563551
+=== RUN   TestMA2254ReleaseMemberFeatures/zstd
+    ma2254_test.go:122: MA2254 row lane=zstd rep=0 mode=0 members=144 logical=5236809 cpu=43446000 alloc=2909888 allocs=4271 digest=996c6ed243a4916c6e0e8ab6280289db6780aa38717ce00a0ea19c9fd209d623
+    ma2254_test.go:122: MA2254 row lane=zstd rep=0 mode=1 members=144 logical=5236809 cpu=30974000 alloc=2084320 allocs=2111 digest=996c6ed243a4916c6e0e8ab6280289db6780aa38717ce00a0ea19c9fd209d623
+    ma2254_test.go:122: MA2254 row lane=zstd rep=1 mode=1 members=144 logical=5236809 cpu=30711000 alloc=2084320 allocs=2111 digest=996c6ed243a4916c6e0e8ab6280289db6780aa38717ce00a0ea19c9fd209d623
+    ma2254_test.go:122: MA2254 row lane=zstd rep=1 mode=0 members=144 logical=5236809 cpu=43814000 alloc=2909888 allocs=4271 digest=996c6ed243a4916c6e0e8ab6280289db6780aa38717ce00a0ea19c9fd209d623
+    ma2254_test.go:122: MA2254 row lane=zstd rep=2 mode=0 members=144 logical=5236809 cpu=46043000 alloc=2909312 allocs=4269 digest=996c6ed243a4916c6e0e8ab6280289db6780aa38717ce00a0ea19c9fd209d623
+    ma2254_test.go:122: MA2254 row lane=zstd rep=2 mode=1 members=144 logical=5236809 cpu=30426000 alloc=2084320 allocs=2111 digest=996c6ed243a4916c6e0e8ab6280289db6780aa38717ce00a0ea19c9fd209d623
+    ma2254_test.go:122: MA2254 row lane=zstd rep=3 mode=1 members=144 logical=5236809 cpu=30205000 alloc=2084320 allocs=2111 digest=996c6ed243a4916c6e0e8ab6280289db6780aa38717ce00a0ea19c9fd209d623
+    ma2254_test.go:122: MA2254 row lane=zstd rep=3 mode=0 members=144 logical=5236809 cpu=42598000 alloc=2909312 allocs=4269 digest=996c6ed243a4916c6e0e8ab6280289db6780aa38717ce00a0ea19c9fd209d623
+    ma2254_test.go:122: MA2254 row lane=zstd rep=4 mode=0 members=144 logical=5236809 cpu=46996000 alloc=2909296 allocs=4269 digest=996c6ed243a4916c6e0e8ab6280289db6780aa38717ce00a0ea19c9fd209d623
+    ma2254_test.go:122: MA2254 row lane=zstd rep=4 mode=1 members=144 logical=5236809 cpu=31394000 alloc=2084320 allocs=2111 digest=996c6ed243a4916c6e0e8ab6280289db6780aa38717ce00a0ea19c9fd209d623
+=== RUN   TestMA2254ReleaseMemberFeatures/curl
+    ma2254_test.go:122: MA2254 row lane=curl rep=0 mode=0 members=144 logical=3575197 cpu=65738000 alloc=1843184 allocs=4281 digest=ac9d99952a09812d6cc6000541476618334af96db56a0cdf6a1e2d3e465c7db6
+    ma2254_test.go:122: MA2254 row lane=curl rep=0 mode=1 members=144 logical=3575197 cpu=21422000 alloc=1265600 allocs=2121 digest=ac9d99952a09812d6cc6000541476618334af96db56a0cdf6a1e2d3e465c7db6
+    ma2254_test.go:122: MA2254 row lane=curl rep=1 mode=1 members=144 logical=3575197 cpu=21313000 alloc=1265600 allocs=2121 digest=ac9d99952a09812d6cc6000541476618334af96db56a0cdf6a1e2d3e465c7db6
+    ma2254_test.go:122: MA2254 row lane=curl rep=1 mode=0 members=144 logical=3575197 cpu=27601000 alloc=1843184 allocs=4281 digest=ac9d99952a09812d6cc6000541476618334af96db56a0cdf6a1e2d3e465c7db6
+    ma2254_test.go:122: MA2254 row lane=curl rep=2 mode=0 members=144 logical=3575197 cpu=36405000 alloc=1843184 allocs=4281 digest=ac9d99952a09812d6cc6000541476618334af96db56a0cdf6a1e2d3e465c7db6
+    ma2254_test.go:122: MA2254 row lane=curl rep=2 mode=1 members=144 logical=3575197 cpu=22327000 alloc=1265600 allocs=2121 digest=ac9d99952a09812d6cc6000541476618334af96db56a0cdf6a1e2d3e465c7db6
+    ma2254_test.go:122: MA2254 row lane=curl rep=3 mode=1 members=144 logical=3575197 cpu=23420000 alloc=1265600 allocs=2121 digest=ac9d99952a09812d6cc6000541476618334af96db56a0cdf6a1e2d3e465c7db6
+    ma2254_test.go:122: MA2254 row lane=curl rep=3 mode=0 members=144 logical=3575197 cpu=36485000 alloc=1843184 allocs=4281 digest=ac9d99952a09812d6cc6000541476618334af96db56a0cdf6a1e2d3e465c7db6
+    ma2254_test.go:122: MA2254 row lane=curl rep=4 mode=0 members=144 logical=3575197 cpu=36698000 alloc=1843200 allocs=4281 digest=ac9d99952a09812d6cc6000541476618334af96db56a0cdf6a1e2d3e465c7db6
+    ma2254_test.go:122: MA2254 row lane=curl rep=4 mode=1 members=144 logical=3575197 cpu=21017000 alloc=1265600 allocs=2121 digest=ac9d99952a09812d6cc6000541476618334af96db56a0cdf6a1e2d3e465c7db6
+--- PASS: TestMA2254ReleaseMemberFeatures (1.80s)
+    --- PASS: TestMA2254ReleaseMemberFeatures/nginx (0.49s)
+    --- PASS: TestMA2254ReleaseMemberFeatures/zstd (0.51s)
+    --- PASS: TestMA2254ReleaseMemberFeatures/curl (0.80s)
+PASS
+ok  	zeros3	2.232s
