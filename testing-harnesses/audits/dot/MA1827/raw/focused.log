@@ -1,0 +1,27 @@
+=== RUN   TestMA1827NativeLocatorArena
+=== RUN   TestMA1827NativeLocatorArena/dead=5/pair=0/mode=0
+    ma1827_native_test.go:96: MA1827 row dead=5 pair=0 mode=0 alloc=91807144 mallocs=347986 ns=352209085 retired=1 copied=31128 written=4358000
+=== RUN   TestMA1827NativeLocatorArena/dead=50/pair=0/mode=0
+    ma1827_native_test.go:96: MA1827 row dead=50 pair=0 mode=0 alloc=49179992 mallocs=183156 ns=82880708 retired=1 copied=16368 written=2291600
+--- PASS: TestMA1827NativeLocatorArena (0.81s)
+    --- PASS: TestMA1827NativeLocatorArena/dead=5/pair=0/mode=0 (0.63s)
+    --- PASS: TestMA1827NativeLocatorArena/dead=50/pair=0/mode=0 (0.17s)
+=== RUN   TestMA1827LocatorArenaMatches
+    ma1827_test.go:154: MA1827 row n=4096 overlap=0 retire=false pair=0 arm=0 ns_op=1319326 bytes_op=913800 alloc_op=6 primaries=16384 duplicates=0
+    ma1827_test.go:154: MA1827 row n=32768 overlap=0 retire=false pair=0 arm=0 ns_op=12404280 bytes_op=7250312 alloc_op=6 primaries=131072 duplicates=0
+    ma1827_test.go:154: MA1827 row n=32768 overlap=50 retire=false pair=0 arm=0 ns_op=8419233 bytes_op=7061896 alloc_op=6 primaries=81872 duplicates=49200
+    ma1827_test.go:154: MA1827 row n=32768 overlap=95 retire=false pair=0 arm=0 ns_op=10675427 bytes_op=6939016 alloc_op=6 primaries=37673 duplicates=93399
+    ma1827_test.go:154: MA1827 row n=32768 overlap=95 retire=true pair=0 arm=0 ns_op=8542896 bytes_op=10346888 alloc_op=7 primaries=34403 duplicates=31133
+--- PASS: TestMA1827LocatorArenaMatches (0.47s)
+=== RUN   TestDF45ProducerIdentity
+--- PASS: TestDF45ProducerIdentity (3.82s)
+=== RUN   TestFB03_LocMergeModel
+--- PASS: TestFB03_LocMergeModel (6.00s)
+=== RUN   TestFB03_LocMergeSegments
+--- PASS: TestFB03_LocMergeSegments (0.22s)
+=== RUN   TestFB03_LocBackgroundMerge
+--- PASS: TestFB03_LocBackgroundMerge (1.20s)
+=== RUN   TestRepack_DuplicatePackedLocations
+--- PASS: TestRepack_DuplicatePackedLocations (0.09s)
+PASS
+ok  	zeros3	12.612s

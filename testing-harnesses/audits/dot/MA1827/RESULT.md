@@ -1,0 +1,5 @@
+# MA1827: qualified single arena for large resident locator merges
+
+Standalone patch on DF79 `22ab85f50dd6e1d7c6a92a99bb0d6b90ff62caf1`, engine blob `5823528b8c2670ef6a7b602fae92f91b3bad5fd9`. Use one arena for forward primaries and backward duplicates, restore exact duplicate order, and trim real slack only. Large fully resident inputs select the arena; small and nonresident inputs retain the original behavior. Exact record ordering, logical-size clash handling, retention checks, filter contents and lookup indexing remain unchanged. No persisted index format change.
+
+MA1822 measured large savings on duplicate-heavy merge helpers. Real native MA1825 repack exercised tens of thousands of duplicate locator records and cut full allocated bytes ~9.6–9.9% with exact same copy counts, pack lengths and signed restored ranges. This clean patch matched the old direct index model and passed actual native repack, retired-record, duplicate, and background-merge tests: seven focused, six race, exact zero-fuzz apply, and Linux amd64/arm64. One producer source stamp only. No whole-repack timing claim.

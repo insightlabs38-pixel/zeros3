@@ -1,0 +1,77 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -5050,7 +5050,7 @@
+ 		uniq bool // a level's primaries: digests strictly increasing
+ 	}
+ 	runs := make([]run, 0, 2*len(levels))
+-	total := 0
++	total, residentRows := 0, 0
+ 	for _, ix := range levels {
+ 		if len(ix.recs) > 0 {
+ 			runs = append(runs, run{ix.recs, true})
+@@ -5059,8 +5059,16 @@
+ 			runs = append(runs, run{ix.dups, false})
+ 		}
+ 		total += ix.size()
++		residentRows += len(ix.recs) + len(ix.dups)
+ 	}
+ 	out := &locIndex{recs: make([]locRec, 0, total)}
++	// Fixed-size sharing is only for a large merge of fully resident rows.
++	useSlab := total >= 8192 && total == residentRows
++	var slab []locRec
++	dupAt := total
++	if useSlab {
++		slab = out.recs[:total]
++	}
+ 	dropped := 0
+ 	emit := func(r *locRec) {
+ 		if gone != nil && gone(r) {
+@@ -5071,7 +5079,12 @@
+ 			if out.recs[n-1].logical() != r.logical() {
+ 				onClash(&out.recs[n-1], r)
+ 			} else {
+-				out.dups = append(out.dups, *r)
++				if useSlab {
++					dupAt--
++					slab[dupAt] = *r
++				} else {
++					out.dups = append(out.dups, *r)
++				}
+ 			}
+ 			return
+ 		}
+@@ -5127,7 +5140,24 @@
+ 			runs[k].recs = r[n:]
+ 		}
+ 	}
+-	if cap(out.recs)-len(out.recs) > len(out.recs)/16+64 {
++	if useSlab {
++		n := len(out.recs)
++		if dupAt < len(slab) {
++			out.dups = slab[dupAt:len(slab):len(slab)]
++			slices.Reverse(out.dups)
++		}
++		if dupAt-n > (n+len(out.dups))/16+64 {
++			compact := make([]locRec, n+len(out.dups))
++			copy(compact, out.recs)
++			copy(compact[n:], out.dups)
++			out.recs = compact[:n:n]
++			if n < len(compact) {
++				out.dups = compact[n:len(compact):len(compact)]
++			}
++		} else {
++			out.recs = out.recs[:n:n]
++		}
++	} else if cap(out.recs)-len(out.recs) > len(out.recs)/16+64 {
+ 		out.recs = slices.Clip(append(make([]locRec, 0, len(out.recs)), out.recs...))
+ 	}
+ 	if dropped > 0 {
+@@ -105916,7 +105946,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1f22c2ed799a891ce982ca1ca1291701b654ff65c1ce12182f549619663dda5e"
++const rgProducerSource = "04bd8b310c45ad03c7b13a3cc97a2ceb1a592ef906063e08bfbd4b10a5a109b2"
+ 
+ // END rgProducerSource
+ 
