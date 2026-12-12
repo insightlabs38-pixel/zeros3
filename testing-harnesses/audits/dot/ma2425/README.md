@@ -1,0 +1,6 @@
+# MA2425: avoid traversing known-empty bitmap words after a sparse part cursor
+
+The current bit enumeration scans the fixed bitmap from word zero even though it set no part below the exclusive marker. Test starting at the first potentially eligible word and keep all existing validation and lookahead unchanged. Compare this independent mechanic with the old map-sort selector and the unchanged bitmap for threshold, sparse, dense, early, late, and past-last control shapes. This is the method layer; signed matching and tail trials remain separate.
+
+## Result
+All 672 combinations of roster, clustering, exclusive marker and page size matched the original bitmap and stock order/markers. Five native repetitions per mode included Store.mu for every selector. At 129 parts the late and middle reductions were only 1.1% and 1.3% versus the existing bitmap; across lanes the change ranged from about 5% faster to 3.4% slower. Allocations were exactly unchanged versus bitmap. The bitmap itself remained faster than stock sort in all eight tested method lanes, including at 129 entries (2.18→1.36 µs at the middle cursor). This does not explain the 129-part signed tail and does not justify promoting a bitmap-walk micro-change or raising the threshold from method data alone. Keep the clean pagination variant, investigate the XML layer independently.
