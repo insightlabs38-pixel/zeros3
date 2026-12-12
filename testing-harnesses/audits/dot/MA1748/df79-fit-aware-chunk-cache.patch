@@ -1,0 +1,54 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -54375,6 +54375,13 @@
+ 	return c
+ }
+ 
++const chunkCacheEntryOverhead = 128
++
++// canFit tests the same immutable shard limit used by insertion.
++func (c *chunkCache) canFit(length int64) bool {
++	return c.enabled() && length > 0 && length <= c.budget/chunkCacheShards-chunkCacheEntryOverhead
++}
++
+ func (c *chunkCache) enabled() bool { return c != nil && c.budget > 0 }
+ 
+ func (c *chunkCache) shard(sum *[32]byte) *chunkCacheShard {
+@@ -54440,7 +54447,7 @@
+ // offerAs is offer for a read of the manifest with journal digest tag that began under authority generation
+ // agen (DF50).
+ func (c *chunkCache) offerAs(sum *[32]byte, data []byte, epoch uint64, tag [32]byte, agen uint64) {
+-	if !c.enabled() || len(data) == 0 {
++	if !c.canFit(int64(len(data))) {
+ 		return
+ 	}
+ 	sh := c.shard(sum)
+@@ -54473,7 +54480,7 @@
+ 		sh.mu.Unlock()
+ 		return
+ 	}
+-	ev, stored, _, _ := sh.insertLocked(*sum, cp, int64(len(cp))+128, sh.gen)
++	ev, stored, _, _ := sh.insertLocked(*sum, cp, int64(len(cp))+chunkCacheEntryOverhead, sh.gen)
+ 	if stored {
+ 		e := sh.m[*sum]
+ 		e.tag, e.agen = tag, agen
+@@ -55089,8 +55096,8 @@
+ 	if loc, ok := m.primary(sum, length); !ok || !m.pr.st.spanReadable(loc) {
+ 		return nil, false
+ 	}
+-	if _, ok := m.cc.get(&sum); ok || m.admit && m.cc.repeat(&sum) {
+-		return nil, false // cached, or read recently: the whole read lets the cache admit it
++	if _, ok := m.cc.get(&sum); ok || m.admit && m.cc.canFit(length) && m.cc.repeat(&sum) {
++		return nil, false // cached, or a repeated whole chunk could enter the cache
+ 	}
+ 	m.prefetchRemote(i) // the range's other chunks travel with this one
+ 	data, at, whole, err := m.s.casReadSpan(sum, length, lo, hi-lo, nil)
+@@ -105916,7 +105923,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1f22c2ed799a891ce982ca1ca1291701b654ff65c1ce12182f549619663dda5e"
++const rgProducerSource = "4151557b3f98fa6d74b50ecaa92816ec1194cdcd18dabc7095c6644e4f2212a0"
+ 
+ // END rgProducerSource
+ 

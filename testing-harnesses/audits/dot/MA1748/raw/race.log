@@ -1,0 +1,16 @@
+=== RUN   TestMA1748ChunkCacheFitBoundary
+--- PASS: TestMA1748ChunkCacheFitBoundary (0.00s)
+=== RUN   TestMA1748SmallCacheBlockedRangeStaysPartial
+--- PASS: TestMA1748SmallCacheBlockedRangeStaysPartial (1.29s)
+=== RUN   TestB5RepeatedSpanAdmits
+--- PASS: TestB5RepeatedSpanAdmits (1.61s)
+=== RUN   TestDF23NativeRemoteSpans
+2026/12/11 20:17:47 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/11 20:17:47 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/11 20:17:47 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/11 20:18:11 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/11 20:18:11 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_df23_codec_test.go:373: LZRC 4 KiB range: 26112 remote bytes per read
+--- PASS: TestDF23NativeRemoteSpans (25.56s)
+PASS
+ok  	zeros3	29.490s
