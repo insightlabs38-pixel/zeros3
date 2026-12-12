@@ -1,0 +1,22 @@
+=== RUN   TestMA2013VerifyDiskAdmissionAndHotDemand
+    ma2013_test.go:111: MA2013 row whole-set-fits rep=0 mode=0 verify_gets=7 verify_wire=3633736 verify_disk_writes=220 verify_ns=23321692 hot_gets=0 hot_wire=0 hot_diskhits=2
+    ma2013_test.go:111: MA2013 row whole-set-fits rep=0 mode=1 verify_gets=40 verify_wire=7025224 verify_disk_writes=211 verify_ns=23019796 hot_gets=0 hot_wire=0 hot_diskhits=2
+    ma2013_test.go:111: MA2013 row whole-set-fits rep=0 mode=2 verify_gets=40 verify_wire=7123528 verify_disk_writes=0 verify_ns=21357283 hot_gets=0 hot_wire=0 hot_diskhits=2
+    ma2013_test.go:111: MA2013 row whole-set-fits rep=1 mode=1 verify_gets=40 verify_wire=7041608 verify_disk_writes=212 verify_ns=26366445 hot_gets=0 hot_wire=0 hot_diskhits=2
+    ma2013_test.go:111: MA2013 row whole-set-fits rep=1 mode=2 verify_gets=40 verify_wire=7156296 verify_disk_writes=0 verify_ns=23520806 hot_gets=0 hot_wire=0 hot_diskhits=2
+    ma2013_test.go:111: MA2013 row whole-set-fits rep=1 mode=0 verify_gets=7 verify_wire=3633736 verify_disk_writes=220 verify_ns=17832442 hot_gets=0 hot_wire=0 hot_diskhits=2
+    ma2013_test.go:111: MA2013 row whole-set-fits rep=2 mode=2 verify_gets=40 verify_wire=7041608 verify_disk_writes=0 verify_ns=22223996 hot_gets=0 hot_wire=0 hot_diskhits=2
+    ma2013_test.go:111: MA2013 row whole-set-fits rep=2 mode=0 verify_gets=7 verify_wire=3633736 verify_disk_writes=220 verify_ns=15257776 hot_gets=0 hot_wire=0 hot_diskhits=2
+    ma2013_test.go:111: MA2013 row whole-set-fits rep=2 mode=1 verify_gets=40 verify_wire=7057992 verify_disk_writes=213 verify_ns=24947023 hot_gets=0 hot_wire=0 hot_diskhits=2
+    ma2013_test.go:111: MA2013 row overflow rep=0 mode=0 verify_gets=176 verify_wire=30418864 verify_disk_writes=1846 verify_ns=85808554 hot_gets=2 hot_wire=32768 hot_diskhits=0
+    ma2013_test.go:111: MA2013 row overflow rep=0 mode=1 verify_gets=190 verify_wire=31631270 verify_disk_writes=1031 verify_ns=65241148 hot_gets=2 hot_wire=32768 hot_diskhits=0
+    ma2013_test.go:111: MA2013 row overflow rep=0 mode=2 verify_gets=197 verify_wire=32614320 verify_disk_writes=0 verify_ns=53519886 hot_gets=0 hot_wire=0 hot_diskhits=2
+    ma2013_test.go:111: MA2013 row overflow rep=1 mode=1 verify_gets=197 verify_wire=32450480 verify_disk_writes=1082 verify_ns=58782325 hot_gets=2 hot_wire=32768 hot_diskhits=0
+    ma2013_test.go:111: MA2013 row overflow rep=1 mode=2 verify_gets=190 verify_wire=31778736 verify_disk_writes=0 verify_ns=46680503 hot_gets=0 hot_wire=0 hot_diskhits=2
+    ma2013_test.go:111: MA2013 row overflow rep=1 mode=0 verify_gets=178 verify_wire=30631856 verify_disk_writes=1859 verify_ns=57817129 hot_gets=2 hot_wire=32768 hot_diskhits=0
+    ma2013_test.go:111: MA2013 row overflow rep=2 mode=2 verify_gets=197 verify_wire=32548784 verify_disk_writes=0 verify_ns=154210531 hot_gets=0 hot_wire=0 hot_diskhits=2
+    ma2013_test.go:111: MA2013 row overflow rep=2 mode=0 verify_gets=179 verify_wire=30664624 verify_disk_writes=1861 verify_ns=74487313 hot_gets=2 hot_wire=32768 hot_diskhits=0
+    ma2013_test.go:111: MA2013 row overflow rep=2 mode=1 verify_gets=182 verify_wire=31025072 verify_disk_writes=993 verify_ns=65489569 hot_gets=2 hot_wire=32768 hot_diskhits=0
+--- PASS: TestMA2013VerifyDiskAdmissionAndHotDemand (5.15s)
+PASS
+ok  	zeros3	5.157s
