@@ -1,0 +1,34 @@
+=== RUN   TestMA1915SketchScratchCohorts
+=== RUN   TestMA1915SketchScratchCohorts/small
+    ma1915_test.go:113: MA1915 row shape=small mode=0 rep=0 objects=320 runs=1 alloc=2790192 cpu_ns=19433000 wall_ns=21312750
+    ma1915_test.go:113: MA1915 row shape=small mode=1 rep=0 objects=320 runs=1 alloc=4729568 cpu_ns=19421000 wall_ns=21216024
+    ma1915_test.go:113: MA1915 row shape=small mode=1 rep=1 objects=320 runs=1 alloc=1687392 cpu_ns=16723000 wall_ns=19734489
+    ma1915_test.go:113: MA1915 row shape=small mode=0 rep=1 objects=320 runs=1 alloc=2670432 cpu_ns=18163000 wall_ns=20645323
+    ma1915_test.go:113: MA1915 row shape=small mode=0 rep=2 objects=320 runs=1 alloc=2671232 cpu_ns=15393000 wall_ns=17970216
+    ma1915_test.go:113: MA1915 row shape=small mode=1 rep=2 objects=320 runs=1 alloc=1687392 cpu_ns=16652000 wall_ns=19177308
+    ma1915_test.go:113: MA1915 row shape=small mode=1 rep=3 objects=320 runs=1 alloc=1687392 cpu_ns=14733000 wall_ns=16974243
+    ma1915_test.go:113: MA1915 row shape=small mode=0 rep=3 objects=320 runs=1 alloc=2670432 cpu_ns=15804000 wall_ns=17893540
+=== RUN   TestMA1915SketchScratchCohorts/wide
+    ma1915_test.go:113: MA1915 row shape=wide mode=0 rep=0 objects=10 runs=1 alloc=6864960 cpu_ns=49415000 wall_ns=50049622
+    ma1915_test.go:113: MA1915 row shape=wide mode=1 rep=0 objects=10 runs=1 alloc=6316440 cpu_ns=41953000 wall_ns=43801555
+    ma1915_test.go:113: MA1915 row shape=wide mode=1 rep=1 objects=10 runs=1 alloc=2961568 cpu_ns=36750000 wall_ns=40123674
+    ma1915_test.go:113: MA1915 row shape=wide mode=0 rep=1 objects=10 runs=1 alloc=2966960 cpu_ns=36478000 wall_ns=39744722
+    ma1915_test.go:113: MA1915 row shape=wide mode=0 rep=2 objects=10 runs=1 alloc=2967760 cpu_ns=37004000 wall_ns=40075241
+    ma1915_test.go:113: MA1915 row shape=wide mode=1 rep=2 objects=10 runs=1 alloc=2966960 cpu_ns=38251000 wall_ns=40731051
+    ma1915_test.go:113: MA1915 row shape=wide mode=1 rep=3 objects=10 runs=1 alloc=2966960 cpu_ns=37094000 wall_ns=40058841
+    ma1915_test.go:113: MA1915 row shape=wide mode=0 rep=3 objects=10 runs=1 alloc=2967760 cpu_ns=38124000 wall_ns=41001900
+=== RUN   TestMA1915SketchScratchCohorts/mixed
+    ma1915_test.go:113: MA1915 row shape=mixed mode=0 rep=0 objects=320 runs=1 alloc=7511472 cpu_ns=60791000 wall_ns=63061586
+    ma1915_test.go:113: MA1915 row shape=mixed mode=1 rep=0 objects=320 runs=1 alloc=13599560 cpu_ns=69618000 wall_ns=72682385
+    ma1915_test.go:113: MA1915 row shape=mixed mode=1 rep=1 objects=320 runs=1 alloc=3814144 cpu_ns=49329000 wall_ns=53012984
+    ma1915_test.go:113: MA1915 row shape=mixed mode=0 rep=1 objects=320 runs=1 alloc=4010512 cpu_ns=56578000 wall_ns=58906880
+    ma1915_test.go:113: MA1915 row shape=mixed mode=0 rep=2 objects=320 runs=1 alloc=3806728 cpu_ns=46215000 wall_ns=49022083
+    ma1915_test.go:113: MA1915 row shape=mixed mode=1 rep=2 objects=320 runs=1 alloc=4064264 cpu_ns=46497000 wall_ns=49561347
+    ma1915_test.go:113: MA1915 row shape=mixed mode=1 rep=3 objects=320 runs=1 alloc=4078744 cpu_ns=49198000 wall_ns=70740128
+    ma1915_test.go:113: MA1915 row shape=mixed mode=0 rep=3 objects=320 runs=1 alloc=4001544 cpu_ns=50005000 wall_ns=51981291
+--- PASS: TestMA1915SketchScratchCohorts (1.60s)
+    --- PASS: TestMA1915SketchScratchCohorts/small (0.39s)
+    --- PASS: TestMA1915SketchScratchCohorts/wide (0.44s)
+    --- PASS: TestMA1915SketchScratchCohorts/mixed (0.77s)
+PASS
+ok  	command-line-arguments	1.612s
