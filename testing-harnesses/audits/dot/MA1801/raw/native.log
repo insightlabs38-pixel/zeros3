@@ -1,0 +1,75 @@
+=== RUN   TestMA1801StageBudgetPlateau
+=== RUN   TestMA1801StageBudgetPlateau/stage=3145728/compress=false/live=99/source=false/rep=0/mode=0
+    ma1801_test.go:139: MA1801 row budget=3145728 compress=false live=99 source=false repeat=0 mode=0 charged=18929664 before=49831936 after=49831936 written=0 retired=0 defer="replacement packs exceed the online staging byte budget"
+=== RUN   TestMA1801StageBudgetPlateau/stage=3145728/compress=false/live=99/source=false/rep=0/mode=1
+    ma1801_test.go:139: MA1801 row budget=3145728 compress=false live=99 source=false repeat=0 mode=1 charged=9465560 before=49831936 after=42336256 written=1970441 retired=1 defer=""
+=== RUN   TestMA1801StageBudgetPlateau/stage=3145728/compress=false/live=99/source=false/rep=1/mode=1
+    ma1801_test.go:139: MA1801 row budget=3145728 compress=false live=99 source=false repeat=1 mode=1 charged=9465560 before=49831936 after=42336256 written=1970441 retired=1 defer=""
+=== RUN   TestMA1801StageBudgetPlateau/stage=3145728/compress=false/live=99/source=false/rep=1/mode=0
+    ma1801_test.go:139: MA1801 row budget=3145728 compress=false live=99 source=false repeat=1 mode=0 charged=18929664 before=49831936 after=49831936 written=0 retired=0 defer="replacement packs exceed the online staging byte budget"
+=== RUN   TestMA1801StageBudgetPlateau/stage=3145728/compress=false/live=99/source=true/rep=0/mode=0
+    ma1801_test.go:139: MA1801 row budget=3145728 compress=false live=99 source=true repeat=0 mode=0 charged=14299065 before=36556800 after=36556800 written=0 retired=0 defer="replacement packs exceed the online staging byte budget"
+=== RUN   TestMA1801StageBudgetPlateau/stage=3145728/compress=false/live=99/source=true/rep=0/mode=1
+    ma1801_test.go:139: MA1801 row budget=3145728 compress=false live=99 source=true repeat=0 mode=1 charged=11147444 before=36556800 after=28524544 written=3127227 retired=2 defer=""
+=== RUN   TestMA1801StageBudgetPlateau/stage=3145728/compress=false/live=99/source=true/rep=1/mode=1
+    ma1801_test.go:139: MA1801 row budget=3145728 compress=false live=99 source=true repeat=1 mode=1 charged=11147444 before=36556800 after=28524544 written=3127227 retired=2 defer=""
+=== RUN   TestMA1801StageBudgetPlateau/stage=3145728/compress=false/live=99/source=true/rep=1/mode=0
+    ma1801_test.go:139: MA1801 row budget=3145728 compress=false live=99 source=true repeat=1 mode=0 charged=14299065 before=36556800 after=36556800 written=0 retired=0 defer="replacement packs exceed the online staging byte budget"
+=== RUN   TestMA1801StageBudgetPlateau/stage=7340032/compress=false/live=100/source=false/rep=0/mode=0
+    ma1801_test.go:139: MA1801 row budget=7340032 compress=false live=100 source=false repeat=0 mode=0 charged=23661496 before=49831936 after=49831936 written=0 retired=0 defer="replacement packs exceed the online staging byte budget"
+=== RUN   TestMA1801StageBudgetPlateau/stage=7340032/compress=false/live=100/source=false/rep=0/mode=1
+    ma1801_test.go:139: MA1801 row budget=7340032 compress=false live=100 source=false repeat=0 mode=1 charged=18929664 before=49831936 after=34836480 written=3940698 retired=2 defer=""
+=== RUN   TestMA1801StageBudgetPlateau/stage=7340032/compress=false/live=100/source=false/rep=1/mode=1
+    ma1801_test.go:139: MA1801 row budget=7340032 compress=false live=100 source=false repeat=1 mode=1 charged=18929664 before=49831936 after=34836480 written=3940698 retired=2 defer=""
+=== RUN   TestMA1801StageBudgetPlateau/stage=7340032/compress=false/live=100/source=false/rep=1/mode=0
+    ma1801_test.go:139: MA1801 row budget=7340032 compress=false live=100 source=false repeat=1 mode=0 charged=23661496 before=49831936 after=49831936 written=0 retired=0 defer="replacement packs exceed the online staging byte budget"
+=== RUN   TestMA1801StageBudgetPlateau/stage=7340032/compress=false/live=100/source=true/rep=0/mode=0
+    ma1801_test.go:139: MA1801 row budget=7340032 compress=false live=100 source=true repeat=0 mode=0 charged=18071138 before=36556800 after=36556800 written=0 retired=0 defer="replacement packs exceed the online staging byte budget"
+=== RUN   TestMA1801StageBudgetPlateau/stage=7340032/compress=false/live=100/source=true/rep=0/mode=1
+    ma1801_test.go:139: MA1801 row budget=7340032 compress=false live=100 source=true repeat=0 mode=1 charged=14299065 before=36556800 after=26652672 written=4411006 retired=3 defer=""
+=== RUN   TestMA1801StageBudgetPlateau/stage=7340032/compress=false/live=100/source=true/rep=1/mode=1
+    ma1801_test.go:139: MA1801 row budget=7340032 compress=false live=100 source=true repeat=1 mode=1 charged=14299065 before=36556800 after=26652672 written=4411006 retired=3 defer=""
+=== RUN   TestMA1801StageBudgetPlateau/stage=7340032/compress=false/live=100/source=true/rep=1/mode=0
+    ma1801_test.go:139: MA1801 row budget=7340032 compress=false live=100 source=true repeat=1 mode=0 charged=18071138 before=36556800 after=36556800 written=0 retired=0 defer="replacement packs exceed the online staging byte budget"
+=== RUN   TestMA1801StageBudgetPlateau/stage=3145728/compress=true/live=99/source=false/rep=0/mode=0
+    ma1801_test.go:139: MA1801 row budget=3145728 compress=true live=99 source=false repeat=0 mode=0 charged=18929664 before=49831936 after=49831936 written=0 retired=0 defer="replacement packs exceed the online staging byte budget"
+=== RUN   TestMA1801StageBudgetPlateau/stage=3145728/compress=true/live=99/source=false/rep=0/mode=1
+    ma1801_test.go:139: MA1801 row budget=3145728 compress=true live=99 source=false repeat=0 mode=1 charged=18929664 before=49831936 after=49831936 written=0 retired=0 defer="replacement packs exceed the online staging byte budget"
+=== RUN   TestMA1801StageBudgetPlateau/stage=3145728/compress=true/live=99/source=false/rep=1/mode=1
+    ma1801_test.go:139: MA1801 row budget=3145728 compress=true live=99 source=false repeat=1 mode=1 charged=18929664 before=49831936 after=49831936 written=0 retired=0 defer="replacement packs exceed the online staging byte budget"
+=== RUN   TestMA1801StageBudgetPlateau/stage=3145728/compress=true/live=99/source=false/rep=1/mode=0
+    ma1801_test.go:139: MA1801 row budget=3145728 compress=true live=99 source=false repeat=1 mode=0 charged=18929664 before=49831936 after=49831936 written=0 retired=0 defer="replacement packs exceed the online staging byte budget"
+=== RUN   TestMA1801StageBudgetPlateau/stage=3145728/compress=true/live=99/source=true/rep=0/mode=0
+    ma1801_test.go:139: MA1801 row budget=3145728 compress=true live=99 source=true repeat=0 mode=0 charged=14299065 before=36556800 after=22925312 written=683886 retired=3 defer=""
+=== RUN   TestMA1801StageBudgetPlateau/stage=3145728/compress=true/live=99/source=true/rep=0/mode=1
+    ma1801_test.go:139: MA1801 row budget=3145728 compress=true live=99 source=true repeat=0 mode=1 charged=14299065 before=36556800 after=22925312 written=683886 retired=3 defer=""
+=== RUN   TestMA1801StageBudgetPlateau/stage=3145728/compress=true/live=99/source=true/rep=1/mode=1
+    ma1801_test.go:139: MA1801 row budget=3145728 compress=true live=99 source=true repeat=1 mode=1 charged=14299065 before=36556800 after=22925312 written=683886 retired=3 defer=""
+=== RUN   TestMA1801StageBudgetPlateau/stage=3145728/compress=true/live=99/source=true/rep=1/mode=0
+    ma1801_test.go:139: MA1801 row budget=3145728 compress=true live=99 source=true repeat=1 mode=0 charged=14299065 before=36556800 after=22925312 written=683886 retired=3 defer=""
+--- PASS: TestMA1801StageBudgetPlateau (12.49s)
+    --- PASS: TestMA1801StageBudgetPlateau/stage=3145728/compress=false/live=99/source=false/rep=0/mode=0 (0.52s)
+    --- PASS: TestMA1801StageBudgetPlateau/stage=3145728/compress=false/live=99/source=false/rep=0/mode=1 (0.51s)
+    --- PASS: TestMA1801StageBudgetPlateau/stage=3145728/compress=false/live=99/source=false/rep=1/mode=1 (0.65s)
+    --- PASS: TestMA1801StageBudgetPlateau/stage=3145728/compress=false/live=99/source=false/rep=1/mode=0 (0.53s)
+    --- PASS: TestMA1801StageBudgetPlateau/stage=3145728/compress=false/live=99/source=true/rep=0/mode=0 (0.40s)
+    --- PASS: TestMA1801StageBudgetPlateau/stage=3145728/compress=false/live=99/source=true/rep=0/mode=1 (0.41s)
+    --- PASS: TestMA1801StageBudgetPlateau/stage=3145728/compress=false/live=99/source=true/rep=1/mode=1 (0.39s)
+    --- PASS: TestMA1801StageBudgetPlateau/stage=3145728/compress=false/live=99/source=true/rep=1/mode=0 (0.74s)
+    --- PASS: TestMA1801StageBudgetPlateau/stage=7340032/compress=false/live=100/source=false/rep=0/mode=0 (0.49s)
+    --- PASS: TestMA1801StageBudgetPlateau/stage=7340032/compress=false/live=100/source=false/rep=0/mode=1 (0.47s)
+    --- PASS: TestMA1801StageBudgetPlateau/stage=7340032/compress=false/live=100/source=false/rep=1/mode=1 (0.56s)
+    --- PASS: TestMA1801StageBudgetPlateau/stage=7340032/compress=false/live=100/source=false/rep=1/mode=0 (0.78s)
+    --- PASS: TestMA1801StageBudgetPlateau/stage=7340032/compress=false/live=100/source=true/rep=0/mode=0 (0.39s)
+    --- PASS: TestMA1801StageBudgetPlateau/stage=7340032/compress=false/live=100/source=true/rep=0/mode=1 (0.39s)
+    --- PASS: TestMA1801StageBudgetPlateau/stage=7340032/compress=false/live=100/source=true/rep=1/mode=1 (0.40s)
+    --- PASS: TestMA1801StageBudgetPlateau/stage=7340032/compress=false/live=100/source=true/rep=1/mode=0 (0.40s)
+    --- PASS: TestMA1801StageBudgetPlateau/stage=3145728/compress=true/live=99/source=false/rep=0/mode=0 (0.86s)
+    --- PASS: TestMA1801StageBudgetPlateau/stage=3145728/compress=true/live=99/source=false/rep=0/mode=1 (0.46s)
+    --- PASS: TestMA1801StageBudgetPlateau/stage=3145728/compress=true/live=99/source=false/rep=1/mode=1 (0.47s)
+    --- PASS: TestMA1801StageBudgetPlateau/stage=3145728/compress=true/live=99/source=false/rep=1/mode=0 (0.46s)
+    --- PASS: TestMA1801StageBudgetPlateau/stage=3145728/compress=true/live=99/source=true/rep=0/mode=0 (0.79s)
+    --- PASS: TestMA1801StageBudgetPlateau/stage=3145728/compress=true/live=99/source=true/rep=0/mode=1 (0.52s)
+    --- PASS: TestMA1801StageBudgetPlateau/stage=3145728/compress=true/live=99/source=true/rep=1/mode=1 (0.46s)
+    --- PASS: TestMA1801StageBudgetPlateau/stage=3145728/compress=true/live=99/source=true/rep=1/mode=0 (0.42s)
+PASS
