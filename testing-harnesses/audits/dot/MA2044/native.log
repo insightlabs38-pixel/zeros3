@@ -1,0 +1,28 @@
+=== RUN   TestMA2044FirstSignedReadOverfullPersistentCache
+=== RUN   TestMA2044FirstSignedReadOverfullPersistentCache/overfull-1024-r0-bfalse
+    ma2044_test.go:91: MA2044 row files=1024 rep=0 batch=false scans=564 evictions=564 bytes_after=1900552 get_bytes=16384 cold_ns=163617403
+=== RUN   TestMA2044FirstSignedReadOverfullPersistentCache/overfull-1024-r0-btrue
+    ma2044_test.go:91: MA2044 row files=1024 rep=0 batch=true scans=9 evictions=564 bytes_after=1900552 get_bytes=16384 cold_ns=10499756
+=== RUN   TestMA2044FirstSignedReadOverfullPersistentCache/overfull-1024-r1-btrue
+    ma2044_test.go:91: MA2044 row files=1024 rep=1 batch=true scans=9 evictions=564 bytes_after=1900552 get_bytes=16384 cold_ns=15913516
+=== RUN   TestMA2044FirstSignedReadOverfullPersistentCache/overfull-1024-r1-bfalse
+    ma2044_test.go:91: MA2044 row files=1024 rep=1 batch=false scans=564 evictions=564 bytes_after=1900552 get_bytes=16384 cold_ns=159161940
+=== RUN   TestMA2044FirstSignedReadOverfullPersistentCache/overfull-4096-r0-bfalse
+    ma2044_test.go:91: MA2044 row files=4096 rep=0 batch=false scans=2253 evictions=2253 bytes_after=7565320 get_bytes=16384 cold_ns=3363185667
+=== RUN   TestMA2044FirstSignedReadOverfullPersistentCache/overfull-4096-r0-btrue
+    ma2044_test.go:91: MA2044 row files=4096 rep=0 batch=true scans=36 evictions=2253 bytes_after=7565320 get_bytes=16384 cold_ns=68513706
+=== RUN   TestMA2044FirstSignedReadOverfullPersistentCache/overfull-4096-r1-btrue
+    ma2044_test.go:91: MA2044 row files=4096 rep=1 batch=true scans=36 evictions=2253 bytes_after=7565320 get_bytes=16384 cold_ns=64553452
+=== RUN   TestMA2044FirstSignedReadOverfullPersistentCache/overfull-4096-r1-bfalse
+    ma2044_test.go:91: MA2044 row files=4096 rep=1 batch=false scans=2253 evictions=2253 bytes_after=7565320 get_bytes=16384 cold_ns=3321012849
+--- PASS: TestMA2044FirstSignedReadOverfullPersistentCache (10.37s)
+    --- PASS: TestMA2044FirstSignedReadOverfullPersistentCache/overfull-1024-r0-bfalse (1.11s)
+    --- PASS: TestMA2044FirstSignedReadOverfullPersistentCache/overfull-1024-r0-btrue (0.31s)
+    --- PASS: TestMA2044FirstSignedReadOverfullPersistentCache/overfull-1024-r1-btrue (0.30s)
+    --- PASS: TestMA2044FirstSignedReadOverfullPersistentCache/overfull-1024-r1-bfalse (0.42s)
+    --- PASS: TestMA2044FirstSignedReadOverfullPersistentCache/overfull-4096-r0-bfalse (3.70s)
+    --- PASS: TestMA2044FirstSignedReadOverfullPersistentCache/overfull-4096-r0-btrue (0.47s)
+    --- PASS: TestMA2044FirstSignedReadOverfullPersistentCache/overfull-4096-r1-btrue (0.39s)
+    --- PASS: TestMA2044FirstSignedReadOverfullPersistentCache/overfull-4096-r1-bfalse (3.67s)
+PASS
+ok  	zeros3	10.382s
