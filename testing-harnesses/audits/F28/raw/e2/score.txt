@@ -1,0 +1,70 @@
+
+[storage] train optimum 0.0625:32-0  hold optimum 0.0625:32-0
+  hold top5: 0.0625:32-0 +0.0%, 0.0625:24-0 +0.0%, 0.0625:24-8 +0.0%, 0.0625:24-4 +0.0%, 0.0625:16-4 +0.0%
+  default-feasible 0.25:16-16            -> 0.25:16-16     train regret    0.33%  hold regret    0.64%
+  calibrated model (0 evals)             -> 0.0625:32-0    train regret    0.00%  hold regret    0.00%
+  exhaustive train oracle (240 evals)    -> 0.0625:32-0    train regret    0.00%  hold regret    0.00%
+  random       N= 6  hold regret median    0.01%  p90     0.64%  infeasible  0.0%  (train median   0.01%)
+  coordinate   N= 6  hold regret median    0.01%  p90     0.64%  infeasible  0.0%  (train median   0.01%)
+  halving      N= 6  hold regret median    0.02%  p90    25.15%  infeasible  0.0%  (train median   0.01%)
+  model+local  N= 6  hold regret median    0.00%  p90     0.00%  infeasible  0.0%  (train median   0.00%)
+  random       N=12  hold regret median    0.01%  p90     0.01%  infeasible  0.0%  (train median   0.00%)
+  coordinate   N=12  hold regret median    0.01%  p90     0.64%  infeasible  0.0%  (train median   0.00%)
+  halving      N=12  hold regret median    0.01%  p90     0.64%  infeasible  0.0%  (train median   0.01%)
+  model+local  N=12  hold regret median    0.00%  p90     0.00%  infeasible  0.0%  (train median   0.00%)
+  random       N=24  hold regret median    0.00%  p90     0.01%  infeasible  0.0%  (train median   0.00%)
+  coordinate   N=24  hold regret median    0.00%  p90     0.64%  infeasible  0.0%  (train median   0.00%)
+  halving      N=24  hold regret median    0.01%  p90     0.64%  infeasible  0.0%  (train median   0.00%)
+  model+local  N=24  hold regret median    0.00%  p90     0.00%  infeasible  0.0%  (train median   0.00%)
+
+[balanced] train optimum 0.0625:32-0  hold optimum 0.0625:32-0
+  hold top5: 0.0625:32-0 +0.0%, 0.25:32-0 +0.6%, 0.25:24-4 +1.8%, 0.0625:24-0 +1.8%, 0.0625:24-8 +1.8%
+  default-feasible 0.25:16-16            -> 0.25:16-16     train regret    2.04%  hold regret    4.00%
+  calibrated model (0 evals)             -> 0.25:32-0      train regret    0.16%  hold regret    0.65%
+  exhaustive train oracle (240 evals)    -> 0.0625:32-0    train regret    0.00%  hold regret    0.00%
+  random       N= 6  hold regret median    4.00%  p90    10.93%  infeasible  0.0%  (train median   2.04%)
+  coordinate   N= 6  hold regret median    4.00%  p90     4.10%  infeasible  0.0%  (train median   2.04%)
+  halving      N= 6  hold regret median    7.54%  p90    24.39%  infeasible  0.0%  (train median   4.29%)
+  model+local  N= 6  hold regret median    0.65%  p90     2.07%  infeasible  0.0%  (train median   0.16%)
+  random       N=12  hold regret median    1.95%  p90     7.54%  infeasible  0.0%  (train median   0.83%)
+  coordinate   N=12  hold regret median    4.09%  p90     4.43%  infeasible  0.0%  (train median   2.04%)
+  halving      N=12  hold regret median    3.89%  p90    10.83%  infeasible  0.0%  (train median   2.02%)
+  model+local  N=12  hold regret median    0.65%  p90     2.07%  infeasible  0.0%  (train median   0.16%)
+  random       N=24  hold regret median    1.82%  p90     3.89%  infeasible  0.0%  (train median   0.59%)
+  coordinate   N=24  hold regret median    4.00%  p90     4.10%  infeasible  0.0%  (train median   2.04%)
+  halving      N=24  hold regret median    1.95%  p90     4.56%  infeasible  0.0%  (train median   0.97%)
+  model+local  N=24  hold regret median    0.65%  p90     2.07%  infeasible  0.0%  (train median   0.16%)
+
+[latency] train optimum off:32-0  hold optimum off:32-0
+  hold top5: off:32-0 +0.0%, off:24-4 +8.6%, off:24-8 +8.9%, off:24-0 +14.1%, off:16-4 +26.7%
+  default-feasible 0.25:16-16            -> 0.25:16-16     train regret     inf%  hold regret     inf%
+  calibrated model (0 evals)             -> off:32-0       train regret    0.00%  hold regret    0.00%
+  exhaustive train oracle (240 evals)    -> off:32-0       train regret    0.00%  hold regret    0.00%
+  random       N= 6  hold regret median  101.64%  p90      inf%  infeasible 49.4%  (train median  98.84%)
+  coordinate   N= 6  hold regret median   27.43%  p90    27.43%  infeasible  0.0%  (train median  21.00%)
+  halving      N= 6  hold regret median     inf%  p90      inf%  infeasible 68.6%  (train median    inf%)
+  model+local  N= 6  hold regret median    0.00%  p90    14.05%  infeasible  0.0%  (train median   0.00%)
+  random       N=12  hold regret median   27.21%  p90      inf%  infeasible 28.8%  (train median  19.05%)
+  coordinate   N=12  hold regret median   27.21%  p90    27.43%  infeasible  0.0%  (train median  19.05%)
+  halving      N=12  hold regret median  101.64%  p90      inf%  infeasible 50.0%  (train median  98.84%)
+  model+local  N=12  hold regret median    0.00%  p90    14.05%  infeasible  0.0%  (train median   0.00%)
+  random       N=24  hold regret median   14.05%  p90    29.91%  infeasible  7.4%  (train median  10.20%)
+  coordinate   N=24  hold regret median    8.94%  p90    27.43%  infeasible  0.0%  (train median   6.32%)
+  halving      N=24  hold regret median   27.43%  p90      inf%  infeasible 28.4%  (train median  21.00%)
+  model+local  N=24  hold regret median    0.00%  p90    14.05%  infeasible  0.0%  (train median   0.00%)
+A/A train def:16-0 vs 0.25:16-0 ops_per_s      median   4.9%  max   7.5%
+A/A train def:16-0 vs 0.25:16-0 cpu_us_per_op  median   3.7%  max   6.6%
+A/A train def:16-0 vs 0.25:16-0 p99_us         median   4.4%  max   6.8%
+A/A train def:16-0 vs 0.25:16-0 alloc_after    median   0.0%  max   0.0%
+A/A train def:16-0 vs 0.25:16-0 maint_cpu_s    median   0.8%  max   3.1%
+train default (32/32, over budget) storage   cost vs feasible optimum: +0.3%
+train default (32/32, over budget) balanced  cost vs feasible optimum: -0.0%
+train default (32/32, over budget) latency   cost vs feasible optimum: -3.8%
+A/A hold def:16-0 vs 0.25:16-0 ops_per_s      median  13.6%  max  14.7%
+A/A hold def:16-0 vs 0.25:16-0 cpu_us_per_op  median  10.1%  max  13.4%
+A/A hold def:16-0 vs 0.25:16-0 p99_us         median  15.0%  max  16.4%
+A/A hold def:16-0 vs 0.25:16-0 alloc_after    median   0.0%  max   0.0%
+A/A hold def:16-0 vs 0.25:16-0 maint_cpu_s    median   6.8%  max  11.6%
+hold default (32/32, over budget) storage   cost vs feasible optimum: +0.6%
+hold default (32/32, over budget) balanced  cost vs feasible optimum: +0.1%
+hold default (32/32, over budget) latency   cost vs feasible optimum: +22.9%
