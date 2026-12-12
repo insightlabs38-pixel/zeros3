@@ -1,0 +1,3 @@
+# LR737: six real releases and ordering sensitivity
+
+Use all six [official curl 8.19–8.24 release archives](https://curl.se/download/) to extend LR736 beyond adjacent pairs, scanning both the exact saved archives and their original tar bytes through the same pinned stock CDC. Feed complete ordered lists into DF87's exact planner in chronological, reverse and fixed mixed member order to vary logical-offset ties. Compare the native plan against the independently checked exact/size heuristics from LR736 at eight capacities. This controls ordering, not a claim that original releases constitute production snapshot history or that each decode maps to an I/O. Blank oracle values are capped searches, not gains. No engine changes.
