@@ -42,8 +42,9 @@ any confirmation family existed. Labels: MEASURED = engine run; MODELED = exact 
 - Granularity (MODELED, `raw/gran-dev.txt`, CDC + DEFLATE + 92 B/chunk + 8 B/ref): 4K vs 64K average cuts u-ext4 8.6 -> 5.5 MB,
   u-sqlite 26.5 -> 18.0, u-blk 36.5 -> 11.0; flat on real files (coll best at 16K, esbuild flat). Metadata at 4K: 1.1-1.2 MB per
   500 MB.
-- Extent-local update (MODELED, H5 HELD): changed 4K extents per version are 0.8% (blk), 1.3-1.9% (ext4), 25-29% (sqlite), 96%
-  (ins). Patch of changed extents matched against the previous version vs engine delta: c-blk 16K vs 591K, c-sqlite 353K vs
+- Extent-local update (MODELED, H5 PARTLY REJECTED): changed 4K extents per version are 0.8% (blk), 1.3-1.9% (ext4), 25-29% (sqlite), 96%
+  (ins). A plain zstd patch of changed extents (the frozen H5 form) vs engine delta: c-blk 399K vs 591K, c-sqlite 2163K vs
+  1010K (2.1x, fails the 1.5x rule), c-ins 1428K vs 76K. Matched against the previous version (variant added after the freeze): c-blk 16K vs 591K, c-sqlite 353K vs
   1010K, c-ext4 54K vs 33K, c-ins 359K vs 76K (shifting edits need CDC). The codec differs (zstd-19 long vs engine), so the
   byte win is an upper bound. The structural win is work: match 1-25% of bytes instead of whole objects.
 - Cross-object priming (MODELED, `raw/prime-*.txt`): coll objects >= 4 KiB compress 2.53 -> 1.41 MB with the most similar other
@@ -57,8 +58,9 @@ any confirmation family existed. Labels: MEASURED = engine run; MODELED = exact 
   blk 64.5x (generated duplicates); unsealed fastglob 16.4x, picomatch 21.2x, anyhow 25.5x (sealed: 6.6x, 7.3x, 7.4x).
 - H1 reuse: HELD on c-blk; identical digests on c-ext4, c-sqlite, c-oxlint with no speedup (path not taken), as on dev.
 - H2 seal floor: HELD. s4 fastglob 393 -> 163K, picomatch 512 -> 73K, anyhow 1302 -> 163K; p99 20/32/42 us vs 26/61/38.
+- H5 extent: frozen form holds on c-blk and c-ins, fails on c-sqlite; only the post-freeze base-matched variant beats the engine.
 - H3 record context: REJECTED (above). H4 dead >= 15% in two stores under strict defaults: REJECTED (c-repeat 25% only;
-  fastglob 30% only once sealed). H5 extent: HELD with the codec caveat.
+  fastglob 30% only once sealed).
 
 ## 5. Ranked outcomes
 Reusable general algorithms (object, file and block):
@@ -81,6 +83,8 @@ global 4K CDC for all data (metadata, no gain on real files); more solver work (
 ## Gaps
 - Extent update, lifetime placement, cross-object pairing and the XLL-style journal/manifest merge are modeled or measured via
   knobs only; none is implemented in the engine. No deep-policy confirmation. A/B is 3 pairs on one host.
+- Deviations from the freeze: extent.py's base-matched variant, prime.py's size bands and the bounded cache mode were added
+  after it; confirmation A/B used a rebuild that also carries the bounded mode (mode 3 code unchanged).
 - The patch was tested with 5 focused windowed tests only; fast, combined regression and authority lanes were not run.
 
 Layout: `code/` lab harness (`zeros3_f29lab_test.go.txt`, build tag f29lab), generators, fetchers, models; `raw/` summaries, A/B,
