@@ -1,0 +1,66 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA2400Partition/independent/0-2         	       3	  27549855 ns/op	     65536 parts	21031037 B/op	   66122 allocs/op
+BenchmarkMA2400Partition/independent/0-2         	       3	  28554463 ns/op	     65536 parts	21031037 B/op	   66122 allocs/op
+BenchmarkMA2400Partition/independent/0-2         	       3	  27708021 ns/op	     65536 parts	21031042 B/op	   66122 allocs/op
+BenchmarkMA2400Partition/independent/0-2         	       4	  28974546 ns/op	     65536 parts	21031036 B/op	   66122 allocs/op
+BenchmarkMA2400Partition/independent/0-2         	       4	  31342441 ns/op	     65536 parts	21031036 B/op	   66122 allocs/op
+BenchmarkMA2400Partition/independent/1-2         	      15	  17180594 ns/op	     65536 parts	 9365482 B/op	   65565 allocs/op
+BenchmarkMA2400Partition/independent/1-2         	      12	   9746705 ns/op	     65536 parts	 9365482 B/op	   65565 allocs/op
+BenchmarkMA2400Partition/independent/1-2         	      15	   8501955 ns/op	     65536 parts	 9365483 B/op	   65565 allocs/op
+BenchmarkMA2400Partition/independent/1-2         	      12	   8207537 ns/op	     65536 parts	 9365482 B/op	   65565 allocs/op
+BenchmarkMA2400Partition/independent/1-2         	      16	   8154964 ns/op	     65536 parts	 9365482 B/op	   65565 allocs/op
+BenchmarkMA2400Partition/independent/2-2         	      19	   5229653 ns/op	     65536 parts	 5133504 B/op	      28 allocs/op
+BenchmarkMA2400Partition/independent/2-2         	      20	   5932576 ns/op	     65536 parts	 5133509 B/op	      28 allocs/op
+BenchmarkMA2400Partition/independent/2-2         	      20	   5898240 ns/op	     65536 parts	 5133504 B/op	      28 allocs/op
+BenchmarkMA2400Partition/independent/2-2         	      20	  24809418 ns/op	     65536 parts	 5133504 B/op	      28 allocs/op
+BenchmarkMA2400Partition/independent/2-2         	      20	   5796897 ns/op	     65536 parts	 5133504 B/op	      28 allocs/op
+BenchmarkMA2400Partition/grouped/0-2             	       6	  15534090 ns/op	      8192 parts	 3409144 B/op	   24695 allocs/op
+BenchmarkMA2400Partition/grouped/0-2             	       6	  14127314 ns/op	      8192 parts	 3409144 B/op	   24695 allocs/op
+BenchmarkMA2400Partition/grouped/0-2             	       6	  15663391 ns/op	      8192 parts	 3409144 B/op	   24695 allocs/op
+BenchmarkMA2400Partition/grouped/0-2             	       7	  14557600 ns/op	      8192 parts	 3409146 B/op	   24695 allocs/op
+BenchmarkMA2400Partition/grouped/0-2             	       6	  15248033 ns/op	      8192 parts	 3409144 B/op	   24695 allocs/op
+BenchmarkMA2400Partition/grouped/1-2             	       8	  11701350 ns/op	      8192 parts	 1959912 B/op	   24596 allocs/op
+BenchmarkMA2400Partition/grouped/1-2             	       8	  11134227 ns/op	      8192 parts	 1959912 B/op	   24596 allocs/op
+BenchmarkMA2400Partition/grouped/1-2             	       8	  11825485 ns/op	      8192 parts	 1959914 B/op	   24596 allocs/op
+BenchmarkMA2400Partition/grouped/1-2             	       7	  11835608 ns/op	      8192 parts	 1959914 B/op	   24596 allocs/op
+BenchmarkMA2400Partition/grouped/1-2             	       1	 338387313 ns/op	      8192 parts	 1959912 B/op	   24596 allocs/op
+BenchmarkMA2400Partition/grouped/2-2             	       8	  10014215 ns/op	      8192 parts	 1504448 B/op	      20 allocs/op
+BenchmarkMA2400Partition/grouped/2-2             	       9	   9600729 ns/op	      8192 parts	 1504448 B/op	      20 allocs/op
+BenchmarkMA2400Partition/grouped/2-2             	       9	  10157077 ns/op	      8192 parts	 1504448 B/op	      20 allocs/op
+BenchmarkMA2400Partition/grouped/2-2             	       9	   9061398 ns/op	      8192 parts	 1504448 B/op	      20 allocs/op
+BenchmarkMA2400Partition/grouped/2-2             	       8	  11772889 ns/op	      8192 parts	 1504448 B/op	      20 allocs/op
+BenchmarkMA2400Partition/giant/0-2               	       8	  10661500 ns/op	         1.000 parts	 1959896 B/op	      32 allocs/op
+BenchmarkMA2400Partition/giant/0-2               	       9	   9701367 ns/op	         1.000 parts	 1959896 B/op	      32 allocs/op
+BenchmarkMA2400Partition/giant/0-2               	       8	  47969977 ns/op	         1.000 parts	 1959896 B/op	      32 allocs/op
+BenchmarkMA2400Partition/giant/0-2               	       9	   9146019 ns/op	         1.000 parts	 1959896 B/op	      32 allocs/op
+BenchmarkMA2400Partition/giant/0-2               	       9	   9862492 ns/op	         1.000 parts	 1959898 B/op	      32 allocs/op
+BenchmarkMA2400Partition/giant/1-2               	      10	   9104414 ns/op	         1.000 parts	 1959824 B/op	      28 allocs/op
+BenchmarkMA2400Partition/giant/1-2               	      10	   8100713 ns/op	         1.000 parts	 1959825 B/op	      28 allocs/op
+BenchmarkMA2400Partition/giant/1-2               	      12	   7785059 ns/op	         1.000 parts	 1959825 B/op	      28 allocs/op
+BenchmarkMA2400Partition/giant/1-2               	      10	   8103486 ns/op	         1.000 parts	 1959824 B/op	      28 allocs/op
+BenchmarkMA2400Partition/giant/1-2               	      13	   7185355 ns/op	         1.000 parts	 1959824 B/op	      28 allocs/op
+BenchmarkMA2400Partition/giant/2-2               	      14	   7926184 ns/op	         1.000 parts	 1048608 B/op	       6 allocs/op
+BenchmarkMA2400Partition/giant/2-2               	       9	  59420326 ns/op	         1.000 parts	 1048608 B/op	       6 allocs/op
+BenchmarkMA2400Partition/giant/2-2               	      12	   6677658 ns/op	         1.000 parts	 1048608 B/op	       6 allocs/op
+BenchmarkMA2400Partition/giant/2-2               	      14	   6655723 ns/op	         1.000 parts	 1048608 B/op	       6 allocs/op
+BenchmarkMA2400Partition/giant/2-2               	      13	   6746233 ns/op	         1.000 parts	 1048608 B/op	       6 allocs/op
+BenchmarkMA2400Partition/cross/0-2               	       9	  10561628 ns/op	         1.000 parts	 1959896 B/op	      32 allocs/op
+BenchmarkMA2400Partition/cross/0-2               	       9	   9619262 ns/op	         1.000 parts	 1959896 B/op	      32 allocs/op
+BenchmarkMA2400Partition/cross/0-2               	       7	  12237690 ns/op	         1.000 parts	 1959897 B/op	      32 allocs/op
+BenchmarkMA2400Partition/cross/0-2               	       8	  11084709 ns/op	         1.000 parts	 1959896 B/op	      32 allocs/op
+BenchmarkMA2400Partition/cross/0-2               	       7	  68989908 ns/op	         1.000 parts	 1959897 B/op	      32 allocs/op
+BenchmarkMA2400Partition/cross/1-2               	       8	  10962677 ns/op	         1.000 parts	 1959824 B/op	      28 allocs/op
+BenchmarkMA2400Partition/cross/1-2               	       9	   9251481 ns/op	         1.000 parts	 1959824 B/op	      28 allocs/op
+BenchmarkMA2400Partition/cross/1-2               	       9	   9651803 ns/op	         1.000 parts	 1959824 B/op	      28 allocs/op
+BenchmarkMA2400Partition/cross/1-2               	       9	  10327037 ns/op	         1.000 parts	 1959824 B/op	      28 allocs/op
+BenchmarkMA2400Partition/cross/1-2               	       8	  10084760 ns/op	         1.000 parts	 1959824 B/op	      28 allocs/op
+BenchmarkMA2400Partition/cross/2-2               	      10	  10640540 ns/op	         1.000 parts	 1048608 B/op	       6 allocs/op
+BenchmarkMA2400Partition/cross/2-2               	       8	  10873874 ns/op	         1.000 parts	 1048608 B/op	       6 allocs/op
+BenchmarkMA2400Partition/cross/2-2               	       8	  56071195 ns/op	         1.000 parts	 1048610 B/op	       6 allocs/op
+BenchmarkMA2400Partition/cross/2-2               	      12	   9535716 ns/op	         1.000 parts	 1048608 B/op	       6 allocs/op
+BenchmarkMA2400Partition/cross/2-2               	       9	  10502889 ns/op	         1.000 parts	 1048608 B/op	       6 allocs/op
+PASS
+ok  	zeros3	16.445s

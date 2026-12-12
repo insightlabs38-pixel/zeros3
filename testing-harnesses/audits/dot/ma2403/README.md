@@ -1,0 +1,3 @@
+# MA2403: qualify the contiguous optimizer partition lists
+
+MA2400's ordered contiguous member array cut allocator bytes in every isolated partition lane and preserved exact membership/order, option behavior, and signed range reads. Remove the experimental selector and map-root sort. Preserve ascending roots and members, empty/nil behavior, and exact-capacity subslices so an append cannot overwrite a neighboring partition. Compare the standalone engine with the uncopied source's stock partition procedure and independent BFS for small graphs, include the genuine engine's signed range and exact optimizer outcome controls, race checks and both Linux builds. No storage format, candidate policy or solver change. Pending.
