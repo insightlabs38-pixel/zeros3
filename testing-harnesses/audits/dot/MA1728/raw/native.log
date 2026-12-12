@@ -1,0 +1,35 @@
+=== RUN   TestMA1728PackHeaderSizingCodecHoldout
+=== RUN   TestMA1728PackHeaderSizingCodecHoldout/12
+    ma1728_test.go:48: MA1728 row encoding=12 guess=0 size=4096 calls=78 bytes=140684 second_header_reads=0 signed=24
+    ma1728_test.go:48: MA1728 row encoding=12 guess=14 size=4096 calls=105 bytes=140684 second_header_reads=27 signed=24
+    ma1728_test.go:48: MA1728 row encoding=12 guess=15 size=4096 calls=105 bytes=140684 second_header_reads=27 signed=24
+    ma1728_test.go:48: MA1728 row encoding=12 guess=0 size=65536 calls=111 bytes=771738 second_header_reads=0 signed=24
+    ma1728_test.go:48: MA1728 row encoding=12 guess=14 size=65536 calls=152 bytes=771738 second_header_reads=41 signed=24
+    ma1728_test.go:48: MA1728 row encoding=12 guess=15 size=65536 calls=152 bytes=771738 second_header_reads=41 signed=24
+=== RUN   TestMA1728PackHeaderSizingCodecHoldout/13
+    ma1728_test.go:48: MA1728 row encoding=13 guess=0 size=4096 calls=78 bytes=184570 second_header_reads=0 signed=24
+    ma1728_test.go:48: MA1728 row encoding=13 guess=14 size=4096 calls=105 bytes=175678 second_header_reads=27 signed=24
+    ma1728_test.go:48: MA1728 row encoding=13 guess=15 size=4096 calls=105 bytes=175678 second_header_reads=27 signed=24
+    ma1728_test.go:48: MA1728 row encoding=13 guess=0 size=65536 calls=111 bytes=785663 second_header_reads=0 signed=24
+    ma1728_test.go:48: MA1728 row encoding=13 guess=14 size=65536 calls=152 bytes=772415 second_header_reads=41 signed=24
+    ma1728_test.go:48: MA1728 row encoding=13 guess=15 size=65536 calls=152 bytes=772415 second_header_reads=41 signed=24
+=== RUN   TestMA1728PackHeaderSizingCodecHoldout/15
+    ma1728_test.go:48: MA1728 row encoding=15 guess=0 size=4096 calls=74 bytes=429602 second_header_reads=0 signed=24
+    ma1728_test.go:48: MA1728 row encoding=15 guess=14 size=4096 calls=74 bytes=417182 second_header_reads=0 signed=24
+    ma1728_test.go:48: MA1728 row encoding=15 guess=15 size=4096 calls=74 bytes=415094 second_header_reads=0 signed=24
+    ma1728_test.go:48: MA1728 row encoding=15 guess=0 size=65536 calls=102 bytes=986446 second_header_reads=0 signed=24
+    ma1728_test.go:48: MA1728 row encoding=15 guess=14 size=65536 calls=102 bytes=969058 second_header_reads=0 signed=24
+    ma1728_test.go:48: MA1728 row encoding=15 guess=15 size=65536 calls=102 bytes=966106 second_header_reads=0 signed=24
+=== RUN   TestMA1728PackHeaderSizingCodecHoldout/255
+    ma1728_test.go:48: MA1728 row encoding=255 guess=0 size=4096 calls=78 bytes=512565 second_header_reads=0 signed=24
+    ma1728_test.go:48: MA1728 row encoding=255 guess=14 size=4096 calls=78 bytes=499209 second_header_reads=0 signed=24
+    ma1728_test.go:48: MA1728 row encoding=255 guess=15 size=4096 calls=78 bytes=496941 second_header_reads=0 signed=24
+    ma1728_test.go:48: MA1728 row encoding=255 guess=0 size=65536 calls=111 bytes=914425 second_header_reads=0 signed=24
+    ma1728_test.go:48: MA1728 row encoding=255 guess=14 size=65536 calls=111 bytes=894589 second_header_reads=0 signed=24
+    ma1728_test.go:48: MA1728 row encoding=255 guess=15 size=65536 calls=111 bytes=891205 second_header_reads=0 signed=24
+--- PASS: TestMA1728PackHeaderSizingCodecHoldout (3.48s)
+    --- PASS: TestMA1728PackHeaderSizingCodecHoldout/12 (0.30s)
+    --- PASS: TestMA1728PackHeaderSizingCodecHoldout/13 (0.63s)
+    --- PASS: TestMA1728PackHeaderSizingCodecHoldout/15 (0.30s)
+    --- PASS: TestMA1728PackHeaderSizingCodecHoldout/255 (2.20s)
+PASS
