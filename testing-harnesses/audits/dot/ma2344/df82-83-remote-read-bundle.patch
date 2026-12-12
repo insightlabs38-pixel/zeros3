@@ -1,0 +1,447 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -21887,6 +21887,11 @@
+ 	}
+ 	fireTestHook(hookOpenAfterFormat)
+ 
++	decodedBudget := chunkCacheBytes()
++	spanBudget := int64(0)
++	if decodedBudget >= 2<<20 && slices.Contains(format.Features, remotePackFeature) {
++		spanBudget = 256 << 10
++	}
+ 	journalPath := filepath.Join(root, "journal", "visibility.log")
+ 	s := &Store{
+ 		root:      root,
+@@ -21895,9 +21900,13 @@
+ 		buckets:   map[string]*bucketEntry{},
+ 		uploads:   map[string]*multipartUpload{},
+ 		mcache:    newManifestCache(manifestCacheBytes()),
+-		ccache:    newChunkCache(chunkCacheBytes()),
++		ccache:    newChunkCache(decodedBudget),
+ 		xdprogs:   newXDProgCache(xdProgCacheBytes()),
+ 	}
++	s.ccache.spanBudget = spanBudget
++	if spanBudget > 0 {
++		s.ccache.borrowed = new([chunkCacheShards]clockShard[[]byte])
++	}
+ 	s.space.floor = -1
+ 	s.ns.init()
+ 	s.ns.auto, s.ns.publish = ownSegments, useCheckpoint
+@@ -51554,10 +51563,14 @@
+ }
+ 
+ type remoteReadIndex struct {
+-	rawLog  uint8
+-	align   int64
+-	entries []remoteReadEntry
+-	bytes   int64
++	// The directory is immutable to readers. These fields are owned by the cache lock.
++	lruPrev, lruNext *remoteReadIndex
++	lruKey           remoteReadIndexKey
++	rawLog           uint8
++	align            int64
++	raw              []byte
++	offsets, starts  []uint64 // dense wire offsets and prefix boundaries in one allocation
++	bytes            int64
+ }
+ 
+ // rawGrid returns where the second raw block of a record whose payload is
+@@ -51579,12 +51592,18 @@
+ 	return 1 + (a-g1)>>log
+ }
+ 
++func (ri *remoteReadIndex) entryAt(i int) remoteReadEntry {
++	start, end := ri.starts[i], ri.starts[i+1]
++	kind := ri.raw[remoteReadIndexHeader+i*remoteReadIndexEntry+8]
++	return remoteReadEntry{off: ri.offsets[i], kind: kind, data: ri.raw[start:end:end]}
++}
++
+ func (ri *remoteReadIndex) find(off uint64) (remoteReadEntry, bool) {
+-	i, ok := slices.BinarySearchFunc(ri.entries, off, func(e remoteReadEntry, off uint64) int { return cmp.Compare(e.off, off) })
++	i, ok := slices.BinarySearch(ri.offsets, off)
+ 	if !ok {
+ 		return remoteReadEntry{}, false
+ 	}
+-	return ri.entries[i], true
++	return ri.entryAt(i), true
+ }
+ 
+ // isBlockedCodec reports a restartable record layout (block header and table first).
+@@ -51694,7 +51713,7 @@
+ 	if len(b) < remoteReadIndexHeader || string(b[:4]) != remoteReadIndexMagic || b[4] != remoteReadIndexVersion {
+ 		return bad("bad header")
+ 	}
+-	ri := &remoteReadIndex{rawLog: b[5], bytes: int64(len(b)), align: int64(binary.LittleEndian.Uint32(b[12:16]))}
++	ri := &remoteReadIndex{raw: b, rawLog: b[5], bytes: int64(len(b)), align: int64(binary.LittleEndian.Uint32(b[12:16]))}
+ 	if ri.rawLog < packBlockMinLog || ri.rawLog > packBlockMaxLog || b[6] != 0 || b[7] != 0 || ri.align >= 1<<ri.rawLog {
+ 		return bad("bad raw block size")
+ 	}
+@@ -51703,29 +51722,58 @@
+ 		return bad("bad entry count")
+ 	}
+ 	at := remoteReadIndexHeader + int(count)*remoteReadIndexEntry
+-	ri.entries = make([]remoteReadEntry, count)
+-	for i := range ri.entries {
++	nrows := int(count)
++	directory := make([]uint64, 2*nrows+1)
++	ri.offsets, ri.starts = directory[:nrows:nrows], directory[nrows:]
++	for i := range ri.offsets {
+ 		e := b[remoteReadIndexHeader+i*remoteReadIndexEntry:]
+ 		off, kind, n := binary.LittleEndian.Uint64(e), e[8], int(binary.LittleEndian.Uint32(e[12:16]))
+-		if kind > remoteReadRecord || e[9]|e[10]|e[11] != 0 || i > 0 && off <= ri.entries[i-1].off || n > len(b)-at {
++		if kind > remoteReadRecord || e[9]|e[10]|e[11] != 0 || i > 0 && off <= ri.offsets[i-1] || n > len(b)-at {
+ 			return bad(fmt.Sprintf("bad entry %d", i))
+ 		}
+-		ri.entries[i] = remoteReadEntry{off: off, kind: kind, data: b[at : at+n : at+n]}
++		ri.offsets[i], ri.starts[i] = off, uint64(at)
+ 		at += n
+ 	}
+ 	if at != len(b) {
+ 		return bad("entries do not tile the index")
+ 	}
++	ri.starts[nrows] = uint64(at)
+ 	return ri, nil
+ }
+ 
+ // remoteReadIndexes caches parsed read indexes by stub path and digest (LRU).
+-var remoteReadIndexes = struct {
++type remoteReadIndexCacheState struct {
+ 	sync.Mutex
+-	m     map[remoteReadIndexKey]*remoteReadIndex
+-	order []remoteReadIndexKey // least recently used first
+-	used  int64
+-}{m: map[remoteReadIndexKey]*remoteReadIndex{}}
++	m          map[remoteReadIndexKey]*remoteReadIndex
++	head, tail *remoteReadIndex
++	used       int64
++}
++
++var remoteReadIndexes = remoteReadIndexCacheState{m: map[remoteReadIndexKey]*remoteReadIndex{}}
++
++// linkRecent and unlink are called under the cache lock.
++func (c *remoteReadIndexCacheState) linkRecent(r *remoteReadIndex) {
++	r.lruPrev, r.lruNext = c.tail, nil
++	if c.tail != nil {
++		c.tail.lruNext = r
++	} else {
++		c.head = r
++	}
++	c.tail = r
++}
++func (c *remoteReadIndexCacheState) unlink(r *remoteReadIndex) {
++	if r.lruPrev != nil {
++		r.lruPrev.lruNext = r.lruNext
++	} else {
++		c.head = r.lruNext
++	}
++	if r.lruNext != nil {
++		r.lruNext.lruPrev = r.lruPrev
++	} else {
++		c.tail = r.lruPrev
++	}
++	r.lruPrev, r.lruNext = nil, nil
++}
+ 
+ type remoteReadIndexKey struct{ path, sha string }
+ 
+@@ -51739,8 +51787,9 @@
+ 	c := &remoteReadIndexes
+ 	c.Lock()
+ 	if ri := c.m[k]; ri != nil {
+-		if i := slices.Index(c.order, k); i >= 0 {
+-			c.order = append(slices.Delete(c.order, i, i+1), k)
++		if c.tail != ri {
++			c.unlink(ri)
++			c.linkRecent(ri)
+ 		}
+ 		c.Unlock()
+ 		return ri
+@@ -51770,12 +51819,14 @@
+ 	if old := c.m[k]; old != nil {
+ 		return old
+ 	}
+-	c.m[k], c.order, c.used = ri, append(c.order, k), c.used+ri.bytes
+-	for c.used > remoteReadIndexCacheBytes && len(c.order) > 1 {
+-		v := c.order[0]
+-		c.order = c.order[1:]
+-		c.used -= c.m[v].bytes
+-		delete(c.m, v)
++	ri.lruKey = k
++	c.m[k], c.used = ri, c.used+ri.bytes
++	c.linkRecent(ri)
++	for c.used > remoteReadIndexCacheBytes && len(c.m) > 1 {
++		victim := c.head
++		c.unlink(victim)
++		c.used -= victim.bytes
++		delete(c.m, victim.lruKey)
+ 	}
+ 	return ri
+ }
+@@ -55757,10 +55808,12 @@
+ var chunkCacheDefaultBytes int64 = 32 << 20
+ 
+ type chunkCache struct {
+-	budget  int64
+-	retired *retireLog    // DF50: inserts tagged with a retired manifest are refused
+-	epoch   atomic.Uint64 // bumped by purge before the shards are cleared
+-	shards  [chunkCacheShards]chunkCacheShard
++	borrowed   *[chunkCacheShards]clockShard[[]byte] // lock with the matching whole shard
++	spanBudget int64
++	budget     int64
++	retired    *retireLog    // DF50: inserts tagged with a retired manifest are refused
++	epoch      atomic.Uint64 // bumped by purge before the shards are cleared
++	shards     [chunkCacheShards]chunkCacheShard
+ }
+ 
+ type chunkCacheShard struct {
+@@ -55905,6 +55958,12 @@
+ 	if stored {
+ 		e := sh.m[*sum]
+ 		e.tag, e.agen = tag, agen
++		if c.borrowed != nil {
++			b := &c.borrowed[sum[0]&(chunkCacheShards-1)]
++			if b.bytes > 0 {
++				sh.trimBorrowed(b, c.spanBudget/chunkCacheShards)
++			}
++		}
+ 	}
+ 	sh.mu.Unlock()
+ 	sh.evictions.Add(ev)
+@@ -55913,6 +55972,24 @@
+ 	}
+ }
+ 
++// Whole decoded chunks always retain their incumbent capacity and policy.
++// A span may consume only the currently unused part of its own shard; a
++// successful whole admission evicts borrowed spans before unlocking.
++func (sh *chunkCacheShard) trimBorrowed(b *clockShard[[]byte], maxBytes int64) {
++	b.cap = min(maxBytes, sh.cap-sh.bytes)
++	for b.bytes > b.cap && len(b.ring) > 0 {
++		if b.hand >= len(b.ring) {
++			b.hand = 0
++		}
++		e := b.ring[b.hand]
++		if e.ref.Swap(false) {
++			b.hand++
++			continue
++		}
++		b.removeLocked(e)
++	}
++}
++
+ // adapt closes one feedback window (see chunkCacheShard.throttle).
+ func (sh *chunkCacheShard) adapt() {
+ 	hits, admits, looks := sh.hits.Load(), sh.admits.Load(), sh.hits.Load()+sh.misses.Load()
+@@ -55933,6 +56010,7 @@
+ 		return
+ 	}
+ 	c.epoch.Add(1)
++	c.purgeSpans()
+ 	for i := range c.shards {
+ 		sh := &c.shards[i]
+ 		sh.mu.Lock()
+@@ -55954,6 +56032,7 @@
+ 		return
+ 	}
+ 	c.epoch.Add(1)
++	c.purgeSpans()
+ 	for i := range c.shards {
+ 		sh := &c.shards[i]
+ 		sh.mu.Lock()
+@@ -56502,6 +56581,94 @@
+ 
+ // span serves [lo, hi) of chunk i, a part of it, from the blocks of a restartable
+ // primary record (codec 2); ok is false when the chunk is read whole as before.
++// shortSpanKey binds a verified range to its current store, physical pack,
++// chunk, manifest, and serving generation. The cache belongs to the Store.
++func (m *manifestReader) shortSpanKey(loc packLoc, sum [32]byte, lo, hi int64) ([32]byte, bool) {
++	if !m.admit || m.cc.spanBudget == 0 || hi-lo > 4096 || 8*(hi-lo) > int64(loc.logical) || !isBlockedCodec(loc.codec) {
++		return [32]byte{}, false
++	}
++	p := m.pr.st.packs[loc.pack]
++	if len(p.id) != 64 || remoteBodyAt(p.path) == nil || !m.shortSpanCurrent() {
++		return [32]byte{}, false
++	}
++	var buf [160]byte
++	copy(buf[0:64], p.id)
++	copy(buf[64:96], sum[:])
++	copy(buf[96:128], m.m.sha[:])
++	binary.LittleEndian.PutUint64(buf[128:136], uint64(lo))
++	binary.LittleEndian.PutUint64(buf[136:144], uint64(hi))
++	binary.LittleEndian.PutUint64(buf[144:152], m.epoch)
++	binary.LittleEndian.PutUint64(buf[152:160], m.agen)
++	return sha256.Sum256(buf[:]), true
++}
++
++func (m *manifestReader) shortSpanCurrent() bool {
++	return m.cc.epoch.Load() == m.epoch && m.s.auth.gen.Load() == m.agen && !m.cc.retired.has(m.m.sha)
++}
++
++func (m *manifestReader) getShortSpan(key [32]byte) []byte {
++	c := m.cc
++	if c.borrowed == nil {
++		return nil
++	}
++	sh := c.shard(&key)
++	sh.mu.Lock()
++	defer sh.mu.Unlock()
++	if !m.shortSpanCurrent() {
++		return nil
++	}
++	b := &c.borrowed[key[0]&(chunkCacheShards-1)]
++	e := b.getLocked(key)
++	if e == nil {
++		return nil
++	}
++	if e.expired() {
++		b.removeLocked(e)
++		return nil
++	}
++	return e.val
++}
++func (m *manifestReader) putShortSpan(key [32]byte, data []byte) {
++	c := m.cc
++	if c.borrowed == nil {
++		return
++	}
++	sh := c.shard(&key)
++	sh.mu.Lock()
++	defer sh.mu.Unlock()
++	if !m.shortSpanCurrent() {
++		return
++	}
++	b := &c.borrowed[key[0]&(chunkCacheShards-1)]
++	budget := min(c.spanBudget/chunkCacheShards, sh.cap-sh.bytes)
++	cost := int64(len(data)) + 128
++	if cost > budget {
++		return
++	}
++	if b.m == nil {
++		b.init(budget)
++	}
++	if b.getLocked(key) != nil {
++		return
++	}
++	b.cap = budget
++	b.insertLocked(key, bytes.Clone(data), cost, b.gen)
++}
++func (c *chunkCache) purgeSpans() {
++	if c.borrowed == nil {
++		return
++	}
++	for i := range c.shards {
++		sh := &c.shards[i]
++		sh.mu.Lock()
++		b := &c.borrowed[i]
++		if b.m != nil {
++			b.purgeLocked()
++		}
++		sh.mu.Unlock()
++	}
++}
++
+ func (m *manifestReader) span(i int, sum [32]byte, lo, hi int64) ([]byte, bool) {
+ 	length := m.m.length(i)
+ 	if lo == 0 && hi == length || m.qh < len(m.q) {
+@@ -56514,18 +56681,33 @@
+ 			return nil, false
+ 		}
+ 	}
+-	if loc, ok := m.primary(sum, length); !ok || !m.pr.st.spanReadable(loc) {
++	loc, ok := m.primary(sum, length)
++	if !ok || !m.pr.st.spanReadable(loc) {
+ 		return nil, false
+ 	}
+-	if _, ok := m.cc.get(&sum); ok || m.admit && m.cc.repeat(&sum) {
+-		return nil, false // cached, or read recently: the whole read lets the cache admit it
++	if _, ok := m.cc.get(&sum); ok {
++		return nil, false
+ 	}
++	key, cacheSpan := m.shortSpanKey(loc, sum, lo, hi)
++	if cacheSpan {
++		if out := m.getShortSpan(key); out != nil {
++			return out, true
++		}
++	}
++	if m.admit && m.cc.repeat(&sum) {
++		return nil, false
++	}
++
+ 	m.prefetchRemote(i) // the range's other chunks travel with this one
+ 	data, at, whole, err := m.s.casReadSpan(sum, length, lo, hi-lo, nil)
+ 	if err != nil || whole || at > lo || at+int64(len(data)) < hi {
+ 		return nil, false // the whole-chunk path decides, and reports any failure
+ 	}
+-	return data[lo-at : hi-at], true
++	out := data[lo-at : hi-at]
++	if cacheSpan {
++		m.putShortSpan(key, out)
++	}
++	return out, true
+ }
+ 
+ // primary is the packed record casRead would serve for sum if it verifies:
+@@ -107547,7 +107729,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "20bdaf881ac64920ae74da7e42ae95c93b6faee6f4f60e5071396949181a4894"
++const rgProducerSource = "1f67fba7abd2d04a2ca3adbbc954190267e58cc341ffbe1e58ba2b784b46f990"
+ 
+ // END rgProducerSource
+ 
+--- a/zeros3_df23_test.go
++++ b/zeros3_df23_test.go
+@@ -173,7 +173,7 @@
+ 		f.Close()
+ 	}
+ 	remoteReadIndexes.Lock()
+-	remoteReadIndexes.m, remoteReadIndexes.order, remoteReadIndexes.used = map[remoteReadIndexKey]*remoteReadIndex{}, nil, 0
++	remoteReadIndexes.m, remoteReadIndexes.head, remoteReadIndexes.tail, remoteReadIndexes.used = map[remoteReadIndexKey]*remoteReadIndex{}, nil, nil, 0
+ 	remoteReadIndexes.Unlock()
+ 	df23Ranges(t, s, bodies, 3, 4096)
+ 	for _, p := range s.packSnap().packs {
+@@ -232,7 +232,7 @@
+ 			b := slices.Clone(good)
+ 			b[i] ^= d
+ 			ri, err := parseRemoteReadIndex(b)
+-			if err == nil && (len(ri.entries) != 1 || len(ri.entries[0].data) != 32) {
++			if err == nil && (len(ri.offsets) != 1 || len(ri.entryAt(0).data) != 32) {
+ 				t.Fatalf("byte %d: accepted an inconsistent index", i)
+ 			}
+ 		}
+@@ -254,10 +254,11 @@
+ 		if err != nil {
+ 			return
+ 		}
+-		total := remoteReadIndexHeader + len(ri.entries)*remoteReadIndexEntry
+-		for i, e := range ri.entries {
++		total := remoteReadIndexHeader + len(ri.offsets)*remoteReadIndexEntry
++		for i := range ri.offsets {
++			e := ri.entryAt(i)
+ 			total += len(e.data)
+-			if i > 0 && e.off <= ri.entries[i-1].off {
++			if i > 0 && e.off <= ri.offsets[i-1] {
+ 				t.Fatal("unsorted entries accepted")
+ 			}
+ 		}
+@@ -484,7 +485,7 @@
+ 	packDicts.order = nil
+ 	packDicts.Unlock()
+ 	remoteReadIndexes.Lock()
+-	remoteReadIndexes.m, remoteReadIndexes.order, remoteReadIndexes.used = map[remoteReadIndexKey]*remoteReadIndex{}, nil, 0
++	remoteReadIndexes.m, remoteReadIndexes.head, remoteReadIndexes.tail, remoteReadIndexes.used = map[remoteReadIndexKey]*remoteReadIndex{}, nil, nil, 0
+ 	remoteReadIndexes.Unlock()
+ }
+ 
+--- a/zeros3_df23_cold_linux_test.go
++++ b/zeros3_df23_cold_linux_test.go
+@@ -56,7 +56,7 @@
+ 	packDicts.order = nil
+ 	packDicts.Unlock()
+ 	remoteReadIndexes.Lock()
+-	remoteReadIndexes.m, remoteReadIndexes.order, remoteReadIndexes.used = map[remoteReadIndexKey]*remoteReadIndex{}, nil, 0
++	remoteReadIndexes.m, remoteReadIndexes.head, remoteReadIndexes.tail, remoteReadIndexes.used = map[remoteReadIndexKey]*remoteReadIndex{}, nil, nil, 0
+ 	remoteReadIndexes.Unlock()
+ }
+ 
