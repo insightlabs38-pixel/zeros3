@@ -1,0 +1,60 @@
+=== RUN   TestMA2004SignedCleanCacheRealization
+    ma2004_test.go:119: MA2004 row aliases=32 pair=0 variant=stock exact=1248 index_calls=2608 backend_gets=0 backend_wire=0 wall_ns=185972840 cpu_ns=224596000 gc=5 alloc=59043464
+    ma2004_test.go:119: MA2004 row aliases=4096 pair=0 variant=stock exact=1248 index_calls=2608 backend_gets=0 backend_wire=0 wall_ns=225973750 cpu_ns=280850000 gc=3 alloc=59034048
+--- PASS: TestMA2004SignedCleanCacheRealization (0.91s)
+PASS
+=== RUN   TestMA2004SignedCleanCacheRealization
+    ma2004_test.go:119: MA2004 row aliases=32 pair=0 variant=candidate exact=1248 index_calls=2608 backend_gets=0 backend_wire=0 wall_ns=195162437 cpu_ns=237471000 gc=5 alloc=59042744
+    ma2004_test.go:119: MA2004 row aliases=4096 pair=0 variant=candidate exact=1248 index_calls=2608 backend_gets=0 backend_wire=0 wall_ns=211902680 cpu_ns=259815000 gc=3 alloc=59039480
+--- PASS: TestMA2004SignedCleanCacheRealization (1.16s)
+PASS
+=== RUN   TestMA2004SignedCleanCacheRealization
+    ma2004_test.go:119: MA2004 row aliases=32 pair=1 variant=candidate exact=1248 index_calls=2608 backend_gets=0 backend_wire=0 wall_ns=183297251 cpu_ns=222833000 gc=5 alloc=59038456
+    ma2004_test.go:119: MA2004 row aliases=4096 pair=1 variant=candidate exact=1248 index_calls=2608 backend_gets=0 backend_wire=0 wall_ns=197151240 cpu_ns=240919000 gc=3 alloc=59057200
+--- PASS: TestMA2004SignedCleanCacheRealization (0.79s)
+PASS
+=== RUN   TestMA2004SignedCleanCacheRealization
+    ma2004_test.go:119: MA2004 row aliases=32 pair=1 variant=stock exact=1248 index_calls=2608 backend_gets=0 backend_wire=0 wall_ns=193976656 cpu_ns=234465000 gc=4 alloc=59034672
+    ma2004_test.go:119: MA2004 row aliases=4096 pair=1 variant=stock exact=1248 index_calls=2608 backend_gets=0 backend_wire=0 wall_ns=222367395 cpu_ns=257171000 gc=2 alloc=59048432
+--- PASS: TestMA2004SignedCleanCacheRealization (1.30s)
+PASS
+=== RUN   TestMA2004SignedCleanCacheRealization
+    ma2004_test.go:119: MA2004 row aliases=32 pair=2 variant=stock exact=1248 index_calls=2608 backend_gets=0 backend_wire=0 wall_ns=189290404 cpu_ns=230868000 gc=5 alloc=59038112
+    ma2004_test.go:119: MA2004 row aliases=4096 pair=2 variant=stock exact=1248 index_calls=2608 backend_gets=0 backend_wire=0 wall_ns=220978386 cpu_ns=273594000 gc=3 alloc=59038376
+--- PASS: TestMA2004SignedCleanCacheRealization (0.83s)
+PASS
+=== RUN   TestMA2004SignedCleanCacheRealization
+    ma2004_test.go:119: MA2004 row aliases=32 pair=2 variant=candidate exact=1248 index_calls=2608 backend_gets=0 backend_wire=0 wall_ns=641966505 cpu_ns=836319000 gc=5 alloc=59043032
+    ma2004_test.go:119: MA2004 row aliases=4096 pair=2 variant=candidate exact=1248 index_calls=2608 backend_gets=0 backend_wire=0 wall_ns=287945213 cpu_ns=340004000 gc=3 alloc=59052392
+--- PASS: TestMA2004SignedCleanCacheRealization (1.46s)
+PASS
+=== RUN   TestMA2004SignedCleanCacheRealization
+    ma2004_test.go:119: MA2004 row aliases=32 pair=3 variant=candidate exact=1248 index_calls=2608 backend_gets=0 backend_wire=0 wall_ns=185911353 cpu_ns=224910000 gc=5 alloc=59055288
+    ma2004_test.go:119: MA2004 row aliases=4096 pair=3 variant=candidate exact=1248 index_calls=2608 backend_gets=0 backend_wire=0 wall_ns=203474495 cpu_ns=247151000 gc=3 alloc=59035128
+--- PASS: TestMA2004SignedCleanCacheRealization (0.82s)
+PASS
+=== RUN   TestMA2004SignedCleanCacheRealization
+    ma2004_test.go:119: MA2004 row aliases=32 pair=3 variant=stock exact=1248 index_calls=2608 backend_gets=0 backend_wire=0 wall_ns=551905710 cpu_ns=679704000 gc=5 alloc=59059672
+    ma2004_test.go:119: MA2004 row aliases=4096 pair=3 variant=stock exact=1248 index_calls=2608 backend_gets=0 backend_wire=0 wall_ns=208936132 cpu_ns=256929000 gc=3 alloc=59030824
+--- PASS: TestMA2004SignedCleanCacheRealization (1.21s)
+PASS
+=== RUN   TestMA2004SignedCleanCacheRealization
+    ma2004_test.go:119: MA2004 row aliases=32 pair=4 variant=stock exact=1248 index_calls=2608 backend_gets=0 backend_wire=0 wall_ns=179870106 cpu_ns=215440000 gc=4 alloc=59038336
+    ma2004_test.go:119: MA2004 row aliases=4096 pair=4 variant=stock exact=1248 index_calls=2608 backend_gets=0 backend_wire=0 wall_ns=228955327 cpu_ns=280835000 gc=3 alloc=59033560
+--- PASS: TestMA2004SignedCleanCacheRealization (0.88s)
+PASS
+=== RUN   TestMA2004SignedCleanCacheRealization
+    ma2004_test.go:119: MA2004 row aliases=32 pair=4 variant=candidate exact=1248 index_calls=2608 backend_gets=0 backend_wire=0 wall_ns=183676980 cpu_ns=221435000 gc=4 alloc=59042224
+    ma2004_test.go:119: MA2004 row aliases=4096 pair=4 variant=candidate exact=1248 index_calls=2608 backend_gets=0 backend_wire=0 wall_ns=513558386 cpu_ns=593502000 gc=2 alloc=59044368
+--- PASS: TestMA2004SignedCleanCacheRealization (1.12s)
+PASS
+=== RUN   TestMA2004SignedCleanCacheRealization
+    ma2004_test.go:119: MA2004 row aliases=32 pair=5 variant=candidate exact=1248 index_calls=2608 backend_gets=0 backend_wire=0 wall_ns=184783137 cpu_ns=224481000 gc=4 alloc=59040720
+    ma2004_test.go:119: MA2004 row aliases=4096 pair=5 variant=candidate exact=1248 index_calls=2608 backend_gets=0 backend_wire=0 wall_ns=186616280 cpu_ns=224117000 gc=2 alloc=59047760
+--- PASS: TestMA2004SignedCleanCacheRealization (0.81s)
+PASS
+=== RUN   TestMA2004SignedCleanCacheRealization
+    ma2004_test.go:119: MA2004 row aliases=32 pair=5 variant=stock exact=1248 index_calls=2608 backend_gets=0 backend_wire=0 wall_ns=179074169 cpu_ns=216276000 gc=4 alloc=59047504
+    ma2004_test.go:119: MA2004 row aliases=4096 pair=5 variant=stock exact=1248 index_calls=2608 backend_gets=0 backend_wire=0 wall_ns=202026083 cpu_ns=248904000 gc=3 alloc=59042232
+--- PASS: TestMA2004SignedCleanCacheRealization (0.80s)
+PASS
