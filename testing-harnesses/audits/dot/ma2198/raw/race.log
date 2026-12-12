@@ -1,0 +1,44 @@
+=== RUN   TestMA2198SignedBlockedPrefetchPlanning
+2026/12/12 10:07:51 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 10:07:51 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 10:07:51 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 10:07:55 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 10:07:56 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 10:07:56 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2198_test.go:85: MA2198 row lane=whole rep=0 signed=12 origin_bytes=0 wall=2073700576
+    ma2198_test.go:85: MA2198 row lane=whole rep=1 signed=12 origin_bytes=0 wall=2144435920
+    ma2198_test.go:85: MA2198 row lane=whole rep=2 signed=12 origin_bytes=0 wall=2189309943
+    ma2198_test.go:85: MA2198 row lane=partial rep=0 signed=12 origin_bytes=0 wall=26345820
+    ma2198_test.go:85: MA2198 row lane=partial rep=1 signed=12 origin_bytes=0 wall=24342515
+    ma2198_test.go:85: MA2198 row lane=partial rep=2 signed=12 origin_bytes=0 wall=25785701
+    ma2198_test.go:85: MA2198 row lane=wide rep=0 signed=12 origin_bytes=0 wall=941184321
+    ma2198_test.go:85: MA2198 row lane=wide rep=1 signed=12 origin_bytes=0 wall=642779986
+    ma2198_test.go:85: MA2198 row lane=wide rep=2 signed=12 origin_bytes=0 wall=670952292
+--- PASS: TestMA2198SignedBlockedPrefetchPlanning (14.18s)
+=== RUN   TestB5BlockedRoundTrip
+--- PASS: TestB5BlockedRoundTrip (4.58s)
+=== RUN   TestDF23RemoteSpanRaw
+    zeros3_df23_test.go:121: 4 KiB range: 28672 remote bytes per read with the read index, 88064 without
+--- PASS: TestDF23RemoteSpanRaw (1.11s)
+=== RUN   TestDF23RemoteSpanBlocked
+2026/12/12 10:08:11 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 10:08:11 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 10:08:15 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 10:08:16 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 10:08:16 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_df23_test.go:212: blocked 4 KiB range: 25088 remote bytes per read
+--- PASS: TestDF23RemoteSpanBlocked (6.69s)
+=== RUN   TestDF23RebalanceRecodeOffload
+2026/12/12 10:08:17 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 10:08:18 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 10:08:18 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 10:08:18 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 10:08:18 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_df23_test.go:341: recoded 3 packs, wrote 1558680 bytes for 4608000 misplaced logical; offloaded 1 packs in 1 objects
+2026/12/12 10:08:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestDF23RebalanceRecodeOffload (27.68s)
+=== RUN   TestDF23DiskCacheRestart
+    zeros3_df23_test.go:509: cold: 3 GETs, 2420006 bytes; warm restart: 149 disk hits, 0 GETs
+--- PASS: TestDF23DiskCacheRestart (1.08s)
+PASS
+ok  	zeros3	56.354s
