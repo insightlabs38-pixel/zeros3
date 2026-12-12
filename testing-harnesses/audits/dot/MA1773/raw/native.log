@@ -1,0 +1,35 @@
+=== RUN   TestMA1773GuardedManifestLeafTotals
+=== RUN   TestMA1773GuardedManifestLeafTotals/flat
+    ma1773_test.go:74: MA1773 row shape=flat pair=0 arm=0 ns=5780010 alloc=2582072 allocations=24602 accepted=false count=4096
+    ma1773_test.go:74: MA1773 row shape=flat pair=0 arm=1 ns=3907403 alloc=1107856 allocations=12447 accepted=true count=4096
+    ma1773_test.go:74: MA1773 row shape=flat pair=1 arm=1 ns=3131399 alloc=1107288 allocations=12442 accepted=true count=4096
+    ma1773_test.go:74: MA1773 row shape=flat pair=1 arm=0 ns=5113876 alloc=2574080 allocations=24602 accepted=false count=4096
+    ma1773_test.go:74: MA1773 row shape=flat pair=2 arm=0 ns=5108815 alloc=2573864 allocations=24600 accepted=false count=4096
+    ma1773_test.go:74: MA1773 row shape=flat pair=2 arm=1 ns=3369512 alloc=1116056 allocations=12448 accepted=true count=4096
+    ma1773_test.go:74: MA1773 row shape=flat pair=3 arm=1 ns=3590620 alloc=1107288 allocations=12442 accepted=true count=4096
+    ma1773_test.go:74: MA1773 row shape=flat pair=3 arm=0 ns=5602973 alloc=2573872 allocations=24600 accepted=false count=4096
+    ma1773_test.go:74: MA1773 row shape=flat pair=4 arm=0 ns=4854325 alloc=2573864 allocations=24600 accepted=false count=4096
+    ma1773_test.go:74: MA1773 row shape=flat pair=4 arm=1 ns=3016961 alloc=1107840 allocations=12446 accepted=true count=4096
+    ma1773_test.go:74: MA1773 row shape=flat pair=5 arm=1 ns=2476532 alloc=1107288 allocations=12442 accepted=true count=4096
+    ma1773_test.go:74: MA1773 row shape=flat pair=5 arm=0 ns=5288259 alloc=2573592 allocations=24598 accepted=false count=4096
+    ma1773_test.go:74: MA1773 row shape=flat pair=6 arm=0 ns=5792888 alloc=2574144 allocations=24602 accepted=false count=4096
+    ma1773_test.go:74: MA1773 row shape=flat pair=6 arm=1 ns=2533077 alloc=1107560 allocations=12444 accepted=true count=4096
+=== RUN   TestMA1773GuardedManifestLeafTotals/nested
+    ma1773_test.go:74: MA1773 row shape=nested pair=0 arm=0 ns=6501290 alloc=2622152 allocations=24611 accepted=false count=4096
+    ma1773_test.go:74: MA1773 row shape=nested pair=0 arm=1 ns=6247339 alloc=2622864 allocations=24619 accepted=false count=4096
+    ma1773_test.go:74: MA1773 row shape=nested pair=1 arm=1 ns=5549913 alloc=2622864 allocations=24619 accepted=false count=4096
+    ma1773_test.go:74: MA1773 row shape=nested pair=1 arm=0 ns=5616983 alloc=2613928 allocations=24609 accepted=false count=4096
+    ma1773_test.go:74: MA1773 row shape=nested pair=2 arm=0 ns=5492126 alloc=2621880 allocations=24609 accepted=false count=4096
+    ma1773_test.go:74: MA1773 row shape=nested pair=2 arm=1 ns=5849936 alloc=2614912 allocations=24619 accepted=false count=4096
+    ma1773_test.go:74: MA1773 row shape=nested pair=3 arm=1 ns=5289546 alloc=2614648 allocations=24617 accepted=false count=4096
+    ma1773_test.go:74: MA1773 row shape=nested pair=3 arm=0 ns=6529824 alloc=2613928 allocations=24609 accepted=false count=4096
+    ma1773_test.go:74: MA1773 row shape=nested pair=4 arm=0 ns=5306256 alloc=2621880 allocations=24609 accepted=false count=4096
+    ma1773_test.go:74: MA1773 row shape=nested pair=4 arm=1 ns=5919404 alloc=2614912 allocations=24619 accepted=false count=4096
+    ma1773_test.go:74: MA1773 row shape=nested pair=5 arm=1 ns=5776344 alloc=2622864 allocations=24619 accepted=false count=4096
+    ma1773_test.go:74: MA1773 row shape=nested pair=5 arm=0 ns=5607394 alloc=2613776 allocations=24608 accepted=false count=4096
+    ma1773_test.go:74: MA1773 row shape=nested pair=6 arm=0 ns=5863331 alloc=2614056 allocations=24610 accepted=false count=4096
+    ma1773_test.go:74: MA1773 row shape=nested pair=6 arm=1 ns=5663839 alloc=2614648 allocations=24617 accepted=false count=4096
+--- PASS: TestMA1773GuardedManifestLeafTotals (0.25s)
+    --- PASS: TestMA1773GuardedManifestLeafTotals/flat (0.12s)
+    --- PASS: TestMA1773GuardedManifestLeafTotals/nested (0.13s)
+PASS
