@@ -1,0 +1,3 @@
+# MA2364: refresh retained-metadata hints during normal placement
+
+Candidate: only a complete, verified placement mark reconciles the negative offload hints with already-computed exact usage. Retain IDs if any tier still supplies their live metadata, matching the existing ID-keyed behavior. An incomplete mark leaves hints alone. The offload action still performs the complete normal scan, checks role/lease, verifies the uploaded object, and publishes by the same durability path. Test both scheduler decisions on the MA2361 retained-data fixture, including the live metadata and incomplete mark controls and a subsequent idle pass. Pending native qualification.
