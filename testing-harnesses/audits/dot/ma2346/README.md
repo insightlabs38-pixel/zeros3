@@ -1,0 +1,7 @@
+# MA2346: repeat the cold-whole interaction anomaly
+
+MA2343 had a first-wave nginx whole-read CPU outlier in the combined borrow/directory/LRU arm despite unchanged transfer bytes. This repeats exactly the isolated whole-read direction with no seeded sidecars, both release families, 1 and 8 clients, 7 interleaved repetitions and 5 arms (two stock labels). The actual index/page/serving caches are reset before each trace. All 33,600 signed statuses, bodies and absence of Content-Range matched. Whole reads did not retain verified-span entries.
+
+The cold regression did not reproduce. In nginx with 8 clients, paired first-wave combination CPU was 0.928× and 1.012× stock, and wall 0.945× and 1.025×; cold transfer bytes matched both stocks in all seven pairs. Across both families and concurrency levels, cold CPU was 0.928–1.034× the two stock labels. At least five of seven paired cold CPU measurements in each lane were within 15% of stock or faster. Process fault/scheduling counters are recorded for diagnosis; they do not identify the cause of the prior outlier. This isolated repeat does not establish a generalized combined speedup or simulate prior hot-set phase order.
+
+The standalone artifacts remain independently usable. A composed patch can be qualified without presenting its independent wins as additive. Reproduce with prior generators and inputs via `bash ma2346/run.sh`, then run `python3 ma2346/analyze.py ma2346/raw/native.log`. Restore the raw log from ordered gzip/base64 parts and check the SHA.

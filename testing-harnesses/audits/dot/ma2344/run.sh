@@ -7,6 +7,7 @@ tmp="$(mktemp -d /tmp/zeros3-build.XXXXXX)"; trap 'rm -rf -- "$tmp"' EXIT
 export TMPDIR="$PWD/ma2344/tmp" GOTMPDIR="$tmp" GOTOOLCHAIN=local GOCACHE="$d/cache" PATH="$d/toolchain/go/bin:$PATH" GOMAXPROCS=2 GOGC=72 GOMEMLIMIT=3000MiB GOFLAGS="-p=1 -buildvcs=false"
 . ./run-tools/run_phase.sh
 test "$(cat ma2343/run.exit)" = 0
+test "$(cat ma2346/run.exit)" = 0
 (cd lr621/corpus && sha256sum -c checks-2328.sha256)
 base="$PWD/recovery-df82-83-0796cc9"
 test "$(git hash-object "$base/zeros3.go")" = 649a7525f33c60466fbab33a24e5dac106814c97
