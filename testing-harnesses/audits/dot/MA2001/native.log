@@ -1,0 +1,20 @@
+=== RUN   TestMA2001SignedWarmIndexLookupImpact
+    ma2001_test.go:126: MA2001 row aliases=32 rep=0 next=false exact=312 index_calls=652 backend_gets=0 backend_wire=0 wall_ns=51835594 cpu_ns=62711000
+    ma2001_test.go:126: MA2001 row aliases=32 rep=0 next=true exact=312 index_calls=652 backend_gets=0 backend_wire=0 wall_ns=54864709 cpu_ns=69188000
+    ma2001_test.go:126: MA2001 row aliases=32 rep=1 next=true exact=312 index_calls=652 backend_gets=0 backend_wire=0 wall_ns=45227931 cpu_ns=53297000
+    ma2001_test.go:126: MA2001 row aliases=32 rep=1 next=false exact=312 index_calls=652 backend_gets=0 backend_wire=0 wall_ns=42715299 cpu_ns=51442000
+    ma2001_test.go:126: MA2001 row aliases=32 rep=2 next=false exact=312 index_calls=652 backend_gets=0 backend_wire=0 wall_ns=49120743 cpu_ns=59031000
+    ma2001_test.go:126: MA2001 row aliases=32 rep=2 next=true exact=312 index_calls=652 backend_gets=0 backend_wire=0 wall_ns=60618791 cpu_ns=60120000
+    ma2001_test.go:126: MA2001 row aliases=32 rep=3 next=true exact=312 index_calls=652 backend_gets=0 backend_wire=0 wall_ns=52326750 cpu_ns=62587000
+    ma2001_test.go:126: MA2001 row aliases=32 rep=3 next=false exact=312 index_calls=652 backend_gets=0 backend_wire=0 wall_ns=46158333 cpu_ns=55525000
+    ma2001_test.go:126: MA2001 row aliases=4096 rep=0 next=false exact=312 index_calls=652 backend_gets=0 backend_wire=0 wall_ns=52828911 cpu_ns=64260000
+    ma2001_test.go:126: MA2001 row aliases=4096 rep=0 next=true exact=312 index_calls=652 backend_gets=0 backend_wire=0 wall_ns=46156762 cpu_ns=56982000
+    ma2001_test.go:126: MA2001 row aliases=4096 rep=1 next=true exact=312 index_calls=652 backend_gets=0 backend_wire=0 wall_ns=43036809 cpu_ns=49446000
+    ma2001_test.go:126: MA2001 row aliases=4096 rep=1 next=false exact=312 index_calls=652 backend_gets=0 backend_wire=0 wall_ns=463639068 cpu_ns=519322000
+    ma2001_test.go:126: MA2001 row aliases=4096 rep=2 next=false exact=312 index_calls=652 backend_gets=0 backend_wire=0 wall_ns=59475017 cpu_ns=69503000
+    ma2001_test.go:126: MA2001 row aliases=4096 rep=2 next=true exact=312 index_calls=652 backend_gets=0 backend_wire=0 wall_ns=46223696 cpu_ns=56859000
+    ma2001_test.go:126: MA2001 row aliases=4096 rep=3 next=true exact=312 index_calls=652 backend_gets=0 backend_wire=0 wall_ns=43016613 cpu_ns=52602000
+    ma2001_test.go:126: MA2001 row aliases=4096 rep=3 next=false exact=312 index_calls=652 backend_gets=0 backend_wire=0 wall_ns=52305406 cpu_ns=60707000
+--- PASS: TestMA2001SignedWarmIndexLookupImpact (2.36s)
+PASS
+ok  	zeros3	2.369s
