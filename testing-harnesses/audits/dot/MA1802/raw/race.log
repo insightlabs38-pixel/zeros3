@@ -1,0 +1,36 @@
+=== RUN   TestMA1802ScopedRawStageFit
+=== RUN   TestMA1802ScopedRawStageFit/stage=3145728/compress=false/live=99/source=false/rep=0/mode=0
+    ma1802_test.go:145: MA1802 row budget=3145728 compress=false live=99 source=false repeat=0 mode=0 charged=9465560 before=49754112 after=42262528 written=1970441 retired=1 defer=""
+=== RUN   TestMA1802ScopedRawStageFit/stage=3145728/compress=false/live=99/source=true/rep=0/mode=0
+    ma1802_test.go:145: MA1802 row budget=3145728 compress=false live=99 source=true repeat=0 mode=0 charged=11147444 before=36483072 after=28459008 written=3127227 retired=2 defer=""
+=== RUN   TestMA1802ScopedRawStageFit/stage=7340032/compress=false/live=100/source=false/rep=0/mode=0
+    ma1802_test.go:145: MA1802 row budget=7340032 compress=false live=100 source=false repeat=0 mode=0 charged=18929664 before=49754112 after=34766848 written=3940698 retired=2 defer=""
+=== RUN   TestMA1802ScopedRawStageFit/stage=7340032/compress=false/live=100/source=true/rep=0/mode=0
+    ma1802_test.go:145: MA1802 row budget=7340032 compress=false live=100 source=true repeat=0 mode=0 charged=14299065 before=36483072 after=26587136 written=4411006 retired=3 defer=""
+=== RUN   TestMA1802ScopedRawStageFit/stage=3145728/compress=true/live=99/source=false/rep=0/mode=0
+    ma1802_test.go:145: MA1802 row budget=3145728 compress=true live=99 source=false repeat=0 mode=0 charged=18929664 before=49754112 after=49754112 written=0 retired=0 defer="replacement packs exceed the online staging byte budget"
+=== RUN   TestMA1802ScopedRawStageFit/stage=3145728/compress=true/live=99/source=true/rep=0/mode=0
+    ma1802_test.go:145: MA1802 row budget=3145728 compress=true live=99 source=true repeat=0 mode=0 charged=14299065 before=36483072 after=22859776 written=683886 retired=3 defer=""
+--- PASS: TestMA1802ScopedRawStageFit (10.96s)
+    --- PASS: TestMA1802ScopedRawStageFit/stage=3145728/compress=false/live=99/source=false/rep=0/mode=0 (1.28s)
+    --- PASS: TestMA1802ScopedRawStageFit/stage=3145728/compress=false/live=99/source=true/rep=0/mode=0 (1.64s)
+    --- PASS: TestMA1802ScopedRawStageFit/stage=7340032/compress=false/live=100/source=false/rep=0/mode=0 (1.26s)
+    --- PASS: TestMA1802ScopedRawStageFit/stage=7340032/compress=false/live=100/source=true/rep=0/mode=0 (1.75s)
+    --- PASS: TestMA1802ScopedRawStageFit/stage=3145728/compress=true/live=99/source=false/rep=0/mode=0 (1.76s)
+    --- PASS: TestMA1802ScopedRawStageFit/stage=3145728/compress=true/live=99/source=true/rep=0/mode=0 (2.68s)
+=== RUN   TestMA1802ZeroWriteBudgetStillRetiresDead
+--- PASS: TestMA1802ZeroWriteBudgetStillRetiresDead (0.00s)
+=== RUN   TestDF38OnlineMaintenanceCollect
+--- PASS: TestDF38OnlineMaintenanceCollect (2.14s)
+=== RUN   TestFB05StageCheckpointCancelsLargePack
+--- PASS: TestFB05StageCheckpointCancelsLargePack (0.02s)
+=== RUN   TestFB05RewriteBudgetRetiresDeadSeparately
+--- PASS: TestFB05RewriteBudgetRetiresDeadSeparately (0.08s)
+=== RUN   TestFB05RawCompressionAdmission
+=== RUN   TestFB05RawCompressionAdmission/compressible
+=== RUN   TestFB05RawCompressionAdmission/entropy
+--- PASS: TestFB05RawCompressionAdmission (0.12s)
+    --- PASS: TestFB05RawCompressionAdmission/compressible (0.08s)
+    --- PASS: TestFB05RawCompressionAdmission/entropy (0.04s)
+PASS
+ok  	zeros3	14.386s

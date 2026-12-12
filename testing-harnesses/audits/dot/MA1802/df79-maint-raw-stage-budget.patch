@@ -1,0 +1,59 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -44942,6 +44942,13 @@
+ 	}
+ 	rep.CandidatePacks = len(sel)
+ 	if opt.MaxRewriteBytes > 0 {
++		// The source budget and the replacement staging budget measure
++		// different work. In a raw local pass, project the latter while
++		// preserving the original ranking and the actual stage guard.
++		if opt.MaxStageBytes > 0 && opt.MaxStageBytes <= opt.TargetBytes &&
++			!opt.Compress && !opt.Placement && opt.Layout != layoutRecon {
++			return s.maintFitSpace(selectMaintRewriteBudgets(sel, opt.MaxRewriteBytes, opt.MaxStageBytes, rep), rep)
++		}
+ 		return s.maintFitSpace(selectMaintRewriteBytes(sel, opt.MaxRewriteBytes, rep), rep)
+ 	}
+ 	if opt.MaxSourcePacks > 0 && len(sel) > opt.MaxSourcePacks {
+@@ -45033,6 +45040,14 @@
+ // The byte mode prices the whole source for each rewrite. A dead source
+ // needs no initial carry, but still goes through pinning and retirement.
+ func selectMaintRewriteBytes(packs []packUsage, budget int64, rep *MaintReport) []packUsage {
++	return selectMaintRewriteBudgets(packs, budget, 0, rep)
++}
++
++// stage is an additional estimated allowance for raw output. It cannot
++// authorize larger writes: carryLivePacks independently enforces the real
++// staging ceiling. Fully dead packs never consume this estimate.
++func selectMaintRewriteBudgets(packs []packUsage, budget, stage int64, rep *MaintReport) []packUsage {
++	bounded := stage > 0
+ 	slices.SortStableFunc(packs, func(a, b packUsage) int {
+ 		if n := cmp.Compare(btoi(b.fullyDead()), btoi(a.fullyDead())); n != 0 {
+ 			return n
+@@ -45049,12 +45064,17 @@
+ 		if p.fullyDead() {
+ 			rep.DeadSourceBytes += p.Size
+ 		} else {
+-			if p.Size > budget-rep.RewriteSourceBytes {
++			var replacement int64
++			if bounded {
++				replacement = p.LiveLogicalBytes + int64(p.LiveRecords)*packRecordBytes + packFixedBytes
++			}
++			if p.Size > budget-rep.RewriteSourceBytes || bounded && replacement > stage {
+ 				rep.PacksDeferred++
+ 				rep.DeferredSourceBytes += p.Size
+ 				continue
+ 			}
+ 			rep.RewriteSourceBytes += p.Size
++			stage -= replacement
+ 		}
+ 		selected = append(selected, p)
+ 	}
+@@ -105916,7 +105936,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1f22c2ed799a891ce982ca1ca1291701b654ff65c1ce12182f549619663dda5e"
++const rgProducerSource = "d631df58354302ee83b0c3035e1e444badca1409adde77c197e9ee67a57075e5"
+ 
+ // END rgProducerSource
+ 
