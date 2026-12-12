@@ -1,0 +1,23 @@
+=== RUN   TestMA2305PackedCoverExact
+    ma2305_test.go:77: exact pre-pricing dictionaries with non-empty output: 26
+--- PASS: TestMA2305PackedCoverExact (4.13s)
+=== RUN   TestC13PresetPackPublication
+=== RUN   TestC13PresetPackPublication/pack-before-publish
+=== RUN   TestC13PresetPackPublication/pack-after-rename
+--- PASS: TestC13PresetPackPublication (0.55s)
+    --- PASS: TestC13PresetPackPublication/pack-before-publish (0.29s)
+    --- PASS: TestC13PresetPackPublication/pack-after-rename (0.26s)
+=== RUN   TestDF23NativeColdRoundTrip
+--- PASS: TestDF23NativeColdRoundTrip (28.01s)
+=== RUN   TestDF23NativePricedByDeflate
+--- PASS: TestDF23NativePricedByDeflate (1.13s)
+=== RUN   TestDF83PresetFirstCoding
+--- PASS: TestDF83PresetFirstCoding (1.09s)
+=== RUN   TestP3_RepackPipelineWritesIdenticalPacks
+=== RUN   TestP3_RepackPipelineWritesIdenticalPacks/compression=off
+=== RUN   TestP3_RepackPipelineWritesIdenticalPacks/compression=auto
+--- PASS: TestP3_RepackPipelineWritesIdenticalPacks (3.82s)
+    --- PASS: TestP3_RepackPipelineWritesIdenticalPacks/compression=off (1.01s)
+    --- PASS: TestP3_RepackPipelineWritesIdenticalPacks/compression=auto (2.80s)
+PASS
+ok  	zeros3	39.794s
