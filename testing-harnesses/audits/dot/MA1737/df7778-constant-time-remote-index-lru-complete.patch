@@ -1,0 +1,126 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -50313,15 +50313,20 @@
+ 	return ri, nil
+ }
+ 
+-// remoteReadIndexes caches parsed read indexes by stub path and digest (LRU).
+-var remoteReadIndexes = struct {
++type remoteReadIndexKey struct{ path, sha string }
++type remoteReadCacheItem struct {
++	key   remoteReadIndexKey
++	value *remoteReadIndex
++}
++type remoteReadIndexCache struct {
+ 	sync.Mutex
+-	m     map[remoteReadIndexKey]*remoteReadIndex
+-	order []remoteReadIndexKey // least recently used first
++	m     map[remoteReadIndexKey]*list.Element
++	order list.List
+ 	used  int64
+-}{m: map[remoteReadIndexKey]*remoteReadIndex{}}
++}
+ 
+-type remoteReadIndexKey struct{ path, sha string }
++// remoteReadIndexes caches parsed read indexes by stub path and digest (LRU).
++var remoteReadIndexes = remoteReadIndexCache{m: map[remoteReadIndexKey]*list.Element{}}
+ 
+ // readIndex returns the body's verified read index, nil when it has none or
+ // it cannot be read intact (partial reads then fall back to whole records).
+@@ -50332,10 +50337,9 @@
+ 	k := remoteReadIndexKey{path, b.side.ReadIndexSHA256}
+ 	c := &remoteReadIndexes
+ 	c.Lock()
+-	if ri := c.m[k]; ri != nil {
+-		if i := slices.Index(c.order, k); i >= 0 {
+-			c.order = append(slices.Delete(c.order, i, i+1), k)
+-		}
++	if el := c.m[k]; el != nil {
++		c.order.MoveToBack(el)
++		ri := el.Value.(*remoteReadCacheItem).value
+ 		c.Unlock()
+ 		return ri
+ 	}
+@@ -50362,14 +50366,16 @@
+ 	c.Lock()
+ 	defer c.Unlock()
+ 	if old := c.m[k]; old != nil {
+-		return old
++		return old.Value.(*remoteReadCacheItem).value
+ 	}
+-	c.m[k], c.order, c.used = ri, append(c.order, k), c.used+ri.bytes
+-	for c.used > remoteReadIndexCacheBytes && len(c.order) > 1 {
+-		v := c.order[0]
+-		c.order = c.order[1:]
+-		c.used -= c.m[v].bytes
+-		delete(c.m, v)
++	c.m[k] = c.order.PushBack(&remoteReadCacheItem{k, ri})
++	c.used += ri.bytes
++	for c.used > remoteReadIndexCacheBytes && c.order.Len() > 1 {
++		old := c.order.Front()
++		item := old.Value.(*remoteReadCacheItem)
++		c.used -= item.value.bytes
++		delete(c.m, item.key)
++		c.order.Remove(old)
+ 	}
+ 	return ri
+ }
+@@ -105844,7 +105850,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "947614292d7a587ba8b3a5a7b0689846bab29ccda1dd71d2b88c76e56678d151"
++const rgProducerSource = "e6c75db29d71d9a2de0c3952114602eb60933544a2f1f083c9f266c66cc78159"
+ 
+ // END rgProducerSource
+ 
+--- a/zeros3_df23_test.go
++++ b/zeros3_df23_test.go
+@@ -2,6 +2,7 @@
+ 
+ import (
+ 	"bytes"
++	"container/list"
+ 	"encoding/binary"
+ 	"errors"
+ 	"fmt"
+@@ -172,7 +173,7 @@
+ 		f.Close()
+ 	}
+ 	remoteReadIndexes.Lock()
+-	remoteReadIndexes.m, remoteReadIndexes.order, remoteReadIndexes.used = map[remoteReadIndexKey]*remoteReadIndex{}, nil, 0
++	remoteReadIndexes.reset()
+ 	remoteReadIndexes.Unlock()
+ 	df23Ranges(t, s, bodies, 3, 4096)
+ 	for _, p := range s.packSnap().packs {
+@@ -483,7 +484,7 @@
+ 	packDicts.order = nil
+ 	packDicts.Unlock()
+ 	remoteReadIndexes.Lock()
+-	remoteReadIndexes.m, remoteReadIndexes.order, remoteReadIndexes.used = map[remoteReadIndexKey]*remoteReadIndex{}, nil, 0
++	remoteReadIndexes.reset()
+ 	remoteReadIndexes.Unlock()
+ }
+ 
+@@ -646,3 +647,10 @@
+ 		t.Fatal("a stray file survived the cache open")
+ 	}
+ }
++
++// reset clears the fixture cache. Caller holds the lock.
++func (c *remoteReadIndexCache) reset() {
++	c.m = map[remoteReadIndexKey]*list.Element{}
++	c.order.Init()
++	c.used = 0
++}
+--- a/zeros3_df23_cold_linux_test.go
++++ b/zeros3_df23_cold_linux_test.go
+@@ -56,7 +56,7 @@
+ 	packDicts.order = nil
+ 	packDicts.Unlock()
+ 	remoteReadIndexes.Lock()
+-	remoteReadIndexes.m, remoteReadIndexes.order, remoteReadIndexes.used = map[remoteReadIndexKey]*remoteReadIndex{}, nil, 0
++	remoteReadIndexes.reset()
+ 	remoteReadIndexes.Unlock()
+ }
+ 
