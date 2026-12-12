@@ -1,0 +1,518 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -51219,47 +51219,265 @@
+ 		if !apply {
+ 			continue
+ 		}
+-		if err := s.space.spare(filepath.Dir(p.path), p.size, 1); err != nil {
+-			return rep, fmt.Errorf("remote: recalling %s: %w", p.id, err)
+-		}
+-		in, err := openPackScan(p.path)
+-		if err != nil {
++		if err := s.recallVerifiedPack(p, func() (io.ReadCloser, error) { return openPackScan(p.path) }); err != nil {
+ 			return rep, err
+ 		}
+-		out, err := os.CreateTemp(tierTmpDir(s.root, p.tier), "recall-*.tmp")
++	}
++	return rep, nil
++}
++
++// recallVerifiedPack preserves the same publication rule for each reconstructed
++// pack: spare check, whole bytes, fsync, verified pack ID, rename, directory sync.
++func (s *Store) recallVerifiedPack(p packInfo, open func() (io.ReadCloser, error)) error {
++	if err := s.space.spare(filepath.Dir(p.path), p.size, 1); err != nil {
++		return fmt.Errorf("remote: recalling %s: %w", p.id, err)
++	}
++	in, err := open()
++	if err != nil {
++		return err
++	}
++	out, err := os.CreateTemp(tierTmpDir(s.root, p.tier), "recall-*.tmp")
++	if err == nil {
++		_, err = io.Copy(out, in)
+ 		if err == nil {
+-			_, err = io.Copy(out, in)
+-			if err == nil {
+-				err = out.Sync()
+-			}
+-			if cerr := out.Close(); err == nil {
+-				err = cerr
+-			}
++			err = out.Sync()
+ 		}
+-		in.Close()
+-		if err == nil {
+-			var info packInfo
+-			if info, _, err = verifyPackFile(out.Name()); err == nil && info.id != p.id {
+-				err = fmt.Errorf("recalled pack names %s", info.id)
+-			}
++		if cerr := out.Close(); err == nil {
++			err = cerr
+ 		}
+-		if err != nil {
+-			if out != nil {
+-				os.Remove(out.Name())
+-			}
+-			return rep, fmt.Errorf("remote: recalling %s: %w", p.id, err)
++	}
++	in.Close()
++	if err == nil {
++		var info packInfo
++		if info, _, err = verifyPackFile(out.Name()); err == nil && info.id != p.id {
++			err = fmt.Errorf("recalled pack names %s", info.id)
+ 		}
+-		if err := s.fds.unlinked(func() error { return os.Rename(out.Name(), p.path) }, p.path); err != nil {
++	}
++	if err != nil {
++		if out != nil {
+ 			os.Remove(out.Name())
+-			return rep, err
+ 		}
+-		if err := syncDir(filepath.Dir(p.path)); err != nil {
++		return fmt.Errorf("remote: recalling %s: %w", p.id, err)
++	}
++	if err := s.fds.unlinked(func() error { return os.Rename(out.Name(), p.path) }, p.path); err != nil {
++		os.Remove(out.Name())
++		return err
++	}
++	if err := syncDir(filepath.Dir(p.path)); err != nil {
++		return err
++	}
++	return nil
++}
++
++type restoreRecallMember struct {
++	pack packInfo
++	side remoteSidecar
++}
++type restoreRecallWindow struct{ lo, hi int64 }
++type restoreRecallGroup struct {
++	members []restoreRecallMember
++	windows []restoreRecallWindow
++}
++
++func planRestoreRecallGroup(m []restoreRecallMember, size int64) []restoreRecallWindow {
++	// Groups consisting of a lone pack or huge numbers of entries use stock.
++	if len(m) < 2 || len(m) > 4096 || size < 64<<10 {
++		return nil
++	}
++	slices.SortFunc(m, func(a, b restoreRecallMember) int { return cmp.Compare(a.side.Offset, b.side.Offset) })
++	var want, fetch, prev, singles int64
++	var windows []restoreRecallWindow
++	for _, member := range m {
++		side := member.side
++		if side.Offset < prev || side.Offset < 0 || side.Size <= side.IndexOffset || side.IndexOffset <= packHeaderSize ||
++			side.ObjectSize != m[0].side.ObjectSize || side.ObjectSHA256 != m[0].side.ObjectSHA256 || side.Offset > side.ObjectSize-side.Size {
++			return nil
++		}
++		lo, hi := side.Offset+packHeaderSize, side.Offset+side.IndexOffset
++		n := hi - lo
++		singles += 1 + (n-1)/size
++		if singles > 4096 {
++			return nil
++		}
++		want += n
++		prev = side.Offset + side.Size
++		for lo < hi {
++			if len(windows) > 0 {
++				w := &windows[len(windows)-1]
++				if lo-w.hi <= 4<<10 && lo-w.lo < size {
++					end := min(hi, w.lo+size)
++					fetch += end - w.hi
++					w.hi, lo = end, end
++					continue
++				}
++			}
++			end := lo + min(hi-lo, size)
++			windows = append(windows, restoreRecallWindow{lo, end})
++			fetch += end - lo
++			lo = end
++		}
++	}
++	if int64(len(windows)) >= singles || fetch-want > want/100 {
++		return nil
++	}
++	return windows
++}
++
++type restoreRecallCursor struct {
++	st       *remoteStore
++	side     remoteSidecar
++	upcoming []restoreRecallWindow
++	current  restoreRecallWindow
++	buf      []byte
++}
++
++func (c *restoreRecallCursor) read(p []byte, off int64) (int, error) {
++	if off < c.current.lo || off >= c.current.hi {
++		for len(c.upcoming) > 0 && c.upcoming[0].hi <= off {
++			c.upcoming = c.upcoming[1:]
++		}
++		if len(c.upcoming) == 0 || c.upcoming[0].lo > off {
++			return 0, io.ErrUnexpectedEOF
++		}
++		w := c.upcoming[0]
++		if err := c.st.readAt(c.side.Key, c.side.ObjectSize, c.buf[:w.hi-w.lo], w.lo, false); err != nil {
++			return 0, err
++		}
++		c.current = w
++	}
++	w := c.current
++	return copy(p, c.buf[off-w.lo:w.hi-w.lo]), nil
++}
++
++type restoreRecallPayload struct {
++	cursor   *restoreRecallCursor
++	off, end int64
++}
++
++func (r *restoreRecallPayload) Read(p []byte) (int, error) {
++	if r.off >= r.end {
++		return 0, io.EOF
++	}
++	n, err := r.cursor.read(p[:min(int64(len(p)), r.end-r.off)], r.off)
++	r.off += int64(n)
++	return n, err
++}
++
++type restoreRecallInput struct {
++	io.Reader
++	io.Closer
++}
++
++func openRestoreRecallInput(p restoreRecallMember, c *restoreRecallCursor) (io.ReadCloser, error) {
++	f, err := os.Open(p.pack.path)
++	if err != nil {
++		return nil, err
++	}
++	var stub [packHeaderSize]byte
++	if _, err = f.ReadAt(stub[:], 0); err != nil {
++		f.Close()
++		return nil, err
++	}
++	h, err := stubPackHeader(stub[:])
++	if err != nil {
++		f.Close()
++		return nil, err
++	}
++	b := p.side
++	pay := &restoreRecallPayload{cursor: c, off: b.Offset + packHeaderSize, end: b.Offset + b.IndexOffset}
++	idx := io.NewSectionReader(f, b.IndexOffset, b.Size-b.IndexOffset)
++	return &restoreRecallInput{Reader: io.MultiReader(bytes.NewReader(h[:]), pay, idx), Closer: f}, nil
++}
++
++// remoteRecallForRestore is only used for a newly constructed, unpublished
++// restore directory. The standalone recall command keeps its old pack order
++// and partial failure behavior.
++func (s *Store) remoteRecallForRestore() (RemoteRecallReport, error) {
++	win := min(remoteScanWindow, remoteMaxGetBytes)
++	if win < 64<<10 || remoteIndexRemote {
++		return s.remoteRecall(nil, true)
++	}
++	packs := s.packSnap().packs
++	groups := map[string]*restoreRecallGroup{}
++	for _, p := range packs {
++		b := remoteBodyAt(p.path)
++		if b == nil || !strings.HasPrefix(b.side.Key, "bundles/") {
++			continue
++		}
++		g := groups[b.side.Key]
++		if g == nil {
++			g = &restoreRecallGroup{}
++			groups[b.side.Key] = g
++		}
++		g.members = append(g.members, restoreRecallMember{p, b.side})
++	}
++	for k, g := range groups {
++		g.windows = planRestoreRecallGroup(g.members, win)
++		if len(g.windows) == 0 {
++			delete(groups, k)
++		}
++	}
++	if len(groups) == 0 {
++		return s.remoteRecall(nil, true)
++	}
++	done := make(map[string]bool, len(groups))
++	var rep RemoteRecallReport
++	for _, p := range packs {
++		b := remoteBodyAt(p.path)
++		if b == nil {
++			continue
++		}
++		g := groups[b.side.Key]
++		if done[b.side.Key] {
++			continue
++		}
++		if g != nil {
++			if remoteScanHeld.Add(win) <= remoteScanBudget {
++				err := s.recallRestoreGroup(g, b, win, &rep)
++				if err != nil {
++					return rep, err
++				}
++				done[b.side.Key] = true
++				continue
++			}
++			remoteScanHeld.Add(-win)
++			delete(groups, b.side.Key)
++		}
++		rep.Packs++
++		rep.Bytes += p.size
++		if err := s.recallVerifiedPack(p, func() (io.ReadCloser, error) { return openPackScan(p.path) }); err != nil {
+ 			return rep, err
+ 		}
+ 	}
+ 	return rep, nil
+ }
+ 
++func (s *Store) recallRestoreGroup(g *restoreRecallGroup, b *remoteBody, win int64, rep *RemoteRecallReport) error {
++	defer remoteScanHeld.Add(-win)
++	buf, _ := remoteScanBufs.Get().(*[]byte)
++	if buf == nil || int64(cap(*buf)) != win {
++		b := make([]byte, win)
++		buf = &b
++	}
++	if win == remoteScanWindow {
++		defer remoteScanBufs.Put(buf)
++	}
++	rs, err := remoteStoreFor(b.root)
++	if err != nil {
++		return err
++	}
++	rs.noteObject(b.side)
++	c := restoreRecallCursor{st: rs, side: b.side, upcoming: g.windows, buf: *buf}
++	for _, m := range g.members {
++		rep.Packs++
++		rep.Bytes += m.pack.size
++		if err = s.recallVerifiedPack(m.pack, func() (io.ReadCloser, error) { return openRestoreRecallInput(m, &c) }); err != nil {
++			return err
++		}
++	}
++	return nil
++}
++
+ // RemoteCollectReport describes one collection.
+ type RemoteCollectReport struct {
+ 	DryRun          bool     `json:"dry_run"`
+@@ -52679,7 +52897,13 @@
+ // the source's holes as holes, and hashes the logical content (holes as
+ // zeros) into h. Where the filesystem cannot report holes it copies all.
+ func copySparse(dst, src *os.File, size int64, h hash.Hash) error {
+-	buf := make([]byte, 1<<20)
++	var workspace []byte
++	return copySparseWithWorkspace(dst, src, size, h, &workspace)
++}
++
++// copySparseWithWorkspace borrows scratch for this copy only. A sequential
++// image traversal can retain it across files; no scratch is needed for holes.
++func copySparseWithWorkspace(dst, src *os.File, size int64, h hash.Hash, workspace *[]byte) error {
+ 	var off int64
+ 	for off < size {
+ 		data, err := src.Seek(off, seekData)
+@@ -52700,6 +52924,13 @@
+ 			h.Write(zeroPage[:n])
+ 			z -= n
+ 		}
++		if data < hole {
++			need := int(min(int64(1<<20), hole-data))
++			if cap(*workspace) < need {
++				*workspace = make([]byte, 1<<bits.Len(uint(max(need, 4<<10)-1)))
++			}
++		}
++		buf := *workspace
+ 		for p := data; p < hole; {
+ 			n := int(min(int64(len(buf)), hole-p))
+ 			k, err := src.ReadAt(buf[:n], p)
+@@ -52751,6 +52982,7 @@
+ // link or special file refuses the capture.
+ func captureStore(src, dst string, inv io.Writer, managed []byte) (captureStats, error) {
+ 	var st captureStats
++	var workspace []byte
+ 	var walk func(srcDir, rel, dstDir string) error
+ 	walk = func(srcDir, rel, dstDir string) error {
+ 		ents, err := os.ReadDir(srcDir)
+@@ -52810,7 +53042,7 @@
+ 					size = int64(len(managed))
+ 				} else {
+ 					var err error
+-					if size, err = copyFileSparse(sp, dp, h); err != nil {
++					if size, err = copyFileSparse(sp, dp, h, &workspace); err != nil {
+ 						return fmt.Errorf("backup: copying %s: %w", r, err)
+ 					}
+ 				}
+@@ -52830,7 +53062,7 @@
+ 	return st, err
+ }
+ 
+-func copyFileSparse(src, dst string, h hash.Hash) (int64, error) {
++func copyFileSparse(src, dst string, h hash.Hash, workspace *[]byte) (int64, error) {
+ 	in, err := os.Open(src)
+ 	if err != nil {
+ 		return 0, err
+@@ -52844,7 +53076,7 @@
+ 	if err != nil {
+ 		return 0, err
+ 	}
+-	err = copySparse(out, in, fi.Size(), h)
++	err = copySparseWithWorkspace(out, in, fi.Size(), h, workspace)
+ 	if err == nil {
+ 		err = out.Sync()
+ 	}
+@@ -53002,43 +53234,85 @@
+ 	return total.Load(), errors.Join(errs...)
+ }
+ 
++// tailWriter hashes the entire stream and retains a bounded suffix only for
++// bundle trailers. pack verification uses the hash directly.
+ type tailWriter struct {
+-	h    hash.Hash
+-	tail []byte
+-	max  int
++	h                hash.Hash
++	ring             []byte
++	pos, kept, limit int
+ }
+ 
+ func (w *tailWriter) Write(p []byte) (int, error) {
+ 	w.h.Write(p)
+-	w.tail = append(w.tail, p...)
+-	if len(w.tail) > 2*w.max {
+-		w.tail = append(w.tail[:0], w.tail[len(w.tail)-w.max:]...)
++	n := len(p)
++	if n == 0 || w.limit == 0 {
++		return n, nil
+ 	}
+-	return len(p), nil
++	if w.ring == nil {
++		w.ring = make([]byte, w.limit)
++	}
++	if n >= len(w.ring) {
++		copy(w.ring, p[n-len(w.ring):])
++		w.pos, w.kept = 0, len(w.ring)
++		return n, nil
++	}
++	k := copy(w.ring[w.pos:], p)
++	copy(w.ring, p[k:])
++	w.pos = (w.pos + n) % len(w.ring)
++	w.kept = min(w.kept+n, len(w.ring))
++	return n, nil
++}
++
++// suffix returns the n retained bytes immediately before skip trailing bytes.
++// The caller bounds both against kept before requesting any slice.
++func (w *tailWriter) suffix(n, skip int) []byte {
++	if n == 0 {
++		return nil
++	}
++	end := (w.pos + len(w.ring) - skip) % len(w.ring)
++	start := (end + len(w.ring) - n) % len(w.ring)
++	if n <= len(w.ring)-start {
++		return w.ring[start : start+n]
++	}
++	out := make([]byte, n)
++	k := copy(out, w.ring[start:])
++	copy(out[k:], w.ring)
++	return out
+ }
+ 
+ func verifyRemoteObject(ctx context.Context, rs *remoteStore, key string, o *imageObject) error {
+-	var w *tailWriter
+-	err := rs.stream(ctx, key, o.entry.Size, func() io.Writer { w = &tailWriter{h: sha256.New(), max: 1 << 20}; return w })
++	var h hash.Hash
++	var w tailWriter
++	err := rs.stream(ctx, key, o.entry.Size, func() io.Writer {
++		h = sha256.New()
++		if o.entry.Kind != 2 {
++			return h
++		}
++		w = tailWriter{h: h, limit: int(max(0, min(o.entry.Size, 1<<20)))}
++		return &w
++	})
+ 	if err != nil {
+ 		return fmt.Errorf("remote object %s: %w", key, err)
+ 	}
+-	if !bytes.Equal(w.h.Sum(nil), o.entry.SHA256[:]) {
++	if !bytes.Equal(h.Sum(nil), o.entry.SHA256[:]) {
+ 		return fmt.Errorf("remote object %s has a different SHA-256 than its sidecars record", key)
+ 	}
+ 	if o.entry.Kind != 2 {
+ 		return nil
+ 	}
+-	t := w.tail[max(0, len(w.tail)-w.max):]
+-	if len(t) < 16 || string(t[len(t)-8:]) != remoteBundleMagic {
++	if w.kept < 16 {
+ 		return fmt.Errorf("remote bundle %s has no trailer", key)
+ 	}
+-	n := binary.LittleEndian.Uint64(t[len(t)-16 : len(t)-8])
+-	if n > uint64(len(t)-16) {
++	footer := w.suffix(16, 0)
++	if string(footer[8:]) != remoteBundleMagic {
++		return fmt.Errorf("remote bundle %s has no trailer", key)
++	}
++	n := binary.LittleEndian.Uint64(footer[:8])
++	if n > uint64(w.kept-16) {
+ 		return fmt.Errorf("remote bundle %s: trailer exceeds the bytes read", key)
+ 	}
+ 	var tr remoteBundleTrailer
+-	if err := json.Unmarshal(t[len(t)-16-int(n):len(t)-16], &tr); err != nil {
++	if err := json.Unmarshal(w.suffix(int(n), 16), &tr); err != nil {
+ 		return fmt.Errorf("remote bundle %s: trailer: %w", key, err)
+ 	}
+ 	for _, m := range o.members {
+@@ -53623,6 +53897,7 @@
+ // checkBackupImage hashes every inventoried file of an artifact's image and
+ // fails on any difference; fn sees each line.
+ func checkBackupImage(artifact string, fn func(backupInventoryLine)) error {
++	var scratch []byte
+ 	image := filepath.Join(artifact, backupImageDir)
+ 	_, _, err := readBackupInventory(filepath.Join(artifact, backupInventoryName), func(l backupInventoryLine) error {
+ 		if l.dir {
+@@ -53644,7 +53919,13 @@
+ 			return fmt.Errorf("%s: size %d, inventory %d", l.path, fi.Size(), l.size)
+ 		}
+ 		h := sha256.New()
+-		if _, err := io.Copy(h, io.LimitReader(f, l.size+1)); err != nil {
++		// Match io.Copy's small LimitedReader buffer on tiny files while
++		// retaining scratch across this sequential verification.
++		need := int(min(l.size, (32<<10)-1)) + 1
++		if cap(scratch) < need {
++			scratch = make([]byte, 1<<bits.Len(uint(need-1)))
++		}
++		if _, err := io.CopyBuffer(h, io.LimitReader(f, l.size+1), scratch[:need]); err != nil {
+ 			return err
+ 		}
+ 		if !bytes.Equal(h.Sum(nil), l.sum[:]) {
+@@ -53971,6 +54252,7 @@
+ 		}
+ 	}()
+ 	image := filepath.Join(opt.Artifact, backupImageDir)
++	var workspace []byte
+ 	_, _, err = readBackupInventory(filepath.Join(opt.Artifact, backupInventoryName), func(l backupInventoryLine) error {
+ 		to := filepath.Join(tmp, filepath.FromSlash(l.path))
+ 		if l.dir {
+@@ -53980,7 +54262,7 @@
+ 			return err
+ 		}
+ 		h := sha256.New()
+-		n, err := copyFileSparse(filepath.Join(image, filepath.FromSlash(l.path)), to, h)
++		n, err := copyFileSparse(filepath.Join(image, filepath.FromSlash(l.path)), to, h, &workspace)
+ 		if err != nil {
+ 			return err
+ 		}
+@@ -54050,7 +54332,7 @@
+ 	if err != nil {
+ 		return err
+ 	}
+-	rr, err := s.remoteRecall(nil, true)
++	rr, err := s.remoteRecallForRestore()
+ 	rep.RecalledPacks, rep.RecalledBytes = rr.Packs, rr.Bytes
+ 	if err == nil {
+ 		s.reloadPacks()
+@@ -105916,7 +106198,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1f22c2ed799a891ce982ca1ca1291701b654ff65c1ce12182f549619663dda5e"
++const rgProducerSource = "01d809bc4112edce6343403d57538bc29f64171a4d6fd1b79b9d910c8c9a6053"
+ 
+ // END rgProducerSource
+ 

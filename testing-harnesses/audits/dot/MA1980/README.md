@@ -1,6 +1,7 @@
 # MA1980 — operation-scoped sparse backup copy buffer
 
-Four rotated pairs on actual ext4. In the 192-file lane captures exactly 373,182 logical bytes per arm. The 199-file
+Four rotated pairs ran on ext4. The 192-file lane captures exactly
+373,182 logical bytes per arm. The 199-file
 lane includes sparse and all-hole files plus a dense file (95,945,577
 logical bytes). Both arms produce an identical inventory SHA-256,
 file count, logical byte total and summed st_blocks allocation.
