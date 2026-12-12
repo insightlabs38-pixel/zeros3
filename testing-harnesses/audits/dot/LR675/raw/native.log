@@ -1,0 +1,53 @@
+=== RUN   TestLR675PressureOnlyCompactTier
+    lr675_test.go:115: LR675 ledger file="CMakeLists.txt" frames=512 target=16908288 envelope=4238151 budget=8388608 stock_charge=4316921 stock_estimated_held=24628540 stock_evictions=0 stock_peak=24628540 exact_charge=8370560 exact_estimated_held=8370560 exact_evictions=338 exact_peak=8370560
+    lr675_test.go:221: LR675 row trace=forward mode=exact-raw rep=0 reads=512 hits=0 evicts=338 compacted=0 peak=8370560 allocated=35876888 cpu=25486000 wall=21585835
+    lr675_test.go:221: LR675 row trace=forward mode=pressure-only rep=0 reads=512 hits=0 evicts=338 compacted=0 peak=8370560 allocated=35838712 cpu=25117000 wall=22556941
+    lr675_test.go:221: LR675 row trace=forward mode=pressure-and-prior-hit rep=0 reads=512 hits=0 evicts=338 compacted=0 peak=8370560 allocated=35904248 cpu=23959000 wall=21671014
+    lr675_test.go:221: LR675 row trace=forward mode=pressure-only rep=1 reads=512 hits=0 evicts=338 compacted=0 peak=8370560 allocated=35811416 cpu=20899000 wall=20007984
+    lr675_test.go:221: LR675 row trace=forward mode=pressure-and-prior-hit rep=1 reads=512 hits=0 evicts=338 compacted=0 peak=8370560 allocated=35811416 cpu=22599000 wall=21203317
+    lr675_test.go:221: LR675 row trace=forward mode=exact-raw rep=1 reads=512 hits=0 evicts=338 compacted=0 peak=8370560 allocated=35877128 cpu=22716000 wall=21509430
+    lr675_test.go:221: LR675 row trace=forward mode=pressure-and-prior-hit rep=2 reads=512 hits=0 evicts=338 compacted=0 peak=8370560 allocated=35838712 cpu=22491000 wall=21249227
+    lr675_test.go:221: LR675 row trace=forward mode=exact-raw rep=2 reads=512 hits=0 evicts=338 compacted=0 peak=8370560 allocated=35871480 cpu=25183000 wall=24099461
+    lr675_test.go:221: LR675 row trace=forward mode=pressure-only rep=2 reads=512 hits=0 evicts=338 compacted=0 peak=8370560 allocated=35844184 cpu=21998000 wall=20973822
+    lr675_test.go:221: LR675 row trace=forward mode=exact-raw rep=3 reads=512 hits=0 evicts=338 compacted=0 peak=8370560 allocated=35811416 cpu=21639000 wall=20821657
+    lr675_test.go:221: LR675 row trace=forward mode=pressure-only rep=3 reads=512 hits=0 evicts=338 compacted=0 peak=8370560 allocated=35844184 cpu=22615000 wall=21608114
+    lr675_test.go:221: LR675 row trace=forward mode=pressure-and-prior-hit rep=3 reads=512 hits=0 evicts=338 compacted=0 peak=8370560 allocated=35838712 cpu=21070000 wall=20074169
+    lr675_test.go:221: LR675 row trace=reverse-repeat mode=exact-raw rep=0 reads=1024 hits=174 evicts=676 compacted=0 peak=8370600 allocated=59491816 cpu=39498000 wall=37012332
+    lr675_test.go:221: LR675 row trace=reverse-repeat mode=pressure-only rep=0 reads=1024 hits=174 evicts=676 compacted=87 peak=8370600 allocated=62342632 cpu=41520000 wall=37353367
+    lr675_test.go:221: LR675 row trace=reverse-repeat mode=pressure-and-prior-hit rep=0 reads=1024 hits=174 evicts=676 compacted=87 peak=8370600 allocated=62342632 cpu=41494000 wall=37488631
+    lr675_test.go:221: LR675 row trace=reverse-repeat mode=pressure-only rep=1 reads=1024 hits=174 evicts=676 compacted=87 peak=8370600 allocated=62375400 cpu=45802000 wall=41668322
+    lr675_test.go:221: LR675 row trace=reverse-repeat mode=pressure-and-prior-hit rep=1 reads=1024 hits=174 evicts=676 compacted=87 peak=8370600 allocated=62342632 cpu=43138000 wall=39093054
+    lr675_test.go:221: LR675 row trace=reverse-repeat mode=exact-raw rep=1 reads=1024 hits=174 evicts=676 compacted=0 peak=8370600 allocated=59459048 cpu=39931000 wall=36657747
+    lr675_test.go:221: LR675 row trace=reverse-repeat mode=pressure-and-prior-hit rep=2 reads=1024 hits=174 evicts=676 compacted=87 peak=8370600 allocated=62282568 cpu=45952000 wall=41058361
+    lr675_test.go:221: LR675 row trace=reverse-repeat mode=exact-raw rep=2 reads=1024 hits=174 evicts=676 compacted=0 peak=8370600 allocated=59491816 cpu=41024000 wall=37499388
+    lr675_test.go:221: LR675 row trace=reverse-repeat mode=pressure-only rep=2 reads=1024 hits=174 evicts=676 compacted=87 peak=8370600 allocated=62408280 cpu=41939000 wall=37772189
+    lr675_test.go:221: LR675 row trace=reverse-repeat mode=exact-raw rep=3 reads=1024 hits=174 evicts=676 compacted=0 peak=8370600 allocated=59459048 cpu=41555000 wall=37801744
+    lr675_test.go:221: LR675 row trace=reverse-repeat mode=pressure-only rep=3 reads=1024 hits=174 evicts=676 compacted=87 peak=8370600 allocated=62342744 cpu=39366000 wall=35874985
+    lr675_test.go:221: LR675 row trace=reverse-repeat mode=pressure-and-prior-hit rep=3 reads=1024 hits=174 evicts=676 compacted=87 peak=8370600 allocated=62309864 cpu=44787000 wall=39748263
+    lr675_test.go:221: LR675 row trace=striped mode=exact-raw rep=0 reads=1536 hits=1024 evicts=338 compacted=0 peak=8370560 allocated=35838712 cpu=26204000 wall=23638820
+    lr675_test.go:221: LR675 row trace=striped mode=pressure-only rep=0 reads=1536 hits=1024 evicts=338 compacted=0 peak=8370560 allocated=35844184 cpu=22024000 wall=21011994
+    lr675_test.go:221: LR675 row trace=striped mode=pressure-and-prior-hit rep=0 reads=1536 hits=1024 evicts=338 compacted=0 peak=8370560 allocated=35838712 cpu=21396000 wall=20497738
+    lr675_test.go:221: LR675 row trace=striped mode=pressure-only rep=1 reads=1536 hits=1024 evicts=338 compacted=0 peak=8370560 allocated=35838712 cpu=22733000 wall=21801236
+    lr675_test.go:221: LR675 row trace=striped mode=pressure-and-prior-hit rep=1 reads=1536 hits=1024 evicts=338 compacted=0 peak=8370560 allocated=35838712 cpu=27384000 wall=26296563
+    lr675_test.go:221: LR675 row trace=striped mode=exact-raw rep=1 reads=1536 hits=1024 evicts=338 compacted=0 peak=8370560 allocated=35838712 cpu=20972000 wall=20062591
+    lr675_test.go:221: LR675 row trace=striped mode=pressure-and-prior-hit rep=2 reads=1536 hits=1024 evicts=338 compacted=0 peak=8370560 allocated=35811416 cpu=22165000 wall=21248262
+    lr675_test.go:221: LR675 row trace=striped mode=exact-raw rep=2 reads=1536 hits=1024 evicts=338 compacted=0 peak=8370560 allocated=35871480 cpu=25924000 wall=24918027
+    lr675_test.go:221: LR675 row trace=striped mode=pressure-only rep=2 reads=1536 hits=1024 evicts=338 compacted=0 peak=8370560 allocated=35871480 cpu=23068000 wall=22086727
+    lr675_test.go:221: LR675 row trace=striped mode=exact-raw rep=3 reads=1536 hits=1024 evicts=338 compacted=0 peak=8370560 allocated=35838712 cpu=20926000 wall=20200259
+    lr675_test.go:221: LR675 row trace=striped mode=pressure-only rep=3 reads=1536 hits=1024 evicts=338 compacted=0 peak=8370560 allocated=35838712 cpu=20886000 wall=20073227
+    lr675_test.go:221: LR675 row trace=striped mode=pressure-and-prior-hit rep=3 reads=1536 hits=1024 evicts=338 compacted=0 peak=8370560 allocated=35838712 cpu=21159000 wall=20412569
+    lr675_test.go:221: LR675 row trace=bounded-repeat mode=exact-raw rep=0 reads=880 hits=394 evicts=312 compacted=0 peak=8370040 allocated=33994856 cpu=20544000 wall=19729658
+    lr675_test.go:221: LR675 row trace=bounded-repeat mode=pressure-only rep=0 reads=880 hits=394 evicts=312 compacted=69 peak=8379976 allocated=36255736 cpu=21737000 wall=20349764
+    lr675_test.go:221: LR675 row trace=bounded-repeat mode=pressure-and-prior-hit rep=0 reads=880 hits=394 evicts=312 compacted=69 peak=8379976 allocated=36288504 cpu=27048000 wall=26371777
+    lr675_test.go:221: LR675 row trace=bounded-repeat mode=pressure-only rep=1 reads=880 hits=394 evicts=312 compacted=69 peak=8379976 allocated=36288504 cpu=20788000 wall=19843660
+    lr675_test.go:221: LR675 row trace=bounded-repeat mode=pressure-and-prior-hit rep=1 reads=880 hits=394 evicts=312 compacted=69 peak=8379976 allocated=36288504 cpu=39770000 wall=42748022
+    lr675_test.go:221: LR675 row trace=bounded-repeat mode=exact-raw rep=1 reads=880 hits=394 evicts=312 compacted=0 peak=8370040 allocated=34027688 cpu=503503000 wall=463612383
+    lr675_test.go:221: LR675 row trace=bounded-repeat mode=pressure-and-prior-hit rep=2 reads=880 hits=394 evicts=312 compacted=69 peak=8379976 allocated=36288504 cpu=42670000 wall=40809851
+    lr675_test.go:221: LR675 row trace=bounded-repeat mode=exact-raw rep=2 reads=880 hits=394 evicts=312 compacted=0 peak=8370040 allocated=34027512 cpu=21149000 wall=20351307
+    lr675_test.go:221: LR675 row trace=bounded-repeat mode=pressure-only rep=2 reads=880 hits=394 evicts=312 compacted=69 peak=8379976 allocated=36255736 cpu=25774000 wall=23055484
+    lr675_test.go:221: LR675 row trace=bounded-repeat mode=exact-raw rep=3 reads=880 hits=394 evicts=312 compacted=0 peak=8370040 allocated=34027624 cpu=23304000 wall=22335097
+    lr675_test.go:221: LR675 row trace=bounded-repeat mode=pressure-only rep=3 reads=880 hits=394 evicts=312 compacted=69 peak=8379976 allocated=36288504 cpu=26334000 wall=23724886
+    lr675_test.go:221: LR675 row trace=bounded-repeat mode=pressure-and-prior-hit rep=3 reads=880 hits=394 evicts=312 compacted=69 peak=8379976 allocated=36255736 cpu=22494000 wall=21835333
+--- PASS: TestLR675PressureOnlyCompactTier (3.11s)
+PASS
+ok  	zeros3	3.131s
