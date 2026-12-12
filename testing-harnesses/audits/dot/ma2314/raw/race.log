@@ -1,0 +1,61 @@
+=== RUN   TestMA2314VerifyBufferGrowth
+=== RUN   TestMA2314VerifyBufferGrowth/raw-small
+    ma2314_test.go:108: MA2314 row lane=raw-small rep=0 mode=0 records=768 preset=0 deflate=0 native=0 alloc=369368 cpu=5436000 id=144fe93411c08409ce41aa22d61662d58e68732e36c6833ec9d1bfa8e834526c
+    ma2314_test.go:108: MA2314 row lane=raw-small rep=1 mode=0 records=768 preset=0 deflate=0 native=0 alloc=377584 cpu=6606000 id=144fe93411c08409ce41aa22d61662d58e68732e36c6833ec9d1bfa8e834526c
+=== RUN   TestMA2314VerifyBufferGrowth/preset-small
+    ma2314_test.go:108: MA2314 row lane=preset-small rep=0 mode=0 records=770 preset=768 deflate=0 native=0 alloc=6237672 cpu=24181000 id=3ea59739cd1a35ce5a0d7bbec40dbfc87955c9e7792c3bf18a845c964ef9e7f7
+    ma2314_test.go:108: MA2314 row lane=preset-small rep=1 mode=0 records=770 preset=768 deflate=0 native=0 alloc=6685160 cpu=22155000 id=3ea59739cd1a35ce5a0d7bbec40dbfc87955c9e7792c3bf18a845c964ef9e7f7
+=== RUN   TestMA2314VerifyBufferGrowth/native-cold
+    ma2314_test.go:108: MA2314 row lane=native-cold rep=0 mode=0 records=66 preset=0 deflate=0 native=64 alloc=2278936 cpu=187308000 id=cebf1a3b87eabb7d0baea57c3e60a7a60eb231e3028b7ac6288db7cb04449647
+    ma2314_test.go:108: MA2314 row lane=native-cold rep=1 mode=0 records=66 preset=0 deflate=0 native=64 alloc=2778792 cpu=155447000 id=cebf1a3b87eabb7d0baea57c3e60a7a60eb231e3028b7ac6288db7cb04449647
+=== RUN   TestMA2314VerifyBufferGrowth/max-raw
+    ma2314_test.go:108: MA2314 row lane=max-raw rep=0 mode=0 records=16 preset=0 deflate=0 native=0 alloc=1318008 cpu=15752000 id=19bb8364c9d198aa8c2fc5ef8008b1c7be990cd77db7f3eb23e1223442292425
+    ma2314_test.go:108: MA2314 row lane=max-raw rep=1 mode=0 records=16 preset=0 deflate=0 native=0 alloc=1334440 cpu=16732000 id=19bb8364c9d198aa8c2fc5ef8008b1c7be990cd77db7f3eb23e1223442292425
+=== RUN   TestMA2314VerifyBufferGrowth/late-max-raw
+    ma2314_test.go:108: MA2314 row lane=late-max-raw rep=0 mode=0 records=769 preset=0 deflate=0 native=0 alloc=893656 cpu=4140000 id=27262b24f6c0d5120337cdbd7f99ac2def2995c065d02a1d64c73c88dd08f205
+    ma2314_test.go:108: MA2314 row lane=late-max-raw rep=1 mode=0 records=769 preset=0 deflate=0 native=0 alloc=885440 cpu=5337000 id=27262b24f6c0d5120337cdbd7f99ac2def2995c065d02a1d64c73c88dd08f205
+=== RUN   TestMA2314VerifyBufferGrowth/mixed
+    ma2314_test.go:108: MA2314 row lane=mixed rep=0 mode=0 records=866 preset=768 deflate=96 native=0 alloc=8421856 cpu=291896000 id=eaba67b9d72fe1f566dcf3352332ce946dd7b76742896a4bae89b7fcbdad7767
+    ma2314_test.go:108: MA2314 row lane=mixed rep=1 mode=0 records=866 preset=768 deflate=96 native=0 alloc=8249800 cpu=651988000 id=eaba67b9d72fe1f566dcf3352332ce946dd7b76742896a4bae89b7fcbdad7767
+--- PASS: TestMA2314VerifyBufferGrowth (15.83s)
+    --- PASS: TestMA2314VerifyBufferGrowth/raw-small (0.03s)
+    --- PASS: TestMA2314VerifyBufferGrowth/preset-small (0.30s)
+    --- PASS: TestMA2314VerifyBufferGrowth/native-cold (12.01s)
+    --- PASS: TestMA2314VerifyBufferGrowth/max-raw (0.06s)
+    --- PASS: TestMA2314VerifyBufferGrowth/late-max-raw (0.02s)
+    --- PASS: TestMA2314VerifyBufferGrowth/mixed (1.76s)
+=== RUN   TestC13PresetPackPublication
+=== RUN   TestC13PresetPackPublication/pack-before-publish
+=== RUN   TestC13PresetPackPublication/pack-after-rename
+--- PASS: TestC13PresetPackPublication (0.60s)
+    --- PASS: TestC13PresetPackPublication/pack-before-publish (0.34s)
+    --- PASS: TestC13PresetPackPublication/pack-after-rename (0.26s)
+=== RUN   TestDF23NativeColdRoundTrip
+--- PASS: TestDF23NativeColdRoundTrip (27.07s)
+=== RUN   TestP1C_RolloverSealsIntoVerifiablePacks
+--- PASS: TestP1C_RolloverSealsIntoVerifiablePacks (0.08s)
+=== RUN   TestP3_RepackPipelineWritesIdenticalPacks
+=== RUN   TestP3_RepackPipelineWritesIdenticalPacks/compression=off
+=== RUN   TestP3_RepackPipelineWritesIdenticalPacks/compression=auto
+--- PASS: TestP3_RepackPipelineWritesIdenticalPacks (3.89s)
+    --- PASS: TestP3_RepackPipelineWritesIdenticalPacks/compression=off (0.89s)
+    --- PASS: TestP3_RepackPipelineWritesIdenticalPacks/compression=auto (3.00s)
+=== RUN   TestPackCompression_StoreFormatBoundary
+=== RUN   TestPackCompression_StoreFormatBoundary/incompressible_data_stays_at_the_packed_version
+2026/12/12 14:01:32 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 14:01:32 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 14:01:32 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestPackCompression_StoreFormatBoundary/compression_off_stays_at_the_packed_version
+2026/12/12 14:01:32 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 14:01:32 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 14:01:32 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestPackCompression_StoreFormatBoundary/compressed_records_raise_the_version
+2026/12/12 14:01:32 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 14:01:32 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 14:01:32 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestPackCompression_StoreFormatBoundary (0.39s)
+    --- PASS: TestPackCompression_StoreFormatBoundary/incompressible_data_stays_at_the_packed_version (0.04s)
+    --- PASS: TestPackCompression_StoreFormatBoundary/compression_off_stays_at_the_packed_version (0.03s)
+    --- PASS: TestPackCompression_StoreFormatBoundary/compressed_records_raise_the_version (0.24s)
+PASS
+ok  	zeros3	48.899s

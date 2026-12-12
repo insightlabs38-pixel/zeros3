@@ -1,0 +1,74 @@
+=== RUN   TestMA2314VerifyBufferGrowth
+=== RUN   TestMA2314VerifyBufferGrowth/raw-small
+    ma2314_test.go:108: MA2314 row lane=raw-small rep=0 mode=0 records=768 preset=0 deflate=0 native=0 alloc=369368 cpu=603000 id=144fe93411c08409ce41aa22d61662d58e68732e36c6833ec9d1bfa8e834526c
+    ma2314_test.go:108: MA2314 row lane=raw-small rep=1 mode=0 records=768 preset=0 deflate=0 native=0 alloc=361152 cpu=584000 id=144fe93411c08409ce41aa22d61662d58e68732e36c6833ec9d1bfa8e834526c
+=== RUN   TestMA2314VerifyBufferGrowth/preset-small
+    ma2314_test.go:108: MA2314 row lane=preset-small rep=0 mode=0 records=770 preset=768 deflate=0 native=0 alloc=437736 cpu=1247000 id=3ea59739cd1a35ce5a0d7bbec40dbfc87955c9e7792c3bf18a845c964ef9e7f7
+    ma2314_test.go:108: MA2314 row lane=preset-small rep=1 mode=0 records=770 preset=768 deflate=0 native=0 alloc=385488 cpu=1248000 id=3ea59739cd1a35ce5a0d7bbec40dbfc87955c9e7792c3bf18a845c964ef9e7f7
+=== RUN   TestMA2314VerifyBufferGrowth/native-cold
+    ma2314_test.go:108: MA2314 row lane=native-cold rep=0 mode=0 records=66 preset=0 deflate=0 native=64 alloc=909536 cpu=114054000 id=cebf1a3b87eabb7d0baea57c3e60a7a60eb231e3028b7ac6288db7cb04449647
+    ma2314_test.go:108: MA2314 row lane=native-cold rep=1 mode=0 records=66 preset=0 deflate=0 native=64 alloc=893104 cpu=98942000 id=cebf1a3b87eabb7d0baea57c3e60a7a60eb231e3028b7ac6288db7cb04449647
+=== RUN   TestMA2314VerifyBufferGrowth/max-raw
+    ma2314_test.go:108: MA2314 row lane=max-raw rep=0 mode=0 records=16 preset=0 deflate=0 native=0 alloc=1318008 cpu=11646000 id=19bb8364c9d198aa8c2fc5ef8008b1c7be990cd77db7f3eb23e1223442292425
+    ma2314_test.go:108: MA2314 row lane=max-raw rep=1 mode=0 records=16 preset=0 deflate=0 native=0 alloc=1318008 cpu=6416000 id=19bb8364c9d198aa8c2fc5ef8008b1c7be990cd77db7f3eb23e1223442292425
+=== RUN   TestMA2314VerifyBufferGrowth/late-max-raw
+    ma2314_test.go:108: MA2314 row lane=late-max-raw rep=0 mode=0 records=769 preset=0 deflate=0 native=0 alloc=893656 cpu=1185000 id=27262b24f6c0d5120337cdbd7f99ac2def2995c065d02a1d64c73c88dd08f205
+    ma2314_test.go:108: MA2314 row lane=late-max-raw rep=1 mode=0 records=769 preset=0 deflate=0 native=0 alloc=893656 cpu=951000 id=27262b24f6c0d5120337cdbd7f99ac2def2995c065d02a1d64c73c88dd08f205
+=== RUN   TestMA2314VerifyBufferGrowth/mixed
+    ma2314_test.go:108: MA2314 row lane=mixed rep=0 mode=0 records=866 preset=768 deflate=96 native=0 alloc=1368520 cpu=15272000 id=eaba67b9d72fe1f566dcf3352332ce946dd7b76742896a4bae89b7fcbdad7767
+    ma2314_test.go:108: MA2314 row lane=mixed rep=1 mode=0 records=866 preset=768 deflate=96 native=0 alloc=1327536 cpu=16541000 id=eaba67b9d72fe1f566dcf3352332ce946dd7b76742896a4bae89b7fcbdad7767
+--- PASS: TestMA2314VerifyBufferGrowth (1.45s)
+    --- PASS: TestMA2314VerifyBufferGrowth/raw-small (0.01s)
+    --- PASS: TestMA2314VerifyBufferGrowth/preset-small (0.02s)
+    --- PASS: TestMA2314VerifyBufferGrowth/native-cold (1.09s)
+    --- PASS: TestMA2314VerifyBufferGrowth/max-raw (0.12s)
+    --- PASS: TestMA2314VerifyBufferGrowth/late-max-raw (0.02s)
+    --- PASS: TestMA2314VerifyBufferGrowth/mixed (0.09s)
+=== RUN   TestC13PresetPackPublication
+=== RUN   TestC13PresetPackPublication/pack-before-publish
+=== RUN   TestC13PresetPackPublication/pack-after-rename
+--- PASS: TestC13PresetPackPublication (0.15s)
+    --- PASS: TestC13PresetPackPublication/pack-before-publish (0.08s)
+    --- PASS: TestC13PresetPackPublication/pack-after-rename (0.07s)
+=== RUN   TestDF23NativeColdRoundTrip
+--- PASS: TestDF23NativeColdRoundTrip (2.30s)
+=== RUN   TestDF45ProducerIdentity
+    zeros3_df45_test.go:152: N: 3576 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: R: 63 declarations, digest 2a0e74e62ceb332e, escapes []
+    zeros3_df45_test.go:152: P: 539 declarations, digest 3539398100b78bb5, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:152: S: 149 declarations, digest 98a6beacf36dad0c, escapes []
+    zeros3_df45_test.go:152: E: 149 declarations, digest 36e5ee5968fb8406, escapes []
+    zeros3_df45_test.go:152: C: 119 declarations, digest 1335fb93cf220231, escapes []
+    zeros3_df45_test.go:152: K: 3560 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: D: 149 declarations, digest 36e5ee5968fb8406, escapes []
+    zeros3_df45_test.go:152: L: 3560 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: F: 4083 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: O: 538 declarations, digest 3539398100b78bb5, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+--- PASS: TestDF45ProducerIdentity (4.31s)
+=== RUN   TestP1C_RolloverSealsIntoVerifiablePacks
+--- PASS: TestP1C_RolloverSealsIntoVerifiablePacks (0.10s)
+=== RUN   TestP3_RepackPipelineWritesIdenticalPacks
+=== RUN   TestP3_RepackPipelineWritesIdenticalPacks/compression=off
+=== RUN   TestP3_RepackPipelineWritesIdenticalPacks/compression=auto
+--- PASS: TestP3_RepackPipelineWritesIdenticalPacks (0.55s)
+    --- PASS: TestP3_RepackPipelineWritesIdenticalPacks/compression=off (0.22s)
+    --- PASS: TestP3_RepackPipelineWritesIdenticalPacks/compression=auto (0.33s)
+=== RUN   TestPackCompression_StoreFormatBoundary
+=== RUN   TestPackCompression_StoreFormatBoundary/incompressible_data_stays_at_the_packed_version
+2026/12/12 13:59:36 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 13:59:36 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 13:59:36 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestPackCompression_StoreFormatBoundary/compression_off_stays_at_the_packed_version
+2026/12/12 13:59:36 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 13:59:36 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 13:59:36 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestPackCompression_StoreFormatBoundary/compressed_records_raise_the_version
+2026/12/12 13:59:36 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 13:59:36 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 13:59:36 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestPackCompression_StoreFormatBoundary (0.04s)
+    --- PASS: TestPackCompression_StoreFormatBoundary/incompressible_data_stays_at_the_packed_version (0.01s)
+    --- PASS: TestPackCompression_StoreFormatBoundary/compression_off_stays_at_the_packed_version (0.01s)
+    --- PASS: TestPackCompression_StoreFormatBoundary/compressed_records_raise_the_version (0.01s)
+PASS
+ok  	zeros3	8.923s

@@ -1,0 +1,6 @@
+# MA2314: standalone bounded on-demand verifier buffers
+Base read-only DF82/83 commit 0796cc9ed88035b0f0ab2eb330faddd6a65dd936 / engine 649a7525f33c60466fbab33a24e5dac106814c97. Allocate reusable payload/decode buffers only as records require them; round up to a power of two, never beyond the existing 256 KiB validation limit per buffer. Index lengths are checked before the verifier runs. Every callback still sees the same headers, stored and decoded bytes; record order, read failures, CRC/SHA checks, exact errors and pack identity are unchanged. No on-disk change.
+
+MA2311 compared the exact-length pre-pass with on-demand growth. The selected growth path saved ~21–52% allocated bytes on smaller verified packs across raw/preset/native/mixed cases, with no consistent CPU penalty in that probe. The 256 KiB and late large-body controls stayed close to the incumbent. This is neither RSS nor end-to-end repack latency.
+
+Verified engine blob 5b75d9454113e1335a71d2eebe430699210df2a1: actual raw/preset/native/mixed verification including late maximum-size controls, seven focus, six race, both Linux builds, regenerated producer identity and exact patch reapplication. Reproduce with bash ma2314/run.sh after MA2311.
