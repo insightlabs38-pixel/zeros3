@@ -1,0 +1,73 @@
+=== RUN   TestMA2125SealBufferScheduling
+=== RUN   TestMA2125SealBufferScheduling/rising
+    ma2125_test.go:99: MA2125 row case=rising largest=1473436 segments=7 rep=0 mode=0 checks=32 alloc=67591160 cpu=87502000 wall=54123541
+    ma2125_test.go:99: MA2125 row case=rising largest=1473436 segments=7 rep=0 mode=4 checks=32 alloc=100097608 cpu=84708000 wall=52834719
+    ma2125_test.go:99: MA2125 row case=rising largest=1473436 segments=7 rep=0 mode=12 checks=32 alloc=67594816 cpu=78785000 wall=41201984
+    ma2125_test.go:99: MA2125 row case=rising largest=1473436 segments=7 rep=1 mode=4 checks=32 alloc=99051000 cpu=83068000 wall=52261138
+    ma2125_test.go:99: MA2125 row case=rising largest=1473436 segments=7 rep=1 mode=12 checks=32 alloc=67590216 cpu=87554000 wall=47365195
+    ma2125_test.go:99: MA2125 row case=rising largest=1473436 segments=7 rep=1 mode=0 checks=32 alloc=67592784 cpu=78542000 wall=49220681
+    ma2125_test.go:99: MA2125 row case=rising largest=1473436 segments=7 rep=2 mode=12 checks=32 alloc=67590744 cpu=80222000 wall=42210434
+    ma2125_test.go:99: MA2125 row case=rising largest=1473436 segments=7 rep=2 mode=0 checks=32 alloc=67588680 cpu=81950000 wall=51573057
+    ma2125_test.go:99: MA2125 row case=rising largest=1473436 segments=7 rep=2 mode=4 checks=32 alloc=100095592 cpu=90398000 wall=55058661
+    ma2125_test.go:99: MA2125 row case=rising largest=1473436 segments=7 rep=3 mode=0 checks=32 alloc=67588680 cpu=86144000 wall=52892195
+    ma2125_test.go:99: MA2125 row case=rising largest=1473436 segments=7 rep=3 mode=4 checks=32 alloc=100098784 cpu=86606000 wall=53808297
+    ma2125_test.go:99: MA2125 row case=rising largest=1473436 segments=7 rep=3 mode=12 checks=32 alloc=67590464 cpu=95618000 wall=51367361
+    ma2125_test.go:99: MA2125 row case=rising largest=1473436 segments=7 rep=4 mode=4 checks=32 alloc=100100704 cpu=115676000 wall=70927936
+    ma2125_test.go:99: MA2125 row case=rising largest=1473436 segments=7 rep=4 mode=12 checks=32 alloc=67066664 cpu=91348000 wall=50828655
+    ma2125_test.go:99: MA2125 row case=rising largest=1473436 segments=7 rep=4 mode=0 checks=32 alloc=67588680 cpu=91172000 wall=56283733
+    ma2125_test.go:99: MA2125 row case=rising largest=1473436 segments=7 rep=5 mode=12 checks=32 alloc=67590464 cpu=89352000 wall=49695627
+    ma2125_test.go:99: MA2125 row case=rising largest=1473436 segments=7 rep=5 mode=0 checks=32 alloc=67589208 cpu=83788000 wall=51585587
+    ma2125_test.go:99: MA2125 row case=rising largest=1473436 segments=7 rep=5 mode=4 checks=32 alloc=99047888 cpu=91559000 wall=56363393
+    ma2125_test.go:99: MA2125 row case=rising largest=1473436 segments=7 rep=6 mode=0 checks=32 alloc=67588152 cpu=124788000 wall=87987320
+    ma2125_test.go:99: MA2125 row case=rising largest=1473436 segments=7 rep=6 mode=4 checks=32 alloc=100096384 cpu=86720000 wall=52886898
+    ma2125_test.go:99: MA2125 row case=rising largest=1473436 segments=7 rep=6 mode=12 checks=32 alloc=67596040 cpu=342588000 wall=188306368
+=== RUN   TestMA2125SealBufferScheduling/falling
+    ma2125_test.go:99: MA2125 row case=falling largest=1473856 segments=7 rep=0 mode=0 checks=32 alloc=67588944 cpu=100644000 wall=53815101
+    ma2125_test.go:99: MA2125 row case=falling largest=1473856 segments=7 rep=0 mode=4 checks=32 alloc=67590744 cpu=92210000 wall=48744168
+    ma2125_test.go:99: MA2125 row case=falling largest=1473856 segments=7 rep=0 mode=12 checks=32 alloc=67590728 cpu=83931000 wall=43984083
+    ma2125_test.go:99: MA2125 row case=falling largest=1473856 segments=7 rep=1 mode=4 checks=32 alloc=67588432 cpu=74101000 wall=38117621
+    ma2125_test.go:99: MA2125 row case=falling largest=1473856 segments=7 rep=1 mode=12 checks=32 alloc=67591104 cpu=82615000 wall=42378268
+    ma2125_test.go:99: MA2125 row case=falling largest=1473856 segments=7 rep=1 mode=0 checks=32 alloc=67589208 cpu=83179000 wall=42902267
+    ma2125_test.go:99: MA2125 row case=falling largest=1473856 segments=7 rep=2 mode=12 checks=32 alloc=67590992 cpu=79449000 wall=41288064
+    ma2125_test.go:99: MA2125 row case=falling largest=1473856 segments=7 rep=2 mode=0 checks=32 alloc=67588152 cpu=91697000 wall=47262650
+    ma2125_test.go:99: MA2125 row case=falling largest=1473856 segments=7 rep=2 mode=4 checks=32 alloc=67589472 cpu=89760000 wall=47426051
+    ma2125_test.go:99: MA2125 row case=falling largest=1473856 segments=7 rep=3 mode=0 checks=32 alloc=67588680 cpu=92959000 wall=47796505
+    ma2125_test.go:99: MA2125 row case=falling largest=1473856 segments=7 rep=3 mode=4 checks=32 alloc=67588152 cpu=86771000 wall=44723478
+    ma2125_test.go:99: MA2125 row case=falling largest=1473856 segments=7 rep=3 mode=12 checks=32 alloc=67590760 cpu=88525000 wall=45965345
+    ma2125_test.go:99: MA2125 row case=falling largest=1473856 segments=7 rep=4 mode=4 checks=32 alloc=67588152 cpu=89097000 wall=45262124
+    ma2125_test.go:99: MA2125 row case=falling largest=1473856 segments=7 rep=4 mode=12 checks=32 alloc=67590464 cpu=88378000 wall=46379629
+    ma2125_test.go:99: MA2125 row case=falling largest=1473856 segments=7 rep=4 mode=0 checks=32 alloc=67588416 cpu=82412000 wall=42279853
+    ma2125_test.go:99: MA2125 row case=falling largest=1473856 segments=7 rep=5 mode=12 checks=32 alloc=67590744 cpu=73589000 wall=37880418
+    ma2125_test.go:99: MA2125 row case=falling largest=1473856 segments=7 rep=5 mode=0 checks=32 alloc=67588416 cpu=83437000 wall=43627786
+    ma2125_test.go:99: MA2125 row case=falling largest=1473856 segments=7 rep=5 mode=4 checks=32 alloc=67588696 cpu=99786000 wall=55925593
+    ma2125_test.go:99: MA2125 row case=falling largest=1473856 segments=7 rep=6 mode=0 checks=32 alloc=67588856 cpu=90683000 wall=47190576
+    ma2125_test.go:99: MA2125 row case=falling largest=1473856 segments=7 rep=6 mode=4 checks=32 alloc=67588944 cpu=87300000 wall=45190516
+    ma2125_test.go:99: MA2125 row case=falling largest=1473856 segments=7 rep=6 mode=12 checks=32 alloc=67590200 cpu=88858000 wall=46213163
+=== RUN   TestMA2125SealBufferScheduling/alternating
+    ma2125_test.go:99: MA2125 row case=alternating largest=1473263 segments=7 rep=0 mode=0 checks=32 alloc=67590232 cpu=89786000 wall=46216193
+    ma2125_test.go:99: MA2125 row case=alternating largest=1473263 segments=7 rep=0 mode=4 checks=32 alloc=70735728 cpu=83743000 wall=42367491
+    ma2125_test.go:99: MA2125 row case=alternating largest=1473263 segments=7 rep=0 mode=12 checks=32 alloc=67592032 cpu=76673000 wall=39214268
+    ma2125_test.go:99: MA2125 row case=alternating largest=1473263 segments=7 rep=1 mode=4 checks=32 alloc=70735856 cpu=79250000 wall=41339151
+    ma2125_test.go:99: MA2125 row case=alternating largest=1473263 segments=7 rep=1 mode=12 checks=32 alloc=67591504 cpu=80891000 wall=41098138
+    ma2125_test.go:99: MA2125 row case=alternating largest=1473263 segments=7 rep=1 mode=0 checks=32 alloc=67589176 cpu=90661000 wall=47865239
+    ma2125_test.go:99: MA2125 row case=alternating largest=1473263 segments=7 rep=2 mode=12 checks=32 alloc=67591504 cpu=588692000 wall=330989376
+    ma2125_test.go:99: MA2125 row case=alternating largest=1473263 segments=7 rep=2 mode=0 checks=32 alloc=67589704 cpu=90028000 wall=48217403
+    ma2125_test.go:99: MA2125 row case=alternating largest=1473263 segments=7 rep=2 mode=4 checks=32 alloc=70735960 cpu=104164000 wall=53431614
+    ma2125_test.go:99: MA2125 row case=alternating largest=1473263 segments=7 rep=3 mode=0 checks=32 alloc=67589704 cpu=90814000 wall=47888043
+    ma2125_test.go:99: MA2125 row case=alternating largest=1473263 segments=7 rep=3 mode=4 checks=32 alloc=70735712 cpu=90996000 wall=46752917
+    ma2125_test.go:99: MA2125 row case=alternating largest=1473263 segments=7 rep=3 mode=12 checks=32 alloc=67591752 cpu=86697000 wall=45081522
+    ma2125_test.go:99: MA2125 row case=alternating largest=1473263 segments=7 rep=4 mode=4 checks=32 alloc=70343224 cpu=88488000 wall=47943686
+    ma2125_test.go:99: MA2125 row case=alternating largest=1473263 segments=7 rep=4 mode=12 checks=32 alloc=67596584 cpu=98803000 wall=52321480
+    ma2125_test.go:99: MA2125 row case=alternating largest=1473263 segments=7 rep=4 mode=0 checks=32 alloc=67589736 cpu=90200000 wall=48319072
+    ma2125_test.go:99: MA2125 row case=alternating largest=1473263 segments=7 rep=5 mode=12 checks=32 alloc=67592280 cpu=92466000 wall=49525657
+    ma2125_test.go:99: MA2125 row case=alternating largest=1473263 segments=7 rep=5 mode=0 checks=32 alloc=67589968 cpu=104541000 wall=56234718
+    ma2125_test.go:99: MA2125 row case=alternating largest=1473263 segments=7 rep=5 mode=4 checks=32 alloc=70735168 cpu=111477000 wall=58977203
+    ma2125_test.go:99: MA2125 row case=alternating largest=1473263 segments=7 rep=6 mode=0 checks=32 alloc=67590200 cpu=95878000 wall=49956661
+    ma2125_test.go:99: MA2125 row case=alternating largest=1473263 segments=7 rep=6 mode=4 checks=32 alloc=70735448 cpu=97859000 wall=51039112
+    ma2125_test.go:99: MA2125 row case=alternating largest=1473263 segments=7 rep=6 mode=12 checks=32 alloc=67591488 cpu=97161000 wall=50534531
+--- PASS: TestMA2125SealBufferScheduling (4.95s)
+    --- PASS: TestMA2125SealBufferScheduling/rising (1.85s)
+    --- PASS: TestMA2125SealBufferScheduling/falling (1.39s)
+    --- PASS: TestMA2125SealBufferScheduling/alternating (1.72s)
+PASS
+ok  	zeros3	4.962s

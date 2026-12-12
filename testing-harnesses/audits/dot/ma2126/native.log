@@ -1,0 +1,72 @@
+=== RUN   TestMA2126SealScheduleCacheBoundary
+=== RUN   TestMA2126SealScheduleCacheBoundary/rising
+=== RUN   TestMA2126SealScheduleCacheBoundary/rising/advised=false
+    ma2126_test.go:124: MA2126 row case=rising advised=false rep=0 mode=0 opens=8 alloc=116389248 cpu=175693000 wall=107276525 process_read_bytes=0
+    ma2126_test.go:124: MA2126 row case=rising advised=false rep=0 mode=12 opens=8 alloc=111072968 cpu=133565000 wall=81578789 process_read_bytes=0
+    ma2126_test.go:124: MA2126 row case=rising advised=false rep=1 mode=12 opens=8 alloc=111056176 cpu=126691000 wall=79219942 process_read_bytes=0
+    ma2126_test.go:124: MA2126 row case=rising advised=false rep=1 mode=0 opens=8 alloc=114785848 cpu=137732000 wall=83484497 process_read_bytes=0
+    ma2126_test.go:124: MA2126 row case=rising advised=false rep=2 mode=0 opens=8 alloc=114815720 cpu=118570000 wall=70882221 process_read_bytes=0
+    ma2126_test.go:124: MA2126 row case=rising advised=false rep=2 mode=12 opens=8 alloc=112205880 cpu=115703000 wall=70306733 process_read_bytes=0
+    ma2126_test.go:124: MA2126 row case=rising advised=false rep=3 mode=12 opens=8 alloc=109005992 cpu=108095000 wall=66937786 process_read_bytes=0
+    ma2126_test.go:124: MA2126 row case=rising advised=false rep=3 mode=0 opens=8 alloc=115323432 cpu=121454000 wall=74625688 process_read_bytes=0
+    ma2126_test.go:124: MA2126 row case=rising advised=false rep=4 mode=0 opens=8 alloc=114712424 cpu=117775000 wall=68781617 process_read_bytes=0
+    ma2126_test.go:124: MA2126 row case=rising advised=false rep=4 mode=12 opens=8 alloc=112190856 cpu=124058000 wall=74323701 process_read_bytes=0
+    ma2126_test.go:124: MA2126 row case=rising advised=false rep=5 mode=12 opens=8 alloc=108472640 cpu=126737000 wall=79537827 process_read_bytes=0
+    ma2126_test.go:124: MA2126 row case=rising advised=false rep=5 mode=0 opens=8 alloc=114676224 cpu=461340000 wall=295018258 process_read_bytes=0
+    ma2126_test.go:124: MA2126 row case=rising advised=false rep=6 mode=0 opens=8 alloc=114300144 cpu=531872000 wall=297187974 process_read_bytes=0
+    ma2126_test.go:124: MA2126 row case=rising advised=false rep=6 mode=12 opens=8 alloc=110101040 cpu=127930000 wall=78336512 process_read_bytes=0
+=== RUN   TestMA2126SealScheduleCacheBoundary/rising/advised=true
+    ma2126_test.go:124: MA2126 row case=rising advised=true rep=0 mode=0 opens=8 alloc=114779672 cpu=137269000 wall=82576228 process_read_bytes=0
+    ma2126_test.go:124: MA2126 row case=rising advised=true rep=0 mode=12 opens=8 alloc=108427448 cpu=121204000 wall=74347473 process_read_bytes=0
+    ma2126_test.go:124: MA2126 row case=rising advised=true rep=1 mode=12 opens=8 alloc=110680624 cpu=129803000 wall=78514467 process_read_bytes=0
+    ma2126_test.go:124: MA2126 row case=rising advised=true rep=1 mode=0 opens=8 alloc=114212760 cpu=109873000 wall=67912717 process_read_bytes=0
+    ma2126_test.go:124: MA2126 row case=rising advised=true rep=2 mode=0 opens=8 alloc=115963056 cpu=108865000 wall=68036856 process_read_bytes=0
+    ma2126_test.go:124: MA2126 row case=rising advised=true rep=2 mode=12 opens=8 alloc=112709768 cpu=106772000 wall=66613191 process_read_bytes=0
+    ma2126_test.go:124: MA2126 row case=rising advised=true rep=3 mode=12 opens=8 alloc=106905208 cpu=113233000 wall=68650176 process_read_bytes=0
+    ma2126_test.go:124: MA2126 row case=rising advised=true rep=3 mode=0 opens=8 alloc=115334400 cpu=117328000 wall=70942411 process_read_bytes=0
+    ma2126_test.go:124: MA2126 row case=rising advised=true rep=4 mode=0 opens=8 alloc=114820512 cpu=102934000 wall=62357553 process_read_bytes=0
+    ma2126_test.go:124: MA2126 row case=rising advised=true rep=4 mode=12 opens=8 alloc=111172528 cpu=111495000 wall=67573521 process_read_bytes=0
+    ma2126_test.go:124: MA2126 row case=rising advised=true rep=5 mode=12 opens=8 alloc=113233872 cpu=111962000 wall=68540389 process_read_bytes=0
+    ma2126_test.go:124: MA2126 row case=rising advised=true rep=5 mode=0 opens=8 alloc=115380640 cpu=118786000 wall=72482197 process_read_bytes=0
+    ma2126_test.go:124: MA2126 row case=rising advised=true rep=6 mode=0 opens=8 alloc=114751384 cpu=125127000 wall=75835753 process_read_bytes=0
+    ma2126_test.go:124: MA2126 row case=rising advised=true rep=6 mode=12 opens=8 alloc=111082152 cpu=113511000 wall=69207130 process_read_bytes=0
+=== RUN   TestMA2126SealScheduleCacheBoundary/mixed
+=== RUN   TestMA2126SealScheduleCacheBoundary/mixed/advised=false
+    ma2126_test.go:124: MA2126 row case=mixed advised=false rep=0 mode=0 opens=8 alloc=73159016 cpu=62259000 wall=39284197 process_read_bytes=0
+    ma2126_test.go:124: MA2126 row case=mixed advised=false rep=0 mode=12 opens=8 alloc=65897088 cpu=58185000 wall=37010419 process_read_bytes=0
+    ma2126_test.go:124: MA2126 row case=mixed advised=false rep=1 mode=12 opens=8 alloc=65052920 cpu=57341000 wall=36281877 process_read_bytes=0
+    ma2126_test.go:124: MA2126 row case=mixed advised=false rep=1 mode=0 opens=8 alloc=73943256 cpu=62787000 wall=38759572 process_read_bytes=0
+    ma2126_test.go:124: MA2126 row case=mixed advised=false rep=2 mode=0 opens=8 alloc=73606096 cpu=61965000 wall=38771356 process_read_bytes=0
+    ma2126_test.go:124: MA2126 row case=mixed advised=false rep=2 mode=12 opens=8 alloc=65053920 cpu=66072000 wall=39894093 process_read_bytes=0
+    ma2126_test.go:124: MA2126 row case=mixed advised=false rep=3 mode=12 opens=8 alloc=65082816 cpu=65672000 wall=40973691 process_read_bytes=0
+    ma2126_test.go:124: MA2126 row case=mixed advised=false rep=3 mode=0 opens=8 alloc=73975120 cpu=67879000 wall=41002559 process_read_bytes=0
+    ma2126_test.go:124: MA2126 row case=mixed advised=false rep=4 mode=0 opens=8 alloc=73470928 cpu=60310000 wall=36901105 process_read_bytes=0
+    ma2126_test.go:124: MA2126 row case=mixed advised=false rep=4 mode=12 opens=8 alloc=65554824 cpu=55587000 wall=35649297 process_read_bytes=0
+    ma2126_test.go:124: MA2126 row case=mixed advised=false rep=5 mode=12 opens=8 alloc=65020288 cpu=67397000 wall=46110929 process_read_bytes=0
+    ma2126_test.go:124: MA2126 row case=mixed advised=false rep=5 mode=0 opens=8 alloc=74215456 cpu=74117000 wall=46688659 process_read_bytes=0
+    ma2126_test.go:124: MA2126 row case=mixed advised=false rep=6 mode=0 opens=8 alloc=73187928 cpu=756959000 wall=437421446 process_read_bytes=0
+    ma2126_test.go:124: MA2126 row case=mixed advised=false rep=6 mode=12 opens=8 alloc=64707160 cpu=72394000 wall=46332648 process_read_bytes=0
+=== RUN   TestMA2126SealScheduleCacheBoundary/mixed/advised=true
+    ma2126_test.go:124: MA2126 row case=mixed advised=true rep=0 mode=0 opens=8 alloc=73128048 cpu=70079000 wall=44256403 process_read_bytes=0
+    ma2126_test.go:124: MA2126 row case=mixed advised=true rep=0 mode=12 opens=8 alloc=65567200 cpu=66052000 wall=40943659 process_read_bytes=0
+    ma2126_test.go:124: MA2126 row case=mixed advised=true rep=1 mode=12 opens=8 alloc=65315576 cpu=83306000 wall=48652039 process_read_bytes=0
+    ma2126_test.go:124: MA2126 row case=mixed advised=true rep=1 mode=0 opens=8 alloc=74007088 cpu=68379000 wall=42902754 process_read_bytes=0
+    ma2126_test.go:124: MA2126 row case=mixed advised=true rep=2 mode=0 opens=8 alloc=74449392 cpu=60159000 wall=36739291 process_read_bytes=0
+    ma2126_test.go:124: MA2126 row case=mixed advised=true rep=2 mode=12 opens=8 alloc=65548480 cpu=52824000 wall=34000373 process_read_bytes=0
+    ma2126_test.go:124: MA2126 row case=mixed advised=true rep=3 mode=12 opens=8 alloc=65004768 cpu=52261000 wall=33699091 process_read_bytes=0
+    ma2126_test.go:124: MA2126 row case=mixed advised=true rep=3 mode=0 opens=8 alloc=73708120 cpu=64845000 wall=40122872 process_read_bytes=0
+    ma2126_test.go:124: MA2126 row case=mixed advised=true rep=4 mode=0 opens=8 alloc=73194728 cpu=56184000 wall=34959695 process_read_bytes=0
+    ma2126_test.go:124: MA2126 row case=mixed advised=true rep=4 mode=12 opens=8 alloc=65585080 cpu=54857000 wall=34136452 process_read_bytes=0
+    ma2126_test.go:124: MA2126 row case=mixed advised=true rep=5 mode=12 opens=8 alloc=64771704 cpu=61096000 wall=36781877 process_read_bytes=0
+    ma2126_test.go:124: MA2126 row case=mixed advised=true rep=5 mode=0 opens=8 alloc=74043344 cpu=54575000 wall=33671556 process_read_bytes=0
+    ma2126_test.go:124: MA2126 row case=mixed advised=true rep=6 mode=0 opens=8 alloc=73711656 cpu=56395000 wall=34515781 process_read_bytes=0
+    ma2126_test.go:124: MA2126 row case=mixed advised=true rep=6 mode=12 opens=8 alloc=65798624 cpu=50224000 wall=32063593 process_read_bytes=0
+--- PASS: TestMA2126SealScheduleCacheBoundary (5.12s)
+    --- PASS: TestMA2126SealScheduleCacheBoundary/rising (3.21s)
+        --- PASS: TestMA2126SealScheduleCacheBoundary/rising/advised=false (1.74s)
+        --- PASS: TestMA2126SealScheduleCacheBoundary/rising/advised=true (1.08s)
+    --- PASS: TestMA2126SealScheduleCacheBoundary/mixed (1.91s)
+        --- PASS: TestMA2126SealScheduleCacheBoundary/mixed/advised=false (1.16s)
+        --- PASS: TestMA2126SealScheduleCacheBoundary/mixed/advised=true (0.60s)
+PASS
+ok  	zeros3	5.130s
