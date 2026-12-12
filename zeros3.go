@@ -42426,7 +42426,11 @@ func (s *Store) carryLivePacksOnce(doomed []packUsage, live *liveSet, dest func(
 	// The last gate before anything is removed: every carried chunk must be
 	// readable (and hash to its name) from outside the doomed packs.
 	needErr := make([]error, len(need))
-	parallelForState(len(need), maintWorkers(), 32, func() *packHandles { return &packHandles{} }, (*packHandles).close,
+	gateWorkers := maintWorkers()
+	if enc.fanout != nil {
+		gateWorkers = enc.fanout(gateWorkers)
+	}
+	parallelForState(len(need), gateWorkers, 32, func() *packHandles { return &packHandles{} }, (*packHandles).close,
 		func(h *packHandles, i int) {
 			c := need[i]
 			if proven[c.sum] {
