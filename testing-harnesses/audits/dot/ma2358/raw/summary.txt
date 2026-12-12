@@ -1,0 +1,30 @@
+nginx-1.28.3.tar.gz 4k
+ waves=0-4 arm=2 gets=1.000;1.000 bytes=1.000;1.000 alloc=0.953;1.000 allocs=0.998;1.000 cpu=0.963;1.000 wall=0.975;1.000
+ waves=0-4 arm=1 gets=1.000;1.000 bytes=1.000;1.000 alloc=0.993;0.995 allocs=1.001;0.999 cpu=1.031;0.976 wall=1.036;1.001
+ waves=1-4 arm=2 gets=1.000;1.000 bytes=1.000;1.000 alloc=0.987;1.000 allocs=1.000;1.000 cpu=0.941;1.000 wall=0.958;1.000
+ waves=1-4 arm=1 gets=1.000;1.000 bytes=1.000;1.000 alloc=1.001;0.954 allocs=0.999;0.999 cpu=1.011;1.002 wall=1.038;1.047
+nginx-1.28.3.tar.gz rotated-4k
+ waves=0-4 arm=2 gets=1.000;1.000 bytes=1.000;1.000 alloc=1.004;1.000 allocs=1.000;1.000 cpu=0.931;1.000 wall=0.973;1.000
+ waves=0-4 arm=1 gets=1.000;1.000 bytes=1.000;1.000 alloc=1.000;1.061 allocs=1.000;1.001 cpu=0.995;1.071 wall=1.052;1.008
+ waves=1-4 arm=2 gets=1.000;1.000 bytes=1.000;1.000 alloc=1.011;1.000 allocs=1.000;1.000 cpu=0.993;1.000 wall=1.001;1.000
+ waves=1-4 arm=1 gets=1.000;1.000 bytes=1.000;1.000 alloc=1.021;1.107 allocs=1.002;1.000 cpu=1.040;1.088 wall=1.057;1.056
+nginx-1.28.3.tar.gz whole
+ waves=0-4 arm=2 gets=1.000;1.000 bytes=1.000;1.000 alloc=0.979;1.000 allocs=0.998;1.000 cpu=0.984;1.000 wall=0.992;1.000
+ waves=0-4 arm=1 gets=1.000;1.000 bytes=1.000;1.000 alloc=1.016;1.029 allocs=0.984;0.984 cpu=1.019;1.048 wall=1.014;1.038
+ waves=1-4 arm=2 gets=abs0/0;abs0/0 bytes=abs0/0;abs0/0 alloc=0.987;1.000 allocs=0.997;1.000 cpu=0.938;1.000 wall=0.935;1.000
+ waves=1-4 arm=1 gets=abs0/0;abs0/0 bytes=abs0/0;abs0/0 alloc=0.986;0.996 allocs=0.985;0.985 cpu=1.022;1.086 wall=1.023;1.091
+zstd-1.5.7.tar.gz 4k
+ waves=0-4 arm=2 gets=1.000;1.000 bytes=1.000;1.000 alloc=1.020;1.000 allocs=0.999;1.000 cpu=1.001;1.000 wall=0.968;1.000
+ waves=0-4 arm=1 gets=1.000;1.000 bytes=1.000;1.000 alloc=1.004;1.059 allocs=1.004;1.001 cpu=1.030;1.048 wall=1.070;1.032
+ waves=1-4 arm=2 gets=1.000;1.000 bytes=1.000;1.000 alloc=0.996;1.000 allocs=0.997;1.000 cpu=0.953;1.000 wall=0.926;1.000
+ waves=1-4 arm=1 gets=1.000;1.000 bytes=1.000;1.000 alloc=1.029;1.078 allocs=1.003;1.004 cpu=0.985;1.055 wall=1.024;1.003
+zstd-1.5.7.tar.gz rotated-4k
+ waves=0-4 arm=2 gets=1.000;1.000 bytes=1.000;1.000 alloc=0.991;1.000 allocs=1.002;1.000 cpu=0.906;1.000 wall=0.929;1.000
+ waves=0-4 arm=1 gets=1.000;1.000 bytes=1.000;1.000 alloc=1.015;1.044 allocs=1.002;1.002 cpu=0.980;0.996 wall=0.999;0.996
+ waves=1-4 arm=2 gets=1.000;1.000 bytes=1.000;1.000 alloc=0.990;1.000 allocs=1.001;1.000 cpu=0.932;1.000 wall=0.954;1.000
+ waves=1-4 arm=1 gets=1.000;1.000 bytes=1.000;1.000 alloc=1.020;1.049 allocs=1.003;1.003 cpu=0.970;0.988 wall=0.991;1.008
+zstd-1.5.7.tar.gz whole
+ waves=0-4 arm=2 gets=1.000;1.000 bytes=1.000;1.000 alloc=1.051;1.000 allocs=1.001;1.000 cpu=1.120;1.000 wall=1.125;1.000
+ waves=0-4 arm=1 gets=1.000;1.000 bytes=1.000;1.000 alloc=0.945;0.896 allocs=0.982;0.981 cpu=0.994;0.888 wall=1.003;0.889
+ waves=1-4 arm=2 gets=abs0/0;abs0/0 bytes=abs0/0;abs0/0 alloc=1.011;1.000 allocs=1.003;1.000 cpu=1.125;1.000 wall=1.119;1.000
+ waves=1-4 arm=1 gets=abs0/0;abs0/0 bytes=abs0/0;abs0/0 alloc=0.938;0.963 allocs=0.981;0.980 cpu=0.986;0.877 wall=0.985;0.880
