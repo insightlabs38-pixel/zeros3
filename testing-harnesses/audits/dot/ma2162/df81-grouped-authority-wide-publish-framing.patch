@@ -1,0 +1,134 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -91345,10 +91345,30 @@
+ }
+ 
+ func (r *authRecord) marshal() ([]byte, error) {
++	return r.marshalRecord(0)
++}
++
++// reserve is zero for an ordinary record and nine for a grouped frame.
++func (r *authRecord) marshalRecord(reserve int) ([]byte, error) {
+ 	if r.Size < 1 || len(r.Sketch) > 16 || len(r.Bases) > xdMaxBases || len(r.Pieces) > authMaxPieces || r.Depth > authHardDepth {
+ 		return nil, errAuthLimit
+ 	}
+-	b := append([]byte(authMagic), authRecVersion, r.Form, r.Depth)
++	var b []byte
++	if reserve != 0 {
++		width := func(v uint64) int { return max(1, (bits.Len64(v)+6)/7) }
++		n := reserve + 49 + width(uint64(r.Size)) + width(r.Gen) + 8*len(r.Sketch) + width(uint64(len(r.Pieces)))
++		for _, x := range r.Bases {
++			n += 32 + width(uint64(x.Size))
++		}
++		for _, x := range r.Pieces {
++			n += 32 + width(uint64(x.Len))
++		}
++		b = make([]byte, reserve, n)
++		b = append(b, authMagic...)
++		b = append(b, authRecVersion, r.Form, r.Depth)
++	} else {
++		b = append([]byte(authMagic), authRecVersion, r.Form, r.Depth)
++	}
+ 	b = append(b, r.SHA[:]...)
+ 	b = binary.AppendUvarint(b, uint64(r.Size))
+ 	b = binary.AppendUvarint(b, r.Gen)
+@@ -91377,7 +91397,18 @@
+ 		b = binary.AppendUvarint(b, uint64(len(rb)))
+ 		b = append(b, rb...)
+ 	}
+-	return binary.LittleEndian.AppendUint32(b, crc32.Checksum(b, castagnoliTable)), nil
++	return binary.LittleEndian.AppendUint32(b, crc32.Checksum(b[reserve:], castagnoliTable)), nil
++}
++
++func (r *authRecord) marshalGrouped() ([]byte, error) {
++	b, err := r.marshalRecord(9)
++	if err != nil {
++		return nil, err
++	}
++	copy(b, agFrameMagic)
++	b[4] = agRecordFrame
++	binary.LittleEndian.PutUint32(b[5:9], uint32(len(b)-9))
++	return binary.LittleEndian.AppendUint32(b, crc32.Checksum(b[4:], castagnoliTable)), nil
+ }
+ 
+ func unmarshalAuthRecord(b []byte) (*authRecord, error) {
+@@ -91712,7 +91743,14 @@
+ // the fsynced replacement is ready to be renamed over it.
+ func (s *Store) authPublishChecked(rec *authRecord, recoverCorrupt bool) error {
+ 	defer s.maintTouch()
+-	data, err := rec.marshal()
++	var data []byte
++	var err error
++	framed := len(rec.Pieces) >= 64 && (rec.Form == authFormPin || rec.Form == authFormDelta) && s.agOn()
++	if framed {
++		data, err = rec.marshalGrouped()
++	} else {
++		data, err = rec.marshal()
++	}
+ 	if err != nil {
+ 		return err
+ 	}
+@@ -91737,13 +91775,17 @@
+ 	defer s.auth.pubMu.Unlock()
+ 	if s.agOn() {
+ 		fireTestHook(hookAuthBeforeWrite)
+-		if err := s.authWriteGrouped(rec, data, recoverCorrupt); err != nil {
++		if err := s.authWriteGrouped(rec, data, recoverCorrupt, framed); err != nil {
+ 			return err
+ 		}
+ 		s.authInvalidate()
+ 		fireTestHook(hookAuthPublished)
+ 		return nil
+ 	}
++	if framed {
++		// Drop framing if the publication still uses the legacy path.
++		data = data[9 : len(data)-4]
++	}
+ 	cur, err := s.authLoad(rec.SHA)
+ 	if err != nil && !(recoverCorrupt && errors.Is(err, errAuthCorrupt)) {
+ 		return err
+@@ -106302,15 +106344,15 @@
+ //
+ // BEGIN rgProducerSums
+ var rgProducerSums = map[byte]string{
+-	'C': "1335fb93cf22023153d44de8278f943b99482e704019c974968c2ef053f3f4cc",
++	'C': "23a826b3267a6b32e252994aa780a5f2b8de50b34beab521f6a641568e45355e",
+ 	'D': "36e5ee5968fb84064424c39eff429457a45d74c986e68b74bb6dfe06c389495c",
+ 	'E': "36e5ee5968fb84064424c39eff429457a45d74c986e68b74bb6dfe06c389495c",
+ 	'F': "",
+ 	'K': "",
+ 	'L': "",
+ 	'N': "",
+-	'O': "d0f323f1e2f37a49e9bfa0153b4849239191d45446dfdd9c005781c4099aacd4",
+-	'P': "d0f323f1e2f37a49e9bfa0153b4849239191d45446dfdd9c005781c4099aacd4",
++	'O': "1f88b88bd8fee684bb07b390f581525019d819a2c3b2cf201aac880997a6f2ad",
++	'P': "1f88b88bd8fee684bb07b390f581525019d819a2c3b2cf201aac880997a6f2ad",
+ 	'R': "2a0e74e62ceb332ec670bd7f2025cc0e82cc14d6bb39e7d9470d81f9f6b73023",
+ 	'S': "98a6beacf36dad0c3482f60cd644ea45f5f009f03af7dfd6287a2c6e631cbd8d",
+ }
+@@ -106321,7 +106363,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1846deaba79b5fff27f7c0ade19d4e17e67963ab8bb0393ab9aa49a15bcc88fd"
++const rgProducerSource = "0e04ebd60de39adff9cfb2c458f023d7b41b74a5d746b0ee29d9176c80a96522"
+ 
+ // END rgProducerSource
+ 
+@@ -110941,11 +110983,14 @@
+ 
+ // authWriteGrouped commits rec as a grouped record: gen checks against the current record under the
+ // append lock, then removes a superseded legacy file (the log already decides the content).
+-func (s *Store) authWriteGrouped(rec *authRecord, data []byte, recoverCorrupt bool) error {
++func (s *Store) authWriteGrouped(rec *authRecord, data []byte, recoverCorrupt, framed bool) error {
+ 	if err := s.ensureFeature(agFeature); err != nil {
+ 		return err
+ 	}
+-	err := s.agAppendHooks([][]byte{agFrame(agRecordFrame, data)}, func() error {
++	if !framed {
++		data = agFrame(agRecordFrame, data)
++	}
++	err := s.agAppendHooks([][]byte{data}, func() error {
+ 		cur, err := s.authLoad(rec.SHA)
+ 		if err != nil && !(recoverCorrupt && errors.Is(err, errAuthCorrupt)) {
+ 			return err

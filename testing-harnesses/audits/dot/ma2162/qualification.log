@@ -1,0 +1,35 @@
+MA2162 standalone wide grouped record framing; run.exit=0
+144 proof envelope/layout rows identical; 54 exact signed responses.
+Focus:
+--- PASS: TestMA2053ReleaseEnvelopeAndLayout (7.22s)
+--- PASS: TestMA2063SignedReleaseLifecycle (2.44s)
+--- PASS: TestMA2135AuthorityTailAcrossRealGroupRollover (0.13s)
+--- PASS: TestMA2162WideGroupedWriterExact (0.10s)
+--- PASS: TestB9FrameScan (0.00s)
+--- PASS: TestB9GroupedLifecycle (0.78s)
+--- PASS: TestB9MixedLegacyAndGrouped (0.29s)
+--- PASS: TestB9ConcurrentGrouped (1.66s)
+--- PASS: TestB9ActiveGroupReclaimed (0.05s)
+--- PASS: TestDF45ProducerIdentity (4.26s)
+Race:
+--- PASS: TestMA2063SignedReleaseLifecycle (26.45s)
+--- PASS: TestMA2135AuthorityTailAcrossRealGroupRollover (1.90s)
+--- PASS: TestMA2162WideGroupedWriterExact (1.25s)
+--- PASS: TestB9FrameScan (0.02s)
+--- PASS: TestB9GroupedLifecycle (3.42s)
+--- PASS: TestB9MixedLegacyAndGrouped (2.61s)
+--- PASS: TestB9ConcurrentGrouped (2.07s)
+--- PASS: TestB9ActiveGroupReclaimed (0.13s)
+Linux builds:
+amd64 e7ea588238e1705a004254f9a0e444ba8b5955401c50b3d3b7c1febaf14da667
+arm64 204f97527cee0b2c7171998022aae3aa7874e60c6ba15d6041830b3d8521c1b3
+Fresh pinned application:
+patching file zeros3.go
+6ae104404482a26b557cf115d961abd9cfc6e634
+Raw log SHA-256:
+d6990d5f51ddeab1e3e5be17179478d3901ca4c1a40e4cc86e9e169878bb0657  raw/focus.log
+b32e797871101acdc9beaf6985193be9c9f07632b4f1567770d20cb1f07d5740  raw/race.log
+c90bdb1835e012b87cd8e85a80929527848160d543ffd4ccb9fdac919d5c3384  raw/build-amd64.log
+02de0cb962e4ddaf1481ff9dd37232e28c3a6e1d7d729330a296417fa1387035  raw/build-arm64.log
+a209ff697ebc829155bd0c6ce3de3b3d36075ad734f382b2957cd54a42641526  raw/portable-stage.log
+3dd7c9008f4870115c7ac5330e7bf41cdf4a4a40d00c95d998924a2ac44457fa  raw/producer.log
