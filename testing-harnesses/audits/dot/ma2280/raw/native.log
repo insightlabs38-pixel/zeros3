@@ -1,0 +1,33 @@
+=== RUN   TestMA2280QuietMaintenanceAttribution
+2026/12/12 12:56:52 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 12:57:19 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2280_test.go:85: MA2280 row rep=0 mode=0 cpu=73402000 wall=57678930 enum_nanos=45138187 alloc=11033440 allocs=117873
+    ma2280_test.go:85: MA2280 row rep=0 mode=1 cpu=68451000 wall=51195077 enum_nanos=36713389 alloc=9685952 allocs=105819
+    ma2280_test.go:85: MA2280 row rep=0 mode=2 cpu=66354000 wall=51418384 enum_nanos=39496523 alloc=10896808 allocs=116750
+    ma2280_test.go:85: MA2280 row rep=1 mode=1 cpu=66333000 wall=51584084 enum_nanos=38343997 alloc=9610256 allocs=105262
+    ma2280_test.go:85: MA2280 row rep=1 mode=2 cpu=66014000 wall=51660473 enum_nanos=38586347 alloc=11066312 allocs=118012
+    ma2280_test.go:85: MA2280 row rep=1 mode=0 cpu=73749000 wall=57350706 enum_nanos=41011127 alloc=10986528 allocs=117552
+    ma2280_test.go:85: MA2280 row rep=2 mode=2 cpu=78777000 wall=60481450 enum_nanos=44496320 alloc=10963232 allocs=117230
+    ma2280_test.go:85: MA2280 row rep=2 mode=0 cpu=72893000 wall=54847893 enum_nanos=40554719 alloc=11004176 allocs=117500
+    ma2280_test.go:85: MA2280 row rep=2 mode=1 cpu=63233000 wall=47999581 enum_nanos=35151634 alloc=9665368 allocs=105585
+    ma2280_test.go:85: MA2280 row rep=3 mode=0 cpu=72034000 wall=54475812 enum_nanos=40094746 alloc=11054024 allocs=118107
+    ma2280_test.go:85: MA2280 row rep=3 mode=1 cpu=59421000 wall=45693114 enum_nanos=33814059 alloc=9520360 allocs=104458
+    ma2280_test.go:85: MA2280 row rep=3 mode=2 cpu=67441000 wall=51747660 enum_nanos=38399350 alloc=10994760 allocs=117554
+    ma2280_test.go:85: MA2280 row rep=4 mode=1 cpu=134697000 wall=104698123 enum_nanos=88284382 alloc=9673576 allocs=105718
+    ma2280_test.go:85: MA2280 row rep=4 mode=2 cpu=259748000 wall=156999848 enum_nanos=63538358 alloc=11003376 allocs=117560
+    ma2280_test.go:85: MA2280 row rep=4 mode=0 cpu=118152000 wall=82695166 enum_nanos=43993822 alloc=10954912 allocs=117226
+    ma2280_test.go:85: MA2280 row rep=5 mode=2 cpu=86466000 wall=65613280 enum_nanos=45485921 alloc=10979616 allocs=117496
+    ma2280_test.go:85: MA2280 row rep=5 mode=0 cpu=91131000 wall=64943220 enum_nanos=40663527 alloc=11033336 allocs=117871
+    ma2280_test.go:85: MA2280 row rep=5 mode=1 cpu=82514000 wall=58883687 enum_nanos=38223876 alloc=9694568 allocs=105825
+    ma2280_test.go:85: MA2280 row rep=6 mode=0 cpu=74588000 wall=57970891 enum_nanos=43165594 alloc=10896264 allocs=116744
+    ma2280_test.go:85: MA2280 row rep=6 mode=1 cpu=75075000 wall=58102043 enum_nanos=42312623 alloc=9627056 allocs=105270
+    ma2280_test.go:85: MA2280 row rep=6 mode=2 cpu=75134000 wall=56478396 enum_nanos=41173607 alloc=11049464 allocs=118004
+    ma2280_test.go:85: MA2280 row rep=7 mode=1 cpu=71283000 wall=53521508 enum_nanos=37331640 alloc=9610608 allocs=105266
+    ma2280_test.go:85: MA2280 row rep=7 mode=2 cpu=68665000 wall=54351905 enum_nanos=41891965 alloc=10954616 allocs=117224
+    ma2280_test.go:85: MA2280 row rep=7 mode=0 cpu=78498000 wall=60067831 enum_nanos=45824201 alloc=10979616 allocs=117496
+    ma2280_test.go:85: MA2280 row rep=8 mode=2 cpu=84931000 wall=66571924 enum_nanos=52758954 alloc=11033088 allocs=117869
+    ma2280_test.go:85: MA2280 row rep=8 mode=0 cpu=73927000 wall=56978344 enum_nanos=40716642 alloc=11054424 allocs=118111
+    ma2280_test.go:85: MA2280 row rep=8 mode=1 cpu=62341000 wall=48658875 enum_nanos=36918768 alloc=9528192 allocs=104456
+--- PASS: TestMA2280QuietMaintenanceAttribution (29.25s)
+PASS
+ok  	zeros3	29.266s
