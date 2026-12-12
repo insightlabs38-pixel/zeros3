@@ -1,0 +1,36 @@
+=== RUN   TestMA1981BackupVerifySparse
+    ma1981_test.go:125: MA1981 row dense pair=0 candidate=false source=12585798 logical=12585798 disk=12595200 cpu_ns=8916000 wall_ns=8872642 alloc=168432
+    ma1981_test.go:125: MA1981 row dense pair=0 candidate=true source=12585798 logical=12585798 disk=12595200 cpu_ns=9073000 wall_ns=9019592 alloc=168864
+    ma1981_test.go:125: MA1981 row dense pair=1 candidate=true source=12585798 logical=12585798 disk=12595200 cpu_ns=8594000 wall_ns=8530947 alloc=168864
+    ma1981_test.go:125: MA1981 row dense pair=1 candidate=false source=12585798 logical=12585798 disk=12595200 cpu_ns=8586000 wall_ns=8536725 alloc=168864
+    ma1981_test.go:125: MA1981 row dense pair=2 candidate=false source=12585798 logical=12585798 disk=12595200 cpu_ns=8364000 wall_ns=8306028 alloc=168432
+    ma1981_test.go:125: MA1981 row dense pair=2 candidate=true source=12585798 logical=12585798 disk=12595200 cpu_ns=8433000 wall_ns=8386389 alloc=168432
+    ma1981_test.go:125: MA1981 row dense pair=3 candidate=true source=12585798 logical=12585798 disk=12595200 cpu_ns=8302000 wall_ns=8296032 alloc=168864
+    ma1981_test.go:125: MA1981 row dense pair=3 candidate=false source=12585798 logical=12585798 disk=12595200 cpu_ns=8266000 wall_ns=8229543 alloc=168864
+    ma1981_test.go:125: MA1981 row sparse pair=0 candidate=false source=75501336 logical=75501336 disk=73728 cpu_ns=52417000 wall_ns=51545701 alloc=168528
+    ma1981_test.go:125: MA1981 row sparse pair=0 candidate=true source=73728 logical=75501336 disk=73728 cpu_ns=43551000 wall_ns=43389559 alloc=168600
+    ma1981_test.go:125: MA1981 row sparse pair=1 candidate=true source=73728 logical=75501336 disk=73728 cpu_ns=43890000 wall_ns=43726176 alloc=168600
+    ma1981_test.go:125: MA1981 row sparse pair=1 candidate=false source=75501336 logical=75501336 disk=73728 cpu_ns=51368000 wall_ns=51174361 alloc=168960
+    ma1981_test.go:125: MA1981 row sparse pair=2 candidate=false source=75501336 logical=75501336 disk=73728 cpu_ns=51799000 wall_ns=51622047 alloc=168960
+    ma1981_test.go:125: MA1981 row sparse pair=2 candidate=true source=73728 logical=75501336 disk=73728 cpu_ns=47432000 wall_ns=47144477 alloc=168600
+    ma1981_test.go:125: MA1981 row sparse pair=3 candidate=true source=73728 logical=75501336 disk=73728 cpu_ns=42853000 wall_ns=42688442 alloc=168600
+    ma1981_test.go:125: MA1981 row sparse pair=3 candidate=false source=75501336 logical=75501336 disk=73728 cpu_ns=50600000 wall_ns=50599756 alloc=168960
+    ma1981_test.go:125: MA1981 row hole-only pair=0 candidate=false source=75501336 logical=75501336 disk=0 cpu_ns=48628000 wall_ns=48461324 alloc=168544
+    ma1981_test.go:125: MA1981 row hole-only pair=0 candidate=true source=0 logical=75501336 disk=0 cpu_ns=43036000 wall_ns=43038129 alloc=70312
+    ma1981_test.go:125: MA1981 row hole-only pair=1 candidate=true source=0 logical=75501336 disk=0 cpu_ns=43364000 wall_ns=43231050 alloc=70312
+    ma1981_test.go:125: MA1981 row hole-only pair=1 candidate=false source=75501336 logical=75501336 disk=0 cpu_ns=49623000 wall_ns=48628143 alloc=168544
+    ma1981_test.go:125: MA1981 row hole-only pair=2 candidate=false source=75501336 logical=75501336 disk=0 cpu_ns=48463000 wall_ns=47847037 alloc=168976
+    ma1981_test.go:125: MA1981 row hole-only pair=2 candidate=true source=0 logical=75501336 disk=0 cpu_ns=42665000 wall_ns=42441451 alloc=70312
+    ma1981_test.go:125: MA1981 row hole-only pair=3 candidate=true source=0 logical=75501336 disk=0 cpu_ns=42910000 wall_ns=42760942 alloc=70312
+    ma1981_test.go:125: MA1981 row hole-only pair=3 candidate=false source=75501336 logical=75501336 disk=0 cpu_ns=47867000 wall_ns=47726055 alloc=168544
+    ma1981_test.go:125: MA1981 row small pair=0 candidate=false source=5814 logical=5814 disk=12288 cpu_ns=57000 wall_ns=53190 alloc=76160
+    ma1981_test.go:125: MA1981 row small pair=0 candidate=true source=5814 logical=5814 disk=12288 cpu_ns=45000 wall_ns=40341 alloc=76160
+    ma1981_test.go:125: MA1981 row small pair=1 candidate=true source=5814 logical=5814 disk=12288 cpu_ns=120000 wall_ns=115794 alloc=76592
+    ma1981_test.go:125: MA1981 row small pair=1 candidate=false source=5814 logical=5814 disk=12288 cpu_ns=55000 wall_ns=50206 alloc=76592
+    ma1981_test.go:125: MA1981 row small pair=2 candidate=false source=5814 logical=5814 disk=12288 cpu_ns=49000 wall_ns=44017 alloc=76160
+    ma1981_test.go:125: MA1981 row small pair=2 candidate=true source=5814 logical=5814 disk=12288 cpu_ns=59000 wall_ns=55474 alloc=76592
+    ma1981_test.go:125: MA1981 row small pair=3 candidate=true source=5814 logical=5814 disk=12288 cpu_ns=48000 wall_ns=44076 alloc=76592
+    ma1981_test.go:125: MA1981 row small pair=3 candidate=false source=5814 logical=5814 disk=12288 cpu_ns=47000 wall_ns=42464 alloc=76160
+--- PASS: TestMA1981BackupVerifySparse (1.18s)
+PASS
+ok  	command-line-arguments	1.188s

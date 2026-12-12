@@ -1,0 +1,24 @@
+=== RUN   TestMA1980BackupCaptureWorkspace
+=== RUN   TestMA1980BackupCaptureWorkspace/metadata
+    ma1980_test.go:121: MA1980 row lane=metadata mode=0 rep=0 files=192 logical=373182 allocated_ext4=737280 cpu_ns=49177000 wall_ns=150434985 process_alloc=201700288
+    ma1980_test.go:121: MA1980 row lane=metadata mode=1 rep=0 files=192 logical=373182 allocated_ext4=737280 cpu_ns=19232000 wall_ns=135547077 process_alloc=319096
+    ma1980_test.go:121: MA1980 row lane=metadata mode=1 rep=1 files=192 logical=373182 allocated_ext4=737280 cpu_ns=37662000 wall_ns=146632716 process_alloc=301800
+    ma1980_test.go:121: MA1980 row lane=metadata mode=0 rep=1 files=192 logical=373182 allocated_ext4=737280 cpu_ns=297724000 wall_ns=387104255 process_alloc=201690936
+    ma1980_test.go:121: MA1980 row lane=metadata mode=0 rep=2 files=192 logical=373182 allocated_ext4=737280 cpu_ns=71166000 wall_ns=174928571 process_alloc=201690424
+    ma1980_test.go:121: MA1980 row lane=metadata mode=1 rep=2 files=192 logical=373182 allocated_ext4=737280 cpu_ns=19486000 wall_ns=131016090 process_alloc=301800
+    ma1980_test.go:121: MA1980 row lane=metadata mode=1 rep=3 files=192 logical=373182 allocated_ext4=737280 cpu_ns=19279000 wall_ns=128354681 process_alloc=310432
+    ma1980_test.go:121: MA1980 row lane=metadata mode=0 rep=3 files=192 logical=373182 allocated_ext4=737280 cpu_ns=56426000 wall_ns=162111984 process_alloc=201689960
+=== RUN   TestMA1980BackupCaptureWorkspace/mixed-sparse
+    ma1980_test.go:121: MA1980 row lane=mixed-sparse mode=0 rep=0 files=199 logical=95945577 allocated_ext4=1961984 cpu_ns=101530000 wall_ns=221358146 process_alloc=209088256
+    ma1980_test.go:121: MA1980 row lane=mixed-sparse mode=1 rep=0 files=199 logical=95945577 allocated_ext4=1961984 cpu_ns=78472000 wall_ns=194226490 process_alloc=1407080
+    ma1980_test.go:121: MA1980 row lane=mixed-sparse mode=1 rep=1 files=199 logical=95945577 allocated_ext4=1961984 cpu_ns=74536000 wall_ns=188118002 process_alloc=1398432
+    ma1980_test.go:121: MA1980 row lane=mixed-sparse mode=0 rep=1 files=199 logical=95945577 allocated_ext4=1961984 cpu_ns=104177000 wall_ns=228833735 process_alloc=209079176
+    ma1980_test.go:121: MA1980 row lane=mixed-sparse mode=0 rep=2 files=199 logical=95945577 allocated_ext4=1961984 cpu_ns=480524000 wall_ns=618015163 process_alloc=209078776
+    ma1980_test.go:121: MA1980 row lane=mixed-sparse mode=1 rep=2 files=199 logical=95945577 allocated_ext4=1961984 cpu_ns=80871000 wall_ns=199769183 process_alloc=1398432
+    ma1980_test.go:121: MA1980 row lane=mixed-sparse mode=1 rep=3 files=199 logical=95945577 allocated_ext4=1961984 cpu_ns=75843000 wall_ns=200766087 process_alloc=1398432
+    ma1980_test.go:121: MA1980 row lane=mixed-sparse mode=0 rep=3 files=199 logical=95945577 allocated_ext4=1961984 cpu_ns=110891000 wall_ns=240242576 process_alloc=209080056
+--- PASS: TestMA1980BackupCaptureWorkspace (4.16s)
+    --- PASS: TestMA1980BackupCaptureWorkspace/metadata (1.50s)
+    --- PASS: TestMA1980BackupCaptureWorkspace/mixed-sparse (2.65s)
+PASS
+ok  	command-line-arguments	4.165s
