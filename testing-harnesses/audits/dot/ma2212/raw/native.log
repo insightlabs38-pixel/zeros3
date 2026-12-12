@@ -1,0 +1,65 @@
+=== RUN   TestMA2212SignedBundleReadGrouping
+    ma2212_test.go:127: MA2212 geometry origins=3 widest_bundle=4
+    ma2212_test.go:167: MA2212 row link_Bps=0 delay_ms=8 lane=whole rep=0 mode=0 signed=1 joined=0 origin_gets=7 origin_bytes=2183592 wall=25308440
+    ma2212_test.go:167: MA2212 row link_Bps=0 delay_ms=8 lane=whole rep=0 mode=3 signed=1 joined=3 origin_gets=6 origin_bytes=2199976 wall=15504486
+    ma2212_test.go:167: MA2212 row link_Bps=0 delay_ms=8 lane=whole rep=1 mode=3 signed=1 joined=3 origin_gets=6 origin_bytes=2199976 wall=16460274
+    ma2212_test.go:167: MA2212 row link_Bps=0 delay_ms=8 lane=whole rep=1 mode=0 signed=1 joined=0 origin_gets=7 origin_bytes=2183592 wall=23687292
+    ma2212_test.go:167: MA2212 row link_Bps=0 delay_ms=8 lane=whole rep=2 mode=0 signed=1 joined=0 origin_gets=7 origin_bytes=2183592 wall=23866697
+    ma2212_test.go:167: MA2212 row link_Bps=0 delay_ms=8 lane=whole rep=2 mode=3 signed=1 joined=3 origin_gets=6 origin_bytes=2199976 wall=14055422
+    ma2212_test.go:167: MA2212 row link_Bps=0 delay_ms=8 lane=whole rep=3 mode=3 signed=1 joined=3 origin_gets=6 origin_bytes=2199976 wall=14520411
+    ma2212_test.go:167: MA2212 row link_Bps=0 delay_ms=8 lane=whole rep=3 mode=0 signed=1 joined=0 origin_gets=7 origin_bytes=2183592 wall=24036553
+    ma2212_test.go:167: MA2212 row link_Bps=0 delay_ms=8 lane=whole rep=4 mode=0 signed=1 joined=0 origin_gets=7 origin_bytes=2183592 wall=23191379
+    ma2212_test.go:167: MA2212 row link_Bps=0 delay_ms=8 lane=whole rep=4 mode=3 signed=1 joined=3 origin_gets=6 origin_bytes=2199976 wall=16293760
+    ma2212_test.go:167: MA2212 row link_Bps=0 delay_ms=8 lane=wide rep=0 mode=0 signed=1 joined=0 origin_gets=6 origin_bytes=1458176 wall=26123047
+    ma2212_test.go:167: MA2212 row link_Bps=0 delay_ms=8 lane=wide rep=0 mode=3 signed=1 joined=3 origin_gets=5 origin_bytes=1474560 wall=315970174
+    ma2212_test.go:167: MA2212 row link_Bps=0 delay_ms=8 lane=wide rep=1 mode=3 signed=1 joined=3 origin_gets=5 origin_bytes=1474560 wall=171283753
+    ma2212_test.go:167: MA2212 row link_Bps=0 delay_ms=8 lane=wide rep=1 mode=0 signed=1 joined=0 origin_gets=6 origin_bytes=1458176 wall=31870453
+    ma2212_test.go:167: MA2212 row link_Bps=0 delay_ms=8 lane=wide rep=2 mode=0 signed=1 joined=0 origin_gets=6 origin_bytes=1458176 wall=20066029
+    ma2212_test.go:167: MA2212 row link_Bps=0 delay_ms=8 lane=wide rep=2 mode=3 signed=1 joined=3 origin_gets=5 origin_bytes=1474560 wall=14116865
+    ma2212_test.go:167: MA2212 row link_Bps=0 delay_ms=8 lane=wide rep=3 mode=3 signed=1 joined=3 origin_gets=5 origin_bytes=1474560 wall=17959915
+    ma2212_test.go:167: MA2212 row link_Bps=0 delay_ms=8 lane=wide rep=3 mode=0 signed=1 joined=0 origin_gets=6 origin_bytes=1458176 wall=19198398
+    ma2212_test.go:167: MA2212 row link_Bps=0 delay_ms=8 lane=wide rep=4 mode=0 signed=1 joined=0 origin_gets=6 origin_bytes=1458176 wall=15098473
+    ma2212_test.go:167: MA2212 row link_Bps=0 delay_ms=8 lane=wide rep=4 mode=3 signed=1 joined=3 origin_gets=5 origin_bytes=1474560 wall=13070988
+    ma2212_test.go:167: MA2212 row link_Bps=0 delay_ms=8 lane=short rep=0 mode=0 signed=1 joined=0 origin_gets=1 origin_bytes=32768 wall=9257381
+    ma2212_test.go:167: MA2212 row link_Bps=0 delay_ms=8 lane=short rep=0 mode=3 signed=1 joined=0 origin_gets=1 origin_bytes=32768 wall=9258671
+    ma2212_test.go:167: MA2212 row link_Bps=0 delay_ms=8 lane=short rep=1 mode=3 signed=1 joined=0 origin_gets=1 origin_bytes=32768 wall=9588341
+    ma2212_test.go:167: MA2212 row link_Bps=0 delay_ms=8 lane=short rep=1 mode=0 signed=1 joined=0 origin_gets=1 origin_bytes=32768 wall=9278302
+    ma2212_test.go:167: MA2212 row link_Bps=0 delay_ms=8 lane=short rep=2 mode=0 signed=1 joined=0 origin_gets=1 origin_bytes=32768 wall=9197625
+    ma2212_test.go:167: MA2212 row link_Bps=0 delay_ms=8 lane=short rep=2 mode=3 signed=1 joined=0 origin_gets=1 origin_bytes=32768 wall=9191046
+    ma2212_test.go:167: MA2212 row link_Bps=0 delay_ms=8 lane=short rep=3 mode=3 signed=1 joined=0 origin_gets=1 origin_bytes=32768 wall=9163850
+    ma2212_test.go:167: MA2212 row link_Bps=0 delay_ms=8 lane=short rep=3 mode=0 signed=1 joined=0 origin_gets=1 origin_bytes=32768 wall=9485389
+    ma2212_test.go:167: MA2212 row link_Bps=0 delay_ms=8 lane=short rep=4 mode=0 signed=1 joined=0 origin_gets=1 origin_bytes=32768 wall=9012326
+    ma2212_test.go:167: MA2212 row link_Bps=0 delay_ms=8 lane=short rep=4 mode=3 signed=1 joined=0 origin_gets=1 origin_bytes=32768 wall=11748078
+    ma2212_test.go:167: MA2212 row link_Bps=12500000 delay_ms=8 lane=whole rep=0 mode=0 signed=1 joined=0 origin_gets=7 origin_bytes=2183592 wall=200424542
+    ma2212_test.go:167: MA2212 row link_Bps=12500000 delay_ms=8 lane=whole rep=0 mode=3 signed=1 joined=3 origin_gets=6 origin_bytes=2199976 wall=197538478
+    ma2212_test.go:167: MA2212 row link_Bps=12500000 delay_ms=8 lane=whole rep=1 mode=3 signed=1 joined=3 origin_gets=6 origin_bytes=2199976 wall=191061733
+    ma2212_test.go:167: MA2212 row link_Bps=12500000 delay_ms=8 lane=whole rep=1 mode=0 signed=1 joined=0 origin_gets=7 origin_bytes=2183592 wall=191323562
+    ma2212_test.go:167: MA2212 row link_Bps=12500000 delay_ms=8 lane=whole rep=2 mode=0 signed=1 joined=0 origin_gets=7 origin_bytes=2183592 wall=191778659
+    ma2212_test.go:167: MA2212 row link_Bps=12500000 delay_ms=8 lane=whole rep=2 mode=3 signed=1 joined=3 origin_gets=6 origin_bytes=2199976 wall=191953622
+    ma2212_test.go:167: MA2212 row link_Bps=12500000 delay_ms=8 lane=whole rep=3 mode=3 signed=1 joined=3 origin_gets=6 origin_bytes=2199976 wall=189705685
+    ma2212_test.go:167: MA2212 row link_Bps=12500000 delay_ms=8 lane=whole rep=3 mode=0 signed=1 joined=0 origin_gets=7 origin_bytes=2183592 wall=190772562
+    ma2212_test.go:167: MA2212 row link_Bps=12500000 delay_ms=8 lane=whole rep=4 mode=0 signed=1 joined=0 origin_gets=7 origin_bytes=2183592 wall=418927795
+    ma2212_test.go:167: MA2212 row link_Bps=12500000 delay_ms=8 lane=whole rep=4 mode=3 signed=1 joined=3 origin_gets=6 origin_bytes=2199976 wall=401206143
+    ma2212_test.go:167: MA2212 row link_Bps=12500000 delay_ms=8 lane=wide rep=0 mode=0 signed=1 joined=0 origin_gets=6 origin_bytes=1458176 wall=140059738
+    ma2212_test.go:167: MA2212 row link_Bps=12500000 delay_ms=8 lane=wide rep=0 mode=3 signed=1 joined=3 origin_gets=5 origin_bytes=1474560 wall=141006305
+    ma2212_test.go:167: MA2212 row link_Bps=12500000 delay_ms=8 lane=wide rep=1 mode=3 signed=1 joined=3 origin_gets=5 origin_bytes=1474560 wall=139740495
+    ma2212_test.go:167: MA2212 row link_Bps=12500000 delay_ms=8 lane=wide rep=1 mode=0 signed=1 joined=0 origin_gets=6 origin_bytes=1458176 wall=129567726
+    ma2212_test.go:167: MA2212 row link_Bps=12500000 delay_ms=8 lane=wide rep=2 mode=0 signed=1 joined=0 origin_gets=6 origin_bytes=1458176 wall=128149957
+    ma2212_test.go:167: MA2212 row link_Bps=12500000 delay_ms=8 lane=wide rep=2 mode=3 signed=1 joined=3 origin_gets=5 origin_bytes=1474560 wall=138922141
+    ma2212_test.go:167: MA2212 row link_Bps=12500000 delay_ms=8 lane=wide rep=3 mode=3 signed=1 joined=3 origin_gets=5 origin_bytes=1474560 wall=138581546
+    ma2212_test.go:167: MA2212 row link_Bps=12500000 delay_ms=8 lane=wide rep=3 mode=0 signed=1 joined=0 origin_gets=6 origin_bytes=1458176 wall=132408191
+    ma2212_test.go:167: MA2212 row link_Bps=12500000 delay_ms=8 lane=wide rep=4 mode=0 signed=1 joined=0 origin_gets=6 origin_bytes=1458176 wall=128938167
+    ma2212_test.go:167: MA2212 row link_Bps=12500000 delay_ms=8 lane=wide rep=4 mode=3 signed=1 joined=3 origin_gets=5 origin_bytes=1474560 wall=138142645
+    ma2212_test.go:167: MA2212 row link_Bps=12500000 delay_ms=8 lane=short rep=0 mode=0 signed=1 joined=0 origin_gets=1 origin_bytes=32768 wall=13931611
+    ma2212_test.go:167: MA2212 row link_Bps=12500000 delay_ms=8 lane=short rep=0 mode=3 signed=1 joined=0 origin_gets=1 origin_bytes=32768 wall=13591108
+    ma2212_test.go:167: MA2212 row link_Bps=12500000 delay_ms=8 lane=short rep=1 mode=3 signed=1 joined=0 origin_gets=1 origin_bytes=32768 wall=13804605
+    ma2212_test.go:167: MA2212 row link_Bps=12500000 delay_ms=8 lane=short rep=1 mode=0 signed=1 joined=0 origin_gets=1 origin_bytes=32768 wall=14384281
+    ma2212_test.go:167: MA2212 row link_Bps=12500000 delay_ms=8 lane=short rep=2 mode=0 signed=1 joined=0 origin_gets=1 origin_bytes=32768 wall=13546841
+    ma2212_test.go:167: MA2212 row link_Bps=12500000 delay_ms=8 lane=short rep=2 mode=3 signed=1 joined=0 origin_gets=1 origin_bytes=32768 wall=13569555
+    ma2212_test.go:167: MA2212 row link_Bps=12500000 delay_ms=8 lane=short rep=3 mode=3 signed=1 joined=0 origin_gets=1 origin_bytes=32768 wall=13553300
+    ma2212_test.go:167: MA2212 row link_Bps=12500000 delay_ms=8 lane=short rep=3 mode=0 signed=1 joined=0 origin_gets=1 origin_bytes=32768 wall=13559535
+    ma2212_test.go:167: MA2212 row link_Bps=12500000 delay_ms=8 lane=short rep=4 mode=0 signed=1 joined=0 origin_gets=1 origin_bytes=32768 wall=13479204
+    ma2212_test.go:167: MA2212 row link_Bps=12500000 delay_ms=8 lane=short rep=4 mode=3 signed=1 joined=0 origin_gets=1 origin_bytes=32768 wall=13488574
+--- PASS: TestMA2212SignedBundleReadGrouping (4.99s)
+PASS
+ok  	zeros3	5.002s

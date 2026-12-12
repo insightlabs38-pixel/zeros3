@@ -1,0 +1,64 @@
+=== RUN   TestMA2193SignedRemoteCompactIndexHoldout
+    ma2193_test.go:109: MA2193 row index_reload=false rep=0 signed=21 indexes=3 compact=3 remote_bytes=0 alloc=1629632 cpu=15207000 wall=12850669
+    ma2193_test.go:109: MA2193 row index_reload=false rep=1 signed=21 indexes=3 compact=3 remote_bytes=0 alloc=1660480 cpu=14317000 wall=12562615
+    ma2193_test.go:109: MA2193 row index_reload=false rep=2 signed=21 indexes=3 compact=3 remote_bytes=0 alloc=1624288 cpu=12569000 wall=11123024
+    ma2193_test.go:109: MA2193 row index_reload=true rep=0 signed=21 indexes=1 compact=1 remote_bytes=0 alloc=1709176 cpu=15005000 wall=12986870
+    ma2193_test.go:109: MA2193 row index_reload=true rep=1 signed=21 indexes=1 compact=1 remote_bytes=0 alloc=1780776 cpu=13231000 wall=11790821
+    ma2193_test.go:109: MA2193 row index_reload=true rep=2 signed=21 indexes=1 compact=1 remote_bytes=0 alloc=1873536 cpu=13704000 wall=12562545
+--- PASS: TestMA2193SignedRemoteCompactIndexHoldout (1.99s)
+=== RUN   TestMA2198SignedBlockedPrefetchPlanning
+2026/12/12 10:32:06 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 10:32:06 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 10:32:06 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 10:32:11 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 10:32:11 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 10:32:11 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2198_test.go:85: MA2198 row lane=whole rep=0 signed=12 origin_bytes=0 wall=2080826780
+    ma2198_test.go:85: MA2198 row lane=whole rep=1 signed=12 origin_bytes=0 wall=2488165449
+    ma2198_test.go:85: MA2198 row lane=whole rep=2 signed=12 origin_bytes=0 wall=2319816193
+    ma2198_test.go:85: MA2198 row lane=partial rep=0 signed=12 origin_bytes=0 wall=26681697
+    ma2198_test.go:85: MA2198 row lane=partial rep=1 signed=12 origin_bytes=0 wall=28279798
+    ma2198_test.go:85: MA2198 row lane=partial rep=2 signed=12 origin_bytes=0 wall=25119488
+    ma2198_test.go:85: MA2198 row lane=wide rep=0 signed=12 origin_bytes=0 wall=648298162
+    ma2198_test.go:85: MA2198 row lane=wide rep=1 signed=12 origin_bytes=0 wall=805328061
+    ma2198_test.go:85: MA2198 row lane=wide rep=2 signed=12 origin_bytes=0 wall=1018698446
+--- PASS: TestMA2198SignedBlockedPrefetchPlanning (15.42s)
+=== RUN   TestMA2209SignedRemoteDiskWriteScratch
+    ma2209_test.go:86: MA2209 row rep=0 phase=0 signed=2 writes=77 hits=0 get_bytes=1261568 alloc=11748264 wall=40383270
+    ma2209_test.go:86: MA2209 row rep=0 phase=1 signed=2 writes=0 hits=77 get_bytes=0 alloc=8501312 wall=37277851
+    ma2209_test.go:86: MA2209 row rep=1 phase=0 signed=2 writes=77 hits=0 get_bytes=1261568 alloc=10936800 wall=43620883
+    ma2209_test.go:86: MA2209 row rep=1 phase=1 signed=2 writes=0 hits=77 get_bytes=0 alloc=9851272 wall=32028925
+    ma2209_test.go:86: MA2209 row rep=2 phase=0 signed=2 writes=77 hits=0 get_bytes=1261568 alloc=10633664 wall=50326220
+    ma2209_test.go:86: MA2209 row rep=2 phase=1 signed=2 writes=0 hits=77 get_bytes=0 alloc=8536392 wall=33766616
+--- PASS: TestMA2209SignedRemoteDiskWriteScratch (1.20s)
+=== RUN   TestB5BlockedRoundTrip
+--- PASS: TestB5BlockedRoundTrip (4.75s)
+=== RUN   TestDF23RemoteSpanRaw
+    zeros3_df23_test.go:121: 4 KiB range: 28672 remote bytes per read with the read index, 88064 without
+--- PASS: TestDF23RemoteSpanRaw (1.36s)
+=== RUN   TestDF23RemoteSpanBlocked
+2026/12/12 10:32:29 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 10:32:29 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 10:32:34 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 10:32:34 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 10:32:34 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_df23_test.go:212: blocked 4 KiB range: 25088 remote bytes per read
+--- PASS: TestDF23RemoteSpanBlocked (6.74s)
+=== RUN   TestDF23ReadIndexParse
+--- PASS: TestDF23ReadIndexParse (0.00s)
+=== RUN   TestDF23RebalanceRecodeOffload
+2026/12/12 10:32:35 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 10:32:36 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 10:32:36 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 10:32:36 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 10:32:36 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_df23_test.go:342: recoded 3 packs, wrote 1558680 bytes for 4608000 misplaced logical; offloaded 1 packs in 1 objects
+2026/12/12 10:33:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestDF23RebalanceRecodeOffload (28.37s)
+=== RUN   TestDF23DiskCacheRestart
+    zeros3_df23_test.go:510: cold: 4 GETs, 2420006 bytes; warm restart: 149 disk hits, 0 GETs
+--- PASS: TestDF23DiskCacheRestart (1.07s)
+=== RUN   TestDF23DiskCacheEviction
+--- PASS: TestDF23DiskCacheEviction (1.24s)
+PASS
+ok  	zeros3	63.194s
