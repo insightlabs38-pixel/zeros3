@@ -1,0 +1,77 @@
+=== RUN   TestMA2466FullVerify
+=== RUN   TestMA2466FullVerify/nginx-shared
+2026/12/12 18:49:51 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2466_test.go:76: MA2466 full lane=nginx-shared rep=0 mode=0 ms=94.377 plan_ns=251876 bytes=42169208 allocs=25713
+    ma2466_test.go:76: MA2466 full lane=nginx-shared rep=0 mode=1 ms=94.829 plan_ns=372948 bytes=42129128 allocs=25699
+    ma2466_test.go:76: MA2466 full lane=nginx-shared rep=0 mode=2 ms=90.292 plan_ns=439056 bytes=42131144 allocs=25681
+    ma2466_test.go:76: MA2466 full lane=nginx-shared rep=1 mode=1 ms=93.902 plan_ns=251045 bytes=42141032 allocs=25695
+    ma2466_test.go:76: MA2466 full lane=nginx-shared rep=1 mode=2 ms=92.145 plan_ns=268692 bytes=42131496 allocs=25681
+    ma2466_test.go:76: MA2466 full lane=nginx-shared rep=1 mode=0 ms=89.148 plan_ns=479416 bytes=42131840 allocs=25687
+    ma2466_test.go:76: MA2466 full lane=nginx-shared rep=2 mode=2 ms=86.385 plan_ns=225056 bytes=42131744 allocs=25683
+    ma2466_test.go:76: MA2466 full lane=nginx-shared rep=2 mode=0 ms=88.676 plan_ns=390693 bytes=42124208 allocs=25688
+    ma2466_test.go:76: MA2466 full lane=nginx-shared rep=2 mode=1 ms=90.426 plan_ns=260269 bytes=42141184 allocs=25690
+    ma2466_test.go:76: MA2466 full lane=nginx-shared rep=3 mode=0 ms=91.461 plan_ns=255001 bytes=42124472 allocs=25690
+    ma2466_test.go:76: MA2466 full lane=nginx-shared rep=3 mode=1 ms=335.681 plan_ns=305527 bytes=42131280 allocs=25689
+    ma2466_test.go:76: MA2466 full lane=nginx-shared rep=3 mode=2 ms=174.726 plan_ns=474449 bytes=42122768 allocs=25678
+    ma2466_test.go:76: MA2466 full lane=nginx-shared rep=4 mode=1 ms=89.098 plan_ns=386256 bytes=42130984 allocs=25687
+    ma2466_test.go:76: MA2466 full lane=nginx-shared rep=4 mode=2 ms=91.106 plan_ns=419567 bytes=42122768 allocs=25678
+    ma2466_test.go:76: MA2466 full lane=nginx-shared rep=4 mode=0 ms=88.222 plan_ns=374099 bytes=42139384 allocs=25690
+=== RUN   TestMA2466FullVerify/generated-distinct
+2026/12/12 18:49:53 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2466_test.go:76: MA2466 full lane=generated-distinct rep=0 mode=0 ms=337.468 plan_ns=287389 bytes=450449688 allocs=39603
+    ma2466_test.go:76: MA2466 full lane=generated-distinct rep=0 mode=1 ms=578.014 plan_ns=1120123 bytes=450427048 allocs=39641
+    ma2466_test.go:76: MA2466 full lane=generated-distinct rep=0 mode=2 ms=313.925 plan_ns=107541 bytes=450316616 allocs=39049
+    ma2466_test.go:76: MA2466 full lane=generated-distinct rep=1 mode=1 ms=324.715 plan_ns=714056 bytes=450421280 allocs=39575
+    ma2466_test.go:76: MA2466 full lane=generated-distinct rep=1 mode=2 ms=323.627 plan_ns=102163 bytes=450321432 allocs=39105
+    ma2466_test.go:76: MA2466 full lane=generated-distinct rep=1 mode=0 ms=361.796 plan_ns=452696 bytes=450416864 allocs=39617
+    ma2466_test.go:76: MA2466 full lane=generated-distinct rep=2 mode=2 ms=373.257 plan_ns=78557 bytes=450329648 allocs=39107
+    ma2466_test.go:76: MA2466 full lane=generated-distinct rep=2 mode=0 ms=829.458 plan_ns=351195 bytes=450431960 allocs=39699
+    ma2466_test.go:76: MA2466 full lane=generated-distinct rep=2 mode=1 ms=386.597 plan_ns=286298 bytes=450413672 allocs=39579
+    ma2466_test.go:76: MA2466 full lane=generated-distinct rep=3 mode=0 ms=333.742 plan_ns=653857 bytes=450419216 allocs=39551
+    ma2466_test.go:76: MA2466 full lane=generated-distinct rep=3 mode=1 ms=367.097 plan_ns=286568 bytes=450425752 allocs=39627
+    ma2466_test.go:76: MA2466 full lane=generated-distinct rep=3 mode=2 ms=365.210 plan_ns=159278 bytes=450322080 allocs=39019
+    ma2466_test.go:76: MA2466 full lane=generated-distinct rep=4 mode=1 ms=412.342 plan_ns=309162 bytes=450432592 allocs=39613
+    ma2466_test.go:76: MA2466 full lane=generated-distinct rep=4 mode=2 ms=603.022 plan_ns=162763 bytes=450315600 allocs=39037
+    ma2466_test.go:76: MA2466 full lane=generated-distinct rep=4 mode=0 ms=355.335 plan_ns=275071 bytes=450421640 allocs=39579
+--- PASS: TestMA2466FullVerify (9.77s)
+    --- PASS: TestMA2466FullVerify/nginx-shared (2.25s)
+    --- PASS: TestMA2466FullVerify/generated-distinct (7.51s)
+=== RUN   TestMA2466NativeReports
+=== RUN   TestMA2466NativeReports/plan
+=== RUN   TestMA2466NativeReports/plan/loose
+2026/12/12 18:50:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestMA2466NativeReports/plan/production
+=== RUN   TestMA2466NativeReports/logical
+=== RUN   TestMA2466NativeReports/reread
+=== RUN   TestMA2466NativeReports/reread/corrupt
+=== RUN   TestMA2466NativeReports/reread/corrupt/loose
+2026/12/12 18:50:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 18:50:02 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 18:50:03 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 18:50:03 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 18:50:03 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 18:50:03 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestMA2466NativeReports/reread/corrupt/production
+=== RUN   TestMA2466NativeReports/reread/remove
+=== RUN   TestMA2466NativeReports/reread/remove/loose
+2026/12/12 18:50:04 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 18:50:05 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 18:50:05 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 18:50:05 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 18:50:05 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 18:50:05 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestMA2466NativeReports/reread/remove/production
+--- PASS: TestMA2466NativeReports (5.78s)
+    --- PASS: TestMA2466NativeReports/plan (0.64s)
+        --- PASS: TestMA2466NativeReports/plan/loose (0.34s)
+        --- PASS: TestMA2466NativeReports/plan/production (0.30s)
+    --- PASS: TestMA2466NativeReports/logical (0.37s)
+    --- PASS: TestMA2466NativeReports/reread (4.77s)
+        --- PASS: TestMA2466NativeReports/reread/corrupt (2.53s)
+            --- PASS: TestMA2466NativeReports/reread/corrupt/loose (1.55s)
+            --- PASS: TestMA2466NativeReports/reread/corrupt/production (0.99s)
+        --- PASS: TestMA2466NativeReports/reread/remove (2.24s)
+            --- PASS: TestMA2466NativeReports/reread/remove/loose (1.26s)
+            --- PASS: TestMA2466NativeReports/reread/remove/production (0.98s)
+PASS
+ok  	zeros3	15.560s

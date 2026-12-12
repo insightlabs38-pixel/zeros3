@@ -1,0 +1,6 @@
+# MA2466: native full-Verify transfer of flat plan groups
+
+Make a clean portable diff from MA2463's selected candidate, separately instrumented for full native test. Verify the original consistency/report controls and 512-object shared or mostly-disjoint physical stores, alternating original, duplicated original and flatter planner. Record the actual plan phase alongside full Verify and compare all reports byte-for-byte. Do not implicitly include the typed heap or read-result window experiments; this isolates group layout. No branch integration.
+
+## Result
+All 30 full reports matched and all three nested native plan/reread test families passed. On the 512-object generated-distinct store, the planner median was 0.108 ms versus stock 0.309/0.351 ms, but whole Verify was 365 ms versus stock 355/387 ms. Whole allocation was only 0.10 MB lower (~0.02%); whole alloc count fell by ~550. On the nginx-derived shared store, whole timings and allocation tied and the small isolated phase ran 0.420 ms versus stock 0.306/0.374 ms. Preserve as a planner-intensive, mostly-disjoint optimization and do not infer a whole-run gain. More shared layouts warrant the independent heap optimization or a constrained group-layout fast path.
