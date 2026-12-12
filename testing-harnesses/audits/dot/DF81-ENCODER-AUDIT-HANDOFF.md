@@ -42,3 +42,15 @@ Check exact packed bytes and decode before comparing optimizer time.
 - [LR668](LR668) literal-adjacent dictionaries nearly matched the single-window
   byte size on disjoint files, but policy is experimental. [LR670](LR670)
   ruled out the tested group-format frontier for ordinary sparse readers.
+
+## Later planner and expiry controls
+
+- [MA2066](MA2066): the previous nginx timing regression didn't repeat
+  consistently in the same binary. Small allocator improvements repeated;
+  don't attribute the result to the copy loop or claim a planner win.
+- [LR672](LR672): local dictionaries left the physical live footprint
+  unchanged, but retained curl files occupied 8,192 more bytes after expiry.
+  No dictionary chooser policy change.
+- [MA2067](MA2067): read-side preallocation is independent of the encoder
+  bundle and leaves reviewed producer digests unchanged. Targeted to
+  multi-segment dictionaries. Single-window allocation is unchanged.
