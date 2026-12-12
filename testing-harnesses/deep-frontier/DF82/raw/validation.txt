@@ -1,0 +1,51 @@
+# DF82/DF83 integration validation, once each on the frozen tree bb4ba4c4c38197a88cbe17cf8252e88157e8fc77
+# (research/next 4074ce8c + DF82_READY e0bd82825 (candidate d361add8b) + DF83_READY d9cd31879 (candidate 8e6f04fa8));
+# merge conflicts only in generated text (source map, rgProducerSource), both regenerated from the combined source.
+
+## scripts/validate.sh fast: PASS (159 s)
+t1run normal (subset, non-strict): 2207 selected of 2529, 2207 fresh, 0 reused: 1915 pass, 292 skip; 0 unexpected skips, 0 failing; build 47.0s wall 151.0s (test wall 404s, cpu 351s = 84% of 4 jobs, idle slots 0s, peak rss 1699 MiB, scratch 576 MiB) bin=892cf0841718 id=14118f58 run=20261212T114540Z-a2277d2fbde7
+
+## combined affected-subsystem regression: frozen go test binary, -timeout 110m, one process per lane
+## -run 'Maint|Repack|Compact|FB03|FB05|B4|G1|P3|P1C|Seg|Seal|Tier|Recompress|Raw|DF19|DF23|DF26|DF29|DF3[0-9]|DF4[0-9]|DF5[0-9]|DF6[0-9]|DF7[0-9]|DF8[0-3]|GC|Authority|Retire|Prune|Snapshot|Revert|Orphan|^TestRep|^TestP4|^TestQ60' (1072 top-level tests)
+native: pass=1002 skip=113 fail=0 (exit 0)
+ZEROS3_G1_RETIRE_ALL=1, -skip '^(TestAuthority|FuzzAuth|FuzzXDelta|TestXDelta)': pass=896 skip=102 fail=1 TestRepZ4ModelModelGiBBounded (1790.60MiB > 192 MiB)
+  the process-wide model-encoder heap bound (no maintenance or graph code), contaminated by other families' stores in the shared process;
+  affected coverage only, rerun isolated on the frozen binary, retire-all: 76.57 MiB, 79.08 MiB, PASS x2 (DF82 raw/regression-candidate.txt: pin and candidate alike)
+
+## scripts/validate.sh authority (non-race), once on bb4ba4c4c: FAIL (1396 s)
+t1run: 131 of 2409 selected tests have no recorded cost in /tmp/claude-0/frozen/testing-harnesses/z4/t1/costs-normal.json (refresh: -update-costs on a full run)
+t1run authority (subset, strict): 2409 selected of 2529, 2409 fresh, 0 reused: 2125 pass, 282 skip, 2 fail; 5 unexpected skips, 7 failing; build 3.2s wall 1334.0s (test wall 11278s, cpu 5143s = 97% of 4 jobs, idle slots 0s, peak rss 2900 MiB, scratch 1313 MiB) bin=892cf0841718 id=1017a9f3 run=20261212T124125Z-aff51b6fdc17
+t1run normal (subset, strict): 120 selected of 2529, 49 fresh, 71 reused: 109 pass, 11 skip; 0 unexpected skips, 0 failing; build 0.1s wall 61.1s (test wall 428s, cpu 216s = 88% of 4 jobs, idle slots 0s, peak rss 1593 MiB, scratch 239 MiB) bin=892cf0841718 id=14118f58 run=20261212T130339Z-2b13b333b79b
+note: unexpected skip of TestDF83Foreground: not in the skip policy (printed: set ZEROS3_DF83_FG)
+note: unexpected skip of TestDF83HTTPReads: not in the skip policy (printed: set ZEROS3_DF83_STORE)
+note: unexpected skip of TestDF83Oracle: not in the skip policy (printed: set ZEROS3_DF83_WORKLOADS)
+note: unexpected skip of TestDF83Pass: not in the skip policy (printed: set ZEROS3_DF83_PASS)
+note: unexpected skip of TestDF83PresetTrials: not in the skip policy (printed: set ZEROS3_DF83_TRIALS)
+Native (authority suite) lane: PASS. Retired-everything lane: 2 failing tests and 5 unexpected skips:
+- 5 unexpected skips: DF83's env-gated harness tests (zeros3_df83_bench_test.go) are not in z4/t1/skip-policy.tsv. Registering them
+  (as the DF75-78 integrations did) or moving the harness out of the root package changes the strict gate's inputs; both were refused
+  without explicit user approval in this unattended session, so the gate fails on them. No engine change can address this.
+- TestDF82GraphConcurrentAuthority (DF82): (a) verify -deep found a chunk missing at the end. Control with the authority graph off
+  (DF82_BASE=1, same workload, retire-all): 4/16 runs vs 3/16 with it on. Cause: the test reverted records while writers ran; the hook's
+  stand-in gc retired CDC chunks revert had just rematerialized. Revert is an offline command (exclusive store lock), so the test now
+  publishes records only (reverts stay in the sequential oracle test). (b) An explicit audit reported "chunk missing" without being
+  flagged concurrent (2/16 under 4x load): a record is visible at its rename but was logged only after the directory fsync, and the graph
+  read it in between. Repair (DF82 candidate 1e00674ad): changes are counted in flight from before they can be seen until logged, and
+  the audit is inconclusive while any is in flight or logged since the graph's take. After: retire-all 32/32 under 4x load (16/16 alone with the test change only;
+  2/16 audit drops remained under load until the in-flight count); native 8/8 under 4x load; DF48/49/82 both lanes PASS; mutants unchanged (9/10 killed, M9 documented).
+- TestDF55DeepVerifyFaults (DF80's remote path; neither DF82 nor DF83 touches it): "1 fan-out slots, 0 window bytes held" in a fault
+  subtest, under load. Three concurrent copies, retire-all: pin 4074ce8c 2 of 6 runs failed, bb4ba4c4c 2 of 6: a pre-existing
+  load-sensitive assertion. It passed in both combined-regression lanes.
+
+## Repaired integration tree 3580a74b84a77f91bbca0de275c2beab8df31f23 (+ DF82_READY c72550a4c, candidate 1e00674ad): affected coverage only
+## frozen go test binary, -timeout 100m; -run '^Test(DF82|DF49|DF48|DF79|DF72|DF39|FB03|B4|Rep|P4|G1)' (327 tests; the repaired paths: record publish and
+## retire, root publish and retire, GC unlink, graph audit), native also '^TestAuthority' (116)
+native: pass=409 skip=34 fail=0 (exit 0)
+ZEROS3_G1_RETIRE_ALL=1 (authority suite skipped as in the lane): pass=304 skip=23 fail=0 (exit 0)
+Evidence that predates the repair (bb4ba4c4c): validate.sh fast, the combined affected-subsystem regression, the authority stage's
+native lane and its other 2125 retired-lane passes, the combined-vs-pin benchmarks. The repair changes only the DF82 change counter,
+the audit decision and one DF82 test.
+
+## Outcome: NOT PUBLISHED. The strict authority gate still fails on DF83's five env-gated harness tests (unexpected skips) until
+## they are registered in z4/t1/skip-policy.tsv or the harness leaves the root package; both need explicit approval. After that, only
+## those five tests need the strict retired lane again.
