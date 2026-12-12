@@ -1,0 +1,43 @@
+=== RUN   TestMA2080ColdSignedFrameAccounting
+=== RUN   TestMA2080ColdSignedFrameAccounting/curl
+    ma2080_test.go:129: MA2080 row family=curl pair=0 charged=false alloc=5010608 cpu=13968000 wall=10112076 admissions=8
+    ma2080_test.go:129: MA2080 row family=curl pair=0 charged=true alloc=4846056 cpu=10282000 wall=9569448 admissions=8
+    ma2080_test.go:129: MA2080 row family=curl pair=1 charged=true alloc=4940112 cpu=11811000 wall=8408043 admissions=8
+    ma2080_test.go:129: MA2080 row family=curl pair=1 charged=false alloc=4828712 cpu=11197000 wall=8056528 admissions=8
+    ma2080_test.go:129: MA2080 row family=curl pair=2 charged=false alloc=4866680 cpu=9022000 wall=6390622 admissions=8
+    ma2080_test.go:129: MA2080 row family=curl pair=2 charged=true alloc=4854400 cpu=11205000 wall=7795354 admissions=8
+    ma2080_test.go:129: MA2080 row family=curl pair=3 charged=true alloc=4821992 cpu=10437000 wall=7395762 admissions=8
+    ma2080_test.go:129: MA2080 row family=curl pair=3 charged=false alloc=4893832 cpu=12165000 wall=8401788 admissions=8
+    ma2080_test.go:129: MA2080 row family=curl pair=4 charged=false alloc=4850984 cpu=8044000 wall=5967044 admissions=8
+    ma2080_test.go:129: MA2080 row family=curl pair=4 charged=true alloc=4869520 cpu=11631000 wall=8056262 admissions=8
+    ma2080_test.go:134: MA2080 signed family=curl file="lib/vtls/openssl.c" applied=2 framed=2 dictionary_frames=8
+=== RUN   TestMA2080ColdSignedFrameAccounting/nginx
+    ma2080_test.go:129: MA2080 row family=nginx pair=0 charged=true alloc=3353112 cpu=8334000 wall=5874353 admissions=7
+    ma2080_test.go:129: MA2080 row family=nginx pair=0 charged=false alloc=3329528 cpu=7556000 wall=5377219 admissions=7
+    ma2080_test.go:129: MA2080 row family=nginx pair=1 charged=false alloc=3417872 cpu=8385000 wall=6058412 admissions=7
+    ma2080_test.go:129: MA2080 row family=nginx pair=1 charged=true alloc=3373296 cpu=8251000 wall=6120134 admissions=7
+    ma2080_test.go:129: MA2080 row family=nginx pair=2 charged=true alloc=3417840 cpu=8952000 wall=6169499 admissions=7
+    ma2080_test.go:129: MA2080 row family=nginx pair=2 charged=false alloc=3467208 cpu=9533000 wall=6740439 admissions=7
+    ma2080_test.go:129: MA2080 row family=nginx pair=3 charged=false alloc=3349992 cpu=8363000 wall=5970810 admissions=7
+    ma2080_test.go:129: MA2080 row family=nginx pair=3 charged=true alloc=3329768 cpu=8037000 wall=5851079 admissions=7
+    ma2080_test.go:129: MA2080 row family=nginx pair=4 charged=true alloc=3387744 cpu=9833000 wall=6954673 admissions=7
+    ma2080_test.go:129: MA2080 row family=nginx pair=4 charged=false alloc=3344216 cpu=8525000 wall=6256115 admissions=7
+    ma2080_test.go:134: MA2080 signed family=nginx file="src/http/ngx_http_upstream.c" applied=2 framed=2 dictionary_frames=0
+=== RUN   TestMA2080ColdSignedFrameAccounting/zstd
+    ma2080_test.go:129: MA2080 row family=zstd pair=0 charged=false alloc=5936672 cpu=10407000 wall=8845082 admissions=13
+    ma2080_test.go:129: MA2080 row family=zstd pair=0 charged=true alloc=5913968 cpu=14544000 wall=11101432 admissions=13
+    ma2080_test.go:129: MA2080 row family=zstd pair=1 charged=true alloc=5941936 cpu=9137000 wall=7820608 admissions=13
+    ma2080_test.go:129: MA2080 row family=zstd pair=1 charged=false alloc=5881424 cpu=10186000 wall=7251340 admissions=13
+    ma2080_test.go:129: MA2080 row family=zstd pair=2 charged=false alloc=5917128 cpu=9609000 wall=6591304 admissions=13
+    ma2080_test.go:129: MA2080 row family=zstd pair=2 charged=true alloc=5942568 cpu=10608000 wall=7319894 admissions=13
+    ma2080_test.go:129: MA2080 row family=zstd pair=3 charged=true alloc=5904592 cpu=9415000 wall=6530788 admissions=13
+    ma2080_test.go:129: MA2080 row family=zstd pair=3 charged=false alloc=5915992 cpu=10221000 wall=6824551 admissions=13
+    ma2080_test.go:129: MA2080 row family=zstd pair=4 charged=false alloc=5997040 cpu=9818000 wall=6781713 admissions=13
+    ma2080_test.go:129: MA2080 row family=zstd pair=4 charged=true alloc=5971016 cpu=12292000 wall=8383215 admissions=13
+    ma2080_test.go:134: MA2080 signed family=zstd file="lib/compress/zstd_compress.c" applied=2 framed=2 dictionary_frames=11
+--- PASS: TestMA2080ColdSignedFrameAccounting (2.49s)
+    --- PASS: TestMA2080ColdSignedFrameAccounting/curl (0.94s)
+    --- PASS: TestMA2080ColdSignedFrameAccounting/nginx (0.29s)
+    --- PASS: TestMA2080ColdSignedFrameAccounting/zstd (1.27s)
+PASS
+ok  	zeros3	2.506s

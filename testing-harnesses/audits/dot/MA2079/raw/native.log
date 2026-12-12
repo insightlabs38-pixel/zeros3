@@ -1,0 +1,14 @@
+=== RUN   TestMA2079FrameBudgetLocality
+    ma2079_test.go:103: MA2079 ledger file="CMakeLists.txt" frames=512 target=16908288 envelope=4238151 budget=8388608 stock_charge=4316921 stock_estimated_held=24628540 stock_evictions=0 stock_peak=24628540 exact_charge=8370560 exact_estimated_held=8370560 exact_evictions=338 exact_peak=8370560
+    ma2079_test.go:151: MA2079 row trace=forward policy=compressed-guess reads=512 repeated_hits=0 evictions=0 estimated_peak=24628540
+    ma2079_test.go:151: MA2079 row trace=forward policy=decoded-capacity reads=512 repeated_hits=0 evictions=338 estimated_peak=8370560
+    ma2079_test.go:151: MA2079 row trace=forward policy=compiled-local-bound reads=512 repeated_hits=0 evictions=258 estimated_peak=8372348
+    ma2079_test.go:151: MA2079 row trace=reverse-repeat policy=compressed-guess reads=1024 repeated_hits=512 evictions=0 estimated_peak=24628540
+    ma2079_test.go:151: MA2079 row trace=reverse-repeat policy=decoded-capacity reads=1024 repeated_hits=174 evictions=676 estimated_peak=8370600
+    ma2079_test.go:151: MA2079 row trace=reverse-repeat policy=compiled-local-bound reads=1024 repeated_hits=254 evictions=516 estimated_peak=8372348
+    ma2079_test.go:151: MA2079 row trace=striped policy=compressed-guess reads=1536 repeated_hits=1024 evictions=0 estimated_peak=24628540
+    ma2079_test.go:151: MA2079 row trace=striped policy=decoded-capacity reads=1536 repeated_hits=1024 evictions=338 estimated_peak=8370560
+    ma2079_test.go:151: MA2079 row trace=striped policy=compiled-local-bound reads=1536 repeated_hits=1024 evictions=258 estimated_peak=8372348
+--- PASS: TestMA2079FrameBudgetLocality (0.65s)
+PASS
+ok  	zeros3	0.673s
