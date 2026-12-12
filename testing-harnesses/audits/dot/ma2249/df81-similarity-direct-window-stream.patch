@@ -1,0 +1,103 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -94973,32 +94973,44 @@
+ // time made allocation (and zeroing) the build's dominant cost.
+ var authSketchBufs = sync.Pool{New: func() any { b := make([]byte, 1<<20); return &b }}
+ 
++func (a *authSketch) addFullWindows(w []byte) {
++	if len(w) < xdWindow {
++		return
++	}
++	h := xdWindowHash(w[:xdWindow])
++	a.add(xdMix(h))
++	for i, c := range w[xdWindow:] {
++		h = (h-(uint64(w[i])+1)*xdPow)*xdP + uint64(c) + 1
++		a.add(xdMix(h))
++	}
++}
++
+ func authSketchAt(r io.ReaderAt, size int64, k int) ([]uint64, error) {
+ 	sk := authSketch{k: k}
+-	var ring [xdWindow]byte
+-	var h uint64
+-	n := 0
++	var bridge [2 * (xdWindow - 1)]byte
++	tail := 0
+ 	pb := authSketchBufs.Get().(*[]byte)
+ 	defer authSketchBufs.Put(pb)
+ 	buf := *pb
+ 	for off := int64(0); off < size; {
+-		m, err := r.ReadAt(buf[:min(int64(len(buf)), size-off)], off)
+-		if m == 0 && err != nil {
++		n, err := r.ReadAt(buf[:min(int64(len(buf)), size-off)], off)
++		if n == 0 && err != nil {
+ 			return nil, err
+ 		}
+-		for _, c := range buf[:m] {
+-			if n >= xdWindow {
+-				h = (h-(uint64(ring[n%xdWindow])+1)*xdPow)*xdP + uint64(c) + 1
+-			} else {
+-				h = h*xdP + uint64(c) + 1
+-			}
+-			ring[n%xdWindow] = c
+-			n++
+-			if n >= xdWindow {
+-				sk.add(xdMix(h))
+-			}
++		// Neither side of bridge can contain an entire window by itself.
++		// Adding these windows, then the contiguous current windows, preserves
++		// their exact order, including with small reads.
++		joined := tail + copy(bridge[tail:], buf[:min(n, xdWindow-1)])
++		sk.addFullWindows(bridge[:joined])
++		sk.addFullWindows(buf[:n])
++		if n >= xdWindow-1 {
++			tail = xdWindow - 1
++			copy(bridge[:tail], buf[n-tail:n])
++		} else {
++			tail = min(xdWindow-1, joined)
++			copy(bridge[:tail], bridge[joined-tail:joined])
+ 		}
+-		off += int64(m)
++		off += int64(n)
+ 	}
+ 	return sk.out, nil
+ }
+@@ -106321,7 +106333,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1846deaba79b5fff27f7c0ade19d4e17e67963ab8bb0393ab9aa49a15bcc88fd"
++const rgProducerSource = "aac36e62de5fa84d0a991e51dc8743c779a889b079bb1e0f2f9b92fad29a22ce"
+ 
+ // END rgProducerSource
+ 
+@@ -108089,9 +108101,6 @@
+ // sketchFeaturesAt streams a content once for both its B6 sketch (bottom-k) and its fingerprints.
+ func (p rsParams) sketchFeaturesAt(r io.ReaderAt, size int64, k int) ([]uint64, []rsFeat, uint8, error) {
+ 	sk := authSketch{k: k}
+-	var ring [xdWindow]byte
+-	var h uint64
+-	n := 0
+ 	lvl := p.level(size)
+ 	var fs []rsFeat
+ 	buf := make([]byte, rsWindow-1+1<<20)
+@@ -108101,18 +108110,7 @@
+ 		if m == 0 && err != nil {
+ 			return nil, nil, 0, err
+ 		}
+-		for _, c := range buf[tail : tail+m] {
+-			if n >= xdWindow {
+-				h = (h-(uint64(ring[n%xdWindow])+1)*xdPow)*xdP + uint64(c) + 1
+-			} else {
+-				h = h*xdP + uint64(c) + 1
+-			}
+-			ring[n%xdWindow] = c
+-			n++
+-			if n >= xdWindow {
+-				sk.add(xdMix(h))
+-			}
+-		}
++		sk.addFullWindows(buf[tail-min(tail, xdWindow-1) : tail+m])
+ 		w := buf[:tail+m]
+ 		fs = rsScan(fs, w, 0, len(w)-rsWindow+1, off-int64(tail), &lvl, 2*p.MaxFeat)
+ 		off += int64(m)

@@ -1,0 +1,99 @@
+=== RUN   TestMA2249ExactSketchStreaming
+--- PASS: TestMA2249ExactSketchStreaming (0.51s)
+=== RUN   TestMA2249NativeReleaseSketchStreaming
+=== RUN   TestMA2249NativeReleaseSketchStreaming/nginx
+    ma2249_test.go:133: MA2249 row lane=nginx dual=false rep=0 mode=0 logical=15907840 cpu=80187000 alloc=1053072 digest=dd502568bf42dbd047569a27e4d9d5cdeae69b1c29e49536c2e91bd2f9fe5b21
+    ma2249_test.go:133: MA2249 row lane=nginx dual=false rep=0 mode=1 logical=15907840 cpu=50977000 alloc=1053056 digest=dd502568bf42dbd047569a27e4d9d5cdeae69b1c29e49536c2e91bd2f9fe5b21
+    ma2249_test.go:133: MA2249 row lane=nginx dual=false rep=1 mode=1 logical=15907840 cpu=53935000 alloc=1053056 digest=dd502568bf42dbd047569a27e4d9d5cdeae69b1c29e49536c2e91bd2f9fe5b21
+    ma2249_test.go:133: MA2249 row lane=nginx dual=false rep=1 mode=0 logical=15907840 cpu=79023000 alloc=1053072 digest=dd502568bf42dbd047569a27e4d9d5cdeae69b1c29e49536c2e91bd2f9fe5b21
+    ma2249_test.go:133: MA2249 row lane=nginx dual=false rep=2 mode=0 logical=15907840 cpu=73174000 alloc=1053056 digest=dd502568bf42dbd047569a27e4d9d5cdeae69b1c29e49536c2e91bd2f9fe5b21
+    ma2249_test.go:133: MA2249 row lane=nginx dual=false rep=2 mode=1 logical=15907840 cpu=56267000 alloc=1053056 digest=dd502568bf42dbd047569a27e4d9d5cdeae69b1c29e49536c2e91bd2f9fe5b21
+    ma2249_test.go:133: MA2249 row lane=nginx dual=false rep=3 mode=1 logical=15907840 cpu=59011000 alloc=4456 digest=dd502568bf42dbd047569a27e4d9d5cdeae69b1c29e49536c2e91bd2f9fe5b21
+    ma2249_test.go:133: MA2249 row lane=nginx dual=false rep=3 mode=0 logical=15907840 cpu=74334000 alloc=1053056 digest=dd502568bf42dbd047569a27e4d9d5cdeae69b1c29e49536c2e91bd2f9fe5b21
+    ma2249_test.go:133: MA2249 row lane=nginx dual=false rep=4 mode=0 logical=15907840 cpu=74276000 alloc=1053056 digest=dd502568bf42dbd047569a27e4d9d5cdeae69b1c29e49536c2e91bd2f9fe5b21
+    ma2249_test.go:133: MA2249 row lane=nginx dual=false rep=4 mode=1 logical=15907840 cpu=51170000 alloc=4456 digest=dd502568bf42dbd047569a27e4d9d5cdeae69b1c29e49536c2e91bd2f9fe5b21
+    ma2249_test.go:133: MA2249 row lane=nginx dual=true rep=0 mode=0 logical=15907840 cpu=106822000 alloc=3947088 digest=c2bbb5791997795042f4afc5bd88c49a6259106afa83db4cdfe9e54ed8c3447d
+    ma2249_test.go:133: MA2249 row lane=nginx dual=true rep=0 mode=1 logical=15907840 cpu=106730000 alloc=3947088 digest=c2bbb5791997795042f4afc5bd88c49a6259106afa83db4cdfe9e54ed8c3447d
+    ma2249_test.go:133: MA2249 row lane=nginx dual=true rep=1 mode=1 logical=15907840 cpu=427907000 alloc=3947088 digest=c2bbb5791997795042f4afc5bd88c49a6259106afa83db4cdfe9e54ed8c3447d
+    ma2249_test.go:133: MA2249 row lane=nginx dual=true rep=1 mode=0 logical=15907840 cpu=129628000 alloc=3947088 digest=c2bbb5791997795042f4afc5bd88c49a6259106afa83db4cdfe9e54ed8c3447d
+    ma2249_test.go:133: MA2249 row lane=nginx dual=true rep=2 mode=0 logical=15907840 cpu=114224000 alloc=3947088 digest=c2bbb5791997795042f4afc5bd88c49a6259106afa83db4cdfe9e54ed8c3447d
+    ma2249_test.go:133: MA2249 row lane=nginx dual=true rep=2 mode=1 logical=15907840 cpu=95088000 alloc=3947088 digest=c2bbb5791997795042f4afc5bd88c49a6259106afa83db4cdfe9e54ed8c3447d
+    ma2249_test.go:133: MA2249 row lane=nginx dual=true rep=3 mode=1 logical=15907840 cpu=85901000 alloc=3947088 digest=c2bbb5791997795042f4afc5bd88c49a6259106afa83db4cdfe9e54ed8c3447d
+    ma2249_test.go:133: MA2249 row lane=nginx dual=true rep=3 mode=0 logical=15907840 cpu=110617000 alloc=3947088 digest=c2bbb5791997795042f4afc5bd88c49a6259106afa83db4cdfe9e54ed8c3447d
+    ma2249_test.go:133: MA2249 row lane=nginx dual=true rep=4 mode=0 logical=15907840 cpu=106061000 alloc=3947088 digest=c2bbb5791997795042f4afc5bd88c49a6259106afa83db4cdfe9e54ed8c3447d
+    ma2249_test.go:133: MA2249 row lane=nginx dual=true rep=4 mode=1 logical=15907840 cpu=85495000 alloc=3947088 digest=c2bbb5791997795042f4afc5bd88c49a6259106afa83db4cdfe9e54ed8c3447d
+=== RUN   TestMA2249NativeReleaseSketchStreaming/zstd
+    ma2249_test.go:133: MA2249 row lane=zstd dual=false rep=0 mode=0 logical=17735680 cpu=82855000 alloc=1053056 digest=be4fa1595cffd980e897b96d3d1d2419ef945c86cce3073387e4bfa088cb5d6b
+    ma2249_test.go:133: MA2249 row lane=zstd dual=false rep=0 mode=1 logical=17735680 cpu=57440000 alloc=1053320 digest=be4fa1595cffd980e897b96d3d1d2419ef945c86cce3073387e4bfa088cb5d6b
+    ma2249_test.go:133: MA2249 row lane=zstd dual=false rep=1 mode=1 logical=17735680 cpu=55645000 alloc=4456 digest=be4fa1595cffd980e897b96d3d1d2419ef945c86cce3073387e4bfa088cb5d6b
+    ma2249_test.go:133: MA2249 row lane=zstd dual=false rep=1 mode=0 logical=17735680 cpu=89352000 alloc=1053320 digest=be4fa1595cffd980e897b96d3d1d2419ef945c86cce3073387e4bfa088cb5d6b
+    ma2249_test.go:133: MA2249 row lane=zstd dual=false rep=2 mode=0 logical=17735680 cpu=90066000 alloc=4456 digest=be4fa1595cffd980e897b96d3d1d2419ef945c86cce3073387e4bfa088cb5d6b
+    ma2249_test.go:133: MA2249 row lane=zstd dual=false rep=2 mode=1 logical=17735680 cpu=56849000 alloc=4472 digest=be4fa1595cffd980e897b96d3d1d2419ef945c86cce3073387e4bfa088cb5d6b
+    ma2249_test.go:133: MA2249 row lane=zstd dual=false rep=3 mode=1 logical=17735680 cpu=54250000 alloc=4456 digest=be4fa1595cffd980e897b96d3d1d2419ef945c86cce3073387e4bfa088cb5d6b
+    ma2249_test.go:133: MA2249 row lane=zstd dual=false rep=3 mode=0 logical=17735680 cpu=90252000 alloc=1053336 digest=be4fa1595cffd980e897b96d3d1d2419ef945c86cce3073387e4bfa088cb5d6b
+    ma2249_test.go:133: MA2249 row lane=zstd dual=false rep=4 mode=0 logical=17735680 cpu=98349000 alloc=1053336 digest=be4fa1595cffd980e897b96d3d1d2419ef945c86cce3073387e4bfa088cb5d6b
+    ma2249_test.go:133: MA2249 row lane=zstd dual=false rep=4 mode=1 logical=17735680 cpu=57790000 alloc=1053336 digest=be4fa1595cffd980e897b96d3d1d2419ef945c86cce3073387e4bfa088cb5d6b
+    ma2249_test.go:133: MA2249 row lane=zstd dual=true rep=0 mode=0 logical=17735680 cpu=116698000 alloc=3488336 digest=8f179ed959827ce5f43d5dc710e10a987c092603c8e2c6cb3f9ebddcd36d1f7e
+    ma2249_test.go:133: MA2249 row lane=zstd dual=true rep=0 mode=1 logical=17735680 cpu=90321000 alloc=3493912 digest=8f179ed959827ce5f43d5dc710e10a987c092603c8e2c6cb3f9ebddcd36d1f7e
+    ma2249_test.go:133: MA2249 row lane=zstd dual=true rep=1 mode=1 logical=17735680 cpu=90483000 alloc=3488336 digest=8f179ed959827ce5f43d5dc710e10a987c092603c8e2c6cb3f9ebddcd36d1f7e
+    ma2249_test.go:133: MA2249 row lane=zstd dual=true rep=1 mode=0 logical=17735680 cpu=564970000 alloc=3488336 digest=8f179ed959827ce5f43d5dc710e10a987c092603c8e2c6cb3f9ebddcd36d1f7e
+    ma2249_test.go:133: MA2249 row lane=zstd dual=true rep=2 mode=0 logical=17735680 cpu=157035000 alloc=3488336 digest=8f179ed959827ce5f43d5dc710e10a987c092603c8e2c6cb3f9ebddcd36d1f7e
+    ma2249_test.go:133: MA2249 row lane=zstd dual=true rep=2 mode=1 logical=17735680 cpu=93929000 alloc=3488336 digest=8f179ed959827ce5f43d5dc710e10a987c092603c8e2c6cb3f9ebddcd36d1f7e
+    ma2249_test.go:133: MA2249 row lane=zstd dual=true rep=3 mode=1 logical=17735680 cpu=88337000 alloc=3488336 digest=8f179ed959827ce5f43d5dc710e10a987c092603c8e2c6cb3f9ebddcd36d1f7e
+    ma2249_test.go:133: MA2249 row lane=zstd dual=true rep=3 mode=0 logical=17735680 cpu=116741000 alloc=3488320 digest=8f179ed959827ce5f43d5dc710e10a987c092603c8e2c6cb3f9ebddcd36d1f7e
+    ma2249_test.go:133: MA2249 row lane=zstd dual=true rep=4 mode=0 logical=17735680 cpu=119918000 alloc=3488336 digest=8f179ed959827ce5f43d5dc710e10a987c092603c8e2c6cb3f9ebddcd36d1f7e
+    ma2249_test.go:133: MA2249 row lane=zstd dual=true rep=4 mode=1 logical=17735680 cpu=98849000 alloc=3488336 digest=8f179ed959827ce5f43d5dc710e10a987c092603c8e2c6cb3f9ebddcd36d1f7e
+=== RUN   TestMA2249NativeReleaseSketchStreaming/curl
+    ma2249_test.go:133: MA2249 row lane=curl dual=false rep=0 mode=0 logical=48199680 cpu=223988000 alloc=1053056 digest=2a6177bb405a94e2e230c2d944ea94ed964b4fc68013e4f5270b9f3d66996917
+    ma2249_test.go:133: MA2249 row lane=curl dual=false rep=0 mode=1 logical=48199680 cpu=156418000 alloc=4456 digest=2a6177bb405a94e2e230c2d944ea94ed964b4fc68013e4f5270b9f3d66996917
+    ma2249_test.go:133: MA2249 row lane=curl dual=false rep=1 mode=1 logical=48199680 cpu=153758000 alloc=4456 digest=2a6177bb405a94e2e230c2d944ea94ed964b4fc68013e4f5270b9f3d66996917
+    ma2249_test.go:133: MA2249 row lane=curl dual=false rep=1 mode=0 logical=48199680 cpu=224808000 alloc=1053320 digest=2a6177bb405a94e2e230c2d944ea94ed964b4fc68013e4f5270b9f3d66996917
+    ma2249_test.go:133: MA2249 row lane=curl dual=false rep=2 mode=0 logical=48199680 cpu=250068000 alloc=1053336 digest=2a6177bb405a94e2e230c2d944ea94ed964b4fc68013e4f5270b9f3d66996917
+    ma2249_test.go:133: MA2249 row lane=curl dual=false rep=2 mode=1 logical=48199680 cpu=564987000 alloc=4472 digest=2a6177bb405a94e2e230c2d944ea94ed964b4fc68013e4f5270b9f3d66996917
+    ma2249_test.go:133: MA2249 row lane=curl dual=false rep=3 mode=1 logical=48199680 cpu=152875000 alloc=4456 digest=2a6177bb405a94e2e230c2d944ea94ed964b4fc68013e4f5270b9f3d66996917
+    ma2249_test.go:133: MA2249 row lane=curl dual=false rep=3 mode=0 logical=48199680 cpu=306279000 alloc=1053320 digest=2a6177bb405a94e2e230c2d944ea94ed964b4fc68013e4f5270b9f3d66996917
+    ma2249_test.go:133: MA2249 row lane=curl dual=false rep=4 mode=0 logical=48199680 cpu=219187000 alloc=4472 digest=2a6177bb405a94e2e230c2d944ea94ed964b4fc68013e4f5270b9f3d66996917
+    ma2249_test.go:133: MA2249 row lane=curl dual=false rep=4 mode=1 logical=48199680 cpu=150295000 alloc=4456 digest=2a6177bb405a94e2e230c2d944ea94ed964b4fc68013e4f5270b9f3d66996917
+    ma2249_test.go:133: MA2249 row lane=curl dual=true rep=0 mode=0 logical=48199680 cpu=316770000 alloc=4536912 digest=b18c62c4b62039bcea5e7398b95e13f4ff7e9c64f61a81eb5ec35fb875278965
+    ma2249_test.go:133: MA2249 row lane=curl dual=true rep=0 mode=1 logical=48199680 cpu=244003000 alloc=4536912 digest=b18c62c4b62039bcea5e7398b95e13f4ff7e9c64f61a81eb5ec35fb875278965
+    ma2249_test.go:133: MA2249 row lane=curl dual=true rep=1 mode=1 logical=48199680 cpu=238152000 alloc=4536912 digest=b18c62c4b62039bcea5e7398b95e13f4ff7e9c64f61a81eb5ec35fb875278965
+    ma2249_test.go:133: MA2249 row lane=curl dual=true rep=1 mode=0 logical=48199680 cpu=785253000 alloc=4536912 digest=b18c62c4b62039bcea5e7398b95e13f4ff7e9c64f61a81eb5ec35fb875278965
+    ma2249_test.go:133: MA2249 row lane=curl dual=true rep=2 mode=0 logical=48199680 cpu=336679000 alloc=4536912 digest=b18c62c4b62039bcea5e7398b95e13f4ff7e9c64f61a81eb5ec35fb875278965
+    ma2249_test.go:133: MA2249 row lane=curl dual=true rep=2 mode=1 logical=48199680 cpu=254118000 alloc=4536912 digest=b18c62c4b62039bcea5e7398b95e13f4ff7e9c64f61a81eb5ec35fb875278965
+    ma2249_test.go:133: MA2249 row lane=curl dual=true rep=3 mode=1 logical=48199680 cpu=234448000 alloc=4536912 digest=b18c62c4b62039bcea5e7398b95e13f4ff7e9c64f61a81eb5ec35fb875278965
+    ma2249_test.go:133: MA2249 row lane=curl dual=true rep=3 mode=0 logical=48199680 cpu=312592000 alloc=4536912 digest=b18c62c4b62039bcea5e7398b95e13f4ff7e9c64f61a81eb5ec35fb875278965
+    ma2249_test.go:133: MA2249 row lane=curl dual=true rep=4 mode=0 logical=48199680 cpu=316357000 alloc=4536912 digest=b18c62c4b62039bcea5e7398b95e13f4ff7e9c64f61a81eb5ec35fb875278965
+    ma2249_test.go:133: MA2249 row lane=curl dual=true rep=4 mode=1 logical=48199680 cpu=263883000 alloc=4536912 digest=b18c62c4b62039bcea5e7398b95e13f4ff7e9c64f61a81eb5ec35fb875278965
+--- PASS: TestMA2249NativeReleaseSketchStreaming (10.35s)
+    --- PASS: TestMA2249NativeReleaseSketchStreaming/nginx (2.11s)
+    --- PASS: TestMA2249NativeReleaseSketchStreaming/zstd (2.29s)
+    --- PASS: TestMA2249NativeReleaseSketchStreaming/curl (5.95s)
+=== RUN   TestDF28RSIndexExact
+--- PASS: TestDF28RSIndexExact (0.08s)
+=== RUN   TestDF45ProducerIdentity
+    zeros3_df45_test.go:152: P: 539 declarations, digest d0f323f1e2f37a49, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:152: N: 3576 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: O: 538 declarations, digest d0f323f1e2f37a49, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:152: S: 149 declarations, digest 98a6beacf36dad0c, escapes []
+    zeros3_df45_test.go:152: E: 149 declarations, digest 36e5ee5968fb8406, escapes []
+    zeros3_df45_test.go:152: L: 3560 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: D: 149 declarations, digest 36e5ee5968fb8406, escapes []
+    zeros3_df45_test.go:152: C: 119 declarations, digest 1335fb93cf220231, escapes []
+    zeros3_df45_test.go:152: F: 4084 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: R: 63 declarations, digest 2a0e74e62ceb332e, escapes []
+    zeros3_df45_test.go:152: K: 3560 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+--- PASS: TestDF45ProducerIdentity (4.19s)
+=== RUN   TestP8SketchSlicedEqualsSequential
+--- PASS: TestP8SketchSlicedEqualsSequential (0.16s)
+=== RUN   TestAuthoritySimilarityRunLookup
+--- PASS: TestAuthoritySimilarityRunLookup (0.00s)
+=== RUN   TestAuthoritySimilarityStage
+=== RUN   TestAuthoritySimilarityStage/interrupted-publish
+--- PASS: TestAuthoritySimilarityStage (0.00s)
+    --- PASS: TestAuthoritySimilarityStage/interrupted-publish (0.00s)
+=== RUN   TestAuthoritySimilarityRefresh
+--- PASS: TestAuthoritySimilarityRefresh (0.01s)
+=== RUN   TestAuthoritySimilarityRebuildAfterIndexLoss
+--- PASS: TestAuthoritySimilarityRebuildAfterIndexLoss (0.00s)
+PASS
+ok  	zeros3	15.343s
