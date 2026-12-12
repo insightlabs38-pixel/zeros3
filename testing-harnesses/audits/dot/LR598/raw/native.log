@@ -1,0 +1,39 @@
+=== RUN   TestLR598TwoBudgetRepackOptions
+=== RUN   TestLR598TwoBudgetRepackOptions/source=false/rep=0/mode=0
+    lr598_test.go:176: LR598 row source=false repeat=0 mode=0 options=5 picked=3 predicted=8669142 charged=23661496 gain=14992354 before=49831936 after=49831936 written=0 budget=7340032 denied=true
+=== RUN   TestLR598TwoBudgetRepackOptions/source=false/rep=0/mode=1
+    lr598_test.go:176: LR598 row source=false repeat=0 mode=1 options=5 picked=2 predicted=3940778 charged=18929664 gain=14988886 before=49831936 after=34840576 written=3940698 budget=7340032 denied=false
+=== RUN   TestLR598TwoBudgetRepackOptions/source=false/rep=0/mode=2
+    lr598_test.go:176: LR598 row source=false repeat=0 mode=2 options=5 picked=2 predicted=3940778 charged=18929664 gain=14988886 before=49831936 after=34840576 written=3940698 budget=7340032 denied=false
+=== RUN   TestLR598TwoBudgetRepackOptions/source=false/rep=1/mode=1
+    lr598_test.go:176: LR598 row source=false repeat=1 mode=1 options=5 picked=2 predicted=3940778 charged=18929664 gain=14988886 before=49831936 after=34840576 written=3940698 budget=7340032 denied=false
+=== RUN   TestLR598TwoBudgetRepackOptions/source=false/rep=1/mode=2
+    lr598_test.go:176: LR598 row source=false repeat=1 mode=2 options=5 picked=2 predicted=3940778 charged=18929664 gain=14988886 before=49831936 after=34840576 written=3940698 budget=7340032 denied=false
+=== RUN   TestLR598TwoBudgetRepackOptions/source=false/rep=1/mode=0
+    lr598_test.go:176: LR598 row source=false repeat=1 mode=0 options=5 picked=3 predicted=8669142 charged=23661496 gain=14992354 before=49831936 after=49831936 written=0 budget=7340032 denied=true
+=== RUN   TestLR598TwoBudgetRepackOptions/source=true/rep=0/mode=0
+    lr598_test.go:176: LR598 row source=true repeat=0 mode=0 options=5 picked=4 predicted=8179771 charged=18071138 gain=9891367 before=36552704 after=36552704 written=0 budget=7340032 denied=true
+=== RUN   TestLR598TwoBudgetRepackOptions/source=true/rep=0/mode=1
+    lr598_test.go:176: LR598 row source=true repeat=0 mode=1 options=5 picked=3 predicted=4411166 charged=14299065 gain=9887899 before=36552704 after=26656768 written=4411006 budget=7340032 denied=false
+=== RUN   TestLR598TwoBudgetRepackOptions/source=true/rep=0/mode=2
+    lr598_test.go:176: LR598 row source=true repeat=0 mode=2 options=5 picked=1 predicted=7061558 charged=18342308 gain=11280750 before=36552704 after=25268224 written=7061558 budget=7340032 denied=false
+=== RUN   TestLR598TwoBudgetRepackOptions/source=true/rep=1/mode=1
+    lr598_test.go:176: LR598 row source=true repeat=1 mode=1 options=5 picked=3 predicted=4411166 charged=14299065 gain=9887899 before=36552704 after=26656768 written=4411006 budget=7340032 denied=false
+=== RUN   TestLR598TwoBudgetRepackOptions/source=true/rep=1/mode=2
+    lr598_test.go:176: LR598 row source=true repeat=1 mode=2 options=5 picked=1 predicted=7061558 charged=18342308 gain=11280750 before=36552704 after=25268224 written=7061558 budget=7340032 denied=false
+=== RUN   TestLR598TwoBudgetRepackOptions/source=true/rep=1/mode=0
+    lr598_test.go:176: LR598 row source=true repeat=1 mode=0 options=5 picked=4 predicted=8179771 charged=18071138 gain=9891367 before=36552704 after=36552704 written=0 budget=7340032 denied=true
+--- PASS: TestLR598TwoBudgetRepackOptions (6.56s)
+    --- PASS: TestLR598TwoBudgetRepackOptions/source=false/rep=0/mode=0 (0.95s)
+    --- PASS: TestLR598TwoBudgetRepackOptions/source=false/rep=0/mode=1 (0.48s)
+    --- PASS: TestLR598TwoBudgetRepackOptions/source=false/rep=0/mode=2 (0.48s)
+    --- PASS: TestLR598TwoBudgetRepackOptions/source=false/rep=1/mode=1 (0.86s)
+    --- PASS: TestLR598TwoBudgetRepackOptions/source=false/rep=1/mode=2 (0.44s)
+    --- PASS: TestLR598TwoBudgetRepackOptions/source=false/rep=1/mode=0 (0.44s)
+    --- PASS: TestLR598TwoBudgetRepackOptions/source=true/rep=0/mode=0 (0.40s)
+    --- PASS: TestLR598TwoBudgetRepackOptions/source=true/rep=0/mode=1 (0.41s)
+    --- PASS: TestLR598TwoBudgetRepackOptions/source=true/rep=0/mode=2 (0.80s)
+    --- PASS: TestLR598TwoBudgetRepackOptions/source=true/rep=1/mode=1 (0.50s)
+    --- PASS: TestLR598TwoBudgetRepackOptions/source=true/rep=1/mode=2 (0.41s)
+    --- PASS: TestLR598TwoBudgetRepackOptions/source=true/rep=1/mode=0 (0.38s)
+PASS

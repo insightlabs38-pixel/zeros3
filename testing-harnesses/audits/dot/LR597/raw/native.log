@@ -1,0 +1,39 @@
+=== RUN   TestLR597BudgetedRepackOptions
+=== RUN   TestLR597BudgetedRepackOptions/source=false/rep=0/mode=0
+    lr597_test.go:159: LR597 row source=false repeat=0 mode=0 options=5 picked=1 predicted=6698205 gain=12229611 before=49840128 after=37605376 written=6698205 budget=7340032
+=== RUN   TestLR597BudgetedRepackOptions/source=false/rep=0/mode=1
+    lr597_test.go:159: LR597 row source=false repeat=0 mode=1 options=5 picked=2 predicted=3940778 gain=14988886 before=49827840 after=34836480 written=3940698 budget=7340032
+=== RUN   TestLR597BudgetedRepackOptions/source=false/rep=0/mode=2
+    lr597_test.go:159: LR597 row source=false repeat=0 mode=2 options=5 picked=2 predicted=3940778 gain=14988886 before=49827840 after=34836480 written=3940698 budget=7340032
+=== RUN   TestLR597BudgetedRepackOptions/source=false/rep=1/mode=1
+    lr597_test.go:159: LR597 row source=false repeat=1 mode=1 options=5 picked=2 predicted=3940778 gain=14988886 before=49831936 after=34840576 written=3940698 budget=7340032
+=== RUN   TestLR597BudgetedRepackOptions/source=false/rep=1/mode=2
+    lr597_test.go:159: LR597 row source=false repeat=1 mode=2 options=5 picked=2 predicted=3940778 gain=14988886 before=49831936 after=34840576 written=3940698 budget=7340032
+=== RUN   TestLR597BudgetedRepackOptions/source=false/rep=1/mode=0
+    lr597_test.go:159: LR597 row source=false repeat=1 mode=0 options=5 picked=1 predicted=6698205 gain=12229611 before=49831936 after=37597184 written=6698205 budget=7340032
+=== RUN   TestLR597BudgetedRepackOptions/source=true/rep=0/mode=0
+    lr597_test.go:159: LR597 row source=true repeat=0 mode=0 options=5 picked=1 predicted=7061558 gain=11280750 before=36552704 after=25268224 written=7061558 budget=7340032
+=== RUN   TestLR597BudgetedRepackOptions/source=true/rep=0/mode=1
+    lr597_test.go:159: LR597 row source=true repeat=0 mode=1 options=5 picked=3 predicted=4411166 gain=9887899 before=36552704 after=26656768 written=4411006 budget=7340032
+=== RUN   TestLR597BudgetedRepackOptions/source=true/rep=0/mode=2
+    lr597_test.go:159: LR597 row source=true repeat=0 mode=2 options=5 picked=1 predicted=7061558 gain=11280750 before=36552704 after=25268224 written=7061558 budget=7340032
+=== RUN   TestLR597BudgetedRepackOptions/source=true/rep=1/mode=1
+    lr597_test.go:159: LR597 row source=true repeat=1 mode=1 options=5 picked=3 predicted=4411166 gain=9887899 before=36552704 after=26656768 written=4411006 budget=7340032
+=== RUN   TestLR597BudgetedRepackOptions/source=true/rep=1/mode=2
+    lr597_test.go:159: LR597 row source=true repeat=1 mode=2 options=5 picked=1 predicted=7061558 gain=11280750 before=36552704 after=25268224 written=7061558 budget=7340032
+=== RUN   TestLR597BudgetedRepackOptions/source=true/rep=1/mode=0
+    lr597_test.go:159: LR597 row source=true repeat=1 mode=0 options=5 picked=1 predicted=7061558 gain=11280750 before=36552704 after=25268224 written=7061558 budget=7340032
+--- PASS: TestLR597BudgetedRepackOptions (6.55s)
+    --- PASS: TestLR597BudgetedRepackOptions/source=false/rep=0/mode=0 (0.55s)
+    --- PASS: TestLR597BudgetedRepackOptions/source=false/rep=0/mode=1 (0.48s)
+    --- PASS: TestLR597BudgetedRepackOptions/source=false/rep=0/mode=2 (0.79s)
+    --- PASS: TestLR597BudgetedRepackOptions/source=false/rep=1/mode=1 (0.49s)
+    --- PASS: TestLR597BudgetedRepackOptions/source=false/rep=1/mode=2 (0.49s)
+    --- PASS: TestLR597BudgetedRepackOptions/source=false/rep=1/mode=0 (0.49s)
+    --- PASS: TestLR597BudgetedRepackOptions/source=true/rep=0/mode=0 (0.80s)
+    --- PASS: TestLR597BudgetedRepackOptions/source=true/rep=0/mode=1 (0.45s)
+    --- PASS: TestLR597BudgetedRepackOptions/source=true/rep=0/mode=2 (0.43s)
+    --- PASS: TestLR597BudgetedRepackOptions/source=true/rep=1/mode=1 (0.44s)
+    --- PASS: TestLR597BudgetedRepackOptions/source=true/rep=1/mode=2 (0.41s)
+    --- PASS: TestLR597BudgetedRepackOptions/source=true/rep=1/mode=0 (0.73s)
+PASS
