@@ -1,0 +1,154 @@
+=== RUN   TestMA2109NativeJournalBindingWork
+=== RUN   TestMA2109NativeJournalBindingWork/whole-verified
+    ma2109_test.go:89: MA2109 row case=whole-verified rep=0 mode=0 blocks=5 calls=0 read=0 alloc=36723808 wall=8508090
+    ma2109_test.go:89: MA2109 row case=whole-verified rep=0 mode=1 blocks=5 calls=0 read=0 alloc=7000 wall=7031
+    ma2109_test.go:89: MA2109 row case=whole-verified rep=0 mode=2 blocks=5 calls=0 read=0 alloc=165312 wall=70817
+    ma2109_test.go:89: MA2109 row case=whole-verified rep=0 mode=3 blocks=5 calls=0 read=0 alloc=7000 wall=3745
+    ma2109_test.go:89: MA2109 row case=whole-verified rep=1 mode=1 blocks=5 calls=0 read=0 alloc=7000 wall=3325
+    ma2109_test.go:89: MA2109 row case=whole-verified rep=1 mode=2 blocks=5 calls=0 read=0 alloc=165200 wall=45508
+    ma2109_test.go:89: MA2109 row case=whole-verified rep=1 mode=3 blocks=5 calls=0 read=0 alloc=7000 wall=3345
+    ma2109_test.go:89: MA2109 row case=whole-verified rep=1 mode=0 blocks=5 calls=0 read=0 alloc=36724272 wall=7485500
+    ma2109_test.go:89: MA2109 row case=whole-verified rep=2 mode=2 blocks=5 calls=0 read=0 alloc=165936 wall=52419
+    ma2109_test.go:89: MA2109 row case=whole-verified rep=2 mode=3 blocks=5 calls=0 read=0 alloc=7000 wall=3716
+    ma2109_test.go:89: MA2109 row case=whole-verified rep=2 mode=0 blocks=5 calls=0 read=0 alloc=36723680 wall=6698625
+    ma2109_test.go:89: MA2109 row case=whole-verified rep=2 mode=1 blocks=5 calls=0 read=0 alloc=7000 wall=4326
+    ma2109_test.go:89: MA2109 row case=whole-verified rep=3 mode=3 blocks=5 calls=0 read=0 alloc=7000 wall=3886
+    ma2109_test.go:89: MA2109 row case=whole-verified rep=3 mode=0 blocks=5 calls=0 read=0 alloc=36723680 wall=6774769
+    ma2109_test.go:89: MA2109 row case=whole-verified rep=3 mode=1 blocks=5 calls=0 read=0 alloc=7000 wall=3245
+    ma2109_test.go:89: MA2109 row case=whole-verified rep=3 mode=2 blocks=5 calls=0 read=0 alloc=165200 wall=240142
+    ma2109_test.go:89: MA2109 row case=whole-verified rep=4 mode=0 blocks=5 calls=0 read=0 alloc=36723680 wall=6009426
+    ma2109_test.go:89: MA2109 row case=whole-verified rep=4 mode=1 blocks=5 calls=0 read=0 alloc=7000 wall=3325
+    ma2109_test.go:89: MA2109 row case=whole-verified rep=4 mode=2 blocks=5 calls=0 read=0 alloc=165200 wall=132269
+    ma2109_test.go:89: MA2109 row case=whole-verified rep=4 mode=3 blocks=5 calls=0 read=0 alloc=7000 wall=3244
+    ma2109_test.go:89: MA2109 row case=whole-verified rep=5 mode=1 blocks=5 calls=0 read=0 alloc=7000 wall=3175
+    ma2109_test.go:89: MA2109 row case=whole-verified rep=5 mode=2 blocks=5 calls=0 read=0 alloc=165680 wall=218499
+    ma2109_test.go:89: MA2109 row case=whole-verified rep=5 mode=3 blocks=5 calls=0 read=0 alloc=7000 wall=3185
+    ma2109_test.go:89: MA2109 row case=whole-verified rep=5 mode=0 blocks=5 calls=0 read=0 alloc=36724160 wall=6684524
+    ma2109_test.go:89: MA2109 row case=whole-verified rep=6 mode=2 blocks=5 calls=0 read=0 alloc=165200 wall=59620
+    ma2109_test.go:89: MA2109 row case=whole-verified rep=6 mode=3 blocks=5 calls=0 read=0 alloc=7000 wall=4096
+    ma2109_test.go:89: MA2109 row case=whole-verified rep=6 mode=0 blocks=5 calls=0 read=0 alloc=36723680 wall=6518042
+    ma2109_test.go:89: MA2109 row case=whole-verified rep=6 mode=1 blocks=5 calls=0 read=0 alloc=7000 wall=6420
+=== RUN   TestMA2109NativeJournalBindingWork/partial-suffix
+    ma2109_test.go:89: MA2109 row case=partial-suffix rep=0 mode=0 blocks=6 calls=35 read=18620 alloc=36731072 wall=8138213
+    ma2109_test.go:89: MA2109 row case=partial-suffix rep=0 mode=1 blocks=6 calls=35 read=18620 alloc=36731072 wall=8227568
+    ma2109_test.go:89: MA2109 row case=partial-suffix rep=0 mode=2 blocks=6 calls=35 read=18620 alloc=49840 wall=229817
+    ma2109_test.go:89: MA2109 row case=partial-suffix rep=0 mode=3 blocks=6 calls=35 read=18620 alloc=49840 wall=91708
+    ma2109_test.go:89: MA2109 row case=partial-suffix rep=1 mode=1 blocks=6 calls=35 read=18620 alloc=36731440 wall=7078827
+    ma2109_test.go:89: MA2109 row case=partial-suffix rep=1 mode=2 blocks=6 calls=35 read=18620 alloc=49840 wall=120332
+    ma2109_test.go:89: MA2109 row case=partial-suffix rep=1 mode=3 blocks=6 calls=35 read=18620 alloc=49840 wall=102855
+    ma2109_test.go:89: MA2109 row case=partial-suffix rep=1 mode=0 blocks=6 calls=35 read=18620 alloc=36730960 wall=7176855
+    ma2109_test.go:89: MA2109 row case=partial-suffix rep=2 mode=2 blocks=6 calls=35 read=18620 alloc=49840 wall=66931
+    ma2109_test.go:89: MA2109 row case=partial-suffix rep=2 mode=3 blocks=6 calls=35 read=18620 alloc=49840 wall=216456
+    ma2109_test.go:89: MA2109 row case=partial-suffix rep=2 mode=0 blocks=6 calls=35 read=18620 alloc=36731072 wall=6182928
+    ma2109_test.go:89: MA2109 row case=partial-suffix rep=2 mode=1 blocks=6 calls=35 read=18620 alloc=36730976 wall=11323974
+    ma2109_test.go:89: MA2109 row case=partial-suffix rep=3 mode=3 blocks=6 calls=35 read=18620 alloc=49952 wall=122875
+    ma2109_test.go:89: MA2109 row case=partial-suffix rep=3 mode=0 blocks=6 calls=35 read=18620 alloc=36731072 wall=8149170
+    ma2109_test.go:89: MA2109 row case=partial-suffix rep=3 mode=1 blocks=6 calls=35 read=18620 alloc=36730960 wall=6328126
+    ma2109_test.go:89: MA2109 row case=partial-suffix rep=3 mode=2 blocks=6 calls=35 read=18620 alloc=49840 wall=105699
+    ma2109_test.go:89: MA2109 row case=partial-suffix rep=4 mode=0 blocks=6 calls=35 read=18620 alloc=36730960 wall=9697873
+    ma2109_test.go:89: MA2109 row case=partial-suffix rep=4 mode=1 blocks=6 calls=35 read=18620 alloc=36730960 wall=6198761
+    ma2109_test.go:89: MA2109 row case=partial-suffix rep=4 mode=2 blocks=6 calls=35 read=18620 alloc=49840 wall=135484
+    ma2109_test.go:89: MA2109 row case=partial-suffix rep=4 mode=3 blocks=6 calls=35 read=18620 alloc=49840 wall=131738
+    ma2109_test.go:89: MA2109 row case=partial-suffix rep=5 mode=1 blocks=6 calls=35 read=18620 alloc=36730960 wall=7450056
+    ma2109_test.go:89: MA2109 row case=partial-suffix rep=5 mode=2 blocks=6 calls=35 read=18620 alloc=49840 wall=126851
+    ma2109_test.go:89: MA2109 row case=partial-suffix rep=5 mode=3 blocks=6 calls=35 read=18620 alloc=49840 wall=66420
+    ma2109_test.go:89: MA2109 row case=partial-suffix rep=5 mode=0 blocks=6 calls=35 read=18620 alloc=36731440 wall=8169531
+    ma2109_test.go:89: MA2109 row case=partial-suffix rep=6 mode=2 blocks=6 calls=35 read=18620 alloc=49840 wall=82594
+    ma2109_test.go:89: MA2109 row case=partial-suffix rep=6 mode=3 blocks=6 calls=35 read=18620 alloc=49840 wall=135534
+    ma2109_test.go:89: MA2109 row case=partial-suffix rep=6 mode=0 blocks=6 calls=35 read=18620 alloc=36731440 wall=9703863
+    ma2109_test.go:89: MA2109 row case=partial-suffix rep=6 mode=1 blocks=6 calls=35 read=18620 alloc=36730960 wall=8247809
+=== RUN   TestMA2109NativeJournalBindingWork/cold-small-cursor
+    ma2109_test.go:89: MA2109 row case=cold-small-cursor rep=0 mode=0 blocks=1 calls=35 read=735420 alloc=36724720 wall=7326619
+    ma2109_test.go:89: MA2109 row case=cold-small-cursor rep=0 mode=1 blocks=1 calls=35 read=735420 alloc=36724240 wall=5818588
+    ma2109_test.go:89: MA2109 row case=cold-small-cursor rep=0 mode=2 blocks=1 calls=35 read=735420 alloc=785680 wall=1203544
+    ma2109_test.go:89: MA2109 row case=cold-small-cursor rep=0 mode=3 blocks=1 calls=35 read=735420 alloc=785680 wall=817201
+    ma2109_test.go:89: MA2109 row case=cold-small-cursor rep=1 mode=1 blocks=1 calls=35 read=735420 alloc=36724288 wall=6837494
+    ma2109_test.go:89: MA2109 row case=cold-small-cursor rep=1 mode=2 blocks=1 calls=35 read=735420 alloc=785680 wall=887087
+    ma2109_test.go:89: MA2109 row case=cold-small-cursor rep=1 mode=3 blocks=1 calls=35 read=735420 alloc=785680 wall=654456
+    ma2109_test.go:89: MA2109 row case=cold-small-cursor rep=1 mode=0 blocks=1 calls=35 read=735420 alloc=36724240 wall=8008608
+    ma2109_test.go:89: MA2109 row case=cold-small-cursor rep=2 mode=2 blocks=1 calls=35 read=735420 alloc=785680 wall=858023
+    ma2109_test.go:89: MA2109 row case=cold-small-cursor rep=2 mode=3 blocks=1 calls=35 read=735420 alloc=785680 wall=681126
+    ma2109_test.go:89: MA2109 row case=cold-small-cursor rep=2 mode=0 blocks=1 calls=35 read=735420 alloc=36724240 wall=6829522
+    ma2109_test.go:89: MA2109 row case=cold-small-cursor rep=2 mode=1 blocks=1 calls=35 read=735420 alloc=36724240 wall=7611530
+    ma2109_test.go:89: MA2109 row case=cold-small-cursor rep=3 mode=3 blocks=1 calls=35 read=735420 alloc=785680 wall=1057194
+    ma2109_test.go:89: MA2109 row case=cold-small-cursor rep=3 mode=0 blocks=1 calls=35 read=735420 alloc=36724240 wall=8353597
+    ma2109_test.go:89: MA2109 row case=cold-small-cursor rep=3 mode=1 blocks=1 calls=35 read=735420 alloc=36724240 wall=40530106
+    ma2109_test.go:89: MA2109 row case=cold-small-cursor rep=3 mode=2 blocks=1 calls=35 read=735420 alloc=785680 wall=2265504
+    ma2109_test.go:89: MA2109 row case=cold-small-cursor rep=4 mode=0 blocks=1 calls=35 read=735420 alloc=36724288 wall=144524697
+    ma2109_test.go:89: MA2109 row case=cold-small-cursor rep=4 mode=1 blocks=1 calls=35 read=735420 alloc=36724240 wall=76486268
+    ma2109_test.go:89: MA2109 row case=cold-small-cursor rep=4 mode=2 blocks=1 calls=35 read=735420 alloc=785680 wall=6707698
+    ma2109_test.go:89: MA2109 row case=cold-small-cursor rep=4 mode=3 blocks=1 calls=35 read=735420 alloc=785680 wall=1516596
+    ma2109_test.go:89: MA2109 row case=cold-small-cursor rep=5 mode=1 blocks=1 calls=35 read=735420 alloc=36724240 wall=18287187
+    ma2109_test.go:89: MA2109 row case=cold-small-cursor rep=5 mode=2 blocks=1 calls=35 read=735420 alloc=785680 wall=1017143
+    ma2109_test.go:89: MA2109 row case=cold-small-cursor rep=5 mode=3 blocks=1 calls=35 read=735420 alloc=785680 wall=651672
+    ma2109_test.go:89: MA2109 row case=cold-small-cursor rep=5 mode=0 blocks=1 calls=35 read=735420 alloc=36724240 wall=8654562
+    ma2109_test.go:89: MA2109 row case=cold-small-cursor rep=6 mode=2 blocks=1 calls=35 read=735420 alloc=785680 wall=769099
+    ma2109_test.go:89: MA2109 row case=cold-small-cursor rep=6 mode=3 blocks=1 calls=35 read=735420 alloc=785680 wall=707136
+    ma2109_test.go:89: MA2109 row case=cold-small-cursor rep=6 mode=0 blocks=1 calls=35 read=735420 alloc=36724240 wall=16351180
+    ma2109_test.go:89: MA2109 row case=cold-small-cursor rep=6 mode=1 blocks=1 calls=35 read=735420 alloc=36724240 wall=6082285
+=== RUN   TestMA2109NativeJournalBindingWork/cold-many-blocks
+    ma2109_test.go:89: MA2109 row case=cold-many-blocks rep=0 mode=0 blocks=6 calls=210 read=735420 alloc=73467800 wall=32619130
+    ma2109_test.go:89: MA2109 row case=cold-many-blocks rep=0 mode=1 blocks=6 calls=210 read=735420 alloc=73467800 wall=18284854
+    ma2109_test.go:89: MA2109 row case=cold-many-blocks rep=0 mode=2 blocks=6 calls=210 read=735420 alloc=354200 wall=1265517
+    ma2109_test.go:89: MA2109 row case=cold-many-blocks rep=0 mode=3 blocks=6 calls=210 read=735420 alloc=354200 wall=804833
+    ma2109_test.go:89: MA2109 row case=cold-many-blocks rep=1 mode=1 blocks=6 calls=210 read=735420 alloc=73467800 wall=29394285
+    ma2109_test.go:89: MA2109 row case=cold-many-blocks rep=1 mode=2 blocks=6 calls=210 read=735420 alloc=357080 wall=876411
+    ma2109_test.go:89: MA2109 row case=cold-many-blocks rep=1 mode=3 blocks=6 calls=210 read=735420 alloc=356632 wall=693866
+    ma2109_test.go:89: MA2109 row case=cold-many-blocks rep=1 mode=0 blocks=6 calls=210 read=735420 alloc=73469208 wall=16196057
+    ma2109_test.go:89: MA2109 row case=cold-many-blocks rep=2 mode=2 blocks=6 calls=210 read=735420 alloc=356120 wall=604341
+    ma2109_test.go:89: MA2109 row case=cold-many-blocks rep=2 mode=3 blocks=6 calls=210 read=735420 alloc=354200 wall=866105
+    ma2109_test.go:89: MA2109 row case=cold-many-blocks rep=2 mode=0 blocks=6 calls=210 read=735420 alloc=73467912 wall=16496810
+    ma2109_test.go:89: MA2109 row case=cold-many-blocks rep=2 mode=1 blocks=6 calls=210 read=735420 alloc=73467960 wall=12739267
+    ma2109_test.go:89: MA2109 row case=cold-many-blocks rep=3 mode=3 blocks=6 calls=210 read=735420 alloc=354200 wall=595648
+    ma2109_test.go:89: MA2109 row case=cold-many-blocks rep=3 mode=0 blocks=6 calls=210 read=735420 alloc=73467800 wall=20641145
+    ma2109_test.go:89: MA2109 row case=cold-many-blocks rep=3 mode=1 blocks=6 calls=210 read=735420 alloc=73467800 wall=12790173
+    ma2109_test.go:89: MA2109 row case=cold-many-blocks rep=3 mode=2 blocks=6 calls=210 read=735420 alloc=354200 wall=1013202
+    ma2109_test.go:89: MA2109 row case=cold-many-blocks rep=4 mode=0 blocks=6 calls=210 read=735420 alloc=73469240 wall=12388073
+    ma2109_test.go:89: MA2109 row case=cold-many-blocks rep=4 mode=1 blocks=6 calls=210 read=735420 alloc=73468760 wall=13446848
+    ma2109_test.go:89: MA2109 row case=cold-many-blocks rep=4 mode=2 blocks=6 calls=210 read=735420 alloc=354200 wall=978305
+    ma2109_test.go:89: MA2109 row case=cold-many-blocks rep=4 mode=3 blocks=6 calls=210 read=735420 alloc=354200 wall=651702
+    ma2109_test.go:89: MA2109 row case=cold-many-blocks rep=5 mode=1 blocks=6 calls=210 read=735420 alloc=73467800 wall=19465969
+    ma2109_test.go:89: MA2109 row case=cold-many-blocks rep=5 mode=2 blocks=6 calls=210 read=735420 alloc=354200 wall=989380
+    ma2109_test.go:89: MA2109 row case=cold-many-blocks rep=5 mode=3 blocks=6 calls=210 read=735420 alloc=354200 wall=804773
+    ma2109_test.go:89: MA2109 row case=cold-many-blocks rep=5 mode=0 blocks=6 calls=210 read=735420 alloc=73468280 wall=18898924
+    ma2109_test.go:89: MA2109 row case=cold-many-blocks rep=6 mode=2 blocks=6 calls=210 read=735420 alloc=354200 wall=1303223
+    ma2109_test.go:89: MA2109 row case=cold-many-blocks rep=6 mode=3 blocks=6 calls=210 read=735420 alloc=354200 wall=705970
+    ma2109_test.go:89: MA2109 row case=cold-many-blocks rep=6 mode=0 blocks=6 calls=210 read=735420 alloc=73468296 wall=31608831
+    ma2109_test.go:89: MA2109 row case=cold-many-blocks rep=6 mode=1 blocks=6 calls=210 read=735420 alloc=73468760 wall=13795429
+=== RUN   TestMA2109NativeJournalBindingWork/empty
+    ma2109_test.go:89: MA2109 row case=empty rep=0 mode=0 blocks=0 calls=0 read=0 alloc=36716400 wall=5359546
+    ma2109_test.go:89: MA2109 row case=empty rep=0 mode=1 blocks=0 calls=0 read=0 alloc=1400 wall=1963
+    ma2109_test.go:89: MA2109 row case=empty rep=0 mode=2 blocks=0 calls=0 read=0 alloc=36716400 wall=7979270
+    ma2109_test.go:89: MA2109 row case=empty rep=0 mode=3 blocks=0 calls=0 read=0 alloc=1400 wall=2744
+    ma2109_test.go:89: MA2109 row case=empty rep=1 mode=1 blocks=0 calls=0 read=0 alloc=1400 wall=2704
+    ma2109_test.go:89: MA2109 row case=empty rep=1 mode=2 blocks=0 calls=0 read=0 alloc=36716400 wall=19793396
+    ma2109_test.go:89: MA2109 row case=empty rep=1 mode=3 blocks=0 calls=0 read=0 alloc=1400 wall=2313
+    ma2109_test.go:89: MA2109 row case=empty rep=1 mode=0 blocks=0 calls=0 read=0 alloc=36716400 wall=6358808
+    ma2109_test.go:89: MA2109 row case=empty rep=2 mode=2 blocks=0 calls=0 read=0 alloc=36716400 wall=5405967
+    ma2109_test.go:89: MA2109 row case=empty rep=2 mode=3 blocks=0 calls=0 read=0 alloc=1400 wall=2123
+    ma2109_test.go:89: MA2109 row case=empty rep=2 mode=0 blocks=0 calls=0 read=0 alloc=36716400 wall=6147344
+    ma2109_test.go:89: MA2109 row case=empty rep=2 mode=1 blocks=0 calls=0 read=0 alloc=1400 wall=2203
+    ma2109_test.go:89: MA2109 row case=empty rep=3 mode=3 blocks=0 calls=0 read=0 alloc=1400 wall=2684
+    ma2109_test.go:89: MA2109 row case=empty rep=3 mode=0 blocks=0 calls=0 read=0 alloc=36716400 wall=5986251
+    ma2109_test.go:89: MA2109 row case=empty rep=3 mode=1 blocks=0 calls=0 read=0 alloc=1400 wall=2514
+    ma2109_test.go:89: MA2109 row case=empty rep=3 mode=2 blocks=0 calls=0 read=0 alloc=36716400 wall=7680274
+    ma2109_test.go:89: MA2109 row case=empty rep=4 mode=0 blocks=0 calls=0 read=0 alloc=36716400 wall=7330948
+    ma2109_test.go:89: MA2109 row case=empty rep=4 mode=1 blocks=0 calls=0 read=0 alloc=1400 wall=2934
+    ma2109_test.go:89: MA2109 row case=empty rep=4 mode=2 blocks=0 calls=0 read=0 alloc=36716400 wall=12621679
+    ma2109_test.go:89: MA2109 row case=empty rep=4 mode=3 blocks=0 calls=0 read=0 alloc=1400 wall=1913
+    ma2109_test.go:89: MA2109 row case=empty rep=5 mode=1 blocks=0 calls=0 read=0 alloc=1400 wall=2324
+    ma2109_test.go:89: MA2109 row case=empty rep=5 mode=2 blocks=0 calls=0 read=0 alloc=36716400 wall=7373211
+    ma2109_test.go:89: MA2109 row case=empty rep=5 mode=3 blocks=0 calls=0 read=0 alloc=1400 wall=2403
+    ma2109_test.go:89: MA2109 row case=empty rep=5 mode=0 blocks=0 calls=0 read=0 alloc=36716400 wall=6693798
+    ma2109_test.go:89: MA2109 row case=empty rep=6 mode=2 blocks=0 calls=0 read=0 alloc=36716400 wall=5111993
+    ma2109_test.go:89: MA2109 row case=empty rep=6 mode=3 blocks=0 calls=0 read=0 alloc=1400 wall=1953
+    ma2109_test.go:89: MA2109 row case=empty rep=6 mode=0 blocks=0 calls=0 read=0 alloc=36716400 wall=5983978
+    ma2109_test.go:89: MA2109 row case=empty rep=6 mode=1 blocks=0 calls=0 read=0 alloc=1400 wall=3315
+--- PASS: TestMA2109NativeJournalBindingWork (1.04s)
+    --- PASS: TestMA2109NativeJournalBindingWork/whole-verified (0.07s)
+    --- PASS: TestMA2109NativeJournalBindingWork/partial-suffix (0.13s)
+    --- PASS: TestMA2109NativeJournalBindingWork/cold-small-cursor (0.41s)
+    --- PASS: TestMA2109NativeJournalBindingWork/cold-many-blocks (0.30s)
+    --- PASS: TestMA2109NativeJournalBindingWork/empty (0.13s)
+PASS
+ok  	zeros3	1.055s
