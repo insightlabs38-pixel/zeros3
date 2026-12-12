@@ -1,0 +1,32 @@
+Baseline engine blob: 5823528b8c2670ef6a7b602fae92f91b3bad5fd9
+Candidate engine blob: 98b7b0ec9c27b4d7f745a929d78d3c6bb0663402
+Only D/E producer sums changed; patch zero-fuzz exact.
+Focused:
+--- PASS: TestMA1952ShortlistKeyStreaming (7.22s)
+--- PASS: TestB7OptimizeMultiBase (1.17s)
+--- PASS: TestB7NegativeControls (0.07s)
+--- PASS: TestB7DiscoveryDeterministic (0.59s)
+--- PASS: TestDF24PlanCacheExact (1.30s)
+--- PASS: TestDF24PlanCacheRestart (0.23s)
+--- PASS: TestDF45ProducerIdentity (4.34s)
+Race:
+--- PASS: TestMA1952ShortlistKeyStreaming (42.14s)
+--- PASS: TestB7OptimizeMultiBase (11.89s)
+--- PASS: TestB7NegativeControls (0.18s)
+--- PASS: TestB7DiscoveryDeterministic (4.09s)
+--- PASS: TestDF24PlanCacheExact (18.89s)
+--- PASS: TestDF24PlanCacheRestart (3.04s)
+Linux amd64 build:
+	build	GOARCH=amd64
+	build	GOOS=linux
+0067178af32acc685554e8643d6f661c1190765c022fadd126ad9baf44d65a00
+Linux arm64 build:
+	build	GOARCH=arm64
+	build	GOOS=linux
+d1db01e47de9a9251c816b17ac0833b138ab445f260507f01837078f5c409021
+Exact cross-executable graph and cache:
+    ma1952_cross_test.go:56: MA1952 role=seed graph=6553068ca1c9e90677cf7717ef3c0193ec2ab05f9360ed1b95b44219664204ce domain=f8a17953a40388a8cde024872746befeeb2f07e610862aae8e0c20a0d7935e09 entries=16 applicable=16 hits=0 misses=16
+    ma1952_cross_test.go:85: MA1952 role=upgrade graph=6553068ca1c9e90677cf7717ef3c0193ec2ab05f9360ed1b95b44219664204ce domain=0cd802deda2f7b8585ac0af83c01abc66829a88e7ea7d1c63bb43253f3ff93bb entries=32 applicable=16 hits=0 misses=16
+    ma1952_cross_test.go:117: MA1952 new-domain role=upgrade entries=16
+    ma1952_cross_test.go:85: MA1952 role=warm graph=6553068ca1c9e90677cf7717ef3c0193ec2ab05f9360ed1b95b44219664204ce domain=0cd802deda2f7b8585ac0af83c01abc66829a88e7ea7d1c63bb43253f3ff93bb entries=32 applicable=16 hits=16 misses=0
+    ma1952_cross_test.go:117: MA1952 new-domain role=warm entries=16

@@ -1,0 +1,117 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -105898,8 +105898,8 @@
+ // BEGIN rgProducerSums
+ var rgProducerSums = map[byte]string{
+ 	'C': "1335fb93cf22023153d44de8278f943b99482e704019c974968c2ef053f3f4cc",
+-	'D': "36e5ee5968fb84064424c39eff429457a45d74c986e68b74bb6dfe06c389495c",
+-	'E': "36e5ee5968fb84064424c39eff429457a45d74c986e68b74bb6dfe06c389495c",
++	'D': "fdbc1ee4e98860d45b73498500bce6e0593b61d5affe1db9cc78d58bddce0892",
++	'E': "fdbc1ee4e98860d45b73498500bce6e0593b61d5affe1db9cc78d58bddce0892",
+ 	'F': "",
+ 	'K': "",
+ 	'L': "",
+@@ -105916,7 +105916,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1f22c2ed799a891ce982ca1ca1291701b654ff65c1ce12182f549619663dda5e"
++const rgProducerSource = "891b62b42d33d0f424aa4c47307eace1644428b70d86f9d0da2e464667c9d84c"
+ 
+ // END rgProducerSource
+ 
+@@ -106728,7 +106728,7 @@
+ }
+ 
+ // shortlistKey binds a target and its ranked candidates, with every field regionCands reads.
+-func (g *rgGraph) shortlistKey(v int32, cands []rsCand) [32]byte {
++func (g *rgGraph) shortlistKeyMaterialized(v int32, cands []rsCand) [32]byte {
+ 	nd := g.nodes[v]
+ 	w := rgPW{b: rgSizeKey(nd.sha, nd.size)}
+ 	for _, c := range cands {
+@@ -106750,6 +106750,85 @@
+ 	return g.pc.key('D', w.b)
+ }
+ 
++func rgShortlistUnsignedLen(x uint64) int { return (bits.Len64(x|1) + 6) / 7 }
++func rgShortlistSignedLen(x int64) int {
++	u := uint64(x) << 1
++	if x < 0 {
++		u = ^u
++	}
++	return rgShortlistUnsignedLen(u)
++}
++func rgShortlistCandidateFrame(w *rgPW, n *rgNode, c rsCand) {
++	w.sha(n.sha)
++	w.i(n.size)
++	w.i(c.cov)
++	w.i(c.w)
++	w.u(uint64(c.lvl))
++	w.u(uint64(len(c.bits)))
++	for _, x := range c.bits {
++		w.u(x)
++	}
++}
++
++// shortlistKey hashes the same one-part preimage as the materialized
++// implementation. Rank supplies an immutable share slice for the target.
++func (g *rgGraph) shortlistKey(v int32, cands []rsCand) (out [32]byte) {
++	if len(cands) < 2 {
++		return g.shortlistKeyMaterialized(v, cands)
++	}
++	shared := cands[0].share
++	for _, c := range cands[1:] {
++		if len(c.share) != len(shared) || len(shared) > 0 && &c.share[0] != &shared[0] {
++			return g.shortlistKeyMaterialized(v, cands)
++		}
++	}
++	sw := rgPW{b: make([]byte, 0, len(shared)+binary.MaxVarintLen64)}
++	sw.u(uint64(len(shared)))
++	for _, x := range shared {
++		sw.i(int64(x))
++	}
++	nBytes, maxFrame := 40, 40
++	for _, c := range cands {
++		nd := g.nodes[c.u]
++		frame := 32 + rgShortlistSignedLen(nd.size) + rgShortlistSignedLen(c.cov) + rgShortlistSignedLen(c.w) + rgShortlistUnsignedLen(uint64(c.lvl)) + rgShortlistUnsignedLen(uint64(len(c.bits)))
++		for _, b := range c.bits {
++			frame += rgShortlistUnsignedLen(b)
++		}
++		nBytes += frame + len(sw.b)
++		maxFrame = max(maxFrame, frame)
++	}
++	nd := g.nodes[v]
++	if nBytes <= 8<<10 {
++		w := rgPW{b: make([]byte, 0, nBytes)}
++		w.sha(nd.sha)
++		w.b = binary.LittleEndian.AppendUint64(w.b, uint64(nd.size))
++		for _, c := range cands {
++			rgShortlistCandidateFrame(&w, g.nodes[c.u], c)
++			w.b = append(w.b, sw.b...)
++		}
++		return g.pc.key('D', w.b)
++	}
++	// Match rgPlanCache.key exactly: domain, kind, then one
++	// length-delimited part. Only its chunks are temporary.
++	h := sha256.New()
++	h.Write(g.pc.params['D'][:])
++	h.Write([]byte{'D'})
++	var lenRaw [binary.MaxVarintLen64]byte
++	h.Write(lenRaw[:binary.PutUvarint(lenRaw[:], uint64(nBytes))])
++	w := rgPW{b: make([]byte, 0, maxFrame)}
++	w.sha(nd.sha)
++	w.b = binary.LittleEndian.AppendUint64(w.b, uint64(nd.size))
++	h.Write(w.b)
++	for _, c := range cands {
++		w.b = w.b[:0]
++		rgShortlistCandidateFrame(&w, g.nodes[c.u], c)
++		h.Write(w.b)
++		h.Write(sw.b)
++	}
++	h.Sum(out[:0])
++	return out
++}
++
+ func (g *rgGraph) encodeCandSet(cs rgCandSet) []byte {
+ 	var w rgPW
+ 	w.shas(g.nodeSHAs(cs.singles))
