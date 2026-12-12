@@ -12,7 +12,7 @@ Pin: `research/next` DF79 close `22ab85f50dd6e1d7c6a92a99bb0d6b90ff62caf1`; `zer
 - [MA1821 carry bundle](MA1821/): private exclusive raw-stage descriptors, borrowed candidate batches, scoped carry workspace reuse. Eight focused tests, seven race checks, amd64/arm64.
 - [MA1824 exact packed-only preflight](MA1824/) and [MA1826 raw final-read scratch](MA1826/): separate qualified supersets of MA1815, not of one another. Both retain mandatory existing verification and fsync/retirement ordering. Both tested the real offline wrapper.
 
-- **Separate candidates:** [MA1838 scoped raw staging](MA1838/) qualifies exact window sizing; it overlaps MA1831. [MA1839 bounded DEFLATE verification scratch](MA1839/) is a standalone compressed-carry candidate. [MA1840](MA1840/) verifies the experimental dictionary coverage improvements in real preset consolidation; no clean coverage patch is included here yet.
+- **Separate candidates:** [MA1855 scoped serial and parallel raw staging](MA1855/) supersedes MA1838 and overlaps MA1831. [MA1839 bounded DEFLATE verification scratch](MA1839/) is standalone. [MA1850 exact-group dictionary coverage](MA1850/) supersedes the simpler [MA1847 bitmap](MA1847/); [MA1848](MA1848/) measures its native cold effect. [MA1857](MA1857/) reports the deep-verify raw read prototype, not a qualified patch yet.
 
 Each standalone patch applies to the pinned engine at zero fuzz and has its own regenerated producer source stamp. Do not stack duplicate patches or apply conflicting stamp hunks. For a combined port, combine code changes, regenerate the source stamp once, verify the unchanged producer output sums and run focused/race checks. Combined qualification does not imply additive performance gains.
 

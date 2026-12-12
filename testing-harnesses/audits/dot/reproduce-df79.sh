@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Reproduce the selected published DF79 experiment in a new private directory.
 set -euo pipefail
-usage() { echo "usage: $0 REPO AUDIT_REF WORK_DIR {storage|plain|preset} [--prepare-only]" >&2; exit 2; }
+usage() { echo "usage: $0 REPO AUDIT_REF WORK_DIR {storage|plain|preset|raw|coverage} [--prepare-only]" >&2; exit 2; }
 [[ $# == 4 || $# == 5 ]] || usage
 repo="$(realpath "$1")"; audit="$2"; work="$(realpath -m "$3")"; mode="$4"; action="${5:-run}"
 [[ "$action" == run || "$action" == --prepare-only ]] || usage
-[[ "$mode" == storage || "$mode" == plain || "$mode" == preset ]] || usage
+[[ "$mode" == storage || "$mode" == plain || "$mode" == preset || "$mode" == raw || "$mode" == coverage ]] || usage
 [[ ! -e "$work" ]] || { echo "work directory already exists" >&2; exit 2; }
 base=22ab85f50dd6e1d7c6a92a99bb0d6b90ff62caf1
 blob=5823528b8c2670ef6a7b602fae92f91b3bad5fd9
@@ -37,6 +37,16 @@ case "$mode" in
   read_audit MA1839/df79-plain-carry-decode-scratch.patch | patch --batch --fuzz=0 -p1
   read_audit MA1839/ma1839_test.go >ma1839_test.go
   run='^Test(MA1839PlainCarryAuthentic|DF47PlainCarry|DF47RawCarry|P3_RepackPipelineWritesIdenticalPacks|DF45ProducerIdentity)$'
+  ;;
+ raw)
+  read_audit MA1855/df79-exclusive-hot-serial-and-parallel-stage.patch | patch --batch --fuzz=0 -p1
+  read_audit MA1855/ma1855_test.go >ma1855_test.go
+  run='^Test(MA1855BorrowedWindowsAcrossOutputs|MA1838RawCapacityBound|P3_RepackPipelineWritesIdenticalPacks|P3_RepackCrashPointsWithPipelinedStaging|Repack_LiveDataSpanningPacksAndMultipleOutputs|DF45ProducerIdentity)$'
+  ;;
+ coverage)
+  read_audit MA1850/df79-dictionary-cover-groups.patch | patch --batch --fuzz=0 -p1
+  read_audit MA1850/ma1850_test.go >ma1850_test.go
+  run='^Test(MA1850MixedCoverageBucket|MA1847CoverBoundaries|DF47PresetKeep|DF47KeepRefusedForDeletedBytes|DF45ProducerIdentity)$'
   ;;
  preset)
   read_audit MA1837/bitmap_generator.py >"$work/bitmap.py"
