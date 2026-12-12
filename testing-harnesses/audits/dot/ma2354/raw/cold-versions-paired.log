@@ -1,0 +1,64 @@
+=== RUN   TestMA2354MetadataPlanner/cold-versions
+2026/12/12 15:32:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 15:32:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 15:32:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 15:32:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 15:32:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 15:32:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2354_test.go:105: MA2354 row fixture=cold-versions limited=false packs=24 bundles=6 kept=0 pending=0 manifests=24 chunks=332 rep=0 mode=0 rounds=4 cpu=4465000 alloc=1282336 allocs=8038
+    ma2354_test.go:105: MA2354 row fixture=cold-versions limited=false packs=24 bundles=6 kept=0 pending=0 manifests=24 chunks=332 rep=0 mode=1 rounds=4 cpu=1575000 alloc=930568 allocs=6284
+    ma2354_test.go:105: MA2354 row fixture=cold-versions limited=false packs=24 bundles=6 kept=0 pending=0 manifests=24 chunks=332 rep=0 mode=2 rounds=4 cpu=3053000 alloc=1290320 allocs=8038
+    ma2354_test.go:105: MA2354 row fixture=cold-versions limited=false packs=24 bundles=6 kept=0 pending=0 manifests=24 chunks=332 rep=0 mode=3 rounds=4 cpu=1600000 alloc=903032 allocs=6276
+    ma2354_test.go:105: MA2354 row fixture=cold-versions limited=false packs=24 bundles=6 kept=0 pending=0 manifests=24 chunks=332 rep=1 mode=1 rounds=4 cpu=1906000 alloc=922352 allocs=6282
+    ma2354_test.go:105: MA2354 row fixture=cold-versions limited=false packs=24 bundles=6 kept=0 pending=0 manifests=24 chunks=332 rep=1 mode=2 rounds=4 cpu=3975000 alloc=1290528 allocs=8041
+    ma2354_test.go:105: MA2354 row fixture=cold-versions limited=false packs=24 bundles=6 kept=0 pending=0 manifests=24 chunks=332 rep=1 mode=3 rounds=4 cpu=1834000 alloc=903032 allocs=6276
+    ma2354_test.go:105: MA2354 row fixture=cold-versions limited=false packs=24 bundles=6 kept=0 pending=0 manifests=24 chunks=332 rep=1 mode=0 rounds=4 cpu=2775000 alloc=1290592 allocs=8040
+    ma2354_test.go:105: MA2354 row fixture=cold-versions limited=false packs=24 bundles=6 kept=0 pending=0 manifests=24 chunks=332 rep=2 mode=2 rounds=4 cpu=2965000 alloc=1290288 allocs=8038
+    ma2354_test.go:105: MA2354 row fixture=cold-versions limited=false packs=24 bundles=6 kept=0 pending=0 manifests=24 chunks=332 rep=2 mode=3 rounds=4 cpu=2266000 alloc=911440 allocs=6280
+    ma2354_test.go:105: MA2354 row fixture=cold-versions limited=false packs=24 bundles=6 kept=0 pending=0 manifests=24 chunks=332 rep=2 mode=0 rounds=4 cpu=2548000 alloc=1282296 allocs=8038
+    ma2354_test.go:105: MA2354 row fixture=cold-versions limited=false packs=24 bundles=6 kept=0 pending=0 manifests=24 chunks=332 rep=2 mode=1 rounds=4 cpu=2404000 alloc=939048 allocs=6288
+    ma2354_test.go:105: MA2354 row fixture=cold-versions limited=false packs=24 bundles=6 kept=0 pending=0 manifests=24 chunks=332 rep=3 mode=3 rounds=4 cpu=2185000 alloc=903032 allocs=6276
+    ma2354_test.go:105: MA2354 row fixture=cold-versions limited=false packs=24 bundles=6 kept=0 pending=0 manifests=24 chunks=332 rep=3 mode=0 rounds=4 cpu=2858000 alloc=1282072 allocs=8036
+    ma2354_test.go:105: MA2354 row fixture=cold-versions limited=false packs=24 bundles=6 kept=0 pending=0 manifests=24 chunks=332 rep=3 mode=1 rounds=4 cpu=2166000 alloc=931024 allocs=6288
+    ma2354_test.go:105: MA2354 row fixture=cold-versions limited=false packs=24 bundles=6 kept=0 pending=0 manifests=24 chunks=332 rep=3 mode=2 rounds=4 cpu=2928000 alloc=1282368 allocs=8038
+    ma2354_test.go:105: MA2354 row fixture=cold-versions limited=false packs=24 bundles=6 kept=0 pending=0 manifests=24 chunks=332 rep=4 mode=0 rounds=4 cpu=2380000 alloc=1298792 allocs=8042
+    ma2354_test.go:105: MA2354 row fixture=cold-versions limited=false packs=24 bundles=6 kept=0 pending=0 manifests=24 chunks=332 rep=4 mode=1 rounds=4 cpu=2257000 alloc=931072 allocs=6289
+    ma2354_test.go:105: MA2354 row fixture=cold-versions limited=false packs=24 bundles=6 kept=0 pending=0 manifests=24 chunks=332 rep=4 mode=2 rounds=4 cpu=2786000 alloc=1290304 allocs=8038
+    ma2354_test.go:105: MA2354 row fixture=cold-versions limited=false packs=24 bundles=6 kept=0 pending=0 manifests=24 chunks=332 rep=4 mode=3 rounds=4 cpu=2218000 alloc=911440 allocs=6280
+    ma2354_test.go:105: MA2354 row fixture=cold-versions limited=false packs=24 bundles=6 kept=0 pending=0 manifests=24 chunks=332 rep=5 mode=1 rounds=4 cpu=2029000 alloc=922616 allocs=6284
+    ma2354_test.go:105: MA2354 row fixture=cold-versions limited=false packs=24 bundles=6 kept=0 pending=0 manifests=24 chunks=332 rep=5 mode=2 rounds=4 cpu=2613000 alloc=1290512 allocs=8041
+    ma2354_test.go:105: MA2354 row fixture=cold-versions limited=false packs=24 bundles=6 kept=0 pending=0 manifests=24 chunks=332 rep=5 mode=3 rounds=4 cpu=2757000 alloc=903032 allocs=6276
+    ma2354_test.go:105: MA2354 row fixture=cold-versions limited=false packs=24 bundles=6 kept=0 pending=0 manifests=24 chunks=332 rep=5 mode=0 rounds=4 cpu=3353000 alloc=1290304 allocs=8038
+    ma2354_test.go:105: MA2354 row fixture=cold-versions limited=false packs=24 bundles=6 kept=0 pending=0 manifests=24 chunks=332 rep=6 mode=2 rounds=4 cpu=3305000 alloc=1290568 allocs=8040
+    ma2354_test.go:105: MA2354 row fixture=cold-versions limited=false packs=24 bundles=6 kept=0 pending=0 manifests=24 chunks=332 rep=6 mode=3 rounds=4 cpu=1841000 alloc=902768 allocs=6274
+    ma2354_test.go:105: MA2354 row fixture=cold-versions limited=false packs=24 bundles=6 kept=0 pending=0 manifests=24 chunks=332 rep=6 mode=0 rounds=4 cpu=3457000 alloc=1291016 allocs=8045
+    ma2354_test.go:105: MA2354 row fixture=cold-versions limited=false packs=24 bundles=6 kept=0 pending=0 manifests=24 chunks=332 rep=6 mode=1 rounds=4 cpu=1959000 alloc=930832 allocs=6286
+    ma2354_test.go:105: MA2354 row fixture=cold-versions limited=true packs=1 bundles=0 kept=0 pending=23 manifests=24 chunks=332 rep=0 mode=0 rounds=4 cpu=2600000 alloc=1290288 allocs=8038
+    ma2354_test.go:105: MA2354 row fixture=cold-versions limited=true packs=1 bundles=0 kept=0 pending=23 manifests=24 chunks=332 rep=0 mode=1 rounds=4 cpu=2669000 alloc=922792 allocs=6286
+    ma2354_test.go:105: MA2354 row fixture=cold-versions limited=true packs=1 bundles=0 kept=0 pending=23 manifests=24 chunks=332 rep=0 mode=2 rounds=4 cpu=2294000 alloc=1282088 allocs=8036
+    ma2354_test.go:105: MA2354 row fixture=cold-versions limited=true packs=1 bundles=0 kept=0 pending=23 manifests=24 chunks=332 rep=0 mode=3 rounds=4 cpu=2052000 alloc=911440 allocs=6280
+    ma2354_test.go:105: MA2354 row fixture=cold-versions limited=true packs=1 bundles=0 kept=0 pending=23 manifests=24 chunks=332 rep=1 mode=1 rounds=4 cpu=2329000 alloc=922616 allocs=6284
+    ma2354_test.go:105: MA2354 row fixture=cold-versions limited=true packs=1 bundles=0 kept=0 pending=23 manifests=24 chunks=332 rep=1 mode=2 rounds=4 cpu=2473000 alloc=1282312 allocs=8039
+    ma2354_test.go:105: MA2354 row fixture=cold-versions limited=true packs=1 bundles=0 kept=0 pending=23 manifests=24 chunks=332 rep=1 mode=3 rounds=4 cpu=1946000 alloc=903032 allocs=6276
+    ma2354_test.go:105: MA2354 row fixture=cold-versions limited=true packs=1 bundles=0 kept=0 pending=23 manifests=24 chunks=332 rep=1 mode=0 rounds=4 cpu=2262000 alloc=1290528 allocs=8041
+    ma2354_test.go:105: MA2354 row fixture=cold-versions limited=true packs=1 bundles=0 kept=0 pending=23 manifests=24 chunks=332 rep=2 mode=2 rounds=4 cpu=3681000 alloc=1290584 allocs=8040
+    ma2354_test.go:105: MA2354 row fixture=cold-versions limited=true packs=1 bundles=0 kept=0 pending=23 manifests=24 chunks=332 rep=2 mode=3 rounds=4 cpu=1696000 alloc=911248 allocs=6278
+    ma2354_test.go:105: MA2354 row fixture=cold-versions limited=true packs=1 bundles=0 kept=0 pending=23 manifests=24 chunks=332 rep=2 mode=0 rounds=4 cpu=2685000 alloc=1282376 allocs=8038
+    ma2354_test.go:105: MA2354 row fixture=cold-versions limited=true packs=1 bundles=0 kept=0 pending=23 manifests=24 chunks=332 rep=2 mode=1 rounds=4 cpu=1335000 alloc=930560 allocs=6284
+    ma2354_test.go:105: MA2354 row fixture=cold-versions limited=true packs=1 bundles=0 kept=0 pending=23 manifests=24 chunks=332 rep=3 mode=3 rounds=4 cpu=2184000 alloc=902960 allocs=6276
+    ma2354_test.go:105: MA2354 row fixture=cold-versions limited=true packs=1 bundles=0 kept=0 pending=23 manifests=24 chunks=332 rep=3 mode=0 rounds=4 cpu=3367000 alloc=1282104 allocs=8036
+    ma2354_test.go:105: MA2354 row fixture=cold-versions limited=true packs=1 bundles=0 kept=0 pending=23 manifests=24 chunks=332 rep=3 mode=1 rounds=4 cpu=2431000 alloc=922616 allocs=6284
+    ma2354_test.go:105: MA2354 row fixture=cold-versions limited=true packs=1 bundles=0 kept=0 pending=23 manifests=24 chunks=332 rep=3 mode=2 rounds=4 cpu=2412000 alloc=1290576 allocs=8040
+    ma2354_test.go:105: MA2354 row fixture=cold-versions limited=true packs=1 bundles=0 kept=0 pending=23 manifests=24 chunks=332 rep=4 mode=0 rounds=4 cpu=2282000 alloc=1282088 allocs=8036
+    ma2354_test.go:105: MA2354 row fixture=cold-versions limited=true packs=1 bundles=0 kept=0 pending=23 manifests=24 chunks=332 rep=4 mode=1 rounds=4 cpu=2336000 alloc=931472 allocs=6292
+    ma2354_test.go:105: MA2354 row fixture=cold-versions limited=true packs=1 bundles=0 kept=0 pending=23 manifests=24 chunks=332 rep=4 mode=2 rounds=4 cpu=2196000 alloc=1282296 allocs=8039
+    ma2354_test.go:105: MA2354 row fixture=cold-versions limited=true packs=1 bundles=0 kept=0 pending=23 manifests=24 chunks=332 rep=4 mode=3 rounds=4 cpu=1807000 alloc=903032 allocs=6276
+    ma2354_test.go:105: MA2354 row fixture=cold-versions limited=true packs=1 bundles=0 kept=0 pending=23 manifests=24 chunks=332 rep=5 mode=1 rounds=4 cpu=1982000 alloc=931024 allocs=6288
+    ma2354_test.go:105: MA2354 row fixture=cold-versions limited=true packs=1 bundles=0 kept=0 pending=23 manifests=24 chunks=332 rep=5 mode=2 rounds=4 cpu=3109000 alloc=1290776 allocs=8043
+    ma2354_test.go:105: MA2354 row fixture=cold-versions limited=true packs=1 bundles=0 kept=0 pending=23 manifests=24 chunks=332 rep=5 mode=3 rounds=4 cpu=1288000 alloc=902768 allocs=6274
+    ma2354_test.go:105: MA2354 row fixture=cold-versions limited=true packs=1 bundles=0 kept=0 pending=23 manifests=24 chunks=332 rep=5 mode=0 rounds=4 cpu=2818000 alloc=1290528 allocs=8041
+    ma2354_test.go:105: MA2354 row fixture=cold-versions limited=true packs=1 bundles=0 kept=0 pending=23 manifests=24 chunks=332 rep=6 mode=2 rounds=4 cpu=2205000 alloc=1282360 allocs=8038
+    ma2354_test.go:105: MA2354 row fixture=cold-versions limited=true packs=1 bundles=0 kept=0 pending=23 manifests=24 chunks=332 rep=6 mode=3 rounds=4 cpu=2087000 alloc=903208 allocs=6278
+    ma2354_test.go:105: MA2354 row fixture=cold-versions limited=true packs=1 bundles=0 kept=0 pending=23 manifests=24 chunks=332 rep=6 mode=0 rounds=4 cpu=2283000 alloc=1282072 allocs=8036
+    ma2354_test.go:105: MA2354 row fixture=cold-versions limited=true packs=1 bundles=0 kept=0 pending=23 manifests=24 chunks=332 rep=6 mode=1 rounds=4 cpu=2028000 alloc=922616 allocs=6284
+    --- PASS: TestMA2354MetadataPlanner/cold-versions (0.58s)
