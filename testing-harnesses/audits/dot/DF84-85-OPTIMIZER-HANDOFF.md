@@ -14,3 +14,6 @@ Read-only source `1e8387833974f850320e4300b07b1a7cdcfc0d91`, engine `2c3f5c89579
 - [MA2401](ma2401/README.md): partition-local solver snapshots kept full authority records equal and copied 24× fewer selections in 24 histories. Whole-pass allocated memory at that scale was unchanged. [MA2404](ma2404/README.md) qualified contiguous and local copies plus the corrected multi-base rollback. [MA2405](ma2405/README.md) measures unused snapshots only after that base qualifies; do not combine before measuring separately.
 
 Use [immutable recovery](run-tools/DF84-85-RESUME.md) for an absent workspace or a lost generated file. The earlier 51-file checkpoint intentionally pins an older immutable audit ref; newer standalone receipts and experiment sources above should be re-read at their published commits. Do not repeat steps that already have verified receipts.
+
+
+[MA2409](ma2409/README.md) qualified the two optimizer patches together (eight focused, four race checks and both builds). MA2405 proved its scoped copy counts but remains separate.
