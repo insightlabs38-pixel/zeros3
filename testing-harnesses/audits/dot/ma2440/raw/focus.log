@@ -1,0 +1,15 @@
+=== RUN   TestMA2440MultipartPageDiskLifetime
+    ma2440_test.go:41: MA2440 row stage=before files=0 logical=0 allocated=0
+    ma2440_test.go:41: MA2440 row stage=first files=2 logical=8796 allocated=16384
+    ma2440_test.go:41: MA2440 row stage=identical-replacement files=2 logical=8796 allocated=16384
+    ma2440_test.go:41: MA2440 row stage=distinct-replacement files=4 logical=18708 allocated=32768
+    ma2440_test.go:41: MA2440 row stage=two-open files=6 logical=28188 allocated=49152
+    ma2440_test.go:41: MA2440 row stage=after-abort files=6 logical=28188 allocated=49152
+    ma2440_test.go:41: MA2440 row stage=after-complete files=6 logical=28188 allocated=49152
+    ma2440_test.go:41: MA2440 row stage=after-checkpoint files=6 logical=28188 allocated=49152
+    ma2440_test.go:41: MA2440 row stage=after-online-gc files=6 logical=28188 allocated=49152
+    ma2440_test.go:95: MA2440 journal can still decode 4 historical part frames; measured file retention 49152/49152 allocated bytes; maintenance reclaimed 33589748 bytes overall
+    ma2440_test.go:41: MA2440 row stage=after-reopen files=6 logical=28188 allocated=49152
+--- PASS: TestMA2440MultipartPageDiskLifetime (0.45s)
+PASS
+ok  	zeros3	0.482s
