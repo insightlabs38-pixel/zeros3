@@ -1,0 +1,57 @@
+=== RUN   TestMA1785UnknownLayoutLifecycle
+=== RUN   TestMA1785UnknownLayoutLifecycle/small/0/false
+    ma1785_test.go:145: MA1785 row lane=small pair=0 probe=false ns=90186831 alloc=3149152 mallocs=18226 initial=1662976 initial_dir=499712 initial_loose=64 initial_packs=0 final=782336 final_dir=499712 final_loose=8 final_packs=1
+=== RUN   TestMA1785UnknownLayoutLifecycle/small/0/true
+    ma1785_test.go:145: MA1785 row lane=small pair=0 probe=true ns=76304026 alloc=20096464 mallocs=18292 initial=1662976 initial_dir=499712 initial_loose=64 initial_packs=0 final=782336 final_dir=499712 final_loose=8 final_packs=1
+=== RUN   TestMA1785UnknownLayoutLifecycle/small/1/true
+    ma1785_test.go:145: MA1785 row lane=small pair=1 probe=true ns=119402957 alloc=20399616 mallocs=18030 initial=1658880 initial_dir=499712 initial_loose=64 initial_packs=0 final=782336 final_dir=499712 final_loose=8 final_packs=1
+=== RUN   TestMA1785UnknownLayoutLifecycle/small/1/false
+    ma1785_test.go:145: MA1785 row lane=small pair=1 probe=false ns=77527555 alloc=3552416 mallocs=17954 initial=1658880 initial_dir=499712 initial_loose=64 initial_packs=0 final=782336 final_dir=499712 final_loose=8 final_packs=1
+=== RUN   TestMA1785UnknownLayoutLifecycle/small/2/false
+    ma1785_test.go:145: MA1785 row lane=small pair=2 probe=false ns=87205563 alloc=3024752 mallocs=18032 initial=1662976 initial_dir=499712 initial_loose=64 initial_packs=0 final=782336 final_dir=499712 final_loose=8 final_packs=1
+=== RUN   TestMA1785UnknownLayoutLifecycle/small/2/true
+    ma1785_test.go:145: MA1785 row lane=small pair=2 probe=true ns=92125323 alloc=20550288 mallocs=18358 initial=1662976 initial_dir=499712 initial_loose=64 initial_packs=0 final=782336 final_dir=499712 final_loose=8 final_packs=1
+=== RUN   TestMA1785UnknownLayoutLifecycle/medium/0/false
+    ma1785_test.go:145: MA1785 row lane=medium pair=0 probe=false ns=769503526 alloc=5441672 mallocs=42457 initial=28790784 initial_dir=2600960 initial_loose=431 initial_packs=0 final=6037504 final_dir=2600960 final_loose=53 final_packs=1
+=== RUN   TestMA1785UnknownLayoutLifecycle/medium/0/true
+    ma1785_test.go:145: MA1785 row lane=medium pair=0 probe=true ns=413623893 alloc=27671144 mallocs=21095 initial=25575424 initial_dir=4096 initial_loose=0 initial_packs=64 final=3358720 final_dir=4096 final_loose=0 final_packs=9
+=== RUN   TestMA1785UnknownLayoutLifecycle/medium/1/true
+    ma1785_test.go:145: MA1785 row lane=medium pair=1 probe=true ns=468828207 alloc=25542176 mallocs=21109 initial=25575424 initial_dir=4096 initial_loose=0 initial_packs=64 final=3358720 final_dir=4096 final_loose=0 final_packs=9
+=== RUN   TestMA1785UnknownLayoutLifecycle/medium/1/false
+    ma1785_test.go:145: MA1785 row lane=medium pair=1 probe=false ns=450595435 alloc=4382568 mallocs=42440 initial=28790784 initial_dir=2600960 initial_loose=431 initial_packs=0 final=6037504 final_dir=2600960 final_loose=53 final_packs=1
+=== RUN   TestMA1785UnknownLayoutLifecycle/medium/2/false
+    ma1785_test.go:145: MA1785 row lane=medium pair=2 probe=false ns=728918307 alloc=4379816 mallocs=42424 initial=28790784 initial_dir=2600960 initial_loose=431 initial_packs=0 final=6037504 final_dir=2600960 final_loose=53 final_packs=1
+=== RUN   TestMA1785UnknownLayoutLifecycle/medium/2/true
+    ma1785_test.go:145: MA1785 row lane=medium pair=2 probe=true ns=344862974 alloc=27669432 mallocs=21088 initial=25575424 initial_dir=4096 initial_loose=0 initial_packs=64 final=3358720 final_dir=4096 final_loose=0 final_packs=9
+=== RUN   TestMA1785UnknownLayoutLifecycle/mixed/0/false
+    ma1785_test.go:145: MA1785 row lane=mixed pair=0 probe=false ns=281000580 alloc=6972008 mallocs=48239 initial=43126784 initial_dir=3465216 initial_loose=614 initial_packs=0 final=8544256 final_dir=3465216 final_loose=71 final_packs=1
+=== RUN   TestMA1785UnknownLayoutLifecycle/mixed/0/true
+    ma1785_test.go:145: MA1785 row lane=mixed pair=0 probe=true ns=234616942 alloc=29385528 mallocs=17990 initial=38699008 initial_dir=151552 initial_loose=18 initial_packs=32 final=5111808 final_dir=151552 final_loose=2 final_packs=5
+=== RUN   TestMA1785UnknownLayoutLifecycle/mixed/1/true
+    ma1785_test.go:145: MA1785 row lane=mixed pair=1 probe=true ns=535099071 alloc=25406496 mallocs=17890 initial=38699008 initial_dir=151552 initial_loose=18 initial_packs=32 final=5111808 final_dir=151552 final_loose=2 final_packs=5
+=== RUN   TestMA1785UnknownLayoutLifecycle/mixed/1/false
+    ma1785_test.go:145: MA1785 row lane=mixed pair=1 probe=false ns=329337208 alloc=5293144 mallocs=48116 initial=43130880 initial_dir=3465216 initial_loose=614 initial_packs=0 final=8544256 final_dir=3465216 final_loose=71 final_packs=1
+=== RUN   TestMA1785UnknownLayoutLifecycle/mixed/2/false
+    ma1785_test.go:145: MA1785 row lane=mixed pair=2 probe=false ns=261714983 alloc=5280200 mallocs=48121 initial=43130880 initial_dir=3465216 initial_loose=614 initial_packs=0 final=8544256 final_dir=3465216 final_loose=71 final_packs=1
+=== RUN   TestMA1785UnknownLayoutLifecycle/mixed/2/true
+    ma1785_test.go:145: MA1785 row lane=mixed pair=2 probe=true ns=239869438 alloc=28348624 mallocs=17759 initial=38699008 initial_dir=151552 initial_loose=18 initial_packs=32 final=5111808 final_dir=151552 final_loose=2 final_packs=5
+--- PASS: TestMA1785UnknownLayoutLifecycle (6.99s)
+    --- PASS: TestMA1785UnknownLayoutLifecycle/small/0/false (0.13s)
+    --- PASS: TestMA1785UnknownLayoutLifecycle/small/0/true (0.12s)
+    --- PASS: TestMA1785UnknownLayoutLifecycle/small/1/true (0.16s)
+    --- PASS: TestMA1785UnknownLayoutLifecycle/small/1/false (0.12s)
+    --- PASS: TestMA1785UnknownLayoutLifecycle/small/2/false (0.13s)
+    --- PASS: TestMA1785UnknownLayoutLifecycle/small/2/true (0.14s)
+    --- PASS: TestMA1785UnknownLayoutLifecycle/medium/0/false (0.96s)
+    --- PASS: TestMA1785UnknownLayoutLifecycle/medium/0/true (0.53s)
+    --- PASS: TestMA1785UnknownLayoutLifecycle/medium/1/true (0.52s)
+    --- PASS: TestMA1785UnknownLayoutLifecycle/medium/1/false (0.52s)
+    --- PASS: TestMA1785UnknownLayoutLifecycle/medium/2/false (0.83s)
+    --- PASS: TestMA1785UnknownLayoutLifecycle/medium/2/true (0.39s)
+    --- PASS: TestMA1785UnknownLayoutLifecycle/mixed/0/false (0.35s)
+    --- PASS: TestMA1785UnknownLayoutLifecycle/mixed/0/true (0.29s)
+    --- PASS: TestMA1785UnknownLayoutLifecycle/mixed/1/true (0.69s)
+    --- PASS: TestMA1785UnknownLayoutLifecycle/mixed/1/false (0.41s)
+    --- PASS: TestMA1785UnknownLayoutLifecycle/mixed/2/false (0.34s)
+    --- PASS: TestMA1785UnknownLayoutLifecycle/mixed/2/true (0.29s)
+PASS
