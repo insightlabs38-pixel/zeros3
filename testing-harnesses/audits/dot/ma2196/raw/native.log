@@ -1,0 +1,32 @@
+=== RUN   TestMA2196SignedRemoteDiskWriteScratch
+    ma2196_test.go:90: MA2196 row rep=0 mode=0 phase=0 signed=2 writes=77 hits=0 get_bytes=1261568 alloc=9241192 wall=4978735
+    ma2196_test.go:90: MA2196 row rep=0 mode=0 phase=1 signed=2 writes=0 hits=77 get_bytes=0 alloc=4441064 wall=2097372
+    ma2196_test.go:90: MA2196 row rep=0 mode=1 phase=0 signed=2 writes=77 hits=0 get_bytes=1261568 alloc=6528544 wall=3810575
+    ma2196_test.go:90: MA2196 row rep=0 mode=1 phase=1 signed=2 writes=0 hits=77 get_bytes=0 alloc=7068880 wall=2635232
+    ma2196_test.go:90: MA2196 row rep=1 mode=1 phase=0 signed=2 writes=77 hits=0 get_bytes=1261568 alloc=7572312 wall=4469859
+    ma2196_test.go:90: MA2196 row rep=1 mode=1 phase=1 signed=2 writes=0 hits=77 get_bytes=0 alloc=4472936 wall=1512631
+    ma2196_test.go:90: MA2196 row rep=1 mode=0 phase=0 signed=2 writes=77 hits=0 get_bytes=1261568 alloc=9255984 wall=6332215
+    ma2196_test.go:90: MA2196 row rep=1 mode=0 phase=1 signed=2 writes=0 hits=77 get_bytes=0 alloc=7069528 wall=2648601
+    ma2196_test.go:90: MA2196 row rep=2 mode=0 phase=0 signed=2 writes=77 hits=0 get_bytes=1261568 alloc=10260952 wall=5381031
+    ma2196_test.go:90: MA2196 row rep=2 mode=0 phase=1 signed=2 writes=0 hits=77 get_bytes=0 alloc=7069496 wall=4216906
+    ma2196_test.go:90: MA2196 row rep=2 mode=1 phase=0 signed=2 writes=77 hits=0 get_bytes=1261568 alloc=7318392 wall=4638832
+    ma2196_test.go:90: MA2196 row rep=2 mode=1 phase=1 signed=2 writes=0 hits=77 get_bytes=0 alloc=7101680 wall=4582823
+    ma2196_test.go:90: MA2196 row rep=3 mode=1 phase=0 signed=2 writes=77 hits=0 get_bytes=1261568 alloc=8883200 wall=8160079
+    ma2196_test.go:90: MA2196 row rep=3 mode=1 phase=1 signed=2 writes=0 hits=77 get_bytes=0 alloc=4440088 wall=1752892
+    ma2196_test.go:90: MA2196 row rep=3 mode=0 phase=0 signed=2 writes=77 hits=0 get_bytes=1261568 alloc=9270320 wall=6226716
+    ma2196_test.go:90: MA2196 row rep=3 mode=0 phase=1 signed=2 writes=0 hits=77 get_bytes=0 alloc=5757936 wall=3802191
+    ma2196_test.go:90: MA2196 row rep=4 mode=0 phase=0 signed=2 writes=77 hits=0 get_bytes=1261568 alloc=9240416 wall=5195588
+    ma2196_test.go:90: MA2196 row rep=4 mode=0 phase=1 signed=2 writes=0 hits=77 get_bytes=0 alloc=7062336 wall=3188371
+    ma2196_test.go:90: MA2196 row rep=4 mode=1 phase=0 signed=2 writes=77 hits=0 get_bytes=1261568 alloc=5999072 wall=4278714
+    ma2196_test.go:90: MA2196 row rep=4 mode=1 phase=1 signed=2 writes=0 hits=77 get_bytes=0 alloc=4440592 wall=1949808
+    ma2196_test.go:90: MA2196 row rep=5 mode=1 phase=0 signed=2 writes=77 hits=0 get_bytes=1261568 alloc=8648208 wall=5279348
+    ma2196_test.go:90: MA2196 row rep=5 mode=1 phase=1 signed=2 writes=0 hits=77 get_bytes=0 alloc=7085984 wall=3090995
+    ma2196_test.go:90: MA2196 row rep=5 mode=0 phase=0 signed=2 writes=77 hits=0 get_bytes=1261568 alloc=9224016 wall=6090295
+    ma2196_test.go:90: MA2196 row rep=5 mode=0 phase=1 signed=2 writes=0 hits=77 get_bytes=0 alloc=5752048 wall=2516228
+    ma2196_test.go:90: MA2196 row rep=6 mode=0 phase=0 signed=2 writes=77 hits=0 get_bytes=1261568 alloc=6322576 wall=4153440
+    ma2196_test.go:90: MA2196 row rep=6 mode=0 phase=1 signed=2 writes=0 hits=77 get_bytes=0 alloc=4407336 wall=1939373
+    ma2196_test.go:90: MA2196 row rep=6 mode=1 phase=0 signed=2 writes=77 hits=0 get_bytes=1261568 alloc=7564912 wall=5131686
+    ma2196_test.go:90: MA2196 row rep=6 mode=1 phase=1 signed=2 writes=0 hits=77 get_bytes=0 alloc=7069632 wall=2357238
+--- PASS: TestMA2196SignedRemoteDiskWriteScratch (0.33s)
+PASS
+ok  	zeros3	0.333s
