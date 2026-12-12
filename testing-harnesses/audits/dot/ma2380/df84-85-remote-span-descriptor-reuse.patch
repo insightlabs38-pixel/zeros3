@@ -1,0 +1,60 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -10526,7 +10526,7 @@
+ 	if int(loc.pack) < len(st.packs) {
+ 		if b := remoteBodyAt(st.packs[loc.pack].path); b != nil {
+ 			// a remote table is never trusted: no local read index, no partial read
+-			return st.readRemoteSpan(sum, loc, b, off, n, tr)
++			return st.readRemoteSpan(sum, loc, b, off, n, tr, fds)
+ 		}
+ 	}
+ 	if !isBlockedCodec(loc.codec) || int(loc.pack) >= len(st.packs) {
+@@ -52082,7 +52082,7 @@
+ 
+ // readRemoteSpan is readPackedSpan for a remote body: block metadata from the
+ // local read index, payload from the object through the page cache.
+-func (st *packState) readRemoteSpan(sum [32]byte, loc packLoc, b *remoteBody, off, n int64, tr *packTrace) ([]byte, int64, error) {
++func (st *packState) readRemoteSpan(sum [32]byte, loc packLoc, b *remoteBody, off, n int64, tr *packTrace, fds *packFDCache) ([]byte, int64, error) {
+ 	path := st.packs[loc.pack].path
+ 	ri := b.readIndex(path)
+ 	if ri == nil {
+@@ -52100,11 +52100,26 @@
+ 	if tr != nil && tr.OnRecord != nil {
+ 		t0 = time.Now()
+ 	}
+-	f, err := openPack(path)
+-	if err != nil {
+-		return nil, 0, err
++	var f *packFile
++	if fds != nil {
++		d, e := fds.get(path)
++		if e == nil {
++			if d.f.body == b {
++				f = d.f
++				defer fds.put(d)
++			} else {
++				fds.put(d)
++			}
++		}
++	}
++	if f == nil {
++		var err error
++		f, err = openPack(path)
++		if err != nil {
++			return nil, 0, err
++		}
++		defer f.Close()
+ 	}
+-	defer f.Close()
+ 	switch {
+ 	case loc.codec == packCodecRaw && e.kind == remoteReadRaw:
+ 		log, o := ri.rawLog, int64(loc.off)
+@@ -108120,7 +108135,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "ba57d49a624e83377ba3bf23aaeb125304329ba4b826f3c2e29f0de0576eb11d"
++const rgProducerSource = "f54f850939f4e1a3242bbb6befeb734c4dfd9e921728db212a38ca4c55b93f49"
+ 
+ // END rgProducerSource
+ 

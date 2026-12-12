@@ -11,7 +11,7 @@ if [ ! -s "$base/zeros3_df85_test.go" ]; then python3 run-tools/restore-pinned-r
 test "$(git hash-object "$base/zeros3.go")" = 2c3f5c89579a6155faf6cfce667ff9c952576f7e
 for f in "$base"/{go.mod,*_test.go}; do ln -sf "$f" ma2381/src/; done
 rm -f ma2381/src/zeros3.go
-ln -s "$base/zeros3.go" ma2381/src/
+cp "$base/zeros3.go" ma2381/src/
 cp ma2381/ma2381_test.go ma2381/src/
 gofmt -w ma2381/src/ma2381_test.go
 cd ma2381/src

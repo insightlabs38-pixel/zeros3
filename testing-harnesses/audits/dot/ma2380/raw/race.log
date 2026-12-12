@@ -1,0 +1,23 @@
+=== RUN   TestMA2380RemoteSpanDescriptorLifecycle
+2026/12/12 16:17:58 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 16:17:58 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 16:18:00 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 16:18:00 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 16:18:00 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 16:18:00 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestMA2380RemoteSpanDescriptorLifecycle (2.75s)
+=== RUN   TestDF23RemoteSpanRaw
+    zeros3_df23_test.go:121: 4 KiB range: 28672 remote bytes per read with the read index, 88064 without
+--- PASS: TestDF23RemoteSpanRaw (1.26s)
+=== RUN   TestDF23DiskCacheRestart
+    zeros3_df23_test.go:509: cold: 3 GETs, 2420006 bytes; warm restart: 149 disk hits, 0 GETs
+--- PASS: TestDF23DiskCacheRestart (0.99s)
+=== RUN   TestDF33RemoteIndexCitedDict
+2026/12/12 16:18:04 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 16:18:04 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 16:18:04 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 16:18:08 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 16:18:08 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestDF33RemoteIndexCitedDict (5.64s)
+PASS
+ok  	zeros3	11.682s
