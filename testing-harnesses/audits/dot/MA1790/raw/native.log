@@ -1,0 +1,39 @@
+=== RUN   TestMA1790RealChunkedPut
+=== RUN   TestMA1790RealChunkedPut/short/arm-0
+    ma1790_test.go:96: MA1790 row lane=short arm=0 bytes=262143 total_ns=11728551 packs=1 exact=3
+=== RUN   TestMA1790RealChunkedPut/short/arm-2
+    ma1790_test.go:96: MA1790 row lane=short arm=2 bytes=262143 total_ns=11042612 packs=1 exact=3
+=== RUN   TestMA1790RealChunkedPut/short/arm-3
+    ma1790_test.go:96: MA1790 row lane=short arm=3 bytes=262143 total_ns=10419653 packs=1 exact=3
+=== RUN   TestMA1790RealChunkedPut/at-threshold/arm-0
+    ma1790_test.go:96: MA1790 row lane=at-threshold arm=0 bytes=262144 total_ns=9483281 packs=1 exact=3
+=== RUN   TestMA1790RealChunkedPut/at-threshold/arm-2
+    ma1790_test.go:96: MA1790 row lane=at-threshold arm=2 bytes=262144 total_ns=11596597 packs=2 exact=3
+=== RUN   TestMA1790RealChunkedPut/at-threshold/arm-3
+    ma1790_test.go:96: MA1790 row lane=at-threshold arm=3 bytes=262144 total_ns=19046973 packs=2 exact=3
+=== RUN   TestMA1790RealChunkedPut/above-threshold/arm-0
+    ma1790_test.go:96: MA1790 row lane=above-threshold arm=0 bytes=262145 total_ns=27550852 packs=1 exact=3
+=== RUN   TestMA1790RealChunkedPut/above-threshold/arm-2
+    ma1790_test.go:96: MA1790 row lane=above-threshold arm=2 bytes=262145 total_ns=105560648 packs=2 exact=3
+=== RUN   TestMA1790RealChunkedPut/above-threshold/arm-3
+    ma1790_test.go:96: MA1790 row lane=above-threshold arm=3 bytes=262145 total_ns=22131855 packs=2 exact=3
+=== RUN   TestMA1790RealChunkedPut/large-and-tail/arm-0
+    ma1790_test.go:96: MA1790 row lane=large-and-tail arm=0 bytes=67234816 total_ns=552941301 packs=1 exact=3
+=== RUN   TestMA1790RealChunkedPut/large-and-tail/arm-2
+    ma1790_test.go:96: MA1790 row lane=large-and-tail arm=2 bytes=67234816 total_ns=394649468 packs=3 exact=3
+=== RUN   TestMA1790RealChunkedPut/large-and-tail/arm-3
+    ma1790_test.go:96: MA1790 row lane=large-and-tail arm=3 bytes=67234816 total_ns=412018912 packs=3 exact=3
+--- PASS: TestMA1790RealChunkedPut (2.03s)
+    --- PASS: TestMA1790RealChunkedPut/short/arm-0 (0.02s)
+    --- PASS: TestMA1790RealChunkedPut/short/arm-2 (0.02s)
+    --- PASS: TestMA1790RealChunkedPut/short/arm-3 (0.02s)
+    --- PASS: TestMA1790RealChunkedPut/at-threshold/arm-0 (0.02s)
+    --- PASS: TestMA1790RealChunkedPut/at-threshold/arm-2 (0.02s)
+    --- PASS: TestMA1790RealChunkedPut/at-threshold/arm-3 (0.03s)
+    --- PASS: TestMA1790RealChunkedPut/above-threshold/arm-0 (0.05s)
+    --- PASS: TestMA1790RealChunkedPut/above-threshold/arm-2 (0.14s)
+    --- PASS: TestMA1790RealChunkedPut/above-threshold/arm-3 (0.04s)
+    --- PASS: TestMA1790RealChunkedPut/large-and-tail/arm-0 (0.63s)
+    --- PASS: TestMA1790RealChunkedPut/large-and-tail/arm-2 (0.47s)
+    --- PASS: TestMA1790RealChunkedPut/large-and-tail/arm-3 (0.46s)
+PASS
