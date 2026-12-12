@@ -136,17 +136,17 @@ import (
 //    69459    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
 //    70331    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
 //    89589    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   101028    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   107927    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   109013    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   110146    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   111322    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   112266    Verified decoded-window cache (B9)
-//   114552    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   115842    Windowed and estimated similarity deltas (extracted dcore)
-//   117923    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   126044    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   132316    CLI dispatch, HTTP server/startup, and main
+//   101067    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   107979    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   109065    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   110198    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   111374    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   112318    Verified decoded-window cache (B9)
+//   114604    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   115894    Windowed and estimated similarity deltas (extracted dcore)
+//   117976    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   126097    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   132369    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -90030,12 +90030,14 @@ func xdEncodeOpsSum(bases []xdSrc, ops []xdOp, target []byte, sum [32]byte, fram
 
 // xdEncOpts selects the delta framing and the DF16 frame extensions (all off: xdEncodeOpsSum).
 type xdEncOpts struct {
-	span, program       int64 // frame span; program > 0 also closes a frame at that many program bytes
-	dict, coding        bool  // base-primed frames; shift-coded copies and split literals
-	dictWindow          bool  // only one contiguous dictionary range per frame (bounded base reads)
-	resid               bool  // DF25: also try residual copies (version-3 frames)
-	demote              bool  // DF30: also try residual copies over demoted short copies (xdDemote)
-	altSpan, altProgram int64 // altSpan > 0: also encode with this framing and keep the smaller envelope
+	span, program       int64     // frame span; program > 0 also closes a frame at that many program bytes
+	dict, coding        bool      // base-primed frames; shift-coded copies and split literals
+	dictWindow          bool      // only one contiguous dictionary range per frame (bounded base reads)
+	resid               bool      // DF25: also try residual copies (version-3 frames)
+	demote              bool      // DF30: also try residual copies over demoted short copies (xdDemote)
+	altSpan, altProgram int64     // altSpan > 0: also encode with this framing and keep the smaller envelope
+	full                bool      // DF81 reference: every frame also tries its version-1 DEFLATE (no policy sets it)
+	lay                 *[][]xdOp // DF81: receives each frame's decoded copies (xdEncodeOpsPol)
 }
 
 func (p AuthPolicy) xdOpts() xdEncOpts {
@@ -90052,18 +90054,29 @@ func (p AuthPolicy) xdLZRC() bool {
 
 // xdEncodeOpsPol encodes a matched program under a policy's framing and frame extensions. With none
 // enabled it is xdEncodeOpsSum byte for byte; otherwise an envelope that uses no extended frame mode is
-// still written as version 1.
+// still written as version 1. o.lay, when set, receives each frame's decoded copies (DF81: xdDecodeFrameWith's
+// ops with base >= 0, without residual bytes), so a planner can lay the envelope out without decoding it;
+// nil for a plain envelope.
 func xdEncodeOpsPol(bases []xdSrc, ops []xdOp, target []byte, sum [32]byte, o xdEncOpts) ([]byte, []xdBaseRef, error) {
+	lay := func(fc [][]xdOp) {
+		if o.lay != nil {
+			*o.lay = fc
+		}
+	}
+	lay(nil)
 	if o.program <= 0 && !o.dict && !o.coding && !o.resid && o.altSpan <= 0 {
 		return xdEncodeOpsSum(bases, ops, target, sum, o.span)
 	}
-	blob, refs, err := xdEncodeExt(bases, ops, target, sum, o.span, o.program, o)
-	if err != nil || o.altSpan <= 0 {
+	blob, refs, fc, err := xdEncodeFramed(bases, ops, target, sum, o.span, o.program, o)
+	if err != nil {
 		return blob, refs, err
 	}
-	if b2, r2, err := xdEncodeExt(bases, ops, target, sum, o.altSpan, o.altProgram, o); err == nil && len(b2) < len(blob) {
-		return b2, r2, nil
+	if o.altSpan > 0 {
+		if b2, r2, f2, err := xdEncodeFramed(bases, ops, target, sum, o.altSpan, o.altProgram, o); err == nil && len(b2) < len(blob) {
+			blob, refs, fc = b2, r2, f2
+		}
 	}
+	lay(fc)
 	return blob, refs, nil
 }
 
@@ -90078,6 +90091,12 @@ type xdEncFrame struct {
 // holds that many bytes) and gives each frame the smallest payload among the enabled codings and
 // dictionaries. Ties keep the version-1 frame.
 func xdEncodeExt(bases []xdSrc, ops []xdOp, target []byte, sum [32]byte, frameSpan, program int64, o xdEncOpts) ([]byte, []xdBaseRef, error) {
+	blob, refs, _, err := xdEncodeFramed(bases, ops, target, sum, frameSpan, program, o)
+	return blob, refs, err
+}
+
+// xdEncodeFramed is xdEncodeExt that also returns each frame's decoded copies (xdEncOpts.lay).
+func xdEncodeFramed(bases []xdSrc, ops []xdOp, target []byte, sum [32]byte, frameSpan, program int64, o xdEncOpts) ([]byte, []xdBaseRef, [][]xdOp, error) {
 	if len(ops) > xdMaxOps {
 		ops = []xdOp{{base: -1, lit: target, n: int64(len(target))}}
 	}
@@ -90137,7 +90156,7 @@ func xdEncodeExt(bases []xdSrc, ops []xdOp, target []byte, sum [32]byte, frameSp
 	}
 	closeFrame()
 	if len(frames) > xdMaxFrames {
-		return nil, nil, errDelta
+		return nil, nil, nil, errDelta
 	}
 	var idx *xdDictIndex
 	if o.dict && len(srcs) > 0 {
@@ -90146,9 +90165,16 @@ func xdEncodeExt(bases []xdSrc, ops []xdOp, target []byte, sum [32]byte, frameSp
 	}
 	modes := make([]byte, len(frames))
 	payloads := make([][]byte, len(frames))
+	copies := make([][]xdOp, len(frames))
 	ver := byte(xdVersion)
 	for i := range frames {
-		modes[i], payloads[i] = xdFramePayload(&frames[i], target[frames[i].tpos:frames[i].tpos+frames[i].span], srcs, xdSrcsAt(srcs), func(b int) int64 { return int64(len(srcs[b])) }, idx, o.coding, o.resid, o.demote)
+		var fops []xdOp
+		modes[i], payloads[i], fops = xdFramePayload(&frames[i], target[frames[i].tpos:frames[i].tpos+frames[i].span], srcs, xdSrcsAt(srcs), func(b int) int64 { return int64(len(srcs[b])) }, idx, o.coding, o.resid, o.demote, !o.full)
+		for _, op := range fops {
+			if op.base >= 0 {
+				copies[i] = append(copies[i], xdOp{tpos: op.tpos, n: op.n, base: op.base, off: op.off})
+			}
+		}
 		if modes[i]&xdModeResid != 0 {
 			ver = xdVersionResid
 		} else if modes[i] > 1 && ver == xdVersion {
@@ -90172,7 +90198,7 @@ func xdEncodeExt(bases []xdSrc, ops []xdOp, target []byte, sum [32]byte, frameSp
 	for _, p := range payloads {
 		h = append(h, p...)
 	}
-	return h, refs, nil
+	return h, refs, copies, nil
 }
 
 // xdRecode serializes a frame's ops with shift-coded copies, inline or split (literals first).
@@ -90238,9 +90264,9 @@ func xdSrcsAt(srcs [][]byte) xdBaseAt {
 }
 
 // xdResidProgram is the frame's split, shift-coded program with each literal's ends turned into residual
-// copies that continue the neighbouring copies' diagonals (xdModeResid), or nil when no literal has one.
-// Work and base reads are linear in the frame's literal bytes.
-func xdResidProgram(fops []xdOp, at xdBaseAt, size func(b int) int64) []byte {
+// copies that continue the neighbouring copies' diagonals (xdModeResid), or nil when no literal has one,
+// with the ops it codes. Work and base reads are linear in the frame's literal bytes.
+func xdResidProgram(fops []xdOp, at xdBaseAt, size func(b int) int64) ([]byte, []xdOp) {
 	ops := make([]xdOp, 0, len(fops)+8)
 	any := false
 	for i, op := range fops {
@@ -90276,7 +90302,7 @@ func xdResidProgram(fops []xdOp, at xdBaseAt, size func(b int) int64) []byte {
 		any = any || lf+lb > 0
 	}
 	if !any {
-		return nil
+		return nil, nil
 	}
 	var shift [xdMaxBases]int64
 	var head, lits, res []byte
@@ -90305,7 +90331,7 @@ func xdResidProgram(fops []xdOp, at xdBaseAt, size func(b int) int64) []byte {
 	p := binary.AppendUvarint(nil, uint64(len(res)))
 	p = append(p, res...)
 	p = binary.AppendUvarint(p, uint64(len(lits)))
-	return append(append(p, lits...), head...)
+	return append(append(p, lits...), head...), ops
 }
 
 // xdDemoteBelow is the copy length under which xdDemote turns an off-diagonal copy into literal bytes
@@ -90364,12 +90390,25 @@ func xdDeflateDict(b, dict []byte) []byte {
 }
 
 // xdFramePayload picks a frame's mode and payload: the version-1 frame, then (coding) shift-coded inline
-// and split programs, then (idx) the best plain program and the split one primed with each candidate
-// dictionary. Only a strictly smaller payload replaces the incumbent.
-func xdFramePayload(f *xdEncFrame, tgt []byte, srcs [][]byte, at xdBaseAt, size func(int) int64, idx *xdDictIndex, coding, resid, demote bool) (byte, []byte) {
-	mode, best := byte(0), f.prog
-	if z := xdDeflate(f.prog, 6); len(z) < len(f.prog) {
-		mode, best = xdModeDeflate, z
+// and split programs, then (resid) the residual programs, then (idx) the best plain program and the split
+// one primed with each candidate dictionary. Only a strictly smaller payload replaces the incumbent. It
+// also returns the ops the chosen payload decodes to (xdDecodeFrameWith's, literals included).
+//
+// DF81: with lean, a frame that has a residual program does not try the version-1 program's DEFLATE: the
+// residual program holds the same literals and copies in split, shift-coded form, plus residual copies,
+// and its DEFLATE was smaller on all but 4% of such frames (dev panel: 0.09% more payload bytes in all,
+// for a fifth of the trial encode work). The raw version-1 program stays the first incumbent.
+func xdFramePayload(f *xdEncFrame, tgt []byte, srcs [][]byte, at xdBaseAt, size func(int) int64, idx *xdDictIndex, coding, resid, demote, lean bool) (byte, []byte, []xdOp) {
+	mode, best, bestOps := byte(0), f.prog, f.ops
+	var rp []byte
+	var rops []xdOp
+	if resid && len(f.lits) > 0 {
+		rp, rops = xdResidProgram(f.ops, at, size)
+	}
+	if rp == nil || !lean {
+		if z := xdDeflate(f.prog, 6); len(z) < len(best) {
+			mode, best = xdModeDeflate, z
+		}
 	}
 	progs := []struct {
 		flags byte
@@ -90394,21 +90433,21 @@ func xdFramePayload(f *xdEncFrame, tgt []byte, srcs [][]byte, at xdBaseAt, size 
 		}
 	}
 	if resid && len(f.lits) > 0 {
-		if p := xdResidProgram(f.ops, at, size); p != nil {
-			if z := xdDeflate(p, 6); len(z) < len(best) {
-				mode, best = xdModeResid|xdModeSplit|xdModeShift|xdModeDeflate, z
+		if rp != nil {
+			if z := xdDeflate(rp, 6); len(z) < len(best) {
+				mode, best, bestOps = xdModeResid|xdModeSplit|xdModeShift|xdModeDeflate, z, rops
 			}
 		}
 		if ops := xdDemote(f.ops, tgt, f.tpos); demote && ops != nil {
-			if p := xdResidProgram(ops, at, size); p != nil {
+			if p, pops := xdResidProgram(ops, at, size); p != nil {
 				if z := xdDeflate(p, 6); len(z) < len(best) {
-					mode, best = xdModeResid|xdModeSplit|xdModeShift|xdModeDeflate, z
+					mode, best, bestOps = xdModeResid|xdModeSplit|xdModeShift|xdModeDeflate, z, pops
 				}
 			}
 		}
 	}
 	if idx == nil || len(f.lits) == 0 {
-		return mode, best
+		return mode, best, bestOps
 	}
 	try := []int{bestProg}
 	if coding && bestProg != 2 {
@@ -90423,11 +90462,11 @@ func xdFramePayload(f *xdEncFrame, tgt []byte, srcs [][]byte, at xdBaseAt, size 
 		for _, k := range try {
 			z := xdDeflateDict(progs[k].prog, dict)
 			if len(desc)+len(z) < len(best) {
-				mode, best = progs[k].flags|xdModeDeflate|xdModeDict, append(slices.Clone(desc), z...)
+				mode, best, bestOps = progs[k].flags|xdModeDeflate|xdModeDict, append(slices.Clone(desc), z...), f.ops
 			}
 		}
 	}
-	return mode, best
+	return mode, best, bestOps
 }
 
 // xdLZRCRecode is the version-4 form of a finished envelope (DF29): each frame whose program LZRC codes
@@ -102720,7 +102759,7 @@ func (g *rgGraph) keepOpt(nd *rgNode) (*rgOpt, error) {
 		if err != nil {
 			return nil, err
 		}
-		if err := g.layoutDelta(o, blob, r.Size); err != nil {
+		if err := g.layoutDelta(o, blob, r.Size, nil); err != nil {
 			return nil, err
 		}
 		if g.pc != nil && recBytes != nil {
@@ -102816,7 +102855,7 @@ func (g *rgGraph) layoutLinear(o *rgOpt, size int64) {
 
 // layoutDelta derives an envelope's read layout (header pieces, per-frame or per-segment pieces) and its
 // COPY spans. Piece k of o.pieces covers blob bytes [ends[k-1], ends[k]).
-func (g *rgGraph) layoutDelta(o *rgOpt, blob []byte, size int64) error {
+func (g *rgGraph) layoutDelta(o *rgOpt, blob []byte, size int64, fcopies [][]xdOp) error {
 	ends := make([]int64, len(o.pieces))
 	var acc int64
 	for k, p := range o.pieces {
@@ -102913,6 +102952,12 @@ func (g *rgGraph) layoutDelta(o *rgOpt, blob []byte, size int64) error {
 				}
 				return d, nil
 			}
+			// DF81: a frame the encoder just wrote comes with the copies its payload decodes to; a primed
+			// frame is still decoded, for its dictionary's reads
+			if len(fcopies) == len(h.frames) && f.mode&xdModeDict == 0 {
+				add(fcopies[i])
+				continue
+			}
 			ops, err := xdDecodeFrameWith(&h, i, blob[f.poff:f.poff+f.plen], dict)
 			if err != nil {
 				return err
@@ -102990,7 +103035,8 @@ func (w *rgBlob) finish() []int {
 }
 
 // deltaOpt prices an envelope as an option: its pieces become components at the pack writer's price.
-func (g *rgGraph) deltaOpt(nd *rgNode, blob []byte, ends []int, bases []int32, loc int, win bool, comp *packCompressor) (*rgOpt, error) {
+// fcopies, when the encoder gave them (xdEncOpts.lay), are the frames' decoded copies.
+func (g *rgGraph) deltaOpt(nd *rgNode, blob []byte, ends []int, bases []int32, loc int, win bool, comp *packCompressor, fcopies [][]xdOp) (*rgOpt, error) {
 	o := &rgOpt{kind: rgDelta, bases: bases, loc: loc, win: win, sum: sha256.Sum256(blob)}
 	o.label = "delta"
 	if loc > 0 {
@@ -103012,7 +103058,7 @@ func (g *rgGraph) deltaOpt(nd *rgNode, blob []byte, ends []int, bases []int32, l
 	if err := g.deltaShell(nd, o, ps, price); err != nil {
 		return nil, err
 	}
-	if err := g.layoutDelta(o, blob, nd.size); err != nil {
+	if err := g.layoutDelta(o, blob, nd.size, fcopies); err != nil {
 		return nil, err
 	}
 	if g.pol.Apply && g.pol.RetainDeltaPlans {
@@ -103739,7 +103785,7 @@ func (g *rgGraph) sparseOpts(ctx context.Context, m *authMigrator, nd *rgNode, b
 				return nil
 			}
 			g.encs++
-			o, err := g.deltaOpt(nd, blob, authPieceEnds(blob), []int32{base}, 0, false, comp)
+			o, err := g.deltaOpt(nd, blob, authPieceEnds(blob), []int32{base}, 0, false, comp, nil)
 			if err != nil {
 				return nil
 			}
@@ -103836,11 +103882,12 @@ type rgPairJob struct {
 }
 
 type rgTrial struct {
-	blob []byte
-	refs []xdBaseRef
-	err  error
-	ns   int64
-	ops  []dwDcoreOp // DF53: the program encoded (retained compactly on the option)
+	blob   []byte
+	refs   []xdBaseRef
+	err    error
+	ns     int64
+	ops    []dwDcoreOp // DF53: the program encoded (retained compactly on the option)
+	copies [][]xdOp    // DF81: each frame's decoded copies, for deltaOpt's layout
 }
 
 // pairBegin is pairOpts up to its encoder: a plan cache hit, or the work spent for a miss.
@@ -104064,7 +104111,9 @@ func (g *rgGraph) memOptsPar(ctx context.Context, m *authMigrator, v int32, cs r
 		}
 		t0 := time.Now()
 		tr := &j.tr[k]
-		tr.blob, tr.refs, tr.err = xdEncodeOpsPol(j.srcs, xdFromDw(ops), target, nd.sha, opts)
+		eo := opts
+		eo.lay = &tr.copies
+		tr.blob, tr.refs, tr.err = xdEncodeOpsPol(j.srcs, xdFromDw(ops), target, nd.sha, eo)
 		tr.ns = time.Since(t0).Nanoseconds()
 		tr.ops = ops
 	})
@@ -104104,7 +104153,7 @@ func (g *rgGraph) memOptsPar(ctx context.Context, m *authMigrator, v int32, cs r
 					}
 				}
 			}
-			o, err := g.deltaOpt(nd, tr.blob, authPieceEnds(tr.blob), used, g.pol.Locality[k], false, comp)
+			o, err := g.deltaOpt(nd, tr.blob, authPieceEnds(tr.blob), used, g.pol.Locality[k], false, comp, tr.copies)
 			if err != nil {
 				continue
 			}
@@ -104156,7 +104205,10 @@ func (g *rgGraph) memOpts(ctx context.Context, m *authMigrator, v int32, cs rgCa
 	var singles []single
 	enc := func(emit func(*rgOpt), srcs []xdSrc, bases []int32, ops []dwDcoreOp, loc int, union bool) error {
 		t0 := time.Now()
-		blob, refs, err := xdEncodeOpsPol(srcs, xdFromDw(ops), target, nd.sha, g.pol.xdOpts())
+		var fcopies [][]xdOp
+		eo := g.pol.xdOpts()
+		eo.lay = &fcopies
+		blob, refs, err := xdEncodeOpsPol(srcs, xdFromDw(ops), target, nd.sha, eo)
 		g.encs++
 		g.encNS += time.Since(t0).Nanoseconds()
 		if err != nil || len(refs) == 0 {
@@ -104172,7 +104224,7 @@ func (g *rgGraph) memOpts(ctx context.Context, m *authMigrator, v int32, cs rgCa
 			}
 		}
 		ends := authPieceEnds(blob)
-		o, err := g.deltaOpt(nd, blob, ends, used, loc, false, comp)
+		o, err := g.deltaOpt(nd, blob, ends, used, loc, false, comp, fcopies)
 		if err != nil {
 			return nil
 		}
@@ -104376,7 +104428,7 @@ func (g *rgGraph) windowedOpts(ctx context.Context, m *authMigrator, v int32, ca
 					m.gaps++
 					continue
 				}
-				o, err := g.deltaOpt(nd, w.b, w.finish(), []int32{u}, loc, true, comp)
+				o, err := g.deltaOpt(nd, w.b, w.finish(), []int32{u}, loc, true, comp, nil)
 				if err == nil {
 					emit(o)
 				}
@@ -106257,8 +106309,8 @@ var rgProducerSums = map[byte]string{
 	'K': "",
 	'L': "",
 	'N': "",
-	'O': "7616ea85c412bd0f4f01e74c7f63355964623c64cef912004af88421338ce3a3",
-	'P': "7616ea85c412bd0f4f01e74c7f63355964623c64cef912004af88421338ce3a3",
+	'O': "d0f323f1e2f37a49e9bfa0153b4849239191d45446dfdd9c005781c4099aacd4",
+	'P': "d0f323f1e2f37a49e9bfa0153b4849239191d45446dfdd9c005781c4099aacd4",
 	'R': "2a0e74e62ceb332ec670bd7f2025cc0e82cc14d6bb39e7d9470d81f9f6b73023",
 	'S': "98a6beacf36dad0c3482f60cd644ea45f5f009f03af7dfd6287a2c6e631cbd8d",
 }
@@ -106269,7 +106321,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "00592606d983df9c7d6625b67f5f9516043f8bee10f3051af3685eb8b69321fa"
+const rgProducerSource = "1846deaba79b5fff27f7c0ade19d4e17e67963ab8bb0393ab9aa49a15bcc88fd"
 
 // END rgProducerSource
 
@@ -117443,7 +117495,8 @@ func dwDcore_codedSegment(ops []dwDcoreOp, t []byte, tpos, span int64, v *dwDcor
 		}
 		return b
 	}
-	return xdFramePayload(&f, t[ops[0].TPos:ops[0].TPos+span], nil, read, func(int) int64 { return bsize }, nil, true, resid, demote)
+	mode, pay, _ := xdFramePayload(&f, t[ops[0].TPos:ops[0].TPos+span], nil, read, func(int) int64 { return bsize }, nil, true, resid, demote, false)
+	return mode, pay
 }
 
 // codedSegModeOK reports whether m is a valid ZW3 segment mode: an XD version-4 frame mode without a
