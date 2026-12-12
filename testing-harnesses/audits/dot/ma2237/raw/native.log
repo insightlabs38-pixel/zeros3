@@ -1,0 +1,152 @@
+=== RUN   TestMA2237BoundedBundleOffloadReadReuse
+=== RUN   TestMA2237BoundedBundleOffloadReadReuse/raw
+    ma2237_test.go:140: MA2237 row lane=raw rep=0 mode=0 packs=12 objects=12 buffered=0 local_calls=987 local_bytes=47138099 verified=11792453 get_bytes=12620331 alloc=42289856 heap_delta=7021848 cached_index_peak=0 cached_index_drop=0 wall=139582458
+    ma2237_test.go:140: MA2237 row lane=raw rep=0 mode=1 packs=12 objects=12 buffered=12 local_calls=12 local_bytes=11792453 verified=11792453 get_bytes=12620331 alloc=34875472 heap_delta=11326832 cached_index_peak=3200 cached_index_drop=0 wall=125610024
+    ma2237_test.go:140: MA2237 row lane=raw rep=0 mode=2 packs=12 objects=12 buffered=12 local_calls=12 local_bytes=11792453 verified=11792453 get_bytes=12620331 alloc=31223592 heap_delta=14470488 cached_index_peak=3200 cached_index_drop=0 wall=125834823
+    ma2237_test.go:140: MA2237 row lane=raw rep=0 mode=3 packs=12 objects=12 buffered=12 local_calls=519 local_bytes=31584324 verified=11792453 get_bytes=12620331 alloc=37381992 heap_delta=19035840 cached_index_peak=1792 cached_index_drop=9 wall=164377664
+    ma2237_test.go:140: MA2237 row lane=raw rep=1 mode=1 packs=12 objects=12 buffered=12 local_calls=12 local_bytes=11792453 verified=11792453 get_bytes=12620331 alloc=30048304 heap_delta=19119512 cached_index_peak=3200 cached_index_drop=0 wall=130548322
+    ma2237_test.go:140: MA2237 row lane=raw rep=1 mode=2 packs=12 objects=12 buffered=12 local_calls=12 local_bytes=11792453 verified=11792453 get_bytes=12620331 alloc=30634648 heap_delta=17553456 cached_index_peak=3200 cached_index_drop=0 wall=123295781
+    ma2237_test.go:140: MA2237 row lane=raw rep=1 mode=3 packs=12 objects=12 buffered=12 local_calls=519 local_bytes=31584324 verified=11792453 get_bytes=12620331 alloc=33351144 heap_delta=18647688 cached_index_peak=1792 cached_index_drop=9 wall=139295517
+    ma2237_test.go:140: MA2237 row lane=raw rep=1 mode=0 packs=12 objects=12 buffered=0 local_calls=987 local_bytes=47138099 verified=11792453 get_bytes=12620331 alloc=33662192 heap_delta=22500280 cached_index_peak=0 cached_index_drop=0 wall=428969393
+    ma2237_test.go:140: MA2237 row lane=raw rep=2 mode=2 packs=12 objects=12 buffered=12 local_calls=12 local_bytes=11792453 verified=11792453 get_bytes=12620331 alloc=30309696 heap_delta=10135192 cached_index_peak=3200 cached_index_drop=0 wall=122681852
+    ma2237_test.go:140: MA2237 row lane=raw rep=2 mode=3 packs=12 objects=12 buffered=12 local_calls=519 local_bytes=31584324 verified=11792453 get_bytes=12620331 alloc=32528368 heap_delta=7272928 cached_index_peak=1792 cached_index_drop=9 wall=135646722
+    ma2237_test.go:140: MA2237 row lane=raw rep=2 mode=0 packs=12 objects=12 buffered=0 local_calls=987 local_bytes=47138099 verified=11792453 get_bytes=12620331 alloc=33701104 heap_delta=12381720 cached_index_peak=0 cached_index_drop=0 wall=122087746
+    ma2237_test.go:140: MA2237 row lane=raw rep=2 mode=1 packs=12 objects=12 buffered=12 local_calls=12 local_bytes=11792453 verified=11792453 get_bytes=12620331 alloc=29847512 heap_delta=29847512 cached_index_peak=3200 cached_index_drop=0 wall=121160334
+    ma2237_test.go:140: MA2237 row lane=raw rep=3 mode=3 packs=12 objects=12 buffered=12 local_calls=519 local_bytes=31584324 verified=11792453 get_bytes=12620331 alloc=33080200 heap_delta=33080200 cached_index_peak=1792 cached_index_drop=9 wall=133436786
+    ma2237_test.go:140: MA2237 row lane=raw rep=3 mode=0 packs=12 objects=12 buffered=0 local_calls=987 local_bytes=47138099 verified=11792453 get_bytes=12620331 alloc=30767664 heap_delta=30767664 cached_index_peak=0 cached_index_drop=0 wall=124108792
+    ma2237_test.go:140: MA2237 row lane=raw rep=3 mode=1 packs=12 objects=12 buffered=12 local_calls=12 local_bytes=11792453 verified=11792453 get_bytes=12620331 alloc=30302072 heap_delta=30302072 cached_index_peak=3200 cached_index_drop=0 wall=124672021
+    ma2237_test.go:140: MA2237 row lane=raw rep=3 mode=2 packs=12 objects=12 buffered=12 local_calls=12 local_bytes=11792453 verified=11792453 get_bytes=12620331 alloc=30346720 heap_delta=30346720 cached_index_peak=3200 cached_index_drop=0 wall=121043326
+    ma2237_test.go:140: MA2237 row lane=raw rep=4 mode=0 packs=12 objects=12 buffered=0 local_calls=987 local_bytes=47138099 verified=11792453 get_bytes=12620331 alloc=30135032 heap_delta=30135032 cached_index_peak=0 cached_index_drop=0 wall=120674115
+    ma2237_test.go:140: MA2237 row lane=raw rep=4 mode=1 packs=12 objects=12 buffered=12 local_calls=12 local_bytes=11792453 verified=11792453 get_bytes=12620331 alloc=30303088 heap_delta=30303088 cached_index_peak=3200 cached_index_drop=0 wall=118746825
+    ma2237_test.go:140: MA2237 row lane=raw rep=4 mode=2 packs=12 objects=12 buffered=12 local_calls=12 local_bytes=11792453 verified=11792453 get_bytes=12620331 alloc=29726784 heap_delta=29726784 cached_index_peak=3200 cached_index_drop=0 wall=117178156
+    ma2237_test.go:140: MA2237 row lane=raw rep=4 mode=3 packs=12 objects=12 buffered=12 local_calls=519 local_bytes=31584324 verified=11792453 get_bytes=12620331 alloc=32547016 heap_delta=32547016 cached_index_peak=1792 cached_index_drop=9 wall=160129397
+=== RUN   TestMA2237BoundedBundleOffloadReadReuse/native
+2026/12/12 11:32:39 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:32:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:32:41 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:32:41 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:32:41 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:32:41 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2237_test.go:140: MA2237 row lane=native rep=0 mode=0 packs=1 objects=1 buffered=0 local_calls=271 local_bytes=4737000 verified=1558680 get_bytes=1606932 alloc=8618104 heap_delta=6804536 cached_index_peak=0 cached_index_drop=0 wall=18790885
+2026/12/12 11:32:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:32:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:32:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:32:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2237_test.go:140: MA2237 row lane=native rep=0 mode=1 packs=1 objects=1 buffered=1 local_calls=1 local_bytes=1558680 verified=1558680 get_bytes=1606932 alloc=8731448 heap_delta=8731448 cached_index_peak=57344 cached_index_drop=0 wall=45756638
+2026/12/12 11:32:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:32:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:32:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:32:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2237_test.go:140: MA2237 row lane=native rep=0 mode=2 packs=1 objects=1 buffered=1 local_calls=1 local_bytes=1558680 verified=1558680 get_bytes=1606932 alloc=4279112 heap_delta=4279112 cached_index_peak=57344 cached_index_drop=0 wall=16160307
+2026/12/12 11:32:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:32:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:32:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:32:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2237_test.go:140: MA2237 row lane=native rep=0 mode=3 packs=1 objects=1 buffered=1 local_calls=223 local_bytes=3178320 verified=1558680 get_bytes=1606932 alloc=4547616 heap_delta=4547616 cached_index_peak=0 cached_index_drop=1 wall=19758523
+2026/12/12 11:32:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:32:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:32:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:32:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2237_test.go:140: MA2237 row lane=native rep=1 mode=1 packs=1 objects=1 buffered=1 local_calls=1 local_bytes=1558680 verified=1558680 get_bytes=1606932 alloc=4279256 heap_delta=4279256 cached_index_peak=57344 cached_index_drop=0 wall=17505632
+2026/12/12 11:32:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:32:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:32:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:32:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2237_test.go:140: MA2237 row lane=native rep=1 mode=2 packs=1 objects=1 buffered=1 local_calls=1 local_bytes=1558680 verified=1558680 get_bytes=1606932 alloc=8553064 heap_delta=8553064 cached_index_peak=57344 cached_index_drop=0 wall=17101358
+2026/12/12 11:32:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:32:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:32:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:32:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2237_test.go:140: MA2237 row lane=native rep=1 mode=3 packs=1 objects=1 buffered=1 local_calls=223 local_bytes=3178320 verified=1558680 get_bytes=1606932 alloc=8828856 heap_delta=8828856 cached_index_peak=0 cached_index_drop=1 wall=18665140
+2026/12/12 11:32:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:32:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:32:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:32:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2237_test.go:140: MA2237 row lane=native rep=1 mode=0 packs=1 objects=1 buffered=0 local_calls=271 local_bytes=4737000 verified=1558680 get_bytes=1606932 alloc=8492856 heap_delta=8492856 cached_index_peak=0 cached_index_drop=0 wall=17280504
+2026/12/12 11:32:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:32:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:32:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:32:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2237_test.go:140: MA2237 row lane=native rep=2 mode=2 packs=1 objects=1 buffered=1 local_calls=1 local_bytes=1558680 verified=1558680 get_bytes=1606932 alloc=8473432 heap_delta=8473432 cached_index_peak=57344 cached_index_drop=0 wall=15700053
+2026/12/12 11:32:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:32:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:32:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:32:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2237_test.go:140: MA2237 row lane=native rep=2 mode=3 packs=1 objects=1 buffered=1 local_calls=223 local_bytes=3178320 verified=1558680 get_bytes=1606932 alloc=9028048 heap_delta=9028048 cached_index_peak=0 cached_index_drop=1 wall=19504074
+2026/12/12 11:32:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:32:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:32:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:32:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2237_test.go:140: MA2237 row lane=native rep=2 mode=0 packs=1 objects=1 buffered=0 local_calls=271 local_bytes=4737000 verified=1558680 get_bytes=1606932 alloc=8584808 heap_delta=8584808 cached_index_peak=0 cached_index_drop=0 wall=17780773
+2026/12/12 11:32:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:32:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:32:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:32:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2237_test.go:140: MA2237 row lane=native rep=2 mode=1 packs=1 objects=1 buffered=1 local_calls=1 local_bytes=1558680 verified=1558680 get_bytes=1606932 alloc=4267120 heap_delta=4267120 cached_index_peak=57344 cached_index_drop=0 wall=17573977
+2026/12/12 11:32:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:32:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:32:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:32:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2237_test.go:140: MA2237 row lane=native rep=3 mode=3 packs=1 objects=1 buffered=1 local_calls=223 local_bytes=3178320 verified=1558680 get_bytes=1606932 alloc=8740592 heap_delta=8740592 cached_index_peak=0 cached_index_drop=1 wall=20391257
+2026/12/12 11:32:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:32:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:32:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:32:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2237_test.go:140: MA2237 row lane=native rep=3 mode=0 packs=1 objects=1 buffered=0 local_calls=271 local_bytes=4737000 verified=1558680 get_bytes=1606932 alloc=8493000 heap_delta=8493000 cached_index_peak=0 cached_index_drop=0 wall=19121543
+2026/12/12 11:32:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:32:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:32:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:32:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2237_test.go:140: MA2237 row lane=native rep=3 mode=1 packs=1 objects=1 buffered=1 local_calls=1 local_bytes=1558680 verified=1558680 get_bytes=1606932 alloc=8472240 heap_delta=8472240 cached_index_peak=57344 cached_index_drop=0 wall=17831659
+2026/12/12 11:32:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:32:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:32:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:32:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2237_test.go:140: MA2237 row lane=native rep=3 mode=2 packs=1 objects=1 buffered=1 local_calls=1 local_bytes=1558680 verified=1558680 get_bytes=1606932 alloc=8554080 heap_delta=8554080 cached_index_peak=57344 cached_index_drop=0 wall=18417534
+2026/12/12 11:32:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:32:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:32:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:32:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2237_test.go:140: MA2237 row lane=native rep=4 mode=0 packs=1 objects=1 buffered=0 local_calls=271 local_bytes=4737000 verified=1558680 get_bytes=1606932 alloc=4298728 heap_delta=4298728 cached_index_peak=0 cached_index_drop=0 wall=16748984
+2026/12/12 11:32:44 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:32:44 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:32:44 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:32:44 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2237_test.go:140: MA2237 row lane=native rep=4 mode=1 packs=1 objects=1 buffered=1 local_calls=1 local_bytes=1558680 verified=1558680 get_bytes=1606932 alloc=4279352 heap_delta=4279352 cached_index_peak=57344 cached_index_drop=0 wall=16801719
+2026/12/12 11:32:44 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:32:44 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:32:44 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:32:44 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2237_test.go:140: MA2237 row lane=native rep=4 mode=2 packs=1 objects=1 buffered=1 local_calls=1 local_bytes=1558680 verified=1558680 get_bytes=1606932 alloc=8473400 heap_delta=8473400 cached_index_peak=57344 cached_index_drop=0 wall=16023531
+2026/12/12 11:32:44 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:32:44 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:32:44 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:32:44 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2237_test.go:140: MA2237 row lane=native rep=4 mode=3 packs=1 objects=1 buffered=1 local_calls=223 local_bytes=3178320 verified=1558680 get_bytes=1606932 alloc=9091944 heap_delta=9091944 cached_index_peak=0 cached_index_drop=1 wall=34227985
+=== RUN   TestMA2237BoundedBundleOffloadReadReuse/bundled
+    ma2237_test.go:140: MA2237 row lane=bundled rep=0 mode=0 packs=12 objects=7 buffered=0 local_calls=987 local_bytes=47138099 verified=11793367 get_bytes=12621245 alloc=41048184 heap_delta=28500328 cached_index_peak=0 cached_index_drop=0 wall=128358069
+    ma2237_test.go:140: MA2237 row lane=bundled rep=0 mode=1 packs=12 objects=7 buffered=4 local_calls=660 local_bytes=35346454 verified=11793367 get_bytes=12621245 alloc=41173864 heap_delta=20977120 cached_index_peak=3200 cached_index_drop=0 wall=152063411
+    ma2237_test.go:140: MA2237 row lane=bundled rep=0 mode=2 packs=12 objects=7 buffered=7 local_calls=12 local_bytes=11792453 verified=11793367 get_bytes=12621245 alloc=42117976 heap_delta=24442192 cached_index_peak=7936 cached_index_drop=0 wall=127821451
+    ma2237_test.go:140: MA2237 row lane=bundled rep=0 mode=3 packs=12 objects=7 buffered=7 local_calls=588 local_bytes=34091992 verified=11793367 get_bytes=12621245 alloc=37459048 heap_delta=27826448 cached_index_peak=1792 cached_index_drop=6 wall=151550001
+    ma2237_test.go:140: MA2237 row lane=bundled rep=1 mode=1 packs=12 objects=7 buffered=4 local_calls=660 local_bytes=35346454 verified=11793367 get_bytes=12621245 alloc=33654696 heap_delta=18576304 cached_index_peak=3200 cached_index_drop=0 wall=124002942
+    ma2237_test.go:140: MA2237 row lane=bundled rep=1 mode=2 packs=12 objects=7 buffered=7 local_calls=12 local_bytes=11792453 verified=11793367 get_bytes=12621245 alloc=38096232 heap_delta=30472992 cached_index_peak=7936 cached_index_drop=0 wall=109653373
+    ma2237_test.go:140: MA2237 row lane=bundled rep=1 mode=3 packs=12 objects=7 buffered=7 local_calls=588 local_bytes=34091992 verified=11793367 get_bytes=12621245 alloc=34014200 heap_delta=15388968 cached_index_peak=1792 cached_index_drop=6 wall=132073946
+    ma2237_test.go:140: MA2237 row lane=bundled rep=1 mode=0 packs=12 objects=7 buffered=0 local_calls=987 local_bytes=47138099 verified=11793367 get_bytes=12621245 alloc=29330640 heap_delta=29330640 cached_index_peak=0 cached_index_drop=0 wall=116994042
+    ma2237_test.go:140: MA2237 row lane=bundled rep=2 mode=2 packs=12 objects=7 buffered=7 local_calls=12 local_bytes=11792453 verified=11793367 get_bytes=12621245 alloc=37813776 heap_delta=22885296 cached_index_peak=7936 cached_index_drop=0 wall=122355278
+    ma2237_test.go:140: MA2237 row lane=bundled rep=2 mode=3 packs=12 objects=7 buffered=7 local_calls=588 local_bytes=34091992 verified=11793367 get_bytes=12621245 alloc=42489680 heap_delta=27848768 cached_index_peak=1792 cached_index_drop=6 wall=142351608
+    ma2237_test.go:140: MA2237 row lane=bundled rep=2 mode=0 packs=12 objects=7 buffered=0 local_calls=987 local_bytes=47138099 verified=11793367 get_bytes=12621245 alloc=32293376 heap_delta=32293376 cached_index_peak=0 cached_index_drop=0 wall=491784004
+    ma2237_test.go:140: MA2237 row lane=bundled rep=2 mode=1 packs=12 objects=7 buffered=4 local_calls=660 local_bytes=35346454 verified=11793367 get_bytes=12621245 alloc=33645720 heap_delta=33645720 cached_index_peak=3200 cached_index_drop=0 wall=119425427
+    ma2237_test.go:140: MA2237 row lane=bundled rep=3 mode=3 packs=12 objects=7 buffered=7 local_calls=588 local_bytes=34091992 verified=11793367 get_bytes=12621245 alloc=32697856 heap_delta=32697856 cached_index_peak=1792 cached_index_drop=6 wall=131964491
+    ma2237_test.go:140: MA2237 row lane=bundled rep=3 mode=0 packs=12 objects=7 buffered=0 local_calls=987 local_bytes=47138099 verified=11793367 get_bytes=12621245 alloc=33262600 heap_delta=33262600 cached_index_peak=0 cached_index_drop=0 wall=111374172
+    ma2237_test.go:140: MA2237 row lane=bundled rep=3 mode=1 packs=12 objects=7 buffered=4 local_calls=660 local_bytes=35346454 verified=11793367 get_bytes=12621245 alloc=33123856 heap_delta=33123856 cached_index_peak=3200 cached_index_drop=0 wall=123186612
+    ma2237_test.go:140: MA2237 row lane=bundled rep=3 mode=2 packs=12 objects=7 buffered=7 local_calls=12 local_bytes=11792453 verified=11793367 get_bytes=12621245 alloc=29660096 heap_delta=29660096 cached_index_peak=7936 cached_index_drop=0 wall=112157688
+    ma2237_test.go:140: MA2237 row lane=bundled rep=4 mode=0 packs=12 objects=7 buffered=0 local_calls=987 local_bytes=47138099 verified=11793367 get_bytes=12621245 alloc=33525632 heap_delta=33525632 cached_index_peak=0 cached_index_drop=0 wall=110716335
+    ma2237_test.go:140: MA2237 row lane=bundled rep=4 mode=1 packs=12 objects=7 buffered=4 local_calls=660 local_bytes=35346454 verified=11793367 get_bytes=12621245 alloc=28205408 heap_delta=28205408 cached_index_peak=3200 cached_index_drop=0 wall=108296047
+    ma2237_test.go:140: MA2237 row lane=bundled rep=4 mode=2 packs=12 objects=7 buffered=7 local_calls=12 local_bytes=11792453 verified=11793367 get_bytes=12621245 alloc=24634304 heap_delta=24634304 cached_index_peak=7936 cached_index_drop=0 wall=116477498
+    ma2237_test.go:140: MA2237 row lane=bundled rep=4 mode=3 packs=12 objects=7 buffered=7 local_calls=588 local_bytes=34091992 verified=11793367 get_bytes=12621245 alloc=26403400 heap_delta=26403400 cached_index_peak=1792 cached_index_drop=6 wall=138853430
+--- PASS: TestMA2237BoundedBundleOffloadReadReuse (12.34s)
+    --- PASS: TestMA2237BoundedBundleOffloadReadReuse/raw (3.98s)
+    --- PASS: TestMA2237BoundedBundleOffloadReadReuse/native (4.64s)
+    --- PASS: TestMA2237BoundedBundleOffloadReadReuse/bundled (3.72s)
+PASS
+ok  	zeros3	12.356s
