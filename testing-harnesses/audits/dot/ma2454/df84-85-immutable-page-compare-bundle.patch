@@ -1,0 +1,110 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -33811,30 +33811,57 @@
+ 	return io.ReadAll(io.LimitReader(f, limit+1))
+ }
+ 
++// exactImmutablePageFile compares the whole existing body, including its
++// exact length. It reads at most len(want)+1 bytes. The caller owns the
++// scratch for the duration of a single publication and decides whether
++// a missing file should be written or reported.
++func exactImmutablePageFile(path string, want []byte, scratch *[]byte, reserve int) (bool, error) {
++	f, err := os.Open(path)
++	if err != nil {
++		return false, err
++	}
++	defer f.Close()
++	need := len(want) + 1
++	if cap(*scratch) < need {
++		*scratch = make([]byte, 0, max(need, reserve))
++	}
++	buf := (*scratch)[:need]
++	n, err := io.ReadFull(f, buf)
++	if err != nil && !errors.Is(err, io.EOF) && !errors.Is(err, io.ErrUnexpectedEOF) {
++		return false, err
++	}
++	return n == len(want) && bytes.Equal(buf[:n], want), nil
++}
++
+ func (s *Store) writeJournalPartPages(refs []chunkRef, size int64) (string, error) {
+ 	if len(refs) < journalPartPageMin || len(refs) > journalPartMaxRefs {
+ 		return "", errors.New("multipart reference count is outside page bounds")
+ 	}
+ 	dir := filepath.Join(s.root, "journal", journalPartPagesDir)
++	var prior []byte
+ 	publish := func(body []byte) (sum [32]byte, err error) {
+ 		sum = sha256.Sum256(body)
+ 		path := filepath.Join(dir, hex.EncodeToString(sum[:]))
+-		prior, err := readBoundedFile(path, journalPartPageLimit)
+-		if err == nil {
+-			if !bytes.Equal(prior, body) {
+-				return sum, errors.New("existing multipart page has a mismatched digest")
+-			}
+-			return sum, nil
++		same, err := exactImmutablePageFile(path, body, &prior, 0)
++		if os.IsNotExist(err) {
++			return sum, writeFileDurable(filepath.Join(s.root, "tmp"), path, body)
+ 		}
+-		if !os.IsNotExist(err) {
++		if err != nil {
+ 			return sum, err
+ 		}
+-		return sum, writeFileDurable(filepath.Join(s.root, "tmp"), path, body)
++		if !same {
++			return sum, errors.New("existing multipart page has a mismatched digest")
++		}
++		return sum, nil
+ 	}
+ 	total := int64(0)
+-	index := journalPartPage(journalPartPageIndex, len(refs))
++	index := make([]byte, 0, journalPartPageHeader+((len(refs)+journalPartPageRows-1)/journalPartPageRows)*sha256.Size)
++	index = append(index, journalPartPageIndex...)
++	index = binary.LittleEndian.AppendUint32(index, uint32(len(refs)))
++	leaf := make([]byte, 0, journalPartPageHeader+min(journalPartPageRows, len(refs))*journalPartPageRow)
+ 	for page := range slices.Chunk(refs, journalPartPageRows) {
+-		leaf := journalPartPage(journalPartPageLeaf, len(page))
++		leaf = append(leaf[:0], journalPartPageLeaf...)
++		leaf = binary.LittleEndian.AppendUint32(leaf, uint32(len(page)))
+ 		for _, ref := range page {
+ 			sum, err := decodeHexSHA256(ref.SHA256)
+ 			if err != nil || ref.Length < 1 || ref.Length > cdcMaxChunkSize {
+@@ -65877,20 +65904,22 @@
+ 		return nil, err
+ 	}
+ 	dir := filepath.Join(s.root, snapshotPagesDir)
++	var scratch []byte
+ 	b := newMetadataTree(key, func(sum [32]byte, body []byte) error {
+ 		path := filepath.Join(dir, hex.EncodeToString(sum[:]))
+-		prior, err := readBoundedFile(path, metaPageLimit)
+-		if err == nil {
+-			if !bytes.Equal(prior, body) {
+-				return fmt.Errorf("%w: existing shared snapshot page differs", errSnapshotCorrupt)
+-			}
+-			return nil
++		same, err := exactImmutablePageFile(path, body, &scratch, metaPageLimit+1)
++		if os.IsNotExist(err) {
++			return writeFileDurable(filepath.Join(s.root, "tmp"), path, body)
+ 		}
+-		if !os.IsNotExist(err) {
++		if err != nil {
+ 			return err
+ 		}
+-		return writeFileDurable(filepath.Join(s.root, "tmp"), path, body)
++		if !same {
++			return fmt.Errorf("%w: existing shared snapshot page differs", errSnapshotCorrupt)
++		}
++		return nil
+ 	})
++
+ 	for _, e := range entries {
+ 		sum, err := decodeHexSHA256(e.ManifestSHA256)
+ 		if err != nil || !validSnapshotUUID(e.ManifestUUID) || e.Size < 0 {
+@@ -108120,7 +108149,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "ba57d49a624e83377ba3bf23aaeb125304329ba4b826f3c2e29f0de0576eb11d"
++const rgProducerSource = "c443c3c4549e3c7b2824aa51c456eeb55564d672350663a52ee40afe86708fc3"
+ 
+ // END rgProducerSource
+ 

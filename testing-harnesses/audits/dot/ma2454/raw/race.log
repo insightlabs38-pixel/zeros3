@@ -1,0 +1,15 @@
+=== RUN   TestMA2446MultipartPagePublication
+--- PASS: TestMA2446MultipartPagePublication (0.08s)
+=== RUN   TestMA2451SharedSnapshotPageNoOverwrite
+--- PASS: TestMA2451SharedSnapshotPageNoOverwrite (0.52s)
+=== RUN   TestFB10PartPageReplayAndReconciliation
+    zeros3_fb10_pages_test.go:118: native UploadPart verified 265 references in checkpoint and exact maintenance closure, then completed 16777216 bytes
+--- PASS: TestFB10PartPageReplayAndReconciliation (1.69s)
+=== RUN   TestFB11DeltaChangesOnly
+    zeros3_fb11_delta_test.go:121: 512-key v1 delta=224181 bytes, v2=1524, zero-change=527; changed=3 transferred manifests=2 reused payload refs=510
+--- PASS: TestFB11DeltaChangesOnly (0.61s)
+=== RUN   TestFB11SnapshotPagesAndPortableCompatibility
+    zeros3_fb11_test.go:181: reused 5 of 7 original pages and preserved exact portable bytes; corrupted page blocked GC
+--- PASS: TestFB11SnapshotPagesAndPortableCompatibility (0.32s)
+PASS
+ok  	zeros3	4.262s

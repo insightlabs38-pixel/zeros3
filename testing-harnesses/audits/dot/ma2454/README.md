@@ -1,0 +1,6 @@
+# MA2454: compose the optional immutable metadata page comparison patches
+
+Compose the independently qualified multipart page reuse (MA2446) and snapshot page compare scratch (MA2451). Share their identical exact-read logic rather than keep two similar buffered readers. Preserve per-caller reservation size, preexisting-file error labels, short/long/mismatch handling, cold writes, sync and authentic page bytes. Both feature gates remain unchanged. This is an optional maintenance bundle separate from the general multipart MA2438 patch. Success requires exact local reapplication and both feature families' individual golden and real reopen/maintenance coverage, plus targeted races and both Linux builds. No summed performance claims.
+
+## Verified composition
+Engine blob `724e5a9c1c20f1f235e42be3594fbedff57822ad`, SHA-256 `9bfedee099884377443324e384a891be5e59caa73b0b6f3526d6355ccc9bad3d`. Exact zero-fuzz patch reapplication, producer identity, 11 focused checks, five targeted race checks, both Linux builds. The multipart and snapshot test goldens match their immutable upstream blobs. Existing-file mismatch checks preserve the suspect file; native reopen, delta, proof and sweep behavior is exactly covered. MA2441 and MA2453 are the separate performance receipts; do not sum them or assume a new on-disk layout.
