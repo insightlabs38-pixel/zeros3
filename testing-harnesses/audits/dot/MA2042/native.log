@@ -1,0 +1,16 @@
+=== RUN   TestMA2042ConcurrentFirstSignedCacheOpen
+    ma2042_test.go:95: MA2042 row prior=0 readers=1 rep=0 opened_before_http=0 opened_first_http=1 signed_gets=1 signed_bytes=16384 elapsed_ns=1150556
+    ma2042_test.go:95: MA2042 row prior=0 readers=1 rep=1 opened_before_http=0 opened_first_http=1 signed_gets=1 signed_bytes=16384 elapsed_ns=981545
+    ma2042_test.go:95: MA2042 row prior=0 readers=8 rep=0 opened_before_http=0 opened_first_http=2 signed_gets=8 signed_bytes=131072 elapsed_ns=19545104
+    ma2042_test.go:95: MA2042 row prior=0 readers=8 rep=1 opened_before_http=0 opened_first_http=1 signed_gets=8 signed_bytes=131072 elapsed_ns=1991194
+    ma2042_test.go:95: MA2042 row prior=0 readers=16 rep=0 opened_before_http=0 opened_first_http=1 signed_gets=16 signed_bytes=262144 elapsed_ns=3643681
+    ma2042_test.go:95: MA2042 row prior=0 readers=16 rep=1 opened_before_http=0 opened_first_http=1 signed_gets=16 signed_bytes=262144 elapsed_ns=13531888
+    ma2042_test.go:95: MA2042 row prior=1024 readers=1 rep=0 opened_before_http=0 opened_first_http=1 signed_gets=1 signed_bytes=16384 elapsed_ns=8318143
+    ma2042_test.go:95: MA2042 row prior=1024 readers=1 rep=1 opened_before_http=0 opened_first_http=1 signed_gets=1 signed_bytes=16384 elapsed_ns=2412520
+    ma2042_test.go:95: MA2042 row prior=1024 readers=8 rep=0 opened_before_http=0 opened_first_http=2 signed_gets=8 signed_bytes=131072 elapsed_ns=3752015
+    ma2042_test.go:95: MA2042 row prior=1024 readers=8 rep=1 opened_before_http=0 opened_first_http=2 signed_gets=8 signed_bytes=131072 elapsed_ns=4089112
+    ma2042_test.go:95: MA2042 row prior=1024 readers=16 rep=0 opened_before_http=0 opened_first_http=2 signed_gets=16 signed_bytes=262144 elapsed_ns=7621407
+    ma2042_test.go:95: MA2042 row prior=1024 readers=16 rep=1 opened_before_http=0 opened_first_http=2 signed_gets=16 signed_bytes=262144 elapsed_ns=4736154
+--- PASS: TestMA2042ConcurrentFirstSignedCacheOpen (8.04s)
+PASS
+ok  	zeros3	8.054s
