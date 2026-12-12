@@ -1,0 +1,102 @@
+=== RUN   TestMA2408UploadListExact
+--- PASS: TestMA2408UploadListExact (3.02s)
+=== RUN   TestMA2408SignedUploadList
+=== RUN   TestMA2408SignedUploadList/1
+=== RUN   TestMA2408SignedUploadList/1/matrix
+=== RUN   TestMA2408SignedUploadList/1/matrix/fewer-than-max
+=== RUN   TestMA2408SignedUploadList/1/matrix/exactly-max
+=== RUN   TestMA2408SignedUploadList/1/matrix/max-plus-one
+=== RUN   TestMA2408SignedUploadList/1/matrix/default-max-uploads
+=== RUN   TestMA2408SignedUploadList/1/matrix/max-uploads-clamped-to-1000
+=== RUN   TestMA2408SignedUploadList/1/matrix/multiple-pages
+=== RUN   TestMA2408SignedUploadList/1/matrix/resume-between-keys
+=== RUN   TestMA2408SignedUploadList/1/matrix/resume-within-same-key-multiple-uploads
+=== RUN   TestMA2408SignedUploadList/1/matrix/marker-at-end
+=== RUN   TestMA2408SignedUploadList/1/matrix/marker-beyond-existing
+=== RUN   TestMA2408SignedUploadList/1/matrix/upload-id-marker-ignored-without-key-marker
+=== RUN   TestMA2408SignedUploadList/1/matrix/invalid-max-uploads
+=== RUN   TestMA2408SignedUploadList/1/matrix/invalid-max-uploads/abc
+=== RUN   TestMA2408SignedUploadList/1/matrix/invalid-max-uploads/-1
+=== RUN   TestMA2408SignedUploadList/1/matrix/max-uploads=0-is-a-valid-empty-page
+=== RUN   TestMA2408SignedUploadList/1/same-key
+=== RUN   TestMA2408SignedUploadList/1/common-prefix
+=== RUN   TestMA2408SignedUploadList/1/common-prefix/max-uploads-2-page-1
+=== RUN   TestMA2408SignedUploadList/1/common-prefix/max-uploads-2-page-1/page-2-resumes-at-a-z-only
+=== RUN   TestMA2408SignedUploadList/1/common-prefix/max-uploads-1-three-page-walk
+=== RUN   TestMA2408SignedUploadList/1/multichar
+=== RUN   TestMA2408SignedUploadList/1/restart
+=== RUN   TestMA2408SignedUploadList/2
+=== RUN   TestMA2408SignedUploadList/2/matrix
+=== RUN   TestMA2408SignedUploadList/2/matrix/fewer-than-max
+=== RUN   TestMA2408SignedUploadList/2/matrix/exactly-max
+=== RUN   TestMA2408SignedUploadList/2/matrix/max-plus-one
+=== RUN   TestMA2408SignedUploadList/2/matrix/default-max-uploads
+=== RUN   TestMA2408SignedUploadList/2/matrix/max-uploads-clamped-to-1000
+=== RUN   TestMA2408SignedUploadList/2/matrix/multiple-pages
+=== RUN   TestMA2408SignedUploadList/2/matrix/resume-between-keys
+=== RUN   TestMA2408SignedUploadList/2/matrix/resume-within-same-key-multiple-uploads
+=== RUN   TestMA2408SignedUploadList/2/matrix/marker-at-end
+=== RUN   TestMA2408SignedUploadList/2/matrix/marker-beyond-existing
+=== RUN   TestMA2408SignedUploadList/2/matrix/upload-id-marker-ignored-without-key-marker
+=== RUN   TestMA2408SignedUploadList/2/matrix/invalid-max-uploads
+=== RUN   TestMA2408SignedUploadList/2/matrix/invalid-max-uploads/abc
+=== RUN   TestMA2408SignedUploadList/2/matrix/invalid-max-uploads/-1
+=== RUN   TestMA2408SignedUploadList/2/matrix/max-uploads=0-is-a-valid-empty-page
+=== RUN   TestMA2408SignedUploadList/2/same-key
+=== RUN   TestMA2408SignedUploadList/2/common-prefix
+=== RUN   TestMA2408SignedUploadList/2/common-prefix/max-uploads-2-page-1
+=== RUN   TestMA2408SignedUploadList/2/common-prefix/max-uploads-2-page-1/page-2-resumes-at-a-z-only
+=== RUN   TestMA2408SignedUploadList/2/common-prefix/max-uploads-1-three-page-walk
+=== RUN   TestMA2408SignedUploadList/2/multichar
+=== RUN   TestMA2408SignedUploadList/2/restart
+--- PASS: TestMA2408SignedUploadList (0.06s)
+    --- PASS: TestMA2408SignedUploadList/1 (0.05s)
+        --- PASS: TestMA2408SignedUploadList/1/matrix (0.03s)
+            --- PASS: TestMA2408SignedUploadList/1/matrix/fewer-than-max (0.00s)
+            --- PASS: TestMA2408SignedUploadList/1/matrix/exactly-max (0.00s)
+            --- PASS: TestMA2408SignedUploadList/1/matrix/max-plus-one (0.00s)
+            --- PASS: TestMA2408SignedUploadList/1/matrix/default-max-uploads (0.00s)
+            --- PASS: TestMA2408SignedUploadList/1/matrix/max-uploads-clamped-to-1000 (0.00s)
+            --- PASS: TestMA2408SignedUploadList/1/matrix/multiple-pages (0.00s)
+            --- PASS: TestMA2408SignedUploadList/1/matrix/resume-between-keys (0.00s)
+            --- PASS: TestMA2408SignedUploadList/1/matrix/resume-within-same-key-multiple-uploads (0.00s)
+            --- PASS: TestMA2408SignedUploadList/1/matrix/marker-at-end (0.00s)
+            --- PASS: TestMA2408SignedUploadList/1/matrix/marker-beyond-existing (0.00s)
+            --- PASS: TestMA2408SignedUploadList/1/matrix/upload-id-marker-ignored-without-key-marker (0.00s)
+            --- PASS: TestMA2408SignedUploadList/1/matrix/invalid-max-uploads (0.00s)
+                --- PASS: TestMA2408SignedUploadList/1/matrix/invalid-max-uploads/abc (0.00s)
+                --- PASS: TestMA2408SignedUploadList/1/matrix/invalid-max-uploads/-1 (0.00s)
+            --- PASS: TestMA2408SignedUploadList/1/matrix/max-uploads=0-is-a-valid-empty-page (0.00s)
+        --- PASS: TestMA2408SignedUploadList/1/same-key (0.00s)
+        --- PASS: TestMA2408SignedUploadList/1/common-prefix (0.01s)
+            --- PASS: TestMA2408SignedUploadList/1/common-prefix/max-uploads-2-page-1 (0.00s)
+                --- PASS: TestMA2408SignedUploadList/1/common-prefix/max-uploads-2-page-1/page-2-resumes-at-a-z-only (0.00s)
+            --- PASS: TestMA2408SignedUploadList/1/common-prefix/max-uploads-1-three-page-walk (0.00s)
+        --- PASS: TestMA2408SignedUploadList/1/multichar (0.00s)
+        --- PASS: TestMA2408SignedUploadList/1/restart (0.00s)
+    --- PASS: TestMA2408SignedUploadList/2 (0.01s)
+        --- PASS: TestMA2408SignedUploadList/2/matrix (0.01s)
+            --- PASS: TestMA2408SignedUploadList/2/matrix/fewer-than-max (0.00s)
+            --- PASS: TestMA2408SignedUploadList/2/matrix/exactly-max (0.00s)
+            --- PASS: TestMA2408SignedUploadList/2/matrix/max-plus-one (0.00s)
+            --- PASS: TestMA2408SignedUploadList/2/matrix/default-max-uploads (0.00s)
+            --- PASS: TestMA2408SignedUploadList/2/matrix/max-uploads-clamped-to-1000 (0.00s)
+            --- PASS: TestMA2408SignedUploadList/2/matrix/multiple-pages (0.00s)
+            --- PASS: TestMA2408SignedUploadList/2/matrix/resume-between-keys (0.00s)
+            --- PASS: TestMA2408SignedUploadList/2/matrix/resume-within-same-key-multiple-uploads (0.00s)
+            --- PASS: TestMA2408SignedUploadList/2/matrix/marker-at-end (0.00s)
+            --- PASS: TestMA2408SignedUploadList/2/matrix/marker-beyond-existing (0.00s)
+            --- PASS: TestMA2408SignedUploadList/2/matrix/upload-id-marker-ignored-without-key-marker (0.00s)
+            --- PASS: TestMA2408SignedUploadList/2/matrix/invalid-max-uploads (0.00s)
+                --- PASS: TestMA2408SignedUploadList/2/matrix/invalid-max-uploads/abc (0.00s)
+                --- PASS: TestMA2408SignedUploadList/2/matrix/invalid-max-uploads/-1 (0.00s)
+            --- PASS: TestMA2408SignedUploadList/2/matrix/max-uploads=0-is-a-valid-empty-page (0.00s)
+        --- PASS: TestMA2408SignedUploadList/2/same-key (0.00s)
+        --- PASS: TestMA2408SignedUploadList/2/common-prefix (0.00s)
+            --- PASS: TestMA2408SignedUploadList/2/common-prefix/max-uploads-2-page-1 (0.00s)
+                --- PASS: TestMA2408SignedUploadList/2/common-prefix/max-uploads-2-page-1/page-2-resumes-at-a-z-only (0.00s)
+            --- PASS: TestMA2408SignedUploadList/2/common-prefix/max-uploads-1-three-page-walk (0.00s)
+        --- PASS: TestMA2408SignedUploadList/2/multichar (0.00s)
+        --- PASS: TestMA2408SignedUploadList/2/restart (0.00s)
+PASS
+ok  	zeros3	3.099s
