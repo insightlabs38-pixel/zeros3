@@ -1,0 +1,24 @@
+diff --git a/zeros3.go b/zeros3.go
+index 35aa81b31..c3352fa76 100644
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -44985,6 +44985,10 @@ func (s *Store) maintFitSpace(sel []packUsage, rep *MaintReport) []packUsage {
+ 	return kept
+ }
+ 
++// maintRawMinBenefit is the online pass's admission threshold for fully raw packs (F28 lab hook:
++// offline repack exposes it as -raw-min-benefit; online maintenance fixes it at archiveMinBenefit).
++var maintRawMinBenefit = archiveMinBenefit
++
+ // rawPassSampleBytes bounds the record payload a pass samples (DF72).
+ const rawPassSampleBytes = 4 << 20
+ 
+@@ -45020,7 +45024,7 @@ func (s *Store) maintScreenRaw(st *packState, live *liveSet, raw []packUsage, bl
+ 			smp = rawSample{blocks: blockLog + 1, saving: float32(f)}
+ 		}
+ 		s.maintRawSaving[id] = smp
+-		if u.gain = u.gainOf(float64(smp.saving)); float64(u.gain) >= archiveMinBenefit*float64(u.Size) {
++		if u.gain = u.gainOf(float64(smp.saving)); float64(u.gain) >= maintRawMinBenefit*float64(u.Size) {
+ 			keep = append(keep, u)
+ 			continue
+ 		}
