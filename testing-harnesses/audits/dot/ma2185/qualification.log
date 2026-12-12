@@ -1,0 +1,39 @@
+MA2185 standalone bounded repeated CDC pricing; run.exit=0
+144 proof envelope/layout rows identical; 54 exact signed responses.
+Focus:
+--- PASS: TestMA2053ReleaseEnvelopeAndLayout (7.12s)
+--- PASS: TestMA2063SignedReleaseLifecycle (2.40s)
+--- PASS: TestMA2135AuthorityTailAcrossRealGroupRollover (0.15s)
+--- PASS: TestAuthorityPlannerReusesPlansAndReverts (1.08s)
+--- PASS: TestAuthorityPlannerRepGroupsExact (1.74s)
+--- PASS: TestAuthorityStorageCostModelsAccountForRawChunks (0.01s)
+--- PASS: TestB9FrameScan (0.00s)
+--- PASS: TestB9GroupedLifecycle (0.33s)
+--- PASS: TestB9MixedLegacyAndGrouped (0.26s)
+--- PASS: TestB9ConcurrentGrouped (1.62s)
+--- PASS: TestB9ActiveGroupReclaimed (0.07s)
+--- PASS: TestDF45ProducerIdentity (3.79s)
+Race:
+--- PASS: TestMA2063SignedReleaseLifecycle (26.50s)
+--- PASS: TestMA2135AuthorityTailAcrossRealGroupRollover (1.71s)
+--- PASS: TestAuthorityPlannerReusesPlansAndReverts (6.32s)
+--- PASS: TestAuthorityPlannerRepGroupsExact (11.38s)
+--- PASS: TestAuthorityStorageCostModelsAccountForRawChunks (0.10s)
+--- PASS: TestB9FrameScan (0.02s)
+--- PASS: TestB9GroupedLifecycle (3.47s)
+--- PASS: TestB9MixedLegacyAndGrouped (2.83s)
+--- PASS: TestB9ConcurrentGrouped (2.07s)
+--- PASS: TestB9ActiveGroupReclaimed (0.14s)
+Linux builds:
+amd64 3a70a74c3c06e48bea2cdac03d3eae9e2b4bc1f8877b93cf0c6948244ab84524
+arm64 b5afe74f27b0f080e4960721af22587b3d870d28a1d272f63801abb821ff8bea
+Fresh pinned application:
+patching file zeros3.go
+3620eead09dc91f0b4d68061a0d82bad888990aa
+Raw log SHA-256:
+dfe1ab4a890a6b4272d704bddb0dda81699f22904068f6a0f25f4b121e427bcc  raw/focus.log
+16fd13cd4471edca93318157ce8bd544f5e84075ece47e60d08998e59a3731c6  raw/race.log
+c0c5b22cbf8013738f71b2bd69ff7b9ab5994ab1948703bf67d760ce2dbbe71d  raw/build-amd64.log
+a80ff861bb0e3540e7df2d8fa849296178024d91b2165c3ace1c547a95cdb240  raw/build-arm64.log
+002ad83a9e4187f97b0ad10ae0b001686f05604336911c7487ff6518d38d3fca  raw/portable-stage.log
+2a1e499e141d09976cdc9124fd71965f09915bd29a0a486da8d484e7fd5e5232  raw/producer.log

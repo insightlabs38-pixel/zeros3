@@ -1,0 +1,48 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -106321,7 +106321,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1846deaba79b5fff27f7c0ade19d4e17e67963ab8bb0393ab9aa49a15bcc88fd"
++const rgProducerSource = "99e16a5b65cc54ccf0abe962f6dd9156275d222e670d94cb86516e0f25347397"
+ 
+ // END rgProducerSource
+ 
+@@ -107033,12 +107033,35 @@
+ func (g *rgGraph) chunkPrices(nd *rgNode, data []byte) []int64 {
+ 	out := make([]int64, len(nd.obj.man.Chunks))
+ 	var off int64
++	// Missing repeated chunks often appear within one manifest. Keep a
++	// bounded history for that pass, without a map or persistent cache.
++	type priceHistoryEntry struct {
++		key   authPiece
++		off   int64
++		index int
++		valid bool
++	}
++	var history [16]priceHistoryEntry
++	useHistory := len(nd.obj.man.Chunks) >= 8
+ 	for k, c := range nd.obj.man.Chunks {
+ 		out[k] = -1
+ 		sum, err := decodeHexSHA256(c.SHA256)
+ 		if _, held := g.cid[sum]; err == nil && !held && off+c.Length <= int64(len(data)) {
+ 			if n, err := g.s.casStat(sum); err != nil || n != c.Length {
+-				out[k] = packPriceLen(data[off:off+c.Length]) + packRecordBytes
++				part := data[off : off+c.Length]
++				if useHistory {
++					slot := sum[0] & 15
++					key := authPiece{sum, c.Length}
++					prev := history[slot]
++					if prev.valid && prev.key == key && bytes.Equal(part, data[prev.off:prev.off+c.Length]) {
++						out[k] = out[prev.index]
++					} else {
++						out[k] = packPriceLen(part) + packRecordBytes
++						history[slot] = priceHistoryEntry{key, off, k, true}
++					}
++				} else {
++					out[k] = packPriceLen(part) + packRecordBytes
++				}
+ 			}
+ 		}
+ 		off += c.Length
