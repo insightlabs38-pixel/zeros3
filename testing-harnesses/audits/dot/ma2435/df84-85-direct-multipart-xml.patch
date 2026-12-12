@@ -1,0 +1,126 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -31147,7 +31147,50 @@
+ 	return append(b, "</CompleteMultipartUploadResult>"...)
+ }
+ 
+-func (r listPartsResult) appendXML(b []byte) []byte {
++func (r listPartsResult) appendCapturedParts(page listPartsPage) []byte {
++	// One ordinary row is under 184 bytes; escaped tags can grow normally.
++	b := r.appendPartsHeader(make([]byte, 0, 512+len(page.parts)*184))
++	for _, p := range page.parts {
++		b = append(b, "<Part>"...)
++		b = xmlAppendInt(b, "PartNumber", int64(p.partNumber))
++		b = append(b, "<LastModified>"...)
++		b = appendISO8601(b, p.uploadedAt)
++		b = append(b, "</LastModified>"...)
++		b = xmlAppendETag(b, p.etag)
++		b = xmlAppendInt(b, "Size", p.size)
++		b = append(b, "</Part>"...)
++	}
++	return append(b, "</ListPartsResult>"...)
++}
++
++func (r listMultipartUploadsResult) appendCapturedUploads(page listMultipartUploadsPage) []byte {
++	// A byte-length hint is cheap; the existing escaping code remains the
++	// authority for plain and escaped variable-width fields and grows as needed.
++	size := 512
++	for _, u := range page.uploads {
++		size += 96 + len(u.key) + len(u.uploadID)
++	}
++	for _, prefix := range page.commonPrefixes {
++		size += 45 + len(prefix)
++	}
++	b := r.appendUploadsHeader(make([]byte, 0, size))
++	for _, u := range page.uploads {
++		b = append(b, "<Upload>"...)
++		b = xmlAppendElem(b, "Key", u.key)
++		b = xmlAppendElem(b, "UploadId", u.uploadID)
++		b = append(b, "<Initiated>"...)
++		b = appendISO8601(b, u.createdAt)
++		b = append(b, "</Initiated></Upload>"...)
++	}
++	for _, prefix := range page.commonPrefixes {
++		b = append(b, "<CommonPrefixes>"...)
++		b = xmlAppendElem(b, "Prefix", prefix)
++		b = append(b, "</CommonPrefixes>"...)
++	}
++	return append(b, "</ListMultipartUploadsResult>"...)
++}
++
++func (r listPartsResult) appendPartsHeader(b []byte) []byte {
+ 	b = append(b, xml.Header+"<ListPartsResult>"...)
+ 	b = xmlAppendElem(b, "Bucket", r.Bucket)
+ 	b = xmlAppendElem(b, "Key", r.Key)
+@@ -31156,6 +31199,11 @@
+ 	b = xmlAppendInt(b, "NextPartNumberMarker", int64(r.NextPartNumberMarker))
+ 	b = xmlAppendInt(b, "MaxParts", int64(r.MaxParts))
+ 	b = xmlAppendBool(b, "IsTruncated", r.IsTruncated)
++	return b
++}
++
++func (r listPartsResult) appendXML(b []byte) []byte {
++	b = r.appendPartsHeader(b)
+ 	for _, p := range r.Part {
+ 		b = append(b, "<Part>"...)
+ 		b = xmlAppendInt(b, "PartNumber", int64(p.PartNumber))
+@@ -31167,7 +31215,7 @@
+ 	return append(b, "</ListPartsResult>"...)
+ }
+ 
+-func (r listMultipartUploadsResult) appendXML(b []byte) []byte {
++func (r listMultipartUploadsResult) appendUploadsHeader(b []byte) []byte {
+ 	b = append(b, xml.Header+"<ListMultipartUploadsResult>"...)
+ 	b = xmlAppendElem(b, "Bucket", r.Bucket)
+ 	b = xmlAppendElem(b, "KeyMarker", r.KeyMarker)
+@@ -31180,6 +31228,11 @@
+ 	}
+ 	b = xmlAppendInt(b, "MaxUploads", int64(r.MaxUploads))
+ 	b = xmlAppendBool(b, "IsTruncated", r.IsTruncated)
++	return b
++}
++
++func (r listMultipartUploadsResult) appendXML(b []byte) []byte {
++	b = r.appendUploadsHeader(b)
+ 	for _, u := range r.Upload {
+ 		b = append(b, "<Upload>"...)
+ 		b = xmlAppendElem(b, "Key", u.Key)
+@@ -35399,13 +35452,7 @@
+ 		MaxParts:             maxParts,
+ 		IsTruncated:          page.truncated,
+ 	}
+-	for _, p := range page.parts {
+-		result.Part = append(result.Part, partXML{
+-			PartNumber: p.partNumber, LastModified: iso8601(p.uploadedAt),
+-			ETag: `"` + p.etag + `"`, Size: p.size,
+-		})
+-	}
+-	writeXML(w, http.StatusOK, result)
++	writeXMLBody(w, http.StatusOK, result.appendCapturedParts(page))
+ }
+ 
+ func (srv *Server) handleAbortMultipartUpload(w http.ResponseWriter, bucket, key, uploadID string) {
+@@ -35434,13 +35481,7 @@
+ 		Prefix: prefix, Delimiter: delimiter,
+ 		MaxUploads: maxUploads, IsTruncated: page.truncated,
+ 	}
+-	for _, up := range page.uploads {
+-		result.Upload = append(result.Upload, uploadXML{Key: up.key, UploadId: up.uploadID, Initiated: iso8601(up.createdAt)})
+-	}
+-	for _, cp := range page.commonPrefixes {
+-		result.CommonPrefixes = append(result.CommonPrefixes, xmlCommonPrefix{Prefix: cp})
+-	}
+-	writeXML(w, http.StatusOK, result)
++	writeXMLBody(w, http.StatusOK, result.appendCapturedUploads(page))
+ }
+ 
+ // handleCompleteMultipartUpload verifies an x-amz-checksum-<algo> header as
+@@ -108120,7 +108161,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "ba57d49a624e83377ba3bf23aaeb125304329ba4b826f3c2e29f0de0576eb11d"
++const rgProducerSource = "2124252a416ee9b725bdd8670065f3c5421b9bab296e6e37c8ecd8620f6a7d74"
+ 
+ // END rgProducerSource
+ 
