@@ -1,0 +1,33 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -37315,6 +37315,10 @@
+ 	jEnd  int64 // the journal is validated up to here: later frames may be in flight
+ }
+ 
++// typedRootClosure (F30 lab seam) reports every record a typed root names.
++// handled is false for an ordinary object.
++var typedRootClosure func(s *Store, bucket string, root [32]byte, add func(sum [32]byte, n int64)) (handled bool, err error)
++
+ func (s *Store) reachabilityScanOpts(o reachOpts) (reachabilityResult, error) {
+ 	deep, obs := o.deep, o.obs
+ 	res := reachabilityResult{
+@@ -37632,6 +37636,19 @@
+ 				rctx.observe(st.uuid, manifestV1{ObjectSHA256: v.objSHA, TotalLength: v.total}, func(chunks []chunkRef) {
+ 					want(st.scope, st.bucket, st.key, nil, chunks, true)
+ 				})
++				// F30 lab: a typed root's record names further records (map
++				// nodes, data, logs). Its closure is live with it; a closure that
++				// cannot be walked makes the scan unsafe for deletion.
++				if typedRootClosure != nil && len(v.ends) == 1 {
++					var cl []chunkRef
++					if handled, cerr := typedRootClosure(s, st.bucket, [32]byte(v.sums[:32]), func(sum [32]byte, n int64) {
++						cl = append(cl, chunkRef{SHA256: hex.EncodeToString(sum[:]), Length: n})
++					}); handled && cerr != nil {
++						res.addIssue("corrupt", st.subject(), "typed root closure: "+cerr.Error())
++					} else if handled {
++						want(st.scope, st.bucket, st.key, nil, cl, true)
++					}
++				}
+ 			}
+ 			if st.kind == stepManifest {
+ 				if refs[st.aux]--; refs[st.aux] == 0 && !o.keepManifests {
