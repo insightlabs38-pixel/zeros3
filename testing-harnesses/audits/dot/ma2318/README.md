@@ -1,6 +1,6 @@
 # MA2318: actual range-cache candidate at equal cache budget
 
-Tests the MA2317 candidate at DF82/83 0796cc9ed88035b0f0ab2eb330faddd6a65dd936. One Boolean disables the reservation before store open for both controls; otherwise candidate code is unchanged. Served bytes, exact signed statuses and applicable range headers were checked against original fixture data. Underlying backend is the 100 Mbit/s shaped loopback fixture, not a WAN/cloud measurement. nginx and zstd releases; three interleaved repetitions, candidate plus two stock labels, 2 and 8 MiB total cache, five waves of 48 reads per cell, eight clients. Disk cache disabled. 25,920 responses matched.
+Tests the MA2317 candidate at DF82/83 0796cc9ed88035b0f0ab2eb330faddd6a65dd936. One Boolean disables the reservation before store open for both controls; otherwise candidate code is unchanged. Served bytes, exact signed statuses were checked against original fixture data. Underlying backend is the 100 Mbit/s shaped loopback fixture, not a WAN/cloud measurement. nginx and zstd releases; three interleaved repetitions, candidate plus two stock labels, 2 and 8 MiB total cache, five waves of 48 reads per cell, eight clients. Disk cache disabled. 25,920 responses matched.
 
 | Trace | Remote bytes saved | Remote GETs saved | Cumulative wall saved |
 | --- | ---: | ---: | ---: |

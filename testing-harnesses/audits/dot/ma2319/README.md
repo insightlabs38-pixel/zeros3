@@ -1,0 +1,7 @@
+# MA2319: borrow the immutable run's page pointers
+
+The remote fill loop already splits consecutive owned indices into runs, including after disk hits have removed some indices. Borrowing that contiguous span of the supplied pointer list avoids one pointer-slice allocation per fill run. This does not change per-page byte ownership or hashing. The experiment exercised the memory-only variant; persistent disk-gap concurrency was not separately qualified because the candidate did not clear performance screening.
+
+Two pinned release families (nginx and curl), 1 and 8 clients, cold/warm 4 KiB and whole-object reads, 1 Gbit/s shaped loopback, six interleaved repetitions and two stock labels. All 13,824 signed statuses and response bodies matched. Transfer bytes matched at paired medians; curl eight-client cold whole reads had a small GET-count variation with the same bytes. Allocation counts improved by less than 1% in the strongest cold lane, and the smaller candidate did not provide a consistent speedup. Do not select it independently or interpret noisy warm timings as a decoder effect.
+
+Reproduce with the pinned DF82/83 launcher and `bash ma2319/run.sh`. Raw receipt: concatenate `raw/native.log.gz.b64.part-*` in lexical order, decode base64 and gunzip, then check `raw/native.log.sha256`. `python3 ma2319/analyze.py ma2319/raw/native.log` verifies the test matrix; ratios are candidate/base 0, candidate/base 2, and base 2/base 0.
