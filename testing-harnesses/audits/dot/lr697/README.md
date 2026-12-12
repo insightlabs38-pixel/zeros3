@@ -1,0 +1,7 @@
+# LR697: Reuse verified metadata without broadening what it can authorize
+
+- [Zhang et al., FAST '26, SkySync](https://www.usenix.org/conference/fast26/presentation/zhang-zhihao): checksum/digest metadata already maintained by storage can reduce work in another layer. In ZeroS3's offload planner the upstream liveness scan already provides the exact binary tables; MA2215 and MA2217 preserve that representation rather than produce a redundant string view. This does not change hash strength or authorize using unverified data.
+- [Pan et al., FAST '25, GogetaFS](https://www.usenix.org/conference/fast25/presentation/pan): metadata duplication can be a measurable standalone cost after data-path changes. MA2215 holds payload and report/cohort grouping fixed and toggles live-set materialization and root-digest observation separately. MA2216 checks actual bundles, stubs, sidecars, and signed reopen, not just an isolated scan.
+- [Levi et al., FAST '24, IDEA](https://www.usenix.org/conference/fast24/presentation/levi): logical multiplicity and physical placement call for different indexing work. The relevant hypothesis is that a manifest-only operation need not visit all physical data records; MA2220 tests this against actual inline and external manifests. Do not transplant the term index or infer the same performance magnitude.
+
+These papers motivate scoped, verified data reuse. Root ordering, authentication, digest identity, protected metadata, and persistent formats remain constraints, not tuning knobs.

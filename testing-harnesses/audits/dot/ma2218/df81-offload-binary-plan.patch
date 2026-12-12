@@ -1,0 +1,117 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -37287,6 +37287,9 @@
+ type reachOpts struct {
+ 	deep bool
+ 	obs  rootObserver
++	// manifestObserver receives the same ordered, validated root stream as
++	// obs, but can consume the decoded binary digests without hex conversion.
++	manifestObserver func(rootScope, string, string, *reachManifest, []chunkRef)
+ 	// cur, when set, hears about every current root once, after its manifest was
+ 	// judged: m is the decoded manifest when the root is sound, nil with a reason
+ 	// when its manifest could not be read, did not match the recorded digest or
+@@ -37357,7 +37360,7 @@
+ 	if err != nil {
+ 		return reachabilityResult{}, err
+ 	}
+-	if obs != nil {
++	if obs != nil || o.manifestObserver != nil {
+ 		sort.Slice(curObjs, func(i, j int) bool {
+ 			return cmp.Or(cmp.Compare(curObjs[i].bucket, curObjs[j].bucket), cmp.Compare(curObjs[i].key, curObjs[j].key)) < 0
+ 		})
+@@ -37381,7 +37384,7 @@
+ 	} else {
+ 		uploads = s.snapshotUploads()
+ 	}
+-	if obs != nil {
++	if obs != nil || o.manifestObserver != nil {
+ 		sort.Slice(uploads, func(i, j int) bool {
+ 			a, b := uploads[i], uploads[j]
+ 			return cmp.Or(cmp.Compare(a.bucket, b.bucket), cmp.Compare(a.key, b.key), cmp.Compare(a.uploadID, b.uploadID)) < 0
+@@ -37427,7 +37430,7 @@
+ 	if err != nil {
+ 		return reachabilityResult{}, err
+ 	}
+-	if obs != nil { // newest retained version first
++	if obs != nil || o.manifestObserver != nil { // newest retained version first
+ 		sort.Slice(histObjs, func(i, j int) bool {
+ 			a, b := histObjs[i], histObjs[j]
+ 			return cmp.Or(cmp.Compare(a.bucket, b.bucket), cmp.Compare(a.key, b.key), cmp.Compare(b.entry.seq, a.entry.seq)) < 0
+@@ -37527,6 +37530,9 @@
+ 				}
+ 				add([32]byte(m.sums[i*32:i*32+32]), m.ends[i]-prev)
+ 			}
++			if o.manifestObserver != nil {
++				o.manifestObserver(scope, bucket, key, m, refs)
++			}
+ 			if obs != nil {
+ 				obs(scope, bucket, key, m.chunkRefs())
+ 			}
+@@ -37537,6 +37543,9 @@
+ 				add(d, c.Length)
+ 			}
+ 		}
++		if o.manifestObserver != nil {
++			o.manifestObserver(scope, bucket, key, m, refs)
++		}
+ 		if obs != nil {
+ 			obs(scope, bucket, key, refs)
+ 		}
+@@ -51041,16 +51050,12 @@
+ 	// bundle, so deleting or pruning keys retires whole bundles.
+ 	st := s.packSnap()
+ 	owners := map[int32]map[string]struct{}{}
+-	rr, err := s.computeReachabilityObserved(false, func(scope rootScope, bucket, key string, chunks []chunkRef) {
++	rr, err := s.reachabilityScanOpts(reachOpts{manifestObserver: func(scope rootScope, bucket, key string, m *reachManifest, refs []chunkRef) {
+ 		root := fmt.Sprint(scope) + "\x00" + bucket + "\x00" + key
+-		for _, c := range chunks {
+-			sum, err := decodeHexSHA256(c.SHA256)
+-			if err != nil {
+-				continue
+-			}
++		add := func(sum [32]byte) {
+ 			loc, ok := st.lookup(sum)
+ 			if !ok || st.packs[loc.pack].tier != tierCold {
+-				continue
++				return
+ 			}
+ 			set := owners[loc.pack]
+ 			if set == nil {
+@@ -51061,7 +51066,18 @@
+ 				set[root] = struct{}{}
+ 			}
+ 		}
+-	})
++		if m != nil {
++			for i := range m.ends {
++				add([32]byte(m.sums[i*32 : i*32+32]))
++			}
++		} else {
++			for _, c := range refs {
++				if sum, err := decodeHexSHA256(c.SHA256); err == nil {
++					add(sum)
++				}
++			}
++		}
++	}})
+ 	if err != nil {
+ 		return rep, err
+ 	}
+@@ -51069,7 +51085,7 @@
+ 		return rep, errors.New("remote offload: the live set is incomplete; run verify")
+ 	}
+ 	metadata := map[string]bool{}
+-	for _, u := range s.packUsages(rr.live()) {
++	for _, u := range s.packUsagesLive(rr.liveSet()) {
+ 		if u.LiveManifestRecords > 0 {
+ 			metadata[u.ID] = true
+ 		}
+@@ -106321,7 +106337,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1846deaba79b5fff27f7c0ade19d4e17e67963ab8bb0393ab9aa49a15bcc88fd"
++const rgProducerSource = "bd640ab399191dae23aa41f59e9e97771ee3ae6fd2d50497234a67cd53583254"
+ 
+ // END rgProducerSource
+ 
