@@ -1,0 +1,64 @@
+=== RUN   TestMA2294SparseCover
+=== RUN   TestMA2294SparseCover/json-cold
+    ma2294_test.go:125: MA2294 row lane=json-cold rep=0 mode=0 contexts=1 alloc=4730384 cpu=15116000 retained=250792 slots=0
+    ma2294_test.go:125: MA2294 row lane=json-cold rep=0 mode=1 contexts=1 alloc=2633232 cpu=12295000 retained=259560 slots=262144
+    ma2294_test.go:125: MA2294 row lane=json-cold rep=0 mode=2 contexts=1 alloc=4730384 cpu=13145000 retained=259432 slots=0
+    ma2294_test.go:125: MA2294 row lane=json-cold rep=1 mode=1 contexts=1 alloc=2633232 cpu=10566000 retained=259560 slots=262144
+    ma2294_test.go:125: MA2294 row lane=json-cold rep=1 mode=2 contexts=1 alloc=4730384 cpu=12097000 retained=259432 slots=0
+    ma2294_test.go:125: MA2294 row lane=json-cold rep=1 mode=0 contexts=1 alloc=4730384 cpu=10551000 retained=259560 slots=0
+    ma2294_test.go:125: MA2294 row lane=json-cold rep=2 mode=2 contexts=1 alloc=4730384 cpu=12445000 retained=259560 slots=0
+    ma2294_test.go:125: MA2294 row lane=json-cold rep=2 mode=0 contexts=1 alloc=4730384 cpu=13352000 retained=259560 slots=0
+    ma2294_test.go:125: MA2294 row lane=json-cold rep=2 mode=1 contexts=1 alloc=2633232 cpu=11970000 retained=259560 slots=262144
+    ma2294_test.go:125: MA2294 row lane=json-cold rep=3 mode=0 contexts=1 alloc=4730384 cpu=14713000 retained=259432 slots=0
+    ma2294_test.go:125: MA2294 row lane=json-cold rep=3 mode=1 contexts=1 alloc=2633232 cpu=11429000 retained=259560 slots=262144
+    ma2294_test.go:125: MA2294 row lane=json-cold rep=3 mode=2 contexts=1 alloc=4730384 cpu=13235000 retained=259432 slots=0
+    ma2294_test.go:125: MA2294 row lane=json-cold rep=4 mode=1 contexts=1 alloc=2633232 cpu=12481000 retained=259560 slots=262144
+    ma2294_test.go:125: MA2294 row lane=json-cold rep=4 mode=2 contexts=1 alloc=4730384 cpu=12294000 retained=259432 slots=0
+    ma2294_test.go:125: MA2294 row lane=json-cold rep=4 mode=0 contexts=1 alloc=4730384 cpu=14546000 retained=259560 slots=0
+    ma2294_test.go:125: MA2294 row lane=json-cold rep=5 mode=2 contexts=1 alloc=4730384 cpu=15480000 retained=259560 slots=0
+    ma2294_test.go:125: MA2294 row lane=json-cold rep=5 mode=0 contexts=1 alloc=4730384 cpu=12217000 retained=259560 slots=0
+    ma2294_test.go:125: MA2294 row lane=json-cold rep=5 mode=1 contexts=1 alloc=2633232 cpu=12469000 retained=259560 slots=262144
+=== RUN   TestMA2294SparseCover/json-warm
+    ma2294_test.go:125: MA2294 row lane=json-warm rep=0 mode=0 contexts=12 alloc=56025408 cpu=125109000 retained=259424 slots=0
+    ma2294_test.go:125: MA2294 row lane=json-warm rep=0 mode=1 contexts=12 alloc=30859584 cpu=128722000 retained=259912 slots=3145728
+    ma2294_test.go:125: MA2294 row lane=json-warm rep=0 mode=2 contexts=12 alloc=56025408 cpu=136354000 retained=259784 slots=0
+    ma2294_test.go:125: MA2294 row lane=json-warm rep=1 mode=1 contexts=12 alloc=30859584 cpu=126712000 retained=259912 slots=3145728
+    ma2294_test.go:125: MA2294 row lane=json-warm rep=1 mode=2 contexts=12 alloc=56025408 cpu=129296000 retained=259784 slots=0
+    ma2294_test.go:125: MA2294 row lane=json-warm rep=1 mode=0 contexts=12 alloc=56025408 cpu=125933000 retained=259912 slots=0
+    ma2294_test.go:125: MA2294 row lane=json-warm rep=2 mode=2 contexts=12 alloc=56025408 cpu=117213000 retained=259912 slots=0
+    ma2294_test.go:125: MA2294 row lane=json-warm rep=2 mode=0 contexts=12 alloc=56025408 cpu=128691000 retained=259912 slots=0
+    ma2294_test.go:125: MA2294 row lane=json-warm rep=2 mode=1 contexts=12 alloc=30859584 cpu=181365000 retained=259912 slots=3145728
+    ma2294_test.go:125: MA2294 row lane=json-warm rep=3 mode=0 contexts=12 alloc=56025408 cpu=600926000 retained=259784 slots=0
+    ma2294_test.go:125: MA2294 row lane=json-warm rep=3 mode=1 contexts=12 alloc=30865160 cpu=156967000 retained=265488 slots=3145728
+    ma2294_test.go:125: MA2294 row lane=json-warm rep=3 mode=2 contexts=12 alloc=56025520 cpu=147650000 retained=259896 slots=0
+    ma2294_test.go:125: MA2294 row lane=json-warm rep=4 mode=1 contexts=12 alloc=30859584 cpu=144069000 retained=259912 slots=3145728
+    ma2294_test.go:125: MA2294 row lane=json-warm rep=4 mode=2 contexts=12 alloc=56025408 cpu=162310000 retained=259784 slots=0
+    ma2294_test.go:125: MA2294 row lane=json-warm rep=4 mode=0 contexts=12 alloc=56025408 cpu=139220000 retained=259912 slots=0
+    ma2294_test.go:125: MA2294 row lane=json-warm rep=5 mode=2 contexts=12 alloc=56025408 cpu=136135000 retained=259912 slots=0
+    ma2294_test.go:125: MA2294 row lane=json-warm rep=5 mode=0 contexts=12 alloc=56025408 cpu=141188000 retained=259912 slots=0
+    ma2294_test.go:125: MA2294 row lane=json-warm rep=5 mode=1 contexts=12 alloc=30859584 cpu=148129000 retained=259912 slots=3145728
+=== RUN   TestMA2294SparseCover/tar-smallfiles
+    ma2294_test.go:125: MA2294 row lane=tar-smallfiles rep=0 mode=0 contexts=0 alloc=4551664 cpu=11125000 retained=264896 slots=0
+    ma2294_test.go:125: MA2294 row lane=tar-smallfiles rep=0 mode=1 contexts=0 alloc=881648 cpu=1798000 retained=265256 slots=65536
+    ma2294_test.go:125: MA2294 row lane=tar-smallfiles rep=0 mode=2 contexts=0 alloc=4551664 cpu=4190000 retained=265256 slots=0
+    ma2294_test.go:125: MA2294 row lane=tar-smallfiles rep=1 mode=1 contexts=0 alloc=881648 cpu=1732000 retained=265256 slots=65536
+    ma2294_test.go:125: MA2294 row lane=tar-smallfiles rep=1 mode=2 contexts=0 alloc=4551664 cpu=10225000 retained=265256 slots=0
+    ma2294_test.go:125: MA2294 row lane=tar-smallfiles rep=1 mode=0 contexts=0 alloc=4551664 cpu=3741000 retained=265256 slots=0
+    ma2294_test.go:125: MA2294 row lane=tar-smallfiles rep=2 mode=2 contexts=0 alloc=4551664 cpu=3830000 retained=265256 slots=0
+    ma2294_test.go:125: MA2294 row lane=tar-smallfiles rep=2 mode=0 contexts=0 alloc=4551664 cpu=4575000 retained=265256 slots=0
+    ma2294_test.go:125: MA2294 row lane=tar-smallfiles rep=2 mode=1 contexts=0 alloc=881648 cpu=1867000 retained=265256 slots=65536
+    ma2294_test.go:125: MA2294 row lane=tar-smallfiles rep=3 mode=0 contexts=0 alloc=4551664 cpu=6873000 retained=265256 slots=0
+    ma2294_test.go:125: MA2294 row lane=tar-smallfiles rep=3 mode=1 contexts=0 alloc=881648 cpu=2209000 retained=265256 slots=65536
+    ma2294_test.go:125: MA2294 row lane=tar-smallfiles rep=3 mode=2 contexts=0 alloc=4551664 cpu=5989000 retained=265256 slots=0
+    ma2294_test.go:125: MA2294 row lane=tar-smallfiles rep=4 mode=1 contexts=0 alloc=881648 cpu=1762000 retained=265256 slots=65536
+    ma2294_test.go:125: MA2294 row lane=tar-smallfiles rep=4 mode=2 contexts=0 alloc=4551664 cpu=5196000 retained=265256 slots=0
+    ma2294_test.go:125: MA2294 row lane=tar-smallfiles rep=4 mode=0 contexts=0 alloc=4551664 cpu=7442000 retained=265256 slots=0
+    ma2294_test.go:125: MA2294 row lane=tar-smallfiles rep=5 mode=2 contexts=0 alloc=4551664 cpu=4189000 retained=265256 slots=0
+    ma2294_test.go:125: MA2294 row lane=tar-smallfiles rep=5 mode=0 contexts=0 alloc=4551664 cpu=5476000 retained=265256 slots=0
+    ma2294_test.go:125: MA2294 row lane=tar-smallfiles rep=5 mode=1 contexts=0 alloc=881648 cpu=1870000 retained=265256 slots=65536
+--- PASS: TestMA2294SparseCover (3.35s)
+    --- PASS: TestMA2294SparseCover/json-cold (0.25s)
+    --- PASS: TestMA2294SparseCover/json-warm (2.80s)
+    --- PASS: TestMA2294SparseCover/tar-smallfiles (0.11s)
+PASS
+ok  	zeros3	3.364s
