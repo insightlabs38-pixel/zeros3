@@ -1,0 +1,38 @@
+=== RUN   TestMA1710OffloadManifestProtection
+=== RUN   TestMA1710OffloadManifestProtection/packed-meta-false
+    ma1710_test.go:58: MA1710 exact: packed=false metadata=0 candidates=1 signed=3
+=== RUN   TestMA1710OffloadManifestProtection/packed-meta-true
+    ma1710_test.go:58: MA1710 exact: packed=true metadata=1 candidates=0 signed=3
+--- PASS: TestMA1710OffloadManifestProtection (0.13s)
+    --- PASS: TestMA1710OffloadManifestProtection/packed-meta-false (0.09s)
+    --- PASS: TestMA1710OffloadManifestProtection/packed-meta-true (0.04s)
+=== RUN   TestDF22RemoteOffloadReadRecallCollect
+    zeros3_df22_remote_test.go:156: offload: {DryRun:false KeptMetadata:1 Packs:16 Objects:10 Bundles:4 PackBytes:16917531 ObjectBytes:16918681 VerifyBytes:16918681 StubBytes:131072 PendingPacks:0 PendingBytes:0 Remote:{Gets:26 GetBytes:18072508 Puts:10 PutBytes:16918681 Heads:10 Deletes:0 Lists:0 Posts:0 Retries:0 Failures:0 PageHits:0 PageMisses:0 Evictions:0 PrefetchPages:0 Waits:0 Invalidated:0 CacheBytes:0 LinkRTTms:1.191561305101468 LinkMBps:294.4509555074338 DiskHits:0 DiskMisses:0 DiskWrites:0 DiskCorrupt:0 DiskEvictions:0 DiskSkips:0 DiskBytes:0}}
+--- PASS: TestDF22RemoteOffloadReadRecallCollect (3.43s)
+=== RUN   TestDF22RemoteRetireThroughGC
+    zeros3_df22_remote_test.go:488: gc: {JournalSeal:<nil> Applied:true RecordGroups:<nil> CurrentRootCount:0 HistoricalRootCount:0 MultipartRootCount:0 SnapshotRootCount:0 LiveSetOK:true Issues:[] Damage: ChunksScanned:0 ChunksReachable:0 ChunksUnreachable:0 ManifestsScanned:0 ManifestsUnreachable:0 RepresentationOrphanRoots:0 RepresentationRootsDeleted:0 AuthorityOrphanBodies:0 AuthorityBodiesDeleted:0 ReachablePayloadBytes:0 ReclaimablePayloadBytes:0 ReclaimableDiskBytes:8705678 PackSummary:{PackCount:10 PackedChunkCount:153 PackFileBytes:8705678 PackedLiveManifestRecords:0 OpenSegments:0 OpenSegmentBytes:0 OpenSegmentRecords:0 PackedRawRecords:153 PackedCompressedRecs:0 PackedLogicalBytes:8694474 PackedStoredBytes:8694474 PackCompressionSaved:0 PackCompressionRatio:1 PackedLiveChunkCount:0 PackedLiveBytes:0 PackedLiveLogicalBytes:0 PackedDeadChunkCount:153 PackedDeadBytes:8694474 PacksFullyDead:10 PacksPartiallyDead:0 PackUtilization:0 PackWholeReclaimBytes:8705678 PackRepackReclaimBytes:0} ChunksDeleted:0 ManifestsDeleted:0 PacksDeleted:10 BytesDeleted:8705678}
+--- PASS: TestDF22RemoteRetireThroughGC (1.16s)
+=== RUN   TestTier_LifecycleCompactMoveReads
+2026/12/11 19:02:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/11 19:02:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/11 19:02:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/11 19:02:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/11 19:02:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/11 19:02:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/11 19:02:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/11 19:02:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/11 19:02:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/11 19:02:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/11 19:02:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/11 19:02:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/11 19:02:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/11 19:02:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/11 19:02:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/11 19:02:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/11 19:02:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/11 19:02:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/11 19:02:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/11 19:02:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestTier_LifecycleCompactMoveReads (1.55s)
+PASS
+ok  	zeros3	7.303s
