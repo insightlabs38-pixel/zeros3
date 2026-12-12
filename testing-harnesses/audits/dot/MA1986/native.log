@@ -1,0 +1,40 @@
+=== RUN   TestMA1986VerifyCopyBuffer
+    ma1986_test.go:87: MA1986 row small pair=0 candidate=false files=384 cpu_ns=3254000 wall_ns=3252274 alloc=1401632
+    ma1986_test.go:87: MA1986 row small pair=0 candidate=true files=384 cpu_ns=2507000 wall_ns=2463304 alloc=521504
+    ma1986_test.go:87: MA1986 row small pair=1 candidate=true files=384 cpu_ns=2219000 wall_ns=2217603 alloc=521040
+    ma1986_test.go:87: MA1986 row small pair=1 candidate=false files=384 cpu_ns=2271000 wall_ns=2269893 alloc=1401728
+    ma1986_test.go:87: MA1986 row small pair=2 candidate=false files=384 cpu_ns=2161000 wall_ns=2159827 alloc=1401632
+    ma1986_test.go:87: MA1986 row small pair=2 candidate=true files=384 cpu_ns=2151000 wall_ns=2126567 alloc=521408
+    ma1986_test.go:87: MA1986 row small pair=3 candidate=true files=384 cpu_ns=2100000 wall_ns=2100137 alloc=520992
+    ma1986_test.go:87: MA1986 row small pair=3 candidate=false files=384 cpu_ns=2154000 wall_ns=2152496 alloc=1401632
+    ma1986_test.go:87: MA1986 row small pair=4 candidate=false files=384 cpu_ns=2195000 wall_ns=2193167 alloc=1402048
+    ma1986_test.go:87: MA1986 row small pair=4 candidate=true files=384 cpu_ns=2196000 wall_ns=2169741 alloc=520992
+    ma1986_test.go:87: MA1986 row small pair=5 candidate=true files=384 cpu_ns=2210000 wall_ns=2207629 alloc=521408
+    ma1986_test.go:87: MA1986 row small pair=5 candidate=false files=384 cpu_ns=2288000 wall_ns=2286949 alloc=1401632
+    ma1986_test.go:87: MA1986 row wide pair=0 candidate=false files=5 cpu_ns=3479000 wall_ns=3453768 alloc=236896
+    ma1986_test.go:87: MA1986 row wide pair=0 candidate=true files=5 cpu_ns=3712000 wall_ns=3709803 alloc=105824
+    ma1986_test.go:87: MA1986 row wide pair=1 candidate=true files=5 cpu_ns=3321000 wall_ns=3431965 alloc=105824
+    ma1986_test.go:87: MA1986 row wide pair=1 candidate=false files=5 cpu_ns=3214000 wall_ns=3212394 alloc=236480
+    ma1986_test.go:87: MA1986 row wide pair=2 candidate=false files=5 cpu_ns=3202000 wall_ns=3197892 alloc=236480
+    ma1986_test.go:87: MA1986 row wide pair=2 candidate=true files=5 cpu_ns=3226000 wall_ns=3193495 alloc=105408
+    ma1986_test.go:87: MA1986 row wide pair=3 candidate=true files=5 cpu_ns=3199000 wall_ns=3198102 alloc=105408
+    ma1986_test.go:87: MA1986 row wide pair=3 candidate=false files=5 cpu_ns=3215000 wall_ns=3213004 alloc=236480
+    ma1986_test.go:87: MA1986 row wide pair=4 candidate=false files=5 cpu_ns=3288000 wall_ns=3260006 alloc=236480
+    ma1986_test.go:87: MA1986 row wide pair=4 candidate=true files=5 cpu_ns=3363000 wall_ns=3360377 alloc=105824
+    ma1986_test.go:87: MA1986 row wide pair=5 candidate=true files=5 cpu_ns=3392000 wall_ns=3391003 alloc=105408
+    ma1986_test.go:87: MA1986 row wide pair=5 candidate=false files=5 cpu_ns=3575000 wall_ns=3527498 alloc=236480
+    ma1986_test.go:87: MA1986 row empty pair=0 candidate=false files=64 cpu_ns=345000 wall_ns=343368 alloc=136672
+    ma1986_test.go:87: MA1986 row empty pair=0 candidate=true files=64 cpu_ns=238000 wall_ns=237118 alloc=136624
+    ma1986_test.go:87: MA1986 row empty pair=1 candidate=true files=64 cpu_ns=336000 wall_ns=334414 alloc=136624
+    ma1986_test.go:87: MA1986 row empty pair=1 candidate=false files=64 cpu_ns=230000 wall_ns=227843 alloc=136672
+    ma1986_test.go:87: MA1986 row empty pair=2 candidate=false files=64 cpu_ns=278000 wall_ns=276036 alloc=137088
+    ma1986_test.go:87: MA1986 row empty pair=2 candidate=true files=64 cpu_ns=229000 wall_ns=226552 alloc=136624
+    ma1986_test.go:87: MA1986 row empty pair=3 candidate=true files=64 cpu_ns=250000 wall_ns=248725 alloc=137040
+    ma1986_test.go:87: MA1986 row empty pair=3 candidate=false files=64 cpu_ns=221000 wall_ns=221084 alloc=136672
+    ma1986_test.go:87: MA1986 row empty pair=4 candidate=false files=64 cpu_ns=234000 wall_ns=233272 alloc=137088
+    ma1986_test.go:87: MA1986 row empty pair=4 candidate=true files=64 cpu_ns=254000 wall_ns=252931 alloc=136624
+    ma1986_test.go:87: MA1986 row empty pair=5 candidate=true files=64 cpu_ns=275000 wall_ns=272211 alloc=137040
+    ma1986_test.go:87: MA1986 row empty pair=5 candidate=false files=64 cpu_ns=237000 wall_ns=235575 alloc=137088
+--- PASS: TestMA1986VerifyCopyBuffer (0.12s)
+PASS
+ok  	command-line-arguments	0.124s
