@@ -423,10 +423,16 @@ func TestDF49GraphRebuildsOnBrokenPremise(t *testing.T) {
 		t.Fatalf("after a lost capture: %q", rep.GraphMark)
 	}
 	df49Check(t, s, "lost capture", rr)
-	// Representation roots or authority bodies take the store out of the graph (the DF48 memo serves it).
+	// DF82: the graph follows representation roots and authority bodies, so they keep the store in the graph;
+	// with that switched off (graphAuthOn, the DF49 admission) they take it out (the DF48 memo serves it).
 	s.rep.mayHaveRoots.Store(true)
-	if _, rep = df49Mark(t, s, true); rep.GraphMark != "" || s.graph != nil {
+	if _, rep = df49Mark(t, s, true); rep.GraphMark != "delta" || s.graph == nil {
 		t.Fatalf("with representation roots: %q, graph %v", rep.GraphMark, s.graph != nil)
+	}
+	graphAuthOn = false
+	defer func() { graphAuthOn = true }()
+	if _, rep = df49Mark(t, s, true); rep.GraphMark != "" || s.graph != nil {
+		t.Fatalf("with representation roots, DF49 admission: %q, graph %v", rep.GraphMark, s.graph != nil)
 	}
 }
 

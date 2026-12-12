@@ -1,0 +1,17 @@
+package main
+
+import (
+	"fmt"
+	"os"
+)
+
+func df82SetArm(a string) {
+	graphAuthOn = a != "base"
+	graphUsageVerify = os.Getenv("DF82_VERIFY_USAGE") != ""
+}
+func df82RecReads(r *MaintReport) int     { return r.GraphRecordReads }
+func df82Flips(r *MaintReport) int        { return r.GraphFlips }
+func df82Usage() string                   { return fmt.Sprintf("%d/%d", graphUsageDeltas.Load(), graphUsageFull.Load()) }
+func df82AuditExpected() bool             { return graphAuthOn }
+
+func df82UsageMismatch() int64 { return graphUsageMismatch.Load() }

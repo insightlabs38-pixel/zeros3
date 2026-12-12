@@ -1,0 +1,11 @@
+M1-no-publish-log: FAIL	zeros3	0.484s
+M2-no-retire-log: FAIL	zeros3	0.597s
+M3-no-flips: FAIL	zeros3	0.413s
+M4-no-base-propagation: FAIL	zeros3	0.544s
+M5-edges-never-change: FAIL	zeros3	0.655s
+M6-no-zero-on-death: FAIL	zeros3	1.146s
+M7-no-root-publish-log: FAIL	zeros3	0.928s
+M8-no-root-retire-log: FAIL	zeros3	0.983s
+M9-root-never-replaced: ok  	zeros3	1.170s
+M10-no-root-orphan: FAIL (representation roots ... orphans differ from the full scan)
+M9 survives: a live root replaced by a different closure of the same object is not constructible with the deterministic production builder; the replacement branch compares the stored closure with the re-read one

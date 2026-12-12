@@ -1,0 +1,5 @@
+# focused regression, binary built from 84a475e2b (before the producer-source regeneration)
+# run: Maint|GC|FB03|B4|DF39|DF4[0-9]|DF79|DF72|Authority|Retire|Prune|Snapshot|DF82|Revert|Orphan
+ZEROS3_G1_RETIRE_ALL=1 (authority suite skipped as in the authority lane): pass=299 skip=25 fail: TestDF45ProducerIdentity TestDF45UpgradeKeepsProducerKinds TestDF45ProducerChangeInvalidates 
+native: pass=404 skip=36 fail: TestDF45ProducerIdentity TestDF45UpgradeKeepsProducerKinds TestDF45ProducerChangeInvalidates 
+the three DF45 producer tests failed only because rgProducerSource was stale in that binary; after regeneration (047b9d3b9) go test -run TestDF45: native ok, ZEROS3_G1_RETIRE_ALL=1 ok

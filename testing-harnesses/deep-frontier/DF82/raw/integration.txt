@@ -1,0 +1,6 @@
+# DF82/DF83 integration checks on 441139745 (combined) against the pin 4074ce8c, same host, interleaved fresh processes
+## exactness (combined): TestDF82LabTrace with DF82_ORACLE=1 DF82_VERIFY_USAGE=1 (every incremental pack usage compared with the full walk; final explicit pass audited against its full scan)
+a20k (20k, all served, side moves): PASS; c60k (60k, half served, side moves): PASS
+## authority-backed scheduled-maintenance trace, c60k, 3 reps: base = pin (DF48 memo for record stores), cand/A-A = combined: integration-authority-60k.txt
+## DF83 mixed foreground/compression check (code/fgab.sh mixed 3; BASE = pin + DF83 bench harness, CAND = combined): integration-fg-mixed.txt
+## lab sources: code/lab_common.go.txt + code/arm_df82.go.txt (combined) or code/arm_pin.go.txt (pin), copied to the root as _test.go files
