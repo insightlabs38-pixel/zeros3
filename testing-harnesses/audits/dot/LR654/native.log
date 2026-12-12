@@ -1,0 +1,24 @@
+=== RUN   TestLR654CurrentRepeatHistoricalPromotionLifecycle
+=== RUN   TestLR654CurrentRepeatHistoricalPromotionLifecycle/curl-stock-shadow
+    lr654_test.go:173: LR654 row curl-stock-shadow round=0 copied=685073 copy_get=1540096 maintenance_get=2251018 maintenance_put=685901 cumulative_get=2251018 cumulative_put=685901 local_delta=16384 payload_objects=2 actual_new_packs=1
+    lr654_test.go:173: LR654 row curl-stock-shadow round=1 copied=685073 copy_get=1540096 maintenance_get=3080192 maintenance_put=0 cumulative_get=5331210 cumulative_put=685901 local_delta=20480 payload_objects=2 actual_new_packs=0
+    lr654_test.go:173: LR654 row curl-stock-shadow round=2 copied=685073 copy_get=1409024 maintenance_get=2949120 maintenance_put=0 cumulative_get=8280330 cumulative_put=685901 local_delta=24576 payload_objects=2 actual_new_packs=0
+=== RUN   TestLR654CurrentRepeatHistoricalPromotionLifecycle/curl-scoped-no-ahead
+    lr654_test.go:173: LR654 row curl-scoped-no-ahead round=0 copied=685073 copy_get=688128 maintenance_get=1399050 maintenance_put=685901 cumulative_get=1399050 cumulative_put=685901 local_delta=16384 payload_objects=2 actual_new_packs=1
+    lr654_test.go:173: LR654 row curl-scoped-no-ahead round=1 copied=685073 copy_get=704512 maintenance_get=2244608 maintenance_put=0 cumulative_get=3643658 cumulative_put=685901 local_delta=20480 payload_objects=2 actual_new_packs=0
+    lr654_test.go:173: LR654 row curl-scoped-no-ahead round=2 copied=685073 copy_get=704512 maintenance_get=2244608 maintenance_put=0 cumulative_get=5888266 cumulative_put=685901 local_delta=24576 payload_objects=2 actual_new_packs=0
+=== RUN   TestLR654CurrentRepeatHistoricalPromotionLifecycle/zstd-stock-shadow
+    lr654_test.go:173: LR654 row zstd-stock-shadow round=0 copied=685073 copy_get=1458176 maintenance_get=2245752 maintenance_put=685833 cumulative_get=2245752 cumulative_put=685833 local_delta=16384 payload_objects=2 actual_new_packs=1
+    lr654_test.go:173: LR654 row zstd-stock-shadow round=1 copied=685073 copy_get=1277952 maintenance_get=2487543 maintenance_put=0 cumulative_get=4733295 cumulative_put=685833 local_delta=20480 payload_objects=2 actual_new_packs=0
+    lr654_test.go:173: LR654 row zstd-stock-shadow round=2 copied=685073 copy_get=1081344 maintenance_get=2359296 maintenance_put=0 cumulative_get=7092591 cumulative_put=685833 local_delta=24576 payload_objects=2 actual_new_packs=0
+=== RUN   TestLR654CurrentRepeatHistoricalPromotionLifecycle/zstd-scoped-no-ahead
+    lr654_test.go:173: LR654 row zstd-scoped-no-ahead round=0 copied=685073 copy_get=688128 maintenance_get=1475704 maintenance_put=685833 cumulative_get=1475704 cumulative_put=685833 local_delta=16384 payload_objects=2 actual_new_packs=1
+    lr654_test.go:173: LR654 row zstd-scoped-no-ahead round=1 copied=685073 copy_get=688128 maintenance_get=1458176 maintenance_put=0 cumulative_get=2933880 cumulative_put=685833 local_delta=20480 payload_objects=2 actual_new_packs=0
+    lr654_test.go:173: LR654 row zstd-scoped-no-ahead round=2 copied=685073 copy_get=704512 maintenance_get=1982464 maintenance_put=0 cumulative_get=4916344 cumulative_put=685833 local_delta=24576 payload_objects=2 actual_new_packs=0
+--- PASS: TestLR654CurrentRepeatHistoricalPromotionLifecycle (2.72s)
+    --- PASS: TestLR654CurrentRepeatHistoricalPromotionLifecycle/curl-stock-shadow (0.69s)
+    --- PASS: TestLR654CurrentRepeatHistoricalPromotionLifecycle/curl-scoped-no-ahead (0.62s)
+    --- PASS: TestLR654CurrentRepeatHistoricalPromotionLifecycle/zstd-stock-shadow (0.96s)
+    --- PASS: TestLR654CurrentRepeatHistoricalPromotionLifecycle/zstd-scoped-no-ahead (0.45s)
+PASS
+ok  	zeros3	2.735s

@@ -1,0 +1,10 @@
+=== RUN   TestDF80Readahead
+=== RUN   TestDF80Readahead/sequential
+    zeros3_df80_test.go:251: readahead false: 2502868 bytes, 61 GETs, 2502868 GET bytes, 0 windows
+    zeros3_df80_test.go:251: readahead true: 2502868 bytes, 7 GETs, 2502868 GET bytes, 3 windows
+=== RUN   TestDF80Readahead/random
+--- PASS: TestDF80Readahead (0.84s)
+    --- PASS: TestDF80Readahead/sequential (0.29s)
+    --- PASS: TestDF80Readahead/random (0.55s)
+PASS
+ok  	zeros3	0.849s

@@ -1,0 +1,53 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -9832,6 +9832,7 @@
+ // is only a way to read bytes: every record is still checked against its header
+ // and digest, and the cache drops every handle whenever the pack snapshot changes.
+ type packHandles struct {
++ lr654NoAhead bool
+ 	st *packState
+ 	// fds: a serving read borrows descriptors from the store's cache
+ 	// (section 4c) instead of opening its own (DF55: a GET whose manifest is a
+@@ -9899,7 +9900,8 @@
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	h.st = st
++	f.lr654NoAhead = h.lr654NoAhead
++ h.st = st
+ 	i := h.n
+ 	if i < len(h.ents) {
+ 		h.n++
+@@ -49237,7 +49239,7 @@
+ 	}
+ 	first, last := off/remotePageBytes, (off+int64(len(p))-1)/remotePageBytes
+ 	pages, owned := r.acquire(key, first, last)
+-	if remoteReadahead {
++	if remoteReadahead && ctx!=lr654NoAheadCtx {
+ 		r.readahead(key, size, off, off+int64(len(p)), len(owned) > 0)
+ 	}
+ 	if len(owned) > 0 {
+@@ -49995,6 +49997,7 @@
+ // packFile is an open pack file. For an offloaded pack it reads through the
+ // remote overlay; otherwise it is the file itself.
+ type packFile struct {
++ lr654NoAhead bool
+ 	*os.File
+ 	body   *remoteBody
+ 	cached bool  // body reads use the page cache (false for whole-pack scans)
+@@ -50310,11 +50313,14 @@
+ 	return &packFile{File: os.NewFile(uintptr(fd), path), body: remoteBodyAt(path), cached: cached}, nil
+ }
+ 
++var lr654NoAheadCtx=context.WithValue(context.Background(),lr654NoAheadKey{},true)
++type lr654NoAheadKey struct{}
+ func (f *packFile) ReadAt(p []byte, off int64) (int, error) {
+ 	if f.body == nil {
+ 		return f.File.ReadAt(p, off)
+ 	}
+-	return f.body.readAt(f.File, p, off, f.cached)
++	if f.lr654NoAhead{return f.body.readAtCtx(lr654NoAheadCtx,f.File,p,off,f.cached)}
++ return f.body.readAt(f.File,p,off,f.cached)
+ }
+ 
+ // refetch handles remote bytes in buf (read at off) that failed verification:
