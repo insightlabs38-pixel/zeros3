@@ -1,0 +1,6 @@
+# MA2455: translate representation job selection to native deep Verify
+
+Keep the same immutable DF87 preview as MA2452, toggle only job selection, and run actual full deep Verify over a local owner-created namespace. Compare a no-representation store and one with a small represented subset; measure entire elapsed and allocated bytes plus representation-phase elapsed independently. Check complete JSON reports, root counts and actual healthy results. This is not a new branch integration, cold-cache benchmark, or extrapolation of sparse method savings to arbitrary Verify workloads.
+
+## Result
+All 16 full deep Verify reports were byte-identical. In the local 4,096-object store without representation roots, the selection/reconstruction phase went 0.971 ms→0.016 ms; whole Verify medians 16.15→15.19 ms and 10.73→10.33 MB allocated. With 12 real representation roots, the deep reconstruction phase medians were 146.2→145.2 ms; whole Verify allocation 633.07→632.78 MB, and no reliable whole-wall gain (paired median ratio 1.019). Thus the large isolated job-setup win is not comparable to total Verify time on a reconstruction-heavy workload. Recheck on a larger no-root real namespace; do not claim performance on untested architectures or a production merge.

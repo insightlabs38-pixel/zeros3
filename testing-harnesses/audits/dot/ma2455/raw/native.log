@@ -1,0 +1,24 @@
+=== RUN   TestMA2455ActualDeepVerifyJobs
+=== RUN   TestMA2455ActualDeepVerifyJobs/0
+    ma2455_test.go:64: MA2455 row roots=0 rep=0 stock=true total_ns=16048381 rep_ns=1004688 allocated=10729424
+    ma2455_test.go:64: MA2455 row roots=0 rep=0 stock=false total_ns=14479753 rep_ns=14051 allocated=10324808
+    ma2455_test.go:64: MA2455 row roots=0 rep=1 stock=false total_ns=14205058 rep_ns=18267 allocated=10333744
+    ma2455_test.go:64: MA2455 row roots=0 rep=1 stock=true total_ns=16254920 rep_ns=975099 allocated=10730752
+    ma2455_test.go:64: MA2455 row roots=0 rep=2 stock=true total_ns=19914978 rep_ns=966231 allocated=10729840
+    ma2455_test.go:64: MA2455 row roots=0 rep=2 stock=false total_ns=15892068 rep_ns=13530 allocated=10324808
+    ma2455_test.go:64: MA2455 row roots=0 rep=3 stock=false total_ns=18654521 rep_ns=23445 allocated=10333040
+    ma2455_test.go:64: MA2455 row roots=0 rep=3 stock=true total_ns=15293156 rep_ns=916041 allocated=10738600
+=== RUN   TestMA2455ActualDeepVerifyJobs/12
+    ma2455_test.go:64: MA2455 row roots=12 rep=0 stock=true total_ns=750539414 rep_ns=414909052 allocated=633744712
+    ma2455_test.go:64: MA2455 row roots=12 rep=0 stock=false total_ns=502455881 rep_ns=150340520 allocated=632521288
+    ma2455_test.go:64: MA2455 row roots=12 rep=1 stock=false total_ns=430567330 rep_ns=117893307 allocated=632791144
+    ma2455_test.go:64: MA2455 row roots=12 rep=1 stock=true total_ns=420558351 rep_ns=143652790 allocated=633203656
+    ma2455_test.go:64: MA2455 row roots=12 rep=2 stock=true total_ns=453285222 rep_ns=143015503 allocated=632924680
+    ma2455_test.go:64: MA2455 row roots=12 rep=2 stock=false total_ns=736770920 rep_ns=151197367 allocated=632783072
+    ma2455_test.go:64: MA2455 row roots=12 rep=3 stock=false total_ns=467951819 rep_ns=139990411 allocated=632782688
+    ma2455_test.go:64: MA2455 row roots=12 rep=3 stock=true total_ns=461440804 rep_ns=148685047 allocated=632932784
+--- PASS: TestMA2455ActualDeepVerifyJobs (6.51s)
+    --- PASS: TestMA2455ActualDeepVerifyJobs/0 (0.23s)
+    --- PASS: TestMA2455ActualDeepVerifyJobs/12 (6.28s)
+PASS
+ok  	zeros3	6.519s
