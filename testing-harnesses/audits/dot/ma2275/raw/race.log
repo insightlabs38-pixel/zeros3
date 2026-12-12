@@ -1,0 +1,29 @@
+=== RUN   TestMA2249ExactSketchStreaming
+--- PASS: TestMA2249ExactSketchStreaming (7.01s)
+=== RUN   TestMA2259ExactSinglePartFeatures
+--- PASS: TestMA2259ExactSinglePartFeatures (6.87s)
+=== RUN   TestMA2275SparseTileExactOracle
+--- PASS: TestMA2275SparseTileExactOracle (1.79s)
+=== RUN   TestB7FeaturesDeterministic
+--- PASS: TestB7FeaturesDeterministic (8.02s)
+=== RUN   TestB7OptimizeMultiBase
+--- PASS: TestB7OptimizeMultiBase (13.16s)
+=== RUN   TestDF82GraphRepresentationRoots
+    zeros3_df82_test.go:737: none: rebuild: no graph, 6 live roots, 0 orphan roots
+    zeros3_df82_test.go:737: add: delta, 7 live roots, 0 orphan roots
+    zeros3_df82_test.go:737: overwrite: delta, 8 live roots, 0 orphan roots
+    zeros3_df82_test.go:737: retire-root: delta, 7 live roots, 0 orphan roots
+    zeros3_df82_test.go:737: rebuild-root: delta, 8 live roots, 0 orphan roots
+    zeros3_df82_test.go:737: snapshot: delta, 8 live roots, 0 orphan roots
+    zeros3_df82_test.go:737: delete: delta, 8 live roots, 0 orphan roots
+    zeros3_df82_test.go:737: prune: delta, 7 live roots, 1 orphan roots
+    zeros3_df82_test.go:737: snapshot-drop: delta, 6 live roots, 2 orphan roots
+    zeros3_df82_test.go:737: gc: delta, 6 live roots, 0 orphan roots
+    zeros3_df82_test.go:737: reopen: rebuild: no graph, 6 live roots, 0 orphan roots
+    zeros3_df82_test.go:737: after-reopen: delta, 7 live roots, 0 orphan roots
+    zeros3_df49_test.go:57: pack usages: 117 incremental, verified against the full walk
+--- PASS: TestDF82GraphRepresentationRoots (1.17s)
+=== RUN   TestDF83PresetFirstCoding
+--- PASS: TestDF83PresetFirstCoding (1.14s)
+PASS
+ok  	zeros3	40.225s

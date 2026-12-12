@@ -1,0 +1,9 @@
+/tmp/zeros3-build.yfcRmF/zeros3-amd64: go1.27.0
+	path	command-line-arguments
+	build	-buildmode=exe
+	build	-compiler=gc
+	build	CGO_ENABLED=0
+	build	GOARCH=amd64
+	build	GOOS=linux
+	build	GOAMD64=v1
+ad527179ec2268da5090b138b7af2bffc7d4294a8cc42b42e66f03db3cd5b105  /tmp/zeros3-build.yfcRmF/zeros3-amd64

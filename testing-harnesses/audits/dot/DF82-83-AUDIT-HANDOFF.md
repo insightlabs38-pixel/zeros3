@@ -27,3 +27,8 @@ uses the newer caller and graph tests rather than changing another branch.
   after sorting during full exclusive similarity rebuilds. Rolling snapshots
   kept all distinct roots and index bytes; refresh-path accounting is not
   altered. Independent patch against the same pin.
+- [MA2275](ma2275/README.md): standalone alternative to MA2267, including
+  the exact gated 256-window fast path in verified zero-heavy buffers.
+  Real source images, media guards, race and Linux builds checked.
+  Discovery/holdout MA2266, MA2269 and MA2271 separate sparse benefits
+  from populated-source timing noise. No schema, thresholds or format knobs.

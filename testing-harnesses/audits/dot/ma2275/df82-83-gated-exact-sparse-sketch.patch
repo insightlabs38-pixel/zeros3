@@ -1,0 +1,177 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -96162,6 +96162,17 @@
+ 	const slice = 4 << 20
+ 	n := len(b) - xdWindow + 1 // window starts
+ 	parts := (n + slice - 1) / slice
++	if parts == 1 {
++		sk := authSketch{k: k}
++		h := xdWindowHash(b)
++		sk.add(xdMix(h))
++		for i, in := range b[xdWindow:] {
++			h = (h-(uint64(b[i])+1)*xdPow)*xdP + uint64(in) + 1
++			sk.add(xdMix(h))
++		}
++		return sk.out
++	}
++
+ 	sks := make([]authSketch, parts)
+ 	var wg sync.WaitGroup
+ 	sem := make(chan struct{}, min(runtime.GOMAXPROCS(0), 4))
+@@ -96199,32 +96210,88 @@
+ // time made allocation (and zeroing) the build's dominant cost.
+ var authSketchBufs = sync.Pool{New: func() any { b := make([]byte, 1<<20); return &b }}
+ 
++const authSketchZeroStarts = 256
++
++var authSketchZeroTile [authSketchZeroStarts + xdWindow - 1]byte
++var authSketchZeroFeature = xdMix(xdWindowHash(authSketchZeroTile[:xdWindow]))
++
++func authSketchZeroRich(w []byte) bool {
++	// Small bridges and short reads use the ordinary exact window loop.
++	if len(w) < 16<<10 {
++		return false
++	}
++	span := len(authSketchZeroTile)
++	end := len(w) - span
++	hits := 0
++	for i := 1; i <= 8; i++ {
++		at := int(int64(end) * int64(i) / 9)
++		if bytes.Equal(w[at:at+span], authSketchZeroTile[:]) {
++			hits++
++			if hits == 2 {
++				return true
++			}
++		}
++	}
++	return false
++}
++
++func (a *authSketch) addFullWindows(w []byte) {
++	if !authSketchZeroRich(w) {
++		a.addContiguousWindows(w)
++		return
++	}
++	// The sample only chooses the loop. Every elided window must still
++	// belong to a tile proved entirely zero, including the lookahead.
++	n := len(w) - (xdWindow - 1)
++	for start := 0; start < n; start += authSketchZeroStarts {
++		count := min(authSketchZeroStarts, n-start)
++		part := w[start : start+count+xdWindow-1]
++		if count == authSketchZeroStarts && bytes.Equal(part, authSketchZeroTile[:]) {
++			a.add(authSketchZeroFeature)
++		} else {
++			a.addContiguousWindows(part)
++		}
++	}
++}
++
++func (a *authSketch) addContiguousWindows(w []byte) {
++	if len(w) < xdWindow {
++		return
++	}
++	h := xdWindowHash(w[:xdWindow])
++	a.add(xdMix(h))
++	for i, c := range w[xdWindow:] {
++		h = (h-(uint64(w[i])+1)*xdPow)*xdP + uint64(c) + 1
++		a.add(xdMix(h))
++	}
++}
++
+ func authSketchAt(r io.ReaderAt, size int64, k int) ([]uint64, error) {
+ 	sk := authSketch{k: k}
+-	var ring [xdWindow]byte
+-	var h uint64
+-	n := 0
++	var bridge [2 * (xdWindow - 1)]byte
++	tail := 0
+ 	pb := authSketchBufs.Get().(*[]byte)
+ 	defer authSketchBufs.Put(pb)
+ 	buf := *pb
+ 	for off := int64(0); off < size; {
+-		m, err := r.ReadAt(buf[:min(int64(len(buf)), size-off)], off)
+-		if m == 0 && err != nil {
++		n, err := r.ReadAt(buf[:min(int64(len(buf)), size-off)], off)
++		if n == 0 && err != nil {
+ 			return nil, err
+ 		}
+-		for _, c := range buf[:m] {
+-			if n >= xdWindow {
+-				h = (h-(uint64(ring[n%xdWindow])+1)*xdPow)*xdP + uint64(c) + 1
+-			} else {
+-				h = h*xdP + uint64(c) + 1
+-			}
+-			ring[n%xdWindow] = c
+-			n++
+-			if n >= xdWindow {
+-				sk.add(xdMix(h))
+-			}
++		// Neither side of bridge can contain an entire window by itself.
++		// Adding these windows, then the contiguous current windows, preserves
++		// their exact order, including with small reads.
++		joined := tail + copy(bridge[tail:], buf[:min(n, xdWindow-1)])
++		sk.addFullWindows(bridge[:joined])
++		sk.addFullWindows(buf[:n])
++		if n >= xdWindow-1 {
++			tail = xdWindow - 1
++			copy(bridge[:tail], buf[n-tail:n])
++		} else {
++			tail = min(xdWindow-1, joined)
++			copy(bridge[:tail], bridge[joined-tail:joined])
+ 		}
+-		off += int64(m)
++		off += int64(n)
+ 	}
+ 	return sk.out, nil
+ }
+@@ -107547,7 +107614,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "20bdaf881ac64920ae74da7e42ae95c93b6faee6f4f60e5071396949181a4894"
++const rgProducerSource = "fc082bfdb5c258c57f615e3f256c29062dae9f7da116127a63f4cb08d1285e05"
+ 
+ // END rgProducerSource
+ 
+@@ -109294,6 +109361,11 @@
+ 	lvl0 := p.level(int64(len(b)))
+ 	const slice = 4 << 20
+ 	parts := (n + slice - 1) / slice
++	if parts == 1 {
++		fs := rsScan(nil, b, 0, n, 0, &lvl0, 2*p.MaxFeat+64)
++		return rsNorm(fs, lvl0), lvl0
++	}
++
+ 	outs := make([][]rsFeat, parts)
+ 	lvls := make([]uint8, parts)
+ 	var wg sync.WaitGroup
+@@ -109315,9 +109387,6 @@
+ // sketchFeaturesAt streams a content once for both its B6 sketch (bottom-k) and its fingerprints.
+ func (p rsParams) sketchFeaturesAt(r io.ReaderAt, size int64, k int) ([]uint64, []rsFeat, uint8, error) {
+ 	sk := authSketch{k: k}
+-	var ring [xdWindow]byte
+-	var h uint64
+-	n := 0
+ 	lvl := p.level(size)
+ 	var fs []rsFeat
+ 	buf := make([]byte, rsWindow-1+1<<20)
+@@ -109327,18 +109396,7 @@
+ 		if m == 0 && err != nil {
+ 			return nil, nil, 0, err
+ 		}
+-		for _, c := range buf[tail : tail+m] {
+-			if n >= xdWindow {
+-				h = (h-(uint64(ring[n%xdWindow])+1)*xdPow)*xdP + uint64(c) + 1
+-			} else {
+-				h = h*xdP + uint64(c) + 1
+-			}
+-			ring[n%xdWindow] = c
+-			n++
+-			if n >= xdWindow {
+-				sk.add(xdMix(h))
+-			}
+-		}
++		sk.addFullWindows(buf[tail-min(tail, xdWindow-1) : tail+m])
+ 		w := buf[:tail+m]
+ 		fs = rsScan(fs, w, 0, len(w)-rsWindow+1, off-int64(tail), &lvl, 2*p.MaxFeat)
+ 		off += int64(m)
