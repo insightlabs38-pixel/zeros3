@@ -1,0 +1,64 @@
+=== RUN   TestMA2096SignedArchivePieceFanout
+=== RUN   TestMA2096SignedArchivePieceFanout/pieces-16
+    ma2096_test.go:130: MA2096 row pieces=16 pair=0 candidate=false signed=18 hits=18 cpu=6101000 wall=4668757 alloc=933280
+    ma2096_test.go:130: MA2096 row pieces=16 pair=0 candidate=true signed=18 hits=18 cpu=5426000 wall=4285446 alloc=934064
+    ma2096_test.go:130: MA2096 row pieces=16 pair=1 candidate=true signed=18 hits=18 cpu=4958000 wall=4025223 alloc=933344
+    ma2096_test.go:130: MA2096 row pieces=16 pair=1 candidate=false signed=18 hits=18 cpu=4531000 wall=3823608 alloc=933376
+    ma2096_test.go:130: MA2096 row pieces=16 pair=2 candidate=false signed=18 hits=18 cpu=6052000 wall=4959212 alloc=933008
+    ma2096_test.go:130: MA2096 row pieces=16 pair=2 candidate=true signed=18 hits=18 cpu=5209000 wall=4317868 alloc=933888
+    ma2096_test.go:130: MA2096 row pieces=16 pair=3 candidate=true signed=18 hits=18 cpu=4512000 wall=3798511 alloc=932840
+    ma2096_test.go:130: MA2096 row pieces=16 pair=3 candidate=false signed=18 hits=18 cpu=4527000 wall=3899829 alloc=932768
+    ma2096_test.go:130: MA2096 row pieces=16 pair=4 candidate=false signed=18 hits=18 cpu=4406000 wall=3820564 alloc=932368
+    ma2096_test.go:130: MA2096 row pieces=16 pair=4 candidate=true signed=18 hits=18 cpu=5323000 wall=4163347 alloc=932992
+=== RUN   TestMA2096SignedArchivePieceFanout/pieces-64
+    ma2096_test.go:130: MA2096 row pieces=64 pair=0 candidate=true signed=18 hits=18 cpu=5668000 wall=4302055 alloc=984688
+    ma2096_test.go:130: MA2096 row pieces=64 pair=0 candidate=false signed=18 hits=18 cpu=5538000 wall=4208715 alloc=1029872
+    ma2096_test.go:130: MA2096 row pieces=64 pair=1 candidate=false signed=18 hits=18 cpu=6455000 wall=5088030 alloc=1029952
+    ma2096_test.go:130: MA2096 row pieces=64 pair=1 candidate=true signed=18 hits=18 cpu=5651000 wall=4275104 alloc=984256
+    ma2096_test.go:130: MA2096 row pieces=64 pair=2 candidate=true signed=18 hits=18 cpu=5508000 wall=4114852 alloc=984880
+    ma2096_test.go:130: MA2096 row pieces=64 pair=2 candidate=false signed=18 hits=18 cpu=6176000 wall=4890878 alloc=1029728
+    ma2096_test.go:130: MA2096 row pieces=64 pair=3 candidate=false signed=18 hits=18 cpu=5473000 wall=4194263 alloc=1029904
+    ma2096_test.go:130: MA2096 row pieces=64 pair=3 candidate=true signed=18 hits=18 cpu=4614000 wall=3447076 alloc=984736
+    ma2096_test.go:130: MA2096 row pieces=64 pair=4 candidate=true signed=18 hits=18 cpu=5145000 wall=3937084 alloc=985680
+    ma2096_test.go:130: MA2096 row pieces=64 pair=4 candidate=false signed=18 hits=18 cpu=5927000 wall=4650200 alloc=1029760
+=== RUN   TestMA2096SignedArchivePieceFanout/pieces-128
+    ma2096_test.go:130: MA2096 row pieces=128 pair=0 candidate=false signed=18 hits=18 cpu=5700000 wall=4712519 alloc=1153280
+    ma2096_test.go:130: MA2096 row pieces=128 pair=0 candidate=true signed=18 hits=18 cpu=5328000 wall=4110516 alloc=1058496
+    ma2096_test.go:130: MA2096 row pieces=128 pair=1 candidate=true signed=18 hits=18 cpu=6225000 wall=4916470 alloc=1058416
+    ma2096_test.go:130: MA2096 row pieces=128 pair=1 candidate=false signed=18 hits=18 cpu=7787000 wall=4946912 alloc=1152032
+    ma2096_test.go:130: MA2096 row pieces=128 pair=2 candidate=false signed=18 hits=18 cpu=6011000 wall=4710475 alloc=1151872
+    ma2096_test.go:130: MA2096 row pieces=128 pair=2 candidate=true signed=18 hits=18 cpu=7375000 wall=5504939 alloc=1058928
+    ma2096_test.go:130: MA2096 row pieces=128 pair=3 candidate=true signed=18 hits=18 cpu=5460000 wall=4253447 alloc=1057952
+    ma2096_test.go:130: MA2096 row pieces=128 pair=3 candidate=false signed=18 hits=18 cpu=4320000 wall=3205787 alloc=1151824
+    ma2096_test.go:130: MA2096 row pieces=128 pair=4 candidate=false signed=18 hits=18 cpu=4309000 wall=3255747 alloc=1154624
+    ma2096_test.go:130: MA2096 row pieces=128 pair=4 candidate=true signed=18 hits=18 cpu=4938000 wall=3647083 alloc=1058272
+=== RUN   TestMA2096SignedArchivePieceFanout/pieces-256
+    ma2096_test.go:130: MA2096 row pieces=256 pair=0 candidate=true signed=18 hits=18 cpu=4388000 wall=3475759 alloc=1231808
+    ma2096_test.go:130: MA2096 row pieces=256 pair=0 candidate=false signed=18 hits=18 cpu=4586000 wall=4166341 alloc=1432848
+    ma2096_test.go:130: MA2096 row pieces=256 pair=1 candidate=false signed=18 hits=18 cpu=4701000 wall=3745586 alloc=1432928
+    ma2096_test.go:130: MA2096 row pieces=256 pair=1 candidate=true signed=18 hits=18 cpu=5774000 wall=4420403 alloc=1230960
+    ma2096_test.go:130: MA2096 row pieces=256 pair=2 candidate=true signed=18 hits=18 cpu=5535000 wall=4298829 alloc=1230832
+    ma2096_test.go:130: MA2096 row pieces=256 pair=2 candidate=false signed=18 hits=18 cpu=5244000 wall=4005988 alloc=1432928
+    ma2096_test.go:130: MA2096 row pieces=256 pair=3 candidate=false signed=18 hits=18 cpu=5286000 wall=4171378 alloc=1433104
+    ma2096_test.go:130: MA2096 row pieces=256 pair=3 candidate=true signed=18 hits=18 cpu=4967000 wall=4009114 alloc=1230976
+    ma2096_test.go:130: MA2096 row pieces=256 pair=4 candidate=true signed=18 hits=18 cpu=5669000 wall=4176645 alloc=1230768
+    ma2096_test.go:130: MA2096 row pieces=256 pair=4 candidate=false signed=18 hits=18 cpu=5730000 wall=4460684 alloc=1435200
+=== RUN   TestMA2096SignedArchivePieceFanout/pieces-1024
+    ma2096_test.go:130: MA2096 row pieces=1024 pair=0 candidate=false signed=18 hits=18 cpu=8902000 wall=6887702 alloc=3306712
+    ma2096_test.go:130: MA2096 row pieces=1024 pair=0 candidate=true signed=18 hits=18 cpu=7985000 wall=6146219 alloc=2530936
+    ma2096_test.go:130: MA2096 row pieces=1024 pair=1 candidate=true signed=18 hits=18 cpu=7789000 wall=6070340 alloc=2530952
+    ma2096_test.go:130: MA2096 row pieces=1024 pair=1 candidate=false signed=18 hits=18 cpu=8291000 wall=6508245 alloc=3308688
+    ma2096_test.go:130: MA2096 row pieces=1024 pair=2 candidate=false signed=18 hits=18 cpu=7930000 wall=6290708 alloc=3306928
+    ma2096_test.go:130: MA2096 row pieces=1024 pair=2 candidate=true signed=18 hits=18 cpu=8373000 wall=6438766 alloc=2529032
+    ma2096_test.go:130: MA2096 row pieces=1024 pair=3 candidate=true signed=18 hits=18 cpu=6391000 wall=4952712 alloc=2527096
+    ma2096_test.go:130: MA2096 row pieces=1024 pair=3 candidate=false signed=18 hits=18 cpu=8349000 wall=6564936 alloc=3306920
+    ma2096_test.go:130: MA2096 row pieces=1024 pair=4 candidate=false signed=18 hits=18 cpu=8372000 wall=6541421 alloc=3306192
+    ma2096_test.go:130: MA2096 row pieces=1024 pair=4 candidate=true signed=18 hits=18 cpu=8771000 wall=6807261 alloc=2550736
+--- PASS: TestMA2096SignedArchivePieceFanout (0.81s)
+    --- PASS: TestMA2096SignedArchivePieceFanout/pieces-16 (0.12s)
+    --- PASS: TestMA2096SignedArchivePieceFanout/pieces-64 (0.13s)
+    --- PASS: TestMA2096SignedArchivePieceFanout/pieces-128 (0.12s)
+    --- PASS: TestMA2096SignedArchivePieceFanout/pieces-256 (0.13s)
+    --- PASS: TestMA2096SignedArchivePieceFanout/pieces-1024 (0.24s)
+PASS
+ok  	zeros3	0.822s
