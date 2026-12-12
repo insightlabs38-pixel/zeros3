@@ -1,0 +1,31 @@
+shape,count,descents,inversions,pack_switches,descents_only_gate,pack_aware_gate
+ordered,8192,0,0,63,False,False
+adjacent swap,8192,1,1,65,False,False
+rotated halves,8192,1,16777216,63,False,False
+4 shuffled runs,8192,2,12582912,63,False,False
+4 striped runs,8192,2047,12576768,8191,False,False
+16 shuffled runs,8192,9,14417920,63,False,False
+16 striped runs,8192,511,15697920,8191,False,False
+64 shuffled runs,8192,33,16105472,63,False,False
+64 striped runs,8192,127,16386048,8191,False,False
+shuffle,8192,4101,16674301,8048,False,False
+ordered,65536,0,0,63,False,False
+adjacent swap,65536,1,1,65,False,False
+rotated halves,65536,1,1073741824,63,False,False
+4 shuffled runs,65536,1,536870912,63,False,False
+4 striped runs,65536,16383,805257216,65535,True,True
+16 shuffled runs,65536,7,973078528,63,False,False
+16 striped runs,65536,4095,1006387200,65535,False,True
+64 shuffled runs,65536,32,1076887552,63,False,False
+64 striped runs,65536,1023,1055932416,65535,False,True
+shuffle,65536,32627,1076669548,64508,True,True
+ordered,262144,0,0,63,False,False
+adjacent swap,262144,1,1,65,False,False
+rotated halves,262144,1,17179869184,63,False,False
+4 shuffled runs,262144,2,21474836480,63,False,False
+4 striped runs,262144,65535,12884705280,262143,True,True
+16 shuffled runs,262144,6,17716740096,63,False,False
+16 striped runs,262144,16383,16105144320,262143,False,True
+64 shuffled runs,262144,33,16844324864,63,False,False
+64 striped runs,262144,4095,16907304960,262143,False,True
+shuffle,262144,131111,17199905011,258135,True,True
