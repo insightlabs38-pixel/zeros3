@@ -1,0 +1,35 @@
+Pinned baseline 4074ce8cc838b1dfee37962979978d1adcefa1ea
+Engine ea18d054a80efd87d54ca1696aa1ecacad107056
+Focus (one unrelated fixture-dependent skip):
+--- PASS: TestMA2053ReleaseEnvelopeAndLayout (6.17s)
+--- SKIP: TestDF16FramingEquivalence (0.00s)
+--- PASS: TestDF16DefaultEnvelopeUnchanged (0.96s)
+--- PASS: TestDF16PrimedRoundTrip (8.35s)
+--- PASS: TestDF29LZRCFrameRoundTrip (1.69s)
+--- PASS: TestDF45ProducerIdentity (4.50s)
+--- PASS: TestDF81LayoutCopiesMatchDecode (2.51s)
+--- PASS: TestDF81LeanPayloadAgainstFull (2.13s)
+--- PASS: TestDF81LeanDeterministic (0.42s)
+Stock and candidate share the 144 exact digest rows in release-exact.log. Evidence SHA-256s (originals):
+8d89329cd3362eaee480705ae99fc11b3965536a6dea1b3559ff6b26019f7ac6  raw/baseline.log
+cfbf72cf58edfeef80aa20ff95562d4c1c6fbad11487d2c322e4e57d2c7a898e  raw/focus.log
+49a08f06e8d42fd5b40096506d02a81bac6a3d6ae97294a9d8f9a8783c798581  raw/race-partial-timeout.log
+4a1b13d2f83346fe4af4a65e2375a351e2a8e3da7a3df576ab021e00d992125f  raw/race-rest.log
+Race part 1 (five completed checks before a wrapper timeout):
+--- PASS: TestMA2053ReleaseEnvelopeAndLayout (74.02s)
+--- SKIP: TestDF16FramingEquivalence (0.00s)
+--- PASS: TestDF16DefaultEnvelopeUnchanged (9.60s)
+--- PASS: TestDF16PrimedRoundTrip (80.76s)
+--- PASS: TestDF29LZRCFrameRoundTrip (13.55s)
+--- PASS: TestDF81LayoutCopiesMatchDecode (28.49s)
+panic: test timed out after 3m40s
+Race part 2 (only unfinished checks repeated):
+--- PASS: TestDF81LeanPayloadAgainstFull (27.27s)
+--- PASS: TestDF81LeanDeterministic (11.06s)
+ok  	zeros3	39.354s
+Canonical Linux Go 1.27 builds:
+amd64 bd1af21232967168055541aee1c60b2e77607ac44ce211747bfc319ec19a0581
+arm64 d64c6fb537e7ed3bff1838db1631929796893644d959d1dcc31833cdc3e860d1
+Confirmed only producer stamp sections differ from the fresh generator output; only O/P digests changed.
+patching file zeros3.go
+ea18d054a80efd87d54ca1696aa1ecacad107056
