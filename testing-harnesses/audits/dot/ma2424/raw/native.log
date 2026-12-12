@@ -1,0 +1,24 @@
+=== RUN   TestMA2424MultipartStatsWriterWait
+=== RUN   TestMA2424MultipartStatsWriterWait/wide-all
+    ma2424_test.go:88: MA2424 row lane=wide-all rep=0 mode=stock acquire_p95=707776 acquire_p99=6931086 dispatch_p95=45184819 scheduled_p99=95181044 large=43 stats_p95=283200543 hold_p95=8842389
+    ma2424_test.go:88: MA2424 row lane=wide-all rep=0 mode=hybrid acquire_p95=121121 acquire_p99=4736436 dispatch_p95=1086240 scheduled_p99=5321941 large=31 stats_p95=12590571 hold_p95=2931976
+    ma2424_test.go:88: MA2424 row lane=wide-all rep=1 mode=hybrid acquire_p95=244586 acquire_p99=7646885 dispatch_p95=14027169 scheduled_p99=62023553 large=35 stats_p95=237482370 hold_p95=15457854
+    ma2424_test.go:88: MA2424 row lane=wide-all rep=1 mode=stock acquire_p95=312807 acquire_p99=5414522 dispatch_p95=1466897 scheduled_p99=6217416 large=37 stats_p95=13575972 hold_p95=4259714
+    ma2424_test.go:88: MA2424 row lane=wide-all rep=2 mode=stock acquire_p95=707511 acquire_p99=6618284 dispatch_p95=22565033 scheduled_p99=48561137 large=49 stats_p95=188012735 hold_p95=8493969
+    ma2424_test.go:88: MA2424 row lane=wide-all rep=2 mode=hybrid acquire_p95=118797 acquire_p99=5636955 dispatch_p95=6958740 scheduled_p99=38777403 large=32 stats_p95=180054283 hold_p95=13968402
+    ma2424_test.go:88: MA2424 row lane=wide-all rep=3 mode=hybrid acquire_p95=163549 acquire_p99=5443381 dispatch_p95=1379594 scheduled_p99=6294568 large=34 stats_p95=13254909 hold_p95=4654167
+    ma2424_test.go:88: MA2424 row lane=wide-all rep=3 mode=stock acquire_p95=818026 acquire_p99=7328245 dispatch_p95=12668613 scheduled_p99=39954396 large=40 stats_p95=219459691 hold_p95=16286351
+=== RUN   TestMA2424MultipartStatsWriterWait/narrow-exact
+    ma2424_test.go:88: MA2424 row lane=narrow-exact rep=0 mode=stock acquire_p95=4825234 acquire_p99=8249921 dispatch_p95=4677860 scheduled_p99=9087921 large=59 stats_p95=10569708 hold_p95=9521403
+    ma2424_test.go:88: MA2424 row lane=narrow-exact rep=0 mode=hybrid acquire_p95=1432 acquire_p99=1132047 dispatch_p95=33654469 scheduled_p99=65650342 large=24 stats_p95=28413688 hold_p95=21463901
+    ma2424_test.go:88: MA2424 row lane=narrow-exact rep=1 mode=hybrid acquire_p95=83680 acquire_p99=1047124 dispatch_p95=1043934 scheduled_p99=1949158 large=28 stats_p95=2222686 hold_p95=1475644
+    ma2424_test.go:88: MA2424 row lane=narrow-exact rep=1 mode=stock acquire_p95=4513483 acquire_p99=13456557 dispatch_p95=109021066 scheduled_p99=157017300 large=55 stats_p95=215271492 hold_p95=28341461
+    ma2424_test.go:88: MA2424 row lane=narrow-exact rep=2 mode=stock acquire_p95=4447145 acquire_p99=7416071 dispatch_p95=3902450 scheduled_p99=8915026 large=60 stats_p95=10747460 hold_p95=9807053
+    ma2424_test.go:88: MA2424 row lane=narrow-exact rep=2 mode=hybrid acquire_p95=247235 acquire_p99=2662403 dispatch_p95=1451708 scheduled_p99=16251111 large=37 stats_p95=8247649 hold_p95=7915341
+    ma2424_test.go:88: MA2424 row lane=narrow-exact rep=3 mode=hybrid acquire_p95=735349 acquire_p99=5791433 dispatch_p95=9578228 scheduled_p99=36652388 large=57 stats_p95=19529045 hold_p95=13232854
+    ma2424_test.go:88: MA2424 row lane=narrow-exact rep=3 mode=stock acquire_p95=5195356 acquire_p99=9425680 dispatch_p95=23174668 scheduled_p99=73170841 large=59 stats_p95=43405234 hold_p95=10774904
+--- PASS: TestMA2424MultipartStatsWriterWait (20.18s)
+    --- PASS: TestMA2424MultipartStatsWriterWait/wide-all (10.14s)
+    --- PASS: TestMA2424MultipartStatsWriterWait/narrow-exact (10.04s)
+PASS
+ok  	zeros3	20.195s
