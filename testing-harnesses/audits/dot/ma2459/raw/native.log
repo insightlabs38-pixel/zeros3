@@ -1,0 +1,90 @@
+=== RUN   TestMA2459FullRemoteVerify
+=== RUN   TestMA2459FullRemoteVerify/generated
+2026/12/12 18:41:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 18:41:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 18:41:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 18:41:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 18:41:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2459_test.go:128: MA2459 row lane=generated cap=1048576 rep=0 mode=0 grouped_calls=0 gets=44 bytes=9057614 evictions=473 ns=18259420 phases=[[15 4501072 194] [15 4501072 194] [44 9057614 473] [44 9057614 473] [44 9057614 473]]
+    ma2459_test.go:128: MA2459 row lane=generated cap=1048576 rep=0 mode=1 grouped_calls=0 gets=45 bytes=9057614 evictions=473 ns=15127638 phases=[[15 4501072 194] [15 4501072 194] [45 9057614 473] [45 9057614 473] [45 9057614 473]]
+    ma2459_test.go:128: MA2459 row lane=generated cap=1048576 rep=0 mode=2 grouped_calls=12 gets=44 bytes=9057614 evictions=473 ns=14574771 phases=[[15 4501072 194] [15 4501072 194] [44 9057614 473] [44 9057614 473] [44 9057614 473]]
+    ma2459_test.go:128: MA2459 row lane=generated cap=1048576 rep=1 mode=1 grouped_calls=0 gets=44 bytes=9057614 evictions=473 ns=13732533 phases=[[15 4501072 194] [15 4501072 194] [44 9057614 473] [44 9057614 473] [44 9057614 473]]
+    ma2459_test.go:128: MA2459 row lane=generated cap=1048576 rep=1 mode=2 grouped_calls=12 gets=44 bytes=9057614 evictions=473 ns=13916037 phases=[[15 4501072 194] [15 4501072 194] [44 9057614 473] [44 9057614 473] [44 9057614 473]]
+    ma2459_test.go:128: MA2459 row lane=generated cap=1048576 rep=1 mode=0 grouped_calls=0 gets=45 bytes=9057614 evictions=473 ns=14609160 phases=[[15 4501072 194] [15 4501072 194] [45 9057614 473] [45 9057614 473] [45 9057614 473]]
+    ma2459_test.go:128: MA2459 row lane=generated cap=1048576 rep=2 mode=2 grouped_calls=12 gets=44 bytes=9057614 evictions=473 ns=15126367 phases=[[15 4501072 194] [15 4501072 194] [44 9057614 473] [44 9057614 473] [44 9057614 473]]
+    ma2459_test.go:128: MA2459 row lane=generated cap=1048576 rep=2 mode=0 grouped_calls=0 gets=43 bytes=9057614 evictions=473 ns=13915187 phases=[[15 4501072 194] [15 4501072 194] [43 9057614 473] [43 9057614 473] [43 9057614 473]]
+    ma2459_test.go:128: MA2459 row lane=generated cap=1048576 rep=2 mode=1 grouped_calls=0 gets=45 bytes=9057614 evictions=473 ns=14564340 phases=[[15 4501072 194] [15 4501072 194] [45 9057614 473] [45 9057614 473] [45 9057614 473]]
+    ma2459_test.go:128: MA2459 row lane=generated cap=1048576 rep=3 mode=0 grouped_calls=0 gets=46 bytes=9057614 evictions=473 ns=12540302 phases=[[15 4501072 194] [15 4501072 194] [46 9057614 473] [46 9057614 473] [46 9057614 473]]
+    ma2459_test.go:128: MA2459 row lane=generated cap=1048576 rep=3 mode=1 grouped_calls=0 gets=45 bytes=9057614 evictions=473 ns=17644964 phases=[[15 4501072 194] [15 4501072 194] [45 9057614 473] [45 9057614 473] [45 9057614 473]]
+    ma2459_test.go:128: MA2459 row lane=generated cap=1048576 rep=3 mode=2 grouped_calls=12 gets=46 bytes=9057614 evictions=473 ns=14133285 phases=[[15 4501072 194] [15 4501072 194] [46 9057614 473] [46 9057614 473] [46 9057614 473]]
+    ma2459_test.go:128: MA2459 row lane=generated cap=4194304 rep=0 mode=0 grouped_calls=0 gets=36 bytes=5371214 evictions=56 ns=10850732 phases=[[15 4501072 2] [15 4501072 2] [36 5371214 56] [36 5371214 56] [36 5371214 56]]
+    ma2459_test.go:128: MA2459 row lane=generated cap=4194304 rep=0 mode=1 grouped_calls=0 gets=36 bytes=5371214 evictions=56 ns=10830536 phases=[[15 4501072 2] [15 4501072 2] [36 5371214 56] [36 5371214 56] [36 5371214 56]]
+    ma2459_test.go:128: MA2459 row lane=generated cap=4194304 rep=0 mode=2 grouped_calls=4 gets=36 bytes=5371214 evictions=56 ns=12416748 phases=[[15 4501072 2] [15 4501072 2] [36 5371214 56] [36 5371214 56] [36 5371214 56]]
+    ma2459_test.go:128: MA2459 row lane=generated cap=4194304 rep=1 mode=1 grouped_calls=0 gets=36 bytes=5403982 evictions=58 ns=11471769 phases=[[15 4501072 2] [15 4501072 2] [36 5403982 58] [36 5403982 58] [36 5403982 58]]
+    ma2459_test.go:128: MA2459 row lane=generated cap=4194304 rep=1 mode=2 grouped_calls=4 gets=36 bytes=5371214 evictions=56 ns=11337875 phases=[[15 4501072 2] [15 4501072 2] [36 5371214 56] [36 5371214 56] [36 5371214 56]]
+    ma2459_test.go:128: MA2459 row lane=generated cap=4194304 rep=1 mode=0 grouped_calls=0 gets=36 bytes=5371214 evictions=56 ns=10459432 phases=[[15 4501072 2] [15 4501072 2] [36 5371214 56] [36 5371214 56] [36 5371214 56]]
+    ma2459_test.go:128: MA2459 row lane=generated cap=4194304 rep=2 mode=2 grouped_calls=4 gets=36 bytes=5371214 evictions=56 ns=11666115 phases=[[15 4501072 2] [15 4501072 2] [36 5371214 56] [36 5371214 56] [36 5371214 56]]
+    ma2459_test.go:128: MA2459 row lane=generated cap=4194304 rep=2 mode=0 grouped_calls=0 gets=36 bytes=5403982 evictions=58 ns=10977411 phases=[[15 4501072 2] [15 4501072 2] [36 5403982 58] [36 5403982 58] [36 5403982 58]]
+    ma2459_test.go:128: MA2459 row lane=generated cap=4194304 rep=2 mode=1 grouped_calls=0 gets=36 bytes=5403982 evictions=58 ns=12340132 phases=[[15 4501072 2] [15 4501072 2] [36 5403982 58] [36 5403982 58] [36 5403982 58]]
+    ma2459_test.go:128: MA2459 row lane=generated cap=4194304 rep=3 mode=0 grouped_calls=0 gets=36 bytes=5371214 evictions=56 ns=11980069 phases=[[15 4501072 2] [15 4501072 2] [36 5371214 56] [36 5371214 56] [36 5371214 56]]
+    ma2459_test.go:128: MA2459 row lane=generated cap=4194304 rep=3 mode=1 grouped_calls=0 gets=36 bytes=5371214 evictions=56 ns=10993569 phases=[[15 4501072 2] [15 4501072 2] [36 5371214 56] [36 5371214 56] [36 5371214 56]]
+    ma2459_test.go:128: MA2459 row lane=generated cap=4194304 rep=3 mode=2 grouped_calls=4 gets=36 bytes=5371214 evictions=56 ns=13476784 phases=[[15 4501072 2] [15 4501072 2] [36 5371214 56] [36 5371214 56] [36 5371214 56]]
+    ma2459_test.go:128: MA2459 row lane=generated cap=67108864 rep=0 mode=0 grouped_calls=0 gets=33 bytes=4781390 evictions=0 ns=11085300 phases=[[15 4501072 0] [15 4501072 0] [33 4781390 0] [33 4781390 0] [33 4781390 0]]
+    ma2459_test.go:128: MA2459 row lane=generated cap=67108864 rep=0 mode=1 grouped_calls=0 gets=33 bytes=4781390 evictions=0 ns=14743869 phases=[[15 4501072 0] [15 4501072 0] [33 4781390 0] [33 4781390 0] [33 4781390 0]]
+    ma2459_test.go:128: MA2459 row lane=generated cap=67108864 rep=0 mode=2 grouped_calls=2 gets=33 bytes=4781390 evictions=0 ns=10330690 phases=[[15 4501072 0] [15 4501072 0] [33 4781390 0] [33 4781390 0] [33 4781390 0]]
+    ma2459_test.go:128: MA2459 row lane=generated cap=67108864 rep=1 mode=1 grouped_calls=0 gets=33 bytes=4781390 evictions=0 ns=11736638 phases=[[15 4501072 0] [15 4501072 0] [33 4781390 0] [33 4781390 0] [33 4781390 0]]
+    ma2459_test.go:128: MA2459 row lane=generated cap=67108864 rep=1 mode=2 grouped_calls=2 gets=33 bytes=4781390 evictions=0 ns=12020960 phases=[[15 4501072 0] [15 4501072 0] [33 4781390 0] [33 4781390 0] [33 4781390 0]]
+    ma2459_test.go:128: MA2459 row lane=generated cap=67108864 rep=1 mode=0 grouped_calls=0 gets=33 bytes=4781390 evictions=0 ns=11772032 phases=[[15 4501072 0] [15 4501072 0] [33 4781390 0] [33 4781390 0] [33 4781390 0]]
+    ma2459_test.go:128: MA2459 row lane=generated cap=67108864 rep=2 mode=2 grouped_calls=2 gets=33 bytes=4781390 evictions=0 ns=11718325 phases=[[15 4501072 0] [15 4501072 0] [33 4781390 0] [33 4781390 0] [33 4781390 0]]
+    ma2459_test.go:128: MA2459 row lane=generated cap=67108864 rep=2 mode=0 grouped_calls=0 gets=33 bytes=4781390 evictions=0 ns=12043840 phases=[[15 4501072 0] [15 4501072 0] [33 4781390 0] [33 4781390 0] [33 4781390 0]]
+    ma2459_test.go:128: MA2459 row lane=generated cap=67108864 rep=2 mode=1 grouped_calls=0 gets=33 bytes=4781390 evictions=0 ns=10628629 phases=[[15 4501072 0] [15 4501072 0] [33 4781390 0] [33 4781390 0] [33 4781390 0]]
+    ma2459_test.go:128: MA2459 row lane=generated cap=67108864 rep=3 mode=0 grouped_calls=0 gets=33 bytes=4781390 evictions=0 ns=10586585 phases=[[15 4501072 0] [15 4501072 0] [33 4781390 0] [33 4781390 0] [33 4781390 0]]
+    ma2459_test.go:128: MA2459 row lane=generated cap=67108864 rep=3 mode=1 grouped_calls=0 gets=33 bytes=4781390 evictions=0 ns=11179233 phases=[[15 4501072 0] [15 4501072 0] [33 4781390 0] [33 4781390 0] [33 4781390 0]]
+    ma2459_test.go:128: MA2459 row lane=generated cap=67108864 rep=3 mode=2 grouped_calls=2 gets=33 bytes=4781390 evictions=0 ns=11702941 phases=[[15 4501072 0] [15 4501072 0] [33 4781390 0] [33 4781390 0] [33 4781390 0]]
+=== RUN   TestMA2459FullRemoteVerify/nginx
+2026/12/12 18:41:46 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 18:41:46 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 18:41:46 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 18:41:46 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 18:41:46 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2459_test.go:128: MA2459 row lane=nginx cap=1048576 rep=0 mode=0 grouped_calls=0 gets=45 bytes=8973005 evictions=468 ns=16829642 phases=[[15 4500560 194] [15 4500560 194] [45 8973005 468] [45 8973005 468] [45 8973005 468]]
+    ma2459_test.go:128: MA2459 row lane=nginx cap=1048576 rep=0 mode=1 grouped_calls=0 gets=47 bytes=8956621 evictions=467 ns=14550444 phases=[[15 4500560 194] [15 4500560 194] [47 8956621 467] [47 8956621 467] [47 8956621 467]]
+    ma2459_test.go:128: MA2459 row lane=nginx cap=1048576 rep=0 mode=2 grouped_calls=7 gets=49 bytes=8973005 evictions=468 ns=13705401 phases=[[15 4500560 194] [15 4500560 194] [49 8973005 468] [49 8973005 468] [49 8973005 468]]
+    ma2459_test.go:128: MA2459 row lane=nginx cap=1048576 rep=1 mode=1 grouped_calls=0 gets=50 bytes=8956621 evictions=467 ns=12745620 phases=[[15 4500560 194] [15 4500560 194] [50 8956621 467] [50 8956621 467] [50 8956621 467]]
+    ma2459_test.go:128: MA2459 row lane=nginx cap=1048576 rep=1 mode=2 grouped_calls=7 gets=47 bytes=8956621 evictions=467 ns=12465653 phases=[[15 4500560 194] [15 4500560 194] [47 8956621 467] [47 8956621 467] [47 8956621 467]]
+    ma2459_test.go:128: MA2459 row lane=nginx cap=1048576 rep=1 mode=0 grouped_calls=0 gets=48 bytes=9005773 evictions=470 ns=14088216 phases=[[15 4500560 194] [15 4500560 194] [48 9005773 470] [48 9005773 470] [48 9005773 470]]
+    ma2459_test.go:128: MA2459 row lane=nginx cap=1048576 rep=2 mode=2 grouped_calls=7 gets=49 bytes=8923853 evictions=465 ns=14880242 phases=[[15 4500560 194] [15 4500560 194] [49 8923853 465] [49 8923853 465] [49 8923853 465]]
+    ma2459_test.go:128: MA2459 row lane=nginx cap=1048576 rep=2 mode=0 grouped_calls=0 gets=46 bytes=8956621 evictions=467 ns=13943365 phases=[[15 4500560 194] [15 4500560 194] [46 8956621 467] [46 8956621 467] [46 8956621 467]]
+    ma2459_test.go:128: MA2459 row lane=nginx cap=1048576 rep=2 mode=1 grouped_calls=0 gets=46 bytes=8956621 evictions=467 ns=12746652 phases=[[15 4500560 194] [15 4500560 194] [46 8956621 467] [46 8956621 467] [46 8956621 467]]
+    ma2459_test.go:128: MA2459 row lane=nginx cap=1048576 rep=3 mode=0 grouped_calls=0 gets=47 bytes=9153229 evictions=479 ns=12598426 phases=[[15 4500560 194] [15 4500560 194] [47 9153229 479] [47 9153229 479] [47 9153229 479]]
+    ma2459_test.go:128: MA2459 row lane=nginx cap=1048576 rep=3 mode=1 grouped_calls=0 gets=46 bytes=8956621 evictions=467 ns=13577036 phases=[[15 4500560 194] [15 4500560 194] [46 8956621 467] [46 8956621 467] [46 8956621 467]]
+    ma2459_test.go:128: MA2459 row lane=nginx cap=1048576 rep=3 mode=2 grouped_calls=7 gets=48 bytes=8956621 evictions=467 ns=13367718 phases=[[15 4500560 194] [15 4500560 194] [48 8956621 467] [48 8956621 467] [48 8956621 467]]
+    ma2459_test.go:128: MA2459 row lane=nginx cap=4194304 rep=0 mode=0 grouped_calls=0 gets=33 bytes=5139149 evictions=41 ns=10077595 phases=[[15 4500560 2] [15 4500560 2] [33 5139149 41] [33 5139149 41] [33 5139149 41]]
+    ma2459_test.go:128: MA2459 row lane=nginx cap=4194304 rep=0 mode=1 grouped_calls=0 gets=33 bytes=5008077 evictions=33 ns=12335225 phases=[[15 4500560 2] [15 4500560 2] [33 5008077 33] [33 5008077 33] [33 5008077 33]]
+    ma2459_test.go:128: MA2459 row lane=nginx cap=4194304 rep=0 mode=2 grouped_calls=3 gets=33 bytes=5008077 evictions=33 ns=12081317 phases=[[15 4500560 2] [15 4500560 2] [33 5008077 33] [33 5008077 33] [33 5008077 33]]
+    ma2459_test.go:128: MA2459 row lane=nginx cap=4194304 rep=1 mode=1 grouped_calls=0 gets=33 bytes=5008077 evictions=33 ns=10341016 phases=[[15 4500560 2] [15 4500560 2] [33 5008077 33] [33 5008077 33] [33 5008077 33]]
+    ma2459_test.go:128: MA2459 row lane=nginx cap=4194304 rep=1 mode=2 grouped_calls=3 gets=33 bytes=5008077 evictions=33 ns=11574365 phases=[[15 4500560 2] [15 4500560 2] [33 5008077 33] [33 5008077 33] [33 5008077 33]]
+    ma2459_test.go:128: MA2459 row lane=nginx cap=4194304 rep=1 mode=0 grouped_calls=0 gets=33 bytes=5139149 evictions=41 ns=12616613 phases=[[15 4500560 2] [15 4500560 2] [33 5139149 41] [33 5139149 41] [33 5139149 41]]
+    ma2459_test.go:128: MA2459 row lane=nginx cap=4194304 rep=2 mode=2 grouped_calls=3 gets=33 bytes=5008077 evictions=33 ns=10992879 phases=[[15 4500560 2] [15 4500560 2] [33 5008077 33] [33 5008077 33] [33 5008077 33]]
+    ma2459_test.go:128: MA2459 row lane=nginx cap=4194304 rep=2 mode=0 grouped_calls=0 gets=33 bytes=5008077 evictions=33 ns=11049195 phases=[[15 4500560 2] [15 4500560 2] [33 5008077 33] [33 5008077 33] [33 5008077 33]]
+    ma2459_test.go:128: MA2459 row lane=nginx cap=4194304 rep=2 mode=1 grouped_calls=0 gets=33 bytes=5122765 evictions=40 ns=12082059 phases=[[15 4500560 2] [15 4500560 2] [33 5122765 40] [33 5122765 40] [33 5122765 40]]
+    ma2459_test.go:128: MA2459 row lane=nginx cap=4194304 rep=3 mode=0 grouped_calls=0 gets=33 bytes=5008077 evictions=33 ns=12112576 phases=[[15 4500560 2] [15 4500560 2] [33 5008077 33] [33 5008077 33] [33 5008077 33]]
+    ma2459_test.go:128: MA2459 row lane=nginx cap=4194304 rep=3 mode=1 grouped_calls=0 gets=33 bytes=5008077 evictions=33 ns=10199651 phases=[[15 4500560 2] [15 4500560 2] [33 5008077 33] [33 5008077 33] [33 5008077 33]]
+    ma2459_test.go:128: MA2459 row lane=nginx cap=4194304 rep=3 mode=2 grouped_calls=3 gets=33 bytes=5008077 evictions=33 ns=11951410 phases=[[15 4500560 2] [15 4500560 2] [33 5008077 33] [33 5008077 33] [33 5008077 33]]
+    ma2459_test.go:128: MA2459 row lane=nginx cap=67108864 rep=0 mode=0 grouped_calls=0 gets=33 bytes=4778701 evictions=0 ns=10992708 phases=[[15 4500560 0] [15 4500560 0] [33 4778701 0] [33 4778701 0] [33 4778701 0]]
+    ma2459_test.go:128: MA2459 row lane=nginx cap=67108864 rep=0 mode=1 grouped_calls=0 gets=33 bytes=4778701 evictions=0 ns=10947910 phases=[[15 4500560 0] [15 4500560 0] [33 4778701 0] [33 4778701 0] [33 4778701 0]]
+    ma2459_test.go:128: MA2459 row lane=nginx cap=67108864 rep=0 mode=2 grouped_calls=2 gets=33 bytes=4778701 evictions=0 ns=12322455 phases=[[15 4500560 0] [15 4500560 0] [33 4778701 0] [33 4778701 0] [33 4778701 0]]
+    ma2459_test.go:128: MA2459 row lane=nginx cap=67108864 rep=1 mode=1 grouped_calls=0 gets=33 bytes=4778701 evictions=0 ns=12149471 phases=[[15 4500560 0] [15 4500560 0] [33 4778701 0] [33 4778701 0] [33 4778701 0]]
+    ma2459_test.go:128: MA2459 row lane=nginx cap=67108864 rep=1 mode=2 grouped_calls=2 gets=33 bytes=4778701 evictions=0 ns=11983378 phases=[[15 4500560 0] [15 4500560 0] [33 4778701 0] [33 4778701 0] [33 4778701 0]]
+    ma2459_test.go:128: MA2459 row lane=nginx cap=67108864 rep=1 mode=0 grouped_calls=0 gets=33 bytes=4778701 evictions=0 ns=10855740 phases=[[15 4500560 0] [15 4500560 0] [33 4778701 0] [33 4778701 0] [33 4778701 0]]
+    ma2459_test.go:128: MA2459 row lane=nginx cap=67108864 rep=2 mode=2 grouped_calls=2 gets=33 bytes=4778701 evictions=0 ns=12575191 phases=[[15 4500560 0] [15 4500560 0] [33 4778701 0] [33 4778701 0] [33 4778701 0]]
+    ma2459_test.go:128: MA2459 row lane=nginx cap=67108864 rep=2 mode=0 grouped_calls=0 gets=33 bytes=4778701 evictions=0 ns=10548322 phases=[[15 4500560 0] [15 4500560 0] [33 4778701 0] [33 4778701 0] [33 4778701 0]]
+    ma2459_test.go:128: MA2459 row lane=nginx cap=67108864 rep=2 mode=1 grouped_calls=0 gets=33 bytes=4778701 evictions=0 ns=12398861 phases=[[15 4500560 0] [15 4500560 0] [33 4778701 0] [33 4778701 0] [33 4778701 0]]
+    ma2459_test.go:128: MA2459 row lane=nginx cap=67108864 rep=3 mode=0 grouped_calls=0 gets=33 bytes=4778701 evictions=0 ns=10959579 phases=[[15 4500560 0] [15 4500560 0] [33 4778701 0] [33 4778701 0] [33 4778701 0]]
+    ma2459_test.go:128: MA2459 row lane=nginx cap=67108864 rep=3 mode=1 grouped_calls=0 gets=33 bytes=4778701 evictions=0 ns=11642178 phases=[[15 4500560 0] [15 4500560 0] [33 4778701 0] [33 4778701 0] [33 4778701 0]]
+    ma2459_test.go:128: MA2459 row lane=nginx cap=67108864 rep=3 mode=2 grouped_calls=1 gets=33 bytes=4778701 evictions=0 ns=10783620 phases=[[15 4500560 0] [15 4500560 0] [33 4778701 0] [33 4778701 0] [33 4778701 0]]
+--- PASS: TestMA2459FullRemoteVerify (1.13s)
+    --- PASS: TestMA2459FullRemoteVerify/generated (0.57s)
+    --- PASS: TestMA2459FullRemoteVerify/nginx (0.56s)
+PASS
+ok  	zeros3	1.138s
