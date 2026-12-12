@@ -1,0 +1,30 @@
+=== RUN   TestMA2261VerifiedSmallBundleExact
+=== RUN   TestMA2261VerifiedSmallBundleExact/nginx
+    ma2261_test.go:202: MA2261 row lane=nginx rep=0 packs=4 bundles=1 eligible_groups=1 verified=4943220 wall=439341543 alloc=16841808
+    ma2261_test.go:202: MA2261 row lane=nginx rep=1 packs=4 bundles=1 eligible_groups=1 verified=4943220 wall=160262260 alloc=16589144
+=== RUN   TestMA2261VerifiedSmallBundleExact/zstd
+    ma2261_test.go:202: MA2261 row lane=zstd rep=0 packs=4 bundles=0 eligible_groups=0 verified=9452740 wall=299455448 alloc=33646416
+    ma2261_test.go:202: MA2261 row lane=zstd rep=1 packs=4 bundles=0 eligible_groups=0 verified=9452740 wall=319362064 alloc=25245664
+=== RUN   TestMA2261VerifiedSmallBundleExact/curl
+    ma2261_test.go:202: MA2261 row lane=curl rep=0 packs=4 bundles=0 eligible_groups=0 verified=16790731 wall=530327804 alloc=39922032
+    ma2261_test.go:202: MA2261 row lane=curl rep=1 packs=4 bundles=0 eligible_groups=0 verified=16790731 wall=477507228 alloc=31505368
+--- PASS: TestMA2261VerifiedSmallBundleExact (6.00s)
+    --- PASS: TestMA2261VerifiedSmallBundleExact/nginx (1.38s)
+    --- PASS: TestMA2261VerifiedSmallBundleExact/zstd (1.41s)
+    --- PASS: TestMA2261VerifiedSmallBundleExact/curl (3.21s)
+=== RUN   TestDF22RemoteOffloadReadRecallCollect
+    zeros3_df22_remote_test.go:156: offload: {DryRun:false KeptMetadata:1 Packs:16 Objects:10 Bundles:4 PackBytes:16917531 ObjectBytes:16918681 VerifyBytes:16918681 StubBytes:131072 PendingPacks:0 PendingBytes:0 Remote:{Gets:26 GetBytes:18072508 Puts:10 PutBytes:16918681 Heads:10 Deletes:0 Lists:0 Posts:0 Retries:0 Failures:0 PageHits:0 PageMisses:0 Evictions:0 PrefetchPages:0 Waits:0 Invalidated:0 CacheBytes:0 LinkRTTms:1.483658823084906 LinkMBps:273.39192218569076 DiskHits:0 DiskMisses:0 DiskWrites:0 DiskCorrupt:0 DiskEvictions:0 DiskSkips:0 DiskBytes:0}}
+--- PASS: TestDF22RemoteOffloadReadRecallCollect (3.45s)
+=== RUN   TestDF23RemoteSpanRaw
+    zeros3_df23_test.go:121: 4 KiB range: 28672 remote bytes per read with the read index, 88064 without
+--- PASS: TestDF23RemoteSpanRaw (1.44s)
+=== RUN   TestDF23RemoteSpanBlocked
+2026/12/12 12:21:23 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 12:21:23 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 12:21:28 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 12:21:28 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 12:21:28 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_df23_test.go:212: blocked 4 KiB range: 25088 remote bytes per read
+--- PASS: TestDF23RemoteSpanBlocked (6.41s)
+PASS
+ok  	zeros3	18.347s

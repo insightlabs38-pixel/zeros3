@@ -48,3 +48,11 @@ avoids raw record scratch copies. Its pure builder allocations fell by about
 process and a deliberate retention control. Run
 `python3 df81-bounded-summary.py` here to regenerate the paired summary
 for proof thresholds, scratch, live heap and the separate exact sketch patch.
+
+[MA2261](ma2261/README.md) qualifies one standalone patch for bounded 4 MiB
+singletons, bounded small groups and direct raw record proof. It combines
+the overlaps in MA2250 and MA2252 without stacking their generated source
+stamps, and 192 signed 4 KiB responses were exact after reopen. The
+[MA2256 memory-pressure check](ma2256/README.md) separately supports testing
+the wider threshold in the medium-singleton workloads. [MA2260](ma2260/README.md)
+ruled out the short-circuit/arena grouping shortcuts after actual dry planning.
