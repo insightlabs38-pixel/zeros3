@@ -1,0 +1,23 @@
+=== RUN   TestMA2416ExactMultipartETag
+--- PASS: TestMA2416ExactMultipartETag (0.04s)
+=== RUN   TestMA2428WideTotalsConcurrentReplacement
+--- PASS: TestMA2428WideTotalsConcurrentReplacement (0.01s)
+=== RUN   TestMA2435SignedMultipartWireBytes
+--- PASS: TestMA2435SignedMultipartWireBytes (0.06s)
+=== RUN   TestFB10MultipartFrontierExact
+    zeros3_fb10_publication_test.go:117: signed in-order completion used zero payload reads after reopen; exact 8444327-byte object, 115 native CDC references and layered MD5 ETag
+--- PASS: TestFB10MultipartFrontierExact (1.19s)
+=== RUN   TestMultipart_Concurrency_DifferentPartNumbersAllSurvive
+--- PASS: TestMultipart_Concurrency_DifferentPartNumbersAllSurvive (1.59s)
+=== RUN   TestGC_MultipartSurvivesGC_ThenCompletes
+--- PASS: TestGC_MultipartSurvivesGC_ThenCompletes (0.75s)
+=== RUN   TestListMultipartUploads_Pagination_CommonPrefixBoundary
+=== RUN   TestListMultipartUploads_Pagination_CommonPrefixBoundary/max-uploads-2-page-1
+=== RUN   TestListMultipartUploads_Pagination_CommonPrefixBoundary/max-uploads-2-page-1/page-2-resumes-at-a-z-only
+=== RUN   TestListMultipartUploads_Pagination_CommonPrefixBoundary/max-uploads-1-three-page-walk
+--- PASS: TestListMultipartUploads_Pagination_CommonPrefixBoundary (0.01s)
+    --- PASS: TestListMultipartUploads_Pagination_CommonPrefixBoundary/max-uploads-2-page-1 (0.00s)
+        --- PASS: TestListMultipartUploads_Pagination_CommonPrefixBoundary/max-uploads-2-page-1/page-2-resumes-at-a-z-only (0.00s)
+    --- PASS: TestListMultipartUploads_Pagination_CommonPrefixBoundary/max-uploads-1-three-page-walk (0.00s)
+PASS
+ok  	zeros3	4.709s
