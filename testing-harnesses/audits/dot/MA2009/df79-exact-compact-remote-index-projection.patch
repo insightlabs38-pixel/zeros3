@@ -1,0 +1,101 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -50185,10 +50185,11 @@
+ }
+ 
+ type remoteReadIndex struct {
+-	rawLog  uint8
+-	align   int64
+-	entries []remoteReadEntry
+-	bytes   int64
++	rawLog uint8
++	align  int64
++	blob   []byte
++	starts []int // validated payload starts; keep the original size domain
++	bytes  int64
+ }
+ 
+ // rawGrid returns where the second raw block of a record whose payload is
+@@ -50210,12 +50211,23 @@
+ 	return 1 + (a-g1)>>log
+ }
+ 
++func (ri *remoteReadIndex) offset(i int) uint64 {
++	return binary.LittleEndian.Uint64(ri.blob[remoteReadIndexHeader+i*remoteReadIndexEntry:])
++}
++
++func (ri *remoteReadIndex) entry(i int) remoteReadEntry {
++	e := ri.blob[remoteReadIndexHeader+i*remoteReadIndexEntry:]
++	at := ri.starts[i]
++	end := at + int(binary.LittleEndian.Uint32(e[12:16]))
++	return remoteReadEntry{off: binary.LittleEndian.Uint64(e), kind: e[8], data: ri.blob[at:end:end]}
++}
++
+ func (ri *remoteReadIndex) find(off uint64) (remoteReadEntry, bool) {
+-	i, ok := slices.BinarySearchFunc(ri.entries, off, func(e remoteReadEntry, off uint64) int { return cmp.Compare(e.off, off) })
+-	if !ok {
++	i := sort.Search(len(ri.starts), func(i int) bool { return ri.offset(i) >= off })
++	if i == len(ri.starts) || ri.offset(i) != off {
+ 		return remoteReadEntry{}, false
+ 	}
+-	return ri.entries[i], true
++	return ri.entry(i), true
+ }
+ 
+ // isBlockedCodec reports a restartable record layout (block header and table first).
+@@ -50334,14 +50346,16 @@
+ 		return bad("bad entry count")
+ 	}
+ 	at := remoteReadIndexHeader + int(count)*remoteReadIndexEntry
+-	ri.entries = make([]remoteReadEntry, count)
+-	for i := range ri.entries {
++	ri.blob = b
++	ri.starts = make([]int, count)
++	var previous uint64
++	for i := range ri.starts {
+ 		e := b[remoteReadIndexHeader+i*remoteReadIndexEntry:]
+ 		off, kind, n := binary.LittleEndian.Uint64(e), e[8], int(binary.LittleEndian.Uint32(e[12:16]))
+-		if kind > remoteReadRecord || e[9]|e[10]|e[11] != 0 || i > 0 && off <= ri.entries[i-1].off || n > len(b)-at {
++		if kind > remoteReadRecord || e[9]|e[10]|e[11] != 0 || i > 0 && off <= previous || n > len(b)-at {
+ 			return bad(fmt.Sprintf("bad entry %d", i))
+ 		}
+-		ri.entries[i] = remoteReadEntry{off: off, kind: kind, data: b[at : at+n : at+n]}
++		ri.starts[i], previous = at, off
+ 		at += n
+ 	}
+ 	if at != len(b) {
+@@ -105916,7 +105930,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1f22c2ed799a891ce982ca1ca1291701b654ff65c1ce12182f549619663dda5e"
++const rgProducerSource = "9a7feda3f163c2ba312a2d0c7b455c0de712bee7d40c7a61971c44bc5ee730d0"
+ 
+ // END rgProducerSource
+ 
+--- a/zeros3_df23_test.go
++++ b/zeros3_df23_test.go
+@@ -231,7 +231,7 @@
+ 			b := slices.Clone(good)
+ 			b[i] ^= d
+ 			ri, err := parseRemoteReadIndex(b)
+-			if err == nil && (len(ri.entries) != 1 || len(ri.entries[0].data) != 32) {
++			if err == nil && (len(ri.starts) != 1 || len(ri.entry(0).data) != 32) {
+ 				t.Fatalf("byte %d: accepted an inconsistent index", i)
+ 			}
+ 		}
+@@ -253,10 +253,11 @@
+ 		if err != nil {
+ 			return
+ 		}
+-		total := remoteReadIndexHeader + len(ri.entries)*remoteReadIndexEntry
+-		for i, e := range ri.entries {
++		total := remoteReadIndexHeader + len(ri.starts)*remoteReadIndexEntry
++		for i := range ri.starts {
++			e := ri.entry(i)
+ 			total += len(e.data)
+-			if i > 0 && e.off <= ri.entries[i-1].off {
++			if i > 0 && e.off <= ri.offset(i-1) {
+ 				t.Fatal("unsorted entries accepted")
+ 			}
+ 		}
