@@ -1,0 +1,77 @@
+=== RUN   TestDF45ProducerIdentity
+    zeros3_df45_test.go:152: R: 63 declarations, digest 2a0e74e62ceb332e, escapes []
+    zeros3_df45_test.go:152: K: 3560 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: S: 149 declarations, digest 98a6beacf36dad0c, escapes []
+    zeros3_df45_test.go:152: D: 149 declarations, digest 36e5ee5968fb8406, escapes []
+    zeros3_df45_test.go:152: L: 3560 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: E: 149 declarations, digest 36e5ee5968fb8406, escapes []
+    zeros3_df45_test.go:152: F: 4083 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: P: 539 declarations, digest 3539398100b78bb5, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:152: O: 538 declarations, digest 3539398100b78bb5, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:152: N: 3576 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: C: 119 declarations, digest 1335fb93cf220231, escapes []
+--- PASS: TestDF45ProducerIdentity (4.06s)
+=== RUN   TestDF56SealWaitsForFrames
+--- PASS: TestDF56SealWaitsForFrames (0.23s)
+=== RUN   TestDF67SealProvesDurableBody
+=== RUN   TestDF67SealProvesDurableBody/format2
+=== RUN   TestDF67SealProvesDurableBody/format2/payload
+2026/12/12 13:48:50 zeros3: sealing segment sg2-0000000000000001 failed: segment failed validation before sealing: segment record 60: chunk 3826698f55337b0897d0be825514c3eacb00179fb28c19e884356f2ff5401a6e is corrupt (content hash mismatch)
+=== RUN   TestDF67SealProvesDurableBody/format2/record-header
+2026/12/12 13:48:50 zeros3: sealing segment sg2-0000000000000001 failed: segment failed validation before sealing: segment record 60 header differs from what was written
+=== RUN   TestDF67SealProvesDurableBody/format2/segment-header
+2026/12/12 13:48:50 zeros3: sealing segment sg2-0000000000000001 failed: segment failed validation before sealing: segment header differs from what was written
+=== RUN   TestDF67SealProvesDurableBody/format2/last-payload
+2026/12/12 13:48:50 zeros3: sealing segment sg2-0000000000000001 failed: segment failed validation before sealing: segment record 119: chunk a2017c62c50d63f9350da7e71f21c648b5070ce96bf217f82053a8f44a389c98 is corrupt (content hash mismatch)
+=== RUN   TestDF67SealProvesDurableBody/format1
+=== RUN   TestDF67SealProvesDurableBody/format1/payload
+2026/12/12 13:48:50 zeros3: sealing segment seg-0000000000000001 failed: segment failed validation before sealing: segment record 60: chunk 3826698f55337b0897d0be825514c3eacb00179fb28c19e884356f2ff5401a6e is corrupt (content hash mismatch)
+=== RUN   TestDF67SealProvesDurableBody/format1/record-header
+2026/12/12 13:48:50 zeros3: sealing segment seg-0000000000000001 failed: segment failed validation before sealing: segment record 60 header differs from what was written
+=== RUN   TestDF67SealProvesDurableBody/format1/segment-header
+2026/12/12 13:48:50 zeros3: sealing segment seg-0000000000000001 failed: segment failed validation before sealing: segment header differs from what was written
+=== RUN   TestDF67SealProvesDurableBody/format1/last-payload
+2026/12/12 13:48:50 zeros3: sealing segment seg-0000000000000001 failed: segment failed validation before sealing: segment record 119: chunk 4c8ace8ca206ece3fe0e30ff58d41590cca67ed2bb2746347fdc4a5f67036110 is corrupt (content hash mismatch)
+--- PASS: TestDF67SealProvesDurableBody (0.08s)
+    --- PASS: TestDF67SealProvesDurableBody/format2 (0.05s)
+        --- PASS: TestDF67SealProvesDurableBody/format2/payload (0.02s)
+        --- PASS: TestDF67SealProvesDurableBody/format2/record-header (0.01s)
+        --- PASS: TestDF67SealProvesDurableBody/format2/segment-header (0.01s)
+        --- PASS: TestDF67SealProvesDurableBody/format2/last-payload (0.01s)
+    --- PASS: TestDF67SealProvesDurableBody/format1 (0.03s)
+        --- PASS: TestDF67SealProvesDurableBody/format1/payload (0.01s)
+        --- PASS: TestDF67SealProvesDurableBody/format1/record-header (0.01s)
+        --- PASS: TestDF67SealProvesDurableBody/format1/segment-header (0.01s)
+        --- PASS: TestDF67SealProvesDurableBody/format1/last-payload (0.01s)
+=== RUN   TestDF67AdoptedSegmentSeals
+--- PASS: TestDF67AdoptedSegmentSeals (0.07s)
+=== RUN   TestP1C_SmallPutUsesSegmentAndSurvivesRestart
+--- PASS: TestP1C_SmallPutUsesSegmentAndSurvivesRestart (0.00s)
+=== RUN   TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords
+=== RUN   TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords/partial-record-header
+=== RUN   TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords/header-without-payload
+=== RUN   TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords/header-and-partial-payload
+=== RUN   TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords/complete-record-wrong-digest
+=== RUN   TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords/zero-filled-hole
+=== RUN   TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords/absurd-length
+=== RUN   TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords/garbage
+--- PASS: TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords (0.03s)
+    --- PASS: TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords/partial-record-header (0.00s)
+    --- PASS: TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords/header-without-payload (0.00s)
+    --- PASS: TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords/header-and-partial-payload (0.01s)
+    --- PASS: TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords/complete-record-wrong-digest (0.00s)
+    --- PASS: TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords/zero-filled-hole (0.00s)
+    --- PASS: TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords/absurd-length (0.00s)
+    --- PASS: TestP1C_RecoveryCutsTornTailsAndKeepsAcknowledgedRecords/garbage (0.00s)
+=== RUN   TestP1C_RolloverSealsIntoVerifiablePacks
+--- PASS: TestP1C_RolloverSealsIntoVerifiablePacks (0.03s)
+=== RUN   TestP1C_ReadersNeverSeeMissingOffsetsAcrossSeal
+--- PASS: TestP1C_ReadersNeverSeeMissingOffsetsAcrossSeal (0.06s)
+=== RUN   TestP3_SharedOpenerFindsSegmentDuringSeal
+=== RUN   TestP3_SharedOpenerFindsSegmentDuringSeal/seg-read-only-scanned
+=== RUN   TestP3_SharedOpenerFindsSegmentDuringSeal/seg-before-rename
+--- PASS: TestP3_SharedOpenerFindsSegmentDuringSeal (0.00s)
+    --- PASS: TestP3_SharedOpenerFindsSegmentDuringSeal/seg-read-only-scanned (0.00s)
+    --- PASS: TestP3_SharedOpenerFindsSegmentDuringSeal/seg-before-rename (0.00s)
+PASS
+ok  	zeros3	4.580s
