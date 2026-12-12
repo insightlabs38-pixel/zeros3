@@ -1,0 +1,80 @@
+=== RUN   TestMA1912FactoredSketchHoldout
+=== RUN   TestMA1912FactoredSketchHoldout/unaligned-small
+    ma1912_test.go:84: MA1912 row lane=unaligned-small mode=2 rep=0 bytes=4151 iterations=128 alloc=97416 cpu_ns=2133000 wall_ns=2046691
+    ma1912_test.go:84: MA1912 row lane=unaligned-small mode=3 rep=0 bytes=4151 iterations=128 alloc=97416 cpu_ns=1723000 wall_ns=1705324
+    ma1912_test.go:84: MA1912 row lane=unaligned-small mode=5 rep=0 bytes=4151 iterations=128 alloc=97416 cpu_ns=1907000 wall_ns=1896814
+    ma1912_test.go:84: MA1912 row lane=unaligned-small mode=6 rep=0 bytes=4151 iterations=128 alloc=97416 cpu_ns=1899000 wall_ns=1897045
+    ma1912_test.go:84: MA1912 row lane=unaligned-small mode=7 rep=0 bytes=4151 iterations=128 alloc=97416 cpu_ns=1493000 wall_ns=1491041
+    ma1912_test.go:84: MA1912 row lane=unaligned-small mode=3 rep=1 bytes=4151 iterations=128 alloc=97416 cpu_ns=1570000 wall_ns=1551002
+    ma1912_test.go:84: MA1912 row lane=unaligned-small mode=5 rep=1 bytes=4151 iterations=128 alloc=97416 cpu_ns=1687000 wall_ns=1686527
+    ma1912_test.go:84: MA1912 row lane=unaligned-small mode=6 rep=1 bytes=4151 iterations=128 alloc=97416 cpu_ns=1739000 wall_ns=1737684
+    ma1912_test.go:84: MA1912 row lane=unaligned-small mode=7 rep=1 bytes=4151 iterations=128 alloc=97416 cpu_ns=1546000 wall_ns=1544933
+    ma1912_test.go:84: MA1912 row lane=unaligned-small mode=2 rep=1 bytes=4151 iterations=128 alloc=97416 cpu_ns=1859000 wall_ns=1858396
+    ma1912_test.go:84: MA1912 row lane=unaligned-small mode=5 rep=2 bytes=4151 iterations=128 alloc=97416 cpu_ns=1782000 wall_ns=1765496
+    ma1912_test.go:84: MA1912 row lane=unaligned-small mode=6 rep=2 bytes=4151 iterations=128 alloc=97416 cpu_ns=1841000 wall_ns=1838306
+    ma1912_test.go:84: MA1912 row lane=unaligned-small mode=7 rep=2 bytes=4151 iterations=128 alloc=97416 cpu_ns=1468000 wall_ns=1467406
+    ma1912_test.go:84: MA1912 row lane=unaligned-small mode=2 rep=2 bytes=4151 iterations=128 alloc=97416 cpu_ns=1924000 wall_ns=1922573
+    ma1912_test.go:84: MA1912 row lane=unaligned-small mode=3 rep=2 bytes=4151 iterations=128 alloc=97416 cpu_ns=1534000 wall_ns=1533015
+    ma1912_test.go:84: MA1912 row lane=unaligned-small mode=6 rep=3 bytes=4151 iterations=128 alloc=97416 cpu_ns=1640000 wall_ns=1639235
+    ma1912_test.go:84: MA1912 row lane=unaligned-small mode=7 rep=3 bytes=4151 iterations=128 alloc=97416 cpu_ns=1705000 wall_ns=1687027
+    ma1912_test.go:84: MA1912 row lane=unaligned-small mode=2 rep=3 bytes=4151 iterations=128 alloc=97416 cpu_ns=1852000 wall_ns=1851376
+    ma1912_test.go:84: MA1912 row lane=unaligned-small mode=3 rep=3 bytes=4151 iterations=128 alloc=97416 cpu_ns=1639000 wall_ns=1636932
+    ma1912_test.go:84: MA1912 row lane=unaligned-small mode=5 rep=3 bytes=4151 iterations=128 alloc=97416 cpu_ns=1715000 wall_ns=1713777
+=== RUN   TestMA1912FactoredSketchHoldout/archive
+    ma1912_test.go:84: MA1912 row lane=archive mode=2 rep=0 bytes=1048708 iterations=5 alloc=3944 cpu_ns=17056000 wall_ns=17006950
+    ma1912_test.go:84: MA1912 row lane=archive mode=3 rep=0 bytes=1048708 iterations=5 alloc=3944 cpu_ns=14413000 wall_ns=14347625
+    ma1912_test.go:84: MA1912 row lane=archive mode=5 rep=0 bytes=1048708 iterations=5 alloc=3944 cpu_ns=15378000 wall_ns=15357759
+    ma1912_test.go:84: MA1912 row lane=archive mode=6 rep=0 bytes=1048708 iterations=5 alloc=3944 cpu_ns=14960000 wall_ns=14910644
+    ma1912_test.go:84: MA1912 row lane=archive mode=7 rep=0 bytes=1048708 iterations=5 alloc=3944 cpu_ns=14398000 wall_ns=14376208
+    ma1912_test.go:84: MA1912 row lane=archive mode=3 rep=1 bytes=1048708 iterations=5 alloc=3944 cpu_ns=18017000 wall_ns=16926098
+    ma1912_test.go:84: MA1912 row lane=archive mode=5 rep=1 bytes=1048708 iterations=5 alloc=3944 cpu_ns=33135000 wall_ns=32285309
+    ma1912_test.go:84: MA1912 row lane=archive mode=6 rep=1 bytes=1048708 iterations=5 alloc=3944 cpu_ns=38759000 wall_ns=38076323
+    ma1912_test.go:84: MA1912 row lane=archive mode=7 rep=1 bytes=1048708 iterations=5 alloc=3944 cpu_ns=111823000 wall_ns=105288320
+    ma1912_test.go:84: MA1912 row lane=archive mode=2 rep=1 bytes=1048708 iterations=5 alloc=3944 cpu_ns=41723000 wall_ns=41573003
+    ma1912_test.go:84: MA1912 row lane=archive mode=5 rep=2 bytes=1048708 iterations=5 alloc=3944 cpu_ns=15444000 wall_ns=15420485
+    ma1912_test.go:84: MA1912 row lane=archive mode=6 rep=2 bytes=1048708 iterations=5 alloc=3944 cpu_ns=14810000 wall_ns=14757624
+    ma1912_test.go:84: MA1912 row lane=archive mode=7 rep=2 bytes=1048708 iterations=5 alloc=3944 cpu_ns=13369000 wall_ns=13352251
+    ma1912_test.go:84: MA1912 row lane=archive mode=2 rep=2 bytes=1048708 iterations=5 alloc=3944 cpu_ns=16976000 wall_ns=16876162
+    ma1912_test.go:84: MA1912 row lane=archive mode=3 rep=2 bytes=1048708 iterations=5 alloc=3944 cpu_ns=14543000 wall_ns=14522078
+    ma1912_test.go:84: MA1912 row lane=archive mode=6 rep=3 bytes=1048708 iterations=5 alloc=3944 cpu_ns=14673000 wall_ns=14621028
+    ma1912_test.go:84: MA1912 row lane=archive mode=7 rep=3 bytes=1048708 iterations=5 alloc=3944 cpu_ns=13632000 wall_ns=13607367
+    ma1912_test.go:84: MA1912 row lane=archive mode=2 rep=3 bytes=1048708 iterations=5 alloc=3944 cpu_ns=17052000 wall_ns=17002193
+    ma1912_test.go:84: MA1912 row lane=archive mode=3 rep=3 bytes=1048708 iterations=5 alloc=3944 cpu_ns=14683000 wall_ns=14663321
+    ma1912_test.go:84: MA1912 row lane=archive mode=5 rep=3 bytes=1048708 iterations=5 alloc=3944 cpu_ns=16051000 wall_ns=15999949
+=== RUN   TestMA1912FactoredSketchHoldout/repetitive
+    ma1912_test.go:84: MA1912 row lane=repetitive mode=2 rep=0 bytes=1835008 iterations=5 alloc=2024 cpu_ns=57880000 wall_ns=57794446
+    ma1912_test.go:84: MA1912 row lane=repetitive mode=3 rep=0 bytes=1835008 iterations=5 alloc=2024 cpu_ns=55254000 wall_ns=55140920
+    ma1912_test.go:84: MA1912 row lane=repetitive mode=5 rep=0 bytes=1835008 iterations=5 alloc=2024 cpu_ns=82557000 wall_ns=82375132
+    ma1912_test.go:84: MA1912 row lane=repetitive mode=6 rep=0 bytes=1835008 iterations=5 alloc=2024 cpu_ns=78027000 wall_ns=77865072
+    ma1912_test.go:84: MA1912 row lane=repetitive mode=7 rep=0 bytes=1835008 iterations=5 alloc=2024 cpu_ns=59037000 wall_ns=58888950
+    ma1912_test.go:84: MA1912 row lane=repetitive mode=3 rep=1 bytes=1835008 iterations=5 alloc=2024 cpu_ns=54322000 wall_ns=54177946
+    ma1912_test.go:84: MA1912 row lane=repetitive mode=5 rep=1 bytes=1835008 iterations=5 alloc=2024 cpu_ns=56000000 wall_ns=55852725
+    ma1912_test.go:84: MA1912 row lane=repetitive mode=6 rep=1 bytes=1835008 iterations=5 alloc=2024 cpu_ns=57499000 wall_ns=57374983
+    ma1912_test.go:84: MA1912 row lane=repetitive mode=7 rep=1 bytes=1835008 iterations=5 alloc=2024 cpu_ns=57626000 wall_ns=57471960
+    ma1912_test.go:84: MA1912 row lane=repetitive mode=2 rep=1 bytes=1835008 iterations=5 alloc=2024 cpu_ns=57630000 wall_ns=57448194
+    ma1912_test.go:84: MA1912 row lane=repetitive mode=5 rep=2 bytes=1835008 iterations=5 alloc=2024 cpu_ns=56258000 wall_ns=56116904
+    ma1912_test.go:84: MA1912 row lane=repetitive mode=6 rep=2 bytes=1835008 iterations=5 alloc=2024 cpu_ns=56218000 wall_ns=56040908
+    ma1912_test.go:84: MA1912 row lane=repetitive mode=7 rep=2 bytes=1835008 iterations=5 alloc=2024 cpu_ns=59905000 wall_ns=59743790
+    ma1912_test.go:84: MA1912 row lane=repetitive mode=2 rep=2 bytes=1835008 iterations=5 alloc=2024 cpu_ns=55773000 wall_ns=55644801
+    ma1912_test.go:84: MA1912 row lane=repetitive mode=3 rep=2 bytes=1835008 iterations=5 alloc=2024 cpu_ns=53879000 wall_ns=53738111
+    ma1912_test.go:84: MA1912 row lane=repetitive mode=6 rep=3 bytes=1835008 iterations=5 alloc=2024 cpu_ns=55463000 wall_ns=55348263
+    ma1912_test.go:84: MA1912 row lane=repetitive mode=7 rep=3 bytes=1835008 iterations=5 alloc=2024 cpu_ns=52973000 wall_ns=52861909
+    ma1912_test.go:84: MA1912 row lane=repetitive mode=2 rep=3 bytes=1835008 iterations=5 alloc=2024 cpu_ns=57704000 wall_ns=57542346
+    ma1912_test.go:84: MA1912 row lane=repetitive mode=3 rep=3 bytes=1835008 iterations=5 alloc=2024 cpu_ns=53674000 wall_ns=53546222
+    ma1912_test.go:84: MA1912 row lane=repetitive mode=5 rep=3 bytes=1835008 iterations=5 alloc=2024 cpu_ns=56534000 wall_ns=56369806
+=== RUN   TestMA1912FactoredSketchHoldout/edge-0
+=== RUN   TestMA1912FactoredSketchHoldout/edge-1
+=== RUN   TestMA1912FactoredSketchHoldout/edge-15
+=== RUN   TestMA1912FactoredSketchHoldout/edge-16
+=== RUN   TestMA1912FactoredSketchHoldout/edge-17
+--- PASS: TestMA1912FactoredSketchHoldout (1.84s)
+    --- PASS: TestMA1912FactoredSketchHoldout/unaligned-small (0.04s)
+    --- PASS: TestMA1912FactoredSketchHoldout/archive (0.57s)
+    --- PASS: TestMA1912FactoredSketchHoldout/repetitive (1.22s)
+    --- PASS: TestMA1912FactoredSketchHoldout/edge-0 (0.00s)
+    --- PASS: TestMA1912FactoredSketchHoldout/edge-1 (0.00s)
+    --- PASS: TestMA1912FactoredSketchHoldout/edge-15 (0.00s)
+    --- PASS: TestMA1912FactoredSketchHoldout/edge-16 (0.00s)
+    --- PASS: TestMA1912FactoredSketchHoldout/edge-17 (0.00s)
+PASS
+ok  	command-line-arguments	1.855s

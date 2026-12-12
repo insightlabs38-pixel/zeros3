@@ -1,0 +1,18 @@
+=== RUN   TestMA1913VerifiedWidePackStageHoldout
+=== RUN   TestMA1913VerifiedWidePackStageHoldout/wide-packed
+    ma1913_test.go:148: MA1913 row shape=wide-packed mode=0 rep=0 objects=7 runs=1 compressed=287 alloc=12787712 cpu_ns=162587000 wall_ns=163664608
+    ma1913_test.go:148: MA1913 row shape=wide-packed mode=2 rep=0 objects=7 runs=1 compressed=287 alloc=29181808 cpu_ns=112824000 wall_ns=114590040
+    ma1913_test.go:148: MA1913 row shape=wide-packed mode=3 rep=0 objects=7 runs=1 compressed=287 alloc=11475168 cpu_ns=79008000 wall_ns=81458721
+    ma1913_test.go:148: MA1913 row shape=wide-packed mode=2 rep=1 objects=7 runs=1 compressed=287 alloc=421880 cpu_ns=80313000 wall_ns=82947374
+    ma1913_test.go:148: MA1913 row shape=wide-packed mode=3 rep=1 objects=7 runs=1 compressed=287 alloc=11475168 cpu_ns=78136000 wall_ns=80144221
+    ma1913_test.go:148: MA1913 row shape=wide-packed mode=0 rep=1 objects=7 runs=1 compressed=287 alloc=11475152 cpu_ns=115586000 wall_ns=119610976
+    ma1913_test.go:148: MA1913 row shape=wide-packed mode=3 rep=2 objects=7 runs=1 compressed=287 alloc=421016 cpu_ns=76807000 wall_ns=82427301
+    ma1913_test.go:148: MA1913 row shape=wide-packed mode=0 rep=2 objects=7 runs=1 compressed=287 alloc=458648 cpu_ns=346964000 wall_ns=338097406
+    ma1913_test.go:148: MA1913 row shape=wide-packed mode=2 rep=2 objects=7 runs=1 compressed=287 alloc=421880 cpu_ns=93001000 wall_ns=98405006
+    ma1913_test.go:148: MA1913 row shape=wide-packed mode=0 rep=3 objects=7 runs=1 compressed=287 alloc=457768 cpu_ns=147172000 wall_ns=150664003
+    ma1913_test.go:148: MA1913 row shape=wide-packed mode=2 rep=3 objects=7 runs=1 compressed=287 alloc=421880 cpu_ns=84842000 wall_ns=87730408
+    ma1913_test.go:148: MA1913 row shape=wide-packed mode=3 rep=3 objects=7 runs=1 compressed=287 alloc=421880 cpu_ns=86040000 wall_ns=89712673
+--- PASS: TestMA1913VerifiedWidePackStageHoldout (1.79s)
+    --- PASS: TestMA1913VerifiedWidePackStageHoldout/wide-packed (1.77s)
+PASS
+ok  	command-line-arguments	1.795s

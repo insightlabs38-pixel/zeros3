@@ -1,0 +1,76 @@
+=== RUN   TestMA1914CatalogBatching
+=== RUN   TestMA1914CatalogBatching/none
+    ma1914_test.go:118: MA1914 row lane=none mode=0 rep=0 rows=32768 prior_retired=0 alloc=1901608 cpu_ns=5513000 wall_ns=4851019
+    ma1914_test.go:118: MA1914 row lane=none mode=1 rep=0 rows=32768 prior_retired=0 alloc=1901592 cpu_ns=5239000 wall_ns=4798950
+    ma1914_test.go:118: MA1914 row lane=none mode=2 rep=0 rows=32768 prior_retired=0 alloc=1901464 cpu_ns=4907000 wall_ns=4562468
+    ma1914_test.go:118: MA1914 row lane=none mode=3 rep=0 rows=32768 prior_retired=0 alloc=1901464 cpu_ns=3867000 wall_ns=3533404
+    ma1914_test.go:118: MA1914 row lane=none mode=1 rep=1 rows=32768 prior_retired=0 alloc=1901464 cpu_ns=5285000 wall_ns=4789421
+    ma1914_test.go:118: MA1914 row lane=none mode=2 rep=1 rows=32768 prior_retired=0 alloc=1901464 cpu_ns=3814000 wall_ns=3454025
+    ma1914_test.go:118: MA1914 row lane=none mode=3 rep=1 rows=32768 prior_retired=0 alloc=1901464 cpu_ns=3214000 wall_ns=2839787
+    ma1914_test.go:118: MA1914 row lane=none mode=0 rep=1 rows=32768 prior_retired=0 alloc=1901464 cpu_ns=6715000 wall_ns=5674827
+    ma1914_test.go:118: MA1914 row lane=none mode=2 rep=2 rows=32768 prior_retired=0 alloc=1901464 cpu_ns=3271000 wall_ns=2940499
+    ma1914_test.go:118: MA1914 row lane=none mode=3 rep=2 rows=32768 prior_retired=0 alloc=1901464 cpu_ns=6227000 wall_ns=4962382
+    ma1914_test.go:118: MA1914 row lane=none mode=0 rep=2 rows=32768 prior_retired=0 alloc=1901464 cpu_ns=3366000 wall_ns=3165139
+    ma1914_test.go:118: MA1914 row lane=none mode=1 rep=2 rows=32768 prior_retired=0 alloc=1901464 cpu_ns=5198000 wall_ns=4879207
+    ma1914_test.go:118: MA1914 row lane=none mode=3 rep=3 rows=32768 prior_retired=0 alloc=1901464 cpu_ns=3209000 wall_ns=2898005
+    ma1914_test.go:118: MA1914 row lane=none mode=0 rep=3 rows=32768 prior_retired=0 alloc=1901464 cpu_ns=4241000 wall_ns=3731214
+    ma1914_test.go:118: MA1914 row lane=none mode=1 rep=3 rows=32768 prior_retired=0 alloc=1901464 cpu_ns=5484000 wall_ns=5008201
+    ma1914_test.go:118: MA1914 row lane=none mode=2 rep=3 rows=32768 prior_retired=0 alloc=1901464 cpu_ns=3072000 wall_ns=2855421
+=== RUN   TestMA1914CatalogBatching/sparse
+    ma1914_test.go:118: MA1914 row lane=sparse mode=0 rep=0 rows=131072 prior_retired=1024 alloc=7419416 cpu_ns=27623000 wall_ns=27279043
+    ma1914_test.go:118: MA1914 row lane=sparse mode=1 rep=0 rows=131072 prior_retired=1024 alloc=7419416 cpu_ns=25392000 wall_ns=23373227
+    ma1914_test.go:118: MA1914 row lane=sparse mode=2 rep=0 rows=131072 prior_retired=1024 alloc=7419416 cpu_ns=25977000 wall_ns=24917573
+    ma1914_test.go:118: MA1914 row lane=sparse mode=3 rep=0 rows=131072 prior_retired=1024 alloc=7419416 cpu_ns=19350000 wall_ns=19259516
+    ma1914_test.go:118: MA1914 row lane=sparse mode=1 rep=1 rows=131072 prior_retired=1024 alloc=7419416 cpu_ns=15985000 wall_ns=15591909
+    ma1914_test.go:118: MA1914 row lane=sparse mode=2 rep=1 rows=131072 prior_retired=1024 alloc=7419416 cpu_ns=22025000 wall_ns=21528823
+    ma1914_test.go:118: MA1914 row lane=sparse mode=3 rep=1 rows=131072 prior_retired=1024 alloc=7419416 cpu_ns=18541000 wall_ns=18064117
+    ma1914_test.go:118: MA1914 row lane=sparse mode=0 rep=1 rows=131072 prior_retired=1024 alloc=7419416 cpu_ns=25417000 wall_ns=24293315
+    ma1914_test.go:118: MA1914 row lane=sparse mode=2 rep=2 rows=131072 prior_retired=1024 alloc=7419416 cpu_ns=22900000 wall_ns=22163216
+    ma1914_test.go:118: MA1914 row lane=sparse mode=3 rep=2 rows=131072 prior_retired=1024 alloc=7419416 cpu_ns=13033000 wall_ns=12597218
+    ma1914_test.go:118: MA1914 row lane=sparse mode=0 rep=2 rows=131072 prior_retired=1024 alloc=7419416 cpu_ns=23118000 wall_ns=22723596
+    ma1914_test.go:118: MA1914 row lane=sparse mode=1 rep=2 rows=131072 prior_retired=1024 alloc=7419416 cpu_ns=20401000 wall_ns=19887374
+    ma1914_test.go:118: MA1914 row lane=sparse mode=3 rep=3 rows=131072 prior_retired=1024 alloc=7419416 cpu_ns=15644000 wall_ns=15184815
+    ma1914_test.go:118: MA1914 row lane=sparse mode=0 rep=3 rows=131072 prior_retired=1024 alloc=7419416 cpu_ns=23082000 wall_ns=22524005
+    ma1914_test.go:118: MA1914 row lane=sparse mode=1 rep=3 rows=131072 prior_retired=1024 alloc=7419416 cpu_ns=17078000 wall_ns=16622495
+    ma1914_test.go:118: MA1914 row lane=sparse mode=2 rep=3 rows=131072 prior_retired=1024 alloc=7419416 cpu_ns=14367000 wall_ns=14118565
+=== RUN   TestMA1914CatalogBatching/dense-striped
+    ma1914_test.go:118: MA1914 row lane=dense-striped mode=0 rep=0 rows=131072 prior_retired=65536 alloc=8579896 cpu_ns=20901000 wall_ns=19614432
+    ma1914_test.go:118: MA1914 row lane=dense-striped mode=1 rep=0 rows=131072 prior_retired=65536 alloc=8579896 cpu_ns=15776000 wall_ns=15108144
+    ma1914_test.go:118: MA1914 row lane=dense-striped mode=2 rep=0 rows=131072 prior_retired=65536 alloc=8579896 cpu_ns=353773000 wall_ns=362584695
+    ma1914_test.go:118: MA1914 row lane=dense-striped mode=3 rep=0 rows=131072 prior_retired=65536 alloc=8579896 cpu_ns=43459000 wall_ns=40550154
+    ma1914_test.go:118: MA1914 row lane=dense-striped mode=1 rep=1 rows=131072 prior_retired=65536 alloc=8579896 cpu_ns=20243000 wall_ns=19457670
+    ma1914_test.go:118: MA1914 row lane=dense-striped mode=2 rep=1 rows=131072 prior_retired=65536 alloc=8579896 cpu_ns=19864000 wall_ns=19243423
+    ma1914_test.go:118: MA1914 row lane=dense-striped mode=3 rep=1 rows=131072 prior_retired=65536 alloc=8579896 cpu_ns=13544000 wall_ns=12906531
+    ma1914_test.go:118: MA1914 row lane=dense-striped mode=0 rep=1 rows=131072 prior_retired=65536 alloc=8579896 cpu_ns=19293000 wall_ns=18640117
+    ma1914_test.go:118: MA1914 row lane=dense-striped mode=2 rep=2 rows=131072 prior_retired=65536 alloc=8579896 cpu_ns=19839000 wall_ns=19268155
+    ma1914_test.go:118: MA1914 row lane=dense-striped mode=3 rep=2 rows=131072 prior_retired=65536 alloc=8579896 cpu_ns=11487000 wall_ns=10938253
+    ma1914_test.go:118: MA1914 row lane=dense-striped mode=0 rep=2 rows=131072 prior_retired=65536 alloc=8579896 cpu_ns=17092000 wall_ns=16490371
+    ma1914_test.go:118: MA1914 row lane=dense-striped mode=1 rep=2 rows=131072 prior_retired=65536 alloc=8579896 cpu_ns=16157000 wall_ns=15594178
+    ma1914_test.go:118: MA1914 row lane=dense-striped mode=3 rep=3 rows=131072 prior_retired=65536 alloc=8579896 cpu_ns=11166000 wall_ns=10877952
+    ma1914_test.go:118: MA1914 row lane=dense-striped mode=0 rep=3 rows=131072 prior_retired=65536 alloc=8579896 cpu_ns=18179000 wall_ns=17602615
+    ma1914_test.go:118: MA1914 row lane=dense-striped mode=1 rep=3 rows=131072 prior_retired=65536 alloc=8579896 cpu_ns=15290000 wall_ns=14814535
+    ma1914_test.go:118: MA1914 row lane=dense-striped mode=2 rep=3 rows=131072 prior_retired=65536 alloc=8579896 cpu_ns=16711000 wall_ns=16070672
+=== RUN   TestMA1914CatalogBatching/dense-clustered
+    ma1914_test.go:118: MA1914 row lane=dense-clustered mode=0 rep=0 rows=131072 prior_retired=65536 alloc=8579896 cpu_ns=25996000 wall_ns=24890137
+    ma1914_test.go:118: MA1914 row lane=dense-clustered mode=1 rep=0 rows=131072 prior_retired=65536 alloc=8579896 cpu_ns=18626000 wall_ns=17934931
+    ma1914_test.go:118: MA1914 row lane=dense-clustered mode=2 rep=0 rows=131072 prior_retired=65536 alloc=8579896 cpu_ns=14358000 wall_ns=13795036
+    ma1914_test.go:118: MA1914 row lane=dense-clustered mode=3 rep=0 rows=131072 prior_retired=65536 alloc=8579896 cpu_ns=10956000 wall_ns=10436887
+    ma1914_test.go:118: MA1914 row lane=dense-clustered mode=1 rep=1 rows=131072 prior_retired=65536 alloc=8579896 cpu_ns=15693000 wall_ns=15398297
+    ma1914_test.go:118: MA1914 row lane=dense-clustered mode=2 rep=1 rows=131072 prior_retired=65536 alloc=8579896 cpu_ns=15880000 wall_ns=15512424
+    ma1914_test.go:118: MA1914 row lane=dense-clustered mode=3 rep=1 rows=131072 prior_retired=65536 alloc=8580008 cpu_ns=12070000 wall_ns=11540343
+    ma1914_test.go:118: MA1914 row lane=dense-clustered mode=0 rep=1 rows=131072 prior_retired=65536 alloc=8579896 cpu_ns=19115000 wall_ns=18617072
+    ma1914_test.go:118: MA1914 row lane=dense-clustered mode=2 rep=2 rows=131072 prior_retired=65536 alloc=8579896 cpu_ns=16115000 wall_ns=15435233
+    ma1914_test.go:118: MA1914 row lane=dense-clustered mode=3 rep=2 rows=131072 prior_retired=65536 alloc=8579896 cpu_ns=11027000 wall_ns=10450867
+    ma1914_test.go:118: MA1914 row lane=dense-clustered mode=0 rep=2 rows=131072 prior_retired=65536 alloc=8579896 cpu_ns=17274000 wall_ns=16759372
+    ma1914_test.go:118: MA1914 row lane=dense-clustered mode=1 rep=2 rows=131072 prior_retired=65536 alloc=8579896 cpu_ns=15294000 wall_ns=14650829
+    ma1914_test.go:118: MA1914 row lane=dense-clustered mode=3 rep=3 rows=131072 prior_retired=65536 alloc=8579896 cpu_ns=14890000 wall_ns=13944577
+    ma1914_test.go:118: MA1914 row lane=dense-clustered mode=0 rep=3 rows=131072 prior_retired=65536 alloc=8579896 cpu_ns=17534000 wall_ns=16787639
+    ma1914_test.go:118: MA1914 row lane=dense-clustered mode=1 rep=3 rows=131072 prior_retired=65536 alloc=8579896 cpu_ns=21716000 wall_ns=20845545
+    ma1914_test.go:118: MA1914 row lane=dense-clustered mode=2 rep=3 rows=131072 prior_retired=65536 alloc=8579896 cpu_ns=16719000 wall_ns=15956304
+--- PASS: TestMA1914CatalogBatching (2.70s)
+    --- PASS: TestMA1914CatalogBatching/none (0.17s)
+    --- PASS: TestMA1914CatalogBatching/sparse (0.77s)
+    --- PASS: TestMA1914CatalogBatching/dense-striped (1.07s)
+    --- PASS: TestMA1914CatalogBatching/dense-clustered (0.69s)
+PASS
+ok  	command-line-arguments	2.708s
