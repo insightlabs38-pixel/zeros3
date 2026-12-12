@@ -25,7 +25,7 @@ func ma2440Pages(t *testing.T,root string)ma2440Extent{
 func TestMA2440MultipartPageDiskLifetime(t *testing.T){
  t.Setenv("ZEROS3_JOURNAL_FORMAT","j2")
  dir:=t.TempDir()
- s,e:=openStoreWithFeatures(dir,true,true,false,false,false,storeResearch{binary:true,multipartPages:true})
+ s,e:=openStoreWithFeatures(dir,true,true,true,false,false,storeResearch{binary:true,multipartPages:true})
  mustOK(t,e)
  mustOK(t,s.CreateBucket("b"))
  show:=func(stage string)ma2440Extent{

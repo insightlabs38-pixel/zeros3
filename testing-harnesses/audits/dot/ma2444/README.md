@@ -1,0 +1,3 @@
+# MA2444: signed bounded grouped multipart selection
+
+Use the current clean typed cursor comparator plus the exact MA2437 prefix slice. Toggle only an outside-lock bounded K+1 selector when the captured row count is at least 4,096 and greater than four times the page bound plus lookahead. The fallback for wide pages, late-small filtered sets and flat listing remains the slice-only sort. Compare raw signed ListMultipartUploads responses at dense, mixed, near-singleton and below-threshold shapes. Validate continuation through multiple returned real-key/ID markers, include grouping with mixed direct keys, and report same-host latency separately from deep implementation method values. This is not a production policy or scheduled writer test.

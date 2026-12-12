@@ -1,0 +1,3 @@
+# LR735: authentic release references against shadow metadata pages
+
+LR734's largest theoretical savings depend on repeated edits that preserve many ordered references and shift page boundaries. Run the exact DF84/85 CDC scanner over authentic adjacent [curl 8.23/8.24 release archives](https://curl.se/download/) and [CMake 4.3.5/4.3.6 source archives](https://github.com/Kitware/CMake/releases), comparing compressed bytes and their original uncompressed tar bytes separately. Never execute archive content. Record checksums, exact row counts and shared reference counts. Keep current fixed-1,024 pages and alternative shadow schemes as in LR734; measure modeled extent rounding, not actual allocation on disk or a format guarantee.

@@ -1,0 +1,3 @@
+# MA2445: physical J2 inline vs paged multipart metadata
+
+The page directory's bytes alone do not establish whether the opt-in layout uses more or less space than inline J2. Replay identical native operations against independent local stores with binary J2 in both arms and only multipart pages toggled. Count ordinary extent bytes for journal, its multipart-page subdirectory, and the whole store at the same cold/open/retired/checkpoint/maintenance/reopen points. Include identical replacement and distinct contents with low and high leaf cardinality. Verify the exact survivor after restart. Physical ext4 receipts are not extrapolated to object storage, page GC policy or default changes.
