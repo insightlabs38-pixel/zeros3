@@ -1,0 +1,63 @@
+=== RUN   TestMA1787SharedPackExpiry
+=== RUN   TestMA1787SharedPackExpiry/distinct/0/0
+    ma1787_test.go:153: MA1787 row lane=distinct pair=0 arm=0 put_ns=233972310 initial=14516224 init_loose=204 init_packs=1 post_gc=3162112 post_dirs=1400832 post_loose=27 post_packs=1 post_repack=3129344 repack_packs=1 rewritten=1648
+=== RUN   TestMA1787SharedPackExpiry/distinct/0/2
+    ma1787_test.go:153: MA1787 row lane=distinct pair=0 arm=2 put_ns=208470583 initial=12824576 init_loose=0 init_packs=33 post_gc=1720320 post_dirs=4096 post_loose=0 post_packs=5 post_repack=1691648 repack_packs=5 rewritten=1648
+=== RUN   TestMA1787SharedPackExpiry/distinct/1/2
+    ma1787_test.go:153: MA1787 row lane=distinct pair=1 arm=2 put_ns=260295126 initial=12824576 init_loose=0 init_packs=33 post_gc=1724416 post_dirs=4096 post_loose=0 post_packs=5 post_repack=1691648 repack_packs=5 rewritten=1648
+=== RUN   TestMA1787SharedPackExpiry/distinct/1/0
+    ma1787_test.go:153: MA1787 row lane=distinct pair=1 arm=0 put_ns=991086600 initial=14520320 init_loose=204 init_packs=1 post_gc=3162112 post_dirs=1400832 post_loose=27 post_packs=1 post_repack=3129344 repack_packs=1 rewritten=1648
+=== RUN   TestMA1787SharedPackExpiry/shared-75-owner-kept/0/0
+    ma1787_test.go:153: MA1787 row lane=shared-75-owner-kept pair=0 arm=0 put_ns=167609921 initial=6623232 init_loose=87 init_packs=1 post_gc=1736704 post_dirs=667648 post_loose=16 post_packs=1 post_repack=1703936 repack_packs=1 rewritten=1684
+=== RUN   TestMA1787SharedPackExpiry/shared-75-owner-kept/0/2
+    ma1787_test.go:153: MA1787 row lane=shared-75-owner-kept pair=0 arm=2 put_ns=136999823 initial=5840896 init_loose=0 init_packs=33 post_gc=1048576 post_dirs=4096 post_loose=0 post_packs=5 post_repack=1015808 repack_packs=5 rewritten=1684
+=== RUN   TestMA1787SharedPackExpiry/shared-75-owner-kept/1/2
+    ma1787_test.go:153: MA1787 row lane=shared-75-owner-kept pair=1 arm=2 put_ns=248949440 initial=5840896 init_loose=0 init_packs=33 post_gc=1048576 post_dirs=4096 post_loose=0 post_packs=5 post_repack=1015808 repack_packs=5 rewritten=1684
+=== RUN   TestMA1787SharedPackExpiry/shared-75-owner-kept/1/0
+    ma1787_test.go:153: MA1787 row lane=shared-75-owner-kept pair=1 arm=0 put_ns=286985953 initial=6623232 init_loose=87 init_packs=1 post_gc=1736704 post_dirs=667648 post_loose=16 post_packs=1 post_repack=1703936 repack_packs=1 rewritten=1684
+=== RUN   TestMA1787SharedPackExpiry/shared-75-owner-expired/0/0
+    ma1787_test.go:153: MA1787 row lane=shared-75-owner-expired pair=0 arm=0 put_ns=184511790 initial=6623232 init_loose=87 init_packs=1 post_gc=1728512 post_dirs=667648 post_loose=15 post_packs=1 post_repack=1695744 repack_packs=1 rewritten=1648
+=== RUN   TestMA1787SharedPackExpiry/shared-75-owner-expired/0/2
+    ma1787_test.go:153: MA1787 row lane=shared-75-owner-expired pair=0 arm=2 put_ns=571244414 initial=5840896 init_loose=0 init_packs=33 post_gc=1220608 post_dirs=4096 post_loose=0 post_packs=6 post_repack=1011712 repack_packs=5 rewritten=225231
+=== RUN   TestMA1787SharedPackExpiry/shared-75-owner-expired/1/2
+    ma1787_test.go:153: MA1787 row lane=shared-75-owner-expired pair=1 arm=2 put_ns=142732632 initial=5840896 init_loose=0 init_packs=33 post_gc=1220608 post_dirs=4096 post_loose=0 post_packs=6 post_repack=1011712 repack_packs=5 rewritten=225231
+=== RUN   TestMA1787SharedPackExpiry/shared-75-owner-expired/1/0
+    ma1787_test.go:153: MA1787 row lane=shared-75-owner-expired pair=1 arm=0 put_ns=164571609 initial=6623232 init_loose=87 init_packs=1 post_gc=1728512 post_dirs=667648 post_loose=15 post_packs=1 post_repack=1695744 repack_packs=1 rewritten=1648
+=== RUN   TestMA1787SharedPackExpiry/shared-90-owner-expired/0/0
+    ma1787_test.go:153: MA1787 row lane=shared-90-owner-expired pair=0 arm=0 put_ns=154612275 initial=2662400 init_loose=57 init_packs=1 post_gc=1155072 post_dirs=450560 post_loose=12 post_packs=1 post_repack=1122304 repack_packs=1 rewritten=1756
+=== RUN   TestMA1787SharedPackExpiry/shared-90-owner-expired/0/2
+    ma1787_test.go:153: MA1787 row lane=shared-90-owner-expired pair=0 arm=2 put_ns=162704831 initial=2596864 init_loose=50 init_packs=2 post_gc=1138688 post_dirs=393216 post_loose=6 post_packs=2 post_repack=1052672 repack_packs=1 rewritten=344530
+=== RUN   TestMA1787SharedPackExpiry/shared-90-owner-expired/1/2
+    ma1787_test.go:153: MA1787 row lane=shared-90-owner-expired pair=1 arm=2 put_ns=192641349 initial=2596864 init_loose=50 init_packs=2 post_gc=1138688 post_dirs=393216 post_loose=6 post_packs=2 post_repack=1052672 repack_packs=1 rewritten=344530
+=== RUN   TestMA1787SharedPackExpiry/shared-90-owner-expired/1/0
+    ma1787_test.go:153: MA1787 row lane=shared-90-owner-expired pair=1 arm=0 put_ns=178728631 initial=2662400 init_loose=57 init_packs=1 post_gc=1155072 post_dirs=450560 post_loose=12 post_packs=1 post_repack=1122304 repack_packs=1 rewritten=1756
+=== RUN   TestMA1787SharedPackExpiry/pack-count-cap/0/0
+    ma1787_test.go:153: MA1787 row lane=pack-count-cap pair=0 arm=0 put_ns=734372431 initial=14520320 init_loose=204 init_packs=1 post_gc=3162112 post_dirs=1400832 post_loose=27 post_packs=1 post_repack=3129344 repack_packs=1 rewritten=1648
+=== RUN   TestMA1787SharedPackExpiry/pack-count-cap/0/2
+    ma1787_test.go:153: MA1787 row lane=pack-count-cap pair=0 arm=2 put_ns=249840654 initial=14520320 init_loose=204 init_packs=1 post_gc=3162112 post_dirs=1400832 post_loose=27 post_packs=1 post_repack=3129344 repack_packs=1 rewritten=1648
+=== RUN   TestMA1787SharedPackExpiry/pack-count-cap/1/2
+    ma1787_test.go:153: MA1787 row lane=pack-count-cap pair=1 arm=2 put_ns=1225765249 initial=14520320 init_loose=204 init_packs=1 post_gc=3162112 post_dirs=1400832 post_loose=27 post_packs=1 post_repack=3129344 repack_packs=1 rewritten=1648
+=== RUN   TestMA1787SharedPackExpiry/pack-count-cap/1/0
+    ma1787_test.go:153: MA1787 row lane=pack-count-cap pair=1 arm=0 put_ns=230447131 initial=14520320 init_loose=204 init_packs=1 post_gc=3162112 post_dirs=1400832 post_loose=27 post_packs=1 post_repack=3129344 repack_packs=1 rewritten=1648
+--- PASS: TestMA1787SharedPackExpiry (7.95s)
+    --- PASS: TestMA1787SharedPackExpiry/distinct/0/0 (0.28s)
+    --- PASS: TestMA1787SharedPackExpiry/distinct/0/2 (0.24s)
+    --- PASS: TestMA1787SharedPackExpiry/distinct/1/2 (0.30s)
+    --- PASS: TestMA1787SharedPackExpiry/distinct/1/0 (1.07s)
+    --- PASS: TestMA1787SharedPackExpiry/shared-75-owner-kept/0/0 (0.21s)
+    --- PASS: TestMA1787SharedPackExpiry/shared-75-owner-kept/0/2 (0.17s)
+    --- PASS: TestMA1787SharedPackExpiry/shared-75-owner-kept/1/2 (0.35s)
+    --- PASS: TestMA1787SharedPackExpiry/shared-75-owner-kept/1/0 (0.36s)
+    --- PASS: TestMA1787SharedPackExpiry/shared-75-owner-expired/0/0 (0.27s)
+    --- PASS: TestMA1787SharedPackExpiry/shared-75-owner-expired/0/2 (0.65s)
+    --- PASS: TestMA1787SharedPackExpiry/shared-75-owner-expired/1/2 (0.18s)
+    --- PASS: TestMA1787SharedPackExpiry/shared-75-owner-expired/1/0 (0.20s)
+    --- PASS: TestMA1787SharedPackExpiry/shared-90-owner-expired/0/0 (0.19s)
+    --- PASS: TestMA1787SharedPackExpiry/shared-90-owner-expired/0/2 (0.20s)
+    --- PASS: TestMA1787SharedPackExpiry/shared-90-owner-expired/1/2 (0.22s)
+    --- PASS: TestMA1787SharedPackExpiry/shared-90-owner-expired/1/0 (0.22s)
+    --- PASS: TestMA1787SharedPackExpiry/pack-count-cap/0/0 (0.94s)
+    --- PASS: TestMA1787SharedPackExpiry/pack-count-cap/0/2 (0.30s)
+    --- PASS: TestMA1787SharedPackExpiry/pack-count-cap/1/2 (1.28s)
+    --- PASS: TestMA1787SharedPackExpiry/pack-count-cap/1/0 (0.28s)
+PASS
