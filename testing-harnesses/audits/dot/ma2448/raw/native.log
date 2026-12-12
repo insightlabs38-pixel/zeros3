@@ -1,0 +1,28 @@
+=== RUN   TestMA2448RandomizedGroupedPressure
+=== RUN   TestMA2448RandomizedGroupedPressure/dense
+    ma2448_test.go:99: MA2448 row lane=dense rep=0 bounded=false hold_p50=2273309 hold_p95=20154860 acquire_p95=414013 acquire_p99=6407561 dispatch_p95=45662117 scheduled_p99=86631902 list_p95=77660748 long=28
+    ma2448_test.go:99: MA2448 row lane=dense rep=0 bounded=true hold_p50=2378285 hold_p95=6308942 acquire_p95=1291203 acquire_p99=3915853 dispatch_p95=3396415 scheduled_p99=14670214 list_p95=10869640 long=35
+    ma2448_test.go:99: MA2448 row lane=dense rep=1 bounded=true hold_p50=2496366 hold_p95=5484522 acquire_p95=1096221 acquire_p99=4008355 dispatch_p95=1322602 scheduled_p99=5349959 list_p95=10998656 long=31
+    ma2448_test.go:99: MA2448 row lane=dense rep=1 bounded=false hold_p50=2027314 hold_p95=23280966 acquire_p95=590159 acquire_p99=9992379 dispatch_p95=49703221 scheduled_p99=80413752 list_p95=118002874 long=31
+    ma2448_test.go:99: MA2448 row lane=dense rep=2 bounded=false hold_p50=1735792 hold_p95=4293140 acquire_p95=366896 acquire_p99=3317580 dispatch_p95=1245250 scheduled_p99=4103463 list_p95=18241077 long=29
+    ma2448_test.go:99: MA2448 row lane=dense rep=2 bounded=true hold_p50=2118141 hold_p95=26926065 acquire_p95=544005 acquire_p99=14889054 dispatch_p95=41939801 scheduled_p99=74935184 list_p95=104249539 long=35
+    ma2448_test.go:99: MA2448 row lane=dense rep=3 bounded=true hold_p50=1989026 hold_p95=5238963 acquire_p95=393636 acquire_p99=2321570 dispatch_p95=1045933 scheduled_p99=2847621 list_p95=9762526 long=29
+    ma2448_test.go:99: MA2448 row lane=dense rep=3 bounded=false hold_p50=1699055 hold_p95=4592923 acquire_p95=811 acquire_p99=3719725 dispatch_p95=1174484 scheduled_p99=4791944 list_p95=23725425 long=24
+    ma2448_test.go:99: MA2448 row lane=dense rep=4 bounded=false hold_p50=2186709 hold_p95=15761417 acquire_p95=885733 acquire_p99=6313325 dispatch_p95=42964745 scheduled_p99=83058653 list_p95=105772709 long=32
+    ma2448_test.go:99: MA2448 row lane=dense rep=4 bounded=true hold_p50=2722282 hold_p95=6437821 acquire_p95=750776 acquire_p99=3910201 dispatch_p95=2356133 scheduled_p99=5663522 list_p95=13405281 long=28
+=== RUN   TestMA2448RandomizedGroupedPressure/unique
+    ma2448_test.go:99: MA2448 row lane=unique rep=0 bounded=false hold_p50=2536864 hold_p95=31155213 acquire_p95=1160206 acquire_p99=8048640 dispatch_p95=17603143 scheduled_p99=31357974 list_p95=80552347 long=33
+    ma2448_test.go:99: MA2448 row lane=unique rep=0 bounded=true hold_p50=3209824 hold_p95=6581329 acquire_p95=1491623 acquire_p99=5587612 dispatch_p95=2476676 scheduled_p99=6460945 list_p95=30332850 long=35
+    ma2448_test.go:99: MA2448 row lane=unique rep=1 bounded=true hold_p50=2804432 hold_p95=11089554 acquire_p95=313970 acquire_p99=5650312 dispatch_p95=42264327 scheduled_p99=81365878 list_p95=80474840 long=30
+    ma2448_test.go:99: MA2448 row lane=unique rep=1 bounded=false hold_p50=1999640 hold_p95=5637242 acquire_p95=543337 acquire_p99=3716783 dispatch_p95=1742716 scheduled_p99=5857571 list_p95=31172117 long=31
+    ma2448_test.go:99: MA2448 row lane=unique rep=2 bounded=false hold_p50=1943289 hold_p95=7438687 acquire_p95=168324 acquire_p99=3570962 dispatch_p95=2382191 scheduled_p99=7042414 list_p95=26612889 long=29
+    ma2448_test.go:99: MA2448 row lane=unique rep=2 bounded=true hold_p50=2802075 hold_p95=11719449 acquire_p95=981477 acquire_p99=5517103 dispatch_p95=24865039 scheduled_p99=50661915 list_p95=125589045 long=35
+    ma2448_test.go:99: MA2448 row lane=unique rep=3 bounded=true hold_p50=2200917 hold_p95=6021592 acquire_p95=711064 acquire_p99=4476109 dispatch_p95=3248167 scheduled_p99=20403301 list_p95=28271428 long=30
+    ma2448_test.go:99: MA2448 row lane=unique rep=3 bounded=false hold_p50=3309029 hold_p95=22233028 acquire_p95=850547 acquire_p99=4947198 dispatch_p95=77760530 scheduled_p99=112023133 list_p95=135648217 long=28
+    ma2448_test.go:99: MA2448 row lane=unique rep=4 bounded=false hold_p50=2474826 hold_p95=5486009 acquire_p95=633377 acquire_p99=4509885 dispatch_p95=2813017 scheduled_p99=8200602 list_p95=21891510 long=33
+    ma2448_test.go:99: MA2448 row lane=unique rep=4 bounded=true hold_p50=3561394 hold_p95=13507066 acquire_p95=1582024 acquire_p99=7375271 dispatch_p95=70197302 scheduled_p99=104480690 list_p95=162153914 long=35
+--- PASS: TestMA2448RandomizedGroupedPressure (18.74s)
+    --- PASS: TestMA2448RandomizedGroupedPressure/dense (9.37s)
+    --- PASS: TestMA2448RandomizedGroupedPressure/unique (9.37s)
+PASS
+ok  	zeros3	18.762s
