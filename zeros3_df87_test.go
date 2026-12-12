@@ -26,7 +26,9 @@ func df87WholeIncumbent(s *Store, rr *reachabilityResult) []VerifyIssue {
 	for _, id := range slices.Sorted(maps.Keys(rr.manifests)) {
 		m := rr.manifests[id]
 		subject := "manifest " + id
-		add := func(kind, detail string) { out = append(out, VerifyIssue{Kind: kind, Subject: subject, Detail: detail}) }
+		add := func(kind, detail string) {
+			out = append(out, VerifyIssue{Kind: kind, Subject: subject, Detail: detail})
+		}
 		wantSum, herr := decodeHexSHA256(m.objSHA)
 		if herr != nil {
 			add("invalid", "object_sha256 is malformed: "+herr.Error())
