@@ -1,0 +1,21 @@
+Pinned DF80/81 4074ce8cc838b1dfee37962979978d1adcefa1ea
+99beabf9bca14bac8039635e081dfd5bdc99f6e3
+--- PASS: TestMA2053ReleaseEnvelopeAndLayout (5.63s)
+    ma2063_test.go:115: MA2063 signed family=curl file="lib/vtls/openssl.c" applied=2 framed=2 dictionary_frames=8
+    ma2063_test.go:115: MA2063 signed family=nginx file="src/http/ngx_http_upstream.c" applied=2 framed=2 dictionary_frames=0
+    ma2063_test.go:115: MA2063 signed family=zstd file="lib/compress/zstd_compress.c" applied=2 framed=2 dictionary_frames=11
+--- PASS: TestMA2063SignedReleaseLifecycle (2.29s)
+--- PASS: TestDF45ProducerIdentity (4.48s)
+    ma2063_test.go:115: MA2063 signed family=curl file="lib/vtls/openssl.c" applied=2 framed=2 dictionary_frames=8
+    ma2063_test.go:115: MA2063 signed family=nginx file="src/http/ngx_http_upstream.c" applied=2 framed=2 dictionary_frames=0
+    ma2063_test.go:115: MA2063 signed family=zstd file="lib/compress/zstd_compress.c" applied=2 framed=2 dictionary_frames=11
+--- PASS: TestMA2063SignedReleaseLifecycle (24.28s)
+--- PASS: TestDF81LeanDeterministic (17.04s)
+8d89329cd3362eaee480705ae99fc11b3965536a6dea1b3559ff6b26019f7ac6  ma2063/raw/baseline.log
+19994c27b4d0454afdde60d720d45505cf47f81178acfc1833b3798cf3a13fb1  ma2063/raw/focus.log
+4465406c3141b09e61adbf603c29a7b45e1040713386445107745008a228fef5  ma2063/raw/race.log
+144 exact release rows identical to MA2053/release-exact.log.
+amd64 7e379753bfb9027fe425025e93df20b4ff3f2d0d0847a72abb342167517bee0d
+arm64 ab5985a9f2cb6b7dae895a0ad2d261826bec35af234201b5281c7603f18317f4
+patching file zeros3.go
+99beabf9bca14bac8039635e081dfd5bdc99f6e3

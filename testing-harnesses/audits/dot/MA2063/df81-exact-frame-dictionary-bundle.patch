@@ -1,0 +1,188 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -90165,14 +90165,29 @@
+ 	}
+ 	modes := make([]byte, len(frames))
+ 	payloads := make([][]byte, len(frames))
+-	copies := make([][]xdOp, len(frames))
++	var copies [][]xdOp
++	if o.lay != nil {
++		copies = make([][]xdOp, len(frames))
++	}
+ 	ver := byte(xdVersion)
+ 	for i := range frames {
+ 		var fops []xdOp
+ 		modes[i], payloads[i], fops = xdFramePayload(&frames[i], target[frames[i].tpos:frames[i].tpos+frames[i].span], srcs, xdSrcsAt(srcs), func(b int) int64 { return int64(len(srcs[b])) }, idx, o.coding, o.resid, o.demote, !o.full)
+-		for _, op := range fops {
+-			if op.base >= 0 {
+-				copies[i] = append(copies[i], xdOp{tpos: op.tpos, n: op.n, base: op.base, off: op.off})
++		if copies != nil {
++			n := 0
++			for _, op := range fops {
++				if op.base >= 0 {
++					n++
++				}
++			}
++			if n != 0 {
++				fc := make([]xdOp, 0, n)
++				for _, op := range fops {
++					if op.base >= 0 {
++						fc = append(fc, xdOp{tpos: op.tpos, n: op.n, base: op.base, off: op.off})
++					}
++				}
++				copies[i] = fc
+ 			}
+ 		}
+ 		if modes[i]&xdModeResid != 0 {
+@@ -90181,7 +90196,21 @@
+ 			ver = xdVersionExt
+ 		}
+ 	}
+-	h := append([]byte(xdMagic), ver)
++	// Reserve the complete encoded size; the payloads already exist and need only one copy.
++	varintLen := func(v uint64) int { return max(1, (bits.Len64(v)+6)/7) }
++	need := uint64(len(xdMagic) + 1 + varintLen(uint64(len(target))) + len(sum) + 1 + varintLen(uint64(len(frames))))
++	for _, r := range refs {
++		need += uint64(len(r.SHA) + varintLen(uint64(r.Size)))
++	}
++	for i, f := range frames {
++		length := len(payloads[i])
++		need += uint64(varintLen(uint64(f.span))+1+varintLen(uint64(length))) + uint64(length)
++	}
++	var h []byte
++	if need <= uint64(int(^uint(0)>>1)) {
++		h = make([]byte, 0, int(need))
++	}
++	h = append(append(h, xdMagic...), ver)
+ 	h = binary.AppendUvarint(h, uint64(len(target)))
+ 	h = append(h, sum[:]...)
+ 	h = append(h, byte(len(refs)))
+@@ -90438,10 +90467,12 @@
+ 				mode, best, bestOps = xdModeResid|xdModeSplit|xdModeShift|xdModeDeflate, z, rops
+ 			}
+ 		}
+-		if ops := xdDemote(f.ops, tgt, f.tpos); demote && ops != nil {
+-			if p, pops := xdResidProgram(ops, at, size); p != nil {
+-				if z := xdDeflate(p, 6); len(z) < len(best) {
+-					mode, best, bestOps = xdModeResid|xdModeSplit|xdModeShift|xdModeDeflate, z, pops
++		if demote {
++			if ops := xdDemote(f.ops, tgt, f.tpos); ops != nil {
++				if p, pops := xdResidProgram(ops, at, size); p != nil {
++					if z := xdDeflate(p, 6); len(z) < len(best) {
++						mode, best, bestOps = xdModeResid|xdModeSplit|xdModeShift|xdModeDeflate, z, pops
++					}
+ 				}
+ 			}
+ 		}
+@@ -90459,8 +90490,24 @@
+ 		for _, s := range segs {
+ 			dict = append(dict, srcs[s.base][s.off:s.off+s.n]...)
+ 		}
++		// Writer.Reset reinstalls the original dictionary. Reuse the encoder
++		// only within this candidate, with independent output for each trial.
++		var writer *flate.Writer
+ 		for _, k := range try {
+-			z := xdDeflateDict(progs[k].prog, dict)
++			var z []byte
++			if len(try) == 1 {
++				z = xdDeflateDict(progs[k].prog, dict)
++			} else {
++				var out bytes.Buffer
++				if writer == nil {
++					writer, _ = flate.NewWriterDict(&out, 6, dict)
++				} else {
++					writer.Reset(&out)
++				}
++				_, _ = writer.Write(progs[k].prog)
++				_ = writer.Close()
++				z = out.Bytes()
++			}
+ 			if len(desc)+len(z) < len(best) {
+ 				mode, best, bestOps = progs[k].flags|xdModeDeflate|xdModeDict, append(slices.Clone(desc), z...), f.ops
+ 			}
+@@ -90784,26 +90831,50 @@
+ func (x *xdDictIndex) window(need []uint64) []xdDictSeg {
+ 	const block = 1 << 10
+ 	by := x.blocks(need, block)
+-	score := make(map[xdBlockKey]int, len(by))
++	type point struct {
++		k xdBlockKey
++		n int
++	}
++	pts := make([]point, 0, len(by))
+ 	for k, l := range by {
+-		score[k] = len(l)
++		pts = append(pts, point{k, len(l)})
+ 	}
+-	nb := int64(xdDictMax / block)
++	slices.SortFunc(pts, func(a, b point) int {
++		if a.k.base != b.k.base {
++			return a.k.base - b.k.base
++		}
++		return cmp.Compare(a.k.blk, b.k.blk)
++	})
++	nb := int64(xdDictMax) / block
+ 	best, bk := 0, xdBlockKey{}
+-	for k := range score {
+-		for _, s := range []int64{k.blk, k.blk - nb + 1} {
+-			if s < 0 {
+-				continue
+-			}
+-			sum := 0
+-			for j := s; j < s+nb; j++ {
+-				sum += score[xdBlockKey{k.base, j}]
+-			}
+-			c := xdBlockKey{k.base, s}
+-			if sum > best || sum == best && sum > 0 && (c.base < bk.base || c.base == bk.base && c.blk < bk.blk) {
+-				best, bk = sum, c
++	for len(pts) > 0 {
++		m := 1
++		for m < len(pts) && pts[m].k.base == pts[0].k.base {
++			m++
++		}
++		v := pts[:m]
++		// Both candidate classes are monotone within a single base.
++		for _, startOffset := range []int64{0, 1 - nb} {
++			lo, hi, total := 0, 0, 0
++			for _, k := range v {
++				start := k.k.blk + startOffset
++				if start < 0 {
++					continue
++				}
++				for hi < len(v) && v[hi].k.blk < start+nb {
++					total += v[hi].n
++					hi++
++				}
++				for lo < hi && v[lo].k.blk < start {
++					total -= v[lo].n
++					lo++
++				}
++				if total > best || total == best && total > 0 && (k.k.base < bk.base || k.k.base == bk.base && start < bk.blk) {
++					best, bk = total, xdBlockKey{k.k.base, start}
++				}
+ 			}
+ 		}
++		pts = pts[m:]
+ 	}
+ 	if best == 0 {
+ 		return nil
+@@ -106309,8 +106380,8 @@
+ 	'K': "",
+ 	'L': "",
+ 	'N': "",
+-	'O': "d0f323f1e2f37a49e9bfa0153b4849239191d45446dfdd9c005781c4099aacd4",
+-	'P': "d0f323f1e2f37a49e9bfa0153b4849239191d45446dfdd9c005781c4099aacd4",
++	'O': "a7fc1600380362a5603ada32cb28c2670ffc7fc83a62524e15f4e13bb759f609",
++	'P': "a7fc1600380362a5603ada32cb28c2670ffc7fc83a62524e15f4e13bb759f609",
+ 	'R': "2a0e74e62ceb332ec670bd7f2025cc0e82cc14d6bb39e7d9470d81f9f6b73023",
+ 	'S': "98a6beacf36dad0c3482f60cd644ea45f5f009f03af7dfd6287a2c6e631cbd8d",
+ }
+@@ -106321,7 +106392,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1846deaba79b5fff27f7c0ade19d4e17e67963ab8bb0393ab9aa49a15bcc88fd"
++const rgProducerSource = "31db397f80c6f2958ce08ff35834f1a24f32d5dbdcc63015041b830ceba57f4e"
+ 
+ // END rgProducerSource
+ 

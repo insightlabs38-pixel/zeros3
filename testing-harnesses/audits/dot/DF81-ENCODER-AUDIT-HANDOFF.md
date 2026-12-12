@@ -1,0 +1,44 @@
+# DF81 frame and dictionary encoder handoff
+
+Base is `4074ce8cc838b1dfee37962979978d1adcefa1ea`, engine blob
+`35aa81b3156f777d4d929b35fd3ea93998caff60`. These are audit artifacts;
+they do not change another branch or a product default.
+
+- [MA2053](MA2053): exact frame bookkeeping (layout only when consumed,
+  sized copy collection and final envelope, skip disabled demotion).
+  144 release comparisons, eight focused and seven individually passing race
+  cases, canonical amd64/arm64 builds. Optional planner timing separate.
+- [MA2056](MA2056) and [MA2057](MA2057): isolated exact dictionary writer
+  reuse and rolling window scorer. Writer alone cut allocated bytes 36–42%
+  and median encode wall 7–11%; rolling scoring reduced median encode wall
+  5–13%, with ties, output and layout unchanged.
+- [MA2059](MA2059): adaptive negative filter achieved exact position lists and
+  3.5–11.6% less encoder allocation. Keep separate until mixed qualification.
+- [MA2052](MA2052), [MA2054](MA2054), [MA2055](MA2055): bounded losing
+  output, fused coding, and residual assembly are reproducible experiments,
+  not product selections.
+- [LR665](LR665): copy-local dictionaries traded 0.5–1.3% pooled extra
+  envelope bytes for materially less encode time, with a 6.4% member penalty.
+  [LR666](LR666): age-first selection changed no ordinary member out of 60.
+  [LR667](LR667): grouped payloads shrank 9–12% but multiplied modeled
+  sparse reads 6.6–7.9×. No policy or format recommendation.
+
+Encoder edits re-key the O/P plan-cache namespaces. Assemble multiple edits
+using their generators on a pristine checkout, format once and regenerate
+producer identity once, rather than overlay individual stamped patches.
+Check exact packed bytes and decode before comparing optimizer time.
+
+## Exact patch selection
+
+- [MA2060](MA2060) writer reuse and [MA2061](MA2061) rolling scorer are
+  independently qualified; [MA2062](MA2062) confirmed writer-only CPU cuts
+  17–19% in the encoder holdout. The practical first pair to try when optional
+  dictionary modes matter, not a blanket claim about default workloads.
+- [MA2063](MA2063) is the exact full bundle, proven with 54 signed responses
+  through reclaim/reopen as well as race and both Linux builds.
+- [MA2058](MA2058) found mixed whole-planner results for MA2053 and a recurring
+  nginx incumbent timing regression. Don't infer a whole-planner speedup or
+  promote all bookkeeping changes solely because encoder allocations fell.
+- [LR668](LR668) literal-adjacent dictionaries nearly matched the single-window
+  byte size on disjoint files, but policy is experimental. [LR670](LR670)
+  ruled out the tested group-format frontier for ordinary sparse readers.
