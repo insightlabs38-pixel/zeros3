@@ -1,0 +1,40 @@
+=== RUN   TestMA1985ReadInventoryWork
+    ma1985_test.go:83: MA1985 row simple pair=0 lean=false rows=4096 bytes=330692 cpu_ns=1854000 alloc=474792
+    ma1985_test.go:83: MA1985 row simple pair=0 lean=true rows=4096 bytes=330692 cpu_ns=1671000 alloc=393880
+    ma1985_test.go:83: MA1985 row simple pair=1 lean=true rows=4096 bytes=330692 cpu_ns=1750000 alloc=393880
+    ma1985_test.go:83: MA1985 row simple pair=1 lean=false rows=4096 bytes=330692 cpu_ns=1699000 alloc=474792
+    ma1985_test.go:83: MA1985 row simple pair=2 lean=false rows=4096 bytes=330692 cpu_ns=1713000 alloc=474792
+    ma1985_test.go:83: MA1985 row simple pair=2 lean=true rows=4096 bytes=330692 cpu_ns=1653000 alloc=393880
+    ma1985_test.go:83: MA1985 row simple pair=3 lean=true rows=4096 bytes=330692 cpu_ns=1632000 alloc=393880
+    ma1985_test.go:83: MA1985 row simple pair=3 lean=false rows=4096 bytes=330692 cpu_ns=1651000 alloc=474792
+    ma1985_test.go:83: MA1985 row simple pair=4 lean=false rows=4096 bytes=330692 cpu_ns=1748000 alloc=474792
+    ma1985_test.go:83: MA1985 row simple pair=4 lean=true rows=4096 bytes=330692 cpu_ns=1608000 alloc=393880
+    ma1985_test.go:83: MA1985 row simple pair=5 lean=true rows=4096 bytes=330692 cpu_ns=1634000 alloc=393880
+    ma1985_test.go:83: MA1985 row simple pair=5 lean=false rows=4096 bytes=330692 cpu_ns=1861000 alloc=474792
+    ma1985_test.go:83: MA1985 row nested-long pair=0 lean=false rows=4096 bytes=1208667 cpu_ns=4195000 alloc=1730648
+    ma1985_test.go:83: MA1985 row nested-long pair=0 lean=true rows=4096 bytes=1208667 cpu_ns=4974000 alloc=1292424
+    ma1985_test.go:83: MA1985 row nested-long pair=1 lean=true rows=4096 bytes=1208667 cpu_ns=3406000 alloc=1292424
+    ma1985_test.go:83: MA1985 row nested-long pair=1 lean=false rows=4096 bytes=1208667 cpu_ns=3518000 alloc=1730648
+    ma1985_test.go:83: MA1985 row nested-long pair=2 lean=false rows=4096 bytes=1208667 cpu_ns=3391000 alloc=1730648
+    ma1985_test.go:83: MA1985 row nested-long pair=2 lean=true rows=4096 bytes=1208667 cpu_ns=3220000 alloc=1292424
+    ma1985_test.go:83: MA1985 row nested-long pair=3 lean=true rows=4096 bytes=1208667 cpu_ns=3597000 alloc=1292424
+    ma1985_test.go:83: MA1985 row nested-long pair=3 lean=false rows=4096 bytes=1208667 cpu_ns=3373000 alloc=1730648
+    ma1985_test.go:83: MA1985 row nested-long pair=4 lean=false rows=4096 bytes=1208667 cpu_ns=3387000 alloc=1730648
+    ma1985_test.go:83: MA1985 row nested-long pair=4 lean=true rows=4096 bytes=1208667 cpu_ns=3187000 alloc=1292424
+    ma1985_test.go:83: MA1985 row nested-long pair=5 lean=true rows=4096 bytes=1208667 cpu_ns=3650000 alloc=1292424
+    ma1985_test.go:83: MA1985 row nested-long pair=5 lean=false rows=4096 bytes=1208667 cpu_ns=3864000 alloc=1730648
+    ma1985_test.go:83: MA1985 row one-very-long pair=0 lean=false rows=4096 bytes=16394052 cpu_ns=30019000 alloc=16983464
+    ma1985_test.go:83: MA1985 row one-very-long pair=0 lean=true rows=4096 bytes=16394052 cpu_ns=25138000 alloc=17105560
+    ma1985_test.go:83: MA1985 row one-very-long pair=1 lean=true rows=4096 bytes=16394052 cpu_ns=24999000 alloc=17105560
+    ma1985_test.go:83: MA1985 row one-very-long pair=1 lean=false rows=4096 bytes=16394052 cpu_ns=29268000 alloc=16983464
+    ma1985_test.go:83: MA1985 row one-very-long pair=2 lean=false rows=4096 bytes=16394052 cpu_ns=28010000 alloc=16983464
+    ma1985_test.go:83: MA1985 row one-very-long pair=2 lean=true rows=4096 bytes=16394052 cpu_ns=25221000 alloc=17105560
+    ma1985_test.go:83: MA1985 row one-very-long pair=3 lean=true rows=4096 bytes=16394052 cpu_ns=26715000 alloc=17105560
+    ma1985_test.go:83: MA1985 row one-very-long pair=3 lean=false rows=4096 bytes=16394052 cpu_ns=28186000 alloc=16983464
+    ma1985_test.go:83: MA1985 row one-very-long pair=4 lean=false rows=4096 bytes=16394052 cpu_ns=28530000 alloc=16983464
+    ma1985_test.go:83: MA1985 row one-very-long pair=4 lean=true rows=4096 bytes=16394052 cpu_ns=25183000 alloc=17105560
+    ma1985_test.go:83: MA1985 row one-very-long pair=5 lean=true rows=4096 bytes=16394052 cpu_ns=25553000 alloc=17105560
+    ma1985_test.go:83: MA1985 row one-very-long pair=5 lean=false rows=4096 bytes=16394052 cpu_ns=26226000 alloc=16983464
+--- PASS: TestMA1985ReadInventoryWork (0.54s)
+PASS
+ok  	command-line-arguments	0.547s
