@@ -1,0 +1,3 @@
+# MA2398: price the retained anchor layout at the admission transition
+
+MA2394 tests stock and exact compact resident slots at 24 and 96 MiB. Those endpoints can miss a cliff. Reuse the same pinned tested engine, deterministic workload histories and worker without changing format, sampling, index order or compression policy. Sweep 28/32/36/40/44 MiB on both histories, alternate A/B order, and independently repeat cells where index/plan decisions change. Authority hash, applied count, readback and deep verification must agree. If no cells change, body CPU is descriptive only: do not select a more complex layout on charged bytes alone. Pending.
