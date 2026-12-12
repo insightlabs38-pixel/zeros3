@@ -1,0 +1,31 @@
+=== RUN   TestLR639PriceHistoricalPromotionRebalance
+=== RUN   TestLR639PriceHistoricalPromotionRebalance/curl-min0
+    lr639_test.go:179: LR639 row curl-min0 bytes=685073 ext4_initial=4300800 ext4_after_placement=4308992 promotion_gets=0 cold_read_bytes=688128 subsequent_read_bytes=0 remote_maintenance_get_bytes=25228713 remote_maintenance_put_bytes=12604396 rebalance_read_bytes=16784847 rebalance_written_bytes=16804183 deferred=0 remote_new_packs=1
+=== RUN   TestLR639PriceHistoricalPromotionRebalance/curl-min5
+    lr639_test.go:179: LR639 row curl-min5 bytes=685073 ext4_initial=4300800 ext4_after_placement=4308992 promotion_gets=0 cold_read_bytes=688128 subsequent_read_bytes=0 remote_maintenance_get_bytes=25228713 remote_maintenance_put_bytes=12604396 rebalance_read_bytes=16784847 rebalance_written_bytes=16804183 deferred=0 remote_new_packs=1
+=== RUN   TestLR639PriceHistoricalPromotionRebalance/curl-min15
+    lr639_test.go:179: LR639 row curl-min15 bytes=685073 ext4_initial=4300800 ext4_after_placement=3629056 promotion_gets=0 cold_read_bytes=688128 subsequent_read_bytes=688128 remote_maintenance_get_bytes=710922 remote_maintenance_put_bytes=685901 rebalance_read_bytes=4193519 rebalance_written_bytes=4199799 deferred=1 remote_new_packs=1
+=== RUN   TestLR639PriceHistoricalPromotionRebalance/nginx-min0
+    lr639_test.go:179: LR639 row nginx-min0 bytes=685073 ext4_initial=1351680 ext4_after_placement=1359872 promotion_gets=0 cold_read_bytes=688128 subsequent_read_bytes=0 remote_maintenance_get_bytes=7352793 remote_maintenance_put_bytes=3656513 rebalance_read_bytes=4940851 rebalance_written_bytes=4946995 deferred=0 remote_new_packs=1
+=== RUN   TestLR639PriceHistoricalPromotionRebalance/nginx-min5
+    lr639_test.go:179: LR639 row nginx-min5 bytes=685073 ext4_initial=1351680 ext4_after_placement=1359872 promotion_gets=0 cold_read_bytes=688128 subsequent_read_bytes=0 remote_maintenance_get_bytes=7352793 remote_maintenance_put_bytes=3656513 rebalance_read_bytes=4940851 rebalance_written_bytes=4946995 deferred=0 remote_new_packs=1
+=== RUN   TestLR639PriceHistoricalPromotionRebalance/nginx-min15
+    lr639_test.go:179: LR639 row nginx-min15 bytes=685073 ext4_initial=1351680 ext4_after_placement=1359872 promotion_gets=0 cold_read_bytes=688128 subsequent_read_bytes=0 remote_maintenance_get_bytes=7352793 remote_maintenance_put_bytes=3656513 rebalance_read_bytes=4940851 rebalance_written_bytes=4946995 deferred=0 remote_new_packs=1
+=== RUN   TestLR639PriceHistoricalPromotionRebalance/zstd-min0
+    lr639_test.go:179: LR639 row zstd-min0 bytes=685073 ext4_initial=2535424 ext4_after_placement=2543616 promotion_gets=0 cold_read_bytes=688128 subsequent_read_bytes=0 remote_maintenance_get_bytes=14096015 remote_maintenance_put_bytes=6998304 rebalance_read_bytes=9449243 rebalance_written_bytes=9460623 deferred=0 remote_new_packs=1
+=== RUN   TestLR639PriceHistoricalPromotionRebalance/zstd-min5
+    lr639_test.go:179: LR639 row zstd-min5 bytes=685073 ext4_initial=2535424 ext4_after_placement=2543616 promotion_gets=0 cold_read_bytes=688128 subsequent_read_bytes=0 remote_maintenance_get_bytes=14096015 remote_maintenance_put_bytes=6998304 rebalance_read_bytes=9449243 rebalance_written_bytes=9460623 deferred=0 remote_new_packs=1
+=== RUN   TestLR639PriceHistoricalPromotionRebalance/zstd-min15
+    lr639_test.go:179: LR639 row zstd-min15 bytes=685073 ext4_initial=2535424 ext4_after_placement=1863680 promotion_gets=0 cold_read_bytes=688128 subsequent_read_bytes=688128 remote_maintenance_get_bytes=787576 remote_maintenance_put_bytes=685833 rebalance_read_bytes=2458499 rebalance_written_bytes=2462331 deferred=1 remote_new_packs=1
+--- PASS: TestLR639PriceHistoricalPromotionRebalance (4.55s)
+    --- PASS: TestLR639PriceHistoricalPromotionRebalance/curl-min0 (1.04s)
+    --- PASS: TestLR639PriceHistoricalPromotionRebalance/curl-min5 (0.61s)
+    --- PASS: TestLR639PriceHistoricalPromotionRebalance/curl-min15 (0.40s)
+    --- PASS: TestLR639PriceHistoricalPromotionRebalance/nginx-min0 (0.78s)
+    --- PASS: TestLR639PriceHistoricalPromotionRebalance/nginx-min5 (0.28s)
+    --- PASS: TestLR639PriceHistoricalPromotionRebalance/nginx-min15 (0.24s)
+    --- PASS: TestLR639PriceHistoricalPromotionRebalance/zstd-min0 (0.43s)
+    --- PASS: TestLR639PriceHistoricalPromotionRebalance/zstd-min5 (0.39s)
+    --- PASS: TestLR639PriceHistoricalPromotionRebalance/zstd-min15 (0.32s)
+PASS
+ok  	zeros3	4.705s
