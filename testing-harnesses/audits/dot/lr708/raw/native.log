@@ -1,0 +1,184 @@
+=== RUN   TestLR708SignedRemoteCodecPrice
+=== RUN   TestLR708SignedRemoteCodecPrice/nginx-1.28.3.tar.gz
+2026/12/12 13:36:10 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 13:36:10 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestLR708SignedRemoteCodecPrice/nginx-1.28.3.tar.gz/native-false
+2026/12/12 13:36:10 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 13:36:10 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 13:36:10 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 13:36:10 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 13:36:10 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 13:36:10 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    lr708_test.go:150: LR708 row source=nginx-1.28.3.tar.gz native=false dicts=0 native_records=0 deflate_records=64 mbit=100 workers=1 kind=4k warm=false requests=48 gets=27 bytes=954168 cpu=50642000 wall=187070993 p50=4164390 p95=7816066
+    lr708_test.go:150: LR708 row source=nginx-1.28.3.tar.gz native=false dicts=0 native_records=0 deflate_records=64 mbit=100 workers=1 kind=4k warm=true requests=48 gets=0 bytes=0 cpu=11573000 wall=10048178 p50=132985 p95=517416
+2026/12/12 13:36:10 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    lr708_test.go:150: LR708 row source=nginx-1.28.3.tar.gz native=false dicts=0 native_records=0 deflate_records=64 mbit=100 workers=1 kind=cross warm=false requests=48 gets=24 bytes=926263 cpu=47487000 wall=173330988 p50=3877056 p95=7975532
+    lr708_test.go:150: LR708 row source=nginx-1.28.3.tar.gz native=false dicts=0 native_records=0 deflate_records=64 mbit=100 workers=1 kind=cross warm=true requests=48 gets=0 bytes=0 cpu=8635000 wall=7440003 p50=110887 p95=380634
+2026/12/12 13:36:10 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    lr708_test.go:150: LR708 row source=nginx-1.28.3.tar.gz native=false dicts=0 native_records=0 deflate_records=64 mbit=100 workers=1 kind=whole warm=false requests=48 gets=24 bytes=1122871 cpu=80747000 wall=217156761 p50=4591018 p95=10173251
+    lr708_test.go:150: LR708 row source=nginx-1.28.3.tar.gz native=false dicts=0 native_records=0 deflate_records=64 mbit=100 workers=1 kind=whole warm=true requests=48 gets=0 bytes=0 cpu=26021000 wall=22372376 p50=302721 p95=989416
+2026/12/12 13:36:10 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    lr708_test.go:150: LR708 row source=nginx-1.28.3.tar.gz native=false dicts=0 native_records=0 deflate_records=64 mbit=100 workers=8 kind=4k warm=false requests=48 gets=27 bytes=954168 cpu=41808000 wall=79761388 p50=15258839 p95=31036537
+    lr708_test.go:150: LR708 row source=nginx-1.28.3.tar.gz native=false dicts=0 native_records=0 deflate_records=64 mbit=100 workers=8 kind=4k warm=true requests=48 gets=0 bytes=0 cpu=6917000 wall=3479081 p50=523195 p95=933813
+2026/12/12 13:36:10 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    lr708_test.go:150: LR708 row source=nginx-1.28.3.tar.gz native=false dicts=0 native_records=0 deflate_records=64 mbit=100 workers=8 kind=cross warm=false requests=48 gets=24 bytes=926263 cpu=33931000 wall=77375850 p50=13303115 p95=31438393
+    lr708_test.go:150: LR708 row source=nginx-1.28.3.tar.gz native=false dicts=0 native_records=0 deflate_records=64 mbit=100 workers=8 kind=cross warm=true requests=48 gets=0 bytes=0 cpu=9197000 wall=4777304 p50=562218 p95=1867106
+2026/12/12 13:36:11 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    lr708_test.go:150: LR708 row source=nginx-1.28.3.tar.gz native=false dicts=0 native_records=0 deflate_records=64 mbit=100 workers=8 kind=whole warm=false requests=48 gets=24 bytes=1122871 cpu=63236000 wall=93504202 p50=13279746 p95=38056447
+    lr708_test.go:150: LR708 row source=nginx-1.28.3.tar.gz native=false dicts=0 native_records=0 deflate_records=64 mbit=100 workers=8 kind=whole warm=true requests=48 gets=0 bytes=0 cpu=22634000 wall=11690705 p50=1561164 p95=4151696
+2026/12/12 13:36:11 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    lr708_test.go:150: LR708 row source=nginx-1.28.3.tar.gz native=false dicts=0 native_records=0 deflate_records=64 mbit=1000 workers=1 kind=4k warm=false requests=48 gets=27 bytes=954168 cpu=42437000 wall=132097684 p50=3862539 p95=5437810
+    lr708_test.go:150: LR708 row source=nginx-1.28.3.tar.gz native=false dicts=0 native_records=0 deflate_records=64 mbit=1000 workers=1 kind=4k warm=true requests=48 gets=0 bytes=0 cpu=14052000 wall=10811057 p50=128649 p95=573895
+2026/12/12 13:36:11 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    lr708_test.go:150: LR708 row source=nginx-1.28.3.tar.gz native=false dicts=0 native_records=0 deflate_records=64 mbit=1000 workers=1 kind=cross warm=false requests=48 gets=24 bytes=926263 cpu=42310000 wall=127686948 p50=3908799 p95=5445181
+    lr708_test.go:150: LR708 row source=nginx-1.28.3.tar.gz native=false dicts=0 native_records=0 deflate_records=64 mbit=1000 workers=1 kind=cross warm=true requests=48 gets=0 bytes=0 cpu=13600000 wall=8565312 p50=123091 p95=350528
+2026/12/12 13:36:11 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    lr708_test.go:150: LR708 row source=nginx-1.28.3.tar.gz native=false dicts=0 native_records=0 deflate_records=64 mbit=1000 workers=1 kind=whole warm=false requests=48 gets=24 bytes=1122871 cpu=66005000 wall=147236388 p50=3252795 p95=5762570
+    lr708_test.go:150: LR708 row source=nginx-1.28.3.tar.gz native=false dicts=0 native_records=0 deflate_records=64 mbit=1000 workers=1 kind=whole warm=true requests=48 gets=0 bytes=0 cpu=25084000 wall=21742066 p50=268856 p95=792890
+2026/12/12 13:36:11 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    lr708_test.go:150: LR708 row source=nginx-1.28.3.tar.gz native=false dicts=0 native_records=0 deflate_records=64 mbit=1000 workers=8 kind=4k warm=false requests=48 gets=27 bytes=954168 cpu=28810000 wall=25165619 p50=3734851 p95=8028953
+    lr708_test.go:150: LR708 row source=nginx-1.28.3.tar.gz native=false dicts=0 native_records=0 deflate_records=64 mbit=1000 workers=8 kind=4k warm=true requests=48 gets=0 bytes=0 cpu=5468000 wall=2759747 p50=368651 p95=924189
+2026/12/12 13:36:11 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    lr708_test.go:150: LR708 row source=nginx-1.28.3.tar.gz native=false dicts=0 native_records=0 deflate_records=64 mbit=1000 workers=8 kind=cross warm=false requests=48 gets=24 bytes=926263 cpu=26604000 wall=19433169 p50=3148908 p95=6526251
+    lr708_test.go:150: LR708 row source=nginx-1.28.3.tar.gz native=false dicts=0 native_records=0 deflate_records=64 mbit=1000 workers=8 kind=cross warm=true requests=48 gets=0 bytes=0 cpu=6805000 wall=3563188 p50=447485 p95=1496583
+2026/12/12 13:36:11 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    lr708_test.go:150: LR708 row source=nginx-1.28.3.tar.gz native=false dicts=0 native_records=0 deflate_records=64 mbit=1000 workers=8 kind=whole warm=false requests=48 gets=24 bytes=1122871 cpu=52192000 wall=33150210 p50=5057316 p95=10438621
+    lr708_test.go:150: LR708 row source=nginx-1.28.3.tar.gz native=false dicts=0 native_records=0 deflate_records=64 mbit=1000 workers=8 kind=whole warm=true requests=48 gets=0 bytes=0 cpu=22007000 wall=11463691 p50=1795958 p95=3032413
+=== RUN   TestLR708SignedRemoteCodecPrice/nginx-1.28.3.tar.gz/native-true
+2026/12/12 13:36:11 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 13:36:14 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 13:36:14 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 13:36:14 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 13:36:14 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 13:36:14 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    lr708_test.go:150: LR708 row source=nginx-1.28.3.tar.gz native=true dicts=6 native_records=64 deflate_records=0 mbit=100 workers=1 kind=4k warm=false requests=48 gets=39 bytes=835584 cpu=94991000 wall=223401008 p50=4656701 p95=8270051
+    lr708_test.go:150: LR708 row source=nginx-1.28.3.tar.gz native=true dicts=6 native_records=64 deflate_records=0 mbit=100 workers=1 kind=4k warm=true requests=48 gets=4 bytes=65536 cpu=24099000 wall=31887516 p50=147452 p95=4535475
+2026/12/12 13:36:14 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    lr708_test.go:150: LR708 row source=nginx-1.28.3.tar.gz native=true dicts=6 native_records=64 deflate_records=0 mbit=100 workers=1 kind=cross warm=false requests=48 gets=36 bytes=786432 cpu=90297000 wall=210228980 p50=4724324 p95=7230256
+    lr708_test.go:150: LR708 row source=nginx-1.28.3.tar.gz native=true dicts=6 native_records=64 deflate_records=0 mbit=100 workers=1 kind=cross warm=true requests=48 gets=0 bytes=0 cpu=17528000 wall=15102024 p50=177878 p95=1160320
+2026/12/12 13:36:15 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    lr708_test.go:150: LR708 row source=nginx-1.28.3.tar.gz native=true dicts=6 native_records=64 deflate_records=0 mbit=100 workers=1 kind=whole warm=false requests=48 gets=24 bytes=966656 cpu=165340000 wall=253283514 p50=5290938 p95=9522680
+    lr708_test.go:150: LR708 row source=nginx-1.28.3.tar.gz native=true dicts=6 native_records=64 deflate_records=0 mbit=100 workers=1 kind=whole warm=true requests=48 gets=0 bytes=0 cpu=36918000 wall=28847882 p50=287344 p95=1686123
+2026/12/12 13:36:15 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    lr708_test.go:150: LR708 row source=nginx-1.28.3.tar.gz native=true dicts=6 native_records=64 deflate_records=0 mbit=100 workers=8 kind=4k warm=false requests=48 gets=39 bytes=835584 cpu=75590000 wall=76559300 p50=13069038 p95=18877165
+    lr708_test.go:150: LR708 row source=nginx-1.28.3.tar.gz native=true dicts=6 native_records=64 deflate_records=0 mbit=100 workers=8 kind=4k warm=true requests=48 gets=4 bytes=65536 cpu=13458000 wall=8487618 p50=498692 p95=5559288
+2026/12/12 13:36:15 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    lr708_test.go:150: LR708 row source=nginx-1.28.3.tar.gz native=true dicts=6 native_records=64 deflate_records=0 mbit=100 workers=8 kind=cross warm=false requests=48 gets=36 bytes=786432 cpu=74704000 wall=69860618 p50=12567101 p95=20737181
+    lr708_test.go:150: LR708 row source=nginx-1.28.3.tar.gz native=true dicts=6 native_records=64 deflate_records=0 mbit=100 workers=8 kind=cross warm=true requests=48 gets=0 bytes=0 cpu=7918000 wall=4032606 p50=448577 p95=1366050
+2026/12/12 13:36:15 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    lr708_test.go:150: LR708 row source=nginx-1.28.3.tar.gz native=true dicts=6 native_records=64 deflate_records=0 mbit=100 workers=8 kind=whole warm=false requests=48 gets=24 bytes=966656 cpu=128071000 wall=106155009 p50=15566498 p95=36214961
+    lr708_test.go:150: LR708 row source=nginx-1.28.3.tar.gz native=true dicts=6 native_records=64 deflate_records=0 mbit=100 workers=8 kind=whole warm=true requests=48 gets=0 bytes=0 cpu=29932000 wall=15349457 p50=2089691 p95=5304504
+2026/12/12 13:36:15 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    lr708_test.go:150: LR708 row source=nginx-1.28.3.tar.gz native=true dicts=6 native_records=64 deflate_records=0 mbit=1000 workers=1 kind=4k warm=false requests=48 gets=39 bytes=835584 cpu=83432000 wall=179807779 p50=4384311 p95=4985562
+    lr708_test.go:150: LR708 row source=nginx-1.28.3.tar.gz native=true dicts=6 native_records=64 deflate_records=0 mbit=1000 workers=1 kind=4k warm=true requests=48 gets=4 bytes=65536 cpu=22192000 wall=29317379 p50=125259 p95=4529936
+2026/12/12 13:36:15 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    lr708_test.go:150: LR708 row source=nginx-1.28.3.tar.gz native=true dicts=6 native_records=64 deflate_records=0 mbit=1000 workers=1 kind=cross warm=false requests=48 gets=36 bytes=786432 cpu=94018000 wall=186286160 p50=4547694 p95=6259595
+    lr708_test.go:150: LR708 row source=nginx-1.28.3.tar.gz native=true dicts=6 native_records=64 deflate_records=0 mbit=1000 workers=1 kind=cross warm=true requests=48 gets=0 bytes=0 cpu=11022000 wall=9740252 p50=115153 p95=860953
+2026/12/12 13:36:16 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    lr708_test.go:150: LR708 row source=nginx-1.28.3.tar.gz native=true dicts=6 native_records=64 deflate_records=0 mbit=1000 workers=1 kind=whole warm=false requests=48 gets=24 bytes=966656 cpu=149189000 wall=194395153 p50=5086320 p95=6947025
+    lr708_test.go:150: LR708 row source=nginx-1.28.3.tar.gz native=true dicts=6 native_records=64 deflate_records=0 mbit=1000 workers=1 kind=whole warm=true requests=48 gets=0 bytes=0 cpu=35347000 wall=27064218 p50=276752 p95=1640244
+2026/12/12 13:36:16 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    lr708_test.go:150: LR708 row source=nginx-1.28.3.tar.gz native=true dicts=6 native_records=64 deflate_records=0 mbit=1000 workers=8 kind=4k warm=false requests=48 gets=40 bytes=835584 cpu=54059000 wall=33299820 p50=4511273 p95=10103380
+    lr708_test.go:150: LR708 row source=nginx-1.28.3.tar.gz native=true dicts=6 native_records=64 deflate_records=0 mbit=1000 workers=8 kind=4k warm=true requests=48 gets=4 bytes=65536 cpu=15296000 wall=7887254 p50=431520 p95=4832137
+2026/12/12 13:36:16 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    lr708_test.go:150: LR708 row source=nginx-1.28.3.tar.gz native=true dicts=6 native_records=64 deflate_records=0 mbit=1000 workers=8 kind=cross warm=false requests=48 gets=36 bytes=786432 cpu=62934000 wall=34306964 p50=4488758 p95=10588117
+    lr708_test.go:150: LR708 row source=nginx-1.28.3.tar.gz native=true dicts=6 native_records=64 deflate_records=0 mbit=1000 workers=8 kind=cross warm=true requests=48 gets=0 bytes=0 cpu=6357000 wall=3194717 p50=362707 p95=1118456
+2026/12/12 13:36:16 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    lr708_test.go:150: LR708 row source=nginx-1.28.3.tar.gz native=true dicts=6 native_records=64 deflate_records=0 mbit=1000 workers=8 kind=whole warm=false requests=48 gets=24 bytes=966656 cpu=145944000 wall=78492124 p50=11267086 p95=21923220
+    lr708_test.go:150: LR708 row source=nginx-1.28.3.tar.gz native=true dicts=6 native_records=64 deflate_records=0 mbit=1000 workers=8 kind=whole warm=true requests=48 gets=0 bytes=0 cpu=316724000 wall=157720788 p50=12585203 p95=77262478
+=== RUN   TestLR708SignedRemoteCodecPrice/curl-8.17.0.tar.gz
+2026/12/12 13:36:17 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 13:36:17 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestLR708SignedRemoteCodecPrice/curl-8.17.0.tar.gz/native-false
+2026/12/12 13:36:17 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 13:36:17 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 13:36:17 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 13:36:17 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 13:36:17 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 13:36:17 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    lr708_test.go:150: LR708 row source=curl-8.17.0.tar.gz native=false dicts=0 native_records=0 deflate_records=77 mbit=100 workers=1 kind=4k warm=false requests=48 gets=34 bytes=1068258 cpu=49390000 wall=210381349 p50=5934789 p95=7471417
+    lr708_test.go:150: LR708 row source=curl-8.17.0.tar.gz native=false dicts=0 native_records=0 deflate_records=77 mbit=100 workers=1 kind=4k warm=true requests=48 gets=0 bytes=0 cpu=14283000 wall=11705732 p50=164754 p95=514546
+2026/12/12 13:36:17 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    lr708_test.go:150: LR708 row source=curl-8.17.0.tar.gz native=false dicts=0 native_records=0 deflate_records=77 mbit=100 workers=1 kind=cross warm=false requests=48 gets=24 bytes=1015808 cpu=49237000 wall=182673845 p50=3993543 p95=9497407
+    lr708_test.go:150: LR708 row source=curl-8.17.0.tar.gz native=false dicts=0 native_records=0 deflate_records=77 mbit=100 workers=1 kind=cross warm=true requests=48 gets=0 bytes=0 cpu=6788000 wall=5681778 p50=101764 p95=139560
+2026/12/12 13:36:17 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    lr708_test.go:150: LR708 row source=curl-8.17.0.tar.gz native=false dicts=0 native_records=0 deflate_records=77 mbit=100 workers=1 kind=whole warm=false requests=48 gets=24 bytes=1280646 cpu=75629000 wall=228822943 p50=4459695 p95=11143085
+    lr708_test.go:150: LR708 row source=curl-8.17.0.tar.gz native=false dicts=0 native_records=0 deflate_records=77 mbit=100 workers=1 kind=whole warm=true requests=48 gets=0 bytes=0 cpu=17754000 wall=14862203 p50=225901 p95=669289
+2026/12/12 13:36:18 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    lr708_test.go:150: LR708 row source=curl-8.17.0.tar.gz native=false dicts=0 native_records=0 deflate_records=77 mbit=100 workers=8 kind=4k warm=false requests=48 gets=34 bytes=1068258 cpu=42821000 wall=88674608 p50=15532474 p95=26091868
+    lr708_test.go:150: LR708 row source=curl-8.17.0.tar.gz native=false dicts=0 native_records=0 deflate_records=77 mbit=100 workers=8 kind=4k warm=true requests=48 gets=0 bytes=0 cpu=8488000 wall=4304232 p50=585733 p95=1441524
+2026/12/12 13:36:18 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    lr708_test.go:150: LR708 row source=curl-8.17.0.tar.gz native=false dicts=0 native_records=0 deflate_records=77 mbit=100 workers=8 kind=cross warm=false requests=48 gets=24 bytes=1015808 cpu=38573000 wall=83973588 p50=11381665 p95=33058345
+    lr708_test.go:150: LR708 row source=curl-8.17.0.tar.gz native=false dicts=0 native_records=0 deflate_records=77 mbit=100 workers=8 kind=cross warm=true requests=48 gets=0 bytes=0 cpu=3848000 wall=1950427 p50=251189 p95=499944
+2026/12/12 13:36:18 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    lr708_test.go:150: LR708 row source=curl-8.17.0.tar.gz native=false dicts=0 native_records=0 deflate_records=77 mbit=100 workers=8 kind=whole warm=false requests=48 gets=24 bytes=1280646 cpu=60779000 wall=106376309 p50=14968152 p95=43950321
+    lr708_test.go:150: LR708 row source=curl-8.17.0.tar.gz native=false dicts=0 native_records=0 deflate_records=77 mbit=100 workers=8 kind=whole warm=true requests=48 gets=0 bytes=0 cpu=20637000 wall=10493199 p50=1456246 p95=3496633
+2026/12/12 13:36:18 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    lr708_test.go:150: LR708 row source=curl-8.17.0.tar.gz native=false dicts=0 native_records=0 deflate_records=77 mbit=1000 workers=1 kind=4k warm=false requests=48 gets=34 bytes=1068258 cpu=43692000 wall=152346891 p50=4003342 p95=5243487
+    lr708_test.go:150: LR708 row source=curl-8.17.0.tar.gz native=false dicts=0 native_records=0 deflate_records=77 mbit=1000 workers=1 kind=4k warm=true requests=48 gets=0 bytes=0 cpu=15668000 wall=13964855 p50=196827 p95=680826
+2026/12/12 13:36:18 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    lr708_test.go:150: LR708 row source=curl-8.17.0.tar.gz native=false dicts=0 native_records=0 deflate_records=77 mbit=1000 workers=1 kind=cross warm=false requests=48 gets=24 bytes=1015808 cpu=51101000 wall=129596627 p50=3172163 p95=5639579
+    lr708_test.go:150: LR708 row source=curl-8.17.0.tar.gz native=false dicts=0 native_records=0 deflate_records=77 mbit=1000 workers=1 kind=cross warm=true requests=48 gets=0 bytes=0 cpu=7128000 wall=6021070 p50=109535 p95=171158
+2026/12/12 13:36:18 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    lr708_test.go:150: LR708 row source=curl-8.17.0.tar.gz native=false dicts=0 native_records=0 deflate_records=77 mbit=1000 workers=1 kind=whole warm=false requests=48 gets=24 bytes=1280646 cpu=67756000 wall=152587504 p50=3565648 p95=6735628
+    lr708_test.go:150: LR708 row source=curl-8.17.0.tar.gz native=false dicts=0 native_records=0 deflate_records=77 mbit=1000 workers=1 kind=whole warm=true requests=48 gets=0 bytes=0 cpu=21899000 wall=18537692 p50=280308 p95=669790
+2026/12/12 13:36:18 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    lr708_test.go:150: LR708 row source=curl-8.17.0.tar.gz native=false dicts=0 native_records=0 deflate_records=77 mbit=1000 workers=8 kind=4k warm=false requests=48 gets=34 bytes=1068258 cpu=26551000 wall=21264303 p50=3527621 p95=7468343
+    lr708_test.go:150: LR708 row source=curl-8.17.0.tar.gz native=false dicts=0 native_records=0 deflate_records=77 mbit=1000 workers=8 kind=4k warm=true requests=48 gets=0 bytes=0 cpu=9075000 wall=5890464 p50=786520 p95=1962139
+2026/12/12 13:36:18 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    lr708_test.go:150: LR708 row source=curl-8.17.0.tar.gz native=false dicts=0 native_records=0 deflate_records=77 mbit=1000 workers=8 kind=cross warm=false requests=48 gets=24 bytes=1015808 cpu=28285000 wall=19140936 p50=2865586 p95=6500543
+    lr708_test.go:150: LR708 row source=curl-8.17.0.tar.gz native=false dicts=0 native_records=0 deflate_records=77 mbit=1000 workers=8 kind=cross warm=true requests=48 gets=0 bytes=0 cpu=4269000 wall=2164620 p50=319952 p95=588992
+2026/12/12 13:36:18 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    lr708_test.go:150: LR708 row source=curl-8.17.0.tar.gz native=false dicts=0 native_records=0 deflate_records=77 mbit=1000 workers=8 kind=whole warm=false requests=48 gets=24 bytes=1280646 cpu=117319000 wall=67643938 p50=8388460 p95=22965063
+    lr708_test.go:150: LR708 row source=curl-8.17.0.tar.gz native=false dicts=0 native_records=0 deflate_records=77 mbit=1000 workers=8 kind=whole warm=true requests=48 gets=0 bytes=0 cpu=1093208000 wall=528541757 p50=85399334 p95=164262677
+=== RUN   TestLR708SignedRemoteCodecPrice/curl-8.17.0.tar.gz/native-true
+2026/12/12 13:36:19 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 13:36:21 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 13:36:21 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 13:36:21 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 13:36:21 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 13:36:21 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    lr708_test.go:150: LR708 row source=curl-8.17.0.tar.gz native=true dicts=6 native_records=76 deflate_records=1 mbit=100 workers=1 kind=4k warm=false requests=48 gets=38 bytes=901120 cpu=589735000 wall=629725820 p50=5704017 p95=60691392
+    lr708_test.go:150: LR708 row source=curl-8.17.0.tar.gz native=true dicts=6 native_records=76 deflate_records=1 mbit=100 workers=1 kind=4k warm=true requests=48 gets=4 bytes=65536 cpu=43287000 wall=48974011 p50=511121 p95=5448111
+2026/12/12 13:36:22 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    lr708_test.go:150: LR708 row source=curl-8.17.0.tar.gz native=true dicts=6 native_records=76 deflate_records=1 mbit=100 workers=1 kind=cross warm=false requests=48 gets=40 bytes=901120 cpu=106540000 wall=240844882 p50=5010186 p95=8060556
+    lr708_test.go:150: LR708 row source=curl-8.17.0.tar.gz native=true dicts=6 native_records=76 deflate_records=1 mbit=100 workers=1 kind=cross warm=true requests=48 gets=0 bytes=0 cpu=8585000 wall=7297565 p50=116165 p95=257467
+2026/12/12 13:36:22 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    lr708_test.go:150: LR708 row source=curl-8.17.0.tar.gz native=true dicts=6 native_records=76 deflate_records=1 mbit=100 workers=1 kind=whole warm=false requests=48 gets=23 bytes=1114112 cpu=170596000 wall=278849808 p50=5128374 p95=12805151
+    lr708_test.go:150: LR708 row source=curl-8.17.0.tar.gz native=true dicts=6 native_records=76 deflate_records=1 mbit=100 workers=1 kind=whole warm=true requests=48 gets=0 bytes=0 cpu=37479000 wall=32564915 p50=517190 p95=1823530
+2026/12/12 13:36:22 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    lr708_test.go:150: LR708 row source=curl-8.17.0.tar.gz native=true dicts=6 native_records=76 deflate_records=1 mbit=100 workers=8 kind=4k warm=false requests=48 gets=38 bytes=901120 cpu=68761000 wall=77965071 p50=13944619 p95=21108097
+    lr708_test.go:150: LR708 row source=curl-8.17.0.tar.gz native=true dicts=6 native_records=76 deflate_records=1 mbit=100 workers=8 kind=4k warm=true requests=48 gets=4 bytes=65536 cpu=34157000 wall=19336517 p50=1017956 p95=8563234
+2026/12/12 13:36:22 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    lr708_test.go:150: LR708 row source=curl-8.17.0.tar.gz native=true dicts=6 native_records=76 deflate_records=1 mbit=100 workers=8 kind=cross warm=false requests=48 gets=40 bytes=901120 cpu=80229000 wall=79925655 p50=13545147 p95=20992909
+    lr708_test.go:150: LR708 row source=curl-8.17.0.tar.gz native=true dicts=6 native_records=76 deflate_records=1 mbit=100 workers=8 kind=cross warm=true requests=48 gets=0 bytes=0 cpu=2126000 wall=2149827 p50=315912 p95=573705
+2026/12/12 13:36:22 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    lr708_test.go:150: LR708 row source=curl-8.17.0.tar.gz native=true dicts=6 native_records=76 deflate_records=1 mbit=100 workers=8 kind=whole warm=false requests=48 gets=24 bytes=1114112 cpu=179142000 wall=130987799 p50=19021871 p95=45684351
+    lr708_test.go:150: LR708 row source=curl-8.17.0.tar.gz native=true dicts=6 native_records=76 deflate_records=1 mbit=100 workers=8 kind=whole warm=true requests=48 gets=0 bytes=0 cpu=33930000 wall=17218206 p50=1902975 p95=5353354
+2026/12/12 13:36:23 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    lr708_test.go:150: LR708 row source=curl-8.17.0.tar.gz native=true dicts=6 native_records=76 deflate_records=1 mbit=1000 workers=1 kind=4k warm=false requests=48 gets=38 bytes=901120 cpu=74229000 wall=182841118 p50=4313565 p95=5222917
+    lr708_test.go:150: LR708 row source=curl-8.17.0.tar.gz native=true dicts=6 native_records=76 deflate_records=1 mbit=1000 workers=1 kind=4k warm=true requests=48 gets=4 bytes=65536 cpu=31630000 wall=37639664 p50=338606 p95=4670198
+2026/12/12 13:36:23 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    lr708_test.go:150: LR708 row source=curl-8.17.0.tar.gz native=true dicts=6 native_records=76 deflate_records=1 mbit=1000 workers=1 kind=cross warm=false requests=48 gets=40 bytes=901120 cpu=86879000 wall=188335721 p50=4485940 p95=5399423
+    lr708_test.go:150: LR708 row source=curl-8.17.0.tar.gz native=true dicts=6 native_records=76 deflate_records=1 mbit=1000 workers=1 kind=cross warm=true requests=48 gets=0 bytes=0 cpu=9663000 wall=7309298 p50=119210 p95=191269
+2026/12/12 13:36:23 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    lr708_test.go:150: LR708 row source=curl-8.17.0.tar.gz native=true dicts=6 native_records=76 deflate_records=1 mbit=1000 workers=1 kind=whole warm=false requests=48 gets=23 bytes=1114112 cpu=155836000 wall=203110331 p50=3417969 p95=7771380
+    lr708_test.go:150: LR708 row source=curl-8.17.0.tar.gz native=true dicts=6 native_records=76 deflate_records=1 mbit=1000 workers=1 kind=whole warm=true requests=48 gets=0 bytes=0 cpu=32980000 wall=25751957 p50=314225 p95=1750991
+2026/12/12 13:36:23 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    lr708_test.go:150: LR708 row source=curl-8.17.0.tar.gz native=true dicts=6 native_records=76 deflate_records=1 mbit=1000 workers=8 kind=4k warm=false requests=48 gets=38 bytes=901120 cpu=46613000 wall=27592332 p50=4090578 p95=7348882
+    lr708_test.go:150: LR708 row source=curl-8.17.0.tar.gz native=true dicts=6 native_records=76 deflate_records=1 mbit=1000 workers=8 kind=4k warm=true requests=48 gets=4 bytes=65536 cpu=24737000 wall=14599818 p50=1474003 p95=7619496
+2026/12/12 13:36:23 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    lr708_test.go:150: LR708 row source=curl-8.17.0.tar.gz native=true dicts=6 native_records=76 deflate_records=1 mbit=1000 workers=8 kind=cross warm=false requests=48 gets=40 bytes=901120 cpu=85316000 wall=47875956 p50=7636977 p95=13385577
+    lr708_test.go:150: LR708 row source=curl-8.17.0.tar.gz native=true dicts=6 native_records=76 deflate_records=1 mbit=1000 workers=8 kind=cross warm=true requests=48 gets=0 bytes=0 cpu=3192000 wall=1620138 p50=217543 p95=403298
+2026/12/12 13:36:23 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    lr708_test.go:150: LR708 row source=curl-8.17.0.tar.gz native=true dicts=6 native_records=76 deflate_records=1 mbit=1000 workers=8 kind=whole warm=false requests=48 gets=24 bytes=1114112 cpu=987279000 wall=494788555 p50=60473869 p95=236204555
+    lr708_test.go:150: LR708 row source=curl-8.17.0.tar.gz native=true dicts=6 native_records=76 deflate_records=1 mbit=1000 workers=8 kind=whole warm=true requests=48 gets=0 bytes=0 cpu=98658000 wall=48307352 p50=5822862 p95=19743385
+--- PASS: TestLR708SignedRemoteCodecPrice (14.29s)
+    --- PASS: TestLR708SignedRemoteCodecPrice/nginx-1.28.3.tar.gz (6.65s)
+        --- PASS: TestLR708SignedRemoteCodecPrice/nginx-1.28.3.tar.gz/native-false (1.54s)
+        --- PASS: TestLR708SignedRemoteCodecPrice/nginx-1.28.3.tar.gz/native-true (4.99s)
+    --- PASS: TestLR708SignedRemoteCodecPrice/curl-8.17.0.tar.gz (7.62s)
+        --- PASS: TestLR708SignedRemoteCodecPrice/curl-8.17.0.tar.gz/native-false (2.21s)
+        --- PASS: TestLR708SignedRemoteCodecPrice/curl-8.17.0.tar.gz/native-true (4.80s)
+PASS
+ok  	zeros3	14.304s
