@@ -1,0 +1,3 @@
+# MA2474: skip roster allocation for equivalent replicas
+
+An independent follow-up on the qualified MA2473 descriptor candidate. Only after the incumbent "IfUnchanged and exists and equivalent" decision, keep ordered rows for statistics but skip the unused unique roster and missing-occurrence scan. Discovery, signed identities, preconditions and normal transfers stay unchanged. Require healthy signed empty and repeated-object no-ops with exact statistics and no negotiate, commit or chunk uploads, plus existing ordinary and recursive dry-run checks. The patch is incremental, not applicable directly to the original engine.
