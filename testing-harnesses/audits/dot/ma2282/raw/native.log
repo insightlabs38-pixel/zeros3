@@ -1,0 +1,64 @@
+=== RUN   TestMA2282NativeRebalanceLooseCensus
+2026/12/12 13:01:52 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 13:01:53 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestMA2282NativeRebalanceLooseCensus/all-live
+    ma2282_test.go:93: MA2282 row lane=all-live rep=0 mode=0 files=4096 cpu=27498000 alloc=5392880 allocs=55587 digest=cf9e02f01851f251dce5f82a745398ea660e4891eceb0179565846e496ef4f5a
+    ma2282_test.go:93: MA2282 row lane=all-live rep=0 mode=1 files=4096 cpu=29476000 alloc=5392704 allocs=55585 digest=cf9e02f01851f251dce5f82a745398ea660e4891eceb0179565846e496ef4f5a
+    ma2282_test.go:93: MA2282 row lane=all-live rep=0 mode=2 files=4096 cpu=27225000 alloc=5384192 allocs=55581 digest=cf9e02f01851f251dce5f82a745398ea660e4891eceb0179565846e496ef4f5a
+    ma2282_test.go:93: MA2282 row lane=all-live rep=1 mode=1 files=4096 cpu=25329000 alloc=5400920 allocs=55587 digest=cf9e02f01851f251dce5f82a745398ea660e4891eceb0179565846e496ef4f5a
+    ma2282_test.go:93: MA2282 row lane=all-live rep=1 mode=2 files=4096 cpu=26207000 alloc=5384488 allocs=55583 digest=cf9e02f01851f251dce5f82a745398ea660e4891eceb0179565846e496ef4f5a
+    ma2282_test.go:93: MA2282 row lane=all-live rep=1 mode=0 files=4096 cpu=26477000 alloc=5392688 allocs=55585 digest=cf9e02f01851f251dce5f82a745398ea660e4891eceb0179565846e496ef4f5a
+    ma2282_test.go:93: MA2282 row lane=all-live rep=2 mode=2 files=4096 cpu=23236000 alloc=5392672 allocs=55585 digest=cf9e02f01851f251dce5f82a745398ea660e4891eceb0179565846e496ef4f5a
+    ma2282_test.go:93: MA2282 row lane=all-live rep=2 mode=0 files=4096 cpu=20001000 alloc=5384488 allocs=55583 digest=cf9e02f01851f251dce5f82a745398ea660e4891eceb0179565846e496ef4f5a
+    ma2282_test.go:93: MA2282 row lane=all-live rep=2 mode=1 files=4096 cpu=32477000 alloc=5384208 allocs=55581 digest=cf9e02f01851f251dce5f82a745398ea660e4891eceb0179565846e496ef4f5a
+    ma2282_test.go:93: MA2282 row lane=all-live rep=3 mode=0 files=4096 cpu=32043000 alloc=5409120 allocs=55589 digest=cf9e02f01851f251dce5f82a745398ea660e4891eceb0179565846e496ef4f5a
+    ma2282_test.go:93: MA2282 row lane=all-live rep=3 mode=1 files=4096 cpu=24773000 alloc=5400904 allocs=55587 digest=cf9e02f01851f251dce5f82a745398ea660e4891eceb0179565846e496ef4f5a
+    ma2282_test.go:93: MA2282 row lane=all-live rep=3 mode=2 files=4096 cpu=23370000 alloc=5400904 allocs=55587 digest=cf9e02f01851f251dce5f82a745398ea660e4891eceb0179565846e496ef4f5a
+    ma2282_test.go:93: MA2282 row lane=all-live rep=4 mode=1 files=4096 cpu=23024000 alloc=5392424 allocs=55583 digest=cf9e02f01851f251dce5f82a745398ea660e4891eceb0179565846e496ef4f5a
+    ma2282_test.go:93: MA2282 row lane=all-live rep=4 mode=2 files=4096 cpu=30504000 alloc=5400920 allocs=55587 digest=cf9e02f01851f251dce5f82a745398ea660e4891eceb0179565846e496ef4f5a
+    ma2282_test.go:93: MA2282 row lane=all-live rep=4 mode=0 files=4096 cpu=25666000 alloc=5392816 allocs=55586 digest=cf9e02f01851f251dce5f82a745398ea660e4891eceb0179565846e496ef4f5a
+    ma2282_test.go:93: MA2282 row lane=all-live rep=5 mode=2 files=4096 cpu=26489000 alloc=5392688 allocs=55585 digest=cf9e02f01851f251dce5f82a745398ea660e4891eceb0179565846e496ef4f5a
+    ma2282_test.go:93: MA2282 row lane=all-live rep=5 mode=0 files=4096 cpu=25701000 alloc=5384472 allocs=55583 digest=cf9e02f01851f251dce5f82a745398ea660e4891eceb0179565846e496ef4f5a
+    ma2282_test.go:93: MA2282 row lane=all-live rep=5 mode=1 files=4096 cpu=34675000 alloc=5392800 allocs=55586 digest=cf9e02f01851f251dce5f82a745398ea660e4891eceb0179565846e496ef4f5a
+    ma2282_test.go:93: MA2282 row lane=all-live rep=6 mode=0 files=4096 cpu=25664000 alloc=5392704 allocs=55585 digest=cf9e02f01851f251dce5f82a745398ea660e4891eceb0179565846e496ef4f5a
+    ma2282_test.go:93: MA2282 row lane=all-live rep=6 mode=1 files=4096 cpu=23639000 alloc=5392688 allocs=55585 digest=cf9e02f01851f251dce5f82a745398ea660e4891eceb0179565846e496ef4f5a
+    ma2282_test.go:93: MA2282 row lane=all-live rep=6 mode=2 files=4096 cpu=24458000 alloc=5392800 allocs=55586 digest=cf9e02f01851f251dce5f82a745398ea660e4891eceb0179565846e496ef4f5a
+    ma2282_test.go:93: MA2282 row lane=all-live rep=7 mode=1 files=4096 cpu=26542000 alloc=5392688 allocs=55585 digest=cf9e02f01851f251dce5f82a745398ea660e4891eceb0179565846e496ef4f5a
+    ma2282_test.go:93: MA2282 row lane=all-live rep=7 mode=2 files=4096 cpu=25148000 alloc=5392584 allocs=55585 digest=cf9e02f01851f251dce5f82a745398ea660e4891eceb0179565846e496ef4f5a
+    ma2282_test.go:93: MA2282 row lane=all-live rep=7 mode=0 files=4096 cpu=26632000 alloc=5400904 allocs=55587 digest=cf9e02f01851f251dce5f82a745398ea660e4891eceb0179565846e496ef4f5a
+    ma2282_test.go:93: MA2282 row lane=all-live rep=8 mode=2 files=4096 cpu=26222000 alloc=5400920 allocs=55587 digest=cf9e02f01851f251dce5f82a745398ea660e4891eceb0179565846e496ef4f5a
+    ma2282_test.go:93: MA2282 row lane=all-live rep=8 mode=0 files=4096 cpu=25695000 alloc=5384488 allocs=55583 digest=cf9e02f01851f251dce5f82a745398ea660e4891eceb0179565846e496ef4f5a
+    ma2282_test.go:93: MA2282 row lane=all-live rep=8 mode=1 files=4096 cpu=25486000 alloc=5392440 allocs=55583 digest=cf9e02f01851f251dce5f82a745398ea660e4891eceb0179565846e496ef4f5a
+=== RUN   TestMA2282NativeRebalanceLooseCensus/selected-live
+    ma2282_test.go:93: MA2282 row lane=selected-live rep=0 mode=0 files=242 cpu=20839000 alloc=2628064 allocs=43992 digest=269e84f5bd627cdcb685bfb72c2f63359c0c81213d7d85d8664456f9806d9e62
+    ma2282_test.go:93: MA2282 row lane=selected-live rep=0 mode=1 files=242 cpu=14872000 alloc=2611424 allocs=43986 digest=269e84f5bd627cdcb685bfb72c2f63359c0c81213d7d85d8664456f9806d9e62
+    ma2282_test.go:93: MA2282 row lane=selected-live rep=0 mode=2 files=242 cpu=15467000 alloc=2627872 allocs=43990 digest=269e84f5bd627cdcb685bfb72c2f63359c0c81213d7d85d8664456f9806d9e62
+    ma2282_test.go:93: MA2282 row lane=selected-live rep=1 mode=1 files=242 cpu=15967000 alloc=2619640 allocs=43988 digest=269e84f5bd627cdcb685bfb72c2f63359c0c81213d7d85d8664456f9806d9e62
+    ma2282_test.go:93: MA2282 row lane=selected-live rep=1 mode=2 files=242 cpu=14743000 alloc=2619640 allocs=43988 digest=269e84f5bd627cdcb685bfb72c2f63359c0c81213d7d85d8664456f9806d9e62
+    ma2282_test.go:93: MA2282 row lane=selected-live rep=1 mode=0 files=242 cpu=15173000 alloc=2619656 allocs=43988 digest=269e84f5bd627cdcb685bfb72c2f63359c0c81213d7d85d8664456f9806d9e62
+    ma2282_test.go:93: MA2282 row lane=selected-live rep=2 mode=2 files=242 cpu=16326000 alloc=2619640 allocs=43988 digest=269e84f5bd627cdcb685bfb72c2f63359c0c81213d7d85d8664456f9806d9e62
+    ma2282_test.go:93: MA2282 row lane=selected-live rep=2 mode=0 files=242 cpu=16338000 alloc=2619640 allocs=43988 digest=269e84f5bd627cdcb685bfb72c2f63359c0c81213d7d85d8664456f9806d9e62
+    ma2282_test.go:93: MA2282 row lane=selected-live rep=2 mode=1 files=242 cpu=15304000 alloc=2611408 allocs=43986 digest=269e84f5bd627cdcb685bfb72c2f63359c0c81213d7d85d8664456f9806d9e62
+    ma2282_test.go:93: MA2282 row lane=selected-live rep=3 mode=0 files=242 cpu=15477000 alloc=2619816 allocs=43990 digest=269e84f5bd627cdcb685bfb72c2f63359c0c81213d7d85d8664456f9806d9e62
+    ma2282_test.go:93: MA2282 row lane=selected-live rep=3 mode=1 files=242 cpu=14196000 alloc=2619640 allocs=43988 digest=269e84f5bd627cdcb685bfb72c2f63359c0c81213d7d85d8664456f9806d9e62
+    ma2282_test.go:93: MA2282 row lane=selected-live rep=3 mode=2 files=242 cpu=13351000 alloc=2611424 allocs=43986 digest=269e84f5bd627cdcb685bfb72c2f63359c0c81213d7d85d8664456f9806d9e62
+    ma2282_test.go:93: MA2282 row lane=selected-live rep=4 mode=1 files=242 cpu=15716000 alloc=2619640 allocs=43988 digest=269e84f5bd627cdcb685bfb72c2f63359c0c81213d7d85d8664456f9806d9e62
+    ma2282_test.go:93: MA2282 row lane=selected-live rep=4 mode=2 files=242 cpu=13429000 alloc=2611424 allocs=43986 digest=269e84f5bd627cdcb685bfb72c2f63359c0c81213d7d85d8664456f9806d9e62
+    ma2282_test.go:93: MA2282 row lane=selected-live rep=4 mode=0 files=242 cpu=15400000 alloc=2619640 allocs=43988 digest=269e84f5bd627cdcb685bfb72c2f63359c0c81213d7d85d8664456f9806d9e62
+    ma2282_test.go:93: MA2282 row lane=selected-live rep=5 mode=2 files=242 cpu=15768000 alloc=2619656 allocs=43988 digest=269e84f5bd627cdcb685bfb72c2f63359c0c81213d7d85d8664456f9806d9e62
+    ma2282_test.go:93: MA2282 row lane=selected-live rep=5 mode=0 files=242 cpu=17536000 alloc=2619656 allocs=43988 digest=269e84f5bd627cdcb685bfb72c2f63359c0c81213d7d85d8664456f9806d9e62
+    ma2282_test.go:93: MA2282 row lane=selected-live rep=5 mode=1 files=242 cpu=15416000 alloc=2611424 allocs=43986 digest=269e84f5bd627cdcb685bfb72c2f63359c0c81213d7d85d8664456f9806d9e62
+    ma2282_test.go:93: MA2282 row lane=selected-live rep=6 mode=0 files=242 cpu=16793000 alloc=2611424 allocs=43986 digest=269e84f5bd627cdcb685bfb72c2f63359c0c81213d7d85d8664456f9806d9e62
+    ma2282_test.go:93: MA2282 row lane=selected-live rep=6 mode=1 files=242 cpu=15364000 alloc=2619640 allocs=43988 digest=269e84f5bd627cdcb685bfb72c2f63359c0c81213d7d85d8664456f9806d9e62
+    ma2282_test.go:93: MA2282 row lane=selected-live rep=6 mode=2 files=242 cpu=16447000 alloc=2611424 allocs=43986 digest=269e84f5bd627cdcb685bfb72c2f63359c0c81213d7d85d8664456f9806d9e62
+    ma2282_test.go:93: MA2282 row lane=selected-live rep=7 mode=1 files=242 cpu=16079000 alloc=2627856 allocs=43990 digest=269e84f5bd627cdcb685bfb72c2f63359c0c81213d7d85d8664456f9806d9e62
+    ma2282_test.go:93: MA2282 row lane=selected-live rep=7 mode=2 files=242 cpu=15629000 alloc=2611424 allocs=43986 digest=269e84f5bd627cdcb685bfb72c2f63359c0c81213d7d85d8664456f9806d9e62
+    ma2282_test.go:93: MA2282 row lane=selected-live rep=7 mode=0 files=242 cpu=16837000 alloc=2611424 allocs=43986 digest=269e84f5bd627cdcb685bfb72c2f63359c0c81213d7d85d8664456f9806d9e62
+    ma2282_test.go:93: MA2282 row lane=selected-live rep=8 mode=2 files=242 cpu=13872000 alloc=2619640 allocs=43988 digest=269e84f5bd627cdcb685bfb72c2f63359c0c81213d7d85d8664456f9806d9e62
+    ma2282_test.go:93: MA2282 row lane=selected-live rep=8 mode=0 files=242 cpu=15600000 alloc=2611424 allocs=43986 digest=269e84f5bd627cdcb685bfb72c2f63359c0c81213d7d85d8664456f9806d9e62
+    ma2282_test.go:93: MA2282 row lane=selected-live rep=8 mode=1 files=242 cpu=16597000 alloc=2619640 allocs=43988 digest=269e84f5bd627cdcb685bfb72c2f63359c0c81213d7d85d8664456f9806d9e62
+--- PASS: TestMA2282NativeRebalanceLooseCensus (2.59s)
+    --- PASS: TestMA2282NativeRebalanceLooseCensus/all-live (0.90s)
+    --- PASS: TestMA2282NativeRebalanceLooseCensus/selected-live (0.42s)
+PASS
+ok  	zeros3	2.599s
