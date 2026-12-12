@@ -1,0 +1,258 @@
+package main
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"os"
+	"os/exec"
+	"runtime"
+	"runtime/pprof"
+	"strconv"
+	"strings"
+	"syscall"
+	"testing"
+	"time"
+)
+
+// DF82 lab (env-gated): cost map of a scheduled online mark on plain and authority-backed stores.
+
+func df82Env(k string, d int) int {
+	if v, err := strconv.Atoi(os.Getenv(k)); err == nil {
+		return v
+	}
+	return d
+}
+
+func df82CPU() time.Duration {
+	var ru syscall.Rusage
+	syscall.Getrusage(syscall.RUSAGE_SELF, &ru)
+	return time.Duration(ru.Utime.Nano() + ru.Stime.Nano())
+}
+
+// df82Bodies gives every object of keys a delta body against one of a few shared base pins (a version family).
+type df82Obj struct {
+	g int
+	b []byte
+}
+
+func df82Bodies(t *testing.T, s *Store, bodies []df82Obj, groups int) {
+	df82BodiesSeed(t, s, bodies, groups, 900000)
+}
+
+func df82BodiesSeed(t *testing.T, s *Store, bodies []df82Obj, groups, seed int) {
+	bases := make([][]byte, groups)
+	bshas := make([][32]byte, groups)
+	for g := range groups {
+		bases[g] = b4Body(seed+g, 6000)
+		sha, err := g1Pin(s, bases[g])
+		mustOK(t, err)
+		bshas[g] = sha
+	}
+	for _, o := range bodies {
+		g, target := o.g, o.b
+		if cur, err := s.authLoad(sha256Sum(target)); err != nil || cur != nil {
+			continue // a duplicate version
+		}
+		blob, refs, err := xdEncode([]xdSrc{{bshas[g], bases[g]}}, target, 0)
+		if err != nil || len(refs) == 0 {
+			t.Fatalf("encode: %v", err)
+		}
+		rec := &authRecord{SHA: sha256Sum(target), Size: int64(len(target)), Gen: 1, Form: authFormDelta, Depth: 1, Bases: refs}
+		if rec.Pieces, err = s.authWritePieces(context.Background(), blob); err != nil {
+			t.Fatal(err)
+		}
+		mustOK(t, s.authPublish(rec))
+	}
+}
+
+func TestDF82LabMarkCost(t *testing.T) {
+	if os.Getenv("ZEROS3_DF82_LAB") == "" {
+		t.Skip("lab: set ZEROS3_DF82_LAB=1")
+	}
+	n := df82Env("DF82_N", 20000)
+	authFrac := df82Env("DF82_AUTH", 0) // percent of objects with a body
+	s, _ := df48Store(t)
+	defer s.Close()
+	var bodies []df82Obj
+	for i := range n {
+		g := i % 64
+		b := b4Body(900000+g, 6000)
+		// a version of its family base: a few bytes changed
+		b = append([]byte(nil), b...)
+		b[i%5000] ^= byte(i)
+		b[(i*7)%5900+50] ^= byte(i >> 8)
+		k := fmt.Sprintf("k%07d", i)
+		_, err := s.PutObject("b", k, b, "application/octet-stream", nil)
+		mustOK(t, err)
+		if i*100 < authFrac*n {
+			bodies = append(bodies, df82Obj{g, b})
+		}
+	}
+	if len(bodies) > 0 {
+		t0 := time.Now()
+		df82Bodies(t, s, bodies, 64)
+		t.Logf("bodies: %d in %v", len(bodies), time.Since(t0))
+	}
+	marks := df82Env("DF82_MARKS", 10)
+	var prof *os.File
+	for m := range marks {
+		if m == 2 && os.Getenv("DF82_PROF") != "" {
+			prof, _ = os.Create(os.Getenv("DF82_PROF"))
+			pprof.StartCPUProfile(prof)
+		}
+		runtime.GC()
+		c0, w0 := df82CPU(), time.Now()
+		var ms0 runtime.MemStats
+		runtime.ReadMemStats(&ms0)
+		rr, rep := df49Mark(t, s, true)
+		var ms1 runtime.MemStats
+		runtime.ReadMemStats(&ms1)
+		t.Logf("mark %d: cpu %v wall %v alloc %d MiB heap %d MiB graph=%q reads=%d reused=%d checked=%d chunks=%d ok=%v auth=%d/%d",
+			m, df82CPU()-c0, time.Since(w0), (ms1.TotalAlloc-ms0.TotalAlloc)>>20, ms1.HeapAlloc>>20, rep.GraphMark, rep.GraphReads,
+			rr.ManifestsReused, rr.ManifestsChecked, rr.ChunksChecked, rr.OK(), rr.AuthManifests, rr.AuthFiles)
+	}
+	if prof != nil {
+		pprof.StopCPUProfile()
+		prof.Close()
+	}
+}
+
+// TestDF82LabTrace runs scheduled maintenance passes (maintainOnline, reuse) over an authority-backed fixture:
+// quiet epochs, low change (overwrites whose new versions get delta records, deletes), a restart and a large
+// churn epoch; one JSON line per pass. DF82_ARM=base switches the authority graph off (DF49 admission).
+func TestDF82LabTrace(t *testing.T) {
+	fix := os.Getenv("DF82_FIXTURE")
+	if os.Getenv("ZEROS3_DF82_LAB") == "" || fix == "" {
+		t.Skip("lab: set ZEROS3_DF82_LAB=1 DF82_FIXTURE=dir")
+	}
+	n := df82Env("DF82_N", 20000)
+	seed := df82Env("DF82_SEED", 900000)
+	if _, err := os.Stat(fix); os.IsNotExist(err) {
+		s, err := openStoreWith(fix, true, true, true)
+		mustOK(t, err)
+		mustOK(t, s.CreateBucket("b"))
+		var bodies []df82Obj
+		for i := range n {
+			g := i % 64
+			b := append([]byte(nil), b4Body(seed+g, 6000)...)
+			b[i%5000] ^= byte(i)
+			b[(i*7)%5900+50] ^= byte(i>>8) | 1
+			_, err := s.PutObject("b", fmt.Sprintf("k%07d", i), b, "application/octet-stream", nil)
+			mustOK(t, err)
+			if i%10 < df82Env("DF82_AUTH10", 10) {
+				bodies = append(bodies, df82Obj{g, b})
+			}
+		}
+		df82BodiesSeed(t, s, bodies, 64, seed)
+		opt := defaultMaintOptions()
+		_, err = s.maintainOnline(t.Context(), opt) // settle: loose pieces packed, CDC of served objects reclaimed
+		mustOK(t, err)
+		mustOK(t, s.Close())
+	}
+	dir := t.TempDir()
+	mustOK(t, exec.Command("cp", "-a", fix+"/.", dir).Run())
+	graphAuthOn = os.Getenv("DF82_ARM") != "base"
+	defer func() { graphAuthOn = true }()
+	s, err := openStoreWith(dir, true, true, true)
+	mustOK(t, err)
+	defer func() { s.Close() }()
+	seq := 0
+	change := func(k int) {
+		for j := range k {
+			seq++
+			i := (seq * 7919) % n
+			g := i % 64
+			b := append([]byte(nil), b4Body(seed+g, 6000)...)
+			b[(i+seq)%5000] ^= byte(seq) | 1
+			b[100] = byte(seq >> 8)
+			_, err := s.PutObject("b", fmt.Sprintf("k%07d", i), b, "application/octet-stream", nil)
+			mustOK(t, err)
+			if j%2 == 0 {
+				df82BodiesSeed(t, s, []df82Obj{{g, b}}, 64, seed)
+			}
+		}
+		if os.Getenv("DF82_FLIPS") != "" { // an optimize slice: records for existing CDC-served objects
+			for j := range k / 2 {
+				i := (seq*31 + j*104729) % n
+				if i%10 < df82Env("DF82_AUTH10", 10) {
+					continue // served at the fixture's build
+				}
+				g := i % 64
+				b := append([]byte(nil), b4Body(seed+g, 6000)...)
+				b[i%5000] ^= byte(i)
+				b[(i*7)%5900+50] ^= byte(i>>8) | 1
+				if e, _, err := s.HeadObject("b", fmt.Sprintf("k%07d", i)); err == nil && e.size == int64(len(b)) {
+					df82BodiesSeed(t, s, []df82Obj{{g, b}}, 64, seed)
+				}
+			}
+		}
+	}
+	type row struct {
+		Arm, Epoch          string
+		CPU, Wall, AllocMiB float64
+		HeapMiB             uint64
+		Graph               string
+		Reads, RecReads     int
+		Checks, Flips       int
+		GraphMiB            float64
+		Reclaimed           int64
+		Usage               string
+	}
+	pass := func(epoch string) {
+		opt := defaultMaintOptions()
+		opt.reuse = true
+		runtime.GC()
+		var m0, m1 runtime.MemStats
+		runtime.ReadMemStats(&m0)
+		if pp := os.Getenv("DF82_PROF"); pp != "" && strings.HasPrefix(epoch, os.Getenv("DF82_PROF_EPOCH")) {
+			f, _ := os.Create(pp + "." + epoch)
+			pprof.StartCPUProfile(f)
+			defer func() { pprof.StopCPUProfile(); f.Close() }()
+		}
+		c0, w0 := df82CPU(), time.Now()
+		rep, err := s.maintainOnline(t.Context(), opt)
+		mustOK(t, err)
+		c, w := df82CPU()-c0, time.Since(w0)
+		runtime.ReadMemStats(&m1)
+		r := row{os.Getenv("DF82_ARM"), epoch, c.Seconds() * 1000, w.Seconds() * 1000, float64(m1.TotalAlloc-m0.TotalAlloc) / (1 << 20),
+			m1.HeapAlloc >> 20, rep.GraphMark, rep.GraphReads, rep.GraphRecordReads, rep.GraphChecks, rep.GraphFlips,
+			float64(rep.GraphBytes) / (1 << 20), rep.BytesReclaimed, fmt.Sprintf("%d/%d", graphUsageDeltas.Load(), graphUsageFull.Load())}
+		b, _ := json.Marshal(r)
+		fmt.Println("DF82ROW", string(b))
+	}
+	pass("warm")
+	for e := range 4 {
+		pass(fmt.Sprintf("quiet%d", e))
+	}
+	for e := range 4 {
+		change(n / 200)
+		pass(fmt.Sprintf("low%d", e))
+	}
+	prune := func() {
+		one := 1
+		res, err := s.PlanHistoryPrune(historyPruneOptions{Bucket: "b", KeepLast: &one})
+		mustOK(t, err)
+		mustOK(t, s.ApplyHistoryPrune(&res))
+	}
+	for e := range 3 { // low change that reclaims: old versions pruned, their packs retired or repacked
+		change(n / 200)
+		prune()
+		pass(fmt.Sprintf("reclaim%d", e))
+	}
+	pass("after-reclaim")
+	mustOK(t, s.Close())
+	s, err = openStoreWith(dir, true, true, true)
+	mustOK(t, err)
+	pass("restart")
+	pass("after-restart")
+	change(n / 5)
+	pass("churn20")
+	pass("after-churn")
+	if os.Getenv("DF82_ORACLE") != "" { // an explicit mark must find the graph equal to its full scan
+		_, rep := df49Mark(t, s, false)
+		if graphAuthOn && rep.GraphMark != "audit" {
+			t.Fatalf("explicit mark %q", rep.GraphMark)
+		}
+	}
+}
