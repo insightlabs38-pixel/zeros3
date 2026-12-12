@@ -1,0 +1,98 @@
+=== RUN   TestMA2407PartPageExact
+--- PASS: TestMA2407PartPageExact (0.24s)
+=== RUN   TestMA2407SignedPartPage
+=== RUN   TestMA2407SignedPartPage/1
+=== RUN   TestMA2407SignedPartPage/1/cursor
+=== RUN   TestMA2407SignedPartPage/1/cursor/zero-parts
+=== RUN   TestMA2407SignedPartPage/1/cursor/one-part
+=== RUN   TestMA2407SignedPartPage/1/cursor/fewer-than-max
+=== RUN   TestMA2407SignedPartPage/1/cursor/exactly-max
+=== RUN   TestMA2407SignedPartPage/1/cursor/max-plus-one
+=== RUN   TestMA2407SignedPartPage/1/cursor/marker-at-beginning
+=== RUN   TestMA2407SignedPartPage/1/cursor/marker-in-middle
+=== RUN   TestMA2407SignedPartPage/1/cursor/marker-at-end
+=== RUN   TestMA2407SignedPartPage/1/cursor/marker-beyond-highest
+=== RUN   TestMA2407SignedPartPage/1/cursor/default-max-parts
+=== RUN   TestMA2407SignedPartPage/1/cursor/explicit-small-max-parts
+=== RUN   TestMA2407SignedPartPage/1/cursor/max-parts-clamped-to-1000
+=== RUN   TestMA2407SignedPartPage/1/cursor/multiple-pages
+=== RUN   TestMA2407SignedPartPage/1/invalid
+=== RUN   TestMA2407SignedPartPage/1/invalid/part-number-marker=abc
+=== RUN   TestMA2407SignedPartPage/1/invalid/part-number-marker=-1
+=== RUN   TestMA2407SignedPartPage/1/invalid/max-parts=abc
+=== RUN   TestMA2407SignedPartPage/1/invalid/max-parts=-1
+=== RUN   TestMA2407SignedPartPage/1/invalid/max-parts=0-is-a-valid-empty-page
+=== RUN   TestMA2407SignedPartPage/1/replace
+=== RUN   TestMA2407SignedPartPage/1/reopen
+=== RUN   TestMA2407SignedPartPage/2
+=== RUN   TestMA2407SignedPartPage/2/cursor
+=== RUN   TestMA2407SignedPartPage/2/cursor/zero-parts
+=== RUN   TestMA2407SignedPartPage/2/cursor/one-part
+=== RUN   TestMA2407SignedPartPage/2/cursor/fewer-than-max
+=== RUN   TestMA2407SignedPartPage/2/cursor/exactly-max
+=== RUN   TestMA2407SignedPartPage/2/cursor/max-plus-one
+=== RUN   TestMA2407SignedPartPage/2/cursor/marker-at-beginning
+=== RUN   TestMA2407SignedPartPage/2/cursor/marker-in-middle
+=== RUN   TestMA2407SignedPartPage/2/cursor/marker-at-end
+=== RUN   TestMA2407SignedPartPage/2/cursor/marker-beyond-highest
+=== RUN   TestMA2407SignedPartPage/2/cursor/default-max-parts
+=== RUN   TestMA2407SignedPartPage/2/cursor/explicit-small-max-parts
+=== RUN   TestMA2407SignedPartPage/2/cursor/max-parts-clamped-to-1000
+=== RUN   TestMA2407SignedPartPage/2/cursor/multiple-pages
+=== RUN   TestMA2407SignedPartPage/2/invalid
+=== RUN   TestMA2407SignedPartPage/2/invalid/part-number-marker=abc
+=== RUN   TestMA2407SignedPartPage/2/invalid/part-number-marker=-1
+=== RUN   TestMA2407SignedPartPage/2/invalid/max-parts=abc
+=== RUN   TestMA2407SignedPartPage/2/invalid/max-parts=-1
+=== RUN   TestMA2407SignedPartPage/2/invalid/max-parts=0-is-a-valid-empty-page
+=== RUN   TestMA2407SignedPartPage/2/replace
+=== RUN   TestMA2407SignedPartPage/2/reopen
+--- PASS: TestMA2407SignedPartPage (0.03s)
+    --- PASS: TestMA2407SignedPartPage/1 (0.02s)
+        --- PASS: TestMA2407SignedPartPage/1/cursor (0.01s)
+            --- PASS: TestMA2407SignedPartPage/1/cursor/zero-parts (0.00s)
+            --- PASS: TestMA2407SignedPartPage/1/cursor/one-part (0.00s)
+            --- PASS: TestMA2407SignedPartPage/1/cursor/fewer-than-max (0.00s)
+            --- PASS: TestMA2407SignedPartPage/1/cursor/exactly-max (0.00s)
+            --- PASS: TestMA2407SignedPartPage/1/cursor/max-plus-one (0.00s)
+            --- PASS: TestMA2407SignedPartPage/1/cursor/marker-at-beginning (0.00s)
+            --- PASS: TestMA2407SignedPartPage/1/cursor/marker-in-middle (0.00s)
+            --- PASS: TestMA2407SignedPartPage/1/cursor/marker-at-end (0.00s)
+            --- PASS: TestMA2407SignedPartPage/1/cursor/marker-beyond-highest (0.00s)
+            --- PASS: TestMA2407SignedPartPage/1/cursor/default-max-parts (0.00s)
+            --- PASS: TestMA2407SignedPartPage/1/cursor/explicit-small-max-parts (0.00s)
+            --- PASS: TestMA2407SignedPartPage/1/cursor/max-parts-clamped-to-1000 (0.00s)
+            --- PASS: TestMA2407SignedPartPage/1/cursor/multiple-pages (0.00s)
+        --- PASS: TestMA2407SignedPartPage/1/invalid (0.00s)
+            --- PASS: TestMA2407SignedPartPage/1/invalid/part-number-marker=abc (0.00s)
+            --- PASS: TestMA2407SignedPartPage/1/invalid/part-number-marker=-1 (0.00s)
+            --- PASS: TestMA2407SignedPartPage/1/invalid/max-parts=abc (0.00s)
+            --- PASS: TestMA2407SignedPartPage/1/invalid/max-parts=-1 (0.00s)
+            --- PASS: TestMA2407SignedPartPage/1/invalid/max-parts=0-is-a-valid-empty-page (0.00s)
+        --- PASS: TestMA2407SignedPartPage/1/replace (0.00s)
+        --- PASS: TestMA2407SignedPartPage/1/reopen (0.00s)
+    --- PASS: TestMA2407SignedPartPage/2 (0.01s)
+        --- PASS: TestMA2407SignedPartPage/2/cursor (0.01s)
+            --- PASS: TestMA2407SignedPartPage/2/cursor/zero-parts (0.00s)
+            --- PASS: TestMA2407SignedPartPage/2/cursor/one-part (0.00s)
+            --- PASS: TestMA2407SignedPartPage/2/cursor/fewer-than-max (0.00s)
+            --- PASS: TestMA2407SignedPartPage/2/cursor/exactly-max (0.00s)
+            --- PASS: TestMA2407SignedPartPage/2/cursor/max-plus-one (0.00s)
+            --- PASS: TestMA2407SignedPartPage/2/cursor/marker-at-beginning (0.00s)
+            --- PASS: TestMA2407SignedPartPage/2/cursor/marker-in-middle (0.00s)
+            --- PASS: TestMA2407SignedPartPage/2/cursor/marker-at-end (0.00s)
+            --- PASS: TestMA2407SignedPartPage/2/cursor/marker-beyond-highest (0.00s)
+            --- PASS: TestMA2407SignedPartPage/2/cursor/default-max-parts (0.00s)
+            --- PASS: TestMA2407SignedPartPage/2/cursor/explicit-small-max-parts (0.00s)
+            --- PASS: TestMA2407SignedPartPage/2/cursor/max-parts-clamped-to-1000 (0.00s)
+            --- PASS: TestMA2407SignedPartPage/2/cursor/multiple-pages (0.00s)
+        --- PASS: TestMA2407SignedPartPage/2/invalid (0.00s)
+            --- PASS: TestMA2407SignedPartPage/2/invalid/part-number-marker=abc (0.00s)
+            --- PASS: TestMA2407SignedPartPage/2/invalid/part-number-marker=-1 (0.00s)
+            --- PASS: TestMA2407SignedPartPage/2/invalid/max-parts=abc (0.00s)
+            --- PASS: TestMA2407SignedPartPage/2/invalid/max-parts=-1 (0.00s)
+            --- PASS: TestMA2407SignedPartPage/2/invalid/max-parts=0-is-a-valid-empty-page (0.00s)
+        --- PASS: TestMA2407SignedPartPage/2/replace (0.00s)
+        --- PASS: TestMA2407SignedPartPage/2/reopen (0.00s)
+PASS
+ok  	zeros3	0.276s
