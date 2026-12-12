@@ -1,0 +1,27 @@
+=== RUN   TestMA1805CompactCondemnOnline
+=== RUN   TestMA1805CompactCondemnOnline/source=false/rep=0/mode=0
+    ma1805_test.go:134: MA1805 row source=false repeat=0 mode=0 charged=18929664 before=49831936 after=34840576 written=3940698 retired=2 defer="" alloc=12394224
+=== RUN   TestMA1805CompactCondemnOnline/source=false/rep=0/mode=1
+    ma1805_test.go:134: MA1805 row source=false repeat=0 mode=1 charged=18929664 before=49823744 after=34836480 written=3940698 retired=2 defer="" alloc=11097352
+=== RUN   TestMA1805CompactCondemnOnline/source=false/rep=1/mode=1
+    ma1805_test.go:134: MA1805 row source=false repeat=1 mode=1 charged=18929664 before=49827840 after=34836480 written=3940698 retired=2 defer="" alloc=12403896
+=== RUN   TestMA1805CompactCondemnOnline/source=false/rep=1/mode=0
+    ma1805_test.go:134: MA1805 row source=false repeat=1 mode=0 charged=18929664 before=49827840 after=34836480 written=3940698 retired=2 defer="" alloc=12391840
+=== RUN   TestMA1805CompactCondemnOnline/source=true/rep=0/mode=0
+    ma1805_test.go:134: MA1805 row source=true repeat=0 mode=0 charged=14299065 before=36548608 after=26652672 written=4411006 retired=3 defer="" alloc=12979496
+=== RUN   TestMA1805CompactCondemnOnline/source=true/rep=0/mode=1
+    ma1805_test.go:134: MA1805 row source=true repeat=0 mode=1 charged=14299065 before=36548608 after=26652672 written=4411006 retired=3 defer="" alloc=12980152
+=== RUN   TestMA1805CompactCondemnOnline/source=true/rep=1/mode=1
+    ma1805_test.go:134: MA1805 row source=true repeat=1 mode=1 charged=14299065 before=36548608 after=26652672 written=4411006 retired=3 defer="" alloc=12980696
+=== RUN   TestMA1805CompactCondemnOnline/source=true/rep=1/mode=0
+    ma1805_test.go:134: MA1805 row source=true repeat=1 mode=0 charged=14299065 before=36548608 after=26652672 written=4411006 retired=3 defer="" alloc=12185320
+--- PASS: TestMA1805CompactCondemnOnline (5.18s)
+    --- PASS: TestMA1805CompactCondemnOnline/source=false/rep=0/mode=0 (0.62s)
+    --- PASS: TestMA1805CompactCondemnOnline/source=false/rep=0/mode=1 (0.74s)
+    --- PASS: TestMA1805CompactCondemnOnline/source=false/rep=1/mode=1 (0.70s)
+    --- PASS: TestMA1805CompactCondemnOnline/source=false/rep=1/mode=0 (0.69s)
+    --- PASS: TestMA1805CompactCondemnOnline/source=true/rep=0/mode=0 (0.47s)
+    --- PASS: TestMA1805CompactCondemnOnline/source=true/rep=0/mode=1 (0.95s)
+    --- PASS: TestMA1805CompactCondemnOnline/source=true/rep=1/mode=1 (0.55s)
+    --- PASS: TestMA1805CompactCondemnOnline/source=true/rep=1/mode=0 (0.46s)
+PASS
