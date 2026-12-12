@@ -42,7 +42,8 @@ func TestMA2373NativeDictionarySharingOpportunity(t *testing.T){
     exactAcross,differentModel,logicalAcross,records,nativePacks,copies:=0,0,0,0,0,0
     for _,p:=range st.packSnap().packs{
      if p.open||p.tier!=tierCold{continue}
-     pf,entries,e:=loadPackFile(p.path);mustOK(t,e)
+     _,entries,e:=loadPackFile(p.path);mustOK(t,e)
+     pf,e:=os.Open(p.path);mustOK(t,e)
      counted:=false
      for _,r:=range entries{
       if r.codec!=packCodecNativeDict{continue}

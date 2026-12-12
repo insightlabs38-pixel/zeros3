@@ -1,0 +1,1415 @@
+{
+  "repository": "insightlabs38-pixel/zeros3",
+  "revision": "1e8387833974f850320e4300b07b1a7cdcfc0d91",
+  "engine": "2c3f5c89579a6155faf6cfce667ff9c952576f7e",
+  "files": [
+    {
+      "path": "go.mod",
+      "git_blob": "09e4dd65a72eddfb3bb72c77194adda5226883e4"
+    },
+    {
+      "path": "zeros3.go",
+      "git_blob": "2c3f5c89579a6155faf6cfce667ff9c952576f7e"
+    },
+    {
+      "path": "zeros3_a4_qualification_test.go",
+      "git_blob": "0366d81a821092d2684595e09ed2aa06d877795d"
+    },
+    {
+      "path": "zeros3_authority_test.go",
+      "git_blob": "f5c6b09a614f9ccc20b8a3f1271bd04cc9ef8228"
+    },
+    {
+      "path": "zeros3_b10_bench_test.go",
+      "git_blob": "d3efecba855f66ee8c4a1bfea957737225531a51"
+    },
+    {
+      "path": "zeros3_b10_test.go",
+      "git_blob": "fb0bc426350554646a7bad3b12748418331fb100"
+    },
+    {
+      "path": "zeros3_b1_range_experiment_test.go",
+      "git_blob": "0d53a7366ea2152b8f4a6356ce645a1cf27cf97e"
+    },
+    {
+      "path": "zeros3_b2_economics_test.go",
+      "git_blob": "1d78f4f5039c1b683a74282d987d5872a875dc07"
+    },
+    {
+      "path": "zeros3_b3_scale_test.go",
+      "git_blob": "9bc7363b6028b9f38b1c2a90f01ec9483aa613d9"
+    },
+    {
+      "path": "zeros3_b3_test.go",
+      "git_blob": "eaebfe6d18a82b6db00da529b691161b24ac2a4b"
+    },
+    {
+      "path": "zeros3_b4_test.go",
+      "git_blob": "6d04d735d9716e02a4ab1e7d793e5759c43fc4a0"
+    },
+    {
+      "path": "zeros3_b5_locality_bench_test.go",
+      "git_blob": "8dc80b3bbaec36c467ff60a03e7524edd4ed6a18"
+    },
+    {
+      "path": "zeros3_b5_test.go",
+      "git_blob": "10eb6cbf9ad8aea3f1a16a4a1208c1dae6551323"
+    },
+    {
+      "path": "zeros3_b6_bench_test.go",
+      "git_blob": "88303ecd60c016e1b029d0e69691123638b1f8b2"
+    },
+    {
+      "path": "zeros3_b6_test.go",
+      "git_blob": "2d06358ab6ddaee04322043a3243cf27553f5f49"
+    },
+    {
+      "path": "zeros3_b7_bench_test.go",
+      "git_blob": "ce09ac3d764880cecb0ea650e5aa35c4e07edf1f"
+    },
+    {
+      "path": "zeros3_b7_test.go",
+      "git_blob": "cebc24eb85bdf2b1e093759829e496241db88f4c"
+    },
+    {
+      "path": "zeros3_b8_bench_test.go",
+      "git_blob": "e82d1f8b7c3548d33df21507ff5fabf54ed94b42"
+    },
+    {
+      "path": "zeros3_b8_test.go",
+      "git_blob": "7af6c34a2702d6a8ff60f0a327f8d8f479c84e97"
+    },
+    {
+      "path": "zeros3_b9_bench_test.go",
+      "git_blob": "68d1138564f728ccfd839cd746e99077b21d2baf"
+    },
+    {
+      "path": "zeros3_b9_test.go",
+      "git_blob": "eeb33a86fd40d7aef8ac748f3f827ac4dbd870a2"
+    },
+    {
+      "path": "zeros3_c11_test.go",
+      "git_blob": "dd666bc4fd3f5d9640809d968068468fc5d6eef2"
+    },
+    {
+      "path": "zeros3_c12_test.go",
+      "git_blob": "d0de34292578faa66db549d7c8e5368d8a4c4b18"
+    },
+    {
+      "path": "zeros3_c13_test.go",
+      "git_blob": "bee05624d118d3002758548da49bad0e1df8e3d7"
+    },
+    {
+      "path": "zeros3_c14_test.go",
+      "git_blob": "5ba4ee1a55cf65b71b9bd95ced5855444ad776f0"
+    },
+    {
+      "path": "zeros3_c15_test.go",
+      "git_blob": "309814d5f947fee23042d54da830007cb9f9561d"
+    },
+    {
+      "path": "zeros3_c16_test.go",
+      "git_blob": "32d718c2f7aad6d114575ccc007f2239a2083060"
+    },
+    {
+      "path": "zeros3_c17_test.go",
+      "git_blob": "1f02a64045ea66f87619acb8d9443b700b7f060b"
+    },
+    {
+      "path": "zeros3_c18_test.go",
+      "git_blob": "044554bb35800d761e751dfd53d1f7a46840b65b"
+    },
+    {
+      "path": "zeros3_c2_test.go",
+      "git_blob": "380c2051f4cc0214319de843c6287d37587cf8f2"
+    },
+    {
+      "path": "zeros3_checkpoint_test.go",
+      "git_blob": "d4b1e7ab4b2af91e2c56a2b9e3df9c248f65324e"
+    },
+    {
+      "path": "zeros3_codec_test.go",
+      "git_blob": "4de6f61bf206ed9ab81e0a052b231e934d8e1687"
+    },
+    {
+      "path": "zeros3_columnar_history_test.go",
+      "git_blob": "a7bc3af30a20314fa3e0b8b7aad71763217eef69"
+    },
+    {
+      "path": "zeros3_cx_range_experiment_test.go",
+      "git_blob": "2055108006843c354cf4c67c659670c57aebbf96"
+    },
+    {
+      "path": "zeros3_deflate_prefix_test.go",
+      "git_blob": "c1f5dba97a2473a7773039123dba800f778a77a1"
+    },
+    {
+      "path": "zeros3_df0_linux_test.go",
+      "git_blob": "a51e30d434fe087c1068e4b08d5b751b2f3b7658"
+    },
+    {
+      "path": "zeros3_df0_profile_linux_test.go",
+      "git_blob": "22fd5794b8d67442e8f0ca4605384b4ee616d697"
+    },
+    {
+      "path": "zeros3_df0_repair_linux_test.go",
+      "git_blob": "893b4694ab7c6d123d7585917751362ab7f68fbd"
+    },
+    {
+      "path": "zeros3_df10_confirmation_linux_test.go",
+      "git_blob": "1a51574278ed58efec20c2f482cf6970a5f5b5bd"
+    },
+    {
+      "path": "zeros3_df10_explicit_headers_linux_test.go",
+      "git_blob": "1135c7a59ec4f82e8382b1e9f4db1774eee049f5"
+    },
+    {
+      "path": "zeros3_df10_linux_test.go",
+      "git_blob": "3c06c0c3c17a244b51ae6a4161f34e181d836a74"
+    },
+    {
+      "path": "zeros3_df10_recovery_linux_test.go",
+      "git_blob": "a817e5fbbe1c5432a585b77ed2952a3b0b8074ec"
+    },
+    {
+      "path": "zeros3_df10_service_linux_test.go",
+      "git_blob": "a646a10c76d75f4737eacbadd60c13f1fefabe1a"
+    },
+    {
+      "path": "zeros3_df11_linux_test.go",
+      "git_blob": "3e3ec957cb007c2930934f958d9782b874f4d9ac"
+    },
+    {
+      "path": "zeros3_df12_linux_test.go",
+      "git_blob": "a4831ca7ee260cd817b70851776cce6abf3ae160"
+    },
+    {
+      "path": "zeros3_df13_linux_test.go",
+      "git_blob": "da3ab3860b45b25ebcda8ad4e60d215795ab532d"
+    },
+    {
+      "path": "zeros3_df13_retrieval_linux_test.go",
+      "git_blob": "58825fbc61c186bed8bbdf492b4e7120d43e7d91"
+    },
+    {
+      "path": "zeros3_df14_alternatives_linux_test.go",
+      "git_blob": "a520b67ef3b0ec71c3fcadc6a4d2ba472f87863d"
+    },
+    {
+      "path": "zeros3_df14_evidence_linux_test.go",
+      "git_blob": "bd09c2bec7fae3def9541f0695e6ccc784f5211b"
+    },
+    {
+      "path": "zeros3_df14_linux_test.go",
+      "git_blob": "47f363bdbb4255d921e063be993ffbe87af72777"
+    },
+    {
+      "path": "zeros3_df14_ordinal_linux_test.go",
+      "git_blob": "ec56dc84c232729593fa44970202d0a3c2b3b463"
+    },
+    {
+      "path": "zeros3_df15_framing_test.go",
+      "git_blob": "9fecdefa3f2982c88336aede164d2f3a3e8122dd"
+    },
+    {
+      "path": "zeros3_df15_linux_test.go",
+      "git_blob": "9b6fd460cebe8f6ebe9c6a452b117922f2c9bdd5"
+    },
+    {
+      "path": "zeros3_df15_test.go",
+      "git_blob": "4f85744af5148cdabbc224669fb2392df5573187"
+    },
+    {
+      "path": "zeros3_df16_linux_test.go",
+      "git_blob": "5db931776f4d8a7da0f3dc9375706d9ba8adf226"
+    },
+    {
+      "path": "zeros3_df16_test.go",
+      "git_blob": "4e7f97e48b6239d64b209b62f93694b25fd55408"
+    },
+    {
+      "path": "zeros3_df17_linux_test.go",
+      "git_blob": "280610857ec5cecbe356bec01bb54a7f4336e9bd"
+    },
+    {
+      "path": "zeros3_df18_admission_linux_test.go",
+      "git_blob": "7b95ee367ffa09e53010b4fc37f5bc46e02e1b8f"
+    },
+    {
+      "path": "zeros3_df18_linux_test.go",
+      "git_blob": "ea3155781a0ef1ccd3c4373ab339814ba6c92019"
+    },
+    {
+      "path": "zeros3_df18_runs_integrity_linux_test.go",
+      "git_blob": "bf347fcca0f293a226132e7b13bb2df463d23aeb"
+    },
+    {
+      "path": "zeros3_df18_runs_linux_test.go",
+      "git_blob": "0d2b421e08d8cbd6a50142bd2c05fab039f9b1fe"
+    },
+    {
+      "path": "zeros3_df18_runs_panel_linux_test.go",
+      "git_blob": "d1e7976b5263709a95bf9b784dca1f8cf2d0ec19"
+    },
+    {
+      "path": "zeros3_df19_inflate_test.go",
+      "git_blob": "a385eefcc26282302b0e7c15abf5e95b8f3da9e9"
+    },
+    {
+      "path": "zeros3_df19_linux_test.go",
+      "git_blob": "d3473dfcd7953b21f7a6d8fb05e221704a8b8f7a"
+    },
+    {
+      "path": "zeros3_df1_bits_test.go",
+      "git_blob": "832ba4c900a56a584138b913136f4ee4054cc87c"
+    },
+    {
+      "path": "zeros3_df1_decoder_test.go",
+      "git_blob": "1c6feb4c4701753d6f941afcee344274be1aed10"
+    },
+    {
+      "path": "zeros3_df1_linux_test.go",
+      "git_blob": "cb7645af72316f081db783da00bcbc03dad14407"
+    },
+    {
+      "path": "zeros3_df1_test.go",
+      "git_blob": "e58013d4c9813a0032226f8af1a525b6ef3320d7"
+    },
+    {
+      "path": "zeros3_df20_linux_test.go",
+      "git_blob": "acdb59f169ab1168d930639edfd644829b7e01c7"
+    },
+    {
+      "path": "zeros3_df20_test.go",
+      "git_blob": "295d67760f2ca4d45d34b912321c5f3857940f2a"
+    },
+    {
+      "path": "zeros3_df21_layout_linux_test.go",
+      "git_blob": "95464daca2db84722fa15d97feb0348c4b119478"
+    },
+    {
+      "path": "zeros3_df21_locator_linux_test.go",
+      "git_blob": "22343186768b0a3d0d6931be01507e030b402ea2"
+    },
+    {
+      "path": "zeros3_df21_scale_linux_test.go",
+      "git_blob": "ebd1288c52652bcde1950bb9f12aa77d59d6b2e6"
+    },
+    {
+      "path": "zeros3_df22_bench_linux_test.go",
+      "git_blob": "c54cfae43f896bb4775ab8246acbe038c04cfded"
+    },
+    {
+      "path": "zeros3_df22_remote_test.go",
+      "git_blob": "9dfbad3a64178dbeefa23bcc59c09aa539ede5b3"
+    },
+    {
+      "path": "zeros3_df22_repl_test.go",
+      "git_blob": "9b5295a493acc65e286b82267f019e303faec9aa"
+    },
+    {
+      "path": "zeros3_df23_bench_test.go",
+      "git_blob": "a751ecc2d4a4c0f7ed2a047fe1ed9fffdad72144"
+    },
+    {
+      "path": "zeros3_df23_codec_test.go",
+      "git_blob": "c0c25afd3e350ea2f9bb44e5c11c3cfe1a46c17a"
+    },
+    {
+      "path": "zeros3_df23_cold_linux_test.go",
+      "git_blob": "337f1da0c9404c8b995f5c2ccefc32279e8dadf9"
+    },
+    {
+      "path": "zeros3_df23_test.go",
+      "git_blob": "9c272f4d172b8b5c57a412b38835c2aaa3204a0a"
+    },
+    {
+      "path": "zeros3_df23dec_test.go",
+      "git_blob": "3ec1afd13e584eb4f3b46c8ac6f44fcefbdc1ab6"
+    },
+    {
+      "path": "zeros3_df24_scale_linux_test.go",
+      "git_blob": "2d800cd6072f1290ef4baf8e9d602365b322ccec"
+    },
+    {
+      "path": "zeros3_df24_test.go",
+      "git_blob": "2cdca6dd248f285a87fa1a5740409768f819c7d1"
+    },
+    {
+      "path": "zeros3_df25_bench_test.go",
+      "git_blob": "ed0b47323857af30bbcc69973c359e7bdcaf5a30"
+    },
+    {
+      "path": "zeros3_df25_screen_test.go",
+      "git_blob": "116dc2d8e1a136d7c6de861c6fc19180e12f6693"
+    },
+    {
+      "path": "zeros3_df25_test.go",
+      "git_blob": "ba93862c3493cb2867484d71506d672940be9af1"
+    },
+    {
+      "path": "zeros3_df26_bench_linux_test.go",
+      "git_blob": "b4640520d3dcecde2fc69431bb950025e66e81c5"
+    },
+    {
+      "path": "zeros3_df26_linux_test.go",
+      "git_blob": "f54978c69462580d76a069ab6b87c37fd3c6107b"
+    },
+    {
+      "path": "zeros3_df26_test.go",
+      "git_blob": "73c7ea41b3d3207ddb5765aae41805bced769885"
+    },
+    {
+      "path": "zeros3_df27_linux_test.go",
+      "git_blob": "612cb5624b099a7a1c639990cc78a7d95c15d0d3"
+    },
+    {
+      "path": "zeros3_df27_test.go",
+      "git_blob": "71c38d70ac88986c79bfe2a8af5287b53784f52a"
+    },
+    {
+      "path": "zeros3_df28_scale_linux_test.go",
+      "git_blob": "0571af9f3eaa2ac0bace8be6d8b917b92cd97eb9"
+    },
+    {
+      "path": "zeros3_df28_space_linux_test.go",
+      "git_blob": "f5182df2904dc0b25fefbd33ba68f62a2b832f70"
+    },
+    {
+      "path": "zeros3_df28_test.go",
+      "git_blob": "55f70f0f399a0a0e6336ac72cb7fa581ad9a1657"
+    },
+    {
+      "path": "zeros3_df29_bench_test.go",
+      "git_blob": "7faf1957f5f324a5ef048a9e30b0e6101cbbe233"
+    },
+    {
+      "path": "zeros3_df29_codec_test.go",
+      "git_blob": "1f529a60a341d43707a87f57e61b19d51be4da2e"
+    },
+    {
+      "path": "zeros3_df29_test.go",
+      "git_blob": "7f29e628b12d84143e4086bceb09397667effeb0"
+    },
+    {
+      "path": "zeros3_df2_basis_linux_test.go",
+      "git_blob": "08652ec2dc4f58d7e206790bbd5d6001ea36d87d"
+    },
+    {
+      "path": "zeros3_df2_chain_linux_test.go",
+      "git_blob": "eac220a901f36673692ac073ad3b50524726b42e"
+    },
+    {
+      "path": "zeros3_df2_controls_linux_test.go",
+      "git_blob": "a33d4433f0e91c54febb1435c457a2c7b3c38a06"
+    },
+    {
+      "path": "zeros3_df2_history_linux_test.go",
+      "git_blob": "7a984feede0c97f764a3743e4de4b11448891cc4"
+    },
+    {
+      "path": "zeros3_df2_large_linux_test.go",
+      "git_blob": "a89ea4ec7e19c16ff7150defa0e32c1e35fe8fee"
+    },
+    {
+      "path": "zeros3_df2_program_linux_test.go",
+      "git_blob": "5344f64e67db16e60068c5df4352d9a1f858468d"
+    },
+    {
+      "path": "zeros3_df2_relative_test.go",
+      "git_blob": "167763967d1023c2e715e45ec10bdd089a1686c0"
+    },
+    {
+      "path": "zeros3_df30_bench_test.go",
+      "git_blob": "726fb213bae73af705a7ad577b1d7a9b5ed7ed04"
+    },
+    {
+      "path": "zeros3_df30_test.go",
+      "git_blob": "2c7c83e55564370ba214754c35495c5bf96a3c81"
+    },
+    {
+      "path": "zeros3_df31_bench_linux_test.go",
+      "git_blob": "93772906dfb502bb9efb6d2c97a4294be227da96"
+    },
+    {
+      "path": "zeros3_df31_linux_test.go",
+      "git_blob": "0d29b7d0ffe6724c4af4156bbb3e4f399f7d92eb"
+    },
+    {
+      "path": "zeros3_df32_test.go",
+      "git_blob": "aa05008969be4427b207e08e4376bdc0b7827711"
+    },
+    {
+      "path": "zeros3_df33_oracle_test.go",
+      "git_blob": "359574179e8d18a6dbfdb22a8d345d8b78b61915"
+    },
+    {
+      "path": "zeros3_df33_panel_test.go",
+      "git_blob": "4bdffcfdef8d5a9e6923e4b6a589553d4368982d"
+    },
+    {
+      "path": "zeros3_df33_test.go",
+      "git_blob": "4c54b20788891ac8e9517448590f39232d850a4e"
+    },
+    {
+      "path": "zeros3_df34_test.go",
+      "git_blob": "d8bd68215df61e4c98c543fc96bc3e0665cbc32a"
+    },
+    {
+      "path": "zeros3_df35_test.go",
+      "git_blob": "9328253b664b5ecbb32c74021e85be1e145567ab"
+    },
+    {
+      "path": "zeros3_df36_panel_test.go",
+      "git_blob": "e13ede7aa557555ab6a2d40fb2675f7e2046858a"
+    },
+    {
+      "path": "zeros3_df36_test.go",
+      "git_blob": "f1da59964993219e94d00c04a018ee7625a8a642"
+    },
+    {
+      "path": "zeros3_df37_bench_linux_test.go",
+      "git_blob": "e47422e74446593a855235561fceeec35872e42e"
+    },
+    {
+      "path": "zeros3_df37_linux_test.go",
+      "git_blob": "cb63bd432d754c09df46ff0eb6980287ff318b52"
+    },
+    {
+      "path": "zeros3_df38_econ_test.go",
+      "git_blob": "7b7c3c9b67afd97b7a58793871d1d73174df8d05"
+    },
+    {
+      "path": "zeros3_df38_fuzz_test.go",
+      "git_blob": "ec4d1276d621e9668443453bc5d0e2610f841be0"
+    },
+    {
+      "path": "zeros3_df38_test.go",
+      "git_blob": "295608a9fec73a6acf678edb5a44169d80fb841a"
+    },
+    {
+      "path": "zeros3_df39_test.go",
+      "git_blob": "0d07a6c8ac24785de8b229b5ba7ddc65e2ac12fd"
+    },
+    {
+      "path": "zeros3_df3_linux_test.go",
+      "git_blob": "62d5d3743674a9c994b194ba34d2ab99807f1a21"
+    },
+    {
+      "path": "zeros3_df3_test.go",
+      "git_blob": "aeea0218d586129fe78f08f2e4a0afc382bbc591"
+    },
+    {
+      "path": "zeros3_df40_b1_test.go",
+      "git_blob": "23ab5403f93fc724a03aef1140541e93ae9328f3"
+    },
+    {
+      "path": "zeros3_df40_cost_test.go",
+      "git_blob": "18a8e7b7280fa31261e918b7fa0ec97cf3353f1d"
+    },
+    {
+      "path": "zeros3_df40_fuzz_test.go",
+      "git_blob": "059c4c6f2ca37b7ea2d3736f98065bf5e6ab7b3d"
+    },
+    {
+      "path": "zeros3_df40_profile_test.go",
+      "git_blob": "b71b60ef57f30feb7e95a67e811bf52c82d0209f"
+    },
+    {
+      "path": "zeros3_df40_test.go",
+      "git_blob": "152860c7f2ed7d05a553ab8e7bda1b17c181c379"
+    },
+    {
+      "path": "zeros3_df41_test.go",
+      "git_blob": "0f430ee1225ae5ef66868181bd4be3483c328611"
+    },
+    {
+      "path": "zeros3_df42_test.go",
+      "git_blob": "de100a31d69a235771b92b425e63b3b1d541b44e"
+    },
+    {
+      "path": "zeros3_df43_test.go",
+      "git_blob": "7e6925f7f33b0195fc100decdaddd34443bdfbed"
+    },
+    {
+      "path": "zeros3_df44_test.go",
+      "git_blob": "4509db317bd5a8ba57ffabe45d64036b99d4a510"
+    },
+    {
+      "path": "zeros3_df45_test.go",
+      "git_blob": "e76a3ceb9666ea9408988070cbf9c433d6e7d442"
+    },
+    {
+      "path": "zeros3_df46_test.go",
+      "git_blob": "67004939af8bd746dedc616599f67067e8bf87ac"
+    },
+    {
+      "path": "zeros3_df47_test.go",
+      "git_blob": "fbd0307693d024fb3c1bd8df68a2520031f85abb"
+    },
+    {
+      "path": "zeros3_df48_test.go",
+      "git_blob": "af242f9fb17cdaae134d0240ed1001e63af30168"
+    },
+    {
+      "path": "zeros3_df49_test.go",
+      "git_blob": "e279d3374cc7d25023d8604ea36b7d96c51bf6c5"
+    },
+    {
+      "path": "zeros3_df4_confirm_linux_test.go",
+      "git_blob": "0de51ea0f4e6f86ec8d2a60a4e1e89934f7b5896"
+    },
+    {
+      "path": "zeros3_df4_economics_test.go",
+      "git_blob": "24c749e5c38562864b9aadc9c201293a637868a0"
+    },
+    {
+      "path": "zeros3_df4_linux_test.go",
+      "git_blob": "85f335bce9877e8787af9794111db38917db2064"
+    },
+    {
+      "path": "zeros3_df4_overlay_linux_test.go",
+      "git_blob": "1f5daaf90c455e286b97bdb0cfe3dff647f18922"
+    },
+    {
+      "path": "zeros3_df4_transition_linux_test.go",
+      "git_blob": "b1a48e4f02997f735864ef8f1f3555dcc2c7d27f"
+    },
+    {
+      "path": "zeros3_df50_test.go",
+      "git_blob": "2eee783796cc97012bf0831f9a130318e67808b0"
+    },
+    {
+      "path": "zeros3_df51_test.go",
+      "git_blob": "d6cfaaa3394c29ad84a69cab31a7ec93d4fe9484"
+    },
+    {
+      "path": "zeros3_df52_test.go",
+      "git_blob": "bdf301480bbc5baed6882f7f1fc1a38d810b66c0"
+    },
+    {
+      "path": "zeros3_df53_test.go",
+      "git_blob": "d7e62bcb05b89f77d4914b832e4f006633cec317"
+    },
+    {
+      "path": "zeros3_df54_test.go",
+      "git_blob": "1c3ff4b791ac31733ff71e4b4daa3de9489b71aa"
+    },
+    {
+      "path": "zeros3_df55_remote_test.go",
+      "git_blob": "c9b627cce3e0fb4cead8c846c0ecdb19039b6865"
+    },
+    {
+      "path": "zeros3_df55_scan_test.go",
+      "git_blob": "ceadda9d3532e48dd1576c02a006d8596c77fc71"
+    },
+    {
+      "path": "zeros3_df55_test.go",
+      "git_blob": "ace5d228fbeac7b94aa0c8cc3a8022f4a808f8bc"
+    },
+    {
+      "path": "zeros3_df56_test.go",
+      "git_blob": "2804af4797ed702c2496f90eb7cf0f3507db871c"
+    },
+    {
+      "path": "zeros3_df57_diff_test.go",
+      "git_blob": "8251cd1adf8e95e56d1669706423c5d9357cc397"
+    },
+    {
+      "path": "zeros3_df57_test.go",
+      "git_blob": "8c851ee1e3d5270a8e3257bb3f81c189590d63b6"
+    },
+    {
+      "path": "zeros3_df58_bench_test.go",
+      "git_blob": "c4ce63069a85ef6de6d0537ee54b89ccb6188924"
+    },
+    {
+      "path": "zeros3_df58_test.go",
+      "git_blob": "f7fe0db5d9279924d7b2e7fc600dfa4ffb940c6f"
+    },
+    {
+      "path": "zeros3_df59_bench_test.go",
+      "git_blob": "777b62573d2ed5cbe202c883eb5545b18885231b"
+    },
+    {
+      "path": "zeros3_df59_test.go",
+      "git_blob": "da194f90106ceaa1f3e0fa5e6b94ea34d5471334"
+    },
+    {
+      "path": "zeros3_df5_confirmation_linux_test.go",
+      "git_blob": "b63483cedbd44f26733e2a0ec621bf7f67f82dc9"
+    },
+    {
+      "path": "zeros3_df5_crash_linux_test.go",
+      "git_blob": "ba5861c37f2250fcf49f929990918bf54458681d"
+    },
+    {
+      "path": "zeros3_df5_linux_test.go",
+      "git_blob": "13b6792000d8feb4a45432106e03c3af41a2d6b3"
+    },
+    {
+      "path": "zeros3_df60_bench_test.go",
+      "git_blob": "6ce0ca28683be5ca4dc887c6cc97195df2464855"
+    },
+    {
+      "path": "zeros3_df60_test.go",
+      "git_blob": "019861a60c8bc1384b7700d0c796b860842d0aba"
+    },
+    {
+      "path": "zeros3_df61_bench_test.go",
+      "git_blob": "bf97c8c597a7de8675d62e3799b28e626ed7cb75"
+    },
+    {
+      "path": "zeros3_df61_test.go",
+      "git_blob": "40746c32aa1a5d3be9da74b3b370b0a754063bb0"
+    },
+    {
+      "path": "zeros3_df62_bench_test.go",
+      "git_blob": "117234562949fd11ed72c45c9387f41275b095c8"
+    },
+    {
+      "path": "zeros3_df62_test.go",
+      "git_blob": "2a2cd862d38649793b4289b9481c61cd4f639942"
+    },
+    {
+      "path": "zeros3_df63_bench_test.go",
+      "git_blob": "eb6c4538f539bc1998f39155a716f0418a904fee"
+    },
+    {
+      "path": "zeros3_df63_test.go",
+      "git_blob": "e8abd0990ba7a7cf4c704a8ed449e6441c81cb10"
+    },
+    {
+      "path": "zeros3_df64_bench_test.go",
+      "git_blob": "ec57723878e90e3376b910ddad19350540d67b1b"
+    },
+    {
+      "path": "zeros3_df64_cum_test.go",
+      "git_blob": "afb5230771ce90bc233d0b1d3a3cabcaafd71257"
+    },
+    {
+      "path": "zeros3_df64_test.go",
+      "git_blob": "7830d4d3a62f0c5d97e333688f18e189616ef5c5"
+    },
+    {
+      "path": "zeros3_df65_bench_test.go",
+      "git_blob": "17aa146ddd1505ad6a54df6d25a886d5f9df0b53"
+    },
+    {
+      "path": "zeros3_df66_bench_test.go",
+      "git_blob": "c999b754b6a0609c71b79750917361f0e619723f"
+    },
+    {
+      "path": "zeros3_df67_bench_test.go",
+      "git_blob": "4298452f01871d87f12e0352eb66086124c772c3"
+    },
+    {
+      "path": "zeros3_df67_test.go",
+      "git_blob": "0ccf6b1565be82c6e48c8a83f8e7ebbaf13bcad1"
+    },
+    {
+      "path": "zeros3_df68_bench_test.go",
+      "git_blob": "11b3ad9eb06e9ec547e3917017ea48843dd59c68"
+    },
+    {
+      "path": "zeros3_df68_test.go",
+      "git_blob": "59113010a0f3d182c54791952edcd18c05209265"
+    },
+    {
+      "path": "zeros3_df69_bench_test.go",
+      "git_blob": "18a4083b85ca00c202be35a0ee5e86ba0422591a"
+    },
+    {
+      "path": "zeros3_df69_test.go",
+      "git_blob": "144c32fc3a15df961ddf4199ba3f5fe1bfbf4da5"
+    },
+    {
+      "path": "zeros3_df6_alignment_linux_test.go",
+      "git_blob": "151a95b4f4d7797b0ae6109501dc3912fc08c37b"
+    },
+    {
+      "path": "zeros3_df6_history_linux_test.go",
+      "git_blob": "5fc02617116193c808e3110f56aa80779c3d9f25"
+    },
+    {
+      "path": "zeros3_df6_linux_test.go",
+      "git_blob": "180d9a074f1e836670f080fcf93b287cb1fa4f14"
+    },
+    {
+      "path": "zeros3_df6_units_linux_test.go",
+      "git_blob": "9cbe8f82e9552c5ce6d9fa06d86eaa8eb16c9c57"
+    },
+    {
+      "path": "zeros3_df70_bench_test.go",
+      "git_blob": "c3468bd8c4b498a3bc650e033c0a2e4dd2d6afc4"
+    },
+    {
+      "path": "zeros3_df70_test.go",
+      "git_blob": "a5459e90971dd1946e2838dd5ecf7537d6314415"
+    },
+    {
+      "path": "zeros3_df71_test.go",
+      "git_blob": "061bf682a002becdef5da0aeb83fb3d3455fe0cf"
+    },
+    {
+      "path": "zeros3_df72_bench_test.go",
+      "git_blob": "460117e8f85c434ad2e0966b1cb6a9825aa1325e"
+    },
+    {
+      "path": "zeros3_df72_test.go",
+      "git_blob": "e1fe89ae66b1cba132eb2354ef171bed0616cda5"
+    },
+    {
+      "path": "zeros3_df7374_test.go",
+      "git_blob": "c7dfa9193b87bef5be296e64580eb65daad389a5"
+    },
+    {
+      "path": "zeros3_df73_bench_test.go",
+      "git_blob": "db44451685ef4dd8f0032f88b2b24286b8eb4f95"
+    },
+    {
+      "path": "zeros3_df73_test.go",
+      "git_blob": "a619a705bf80c02cb295945c0803328ead34bcee"
+    },
+    {
+      "path": "zeros3_df74_bench_test.go",
+      "git_blob": "d70828ebe5e717e61e48c1e12f1ae9f48b438e12"
+    },
+    {
+      "path": "zeros3_df74_df19ref_test.go",
+      "git_blob": "ac444c487437503130a8f4e67886bbc2e6e71adc"
+    },
+    {
+      "path": "zeros3_df74_get_test.go",
+      "git_blob": "8749b45320d755218b96e739baca6e7c0773aba9"
+    },
+    {
+      "path": "zeros3_df75_bench_test.go",
+      "git_blob": "e633d9248269f62850a2d2f2b8f3a5a9fc38506e"
+    },
+    {
+      "path": "zeros3_df75_probe_test.go",
+      "git_blob": "792c9908456672df44dce5c24f81be944ea23787"
+    },
+    {
+      "path": "zeros3_df75_test.go",
+      "git_blob": "1879ffe7ebf66041066c2decc53a763d0aa5b2ce"
+    },
+    {
+      "path": "zeros3_df76_test.go",
+      "git_blob": "8c37b170ad34bbdf88fc3c873a147efb6d6d070e"
+    },
+    {
+      "path": "zeros3_df77_bench_test.go",
+      "git_blob": "d8c359b8c1923b4da9f3ecb57244953e028ff4d2"
+    },
+    {
+      "path": "zeros3_df77_test.go",
+      "git_blob": "d92d8b639ba3de58d2bad1736b67ae6046561ff0"
+    },
+    {
+      "path": "zeros3_df78_bench_linux_test.go",
+      "git_blob": "68aafc6ffb6ec9272481d50eb7bee9cd57861230"
+    },
+    {
+      "path": "zeros3_df78_bench_test.go",
+      "git_blob": "04dcfed2311d229ba77f5874b9ee86233d934c3d"
+    },
+    {
+      "path": "zeros3_df78_test.go",
+      "git_blob": "d84630dbdc42bb515ecfe4440c49a067e6195409"
+    },
+    {
+      "path": "zeros3_df79_test.go",
+      "git_blob": "2d0001caed596402d53f99892c5d0f277763c802"
+    },
+    {
+      "path": "zeros3_df7_linux_test.go",
+      "git_blob": "ba2b7b8793484db68450f491e6cb29cb88a0f97f"
+    },
+    {
+      "path": "zeros3_df7_numeric_linux_test.go",
+      "git_blob": "d5e6f4afd1a10b0b8e96fe26c4a9aee23b7fe118"
+    },
+    {
+      "path": "zeros3_df7_plan_linux_test.go",
+      "git_blob": "36dad50c836bf2ce6c8d625ca0cf4575947e68c7"
+    },
+    {
+      "path": "zeros3_df80_test.go",
+      "git_blob": "edf373ae4a27f4161d705951ceea22113672f462"
+    },
+    {
+      "path": "zeros3_df81_test.go",
+      "git_blob": "4be41c24a6fc98961e6a50d94e6587fd8a0876bc"
+    },
+    {
+      "path": "zeros3_df82_test.go",
+      "git_blob": "e181305c5ee25eb4f38c79a086da7fd448ff53db"
+    },
+    {
+      "path": "zeros3_df83_bench_test.go",
+      "git_blob": "82fe930d2ae5f0ec4aa429ad97ffa88f108ed48d"
+    },
+    {
+      "path": "zeros3_df83_test.go",
+      "git_blob": "b0e599c8e911c38a6994d8f97b068caabf627189"
+    },
+    {
+      "path": "zeros3_df84_test.go",
+      "git_blob": "d42c46c9e332a301b32953495410c0786a263e6a"
+    },
+    {
+      "path": "zeros3_df85_test.go",
+      "git_blob": "655c17b93a3440163bdcb6c69327c4eecb9f2cd2"
+    },
+    {
+      "path": "zeros3_df8_catalog_linux_test.go",
+      "git_blob": "17a13ab640353bcced7b89e2d183db784274e8a0"
+    },
+    {
+      "path": "zeros3_df8_catalog_read_linux_test.go",
+      "git_blob": "2ba9420bf09ab0570df512f0decdd0b426f29800"
+    },
+    {
+      "path": "zeros3_df8_closure_linux_test.go",
+      "git_blob": "97d883f5f6bbe5e5fa94212b7c5e4d76ff45b43c"
+    },
+    {
+      "path": "zeros3_df8_confirmation_linux_test.go",
+      "git_blob": "9733a2ca631af226fc025d1fa2ad9bd876a2458a"
+    },
+    {
+      "path": "zeros3_df8_distance_linux_test.go",
+      "git_blob": "d5a5af151d22aa15e174e2239c73ff94ca2c9f3d"
+    },
+    {
+      "path": "zeros3_df8_engine_linux_test.go",
+      "git_blob": "15db9bb7ed1d98bb882356ce5d5d52a52d731bfa"
+    },
+    {
+      "path": "zeros3_df8_linux_test.go",
+      "git_blob": "d5866f8919b1f2e4aa42c5be3755c3770d33938b"
+    },
+    {
+      "path": "zeros3_df8_native_linux_test.go",
+      "git_blob": "af3a843db44e7fcfdc2aa5b6e52a03a2d91499bb"
+    },
+    {
+      "path": "zeros3_df8_tape_linux_test.go",
+      "git_blob": "31eaab49027910758c92b297af115f993b19d43f"
+    },
+    {
+      "path": "zeros3_df9_diagnostics_linux_test.go",
+      "git_blob": "e368d8e02e86ff7613885fe8bb6f64076fd0d48c"
+    },
+    {
+      "path": "zeros3_df9_limits_linux_test.go",
+      "git_blob": "7a86f9b1427bfccb2bf7ccc8e3b54104b9aa08f0"
+    },
+    {
+      "path": "zeros3_df9_model_linux_test.go",
+      "git_blob": "8283b82704ada85cf71d1e6e6789cf5cb0a20aae"
+    },
+    {
+      "path": "zeros3_df9_native_linux_test.go",
+      "git_blob": "e746abb0cd741d86ddbe7fd566152bc530c856cc"
+    },
+    {
+      "path": "zeros3_dfsat_linux_test.go",
+      "git_blob": "1082ca626408cc2ddb22371419f919ccf1eddef7"
+    },
+    {
+      "path": "zeros3_dfsat_replay_linux_test.go",
+      "git_blob": "3d40e19211467fc167122430172511a177fca696"
+    },
+    {
+      "path": "zeros3_dfsat_safety_linux_test.go",
+      "git_blob": "45d824938f9c9d00237639c5f3365b5e8c89a3ff"
+    },
+    {
+      "path": "zeros3_erofs_test.go",
+      "git_blob": "efb70f283a2f2ad648c9ecfe2ef500f2ddaac8d1"
+    },
+    {
+      "path": "zeros3_f12_close_linux_test.go",
+      "git_blob": "a32dd3ce7306b955263a3fac5515d5440c1b9f1e"
+    },
+    {
+      "path": "zeros3_f12_diskcache_linux_test.go",
+      "git_blob": "a0d281aabf47f95ff9950f28b5c5fa009da64b55"
+    },
+    {
+      "path": "zeros3_f12_price_test.go",
+      "git_blob": "0030f14ddbf75e032d5ba6aad2de5e927753e84e"
+    },
+    {
+      "path": "zeros3_f14_collect_test.go",
+      "git_blob": "406a38b10bca4084f037e3d67fdc0331d8a940cf"
+    },
+    {
+      "path": "zeros3_f15_pool_test.go",
+      "git_blob": "0bc816bfcec6d55ff1e1cda356f2cbcde8278e32"
+    },
+    {
+      "path": "zeros3_f27_j2_test.go",
+      "git_blob": "a32ab05b26d3e963ec78d010b628c52294ad3d1b"
+    },
+    {
+      "path": "zeros3_f7_feature_test.go",
+      "git_blob": "3cfe51abbb193f519fafd7fdab9829cd780a4e93"
+    },
+    {
+      "path": "zeros3_f8_collect_test.go",
+      "git_blob": "680f33594012fc069341fdcdeea0e663144e5f1e"
+    },
+    {
+      "path": "zeros3_fb01_ckpt_test.go",
+      "git_blob": "fbeb4b387d5dbb03c5fc3d917c93c8700c8b3765"
+    },
+    {
+      "path": "zeros3_fb01_fuzz_test.go",
+      "git_blob": "5c540cab97818a63df2ea3eee3d3cef457f834b1"
+    },
+    {
+      "path": "zeros3_fb01_recovery_test.go",
+      "git_blob": "61fff374cff31626c13eb509d107bda89ad8c257"
+    },
+    {
+      "path": "zeros3_fb01_test.go",
+      "git_blob": "b11fb0e1c08ec7cb8d66154a73c6b1f08d21be5f"
+    },
+    {
+      "path": "zeros3_fb01_x14_test.go",
+      "git_blob": "82ab557b0350bfba435cfe27e51ce5d2460d7e79"
+    },
+    {
+      "path": "zeros3_fb01r_fuzz_test.go",
+      "git_blob": "3ea622d3f9d9ffbc11aca0c4ee3d816842c3ed88"
+    },
+    {
+      "path": "zeros3_fb01r_kill_test.go",
+      "git_blob": "a5cc26a865a1152674be22e46eaff71089439956"
+    },
+    {
+      "path": "zeros3_fb01r_measure_test.go",
+      "git_blob": "b7ba80f0466c724a7bf3ea08debc5fefc780eb7e"
+    },
+    {
+      "path": "zeros3_fb01r_test.go",
+      "git_blob": "dfe9d090594c2a0f884edcdc482dcf0f16fb17f0"
+    },
+    {
+      "path": "zeros3_fb01r_v2_test.go",
+      "git_blob": "9f527b340d7470ec152871fc7c42ee1ff2b3b33f"
+    },
+    {
+      "path": "zeros3_fb01r_x14_test.go",
+      "git_blob": "4b66f41458577c26142c6f20fe0ac843371d9b39"
+    },
+    {
+      "path": "zeros3_fb02_algo_bench_test.go",
+      "git_blob": "701609a1eaa33e081c5aecb759bb1f19a9fa8358"
+    },
+    {
+      "path": "zeros3_fb02_bench_test.go",
+      "git_blob": "a0dfe6cfa12aa434fa982a02eb05bd53e9498272"
+    },
+    {
+      "path": "zeros3_fb02_checksum_test.go",
+      "git_blob": "a3930959a2b24cccb1d56a0d9db702b088b20516"
+    },
+    {
+      "path": "zeros3_fb02_equivalence_test.go",
+      "git_blob": "5ece94e1f612ea40c809370f0d5e137a9cacd6fa"
+    },
+    {
+      "path": "zeros3_fb02_fault_test.go",
+      "git_blob": "a3a31440c9a07183c4acd5bb19d996ebe532ac16"
+    },
+    {
+      "path": "zeros3_fb02_fuzz_test.go",
+      "git_blob": "a65959bc9c734652e7fdf3d7b2ddc840274dbbb3"
+    },
+    {
+      "path": "zeros3_fb02_multipart_test.go",
+      "git_blob": "afced9e1dfcd2cf47a9efcebb45125a633d5ecbe"
+    },
+    {
+      "path": "zeros3_fb02_snapshot_bench_test.go",
+      "git_blob": "6b53cf3f97a8ec07dd32b4fcd842ee486ede07ca"
+    },
+    {
+      "path": "zeros3_fb02_snapshot_session_test.go",
+      "git_blob": "bf32483e93e7bc5a0f657816773cc33fbf46d9da"
+    },
+    {
+      "path": "zeros3_fb03_bench_test.go",
+      "git_blob": "af084f66c6a758a18122ad611d342d51e6a9a60e"
+    },
+    {
+      "path": "zeros3_fb03_cas_test.go",
+      "git_blob": "5186a4be97cef5c2ec3990231daebb113134f67d"
+    },
+    {
+      "path": "zeros3_fb03_fd_test.go",
+      "git_blob": "8586a93d79d16ee32f7e53e955030f8da51c018c"
+    },
+    {
+      "path": "zeros3_fb03_linear_test.go",
+      "git_blob": "96208f1ab63c8789a6310e818f8b5a210b42c5f7"
+    },
+    {
+      "path": "zeros3_fb03_loc_test.go",
+      "git_blob": "2f91671018762b2e0cbd0fad213f244332e95995"
+    },
+    {
+      "path": "zeros3_fb03_maint_test.go",
+      "git_blob": "7dd4a733dd8e902c6dff28f8ca6803db5935f6ff"
+    },
+    {
+      "path": "zeros3_fb03_scale_test.go",
+      "git_blob": "652ca8a06191653fe738b83e8dc217e0c288b656"
+    },
+    {
+      "path": "zeros3_fb04_bench_test.go",
+      "git_blob": "1603cd3ef824c7b3956ba5d4f33640c6bdb84715"
+    },
+    {
+      "path": "zeros3_fb04_check_fault_test.go",
+      "git_blob": "2c89e70f9d49f38a8a324754bc9668750f05b63b"
+    },
+    {
+      "path": "zeros3_fb04_check_lock_test.go",
+      "git_blob": "c7d54dc7d8364cbe65171e8d8a09c5c47dbf173d"
+    },
+    {
+      "path": "zeros3_fb04_test.go",
+      "git_blob": "abf8c7a5fb78c25480a159bbc1ecfe12b8454c66"
+    },
+    {
+      "path": "zeros3_fb05_replay_test.go",
+      "git_blob": "2af8db043dde8700e0680e583ce17d289f802b38"
+    },
+    {
+      "path": "zeros3_fb05_test.go",
+      "git_blob": "d8142e80e65882e147d0732c179b91e31fa28234"
+    },
+    {
+      "path": "zeros3_fb06_scale_test.go",
+      "git_blob": "ebb0520de7c93294b253742a94e0ffafb0241eee"
+    },
+    {
+      "path": "zeros3_fb06_test.go",
+      "git_blob": "4ab3cd7e1d90e8fc1fedd59b2b90dd6a589aaa9e"
+    },
+    {
+      "path": "zeros3_fb07_test.go",
+      "git_blob": "b67ed752554f6d0ef2b0d61b9fde03c5b61359a9"
+    },
+    {
+      "path": "zeros3_fb08_test.go",
+      "git_blob": "2bf42bf78f31b0af3796cf424449acbdcd0b155a"
+    },
+    {
+      "path": "zeros3_fb09_pages_test.go",
+      "git_blob": "f0f854b6bb13d0554dbb683d7b322bfda6e9293e"
+    },
+    {
+      "path": "zeros3_fb09_test.go",
+      "git_blob": "d3c2475fe3ab01d47001f4b40a700255067e62e8"
+    },
+    {
+      "path": "zeros3_fb10_cursor_test.go",
+      "git_blob": "ff185dd59bfcbf84114198042b26cc86721508f8"
+    },
+    {
+      "path": "zeros3_fb10_pages_test.go",
+      "git_blob": "61ef95946ef03ca141cac814415b6fcc8252fb11"
+    },
+    {
+      "path": "zeros3_fb10_publication_test.go",
+      "git_blob": "088fc4fb9366ab616c288aa31104956fb166545b"
+    },
+    {
+      "path": "zeros3_fb10_test.go",
+      "git_blob": "a7f1470f9f1363c90b01e15c182683c429bc259f"
+    },
+    {
+      "path": "zeros3_fb11_delta_test.go",
+      "git_blob": "fdd8d3b6ff32c5682eeb51d1a60285e2b9a25f13"
+    },
+    {
+      "path": "zeros3_fb11_test.go",
+      "git_blob": "8e7ac5e9034bd54ade78d369170ff4fecd796e24"
+    },
+    {
+      "path": "zeros3_fb12_delta_test.go",
+      "git_blob": "27261a3839f9e9bb79e005e4a7ea6df716388a2c"
+    },
+    {
+      "path": "zeros3_fb12_records_test.go",
+      "git_blob": "c87cba0779b61583328fb4c7df16c294bab8914f"
+    },
+    {
+      "path": "zeros3_fb13_cdc_test.go",
+      "git_blob": "1c5089bd7b067057b9ae62f250ca5147f6f8c793"
+    },
+    {
+      "path": "zeros3_fb13_rebase_test.go",
+      "git_blob": "1b0b2ab9957ce3a70807b8d451671ade379e3bf3"
+    },
+    {
+      "path": "zeros3_fb14_chunkdelta_test.go",
+      "git_blob": "76cf57d0f233035aab562f980ef76c2d5456f7b4"
+    },
+    {
+      "path": "zeros3_fb14_test.go",
+      "git_blob": "d2034707d57afcf76d57da00115a19c634672e0a"
+    },
+    {
+      "path": "zeros3_fb15_model_test.go",
+      "git_blob": "205b62865dfdeae707f343d28236f2f71ddc47af"
+    },
+    {
+      "path": "zeros3_fb15_native_test.go",
+      "git_blob": "e171f32b4722ba65b7e99c912d3f068edab29efb"
+    },
+    {
+      "path": "zeros3_fb16_projection_test.go",
+      "git_blob": "0f4a7b29ec59b025bf66483597ce61bca90891e9"
+    },
+    {
+      "path": "zeros3_fb16_score_test.go",
+      "git_blob": "2a7f538ffe7bb2c2a53f1ced4fae9e0afbf90ced"
+    },
+    {
+      "path": "zeros3_fbj2_engine_test.go",
+      "git_blob": "110f1182706c7f4d8963892e0a0360188765a053"
+    },
+    {
+      "path": "zeros3_fbj2_matrix_test.go",
+      "git_blob": "af27a8d0b70e00a844f788c93d6c760ef9265539"
+    },
+    {
+      "path": "zeros3_fbj2_proto_test.go",
+      "git_blob": "a1af5e6aab8c19c32c3f39e5ed330d94073a994a"
+    },
+    {
+      "path": "zeros3_fbj2_signed_test.go",
+      "git_blob": "27d3b284633c01a8eb4b9636436b51c16bd33475"
+    },
+    {
+      "path": "zeros3_fbj2_test.go",
+      "git_blob": "96ba8b6866a367f2f3b5a32d8f16198489f3e95e"
+    },
+    {
+      "path": "zeros3_fixture_test.go",
+      "git_blob": "e007ef5b887afc27fa49b02ec1fabff51cd97f24"
+    },
+    {
+      "path": "zeros3_g1_test.go",
+      "git_blob": "b6ca38186c197bf8fabf474e6be20194a4b41fce"
+    },
+    {
+      "path": "zeros3_gf0_test.go",
+      "git_blob": "d8253b4c8db773be5a97fcaa15058b9cbd54e79e"
+    },
+    {
+      "path": "zeros3_gf1_physical_test.go",
+      "git_blob": "35f6f8cdbc5bf49f5ffb060e2d312e54d5b4a6d4"
+    },
+    {
+      "path": "zeros3_gf1_test.go",
+      "git_blob": "4ca44ec89a88e8aadbe6820f717e4129fbf94e22"
+    },
+    {
+      "path": "zeros3_gf2_authority_test.go",
+      "git_blob": "d625ebb23115fb73225837c6a9b8736161a2ef39"
+    },
+    {
+      "path": "zeros3_gf2_overlay_test.go",
+      "git_blob": "48936974819072c069fdf16abeea9fdeccc033a3"
+    },
+    {
+      "path": "zeros3_gf2_test.go",
+      "git_blob": "6a96b22269c1fff2b02d74b245d3ac866fd53360"
+    },
+    {
+      "path": "zeros3_gf2_witness_test.go",
+      "git_blob": "a3bc1c3c743dbd10ba885834205cf33acd1bf4fa"
+    },
+    {
+      "path": "zeros3_gf3_discovery_test.go",
+      "git_blob": "b2c12d144f7d4efed1698ecb80f6198f461a5e14"
+    },
+    {
+      "path": "zeros3_gf3_phrase_test.go",
+      "git_blob": "d2768ca1f8117703ddac3fa5770b6ee5cec0f2e8"
+    },
+    {
+      "path": "zeros3_gf4_native_test.go",
+      "git_blob": "dc0f41c706b1422280182ea623bdb4396358507f"
+    },
+    {
+      "path": "zeros3_gf4_policy_test.go",
+      "git_blob": "87398e711b5e71c658083eb083e15c17f6feee2e"
+    },
+    {
+      "path": "zeros3_gf5_incumbent_test.go",
+      "git_blob": "37d709d1b5c2dabf7edcba558a92cf89ee1d780f"
+    },
+    {
+      "path": "zeros3_gf5_test.go",
+      "git_blob": "e6e9a39b91d9f0ac0cc6ea4daba6e874fe2385e6"
+    },
+    {
+      "path": "zeros3_gf6_test.go",
+      "git_blob": "d185ab5ee65cd54967eae8b6cbb44043bb2cc434"
+    },
+    {
+      "path": "zeros3_gf7_test.go",
+      "git_blob": "c32ba0ce38e5044d34720f8576cc2b773700dc9f"
+    },
+    {
+      "path": "zeros3_gf8_test.go",
+      "git_blob": "4adeb5439a92c47ed3e90b29c2927c129d8c0fd7"
+    },
+    {
+      "path": "zeros3_git_test.go",
+      "git_blob": "634cfefb89ffc326e308b26854ca64faffc89645"
+    },
+    {
+      "path": "zeros3_layout_matrix_test.go",
+      "git_blob": "de7a35869b19d4750b21c111b237e454581370ff"
+    },
+    {
+      "path": "zeros3_layout_test.go",
+      "git_blob": "aac8569a9b4809835631d995ab8a7a3b72bf4424"
+    },
+    {
+      "path": "zeros3_managed_port_test.go",
+      "git_blob": "757c4bc3b4a942f5f406a7ac419550e8fbb2d275"
+    },
+    {
+      "path": "zeros3_model_port_test.go",
+      "git_blob": "3407d56b63f162a7a61d508de273e85a52016d79"
+    },
+    {
+      "path": "zeros3_model_test.go",
+      "git_blob": "86564d3090a1ec3647896b874c280d20caaffaaa"
+    },
+    {
+      "path": "zeros3_onnx_test.go",
+      "git_blob": "16820d373c7b721afc70f3cba4121c28f0a51c70"
+    },
+    {
+      "path": "zeros3_p1a_test.go",
+      "git_blob": "0b68f3343d4e1446ad6ebe8f7af7c31bc2bc06a5"
+    },
+    {
+      "path": "zeros3_p1b_bench_test.go",
+      "git_blob": "4e257a0c2785801cce09f6dd3339508881360510"
+    },
+    {
+      "path": "zeros3_p1b_crash_test.go",
+      "git_blob": "85cb7aadcbfaf3670c8fb4cf1cbba7816f742f31"
+    },
+    {
+      "path": "zeros3_p1b_test.go",
+      "git_blob": "cae9c7847e585f677909a27068daf1f1a548e234"
+    },
+    {
+      "path": "zeros3_p1c_bench_test.go",
+      "git_blob": "f9e54d1fa522c9efb6482db7290ca9f5ee760f01"
+    },
+    {
+      "path": "zeros3_p1c_crash_test.go",
+      "git_blob": "9bfb1b0266e9b79b69c310ff7f53adebf10affc1"
+    },
+    {
+      "path": "zeros3_p1c_test.go",
+      "git_blob": "172392c9becb655e3f8957f5a9133141ec2b87db"
+    },
+    {
+      "path": "zeros3_p2_read_test.go",
+      "git_blob": "63f2be6d0e3a080da0d75926eb4468609a327117"
+    },
+    {
+      "path": "zeros3_p2_test.go",
+      "git_blob": "3bb32c3589a6672884bed74aa031c73c57d7d2ac"
+    },
+    {
+      "path": "zeros3_p3_bench_test.go",
+      "git_blob": "c7f065187cc45cf4caec32978c6ee7269fd5476e"
+    },
+    {
+      "path": "zeros3_p3_reference_test.go",
+      "git_blob": "5a67c8aa1850aa334c1d43334995b6b615513abb"
+    },
+    {
+      "path": "zeros3_p3_test.go",
+      "git_blob": "ce79a87a686c05735817579dbe2ed75c9ea45dcb"
+    },
+    {
+      "path": "zeros3_p4_bench_test.go",
+      "git_blob": "1ed8ae636b6e2060b0985dd1ae4733491f03b325"
+    },
+    {
+      "path": "zeros3_p4_test.go",
+      "git_blob": "e6f8e412fa19ab081802786c60c5b79dad71dab5"
+    },
+    {
+      "path": "zeros3_p8_qwen_experiment_test.go",
+      "git_blob": "5c338ea02ea33f920dc8bb702e4b482dbe54a4b2"
+    },
+    {
+      "path": "zeros3_p8_range_experiment_test.go",
+      "git_blob": "de27952778d18d7f2341f5aa57d35eb2e81d6190"
+    },
+    {
+      "path": "zeros3_p8_test.go",
+      "git_blob": "1bd301854d1d166d39592bc6a6f476bca8569190"
+    },
+    {
+      "path": "zeros3_q1_xdheader_test.go",
+      "git_blob": "82e50cbad0ddb1545c7ba5e5e7567f9a854c49d8"
+    },
+    {
+      "path": "zeros3_quantized_portability_test.go",
+      "git_blob": "f7614bc559c5ee8eb05de39e49e1a2df7f602d97"
+    },
+    {
+      "path": "zeros3_race_off_test.go",
+      "git_blob": "429734e6072d9016fb48239396f4b317a054fb51"
+    },
+    {
+      "path": "zeros3_race_on_test.go",
+      "git_blob": "0213c24dc136ff24c2dbd0652cc5155b59e0a2b7"
+    },
+    {
+      "path": "zeros3_rep_runtime_test.go",
+      "git_blob": "f01377422f057050d0289d7d7069c82bb8eb0052"
+    },
+    {
+      "path": "zeros3_rep_test.go",
+      "git_blob": "2d5ab9fd07b7ec9ede3f89d917b280ae17cc6b21"
+    },
+    {
+      "path": "zeros3_similarity_oracle_test.go",
+      "git_blob": "1b5e274d6ea88a46b14d5ea90866075244b4eb09"
+    },
+    {
+      "path": "zeros3_similarity_test.go",
+      "git_blob": "50880541b770f53cdae3b9039ff4437c89e0192c"
+    },
+    {
+      "path": "zeros3_structured_test.go",
+      "git_blob": "bcab59bce36b74889cba22216cbed0b8dc7c499c"
+    },
+    {
+      "path": "zeros3_test.go",
+      "git_blob": "be464d86efd143e7f0d023643744cdb5b06fca83"
+    }
+  ]
+}
