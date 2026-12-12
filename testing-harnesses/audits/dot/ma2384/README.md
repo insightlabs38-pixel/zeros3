@@ -1,0 +1,3 @@
+# MA2384: clean pipelined-edge prefetch on the integrated bundle
+
+The direct signed MA2374 and abandonment MA2378 results agree: two instead of three backend requests on the Zstandard-source fixture, fixed payload bytes; nginx ties. Carry an explicit true/false "whole records" argument from the reader type to the existing prefetch planner. Pipelined range data already reads complete chunks then slices the response; serial reads keep partial-read planning unchanged. Depends on the MA2377 integrated bundle. The clean test detects actual pipeline selection and checks complete/partial client return. Require exact reapplication, producer stamps, focused/race checks and both Linux builds. Pending.

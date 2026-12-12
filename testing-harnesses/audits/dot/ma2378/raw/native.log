@@ -1,0 +1,164 @@
+=== RUN   TestMA2378PipelinedClientReturn
+=== RUN   TestMA2378PipelinedClientReturn/nginx-1.28.3.tar.gz
+2026/12/12 16:14:41 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 16:14:41 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 16:14:41 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 16:14:41 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 16:14:44 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 16:14:44 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 16:14:44 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2378_test.go:138: MA2378 row source=nginx-1.28.3.tar.gz scenario=large-pipe rep=0 mode=0 out=5242880 pipe=1 partial=1 gets=2 bytes=753664 nanos=77868674
+2026/12/12 16:14:44 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2378_test.go:138: MA2378 row source=nginx-1.28.3.tar.gz scenario=early-cancel rep=0 mode=0 out=131072 pipe=1 partial=1 gets=2 bytes=753664 nanos=55874208
+2026/12/12 16:14:44 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2378_test.go:138: MA2378 row source=nginx-1.28.3.tar.gz scenario=late-cancel rep=0 mode=0 out=5111808 pipe=1 partial=1 gets=2 bytes=753664 nanos=52417142
+2026/12/12 16:14:44 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2378_test.go:138: MA2378 row source=nginx-1.28.3.tar.gz scenario=large-pipe rep=0 mode=1 out=5242880 pipe=1 partial=0 gets=2 bytes=753664 nanos=53660487
+2026/12/12 16:14:44 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2378_test.go:138: MA2378 row source=nginx-1.28.3.tar.gz scenario=early-cancel rep=0 mode=1 out=131072 pipe=1 partial=0 gets=2 bytes=753664 nanos=54459160
+2026/12/12 16:14:44 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2378_test.go:138: MA2378 row source=nginx-1.28.3.tar.gz scenario=late-cancel rep=0 mode=1 out=5111808 pipe=1 partial=0 gets=2 bytes=753664 nanos=56547639
+2026/12/12 16:14:44 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2378_test.go:138: MA2378 row source=nginx-1.28.3.tar.gz scenario=large-pipe rep=0 mode=2 out=5242880 pipe=1 partial=1 gets=2 bytes=753664 nanos=60063501
+2026/12/12 16:14:44 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2378_test.go:138: MA2378 row source=nginx-1.28.3.tar.gz scenario=early-cancel rep=0 mode=2 out=131072 pipe=1 partial=1 gets=2 bytes=753664 nanos=54737971
+2026/12/12 16:14:44 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2378_test.go:138: MA2378 row source=nginx-1.28.3.tar.gz scenario=late-cancel rep=0 mode=2 out=5111808 pipe=1 partial=1 gets=2 bytes=753664 nanos=58629636
+2026/12/12 16:14:44 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2378_test.go:138: MA2378 row source=nginx-1.28.3.tar.gz scenario=large-pipe rep=1 mode=1 out=5242880 pipe=1 partial=0 gets=2 bytes=753664 nanos=59040347
+2026/12/12 16:14:44 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2378_test.go:138: MA2378 row source=nginx-1.28.3.tar.gz scenario=early-cancel rep=1 mode=1 out=131072 pipe=1 partial=0 gets=2 bytes=753664 nanos=63276973
+2026/12/12 16:14:44 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2378_test.go:138: MA2378 row source=nginx-1.28.3.tar.gz scenario=late-cancel rep=1 mode=1 out=5111808 pipe=1 partial=0 gets=2 bytes=753664 nanos=364180891
+2026/12/12 16:14:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2378_test.go:138: MA2378 row source=nginx-1.28.3.tar.gz scenario=large-pipe rep=1 mode=2 out=5242880 pipe=1 partial=1 gets=2 bytes=753664 nanos=118325888
+2026/12/12 16:14:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2378_test.go:138: MA2378 row source=nginx-1.28.3.tar.gz scenario=early-cancel rep=1 mode=2 out=131072 pipe=1 partial=1 gets=2 bytes=753664 nanos=68854198
+2026/12/12 16:14:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2378_test.go:138: MA2378 row source=nginx-1.28.3.tar.gz scenario=late-cancel rep=1 mode=2 out=5111808 pipe=1 partial=1 gets=2 bytes=753664 nanos=54695973
+2026/12/12 16:14:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2378_test.go:138: MA2378 row source=nginx-1.28.3.tar.gz scenario=large-pipe rep=1 mode=0 out=5242880 pipe=1 partial=1 gets=2 bytes=753664 nanos=55756887
+2026/12/12 16:14:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2378_test.go:138: MA2378 row source=nginx-1.28.3.tar.gz scenario=early-cancel rep=1 mode=0 out=131072 pipe=1 partial=1 gets=2 bytes=753664 nanos=56825422
+2026/12/12 16:14:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2378_test.go:138: MA2378 row source=nginx-1.28.3.tar.gz scenario=late-cancel rep=1 mode=0 out=5111808 pipe=1 partial=1 gets=2 bytes=753664 nanos=54618548
+2026/12/12 16:14:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2378_test.go:138: MA2378 row source=nginx-1.28.3.tar.gz scenario=large-pipe rep=2 mode=2 out=5242880 pipe=1 partial=1 gets=2 bytes=753664 nanos=55910427
+2026/12/12 16:14:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2378_test.go:138: MA2378 row source=nginx-1.28.3.tar.gz scenario=early-cancel rep=2 mode=2 out=131072 pipe=1 partial=1 gets=2 bytes=753664 nanos=58408169
+2026/12/12 16:14:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2378_test.go:138: MA2378 row source=nginx-1.28.3.tar.gz scenario=late-cancel rep=2 mode=2 out=5111808 pipe=1 partial=1 gets=2 bytes=753664 nanos=54386367
+2026/12/12 16:14:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2378_test.go:138: MA2378 row source=nginx-1.28.3.tar.gz scenario=large-pipe rep=2 mode=0 out=5242880 pipe=1 partial=1 gets=2 bytes=753664 nanos=57389455
+2026/12/12 16:14:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2378_test.go:138: MA2378 row source=nginx-1.28.3.tar.gz scenario=early-cancel rep=2 mode=0 out=131072 pipe=1 partial=1 gets=2 bytes=753664 nanos=54541929
+2026/12/12 16:14:46 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2378_test.go:138: MA2378 row source=nginx-1.28.3.tar.gz scenario=late-cancel rep=2 mode=0 out=5111808 pipe=1 partial=1 gets=2 bytes=753664 nanos=58137516
+2026/12/12 16:14:46 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2378_test.go:138: MA2378 row source=nginx-1.28.3.tar.gz scenario=large-pipe rep=2 mode=1 out=5242880 pipe=1 partial=0 gets=2 bytes=753664 nanos=53932283
+2026/12/12 16:14:46 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2378_test.go:138: MA2378 row source=nginx-1.28.3.tar.gz scenario=early-cancel rep=2 mode=1 out=131072 pipe=1 partial=0 gets=2 bytes=753664 nanos=54750600
+2026/12/12 16:14:46 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2378_test.go:138: MA2378 row source=nginx-1.28.3.tar.gz scenario=late-cancel rep=2 mode=1 out=5111808 pipe=1 partial=0 gets=2 bytes=753664 nanos=54934514
+2026/12/12 16:14:46 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2378_test.go:138: MA2378 row source=nginx-1.28.3.tar.gz scenario=large-pipe rep=3 mode=0 out=5242880 pipe=1 partial=1 gets=2 bytes=753664 nanos=53516949
+2026/12/12 16:14:46 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2378_test.go:138: MA2378 row source=nginx-1.28.3.tar.gz scenario=early-cancel rep=3 mode=0 out=131072 pipe=1 partial=1 gets=2 bytes=753664 nanos=54146754
+2026/12/12 16:14:46 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2378_test.go:138: MA2378 row source=nginx-1.28.3.tar.gz scenario=late-cancel rep=3 mode=0 out=5111808 pipe=1 partial=1 gets=2 bytes=753664 nanos=55163717
+2026/12/12 16:14:46 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2378_test.go:138: MA2378 row source=nginx-1.28.3.tar.gz scenario=large-pipe rep=3 mode=1 out=5242880 pipe=1 partial=0 gets=2 bytes=753664 nanos=54517141
+2026/12/12 16:14:46 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2378_test.go:138: MA2378 row source=nginx-1.28.3.tar.gz scenario=early-cancel rep=3 mode=1 out=131072 pipe=1 partial=0 gets=2 bytes=753664 nanos=55607118
+2026/12/12 16:14:46 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2378_test.go:138: MA2378 row source=nginx-1.28.3.tar.gz scenario=late-cancel rep=3 mode=1 out=5111808 pipe=1 partial=0 gets=2 bytes=753664 nanos=53696462
+2026/12/12 16:14:46 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2378_test.go:138: MA2378 row source=nginx-1.28.3.tar.gz scenario=large-pipe rep=3 mode=2 out=5242880 pipe=1 partial=1 gets=2 bytes=753664 nanos=54615168
+2026/12/12 16:14:46 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2378_test.go:138: MA2378 row source=nginx-1.28.3.tar.gz scenario=early-cancel rep=3 mode=2 out=131072 pipe=1 partial=1 gets=2 bytes=753664 nanos=55865289
+2026/12/12 16:14:46 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2378_test.go:138: MA2378 row source=nginx-1.28.3.tar.gz scenario=late-cancel rep=3 mode=2 out=5111808 pipe=1 partial=1 gets=2 bytes=753664 nanos=54504007
+=== RUN   TestMA2378PipelinedClientReturn/zstd-1.5.7.tar.gz
+2026/12/12 16:14:46 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 16:14:46 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 16:14:46 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 16:14:46 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 16:14:49 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 16:14:49 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 16:14:50 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2378_test.go:138: MA2378 row source=zstd-1.5.7.tar.gz scenario=large-pipe rep=0 mode=0 out=5242880 pipe=1 partial=2 gets=3 bytes=1425408 nanos=100045363
+2026/12/12 16:14:50 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2378_test.go:138: MA2378 row source=zstd-1.5.7.tar.gz scenario=early-cancel rep=0 mode=0 out=131072 pipe=1 partial=2 gets=3 bytes=1425408 nanos=84378014
+2026/12/12 16:14:50 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2378_test.go:138: MA2378 row source=zstd-1.5.7.tar.gz scenario=late-cancel rep=0 mode=0 out=5111808 pipe=1 partial=2 gets=3 bytes=1425408 nanos=81188892
+2026/12/12 16:14:50 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2378_test.go:138: MA2378 row source=zstd-1.5.7.tar.gz scenario=large-pipe rep=0 mode=1 out=5242880 pipe=1 partial=0 gets=2 bytes=1425408 nanos=75091673
+2026/12/12 16:14:50 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2378_test.go:138: MA2378 row source=zstd-1.5.7.tar.gz scenario=early-cancel rep=0 mode=1 out=131072 pipe=1 partial=0 gets=2 bytes=1425408 nanos=76608441
+2026/12/12 16:14:50 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2378_test.go:138: MA2378 row source=zstd-1.5.7.tar.gz scenario=late-cancel rep=0 mode=1 out=5111808 pipe=1 partial=0 gets=2 bytes=1425408 nanos=74914728
+2026/12/12 16:14:50 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2378_test.go:138: MA2378 row source=zstd-1.5.7.tar.gz scenario=large-pipe rep=0 mode=2 out=5242880 pipe=1 partial=2 gets=3 bytes=1425408 nanos=78741914
+2026/12/12 16:14:50 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2378_test.go:138: MA2378 row source=zstd-1.5.7.tar.gz scenario=early-cancel rep=0 mode=2 out=131072 pipe=1 partial=2 gets=3 bytes=1425408 nanos=81058622
+2026/12/12 16:14:50 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2378_test.go:138: MA2378 row source=zstd-1.5.7.tar.gz scenario=late-cancel rep=0 mode=2 out=5111808 pipe=1 partial=2 gets=3 bytes=1425408 nanos=82137680
+2026/12/12 16:14:50 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2378_test.go:138: MA2378 row source=zstd-1.5.7.tar.gz scenario=large-pipe rep=1 mode=1 out=5242880 pipe=1 partial=0 gets=2 bytes=1425408 nanos=79510702
+2026/12/12 16:14:50 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2378_test.go:138: MA2378 row source=zstd-1.5.7.tar.gz scenario=early-cancel rep=1 mode=1 out=131072 pipe=1 partial=0 gets=2 bytes=1425408 nanos=75405832
+2026/12/12 16:14:51 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2378_test.go:138: MA2378 row source=zstd-1.5.7.tar.gz scenario=late-cancel rep=1 mode=1 out=5111808 pipe=1 partial=0 gets=2 bytes=1425408 nanos=74819636
+2026/12/12 16:14:51 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2378_test.go:138: MA2378 row source=zstd-1.5.7.tar.gz scenario=large-pipe rep=1 mode=2 out=5242880 pipe=1 partial=2 gets=3 bytes=1425408 nanos=75525686
+2026/12/12 16:14:51 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2378_test.go:138: MA2378 row source=zstd-1.5.7.tar.gz scenario=early-cancel rep=1 mode=2 out=131072 pipe=1 partial=2 gets=3 bytes=1425408 nanos=75629431
+2026/12/12 16:14:51 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2378_test.go:138: MA2378 row source=zstd-1.5.7.tar.gz scenario=late-cancel rep=1 mode=2 out=5111808 pipe=1 partial=2 gets=3 bytes=1425408 nanos=75762892
+2026/12/12 16:14:51 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2378_test.go:138: MA2378 row source=zstd-1.5.7.tar.gz scenario=large-pipe rep=1 mode=0 out=5242880 pipe=1 partial=2 gets=3 bytes=1425408 nanos=80427162
+2026/12/12 16:14:51 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2378_test.go:138: MA2378 row source=zstd-1.5.7.tar.gz scenario=early-cancel rep=1 mode=0 out=131072 pipe=1 partial=2 gets=3 bytes=1425408 nanos=74017382
+2026/12/12 16:14:51 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2378_test.go:138: MA2378 row source=zstd-1.5.7.tar.gz scenario=late-cancel rep=1 mode=0 out=5111808 pipe=1 partial=2 gets=3 bytes=1425408 nanos=81252256
+2026/12/12 16:14:51 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2378_test.go:138: MA2378 row source=zstd-1.5.7.tar.gz scenario=large-pipe rep=2 mode=2 out=5242880 pipe=1 partial=2 gets=3 bytes=1425408 nanos=74400034
+2026/12/12 16:14:51 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2378_test.go:138: MA2378 row source=zstd-1.5.7.tar.gz scenario=early-cancel rep=2 mode=2 out=131072 pipe=1 partial=2 gets=3 bytes=1425408 nanos=84600378
+2026/12/12 16:14:51 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2378_test.go:138: MA2378 row source=zstd-1.5.7.tar.gz scenario=late-cancel rep=2 mode=2 out=5111808 pipe=1 partial=2 gets=3 bytes=1425408 nanos=77636778
+2026/12/12 16:14:51 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2378_test.go:138: MA2378 row source=zstd-1.5.7.tar.gz scenario=large-pipe rep=2 mode=0 out=5242880 pipe=1 partial=2 gets=3 bytes=1425408 nanos=75290030
+2026/12/12 16:14:51 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2378_test.go:138: MA2378 row source=zstd-1.5.7.tar.gz scenario=early-cancel rep=2 mode=0 out=131072 pipe=1 partial=2 gets=3 bytes=1425408 nanos=98412622
+2026/12/12 16:14:52 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2378_test.go:138: MA2378 row source=zstd-1.5.7.tar.gz scenario=late-cancel rep=2 mode=0 out=5111808 pipe=1 partial=2 gets=3 bytes=1425408 nanos=228771630
+2026/12/12 16:14:52 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2378_test.go:138: MA2378 row source=zstd-1.5.7.tar.gz scenario=large-pipe rep=2 mode=1 out=5242880 pipe=1 partial=0 gets=2 bytes=1425408 nanos=97917842
+2026/12/12 16:14:52 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2378_test.go:138: MA2378 row source=zstd-1.5.7.tar.gz scenario=early-cancel rep=2 mode=1 out=131072 pipe=1 partial=0 gets=2 bytes=1425408 nanos=84478259
+2026/12/12 16:14:52 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2378_test.go:138: MA2378 row source=zstd-1.5.7.tar.gz scenario=late-cancel rep=2 mode=1 out=5111808 pipe=1 partial=0 gets=2 bytes=1425408 nanos=81447063
+2026/12/12 16:14:52 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2378_test.go:138: MA2378 row source=zstd-1.5.7.tar.gz scenario=large-pipe rep=3 mode=0 out=5242880 pipe=1 partial=2 gets=3 bytes=1425408 nanos=84321775
+2026/12/12 16:14:52 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2378_test.go:138: MA2378 row source=zstd-1.5.7.tar.gz scenario=early-cancel rep=3 mode=0 out=131072 pipe=1 partial=2 gets=3 bytes=1425408 nanos=91345174
+2026/12/12 16:14:52 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2378_test.go:138: MA2378 row source=zstd-1.5.7.tar.gz scenario=late-cancel rep=3 mode=0 out=5111808 pipe=1 partial=2 gets=3 bytes=1425408 nanos=86752961
+2026/12/12 16:14:52 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2378_test.go:138: MA2378 row source=zstd-1.5.7.tar.gz scenario=large-pipe rep=3 mode=1 out=5242880 pipe=1 partial=0 gets=2 bytes=1425408 nanos=81549396
+2026/12/12 16:14:52 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2378_test.go:138: MA2378 row source=zstd-1.5.7.tar.gz scenario=early-cancel rep=3 mode=1 out=131072 pipe=1 partial=0 gets=2 bytes=1425408 nanos=83463874
+2026/12/12 16:14:52 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2378_test.go:138: MA2378 row source=zstd-1.5.7.tar.gz scenario=late-cancel rep=3 mode=1 out=5111808 pipe=1 partial=0 gets=2 bytes=1425408 nanos=75472409
+2026/12/12 16:14:53 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2378_test.go:138: MA2378 row source=zstd-1.5.7.tar.gz scenario=large-pipe rep=3 mode=2 out=5242880 pipe=1 partial=2 gets=3 bytes=1425408 nanos=77381749
+2026/12/12 16:14:53 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2378_test.go:138: MA2378 row source=zstd-1.5.7.tar.gz scenario=early-cancel rep=3 mode=2 out=131072 pipe=1 partial=2 gets=3 bytes=1425408 nanos=81349867
+2026/12/12 16:14:53 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2378_test.go:138: MA2378 row source=zstd-1.5.7.tar.gz scenario=late-cancel rep=3 mode=2 out=5111808 pipe=1 partial=2 gets=3 bytes=1425408 nanos=79847566
+--- PASS: TestMA2378PipelinedClientReturn (12.01s)
+    --- PASS: TestMA2378PipelinedClientReturn/nginx-1.28.3.tar.gz (5.51s)
+    --- PASS: TestMA2378PipelinedClientReturn/zstd-1.5.7.tar.gz (6.50s)
+PASS
+ok  	zeros3	12.022s

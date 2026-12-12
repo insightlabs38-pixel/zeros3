@@ -1,0 +1,3 @@
+# MA2383: age cached segment price using the generation the mark saw
+
+Conditional on a confirmed MA2381 stale-price result. If the original segment sequence and size still match, reuse its prior quiet price only when both the mark's starting journal sequence and its already-captured outside-journal event counter match. Do not label a cached price with a generation sampled after the mark. Tests include ordinary expiry, expiry immediately after the mark under a native seam, and a quiet unchanged case that must not reprice. No change to average space savings, scanner proofs, persistence, or rent formula. Pending.
