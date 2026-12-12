@@ -1,0 +1,70 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -68082,17 +68082,28 @@
+ 	return n, err
+ }
+ 
+-// readBundleManifest reads one manifest the snapshot references and fully
+-// validates it (identity, schema, chunk bounds, length sum).
+-func (s *Store) readBundleManifest(r bundleManifestRef) ([]byte, manifestV1, error) {
+-	m, data, err := s.readManifestSHA(r.uuid, r.sha)
++// readBundleManifestData fetches exactly the manifest bytes named
++// by the snapshot. A caller must still authenticate these bytes.
++func (s *Store) readBundleManifestData(r bundleManifestRef) ([]byte, error) {
++	data, err := s.loadManifestBytes(r.uuid, r.sha)
+ 	if err != nil {
+-		return nil, m, manifestUnavailable(err)
++		return nil, manifestUnavailable(err)
+ 	}
+ 	if len(data) > maxBundleManifest {
+-		return nil, m, bundleErr("manifest %s of %d bytes is too large for a bundle", r.uuid, len(data))
++		return nil, bundleErr("manifest %s of %d bytes is too large for a bundle", r.uuid, len(data))
+ 	}
+-	if _, err := parseBundleManifest(r.uuid, data, r.sha); err != nil {
++	return data, nil
++}
++
++// readBundleManifest uses one decode after the snapshot digest is
++// checked. All the schema and chunk invariants are verified here.
++func (s *Store) readBundleManifest(r bundleManifestRef) ([]byte, manifestV1, error) {
++	data, err := s.readBundleManifestData(r)
++	if err != nil {
++		return nil, manifestV1{}, err
++	}
++	m, err := parseBundleManifest(r.uuid, data, r.sha)
++	if err != nil {
+ 		return nil, m, err
+ 	}
+ 	return data, m, nil
+@@ -68146,15 +68157,18 @@
+ 	return sp, nil
+ }
+ 
+-// writeBundleManifestRecords writes refs' manifest records (UUID order),
+-// re-reading and re-validating each manifest. Full and delta bundles share
+-// this identical section.
++// writeBundleManifestRecords writes already-planned manifest records in UUID
++// order. A fresh read must still match the planned digest, which binds the
++// exact bytes whose syntax and chunk references the plan verified.
+ func (s *Store) writeBundleManifestRecords(w io.Writer, refs []bundleManifestRef) error {
+ 	for _, r := range refs {
+-		data, _, err := s.readBundleManifest(r)
++		data, err := s.readBundleManifestData(r)
+ 		if err != nil {
+ 			return err
+ 		}
++		if sha256.Sum256(data) != r.sha {
++			return bundleErr("manifest %s does not match its recorded sha256", r.uuid)
++		}
+ 		rec := make([]byte, bundleManifestHdr)
+ 		copy(rec, r.uuid)
+ 		copy(rec[36:], r.sha[:])
+@@ -105916,7 +105930,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1f22c2ed799a891ce982ca1ca1291701b654ff65c1ce12182f549619663dda5e"
++const rgProducerSource = "43aeaf123a7b4c2ba1795446d96a787908d25d69e7f42c3492abc48a9d8c0a43"
+ 
+ // END rgProducerSource
+ 

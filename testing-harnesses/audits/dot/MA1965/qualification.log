@@ -1,0 +1,28 @@
+Baseline engine blob: 5823528b8c2670ef6a7b602fae92f91b3bad5fd9
+Candidate engine blob: 87a3e6821d8406cc9f2add113a9746e7111c86fb
+Producer sums unchanged; patch zero-fuzz exact.
+Focused:
+--- PASS: TestDF45ProducerIdentity (4.22s)
+--- PASS: TestRepBundleBackfillFullDeltaAndReuse (0.05s)
+--- PASS: TestBundle_RoundTripPreservesIdentityAndDeduplicates (0.05s)
+--- PASS: TestBundle_ExportIsDeterministicAndAtomic (0.03s)
+--- PASS: TestBundle_ExportIndependentOfPhysicalRepresentation (0.10s)
+--- PASS: TestBundleDelta_ExportImportRestoresTargetOverBase (0.08s)
+--- PASS: TestBundleDelta_SemanticsMetadataNewObjectsDeletesAndSameSnapshot (0.04s)
+--- PASS: TestBundleDelta_ExportDeterministicAndIndependentOfPhysicalRepresentation (0.05s)
+Race:
+--- PASS: TestRepBundleBackfillFullDeltaAndReuse (0.10s)
+--- PASS: TestBundle_RoundTripPreservesIdentityAndDeduplicates (0.57s)
+--- PASS: TestBundle_ExportIsDeterministicAndAtomic (0.18s)
+--- PASS: TestBundle_ExportIndependentOfPhysicalRepresentation (0.88s)
+--- PASS: TestBundleDelta_ExportImportRestoresTargetOverBase (0.28s)
+--- PASS: TestBundleDelta_SemanticsMetadataNewObjectsDeletesAndSameSnapshot (0.11s)
+--- PASS: TestBundleDelta_ExportDeterministicAndIndependentOfPhysicalRepresentation (0.20s)
+Linux amd64 build:
+	build	GOARCH=amd64
+	build	GOOS=linux
+78483f5bce76cba52cbf80aa36266f856ba758b711de9d506a8bcdc3431ad7bd
+Linux arm64 build:
+	build	GOARCH=arm64
+	build	GOOS=linux
+2fc47206244e550451273815b72f93fac8766860d7d4227c10b07cc0cc098405
