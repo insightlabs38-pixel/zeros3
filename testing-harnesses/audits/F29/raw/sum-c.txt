@@ -1,0 +1,132 @@
+F29SUM	store=c-fastglob.def	phase=s1	logical=309367	phys=389120	plan=0	solid=23688	keyxz=33708	indep=98748	roots=0	roots_solid=17904	roots_indep=26952	delta=0	meta=40960	dead=0	slack=0	segs=348160	rest=0	contents=72	x_solid=16.43	x_keyxz=11.54
+F29SUM	store=c-fastglob.def	phase=s2	logical=309367	phys=389120	plan=278528	solid=23688	keyxz=33708	indep=98748	roots=0	roots_solid=17904	roots_indep=26952	delta=0	meta=40960	dead=0	slack=0	segs=348160	rest=0	contents=72	x_solid=16.43	x_keyxz=11.54
+F29SUM	store=c-fastglob.def	phase=s3	logical=227976	phys=393216	plan=278528	solid=21980	keyxz=31880	indep=74420	roots=0	roots_solid=17904	roots_indep=26952	delta=0	meta=45056	dead=0	slack=0	segs=348160	rest=0	contents=62	x_solid=17.89	x_keyxz=12.33
+F29SUM	store=c-fastglob.def	phase=s4	logical=170988	phys=393216	plan=278528	solid=17004	keyxz=22940	indep=54904	roots=0	roots_solid=14580	roots_indep=20072	delta=0	meta=45056	dead=0	slack=0	segs=348160	rest=0	contents=40	x_solid=23.12	x_keyxz=17.14
+F29COST	store=c-fastglob.def	stage=put	i=0	cpu=0.016	wall=0.027	write_bytes=757760	passes=
+F29COST	store=c-fastglob.def	stage=optimize	i=0	cpu=0.350	wall=0.243	write_bytes=311296	passes=
+F29COST	store=c-fastglob.def	stage=maint	i=0	cpu=0.001	wall=0.001	write_bytes=0	passes=2
+F29COST	store=c-fastglob.def	stage=maint	i=1	cpu=0.002	wall=0.001	write_bytes=0	passes=2
+F29COST	store=c-fastglob.def	stage=maint	i=2	cpu=0.005	wall=0.002	write_bytes=0	passes=2
+F29COST	store=c-fastglob.def	stage=prune	i=0	cpu=0.001	wall=0.001	write_bytes=4096	passes=
+F29COST	store=c-fastglob.def	stage=delete	i=0	cpu=0.001	wall=0.003	write_bytes=65536	passes=
+F29SUM	store=c-fastglob.defS	phase=s1	logical=309367	phys=389120	plan=0	solid=23688	keyxz=33708	indep=98748	roots=0	roots_solid=17904	roots_indep=26952	delta=0	meta=40960	dead=0	slack=0	segs=348160	rest=0	contents=72	x_solid=16.43	x_keyxz=11.54
+F29SUM	store=c-fastglob.defS	phase=s2	logical=309367	phys=155648	plan=278528	solid=23688	keyxz=33708	indep=98748	roots=100458	roots_solid=17904	roots_indep=26952	delta=0	meta=53200	dead=0	slack=1990	segs=0	rest=0	contents=72	x_solid=6.57	x_keyxz=4.62
+F29SUM	store=c-fastglob.defS	phase=s3	logical=227976	phys=159744	plan=278528	solid=21980	keyxz=31880	indep=74420	roots=75060	roots_solid=17904	roots_indep=26952	delta=0	meta=55613	dead=27081	slack=1990	segs=0	rest=0	contents=62	x_solid=7.27	x_keyxz=5.01
+F29SUM	store=c-fastglob.defS	phase=s4	logical=170988	phys=163840	plan=278528	solid=17004	keyxz=22940	indep=54904	roots=55923	roots_solid=14580	roots_indep=20072	delta=0	meta=51941	dead=49890	slack=1990	segs=4096	rest=0	contents=40	x_solid=9.64	x_keyxz=7.14
+F29COST	store=c-fastglob.defS	stage=put	i=0	cpu=0.018	wall=0.030	write_bytes=753664	passes=
+F29COST	store=c-fastglob.defS	stage=optimize	i=0	cpu=0.280	wall=0.234	write_bytes=307200	passes=
+F29COST	store=c-fastglob.defS	stage=maint	i=0	cpu=0.050	wall=0.038	write_bytes=139264	passes=5
+F29COST	store=c-fastglob.defS	stage=maint	i=1	cpu=0.001	wall=0.001	write_bytes=4096	passes=2
+F29COST	store=c-fastglob.defS	stage=maint	i=2	cpu=0.001	wall=0.001	write_bytes=0	passes=2
+F29COST	store=c-fastglob.defS	stage=prune	i=0	cpu=0.000	wall=0.001	write_bytes=8192	passes=
+F29COST	store=c-fastglob.defS	stage=delete	i=0	cpu=0.002	wall=0.003	write_bytes=69632	passes=
+F29SUM	store=c-picomatch.def	phase=s1	logical=455046	phys=503808	plan=0	solid=23744	keyxz=28340	indep=121960	roots=0	roots_solid=21156	roots_indep=25372	delta=0	meta=32768	dead=0	slack=0	segs=471040	rest=0	contents=35	x_solid=21.22	x_keyxz=17.78
+F29SUM	store=c-picomatch.def	phase=s2	logical=455046	phys=503808	plan=614400	solid=23744	keyxz=28340	indep=121960	roots=0	roots_solid=21156	roots_indep=25372	delta=0	meta=32768	dead=0	slack=0	segs=471040	rest=0	contents=35	x_solid=21.22	x_keyxz=17.78
+F29SUM	store=c-picomatch.def	phase=s3	logical=268964	phys=503808	plan=614400	solid=23372	keyxz=27960	indep=72276	roots=0	roots_solid=21156	roots_indep=25372	delta=0	meta=32768	dead=0	slack=0	segs=471040	rest=0	contents=23	x_solid=21.56	x_keyxz=18.02
+F29SUM	store=c-picomatch.def	phase=s4	logical=95265	phys=512000	plan=614400	solid=9632	keyxz=11136	indep=27548	roots=0	roots_solid=8900	roots_indep=10304	delta=0	meta=36864	dead=0	slack=0	segs=475136	rest=0	contents=16	x_solid=53.16	x_keyxz=45.98
+F29COST	store=c-picomatch.def	stage=put	i=0	cpu=0.007	wall=0.012	write_bytes=692224	passes=
+F29COST	store=c-picomatch.def	stage=optimize	i=0	cpu=0.497	wall=0.319	write_bytes=708608	passes=
+F29COST	store=c-picomatch.def	stage=maint	i=0	cpu=0.001	wall=0.001	write_bytes=4096	passes=2
+F29COST	store=c-picomatch.def	stage=maint	i=1	cpu=0.001	wall=0.001	write_bytes=4096	passes=2
+F29COST	store=c-picomatch.def	stage=maint	i=2	cpu=0.001	wall=0.000	write_bytes=4096	passes=2
+F29COST	store=c-picomatch.def	stage=prune	i=0	cpu=0.000	wall=0.001	write_bytes=4096	passes=
+F29COST	store=c-picomatch.def	stage=delete	i=0	cpu=0.001	wall=0.002	write_bytes=40960	passes=
+F29SUM	store=c-picomatch.defS	phase=s1	logical=455046	phys=503808	plan=0	solid=23744	keyxz=28340	indep=121960	roots=0	roots_solid=21156	roots_indep=25372	delta=0	meta=32768	dead=0	slack=0	segs=471040	rest=0	contents=35	x_solid=21.22	x_keyxz=17.78
+F29SUM	store=c-picomatch.defS	phase=s2	logical=455046	phys=172032	plan=614400	solid=23744	keyxz=28340	indep=121960	roots=131639	roots_solid=21156	roots_indep=25372	delta=0	meta=38191	dead=0	slack=2202	segs=0	rest=0	contents=35	x_solid=7.25	x_keyxz=6.07
+F29SUM	store=c-picomatch.defS	phase=s3	logical=268964	phys=172032	plan=614400	solid=23372	keyxz=27960	indep=72276	roots=78176	roots_solid=21156	roots_indep=25372	delta=0	meta=36355	dead=55299	slack=2202	segs=0	rest=0	contents=23	x_solid=7.36	x_keyxz=6.15
+F29SUM	store=c-picomatch.defS	phase=s4	logical=95265	phys=73728	plan=614400	solid=9632	keyxz=11136	indep=27548	roots=28703	roots_solid=8900	roots_indep=10304	delta=0	meta=39312	dead=0	slack=1617	segs=4096	rest=0	contents=16	x_solid=7.65	x_keyxz=6.62
+F29COST	store=c-picomatch.defS	stage=put	i=0	cpu=0.009	wall=0.017	write_bytes=684032	passes=
+F29COST	store=c-picomatch.defS	stage=optimize	i=0	cpu=0.439	wall=0.332	write_bytes=675840	passes=
+F29COST	store=c-picomatch.defS	stage=maint	i=0	cpu=0.027	wall=0.025	write_bytes=159744	passes=5
+F29COST	store=c-picomatch.defS	stage=maint	i=1	cpu=0.001	wall=0.001	write_bytes=0	passes=2
+F29COST	store=c-picomatch.defS	stage=maint	i=2	cpu=0.005	wall=0.005	write_bytes=36864	passes=3
+F29COST	store=c-picomatch.defS	stage=prune	i=0	cpu=0.000	wall=0.000	write_bytes=4096	passes=
+F29COST	store=c-picomatch.defS	stage=delete	i=0	cpu=0.001	wall=0.001	write_bytes=32768	passes=
+F29SUM	store=c-anyhow.def	phase=s1	logical=1176459	phys=1290240	plan=0	solid=50628	keyxz=67048	indep=281320	roots=0	roots_solid=39300	roots_indep=53696	delta=0	meta=53248	dead=0	slack=0	segs=1236992	rest=0	contents=137	x_solid=25.48	x_keyxz=19.24
+F29SUM	store=c-anyhow.def	phase=s2	logical=1176459	phys=1290240	plan=1421312	solid=50628	keyxz=67048	indep=281320	roots=0	roots_solid=39300	roots_indep=53696	delta=0	meta=53248	dead=0	slack=0	segs=1236992	rest=0	contents=137	x_solid=25.48	x_keyxz=19.24
+F29SUM	store=c-anyhow.def	phase=s3	logical=646742	phys=1294336	plan=1421312	solid=44544	keyxz=59584	indep=145596	roots=0	roots_solid=39300	roots_indep=53696	delta=0	meta=57344	dead=0	slack=0	segs=1236992	rest=0	contents=80	x_solid=29.06	x_keyxz=21.72
+F29SUM	store=c-anyhow.def	phase=s4	logical=413149	phys=1302528	plan=1421312	solid=28424	keyxz=35896	indep=85304	roots=0	roots_solid=25680	roots_indep=32876	delta=0	meta=61440	dead=0	slack=0	segs=1241088	rest=0	contents=55	x_solid=45.82	x_keyxz=36.29
+F29COST	store=c-anyhow.def	stage=put	i=0	cpu=0.029	wall=0.043	write_bytes=1884160	passes=
+F29COST	store=c-anyhow.def	stage=optimize	i=0	cpu=0.807	wall=0.502	write_bytes=1552384	passes=
+F29COST	store=c-anyhow.def	stage=maint	i=0	cpu=0.003	wall=0.002	write_bytes=4096	passes=2
+F29COST	store=c-anyhow.def	stage=maint	i=1	cpu=0.003	wall=0.003	write_bytes=4096	passes=2
+F29COST	store=c-anyhow.def	stage=maint	i=2	cpu=0.001	wall=0.001	write_bytes=0	passes=2
+F29COST	store=c-anyhow.def	stage=prune	i=0	cpu=0.001	wall=0.001	write_bytes=4096	passes=
+F29COST	store=c-anyhow.def	stage=delete	i=0	cpu=0.002	wall=0.003	write_bytes=90112	passes=
+F29SUM	store=c-anyhow.defS	phase=s1	logical=1176459	phys=1290240	plan=0	solid=50628	keyxz=67048	indep=281320	roots=0	roots_solid=39300	roots_indep=53696	delta=0	meta=53248	dead=0	slack=0	segs=1236992	rest=0	contents=137	x_solid=25.48	x_keyxz=19.24
+F29SUM	store=c-anyhow.defS	phase=s2	logical=1176459	phys=372736	plan=1421312	solid=50628	keyxz=67048	indep=281320	roots=294635	roots_solid=39300	roots_indep=53696	delta=0	meta=74685	dead=0	slack=3416	segs=0	rest=0	contents=137	x_solid=7.36	x_keyxz=5.56
+F29SUM	store=c-anyhow.defS	phase=s3	logical=646742	phys=376832	plan=1421312	solid=44544	keyxz=59584	indep=145596	roots=152443	roots_solid=39300	roots_indep=53696	delta=0	meta=69788	dead=151185	slack=3416	segs=0	rest=0	contents=80	x_solid=8.46	x_keyxz=6.32
+F29SUM	store=c-anyhow.defS	phase=s4	logical=413149	phys=163840	plan=1421312	solid=28424	keyxz=35896	indep=85304	roots=88002	roots_solid=25680	roots_indep=32876	delta=0	meta=69855	dead=0	slack=1887	segs=4096	rest=0	contents=55	x_solid=5.76	x_keyxz=4.56
+F29COST	store=c-anyhow.defS	stage=put	i=0	cpu=0.027	wall=0.043	write_bytes=1884160	passes=
+F29COST	store=c-anyhow.defS	stage=optimize	i=0	cpu=0.778	wall=0.579	write_bytes=1552384	passes=
+F29COST	store=c-anyhow.defS	stage=maint	i=0	cpu=0.073	wall=0.053	write_bytes=352256	passes=5
+F29COST	store=c-anyhow.defS	stage=maint	i=1	cpu=0.002	wall=0.002	write_bytes=0	passes=2
+F29COST	store=c-anyhow.defS	stage=maint	i=2	cpu=0.029	wall=0.021	write_bytes=106496	passes=3
+F29COST	store=c-anyhow.defS	stage=prune	i=0	cpu=0.000	wall=0.001	write_bytes=8192	passes=
+F29COST	store=c-anyhow.defS	stage=delete	i=0	cpu=0.002	wall=0.003	write_bytes=90112	passes=
+F29SUM	store=c-oxlint.def	phase=s1	logical=88918344	phys=89006080	plan=0	solid=11468412	keyxz=14261632	indep=25212504	roots=88906738	roots_solid=3521512	roots_indep=4969332	delta=0	meta=28672	dead=0	slack=25614	segs=45056	rest=0	contents=10	x_solid=7.76	x_keyxz=6.24
+F29SUM	store=c-oxlint.def	phase=s2	logical=88918344	phys=21139456	plan=17940480	solid=11468412	keyxz=14261632	indep=25212504	roots=11282988	roots_solid=3521512	roots_indep=4969332	delta=8954616	meta=49385	dead=0	slack=807411	segs=45056	rest=0	contents=10	x_solid=1.84	x_keyxz=1.48
+F29SUM	store=c-oxlint.def	phase=s3	logical=52780168	phys=15904768	plan=17940480	solid=8162468	keyxz=10701560	indep=15032128	roots=11282988	roots_solid=3521512	roots_indep=4969332	delta=4173828	meta=40024	dead=0	slack=362872	segs=45056	rest=0	contents=6	x_solid=1.95	x_keyxz=1.49
+F29SUM	store=c-oxlint.def	phase=s4	logical=52780168	phys=15904768	plan=17940480	solid=8162468	keyxz=10701560	indep=15032128	roots=11282988	roots_solid=3521512	roots_indep=4969332	delta=4173828	meta=40024	dead=0	slack=362872	segs=45056	rest=0	contents=6	x_solid=1.95	x_keyxz=1.49
+F29COST	store=c-oxlint.def	stage=put	i=0	cpu=0.575	wall=0.285	write_bytes=89112576	passes=
+F29COST	store=c-oxlint.def	stage=optimize	i=0	cpu=104.455	wall=51.356	write_bytes=31051776	passes=
+F29COST	store=c-oxlint.def	stage=maint	i=0	cpu=0.746	wall=0.500	write_bytes=11317248	passes=4
+F29COST	store=c-oxlint.def	stage=maint	i=1	cpu=0.022	wall=0.037	write_bytes=0	passes=3
+F29COST	store=c-oxlint.def	stage=maint	i=2	cpu=0.010	wall=0.009	write_bytes=0	passes=2
+F29COST	store=c-oxlint.def	stage=prune	i=0	cpu=0.001	wall=0.001	write_bytes=8192	passes=
+F29COST	store=c-oxlint.def	stage=delete	i=0	cpu=0.000	wall=0.000	write_bytes=0	passes=
+F29SUM	store=c-sqlite.def	phase=s1	logical=80814080	phys=79859712	plan=0	solid=612348	keyxz=612348	indep=3734012	roots=79752001	roots_solid=339564	roots_indep=339564	delta=0	meta=28672	dead=0	slack=33983	segs=45056	rest=0	contents=12	x_solid=130.42	x_keyxz=130.42
+F29SUM	store=c-sqlite.def	phase=s2	logical=80814080	phys=3272704	plan=4734976	solid=612348	keyxz=612348	indep=3734012	roots=1845076	roots_solid=339564	roots_indep=339564	delta=1009917	meta=37875	dead=0	slack=334780	segs=45056	rest=0	contents=12	x_solid=5.34	x_keyxz=5.34
+F29SUM	store=c-sqlite.def	phase=s3	logical=23101440	phys=2101248	plan=4734976	solid=389400	keyxz=389400	indep=1016244	roots=1845076	roots_solid=339564	roots_indep=339564	delta=118664	meta=32638	dead=0	slack=59814	segs=45056	rest=0	contents=3	x_solid=5.4	x_keyxz=5.4
+F29SUM	store=c-sqlite.def	phase=s4	logical=23101440	phys=2101248	plan=4734976	solid=389400	keyxz=389400	indep=1016244	roots=1845076	roots_solid=339564	roots_indep=339564	delta=118664	meta=32638	dead=0	slack=59814	segs=45056	rest=0	contents=3	x_solid=5.4	x_keyxz=5.4
+F29COST	store=c-sqlite.def	stage=put	i=0	cpu=0.586	wall=0.663	write_bytes=79994880	passes=
+F29COST	store=c-sqlite.def	stage=optimize	i=0	cpu=16.270	wall=11.701	write_bytes=7163904	passes=
+F29COST	store=c-sqlite.def	stage=maint	i=0	cpu=0.178	wall=0.199	write_bytes=1880064	passes=4
+F29COST	store=c-sqlite.def	stage=maint	i=1	cpu=0.008	wall=0.019	write_bytes=0	passes=3
+F29COST	store=c-sqlite.def	stage=maint	i=2	cpu=0.002	wall=0.002	write_bytes=4096	passes=2
+F29COST	store=c-sqlite.def	stage=prune	i=0	cpu=0.000	wall=0.001	write_bytes=0	passes=
+F29COST	store=c-sqlite.def	stage=delete	i=0	cpu=0.000	wall=0.000	write_bytes=0	passes=
+F29SUM	store=c-ext4.def	phase=s1	logical=335544320	phys=31281152	plan=0	solid=1121296	keyxz=1121296	indep=10274628	roots=31148443	roots_solid=992360	roots_indep=992360	delta=0	meta=28672	dead=0	slack=18021	segs=86016	rest=0	contents=10	x_solid=27.9	x_keyxz=27.9
+F29SUM	store=c-ext4.def	phase=s2	logical=335544320	phys=4046848	plan=839680	solid=1121296	keyxz=1121296	indep=10274628	roots=3831376	roots_solid=992360	roots_indep=992360	delta=32710	meta=52091	dead=0	slack=44655	segs=86016	rest=0	contents=10	x_solid=3.61	x_keyxz=3.61
+F29SUM	store=c-ext4.def	phase=s3	logical=100663296	phys=3690496	plan=839680	solid=1041524	keyxz=1041524	indep=3003592	roots=3320261	roots_solid=992360	roots_indep=992360	delta=16821	meta=43833	dead=203404	slack=20161	segs=86016	rest=0	contents=3	x_solid=3.54	x_keyxz=3.54
+F29SUM	store=c-ext4.def	phase=s4	logical=100663296	phys=3690496	plan=839680	solid=1041524	keyxz=1041524	indep=3003592	roots=3320261	roots_solid=992360	roots_indep=992360	delta=16821	meta=43833	dead=203404	slack=20161	segs=86016	rest=0	contents=3	x_solid=3.54	x_keyxz=3.54
+F29COST	store=c-ext4.def	stage=put	i=0	cpu=1.482	wall=1.464	write_bytes=31440896	passes=
+F29COST	store=c-ext4.def	stage=optimize	i=0	cpu=19.783	wall=11.598	write_bytes=1159168	passes=
+F29COST	store=c-ext4.def	stage=maint	i=0	cpu=0.344	wall=0.240	write_bytes=3866624	passes=4
+F29COST	store=c-ext4.def	stage=maint	i=1	cpu=0.007	wall=0.008	write_bytes=57344	passes=3
+F29COST	store=c-ext4.def	stage=maint	i=2	cpu=0.001	wall=0.001	write_bytes=4096	passes=2
+F29COST	store=c-ext4.def	stage=prune	i=0	cpu=0.001	wall=0.001	write_bytes=0	passes=
+F29COST	store=c-ext4.def	stage=delete	i=0	cpu=0.000	wall=0.000	write_bytes=0	passes=
+F29SUM	store=c-blk.def	phase=s1	logical=503316480	phys=161370112	plan=0	solid=197968	keyxz=197968	indep=1108940	roots=161125276	roots_solid=115236	roots_indep=115236	delta=0	meta=28672	dead=0	slack=27748	segs=188416	rest=0	contents=10	x_solid=815.13	x_keyxz=815.13
+F29SUM	store=c-blk.def	phase=s2	logical=503316480	phys=12771328	plan=839680	solid=197968	keyxz=197968	indep=1108940	roots=11627561	roots_solid=115236	roots_indep=115236	delta=590777	meta=50902	dead=0	slack=313672	segs=188416	rest=0	contents=10	x_solid=64.51	x_keyxz=64.51
+F29SUM	store=c-blk.def	phase=s3	logical=150994944	phys=12087296	plan=839680	solid=134000	keyxz=134000	indep=345996	roots=11627561	roots_solid=115236	roots_indep=115236	delta=137949	meta=47262	dead=0	slack=86108	segs=188416	rest=0	contents=3	x_solid=90.2	x_keyxz=90.2
+F29SUM	store=c-blk.def	phase=s4	logical=150994944	phys=12087296	plan=839680	solid=134000	keyxz=134000	indep=345996	roots=11627561	roots_solid=115236	roots_indep=115236	delta=137949	meta=47262	dead=0	slack=86108	segs=188416	rest=0	contents=3	x_solid=90.2	x_keyxz=90.2
+F29COST	store=c-blk.def	stage=put	i=0	cpu=2.599	wall=1.660	write_bytes=161468416	passes=
+F29COST	store=c-blk.def	stage=optimize	i=0	cpu=29.187	wall=20.777	write_bytes=2637824	passes=
+F29COST	store=c-blk.def	stage=maint	i=0	cpu=0.988	wall=0.741	write_bytes=11726848	passes=4
+F29COST	store=c-blk.def	stage=maint	i=1	cpu=0.009	wall=0.015	write_bytes=319488	passes=3
+F29COST	store=c-blk.def	stage=maint	i=2	cpu=0.003	wall=0.003	write_bytes=4096	passes=2
+F29COST	store=c-blk.def	stage=prune	i=0	cpu=0.001	wall=0.001	write_bytes=0	passes=
+F29COST	store=c-blk.def	stage=delete	i=0	cpu=0.000	wall=0.000	write_bytes=0	passes=
+F29SUM	store=c-ins.def	phase=s1	logical=88300523	phys=29405184	plan=0	solid=156696	keyxz=156696	indep=1363848	roots=29309598	roots_solid=139080	roots_indep=139080	delta=0	meta=28672	dead=0	slack=17762	segs=49152	rest=0	contents=10	x_solid=187.66	x_keyxz=187.66
+F29SUM	store=c-ins.def	phase=s2	logical=88300523	phys=2592768	plan=278528	solid=156696	keyxz=156696	indep=1363848	roots=2352572	roots_solid=139080	roots_indep=139080	delta=76064	meta=35054	dead=0	slack=79926	segs=49152	rest=0	contents=10	x_solid=16.55	x_keyxz=16.55
+F29SUM	store=c-ins.def	phase=s3	logical=27330445	phys=2457600	plan=278528	solid=143172	keyxz=143172	indep=417360	roots=2352572	roots_solid=139080	roots_indep=139080	delta=5494	meta=33141	dead=0	slack=17241	segs=49152	rest=0	contents=3	x_solid=17.17	x_keyxz=17.17
+F29SUM	store=c-ins.def	phase=s4	logical=27330445	phys=2457600	plan=278528	solid=143172	keyxz=143172	indep=417360	roots=2352572	roots_solid=139080	roots_indep=139080	delta=5494	meta=33141	dead=0	slack=17241	segs=49152	rest=0	contents=3	x_solid=17.17	x_keyxz=17.17
+F29COST	store=c-ins.def	stage=put	i=0	cpu=0.513	wall=0.384	write_bytes=29499392	passes=
+F29COST	store=c-ins.def	stage=optimize	i=0	cpu=2.109	wall=1.631	write_bytes=671744	passes=
+F29COST	store=c-ins.def	stage=maint	i=0	cpu=0.206	wall=0.212	write_bytes=2392064	passes=4
+F29COST	store=c-ins.def	stage=maint	i=1	cpu=0.003	wall=0.006	write_bytes=4096	passes=3
+F29COST	store=c-ins.def	stage=maint	i=2	cpu=0.001	wall=0.001	write_bytes=4096	passes=2
+F29COST	store=c-ins.def	stage=prune	i=0	cpu=0.000	wall=0.001	write_bytes=0	passes=
+F29COST	store=c-ins.def	stage=delete	i=0	cpu=0.000	wall=0.000	write_bytes=0	passes=
+F29SUM	store=c-repeat.def	phase=s1	logical=36533328	phys=23498752	plan=0	solid=4879108	keyxz=12647292	indep=34309872	roots=0	roots_solid=4685392	roots_indep=11467860	delta=0	meta=40960	dead=0	slack=0	segs=23457792	rest=0	contents=72	x_solid=4.82	x_keyxz=1.86
+F29SUM	store=c-repeat.def	phase=s2	logical=36533328	phys=13742080	plan=4988928	solid=4879108	keyxz=12647292	indep=34309872	roots=12584472	roots_solid=4685392	roots_indep=11467860	delta=620735	meta=93920	dead=0	slack=442953	segs=0	rest=0	contents=72	x_solid=2.82	x_keyxz=1.09
+F29SUM	store=c-repeat.def	phase=s3	logical=36533328	phys=13742080	plan=4988928	solid=4879108	keyxz=12647292	indep=34309872	roots=12584472	roots_solid=4685392	roots_indep=11467860	delta=620735	meta=93920	dead=0	slack=442953	segs=0	rest=0	contents=72	x_solid=2.82	x_keyxz=1.09
+F29SUM	store=c-repeat.def	phase=s4	logical=25214904	phys=13402112	plan=4988928	solid=4420432	keyxz=8678576	indep=23525232	roots=9226121	roots_solid=4217948	roots_indep=7870928	delta=429610	meta=76647	dead=3368911	slack=296727	segs=4096	rest=0	contents=48	x_solid=3.03	x_keyxz=1.54
+F29COST	store=c-repeat.def	stage=put	i=0	cpu=0.199	wall=0.237	write_bytes=23871488	passes=
+F29COST	store=c-repeat.def	stage=optimize	i=0	cpu=16.026	wall=8.900	write_bytes=7155712	passes=
+F29COST	store=c-repeat.def	stage=maint	i=0	cpu=0.131	wall=0.113	write_bytes=12681216	passes=5
+F29COST	store=c-repeat.def	stage=maint	i=1	cpu=0.005	wall=0.005	write_bytes=4096	passes=2
+F29COST	store=c-repeat.def	stage=maint	i=2	cpu=0.012	wall=0.015	write_bytes=4096	passes=3
+F29COST	store=c-repeat.def	stage=prune	i=0	cpu=0.000	wall=0.000	write_bytes=0	passes=
+F29COST	store=c-repeat.def	stage=delete	i=0	cpu=0.002	wall=0.004	write_bytes=69632	passes=

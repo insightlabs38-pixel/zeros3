@@ -1,0 +1,64 @@
+d-jquery default
+F29CODEC	s1	role=cdc	codec=1	n=7	stored=27080	logical=72624
+F29CODEC	s1	role=manifest	codec=0	n=79	stored=12915	logical=12915
+F29CODEC	s1	role=pin	codec=1	n=36	stored=745885	logical=2091874
+d-jquery deep
+F29CODEC	s1	role=cdc	codec=1	n=11	stored=123756	logical=374903
+F29CODEC	s1	role=manifest	codec=0	n=79	stored=12915	logical=12915
+F29CODEC	s1	role=pin	codec=1	n=14	stored=289939	logical=788925
+u-sqlite default
+F29CODEC	s1	role=pin	codec=1	n=124	stored=2624839	logical=10051584
+u-sqlite deep
+F29CODEC	s1	role=pin	codec=1	n=124	stored=2624839	logical=10051584
+u-ext4 default
+F29CODEC	s1	role=pin	codec=1	n=97	stored=3457552	logical=10884745
+u-ext4 deep
+F29CODEC	s1	role=pin	codec=1	n=97	stored=3457552	logical=10884745
+d-coll default
+F29CODEC	s1	role=cdc	codec=1	n=309	stored=1351265	logical=4743710
+F29CODEC	s1	role=cdc	codec=4	n=708	stored=336015	logical=1195084
+F29CODEC	s1	role=manifest	codec=0	n=48	stored=8712	logical=8712
+F29CODEC	s1	role=manifest	codec=4	n=1120	stored=85696	logical=95200
+F29CODEC	s1	role=other	codec=5	n=2	stored=32772	logical=32772
+F29CODEC	s1	role=pin	codec=1	n=20	stored=303482	logical=1069614
+d-coll deep
+F29CODEC	s1	role=cdc	codec=1	n=282	stored=1084440	logical=3765145
+F29CODEC	s1	role=cdc	codec=4	n=707	stored=366619	logical=1189784
+F29CODEC	s1	role=manifest	codec=0	n=44	stored=8064	logical=8064
+F29CODEC	s1	role=manifest	codec=4	n=1124	stored=85713	logical=95848
+F29CODEC	s1	role=other	codec=5	n=2	stored=32772	logical=32772
+F29CODEC	s1	role=pin	codec=1	n=20	stored=339547	logical=1205741
+d-wheelbin default
+F29CODEC	s1	role=cdc	codec=1	n=74	stored=2408415	logical=7853344
+F29CODEC	s1	role=pin	codec=1	n=20	stored=754358	logical=2504000
+d-wheelbin deep
+F29CODEC	s1	role=pin	codec=1	n=26	stored=831983	logical=2737048
+d-jquery cold
+F29CODEC	s1	role=cdc	codec=6	n=7	stored=3923	logical=72624
+F29CODEC	s1	role=delta	codec=0	n=63	stored=336800	logical=336800
+F29CODEC	s1	role=manifest	codec=0	n=79	stored=12915	logical=12915
+F29CODEC	s1	role=other	codec=7	n=2	stored=100000	logical=262148
+F29CODEC	s1	role=pin	codec=6	n=36	stored=495519	logical=2091874
+F29SNAP	s1	file=3687928	alloc=5656576	phys_noplan=1314816	plan_alloc=4341760	plan_file=2687166	manifests=79	chunk_refs=197	forms=map[delta:57 pin:15]
+u-sqlite cold
+F29CODEC	s1	role=delta	codec=0	n=154	stored=1526575	logical=1526575
+F29CODEC	s1	role=manifest	codec=0	n=12	stored=47124	logical=47124
+F29CODEC	s1	role=other	codec=7	n=2	stored=177046	logical=524284
+F29CODEC	s1	role=pin	codec=6	n=124	stored=1220931	logical=10051584
+F29CODEC	s1	role=unit	codec=0	n=12	stored=3744	logical=3744
+F29SNAP	s1	file=8293837	alloc=8617984	phys_noplan=3092480	plan_alloc=5525504	plan_file=5277523	manifests=12	chunk_refs=1282	forms=map[delta:11 pin:1]
+u-ext4 cold
+F29CODEC	s1	role=delta	codec=0	n=65	stored=858032	logical=858032
+F29CODEC	s1	role=manifest	codec=1	n=10	stored=34697	logical=70336
+F29CODEC	s1	role=other	codec=7	n=2	stored=218482	logical=524284
+F29CODEC	s1	role=pin	codec=1	n=3	stored=1392	logical=737004
+F29CODEC	s1	role=pin	codec=6	n=94	stored=2405766	logical=10147741
+F29SNAP	s1	file=4554585	alloc=4771840	phys_noplan=3612672	plan_alloc=1159168	plan_file=1005091	manifests=10	chunk_refs=1931	forms=map[delta:9 pin:1]
+d-coll cold
+F29CODEC	s1	role=cdc	codec=1	n=8	stored=2137	logical=6363
+F29CODEC	s1	role=cdc	codec=6	n=1009	stored=1236853	logical=5932431
+F29CODEC	s1	role=delta	codec=0	n=21	stored=117028	logical=117028
+F29CODEC	s1	role=manifest	codec=0	n=1168	stored=103912	logical=103912
+F29CODEC	s1	role=other	codec=7	n=2	stored=174282	logical=524284
+F29CODEC	s1	role=pin	codec=6	n=20	stored=236434	logical=1069614
+F29SNAP	s1	file=3936595	alloc=7618560	phys_noplan=2301952	plan_alloc=5316608	plan_file=1756808	manifests=1168	chunk_refs=1254	forms=map[delta:16 pin:8]
