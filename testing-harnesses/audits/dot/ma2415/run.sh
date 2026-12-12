@@ -16,11 +16,12 @@ test "$(cat ma2412/run.exit)" = 0
 python3 ma2411/generate.py ma2415/src/zeros3.go
 python3 ma2412/generate.py ma2415/src/zeros3.go
 python3 ma2412/generate-test.py ma2408/ma2408_test.go ma2415/src/ma2412_test.go
+python3 ma2411/generate-test.py "$base/zeros3.go" ma2408/ma2408_test.go ma2415/src/ma2411_test.go
 cp ma2415/ma2415_test.go ma2415/src/
-gofmt -w ma2415/src/{zeros3,ma2412_test,ma2415_test}.go
+gofmt -w ma2415/src/{zeros3,ma2411_test,ma2412_test,ma2415_test}.go
 cd ma2415/src
 export LR631_CORPUS="$PWD/../../lr621/corpus"
-export AUDIT_INPUT_KEY="$(go version);$(sha256sum zeros3.go ma2412_test.go ma2415_test.go);$GOMAXPROCS"
+export AUDIT_INPUT_KEY="$(go version);$(sha256sum zeros3.go ma2411_test.go ma2412_test.go ma2415_test.go);$GOMAXPROCS"
 run_phase full ../raw/native.log go test -short -v -run '^TestMA2415ScheduledWriterWait$' -count=1 -timeout=120s
 grep -q '^--- PASS: TestMA2415ScheduledWriterWait' ../raw/native.log
 printf '0\n' >../run.exit
