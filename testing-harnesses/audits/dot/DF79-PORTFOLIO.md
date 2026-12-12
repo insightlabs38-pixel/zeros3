@@ -6,7 +6,8 @@ Pin: `research/next` DF79 close `22ab85f50dd6e1d7c6a92a99bb0d6b90ff62caf1`; `zer
 
 ## Qualified integration points
 
-- **Start here: [MA1831 combined storage carry patch](MA1831/)**. Integrates MA1808, MA1821, MA1824, MA1826, and MA1827 with one stamp. Twelve focused tests, eleven race checks, amd64/arm64. Do not apply the overlapping standalone patches below as well.
+- **Start here: [MA1851 combined raw and plain carry patch](MA1851/)** supersedes the overlapping carry components with one stamp. Seventeen focused tests, sixteen race checks, both Linux builds. [MA1861 independent A/B](MA1861/) matched physical pack digests and signed ranges across four layouts.
+- **Earlier [MA1831 combined storage carry patch](MA1831/)** integrates MA1808, MA1821, MA1824, MA1826, and MA1827 with one stamp. Twelve focused tests, eleven race checks, amd64/arm64. Do not apply the overlapping standalone patches below as well.
 
 - [MA1808 early bundle](MA1808/): ready CAS shards, unified writer buffer ownership, stable capped repack ranking, explicit raw staging-budget planning. Ten focused tests, nine race checks, amd64/arm64.
 - [MA1821 carry bundle](MA1821/): private exclusive raw-stage descriptors, borrowed candidate batches, scoped carry workspace reuse. Eight focused tests, seven race checks, amd64/arm64.

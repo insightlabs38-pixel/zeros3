@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Reproduce the selected published DF79 experiment in a new private directory.
 set -euo pipefail
-usage() { echo "usage: $0 REPO AUDIT_REF WORK_DIR {storage|plain|preset|raw|coverage} [--prepare-only]" >&2; exit 2; }
+usage() { echo "usage: $0 REPO AUDIT_REF WORK_DIR {storage|plain|preset|raw|coverage|combined} [--prepare-only]" >&2; exit 2; }
 [[ $# == 4 || $# == 5 ]] || usage
 repo="$(realpath "$1")"; audit="$2"; work="$(realpath -m "$3")"; mode="$4"; action="${5:-run}"
 [[ "$action" == run || "$action" == --prepare-only ]] || usage
-[[ "$mode" == storage || "$mode" == plain || "$mode" == preset || "$mode" == raw || "$mode" == coverage ]] || usage
+[[ "$mode" == storage || "$mode" == plain || "$mode" == preset || "$mode" == raw || "$mode" == coverage || "$mode" == combined ]] || usage
 [[ ! -e "$work" ]] || { echo "work directory already exists" >&2; exit 2; }
 base=22ab85f50dd6e1d7c6a92a99bb0d6b90ff62caf1
 blob=5823528b8c2670ef6a7b602fae92f91b3bad5fd9
@@ -37,6 +37,15 @@ case "$mode" in
   read_audit MA1839/df79-plain-carry-decode-scratch.patch | patch --batch --fuzz=0 -p1
   read_audit MA1839/ma1839_test.go >ma1839_test.go
   run='^Test(MA1839PlainCarryAuthentic|DF47PlainCarry|DF47RawCarry|P3_RepackPipelineWritesIdenticalPacks|DF45ProducerIdentity)$'
+  ;;
+ combined)
+  read_audit MA1851/df79-combined-raw-and-plain-carry.patch | patch --batch --fuzz=0 -p1
+  for test in ma1792 ma1802 ma1806 ma1816 ma1818 ma1824 ma1826 ma1827_native ma1827;do
+   read_audit "MA1831/${test}_test.go" >"${test}_test.go"
+  done
+  read_audit MA1855/ma1855_test.go >ma1855_test.go
+  read_audit MA1839/ma1839_test.go >ma1839_test.go
+  run='^Test(MA1855BorrowedWindowsAcrossOutputs|MA1838RawCapacityBound|MA1839PlainCarryAuthentic|DF47PlainCarry|DF47RawCarry|MA1792TxnConcurrentOwnedBuffers|MA1802ScopedRawStageFit|MA1806BoundedMaintenanceNative|MA1816BatchViewsIdentical|MA1818ScopedRawCarryWorkspace|MA1824ExclusiveOutsideCopiesRetained|MA1826RawVerificationScratch|MA1827LocatorArenaMatches|MA1827NativeLocatorArena|DF20OnlineCompactionShardReadiness|P3_RepackPipelineWritesIdenticalPacks|DF45ProducerIdentity)$'
   ;;
  raw)
   read_audit MA1855/df79-exclusive-hot-serial-and-parallel-stage.patch | patch --batch --fuzz=0 -p1

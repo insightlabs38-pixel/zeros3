@@ -13,7 +13,7 @@ git show origin/audit/dot:testing-harnesses/audits/dot/reproduce-df79.sh > /tmp/
 bash /tmp/reproduce-df79.sh "$PWD" origin/audit/dot /path/to/new-work storage
 ```
 
-Targets: `storage` runs MA1831's combined carry checks; `plain` runs
+Targets: `combined` runs MA1851, the current integrated carry patch; `storage` runs its earlier MA1831 checkpoint; `plain` runs
 MA1839's compressed carry checks; `preset` recreates and runs MA1840's
 three-arm actual preset consolidation benchmark. `raw` reproduces
 MA1855's standalone staging patch and `coverage` reproduces MA1850's
@@ -25,7 +25,7 @@ It never switches the supplied checkout, rewrites an existing workspace,
 publishes a commit, or touches the repository's live branch. It verifies
 the original engine blob, regenerates and checks the LR596 corpus, and
 either applies the selected standalone patch with zero fuzz or generates
-the test-only engine. All five preparation modes was tested
+the test-only engine. All six preparation modes was tested
 from fresh, fetched read-only refs and reconstructed byte-identical
 engine sources from the original runs. Preparation is not a fresh
 test or build result; the original receipts are in the audit folders.
