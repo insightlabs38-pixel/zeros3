@@ -1,0 +1,112 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -53002,43 +53002,85 @@
+ 	return total.Load(), errors.Join(errs...)
+ }
+ 
++// tailWriter hashes the entire stream and retains a bounded suffix only for
++// bundle trailers. pack verification uses the hash directly.
+ type tailWriter struct {
+-	h    hash.Hash
+-	tail []byte
+-	max  int
++	h                hash.Hash
++	ring             []byte
++	pos, kept, limit int
+ }
+ 
+ func (w *tailWriter) Write(p []byte) (int, error) {
+ 	w.h.Write(p)
+-	w.tail = append(w.tail, p...)
+-	if len(w.tail) > 2*w.max {
+-		w.tail = append(w.tail[:0], w.tail[len(w.tail)-w.max:]...)
++	n := len(p)
++	if n == 0 || w.limit == 0 {
++		return n, nil
+ 	}
+-	return len(p), nil
++	if w.ring == nil {
++		w.ring = make([]byte, w.limit)
++	}
++	if n >= len(w.ring) {
++		copy(w.ring, p[n-len(w.ring):])
++		w.pos, w.kept = 0, len(w.ring)
++		return n, nil
++	}
++	k := copy(w.ring[w.pos:], p)
++	copy(w.ring, p[k:])
++	w.pos = (w.pos + n) % len(w.ring)
++	w.kept = min(w.kept+n, len(w.ring))
++	return n, nil
++}
++
++// suffix returns the n retained bytes immediately before skip trailing bytes.
++// The caller bounds both against kept before requesting any slice.
++func (w *tailWriter) suffix(n, skip int) []byte {
++	if n == 0 {
++		return nil
++	}
++	end := (w.pos + len(w.ring) - skip) % len(w.ring)
++	start := (end + len(w.ring) - n) % len(w.ring)
++	if n <= len(w.ring)-start {
++		return w.ring[start : start+n]
++	}
++	out := make([]byte, n)
++	k := copy(out, w.ring[start:])
++	copy(out[k:], w.ring)
++	return out
+ }
+ 
+ func verifyRemoteObject(ctx context.Context, rs *remoteStore, key string, o *imageObject) error {
+-	var w *tailWriter
+-	err := rs.stream(ctx, key, o.entry.Size, func() io.Writer { w = &tailWriter{h: sha256.New(), max: 1 << 20}; return w })
++	var h hash.Hash
++	var w tailWriter
++	err := rs.stream(ctx, key, o.entry.Size, func() io.Writer {
++		h = sha256.New()
++		if o.entry.Kind != 2 {
++			return h
++		}
++		w = tailWriter{h: h, limit: int(max(0, min(o.entry.Size, 1<<20)))}
++		return &w
++	})
+ 	if err != nil {
+ 		return fmt.Errorf("remote object %s: %w", key, err)
+ 	}
+-	if !bytes.Equal(w.h.Sum(nil), o.entry.SHA256[:]) {
++	if !bytes.Equal(h.Sum(nil), o.entry.SHA256[:]) {
+ 		return fmt.Errorf("remote object %s has a different SHA-256 than its sidecars record", key)
+ 	}
+ 	if o.entry.Kind != 2 {
+ 		return nil
+ 	}
+-	t := w.tail[max(0, len(w.tail)-w.max):]
+-	if len(t) < 16 || string(t[len(t)-8:]) != remoteBundleMagic {
++	if w.kept < 16 {
++		return fmt.Errorf("remote bundle %s has no trailer", key)
++	}
++	footer := w.suffix(16, 0)
++	if string(footer[8:]) != remoteBundleMagic {
+ 		return fmt.Errorf("remote bundle %s has no trailer", key)
+ 	}
+-	n := binary.LittleEndian.Uint64(t[len(t)-16 : len(t)-8])
+-	if n > uint64(len(t)-16) {
++	n := binary.LittleEndian.Uint64(footer[:8])
++	if n > uint64(w.kept-16) {
+ 		return fmt.Errorf("remote bundle %s: trailer exceeds the bytes read", key)
+ 	}
+ 	var tr remoteBundleTrailer
+-	if err := json.Unmarshal(t[len(t)-16-int(n):len(t)-16], &tr); err != nil {
++	if err := json.Unmarshal(w.suffix(int(n), 16), &tr); err != nil {
+ 		return fmt.Errorf("remote bundle %s: trailer: %w", key, err)
+ 	}
+ 	for _, m := range o.members {
+@@ -105916,7 +105958,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1f22c2ed799a891ce982ca1ca1291701b654ff65c1ce12182f549619663dda5e"
++const rgProducerSource = "d4a4f3137355e2668ae4b8027215134053a7774a11aecd8145c6c6e79b997bda"
+ 
+ // END rgProducerSource
+ 
