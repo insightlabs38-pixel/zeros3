@@ -1,0 +1,40 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -34420,12 +34420,25 @@
+ // ETag, and single-PUT objects are entirely unaffected by this function.
+ func multipartETag(parts []*multipartPart) (string, error) {
+ 	h := md5.New() //nolint:gosec // S3-compatible multipart ETag construction, not a security use of MD5.
++	// Reuse bounded scratch and hash groups of whole binary part tags.
++	var block [16 * md5.Size]byte
++	used := 0
+ 	for _, p := range parts {
+-		raw, err := hex.DecodeString(p.etag)
+-		if err != nil || len(raw) != md5.Size {
++		if len(p.etag) != 2*md5.Size {
+ 			return "", fmt.Errorf("multipart: part %d has a malformed stored etag", p.partNumber)
+ 		}
+-		h.Write(raw)
++		n, e := hex.Decode(block[used:used+md5.Size], []byte(p.etag))
++		if e != nil || n != md5.Size {
++			return "", fmt.Errorf("multipart: part %d has a malformed stored etag", p.partNumber)
++		}
++		used += md5.Size
++		if used == len(block) {
++			h.Write(block[:used])
++			used = 0
++		}
++	}
++	if used > 0 {
++		h.Write(block[:used])
+ 	}
+ 	return hex.EncodeToString(h.Sum(nil)) + "-" + strconv.Itoa(len(parts)), nil
+ }
+@@ -108120,7 +108133,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "ba57d49a624e83377ba3bf23aaeb125304329ba4b826f3c2e29f0de0576eb11d"
++const rgProducerSource = "bec30ead3c18803a6a0cd157782f86b1eda5e87c84c66d1c4acb7fdb3ad4e166"
+ 
+ // END rgProducerSource
+ 
