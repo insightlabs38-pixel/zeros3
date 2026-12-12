@@ -1,0 +1,68 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -102946,6 +102946,7 @@
+ 	if region {
+ 		feats, lvls = make([][]rsFeat, len(g.nodes)), make([]uint8, len(g.nodes))
+ 	}
++	var regionBuffer []byte
+ 	tx := time.Now()
+ 	for _, v := range eligible {
+ 		if err := ctx.Err(); err != nil {
+@@ -103000,7 +103001,10 @@
+ 			var sk []uint64
+ 			var err error
+ 			if region {
+-				sk, feats[v], lvls[v], err = pol.Region.sketchFeaturesAt(r, nd.size, 16)
++				if regionBuffer == nil {
++					regionBuffer = make([]byte, rsStreamBufferBytes)
++				}
++				sk, feats[v], lvls[v], err = pol.Region.sketchFeaturesAtBuffer(r, nd.size, 16, regionBuffer)
+ 			} else {
+ 				sk, err = authSketchAt(r, nd.size, 16)
+ 			}
+@@ -105916,7 +105920,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1f22c2ed799a891ce982ca1ca1291701b654ff65c1ce12182f549619663dda5e"
++const rgProducerSource = "54780ae428b1d867116ec780b8841da62430899224b6f607f0c2caa77037cd0b"
+ 
+ // END rgProducerSource
+ 
+@@ -107663,6 +107667,12 @@
+ 	lvl0 := p.level(int64(len(b)))
+ 	const slice = 4 << 20
+ 	parts := (n + slice - 1) / slice
++	if parts == 1 {
++		// Keep the same single-part cap and avoid scheduling a worker
++		// or copying the only slice of fingerprints before normalization.
++		level := lvl0
++		return rsNorm(rsScan(nil, b, 0, n, 0, &level, 2*p.MaxFeat+64), level), level
++	}
+ 	outs := make([][]rsFeat, parts)
+ 	lvls := make([]uint8, parts)
+ 	var wg sync.WaitGroup
+@@ -107682,14 +107692,22 @@
+ }
+ 
+ // sketchFeaturesAt streams a content once for both its B6 sketch (bottom-k) and its fingerprints.
++const rsStreamBufferBytes = rsWindow - 1 + 1<<20
++
+ func (p rsParams) sketchFeaturesAt(r io.ReaderAt, size int64, k int) ([]uint64, []rsFeat, uint8, error) {
++	return p.sketchFeaturesAtBuffer(r, size, k, make([]byte, rsStreamBufferBytes))
++}
++
++// buf is private to this call while its contents are scanned. Only
++// values, never buffer slices, are retained in the returned features.
++func (p rsParams) sketchFeaturesAtBuffer(r io.ReaderAt, size int64, k int, buf []byte) ([]uint64, []rsFeat, uint8, error) {
+ 	sk := authSketch{k: k}
+ 	var ring [xdWindow]byte
+ 	var h uint64
+ 	n := 0
+ 	lvl := p.level(size)
+ 	var fs []rsFeat
+-	buf := make([]byte, rsWindow-1+1<<20)
++
+ 	tail := 0
+ 	for off := int64(0); off < size; {
+ 		m, err := r.ReadAt(buf[tail:tail+int(min(1<<20, size-off))], off)
