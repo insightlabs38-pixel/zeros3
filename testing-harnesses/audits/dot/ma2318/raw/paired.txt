@@ -1,0 +1,108 @@
+nginx-1.28.3.tar.gz 4k 2097152
+ waves 0..0 arm=0 peak_charge=0 gets:1.000/1.000 bytes:1.000/1.000 cpu:1.000/0.914 wall:1.000/1.002
+ waves 0..0 arm=1 peak_charge=160512 gets:1.000/1.000 bytes:1.000/1.000 cpu:1.035/1.050 wall:1.010/1.012
+ waves 1..1 arm=0 peak_charge=0 gets:1.000/1.000 bytes:1.000/1.000 cpu:1.000/0.902 wall:1.000/0.903
+ waves 1..1 arm=1 peak_charge=160512 gets:0.000/0.000 bytes:0.000/0.000 cpu:0.295/0.269 wall:0.276/0.256
+ waves 2..4 arm=0 peak_charge=0 gets:abs 0/0/abs 0/0 bytes:abs 0/0/abs 0/0 cpu:1.000/1.070 wall:1.000/1.063
+ waves 2..4 arm=1 peak_charge=160512 gets:abs 0/0/abs 0/0 bytes:abs 0/0/abs 0/0 cpu:0.353/0.318 wall:0.357/0.322
+ waves 0..4 arm=0 peak_charge=0 gets:1.000/1.000 bytes:1.000/1.000 cpu:1.000/1.084 wall:1.000/1.099
+ waves 0..4 arm=1 peak_charge=160512 gets:0.846/0.846 bytes:0.887/0.887 cpu:0.467/0.439 wall:0.576/0.588
+nginx-1.28.3.tar.gz 4k 8388608
+ waves 0..0 arm=0 peak_charge=0 gets:1.000/1.000 bytes:1.000/1.000 cpu:1.000/1.080 wall:1.000/1.006
+ waves 0..0 arm=1 peak_charge=160512 gets:1.000/1.000 bytes:1.000/1.000 cpu:0.977/0.985 wall:0.988/1.000
+ waves 1..1 arm=0 peak_charge=0 gets:1.000/1.000 bytes:1.000/1.000 cpu:1.000/1.105 wall:1.000/1.150
+ waves 1..1 arm=1 peak_charge=160512 gets:0.000/0.000 bytes:0.000/0.000 cpu:0.088/0.119 wall:0.073/0.100
+ waves 2..4 arm=0 peak_charge=0 gets:abs 0/0/abs 0/0 bytes:abs 0/0/abs 0/0 cpu:1.000/1.081 wall:1.000/1.085
+ waves 2..4 arm=1 peak_charge=160512 gets:abs 0/0/abs 0/0 bytes:abs 0/0/abs 0/0 cpu:0.203/0.261 wall:0.202/0.263
+ waves 0..4 arm=0 peak_charge=0 gets:1.000/1.000 bytes:1.000/1.000 cpu:1.000/1.087 wall:1.000/1.028
+ waves 0..4 arm=1 peak_charge=160512 gets:0.846/0.846 bytes:0.887/0.887 cpu:0.505/0.549 wall:0.690/0.715
+nginx-1.28.3.tar.gz bursty 2097152
+ waves 0..0 arm=0 peak_charge=0 gets:1.000/1.000 bytes:1.000/1.000 cpu:1.000/1.027 wall:1.000/0.998
+ waves 0..0 arm=1 peak_charge=160512 gets:1.000/1.000 bytes:1.000/1.000 cpu:1.014/1.041 wall:1.001/0.999
+ waves 1..1 arm=0 peak_charge=0 gets:1.000/1.000 bytes:1.000/1.000 cpu:1.000/0.933 wall:1.000/0.916
+ waves 1..1 arm=1 peak_charge=173184 gets:0.600/0.600 bytes:0.636/0.636 cpu:0.698/0.618 wall:0.674/0.617
+ waves 2..4 arm=0 peak_charge=0 gets:1.000/1.000 bytes:1.000/1.000 cpu:1.000/1.117 wall:1.000/1.118
+ waves 2..4 arm=1 peak_charge=206976 gets:1.000/1.000 bytes:1.000/1.000 cpu:0.571/0.638 wall:0.572/0.639
+ waves 0..4 arm=0 peak_charge=0 gets:1.000/1.000 bytes:1.000/1.000 cpu:1.000/1.086 wall:1.000/1.050
+ waves 0..4 arm=1 peak_charge=206976 gets:0.927/0.927 bytes:0.947/0.947 cpu:0.720/0.721 wall:0.772/0.791
+nginx-1.28.3.tar.gz bursty 8388608
+ waves 0..0 arm=0 peak_charge=0 gets:1.000/1.000 bytes:1.000/1.000 cpu:1.000/0.914 wall:1.000/0.993
+ waves 0..0 arm=1 peak_charge=160512 gets:1.000/1.000 bytes:1.000/1.000 cpu:1.105/1.050 wall:1.000/0.993
+ waves 1..1 arm=0 peak_charge=0 gets:1.000/1.000 bytes:1.000/1.000 cpu:1.000/0.873 wall:1.000/0.888
+ waves 1..1 arm=1 peak_charge=174223 gets:0.600/0.600 bytes:0.636/0.636 cpu:0.541/0.472 wall:0.634/0.563
+ waves 2..4 arm=0 peak_charge=0 gets:1.000/1.000 bytes:1.000/1.000 cpu:1.000/0.909 wall:1.000/0.912
+ waves 2..4 arm=1 peak_charge=203791 gets:1.000/1.000 bytes:1.000/1.000 cpu:0.843/0.766 wall:0.839/0.766
+ waves 0..4 arm=0 peak_charge=0 gets:1.000/1.000 bytes:1.000/1.000 cpu:1.000/0.808 wall:1.000/0.945
+ waves 0..4 arm=1 peak_charge=203791 gets:0.927/0.927 bytes:0.947/0.947 cpu:0.852/0.766 wall:0.900/0.850
+nginx-1.28.3.tar.gz rotated-4k 2097152
+ waves 0..0 arm=0 peak_charge=0 gets:1.000/1.000 bytes:1.000/1.000 cpu:1.000/1.942 wall:1.000/1.404
+ waves 0..0 arm=1 peak_charge=160512 gets:1.000/1.000 bytes:1.000/1.000 cpu:0.554/0.939 wall:0.692/0.988
+ waves 1..1 arm=0 peak_charge=0 gets:1.000/1.000 bytes:1.000/1.000 cpu:1.000/1.268 wall:1.000/1.339
+ waves 1..1 arm=1 peak_charge=190080 gets:1.000/1.000 bytes:1.000/1.000 cpu:0.827/1.031 wall:0.806/1.030
+ waves 2..4 arm=0 peak_charge=0 gets:1.000/1.000 bytes:1.000/1.000 cpu:1.000/1.102 wall:1.000/1.105
+ waves 2..4 arm=1 peak_charge=257664 gets:1.000/1.000 bytes:1.000/1.000 cpu:0.897/0.992 wall:0.899/0.993
+ waves 0..4 arm=0 peak_charge=0 gets:1.000/1.000 bytes:1.000/1.000 cpu:1.000/1.230 wall:1.000/1.223
+ waves 0..4 arm=1 peak_charge=257664 gets:1.000/1.000 bytes:1.000/1.000 cpu:0.891/0.987 wall:0.862/0.990
+nginx-1.28.3.tar.gz rotated-4k 8388608
+ waves 0..0 arm=0 peak_charge=0 gets:1.000/1.000 bytes:1.000/1.000 cpu:1.000/0.941 wall:1.000/0.994
+ waves 0..0 arm=1 peak_charge=160512 gets:1.000/1.000 bytes:1.000/1.000 cpu:0.953/0.957 wall:0.996/0.978
+ waves 1..1 arm=0 peak_charge=0 gets:1.000/1.000 bytes:1.000/1.000 cpu:1.000/1.053 wall:1.000/0.960
+ waves 1..1 arm=1 peak_charge=190080 gets:1.000/1.000 bytes:1.000/1.000 cpu:0.935/0.984 wall:0.997/0.957
+ waves 2..4 arm=0 peak_charge=0 gets:1.000/1.000 bytes:1.000/1.000 cpu:1.000/0.971 wall:1.000/0.993
+ waves 2..4 arm=1 peak_charge=253440 gets:1.000/1.000 bytes:1.000/1.000 cpu:1.049/1.019 wall:1.061/1.053
+ waves 0..4 arm=0 peak_charge=0 gets:1.000/1.000 bytes:1.000/1.000 cpu:1.000/1.024 wall:1.000/0.995
+ waves 0..4 arm=1 peak_charge=253440 gets:1.000/1.000 bytes:1.000/1.000 cpu:0.955/1.009 wall:1.011/1.006
+zstd-1.5.7.tar.gz 4k 2097152
+ waves 0..0 arm=0 peak_charge=0 gets:1.000/1.000 bytes:1.000/1.000 cpu:1.000/1.154 wall:1.000/1.018
+ waves 0..0 arm=1 peak_charge=169088 gets:1.000/1.000 bytes:1.000/1.000 cpu:1.065/1.055 wall:1.007/1.007
+ waves 1..1 arm=0 peak_charge=0 gets:1.000/1.000 bytes:1.000/1.000 cpu:1.000/1.075 wall:1.000/0.899
+ waves 1..1 arm=1 peak_charge=169088 gets:0.200/0.200 bytes:0.310/0.310 cpu:0.184/0.201 wall:0.352/0.316
+ waves 2..4 arm=0 peak_charge=0 gets:abs 0/0/abs 0/0 bytes:abs 0/0/abs 0/0 cpu:1.000/0.991 wall:1.000/0.994
+ waves 2..4 arm=1 peak_charge=169088 gets:abs 0/0/abs 0/0 bytes:abs 0/0/abs 0/0 cpu:0.221/0.208 wall:0.229/0.215
+ waves 0..4 arm=0 peak_charge=0 gets:1.000/1.000 bytes:1.000/1.000 cpu:1.000/1.014 wall:1.000/1.015
+ waves 0..4 arm=1 peak_charge=169088 gets:0.765/0.765 bytes:0.811/0.811 cpu:0.362/0.396 wall:0.556/0.578
+zstd-1.5.7.tar.gz 4k 8388608
+ waves 0..0 arm=0 peak_charge=0 gets:1.000/1.000 bytes:1.000/1.000 cpu:1.000/1.058 wall:1.000/1.008
+ waves 0..0 arm=1 peak_charge=169088 gets:1.000/1.000 bytes:1.000/1.000 cpu:0.937/1.011 wall:0.997/0.998
+ waves 1..1 arm=0 peak_charge=0 gets:1.000/1.000 bytes:1.000/1.000 cpu:1.000/1.050 wall:1.000/1.016
+ waves 1..1 arm=1 peak_charge=169088 gets:0.200/0.200 bytes:0.310/0.310 cpu:0.100/0.098 wall:0.350/0.354
+ waves 2..4 arm=0 peak_charge=0 gets:1.000/1.000 bytes:1.000/1.000 cpu:1.000/1.032 wall:1.000/1.046
+ waves 2..4 arm=1 peak_charge=169088 gets:0.000/0.000 bytes:0.000/0.000 cpu:0.161/0.147 wall:0.152/0.138
+ waves 0..4 arm=0 peak_charge=0 gets:1.000/1.000 bytes:1.000/1.000 cpu:1.000/1.020 wall:1.000/1.011
+ waves 0..4 arm=1 peak_charge=169088 gets:0.754/0.754 bytes:0.803/0.803 cpu:0.421/0.431 wall:0.686/0.685
+zstd-1.5.7.tar.gz bursty 2097152
+ waves 0..0 arm=0 peak_charge=0 gets:1.000/1.000 bytes:1.000/1.000 cpu:1.000/1.006 wall:1.000/0.994
+ waves 0..0 arm=1 peak_charge=169088 gets:1.000/1.000 bytes:1.000/1.000 cpu:1.037/0.991 wall:1.000/0.998
+ waves 1..1 arm=0 peak_charge=0 gets:1.000/1.000 bytes:1.000/1.000 cpu:1.000/0.914 wall:1.000/0.948
+ waves 1..1 arm=1 peak_charge=202880 gets:0.682/0.682 bytes:0.690/0.690 cpu:0.601/0.558 wall:0.730/0.713
+ waves 2..4 arm=0 peak_charge=0 gets:1.000/1.000 bytes:1.000/1.000 cpu:1.000/1.046 wall:1.000/1.014
+ waves 2..4 arm=1 peak_charge=241806 gets:0.917/0.917 bytes:0.929/0.929 cpu:0.651/0.658 wall:0.665/0.691
+ waves 0..4 arm=0 peak_charge=0 gets:1.000/1.000 bytes:1.000/1.000 cpu:1.000/0.979 wall:1.000/0.987
+ waves 0..4 arm=1 peak_charge=241806 gets:0.902/0.902 bytes:0.916/0.916 cpu:0.716/0.698 wall:0.814/0.827
+zstd-1.5.7.tar.gz bursty 8388608
+ waves 0..0 arm=0 peak_charge=0 gets:1.000/1.000 bytes:1.000/1.000 cpu:1.000/1.080 wall:1.000/0.998
+ waves 0..0 arm=1 peak_charge=169088 gets:1.000/1.000 bytes:1.000/1.000 cpu:1.047/0.880 wall:1.005/0.999
+ waves 1..1 arm=0 peak_charge=0 gets:1.000/1.000 bytes:1.000/1.000 cpu:1.000/1.038 wall:1.000/0.996
+ waves 1..1 arm=1 peak_charge=204619 gets:0.682/0.682 bytes:0.690/0.690 cpu:0.572/0.581 wall:0.726/0.720
+ waves 2..4 arm=0 peak_charge=0 gets:1.000/1.000 bytes:1.000/1.000 cpu:1.000/0.935 wall:1.000/0.922
+ waves 2..4 arm=1 peak_charge=225739 gets:0.917/0.917 bytes:0.929/0.929 cpu:0.926/0.744 wall:0.968/0.799
+ waves 0..4 arm=0 peak_charge=0 gets:1.000/1.000 bytes:1.000/1.000 cpu:1.000/1.015 wall:1.000/0.975
+ waves 0..4 arm=1 peak_charge=225739 gets:0.902/0.902 bytes:0.916/0.916 cpu:0.905/0.714 wall:0.934/0.873
+zstd-1.5.7.tar.gz rotated-4k 2097152
+ waves 0..0 arm=0 peak_charge=0 gets:1.000/1.000 bytes:1.000/1.000 cpu:1.000/0.957 wall:1.000/1.008
+ waves 0..0 arm=1 peak_charge=169088 gets:1.000/1.000 bytes:1.000/1.000 cpu:1.074/1.027 wall:0.996/1.004
+ waves 1..1 arm=0 peak_charge=0 gets:1.000/1.000 bytes:1.000/1.000 cpu:1.000/0.962 wall:1.000/0.950
+ waves 1..1 arm=1 peak_charge=249344 gets:1.000/1.000 bytes:1.000/1.000 cpu:1.028/0.992 wall:1.044/0.966
+ waves 2..4 arm=0 peak_charge=0 gets:1.000/1.000 bytes:1.000/1.000 cpu:1.000/0.959 wall:1.000/0.991
+ waves 2..4 arm=1 peak_charge=262016 gets:1.000/1.000 bytes:1.000/1.000 cpu:0.982/0.856 wall:0.979/0.856
+ waves 0..4 arm=0 peak_charge=0 gets:1.000/1.000 bytes:1.000/1.000 cpu:1.000/0.946 wall:1.000/0.993
+ waves 0..4 arm=1 peak_charge=262016 gets:1.000/1.000 bytes:1.000/1.000 cpu:1.011/0.869 wall:0.991/0.923
+zstd-1.5.7.tar.gz rotated-4k 8388608
+ waves 0..0 arm=0 peak_charge=0 gets:1.000/1.000 bytes:1.000/1.000 cpu:1.000/1.142 wall:1.000/1.000
+ waves 0..0 arm=1 peak_charge=169088 gets:1.000/1.000 bytes:1.000/1.000 cpu:0.873/1.006 wall:1.005/1.002
+ waves 1..1 arm=0 peak_charge=0 gets:1.000/1.000 bytes:1.000/1.000 cpu:1.000/1.183 wall:1.000/0.945
+ waves 1..1 arm=1 peak_charge=249344 gets:1.000/1.000 bytes:1.000/1.000 cpu:1.155/0.999 wall:1.004/0.880
+ waves 2..4 arm=0 peak_charge=0 gets:1.000/1.000 bytes:1.000/1.000 cpu:1.000/1.076 wall:1.000/1.019
+ waves 2..4 arm=1 peak_charge=262016 gets:1.000/1.000 bytes:1.000/1.000 cpu:1.156/1.181 wall:1.096/1.097
+ waves 0..4 arm=0 peak_charge=0 gets:1.000/1.000 bytes:1.000/1.000 cpu:1.000/1.122 wall:1.000/0.992
+ waves 0..4 arm=1 peak_charge=262016 gets:1.000/1.000 bytes:1.000/1.000 cpu:1.070/1.082 wall:1.033/1.002
