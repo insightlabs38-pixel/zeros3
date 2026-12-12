@@ -1,0 +1,90 @@
+=== RUN   TestMA1942CatalogGroupedRead
+=== RUN   TestMA1942CatalogGroupedRead/ssa.tar
+    ma1942_test.go:170: MA1942 row corpus=ssa.tar lane=derived mode=0 rep=0 rows=3098 calls=3098 returned=136312 cpu_ns=1441000 wall_ns=1072666 alloc=77696
+    ma1942_test.go:170: MA1942 row corpus=ssa.tar lane=derived mode=1 rep=0 rows=3098 calls=2624 returned=1845756 cpu_ns=1630000 wall_ns=1063623 alloc=77696
+    ma1942_test.go:170: MA1942 row corpus=ssa.tar lane=derived mode=2 rep=0 rows=3098 calls=2692 returned=277508 cpu_ns=878000 wall_ns=774116 alloc=77696
+    ma1942_test.go:170: MA1942 row corpus=ssa.tar lane=derived mode=3 rep=0 rows=3098 calls=2785 returned=151492 cpu_ns=958000 wall_ns=849760 alloc=77696
+    ma1942_test.go:170: MA1942 row corpus=ssa.tar lane=derived mode=1 rep=1 rows=3098 calls=2624 returned=1845756 cpu_ns=884000 wall_ns=778623 alloc=77696
+    ma1942_test.go:170: MA1942 row corpus=ssa.tar lane=derived mode=2 rep=1 rows=3098 calls=2692 returned=277508 cpu_ns=947000 wall_ns=824072 alloc=77696
+    ma1942_test.go:170: MA1942 row corpus=ssa.tar lane=derived mode=3 rep=1 rows=3098 calls=2785 returned=151492 cpu_ns=791000 wall_ns=752724 alloc=77696
+    ma1942_test.go:170: MA1942 row corpus=ssa.tar lane=derived mode=0 rep=1 rows=3098 calls=3098 returned=136312 cpu_ns=825000 wall_ns=798974 alloc=77696
+    ma1942_test.go:170: MA1942 row corpus=ssa.tar lane=derived mode=2 rep=2 rows=3098 calls=2692 returned=277508 cpu_ns=793000 wall_ns=787998 alloc=77696
+    ma1942_test.go:170: MA1942 row corpus=ssa.tar lane=derived mode=3 rep=2 rows=3098 calls=2785 returned=151492 cpu_ns=804000 wall_ns=801778 alloc=77696
+    ma1942_test.go:170: MA1942 row corpus=ssa.tar lane=derived mode=0 rep=2 rows=3098 calls=3098 returned=136312 cpu_ns=834000 wall_ns=803891 alloc=77696
+    ma1942_test.go:170: MA1942 row corpus=ssa.tar lane=derived mode=1 rep=2 rows=3098 calls=2624 returned=1845756 cpu_ns=786000 wall_ns=783330 alloc=77696
+    ma1942_test.go:170: MA1942 row corpus=ssa.tar lane=derived mode=3 rep=3 rows=3098 calls=2785 returned=151492 cpu_ns=740000 wall_ns=735629 alloc=77696
+    ma1942_test.go:170: MA1942 row corpus=ssa.tar lane=derived mode=0 rep=3 rows=3098 calls=3098 returned=136312 cpu_ns=892000 wall_ns=888509 alloc=77696
+    ma1942_test.go:170: MA1942 row corpus=ssa.tar lane=derived mode=1 rep=3 rows=3098 calls=2624 returned=1845756 cpu_ns=906000 wall_ns=826505 alloc=77696
+    ma1942_test.go:170: MA1942 row corpus=ssa.tar lane=derived mode=2 rep=3 rows=3098 calls=2692 returned=277508 cpu_ns=739000 wall_ns=735208 alloc=77696
+    ma1942_test.go:170: MA1942 row corpus=ssa.tar lane=descending mode=0 rep=0 rows=7680 calls=7680 returned=337920 cpu_ns=2046000 wall_ns=2041707 alloc=191968
+    ma1942_test.go:170: MA1942 row corpus=ssa.tar lane=descending mode=1 rep=0 rows=7680 calls=640 returned=450560 cpu_ns=663000 wall_ns=659514 alloc=191968
+    ma1942_test.go:170: MA1942 row corpus=ssa.tar lane=descending mode=2 rep=0 rows=7680 calls=640 returned=450560 cpu_ns=550000 wall_ns=547395 alloc=191968
+    ma1942_test.go:170: MA1942 row corpus=ssa.tar lane=descending mode=3 rep=0 rows=7680 calls=320 returned=337920 cpu_ns=579000 wall_ns=577300 alloc=191968
+    ma1942_test.go:170: MA1942 row corpus=ssa.tar lane=descending mode=1 rep=1 rows=7680 calls=640 returned=450560 cpu_ns=759000 wall_ns=726615 alloc=191968
+    ma1942_test.go:170: MA1942 row corpus=ssa.tar lane=descending mode=2 rep=1 rows=7680 calls=640 returned=450560 cpu_ns=549000 wall_ns=545091 alloc=191968
+    ma1942_test.go:170: MA1942 row corpus=ssa.tar lane=descending mode=3 rep=1 rows=7680 calls=320 returned=337920 cpu_ns=611000 wall_ns=606685 alloc=191968
+    ma1942_test.go:170: MA1942 row corpus=ssa.tar lane=descending mode=0 rep=1 rows=7680 calls=7680 returned=337920 cpu_ns=1840000 wall_ns=1835306 alloc=191968
+    ma1942_test.go:170: MA1942 row corpus=ssa.tar lane=descending mode=2 rep=2 rows=7680 calls=640 returned=450560 cpu_ns=527000 wall_ns=524080 alloc=191968
+    ma1942_test.go:170: MA1942 row corpus=ssa.tar lane=descending mode=3 rep=2 rows=7680 calls=320 returned=337920 cpu_ns=538000 wall_ns=534956 alloc=191968
+    ma1942_test.go:170: MA1942 row corpus=ssa.tar lane=descending mode=0 rep=2 rows=7680 calls=7680 returned=337920 cpu_ns=1825000 wall_ns=1821816 alloc=191968
+    ma1942_test.go:170: MA1942 row corpus=ssa.tar lane=descending mode=1 rep=2 rows=7680 calls=640 returned=450560 cpu_ns=532000 wall_ns=531201 alloc=191968
+    ma1942_test.go:170: MA1942 row corpus=ssa.tar lane=descending mode=3 rep=3 rows=7680 calls=320 returned=337920 cpu_ns=560000 wall_ns=526303 alloc=191968
+    ma1942_test.go:170: MA1942 row corpus=ssa.tar lane=descending mode=0 rep=3 rows=7680 calls=7680 returned=337920 cpu_ns=1783000 wall_ns=1779061 alloc=191968
+    ma1942_test.go:170: MA1942 row corpus=ssa.tar lane=descending mode=1 rep=3 rows=7680 calls=640 returned=450560 cpu_ns=517000 wall_ns=514705 alloc=191968
+    ma1942_test.go:170: MA1942 row corpus=ssa.tar lane=descending mode=2 rep=3 rows=7680 calls=640 returned=450560 cpu_ns=635000 wall_ns=632493 alloc=191968
+    ma1942_test.go:170: MA1942 row corpus=ssa.tar lane=scattered mode=0 rep=0 rows=7680 calls=7680 returned=337920 cpu_ns=2029000 wall_ns=2026734 alloc=191968
+    ma1942_test.go:170: MA1942 row corpus=ssa.tar lane=scattered mode=1 rep=0 rows=7680 calls=7680 returned=5406456 cpu_ns=2224000 wall_ns=2140225 alloc=191968
+    ma1942_test.go:170: MA1942 row corpus=ssa.tar lane=scattered mode=2 rep=0 rows=7680 calls=7680 returned=337920 cpu_ns=3079000 wall_ns=3074714 alloc=191968
+    ma1942_test.go:170: MA1942 row corpus=ssa.tar lane=scattered mode=3 rep=0 rows=7680 calls=7680 returned=337920 cpu_ns=2919000 wall_ns=2915734 alloc=191968
+    ma1942_test.go:170: MA1942 row corpus=ssa.tar lane=scattered mode=1 rep=1 rows=7680 calls=7680 returned=5406456 cpu_ns=2061000 wall_ns=2026734 alloc=191968
+    ma1942_test.go:170: MA1942 row corpus=ssa.tar lane=scattered mode=2 rep=1 rows=7680 calls=7680 returned=337920 cpu_ns=2635000 wall_ns=2630764 alloc=191968
+    ma1942_test.go:170: MA1942 row corpus=ssa.tar lane=scattered mode=3 rep=1 rows=7680 calls=7680 returned=337920 cpu_ns=2048000 wall_ns=2046524 alloc=191968
+    ma1942_test.go:170: MA1942 row corpus=ssa.tar lane=scattered mode=0 rep=1 rows=7680 calls=7680 returned=337920 cpu_ns=2006000 wall_ns=2003599 alloc=191968
+    ma1942_test.go:170: MA1942 row corpus=ssa.tar lane=scattered mode=2 rep=2 rows=7680 calls=7680 returned=337920 cpu_ns=2017000 wall_ns=1982588 alloc=191968
+    ma1942_test.go:170: MA1942 row corpus=ssa.tar lane=scattered mode=3 rep=2 rows=7680 calls=7680 returned=337920 cpu_ns=1933000 wall_ns=1930399 alloc=191968
+    ma1942_test.go:170: MA1942 row corpus=ssa.tar lane=scattered mode=0 rep=2 rows=7680 calls=7680 returned=337920 cpu_ns=2706000 wall_ns=2699739 alloc=191968
+    ma1942_test.go:170: MA1942 row corpus=ssa.tar lane=scattered mode=1 rep=2 rows=7680 calls=7680 returned=5406456 cpu_ns=2703000 wall_ns=2701652 alloc=191968
+    ma1942_test.go:170: MA1942 row corpus=ssa.tar lane=scattered mode=3 rep=3 rows=7680 calls=7680 returned=337920 cpu_ns=2162000 wall_ns=2126224 alloc=191968
+    ma1942_test.go:170: MA1942 row corpus=ssa.tar lane=scattered mode=0 rep=3 rows=7680 calls=7680 returned=337920 cpu_ns=1941000 wall_ns=1938652 alloc=191968
+    ma1942_test.go:170: MA1942 row corpus=ssa.tar lane=scattered mode=1 rep=3 rows=7680 calls=7680 returned=5406456 cpu_ns=2114000 wall_ns=2110941 alloc=191968
+    ma1942_test.go:170: MA1942 row corpus=ssa.tar lane=scattered mode=2 rep=3 rows=7680 calls=7680 returned=337920 cpu_ns=1970000 wall_ns=1967945 alloc=191968
+=== RUN   TestMA1942CatalogGroupedRead/net-http.tar
+    ma1942_test.go:170: MA1942 row corpus=net-http.tar lane=derived mode=0 rep=0 rows=5391 calls=5391 returned=237204 cpu_ns=6501000 wall_ns=5623145 alloc=157696
+    ma1942_test.go:170: MA1942 row corpus=net-http.tar lane=derived mode=1 rep=0 rows=5391 calls=4710 returned=3313992 cpu_ns=5734000 wall_ns=5224193 alloc=157696
+    ma1942_test.go:170: MA1942 row corpus=net-http.tar lane=derived mode=2 rep=0 rows=5391 calls=4965 returned=411840 cpu_ns=5760000 wall_ns=5531786 alloc=157696
+    ma1942_test.go:170: MA1942 row corpus=net-http.tar lane=derived mode=3 rep=0 rows=5391 calls=5126 returned=254980 cpu_ns=2833000 wall_ns=2930246 alloc=157696
+    ma1942_test.go:170: MA1942 row corpus=net-http.tar lane=derived mode=1 rep=1 rows=5391 calls=4710 returned=3313992 cpu_ns=3499000 wall_ns=3272332 alloc=157696
+    ma1942_test.go:170: MA1942 row corpus=net-http.tar lane=derived mode=2 rep=1 rows=5391 calls=4965 returned=411840 cpu_ns=3159000 wall_ns=3406393 alloc=157696
+    ma1942_test.go:170: MA1942 row corpus=net-http.tar lane=derived mode=3 rep=1 rows=5391 calls=5126 returned=254980 cpu_ns=2781000 wall_ns=3059500 alloc=157696
+    ma1942_test.go:170: MA1942 row corpus=net-http.tar lane=derived mode=0 rep=1 rows=5391 calls=5391 returned=237204 cpu_ns=3290000 wall_ns=3370049 alloc=157696
+    ma1942_test.go:170: MA1942 row corpus=net-http.tar lane=derived mode=2 rep=2 rows=5391 calls=4965 returned=411840 cpu_ns=2404000 wall_ns=2543854 alloc=157696
+    ma1942_test.go:170: MA1942 row corpus=net-http.tar lane=derived mode=3 rep=2 rows=5391 calls=5126 returned=254980 cpu_ns=3402000 wall_ns=3042975 alloc=157696
+    ma1942_test.go:170: MA1942 row corpus=net-http.tar lane=derived mode=0 rep=2 rows=5391 calls=5391 returned=237204 cpu_ns=1599000 wall_ns=1531047 alloc=157696
+    ma1942_test.go:170: MA1942 row corpus=net-http.tar lane=derived mode=1 rep=2 rows=5391 calls=4710 returned=3313992 cpu_ns=2223000 wall_ns=2280777 alloc=157696
+    ma1942_test.go:170: MA1942 row corpus=net-http.tar lane=derived mode=3 rep=3 rows=5391 calls=5126 returned=254980 cpu_ns=2034000 wall_ns=2112654 alloc=157696
+    ma1942_test.go:170: MA1942 row corpus=net-http.tar lane=derived mode=0 rep=3 rows=5391 calls=5391 returned=237204 cpu_ns=4014000 wall_ns=4288763 alloc=157696
+    ma1942_test.go:170: MA1942 row corpus=net-http.tar lane=derived mode=1 rep=3 rows=5391 calls=4710 returned=3313992 cpu_ns=2164000 wall_ns=1801024 alloc=157696
+    ma1942_test.go:170: MA1942 row corpus=net-http.tar lane=derived mode=2 rep=3 rows=5391 calls=4965 returned=411840 cpu_ns=2515000 wall_ns=2140546 alloc=157696
+=== RUN   TestMA1942CatalogGroupedRead/stdlib-extra.tar
+    ma1942_test.go:170: MA1942 row corpus=stdlib-extra.tar lane=derived mode=0 rep=0 rows=5330 calls=5330 returned=234520 cpu_ns=2717000 wall_ns=2209951 alloc=162592
+    ma1942_test.go:170: MA1942 row corpus=stdlib-extra.tar lane=derived mode=1 rep=0 rows=5330 calls=4637 returned=3262600 cpu_ns=2470000 wall_ns=1730788 alloc=162592
+    ma1942_test.go:170: MA1942 row corpus=stdlib-extra.tar lane=derived mode=2 rep=0 rows=5330 calls=4763 returned=533632 cpu_ns=2241000 wall_ns=1963900 alloc=162592
+    ma1942_test.go:170: MA1942 row corpus=stdlib-extra.tar lane=derived mode=3 rep=0 rows=5330 calls=4949 returned=256344 cpu_ns=1498000 wall_ns=1449394 alloc=162592
+    ma1942_test.go:170: MA1942 row corpus=stdlib-extra.tar lane=derived mode=1 rep=1 rows=5330 calls=4637 returned=3262600 cpu_ns=1413000 wall_ns=1351396 alloc=162592
+    ma1942_test.go:170: MA1942 row corpus=stdlib-extra.tar lane=derived mode=2 rep=1 rows=5330 calls=4763 returned=533632 cpu_ns=1302000 wall_ns=1298386 alloc=162592
+    ma1942_test.go:170: MA1942 row corpus=stdlib-extra.tar lane=derived mode=3 rep=1 rows=5330 calls=4949 returned=256344 cpu_ns=1273000 wall_ns=1271517 alloc=162592
+    ma1942_test.go:170: MA1942 row corpus=stdlib-extra.tar lane=derived mode=0 rep=1 rows=5330 calls=5330 returned=234520 cpu_ns=1310000 wall_ns=1309834 alloc=162592
+    ma1942_test.go:170: MA1942 row corpus=stdlib-extra.tar lane=derived mode=2 rep=2 rows=5330 calls=4763 returned=533632 cpu_ns=1318000 wall_ns=1316464 alloc=162592
+    ma1942_test.go:170: MA1942 row corpus=stdlib-extra.tar lane=derived mode=3 rep=2 rows=5330 calls=4949 returned=256344 cpu_ns=1306000 wall_ns=1277565 alloc=162592
+    ma1942_test.go:170: MA1942 row corpus=stdlib-extra.tar lane=derived mode=0 rep=2 rows=5330 calls=5330 returned=234520 cpu_ns=1344000 wall_ns=1342132 alloc=162592
+    ma1942_test.go:170: MA1942 row corpus=stdlib-extra.tar lane=derived mode=1 rep=2 rows=5330 calls=4637 returned=3262600 cpu_ns=1313000 wall_ns=1311166 alloc=162592
+    ma1942_test.go:170: MA1942 row corpus=stdlib-extra.tar lane=derived mode=3 rep=3 rows=5330 calls=4949 returned=256344 cpu_ns=1282000 wall_ns=1280921 alloc=162592
+    ma1942_test.go:170: MA1942 row corpus=stdlib-extra.tar lane=derived mode=0 rep=3 rows=5330 calls=5330 returned=234520 cpu_ns=1345000 wall_ns=1344807 alloc=162592
+    ma1942_test.go:170: MA1942 row corpus=stdlib-extra.tar lane=derived mode=1 rep=3 rows=5330 calls=4637 returned=3262600 cpu_ns=1292000 wall_ns=1290445 alloc=162592
+    ma1942_test.go:170: MA1942 row corpus=stdlib-extra.tar lane=derived mode=2 rep=3 rows=5330 calls=4763 returned=533632 cpu_ns=1231000 wall_ns=1229363 alloc=162592
+--- PASS: TestMA1942CatalogGroupedRead (2.72s)
+    --- PASS: TestMA1942CatalogGroupedRead/ssa.tar (0.92s)
+    --- PASS: TestMA1942CatalogGroupedRead/net-http.tar (0.89s)
+    --- PASS: TestMA1942CatalogGroupedRead/stdlib-extra.tar (0.90s)
+PASS
+ok  	command-line-arguments	2.728s

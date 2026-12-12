@@ -1,0 +1,108 @@
+=== RUN   TestMA1941PostingWindowScratch
+=== RUN   TestMA1941PostingWindowScratch/uniform-mix
+    ma1941_test.go:169: MA1941 row shape=uniform-mix mode=0 rep=0 probes=768 hits=512 cpu_ns=22076000 wall_ns=20290262 alloc=10467328 calls=40448 bytes=7200000 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=uniform-mix mode=1 rep=0 probes=768 hits=512 cpu_ns=21148000 wall_ns=18909607 alloc=10467328 calls=40448 bytes=7200000 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=uniform-mix mode=2 rep=0 probes=768 hits=512 cpu_ns=19992000 wall_ns=18413996 alloc=10467328 calls=40448 bytes=7200000 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=uniform-mix mode=3 rep=0 probes=768 hits=512 cpu_ns=23970000 wall_ns=21084505 alloc=10467440 calls=40448 bytes=7200000 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=uniform-mix mode=1 rep=1 probes=768 hits=512 cpu_ns=21406000 wall_ns=19173619 alloc=10467328 calls=40448 bytes=7200000 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=uniform-mix mode=2 rep=1 probes=768 hits=512 cpu_ns=20822000 wall_ns=18825159 alloc=10467328 calls=40448 bytes=7200000 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=uniform-mix mode=3 rep=1 probes=768 hits=512 cpu_ns=19452000 wall_ns=17629453 alloc=10467328 calls=40448 bytes=7200000 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=uniform-mix mode=0 rep=1 probes=768 hits=512 cpu_ns=20418000 wall_ns=18310770 alloc=10467328 calls=40448 bytes=7200000 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=uniform-mix mode=2 rep=2 probes=768 hits=512 cpu_ns=19522000 wall_ns=18044729 alloc=10467328 calls=40448 bytes=7200000 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=uniform-mix mode=3 rep=2 probes=768 hits=512 cpu_ns=22066000 wall_ns=19645921 alloc=10467552 calls=40448 bytes=7200000 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=uniform-mix mode=0 rep=2 probes=768 hits=512 cpu_ns=21120000 wall_ns=18936737 alloc=10467440 calls=40448 bytes=7200000 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=uniform-mix mode=1 rep=2 probes=768 hits=512 cpu_ns=21451000 wall_ns=19171376 alloc=10467552 calls=40448 bytes=7200000 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=uniform-mix mode=3 rep=3 probes=768 hits=512 cpu_ns=19757000 wall_ns=18128880 alloc=10467440 calls=40448 bytes=7200000 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=uniform-mix mode=0 rep=3 probes=768 hits=512 cpu_ns=21291000 wall_ns=19148773 alloc=10467440 calls=40448 bytes=7200000 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=uniform-mix mode=1 rep=3 probes=768 hits=512 cpu_ns=20933000 wall_ns=19138878 alloc=10467328 calls=40448 bytes=7200000 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=uniform-mix mode=2 rep=3 probes=768 hits=512 cpu_ns=26621000 wall_ns=24358718 alloc=10467328 calls=40448 bytes=7200000 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=uniform-mix mode=0 rep=4 probes=768 hits=512 cpu_ns=241132000 wall_ns=181257166 alloc=10467328 calls=40448 bytes=7200000 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=uniform-mix mode=1 rep=4 probes=768 hits=512 cpu_ns=117752000 wall_ns=98688254 alloc=10467328 calls=40448 bytes=7200000 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=uniform-mix mode=2 rep=4 probes=768 hits=512 cpu_ns=31649000 wall_ns=28660325 alloc=10467328 calls=40448 bytes=7200000 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=uniform-mix mode=3 rep=4 probes=768 hits=512 cpu_ns=22281000 wall_ns=20642825 alloc=10467328 calls=40448 bytes=7200000 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=uniform-mix mode=1 rep=5 probes=768 hits=512 cpu_ns=32562000 wall_ns=29864807 alloc=10467328 calls=40448 bytes=7200000 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=uniform-mix mode=2 rep=5 probes=768 hits=512 cpu_ns=21622000 wall_ns=19879343 alloc=10467328 calls=40448 bytes=7200000 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=uniform-mix mode=3 rep=5 probes=768 hits=512 cpu_ns=21743000 wall_ns=19365925 alloc=10467328 calls=40448 bytes=7200000 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=uniform-mix mode=0 rep=5 probes=768 hits=512 cpu_ns=20954000 wall_ns=18654878 alloc=10467328 calls=40448 bytes=7200000 summaries_payload=36864 wide_runs=4
+=== RUN   TestMA1941PostingWindowScratch/repeated-deep
+    ma1941_test.go:169: MA1941 row shape=repeated-deep mode=0 rep=0 probes=768 hits=21 cpu_ns=13087000 wall_ns=11354986 alloc=3853824 calls=27911 bytes=3491114 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=repeated-deep mode=1 rep=0 probes=768 hits=21 cpu_ns=12362000 wall_ns=10862780 alloc=3853824 calls=27911 bytes=3491114 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=repeated-deep mode=2 rep=0 probes=768 hits=21 cpu_ns=11430000 wall_ns=10233932 alloc=3853824 calls=27911 bytes=3491114 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=repeated-deep mode=3 rep=0 probes=768 hits=21 cpu_ns=11764000 wall_ns=10556359 alloc=3853824 calls=27911 bytes=3491114 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=repeated-deep mode=1 rep=1 probes=768 hits=21 cpu_ns=11642000 wall_ns=10419001 alloc=3853824 calls=27911 bytes=3491114 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=repeated-deep mode=2 rep=1 probes=768 hits=21 cpu_ns=11393000 wall_ns=9946981 alloc=3853824 calls=27911 bytes=3491114 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=repeated-deep mode=3 rep=1 probes=768 hits=21 cpu_ns=11348000 wall_ns=10101703 alloc=3853824 calls=27911 bytes=3491114 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=repeated-deep mode=0 rep=1 probes=768 hits=21 cpu_ns=11552000 wall_ns=10387969 alloc=3853824 calls=27911 bytes=3491114 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=repeated-deep mode=2 rep=2 probes=768 hits=21 cpu_ns=13771000 wall_ns=12229415 alloc=3853824 calls=27911 bytes=3491114 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=repeated-deep mode=3 rep=2 probes=768 hits=21 cpu_ns=11842000 wall_ns=10530590 alloc=3853824 calls=27911 bytes=3491114 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=repeated-deep mode=0 rep=2 probes=768 hits=21 cpu_ns=11961000 wall_ns=11031435 alloc=3853824 calls=27911 bytes=3491114 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=repeated-deep mode=1 rep=2 probes=768 hits=21 cpu_ns=11498000 wall_ns=10412545 alloc=3853824 calls=27911 bytes=3491114 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=repeated-deep mode=3 rep=3 probes=768 hits=21 cpu_ns=13340000 wall_ns=11212773 alloc=3853824 calls=27911 bytes=3491114 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=repeated-deep mode=0 rep=3 probes=768 hits=21 cpu_ns=11400000 wall_ns=10109785 alloc=3853824 calls=27911 bytes=3491114 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=repeated-deep mode=1 rep=3 probes=768 hits=21 cpu_ns=11746000 wall_ns=10004707 alloc=3853824 calls=27911 bytes=3491114 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=repeated-deep mode=2 rep=3 probes=768 hits=21 cpu_ns=10191000 wall_ns=9284623 alloc=3853824 calls=27911 bytes=3491114 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=repeated-deep mode=0 rep=4 probes=768 hits=21 cpu_ns=11243000 wall_ns=9943745 alloc=3853824 calls=27911 bytes=3491114 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=repeated-deep mode=1 rep=4 probes=768 hits=21 cpu_ns=12030000 wall_ns=10830296 alloc=3853824 calls=27911 bytes=3491114 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=repeated-deep mode=2 rep=4 probes=768 hits=21 cpu_ns=11393000 wall_ns=10258099 alloc=3853824 calls=27911 bytes=3491114 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=repeated-deep mode=3 rep=4 probes=768 hits=21 cpu_ns=13200000 wall_ns=11836447 alloc=3853824 calls=27911 bytes=3491114 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=repeated-deep mode=1 rep=5 probes=768 hits=21 cpu_ns=12190000 wall_ns=11048587 alloc=3853824 calls=27911 bytes=3491114 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=repeated-deep mode=2 rep=5 probes=768 hits=21 cpu_ns=10459000 wall_ns=9659306 alloc=3853824 calls=27911 bytes=3491114 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=repeated-deep mode=3 rep=5 probes=768 hits=21 cpu_ns=10725000 wall_ns=9822181 alloc=3853824 calls=27911 bytes=3491114 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=repeated-deep mode=0 rep=5 probes=768 hits=21 cpu_ns=11944000 wall_ns=11172325 alloc=3853824 calls=27911 bytes=3491114 summaries_payload=36864 wide_runs=4
+=== RUN   TestMA1941PostingWindowScratch/sparse-miss
+    ma1941_test.go:169: MA1941 row shape=sparse-miss mode=0 rep=0 probes=768 hits=32 cpu_ns=11333000 wall_ns=9791455 alloc=3895296 calls=26929 bytes=3580019 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=sparse-miss mode=1 rep=0 probes=768 hits=32 cpu_ns=10257000 wall_ns=8998010 alloc=3895296 calls=26929 bytes=3580019 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=sparse-miss mode=2 rep=0 probes=768 hits=32 cpu_ns=11306000 wall_ns=9789738 alloc=3895296 calls=26929 bytes=3580019 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=sparse-miss mode=3 rep=0 probes=768 hits=32 cpu_ns=11226000 wall_ns=9790339 alloc=3895296 calls=26929 bytes=3580019 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=sparse-miss mode=1 rep=1 probes=768 hits=32 cpu_ns=10363000 wall_ns=9172729 alloc=3895296 calls=26929 bytes=3580019 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=sparse-miss mode=2 rep=1 probes=768 hits=32 cpu_ns=11140000 wall_ns=9942027 alloc=3895296 calls=26929 bytes=3580019 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=sparse-miss mode=3 rep=1 probes=768 hits=32 cpu_ns=11532000 wall_ns=9958738 alloc=3895296 calls=26929 bytes=3580019 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=sparse-miss mode=0 rep=1 probes=768 hits=32 cpu_ns=11347000 wall_ns=10120922 alloc=3895296 calls=26929 bytes=3580019 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=sparse-miss mode=2 rep=2 probes=768 hits=32 cpu_ns=11152000 wall_ns=10130908 alloc=3895296 calls=26929 bytes=3580019 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=sparse-miss mode=3 rep=2 probes=768 hits=32 cpu_ns=12363000 wall_ns=10713790 alloc=3895296 calls=26929 bytes=3580019 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=sparse-miss mode=0 rep=2 probes=768 hits=32 cpu_ns=12707000 wall_ns=11257010 alloc=3895296 calls=26929 bytes=3580019 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=sparse-miss mode=1 rep=2 probes=768 hits=32 cpu_ns=12723000 wall_ns=11182171 alloc=3895296 calls=26929 bytes=3580019 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=sparse-miss mode=3 rep=3 probes=768 hits=32 cpu_ns=12665000 wall_ns=11118532 alloc=3895296 calls=26929 bytes=3580019 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=sparse-miss mode=0 rep=3 probes=768 hits=32 cpu_ns=12356000 wall_ns=11177875 alloc=3895296 calls=26929 bytes=3580019 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=sparse-miss mode=1 rep=3 probes=768 hits=32 cpu_ns=12208000 wall_ns=10747867 alloc=3895296 calls=26929 bytes=3580019 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=sparse-miss mode=2 rep=3 probes=768 hits=32 cpu_ns=12870000 wall_ns=11647202 alloc=3895296 calls=26929 bytes=3580019 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=sparse-miss mode=0 rep=4 probes=768 hits=32 cpu_ns=12682000 wall_ns=11378569 alloc=3895296 calls=26929 bytes=3580019 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=sparse-miss mode=1 rep=4 probes=768 hits=32 cpu_ns=11596000 wall_ns=10267874 alloc=3895296 calls=26929 bytes=3580019 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=sparse-miss mode=2 rep=4 probes=768 hits=32 cpu_ns=12557000 wall_ns=11053433 alloc=3895296 calls=26929 bytes=3580019 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=sparse-miss mode=3 rep=4 probes=768 hits=32 cpu_ns=11333000 wall_ns=10123421 alloc=3895296 calls=26929 bytes=3580019 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=sparse-miss mode=1 rep=5 probes=768 hits=32 cpu_ns=17376000 wall_ns=15934228 alloc=3895296 calls=26929 bytes=3580019 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=sparse-miss mode=2 rep=5 probes=768 hits=32 cpu_ns=11502000 wall_ns=10310173 alloc=3895296 calls=26929 bytes=3580019 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=sparse-miss mode=3 rep=5 probes=768 hits=32 cpu_ns=13698000 wall_ns=12346922 alloc=3895296 calls=26929 bytes=3580019 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=sparse-miss mode=0 rep=5 probes=768 hits=32 cpu_ns=10345000 wall_ns=9504212 alloc=3895296 calls=26929 bytes=3580019 summaries_payload=36864 wide_runs=4
+=== RUN   TestMA1941PostingWindowScratch/native-sketches
+    ma1941_test.go:169: MA1941 row shape=native-sketches mode=0 rep=0 probes=720 hits=540 cpu_ns=64550000 wall_ns=58720132 alloc=15587448 calls=157851 bytes=24614441 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=native-sketches mode=1 rep=0 probes=720 hits=540 cpu_ns=126949000 wall_ns=109649725 alloc=15587288 calls=157851 bytes=24614441 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=native-sketches mode=2 rep=0 probes=720 hits=540 cpu_ns=224811000 wall_ns=186297083 alloc=15587400 calls=157851 bytes=24614441 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=native-sketches mode=3 rep=0 probes=720 hits=540 cpu_ns=61541000 wall_ns=56772465 alloc=15587256 calls=157851 bytes=24614441 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=native-sketches mode=1 rep=1 probes=720 hits=540 cpu_ns=60767000 wall_ns=53323911 alloc=15587272 calls=157851 bytes=24614441 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=native-sketches mode=2 rep=1 probes=720 hits=540 cpu_ns=66958000 wall_ns=61251458 alloc=15587256 calls=157851 bytes=24614441 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=native-sketches mode=3 rep=1 probes=720 hits=540 cpu_ns=60299000 wall_ns=55076292 alloc=15587272 calls=157851 bytes=24614441 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=native-sketches mode=0 rep=1 probes=720 hits=540 cpu_ns=59691000 wall_ns=53857298 alloc=15587256 calls=157851 bytes=24614441 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=native-sketches mode=2 rep=2 probes=720 hits=540 cpu_ns=60585000 wall_ns=55156648 alloc=15587272 calls=157851 bytes=24614441 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=native-sketches mode=3 rep=2 probes=720 hits=540 cpu_ns=57778000 wall_ns=53061559 alloc=15587256 calls=157851 bytes=24614441 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=native-sketches mode=0 rep=2 probes=720 hits=540 cpu_ns=58888000 wall_ns=53088583 alloc=15587272 calls=157851 bytes=24614441 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=native-sketches mode=1 rep=2 probes=720 hits=540 cpu_ns=56465000 wall_ns=52188378 alloc=15587288 calls=157851 bytes=24614441 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=native-sketches mode=3 rep=3 probes=720 hits=540 cpu_ns=56385000 wall_ns=50296849 alloc=15587240 calls=157851 bytes=24614441 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=native-sketches mode=0 rep=3 probes=720 hits=540 cpu_ns=55433000 wall_ns=49999650 alloc=15587272 calls=157851 bytes=24614441 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=native-sketches mode=1 rep=3 probes=720 hits=540 cpu_ns=54405000 wall_ns=50071310 alloc=15587256 calls=157851 bytes=24614441 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=native-sketches mode=2 rep=3 probes=720 hits=540 cpu_ns=57443000 wall_ns=52608525 alloc=15587256 calls=157851 bytes=24614441 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=native-sketches mode=0 rep=4 probes=720 hits=540 cpu_ns=60103000 wall_ns=54834292 alloc=15587240 calls=157851 bytes=24614441 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=native-sketches mode=1 rep=4 probes=720 hits=540 cpu_ns=66666000 wall_ns=60366764 alloc=15587288 calls=157851 bytes=24614441 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=native-sketches mode=2 rep=4 probes=720 hits=540 cpu_ns=58350000 wall_ns=52029717 alloc=15587256 calls=157851 bytes=24614441 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=native-sketches mode=3 rep=4 probes=720 hits=540 cpu_ns=61201000 wall_ns=55866464 alloc=15587256 calls=157851 bytes=24614441 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=native-sketches mode=1 rep=5 probes=720 hits=540 cpu_ns=56182000 wall_ns=50900198 alloc=15587272 calls=157851 bytes=24614441 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=native-sketches mode=2 rep=5 probes=720 hits=540 cpu_ns=54406000 wall_ns=49605186 alloc=15587240 calls=157851 bytes=24614441 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=native-sketches mode=3 rep=5 probes=720 hits=540 cpu_ns=73300000 wall_ns=68230408 alloc=15587272 calls=157851 bytes=24614441 summaries_payload=36864 wide_runs=4
+    ma1941_test.go:169: MA1941 row shape=native-sketches mode=0 rep=5 probes=720 hits=540 cpu_ns=71106000 wall_ns=69994259 alloc=15587272 calls=157851 bytes=24614441 summaries_payload=36864 wide_runs=4
+--- PASS: TestMA1941PostingWindowScratch (4.35s)
+    --- PASS: TestMA1941PostingWindowScratch/uniform-mix (1.05s)
+    --- PASS: TestMA1941PostingWindowScratch/repeated-deep (0.59s)
+    --- PASS: TestMA1941PostingWindowScratch/sparse-miss (0.56s)
+    --- PASS: TestMA1941PostingWindowScratch/native-sketches (2.15s)
+PASS
+ok  	command-line-arguments	4.356s
