@@ -1,0 +1,106 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -37508,6 +37508,13 @@
+ 	seenManifest := make([]bool, len(uniq))
+ 	rctx := s.newRepReachCtx(&res)
+ 	actx := s.newAuthReachCtx(&res)
++	if ma1738BinaryPieces && obs == nil {
++		actx.wantPieces = func(pieces []authPiece) {
++			for _, p := range pieces {
++				tbl.put(p.SHA, p.Len)
++			}
++		}
++	}
+ 	if o.dependencies && res.authPresent {
+ 		res.authRoots = make(map[[32]byte]bool)
+ 		res.directChunks = newDigestTable(1024)
+@@ -91242,11 +91249,38 @@
+ }
+ 
+ // authFiles lists every content with a committed record: grouped records and legacy files the log does not decide.
++var ma1747Inventory int
++
+ func (s *Store) authFiles() ([][32]byte, error) {
+ 	files, err := s.authLegacyFiles()
+ 	if err != nil {
+ 		return nil, err
+ 	}
++	if ma1747Inventory != 0 {
++		if err := s.agRefresh(); err != nil {
++			return nil, err
++		}
++		x := &s.auth.ag
++		x.mu.RLock()
++		files = slices.DeleteFunc(files, func(sha [32]byte) bool { _, decided := x.win[sha]; return decided })
++		if ma1747Inventory == 2 {
++			n := 0
++			for _, l := range x.win {
++				if l.kind == agRecordFrame {
++					n++
++				}
++			}
++			files = slices.Grow(files, n)
++		}
++		for sha, l := range x.win {
++			if l.kind == agRecordFrame {
++				files = append(files, sha)
++			}
++		}
++		x.mu.RUnlock()
++		slices.SortFunc(files, func(a, b [32]byte) int { return bytes.Compare(a[:], b[:]) })
++		return files, nil
++	}
+ 	live, decided, err := s.agLive()
+ 	if err != nil {
+ 		return nil, err
+@@ -93845,15 +93879,18 @@
+ 
+ // ---- reachability -----------------------------------------------------------
+ 
++var ma1738BinaryPieces bool
++
+ type authReachCtx struct {
+-	s       *Store
+-	res     *reachabilityResult
+-	files   map[[32]byte]bool // body records present, listed once per scan
+-	recs    map[[32]byte]*authRecord
+-	visited map[[32]byte]bool
+-	faulty  map[[32]byte]bool
+-	live    map[[32]byte]bool
+-	depth   map[[32]byte]int
++	wantPieces func([]authPiece)
++	s          *Store
++	res        *reachabilityResult
++	files      map[[32]byte]bool // body records present, listed once per scan
++	recs       map[[32]byte]*authRecord
++	visited    map[[32]byte]bool
++	faulty     map[[32]byte]bool
++	live       map[[32]byte]bool
++	depth      map[[32]byte]int
+ }
+ 
+ func (s *Store) newAuthReachCtx(res *reachabilityResult) *authReachCtx {
+@@ -93929,8 +93966,10 @@
+ 	var own []chunkRef
+ 	switch rec.Form {
+ 	case authFormPin, authFormDelta:
+-		for _, p := range rec.Pieces {
+-			own = append(own, chunkRef{SHA256: hex.EncodeToString(p.SHA[:]), Length: p.Len})
++		if a.wantPieces == nil {
++			for _, p := range rec.Pieces {
++				own = append(own, chunkRef{SHA256: hex.EncodeToString(p.SHA[:]), Length: p.Len})
++			}
+ 		}
+ 	case authFormRep:
+ 		cl, cerr := a.s.repClosureOf(rec.Root)
+@@ -93971,7 +94010,9 @@
+ 	a.live[sha] = true
+ 	a.depth[sha] = int(rec.Depth)
+ 	a.recs[sha] = &authRecord{SHA: rec.SHA, Size: rec.Size, Depth: rec.Depth, Form: rec.Form} // later lookups need only the summary
+-	if len(own) > 0 {
++	if a.wantPieces != nil && (rec.Form == authFormPin || rec.Form == authFormDelta) {
++		a.wantPieces(rec.Pieces)
++	} else if len(own) > 0 {
+ 		want(own)
+ 	}
+ 	switch rec.Form {
