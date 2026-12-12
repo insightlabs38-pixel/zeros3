@@ -34,3 +34,12 @@ from pristine DF81. It is a single stamped patch, not another layer
 to apply on either smaller option. It passed 54 exact signed responses,
 17 focus and 15 race groups, clean application and both Linux builds.
 No prototype sealed-segment consolidation is included.
+
+## Grouped-authority refresh
+
+[MA2137](ma2137/) supersedes MA2129 when the grouped reader is in
+scope. The combined patch includes [MA2135](ma2135/) under a single
+producer stamp and passes 21 focus and 19 race groups. Do not stack
+these patches. [MA2136](ma2136/) reports exact intermittent-append
+replay: 8,400 signed responses; 27% fewer allocated bytes at 1% dirty
+reads, with the no-append control flat.
