@@ -1,0 +1,44 @@
+=== RUN   TestMA2447GroupedScheduledWriter
+=== RUN   TestMA2447GroupedScheduledWriter/dense/10
+    ma2447_test.go:104: MA2447 row lane=dense interval_ms=10 rep=0 bounded=false acquire_p95=199433 acquire_p99=3170860 long=28 dispatch_p95=1048219 scheduled_p99=3744101 list_p95=13499692
+    ma2447_test.go:104: MA2447 row lane=dense interval_ms=10 rep=0 bounded=true acquire_p95=391455 acquire_p99=2512843 long=35 dispatch_p95=1063449 scheduled_p99=3210258 list_p95=6106312
+    ma2447_test.go:104: MA2447 row lane=dense interval_ms=10 rep=1 bounded=true acquire_p95=1011190 acquire_p99=6526562 long=35 dispatch_p95=6095170 scheduled_p99=39123452 list_p95=56672614
+    ma2447_test.go:104: MA2447 row lane=dense interval_ms=10 rep=1 bounded=false acquire_p95=725283 acquire_p99=4160363 long=33 dispatch_p95=1235346 scheduled_p99=5563243 list_p95=16794120
+    ma2447_test.go:104: MA2447 row lane=dense interval_ms=10 rep=2 bounded=false acquire_p95=165482 acquire_p99=4086192 long=25 dispatch_p95=2994270 scheduled_p99=34015098 list_p95=77478074
+    ma2447_test.go:104: MA2447 row lane=dense interval_ms=10 rep=2 bounded=true acquire_p95=468675 acquire_p99=4002022 long=34 dispatch_p95=1070220 scheduled_p99=4920555 list_p95=9065597
+    ma2447_test.go:104: MA2447 row lane=dense interval_ms=10 rep=3 bounded=true acquire_p95=353568 acquire_p99=6503923 long=29 dispatch_p95=4787804 scheduled_p99=34682194 list_p95=53080369
+    ma2447_test.go:104: MA2447 row lane=dense interval_ms=10 rep=3 bounded=false acquire_p95=338801 acquire_p99=4223349 long=27 dispatch_p95=1067352 scheduled_p99=5031111 list_p95=13881725
+=== RUN   TestMA2447GroupedScheduledWriter/dense/24
+    ma2447_test.go:104: MA2447 row lane=dense interval_ms=24 rep=0 bounded=false acquire_p95=1973149 acquire_p99=7165922 long=36 dispatch_p95=4577227 scheduled_p99=28260708 list_p95=47624548
+    ma2447_test.go:104: MA2447 row lane=dense interval_ms=24 rep=0 bounded=true acquire_p95=1157295 acquire_p99=3536236 long=36 dispatch_p95=1041225 scheduled_p99=4038044 list_p95=7088619
+    ma2447_test.go:104: MA2447 row lane=dense interval_ms=24 rep=1 bounded=true acquire_p95=1305842 acquire_p99=8532565 long=35 dispatch_p95=28235699 scheduled_p99=70232465 list_p95=105563914
+    ma2447_test.go:104: MA2447 row lane=dense interval_ms=24 rep=1 bounded=false acquire_p95=948748 acquire_p99=3027145 long=36 dispatch_p95=1034859 scheduled_p99=3774917 list_p95=15065155
+    ma2447_test.go:104: MA2447 row lane=dense interval_ms=24 rep=2 bounded=false acquire_p95=809751 acquire_p99=7515095 long=32 dispatch_p95=24050660 scheduled_p99=52048587 list_p95=186200225
+    ma2447_test.go:104: MA2447 row lane=dense interval_ms=24 rep=2 bounded=true acquire_p95=2232207 acquire_p99=7015768 long=36 dispatch_p95=3454398 scheduled_p99=9575212 list_p95=14004799
+    ma2447_test.go:104: MA2447 row lane=dense interval_ms=24 rep=3 bounded=true acquire_p95=2321860 acquire_p99=7686701 long=34 dispatch_p95=68213064 scheduled_p99=110208127 list_p95=130398245
+    ma2447_test.go:104: MA2447 row lane=dense interval_ms=24 rep=3 bounded=false acquire_p95=1312025 acquire_p99=4143259 long=36 dispatch_p95=1067338 scheduled_p99=5091584 list_p95=16741082
+=== RUN   TestMA2447GroupedScheduledWriter/unique/10
+    ma2447_test.go:104: MA2447 row lane=unique interval_ms=10 rep=0 bounded=false acquire_p95=508342 acquire_p99=4544683 long=28 dispatch_p95=2022963 scheduled_p99=7654477 list_p95=46021662
+    ma2447_test.go:104: MA2447 row lane=unique interval_ms=10 rep=0 bounded=true acquire_p95=358194 acquire_p99=4884220 long=29 dispatch_p95=17522529 scheduled_p99=42996044 list_p95=103263568
+    ma2447_test.go:104: MA2447 row lane=unique interval_ms=10 rep=1 bounded=true acquire_p95=608532 acquire_p99=3321831 long=37 dispatch_p95=1061629 scheduled_p99=3323847 list_p95=9869999
+    ma2447_test.go:104: MA2447 row lane=unique interval_ms=10 rep=1 bounded=false acquire_p95=304809 acquire_p99=4721607 long=26 dispatch_p95=8375424 scheduled_p99=27080223 list_p95=104330925
+    ma2447_test.go:104: MA2447 row lane=unique interval_ms=10 rep=2 bounded=false acquire_p95=263629 acquire_p99=2519414 long=31 dispatch_p95=1056558 scheduled_p99=3131539 list_p95=11798647
+    ma2447_test.go:104: MA2447 row lane=unique interval_ms=10 rep=2 bounded=true acquire_p95=484925 acquire_p99=11473341 long=33 dispatch_p95=18366487 scheduled_p99=54132541 list_p95=188562946
+    ma2447_test.go:104: MA2447 row lane=unique interval_ms=10 rep=3 bounded=true acquire_p95=499471 acquire_p99=3298458 long=34 dispatch_p95=1067695 scheduled_p99=4704388 list_p95=10994977
+    ma2447_test.go:104: MA2447 row lane=unique interval_ms=10 rep=3 bounded=false acquire_p95=236799 acquire_p99=2762287 long=27 dispatch_p95=1047811 scheduled_p99=3602118 list_p95=13701481
+=== RUN   TestMA2447GroupedScheduledWriter/unique/24
+    ma2447_test.go:104: MA2447 row lane=unique interval_ms=24 rep=0 bounded=false acquire_p95=1048474 acquire_p99=5048540 long=36 dispatch_p95=1109240 scheduled_p99=7131465 list_p95=15500771
+    ma2447_test.go:104: MA2447 row lane=unique interval_ms=24 rep=0 bounded=true acquire_p95=1325116 acquire_p99=13954002 long=35 dispatch_p95=14710269 scheduled_p99=38916849 list_p95=120152518
+    ma2447_test.go:104: MA2447 row lane=unique interval_ms=24 rep=1 bounded=true acquire_p95=2061135 acquire_p99=4585870 long=36 dispatch_p95=1271830 scheduled_p99=4908275 list_p95=11732361
+    ma2447_test.go:104: MA2447 row lane=unique interval_ms=24 rep=1 bounded=false acquire_p95=1308336 acquire_p99=7258757 long=36 dispatch_p95=5687146 scheduled_p99=23533154 list_p95=61841748
+    ma2447_test.go:104: MA2447 row lane=unique interval_ms=24 rep=2 bounded=false acquire_p95=1031726 acquire_p99=3746257 long=36 dispatch_p95=1053910 scheduled_p99=4233526 list_p95=12052107
+    ma2447_test.go:104: MA2447 row lane=unique interval_ms=24 rep=2 bounded=true acquire_p95=1212992 acquire_p99=3428747 long=36 dispatch_p95=1068643 scheduled_p99=4102757 list_p95=10070978
+    ma2447_test.go:104: MA2447 row lane=unique interval_ms=24 rep=3 bounded=true acquire_p95=1710120 acquire_p99=4809613 long=35 dispatch_p95=1839943 scheduled_p99=8797672 list_p95=19302470
+    ma2447_test.go:104: MA2447 row lane=unique interval_ms=24 rep=3 bounded=false acquire_p95=1030514 acquire_p99=3242973 long=35 dispatch_p95=1076057 scheduled_p99=4118974 list_p95=15972852
+--- PASS: TestMA2447GroupedScheduledWriter (31.71s)
+    --- PASS: TestMA2447GroupedScheduledWriter/dense/10 (7.90s)
+    --- PASS: TestMA2447GroupedScheduledWriter/dense/24 (7.96s)
+    --- PASS: TestMA2447GroupedScheduledWriter/unique/10 (7.90s)
+    --- PASS: TestMA2447GroupedScheduledWriter/unique/24 (7.94s)
+PASS
+ok  	zeros3	31.729s
