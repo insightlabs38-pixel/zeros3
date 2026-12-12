@@ -126,27 +126,27 @@ import (
 //    56852    Delta sync client, credentials, and parallel transfer
 //    60136    Bulk logical-chunk transport (v2)
 //    61050    Recursive directory sync
-//    61355    Remote replication (`zeros3 replicate`)
-//    62466    Peer-assisted corruption repair (`zeros3 repair`)
-//    63168    Namespace (prefix/bucket) replication
-//    65207    Copy-on-write namespace fork (`zeros3 fork`)
-//    65415    Snapshots and restore
-//    66907    Structural diff and inspect (introspection)
-//    69527    Portable snapshot bundles (`zeros3 bundle`)
-//    70778    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    71650    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//    90992    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   102537    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   109793    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   110879    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   112013    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   113193    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   114137    Verified decoded-window cache (B9)
-//   116423    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   117713    Windowed and estimated similarity deltas (extracted dcore)
-//   119894    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   128015    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   134287    CLI dispatch, HTTP server/startup, and main
+//    61774    Remote replication (`zeros3 replicate`)
+//    62885    Peer-assisted corruption repair (`zeros3 repair`)
+//    63587    Namespace (prefix/bucket) replication
+//    65724    Copy-on-write namespace fork (`zeros3 fork`)
+//    65932    Snapshots and restore
+//    67424    Structural diff and inspect (introspection)
+//    70044    Portable snapshot bundles (`zeros3 bundle`)
+//    71295    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    72167    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//    91509    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   103054    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   110310    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   111396    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   112530    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   113710    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   114654    Verified decoded-window cache (B9)
+//   116940    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   118230    Windowed and estimated similarity deltas (extracted dcore)
+//   120411    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   128532    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   134804    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -108637,7 +108637,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "ba57d49a624e83377ba3bf23aaeb125304329ba4b826f3c2e29f0de0576eb11d"
+const rgProducerSource = "937c8068e7b7f6f57696fccf3a38f13944f6e6bf6a3a49ee2b2d80f7cb8f5016"
 
 // END rgProducerSource
 
