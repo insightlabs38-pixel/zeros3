@@ -1,0 +1,9 @@
+/tmp/zeros3-build.ms4Wiy/zeros3-arm64: go1.27.0
+	path	command-line-arguments
+	build	-buildmode=exe
+	build	-compiler=gc
+	build	CGO_ENABLED=0
+	build	GOARCH=arm64
+	build	GOOS=linux
+	build	GOARM64=v8.0
+9528b396c330d93189db62b1a8b371baea43611329d54c679fd693ef58d175b7  /tmp/zeros3-build.ms4Wiy/zeros3-arm64
