@@ -1,0 +1,22 @@
+=== RUN   TestMA1826RawVerificationScratch
+=== RUN   TestMA1826RawVerificationScratch/authentic=false
+    ma1826_test.go:96: MA1826 row authentic=false ns=121409662 alloc=46830792 mallocs=5135 copied=576 written=37787984
+=== RUN   TestMA1826RawVerificationScratch/authentic=true
+    ma1826_test.go:96: MA1826 row authentic=true ns=114350526 alloc=46303752 mallocs=5125 copied=576 written=37787984
+--- PASS: TestMA1826RawVerificationScratch (1.49s)
+    --- PASS: TestMA1826RawVerificationScratch/authentic=false (0.98s)
+    --- PASS: TestMA1826RawVerificationScratch/authentic=true (0.50s)
+=== RUN   TestDF45ProducerIdentity
+--- PASS: TestDF45ProducerIdentity (4.09s)
+=== RUN   TestP3_RepackPipelineWritesIdenticalPacks
+=== RUN   TestP3_RepackPipelineWritesIdenticalPacks/compression=off
+=== RUN   TestP3_RepackPipelineWritesIdenticalPacks/compression=auto
+--- PASS: TestP3_RepackPipelineWritesIdenticalPacks (0.44s)
+=== RUN   TestRepack_DuplicatePackedLocations
+--- PASS: TestRepack_DuplicatePackedLocations (0.09s)
+=== RUN   TestPackCompression_RepackSelectionUsesPhysicalBytes
+--- PASS: TestPackCompression_RepackSelectionUsesPhysicalBytes (0.02s)
+=== RUN   TestTier_RepackGCPreserveTiersAndPaths
+--- PASS: TestTier_RepackGCPreserveTiersAndPaths (0.08s)
+PASS
+ok  	zeros3	6.217s

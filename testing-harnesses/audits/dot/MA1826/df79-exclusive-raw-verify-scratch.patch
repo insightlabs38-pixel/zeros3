@@ -1,0 +1,142 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -9833,6 +9833,10 @@
+ // and digest, and the cache drops every handle whenever the pack snapshot changes.
+ type packHandles struct {
+ 	st *packState
++	// Only verification workers that discard returned raw views set this.
++	// Each worker owns its scratch; serving and staging keep owned buffers.
++	verifyScratch *[]byte
++
+ 	// fds: a serving read borrows descriptors from the store's cache
+ 	// (section 4c) instead of opening its own (DF55: a GET whose manifest is a
+ 	// segment record opened and closed the segment every time).
+@@ -9942,7 +9946,18 @@
+ 	}
+ 	e := st.locEntry(sum, loc)
+ 	rh := e.recHdr()
+-	buf := make([]byte, rh+int64(loc.stored))
++	size := int(rh) + int(loc.stored)
++	var buf []byte
++	if h != nil && h.verifyScratch != nil && loc.codec == packCodecRaw {
++		prior := *h.verifyScratch
++		if cap(prior) < size {
++			prior = make([]byte, size)
++			*h.verifyScratch = prior
++		}
++		buf = prior[:size]
++	} else {
++		buf = make([]byte, size)
++	}
+ 	if _, err := f.ReadAt(buf, int64(loc.off)-rh); err != nil {
+ 		h.close()
+ 		return nil, fmt.Errorf("pack: reading chunk %x: %w", sum, err)
+@@ -40702,12 +40717,13 @@
+ 
+ // packEncoding is how replacement packs are written.
+ type packEncoding struct {
+-	Compress      bool
+-	keepUnchanged bool
+-	BlockLog      uint8 // restartable records (codec 2) of 1<<BlockLog byte blocks; 0: none
+-	Prefix        []byte
+-	maxStageBytes int64 // total bytes of simultaneously staged replacement packs
+-	verifiedRaw   bool  // raw bytes are authenticated by the sealed replacement before publication
++	privateStageFDs bool
++	Compress        bool
++	keepUnchanged   bool
++	BlockLog        uint8 // restartable records (codec 2) of 1<<BlockLog byte blocks; 0: none
++	Prefix          []byte
++	maxStageBytes   int64 // total bytes of simultaneously staged replacement packs
++	verifiedRaw     bool  // raw bytes are authenticated by the sealed replacement before publication
+ 	// order, when set, reorders the records carried into tier t (default: their source physical order).
+ 	order func(t tier, cands []compactCandidate)
+ 	// checkpoint runs before staging a replacement batch, outside publication locks.
+@@ -40726,12 +40742,13 @@
+ }
+ 
+ type repackOptions struct {
+-	Tier           string // "" or "all": every tier; otherwise only packs in that tier
+-	TargetBytes    int64
+-	MaxLivePercent int
+-	MaxSourcePacks int // zero leaves the selection unbounded
+-	DryRun         bool
+-	Compress       bool
++	exclusiveStageFDs bool   // set only by the exclusively locked offline opener
++	Tier              string // "" or "all": every tier; otherwise only packs in that tier
++	TargetBytes       int64
++	MaxLivePercent    int
++	MaxSourcePacks    int // zero leaves the selection unbounded
++	DryRun            bool
++	Compress          bool
+ 	// Recompress also selects fully live packs that still hold raw records, so
+ 	// `repack -compression auto` can compress direct-ingest packs that never
+ 	// became partly dead. It only has an effect together with Compress, and a
+@@ -42227,6 +42244,20 @@
+ 		plans = append(plans, tierBatches{t, batches})
+ 	}
+ 	read := func(sum [32]byte) ([]byte, error) { return s.casReadExcluding(sum, nil) }
++	if enc.privateStageFDs {
++		limit := min(16, packFDLimit())
++		if limit > 0 {
++			// These are private to staging and closed before any source retires.
++			local := &packFDCache{max: limit, m: make(map[string]*packFD)}
++			local.lru.next, local.lru.prev = &local.lru, &local.lru
++			defer local.close()
++			read = func(sum [32]byte) ([]byte, error) {
++				h := packHandles{fds: local}
++				defer h.close()
++				return s.casReadH(sum, nil, &h)
++			}
++		}
++	}
+ 	if enc.verifiedRaw {
+ 		read = s.readRawCarryCandidate
+ 	}
+@@ -42408,7 +42439,13 @@
+ 	// The last gate before anything is removed: every carried chunk must be
+ 	// readable (and hash to its name) from outside the doomed packs.
+ 	needErr := make([]error, len(need))
+-	parallelForState(len(need), maintWorkers(), 32, func() *packHandles { return &packHandles{} }, (*packHandles).close,
++	parallelForState(len(need), maintWorkers(), 32, func() *packHandles {
++		h := &packHandles{}
++		if enc.privateStageFDs && dest == nil {
++			h.verifyScratch = new([]byte)
++		}
++		return h
++	}, (*packHandles).close,
+ 		func(h *packHandles, i int) {
+ 			c := need[i]
+ 			if proven[c.sum] {
+@@ -42453,6 +42490,7 @@
+ 	if err != nil {
+ 		return RepackResult{}, err
+ 	}
++	opt.exclusiveStageFDs = !opt.DryRun
+ 	return store.repack(&rr, opt)
+ }
+ 
+@@ -42614,6 +42652,15 @@
+ 	}
+ 	s.removeStalePackStaging()
+ 	enc.isolate = true
++	if opt.exclusiveStageFDs && !opt.Compress && !opt.VerifiedRaw && opt.BlockLog == 0 && opt.Layout != layoutRecon {
++		enc.privateStageFDs = len(sel) > 0
++		for _, u := range sel {
++			if u.tier != tierHot {
++				enc.privateStageFDs = false
++				break
++			}
++		}
++	}
+ 	err := s.replacePacksLive(sel, live, opt.TargetBytes, enc, &res)
+ 	res.Quarantined = s.quar.list()
+ 	if err != nil {
+@@ -105916,7 +105963,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1f22c2ed799a891ce982ca1ca1291701b654ff65c1ce12182f549619663dda5e"
++const rgProducerSource = "648ef5d67a0783631eeea7a9c48c277d148a843a2543af583751d7f77588aca9"
+ 
+ // END rgProducerSource
+ 
