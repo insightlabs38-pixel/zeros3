@@ -1,0 +1,16 @@
+=== RUN   TestMA1925RunResidencyFullQuery
+    ma1925_test.go:116: MA1925 row mode=0 rep=0 runs=40 old=8 cpu_ns=38913000 wall_ns=37907549 alloc=5066184
+    ma1925_test.go:116: MA1925 row mode=2 rep=0 runs=40 old=8 cpu_ns=93079000 wall_ns=88720080 alloc=3946824
+    ma1925_test.go:116: MA1925 row mode=3 rep=0 runs=40 old=8 cpu_ns=311755000 wall_ns=281342117 alloc=3868984
+    ma1925_test.go:116: MA1925 row mode=2 rep=1 runs=40 old=8 cpu_ns=96750000 wall_ns=93470311 alloc=3946824
+    ma1925_test.go:116: MA1925 row mode=3 rep=1 runs=40 old=8 cpu_ns=40557000 wall_ns=39798019 alloc=3869000
+    ma1925_test.go:116: MA1925 row mode=0 rep=1 runs=40 old=8 cpu_ns=42545000 wall_ns=40918207 alloc=5066296
+    ma1925_test.go:116: MA1925 row mode=3 rep=2 runs=40 old=8 cpu_ns=43667000 wall_ns=42635436 alloc=3869000
+    ma1925_test.go:116: MA1925 row mode=0 rep=2 runs=40 old=8 cpu_ns=43703000 wall_ns=42220521 alloc=5066184
+    ma1925_test.go:116: MA1925 row mode=2 rep=2 runs=40 old=8 cpu_ns=40301000 wall_ns=39198625 alloc=3946824
+    ma1925_test.go:116: MA1925 row mode=0 rep=3 runs=40 old=8 cpu_ns=38383000 wall_ns=37466244 alloc=5066168
+    ma1925_test.go:116: MA1925 row mode=2 rep=3 runs=40 old=8 cpu_ns=39516000 wall_ns=37971666 alloc=3946872
+    ma1925_test.go:116: MA1925 row mode=3 rep=3 runs=40 old=8 cpu_ns=52783000 wall_ns=51468009 alloc=3869000
+--- PASS: TestMA1925RunResidencyFullQuery (1.23s)
+PASS
+ok  	command-line-arguments	1.232s

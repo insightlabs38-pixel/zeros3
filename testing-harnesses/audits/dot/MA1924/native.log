@@ -1,0 +1,76 @@
+=== RUN   TestMA1924RunDirectoryLifetime
+=== RUN   TestMA1924RunDirectoryLifetime/16
+    ma1924_test.go:87: MA1924 row entries=16 prefix=0 mode=0 rep=0 cycles=128 alloc=8462368 cpu_ns=4679000 wall_ns=3348378
+    ma1924_test.go:87: MA1924 row entries=16 prefix=0 mode=1 rep=0 cycles=128 alloc=598016 cpu_ns=343000 wall_ns=320093
+    ma1924_test.go:87: MA1924 row entries=16 prefix=0 mode=2 rep=0 cycles=128 alloc=8462384 cpu_ns=2416000 wall_ns=1771706
+    ma1924_test.go:87: MA1924 row entries=16 prefix=0 mode=3 rep=0 cycles=128 alloc=598016 cpu_ns=462000 wall_ns=462056
+    ma1924_test.go:87: MA1924 row entries=16 prefix=0 mode=1 rep=1 cycles=128 alloc=598016 cpu_ns=449000 wall_ns=334785
+    ma1924_test.go:87: MA1924 row entries=16 prefix=0 mode=2 rep=1 cycles=128 alloc=8462448 cpu_ns=3414000 wall_ns=2291905
+    ma1924_test.go:87: MA1924 row entries=16 prefix=0 mode=3 rep=1 cycles=128 alloc=598016 cpu_ns=248000 wall_ns=248415
+    ma1924_test.go:87: MA1924 row entries=16 prefix=0 mode=0 rep=1 cycles=128 alloc=8462336 cpu_ns=3020000 wall_ns=1860285
+    ma1924_test.go:87: MA1924 row entries=16 prefix=0 mode=2 rep=2 cycles=128 alloc=8462336 cpu_ns=2243000 wall_ns=1465089
+    ma1924_test.go:87: MA1924 row entries=16 prefix=0 mode=3 rep=2 cycles=128 alloc=598064 cpu_ns=251000 wall_ns=251279
+    ma1924_test.go:87: MA1924 row entries=16 prefix=0 mode=0 rep=2 cycles=128 alloc=8462336 cpu_ns=2734000 wall_ns=1944822
+    ma1924_test.go:87: MA1924 row entries=16 prefix=0 mode=1 rep=2 cycles=128 alloc=598016 cpu_ns=264000 wall_ns=263968
+    ma1924_test.go:87: MA1924 row entries=16 prefix=0 mode=3 rep=3 cycles=128 alloc=598016 cpu_ns=388000 wall_ns=322377
+    ma1924_test.go:87: MA1924 row entries=16 prefix=0 mode=0 rep=3 cycles=128 alloc=8462336 cpu_ns=3760000 wall_ns=2532132
+    ma1924_test.go:87: MA1924 row entries=16 prefix=0 mode=1 rep=3 cycles=128 alloc=598016 cpu_ns=241000 wall_ns=241484
+    ma1924_test.go:87: MA1924 row entries=16 prefix=0 mode=2 rep=3 cycles=128 alloc=8462336 cpu_ns=2738000 wall_ns=1917696
+=== RUN   TestMA1924RunDirectoryLifetime/4096
+    ma1924_test.go:87: MA1924 row entries=4096 prefix=8 mode=0 rep=0 cycles=32 alloc=2188848 cpu_ns=3275000 wall_ns=2950278
+    ma1924_test.go:87: MA1924 row entries=4096 prefix=8 mode=1 rep=0 cycles=32 alloc=1664512 cpu_ns=3139000 wall_ns=3139383
+    ma1924_test.go:87: MA1924 row entries=4096 prefix=8 mode=2 rep=0 cycles=32 alloc=2151952 cpu_ns=3030000 wall_ns=2876416
+    ma1924_test.go:87: MA1924 row entries=4096 prefix=8 mode=3 rep=0 cycles=32 alloc=1627648 cpu_ns=2857000 wall_ns=2614953
+    ma1924_test.go:87: MA1924 row entries=4096 prefix=8 mode=1 rep=1 cycles=32 alloc=1664512 cpu_ns=2488000 wall_ns=2487611
+    ma1924_test.go:87: MA1924 row entries=4096 prefix=8 mode=2 rep=1 cycles=32 alloc=2151952 cpu_ns=3107000 wall_ns=2831910
+    ma1924_test.go:87: MA1924 row entries=4096 prefix=8 mode=3 rep=1 cycles=32 alloc=1627648 cpu_ns=2484000 wall_ns=2483865
+    ma1924_test.go:87: MA1924 row entries=4096 prefix=8 mode=0 rep=1 cycles=32 alloc=2188816 cpu_ns=3097000 wall_ns=2804133
+    ma1924_test.go:87: MA1924 row entries=4096 prefix=8 mode=2 rep=2 cycles=32 alloc=2151952 cpu_ns=3773000 wall_ns=3443761
+    ma1924_test.go:87: MA1924 row entries=4096 prefix=8 mode=3 rep=2 cycles=32 alloc=1627648 cpu_ns=2536000 wall_ns=2536864
+    ma1924_test.go:87: MA1924 row entries=4096 prefix=8 mode=0 rep=2 cycles=32 alloc=2188816 cpu_ns=3570000 wall_ns=3321132
+    ma1924_test.go:87: MA1924 row entries=4096 prefix=8 mode=1 rep=2 cycles=32 alloc=1664512 cpu_ns=2865000 wall_ns=2864259
+    ma1924_test.go:87: MA1924 row entries=4096 prefix=8 mode=3 rep=3 cycles=32 alloc=1627648 cpu_ns=2572000 wall_ns=2572478
+    ma1924_test.go:87: MA1924 row entries=4096 prefix=8 mode=0 rep=3 cycles=32 alloc=2188800 cpu_ns=3008000 wall_ns=2900953
+    ma1924_test.go:87: MA1924 row entries=4096 prefix=8 mode=1 rep=3 cycles=32 alloc=1664512 cpu_ns=2448000 wall_ns=2447871
+    ma1924_test.go:87: MA1924 row entries=4096 prefix=8 mode=2 rep=3 cycles=32 alloc=2151936 cpu_ns=2924000 wall_ns=2924159
+=== RUN   TestMA1924RunDirectoryLifetime/65536
+    ma1924_test.go:87: MA1924 row entries=65536 prefix=12 mode=0 rep=0 cycles=3 alloc=308880 cpu_ns=4156000 wall_ns=3727961
+    ma1924_test.go:87: MA1924 row entries=65536 prefix=12 mode=1 rep=0 cycles=3 alloc=308880 cpu_ns=3567000 wall_ns=3566617
+    ma1924_test.go:87: MA1924 row entries=65536 prefix=12 mode=2 rep=0 cycles=3 alloc=253584 cpu_ns=3650000 wall_ns=3585736
+    ma1924_test.go:87: MA1924 row entries=65536 prefix=12 mode=3 rep=0 cycles=3 alloc=253584 cpu_ns=3548000 wall_ns=3547679
+    ma1924_test.go:87: MA1924 row entries=65536 prefix=12 mode=1 rep=1 cycles=3 alloc=308880 cpu_ns=3544000 wall_ns=3542891
+    ma1924_test.go:87: MA1924 row entries=65536 prefix=12 mode=2 rep=1 cycles=3 alloc=253584 cpu_ns=3660000 wall_ns=3613708
+    ma1924_test.go:87: MA1924 row entries=65536 prefix=12 mode=3 rep=1 cycles=3 alloc=253584 cpu_ns=3601000 wall_ns=3599617
+    ma1924_test.go:87: MA1924 row entries=65536 prefix=12 mode=0 rep=1 cycles=3 alloc=308880 cpu_ns=3522000 wall_ns=3522190
+    ma1924_test.go:87: MA1924 row entries=65536 prefix=12 mode=2 rep=2 cycles=3 alloc=253584 cpu_ns=3546000 wall_ns=3545655
+    ma1924_test.go:87: MA1924 row entries=65536 prefix=12 mode=3 rep=2 cycles=3 alloc=253584 cpu_ns=3521000 wall_ns=3520427
+    ma1924_test.go:87: MA1924 row entries=65536 prefix=12 mode=0 rep=2 cycles=3 alloc=308880 cpu_ns=3523000 wall_ns=3483111
+    ma1924_test.go:87: MA1924 row entries=65536 prefix=12 mode=1 rep=2 cycles=3 alloc=308880 cpu_ns=3509000 wall_ns=3507678
+    ma1924_test.go:87: MA1924 row entries=65536 prefix=12 mode=3 rep=3 cycles=3 alloc=253584 cpu_ns=3545000 wall_ns=3545005
+    ma1924_test.go:87: MA1924 row entries=65536 prefix=12 mode=0 rep=3 cycles=3 alloc=308880 cpu_ns=3614000 wall_ns=3527759
+    ma1924_test.go:87: MA1924 row entries=65536 prefix=12 mode=1 rep=3 cycles=3 alloc=308880 cpu_ns=3683000 wall_ns=3682853
+    ma1924_test.go:87: MA1924 row entries=65536 prefix=12 mode=2 rep=3 cycles=3 alloc=253584 cpu_ns=3879000 wall_ns=3840800
+=== RUN   TestMA1924RunDirectoryLifetime/262144
+    ma1924_test.go:87: MA1924 row entries=262144 prefix=16 mode=0 rep=0 cycles=3 alloc=1820304 cpu_ns=15769000 wall_ns=15052152
+    ma1924_test.go:87: MA1924 row entries=262144 prefix=16 mode=1 rep=0 cycles=3 alloc=1820304 cpu_ns=15779000 wall_ns=15024050
+    ma1924_test.go:87: MA1924 row entries=262144 prefix=16 mode=2 rep=0 cycles=3 alloc=1009296 cpu_ns=14340000 wall_ns=14286188
+    ma1924_test.go:87: MA1924 row entries=262144 prefix=16 mode=3 rep=0 cycles=3 alloc=1009296 cpu_ns=15604000 wall_ns=15344213
+    ma1924_test.go:87: MA1924 row entries=262144 prefix=16 mode=1 rep=1 cycles=3 alloc=1820320 cpu_ns=14911000 wall_ns=14832217
+    ma1924_test.go:87: MA1924 row entries=262144 prefix=16 mode=2 rep=1 cycles=3 alloc=1009296 cpu_ns=14363000 wall_ns=14326267
+    ma1924_test.go:87: MA1924 row entries=262144 prefix=16 mode=3 rep=1 cycles=3 alloc=1009296 cpu_ns=14843000 wall_ns=14627583
+    ma1924_test.go:87: MA1924 row entries=262144 prefix=16 mode=0 rep=1 cycles=3 alloc=1820304 cpu_ns=15487000 wall_ns=15442131
+    ma1924_test.go:87: MA1924 row entries=262144 prefix=16 mode=2 rep=2 cycles=3 alloc=1009296 cpu_ns=15511000 wall_ns=15424695
+    ma1924_test.go:87: MA1924 row entries=262144 prefix=16 mode=3 rep=2 cycles=3 alloc=1009296 cpu_ns=15673000 wall_ns=15550634
+    ma1924_test.go:87: MA1924 row entries=262144 prefix=16 mode=0 rep=2 cycles=3 alloc=1820304 cpu_ns=14542000 wall_ns=14476795
+    ma1924_test.go:87: MA1924 row entries=262144 prefix=16 mode=1 rep=2 cycles=3 alloc=1820304 cpu_ns=14788000 wall_ns=14763467
+    ma1924_test.go:87: MA1924 row entries=262144 prefix=16 mode=3 rep=3 cycles=3 alloc=1009296 cpu_ns=16114000 wall_ns=16048304
+    ma1924_test.go:87: MA1924 row entries=262144 prefix=16 mode=0 rep=3 cycles=3 alloc=1820304 cpu_ns=15961000 wall_ns=15625838
+    ma1924_test.go:87: MA1924 row entries=262144 prefix=16 mode=1 rep=3 cycles=3 alloc=1820304 cpu_ns=16120000 wall_ns=16024044
+    ma1924_test.go:87: MA1924 row entries=262144 prefix=16 mode=2 rep=3 cycles=3 alloc=1009296 cpu_ns=14845000 wall_ns=14800413
+--- PASS: TestMA1924RunDirectoryLifetime (0.46s)
+    --- PASS: TestMA1924RunDirectoryLifetime/16 (0.03s)
+    --- PASS: TestMA1924RunDirectoryLifetime/4096 (0.05s)
+    --- PASS: TestMA1924RunDirectoryLifetime/65536 (0.07s)
+    --- PASS: TestMA1924RunDirectoryLifetime/262144 (0.31s)
+PASS
+ok  	command-line-arguments	0.470s

@@ -1,0 +1,46 @@
+=== RUN   TestMA1923ZeroSpanExactStage
+=== RUN   TestMA1923ZeroSpanExactStage/authentic
+    ma1923_test.go:118: MA1923 row shape=authentic mode=0 rep=0 objects=8 runs=1 alloc=10618120 cpu_ns=63027000 wall_ns=63994531
+    ma1923_test.go:118: MA1923 row shape=authentic mode=3 rep=0 objects=8 runs=1 alloc=6451240 cpu_ns=58123000 wall_ns=60343738
+    ma1923_test.go:118: MA1923 row shape=authentic mode=4 rep=0 objects=8 runs=1 alloc=2954072 cpu_ns=52163000 wall_ns=54412763
+    ma1923_test.go:118: MA1923 row shape=authentic mode=3 rep=1 objects=8 runs=1 alloc=1381976 cpu_ns=53945000 wall_ns=56732950
+    ma1923_test.go:118: MA1923 row shape=authentic mode=4 rep=1 objects=8 runs=1 alloc=330320 cpu_ns=58827000 wall_ns=60805299
+    ma1923_test.go:118: MA1923 row shape=authentic mode=0 rep=1 objects=8 runs=1 alloc=1381976 cpu_ns=54466000 wall_ns=56763506
+    ma1923_test.go:118: MA1923 row shape=authentic mode=4 rep=2 objects=8 runs=1 alloc=331120 cpu_ns=51770000 wall_ns=54410153
+    ma1923_test.go:118: MA1923 row shape=authentic mode=0 rep=2 objects=8 runs=1 alloc=330320 cpu_ns=51707000 wall_ns=54492994
+    ma1923_test.go:118: MA1923 row shape=authentic mode=3 rep=2 objects=8 runs=1 alloc=1381976 cpu_ns=55531000 wall_ns=58156786
+    ma1923_test.go:118: MA1923 row shape=authentic mode=0 rep=3 objects=8 runs=1 alloc=330320 cpu_ns=54084000 wall_ns=56431376
+    ma1923_test.go:118: MA1923 row shape=authentic mode=3 rep=3 objects=8 runs=1 alloc=331120 cpu_ns=55007000 wall_ns=57521699
+    ma1923_test.go:118: MA1923 row shape=authentic mode=4 rep=3 objects=8 runs=1 alloc=330320 cpu_ns=54971000 wall_ns=57527648
+=== RUN   TestMA1923ZeroSpanExactStage/true-zero-extents
+    ma1923_test.go:118: MA1923 row shape=true-zero-extents mode=0 rep=0 objects=8 runs=1 alloc=1907736 cpu_ns=93108000 wall_ns=94711069
+    ma1923_test.go:118: MA1923 row shape=true-zero-extents mode=3 rep=0 objects=8 runs=1 alloc=3748504 cpu_ns=92223000 wall_ns=93782929
+    ma1923_test.go:118: MA1923 row shape=true-zero-extents mode=4 rep=0 objects=8 runs=1 alloc=315184 cpu_ns=17014000 wall_ns=19149456
+    ma1923_test.go:118: MA1923 row shape=true-zero-extents mode=3 rep=1 objects=8 runs=1 alloc=314352 cpu_ns=86386000 wall_ns=88299124
+    ma1923_test.go:118: MA1923 row shape=true-zero-extents mode=4 rep=1 objects=8 runs=1 alloc=1366040 cpu_ns=17676000 wall_ns=20212959
+    ma1923_test.go:118: MA1923 row shape=true-zero-extents mode=0 rep=1 objects=8 runs=1 alloc=315184 cpu_ns=90152000 wall_ns=92628365
+    ma1923_test.go:118: MA1923 row shape=true-zero-extents mode=4 rep=2 objects=8 runs=1 alloc=314352 cpu_ns=30647000 wall_ns=33074681
+    ma1923_test.go:118: MA1923 row shape=true-zero-extents mode=0 rep=2 objects=8 runs=1 alloc=315184 cpu_ns=110151000 wall_ns=112118740
+    ma1923_test.go:118: MA1923 row shape=true-zero-extents mode=3 rep=2 objects=8 runs=1 alloc=1366040 cpu_ns=92601000 wall_ns=94906354
+    ma1923_test.go:118: MA1923 row shape=true-zero-extents mode=0 rep=3 objects=8 runs=1 alloc=1365976 cpu_ns=92101000 wall_ns=93805545
+    ma1923_test.go:118: MA1923 row shape=true-zero-extents mode=3 rep=3 objects=8 runs=1 alloc=1366040 cpu_ns=90169000 wall_ns=92407176
+    ma1923_test.go:118: MA1923 row shape=true-zero-extents mode=4 rep=3 objects=8 runs=1 alloc=1365208 cpu_ns=18010000 wall_ns=20031767
+=== RUN   TestMA1923ZeroSpanExactStage/prefix-only
+    ma1923_test.go:118: MA1923 row shape=prefix-only mode=0 rep=0 objects=8 runs=1 alloc=11640496 cpu_ns=81459000 wall_ns=79697633
+    ma1923_test.go:118: MA1923 row shape=prefix-only mode=3 rep=0 objects=8 runs=1 alloc=8277344 cpu_ns=78440000 wall_ns=81412974
+    ma1923_test.go:118: MA1923 row shape=prefix-only mode=4 rep=0 objects=8 runs=1 alloc=595760 cpu_ns=54802000 wall_ns=57800419
+    ma1923_test.go:118: MA1923 row shape=prefix-only mode=3 rep=1 objects=8 runs=1 alloc=330480 cpu_ns=57428000 wall_ns=58640446
+    ma1923_test.go:118: MA1923 row shape=prefix-only mode=4 rep=1 objects=8 runs=1 alloc=331328 cpu_ns=55223000 wall_ns=57560287
+    ma1923_test.go:118: MA1923 row shape=prefix-only mode=0 rep=1 objects=8 runs=1 alloc=330512 cpu_ns=54136000 wall_ns=56670031
+    ma1923_test.go:118: MA1923 row shape=prefix-only mode=4 rep=2 objects=8 runs=1 alloc=331328 cpu_ns=52101000 wall_ns=55046368
+    ma1923_test.go:118: MA1923 row shape=prefix-only mode=0 rep=2 objects=8 runs=1 alloc=330512 cpu_ns=52393000 wall_ns=55156885
+    ma1923_test.go:118: MA1923 row shape=prefix-only mode=3 rep=2 objects=8 runs=1 alloc=1379928 cpu_ns=56133000 wall_ns=58610311
+    ma1923_test.go:118: MA1923 row shape=prefix-only mode=0 rep=3 objects=8 runs=1 alloc=1382184 cpu_ns=54260000 wall_ns=57075682
+    ma1923_test.go:118: MA1923 row shape=prefix-only mode=3 rep=3 objects=8 runs=1 alloc=330528 cpu_ns=57562000 wall_ns=59918122
+    ma1923_test.go:118: MA1923 row shape=prefix-only mode=4 rep=3 objects=8 runs=1 alloc=1382184 cpu_ns=54280000 wall_ns=57015266
+--- PASS: TestMA1923ZeroSpanExactStage (2.97s)
+    --- PASS: TestMA1923ZeroSpanExactStage/authentic (0.80s)
+    --- PASS: TestMA1923ZeroSpanExactStage/true-zero-extents (0.95s)
+    --- PASS: TestMA1923ZeroSpanExactStage/prefix-only (1.22s)
+PASS
+ok  	command-line-arguments	2.977s
