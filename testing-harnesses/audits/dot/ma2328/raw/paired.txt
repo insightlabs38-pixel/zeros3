@@ -1,0 +1,48 @@
+nginx-1.28.3.tar.gz native00 n=20 b=12033
+ arm 2 dir_bytes 800 total_charge_ratio 1.000 parsecpu=1.083/1.000 parsealloc=1.000/1.000 parsemalloc=1.000/1.000 lookupcpu=0.996/1.000 
+ arm 1 dir_bytes 168 total_charge_ratio 0.951 parsecpu=0.340/0.400 parsealloc=0.297/0.297 parsemalloc=1.000/1.000 lookupcpu=0.912/0.895 
+ arm 3 dir_bytes 328 total_charge_ratio 0.963 parsecpu=0.515/0.540 parsealloc=0.453/0.453 parsemalloc=1.500/1.500 lookupcpu=0.783/0.786 
+nginx-1.28.3.tar.gz native01 n=22 b=10982
+ arm 2 dir_bytes 880 total_charge_ratio 1.000 parsecpu=0.865/1.000 parsealloc=1.000/1.000 parsemalloc=1.000/1.000 lookupcpu=0.980/1.000 
+ arm 1 dir_bytes 184 total_charge_ratio 0.941 parsecpu=0.644/0.732 parsealloc=0.312/0.312 parsemalloc=1.000/1.000 lookupcpu=0.915/0.953 
+ arm 3 dir_bytes 360 total_charge_ratio 0.956 parsecpu=0.931/0.769 parsealloc=0.484/0.484 parsemalloc=1.500/1.500 lookupcpu=0.807/0.823 
+nginx-1.28.3.tar.gz native02 n=25 b=11898
+ arm 2 dir_bytes 1000 total_charge_ratio 1.000 parsecpu=0.955/1.000 parsealloc=1.000/1.000 parsemalloc=1.000/1.000 lookupcpu=1.045/1.000 
+ arm 1 dir_bytes 208 total_charge_ratio 0.939 parsecpu=0.615/0.640 parsealloc=0.292/0.292 parsemalloc=1.000/1.000 lookupcpu=0.941/0.967 
+ arm 3 dir_bytes 408 total_charge_ratio 0.954 parsecpu=0.660/0.731 parsealloc=0.472/0.472 parsemalloc=1.500/1.500 lookupcpu=0.809/0.810 
+nginx-1.28.3.tar.gz native03 n=21 b=10774
+ arm 2 dir_bytes 840 total_charge_ratio 1.000 parsecpu=1.083/1.000 parsealloc=1.000/1.000 parsemalloc=1.000/1.000 lookupcpu=1.034/1.000 
+ arm 1 dir_bytes 176 total_charge_ratio 0.943 parsecpu=0.590/0.518 parsealloc=0.297/0.297 parsemalloc=1.000/1.000 lookupcpu=1.084/1.048 
+ arm 3 dir_bytes 344 total_charge_ratio 0.957 parsecpu=0.717/0.675 parsealloc=0.469/0.469 parsemalloc=1.500/1.500 lookupcpu=0.833/0.780 
+nginx-1.28.3.tar.gz synthetic4096 n=4096 b=2131219
+ arm 2 dir_bytes 163840 total_charge_ratio 1.000 parsecpu=0.930/1.000 parsealloc=1.000/1.000 parsemalloc=1.000/1.000 lookupcpu=1.128/1.000 
+ arm 1 dir_bytes 32776 total_charge_ratio 0.943 parsecpu=0.255/0.234 parsealloc=0.251/0.251 parsemalloc=1.000/1.000 lookupcpu=0.971/0.887 
+ arm 3 dir_bytes 65544 total_charge_ratio 0.957 parsecpu=0.317/0.315 parsealloc=0.450/0.450 parsemalloc=1.500/1.500 lookupcpu=0.714/0.611 
+nginx-1.28.3.tar.gz synthetic65536 n=65536 b=33978057
+ arm 2 dir_bytes 2621440 total_charge_ratio 1.000 parsecpu=0.961/1.000 parsealloc=1.000/1.000 parsemalloc=1.000/1.000 lookupcpu=0.951/1.000 
+ arm 1 dir_bytes 524296 total_charge_ratio 0.943 parsecpu=0.121/0.091 parsealloc=0.203/0.203 parsemalloc=1.000/1.000 lookupcpu=0.876/0.947 
+ arm 3 dir_bytes 1048584 total_charge_ratio 0.957 parsecpu=0.136/0.126 parsealloc=0.403/0.403 parsemalloc=1.500/1.500 lookupcpu=0.678/0.722 
+zstd-1.5.7.tar.gz native00 n=22 b=14924
+ arm 2 dir_bytes 880 total_charge_ratio 1.000 parsecpu=0.962/1.000 parsealloc=1.000/1.000 parsemalloc=1.000/1.000 lookupcpu=0.984/1.000 
+ arm 1 dir_bytes 184 total_charge_ratio 0.956 parsecpu=0.463/0.455 parsealloc=0.312/0.312 parsemalloc=1.000/1.000 lookupcpu=0.958/0.962 
+ arm 3 dir_bytes 360 total_charge_ratio 0.967 parsecpu=0.557/0.599 parsealloc=0.484/0.484 parsemalloc=1.500/1.500 lookupcpu=0.797/0.808 
+zstd-1.5.7.tar.gz native01 n=25 b=13718
+ arm 2 dir_bytes 1000 total_charge_ratio 1.000 parsecpu=1.108/1.000 parsealloc=1.000/1.000 parsemalloc=1.000/1.000 lookupcpu=1.003/1.000 
+ arm 1 dir_bytes 208 total_charge_ratio 0.946 parsecpu=0.528/0.454 parsealloc=0.292/0.292 parsemalloc=1.000/1.000 lookupcpu=0.951/0.958 
+ arm 3 dir_bytes 408 total_charge_ratio 0.960 parsecpu=0.612/0.452 parsealloc=0.472/0.472 parsemalloc=1.500/1.500 lookupcpu=0.844/0.840 
+zstd-1.5.7.tar.gz native02 n=27 b=13468
+ arm 2 dir_bytes 1080 total_charge_ratio 1.000 parsecpu=1.058/1.000 parsealloc=1.000/1.000 parsemalloc=1.000/1.000 lookupcpu=1.021/1.000 
+ arm 1 dir_bytes 224 total_charge_ratio 0.941 parsecpu=0.566/0.549 parsealloc=0.275/0.275 parsemalloc=1.000/1.000 lookupcpu=0.978/0.966 
+ arm 3 dir_bytes 440 total_charge_ratio 0.956 parsecpu=0.739/0.743 parsealloc=0.450/0.450 parsemalloc=1.500/1.500 lookupcpu=0.830/0.823 
+zstd-1.5.7.tar.gz native03 n=29 b=22837
+ arm 2 dir_bytes 1160 total_charge_ratio 1.000 parsecpu=1.119/1.000 parsealloc=1.000/1.000 parsemalloc=1.000/1.000 lookupcpu=1.000/1.000 
+ arm 1 dir_bytes 240 total_charge_ratio 0.962 parsecpu=0.525/0.469 parsealloc=0.261/0.261 parsemalloc=1.000/1.000 lookupcpu=0.972/0.972 
+ arm 3 dir_bytes 472 total_charge_ratio 0.971 parsecpu=0.582/0.522 parsealloc=0.432/0.432 parsemalloc=1.500/1.500 lookupcpu=0.812/0.816 
+zstd-1.5.7.tar.gz synthetic4096 n=4096 b=2592564
+ arm 2 dir_bytes 163840 total_charge_ratio 1.000 parsecpu=0.945/1.000 parsealloc=1.000/1.000 parsemalloc=1.000/1.000 lookupcpu=0.999/1.000 
+ arm 1 dir_bytes 32776 total_charge_ratio 0.952 parsecpu=0.198/0.200 parsealloc=0.251/0.251 parsemalloc=1.000/1.000 lookupcpu=0.873/0.881 
+ arm 3 dir_bytes 65544 total_charge_ratio 0.964 parsecpu=0.241/0.260 parsealloc=0.450/0.450 parsemalloc=1.500/1.500 lookupcpu=0.684/0.672 
+zstd-1.5.7.tar.gz synthetic65536 n=65536 b=41291742
+ arm 2 dir_bytes 2621440 total_charge_ratio 1.000 parsecpu=0.950/1.000 parsealloc=1.000/1.000 parsemalloc=1.000/1.000 lookupcpu=1.055/1.000 
+ arm 1 dir_bytes 524296 total_charge_ratio 0.952 parsecpu=0.173/0.191 parsealloc=0.203/0.203 parsemalloc=1.000/1.000 lookupcpu=0.865/0.831 
+ arm 3 dir_bytes 1048584 total_charge_ratio 0.964 parsecpu=0.184/0.214 parsealloc=0.403/0.403 parsemalloc=1.500/1.500 lookupcpu=0.697/0.685 
