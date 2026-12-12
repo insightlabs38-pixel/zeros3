@@ -9,6 +9,6 @@ DF79 engine blob `5823528b8c2670ef6a7b602fae92f91b3bad5fd9`. Four arms: stock; b
 | Mixed, allocated bytes | 1,845,088 | 1,788,496 | 1,776,928 | 1,718,352 |
 | Mixed, allocations | 11,012 | 9,867 | 10,992 | 9,847 |
 
-Combined allocation bytes fell 8.4% and 6.9% for grouped and mixed. Median process time was 1.52→1.45 ms and 2.42→2.27 ms respectively, a narrower difference than the isolated inventory test. This is the complete mark and exact reachability tables, not the storage-writing/compaction phases of GC. Report the native whole-path savings, not the sum of isolated percentages.
+Combined allocation bytes fell 8.4% and 6.9% for grouped and mixed. Median elapsed wall time was 1.52→1.45 ms and 2.42→2.27 ms respectively, a narrower difference than the isolated inventory test. This is the complete mark and exact reachability tables, not the storage-writing/compaction phases of GC. Report the native whole-path savings, not the sum of isolated percentages.
 
 Apply the test-only engine diff at the pinned source and copy the adjacent Go test into the full root package. `go test -short -run '^TestMA1752WholeAuthorityMarkPortfolio$' -count=1 -v` uses only deterministic native fixtures. Do not ship the test switches; use the independent qualified MA1744/MA1751 patches and regenerate one producer stamp if combining.

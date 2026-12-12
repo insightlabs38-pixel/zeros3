@@ -1,0 +1,35 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -93856,8 +93856,13 @@
+ 	depth   map[[32]byte]int
+ }
+ 
++func (s *Store) newAuthMarkCtx(res *reachabilityResult) *authReachCtx {
++	return &authReachCtx{s: s, res: res, recs: map[[32]byte]*authRecord{}, visited: map[[32]byte]bool{}, faulty: map[[32]byte]bool{}, live: map[[32]byte]bool{}, depth: map[[32]byte]int{}}
++}
++
+ func (s *Store) newAuthReachCtx(res *reachabilityResult) *authReachCtx {
+-	a := &authReachCtx{s: s, res: res, files: map[[32]byte]bool{}, recs: map[[32]byte]*authRecord{}, visited: map[[32]byte]bool{}, faulty: map[[32]byte]bool{}, live: map[[32]byte]bool{}, depth: map[[32]byte]int{}}
++	a := s.newAuthMarkCtx(res)
++	a.files = map[[32]byte]bool{}
+ 	if s.authMay() {
+ 		res.authPresent = true
+ 		list, err := s.authFiles()
+@@ -98494,7 +98499,7 @@
+ 		return false, nil
+ 	}
+ 	var res reachabilityResult
+-	a := s.newAuthReachCtx(&res)
++	a := s.newAuthMarkCtx(&res) // only this closure is needed for availability
+ 	var chunks []chunkRef
+ 	rec, lerr := s.authLoad(sha)
+ 	if lerr != nil {
+@@ -105916,7 +105921,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1f22c2ed799a891ce982ca1ca1291701b654ff65c1ce12182f549619663dda5e"
++const rgProducerSource = "0bd87157a99fb909ab7a6f29484234182144ef12934b73c8774218ed3e0e6a4a"
+ 
+ // END rgProducerSource
+ 

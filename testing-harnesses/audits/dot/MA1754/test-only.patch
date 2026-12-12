@@ -1,0 +1,133 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -37508,6 +37508,15 @@
+ 	seenManifest := make([]bool, len(uniq))
+ 	rctx := s.newRepReachCtx(&res)
+ 	actx := s.newAuthReachCtx(&res)
++	// Authority-owned pieces contribute only to the transitive live table.
++	// Observers still receive the original ordered references.
++	if obs == nil {
++		actx.wantPieces = func(pieces []authPiece) {
++			for _, p := range pieces {
++				tbl.put(p.SHA, p.Len)
++			}
++		}
++	}
+ 	if o.dependencies && res.authPresent {
+ 		res.authRoots = make(map[[32]byte]bool)
+ 		res.directChunks = newDigestTable(1024)
+@@ -93846,18 +93855,24 @@
+ // ---- reachability -----------------------------------------------------------
+ 
+ type authReachCtx struct {
+-	s       *Store
+-	res     *reachabilityResult
+-	files   map[[32]byte]bool // body records present, listed once per scan
+-	recs    map[[32]byte]*authRecord
+-	visited map[[32]byte]bool
+-	faulty  map[[32]byte]bool
+-	live    map[[32]byte]bool
+-	depth   map[[32]byte]int
++	wantPieces func([]authPiece) // optional binary sink for scans without a root observer
++	s          *Store
++	res        *reachabilityResult
++	files      map[[32]byte]bool // body records present, listed once per scan
++	recs       map[[32]byte]*authRecord
++	visited    map[[32]byte]bool
++	faulty     map[[32]byte]bool
++	live       map[[32]byte]bool
++	depth      map[[32]byte]int
++}
++
++func (s *Store) newAuthMarkCtx(res *reachabilityResult) *authReachCtx {
++	return &authReachCtx{s: s, res: res, recs: map[[32]byte]*authRecord{}, visited: map[[32]byte]bool{}, faulty: map[[32]byte]bool{}, live: map[[32]byte]bool{}, depth: map[[32]byte]int{}}
+ }
+ 
+ func (s *Store) newAuthReachCtx(res *reachabilityResult) *authReachCtx {
+-	a := &authReachCtx{s: s, res: res, files: map[[32]byte]bool{}, recs: map[[32]byte]*authRecord{}, visited: map[[32]byte]bool{}, faulty: map[[32]byte]bool{}, live: map[[32]byte]bool{}, depth: map[[32]byte]int{}}
++	a := s.newAuthMarkCtx(res)
++	a.files = map[[32]byte]bool{}
+ 	if s.authMay() {
+ 		res.authPresent = true
+ 		list, err := s.authFiles()
+@@ -93929,8 +93944,10 @@
+ 	var own []chunkRef
+ 	switch rec.Form {
+ 	case authFormPin, authFormDelta:
+-		for _, p := range rec.Pieces {
+-			own = append(own, chunkRef{SHA256: hex.EncodeToString(p.SHA[:]), Length: p.Len})
++		if a.wantPieces == nil {
++			for _, p := range rec.Pieces {
++				own = append(own, chunkRef{SHA256: hex.EncodeToString(p.SHA[:]), Length: p.Len})
++			}
+ 		}
+ 	case authFormRep:
+ 		cl, cerr := a.s.repClosureOf(rec.Root)
+@@ -93971,7 +93988,9 @@
+ 	a.live[sha] = true
+ 	a.depth[sha] = int(rec.Depth)
+ 	a.recs[sha] = &authRecord{SHA: rec.SHA, Size: rec.Size, Depth: rec.Depth, Form: rec.Form} // later lookups need only the summary
+-	if len(own) > 0 {
++	if a.wantPieces != nil && (rec.Form == authFormPin || rec.Form == authFormDelta) {
++		a.wantPieces(rec.Pieces)
++	} else if len(own) > 0 {
+ 		want(own)
+ 	}
+ 	switch rec.Form {
+@@ -98482,6 +98501,8 @@
+ 
+ // authAvailable reports whether the manifest's content has an authoritative
+ // body and, if so, that its whole closure is physically present.
++var ma1754Binary bool
++
+ func (s *Store) authAvailable(man manifestV1) (handled bool, err error) {
+ 	if !s.authMay() {
+ 		return false, nil
+@@ -98494,7 +98515,7 @@
+ 		return false, nil
+ 	}
+ 	var res reachabilityResult
+-	a := s.newAuthReachCtx(&res)
++	a := s.newAuthMarkCtx(&res) // only this closure is needed for availability
+ 	var chunks []chunkRef
+ 	rec, lerr := s.authLoad(sha)
+ 	if lerr != nil {
+@@ -98503,9 +98524,37 @@
+ 	if rec.Size != man.TotalLength {
+ 		return true, errAuthMismatch
+ 	}
+-	if _, merr := a.mark(sha, func(c []chunkRef) { chunks = append(chunks, c...) }, map[[32]byte]bool{}, 1); merr != nil {
++	type availablePiece struct {
++		sum  [32]byte
++		n    int64
++		text string
++	}
++	var pieces []availablePiece
++	want := func(c []chunkRef) { chunks = append(chunks, c...) }
++	if ma1754Binary {
++		a.wantPieces = func(p []authPiece) {
++			for _, v := range p {
++				pieces = append(pieces, availablePiece{sum: v.SHA, n: v.Len})
++			}
++		}
++		want = func(refs []chunkRef) {
++			for _, r := range refs {
++				sum, _ := decodeHexSHA256(r.SHA256)
++				pieces = append(pieces, availablePiece{sum: sum, n: r.Length, text: r.SHA256})
++			}
++		}
++	}
++	if _, merr := a.mark(sha, want, map[[32]byte]bool{}, 1); merr != nil {
+ 		return true, merr
+ 	}
++	for _, p := range pieces {
++		if n, e := s.casStat(p.sum); e != nil || n != p.n {
++			if p.text != "" {
++				return true, fmt.Errorf("component %s unavailable", p.text[:12])
++			}
++			return true, fmt.Errorf("component %x unavailable", p.sum[:6])
++		}
++	}
+ 	for _, c := range chunks {
+ 		sum, _ := decodeHexSHA256(c.SHA256)
+ 		if n, serr := s.casStat(sum); serr != nil || n != c.Length {
