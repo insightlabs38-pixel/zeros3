@@ -1,0 +1,6 @@
+# MA2293: standalone prepared-record lifetime change
+Removes the redundant input slice from the parallel prepared-record struct. Read bytes are local to encoding; the raw branch retains them via its payload, compressed output is still cloned off worker encoder state, and carried records keep their existing ownership. The change is limited to input lifetime, not scheduling, output, codec selection, or verification.
+
+See MA2289 for the native first-checkpoint live heap A/B/A and exact bytes on 108 real packs. Controlled compressed windows freed 1.0–1.6 MiB of live heap, with raw unchanged; this is not a production RSS estimate. The standalone harness checks exact parallel replay, checkpoint cancellation, and focused four-worker crash/recovery. The patch is pinned to read-only DF82/83 commit 0796cc9ed88035b0f0ab2eb330faddd6a65dd936 / engine 649a7525f33c60466fbab33a24e5dac106814c97. Reproduce with bash ma2293/run.sh.
+
+Verified: patched engine blob 649e70d57d661c5c2f8c843215c0dc694214c85d; producer checksum regenerated and patch reapplies exactly. Six focused tests, five focused race tests, three four-worker race-instrumented crash/recovery cases (first append, second window, before removing obsolete packs), and Linux amd64/arm64 builds passed.
