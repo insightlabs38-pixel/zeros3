@@ -1,0 +1,37 @@
+MA2157 standalone density-aware compaction scratch; run.exit=0
+144 proof envelope/layout rows identical; 54 exact signed responses.
+Focus:
+--- PASS: TestMA2053ReleaseEnvelopeAndLayout (6.24s)
+--- PASS: TestMA2063SignedReleaseLifecycle (3.04s)
+--- PASS: TestMA2135AuthorityTailAcrossRealGroupRollover (0.17s)
+--- PASS: TestB9FrameScan (0.00s)
+--- PASS: TestB9GroupedLifecycle (0.43s)
+--- PASS: TestB9MixedLegacyAndGrouped (0.29s)
+--- PASS: TestB9OnlineMaintenance (0.21s)
+--- PASS: TestB9ConcurrentGrouped (1.59s)
+--- PASS: TestB9CrossProcess (0.12s)
+--- PASS: TestB9ActiveGroupReclaimed (0.03s)
+--- PASS: TestDF45ProducerIdentity (4.75s)
+Race:
+--- PASS: TestMA2063SignedReleaseLifecycle (25.70s)
+--- PASS: TestMA2135AuthorityTailAcrossRealGroupRollover (1.83s)
+--- PASS: TestB9FrameScan (0.02s)
+--- PASS: TestB9GroupedLifecycle (3.33s)
+--- PASS: TestB9MixedLegacyAndGrouped (2.87s)
+--- PASS: TestB9OnlineMaintenance (1.80s)
+--- PASS: TestB9ConcurrentGrouped (2.24s)
+--- PASS: TestB9CrossProcess (1.76s)
+--- PASS: TestB9ActiveGroupReclaimed (0.13s)
+Linux builds:
+amd64 39845ace9afd706b5f963fdaaf5296967cee73a63757bf0bef04543f3f56a428
+arm64 232ac689e881434fbe64487b8c8ca0bbb01ef57ef6d9d1008c7e3f9b7ef03676
+Fresh pinned application:
+patching file zeros3.go
+be5cd5872612b2c9bbda396b1a92ec78c2aa439d
+Raw log SHA-256:
+d7802d6cebb0d8ef907a6061c5503cd94e8b171c522dfd18791a0a38d73efa33  raw/focus.log
+97e9f0b01e6fac4c2990af622bbc7bad789d34c183d70ce62b54bffb2291a109  raw/race.log
+45d312ab4c0b5e97638e037d35c01b8e06e1d2cd94df6a4a40b24e95e41f85f5  raw/build-amd64.log
+21063d61b4fcc24e938fe38e14db89a0907ad24c98cdb7a3ba7bf5305cc35db0  raw/build-arm64.log
+a44b2237819179292e36b96f79c92012e45570f9786ddb2147b20fbfab3e7a32  raw/portable-stage.log
+5453f4a03ad09d6f63916d73682c2f1f11245145f974c958ab55037d025041d3  raw/producer.log

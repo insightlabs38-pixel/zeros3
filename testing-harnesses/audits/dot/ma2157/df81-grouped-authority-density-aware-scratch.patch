@@ -1,0 +1,102 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -106321,7 +106321,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1846deaba79b5fff27f7c0ade19d4e17e67963ab8bb0393ab9aa49a15bcc88fd"
++const rgProducerSource = "268e03657a5da7844c2601426e4bde5556de6f306bc02c9389d86bb8bf2af87a"
+ 
+ // END rgProducerSource
+ 
+@@ -110420,6 +110420,11 @@
+ // agScan lists the valid frames of b (a whole group file from offset from). A region that fails is
+ // skipped when a valid frame follows it (damage); otherwise the scan ends there (a torn tail).
+ func agScan(b []byte, seq uint64, from int64) (ents []agEnt, end int64, sealed bool, damaged []string) {
++	return agScanEntries(b, seq, from, nil)
++}
++func agScanEntries(b []byte, seq uint64, from int64, scratch []agEnt) (ents []agEnt, end int64, sealed bool, damaged []string) {
++	ents = scratch[:0]
++
+ 	off := from
+ 	for off < int64(len(b)) {
+ 		kind, p, n, ok := agParse(b[off:])
+@@ -111141,12 +111146,60 @@
+ 	}
+ 	var frames [][]byte
+ 	var legacy [][32]byte
+-	for _, g := range victims {
+-		b, err := io.ReadAll(io.NewSectionReader(g.f, 0, g.end))
++	// For a multi-group rewrite, reuse staging for ordinary groups. Keep
++	// the read-all path for isolated and unusually large victims. Dense
++	// groups keep their exact read backing instead of cloning most of it.
++	var groupScratch []byte
++	var entryScratch []agEnt
++	var largest int64
++	var bounded, sparse int
++	var sparseVictim []bool
++	if len(victims) >= 2 {
++		sparseVictim = make([]bool, len(victims))
++		x.mu.RLock()
++		for i, g := range victims {
++			if g.end > 0 && g.end <= 2*agTargetBytes {
++				bounded++
++				if g.live <= (g.end-agHeaderLen)/2 {
++					sparseVictim[i] = true
++					largest = max(largest, g.end)
++					sparse++
++				}
++			}
++		}
++		x.mu.RUnlock()
++		if sparse >= 2 {
++			groupScratch = make([]byte, largest)
++		}
++	}
++	for i, g := range victims {
++		var b []byte
++		var err error
++		var reuse []agEnt
++		exact := bounded >= 2 && g.end > 0 && g.end <= 2*agTargetBytes
++		staging := len(groupScratch) != 0 && sparseVictim[i]
++		if exact {
++			if staging {
++				b = groupScratch[:g.end]
++			} else {
++				b = make([]byte, g.end)
++			}
++			var n int
++			n, err = g.f.ReadAt(b, 0)
++			if err == io.EOF {
++				err = nil // same EOF behavior as the section reader
++			}
++			b, reuse = b[:n], entryScratch
++		} else {
++			b, err = io.ReadAll(io.NewSectionReader(g.f, 0, g.end))
++		}
+ 		if err != nil {
+ 			return err
+ 		}
+-		ents, _, _, dmg := agScan(b, g.seq, agHeaderLen)
++		ents, _, _, dmg := agScanEntries(b, g.seq, agHeaderLen, reuse)
++		if exact {
++			entryScratch = ents[:0]
++		}
+ 		if len(dmg) > 0 {
+ 			return fmt.Errorf("%w: group %016x changed under compaction", errAG, g.seq)
+ 		}
+@@ -111165,7 +111218,13 @@
+ 				rep.TombsDropped++
+ 				continue
+ 			}
+-			frames = append(frames, b[e.loc.off:e.loc.off+e.loc.n])
++			frame := b[e.loc.off : e.loc.off+e.loc.n]
++			if staging {
++				// The winner must outlive the scratch buffer; a victim's
++				// other frames have already been checked but need not stay.
++				frame = slices.Clone(frame)
++			}
++			frames = append(frames, frame)
+ 			rep.BytesCopied += e.loc.n
+ 		}
+ 	}
