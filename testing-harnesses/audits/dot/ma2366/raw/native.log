@@ -1,0 +1,44 @@
+=== RUN   TestMA2366SparseOffloadOnPersistedLocator
+=== RUN   TestMA2366SparseOffloadOnPersistedLocator/runs-false
+2026/12/12 15:49:05 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+DF18_FIXTURE {"cpu_ns":33265000,"inventory":"7cf641211843241e24c8c499d7999c35d3122bf4d4b1d8d9df1981763d545606","spec":{"records":65536,"pack_records":1024,"dup_permille":60,"seed":2366},"wall_ns":25967283}
+2026/12/12 15:49:05 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2366_test.go:101: MA2366 inventory=7cf641211843241e24c8c499d7999c35d3122bf4d4b1d8d9df1981763d545606 hot=64 cold=25 manifests=88 runs=0 retained=1
+    ma2366_test.go:118: MA2366 row persisted=false rep=0 mode=0 rounds=4 cpu=14957000 alloc=1474080 allocs=9692
+    ma2366_test.go:118: MA2366 row persisted=false rep=0 mode=1 rounds=4 cpu=2789000 alloc=1408480 allocs=9685
+    ma2366_test.go:118: MA2366 row persisted=false rep=1 mode=1 rounds=4 cpu=2437000 alloc=1408416 allocs=9684
+    ma2366_test.go:118: MA2366 row persisted=false rep=1 mode=0 rounds=4 cpu=17171000 alloc=1474632 allocs=9696
+    ma2366_test.go:118: MA2366 row persisted=false rep=2 mode=0 rounds=4 cpu=13094000 alloc=1474080 allocs=9692
+    ma2366_test.go:118: MA2366 row persisted=false rep=2 mode=1 rounds=4 cpu=2394000 alloc=1408416 allocs=9684
+    ma2366_test.go:118: MA2366 row persisted=false rep=3 mode=1 rounds=4 cpu=3580000 alloc=1408968 allocs=9688
+    ma2366_test.go:118: MA2366 row persisted=false rep=3 mode=0 rounds=4 cpu=13973000 alloc=1474080 allocs=9692
+    ma2366_test.go:118: MA2366 row persisted=false rep=4 mode=0 rounds=4 cpu=13652000 alloc=1474080 allocs=9692
+    ma2366_test.go:118: MA2366 row persisted=false rep=4 mode=1 rounds=4 cpu=2310000 alloc=1408416 allocs=9684
+    ma2366_test.go:118: MA2366 row persisted=false rep=5 mode=1 rounds=4 cpu=3406000 alloc=1408952 allocs=9688
+    ma2366_test.go:118: MA2366 row persisted=false rep=5 mode=0 rounds=4 cpu=14261000 alloc=1474560 allocs=9696
+    ma2366_test.go:118: MA2366 row persisted=false rep=6 mode=0 rounds=4 cpu=14115000 alloc=1474080 allocs=9692
+    ma2366_test.go:118: MA2366 row persisted=false rep=6 mode=1 rounds=4 cpu=3897000 alloc=1417360 allocs=9692
+=== RUN   TestMA2366SparseOffloadOnPersistedLocator/runs-true
+2026/12/12 15:49:05 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+DF18_FIXTURE {"cpu_ns":19716000,"inventory":"7cf641211843241e24c8c499d7999c35d3122bf4d4b1d8d9df1981763d545606","spec":{"records":65536,"pack_records":1024,"dup_permille":60,"seed":2366},"wall_ns":17382756}
+2026/12/12 15:49:05 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2366_test.go:101: MA2366 inventory=7cf641211843241e24c8c499d7999c35d3122bf4d4b1d8d9df1981763d545606 hot=64 cold=25 manifests=88 runs=8 retained=1
+    ma2366_test.go:118: MA2366 row persisted=true rep=0 mode=0 rounds=4 cpu=67126000 alloc=9893784 allocs=9948
+    ma2366_test.go:118: MA2366 row persisted=true rep=0 mode=1 rounds=4 cpu=4368000 alloc=1408936 allocs=9689
+    ma2366_test.go:118: MA2366 row persisted=true rep=1 mode=1 rounds=4 cpu=2813000 alloc=1408352 allocs=9684
+    ma2366_test.go:118: MA2366 row persisted=true rep=1 mode=0 rounds=4 cpu=59805000 alloc=9894248 allocs=9952
+    ma2366_test.go:118: MA2366 row persisted=true rep=2 mode=0 rounds=4 cpu=60611000 alloc=9902176 allocs=9952
+    ma2366_test.go:118: MA2366 row persisted=true rep=2 mode=1 rounds=4 cpu=3492000 alloc=1408816 allocs=9688
+    ma2366_test.go:118: MA2366 row persisted=true rep=3 mode=1 rounds=4 cpu=4899000 alloc=1409080 allocs=9690
+    ma2366_test.go:118: MA2366 row persisted=true rep=3 mode=0 rounds=4 cpu=59145000 alloc=9893608 allocs=9946
+    ma2366_test.go:118: MA2366 row persisted=true rep=4 mode=0 rounds=4 cpu=57721000 alloc=9902640 allocs=9956
+    ma2366_test.go:118: MA2366 row persisted=true rep=4 mode=1 rounds=4 cpu=3328000 alloc=1408352 allocs=9684
+    ma2366_test.go:118: MA2366 row persisted=true rep=5 mode=1 rounds=4 cpu=6516000 alloc=1417296 allocs=9692
+    ma2366_test.go:118: MA2366 row persisted=true rep=5 mode=0 rounds=4 cpu=58279000 alloc=9902000 allocs=9950
+    ma2366_test.go:118: MA2366 row persisted=true rep=6 mode=0 rounds=4 cpu=57995000 alloc=9902640 allocs=9956
+    ma2366_test.go:118: MA2366 row persisted=true rep=6 mode=1 rounds=4 cpu=3603000 alloc=1408352 allocs=9684
+--- PASS: TestMA2366SparseOffloadOnPersistedLocator (1.85s)
+    --- PASS: TestMA2366SparseOffloadOnPersistedLocator/runs-false (0.55s)
+    --- PASS: TestMA2366SparseOffloadOnPersistedLocator/runs-true (1.29s)
+PASS
+ok  	zeros3	1.858s
