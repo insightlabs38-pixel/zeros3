@@ -1,0 +1,15 @@
+=== RUN   TestLR572BoundSinglePassRawIndex
+    lr572_test.go:102: LR572 row rev=0 log=12 offset=0 pack_bytes=1782555 index_bytes=15392 baseline_file_bytes=3564550 scanner_file_bytes=1784183 baseline_alloc=300416 scanner_alloc=294592
+    lr572_test.go:102: LR572 row rev=0 log=12 offset=4093 pack_bytes=1782555 index_bytes=15392 baseline_file_bytes=3564550 scanner_file_bytes=1784183 baseline_alloc=300416 scanner_alloc=294336
+    lr572_test.go:102: LR572 row rev=0 log=12 offset=16367 pack_bytes=1782555 index_bytes=15392 baseline_file_bytes=3564550 scanner_file_bytes=1784183 baseline_alloc=300416 scanner_alloc=286384
+    lr572_test.go:102: LR572 row rev=0 log=14 offset=0 pack_bytes=1782555 index_bytes=4960 baseline_file_bytes=3564550 scanner_file_bytes=1784183 baseline_alloc=244352 scanner_alloc=263592
+    lr572_test.go:102: LR572 row rev=0 log=14 offset=4093 pack_bytes=1782555 index_bytes=4960 baseline_file_bytes=3564550 scanner_file_bytes=1784183 baseline_alloc=244352 scanner_alloc=263592
+    lr572_test.go:102: LR572 row rev=0 log=14 offset=16367 pack_bytes=1782555 index_bytes=4960 baseline_file_bytes=3564550 scanner_file_bytes=1784183 baseline_alloc=244352 scanner_alloc=263592
+    lr572_test.go:102: LR572 row rev=2 log=12 offset=0 pack_bytes=1786343 index_bytes=15280 baseline_file_bytes=3572174 scanner_file_bytes=1787815 baseline_alloc=365616 scanner_alloc=236944
+    lr572_test.go:102: LR572 row rev=2 log=12 offset=4093 pack_bytes=1786343 index_bytes=15280 baseline_file_bytes=3572174 scanner_file_bytes=1787815 baseline_alloc=365616 scanner_alloc=228408
+    lr572_test.go:102: LR572 row rev=2 log=12 offset=16367 pack_bytes=1786343 index_bytes=15248 baseline_file_bytes=3572174 scanner_file_bytes=1787815 baseline_alloc=365616 scanner_alloc=236624
+    lr572_test.go:102: LR572 row rev=2 log=14 offset=0 pack_bytes=1786343 index_bytes=4816 baseline_file_bytes=3572174 scanner_file_bytes=1787815 baseline_alloc=309040 scanner_alloc=205664
+    lr572_test.go:102: LR572 row rev=2 log=14 offset=4093 pack_bytes=1786343 index_bytes=4848 baseline_file_bytes=3572174 scanner_file_bytes=1787815 baseline_alloc=309040 scanner_alloc=205368
+    lr572_test.go:102: LR572 row rev=2 log=14 offset=16367 pack_bytes=1786343 index_bytes=4784 baseline_file_bytes=3572174 scanner_file_bytes=1787815 baseline_alloc=309040 scanner_alloc=205368
+--- PASS: TestLR572BoundSinglePassRawIndex (0.10s)
+PASS
