@@ -1,0 +1,39 @@
+MA2179 standalone prepared CDC price reuse; run.exit=0
+144 proof envelope/layout rows identical; 54 exact signed responses.
+Focus:
+--- PASS: TestMA2053ReleaseEnvelopeAndLayout (7.09s)
+--- PASS: TestMA2063SignedReleaseLifecycle (2.57s)
+--- PASS: TestMA2135AuthorityTailAcrossRealGroupRollover (0.19s)
+--- PASS: TestAuthorityPlannerReusesPlansAndReverts (1.20s)
+--- PASS: TestAuthorityPlannerRepGroupsExact (1.39s)
+--- PASS: TestAuthorityStorageCostModelsAccountForRawChunks (0.01s)
+--- PASS: TestB9FrameScan (0.00s)
+--- PASS: TestB9GroupedLifecycle (0.38s)
+--- PASS: TestB9MixedLegacyAndGrouped (0.76s)
+--- PASS: TestB9ConcurrentGrouped (1.58s)
+--- PASS: TestB9ActiveGroupReclaimed (0.03s)
+--- PASS: TestDF45ProducerIdentity (4.57s)
+Race:
+--- PASS: TestMA2063SignedReleaseLifecycle (28.75s)
+--- PASS: TestMA2135AuthorityTailAcrossRealGroupRollover (1.71s)
+--- PASS: TestAuthorityPlannerReusesPlansAndReverts (6.85s)
+--- PASS: TestAuthorityPlannerRepGroupsExact (11.65s)
+--- PASS: TestAuthorityStorageCostModelsAccountForRawChunks (0.10s)
+--- PASS: TestB9FrameScan (0.02s)
+--- PASS: TestB9GroupedLifecycle (3.52s)
+--- PASS: TestB9MixedLegacyAndGrouped (2.97s)
+--- PASS: TestB9ConcurrentGrouped (2.08s)
+--- PASS: TestB9ActiveGroupReclaimed (0.15s)
+Linux builds:
+amd64 07be912fd3bb07f69f84586898350f8bb3c5558c794be95b401f94bd6f3a9e0d
+arm64 06e4fc76f87217c1d641b5230f91a65a86407d7358a5ce274f29dd390d0c5a6e
+Fresh pinned application:
+patching file zeros3.go
+0c2ea3a9700f92613d7bb87246f73240dc13af90
+Raw log SHA-256:
+b35393a7c4b88c0065d4a381805f08af9ce8684db910c098962d84c9c6b34650  raw/focus.log
+d17b0998d89057b82d731d1351dffeaf65acf53914299b0d53f8ccfb560699de  raw/race.log
+8893307f4429ee14dc39fc38f6d0c2b23d6d07eed5dd63a0d8b0193e8f76d945  raw/build-amd64.log
+c946f0c8dfff6f08d45b487a45ce4917a6076113c25b2f1207e7eba0b169be72  raw/build-arm64.log
+4f5d7498cb032af651158f6bb164dcbb349279020cffb5558df1c5a8c016c66f  raw/portable-stage.log
+12eb73c0bfcf69ed50404ec40eaa15d604c0ed9854eb1436061ecb702495225f  raw/producer.log

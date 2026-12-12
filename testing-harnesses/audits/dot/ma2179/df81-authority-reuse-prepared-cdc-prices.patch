@@ -1,0 +1,44 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -102653,10 +102653,11 @@
+ 				phys = g.s.physChunk(p.SHA, p.Len, map[[32]byte]int64{}, g.pol.PriceCurrentStorage)
+ 			} else {
+ 				switch {
++				case len(o.pieces) < len(prices) && prices[len(o.pieces)] >= 0:
++					// The feature pass already priced these exact bytes.
++					phys = prices[len(o.pieces)]
+ 				case data != nil && off+p.Len <= int64(len(data)):
+ 					phys = packPriceLen(data[off:off+p.Len]) + packRecordBytes
+-				case len(o.pieces) < len(prices) && prices[len(o.pieces)] >= 0:
+-					phys = prices[len(o.pieces)] // DF24: the same price, from the plan cache
+ 				default:
+ 					phys = p.Len + packRecordBytes
+ 				}
+@@ -103390,7 +103391,8 @@
+ 					fe.feats, fe.lvl = feats[v], lvls[v]
+ 				}
+ 				if nd.cur != nil {
+-					fe.prices = g.chunkPrices(nd, data)
++					prices = g.chunkPrices(nd, data)
++					fe.prices = prices
+ 				}
+ 				g.pc.put('F', fk, fe.encode())
+ 			}
+@@ -106302,7 +106304,7 @@
+ //
+ // BEGIN rgProducerSums
+ var rgProducerSums = map[byte]string{
+-	'C': "1335fb93cf22023153d44de8278f943b99482e704019c974968c2ef053f3f4cc",
++	'C': "7cfded8f8c105e21267654e6406f89341769dd7f875cc8ec901a1d9f22e77881",
+ 	'D': "36e5ee5968fb84064424c39eff429457a45d74c986e68b74bb6dfe06c389495c",
+ 	'E': "36e5ee5968fb84064424c39eff429457a45d74c986e68b74bb6dfe06c389495c",
+ 	'F': "",
+@@ -106321,7 +106323,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1846deaba79b5fff27f7c0ade19d4e17e67963ab8bb0393ab9aa49a15bcc88fd"
++const rgProducerSource = "fda585d66d68a492cf3859bf632d749f5c7f36a22b236bfdb0f8a05dbdcc05ac"
+ 
+ // END rgProducerSource
+ 
