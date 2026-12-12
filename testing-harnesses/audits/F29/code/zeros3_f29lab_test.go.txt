@@ -194,7 +194,7 @@ func TestF29Lab(t *testing.T) {
 			// collected or recompressed), at most 8
 			passes, idle := 0, 0
 			for i := 0; i < 8 && idle < 2; i++ {
-				rep, err := s.maintainOnline(t.Context(), defaultMaintOptions())
+				rep, err := s.maintainOnline(t.Context(), f29MaintOptions())
 				mustOK(t, err)
 				passes++
 				j, _ := json.Marshal(rep)
@@ -565,4 +565,17 @@ func f29Out(t *testing.T, s *Store) {
 		h.Write(b)
 	}
 	fmt.Printf("F29OUT\trecords=%d\tpin=%d\trep=%d\tdelta=%d\tdigest=%x\n", len(all), forms[1], forms[2], forms[3], h.Sum(nil)[:12])
+}
+
+// f29MaintOptions is the default online maintenance with F29_MAXLIVE (0..100) replacing the repack live-share
+// threshold when set: the public MaxLivePercent option, not a code change.
+func f29MaintOptions() MaintOptions {
+	o := defaultMaintOptions()
+	if v := os.Getenv("F29_MAXLIVE"); v != "" {
+		n, err := strconv.Atoi(v)
+		if err == nil && n >= 0 && n <= 100 {
+			o.MaxLivePercent = n
+		}
+	}
+	return o
 }
