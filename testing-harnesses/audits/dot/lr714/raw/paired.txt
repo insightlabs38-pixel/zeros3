@@ -1,0 +1,144 @@
+curl-8.17.0.tar.gz 100 4k
+ wave 0: gets:1.000 bytes:1.000 demand:0.875 cpu:0.947 wall:1.006 p95:1.035 repeat_to_whole:1.000 slice_hits:0→0 slice_cache_bytes:0→139520 served_spans:1.000
+ wave 1: gets:0.000 bytes:0.000 demand:0.000 cpu:0.235 wall:0.180 p95:0.090 repeat_to_whole:0.125 slice_hits:0→22 slice_cache_bytes:0→139520 served_spans:0→0
+ wave 2: gets:0→0 bytes:0→0 demand:0→0 cpu:0.773 wall:0.799 p95:0.617 repeat_to_whole:0→0 slice_hits:0→22 slice_cache_bytes:0→139520 served_spans:0→0
+ wave 3: gets:0→0 bytes:0→0 demand:0→0 cpu:1.640 wall:1.497 p95:1.760 repeat_to_whole:0→0 slice_hits:0→22 slice_cache_bytes:0→139520 served_spans:0→0
+ wave 4: gets:0→0 bytes:0→0 demand:0→0 cpu:1.541 wall:1.578 p95:1.818 repeat_to_whole:0→0 slice_hits:0→22 slice_cache_bytes:0→139520 served_spans:0→0
+ waves 0..0: gets:1.000 bytes:1.000 cpu:0.947 wall:1.006
+ waves 0..1: gets:0.905 bytes:0.932 cpu:0.744 wall:0.872
+ waves 0..3: gets:0.905 bytes:0.932 cpu:0.774 wall:0.880
+ waves 0..4: gets:0.905 bytes:0.932 cpu:0.805 wall:0.895
+ waves 1..2: gets:0.000 bytes:0.000 cpu:0.320 wall:0.264
+ waves 1..4: gets:0.000 bytes:0.000 cpu:0.571 wall:0.502
+curl-8.17.0.tar.gz 100 rotated-4k
+ wave 0: gets:1.000 bytes:1.000 demand:1.167 cpu:2.517 wall:1.600 p95:1.425 repeat_to_whole:1.000 slice_hits:0→0 slice_cache_bytes:0→139520 served_spans:1.000
+ wave 1: gets:1.000 bytes:1.000 demand:1.000 cpu:6.475 wall:6.139 p95:4.031 repeat_to_whole:0.938 slice_hits:0→0 slice_cache_bytes:0→166382 served_spans:1.000
+ wave 2: gets:1.000 bytes:1.000 demand:1.000 cpu:4.220 wall:3.741 p95:3.773 repeat_to_whole:0.944 slice_hits:0→0 slice_cache_bytes:0→195950 served_spans:1.000
+ wave 3: gets:0→0 bytes:0→0 demand:0→0 cpu:1.551 wall:1.619 p95:1.825 repeat_to_whole:1.000 slice_hits:0→0 slice_cache_bytes:0→224458 served_spans:1.000
+ wave 4: gets:0→0 bytes:0→0 demand:0→0 cpu:1.318 wall:1.325 p95:1.358 repeat_to_whole:1.000 slice_hits:0→0 slice_cache_bytes:0→245578 served_spans:1.000
+ waves 0..0: gets:1.000 bytes:1.000 cpu:2.517 wall:1.600
+ waves 0..1: gets:1.000 bytes:1.000 cpu:3.663 wall:2.389
+ waves 0..3: gets:1.000 bytes:1.000 cpu:3.573 wall:2.482
+ waves 0..4: gets:1.000 bytes:1.000 cpu:3.388 wall:2.426
+ waves 1..2: gets:1.000 bytes:1.000 cpu:5.597 wall:5.210
+ waves 1..4: gets:1.000 bytes:1.000 cpu:4.271 wall:4.136
+curl-8.17.0.tar.gz 100 whole
+ wave 0: gets:0.979 bytes:1.000 demand:0→0 cpu:1.162 wall:1.023 p95:1.022 repeat_to_whole:0→0 slice_hits:0→0 slice_cache_bytes:0→0 served_spans:0→0
+ wave 1: gets:0→0 bytes:0→0 demand:0→0 cpu:1.960 wall:1.935 p95:1.710 repeat_to_whole:0→0 slice_hits:0→0 slice_cache_bytes:0→0 served_spans:0→0
+ wave 2: gets:0→0 bytes:0→0 demand:0→0 cpu:1.984 wall:2.079 p95:2.120 repeat_to_whole:0→0 slice_hits:0→0 slice_cache_bytes:0→0 served_spans:0→0
+ wave 3: gets:0→0 bytes:0→0 demand:0→0 cpu:1.796 wall:1.829 p95:1.791 repeat_to_whole:0→0 slice_hits:0→0 slice_cache_bytes:0→0 served_spans:0→0
+ wave 4: gets:0→0 bytes:0→0 demand:0→0 cpu:1.496 wall:1.518 p95:1.482 repeat_to_whole:0→0 slice_hits:0→0 slice_cache_bytes:0→0 served_spans:0→0
+ waves 0..0: gets:0.979 bytes:1.000 cpu:1.162 wall:1.023
+ waves 0..1: gets:0.979 bytes:1.000 cpu:1.249 wall:1.086
+ waves 0..3: gets:0.979 bytes:1.000 cpu:1.350 wall:1.174
+ waves 0..4: gets:0.979 bytes:1.000 cpu:1.360 wall:1.191
+ waves 1..2: gets:0→0 bytes:0→0 cpu:1.972 wall:1.996
+ waves 1..4: gets:0→0 bytes:0→0 cpu:1.811 wall:1.836
+curl-8.17.0.tar.gz 1000 4k
+ wave 0: gets:1.000 bytes:1.000 demand:0.875 cpu:1.068 wall:1.045 p95:1.154 repeat_to_whole:1.000 slice_hits:0→0 slice_cache_bytes:0→139520 served_spans:1.000
+ wave 1: gets:0.000 bytes:0.000 demand:0.000 cpu:0.171 wall:0.171 p95:0.096 repeat_to_whole:0.125 slice_hits:0→22 slice_cache_bytes:0→139520 served_spans:0→0
+ wave 2: gets:0→0 bytes:0→0 demand:0→0 cpu:0.930 wall:1.093 p95:1.054 repeat_to_whole:0→0 slice_hits:0→22 slice_cache_bytes:0→139520 served_spans:0→0
+ wave 3: gets:0→0 bytes:0→0 demand:0→0 cpu:1.000 wall:1.003 p95:1.169 repeat_to_whole:0→0 slice_hits:0→22 slice_cache_bytes:0→139520 served_spans:0→0
+ wave 4: gets:0→0 bytes:0→0 demand:0→0 cpu:1.051 wall:1.067 p95:1.572 repeat_to_whole:0→0 slice_hits:0→22 slice_cache_bytes:0→139520 served_spans:0→0
+ waves 0..0: gets:1.000 bytes:1.000 cpu:1.068 wall:1.045
+ waves 0..1: gets:0.905 bytes:0.932 cpu:0.768 wall:0.787
+ waves 0..3: gets:0.905 bytes:0.932 cpu:0.784 wall:0.806
+ waves 0..4: gets:0.905 bytes:0.932 cpu:0.793 wall:0.813
+ waves 1..2: gets:0.000 bytes:0.000 cpu:0.267 wall:0.283
+ waves 1..4: gets:0.000 bytes:0.000 cpu:0.422 wall:0.437
+curl-8.17.0.tar.gz 1000 rotated-4k
+ wave 0: gets:1.000 bytes:1.000 demand:1.000 cpu:1.085 wall:1.081 p95:1.059 repeat_to_whole:1.000 slice_hits:0→0 slice_cache_bytes:0→139520 served_spans:1.000
+ wave 1: gets:1.000 bytes:1.000 demand:1.000 cpu:0.931 wall:0.846 p95:0.942 repeat_to_whole:0.933 slice_hits:0→0 slice_cache_bytes:0→166382 served_spans:1.000
+ wave 2: gets:1.000 bytes:1.000 demand:1.500 cpu:0.959 wall:0.960 p95:0.836 repeat_to_whole:0.944 slice_hits:0→0 slice_cache_bytes:0→195950 served_spans:1.000
+ wave 3: gets:0→0 bytes:0→0 demand:0→0 cpu:1.133 wall:1.165 p95:1.513 repeat_to_whole:1.000 slice_hits:0→0 slice_cache_bytes:0→224458 served_spans:1.000
+ wave 4: gets:0→0 bytes:0→0 demand:0→0 cpu:1.235 wall:1.204 p95:1.411 repeat_to_whole:1.050 slice_hits:0→0 slice_cache_bytes:0→245578 served_spans:1.000
+ waves 0..0: gets:1.000 bytes:1.000 cpu:1.085 wall:1.081
+ waves 0..1: gets:1.000 bytes:1.000 cpu:1.032 wall:1.006
+ waves 0..3: gets:1.000 bytes:1.000 cpu:1.025 wall:1.011
+ waves 0..4: gets:1.000 bytes:1.000 cpu:1.045 wall:1.028
+ waves 1..2: gets:1.000 bytes:1.000 cpu:0.936 wall:0.897
+ waves 1..4: gets:1.000 bytes:1.000 cpu:1.015 wall:0.985
+curl-8.17.0.tar.gz 1000 whole
+ wave 0: gets:1.000 bytes:1.000 demand:0→0 cpu:0.882 wall:0.908 p95:0.723 repeat_to_whole:0→0 slice_hits:0→0 slice_cache_bytes:0→0 served_spans:0→0
+ wave 1: gets:0→0 bytes:0→0 demand:0→0 cpu:1.080 wall:1.122 p95:1.114 repeat_to_whole:0→0 slice_hits:0→0 slice_cache_bytes:0→0 served_spans:0→0
+ wave 2: gets:0→0 bytes:0→0 demand:0→0 cpu:1.416 wall:1.373 p95:1.278 repeat_to_whole:0→0 slice_hits:0→0 slice_cache_bytes:0→0 served_spans:0→0
+ wave 3: gets:0→0 bytes:0→0 demand:0→0 cpu:1.103 wall:1.124 p95:1.261 repeat_to_whole:0→0 slice_hits:0→0 slice_cache_bytes:0→0 served_spans:0→0
+ wave 4: gets:0→0 bytes:0→0 demand:0→0 cpu:1.751 wall:2.056 p95:3.109 repeat_to_whole:0→0 slice_hits:0→0 slice_cache_bytes:0→0 served_spans:0→0
+ waves 0..0: gets:1.000 bytes:1.000 cpu:0.882 wall:0.908
+ waves 0..1: gets:1.000 bytes:1.000 cpu:0.905 wall:0.932
+ waves 0..3: gets:1.000 bytes:1.000 cpu:0.961 wall:0.979
+ waves 0..4: gets:1.000 bytes:1.000 cpu:1.029 wall:1.074
+ waves 1..2: gets:0→0 bytes:0→0 cpu:1.224 wall:1.230
+ waves 1..4: gets:0→0 bytes:0→0 cpu:1.299 wall:1.374
+nginx-1.28.3.tar.gz 100 4k
+ wave 0: gets:1.000 bytes:1.000 demand:1.000 cpu:2.483 wall:1.836 p95:2.683 repeat_to_whole:1.000 slice_hits:0→0 slice_cache_bytes:0→116387 served_spans:1.000
+ wave 1: gets:0.000 bytes:0.000 demand:0.000 cpu:2.080 wall:1.441 p95:0.601 repeat_to_whole:0.250 slice_hits:0→9 slice_cache_bytes:0→116387 served_spans:0→0
+ wave 2: gets:0→0 bytes:0→0 demand:0→0 cpu:2.983 wall:2.971 p95:3.381 repeat_to_whole:0→0 slice_hits:0→9 slice_cache_bytes:0→116387 served_spans:0→0
+ wave 3: gets:0→0 bytes:0→0 demand:0→0 cpu:2.869 wall:2.877 p95:2.708 repeat_to_whole:0→0 slice_hits:0→9 slice_cache_bytes:0→116387 served_spans:0→0
+ wave 4: gets:0→0 bytes:0→0 demand:0→0 cpu:3.081 wall:2.472 p95:1.641 repeat_to_whole:0→0 slice_hits:0→9 slice_cache_bytes:0→116387 served_spans:0→0
+ waves 0..0: gets:1.000 bytes:1.000 cpu:2.483 wall:1.836
+ waves 0..1: gets:0.907 bytes:0.927 cpu:2.405 wall:1.792
+ waves 0..3: gets:0.907 bytes:0.927 cpu:2.440 wall:1.836
+ waves 0..4: gets:0.907 bytes:0.927 cpu:2.454 wall:1.852
+ waves 1..2: gets:0.000 bytes:0.000 cpu:2.243 wall:1.660
+ waves 1..4: gets:0.000 bytes:0.000 cpu:2.381 wall:1.888
+nginx-1.28.3.tar.gz 100 rotated-4k
+ wave 0: gets:1.000 bytes:1.000 demand:1.009 cpu:4.778 wall:2.506 p95:4.089 repeat_to_whole:1.000 slice_hits:0→0 slice_cache_bytes:0→116387 served_spans:1.000
+ wave 1: gets:1.000 bytes:1.000 demand:1.000 cpu:1.388 wall:1.240 p95:1.012 repeat_to_whole:1.000 slice_hits:0→0 slice_cache_bytes:0→156156 served_spans:1.000
+ wave 2: gets:1.000 bytes:1.000 demand:1.000 cpu:1.434 wall:1.427 p95:1.539 repeat_to_whole:1.000 slice_hits:0→0 slice_cache_bytes:0→173052 served_spans:1.000
+ wave 3: gets:0→0 bytes:0→0 demand:0→0 cpu:2.121 wall:1.527 p95:1.563 repeat_to_whole:1.000 slice_hits:0→0 slice_cache_bytes:0→189948 served_spans:1.000
+ wave 4: gets:1.000 bytes:1.000 demand:0→0 cpu:1.206 wall:1.033 p95:1.423 repeat_to_whole:1.000 slice_hits:0→0 slice_cache_bytes:0→198396 served_spans:1.000
+ waves 0..0: gets:1.000 bytes:1.000 cpu:4.778 wall:2.506
+ waves 0..1: gets:1.000 bytes:1.000 cpu:4.199 wall:2.357
+ waves 0..3: gets:1.000 bytes:1.000 cpu:3.644 wall:2.252
+ waves 0..4: gets:1.000 bytes:1.000 cpu:3.462 wall:2.184
+ waves 1..2: gets:1.000 bytes:1.000 cpu:1.412 wall:1.322
+ waves 1..4: gets:1.000 bytes:1.000 cpu:1.435 wall:1.286
+nginx-1.28.3.tar.gz 100 whole
+ wave 0: gets:1.000 bytes:1.000 demand:0→0 cpu:1.082 wall:1.038 p95:0.923 repeat_to_whole:0→0 slice_hits:0→0 slice_cache_bytes:0→0 served_spans:0→0
+ wave 1: gets:0→0 bytes:0→0 demand:0→0 cpu:0.921 wall:0.912 p95:0.923 repeat_to_whole:0→0 slice_hits:0→0 slice_cache_bytes:0→0 served_spans:0→0
+ wave 2: gets:0→0 bytes:0→0 demand:0→0 cpu:1.102 wall:1.117 p95:1.049 repeat_to_whole:0→0 slice_hits:0→0 slice_cache_bytes:0→0 served_spans:0→0
+ wave 3: gets:0→0 bytes:0→0 demand:0→0 cpu:1.371 wall:1.345 p95:1.116 repeat_to_whole:0→0 slice_hits:0→0 slice_cache_bytes:0→0 served_spans:0→0
+ wave 4: gets:0→0 bytes:0→0 demand:0→0 cpu:1.242 wall:1.232 p95:1.425 repeat_to_whole:0→0 slice_hits:0→0 slice_cache_bytes:0→0 served_spans:0→0
+ waves 0..0: gets:1.000 bytes:1.000 cpu:1.082 wall:1.038
+ waves 0..1: gets:1.000 bytes:1.000 cpu:1.047 wall:1.019
+ waves 0..3: gets:1.000 bytes:1.000 cpu:1.081 wall:1.049
+ waves 0..4: gets:1.000 bytes:1.000 cpu:1.093 wall:1.061
+ waves 1..2: gets:0→0 bytes:0→0 cpu:0.994 wall:0.995
+ waves 1..4: gets:0→0 bytes:0→0 cpu:1.108 wall:1.101
+nginx-1.28.3.tar.gz 1000 4k
+ wave 0: gets:1.000 bytes:1.000 demand:1.000 cpu:1.063 wall:1.064 p95:1.061 repeat_to_whole:1.000 slice_hits:0→0 slice_cache_bytes:0→116387 served_spans:1.000
+ wave 1: gets:0.000 bytes:0.000 demand:0.000 cpu:0.378 wall:0.388 p95:0.264 repeat_to_whole:0.250 slice_hits:0→9 slice_cache_bytes:0→116387 served_spans:0→0
+ wave 2: gets:0→0 bytes:0→0 demand:0→0 cpu:0.880 wall:1.083 p95:1.078 repeat_to_whole:0→0 slice_hits:0→9 slice_cache_bytes:0→116387 served_spans:0→0
+ wave 3: gets:0→0 bytes:0→0 demand:0→0 cpu:1.088 wall:1.064 p95:1.549 repeat_to_whole:0→0 slice_hits:0→9 slice_cache_bytes:0→116387 served_spans:0→0
+ wave 4: gets:0→0 bytes:0→0 demand:0→0 cpu:1.011 wall:1.012 p95:1.022 repeat_to_whole:0→0 slice_hits:0→9 slice_cache_bytes:0→116387 served_spans:0→0
+ waves 0..0: gets:1.000 bytes:1.000 cpu:1.063 wall:1.064
+ waves 0..1: gets:0.907 bytes:0.927 cpu:0.922 wall:0.944
+ waves 0..3: gets:0.907 bytes:0.927 cpu:0.924 wall:0.948
+ waves 0..4: gets:0.907 bytes:0.927 cpu:0.927 wall:0.949
+ waves 1..2: gets:0.000 bytes:0.000 cpu:0.468 wall:0.511
+ waves 1..4: gets:0.000 bytes:0.000 cpu:0.613 wall:0.637
+nginx-1.28.3.tar.gz 1000 rotated-4k
+ wave 0: gets:1.000 bytes:1.000 demand:1.000 cpu:1.057 wall:1.055 p95:1.184 repeat_to_whole:1.000 slice_hits:0→0 slice_cache_bytes:0→116387 served_spans:1.000
+ wave 1: gets:1.000 bytes:1.000 demand:1.000 cpu:1.080 wall:1.076 p95:1.160 repeat_to_whole:1.000 slice_hits:0→0 slice_cache_bytes:0→156156 served_spans:1.000
+ wave 2: gets:1.000 bytes:1.000 demand:1.000 cpu:1.014 wall:1.035 p95:0.975 repeat_to_whole:1.000 slice_hits:0→0 slice_cache_bytes:0→173052 served_spans:1.000
+ wave 3: gets:0→0 bytes:0→0 demand:0→0 cpu:1.287 wall:1.324 p95:1.470 repeat_to_whole:1.000 slice_hits:0→0 slice_cache_bytes:0→189948 served_spans:1.000
+ wave 4: gets:1.000 bytes:1.000 demand:0→0 cpu:1.105 wall:1.286 p95:1.571 repeat_to_whole:1.000 slice_hits:0→0 slice_cache_bytes:0→198396 served_spans:1.000
+ waves 0..0: gets:1.000 bytes:1.000 cpu:1.057 wall:1.055
+ waves 0..1: gets:1.000 bytes:1.000 cpu:1.061 wall:1.059
+ waves 0..3: gets:1.000 bytes:1.000 cpu:1.066 wall:1.070
+ waves 0..4: gets:1.000 bytes:1.000 cpu:1.071 wall:1.087
+ waves 1..2: gets:1.000 bytes:1.000 cpu:1.037 wall:1.046
+ waves 1..4: gets:1.000 bytes:1.000 cpu:1.088 wall:1.130
+nginx-1.28.3.tar.gz 1000 whole
+ wave 0: gets:1.000 bytes:1.000 demand:0→0 cpu:1.001 wall:0.996 p95:1.220 repeat_to_whole:0→0 slice_hits:0→0 slice_cache_bytes:0→0 served_spans:0→0
+ wave 1: gets:0→0 bytes:0→0 demand:0→0 cpu:1.002 wall:1.004 p95:0.874 repeat_to_whole:0→0 slice_hits:0→0 slice_cache_bytes:0→0 served_spans:0→0
+ wave 2: gets:0→0 bytes:0→0 demand:0→0 cpu:1.189 wall:1.203 p95:1.399 repeat_to_whole:0→0 slice_hits:0→0 slice_cache_bytes:0→0 served_spans:0→0
+ wave 3: gets:0→0 bytes:0→0 demand:0→0 cpu:1.127 wall:1.121 p95:1.302 repeat_to_whole:0→0 slice_hits:0→0 slice_cache_bytes:0→0 served_spans:0→0
+ wave 4: gets:0→0 bytes:0→0 demand:0→0 cpu:0.932 wall:0.924 p95:0.930 repeat_to_whole:0→0 slice_hits:0→0 slice_cache_bytes:0→0 served_spans:0→0
+ waves 0..0: gets:1.000 bytes:1.000 cpu:1.001 wall:0.996
+ waves 0..1: gets:1.000 bytes:1.000 cpu:0.997 wall:0.994
+ waves 0..3: gets:1.000 bytes:1.000 cpu:1.036 wall:1.034
+ waves 0..4: gets:1.000 bytes:1.000 cpu:1.024 wall:1.022
+ waves 1..2: gets:0→0 bytes:0→0 cpu:1.092 wall:1.099
+ waves 1..4: gets:0→0 bytes:0→0 cpu:1.051 wall:1.052
