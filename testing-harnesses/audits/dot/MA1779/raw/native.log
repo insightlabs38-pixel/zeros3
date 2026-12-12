@@ -1,0 +1,89 @@
+=== RUN   TestMA1779EquivalentShardWork
+=== RUN   TestMA1779EquivalentShardWork/1/dense=false/cache=true
+=== RUN   TestMA1779EquivalentShardWork/1/dense=false/cache=false
+=== RUN   TestMA1779EquivalentShardWork/1/dense=true/cache=true
+=== RUN   TestMA1779EquivalentShardWork/1/dense=true/cache=false
+=== RUN   TestMA1779EquivalentShardWork/32/dense=false/cache=true
+=== RUN   TestMA1779EquivalentShardWork/32/dense=false/cache=false
+=== RUN   TestMA1779EquivalentShardWork/32/dense=true/cache=true
+=== RUN   TestMA1779EquivalentShardWork/32/dense=true/cache=false
+=== RUN   TestMA1779EquivalentShardWork/256/dense=false/cache=true
+=== RUN   TestMA1779EquivalentShardWork/256/dense=false/cache=false
+=== RUN   TestMA1779EquivalentShardWork/256/dense=true/cache=true
+=== RUN   TestMA1779EquivalentShardWork/256/dense=true/cache=false
+--- PASS: TestMA1779EquivalentShardWork (0.20s)
+    --- PASS: TestMA1779EquivalentShardWork/1/dense=false/cache=true (0.01s)
+    --- PASS: TestMA1779EquivalentShardWork/1/dense=false/cache=false (0.01s)
+    --- PASS: TestMA1779EquivalentShardWork/1/dense=true/cache=true (0.01s)
+    --- PASS: TestMA1779EquivalentShardWork/1/dense=true/cache=false (0.01s)
+    --- PASS: TestMA1779EquivalentShardWork/32/dense=false/cache=true (0.02s)
+    --- PASS: TestMA1779EquivalentShardWork/32/dense=false/cache=false (0.02s)
+    --- PASS: TestMA1779EquivalentShardWork/32/dense=true/cache=true (0.01s)
+    --- PASS: TestMA1779EquivalentShardWork/32/dense=true/cache=false (0.01s)
+    --- PASS: TestMA1779EquivalentShardWork/256/dense=false/cache=true (0.03s)
+    --- PASS: TestMA1779EquivalentShardWork/256/dense=false/cache=false (0.04s)
+    --- PASS: TestMA1779EquivalentShardWork/256/dense=true/cache=true (0.01s)
+    --- PASS: TestMA1779EquivalentShardWork/256/dense=true/cache=false (0.01s)
+=== RUN   TestMA1779WarmShardWork
+    ma1779_test.go:111: MA1779 warm n=1 dense=false pair=0 arm=0 ns_op=496.59 byte_op=480.01 alloc_op=8.00
+    ma1779_test.go:111: MA1779 warm n=1 dense=false pair=0 arm=1 ns_op=7.77 byte_op=0.00 alloc_op=0.00
+    ma1779_test.go:111: MA1779 warm n=1 dense=false pair=1 arm=1 ns_op=6.04 byte_op=0.00 alloc_op=0.00
+    ma1779_test.go:111: MA1779 warm n=1 dense=false pair=1 arm=0 ns_op=561.86 byte_op=480.01 alloc_op=8.00
+    ma1779_test.go:111: MA1779 warm n=1 dense=false pair=2 arm=0 ns_op=541.99 byte_op=480.01 alloc_op=8.00
+    ma1779_test.go:111: MA1779 warm n=1 dense=false pair=2 arm=1 ns_op=5.89 byte_op=0.00 alloc_op=0.00
+    ma1779_test.go:111: MA1779 warm n=1 dense=false pair=3 arm=1 ns_op=10.60 byte_op=0.00 alloc_op=0.00
+    ma1779_test.go:111: MA1779 warm n=1 dense=false pair=3 arm=0 ns_op=551.29 byte_op=480.01 alloc_op=8.00
+    ma1779_test.go:111: MA1779 warm n=1 dense=false pair=4 arm=0 ns_op=475.40 byte_op=480.01 alloc_op=8.00
+    ma1779_test.go:111: MA1779 warm n=1 dense=false pair=4 arm=1 ns_op=4.63 byte_op=0.00 alloc_op=0.00
+    ma1779_test.go:111: MA1779 warm n=1 dense=true pair=0 arm=0 ns_op=528.18 byte_op=480.01 alloc_op=8.00
+    ma1779_test.go:111: MA1779 warm n=1 dense=true pair=0 arm=1 ns_op=4.91 byte_op=0.00 alloc_op=0.00
+    ma1779_test.go:111: MA1779 warm n=1 dense=true pair=1 arm=1 ns_op=4.38 byte_op=0.00 alloc_op=0.00
+    ma1779_test.go:111: MA1779 warm n=1 dense=true pair=1 arm=0 ns_op=548.37 byte_op=480.01 alloc_op=8.00
+    ma1779_test.go:111: MA1779 warm n=1 dense=true pair=2 arm=0 ns_op=512.33 byte_op=480.01 alloc_op=8.00
+    ma1779_test.go:111: MA1779 warm n=1 dense=true pair=2 arm=1 ns_op=4.40 byte_op=0.00 alloc_op=0.00
+    ma1779_test.go:111: MA1779 warm n=1 dense=true pair=3 arm=1 ns_op=4.36 byte_op=0.00 alloc_op=0.00
+    ma1779_test.go:111: MA1779 warm n=1 dense=true pair=3 arm=0 ns_op=516.95 byte_op=480.00 alloc_op=8.00
+    ma1779_test.go:111: MA1779 warm n=1 dense=true pair=4 arm=0 ns_op=450.79 byte_op=480.01 alloc_op=8.00
+    ma1779_test.go:111: MA1779 warm n=1 dense=true pair=4 arm=1 ns_op=6.51 byte_op=0.00 alloc_op=0.00
+    ma1779_test.go:111: MA1779 warm n=32 dense=false pair=0 arm=0 ns_op=7203.05 byte_op=3280.00 alloc_op=85.00
+    ma1779_test.go:111: MA1779 warm n=32 dense=false pair=0 arm=1 ns_op=43.14 byte_op=0.00 alloc_op=0.00
+    ma1779_test.go:111: MA1779 warm n=32 dense=false pair=1 arm=1 ns_op=66.57 byte_op=0.00 alloc_op=0.00
+    ma1779_test.go:111: MA1779 warm n=32 dense=false pair=1 arm=0 ns_op=7554.27 byte_op=3280.00 alloc_op=85.00
+    ma1779_test.go:111: MA1779 warm n=32 dense=false pair=2 arm=0 ns_op=6921.68 byte_op=3280.01 alloc_op=85.00
+    ma1779_test.go:111: MA1779 warm n=32 dense=false pair=2 arm=1 ns_op=51.01 byte_op=0.00 alloc_op=0.00
+    ma1779_test.go:111: MA1779 warm n=32 dense=false pair=3 arm=1 ns_op=42.74 byte_op=0.00 alloc_op=0.00
+    ma1779_test.go:111: MA1779 warm n=32 dense=false pair=3 arm=0 ns_op=7162.50 byte_op=3280.02 alloc_op=85.00
+    ma1779_test.go:111: MA1779 warm n=32 dense=false pair=4 arm=0 ns_op=6853.60 byte_op=3280.00 alloc_op=85.00
+    ma1779_test.go:111: MA1779 warm n=32 dense=false pair=4 arm=1 ns_op=44.86 byte_op=0.00 alloc_op=0.00
+    ma1779_test.go:111: MA1779 warm n=32 dense=true pair=0 arm=0 ns_op=3033.36 byte_op=1276.01 alloc_op=33.00
+    ma1779_test.go:111: MA1779 warm n=32 dense=true pair=0 arm=1 ns_op=42.56 byte_op=0.00 alloc_op=0.00
+    ma1779_test.go:111: MA1779 warm n=32 dense=true pair=1 arm=1 ns_op=87.15 byte_op=0.00 alloc_op=0.00
+    ma1779_test.go:111: MA1779 warm n=32 dense=true pair=1 arm=0 ns_op=3027.49 byte_op=1276.01 alloc_op=33.00
+    ma1779_test.go:111: MA1779 warm n=32 dense=true pair=2 arm=0 ns_op=3107.89 byte_op=1276.01 alloc_op=33.00
+    ma1779_test.go:111: MA1779 warm n=32 dense=true pair=2 arm=1 ns_op=42.46 byte_op=0.00 alloc_op=0.00
+    ma1779_test.go:111: MA1779 warm n=32 dense=true pair=3 arm=1 ns_op=41.39 byte_op=0.00 alloc_op=0.00
+    ma1779_test.go:111: MA1779 warm n=32 dense=true pair=3 arm=0 ns_op=3033.77 byte_op=1276.02 alloc_op=33.00
+    ma1779_test.go:111: MA1779 warm n=32 dense=true pair=4 arm=0 ns_op=3147.93 byte_op=1276.01 alloc_op=33.00
+    ma1779_test.go:111: MA1779 warm n=32 dense=true pair=4 arm=1 ns_op=47.54 byte_op=0.00 alloc_op=0.00
+    ma1779_test.go:111: MA1779 warm n=256 dense=false pair=0 arm=0 ns_op=52501.37 byte_op=19062.18 alloc_op=459.00
+    ma1779_test.go:111: MA1779 warm n=256 dense=false pair=0 arm=1 ns_op=309.47 byte_op=0.00 alloc_op=0.00
+    ma1779_test.go:111: MA1779 warm n=256 dense=false pair=1 arm=1 ns_op=359.61 byte_op=0.00 alloc_op=0.00
+    ma1779_test.go:111: MA1779 warm n=256 dense=false pair=1 arm=0 ns_op=46054.46 byte_op=19062.15 alloc_op=459.00
+    ma1779_test.go:111: MA1779 warm n=256 dense=false pair=2 arm=0 ns_op=46863.17 byte_op=19062.12 alloc_op=459.00
+    ma1779_test.go:111: MA1779 warm n=256 dense=false pair=2 arm=1 ns_op=352.90 byte_op=0.00 alloc_op=0.00
+    ma1779_test.go:111: MA1779 warm n=256 dense=false pair=3 arm=1 ns_op=343.73 byte_op=0.00 alloc_op=0.00
+    ma1779_test.go:111: MA1779 warm n=256 dense=false pair=3 arm=0 ns_op=45476.91 byte_op=19062.17 alloc_op=459.00
+    ma1779_test.go:111: MA1779 warm n=256 dense=false pair=4 arm=0 ns_op=46553.03 byte_op=19062.14 alloc_op=459.00
+    ma1779_test.go:111: MA1779 warm n=256 dense=false pair=4 arm=1 ns_op=304.51 byte_op=0.00 alloc_op=0.00
+    ma1779_test.go:111: MA1779 warm n=256 dense=true pair=0 arm=0 ns_op=13012.86 byte_op=1276.01 alloc_op=33.00
+    ma1779_test.go:111: MA1779 warm n=256 dense=true pair=0 arm=1 ns_op=340.83 byte_op=0.00 alloc_op=0.00
+    ma1779_test.go:111: MA1779 warm n=256 dense=true pair=1 arm=1 ns_op=334.34 byte_op=0.00 alloc_op=0.00
+    ma1779_test.go:111: MA1779 warm n=256 dense=true pair=1 arm=0 ns_op=15718.85 byte_op=1276.01 alloc_op=33.00
+    ma1779_test.go:111: MA1779 warm n=256 dense=true pair=2 arm=0 ns_op=13177.76 byte_op=1276.01 alloc_op=33.00
+    ma1779_test.go:111: MA1779 warm n=256 dense=true pair=2 arm=1 ns_op=377.06 byte_op=0.00 alloc_op=0.00
+    ma1779_test.go:111: MA1779 warm n=256 dense=true pair=3 arm=1 ns_op=309.48 byte_op=0.00 alloc_op=0.00
+    ma1779_test.go:111: MA1779 warm n=256 dense=true pair=3 arm=0 ns_op=13063.42 byte_op=1276.01 alloc_op=33.00
+    ma1779_test.go:111: MA1779 warm n=256 dense=true pair=4 arm=0 ns_op=17555.61 byte_op=1276.01 alloc_op=33.00
+    ma1779_test.go:111: MA1779 warm n=256 dense=true pair=4 arm=1 ns_op=305.49 byte_op=0.00 alloc_op=0.00
+--- PASS: TestMA1779WarmShardWork (3.04s)
+PASS
