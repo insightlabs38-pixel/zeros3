@@ -1,0 +1,47 @@
+=== RUN   TestMA2384PipelinedClientReturn
+=== RUN   TestMA2384PipelinedClientReturn/nginx-1.28.3.tar.gz
+2026/12/12 16:23:08 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 16:23:08 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 16:23:08 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 16:23:08 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 16:23:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 16:23:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 16:23:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2384_test.go:137: MA2384 row source=nginx-1.28.3.tar.gz scenario=large-pipe rep=0 mode=0 out=5242880 gets=2 bytes=753664 nanos=299143126
+2026/12/12 16:23:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2384_test.go:137: MA2384 row source=nginx-1.28.3.tar.gz scenario=early-cancel rep=0 mode=0 out=131072 gets=2 bytes=753664 nanos=277559180
+2026/12/12 16:23:43 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2384_test.go:137: MA2384 row source=nginx-1.28.3.tar.gz scenario=late-cancel rep=0 mode=0 out=5111808 gets=2 bytes=753664 nanos=351406910
+=== RUN   TestMA2384PipelinedClientReturn/zstd-1.5.7.tar.gz
+2026/12/12 16:23:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 16:23:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 16:23:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 16:23:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 16:24:20 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 16:24:20 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 16:24:20 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2384_test.go:137: MA2384 row source=zstd-1.5.7.tar.gz scenario=large-pipe rep=0 mode=0 out=5242880 gets=2 bytes=1425408 nanos=357865079
+2026/12/12 16:24:21 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2384_test.go:137: MA2384 row source=zstd-1.5.7.tar.gz scenario=early-cancel rep=0 mode=0 out=131072 gets=2 bytes=1425408 nanos=308858673
+2026/12/12 16:24:21 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2384_test.go:137: MA2384 row source=zstd-1.5.7.tar.gz scenario=late-cancel rep=0 mode=0 out=5111808 gets=2 bytes=1425408 nanos=332145054
+--- PASS: TestMA2384PipelinedClientReturn (74.10s)
+    --- PASS: TestMA2384PipelinedClientReturn/nginx-1.28.3.tar.gz (36.66s)
+    --- PASS: TestMA2384PipelinedClientReturn/zstd-1.5.7.tar.gz (37.45s)
+=== RUN   TestDF23RemoteSpanBlocked
+2026/12/12 16:24:21 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 16:24:22 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 16:24:25 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 16:24:26 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 16:24:26 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_df23_test.go:212: blocked 4 KiB range: 25088 remote bytes per read
+--- PASS: TestDF23RemoteSpanBlocked (5.56s)
+=== RUN   TestDF33RemoteIndexCitedDict
+2026/12/12 16:24:28 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 16:24:28 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 16:24:28 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 16:24:31 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 16:24:31 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestDF33RemoteIndexCitedDict (4.87s)
+PASS
+ok  	zeros3	85.579s

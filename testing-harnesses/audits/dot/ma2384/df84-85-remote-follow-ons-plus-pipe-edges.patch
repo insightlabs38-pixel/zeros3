@@ -1,0 +1,162 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -46148,7 +46148,22 @@
+ 	var sel, raw, small []packUsage
+ 	st := s.packSnap()
+ 	rawOn := opt.RecompressRaw && opt.Repack && opt.Compress
++	// A verified placement mark can release obsolete negative offload
++	// hints at no additional locator scan. The actual offload still runs
++	// its own authoritative scan. Under maintMu, mark the subset still
++	// carrying metadata across all tiers (the hints are keyed by ID).
++	refreshOffload := opt.Placement && rep.LiveSetOK && len(s.offloadKept) != 0
++	if refreshOffload {
++		for id := range s.offloadKept {
++			s.offloadKept[id] = false
++		}
++	}
+ 	for _, u := range s.maintPackUsages(st, live) {
++		if refreshOffload && u.LiveManifestRecords != 0 {
++			if _, held := s.offloadKept[u.ID]; held {
++				s.offloadKept[u.ID] = true
++			}
++		}
+ 		id := [2]string{u.Tier, u.ID}
+ 		if !ep.packs0[id] || st.packs[u.idx].open {
+ 			continue
+@@ -46172,6 +46187,9 @@
+ 		}
+ 		sel = append(sel, u)
+ 	}
++	if refreshOffload {
++		maps.DeleteFunc(s.offloadKept, func(_ string, live bool) bool { return !live })
++	}
+ 	if rawOn {
+ 		sel = append(sel, s.maintScreenRaw(st, live, raw, opt.BlockLog, rep)...)
+ 		sel = maintMergeSmall(st, small, sel, rep)
+@@ -52334,6 +52352,35 @@
+ 	return syncDir(s.root)
+ }
+ 
++// remoteDirectManifestLimit bounds point lookups on compact locator runs.
++// Where manifests are dense the ordinary sequential pass avoids one
++// per-manifest temporary lookup result (MA2359/MA2366).
++const remoteDirectManifestLimit = 128
++
++func offloadMetadataPacks(st *packState, live *liveSet) map[string]bool {
++	metadata := map[string]bool{}
++	// The ordinary offload reachability scan supplies binary tables, not
++	// a graph-backed live set. Preserve the full walk for any other source.
++	if live.g == nil && live.manifests != nil && live.manifests.len() <= remoteDirectManifestLimit {
++		for _, sum := range live.manifests.keys {
++			loc, ok := st.lookup(sum)
++			if !ok || st.isGone(uint32(loc.pack)) || loc.codec == packCodecDict || loc.codec == packCodecNativeDict {
++				continue
++			}
++			if p := st.packs[loc.pack]; !p.open {
++				metadata[p.id] = true
++			}
++		}
++		return metadata
++	}
++	for _, u := range packUsagesForState(st, live) {
++		if u.LiveManifestRecords > 0 {
++			metadata[u.ID] = true
++		}
++	}
++	return metadata
++}
++
+ // remoteOffload uploads the selected local cold packs (see the section
+ // comment for the publication order).
+ func (s *Store) remoteOffload(opt RemoteOffloadOptions) (RemoteOffloadReport, error) {
+@@ -52360,7 +52407,7 @@
+ 	// bundle, so deleting or pruning keys retires whole bundles.
+ 	st := s.packSnap()
+ 	owners := map[int32]map[string]struct{}{}
+-	rr, err := s.computeReachabilityObserved(false, func(scope rootScope, bucket, key string, chunks []chunkRef) {
++	rr, err := s.reachabilityScan(false, func(scope rootScope, bucket, key string, chunks []chunkRef) {
+ 		root := fmt.Sprint(scope) + "\x00" + bucket + "\x00" + key
+ 		for _, c := range chunks {
+ 			sum, err := decodeHexSHA256(c.SHA256)
+@@ -52387,12 +52434,7 @@
+ 	if !rr.OK() {
+ 		return rep, errors.New("remote offload: the live set is incomplete; run verify")
+ 	}
+-	metadata := map[string]bool{}
+-	for _, u := range s.packUsages(rr.live()) {
+-		if u.LiveManifestRecords > 0 {
+-			metadata[u.ID] = true
+-		}
+-	}
++	metadata := offloadMetadataPacks(s.packSnap(), rr.liveSet())
+ 	if opt.online {
+ 		s.offloadKept = metadata
+ 	}
+@@ -56393,7 +56435,7 @@
+ 		i, start := pl.idx, pl.offset
+ 		t := &pipeTask{first: i, n: 1, done: make(chan struct{})}
+ 		if sums, locs, ok := pl.planOnly(i, p.m.sum(i), start); ok {
+-			pl.prefetchRemote(i)
++			pl.prefetchRemote(i, true)
+ 			t.sums, t.locs, t.n = sums, locs, len(sums)
+ 		} else {
+ 			t.sums = [][32]byte{p.m.sum(i)}
+@@ -56671,7 +56713,7 @@
+ 			return data, nil
+ 		}
+ 		if m.planRun(i, sum, chunkStart) {
+-			m.prefetchRemote(i)
++			m.prefetchRemote(i, false)
+ 			m.fetchRun(i)
+ 		}
+ 	}
+@@ -56697,7 +56739,7 @@
+ // remoteAheadBytes of the requested range, from chunk i on, to their stores'
+ // prefetch (section 13g), once per half window. Local packs cost one locator
+ // lookup per chunk planned; a store that never offloaded returns at once.
+-func (m *manifestReader) prefetchRemote(i int) {
++func (m *manifestReader) prefetchRemote(i int, wholeRecords bool) {
+ 	if remoteBodyCount.Load() == 0 || i < m.aheadMid {
+ 		return
+ 	}
+@@ -56727,14 +56769,17 @@
+ 		if b != nil {
+ 			// A chunk the range covers only in part is read through its blocks
+ 			// (span): plan just those, so a range crossing chunk boundaries
+-			// still costs one round trip.
++			// still costs one round trip. The pipelined reader
++			// instead reads complete records at both edges.
+ 			cs := m.m.start(j)
+ 			lo, hi := max(m.rng.start-cs, 0), min(m.rng.end+1-cs, length)
+-			if off, end, ok := m.pr.st.remoteSpanRange(loc, b, lo, hi); ok && (lo > 0 || hi < length) {
+-				m.plan.add(b, off, end)
+-			} else {
+-				m.plan.add(b, int64(loc.off)-m.pr.st.packs[loc.pack].recHdr(), int64(loc.off)+int64(loc.stored))
++			if !wholeRecords && (lo > 0 || hi < length) {
++				if off, end, ok := m.pr.st.remoteSpanRange(loc, b, lo, hi); ok {
++					m.plan.add(b, off, end)
++					continue
++				}
+ 			}
++			m.plan.add(b, int64(loc.off)-m.pr.st.packs[loc.pack].recHdr(), int64(loc.off)+int64(loc.stored))
+ 		}
+ 	}
+ 	m.ahead, m.aheadMid = j, j
+@@ -56764,7 +56809,7 @@
+ 	if _, ok := m.cc.get(&sum); ok || m.admit && m.cc.repeat(&sum) {
+ 		return nil, false // cached, or read recently: the whole read lets the cache admit it
+ 	}
+-	m.prefetchRemote(i) // the range's other chunks travel with this one
++	m.prefetchRemote(i, false) // the range's other chunks travel with this one
+ 	data, at, whole, err := m.s.casReadSpan(sum, length, lo, hi-lo, nil)
+ 	if err != nil || whole || at > lo || at+int64(len(data)) < hi {
+ 		return nil, false // the whole-chunk path decides, and reports any failure
+@@ -108120,7 +108165,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "ba57d49a624e83377ba3bf23aaeb125304329ba4b826f3c2e29f0de0576eb11d"
++const rgProducerSource = "11321f1b6542c6a0384558fa8915fd6b56aee29818808b98ac163fd25e550065"
+ 
+ // END rgProducerSource
+ 

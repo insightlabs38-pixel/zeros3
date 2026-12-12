@@ -1,0 +1,3 @@
+# MA2387: census of retained DF84 pool entries
+
+Instrument the existing eviction, plan take and teardown boundaries only. Count original pool charges for entries that were served again vs entries that were only built/retained once, separately for anchors, decoded sources and encoded plans. Compare low and high concrete pool caps on a generated history and four families drawn from real Zstandard-source data. This is cumulative retired charge, not peak memory; separately record the engine pool peak. Authority bytes must match across budgets, and actual regular/range reads and deep verification must pass. Nothing changes admission here. Pending.
