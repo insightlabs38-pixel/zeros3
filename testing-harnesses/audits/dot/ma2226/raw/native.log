@@ -1,0 +1,37 @@
+=== RUN   TestMA2226PersistedLocatorUniqueControl
+=== RUN   TestMA2226PersistedLocatorUniqueControl/shared
+2026/12/12 10:58:45 zeros3: locator run manifest: the manifest changed while the run was written
+    ma2226_test.go:113: MA2226 row lane=shared rep=0 mode=0 packs=8 groups=8 alloc=2290024 wall=2768393 runs=3 probes=2309 hits=0
+    ma2226_test.go:113: MA2226 row lane=shared rep=0 mode=1 packs=8 groups=8 alloc=2147048 wall=2285160 runs=3 probes=1033 hits=1276
+    ma2226_test.go:113: MA2226 row lane=shared rep=1 mode=1 packs=8 groups=8 alloc=2147000 wall=2655502 runs=3 probes=1033 hits=1276
+    ma2226_test.go:113: MA2226 row lane=shared rep=1 mode=0 packs=8 groups=8 alloc=2289848 wall=2958429 runs=3 probes=2309 hits=0
+    ma2226_test.go:113: MA2226 row lane=shared rep=2 mode=0 packs=8 groups=8 alloc=2290024 wall=2609578 runs=3 probes=2309 hits=0
+    ma2226_test.go:113: MA2226 row lane=shared rep=2 mode=1 packs=8 groups=8 alloc=2146984 wall=2794662 runs=3 probes=1033 hits=1276
+    ma2226_test.go:113: MA2226 row lane=shared rep=3 mode=1 packs=8 groups=8 alloc=2146984 wall=2692629 runs=3 probes=1033 hits=1276
+    ma2226_test.go:113: MA2226 row lane=shared rep=3 mode=0 packs=8 groups=8 alloc=2290024 wall=2950818 runs=3 probes=2309 hits=0
+    ma2226_test.go:113: MA2226 row lane=shared rep=4 mode=0 packs=8 groups=8 alloc=2289832 wall=2667445 runs=3 probes=2309 hits=0
+    ma2226_test.go:113: MA2226 row lane=shared rep=4 mode=1 packs=8 groups=8 alloc=2146984 wall=2836215 runs=3 probes=1033 hits=1276
+    ma2226_test.go:113: MA2226 row lane=shared rep=5 mode=1 packs=8 groups=8 alloc=2147000 wall=3562530 runs=3 probes=1033 hits=1276
+    ma2226_test.go:113: MA2226 row lane=shared rep=5 mode=0 packs=8 groups=8 alloc=2290040 wall=3043218 runs=3 probes=2309 hits=0
+    ma2226_test.go:113: MA2226 row lane=shared rep=6 mode=0 packs=8 groups=8 alloc=2289848 wall=4099179 runs=3 probes=2309 hits=0
+    ma2226_test.go:113: MA2226 row lane=shared rep=6 mode=1 packs=8 groups=8 alloc=2146984 wall=3510471 runs=3 probes=1033 hits=1276
+=== RUN   TestMA2226PersistedLocatorUniqueControl/unique
+    ma2226_test.go:113: MA2226 row lane=unique rep=0 mode=0 packs=24 groups=24 alloc=2288944 wall=1804284 runs=6 probes=830 hits=0
+    ma2226_test.go:113: MA2226 row lane=unique rep=0 mode=1 packs=24 groups=24 alloc=2309424 wall=2551682 runs=6 probes=830 hits=0
+    ma2226_test.go:113: MA2226 row lane=unique rep=1 mode=1 packs=24 groups=24 alloc=2309440 wall=2505862 runs=6 probes=830 hits=0
+    ma2226_test.go:113: MA2226 row lane=unique rep=1 mode=0 packs=24 groups=24 alloc=2288944 wall=1671850 runs=6 probes=830 hits=0
+    ma2226_test.go:113: MA2226 row lane=unique rep=2 mode=0 packs=24 groups=24 alloc=2288944 wall=1754254 runs=6 probes=830 hits=0
+    ma2226_test.go:113: MA2226 row lane=unique rep=2 mode=1 packs=24 groups=24 alloc=2309440 wall=2634691 runs=6 probes=830 hits=0
+    ma2226_test.go:113: MA2226 row lane=unique rep=3 mode=1 packs=24 groups=24 alloc=2309424 wall=1844330 runs=6 probes=830 hits=0
+    ma2226_test.go:113: MA2226 row lane=unique rep=3 mode=0 packs=24 groups=24 alloc=2288960 wall=2427444 runs=6 probes=830 hits=0
+    ma2226_test.go:113: MA2226 row lane=unique rep=4 mode=0 packs=24 groups=24 alloc=2288944 wall=1913950 runs=6 probes=830 hits=0
+    ma2226_test.go:113: MA2226 row lane=unique rep=4 mode=1 packs=24 groups=24 alloc=2309248 wall=1951882 runs=6 probes=830 hits=0
+    ma2226_test.go:113: MA2226 row lane=unique rep=5 mode=1 packs=24 groups=24 alloc=2309232 wall=1923119 runs=6 probes=830 hits=0
+    ma2226_test.go:113: MA2226 row lane=unique rep=5 mode=0 packs=24 groups=24 alloc=2288752 wall=2134537 runs=6 probes=830 hits=0
+    ma2226_test.go:113: MA2226 row lane=unique rep=6 mode=0 packs=24 groups=24 alloc=2288944 wall=2407800 runs=6 probes=830 hits=0
+    ma2226_test.go:113: MA2226 row lane=unique rep=6 mode=1 packs=24 groups=24 alloc=2309232 wall=1807865 runs=6 probes=830 hits=0
+--- PASS: TestMA2226PersistedLocatorUniqueControl (2.26s)
+    --- PASS: TestMA2226PersistedLocatorUniqueControl/shared (0.87s)
+    --- PASS: TestMA2226PersistedLocatorUniqueControl/unique (1.39s)
+PASS
+ok  	zeros3	2.273s

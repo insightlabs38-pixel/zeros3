@@ -1,0 +1,51 @@
+=== RUN   TestMA2225PersistedMetadataExclusionHoldout
+=== RUN   TestMA2225PersistedMetadataExclusionHoldout/inline
+    ma2225_test.go:53: MA2225 locator lane=inline runs=2 resident=0
+    ma2225_test.go:79: MA2225 row lane=inline rep=0 mode=0 packs=7 kept=1 alloc=1085608 wall=1709833
+    ma2225_test.go:79: MA2225 row lane=inline rep=0 mode=1 packs=7 kept=1 alloc=556296 wall=1009471
+    ma2225_test.go:79: MA2225 row lane=inline rep=1 mode=1 packs=7 kept=1 alloc=556296 wall=1053678
+    ma2225_test.go:79: MA2225 row lane=inline rep=1 mode=0 packs=7 kept=1 alloc=1058240 wall=1405379
+    ma2225_test.go:79: MA2225 row lane=inline rep=2 mode=0 packs=7 kept=1 alloc=1066520 wall=1478994
+    ma2225_test.go:79: MA2225 row lane=inline rep=2 mode=1 packs=7 kept=1 alloc=556120 wall=988510
+    ma2225_test.go:79: MA2225 row lane=inline rep=3 mode=1 packs=7 kept=1 alloc=547904 wall=792254
+    ma2225_test.go:79: MA2225 row lane=inline rep=3 mode=0 packs=7 kept=1 alloc=1058240 wall=1289053
+    ma2225_test.go:79: MA2225 row lane=inline rep=4 mode=0 packs=7 kept=1 alloc=1066456 wall=1394246
+    ma2225_test.go:79: MA2225 row lane=inline rep=4 mode=1 packs=7 kept=1 alloc=556296 wall=821068
+    ma2225_test.go:79: MA2225 row lane=inline rep=5 mode=1 packs=7 kept=1 alloc=547904 wall=988800
+    ma2225_test.go:79: MA2225 row lane=inline rep=5 mode=0 packs=7 kept=1 alloc=1066632 wall=1310745
+    ma2225_test.go:79: MA2225 row lane=inline rep=6 mode=0 packs=7 kept=1 alloc=1066456 wall=1395258
+    ma2225_test.go:79: MA2225 row lane=inline rep=6 mode=1 packs=7 kept=1 alloc=556120 wall=1337336
+    ma2225_test.go:79: MA2225 row lane=inline rep=7 mode=1 packs=7 kept=1 alloc=547904 wall=978746
+    ma2225_test.go:79: MA2225 row lane=inline rep=7 mode=0 packs=7 kept=1 alloc=1058240 wall=1252749
+    ma2225_test.go:79: MA2225 row lane=inline rep=8 mode=0 packs=7 kept=1 alloc=1066632 wall=1403951
+    ma2225_test.go:79: MA2225 row lane=inline rep=8 mode=1 packs=7 kept=1 alloc=556120 wall=832555
+=== RUN   TestMA2225PersistedMetadataExclusionHoldout/files
+2026/12/12 10:57:54 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 10:57:54 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 10:57:54 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 10:57:54 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 10:57:54 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2225_test.go:53: MA2225 locator lane=files runs=4 resident=0
+    ma2225_test.go:79: MA2225 row lane=files rep=0 mode=0 packs=48 kept=0 alloc=1689384 wall=2506178
+    ma2225_test.go:79: MA2225 row lane=files rep=0 mode=1 packs=48 kept=0 alloc=632688 wall=757702
+    ma2225_test.go:79: MA2225 row lane=files rep=1 mode=1 packs=48 kept=0 alloc=632688 wall=1036131
+    ma2225_test.go:79: MA2225 row lane=files rep=1 mode=0 packs=48 kept=0 alloc=1683080 wall=2006193
+    ma2225_test.go:79: MA2225 row lane=files rep=2 mode=0 packs=48 kept=0 alloc=1691296 wall=1246799
+    ma2225_test.go:79: MA2225 row lane=files rep=2 mode=1 packs=48 kept=0 alloc=632512 wall=728548
+    ma2225_test.go:79: MA2225 row lane=files rep=3 mode=1 packs=48 kept=0 alloc=632688 wall=1438708
+    ma2225_test.go:79: MA2225 row lane=files rep=3 mode=0 packs=48 kept=0 alloc=1683080 wall=1287780
+    ma2225_test.go:79: MA2225 row lane=files rep=4 mode=0 packs=48 kept=0 alloc=1691488 wall=1573121
+    ma2225_test.go:79: MA2225 row lane=files rep=4 mode=1 packs=48 kept=0 alloc=632688 wall=815639
+    ma2225_test.go:79: MA2225 row lane=files rep=5 mode=1 packs=48 kept=0 alloc=624296 wall=755579
+    ma2225_test.go:79: MA2225 row lane=files rep=5 mode=0 packs=48 kept=0 alloc=1691488 wall=1329709
+    ma2225_test.go:79: MA2225 row lane=files rep=6 mode=0 packs=48 kept=0 alloc=1691296 wall=1637153
+    ma2225_test.go:79: MA2225 row lane=files rep=6 mode=1 packs=48 kept=0 alloc=632688 wall=1131025
+    ma2225_test.go:79: MA2225 row lane=files rep=7 mode=1 packs=48 kept=0 alloc=624296 wall=813916
+    ma2225_test.go:79: MA2225 row lane=files rep=7 mode=0 packs=48 kept=0 alloc=1683080 wall=1836843
+    ma2225_test.go:79: MA2225 row lane=files rep=8 mode=0 packs=48 kept=0 alloc=1691488 wall=1479469
+    ma2225_test.go:79: MA2225 row lane=files rep=8 mode=1 packs=48 kept=0 alloc=632512 wall=807678
+--- PASS: TestMA2225PersistedMetadataExclusionHoldout (13.25s)
+    --- PASS: TestMA2225PersistedMetadataExclusionHoldout/inline (12.38s)
+    --- PASS: TestMA2225PersistedMetadataExclusionHoldout/files (0.87s)
+PASS
+ok  	zeros3	13.254s
