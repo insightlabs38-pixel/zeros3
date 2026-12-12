@@ -98,3 +98,9 @@ variants. The chooser sees only the first quarter of the workload.
   ENOSPC on the host at 92 GB). The running block confirm run (old binary)
   was kept, with an outside loop deleting finished store dirs; policy confirm
   was rerun from scratch.
+- 12:38Z: log entries now come from the merged (disjoint) written ranges of a
+  page; overlapping rewrites inside one flush window made one page's entries
+  larger than the 256 KiB record limit (confirm mke2fs trace failed in both the
+  block and policy runs). This changes log-variant bytes, so block confirm,
+  policy confirm, block dev, crash confirm and ENOSPC confirm were all rerun on
+  this binary (frozen4). Earlier partial confirm outputs are kept in raw/superseded.

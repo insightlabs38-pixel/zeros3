@@ -830,6 +830,28 @@ func mergedCoverage(r [][2]int) int {
 
 func slices2(r [][2]int) [][2]int { return append([][2]int(nil), r...) }
 
+// mergeRanges returns the written ranges of a page as sorted disjoint
+// [off,len] pairs (the page image already holds the newest bytes).
+func mergeRanges(r [][2]int) [][2]int {
+	if len(r) == 0 {
+		return nil
+	}
+	s := slices2(r)
+	sort.Slice(s, func(i, j int) bool { return s[i][0] < s[j][0] })
+	out := [][2]int{s[0]}
+	for _, x := range s[1:] {
+		l := &out[len(out)-1]
+		if x[0] <= l[0]+l[1] {
+			if e := x[0] + x[1]; e > l[0]+l[1] {
+				l[1] = e - l[0]
+			}
+		} else {
+			out = append(out, x)
+		}
+	}
+	return out
+}
+
 const xlMagic = "XL1"
 
 // encodeLog serialises patch entries: page, off, len, flag, bytes.
@@ -960,7 +982,7 @@ func (d *xdObj) prepare(b *xrBatch, forceSeal bool) (xdNext, error) {
 			}
 			img := d.pend[pi]
 			var es []xdLogEnt
-			for _, r := range d.pendRng[pi] {
+			for _, r := range mergeRanges(d.pendRng[pi]) {
 				seg := img[r[0] : r[0]+r[1]]
 				if xAllZero(seg) {
 					es = append(es, xdLogEnt{off: uint32(r[0]), n: uint32(r[1]), zero: true})
