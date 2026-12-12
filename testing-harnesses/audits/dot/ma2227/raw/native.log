@@ -1,0 +1,103 @@
+=== RUN   TestMA2227LocalReadIndexBuildExact
+=== RUN   TestMA2227LocalReadIndexBuildExact/raw
+    ma2227_test.go:96: MA2227 lane=raw packs=12 raw=183 blocked=0 dict=0
+    ma2227_test.go:120: MA2227 row lane=raw rep=0 mode=0 compared=36 reads=1755 bytes=70656699 alloc=12722688 wall=73492522
+    ma2227_test.go:120: MA2227 row lane=raw rep=0 mode=1 compared=36 reads=1755 bytes=70656699 alloc=12722672 wall=73595608
+    ma2227_test.go:120: MA2227 row lane=raw rep=0 mode=2 compared=36 reads=1755 bytes=70656699 alloc=12722672 wall=82527645
+    ma2227_test.go:120: MA2227 row lane=raw rep=0 mode=3 compared=36 reads=1755 bytes=70656699 alloc=12722704 wall=75191693
+    ma2227_test.go:120: MA2227 row lane=raw rep=1 mode=1 compared=36 reads=1755 bytes=70656699 alloc=12722688 wall=78348739
+    ma2227_test.go:120: MA2227 row lane=raw rep=1 mode=2 compared=36 reads=1755 bytes=70656699 alloc=12722672 wall=79451908
+    ma2227_test.go:120: MA2227 row lane=raw rep=1 mode=3 compared=36 reads=1755 bytes=70656699 alloc=12722720 wall=74149233
+    ma2227_test.go:120: MA2227 row lane=raw rep=1 mode=0 compared=36 reads=1755 bytes=70656699 alloc=12722688 wall=79684808
+    ma2227_test.go:120: MA2227 row lane=raw rep=2 mode=2 compared=36 reads=1755 bytes=70656699 alloc=12722688 wall=72521228
+    ma2227_test.go:120: MA2227 row lane=raw rep=2 mode=3 compared=36 reads=1755 bytes=70656699 alloc=12722704 wall=78057575
+    ma2227_test.go:120: MA2227 row lane=raw rep=2 mode=0 compared=36 reads=1755 bytes=70656699 alloc=12722688 wall=93544525
+    ma2227_test.go:120: MA2227 row lane=raw rep=2 mode=1 compared=36 reads=1755 bytes=70656699 alloc=12722832 wall=475635200
+    ma2227_test.go:120: MA2227 row lane=raw rep=3 mode=3 compared=36 reads=1755 bytes=70656699 alloc=12722688 wall=112932744
+    ma2227_test.go:120: MA2227 row lane=raw rep=3 mode=0 compared=36 reads=1755 bytes=70656699 alloc=12722688 wall=81288941
+    ma2227_test.go:120: MA2227 row lane=raw rep=3 mode=1 compared=36 reads=1755 bytes=70656699 alloc=12722672 wall=88850157
+    ma2227_test.go:120: MA2227 row lane=raw rep=3 mode=2 compared=36 reads=1755 bytes=70656699 alloc=12722688 wall=77250468
+    ma2227_test.go:120: MA2227 row lane=raw rep=4 mode=0 compared=36 reads=1755 bytes=70656699 alloc=12722688 wall=71916066
+    ma2227_test.go:120: MA2227 row lane=raw rep=4 mode=1 compared=36 reads=1755 bytes=70656699 alloc=12722736 wall=71379297
+    ma2227_test.go:120: MA2227 row lane=raw rep=4 mode=2 compared=36 reads=1755 bytes=70656699 alloc=12722672 wall=70970190
+    ma2227_test.go:120: MA2227 row lane=raw rep=4 mode=3 compared=36 reads=1755 bytes=70656699 alloc=12722672 wall=82626494
+    ma2227_test.go:120: MA2227 row lane=raw rep=5 mode=1 compared=36 reads=1755 bytes=70656699 alloc=12722784 wall=77362487
+    ma2227_test.go:120: MA2227 row lane=raw rep=5 mode=2 compared=36 reads=1755 bytes=70656699 alloc=12722688 wall=93557400
+    ma2227_test.go:120: MA2227 row lane=raw rep=5 mode=3 compared=36 reads=1755 bytes=70656699 alloc=12722672 wall=74378558
+    ma2227_test.go:120: MA2227 row lane=raw rep=5 mode=0 compared=36 reads=1755 bytes=70656699 alloc=12722672 wall=75150772
+    ma2227_test.go:120: MA2227 row lane=raw rep=6 mode=2 compared=36 reads=1755 bytes=70656699 alloc=12722688 wall=76912519
+    ma2227_test.go:120: MA2227 row lane=raw rep=6 mode=3 compared=36 reads=1755 bytes=70656699 alloc=12722672 wall=71241489
+    ma2227_test.go:120: MA2227 row lane=raw rep=6 mode=0 compared=36 reads=1755 bytes=70656699 alloc=12722672 wall=73335553
+    ma2227_test.go:120: MA2227 row lane=raw rep=6 mode=1 compared=36 reads=1755 bytes=70656699 alloc=12722672 wall=75479132
+=== RUN   TestMA2227LocalReadIndexBuildExact/blocked
+2026/12/12 10:59:44 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 10:59:44 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 10:59:44 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2227_test.go:96: MA2227 lane=blocked packs=1 raw=0 blocked=88 dict=1
+    ma2227_test.go:120: MA2227 row lane=blocked rep=0 mode=0 compared=3 reads=996 bytes=6409521 alloc=989160 wall=4306362
+    ma2227_test.go:120: MA2227 row lane=blocked rep=0 mode=1 compared=3 reads=996 bytes=6409521 alloc=789640 wall=4147872
+    ma2227_test.go:120: MA2227 row lane=blocked rep=0 mode=2 compared=3 reads=732 bytes=6400017 alloc=977064 wall=4167512
+    ma2227_test.go:120: MA2227 row lane=blocked rep=0 mode=3 compared=3 reads=732 bytes=6400017 alloc=777544 wall=4055974
+    ma2227_test.go:120: MA2227 row lane=blocked rep=1 mode=1 compared=3 reads=996 bytes=6409521 alloc=789640 wall=4332250
+    ma2227_test.go:120: MA2227 row lane=blocked rep=1 mode=2 compared=3 reads=732 bytes=6400017 alloc=977064 wall=4244588
+    ma2227_test.go:120: MA2227 row lane=blocked rep=1 mode=3 compared=3 reads=732 bytes=6400017 alloc=777544 wall=5006517
+    ma2227_test.go:120: MA2227 row lane=blocked rep=1 mode=0 compared=3 reads=996 bytes=6409521 alloc=989160 wall=4434024
+    ma2227_test.go:120: MA2227 row lane=blocked rep=2 mode=2 compared=3 reads=732 bytes=6400017 alloc=977064 wall=4192218
+    ma2227_test.go:120: MA2227 row lane=blocked rep=2 mode=3 compared=3 reads=732 bytes=6400017 alloc=777544 wall=4703490
+    ma2227_test.go:120: MA2227 row lane=blocked rep=2 mode=0 compared=3 reads=996 bytes=6409521 alloc=989160 wall=4720525
+    ma2227_test.go:120: MA2227 row lane=blocked rep=2 mode=1 compared=3 reads=996 bytes=6409521 alloc=789640 wall=4278659
+    ma2227_test.go:120: MA2227 row lane=blocked rep=3 mode=3 compared=3 reads=732 bytes=6400017 alloc=777544 wall=4268544
+    ma2227_test.go:120: MA2227 row lane=blocked rep=3 mode=0 compared=3 reads=996 bytes=6409521 alloc=989160 wall=4246481
+    ma2227_test.go:120: MA2227 row lane=blocked rep=3 mode=1 compared=3 reads=996 bytes=6409521 alloc=789640 wall=4771062
+    ma2227_test.go:120: MA2227 row lane=blocked rep=3 mode=2 compared=3 reads=732 bytes=6400017 alloc=977064 wall=4186460
+    ma2227_test.go:120: MA2227 row lane=blocked rep=4 mode=0 compared=3 reads=996 bytes=6409521 alloc=989160 wall=4424710
+    ma2227_test.go:120: MA2227 row lane=blocked rep=4 mode=1 compared=3 reads=996 bytes=6409521 alloc=789640 wall=4462067
+    ma2227_test.go:120: MA2227 row lane=blocked rep=4 mode=2 compared=3 reads=732 bytes=6400017 alloc=977064 wall=4383528
+    ma2227_test.go:120: MA2227 row lane=blocked rep=4 mode=3 compared=3 reads=732 bytes=6400017 alloc=777544 wall=4216055
+    ma2227_test.go:120: MA2227 row lane=blocked rep=5 mode=1 compared=3 reads=996 bytes=6409521 alloc=789640 wall=4347984
+    ma2227_test.go:120: MA2227 row lane=blocked rep=5 mode=2 compared=3 reads=732 bytes=6400017 alloc=977064 wall=4397958
+    ma2227_test.go:120: MA2227 row lane=blocked rep=5 mode=3 compared=3 reads=732 bytes=6400017 alloc=777544 wall=6449202
+    ma2227_test.go:120: MA2227 row lane=blocked rep=5 mode=0 compared=3 reads=996 bytes=6409521 alloc=989160 wall=4793966
+    ma2227_test.go:120: MA2227 row lane=blocked rep=6 mode=2 compared=3 reads=732 bytes=6400017 alloc=977064 wall=4526824
+    ma2227_test.go:120: MA2227 row lane=blocked rep=6 mode=3 compared=3 reads=732 bytes=6400017 alloc=777544 wall=4045197
+    ma2227_test.go:120: MA2227 row lane=blocked rep=6 mode=0 compared=3 reads=996 bytes=6409521 alloc=989160 wall=4789639
+    ma2227_test.go:120: MA2227 row lane=blocked rep=6 mode=1 compared=3 reads=996 bytes=6409521 alloc=789640 wall=4376477
+=== RUN   TestMA2227LocalReadIndexBuildExact/native
+2026/12/12 10:59:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 10:59:45 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 10:59:47 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2227_test.go:96: MA2227 lane=native packs=1 raw=0 blocked=56 dict=1
+    ma2227_test.go:120: MA2227 row lane=native rep=0 mode=0 compared=3 reads=660 bytes=4858680 alloc=845592 wall=3578123
+    ma2227_test.go:120: MA2227 row lane=native rep=0 mode=1 compared=3 reads=660 bytes=4858680 alloc=667144 wall=3079041
+    ma2227_test.go:120: MA2227 row lane=native rep=0 mode=2 compared=3 reads=492 bytes=4852632 alloc=837912 wall=3087754
+    ma2227_test.go:120: MA2227 row lane=native rep=0 mode=3 compared=3 reads=492 bytes=4852632 alloc=659464 wall=3332994
+    ma2227_test.go:120: MA2227 row lane=native rep=1 mode=1 compared=3 reads=660 bytes=4858680 alloc=667144 wall=3058140
+    ma2227_test.go:120: MA2227 row lane=native rep=1 mode=2 compared=3 reads=492 bytes=4852632 alloc=837912 wall=3094585
+    ma2227_test.go:120: MA2227 row lane=native rep=1 mode=3 compared=3 reads=492 bytes=4852632 alloc=659464 wall=3100904
+    ma2227_test.go:120: MA2227 row lane=native rep=1 mode=0 compared=3 reads=660 bytes=4858680 alloc=845592 wall=3118651
+    ma2227_test.go:120: MA2227 row lane=native rep=2 mode=2 compared=3 reads=492 bytes=4852632 alloc=837912 wall=3283239
+    ma2227_test.go:120: MA2227 row lane=native rep=2 mode=3 compared=3 reads=492 bytes=4852632 alloc=659464 wall=3049847
+    ma2227_test.go:120: MA2227 row lane=native rep=2 mode=0 compared=3 reads=660 bytes=4858680 alloc=845592 wall=3268206
+    ma2227_test.go:120: MA2227 row lane=native rep=2 mode=1 compared=3 reads=660 bytes=4858680 alloc=667144 wall=3226413
+    ma2227_test.go:120: MA2227 row lane=native rep=3 mode=3 compared=3 reads=492 bytes=4852632 alloc=659464 wall=3159383
+    ma2227_test.go:120: MA2227 row lane=native rep=3 mode=0 compared=3 reads=660 bytes=4858680 alloc=845592 wall=3090929
+    ma2227_test.go:120: MA2227 row lane=native rep=3 mode=1 compared=3 reads=660 bytes=4858680 alloc=667144 wall=3058269
+    ma2227_test.go:120: MA2227 row lane=native rep=3 mode=2 compared=3 reads=492 bytes=4852632 alloc=837912 wall=3312964
+    ma2227_test.go:120: MA2227 row lane=native rep=4 mode=0 compared=3 reads=660 bytes=4858680 alloc=845592 wall=3165211
+    ma2227_test.go:120: MA2227 row lane=native rep=4 mode=1 compared=3 reads=660 bytes=4858680 alloc=667144 wall=3478443
+    ma2227_test.go:120: MA2227 row lane=native rep=4 mode=2 compared=3 reads=492 bytes=4852632 alloc=837912 wall=3084789
+    ma2227_test.go:120: MA2227 row lane=native rep=4 mode=3 compared=3 reads=492 bytes=4852632 alloc=659464 wall=2992220
+    ma2227_test.go:120: MA2227 row lane=native rep=5 mode=1 compared=3 reads=660 bytes=4858680 alloc=667144 wall=3249488
+    ma2227_test.go:120: MA2227 row lane=native rep=5 mode=2 compared=3 reads=492 bytes=4852632 alloc=837912 wall=3127394
+    ma2227_test.go:120: MA2227 row lane=native rep=5 mode=3 compared=3 reads=492 bytes=4852632 alloc=659464 wall=3042776
+    ma2227_test.go:120: MA2227 row lane=native rep=5 mode=0 compared=3 reads=660 bytes=4858680 alloc=845592 wall=3101164
+    ma2227_test.go:120: MA2227 row lane=native rep=6 mode=2 compared=3 reads=492 bytes=4852632 alloc=837912 wall=3025881
+    ma2227_test.go:120: MA2227 row lane=native rep=6 mode=3 compared=3 reads=492 bytes=4852632 alloc=659464 wall=3017638
+    ma2227_test.go:120: MA2227 row lane=native rep=6 mode=0 compared=3 reads=660 bytes=4858680 alloc=845592 wall=3184320
+    ma2227_test.go:120: MA2227 row lane=native rep=6 mode=1 compared=3 reads=660 bytes=4858680 alloc=667144 wall=3056418
+--- PASS: TestMA2227LocalReadIndexBuildExact (6.05s)
+    --- PASS: TestMA2227LocalReadIndexBuildExact/raw (2.87s)
+    --- PASS: TestMA2227LocalReadIndexBuildExact/blocked (0.52s)
+    --- PASS: TestMA2227LocalReadIndexBuildExact/native (2.66s)
+PASS
+ok  	zeros3	6.057s
