@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Reproduce one independently qualified DF79 similarity index patch.
 set -euo pipefail
-usage(){ echo "usage: $0 REPO AUDIT_REF FRESH_WORK {sketch|sketch-zero|tombstone-read|tombstone-write|tombstone-io|metadata} [--prepare-only]" >&2; exit 2; }
+usage(){ echo "usage: $0 REPO AUDIT_REF FRESH_WORK {sketch|sketch-zero|tombstone-read|tombstone-write|tombstone-io|metadata|query} [--prepare-only]" >&2; exit 2; }
 [[ $# == 4 || $# == 5 ]] || usage
 repo="$(realpath "$1")"; audit="$2"; work="$(realpath -m "$3")"; mode="$4"; action="${5:-run}"
 [[ "$action" == run || "$action" == --prepare-only ]] || usage
-case "$mode" in sketch|sketch-zero|tombstone-read|tombstone-write|tombstone-io|metadata) ;; *) usage ;; esac
+case "$mode" in sketch|sketch-zero|tombstone-read|tombstone-write|tombstone-io|metadata|query) ;; *) usage ;; esac
 [[ ! -e "$work" ]] || { echo "work directory already exists" >&2; exit 2; }
 base=22ab85f50dd6e1d7c6a92a99bb0d6b90ff62caf1
 blob=5823528b8c2670ef6a7b602fae92f91b3bad5fd9
@@ -48,6 +48,11 @@ case "$mode" in
   read_audit MA1906/df79-bounded-tombstone-write-scratch.patch | patch --batch --fuzz=0 -p1
   read_audit MA1906/ma1906_test.go >ma1906_test.go
   run='^Test(MA1906DurableSimilarityWriteExact|AuthoritySimilarityRefresh|AuthoritySimilarityPublicationRecovery|AuthoritySimilarityCompaction|DF45ProducerIdentity)$'
+  ;;
+ query)
+  read_audit MA1939/df79-private-posting-query-scratch.patch | patch --batch --fuzz=0 -p1
+  read_audit MA1939/ma1939_test.go >ma1939_test.go
+  run='^Test(MA1939PostingScratchOwnership|C15SimilarityRunGeometry|AuthoritySimilarity(RunLookup|HotPostingsAcrossRuns|HotPostingsRetainOlderScopedBase|IndexedCandidatesScopeAndFallback|QueryBoundsResidentDirectories|Compaction|Refresh)|DF45ProducerIdentity)$'
   ;;
  metadata)
   read_audit MA1932/df79-reviewed-similarity-metadata-portfolio.patch | patch --batch --fuzz=0 -p1

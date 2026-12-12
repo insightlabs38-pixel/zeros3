@@ -1,0 +1,109 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -98761,6 +98761,19 @@
+ }
+ 
+ func (r *authSimilarityRun) lookupNewest(feature uint64, limit int) ([]uint32, error) {
++	return r.lookupNewestScratch(feature, limit, nil)
++}
++
++type authSimilarityLookupScratch struct {
++	bounds  [8]byte
++	raw     [authSimilarityRunScanLimit * authSimilarityMaxEntry]byte
++	matches [authSimilarityRunScanLimit]uint32
++}
++
++// A caller supplying private scratch must consume the ID slice immediately.
++func (r *authSimilarityRun) lookupNewestScratch(feature uint64, limit int, scratch *authSimilarityLookupScratch) ([]uint32, error) {
++	borrowed := scratch != nil
++
+ 	bucket := feature >> (64 - r.prefix)
+ 	want := feature & r.mask
+ 	if limit <= 0 {
+@@ -98770,7 +98783,12 @@
+ 	if r.directory != nil {
+ 		start, end = r.directory[bucket], r.directory[bucket+1]
+ 	} else {
+-		var bounds [8]byte
++		var bounds []byte
++		if borrowed {
++			bounds = scratch.bounds[:]
++		} else {
++			bounds = make([]byte, 8)
++		}
+ 		if _, err := r.src.ReadAt(bounds[:], int64(r.header)+int64(bucket)*4); err != nil {
+ 			return nil, err
+ 		}
+@@ -98784,7 +98802,12 @@
+ 		// Only the newest matches are needed. Find their upper bound, then
+ 		// read a bounded suffix which may also contain preceding features.
+ 		lo, hi := start, end
+-		var entry [authSimilarityMaxEntry]byte
++		var entry []byte
++		if borrowed {
++			entry = scratch.raw[:authSimilarityMaxEntry]
++		} else {
++			entry = make([]byte, authSimilarityMaxEntry)
++		}
+ 		for lo < hi {
+ 			mid := lo + (hi-lo)/2
+ 			if _, err := r.src.ReadAt(entry[:r.entry], r.base+int64(mid)*int64(r.entry)); err != nil {
+@@ -98807,12 +98830,20 @@
+ 	if n == 0 {
+ 		return nil, nil
+ 	}
+-	var raw [authSimilarityRunScanLimit * authSimilarityMaxEntry]byte
++	var raw []byte
++	if borrowed {
++		raw = scratch.raw[:]
++	} else {
++		raw = make([]byte, authSimilarityRunScanLimit*authSimilarityMaxEntry)
++	}
+ 	if _, err := r.src.ReadAt(raw[:n*r.entry], r.base+int64(start)*int64(r.entry)); err != nil {
+ 		return nil, err
+ 	}
+ 	var matches [authSimilarityRunScanLimit]uint32
+ 	ids := matches[:0]
++	if borrowed {
++		ids = scratch.matches[:0]
++	}
+ 	var prev uint32
+ 	for i := range n {
+ 		at := i * r.entry
+@@ -98832,7 +98863,11 @@
+ 	if len(ids) == 0 {
+ 		return nil, nil
+ 	}
+-	return slices.Clone(ids[max(0, len(ids)-limit):]), nil
++	ids = ids[max(0, len(ids)-limit):]
++	if borrowed {
++		return ids, nil
++	}
++	return slices.Clone(ids), nil
+ }
+ 
+ func inspectAuthSimilarityRun(args []string, out io.Writer) error {
+@@ -100202,12 +100237,13 @@
+ func (q *authSimilarityQuery) postingWindow(feature uint64, limit int) ([]uint32, error) {
+ 	scanLimit := min(limit+len(q.report.retired), authSimilarityRunScanLimit)
+ 	var best []uint32
++	var scratch authSimilarityLookupScratch
+ 	for i := len(q.runs) - 1; i >= 0; i-- {
+ 		run := q.runs[i]
+ 		if len(best) == scanLimit && run.highestID <= best[0] {
+ 			continue
+ 		}
+-		ids, err := run.lookupNewest(feature, scanLimit)
++		ids, err := run.lookupNewestScratch(feature, scanLimit, &scratch)
+ 		if err != nil {
+ 			return nil, err
+ 		}
+@@ -105916,7 +105952,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1f22c2ed799a891ce982ca1ca1291701b654ff65c1ce12182f549619663dda5e"
++const rgProducerSource = "b447f7822fed09c74365d528abedf4e66e4690a6ff64256084269d1c79fbeee4"
+ 
+ // END rgProducerSource
+ 

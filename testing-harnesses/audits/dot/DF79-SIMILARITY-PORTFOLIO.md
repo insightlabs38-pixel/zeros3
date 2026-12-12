@@ -19,6 +19,10 @@ storage carry and Verify bundles.
 and posting-run scratch as one qualified metadata patch. Use it
 instead of stacking those independent patches. The sketch is separate.
 
+[MA1939](MA1939/) independently qualifies private query scratch across
+posting runs. This changes the query buffers, not the directory layout
+or MA1932 generation logic. Do not stack producer stamps blindly.
+
 MA1899 is a dual-presized reference, not a patch to stack with MA1905
 or MA1911. Other experiments: [MA1910](MA1910/) screened a cursor initially; [MA1914](MA1914/) then validated the exact batch/cursor combination. There is
 no bitmap default, and [LR615](LR615/) bounds a hypothetical format
@@ -35,7 +39,7 @@ bash testing-harnesses/audits/dot/reproduce-df79-similarity.sh \
   /path/to/local/zeros3 AUDIT_REF /new/private/workdir sketch
 ```
 
-Use `metadata` for the MA1932 bundle. Use `sketch-zero` for the standalone MA1926 sketch, or `tombstone-read`, `tombstone-write`, or `tombstone-io` for the other
+Use `query` for MA1939 posting queries. Use `metadata` for the MA1932 bundle. Use `sketch-zero` for the standalone MA1926 sketch, or `tombstone-read`, `tombstone-write`, or `tombstone-io` for the other
 modes. A mode extracts exact DF79 source to fresh scratch. Pass
 `--prepare-only` to reconstruct without running tests. Each patch
 owns a producer source stamp; combine logic and regenerate once
