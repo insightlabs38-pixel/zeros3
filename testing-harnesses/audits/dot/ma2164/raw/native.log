@@ -1,0 +1,116 @@
+=== RUN   TestMA2164NestedWriterCRCEndToEnd
+=== RUN   TestMA2164NestedWriterCRCEndToEnd/1
+    ma2164_test.go:102: MA2164 row case=0 pieces=1 frame=98 rep=0 mode=3 loops=12000 alloc=1344000 cpu=908000 wall=907768
+    ma2164_test.go:102: MA2164 row case=0 pieces=1 frame=98 rep=0 mode=7 loops=12000 alloc=1344000 cpu=1354000 wall=1352598
+    ma2164_test.go:102: MA2164 row case=0 pieces=1 frame=98 rep=1 mode=7 loops=12000 alloc=1344000 cpu=857000 wall=854958
+    ma2164_test.go:102: MA2164 row case=0 pieces=1 frame=98 rep=1 mode=3 loops=12000 alloc=1344000 cpu=1023000 wall=1020357
+    ma2164_test.go:102: MA2164 row case=0 pieces=1 frame=98 rep=2 mode=3 loops=12000 alloc=1344000 cpu=929000 wall=927497
+    ma2164_test.go:102: MA2164 row case=0 pieces=1 frame=98 rep=2 mode=7 loops=12000 alloc=1344000 cpu=856000 wall=854047
+    ma2164_test.go:102: MA2164 row case=0 pieces=1 frame=98 rep=3 mode=7 loops=12000 alloc=1344000 cpu=1496000 wall=1406238
+    ma2164_test.go:102: MA2164 row case=0 pieces=1 frame=98 rep=3 mode=3 loops=12000 alloc=1344000 cpu=1097000 wall=1090683
+    ma2164_test.go:102: MA2164 row case=0 pieces=1 frame=98 rep=4 mode=3 loops=12000 alloc=1344000 cpu=931000 wall=926546
+    ma2164_test.go:102: MA2164 row case=0 pieces=1 frame=98 rep=4 mode=7 loops=12000 alloc=1344000 cpu=1023000 wall=1017743
+    ma2164_test.go:102: MA2164 row case=0 pieces=1 frame=98 rep=5 mode=7 loops=12000 alloc=1344000 cpu=1131000 wall=1127709
+    ma2164_test.go:102: MA2164 row case=0 pieces=1 frame=98 rep=5 mode=3 loops=12000 alloc=1344000 cpu=1381000 wall=1377135
+    ma2164_test.go:102: MA2164 row case=0 pieces=1 frame=98 rep=6 mode=3 loops=12000 alloc=1344000 cpu=1058000 wall=1055430
+    ma2164_test.go:102: MA2164 row case=0 pieces=1 frame=98 rep=6 mode=7 loops=12000 alloc=1344000 cpu=893000 wall=890792
+=== RUN   TestMA2164NestedWriterCRCEndToEnd/64
+    ma2164_test.go:102: MA2164 row case=1 pieces=64 frame=2403 rep=0 mode=3 loops=1000 alloc=2688000 cpu=1790000 wall=1788245
+    ma2164_test.go:102: MA2164 row case=1 pieces=64 frame=2403 rep=0 mode=7 loops=1000 alloc=2688000 cpu=1548000 wall=1546630
+    ma2164_test.go:102: MA2164 row case=1 pieces=64 frame=2403 rep=1 mode=7 loops=1000 alloc=2688000 cpu=1557000 wall=1513671
+    ma2164_test.go:102: MA2164 row case=1 pieces=64 frame=2403 rep=1 mode=3 loops=1000 alloc=2688000 cpu=1456000 wall=1388873
+    ma2164_test.go:102: MA2164 row case=1 pieces=64 frame=2403 rep=2 mode=3 loops=1000 alloc=2688000 cpu=1369000 wall=1367650
+    ma2164_test.go:102: MA2164 row case=1 pieces=64 frame=2403 rep=2 mode=7 loops=1000 alloc=2688000 cpu=1390000 wall=1387901
+    ma2164_test.go:102: MA2164 row case=1 pieces=64 frame=2403 rep=3 mode=7 loops=1000 alloc=2688000 cpu=1436000 wall=1434211
+    ma2164_test.go:102: MA2164 row case=1 pieces=64 frame=2403 rep=3 mode=3 loops=1000 alloc=2688000 cpu=1625000 wall=1581012
+    ma2164_test.go:102: MA2164 row case=1 pieces=64 frame=2403 rep=4 mode=3 loops=1000 alloc=2688000 cpu=1399000 wall=1396454
+    ma2164_test.go:102: MA2164 row case=1 pieces=64 frame=2403 rep=4 mode=7 loops=1000 alloc=2688000 cpu=1455000 wall=1452839
+    ma2164_test.go:102: MA2164 row case=1 pieces=64 frame=2403 rep=5 mode=7 loops=1000 alloc=2688000 cpu=1419000 wall=1416994
+    ma2164_test.go:102: MA2164 row case=1 pieces=64 frame=2403 rep=5 mode=3 loops=1000 alloc=2688000 cpu=1471000 wall=1468713
+    ma2164_test.go:102: MA2164 row case=1 pieces=64 frame=2403 rep=6 mode=3 loops=1000 alloc=2688000 cpu=1408000 wall=1370294
+    ma2164_test.go:102: MA2164 row case=1 pieces=64 frame=2403 rep=6 mode=7 loops=1000 alloc=2688000 cpu=1416000 wall=1414471
+=== RUN   TestMA2164NestedWriterCRCEndToEnd/512
+    ma2164_test.go:102: MA2164 row case=2 pieces=512 frame=16961 rep=0 mode=3 loops=117 alloc=2156544 cpu=1269000 wall=1267179
+    ma2164_test.go:102: MA2164 row case=2 pieces=512 frame=16961 rep=0 mode=7 loops=117 alloc=2156544 cpu=1159000 wall=1156613
+    ma2164_test.go:102: MA2164 row case=2 pieces=512 frame=16961 rep=1 mode=7 loops=117 alloc=2156544 cpu=1008000 wall=1006517
+    ma2164_test.go:102: MA2164 row case=2 pieces=512 frame=16961 rep=1 mode=3 loops=117 alloc=2156544 cpu=1065000 wall=1063422
+    ma2164_test.go:102: MA2164 row case=2 pieces=512 frame=16961 rep=2 mode=3 loops=117 alloc=2156544 cpu=1154000 wall=1151014
+    ma2164_test.go:102: MA2164 row case=2 pieces=512 frame=16961 rep=2 mode=7 loops=117 alloc=2156544 cpu=1003000 wall=1000998
+    ma2164_test.go:102: MA2164 row case=2 pieces=512 frame=16961 rep=3 mode=7 loops=117 alloc=2156544 cpu=1001000 wall=999256
+    ma2164_test.go:102: MA2164 row case=2 pieces=512 frame=16961 rep=3 mode=3 loops=117 alloc=2156544 cpu=1075000 wall=1072266
+    ma2164_test.go:102: MA2164 row case=2 pieces=512 frame=16961 rep=4 mode=3 loops=117 alloc=2156544 cpu=1148000 wall=1068269
+    ma2164_test.go:102: MA2164 row case=2 pieces=512 frame=16961 rep=4 mode=7 loops=117 alloc=2156544 cpu=1080000 wall=1078375
+    ma2164_test.go:102: MA2164 row case=2 pieces=512 frame=16961 rep=5 mode=7 loops=117 alloc=2156544 cpu=1003000 wall=1001198
+    ma2164_test.go:102: MA2164 row case=2 pieces=512 frame=16961 rep=5 mode=3 loops=117 alloc=2156544 cpu=1059000 wall=1058225
+    ma2164_test.go:102: MA2164 row case=2 pieces=512 frame=16961 rep=6 mode=3 loops=117 alloc=2156544 cpu=1236000 wall=1196783
+    ma2164_test.go:102: MA2164 row case=2 pieces=512 frame=16961 rep=6 mode=7 loops=117 alloc=2156544 cpu=1000000 wall=999306
+=== RUN   TestMA2164NestedWriterCRCEndToEnd/1024
+    ma2164_test.go:102: MA2164 row case=3 pieces=1024 frame=33857 rep=0 mode=3 loops=58 alloc=2375680 cpu=1074000 wall=1071234
+    ma2164_test.go:102: MA2164 row case=3 pieces=1024 frame=33857 rep=0 mode=7 loops=58 alloc=2375680 cpu=1083000 wall=1079466
+    ma2164_test.go:102: MA2164 row case=3 pieces=1024 frame=33857 rep=1 mode=7 loops=58 alloc=2375680 cpu=999000 wall=997353
+    ma2164_test.go:102: MA2164 row case=3 pieces=1024 frame=33857 rep=1 mode=3 loops=58 alloc=2375680 cpu=1184000 wall=1183063
+    ma2164_test.go:102: MA2164 row case=3 pieces=1024 frame=33857 rep=2 mode=3 loops=58 alloc=2375680 cpu=1150000 wall=1066917
+    ma2164_test.go:102: MA2164 row case=3 pieces=1024 frame=33857 rep=2 mode=7 loops=58 alloc=2375680 cpu=1005000 wall=1003382
+    ma2164_test.go:102: MA2164 row case=3 pieces=1024 frame=33857 rep=3 mode=7 loops=58 alloc=2375680 cpu=1094000 wall=1091364
+    ma2164_test.go:102: MA2164 row case=3 pieces=1024 frame=33857 rep=3 mode=3 loops=58 alloc=2375680 cpu=1081000 wall=1079266
+    ma2164_test.go:102: MA2164 row case=3 pieces=1024 frame=33857 rep=4 mode=3 loops=58 alloc=2375680 cpu=1059000 wall=1057423
+    ma2164_test.go:102: MA2164 row case=3 pieces=1024 frame=33857 rep=4 mode=7 loops=58 alloc=2375680 cpu=1022000 wall=1020037
+    ma2164_test.go:102: MA2164 row case=3 pieces=1024 frame=33857 rep=5 mode=7 loops=58 alloc=2375680 cpu=999000 wall=996732
+    ma2164_test.go:102: MA2164 row case=3 pieces=1024 frame=33857 rep=5 mode=3 loops=58 alloc=2375680 cpu=1233000 wall=1187399
+    ma2164_test.go:102: MA2164 row case=3 pieces=1024 frame=33857 rep=6 mode=3 loops=58 alloc=2375680 cpu=1085000 wall=1083222
+    ma2164_test.go:102: MA2164 row case=3 pieces=1024 frame=33857 rep=6 mode=7 loops=58 alloc=2375680 cpu=1057000 wall=1055190
+=== RUN   TestMA2164NestedWriterCRCEndToEnd/4096
+    ma2164_test.go:102: MA2164 row case=4 pieces=4096 frame=135233 rep=0 mode=3 loops=14 alloc=1949696 cpu=1053000 wall=1052015
+    ma2164_test.go:102: MA2164 row case=4 pieces=4096 frame=135233 rep=0 mode=7 loops=14 alloc=1949696 cpu=969000 wall=967087
+    ma2164_test.go:102: MA2164 row case=4 pieces=4096 frame=135233 rep=1 mode=7 loops=14 alloc=1949696 cpu=967000 wall=965194
+    ma2164_test.go:102: MA2164 row case=4 pieces=4096 frame=135233 rep=1 mode=3 loops=14 alloc=1949696 cpu=1238000 wall=1235952
+    ma2164_test.go:102: MA2164 row case=4 pieces=4096 frame=135233 rep=2 mode=3 loops=14 alloc=1949696 cpu=1038000 wall=1035711
+    ma2164_test.go:102: MA2164 row case=4 pieces=4096 frame=135233 rep=2 mode=7 loops=14 alloc=1949696 cpu=958000 wall=954909
+    ma2164_test.go:102: MA2164 row case=4 pieces=4096 frame=135233 rep=3 mode=7 loops=14 alloc=1949696 cpu=991000 wall=988970
+    ma2164_test.go:102: MA2164 row case=4 pieces=4096 frame=135233 rep=3 mode=3 loops=14 alloc=1949696 cpu=1036000 wall=1033828
+    ma2164_test.go:102: MA2164 row case=4 pieces=4096 frame=135233 rep=4 mode=3 loops=14 alloc=1949696 cpu=1115000 wall=1112266
+    ma2164_test.go:102: MA2164 row case=4 pieces=4096 frame=135233 rep=4 mode=7 loops=14 alloc=1949696 cpu=1028000 wall=1026196
+    ma2164_test.go:102: MA2164 row case=4 pieces=4096 frame=135233 rep=5 mode=7 loops=14 alloc=1949696 cpu=963000 wall=961328
+    ma2164_test.go:102: MA2164 row case=4 pieces=4096 frame=135233 rep=5 mode=3 loops=14 alloc=1949696 cpu=1070000 wall=1068009
+    ma2164_test.go:102: MA2164 row case=4 pieces=4096 frame=135233 rep=6 mode=3 loops=14 alloc=1949696 cpu=1031000 wall=1029511
+    ma2164_test.go:102: MA2164 row case=4 pieces=4096 frame=135233 rep=6 mode=7 loops=14 alloc=1949696 cpu=1016000 wall=1014349
+=== RUN   TestMA2164NestedWriterCRCEndToEnd/34000
+    ma2164_test.go:102: MA2164 row case=5 pieces=34000 frame=1122066 rep=0 mode=3 loops=12 alloc=13467648 cpu=11282000 wall=9049370
+    ma2164_test.go:102: MA2164 row case=5 pieces=34000 frame=1122066 rep=0 mode=7 loops=12 alloc=13467680 cpu=10370000 wall=8089302
+    ma2164_test.go:102: MA2164 row case=5 pieces=34000 frame=1122066 rep=1 mode=7 loops=12 alloc=13467648 cpu=12710000 wall=9713545
+    ma2164_test.go:102: MA2164 row case=5 pieces=34000 frame=1122066 rep=1 mode=3 loops=12 alloc=13467648 cpu=10940000 wall=8785942
+    ma2164_test.go:102: MA2164 row case=5 pieces=34000 frame=1122066 rep=2 mode=3 loops=12 alloc=13467648 cpu=12999000 wall=10148356
+    ma2164_test.go:102: MA2164 row case=5 pieces=34000 frame=1122066 rep=2 mode=7 loops=12 alloc=13467648 cpu=10564000 wall=8510057
+    ma2164_test.go:102: MA2164 row case=5 pieces=34000 frame=1122066 rep=3 mode=7 loops=12 alloc=13467648 cpu=11721000 wall=9446759
+    ma2164_test.go:102: MA2164 row case=5 pieces=34000 frame=1122066 rep=3 mode=3 loops=12 alloc=13467648 cpu=12776000 wall=9837913
+    ma2164_test.go:102: MA2164 row case=5 pieces=34000 frame=1122066 rep=4 mode=3 loops=12 alloc=13467648 cpu=12243000 wall=9686139
+    ma2164_test.go:102: MA2164 row case=5 pieces=34000 frame=1122066 rep=4 mode=7 loops=12 alloc=13467648 cpu=10650000 wall=8521804
+    ma2164_test.go:102: MA2164 row case=5 pieces=34000 frame=1122066 rep=5 mode=7 loops=12 alloc=13467648 cpu=12200000 wall=9410644
+    ma2164_test.go:102: MA2164 row case=5 pieces=34000 frame=1122066 rep=5 mode=3 loops=12 alloc=13467760 cpu=13689000 wall=10087373
+    ma2164_test.go:102: MA2164 row case=5 pieces=34000 frame=1122066 rep=6 mode=3 loops=12 alloc=13467648 cpu=13261000 wall=10473450
+    ma2164_test.go:102: MA2164 row case=5 pieces=34000 frame=1122066 rep=6 mode=7 loops=12 alloc=13467648 cpu=11585000 wall=8890425
+=== RUN   TestMA2164NestedWriterCRCEndToEnd/0
+    ma2164_test.go:102: MA2164 row case=6 pieces=0 frame=178 rep=0 mode=3 loops=12000 alloc=11616000 cpu=9474000 wall=6082505
+    ma2164_test.go:102: MA2164 row case=6 pieces=0 frame=178 rep=0 mode=7 loops=12000 alloc=11616000 cpu=6891000 wall=6101523
+    ma2164_test.go:102: MA2164 row case=6 pieces=0 frame=178 rep=1 mode=7 loops=12000 alloc=11616000 cpu=6454000 wall=4992221
+    ma2164_test.go:102: MA2164 row case=6 pieces=0 frame=178 rep=1 mode=3 loops=12000 alloc=11616000 cpu=6194000 wall=5059964
+    ma2164_test.go:102: MA2164 row case=6 pieces=0 frame=178 rep=2 mode=3 loops=12000 alloc=11616016 cpu=5834000 wall=4615319
+    ma2164_test.go:102: MA2164 row case=6 pieces=0 frame=178 rep=2 mode=7 loops=12000 alloc=11616000 cpu=6059000 wall=4728199
+    ma2164_test.go:102: MA2164 row case=6 pieces=0 frame=178 rep=3 mode=7 loops=12000 alloc=11616000 cpu=5811000 wall=4658228
+    ma2164_test.go:102: MA2164 row case=6 pieces=0 frame=178 rep=3 mode=3 loops=12000 alloc=11616000 cpu=5893000 wall=4697752
+    ma2164_test.go:102: MA2164 row case=6 pieces=0 frame=178 rep=4 mode=3 loops=12000 alloc=11616000 cpu=6204000 wall=4930103
+    ma2164_test.go:102: MA2164 row case=6 pieces=0 frame=178 rep=4 mode=7 loops=12000 alloc=11616000 cpu=6000000 wall=4624548
+    ma2164_test.go:102: MA2164 row case=6 pieces=0 frame=178 rep=5 mode=7 loops=12000 alloc=11616016 cpu=5684000 wall=4429369
+    ma2164_test.go:102: MA2164 row case=6 pieces=0 frame=178 rep=5 mode=3 loops=12000 alloc=11616016 cpu=5505000 wall=4476304
+    ma2164_test.go:102: MA2164 row case=6 pieces=0 frame=178 rep=6 mode=3 loops=12000 alloc=11616000 cpu=5888000 wall=4665194
+    ma2164_test.go:102: MA2164 row case=6 pieces=0 frame=178 rep=6 mode=7 loops=12000 alloc=11616000 cpu=6362000 wall=5242799
+--- PASS: TestMA2164NestedWriterCRCEndToEnd (0.48s)
+    --- PASS: TestMA2164NestedWriterCRCEndToEnd/1 (0.02s)
+    --- PASS: TestMA2164NestedWriterCRCEndToEnd/64 (0.03s)
+    --- PASS: TestMA2164NestedWriterCRCEndToEnd/512 (0.02s)
+    --- PASS: TestMA2164NestedWriterCRCEndToEnd/1024 (0.02s)
+    --- PASS: TestMA2164NestedWriterCRCEndToEnd/4096 (0.02s)
+    --- PASS: TestMA2164NestedWriterCRCEndToEnd/34000 (0.19s)
+    --- PASS: TestMA2164NestedWriterCRCEndToEnd/0 (0.08s)
+PASS
+ok  	zeros3	0.486s
