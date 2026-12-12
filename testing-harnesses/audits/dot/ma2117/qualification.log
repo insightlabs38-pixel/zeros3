@@ -1,0 +1,25 @@
+MA2117 pinned DF81 one-copy producer source normalization; run.exit=0
+144 proof envelope/layout rows identical; 54 exact signed responses.
+Focus:
+--- PASS: TestMA2053ReleaseEnvelopeAndLayout (6.35s)
+--- PASS: TestMA2063SignedReleaseLifecycle (2.21s)
+--- PASS: TestMA2117ProducerStampedSourceExact (0.04s)
+--- PASS: TestDF42ServedReadsExact (0.38s)
+--- PASS: TestDF45ProducerIdentity (3.81s)
+Race:
+--- PASS: TestMA2063SignedReleaseLifecycle (26.91s)
+--- PASS: TestMA2117ProducerStampedSourceExact (0.15s)
+--- PASS: TestDF42ServedReadsExact (4.26s)
+Linux builds:
+amd64 93e307418f2de12e11a7720630a59c8fac83cdb558a2f1c049649eb711cc0dcf
+arm64 1c07f2b7b74ea637c7b4e43c8b8974ff017e6a06ea4f7ade9c39b13e33ee3932
+Fresh pinned application:
+patching file zeros3.go
+ce2ad287bed0b5d90e18fdc9e24a8415b19a2313
+Raw log SHA-256:
+c6fb37e8fa5870243085a4b2fe37da72fb1d56655d9185a81349a5566c523111  raw/focus.log
+484b645922f51a070f73a0807505676114af099d8837b4c55e6fd92e9be214df  raw/race.log
+f69a33b11e032becf9deb5f1609c9731fce7b3fe988f2b519ce175873b523c73  raw/build-amd64.log
+c6ff19c7774b56f5f06dd7eea83fad576eb0b50f0e401a537e42242f5b01aaa8  raw/build-arm64.log
+a8a68245167392641795f1f03fa2a3f40f3148cc8a64a7d8cba69bf56bfc66a0  raw/portable-stage.log
+5da67da62326f8ebd661a8d390d46f56011bceea80aeffdc7fae1aa3167ad420  raw/producer.log

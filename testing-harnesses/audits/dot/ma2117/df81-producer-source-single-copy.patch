@@ -1,0 +1,70 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -106321,7 +106321,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1846deaba79b5fff27f7c0ade19d4e17e67963ab8bb0393ab9aa49a15bcc88fd"
++const rgProducerSource = "9184de4500b1877cb659a84dea6d46fac41c52301d613ee4373343e69de9b1b0"
+ 
+ // END rgProducerSource
+ 
+@@ -106334,10 +106334,39 @@
+ //go:embed zeros3.go
+ var rgEmbeddedSource []byte
+ 
+-// rgSourceDigest digests src's Go token stream (comments and layout excluded, an inserted semicolon equal to
+-// a written one) with the contents of the generated BEGIN/END blocks removed, so a doc-only edit or the
+-// table's own regeneration does not change it and any code edit does.
+-func rgSourceDigest(src []byte) [32]byte {
++// rgSourceWithoutStamps omits the two generated blocks in one sized copy
++// when they are present and disjoint. The sequential fallback retains
++// the old behavior for incomplete or overlapping markers.
++func rgSourceWithoutStamps(src []byte) []byte {
++	type cut struct{ start, from, to int }
++	cuts := [2]cut{}
++	complete := true
++	for i, name := range []string{"rgProducerSums", "rgProducerSource"} {
++		prefix, suffix := []byte("// BEGIN "+name+"\n"), []byte("\n// END "+name)
++		x := bytes.Index(src, prefix)
++		if x < 0 {
++			complete = false
++			break
++		}
++		y := bytes.Index(src[x:], suffix)
++		if y < len(prefix) {
++			complete = false
++			break
++		}
++		cuts[i] = cut{x, x + len(prefix), x + y}
++	}
++	if complete {
++		if cuts[1].start < cuts[0].start {
++			cuts[0], cuts[1] = cuts[1], cuts[0]
++		}
++		f, l := cuts[0], cuts[1]
++		if f.to <= l.start {
++			out := make([]byte, 0, len(src)-(f.to-f.from)-(l.to-l.from))
++			out = append(out, src[:f.from]...)
++			out = append(out, src[f.to:l.from]...)
++			return append(out, src[l.to:]...)
++		}
++	}
+ 	for _, name := range []string{"rgProducerSums", "rgProducerSource"} {
+ 		begin, end := []byte("// BEGIN "+name+"\n"), []byte("\n// END "+name)
+ 		if i := bytes.Index(src, begin); i >= 0 {
+@@ -106346,6 +106375,14 @@
+ 			}
+ 		}
+ 	}
++	return src
++}
++
++// rgSourceDigest digests src's Go token stream (comments and layout excluded, an inserted semicolon equal to
++// a written one) with the contents of the generated BEGIN/END blocks removed, so a doc-only edit or the
++// table's own regeneration does not change it and any code edit does.
++func rgSourceDigest(src []byte) [32]byte {
++	src = rgSourceWithoutStamps(src)
+ 	fset := token.NewFileSet()
+ 	var sc scanner.Scanner
+ 	var bad bool
