@@ -1,0 +1,64 @@
+=== RUN   TestMA2178ReuseFreshCDCPrices
+=== RUN   TestMA2178ReuseFreshCDCPrices/curl
+    ma2178_test.go:143: MA2178 row family=curl warm=false rep=0 mode=0 missing=15 feature=9 direct=9 reused=0 changes=0 alloc=66079432 cpu=225593000 wall=174980384
+    ma2178_test.go:143: MA2178 row family=curl warm=false rep=0 mode=1 missing=15 feature=9 direct=0 reused=9 changes=0 alloc=42697944 cpu=103968000 wall=61827154
+    ma2178_test.go:143: MA2178 row family=curl warm=false rep=1 mode=1 missing=15 feature=9 direct=0 reused=9 changes=0 alloc=43713960 cpu=736995000 wall=443118291
+    ma2178_test.go:143: MA2178 row family=curl warm=false rep=1 mode=0 missing=15 feature=9 direct=9 reused=0 changes=0 alloc=42654448 cpu=256615000 wall=167484462
+    ma2178_test.go:143: MA2178 row family=curl warm=false rep=2 mode=0 missing=15 feature=9 direct=9 reused=0 changes=0 alloc=40607408 cpu=121194000 wall=79541073
+    ma2178_test.go:143: MA2178 row family=curl warm=false rep=2 mode=1 missing=15 feature=9 direct=0 reused=9 changes=0 alloc=40462520 cpu=90825000 wall=55597246
+    ma2178_test.go:143: MA2178 row family=curl warm=false rep=3 mode=1 missing=15 feature=9 direct=0 reused=9 changes=0 alloc=42693144 cpu=81855000 wall=51448593
+    ma2178_test.go:143: MA2178 row family=curl warm=false rep=3 mode=0 missing=15 feature=9 direct=9 reused=0 changes=0 alloc=41537136 cpu=103565000 wall=67484882
+    ma2178_test.go:143: MA2178 row family=curl warm=false rep=4 mode=0 missing=15 feature=9 direct=9 reused=0 changes=0 alloc=42633032 cpu=102384000 wall=64799727
+    ma2178_test.go:143: MA2178 row family=curl warm=false rep=4 mode=1 missing=15 feature=9 direct=0 reused=9 changes=0 alloc=42616232 cpu=90835000 wall=55368593
+    ma2178_test.go:143: MA2178 row family=curl warm=false rep=5 mode=1 missing=15 feature=9 direct=0 reused=9 changes=0 alloc=42650256 cpu=90241000 wall=56103182
+    ma2178_test.go:143: MA2178 row family=curl warm=false rep=5 mode=0 missing=15 feature=9 direct=9 reused=0 changes=0 alloc=43791272 cpu=99421000 wall=62825745
+    ma2178_test.go:143: MA2178 row family=curl warm=false rep=6 mode=0 missing=15 feature=9 direct=9 reused=0 changes=0 alloc=41588840 cpu=99777000 wall=62378119
+    ma2178_test.go:143: MA2178 row family=curl warm=false rep=6 mode=1 missing=15 feature=9 direct=0 reused=9 changes=0 alloc=42613448 cpu=79989000 wall=49056824
+    ma2178_test.go:143: MA2178 row family=curl warm=true rep=0 mode=0 missing=15 feature=0 direct=0 reused=0 changes=0 alloc=2638016 cpu=6766000 wall=4562499
+    ma2178_test.go:143: MA2178 row family=curl warm=true rep=0 mode=1 missing=15 feature=0 direct=0 reused=9 changes=0 alloc=2638184 cpu=5872000 wall=4222671
+    ma2178_test.go:143: MA2178 row family=curl warm=true rep=1 mode=1 missing=15 feature=0 direct=0 reused=9 changes=0 alloc=2637584 cpu=7547000 wall=4844403
+    ma2178_test.go:143: MA2178 row family=curl warm=true rep=1 mode=0 missing=15 feature=0 direct=0 reused=0 changes=0 alloc=2638064 cpu=7609000 wall=4939348
+    ma2178_test.go:143: MA2178 row family=curl warm=true rep=2 mode=0 missing=15 feature=0 direct=0 reused=0 changes=0 alloc=2638016 cpu=6071000 wall=5054158
+    ma2178_test.go:143: MA2178 row family=curl warm=true rep=2 mode=1 missing=15 feature=0 direct=0 reused=9 changes=0 alloc=2638016 cpu=11077000 wall=5678979
+    ma2178_test.go:143: MA2178 row family=curl warm=true rep=3 mode=1 missing=15 feature=0 direct=0 reused=9 changes=0 alloc=2637600 cpu=6114000 wall=4230594
+    ma2178_test.go:143: MA2178 row family=curl warm=true rep=3 mode=0 missing=15 feature=0 direct=0 reused=0 changes=0 alloc=2638016 cpu=6857000 wall=4570451
+    ma2178_test.go:143: MA2178 row family=curl warm=true rep=4 mode=0 missing=15 feature=0 direct=0 reused=0 changes=0 alloc=2638016 cpu=6694000 wall=4342603
+    ma2178_test.go:143: MA2178 row family=curl warm=true rep=4 mode=1 missing=15 feature=0 direct=0 reused=9 changes=0 alloc=2637584 cpu=6647000 wall=4427608
+    ma2178_test.go:143: MA2178 row family=curl warm=true rep=5 mode=1 missing=15 feature=0 direct=0 reused=9 changes=0 alloc=2638016 cpu=7336000 wall=4798353
+    ma2178_test.go:143: MA2178 row family=curl warm=true rep=5 mode=0 missing=15 feature=0 direct=0 reused=0 changes=0 alloc=2637752 cpu=5758000 wall=4126044
+    ma2178_test.go:143: MA2178 row family=curl warm=true rep=6 mode=0 missing=15 feature=0 direct=0 reused=0 changes=0 alloc=2637752 cpu=5328000 wall=3873760
+    ma2178_test.go:143: MA2178 row family=curl warm=true rep=6 mode=1 missing=15 feature=0 direct=0 reused=9 changes=0 alloc=2637584 cpu=6289000 wall=4189461
+=== RUN   TestMA2178ReuseFreshCDCPrices/zstd
+    ma2178_test.go:143: MA2178 row family=zstd warm=false rep=0 mode=0 missing=6 feature=6 direct=6 reused=0 changes=6 alloc=39691800 cpu=96901000 wall=62714997
+    ma2178_test.go:143: MA2178 row family=zstd warm=false rep=0 mode=1 missing=6 feature=6 direct=0 reused=6 changes=6 alloc=43959040 cpu=88783000 wall=54218707
+    ma2178_test.go:143: MA2178 row family=zstd warm=false rep=1 mode=1 missing=6 feature=6 direct=0 reused=6 changes=6 alloc=41760688 cpu=931974000 wall=608575202
+    ma2178_test.go:143: MA2178 row family=zstd warm=false rep=1 mode=0 missing=6 feature=6 direct=6 reused=0 changes=6 alloc=41761856 cpu=181021000 wall=114769201
+    ma2178_test.go:143: MA2178 row family=zstd warm=false rep=2 mode=0 missing=6 feature=6 direct=6 reused=0 changes=6 alloc=42852928 cpu=94759000 wall=61496884
+    ma2178_test.go:143: MA2178 row family=zstd warm=false rep=2 mode=1 missing=6 feature=6 direct=0 reused=6 changes=6 alloc=42817056 cpu=114444000 wall=68341333
+    ma2178_test.go:143: MA2178 row family=zstd warm=false rep=3 mode=1 missing=6 feature=6 direct=0 reused=6 changes=6 alloc=44024080 cpu=116372000 wall=73913694
+    ma2178_test.go:143: MA2178 row family=zstd warm=false rep=3 mode=0 missing=6 feature=6 direct=6 reused=0 changes=6 alloc=41774472 cpu=100686000 wall=65680127
+    ma2178_test.go:143: MA2178 row family=zstd warm=false rep=4 mode=0 missing=6 feature=6 direct=6 reused=0 changes=6 alloc=42850464 cpu=97709000 wall=63111585
+    ma2178_test.go:143: MA2178 row family=zstd warm=false rep=4 mode=1 missing=6 feature=6 direct=0 reused=6 changes=6 alloc=43878176 cpu=88004000 wall=55060449
+    ma2178_test.go:143: MA2178 row family=zstd warm=false rep=5 mode=1 missing=6 feature=6 direct=0 reused=6 changes=6 alloc=42850896 cpu=88718000 wall=54380327
+    ma2178_test.go:143: MA2178 row family=zstd warm=false rep=5 mode=0 missing=6 feature=6 direct=6 reused=0 changes=6 alloc=40731984 cpu=100652000 wall=63782102
+    ma2178_test.go:143: MA2178 row family=zstd warm=false rep=6 mode=0 missing=6 feature=6 direct=6 reused=0 changes=6 alloc=42836240 cpu=95324000 wall=62694887
+    ma2178_test.go:143: MA2178 row family=zstd warm=false rep=6 mode=1 missing=6 feature=6 direct=0 reused=6 changes=6 alloc=41760096 cpu=86563000 wall=55035732
+    ma2178_test.go:143: MA2178 row family=zstd warm=true rep=0 mode=0 missing=6 feature=0 direct=0 reused=0 changes=6 alloc=3157192 cpu=8106000 wall=5303730
+    ma2178_test.go:143: MA2178 row family=zstd warm=true rep=0 mode=1 missing=6 feature=0 direct=0 reused=6 changes=6 alloc=3157192 cpu=8034000 wall=5464010
+    ma2178_test.go:143: MA2178 row family=zstd warm=true rep=1 mode=1 missing=6 feature=0 direct=0 reused=6 changes=6 alloc=3157192 cpu=6674000 wall=4635246
+    ma2178_test.go:143: MA2178 row family=zstd warm=true rep=1 mode=0 missing=6 feature=0 direct=0 reused=0 changes=6 alloc=3157192 cpu=8183000 wall=5255602
+    ma2178_test.go:143: MA2178 row family=zstd warm=true rep=2 mode=0 missing=6 feature=0 direct=0 reused=0 changes=6 alloc=3157208 cpu=7106000 wall=4691437
+    ma2178_test.go:143: MA2178 row family=zstd warm=true rep=2 mode=1 missing=6 feature=0 direct=0 reused=6 changes=6 alloc=3157192 cpu=10433000 wall=6006441
+    ma2178_test.go:143: MA2178 row family=zstd warm=true rep=3 mode=1 missing=6 feature=0 direct=0 reused=6 changes=6 alloc=3157192 cpu=7304000 wall=4852549
+    ma2178_test.go:143: MA2178 row family=zstd warm=true rep=3 mode=0 missing=6 feature=0 direct=0 reused=0 changes=6 alloc=3157192 cpu=7024000 wall=4843365
+    ma2178_test.go:143: MA2178 row family=zstd warm=true rep=4 mode=0 missing=6 feature=0 direct=0 reused=0 changes=6 alloc=3157192 cpu=9217000 wall=5670302
+    ma2178_test.go:143: MA2178 row family=zstd warm=true rep=4 mode=1 missing=6 feature=0 direct=0 reused=6 changes=6 alloc=3157208 cpu=6774000 wall=4703617
+    ma2178_test.go:143: MA2178 row family=zstd warm=true rep=5 mode=1 missing=6 feature=0 direct=0 reused=6 changes=6 alloc=3157192 cpu=6551000 wall=4345809
+    ma2178_test.go:143: MA2178 row family=zstd warm=true rep=5 mode=0 missing=6 feature=0 direct=0 reused=0 changes=6 alloc=3157176 cpu=7401000 wall=4867812
+    ma2178_test.go:143: MA2178 row family=zstd warm=true rep=6 mode=0 missing=6 feature=0 direct=0 reused=0 changes=6 alloc=3157160 cpu=6589000 wall=4450003
+    ma2178_test.go:143: MA2178 row family=zstd warm=true rep=6 mode=1 missing=6 feature=0 direct=0 reused=6 changes=6 alloc=3157192 cpu=7933000 wall=5624066
+--- PASS: TestMA2178ReuseFreshCDCPrices (5.34s)
+    --- PASS: TestMA2178ReuseFreshCDCPrices/curl (2.72s)
+    --- PASS: TestMA2178ReuseFreshCDCPrices/zstd (2.62s)
+PASS
+ok  	zeros3	5.351s
