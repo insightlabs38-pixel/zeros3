@@ -137,16 +137,16 @@ import (
 //    71406    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
 //    90748    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
 //   102293    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   109205    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   110291    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   111424    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   112604    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   113548    Verified decoded-window cache (B9)
-//   115834    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   117124    Windowed and estimated similarity deltas (extracted dcore)
-//   119206    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   127327    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   133599    CLI dispatch, HTTP server/startup, and main
+//   109549    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   110635    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   111769    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   112949    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   113893    Verified decoded-window cache (B9)
+//   116179    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   117469    Windowed and estimated similarity deltas (extracted dcore)
+//   119650    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   127771    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   134043    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -102634,6 +102634,7 @@ type rgGraph struct {
 	parts       [][]int32
 	partOf      []int32
 	wc          *authWinCache // decoded windows shared by the windowed encoders of planning and transitions
+	wpool       *rgWinPool    // DF84: decoded sources, anchor indexes and envelopes of the windowed encoders
 	xidx        *authIdxCache // base indexes built by generate, reused by encodeBlob (same parameters, same index)
 	score       map[int32]int // candidate scoring scratch
 	rs          *rsIndex      // B7 region fingerprints (discovery region)
@@ -105587,19 +105588,33 @@ func (g *rgGraph) wparams(baseSize int64) dwDcoreWParams {
 
 const rgMaxAnchors = 8 << 20
 
-// rgMemSource is the largest content a windowed encoder reads from one sequential decode held in memory;
-// a scattered base read through CDC re-inflates whole chunks per page.
-const rgMemSource = 128 << 20
+// rgMemSource is the largest content a windowed encoder always reads from one sequential decode held in
+// memory; a scattered base read through CDC re-inflates whole chunks per page. DF84 raised it from 128 MiB to
+// the in-memory codec's object bound: on a family of 252 MiB archives a streamed base cost 280 GB of reads and
+// verification per pass (598 CPU-s; 251 decoded), and a budget-gated decode made the pass cliff between those.
+// A variable for tests (the streamed path).
+var rgMemSource int64 = xdMaxObject
 
-// source returns a reader of the content: decoded in memory up to rgMemSource, else streamed.
-func (g *rgGraph) source(ctx context.Context, man manifestV1) (io.ReaderAt, func(), error) {
-	if man.TotalLength <= rgMemSource {
+// source returns a reader of nd's content and its release: decoded in memory up to rgMemSource and, above it,
+// when the pass's windowed budget admits it (DF84: a streamed base re-reads and re-verifies a CDC chunk for every
+// page its matcher misses, ~280x the base on a 252 MiB archive), else streamed. A decoded source is shared
+// through the pass's windowed pool, so a content that is the target of one pair and the base of the next is
+// decoded once while it stays resident.
+func (g *rgGraph) source(ctx context.Context, nd *rgNode) (io.ReaderAt, func(), error) {
+	man := nd.obj.man
+	p := g.winPool()
+	k := rgWinKey{sha: nd.sha, size: man.TotalLength, kind: 's'}
+	e, err := p.acquire(k, man.TotalLength, man.TotalLength > rgMemSource, func() ([]byte, *dwDcoreWIndex, error) {
 		b, err := g.s.manifestBytes(man)
-		if err != nil {
-			return nil, nil, err
-		}
-		return bytes.NewReader(b), func() {}, nil
+		return b, nil, err
+	})
+	if err == nil {
+		return dwDcore_mem(e.src), func() { p.release(e) }, nil
 	}
+	if err != errRGWinNoFit && (man.TotalLength <= rgMemSource || ctx.Err() != nil) {
+		return nil, nil, err
+	}
+	p.stat(func(st *WindowedStats) { st.Streamed++ })
 	if g.wc == nil {
 		g.wc = newAuthWinCache(authPlanWinCacheMax)
 	}
@@ -105608,38 +105623,341 @@ func (g *rgGraph) source(ctx context.Context, man manifestV1) (io.ReaderAt, func
 	return r, r.close, nil
 }
 
+// windex returns the anchor index of base (the content of un) for anchor parameters ap and its release, built
+// once per pass while it stays resident in the windowed pool. The index is a function of the base's bytes, its
+// size and ap alone (the build inserts anchors in chunk order whatever the worker count), so every encoder that
+// borrows it matches exactly as with its own build.
+func (g *rgGraph) windex(base io.ReaderAt, un *rgNode, ap dwDcoreParams, workers int) (*dwDcoreWIndex, func(), error) {
+	p := g.winPool()
+	k := rgWinKey{sha: un.sha, size: un.size, kind: 'x', p: ap}
+	e, err := p.acquire(k, dwDcoreWIndexBytes(un.size, ap), false, func() ([]byte, *dwDcoreWIndex, error) {
+		x, err := dwDcoreBuildWIndex(base, un.size, ap, workers, &un.sha)
+		return nil, x, err
+	})
+	if err != nil {
+		return nil, nil, err
+	}
+	return e.idx, func() { p.release(e) }, nil
+}
+
+// ---- DF84: the windowed pool -----------------------------------------------------
+
+// rgWinBudget is the byte budget of one optimize pass's windowed working set (decoded sources, anchor indexes
+// and retained windowed envelopes, whether borrowed, building or kept for reuse). A process memory limit lowers
+// it to a quarter of the limit. One pair's target, base and index are always admitted (a source above
+// rgMemSource is streamed instead when it does not fit): that floor is one pair's working set, and the budget
+// bounds what is kept beyond it. 384 MiB (DF84 sweep, 256 MiB-1 GiB on four families): pass CPU -28 to -43%
+// at +5 to +13% peak RSS; 1 GiB saves another 7-17% CPU at about twice the RSS.
+var rgWinBudget int64 = 384 << 20
+
+var errRGWinNoFit = errors.New("windowed pool: does not fit the budget")
+
+type rgWinKey struct {
+	sha  [32]byte
+	size int64
+	kind byte          // 's' decoded content, 'x' anchor index, 'p' windowed envelope (sha: its SHA-256)
+	p    dwDcoreParams // anchor parameters ('x')
+}
+
+type rgWinEnt struct {
+	k     rgWinKey
+	refs  int
+	cost  int64
+	tick  uint64
+	ready chan struct{} // closed when the build finished
+	err   error         // a failed build: removed, never served
+	gone  bool          // no longer counted (failed or evicted)
+	src   []byte
+	idx   *dwDcoreWIndex
+	ends  []int // 'p': piece ends
+}
+
+// WindowedStats reports the windowed pool of a pass (DF84).
+type WindowedStats struct {
+	Budget        int64 `json:"budget"`
+	PeakBytes     int64 `json:"peak_bytes"`     // most bytes held at once: borrowed, building and retained
+	SourceDecodes int   `json:"source_decodes"` // contents decoded into memory
+	SourceHits    int   `json:"source_hits"`    // decoded contents served again
+	Streamed      int   `json:"streamed"`       // sources read in place (above rgMemSource and not admitted)
+	IndexBuilds   int   `json:"index_builds"`
+	IndexHits     int   `json:"index_hits"`
+	PlansKept     int   `json:"plans_kept"` // windowed envelopes retained for apply
+	PlanHits      int   `json:"plan_hits"`  // applied without re-encoding
+	Evicted       int   `json:"evicted"`
+}
+
+// rgWinPool holds one pass's windowed inputs within budget bytes. Every entry is counted from its admission (its
+// estimated size while it builds) until it is evicted, borrowed or not: evicting a pointer a worker still holds
+// would free nothing, so only unborrowed entries are evicted, by rank (rgWinRank) and least recently released
+// first. Generate and apply run one windowed pair at a time, so the borrowed set is one pair's target, base and
+// index: the pre-DF84 working set, admitted whatever the budget. Concurrent acquirers of an absent key wait for one build; a
+// failed build is dropped and never served. Nothing blocks on the budget: an entry that cannot be admitted
+// beside the borrowed ones is refused when the caller can do without it (fit) and otherwise built and dropped at
+// release. A pass's pool dies with its graph; entries are keyed by content SHA-256 and size, so they cannot
+// outlive the immutable bytes they describe.
+type rgWinPool struct {
+	mu     sync.Mutex
+	budget int64
+	used   int64
+	tick   uint64
+	m      map[rgWinKey]*rgWinEnt
+	st     WindowedStats
+}
+
+func (g *rgGraph) winPool() *rgWinPool {
+	if g.wpool == nil {
+		b := rgWinBudget
+		if lim := debug.SetMemoryLimit(-1); lim > 0 && lim < math.MaxInt64 {
+			b = min(b, lim/4)
+		}
+		g.wpool = &rgWinPool{budget: b, m: map[rgWinKey]*rgWinEnt{}}
+		g.wpool.st.Budget = b
+	}
+	return g.wpool
+}
+
+func (p *rgWinPool) stat(f func(*WindowedStats)) {
+	p.mu.Lock()
+	f(&p.st)
+	p.mu.Unlock()
+}
+
+// acquire returns k's entry, building it with build when absent. cost is its size once built (an estimate while
+// it builds). With fit, an entry that cannot fit beside the borrowed and building ones is refused (errRGWinNoFit)
+// without being built.
+func (p *rgWinPool) acquire(k rgWinKey, cost int64, fit bool, build func() ([]byte, *dwDcoreWIndex, error)) (*rgWinEnt, error) {
+	p.mu.Lock()
+	if e := p.m[k]; e != nil {
+		e.refs++
+		p.mu.Unlock()
+		<-e.ready // a build always ends (its reads fail or finish); callers check cancellation between encodes
+		if e.err != nil {
+			p.release(e)
+			return nil, e.err
+		}
+		p.stat(func(st *WindowedStats) {
+			if k.kind == 's' {
+				st.SourceHits++
+			} else {
+				st.IndexHits++
+			}
+		})
+		return e, nil
+	}
+	p.evictLocked(cost)
+	if fit && p.used+cost > p.budget {
+		p.mu.Unlock()
+		return nil, errRGWinNoFit
+	}
+	e := &rgWinEnt{k: k, refs: 1, cost: cost, ready: make(chan struct{})}
+	p.m[k] = e
+	p.add(cost)
+	p.mu.Unlock()
+	src, idx, err := build()
+	p.mu.Lock()
+	e.src, e.idx, e.err = src, idx, err
+	if err != nil {
+		delete(p.m, k)
+		p.used -= e.cost
+		e.gone = true
+	} else {
+		n := int64(cap(src))
+		if idx != nil {
+			n = int64(len(idx.table)) * 8
+		}
+		p.add(n - e.cost)
+		e.cost = n
+		if k.kind == 's' {
+			p.st.SourceDecodes++
+		} else {
+			p.st.IndexBuilds++
+		}
+	}
+	close(e.ready)
+	p.mu.Unlock()
+	if err != nil {
+		return nil, err
+	}
+	return e, nil
+}
+
+func (p *rgWinPool) add(n int64) {
+	p.used += n
+	p.st.PeakBytes = max(p.st.PeakBytes, p.used)
+}
+
+// release returns a borrowed entry; the last borrower makes it evictable, and whatever exceeds the budget goes.
+func (p *rgWinPool) release(e *rgWinEnt) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	e.refs--
+	if e.refs > 0 || e.gone {
+		return
+	}
+	p.tick++
+	e.tick = p.tick
+	p.evictLocked(0)
+}
+
+// evictLocked drops unborrowed entries until need more bytes fit the budget or none is left to drop.
+func (p *rgWinPool) evictLocked(need int64) {
+	for p.used+need > p.budget && p.evictOne(true) {
+	}
+}
+
+// evictOne drops the unborrowed, built entry of lowest rank (rgWinRank), least recently released first;
+// envelopes only with plans. It reports whether one was dropped.
+func (p *rgWinPool) evictOne(plans bool) bool {
+	var v *rgWinEnt
+	for _, e := range p.m {
+		if e.refs > 0 || e.err != nil || !plans && e.k.kind == 'p' {
+			continue
+		}
+		select {
+		case <-e.ready:
+		default:
+			continue
+		}
+		if v == nil || rgWinRank(e.k.kind) < rgWinRank(v.k.kind) || e.k.kind == v.k.kind && e.tick < v.tick {
+			v = e
+		}
+	}
+	if v == nil {
+		return false
+	}
+	delete(p.m, v.k)
+	p.used -= v.cost
+	v.gone = true
+	p.st.Evicted++
+	return true
+}
+
+// collect returns free heap to the OS after a windowed pair, as the pre-DF84 encoders did after every pair.
+func (p *rgWinPool) collect() {
+	debug.FreeOSMemory()
+}
+
+// rgWinRank orders eviction by the work a byte of the entry saves: an anchor index (8 bytes per slot, rebuilt
+// from its decoded base in about a second per 50 MiB) goes first, then a decoded content, then an envelope (a
+// few MiB that save a whole apply re-encode: decodes, index build and matching).
+func rgWinRank(kind byte) int {
+	switch kind {
+	case 'x':
+		return 0
+	case 's':
+		return 1
+	}
+	return 2
+}
+
+// keepPlan retains a windowed envelope for apply under the budget, evicting unborrowed indexes and contents (not
+// other envelopes) to fit it.
+func (p *rgWinPool) keepPlan(sum [32]byte, blob []byte, ends []int) {
+	n := int64(cap(blob)) + int64(cap(ends))*8
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	k := rgWinKey{sha: sum, kind: 'p'}
+	if p.m[k] != nil || n > p.budget {
+		return
+	}
+	for p.used+n > p.budget && p.evictOne(false) {
+	}
+	if p.used+n > p.budget {
+		return
+	}
+	e := &rgWinEnt{k: k, cost: n, ready: make(chan struct{}), src: blob, ends: ends}
+	close(e.ready)
+	p.tick++
+	e.tick = p.tick
+	p.m[k] = e
+	p.add(n)
+	p.st.PlansKept++
+}
+
+// takePlan returns (and drops) the retained envelope of sum, if any; the caller checks it against sum.
+func (p *rgWinPool) takePlan(sum [32]byte) ([]byte, []int) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	k := rgWinKey{sha: sum, kind: 'p'}
+	e := p.m[k]
+	if e == nil {
+		return nil, nil
+	}
+	delete(p.m, k)
+	p.used -= e.cost
+	e.gone = true
+	return e.src, e.ends
+}
+
+// close drops the pass's unborrowed entries and returns their memory to the OS (they can be most of the heap).
+func (p *rgWinPool) close() {
+	if p == nil {
+		return
+	}
+	p.mu.Lock()
+	n := 0
+	for k, e := range p.m {
+		if e.refs == 0 {
+			delete(p.m, k)
+			p.used -= e.cost
+			e.gone = true
+			n++
+		}
+	}
+	p.mu.Unlock()
+	if n > 0 {
+		debug.FreeOSMemory()
+	}
+}
+
+func (p *rgWinPool) report() *WindowedStats {
+	if p == nil {
+		return nil
+	}
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	st := p.st
+	return &st
+}
+
 // windowedOpts encodes windowed single-base deltas of a large object against its two best candidates.
 func (g *rgGraph) windowedOpts(ctx context.Context, m *authMigrator, v int32, cands []int32, comp *packCompressor) error {
 	nd := g.nodes[v]
 	var tgt io.ReaderAt
 	tclose := func() {}
 	defer func() { tclose() }()
+	sums := &dwDcoreWSums{} // the target's frame digests: every (base, locality) encode frames it the same way
+	type plan struct {
+		sum  [32]byte
+		b    []byte
+		ends []int
+	}
 	for _, u := range cands[:min(len(cands), 2)] {
 		un := g.nodes[u]
+		var plans []plan // the pair's envelopes, kept for apply once its base and index are released
 		err := g.pairOpts(m, v, 'w', []int32{u}, false, true, func(emit func(*rgOpt)) error {
 			if tgt == nil {
-				r, c, err := g.source(ctx, nd.obj.man)
+				r, c, err := g.source(ctx, nd)
 				if err != nil {
 					m.gaps++
 					return nil
 				}
 				tgt, tclose = r, c
 			}
-			base, bclose, err := g.source(ctx, un.obj.man)
+			base, bclose, err := g.source(ctx, un)
 			if err != nil {
 				m.gaps++
 				return nil
 			}
-			defer func() {
-				bclose()
-				debug.FreeOSMemory()
-			}()
+			defer bclose()
 			wp := g.wparams(un.size)
-			idx, err := dwDcoreBuildWIndex(base, un.size, wp.Anchor, wp.Workers, &un.sha)
+			idx, iclose, err := g.windex(base, un, wp.Anchor, wp.Workers)
 			if err != nil {
 				m.gaps++ // a streamed base: a read error surfaces here
 				return nil
 			}
+			defer iclose()
+			wp.Sums = sums
 			for _, loc := range g.pol.Locality {
 				if err := ctx.Err(); err != nil {
 					return err
@@ -105654,13 +105972,21 @@ func (g *rgGraph) windowedOpts(ctx context.Context, m *authMigrator, v int32, ca
 					m.gaps++
 					continue
 				}
-				o, err := g.deltaOpt(nd, w.b, w.finish(), []int32{u}, loc, true, comp, nil)
+				ends := w.finish()
+				o, err := g.deltaOpt(nd, w.b, ends, []int32{u}, loc, true, comp, nil)
 				if err == nil {
+					if g.pol.Apply {
+						plans = append(plans, plan{o.sum, w.b, ends})
+					}
 					emit(o)
 				}
 			}
 			return nil
 		})
+		for _, k := range plans {
+			g.winPool().keepPlan(k.sum, k.b, k.ends)
+		}
+		g.winPool().collect()
 		if err != nil {
 			return err
 		}
@@ -106556,6 +106882,7 @@ type OptimizeReport struct {
 	WholeBudget      float64          `json:"whole_budget"`
 	Model            rgModel          `json:"model"`
 	Discovery        *DiscoveryStats  `json:"discovery,omitempty"`
+	Windowed         *WindowedStats   `json:"windowed,omitempty"` // DF84: the windowed pool
 	Canon            *CanonStats      `json:"canon,omitempty"`
 	Splice           *SpliceStats     `json:"splice,omitempty"`
 	Nodes            int              `json:"nodes"`
@@ -107192,6 +107519,7 @@ func (s *Store) AuthorityOptimize(ctx context.Context, pol OptimizePolicy) (Opti
 	}
 	defer g.close()
 	err = g.generate(ctx)
+	rep.Windowed = g.wpool.report()
 	if pol.Canonical {
 		rep.Canon = &g.canonSt
 	}
@@ -107285,6 +107613,7 @@ func (s *Store) AuthorityOptimize(ctx context.Context, pol OptimizePolicy) (Opti
 		t2 := time.Now()
 		rep.RetainedPlans, rep.RetainedBytes, rep.RetainedPruned = len(g.plans), g.planBytes, g.planTight
 		err := g.apply(ctx, e, &rep)
+		rep.Windowed = g.wpool.report()
 		g.plans, g.bestPlan, g.prep = nil, nil, nil
 		rep.ApplySeconds = time.Since(t2).Seconds()
 		if err != nil {
@@ -107535,8 +107864,8 @@ var rgProducerSums = map[byte]string{
 	'K': "",
 	'L': "",
 	'N': "",
-	'O': "3539398100b78bb5dbe33db385e4a0b97d40e2033ad350c1a6debe8122edfa2f",
-	'P': "3539398100b78bb5dbe33db385e4a0b97d40e2033ad350c1a6debe8122edfa2f",
+	'O': "e5bba16b24164ca432319679a00f148cece8aedf425528305fde3358e09824af",
+	'P': "e5bba16b24164ca432319679a00f148cece8aedf425528305fde3358e09824af",
 	'R': "2a0e74e62ceb332ec670bd7f2025cc0e82cc14d6bb39e7d9470d81f9f6b73023",
 	'S': "98a6beacf36dad0c3482f60cd644ea45f5f009f03af7dfd6287a2c6e631cbd8d",
 }
@@ -107547,7 +107876,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "20bdaf881ac64920ae74da7e42ae95c93b6faee6f4f60e5071396949181a4894"
+const rgProducerSource = "db06a48fc0803ec4929ca23f963a1d2fa8c59e5472b67b2bfbf19587b36b6751"
 
 // END rgProducerSource
 
@@ -109024,28 +109353,13 @@ func (g *rgGraph) encodeFor(ctx context.Context, nd *rgNode, o *rgOpt, rep *Opti
 		}
 	}
 	if o.win {
-		un := g.nodes[o.bases[0]]
-		tgt, tclose, err := g.source(ctx, nd.obj.man)
-		if err != nil {
-			return nil, err
-		}
-		defer tclose()
-		base, bclose, err := g.source(ctx, un.obj.man)
-		if err != nil {
-			return nil, err
-		}
-		defer bclose()
-		wp := g.wparams(un.size)
-		if g.pol.SegmentKiB > 0 {
-			wp.Segment = g.pol.SegmentKiB << 10
-		}
-		wp.Locality = o.loc
-		idx, err := dwDcoreBuildWIndex(base, un.size, wp.Anchor, wp.Workers, &un.sha)
-		if err != nil {
-			return nil, err
-		}
 		w := &rgBlob{}
-		if _, err := dwDcoreWEncode(w, tgt, nd.size, base, un.size, idx, wp); err != nil {
+		if b, ends := g.winPool().takePlan(o.sum); b != nil && sha256.Sum256(b) == o.sum {
+			// DF84: the envelope discovery encoded and priced for this option, kept within the pass budget (the
+			// proof before publication still decodes the written record independently).
+			w.b, w.ends, w.start = b, ends, len(b)
+			g.winPool().stat(func(st *WindowedStats) { st.PlanHits++ })
+		} else if err := g.winEncode(ctx, nd, o, w); err != nil {
 			return nil, err
 		}
 		if sha256.Sum256(w.b) != o.sum {
@@ -109074,6 +109388,36 @@ func (g *rgGraph) encodeFor(ctx context.Context, nd *rgNode, o *rgOpt, rep *Opti
 		return nil, err
 	}
 	return g.writeBlob(ctx, blob, authPieceEnds(blob))
+}
+
+// winEncode re-runs a windowed option's encoder from verified logical bytes into w.
+func (g *rgGraph) winEncode(ctx context.Context, nd *rgNode, o *rgOpt, w *rgBlob) error {
+	un := g.nodes[o.bases[0]]
+	tgt, tclose, err := g.source(ctx, nd)
+	if err != nil {
+		return err
+	}
+	defer tclose()
+	base, bclose, err := g.source(ctx, un)
+	if err != nil {
+		return err
+	}
+	defer func() {
+		bclose()
+		g.winPool().collect()
+	}()
+	wp := g.wparams(un.size)
+	if g.pol.SegmentKiB > 0 {
+		wp.Segment = g.pol.SegmentKiB << 10
+	}
+	wp.Locality = o.loc
+	idx, iclose, err := g.windex(base, un, wp.Anchor, wp.Workers)
+	if err != nil {
+		return err
+	}
+	defer iclose()
+	_, err = dwDcoreWEncode(w, tgt, nd.size, base, un.size, idx, wp)
+	return err
 }
 
 // encodeBlob re-runs an in-memory option's encoder from verified logical bytes and returns the envelope to
@@ -110921,6 +111265,7 @@ func (g *rgGraph) canonOrderOK(v, u int32) bool {
 
 // close drops the planning streams.
 func (g *rgGraph) close() {
+	g.wpool.close()
 	for _, nd := range g.nodes {
 		if nd.canon != nil {
 			g.s.canon.set(nd.sha, nil)
@@ -117941,6 +118286,49 @@ type dwDcoreWParams struct {
 	Coded      bool // DF30: segments are XD-coded programs (ZW3); needs Segment
 	Resid      bool // DF30: ZW3 segments may hold residual copies
 	Demote     bool // DF30: ZW3 residual copies may cross demoted short copies (xdDemote)
+	// Sums (DF84), when set, carries the target's frame digests between encodes of the same target: the first
+	// encode that completes records them, later ones (other bases, other localities) read them instead of
+	// hashing the target again. Frames depend only on the target's bytes and Window.
+	Sums *dwDcoreWSums
+}
+
+// dwDcoreWSums are a target's frame digests and whole digest at one frame size (dwDcoreWParams.Sums).
+type dwDcoreWSums struct {
+	done          bool
+	window, tsize int64
+	frame         [][32]byte
+	whole         [32]byte
+}
+
+// dwDcore_mem is content decoded in memory (DF84). The windowed index builder, page views and encoder read it in
+// place instead of copying it through ReadAt; nothing writes to it.
+type dwDcore_mem []byte
+
+func (m dwDcore_mem) ReadAt(p []byte, off int64) (int, error) {
+	if off < 0 {
+		return 0, errors.New("negative offset")
+	}
+	if off >= int64(len(m)) {
+		return 0, io.EOF
+	}
+	n := copy(p, m[off:])
+	if n < len(p) {
+		return n, io.EOF
+	}
+	return n, nil
+}
+
+// dwDcoreWIndexBytes is the table size dwDcoreBuildWIndex allocates for a base of size bytes.
+func dwDcoreWIndexBytes(size int64, p dwDcoreParams) int64 {
+	nbits := uint(p.MinSampleBits)
+	for ; size>>nbits > int64(p.MaxAnchors); nbits++ {
+	}
+	est := int(size>>nbits) + 64
+	tbits := uint(4)
+	for 1<<tbits < est*3/2 {
+		tbits++
+	}
+	return 8 << tbits
 }
 
 // DefaultWParams: 4 MiB frames, 64 KiB pages x 256 (16 MiB) per worker, a 4 Mi
@@ -118003,11 +118391,12 @@ func dwDcoreBuildWIndex(base io.ReaderAt, size int64, p dwDcoreParams, workers i
 	// Workers hash chunks in any order but only collect the sampled anchors; one pass inserts them in chunk order,
 	// so the table (and every match made with it) is the same on every run whatever the scheduling.
 	found := make([]dwDcore_chunkAnchors, nchunks)
+	mem, _ := base.(dwDcore_mem)
 	for w := 0; w < workers; w++ {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			buf := make([]byte, chunk+p.Window-1)
+			var buf []byte
 			for {
 				c := next.Add(1) - 1
 				if c >= nchunks || firstErr.Load() != nil {
@@ -118016,10 +118405,18 @@ func dwDcoreBuildWIndex(base io.ReaderAt, size int64, p dwDcoreParams, workers i
 				start := c * chunk
 				// Positions i in [start, min(start+chunk, size-Window+1)) own their window.
 				end := min(start+chunk+int64(p.Window)-1, size)
-				b := buf[:end-start]
-				if _, err := dwDcore_readFull(base, b, start); err != nil {
-					firstErr.CompareAndSwap(nil, err)
-					return
+				var b []byte
+				if mem != nil && int64(len(mem)) >= end {
+					b = mem[start:end]
+				} else {
+					if buf == nil {
+						buf = make([]byte, chunk+p.Window-1)
+					}
+					b = buf[:end-start]
+					if _, err := dwDcore_readFull(base, b, start); err != nil {
+						firstErr.CompareAndSwap(nil, err)
+						return
+					}
 				}
 				reads.Add(int64(len(b)))
 				if len(b) < p.Window {
@@ -118028,6 +118425,10 @@ func dwDcoreBuildWIndex(base io.ReaderAt, size int64, p dwDcoreParams, workers i
 				h := dwDcore_rollInit(b[:p.Window])
 				owned := min(int64(chunk), size-int64(p.Window)+1-start)
 				ca := &found[c]
+				if x.nbits < 63 { // about owned>>nbits sampled anchors (DF84: no regrowth)
+					n := int(owned>>x.nbits) + int(owned>>x.nbits)/8 + 16
+					ca.h, ca.off = make([]uint64, 0, n), make([]int64, 0, n)
+				}
 				for i := int64(0); i < owned; i++ {
 					if x.sampled(h) {
 						ca.h, ca.off = append(ca.h, h), append(ca.off, start+i)
@@ -118136,10 +118537,15 @@ type dwDcore_pageView struct {
 	cap   int
 	Reads int64 // bytes read from the base
 	err   error
+	mem   dwDcore_mem // DF84: an in-memory base; pages are its slices (the same pages and Reads, no copies)
 }
 
 func dwDcore_newPageView(r io.ReaderAt, size int64, psz, cap int) *dwDcore_pageView {
-	return &dwDcore_pageView{r: r, size: size, psz: int64(psz), pages: map[int64][]byte{}, cap: cap}
+	v := &dwDcore_pageView{r: r, size: size, psz: int64(psz), pages: map[int64][]byte{}, cap: cap}
+	if m, ok := r.(dwDcore_mem); ok && int64(len(m)) >= size {
+		v.mem = m[:size]
+	}
+	return v
 }
 
 func (v *dwDcore_pageView) page(n int64) []byte {
@@ -118156,13 +118562,17 @@ func (v *dwDcore_pageView) page(n int64) []byte {
 		v.order = v.order[1:]
 		p = v.pages[old]
 		delete(v.pages, old)
-	} else {
+	} else if v.mem == nil {
 		p = make([]byte, v.psz)
 	}
-	p = p[:min(v.psz, v.size-off)]
-	if _, err := dwDcore_readFull(v.r, p, off); err != nil {
-		v.err = err
-		return nil
+	if v.mem != nil {
+		p = v.mem[off : off+min(v.psz, v.size-off) : off+min(v.psz, v.size-off)]
+	} else {
+		p = p[:min(v.psz, v.size-off)]
+		if _, err := dwDcore_readFull(v.r, p, off); err != nil {
+			v.err = err
+			return nil
+		}
 	}
 	v.Reads += int64(len(p))
 	v.pages[n] = p
@@ -118373,6 +118783,17 @@ func dwDcoreWEncode(dst io.Writer, target io.ReaderAt, tsize int64, base io.Read
 	if nwin > dwDcoreWMaxFrames {
 		return st, dwDcoreErrTooLarge
 	}
+	// DF84: a target's frame digests are the same for every base and locality it is encoded against.
+	ts := wp.Sums
+	known := ts != nil && ts.done && ts.window == wp.Window && ts.tsize == tsize && int64(len(ts.frame)) == nwin
+	var fsums [][32]byte
+	if ts != nil && !known {
+		fsums = make([][32]byte, nwin)
+	}
+	tmem, _ := target.(dwDcore_mem)
+	if int64(len(tmem)) < tsize {
+		tmem = nil
+	}
 	inflight := wp.Workers * 2
 	jobs := make(chan *job, inflight)
 	order := make(chan *job, inflight)
@@ -118398,7 +118819,15 @@ func dwDcoreWEncode(dst io.Writer, target io.ReaderAt, tsize int64, base io.Read
 						j.cp += o.N
 					}
 				}
-				j.rec = dwDcore_frameRec{tlen: int64(j.n), sum: sha256.Sum256(j.buf[:j.n])}
+				j.rec = dwDcore_frameRec{tlen: int64(j.n)}
+				if fi := j.at / wp.Window; known {
+					j.rec.sum = ts.frame[fi]
+				} else {
+					j.rec.sum = sha256.Sum256(j.buf[:j.n])
+					if fsums != nil {
+						fsums[fi] = j.rec.sum
+					}
+				}
 				switch {
 				case coded:
 					j.rec.mode = 2
@@ -118455,20 +118884,28 @@ func dwDcoreWEncode(dst io.Writer, target io.ReaderAt, tsize int64, base io.Read
 					st.BaseReadBytes += j.rd
 				}
 			}
-			pool.Put(j.buf)
+			if tmem == nil {
+				pool.Put(j.buf)
+			}
 		}
 	}()
 	var readErr error
 	for w := int64(0); w < nwin && readErr == nil; w++ {
 		j := &job{done: make(chan struct{})}
-		j.buf = pool.Get().([]byte)
 		j.n, j.at = int(min(wp.Window, tsize-w*wp.Window)), w*wp.Window
-		if _, err := dwDcore_readFull(target, j.buf[:j.n], w*wp.Window); err != nil {
-			readErr = err
-			pool.Put(j.buf)
-			break
+		if tmem != nil {
+			j.buf = tmem[j.at : j.at+int64(j.n) : j.at+int64(j.n)]
+		} else {
+			j.buf = pool.Get().([]byte)
+			if _, err := dwDcore_readFull(target, j.buf[:j.n], w*wp.Window); err != nil {
+				readErr = err
+				pool.Put(j.buf)
+				break
+			}
 		}
-		whole.Write(j.buf[:j.n])
+		if !known {
+			whole.Write(j.buf[:j.n])
+		}
 		order <- j
 		jobs <- j
 	}
@@ -118483,10 +118920,17 @@ func dwDcoreWEncode(dst io.Writer, target io.ReaderAt, tsize int64, base io.Read
 		return st, wrErr
 	}
 	var sum [32]byte
-	copy(sum[:], whole.Sum(nil))
+	if known {
+		sum = ts.whole
+	} else {
+		copy(sum[:], whole.Sum(nil))
+	}
 	tail, err := dwDcore_writeTable(dst, al, trailer, idx.SHA, bsize, tsize, sum, recs, offset)
 	if err != nil {
 		return st, err
+	}
+	if fsums != nil && int64(len(recs)) == nwin {
+		*ts = dwDcoreWSums{done: true, window: wp.Window, tsize: tsize, frame: fsums, whole: sum}
 	}
 	st.Frames = len(recs)
 	st.TargetBytes = tsize
