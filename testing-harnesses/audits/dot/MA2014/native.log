@@ -1,0 +1,40 @@
+=== RUN   TestMA2014CurrentMatcherIndexReuseOpportunity
+=== RUN   TestMA2014CurrentMatcherIndexReuseOpportunity/curl-bases2
+    ma2014_test.go:88: MA2014 graph curl max_bases=2 signature=28f59373ee64f42b10a9bb5da46c240261ea473672a3bc59a3a4a2b64d5097a4 builds=110 encodes=1020
+    ma2014_test.go:92: MA2014 row curl max_bases=2 budget=8388608 union_only=false hits=0 misses=110 oversize=0 potential_retained_bytes_reused=0
+    ma2014_test.go:92: MA2014 row curl max_bases=2 budget=8388608 union_only=true hits=0 misses=11 oversize=0 potential_retained_bytes_reused=0
+    ma2014_test.go:92: MA2014 row curl max_bases=2 budget=25165824 union_only=false hits=0 misses=110 oversize=0 potential_retained_bytes_reused=0
+    ma2014_test.go:92: MA2014 row curl max_bases=2 budget=25165824 union_only=true hits=0 misses=11 oversize=0 potential_retained_bytes_reused=0
+    ma2014_test.go:92: MA2014 row curl max_bases=2 budget=50331648 union_only=false hits=0 misses=110 oversize=0 potential_retained_bytes_reused=0
+    ma2014_test.go:92: MA2014 row curl max_bases=2 budget=50331648 union_only=true hits=0 misses=11 oversize=0 potential_retained_bytes_reused=0
+=== RUN   TestMA2014CurrentMatcherIndexReuseOpportunity/curl-bases4
+    ma2014_test.go:88: MA2014 graph curl max_bases=4 signature=28f59373ee64f42b10a9bb5da46c240261ea473672a3bc59a3a4a2b64d5097a4 builds=110 encodes=1020
+    ma2014_test.go:92: MA2014 row curl max_bases=4 budget=8388608 union_only=false hits=0 misses=110 oversize=0 potential_retained_bytes_reused=0
+    ma2014_test.go:92: MA2014 row curl max_bases=4 budget=8388608 union_only=true hits=0 misses=11 oversize=0 potential_retained_bytes_reused=0
+    ma2014_test.go:92: MA2014 row curl max_bases=4 budget=25165824 union_only=false hits=0 misses=110 oversize=0 potential_retained_bytes_reused=0
+    ma2014_test.go:92: MA2014 row curl max_bases=4 budget=25165824 union_only=true hits=0 misses=11 oversize=0 potential_retained_bytes_reused=0
+    ma2014_test.go:92: MA2014 row curl max_bases=4 budget=50331648 union_only=false hits=0 misses=110 oversize=0 potential_retained_bytes_reused=0
+    ma2014_test.go:92: MA2014 row curl max_bases=4 budget=50331648 union_only=true hits=0 misses=11 oversize=0 potential_retained_bytes_reused=0
+=== RUN   TestMA2014CurrentMatcherIndexReuseOpportunity/nginx-bases2
+    ma2014_test.go:88: MA2014 graph nginx max_bases=2 signature=08cf054ab1ba10499002e0862f400aeb8a7597836361d9a019787472b78c51d0 builds=136 encodes=1122
+    ma2014_test.go:92: MA2014 row nginx max_bases=2 budget=8388608 union_only=false hits=0 misses=136 oversize=0 potential_retained_bytes_reused=0
+    ma2014_test.go:92: MA2014 row nginx max_bases=2 budget=8388608 union_only=true hits=0 misses=5 oversize=0 potential_retained_bytes_reused=0
+    ma2014_test.go:92: MA2014 row nginx max_bases=2 budget=25165824 union_only=false hits=0 misses=136 oversize=0 potential_retained_bytes_reused=0
+    ma2014_test.go:92: MA2014 row nginx max_bases=2 budget=25165824 union_only=true hits=0 misses=5 oversize=0 potential_retained_bytes_reused=0
+    ma2014_test.go:92: MA2014 row nginx max_bases=2 budget=50331648 union_only=false hits=0 misses=136 oversize=0 potential_retained_bytes_reused=0
+    ma2014_test.go:92: MA2014 row nginx max_bases=2 budget=50331648 union_only=true hits=0 misses=5 oversize=0 potential_retained_bytes_reused=0
+=== RUN   TestMA2014CurrentMatcherIndexReuseOpportunity/nginx-bases4
+    ma2014_test.go:88: MA2014 graph nginx max_bases=4 signature=08cf054ab1ba10499002e0862f400aeb8a7597836361d9a019787472b78c51d0 builds=136 encodes=1122
+    ma2014_test.go:92: MA2014 row nginx max_bases=4 budget=8388608 union_only=false hits=0 misses=136 oversize=0 potential_retained_bytes_reused=0
+    ma2014_test.go:92: MA2014 row nginx max_bases=4 budget=8388608 union_only=true hits=0 misses=5 oversize=0 potential_retained_bytes_reused=0
+    ma2014_test.go:92: MA2014 row nginx max_bases=4 budget=25165824 union_only=false hits=0 misses=136 oversize=0 potential_retained_bytes_reused=0
+    ma2014_test.go:92: MA2014 row nginx max_bases=4 budget=25165824 union_only=true hits=0 misses=5 oversize=0 potential_retained_bytes_reused=0
+    ma2014_test.go:92: MA2014 row nginx max_bases=4 budget=50331648 union_only=false hits=0 misses=136 oversize=0 potential_retained_bytes_reused=0
+    ma2014_test.go:92: MA2014 row nginx max_bases=4 budget=50331648 union_only=true hits=0 misses=5 oversize=0 potential_retained_bytes_reused=0
+--- PASS: TestMA2014CurrentMatcherIndexReuseOpportunity (7.61s)
+    --- PASS: TestMA2014CurrentMatcherIndexReuseOpportunity/curl-bases2 (1.42s)
+    --- PASS: TestMA2014CurrentMatcherIndexReuseOpportunity/curl-bases4 (0.81s)
+    --- PASS: TestMA2014CurrentMatcherIndexReuseOpportunity/nginx-bases2 (2.53s)
+    --- PASS: TestMA2014CurrentMatcherIndexReuseOpportunity/nginx-bases4 (2.84s)
+PASS
+ok  	zeros3	7.620s
