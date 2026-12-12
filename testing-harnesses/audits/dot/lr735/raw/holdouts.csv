@@ -1,0 +1,13 @@
+family,mode,scheme,prior_rows,next_rows,distinct_shared,first_extent,pair_extent,pair_files
+curl,plain,1024,65,80,0,8192,16384,4
+curl,plain,256,65,80,0,8192,16384,4
+curl,plain,anchor,65,80,0,8192,16384,4
+curl,gzip,1024,210,214,10,12288,24576,4
+curl,gzip,256,210,214,10,12288,24576,4
+curl,gzip,anchor,210,214,10,12288,24576,4
+cmake,plain,1024,195,185,0,12288,24576,4
+cmake,plain,256,195,185,0,12288,24576,4
+cmake,plain,anchor,195,185,0,12288,24576,4
+cmake,gzip,1024,658,658,67,28672,57344,4
+cmake,gzip,256,658,658,67,36864,73728,8
+cmake,gzip,anchor,658,658,67,28672,61440,6
