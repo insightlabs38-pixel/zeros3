@@ -1,0 +1,56 @@
+=== RUN   TestMA2242BatchOffloadOwnerLookup
+=== RUN   TestMA2242BatchOffloadOwnerLookup/nginx
+2026/12/12 11:44:20 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:44:20 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:44:20 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:44:20 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:44:20 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2242_test.go:71: MA2242 locator lane=nginx runs=0 resident=224 rows=0
+    ma2242_test.go:104: MA2242 row lane=nginx rep=0 mode=0 packs=12 kept=0 alloc=167416 wall=824523 rows_read=0 batches=0 scalar=678 vector=0
+    ma2242_test.go:104: MA2242 row lane=nginx rep=0 mode=1 packs=12 kept=0 alloc=148624 wall=233272 rows_read=0 batches=0 scalar=0 vector=678
+    ma2242_test.go:104: MA2242 row lane=nginx rep=1 mode=1 packs=12 kept=0 alloc=148624 wall=354655 rows_read=0 batches=0 scalar=0 vector=678
+    ma2242_test.go:104: MA2242 row lane=nginx rep=1 mode=0 packs=12 kept=0 alloc=148624 wall=256257 rows_read=0 batches=0 scalar=678 vector=0
+    ma2242_test.go:104: MA2242 row lane=nginx rep=2 mode=0 packs=12 kept=0 alloc=148624 wall=398050 rows_read=0 batches=0 scalar=678 vector=0
+    ma2242_test.go:104: MA2242 row lane=nginx rep=2 mode=1 packs=12 kept=0 alloc=148624 wall=306031 rows_read=0 batches=0 scalar=0 vector=678
+    ma2242_test.go:104: MA2242 row lane=nginx rep=3 mode=1 packs=12 kept=0 alloc=157016 wall=429086 rows_read=0 batches=0 scalar=0 vector=678
+    ma2242_test.go:104: MA2242 row lane=nginx rep=3 mode=0 packs=12 kept=0 alloc=157016 wall=356788 rows_read=0 batches=0 scalar=678 vector=0
+    ma2242_test.go:104: MA2242 row lane=nginx rep=4 mode=0 packs=12 kept=0 alloc=148624 wall=249657 rows_read=0 batches=0 scalar=678 vector=0
+    ma2242_test.go:104: MA2242 row lane=nginx rep=4 mode=1 packs=12 kept=0 alloc=157016 wall=334244 rows_read=0 batches=0 scalar=0 vector=678
+    ma2242_test.go:104: MA2242 row lane=nginx rep=5 mode=1 packs=12 kept=0 alloc=157016 wall=492152 rows_read=0 batches=0 scalar=0 vector=678
+    ma2242_test.go:104: MA2242 row lane=nginx rep=5 mode=0 packs=12 kept=0 alloc=157016 wall=319702 rows_read=0 batches=0 scalar=678 vector=0
+    ma2242_test.go:104: MA2242 row lane=nginx rep=6 mode=0 packs=12 kept=0 alloc=148624 wall=316898 rows_read=0 batches=0 scalar=678 vector=0
+    ma2242_test.go:104: MA2242 row lane=nginx rep=6 mode=1 packs=12 kept=0 alloc=148624 wall=345590 rows_read=0 batches=0 scalar=0 vector=678
+    ma2242_test.go:104: MA2242 row lane=nginx rep=7 mode=1 packs=12 kept=0 alloc=148624 wall=239541 rows_read=0 batches=0 scalar=0 vector=678
+    ma2242_test.go:104: MA2242 row lane=nginx rep=7 mode=0 packs=12 kept=0 alloc=148624 wall=243597 rows_read=0 batches=0 scalar=678 vector=0
+    ma2242_test.go:104: MA2242 row lane=nginx rep=8 mode=0 packs=12 kept=0 alloc=157016 wall=291690 rows_read=0 batches=0 scalar=678 vector=0
+    ma2242_test.go:104: MA2242 row lane=nginx rep=8 mode=1 packs=12 kept=0 alloc=157064 wall=273042 rows_read=0 batches=0 scalar=0 vector=678
+=== RUN   TestMA2242BatchOffloadOwnerLookup/zstd
+2026/12/12 11:44:20 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:44:20 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:44:21 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:44:21 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:44:21 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2242_test.go:71: MA2242 locator lane=zstd runs=1 resident=10 rows=592
+    ma2242_test.go:104: MA2242 row lane=zstd rep=0 mode=0 packs=12 kept=0 alloc=407840 wall=497550 rows_read=2436 batches=0 scalar=927 vector=0
+    ma2242_test.go:104: MA2242 row lane=zstd rep=0 mode=1 packs=12 kept=0 alloc=402512 wall=422577 rows_read=2436 batches=120 scalar=0 vector=927
+    ma2242_test.go:104: MA2242 row lane=zstd rep=1 mode=1 packs=12 kept=0 alloc=402512 wall=388756 rows_read=2436 batches=120 scalar=0 vector=927
+    ma2242_test.go:104: MA2242 row lane=zstd rep=1 mode=0 packs=12 kept=0 alloc=410904 wall=470008 rows_read=2436 batches=0 scalar=927 vector=0
+    ma2242_test.go:104: MA2242 row lane=zstd rep=2 mode=0 packs=12 kept=0 alloc=410904 wall=423970 rows_read=2436 batches=0 scalar=927 vector=0
+    ma2242_test.go:104: MA2242 row lane=zstd rep=2 mode=1 packs=12 kept=0 alloc=402512 wall=433584 rows_read=2436 batches=120 scalar=0 vector=927
+    ma2242_test.go:104: MA2242 row lane=zstd rep=3 mode=1 packs=12 kept=0 alloc=402512 wall=363448 rows_read=2436 batches=120 scalar=0 vector=927
+    ma2242_test.go:104: MA2242 row lane=zstd rep=3 mode=0 packs=12 kept=0 alloc=410904 wall=424160 rows_read=2436 batches=0 scalar=927 vector=0
+    ma2242_test.go:104: MA2242 row lane=zstd rep=4 mode=0 packs=12 kept=0 alloc=402512 wall=460925 rows_read=2436 batches=0 scalar=927 vector=0
+    ma2242_test.go:104: MA2242 row lane=zstd rep=4 mode=1 packs=12 kept=0 alloc=402512 wall=659905 rows_read=2436 batches=120 scalar=0 vector=927
+    ma2242_test.go:104: MA2242 row lane=zstd rep=5 mode=1 packs=12 kept=0 alloc=410904 wall=423218 rows_read=2436 batches=120 scalar=0 vector=927
+    ma2242_test.go:104: MA2242 row lane=zstd rep=5 mode=0 packs=12 kept=0 alloc=410904 wall=442507 rows_read=2436 batches=0 scalar=927 vector=0
+    ma2242_test.go:104: MA2242 row lane=zstd rep=6 mode=0 packs=12 kept=0 alloc=410904 wall=392001 rows_read=2436 batches=0 scalar=927 vector=0
+    ma2242_test.go:104: MA2242 row lane=zstd rep=6 mode=1 packs=12 kept=0 alloc=402512 wall=376858 rows_read=2436 batches=120 scalar=0 vector=927
+    ma2242_test.go:104: MA2242 row lane=zstd rep=7 mode=1 packs=12 kept=0 alloc=402512 wall=376678 rows_read=2436 batches=120 scalar=0 vector=927
+    ma2242_test.go:104: MA2242 row lane=zstd rep=7 mode=0 packs=12 kept=0 alloc=402512 wall=409818 rows_read=2436 batches=0 scalar=927 vector=0
+    ma2242_test.go:104: MA2242 row lane=zstd rep=8 mode=0 packs=12 kept=0 alloc=402512 wall=363348 rows_read=2436 batches=0 scalar=927 vector=0
+    ma2242_test.go:104: MA2242 row lane=zstd rep=8 mode=1 packs=12 kept=0 alloc=410904 wall=417409 rows_read=2436 batches=120 scalar=0 vector=927
+--- PASS: TestMA2242BatchOffloadOwnerLookup (1.37s)
+    --- PASS: TestMA2242BatchOffloadOwnerLookup/nginx (0.84s)
+    --- PASS: TestMA2242BatchOffloadOwnerLookup/zstd (0.53s)
+PASS
+ok  	zeros3	1.387s
