@@ -1,0 +1,36 @@
+=== RUN   TestMA1999ColdVerifiedReadIndexBurst
+    ma1999_test.go:82: MA1999 row delay_us=0 rep=0 coalesced=false readers=24 keys=3 opens=4 wall_ns=107999
+    ma1999_test.go:82: MA1999 row delay_us=0 rep=0 coalesced=true readers=24 keys=3 opens=3 wall_ns=349801
+    ma1999_test.go:82: MA1999 row delay_us=0 rep=1 coalesced=true readers=24 keys=3 opens=3 wall_ns=36325
+    ma1999_test.go:82: MA1999 row delay_us=0 rep=1 coalesced=false readers=24 keys=3 opens=3 wall_ns=29635
+    ma1999_test.go:82: MA1999 row delay_us=0 rep=2 coalesced=false readers=24 keys=3 opens=3 wall_ns=26650
+    ma1999_test.go:82: MA1999 row delay_us=0 rep=2 coalesced=true readers=24 keys=3 opens=3 wall_ns=28452
+    ma1999_test.go:82: MA1999 row delay_us=0 rep=3 coalesced=true readers=24 keys=3 opens=3 wall_ns=27972
+    ma1999_test.go:82: MA1999 row delay_us=0 rep=3 coalesced=false readers=24 keys=3 opens=3 wall_ns=63786
+    ma1999_test.go:82: MA1999 row delay_us=0 rep=4 coalesced=false readers=24 keys=3 opens=6 wall_ns=58919
+    ma1999_test.go:82: MA1999 row delay_us=0 rep=4 coalesced=true readers=24 keys=3 opens=3 wall_ns=40491
+    ma1999_test.go:82: MA1999 row delay_us=0 rep=5 coalesced=true readers=24 keys=3 opens=3 wall_ns=43014
+    ma1999_test.go:82: MA1999 row delay_us=0 rep=5 coalesced=false readers=24 keys=3 opens=4 wall_ns=85524
+    ma1999_test.go:82: MA1999 row delay_us=0 rep=6 coalesced=false readers=24 keys=3 opens=3 wall_ns=40070
+    ma1999_test.go:82: MA1999 row delay_us=0 rep=6 coalesced=true readers=24 keys=3 opens=3 wall_ns=40617
+    ma1999_test.go:82: MA1999 row delay_us=0 rep=7 coalesced=true readers=24 keys=3 opens=3 wall_ns=71067
+    ma1999_test.go:82: MA1999 row delay_us=0 rep=7 coalesced=false readers=24 keys=3 opens=3 wall_ns=45428
+    ma1999_test.go:82: MA1999 row delay_us=200 rep=0 coalesced=false readers=24 keys=3 opens=24 wall_ns=1250394
+    ma1999_test.go:82: MA1999 row delay_us=200 rep=0 coalesced=true readers=24 keys=3 opens=3 wall_ns=1148001
+    ma1999_test.go:82: MA1999 row delay_us=200 rep=1 coalesced=true readers=24 keys=3 opens=3 wall_ns=1214440
+    ma1999_test.go:82: MA1999 row delay_us=200 rep=1 coalesced=false readers=24 keys=3 opens=24 wall_ns=1397276
+    ma1999_test.go:82: MA1999 row delay_us=200 rep=2 coalesced=false readers=24 keys=3 opens=24 wall_ns=1261612
+    ma1999_test.go:82: MA1999 row delay_us=200 rep=2 coalesced=true readers=24 keys=3 opens=3 wall_ns=1988216
+    ma1999_test.go:82: MA1999 row delay_us=200 rep=3 coalesced=true readers=24 keys=3 opens=3 wall_ns=1286193
+    ma1999_test.go:82: MA1999 row delay_us=200 rep=3 coalesced=false readers=24 keys=3 opens=24 wall_ns=1613512
+    ma1999_test.go:82: MA1999 row delay_us=200 rep=4 coalesced=false readers=24 keys=3 opens=24 wall_ns=2098828
+    ma1999_test.go:82: MA1999 row delay_us=200 rep=4 coalesced=true readers=24 keys=3 opens=3 wall_ns=1178612
+    ma1999_test.go:82: MA1999 row delay_us=200 rep=5 coalesced=true readers=24 keys=3 opens=3 wall_ns=1153733
+    ma1999_test.go:82: MA1999 row delay_us=200 rep=5 coalesced=false readers=24 keys=3 opens=24 wall_ns=1230780
+    ma1999_test.go:82: MA1999 row delay_us=200 rep=6 coalesced=false readers=24 keys=3 opens=24 wall_ns=1230574
+    ma1999_test.go:82: MA1999 row delay_us=200 rep=6 coalesced=true readers=24 keys=3 opens=3 wall_ns=1217540
+    ma1999_test.go:82: MA1999 row delay_us=200 rep=7 coalesced=true readers=24 keys=3 opens=3 wall_ns=1212652
+    ma1999_test.go:82: MA1999 row delay_us=200 rep=7 coalesced=false readers=24 keys=3 opens=24 wall_ns=1229974
+--- PASS: TestMA1999ColdVerifiedReadIndexBurst (0.26s)
+PASS
+ok  	zeros3	0.272s

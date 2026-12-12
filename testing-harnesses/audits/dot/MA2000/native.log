@@ -1,0 +1,62 @@
+=== RUN   TestMA2000SignedWholesaleColdFirstTouch
+=== RUN   TestMA2000SignedWholesaleColdFirstTouch/ordinary
+    ma2000_test.go:131: MA2000 row ordinary trace=wholecold4k round=0 cutoff=0 exact=48 direct=0 gets=48 wire=786432 wall_ns=24035030
+    ma2000_test.go:131: MA2000 row ordinary trace=wholecold4k round=0 cutoff=8192 exact=48 direct=4 gets=52 wire=808578 wall_ns=15034985
+    ma2000_test.go:131: MA2000 row ordinary trace=wholecold4k round=0 cutoff=12288 exact=48 direct=7 gets=55 wire=840267 wall_ns=14992382
+    ma2000_test.go:131: MA2000 row ordinary trace=wholecold4k round=1 cutoff=8192 exact=48 direct=4 gets=52 wire=808578 wall_ns=15761391
+    ma2000_test.go:131: MA2000 row ordinary trace=wholecold4k round=1 cutoff=12288 exact=48 direct=7 gets=55 wire=840267 wall_ns=16914803
+    ma2000_test.go:131: MA2000 row ordinary trace=wholecold4k round=1 cutoff=0 exact=48 direct=0 gets=48 wire=786432 wall_ns=15017769
+    ma2000_test.go:131: MA2000 row ordinary trace=wholecold4k round=2 cutoff=12288 exact=48 direct=7 gets=55 wire=840267 wall_ns=16678247
+    ma2000_test.go:131: MA2000 row ordinary trace=wholecold4k round=2 cutoff=0 exact=48 direct=0 gets=48 wire=786432 wall_ns=17083959
+    ma2000_test.go:131: MA2000 row ordinary trace=wholecold4k round=2 cutoff=8192 exact=48 direct=4 gets=52 wire=808578 wall_ns=14178930
+    ma2000_test.go:131: MA2000 row ordinary trace=wholecold64k round=0 cutoff=0 exact=48 direct=0 gets=56 wire=4161536 wall_ns=26636977
+    ma2000_test.go:131: MA2000 row ordinary trace=wholecold64k round=0 cutoff=8192 exact=48 direct=4 gets=60 wire=4183682 wall_ns=25693975
+    ma2000_test.go:131: MA2000 row ordinary trace=wholecold64k round=0 cutoff=12288 exact=48 direct=4 gets=60 wire=4183682 wall_ns=34418285
+    ma2000_test.go:131: MA2000 row ordinary trace=wholecold64k round=1 cutoff=8192 exact=48 direct=4 gets=60 wire=4183682 wall_ns=508199198
+    ma2000_test.go:131: MA2000 row ordinary trace=wholecold64k round=1 cutoff=12288 exact=48 direct=4 gets=60 wire=4183682 wall_ns=73034781
+    ma2000_test.go:131: MA2000 row ordinary trace=wholecold64k round=1 cutoff=0 exact=48 direct=0 gets=56 wire=4161536 wall_ns=28065861
+    ma2000_test.go:131: MA2000 row ordinary trace=wholecold64k round=2 cutoff=12288 exact=48 direct=4 gets=60 wire=4183682 wall_ns=30574846
+    ma2000_test.go:131: MA2000 row ordinary trace=wholecold64k round=2 cutoff=0 exact=48 direct=0 gets=56 wire=4161536 wall_ns=31883905
+    ma2000_test.go:131: MA2000 row ordinary trace=wholecold64k round=2 cutoff=8192 exact=48 direct=4 gets=60 wire=4183682 wall_ns=28712515
+    ma2000_test.go:131: MA2000 row ordinary trace=mixed4k round=0 cutoff=0 exact=48 direct=0 gets=21 wire=475136 wall_ns=16500629
+    ma2000_test.go:131: MA2000 row ordinary trace=mixed4k round=0 cutoff=8192 exact=48 direct=1 gets=22 wire=479130 wall_ns=9002783
+    ma2000_test.go:131: MA2000 row ordinary trace=mixed4k round=0 cutoff=12288 exact=48 direct=2 gets=23 wire=489387 wall_ns=10592375
+    ma2000_test.go:131: MA2000 row ordinary trace=mixed4k round=1 cutoff=8192 exact=48 direct=1 gets=22 wire=479130 wall_ns=10385174
+    ma2000_test.go:131: MA2000 row ordinary trace=mixed4k round=1 cutoff=12288 exact=48 direct=2 gets=23 wire=489387 wall_ns=9939160
+    ma2000_test.go:131: MA2000 row ordinary trace=mixed4k round=1 cutoff=0 exact=48 direct=0 gets=21 wire=475136 wall_ns=10489179
+    ma2000_test.go:131: MA2000 row ordinary trace=mixed4k round=2 cutoff=12288 exact=48 direct=2 gets=23 wire=489387 wall_ns=11375806
+    ma2000_test.go:131: MA2000 row ordinary trace=mixed4k round=2 cutoff=0 exact=48 direct=0 gets=21 wire=475136 wall_ns=10625810
+    ma2000_test.go:131: MA2000 row ordinary trace=mixed4k round=2 cutoff=8192 exact=48 direct=1 gets=22 wire=479130 wall_ns=9857422
+=== RUN   TestMA2000SignedWholesaleColdFirstTouch/zstd-release
+    ma2000_test.go:131: MA2000 row zstd-release trace=wholecold4k round=0 cutoff=0 exact=48 direct=0 gets=14 wire=229376 wall_ns=14289347
+    ma2000_test.go:131: MA2000 row zstd-release trace=wholecold4k round=0 cutoff=8192 exact=48 direct=2 gets=16 wire=241642 wall_ns=13586337
+    ma2000_test.go:131: MA2000 row zstd-release trace=wholecold4k round=0 cutoff=12288 exact=48 direct=2 gets=16 wire=241642 wall_ns=13968864
+    ma2000_test.go:131: MA2000 row zstd-release trace=wholecold4k round=1 cutoff=8192 exact=48 direct=2 gets=16 wire=241642 wall_ns=12514911
+    ma2000_test.go:131: MA2000 row zstd-release trace=wholecold4k round=1 cutoff=12288 exact=48 direct=2 gets=16 wire=241642 wall_ns=13116704
+    ma2000_test.go:131: MA2000 row zstd-release trace=wholecold4k round=1 cutoff=0 exact=48 direct=0 gets=14 wire=229376 wall_ns=13195699
+    ma2000_test.go:131: MA2000 row zstd-release trace=wholecold4k round=2 cutoff=12288 exact=48 direct=2 gets=16 wire=241642 wall_ns=12867779
+    ma2000_test.go:131: MA2000 row zstd-release trace=wholecold4k round=2 cutoff=0 exact=48 direct=0 gets=14 wire=229376 wall_ns=12818731
+    ma2000_test.go:131: MA2000 row zstd-release trace=wholecold4k round=2 cutoff=8192 exact=48 direct=2 gets=16 wire=241642 wall_ns=15569565
+    ma2000_test.go:131: MA2000 row zstd-release trace=wholecold64k round=0 cutoff=0 exact=48 direct=0 gets=17 wire=1327104 wall_ns=22163415
+    ma2000_test.go:131: MA2000 row zstd-release trace=wholecold64k round=0 cutoff=8192 exact=48 direct=2 gets=19 wire=1339370 wall_ns=18553664
+    ma2000_test.go:131: MA2000 row zstd-release trace=wholecold64k round=0 cutoff=12288 exact=48 direct=2 gets=19 wire=1339370 wall_ns=20115879
+    ma2000_test.go:131: MA2000 row zstd-release trace=wholecold64k round=1 cutoff=8192 exact=48 direct=2 gets=19 wire=1339370 wall_ns=19700487
+    ma2000_test.go:131: MA2000 row zstd-release trace=wholecold64k round=1 cutoff=12288 exact=48 direct=2 gets=19 wire=1339370 wall_ns=20578224
+    ma2000_test.go:131: MA2000 row zstd-release trace=wholecold64k round=1 cutoff=0 exact=48 direct=0 gets=17 wire=1327104 wall_ns=23585223
+    ma2000_test.go:131: MA2000 row zstd-release trace=wholecold64k round=2 cutoff=12288 exact=48 direct=2 gets=19 wire=1339370 wall_ns=19732560
+    ma2000_test.go:131: MA2000 row zstd-release trace=wholecold64k round=2 cutoff=0 exact=48 direct=0 gets=17 wire=1327104 wall_ns=20553734
+    ma2000_test.go:131: MA2000 row zstd-release trace=wholecold64k round=2 cutoff=8192 exact=48 direct=2 gets=19 wire=1339370 wall_ns=37455928
+    ma2000_test.go:131: MA2000 row zstd-release trace=mixed4k round=0 cutoff=0 exact=48 direct=0 gets=4 wire=65536 wall_ns=9156360
+    ma2000_test.go:131: MA2000 row zstd-release trace=mixed4k round=0 cutoff=8192 exact=48 direct=0 gets=4 wire=65536 wall_ns=7157998
+    ma2000_test.go:131: MA2000 row zstd-release trace=mixed4k round=0 cutoff=12288 exact=48 direct=0 gets=4 wire=65536 wall_ns=6896284
+    ma2000_test.go:131: MA2000 row zstd-release trace=mixed4k round=1 cutoff=8192 exact=48 direct=0 gets=4 wire=65536 wall_ns=7406498
+    ma2000_test.go:131: MA2000 row zstd-release trace=mixed4k round=1 cutoff=12288 exact=48 direct=0 gets=4 wire=65536 wall_ns=9498702
+    ma2000_test.go:131: MA2000 row zstd-release trace=mixed4k round=1 cutoff=0 exact=48 direct=0 gets=4 wire=65536 wall_ns=8175757
+    ma2000_test.go:131: MA2000 row zstd-release trace=mixed4k round=2 cutoff=12288 exact=48 direct=0 gets=4 wire=65536 wall_ns=7774607
+    ma2000_test.go:131: MA2000 row zstd-release trace=mixed4k round=2 cutoff=0 exact=48 direct=0 gets=4 wire=65536 wall_ns=7717262
+    ma2000_test.go:131: MA2000 row zstd-release trace=mixed4k round=2 cutoff=8192 exact=48 direct=0 gets=4 wire=65536 wall_ns=9193967
+--- PASS: TestMA2000SignedWholesaleColdFirstTouch (1.92s)
+    --- PASS: TestMA2000SignedWholesaleColdFirstTouch/ordinary (1.33s)
+    --- PASS: TestMA2000SignedWholesaleColdFirstTouch/zstd-release (0.58s)
+PASS
+ok  	zeros3	1.931s
