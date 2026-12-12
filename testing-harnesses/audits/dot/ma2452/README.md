@@ -1,0 +1,6 @@
+# MA2452: certify exact selected representation verification jobs on a DF87 preview
+
+Apply ordering-and-availability selection only to isolated immutable DF87 preview `16a1be9dc356c056ce4b763dae137259b213c9fa`. Use one listing as the preview already does, but sort just referenced, not-already-faulted roots present in it and don't allocate outcome placeholders for skipped rows. Non-missing listing failures keep the per-root fallback. Preserve root reconstruction and result order. This is a narrow equivalence/race check and portable audit/dot patch, not a readiness or whole-branch validation claim.
+
+## Verified preview result
+Reconstructed the exact 353 input blobs. Candidate engine `98c81d9a3625dee6ee5f52415e310995adff90a3`, SHA-256 `afe6fa5ef99cf75da82c1d97dea90600a59638a72f4244486b0d8ee592860bb5`. Zero-fuzz reapplication, six focused checks and three targeted races passed. Real represented and ordinary nonrepresented objects produced the exact same report as the stock preview; unrelated files still did not become jobs, and existing serial-vs-parallel fault outcomes stayed equal. No whole branch, producer-seal, build or timing claim. MA2450 independently measures the selection-only effect; MA2455 tries full native Verify as a follow-up. No write to DF87.

@@ -1,0 +1,64 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -79565,34 +79565,43 @@
+ // length and SHA-256 with its root and the authoritative object. Roots that
+ // reachability already reported are not reported twice.
+ func (s *Store) verifyRepresentationsDeep(rr reachabilityResult, res *VerifyResult) {
+-	uuids := slices.Sorted(maps.Keys(rr.ReferencedManifests))
+-	type outcome struct {
+-		kind, detail string // an issue, or both empty when exact
+-		skipped      bool
+-	}
+-	out := make([]outcome, len(uuids))
+-	// One listing of the roots directory stands in for an open per manifest
+-	// (DF87: 120k failed opens cost 0.3 CPU-s on a store without roots); a
+-	// manifest without a root file is skipped either way. If the listing
+-	// fails, every manifest is opened as before.
+-	var listed map[string]bool
++	var uuids []string
++	// The preview already treats an absent root in this directory view
++	// as a skip. Select the exact sorted jobs before allocating outcomes.
+ 	if ents, err := os.ReadDir(s.repRootsDir()); err == nil || os.IsNotExist(err) {
+-		listed = make(map[string]bool, len(ents))
++		uuids = make([]string, 0, min(len(ents), len(rr.ReferencedManifests)))
+ 		for _, e := range ents {
+-			if u, ok := strings.CutSuffix(e.Name(), ".root"); ok {
+-				listed[u] = true
++			uuid, ok := strings.CutSuffix(e.Name(), ".root")
++			if !ok {
++				continue
++			}
++			if _, live := rr.ReferencedManifests[uuid]; !live {
++				continue
++			}
++			if _, bad := rr.RepFaults[uuid]; bad {
++				continue
++			}
++			uuids = append(uuids, uuid)
++		}
++	} else {
++		uuids = make([]string, 0, len(rr.ReferencedManifests))
++		for uuid := range rr.ReferencedManifests {
++			if _, bad := rr.RepFaults[uuid]; !bad {
++				uuids = append(uuids, uuid)
+ 			}
+ 		}
+ 	}
++	slices.Sort(uuids)
++	type outcome struct {
++		kind, detail string // an issue, or both empty when exact
++		skipped      bool
++	}
++	out := make([]outcome, len(uuids))
+ 	// Roots are independent: each reconstructs through its own Source. They run
+ 	// on the P3 maintenance pool (ZEROS3_MAINT_WORKERS=1 gives the serial proof); results are
+ 	// folded in sorted order so the report does not depend on scheduling.
+ 	forEachBounded(len(uuids), maintWorkers(), func(i int) error {
+ 		uuid := uuids[i]
+-		if _, bad := rr.RepFaults[uuid]; bad || listed != nil && !listed[uuid] {
+-			out[i].skipped = true
+-			return nil
+-		}
+ 		root, err := s.loadRepRoot(uuid)
+ 		if err != nil {
+ 			out[i].skipped = true
