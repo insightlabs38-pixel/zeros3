@@ -1,0 +1,64 @@
+=== RUN   TestMA2283NativeLazyDeflateWriterStages
+=== RUN   TestMA2283NativeLazyDeflateWriterStages/small-context
+    ma2283_test.go:108: MA2283 row lane=small-context rep=0 mode=0 records=770 stored=146203 preset=768 deflate=0 fw=3 cpu=17916000 alloc=7911384 allocs=1105 digest=4a6c8c400a67538583b77dda4172bc289c6338e01d7c47da264a300001d2fada
+    ma2283_test.go:108: MA2283 row lane=small-context rep=0 mode=1 records=770 stored=146203 preset=768 deflate=0 fw=0 cpu=18650000 alloc=5464808 allocs=1098 digest=4a6c8c400a67538583b77dda4172bc289c6338e01d7c47da264a300001d2fada
+    ma2283_test.go:108: MA2283 row lane=small-context rep=0 mode=2 records=770 stored=146203 preset=768 deflate=0 fw=3 cpu=16852000 alloc=7644952 allocs=1095 digest=4a6c8c400a67538583b77dda4172bc289c6338e01d7c47da264a300001d2fada
+    ma2283_test.go:108: MA2283 row lane=small-context rep=1 mode=1 records=770 stored=146203 preset=768 deflate=0 fw=0 cpu=15884000 alloc=5463064 allocs=1093 digest=4a6c8c400a67538583b77dda4172bc289c6338e01d7c47da264a300001d2fada
+    ma2283_test.go:108: MA2283 row lane=small-context rep=1 mode=2 records=770 stored=146203 preset=768 deflate=0 fw=3 cpu=16425000 alloc=7644184 allocs=1088 digest=4a6c8c400a67538583b77dda4172bc289c6338e01d7c47da264a300001d2fada
+    ma2283_test.go:108: MA2283 row lane=small-context rep=1 mode=0 records=770 stored=146203 preset=768 deflate=0 fw=3 cpu=16183000 alloc=7643544 allocs=1089 digest=4a6c8c400a67538583b77dda4172bc289c6338e01d7c47da264a300001d2fada
+    ma2283_test.go:108: MA2283 row lane=small-context rep=2 mode=2 records=770 stored=146203 preset=768 deflate=0 fw=3 cpu=17064000 alloc=7645304 allocs=1096 digest=4a6c8c400a67538583b77dda4172bc289c6338e01d7c47da264a300001d2fada
+    ma2283_test.go:108: MA2283 row lane=small-context rep=2 mode=0 records=770 stored=146203 preset=768 deflate=0 fw=3 cpu=17004000 alloc=7642248 allocs=1091 digest=4a6c8c400a67538583b77dda4172bc289c6338e01d7c47da264a300001d2fada
+    ma2283_test.go:108: MA2283 row lane=small-context rep=2 mode=1 records=770 stored=146203 preset=768 deflate=0 fw=0 cpu=14781000 alloc=5136176 allocs=1052 digest=4a6c8c400a67538583b77dda4172bc289c6338e01d7c47da264a300001d2fada
+    ma2283_test.go:108: MA2283 row lane=small-context rep=3 mode=0 records=770 stored=146203 preset=768 deflate=0 fw=3 cpu=15455000 alloc=7644040 allocs=1093 digest=4a6c8c400a67538583b77dda4172bc289c6338e01d7c47da264a300001d2fada
+    ma2283_test.go:108: MA2283 row lane=small-context rep=3 mode=1 records=770 stored=146203 preset=768 deflate=0 fw=0 cpu=15186000 alloc=5399064 allocs=1053 digest=4a6c8c400a67538583b77dda4172bc289c6338e01d7c47da264a300001d2fada
+    ma2283_test.go:108: MA2283 row lane=small-context rep=3 mode=2 records=770 stored=146203 preset=768 deflate=0 fw=3 cpu=15700000 alloc=7643528 allocs=1089 digest=4a6c8c400a67538583b77dda4172bc289c6338e01d7c47da264a300001d2fada
+    ma2283_test.go:108: MA2283 row lane=small-context rep=4 mode=1 records=770 stored=146203 preset=768 deflate=0 fw=0 cpu=16035000 alloc=5399400 allocs=1056 digest=4a6c8c400a67538583b77dda4172bc289c6338e01d7c47da264a300001d2fada
+    ma2283_test.go:108: MA2283 row lane=small-context rep=4 mode=2 records=770 stored=146203 preset=768 deflate=0 fw=3 cpu=16745000 alloc=7644024 allocs=1090 digest=4a6c8c400a67538583b77dda4172bc289c6338e01d7c47da264a300001d2fada
+    ma2283_test.go:108: MA2283 row lane=small-context rep=4 mode=0 records=770 stored=146203 preset=768 deflate=0 fw=3 cpu=16090000 alloc=7643144 allocs=1089 digest=4a6c8c400a67538583b77dda4172bc289c6338e01d7c47da264a300001d2fada
+    ma2283_test.go:108: MA2283 row lane=small-context rep=5 mode=2 records=770 stored=146203 preset=768 deflate=0 fw=3 cpu=15483000 alloc=7643496 allocs=1093 digest=4a6c8c400a67538583b77dda4172bc289c6338e01d7c47da264a300001d2fada
+    ma2283_test.go:108: MA2283 row lane=small-context rep=5 mode=0 records=770 stored=146203 preset=768 deflate=0 fw=3 cpu=15772000 alloc=7645144 allocs=1096 digest=4a6c8c400a67538583b77dda4172bc289c6338e01d7c47da264a300001d2fada
+    ma2283_test.go:108: MA2283 row lane=small-context rep=5 mode=1 records=770 stored=146203 preset=768 deflate=0 fw=0 cpu=14764000 alloc=5136592 allocs=1049 digest=4a6c8c400a67538583b77dda4172bc289c6338e01d7c47da264a300001d2fada
+=== RUN   TestMA2283NativeLazyDeflateWriterStages/large-only
+    ma2283_test.go:108: MA2283 row lane=large-only rep=0 mode=0 records=192 stored=1236464 preset=0 deflate=192 fw=3 cpu=58078000 alloc=4595984 allocs=319 digest=c113134c1bb6a3b19ca1262b441b5b6a08648d8bf5680bff116de6a69268a6cb
+    ma2283_test.go:108: MA2283 row lane=large-only rep=0 mode=1 records=192 stored=1236464 preset=0 deflate=192 fw=2 cpu=51278000 alloc=3586064 allocs=309 digest=c113134c1bb6a3b19ca1262b441b5b6a08648d8bf5680bff116de6a69268a6cb
+    ma2283_test.go:108: MA2283 row lane=large-only rep=0 mode=2 records=192 stored=1236464 preset=0 deflate=192 fw=3 cpu=49276000 alloc=4346304 allocs=320 digest=c113134c1bb6a3b19ca1262b441b5b6a08648d8bf5680bff116de6a69268a6cb
+    ma2283_test.go:108: MA2283 row lane=large-only rep=1 mode=1 records=192 stored=1236464 preset=0 deflate=192 fw=2 cpu=49219000 alloc=3586080 allocs=309 digest=c113134c1bb6a3b19ca1262b441b5b6a08648d8bf5680bff116de6a69268a6cb
+    ma2283_test.go:108: MA2283 row lane=large-only rep=1 mode=2 records=192 stored=1236464 preset=0 deflate=192 fw=3 cpu=49758000 alloc=4608288 allocs=320 digest=c113134c1bb6a3b19ca1262b441b5b6a08648d8bf5680bff116de6a69268a6cb
+    ma2283_test.go:108: MA2283 row lane=large-only rep=1 mode=0 records=192 stored=1236464 preset=0 deflate=192 fw=3 cpu=49290000 alloc=4609248 allocs=322 digest=c113134c1bb6a3b19ca1262b441b5b6a08648d8bf5680bff116de6a69268a6cb
+    ma2283_test.go:108: MA2283 row lane=large-only rep=2 mode=2 records=192 stored=1236464 preset=0 deflate=192 fw=3 cpu=48925000 alloc=4347536 allocs=321 digest=c113134c1bb6a3b19ca1262b441b5b6a08648d8bf5680bff116de6a69268a6cb
+    ma2283_test.go:108: MA2283 row lane=large-only rep=2 mode=0 records=192 stored=1236464 preset=0 deflate=192 fw=3 cpu=66626000 alloc=4348016 allocs=322 digest=c113134c1bb6a3b19ca1262b441b5b6a08648d8bf5680bff116de6a69268a6cb
+    ma2283_test.go:108: MA2283 row lane=large-only rep=2 mode=1 records=192 stored=1236464 preset=0 deflate=192 fw=2 cpu=55729000 alloc=3598032 allocs=307 digest=c113134c1bb6a3b19ca1262b441b5b6a08648d8bf5680bff116de6a69268a6cb
+    ma2283_test.go:108: MA2283 row lane=large-only rep=3 mode=0 records=192 stored=1236464 preset=0 deflate=192 fw=3 cpu=50947000 alloc=4336208 allocs=322 digest=c113134c1bb6a3b19ca1262b441b5b6a08648d8bf5680bff116de6a69268a6cb
+    ma2283_test.go:108: MA2283 row lane=large-only rep=3 mode=1 records=192 stored=1236464 preset=0 deflate=192 fw=2 cpu=51502000 alloc=3862512 allocs=313 digest=c113134c1bb6a3b19ca1262b441b5b6a08648d8bf5680bff116de6a69268a6cb
+    ma2283_test.go:108: MA2283 row lane=large-only rep=3 mode=2 records=192 stored=1236464 preset=0 deflate=192 fw=3 cpu=51676000 alloc=4346096 allocs=318 digest=c113134c1bb6a3b19ca1262b441b5b6a08648d8bf5680bff116de6a69268a6cb
+    ma2283_test.go:108: MA2283 row lane=large-only rep=4 mode=1 records=192 stored=1236464 preset=0 deflate=192 fw=2 cpu=52656000 alloc=3597936 allocs=306 digest=c113134c1bb6a3b19ca1262b441b5b6a08648d8bf5680bff116de6a69268a6cb
+    ma2283_test.go:108: MA2283 row lane=large-only rep=4 mode=2 records=192 stored=1236464 preset=0 deflate=192 fw=3 cpu=51984000 alloc=4608288 allocs=320 digest=c113134c1bb6a3b19ca1262b441b5b6a08648d8bf5680bff116de6a69268a6cb
+    ma2283_test.go:108: MA2283 row lane=large-only rep=4 mode=0 records=192 stored=1236464 preset=0 deflate=192 fw=3 cpu=52512000 alloc=4346096 allocs=318 digest=c113134c1bb6a3b19ca1262b441b5b6a08648d8bf5680bff116de6a69268a6cb
+    ma2283_test.go:108: MA2283 row lane=large-only rep=5 mode=2 records=192 stored=1236464 preset=0 deflate=192 fw=3 cpu=52099000 alloc=4608272 allocs=320 digest=c113134c1bb6a3b19ca1262b441b5b6a08648d8bf5680bff116de6a69268a6cb
+    ma2283_test.go:108: MA2283 row lane=large-only rep=5 mode=0 records=192 stored=1236464 preset=0 deflate=192 fw=3 cpu=50169000 alloc=4334032 allocs=319 digest=c113134c1bb6a3b19ca1262b441b5b6a08648d8bf5680bff116de6a69268a6cb
+    ma2283_test.go:108: MA2283 row lane=large-only rep=5 mode=1 records=192 stored=1236464 preset=0 deflate=192 fw=2 cpu=50730000 alloc=3599856 allocs=310 digest=c113134c1bb6a3b19ca1262b441b5b6a08648d8bf5680bff116de6a69268a6cb
+=== RUN   TestMA2283NativeLazyDeflateWriterStages/mixed
+    ma2283_test.go:108: MA2283 row lane=mixed rep=0 mode=0 records=962 stored=1382587 preset=768 deflate=192 fw=3 cpu=72536000 alloc=10547800 allocs=1345 digest=ced0244f7d4c18bbbf2c663e4668ae91b38b82d7258a05b7e84ed0f0b5ad2ac5
+    ma2283_test.go:108: MA2283 row lane=mixed rep=0 mode=1 records=962 stored=1382587 preset=768 deflate=192 fw=2 cpu=75287000 alloc=9602304 allocs=1370 digest=ced0244f7d4c18bbbf2c663e4668ae91b38b82d7258a05b7e84ed0f0b5ad2ac5
+    ma2283_test.go:108: MA2283 row lane=mixed rep=0 mode=2 records=962 stored=1382587 preset=768 deflate=192 fw=3 cpu=71642000 alloc=10275232 allocs=1344 digest=ced0244f7d4c18bbbf2c663e4668ae91b38b82d7258a05b7e84ed0f0b5ad2ac5
+    ma2283_test.go:108: MA2283 row lane=mixed rep=1 mode=1 records=962 stored=1382587 preset=768 deflate=192 fw=2 cpu=94081000 alloc=9601384 allocs=1369 digest=ced0244f7d4c18bbbf2c663e4668ae91b38b82d7258a05b7e84ed0f0b5ad2ac5
+    ma2283_test.go:108: MA2283 row lane=mixed rep=1 mode=2 records=962 stored=1382587 preset=768 deflate=192 fw=4 cpu=387199000 alloc=10869864 allocs=1363 digest=ced0244f7d4c18bbbf2c663e4668ae91b38b82d7258a05b7e84ed0f0b5ad2ac5
+    ma2283_test.go:108: MA2283 row lane=mixed rep=1 mode=0 records=962 stored=1382587 preset=768 deflate=192 fw=3 cpu=260625000 alloc=10276456 allocs=1348 digest=ced0244f7d4c18bbbf2c663e4668ae91b38b82d7258a05b7e84ed0f0b5ad2ac5
+    ma2283_test.go:108: MA2283 row lane=mixed rep=2 mode=2 records=962 stored=1382587 preset=768 deflate=192 fw=3 cpu=87871000 alloc=10285592 allocs=1343 digest=ced0244f7d4c18bbbf2c663e4668ae91b38b82d7258a05b7e84ed0f0b5ad2ac5
+    ma2283_test.go:108: MA2283 row lane=mixed rep=2 mode=0 records=962 stored=1382587 preset=768 deflate=192 fw=3 cpu=65118000 alloc=10273448 allocs=1344 digest=ced0244f7d4c18bbbf2c663e4668ae91b38b82d7258a05b7e84ed0f0b5ad2ac5
+    ma2283_test.go:108: MA2283 row lane=mixed rep=2 mode=1 records=962 stored=1382587 preset=768 deflate=192 fw=2 cpu=67136000 alloc=9602912 allocs=1376 digest=ced0244f7d4c18bbbf2c663e4668ae91b38b82d7258a05b7e84ed0f0b5ad2ac5
+    ma2283_test.go:108: MA2283 row lane=mixed rep=3 mode=0 records=962 stored=1382587 preset=768 deflate=192 fw=3 cpu=77162000 alloc=10272720 allocs=1340 digest=ced0244f7d4c18bbbf2c663e4668ae91b38b82d7258a05b7e84ed0f0b5ad2ac5
+    ma2283_test.go:108: MA2283 row lane=mixed rep=3 mode=1 records=962 stored=1382587 preset=768 deflate=192 fw=2 cpu=99429000 alloc=9589920 allocs=1366 digest=ced0244f7d4c18bbbf2c663e4668ae91b38b82d7258a05b7e84ed0f0b5ad2ac5
+    ma2283_test.go:108: MA2283 row lane=mixed rep=3 mode=2 records=962 stored=1382587 preset=768 deflate=192 fw=3 cpu=79251000 alloc=10285336 allocs=1342 digest=ced0244f7d4c18bbbf2c663e4668ae91b38b82d7258a05b7e84ed0f0b5ad2ac5
+    ma2283_test.go:108: MA2283 row lane=mixed rep=4 mode=1 records=962 stored=1382587 preset=768 deflate=192 fw=2 cpu=72059000 alloc=9524568 allocs=1328 digest=ced0244f7d4c18bbbf2c663e4668ae91b38b82d7258a05b7e84ed0f0b5ad2ac5
+    ma2283_test.go:108: MA2283 row lane=mixed rep=4 mode=2 records=962 stored=1382587 preset=768 deflate=192 fw=3 cpu=69843000 alloc=10272832 allocs=1341 digest=ced0244f7d4c18bbbf2c663e4668ae91b38b82d7258a05b7e84ed0f0b5ad2ac5
+    ma2283_test.go:108: MA2283 row lane=mixed rep=4 mode=0 records=962 stored=1382587 preset=768 deflate=192 fw=3 cpu=78180000 alloc=10272464 allocs=1341 digest=ced0244f7d4c18bbbf2c663e4668ae91b38b82d7258a05b7e84ed0f0b5ad2ac5
+    ma2283_test.go:108: MA2283 row lane=mixed rep=5 mode=2 records=962 stored=1382587 preset=768 deflate=192 fw=3 cpu=75970000 alloc=10273552 allocs=1343 digest=ced0244f7d4c18bbbf2c663e4668ae91b38b82d7258a05b7e84ed0f0b5ad2ac5
+    ma2283_test.go:108: MA2283 row lane=mixed rep=5 mode=0 records=962 stored=1382587 preset=768 deflate=192 fw=3 cpu=78456000 alloc=10022552 allocs=1337 digest=ced0244f7d4c18bbbf2c663e4668ae91b38b82d7258a05b7e84ed0f0b5ad2ac5
+    ma2283_test.go:108: MA2283 row lane=mixed rep=5 mode=1 records=962 stored=1382587 preset=768 deflate=192 fw=2 cpu=67026000 alloc=9524920 allocs=1331 digest=ced0244f7d4c18bbbf2c663e4668ae91b38b82d7258a05b7e84ed0f0b5ad2ac5
+--- PASS: TestMA2283NativeLazyDeflateWriterStages (2.18s)
+    --- PASS: TestMA2283NativeLazyDeflateWriterStages/small-context (0.28s)
+    --- PASS: TestMA2283NativeLazyDeflateWriterStages/large-only (0.52s)
+    --- PASS: TestMA2283NativeLazyDeflateWriterStages/mixed (1.32s)
+PASS
+ok  	zeros3	2.193s
