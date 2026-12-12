@@ -1,0 +1,32 @@
+File: zeros3.test
+Build ID: d7ed3b0ced4ecd5c62711cb91dfe08209a695442
+Type: cpu
+Time: 2026-12-12 15:20:17 EST
+Duration: 709.88ms, Total samples = 1.37s (192.99%)
+Showing nodes accounting for 1.15s, 83.94% of 1.37s total
+Showing top 24 nodes out of 234
+      flat  flat%   sum%        cum   cum%
+     0.16s 11.68% 11.68%      0.16s 11.68%  zeros3.rcSel (inline)
+     0.16s 11.68% 23.36%      0.27s 19.71%  zeros3.rcTreeDec
+     0.11s  8.03% 31.39%      0.11s  8.03%  internal/runtime/syscall/linux.Syscall6
+     0.10s  7.30% 38.69%      0.10s  7.30%  crypto/internal/fips140/sha256.blockSHANI
+     0.10s  7.30% 45.99%      0.77s 56.20%  zeros3.lzrcDecode
+     0.10s  7.30% 53.28%      0.10s  7.30%  zeros3.rcBit (inline)
+     0.10s  7.30% 60.58%      0.14s 10.22%  zeros3.rcLit
+     0.07s  5.11% 65.69%      0.07s  5.11%  runtime.memmove
+     0.04s  2.92% 68.61%      0.04s  2.92%  encoding/binary.littleEndian.PutUint64 (inline)
+     0.04s  2.92% 71.53%      0.10s  7.30%  zeros3.rcMatchedLit
+     0.02s  1.46% 72.99%      0.02s  1.46%  runtime.futex
+     0.02s  1.46% 74.45%      0.02s  1.46%  zeros3.rcIn (inline)
+     0.02s  1.46% 75.91%      0.03s  2.19%  zeros3.rcReverseDec
+     0.01s  0.73% 76.64%      0.01s  0.73%  cmpbody
+     0.01s  0.73% 77.37%      0.01s  0.73%  encoding/binary.littleEndian.Uint64 (inline)
+     0.01s  0.73% 78.10%      0.01s  0.73%  internal/runtime/gc/scan.FilterNilAVX512
+     0.01s  0.73% 78.83%      0.01s  0.73%  internal/runtime/maps.ctrlGroup.matchH2
+     0.01s  0.73% 79.56%      0.01s  0.73%  internal/runtime/maps.h2
+     0.01s  0.73% 80.29%      0.01s  0.73%  internal/runtime/maps.mapKeyError
+     0.01s  0.73% 81.02%      0.01s  0.73%  memeqbody
+     0.01s  0.73% 81.75%      0.01s  0.73%  net/http.(*body).Read
+     0.01s  0.73% 82.48%      0.01s  0.73%  net/http.(*connReader).lock
+     0.01s  0.73% 83.21%      0.01s  0.73%  net/http.(*transferWriter).shouldSendContentLength
+     0.01s  0.73% 83.94%      0.01s  0.73%  net/http.fixLength

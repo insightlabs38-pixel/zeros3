@@ -1,0 +1,32 @@
+File: zeros3.test
+Build ID: d7ed3b0ced4ecd5c62711cb91dfe08209a695442
+Type: cpu
+Time: 2026-12-12 15:20:25 EST
+Duration: 862.30ms, Total samples = 1.68s (194.83%)
+Showing nodes accounting for 1.60s, 95.24% of 1.68s total
+Showing top 24 nodes out of 182
+      flat  flat%   sum%        cum   cum%
+     0.31s 18.45% 18.45%      1.26s 75.00%  zeros3.lzrcDecode
+     0.27s 16.07% 34.52%      0.27s 16.07%  zeros3.rcSel (inline)
+     0.18s 10.71% 45.24%      0.31s 18.45%  zeros3.rcTreeDec
+     0.17s 10.12% 55.36%      0.25s 14.88%  zeros3.rcLit
+     0.10s  5.95% 61.31%      0.10s  5.95%  crypto/internal/fips140/sha256.blockSHANI
+     0.09s  5.36% 66.67%      0.09s  5.36%  zeros3.rcBit (inline)
+     0.08s  4.76% 71.43%      0.16s  9.52%  zeros3.rcReverseDec
+     0.06s  3.57% 75.00%      0.06s  3.57%  internal/runtime/syscall/linux.Syscall6
+     0.06s  3.57% 78.57%      0.06s  3.57%  runtime.memmove
+     0.06s  3.57% 82.14%      0.11s  6.55%  zeros3.rcMatchedLit
+     0.05s  2.98% 85.12%      0.05s  2.98%  zeros3.rcIn (inline)
+     0.03s  1.79% 86.90%      0.03s  1.79%  encoding/binary.littleEndian.PutUint64 (inline)
+     0.02s  1.19% 88.10%      0.02s  1.19%  memeqbody
+     0.02s  1.19% 89.29%      0.02s  1.19%  runtime.mallocgcSmallScanNoHeaderSC3
+     0.01s   0.6% 89.88%      0.10s  5.95%  crypto/sha256.Sum256
+     0.01s   0.6% 90.48%      0.01s   0.6%  net/http.(*Client).do
+     0.01s   0.6% 91.07%      0.01s   0.6%  runtime.(*spanSet).pop
+     0.01s   0.6% 91.67%      0.01s   0.6%  runtime.(*spanSet).push
+     0.01s   0.6% 92.26%      0.01s   0.6%  runtime.(*spanSet).reset
+     0.01s   0.6% 92.86%      0.01s   0.6%  runtime.futex
+     0.01s   0.6% 93.45%      0.01s   0.6%  runtime.gogo
+     0.01s   0.6% 94.05%      0.01s   0.6%  runtime.mallocgcSmallScanNoHeaderSC5
+     0.01s   0.6% 94.64%      0.01s   0.6%  runtime.osyield
+     0.01s   0.6% 95.24%      0.01s   0.6%  runtime.pidleget

@@ -1,0 +1,33 @@
+File: zeros3.test
+Build ID: d7ed3b0ced4ecd5c62711cb91dfe08209a695442
+Type: cpu
+Time: 2026-12-12 15:20:18 EST
+Duration: 2.26s, Total samples = 4.40s (194.31%)
+Showing nodes accounting for 3.58s, 81.36% of 4.40s total
+Dropped 197 nodes (cum <= 0.02s)
+Showing top 24 nodes out of 177
+      flat  flat%   sum%        cum   cum%
+     0.56s 12.73% 12.73%      2.07s 47.05%  zeros3.lzrcDecode
+     0.45s 10.23% 22.95%      0.47s 10.68%  zeros3.rcSel (inline)
+     0.38s  8.64% 31.59%      0.38s  8.64%  runtime.memclrNoHeapPointers
+     0.37s  8.41% 40.00%      0.37s  8.41%  internal/runtime/syscall/linux.Syscall6
+     0.27s  6.14% 46.14%      0.55s 12.50%  zeros3.rcTreeDec
+     0.22s  5.00% 51.14%      0.22s  5.00%  runtime.memmove
+     0.18s  4.09% 55.23%      0.18s  4.09%  zeros3.rcBit (inline)
+     0.16s  3.64% 58.86%      0.16s  3.64%  crypto/internal/fips140/sha256.blockSHANI
+     0.15s  3.41% 62.27%      0.23s  5.23%  zeros3.rcLit
+     0.14s  3.18% 65.45%      0.22s  5.00%  zeros3.rcMatchedLit
+     0.12s  2.73% 68.18%      0.12s  2.73%  memeqbody
+     0.12s  2.73% 70.91%      0.25s  5.68%  zeros3.rcReverseDec
+     0.09s  2.05% 72.95%      0.09s  2.05%  zeros3.rcIn (inline)
+     0.07s  1.59% 74.55%      0.10s  2.27%  runtime.tryDeferToSpanScan
+     0.04s  0.91% 75.45%      0.04s  0.91%  encoding/binary.littleEndian.PutUint64 (inline)
+     0.04s  0.91% 76.36%      0.04s  0.91%  internal/runtime/atomic.(*UnsafePointer).Load
+     0.04s  0.91% 77.27%      0.04s  0.91%  runtime.typePointers.next
+     0.03s  0.68% 77.95%      0.03s  0.68%  net/textproto.CanonicalMIMEHeaderKey
+     0.03s  0.68% 78.64%      0.03s  0.68%  runtime.(*pageAlloc).find
+     0.03s  0.68% 79.32%      0.03s  0.68%  runtime.findfunc
+     0.03s  0.68% 80.00%      0.03s  0.68%  runtime.madvise
+     0.02s  0.45% 80.45%      0.03s  0.68%  runtime.(*mspan).typePointersOfUnchecked
+     0.02s  0.45% 80.91%      0.03s  0.68%  runtime.(*unwinder).resolveInternal
+     0.02s  0.45% 81.36%      0.03s  0.68%  runtime.findObject
