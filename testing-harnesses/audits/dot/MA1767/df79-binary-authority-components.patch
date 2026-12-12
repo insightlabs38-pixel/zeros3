@@ -1,0 +1,43 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -96823,6 +96823,19 @@
+ 			dependents[base.SHA]++
+ 			st.MaxDirectDependents = max(st.MaxDirectDependents, dependents[base.SHA])
+ 		}
++		direct := st.DependencyOnly != nil && rr.authRoots[r.SHA]
++		add := func(d [32]byte, n int64) {
++			components.add(d, n)
++			if direct {
++				rr.directChunks.put(d, n)
++			}
++		}
++		if r.Form != authFormRep {
++			for _, p := range r.Pieces {
++				add(p.SHA, p.Len)
++			}
++			continue
++		}
+ 		chunks, err := s.authRecordChunks(r)
+ 		if err != nil {
+ 			return st, err
+@@ -96832,10 +96845,7 @@
+ 			if err != nil {
+ 				return st, err
+ 			}
+-			components.add(sum, c.Length)
+-			if st.DependencyOnly != nil && rr.authRoots[r.SHA] {
+-				rr.directChunks.put(sum, c.Length)
+-			}
++			add(sum, c.Length)
+ 		}
+ 	}
+ 	st.ComponentCount = len(components.lens)
+@@ -105916,7 +105926,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1f22c2ed799a891ce982ca1ca1291701b654ff65c1ce12182f549619663dda5e"
++const rgProducerSource = "7e89863e952ece8dbfef77e561523c10be2672fe5e7e7aae66dc9f2447b1a6df"
+ 
+ // END rgProducerSource
+ 
