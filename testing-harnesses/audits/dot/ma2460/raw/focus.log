@@ -1,0 +1,48 @@
+=== RUN   TestMA2460ExactPlans
+=== RUN   TestMA2460ExactPlans/stable
+    ma2460_test.go:67: MA2460 heap mode=stable refs=524288 reads=32 stock=524256 bounded=513
+=== RUN   TestMA2460ExactPlans/pressure
+    ma2460_test.go:67: MA2460 heap mode=pressure refs=131072 reads=129461 stock=1611 bounded=513
+=== RUN   TestMA2460ExactPlans/unique
+    ma2460_test.go:67: MA2460 heap mode=unique refs=32768 reads=32768 stock=0 bounded=0
+--- PASS: TestMA2460ExactPlans (0.50s)
+    --- PASS: TestMA2460ExactPlans/stable (0.25s)
+    --- PASS: TestMA2460ExactPlans/pressure (0.11s)
+    --- PASS: TestMA2460ExactPlans/unique (0.01s)
+=== RUN   TestDF87WholePlanCoversEveryReference
+=== RUN   TestDF87WholePlanCoversEveryReference/loose
+2026/12/12 18:42:37 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestDF87WholePlanCoversEveryReference/production
+--- PASS: TestDF87WholePlanCoversEveryReference (0.59s)
+    --- PASS: TestDF87WholePlanCoversEveryReference/loose (0.30s)
+    --- PASS: TestDF87WholePlanCoversEveryReference/production (0.30s)
+=== RUN   TestDF87WholeLogicalDamageEqualsIncumbent
+--- PASS: TestDF87WholeLogicalDamageEqualsIncumbent (0.65s)
+=== RUN   TestDF87WholeDamageAfterScanEqualsIncumbent
+=== RUN   TestDF87WholeDamageAfterScanEqualsIncumbent/corrupt
+=== RUN   TestDF87WholeDamageAfterScanEqualsIncumbent/corrupt/loose
+2026/12/12 18:42:39 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 18:42:39 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 18:42:39 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 18:42:39 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 18:42:39 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 18:42:40 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestDF87WholeDamageAfterScanEqualsIncumbent/corrupt/production
+=== RUN   TestDF87WholeDamageAfterScanEqualsIncumbent/remove
+=== RUN   TestDF87WholeDamageAfterScanEqualsIncumbent/remove/loose
+2026/12/12 18:42:41 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 18:42:41 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 18:42:41 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 18:42:41 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 18:42:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 18:42:42 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestDF87WholeDamageAfterScanEqualsIncumbent/remove/production
+--- PASS: TestDF87WholeDamageAfterScanEqualsIncumbent (4.49s)
+    --- PASS: TestDF87WholeDamageAfterScanEqualsIncumbent/corrupt (2.32s)
+        --- PASS: TestDF87WholeDamageAfterScanEqualsIncumbent/corrupt/loose (1.04s)
+        --- PASS: TestDF87WholeDamageAfterScanEqualsIncumbent/corrupt/production (1.28s)
+    --- PASS: TestDF87WholeDamageAfterScanEqualsIncumbent/remove (2.17s)
+        --- PASS: TestDF87WholeDamageAfterScanEqualsIncumbent/remove/loose (0.99s)
+        --- PASS: TestDF87WholeDamageAfterScanEqualsIncumbent/remove/production (1.17s)
+PASS
+ok  	zeros3	6.271s

@@ -1,0 +1,34 @@
+=== RUN   TestMA2460PairedPlanner
+    ma2460_test.go:93: MA2460 row mode=stable rep=0 arm=0 ns=87501946 alloc_bytes=33735344 allocs=524337
+    ma2460_test.go:93: MA2460 row mode=stable rep=0 arm=1 ns=65279271 alloc_bytes=12666960 allocs=524314
+    ma2460_test.go:93: MA2460 row mode=stable rep=1 arm=1 ns=64245724 alloc_bytes=12666896 allocs=524313
+    ma2460_test.go:93: MA2460 row mode=stable rep=1 arm=0 ns=102998614 alloc_bytes=33735328 allocs=524337
+    ma2460_test.go:93: MA2460 row mode=stable rep=2 arm=0 ns=500985726 alloc_bytes=33735344 allocs=524337
+    ma2460_test.go:93: MA2460 row mode=stable rep=2 arm=1 ns=80385693 alloc_bytes=12666904 allocs=524313
+    ma2460_test.go:93: MA2460 row mode=stable rep=3 arm=1 ns=74343939 alloc_bytes=12666888 allocs=524313
+    ma2460_test.go:93: MA2460 row mode=stable rep=3 arm=0 ns=100606997 alloc_bytes=33735328 allocs=524337
+    ma2460_test.go:93: MA2460 row mode=stable rep=4 arm=0 ns=92098194 alloc_bytes=33735320 allocs=524337
+    ma2460_test.go:93: MA2460 row mode=stable rep=4 arm=1 ns=67168236 alloc_bytes=12666896 allocs=524313
+    ma2460_test.go:93: MA2460 row mode=pressure rep=0 arm=0 ns=35420860 alloc_bytes=9235600 allocs=252446
+    ma2460_test.go:93: MA2460 row mode=pressure rep=0 arm=1 ns=35416432 alloc_bytes=9211061 allocs=252444
+    ma2460_test.go:93: MA2460 row mode=pressure rep=1 arm=1 ns=32152007 alloc_bytes=9211024 allocs=252444
+    ma2460_test.go:93: MA2460 row mode=pressure rep=1 arm=0 ns=33018945 alloc_bytes=9235620 allocs=252446
+    ma2460_test.go:93: MA2460 row mode=pressure rep=2 arm=0 ns=37224431 alloc_bytes=9235605 allocs=252446
+    ma2460_test.go:93: MA2460 row mode=pressure rep=2 arm=1 ns=31265249 alloc_bytes=9211020 allocs=252444
+    ma2460_test.go:93: MA2460 row mode=pressure rep=3 arm=1 ns=34285190 alloc_bytes=9211029 allocs=252444
+    ma2460_test.go:93: MA2460 row mode=pressure rep=3 arm=0 ns=33986489 alloc_bytes=9235594 allocs=252446
+    ma2460_test.go:93: MA2460 row mode=pressure rep=4 arm=0 ns=33957041 alloc_bytes=9235594 allocs=252446
+    ma2460_test.go:93: MA2460 row mode=pressure rep=4 arm=1 ns=31869387 alloc_bytes=9211020 allocs=252444
+    ma2460_test.go:93: MA2460 row mode=unique rep=0 arm=0 ns=2270114 alloc_bytes=1689348 allocs=196
+    ma2460_test.go:93: MA2460 row mode=unique rep=0 arm=1 ns=4759345 alloc_bytes=1689288 allocs=196
+    ma2460_test.go:93: MA2460 row mode=unique rep=1 arm=1 ns=1018626 alloc_bytes=1689288 allocs=196
+    ma2460_test.go:93: MA2460 row mode=unique rep=1 arm=0 ns=852928 alloc_bytes=1689288 allocs=196
+    ma2460_test.go:93: MA2460 row mode=unique rep=2 arm=0 ns=818778 alloc_bytes=1689290 allocs=196
+    ma2460_test.go:93: MA2460 row mode=unique rep=2 arm=1 ns=859878 alloc_bytes=1689292 allocs=196
+    ma2460_test.go:93: MA2460 row mode=unique rep=3 arm=1 ns=762346 alloc_bytes=1689288 allocs=196
+    ma2460_test.go:93: MA2460 row mode=unique rep=3 arm=0 ns=768177 alloc_bytes=1689289 allocs=196
+    ma2460_test.go:93: MA2460 row mode=unique rep=4 arm=0 ns=748932 alloc_bytes=1689288 allocs=196
+    ma2460_test.go:93: MA2460 row mode=unique rep=4 arm=1 ns=1093755 alloc_bytes=1689290 allocs=196
+--- PASS: TestMA2460PairedPlanner (4.36s)
+PASS
+ok  	zeros3	4.366s

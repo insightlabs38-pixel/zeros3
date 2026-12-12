@@ -1,0 +1,22 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -39961,6 +39961,19 @@
+ 			}
+ 			p.peak = max(p.peak, used)
+ 		}
++		// Every resident has exactly one current next-use record. Bound
++		// stale heap entries even if no byte-budget eviction is needed.
++		if len(far) > 512 && len(far)-len(keptNext) > len(keptNext) {
++			n := 0
++			for _, e := range far {
++				if kept[e.c] >= 0 && keptNext[e.c] == e.next {
++					far[n] = e
++					n++
++				}
++			}
++			far = far[:n]
++			heap.Init(&far)
++		}
+ 	}
+ 	return p
+ }
