@@ -2,7 +2,7 @@
 // (zeros3.calibration/v0, from TestF28Calibrate), workload facts (zeros3.workload/v0) and constraints, and
 // prints a plan (zeros3.plan/v0) of legal actions with predicted costs and provenance. Standard library only.
 //
-//	go run ./f28plan -calib calib.json -workload workload.json -profile balanced
+//	go run . -calib ../../raw/calib/full-1.json -workload workload.example.json -profile balanced
 //
 // The rules are the frozen F28 planner rules (zeros3_f28plan_test.go); nothing here changes a store.
 package main

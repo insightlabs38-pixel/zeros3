@@ -2,13 +2,14 @@
 
 Verdict: a bounded `calibrate -> plan -> apply` loop is worth building, but only for three decisions that the
 data support: the raw-pack compression threshold, the chunk/manifest cache split under one memory budget, and
-maintenance pacing under a CPU quota. A calibrated model chose better than every search method on the held-out
+maintenance pacing under a CPU quota. A calibrated model matched or beat every search method on the held-out
 workload at zero evaluations. Maintenance worker count is the wrong control; duty pacing is the right one.
 Research only: nothing here is qualified for production (no qualification lanes were run).
 
 Inputs: engine research/next 4074ce8c (DF80+DF81), go1.27.5, perf book c880e397229b. Host: 4 vCPU Xeon
-2.1 GHz (sha_ni, avx512f), 15 GiB, ext4, kernel 6.18, cgroup v1. Rules, holdouts, planner and harness were
-frozen in commit 27c78fc3d before any evaluation run (FROZEN.md). Labels: **measured** = timed on this host;
+2.1 GHz (sha_ni, avx512f), 15 GiB, ext4, kernel 6.18, cgroup v1. Rules, holdouts, prices, planner and harness
+were frozen in commit 27c78fc3d before any evaluation run (FROZEN.md); the scoring scripts were written after
+it from those rules, and the harness and planner files are byte-identical to the frozen ones. Labels: **measured** = timed on this host;
 **modeled** = planner arithmetic from calibration; **simulated** = search methods replayed on measured surfaces.
 
 ## What was built (code/)
@@ -37,13 +38,13 @@ or 4 busy neighbours, md5 and pointer chase slow 2-5x: calibrate on a quiet host
 
 ## E1 compression threshold (measured, train 5 + hold 5 reps; raw/e1)
 Cost regret vs the best threshold, median (max). Default 0.25: storage 4.4% (7.3) train, 4.2% (5.6) hold;
-balanced 2.1% / 1.9%; latency infeasible in 10/10 reps (range p99 951 vs 291 us raw, CPU/op 351 vs 139 us).
+balanced 1.9-2.1% train, 1.2-1.9% hold (A/A twins); latency infeasible in 10/10 reps (range p99 951 vs 291 us raw, CPU/op 351 vs 139 us).
 Planner (modeled theta): storage 0.06% / 0.63%; balanced 0.85% / 0.69%; latency chose raw, feasible 3/5 train
 and 4/5 hold. Its misses are A/A tail noise: two identical configs differ up to 10% (train) and 43% (hold) in p99.
 
 ## E2 compression x cache split under 32 MiB (measured surface, 80 configs x 3 reps x 2 sets; raw/e2)
-Moving the 16 MiB manifest share to the chunk cache (16/16 -> 32/0) raised throughput 41% (train, raw) and 45%
-(hold) and cut CPU/op 32-29%; the manifest cache added at most 8%. Compression at 0.25 halves bytes (265 -> 127
+Moving the 16 MiB manifest share to the chunk cache (16/16 -> 32/0) raised throughput 40% (train, raw) and 45%
+(hold) and cut CPU/op 29-32%; the manifest cache added at most 8%. Compression at 0.25 halves bytes (265 -> 127
 MiB) but costs 36-41% throughput at equal cache. Search methods (simulated, 500 seeds, hold regret median/p90):
 - calibrated model, 0 evals: storage 0.00%, balanced 0.65%, latency 0.00%.
 - model + local split search, 6 evals: 0.00/0.00, 0.65/2.1, 0.00/14.1%.
@@ -54,17 +55,17 @@ Caveat: hold A/A noise on CPU/op was 10-13%, so balanced-profile gaps under ~4% 
 rest on bytes (0% A/A) and latency gaps on 9%+ steps.
 
 ## E3 maintenance under open-loop foreground (measured, 1500 GET/s + 50 PUT/s; train 3 + hold 3; raw/e3)
-Workers 1..8 changed pass wall only 2.1-2.9 s. No quota: every plan met GET p99 <= 3x idle; offline default
-w4 within 1%, serve default w2 within 0-3%, frozen auto (3 workers) within 3-6%. Quota 2.0: workers >= 2 broke
-the SLO in all reps (p99 9-12 ms vs 1.5 ms idle); w1 passed 3/3 train, 0/3 hold; frozen auto 2/3, 1/3. Quota
+Workers 1..8 moved pass wall by at most 13% in any regime (2.1-2.9 s without quota). No quota: every plan met GET p99 <= 3x idle; offline default
+w4 within 1%, serve default w2 within 0-3%, frozen auto (3 workers) within 3-6%. Quota 2.0: every plan with 2+
+workers broke the SLO in all reps (p99 7.5-12 ms vs 1.5 ms idle); w1 passed 3/3 train, 0/3 hold; frozen auto 2/3, 1/3. Quota
 1.0: nothing passed (p99 60-65 ms = CFS throttling of the whole process). Exploratory after hold (train only,
 raw/e3x): one worker at 50% duty met the SLO 3/3 at quota 2 for 2x pass time; at quota 1 even 10% duty met it
 1/3. E3 process CPU includes the foreground; E1/E2 maintenance CPU does not.
 
 ## E4 optimizer cost model (modeled only; not run)
-rgDefaultModel prices decoded bytes at 6.4 ns/B and raw bytes at 1.8 ns/B; this host measures about 2.75
-(inflate + sha256) and 0.73. The ratio that drives raw-vs-deflated choices is close (3.6 vs 3.8) but per-record
-vs per-byte (Rec 128 us) shifts about 1.4x. Whether re-fitting changes chosen plans was not measured.
+rgDefaultModel prices decoded bytes at 6.4 ns/B, raw bytes at 1.8 and a record fetch at 128 us; this host
+measures inflate 2.0-3.4 ns/B, sha256 0.73 and a cold record about 39 us. Absolute costs are 2-3x high, while the
+decoded/raw ratio (3.6) sits inside the measured 2.7-4.6. Whether a re-fit changes chosen plans was not measured.
 
 ## Defects found
 - Online maintenance has no threshold knob; offline repack has `-raw-min-benefit`. Latency users can only turn
@@ -92,4 +93,5 @@ authority lanes were not run on it.
 - E2 search methods are simulated on measured surfaces, not run live. Frozen auto worker rule failed under quota.
 - E3x pacing and the f28plan pacing rule were chosen after hold and have no held-out confirmation.
 - F29 cost/policy interfaces and F30 shared object/file/block were not touched.
-- Scoring fix after freeze: score_e2.py coordinate search could loop forever; stop rule added (logic unchanged).
+- score_e2.py's coordinate search could loop forever when no unevaluated neighbour was left; I added a stop
+  rule before scoring. E4 was not run.
