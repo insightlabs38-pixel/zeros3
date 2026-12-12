@@ -1,0 +1,16 @@
+=== RUN   TestMA2028TrackedFileEvictionParity
+    ma2028_test.go:98: MA2028 row files=64 indexed=false burst_victims=29 burst_us=166.76 tail_us=187.99
+    ma2028_test.go:99: MA2028 row files=64 indexed=true burst_victims=29 burst_us=139.66 tail_us=175.91
+    ma2028_test.go:98: MA2028 row files=64 indexed=true burst_victims=29 burst_us=136.61 tail_us=168.93
+    ma2028_test.go:99: MA2028 row files=64 indexed=false burst_victims=29 burst_us=153.07 tail_us=177.08
+    ma2028_test.go:98: MA2028 row files=512 indexed=false burst_victims=253 burst_us=2848.25 tail_us=3426.23
+    ma2028_test.go:99: MA2028 row files=512 indexed=true burst_victims=253 burst_us=2676.82 tail_us=1835.82
+    ma2028_test.go:98: MA2028 row files=512 indexed=true burst_victims=253 burst_us=2159.86 tail_us=2129.85
+    ma2028_test.go:99: MA2028 row files=512 indexed=false burst_victims=253 burst_us=3149.33 tail_us=2382.24
+    ma2028_test.go:98: MA2028 row files=4096 indexed=false burst_victims=2045 burst_us=82410.02 tail_us=45043.06
+    ma2028_test.go:99: MA2028 row files=4096 indexed=true burst_victims=2045 burst_us=17738.77 tail_us=16975.34
+    ma2028_test.go:98: MA2028 row files=4096 indexed=true burst_victims=2045 burst_us=14889.21 tail_us=14647.61
+    ma2028_test.go:99: MA2028 row files=4096 indexed=false burst_victims=2045 burst_us=89806.05 tail_us=46781.46
+--- PASS: TestMA2028TrackedFileEvictionParity (0.89s)
+PASS
+ok  	zeros3	0.892s

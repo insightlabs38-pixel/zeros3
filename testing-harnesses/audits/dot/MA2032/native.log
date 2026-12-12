@@ -1,0 +1,16 @@
+=== RUN   TestMA2032TrackedFileEvictionHitCost
+    ma2032_test.go:62: MA2032 row files=64 reads=16384 indexed=false ns_per_read=6174.70
+    ma2032_test.go:63: MA2032 row files=64 reads=16384 indexed=true ns_per_read=6961.14
+    ma2032_test.go:62: MA2032 row files=64 reads=16384 indexed=true ns_per_read=6785.92
+    ma2032_test.go:63: MA2032 row files=64 reads=16384 indexed=false ns_per_read=6130.58
+    ma2032_test.go:62: MA2032 row files=64 reads=16384 indexed=false ns_per_read=7240.13
+    ma2032_test.go:63: MA2032 row files=64 reads=16384 indexed=true ns_per_read=6613.25
+    ma2032_test.go:62: MA2032 row files=2048 reads=16384 indexed=false ns_per_read=35230.09
+    ma2032_test.go:63: MA2032 row files=2048 reads=16384 indexed=true ns_per_read=14899.91
+    ma2032_test.go:62: MA2032 row files=2048 reads=16384 indexed=true ns_per_read=13964.74
+    ma2032_test.go:63: MA2032 row files=2048 reads=16384 indexed=false ns_per_read=12502.95
+    ma2032_test.go:62: MA2032 row files=2048 reads=16384 indexed=false ns_per_read=14950.53
+    ma2032_test.go:63: MA2032 row files=2048 reads=16384 indexed=true ns_per_read=14761.08
+--- PASS: TestMA2032TrackedFileEvictionHitCost (2.96s)
+PASS
+ok  	zeros3	2.972s
