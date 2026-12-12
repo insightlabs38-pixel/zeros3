@@ -1,0 +1,18 @@
+=== RUN   TestMA2076RetainedFrameReceipts
+=== RUN   TestMA2076RetainedFrameReceipts/curl
+    ma2076_test.go:117: MA2063 signed family=curl file="lib/vtls/openssl.c" applied=2 framed=2 dictionary_frames=8
+=== RUN   TestMA2076RetainedFrameReceipts/nginx
+    ma2076_test.go:117: MA2063 signed family=nginx file="src/http/ngx_http_upstream.c" applied=2 framed=2 dictionary_frames=0
+=== RUN   TestMA2076RetainedFrameReceipts/zstd
+    ma2076_test.go:117: MA2063 signed family=zstd file="lib/compress/zstd_compress.c" applied=2 framed=2 dictionary_frames=11
+=== NAME  TestMA2076RetainedFrameReceipts
+    ma2076_test.go:125: MA2074 row codec=raw decoded=24 book=19060 backing_if_retained=25496 prefix=0 aliased=6 local_retain=16
+    ma2076_test.go:125: MA2074 row codec=deflate decoded=66 book=848666 backing_if_retained=1409088 prefix=0 aliased=66 local_retain=40
+    ma2076_test.go:125: MA2074 row codec=lzrc decoded=0 book=0 backing_if_retained=0 prefix=0 aliased=0 local_retain=0
+    ma2076_test.go:133: MA2076 row matched=56 missing=0 retained_book=498388 retained_backing=832204 peak_body_book=75517 peak_body_backing=132832
+--- PASS: TestMA2076RetainedFrameReceipts (2.33s)
+    --- PASS: TestMA2076RetainedFrameReceipts/curl (1.37s)
+    --- PASS: TestMA2076RetainedFrameReceipts/nginx (0.23s)
+    --- PASS: TestMA2076RetainedFrameReceipts/zstd (0.73s)
+PASS
+ok  	zeros3	2.339s
