@@ -1,0 +1,39 @@
+=== RUN   TestLR596RepackThresholdRetention
+=== RUN   TestLR596RepackThresholdRetention/source=false/repeat=0/threshold=50
+    lr596_test.go:125: LR596 row source=false repeat=0 threshold=50 before=31678464 after=23781376 write=4728364 selected=2 rewritten=2 wall_ns=36254119
+=== RUN   TestLR596RepackThresholdRetention/source=false/repeat=0/threshold=75
+    lr596_test.go:125: LR596 row source=false repeat=0 threshold=75 before=31682560 after=22196224 write=9457584 selected=3 rewritten=3 wall_ns=40516235
+=== RUN   TestLR596RepackThresholdRetention/source=false/repeat=0/threshold=90
+    lr596_test.go:125: LR596 row source=false repeat=0 threshold=90 before=31682560 after=21401600 write=14974886 selected=4 rewritten=4 wall_ns=63281809
+=== RUN   TestLR596RepackThresholdRetention/source=false/repeat=1/threshold=75
+    lr596_test.go:125: LR596 row source=false repeat=1 threshold=75 before=31682560 after=22196224 write=9457584 selected=3 rewritten=3 wall_ns=34941853
+=== RUN   TestLR596RepackThresholdRetention/source=false/repeat=1/threshold=90
+    lr596_test.go:125: LR596 row source=false repeat=1 threshold=90 before=31682560 after=21401600 write=14974886 selected=4 rewritten=4 wall_ns=73401296
+=== RUN   TestLR596RepackThresholdRetention/source=false/repeat=1/threshold=50
+    lr596_test.go:125: LR596 row source=false repeat=1 threshold=50 before=31682560 after=23785472 write=4728364 selected=2 rewritten=2 wall_ns=22404895
+=== RUN   TestLR596RepackThresholdRetention/source=true/repeat=0/threshold=50
+    lr596_test.go:125: LR596 row source=true repeat=0 threshold=50 before=27103232 after=20021248 write=2372088 selected=2 rewritten=2 wall_ns=10540834
+=== RUN   TestLR596RepackThresholdRetention/source=true/repeat=0/threshold=75
+    lr596_test.go:125: LR596 row source=true repeat=0 threshold=75 before=27107328 after=16580608 write=7921534 selected=4 rewritten=4 wall_ns=34118176
+=== RUN   TestLR596RepackThresholdRetention/source=true/repeat=0/threshold=90
+    lr596_test.go:125: LR596 row source=true repeat=0 threshold=90 before=27107328 after=16580608 write=7921534 selected=4 rewritten=4 wall_ns=64407208
+=== RUN   TestLR596RepackThresholdRetention/source=true/repeat=1/threshold=75
+    lr596_test.go:125: LR596 row source=true repeat=1 threshold=75 before=27103232 after=16576512 write=7921534 selected=4 rewritten=4 wall_ns=43229265
+=== RUN   TestLR596RepackThresholdRetention/source=true/repeat=1/threshold=90
+    lr596_test.go:125: LR596 row source=true repeat=1 threshold=90 before=27107328 after=16580608 write=7921534 selected=4 rewritten=4 wall_ns=150941281
+=== RUN   TestLR596RepackThresholdRetention/source=true/repeat=1/threshold=50
+    lr596_test.go:125: LR596 row source=true repeat=1 threshold=50 before=27103232 after=20021248 write=2372088 selected=2 rewritten=2 wall_ns=11490751
+--- PASS: TestLR596RepackThresholdRetention (5.34s)
+    --- PASS: TestLR596RepackThresholdRetention/source=false/repeat=0/threshold=50 (0.45s)
+    --- PASS: TestLR596RepackThresholdRetention/source=false/repeat=0/threshold=75 (0.39s)
+    --- PASS: TestLR596RepackThresholdRetention/source=false/repeat=0/threshold=90 (0.42s)
+    --- PASS: TestLR596RepackThresholdRetention/source=false/repeat=1/threshold=75 (0.40s)
+    --- PASS: TestLR596RepackThresholdRetention/source=false/repeat=1/threshold=90 (0.62s)
+    --- PASS: TestLR596RepackThresholdRetention/source=false/repeat=1/threshold=50 (0.39s)
+    --- PASS: TestLR596RepackThresholdRetention/source=true/repeat=0/threshold=50 (0.30s)
+    --- PASS: TestLR596RepackThresholdRetention/source=true/repeat=0/threshold=75 (0.31s)
+    --- PASS: TestLR596RepackThresholdRetention/source=true/repeat=0/threshold=90 (0.47s)
+    --- PASS: TestLR596RepackThresholdRetention/source=true/repeat=1/threshold=75 (0.60s)
+    --- PASS: TestLR596RepackThresholdRetention/source=true/repeat=1/threshold=90 (0.46s)
+    --- PASS: TestLR596RepackThresholdRetention/source=true/repeat=1/threshold=50 (0.49s)
+PASS
