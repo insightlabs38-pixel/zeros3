@@ -22,3 +22,8 @@ for k,rows in sorted(g.items()):
     def ratio(y):return f'{median(a/b for a,b in zip(v,y)):.3f}' if all(y) else f'abs{median(v):g}/{median(y):g}'
     stats.append(f+'='+ratio(get(0))+';'+ratio(get(2)))
    print(f' waves={ws.start}-{ws.stop-1} arm={m}',*stats)
+ print(' combined / borrow-only across five waves')
+ for f in ('gets','bytes','index_hits','alloc','allocs','cpu','wall'):
+  a=[sum(int(rows[r,4,w][f]) for w in range(5)) for r in range(3)]
+  b=[sum(int(rows[r,3,w][f]) for w in range(5)) for r in range(3)]
+  print(f, f'{median(x/y for x,y in zip(a,b)):.3f}' if all(b) else f'abs{median(a):g}/{median(b):g}')

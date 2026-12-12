@@ -1,0 +1,7 @@
+# MA2343: interaction between verified borrowing and compact/index LRU
+
+Five arms on the pinned DF82/83 source: stock A/A, compact directory plus linked LRU, clean borrowing alone, and their combination. Two release-derived offload fixtures, eight clients at 1 Gbit/s loopback, 8 MiB decoded cache, 0 or 2,048 preloaded verified aliases. Repeated and rotated 4 KiB plus whole controls, reset per trace. All 43,200 signed statuses, headers and bodies matched and per-shard charged bytes stayed bounded.
+
+Borrowing alone saved 10–20% in remote bytes on repeated 4 KiB traces; adding the index changes did not save additional bytes. Borrowing cut counted sidecar-cache hits roughly 36–48% in these traces, reducing the work the index changes could speed up. At high preloaded cardinality, the combination's repeated wall time against borrowing alone improved ~11% on zstd but worsened ~12% on nginx. No additive claim or blanket recommendation. In the zero-seed nginx whole control, combination CPU was ~76–82% higher than both stocks, concentrated in the first wave; warm CPU was only ~2–4% higher. Network and output remained equal. MA2346 repeats this slip with seven paired cold runs and scheduler/fault counters before selecting a combined patch.
+
+Restore raw log by concatenating gzip/base64 parts in order, decoding and gunzipping before checking SHA. Run `bash ma2343/run.sh` with the pinned base and prior published generators, then `python3 ma2343/analyze.py ma2343/raw/native.log`. The standalone patches remain independently qualified.
