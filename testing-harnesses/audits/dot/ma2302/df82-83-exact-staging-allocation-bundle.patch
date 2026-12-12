@@ -1,0 +1,170 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -13329,11 +13329,7 @@
+ }
+ 
+ func newPackCompressor() *packCompressor {
+-	fw, err := flate.NewWriter(io.Discard, packDeflateLevel)
+-	if err != nil {
+-		panic(err)
+-	}
+-	return &packCompressor{fw: fw}
++	return &packCompressor{}
+ }
+ 
+ // encode returns the payload and codec to store for data. The result
+@@ -13391,6 +13387,14 @@
+ 		}
+ 		return c.out.b, packCodecDeflate
+ 	}
++	// Preset and small-record coding do not need the independent writer.
++	if c.fw == nil {
++		fw, err := flate.NewWriter(io.Discard, packDeflateLevel)
++		if err != nil {
++			panic(err)
++		}
++		c.fw = fw
++	}
+ 	c.fw.Reset(&c.out)
+ 	if _, err := c.fw.Write(data); err != nil {
+ 		return data, packCodecRaw
+@@ -41094,35 +41098,49 @@
+ )
+ 
+ func chooseSmallRecordContext(batch []compactCandidate, read func([32]byte) ([]byte, error), comp *packCompressor) *packDict {
+-	small := make([]compactCandidate, 0, len(batch))
++	// Count the two eligible subsequences, then select the same evenly
++	// spaced ordinals as indexed slices would. No descriptor copy is needed.
++	nSmall, nTrain := 0, 0
+ 	for _, c := range batch {
+-		if c.size > 0 && c.size <= packPresetMaxRecord {
+-			small = append(small, c)
++		if c.size <= 0 || c.size > packPresetMaxRecord {
++			continue
+ 		}
+-	}
+-	if len(small) < smallContextMinRecords {
+-		return nil
+-	}
+-	// Split by digest, not position: batches interleave kinds (a chunk, its manifest).
+-	train, held := make([]compactCandidate, 0, len(small)/2+1), make([]compactCandidate, 0, len(small)/2+1)
+-	for _, c := range small {
++		nSmall++
+ 		if c.sum[31]&1 == 0 {
+-			train = append(train, c)
+-		} else {
+-			held = append(held, c)
++			nTrain++
+ 		}
+ 	}
+-	sample := func(from []compactCandidate, k int) [][]byte {
+-		k = min(k, len(from))
++	if nSmall < smallContextMinRecords {
++		return nil
++	}
++	sample := func(n, k int, side byte) [][]byte {
++		k = min(n, k)
+ 		out := make([][]byte, 0, k)
+-		for i := range k {
+-			if data, err := read(from[i*len(from)/k].sum); err == nil {
+-				out = append(out, data)
++		if k == 0 {
++			return out
++		}
++		ordinal, i, next := 0, 0, 0
++		for _, c := range batch {
++			if c.size <= 0 || c.size > packPresetMaxRecord || c.sum[31]&1 != side {
++				continue
+ 			}
++			if ordinal == next {
++				// A failed read still consumes its original sample ordinal.
++				if data, err := read(c.sum); err == nil {
++					out = append(out, data)
++				}
++				i++
++				if i == k {
++					break
++				}
++				next = i * n / k
++			}
++			ordinal++
+ 		}
+ 		return out
+ 	}
+-	data := coverPackDict(sample(train, smallContextSample), smallContextBytes)
++
++	data := coverPackDict(sample(nTrain, smallContextSample, 0), smallContextBytes)
+ 	if data == nil {
+ 		return nil
+ 	}
+@@ -41131,7 +41149,7 @@
+ 	if slices.ContainsFunc(batch, func(c compactCandidate) bool { return c.sum == d.sha || c.sum == d.copySHA }) {
+ 		return nil // a pack names each digest once
+ 	}
+-	plains := sample(held, smallContextPrice)
++	plains := sample(nSmall-nTrain, smallContextPrice, 1)
+ 	comp.blk = d
+ 	saved := 0
+ 	for _, p := range plains {
+@@ -41144,7 +41162,7 @@
+ 	// The held-out records are an unbiased sample of the batch's small records;
+ 	// the estimate must repay both stored copies with a quarter to spare.
+ 	cost := int64(len(data) + len(copied) + 2*packRecordBytes)
+-	if len(plains) == 0 || int64(saved)*int64(len(small))*4 <= 5*cost*int64(len(plains)) {
++	if len(plains) == 0 || int64(saved)*int64(nSmall)*4 <= 5*cost*int64(len(plains)) {
+ 		return nil
+ 	}
+ 	return d
+@@ -41306,10 +41324,10 @@
+ 
+ // stagedRecord is one record a worker has read, verified and encoded.
+ type stagedRecord struct {
+-	data, payload []byte
+-	codec         byte
+-	err           error
+-	logical       int // len(data), or of the data a transported payload holds (DF46)
++	payload []byte
++	codec   byte
++	err     error
++	logical int // len(data), or of the data a transported payload holds (DF46)
+ }
+ 
+ // stageRecordsParallel fills b with the records of batch in batch order, as the
+@@ -41350,13 +41368,14 @@
+ 				r.payload, r.codec, r.logical = payload, codec, logical
+ 				return
+ 			}
+-			r.data, r.err = read(batch[lo+k].sum)
++			data, err := read(batch[lo+k].sum)
++			r.err = err
+ 			if r.err != nil {
+ 				return
+ 			}
+ 
+-			r.logical = len(r.data)
+-			payload, codec := comp.encode(r.data)
++			r.logical = len(data)
++			payload, codec := comp.encode(data)
+ 			if codec != packCodecRaw {
+ 				payload = bytes.Clone(payload) // the encoder reuses its buffer
+ 			}
+@@ -107535,8 +107554,8 @@
+ 	'K': "",
+ 	'L': "",
+ 	'N': "",
+-	'O': "3539398100b78bb5dbe33db385e4a0b97d40e2033ad350c1a6debe8122edfa2f",
+-	'P': "3539398100b78bb5dbe33db385e4a0b97d40e2033ad350c1a6debe8122edfa2f",
++	'O': "58538a4c001bd7a33d8efcbae6671a89b9fa2534f99074f3b6e7e5183844ca73",
++	'P': "58538a4c001bd7a33d8efcbae6671a89b9fa2534f99074f3b6e7e5183844ca73",
+ 	'R': "2a0e74e62ceb332ec670bd7f2025cc0e82cc14d6bb39e7d9470d81f9f6b73023",
+ 	'S': "98a6beacf36dad0c3482f60cd644ea45f5f009f03af7dfd6287a2c6e631cbd8d",
+ }
+@@ -107547,7 +107566,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "20bdaf881ac64920ae74da7e42ae95c93b6faee6f4f60e5071396949181a4894"
++const rgProducerSource = "1e950e5800963d1d560e156877e4bd5ecea4aa72228aea2624a2c7e0d6f7ad47"
+ 
+ // END rgProducerSource
+ 
