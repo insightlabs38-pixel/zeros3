@@ -1,0 +1,64 @@
+=== RUN   TestMA2300WholeRepackSparseCover
+=== RUN   TestMA2300WholeRepackSparseCover/small-only
+    ma2300_test.go:148: MA2300 row lane=small-only rep=0 mode=0 cpu=88402000 wall=58173034 alloc=22351976 cover_slots=0 preset=2560 deflate=0 bytes=408838 packs=1
+    ma2300_test.go:148: MA2300 row lane=small-only rep=0 mode=1 cpu=69899000 wall=45673192 alloc=20328768 cover_slots=131072 preset=2560 deflate=0 bytes=408838 packs=1
+    ma2300_test.go:148: MA2300 row lane=small-only rep=0 mode=2 cpu=81027000 wall=50964922 alloc=22659280 cover_slots=0 preset=2560 deflate=0 bytes=408838 packs=1
+    ma2300_test.go:148: MA2300 row lane=small-only rep=1 mode=1 cpu=71757000 wall=45375870 alloc=20332888 cover_slots=131072 preset=2560 deflate=0 bytes=408838 packs=1
+    ma2300_test.go:148: MA2300 row lane=small-only rep=1 mode=2 cpu=73987000 wall=47739287 alloc=22736280 cover_slots=0 preset=2560 deflate=0 bytes=408838 packs=1
+    ma2300_test.go:148: MA2300 row lane=small-only rep=1 mode=0 cpu=67805000 wall=44563301 alloc=22693280 cover_slots=0 preset=2560 deflate=0 bytes=408838 packs=1
+    ma2300_test.go:148: MA2300 row lane=small-only rep=2 mode=2 cpu=70227000 wall=44217307 alloc=22656192 cover_slots=0 preset=2560 deflate=0 bytes=408838 packs=1
+    ma2300_test.go:148: MA2300 row lane=small-only rep=2 mode=0 cpu=91804000 wall=60570146 alloc=22357952 cover_slots=0 preset=2560 deflate=0 bytes=408838 packs=1
+    ma2300_test.go:148: MA2300 row lane=small-only rep=2 mode=1 cpu=69387000 wall=44660920 alloc=20341576 cover_slots=131072 preset=2560 deflate=0 bytes=408838 packs=1
+    ma2300_test.go:148: MA2300 row lane=small-only rep=3 mode=0 cpu=71979000 wall=47430634 alloc=22671160 cover_slots=0 preset=2560 deflate=0 bytes=408838 packs=1
+    ma2300_test.go:148: MA2300 row lane=small-only rep=3 mode=1 cpu=62856000 wall=41092427 alloc=20318664 cover_slots=131072 preset=2560 deflate=0 bytes=408838 packs=1
+    ma2300_test.go:148: MA2300 row lane=small-only rep=3 mode=2 cpu=69146000 wall=45009045 alloc=22657160 cover_slots=0 preset=2560 deflate=0 bytes=408838 packs=1
+    ma2300_test.go:148: MA2300 row lane=small-only rep=4 mode=1 cpu=69830000 wall=45073832 alloc=20323592 cover_slots=131072 preset=2560 deflate=0 bytes=408838 packs=1
+    ma2300_test.go:148: MA2300 row lane=small-only rep=4 mode=2 cpu=72539000 wall=45932251 alloc=22659856 cover_slots=0 preset=2560 deflate=0 bytes=408838 packs=1
+    ma2300_test.go:148: MA2300 row lane=small-only rep=4 mode=0 cpu=64764000 wall=42266044 alloc=22653720 cover_slots=0 preset=2560 deflate=0 bytes=408838 packs=1
+    ma2300_test.go:148: MA2300 row lane=small-only rep=5 mode=2 cpu=72262000 wall=46713057 alloc=22703048 cover_slots=0 preset=2560 deflate=0 bytes=408838 packs=1
+    ma2300_test.go:148: MA2300 row lane=small-only rep=5 mode=0 cpu=75173000 wall=49045950 alloc=22668760 cover_slots=0 preset=2560 deflate=0 bytes=408838 packs=1
+    ma2300_test.go:148: MA2300 row lane=small-only rep=5 mode=1 cpu=62549000 wall=41086647 alloc=20333832 cover_slots=131072 preset=2560 deflate=0 bytes=408838 packs=1
+=== RUN   TestMA2300WholeRepackSparseCover/nginx-1.28.3.tar.gz
+    ma2300_test.go:148: MA2300 row lane=nginx-1.28.3.tar.gz rep=0 mode=0 cpu=765745000 wall=567247478 alloc=41619992 cover_slots=0 preset=2571 deflate=173 bytes=1483521 packs=6
+    ma2300_test.go:148: MA2300 row lane=nginx-1.28.3.tar.gz rep=0 mode=1 cpu=180592000 wall=131598140 alloc=38679568 cover_slots=131072 preset=2571 deflate=173 bytes=1483521 packs=6
+    ma2300_test.go:148: MA2300 row lane=nginx-1.28.3.tar.gz rep=0 mode=2 cpu=158351000 wall=117184904 alloc=41832952 cover_slots=0 preset=2571 deflate=173 bytes=1483521 packs=6
+    ma2300_test.go:148: MA2300 row lane=nginx-1.28.3.tar.gz rep=1 mode=1 cpu=152865000 wall=116221953 alloc=38689064 cover_slots=131072 preset=2571 deflate=173 bytes=1483521 packs=6
+    ma2300_test.go:148: MA2300 row lane=nginx-1.28.3.tar.gz rep=1 mode=2 cpu=151162000 wall=115606730 alloc=41857200 cover_slots=0 preset=2571 deflate=173 bytes=1483521 packs=6
+    ma2300_test.go:148: MA2300 row lane=nginx-1.28.3.tar.gz rep=1 mode=0 cpu=150260000 wall=114907106 alloc=41836968 cover_slots=0 preset=2571 deflate=173 bytes=1483521 packs=6
+    ma2300_test.go:148: MA2300 row lane=nginx-1.28.3.tar.gz rep=2 mode=2 cpu=159252000 wall=120512761 alloc=41848936 cover_slots=0 preset=2571 deflate=173 bytes=1483521 packs=6
+    ma2300_test.go:148: MA2300 row lane=nginx-1.28.3.tar.gz rep=2 mode=0 cpu=155156000 wall=116777279 alloc=41836616 cover_slots=0 preset=2571 deflate=173 bytes=1483521 packs=6
+    ma2300_test.go:148: MA2300 row lane=nginx-1.28.3.tar.gz rep=2 mode=1 cpu=157392000 wall=122269142 alloc=38689336 cover_slots=131072 preset=2571 deflate=173 bytes=1483521 packs=6
+    ma2300_test.go:148: MA2300 row lane=nginx-1.28.3.tar.gz rep=3 mode=0 cpu=155218000 wall=116390552 alloc=41822640 cover_slots=0 preset=2571 deflate=173 bytes=1483521 packs=6
+    ma2300_test.go:148: MA2300 row lane=nginx-1.28.3.tar.gz rep=3 mode=1 cpu=164814000 wall=119246295 alloc=38700872 cover_slots=131072 preset=2571 deflate=173 bytes=1483521 packs=6
+    ma2300_test.go:148: MA2300 row lane=nginx-1.28.3.tar.gz rep=3 mode=2 cpu=174175000 wall=133245702 alloc=41841256 cover_slots=0 preset=2571 deflate=173 bytes=1483521 packs=6
+    ma2300_test.go:148: MA2300 row lane=nginx-1.28.3.tar.gz rep=4 mode=1 cpu=143044000 wall=109265159 alloc=38681792 cover_slots=131072 preset=2571 deflate=173 bytes=1483521 packs=6
+    ma2300_test.go:148: MA2300 row lane=nginx-1.28.3.tar.gz rep=4 mode=2 cpu=150355000 wall=114864209 alloc=41831336 cover_slots=0 preset=2571 deflate=173 bytes=1483521 packs=6
+    ma2300_test.go:148: MA2300 row lane=nginx-1.28.3.tar.gz rep=4 mode=0 cpu=693568000 wall=474260419 alloc=41829720 cover_slots=0 preset=2571 deflate=173 bytes=1483521 packs=6
+    ma2300_test.go:148: MA2300 row lane=nginx-1.28.3.tar.gz rep=5 mode=2 cpu=184402000 wall=143362197 alloc=41865928 cover_slots=0 preset=2571 deflate=173 bytes=1483521 packs=6
+    ma2300_test.go:148: MA2300 row lane=nginx-1.28.3.tar.gz rep=5 mode=0 cpu=157268000 wall=117675235 alloc=41883280 cover_slots=0 preset=2571 deflate=173 bytes=1483521 packs=6
+    ma2300_test.go:148: MA2300 row lane=nginx-1.28.3.tar.gz rep=5 mode=1 cpu=168308000 wall=125673019 alloc=38692968 cover_slots=131072 preset=2571 deflate=173 bytes=1483521 packs=6
+=== RUN   TestMA2300WholeRepackSparseCover/curl-8.17.0.tar.gz
+    ma2300_test.go:148: MA2300 row lane=curl-8.17.0.tar.gz rep=0 mode=0 cpu=147154000 wall=113694269 alloc=42277688 cover_slots=0 preset=2573 deflate=171 bytes=1658938 packs=6
+    ma2300_test.go:148: MA2300 row lane=curl-8.17.0.tar.gz rep=0 mode=1 cpu=147621000 wall=113612065 alloc=39137872 cover_slots=131072 preset=2573 deflate=171 bytes=1658938 packs=6
+    ma2300_test.go:148: MA2300 row lane=curl-8.17.0.tar.gz rep=0 mode=2 cpu=153445000 wall=118354209 alloc=42259752 cover_slots=0 preset=2573 deflate=171 bytes=1658938 packs=6
+    ma2300_test.go:148: MA2300 row lane=curl-8.17.0.tar.gz rep=1 mode=1 cpu=147691000 wall=115711855 alloc=38331912 cover_slots=131072 preset=2573 deflate=171 bytes=1658938 packs=6
+    ma2300_test.go:148: MA2300 row lane=curl-8.17.0.tar.gz rep=1 mode=2 cpu=150086000 wall=115380352 alloc=41727152 cover_slots=0 preset=2573 deflate=171 bytes=1658938 packs=6
+    ma2300_test.go:148: MA2300 row lane=curl-8.17.0.tar.gz rep=1 mode=0 cpu=145520000 wall=113921938 alloc=41753680 cover_slots=0 preset=2573 deflate=171 bytes=1658938 packs=6
+    ma2300_test.go:148: MA2300 row lane=curl-8.17.0.tar.gz rep=2 mode=2 cpu=148528000 wall=115263409 alloc=41745304 cover_slots=0 preset=2573 deflate=171 bytes=1658938 packs=6
+    ma2300_test.go:148: MA2300 row lane=curl-8.17.0.tar.gz rep=2 mode=0 cpu=171472000 wall=135971691 alloc=41741864 cover_slots=0 preset=2573 deflate=171 bytes=1658938 packs=6
+    ma2300_test.go:148: MA2300 row lane=curl-8.17.0.tar.gz rep=2 mode=1 cpu=140835000 wall=109909881 alloc=38595144 cover_slots=131072 preset=2573 deflate=171 bytes=1658938 packs=6
+    ma2300_test.go:148: MA2300 row lane=curl-8.17.0.tar.gz rep=3 mode=0 cpu=147309000 wall=114097011 alloc=41739000 cover_slots=0 preset=2573 deflate=171 bytes=1658938 packs=6
+    ma2300_test.go:148: MA2300 row lane=curl-8.17.0.tar.gz rep=3 mode=1 cpu=305342000 wall=202135291 alloc=38589640 cover_slots=131072 preset=2573 deflate=171 bytes=1658938 packs=6
+    ma2300_test.go:148: MA2300 row lane=curl-8.17.0.tar.gz rep=3 mode=2 cpu=485811000 wall=368293463 alloc=41467840 cover_slots=0 preset=2573 deflate=171 bytes=1658938 packs=6
+    ma2300_test.go:148: MA2300 row lane=curl-8.17.0.tar.gz rep=4 mode=1 cpu=160564000 wall=119893218 alloc=38331384 cover_slots=131072 preset=2573 deflate=171 bytes=1658938 packs=6
+    ma2300_test.go:148: MA2300 row lane=curl-8.17.0.tar.gz rep=4 mode=2 cpu=152681000 wall=116254353 alloc=41748064 cover_slots=0 preset=2573 deflate=171 bytes=1658938 packs=6
+    ma2300_test.go:148: MA2300 row lane=curl-8.17.0.tar.gz rep=4 mode=0 cpu=162617000 wall=125519979 alloc=41739656 cover_slots=0 preset=2573 deflate=171 bytes=1658938 packs=6
+    ma2300_test.go:148: MA2300 row lane=curl-8.17.0.tar.gz rep=5 mode=2 cpu=162371000 wall=121809596 alloc=41742392 cover_slots=0 preset=2573 deflate=171 bytes=1658938 packs=6
+    ma2300_test.go:148: MA2300 row lane=curl-8.17.0.tar.gz rep=5 mode=0 cpu=146688000 wall=114001538 alloc=41479640 cover_slots=0 preset=2573 deflate=171 bytes=1658938 packs=6
+    ma2300_test.go:148: MA2300 row lane=curl-8.17.0.tar.gz rep=5 mode=1 cpu=150495000 wall=113975137 alloc=38340496 cover_slots=131072 preset=2573 deflate=171 bytes=1658938 packs=6
+--- PASS: TestMA2300WholeRepackSparseCover (7.43s)
+    --- PASS: TestMA2300WholeRepackSparseCover/small-only (1.00s)
+    --- PASS: TestMA2300WholeRepackSparseCover/nginx-1.28.3.tar.gz (3.41s)
+    --- PASS: TestMA2300WholeRepackSparseCover/curl-8.17.0.tar.gz (2.97s)
+PASS
+ok  	zeros3	7.444s
