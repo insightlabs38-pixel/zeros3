@@ -37,6 +37,8 @@ export AUDIT_INPUT_KEY="$(go version);$(sha256sum zeros3.go ma2410_test.go ma241
 run_phase focus ../raw/focus.log go test -short -v -run '^Test(MA2410PartPagePreservesOrder|MA2411ExactCursorFilter|ListParts_Pagination(|_InvalidQueryValues|_RestartThenPaginate|_OverwrittenPartNoDuplicate)|ListMultipartUploads_(Pagination_(Matrix|SameKeyMultipleUploadIDs_PageSplit|CommonPrefixBoundary|RestartStableOrdering)|Scale_1200Traversal)|Multipart_Concurrency_DifferentPartNumbersAllSurvive|DF45ProducerIdentity)$' -count=1 -timeout=250s
 run_phase race ../raw/race.log go test -race -short -v -run '^Test(MA2410PartPagePreservesOrder|MA2411ExactCursorFilter|ListParts_Pagination_OverwrittenPartNoDuplicate|ListMultipartUploads_Pagination_CommonPrefixBoundary|Multipart_Concurrency_DifferentPartNumbersAllSurvive)$' -count=1 -timeout=150s
 run_phase pair-bench ../raw/pair-bench.log go test -short -run '^$' -bench '^BenchmarkMA2414Clean(Part|Upload)Page$' -benchmem -benchtime=90ms -count=5 -timeout=180s
+grep -q '^BenchmarkMA2414CleanPartPage/' ../raw/pair-bench.log
+grep -q '^BenchmarkMA2414CleanUploadPage/' ../raw/pair-bench.log
 for arch in amd64 arm64; do
  audit_linux_build_phase "$arch" "../raw/build-$arch.log"
 done

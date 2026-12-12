@@ -20,7 +20,7 @@ gofmt -w ma2412/src/{zeros3,ma2412_test}.go
 cd ma2412/src
 export LR631_CORPUS="$PWD/../../lr621/corpus"
 export AUDIT_INPUT_KEY="$(go version);$(sha256sum zeros3.go ma2412_test.go);$GOMAXPROCS"
-run_phase full ../raw/native.log go test -short -v -run '^TestMA2412(UploadListExact|SignedUploadList)$' -count=1 -timeout=320s
+run_phase full ../raw/native.log go test -short -v -run '^TestMA2412(UploadFrontPageExact|SignedUploadFrontPage)$' -count=1 -timeout=320s
 grep -q '^--- PASS: TestMA2412UploadFrontPageExact' ../raw/native.log
 grep -q '^--- PASS: TestMA2412SignedUploadFrontPage' ../raw/native.log
 run_phase bytes ../raw/bench.log go test -short -run '^$' -bench '^BenchmarkMA2412UploadFrontPage$' -benchmem -benchtime=80ms -count=5 -timeout=180s
