@@ -1,0 +1,44 @@
+=== RUN   TestMA2290ContextScratchLifecycle
+=== RUN   TestMA2290ContextScratchLifecycle/cold
+    ma2290_test.go:83: MA2290 row lane=cold rep=0 mode=0 contexts=1 alloc=4730384 cpu=13182000 retained=259136
+    ma2290_test.go:83: MA2290 row lane=cold rep=0 mode=1 contexts=1 alloc=4730384 cpu=11031000 retained=4453864
+    ma2290_test.go:83: MA2290 row lane=cold rep=0 mode=2 contexts=1 alloc=4730384 cpu=10443000 retained=259560
+    ma2290_test.go:83: MA2290 row lane=cold rep=1 mode=1 contexts=1 alloc=4730384 cpu=11431000 retained=4453864
+    ma2290_test.go:83: MA2290 row lane=cold rep=1 mode=2 contexts=1 alloc=4730384 cpu=10094000 retained=259560
+    ma2290_test.go:83: MA2290 row lane=cold rep=1 mode=0 contexts=1 alloc=4730384 cpu=13751000 retained=259560
+    ma2290_test.go:83: MA2290 row lane=cold rep=2 mode=2 contexts=1 alloc=4730384 cpu=13174000 retained=259560
+    ma2290_test.go:83: MA2290 row lane=cold rep=2 mode=0 contexts=1 alloc=4730384 cpu=11165000 retained=259560
+    ma2290_test.go:83: MA2290 row lane=cold rep=2 mode=1 contexts=1 alloc=4730384 cpu=18283000 retained=4453864
+    ma2290_test.go:83: MA2290 row lane=cold rep=3 mode=0 contexts=1 alloc=4730384 cpu=10626000 retained=259560
+    ma2290_test.go:83: MA2290 row lane=cold rep=3 mode=1 contexts=1 alloc=4730384 cpu=12683000 retained=4453864
+    ma2290_test.go:83: MA2290 row lane=cold rep=3 mode=2 contexts=1 alloc=4730384 cpu=10826000 retained=259560
+    ma2290_test.go:83: MA2290 row lane=cold rep=4 mode=1 contexts=1 alloc=4730384 cpu=14515000 retained=4453864
+    ma2290_test.go:83: MA2290 row lane=cold rep=4 mode=2 contexts=1 alloc=4730384 cpu=10651000 retained=259560
+    ma2290_test.go:83: MA2290 row lane=cold rep=4 mode=0 contexts=1 alloc=4730384 cpu=13094000 retained=259560
+    ma2290_test.go:83: MA2290 row lane=cold rep=5 mode=2 contexts=1 alloc=4730384 cpu=12588000 retained=259560
+    ma2290_test.go:83: MA2290 row lane=cold rep=5 mode=0 contexts=1 alloc=4730384 cpu=12888000 retained=259560
+    ma2290_test.go:83: MA2290 row lane=cold rep=5 mode=1 contexts=1 alloc=4730384 cpu=13825000 retained=4453864
+=== RUN   TestMA2290ContextScratchLifecycle/warm
+    ma2290_test.go:83: MA2290 row lane=warm rep=0 mode=0 contexts=12 alloc=56025408 cpu=125051000 retained=259552
+    ma2290_test.go:83: MA2290 row lane=warm rep=0 mode=1 contexts=12 alloc=9888064 cpu=121723000 retained=4454216
+    ma2290_test.go:83: MA2290 row lane=warm rep=0 mode=2 contexts=12 alloc=56025408 cpu=124660000 retained=259912
+    ma2290_test.go:83: MA2290 row lane=warm rep=1 mode=1 contexts=12 alloc=9888064 cpu=121867000 retained=4454216
+    ma2290_test.go:83: MA2290 row lane=warm rep=1 mode=2 contexts=12 alloc=56025408 cpu=140307000 retained=259912
+    ma2290_test.go:83: MA2290 row lane=warm rep=1 mode=0 contexts=12 alloc=56025408 cpu=126850000 retained=259912
+    ma2290_test.go:83: MA2290 row lane=warm rep=2 mode=2 contexts=12 alloc=56025408 cpu=720199000 retained=259912
+    ma2290_test.go:83: MA2290 row lane=warm rep=2 mode=0 contexts=12 alloc=56025408 cpu=149899000 retained=259912
+    ma2290_test.go:83: MA2290 row lane=warm rep=2 mode=1 contexts=12 alloc=9888064 cpu=119449000 retained=4454216
+    ma2290_test.go:83: MA2290 row lane=warm rep=3 mode=0 contexts=12 alloc=56025408 cpu=192366000 retained=259912
+    ma2290_test.go:83: MA2290 row lane=warm rep=3 mode=1 contexts=12 alloc=9888064 cpu=134993000 retained=4454216
+    ma2290_test.go:83: MA2290 row lane=warm rep=3 mode=2 contexts=12 alloc=56030984 cpu=133653000 retained=265488
+    ma2290_test.go:83: MA2290 row lane=warm rep=4 mode=1 contexts=12 alloc=9888064 cpu=118675000 retained=4454216
+    ma2290_test.go:83: MA2290 row lane=warm rep=4 mode=2 contexts=12 alloc=56025408 cpu=122227000 retained=259912
+    ma2290_test.go:83: MA2290 row lane=warm rep=4 mode=0 contexts=12 alloc=56025408 cpu=127043000 retained=259912
+    ma2290_test.go:83: MA2290 row lane=warm rep=5 mode=2 contexts=12 alloc=56025408 cpu=119404000 retained=259912
+    ma2290_test.go:83: MA2290 row lane=warm rep=5 mode=0 contexts=12 alloc=56025408 cpu=136383000 retained=259912
+    ma2290_test.go:83: MA2290 row lane=warm rep=5 mode=1 contexts=12 alloc=9888064 cpu=122175000 retained=4454216
+--- PASS: TestMA2290ContextScratchLifecycle (3.12s)
+    --- PASS: TestMA2290ContextScratchLifecycle/cold (0.23s)
+    --- PASS: TestMA2290ContextScratchLifecycle/warm (2.72s)
+PASS
+ok  	zeros3	3.130s
