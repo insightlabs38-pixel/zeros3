@@ -1,0 +1,50 @@
+=== RUN   TestMA2122FullSealedOpen
+=== RUN   TestMA2122FullSealedOpen/short
+    ma2122_test.go:84: MA2122 row case=short rep=0 mode=0 opens=8 alloc=37232616 cpu=16027000 wall=10357915
+    ma2122_test.go:84: MA2122 row case=short rep=0 mode=1 opens=8 alloc=20419632 cpu=17989000 wall=12815079
+    ma2122_test.go:84: MA2122 row case=short rep=0 mode=4 opens=8 alloc=20392592 cpu=12603000 wall=8430179
+    ma2122_test.go:84: MA2122 row case=short rep=1 mode=1 opens=8 alloc=20444320 cpu=13367000 wall=9046588
+    ma2122_test.go:84: MA2122 row case=short rep=1 mode=4 opens=8 alloc=20539688 cpu=13705000 wall=9254071
+    ma2122_test.go:84: MA2122 row case=short rep=1 mode=0 opens=8 alloc=37259240 cpu=14670000 wall=9781506
+    ma2122_test.go:84: MA2122 row case=short rep=2 mode=4 opens=8 alloc=20392136 cpu=22151000 wall=15258403
+    ma2122_test.go:84: MA2122 row case=short rep=2 mode=0 opens=8 alloc=37059208 cpu=65235000 wall=44150870
+    ma2122_test.go:84: MA2122 row case=short rep=2 mode=1 opens=8 alloc=20349296 cpu=231121000 wall=149921101
+    ma2122_test.go:84: MA2122 row case=short rep=3 mode=0 opens=8 alloc=37240072 cpu=262765000 wall=179415279
+    ma2122_test.go:84: MA2122 row case=short rep=3 mode=1 opens=8 alloc=20341016 cpu=195155000 wall=123012699
+    ma2122_test.go:84: MA2122 row case=short rep=3 mode=4 opens=8 alloc=20470728 cpu=24160000 wall=18883688
+    ma2122_test.go:84: MA2122 row case=short rep=4 mode=1 opens=8 alloc=20420248 cpu=17053000 wall=12454505
+    ma2122_test.go:84: MA2122 row case=short rep=4 mode=4 opens=8 alloc=20533976 cpu=15163000 wall=12471953
+    ma2122_test.go:84: MA2122 row case=short rep=4 mode=0 opens=8 alloc=37246112 cpu=15543000 wall=10942627
+    ma2122_test.go:84: MA2122 row case=short rep=5 mode=4 opens=8 alloc=20471560 cpu=18052000 wall=13600784
+    ma2122_test.go:84: MA2122 row case=short rep=5 mode=0 opens=8 alloc=37223496 cpu=18376000 wall=13244773
+    ma2122_test.go:84: MA2122 row case=short rep=5 mode=1 opens=8 alloc=20381248 cpu=13373000 wall=9064235
+    ma2122_test.go:84: MA2122 row case=short rep=6 mode=0 opens=8 alloc=37127208 cpu=12419000 wall=8399803
+    ma2122_test.go:84: MA2122 row case=short rep=6 mode=1 opens=8 alloc=20455232 cpu=13373000 wall=9061701
+    ma2122_test.go:84: MA2122 row case=short rep=6 mode=4 opens=8 alloc=20397272 cpu=13927000 wall=10270133
+=== RUN   TestMA2122FullSealedOpen/mixed
+    ma2122_test.go:84: MA2122 row case=mixed rep=0 mode=0 opens=8 alloc=73109752 cpu=93645000 wall=59201926
+    ma2122_test.go:84: MA2122 row case=mixed rep=0 mode=1 opens=8 alloc=74018480 cpu=55148000 wall=35582893
+    ma2122_test.go:84: MA2122 row case=mixed rep=0 mode=4 opens=8 alloc=64915104 cpu=66371000 wall=43787011
+    ma2122_test.go:84: MA2122 row case=mixed rep=1 mode=1 opens=8 alloc=73065752 cpu=62636000 wall=40080774
+    ma2122_test.go:84: MA2122 row case=mixed rep=1 mode=4 opens=8 alloc=65017048 cpu=59155000 wall=37532582
+    ma2122_test.go:84: MA2122 row case=mixed rep=1 mode=0 opens=8 alloc=73060192 cpu=58795000 wall=37506202
+    ma2122_test.go:84: MA2122 row case=mixed rep=2 mode=4 opens=8 alloc=65223800 cpu=59126000 wall=37597325
+    ma2122_test.go:84: MA2122 row case=mixed rep=2 mode=0 opens=8 alloc=73401376 cpu=60479000 wall=37962230
+    ma2122_test.go:84: MA2122 row case=mixed rep=2 mode=1 opens=8 alloc=73921032 cpu=64284000 wall=39613995
+    ma2122_test.go:84: MA2122 row case=mixed rep=3 mode=0 opens=8 alloc=73974664 cpu=64387000 wall=39558106
+    ma2122_test.go:84: MA2122 row case=mixed rep=3 mode=1 opens=8 alloc=73371264 cpu=57965000 wall=36650628
+    ma2122_test.go:84: MA2122 row case=mixed rep=3 mode=4 opens=8 alloc=65525064 cpu=57745000 wall=37998876
+    ma2122_test.go:84: MA2122 row case=mixed rep=4 mode=1 opens=8 alloc=73335856 cpu=67128000 wall=41779235
+    ma2122_test.go:84: MA2122 row case=mixed rep=4 mode=4 opens=8 alloc=65263856 cpu=64804000 wall=40004699
+    ma2122_test.go:84: MA2122 row case=mixed rep=4 mode=0 opens=8 alloc=73640864 cpu=66120000 wall=41281965
+    ma2122_test.go:84: MA2122 row case=mixed rep=5 mode=4 opens=8 alloc=65230064 cpu=63234000 wall=39419342
+    ma2122_test.go:84: MA2122 row case=mixed rep=5 mode=0 opens=8 alloc=72853664 cpu=59609000 wall=36991106
+    ma2122_test.go:84: MA2122 row case=mixed rep=5 mode=1 opens=8 alloc=73920328 cpu=58117000 wall=36467271
+    ma2122_test.go:84: MA2122 row case=mixed rep=6 mode=0 opens=8 alloc=73132160 cpu=49332000 wall=32000167
+    ma2122_test.go:84: MA2122 row case=mixed rep=6 mode=1 opens=8 alloc=73947952 cpu=53894000 wall=33797397
+    ma2122_test.go:84: MA2122 row case=mixed rep=6 mode=4 opens=8 alloc=65569392 cpu=54007000 wall=36536756
+--- PASS: TestMA2122FullSealedOpen (1.92s)
+    --- PASS: TestMA2122FullSealedOpen/short (0.84s)
+    --- PASS: TestMA2122FullSealedOpen/mixed (1.07s)
+PASS
+ok  	zeros3	1.928s
