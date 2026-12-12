@@ -1,0 +1,137 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -47958,10 +47958,29 @@
+ 		}
+ 	}
+ 	tg := &tierTargets{want: map[string]chunkWant{}}
+-	rr, err := s.computeReachabilityObserved(false, tg.observer(pol.resolver()))
++	observe := tg.observer(pol.resolver())
++	var dry *dryOffloadObservation
++	if rs != nil && !opt.Apply {
++		// Both previews are under the same exclusive ownership. Seal before
++		// taking their common physical view. The offload planner checks that
++		// it still sees this pack snapshot before it may reuse the evidence.
++		s.sealSegments()
++		view := &dryOffloadObservation{st: s.packSnap(), owners: map[int32]map[string]struct{}{}}
++		cohort := offloadCohortObserver(view.st, view.owners)
++		tier := observe
++		observe = func(scope rootScope, bucket, key string, chunks []chunkRef) {
++			tier(scope, bucket, key, chunks)
++			cohort(scope, bucket, key, chunks)
++		}
++		dry = view
++	}
++	rr, err := s.computeReachabilityObserved(false, observe)
+ 	if err != nil {
+ 		return RebalanceResult{}, err
+ 	}
++	if dry != nil {
++		dry.rr = rr
++	}
+ 	res, err := s.rebalance(rr, tg, opt)
+ 	res.PolicyRules = len(pol.rules)
+ 	if err != nil || rs == nil {
+@@ -47972,7 +47991,7 @@
+ 	// within one prune cohort; nothing local is removed before verification.
+ 	oo := DefaultRemoteOffloadOptions()
+ 	oo.Apply = opt.Apply
+-	rep, err := s.remoteOffload(oo)
++	rep, err := s.remoteOffloadWithObservation(oo, dry)
+ 	res.Offload = &rep
+ 	if err != nil {
+ 		res.OffloadError = err.Error()
+@@ -50686,7 +50705,41 @@
+ 
+ // remoteOffload uploads the selected local cold packs (see the section
+ // comment for the publication order).
++func offloadCohortObserver(st *packState, owners map[int32]map[string]struct{}) rootObserver {
++	return func(scope rootScope, bucket, key string, chunks []chunkRef) {
++		root := fmt.Sprint(scope) + "\x00" + bucket + "\x00" + key
++		for _, c := range chunks {
++			sum, err := decodeHexSHA256(c.SHA256)
++			if err != nil {
++				continue
++			}
++			loc, ok := st.lookup(sum)
++			if !ok || st.packs[loc.pack].tier != tierCold {
++				continue
++			}
++			set := owners[loc.pack]
++			if set == nil {
++				set = map[string]struct{}{}
++				owners[loc.pack] = set
++			}
++			if len(set) <= remoteCohortKeys {
++				set[root] = struct{}{}
++			}
++		}
++	}
++}
++
+ func (s *Store) remoteOffload(opt RemoteOffloadOptions) (RemoteOffloadReport, error) {
++	return s.remoteOffloadWithObservation(opt, nil)
++}
++
++type dryOffloadObservation struct {
++	st     *packState
++	rr     reachabilityResult
++	owners map[int32]map[string]struct{}
++}
++
++func (s *Store) remoteOffloadWithObservation(opt RemoteOffloadOptions, view *dryOffloadObservation) (RemoteOffloadReport, error) {
+ 	rep := RemoteOffloadReport{DryRun: !opt.Apply}
+ 	rs, err := remoteStoreFor(s.root)
+ 	if err != nil {
+@@ -50710,35 +50763,20 @@
+ 	// bundle, so deleting or pruning keys retires whole bundles.
+ 	st := s.packSnap()
+ 	owners := map[int32]map[string]struct{}{}
+-	rr, err := s.computeReachabilityObserved(false, func(scope rootScope, bucket, key string, chunks []chunkRef) {
+-		root := fmt.Sprint(scope) + "\x00" + bucket + "\x00" + key
+-		for _, c := range chunks {
+-			sum, err := decodeHexSHA256(c.SHA256)
+-			if err != nil {
+-				continue
+-			}
+-			loc, ok := st.lookup(sum)
+-			if !ok || st.packs[loc.pack].tier != tierCold {
+-				continue
+-			}
+-			set := owners[loc.pack]
+-			if set == nil {
+-				set = map[string]struct{}{}
+-				owners[loc.pack] = set
+-			}
+-			if len(set) <= remoteCohortKeys {
+-				set[root] = struct{}{}
+-			}
++	var rr reachabilityResult
++	if view != nil && !opt.Apply && !opt.online && st == view.st {
++		rr, owners = view.rr, view.owners
++	} else {
++		rr, err = s.reachabilityScan(false, offloadCohortObserver(st, owners))
++		if err != nil {
++			return rep, err
+ 		}
+-	})
+-	if err != nil {
+-		return rep, err
+ 	}
+ 	if !rr.OK() {
+ 		return rep, errors.New("remote offload: the live set is incomplete; run verify")
+ 	}
+ 	metadata := map[string]bool{}
+-	for _, u := range s.packUsages(rr.live()) {
++	for _, u := range s.packUsagesLive(rr.liveSet()) {
+ 		if u.LiveManifestRecords > 0 {
+ 			metadata[u.ID] = true
+ 		}
+@@ -105844,7 +105882,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "947614292d7a587ba8b3a5a7b0689846bab29ccda1dd71d2b88c76e56678d151"
++const rgProducerSource = "57689cc15f884384b9226a5314a03b03c0f3fb0e0c3f7b7a42e739aa215b10f4"
+ 
+ // END rgProducerSource
+ 
