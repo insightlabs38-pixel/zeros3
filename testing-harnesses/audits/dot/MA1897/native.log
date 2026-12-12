@@ -1,0 +1,22 @@
+=== RUN   TestMA1897BenignRepresentationPublicationBoundary
+=== RUN   TestMA1897BenignRepresentationPublicationBoundary/initially-empty/0
+    ma1897_test.go:75: MA1897 row tree=initially-empty mode=0 counted_before=0 verified=1 opens=72
+=== RUN   TestMA1897BenignRepresentationPublicationBoundary/initially-empty/1
+    ma1897_test.go:75: MA1897 row tree=initially-empty mode=1 counted_before=0 verified=0 opens=0
+=== RUN   TestMA1897BenignRepresentationPublicationBoundary/initially-empty/2
+    ma1897_test.go:75: MA1897 row tree=initially-empty mode=2 counted_before=0 verified=1 opens=72
+=== RUN   TestMA1897BenignRepresentationPublicationBoundary/already-present/0
+    ma1897_test.go:75: MA1897 row tree=already-present mode=0 counted_before=1 verified=2 opens=72
+=== RUN   TestMA1897BenignRepresentationPublicationBoundary/already-present/1
+    ma1897_test.go:75: MA1897 row tree=already-present mode=1 counted_before=1 verified=1 opens=1
+=== RUN   TestMA1897BenignRepresentationPublicationBoundary/already-present/2
+    ma1897_test.go:75: MA1897 row tree=already-present mode=2 counted_before=1 verified=2 opens=72
+--- PASS: TestMA1897BenignRepresentationPublicationBoundary (0.46s)
+    --- PASS: TestMA1897BenignRepresentationPublicationBoundary/initially-empty/0 (0.08s)
+    --- PASS: TestMA1897BenignRepresentationPublicationBoundary/initially-empty/1 (0.07s)
+    --- PASS: TestMA1897BenignRepresentationPublicationBoundary/initially-empty/2 (0.07s)
+    --- PASS: TestMA1897BenignRepresentationPublicationBoundary/already-present/0 (0.08s)
+    --- PASS: TestMA1897BenignRepresentationPublicationBoundary/already-present/1 (0.07s)
+    --- PASS: TestMA1897BenignRepresentationPublicationBoundary/already-present/2 (0.07s)
+PASS
+ok  	command-line-arguments	0.462s
