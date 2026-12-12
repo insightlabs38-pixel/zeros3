@@ -1,0 +1,59 @@
+MA2137 pinned DF81 reader and grouped-journal portfolio; run.exit=0
+144 proof envelope/layout rows identical; 54 exact signed responses.
+Focus:
+--- PASS: TestMA2053ReleaseEnvelopeAndLayout (6.26s)
+--- PASS: TestMA2063SignedReleaseLifecycle (2.28s)
+--- PASS: TestMA2070DictionaryViewShape (0.00s)
+--- PASS: TestMA2078NativeFrameBudget (1.26s)
+--- PASS: TestMA2087OffsetWidthBoundaries (0.00s)
+--- PASS: TestMA2095AuthorityPieceCapsAndIdentity (0.02s)
+--- PASS: TestMA2105LazyPinWorkerExact (0.02s)
+--- PASS: TestMA2106BoundedLazyHistories (0.00s)
+--- PASS: TestMA2113SealedJ1Exact (0.03s)
+--- PASS: TestMA2117ProducerStampedSourceExact (0.02s)
+--- PASS: TestMA2123ShortSealWriterExact (0.01s)
+--- PASS: TestMA2127SealVerificationOrder (0.00s)
+--- PASS: TestMA2135AuthorityTailAcrossRealGroupRollover (0.11s)
+--- PASS: TestB9GroupedLifecycle (0.35s)
+--- PASS: TestB9MixedLegacyAndGrouped (0.24s)
+--- PASS: TestB9ConcurrentGrouped (1.58s)
+--- PASS: TestDF40SealRoundTrip (0.12s)
+--- PASS: TestDF40SealConcurrent (0.10s)
+--- PASS: TestDF42WindowedShared (6.15s)
+--- PASS: TestDF45ProducerIdentity (3.98s)
+--- PASS: TestDF50ConcurrentPurge (0.01s)
+Race:
+--- PASS: TestMA2063SignedReleaseLifecycle (26.87s)
+--- PASS: TestMA2070DictionaryViewShape (0.01s)
+--- PASS: TestMA2078NativeFrameBudget (14.63s)
+--- PASS: TestMA2087OffsetWidthBoundaries (0.00s)
+--- PASS: TestMA2095AuthorityPieceCapsAndIdentity (0.25s)
+--- PASS: TestMA2105LazyPinWorkerExact (0.06s)
+--- PASS: TestMA2106BoundedLazyHistories (0.03s)
+--- PASS: TestMA2113SealedJ1Exact (0.15s)
+--- PASS: TestMA2117ProducerStampedSourceExact (0.06s)
+--- PASS: TestMA2123ShortSealWriterExact (0.05s)
+--- PASS: TestMA2127SealVerificationOrder (0.00s)
+--- PASS: TestMA2135AuthorityTailAcrossRealGroupRollover (0.79s)
+--- PASS: TestB9GroupedLifecycle (3.51s)
+--- PASS: TestB9MixedLegacyAndGrouped (2.53s)
+--- PASS: TestB9ConcurrentGrouped (2.22s)
+--- PASS: TestDF40SealRoundTrip (0.82s)
+--- PASS: TestDF40SealConcurrent (0.68s)
+--- PASS: TestDF42WindowedShared (80.62s)
+--- PASS: TestDF50ConcurrentPurge (0.35s)
+Linux builds:
+amd64 7406171d5e04aaed0e1046d3319f5f9a6f43ace0a82d326cce8b834aa9049220
+arm64 3416fa391e2babb14c522088a2af79825beb12fd8be3b52a4d7f052f70f69826
+Fresh pinned application:
+patching file zeros3.go
+patching file zeros3_df42_test.go
+8f2af38601ba8526d128dbda001d0175506d8e21
+e94c9ffeb7ff6e0edba7010c5b7e0e0d20f33bcd
+Raw log SHA-256:
+7106fcfd00551ceb0b8be85e08faf74401e0f8dfcaf75c40d5cb31551ae412d4  raw/focus.log
+d2f6dc46510c59bbc0e0c272a879f19d1fbf35e84ecabb854c0362ec0bf190d4  raw/race.log
+899301dd57a46850407d0630b54034b8463d8013803ac3fbb51fc985cff64c90  raw/build-amd64.log
+1273295ed1fd67ccf6e11c50c5df954739d02c6887adc57dd89aae5a2e8bd541  raw/build-arm64.log
+3da724cca5f539ecb2f8746743cbedd3a20b55b747732c0c45aa504d7d9abfd4  raw/portable-stage.log
+1cee39ca37f16d3d6dc44208b31f7d0ce487818e101ef597715a70f1e4c9575a  raw/producer.log

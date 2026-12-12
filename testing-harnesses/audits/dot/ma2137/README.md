@@ -1,0 +1,5 @@
+# MA2137: DF81 reader and grouped-journal patch portfolio
+
+Apply this portfolio **instead of**, not on top of, MA2129 or MA2135. The two-file diff is relative to read-only baseline `4074ce8cc838b1dfee37962979978d1adcefa1ea`; the engine is `35aa81b3156f777d4d929b35fd3ea93998caff60` before and `8f2af38601ba8526d128dbda001d0175506d8e21` after applying. MA2129's decoder, authority, writer scratch, producer normalization and seal-reader changes are combined with MA2135's bounded grouped-authority refresh. The signed intermittent-append comparison is a separate test in MA2136. No format or default changes.
+
+The combined patch passed 21 focused tests, 19 race checks, 144 proof envelope/layout comparisons identical to the pinned unmodified source, 54 exact signed responses, actual group rollover, and Linux amd64/arm64 builds. The portable script checks exact source hashes on an independent staging path and can run the focused checks against the pinned release corpus. No full-root qualification is claimed.

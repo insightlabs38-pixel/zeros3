@@ -1,0 +1,49 @@
+=== RUN   TestMA2136SignedMixedRefreshFrequency
+=== RUN   TestMA2136SignedMixedRefreshFrequency/420
+    ma2136_test.go:87: MA2136 initial group bytes=483729
+    ma2136_test.go:129: MA2136 row every=0 dirty_reads=0 rep=0 mode=0 signed=200 alloc=7953888 cpu=46820000 wall=35771375
+    ma2136_test.go:129: MA2136 row every=0 dirty_reads=0 rep=0 mode=3 signed=200 alloc=7899840 cpu=288041000 wall=240714923
+    ma2136_test.go:129: MA2136 row every=100 dirty_reads=2 rep=0 mode=0 signed=200 alloc=10035096 cpu=72158000 wall=59052386
+    ma2136_test.go:129: MA2136 row every=100 dirty_reads=2 rep=0 mode=3 signed=200 alloc=7904896 cpu=38102000 wall=28961220
+    ma2136_test.go:129: MA2136 row every=10 dirty_reads=20 rep=0 mode=0 signed=200 alloc=29079272 cpu=97540000 wall=73302144
+    ma2136_test.go:129: MA2136 row every=10 dirty_reads=20 rep=0 mode=3 signed=200 alloc=7941816 cpu=39861000 wall=33203399
+    ma2136_test.go:129: MA2136 row every=100 dirty_reads=2 rep=1 mode=3 signed=200 alloc=7936384 cpu=41254000 wall=31095018
+    ma2136_test.go:129: MA2136 row every=100 dirty_reads=2 rep=1 mode=0 signed=200 alloc=10641216 cpu=70183000 wall=54999447
+    ma2136_test.go:129: MA2136 row every=10 dirty_reads=20 rep=1 mode=3 signed=200 alloc=7975672 cpu=49960000 wall=39851785
+    ma2136_test.go:129: MA2136 row every=10 dirty_reads=20 rep=1 mode=0 signed=200 alloc=36032688 cpu=131132000 wall=100662328
+    ma2136_test.go:129: MA2136 row every=0 dirty_reads=0 rep=1 mode=3 signed=200 alloc=7969168 cpu=55191000 wall=41461501
+    ma2136_test.go:129: MA2136 row every=0 dirty_reads=0 rep=1 mode=0 signed=200 alloc=7934920 cpu=55536000 wall=41129307
+    ma2136_test.go:129: MA2136 row every=10 dirty_reads=20 rep=2 mode=0 signed=200 alloc=36255360 cpu=124589000 wall=85177826
+    ma2136_test.go:129: MA2136 row every=10 dirty_reads=20 rep=2 mode=3 signed=200 alloc=8004720 cpu=65041000 wall=49123255
+    ma2136_test.go:129: MA2136 row every=0 dirty_reads=0 rep=2 mode=0 signed=200 alloc=7898448 cpu=44722000 wall=33513313
+    ma2136_test.go:129: MA2136 row every=0 dirty_reads=0 rep=2 mode=3 signed=200 alloc=7897984 cpu=46035000 wall=33757638
+    ma2136_test.go:129: MA2136 row every=100 dirty_reads=2 rep=2 mode=0 signed=200 alloc=10768928 cpu=52943000 wall=39511141
+    ma2136_test.go:129: MA2136 row every=100 dirty_reads=2 rep=2 mode=3 signed=200 alloc=7974984 cpu=60221000 wall=44297359
+    ma2136_test.go:129: MA2136 row every=0 dirty_reads=0 rep=3 mode=3 signed=200 alloc=7929888 cpu=46912000 wall=34701771
+    ma2136_test.go:129: MA2136 row every=0 dirty_reads=0 rep=3 mode=0 signed=200 alloc=7961856 cpu=44625000 wall=33646183
+    ma2136_test.go:129: MA2136 row every=100 dirty_reads=2 rep=3 mode=3 signed=200 alloc=7904832 cpu=40941000 wall=30892341
+    ma2136_test.go:129: MA2136 row every=100 dirty_reads=2 rep=3 mode=0 signed=200 alloc=10824448 cpu=54346000 wall=39459530
+    ma2136_test.go:129: MA2136 row every=10 dirty_reads=20 rep=3 mode=3 signed=200 alloc=8010856 cpu=47006000 wall=35686913
+    ma2136_test.go:129: MA2136 row every=10 dirty_reads=20 rep=3 mode=0 signed=200 alloc=37922968 cpu=84665000 wall=64035340
+    ma2136_test.go:129: MA2136 row every=100 dirty_reads=2 rep=4 mode=0 signed=200 alloc=10945864 cpu=49125000 wall=36406880
+    ma2136_test.go:129: MA2136 row every=100 dirty_reads=2 rep=4 mode=3 signed=200 alloc=7938064 cpu=42141000 wall=32075883
+    ma2136_test.go:129: MA2136 row every=10 dirty_reads=20 rep=4 mode=0 signed=200 alloc=38410360 cpu=89726000 wall=64865708
+    ma2136_test.go:129: MA2136 row every=10 dirty_reads=20 rep=4 mode=3 signed=200 alloc=8006936 cpu=48043000 wall=36542270
+    ma2136_test.go:129: MA2136 row every=0 dirty_reads=0 rep=4 mode=0 signed=200 alloc=7896576 cpu=47669000 wall=35802589
+    ma2136_test.go:129: MA2136 row every=0 dirty_reads=0 rep=4 mode=3 signed=200 alloc=7900352 cpu=35733000 wall=27023129
+    ma2136_test.go:129: MA2136 row every=10 dirty_reads=20 rep=5 mode=3 signed=200 alloc=7938304 cpu=45583000 wall=33393491
+    ma2136_test.go:129: MA2136 row every=10 dirty_reads=20 rep=5 mode=0 signed=200 alloc=42603048 cpu=103389000 wall=75940395
+    ma2136_test.go:129: MA2136 row every=0 dirty_reads=0 rep=5 mode=3 signed=200 alloc=7967000 cpu=32592000 wall=27666104
+    ma2136_test.go:129: MA2136 row every=0 dirty_reads=0 rep=5 mode=0 signed=200 alloc=7901656 cpu=36238000 wall=28495565
+    ma2136_test.go:129: MA2136 row every=100 dirty_reads=2 rep=5 mode=3 signed=200 alloc=7899312 cpu=38258000 wall=29430873
+    ma2136_test.go:129: MA2136 row every=100 dirty_reads=2 rep=5 mode=0 signed=200 alloc=11921768 cpu=300614000 wall=228360997
+    ma2136_test.go:129: MA2136 row every=0 dirty_reads=0 rep=6 mode=0 signed=200 alloc=7965752 cpu=88352000 wall=67762414
+    ma2136_test.go:129: MA2136 row every=0 dirty_reads=0 rep=6 mode=3 signed=200 alloc=7897400 cpu=48043000 wall=35759529
+    ma2136_test.go:129: MA2136 row every=100 dirty_reads=2 rep=6 mode=0 signed=200 alloc=11919304 cpu=69149000 wall=48761260
+    ma2136_test.go:129: MA2136 row every=100 dirty_reads=2 rep=6 mode=3 signed=200 alloc=7970800 cpu=45299000 wall=34138977
+    ma2136_test.go:129: MA2136 row every=10 dirty_reads=20 rep=6 mode=0 signed=200 alloc=48777832 cpu=163278000 wall=111780972
+    ma2136_test.go:129: MA2136 row every=10 dirty_reads=20 rep=6 mode=3 signed=200 alloc=8010184 cpu=47263000 wall=37232320
+--- PASS: TestMA2136SignedMixedRefreshFrequency (3.10s)
+    --- PASS: TestMA2136SignedMixedRefreshFrequency/420 (3.06s)
+PASS
+ok  	zeros3	3.115s
