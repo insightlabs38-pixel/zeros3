@@ -14,3 +14,8 @@ Keep engine and changed-test blob hashes pinned for the new native receipts.
 adaptive sparse-data processing on valid SQLite histories. Requalification
 of the separate exact similarity paths and combined remote proof variants
 uses the newer caller and graph tests rather than changing another branch.
+
+- [MA2267](ma2267/README.md): one qualified DF82/DF83 patch for the two
+  exact streaming and in-memory paths. It excludes all sparse heuristics.
+  Nine focused and six race checks include the relevant upstream graph and
+  preset first-coding coverage; both Linux builds passed.

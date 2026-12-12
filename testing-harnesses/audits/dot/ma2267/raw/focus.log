@@ -1,0 +1,146 @@
+=== RUN   TestMA2249ExactSketchStreaming
+--- PASS: TestMA2249ExactSketchStreaming (0.82s)
+=== RUN   TestMA2249NativeReleaseSketchStreaming
+=== RUN   TestMA2249NativeReleaseSketchStreaming/nginx
+    ma2249_test.go:133: MA2249 row lane=nginx dual=false rep=0 mode=0 logical=15907840 cpu=80450000 alloc=1053056 digest=dd502568bf42dbd047569a27e4d9d5cdeae69b1c29e49536c2e91bd2f9fe5b21
+    ma2249_test.go:133: MA2249 row lane=nginx dual=false rep=0 mode=1 logical=15907840 cpu=51403000 alloc=4456 digest=dd502568bf42dbd047569a27e4d9d5cdeae69b1c29e49536c2e91bd2f9fe5b21
+    ma2249_test.go:133: MA2249 row lane=nginx dual=false rep=1 mode=1 logical=15907840 cpu=50364000 alloc=4456 digest=dd502568bf42dbd047569a27e4d9d5cdeae69b1c29e49536c2e91bd2f9fe5b21
+    ma2249_test.go:133: MA2249 row lane=nginx dual=false rep=1 mode=0 logical=15907840 cpu=85998000 alloc=1053056 digest=dd502568bf42dbd047569a27e4d9d5cdeae69b1c29e49536c2e91bd2f9fe5b21
+    ma2249_test.go:133: MA2249 row lane=nginx dual=false rep=2 mode=0 logical=15907840 cpu=74223000 alloc=4456 digest=dd502568bf42dbd047569a27e4d9d5cdeae69b1c29e49536c2e91bd2f9fe5b21
+    ma2249_test.go:133: MA2249 row lane=nginx dual=false rep=2 mode=1 logical=15907840 cpu=61435000 alloc=4456 digest=dd502568bf42dbd047569a27e4d9d5cdeae69b1c29e49536c2e91bd2f9fe5b21
+    ma2249_test.go:133: MA2249 row lane=nginx dual=false rep=3 mode=1 logical=15907840 cpu=54691000 alloc=4456 digest=dd502568bf42dbd047569a27e4d9d5cdeae69b1c29e49536c2e91bd2f9fe5b21
+    ma2249_test.go:133: MA2249 row lane=nginx dual=false rep=3 mode=0 logical=15907840 cpu=76668000 alloc=4456 digest=dd502568bf42dbd047569a27e4d9d5cdeae69b1c29e49536c2e91bd2f9fe5b21
+    ma2249_test.go:133: MA2249 row lane=nginx dual=false rep=4 mode=0 logical=15907840 cpu=84958000 alloc=1053056 digest=dd502568bf42dbd047569a27e4d9d5cdeae69b1c29e49536c2e91bd2f9fe5b21
+    ma2249_test.go:133: MA2249 row lane=nginx dual=false rep=4 mode=1 logical=15907840 cpu=52514000 alloc=4456 digest=dd502568bf42dbd047569a27e4d9d5cdeae69b1c29e49536c2e91bd2f9fe5b21
+    ma2249_test.go:133: MA2249 row lane=nginx dual=true rep=0 mode=0 logical=15907840 cpu=110932000 alloc=3952664 digest=c2bbb5791997795042f4afc5bd88c49a6259106afa83db4cdfe9e54ed8c3447d
+    ma2249_test.go:133: MA2249 row lane=nginx dual=true rep=0 mode=1 logical=15907840 cpu=87972000 alloc=3947088 digest=c2bbb5791997795042f4afc5bd88c49a6259106afa83db4cdfe9e54ed8c3447d
+    ma2249_test.go:133: MA2249 row lane=nginx dual=true rep=1 mode=1 logical=15907840 cpu=83923000 alloc=3947088 digest=c2bbb5791997795042f4afc5bd88c49a6259106afa83db4cdfe9e54ed8c3447d
+    ma2249_test.go:133: MA2249 row lane=nginx dual=true rep=1 mode=0 logical=15907840 cpu=104939000 alloc=3947088 digest=c2bbb5791997795042f4afc5bd88c49a6259106afa83db4cdfe9e54ed8c3447d
+    ma2249_test.go:133: MA2249 row lane=nginx dual=true rep=2 mode=0 logical=15907840 cpu=113932000 alloc=3947088 digest=c2bbb5791997795042f4afc5bd88c49a6259106afa83db4cdfe9e54ed8c3447d
+    ma2249_test.go:133: MA2249 row lane=nginx dual=true rep=2 mode=1 logical=15907840 cpu=88149000 alloc=3947088 digest=c2bbb5791997795042f4afc5bd88c49a6259106afa83db4cdfe9e54ed8c3447d
+    ma2249_test.go:133: MA2249 row lane=nginx dual=true rep=3 mode=1 logical=15907840 cpu=84765000 alloc=3947088 digest=c2bbb5791997795042f4afc5bd88c49a6259106afa83db4cdfe9e54ed8c3447d
+    ma2249_test.go:133: MA2249 row lane=nginx dual=true rep=3 mode=0 logical=15907840 cpu=111151000 alloc=3947088 digest=c2bbb5791997795042f4afc5bd88c49a6259106afa83db4cdfe9e54ed8c3447d
+    ma2249_test.go:133: MA2249 row lane=nginx dual=true rep=4 mode=0 logical=15907840 cpu=564797000 alloc=3947088 digest=c2bbb5791997795042f4afc5bd88c49a6259106afa83db4cdfe9e54ed8c3447d
+    ma2249_test.go:133: MA2249 row lane=nginx dual=true rep=4 mode=1 logical=15907840 cpu=149916000 alloc=3947088 digest=c2bbb5791997795042f4afc5bd88c49a6259106afa83db4cdfe9e54ed8c3447d
+=== RUN   TestMA2249NativeReleaseSketchStreaming/zstd
+    ma2249_test.go:133: MA2249 row lane=zstd dual=false rep=0 mode=0 logical=17735680 cpu=80217000 alloc=1053056 digest=be4fa1595cffd980e897b96d3d1d2419ef945c86cce3073387e4bfa088cb5d6b
+    ma2249_test.go:133: MA2249 row lane=zstd dual=false rep=0 mode=1 logical=17735680 cpu=59062000 alloc=1053320 digest=be4fa1595cffd980e897b96d3d1d2419ef945c86cce3073387e4bfa088cb5d6b
+    ma2249_test.go:133: MA2249 row lane=zstd dual=false rep=1 mode=1 logical=17735680 cpu=58054000 alloc=4456 digest=be4fa1595cffd980e897b96d3d1d2419ef945c86cce3073387e4bfa088cb5d6b
+    ma2249_test.go:133: MA2249 row lane=zstd dual=false rep=1 mode=0 logical=17735680 cpu=80406000 alloc=1053336 digest=be4fa1595cffd980e897b96d3d1d2419ef945c86cce3073387e4bfa088cb5d6b
+    ma2249_test.go:133: MA2249 row lane=zstd dual=false rep=2 mode=0 logical=17735680 cpu=84480000 alloc=4456 digest=be4fa1595cffd980e897b96d3d1d2419ef945c86cce3073387e4bfa088cb5d6b
+    ma2249_test.go:133: MA2249 row lane=zstd dual=false rep=2 mode=1 logical=17735680 cpu=55727000 alloc=1053320 digest=be4fa1595cffd980e897b96d3d1d2419ef945c86cce3073387e4bfa088cb5d6b
+    ma2249_test.go:133: MA2249 row lane=zstd dual=false rep=3 mode=1 logical=17735680 cpu=55627000 alloc=1053336 digest=be4fa1595cffd980e897b96d3d1d2419ef945c86cce3073387e4bfa088cb5d6b
+    ma2249_test.go:133: MA2249 row lane=zstd dual=false rep=3 mode=0 logical=17735680 cpu=79694000 alloc=4456 digest=be4fa1595cffd980e897b96d3d1d2419ef945c86cce3073387e4bfa088cb5d6b
+    ma2249_test.go:133: MA2249 row lane=zstd dual=false rep=4 mode=0 logical=17735680 cpu=86342000 alloc=1053320 digest=be4fa1595cffd980e897b96d3d1d2419ef945c86cce3073387e4bfa088cb5d6b
+    ma2249_test.go:133: MA2249 row lane=zstd dual=false rep=4 mode=1 logical=17735680 cpu=62675000 alloc=1053336 digest=be4fa1595cffd980e897b96d3d1d2419ef945c86cce3073387e4bfa088cb5d6b
+    ma2249_test.go:133: MA2249 row lane=zstd dual=true rep=0 mode=0 logical=17735680 cpu=120594000 alloc=3488336 digest=8f179ed959827ce5f43d5dc710e10a987c092603c8e2c6cb3f9ebddcd36d1f7e
+    ma2249_test.go:133: MA2249 row lane=zstd dual=true rep=0 mode=1 logical=17735680 cpu=87644000 alloc=3488336 digest=8f179ed959827ce5f43d5dc710e10a987c092603c8e2c6cb3f9ebddcd36d1f7e
+    ma2249_test.go:133: MA2249 row lane=zstd dual=true rep=1 mode=1 logical=17735680 cpu=98789000 alloc=3488336 digest=8f179ed959827ce5f43d5dc710e10a987c092603c8e2c6cb3f9ebddcd36d1f7e
+    ma2249_test.go:133: MA2249 row lane=zstd dual=true rep=1 mode=0 logical=17735680 cpu=116577000 alloc=3488320 digest=8f179ed959827ce5f43d5dc710e10a987c092603c8e2c6cb3f9ebddcd36d1f7e
+    ma2249_test.go:133: MA2249 row lane=zstd dual=true rep=2 mode=0 logical=17735680 cpu=119150000 alloc=3488336 digest=8f179ed959827ce5f43d5dc710e10a987c092603c8e2c6cb3f9ebddcd36d1f7e
+    ma2249_test.go:133: MA2249 row lane=zstd dual=true rep=2 mode=1 logical=17735680 cpu=95057000 alloc=3488320 digest=8f179ed959827ce5f43d5dc710e10a987c092603c8e2c6cb3f9ebddcd36d1f7e
+    ma2249_test.go:133: MA2249 row lane=zstd dual=true rep=3 mode=1 logical=17735680 cpu=94167000 alloc=3488336 digest=8f179ed959827ce5f43d5dc710e10a987c092603c8e2c6cb3f9ebddcd36d1f7e
+    ma2249_test.go:133: MA2249 row lane=zstd dual=true rep=3 mode=0 logical=17735680 cpu=116446000 alloc=3488336 digest=8f179ed959827ce5f43d5dc710e10a987c092603c8e2c6cb3f9ebddcd36d1f7e
+    ma2249_test.go:133: MA2249 row lane=zstd dual=true rep=4 mode=0 logical=17735680 cpu=118272000 alloc=3488336 digest=8f179ed959827ce5f43d5dc710e10a987c092603c8e2c6cb3f9ebddcd36d1f7e
+    ma2249_test.go:133: MA2249 row lane=zstd dual=true rep=4 mode=1 logical=17735680 cpu=491787000 alloc=3488336 digest=8f179ed959827ce5f43d5dc710e10a987c092603c8e2c6cb3f9ebddcd36d1f7e
+=== RUN   TestMA2249NativeReleaseSketchStreaming/curl
+    ma2249_test.go:133: MA2249 row lane=curl dual=false rep=0 mode=0 logical=48199680 cpu=219403000 alloc=1053072 digest=2a6177bb405a94e2e230c2d944ea94ed964b4fc68013e4f5270b9f3d66996917
+    ma2249_test.go:133: MA2249 row lane=curl dual=false rep=0 mode=1 logical=48199680 cpu=187609000 alloc=1053056 digest=2a6177bb405a94e2e230c2d944ea94ed964b4fc68013e4f5270b9f3d66996917
+    ma2249_test.go:133: MA2249 row lane=curl dual=false rep=1 mode=1 logical=48199680 cpu=162932000 alloc=4472 digest=2a6177bb405a94e2e230c2d944ea94ed964b4fc68013e4f5270b9f3d66996917
+    ma2249_test.go:133: MA2249 row lane=curl dual=false rep=1 mode=0 logical=48199680 cpu=229106000 alloc=4456 digest=2a6177bb405a94e2e230c2d944ea94ed964b4fc68013e4f5270b9f3d66996917
+    ma2249_test.go:133: MA2249 row lane=curl dual=false rep=2 mode=0 logical=48199680 cpu=221674000 alloc=1053072 digest=2a6177bb405a94e2e230c2d944ea94ed964b4fc68013e4f5270b9f3d66996917
+    ma2249_test.go:133: MA2249 row lane=curl dual=false rep=2 mode=1 logical=48199680 cpu=151389000 alloc=4456 digest=2a6177bb405a94e2e230c2d944ea94ed964b4fc68013e4f5270b9f3d66996917
+    ma2249_test.go:133: MA2249 row lane=curl dual=false rep=3 mode=1 logical=48199680 cpu=154216000 alloc=4472 digest=2a6177bb405a94e2e230c2d944ea94ed964b4fc68013e4f5270b9f3d66996917
+    ma2249_test.go:133: MA2249 row lane=curl dual=false rep=3 mode=0 logical=48199680 cpu=219329000 alloc=1053056 digest=2a6177bb405a94e2e230c2d944ea94ed964b4fc68013e4f5270b9f3d66996917
+    ma2249_test.go:133: MA2249 row lane=curl dual=false rep=4 mode=0 logical=48199680 cpu=613935000 alloc=4456 digest=2a6177bb405a94e2e230c2d944ea94ed964b4fc68013e4f5270b9f3d66996917
+    ma2249_test.go:133: MA2249 row lane=curl dual=false rep=4 mode=1 logical=48199680 cpu=216958000 alloc=4456 digest=2a6177bb405a94e2e230c2d944ea94ed964b4fc68013e4f5270b9f3d66996917
+    ma2249_test.go:133: MA2249 row lane=curl dual=true rep=0 mode=0 logical=48199680 cpu=321267000 alloc=4536912 digest=b18c62c4b62039bcea5e7398b95e13f4ff7e9c64f61a81eb5ec35fb875278965
+    ma2249_test.go:133: MA2249 row lane=curl dual=true rep=0 mode=1 logical=48199680 cpu=239348000 alloc=4536912 digest=b18c62c4b62039bcea5e7398b95e13f4ff7e9c64f61a81eb5ec35fb875278965
+    ma2249_test.go:133: MA2249 row lane=curl dual=true rep=1 mode=1 logical=48199680 cpu=256300000 alloc=4536912 digest=b18c62c4b62039bcea5e7398b95e13f4ff7e9c64f61a81eb5ec35fb875278965
+    ma2249_test.go:133: MA2249 row lane=curl dual=true rep=1 mode=0 logical=48199680 cpu=316228000 alloc=4536912 digest=b18c62c4b62039bcea5e7398b95e13f4ff7e9c64f61a81eb5ec35fb875278965
+    ma2249_test.go:133: MA2249 row lane=curl dual=true rep=2 mode=0 logical=48199680 cpu=298836000 alloc=4536912 digest=b18c62c4b62039bcea5e7398b95e13f4ff7e9c64f61a81eb5ec35fb875278965
+    ma2249_test.go:133: MA2249 row lane=curl dual=true rep=2 mode=1 logical=48199680 cpu=231051000 alloc=4536912 digest=b18c62c4b62039bcea5e7398b95e13f4ff7e9c64f61a81eb5ec35fb875278965
+    ma2249_test.go:133: MA2249 row lane=curl dual=true rep=3 mode=1 logical=48199680 cpu=687630000 alloc=4536912 digest=b18c62c4b62039bcea5e7398b95e13f4ff7e9c64f61a81eb5ec35fb875278965
+    ma2249_test.go:133: MA2249 row lane=curl dual=true rep=3 mode=0 logical=48199680 cpu=322106000 alloc=4536912 digest=b18c62c4b62039bcea5e7398b95e13f4ff7e9c64f61a81eb5ec35fb875278965
+    ma2249_test.go:133: MA2249 row lane=curl dual=true rep=4 mode=0 logical=48199680 cpu=299850000 alloc=4536912 digest=b18c62c4b62039bcea5e7398b95e13f4ff7e9c64f61a81eb5ec35fb875278965
+    ma2249_test.go:133: MA2249 row lane=curl dual=true rep=4 mode=1 logical=48199680 cpu=232195000 alloc=4536912 digest=b18c62c4b62039bcea5e7398b95e13f4ff7e9c64f61a81eb5ec35fb875278965
+--- PASS: TestMA2249NativeReleaseSketchStreaming (10.24s)
+    --- PASS: TestMA2249NativeReleaseSketchStreaming/nginx (2.24s)
+    --- PASS: TestMA2249NativeReleaseSketchStreaming/zstd (2.23s)
+    --- PASS: TestMA2249NativeReleaseSketchStreaming/curl (5.76s)
+=== RUN   TestMA2259ExactSinglePartFeatures
+--- PASS: TestMA2259ExactSinglePartFeatures (0.37s)
+=== RUN   TestMA2259ReleaseMemberFeatures
+=== RUN   TestMA2259ReleaseMemberFeatures/nginx
+    ma2259_test.go:122: MA2259 row lane=nginx rep=0 mode=0 members=144 logical=5509919 cpu=37419000 alloc=3148960 allocs=4178 digest=600c1eb233899e2e9f8aa188c61babdb4e1f63d6a6228dfa2f4aad6d4d563551
+    ma2259_test.go:122: MA2259 row lane=nginx rep=0 mode=1 members=144 logical=5509919 cpu=34830000 alloc=2289152 allocs=2162 digest=600c1eb233899e2e9f8aa188c61babdb4e1f63d6a6228dfa2f4aad6d4d563551
+    ma2259_test.go:122: MA2259 row lane=nginx rep=1 mode=1 members=144 logical=5509919 cpu=35061000 alloc=2289152 allocs=2162 digest=600c1eb233899e2e9f8aa188c61babdb4e1f63d6a6228dfa2f4aad6d4d563551
+    ma2259_test.go:122: MA2259 row lane=nginx rep=1 mode=0 members=144 logical=5509919 cpu=39920000 alloc=3148976 allocs=4178 digest=600c1eb233899e2e9f8aa188c61babdb4e1f63d6a6228dfa2f4aad6d4d563551
+    ma2259_test.go:122: MA2259 row lane=nginx rep=2 mode=0 members=144 logical=5509919 cpu=49906000 alloc=3148960 allocs=4178 digest=600c1eb233899e2e9f8aa188c61babdb4e1f63d6a6228dfa2f4aad6d4d563551
+    ma2259_test.go:122: MA2259 row lane=nginx rep=2 mode=1 members=144 logical=5509919 cpu=33928000 alloc=2289152 allocs=2162 digest=600c1eb233899e2e9f8aa188c61babdb4e1f63d6a6228dfa2f4aad6d4d563551
+    ma2259_test.go:122: MA2259 row lane=nginx rep=3 mode=1 members=144 logical=5509919 cpu=33323000 alloc=2289152 allocs=2162 digest=600c1eb233899e2e9f8aa188c61babdb4e1f63d6a6228dfa2f4aad6d4d563551
+    ma2259_test.go:122: MA2259 row lane=nginx rep=3 mode=0 members=144 logical=5509919 cpu=48890000 alloc=3149088 allocs=4179 digest=600c1eb233899e2e9f8aa188c61babdb4e1f63d6a6228dfa2f4aad6d4d563551
+    ma2259_test.go:122: MA2259 row lane=nginx rep=4 mode=0 members=144 logical=5509919 cpu=47661000 alloc=3148960 allocs=4178 digest=600c1eb233899e2e9f8aa188c61babdb4e1f63d6a6228dfa2f4aad6d4d563551
+    ma2259_test.go:122: MA2259 row lane=nginx rep=4 mode=1 members=144 logical=5509919 cpu=86498000 alloc=2289152 allocs=2162 digest=600c1eb233899e2e9f8aa188c61babdb4e1f63d6a6228dfa2f4aad6d4d563551
+=== RUN   TestMA2259ReleaseMemberFeatures/zstd
+    ma2259_test.go:122: MA2259 row lane=zstd rep=0 mode=0 members=144 logical=5236809 cpu=58448000 alloc=2909312 allocs=4125 digest=996c6ed243a4916c6e0e8ab6280289db6780aa38717ce00a0ea19c9fd209d623
+    ma2259_test.go:122: MA2259 row lane=zstd rep=0 mode=1 members=144 logical=5236809 cpu=33830000 alloc=2084320 allocs=2111 digest=996c6ed243a4916c6e0e8ab6280289db6780aa38717ce00a0ea19c9fd209d623
+    ma2259_test.go:122: MA2259 row lane=zstd rep=1 mode=1 members=144 logical=5236809 cpu=37320000 alloc=2084320 allocs=2111 digest=996c6ed243a4916c6e0e8ab6280289db6780aa38717ce00a0ea19c9fd209d623
+    ma2259_test.go:122: MA2259 row lane=zstd rep=1 mode=0 members=144 logical=5236809 cpu=41003000 alloc=2910160 allocs=4128 digest=996c6ed243a4916c6e0e8ab6280289db6780aa38717ce00a0ea19c9fd209d623
+    ma2259_test.go:122: MA2259 row lane=zstd rep=2 mode=0 members=144 logical=5236809 cpu=45096000 alloc=2909296 allocs=4125 digest=996c6ed243a4916c6e0e8ab6280289db6780aa38717ce00a0ea19c9fd209d623
+    ma2259_test.go:122: MA2259 row lane=zstd rep=2 mode=1 members=144 logical=5236809 cpu=31763000 alloc=2084320 allocs=2111 digest=996c6ed243a4916c6e0e8ab6280289db6780aa38717ce00a0ea19c9fd209d623
+    ma2259_test.go:122: MA2259 row lane=zstd rep=3 mode=1 members=144 logical=5236809 cpu=34029000 alloc=2084320 allocs=2111 digest=996c6ed243a4916c6e0e8ab6280289db6780aa38717ce00a0ea19c9fd209d623
+    ma2259_test.go:122: MA2259 row lane=zstd rep=3 mode=0 members=144 logical=5236809 cpu=41150000 alloc=2909296 allocs=4125 digest=996c6ed243a4916c6e0e8ab6280289db6780aa38717ce00a0ea19c9fd209d623
+    ma2259_test.go:122: MA2259 row lane=zstd rep=4 mode=0 members=144 logical=5236809 cpu=39453000 alloc=2909296 allocs=4125 digest=996c6ed243a4916c6e0e8ab6280289db6780aa38717ce00a0ea19c9fd209d623
+    ma2259_test.go:122: MA2259 row lane=zstd rep=4 mode=1 members=144 logical=5236809 cpu=34641000 alloc=2084320 allocs=2111 digest=996c6ed243a4916c6e0e8ab6280289db6780aa38717ce00a0ea19c9fd209d623
+=== RUN   TestMA2259ReleaseMemberFeatures/curl
+    ma2259_test.go:122: MA2259 row lane=curl rep=0 mode=0 members=144 logical=3575197 cpu=29800000 alloc=1843184 allocs=4137 digest=ac9d99952a09812d6cc6000541476618334af96db56a0cdf6a1e2d3e465c7db6
+    ma2259_test.go:122: MA2259 row lane=curl rep=0 mode=1 members=144 logical=3575197 cpu=21598000 alloc=1265600 allocs=2121 digest=ac9d99952a09812d6cc6000541476618334af96db56a0cdf6a1e2d3e465c7db6
+    ma2259_test.go:122: MA2259 row lane=curl rep=1 mode=1 members=144 logical=3575197 cpu=22361000 alloc=1265600 allocs=2121 digest=ac9d99952a09812d6cc6000541476618334af96db56a0cdf6a1e2d3e465c7db6
+    ma2259_test.go:122: MA2259 row lane=curl rep=1 mode=0 members=144 logical=3575197 cpu=25734000 alloc=1843184 allocs=4137 digest=ac9d99952a09812d6cc6000541476618334af96db56a0cdf6a1e2d3e465c7db6
+    ma2259_test.go:122: MA2259 row lane=curl rep=2 mode=0 members=144 logical=3575197 cpu=26236000 alloc=1843184 allocs=4137 digest=ac9d99952a09812d6cc6000541476618334af96db56a0cdf6a1e2d3e465c7db6
+    ma2259_test.go:122: MA2259 row lane=curl rep=2 mode=1 members=144 logical=3575197 cpu=22740000 alloc=1265600 allocs=2121 digest=ac9d99952a09812d6cc6000541476618334af96db56a0cdf6a1e2d3e465c7db6
+    ma2259_test.go:122: MA2259 row lane=curl rep=3 mode=1 members=144 logical=3575197 cpu=21710000 alloc=1265600 allocs=2121 digest=ac9d99952a09812d6cc6000541476618334af96db56a0cdf6a1e2d3e465c7db6
+    ma2259_test.go:122: MA2259 row lane=curl rep=3 mode=0 members=144 logical=3575197 cpu=27420000 alloc=1843184 allocs=4137 digest=ac9d99952a09812d6cc6000541476618334af96db56a0cdf6a1e2d3e465c7db6
+    ma2259_test.go:122: MA2259 row lane=curl rep=4 mode=0 members=144 logical=3575197 cpu=26335000 alloc=1843184 allocs=4137 digest=ac9d99952a09812d6cc6000541476618334af96db56a0cdf6a1e2d3e465c7db6
+    ma2259_test.go:122: MA2259 row lane=curl rep=4 mode=1 members=144 logical=3575197 cpu=23846000 alloc=1265600 allocs=2121 digest=ac9d99952a09812d6cc6000541476618334af96db56a0cdf6a1e2d3e465c7db6
+--- PASS: TestMA2259ReleaseMemberFeatures (1.86s)
+    --- PASS: TestMA2259ReleaseMemberFeatures/nginx (0.62s)
+    --- PASS: TestMA2259ReleaseMemberFeatures/zstd (0.77s)
+    --- PASS: TestMA2259ReleaseMemberFeatures/curl (0.46s)
+=== RUN   TestB7FeaturesDeterministic
+--- PASS: TestB7FeaturesDeterministic (0.42s)
+=== RUN   TestB7OptimizeMultiBase
+--- PASS: TestB7OptimizeMultiBase (1.40s)
+=== RUN   TestDF45ProducerIdentity
+    zeros3_df45_test.go:152: D: 149 declarations, digest 36e5ee5968fb8406, escapes []
+    zeros3_df45_test.go:152: R: 63 declarations, digest 2a0e74e62ceb332e, escapes []
+    zeros3_df45_test.go:152: O: 538 declarations, digest 3539398100b78bb5, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:152: K: 3560 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: L: 3560 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: F: 4084 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: C: 119 declarations, digest 1335fb93cf220231, escapes []
+    zeros3_df45_test.go:152: P: 539 declarations, digest 3539398100b78bb5, escapes [interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt]
+    zeros3_df45_test.go:152: S: 149 declarations, digest 98a6beacf36dad0c, escapes []
+    zeros3_df45_test.go:152: N: 3576 declarations, digest , escapes [interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Reset interface{BlockSize() int; Reset(); Size() int; Sum(b []byte) []byte; io.Writer}.Sum interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Done interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Err interface{Deadline() (deadline time.Time, ok bool); Done() <-chan struct{}; Err() error; Value(key any) any}.Value interface{Error() string}.Error interface{Plain(p []byte) error; Unit(i int, data []byte) error}.Unit interface{Read(p []byte) (n int, err error)}.Read interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.ReadAt interface{ReadAt(id [32]byte, p []byte, off int64) (int, error); Size(id [32]byte) (int64, error)}.Size interface{ReadAt(p []byte, off int64) (int, error); Size() int64}.Size interface{ReadAt(p []byte, off int64) (n int, err error)}.ReadAt interface{Sum([]byte) []byte; io.Writer}.Sum interface{Write(p []byte) (n int, err error)}.Write interface{close(); next() ([]byte, error)}.close interface{close(); next() ([]byte, error)}.next]
+    zeros3_df45_test.go:152: E: 149 declarations, digest 36e5ee5968fb8406, escapes []
+--- PASS: TestDF45ProducerIdentity (4.75s)
+=== RUN   TestDF82GraphRepresentationRoots
+    zeros3_df82_test.go:737: none: rebuild: no graph, 6 live roots, 0 orphan roots
+    zeros3_df82_test.go:737: add: delta, 7 live roots, 0 orphan roots
+    zeros3_df82_test.go:737: overwrite: delta, 8 live roots, 0 orphan roots
+    zeros3_df82_test.go:737: retire-root: delta, 7 live roots, 0 orphan roots
+    zeros3_df82_test.go:737: rebuild-root: delta, 8 live roots, 0 orphan roots
+    zeros3_df82_test.go:737: snapshot: delta, 8 live roots, 0 orphan roots
+    zeros3_df82_test.go:737: delete: delta, 8 live roots, 0 orphan roots
+    zeros3_df82_test.go:737: prune: delta, 7 live roots, 1 orphan roots
+    zeros3_df82_test.go:737: snapshot-drop: delta, 6 live roots, 2 orphan roots
+    zeros3_df82_test.go:737: gc: delta, 6 live roots, 0 orphan roots
+    zeros3_df82_test.go:737: reopen: rebuild: no graph, 6 live roots, 0 orphan roots
+    zeros3_df82_test.go:737: after-reopen: delta, 7 live roots, 0 orphan roots
+    zeros3_df49_test.go:57: pack usages: 117 incremental, verified against the full walk
+--- PASS: TestDF82GraphRepresentationRoots (0.26s)
+=== RUN   TestDF83PresetFirstCoding
+--- PASS: TestDF83PresetFirstCoding (0.09s)
+PASS
+ok  	zeros3	20.219s
