@@ -1,0 +1,23 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -91453,6 +91453,11 @@
+ 	if !ok || np > authMaxPieces || np > uint64(len(body)-pos)/33 {
+ 		return nil, errAuthCorrupt
+ 	}
++	// The count and minimum encoded bytes have already been checked.
++	// Bound eager capacity to an ordinary group-sized record.
++	if np > 1 && np <= uint64(agTargetBytes)/33 {
++		r.Pieces = make([]authPiece, 0, np)
++	}
+ 	var psum int64
+ 	for i := uint64(0); i < np; i++ {
+ 		var p authPiece
+@@ -106321,7 +106326,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1846deaba79b5fff27f7c0ade19d4e17e67963ab8bb0393ab9aa49a15bcc88fd"
++const rgProducerSource = "ef0f2e0043fcc60ccb745453e57293f33db25b800bdf29f89750b571a9959297"
+ 
+ // END rgProducerSource
+ 
