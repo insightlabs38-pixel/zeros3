@@ -1,0 +1,8 @@
+# LR726: cache pollution from dictionary-only sidecar lookups
+
+- [AdCache, EDBT 2026](https://openproceedings.org/2026/conf/edbt/paper-89.pdf), scan-aware partial caching and the long/short scan experiments: long range walks can displace useful point data; the paper admits only a portion of a long scan. It uses an LSM range cache, not a verified stub.
+- [S3-FIFO authors' design notes](https://cachemon.github.io/S3-FIFO-website/blog/2023/08/01/fifo-queues-are-all-you-need-for-cache-eviction/): separate one-hit admission pressure from replacement for retained data. ZeroS3 need not change LRU order to test this effect.
+
+MA2365 distinguishes actual dictionary and span callers. Whole native cold reads need their verified dictionary entry but may not reuse the rest of the parsed directory. The explicit test candidate does not admit a new directory from a dictionary-only miss; it still verifies all required hashes and uses a resident entry unchanged. A later short read may pay for another parse, so preserving the hot set can shift costs to a changed workload.
+
+`python3 model.py` models a 32 MiB LRU and a 64-entry dictionary cache. The synthetic charged costs bracket the observed average charges, not exact file read sizes. Three round trips to a 1,200-key span set after 2,600 distinct whole reads per wave gave 1,200 versus 4,800 span misses with bypass versus admission in the model; mixed gave 1,200 versus 4,051. Reverse-order whole-to-range conversion is the deliberate reversal control. These are deterministic model counters, not actual filesystem/CPU or remote traffic. MA2369 checks the pressure mechanism with bytes from a genuine native stub before any signed policy selection.

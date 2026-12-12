@@ -14,8 +14,8 @@ sub('t.Run(fmt.Sprintf("refresh-%t",enabled),func(t *testing.T){ma2364Retention(
 sub('func ma2364Retention(t *testing.T,enabled bool){\n ma2364Refresh.Store(enabled)\n defer ma2364Refresh.Store(false)','func ma2367Retention(t *testing.T,pinSnapshot bool){\n const enabled=true')
 sub(' mustOK(t,ss.DeleteObject("b","retiring"))',''' var snapID string
  if pinSnapshot{
-  entries,e:=ss.captureSnapshotEntries("b","retiring");mustOK(t,e)
-  if len(entries)!=1{t.Fatal("snapshot should hold exactly one retiring root")}
+  entries,e:=ss.captureSnapshotEntries("b","");mustOK(t,e)
+  if len(entries)!=2||entries[0].Key!="retiring"{t.Fatal("snapshot must hold both roots, including retiring metadata")}
   snapID=newUUIDv7()
   mustOK(t,ss.publishSnapshot(snapshotDescriptorV1{SnapshotFormatVersion:snapshotFormatVersion,SnapshotID:snapID,CreatedAt:time.Now().UTC(),SourceBucket:"b",Entries:entries}))
  }
