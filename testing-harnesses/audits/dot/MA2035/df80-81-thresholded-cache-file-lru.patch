@@ -1,0 +1,168 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -49424,13 +49424,15 @@
+ 	limit int64
+ 	stats *remoteStats
+ 
+-	mu     sync.Mutex
+-	files  map[string]*remoteDiskFile
+-	used   int64
+-	clock  int64
+-	closed bool           // no file is opened after close
+-	lru    remoteDiskFile // sentinel of the open-handle list: lru.next is the most recently used
+-	open   int            // handles on that list
++	mu        sync.Mutex
++	files     map[string]*remoteDiskFile
++	used      int64
++	clock     int64
++	closed    bool           // no file is opened after close
++	lru       remoteDiskFile // sentinel of the open-handle list: lru.next is the most recently used
++	all       remoteDiskFile
++	evIndexed bool
++	open      int // handles on that list
+ }
+ 
+ // remoteDiskOpenFiles bounds the cache files held open at once: one remote
+@@ -49439,11 +49441,13 @@
+ var remoteDiskOpenFiles = 256
+ 
+ type remoteDiskFile struct {
+-	f          *os.File       // nil while closed to stay under remoteDiskOpenFiles
+-	slots      map[int64]bool // slots this process wrote or found intact (counted in used)
+-	base       int64          // bytes found allocated at open, counted in used
+-	last       int64
+-	prev, next *remoteDiskFile // open-handle list
++	f              *os.File       // nil while closed to stay under remoteDiskOpenFiles
++	slots          map[int64]bool // slots this process wrote or found intact (counted in used)
++	base           int64          // bytes found allocated at open, counted in used
++	last           int64
++	name           string
++	evPrev, evNext *remoteDiskFile
++	prev, next     *remoteDiskFile // open-handle list
+ }
+ 
+ func openRemoteDiskCache(dir string, limit int64, stats *remoteStats) *remoteDiskCache {
+@@ -49453,6 +49457,7 @@
+ 	}
+ 	c := &remoteDiskCache{dir: dir, limit: limit, stats: stats, files: map[string]*remoteDiskFile{}}
+ 	c.lru.next, c.lru.prev = &c.lru, &c.lru
++	c.all.evNext, c.all.evPrev = &c.all, &c.all
+ 	ents, _ := os.ReadDir(dir)
+ 	for _, e := range ents {
+ 		if !strings.HasSuffix(e.Name(), ".rpc") {
+@@ -49483,6 +49488,7 @@
+ 		c.closeHandle(f)
+ 	}
+ 	c.files = map[string]*remoteDiskFile{}
++	c.all.evNext, c.all.evPrev = &c.all, &c.all
+ 	c.closed = true
+ }
+ 
+@@ -49538,6 +49544,9 @@
+ 	f := c.files[name]
+ 	if f != nil {
+ 		f.last = c.clock
++		if c.evIndexed {
++			c.touchEvictionOrder(f)
++		}
+ 		if f.f != nil {
+ 			f.prev.next, f.next.prev = f.next, f.prev
+ 			f.next, f.prev = c.lru.next, &c.lru
+@@ -49560,6 +49569,12 @@
+ 	if f == nil {
+ 		f = &remoteDiskFile{slots: map[int64]bool{}, base: allocatedBytes(path), last: c.clock}
+ 		c.files[name] = f
++		if c.evIndexed {
++			f.name = name
++			c.touchEvictionOrder(f)
++		} else if len(c.files) > 256 {
++			c.startEvictionIndex()
++		}
+ 	}
+ 	f.f = fh
+ 	f.next, f.prev = c.lru.next, &c.lru
+@@ -49665,14 +49680,55 @@
+ 	}
+ }
+ 
++// Small caches retain the simple scan and never populate the second list.
++// Large caches pay one roster sort to seed the same recency order.
++func (c *remoteDiskCache) startEvictionIndex() {
++	names := slices.Sorted(maps.Keys(c.files))
++	slices.SortFunc(names, func(a, b string) int {
++		return cmp.Compare(c.files[a].last, c.files[b].last)
++	})
++	for _, name := range names {
++		f := c.files[name]
++		f.name = name
++		c.touchEvictionOrder(f)
++	}
++	c.evIndexed = true
++}
++
++func (c *remoteDiskCache) touchEvictionOrder(f *remoteDiskFile) {
++	if f.evPrev != nil {
++		c.unlinkEvictionOrder(f)
++	}
++	f.evPrev, f.evNext = &c.all, c.all.evNext
++	c.all.evNext.evPrev, c.all.evNext = f, f
++}
++func (c *remoteDiskCache) unlinkEvictionOrder(f *remoteDiskFile) {
++	if f.evPrev == nil {
++		return
++	}
++	f.evPrev.evNext, f.evNext.evPrev = f.evNext, f.evPrev
++	f.evPrev, f.evNext = nil, nil
++}
++
+ // evictTo removes least recently used object files (never keep) until the
+ // cache holds at most target bytes or nothing else is left. c.mu is held.
+ func (c *remoteDiskCache) evictTo(keep string, target int64) {
+ 	for c.used > target {
+-		victim, oldest := "", int64(math.MaxInt64)
+-		for n, f := range c.files {
+-			if n != keep && f.last < oldest {
+-				victim, oldest = n, f.last
++		victim := ""
++		if c.evIndexed {
++			f := c.all.evPrev
++			if f != &c.all && f.name == keep {
++				f = f.evPrev
++			}
++			if f != &c.all {
++				victim = f.name
++			}
++		} else {
++			oldest := int64(math.MaxInt64)
++			for n, f := range c.files {
++				if n != keep && f.last < oldest {
++					victim, oldest = n, f.last
++				}
+ 			}
+ 		}
+ 		if victim == "" {
+@@ -49696,6 +49752,7 @@
+ 		c.closeHandle(f)
+ 		os.Remove(filepath.Join(c.dir, victim))
+ 		c.used -= f.base + int64(len(f.slots))*c.slot()
++		c.unlinkEvictionOrder(f)
+ 		delete(c.files, victim)
+ 		c.stats.DiskEvictions.Add(1)
+ 	}
+@@ -49712,6 +49769,7 @@
+ 	if f := c.files[name]; f != nil {
+ 		c.closeHandle(f)
+ 		c.used -= f.base + int64(len(f.slots))*c.slot()
++		c.unlinkEvictionOrder(f)
+ 		delete(c.files, name)
+ 	} else {
+ 		c.used -= allocatedBytes(path)
+@@ -106321,7 +106379,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1846deaba79b5fff27f7c0ade19d4e17e67963ab8bb0393ab9aa49a15bcc88fd"
++const rgProducerSource = "5ac36de8a6b92d08c51303a3739f84624e60d1329a8b97b8cb60eda863f4f9ec"
+ 
+ // END rgProducerSource
+ 
