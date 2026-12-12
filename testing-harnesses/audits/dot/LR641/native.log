@@ -1,0 +1,13 @@
+=== RUN   TestLR641BoundedVerifiedHotCopyAfterPromotion
+=== RUN   TestLR641BoundedVerifiedHotCopyAfterPromotion/curl
+    lr641_test.go:212: LR641 row curl logical=685073 copied_unique_bytes=685073 local_added=692224 remote_read=688128 remote_write=0 subsequent_remote_gets=0 exact=true
+=== RUN   TestLR641BoundedVerifiedHotCopyAfterPromotion/nginx
+    lr641_test.go:212: LR641 row nginx logical=685073 copied_unique_bytes=685073 local_added=692224 remote_read=688128 remote_write=0 subsequent_remote_gets=0 exact=true
+=== RUN   TestLR641BoundedVerifiedHotCopyAfterPromotion/zstd
+    lr641_test.go:212: LR641 row zstd logical=685073 copied_unique_bytes=685073 local_added=692224 remote_read=688128 remote_write=0 subsequent_remote_gets=0 exact=true
+--- PASS: TestLR641BoundedVerifiedHotCopyAfterPromotion (1.63s)
+    --- PASS: TestLR641BoundedVerifiedHotCopyAfterPromotion/curl (0.47s)
+    --- PASS: TestLR641BoundedVerifiedHotCopyAfterPromotion/nginx (0.85s)
+    --- PASS: TestLR641BoundedVerifiedHotCopyAfterPromotion/zstd (0.30s)
+PASS
+ok  	zeros3	1.636s
