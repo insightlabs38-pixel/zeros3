@@ -1,0 +1,24 @@
+=== RUN   TestMA1928DenseAndSparseFilesStayExact
+=== RUN   TestMA1928DenseAndSparseFilesStayExact/physically-sparse
+    ma1928_test.go:102: MA1928 row shape=physically-sparse mode=0 rep=0 logical=16777216 allocated_file=20480 cpu_ns=46889000 wall_ns=46829421 alloc=1049552
+    ma1928_test.go:102: MA1928 row shape=physically-sparse mode=1 rep=0 logical=16777216 allocated_file=20480 cpu_ns=20840000 wall_ns=20840515 alloc=952
+    ma1928_test.go:102: MA1928 row shape=physically-sparse mode=1 rep=1 logical=16777216 allocated_file=20480 cpu_ns=22356000 wall_ns=21985021 alloc=1049568
+    ma1928_test.go:102: MA1928 row shape=physically-sparse mode=0 rep=1 logical=16777216 allocated_file=20480 cpu_ns=48333000 wall_ns=48152465 alloc=952
+    ma1928_test.go:102: MA1928 row shape=physically-sparse mode=0 rep=2 logical=16777216 allocated_file=20480 cpu_ns=48849000 wall_ns=48258395 alloc=952
+    ma1928_test.go:102: MA1928 row shape=physically-sparse mode=1 rep=2 logical=16777216 allocated_file=20480 cpu_ns=21163000 wall_ns=21060367 alloc=1049552
+    ma1928_test.go:102: MA1928 row shape=physically-sparse mode=1 rep=3 logical=16777216 allocated_file=20480 cpu_ns=20798000 wall_ns=20705182 alloc=952
+    ma1928_test.go:102: MA1928 row shape=physically-sparse mode=0 rep=3 logical=16777216 allocated_file=20480 cpu_ns=50383000 wall_ns=50069995 alloc=984
+=== RUN   TestMA1928DenseAndSparseFilesStayExact/dense-zero-files
+    ma1928_test.go:102: MA1928 row shape=dense-zero-files mode=0 rep=0 logical=16777216 allocated_file=16777216 cpu_ns=50409000 wall_ns=50204448 alloc=1049552
+    ma1928_test.go:102: MA1928 row shape=dense-zero-files mode=1 rep=0 logical=16777216 allocated_file=16777216 cpu_ns=21119000 wall_ns=21028489 alloc=952
+    ma1928_test.go:102: MA1928 row shape=dense-zero-files mode=1 rep=1 logical=16777216 allocated_file=16777216 cpu_ns=22090000 wall_ns=21865872 alloc=1049552
+    ma1928_test.go:102: MA1928 row shape=dense-zero-files mode=0 rep=1 logical=16777216 allocated_file=16777216 cpu_ns=47138000 wall_ns=46959978 alloc=1049552
+    ma1928_test.go:102: MA1928 row shape=dense-zero-files mode=0 rep=2 logical=16777216 allocated_file=16777216 cpu_ns=46217000 wall_ns=46029215 alloc=952
+    ma1928_test.go:102: MA1928 row shape=dense-zero-files mode=1 rep=2 logical=16777216 allocated_file=16777216 cpu_ns=20743000 wall_ns=20502266 alloc=1049552
+    ma1928_test.go:102: MA1928 row shape=dense-zero-files mode=1 rep=3 logical=16777216 allocated_file=16777216 cpu_ns=19053000 wall_ns=18967204 alloc=1049552
+    ma1928_test.go:102: MA1928 row shape=dense-zero-files mode=0 rep=3 logical=16777216 allocated_file=16777216 cpu_ns=46794000 wall_ns=46530500 alloc=952
+--- PASS: TestMA1928DenseAndSparseFilesStayExact (0.69s)
+    --- PASS: TestMA1928DenseAndSparseFilesStayExact/physically-sparse (0.36s)
+    --- PASS: TestMA1928DenseAndSparseFilesStayExact/dense-zero-files (0.33s)
+PASS
+ok  	command-line-arguments	0.702s
