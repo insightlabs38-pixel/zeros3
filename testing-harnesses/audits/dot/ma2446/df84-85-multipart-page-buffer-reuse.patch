@@ -1,0 +1,61 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -33816,25 +33816,39 @@
+ 		return "", errors.New("multipart reference count is outside page bounds")
+ 	}
+ 	dir := filepath.Join(s.root, "journal", journalPartPagesDir)
++	var prior []byte
+ 	publish := func(body []byte) (sum [32]byte, err error) {
+ 		sum = sha256.Sum256(body)
+ 		path := filepath.Join(dir, hex.EncodeToString(sum[:]))
+-		prior, err := readBoundedFile(path, journalPartPageLimit)
+-		if err == nil {
+-			if !bytes.Equal(prior, body) {
+-				return sum, errors.New("existing multipart page has a mismatched digest")
+-			}
+-			return sum, nil
++		f, err := os.Open(path)
++		if os.IsNotExist(err) {
++			return sum, writeFileDurable(filepath.Join(s.root, "tmp"), path, body)
+ 		}
+-		if !os.IsNotExist(err) {
++		if err != nil {
+ 			return sum, err
+ 		}
+-		return sum, writeFileDurable(filepath.Join(s.root, "tmp"), path, body)
++		defer f.Close()
++		if cap(prior) < len(body)+1 {
++			prior = make([]byte, 0, len(body)+1)
++		}
++		buf := prior[:len(body)+1]
++		n, err := io.ReadFull(f, buf)
++		if err != nil && !errors.Is(err, io.EOF) && !errors.Is(err, io.ErrUnexpectedEOF) {
++			return sum, err
++		}
++		if n != len(body) || !bytes.Equal(buf[:n], body) {
++			return sum, errors.New("existing multipart page has a mismatched digest")
++		}
++		return sum, nil
+ 	}
+ 	total := int64(0)
+-	index := journalPartPage(journalPartPageIndex, len(refs))
++	index := make([]byte, 0, journalPartPageHeader+((len(refs)+journalPartPageRows-1)/journalPartPageRows)*sha256.Size)
++	index = append(index, journalPartPageIndex...)
++	index = binary.LittleEndian.AppendUint32(index, uint32(len(refs)))
++	leaf := make([]byte, 0, journalPartPageHeader+min(journalPartPageRows, len(refs))*journalPartPageRow)
+ 	for page := range slices.Chunk(refs, journalPartPageRows) {
+-		leaf := journalPartPage(journalPartPageLeaf, len(page))
++		leaf = append(leaf[:0], journalPartPageLeaf...)
++		leaf = binary.LittleEndian.AppendUint32(leaf, uint32(len(page)))
+ 		for _, ref := range page {
+ 			sum, err := decodeHexSHA256(ref.SHA256)
+ 			if err != nil || ref.Length < 1 || ref.Length > cdcMaxChunkSize {
+@@ -108120,7 +108134,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "ba57d49a624e83377ba3bf23aaeb125304329ba4b826f3c2e29f0de0576eb11d"
++const rgProducerSource = "e55d8b728bec249a68b3e2b579bb1ea2e7bba364a17eb2d4293f318c7c47ab9e"
+ 
+ // END rgProducerSource
+ 

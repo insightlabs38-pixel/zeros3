@@ -36,9 +36,13 @@ cmp <(normalize ma2446/src/zeros3.go) <(normalize "$tmp/unsealed.go")
 cp "$base/zeros3.go" "$tmp/"
 patch --batch --fuzz=0 -d "$tmp" -p1 <ma2446/df84-85-multipart-page-buffer-reuse.patch
 cmp "$tmp/zeros3.go" ma2446/src/zeros3.go
+mkdir -p ma2446/src/testdata/fb10
+test "$(git hash-object ma2446/fixture/part-index.bin.hex)" = 46bcfef9ea6d78e2449b77d1adeebd4ce3fac441
+test "$(git hash-object ma2446/fixture/part-leaf.bin.hex)" = 2ae799756b9ad6b11373283672e983a37f8b48b6
+cp ma2446/fixture/{part-index.bin.hex,part-leaf.bin.hex} ma2446/src/testdata/fb10/
 cd ma2446/src
 export LR631_CORPUS="$PWD/../../lr621/corpus"
-export AUDIT_INPUT_KEY="$(go version);$(sha256sum zeros3.go ma2446_test.go stock_pages_test.go page_fixtures_test.go "$LR631_CORPUS"/checks-2328.sha256);$GOMAXPROCS"
+export AUDIT_INPUT_KEY="$(go version);$(sha256sum zeros3.go ma2446_test.go stock_pages_test.go page_fixtures_test.go testdata/fb10/part-index.bin.hex testdata/fb10/part-leaf.bin.hex "$LR631_CORPUS"/checks-2328.sha256);$GOMAXPROCS"
 run_phase focus ../raw/focus.log go test -short -v -run '^Test(MA2446MultipartPagePublication|DF45ProducerIdentity|FB10PartPageGoldens|FB10PartPageReplayAndReconciliation|FB10PartPageMultipleLeaves|FB10MultipartFrontierExact|FB10MultipartReplacedPredecessorUsesReader)$' -count=1 -timeout=170s
 run_phase race ../raw/race.log go test -race -short -v -run '^Test(MA2446MultipartPagePublication|FB10PartPageReplayAndReconciliation|FB10MultipartFrontierExact)$' -count=1 -timeout=170s
 for arch in amd64 arm64; do

@@ -1,3 +1,6 @@
 # MA2446: qualify existing multipart page buffer reuse
 
 Apply only the selected MA2441 exact content-addressed leaf/index reserve and warm compare scratch to plain DF84/85. Keep the original page bytes, filename identities, directory sync and behavior that rejects an unexpected existing body without overwriting it. Compare real files and decoded records against stock, run existing signed/reopen/reconciliation and multi-leaf controls, producer identity, targeted races and Linux builds. This optimizes optional metadata already enabled by the store; it changes no feature settings, page format or reclamation policy.
+
+## Verified qualification
+Clean blob `ab4f11eba9ff10d8a5641020c005120ff7f2b3f0`, SHA-256 `fd6b13eeb1a6b00a099e01f2625b044102650f9c14c43d9a3632d95d01c2b04f`. Exact zero-fuzz reapplication, producer identity, seven focused checks, three races and Linux amd64/arm64 builds passed. The pinned original leaf/index goldens are attached as reproducible fixture files. The native test checked byte-identical files and exact decoded rows, normal reuse, and rejection without overwrite for short, long and changed existing pages. Warm performance receipts remain separate in MA2441; no cold-path, reclamation or whole-upload timing claim.
