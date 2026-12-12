@@ -1,0 +1,39 @@
+MA2108 pinned DF81 sparse-history reader portfolio; run.exit=0
+144 proof envelope/layout rows identical; 54 exact signed responses.
+Focus:
+--- PASS: TestMA2053ReleaseEnvelopeAndLayout (6.97s)
+--- PASS: TestMA2063SignedReleaseLifecycle (2.28s)
+--- PASS: TestMA2070DictionaryViewShape (0.00s)
+--- PASS: TestMA2078NativeFrameBudget (1.02s)
+--- PASS: TestMA2087OffsetWidthBoundaries (0.00s)
+--- PASS: TestMA2095AuthorityPieceCapsAndIdentity (0.02s)
+--- PASS: TestMA2105LazyPinWorkerExact (0.01s)
+--- PASS: TestMA2106BoundedLazyHistories (0.00s)
+--- PASS: TestDF42WindowedShared (6.29s)
+--- PASS: TestDF45ProducerIdentity (3.68s)
+--- PASS: TestDF50ConcurrentPurge (0.02s)
+Race:
+--- PASS: TestMA2063SignedReleaseLifecycle (26.32s)
+--- PASS: TestMA2070DictionaryViewShape (0.01s)
+--- PASS: TestMA2078NativeFrameBudget (13.60s)
+--- PASS: TestMA2087OffsetWidthBoundaries (0.00s)
+--- PASS: TestMA2095AuthorityPieceCapsAndIdentity (0.36s)
+--- PASS: TestMA2105LazyPinWorkerExact (0.14s)
+--- PASS: TestMA2106BoundedLazyHistories (0.03s)
+--- PASS: TestDF42WindowedShared (77.40s)
+--- PASS: TestDF50ConcurrentPurge (0.23s)
+Linux builds:
+amd64 0cdbc3ff0ddf8eaac70bca917a935e3fdf5545e53a74605827b30ba2b6da0394
+arm64 f13cae9bcd0c44e15dafb2cde7b2be1262e698f09bcf12006e6e6fe254d968b2
+Fresh pinned application:
+patching file zeros3.go
+patching file zeros3_df42_test.go
+ca62a7c210e7910cb6360053f972427711bbd260
+e94c9ffeb7ff6e0edba7010c5b7e0e0d20f33bcd
+Raw log SHA-256:
+4dd6cfb805a9569a5945a394e8ff5c0832ee501da3d275e03ae2cc1de86f7883  raw/focus.log
+73f5401a77ca6758e9760c368a4020f90043e4e52603d3f125c525a721fff172  raw/race.log
+7ddec9f99ea7e46ae03d68ece8a21e98e5114f65f2e1a17657fedf91ed102372  raw/build-amd64.log
+cfe393634b19f2e1b18d31fbf0462f0a876e70e57c01bce47f3ec236e454c93c  raw/build-arm64.log
+36a91daee6def833f47e344d1c35f5d5089010c702be50f623da58dbf6d59726  raw/portable-stage.log
+aedcf4a5335e50a77e7521eae7c5fc69845e249eaf6128b3a341d08dd843932f  raw/producer.log

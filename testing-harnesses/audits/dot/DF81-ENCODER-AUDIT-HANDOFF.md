@@ -94,3 +94,14 @@ Check exact packed bytes and decode before comparing optimizer time.
 - [MA2098](ma2098) found variable piece geometry in every full archive.
   [MA2099](ma2099) improves isolated cut bookkeeping without changing
   any boundary; that is not an ingest performance result.
+
+## Latest qualified reader bundle
+
+- [MA2108](ma2108/) is the newest combined patch. It takes MA2095's
+  stricter cutoff, [MA2105](ma2105/) lazy pin prefetch work, and
+  [MA2106](ma2106/) segmented compiled-cache histories. 54 exact signed
+  responses, 11 focused and nine race checks, both Linux builds.
+  Choose one combined patch from pristine DF81; do not stack MA2094.
+- [MA2103–04](ma2103/) measured 192 KiB less idle Go heap per real
+  opened store and tested cold/partial cache growth separately.
+  [MA2109](ma2109/) tests independent journal scratch and is not included.
