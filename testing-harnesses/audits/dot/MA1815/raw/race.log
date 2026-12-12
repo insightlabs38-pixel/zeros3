@@ -1,0 +1,26 @@
+=== RUN   TestMA1815ExclusiveStageDescriptorScope
+=== RUN   TestMA1815ExclusiveStageDescriptorScope/0/0
+    ma1815_test.go:93: MA1815 row pair=0 cap=0 source_packs=24 output_packs=3 copied=7023 written=11261548
+=== RUN   TestMA1815ExclusiveStageDescriptorScope/0/1
+    ma1815_test.go:93: MA1815 row pair=0 cap=16 source_packs=24 output_packs=3 copied=7023 written=11261548
+--- PASS: TestMA1815ExclusiveStageDescriptorScope (1.77s)
+    --- PASS: TestMA1815ExclusiveStageDescriptorScope/0/0 (0.68s)
+    --- PASS: TestMA1815ExclusiveStageDescriptorScope/0/1 (1.07s)
+=== RUN   TestP3_RepackPipelineWritesIdenticalPacks
+=== RUN   TestP3_RepackPipelineWritesIdenticalPacks/compression=off
+=== RUN   TestP3_RepackPipelineWritesIdenticalPacks/compression=auto
+--- PASS: TestP3_RepackPipelineWritesIdenticalPacks (4.47s)
+=== RUN   TestRepack_ControlledUtilizationMatrix
+=== RUN   TestRepack_ControlledUtilizationMatrix/completely_live
+=== RUN   TestRepack_ControlledUtilizationMatrix/mostly_live
+=== RUN   TestRepack_ControlledUtilizationMatrix/half_live_borderline
+=== RUN   TestRepack_ControlledUtilizationMatrix/mostly_dead
+=== RUN   TestRepack_ControlledUtilizationMatrix/mixed_with_one_dead_pack
+=== RUN   TestRepack_ControlledUtilizationMatrix/only_dead_packs
+--- PASS: TestRepack_ControlledUtilizationMatrix (0.20s)
+=== RUN   TestRepack_SourcePackLimitAcrossReopen
+--- PASS: TestRepack_SourcePackLimitAcrossReopen (0.05s)
+=== RUN   TestTier_RepackGCPreserveTiersAndPaths
+--- PASS: TestTier_RepackGCPreserveTiersAndPaths (0.36s)
+PASS
+ok  	zeros3	7.894s
