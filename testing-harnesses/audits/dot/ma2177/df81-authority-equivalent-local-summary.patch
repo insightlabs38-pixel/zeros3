@@ -1,0 +1,31 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -106012,7 +106012,18 @@
+ 	cur, _ := g.solve("current", pol.ReadWeight)
+ 	rep.Current = cur.state("current", true)
+ 	loc, _ := g.solve("local", pol.ReadWeight)
+-	rep.Local = loc.state("local", true)
++	// The local solver still runs. If its accounting state is exactly the
++	// current one, don't construct the same modeled read summary again.
++	if !g.pol.JointPlacement && g.pol.SurvivorWeight == 0 &&
++		loc.bytes == cur.bytes && loc.meta == cur.meta && loc.writes == cur.writes &&
++		slices.Equal(loc.sel, cur.sel) && slices.Equal(loc.live, cur.live) &&
++		slices.Equal(loc.req, cur.req) && slices.Equal(loc.ref, cur.ref) &&
++		loc.objective() == rep.Current.Objective {
++		rep.Local = rep.Current
++		rep.Local.Name = "local"
++	} else {
++		rep.Local = loc.state("local", true)
++	}
+ 	e, oracled := g.solve(pol.Algorithm, pol.ReadWeight)
+ 	rep.Planned = e.state(pol.Algorithm, true)
+ 	rep.Evals = e.evals
+@@ -106321,7 +106332,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1846deaba79b5fff27f7c0ade19d4e17e67963ab8bb0393ab9aa49a15bcc88fd"
++const rgProducerSource = "7c7c73bda72e004b06092f53a1a556987bb7dfd578af088bec93b162a62bd15e"
+ 
+ // END rgProducerSource
+ 

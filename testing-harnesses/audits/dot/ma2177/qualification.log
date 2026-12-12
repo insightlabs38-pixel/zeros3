@@ -1,0 +1,39 @@
+MA2177 standalone equivalent local summary; run.exit=0
+144 proof envelope/layout rows identical; 54 exact signed responses.
+Focus:
+--- PASS: TestMA2053ReleaseEnvelopeAndLayout (7.23s)
+--- PASS: TestMA2063SignedReleaseLifecycle (2.60s)
+--- PASS: TestMA2135AuthorityTailAcrossRealGroupRollover (0.19s)
+--- PASS: TestAuthorityPlannerReusesPlansAndReverts (0.81s)
+--- PASS: TestAuthorityPlannerRepGroupsExact (1.91s)
+--- PASS: TestAuthorityStorageCostModelsAccountForRawChunks (0.01s)
+--- PASS: TestB9FrameScan (0.00s)
+--- PASS: TestB9GroupedLifecycle (0.36s)
+--- PASS: TestB9MixedLegacyAndGrouped (0.28s)
+--- PASS: TestB9ConcurrentGrouped (1.58s)
+--- PASS: TestB9ActiveGroupReclaimed (0.04s)
+--- PASS: TestDF45ProducerIdentity (4.55s)
+Race:
+--- PASS: TestMA2063SignedReleaseLifecycle (28.00s)
+--- PASS: TestMA2135AuthorityTailAcrossRealGroupRollover (1.86s)
+--- PASS: TestAuthorityPlannerReusesPlansAndReverts (6.58s)
+--- PASS: TestAuthorityPlannerRepGroupsExact (11.24s)
+--- PASS: TestAuthorityStorageCostModelsAccountForRawChunks (0.09s)
+--- PASS: TestB9FrameScan (0.02s)
+--- PASS: TestB9GroupedLifecycle (3.57s)
+--- PASS: TestB9MixedLegacyAndGrouped (2.64s)
+--- PASS: TestB9ConcurrentGrouped (2.16s)
+--- PASS: TestB9ActiveGroupReclaimed (0.14s)
+Linux builds:
+amd64 dbcd904d4a75410a0e57eee6aa8f1efb88518f73eba1dfe60df7a6b0159d32ae
+arm64 6838c26b2e74a814b18865a5a1d51a1aa7d8ea9419ec290f5ee58ad4ce60d923
+Fresh pinned application:
+patching file zeros3.go
+cbb326f25d39ec5939f179b5927ccc0a99391b40
+Raw log SHA-256:
+7d3ddb79045beb930b16ef585b724e6a578381f3403c6ef519917b5316b0128e  raw/focus.log
+bcf2f5b48d63d420e194e3a117249eb295a69f5379da26d919b91c2b936d717c  raw/race.log
+d5e10e52dcba8dbfb1ce5bb79da52c3ac4391bb8e833c8cceeee927fc40cfd24  raw/build-amd64.log
+6578e0634a3294f215039e14612b41606381f88a20ea63865f472c31c47ed7cf  raw/build-arm64.log
+f324c60c42a7cd105944d92d3fe77792957403ffcd1c82a24e28978c2e0f1aa9  raw/portable-stage.log
+bedd8ef291aebfa4da4df109cee87019110b81fea8b0aab642b650e8fa3a6841  raw/producer.log
