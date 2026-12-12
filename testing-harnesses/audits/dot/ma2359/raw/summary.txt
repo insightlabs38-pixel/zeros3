@@ -1,0 +1,48 @@
+false 0 kept=0 runs=0
+ mode 0 cpu=1.000/1.014 alloc=1.000/1.000 allocs=1.000/1.000 median_ms=3.606 max_ms=3.816
+ mode 2 cpu=0.986/1.000 alloc=1.000/1.000 allocs=1.000/1.000 median_ms=3.737 max_ms=3.866
+ mode 1 cpu=0.000/0.000 alloc=0.004/0.004 allocs=0.500/0.500 median_ms=0.001 max_ms=0.002
+ mode 3 cpu=0.000/0.000 alloc=0.004/0.004 allocs=0.500/0.500 median_ms=0.000 max_ms=0.001
+ mode 4 cpu=0.000/0.000 alloc=0.004/0.004 allocs=0.500/0.500 median_ms=0.000 max_ms=0.001
+false 64 kept=47 runs=0
+ mode 0 cpu=1.000/1.025 alloc=1.000/1.000 allocs=1.000/1.000 median_ms=5.329 max_ms=6.375
+ mode 2 cpu=0.976/1.000 alloc=1.000/1.000 allocs=1.000/1.000 median_ms=5.070 max_ms=6.901
+ mode 1 cpu=0.002/0.002 alloc=0.220/0.220 allocs=0.900/0.900 median_ms=0.011 max_ms=0.014
+ mode 3 cpu=0.417/0.438 alloc=0.220/0.220 allocs=0.900/0.900 median_ms=2.222 max_ms=2.334
+ mode 4 cpu=0.002/0.002 alloc=0.220/0.220 allocs=0.900/0.900 median_ms=0.010 max_ms=0.012
+false 4096 kept=64 runs=0
+ mode 0 cpu=1.000/1.136 alloc=1.000/1.000 allocs=1.000/1.000 median_ms=5.933 max_ms=7.289
+ mode 2 cpu=0.880/1.000 alloc=1.000/1.000 allocs=1.000/1.000 median_ms=5.221 max_ms=5.954
+ mode 1 cpu=0.077/0.081 alloc=0.361/0.361 allocs=0.917/0.917 median_ms=0.407 max_ms=0.642
+ mode 3 cpu=0.503/0.514 alloc=0.361/0.361 allocs=0.917/0.917 median_ms=2.683 max_ms=3.022
+ mode 4 cpu=0.052/0.055 alloc=0.361/0.361 allocs=0.917/0.917 median_ms=0.277 max_ms=1.026
+false 32768 kept=64 runs=0
+ mode 0 cpu=1.000/1.055 alloc=1.000/1.000 allocs=1.000/1.000 median_ms=7.129 max_ms=7.411
+ mode 2 cpu=0.948/1.000 alloc=1.000/1.000 allocs=1.000/1.000 median_ms=6.867 max_ms=37.392
+ mode 1 cpu=0.451/0.476 alloc=0.361/0.361 allocs=0.917/0.917 median_ms=3.188 max_ms=22.952
+ mode 3 cpu=0.582/0.586 alloc=0.361/0.361 allocs=0.917/0.917 median_ms=4.020 max_ms=4.346
+ mode 4 cpu=0.334/0.350 alloc=0.361/0.361 allocs=0.917/0.917 median_ms=2.361 max_ms=7.044
+true 0 kept=0 runs=8
+ mode 0 cpu=1.000/0.975 alloc=1.000/1.000 allocs=1.000/1.000 median_ms=15.721 max_ms=17.459
+ mode 2 cpu=1.026/1.000 alloc=1.000/1.000 allocs=1.000/1.000 median_ms=16.061 max_ms=16.238
+ mode 1 cpu=0.000/0.000 alloc=0.000/0.000 allocs=0.016/0.016 median_ms=0.001 max_ms=0.001
+ mode 3 cpu=0.000/0.000 alloc=0.000/0.000 allocs=0.016/0.016 median_ms=0.001 max_ms=0.001
+ mode 4 cpu=0.000/0.000 alloc=0.000/0.000 allocs=0.016/0.016 median_ms=0.001 max_ms=0.001
+true 64 kept=47 runs=8
+ mode 0 cpu=1.000/1.087 alloc=1.000/1.000 allocs=1.000/1.000 median_ms=18.722 max_ms=21.331
+ mode 2 cpu=0.920/1.000 alloc=1.000/1.000 allocs=1.000/1.000 median_ms=16.405 max_ms=17.688
+ mode 1 cpu=0.002/0.002 alloc=0.006/0.006 allocs=2.014/2.014 median_ms=0.032 max_ms=0.054
+ mode 3 cpu=0.763/0.801 alloc=0.994/0.994 allocs=0.986/0.986 median_ms=13.110 max_ms=14.278
+ mode 4 cpu=0.001/0.001 alloc=0.006/0.006 allocs=2.014/2.014 median_ms=0.025 max_ms=0.029
+true 4096 kept=64 runs=8
+ mode 0 cpu=1.000/0.953 alloc=1.000/1.000 allocs=1.000/1.000 median_ms=20.204 max_ms=21.000
+ mode 2 cpu=1.050/1.000 alloc=1.000/1.000 allocs=1.000/1.000 median_ms=17.320 max_ms=87.633
+ mode 1 cpu=0.067/0.084 alloc=0.252/0.252 allocs=116.380/116.380 median_ms=1.389 max_ms=31.644
+ mode 3 cpu=0.881/0.822 alloc=0.994/0.994 allocs=0.986/0.986 median_ms=15.231 max_ms=18.152
+ mode 4 cpu=0.071/0.066 alloc=0.252/0.252 allocs=116.380/116.380 median_ms=1.207 max_ms=10.646
+true 32768 kept=64 runs=8
+ mode 0 cpu=1.000/0.988 alloc=1.000/1.000 allocs=1.000/1.000 median_ms=20.588 max_ms=25.839
+ mode 2 cpu=1.012/1.000 alloc=1.000/1.000 allocs=1.000/1.000 median_ms=20.051 max_ms=26.921
+ mode 1 cpu=0.442/0.524 alloc=1.996/1.996 allocs=930.493/930.493 median_ms=10.564 max_ms=128.972
+ mode 3 cpu=0.766/0.787 alloc=0.994/0.994 allocs=0.986/0.986 median_ms=15.774 max_ms=18.578
+ mode 4 cpu=0.481/0.559 alloc=1.996/1.996 allocs=930.493/930.493 median_ms=10.569 max_ms=12.381

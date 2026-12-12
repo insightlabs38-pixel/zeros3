@@ -1,0 +1,3 @@
+# MA2363: bounded, immutable singleton upload snapshot
+
+For a single pack up to 2 MiB the key is already known. Hold one bounded buffer and prove that exact buffer against the pack ID; hash and PUT the same snapshot, then use it for the signed sidecar/stub. Keep the separate HEAD, streamed SHA verification, original reader lease and durability rules. Bundles and larger singletons retain the original implementation. No new checksum contract or endpoint behavior. Validate exact sidecars, stub allocation, object counts/verified bytes and deep restored data on deterministic pairs. Measure CPU and allocation by whole lifecycle, not by counting removed passes alone. It is possible that retained buffer costs outweigh less local I/O; no choice until the native replay.
