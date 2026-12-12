@@ -1,0 +1,40 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -93856,8 +93856,13 @@
+ 	depth   map[[32]byte]int
+ }
+ 
++func (s *Store) newAuthMarkCtx(res *reachabilityResult) *authReachCtx {
++	return &authReachCtx{s: s, res: res, recs: map[[32]byte]*authRecord{}, visited: map[[32]byte]bool{}, faulty: map[[32]byte]bool{}, live: map[[32]byte]bool{}, depth: map[[32]byte]int{}}
++}
++
+ func (s *Store) newAuthReachCtx(res *reachabilityResult) *authReachCtx {
+-	a := &authReachCtx{s: s, res: res, files: map[[32]byte]bool{}, recs: map[[32]byte]*authRecord{}, visited: map[[32]byte]bool{}, faulty: map[[32]byte]bool{}, live: map[[32]byte]bool{}, depth: map[[32]byte]int{}}
++	a := s.newAuthMarkCtx(res)
++	a.files = map[[32]byte]bool{}
+ 	if s.authMay() {
+ 		res.authPresent = true
+ 		list, err := s.authFiles()
+@@ -98482,6 +98487,8 @@
+ 
+ // authAvailable reports whether the manifest's content has an authoritative
+ // body and, if so, that its whole closure is physically present.
++var ma1750ClosureOnly bool
++
+ func (s *Store) authAvailable(man manifestV1) (handled bool, err error) {
+ 	if !s.authMay() {
+ 		return false, nil
+@@ -98494,7 +98501,12 @@
+ 		return false, nil
+ 	}
+ 	var res reachabilityResult
+-	a := s.newAuthReachCtx(&res)
++	var a *authReachCtx
++	if ma1750ClosureOnly {
++		a = s.newAuthMarkCtx(&res)
++	} else {
++		a = s.newAuthReachCtx(&res)
++	}
+ 	var chunks []chunkRef
+ 	rec, lerr := s.authLoad(sha)
+ 	if lerr != nil {

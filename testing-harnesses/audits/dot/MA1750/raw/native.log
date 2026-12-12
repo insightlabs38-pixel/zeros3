@@ -1,0 +1,35 @@
+=== RUN   TestMA1750AuthorityAvailabilityDoesNotNeedInventory
+=== RUN   TestMA1750AuthorityAvailabilityDoesNotNeedInventory/0
+    ma1750_test.go:42: MA1750 row pins=0 pair=0 arm=0 ns=477971 alloc=352760 allocations=2488
+    ma1750_test.go:42: MA1750 row pins=0 pair=0 arm=1 ns=328024 alloc=296912 allocations=1800
+    ma1750_test.go:42: MA1750 row pins=0 pair=1 arm=1 ns=730552 alloc=296928 allocations=1800
+    ma1750_test.go:42: MA1750 row pins=0 pair=1 arm=0 ns=748698 alloc=352760 allocations=2488
+    ma1750_test.go:42: MA1750 row pins=0 pair=2 arm=0 ns=426943 alloc=352744 allocations=2488
+    ma1750_test.go:42: MA1750 row pins=0 pair=2 arm=1 ns=542046 alloc=296928 allocations=1800
+    ma1750_test.go:42: MA1750 row pins=0 pair=3 arm=1 ns=456739 alloc=296928 allocations=1800
+    ma1750_test.go:42: MA1750 row pins=0 pair=3 arm=0 ns=517229 alloc=352760 allocations=2488
+    ma1750_test.go:42: MA1750 row pins=0 pair=4 arm=0 ns=429417 alloc=352744 allocations=2488
+    ma1750_test.go:42: MA1750 row pins=0 pair=4 arm=1 ns=300553 alloc=296912 allocations=1800
+    ma1750_test.go:42: MA1750 row pins=0 pair=5 arm=1 ns=306793 alloc=296912 allocations=1800
+    ma1750_test.go:42: MA1750 row pins=0 pair=5 arm=0 ns=839095 alloc=353008 allocations=2490
+    ma1750_test.go:42: MA1750 row pins=0 pair=6 arm=0 ns=509848 alloc=344544 allocations=2486
+    ma1750_test.go:42: MA1750 row pins=0 pair=6 arm=1 ns=3678415 alloc=296928 allocations=1800
+=== RUN   TestMA1750AuthorityAvailabilityDoesNotNeedInventory/192
+    ma1750_test.go:42: MA1750 row pins=192 pair=0 arm=0 ns=5844050 alloc=2106456 allocations=23103
+    ma1750_test.go:42: MA1750 row pins=192 pair=0 arm=1 ns=509307 alloc=296912 allocations=1800
+    ma1750_test.go:42: MA1750 row pins=192 pair=1 arm=1 ns=324719 alloc=296912 allocations=1800
+    ma1750_test.go:42: MA1750 row pins=192 pair=1 arm=0 ns=5430827 alloc=2106472 allocations=23104
+    ma1750_test.go:42: MA1750 row pins=192 pair=2 arm=0 ns=5344056 alloc=2097984 allocations=23100
+    ma1750_test.go:42: MA1750 row pins=192 pair=2 arm=1 ns=328816 alloc=296912 allocations=1800
+    ma1750_test.go:42: MA1750 row pins=192 pair=3 arm=1 ns=354063 alloc=296912 allocations=1800
+    ma1750_test.go:42: MA1750 row pins=192 pair=3 arm=0 ns=6083611 alloc=2106472 allocations=23104
+    ma1750_test.go:42: MA1750 row pins=192 pair=4 arm=0 ns=5171726 alloc=2098256 allocations=23102
+    ma1750_test.go:42: MA1750 row pins=192 pair=4 arm=1 ns=429558 alloc=296912 allocations=1800
+    ma1750_test.go:42: MA1750 row pins=192 pair=5 arm=1 ns=431911 alloc=296912 allocations=1800
+    ma1750_test.go:42: MA1750 row pins=192 pair=5 arm=0 ns=5331076 alloc=2106472 allocations=23104
+    ma1750_test.go:42: MA1750 row pins=192 pair=6 arm=0 ns=5496947 alloc=2106472 allocations=23104
+    ma1750_test.go:42: MA1750 row pins=192 pair=6 arm=1 ns=335015 alloc=296912 allocations=1800
+--- PASS: TestMA1750AuthorityAvailabilityDoesNotNeedInventory (1.27s)
+    --- PASS: TestMA1750AuthorityAvailabilityDoesNotNeedInventory/0 (0.33s)
+    --- PASS: TestMA1750AuthorityAvailabilityDoesNotNeedInventory/192 (0.95s)
+PASS
