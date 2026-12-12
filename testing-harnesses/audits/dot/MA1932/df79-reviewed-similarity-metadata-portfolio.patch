@@ -1,0 +1,391 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -98679,6 +98679,18 @@
+ }
+ 
+ func openAuthSimilarityRun(src io.ReaderAt, size int64) (*authSimilarityRun, error) {
++	return openAuthSimilarityRunScratch(src, size, nil)
++}
++
++// Scratch is private to one serial verification scan. Returned runs
++// never retain its decoded directory.
++type authSimilarityOpenScratch struct {
++	raw   []byte
++	typed []uint32
++	body  *bufio.Reader
++}
++
++func openAuthSimilarityRunScratch(src io.ReaderAt, size int64, scratch *authSimilarityOpenScratch) (*authSimilarityRun, error) {
+ 	var header [authSimilarityRunHeader + 4]byte
+ 	if size < int64(len(header)) {
+ 		return nil, fmt.Errorf("%w: truncated header", errAuthSimilarityRun)
+@@ -98702,12 +98714,28 @@
+ 	if gen == 0 || count > math.MaxUint32 || size != layout.base+int64(count)*int64(layout.entry)+4 {
+ 		return nil, fmt.Errorf("%w: generation, count, or file size", errAuthSimilarityRun)
+ 	}
+-	directory := make([]byte, int(layout.base)-layout.header)
++	dirBytes := int(layout.base) - layout.header
++	var directory []byte
++	if scratch == nil {
++		directory = make([]byte, dirBytes)
++	} else {
++		if cap(scratch.raw) < dirBytes {
++			scratch.raw = make([]byte, dirBytes)
++		}
++		directory = scratch.raw[:dirBytes]
++	}
+ 	if _, err := src.ReadAt(directory, int64(layout.header)); err != nil {
+ 		return nil, err
+ 	}
+-	r := &authSimilarityRun{authSimilarityLayout: layout, src: src, size: size,
+-		generation: gen, count: uint32(count), directory: make([]uint32, len(directory)/4)}
++	r := &authSimilarityRun{authSimilarityLayout: layout, src: src, size: size, generation: gen, count: uint32(count)}
++	if scratch == nil {
++		r.directory = make([]uint32, dirBytes/4)
++	} else {
++		if cap(scratch.typed) < dirBytes/4 {
++			scratch.typed = make([]uint32, dirBytes/4)
++		}
++		r.directory = scratch.typed[:dirBytes/4]
++	}
+ 	var prev uint32
+ 	for i := range r.directory {
+ 		off := binary.LittleEndian.Uint32(directory[i*4:])
+@@ -98725,7 +98753,20 @@
+ 	verified.Write(header[:layout.header])
+ 	verified.Write(directory)
+ 	body := io.NewSectionReader(src, layout.base, size-layout.base-4)
+-	reader := bufio.NewReaderSize(io.TeeReader(body, verified), 64<<10)
++	input := io.TeeReader(body, verified)
++	var reader *bufio.Reader
++	if scratch == nil {
++		reader = bufio.NewReaderSize(input, 64<<10)
++	} else {
++		size := scanBufSize(size-layout.base-4, 64<<10)
++		if scratch.body == nil || scratch.body.Size() < size {
++			scratch.body = bufio.NewReaderSize(input, size)
++		} else {
++			scratch.body.Reset(input)
++		}
++		reader = scratch.body
++		defer reader.Reset(nil)
++	}
+ 	var raw [authSimilarityMaxEntry]byte
+ 	for bucket := 0; bucket+1 < len(r.directory); bucket++ {
+ 		start, end := r.directory[bucket], r.directory[bucket+1]
+@@ -98752,6 +98793,9 @@
+ 	}
+ 	sha.Write(trailer[:])
+ 	sha.Sum(r.digest[:0])
++	if scratch != nil {
++		r.directory = nil
++	}
+ 	return r, nil
+ }
+ 
+@@ -99629,6 +99673,9 @@
+ 	if len(report.retired) > authSimilarityMaxTombstones {
+ 		return errAuthSimilarityNeedsRebuild
+ 	}
++	if len(report.retired)*4 > 16<<10 {
++		return writeAuthSimilarityTombstonesStream(dir, report)
++	}
+ 	data := make([]byte, 4*len(report.retired))
+ 	for i, id := range report.retired {
+ 		binary.LittleEndian.PutUint32(data[4*i:], id)
+@@ -99638,6 +99685,44 @@
+ 	return writeFileDurable(dir, filepath.Join(dir, "tombstones.bin"), data)
+ }
+ 
++// Keep the same create-temp, write, sync, close, rename sequence; stage
++// publication still performs its existing directory synchronization.
++func writeAuthSimilarityTombstonesStream(dir string, report *authSimilarityStageReport) error {
++	tmp, err := os.CreateTemp(dir, "zs3-*.tmp")
++	if err != nil {
++		return err
++	}
++	name := tmp.Name()
++	defer os.Remove(name)
++	h := sha256.New()
++	buf := make([]byte, 16<<10)
++	for rest := report.retired; len(rest) > 0; {
++		n := min(len(rest), len(buf)/4)
++		block := buf[:n*4]
++		for i, id := range rest[:n] {
++			binary.LittleEndian.PutUint32(block[i*4:], id)
++		}
++		h.Write(block)
++		if _, err = tmp.Write(block); err != nil {
++			tmp.Close()
++			return err
++		}
++		rest = rest[n:]
++	}
++	report.TombstonesSHA = hex.EncodeToString(h.Sum(nil))
++	if err = tmp.Sync(); err != nil {
++		tmp.Close()
++		return err
++	}
++	if err = tmp.Close(); err != nil {
++		return err
++	}
++	if err = os.Rename(name, filepath.Join(dir, "tombstones.bin")); err != nil {
++		return err
++	}
++	return nil
++}
++
+ func readAuthSimilarityTombstones(dir string, report *authSimilarityStageReport) error {
+ 	if report.Tombstones > authSimilarityMaxTombstones || report.Tombstones > report.Objects ||
+ 		report.LiveObjects != report.Objects-report.Tombstones {
+@@ -99654,22 +99739,51 @@
+ 		return err
+ 	}
+ 	size := int(report.Tombstones) * 4
+-	data, err := io.ReadAll(io.LimitReader(f, int64(size)+1))
+-	if err := errors.Join(err, f.Close()); err != nil {
++	ids := make([]uint32, report.Tombstones)
++	h := sha256.New()
++	buf := make([]byte, min(size, 16<<10))
++	var invalid bool
++	var prev uint32
++	index := 0
++	for rem := size; rem > 0; {
++		n := min(rem, len(buf))
++		if _, err := io.ReadFull(f, buf[:n]); err != nil {
++			if err == io.EOF || err == io.ErrUnexpectedEOF {
++				if closeErr := f.Close(); closeErr != nil {
++					return errors.Join(closeErr)
++				}
++				return errors.New("similarity tombstone digest or length mismatch")
++			}
++			return errors.Join(err, f.Close())
++		}
++		h.Write(buf[:n])
++		for j := 0; j < n; j += 4 {
++			id := binary.LittleEndian.Uint32(buf[j:])
++			invalid = invalid || id <= prev || id > report.Objects
++			ids[index], prev = id, id
++			index++
++		}
++		rem -= n
++	}
++	var extra [1]byte
++	n, err := io.ReadFull(f, extra[:])
++	if err == io.EOF {
++		err = nil
++	}
++	if err = errors.Join(err, f.Close()); err != nil {
+ 		return err
+ 	}
+-	sum := sha256.Sum256(data)
+-	if len(data) != size || hex.EncodeToString(sum[:]) != report.TombstonesSHA {
++	if n != 0 || hex.EncodeToString(h.Sum(nil)) != report.TombstonesSHA {
+ 		return errors.New("similarity tombstone digest or length mismatch")
+ 	}
+-	var prev uint32
+-	for i := 0; i < size; i += 4 {
+-		id := binary.LittleEndian.Uint32(data[i:])
+-		if id <= prev || id > report.Objects {
+-			return errors.New("invalid or unordered similarity tombstone ID")
+-		}
+-		report.retired = append(report.retired, id)
+-		prev = id
++	if invalid {
++		return errors.New("invalid or unordered similarity tombstone ID")
++	}
++	// Publish the typed list only after length, digest and order all pass.
++	if len(report.retired) == 0 {
++		report.retired = ids
++	} else {
++		report.retired = append(report.retired, ids...)
+ 	}
+ 	return nil
+ }
+@@ -99684,29 +99798,42 @@
+ 	if _, err := reader.Discard(12); err != nil {
+ 		return err
+ 	}
+-	var row [44]byte
+-	for i := uint32(0); i < prior.Objects; i++ {
+-		if _, err := io.ReadFull(reader, row[:]); err != nil {
++	// The prior generation validated sequential ordinals and a sorted
++	// retired list. Borrow each slab only until it has been written.
++	cursor := 0
++	for start := uint32(0); start < prior.Objects; {
++		count := min(uint32((32<<10)/44), prior.Objects-start)
++		slab, err := reader.Peek(int(count) * 44)
++		if err != nil {
+ 			return err
+ 		}
+-		var sum [32]byte
+-		copy(sum[:], row[4:36])
+-		_, wasRetired := slices.BinarySearch(prior.retired, i+1)
+-		isLive := false
+-		if live != nil {
+-			_, isLive = live.get(sum)
+-		}
+-		if (wasRetired || reconcile) && !isLive {
+-			*retired = append(*retired, i+1)
+-			if len(*retired) > authSimilarityMaxTombstones {
+-				return errAuthSimilarityNeedsRebuild
++		for i := uint32(0); i < count; i++ {
++			row := slab[44*i : 44*(i+1)]
++			id := start + i + 1
++			var sum [32]byte
++			copy(sum[:], row[4:36])
++			for cursor < len(prior.retired) && prior.retired[cursor] < id {
++				cursor++
++			}
++			wasRetired := cursor < len(prior.retired) && prior.retired[cursor] == id
++			isLive := false
++			if live != nil {
++				_, isLive = live.get(sum)
++			}
++			if (wasRetired || reconcile) && !isLive {
++				*retired = append(*retired, id)
++				if len(*retired) > authSimilarityMaxTombstones {
++					return errAuthSimilarityNeedsRebuild
++				}
++			} else if live == nil || isLive {
++				contents.put(sum, int64(binary.LittleEndian.Uint64(row[36:])))
+ 			}
+-		} else if live == nil || isLive {
+-			contents.put(sum, int64(binary.LittleEndian.Uint64(row[36:])))
+ 		}
+-		if _, err := out.Write(row[:]); err != nil {
++		if _, err := out.Write(slab); err != nil {
+ 			return err
+ 		}
++		reader.Discard(len(slab))
++		start += count
+ 	}
+ 	for _, run := range prior.Runs {
+ 		old := filepath.Join(prior.Directory, run.Name)
+@@ -99814,12 +99941,13 @@
+ 	if err := catalog.Close(); err != nil {
+ 		return report, err
+ 	}
++	var scratch authSimilarityOpenScratch
+ 	for _, desc := range report.Runs {
+ 		f, err := os.Open(filepath.Join(report.Directory, desc.Name))
+ 		if err != nil {
+ 			return report, err
+ 		}
+-		run, err := openVerifiedAuthSimilarityRun(f, report, desc)
++		run, err := openVerifiedAuthSimilarityRunScratch(f, report, desc, &scratch)
+ 		if err := errors.Join(err, f.Close()); err != nil {
+ 			return report, err
+ 		}
+@@ -99837,7 +99965,7 @@
+ 		return errors.New("invalid similarity catalog size")
+ 	}
+ 	h := sha256.New()
+-	reader := bufio.NewReaderSize(io.TeeReader(f, h), 64<<10)
++	reader := bufio.NewReaderSize(io.TeeReader(f, h), scanBufSize(st.Size(), 64<<10))
+ 	var head [12]byte
+ 	if _, err := io.ReadFull(reader, head[:]); err != nil {
+ 		return err
+@@ -99845,13 +99973,37 @@
+ 	if string(head[:4]) != "ZSC1" || binary.LittleEndian.Uint64(head[4:]) != report.Generation {
+ 		return errors.New("invalid similarity catalog version or generation")
+ 	}
+-	var row [44]byte
+-	for i := uint32(0); i < report.Objects; i++ {
+-		if _, err := io.ReadFull(reader, row[:]); err != nil {
+-			return err
++	if report.Objects < 32768 {
++		var row [44]byte
++		for i := uint32(0); i < report.Objects; i++ {
++			if _, err := io.ReadFull(reader, row[:]); err != nil {
++				return err
++			}
++			if binary.LittleEndian.Uint32(row[:]) != i+1 || int64(binary.LittleEndian.Uint64(row[36:])) < 0 {
++				return errors.New("invalid similarity catalog row")
++			}
+ 		}
+-		if binary.LittleEndian.Uint32(row[:]) != i+1 || int64(binary.LittleEndian.Uint64(row[36:])) < 0 {
+-			return errors.New("invalid similarity catalog row")
++
++	} else {
++		for start := uint32(0); start < report.Objects; {
++			count := min(uint32((32<<10)/44), report.Objects-start)
++			slab, err := reader.Peek(int(count) * 44)
++			// Match the ordinary loop's check and error ordering on any prefix.
++			rows := uint32(len(slab) / 44)
++			for i := uint32(0); i < rows; i++ {
++				row := slab[44*i : 44*(i+1)]
++				if binary.LittleEndian.Uint32(row[:4]) != start+i+1 || int64(binary.LittleEndian.Uint64(row[36:])) < 0 {
++					return errors.New("invalid similarity catalog row")
++				}
++			}
++			if err != nil {
++				if err == io.EOF && len(slab)%44 != 0 {
++					return io.ErrUnexpectedEOF
++				}
++				return err
++			}
++			reader.Discard(len(slab))
++			start += count
+ 		}
+ 	}
+ 	if hex.EncodeToString(h.Sum(nil)) != report.CatalogSHA {
+@@ -99861,6 +100013,10 @@
+ }
+ 
+ func openVerifiedAuthSimilarityRun(f *os.File, report authSimilarityStageReport, desc authSimilarityStageRun) (*authSimilarityRun, error) {
++	return openVerifiedAuthSimilarityRunScratch(f, report, desc, nil)
++}
++
++func openVerifiedAuthSimilarityRunScratch(f *os.File, report authSimilarityStageReport, desc authSimilarityStageRun, scratch *authSimilarityOpenScratch) (*authSimilarityRun, error) {
+ 	st, err := f.Stat()
+ 	if err != nil {
+ 		return nil, err
+@@ -99868,7 +100024,7 @@
+ 	if !st.Mode().IsRegular() {
+ 		return nil, fmt.Errorf("similarity run %s must be a regular file", desc.Name)
+ 	}
+-	run, err := openAuthSimilarityRun(f, st.Size())
++	run, err := openAuthSimilarityRunScratch(f, st.Size(), scratch)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+@@ -100148,20 +100304,24 @@
+ 	if err := verifyAuthSimilarityCatalog(catalog, report); err != nil {
+ 		return nil, err
+ 	}
++	var scratch authSimilarityOpenScratch
+ 	for i, desc := range report.Runs {
+ 		f, err := os.Open(filepath.Join(report.Directory, desc.Name))
+ 		if err != nil {
+ 			return nil, err
+ 		}
+ 		q.files = append(q.files, f)
+-		run, err := openVerifiedAuthSimilarityRun(f, report, desc)
++		var run *authSimilarityRun
++		// Older verified runs fetch one bucket instead of retaining the
++		// decoded directory, so that proof can use private reusable scratch.
++		if i < len(report.Runs)-authSimilarityCachedDirectories {
++			run, err = openVerifiedAuthSimilarityRunScratch(f, report, desc, &scratch)
++		} else {
++			run, err = openVerifiedAuthSimilarityRun(f, report, desc)
++		}
+ 		if err != nil {
+ 			return nil, err
+ 		}
+-		// Older verified runs can fetch one bucket without retaining their full directory.
+-		if i < len(report.Runs)-authSimilarityCachedDirectories {
+-			run.directory = nil
+-		}
+ 		q.runs = append(q.runs, run)
+ 	}
+ 	ok = true
+@@ -105916,7 +106076,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1f22c2ed799a891ce982ca1ca1291701b654ff65c1ce12182f549619663dda5e"
++const rgProducerSource = "e96ab13392623193bbecebef81e70ba7a15662e78664409e995182e21bc866cf"
+ 
+ // END rgProducerSource
+ 

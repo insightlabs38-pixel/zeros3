@@ -9,6 +9,8 @@
 
 - New [DF79 similarity portfolio](DF79-SIMILARITY-PORTFOLIO.md): exact sketch chains (MA1907), streamed tombstone read/write (MA1911), sparse/dense retirement membership controls and no new format. Current evidence remains independently reproducible.
 
+- [Combined similarity metadata](MA1932/) qualified as one exact patch: tombstone I/O, catalog reuse and verification, and posting-run open scratch. Sketch selection remains independent.
+
 ## Earlier checkpoint · DF77/78
 
 - 2026-12-11 23:48 UTC. Read-only pin: `research/next` at `6f3505b4ce112793e6ea6245bd2485b0f8933416`, engine blob `4eda202b6796f965c3d532772ecff10648ae3a61`. Audit artifacts only on `audit/dot`. Older dates and lease text below are historical.

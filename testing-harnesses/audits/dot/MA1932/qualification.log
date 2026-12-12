@@ -1,0 +1,34 @@
+Baseline engine blob: 5823528b8c2670ef6a7b602fae92f91b3bad5fd9
+Candidate engine blob: fea12a829c8be4160e292cd2c566a906137179f9
+Producer sums unchanged; patch zero-fuzz exact.
+Focused:
+--- PASS: TestMA1905SimilarityTombstoneExact (0.02s)
+--- PASS: TestMA1906DurableSimilarityWriteExact (0.04s)
+--- PASS: TestMA1917CatalogBatchingExact (0.77s)
+--- PASS: TestMA1922CatalogVerifyScratchExact (0.08s)
+--- PASS: TestMA1931FullGenerationProofExact (2.90s)
+--- PASS: TestMA1931FreshQueryProofExact (0.51s)
+--- PASS: TestDF45ProducerIdentity (4.53s)
+--- PASS: TestAuthoritySimilarityRefresh (0.06s)
+--- PASS: TestAuthoritySimilarityPublicationRecovery (0.29s)
+--- PASS: TestAuthoritySimilarityCompaction (0.07s)
+--- PASS: TestAuthoritySimilarityQueryBoundsResidentDirectories (0.02s)
+Race:
+--- PASS: TestMA1905SimilarityTombstoneExact (0.11s)
+--- PASS: TestMA1906DurableSimilarityWriteExact (0.18s)
+--- PASS: TestMA1917CatalogBatchingExact (2.51s)
+--- PASS: TestMA1922CatalogVerifyScratchExact (0.76s)
+--- PASS: TestMA1931FullGenerationProofExact (3.94s)
+--- PASS: TestMA1931FreshQueryProofExact (5.50s)
+--- PASS: TestAuthoritySimilarityRefresh (0.15s)
+--- PASS: TestAuthoritySimilarityPublicationRecovery (0.47s)
+--- PASS: TestAuthoritySimilarityCompaction (0.08s)
+--- PASS: TestAuthoritySimilarityQueryBoundsResidentDirectories (0.02s)
+Linux amd64 build:
+	build	GOARCH=amd64
+	build	GOOS=linux
+00d8fdad80e94b727f9bdb3401df14d6d6798bdb4e6009b0597c95db6f522388
+Linux arm64 build:
+	build	GOARCH=arm64
+	build	GOOS=linux
+ae86362d07f10042128f3ddb76720d71b56c257400cea00229f9f8842b9637c3
