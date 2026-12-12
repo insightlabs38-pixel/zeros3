@@ -36,3 +36,8 @@ uses the newer caller and graph tests rather than changing another branch.
   quiet GC enumeration, after the real ext4 active-graph holdouts. Same
   ordered candidate list, mark and destructive phases. Normal lifecycle,
   race and both Linux build receipts included. Not a storage or full-pass claim.
+- [MA2281](ma2281/README.md): standalone alternative to MA2278 sharing
+  the lexical leaf walker with the tier census, preserving list order,
+  candidate scopes, and file sizes. Both native scopes and existing
+  lifecycle tests passed. [MA2280](ma2280/README.md) independently measures
+  the GC-only optimization through a full quiet maintenance pass.

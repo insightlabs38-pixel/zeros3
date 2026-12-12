@@ -1,0 +1,38 @@
+=== RUN   TestB9OnlineMaintenance
+--- PASS: TestB9OnlineMaintenance (2.39s)
+=== RUN   TestDF38OnlineMaintenanceCollect
+--- PASS: TestDF38OnlineMaintenanceCollect (1.90s)
+=== RUN   TestDF82GraphRepresentationRoots
+    zeros3_df82_test.go:737: none: rebuild: no graph, 6 live roots, 0 orphan roots
+    zeros3_df82_test.go:737: add: delta, 7 live roots, 0 orphan roots
+    zeros3_df82_test.go:737: overwrite: delta, 8 live roots, 0 orphan roots
+    zeros3_df82_test.go:737: retire-root: delta, 7 live roots, 0 orphan roots
+    zeros3_df82_test.go:737: rebuild-root: delta, 8 live roots, 0 orphan roots
+    zeros3_df82_test.go:737: snapshot: delta, 8 live roots, 0 orphan roots
+    zeros3_df82_test.go:737: delete: delta, 8 live roots, 0 orphan roots
+    zeros3_df82_test.go:737: prune: delta, 7 live roots, 1 orphan roots
+    zeros3_df82_test.go:737: snapshot-drop: delta, 6 live roots, 2 orphan roots
+    zeros3_df82_test.go:737: gc: delta, 6 live roots, 0 orphan roots
+    zeros3_df82_test.go:737: reopen: rebuild: no graph, 6 live roots, 0 orphan roots
+    zeros3_df82_test.go:737: after-reopen: delta, 7 live roots, 0 orphan roots
+    zeros3_df49_test.go:57: pack usages: 117 incremental, verified against the full walk
+--- PASS: TestDF82GraphRepresentationRoots (1.63s)
+=== RUN   TestTier_RepackGCPreserveTiersAndPaths
+2026/12/12 13:00:21 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 13:00:21 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 13:00:21 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 13:00:21 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 13:00:21 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 13:00:21 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 13:00:21 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 13:00:21 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 13:00:21 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 13:00:21 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 13:00:21 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 13:00:21 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 13:00:21 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 13:00:21 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 13:00:21 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestTier_RepackGCPreserveTiersAndPaths (0.42s)
+PASS
+ok  	zeros3	7.399s
