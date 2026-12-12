@@ -1,0 +1,100 @@
+=== RUN   TestLR691SmallIdleAuthorityReclaim
+=== RUN   TestLR691SmallIdleAuthorityReclaim/12288-0
+    lr691_test.go:95: LR691 row target=12288 mode=0 cycle=0 act=13450 alloc_before=16384 alloc_after=16384 bytes_written=0 copied=0 groups_reclaimed=0
+    lr691_test.go:95: LR691 row target=12288 mode=0 cycle=1 act=20167 alloc_before=20480 alloc_after=20480 bytes_written=0 copied=0 groups_reclaimed=0
+    lr691_test.go:95: LR691 row target=12288 mode=0 cycle=2 act=26884 alloc_before=28672 alloc_after=28672 bytes_written=0 copied=0 groups_reclaimed=0
+    lr691_test.go:95: LR691 row target=12288 mode=0 cycle=3 act=33601 alloc_before=36864 alloc_after=36864 bytes_written=0 copied=0 groups_reclaimed=0
+    lr691_test.go:95: LR691 row target=12288 mode=0 cycle=4 act=40318 alloc_before=40960 alloc_after=40960 bytes_written=0 copied=0 groups_reclaimed=0
+    lr691_test.go:95: LR691 row target=12288 mode=0 cycle=5 act=47035 alloc_before=49152 alloc_after=49152 bytes_written=0 copied=0 groups_reclaimed=0
+=== RUN   TestLR691SmallIdleAuthorityReclaim/12288-1
+    lr691_test.go:95: LR691 row target=12288 mode=1 cycle=0 act=13450 alloc_before=16384 alloc_after=8192 bytes_written=6964 copied=6717 groups_reclaimed=1
+    lr691_test.go:95: LR691 row target=12288 mode=1 cycle=1 act=13450 alloc_before=16384 alloc_after=8192 bytes_written=6964 copied=6717 groups_reclaimed=1
+    lr691_test.go:95: LR691 row target=12288 mode=1 cycle=2 act=13450 alloc_before=16384 alloc_after=8192 bytes_written=6964 copied=6717 groups_reclaimed=1
+    lr691_test.go:95: LR691 row target=12288 mode=1 cycle=3 act=13450 alloc_before=16384 alloc_after=8192 bytes_written=6964 copied=6717 groups_reclaimed=1
+    lr691_test.go:95: LR691 row target=12288 mode=1 cycle=4 act=13450 alloc_before=16384 alloc_after=8192 bytes_written=6964 copied=6717 groups_reclaimed=1
+    lr691_test.go:95: LR691 row target=12288 mode=1 cycle=5 act=13450 alloc_before=16384 alloc_after=8192 bytes_written=6964 copied=6717 groups_reclaimed=1
+=== RUN   TestLR691SmallIdleAuthorityReclaim/12288-2
+    lr691_test.go:95: LR691 row target=12288 mode=2 cycle=0 act=13450 alloc_before=16384 alloc_after=8192 bytes_written=6964 copied=6717 groups_reclaimed=1
+    lr691_test.go:95: LR691 row target=12288 mode=2 cycle=1 act=13450 alloc_before=16384 alloc_after=8192 bytes_written=6964 copied=6717 groups_reclaimed=1
+    lr691_test.go:95: LR691 row target=12288 mode=2 cycle=2 act=13450 alloc_before=16384 alloc_after=8192 bytes_written=6964 copied=6717 groups_reclaimed=1
+    lr691_test.go:95: LR691 row target=12288 mode=2 cycle=3 act=13450 alloc_before=16384 alloc_after=8192 bytes_written=6964 copied=6717 groups_reclaimed=1
+    lr691_test.go:95: LR691 row target=12288 mode=2 cycle=4 act=13450 alloc_before=16384 alloc_after=8192 bytes_written=6964 copied=6717 groups_reclaimed=1
+    lr691_test.go:95: LR691 row target=12288 mode=2 cycle=5 act=13450 alloc_before=16384 alloc_after=8192 bytes_written=6964 copied=6717 groups_reclaimed=1
+=== RUN   TestLR691SmallIdleAuthorityReclaim/28672-0
+    lr691_test.go:95: LR691 row target=28672 mode=0 cycle=0 act=29123 alloc_before=32768 alloc_after=32768 bytes_written=0 copied=0 groups_reclaimed=0
+    lr691_test.go:95: LR691 row target=28672 mode=0 cycle=1 act=35840 alloc_before=36864 alloc_after=36864 bytes_written=0 copied=0 groups_reclaimed=0
+    lr691_test.go:95: LR691 row target=28672 mode=0 cycle=2 act=42557 alloc_before=45056 alloc_after=45056 bytes_written=0 copied=0 groups_reclaimed=0
+    lr691_test.go:95: LR691 row target=28672 mode=0 cycle=3 act=49274 alloc_before=53248 alloc_after=53248 bytes_written=0 copied=0 groups_reclaimed=0
+    lr691_test.go:95: LR691 row target=28672 mode=0 cycle=4 act=55991 alloc_before=57344 alloc_after=57344 bytes_written=0 copied=0 groups_reclaimed=0
+    lr691_test.go:95: LR691 row target=28672 mode=0 cycle=5 act=62708 alloc_before=65536 alloc_after=65536 bytes_written=0 copied=0 groups_reclaimed=0
+=== RUN   TestLR691SmallIdleAuthorityReclaim/28672-1
+    lr691_test.go:95: LR691 row target=28672 mode=1 cycle=0 act=29123 alloc_before=32768 alloc_after=8192 bytes_written=7228 copied=6717 groups_reclaimed=1
+    lr691_test.go:95: LR691 row target=28672 mode=1 cycle=1 act=29123 alloc_before=32768 alloc_after=8192 bytes_written=7228 copied=6717 groups_reclaimed=1
+    lr691_test.go:95: LR691 row target=28672 mode=1 cycle=2 act=29123 alloc_before=32768 alloc_after=8192 bytes_written=7228 copied=6717 groups_reclaimed=1
+    lr691_test.go:95: LR691 row target=28672 mode=1 cycle=3 act=29123 alloc_before=32768 alloc_after=8192 bytes_written=7228 copied=6717 groups_reclaimed=1
+    lr691_test.go:95: LR691 row target=28672 mode=1 cycle=4 act=29123 alloc_before=32768 alloc_after=8192 bytes_written=7228 copied=6717 groups_reclaimed=1
+    lr691_test.go:95: LR691 row target=28672 mode=1 cycle=5 act=29123 alloc_before=32768 alloc_after=8192 bytes_written=7228 copied=6717 groups_reclaimed=1
+=== RUN   TestLR691SmallIdleAuthorityReclaim/28672-2
+    lr691_test.go:95: LR691 row target=28672 mode=2 cycle=0 act=29123 alloc_before=32768 alloc_after=8192 bytes_written=7228 copied=6717 groups_reclaimed=1
+    lr691_test.go:95: LR691 row target=28672 mode=2 cycle=1 act=29123 alloc_before=32768 alloc_after=8192 bytes_written=7228 copied=6717 groups_reclaimed=1
+    lr691_test.go:95: LR691 row target=28672 mode=2 cycle=2 act=29123 alloc_before=32768 alloc_after=8192 bytes_written=7228 copied=6717 groups_reclaimed=1
+    lr691_test.go:95: LR691 row target=28672 mode=2 cycle=3 act=29123 alloc_before=32768 alloc_after=8192 bytes_written=7228 copied=6717 groups_reclaimed=1
+    lr691_test.go:95: LR691 row target=28672 mode=2 cycle=4 act=29123 alloc_before=32768 alloc_after=8192 bytes_written=7228 copied=6717 groups_reclaimed=1
+    lr691_test.go:95: LR691 row target=28672 mode=2 cycle=5 act=29123 alloc_before=32768 alloc_after=8192 bytes_written=7228 copied=6717 groups_reclaimed=1
+=== RUN   TestLR691SmallIdleAuthorityReclaim/57344-0
+    lr691_test.go:95: LR691 row target=57344 mode=0 cycle=0 act=58230 alloc_before=61440 alloc_after=61440 bytes_written=0 copied=0 groups_reclaimed=0
+    lr691_test.go:95: LR691 row target=57344 mode=0 cycle=1 act=64947 alloc_before=65536 alloc_after=65536 bytes_written=0 copied=0 groups_reclaimed=0
+    lr691_test.go:95: LR691 row target=57344 mode=0 cycle=2 act=71664 alloc_before=73728 alloc_after=8192 bytes_written=7950 copied=6717 groups_reclaimed=1
+    lr691_test.go:95: LR691 row target=57344 mode=0 cycle=3 act=58230 alloc_before=61440 alloc_after=61440 bytes_written=0 copied=0 groups_reclaimed=0
+    lr691_test.go:95: LR691 row target=57344 mode=0 cycle=4 act=64947 alloc_before=65536 alloc_after=65536 bytes_written=0 copied=0 groups_reclaimed=0
+    lr691_test.go:95: LR691 row target=57344 mode=0 cycle=5 act=71664 alloc_before=73728 alloc_after=8192 bytes_written=7950 copied=6717 groups_reclaimed=1
+=== RUN   TestLR691SmallIdleAuthorityReclaim/57344-1
+    lr691_test.go:95: LR691 row target=57344 mode=1 cycle=0 act=58230 alloc_before=61440 alloc_after=8192 bytes_written=7722 copied=6717 groups_reclaimed=1
+    lr691_test.go:95: LR691 row target=57344 mode=1 cycle=1 act=58230 alloc_before=61440 alloc_after=8192 bytes_written=7722 copied=6717 groups_reclaimed=1
+    lr691_test.go:95: LR691 row target=57344 mode=1 cycle=2 act=58230 alloc_before=61440 alloc_after=8192 bytes_written=7722 copied=6717 groups_reclaimed=1
+    lr691_test.go:95: LR691 row target=57344 mode=1 cycle=3 act=58230 alloc_before=61440 alloc_after=8192 bytes_written=7722 copied=6717 groups_reclaimed=1
+    lr691_test.go:95: LR691 row target=57344 mode=1 cycle=4 act=58230 alloc_before=61440 alloc_after=8192 bytes_written=7722 copied=6717 groups_reclaimed=1
+    lr691_test.go:95: LR691 row target=57344 mode=1 cycle=5 act=58230 alloc_before=61440 alloc_after=8192 bytes_written=7722 copied=6717 groups_reclaimed=1
+=== RUN   TestLR691SmallIdleAuthorityReclaim/57344-2
+    lr691_test.go:95: LR691 row target=57344 mode=2 cycle=0 act=58230 alloc_before=61440 alloc_after=8192 bytes_written=7722 copied=6717 groups_reclaimed=1
+    lr691_test.go:95: LR691 row target=57344 mode=2 cycle=1 act=58230 alloc_before=61440 alloc_after=8192 bytes_written=7722 copied=6717 groups_reclaimed=1
+    lr691_test.go:95: LR691 row target=57344 mode=2 cycle=2 act=58230 alloc_before=61440 alloc_after=8192 bytes_written=7722 copied=6717 groups_reclaimed=1
+    lr691_test.go:95: LR691 row target=57344 mode=2 cycle=3 act=58230 alloc_before=61440 alloc_after=8192 bytes_written=7722 copied=6717 groups_reclaimed=1
+    lr691_test.go:95: LR691 row target=57344 mode=2 cycle=4 act=58230 alloc_before=61440 alloc_after=8192 bytes_written=7722 copied=6717 groups_reclaimed=1
+    lr691_test.go:95: LR691 row target=57344 mode=2 cycle=5 act=58230 alloc_before=61440 alloc_after=8192 bytes_written=7722 copied=6717 groups_reclaimed=1
+=== RUN   TestLR691SmallIdleAuthorityReclaim/102400-0
+    lr691_test.go:95: LR691 row target=102400 mode=0 cycle=0 act=103010 alloc_before=106496 alloc_after=8192 bytes_written=8482 copied=6717 groups_reclaimed=1
+    lr691_test.go:95: LR691 row target=102400 mode=0 cycle=1 act=103010 alloc_before=106496 alloc_after=8192 bytes_written=8482 copied=6717 groups_reclaimed=1
+    lr691_test.go:95: LR691 row target=102400 mode=0 cycle=2 act=103010 alloc_before=106496 alloc_after=8192 bytes_written=8482 copied=6717 groups_reclaimed=1
+    lr691_test.go:95: LR691 row target=102400 mode=0 cycle=3 act=103010 alloc_before=106496 alloc_after=8192 bytes_written=8482 copied=6717 groups_reclaimed=1
+    lr691_test.go:95: LR691 row target=102400 mode=0 cycle=4 act=103010 alloc_before=106496 alloc_after=8192 bytes_written=8482 copied=6717 groups_reclaimed=1
+    lr691_test.go:95: LR691 row target=102400 mode=0 cycle=5 act=103010 alloc_before=106496 alloc_after=8192 bytes_written=8482 copied=6717 groups_reclaimed=1
+=== RUN   TestLR691SmallIdleAuthorityReclaim/102400-1
+    lr691_test.go:95: LR691 row target=102400 mode=1 cycle=0 act=103010 alloc_before=106496 alloc_after=8192 bytes_written=8482 copied=6717 groups_reclaimed=1
+    lr691_test.go:95: LR691 row target=102400 mode=1 cycle=1 act=103010 alloc_before=106496 alloc_after=8192 bytes_written=8482 copied=6717 groups_reclaimed=1
+    lr691_test.go:95: LR691 row target=102400 mode=1 cycle=2 act=103010 alloc_before=106496 alloc_after=8192 bytes_written=8482 copied=6717 groups_reclaimed=1
+    lr691_test.go:95: LR691 row target=102400 mode=1 cycle=3 act=103010 alloc_before=106496 alloc_after=8192 bytes_written=8482 copied=6717 groups_reclaimed=1
+    lr691_test.go:95: LR691 row target=102400 mode=1 cycle=4 act=103010 alloc_before=106496 alloc_after=8192 bytes_written=8482 copied=6717 groups_reclaimed=1
+    lr691_test.go:95: LR691 row target=102400 mode=1 cycle=5 act=103010 alloc_before=106496 alloc_after=8192 bytes_written=8482 copied=6717 groups_reclaimed=1
+=== RUN   TestLR691SmallIdleAuthorityReclaim/102400-2
+    lr691_test.go:95: LR691 row target=102400 mode=2 cycle=0 act=103010 alloc_before=106496 alloc_after=8192 bytes_written=8482 copied=6717 groups_reclaimed=1
+    lr691_test.go:95: LR691 row target=102400 mode=2 cycle=1 act=103010 alloc_before=106496 alloc_after=8192 bytes_written=8482 copied=6717 groups_reclaimed=1
+    lr691_test.go:95: LR691 row target=102400 mode=2 cycle=2 act=103010 alloc_before=106496 alloc_after=8192 bytes_written=8482 copied=6717 groups_reclaimed=1
+    lr691_test.go:95: LR691 row target=102400 mode=2 cycle=3 act=103010 alloc_before=106496 alloc_after=8192 bytes_written=8482 copied=6717 groups_reclaimed=1
+    lr691_test.go:95: LR691 row target=102400 mode=2 cycle=4 act=103010 alloc_before=106496 alloc_after=8192 bytes_written=8482 copied=6717 groups_reclaimed=1
+    lr691_test.go:95: LR691 row target=102400 mode=2 cycle=5 act=103010 alloc_before=106496 alloc_after=8192 bytes_written=8482 copied=6717 groups_reclaimed=1
+--- PASS: TestLR691SmallIdleAuthorityReclaim (0.55s)
+    --- PASS: TestLR691SmallIdleAuthorityReclaim/12288-0 (0.03s)
+    --- PASS: TestLR691SmallIdleAuthorityReclaim/12288-1 (0.03s)
+    --- PASS: TestLR691SmallIdleAuthorityReclaim/12288-2 (0.03s)
+    --- PASS: TestLR691SmallIdleAuthorityReclaim/28672-0 (0.03s)
+    --- PASS: TestLR691SmallIdleAuthorityReclaim/28672-1 (0.03s)
+    --- PASS: TestLR691SmallIdleAuthorityReclaim/28672-2 (0.03s)
+    --- PASS: TestLR691SmallIdleAuthorityReclaim/57344-0 (0.03s)
+    --- PASS: TestLR691SmallIdleAuthorityReclaim/57344-1 (0.05s)
+    --- PASS: TestLR691SmallIdleAuthorityReclaim/57344-2 (0.04s)
+    --- PASS: TestLR691SmallIdleAuthorityReclaim/102400-0 (0.06s)
+    --- PASS: TestLR691SmallIdleAuthorityReclaim/102400-1 (0.06s)
+    --- PASS: TestLR691SmallIdleAuthorityReclaim/102400-2 (0.06s)
+PASS
+ok  	zeros3	0.569s
