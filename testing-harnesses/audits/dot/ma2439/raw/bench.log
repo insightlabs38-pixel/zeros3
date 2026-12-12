@@ -1,0 +1,51 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA2439/dense8/slice-2         	      14	   8215536 ns/op	 1301816 B/op	      25 allocs/op
+BenchmarkMA2439/dense8/slice-2         	      14	   8905973 ns/op	 1301816 B/op	      25 allocs/op
+BenchmarkMA2439/dense8/slice-2         	      12	   9208767 ns/op	 1301816 B/op	      25 allocs/op
+BenchmarkMA2439/dense8/aggregate-2     	      24	   7761661 ns/op	 1899520 B/op	      47 allocs/op
+BenchmarkMA2439/dense8/aggregate-2     	      21	   4959469 ns/op	 1899530 B/op	      47 allocs/op
+BenchmarkMA2439/dense8/aggregate-2     	      31	   5159796 ns/op	 1899520 B/op	      47 allocs/op
+BenchmarkMA2439/dense8/bounded-2       	      46	   3414212 ns/op	 1302816 B/op	      31 allocs/op
+BenchmarkMA2439/dense8/bounded-2       	      37	   3542346 ns/op	 1302816 B/op	      31 allocs/op
+BenchmarkMA2439/dense8/bounded-2       	      48	   3406013 ns/op	 1302816 B/op	      31 allocs/op
+BenchmarkMA2439/dense1000/slice-2      	      12	   9810221 ns/op	 1320104 B/op	      37 allocs/op
+BenchmarkMA2439/dense1000/slice-2      	      12	  10490991 ns/op	 1320104 B/op	      37 allocs/op
+BenchmarkMA2439/dense1000/slice-2      	      10	  10015182 ns/op	 1320104 B/op	      37 allocs/op
+BenchmarkMA2439/dense1000/aggregate-2  	      24	  18227550 ns/op	 1917808 B/op	      59 allocs/op
+BenchmarkMA2439/dense1000/aggregate-2  	      25	   4553525 ns/op	 1917808 B/op	      59 allocs/op
+BenchmarkMA2439/dense1000/aggregate-2  	      33	   4961190 ns/op	 1917808 B/op	      59 allocs/op
+BenchmarkMA2439/dense1000/bounded-2    	      32	   3654498 ns/op	 1356336 B/op	      47 allocs/op
+BenchmarkMA2439/dense1000/bounded-2    	      37	   3981856 ns/op	 1356336 B/op	      47 allocs/op
+BenchmarkMA2439/dense1000/bounded-2    	      38	   4119921 ns/op	 1356336 B/op	      47 allocs/op
+BenchmarkMA2439/mid100/slice-2         	      14	   9317952 ns/op	 1306280 B/op	      33 allocs/op
+BenchmarkMA2439/mid100/slice-2         	      15	   9271821 ns/op	 1306280 B/op	      33 allocs/op
+BenchmarkMA2439/mid100/slice-2         	      15	   8530023 ns/op	 1306280 B/op	      33 allocs/op
+BenchmarkMA2439/mid100/aggregate-2     	      26	   5267456 ns/op	 2230720 B/op	      69 allocs/op
+BenchmarkMA2439/mid100/aggregate-2     	      25	   5044705 ns/op	 2230720 B/op	      69 allocs/op
+BenchmarkMA2439/mid100/aggregate-2     	      28	   4878167 ns/op	 2230720 B/op	      69 allocs/op
+BenchmarkMA2439/mid100/bounded-2       	      48	   3092221 ns/op	 1323248 B/op	      47 allocs/op
+BenchmarkMA2439/mid100/bounded-2       	      49	   3274089 ns/op	 1323248 B/op	      47 allocs/op
+BenchmarkMA2439/mid100/bounded-2       	      49	   7546821 ns/op	 1323248 B/op	      47 allocs/op
+BenchmarkMA2439/random1000/slice-2     	      14	   8204533 ns/op	 1338920 B/op	      39 allocs/op
+BenchmarkMA2439/random1000/slice-2     	      14	   8638632 ns/op	 1338920 B/op	      39 allocs/op
+BenchmarkMA2439/random1000/slice-2     	      14	   8451004 ns/op	 1338920 B/op	      39 allocs/op
+BenchmarkMA2439/random1000/aggregate-2 	       4	  25601841 ns/op	 8980960 B/op	     243 allocs/op
+BenchmarkMA2439/random1000/aggregate-2 	       5	  23442695 ns/op	 8926390 B/op	     239 allocs/op
+BenchmarkMA2439/random1000/aggregate-2 	       6	  20462370 ns/op	 8917269 B/op	     238 allocs/op
+BenchmarkMA2439/random1000/bounded-2   	      22	   5812996 ns/op	 1480704 B/op	      62 allocs/op
+BenchmarkMA2439/random1000/bounded-2   	      19	   5868216 ns/op	 1480704 B/op	      62 allocs/op
+BenchmarkMA2439/random1000/bounded-2   	      21	   5429079 ns/op	 1480704 B/op	      62 allocs/op
+BenchmarkMA2439/late100/slice-2        	      55	   1971169 ns/op	  159400 B/op	      26 allocs/op
+BenchmarkMA2439/late100/slice-2        	      61	   1970516 ns/op	  159400 B/op	      26 allocs/op
+BenchmarkMA2439/late100/slice-2        	      64	   2023387 ns/op	  159400 B/op	      26 allocs/op
+BenchmarkMA2439/late100/aggregate-2    	      42	   3689794 ns/op	 1411490 B/op	      88 allocs/op
+BenchmarkMA2439/late100/aggregate-2    	      42	   3707387 ns/op	 1411488 B/op	      88 allocs/op
+BenchmarkMA2439/late100/aggregate-2    	      42	  11764350 ns/op	 1411496 B/op	      88 allocs/op
+BenchmarkMA2439/late100/bounded-2      	      54	   2197338 ns/op	  173816 B/op	      39 allocs/op
+BenchmarkMA2439/late100/bounded-2      	      62	   1881350 ns/op	  173828 B/op	      39 allocs/op
+BenchmarkMA2439/late100/bounded-2      	      68	   1701625 ns/op	  173666 B/op	      39 allocs/op
+PASS
+ok  	zeros3	6.998s
