@@ -1,0 +1,64 @@
+=== RUN   TestMA1960FusedRegionStreaming
+=== RUN   TestMA1960FusedRegionStreaming/ssa.tar
+=== RUN   TestMA1960FusedRegionStreaming/ssa.tar/stream-production
+    ma1960_test.go:118: MA1960 row corpus=ssa.tar lane=stream-production mode=0 rep=0 objects=3 alloc=4687040 cpu_ns=608941000 wall_ns=606816020
+    ma1960_test.go:118: MA1960 row corpus=ssa.tar lane=stream-production mode=1 rep=0 objects=3 alloc=4687072 cpu_ns=717886000 wall_ns=716606833
+    ma1960_test.go:118: MA1960 row corpus=ssa.tar lane=stream-production mode=2 rep=0 objects=3 alloc=4687040 cpu_ns=625572000 wall_ns=623192890
+    ma1960_test.go:118: MA1960 row corpus=ssa.tar lane=stream-production mode=1 rep=1 objects=3 alloc=4687040 cpu_ns=614499000 wall_ns=612443957
+    ma1960_test.go:118: MA1960 row corpus=ssa.tar lane=stream-production mode=2 rep=1 objects=3 alloc=4687040 cpu_ns=840025000 wall_ns=817442844
+    ma1960_test.go:118: MA1960 row corpus=ssa.tar lane=stream-production mode=0 rep=1 objects=3 alloc=4687040 cpu_ns=607520000 wall_ns=605163664
+    ma1960_test.go:118: MA1960 row corpus=ssa.tar lane=stream-production mode=2 rep=2 objects=3 alloc=4687040 cpu_ns=646226000 wall_ns=644178848
+    ma1960_test.go:118: MA1960 row corpus=ssa.tar lane=stream-production mode=0 rep=2 objects=3 alloc=4687040 cpu_ns=780729000 wall_ns=766327340
+    ma1960_test.go:118: MA1960 row corpus=ssa.tar lane=stream-production mode=1 rep=2 objects=3 alloc=4687040 cpu_ns=624602000 wall_ns=622385431
+    ma1960_test.go:118: MA1960 row corpus=ssa.tar lane=stream-production mode=0 rep=3 objects=3 alloc=4687040 cpu_ns=636148000 wall_ns=633035581
+    ma1960_test.go:118: MA1960 row corpus=ssa.tar lane=stream-production mode=1 rep=3 objects=3 alloc=4687040 cpu_ns=807045000 wall_ns=775199796
+    ma1960_test.go:118: MA1960 row corpus=ssa.tar lane=stream-production mode=2 rep=3 objects=3 alloc=4687040 cpu_ns=660015000 wall_ns=657641288
+=== RUN   TestMA1960FusedRegionStreaming/ssa.tar/short-read-boundary
+    ma1960_test.go:118: MA1960 row corpus=ssa.tar lane=short-read-boundary mode=0 rep=0 objects=39 alloc=46273712 cpu_ns=112726000 wall_ns=94764765
+    ma1960_test.go:118: MA1960 row corpus=ssa.tar lane=short-read-boundary mode=1 rep=0 objects=39 alloc=46273680 cpu_ns=91226000 wall_ns=84889315
+    ma1960_test.go:118: MA1960 row corpus=ssa.tar lane=short-read-boundary mode=2 rep=0 objects=39 alloc=46273680 cpu_ns=95104000 wall_ns=88775859
+    ma1960_test.go:118: MA1960 row corpus=ssa.tar lane=short-read-boundary mode=1 rep=1 objects=39 alloc=46273680 cpu_ns=91216000 wall_ns=85054118
+    ma1960_test.go:118: MA1960 row corpus=ssa.tar lane=short-read-boundary mode=2 rep=1 objects=39 alloc=46273696 cpu_ns=88342000 wall_ns=86368200
+    ma1960_test.go:118: MA1960 row corpus=ssa.tar lane=short-read-boundary mode=0 rep=1 objects=39 alloc=46273680 cpu_ns=86186000 wall_ns=84876086
+    ma1960_test.go:118: MA1960 row corpus=ssa.tar lane=short-read-boundary mode=2 rep=2 objects=39 alloc=46273680 cpu_ns=104627000 wall_ns=102424296
+    ma1960_test.go:118: MA1960 row corpus=ssa.tar lane=short-read-boundary mode=0 rep=2 objects=39 alloc=46273680 cpu_ns=95775000 wall_ns=92831759
+    ma1960_test.go:118: MA1960 row corpus=ssa.tar lane=short-read-boundary mode=1 rep=2 objects=39 alloc=46273792 cpu_ns=86499000 wall_ns=85177063
+    ma1960_test.go:118: MA1960 row corpus=ssa.tar lane=short-read-boundary mode=0 rep=3 objects=39 alloc=46273680 cpu_ns=84090000 wall_ns=83027669
+    ma1960_test.go:118: MA1960 row corpus=ssa.tar lane=short-read-boundary mode=1 rep=3 objects=39 alloc=46273696 cpu_ns=82279000 wall_ns=81594628
+    ma1960_test.go:118: MA1960 row corpus=ssa.tar lane=short-read-boundary mode=2 rep=3 objects=39 alloc=46273792 cpu_ns=184132000 wall_ns=179626862
+=== RUN   TestMA1960FusedRegionStreaming/net-http.tar
+=== RUN   TestMA1960FusedRegionStreaming/net-http.tar/stream-production
+    ma1960_test.go:118: MA1960 row corpus=net-http.tar lane=stream-production mode=0 rep=0 objects=3 alloc=4687040 cpu_ns=663466000 wall_ns=660295895
+    ma1960_test.go:118: MA1960 row corpus=net-http.tar lane=stream-production mode=1 rep=0 objects=3 alloc=4687040 cpu_ns=698568000 wall_ns=683717545
+    ma1960_test.go:118: MA1960 row corpus=net-http.tar lane=stream-production mode=2 rep=0 objects=3 alloc=4687040 cpu_ns=701745000 wall_ns=687185749
+    ma1960_test.go:118: MA1960 row corpus=net-http.tar lane=stream-production mode=1 rep=1 objects=3 alloc=4687040 cpu_ns=640565000 wall_ns=638950379
+    ma1960_test.go:118: MA1960 row corpus=net-http.tar lane=stream-production mode=2 rep=1 objects=3 alloc=4687040 cpu_ns=717836000 wall_ns=718889506
+    ma1960_test.go:118: MA1960 row corpus=net-http.tar lane=stream-production mode=0 rep=1 objects=3 alloc=4687040 cpu_ns=635261000 wall_ns=633186485
+    ma1960_test.go:118: MA1960 row corpus=net-http.tar lane=stream-production mode=2 rep=2 objects=3 alloc=4687040 cpu_ns=655135000 wall_ns=652968337
+    ma1960_test.go:118: MA1960 row corpus=net-http.tar lane=stream-production mode=0 rep=2 objects=3 alloc=4687040 cpu_ns=727158000 wall_ns=728978201
+    ma1960_test.go:118: MA1960 row corpus=net-http.tar lane=stream-production mode=1 rep=2 objects=3 alloc=4687040 cpu_ns=626002000 wall_ns=624222768
+    ma1960_test.go:118: MA1960 row corpus=net-http.tar lane=stream-production mode=0 rep=3 objects=3 alloc=4687040 cpu_ns=611564000 wall_ns=609754186
+    ma1960_test.go:118: MA1960 row corpus=net-http.tar lane=stream-production mode=1 rep=3 objects=3 alloc=4687040 cpu_ns=685270000 wall_ns=684926352
+    ma1960_test.go:118: MA1960 row corpus=net-http.tar lane=stream-production mode=2 rep=3 objects=3 alloc=4687040 cpu_ns=705133000 wall_ns=704578016
+=== RUN   TestMA1960FusedRegionStreaming/net-http.tar/short-read-boundary
+    ma1960_test.go:118: MA1960 row corpus=net-http.tar lane=short-read-boundary mode=0 rep=0 objects=39 alloc=46273776 cpu_ns=109740000 wall_ns=95724999
+    ma1960_test.go:118: MA1960 row corpus=net-http.tar lane=short-read-boundary mode=1 rep=0 objects=39 alloc=46273776 cpu_ns=103491000 wall_ns=91646611
+    ma1960_test.go:118: MA1960 row corpus=net-http.tar lane=short-read-boundary mode=2 rep=0 objects=39 alloc=46273776 cpu_ns=114759000 wall_ns=102222124
+    ma1960_test.go:118: MA1960 row corpus=net-http.tar lane=short-read-boundary mode=1 rep=1 objects=39 alloc=46273776 cpu_ns=110935000 wall_ns=100234492
+    ma1960_test.go:118: MA1960 row corpus=net-http.tar lane=short-read-boundary mode=2 rep=1 objects=39 alloc=46273776 cpu_ns=104966000 wall_ns=102419452
+    ma1960_test.go:118: MA1960 row corpus=net-http.tar lane=short-read-boundary mode=0 rep=1 objects=39 alloc=46273776 cpu_ns=92065000 wall_ns=89802851
+    ma1960_test.go:118: MA1960 row corpus=net-http.tar lane=short-read-boundary mode=2 rep=2 objects=39 alloc=46273776 cpu_ns=91131000 wall_ns=88674967
+    ma1960_test.go:118: MA1960 row corpus=net-http.tar lane=short-read-boundary mode=0 rep=2 objects=39 alloc=46273776 cpu_ns=91674000 wall_ns=89312853
+    ma1960_test.go:118: MA1960 row corpus=net-http.tar lane=short-read-boundary mode=1 rep=2 objects=39 alloc=46273776 cpu_ns=95021000 wall_ns=92901323
+    ma1960_test.go:118: MA1960 row corpus=net-http.tar lane=short-read-boundary mode=0 rep=3 objects=39 alloc=46273792 cpu_ns=112897000 wall_ns=111389363
+    ma1960_test.go:118: MA1960 row corpus=net-http.tar lane=short-read-boundary mode=1 rep=3 objects=39 alloc=46273792 cpu_ns=422823000 wall_ns=347177935
+    ma1960_test.go:118: MA1960 row corpus=net-http.tar lane=short-read-boundary mode=2 rep=3 objects=39 alloc=46273776 cpu_ns=93048000 wall_ns=90860616
+--- PASS: TestMA1960FusedRegionStreaming (21.37s)
+    --- PASS: TestMA1960FusedRegionStreaming/ssa.tar (10.40s)
+        --- PASS: TestMA1960FusedRegionStreaming/ssa.tar/stream-production (9.09s)
+        --- PASS: TestMA1960FusedRegionStreaming/ssa.tar/short-read-boundary (1.30s)
+    --- PASS: TestMA1960FusedRegionStreaming/net-http.tar (10.97s)
+        --- PASS: TestMA1960FusedRegionStreaming/net-http.tar/stream-production (9.37s)
+        --- PASS: TestMA1960FusedRegionStreaming/net-http.tar/short-read-boundary (1.57s)
+PASS
+ok  	command-line-arguments	21.385s

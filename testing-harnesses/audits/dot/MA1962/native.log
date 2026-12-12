@@ -1,0 +1,106 @@
+=== RUN   TestMA1962ExactArchiveDigestPlanning
+=== RUN   TestMA1962ExactArchiveDigestPlanning/unique
+    ma1962_test.go:88: MA1962 row shape=unique mode=0 rep=0 occurrences=524288 unique=524288 cpu_ns=226398000 wall_ns=225420091 alloc=0
+    ma1962_test.go:88: MA1962 row shape=unique mode=1 rep=0 occurrences=524288 unique=524288 cpu_ns=141590000 wall_ns=139998026 alloc=32
+    ma1962_test.go:88: MA1962 row shape=unique mode=2 rep=0 occurrences=524288 unique=524288 cpu_ns=186939000 wall_ns=184968735 alloc=164000
+    ma1962_test.go:88: MA1962 row shape=unique mode=1 rep=1 occurrences=524288 unique=524288 cpu_ns=117380000 wall_ns=119443250 alloc=0
+    ma1962_test.go:88: MA1962 row shape=unique mode=2 rep=1 occurrences=524288 unique=524288 cpu_ns=172441000 wall_ns=171597790 alloc=164000
+    ma1962_test.go:88: MA1962 row shape=unique mode=0 rep=1 occurrences=524288 unique=524288 cpu_ns=297755000 wall_ns=298737211 alloc=0
+    ma1962_test.go:88: MA1962 row shape=unique mode=2 rep=2 occurrences=524288 unique=524288 cpu_ns=181666000 wall_ns=181567253 alloc=164000
+    ma1962_test.go:88: MA1962 row shape=unique mode=0 rep=2 occurrences=524288 unique=524288 cpu_ns=185495000 wall_ns=184991484 alloc=0
+    ma1962_test.go:88: MA1962 row shape=unique mode=1 rep=2 occurrences=524288 unique=524288 cpu_ns=119047000 wall_ns=118706635 alloc=0
+    ma1962_test.go:88: MA1962 row shape=unique mode=0 rep=3 occurrences=524288 unique=524288 cpu_ns=185318000 wall_ns=184542743 alloc=0
+    ma1962_test.go:88: MA1962 row shape=unique mode=1 rep=3 occurrences=524288 unique=524288 cpu_ns=116204000 wall_ns=115856313 alloc=0
+    ma1962_test.go:88: MA1962 row shape=unique mode=2 rep=3 occurrences=524288 unique=524288 cpu_ns=184329000 wall_ns=183636226 alloc=164000
+    ma1962_test.go:88: MA1962 row shape=unique mode=1 rep=4 occurrences=524288 unique=524288 cpu_ns=125114000 wall_ns=124693305 alloc=0
+    ma1962_test.go:88: MA1962 row shape=unique mode=2 rep=4 occurrences=524288 unique=524288 cpu_ns=178603000 wall_ns=177994451 alloc=164000
+    ma1962_test.go:88: MA1962 row shape=unique mode=0 rep=4 occurrences=524288 unique=524288 cpu_ns=175579000 wall_ns=175166579 alloc=0
+=== RUN   TestMA1962ExactArchiveDigestPlanning/sixteen-repeat
+    ma1962_test.go:88: MA1962 row shape=sixteen-repeat mode=0 rep=0 occurrences=524288 unique=32768 cpu_ns=159220000 wall_ns=156615445 alloc=16
+    ma1962_test.go:88: MA1962 row shape=sixteen-repeat mode=1 rep=0 occurrences=524288 unique=32768 cpu_ns=99863000 wall_ns=98097854 alloc=0
+    ma1962_test.go:88: MA1962 row shape=sixteen-repeat mode=2 rep=0 occurrences=524288 unique=32768 cpu_ns=321502000 wall_ns=313244244 alloc=164000
+    ma1962_test.go:88: MA1962 row shape=sixteen-repeat mode=1 rep=1 occurrences=524288 unique=32768 cpu_ns=102762000 wall_ns=98946804 alloc=0
+    ma1962_test.go:88: MA1962 row shape=sixteen-repeat mode=2 rep=1 occurrences=524288 unique=32768 cpu_ns=155701000 wall_ns=154974099 alloc=164000
+    ma1962_test.go:88: MA1962 row shape=sixteen-repeat mode=0 rep=1 occurrences=524288 unique=32768 cpu_ns=156580000 wall_ns=155824242 alloc=0
+    ma1962_test.go:88: MA1962 row shape=sixteen-repeat mode=2 rep=2 occurrences=524288 unique=32768 cpu_ns=155778000 wall_ns=155230953 alloc=164000
+    ma1962_test.go:88: MA1962 row shape=sixteen-repeat mode=0 rep=2 occurrences=524288 unique=32768 cpu_ns=155248000 wall_ns=154876652 alloc=0
+    ma1962_test.go:88: MA1962 row shape=sixteen-repeat mode=1 rep=2 occurrences=524288 unique=32768 cpu_ns=86987000 wall_ns=86640103 alloc=0
+    ma1962_test.go:88: MA1962 row shape=sixteen-repeat mode=0 rep=3 occurrences=524288 unique=32768 cpu_ns=156695000 wall_ns=156194630 alloc=0
+    ma1962_test.go:88: MA1962 row shape=sixteen-repeat mode=1 rep=3 occurrences=524288 unique=32768 cpu_ns=88936000 wall_ns=88501323 alloc=0
+    ma1962_test.go:88: MA1962 row shape=sixteen-repeat mode=2 rep=3 occurrences=524288 unique=32768 cpu_ns=152879000 wall_ns=152493400 alloc=164000
+    ma1962_test.go:88: MA1962 row shape=sixteen-repeat mode=1 rep=4 occurrences=524288 unique=32768 cpu_ns=88114000 wall_ns=87771088 alloc=0
+    ma1962_test.go:88: MA1962 row shape=sixteen-repeat mode=2 rep=4 occurrences=524288 unique=32768 cpu_ns=157291000 wall_ns=156501884 alloc=164000
+    ma1962_test.go:88: MA1962 row shape=sixteen-repeat mode=0 rep=4 occurrences=524288 unique=32768 cpu_ns=186818000 wall_ns=185550304 alloc=0
+=== RUN   TestMA1962ExactArchiveDigestPlanning/four-hot
+    ma1962_test.go:88: MA1962 row shape=four-hot mode=0 rep=0 occurrences=524288 unique=4 cpu_ns=36144000 wall_ns=33812430 alloc=0
+    ma1962_test.go:88: MA1962 row shape=four-hot mode=1 rep=0 occurrences=524288 unique=4 cpu_ns=63815000 wall_ns=62418406 alloc=0
+    ma1962_test.go:88: MA1962 row shape=four-hot mode=2 rep=0 occurrences=524288 unique=4 cpu_ns=47517000 wall_ns=44036061 alloc=164000
+    ma1962_test.go:88: MA1962 row shape=four-hot mode=1 rep=1 occurrences=524288 unique=4 cpu_ns=16839000 wall_ns=15561378 alloc=0
+    ma1962_test.go:88: MA1962 row shape=four-hot mode=2 rep=1 occurrences=524288 unique=4 cpu_ns=16028000 wall_ns=14161337 alloc=164000
+    ma1962_test.go:88: MA1962 row shape=four-hot mode=0 rep=1 occurrences=524288 unique=4 cpu_ns=33825000 wall_ns=32178637 alloc=0
+    ma1962_test.go:88: MA1962 row shape=four-hot mode=2 rep=2 occurrences=524288 unique=4 cpu_ns=15982000 wall_ns=14158162 alloc=164000
+    ma1962_test.go:88: MA1962 row shape=four-hot mode=0 rep=2 occurrences=524288 unique=4 cpu_ns=33248000 wall_ns=31803591 alloc=0
+    ma1962_test.go:88: MA1962 row shape=four-hot mode=1 rep=2 occurrences=524288 unique=4 cpu_ns=15405000 wall_ns=15154494 alloc=0
+    ma1962_test.go:88: MA1962 row shape=four-hot mode=0 rep=3 occurrences=524288 unique=4 cpu_ns=33281000 wall_ns=33057225 alloc=0
+    ma1962_test.go:88: MA1962 row shape=four-hot mode=1 rep=3 occurrences=524288 unique=4 cpu_ns=14839000 wall_ns=14782103 alloc=0
+    ma1962_test.go:88: MA1962 row shape=four-hot mode=2 rep=3 occurrences=524288 unique=4 cpu_ns=13925000 wall_ns=13831480 alloc=164000
+    ma1962_test.go:88: MA1962 row shape=four-hot mode=1 rep=4 occurrences=524288 unique=4 cpu_ns=14917000 wall_ns=14871252 alloc=0
+    ma1962_test.go:88: MA1962 row shape=four-hot mode=2 rep=4 occurrences=524288 unique=4 cpu_ns=13321000 wall_ns=13276103 alloc=164000
+    ma1962_test.go:88: MA1962 row shape=four-hot mode=0 rep=4 occurrences=524288 unique=4 cpu_ns=31699000 wall_ns=31577170 alloc=0
+=== RUN   TestMA1962ExactArchiveDigestPlanning/late-unique
+    ma1962_test.go:88: MA1962 row shape=late-unique mode=0 rep=0 occurrences=524288 unique=349608 cpu_ns=158391000 wall_ns=156824362 alloc=0
+    ma1962_test.go:88: MA1962 row shape=late-unique mode=1 rep=0 occurrences=524288 unique=349608 cpu_ns=99109000 wall_ns=97332272 alloc=0
+    ma1962_test.go:88: MA1962 row shape=late-unique mode=2 rep=0 occurrences=524288 unique=349608 cpu_ns=198957000 wall_ns=196697798 alloc=41821152
+    ma1962_test.go:88: MA1962 row shape=late-unique mode=1 rep=1 occurrences=524288 unique=349608 cpu_ns=98577000 wall_ns=98162994 alloc=0
+    ma1962_test.go:88: MA1962 row shape=late-unique mode=2 rep=1 occurrences=524288 unique=349608 cpu_ns=177720000 wall_ns=176075811 alloc=41821152
+    ma1962_test.go:88: MA1962 row shape=late-unique mode=0 rep=1 occurrences=524288 unique=349608 cpu_ns=151864000 wall_ns=151338102 alloc=0
+    ma1962_test.go:88: MA1962 row shape=late-unique mode=2 rep=2 occurrences=524288 unique=349608 cpu_ns=184562000 wall_ns=182166583 alloc=41821152
+    ma1962_test.go:88: MA1962 row shape=late-unique mode=0 rep=2 occurrences=524288 unique=349608 cpu_ns=153125000 wall_ns=152462155 alloc=0
+    ma1962_test.go:88: MA1962 row shape=late-unique mode=1 rep=2 occurrences=524288 unique=349608 cpu_ns=100659000 wall_ns=96344732 alloc=0
+    ma1962_test.go:88: MA1962 row shape=late-unique mode=0 rep=3 occurrences=524288 unique=349608 cpu_ns=208199000 wall_ns=205019221 alloc=0
+    ma1962_test.go:88: MA1962 row shape=late-unique mode=1 rep=3 occurrences=524288 unique=349608 cpu_ns=134460000 wall_ns=126890988 alloc=0
+    ma1962_test.go:88: MA1962 row shape=late-unique mode=2 rep=3 occurrences=524288 unique=349608 cpu_ns=221907000 wall_ns=218282145 alloc=41821152
+    ma1962_test.go:88: MA1962 row shape=late-unique mode=1 rep=4 occurrences=524288 unique=349608 cpu_ns=93281000 wall_ns=92984192 alloc=0
+    ma1962_test.go:88: MA1962 row shape=late-unique mode=2 rep=4 occurrences=524288 unique=349608 cpu_ns=193325000 wall_ns=191723008 alloc=41821152
+    ma1962_test.go:88: MA1962 row shape=late-unique mode=0 rep=4 occurrences=524288 unique=349608 cpu_ns=148935000 wall_ns=148235413 alloc=0
+=== RUN   TestMA1962ExactArchiveDigestPlanning/late-repeat
+    ma1962_test.go:88: MA1962 row shape=late-repeat mode=0 rep=0 occurrences=524288 unique=174937 cpu_ns=118372000 wall_ns=114990810 alloc=0
+    ma1962_test.go:88: MA1962 row shape=late-repeat mode=1 rep=0 occurrences=524288 unique=174937 cpu_ns=61183000 wall_ns=59299250 alloc=0
+    ma1962_test.go:88: MA1962 row shape=late-repeat mode=2 rep=0 occurrences=524288 unique=174937 cpu_ns=112520000 wall_ns=110625851 alloc=164000
+    ma1962_test.go:88: MA1962 row shape=late-repeat mode=1 rep=1 occurrences=524288 unique=174937 cpu_ns=63603000 wall_ns=61706828 alloc=0
+    ma1962_test.go:88: MA1962 row shape=late-repeat mode=2 rep=1 occurrences=524288 unique=174937 cpu_ns=114046000 wall_ns=111883206 alloc=164000
+    ma1962_test.go:88: MA1962 row shape=late-repeat mode=0 rep=1 occurrences=524288 unique=174937 cpu_ns=117671000 wall_ns=115659598 alloc=0
+    ma1962_test.go:88: MA1962 row shape=late-repeat mode=2 rep=2 occurrences=524288 unique=174937 cpu_ns=112966000 wall_ns=110861607 alloc=164000
+    ma1962_test.go:88: MA1962 row shape=late-repeat mode=0 rep=2 occurrences=524288 unique=174937 cpu_ns=115733000 wall_ns=115273856 alloc=0
+    ma1962_test.go:88: MA1962 row shape=late-repeat mode=1 rep=2 occurrences=524288 unique=174937 cpu_ns=61882000 wall_ns=61598465 alloc=0
+    ma1962_test.go:88: MA1962 row shape=late-repeat mode=0 rep=3 occurrences=524288 unique=174937 cpu_ns=130280000 wall_ns=129737164 alloc=0
+    ma1962_test.go:88: MA1962 row shape=late-repeat mode=1 rep=3 occurrences=524288 unique=174937 cpu_ns=77423000 wall_ns=77123869 alloc=0
+    ma1962_test.go:88: MA1962 row shape=late-repeat mode=2 rep=3 occurrences=524288 unique=174937 cpu_ns=241310000 wall_ns=238465933 alloc=164000
+    ma1962_test.go:88: MA1962 row shape=late-repeat mode=1 rep=4 occurrences=524288 unique=174937 cpu_ns=63260000 wall_ns=63038281 alloc=0
+    ma1962_test.go:88: MA1962 row shape=late-repeat mode=2 rep=4 occurrences=524288 unique=174937 cpu_ns=119732000 wall_ns=119340892 alloc=164000
+    ma1962_test.go:88: MA1962 row shape=late-repeat mode=0 rep=4 occurrences=524288 unique=174937 cpu_ns=119078000 wall_ns=118661573 alloc=0
+=== RUN   TestMA1962ExactArchiveDigestPlanning/dense-prefix
+    ma1962_test.go:88: MA1962 row shape=dense-prefix mode=0 rep=0 occurrences=524288 unique=524288 cpu_ns=186318000 wall_ns=184578740 alloc=0
+    ma1962_test.go:88: MA1962 row shape=dense-prefix mode=1 rep=0 occurrences=524288 unique=524288 cpu_ns=187456000 wall_ns=181900992 alloc=0
+    ma1962_test.go:88: MA1962 row shape=dense-prefix mode=2 rep=0 occurrences=524288 unique=524288 cpu_ns=183430000 wall_ns=179507996 alloc=164000
+    ma1962_test.go:88: MA1962 row shape=dense-prefix mode=1 rep=1 occurrences=524288 unique=524288 cpu_ns=180276000 wall_ns=177809814 alloc=0
+    ma1962_test.go:88: MA1962 row shape=dense-prefix mode=2 rep=1 occurrences=524288 unique=524288 cpu_ns=182891000 wall_ns=179747998 alloc=164000
+    ma1962_test.go:88: MA1962 row shape=dense-prefix mode=0 rep=1 occurrences=524288 unique=524288 cpu_ns=178881000 wall_ns=178261250 alloc=0
+    ma1962_test.go:88: MA1962 row shape=dense-prefix mode=2 rep=2 occurrences=524288 unique=524288 cpu_ns=177643000 wall_ns=177148569 alloc=164000
+    ma1962_test.go:88: MA1962 row shape=dense-prefix mode=0 rep=2 occurrences=524288 unique=524288 cpu_ns=397123000 wall_ns=406214544 alloc=0
+    ma1962_test.go:88: MA1962 row shape=dense-prefix mode=1 rep=2 occurrences=524288 unique=524288 cpu_ns=183839000 wall_ns=183562377 alloc=0
+    ma1962_test.go:88: MA1962 row shape=dense-prefix mode=0 rep=3 occurrences=524288 unique=524288 cpu_ns=181928000 wall_ns=181346727 alloc=0
+    ma1962_test.go:88: MA1962 row shape=dense-prefix mode=1 rep=3 occurrences=524288 unique=524288 cpu_ns=179208000 wall_ns=178726186 alloc=0
+    ma1962_test.go:88: MA1962 row shape=dense-prefix mode=2 rep=3 occurrences=524288 unique=524288 cpu_ns=180318000 wall_ns=179708191 alloc=164000
+    ma1962_test.go:88: MA1962 row shape=dense-prefix mode=1 rep=4 occurrences=524288 unique=524288 cpu_ns=182000000 wall_ns=181455123 alloc=0
+    ma1962_test.go:88: MA1962 row shape=dense-prefix mode=2 rep=4 occurrences=524288 unique=524288 cpu_ns=188963000 wall_ns=188247735 alloc=164000
+    ma1962_test.go:88: MA1962 row shape=dense-prefix mode=0 rep=4 occurrences=524288 unique=524288 cpu_ns=203701000 wall_ns=202906845 alloc=0
+--- PASS: TestMA1962ExactArchiveDigestPlanning (14.16s)
+    --- PASS: TestMA1962ExactArchiveDigestPlanning/unique (3.00s)
+    --- PASS: TestMA1962ExactArchiveDigestPlanning/sixteen-repeat (2.49s)
+    --- PASS: TestMA1962ExactArchiveDigestPlanning/four-hot (0.66s)
+    --- PASS: TestMA1962ExactArchiveDigestPlanning/late-unique (2.66s)
+    --- PASS: TestMA1962ExactArchiveDigestPlanning/late-repeat (1.83s)
+    --- PASS: TestMA1962ExactArchiveDigestPlanning/dense-prefix (3.31s)
+PASS
+ok  	command-line-arguments	14.166s
