@@ -1,0 +1,121 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -92672,7 +92672,7 @@
+ type xdProg struct {
+ 	tpos, span int64
+ 	rel        []uint32 // operation start relative to tpos, ascending; rel[0] == 0
+-	off        []int64  // base offset (COPY)
++	off        []uint32 // base offsets: one word each, or low/high pairs
+ 	dat        []uint32 // offset in data of the literal (ADD) or residual (COPY with res), or xdNoData
+ 	base       []int8   // -1: ADD
+ 	data       []byte   // literal and residual bytes in operation order
+@@ -92686,20 +92686,28 @@
+ 		return nil
+ 	}
+ 	var dn int
++	stride := 1
+ 	for _, o := range ops {
+ 		dn += len(o.lit) + len(o.res)
++		if o.off < 0 || o.off > int64(^uint32(0)) {
++			stride = 2
++		}
+ 	}
+ 	if dn >= 1<<32-1 {
+ 		return nil
+ 	}
+-	p := &xdProg{tpos: f.tpos, span: f.span, rel: make([]uint32, len(ops)), off: make([]int64, len(ops)),
++	p := &xdProg{tpos: f.tpos, span: f.span, rel: make([]uint32, len(ops)), off: make([]uint32, len(ops)*stride),
+ 		dat: make([]uint32, len(ops)), base: make([]int8, len(ops)), data: make([]byte, 0, dn)}
+ 	at := f.tpos
+ 	for i, o := range ops {
+ 		if o.tpos != at || o.n <= 0 || o.base >= xdMaxBases || o.base < -1 {
+ 			return nil
+ 		}
+-		p.rel[i], p.off[i], p.base[i], p.dat[i] = uint32(o.tpos-f.tpos), o.off, int8(o.base), xdNoData
++		p.rel[i], p.base[i], p.dat[i] = uint32(o.tpos-f.tpos), int8(o.base), xdNoData
++		p.off[i*stride] = uint32(o.off)
++		if stride == 2 {
++			p.off[i*stride+1] = uint32(uint64(o.off) >> 32)
++		}
+ 		switch {
+ 		case o.base < 0:
+ 			if int64(len(o.lit)) != o.n {
+@@ -92723,19 +92731,29 @@
+ }
+ 
+ // size is the memory the program holds.
+-func (p *xdProg) size() int64 { return int64(len(p.rel))*17 + int64(cap(p.data)) + 160 }
++func (p *xdProg) size() int64 {
++	return int64(len(p.rel))*9 + int64(cap(p.off))*4 + int64(cap(p.data)) + 160
++}
+ 
+ // ops appends to dst at most max operations covering target bytes [off, end) of the frame, from the one
+ // holding off; they alias p.data read-only.
+ func (p *xdProg) ops(dst []xdOp, off, end int64, max int) []xdOp {
+ 	lo := uint32(off - p.tpos)
++	stride := 1
++	if len(p.off) != len(p.rel) {
++		stride = 2
++	}
+ 	i := sort.Search(len(p.rel), func(i int) bool { return p.rel[i] > lo }) - 1
+ 	for ; i < len(p.rel) && p.tpos+int64(p.rel[i]) < end && max > 0; i, max = i+1, max-1 {
+ 		n := p.span - int64(p.rel[i])
+ 		if i+1 < len(p.rel) {
+ 			n = int64(p.rel[i+1] - p.rel[i])
+ 		}
+-		o := xdOp{tpos: p.tpos + int64(p.rel[i]), n: n, base: int(p.base[i]), off: p.off[i]}
++		oOff := uint64(p.off[i*stride])
++		if stride == 2 {
++			oOff |= uint64(p.off[i*stride+1]) << 32
++		}
++		o := xdOp{tpos: p.tpos + int64(p.rel[i]), n: n, base: int(p.base[i]), off: int64(oOff)}
+ 		if d := p.dat[i]; d != xdNoData {
+ 			b := p.data[d : int64(d)+n : int64(d)+n]
+ 			if o.base < 0 {
+@@ -106321,7 +106339,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1846deaba79b5fff27f7c0ade19d4e17e67963ab8bb0393ab9aa49a15bcc88fd"
++const rgProducerSource = "0625a16af95206f52c5adeb9ed949ebb8c80c0f98a250139aa8072cfebb93003"
+ 
+ // END rgProducerSource
+ 
+--- a/zeros3_df42_test.go
++++ b/zeros3_df42_test.go
+@@ -211,7 +211,7 @@
+ // recently used out), oversized programs are never kept, and purge forgets sightings.
+ func TestDF42Admission(t *testing.T) {
+ 	prog := func(n int) *xdProg {
+-		return &xdProg{span: int64(n), rel: make([]uint32, 1), off: make([]int64, 1), dat: make([]uint32, 1), base: make([]int8, 1), data: make([]byte, n)}
++		return &xdProg{span: int64(n), rel: make([]uint32, 1), off: make([]uint32, 1), dat: make([]uint32, 1), base: make([]int8, 1), data: make([]byte, n)}
+ 	}
+ 	c := newXDProgCache(64 << 10)
+ 	if newXDProgCache(0) != nil {
+@@ -289,7 +289,7 @@
+ 						// let a waiter join
+ 					}
+ 				}
+-				return &xdProg{span: 1, rel: []uint32{0}, off: []int64{0}, dat: []uint32{xdNoData}, base: []int8{0}}, nil
++				return &xdProg{span: 1, rel: []uint32{0}, off: []uint32{0}, dat: []uint32{xdNoData}, base: []int8{0}}, nil
+ 			})
+ 			if err != nil || p == nil {
+ 				t.Error(err)
+@@ -324,7 +324,7 @@
+ 	w0 := c.stats().Waits
+ 	wg2.Go(func() {
+ 		wp, werr = c.load(k2, false, func() (*xdProg, error) {
+-			return &xdProg{span: 1, rel: []uint32{0}, off: []int64{0}, dat: []uint32{xdNoData}, base: []int8{0}}, nil
++			return &xdProg{span: 1, rel: []uint32{0}, off: []uint32{0}, dat: []uint32{xdNoData}, base: []int8{0}}, nil
+ 		})
+ 	})
+ 	for c.stats().Waits == w0 {
+@@ -460,7 +460,7 @@
+ 		}
+ 	}
+ 	k := xdProgKey{prog: [32]byte{3}}
+-	prog := &xdProg{span: 1, rel: []uint32{0}, off: []int64{0}, dat: []uint32{xdNoData}, base: []int8{0}}
++	prog := &xdProg{span: 1, rel: []uint32{0}, off: []uint32{0}, dat: []uint32{xdNoData}, base: []int8{0}}
+ 	if p, _ := c.load(k, true, func() (*xdProg, error) { return prog, nil }); p == nil || !c.has(k) {
+ 		t.Fatal("a scan did not admit on first sighting")
+ 	}

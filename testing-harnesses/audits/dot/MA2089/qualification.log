@@ -1,0 +1,28 @@
+Pinned 4074ce8cc838b1dfee37962979978d1adcefa1ea
+47c4742d5c84dac164a407d2645991cb2fe767da
+e94c9ffeb7ff6e0edba7010c5b7e0e0d20f33bcd
+--- PASS: TestMA2053ReleaseEnvelopeAndLayout (6.99s)
+--- PASS: TestMA2063SignedReleaseLifecycle (2.25s)
+--- PASS: TestMA2087OffsetWidthBoundaries (0.00s)
+    ma2087_test.go:111: MA2087 row family=curl programs=27 narrow=27 ops=1152 old_bytes=39968 new_bytes=35360
+    ma2087_test.go:111: MA2087 row family=nginx programs=11 narrow=11 ops=187 old_bytes=7715 new_bytes=6967
+    ma2087_test.go:111: MA2087 row family=zstd programs=39 narrow=39 ops=1832 old_bytes=88975 new_bytes=81647
+--- PASS: TestMA2087ArchiveCompiledOffsetEconomics (0.80s)
+--- PASS: TestDF42CompileMatchesDecoder (0.70s)
+--- PASS: TestDF42ServedReadsExact (0.35s)
+--- PASS: TestDF42Admission (0.00s)
+--- PASS: TestDF42WindowedShared (5.75s)
+--- PASS: TestDF45ProducerIdentity (3.94s)
+--- PASS: TestMA2063SignedReleaseLifecycle (26.24s)
+--- PASS: TestMA2087OffsetWidthBoundaries (0.00s)
+--- PASS: TestDF42ServedReadsExact (4.40s)
+--- PASS: TestDF42WindowedShared (79.40s)
+8d89329cd3362eaee480705ae99fc11b3965536a6dea1b3559ff6b26019f7ac6  ma2089/raw/baseline.log
+02fe159f35e1fc4931ff2a85975c280f52e6e0b08d0605f811ab4091146b291b  ma2089/raw/focus.log
+e3a6ff87ac9682ae9bce4595787207bccd8a0e7801771f01b32a726171016892  ma2089/raw/race.log
+amd64 c9f102c3ead83c64b37ad5a8279b72bc6522f25dd32babd7f16511219a7638e4
+arm64 6e25d6132e05eb10effdd5fa85618e257cd45ef1b9a7dc404c96d3f85747297a
+patching file zeros3.go
+patching file zeros3_df42_test.go
+47c4742d5c84dac164a407d2645991cb2fe767da
+e94c9ffeb7ff6e0edba7010c5b7e0e0d20f33bcd
