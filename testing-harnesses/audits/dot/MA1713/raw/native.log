@@ -1,0 +1,14 @@
+=== RUN   TestMA1713ReserveFamilyProbeBudget
+    ma1713_test.go:51: MA1713 row pair=0 arm=0 rejected_reads=32 alloc=5799136 ns=5959278 exact_window_count=64
+    ma1713_test.go:51: MA1713 row pair=0 arm=1 rejected_reads=0 alloc=0 ns=341 exact_window_count=64
+    ma1713_test.go:51: MA1713 row pair=1 arm=1 rejected_reads=0 alloc=0 ns=451 exact_window_count=64
+    ma1713_test.go:51: MA1713 row pair=1 arm=0 rejected_reads=32 alloc=5766352 ns=5766316 exact_window_count=64
+    ma1713_test.go:51: MA1713 row pair=2 arm=0 rejected_reads=32 alloc=5766352 ns=5333099 exact_window_count=64
+    ma1713_test.go:51: MA1713 row pair=2 arm=1 rejected_reads=0 alloc=0 ns=200 exact_window_count=64
+    ma1713_test.go:51: MA1713 row pair=3 arm=1 rejected_reads=0 alloc=0 ns=741 exact_window_count=64
+    ma1713_test.go:51: MA1713 row pair=3 arm=0 rejected_reads=32 alloc=5766088 ns=4804966 exact_window_count=64
+    ma1713_test.go:51: MA1713 row pair=4 arm=0 rejected_reads=32 alloc=5766088 ns=7352489 exact_window_count=64
+    ma1713_test.go:51: MA1713 row pair=4 arm=1 rejected_reads=0 alloc=0 ns=230 exact_window_count=64
+--- PASS: TestMA1713ReserveFamilyProbeBudget (0.43s)
+PASS
+ok  	zeros3	0.434s

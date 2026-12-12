@@ -1,0 +1,49 @@
+=== RUN   TestLR560ShareMaintenanceEvidence
+=== RUN   TestLR560ShareMaintenanceEvidence/false
+    lr560_test.go:86: LR560 row packed=false pair=0 arm=0 scans=2 usages=2 alloc=2519736 count=19774 cpu_ns=8856000 wall_ns=6581294
+    lr560_test.go:86: LR560 row packed=false pair=0 arm=1 scans=1 usages=2 alloc=1727968 count=15610 cpu_ns=5149000 wall_ns=4304864
+    lr560_test.go:86: LR560 row packed=false pair=0 arm=2 scans=1 usages=1 alloc=1320848 count=10355 cpu_ns=4174000 wall_ns=3208563
+    lr560_test.go:86: LR560 row packed=false pair=1 arm=1 scans=1 usages=2 alloc=1729144 count=15571 cpu_ns=5805000 wall_ns=4777366
+    lr560_test.go:86: LR560 row packed=false pair=1 arm=2 scans=1 usages=1 alloc=1321112 count=10357 cpu_ns=4432000 wall_ns=3336055
+    lr560_test.go:86: LR560 row packed=false pair=1 arm=0 scans=2 usages=2 alloc=2527144 count=19818 cpu_ns=9187000 wall_ns=6636076
+    lr560_test.go:86: LR560 row packed=false pair=2 arm=2 scans=1 usages=1 alloc=1305168 count=10308 cpu_ns=3679000 wall_ns=2791495
+    lr560_test.go:86: LR560 row packed=false pair=2 arm=0 scans=2 usages=2 alloc=2520616 count=19779 cpu_ns=6980000 wall_ns=5428827
+    lr560_test.go:86: LR560 row packed=false pair=2 arm=1 scans=1 usages=2 alloc=1721200 count=15570 cpu_ns=5577000 wall_ns=4583875
+    lr560_test.go:86: LR560 row packed=false pair=3 arm=0 scans=2 usages=2 alloc=2527768 count=19824 cpu_ns=8336000 wall_ns=6359851
+    lr560_test.go:86: LR560 row packed=false pair=3 arm=1 scans=1 usages=2 alloc=1728960 count=15618 cpu_ns=5899000 wall_ns=4589845
+    lr560_test.go:86: LR560 row packed=false pair=3 arm=2 scans=1 usages=1 alloc=1311984 count=10349 cpu_ns=4180000 wall_ns=3101903
+    lr560_test.go:86: LR560 row packed=false pair=4 arm=1 scans=1 usages=2 alloc=1737920 count=15577 cpu_ns=6024000 wall_ns=4790627
+    lr560_test.go:86: LR560 row packed=false pair=4 arm=2 scans=1 usages=1 alloc=1306528 count=10319 cpu_ns=3894000 wall_ns=2998896
+    lr560_test.go:86: LR560 row packed=false pair=4 arm=0 scans=2 usages=2 alloc=2528832 count=19781 cpu_ns=8285000 wall_ns=6598685
+    lr560_test.go:86: LR560 row packed=false pair=5 arm=2 scans=1 usages=1 alloc=1311952 count=10348 cpu_ns=4319000 wall_ns=3502476
+    lr560_test.go:86: LR560 row packed=false pair=5 arm=0 scans=2 usages=2 alloc=2504704 count=19731 cpu_ns=8914000 wall_ns=6895236
+    lr560_test.go:86: LR560 row packed=false pair=5 arm=1 scans=1 usages=2 alloc=1722608 count=15582 cpu_ns=6113000 wall_ns=4979231
+    lr560_test.go:86: LR560 row packed=false pair=6 arm=0 scans=2 usages=2 alloc=2520728 count=19779 cpu_ns=8553000 wall_ns=6641259
+    lr560_test.go:86: LR560 row packed=false pair=6 arm=1 scans=1 usages=2 alloc=1721200 count=15570 cpu_ns=5592000 wall_ns=4502713
+    lr560_test.go:86: LR560 row packed=false pair=6 arm=2 scans=1 usages=1 alloc=1328416 count=10353 cpu_ns=3781000 wall_ns=2928031
+=== RUN   TestLR560ShareMaintenanceEvidence/true
+    lr560_test.go:86: LR560 row packed=true pair=0 arm=0 scans=2 usages=2 alloc=826120 count=4416 cpu_ns=2966000 wall_ns=1900658
+    lr560_test.go:86: LR560 row packed=true pair=0 arm=1 scans=1 usages=2 alloc=426200 count=2364 cpu_ns=906000 wall_ns=727205
+    lr560_test.go:86: LR560 row packed=true pair=0 arm=2 scans=1 usages=1 alloc=446016 count=2295 cpu_ns=1411000 wall_ns=903020
+    lr560_test.go:86: LR560 row packed=true pair=1 arm=1 scans=1 usages=2 alloc=427832 count=2401 cpu_ns=842000 wall_ns=688618
+    lr560_test.go:86: LR560 row packed=true pair=1 arm=2 scans=1 usages=1 alloc=417768 count=2246 cpu_ns=1460000 wall_ns=970171
+    lr560_test.go:86: LR560 row packed=true pair=1 arm=0 scans=2 usages=2 alloc=825296 count=4410 cpu_ns=1373000 wall_ns=1121289
+    lr560_test.go:86: LR560 row packed=true pair=2 arm=2 scans=1 usages=1 alloc=417768 count=2246 cpu_ns=1556000 wall_ns=1042070
+    lr560_test.go:86: LR560 row packed=true pair=2 arm=0 scans=2 usages=2 alloc=839584 count=4425 cpu_ns=2350000 wall_ns=1598038
+    lr560_test.go:86: LR560 row packed=true pair=2 arm=1 scans=1 usages=2 alloc=441312 count=2410 cpu_ns=1072000 wall_ns=876870
+    lr560_test.go:86: LR560 row packed=true pair=3 arm=0 scans=2 usages=2 alloc=828728 count=4455 cpu_ns=2299000 wall_ns=1616235
+    lr560_test.go:86: LR560 row packed=true pair=3 arm=1 scans=1 usages=2 alloc=426696 count=2365 cpu_ns=792000 wall_ns=666084
+    lr560_test.go:86: LR560 row packed=true pair=3 arm=2 scans=1 usages=1 alloc=418248 count=2247 cpu_ns=1343000 wall_ns=828147
+    lr560_test.go:86: LR560 row packed=true pair=4 arm=1 scans=1 usages=2 alloc=426680 count=2365 cpu_ns=765000 wall_ns=633554
+    lr560_test.go:86: LR560 row packed=true pair=4 arm=2 scans=1 usages=1 alloc=423848 count=2258 cpu_ns=1349000 wall_ns=1087659
+    lr560_test.go:86: LR560 row packed=true pair=4 arm=0 scans=2 usages=2 alloc=828088 count=4457 cpu_ns=2211000 wall_ns=1598948
+    lr560_test.go:86: LR560 row packed=true pair=5 arm=2 scans=1 usages=1 alloc=417408 count=2241 cpu_ns=652000 wall_ns=524701
+    lr560_test.go:86: LR560 row packed=true pair=5 arm=0 scans=2 usages=2 alloc=842048 count=4467 cpu_ns=2547000 wall_ns=1748274
+    lr560_test.go:86: LR560 row packed=true pair=5 arm=1 scans=1 usages=2 alloc=434968 count=2370 cpu_ns=1488000 wall_ns=972700
+    lr560_test.go:86: LR560 row packed=true pair=6 arm=0 scans=2 usages=2 alloc=825560 count=4412 cpu_ns=1476000 wall_ns=1247529
+    lr560_test.go:86: LR560 row packed=true pair=6 arm=1 scans=1 usages=2 alloc=426456 count=2365 cpu_ns=841000 wall_ns=676088
+    lr560_test.go:86: LR560 row packed=true pair=6 arm=2 scans=1 usages=1 alloc=422192 count=2247 cpu_ns=913000 wall_ns=767281
+--- PASS: TestLR560ShareMaintenanceEvidence (0.23s)
+    --- PASS: TestLR560ShareMaintenanceEvidence/false (0.17s)
+    --- PASS: TestLR560ShareMaintenanceEvidence/true (0.06s)
+PASS
