@@ -1,0 +1,88 @@
+=== RUN   TestMA2073CompactReplayKeyControl
+=== RUN   TestMA2073CompactReplayKeyControl/curl/unique
+    ma2073_test.go:142: MA2073 row family=curl lane=unique pair=0 memo=false puts=256 cpu=8929000 wall=8825179 alloc=1430224 history=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    ma2073_test.go:142: MA2073 row family=curl lane=unique pair=0 memo=true puts=256 cpu=7639000 wall=7633958 alloc=1430424 history=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    ma2073_test.go:142: MA2073 row family=curl lane=unique pair=1 memo=true puts=256 cpu=7056000 wall=7051410 alloc=1430224 history=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    ma2073_test.go:142: MA2073 row family=curl lane=unique pair=1 memo=false puts=256 cpu=7323000 wall=7317671 alloc=1430424 history=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    ma2073_test.go:142: MA2073 row family=curl lane=unique pair=2 memo=false puts=256 cpu=6846000 wall=6714512 alloc=1430424 history=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    ma2073_test.go:142: MA2073 row family=curl lane=unique pair=2 memo=true puts=256 cpu=8038000 wall=7865348 alloc=1430424 history=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    ma2073_test.go:142: MA2073 row family=curl lane=unique pair=3 memo=true puts=256 cpu=7062000 wall=6999481 alloc=892352 history=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    ma2073_test.go:142: MA2073 row family=curl lane=unique pair=3 memo=false puts=256 cpu=6988000 wall=6899570 alloc=1430424 history=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    ma2073_test.go:142: MA2073 row family=curl lane=unique pair=4 memo=false puts=256 cpu=6427000 wall=6421890 alloc=892352 history=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    ma2073_test.go:142: MA2073 row family=curl lane=unique pair=4 memo=true puts=256 cpu=7127000 wall=7089247 alloc=892352 history=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    ma2073_test.go:142: MA2073 row family=curl lane=unique pair=5 memo=true puts=256 cpu=6570000 wall=6531044 alloc=892352 history=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    ma2073_test.go:142: MA2073 row family=curl lane=unique pair=5 memo=false puts=256 cpu=7115000 wall=7087395 alloc=1430424 history=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+=== RUN   TestMA2073CompactReplayKeyControl/curl/burst4
+    ma2073_test.go:142: MA2073 row family=curl lane=burst4 pair=0 memo=false puts=256 cpu=7325000 wall=7325443 alloc=1003752 history=b7fddb4cddb2d91a8ae1061f7ec86adb2d1bfb33286e92c1edeac6d60334c7f4
+    ma2073_test.go:142: MA2073 row family=curl lane=burst4 pair=0 memo=true puts=256 cpu=7075000 wall=7041906 alloc=1000888 history=b7fddb4cddb2d91a8ae1061f7ec86adb2d1bfb33286e92c1edeac6d60334c7f4
+    ma2073_test.go:142: MA2073 row family=curl lane=burst4 pair=1 memo=true puts=256 cpu=6724000 wall=6691296 alloc=1538960 history=b7fddb4cddb2d91a8ae1061f7ec86adb2d1bfb33286e92c1edeac6d60334c7f4
+    ma2073_test.go:142: MA2073 row family=curl lane=burst4 pair=1 memo=false puts=256 cpu=6777000 wall=6773040 alloc=1003704 history=b7fddb4cddb2d91a8ae1061f7ec86adb2d1bfb33286e92c1edeac6d60334c7f4
+    ma2073_test.go:142: MA2073 row family=curl lane=burst4 pair=2 memo=false puts=256 cpu=6805000 wall=6801242 alloc=1541776 history=b7fddb4cddb2d91a8ae1061f7ec86adb2d1bfb33286e92c1edeac6d60334c7f4
+    ma2073_test.go:142: MA2073 row family=curl lane=burst4 pair=2 memo=true puts=256 cpu=7074000 wall=7040393 alloc=1000888 history=b7fddb4cddb2d91a8ae1061f7ec86adb2d1bfb33286e92c1edeac6d60334c7f4
+    ma2073_test.go:142: MA2073 row family=curl lane=burst4 pair=3 memo=true puts=256 cpu=6478000 wall=6441449 alloc=1000888 history=b7fddb4cddb2d91a8ae1061f7ec86adb2d1bfb33286e92c1edeac6d60334c7f4
+    ma2073_test.go:142: MA2073 row family=curl lane=burst4 pair=3 memo=false puts=256 cpu=6939000 wall=6905449 alloc=1541776 history=b7fddb4cddb2d91a8ae1061f7ec86adb2d1bfb33286e92c1edeac6d60334c7f4
+    ma2073_test.go:142: MA2073 row family=curl lane=burst4 pair=4 memo=false puts=256 cpu=6344000 wall=6340346 alloc=1003704 history=b7fddb4cddb2d91a8ae1061f7ec86adb2d1bfb33286e92c1edeac6d60334c7f4
+    ma2073_test.go:142: MA2073 row family=curl lane=burst4 pair=4 memo=true puts=256 cpu=7198000 wall=7166664 alloc=1538960 history=b7fddb4cddb2d91a8ae1061f7ec86adb2d1bfb33286e92c1edeac6d60334c7f4
+    ma2073_test.go:142: MA2073 row family=curl lane=burst4 pair=5 memo=true puts=256 cpu=12885000 wall=12792891 alloc=1014568 history=b7fddb4cddb2d91a8ae1061f7ec86adb2d1bfb33286e92c1edeac6d60334c7f4
+    ma2073_test.go:142: MA2073 row family=curl lane=burst4 pair=5 memo=false puts=256 cpu=7134000 wall=7129668 alloc=1528096 history=b7fddb4cddb2d91a8ae1061f7ec86adb2d1bfb33286e92c1edeac6d60334c7f4
+=== RUN   TestMA2073CompactReplayKeyControl/curl/interleaved
+    ma2073_test.go:142: MA2073 row family=curl lane=interleaved pair=0 memo=false puts=256 cpu=7466000 wall=7428969 alloc=1004392 history=7ee4e460cdc9b9171718740b4ebe049fca96bb2877b7046fc71e72f56b9b9a5d
+    ma2073_test.go:142: MA2073 row family=curl lane=interleaved pair=0 memo=true puts=256 cpu=7573000 wall=7535781 alloc=1004344 history=7ee4e460cdc9b9171718740b4ebe049fca96bb2877b7046fc71e72f56b9b9a5d
+    ma2073_test.go:142: MA2073 row family=curl lane=interleaved pair=1 memo=true puts=256 cpu=7481000 wall=7439094 alloc=1004344 history=7ee4e460cdc9b9171718740b4ebe049fca96bb2877b7046fc71e72f56b9b9a5d
+    ma2073_test.go:142: MA2073 row family=curl lane=interleaved pair=1 memo=false puts=256 cpu=7148000 wall=7112472 alloc=1004344 history=7ee4e460cdc9b9171718740b4ebe049fca96bb2877b7046fc71e72f56b9b9a5d
+    ma2073_test.go:142: MA2073 row family=curl lane=interleaved pair=2 memo=false puts=256 cpu=7010000 wall=7005560 alloc=1542416 history=7ee4e460cdc9b9171718740b4ebe049fca96bb2877b7046fc71e72f56b9b9a5d
+    ma2073_test.go:142: MA2073 row family=curl lane=interleaved pair=2 memo=true puts=256 cpu=7040000 wall=7036346 alloc=1542416 history=7ee4e460cdc9b9171718740b4ebe049fca96bb2877b7046fc71e72f56b9b9a5d
+    ma2073_test.go:142: MA2073 row family=curl lane=interleaved pair=3 memo=true puts=256 cpu=7011000 wall=7005321 alloc=1542416 history=7ee4e460cdc9b9171718740b4ebe049fca96bb2877b7046fc71e72f56b9b9a5d
+    ma2073_test.go:142: MA2073 row family=curl lane=interleaved pair=3 memo=false puts=256 cpu=6809000 wall=6778737 alloc=1004344 history=7ee4e460cdc9b9171718740b4ebe049fca96bb2877b7046fc71e72f56b9b9a5d
+    ma2073_test.go:142: MA2073 row family=curl lane=interleaved pair=4 memo=false puts=256 cpu=7193000 wall=7161074 alloc=1542416 history=7ee4e460cdc9b9171718740b4ebe049fca96bb2877b7046fc71e72f56b9b9a5d
+    ma2073_test.go:142: MA2073 row family=curl lane=interleaved pair=4 memo=true puts=256 cpu=6914000 wall=6873041 alloc=1004344 history=7ee4e460cdc9b9171718740b4ebe049fca96bb2877b7046fc71e72f56b9b9a5d
+    ma2073_test.go:142: MA2073 row family=curl lane=interleaved pair=5 memo=true puts=256 cpu=8363000 wall=8358652 alloc=1004344 history=7ee4e460cdc9b9171718740b4ebe049fca96bb2877b7046fc71e72f56b9b9a5d
+    ma2073_test.go:142: MA2073 row family=curl lane=interleaved pair=5 memo=false puts=256 cpu=6940000 wall=6936916 alloc=1004344 history=7ee4e460cdc9b9171718740b4ebe049fca96bb2877b7046fc71e72f56b9b9a5d
+=== RUN   TestMA2073CompactReplayKeyControl/zstd/unique
+    ma2073_test.go:142: MA2073 row family=zstd lane=unique pair=0 memo=true puts=100 cpu=2508000 wall=2503848 alloc=1048824 history=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    ma2073_test.go:142: MA2073 row family=zstd lane=unique pair=0 memo=false puts=100 cpu=2510000 wall=2506342 alloc=1048824 history=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    ma2073_test.go:142: MA2073 row family=zstd lane=unique pair=1 memo=false puts=100 cpu=2220000 wall=2217726 alloc=510752 history=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    ma2073_test.go:142: MA2073 row family=zstd lane=unique pair=1 memo=true puts=100 cpu=2566000 wall=2528335 alloc=510752 history=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    ma2073_test.go:142: MA2073 row family=zstd lane=unique pair=2 memo=true puts=100 cpu=2752000 wall=2748327 alloc=510752 history=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    ma2073_test.go:142: MA2073 row family=zstd lane=unique pair=2 memo=false puts=100 cpu=2412000 wall=2246159 alloc=510752 history=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    ma2073_test.go:142: MA2073 row family=zstd lane=unique pair=3 memo=false puts=100 cpu=2554000 wall=2362905 alloc=510752 history=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    ma2073_test.go:142: MA2073 row family=zstd lane=unique pair=3 memo=true puts=100 cpu=2345000 wall=2341223 alloc=510752 history=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    ma2073_test.go:142: MA2073 row family=zstd lane=unique pair=4 memo=true puts=100 cpu=2171000 wall=2168011 alloc=510752 history=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    ma2073_test.go:142: MA2073 row family=zstd lane=unique pair=4 memo=false puts=100 cpu=2341000 wall=2297086 alloc=510752 history=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    ma2073_test.go:142: MA2073 row family=zstd lane=unique pair=5 memo=false puts=100 cpu=2362000 wall=2358579 alloc=1048824 history=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    ma2073_test.go:142: MA2073 row family=zstd lane=unique pair=5 memo=true puts=100 cpu=2187000 wall=2183564 alloc=510752 history=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+=== RUN   TestMA2073CompactReplayKeyControl/zstd/burst4
+    ma2073_test.go:142: MA2073 row family=zstd lane=burst4 pair=0 memo=true puts=100 cpu=2642000 wall=2610138 alloc=1092456 history=20a66c79424aa7ce9a697c043bdc3aaa4211588ec8cd61983bf745d59c6c81e9
+    ma2073_test.go:142: MA2073 row family=zstd lane=burst4 pair=0 memo=false puts=100 cpu=2441000 wall=2438049 alloc=556048 history=20a66c79424aa7ce9a697c043bdc3aaa4211588ec8cd61983bf745d59c6c81e9
+    ma2073_test.go:142: MA2073 row family=zstd lane=burst4 pair=1 memo=false puts=100 cpu=2220000 wall=2187891 alloc=556048 history=20a66c79424aa7ce9a697c043bdc3aaa4211588ec8cd61983bf745d59c6c81e9
+    ma2073_test.go:142: MA2073 row family=zstd lane=burst4 pair=1 memo=true puts=100 cpu=2311000 wall=2306710 alloc=1092456 history=20a66c79424aa7ce9a697c043bdc3aaa4211588ec8cd61983bf745d59c6c81e9
+    ma2073_test.go:142: MA2073 row family=zstd lane=burst4 pair=2 memo=true puts=100 cpu=2176000 wall=2173199 alloc=554384 history=20a66c79424aa7ce9a697c043bdc3aaa4211588ec8cd61983bf745d59c6c81e9
+    ma2073_test.go:142: MA2073 row family=zstd lane=burst4 pair=2 memo=false puts=100 cpu=2187000 wall=2184617 alloc=556048 history=20a66c79424aa7ce9a697c043bdc3aaa4211588ec8cd61983bf745d59c6c81e9
+    ma2073_test.go:142: MA2073 row family=zstd lane=burst4 pair=3 memo=false puts=100 cpu=2393000 wall=2367402 alloc=1094120 history=20a66c79424aa7ce9a697c043bdc3aaa4211588ec8cd61983bf745d59c6c81e9
+    ma2073_test.go:142: MA2073 row family=zstd lane=burst4 pair=3 memo=true puts=100 cpu=2172000 wall=2168702 alloc=1092456 history=20a66c79424aa7ce9a697c043bdc3aaa4211588ec8cd61983bf745d59c6c81e9
+    ma2073_test.go:142: MA2073 row family=zstd lane=burst4 pair=4 memo=true puts=100 cpu=2149000 wall=2146709 alloc=554384 history=20a66c79424aa7ce9a697c043bdc3aaa4211588ec8cd61983bf745d59c6c81e9
+    ma2073_test.go:142: MA2073 row family=zstd lane=burst4 pair=4 memo=false puts=100 cpu=2268000 wall=2241732 alloc=1094120 history=20a66c79424aa7ce9a697c043bdc3aaa4211588ec8cd61983bf745d59c6c81e9
+    ma2073_test.go:142: MA2073 row family=zstd lane=burst4 pair=5 memo=false puts=100 cpu=2222000 wall=2218918 alloc=1094120 history=20a66c79424aa7ce9a697c043bdc3aaa4211588ec8cd61983bf745d59c6c81e9
+    ma2073_test.go:142: MA2073 row family=zstd lane=burst4 pair=5 memo=true puts=100 cpu=2689000 wall=2685993 alloc=1092456 history=20a66c79424aa7ce9a697c043bdc3aaa4211588ec8cd61983bf745d59c6c81e9
+=== RUN   TestMA2073CompactReplayKeyControl/zstd/interleaved
+    ma2073_test.go:142: MA2073 row family=zstd lane=interleaved pair=0 memo=true puts=100 cpu=2576000 wall=2541274 alloc=1094552 history=defb95b116d1e7737ff3d676a48bcf360e7d41bccb3e53a9fff2492a58b035e4
+    ma2073_test.go:142: MA2073 row family=zstd lane=interleaved pair=0 memo=false puts=100 cpu=2209000 wall=2205678 alloc=556480 history=defb95b116d1e7737ff3d676a48bcf360e7d41bccb3e53a9fff2492a58b035e4
+    ma2073_test.go:142: MA2073 row family=zstd lane=interleaved pair=1 memo=false puts=100 cpu=2330000 wall=2325779 alloc=1094552 history=defb95b116d1e7737ff3d676a48bcf360e7d41bccb3e53a9fff2492a58b035e4
+    ma2073_test.go:142: MA2073 row family=zstd lane=interleaved pair=1 memo=true puts=100 cpu=2150000 wall=2146679 alloc=1094552 history=defb95b116d1e7737ff3d676a48bcf360e7d41bccb3e53a9fff2492a58b035e4
+    ma2073_test.go:142: MA2073 row family=zstd lane=interleaved pair=2 memo=true puts=100 cpu=2652000 wall=2646304 alloc=1094552 history=defb95b116d1e7737ff3d676a48bcf360e7d41bccb3e53a9fff2492a58b035e4
+    ma2073_test.go:142: MA2073 row family=zstd lane=interleaved pair=2 memo=false puts=100 cpu=2204000 wall=2200170 alloc=1094552 history=defb95b116d1e7737ff3d676a48bcf360e7d41bccb3e53a9fff2492a58b035e4
+    ma2073_test.go:142: MA2073 row family=zstd lane=interleaved pair=3 memo=false puts=100 cpu=2108000 wall=2079327 alloc=556480 history=defb95b116d1e7737ff3d676a48bcf360e7d41bccb3e53a9fff2492a58b035e4
+    ma2073_test.go:142: MA2073 row family=zstd lane=interleaved pair=3 memo=true puts=100 cpu=2027000 wall=2024525 alloc=556480 history=defb95b116d1e7737ff3d676a48bcf360e7d41bccb3e53a9fff2492a58b035e4
+    ma2073_test.go:142: MA2073 row family=zstd lane=interleaved pair=4 memo=true puts=100 cpu=2026000 wall=2022712 alloc=556480 history=defb95b116d1e7737ff3d676a48bcf360e7d41bccb3e53a9fff2492a58b035e4
+    ma2073_test.go:142: MA2073 row family=zstd lane=interleaved pair=4 memo=false puts=100 cpu=2598000 wall=2593463 alloc=1094552 history=defb95b116d1e7737ff3d676a48bcf360e7d41bccb3e53a9fff2492a58b035e4
+    ma2073_test.go:142: MA2073 row family=zstd lane=interleaved pair=5 memo=false puts=100 cpu=2109000 wall=2105256 alloc=556480 history=defb95b116d1e7737ff3d676a48bcf360e7d41bccb3e53a9fff2492a58b035e4
+    ma2073_test.go:142: MA2073 row family=zstd lane=interleaved pair=5 memo=true puts=100 cpu=2150000 wall=2145877 alloc=556480 history=defb95b116d1e7737ff3d676a48bcf360e7d41bccb3e53a9fff2492a58b035e4
+--- PASS: TestMA2073CompactReplayKeyControl (1.13s)
+    --- PASS: TestMA2073CompactReplayKeyControl/curl/unique (0.19s)
+    --- PASS: TestMA2073CompactReplayKeyControl/curl/burst4 (0.14s)
+    --- PASS: TestMA2073CompactReplayKeyControl/curl/interleaved (0.14s)
+    --- PASS: TestMA2073CompactReplayKeyControl/zstd/unique (0.07s)
+    --- PASS: TestMA2073CompactReplayKeyControl/zstd/burst4 (0.05s)
+    --- PASS: TestMA2073CompactReplayKeyControl/zstd/interleaved (0.05s)
+PASS
+ok  	zeros3	1.138s
