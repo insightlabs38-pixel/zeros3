@@ -1,0 +1,24 @@
+=== RUN   TestMA1898AuthorityWorkersUnderSignedLoad
+=== RUN   TestMA1898AuthorityWorkersUnderSignedLoad/small
+    ma1898_test.go:148: MA1898 row shape=small rep=0 mode=1 bodies=28 verify_ns=64092697 total_ns=207794602 cpu_ns=135275000 alloc=49696408 p95_ns=1746181 service95_ns=1161721 overlap=97
+    ma1898_test.go:148: MA1898 row shape=small rep=0 mode=2 bodies=28 verify_ns=39078382 total_ns=207336556 cpu_ns=125996000 alloc=49321872 p95_ns=8629069 service95_ns=1247051 overlap=31
+    ma1898_test.go:148: MA1898 row shape=small rep=1 mode=2 bodies=28 verify_ns=39802023 total_ns=207422736 cpu_ns=121625000 alloc=49750944 p95_ns=3085164 service95_ns=1132122 overlap=63
+    ma1898_test.go:148: MA1898 row shape=small rep=1 mode=1 bodies=28 verify_ns=49986413 total_ns=207725272 cpu_ns=114252000 alloc=49390168 p95_ns=1850260 service95_ns=652684 overlap=78
+    ma1898_test.go:148: MA1898 row shape=small rep=2 mode=1 bodies=28 verify_ns=54908475 total_ns=207454250 cpu_ns=121504000 alloc=49761952 p95_ns=1995565 service95_ns=1179859 overlap=85
+    ma1898_test.go:148: MA1898 row shape=small rep=2 mode=2 bodies=28 verify_ns=55755983 total_ns=229366743 cpu_ns=262439000 alloc=49953488 p95_ns=17967288 service95_ns=1857991 overlap=85
+    ma1898_test.go:148: MA1898 row shape=small rep=3 mode=2 bodies=28 verify_ns=216878915 total_ns=217962688 cpu_ns=421635000 alloc=44097248 p95_ns=64987715 service95_ns=1710018 overlap=319
+    ma1898_test.go:148: MA1898 row shape=small rep=3 mode=1 bodies=28 verify_ns=59156855 total_ns=207797216 cpu_ns=130693000 alloc=49644488 p95_ns=2196154 service95_ns=1138447 overlap=90
+=== RUN   TestMA1898AuthorityWorkersUnderSignedLoad/wide
+    ma1898_test.go:148: MA1898 row shape=wide rep=0 mode=1 bodies=20 verify_ns=333395534 total_ns=393590828 cpu_ns=425524000 alloc=133841944 p95_ns=3470908 service95_ns=420463 overlap=228
+    ma1898_test.go:148: MA1898 row shape=wide rep=0 mode=2 bodies=20 verify_ns=92715847 total_ns=207788623 cpu_ns=208924000 alloc=136947296 p95_ns=12895146 service95_ns=256716 overlap=124
+    ma1898_test.go:148: MA1898 row shape=wide rep=1 mode=2 bodies=20 verify_ns=73337698 total_ns=207233706 cpu_ns=171345000 alloc=135990664 p95_ns=11680714 service95_ns=164668 overlap=82
+    ma1898_test.go:148: MA1898 row shape=wide rep=1 mode=1 bodies=20 verify_ns=118256187 total_ns=207410103 cpu_ns=176929000 alloc=135925520 p95_ns=1278778 service95_ns=180171 overlap=182
+    ma1898_test.go:148: MA1898 row shape=wide rep=2 mode=1 bodies=20 verify_ns=120805378 total_ns=207541165 cpu_ns=174744000 alloc=136639528 p95_ns=1272279 service95_ns=181724 overlap=185
+    ma1898_test.go:148: MA1898 row shape=wide rep=2 mode=2 bodies=20 verify_ns=73554653 total_ns=207366501 cpu_ns=165670000 alloc=135998672 p95_ns=14728321 service95_ns=144477 overlap=114
+    ma1898_test.go:148: MA1898 row shape=wide rep=3 mode=2 bodies=20 verify_ns=76748641 total_ns=207608099 cpu_ns=171386000 alloc=136437304 p95_ns=12651245 service95_ns=143446 overlap=112
+    ma1898_test.go:148: MA1898 row shape=wide rep=3 mode=1 bodies=20 verify_ns=130250212 total_ns=207542773 cpu_ns=186381000 alloc=135596376 p95_ns=2040957 service95_ns=217318 overlap=201
+--- PASS: TestMA1898AuthorityWorkersUnderSignedLoad (8.52s)
+    --- PASS: TestMA1898AuthorityWorkersUnderSignedLoad/small (2.86s)
+    --- PASS: TestMA1898AuthorityWorkersUnderSignedLoad/wide (5.65s)
+PASS
+ok  	command-line-arguments	8.534s
