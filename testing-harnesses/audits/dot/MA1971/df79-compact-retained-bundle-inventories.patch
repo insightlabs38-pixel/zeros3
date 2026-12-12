@@ -1,0 +1,37 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -68140,12 +68140,25 @@
+ 	if sp.plan, err = planBundleChunks(sp.plan); err != nil {
+ 		return sp, err
+ 	}
++	sp.plan = ownedBundleSnapshotPlan(sp.plan)
+ 	for _, c := range sp.plan {
+ 		sp.uniqueBytes += int64(c.length)
+ 	}
+ 	return sp, nil
+ }
+ 
++// A base and target share one export lifetime. Drop a large
++// occurrence array when it has collapsed to a much smaller
++// verified inventory, without growing normal unique plans.
++func ownedBundleSnapshotPlan(plan []bundleChunkDesc) []bundleChunkDesc {
++	if cap(plan) >= 1<<16 && len(plan) <= cap(plan)/4 {
++		out := make([]bundleChunkDesc, len(plan))
++		copy(out, plan)
++		return out
++	}
++	return plan
++}
++
+ // writeBundleManifestRecords writes refs' manifest records (UUID order),
+ // re-reading and re-validating each manifest. Full and delta bundles share
+ // this identical section.
+@@ -105916,7 +105929,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1f22c2ed799a891ce982ca1ca1291701b654ff65c1ce12182f549619663dda5e"
++const rgProducerSource = "f7671ebe237cbe6fe92ece22ef34b70c0d2bdfc163238720d13469ebb0d1f8bb"
+ 
+ // END rgProducerSource
+ 
