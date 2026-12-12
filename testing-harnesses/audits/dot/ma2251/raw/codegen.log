@@ -1,0 +1,16 @@
+go version go1.27.0 linux/amd64
+zeros3.rsScan(SB) instructions=167 calls=7 static_bounds_targets=4 stack_refs=59
+      1   runtime.growslice(SB)
+      1   runtime.morestack_noctxt.abi0(SB)
+      4   runtime.panicBounds(SB)
+      1   slices.DeleteFunc[go.shape.[]zeros3.rsFeat,go.shape.struct { zeros3.h uint64; zeros3.pos uint32; zeros3.lvl uint8 }](SB)
+zeros3.(*authSketch).addFullWindows(SB) instructions=107 calls=3 static_bounds_targets=0 stack_refs=28
+      1   runtime.morestack_noctxt.abi0(SB)
+      2   zeros3.(*authSketch).add(SB)
+zeros3.ma2251FusedBlock(SB) instructions=265 calls=11 static_bounds_targets=5 stack_refs=80
+      1   runtime.growslice(SB)
+      1   runtime.morestack_noctxt.abi0(SB)
+      5   runtime.panicBounds(SB)
+      1   slices.DeleteFunc[go.shape.[]zeros3.rsFeat,go.shape.struct { zeros3.h uint64; zeros3.pos uint32; zeros3.lvl uint8 }](SB)
+      1   zeros3.(*authSketch).add(SB)
+      2   zeros3.(*authSketch).addFullWindows(SB)
