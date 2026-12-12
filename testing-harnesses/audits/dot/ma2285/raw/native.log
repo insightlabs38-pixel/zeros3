@@ -1,0 +1,59 @@
+=== RUN   TestMA2285NativeLazyDeflateWriterStages
+=== RUN   TestMA2285NativeLazyDeflateWriterStages/small-context
+    ma2285_test.go:134: MA2285 row lane=small-context rep=0 mode=0 records=770 stored=146203 preset=768 deflate=0 native=0 fw=1 cpu=18690000 alloc=5758656 allocs=998 digest=4a6c8c400a67538583b77dda4172bc289c6338e01d7c47da264a300001d2fada
+    ma2285_test.go:134: MA2285 row lane=small-context rep=0 mode=1 records=770 stored=146203 preset=768 deflate=0 native=0 fw=0 cpu=15101000 alloc=5010752 allocs=988 digest=4a6c8c400a67538583b77dda4172bc289c6338e01d7c47da264a300001d2fada
+    ma2285_test.go:134: MA2285 row lane=small-context rep=0 mode=2 records=770 stored=146203 preset=768 deflate=0 native=0 fw=1 cpu=20057000 alloc=5756992 allocs=993 digest=4a6c8c400a67538583b77dda4172bc289c6338e01d7c47da264a300001d2fada
+    ma2285_test.go:134: MA2285 row lane=small-context rep=1 mode=1 records=770 stored=146203 preset=768 deflate=0 native=0 fw=0 cpu=16591000 alloc=5011232 allocs=986 digest=4a6c8c400a67538583b77dda4172bc289c6338e01d7c47da264a300001d2fada
+    ma2285_test.go:134: MA2285 row lane=small-context rep=1 mode=2 records=770 stored=146203 preset=768 deflate=0 native=0 fw=1 cpu=17236000 alloc=5758680 allocs=992 digest=4a6c8c400a67538583b77dda4172bc289c6338e01d7c47da264a300001d2fada
+    ma2285_test.go:134: MA2285 row lane=small-context rep=1 mode=0 records=770 stored=146203 preset=768 deflate=0 native=0 fw=1 cpu=40883000 alloc=5756264 allocs=987 digest=4a6c8c400a67538583b77dda4172bc289c6338e01d7c47da264a300001d2fada
+    ma2285_test.go:134: MA2285 row lane=small-context rep=2 mode=2 records=770 stored=146203 preset=768 deflate=0 native=0 fw=1 cpu=16558000 alloc=5756992 allocs=993 digest=4a6c8c400a67538583b77dda4172bc289c6338e01d7c47da264a300001d2fada
+    ma2285_test.go:134: MA2285 row lane=small-context rep=2 mode=0 records=770 stored=146203 preset=768 deflate=0 native=0 fw=1 cpu=25263000 alloc=5757888 allocs=1001 digest=4a6c8c400a67538583b77dda4172bc289c6338e01d7c47da264a300001d2fada
+    ma2285_test.go:134: MA2285 row lane=small-context rep=2 mode=1 records=770 stored=146203 preset=768 deflate=0 native=0 fw=0 cpu=23842000 alloc=5009312 allocs=982 digest=4a6c8c400a67538583b77dda4172bc289c6338e01d7c47da264a300001d2fada
+=== RUN   TestMA2285NativeLazyDeflateWriterStages/large-only
+    ma2285_test.go:134: MA2285 row lane=large-only rep=0 mode=0 records=192 stored=1236464 preset=0 deflate=192 native=0 fw=1 cpu=53668000 alloc=2113584 allocs=269 digest=c113134c1bb6a3b19ca1262b441b5b6a08648d8bf5680bff116de6a69268a6cb
+    ma2285_test.go:134: MA2285 row lane=large-only rep=0 mode=1 records=192 stored=1236464 preset=0 deflate=192 native=0 fw=0 cpu=49287000 alloc=1353136 allocs=256 digest=c113134c1bb6a3b19ca1262b441b5b6a08648d8bf5680bff116de6a69268a6cb
+    ma2285_test.go:134: MA2285 row lane=large-only rep=0 mode=2 records=192 stored=1236464 preset=0 deflate=192 native=0 fw=2 cpu=51450000 alloc=3211600 allocs=294 digest=c113134c1bb6a3b19ca1262b441b5b6a08648d8bf5680bff116de6a69268a6cb
+    ma2285_test.go:134: MA2285 row lane=large-only rep=1 mode=1 records=192 stored=1236464 preset=0 deflate=192 native=0 fw=0 cpu=54837000 alloc=1353312 allocs=258 digest=c113134c1bb6a3b19ca1262b441b5b6a08648d8bf5680bff116de6a69268a6cb
+    ma2285_test.go:134: MA2285 row lane=large-only rep=1 mode=2 records=192 stored=1236464 preset=0 deflate=192 native=0 fw=1 cpu=51608000 alloc=2114560 allocs=271 digest=c113134c1bb6a3b19ca1262b441b5b6a08648d8bf5680bff116de6a69268a6cb
+    ma2285_test.go:134: MA2285 row lane=large-only rep=1 mode=0 records=192 stored=1236464 preset=0 deflate=192 native=0 fw=1 cpu=50451000 alloc=2101296 allocs=268 digest=c113134c1bb6a3b19ca1262b441b5b6a08648d8bf5680bff116de6a69268a6cb
+    ma2285_test.go:134: MA2285 row lane=large-only rep=2 mode=2 records=192 stored=1236464 preset=0 deflate=192 native=0 fw=2 cpu=48901000 alloc=3211424 allocs=292 digest=c113134c1bb6a3b19ca1262b441b5b6a08648d8bf5680bff116de6a69268a6cb
+    ma2285_test.go:134: MA2285 row lane=large-only rep=2 mode=0 records=192 stored=1236464 preset=0 deflate=192 native=0 fw=1 cpu=52445000 alloc=2101600 allocs=271 digest=c113134c1bb6a3b19ca1262b441b5b6a08648d8bf5680bff116de6a69268a6cb
+    ma2285_test.go:134: MA2285 row lane=large-only rep=2 mode=1 records=192 stored=1236464 preset=0 deflate=192 native=0 fw=0 cpu=52596000 alloc=1353696 allocs=261 digest=c113134c1bb6a3b19ca1262b441b5b6a08648d8bf5680bff116de6a69268a6cb
+=== RUN   TestMA2285NativeLazyDeflateWriterStages/mixed
+    ma2285_test.go:134: MA2285 row lane=mixed rep=0 mode=0 records=962 stored=1382587 preset=768 deflate=192 native=0 fw=1 cpu=80348000 alloc=7125888 allocs=1216 digest=ced0244f7d4c18bbbf2c663e4668ae91b38b82d7258a05b7e84ed0f0b5ad2ac5
+    ma2285_test.go:134: MA2285 row lane=mixed rep=0 mode=1 records=962 stored=1382587 preset=768 deflate=192 native=0 fw=0 cpu=69343000 alloc=6389904 allocs=1204 digest=ced0244f7d4c18bbbf2c663e4668ae91b38b82d7258a05b7e84ed0f0b5ad2ac5
+    ma2285_test.go:134: MA2285 row lane=mixed rep=0 mode=2 records=962 stored=1382587 preset=768 deflate=192 native=0 fw=1 cpu=68255000 alloc=7138064 allocs=1216 digest=ced0244f7d4c18bbbf2c663e4668ae91b38b82d7258a05b7e84ed0f0b5ad2ac5
+    ma2285_test.go:134: MA2285 row lane=mixed rep=1 mode=1 records=962 stored=1382587 preset=768 deflate=192 native=0 fw=1 cpu=80913000 alloc=7488176 allocs=1231 digest=ced0244f7d4c18bbbf2c663e4668ae91b38b82d7258a05b7e84ed0f0b5ad2ac5
+    ma2285_test.go:134: MA2285 row lane=mixed rep=1 mode=2 records=962 stored=1382587 preset=768 deflate=192 native=0 fw=1 cpu=63981000 alloc=7125336 allocs=1211 digest=ced0244f7d4c18bbbf2c663e4668ae91b38b82d7258a05b7e84ed0f0b5ad2ac5
+    ma2285_test.go:134: MA2285 row lane=mixed rep=1 mode=0 records=962 stored=1382587 preset=768 deflate=192 native=0 fw=1 cpu=67278000 alloc=7125776 allocs=1215 digest=ced0244f7d4c18bbbf2c663e4668ae91b38b82d7258a05b7e84ed0f0b5ad2ac5
+    ma2285_test.go:134: MA2285 row lane=mixed rep=2 mode=2 records=962 stored=1382587 preset=768 deflate=192 native=0 fw=1 cpu=65488000 alloc=7125776 allocs=1215 digest=ced0244f7d4c18bbbf2c663e4668ae91b38b82d7258a05b7e84ed0f0b5ad2ac5
+    ma2285_test.go:134: MA2285 row lane=mixed rep=2 mode=0 records=962 stored=1382587 preset=768 deflate=192 native=0 fw=1 cpu=64433000 alloc=7127216 allocs=1218 digest=ced0244f7d4c18bbbf2c663e4668ae91b38b82d7258a05b7e84ed0f0b5ad2ac5
+    ma2285_test.go:134: MA2285 row lane=mixed rep=2 mode=1 records=962 stored=1382587 preset=768 deflate=192 native=0 fw=0 cpu=68089000 alloc=6902000 allocs=1207 digest=ced0244f7d4c18bbbf2c663e4668ae91b38b82d7258a05b7e84ed0f0b5ad2ac5
+=== RUN   TestMA2285NativeLazyDeflateWriterStages/serial-large
+    ma2285_test.go:134: MA2285 row lane=serial-large rep=0 mode=0 records=32 stored=251961 preset=0 deflate=32 native=0 fw=1 cpu=9137000 alloc=1129400 allocs=51 digest=ed16eecdbebbc393315b490558d46787177d2035fe66d94515a880e44fa487c0
+    ma2285_test.go:134: MA2285 row lane=serial-large rep=0 mode=1 records=32 stored=251961 preset=0 deflate=32 native=0 fw=1 cpu=9141000 alloc=1129400 allocs=51 digest=ed16eecdbebbc393315b490558d46787177d2035fe66d94515a880e44fa487c0
+    ma2285_test.go:134: MA2285 row lane=serial-large rep=0 mode=2 records=32 stored=251961 preset=0 deflate=32 native=0 fw=1 cpu=11145000 alloc=1129400 allocs=51 digest=ed16eecdbebbc393315b490558d46787177d2035fe66d94515a880e44fa487c0
+    ma2285_test.go:134: MA2285 row lane=serial-large rep=1 mode=1 records=32 stored=251961 preset=0 deflate=32 native=0 fw=1 cpu=9694000 alloc=1129368 allocs=51 digest=ed16eecdbebbc393315b490558d46787177d2035fe66d94515a880e44fa487c0
+    ma2285_test.go:134: MA2285 row lane=serial-large rep=1 mode=2 records=32 stored=251961 preset=0 deflate=32 native=0 fw=1 cpu=8986000 alloc=1129400 allocs=51 digest=ed16eecdbebbc393315b490558d46787177d2035fe66d94515a880e44fa487c0
+    ma2285_test.go:134: MA2285 row lane=serial-large rep=1 mode=0 records=32 stored=251961 preset=0 deflate=32 native=0 fw=1 cpu=8890000 alloc=1129512 allocs=52 digest=ed16eecdbebbc393315b490558d46787177d2035fe66d94515a880e44fa487c0
+    ma2285_test.go:134: MA2285 row lane=serial-large rep=2 mode=2 records=32 stored=251961 preset=0 deflate=32 native=0 fw=1 cpu=9568000 alloc=1129720 allocs=54 digest=ed16eecdbebbc393315b490558d46787177d2035fe66d94515a880e44fa487c0
+    ma2285_test.go:134: MA2285 row lane=serial-large rep=2 mode=0 records=32 stored=251961 preset=0 deflate=32 native=0 fw=1 cpu=8824000 alloc=1129400 allocs=51 digest=ed16eecdbebbc393315b490558d46787177d2035fe66d94515a880e44fa487c0
+    ma2285_test.go:134: MA2285 row lane=serial-large rep=2 mode=1 records=32 stored=251961 preset=0 deflate=32 native=0 fw=1 cpu=9215000 alloc=1129400 allocs=51 digest=ed16eecdbebbc393315b490558d46787177d2035fe66d94515a880e44fa487c0
+=== RUN   TestMA2285NativeLazyDeflateWriterStages/cold-native
+    ma2285_test.go:134: MA2285 row lane=cold-native rep=0 mode=0 records=34 stored=68758 preset=0 deflate=0 native=32 fw=3 cpu=212472000 alloc=27439240 allocs=1434 digest=0c571ad3a6710a9814dd0e173ecf8ec45a2f21f151b639c6b2651f24f335a54a
+    ma2285_test.go:134: MA2285 row lane=cold-native rep=0 mode=1 records=34 stored=68758 preset=0 deflate=0 native=32 fw=3 cpu=210965000 alloc=27439272 allocs=1434 digest=0c571ad3a6710a9814dd0e173ecf8ec45a2f21f151b639c6b2651f24f335a54a
+    ma2285_test.go:134: MA2285 row lane=cold-native rep=0 mode=2 records=34 stored=68758 preset=0 deflate=0 native=32 fw=3 cpu=226319000 alloc=27439256 allocs=1434 digest=0c571ad3a6710a9814dd0e173ecf8ec45a2f21f151b639c6b2651f24f335a54a
+    ma2285_test.go:134: MA2285 row lane=cold-native rep=1 mode=1 records=34 stored=68758 preset=0 deflate=0 native=32 fw=3 cpu=621289000 alloc=27439240 allocs=1434 digest=0c571ad3a6710a9814dd0e173ecf8ec45a2f21f151b639c6b2651f24f335a54a
+    ma2285_test.go:134: MA2285 row lane=cold-native rep=1 mode=2 records=34 stored=68758 preset=0 deflate=0 native=32 fw=3 cpu=244064000 alloc=27439240 allocs=1434 digest=0c571ad3a6710a9814dd0e173ecf8ec45a2f21f151b639c6b2651f24f335a54a
+    ma2285_test.go:134: MA2285 row lane=cold-native rep=1 mode=0 records=34 stored=68758 preset=0 deflate=0 native=32 fw=3 cpu=221328000 alloc=27439256 allocs=1434 digest=0c571ad3a6710a9814dd0e173ecf8ec45a2f21f151b639c6b2651f24f335a54a
+    ma2285_test.go:134: MA2285 row lane=cold-native rep=2 mode=2 records=34 stored=68758 preset=0 deflate=0 native=32 fw=3 cpu=213190000 alloc=27439240 allocs=1434 digest=0c571ad3a6710a9814dd0e173ecf8ec45a2f21f151b639c6b2651f24f335a54a
+    ma2285_test.go:134: MA2285 row lane=cold-native rep=2 mode=0 records=34 stored=68758 preset=0 deflate=0 native=32 fw=3 cpu=233875000 alloc=27439256 allocs=1434 digest=0c571ad3a6710a9814dd0e173ecf8ec45a2f21f151b639c6b2651f24f335a54a
+    ma2285_test.go:134: MA2285 row lane=cold-native rep=2 mode=1 records=34 stored=68758 preset=0 deflate=0 native=32 fw=3 cpu=274619000 alloc=27439224 allocs=1434 digest=0c571ad3a6710a9814dd0e173ecf8ec45a2f21f151b639c6b2651f24f335a54a
+--- PASS: TestMA2285NativeLazyDeflateWriterStages (5.49s)
+    --- PASS: TestMA2285NativeLazyDeflateWriterStages/small-context (0.36s)
+    --- PASS: TestMA2285NativeLazyDeflateWriterStages/large-only (0.50s)
+    --- PASS: TestMA2285NativeLazyDeflateWriterStages/mixed (1.34s)
+    --- PASS: TestMA2285NativeLazyDeflateWriterStages/serial-large (0.18s)
+    --- PASS: TestMA2285NativeLazyDeflateWriterStages/cold-native (3.06s)
+PASS
+ok  	zeros3	5.504s

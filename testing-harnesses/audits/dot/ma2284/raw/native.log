@@ -1,0 +1,64 @@
+=== RUN   TestMA2284ContextPartitionExact
+=== RUN   TestMA2284ContextPartitionExact/small-only
+    ma2284_test.go:89: MA2284 row lane=small-only rep=0 mode=0 batch=1024 context=16384 reads=756 cpu=13850000 alloc=4722880 allocs=60 digest=ac134c40e904d44d92d02aa2b96cb33cdb45d099f47ac48175692a46d64528ee
+    ma2284_test.go:89: MA2284 row lane=small-only rep=0 mode=1 batch=1024 context=16384 reads=756 cpu=9168000 alloc=4630048 allocs=57 digest=ac134c40e904d44d92d02aa2b96cb33cdb45d099f47ac48175692a46d64528ee
+    ma2284_test.go:89: MA2284 row lane=small-only rep=0 mode=2 batch=1024 context=16384 reads=756 cpu=9271000 alloc=4722848 allocs=59 digest=ac134c40e904d44d92d02aa2b96cb33cdb45d099f47ac48175692a46d64528ee
+    ma2284_test.go:89: MA2284 row lane=small-only rep=1 mode=1 batch=1024 context=16384 reads=756 cpu=8603000 alloc=4630048 allocs=57 digest=ac134c40e904d44d92d02aa2b96cb33cdb45d099f47ac48175692a46d64528ee
+    ma2284_test.go:89: MA2284 row lane=small-only rep=1 mode=2 batch=1024 context=16384 reads=756 cpu=10851000 alloc=4722848 allocs=59 digest=ac134c40e904d44d92d02aa2b96cb33cdb45d099f47ac48175692a46d64528ee
+    ma2284_test.go:89: MA2284 row lane=small-only rep=1 mode=0 batch=1024 context=16384 reads=756 cpu=9710000 alloc=4722848 allocs=59 digest=ac134c40e904d44d92d02aa2b96cb33cdb45d099f47ac48175692a46d64528ee
+    ma2284_test.go:89: MA2284 row lane=small-only rep=2 mode=2 batch=1024 context=16384 reads=756 cpu=9877000 alloc=4722848 allocs=59 digest=ac134c40e904d44d92d02aa2b96cb33cdb45d099f47ac48175692a46d64528ee
+    ma2284_test.go:89: MA2284 row lane=small-only rep=2 mode=0 batch=1024 context=16384 reads=756 cpu=10008000 alloc=4722848 allocs=59 digest=ac134c40e904d44d92d02aa2b96cb33cdb45d099f47ac48175692a46d64528ee
+    ma2284_test.go:89: MA2284 row lane=small-only rep=2 mode=1 batch=1024 context=16384 reads=756 cpu=8978000 alloc=4630048 allocs=57 digest=ac134c40e904d44d92d02aa2b96cb33cdb45d099f47ac48175692a46d64528ee
+    ma2284_test.go:89: MA2284 row lane=small-only rep=3 mode=0 batch=1024 context=16384 reads=756 cpu=9169000 alloc=4722848 allocs=59 digest=ac134c40e904d44d92d02aa2b96cb33cdb45d099f47ac48175692a46d64528ee
+    ma2284_test.go:89: MA2284 row lane=small-only rep=3 mode=1 batch=1024 context=16384 reads=756 cpu=9282000 alloc=4630048 allocs=57 digest=ac134c40e904d44d92d02aa2b96cb33cdb45d099f47ac48175692a46d64528ee
+    ma2284_test.go:89: MA2284 row lane=small-only rep=3 mode=2 batch=1024 context=16384 reads=756 cpu=9653000 alloc=4722848 allocs=59 digest=ac134c40e904d44d92d02aa2b96cb33cdb45d099f47ac48175692a46d64528ee
+    ma2284_test.go:89: MA2284 row lane=small-only rep=4 mode=1 batch=1024 context=16384 reads=756 cpu=10128000 alloc=4630048 allocs=57 digest=ac134c40e904d44d92d02aa2b96cb33cdb45d099f47ac48175692a46d64528ee
+    ma2284_test.go:89: MA2284 row lane=small-only rep=4 mode=2 batch=1024 context=16384 reads=756 cpu=9263000 alloc=4722848 allocs=59 digest=ac134c40e904d44d92d02aa2b96cb33cdb45d099f47ac48175692a46d64528ee
+    ma2284_test.go:89: MA2284 row lane=small-only rep=4 mode=0 batch=1024 context=16384 reads=756 cpu=9041000 alloc=4722848 allocs=59 digest=ac134c40e904d44d92d02aa2b96cb33cdb45d099f47ac48175692a46d64528ee
+    ma2284_test.go:89: MA2284 row lane=small-only rep=5 mode=2 batch=1024 context=16384 reads=756 cpu=9274000 alloc=4722848 allocs=59 digest=ac134c40e904d44d92d02aa2b96cb33cdb45d099f47ac48175692a46d64528ee
+    ma2284_test.go:89: MA2284 row lane=small-only rep=5 mode=0 batch=1024 context=16384 reads=756 cpu=9693000 alloc=4722848 allocs=59 digest=ac134c40e904d44d92d02aa2b96cb33cdb45d099f47ac48175692a46d64528ee
+    ma2284_test.go:89: MA2284 row lane=small-only rep=5 mode=1 batch=1024 context=16384 reads=756 cpu=9959000 alloc=4630048 allocs=57 digest=ac134c40e904d44d92d02aa2b96cb33cdb45d099f47ac48175692a46d64528ee
+=== RUN   TestMA2284ContextPartitionExact/mixed
+    ma2284_test.go:89: MA2284 row lane=mixed rep=0 mode=0 batch=9216 context=16384 reads=756 cpu=9429000 alloc=5116064 allocs=59 digest=ac134c40e904d44d92d02aa2b96cb33cdb45d099f47ac48175692a46d64528ee
+    ma2284_test.go:89: MA2284 row lane=mixed rep=0 mode=1 batch=9216 context=16384 reads=756 cpu=11912000 alloc=4630048 allocs=57 digest=ac134c40e904d44d92d02aa2b96cb33cdb45d099f47ac48175692a46d64528ee
+    ma2284_test.go:89: MA2284 row lane=mixed rep=0 mode=2 batch=9216 context=16384 reads=756 cpu=9930000 alloc=5116064 allocs=59 digest=ac134c40e904d44d92d02aa2b96cb33cdb45d099f47ac48175692a46d64528ee
+    ma2284_test.go:89: MA2284 row lane=mixed rep=1 mode=1 batch=9216 context=16384 reads=756 cpu=11734000 alloc=4630048 allocs=57 digest=ac134c40e904d44d92d02aa2b96cb33cdb45d099f47ac48175692a46d64528ee
+    ma2284_test.go:89: MA2284 row lane=mixed rep=1 mode=2 batch=9216 context=16384 reads=756 cpu=10019000 alloc=5116064 allocs=59 digest=ac134c40e904d44d92d02aa2b96cb33cdb45d099f47ac48175692a46d64528ee
+    ma2284_test.go:89: MA2284 row lane=mixed rep=1 mode=0 batch=9216 context=16384 reads=756 cpu=11043000 alloc=5116064 allocs=59 digest=ac134c40e904d44d92d02aa2b96cb33cdb45d099f47ac48175692a46d64528ee
+    ma2284_test.go:89: MA2284 row lane=mixed rep=2 mode=2 batch=9216 context=16384 reads=756 cpu=10979000 alloc=5116064 allocs=59 digest=ac134c40e904d44d92d02aa2b96cb33cdb45d099f47ac48175692a46d64528ee
+    ma2284_test.go:89: MA2284 row lane=mixed rep=2 mode=0 batch=9216 context=16384 reads=756 cpu=12114000 alloc=5116064 allocs=59 digest=ac134c40e904d44d92d02aa2b96cb33cdb45d099f47ac48175692a46d64528ee
+    ma2284_test.go:89: MA2284 row lane=mixed rep=2 mode=1 batch=9216 context=16384 reads=756 cpu=10159000 alloc=4630048 allocs=57 digest=ac134c40e904d44d92d02aa2b96cb33cdb45d099f47ac48175692a46d64528ee
+    ma2284_test.go:89: MA2284 row lane=mixed rep=3 mode=0 batch=9216 context=16384 reads=756 cpu=13071000 alloc=5116064 allocs=59 digest=ac134c40e904d44d92d02aa2b96cb33cdb45d099f47ac48175692a46d64528ee
+    ma2284_test.go:89: MA2284 row lane=mixed rep=3 mode=1 batch=9216 context=16384 reads=756 cpu=8900000 alloc=4630048 allocs=57 digest=ac134c40e904d44d92d02aa2b96cb33cdb45d099f47ac48175692a46d64528ee
+    ma2284_test.go:89: MA2284 row lane=mixed rep=3 mode=2 batch=9216 context=16384 reads=756 cpu=9856000 alloc=5116064 allocs=59 digest=ac134c40e904d44d92d02aa2b96cb33cdb45d099f47ac48175692a46d64528ee
+    ma2284_test.go:89: MA2284 row lane=mixed rep=4 mode=1 batch=9216 context=16384 reads=756 cpu=10149000 alloc=4630048 allocs=57 digest=ac134c40e904d44d92d02aa2b96cb33cdb45d099f47ac48175692a46d64528ee
+    ma2284_test.go:89: MA2284 row lane=mixed rep=4 mode=2 batch=9216 context=16384 reads=756 cpu=9372000 alloc=5116064 allocs=59 digest=ac134c40e904d44d92d02aa2b96cb33cdb45d099f47ac48175692a46d64528ee
+    ma2284_test.go:89: MA2284 row lane=mixed rep=4 mode=0 batch=9216 context=16384 reads=756 cpu=9446000 alloc=5116064 allocs=59 digest=ac134c40e904d44d92d02aa2b96cb33cdb45d099f47ac48175692a46d64528ee
+    ma2284_test.go:89: MA2284 row lane=mixed rep=5 mode=2 batch=9216 context=16384 reads=756 cpu=10477000 alloc=5116064 allocs=59 digest=ac134c40e904d44d92d02aa2b96cb33cdb45d099f47ac48175692a46d64528ee
+    ma2284_test.go:89: MA2284 row lane=mixed rep=5 mode=0 batch=9216 context=16384 reads=756 cpu=9146000 alloc=5116064 allocs=59 digest=ac134c40e904d44d92d02aa2b96cb33cdb45d099f47ac48175692a46d64528ee
+    ma2284_test.go:89: MA2284 row lane=mixed rep=5 mode=1 batch=9216 context=16384 reads=756 cpu=10146000 alloc=4630048 allocs=57 digest=ac134c40e904d44d92d02aa2b96cb33cdb45d099f47ac48175692a46d64528ee
+=== RUN   TestMA2284ContextPartitionExact/large-only
+    ma2284_test.go:89: MA2284 row lane=large-only rep=0 mode=0 batch=8192 context=0 reads=0 cpu=3654000 alloc=393216 allocs=1 digest=0000000000000000000000000000000000000000000000000000000000000000
+    ma2284_test.go:89: MA2284 row lane=large-only rep=0 mode=1 batch=8192 context=0 reads=0 cpu=16000 alloc=0 allocs=0 digest=0000000000000000000000000000000000000000000000000000000000000000
+    ma2284_test.go:89: MA2284 row lane=large-only rep=0 mode=2 batch=8192 context=0 reads=0 cpu=35000 alloc=393216 allocs=1 digest=0000000000000000000000000000000000000000000000000000000000000000
+    ma2284_test.go:89: MA2284 row lane=large-only rep=1 mode=1 batch=8192 context=0 reads=0 cpu=12000 alloc=0 allocs=0 digest=0000000000000000000000000000000000000000000000000000000000000000
+    ma2284_test.go:89: MA2284 row lane=large-only rep=1 mode=2 batch=8192 context=0 reads=0 cpu=35000 alloc=393216 allocs=1 digest=0000000000000000000000000000000000000000000000000000000000000000
+    ma2284_test.go:89: MA2284 row lane=large-only rep=1 mode=0 batch=8192 context=0 reads=0 cpu=27000 alloc=393216 allocs=1 digest=0000000000000000000000000000000000000000000000000000000000000000
+    ma2284_test.go:89: MA2284 row lane=large-only rep=2 mode=2 batch=8192 context=0 reads=0 cpu=16000 alloc=393216 allocs=1 digest=0000000000000000000000000000000000000000000000000000000000000000
+    ma2284_test.go:89: MA2284 row lane=large-only rep=2 mode=0 batch=8192 context=0 reads=0 cpu=23000 alloc=393216 allocs=1 digest=0000000000000000000000000000000000000000000000000000000000000000
+    ma2284_test.go:89: MA2284 row lane=large-only rep=2 mode=1 batch=8192 context=0 reads=0 cpu=8000 alloc=0 allocs=0 digest=0000000000000000000000000000000000000000000000000000000000000000
+    ma2284_test.go:89: MA2284 row lane=large-only rep=3 mode=0 batch=8192 context=0 reads=0 cpu=23000 alloc=393216 allocs=1 digest=0000000000000000000000000000000000000000000000000000000000000000
+    ma2284_test.go:89: MA2284 row lane=large-only rep=3 mode=1 batch=8192 context=0 reads=0 cpu=9000 alloc=0 allocs=0 digest=0000000000000000000000000000000000000000000000000000000000000000
+    ma2284_test.go:89: MA2284 row lane=large-only rep=3 mode=2 batch=8192 context=0 reads=0 cpu=22000 alloc=393216 allocs=1 digest=0000000000000000000000000000000000000000000000000000000000000000
+    ma2284_test.go:89: MA2284 row lane=large-only rep=4 mode=1 batch=8192 context=0 reads=0 cpu=8000 alloc=0 allocs=0 digest=0000000000000000000000000000000000000000000000000000000000000000
+    ma2284_test.go:89: MA2284 row lane=large-only rep=4 mode=2 batch=8192 context=0 reads=0 cpu=19000 alloc=393216 allocs=1 digest=0000000000000000000000000000000000000000000000000000000000000000
+    ma2284_test.go:89: MA2284 row lane=large-only rep=4 mode=0 batch=8192 context=0 reads=0 cpu=20000 alloc=393216 allocs=1 digest=0000000000000000000000000000000000000000000000000000000000000000
+    ma2284_test.go:89: MA2284 row lane=large-only rep=5 mode=2 batch=8192 context=0 reads=0 cpu=21000 alloc=393216 allocs=1 digest=0000000000000000000000000000000000000000000000000000000000000000
+    ma2284_test.go:89: MA2284 row lane=large-only rep=5 mode=0 batch=8192 context=0 reads=0 cpu=17000 alloc=393216 allocs=1 digest=0000000000000000000000000000000000000000000000000000000000000000
+    ma2284_test.go:89: MA2284 row lane=large-only rep=5 mode=1 batch=8192 context=0 reads=0 cpu=8000 alloc=0 allocs=0 digest=0000000000000000000000000000000000000000000000000000000000000000
+--- PASS: TestMA2284ContextPartitionExact (1.12s)
+    --- PASS: TestMA2284ContextPartitionExact/small-only (0.19s)
+    --- PASS: TestMA2284ContextPartitionExact/mixed (0.37s)
+    --- PASS: TestMA2284ContextPartitionExact/large-only (0.45s)
+PASS
+ok  	zeros3	1.138s
