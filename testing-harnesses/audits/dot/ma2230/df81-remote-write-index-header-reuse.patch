@@ -1,0 +1,69 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -50540,18 +50540,30 @@
+ 	// cite; the second copy is reached through the pack itself (DF33: with larger
+ 	// dictionaries, indexing it too doubled their local cost).
+ 	cited := map[[32]byte]bool{}
++	// A dictionary-free pack does not need a block-header prepass. Otherwise
++	// the same header read can supply the block count used to copy the table.
++	var blockCounts []uint16
+ 	for _, e := range entries {
+-		if isBlockedCodec(e.codec) && e.stored >= packBlockHeader {
+-			var bh [packBlockHeader]byte
+-			if _, err := f.ReadAt(bh[:], int64(e.off)); err != nil {
+-				return nil, err
++		if e.codec == packCodecDict || e.codec == packCodecNativeDict {
++			blockCounts = make([]uint16, len(entries))
++			break
++		}
++	}
++	if blockCounts != nil {
++		for i, e := range entries {
++			if isBlockedCodec(e.codec) && e.stored >= packBlockHeader {
++				var bh [packBlockHeader]byte
++				if _, err := f.ReadAt(bh[:], int64(e.off)); err != nil {
++					return nil, err
++				}
++				cited[[32]byte(bh[4:36])] = true
++				blockCounts[i] = binary.LittleEndian.Uint16(bh[2:4])
+ 			}
+-			cited[[32]byte(bh[4:36])] = true
+ 		}
+ 	}
+ 	var data, buf []byte
+ 	count := 0
+-	for _, e := range entries {
++	for i, e := range entries {
+ 		var kind byte
+ 		start := len(data)
+ 		switch {
+@@ -50574,11 +50586,16 @@
+ 			}
+ 			kind = remoteReadRaw
+ 		case isBlockedCodec(e.codec):
+-			var bh [packBlockHeader]byte
+-			if _, err := f.ReadAt(bh[:], int64(e.off)); err != nil {
+-				return nil, err
++			var n int
++			if blockCounts != nil && e.stored >= packBlockHeader {
++				n = int(blockCounts[i])
++			} else {
++				var bh [packBlockHeader]byte
++				if _, err := f.ReadAt(bh[:], int64(e.off)); err != nil {
++					return nil, err
++				}
++				n = int(binary.LittleEndian.Uint16(bh[2:4]))
+ 			}
+-			n := int(binary.LittleEndian.Uint16(bh[2:4]))
+ 			tbl := make([]byte, packBlockHeader+n*packBlockEntry)
+ 			if len(tbl) > int(e.stored) {
+ 				return nil, fmt.Errorf("remote: pack %s record %x has a truncated block table", id, e.sha[:6])
+@@ -106321,7 +106338,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1846deaba79b5fff27f7c0ade19d4e17e67963ab8bb0393ab9aa49a15bcc88fd"
++const rgProducerSource = "d91d6fd15bc1d4ae4a9c9d0212d95dec2c864e2e490cb89dd94c90f9b259f6d4"
+ 
+ // END rgProducerSource
+ 

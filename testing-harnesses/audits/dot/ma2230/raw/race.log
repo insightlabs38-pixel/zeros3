@@ -1,0 +1,56 @@
+=== RUN   TestMA2230LocalReadIndexBuildExact
+=== RUN   TestMA2230LocalReadIndexBuildExact/raw
+    ma2230_test.go:97: MA2230 lane=raw packs=12 raw=183 blocked=0 dict=0
+    ma2230_test.go:118: MA2230 row lane=raw rep=0 compared=36 reads=1755 bytes=70656699 alloc=17418624 wall=761385186
+    ma2230_test.go:118: MA2230 row lane=raw rep=1 compared=36 reads=1755 bytes=70656699 alloc=17418624 wall=174772055
+    ma2230_test.go:118: MA2230 row lane=raw rep=2 compared=36 reads=1755 bytes=70656699 alloc=17418624 wall=137678735
+=== RUN   TestMA2230LocalReadIndexBuildExact/blocked
+2026/12/12 11:09:41 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:09:48 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:09:48 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2230_test.go:97: MA2230 lane=blocked packs=1 raw=0 blocked=88 dict=1
+    ma2230_test.go:118: MA2230 row lane=blocked rep=0 compared=3 reads=732 bytes=6400017 alloc=977784 wall=7094443
+    ma2230_test.go:118: MA2230 row lane=blocked rep=1 compared=3 reads=732 bytes=6400017 alloc=977784 wall=6811727
+    ma2230_test.go:118: MA2230 row lane=blocked rep=2 compared=3 reads=732 bytes=6400017 alloc=977784 wall=7018949
+=== RUN   TestMA2230LocalReadIndexBuildExact/native
+2026/12/12 11:09:48 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:09:49 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:10:17 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2230_test.go:97: MA2230 lane=native packs=1 raw=0 blocked=56 dict=1
+    ma2230_test.go:118: MA2230 row lane=native rep=0 compared=3 reads=492 bytes=4852632 alloc=839640 wall=7111616
+    ma2230_test.go:118: MA2230 row lane=native rep=1 compared=3 reads=492 bytes=4852632 alloc=839640 wall=5729534
+    ma2230_test.go:118: MA2230 row lane=native rep=2 compared=3 reads=492 bytes=4852632 alloc=839640 wall=7182122
+=== RUN   TestMA2230LocalReadIndexBuildExact/dictionary-free
+    ma2230_test.go:170: MA2230 dictionary_free records=8 alignments=3 exact_table_checks=24
+--- PASS: TestMA2230LocalReadIndexBuildExact (39.91s)
+    --- PASS: TestMA2230LocalReadIndexBuildExact/raw (2.51s)
+    --- PASS: TestMA2230LocalReadIndexBuildExact/blocked (7.71s)
+    --- PASS: TestMA2230LocalReadIndexBuildExact/native (29.31s)
+    --- PASS: TestMA2230LocalReadIndexBuildExact/dictionary-free (0.38s)
+=== RUN   TestDF22RemoteOffloadReadRecallCollect
+    zeros3_df22_remote_test.go:156: offload: {DryRun:false KeptMetadata:1 Packs:16 Objects:10 Bundles:4 PackBytes:16917531 ObjectBytes:16918681 VerifyBytes:16918681 StubBytes:131072 PendingPacks:0 PendingBytes:0 Remote:{Gets:26 GetBytes:18072508 Puts:10 PutBytes:16918681 Heads:10 Deletes:0 Lists:0 Posts:0 Retries:0 Failures:0 PageHits:0 PageMisses:0 Evictions:0 PrefetchPages:0 Waits:0 Invalidated:0 CacheBytes:0 LinkRTTms:1.5915046559287198 LinkMBps:209.54422029843423 DiskHits:0 DiskMisses:0 DiskWrites:0 DiskCorrupt:0 DiskEvictions:0 DiskSkips:0 DiskBytes:0}}
+--- PASS: TestDF22RemoteOffloadReadRecallCollect (3.71s)
+=== RUN   TestDF23RemoteSpanRaw
+    zeros3_df23_test.go:121: 4 KiB range: 28672 remote bytes per read with the read index, 88064 without
+--- PASS: TestDF23RemoteSpanRaw (1.26s)
+=== RUN   TestDF23RemoteSpanBlocked
+2026/12/12 11:10:23 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:10:23 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:10:27 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:10:27 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:10:27 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_df23_test.go:212: blocked 4 KiB range: 25088 remote bytes per read
+--- PASS: TestDF23RemoteSpanBlocked (6.35s)
+=== RUN   TestDF23RebalanceRecodeOffload
+2026/12/12 11:10:29 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:10:30 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:10:30 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:10:30 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:10:30 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    zeros3_df23_test.go:341: recoded 3 packs, wrote 1558680 bytes for 4608000 misplaced logical; offloaded 1 packs in 1 objects
+2026/12/12 11:10:55 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestDF23RebalanceRecodeOffload (28.05s)
+=== RUN   TestDF23ColdManifestsSeparate
+--- PASS: TestDF23ColdManifestsSeparate (46.83s)
+PASS
+ok  	zeros3	127.142s
