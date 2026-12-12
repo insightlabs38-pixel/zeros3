@@ -1,0 +1,20 @@
+=== RUN   TestMA2090ExactCompiledCacheCapacity
+    ma2090_test.go:130: MA2090 row trace=loop budget=32768 wide=true requests=616 generated=240 hits=118 admits=204 evictions=178 entries=26 charged=31067
+    ma2090_test.go:130: MA2090 row trace=loop budget=32768 wide=false requests=616 generated=236 hits=108 admits=216 evictions=192 entries=24 charged=30477
+    ma2090_test.go:130: MA2090 row trace=loop budget=65536 wide=true requests=616 generated=198 hits=193 admits=186 evictions=139 entries=47 charged=63686
+    ma2090_test.go:130: MA2090 row trace=loop budget=65536 wide=false requests=616 generated=168 hits=251 admits=156 evictions=111 entries=45 charged=63156
+    ma2090_test.go:130: MA2090 row trace=loop budget=98304 wide=true requests=616 generated=136 hits=340 admits=128 evictions=57 entries=71 charged=98167
+    ma2090_test.go:130: MA2090 row trace=loop budget=98304 wide=false requests=616 generated=135 hits=343 admits=131 evictions=58 entries=73 charged=97647
+    ma2090_test.go:130: MA2090 row trace=loop budget=122880 wide=true requests=616 generated=132 hits=349 admits=132 evictions=58 entries=74 charged=122409
+    ma2090_test.go:130: MA2090 row trace=loop budget=122880 wide=false requests=616 generated=85 hits=445 admits=85 evictions=9 entries=76 charged=120051
+    ma2090_test.go:130: MA2090 row trace=churn-hot budget=32768 wide=true requests=600 generated=98 hits=399 admits=65 evictions=33 entries=32 charged=32018
+    ma2090_test.go:130: MA2090 row trace=churn-hot budget=32768 wide=false requests=600 generated=86 hits=424 admits=69 evictions=36 entries=33 charged=32076
+    ma2090_test.go:130: MA2090 row trace=churn-hot budget=65536 wide=true requests=600 generated=74 hits=449 admits=71 evictions=27 entries=44 charged=65265
+    ma2090_test.go:130: MA2090 row trace=churn-hot budget=65536 wide=false requests=600 generated=74 hits=449 admits=71 evictions=23 entries=48 charged=64993
+    ma2090_test.go:130: MA2090 row trace=churn-hot budget=98304 wide=true requests=600 generated=74 hits=449 admits=72 evictions=6 entries=66 charged=94488
+    ma2090_test.go:130: MA2090 row trace=churn-hot budget=98304 wide=false requests=600 generated=74 hits=449 admits=73 evictions=6 entries=67 charged=95990
+    ma2090_test.go:130: MA2090 row trace=churn-hot budget=122880 wide=true requests=600 generated=74 hits=449 admits=74 evictions=1 entries=73 charged=119768
+    ma2090_test.go:130: MA2090 row trace=churn-hot budget=122880 wide=false requests=600 generated=74 hits=449 admits=74 evictions=0 entries=74 charged=120650
+--- PASS: TestMA2090ExactCompiledCacheCapacity (0.96s)
+PASS
+ok  	zeros3	0.967s
