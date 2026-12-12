@@ -1,0 +1,92 @@
+=== RUN   TestLR621FirstTrialBudget
+=== RUN   TestLR621FirstTrialBudget/nginx
+    lr621_test.go:145: LR621 rows family=nginx release=1 lane=updated targets=56 unique=308 budget=4
+    lr621_test.go:147: LR621 mode family=nginx release=1 lane=updated mode=0 envelope=21755 base_if_full_read=2081214 trials=224 trigger=0 regressed=0 max_extra=0
+    lr621_test.go:147: LR621 mode family=nginx release=1 lane=updated mode=1 envelope=21755 base_if_full_read=2081214 trials=113 trigger=37 regressed=0 max_extra=0
+    lr621_test.go:147: LR621 mode family=nginx release=1 lane=updated mode=2 envelope=21755 base_if_full_read=2081214 trials=83 trigger=47 regressed=0 max_extra=0
+    lr621_test.go:147: LR621 mode family=nginx release=1 lane=updated mode=3 envelope=21755 base_if_full_read=2081214 trials=68 trigger=52 regressed=0 max_extra=0
+    lr621_test.go:145: LR621 rows family=nginx release=1 lane=new-path targets=21 unique=308 budget=4
+    lr621_test.go:147: LR621 mode family=nginx release=1 lane=new-path mode=0 envelope=101677 base_if_full_read=85688 trials=84 trigger=0 regressed=0 max_extra=0
+    lr621_test.go:147: LR621 mode family=nginx release=1 lane=new-path mode=1 envelope=101677 base_if_full_read=85688 trials=84 trigger=0 regressed=0 max_extra=0
+    lr621_test.go:147: LR621 mode family=nginx release=1 lane=new-path mode=2 envelope=101677 base_if_full_read=85688 trials=84 trigger=0 regressed=0 max_extra=0
+    lr621_test.go:147: LR621 mode family=nginx release=1 lane=new-path mode=3 envelope=101677 base_if_full_read=85688 trials=84 trigger=0 regressed=0 max_extra=0
+    lr621_test.go:145: LR621 rows family=nginx release=2 lane=updated targets=42 unique=308 budget=4
+    lr621_test.go:147: LR621 mode family=nginx release=2 lane=updated mode=0 envelope=23913 base_if_full_read=1472231 trials=168 trigger=0 regressed=0 max_extra=0
+    lr621_test.go:147: LR621 mode family=nginx release=2 lane=updated mode=1 envelope=24010 base_if_full_read=1488555 trials=114 trigger=18 regressed=3 max_extra=65
+    lr621_test.go:147: LR621 mode family=nginx release=2 lane=updated mode=2 envelope=24072 base_if_full_read=1490040 trials=93 trigger=25 regressed=5 max_extra=65
+    lr621_test.go:147: LR621 mode family=nginx release=2 lane=updated mode=3 envelope=24072 base_if_full_read=1490040 trials=66 trigger=34 regressed=5 max_extra=65
+    lr621_test.go:145: LR621 rows family=nginx release=2 lane=new-path targets=2 unique=308 budget=4
+    lr621_test.go:147: LR621 mode family=nginx release=2 lane=new-path mode=0 envelope=6019 base_if_full_read=8453 trials=8 trigger=0 regressed=0 max_extra=0
+    lr621_test.go:147: LR621 mode family=nginx release=2 lane=new-path mode=1 envelope=6019 base_if_full_read=8453 trials=8 trigger=0 regressed=0 max_extra=0
+    lr621_test.go:147: LR621 mode family=nginx release=2 lane=new-path mode=2 envelope=6019 base_if_full_read=8453 trials=8 trigger=0 regressed=0 max_extra=0
+    lr621_test.go:147: LR621 mode family=nginx release=2 lane=new-path mode=3 envelope=6019 base_if_full_read=8453 trials=8 trigger=0 regressed=0 max_extra=0
+    lr621_test.go:145: LR621 rows family=nginx release=3 lane=updated targets=32 unique=308 budget=4
+    lr621_test.go:147: LR621 mode family=nginx release=3 lane=updated mode=0 envelope=7051 base_if_full_read=1322739 trials=128 trigger=0 regressed=0 max_extra=0
+    lr621_test.go:147: LR621 mode family=nginx release=3 lane=updated mode=1 envelope=7173 base_if_full_read=1322384 trials=56 trigger=24 regressed=1 max_extra=122
+    lr621_test.go:147: LR621 mode family=nginx release=3 lane=updated mode=2 envelope=7173 base_if_full_read=1322384 trials=41 trigger=29 regressed=1 max_extra=122
+    lr621_test.go:147: LR621 mode family=nginx release=3 lane=updated mode=3 envelope=7173 base_if_full_read=1322384 trials=32 trigger=32 regressed=1 max_extra=122
+    lr621_test.go:75: LR621 empty family=nginx release=3 lane=new-path
+=== RUN   TestLR621FirstTrialBudget/curl
+    lr621_test.go:145: LR621 rows family=curl release=1 lane=updated targets=64 unique=530 budget=4
+    lr621_test.go:147: LR621 mode family=curl release=1 lane=updated mode=0 envelope=23714 base_if_full_read=1887222 trials=256 trigger=0 regressed=0 max_extra=0
+    lr621_test.go:147: LR621 mode family=curl release=1 lane=updated mode=1 envelope=23714 base_if_full_read=1887222 trials=124 trigger=44 regressed=0 max_extra=0
+    lr621_test.go:147: LR621 mode family=curl release=1 lane=updated mode=2 envelope=23714 base_if_full_read=1887222 trials=79 trigger=59 regressed=0 max_extra=0
+    lr621_test.go:147: LR621 mode family=curl release=1 lane=updated mode=3 envelope=23714 base_if_full_read=1887222 trials=70 trigger=62 regressed=0 max_extra=0
+    lr621_test.go:145: LR621 rows family=curl release=1 lane=new-path targets=1 unique=530 budget=4
+    lr621_test.go:147: LR621 mode family=curl release=1 lane=new-path mode=0 envelope=3206 base_if_full_read=10812 trials=4 trigger=0 regressed=0 max_extra=0
+    lr621_test.go:147: LR621 mode family=curl release=1 lane=new-path mode=1 envelope=3206 base_if_full_read=10812 trials=4 trigger=0 regressed=0 max_extra=0
+    lr621_test.go:147: LR621 mode family=curl release=1 lane=new-path mode=2 envelope=3206 base_if_full_read=10812 trials=4 trigger=0 regressed=0 max_extra=0
+    lr621_test.go:147: LR621 mode family=curl release=1 lane=new-path mode=3 envelope=3206 base_if_full_read=10812 trials=4 trigger=0 regressed=0 max_extra=0
+    lr621_test.go:145: LR621 rows family=curl release=2 lane=updated targets=64 unique=530 budget=4
+    lr621_test.go:147: LR621 mode family=curl release=2 lane=updated mode=0 envelope=44576 base_if_full_read=2239078 trials=256 trigger=0 regressed=0 max_extra=0
+    lr621_test.go:147: LR621 mode family=curl release=2 lane=updated mode=1 envelope=44792 base_if_full_read=2239397 trials=160 trigger=32 regressed=6 max_extra=91
+    lr621_test.go:147: LR621 mode family=curl release=2 lane=updated mode=2 envelope=44948 base_if_full_read=2239511 trials=106 trigger=50 regressed=10 max_extra=91
+    lr621_test.go:147: LR621 mode family=curl release=2 lane=updated mode=3 envelope=44948 base_if_full_read=2239511 trials=76 trigger=60 regressed=10 max_extra=91
+    lr621_test.go:145: LR621 rows family=curl release=2 lane=new-path targets=2 unique=530 budget=4
+    lr621_test.go:147: LR621 mode family=curl release=2 lane=new-path mode=0 envelope=6633 base_if_full_read=52939 trials=8 trigger=0 regressed=0 max_extra=0
+    lr621_test.go:147: LR621 mode family=curl release=2 lane=new-path mode=1 envelope=6633 base_if_full_read=52939 trials=8 trigger=0 regressed=0 max_extra=0
+    lr621_test.go:147: LR621 mode family=curl release=2 lane=new-path mode=2 envelope=6633 base_if_full_read=52939 trials=8 trigger=0 regressed=0 max_extra=0
+    lr621_test.go:147: LR621 mode family=curl release=2 lane=new-path mode=3 envelope=6633 base_if_full_read=52939 trials=8 trigger=0 regressed=0 max_extra=0
+    lr621_test.go:145: LR621 rows family=curl release=3 lane=updated targets=64 unique=530 budget=4
+    lr621_test.go:147: LR621 mode family=curl release=3 lane=updated mode=0 envelope=34985 base_if_full_read=1788420 trials=256 trigger=0 regressed=0 max_extra=0
+    lr621_test.go:147: LR621 mode family=curl release=3 lane=updated mode=1 envelope=35116 base_if_full_read=1789710 trials=154 trigger=34 regressed=5 max_extra=42
+    lr621_test.go:147: LR621 mode family=curl release=3 lane=updated mode=2 envelope=35177 base_if_full_read=1789816 trials=100 trigger=52 regressed=7 max_extra=42
+    lr621_test.go:147: LR621 mode family=curl release=3 lane=updated mode=3 envelope=35177 base_if_full_read=1789816 trials=70 trigger=62 regressed=7 max_extra=42
+    lr621_test.go:145: LR621 rows family=curl release=3 lane=new-path targets=5 unique=530 budget=4
+    lr621_test.go:147: LR621 mode family=curl release=3 lane=new-path mode=0 envelope=7795 base_if_full_read=141827 trials=20 trigger=0 regressed=0 max_extra=0
+    lr621_test.go:147: LR621 mode family=curl release=3 lane=new-path mode=1 envelope=7795 base_if_full_read=141827 trials=20 trigger=0 regressed=0 max_extra=0
+    lr621_test.go:147: LR621 mode family=curl release=3 lane=new-path mode=2 envelope=7795 base_if_full_read=141827 trials=20 trigger=0 regressed=0 max_extra=0
+    lr621_test.go:147: LR621 mode family=curl release=3 lane=new-path mode=3 envelope=7800 base_if_full_read=142568 trials=14 trigger=2 regressed=1 max_extra=5
+=== RUN   TestLR621FirstTrialBudget/zstd
+    lr621_test.go:145: LR621 rows family=zstd release=1 lane=updated targets=14 unique=112 budget=4
+    lr621_test.go:147: LR621 mode family=zstd release=1 lane=updated mode=0 envelope=7065 base_if_full_read=716913 trials=56 trigger=0 regressed=0 max_extra=0
+    lr621_test.go:147: LR621 mode family=zstd release=1 lane=updated mode=1 envelope=7065 base_if_full_read=716913 trials=23 trigger=11 regressed=0 max_extra=0
+    lr621_test.go:147: LR621 mode family=zstd release=1 lane=updated mode=2 envelope=7065 base_if_full_read=716913 trials=17 trigger=13 regressed=0 max_extra=0
+    lr621_test.go:147: LR621 mode family=zstd release=1 lane=updated mode=3 envelope=7065 base_if_full_read=716913 trials=17 trigger=13 regressed=0 max_extra=0
+    lr621_test.go:75: LR621 empty family=zstd release=1 lane=new-path
+    lr621_test.go:145: LR621 rows family=zstd release=2 lane=updated targets=30 unique=112 budget=4
+    lr621_test.go:147: LR621 mode family=zstd release=2 lane=updated mode=0 envelope=24320 base_if_full_read=1397518 trials=120 trigger=0 regressed=0 max_extra=0
+    lr621_test.go:147: LR621 mode family=zstd release=2 lane=updated mode=1 envelope=24366 base_if_full_read=1397739 trials=63 trigger=19 regressed=2 max_extra=39
+    lr621_test.go:147: LR621 mode family=zstd release=2 lane=updated mode=2 envelope=24366 base_if_full_read=1397739 trials=54 trigger=22 regressed=2 max_extra=39
+    lr621_test.go:147: LR621 mode family=zstd release=2 lane=updated mode=3 envelope=24414 base_if_full_read=1397685 trials=39 trigger=27 regressed=4 max_extra=47
+    lr621_test.go:145: LR621 rows family=zstd release=2 lane=new-path targets=1 unique=112 budget=4
+    lr621_test.go:147: LR621 mode family=zstd release=2 lane=new-path mode=0 envelope=1217 base_if_full_read=103138 trials=4 trigger=0 regressed=0 max_extra=0
+    lr621_test.go:147: LR621 mode family=zstd release=2 lane=new-path mode=1 envelope=1217 base_if_full_read=103138 trials=4 trigger=0 regressed=0 max_extra=0
+    lr621_test.go:147: LR621 mode family=zstd release=2 lane=new-path mode=2 envelope=1217 base_if_full_read=103138 trials=4 trigger=0 regressed=0 max_extra=0
+    lr621_test.go:147: LR621 mode family=zstd release=2 lane=new-path mode=3 envelope=1217 base_if_full_read=103138 trials=4 trigger=0 regressed=0 max_extra=0
+    lr621_test.go:145: LR621 rows family=zstd release=3 lane=updated targets=28 unique=112 budget=4
+    lr621_test.go:147: LR621 mode family=zstd release=3 lane=updated mode=0 envelope=14933 base_if_full_read=1275478 trials=112 trigger=0 regressed=0 max_extra=0
+    lr621_test.go:147: LR621 mode family=zstd release=3 lane=updated mode=1 envelope=15157 base_if_full_read=1274954 trials=67 trigger=15 regressed=3 max_extra=169
+    lr621_test.go:147: LR621 mode family=zstd release=3 lane=updated mode=2 envelope=15339 base_if_full_read=1275166 trials=43 trigger=23 regressed=5 max_extra=169
+    lr621_test.go:147: LR621 mode family=zstd release=3 lane=updated mode=3 envelope=15339 base_if_full_read=1275166 trials=31 trigger=27 regressed=5 max_extra=169
+    lr621_test.go:145: LR621 rows family=zstd release=3 lane=new-path targets=1 unique=112 budget=4
+    lr621_test.go:147: LR621 mode family=zstd release=3 lane=new-path mode=0 envelope=2706 base_if_full_read=0 trials=4 trigger=0 regressed=0 max_extra=0
+    lr621_test.go:147: LR621 mode family=zstd release=3 lane=new-path mode=1 envelope=2706 base_if_full_read=0 trials=4 trigger=0 regressed=0 max_extra=0
+    lr621_test.go:147: LR621 mode family=zstd release=3 lane=new-path mode=2 envelope=2706 base_if_full_read=0 trials=4 trigger=0 regressed=0 max_extra=0
+    lr621_test.go:147: LR621 mode family=zstd release=3 lane=new-path mode=3 envelope=2706 base_if_full_read=0 trials=4 trigger=0 regressed=0 max_extra=0
+--- PASS: TestLR621FirstTrialBudget (3.70s)
+    --- PASS: TestLR621FirstTrialBudget/nginx (1.08s)
+    --- PASS: TestLR621FirstTrialBudget/curl (1.77s)
+    --- PASS: TestLR621FirstTrialBudget/zstd (0.85s)
+PASS
+ok  	command-line-arguments	3.709s
