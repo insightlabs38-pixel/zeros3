@@ -1,0 +1,63 @@
+=== RUN   TestMA1784ArchiveSmallPackLeafCredit
+=== RUN   TestMA1784ArchiveSmallPackLeafCredit/all-cold-raw/0/false
+    ma1784_test.go:149: MA1784 row lane=all-cold-raw pair=0 credit=false before=212992 after=212992 pack_bytes=0 packed=0 deferred=6 ns=4207540
+=== RUN   TestMA1784ArchiveSmallPackLeafCredit/all-cold-raw/0/true
+    ma1784_test.go:149: MA1784 row lane=all-cold-raw pair=0 credit=true before=212992 after=172032 pack_bytes=98792 packed=6 deferred=0 ns=5879849
+=== RUN   TestMA1784ArchiveSmallPackLeafCredit/all-cold-raw/1/true
+    ma1784_test.go:149: MA1784 row lane=all-cold-raw pair=1 credit=true before=212992 after=172032 pack_bytes=98792 packed=6 deferred=0 ns=7127493
+=== RUN   TestMA1784ArchiveSmallPackLeafCredit/all-cold-raw/1/false
+    ma1784_test.go:149: MA1784 row lane=all-cold-raw pair=1 credit=false before=212992 after=212992 pack_bytes=0 packed=0 deferred=6 ns=2264056
+=== RUN   TestMA1784ArchiveSmallPackLeafCredit/expired-cold-raw/0/false
+    ma1784_test.go:149: MA1784 row lane=expired-cold-raw pair=0 credit=false before=634880 after=634880 pack_bytes=0 packed=0 deferred=7 ns=2086103
+=== RUN   TestMA1784ArchiveSmallPackLeafCredit/expired-cold-raw/0/true
+    ma1784_test.go:149: MA1784 row lane=expired-cold-raw pair=0 credit=true before=630784 after=585728 pack_bytes=115244 packed=7 deferred=0 ns=12141613
+=== RUN   TestMA1784ArchiveSmallPackLeafCredit/expired-cold-raw/1/true
+    ma1784_test.go:149: MA1784 row lane=expired-cold-raw pair=1 credit=true before=630784 after=585728 pack_bytes=115244 packed=7 deferred=0 ns=5366617
+=== RUN   TestMA1784ArchiveSmallPackLeafCredit/expired-cold-raw/1/false
+    ma1784_test.go:149: MA1784 row lane=expired-cold-raw pair=1 credit=false before=634880 after=634880 pack_bytes=0 packed=0 deferred=7 ns=1293084
+=== RUN   TestMA1784ArchiveSmallPackLeafCredit/expensive-migration/0/false
+    ma1784_test.go:149: MA1784 row lane=expensive-migration pair=0 credit=false before=630784 after=630784 pack_bytes=0 packed=0 deferred=7 ns=1674864
+=== RUN   TestMA1784ArchiveSmallPackLeafCredit/expensive-migration/0/true
+    ma1784_test.go:149: MA1784 row lane=expensive-migration pair=0 credit=true before=630784 after=630784 pack_bytes=0 packed=0 deferred=7 ns=2033554
+=== RUN   TestMA1784ArchiveSmallPackLeafCredit/expensive-migration/1/true
+    ma1784_test.go:149: MA1784 row lane=expensive-migration pair=1 credit=true before=630784 after=630784 pack_bytes=0 packed=0 deferred=7 ns=9249078
+=== RUN   TestMA1784ArchiveSmallPackLeafCredit/expensive-migration/1/false
+    ma1784_test.go:149: MA1784 row lane=expensive-migration pair=1 credit=false before=630784 after=630784 pack_bytes=0 packed=0 deferred=7 ns=5115433
+=== RUN   TestMA1784ArchiveSmallPackLeafCredit/compressible-control/0/false
+    ma1784_test.go:149: MA1784 row lane=compressible-control pair=0 credit=false before=212992 after=77824 pack_bytes=7697 packed=6 deferred=0 ns=8029671
+=== RUN   TestMA1784ArchiveSmallPackLeafCredit/compressible-control/0/true
+    ma1784_test.go:149: MA1784 row lane=compressible-control pair=0 credit=true before=212992 after=77824 pack_bytes=7697 packed=6 deferred=0 ns=5456939
+=== RUN   TestMA1784ArchiveSmallPackLeafCredit/compressible-control/1/true
+    ma1784_test.go:149: MA1784 row lane=compressible-control pair=1 credit=true before=212992 after=77824 pack_bytes=7697 packed=6 deferred=0 ns=5152816
+=== RUN   TestMA1784ArchiveSmallPackLeafCredit/compressible-control/1/false
+    ma1784_test.go:149: MA1784 row lane=compressible-control pair=1 credit=false before=212992 after=77824 pack_bytes=7697 packed=6 deferred=0 ns=5340668
+=== RUN   TestMA1784ArchiveSmallPackLeafCredit/nonempty-leaf-control/0/false
+    ma1784_test.go:149: MA1784 row lane=nonempty-leaf-control pair=0 credit=false before=237568 after=237568 pack_bytes=0 packed=0 deferred=6 ns=1828606
+=== RUN   TestMA1784ArchiveSmallPackLeafCredit/nonempty-leaf-control/0/true
+    ma1784_test.go:149: MA1784 row lane=nonempty-leaf-control pair=0 credit=true before=237568 after=237568 pack_bytes=0 packed=0 deferred=6 ns=1662145
+=== RUN   TestMA1784ArchiveSmallPackLeafCredit/nonempty-leaf-control/1/true
+    ma1784_test.go:149: MA1784 row lane=nonempty-leaf-control pair=1 credit=true before=237568 after=237568 pack_bytes=0 packed=0 deferred=6 ns=2618636
+=== RUN   TestMA1784ArchiveSmallPackLeafCredit/nonempty-leaf-control/1/false
+    ma1784_test.go:149: MA1784 row lane=nonempty-leaf-control pair=1 credit=false before=237568 after=237568 pack_bytes=0 packed=0 deferred=6 ns=1405638
+--- PASS: TestMA1784ArchiveSmallPackLeafCredit (2.73s)
+    --- PASS: TestMA1784ArchiveSmallPackLeafCredit/all-cold-raw/0/false (0.03s)
+    --- PASS: TestMA1784ArchiveSmallPackLeafCredit/all-cold-raw/0/true (0.04s)
+    --- PASS: TestMA1784ArchiveSmallPackLeafCredit/all-cold-raw/1/true (0.03s)
+    --- PASS: TestMA1784ArchiveSmallPackLeafCredit/all-cold-raw/1/false (0.03s)
+    --- PASS: TestMA1784ArchiveSmallPackLeafCredit/expired-cold-raw/0/false (0.20s)
+    --- PASS: TestMA1784ArchiveSmallPackLeafCredit/expired-cold-raw/0/true (0.36s)
+    --- PASS: TestMA1784ArchiveSmallPackLeafCredit/expired-cold-raw/1/true (0.18s)
+    --- PASS: TestMA1784ArchiveSmallPackLeafCredit/expired-cold-raw/1/false (0.18s)
+    --- PASS: TestMA1784ArchiveSmallPackLeafCredit/expensive-migration/0/false (0.19s)
+    --- PASS: TestMA1784ArchiveSmallPackLeafCredit/expensive-migration/0/true (0.40s)
+    --- PASS: TestMA1784ArchiveSmallPackLeafCredit/expensive-migration/1/true (0.61s)
+    --- PASS: TestMA1784ArchiveSmallPackLeafCredit/expensive-migration/1/false (0.23s)
+    --- PASS: TestMA1784ArchiveSmallPackLeafCredit/compressible-control/0/false (0.03s)
+    --- PASS: TestMA1784ArchiveSmallPackLeafCredit/compressible-control/0/true (0.04s)
+    --- PASS: TestMA1784ArchiveSmallPackLeafCredit/compressible-control/1/true (0.03s)
+    --- PASS: TestMA1784ArchiveSmallPackLeafCredit/compressible-control/1/false (0.03s)
+    --- PASS: TestMA1784ArchiveSmallPackLeafCredit/nonempty-leaf-control/0/false (0.03s)
+    --- PASS: TestMA1784ArchiveSmallPackLeafCredit/nonempty-leaf-control/0/true (0.03s)
+    --- PASS: TestMA1784ArchiveSmallPackLeafCredit/nonempty-leaf-control/1/true (0.03s)
+    --- PASS: TestMA1784ArchiveSmallPackLeafCredit/nonempty-leaf-control/1/false (0.03s)
+PASS

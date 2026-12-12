@@ -1,0 +1,39 @@
+=== RUN   TestMA1783SmallPackDirectoryPricing
+=== RUN   TestMA1783SmallPackDirectoryPricing/expired=false/pair=0/forced=false
+    ma1783_test.go:127: MA1783 row expired=false forced=false pair=0 before=13619200 after=13619200 dir_before=3002368 dir_after=3002368 packs_before=0 packs_after=0 copied=0 records=0 deferred=512 ns=24535936
+=== RUN   TestMA1783SmallPackDirectoryPricing/expired=false/pair=0/forced=true
+    ma1783_test.go:127: MA1783 row expired=false forced=true pair=0 before=13623296 after=10665984 dir_before=3002368 dir_after=4096 packs_before=0 packs_after=8425472 copied=8423504 records=512 deferred=0 ns=118321237
+=== RUN   TestMA1783SmallPackDirectoryPricing/expired=false/pair=1/forced=true
+    ma1783_test.go:127: MA1783 row expired=false forced=true pair=1 before=13619200 after=10661888 dir_before=3002368 dir_after=4096 packs_before=0 packs_after=8425472 copied=8423504 records=512 deferred=0 ns=53020528
+=== RUN   TestMA1783SmallPackDirectoryPricing/expired=false/pair=1/forced=false
+    ma1783_test.go:127: MA1783 row expired=false forced=false pair=1 before=13619200 after=13619200 dir_before=3002368 dir_after=3002368 packs_before=0 packs_after=0 copied=0 records=0 deferred=512 ns=26859724
+=== RUN   TestMA1783SmallPackDirectoryPricing/expired=false/pair=2/forced=false
+    ma1783_test.go:127: MA1783 row expired=false forced=false pair=2 before=13619200 after=13619200 dir_before=3002368 dir_after=3002368 packs_before=0 packs_after=0 copied=0 records=0 deferred=512 ns=30229872
+=== RUN   TestMA1783SmallPackDirectoryPricing/expired=false/pair=2/forced=true
+    ma1783_test.go:127: MA1783 row expired=false forced=true pair=2 before=13619200 after=10661888 dir_before=3002368 dir_after=4096 packs_before=0 packs_after=8425472 copied=8423504 records=512 deferred=0 ns=76556913
+=== RUN   TestMA1783SmallPackDirectoryPricing/expired=true/pair=0/forced=false
+    ma1783_test.go:127: MA1783 row expired=true forced=false pair=0 before=4542464 after=4542464 dir_before=3002368 dir_after=3002368 packs_before=0 packs_after=0 copied=0 records=0 deferred=64 ns=7656369
+=== RUN   TestMA1783SmallPackDirectoryPricing/expired=true/pair=0/forced=true
+    ma1783_test.go:127: MA1783 row expired=true forced=true pair=0 before=4554752 after=4280320 dir_before=3002368 dir_after=2715648 packs_before=0 packs_after=1056768 copied=1053008 records=64 deferred=0 ns=17538686
+=== RUN   TestMA1783SmallPackDirectoryPricing/expired=true/pair=1/forced=true
+    ma1783_test.go:127: MA1783 row expired=true forced=true pair=1 before=4550656 after=4276224 dir_before=3002368 dir_after=2715648 packs_before=0 packs_after=1056768 copied=1053008 records=64 deferred=0 ns=18438356
+=== RUN   TestMA1783SmallPackDirectoryPricing/expired=true/pair=1/forced=false
+    ma1783_test.go:127: MA1783 row expired=true forced=false pair=1 before=4542464 after=4542464 dir_before=3002368 dir_after=3002368 packs_before=0 packs_after=0 copied=0 records=0 deferred=64 ns=7937412
+=== RUN   TestMA1783SmallPackDirectoryPricing/expired=true/pair=2/forced=false
+    ma1783_test.go:127: MA1783 row expired=true forced=false pair=2 before=4542464 after=4542464 dir_before=3002368 dir_after=3002368 packs_before=0 packs_after=0 copied=0 records=0 deferred=64 ns=6605178
+=== RUN   TestMA1783SmallPackDirectoryPricing/expired=true/pair=2/forced=true
+    ma1783_test.go:127: MA1783 row expired=true forced=true pair=2 before=4550656 after=4276224 dir_before=3002368 dir_after=2715648 packs_before=0 packs_after=1056768 copied=1053008 records=64 deferred=0 ns=21942391
+--- PASS: TestMA1783SmallPackDirectoryPricing (23.69s)
+    --- PASS: TestMA1783SmallPackDirectoryPricing/expired=false/pair=0/forced=false (1.78s)
+    --- PASS: TestMA1783SmallPackDirectoryPricing/expired=false/pair=0/forced=true (1.42s)
+    --- PASS: TestMA1783SmallPackDirectoryPricing/expired=false/pair=1/forced=true (1.58s)
+    --- PASS: TestMA1783SmallPackDirectoryPricing/expired=false/pair=1/forced=false (1.84s)
+    --- PASS: TestMA1783SmallPackDirectoryPricing/expired=false/pair=2/forced=false (2.04s)
+    --- PASS: TestMA1783SmallPackDirectoryPricing/expired=false/pair=2/forced=true (2.52s)
+    --- PASS: TestMA1783SmallPackDirectoryPricing/expired=true/pair=0/forced=false (2.24s)
+    --- PASS: TestMA1783SmallPackDirectoryPricing/expired=true/pair=0/forced=true (2.01s)
+    --- PASS: TestMA1783SmallPackDirectoryPricing/expired=true/pair=1/forced=true (2.02s)
+    --- PASS: TestMA1783SmallPackDirectoryPricing/expired=true/pair=1/forced=false (1.78s)
+    --- PASS: TestMA1783SmallPackDirectoryPricing/expired=true/pair=2/forced=false (2.03s)
+    --- PASS: TestMA1783SmallPackDirectoryPricing/expired=true/pair=2/forced=true (2.44s)
+PASS
