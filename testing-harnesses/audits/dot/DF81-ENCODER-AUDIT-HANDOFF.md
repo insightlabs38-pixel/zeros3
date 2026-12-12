@@ -76,3 +76,21 @@ Check exact packed bytes and decode before comparing optimizer time.
   26.1→8.9 MiB additional live Go heap. [MA2081](MA2081) measured extra
   reverse-sweep CPU from re-decodes; ordinary signed [MA2080](MA2080)
   showed unchanged admission counts and noisy timing.
+
+## Authority and compiled-program additions
+
+- [MA2089](MA2089) narrows compiled program offsets and preserves the
+  wide fallback. [MA2093](ma2093) found approximately 9% less held
+  native program heap; [MA2097](ma2097) rejected the fixed admission
+  guard as a general default. [LR676](lr676) found batch compaction
+  added 15–19% temporary allocation for at most two extra hits.
+- [MA2094](ma2094) is the combined read/authority portfolio, qualified
+  as one patch with both architectures and six race groups. It uses
+  the original four-piece parser gate.
+- [MA2095](ma2095) is a separately qualified conservative parser patch
+  with the 64-piece lower cutoff and unchanged 256-piece digest gate.
+  [MA2096](ma2096) confirms allocation reductions in a separate signed
+  zstd holdout, not a blanket CPU gain. Do not stack MA2095 onto MA2094.
+- [MA2098](ma2098) found variable piece geometry in every full archive.
+  [MA2099](ma2099) improves isolated cut bookkeeping without changing
+  any boundary; that is not an ingest performance result.

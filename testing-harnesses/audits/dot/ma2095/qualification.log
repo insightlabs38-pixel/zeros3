@@ -1,0 +1,25 @@
+MA2095 pinned DF81 conservative authority gate; run.exit=0
+144 proof envelope/layout rows identical; 54 exact signed responses.
+Focus:
+--- PASS: TestMA2053ReleaseEnvelopeAndLayout (7.13s)
+--- PASS: TestMA2063SignedReleaseLifecycle (2.33s)
+--- PASS: TestMA2095AuthorityPieceCapsAndIdentity (0.02s)
+--- PASS: TestDF42ServedReadsExact (0.34s)
+--- PASS: TestDF45ProducerIdentity (4.72s)
+Race:
+--- PASS: TestMA2063SignedReleaseLifecycle (28.02s)
+--- PASS: TestMA2095AuthorityPieceCapsAndIdentity (0.26s)
+--- PASS: TestDF42ServedReadsExact (4.46s)
+Linux builds:
+amd64 baf5ffb0e8ea81bf76b6ce1d3afc4d09a1c184fb38ab6bfa4805a9be69b6bb2f
+arm64 2e5ac6547c10af93d00f8c80d15c0670137885053e7d422a201083c0adc3ed4f
+Fresh pinned application:
+patching file zeros3.go
+5210852d0a205f09d98606ddc4626a6260d89e0e
+Raw log SHA-256:
+8ba31041a20c2285217c1e25652bcd0d0b20397c2fc16f3f99a944e0f025a29e  raw/focus.log
+b135cf7b73060c18fb2f2e5897e70f7434b54420fd0ddd7e03c20f3d954125fc  raw/race.log
+646cbdf2e7b48d6931d85505a9aedde5bba0221b669a19971845f26bf6e2e3db  raw/build-amd64.log
+93a566313816923e417536ce474356f2f7085e94c1061991f97c1fced3f6f633  raw/build-arm64.log
+ede10db7d2f73bd03af8d63372136c2a498fce2a18aa0aef5be3de9aa4eed92e  raw/portable-stage.log
+d0e96e423adde457b1eecd5da2175c6245ab199e58a315036b8dd8659758d7c8  raw/producer.log

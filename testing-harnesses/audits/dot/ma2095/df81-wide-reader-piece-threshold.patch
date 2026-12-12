@@ -1,0 +1,50 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -91453,8 +91453,16 @@
+ 	if !ok || np > authMaxPieces || np > uint64(len(body)-pos)/33 {
+ 		return nil, errAuthCorrupt
+ 	}
++	if np >= 64 && np <= 2048 {
++		// Reserve medium lists exactly; a prefix reserve that would still
++		// grow wastes work on wide records.
++		r.Pieces = make([]authPiece, 0, int(np))
++	}
+ 	var psum int64
+ 	for i := uint64(0); i < np; i++ {
++		if len(body)-pos < 32 {
++			return nil, errAuthCorrupt
++		}
+ 		var p authPiece
+ 		copy(p.SHA[:], body[pos:])
+ 		pos += 32
+@@ -93045,6 +93053,21 @@
+ 	h.Write(rec.SHA[:])
+ 	h.Write(binary.AppendUvarint(b[:0], uint64(rec.Size)))
+ 	h.Write(binary.AppendUvarint(b[:0], uint64(len(rec.Pieces))))
++	if len(rec.Pieces) >= 256 {
++		var scratch [1024]byte
++		buf := scratch[:0]
++		for _, p := range rec.Pieces {
++			if cap(buf)-len(buf) < len(p.SHA)+binary.MaxVarintLen64 {
++				h.Write(buf)
++				buf = buf[:0]
++			}
++			buf = append(buf, p.SHA[:]...)
++			buf = binary.AppendUvarint(buf, uint64(p.Len))
++		}
++		h.Write(buf)
++		h.Sum(k[:0])
++		return k
++	}
+ 	for _, p := range rec.Pieces {
+ 		h.Write(p.SHA[:])
+ 		h.Write(binary.AppendUvarint(b[:0], uint64(p.Len)))
+@@ -106321,7 +106344,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1846deaba79b5fff27f7c0ade19d4e17e67963ab8bb0393ab9aa49a15bcc88fd"
++const rgProducerSource = "c8854afec4e860ebd4f83352de375290f0052b94c8c3a04d66c1e434710ae856"
+ 
+ // END rgProducerSource
+ 
