@@ -1,0 +1,72 @@
+=== RUN   TestMA1771StableLooseFileAccounting
+=== RUN   TestMA1771StableLooseFileAccounting/small
+    ma1771_test.go:95: MA1771 row fixture=small pair=0 arm=0 ns=1669276 alloc=79960 allocations=789 files=129 bytes=10408 obsolete=12
+    ma1771_test.go:95: MA1771 row fixture=small pair=0 arm=1 ns=845995 alloc=67368 allocations=659 files=129 bytes=10408 obsolete=12
+    ma1771_test.go:95: MA1771 row fixture=small pair=0 arm=2 ns=704862 alloc=36216 allocations=401 files=129 bytes=10408 obsolete=12
+    ma1771_test.go:95: MA1771 row fixture=small pair=1 arm=1 ns=962110 alloc=67368 allocations=659 files=129 bytes=10408 obsolete=12
+    ma1771_test.go:95: MA1771 row fixture=small pair=1 arm=2 ns=639334 alloc=36216 allocations=401 files=129 bytes=10408 obsolete=12
+    ma1771_test.go:95: MA1771 row fixture=small pair=1 arm=0 ns=1294911 alloc=79960 allocations=789 files=129 bytes=10408 obsolete=12
+    ma1771_test.go:95: MA1771 row fixture=small pair=2 arm=2 ns=486053 alloc=36216 allocations=401 files=129 bytes=10408 obsolete=12
+    ma1771_test.go:95: MA1771 row fixture=small pair=2 arm=0 ns=1130534 alloc=79960 allocations=789 files=129 bytes=10408 obsolete=12
+    ma1771_test.go:95: MA1771 row fixture=small pair=2 arm=1 ns=867788 alloc=67368 allocations=659 files=129 bytes=10408 obsolete=12
+    ma1771_test.go:95: MA1771 row fixture=small pair=3 arm=0 ns=1628265 alloc=79960 allocations=789 files=129 bytes=10408 obsolete=12
+    ma1771_test.go:95: MA1771 row fixture=small pair=3 arm=1 ns=1127529 alloc=67368 allocations=659 files=129 bytes=10408 obsolete=12
+    ma1771_test.go:95: MA1771 row fixture=small pair=3 arm=2 ns=639384 alloc=36216 allocations=401 files=129 bytes=10408 obsolete=12
+    ma1771_test.go:95: MA1771 row fixture=small pair=4 arm=1 ns=985615 alloc=67368 allocations=659 files=129 bytes=10408 obsolete=12
+    ma1771_test.go:95: MA1771 row fixture=small pair=4 arm=2 ns=695488 alloc=36216 allocations=401 files=129 bytes=10408 obsolete=12
+    ma1771_test.go:95: MA1771 row fixture=small pair=4 arm=0 ns=1151636 alloc=79960 allocations=789 files=129 bytes=10408 obsolete=12
+    ma1771_test.go:95: MA1771 row fixture=small pair=5 arm=2 ns=613154 alloc=36216 allocations=401 files=129 bytes=10408 obsolete=12
+    ma1771_test.go:95: MA1771 row fixture=small pair=5 arm=0 ns=1106868 alloc=79960 allocations=789 files=129 bytes=10408 obsolete=12
+    ma1771_test.go:95: MA1771 row fixture=small pair=5 arm=1 ns=887528 alloc=67368 allocations=659 files=129 bytes=10408 obsolete=12
+    ma1771_test.go:95: MA1771 row fixture=small pair=6 arm=0 ns=964583 alloc=79960 allocations=789 files=129 bytes=10408 obsolete=12
+    ma1771_test.go:95: MA1771 row fixture=small pair=6 arm=1 ns=646875 alloc=67368 allocations=659 files=129 bytes=10408 obsolete=12
+    ma1771_test.go:95: MA1771 row fixture=small pair=6 arm=2 ns=878013 alloc=36216 allocations=401 files=129 bytes=10408 obsolete=12
+=== RUN   TestMA1771StableLooseFileAccounting/flat
+    ma1771_test.go:95: MA1771 row fixture=flat pair=0 arm=0 ns=28096315 alloc=10720848 allocations=98345 files=16385 bytes=1839207 obsolete=1490
+    ma1771_test.go:95: MA1771 row fixture=flat pair=0 arm=1 ns=24066828 alloc=8530664 allocations=82514 files=16385 bytes=1839207 obsolete=1490
+    ma1771_test.go:95: MA1771 row fixture=flat pair=0 arm=2 ns=15770403 alloc=4565936 allocations=49740 files=16385 bytes=1839207 obsolete=1490
+    ma1771_test.go:95: MA1771 row fixture=flat pair=1 arm=1 ns=20982594 alloc=8522400 allocations=82512 files=16385 bytes=1839207 obsolete=1490
+    ma1771_test.go:95: MA1771 row fixture=flat pair=1 arm=2 ns=16038422 alloc=4565936 allocations=49740 files=16385 bytes=1839207 obsolete=1490
+    ma1771_test.go:95: MA1771 row fixture=flat pair=1 arm=0 ns=24902537 alloc=10712240 allocations=98339 files=16385 bytes=1839207 obsolete=1490
+    ma1771_test.go:95: MA1771 row fixture=flat pair=2 arm=2 ns=15217575 alloc=4574424 allocations=49744 files=16385 bytes=1839207 obsolete=1490
+    ma1771_test.go:95: MA1771 row fixture=flat pair=2 arm=0 ns=25318895 alloc=10712240 allocations=98339 files=16385 bytes=1839207 obsolete=1490
+    ma1771_test.go:95: MA1771 row fixture=flat pair=2 arm=1 ns=20840595 alloc=8530776 allocations=82515 files=16385 bytes=1839207 obsolete=1490
+    ma1771_test.go:95: MA1771 row fixture=flat pair=3 arm=0 ns=25695177 alloc=10712352 allocations=98340 files=16385 bytes=1839207 obsolete=1490
+    ma1771_test.go:95: MA1771 row fixture=flat pair=3 arm=1 ns=20229584 alloc=8530776 allocations=82515 files=16385 bytes=1839207 obsolete=1490
+    ma1771_test.go:95: MA1771 row fixture=flat pair=3 arm=2 ns=14575663 alloc=4565936 allocations=49740 files=16385 bytes=1839207 obsolete=1490
+    ma1771_test.go:95: MA1771 row fixture=flat pair=4 arm=1 ns=23307854 alloc=8522176 allocations=82510 files=16385 bytes=1839207 obsolete=1490
+    ma1771_test.go:95: MA1771 row fixture=flat pair=4 arm=2 ns=17614873 alloc=4565936 allocations=49740 files=16385 bytes=1839207 obsolete=1490
+    ma1771_test.go:95: MA1771 row fixture=flat pair=4 arm=0 ns=25763529 alloc=10712240 allocations=98339 files=16385 bytes=1839207 obsolete=1490
+    ma1771_test.go:95: MA1771 row fixture=flat pair=5 arm=2 ns=14837312 alloc=4574424 allocations=49744 files=16385 bytes=1839207 obsolete=1490
+    ma1771_test.go:95: MA1771 row fixture=flat pair=5 arm=0 ns=24222587 alloc=10712240 allocations=98339 files=16385 bytes=1839207 obsolete=1490
+    ma1771_test.go:95: MA1771 row fixture=flat pair=5 arm=1 ns=22235442 alloc=8530664 allocations=82514 files=16385 bytes=1839207 obsolete=1490
+    ma1771_test.go:95: MA1771 row fixture=flat pair=6 arm=0 ns=28009533 alloc=10712352 allocations=98340 files=16385 bytes=1839207 obsolete=1490
+    ma1771_test.go:95: MA1771 row fixture=flat pair=6 arm=1 ns=21654575 alloc=8530664 allocations=82514 files=16385 bytes=1839207 obsolete=1490
+    ma1771_test.go:95: MA1771 row fixture=flat pair=6 arm=2 ns=14967630 alloc=4565936 allocations=49740 files=16385 bytes=1839207 obsolete=1490
+=== RUN   TestMA1771StableLooseFileAccounting/sharded
+    ma1771_test.go:95: MA1771 row fixture=sharded pair=0 arm=0 ns=29301739 alloc=10917568 allocations=101924 files=16385 bytes=1839212 obsolete=1490
+    ma1771_test.go:95: MA1771 row fixture=sharded pair=0 arm=1 ns=28572077 alloc=9090608 allocations=85541 files=16385 bytes=1839212 obsolete=1490
+    ma1771_test.go:95: MA1771 row fixture=sharded pair=0 arm=2 ns=23084841 alloc=4670568 allocations=53017 files=16385 bytes=1839212 obsolete=1490
+    ma1771_test.go:95: MA1771 row fixture=sharded pair=1 arm=1 ns=27057851 alloc=9074176 allocations=85537 files=16385 bytes=1839212 obsolete=1490
+    ma1771_test.go:95: MA1771 row fixture=sharded pair=1 arm=2 ns=22056448 alloc=4670568 allocations=53017 files=16385 bytes=1839212 obsolete=1490
+    ma1771_test.go:95: MA1771 row fixture=sharded pair=1 arm=0 ns=26641831 alloc=10925784 allocations=101926 files=16385 bytes=1839212 obsolete=1490
+    ma1771_test.go:95: MA1771 row fixture=sharded pair=2 arm=2 ns=20049450 alloc=4687000 allocations=53021 files=16385 bytes=1839212 obsolete=1490
+    ma1771_test.go:95: MA1771 row fixture=sharded pair=2 arm=0 ns=25626427 alloc=10909352 allocations=101922 files=16385 bytes=1839212 obsolete=1490
+    ma1771_test.go:95: MA1771 row fixture=sharded pair=2 arm=1 ns=24707698 alloc=9074176 allocations=85537 files=16385 bytes=1839212 obsolete=1490
+    ma1771_test.go:95: MA1771 row fixture=sharded pair=3 arm=0 ns=25628896 alloc=10909088 allocations=101920 files=16385 bytes=1839212 obsolete=1490
+    ma1771_test.go:95: MA1771 row fixture=sharded pair=3 arm=1 ns=27325575 alloc=9090608 allocations=85541 files=16385 bytes=1839212 obsolete=1490
+    ma1771_test.go:95: MA1771 row fixture=sharded pair=3 arm=2 ns=22637848 alloc=4678784 allocations=53019 files=16385 bytes=1839212 obsolete=1490
+    ma1771_test.go:95: MA1771 row fixture=sharded pair=4 arm=1 ns=30895880 alloc=9074184 allocations=85537 files=16385 bytes=1839212 obsolete=1490
+    ma1771_test.go:95: MA1771 row fixture=sharded pair=4 arm=2 ns=25178908 alloc=4670832 allocations=53019 files=16385 bytes=1839212 obsolete=1490
+    ma1771_test.go:95: MA1771 row fixture=sharded pair=4 arm=0 ns=28518135 alloc=10909088 allocations=101920 files=16385 bytes=1839212 obsolete=1490
+    ma1771_test.go:95: MA1771 row fixture=sharded pair=5 arm=2 ns=20267581 alloc=4678784 allocations=53019 files=16385 bytes=1839212 obsolete=1490
+    ma1771_test.go:95: MA1771 row fixture=sharded pair=5 arm=0 ns=28317568 alloc=10909352 allocations=101922 files=16385 bytes=1839212 obsolete=1490
+    ma1771_test.go:95: MA1771 row fixture=sharded pair=5 arm=1 ns=25935732 alloc=9082392 allocations=85539 files=16385 bytes=1839212 obsolete=1490
+    ma1771_test.go:95: MA1771 row fixture=sharded pair=6 arm=0 ns=26893293 alloc=10909352 allocations=101922 files=16385 bytes=1839212 obsolete=1490
+    ma1771_test.go:95: MA1771 row fixture=sharded pair=6 arm=1 ns=23839412 alloc=9082392 allocations=85539 files=16385 bytes=1839212 obsolete=1490
+    ma1771_test.go:95: MA1771 row fixture=sharded pair=6 arm=2 ns=24006694 alloc=4670568 allocations=53017 files=16385 bytes=1839212 obsolete=1490
+--- PASS: TestMA1771StableLooseFileAccounting (1.55s)
+    --- PASS: TestMA1771StableLooseFileAccounting/small (0.05s)
+    --- PASS: TestMA1771StableLooseFileAccounting/flat (0.78s)
+    --- PASS: TestMA1771StableLooseFileAccounting/sharded (0.72s)
+PASS
