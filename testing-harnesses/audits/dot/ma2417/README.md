@@ -1,0 +1,5 @@
+# MA2417: translate clean multipart method wins to signed local HTTP
+
+The method probes do not show how much remains once ordinary S3 request signing, HTTP handling and XML decoding are included. Use the same loopback server/session, credentials and stable rosters across alternating stock/clean arms. Start with genuine signed bucket/upload initialization; populate larger *typed in-memory metadata only* to reach commercial-scale page shapes without uploading 50 GiB or pretending these are durability/restart tests. Scope: dense and sparse part pages, flat first and late upload pages. Test identical decoded response fields and status through the existing helpers, and independent warmed latency samples. Measure local request time, not WAN, writer concurrency or a production capacity claim.
+
+Run only after the combined MA2414 candidate qualifies. Existing signed restart and concurrent-write correctness remains covered separately; first-page heap and ETag variants are not included here. Pending.

@@ -1,0 +1,18 @@
+=== RUN   TestMA2410PartPagePreservesOrder
+--- PASS: TestMA2410PartPagePreservesOrder (2.21s)
+=== RUN   TestMA2411ExactCursorFilter
+--- PASS: TestMA2411ExactCursorFilter (9.28s)
+=== RUN   TestMultipart_Concurrency_DifferentPartNumbersAllSurvive
+--- PASS: TestMultipart_Concurrency_DifferentPartNumbersAllSurvive (1.43s)
+=== RUN   TestListParts_Pagination_OverwrittenPartNoDuplicate
+--- PASS: TestListParts_Pagination_OverwrittenPartNoDuplicate (0.18s)
+=== RUN   TestListMultipartUploads_Pagination_CommonPrefixBoundary
+=== RUN   TestListMultipartUploads_Pagination_CommonPrefixBoundary/max-uploads-2-page-1
+=== RUN   TestListMultipartUploads_Pagination_CommonPrefixBoundary/max-uploads-2-page-1/page-2-resumes-at-a-z-only
+=== RUN   TestListMultipartUploads_Pagination_CommonPrefixBoundary/max-uploads-1-three-page-walk
+--- PASS: TestListMultipartUploads_Pagination_CommonPrefixBoundary (0.04s)
+    --- PASS: TestListMultipartUploads_Pagination_CommonPrefixBoundary/max-uploads-2-page-1 (0.01s)
+        --- PASS: TestListMultipartUploads_Pagination_CommonPrefixBoundary/max-uploads-2-page-1/page-2-resumes-at-a-z-only (0.00s)
+    --- PASS: TestListMultipartUploads_Pagination_CommonPrefixBoundary/max-uploads-1-three-page-walk (0.01s)
+PASS
+ok  	zeros3	14.309s

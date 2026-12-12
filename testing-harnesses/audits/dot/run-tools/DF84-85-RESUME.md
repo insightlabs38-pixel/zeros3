@@ -38,3 +38,7 @@ Similarly, `python3 ma2390/generate-test.py ma2381/ma2381_test.go ma2390/src/ma2
 
 
 Verified from a fresh temporary directory: all 51 audit artifacts installed directly from the immutable GitHub revision and a second pass verified the existing files. A deliberate local mismatch was refused without replacing the file. The two exact public release archives were separately fetched to a new directory and verified on a second pass. Completed Go experiments were not replayed during this recovery check.
+
+## Later multipart checkpoint
+
+Apply `df84-85-multipart-checkpoint.json` with the same restore helper to recover the later multipart runners, test sources, the two pristine standalone patches and their completed gate receipts. It is anchored at the immutable audit commit recorded inside it. The 42-file extension and the earlier 51-file checkpoint share five entries with identical blob identities; applying both to a new root does not overwrite any file. Do not replace a newer qualified receipt in an existing work root. Independently verified installation and re-verification from the exact local audit source copies; no Go tests ran during this later exercise.
