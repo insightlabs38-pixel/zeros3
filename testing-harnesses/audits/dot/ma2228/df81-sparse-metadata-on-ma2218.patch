@@ -1,0 +1,70 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -51024,6 +51024,44 @@
+ 	return syncDir(s.root)
+ }
+ 
++// On disk, the full primary iterator materializes rows unrelated to the
++// question we ask here: which sealed packs have a live primary manifest?
++// Use individual lookup only when the in-pass manifest set is sparse relative
++// to the existing disk runs. Keep the scan for resident or graph-backed sets.
++func remoteOffloadProbeManifests(st *packState, live *liveSet) bool {
++	if live.g != nil {
++		return false
++	}
++	var rows int64
++	for _, ix := range st.levels {
++		if ix.run != nil {
++			rows += int64(ix.run.run.count)
++		}
++	}
++	return rows > 0 && int64(live.manifests.len()) <= rows/2
++}
++
++func remoteOffloadMetadataPacks(st *packState, live *liveSet) map[string]bool {
++	kept := map[string]bool{}
++	if remoteOffloadProbeManifests(st, live) {
++		for _, sum := range live.manifests.keys {
++			if loc, ok := st.lookup(sum); ok {
++				p := st.packs[loc.pack]
++				if !p.open && loc.codec != packCodecDict && loc.codec != packCodecNativeDict {
++					kept[p.id] = true
++				}
++			}
++		}
++		return kept
++	}
++	for _, u := range packUsagesForState(st, live) {
++		if u.LiveManifestRecords > 0 {
++			kept[u.ID] = true
++		}
++	}
++	return kept
++}
++
+ // remoteOffload uploads the selected local cold packs (see the section
+ // comment for the publication order).
+ func (s *Store) remoteOffload(opt RemoteOffloadOptions) (RemoteOffloadReport, error) {
+@@ -51084,12 +51122,7 @@
+ 	if !rr.OK() {
+ 		return rep, errors.New("remote offload: the live set is incomplete; run verify")
+ 	}
+-	metadata := map[string]bool{}
+-	for _, u := range s.packUsagesLive(rr.liveSet()) {
+-		if u.LiveManifestRecords > 0 {
+-			metadata[u.ID] = true
+-		}
+-	}
++	metadata := remoteOffloadMetadataPacks(s.packSnap(), rr.liveSet())
+ 	if opt.online {
+ 		s.offloadKept = metadata
+ 	}
+@@ -106337,7 +106370,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "bd640ab399191dae23aa41f59e9e97771ee3ae6fd2d50497234a67cd53583254"
++const rgProducerSource = "01844e3ecfa77920d42a8870ce564e774933e878a477208ee0cabd182dea0606"
+ 
+ // END rgProducerSource
+ 
