@@ -1,0 +1,21 @@
+Final validation, frozen tree 500dcad3e (each lane once, non-race, no edits during the runs)
+fast: PASS (106 s) - t1run normal: 2187 selected, 1900 pass, 287 skip, 0 unexpected skips, 0 failing (run 20261212T002312Z-b9f81544dff1)
+affected regression (231 tests: P3, P1C, FB03, B4, DF20/33/36/45/46/47/56/60/70-79, Q60, B5RepeatedSpan, Repack; -count=1 -v):
+  PASS: 200 pass, 31 skip (all env-gated: ZEROS3_DF72_STORE, ZEROS3_P1C_BENCH, ZEROS3_DF26_FULL, ...), 0 fail (133 s)
+authority: FAIL (1181 s) - retire-all lane 2389 selected: 2111 pass, 277 skip, 1 fail (TestB4CrashCutsRecover);
+  native authority suite 120 selected: 109 pass, 11 skip, 0 failing.
+diagnosis: TestB4HelperProcess "maintenance: another pass is running" (zeros3_b4_test.go:559). The DF79 FB03 seam
+  repair (2cc74ec72) made the retire-all commit hook take maintMu.TryLock; a commit retiring while the helper
+  started its pass made maintainOnline return errMaintBusy. Production commits never take maintMu: a seam defect.
+  old seam, hook lane, fresh processes: 6/6 fail.
+repair: maintEpochHook (qualification seam, nil in production) at maintBegin start (before commitMu) and at
+  maintEnd/failed maintBegin. The retire-all seam counts epochs under its per-store retirement mutex: a commit
+  inside an epoch defers its candidates; an epoch starts only after a retirement in progress finished; the seam
+  never touches maintMu.
+retest of the affected cases only (brief: no broad rerun):
+  TestB4CrashCutsRecover hook 0/6 fail; TestFB03_ConcurrentSinksLinearizable hook 0/40 fail (FB03 repair holds);
+  ^(TestB4.*|TestFB03.*|TestDF39.*|TestDF48.*|TestDF49.*|TestDF72.*|TestDF78.*|TestDF79.*|TestDF45ProducerIdentity)$
+    95 selected: native 77 pass / 18 skip / 0 fail; hook 77 pass / 18 skip / 0 fail
+    (hook: DF78 read 36/5/3/1 retired objects; DF79 67 retired chunks, converged in 2 passes)
+  targeted -race (data race on the epoch count), hook lane: FB03, B4InFlight, B4CrashCuts, DF79 x2: PASS, 0 races
+  gofmt, vet, source map (55) and test map (40): PASS; rgProducerSource regenerated (digest only).

@@ -72,7 +72,7 @@ func g1ForTest(t *testing.T) {
 	}
 	old := retiredChunks.Load()
 	g1Install()
-	t.Cleanup(func() { authCommitHook = nil; retiredChunks.Store(old) })
+	t.Cleanup(func() { authCommitHook, maintEpochHook = nil, nil; retiredChunks.Store(old) })
 }
 
 // g1RetiredSet lists the retired chunks of s.

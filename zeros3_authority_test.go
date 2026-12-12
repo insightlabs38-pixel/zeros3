@@ -2798,7 +2798,21 @@ func TestAuthorityPlannerRepGroupsExact(t *testing.T) {
 
 type g1Store struct {
 	mu      sync.Mutex // one retirement at a time per store
-	pending []chunkRef // candidates of commits made while maintenance held maintMu
+	epochs  int        // maintenance epochs open (maintEpochHook), under mu
+	pending []chunkRef // candidates of commits made while an epoch was open
+}
+
+// g1Epoch tracks a store's maintenance epochs. An epoch starts only once a retirement in progress finished
+// (mu), so a pass never marks or pins around a half-done stand-in gc, and never finds maintMu taken by one.
+func g1Epoch(s *Store, begin bool) {
+	st := g1For(s)
+	st.mu.Lock()
+	defer st.mu.Unlock()
+	if begin {
+		st.epochs++
+	} else {
+		st.epochs--
+	}
 }
 
 var g1Stores sync.Map
@@ -2858,7 +2872,7 @@ func g1CDCSpecific(t *testing.T, class string) {
 
 func g1Install() {
 	retiredChunks.Store(&sync.Map{})
-	authCommitHook = g1Hook
+	authCommitHook, maintEpochHook = g1Hook, g1Epoch
 	if os.Getenv("ZEROS3_G1_STACKS") != "" {
 		retiredNote = g1NoteStack
 	}
@@ -3005,18 +3019,17 @@ func g1Retire(s *Store, man manifestV1) error {
 	if !s.authClosureHeld(sha, nil) {
 		return nil // as production reclaim: a body that cannot be served leaves the chunks as roots
 	}
-	// Production reclaims only inside a maintenance operation, which holds maintMu, and an online pass never
-	// reclaims a chunk it pinned or revived. A gc "right after the commit" therefore cannot run while a pass
-	// holds maintMu: the candidates wait for the first commit after it and are judged by reachability then.
-	// Retiring during the pass hid chunks the pass had already decided to keep, and its final availability
-	// check failed (FB03 in the retire-all lane; DF79).
+	// Production reclaims only inside a maintenance epoch, and an online pass never reclaims a chunk it pinned
+	// or revived. A gc "right after the commit" therefore cannot run inside an epoch: the candidates wait for
+	// the first commit after it and are judged by reachability then. Retiring during the pass hid chunks the
+	// pass had already decided to keep, and its final availability check failed (FB03 in the retire-all lane).
+	// The stand-in never takes maintMu: a commit must not make a pass report another one running (DF79).
 	st := g1For(s) // the caller holds st.mu
 	cand := append(st.pending, man.Chunks...)
-	if !s.maintMu.TryLock() {
+	if st.epochs > 0 {
 		st.pending = cand
 		return nil
 	}
-	defer s.maintMu.Unlock()
 	st.pending = nil
 	_, err = g1RetireUnreachable(s, cand)
 	return err

@@ -117,36 +117,36 @@ import (
 //    40670    Pack reclamation and repacking (`zeros3 repack`)
 //    42765    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
 //    43225    Online maintenance: epochs, pins, live GC and repack (B4)
-//    46021    Optimization scheduling: dirty families, bounded slices (DF27)
-//    46533    Physical tiers: status and pack movement (`zeros3 tier`)
-//    47046    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    48258    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    51688    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    54211    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    55169    Delta sync client, credentials, and parallel transfer
-//    58453    Bulk logical-chunk transport (v2)
-//    59367    Recursive directory sync
-//    59672    Remote replication (`zeros3 replicate`)
-//    60783    Peer-assisted corruption repair (`zeros3 repair`)
-//    61485    Namespace (prefix/bucket) replication
-//    63524    Copy-on-write namespace fork (`zeros3 fork`)
-//    63732    Snapshots and restore
-//    65224    Structural diff and inspect (introspection)
-//    67844    Portable snapshot bundles (`zeros3 bundle`)
-//    69095    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    69967    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//    89220    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   100659    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   107558    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   108644    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   109777    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   110953    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   111897    Verified decoded-window cache (B9)
-//   114183    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   115473    Windowed and estimated similarity deltas (extracted dcore)
-//   117554    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   125675    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   131947    CLI dispatch, HTTP server/startup, and main
+//    46032    Optimization scheduling: dirty families, bounded slices (DF27)
+//    46544    Physical tiers: status and pack movement (`zeros3 tier`)
+//    47057    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    48269    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    51699    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    54222    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    55180    Delta sync client, credentials, and parallel transfer
+//    58464    Bulk logical-chunk transport (v2)
+//    59378    Recursive directory sync
+//    59683    Remote replication (`zeros3 replicate`)
+//    60794    Peer-assisted corruption repair (`zeros3 repair`)
+//    61496    Namespace (prefix/bucket) replication
+//    63535    Copy-on-write namespace fork (`zeros3 fork`)
+//    63743    Snapshots and restore
+//    65235    Structural diff and inspect (introspection)
+//    67855    Portable snapshot bundles (`zeros3 bundle`)
+//    69106    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    69978    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//    89236    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   100675    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   107574    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   108660    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   109793    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   110969    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   111913    Verified decoded-window cache (B9)
+//   114199    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   115489    Windowed and estimated similarity deltas (extracted dcore)
+//   117570    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   125691    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   131963    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -43625,10 +43625,18 @@ func (s *Store) tryReaderLease() *storeLock {
 // maintBegin installs a new epoch and captures its mark. commitMu makes the
 // journal end and the applied namespace agree; neither lock is held beyond the
 // O(1) view acquisition and the copy of the multipart part lists.
-func (s *Store) maintBegin() (*maintEpoch, error) {
+func (s *Store) maintBegin() (ep *maintEpoch, err error) {
+	if h := maintEpochHook; h != nil {
+		h(s, true)
+		defer func() {
+			if err != nil {
+				h(s, false)
+			}
+		}()
+	}
 	// Events are read before T0: a file an uncounted event wrote is older than T0.
 	events := s.maintEvents.Load()
-	ep := &maintEpoch{t0: time.Now(), packs0: map[[2]string]bool{}}
+	ep = &maintEpoch{t0: time.Now(), packs0: map[[2]string]bool{}}
 	ep.idle = maintIdleKey{events: events, at: ep.t0, policy: s.tierPolicyStamp()}
 	s.commitMu.Lock()
 	defer s.commitMu.Unlock()
@@ -43665,6 +43673,9 @@ func (s *Store) maintBegin() (*maintEpoch, error) {
 // the epoch; pins stop being recorded.
 func (s *Store) maintEnd(ep *maintEpoch) {
 	s.maint.CompareAndSwap(ep, nil)
+	if h := maintEpochHook; h != nil {
+		defer h(s, false)
+	}
 	if ep.release != nil {
 		ep.release()
 		ep.release = nil
@@ -76899,6 +76910,11 @@ func (s *Store) repManifestLive(bucket, key, uuid string) bool {
 // authCommitHook is a qualification seam, nil in production: it runs after a manifest became visible.
 var authCommitHook func(*Store, manifestV1)
 
+// maintEpochHook is a qualification seam, nil in production: it runs as maintBegin starts (begin, before any
+// lock maintBegin takes) and as the epoch ends (maintEnd, or maintBegin failing), so a seam standing in for
+// reclamation can keep it out of an epoch, as production reclaims only inside one (DF79).
+var maintEpochHook func(s *Store, begin bool)
+
 // repAfterCommit schedules the representation of a manifest the namespace now
 // names. It never blocks the caller and never fails the request: a full queue
 // drops the build (the object stays CDC-only).
@@ -105900,7 +105916,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "ac4cdabccb38b41c756fc1e07afda347bb6c4a739e694e65b00bc84ad9cadb5a"
+const rgProducerSource = "1f22c2ed799a891ce982ca1ca1291701b654ff65c1ce12182f549619663dda5e"
 
 // END rgProducerSource
 
