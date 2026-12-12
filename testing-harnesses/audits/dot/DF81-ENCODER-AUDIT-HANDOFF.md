@@ -71,3 +71,8 @@ Check exact packed bytes and decode before comparing optimizer time.
   backing stays close to the soft budget under the constructed
   pressure case, exact signed and evicted-frame replay pass. Use for
   memory accounting, not as a blanket latency optimization.
+- [MA2084](MA2084) contains the tested read-side portfolio with one source
+  stamp. Under the constructed pressure test, [MA2082](MA2082) measured
+  26.1→8.9 MiB additional live Go heap. [MA2081](MA2081) measured extra
+  reverse-sweep CPU from re-decodes; ordinary signed [MA2080](MA2080)
+  showed unchanged admission counts and noisy timing.
