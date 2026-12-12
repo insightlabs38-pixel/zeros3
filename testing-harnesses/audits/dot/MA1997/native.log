@@ -1,0 +1,28 @@
+=== RUN   TestMA1997ParsedRemoteIndexCacheReplay
+    ma1997_test.go:117: MA1997 row n=32 rep=0 next=false touches=32768 parsed_bytes=94016 cpu_ns=6559000 alloc=0 member_proof=1048576
+    ma1997_test.go:117: MA1997 row n=32 rep=0 next=true touches=32768 parsed_bytes=94016 cpu_ns=1117000 alloc=0 member_proof=1048576
+    ma1997_test.go:117: MA1997 row n=32 rep=1 next=true touches=32768 parsed_bytes=94016 cpu_ns=1113000 alloc=0 member_proof=1048576
+    ma1997_test.go:117: MA1997 row n=32 rep=1 next=false touches=32768 parsed_bytes=94016 cpu_ns=6340000 alloc=0 member_proof=1048576
+    ma1997_test.go:117: MA1997 row n=32 rep=2 next=false touches=32768 parsed_bytes=94016 cpu_ns=7821000 alloc=0 member_proof=1048576
+    ma1997_test.go:117: MA1997 row n=32 rep=2 next=true touches=32768 parsed_bytes=94016 cpu_ns=1144000 alloc=0 member_proof=1048576
+    ma1997_test.go:117: MA1997 row n=32 rep=3 next=true touches=32768 parsed_bytes=94016 cpu_ns=1221000 alloc=0 member_proof=1048576
+    ma1997_test.go:117: MA1997 row n=32 rep=3 next=false touches=32768 parsed_bytes=94016 cpu_ns=6470000 alloc=0 member_proof=1048576
+    ma1997_test.go:117: MA1997 row n=512 rep=0 next=false touches=32768 parsed_bytes=1483456 cpu_ns=60525000 alloc=0 member_proof=1048576
+    ma1997_test.go:117: MA1997 row n=512 rep=0 next=true touches=32768 parsed_bytes=1483456 cpu_ns=1462000 alloc=0 member_proof=1048576
+    ma1997_test.go:117: MA1997 row n=512 rep=1 next=true touches=32768 parsed_bytes=1483456 cpu_ns=1809000 alloc=0 member_proof=1048576
+    ma1997_test.go:117: MA1997 row n=512 rep=1 next=false touches=32768 parsed_bytes=1483456 cpu_ns=64379000 alloc=0 member_proof=1048576
+    ma1997_test.go:117: MA1997 row n=512 rep=2 next=false touches=32768 parsed_bytes=1483456 cpu_ns=63034000 alloc=0 member_proof=1048576
+    ma1997_test.go:117: MA1997 row n=512 rep=2 next=true touches=32768 parsed_bytes=1483456 cpu_ns=1442000 alloc=0 member_proof=1048576
+    ma1997_test.go:117: MA1997 row n=512 rep=3 next=true touches=32768 parsed_bytes=1483456 cpu_ns=1637000 alloc=0 member_proof=1048576
+    ma1997_test.go:117: MA1997 row n=512 rep=3 next=false touches=32768 parsed_bytes=1483456 cpu_ns=67617000 alloc=0 member_proof=1048576
+    ma1997_test.go:117: MA1997 row n=4096 rep=0 next=false touches=32768 parsed_bytes=11858128 cpu_ns=455717000 alloc=0 member_proof=1048576
+    ma1997_test.go:117: MA1997 row n=4096 rep=0 next=true touches=32768 parsed_bytes=11858128 cpu_ns=2736000 alloc=0 member_proof=1048576
+    ma1997_test.go:117: MA1997 row n=4096 rep=1 next=true touches=32768 parsed_bytes=11858128 cpu_ns=2167000 alloc=0 member_proof=1048576
+    ma1997_test.go:117: MA1997 row n=4096 rep=1 next=false touches=32768 parsed_bytes=11858128 cpu_ns=789339000 alloc=0 member_proof=1048576
+    ma1997_test.go:117: MA1997 row n=4096 rep=2 next=false touches=32768 parsed_bytes=11858128 cpu_ns=470946000 alloc=0 member_proof=1048576
+    ma1997_test.go:117: MA1997 row n=4096 rep=2 next=true touches=32768 parsed_bytes=11858128 cpu_ns=2651000 alloc=0 member_proof=1048576
+    ma1997_test.go:117: MA1997 row n=4096 rep=3 next=true touches=32768 parsed_bytes=11858128 cpu_ns=2895000 alloc=0 member_proof=1048576
+    ma1997_test.go:117: MA1997 row n=4096 rep=3 next=false touches=32768 parsed_bytes=11858128 cpu_ns=483469000 alloc=0 member_proof=1048576
+--- PASS: TestMA1997ParsedRemoteIndexCacheReplay (3.26s)
+PASS
+ok  	zeros3	3.270s
