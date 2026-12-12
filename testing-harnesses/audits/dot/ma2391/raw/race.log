@@ -1,0 +1,9 @@
+=== RUN   TestDF23DiskCacheRestart
+    zeros3_df23_test.go:509: cold: 3 GETs, 2420006 bytes; warm restart: 149 disk hits, 0 GETs
+--- PASS: TestDF23DiskCacheRestart (0.93s)
+=== RUN   TestDF85SmallPackMerge
+--- PASS: TestDF85SmallPackMerge (1.52s)
+=== RUN   TestDF85MergeRunSelection
+--- PASS: TestDF85MergeRunSelection (0.00s)
+PASS
+ok  	zeros3	3.467s

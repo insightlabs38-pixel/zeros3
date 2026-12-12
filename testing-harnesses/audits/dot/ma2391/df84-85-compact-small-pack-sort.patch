@@ -1,0 +1,66 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -46289,6 +46289,7 @@
+ 
+ // maintMergeSmall adds to sel a merge run of small (see above), if a tier
+ // holds at least smallMergeFanIn packs of it not already selected.
++
+ func maintMergeSmall(st *packState, small, sel []packUsage, rep *MaintReport) []packUsage {
+ 	if len(small) < smallMergeFanIn {
+ 		return sel
+@@ -46308,26 +46309,33 @@
+ 		if len(us) < smallMergeFanIn {
+ 			continue
+ 		}
+-		at := make(map[int32]time.Time, len(us))
+-		for _, u := range us {
+-			if fi, err := os.Stat(st.packs[u.idx].path); err == nil {
+-				at[u.idx] = fi.ModTime()
++
++		type dated struct {
++			pos int
++			at  time.Time
++		}
++		order := make([]dated, len(us))
++		for i, u := range us {
++			order[i].pos = i
++			if fi, e := os.Stat(st.packs[u.idx].path); e == nil {
++				order[i].at = fi.ModTime()
+ 			}
+ 		}
+-		slices.SortStableFunc(us, func(a, b packUsage) int {
+-			return cmp.Or(at[a.idx].Compare(at[b.idx]), cmp.Compare(a.ID, b.ID))
++		slices.SortStableFunc(order, func(a, b dated) int {
++			return cmp.Or(a.at.Compare(b.at), cmp.Compare(us[a.pos].ID, us[b.pos].ID))
+ 		})
+ 		best, bestBytes := 0, int64(math.MaxInt64)
+-		for i := 0; i+smallMergeFanIn <= len(us); i++ {
+-			var b int64
+-			for _, u := range us[i : i+smallMergeFanIn] {
+-				b += u.Size
++		for i := 0; i+smallMergeFanIn <= len(order); i++ {
++			var bytes int64
++			for _, d := range order[i : i+smallMergeFanIn] {
++				bytes += us[d.pos].Size
+ 			}
+-			if b < bestBytes {
+-				best, bestBytes = i, b
++			if bytes < bestBytes {
++				best, bestBytes = i, bytes
+ 			}
+ 		}
+-		for _, u := range us[best : best+smallMergeFanIn] {
++		for _, d := range order[best : best+smallMergeFanIn] {
++			u := us[d.pos]
+ 			u.gain = max(u.gain, u.Reclaimable+segPackCost)
+ 			u.optional = true
+ 			sel = append(sel, u)
+@@ -108120,7 +108128,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "ba57d49a624e83377ba3bf23aaeb125304329ba4b826f3c2e29f0de0576eb11d"
++const rgProducerSource = "9db3520ea4b50dba228f5d0417cf29de964d0e9c9a659055b08cf2bf23ff0191"
+ 
+ // END rgProducerSource
+ 
