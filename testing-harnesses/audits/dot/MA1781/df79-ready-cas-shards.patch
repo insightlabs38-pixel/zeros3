@@ -1,0 +1,33 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -1271,6 +1271,21 @@
+ // entry may not be durable yet. It returns the directories it created so a
+ // failed publication can remove them again.
+ func (s *Store) casEnsureShardDirs(files []casStaged) (created []string, err error) {
++	// Readiness remains advisory: casPublishClaimed still repairs a stale path
++	// after a failed rename. The slow path retains all claims and fsyncs.
++	if !pubAblate.noDirCache {
++		allReady := true
++		for _, f := range files {
++			a, b := f.sum[0], f.sum[1]
++			if !s.aaReady(a) || !s.bbReady(a, b) {
++				allReady = false
++				break
++			}
++		}
++		if allReady {
++			return nil, nil
++		}
++	}
+ 	chunks := filepath.Join(s.root, "chunks")
+ 	aaDir := func(a byte) string { return filepath.Join(chunks, fmt.Sprintf("%02x", a)) }
+ 	bbDir := func(a, b byte) string { return filepath.Join(aaDir(a), fmt.Sprintf("%02x", b)) }
+@@ -105916,7 +105931,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1f22c2ed799a891ce982ca1ca1291701b654ff65c1ce12182f549619663dda5e"
++const rgProducerSource = "b3eafa0791b43faa4fe67c02d6193c453ae0ad1ce86807de09e4464c389fe99c"
+ 
+ // END rgProducerSource
+ 

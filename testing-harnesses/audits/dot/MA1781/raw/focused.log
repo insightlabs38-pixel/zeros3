@@ -1,0 +1,46 @@
+=== RUN   TestDF20OnlineCompactionShardReadiness
+--- PASS: TestDF20OnlineCompactionShardReadiness (0.00s)
+=== RUN   TestDF45ProducerIdentity
+--- PASS: TestDF45ProducerIdentity (4.08s)
+=== RUN   TestP1B_StaleShardCacheRecovers
+--- PASS: TestP1B_StaleShardCacheRecovers (0.00s)
+=== RUN   TestP1B_ShardDirsCreatedOnceUnderConcurrency
+--- PASS: TestP1B_ShardDirsCreatedOnceUnderConcurrency (0.19s)
+=== RUN   TestCAS_ChunkPathMatchesSHA256
+--- PASS: TestCAS_ChunkPathMatchesSHA256 (0.00s)
+=== RUN   TestCASBatch_PublicationBarrier
+--- PASS: TestCASBatch_PublicationBarrier (0.00s)
+=== RUN   TestCASBatch_FlushFailureLeavesNothingPublished
+=== RUN   TestCASBatch_FlushFailureLeavesNothingPublished/directory_cannot_be_created
+=== RUN   TestCASBatch_FlushFailureLeavesNothingPublished/rename_fails_after_earlier_renames
+--- PASS: TestCASBatch_FlushFailureLeavesNothingPublished (0.00s)
+=== RUN   TestCASBatch_ConcurrentWritersOfOneDigest
+=== RUN   TestCASBatch_ConcurrentWritersOfOneDigest/another_writer_publishes_first
+=== RUN   TestCASBatch_ConcurrentWritersOfOneDigest/two_batches_stage_the_same_chunks
+--- PASS: TestCASBatch_ConcurrentWritersOfOneDigest (0.01s)
+=== RUN   TestCASBatch_ExistingChunksInAnyTierStageNothing
+--- PASS: TestCASBatch_ExistingChunksInAnyTierStageNothing (0.04s)
+=== RUN   TestCASBatch_InterruptionMatrix
+=== RUN   TestCASBatch_InterruptionMatrix/cas-after-stage#5
+=== RUN   TestCASBatch_InterruptionMatrix/cas-before-stage-sync#1
+=== RUN   TestCASBatch_InterruptionMatrix/cas-after-stage-sync#1
+=== RUN   TestCASBatch_InterruptionMatrix/cas-before-rename#1
+=== RUN   TestCASBatch_InterruptionMatrix/cas-after-first-rename#1
+=== RUN   TestCASBatch_InterruptionMatrix/cas-before-dir-sync#1
+=== RUN   TestCASBatch_InterruptionMatrix/cas-after-dir-sync#1
+=== RUN   TestCASBatch_InterruptionMatrix/cas-after-flush#1
+=== RUN   TestCASBatch_InterruptionMatrix/cas-after-flush#2
+=== RUN   TestCASBatch_InterruptionMatrix/after-chunks-published#1
+--- PASS: TestCASBatch_InterruptionMatrix (3.30s)
+    --- PASS: TestCASBatch_InterruptionMatrix/cas-after-stage#5 (0.20s)
+    --- PASS: TestCASBatch_InterruptionMatrix/cas-before-stage-sync#1 (0.26s)
+    --- PASS: TestCASBatch_InterruptionMatrix/cas-after-stage-sync#1 (0.25s)
+    --- PASS: TestCASBatch_InterruptionMatrix/cas-before-rename#1 (0.34s)
+    --- PASS: TestCASBatch_InterruptionMatrix/cas-after-first-rename#1 (0.30s)
+    --- PASS: TestCASBatch_InterruptionMatrix/cas-before-dir-sync#1 (0.38s)
+    --- PASS: TestCASBatch_InterruptionMatrix/cas-after-dir-sync#1 (0.54s)
+    --- PASS: TestCASBatch_InterruptionMatrix/cas-after-flush#1 (0.30s)
+    --- PASS: TestCASBatch_InterruptionMatrix/cas-after-flush#2 (0.40s)
+    --- PASS: TestCASBatch_InterruptionMatrix/after-chunks-published#1 (0.31s)
+PASS
+ok  	zeros3	7.648s
