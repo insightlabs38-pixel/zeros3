@@ -1,0 +1,6 @@
+# MA2457: larger no-representation full deep Verify holdouts
+
+Re-use the exact MA2455 DF87 preview experiment. Grow the actual native namespace to 32,768 small shared-payload objects and separately 16,384 small distinct-payload objects. Within each fresh local store rotate stock, duplicated stock (A/A), and selected-root verify. Compare every complete JSON report and exact count, and separate whole elapsed/allocated bytes from the representation phase. This tests whether the qualified job-selection effect grows usefully without inferring production scale from synthetic scheduler-only jobs. No branch merge or remote workload.
+
+## Result
+All 18 full Verify reports matched exactly. In the 32,768-object shared-body store, the representation phase fell 7.26 ms→0.039 ms and whole allocated bytes 87.80→83.85 MB. Against the other stock lane, whole elapsed medians were only 111.16→109.11 ms; A/A alone differed roughly 10% in paired timing, so no broad wall-time claim here. In the 16,384 distinct-body store, that phase fell 3.13 ms→0.030 ms and whole allocations 52.54→50.69 MB; the candidate ran faster than both stock elapsed medians (73.94 vs 76.67 and 81.32 ms) with only three repetitions. These holdouts confirm whole allocation savings of 3.5–4.5%, not the much larger isolated-phase allocation ratio. No foreground, WAN or active-branch merge claims.

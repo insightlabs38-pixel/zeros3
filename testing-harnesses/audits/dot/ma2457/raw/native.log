@@ -1,0 +1,26 @@
+=== RUN   TestMA2457LargerDeepVerifySelection
+=== RUN   TestMA2457LargerDeepVerifySelection/shared
+    ma2457_test.go:58: MA2457 row shape=shared rep=0 mode=0 refs=32768 total_ns=119359431 rep_ns=7332969 allocated=87800952
+    ma2457_test.go:58: MA2457 row shape=shared rep=0 mode=1 refs=32768 total_ns=117135859 rep_ns=8404900 allocated=87801672
+    ma2457_test.go:58: MA2457 row shape=shared rep=0 mode=2 refs=32768 total_ns=108559572 rep_ns=27301 allocated=83848720
+    ma2457_test.go:58: MA2457 row shape=shared rep=1 mode=1 refs=32768 total_ns=111157619 rep_ns=6723063 allocated=87800488
+    ma2457_test.go:58: MA2457 row shape=shared rep=1 mode=2 refs=32768 total_ns=110177421 rep_ns=44446 allocated=83848736
+    ma2457_test.go:58: MA2457 row shape=shared rep=1 mode=0 refs=32768 total_ns=123494655 rep_ns=7259075 allocated=87800488
+    ma2457_test.go:58: MA2457 row shape=shared rep=2 mode=2 refs=32768 total_ns=109106836 rep_ns=39068 allocated=83848720
+    ma2457_test.go:58: MA2457 row shape=shared rep=2 mode=0 refs=32768 total_ns=603454857 rep_ns=6826462 allocated=87803448
+    ma2457_test.go:58: MA2457 row shape=shared rep=2 mode=1 refs=32768 total_ns=108868325 rep_ns=10453170 allocated=87800472
+=== RUN   TestMA2457LargerDeepVerifySelection/distinct
+    ma2457_test.go:58: MA2457 row shape=distinct rep=0 mode=0 refs=16384 total_ns=97801984 rep_ns=3131899 allocated=52536424
+    ma2457_test.go:58: MA2457 row shape=distinct rep=0 mode=1 refs=16384 total_ns=86789352 rep_ns=4617268 allocated=52536624
+    ma2457_test.go:58: MA2457 row shape=distinct rep=0 mode=2 refs=16384 total_ns=73939937 rep_ns=24307 allocated=50689736
+    ma2457_test.go:58: MA2457 row shape=distinct rep=1 mode=1 refs=16384 total_ns=78912886 rep_ns=5365064 allocated=52535720
+    ma2457_test.go:58: MA2457 row shape=distinct rep=1 mode=2 refs=16384 total_ns=85052327 rep_ns=29785 allocated=50690216
+    ma2457_test.go:58: MA2457 row shape=distinct rep=1 mode=0 refs=16384 total_ns=72662424 rep_ns=3032851 allocated=52536144
+    ma2457_test.go:58: MA2457 row shape=distinct rep=2 mode=2 refs=16384 total_ns=66735083 rep_ns=30426 allocated=50689304
+    ma2457_test.go:58: MA2457 row shape=distinct rep=2 mode=0 refs=16384 total_ns=76666619 rep_ns=3787007 allocated=52536144
+    ma2457_test.go:58: MA2457 row shape=distinct rep=2 mode=1 refs=16384 total_ns=81315034 rep_ns=3988919 allocated=52536640
+--- PASS: TestMA2457LargerDeepVerifySelection (3.49s)
+    --- PASS: TestMA2457LargerDeepVerifySelection/shared (2.27s)
+    --- PASS: TestMA2457LargerDeepVerifySelection/distinct (1.22s)
+PASS
+ok  	zeros3	3.504s
