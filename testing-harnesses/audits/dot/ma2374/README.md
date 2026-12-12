@@ -1,0 +1,3 @@
+# MA2374: pipelined range prefetch should match the units it actually reads
+
+The pipelined reader plans and decodes complete verified records, then slices its boundary chunks for the HTTP response. The shared serial prefetch planner still asks for partial restartable spans at its range boundaries. This probe changes only the pipelined caller to prefetch full record extents, holding the MA2370 branch-order change constant. Compare large unaligned signed ranges, aligned whole pipelined controls, the same large range with one worker (serial), and 4 KiB serial. Count true pipeline starts, actual prefetch boundary lookups, backend bytes and GETs. No inference from range length without observed path activation; no patch selected before repeatable results.

@@ -1,0 +1,22 @@
+=== RUN   TestMA2369DictionarySidecarAdmission
+2026/12/12 15:58:06 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 15:58:06 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 15:58:06 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 15:58:06 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 15:58:09 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 15:58:09 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestMA2369DictionarySidecarAdmission/return-to-spans
+    ma2369_test.go:115: MA2369 trace scenario=return-to-spans admit=true hot=192 whole=768 charge=105844 budget=40644096 verify_parses=768 return_parses=192 slots=384 charged=40644096
+    ma2369_test.go:115: MA2369 trace scenario=return-to-spans admit=false hot=192 whole=768 charge=105844 budget=40644096 verify_parses=768 return_parses=0 slots=192 charged=20322048
+=== RUN   TestMA2369DictionarySidecarAdmission/convert-recent-whole-to-spans
+    ma2369_test.go:115: MA2369 trace scenario=convert-recent-whole-to-spans admit=true hot=192 whole=768 charge=105844 budget=40644096 verify_parses=768 return_parses=0 slots=384 charged=40644096
+    ma2369_test.go:115: MA2369 trace scenario=convert-recent-whole-to-spans admit=false hot=192 whole=768 charge=105844 budget=40644096 verify_parses=768 return_parses=192 slots=384 charged=40644096
+=== RUN   TestMA2369DictionarySidecarAdmission/all-fit
+    ma2369_test.go:115: MA2369 trace scenario=all-fit admit=true hot=192 whole=768 charge=105844 budget=101610240 verify_parses=768 return_parses=0 slots=960 charged=101610240
+    ma2369_test.go:115: MA2369 trace scenario=all-fit admit=false hot=192 whole=768 charge=105844 budget=101610240 verify_parses=768 return_parses=0 slots=192 charged=20322048
+--- PASS: TestMA2369DictionarySidecarAdmission (4.26s)
+    --- PASS: TestMA2369DictionarySidecarAdmission/return-to-spans (0.35s)
+    --- PASS: TestMA2369DictionarySidecarAdmission/convert-recent-whole-to-spans (0.33s)
+    --- PASS: TestMA2369DictionarySidecarAdmission/all-fit (0.69s)
+PASS
+ok  	zeros3	4.276s
