@@ -1,0 +1,10 @@
+=== RUN   TestMA2065PublishedDictionaryShapes
+    ma2065_test.go:93: MA2065 row family=curl one_window=false frames=33 primed=24 dict_bytes=786432 segments=[0 18 0 2 3 1 0 0 0 0 0 0 0 0 0 0 0] grown_allocs=37 grown_capacity=982272 exact_capacity=786432
+    ma2065_test.go:93: MA2065 row family=curl one_window=true frames=33 primed=24 dict_bytes=786432 segments=[0 24 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] grown_allocs=24 grown_capacity=786432 exact_capacity=786432
+    ma2065_test.go:93: MA2065 row family=nginx one_window=false frames=16 primed=2 dict_bytes=65536 segments=[0 1 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0] grown_allocs=3 grown_capacity=98304 exact_capacity=65536
+    ma2065_test.go:93: MA2065 row family=nginx one_window=true frames=16 primed=2 dict_bytes=65536 segments=[0 2 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] grown_allocs=2 grown_capacity=65536 exact_capacity=65536
+    ma2065_test.go:93: MA2065 row family=zstd one_window=false frames=46 primed=32 dict_bytes=961461 segments=[0 20 5 0 1 0 1 1 4 0 0 0 0 0 0 0 0] grown_allocs=66 grown_capacity=1579520 exact_capacity=961461
+    ma2065_test.go:93: MA2065 row family=zstd one_window=true frames=46 primed=32 dict_bytes=1048191 segments=[0 32 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0] grown_allocs=32 grown_capacity=1048576 exact_capacity=1048191
+--- PASS: TestMA2065PublishedDictionaryShapes (1.16s)
+PASS
+ok  	zeros3	1.166s

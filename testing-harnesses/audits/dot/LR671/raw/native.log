@@ -1,0 +1,43 @@
+=== RUN   TestLR671NewPathsHistoricalBeforeSameRelease
+    lr671_test.go:69: LR671 panel curl available=16 selected=16
+    lr671_test.go:109: LR671 no shortlist family=curl path="lib/sendf.h"
+    lr671_test.go:159: LR671 row family=curl path="lib/curl_addrinfo.c" bytes=16585 independent=4818 baseline=4360 base_release=3 hist_first=4238 hist_base_release=1 num_baseline=4 num_hist=4
+    lr671_test.go:159: LR671 row family=curl path="tests/unit/unit1658.c" bytes=16601 independent=3317 baseline=3317 base_release=-1 hist_first=3317 hist_base_release=-1 num_baseline=4 num_hist=4
+    lr671_test.go:159: LR671 row family=curl path="tests/libtest/cli_hx_download.c" bytes=16722 independent=4578 baseline=3370 base_release=2 hist_first=3370 hist_base_release=2 num_baseline=4 num_hist=4
+    lr671_test.go:159: LR671 row family=curl path="lib/cshutdn.c" bytes=16910 independent=4384 baseline=3122 base_release=2 hist_first=3122 hist_base_release=2 num_baseline=4 num_hist=4
+    lr671_test.go:109: LR671 no shortlist family=curl path="docs/cmdline-opts/write-out.md"
+    lr671_test.go:159: LR671 row family=curl path="tests/server/dnsd.c" bytes=17668 independent=5460 baseline=4012 base_release=3 hist_first=4408 hist_base_release=1 num_baseline=4 num_hist=4
+    lr671_test.go:109: LR671 no shortlist family=curl path="docs/VULN-DISCLOSURE-POLICY.md"
+    lr671_test.go:159: LR671 row family=curl path="lib/curl_trc.c" bytes=19025 independent=4274 baseline=4267 base_release=2 hist_first=4267 hist_base_release=2 num_baseline=4 num_hist=4
+    lr671_test.go:159: LR671 row family=curl path="lib/multi_ev.c" bytes=19999 independent=5208 baseline=5208 base_release=-1 hist_first=5208 hist_base_release=-1 num_baseline=4 num_hist=4
+    lr671_test.go:159: LR671 row family=curl path="lib/select.c" bytes=20675 independent=5237 baseline=5052 base_release=2 hist_first=5052 hist_base_release=2 num_baseline=4 num_hist=4
+    lr671_test.go:159: LR671 row family=curl path="lib/asyn-thrdd.c" bytes=21827 independent=5820 baseline=4593 base_release=2 hist_first=4593 hist_base_release=2 num_baseline=4 num_hist=4
+    lr671_test.go:159: LR671 row family=curl path="tests/libtest/first.h" bytes=21947 independent=4191 baseline=1900 base_release=2 hist_first=1900 hist_base_release=2 num_baseline=4 num_hist=4
+    lr671_test.go:159: LR671 row family=curl path="lib/cf-ip-happy.c" bytes=28286 independent=7168 baseline=5382 base_release=2 hist_first=5382 hist_base_release=2 num_baseline=4 num_hist=4
+    lr671_test.go:159: LR671 row family=curl path="docs/tests/FILEFORMAT.md" bytes=29679 independent=10016 baseline=1353 base_release=2 hist_first=1353 hist_base_release=2 num_baseline=4 num_hist=4
+    lr671_test.go:159: LR671 row family=curl path="src/config2setopts.c" bytes=35830 independent=9153 baseline=4402 base_release=2 hist_first=4402 hist_base_release=2 num_baseline=4 num_hist=4
+    lr671_test.go:69: LR671 panel nginx available=17 selected=17
+    lr671_test.go:159: LR671 row family=nginx path="src/event/quic/ngx_event_quic_openssl_compat.c" bytes=16949 independent=3882 baseline=3882 base_release=-1 hist_first=3882 hist_base_release=-1 num_baseline=4 num_hist=4
+    lr671_test.go:159: LR671 row family=nginx path="src/event/quic/ngx_event_quic_bpf.c" bytes=17034 independent=3924 baseline=3924 base_release=-1 hist_first=3924 hist_base_release=-1 num_baseline=4 num_hist=4
+    lr671_test.go:159: LR671 row family=nginx path="src/event/quic/ngx_event_quic_frames.c" bytes=20670 independent=4297 baseline=4297 base_release=-1 hist_first=4297 hist_base_release=-1 num_baseline=4 num_hist=4
+    lr671_test.go:159: LR671 row family=nginx path="src/http/v3/ngx_http_v3_table.c" bytes=22668 independent=4059 baseline=4059 base_release=-1 hist_first=4059 hist_base_release=-1 num_baseline=4 num_hist=4
+    lr671_test.go:159: LR671 row family=nginx path="src/http/v3/ngx_http_v3_filter_module.c" bytes=25907 independent=4214 baseline=3799 base_release=1 hist_first=3799 hist_base_release=1 num_baseline=4 num_hist=4
+    lr671_test.go:159: LR671 row family=nginx path="src/event/quic/ngx_event_quic_migration.c" bytes=25964 independent=5584 baseline=5584 base_release=-1 hist_first=5584 hist_base_release=-1 num_baseline=4 num_hist=4
+    lr671_test.go:159: LR671 row family=nginx path="src/event/ngx_event_openssl_cache.c" bytes=27155 independent=5411 baseline=5411 base_release=-1 hist_first=5411 hist_base_release=-1 num_baseline=4 num_hist=4
+    lr671_test.go:159: LR671 row family=nginx path="src/http/modules/ngx_http_upstream_zone_module.c" bytes=28974 independent=5157 baseline=1034 base_release=3 hist_first=5157 hist_base_release=-1 num_baseline=4 num_hist=4
+    lr671_test.go:159: LR671 row family=nginx path="src/stream/ngx_stream_upstream_zone_module.c" bytes=29173 independent=5144 baseline=996 base_release=3 hist_first=5144 hist_base_release=-1 num_baseline=4 num_hist=4
+    lr671_test.go:159: LR671 row family=nginx path="src/event/quic/ngx_event_quic_protection.c" bytes=33480 independent=6723 baseline=6723 base_release=-1 hist_first=6723 hist_base_release=-1 num_baseline=4 num_hist=4
+    lr671_test.go:159: LR671 row family=nginx path="src/event/quic/ngx_event_quic_output.c" bytes=34685 independent=7291 baseline=7291 base_release=-1 hist_first=7291 hist_base_release=-1 num_baseline=4 num_hist=4
+    lr671_test.go:159: LR671 row family=nginx path="src/event/quic/ngx_event_quic_ack.c" bytes=37538 independent=7673 baseline=7673 base_release=-1 hist_first=7673 hist_base_release=-1 num_baseline=4 num_hist=4
+    lr671_test.go:159: LR671 row family=nginx path="src/event/quic/ngx_event_quic.c" bytes=40002 independent=8605 baseline=8605 base_release=-1 hist_first=8605 hist_base_release=-1 num_baseline=4 num_hist=4
+    lr671_test.go:159: LR671 row family=nginx path="src/event/quic/ngx_event_quic_streams.c" bytes=44753 independent=7453 baseline=7453 base_release=-1 hist_first=7453 hist_base_release=-1 num_baseline=4 num_hist=4
+    lr671_test.go:159: LR671 row family=nginx path="src/http/v3/ngx_http_v3_parse.c" bytes=44922 independent=4906 baseline=4906 base_release=-1 hist_first=4906 hist_base_release=-1 num_baseline=4 num_hist=4
+    lr671_test.go:159: LR671 row family=nginx path="src/http/v3/ngx_http_v3_request.c" bytes=46840 independent=8294 baseline=8294 base_release=-1 hist_first=8294 hist_base_release=-1 num_baseline=4 num_hist=4
+    lr671_test.go:159: LR671 row family=nginx path="src/event/quic/ngx_event_quic_transport.c" bytes=57243 independent=8753 baseline=8753 base_release=-1 hist_first=8753 hist_base_release=-1 num_baseline=4 num_hist=4
+    lr671_test.go:69: LR671 panel zstd available=3 selected=3
+    lr671_test.go:159: LR671 row family=zstd path="lib/common/compiler.h" bytes=16644 independent=5379 baseline=5379 base_release=-1 hist_first=5379 hist_base_release=-1 num_baseline=4 num_hist=4
+    lr671_test.go:159: LR671 row family=zstd path="tests/fuzz/sequence_compression_api.c" bytes=18648 independent=4909 baseline=4909 base_release=-1 hist_first=4909 hist_base_release=-1 num_baseline=4 num_hist=4
+    lr671_test.go:159: LR671 row family=zstd path="programs/fileio_asyncio.c" bytes=25307 independent=6372 baseline=6372 base_release=-1 hist_first=6372 hist_base_release=-1 num_baseline=4 num_hist=4
+--- PASS: TestLR671NewPathsHistoricalBeforeSameRelease (1.30s)
+PASS
+ok  	zeros3	1.310s
