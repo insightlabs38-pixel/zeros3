@@ -1,0 +1,64 @@
+=== RUN   TestMA2430SignedRawMultipartXML
+=== RUN   TestMA2430SignedRawMultipartXML/part-short
+    ma2430_test.go:76: MA2430 row lane=part-short rep=0 direct=false samples=80 wire_bytes=2963 p50_ns=194567 p95_ns=474635
+    ma2430_test.go:76: MA2430 row lane=part-short rep=0 direct=true samples=80 wire_bytes=2963 p50_ns=128252 p95_ns=303955
+    ma2430_test.go:76: MA2430 row lane=part-short rep=1 direct=true samples=80 wire_bytes=2963 p50_ns=144060 p95_ns=337275
+    ma2430_test.go:76: MA2430 row lane=part-short rep=1 direct=false samples=80 wire_bytes=2963 p50_ns=148157 p95_ns=377165
+    ma2430_test.go:76: MA2430 row lane=part-short rep=2 direct=false samples=80 wire_bytes=2963 p50_ns=160295 p95_ns=297891
+    ma2430_test.go:76: MA2430 row lane=part-short rep=2 direct=true samples=80 wire_bytes=2963 p50_ns=154782 p95_ns=336134
+    ma2430_test.go:76: MA2430 row lane=part-short rep=3 direct=true samples=80 wire_bytes=2963 p50_ns=179599 p95_ns=393749
+    ma2430_test.go:76: MA2430 row lane=part-short rep=3 direct=false samples=80 wire_bytes=2963 p50_ns=178337 p95_ns=358802
+=== RUN   TestMA2430SignedRawMultipartXML/part-full
+    ma2430_test.go:76: MA2430 row lane=part-full rep=0 direct=false samples=80 wire_bytes=166201 p50_ns=1284368 p95_ns=1895183
+    ma2430_test.go:76: MA2430 row lane=part-full rep=0 direct=true samples=80 wire_bytes=166201 p50_ns=590329 p95_ns=994865
+    ma2430_test.go:76: MA2430 row lane=part-full rep=1 direct=true samples=80 wire_bytes=166201 p50_ns=652432 p95_ns=1130622
+    ma2430_test.go:76: MA2430 row lane=part-full rep=1 direct=false samples=80 wire_bytes=166201 p50_ns=1249937 p95_ns=1649575
+    ma2430_test.go:76: MA2430 row lane=part-full rep=2 direct=false samples=80 wire_bytes=166201 p50_ns=1219756 p95_ns=1757021
+    ma2430_test.go:76: MA2430 row lane=part-full rep=2 direct=true samples=80 wire_bytes=166201 p50_ns=619668 p95_ns=1035129
+    ma2430_test.go:76: MA2430 row lane=part-full rep=3 direct=true samples=80 wire_bytes=166201 p50_ns=619913 p95_ns=1151474
+    ma2430_test.go:76: MA2430 row lane=part-full rep=3 direct=false samples=80 wire_bytes=166201 p50_ns=1244268 p95_ns=1577767
+=== RUN   TestMA2430SignedRawMultipartXML/upload-short
+    ma2430_test.go:76: MA2430 row lane=upload-short rep=0 direct=false samples=80 wire_bytes=2436 p50_ns=935000 p95_ns=1938993
+    ma2430_test.go:76: MA2430 row lane=upload-short rep=0 direct=true samples=80 wire_bytes=2436 p50_ns=932782 p95_ns=1753715
+    ma2430_test.go:76: MA2430 row lane=upload-short rep=1 direct=true samples=80 wire_bytes=2436 p50_ns=944650 p95_ns=1894807
+    ma2430_test.go:76: MA2430 row lane=upload-short rep=1 direct=false samples=80 wire_bytes=2436 p50_ns=962982 p95_ns=1924822
+    ma2430_test.go:76: MA2430 row lane=upload-short rep=2 direct=false samples=80 wire_bytes=2436 p50_ns=943878 p95_ns=1910976
+    ma2430_test.go:76: MA2430 row lane=upload-short rep=2 direct=true samples=80 wire_bytes=2436 p50_ns=910243 p95_ns=1557432
+    ma2430_test.go:76: MA2430 row lane=upload-short rep=3 direct=true samples=80 wire_bytes=2436 p50_ns=1556625 p95_ns=18725725
+    ma2430_test.go:76: MA2430 row lane=upload-short rep=3 direct=false samples=80 wire_bytes=2436 p50_ns=923733 p95_ns=1767085
+=== RUN   TestMA2430SignedRawMultipartXML/upload-flat
+    ma2430_test.go:76: MA2430 row lane=upload-flat rep=0 direct=false samples=80 wire_bytes=130358 p50_ns=1784111 p95_ns=2538355
+    ma2430_test.go:76: MA2430 row lane=upload-flat rep=0 direct=true samples=80 wire_bytes=130358 p50_ns=1338079 p95_ns=2269137
+    ma2430_test.go:76: MA2430 row lane=upload-flat rep=1 direct=true samples=80 wire_bytes=130358 p50_ns=1364548 p95_ns=2312277
+    ma2430_test.go:76: MA2430 row lane=upload-flat rep=1 direct=false samples=80 wire_bytes=130358 p50_ns=1715033 p95_ns=2364444
+    ma2430_test.go:76: MA2430 row lane=upload-flat rep=2 direct=false samples=80 wire_bytes=130358 p50_ns=1712193 p95_ns=2854564
+    ma2430_test.go:76: MA2430 row lane=upload-flat rep=2 direct=true samples=80 wire_bytes=130358 p50_ns=1411473 p95_ns=1977931
+    ma2430_test.go:76: MA2430 row lane=upload-flat rep=3 direct=true samples=80 wire_bytes=130358 p50_ns=1337277 p95_ns=1689980
+    ma2430_test.go:76: MA2430 row lane=upload-flat rep=3 direct=false samples=80 wire_bytes=130358 p50_ns=1696190 p95_ns=2331380
+=== RUN   TestMA2430SignedRawMultipartXML/upload-grouped
+    ma2430_test.go:76: MA2430 row lane=upload-grouped rep=0 direct=false samples=80 wire_bytes=68387 p50_ns=824058 p95_ns=1199752
+    ma2430_test.go:76: MA2430 row lane=upload-grouped rep=0 direct=true samples=80 wire_bytes=68387 p50_ns=741756 p95_ns=1473596
+    ma2430_test.go:76: MA2430 row lane=upload-grouped rep=1 direct=true samples=80 wire_bytes=68387 p50_ns=795932 p95_ns=1193017
+    ma2430_test.go:76: MA2430 row lane=upload-grouped rep=1 direct=false samples=80 wire_bytes=68387 p50_ns=938932 p95_ns=1540561
+    ma2430_test.go:76: MA2430 row lane=upload-grouped rep=2 direct=false samples=80 wire_bytes=68387 p50_ns=792236 p95_ns=1255970
+    ma2430_test.go:76: MA2430 row lane=upload-grouped rep=2 direct=true samples=80 wire_bytes=68387 p50_ns=770724 p95_ns=1314308
+    ma2430_test.go:76: MA2430 row lane=upload-grouped rep=3 direct=true samples=80 wire_bytes=68387 p50_ns=749743 p95_ns=1162331
+    ma2430_test.go:76: MA2430 row lane=upload-grouped rep=3 direct=false samples=80 wire_bytes=68387 p50_ns=848250 p95_ns=1383165
+=== RUN   TestMA2430SignedRawMultipartXML/upload-empty
+    ma2430_test.go:76: MA2430 row lane=upload-empty rep=0 direct=false samples=80 wire_bytes=329 p50_ns=207961 p95_ns=372077
+    ma2430_test.go:76: MA2430 row lane=upload-empty rep=0 direct=true samples=80 wire_bytes=329 p50_ns=207580 p95_ns=393218
+    ma2430_test.go:76: MA2430 row lane=upload-empty rep=1 direct=true samples=80 wire_bytes=329 p50_ns=259509 p95_ns=347480
+    ma2430_test.go:76: MA2430 row lane=upload-empty rep=1 direct=false samples=80 wire_bytes=329 p50_ns=226649 p95_ns=361601
+    ma2430_test.go:76: MA2430 row lane=upload-empty rep=2 direct=false samples=80 wire_bytes=329 p50_ns=199839 p95_ns=332698
+    ma2430_test.go:76: MA2430 row lane=upload-empty rep=2 direct=true samples=80 wire_bytes=329 p50_ns=201071 p95_ns=295343
+    ma2430_test.go:76: MA2430 row lane=upload-empty rep=3 direct=true samples=80 wire_bytes=329 p50_ns=198903 p95_ns=325187
+    ma2430_test.go:76: MA2430 row lane=upload-empty rep=3 direct=false samples=80 wire_bytes=329 p50_ns=247766 p95_ns=353915
+--- PASS: TestMA2430SignedRawMultipartXML (3.68s)
+    --- PASS: TestMA2430SignedRawMultipartXML/part-short (0.12s)
+    --- PASS: TestMA2430SignedRawMultipartXML/part-full (0.67s)
+    --- PASS: TestMA2430SignedRawMultipartXML/upload-short (1.04s)
+    --- PASS: TestMA2430SignedRawMultipartXML/upload-flat (1.10s)
+    --- PASS: TestMA2430SignedRawMultipartXML/upload-grouped (0.57s)
+    --- PASS: TestMA2430SignedRawMultipartXML/upload-empty (0.16s)
+PASS
+ok  	zeros3	3.692s
