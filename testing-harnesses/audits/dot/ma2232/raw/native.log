@@ -1,0 +1,64 @@
+=== RUN   TestMA2232ReleaseMetadataExclusionHoldout
+=== RUN   TestMA2232ReleaseMetadataExclusionHoldout/nginx
+2026/12/12 11:14:06 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:14:06 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:14:06 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:14:06 zeros3: locator run spill: open /tmp/zeros3-build.YCGNrw/TestMA2232ReleaseMetadataExclusionHoldoutnginx519954287/002/packs/2281c4c2923864d01764dbda325e6111501fbaa30584df96702adb20d3f1752e.pack: no such file or directory
+2026/12/12 11:14:06 zeros3: locator run spill: open /tmp/zeros3-build.YCGNrw/TestMA2232ReleaseMetadataExclusionHoldoutnginx519954287/002/packs/2281c4c2923864d01764dbda325e6111501fbaa30584df96702adb20d3f1752e.pack: no such file or directory
+2026/12/12 11:14:06 zeros3: locator run spill: open /tmp/zeros3-build.YCGNrw/TestMA2232ReleaseMetadataExclusionHoldoutnginx519954287/002/packs/2281c4c2923864d01764dbda325e6111501fbaa30584df96702adb20d3f1752e.pack: no such file or directory
+2026/12/12 11:14:06 zeros3: locator run spill: open /tmp/zeros3-build.YCGNrw/TestMA2232ReleaseMetadataExclusionHoldoutnginx519954287/002/packs/2281c4c2923864d01764dbda325e6111501fbaa30584df96702adb20d3f1752e.pack: no such file or directory
+2026/12/12 11:14:06 zeros3: locator run spill: open /tmp/zeros3-build.YCGNrw/TestMA2232ReleaseMetadataExclusionHoldoutnginx519954287/002/packs/2281c4c2923864d01764dbda325e6111501fbaa30584df96702adb20d3f1752e.pack: no such file or directory
+2026/12/12 11:14:06 zeros3: locator run spill: open /tmp/zeros3-build.YCGNrw/TestMA2232ReleaseMetadataExclusionHoldoutnginx519954287/002/packs/2281c4c2923864d01764dbda325e6111501fbaa30584df96702adb20d3f1752e.pack: no such file or directory
+2026/12/12 11:14:06 zeros3: locator run spill: open /tmp/zeros3-build.YCGNrw/TestMA2232ReleaseMetadataExclusionHoldoutnginx519954287/002/packs/2281c4c2923864d01764dbda325e6111501fbaa30584df96702adb20d3f1752e.pack: no such file or directory
+2026/12/12 11:14:06 zeros3: locator run spill: open /tmp/zeros3-build.YCGNrw/TestMA2232ReleaseMetadataExclusionHoldoutnginx519954287/002/packs/2281c4c2923864d01764dbda325e6111501fbaa30584df96702adb20d3f1752e.pack: no such file or directory
+2026/12/12 11:14:06 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:14:06 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2232_test.go:65: MA2232 locator lane=nginx runs=1 resident=0 rows=224
+    ma2232_test.go:93: MA2232 row lane=nginx rep=0 mode=0 packs=12 kept=0 alloc=545768 wall=478712 rows_read=902 batches=0
+    ma2232_test.go:93: MA2232 row lane=nginx rep=0 mode=1 packs=12 kept=0 alloc=270632 wall=338710 rows_read=902 batches=0
+    ma2232_test.go:93: MA2232 row lane=nginx rep=1 mode=1 packs=12 kept=0 alloc=262240 wall=278189 rows_read=902 batches=0
+    ma2232_test.go:93: MA2232 row lane=nginx rep=1 mode=0 packs=12 kept=0 alloc=535352 wall=319882 rows_read=902 batches=0
+    ma2232_test.go:93: MA2232 row lane=nginx rep=2 mode=0 packs=12 kept=0 alloc=535352 wall=378020 rows_read=902 batches=0
+    ma2232_test.go:93: MA2232 row lane=nginx rep=2 mode=1 packs=12 kept=0 alloc=270632 wall=283187 rows_read=902 batches=0
+    ma2232_test.go:93: MA2232 row lane=nginx rep=3 mode=1 packs=12 kept=0 alloc=262240 wall=253502 rows_read=902 batches=0
+    ma2232_test.go:93: MA2232 row lane=nginx rep=3 mode=0 packs=12 kept=0 alloc=535352 wall=494535 rows_read=902 batches=0
+    ma2232_test.go:93: MA2232 row lane=nginx rep=4 mode=0 packs=12 kept=0 alloc=526960 wall=400333 rows_read=902 batches=0
+    ma2232_test.go:93: MA2232 row lane=nginx rep=4 mode=1 packs=12 kept=0 alloc=270632 wall=326051 rows_read=902 batches=0
+    ma2232_test.go:93: MA2232 row lane=nginx rep=5 mode=1 packs=12 kept=0 alloc=262240 wall=254714 rows_read=902 batches=0
+    ma2232_test.go:93: MA2232 row lane=nginx rep=5 mode=0 packs=12 kept=0 alloc=526960 wall=382857 rows_read=902 batches=0
+    ma2232_test.go:93: MA2232 row lane=nginx rep=6 mode=0 packs=12 kept=0 alloc=526960 wall=485692 rows_read=902 batches=0
+    ma2232_test.go:93: MA2232 row lane=nginx rep=6 mode=1 packs=12 kept=0 alloc=270632 wall=325921 rows_read=902 batches=0
+    ma2232_test.go:93: MA2232 row lane=nginx rep=7 mode=1 packs=12 kept=0 alloc=270632 wall=375957 rows_read=902 batches=0
+    ma2232_test.go:93: MA2232 row lane=nginx rep=7 mode=0 packs=12 kept=0 alloc=526960 wall=321494 rows_read=902 batches=0
+    ma2232_test.go:93: MA2232 row lane=nginx rep=8 mode=0 packs=12 kept=0 alloc=535352 wall=361766 rows_read=902 batches=0
+    ma2232_test.go:93: MA2232 row lane=nginx rep=8 mode=1 packs=12 kept=0 alloc=262240 wall=271048 rows_read=902 batches=0
+=== RUN   TestMA2232ReleaseMetadataExclusionHoldout/zstd
+2026/12/12 11:14:06 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:14:06 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:14:06 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:14:07 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:14:07 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2232_test.go:65: MA2232 locator lane=zstd runs=1 resident=10 rows=592
+    ma2232_test.go:93: MA2232 row lane=zstd rep=0 mode=0 packs=12 kept=0 alloc=672736 wall=658503 rows_read=2436 batches=0
+    ma2232_test.go:93: MA2232 row lane=zstd rep=0 mode=1 packs=12 kept=0 alloc=411112 wall=441385 rows_read=2436 batches=0
+    ma2232_test.go:93: MA2232 row lane=zstd rep=1 mode=1 packs=12 kept=0 alloc=411112 wall=430438 rows_read=2436 batches=0
+    ma2232_test.go:93: MA2232 row lane=zstd rep=1 mode=0 packs=12 kept=0 alloc=667584 wall=480795 rows_read=2436 batches=0
+    ma2232_test.go:93: MA2232 row lane=zstd rep=2 mode=0 packs=12 kept=0 alloc=675976 wall=497630 rows_read=2436 batches=0
+    ma2232_test.go:93: MA2232 row lane=zstd rep=2 mode=1 packs=12 kept=0 alloc=402720 wall=391180 rows_read=2436 batches=0
+    ma2232_test.go:93: MA2232 row lane=zstd rep=3 mode=1 packs=12 kept=0 alloc=411112 wall=426834 rows_read=2436 batches=0
+    ma2232_test.go:93: MA2232 row lane=zstd rep=3 mode=0 packs=12 kept=0 alloc=667584 wall=882800 rows_read=2436 batches=0
+    ma2232_test.go:93: MA2232 row lane=zstd rep=4 mode=0 packs=12 kept=0 alloc=667584 wall=529749 rows_read=2436 batches=0
+    ma2232_test.go:93: MA2232 row lane=zstd rep=4 mode=1 packs=12 kept=0 alloc=402720 wall=381856 rows_read=2436 batches=0
+    ma2232_test.go:93: MA2232 row lane=zstd rep=5 mode=1 packs=12 kept=0 alloc=411112 wall=531662 rows_read=2436 batches=0
+    ma2232_test.go:93: MA2232 row lane=zstd rep=5 mode=0 packs=12 kept=0 alloc=675976 wall=470879 rows_read=2436 batches=0
+    ma2232_test.go:93: MA2232 row lane=zstd rep=6 mode=0 packs=12 kept=0 alloc=667632 wall=610771 rows_read=2436 batches=0
+    ma2232_test.go:93: MA2232 row lane=zstd rep=6 mode=1 packs=12 kept=0 alloc=402720 wall=477340 rows_read=2436 batches=0
+    ma2232_test.go:93: MA2232 row lane=zstd rep=7 mode=1 packs=12 kept=0 alloc=402720 wall=449046 rows_read=2436 batches=0
+    ma2232_test.go:93: MA2232 row lane=zstd rep=7 mode=0 packs=12 kept=0 alloc=675976 wall=436528 rows_read=2436 batches=0
+    ma2232_test.go:93: MA2232 row lane=zstd rep=8 mode=0 packs=12 kept=0 alloc=667584 wall=474665 rows_read=2436 batches=0
+    ma2232_test.go:93: MA2232 row lane=zstd rep=8 mode=1 packs=12 kept=0 alloc=402720 wall=389758 rows_read=2436 batches=0
+--- PASS: TestMA2232ReleaseMetadataExclusionHoldout (0.96s)
+    --- PASS: TestMA2232ReleaseMetadataExclusionHoldout/nginx (0.43s)
+    --- PASS: TestMA2232ReleaseMetadataExclusionHoldout/zstd (0.53s)
+PASS
+ok  	zeros3	0.968s
