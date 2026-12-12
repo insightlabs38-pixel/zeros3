@@ -63,8 +63,15 @@ func TestMA2467FullRemoteVerify(t *testing.T) {
 				t.Fatal("insufficient bundle membership")
 			}
 			backend := newDF22Remote(t)
-			s = df23Offload(t, dir, backend, "")
-			defer s.Close()
+			mustOK(t,RemoteInit(dir,remoteConfig{Endpoint:backend.url,Bucket:backend.bucket,Region:"us-east-1"}))
+			s,e=OpenStore(dir);mustOK(t,e);defer s.Close()
+			opt:=DefaultRemoteOffloadOptions()
+			opt.Apply=true
+			opt.BundleBelow=24<<20
+			opt.BundleTarget=64<<20
+			opt.ignoreCohorts=true // deterministic layout fixture; not a default claim
+			rep,e:=s.remoteOffload(opt);mustOK(t,e)
+			if rep.Bundles==0{t.Fatalf("requested wide bundle did not form: %+v",rep)}
 			shared := false
 			objects := map[string]int{}
 			for _, p := range s.packSnap().packs {
@@ -83,6 +90,7 @@ func TestMA2467FullRemoteVerify(t *testing.T) {
 					for j := range 3 {
 						mode := (rep + j) % 3
 						ma2467Align=(mode==2)
+						adjust0:=ma2467Adjust.Load()
 						closeRemoteStore(dir)
 						remoteCacheBytes,remoteScanWindow=cap,win
 						r, e := remoteStoreFor(dir)
@@ -123,7 +131,7 @@ func TestMA2467FullRemoteVerify(t *testing.T) {
 						if !bytes.Equal(base, res) {
 							t.Fatal("public deep Verify report differs", name, mode, rep)
 						}
-						t.Logf("MA2467 row lane=%s window=%d cap=%d rep=%d mode=%d gets=%d bytes=%d evictions=%d ns=%d phases=%v", name, win, cap, rep, mode, d.Gets, d.GetBytes, d.Evictions, duration.Nanoseconds(), phase)
+						t.Logf("MA2467 row lane=%s window=%d cap=%d rep=%d mode=%d adjusted=%d gets=%d bytes=%d evictions=%d ns=%d phases=%v", name, win, cap, rep, mode, ma2467Adjust.Load()-adjust0, d.Gets, d.GetBytes, d.Evictions, duration.Nanoseconds(), phase)
 					}
 				}
 			}

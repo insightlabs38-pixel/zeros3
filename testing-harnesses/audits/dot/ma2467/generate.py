@@ -7,10 +7,13 @@ x='size := min(win, f.body.side.Size-off)'
 assert f.count(x)==1
 f=f.replace(x,'''size := min(win, f.body.side.Size-off)
 	if f.seed && ma2467Align {
-		size = ma2467SeedSize(f.body.side.Offset,off,f.body.side.Size,win,remotePageBytes)
+		alt := ma2467SeedSize(f.body.side.Offset,off,f.body.side.Size,win,remotePageBytes)
+		if alt != size { ma2467Adjust.Add(1) }
+		size=alt
 	}''')
 helper='''
 var ma2467Align bool
+var ma2467Adjust atomic.Uint64
 
 // Align interior boundaries to the object's shared page grid when doing so
 // does not add a request. First/last partial pages still obey stock seeding.
