@@ -1,0 +1,39 @@
+=== RUN   TestMA2406VictimGuard
+--- PASS: TestMA2406VictimGuard (0.00s)
+=== RUN   TestMA2406CurlWideHoldout
+=== RUN   TestMA2406CurlWideHoldout/72/0
+    ma2406_test.go:169: MA2406 row budget=72 mode=0 sha=a844df13bb96693aa94adfb53482eb58f64d038a2e46e6d52397254bc36b8b79 builds=6 hits=0 compact=0 wide=6 pooled=60887840 alloc=518943624 wall_ns=2425826806
+=== RUN   TestMA2406CurlWideHoldout/72/1
+    ma2406_test.go:169: MA2406 row budget=72 mode=1 sha=a844df13bb96693aa94adfb53482eb58f64d038a2e46e6d52397254bc36b8b79 builds=6 hits=0 compact=6 wide=0 pooled=59839265 alloc=494207968 wall_ns=2151152413
+=== RUN   TestMA2406CurlWideHoldout/72/2
+    ma2406_test.go:169: MA2406 row budget=72 mode=2 sha=a844df13bb96693aa94adfb53482eb58f64d038a2e46e6d52397254bc36b8b79 builds=6 hits=0 compact=0 wide=6 pooled=60887840 alloc=500450688 wall_ns=2242335140
+=== RUN   TestMA2406CurlWideHoldout/72/4
+    ma2406_test.go:169: MA2406 row budget=72 mode=4 sha=a844df13bb96693aa94adfb53482eb58f64d038a2e46e6d52397254bc36b8b79 builds=6 hits=0 compact=0 wide=6 pooled=60887840 alloc=508873328 wall_ns=2029510168
+=== RUN   TestMA2406CurlWideHoldout/96/0
+    ma2406_test.go:169: MA2406 row budget=96 mode=0 sha=a844df13bb96693aa94adfb53482eb58f64d038a2e46e6d52397254bc36b8b79 builds=5 hits=1 compact=0 wide=5 pooled=95450048 alloc=421637952 wall_ns=1825588905
+=== RUN   TestMA2406CurlWideHoldout/96/1
+    ma2406_test.go:169: MA2406 row budget=96 mode=1 sha=a844df13bb96693aa94adfb53482eb58f64d038a2e46e6d52397254bc36b8b79 builds=5 hits=1 compact=5 wide=0 pooled=93352898 alloc=422521408 wall_ns=1887786352
+=== RUN   TestMA2406CurlWideHoldout/96/2
+    ma2406_test.go:169: MA2406 row budget=96 mode=2 sha=a844df13bb96693aa94adfb53482eb58f64d038a2e46e6d52397254bc36b8b79 builds=5 hits=1 compact=0 wide=5 pooled=95450048 alloc=425833776 wall_ns=2025859359
+=== RUN   TestMA2406CurlWideHoldout/96/4
+    ma2406_test.go:169: MA2406 row budget=96 mode=4 sha=a844df13bb96693aa94adfb53482eb58f64d038a2e46e6d52397254bc36b8b79 builds=5 hits=1 compact=0 wide=5 pooled=95450048 alloc=417475264 wall_ns=1831678444
+=== RUN   TestMA2406CurlWideHoldout/144/0
+    ma2406_test.go:169: MA2406 row budget=144 mode=0 sha=a844df13bb96693aa94adfb53482eb58f64d038a2e46e6d52397254bc36b8b79 builds=3 hits=3 compact=0 wide=3 pooled=130073376 alloc=334546840 wall_ns=1843740355
+=== RUN   TestMA2406CurlWideHoldout/144/2
+    ma2406_test.go:169: MA2406 row budget=144 mode=2 sha=a844df13bb96693aa94adfb53482eb58f64d038a2e46e6d52397254bc36b8b79 builds=3 hits=3 compact=0 wide=3 pooled=130073376 alloc=341095192 wall_ns=1784932753
+=== RUN   TestMA2406CurlWideHoldout/144/4
+    ma2406_test.go:169: MA2406 row budget=144 mode=4 sha=a844df13bb96693aa94adfb53482eb58f64d038a2e46e6d52397254bc36b8b79 builds=3 hits=3 compact=0 wide=3 pooled=130073376 alloc=336852488 wall_ns=1756192593
+--- PASS: TestMA2406CurlWideHoldout (31.14s)
+    --- PASS: TestMA2406CurlWideHoldout/72/0 (3.16s)
+    --- PASS: TestMA2406CurlWideHoldout/72/1 (3.20s)
+    --- PASS: TestMA2406CurlWideHoldout/72/2 (2.96s)
+    --- PASS: TestMA2406CurlWideHoldout/72/4 (3.10s)
+    --- PASS: TestMA2406CurlWideHoldout/96/0 (2.72s)
+    --- PASS: TestMA2406CurlWideHoldout/96/1 (2.60s)
+    --- PASS: TestMA2406CurlWideHoldout/96/2 (2.75s)
+    --- PASS: TestMA2406CurlWideHoldout/96/4 (2.73s)
+    --- PASS: TestMA2406CurlWideHoldout/144/0 (2.64s)
+    --- PASS: TestMA2406CurlWideHoldout/144/2 (2.53s)
+    --- PASS: TestMA2406CurlWideHoldout/144/4 (2.52s)
+PASS
+ok  	zeros3	31.150s
