@@ -1,0 +1,52 @@
+=== RUN   TestMA2114LargeJournalHashIO
+=== RUN   TestMA2114LargeJournalHashIO/cold
+    ma2114_test.go:102: MA2114 row case=cold rep=0 mode=0 bytes=151108707 calls=147 alloc=6297336 wall=65327080 cpu=100522000
+    ma2114_test.go:102: MA2114 row case=cold rep=0 mode=3 bytes=151108707 calls=147 alloc=6296968 wall=66211364 cpu=102976000
+    ma2114_test.go:102: MA2114 row case=cold rep=1 mode=3 bytes=151108707 calls=147 alloc=6296088 wall=73327560 cpu=105675000
+    ma2114_test.go:102: MA2114 row case=cold rep=1 mode=0 bytes=151108707 calls=147 alloc=6297672 wall=66772559 cpu=108567000
+    ma2114_test.go:102: MA2114 row case=cold rep=2 mode=0 bytes=151108707 calls=147 alloc=6295976 wall=69512890 cpu=100025000
+    ma2114_test.go:102: MA2114 row case=cold rep=2 mode=3 bytes=151108707 calls=147 alloc=6296456 wall=65265733 cpu=101215000
+    ma2114_test.go:102: MA2114 row case=cold rep=3 mode=3 bytes=151108707 calls=147 alloc=6296936 wall=64318805 cpu=97819000
+    ma2114_test.go:102: MA2114 row case=cold rep=3 mode=0 bytes=151108707 calls=147 alloc=6297048 wall=65497588 cpu=100104000
+    ma2114_test.go:102: MA2114 row case=cold rep=4 mode=0 bytes=151108707 calls=147 alloc=6295976 wall=64655998 cpu=99746000
+    ma2114_test.go:102: MA2114 row case=cold rep=4 mode=3 bytes=151108707 calls=147 alloc=6296936 wall=68593283 cpu=107920000
+    ma2114_test.go:102: MA2114 row case=cold rep=5 mode=3 bytes=151108707 calls=147 alloc=6295976 wall=66220857 cpu=103435000
+    ma2114_test.go:102: MA2114 row case=cold rep=5 mode=0 bytes=151108707 calls=147 alloc=6295976 wall=68624517 cpu=105905000
+    ma2114_test.go:102: MA2114 row case=cold rep=6 mode=0 bytes=151108707 calls=147 alloc=6295976 wall=67793077 cpu=104450000
+    ma2114_test.go:102: MA2114 row case=cold rep=6 mode=3 bytes=151108707 calls=147 alloc=6295976 wall=72917161 cpu=110585000
+=== RUN   TestMA2114LargeJournalHashIO/one-block-and-tail
+    ma2114_test.go:102: MA2114 row case=one-block-and-tail rep=0 mode=0 bytes=50445411 calls=51 alloc=6294920 wall=38788427 cpu=41608000
+    ma2114_test.go:102: MA2114 row case=one-block-and-tail rep=0 mode=3 bytes=50445411 calls=51 alloc=6294872 wall=38632132 cpu=41595000
+    ma2114_test.go:102: MA2114 row case=one-block-and-tail rep=1 mode=3 bytes=50445411 calls=51 alloc=6294872 wall=35864460 cpu=38215000
+    ma2114_test.go:102: MA2114 row case=one-block-and-tail rep=1 mode=0 bytes=50445411 calls=51 alloc=6295400 wall=33619436 cpu=36482000
+    ma2114_test.go:102: MA2114 row case=one-block-and-tail rep=2 mode=0 bytes=50445411 calls=51 alloc=6294920 wall=37029386 cpu=40214000
+    ma2114_test.go:102: MA2114 row case=one-block-and-tail rep=2 mode=3 bytes=50445411 calls=51 alloc=6300448 wall=120845065 cpu=181821000
+    ma2114_test.go:102: MA2114 row case=one-block-and-tail rep=3 mode=3 bytes=50445411 calls=51 alloc=6295832 wall=144840058 cpu=202115000
+    ma2114_test.go:102: MA2114 row case=one-block-and-tail rep=3 mode=0 bytes=50445411 calls=51 alloc=6295400 wall=55267863 cpu=64387000
+    ma2114_test.go:102: MA2114 row case=one-block-and-tail rep=4 mode=0 bytes=50445411 calls=51 alloc=6296872 wall=39031764 cpu=53165000
+    ma2114_test.go:102: MA2114 row case=one-block-and-tail rep=4 mode=3 bytes=50445411 calls=51 alloc=6294984 wall=51871282 cpu=60321000
+    ma2114_test.go:102: MA2114 row case=one-block-and-tail rep=5 mode=3 bytes=50445411 calls=51 alloc=6295096 wall=36046395 cpu=39447000
+    ma2114_test.go:102: MA2114 row case=one-block-and-tail rep=5 mode=0 bytes=50445411 calls=51 alloc=6294920 wall=33565845 cpu=36342000
+    ma2114_test.go:102: MA2114 row case=one-block-and-tail rep=6 mode=0 bytes=50445411 calls=51 alloc=6294920 wall=33824335 cpu=36389000
+    ma2114_test.go:102: MA2114 row case=one-block-and-tail rep=6 mode=3 bytes=50445411 calls=51 alloc=6294872 wall=34145548 cpu=37135000
+=== RUN   TestMA2114LargeJournalHashIO/only-tail
+    ma2114_test.go:102: MA2114 row case=only-tail rep=0 mode=0 bytes=113763 calls=3 alloc=3148160 wall=506684 cpu=885000
+    ma2114_test.go:102: MA2114 row case=only-tail rep=0 mode=3 bytes=113763 calls=3 alloc=125264 wall=179961 cpu=209000
+    ma2114_test.go:102: MA2114 row case=only-tail rep=1 mode=3 bytes=113763 calls=3 alloc=125264 wall=153872 cpu=201000
+    ma2114_test.go:102: MA2114 row case=only-tail rep=1 mode=0 bytes=113763 calls=3 alloc=3148160 wall=259511 cpu=405000
+    ma2114_test.go:102: MA2114 row case=only-tail rep=2 mode=0 bytes=113763 calls=3 alloc=3148160 wall=786405 cpu=952000
+    ma2114_test.go:102: MA2114 row case=only-tail rep=2 mode=3 bytes=113763 calls=3 alloc=125264 wall=225861 cpu=268000
+    ma2114_test.go:102: MA2114 row case=only-tail rep=3 mode=3 bytes=113763 calls=3 alloc=125264 wall=93531 cpu=127000
+    ma2114_test.go:102: MA2114 row case=only-tail rep=3 mode=0 bytes=113763 calls=3 alloc=3148160 wall=12393161 cpu=17161000
+    ma2114_test.go:102: MA2114 row case=only-tail rep=4 mode=0 bytes=113763 calls=3 alloc=3148160 wall=7672104 cpu=9735000
+    ma2114_test.go:102: MA2114 row case=only-tail rep=4 mode=3 bytes=113763 calls=3 alloc=125264 wall=144257 cpu=151000
+    ma2114_test.go:102: MA2114 row case=only-tail rep=5 mode=3 bytes=113763 calls=3 alloc=125264 wall=105469 cpu=113000
+    ma2114_test.go:102: MA2114 row case=only-tail rep=5 mode=0 bytes=113763 calls=3 alloc=3148160 wall=3709561 cpu=4024000
+    ma2114_test.go:102: MA2114 row case=only-tail rep=6 mode=0 bytes=113763 calls=3 alloc=3148160 wall=1017954 cpu=1409000
+    ma2114_test.go:102: MA2114 row case=only-tail rep=6 mode=3 bytes=113763 calls=3 alloc=125264 wall=127773 cpu=135000
+--- PASS: TestMA2114LargeJournalHashIO (1.94s)
+    --- PASS: TestMA2114LargeJournalHashIO/cold (0.96s)
+    --- PASS: TestMA2114LargeJournalHashIO/one-block-and-tail (0.76s)
+    --- PASS: TestMA2114LargeJournalHashIO/only-tail (0.04s)
+PASS
+ok  	zeros3	1.948s

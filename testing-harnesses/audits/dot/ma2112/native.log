@@ -1,0 +1,22 @@
+=== RUN   TestMA2112SealedJ1Cursor
+=== RUN   TestMA2112SealedJ1Cursor/4096
+=== RUN   TestMA2112SealedJ1Cursor/16777216
+    ma2112_test.go:73: MA2112 row block=16777216 rep=0 mode=0 journal=39680 sealed=36348 checks=30 alloc=63609120 wall=23982699
+    ma2112_test.go:73: MA2112 row block=16777216 rep=0 mode=3 journal=39680 sealed=36348 checks=30 alloc=1411200 wall=1775596
+    ma2112_test.go:73: MA2112 row block=16777216 rep=1 mode=3 journal=39680 sealed=36348 checks=30 alloc=1411200 wall=1578769
+    ma2112_test.go:73: MA2112 row block=16777216 rep=1 mode=0 journal=39680 sealed=36348 checks=30 alloc=63608752 wall=17090270
+    ma2112_test.go:73: MA2112 row block=16777216 rep=2 mode=0 journal=39680 sealed=36348 checks=30 alloc=63610080 wall=15873626
+    ma2112_test.go:73: MA2112 row block=16777216 rep=2 mode=3 journal=39680 sealed=36348 checks=30 alloc=1411200 wall=1622365
+    ma2112_test.go:73: MA2112 row block=16777216 rep=3 mode=3 journal=39680 sealed=36348 checks=30 alloc=1411200 wall=1226639
+    ma2112_test.go:73: MA2112 row block=16777216 rep=3 mode=0 journal=39680 sealed=36348 checks=30 alloc=63607680 wall=11592863
+    ma2112_test.go:73: MA2112 row block=16777216 rep=4 mode=0 journal=39680 sealed=36348 checks=30 alloc=63607680 wall=10968668
+    ma2112_test.go:73: MA2112 row block=16777216 rep=4 mode=3 journal=39680 sealed=36348 checks=30 alloc=1411200 wall=1350776
+    ma2112_test.go:73: MA2112 row block=16777216 rep=5 mode=3 journal=39680 sealed=36348 checks=30 alloc=1411200 wall=1159478
+    ma2112_test.go:73: MA2112 row block=16777216 rep=5 mode=0 journal=39680 sealed=36348 checks=30 alloc=63607680 wall=13260127
+    ma2112_test.go:73: MA2112 row block=16777216 rep=6 mode=0 journal=39680 sealed=36348 checks=30 alloc=63608160 wall=14930731
+    ma2112_test.go:73: MA2112 row block=16777216 rep=6 mode=3 journal=39680 sealed=36348 checks=30 alloc=1411200 wall=1781545
+--- PASS: TestMA2112SealedJ1Cursor (0.16s)
+    --- PASS: TestMA2112SealedJ1Cursor/4096 (0.02s)
+    --- PASS: TestMA2112SealedJ1Cursor/16777216 (0.14s)
+PASS
+ok  	zeros3	0.172s
