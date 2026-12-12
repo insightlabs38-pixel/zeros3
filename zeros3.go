@@ -39652,16 +39652,28 @@ func (s *Store) Verify(deep bool) (VerifyResult, error) {
 // verifyWholeObjects feeds every live manifest's chunks, in the manifest's own
 // logical order, into one streaming SHA-256 per manifest -- never buffering the
 // reconstructed object -- and compares the result (and the streamed byte count,
-// against total_length) with what the manifest claims. Manifests are checked
-// concurrently; findings are reported in manifest UUID order.
+// against total_length) with what the manifest claims. Findings are reported in
+// manifest UUID order.
 //
 // A manifest with any chunk that already failed the scan is skipped: hashing
 // known-bad bytes would only add a redundant issue. A manifest of exactly one
 // chunk whose object_sha256 is that chunk's digest needs no second read: the
 // scan just proved, from the stored bytes, that they hash to that digest.
-// Every other chunk is read again and checked against its own digest as well as
-// folded into the object hash, so a copy that rots after the scan read it is
-// still found.
+// Every other chunk is read again in this pass and checked against its own
+// digest as well as folded into the object hash, so a copy that rots after the
+// scan read it is still found.
+//
+// The pass is one proof phase over a plan computed from the manifests alone
+// (DF87; ZFS's sorted scrub gathers block pointers before it issues reads).
+// Manifests that share chunks form a group, and a group's manifests advance in
+// lockstep by logical offset, so successive versions of an object want a shared
+// chunk at nearly the same time. A chunk read in this pass is checked against
+// its digest once and its bytes then serve every reference the plan assigns to
+// that read: verifyWholeReuseBudget bounds the bytes kept between uses, and the
+// plan keeps those whose next use is nearest (Belady's MIN over the known
+// reference sequence). A reference whose bytes were not kept reads the chunk
+// again. Nothing outlives the pass, and a failed read is never kept: every
+// reference planned on it reports the failure.
 func (s *Store) verifyWholeObjects(rr *reachabilityResult, res *VerifyResult) {
 	uuids := slices.Sorted(maps.Keys(rr.manifests))
 	bad := make([]bool, rr.tbl.len())
@@ -39669,56 +39681,421 @@ func (s *Store) verifyWholeObjects(rr *reachabilityResult, res *VerifyResult) {
 		bad[i] = true
 	}
 	found := make([][]VerifyIssue, len(uuids))
-	parallelForState(len(uuids), maintWorkers(), 4, func() *packHandles { return &packHandles{} }, (*packHandles).close,
-		func(h *packHandles, k int) {
-			id := uuids[k]
-			m := rr.manifests[id]
-			subject := "manifest " + id
-			add := func(kind, detail string) {
-				found[k] = append(found[k], VerifyIssue{Kind: kind, Subject: subject, Detail: detail})
+	var ms []wholeMember
+	for k, id := range uuids {
+		m := rr.manifests[id]
+		if testHook != nil {
+			fireTestHook(hookVerifyWholeObj)
+		}
+		wantSum, herr := decodeHexSHA256(m.objSHA)
+		if herr != nil {
+			found[k] = append(found[k], VerifyIssue{Kind: "invalid", Subject: "manifest " + id, Detail: "object_sha256 is malformed: " + herr.Error()})
+			continue
+		}
+		n := len(m.ends)
+		refs := make([]uint32, n)
+		skip := false
+		for i := 0; i < n; i++ {
+			idx := rr.tbl.find([32]byte(m.sums[i*32 : i*32+32]))
+			if idx < 0 || bad[idx] {
+				skip = true
+				break
 			}
-			if testHook != nil {
-				fireTestHook(hookVerifyWholeObj)
+			refs[i] = uint32(idx)
+		}
+		if skip || n == 1 && [32]byte(m.sums[:32]) == wantSum {
+			continue
+		}
+		if n == 0 { // nothing to read: the empty stream is the whole object
+			switch {
+			case m.total != 0:
+				found[k] = append(found[k], VerifyIssue{Kind: "corrupt", Subject: "manifest " + id, Detail: fmt.Sprintf("streamed %d chunk bytes, want total_length %d", 0, m.total)})
+			case sha256.Sum256(nil) != wantSum:
+				found[k] = append(found[k], VerifyIssue{Kind: "corrupt", Subject: "manifest " + id, Detail: "whole-object sha256 does not match manifest object_sha256"})
 			}
-			wantSum, herr := decodeHexSHA256(m.objSHA)
-			if herr != nil {
-				add("invalid", "object_sha256 is malformed: "+herr.Error())
-				return
-			}
-			n := len(m.ends)
-			for i := 0; i < n; i++ {
-				if idx := rr.tbl.find([32]byte(m.sums[i*32 : i*32+32])); idx < 0 || bad[idx] {
-					return
-				}
-			}
-			if n == 1 && [32]byte(m.sums[:32]) == wantSum {
-				return
-			}
-			hs := sha256.New()
-			var streamed int64
-			for i := 0; i < n; i++ {
-				sum := [32]byte(m.sums[i*32 : i*32+32])
-				data, rerr := s.casReadH(sum, nil, h)
-				if rerr != nil {
-					add("corrupt", "chunk "+hex.EncodeToString(sum[:])+" could not be re-read for whole-object verification: "+rerr.Error())
-					return
-				}
-				hs.Write(data)
-				streamed += int64(len(data))
-			}
-			if streamed != m.total {
-				add("corrupt", fmt.Sprintf("streamed %d chunk bytes, want total_length %d", streamed, m.total))
-				return
-			}
-			if got := [32]byte(hs.Sum(nil)); got != wantSum {
-				add("corrupt", "whole-object sha256 does not match manifest object_sha256")
-			}
+			continue
+		}
+		ms = append(ms, wholeMember{k: int32(k), refs: refs, want: wantSum, total: m.total})
+	}
+	if len(ms) > 0 {
+		budget := verifyWholeReuseBudget
+		if lim := debug.SetMemoryLimit(-1); lim > 0 && lim < math.MaxInt64 {
+			budget = min(budget, lim/8)
+		}
+		p := planWhole(rr.tbl, ms, s.wholeOrder(rr.tbl, ms), budget)
+		s.runWhole(rr.tbl, ms, p, maintWorkers(), func(j int, kind, detail string) {
+			k := ms[j].k
+			found[k] = append(found[k], VerifyIssue{Kind: kind, Subject: "manifest " + uuids[k], Detail: detail})
 		})
+	}
 	for _, fs := range found {
 		for _, iss := range fs {
 			res.addIssue(iss.Kind, iss.Subject, iss.Detail)
 		}
 	}
+}
+
+// verifyWholeReuseBudget bounds the decoded chunk bytes the whole-object pass
+// keeps between two references of the same chunk (DF87). A process memory limit
+// lowers it to an eighth of the limit; 0 reads every reference again.
+var verifyWholeReuseBudget int64 = 64 << 20
+
+// wholeMember is one manifest the whole-object pass hashes.
+type wholeMember struct {
+	k     int32    // position in the sorted manifest list
+	refs  []uint32 // digest-table positions, in manifest order
+	want  [32]byte
+	total int64
+}
+
+// wholePlan is the schedule of one whole-object pass: the reference sequence
+// (member and the read whose bytes it hashes) and the fresh reads, numbered in
+// order of first use.
+type wholePlan struct {
+	seqM  []uint32 // per reference: member
+	seqR  []int32  // per reference: read
+	reads []uint32 // per read: digest-table position
+	uses  []int32  // per read: references it serves
+	peak  int64    // most bytes kept between uses
+}
+
+// wholeOrder gives each member the physical position of its first chunk, so
+// groups are visited in pack order.
+func (s *Store) wholeOrder(tbl *digestTable, ms []wholeMember) []packLoc {
+	st := s.packSnap()
+	at := make([]packLoc, len(ms))
+	for j := range ms {
+		if loc, ok := st.lookup(tbl.keys[ms[j].refs[0]]); ok {
+			at[j] = loc
+			at[j].pack++
+		}
+	}
+	return at
+}
+
+// planWhole groups the members that share chunks (union-find), orders the
+// groups by the physical position of their first chunks, merges each group's
+// references by logical offset, and decides with a byte budget which reads are
+// kept for their next use.
+func planWhole(tbl *digestTable, ms []wholeMember, at []packLoc, budget int64) *wholePlan {
+	parent := make([]int32, len(ms))
+	for j := range parent {
+		parent[j] = int32(j)
+	}
+	var root func(j int32) int32
+	root = func(j int32) int32 {
+		for parent[j] != j {
+			parent[j] = parent[parent[j]]
+			j = parent[j]
+		}
+		return j
+	}
+	owner := make([]int32, tbl.len())
+	for i := range owner {
+		owner[i] = -1
+	}
+	nrefs := 0
+	for j := range ms {
+		nrefs += len(ms[j].refs)
+		for _, c := range ms[j].refs {
+			if o := owner[c]; o < 0 {
+				owner[c] = int32(j)
+			} else if a, b := root(o), root(int32(j)); a != b {
+				parent[max(a, b)] = min(a, b)
+			}
+		}
+	}
+	// group members by root; a group sorts at its earliest first chunk
+	groups := map[int32][]int32{}
+	for j := range ms {
+		r := root(int32(j))
+		groups[r] = append(groups[r], int32(j))
+	}
+	keys := slices.Collect(maps.Keys(groups))
+	first := func(g []int32) packLoc {
+		b := at[g[0]]
+		for _, j := range g[1:] {
+			if a := at[j]; a.pack < b.pack || a.pack == b.pack && a.off < b.off {
+				b = a
+			}
+		}
+		return b
+	}
+	pos := make(map[int32]packLoc, len(keys))
+	for _, r := range keys {
+		pos[r] = first(groups[r])
+	}
+	slices.SortFunc(keys, func(a, b int32) int {
+		pa, pb := pos[a], pos[b]
+		return cmp.Or(cmp.Compare(pa.pack, pb.pack), cmp.Compare(pa.off, pb.off), cmp.Compare(a, b))
+	})
+	p := &wholePlan{seqM: make([]uint32, 0, nrefs), seqR: make([]int32, 0, nrefs)}
+	seqC := make([]uint32, 0, nrefs)
+	type cur struct {
+		off int64
+		j   int32
+		i   int32
+	}
+	var h []cur // min-heap by (off, j)
+	less := func(a, b cur) bool { return a.off < b.off || a.off == b.off && a.j < b.j }
+	down := func(i int) {
+		for {
+			l := 2*i + 1
+			if l >= len(h) {
+				return
+			}
+			if r := l + 1; r < len(h) && less(h[r], h[l]) {
+				l = r
+			}
+			if !less(h[l], h[i]) {
+				return
+			}
+			h[i], h[l] = h[l], h[i]
+			i = l
+		}
+	}
+	for _, r := range keys {
+		h = h[:0]
+		for _, j := range groups[r] {
+			h = append(h, cur{0, j, 0})
+		}
+		for i := len(h)/2 - 1; i >= 0; i-- {
+			down(i)
+		}
+		for len(h) > 0 {
+			c := &h[0]
+			m := &ms[c.j]
+			ci := m.refs[c.i]
+			p.seqM = append(p.seqM, uint32(c.j))
+			seqC = append(seqC, ci)
+			c.off += tbl.lens[ci]
+			if c.i++; int(c.i) == len(m.refs) {
+				h[0] = h[len(h)-1]
+				h = h[:len(h)-1]
+			}
+			down(0)
+		}
+	}
+	// next use of the same chunk, for each reference
+	const never = math.MaxInt32
+	next := make([]int32, len(seqC))
+	last := owner // reuse: last position of each chunk, from the end
+	for i := range last {
+		last[i] = never
+	}
+	for q := len(seqC) - 1; q >= 0; q-- {
+		c := seqC[q]
+		next[q] = last[c]
+		last[c] = int32(q)
+	}
+	// Belady's MIN with a byte budget: keep a read's bytes while its next use is
+	// among the nearest; evict the farthest next use first.
+	kept := last // reuse: read kept for each chunk, or -1
+	for i := range kept {
+		kept[i] = -1
+	}
+	keptNext := make(map[uint32]int32)
+	var far wholeFar
+	var used int64
+	for q, c := range seqC {
+		r := kept[c]
+		if r < 0 {
+			r = int32(len(p.reads))
+			p.reads = append(p.reads, c)
+			p.uses = append(p.uses, 0)
+		}
+		p.seqR = append(p.seqR, r)
+		p.uses[r]++
+		nu := next[q]
+		switch {
+		case nu == never:
+			if kept[c] >= 0 {
+				kept[c] = -1
+				delete(keptNext, c)
+				used -= tbl.lens[c]
+			}
+		case kept[c] >= 0:
+			keptNext[c] = nu
+			heap.Push(&far, wholeFarEnt{nu, c})
+		case tbl.lens[c] <= budget:
+			kept[c] = r
+			keptNext[c] = nu
+			used += tbl.lens[c]
+			heap.Push(&far, wholeFarEnt{nu, c})
+			for used > budget {
+				e := heap.Pop(&far).(wholeFarEnt)
+				if kept[e.c] < 0 || keptNext[e.c] != e.next {
+					continue // stale
+				}
+				kept[e.c] = -1
+				delete(keptNext, e.c)
+				used -= tbl.lens[e.c]
+			}
+			p.peak = max(p.peak, used)
+		}
+	}
+	return p
+}
+
+type wholeFarEnt struct {
+	next int32
+	c    uint32
+}
+
+// wholeFar is a max-heap of kept chunks by next use.
+type wholeFar []wholeFarEnt
+
+func (f wholeFar) Len() int           { return len(f) }
+func (f wholeFar) Less(i, j int) bool { return f[i].next > f[j].next }
+func (f wholeFar) Swap(i, j int)      { f[i], f[j] = f[j], f[i] }
+func (f *wholeFar) Push(x any)        { *f = append(*f, x.(wholeFarEnt)) }
+func (f *wholeFar) Pop() any {
+	old := *f
+	e := old[len(old)-1]
+	*f = old[:len(old)-1]
+	return e
+}
+
+// runWhole executes a plan: reads run ahead of their first use on up to
+// workers goroutines (a window of 2*workers reads, each at most one chunk),
+// and every member is hashed in order by one of workers hashers. report is
+// called by the member's hasher, at most once per member.
+func (s *Store) runWhole(tbl *digestTable, ms []wholeMember, p *wholePlan, workers int, report func(j int, kind, detail string)) {
+	type state struct {
+		hs       hash.Hash
+		streamed int64
+		i        int32
+		failed   bool
+	}
+	states := make([]state, len(ms))
+	feed := func(j int, data []byte, err error) {
+		st := &states[j]
+		m := &ms[j]
+		i := st.i
+		st.i++
+		if st.failed {
+			return
+		}
+		if err != nil {
+			st.failed, st.hs = true, nil
+			report(j, "corrupt", "chunk "+hex.EncodeToString(tbl.keys[m.refs[i]][:])+" could not be re-read for whole-object verification: "+err.Error())
+			return
+		}
+		if st.hs == nil {
+			st.hs = sha256.New()
+		}
+		st.hs.Write(data)
+		st.streamed += int64(len(data))
+		if int(st.i) < len(m.refs) {
+			return
+		}
+		switch {
+		case st.streamed != m.total:
+			report(j, "corrupt", fmt.Sprintf("streamed %d chunk bytes, want total_length %d", st.streamed, m.total))
+		case [32]byte(st.hs.Sum(nil)) != m.want:
+			report(j, "corrupt", "whole-object sha256 does not match manifest object_sha256")
+		}
+		st.hs = nil
+	}
+	data := make([][]byte, len(p.reads))
+	errs := make([]error, len(p.reads))
+	left := slices.Clone(p.uses)
+	if workers <= 1 {
+		h := &packHandles{}
+		defer h.close()
+		next := int32(0)
+		for q, j := range p.seqM {
+			r := p.seqR[q]
+			if r == next {
+				data[r], errs[r] = s.casReadH(tbl.keys[p.reads[r]], nil, h)
+				next++
+			}
+			feed(int(j), data[r], errs[r])
+			if left[r]--; left[r] == 0 {
+				data[r] = nil
+			}
+		}
+		return
+	}
+	// readers: claim reads in order, at most window ahead of the first use
+	var mu sync.Mutex
+	cond := sync.NewCond(&mu)
+	ready := make([]bool, len(p.reads))
+	var claimed, consumed int
+	stop := false
+	window := 2 * workers
+	var wg sync.WaitGroup
+	for w := 0; w < min(workers, len(p.reads)); w++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			h := &packHandles{}
+			defer h.close()
+			for {
+				mu.Lock()
+				for !stop && claimed < len(p.reads) && claimed >= consumed+window {
+					cond.Wait()
+				}
+				if stop || claimed >= len(p.reads) {
+					mu.Unlock()
+					return
+				}
+				r := claimed
+				claimed++
+				mu.Unlock()
+				d, err := s.casReadH(tbl.keys[p.reads[r]], nil, h)
+				mu.Lock()
+				data[r], errs[r], ready[r] = d, err, true
+				cond.Broadcast()
+				mu.Unlock()
+			}
+		}()
+	}
+	// hashers: member j belongs to hasher j % workers
+	type job struct {
+		j    int32
+		data []byte
+		err  error
+	}
+	chans := make([]chan job, workers)
+	var hw sync.WaitGroup
+	for w := range chans {
+		chans[w] = make(chan job, 4)
+		hw.Add(1)
+		go func(c chan job) {
+			defer hw.Done()
+			for jb := range c {
+				feed(int(jb.j), jb.data, jb.err)
+			}
+		}(chans[w])
+	}
+	next := int32(0)
+	for q, j := range p.seqM {
+		r := p.seqR[q]
+		if r == next {
+			mu.Lock()
+			for !ready[r] {
+				cond.Wait()
+			}
+			consumed = int(r) + 1
+			cond.Broadcast()
+			mu.Unlock()
+			next++
+		}
+		chans[int(j)%workers] <- job{int32(j), data[r], errs[r]}
+		if left[r]--; left[r] == 0 {
+			data[r] = nil
+		}
+	}
+	for _, c := range chans {
+		close(c)
+	}
+	hw.Wait()
+	mu.Lock()
+	stop = true
+	cond.Broadcast()
+	mu.Unlock()
+	wg.Wait()
 }
 
 // =============================================================================
