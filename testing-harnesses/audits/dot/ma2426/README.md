@@ -1,0 +1,12 @@
+# MA2426: read-only DF87 scheduling metadata review at implementation checkpoint
+
+Observed `research/df87` at [c015f835](https://github.com/insightlabs38-pixel/zeros3/commit/c015f835db627791391445ec14a6f8c16522bc6b), still an active implementation checkpoint, not READY. `research/next` remained integrated DF84/85. No edits to a research branch and no re-run of the lane owner's lab.
+
+## Candidate for after the immutable handoff
+`verifyBodiesDeep` serially calls `authLoad` for every live record to schedule by first base and size. It retains each full decoded `*authRecord` in `jobs` through the body pass. The worker uses only its Size and uses a fresh scan context; `verifyBodyIn → body → record` loads the top-level record again. With the [incumbent authLoad implementation](https://github.com/insightlabs38-pixel/zeros3/blob/1e8387833974f850320e4300b07b1a7cdcfc0d91/zeros3.go#L93011-L93040), this means decoding the record payload again, rather than a direct record-cache hit. The first `jobs` array inadvertently retains the decoded pieces, bases, sketches and representation roots for the entire body pass.
+
+Low-risk first candidate: store `size int64` and the first-base digest in the job, leaving runtime re-read, result ordering and errors exactly as they are. The struct's field width stays the same on 64-bit Go; the variable-size decoded metadata can be collected instead of being live across the body pass. Zero is an available sentinel because a decoded record has positive Size. Don't silently seed a context with the preliminary record: any benchmark of avoiding the extra read must explicitly preserve current generation/error semantics if a published record is replaced between scheduling and verification. A bounded header-only pass is a different candidate.
+
+Measurement: compare the same exact healthy/incomplete issue stream in flat and deep real corpora plus a wide piece-list holdout, at one worker and a bounded multiworker setting. Capture live payload bytes immediately after scheduler setup, maximum proof-phase heap, and physical record reads separately. If multiple jobs alias chunks, shared cache bytes are neither whole-process RSS nor an exemption from per-context budgets.
+
+DF86 latest observed [8d5adc2d](https://github.com/insightlabs38-pixel/zeros3/commit/8d5adc2d3df48438b366f71e46b8efc81e2cf814) (implementation plus regenerated source map). Its overlap tests are owned by that lane. No READY claim for either branch.
