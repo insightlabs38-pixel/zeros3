@@ -1,0 +1,48 @@
+=== RUN   TestMA2165TypedKeepPreservesFullPlanning
+=== RUN   TestMA2165TypedKeepPreservesFullPlanning/curl
+    ma2165_test.go:105: MA2165 row family=curl pieces=4 cache=false rep=0 mode=0 nodes=6 changes=6 alloc=7511848 cpu=24524000 wall=14417541
+    ma2165_test.go:105: MA2165 row family=curl pieces=4 cache=false rep=0 mode=1 nodes=6 changes=6 alloc=8423080 cpu=20356000 wall=12554127
+    ma2165_test.go:105: MA2165 row family=curl pieces=4 cache=false rep=1 mode=1 nodes=6 changes=6 alloc=7344488 cpu=24286000 wall=15629618
+    ma2165_test.go:105: MA2165 row family=curl pieces=4 cache=false rep=1 mode=0 nodes=6 changes=6 alloc=8424328 cpu=23497000 wall=13749854
+    ma2165_test.go:105: MA2165 row family=curl pieces=4 cache=false rep=2 mode=0 nodes=6 changes=6 alloc=8165384 cpu=24114000 wall=14182917
+    ma2165_test.go:105: MA2165 row family=curl pieces=4 cache=false rep=2 mode=1 nodes=6 changes=6 alloc=7344648 cpu=16336000 wall=10073080
+    ma2165_test.go:105: MA2165 row family=curl pieces=4 cache=false rep=3 mode=1 nodes=6 changes=6 alloc=7344840 cpu=20652000 wall=12260589
+    ma2165_test.go:105: MA2165 row family=curl pieces=4 cache=false rep=3 mode=0 nodes=6 changes=6 alloc=7348296 cpu=20792000 wall=12480095
+    ma2165_test.go:105: MA2165 row family=curl pieces=4 cache=false rep=4 mode=0 nodes=6 changes=6 alloc=7348296 cpu=26266000 wall=15758421
+    ma2165_test.go:105: MA2165 row family=curl pieces=4 cache=false rep=4 mode=1 nodes=6 changes=6 alloc=7344840 cpu=47267000 wall=26562596
+    ma2165_test.go:105: MA2165 row family=curl pieces=4 cache=true rep=0 mode=0 nodes=6 changes=6 alloc=1813984 cpu=4381000 wall=3215783
+    ma2165_test.go:105: MA2165 row family=curl pieces=4 cache=true rep=0 mode=1 nodes=6 changes=6 alloc=1809424 cpu=3830000 wall=3049598
+    ma2165_test.go:105: MA2165 row family=curl pieces=4 cache=true rep=1 mode=1 nodes=6 changes=6 alloc=1809280 cpu=4562000 wall=3525285
+    ma2165_test.go:105: MA2165 row family=curl pieces=4 cache=true rep=1 mode=0 nodes=6 changes=6 alloc=1812880 cpu=4354000 wall=3208181
+    ma2165_test.go:105: MA2165 row family=curl pieces=4 cache=true rep=2 mode=0 nodes=6 changes=6 alloc=1813008 cpu=4076000 wall=3029733
+    ma2165_test.go:105: MA2165 row family=curl pieces=4 cache=true rep=2 mode=1 nodes=6 changes=6 alloc=1799432 cpu=4526000 wall=3603713
+    ma2165_test.go:105: MA2165 row family=curl pieces=4 cache=true rep=3 mode=1 nodes=6 changes=6 alloc=1808848 cpu=4336000 wall=3235593
+    ma2165_test.go:105: MA2165 row family=curl pieces=4 cache=true rep=3 mode=0 nodes=6 changes=6 alloc=1802264 cpu=3815000 wall=2942466
+    ma2165_test.go:105: MA2165 row family=curl pieces=4 cache=true rep=4 mode=0 nodes=6 changes=6 alloc=1803160 cpu=4438000 wall=3521829
+    ma2165_test.go:105: MA2165 row family=curl pieces=4 cache=true rep=4 mode=1 nodes=6 changes=6 alloc=1809232 cpu=3737000 wall=2956377
+=== RUN   TestMA2165TypedKeepPreservesFullPlanning/zstd
+    ma2165_test.go:105: MA2165 row family=zstd pieces=128 cache=false rep=0 mode=0 nodes=6 changes=6 alloc=10179848 cpu=43092000 wall=25293967
+    ma2165_test.go:105: MA2165 row family=zstd pieces=128 cache=false rep=0 mode=1 nodes=6 changes=6 alloc=10017728 cpu=31777000 wall=19131076
+    ma2165_test.go:105: MA2165 row family=zstd pieces=128 cache=false rep=1 mode=1 nodes=6 changes=6 alloc=9980424 cpu=33267000 wall=20342718
+    ma2165_test.go:105: MA2165 row family=zstd pieces=128 cache=false rep=1 mode=0 nodes=6 changes=6 alloc=10089216 cpu=38515000 wall=23502878
+    ma2165_test.go:105: MA2165 row family=zstd pieces=128 cache=false rep=2 mode=0 nodes=6 changes=6 alloc=10089040 cpu=36575000 wall=22521027
+    ma2165_test.go:105: MA2165 row family=zstd pieces=128 cache=false rep=2 mode=1 nodes=6 changes=6 alloc=9971536 cpu=29507000 wall=18175771
+    ma2165_test.go:105: MA2165 row family=zstd pieces=128 cache=false rep=3 mode=1 nodes=6 changes=6 alloc=9971536 cpu=31367000 wall=18897074
+    ma2165_test.go:105: MA2165 row family=zstd pieces=128 cache=false rep=3 mode=0 nodes=6 changes=6 alloc=10089040 cpu=28474000 wall=17386993
+    ma2165_test.go:105: MA2165 row family=zstd pieces=128 cache=false rep=4 mode=0 nodes=6 changes=6 alloc=10089040 cpu=36406000 wall=22214055
+    ma2165_test.go:105: MA2165 row family=zstd pieces=128 cache=false rep=4 mode=1 nodes=6 changes=6 alloc=9971520 cpu=36239000 wall=22477696
+    ma2165_test.go:105: MA2165 row family=zstd pieces=128 cache=true rep=0 mode=0 nodes=6 changes=6 alloc=3913568 cpu=8612000 wall=6140918
+    ma2165_test.go:105: MA2165 row family=zstd pieces=128 cache=true rep=0 mode=1 nodes=6 changes=6 alloc=3795184 cpu=6093000 wall=4737142
+    ma2165_test.go:105: MA2165 row family=zstd pieces=128 cache=true rep=1 mode=1 nodes=6 changes=6 alloc=3796064 cpu=7644000 wall=5497818
+    ma2165_test.go:105: MA2165 row family=zstd pieces=128 cache=true rep=1 mode=0 nodes=6 changes=6 alloc=3913136 cpu=5839000 wall=4555338
+    ma2165_test.go:105: MA2165 row family=zstd pieces=128 cache=true rep=2 mode=0 nodes=6 changes=6 alloc=3913136 cpu=6671000 wall=5110885
+    ma2165_test.go:105: MA2165 row family=zstd pieces=128 cache=true rep=2 mode=1 nodes=6 changes=6 alloc=3794648 cpu=6191000 wall=4906888
+    ma2165_test.go:105: MA2165 row family=zstd pieces=128 cache=true rep=3 mode=1 nodes=6 changes=6 alloc=3794504 cpu=5896000 wall=4747196
+    ma2165_test.go:105: MA2165 row family=zstd pieces=128 cache=true rep=3 mode=0 nodes=6 changes=6 alloc=3913568 cpu=8690000 wall=6330148
+    ma2165_test.go:105: MA2165 row family=zstd pieces=128 cache=true rep=4 mode=0 nodes=6 changes=6 alloc=3911880 cpu=7024000 wall=5356481
+    ma2165_test.go:105: MA2165 row family=zstd pieces=128 cache=true rep=4 mode=1 nodes=6 changes=6 alloc=3795384 cpu=7077000 wall=5432680
+--- PASS: TestMA2165TypedKeepPreservesFullPlanning (0.89s)
+    --- PASS: TestMA2165TypedKeepPreservesFullPlanning/curl (0.47s)
+    --- PASS: TestMA2165TypedKeepPreservesFullPlanning/zstd (0.42s)
+PASS
+ok  	zeros3	0.898s
