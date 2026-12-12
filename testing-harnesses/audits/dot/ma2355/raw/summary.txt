@@ -1,0 +1,15 @@
+fixture=nginx-1.28.3.tar.gz output=1572864 all=1321 allbytes=36342 min16=537 bytes16=31041 min32=281 bytes32=25697 dist1=399 bytes1=19507
+fixture=zstd-1.5.7.tar.gz output=1572864 all=1232 allbytes=51099 min16=497 bytes16=46917 min32=340 bytes32=43627 dist1=358 bytes1=29996
+fixture=repeat-control output=1572864 all=5784 allbytes=1572044 min16=5760 bytes16=1571952 min32=5760 bytes32=1571952 dist1=0 bytes1=0
+nginx-1.28.3.tar.gz 2 0.961 1.000
+nginx-1.28.3.tar.gz 1 0.959 0.991
+nginx-1.28.3.tar.gz 3 0.986 1.004
+nginx-1.28.3.tar.gz 4 0.981 1.013
+repeat-control 2 0.998 1.000
+repeat-control 1 0.281 0.282
+repeat-control 3 0.281 0.287
+repeat-control 4 0.293 0.284
+zstd-1.5.7.tar.gz 2 1.002 1.000
+zstd-1.5.7.tar.gz 1 1.006 1.002
+zstd-1.5.7.tar.gz 3 1.000 0.989
+zstd-1.5.7.tar.gz 4 1.006 1.001

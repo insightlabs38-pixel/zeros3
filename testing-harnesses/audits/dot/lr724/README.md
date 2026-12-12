@@ -1,0 +1,5 @@
+# LR724: overlapping match copy uses different machinery on real data
+
+Primary implementation comparison: [LZ4 1.10.0](https://github.com/lz4/lz4/blob/v1.10.0/lib/lz4.c) has specialized offset 1/2/4 patterns; [Zstandard 1.5.7](https://github.com/facebook/zstd/blob/v1.5.7/lib/decompress/zstd_decompress_block.c) splits overlapping and nonoverlapping sequence copies according to distance and available output space. The copy contracts permit specific fast writes inside their buffers. Do not port that assumption into ZeroS3's fallback: MA2355 only writes the exact destination extent after existing decoder validation.
+
+MA2355 compared bounded doubling and a distance-1 word fill to the native per-byte overlap, leaving DF76's prior 16-byte shortcut unchanged. Real nginx and zstd source slices used the eligible overlap path for only 2.0–3.0% of output bytes; CPU was inside or near the stock-stock variation. The synthetic nearly-all-overlap control used 71–72% less CPU, a ceiling rather than a production claim. Investigate further only when a real workload demonstrates high overlap share. No new runtime path selected.

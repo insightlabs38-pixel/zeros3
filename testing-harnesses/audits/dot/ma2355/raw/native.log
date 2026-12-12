@@ -1,0 +1,120 @@
+=== RUN   TestMA2355OverlapEquivalence
+--- PASS: TestMA2355OverlapEquivalence (0.06s)
+=== RUN   TestMA2355DecodeOverlap
+=== RUN   TestMA2355DecodeOverlap/nginx-1.28.3.tar.gz
+    ma2355_test.go:88: MA2355 census fixture=nginx-1.28.3.tar.gz output=1572864 all=1321 allbytes=36342 min16=537 bytes16=31041 min32=281 bytes32=25697 dist1=399 bytes1=19507
+    ma2355_test.go:108: MA2355 row fixture=nginx-1.28.3.tar.gz rep=0 mode=0 rounds=12 cpu=130752000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=nginx-1.28.3.tar.gz rep=0 mode=1 rounds=12 cpu=124626000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=nginx-1.28.3.tar.gz rep=0 mode=2 rounds=12 cpu=125717000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=nginx-1.28.3.tar.gz rep=0 mode=3 rounds=12 cpu=128966000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=nginx-1.28.3.tar.gz rep=0 mode=4 rounds=12 cpu=127371000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=nginx-1.28.3.tar.gz rep=1 mode=1 rounds=12 cpu=123546000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=nginx-1.28.3.tar.gz rep=1 mode=2 rounds=12 cpu=124623000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=nginx-1.28.3.tar.gz rep=1 mode=3 rounds=12 cpu=123637000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=nginx-1.28.3.tar.gz rep=1 mode=4 rounds=12 cpu=131960000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=nginx-1.28.3.tar.gz rep=1 mode=0 rounds=12 cpu=201997000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=nginx-1.28.3.tar.gz rep=2 mode=2 rounds=12 cpu=131108000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=nginx-1.28.3.tar.gz rep=2 mode=3 rounds=12 cpu=129654000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=nginx-1.28.3.tar.gz rep=2 mode=4 rounds=12 cpu=126757000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=nginx-1.28.3.tar.gz rep=2 mode=0 rounds=12 cpu=126268000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=nginx-1.28.3.tar.gz rep=2 mode=1 rounds=12 cpu=123443000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=nginx-1.28.3.tar.gz rep=3 mode=3 rounds=12 cpu=129730000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=nginx-1.28.3.tar.gz rep=3 mode=4 rounds=12 cpu=159389000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=nginx-1.28.3.tar.gz rep=3 mode=0 rounds=12 cpu=124423000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=nginx-1.28.3.tar.gz rep=3 mode=1 rounds=12 cpu=122111000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=nginx-1.28.3.tar.gz rep=3 mode=2 rounds=12 cpu=170180000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=nginx-1.28.3.tar.gz rep=4 mode=4 rounds=12 cpu=132576000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=nginx-1.28.3.tar.gz rep=4 mode=0 rounds=12 cpu=130329000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=nginx-1.28.3.tar.gz rep=4 mode=1 rounds=12 cpu=128124000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=nginx-1.28.3.tar.gz rep=4 mode=2 rounds=12 cpu=122889000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=nginx-1.28.3.tar.gz rep=4 mode=3 rounds=12 cpu=123573000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=nginx-1.28.3.tar.gz rep=5 mode=0 rounds=12 cpu=182781000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=nginx-1.28.3.tar.gz rep=5 mode=1 rounds=12 cpu=143091000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=nginx-1.28.3.tar.gz rep=5 mode=2 rounds=12 cpu=123042000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=nginx-1.28.3.tar.gz rep=5 mode=3 rounds=12 cpu=123595000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=nginx-1.28.3.tar.gz rep=5 mode=4 rounds=12 cpu=122797000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=nginx-1.28.3.tar.gz rep=6 mode=1 rounds=12 cpu=123634000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=nginx-1.28.3.tar.gz rep=6 mode=2 rounds=12 cpu=124613000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=nginx-1.28.3.tar.gz rep=6 mode=3 rounds=12 cpu=134386000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=nginx-1.28.3.tar.gz rep=6 mode=4 rounds=12 cpu=126506000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=nginx-1.28.3.tar.gz rep=6 mode=0 rounds=12 cpu=128907000 alloc=16384 allocs=1
+=== RUN   TestMA2355DecodeOverlap/zstd-1.5.7.tar.gz
+    ma2355_test.go:88: MA2355 census fixture=zstd-1.5.7.tar.gz output=1572864 all=1232 allbytes=51099 min16=497 bytes16=46917 min32=340 bytes32=43627 dist1=358 bytes1=29996
+    ma2355_test.go:108: MA2355 row fixture=zstd-1.5.7.tar.gz rep=0 mode=0 rounds=12 cpu=201415000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=zstd-1.5.7.tar.gz rep=0 mode=1 rounds=12 cpu=216821000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=zstd-1.5.7.tar.gz rep=0 mode=2 rounds=12 cpu=268129000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=zstd-1.5.7.tar.gz rep=0 mode=3 rounds=12 cpu=201852000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=zstd-1.5.7.tar.gz rep=0 mode=4 rounds=12 cpu=200459000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=zstd-1.5.7.tar.gz rep=1 mode=1 rounds=12 cpu=198800000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=zstd-1.5.7.tar.gz rep=1 mode=2 rounds=12 cpu=197339000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=zstd-1.5.7.tar.gz rep=1 mode=3 rounds=12 cpu=198792000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=zstd-1.5.7.tar.gz rep=1 mode=4 rounds=12 cpu=198974000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=zstd-1.5.7.tar.gz rep=1 mode=0 rounds=12 cpu=197700000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=zstd-1.5.7.tar.gz rep=2 mode=2 rounds=12 cpu=199734000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=zstd-1.5.7.tar.gz rep=2 mode=3 rounds=12 cpu=197610000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=zstd-1.5.7.tar.gz rep=2 mode=4 rounds=12 cpu=256911000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=zstd-1.5.7.tar.gz rep=2 mode=0 rounds=12 cpu=199410000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=zstd-1.5.7.tar.gz rep=2 mode=1 rounds=12 cpu=212020000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=zstd-1.5.7.tar.gz rep=3 mode=3 rounds=12 cpu=201521000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=zstd-1.5.7.tar.gz rep=3 mode=4 rounds=12 cpu=201240000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=zstd-1.5.7.tar.gz rep=3 mode=0 rounds=12 cpu=201544000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=zstd-1.5.7.tar.gz rep=3 mode=1 rounds=12 cpu=201975000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=zstd-1.5.7.tar.gz rep=3 mode=2 rounds=12 cpu=201612000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=zstd-1.5.7.tar.gz rep=4 mode=4 rounds=12 cpu=205199000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=zstd-1.5.7.tar.gz rep=4 mode=0 rounds=12 cpu=213523000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=zstd-1.5.7.tar.gz rep=4 mode=1 rounds=12 cpu=246130000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=zstd-1.5.7.tar.gz rep=4 mode=2 rounds=12 cpu=251899000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=zstd-1.5.7.tar.gz rep=4 mode=3 rounds=12 cpu=202241000 alloc=21960 allocs=8
+    ma2355_test.go:108: MA2355 row fixture=zstd-1.5.7.tar.gz rep=5 mode=0 rounds=12 cpu=197524000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=zstd-1.5.7.tar.gz rep=5 mode=1 rounds=12 cpu=198577000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=zstd-1.5.7.tar.gz rep=5 mode=2 rounds=12 cpu=204134000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=zstd-1.5.7.tar.gz rep=5 mode=3 rounds=12 cpu=198359000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=zstd-1.5.7.tar.gz rep=5 mode=4 rounds=12 cpu=204262000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=zstd-1.5.7.tar.gz rep=6 mode=1 rounds=12 cpu=200724000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=zstd-1.5.7.tar.gz rep=6 mode=2 rounds=12 cpu=199388000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=zstd-1.5.7.tar.gz rep=6 mode=3 rounds=12 cpu=204476000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=zstd-1.5.7.tar.gz rep=6 mode=4 rounds=12 cpu=283529000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=zstd-1.5.7.tar.gz rep=6 mode=0 rounds=12 cpu=211232000 alloc=16384 allocs=1
+=== RUN   TestMA2355DecodeOverlap/repeat-control
+    ma2355_test.go:88: MA2355 census fixture=repeat-control output=1572864 all=5784 allbytes=1572044 min16=5760 bytes16=1571952 min32=5760 bytes32=1571952 dist1=0 bytes1=0
+    ma2355_test.go:108: MA2355 row fixture=repeat-control rep=0 mode=0 rounds=12 cpu=14250000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=repeat-control rep=0 mode=1 rounds=12 cpu=3781000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=repeat-control rep=0 mode=2 rounds=12 cpu=14268000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=repeat-control rep=0 mode=3 rounds=12 cpu=3787000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=repeat-control rep=0 mode=4 rounds=12 cpu=4464000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=repeat-control rep=1 mode=1 rounds=12 cpu=3894000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=repeat-control rep=1 mode=2 rounds=12 cpu=14267000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=repeat-control rep=1 mode=3 rounds=12 cpu=3806000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=repeat-control rep=1 mode=4 rounds=12 cpu=4056000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=repeat-control rep=1 mode=0 rounds=12 cpu=13660000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=repeat-control rep=2 mode=2 rounds=12 cpu=13610000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=repeat-control rep=2 mode=3 rounds=12 cpu=3910000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=repeat-control rep=2 mode=4 rounds=12 cpu=3847000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=repeat-control rep=2 mode=0 rounds=12 cpu=13636000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=repeat-control rep=2 mode=1 rounds=12 cpu=3836000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=repeat-control rep=3 mode=3 rounds=12 cpu=3781000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=repeat-control rep=3 mode=4 rounds=12 cpu=3944000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=repeat-control rep=3 mode=0 rounds=12 cpu=13472000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=repeat-control rep=3 mode=1 rounds=12 cpu=3937000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=repeat-control rep=3 mode=2 rounds=12 cpu=14519000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=repeat-control rep=4 mode=4 rounds=12 cpu=3820000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=repeat-control rep=4 mode=0 rounds=12 cpu=14081000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=repeat-control rep=4 mode=1 rounds=12 cpu=3921000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=repeat-control rep=4 mode=2 rounds=12 cpu=13657000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=repeat-control rep=4 mode=3 rounds=12 cpu=4766000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=repeat-control rep=5 mode=0 rounds=12 cpu=13832000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=repeat-control rep=5 mode=1 rounds=12 cpu=3903000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=repeat-control rep=5 mode=2 rounds=12 cpu=13667000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=repeat-control rep=5 mode=3 rounds=12 cpu=3928000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=repeat-control rep=5 mode=4 rounds=12 cpu=4062000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=repeat-control rep=6 mode=1 rounds=12 cpu=3994000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=repeat-control rep=6 mode=2 rounds=12 cpu=13716000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=repeat-control rep=6 mode=3 rounds=12 cpu=4072000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=repeat-control rep=6 mode=4 rounds=12 cpu=4152000 alloc=16384 allocs=1
+    ma2355_test.go:108: MA2355 row fixture=repeat-control rep=6 mode=0 rounds=12 cpu=14501000 alloc=16384 allocs=1
+--- PASS: TestMA2355DecodeOverlap (13.41s)
+    --- PASS: TestMA2355DecodeOverlap/nginx-1.28.3.tar.gz (5.05s)
+    --- PASS: TestMA2355DecodeOverlap/zstd-1.5.7.tar.gz (7.92s)
+    --- PASS: TestMA2355DecodeOverlap/repeat-control (0.36s)
+PASS
+ok  	zeros3	13.479s
