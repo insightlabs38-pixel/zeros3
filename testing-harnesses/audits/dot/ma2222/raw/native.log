@@ -1,0 +1,64 @@
+=== RUN   TestMA2222CompactOwnershipCohorts
+=== RUN   TestMA2222CompactOwnershipCohorts/shared
+    ma2222_test.go:99: MA2222 row lane=shared rep=0 mode=0 packs=12 groups=12 alloc=1601400 wall=144263729 root_reuses=0
+    ma2222_test.go:99: MA2222 row lane=shared rep=0 mode=1 packs=12 groups=12 alloc=1601368 wall=17814888 root_reuses=0
+    ma2222_test.go:99: MA2222 row lane=shared rep=0 mode=2 packs=12 groups=12 alloc=1591744 wall=4535417 root_reuses=192
+    ma2222_test.go:99: MA2222 row lane=shared rep=0 mode=3 packs=12 groups=12 alloc=1591712 wall=4376052 root_reuses=192
+    ma2222_test.go:99: MA2222 row lane=shared rep=1 mode=1 packs=12 groups=12 alloc=1601432 wall=4337675 root_reuses=0
+    ma2222_test.go:99: MA2222 row lane=shared rep=1 mode=2 packs=12 groups=12 alloc=1591296 wall=2660621 root_reuses=192
+    ma2222_test.go:99: MA2222 row lane=shared rep=1 mode=3 packs=12 groups=12 alloc=1591712 wall=3993060 root_reuses=192
+    ma2222_test.go:99: MA2222 row lane=shared rep=1 mode=0 packs=12 groups=12 alloc=1600952 wall=2292061 root_reuses=0
+    ma2222_test.go:99: MA2222 row lane=shared rep=2 mode=2 packs=12 groups=12 alloc=1591296 wall=2502308 root_reuses=192
+    ma2222_test.go:99: MA2222 row lane=shared rep=2 mode=3 packs=12 groups=12 alloc=1591712 wall=3400026 root_reuses=192
+    ma2222_test.go:99: MA2222 row lane=shared rep=2 mode=0 packs=12 groups=12 alloc=1600952 wall=2671237 root_reuses=0
+    ma2222_test.go:99: MA2222 row lane=shared rep=2 mode=1 packs=12 groups=12 alloc=1601368 wall=2804022 root_reuses=0
+    ma2222_test.go:99: MA2222 row lane=shared rep=3 mode=3 packs=12 groups=12 alloc=1592192 wall=3976199 root_reuses=192
+    ma2222_test.go:99: MA2222 row lane=shared rep=3 mode=0 packs=12 groups=12 alloc=1600952 wall=2482774 root_reuses=0
+    ma2222_test.go:99: MA2222 row lane=shared rep=3 mode=1 packs=12 groups=12 alloc=1601368 wall=2501121 root_reuses=0
+    ma2222_test.go:99: MA2222 row lane=shared rep=3 mode=2 packs=12 groups=12 alloc=1591296 wall=2527060 root_reuses=192
+    ma2222_test.go:99: MA2222 row lane=shared rep=4 mode=0 packs=12 groups=12 alloc=1600952 wall=2773601 root_reuses=0
+    ma2222_test.go:99: MA2222 row lane=shared rep=4 mode=1 packs=12 groups=12 alloc=1601368 wall=4122816 root_reuses=0
+    ma2222_test.go:99: MA2222 row lane=shared rep=4 mode=2 packs=12 groups=12 alloc=1591296 wall=2375040 root_reuses=192
+    ma2222_test.go:99: MA2222 row lane=shared rep=4 mode=3 packs=12 groups=12 alloc=1591712 wall=2889296 root_reuses=192
+    ma2222_test.go:99: MA2222 row lane=shared rep=5 mode=1 packs=12 groups=12 alloc=1601848 wall=3115848 root_reuses=0
+    ma2222_test.go:99: MA2222 row lane=shared rep=5 mode=2 packs=12 groups=12 alloc=1591776 wall=2900117 root_reuses=192
+    ma2222_test.go:99: MA2222 row lane=shared rep=5 mode=3 packs=12 groups=12 alloc=1591712 wall=2162670 root_reuses=192
+    ma2222_test.go:99: MA2222 row lane=shared rep=5 mode=0 packs=12 groups=12 alloc=1600952 wall=2563890 root_reuses=0
+    ma2222_test.go:99: MA2222 row lane=shared rep=6 mode=2 packs=12 groups=12 alloc=1591296 wall=2357960 root_reuses=192
+    ma2222_test.go:99: MA2222 row lane=shared rep=6 mode=3 packs=12 groups=12 alloc=1591712 wall=2275461 root_reuses=192
+    ma2222_test.go:99: MA2222 row lane=shared rep=6 mode=0 packs=12 groups=12 alloc=1600952 wall=2169240 root_reuses=0
+    ma2222_test.go:99: MA2222 row lane=shared rep=6 mode=1 packs=12 groups=12 alloc=1601368 wall=2223783 root_reuses=0
+=== RUN   TestMA2222CompactOwnershipCohorts/fanout
+    ma2222_test.go:99: MA2222 row lane=fanout rep=0 mode=0 packs=12 groups=11 alloc=1676696 wall=2931129 root_reuses=0
+    ma2222_test.go:99: MA2222 row lane=fanout rep=0 mode=1 packs=12 groups=11 alloc=1678072 wall=2867503 root_reuses=0
+    ma2222_test.go:99: MA2222 row lane=fanout rep=0 mode=2 packs=12 groups=11 alloc=1667040 wall=2694282 root_reuses=192
+    ma2222_test.go:99: MA2222 row lane=fanout rep=0 mode=3 packs=12 groups=11 alloc=1667456 wall=2574381 root_reuses=192
+    ma2222_test.go:99: MA2222 row lane=fanout rep=1 mode=1 packs=12 groups=11 alloc=1677592 wall=2554201 root_reuses=0
+    ma2222_test.go:99: MA2222 row lane=fanout rep=1 mode=2 packs=12 groups=11 alloc=1667520 wall=2422377 root_reuses=192
+    ma2222_test.go:99: MA2222 row lane=fanout rep=1 mode=3 packs=12 groups=11 alloc=1667456 wall=2653681 root_reuses=192
+    ma2222_test.go:99: MA2222 row lane=fanout rep=1 mode=0 packs=12 groups=11 alloc=1676696 wall=2651923 root_reuses=0
+    ma2222_test.go:99: MA2222 row lane=fanout rep=2 mode=2 packs=12 groups=11 alloc=1667040 wall=2674673 root_reuses=192
+    ma2222_test.go:99: MA2222 row lane=fanout rep=2 mode=3 packs=12 groups=11 alloc=1667456 wall=2355637 root_reuses=192
+    ma2222_test.go:99: MA2222 row lane=fanout rep=2 mode=0 packs=12 groups=11 alloc=1676696 wall=3820330 root_reuses=0
+    ma2222_test.go:99: MA2222 row lane=fanout rep=2 mode=1 packs=12 groups=11 alloc=1677112 wall=3332955 root_reuses=0
+    ma2222_test.go:99: MA2222 row lane=fanout rep=3 mode=3 packs=12 groups=11 alloc=1667456 wall=3148306 root_reuses=192
+    ma2222_test.go:99: MA2222 row lane=fanout rep=3 mode=0 packs=12 groups=11 alloc=1676696 wall=3065461 root_reuses=0
+    ma2222_test.go:99: MA2222 row lane=fanout rep=3 mode=1 packs=12 groups=11 alloc=1678072 wall=2522498 root_reuses=0
+    ma2222_test.go:99: MA2222 row lane=fanout rep=3 mode=2 packs=12 groups=11 alloc=1667040 wall=2478016 root_reuses=192
+    ma2222_test.go:99: MA2222 row lane=fanout rep=4 mode=0 packs=12 groups=11 alloc=1677176 wall=2652794 root_reuses=0
+    ma2222_test.go:99: MA2222 row lane=fanout rep=4 mode=1 packs=12 groups=11 alloc=1677112 wall=2562868 root_reuses=0
+    ma2222_test.go:99: MA2222 row lane=fanout rep=4 mode=2 packs=12 groups=11 alloc=1667040 wall=2536264 root_reuses=192
+    ma2222_test.go:99: MA2222 row lane=fanout rep=4 mode=3 packs=12 groups=11 alloc=1667456 wall=3066733 root_reuses=192
+    ma2222_test.go:99: MA2222 row lane=fanout rep=5 mode=1 packs=12 groups=11 alloc=1677112 wall=2545638 root_reuses=0
+    ma2222_test.go:99: MA2222 row lane=fanout rep=5 mode=2 packs=12 groups=11 alloc=1667040 wall=2450885 root_reuses=192
+    ma2222_test.go:99: MA2222 row lane=fanout rep=5 mode=3 packs=12 groups=11 alloc=1667456 wall=2338436 root_reuses=192
+    ma2222_test.go:99: MA2222 row lane=fanout rep=5 mode=0 packs=12 groups=11 alloc=1676696 wall=2357555 root_reuses=0
+    ma2222_test.go:99: MA2222 row lane=fanout rep=6 mode=2 packs=12 groups=11 alloc=1667040 wall=2485878 root_reuses=192
+    ma2222_test.go:99: MA2222 row lane=fanout rep=6 mode=3 packs=12 groups=11 alloc=1667456 wall=2562203 root_reuses=192
+    ma2222_test.go:99: MA2222 row lane=fanout rep=6 mode=0 packs=12 groups=11 alloc=1676696 wall=2672679 root_reuses=0
+    ma2222_test.go:99: MA2222 row lane=fanout rep=6 mode=1 packs=12 groups=11 alloc=1677112 wall=2999807 root_reuses=0
+--- PASS: TestMA2222CompactOwnershipCohorts (5.13s)
+    --- PASS: TestMA2222CompactOwnershipCohorts/shared (1.61s)
+    --- PASS: TestMA2222CompactOwnershipCohorts/fanout (3.52s)
+PASS
+ok  	zeros3	5.134s
