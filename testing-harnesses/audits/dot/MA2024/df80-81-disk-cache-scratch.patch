@@ -1,0 +1,71 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -49107,6 +49107,7 @@
+ 	pages, owned := r.acquire(key, first, last)
+ 	name := r.diskName(key)
+ 	var done []*remotePage
++	var scratch []byte
+ 	for _, idx := range owned {
+ 		p := pages[idx-first]
+ 		start := idx * remotePageBytes
+@@ -49115,7 +49116,7 @@
+ 			// Like fill: a deep verify's whole-object pass, which follows the
+ 			// stream of every pack, reads these pages again; the memory cache
+ 			// alone holds less than one large store's offloaded packs.
+-			r.disk.put(name, idx, p.data)
++			r.disk.putWithScratch(name, idx, p.data, &scratch)
+ 		}
+ 		done = append(done, p)
+ 	}
+@@ -49183,10 +49184,11 @@
+ 		wg.Add(1)
+ 		go func() {
+ 			defer wg.Done()
++			var scratch []byte
+ 			done := 0 // pages are published as they arrive, so a reader need not wait for the whole GET
+ 			err := r.getInto(ctx, key, size, run[0].k.idx*remotePageBytes, dst, func(i int) {
+ 				if name != "" {
+-					r.disk.put(name, run[i].k.idx, run[i].data)
++					r.disk.putWithScratch(name, run[i].k.idx, run[i].data, &scratch)
+ 				}
+ 				r.settle(run[i:i+1], nil)
+ 				done = i + 1
+@@ -49604,6 +49606,11 @@
+ 
+ // put stores page idx of the object cached as name (best effort).
+ func (c *remoteDiskCache) put(name string, idx int64, data []byte) {
++	c.putWithScratch(name, idx, data, nil)
++}
++
++func (c *remoteDiskCache) putWithScratch(name string, idx int64, data []byte, scratch *[]byte) {
++
+ 	f, fh := c.file(name, true)
+ 	if f == nil {
+ 		return
+@@ -49641,7 +49648,16 @@
+ 			return
+ 		}
+ 	}
+-	buf := make([]byte, len(data)+8)
++	var buf []byte
++	n := len(data) + 8
++	if scratch == nil {
++		buf = make([]byte, n)
++	} else {
++		if cap(*scratch) < n {
++			*scratch = make([]byte, n)
++		}
++		buf = (*scratch)[:n]
++	}
+ 	copy(buf, data)
+ 	copy(buf[len(data):], remoteDiskMagic)
+ 	binary.LittleEndian.PutUint32(buf[len(data)+4:], remoteDiskCRC(idx, data))
+@@ -106321,7 +106337,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1846deaba79b5fff27f7c0ade19d4e17e67963ab8bb0393ab9aa49a15bcc88fd"
++const rgProducerSource = "d7be8455df6dfb78cb857f286dc8a105897440c5de0f602720d77f4ef15b5463"
+ 
+ // END rgProducerSource
+ 

@@ -1,0 +1,47 @@
+ma2024/raw/producer.log:=== RUN   TestDF45ProducerIdentity
+ma2024/raw/producer.log:--- PASS: TestDF45ProducerIdentity (3.79s)
+ma2024/raw/producer.log:PASS
+ma2024/raw/focus.log:=== RUN   TestMA2024DiskWritesScratchExact
+ma2024/raw/focus.log:    ma2024_test.go:68: MA2024 row stage=signed-whole rep=0 stock=false writes=265 gets=12 wire=4294236 alloc=23943080 cpu_ms=30.80 elapsed_ms=21.22
+ma2024/raw/focus.log:    ma2024_test.go:77: MA2024 row stage=verify-deep rep=0 stock=false writes=787 gets=28 wire=13040108 alloc=76939056 cpu_ms=92.79 elapsed_ms=50.53
+ma2024/raw/focus.log:--- PASS: TestMA2024DiskWritesScratchExact (0.54s)
+ma2024/raw/focus.log:=== RUN   TestMA2024DiskScratchOnDiskParity
+ma2024/raw/focus.log:--- PASS: TestMA2024DiskScratchOnDiskParity (0.00s)
+ma2024/raw/focus.log:=== RUN   TestDF23DiskCacheRestart
+ma2024/raw/focus.log:--- PASS: TestDF23DiskCacheRestart (0.17s)
+ma2024/raw/focus.log:=== RUN   TestDF45ProducerIdentity
+ma2024/raw/focus.log:--- PASS: TestDF45ProducerIdentity (3.79s)
+ma2024/raw/focus.log:=== RUN   TestDF80DiskCacheBoundConcurrentPuts
+ma2024/raw/focus.log:--- PASS: TestDF80DiskCacheBoundConcurrentPuts (0.06s)
+ma2024/raw/focus.log:PASS
+ma2024/raw/focus.log:ok  	zeros3	4.579s
+ma2024/raw/race.log:=== RUN   TestMA2024DiskWritesScratchExact
+ma2024/raw/race.log:    ma2024_test.go:68: MA2024 row stage=signed-whole rep=0 stock=false writes=265 gets=11 wire=4294236 alloc=44484408 cpu_ms=268.40 elapsed_ms=166.56
+ma2024/raw/race.log:    ma2024_test.go:77: MA2024 row stage=verify-deep rep=0 stock=false writes=787 gets=28 wire=13040108 alloc=93877360 cpu_ms=550.52 elapsed_ms=288.44
+ma2024/raw/race.log:--- PASS: TestMA2024DiskWritesScratchExact (2.76s)
+ma2024/raw/race.log:=== RUN   TestMA2024DiskScratchOnDiskParity
+ma2024/raw/race.log:--- PASS: TestMA2024DiskScratchOnDiskParity (0.00s)
+ma2024/raw/race.log:=== RUN   TestDF23DiskCacheRestart
+ma2024/raw/race.log:--- PASS: TestDF23DiskCacheRestart (1.17s)
+ma2024/raw/race.log:=== RUN   TestDF80DiskCacheBoundConcurrentPuts
+ma2024/raw/race.log:--- PASS: TestDF80DiskCacheBoundConcurrentPuts (0.21s)
+ma2024/raw/race.log:PASS
+ma2024/raw/race.log:ok  	zeros3	5.170s
+/tmp/zeros3-build.aslBnE/zeros3-amd64: go1.27.0
+	path	command-line-arguments
+	build	-buildmode=exe
+	build	-compiler=gc
+	build	CGO_ENABLED=0
+	build	GOARCH=amd64
+	build	GOOS=linux
+	build	GOAMD64=v1
+7b2ea79e474f3804094bc4a5b72f66d85096376dc83515950abdb59e0bbd7d00  /tmp/zeros3-build.aslBnE/zeros3-amd64
+/tmp/zeros3-build.aslBnE/zeros3-arm64: go1.27.0
+	path	command-line-arguments
+	build	-buildmode=exe
+	build	-compiler=gc
+	build	CGO_ENABLED=0
+	build	GOARCH=arm64
+	build	GOOS=linux
+	build	GOARM64=v8.0
+88a71a46caa8391741f44837b3402a7a3cf4a031de2ddca55242cbea3e69306c  /tmp/zeros3-build.aslBnE/zeros3-arm64
