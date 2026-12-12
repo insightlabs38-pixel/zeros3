@@ -10,3 +10,5 @@
 | 100 KiB | 8 KiB | 8 KiB | 0 B |
 
 All 72 reopened results preserve exact original objects. At 56 KiB stock also gets back to 8 KiB twice, with 60–64 KiB between; early variants maintain 8 KiB at the cost of more seal/copy events. A minimum of two blocks did not separate the two early variants in these intentionally dead-heavy fixtures. Use a marginal-gain holdout before choosing a policy. No default promotion.
+
+The submitted-byte counter observes group write calls (frames and seal/trailer), not separately created group headers or directory updates. [LR692](../lr692/) distinguishes marginal rewrite thresholds.

@@ -1,0 +1,132 @@
+=== RUN   TestLR692IdleReclaimMarginalControls
+=== RUN   TestLR692IdleReclaimMarginalControls/10240-3-0
+    lr692_test.go:96: LR692 row target=10240 live_keys=3 mode=0 cycle=0 act=11211 alloc_before=12288 alloc_after=12288 bytes_written=0 copied=0 groups_reclaimed=0
+    lr692_test.go:96: LR692 row target=10240 live_keys=3 mode=0 cycle=1 act=17928 alloc_before=20480 alloc_after=20480 bytes_written=0 copied=0 groups_reclaimed=0
+    lr692_test.go:96: LR692 row target=10240 live_keys=3 mode=0 cycle=2 act=24645 alloc_before=28672 alloc_after=28672 bytes_written=0 copied=0 groups_reclaimed=0
+    lr692_test.go:96: LR692 row target=10240 live_keys=3 mode=0 cycle=3 act=31362 alloc_before=32768 alloc_after=32768 bytes_written=0 copied=0 groups_reclaimed=0
+    lr692_test.go:96: LR692 row target=10240 live_keys=3 mode=0 cycle=4 act=38079 alloc_before=40960 alloc_after=40960 bytes_written=0 copied=0 groups_reclaimed=0
+    lr692_test.go:96: LR692 row target=10240 live_keys=3 mode=0 cycle=5 act=44796 alloc_before=45056 alloc_after=45056 bytes_written=0 copied=0 groups_reclaimed=0
+=== RUN   TestLR692IdleReclaimMarginalControls/10240-3-1
+    lr692_test.go:96: LR692 row target=10240 live_keys=3 mode=1 cycle=0 act=11211 alloc_before=12288 alloc_after=8192 bytes_written=6927 copied=6717 groups_reclaimed=1
+    lr692_test.go:96: LR692 row target=10240 live_keys=3 mode=1 cycle=1 act=13450 alloc_before=16384 alloc_after=8192 bytes_written=6964 copied=6717 groups_reclaimed=1
+    lr692_test.go:96: LR692 row target=10240 live_keys=3 mode=1 cycle=2 act=13450 alloc_before=16384 alloc_after=8192 bytes_written=6964 copied=6717 groups_reclaimed=1
+    lr692_test.go:96: LR692 row target=10240 live_keys=3 mode=1 cycle=3 act=13450 alloc_before=16384 alloc_after=8192 bytes_written=6964 copied=6717 groups_reclaimed=1
+    lr692_test.go:96: LR692 row target=10240 live_keys=3 mode=1 cycle=4 act=13450 alloc_before=16384 alloc_after=8192 bytes_written=6964 copied=6717 groups_reclaimed=1
+    lr692_test.go:96: LR692 row target=10240 live_keys=3 mode=1 cycle=5 act=13450 alloc_before=16384 alloc_after=8192 bytes_written=6964 copied=6717 groups_reclaimed=1
+=== RUN   TestLR692IdleReclaimMarginalControls/10240-3-2
+    lr692_test.go:96: LR692 row target=10240 live_keys=3 mode=2 cycle=0 act=11211 alloc_before=12288 alloc_after=12288 bytes_written=0 copied=0 groups_reclaimed=0
+    lr692_test.go:96: LR692 row target=10240 live_keys=3 mode=2 cycle=1 act=17928 alloc_before=20480 alloc_after=8192 bytes_written=7038 copied=6717 groups_reclaimed=1
+    lr692_test.go:96: LR692 row target=10240 live_keys=3 mode=2 cycle=2 act=13450 alloc_before=16384 alloc_after=8192 bytes_written=6964 copied=6717 groups_reclaimed=1
+    lr692_test.go:96: LR692 row target=10240 live_keys=3 mode=2 cycle=3 act=13450 alloc_before=16384 alloc_after=8192 bytes_written=6964 copied=6717 groups_reclaimed=1
+    lr692_test.go:96: LR692 row target=10240 live_keys=3 mode=2 cycle=4 act=13450 alloc_before=16384 alloc_after=8192 bytes_written=6964 copied=6717 groups_reclaimed=1
+    lr692_test.go:96: LR692 row target=10240 live_keys=3 mode=2 cycle=5 act=13450 alloc_before=16384 alloc_after=8192 bytes_written=6964 copied=6717 groups_reclaimed=1
+=== RUN   TestLR692IdleReclaimMarginalControls/10240-3-3
+    lr692_test.go:96: LR692 row target=10240 live_keys=3 mode=3 cycle=0 act=11211 alloc_before=12288 alloc_after=12288 bytes_written=0 copied=0 groups_reclaimed=0
+    lr692_test.go:96: LR692 row target=10240 live_keys=3 mode=3 cycle=1 act=17928 alloc_before=20480 alloc_after=20480 bytes_written=0 copied=0 groups_reclaimed=0
+    lr692_test.go:96: LR692 row target=10240 live_keys=3 mode=3 cycle=2 act=24645 alloc_before=28672 alloc_after=8192 bytes_written=7152 copied=6717 groups_reclaimed=1
+    lr692_test.go:96: LR692 row target=10240 live_keys=3 mode=3 cycle=3 act=13450 alloc_before=16384 alloc_after=16384 bytes_written=0 copied=0 groups_reclaimed=0
+    lr692_test.go:96: LR692 row target=10240 live_keys=3 mode=3 cycle=4 act=20167 alloc_before=20480 alloc_after=20480 bytes_written=0 copied=0 groups_reclaimed=0
+    lr692_test.go:96: LR692 row target=10240 live_keys=3 mode=3 cycle=5 act=26884 alloc_before=28672 alloc_after=8192 bytes_written=7190 copied=6717 groups_reclaimed=1
+=== RUN   TestLR692IdleReclaimMarginalControls/12288-4-0
+    lr692_test.go:96: LR692 row target=12288 live_keys=4 mode=0 cycle=0 act=13450 alloc_before=16384 alloc_after=16384 bytes_written=0 copied=0 groups_reclaimed=0
+    lr692_test.go:96: LR692 row target=12288 live_keys=4 mode=0 cycle=1 act=22406 alloc_before=24576 alloc_after=24576 bytes_written=0 copied=0 groups_reclaimed=0
+    lr692_test.go:96: LR692 row target=12288 live_keys=4 mode=0 cycle=2 act=31362 alloc_before=32768 alloc_after=32768 bytes_written=0 copied=0 groups_reclaimed=0
+    lr692_test.go:96: LR692 row target=12288 live_keys=4 mode=0 cycle=3 act=40318 alloc_before=40960 alloc_after=40960 bytes_written=0 copied=0 groups_reclaimed=0
+    lr692_test.go:96: LR692 row target=12288 live_keys=4 mode=0 cycle=4 act=49274 alloc_before=53248 alloc_after=53248 bytes_written=0 copied=0 groups_reclaimed=0
+    lr692_test.go:96: LR692 row target=12288 live_keys=4 mode=0 cycle=5 act=58230 alloc_before=61440 alloc_after=61440 bytes_written=0 copied=0 groups_reclaimed=0
+=== RUN   TestLR692IdleReclaimMarginalControls/12288-4-1
+    lr692_test.go:96: LR692 row target=12288 live_keys=4 mode=1 cycle=0 act=13450 alloc_before=16384 alloc_after=12288 bytes_written=9203 copied=8956 groups_reclaimed=1
+    lr692_test.go:96: LR692 row target=12288 live_keys=4 mode=1 cycle=1 act=17928 alloc_before=20480 alloc_after=12288 bytes_written=9277 copied=8956 groups_reclaimed=1
+    lr692_test.go:96: LR692 row target=12288 live_keys=4 mode=1 cycle=2 act=17928 alloc_before=20480 alloc_after=12288 bytes_written=9277 copied=8956 groups_reclaimed=1
+    lr692_test.go:96: LR692 row target=12288 live_keys=4 mode=1 cycle=3 act=17928 alloc_before=20480 alloc_after=12288 bytes_written=9277 copied=8956 groups_reclaimed=1
+    lr692_test.go:96: LR692 row target=12288 live_keys=4 mode=1 cycle=4 act=17928 alloc_before=20480 alloc_after=12288 bytes_written=9277 copied=8956 groups_reclaimed=1
+    lr692_test.go:96: LR692 row target=12288 live_keys=4 mode=1 cycle=5 act=17928 alloc_before=20480 alloc_after=12288 bytes_written=9277 copied=8956 groups_reclaimed=1
+=== RUN   TestLR692IdleReclaimMarginalControls/12288-4-2
+    lr692_test.go:96: LR692 row target=12288 live_keys=4 mode=2 cycle=0 act=13450 alloc_before=16384 alloc_after=16384 bytes_written=0 copied=0 groups_reclaimed=0
+    lr692_test.go:96: LR692 row target=12288 live_keys=4 mode=2 cycle=1 act=22406 alloc_before=24576 alloc_after=12288 bytes_written=9353 copied=8956 groups_reclaimed=1
+    lr692_test.go:96: LR692 row target=12288 live_keys=4 mode=2 cycle=2 act=17928 alloc_before=20480 alloc_after=12288 bytes_written=9277 copied=8956 groups_reclaimed=1
+    lr692_test.go:96: LR692 row target=12288 live_keys=4 mode=2 cycle=3 act=17928 alloc_before=20480 alloc_after=12288 bytes_written=9277 copied=8956 groups_reclaimed=1
+    lr692_test.go:96: LR692 row target=12288 live_keys=4 mode=2 cycle=4 act=17928 alloc_before=20480 alloc_after=12288 bytes_written=9277 copied=8956 groups_reclaimed=1
+    lr692_test.go:96: LR692 row target=12288 live_keys=4 mode=2 cycle=5 act=17928 alloc_before=20480 alloc_after=12288 bytes_written=9277 copied=8956 groups_reclaimed=1
+=== RUN   TestLR692IdleReclaimMarginalControls/12288-4-3
+    lr692_test.go:96: LR692 row target=12288 live_keys=4 mode=3 cycle=0 act=13450 alloc_before=16384 alloc_after=16384 bytes_written=0 copied=0 groups_reclaimed=0
+    lr692_test.go:96: LR692 row target=12288 live_keys=4 mode=3 cycle=1 act=22406 alloc_before=24576 alloc_after=24576 bytes_written=0 copied=0 groups_reclaimed=0
+    lr692_test.go:96: LR692 row target=12288 live_keys=4 mode=3 cycle=2 act=31362 alloc_before=32768 alloc_after=12288 bytes_written=9505 copied=8956 groups_reclaimed=1
+    lr692_test.go:96: LR692 row target=12288 live_keys=4 mode=3 cycle=3 act=17928 alloc_before=20480 alloc_after=20480 bytes_written=0 copied=0 groups_reclaimed=0
+    lr692_test.go:96: LR692 row target=12288 live_keys=4 mode=3 cycle=4 act=26884 alloc_before=28672 alloc_after=28672 bytes_written=0 copied=0 groups_reclaimed=0
+    lr692_test.go:96: LR692 row target=12288 live_keys=4 mode=3 cycle=5 act=35840 alloc_before=36864 alloc_after=12288 bytes_written=9581 copied=8956 groups_reclaimed=1
+=== RUN   TestLR692IdleReclaimMarginalControls/20480-4-0
+    lr692_test.go:96: LR692 row target=20480 live_keys=4 mode=0 cycle=0 act=22406 alloc_before=24576 alloc_after=24576 bytes_written=0 copied=0 groups_reclaimed=0
+    lr692_test.go:96: LR692 row target=20480 live_keys=4 mode=0 cycle=1 act=31362 alloc_before=32768 alloc_after=32768 bytes_written=0 copied=0 groups_reclaimed=0
+    lr692_test.go:96: LR692 row target=20480 live_keys=4 mode=0 cycle=2 act=40318 alloc_before=40960 alloc_after=40960 bytes_written=0 copied=0 groups_reclaimed=0
+    lr692_test.go:96: LR692 row target=20480 live_keys=4 mode=0 cycle=3 act=49274 alloc_before=53248 alloc_after=53248 bytes_written=0 copied=0 groups_reclaimed=0
+    lr692_test.go:96: LR692 row target=20480 live_keys=4 mode=0 cycle=4 act=58230 alloc_before=61440 alloc_after=61440 bytes_written=0 copied=0 groups_reclaimed=0
+    lr692_test.go:96: LR692 row target=20480 live_keys=4 mode=0 cycle=5 act=67186 alloc_before=69632 alloc_after=12288 bytes_written=10113 copied=8956 groups_reclaimed=1
+=== RUN   TestLR692IdleReclaimMarginalControls/20480-4-1
+    lr692_test.go:96: LR692 row target=20480 live_keys=4 mode=1 cycle=0 act=22406 alloc_before=24576 alloc_after=12288 bytes_written=9353 copied=8956 groups_reclaimed=1
+    lr692_test.go:96: LR692 row target=20480 live_keys=4 mode=1 cycle=1 act=22406 alloc_before=24576 alloc_after=12288 bytes_written=9353 copied=8956 groups_reclaimed=1
+    lr692_test.go:96: LR692 row target=20480 live_keys=4 mode=1 cycle=2 act=22406 alloc_before=24576 alloc_after=12288 bytes_written=9353 copied=8956 groups_reclaimed=1
+    lr692_test.go:96: LR692 row target=20480 live_keys=4 mode=1 cycle=3 act=22406 alloc_before=24576 alloc_after=12288 bytes_written=9353 copied=8956 groups_reclaimed=1
+    lr692_test.go:96: LR692 row target=20480 live_keys=4 mode=1 cycle=4 act=22406 alloc_before=24576 alloc_after=12288 bytes_written=9353 copied=8956 groups_reclaimed=1
+    lr692_test.go:96: LR692 row target=20480 live_keys=4 mode=1 cycle=5 act=22406 alloc_before=24576 alloc_after=12288 bytes_written=9353 copied=8956 groups_reclaimed=1
+=== RUN   TestLR692IdleReclaimMarginalControls/20480-4-2
+    lr692_test.go:96: LR692 row target=20480 live_keys=4 mode=2 cycle=0 act=22406 alloc_before=24576 alloc_after=12288 bytes_written=9353 copied=8956 groups_reclaimed=1
+    lr692_test.go:96: LR692 row target=20480 live_keys=4 mode=2 cycle=1 act=22406 alloc_before=24576 alloc_after=12288 bytes_written=9353 copied=8956 groups_reclaimed=1
+    lr692_test.go:96: LR692 row target=20480 live_keys=4 mode=2 cycle=2 act=22406 alloc_before=24576 alloc_after=12288 bytes_written=9353 copied=8956 groups_reclaimed=1
+    lr692_test.go:96: LR692 row target=20480 live_keys=4 mode=2 cycle=3 act=22406 alloc_before=24576 alloc_after=12288 bytes_written=9353 copied=8956 groups_reclaimed=1
+    lr692_test.go:96: LR692 row target=20480 live_keys=4 mode=2 cycle=4 act=22406 alloc_before=24576 alloc_after=12288 bytes_written=9353 copied=8956 groups_reclaimed=1
+    lr692_test.go:96: LR692 row target=20480 live_keys=4 mode=2 cycle=5 act=22406 alloc_before=24576 alloc_after=12288 bytes_written=9353 copied=8956 groups_reclaimed=1
+=== RUN   TestLR692IdleReclaimMarginalControls/20480-4-3
+    lr692_test.go:96: LR692 row target=20480 live_keys=4 mode=3 cycle=0 act=22406 alloc_before=24576 alloc_after=24576 bytes_written=0 copied=0 groups_reclaimed=0
+    lr692_test.go:96: LR692 row target=20480 live_keys=4 mode=3 cycle=1 act=31362 alloc_before=32768 alloc_after=12288 bytes_written=9505 copied=8956 groups_reclaimed=1
+    lr692_test.go:96: LR692 row target=20480 live_keys=4 mode=3 cycle=2 act=22406 alloc_before=24576 alloc_after=24576 bytes_written=0 copied=0 groups_reclaimed=0
+    lr692_test.go:96: LR692 row target=20480 live_keys=4 mode=3 cycle=3 act=31362 alloc_before=32768 alloc_after=12288 bytes_written=9505 copied=8956 groups_reclaimed=1
+    lr692_test.go:96: LR692 row target=20480 live_keys=4 mode=3 cycle=4 act=22406 alloc_before=24576 alloc_after=24576 bytes_written=0 copied=0 groups_reclaimed=0
+    lr692_test.go:96: LR692 row target=20480 live_keys=4 mode=3 cycle=5 act=31362 alloc_before=32768 alloc_after=12288 bytes_written=9505 copied=8956 groups_reclaimed=1
+=== RUN   TestLR692IdleReclaimMarginalControls/57344-3-0
+    lr692_test.go:96: LR692 row target=57344 live_keys=3 mode=0 cycle=0 act=58230 alloc_before=61440 alloc_after=61440 bytes_written=0 copied=0 groups_reclaimed=0
+    lr692_test.go:96: LR692 row target=57344 live_keys=3 mode=0 cycle=1 act=64947 alloc_before=65536 alloc_after=65536 bytes_written=0 copied=0 groups_reclaimed=0
+    lr692_test.go:96: LR692 row target=57344 live_keys=3 mode=0 cycle=2 act=71664 alloc_before=73728 alloc_after=8192 bytes_written=7950 copied=6717 groups_reclaimed=1
+    lr692_test.go:96: LR692 row target=57344 live_keys=3 mode=0 cycle=3 act=58230 alloc_before=61440 alloc_after=61440 bytes_written=0 copied=0 groups_reclaimed=0
+    lr692_test.go:96: LR692 row target=57344 live_keys=3 mode=0 cycle=4 act=64947 alloc_before=65536 alloc_after=65536 bytes_written=0 copied=0 groups_reclaimed=0
+    lr692_test.go:96: LR692 row target=57344 live_keys=3 mode=0 cycle=5 act=71664 alloc_before=73728 alloc_after=8192 bytes_written=7950 copied=6717 groups_reclaimed=1
+=== RUN   TestLR692IdleReclaimMarginalControls/57344-3-1
+    lr692_test.go:96: LR692 row target=57344 live_keys=3 mode=1 cycle=0 act=58230 alloc_before=61440 alloc_after=8192 bytes_written=7722 copied=6717 groups_reclaimed=1
+    lr692_test.go:96: LR692 row target=57344 live_keys=3 mode=1 cycle=1 act=58230 alloc_before=61440 alloc_after=8192 bytes_written=7722 copied=6717 groups_reclaimed=1
+    lr692_test.go:96: LR692 row target=57344 live_keys=3 mode=1 cycle=2 act=58230 alloc_before=61440 alloc_after=8192 bytes_written=7722 copied=6717 groups_reclaimed=1
+    lr692_test.go:96: LR692 row target=57344 live_keys=3 mode=1 cycle=3 act=58230 alloc_before=61440 alloc_after=8192 bytes_written=7722 copied=6717 groups_reclaimed=1
+    lr692_test.go:96: LR692 row target=57344 live_keys=3 mode=1 cycle=4 act=58230 alloc_before=61440 alloc_after=8192 bytes_written=7722 copied=6717 groups_reclaimed=1
+    lr692_test.go:96: LR692 row target=57344 live_keys=3 mode=1 cycle=5 act=58230 alloc_before=61440 alloc_after=8192 bytes_written=7722 copied=6717 groups_reclaimed=1
+=== RUN   TestLR692IdleReclaimMarginalControls/57344-3-2
+    lr692_test.go:96: LR692 row target=57344 live_keys=3 mode=2 cycle=0 act=58230 alloc_before=61440 alloc_after=8192 bytes_written=7722 copied=6717 groups_reclaimed=1
+    lr692_test.go:96: LR692 row target=57344 live_keys=3 mode=2 cycle=1 act=58230 alloc_before=61440 alloc_after=8192 bytes_written=7722 copied=6717 groups_reclaimed=1
+    lr692_test.go:96: LR692 row target=57344 live_keys=3 mode=2 cycle=2 act=58230 alloc_before=61440 alloc_after=8192 bytes_written=7722 copied=6717 groups_reclaimed=1
+    lr692_test.go:96: LR692 row target=57344 live_keys=3 mode=2 cycle=3 act=58230 alloc_before=61440 alloc_after=8192 bytes_written=7722 copied=6717 groups_reclaimed=1
+    lr692_test.go:96: LR692 row target=57344 live_keys=3 mode=2 cycle=4 act=58230 alloc_before=61440 alloc_after=8192 bytes_written=7722 copied=6717 groups_reclaimed=1
+    lr692_test.go:96: LR692 row target=57344 live_keys=3 mode=2 cycle=5 act=58230 alloc_before=61440 alloc_after=8192 bytes_written=7722 copied=6717 groups_reclaimed=1
+=== RUN   TestLR692IdleReclaimMarginalControls/57344-3-3
+    lr692_test.go:96: LR692 row target=57344 live_keys=3 mode=3 cycle=0 act=58230 alloc_before=61440 alloc_after=8192 bytes_written=7722 copied=6717 groups_reclaimed=1
+    lr692_test.go:96: LR692 row target=57344 live_keys=3 mode=3 cycle=1 act=58230 alloc_before=61440 alloc_after=8192 bytes_written=7722 copied=6717 groups_reclaimed=1
+    lr692_test.go:96: LR692 row target=57344 live_keys=3 mode=3 cycle=2 act=58230 alloc_before=61440 alloc_after=8192 bytes_written=7722 copied=6717 groups_reclaimed=1
+    lr692_test.go:96: LR692 row target=57344 live_keys=3 mode=3 cycle=3 act=58230 alloc_before=61440 alloc_after=8192 bytes_written=7722 copied=6717 groups_reclaimed=1
+    lr692_test.go:96: LR692 row target=57344 live_keys=3 mode=3 cycle=4 act=58230 alloc_before=61440 alloc_after=8192 bytes_written=7722 copied=6717 groups_reclaimed=1
+    lr692_test.go:96: LR692 row target=57344 live_keys=3 mode=3 cycle=5 act=58230 alloc_before=61440 alloc_after=8192 bytes_written=7722 copied=6717 groups_reclaimed=1
+--- PASS: TestLR692IdleReclaimMarginalControls (0.69s)
+    --- PASS: TestLR692IdleReclaimMarginalControls/10240-3-0 (0.04s)
+    --- PASS: TestLR692IdleReclaimMarginalControls/10240-3-1 (0.03s)
+    --- PASS: TestLR692IdleReclaimMarginalControls/10240-3-2 (0.03s)
+    --- PASS: TestLR692IdleReclaimMarginalControls/10240-3-3 (0.04s)
+    --- PASS: TestLR692IdleReclaimMarginalControls/12288-4-0 (0.04s)
+    --- PASS: TestLR692IdleReclaimMarginalControls/12288-4-1 (0.04s)
+    --- PASS: TestLR692IdleReclaimMarginalControls/12288-4-2 (0.04s)
+    --- PASS: TestLR692IdleReclaimMarginalControls/12288-4-3 (0.04s)
+    --- PASS: TestLR692IdleReclaimMarginalControls/20480-4-0 (0.04s)
+    --- PASS: TestLR692IdleReclaimMarginalControls/20480-4-1 (0.04s)
+    --- PASS: TestLR692IdleReclaimMarginalControls/20480-4-2 (0.04s)
+    --- PASS: TestLR692IdleReclaimMarginalControls/20480-4-3 (0.04s)
+    --- PASS: TestLR692IdleReclaimMarginalControls/57344-3-0 (0.03s)
+    --- PASS: TestLR692IdleReclaimMarginalControls/57344-3-1 (0.04s)
+    --- PASS: TestLR692IdleReclaimMarginalControls/57344-3-2 (0.04s)
+    --- PASS: TestLR692IdleReclaimMarginalControls/57344-3-3 (0.04s)
+PASS
+ok  	zeros3	0.703s

@@ -1,0 +1,84 @@
+=== RUN   TestMA2168ValidatedGenerationDuringPublication
+=== RUN   TestMA2168ValidatedGenerationDuringPublication/1
+    ma2168_test.go:121: MA2168 row pieces=1 rep=0 mode=0 commits=64 groups=1 alloc=440360 cpu=4757000 wall=30082286 sync_wall=23841137 sync_calls=65
+    ma2168_test.go:121: MA2168 row pieces=1 rep=0 mode=1 commits=64 groups=1 alloc=427584 cpu=4609000 wall=27751729 sync_wall=23370285 sync_calls=65
+    ma2168_test.go:121: MA2168 row pieces=1 rep=1 mode=1 commits=64 groups=1 alloc=427808 cpu=5402000 wall=29718678 sync_wall=24548643 sync_calls=65
+    ma2168_test.go:121: MA2168 row pieces=1 rep=1 mode=0 commits=64 groups=1 alloc=437448 cpu=4632000 wall=31429031 sync_wall=26410493 sync_calls=65
+    ma2168_test.go:121: MA2168 row pieces=1 rep=2 mode=0 commits=64 groups=1 alloc=430608 cpu=6136000 wall=33508285 sync_wall=28093283 sync_calls=65
+    ma2168_test.go:121: MA2168 row pieces=1 rep=2 mode=1 commits=64 groups=1 alloc=437544 cpu=5613000 wall=30921993 sync_wall=25710448 sync_calls=65
+    ma2168_test.go:121: MA2168 row pieces=1 rep=3 mode=1 commits=64 groups=1 alloc=428896 cpu=5285000 wall=32214946 sync_wall=27112456 sync_calls=65
+    ma2168_test.go:121: MA2168 row pieces=1 rep=3 mode=0 commits=64 groups=1 alloc=430608 cpu=5834000 wall=30741795 sync_wall=25863973 sync_calls=65
+    ma2168_test.go:121: MA2168 row pieces=1 rep=4 mode=0 commits=64 groups=1 alloc=430576 cpu=4683000 wall=32432604 sync_wall=27323417 sync_calls=65
+    ma2168_test.go:121: MA2168 row pieces=1 rep=4 mode=1 commits=64 groups=1 alloc=427584 cpu=5637000 wall=31361099 sync_wall=26711075 sync_calls=65
+    ma2168_test.go:121: MA2168 row pieces=1 rep=5 mode=1 commits=64 groups=1 alloc=427824 cpu=5630000 wall=31364314 sync_wall=26195431 sync_calls=65
+    ma2168_test.go:121: MA2168 row pieces=1 rep=5 mode=0 commits=64 groups=1 alloc=431920 cpu=5241000 wall=36319412 sync_wall=31240852 sync_calls=65
+    ma2168_test.go:121: MA2168 row pieces=1 rep=6 mode=0 commits=64 groups=1 alloc=431936 cpu=7345000 wall=37101497 sync_wall=31477558 sync_calls=65
+    ma2168_test.go:121: MA2168 row pieces=1 rep=6 mode=1 commits=64 groups=1 alloc=427584 cpu=5216000 wall=31229781 sync_wall=26358590 sync_calls=65
+=== RUN   TestMA2168ValidatedGenerationDuringPublication/64
+    ma2168_test.go:121: MA2168 row pieces=64 rep=0 mode=0 commits=64 groups=1 alloc=4506200 cpu=15649000 wall=52247655 sync_wall=38519114 sync_calls=65
+    ma2168_test.go:121: MA2168 row pieces=64 rep=0 mode=1 commits=64 groups=1 alloc=4177592 cpu=16408000 wall=57165619 sync_wall=44412779 sync_calls=65
+    ma2168_test.go:121: MA2168 row pieces=64 rep=1 mode=1 commits=64 groups=1 alloc=4177816 cpu=15102000 wall=59482681 sync_wall=47038973 sync_calls=65
+    ma2168_test.go:121: MA2168 row pieces=64 rep=1 mode=0 commits=64 groups=1 alloc=4506392 cpu=16665000 wall=58514036 sync_wall=44451946 sync_calls=65
+    ma2168_test.go:121: MA2168 row pieces=64 rep=2 mode=0 commits=64 groups=1 alloc=4514864 cpu=16128000 wall=53263652 sync_wall=39424961 sync_calls=65
+    ma2168_test.go:121: MA2168 row pieces=64 rep=2 mode=1 commits=64 groups=1 alloc=4098392 cpu=16492000 wall=52458414 sync_wall=39279316 sync_calls=65
+    ma2168_test.go:121: MA2168 row pieces=64 rep=3 mode=1 commits=64 groups=1 alloc=4177816 cpu=16311000 wall=57711316 sync_wall=45466110 sync_calls=65
+    ma2168_test.go:121: MA2168 row pieces=64 rep=3 mode=0 commits=64 groups=1 alloc=4506200 cpu=16156000 wall=56334891 sync_wall=43184327 sync_calls=65
+    ma2168_test.go:121: MA2168 row pieces=64 rep=4 mode=0 commits=64 groups=1 alloc=4505976 cpu=19076000 wall=76476109 sync_wall=57042917 sync_calls=65
+    ma2168_test.go:121: MA2168 row pieces=64 rep=4 mode=1 commits=64 groups=1 alloc=4177592 cpu=16866000 wall=52504694 sync_wall=38505545 sync_calls=65
+    ma2168_test.go:121: MA2168 row pieces=64 rep=5 mode=1 commits=64 groups=1 alloc=4177368 cpu=16983000 wall=53975630 sync_wall=39691960 sync_calls=65
+    ma2168_test.go:121: MA2168 row pieces=64 rep=5 mode=0 commits=64 groups=1 alloc=4506200 cpu=17510000 wall=55940116 sync_wall=41698515 sync_calls=65
+    ma2168_test.go:121: MA2168 row pieces=64 rep=6 mode=0 commits=64 groups=1 alloc=4506200 cpu=16742000 wall=57302284 sync_wall=43076058 sync_calls=65
+    ma2168_test.go:121: MA2168 row pieces=64 rep=6 mode=1 commits=64 groups=1 alloc=4177592 cpu=16975000 wall=57214733 sync_wall=43268553 sync_calls=65
+=== RUN   TestMA2168ValidatedGenerationDuringPublication/1024
+    ma2168_test.go:121: MA2168 row pieces=1024 rep=0 mode=0 commits=12 groups=2 alloc=13069712 cpu=49266000 wall=60841183 sync_wall=13653345 sync_calls=15
+    ma2168_test.go:121: MA2168 row pieces=1024 rep=0 mode=1 commits=12 groups=2 alloc=12134896 cpu=29543000 wall=43686512 sync_wall=12723838 sync_calls=15
+    ma2168_test.go:121: MA2168 row pieces=1024 rep=1 mode=1 commits=12 groups=2 alloc=12134672 cpu=38540000 wall=50304202 sync_wall=12395563 sync_calls=15
+    ma2168_test.go:121: MA2168 row pieces=1024 rep=1 mode=0 commits=12 groups=2 alloc=13069712 cpu=34864000 wall=47108579 sync_wall=14173433 sync_calls=15
+    ma2168_test.go:121: MA2168 row pieces=1024 rep=2 mode=0 commits=12 groups=2 alloc=13069416 cpu=26118000 wall=38637817 sync_wall=12142928 sync_calls=15
+    ma2168_test.go:121: MA2168 row pieces=1024 rep=2 mode=1 commits=12 groups=2 alloc=12134896 cpu=33459000 wall=46181838 sync_wall=12444034 sync_calls=15
+    ma2168_test.go:121: MA2168 row pieces=1024 rep=3 mode=1 commits=12 groups=2 alloc=12134864 cpu=33802000 wall=49414885 sync_wall=13481277 sync_calls=15
+    ma2168_test.go:121: MA2168 row pieces=1024 rep=3 mode=0 commits=12 groups=2 alloc=13074800 cpu=34144000 wall=44767195 sync_wall=12513796 sync_calls=15
+    ma2168_test.go:121: MA2168 row pieces=1024 rep=4 mode=0 commits=12 groups=2 alloc=12870000 cpu=28441000 wall=39313139 sync_wall=11424359 sync_calls=15
+    ma2168_test.go:121: MA2168 row pieces=1024 rep=4 mode=1 commits=12 groups=2 alloc=12135088 cpu=28082000 wall=38842867 sync_wall=10594717 sync_calls=15
+    ma2168_test.go:121: MA2168 row pieces=1024 rep=5 mode=1 commits=12 groups=2 alloc=12135384 cpu=63431000 wall=73656916 sync_wall=13140338 sync_calls=15
+    ma2168_test.go:121: MA2168 row pieces=1024 rep=5 mode=0 commits=12 groups=2 alloc=13061008 cpu=25989000 wall=38667081 sync_wall=12950139 sync_calls=15
+    ma2168_test.go:121: MA2168 row pieces=1024 rep=6 mode=0 commits=12 groups=2 alloc=13061008 cpu=27003000 wall=38310153 sync_wall=11008251 sync_calls=15
+    ma2168_test.go:121: MA2168 row pieces=1024 rep=6 mode=1 commits=12 groups=2 alloc=12135120 cpu=31046000 wall=41215277 sync_wall=10734350 sync_calls=15
+=== RUN   TestMA2168ValidatedGenerationDuringPublication/4096
+    ma2168_test.go:121: MA2168 row pieces=4096 rep=0 mode=0 commits=12 groups=6 alloc=54001864 cpu=114734000 wall=123525054 sync_wall=16962679 sync_calls=23
+    ma2168_test.go:121: MA2168 row pieces=4096 rep=0 mode=1 commits=12 groups=6 alloc=48209512 cpu=125769000 wall=136498671 sync_wall=17566468 sync_calls=23
+    ma2168_test.go:121: MA2168 row pieces=4096 rep=1 mode=1 commits=12 groups=6 alloc=48209048 cpu=109358000 wall=122437158 sync_wall=18821463 sync_calls=23
+    ma2168_test.go:121: MA2168 row pieces=4096 rep=1 mode=0 commits=12 groups=6 alloc=54002504 cpu=121334000 wall=129766475 sync_wall=17872949 sync_calls=23
+    ma2168_test.go:121: MA2168 row pieces=4096 rep=2 mode=0 commits=12 groups=6 alloc=54001864 cpu=744406000 wall=621941136 sync_wall=27995304 sync_calls=23
+    ma2168_test.go:121: MA2168 row pieces=4096 rep=2 mode=1 commits=12 groups=6 alloc=48209328 cpu=131395000 wall=142205949 sync_wall=17206133 sync_calls=23
+    ma2168_test.go:121: MA2168 row pieces=4096 rep=3 mode=1 commits=12 groups=6 alloc=48209528 cpu=143608000 wall=151360116 sync_wall=17208823 sync_calls=23
+    ma2168_test.go:121: MA2168 row pieces=4096 rep=3 mode=0 commits=12 groups=6 alloc=54002120 cpu=123774000 wall=132658604 sync_wall=16910239 sync_calls=23
+    ma2168_test.go:121: MA2168 row pieces=4096 rep=4 mode=0 commits=12 groups=6 alloc=54001672 cpu=150902000 wall=153727144 sync_wall=18160788 sync_calls=23
+    ma2168_test.go:121: MA2168 row pieces=4096 rep=4 mode=1 commits=12 groups=6 alloc=48208840 cpu=604240000 wall=540654618 sync_wall=38653003 sync_calls=23
+    ma2168_test.go:121: MA2168 row pieces=4096 rep=5 mode=1 commits=12 groups=6 alloc=48209032 cpu=137177000 wall=149832299 sync_wall=24077313 sync_calls=23
+    ma2168_test.go:121: MA2168 row pieces=4096 rep=5 mode=0 commits=12 groups=6 alloc=54002360 cpu=216003000 wall=230261119 sync_wall=39072936 sync_calls=23
+    ma2168_test.go:121: MA2168 row pieces=4096 rep=6 mode=0 commits=12 groups=6 alloc=54001848 cpu=273745000 wall=276391249 sync_wall=23574764 sync_calls=23
+    ma2168_test.go:121: MA2168 row pieces=4096 rep=6 mode=1 commits=12 groups=6 alloc=48209280 cpu=150868000 wall=160035728 sync_wall=21776253 sync_calls=23
+=== RUN   TestMA2168ValidatedGenerationDuringPublication/0
+    ma2168_test.go:121: MA2168 row pieces=0 rep=0 mode=0 commits=64 groups=1 alloc=1782152 cpu=18376000 wall=126983165 sync_wall=37101280 sync_calls=65
+    ma2168_test.go:121: MA2168 row pieces=0 rep=0 mode=1 commits=64 groups=1 alloc=1500664 cpu=11738000 wall=45762560 sync_wall=34630746 sync_calls=65
+    ma2168_test.go:121: MA2168 row pieces=0 rep=1 mode=1 commits=64 groups=1 alloc=1500616 cpu=10438000 wall=58824032 sync_wall=47653362 sync_calls=65
+    ma2168_test.go:121: MA2168 row pieces=0 rep=1 mode=0 commits=64 groups=1 alloc=1772312 cpu=12030000 wall=48994872 sync_wall=37621137 sync_calls=65
+    ma2168_test.go:121: MA2168 row pieces=0 rep=2 mode=0 commits=64 groups=1 alloc=1772312 cpu=16355000 wall=540723740 sync_wall=515778549 sync_calls=65
+    ma2168_test.go:121: MA2168 row pieces=0 rep=2 mode=1 commits=64 groups=1 alloc=1772312 cpu=11948000 wall=58119839 sync_wall=46493445 sync_calls=65
+    ma2168_test.go:121: MA2168 row pieces=0 rep=3 mode=1 commits=64 groups=1 alloc=1772416 cpu=11120000 wall=44157644 sync_wall=33502175 sync_calls=65
+    ma2168_test.go:121: MA2168 row pieces=0 rep=3 mode=0 commits=64 groups=1 alloc=1772312 cpu=11204000 wall=61253381 sync_wall=35067148 sync_calls=65
+    ma2168_test.go:121: MA2168 row pieces=0 rep=4 mode=0 commits=64 groups=1 alloc=2043176 cpu=181090000 wall=231031635 sync_wall=61146727 sync_calls=65
+    ma2168_test.go:121: MA2168 row pieces=0 rep=4 mode=1 commits=64 groups=1 alloc=2051312 cpu=93504000 wall=142837926 sync_wall=55264106 sync_calls=65
+    ma2168_test.go:121: MA2168 row pieces=0 rep=5 mode=1 commits=64 groups=1 alloc=1772416 cpu=17280000 wall=52053756 sync_wall=34504305 sync_calls=65
+    ma2168_test.go:121: MA2168 row pieces=0 rep=5 mode=0 commits=64 groups=1 alloc=1780728 cpu=12771000 wall=46068024 sync_wall=32603461 sync_calls=65
+    ma2168_test.go:121: MA2168 row pieces=0 rep=6 mode=0 commits=64 groups=1 alloc=1772264 cpu=14399000 wall=48156496 sync_wall=34062538 sync_calls=65
+    ma2168_test.go:121: MA2168 row pieces=0 rep=6 mode=1 commits=64 groups=1 alloc=1772312 cpu=10327000 wall=47888868 sync_wall=36689678 sync_calls=65
+--- PASS: TestMA2168ValidatedGenerationDuringPublication (14.65s)
+    --- PASS: TestMA2168ValidatedGenerationDuringPublication/1 (0.52s)
+    --- PASS: TestMA2168ValidatedGenerationDuringPublication/64 (0.97s)
+    --- PASS: TestMA2168ValidatedGenerationDuringPublication/1024 (2.52s)
+    --- PASS: TestMA2168ValidatedGenerationDuringPublication/4096 (8.46s)
+    --- PASS: TestMA2168ValidatedGenerationDuringPublication/0 (2.14s)
+PASS
+ok  	zeros3	14.664s
