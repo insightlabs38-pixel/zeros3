@@ -1,0 +1,22 @@
+=== RUN   TestMA2231OffloadLocalReadPhaseCensus
+=== RUN   TestMA2231OffloadLocalReadPhaseCensus/raw
+    ma2231_test.go:48: MA2231 row lane=raw phase=content_name calls=366 local_bytes=11792453
+    ma2231_test.go:48: MA2231 row lane=raw phase=upload_source calls=12 local_bytes=11792453
+    ma2231_test.go:48: MA2231 row lane=raw phase=index_identity calls=24 local_bytes=960
+    ma2231_test.go:48: MA2231 row lane=raw phase=read_index_build calls=585 local_bytes=23552233
+    ma2231_test.go:50: MA2231 apply lane=raw packs=12 objects=7 source_pack_bytes=11792453 remote_verified=11793367 wall=121273436
+=== RUN   TestMA2231OffloadLocalReadPhaseCensus/native
+2026/12/12 11:13:13 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:13:13 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:13:15 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 11:13:15 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2231_test.go:48: MA2231 row lane=native phase=content_name calls=48 local_bytes=1558680
+    ma2231_test.go:48: MA2231 row lane=native phase=upload_source calls=1 local_bytes=1558680
+    ma2231_test.go:48: MA2231 row lane=native phase=index_identity calls=2 local_bytes=80
+    ma2231_test.go:48: MA2231 row lane=native phase=read_index_build calls=220 local_bytes=1619560
+    ma2231_test.go:50: MA2231 apply lane=native packs=1 objects=1 source_pack_bytes=1558680 remote_verified=1558680 wall=24286719
+--- PASS: TestMA2231OffloadLocalReadPhaseCensus (2.45s)
+    --- PASS: TestMA2231OffloadLocalReadPhaseCensus/raw (0.28s)
+    --- PASS: TestMA2231OffloadLocalReadPhaseCensus/native (2.17s)
+PASS
+ok  	zeros3	2.461s
