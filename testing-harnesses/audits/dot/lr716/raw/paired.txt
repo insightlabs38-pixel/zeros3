@@ -1,0 +1,108 @@
+nginx-1.28.3.tar.gz 4k 2097152
+ waves 0..0 arm=0 peak_charge=0 gets:1.000/1.000 demand:1.000/1.000 bytes:1.000/1.000 cpu:1.000/0.986 wall:1.000/1.007 slice_hits:0
+ waves 0..0 arm=1 peak_charge=160512 gets:1.000/1.000 demand:1.000/1.000 bytes:1.000/1.000 cpu:0.963/0.949 wall:0.999/0.983 slice_hits:0
+ waves 1..1 arm=0 peak_charge=0 gets:1.000/1.000 demand:1.000/1.000 bytes:1.000/1.000 cpu:1.000/0.999 wall:1.000/0.962 slice_hits:0
+ waves 1..1 arm=1 peak_charge=160512 gets:0.000/0.000 demand:0.000/0.000 bytes:0.000/0.000 cpu:0.286/0.263 wall:0.275/0.240 slice_hits:38
+ waves 2..4 arm=0 peak_charge=0 gets:abs 0/0/abs 0/0 demand:abs 0/0/abs 0/0 bytes:abs 0/0/abs 0/0 cpu:1.000/0.978 wall:1.000/0.977 slice_hits:0
+ waves 2..4 arm=1 peak_charge=160512 gets:abs 0/0/abs 0/0 demand:abs 0/0/abs 0/0 bytes:abs 0/0/abs 0/0 cpu:0.306/0.294 wall:0.312/0.297 slice_hits:114
+ waves 0..4 arm=0 peak_charge=0 gets:1.000/1.000 demand:1.000/1.000 bytes:1.000/1.000 cpu:1.000/0.984 wall:1.000/0.987 slice_hits:0
+ waves 0..4 arm=1 peak_charge=160512 gets:0.846/0.846 demand:0.200/0.200 bytes:0.887/0.887 cpu:0.434/0.426 wall:0.593/0.573 slice_hits:152
+nginx-1.28.3.tar.gz 4k 8388608
+ waves 0..0 arm=0 peak_charge=0 gets:1.000/1.000 demand:1.000/1.000 bytes:1.000/1.000 cpu:1.000/0.788 wall:1.000/0.821 slice_hits:0
+ waves 0..0 arm=1 peak_charge=160512 gets:1.000/1.000 demand:1.000/1.000 bytes:1.000/1.000 cpu:0.692/0.632 wall:0.968/0.820 slice_hits:0
+ waves 1..1 arm=0 peak_charge=0 gets:1.000/1.000 demand:1.000/1.000 bytes:1.000/1.000 cpu:1.000/0.477 wall:1.000/0.546 slice_hits:0
+ waves 1..1 arm=1 peak_charge=160512 gets:0.000/0.000 demand:0.000/0.000 bytes:0.000/0.000 cpu:0.070/0.040 wall:0.060/0.042 slice_hits:29
+ waves 2..4 arm=0 peak_charge=0 gets:abs 0/0/abs 0/0 demand:abs 0/0/abs 0/0 bytes:abs 0/0/abs 0/0 cpu:1.000/0.699 wall:1.000/0.703 slice_hits:0
+ waves 2..4 arm=1 peak_charge=160512 gets:abs 0/0/abs 0/0 demand:abs 0/0/abs 0/0 bytes:abs 0/0/abs 0/0 cpu:0.159/0.111 wall:0.181/0.127 slice_hits:87
+ waves 0..4 arm=0 peak_charge=0 gets:1.000/1.000 demand:1.000/1.000 bytes:1.000/1.000 cpu:1.000/0.395 wall:1.000/0.487 slice_hits:0
+ waves 0..4 arm=1 peak_charge=160512 gets:0.846/0.846 demand:0.200/0.200 bytes:0.887/0.887 cpu:0.394/0.186 wall:0.654/0.337 slice_hits:116
+nginx-1.28.3.tar.gz bursty 2097152
+ waves 0..0 arm=0 peak_charge=0 gets:1.000/1.000 demand:1.000/1.000 bytes:1.000/1.000 cpu:1.000/0.947 wall:1.000/0.997 slice_hits:0
+ waves 0..0 arm=1 peak_charge=160512 gets:1.000/1.000 demand:1.000/1.000 bytes:1.000/1.000 cpu:1.065/1.009 wall:1.003/1.001 slice_hits:0
+ waves 1..1 arm=0 peak_charge=0 gets:1.000/1.000 demand:1.000/1.000 bytes:1.000/1.000 cpu:1.000/0.849 wall:1.000/0.906 slice_hits:0
+ waves 1..1 arm=1 peak_charge=173184 gets:0.600/0.600 demand:0.500/0.500 bytes:0.636/0.636 cpu:0.809/0.687 wall:0.781/0.708 slice_hits:20
+ waves 2..4 arm=0 peak_charge=0 gets:1.000/1.000 demand:abs 0/0/abs 0/0 bytes:1.000/1.000 cpu:1.000/1.033 wall:1.000/1.022 slice_hits:0
+ waves 2..4 arm=1 peak_charge=206976 gets:1.000/1.000 demand:abs 0/0/abs 0/0 bytes:1.000/1.000 cpu:0.475/0.511 wall:0.477/0.526 slice_hits:60
+ waves 0..4 arm=0 peak_charge=0 gets:1.000/1.000 demand:1.000/1.000 bytes:1.000/1.000 cpu:1.000/0.977 wall:1.000/0.973 slice_hits:0
+ waves 0..4 arm=1 peak_charge=206976 gets:0.927/0.927 demand:0.600/0.600 bytes:0.947/0.947 cpu:0.641/0.664 wall:0.719/0.749 slice_hits:80
+nginx-1.28.3.tar.gz bursty 8388608
+ waves 0..0 arm=0 peak_charge=0 gets:1.000/1.000 demand:1.000/1.000 bytes:1.000/1.000 cpu:1.000/0.988 wall:1.000/1.002 slice_hits:0
+ waves 0..0 arm=1 peak_charge=160512 gets:1.000/1.000 demand:1.000/1.000 bytes:1.000/1.000 cpu:0.992/1.122 wall:1.019/1.004 slice_hits:0
+ waves 1..1 arm=0 peak_charge=0 gets:1.000/1.000 demand:1.000/1.000 bytes:1.000/1.000 cpu:1.000/1.051 wall:1.000/1.093 slice_hits:0
+ waves 1..1 arm=1 peak_charge=173184 gets:0.600/0.600 demand:0.500/0.500 bytes:0.636/0.636 cpu:0.601/0.629 wall:0.574/0.695 slice_hits:16
+ waves 2..4 arm=0 peak_charge=0 gets:1.000/1.000 demand:abs 0/0/abs 0/0 bytes:1.000/1.000 cpu:1.000/0.945 wall:1.000/0.946 slice_hits:0
+ waves 2..4 arm=1 peak_charge=202752 gets:1.000/1.000 demand:abs 0/0/abs 0/0 bytes:1.000/1.000 cpu:0.825/0.843 wall:0.847/0.898 slice_hits:48
+ waves 0..4 arm=0 peak_charge=0 gets:1.000/1.000 demand:1.000/1.000 bytes:1.000/1.000 cpu:1.000/0.985 wall:1.000/0.994 slice_hits:0
+ waves 0..4 arm=1 peak_charge=202752 gets:0.927/0.927 demand:0.600/0.600 bytes:0.947/0.947 cpu:0.858/0.845 wall:0.894/0.890 slice_hits:64
+nginx-1.28.3.tar.gz rotated-4k 2097152
+ waves 0..0 arm=0 peak_charge=0 gets:1.000/1.000 demand:1.000/1.000 bytes:1.000/1.000 cpu:1.000/0.952 wall:1.000/0.988 slice_hits:0
+ waves 0..0 arm=1 peak_charge=160512 gets:1.000/1.000 demand:1.000/1.000 bytes:1.000/1.000 cpu:1.033/0.984 wall:1.001/0.989 slice_hits:0
+ waves 1..1 arm=0 peak_charge=0 gets:1.000/1.000 demand:1.000/1.000 bytes:1.000/1.000 cpu:1.000/0.951 wall:1.000/1.010 slice_hits:0
+ waves 1..1 arm=1 peak_charge=190080 gets:1.000/1.000 demand:1.000/1.000 bytes:1.000/1.000 cpu:0.969/0.882 wall:0.976/0.973 slice_hits:0
+ waves 2..4 arm=0 peak_charge=0 gets:1.000/1.000 demand:abs 0/0/abs 0/0 bytes:1.000/1.000 cpu:1.000/1.075 wall:1.000/1.073 slice_hits:0
+ waves 2..4 arm=1 peak_charge=257664 gets:1.000/1.000 demand:abs 0/0/abs 0/0 bytes:1.000/1.000 cpu:1.033/1.042 wall:1.033/1.020 slice_hits:0
+ waves 0..4 arm=0 peak_charge=0 gets:1.000/1.000 demand:1.000/1.000 bytes:1.000/1.000 cpu:1.000/0.975 wall:1.000/1.009 slice_hits:0
+ waves 0..4 arm=1 peak_charge=257664 gets:1.000/1.000 demand:1.000/1.000 bytes:1.000/1.000 cpu:1.026/1.036 wall:1.012/0.981 slice_hits:0
+nginx-1.28.3.tar.gz rotated-4k 8388608
+ waves 0..0 arm=0 peak_charge=0 gets:1.000/1.000 demand:1.000/1.000 bytes:1.000/1.000 cpu:1.000/1.000 wall:1.000/1.006 slice_hits:0
+ waves 0..0 arm=1 peak_charge=160512 gets:1.000/1.000 demand:1.000/1.000 bytes:1.000/1.000 cpu:2.392/1.039 wall:1.388/1.013 slice_hits:0
+ waves 1..1 arm=0 peak_charge=0 gets:1.000/1.000 demand:1.000/1.000 bytes:1.000/1.000 cpu:1.000/0.885 wall:1.000/0.876 slice_hits:0
+ waves 1..1 arm=1 peak_charge=190080 gets:1.000/1.000 demand:1.000/1.000 bytes:1.000/1.000 cpu:2.272/1.726 wall:1.822/1.300 slice_hits:0
+ waves 2..4 arm=0 peak_charge=0 gets:1.000/1.000 demand:abs 0/0/abs 0/0 bytes:1.000/1.000 cpu:1.000/0.895 wall:1.000/0.907 slice_hits:0
+ waves 2..4 arm=1 peak_charge=253440 gets:1.000/1.000 demand:abs 0/0/abs 0/0 bytes:1.000/1.000 cpu:2.060/1.764 wall:2.068/1.718 slice_hits:0
+ waves 0..4 arm=0 peak_charge=0 gets:1.000/1.000 demand:1.000/1.000 bytes:1.000/1.000 cpu:1.000/0.983 wall:1.000/1.004 slice_hits:0
+ waves 0..4 arm=1 peak_charge=253440 gets:1.000/1.000 demand:1.000/1.000 bytes:1.000/1.000 cpu:2.233/1.016 wall:1.627/1.055 slice_hits:0
+zstd-1.5.7.tar.gz 4k 2097152
+ waves 0..0 arm=0 peak_charge=0 gets:1.000/1.000 demand:1.000/1.000 bytes:1.000/1.000 cpu:1.000/1.154 wall:1.000/1.001 slice_hits:0
+ waves 0..0 arm=1 peak_charge=169088 gets:1.000/1.000 demand:1.000/1.000 bytes:1.000/1.000 cpu:0.943/1.037 wall:0.999/1.002 slice_hits:0
+ waves 1..1 arm=0 peak_charge=0 gets:1.000/1.000 demand:1.000/1.000 bytes:1.000/1.000 cpu:1.000/1.083 wall:1.000/0.950 slice_hits:0
+ waves 1..1 arm=1 peak_charge=169088 gets:0.200/0.200 demand:0.200/0.200 bytes:0.310/0.310 cpu:0.185/0.180 wall:0.367/0.357 slice_hits:41
+ waves 2..4 arm=0 peak_charge=0 gets:abs 0/0/abs 0/0 demand:abs 0/0/abs 0/0 bytes:abs 0/0/abs 0/0 cpu:1.000/0.891 wall:1.000/0.894 slice_hits:0
+ waves 2..4 arm=1 peak_charge=169088 gets:abs 0/0/abs 0/0 demand:abs 0/0/abs 0/0 bytes:abs 0/0/abs 0/0 cpu:0.254/0.226 wall:0.263/0.234 slice_hits:123
+ waves 0..4 arm=0 peak_charge=0 gets:1.000/1.000 demand:1.000/1.000 bytes:1.000/1.000 cpu:1.000/0.993 wall:1.000/0.956 slice_hits:0
+ waves 0..4 arm=1 peak_charge=169088 gets:0.765/0.765 demand:0.273/0.273 bytes:0.811/0.811 cpu:0.384/0.396 wall:0.618/0.594 slice_hits:164
+zstd-1.5.7.tar.gz 4k 8388608
+ waves 0..0 arm=0 peak_charge=0 gets:1.000/1.000 demand:1.000/1.000 bytes:1.000/1.000 cpu:1.000/1.004 wall:1.000/1.009 slice_hits:0
+ waves 0..0 arm=1 peak_charge=169088 gets:1.000/1.000 demand:1.000/1.000 bytes:1.000/1.000 cpu:0.951/0.954 wall:0.999/1.000 slice_hits:0
+ waves 1..1 arm=0 peak_charge=0 gets:1.000/1.000 demand:1.000/1.000 bytes:1.000/1.000 cpu:1.000/1.268 wall:1.000/1.097 slice_hits:0
+ waves 1..1 arm=1 peak_charge=169088 gets:0.200/0.200 demand:0.200/0.200 bytes:0.310/0.310 cpu:0.092/0.104 wall:0.316/0.346 slice_hits:37
+ waves 2..4 arm=0 peak_charge=0 gets:1.000/1.000 demand:1.000/1.000 bytes:1.000/1.000 cpu:1.000/1.018 wall:1.000/0.966 slice_hits:0
+ waves 2..4 arm=1 peak_charge=169088 gets:0.000/0.000 demand:0.000/0.000 bytes:0.000/0.000 cpu:0.152/0.156 wall:0.144/0.139 slice_hits:111
+ waves 0..4 arm=0 peak_charge=0 gets:1.000/1.000 demand:1.000/1.000 bytes:1.000/1.000 cpu:1.000/1.053 wall:1.000/1.020 slice_hits:0
+ waves 0..4 arm=1 peak_charge=169088 gets:0.754/0.754 demand:0.261/0.261 bytes:0.803/0.803 cpu:0.411/0.421 wall:0.670/0.674 slice_hits:148
+zstd-1.5.7.tar.gz bursty 2097152
+ waves 0..0 arm=0 peak_charge=0 gets:1.000/1.000 demand:1.000/1.000 bytes:1.000/1.000 cpu:1.000/0.995 wall:1.000/1.000 slice_hits:0
+ waves 0..0 arm=1 peak_charge=169088 gets:1.000/1.000 demand:1.000/1.000 bytes:1.000/1.000 cpu:0.979/0.941 wall:0.995/1.004 slice_hits:0
+ waves 1..1 arm=0 peak_charge=0 gets:1.000/1.000 demand:1.000/1.000 bytes:1.000/1.000 cpu:1.000/0.921 wall:1.000/0.981 slice_hits:0
+ waves 1..1 arm=1 peak_charge=202880 gets:0.682/0.682 demand:0.364/0.364 bytes:0.690/0.690 cpu:0.603/0.567 wall:0.704/0.717 slice_hits:23
+ waves 2..4 arm=0 peak_charge=0 gets:1.000/1.000 demand:1.000/1.000 bytes:1.000/1.000 cpu:1.000/1.158 wall:1.000/1.167 slice_hits:0
+ waves 2..4 arm=1 peak_charge=237582 gets:0.917/0.917 demand:1.000/1.000 bytes:0.929/0.929 cpu:0.507/0.573 wall:0.546/0.610 slice_hits:69
+ waves 0..4 arm=0 peak_charge=0 gets:1.000/1.000 demand:1.000/1.000 bytes:1.000/1.000 cpu:1.000/1.042 wall:1.000/1.071 slice_hits:0
+ waves 0..4 arm=1 peak_charge=237582 gets:0.902/0.902 demand:0.632/0.632 bytes:0.916/0.916 cpu:0.586/0.683 wall:0.748/0.790 slice_hits:92
+zstd-1.5.7.tar.gz bursty 8388608
+ waves 0..0 arm=0 peak_charge=0 gets:1.000/1.000 demand:1.000/1.000 bytes:1.000/1.000 cpu:1.000/0.948 wall:1.000/1.005 slice_hits:0
+ waves 0..0 arm=1 peak_charge=169088 gets:1.000/1.000 demand:1.000/1.000 bytes:1.000/1.000 cpu:0.990/1.063 wall:0.996/1.003 slice_hits:0
+ waves 1..1 arm=0 peak_charge=0 gets:1.000/1.000 demand:1.000/1.000 bytes:1.000/1.000 cpu:1.000/0.956 wall:1.000/0.941 slice_hits:0
+ waves 1..1 arm=1 peak_charge=204619 gets:0.682/0.682 demand:0.364/0.364 bytes:0.690/0.690 cpu:0.520/0.500 wall:0.694/0.678 slice_hits:22
+ waves 2..4 arm=0 peak_charge=0 gets:1.000/1.000 demand:1.000/1.000 bytes:1.000/1.000 cpu:1.000/0.987 wall:1.000/0.932 slice_hits:0
+ waves 2..4 arm=1 peak_charge=225739 gets:0.917/0.917 demand:1.000/1.000 bytes:0.929/0.929 cpu:0.768/0.790 wall:0.857/0.880 slice_hits:66
+ waves 0..4 arm=0 peak_charge=0 gets:1.000/1.000 demand:1.000/1.000 bytes:1.000/1.000 cpu:1.000/1.016 wall:1.000/0.973 slice_hits:0
+ waves 0..4 arm=1 peak_charge=225739 gets:0.902/0.902 demand:0.632/0.632 bytes:0.916/0.916 cpu:0.801/0.816 wall:0.895/0.898 slice_hits:88
+zstd-1.5.7.tar.gz rotated-4k 2097152
+ waves 0..0 arm=0 peak_charge=0 gets:1.000/1.000 demand:1.000/1.000 bytes:1.000/1.000 cpu:1.000/0.927 wall:1.000/0.997 slice_hits:0
+ waves 0..0 arm=1 peak_charge=169088 gets:1.000/1.000 demand:1.000/1.000 bytes:1.000/1.000 cpu:1.185/1.101 wall:1.009/1.005 slice_hits:0
+ waves 1..1 arm=0 peak_charge=0 gets:1.000/1.000 demand:1.000/1.000 bytes:1.000/1.000 cpu:1.000/0.863 wall:1.000/0.962 slice_hits:0
+ waves 1..1 arm=1 peak_charge=249344 gets:1.000/1.000 demand:1.000/1.000 bytes:1.000/1.000 cpu:1.081/0.981 wall:1.030/1.021 slice_hits:0
+ waves 2..4 arm=0 peak_charge=0 gets:1.000/1.000 demand:1.000/1.000 bytes:1.000/1.000 cpu:1.000/1.051 wall:1.000/1.009 slice_hits:0
+ waves 2..4 arm=1 peak_charge=262016 gets:1.000/1.000 demand:1.000/1.000 bytes:1.000/1.000 cpu:1.142/0.959 wall:1.069/0.960 slice_hits:0
+ waves 0..4 arm=0 peak_charge=0 gets:1.000/1.000 demand:1.000/1.000 bytes:1.000/1.000 cpu:1.000/0.993 wall:1.000/1.001 slice_hits:0
+ waves 0..4 arm=1 peak_charge=262016 gets:1.000/1.000 demand:1.000/1.000 bytes:1.000/1.000 cpu:1.134/0.978 wall:1.045/0.990 slice_hits:0
+zstd-1.5.7.tar.gz rotated-4k 8388608
+ waves 0..0 arm=0 peak_charge=0 gets:1.000/1.000 demand:1.000/1.000 bytes:1.000/1.000 cpu:1.000/1.035 wall:1.000/1.005 slice_hits:0
+ waves 0..0 arm=1 peak_charge=169088 gets:1.000/1.000 demand:1.000/1.000 bytes:1.000/1.000 cpu:0.986/1.004 wall:0.994/0.999 slice_hits:0
+ waves 1..1 arm=0 peak_charge=0 gets:1.000/1.000 demand:1.000/1.000 bytes:1.000/1.000 cpu:1.000/1.079 wall:1.000/1.022 slice_hits:0
+ waves 1..1 arm=1 peak_charge=249344 gets:1.000/1.000 demand:1.000/1.000 bytes:1.000/1.000 cpu:0.911/1.024 wall:0.978/1.000 slice_hits:0
+ waves 2..4 arm=0 peak_charge=0 gets:1.000/1.000 demand:1.000/1.000 bytes:1.000/1.000 cpu:1.000/1.005 wall:1.000/1.069 slice_hits:0
+ waves 2..4 arm=1 peak_charge=262016 gets:1.000/1.000 demand:1.000/1.000 bytes:1.000/1.000 cpu:0.944/1.097 wall:0.964/1.024 slice_hits:0
+ waves 0..4 arm=0 peak_charge=0 gets:1.000/1.000 demand:1.000/1.000 bytes:1.000/1.000 cpu:1.000/1.033 wall:1.000/1.027 slice_hits:0
+ waves 0..4 arm=1 peak_charge=262016 gets:1.000/1.000 demand:1.000/1.000 bytes:1.000/1.000 cpu:0.956/1.042 wall:0.981/1.007 slice_hits:0
