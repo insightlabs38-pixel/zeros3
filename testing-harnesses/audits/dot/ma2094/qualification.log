@@ -1,0 +1,33 @@
+MA2094: pinned DF81 portfolio qualification; run.exit=0
+All proof envelope/layout rows match exact baseline output.
+Signed lifecycle: 54 responses exact; producer stamps regenerated once.
+Focused:
+--- PASS: TestMA2053ReleaseEnvelopeAndLayout (6.18s)
+--- PASS: TestMA2063SignedReleaseLifecycle (2.09s)
+--- PASS: TestMA2070DictionaryViewShape (0.00s)
+--- PASS: TestMA2078NativeFrameBudget (0.95s)
+--- PASS: TestMA2087OffsetWidthBoundaries (0.00s)
+--- PASS: TestMA2091AuthorityPieceCapsAndIdentity (0.02s)
+--- PASS: TestDF42WindowedShared (5.71s)
+--- PASS: TestDF45ProducerIdentity (3.79s)
+Race:
+--- PASS: TestMA2063SignedReleaseLifecycle (27.75s)
+--- PASS: TestMA2070DictionaryViewShape (0.01s)
+--- PASS: TestMA2078NativeFrameBudget (14.69s)
+--- PASS: TestMA2087OffsetWidthBoundaries (0.00s)
+--- PASS: TestMA2091AuthorityPieceCapsAndIdentity (0.28s)
+--- PASS: TestDF42WindowedShared (78.59s)
+Linux builds:
+amd64 694290a6f3baa69fb76e6bf0a87131a7efd57588cdfb939175408ffc491bedcd
+arm64 5ad17f8f36d6a1ee96f7b8fe2df6cdc3fe0f95547266be7fec9a523664cf9435
+Fresh pinned application (git blob IDs):
+252fae9842613f850ec3ad7ee098e4cb6f6deb65
+e94c9ffeb7ff6e0edba7010c5b7e0e0d20f33bcd
+Raw logs SHA-256:
+8d89329cd3362eaee480705ae99fc11b3965536a6dea1b3559ff6b26019f7ac6  raw/baseline.log
+725fefa828f88e872076d73618aac5888356e820060871f51fb53822f3fcc2cd  raw/focus.log
+a3093743bcd33f1f0cc4bb8626bcea962b8ba763231dd0a6c4a6520910353b9b  raw/race.log
+533e012f8a954462fb4dc95872e649d070bbc4722a5f4961984d4e909ac7b153  raw/build-amd64.log
+4f8bc74d202f267a204210b0daa4a9c8409a28b0effa94e65ad92378d5b37e5f  raw/build-arm64.log
+d17acb3c4e42252473f0ae273eec1a8b7de47deb8c8e77a63935dcc4f09a2250  raw/portable-stage.log
+a17e929eb6f2dd7e43d0314a38e4ce50388cbe9725c2d3c3211e69e289a1c826  raw/producer.log
