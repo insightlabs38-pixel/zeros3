@@ -1,0 +1,108 @@
+=== RUN   TestMA2047RecordActualPackedDemandGeometry
+    ma2047_test.go:80: MA2047 extent family=curl pattern=sparse request=0 object=0 object_size=538525 offset=32 length=16352
+    ma2047_test.go:80: MA2047 extent family=curl pattern=sparse request=1 object=1 object_size=1749101 offset=278528 length=5420
+    ma2047_test.go:80: MA2047 extent family=curl pattern=sparse request=1 object=1 object_size=1749101 offset=283964 length=10948
+    ma2047_test.go:80: MA2047 extent family=curl pattern=sparse request=2 object=2 object_size=1820848 offset=49152 length=32768
+    ma2047_test.go:80: MA2047 extent family=curl pattern=sparse request=3 object=3 object_size=1058101 offset=196608 length=32768
+    ma2047_test.go:80: MA2047 extent family=curl pattern=sparse request=4 object=4 object_size=1004782 offset=212992 length=16384
+    ma2047_test.go:80: MA2047 extent family=curl pattern=sparse request=5 object=1 object_size=1749101 offset=114688 length=16384
+    ma2047_test.go:80: MA2047 extent family=curl pattern=sparse request=6 object=5 object_size=1957005 offset=360448 length=16384
+    ma2047_test.go:80: MA2047 extent family=curl pattern=sparse request=7 object=2 object_size=1820848 offset=38711 length=95420
+    ma2047_test.go:80: MA2047 extent family=curl pattern=sparse request=8 object=2 object_size=1820848 offset=540672 length=16384
+    ma2047_test.go:80: MA2047 extent family=curl pattern=sparse request=9 object=4 object_size=1004782 offset=49152 length=16384
+    ma2047_test.go:80: MA2047 extent family=curl pattern=sparse request=10 object=1 object_size=1749101 offset=87594 length=59762
+    ma2047_test.go:80: MA2047 extent family=curl pattern=sparse request=11 object=5 object_size=1957005 offset=147456 length=16384
+    ma2047_test.go:80: MA2047 extent family=curl pattern=sparse request=13 object=6 object_size=1073545 offset=49152 length=8152
+    ma2047_test.go:80: MA2047 extent family=curl pattern=sparse request=13 object=6 object_size=1073545 offset=57320 length=8216
+    ma2047_test.go:80: MA2047 extent family=curl pattern=sparse request=14 object=6 object_size=1073545 offset=409600 length=16384
+    ma2047_test.go:80: MA2047 extent family=curl pattern=sparse request=15 object=1 object_size=1749101 offset=65536 length=16384
+    ma2047_test.go:80: MA2047 extent family=curl pattern=sparse request=16 object=1 object_size=1749101 offset=507904 length=16384
+    ma2047_test.go:80: MA2047 extent family=curl pattern=sparse request=17 object=2 object_size=1820848 offset=134147 length=13309
+    ma2047_test.go:80: MA2047 extent family=curl pattern=sparse request=18 object=3 object_size=1058101 offset=294912 length=16384
+    ma2047_test.go:80: MA2047 extent family=curl pattern=sparse request=19 object=6 object_size=1073545 offset=245760 length=16384
+    ma2047_test.go:122: MA2047 row family=curl pattern=sparse requests=20 extents=21 native_gets=21 native_wire=425984
+    ma2047_test.go:80: MA2047 extent family=curl pattern=clustered request=0 object=0 object_size=538525 offset=32 length=81888
+    ma2047_test.go:80: MA2047 extent family=curl pattern=clustered request=1 object=1 object_size=1749101 offset=147372 length=65620
+    ma2047_test.go:80: MA2047 extent family=curl pattern=clustered request=2 object=2 object_size=1957005 offset=450106 length=202066
+    ma2047_test.go:80: MA2047 extent family=curl pattern=clustered request=3 object=3 object_size=1820848 offset=432307 length=75597
+    ma2047_test.go:80: MA2047 extent family=curl pattern=clustered request=4 object=4 object_size=1073545 offset=224411 length=70501
+    ma2047_test.go:80: MA2047 extent family=curl pattern=clustered request=5 object=0 object_size=538525 offset=16 length=132990
+    ma2047_test.go:80: MA2047 extent family=curl pattern=clustered request=6 object=1 object_size=1749101 offset=147356 length=136592
+    ma2047_test.go:80: MA2047 extent family=curl pattern=clustered request=7 object=2 object_size=1957005 offset=497800 length=154372
+    ma2047_test.go:80: MA2047 extent family=curl pattern=clustered request=8 object=3 object_size=1820848 offset=432291 length=186590
+    ma2047_test.go:80: MA2047 extent family=curl pattern=clustered request=9 object=4 object_size=1073545 offset=224395 length=160186
+    ma2047_test.go:80: MA2047 extent family=curl pattern=clustered request=10 object=0 object_size=538525 offset=133022 length=68629
+    ma2047_test.go:80: MA2047 extent family=curl pattern=clustered request=11 object=1 object_size=1749101 offset=283948 length=83896
+    ma2047_test.go:80: MA2047 extent family=curl pattern=clustered request=13 object=5 object_size=1058101 offset=32 length=16352
+    ma2047_test.go:80: MA2047 extent family=curl pattern=clustered request=14 object=4 object_size=1073545 offset=298956 length=139940
+    ma2047_test.go:80: MA2047 extent family=curl pattern=clustered request=15 object=0 object_size=538525 offset=133006 length=138825
+    ma2047_test.go:80: MA2047 extent family=curl pattern=clustered request=16 object=1 object_size=1749101 offset=314014 length=183341
+    ma2047_test.go:80: MA2047 extent family=curl pattern=clustered request=17 object=3 object_size=1820848 offset=16 length=134115
+    ma2047_test.go:122: MA2047 row family=curl pattern=clustered requests=18 extents=17 native_gets=24 native_wire=1458176
+    ma2047_test.go:80: MA2047 extent family=curl pattern=whole request=0 object=0 object_size=538525 offset=16 length=537925
+    ma2047_test.go:80: MA2047 extent family=curl pattern=whole request=0 object=1 object_size=1749101 offset=16 length=147340
+    ma2047_test.go:80: MA2047 extent family=curl pattern=whole request=1 object=1 object_size=1749101 offset=147356 length=421547
+    ma2047_test.go:80: MA2047 extent family=curl pattern=whole request=1 object=2 object_size=1957005 offset=16 length=450090
+    ma2047_test.go:80: MA2047 extent family=curl pattern=whole request=2 object=2 object_size=1957005 offset=450106 length=202066
+    ma2047_test.go:80: MA2047 extent family=curl pattern=whole request=2 object=3 object_size=1820848 offset=16 length=432275
+    ma2047_test.go:80: MA2047 extent family=curl pattern=whole request=3 object=3 object_size=1820848 offset=432291 length=186590
+    ma2047_test.go:80: MA2047 extent family=curl pattern=whole request=3 object=4 object_size=1058101 offset=16 length=530624
+    ma2047_test.go:80: MA2047 extent family=curl pattern=whole request=3 object=5 object_size=1073545 offset=16 length=224379
+    ma2047_test.go:80: MA2047 extent family=curl pattern=whole request=4 object=5 object_size=1073545 offset=224395 length=304654
+    ma2047_test.go:80: MA2047 extent family=curl pattern=whole request=4 object=6 object_size=1004782 offset=16 length=522651
+    ma2047_test.go:122: MA2047 row family=curl pattern=whole requests=5 extents=11 native_gets=16 native_wire=3995549
+    ma2047_test.go:80: MA2047 extent family=zstd pattern=sparse request=0 object=0 object_size=1676496 offset=32 length=16352
+    ma2047_test.go:80: MA2047 extent family=zstd pattern=sparse request=1 object=1 object_size=1705264 offset=262144 length=16384
+    ma2047_test.go:80: MA2047 extent family=zstd pattern=sparse request=2 object=2 object_size=569211 offset=81920 length=16384
+    ma2047_test.go:80: MA2047 extent family=zstd pattern=sparse request=3 object=0 object_size=1676496 offset=393216 length=16384
+    ma2047_test.go:80: MA2047 extent family=zstd pattern=sparse request=4 object=3 object_size=1733922 offset=65536 length=32768
+    ma2047_test.go:80: MA2047 extent family=zstd pattern=sparse request=5 object=3 object_size=1733922 offset=458752 length=10567
+    ma2047_test.go:80: MA2047 extent family=zstd pattern=sparse request=6 object=0 object_size=1676496 offset=98304 length=32768
+    ma2047_test.go:80: MA2047 extent family=zstd pattern=sparse request=7 object=1 object_size=1705264 offset=182995 length=13613
+    ma2047_test.go:80: MA2047 extent family=zstd pattern=sparse request=8 object=2 object_size=569211 offset=245760 length=32768
+    ma2047_test.go:80: MA2047 extent family=zstd pattern=sparse request=9 object=0 object_size=1676496 offset=491520 length=32768
+    ma2047_test.go:80: MA2047 extent family=zstd pattern=sparse request=10 object=3 object_size=1733922 offset=32 length=16352
+    ma2047_test.go:80: MA2047 extent family=zstd pattern=sparse request=11 object=2 object_size=569211 offset=16 length=116505
+    ma2047_test.go:80: MA2047 extent family=zstd pattern=sparse request=12 object=0 object_size=1676496 offset=212992 length=15385
+    ma2047_test.go:80: MA2047 extent family=zstd pattern=sparse request=13 object=3 object_size=1733922 offset=393216 length=16384
+    ma2047_test.go:80: MA2047 extent family=zstd pattern=sparse request=14 object=2 object_size=569211 offset=425984 length=16384
+    ma2047_test.go:80: MA2047 extent family=zstd pattern=sparse request=15 object=1 object_size=1705264 offset=49152 length=16384
+    ma2047_test.go:80: MA2047 extent family=zstd pattern=sparse request=16 object=1 object_size=1705264 offset=491520 length=16384
+    ma2047_test.go:80: MA2047 extent family=zstd pattern=sparse request=17 object=2 object_size=569211 offset=200147 length=12845
+    ma2047_test.go:80: MA2047 extent family=zstd pattern=sparse request=18 object=0 object_size=1676496 offset=293670 length=129367
+    ma2047_test.go:80: MA2047 extent family=zstd pattern=sparse request=19 object=3 object_size=1733922 offset=311296 length=16384
+    ma2047_test.go:122: MA2047 row family=zstd pattern=sparse requests=20 extents=20 native_gets=26 native_wire=606208
+    ma2047_test.go:80: MA2047 extent family=zstd pattern=clustered request=0 object=0 object_size=1676496 offset=16 length=96617
+    ma2047_test.go:80: MA2047 extent family=zstd pattern=clustered request=1 object=1 object_size=1705264 offset=133569 length=104225
+    ma2047_test.go:80: MA2047 extent family=zstd pattern=clustered request=2 object=2 object_size=1733922 offset=422443 length=100024
+    ma2047_test.go:80: MA2047 extent family=zstd pattern=clustered request=3 object=0 object_size=1676496 offset=61970 length=118224
+    ma2047_test.go:80: MA2047 extent family=zstd pattern=clustered request=4 object=1 object_size=1705264 offset=182979 length=142985
+    ma2047_test.go:80: MA2047 extent family=zstd pattern=clustered request=5 object=2 object_size=1733922 offset=469319 length=128948
+    ma2047_test.go:80: MA2047 extent family=zstd pattern=clustered request=6 object=0 object_size=1676496 offset=96633 length=131744
+    ma2047_test.go:80: MA2047 extent family=zstd pattern=clustered request=7 object=1 object_size=1705264 offset=237794 length=174341
+    ma2047_test.go:80: MA2047 extent family=zstd pattern=clustered request=8 object=2 object_size=1733922 offset=522467 length=75800
+    ma2047_test.go:80: MA2047 extent family=zstd pattern=clustered request=8 object=3 object_size=569211 offset=32 length=32736
+    ma2047_test.go:80: MA2047 extent family=zstd pattern=clustered request=9 object=0 object_size=1676496 offset=180194 length=113476
+    ma2047_test.go:80: MA2047 extent family=zstd pattern=clustered request=10 object=1 object_size=1705264 offset=325964 length=86171
+    ma2047_test.go:80: MA2047 extent family=zstd pattern=clustered request=11 object=3 object_size=569211 offset=16 length=116505
+    ma2047_test.go:80: MA2047 extent family=zstd pattern=clustered request=12 object=0 object_size=1676496 offset=257195 length=165842
+    ma2047_test.go:80: MA2047 extent family=zstd pattern=clustered request=13 object=1 object_size=1705264 offset=412151 length=62985
+    ma2047_test.go:80: MA2047 extent family=zstd pattern=clustered request=14 object=3 object_size=569211 offset=116537 length=47303
+    ma2047_test.go:80: MA2047 extent family=zstd pattern=clustered request=15 object=0 object_size=1676496 offset=293670 length=129367
+    ma2047_test.go:80: MA2047 extent family=zstd pattern=clustered request=16 object=1 object_size=1705264 offset=412135 length=170644
+    ma2047_test.go:80: MA2047 extent family=zstd pattern=clustered request=17 object=3 object_size=569211 offset=116521 length=126225
+    ma2047_test.go:122: MA2047 row family=zstd pattern=clustered requests=18 extents=19 native_gets=29 native_wire=1458176
+    ma2047_test.go:80: MA2047 extent family=zstd pattern=whole request=0 object=0 object_size=1676496 offset=16 length=551696
+    ma2047_test.go:80: MA2047 extent family=zstd pattern=whole request=0 object=1 object_size=1705264 offset=16 length=133553
+    ma2047_test.go:80: MA2047 extent family=zstd pattern=whole request=1 object=1 object_size=1705264 offset=133569 length=449210
+    ma2047_test.go:80: MA2047 extent family=zstd pattern=whole request=1 object=2 object_size=1733922 offset=16 length=422427
+    ma2047_test.go:80: MA2047 extent family=zstd pattern=whole request=2 object=2 object_size=1733922 offset=422443 length=175824
+    ma2047_test.go:80: MA2047 extent family=zstd pattern=whole request=2 object=3 object_size=569211 offset=16 length=446561
+    ma2047_test.go:80: MA2047 extent family=zstd pattern=whole request=3 object=0 object_size=1676496 offset=16 length=551696
+    ma2047_test.go:80: MA2047 extent family=zstd pattern=whole request=3 object=1 object_size=1705264 offset=16 length=133553
+    ma2047_test.go:80: MA2047 extent family=zstd pattern=whole request=4 object=1 object_size=1705264 offset=133569 length=449210
+    ma2047_test.go:80: MA2047 extent family=zstd pattern=whole request=4 object=2 object_size=1733922 offset=16 length=422427
+    ma2047_test.go:122: MA2047 row family=zstd pattern=whole requests=5 extents=10 native_gets=16 native_wire=3784704
+--- PASS: TestMA2047RecordActualPackedDemandGeometry (0.99s)
+PASS
+ok  	zeros3	1.008s
