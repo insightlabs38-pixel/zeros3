@@ -1,0 +1,26 @@
+Pinned DF80/81 4074ce8cc838b1dfee37962979978d1adcefa1ea
+429b5afa7c2396f2c33ccc285ad4aeccf4ee38bb
+--- PASS: TestMA2053ReleaseEnvelopeAndLayout (7.15s)
+    ma2063_test.go:115: MA2063 signed family=curl file="lib/vtls/openssl.c" applied=2 framed=2 dictionary_frames=8
+    ma2063_test.go:115: MA2063 signed family=nginx file="src/http/ngx_http_upstream.c" applied=2 framed=2 dictionary_frames=0
+    ma2063_test.go:115: MA2063 signed family=zstd file="lib/compress/zstd_compress.c" applied=2 framed=2 dictionary_frames=11
+--- PASS: TestMA2063SignedReleaseLifecycle (2.34s)
+    ma2070_test.go:58: MA2070 row copies=false allocs=0.00
+    ma2070_test.go:58: MA2070 row copies=true allocs=1.00
+--- PASS: TestMA2070DictionaryViewShape (0.00s)
+--- PASS: TestDF45ProducerIdentity (4.69s)
+    ma2063_test.go:115: MA2063 signed family=curl file="lib/vtls/openssl.c" applied=2 framed=2 dictionary_frames=8
+    ma2063_test.go:115: MA2063 signed family=nginx file="src/http/ngx_http_upstream.c" applied=2 framed=2 dictionary_frames=0
+    ma2063_test.go:115: MA2063 signed family=zstd file="lib/compress/zstd_compress.c" applied=2 framed=2 dictionary_frames=11
+--- PASS: TestMA2063SignedReleaseLifecycle (28.55s)
+    ma2070_test.go:58: MA2070 row copies=false allocs=0.00
+    ma2070_test.go:58: MA2070 row copies=true allocs=1.00
+--- PASS: TestMA2070DictionaryViewShape (0.01s)
+--- PASS: TestDF81LeanDeterministic (16.02s)
+8d89329cd3362eaee480705ae99fc11b3965536a6dea1b3559ff6b26019f7ac6  ma2070/raw/baseline.log
+c105d5bacae390413c4654e7ab4aa3edc821c4119f22ed1dbc87ea2721228895  ma2070/raw/focus.log
+ac6f5e117fce4344f488928fe88940f7522a2520efe4369455ce0eb1db97ed49  ma2070/raw/race.log
+amd64 db9ca71de66412d70fdb1cbc59510659903599ff0646304afc16cc3b8d0ccfb7
+arm64 5eef60eb52ea62655304af657caba5c7fca4e8034e2c7ed425dd5d756a0c583d
+patching file zeros3.go
+429b5afa7c2396f2c33ccc285ad4aeccf4ee38bb

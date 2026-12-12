@@ -1,0 +1,152 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -92409,6 +92409,23 @@
+ 	return q
+ }
+ 
++// fetchPiece fills the same verified last-piece/span cache for copying
++// and immediate read-only views.
++func (q *pieceSeq) fetchPiece(i int, lo, hi int64) error {
++	var data []byte
++	at, err := int64(0), error(nil)
++	if q.c.sparse && q.c.ranged && hi-lo < q.pieces[i].Len {
++		data, at, err = q.c.readPieceSpan(q.pieces[i], lo, hi-lo)
++	} else {
++		data, err = q.c.readPiece(q.pieces[i])
++	}
++	if err != nil {
++		return err
++	}
++	q.lastI, q.last, q.lastAt = i, data, at
++	return nil
++}
++
+ func (q *pieceSeq) ReadAt(p []byte, off int64) (int, error) {
+ 	n := 0
+ 	for n < len(p) && off < q.size {
+@@ -92416,17 +92433,9 @@
+ 		lo := off - q.offs[i]
+ 		hi := min(q.pieces[i].Len, lo+int64(len(p)-n))
+ 		if i != q.lastI || lo < q.lastAt || hi > q.lastAt+int64(len(q.last)) {
+-			var data []byte
+-			at, err := int64(0), error(nil)
+-			if q.c.sparse && q.c.ranged && hi-lo < q.pieces[i].Len {
+-				data, at, err = q.c.readPieceSpan(q.pieces[i], lo, hi-lo)
+-			} else {
+-				data, err = q.c.readPiece(q.pieces[i])
+-			}
+-			if err != nil {
++			if err := q.fetchPiece(i, lo, hi); err != nil {
+ 				return n, err
+ 			}
+-			q.lastI, q.last, q.lastAt = i, data, at
+ 		}
+ 		c := copy(p[n:], q.last[lo-q.lastAt:])
+ 		n += c
+@@ -92467,6 +92476,39 @@
+ 	return b.q.ReadAt(p, off)
+ }
+ 
++// dictionaryView borrows a verified contiguous cache span for the immediate
++// read-only inflater. It does not retain a new slice in any cache. Spanning
++// pieces and non-pin bases remain on their normal copying paths.
++func (b *authPinBody) dictionaryView(off, n int64) ([]byte, bool, error) {
++	// Keep the exact read-before-fetch trace order for pricing and proof.
++	if b.c.trace != nil {
++		return nil, false, nil
++	}
++	if b.q == nil {
++		b.q = newPieceSeq(b.c, b.rec.Pieces)
++	}
++	q := b.q
++	if off < 0 || off >= q.size || n <= 0 || n > q.size-off {
++		return nil, false, nil
++	}
++	i := sort.Search(len(q.offs), func(i int) bool { return q.offs[i] > off }) - 1
++	lo := off - q.offs[i]
++	hi := lo + n
++	if hi > q.pieces[i].Len {
++		return nil, false, nil
++	}
++	if i != q.lastI || lo < q.lastAt || hi > q.lastAt+int64(len(q.last)) {
++		if err := q.fetchPiece(i, lo, hi); err != nil {
++			return nil, true, err
++		}
++	}
++	first, last := lo-q.lastAt, hi-q.lastAt
++	if first < 0 || last > int64(len(q.last)) {
++		return nil, false, nil
++	}
++	return q.last[first:last:last], true, nil
++}
++
+ // authRepBody materializes a structural representation (bounded, disposable). In a ranged context a seekable
+ // codec representation serves each read from its restart points instead.
+ type authRepBody struct {
+@@ -93292,23 +93334,51 @@
+ 
+ // dict rebuilds a primed frame's dictionary from the envelope's bases (already verified dependencies).
+ func (d *authDeltaBody) dict(segs []xdDictSeg) ([]byte, error) {
++	if len(segs) == 1 {
++		s := segs[0]
++		if p, ok := d.bases[s.base].(*authPinBody); ok {
++			if view, handled, err := p.dictionaryView(s.off, s.n); handled {
++				if err != nil {
++					if err == io.EOF {
++						err = errDelta
++					}
++					return nil, err
++				}
++				d.dictionaryDone(int64(len(view)))
++				return view, nil
++			}
++		}
++	}
++	// The parsed descriptor bounds all segments together to xdDictMax.
++	// Reserve once so disjoint ranges do not copy the filled prefix.
+ 	var out []byte
++	var total int64
++	for _, s := range segs {
++		total += s.n
++	}
++	if total != 0 {
++		out = make([]byte, total)
++	}
++	var at int64
+ 	for _, s := range segs {
+-		at := len(out)
+-		out = append(out, make([]byte, s.n)...)
+-		if n, err := d.bases[s.base].ReadAt(out[at:], s.off); int64(n) != s.n {
++		if n, err := d.bases[s.base].ReadAt(out[at:at+s.n:at+s.n], s.off); int64(n) != s.n {
+ 			if err == nil || err == io.EOF {
+ 				err = errDelta
+ 			}
+ 			return nil, err
+ 		}
++		at += s.n
+ 	}
++	d.dictionaryDone(int64(len(out)))
++	return out, nil
++}
++
++func (d *authDeltaBody) dictionaryDone(n int64) {
+ 	d.c.st.dicts.Add(1)
+-	d.c.st.dictBytes.Add(int64(len(out)))
++	d.c.st.dictBytes.Add(n)
+ 	if d.c.trace != nil {
+-		d.c.trace('d', d.rec.SHA, 0, int64(len(out)))
++		d.c.trace('d', d.rec.SHA, 0, n)
+ 	}
+-	return out, nil
+ }
+ 
+ func (d *authDeltaBody) ReadAt(p []byte, off int64) (int, error) {
+@@ -106321,7 +106391,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1846deaba79b5fff27f7c0ade19d4e17e67963ab8bb0393ab9aa49a15bcc88fd"
++const rgProducerSource = "32f3f6ba8dd37689a964f300be09047e5436681ff4236f4fadee519c6be11089"
+ 
+ // END rgProducerSource
+ 
