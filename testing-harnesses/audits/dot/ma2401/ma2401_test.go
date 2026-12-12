@@ -1,9 +1,12 @@
 package main
 
 import (
+ "bytes"
  "crypto/sha256"
+ "encoding/binary"
  "fmt"
  "runtime"
+ "slices"
  "testing"
  "time"
 )
@@ -23,7 +26,7 @@ func TestMA2401SelectionOrder(t *testing.T) {
 func TestMA2401MultiHistoryExact(t *testing.T) {
  defer func(){ma2401Local=false}()
  for _,families:=range []int{6,24}{
- var expected [32]byte
+ var expected [][]byte
  var counts [2]uint64
  for _,arm:=range []int{0,1}{t.Run(fmt.Sprintf("%d/%d",families,arm),func(t *testing.T){
     ma2401Local=arm==1
@@ -47,8 +50,14 @@ func TestMA2401MultiHistoryExact(t *testing.T) {
     runtime.ReadMemStats(&after)
     if rep.Failed>0||rep.Applied==0||rep.Partitions<2||ma2401SnapshotSlots==0{t.Fatalf("nonrepresentative solve: nodes=%d partitions=%d applied=%d failed=%d snapshots=%d",rep.Nodes,rep.Partitions,rep.Applied,rep.Failed,ma2401SnapshotSlots)}
     l.exact("partition-local selection");l.verifyOK("partition-local selection")
-    got:=sha256.Sum256([]byte(df39Outcome(t,l.s)))
-    if arm==0 {expected=got} else if got!=expected{t.Fatal("authority outcome differs",got,expected)}
+    actual:=df84Records(t,l.s)
+    if arm==0 {expected=actual} else if !slices.EqualFunc(expected,actual,bytes.Equal){t.Fatal("serialized authority records differ")}
+    h:=sha256.New()
+    for _,record:=range actual {
+       _,_ = h.Write(binary.AppendUvarint(nil,uint64(len(record))))
+       _,_ = h.Write(record)
+    }
+    got:=h.Sum(nil)
     counts[arm]=ma2401SnapshotSlots
     t.Logf("MA2401 exact families=%d mode=%d nodes=%d partitions=%d largest=%d slots=%d alloc=%d wall_ns=%d sha=%x",families,arm,rep.Nodes,rep.Partitions,rep.LargestPartition,ma2401SnapshotSlots,after.TotalAlloc-before.TotalAlloc,elapsed.Nanoseconds(),got)
  })}
