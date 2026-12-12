@@ -1,0 +1,48 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -90459,8 +90459,24 @@
+ 		for _, s := range segs {
+ 			dict = append(dict, srcs[s.base][s.off:s.off+s.n]...)
+ 		}
++		// Writer.Reset reinstalls the original dictionary. Reuse the encoder
++		// only within this candidate, with independent output for each trial.
++		var writer *flate.Writer
+ 		for _, k := range try {
+-			z := xdDeflateDict(progs[k].prog, dict)
++			var z []byte
++			if len(try) == 1 {
++				z = xdDeflateDict(progs[k].prog, dict)
++			} else {
++				var out bytes.Buffer
++				if writer == nil {
++					writer, _ = flate.NewWriterDict(&out, 6, dict)
++				} else {
++					writer.Reset(&out)
++				}
++				_, _ = writer.Write(progs[k].prog)
++				_ = writer.Close()
++				z = out.Bytes()
++			}
+ 			if len(desc)+len(z) < len(best) {
+ 				mode, best, bestOps = progs[k].flags|xdModeDeflate|xdModeDict, append(slices.Clone(desc), z...), f.ops
+ 			}
+@@ -106309,8 +106325,8 @@
+ 	'K': "",
+ 	'L': "",
+ 	'N': "",
+-	'O': "d0f323f1e2f37a49e9bfa0153b4849239191d45446dfdd9c005781c4099aacd4",
+-	'P': "d0f323f1e2f37a49e9bfa0153b4849239191d45446dfdd9c005781c4099aacd4",
++	'O': "c73c11867c7b072423157c9c11de7502592fba81a1fa48fdf18f13854603aa2c",
++	'P': "c73c11867c7b072423157c9c11de7502592fba81a1fa48fdf18f13854603aa2c",
+ 	'R': "2a0e74e62ceb332ec670bd7f2025cc0e82cc14d6bb39e7d9470d81f9f6b73023",
+ 	'S': "98a6beacf36dad0c3482f60cd644ea45f5f009f03af7dfd6287a2c6e631cbd8d",
+ }
+@@ -106321,7 +106337,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1846deaba79b5fff27f7c0ade19d4e17e67963ab8bb0393ab9aa49a15bcc88fd"
++const rgProducerSource = "e523e2934db2631b79011b0c55147d36524810fdeeee4bfd916ba2082d20c169"
+ 
+ // END rgProducerSource
+ 
