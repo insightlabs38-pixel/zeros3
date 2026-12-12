@@ -1,0 +1,32 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -94038,6 +94038,7 @@
+ // verifyBodiesDeep reconstructs every live body through the production
+ // resolver (no cache) and compares length and SHA-256.
+ func (s *Store) verifyBodiesDeep(rr reachabilityResult, res *VerifyResult) {
++	var scratch []byte
+ 	for _, hx := range rr.AuthLive {
+ 		sha, _ := decodeHexSHA256(hx)
+ 		ctx := s.newAuthScanCtx()
+@@ -94045,7 +94046,11 @@
+ 		if err == nil {
+ 			h := sha256.New()
+ 			var n int64
+-			buf := make([]byte, authReadPiece)
++			need := int(min(max(0, body.Size()), authReadPiece))
++			if cap(scratch) < need {
++				scratch = make([]byte, need)
++			}
++			buf := scratch[:need]
+ 			for off := int64(0); off < body.Size() && err == nil; {
+ 				k := int(min(int64(len(buf)), body.Size()-off))
+ 				var rk int
+@@ -105916,7 +105921,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1f22c2ed799a891ce982ca1ca1291701b654ff65c1ce12182f549619663dda5e"
++const rgProducerSource = "ff619e02db47a76b3d90f1152a8c9a28babb51e10cdd114c6ff23f4b3f3e9ab2"
+ 
+ // END rgProducerSource
+ 

@@ -1,0 +1,24 @@
+Baseline engine blob: 5823528b8c2670ef6a7b602fae92f91b3bad5fd9
+Candidate engine blob: 97bc4d5692b224d2212614f7617de5ccea67fc5f
+Zero-fuzz apply and bytewise compare passed.
+Producer sums and non-stamp source equality passed.
+    ma1889_test.go:66: signed exact checks=60
+    ma1889_test.go:66: signed exact checks=48
+--- PASS: TestMA1889PrivateAuthorityScratch (4.34s)
+--- PASS: TestAuthorityDeltaLifecycleAndReclaim (0.74s)
+--- PASS: TestB5ReconRelayout (0.52s)
+--- PASS: TestDF45ProducerIdentity (4.19s)
+Race:
+    ma1889_test.go:66: signed exact checks=60
+    ma1889_test.go:66: signed exact checks=48
+--- PASS: TestMA1889PrivateAuthorityScratch (44.11s)
+--- PASS: TestAuthorityDeltaLifecycleAndReclaim (6.67s)
+--- PASS: TestB5ReconRelayout (6.58s)
+Linux amd64 build:
+	build	GOARCH=amd64
+	build	GOOS=linux
+5c976cf8866fdcf7958f1a7d64c7bf68f6584d0ba1e9c136680c4e76e69edea8
+Linux arm64 build:
+	build	GOARCH=arm64
+	build	GOOS=linux
+6c3d67f88474128274385b57b42bc29eb28de9b17cd17930bf303cde8ad7027d
