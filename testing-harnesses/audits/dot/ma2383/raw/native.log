@@ -1,0 +1,14 @@
+=== RUN   TestMA2383PriceMarkRefresh
+=== RUN   TestMA2383PriceMarkRefresh/stock-direct
+    ma2383_test.go:124: MA2383 prior seq=1 size=349436 before_gain=12884 refreshed_gain=262154 quiet_pass_rotated=0 quiet_pass_reclaimed=0
+    ma2383_test.go:146: MA2383 reopened control rotated=349436 reclaimed=357300
+=== RUN   TestMA2383PriceMarkRefresh/refresh-direct
+    ma2383_test.go:124: MA2383 prior seq=1 size=349436 before_gain=12884 refreshed_gain=262154 quiet_pass_rotated=349436 quiet_pass_reclaimed=357300
+=== RUN   TestMA2383PriceMarkRefresh/refresh-after-mark
+    ma2383_test.go:124: MA2383 prior seq=1 size=349436 before_gain=12884 refreshed_gain=262154 quiet_pass_rotated=349436 quiet_pass_reclaimed=357300
+--- PASS: TestMA2383PriceMarkRefresh (0.05s)
+    --- PASS: TestMA2383PriceMarkRefresh/stock-direct (0.02s)
+    --- PASS: TestMA2383PriceMarkRefresh/refresh-direct (0.01s)
+    --- PASS: TestMA2383PriceMarkRefresh/refresh-after-mark (0.01s)
+PASS
+ok  	zeros3	0.052s

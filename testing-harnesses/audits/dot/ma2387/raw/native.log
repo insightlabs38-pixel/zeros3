@@ -1,0 +1,24 @@
+=== RUN   TestMA2387WindowedRetentionCensus
+=== RUN   TestMA2387WindowedRetentionCensus/generated/25165824
+    ma2387_test.go:94: MA2387 row family=generated budget=25165824 kind=index one_use=4 reused=2 one_bytes=33554432 reused_bytes=16777216 pooled_peak=25165093 plans_kept=18 plan_hits=3 digest=5aa6ffffcdee9ea163b7e333d8033e032e58b0b7aa517b9cf4714dea715b3c0f
+    ma2387_test.go:94: MA2387 row family=generated budget=25165824 kind=source one_use=1 reused=3 one_bytes=3149828 reused_bytes=9519809 pooled_peak=25165093 plans_kept=18 plan_hits=3 digest=5aa6ffffcdee9ea163b7e333d8033e032e58b0b7aa517b9cf4714dea715b3c0f
+    ma2387_test.go:94: MA2387 row family=generated budget=25165824 kind=envelope one_use=15 reused=3 one_bytes=3830624 reused_bytes=358176 pooled_peak=25165093 plans_kept=18 plan_hits=3 digest=5aa6ffffcdee9ea163b7e333d8033e032e58b0b7aa517b9cf4714dea715b3c0f
+=== RUN   TestMA2387WindowedRetentionCensus/generated/100663296
+    ma2387_test.go:94: MA2387 row family=generated budget=100663296 kind=index one_use=0 reused=3 one_bytes=0 reused_bytes=25165824 pooled_peak=42024261 plans_kept=18 plan_hits=3 digest=5aa6ffffcdee9ea163b7e333d8033e032e58b0b7aa517b9cf4714dea715b3c0f
+    ma2387_test.go:94: MA2387 row family=generated budget=100663296 kind=source one_use=1 reused=3 one_bytes=3149828 reused_bytes=9519809 pooled_peak=42024261 plans_kept=18 plan_hits=3 digest=5aa6ffffcdee9ea163b7e333d8033e032e58b0b7aa517b9cf4714dea715b3c0f
+    ma2387_test.go:94: MA2387 row family=generated budget=100663296 kind=envelope one_use=15 reused=3 one_bytes=3830624 reused_bytes=358176 pooled_peak=42024261 plans_kept=18 plan_hits=3 digest=5aa6ffffcdee9ea163b7e333d8033e032e58b0b7aa517b9cf4714dea715b3c0f
+=== RUN   TestMA2387WindowedRetentionCensus/diverse-zstd-source/25165824
+    ma2387_test.go:94: MA2387 row family=diverse-zstd-source budget=25165824 kind=index one_use=10 reused=7 one_bytes=41943040 reused_bytes=29360128 pooled_peak=23491934 plans_kept=69 plan_hits=7 digest=96a577fc9c142da772a7aa1d601487a2c3e65d99f43bc6a16cd7d425bd1bf853
+    ma2387_test.go:94: MA2387 row family=diverse-zstd-source budget=25165824 kind=source one_use=0 reused=12 one_bytes=0 reused_bytes=25247784 pooled_peak=23491934 plans_kept=69 plan_hits=7 digest=96a577fc9c142da772a7aa1d601487a2c3e65d99f43bc6a16cd7d425bd1bf853
+    ma2387_test.go:94: MA2387 row family=diverse-zstd-source budget=25165824 kind=envelope one_use=62 reused=7 one_bytes=338624 reused_bytes=23168 pooled_peak=23491934 plans_kept=69 plan_hits=7 digest=96a577fc9c142da772a7aa1d601487a2c3e65d99f43bc6a16cd7d425bd1bf853
+=== RUN   TestMA2387WindowedRetentionCensus/diverse-zstd-source/100663296
+    ma2387_test.go:94: MA2387 row family=diverse-zstd-source budget=100663296 kind=index one_use=0 reused=12 one_bytes=0 reused_bytes=50331648 pooled_peak=75941224 plans_kept=69 plan_hits=7 digest=96a577fc9c142da772a7aa1d601487a2c3e65d99f43bc6a16cd7d425bd1bf853
+    ma2387_test.go:94: MA2387 row family=diverse-zstd-source budget=100663296 kind=source one_use=0 reused=12 one_bytes=0 reused_bytes=25247784 pooled_peak=75941224 plans_kept=69 plan_hits=7 digest=96a577fc9c142da772a7aa1d601487a2c3e65d99f43bc6a16cd7d425bd1bf853
+    ma2387_test.go:94: MA2387 row family=diverse-zstd-source budget=100663296 kind=envelope one_use=62 reused=7 one_bytes=338624 reused_bytes=23168 pooled_peak=75941224 plans_kept=69 plan_hits=7 digest=96a577fc9c142da772a7aa1d601487a2c3e65d99f43bc6a16cd7d425bd1bf853
+--- PASS: TestMA2387WindowedRetentionCensus (7.49s)
+    --- PASS: TestMA2387WindowedRetentionCensus/generated/25165824 (2.53s)
+    --- PASS: TestMA2387WindowedRetentionCensus/generated/100663296 (2.59s)
+    --- PASS: TestMA2387WindowedRetentionCensus/diverse-zstd-source/25165824 (1.45s)
+    --- PASS: TestMA2387WindowedRetentionCensus/diverse-zstd-source/100663296 (0.92s)
+PASS
+ok  	zeros3	7.502s

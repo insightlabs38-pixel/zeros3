@@ -1,0 +1,3 @@
+# MA2390: clean mark-generation refresh for cached segment rent
+
+On pinned integrated DF84/85, preserve a cached quiet-segment estimate only if its original journal and outside-journal event stamps match the complete current mark. The two stamps come from the start of that mark, before snapshot capture, not from after scanning. Segment identity, compression sample, rent formula, and durability are unchanged. MA2383 established direct and after-mark snapshot cases plus unchanged-mark reuse; run them against the cleaned candidate with the existing DF85 rent/restart/idle/merge checks and both Linux builds. Pending.

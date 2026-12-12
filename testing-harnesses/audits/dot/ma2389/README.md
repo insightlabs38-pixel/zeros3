@@ -1,0 +1,3 @@
+# MA2389: price an independent envelope-cache ceiling
+
+Hold the DF84 solver and exact fallback encode constant; allow existing retained windowed envelopes to consume either the original amount (A/A) or up to 1/16 or 1/32 of the working-set budget. MA2387 found many unconsumed envelopes but very different charges by family. Measure whether leaving space for anchor indexes reduces net CPU under 24 / 96 MiB pool caps, or merely shifts work into apply. Use fresh-process exact authority hashes, full readback, verification, actual index builds and plan hits. No storage format or new solver rule. Pending.
