@@ -1,0 +1,37 @@
+File: analysis.test
+Build ID: 46ea18786df0b8053146a560f7e49139c15179ff
+Type: cpu
+Time: 2026-12-11 20:46:36 EST
+Duration: 3.51s, Total samples = 4.10s (116.76%)
+Showing nodes accounting for 2.75s, 67.07% of 4.10s total
+Dropped 193 nodes (cum <= 0.02s)
+Showing top 28 nodes out of 188
+      flat  flat%   sum%        cum   cum%
+     1.06s 25.85% 25.85%      1.06s 25.85%  internal/runtime/syscall/linux.Syscall6
+     0.20s  4.88% 30.73%      0.20s  4.88%  runtime.memmove
+     0.19s  4.63% 35.37%      0.19s  4.63%  runtime.memclrNoHeapPointers
+     0.12s  2.93% 38.29%      0.12s  2.93%  encoding/hex.Encode (inline)
+     0.11s  2.68% 40.98%      0.11s  2.68%  cmpbody
+     0.09s  2.20% 43.17%      0.09s  2.20%  encoding/hex.Decode
+     0.08s  1.95% 45.12%      0.08s  1.95%  runtime.(*mspan).moveInlineMarks
+     0.08s  1.95% 47.07%      0.31s  7.56%  runtime.mapassign
+     0.07s  1.71% 48.78%      0.07s  1.71%  memeqbody
+     0.06s  1.46% 50.24%      0.06s  1.46%  internal/runtime/maps.ctrlGroup.matchH2 (inline)
+     0.06s  1.46% 51.71%      0.21s  5.12%  runtime.mallocgcSmallScanNoHeader
+     0.05s  1.22% 52.93%      0.07s  1.71%  runtime.mallocgcSmallNoScanSC6
+     0.05s  1.22% 54.15%      0.06s  1.46%  slices.insertionSortCmpFunc[go.shape.[32]uint8]
+     0.05s  1.22% 55.37%      0.06s  1.46%  slices.partitionCmpFunc[go.shape.[32]uint8]
+     0.04s  0.98% 56.34%      0.04s  0.98%  crypto/internal/fips140/sha256.blockSHANI
+     0.04s  0.98% 57.32%      0.04s  0.98%  hash/crc32.castagnoliSSE42
+     0.04s  0.98% 58.29%      0.04s  0.98%  internal/runtime/maps.memHashAES
+     0.04s  0.98% 59.27%      0.06s  1.46%  runtime.mallocgcSmallNoScanSC4
+     0.04s  0.98% 60.24%      0.10s  2.44%  runtime.memhash_varlen
+     0.04s  0.98% 61.22%      0.04s  0.98%  runtime.nextFreeFast (inline)
+     0.03s  0.73% 61.95%      0.94s 22.93%  command-line-arguments.(*Store).reachabilityScanOpts.func6
+     0.03s  0.73% 62.68%      0.24s  5.85%  command-line-arguments.(*authReachCtx).mark
+     0.03s  0.73% 63.41%      0.04s  0.98%  command-line-arguments.(*digestTable).add
+     0.03s  0.73% 64.15%      0.03s  0.73%  command-line-arguments.(*locFilter).has
+     0.03s  0.73% 64.88%      0.16s  3.90%  command-line-arguments.(*locIndex).find
+     0.03s  0.73% 65.61%      0.03s  0.73%  internal/poll.(*fdMutex).incref (inline)
+     0.03s  0.73% 66.34%      0.03s  0.73%  runtime.(*mspan).writeHeapBitsSmall
+     0.03s  0.73% 67.07%      0.03s  0.73%  runtime.futex

@@ -1,0 +1,9 @@
+=== RUN   TestMA1765AuthorityStorageProfile
+=== RUN   TestMA1765AuthorityStorageProfile/grouped
+    ma1765_test.go:45: MA1765 row fixture=grouped repeats=400 ns=3511316050 orphans=205 authority_record_bytes=101935
+=== RUN   TestMA1765AuthorityStorageProfile/mixed
+    ma1765_test.go:45: MA1765 row fixture=mixed repeats=400 ns=5802374063 orphans=205 authority_record_bytes=96943
+--- PASS: TestMA1765AuthorityStorageProfile (10.50s)
+    --- PASS: TestMA1765AuthorityStorageProfile/grouped (4.02s)
+    --- PASS: TestMA1765AuthorityStorageProfile/mixed (6.48s)
+PASS

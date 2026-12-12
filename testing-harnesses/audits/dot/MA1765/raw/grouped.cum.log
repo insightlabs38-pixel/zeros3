@@ -1,0 +1,45 @@
+File: analysis.test
+Build ID: 46ea18786df0b8053146a560f7e49139c15179ff
+Type: cpu
+Time: 2026-12-11 20:46:36 EST
+Duration: 3.51s, Total samples = 4.10s (116.76%)
+Showing nodes accounting for 1.19s, 29.02% of 4.10s total
+Dropped 193 nodes (cum <= 0.02s)
+Showing top 36 nodes out of 188
+      flat  flat%   sum%        cum   cum%
+     0.01s  0.24%  0.24%      3.16s 77.07%  command-line-arguments.(*Store).computeStats
+         0     0%  0.24%      3.16s 77.07%  command-line-arguments.TestMA1765AuthorityStorageProfile.func2
+         0     0%  0.24%      3.16s 77.07%  command-line-arguments.TestMA1765AuthorityStorageProfile.func2.1
+         0     0%  0.24%      3.16s 77.07%  testing.tRunner
+     0.01s  0.24%  0.49%      1.50s 36.59%  command-line-arguments.(*Store).reachabilityScanOpts
+     0.01s  0.24%  0.73%      1.48s 36.10%  command-line-arguments.(*Store).authorityStorage
+     1.06s 25.85% 26.59%      1.06s 25.85%  internal/runtime/syscall/linux.Syscall6
+     0.01s  0.24% 26.83%      1.06s 25.85%  syscall.RawSyscall6
+     0.03s  0.73% 27.56%      0.94s 22.93%  command-line-arguments.(*Store).reachabilityScanOpts.func6
+         0     0% 27.56%      0.89s 21.71%  syscall.Syscall6
+         0     0% 27.56%      0.83s 20.24%  command-line-arguments.(*authReachCtx).observe
+     0.01s  0.24% 27.80%      0.77s 18.78%  command-line-arguments.(*Store).authLoad
+         0     0% 27.80%      0.68s 16.59%  command-line-arguments.parallelForState[go.shape.*uint8].func1
+     0.01s  0.24% 28.05%      0.66s 16.10%  command-line-arguments.(*Store).analyzeManifest
+         0     0% 28.05%      0.66s 16.10%  command-line-arguments.(*Store).reachabilityScanOpts.func4.func3
+     0.02s  0.49% 28.54%      0.65s 15.85%  runtime.mallocgc
+         0     0% 28.54%      0.61s 14.88%  command-line-arguments.(*Store).agLoadRecord
+         0     0% 28.54%      0.52s 12.68%  internal/poll.(*FD).Pread
+         0     0% 28.54%      0.52s 12.68%  os.(*File).ReadAt
+         0     0% 28.54%      0.52s 12.68%  os.(*File).pread (inline)
+         0     0% 28.54%      0.50s 12.20%  command-line-arguments.(*Store).loadManifestBytesV
+         0     0% 28.54%      0.49s 11.95%  command-line-arguments.fileSizeOrZero
+         0     0% 28.54%      0.49s 11.95%  internal/poll.(*FD).Pread.func1 (inline)
+         0     0% 28.54%      0.49s 11.95%  internal/poll.ignoringEINTR2[go.shape.int] (inline)
+         0     0% 28.54%      0.49s 11.95%  os.Stat
+         0     0% 28.54%      0.49s 11.95%  syscall.Pread (inline)
+     0.01s  0.24% 28.78%      0.49s 11.95%  syscall.pread
+         0     0% 28.78%      0.48s 11.71%  os.statNolog
+         0     0% 28.78%      0.46s 11.22%  command-line-arguments.(*authReachCtx).load
+     0.01s  0.24% 29.02%      0.44s 10.73%  command-line-arguments.(*Store).agLookup
+         0     0% 29.02%      0.44s 10.73%  command-line-arguments.(*Store).casReadH
+         0     0% 29.02%      0.43s 10.49%  os.ignoringEINTR (inline)
+         0     0% 29.02%      0.42s 10.24%  command-line-arguments.(*Store).agRefresh
+         0     0% 29.02%      0.42s 10.24%  os.statNolog.func1 (inline)
+         0     0% 29.02%      0.42s 10.24%  syscall.Stat (inline)
+         0     0% 29.02%      0.42s 10.24%  syscall.fstatat

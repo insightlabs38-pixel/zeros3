@@ -1,0 +1,37 @@
+File: analysis.test
+Build ID: 46ea18786df0b8053146a560f7e49139c15179ff
+Type: cpu
+Time: 2026-12-11 20:46:40 EST
+Duration: 5.80s, Total samples = 6.44s (110.95%)
+Showing nodes accounting for 4.26s, 66.15% of 6.44s total
+Dropped 236 nodes (cum <= 0.03s)
+Showing top 28 nodes out of 231
+      flat  flat%   sum%        cum   cum%
+     2.05s 31.83% 31.83%      2.05s 31.83%  internal/runtime/syscall/linux.Syscall6
+     0.25s  3.88% 35.71%      0.25s  3.88%  runtime.memclrNoHeapPointers
+     0.22s  3.42% 39.13%      0.22s  3.42%  runtime.memmove
+     0.16s  2.48% 41.61%      0.16s  2.48%  internal/filepathlite.(*lazybuf).append (inline)
+     0.15s  2.33% 43.94%      0.33s  5.12%  internal/filepathlite.Clean
+     0.12s  1.86% 45.81%      0.12s  1.86%  cmpbody
+     0.11s  1.71% 47.52%      0.11s  1.71%  encoding/hex.Decode
+     0.11s  1.71% 49.22%      0.11s  1.71%  internal/runtime/maps.memHashAES
+     0.10s  1.55% 50.78%      0.10s  1.55%  runtime.nextFreeFast (inline)
+     0.09s  1.40% 52.17%      0.10s  1.55%  runtime.exitsyscall
+     0.08s  1.24% 53.42%      0.08s  1.24%  memeqbody
+     0.07s  1.09% 54.50%      0.08s  1.24%  runtime.(*mspan).moveInlineMarks
+     0.06s  0.93% 55.43%      0.12s  1.86%  command-line-arguments.(*packState).appendLocs
+     0.06s  0.93% 56.37%      0.06s  0.93%  encoding/hex.Encode (inline)
+     0.06s  0.93% 57.30%      0.06s  0.93%  runtime.mallocgcSmallNoScanSC4
+     0.06s  0.93% 58.23%      0.06s  0.93%  runtime.mapaccess2_fast64
+     0.05s  0.78% 59.01%      0.05s  0.78%  internal/runtime/maps.ctrlGroup.matchH2 (inline)
+     0.05s  0.78% 59.78%      0.05s  0.78%  runtime.(*fixalloc).alloc
+     0.05s  0.78% 60.56%      0.41s  6.37%  runtime.mallocgcSmallScanNoHeader
+     0.04s  0.62% 61.18%      2.90s 45.03%  command-line-arguments.(*Store).authorityStorage
+     0.04s  0.62% 61.80%      0.05s  0.78%  command-line-arguments.(*locFilter).has
+     0.04s  0.62% 62.42%      0.04s  0.62%  hash/crc32.castagnoliSSE42
+     0.04s  0.62% 63.04%      0.04s  0.62%  runtime.(*mspan).init
+     0.04s  0.62% 63.66%      0.04s  0.62%  runtime.(*mspan).writeHeapBitsSmall
+     0.04s  0.62% 64.29%      0.94s 14.60%  runtime.mallocgc
+     0.04s  0.62% 64.91%      0.04s  0.62%  runtime.mallocgcTinySC2
+     0.04s  0.62% 65.53%      0.20s  3.11%  runtime.mapaccess2
+     0.04s  0.62% 66.15%      0.22s  3.42%  runtime.mapassign

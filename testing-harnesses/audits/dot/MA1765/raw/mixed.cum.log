@@ -1,0 +1,45 @@
+File: analysis.test
+Build ID: 46ea18786df0b8053146a560f7e49139c15179ff
+Type: cpu
+Time: 2026-12-11 20:46:40 EST
+Duration: 5.80s, Total samples = 6.44s (110.95%)
+Showing nodes accounting for 2.35s, 36.49% of 6.44s total
+Dropped 236 nodes (cum <= 0.03s)
+Showing top 36 nodes out of 231
+      flat  flat%   sum%        cum   cum%
+     0.01s  0.16%  0.16%      5.37s 83.39%  command-line-arguments.(*Store).computeStats
+         0     0%  0.16%      5.37s 83.39%  command-line-arguments.TestMA1765AuthorityStorageProfile.func2
+         0     0%  0.16%      5.37s 83.39%  command-line-arguments.TestMA1765AuthorityStorageProfile.func2.1
+         0     0%  0.16%      5.37s 83.39%  testing.tRunner
+     0.04s  0.62%  0.78%      2.90s 45.03%  command-line-arguments.(*Store).authorityStorage
+     0.03s  0.47%  1.24%      2.23s 34.63%  command-line-arguments.(*Store).reachabilityScanOpts
+     2.05s 31.83% 33.07%      2.05s 31.83%  internal/runtime/syscall/linux.Syscall6
+     0.01s  0.16% 33.23%      2.03s 31.52%  syscall.RawSyscall6
+     0.02s  0.31% 33.54%      1.98s 30.75%  command-line-arguments.(*Store).authLoad
+     0.01s  0.16% 33.70%      1.46s 22.67%  syscall.Syscall6
+     0.01s  0.16% 33.85%      1.39s 21.58%  command-line-arguments.(*Store).reachabilityScanOpts.func6
+         0     0% 33.85%      1.30s 20.19%  command-line-arguments.(*authReachCtx).observe
+     0.01s  0.16% 34.01%      1.14s 17.70%  os.ignoringEINTR (inline)
+     0.01s  0.16% 34.16%      0.96s 14.91%  os.ReadFile
+     0.04s  0.62% 34.78%      0.94s 14.60%  runtime.mallocgc
+     0.01s  0.16% 34.94%      0.92s 14.29%  command-line-arguments.(*authReachCtx).load
+     0.01s  0.16% 35.09%      0.82s 12.73%  command-line-arguments.(*Store).authRecordBytes
+     0.02s  0.31% 35.40%      0.78s 12.11%  syscall.Syscall
+         0     0% 35.40%      0.72s 11.18%  command-line-arguments.(*Store).authFiles
+         0     0% 35.40%      0.69s 10.71%  command-line-arguments.parallelForState[go.shape.*uint8].func1
+     0.02s  0.31% 35.71%      0.68s 10.56%  command-line-arguments.fileSizeOrZero
+     0.01s  0.16% 35.87%      0.66s 10.25%  os.Stat
+     0.02s  0.31% 36.18%      0.65s 10.09%  command-line-arguments.(*Store).reachabilityScanOpts.func4.func3
+         0     0% 36.18%      0.65s 10.09%  os.statNolog
+         0     0% 36.18%      0.63s  9.78%  command-line-arguments.(*Store).analyzeManifest
+         0     0% 36.18%      0.62s  9.63%  command-line-arguments.(*Store).agLookup
+         0     0% 36.18%      0.61s  9.47%  syscall.fstatat
+         0     0% 36.18%      0.60s  9.32%  os.Open (inline)
+         0     0% 36.18%      0.60s  9.32%  os.OpenFile
+         0     0% 36.18%      0.60s  9.32%  os.statNolog.func1 (inline)
+         0     0% 36.18%      0.60s  9.32%  syscall.Stat (inline)
+         0     0% 36.18%      0.59s  9.16%  os.(*File).Stat
+         0     0% 36.18%      0.59s  9.16%  os.openFileNolog
+     0.02s  0.31% 36.49%      0.58s  9.01%  command-line-arguments.(*Store).agRefresh
+         0     0% 36.49%      0.55s  8.54%  command-line-arguments.(*Store).authLegacyFiles
+         0     0% 36.49%      0.52s  8.07%  command-line-arguments.(*Store).agLoadRecord
