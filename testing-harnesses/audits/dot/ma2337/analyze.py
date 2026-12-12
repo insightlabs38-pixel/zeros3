@@ -21,3 +21,10 @@ for k,v in sorted(groups.items()):
    by_wave=[int(median(int(v[r,m,w]['bytes']) for r in range(3))) for w in ws]
    peak=max(int(v[r,m,w]['slice_cache_bytes']) for r in range(3) for w in ws)
    print("arm",m,"gets bytes cpu wall",*vals,"bytes by wave",*by_wave,"peak",peak)
+ print(" across all phases")
+ for m in (2,1):
+  for f in ('gets','bytes','cpu','wall'):
+   sums=lambda a:[sum(int(v[r,a,w][f]) for w in range(12)) for r in range(3)]
+   actual=sums(m)
+   a0,a2=sums(0),sums(2)
+   print("arm",m,f,median(actual), "paired vs 0 and 2", *(round(median(x/y for x,y in zip(actual,b)),3) for b in (a0,a2)))
