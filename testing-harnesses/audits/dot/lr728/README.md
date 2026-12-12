@@ -1,0 +1,5 @@
+# LR728: memory measurements for the windowed pool
+
+The [Go GC guide](https://go.dev/doc/gc-guide) distinguishes Go's soft runtime memory limit from memory the process can hold outside that accounting. [runtime/debug.FreeOSMemory](https://pkg.go.dev/runtime/debug#FreeOSMemory) forces a GC and then attempts to return memory; it is not equivalent to discarding a specific cached arena. Runtime scavenging continues independently. RSS, cumulative allocation, retained pool charge, and forced collection counts measure different things.
+
+DF84 changed the retained pass working set but initially kept its predecessor's forced-reclamation cadence. MA2382 holds the plan/encode behavior constant and tests only the explicit pair-site cadence, with teardown and byte identities preserved. Its memory-limit controls do not claim to reproduce the full 49–256 MiB production workload. Do not introduce unmanaged memory, change process-wide GC settings, or claim memory savings from a lower charged-pool counter alone.

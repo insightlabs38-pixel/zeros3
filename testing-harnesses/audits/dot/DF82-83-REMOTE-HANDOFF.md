@@ -29,3 +29,7 @@ Read-only `research/next` baseline `0796cc9ed88035b0f0ab2eb330faddd6a65dd936`, e
 - [MA2365](ma2365/README.md) isolates wasted whole-prefetch planning separately from needed native dictionary sidecar loads. [The clean MA2370 patch](ma2370/README.md) passed focused, race, and both build checks; do not bypass native dictionary verification. [LR726](lr726/README.md) models the admission tradeoff for dictionary-only first touches.
 
 - [MA2371](ma2371/README.md) now verifies automatic hint release with actual online placement passes and exact surviving bytes.
+
+## Compatibility on integrated DF84/85
+
+[MA2377](ma2377/README.md) is the separate three-area bundle regenerated on read-only `1e8387833974f850320e4300b07b1a7cdcfc0d91`, engine `2c3f5c89579a6155faf6cfce667ff9c952576f7e`. Nineteen focused and six race tests plus both builds passed; the independent earlier-pinned patches above also remain valid for their own source. None of the later speculative prefetch/descriptor/cache candidates is in that bundle.

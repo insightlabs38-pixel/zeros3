@@ -1,0 +1,27 @@
+=== RUN   TestMA2367PlacementReleasesRetiredMetadata
+=== RUN   TestMA2367PlacementReleasesRetiredMetadata/snapshot-pin-false
+    ma2367_test.go:186: MA2364 refresh=true automatic=true offloaded=1 physical_before=53248 stub=8192
+=== RUN   TestMA2367PlacementReleasesRetiredMetadata/snapshot-pin-true
+    ma2367_test.go:186: MA2364 refresh=true automatic=true offloaded=1 physical_before=53248 stub=8192
+--- PASS: TestMA2367PlacementReleasesRetiredMetadata (0.10s)
+    --- PASS: TestMA2367PlacementReleasesRetiredMetadata/snapshot-pin-false (0.06s)
+    --- PASS: TestMA2367PlacementReleasesRetiredMetadata/snapshot-pin-true (0.04s)
+=== RUN   TestMA2368MetadataThreshold
+DF18_FIXTURE {"cpu_ns":20109000,"inventory":"88daf62ebc6dce35fe21bda872853e06da0c2eda6cde2ba27fa3e01380ac8318","spec":{"records":8192,"pack_records":512,"dup_permille":60,"seed":2368},"wall_ns":17191827}
+=== RUN   TestMA2368MetadataThreshold/runs-false
+=== RUN   TestMA2368MetadataThreshold/runs-true
+--- PASS: TestMA2368MetadataThreshold (0.32s)
+    --- PASS: TestMA2368MetadataThreshold/runs-false (0.06s)
+    --- PASS: TestMA2368MetadataThreshold/runs-true (0.24s)
+=== RUN   TestMA2371FullPlacementRetention
+    ma2371_test.go:144: MA2371 full placement old_kept=1 new_offloaded=1 physical_before=53248 stub=8192
+--- PASS: TestMA2371FullPlacementRetention (0.04s)
+=== RUN   TestDF23DiskCacheRestart
+    zeros3_df23_test.go:509: cold: 3 GETs, 2420006 bytes; warm restart: 149 disk hits, 0 GETs
+--- PASS: TestDF23DiskCacheRestart (1.30s)
+=== RUN   TestDF84WinPoolConcurrent
+--- PASS: TestDF84WinPoolConcurrent (0.00s)
+=== RUN   TestDF85SmallPackMerge
+--- PASS: TestDF85SmallPackMerge (1.56s)
+PASS
+ok  	zeros3	4.469s
