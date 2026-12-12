@@ -30,6 +30,7 @@ s=s[:a]+''' if ma2334Charged(t,s.ccache)==0{t.Fatal("no real verified ranges cac
 s=s.replace(' sh.mu.Lock()\n if sh.bytes',' if ma2334Charged(t,s.ccache)')
 s=s.replace('",sh.bytes)}\n sh.mu.Unlock()','")}')
 assert '.spans' not in s and 'sh.bytes' not in s
+repl('t.Fatal("post-purge real reads did not refill spans")}\n sh.mu.Unlock()', 't.Fatal("post-purge real reads did not refill spans")}')
 s+=r'''
 func ma2334Charged(t *testing.T,c *chunkCache)int64{
  if c.borrowed==nil{return 0}

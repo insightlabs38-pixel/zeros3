@@ -143,7 +143,7 @@ func TestMA2331SidecarQueue(t *testing.T) {
 							})
 						}
 						wg.Wait()
-						cpu, wall = df72CPU()-cpu, time.Since(start)
+						cpu, wall := df72CPU()-cpu, time.Since(start)
 						runtime.ReadMemStats(&m1)
 						got := 0
 						for _, s := range sums {
