@@ -1,0 +1,23 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -26044,7 +26044,10 @@
+ 	}
+ 	copy(m.SHA[:], hf.Sum(nil))
+ 	ref := &sealSegRef{meta: m, path: tmp.Name()}
+-	if err := ref.verify(make([]byte, 1<<20)); err != nil {
++	// The independent staged-file verifier never needs more buffer
++	// than the stored segment body.
++	verifyBytes := min(int64(1<<20), m.Size-32)
++	if err := ref.verify(make([]byte, max(1, verifyBytes))); err != nil {
+ 		return m, err
+ 	}
+ 	got, err := ref.index(store)
+@@ -106321,7 +106324,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1846deaba79b5fff27f7c0ade19d4e17e67963ab8bb0393ab9aa49a15bcc88fd"
++const rgProducerSource = "84208ffcef3021b093e248862fc2db19dc1f811600d72e9a587c039ac80ed742"
+ 
+ // END rgProducerSource
+ 
