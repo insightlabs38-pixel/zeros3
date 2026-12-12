@@ -1,0 +1,15 @@
+//go:build df85lab
+
+package main
+
+import "time"
+
+// Baseline arm: the engine has no lab clock; offline repack with the command's defaults.
+func df85Advance(time.Duration) {}
+
+func runRepackDefault(dir string) (RepackResult, error) {
+	return repackStore(dir, repackOptions{Tier: "all", TargetBytes: defaultPackTargetBytes, MaxLivePercent: defaultRepackMaxLivePercent,
+		Compress: true, RawMinBenefit: archiveMinBenefit})
+}
+
+func df85Due(*MaintReport) string { return "" }

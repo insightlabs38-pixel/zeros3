@@ -1,0 +1,22 @@
+Rejected DF85 experiment: aged (cost-benefit) reclamation above MaxLivePercent.
+Apply by hand to zeros3.go (maintSelectPacks loop, before `probe :=`), add the var,
+and set it from DF85_AGEDW in the cand arm (init: maintAgedWeight, _ = time.ParseDuration(os.Getenv("DF85_AGEDW"))).
+Rule: rewrite a partly dead pack once (1-u)*age >= u*w (ski rental: dead-space rent vs rewrite price;
+age = now - pack file mtime), as discretionary work. Result (README, raw/reclaim.tsv): on the same
+write/byte-hour frontier as a fixed MaxLivePercent, so not adopted.
+
+		aged := false
+		if maintAgedWeight > 0 && opt.Repack && !reclaim && u.partiallyDead() {
+			if fi, err := os.Stat(st.packs[u.idx].path); err == nil {
+				age := maintNow().Sub(fi.ModTime())
+				aged = (1-u.Utilization)*float64(age) >= u.Utilization*float64(maintAgedWeight)
+			}
+		}
+		if aged && !held[id] {
+			u.optional, u.gain = true, u.Reclaimable
+			sel = append(sel, u)
+			continue
+		}
+
+// maintAgedWeight: DF85 experiment (lab seam, 0 = off).
+var maintAgedWeight time.Duration

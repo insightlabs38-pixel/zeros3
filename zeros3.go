@@ -21658,6 +21658,7 @@ type Store struct {
 	// it (DF37; under maintMu), to tell a quiet segment from a growing one.
 	rotSeq     uint64
 	rotSize    int64
+	rotGain    segGain // DF85: the estimate for rotSeq/rotSize (a small segment's rent rule)
 	maintOwner bool
 	openedAt   time.Time // a maintainer is the only writer: older staging files are orphans
 	retire     retireSet
@@ -42022,6 +42023,12 @@ func (r *rawSampler) saving(u packUsage, limit int64) (float64, error) {
 	if err != nil {
 		return 0, err
 	}
+	return r.savingOf(u, es, limit)
+}
+
+// savingOf is saving over the given records of u's pack (an open segment's
+// entries, which have no index to load: DF85).
+func (r *rawSampler) savingOf(u packUsage, es []packEntry, limit int64) (float64, error) {
 	es = slices.DeleteFunc(es, func(e packEntry) bool { return isPackDict(e.codec) || !r.live.has(e.sha) })
 	ends := make([]int64, len(es)) // cumulative live logical bytes
 	var total int64
@@ -45303,7 +45310,10 @@ type MaintReport struct {
 
 	// tg is the pass's tier target map, kept only until maintainOnline's
 	// segment rotation has used it.
-	tg             *tierTargets
+	tg *tierTargets
+	// live is the pass's live set (an undamaged mark only), kept only until
+	// maintRotateQuiet has priced the active segment with it (DF85).
+	live           *liveSet
 	ExpiredUploads int           `json:"expired_multipart_uploads,omitempty"`
 	RecordGroups   *AGReport     `json:"record_groups,omitempty"`
 	Pass           uint64        `json:"pass"`
@@ -45365,6 +45375,11 @@ type MaintReport struct {
 	PacksRetired       int   `json:"packs_retired"`
 	PackBytesReclaimed int64 `json:"pack_bytes_reclaimed,omitempty"`
 	RotatedBytes       int64 `json:"rotated_bytes,omitempty"` // a quiet active segment sealed after the pass (DF72)
+	// SmallMerged counts the small packs this pass selected to merge (DF85).
+	SmallMerged int `json:"small_merged,omitempty"`
+	// RotateDue is when a quiet active segment below segMinSealBytes will have paid
+	// its rent (DF85): the scheduled runner wakes for it then, idle or not.
+	RotateDue *time.Time `json:"rotate_due,omitempty"`
 
 	ChunksDeleted     int `json:"chunks_deleted"`
 	ManifestsDeleted  int `json:"manifests_deleted"`
@@ -45426,13 +45441,13 @@ func (s *Store) maintainOnline(ctx context.Context, opt MaintOptions) (rep Maint
 	s.relieveSpace()
 	rep, err = s.maintainPass(ctx, opt)
 	defer s.keepBallast()
-	tg := rep.tg
-	rep.tg = nil
+	tg, live := rep.tg, rep.live
+	rep.tg, rep.live = nil, nil
 	if err == nil && rep.Deferred == "" && ctx.Err() == nil {
 		if tg != nil {
 			s.maintRotate(tg, rep.Placement)
 		} else if opt.RecompressRaw && opt.Repack && opt.Compress {
-			s.maintRotateQuiet(&rep)
+			s.maintRotateQuiet(&rep, live, opt.BlockLog)
 		}
 	}
 	if err == nil && rep.Deferred == "" && rep.Placement != nil && rep.Placement.PolicyError == "" {
@@ -45500,23 +45515,175 @@ func (s *Store) maintRotate(tg *tierTargets, pr *PlacementReport) {
 // rolls: the next pass screens the sealed pack for compression. A segment
 // seen changed keeps the store from counting as idle, so the next scheduled
 // pass looks again; placement passes rotate by their own rule (maintRotate).
-func (s *Store) maintRotateQuiet(rep *MaintReport) {
+//
+// DF85: a smaller quiet segment is sealed once the space it holds back has
+// paid for a pack (rent or buy: pay the rent while it is below the price,
+// then buy). A universal lower floor is not that: on intermittent small
+// writes it makes a pack per quiet period, and a few thousand tiny packs cost
+// more in filesystem blocks, open time and read tails than the raw bytes they
+// save (DF85 README). The segment's gain is what sealing it and the
+// compressing pass that follows would free: its dead records (overwritten or
+// deleted objects, and publication units, which retire at the seal, section
+// 4e), plus the sampled compression saving of its live records, less a
+// pack's fixed cost (segPackCost). It is sealed once that gain is at least
+// archiveMinBenefit of the segment (the share the compressing pass admits)
+// and gain x quiet time reaches the rent the 8 MiB rule already pays
+// (archiveMinBenefit of segMinSealBytes for segRotateRentHours): a segment
+// holding back 1 MiB is sealed after two quiet hours, 64 KiB after 32; one
+// whose live records do not compress never is, unless enough of it dies.
+// Quiet time runs from the segment file's last modification (its last
+// append), so a restart neither resets nor invents it and no state is kept
+// beyond memory. While the rent accrues, the pass reports when it falls due
+// and the scheduled runner, which otherwise skips an idle store, wakes for it
+// then (maintIdleKey.due): no polling, and one seal per paid segment.
+func (s *Store) maintRotateQuiet(rep *MaintReport, live *liveSet, blockLog uint8) {
 	if s.segs == nil || s.segs.readOnly {
 		return
 	}
-	look := false
-	size, err := s.segs.rotate(func(seq uint64, _ []packEntry, size int64) bool {
-		quiet := s.rotSeq == seq && s.rotSize == size
-		s.rotSeq, s.rotSize = seq, size
-		look = !quiet && size >= segMinSealBytes
-		return quiet && size >= segMinSealBytes
+	// Look under batch leadership (the only state in which the active segment's
+	// entries are stable); a small segment is priced outside it, then rotated
+	// by a second request only if it is still the segment that was priced.
+	var seq uint64
+	var size int64
+	var es []packEntry
+	_, err := s.segs.rotate(func(sq uint64, entries []packEntry, sz int64) bool {
+		seq, size = sq, sz
+		g := s.rotGain
+		if sz < segMinSealBytes && live != nil && (g.seq != sq || g.size != sz || !g.exact && s.rotSeq == sq && s.rotSize == sz) {
+			es = slices.Clone(entries)
+		}
+		return false
 	})
-	rep.RotatedBytes = size
-	if look {
-		s.maintIdleAt.Store(nil)
+	if err != nil || seq == 0 {
+		if err != nil && !errors.Is(err, errSegClosed) {
+			log.Printf("zeros3: maintenance: looking at the active segment: %v", err)
+		}
+		return
 	}
+	quiet := s.rotSeq == seq && s.rotSize == size
+	g := s.rotGain
+	if es != nil {
+		g = s.segPrice(seq, size, es, live, blockLog)
+		g.exact = quiet // every record predates the mark: none counted dead for being newer
+	} else if g.seq != seq || g.size != size {
+		g = segGain{seq: seq, size: size} // not priced (no undamaged mark): never due
+	} else if fi, err := os.Stat(segPath(s.root, seq, g.v2)); err == nil {
+		g.mtime = fi.ModTime() // read again: the file's time, not this process's memory, is the record
+	}
+	s.rotSeq, s.rotSize, s.rotGain = seq, size, g
+	due, payable := g.dueAt()
+	now := maintNow()
+	small := size < segMinSealBytes
+	if !quiet {
+		if !small {
+			s.maintIdleAt.Store(nil) // look again at the next scheduled pass
+		} else if payable {
+			rep.RotateDue = &due
+			s.maintWakeAt(due)
+		}
+		return
+	}
+	if small && (!payable || now.Before(due)) {
+		if payable {
+			rep.RotateDue = &due
+			s.maintWakeAt(due)
+		}
+		return
+	}
+	sz, err := s.segs.rotate(func(sq uint64, _ []packEntry, sz int64) bool { return sq == seq && sz == size })
+	rep.RotatedBytes = sz
 	if err != nil && !errors.Is(err, errSegClosed) {
 		log.Printf("zeros3: maintenance: sealing the quiet segment: %v", err)
+	}
+}
+
+// segRotateRentHours is the rent's time factor, in hours (a variable so tests
+// shrink it), and maintNow is the clock quiet time is read against (a test seam).
+var (
+	segRotateRentHours = 1.0
+	maintNow           = time.Now
+)
+
+// segPackCost is the fixed cost of one more pack, in bytes: header, footer and,
+// on average, the unused part of a filesystem block (DF85: ~1.8 KiB per small
+// pack measured; a whole block is charged).
+const segPackCost = packFixedBytes + 4096
+
+// segGain prices an active segment (seq, size) for maintRotateQuiet.
+type segGain struct {
+	seq   uint64
+	size  int64
+	gain  int64     // bytes a seal plus its compressing pass would free, less segPackCost
+	mtime time.Time // the segment file's last modification
+	v2    bool      // the segment's pack format (its file name)
+	exact bool      // priced at a quiet look (a growing segment's newest records may postdate the mark)
+}
+
+// dueAt is when the segment's gain x quiet time reaches the rent; false when a
+// seal would not pay at all.
+func (g segGain) dueAt() (time.Time, bool) {
+	if g.mtime.IsZero() || g.gain <= 0 || float64(g.gain) < archiveMinBenefit*float64(g.size) {
+		return time.Time{}, false
+	}
+	rent := archiveMinBenefit * float64(segMinSealBytes) * segRotateRentHours // byte-hours
+	need := min(rent/float64(g.gain), 24*365*100) * float64(time.Hour)
+	return g.mtime.Add(time.Duration(need)), true
+}
+
+// segPrice estimates segGain for the active segment's entries es against the
+// pass's live set (es were all written before its mark when the segment is
+// quiet; otherwise the estimate only schedules a later look).
+func (s *Store) segPrice(seq uint64, size int64, es []packEntry, live *liveSet, blockLog uint8) segGain {
+	g := segGain{seq: seq, size: size}
+	if len(es) == 0 {
+		return g
+	}
+	fi, err := os.Stat(segPath(s.root, seq, es[0].v2))
+	if err != nil {
+		return g
+	}
+	g.mtime, g.v2 = fi.ModTime(), es[0].v2
+	st := s.packSnap()
+	id := segID(seq, es[0].v2)
+	idx := slices.IndexFunc(st.packs, func(p packInfo) bool { return p.open && p.id == id })
+	u := packUsage{idx: int32(idx), tier: tierHot, ID: id}
+	var dead int64
+	for _, e := range es {
+		if e.codec != packCodecRaw {
+			u.CompressedRecs++
+		}
+		if live.has(e.sha) {
+			u.LiveRecords++
+			u.LiveLogicalBytes += int64(e.logical)
+		} else {
+			dead += int64(e.stored) + e.recHdr()
+		}
+	}
+	var saving float64
+	if idx >= 0 && u.LiveLogicalBytes > 0 {
+		r := newRawSampler(st, live, blockLog)
+		if f, err := r.savingOf(u, es, rawSamplePackBytes); err == nil {
+			saving = f
+		}
+		r.close()
+	}
+	g.gain = dead + int64(saving*float64(u.LiveLogicalBytes)) - segPackCost
+	return g
+}
+
+// maintWakeAt makes the scheduled runner's idle gate let a pass run from due on
+// (maintIdleKey.due). Without a recorded idle state the next tick runs anyway.
+func (s *Store) maintWakeAt(due time.Time) {
+	for {
+		k := s.maintIdleAt.Load()
+		if k == nil || !k.due.IsZero() && !k.due.After(due) {
+			return
+		}
+		c := *k
+		c.due = due
+		if s.maintIdleAt.CompareAndSwap(k, &c) {
+			return
+		}
 	}
 }
 
@@ -45716,6 +45883,9 @@ func (s *Store) maintainPass(ctx context.Context, opt MaintOptions) (rep MaintRe
 	}
 	live := rr.liveSet()
 	ep.live.Store(live.publish())
+	if rr.OK() {
+		rep.live = live
+	}
 	if err := ctx.Err(); err != nil {
 		return rep, err
 	}
@@ -45975,7 +46145,7 @@ func (s *Store) maintDeadFiles(ep *maintEpoch, rr *reachabilityResult, live *liv
 // expected freed bytes first. A held pack (section 13d3) is left out unless
 // it holds no live record.
 func (s *Store) maintSelectPacks(ep *maintEpoch, live *liveSet, held map[[2]string]bool, opt MaintOptions, rep *MaintReport) []packUsage {
-	var sel, raw []packUsage
+	var sel, raw, small []packUsage
 	st := s.packSnap()
 	rawOn := opt.RecompressRaw && opt.Repack && opt.Compress
 	for _, u := range s.maintPackUsages(st, live) {
@@ -45985,6 +46155,9 @@ func (s *Store) maintSelectPacks(ep *maintEpoch, live *liveSet, held map[[2]stri
 		}
 		reclaim := opt.GC && u.fullyDead() || opt.Repack && u.partiallyDead() && u.Utilization*100 < float64(opt.MaxLivePercent)
 		probe := rawOn && !reclaim && u.rawCandidate()
+		if rawOn && !reclaim && !held[id] && u.tier == tierHot && u.LiveRecords > 0 && u.Size < archiveConsolidateBelow {
+			small = append(small, u)
+		}
 		if !reclaim && !probe {
 			continue
 		}
@@ -46001,6 +46174,7 @@ func (s *Store) maintSelectPacks(ep *maintEpoch, live *liveSet, held map[[2]stri
 	}
 	if rawOn {
 		sel = append(sel, s.maintScreenRaw(st, live, raw, opt.BlockLog, rep)...)
+		sel = maintMergeSmall(st, small, sel, rep)
 	}
 	rep.CandidatePacks = len(sel)
 	if opt.MaxRewriteBytes > 0 {
@@ -46091,6 +46265,76 @@ func (s *Store) maintScreenRaw(st *packState, live *liveSet, raw []packUsage, bl
 	}
 	rep.RawProbeBytes += r.read
 	return keep
+}
+
+// Small-pack merge (DF85). Sealing a small quiet segment (maintRotateQuiet)
+// makes a pack per quiet period of a store that writes little: a pack a day
+// for one written to daily, thousands in a decade, each with its fixed bytes,
+// a partly used filesystem block, an open-time and a read-path cost. Only the
+// hot tier, where segments seal, is merged (archive tiers keep DF21's opt-in
+// consolidation). Once it holds smallMergeFanIn live packs below archiveConsolidateBelow (the
+// size a merged pack leaves the merge at), a pass merges smallMergeFanIn of
+// them consecutive in seal order (pack file time), the run with the fewest
+// bytes: a tiered merge, so a small pack's byte is rewritten about
+// log_smallMergeFanIn(archiveConsolidateBelow / pack size) times, two for a
+// pack a day, and the count stays below about twice the fan-in. Merging
+// neighbours in time rebuilds the arrival-ordered pack the segment would have
+// become had it stayed open, rather than the epoch-mixing consolidation DF21
+// kept opt-in (finalize-consolidate). Its gain is the merged packs' fixed
+// cost (segPackCost each but one), and it is discretionary work (optional,
+// DF83), deferred like a compression rewrite under foreground load and behind
+// reclamation in the ranking. It runs where small segments are sealed: with
+// RecompressRaw, Repack and Compress.
+const smallMergeFanIn = 8
+
+// maintMergeSmall adds to sel a merge run of small (see above), if a tier
+// holds at least smallMergeFanIn packs of it not already selected.
+func maintMergeSmall(st *packState, small, sel []packUsage, rep *MaintReport) []packUsage {
+	if len(small) < smallMergeFanIn {
+		return sel
+	}
+	chosen := map[int32]bool{}
+	for _, u := range sel {
+		chosen[u.idx] = true
+	}
+	byTier := map[tier][]packUsage{}
+	for _, u := range small {
+		if !chosen[u.idx] {
+			byTier[u.tier] = append(byTier[u.tier], u)
+		}
+	}
+	for _, t := range slices.Sorted(maps.Keys(byTier)) {
+		us := byTier[t]
+		if len(us) < smallMergeFanIn {
+			continue
+		}
+		at := make(map[int32]time.Time, len(us))
+		for _, u := range us {
+			if fi, err := os.Stat(st.packs[u.idx].path); err == nil {
+				at[u.idx] = fi.ModTime()
+			}
+		}
+		slices.SortStableFunc(us, func(a, b packUsage) int {
+			return cmp.Or(at[a.idx].Compare(at[b.idx]), cmp.Compare(a.ID, b.ID))
+		})
+		best, bestBytes := 0, int64(math.MaxInt64)
+		for i := 0; i+smallMergeFanIn <= len(us); i++ {
+			var b int64
+			for _, u := range us[i : i+smallMergeFanIn] {
+				b += u.Size
+			}
+			if b < bestBytes {
+				best, bestBytes = i, b
+			}
+		}
+		for _, u := range us[best : best+smallMergeFanIn] {
+			u.gain = max(u.gain, u.Reclaimable+segPackCost)
+			u.optional = true
+			sel = append(sel, u)
+			rep.SmallMerged++
+		}
+	}
+	return sel
 }
 
 // The byte mode prices the whole source for each rewrite. A dead source
