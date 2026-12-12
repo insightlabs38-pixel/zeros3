@@ -1,0 +1,35 @@
+    ma1859_test.go:120: MA1859 row width=4096 compressed=true rep=0 ns=25050747 cpu_ns=46293000 alloc=24621512 mallocs=12944 packs=21 chunks=1920
+    ma1859_test.go:120: MA1859 row width=4096 compressed=true rep=1 ns=25354641 cpu_ns=45420000 alloc=24659192 mallocs=12952 packs=21 chunks=1920
+    ma1859_test.go:120: MA1859 row width=65536 compressed=false rep=0 ns=43470133 cpu_ns=85935000 alloc=4824376 mallocs=2195 packs=17 chunks=512
+    ma1859_test.go:120: MA1859 row width=65536 compressed=false rep=1 ns=43698588 cpu_ns=85034000 alloc=4829968 mallocs=2206 packs=17 chunks=512
+--- PASS: TestMA1859DeepRawLocalBuffer (0.47s)
+--- PASS: TestDF45ProducerIdentity (4.47s)
+--- PASS: TestDF55DeepVerifyFewGetsAndExact (2.08s)
+--- PASS: TestP4DeepVerifyParallelEqualsSerial (0.31s)
+ok  	zeros3	7.347s
+    ma1859_test.go:120: MA1859 row width=4096 compressed=true rep=0 ns=829096814 cpu_ns=1512253000 alloc=53905824 mallocs=13863 packs=21 chunks=1920
+    ma1859_test.go:120: MA1859 row width=4096 compressed=true rep=1 ns=454881291 cpu_ns=842579000 alloc=57796632 mallocs=13975 packs=21 chunks=1920
+    ma1859_test.go:120: MA1859 row width=65536 compressed=false rep=0 ns=80372543 cpu_ns=156434000 alloc=4854800 mallocs=2215 packs=17 chunks=512
+    ma1859_test.go:120: MA1859 row width=65536 compressed=false rep=1 ns=92601198 cpu_ns=177932000 alloc=4865968 mallocs=2214 packs=17 chunks=512
+--- PASS: TestMA1859DeepRawLocalBuffer (4.40s)
+--- PASS: TestDF55DeepVerifyFewGetsAndExact (14.07s)
+--- PASS: TestP4DeepVerifyParallelEqualsSerial (1.36s)
+ok  	zeros3	20.868s
+zeros3-amd64: go1.27.0
+	path	command-line-arguments
+	build	-buildmode=exe
+	build	-compiler=gc
+	build	CGO_ENABLED=0
+	build	GOARCH=amd64
+	build	GOOS=linux
+	build	GOAMD64=v1
+798d6766b185049428b9fbaeccc8321bfd6def4a55c3b75e1e47f617a72a79df  zeros3-amd64
+zeros3-arm64: go1.27.0
+	path	command-line-arguments
+	build	-buildmode=exe
+	build	-compiler=gc
+	build	CGO_ENABLED=0
+	build	GOARCH=arm64
+	build	GOOS=linux
+	build	GOARM64=v8.0
+b68593f022f40e09309c5dd9ab216ef6ffc2cbcc0cba0084220b92d0e1a90039  zeros3-arm64
