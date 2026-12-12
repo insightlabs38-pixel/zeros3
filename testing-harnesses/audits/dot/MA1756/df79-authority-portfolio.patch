@@ -1,0 +1,130 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -37508,6 +37508,15 @@
+ 	seenManifest := make([]bool, len(uniq))
+ 	rctx := s.newRepReachCtx(&res)
+ 	actx := s.newAuthReachCtx(&res)
++	// Authority-owned pieces contribute only to the transitive live table.
++	// Observers still receive the original ordered references.
++	if obs == nil {
++		actx.wantPieces = func(pieces []authPiece) {
++			for _, p := range pieces {
++				tbl.put(p.SHA, p.Len)
++			}
++		}
++	}
+ 	if o.dependencies && res.authPresent {
+ 		res.authRoots = make(map[[32]byte]bool)
+ 		res.directChunks = newDigestTable(1024)
+@@ -91247,14 +91256,30 @@
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	live, decided, err := s.agLive()
+-	if err != nil {
++	if err := s.agRefresh(); err != nil {
+ 		return nil, err
+ 	}
+-	out := slices.DeleteFunc(files, func(sha [32]byte) bool { return decided[sha] })
+-	for sha := range live {
+-		out = append(out, sha)
++	// Filter legacy records and collect group winners from the same refreshed
++	// snapshot. No need to clone two group maps just to build this list.
++	x := &s.auth.ag
++	x.mu.RLock()
++	out := slices.DeleteFunc(files, func(sha [32]byte) bool {
++		_, decided := x.win[sha]
++		return decided
++	})
++	count := 0
++	for _, l := range x.win {
++		if l.kind == agRecordFrame {
++			count++
++		}
++	}
++	out = slices.Grow(out, count)
++	for sha, l := range x.win {
++		if l.kind == agRecordFrame {
++			out = append(out, sha)
++		}
+ 	}
++	x.mu.RUnlock()
+ 	slices.SortFunc(out, func(a, b [32]byte) int { return bytes.Compare(a[:], b[:]) })
+ 	return out, nil
+ }
+@@ -93846,18 +93871,24 @@
+ // ---- reachability -----------------------------------------------------------
+ 
+ type authReachCtx struct {
+-	s       *Store
+-	res     *reachabilityResult
+-	files   map[[32]byte]bool // body records present, listed once per scan
+-	recs    map[[32]byte]*authRecord
+-	visited map[[32]byte]bool
+-	faulty  map[[32]byte]bool
+-	live    map[[32]byte]bool
+-	depth   map[[32]byte]int
++	wantPieces func([]authPiece) // optional binary sink for scans without a root observer
++	s          *Store
++	res        *reachabilityResult
++	files      map[[32]byte]bool // body records present, listed once per scan
++	recs       map[[32]byte]*authRecord
++	visited    map[[32]byte]bool
++	faulty     map[[32]byte]bool
++	live       map[[32]byte]bool
++	depth      map[[32]byte]int
++}
++
++func (s *Store) newAuthMarkCtx(res *reachabilityResult) *authReachCtx {
++	return &authReachCtx{s: s, res: res, recs: map[[32]byte]*authRecord{}, visited: map[[32]byte]bool{}, faulty: map[[32]byte]bool{}, live: map[[32]byte]bool{}, depth: map[[32]byte]int{}}
+ }
+ 
+ func (s *Store) newAuthReachCtx(res *reachabilityResult) *authReachCtx {
+-	a := &authReachCtx{s: s, res: res, files: map[[32]byte]bool{}, recs: map[[32]byte]*authRecord{}, visited: map[[32]byte]bool{}, faulty: map[[32]byte]bool{}, live: map[[32]byte]bool{}, depth: map[[32]byte]int{}}
++	a := s.newAuthMarkCtx(res)
++	a.files = map[[32]byte]bool{}
+ 	if s.authMay() {
+ 		res.authPresent = true
+ 		list, err := s.authFiles()
+@@ -93929,8 +93960,10 @@
+ 	var own []chunkRef
+ 	switch rec.Form {
+ 	case authFormPin, authFormDelta:
+-		for _, p := range rec.Pieces {
+-			own = append(own, chunkRef{SHA256: hex.EncodeToString(p.SHA[:]), Length: p.Len})
++		if a.wantPieces == nil {
++			for _, p := range rec.Pieces {
++				own = append(own, chunkRef{SHA256: hex.EncodeToString(p.SHA[:]), Length: p.Len})
++			}
+ 		}
+ 	case authFormRep:
+ 		cl, cerr := a.s.repClosureOf(rec.Root)
+@@ -93971,7 +94004,9 @@
+ 	a.live[sha] = true
+ 	a.depth[sha] = int(rec.Depth)
+ 	a.recs[sha] = &authRecord{SHA: rec.SHA, Size: rec.Size, Depth: rec.Depth, Form: rec.Form} // later lookups need only the summary
+-	if len(own) > 0 {
++	if a.wantPieces != nil && (rec.Form == authFormPin || rec.Form == authFormDelta) {
++		a.wantPieces(rec.Pieces)
++	} else if len(own) > 0 {
+ 		want(own)
+ 	}
+ 	switch rec.Form {
+@@ -98494,7 +98529,7 @@
+ 		return false, nil
+ 	}
+ 	var res reachabilityResult
+-	a := s.newAuthReachCtx(&res)
++	a := s.newAuthMarkCtx(&res) // only this closure is needed for availability
+ 	var chunks []chunkRef
+ 	rec, lerr := s.authLoad(sha)
+ 	if lerr != nil {
+@@ -105916,7 +105951,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "1f22c2ed799a891ce982ca1ca1291701b654ff65c1ce12182f549619663dda5e"
++const rgProducerSource = "a2997bc9c8b2877712af78674b8ed8992f8b7703b4d561d67134cd5db26f4a92"
+ 
+ // END rgProducerSource
+ 

@@ -1,0 +1,20 @@
+=== RUN   TestMA1742AuthorityMarkMatchesObserved
+--- PASS: TestMA1742AuthorityMarkMatchesObserved (3.43s)
+=== RUN   TestMA1751AuthorityInventoryMatchesReference
+=== RUN   TestMA1751AuthorityInventoryMatchesReference/mixed=false
+=== RUN   TestMA1751AuthorityInventoryMatchesReference/mixed=true
+--- PASS: TestMA1751AuthorityInventoryMatchesReference (2.85s)
+    --- PASS: TestMA1751AuthorityInventoryMatchesReference/mixed=false (1.51s)
+    --- PASS: TestMA1751AuthorityInventoryMatchesReference/mixed=true (1.34s)
+=== RUN   TestMA1753CopyClosureKeepsLegacyAndGrouped
+=== RUN   TestMA1753CopyClosureKeepsLegacyAndGrouped/false
+=== RUN   TestMA1753CopyClosureKeepsLegacyAndGrouped/true
+--- PASS: TestMA1753CopyClosureKeepsLegacyAndGrouped (7.50s)
+    --- PASS: TestMA1753CopyClosureKeepsLegacyAndGrouped/false (3.53s)
+    --- PASS: TestMA1753CopyClosureKeepsLegacyAndGrouped/true (3.97s)
+=== RUN   TestAuthorityCopyAndRestoreOfBodyOnlyContent
+--- PASS: TestAuthorityCopyAndRestoreOfBodyOnlyContent (1.69s)
+=== RUN   TestB9ConcurrentGrouped
+--- PASS: TestB9ConcurrentGrouped (2.14s)
+PASS
+ok  	zeros3	18.645s
