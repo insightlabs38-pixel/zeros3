@@ -1,0 +1,58 @@
+=== RUN   TestLR762SignedSingleScan
+=== RUN   TestLR762SignedSingleScan/signed
+    lr762_test.go:91: LR762 mode=0 rep=0 arm=0 size=26204160 upload=26204160 elapsed_ns=525931561 cpu_ns=1106680000 alloc=66484328
+=== RUN   TestLR762SignedSingleScan/signed#01
+    lr762_test.go:91: LR762 mode=1 rep=0 arm=0 size=26204160 upload=0 elapsed_ns=102943106 cpu_ns=108234000 alloc=28549640
+=== RUN   TestLR762SignedSingleScan/signed#02
+    lr762_test.go:91: LR762 mode=0 rep=0 arm=1 size=26204160 upload=26204160 elapsed_ns=147694647 cpu_ns=196506000 alloc=31161952
+=== RUN   TestLR762SignedSingleScan/signed#03
+    lr762_test.go:91: LR762 mode=1 rep=0 arm=1 size=26204160 upload=0 elapsed_ns=101359408 cpu_ns=106325000 alloc=28582064
+=== RUN   TestLR762SignedSingleScan/signed#04
+    lr762_test.go:91: LR762 mode=0 rep=0 arm=2 size=26204160 upload=26204160 elapsed_ns=153015779 cpu_ns=218378000 alloc=31668296
+=== RUN   TestLR762SignedSingleScan/signed#05
+    lr762_test.go:91: LR762 mode=1 rep=0 arm=2 size=26204160 upload=0 elapsed_ns=90495079 cpu_ns=107488000 alloc=29093440
+=== RUN   TestLR762SignedSingleScan/signed#06
+    lr762_test.go:91: LR762 mode=0 rep=1 arm=1 size=26204160 upload=26204160 elapsed_ns=207443735 cpu_ns=263344000 alloc=31198680
+=== RUN   TestLR762SignedSingleScan/signed#07
+    lr762_test.go:91: LR762 mode=1 rep=1 arm=1 size=26204160 upload=0 elapsed_ns=102981746 cpu_ns=108376000 alloc=28595064
+=== RUN   TestLR762SignedSingleScan/signed#08
+    lr762_test.go:91: LR762 mode=0 rep=1 arm=2 size=26204160 upload=26204160 elapsed_ns=137770079 cpu_ns=197142000 alloc=31713864
+=== RUN   TestLR762SignedSingleScan/signed#09
+    lr762_test.go:91: LR762 mode=1 rep=1 arm=2 size=26204160 upload=0 elapsed_ns=94886114 cpu_ns=112362000 alloc=29131160
+=== RUN   TestLR762SignedSingleScan/signed#10
+    lr762_test.go:91: LR762 mode=0 rep=1 arm=0 size=26204160 upload=26204160 elapsed_ns=145838730 cpu_ns=195055000 alloc=31167768
+=== RUN   TestLR762SignedSingleScan/signed#11
+    lr762_test.go:91: LR762 mode=1 rep=1 arm=0 size=26204160 upload=0 elapsed_ns=102572472 cpu_ns=106958000 alloc=28543784
+=== RUN   TestLR762SignedSingleScan/signed#12
+    lr762_test.go:91: LR762 mode=0 rep=2 arm=2 size=26204160 upload=26204160 elapsed_ns=187853572 cpu_ns=260491000 alloc=31705952
+=== RUN   TestLR762SignedSingleScan/signed#13
+    lr762_test.go:91: LR762 mode=1 rep=2 arm=2 size=26204160 upload=0 elapsed_ns=90404210 cpu_ns=106785000 alloc=29130840
+=== RUN   TestLR762SignedSingleScan/signed#14
+    lr762_test.go:91: LR762 mode=0 rep=2 arm=0 size=26204160 upload=26204160 elapsed_ns=147614652 cpu_ns=195517000 alloc=31133920
+=== RUN   TestLR762SignedSingleScan/signed#15
+    lr762_test.go:91: LR762 mode=1 rep=2 arm=0 size=26204160 upload=0 elapsed_ns=108455174 cpu_ns=113080000 alloc=28589928
+=== RUN   TestLR762SignedSingleScan/signed#16
+    lr762_test.go:91: LR762 mode=0 rep=2 arm=1 size=26204160 upload=26204160 elapsed_ns=169533309 cpu_ns=223411000 alloc=31117776
+=== RUN   TestLR762SignedSingleScan/signed#17
+    lr762_test.go:91: LR762 mode=1 rep=2 arm=1 size=26204160 upload=0 elapsed_ns=103037659 cpu_ns=108150000 alloc=28591528
+--- PASS: TestLR762SignedSingleScan (6.51s)
+    --- PASS: TestLR762SignedSingleScan/signed (0.65s)
+    --- PASS: TestLR762SignedSingleScan/signed#01 (0.39s)
+    --- PASS: TestLR762SignedSingleScan/signed#02 (0.21s)
+    --- PASS: TestLR762SignedSingleScan/signed#03 (0.40s)
+    --- PASS: TestLR762SignedSingleScan/signed#04 (0.24s)
+    --- PASS: TestLR762SignedSingleScan/signed#05 (0.34s)
+    --- PASS: TestLR762SignedSingleScan/signed#06 (0.46s)
+    --- PASS: TestLR762SignedSingleScan/signed#07 (0.48s)
+    --- PASS: TestLR762SignedSingleScan/signed#08 (0.20s)
+    --- PASS: TestLR762SignedSingleScan/signed#09 (0.36s)
+    --- PASS: TestLR762SignedSingleScan/signed#10 (0.22s)
+    --- PASS: TestLR762SignedSingleScan/signed#11 (0.38s)
+    --- PASS: TestLR762SignedSingleScan/signed#12 (0.42s)
+    --- PASS: TestLR762SignedSingleScan/signed#13 (0.47s)
+    --- PASS: TestLR762SignedSingleScan/signed#14 (0.23s)
+    --- PASS: TestLR762SignedSingleScan/signed#15 (0.37s)
+    --- PASS: TestLR762SignedSingleScan/signed#16 (0.26s)
+    --- PASS: TestLR762SignedSingleScan/signed#17 (0.39s)
+PASS
+ok  	zeros3	6.518s
