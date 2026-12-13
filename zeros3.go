@@ -39627,6 +39627,16 @@ func (s *Store) Verify(deep bool) (VerifyResult, error) {
 		s.verifyWholeObjects(&rr, &res)
 		s.verifyRepresentationsDeep(rr, &res)
 		s.verifyBodiesDeep(rr, &res)
+		// The deep passes read offloaded packs on several workers, and their
+		// reads start prefetch fills (read-ahead, planned windows) that can
+		// outlive them while a faulty remote is retried: verify returns only
+		// once the fills it started have finished, holding no fan-out slot
+		// (DF55's invariant; DF87).
+		if remoteBodyCount.Load() > 0 {
+			if rs, err := remoteStoreFor(s.root); err == nil {
+				rs.fills.settle()
+			}
+		}
 	}
 
 	// --- Unreachable/reclaimable accounting (informational, not a failure) ---
@@ -39652,16 +39662,28 @@ func (s *Store) Verify(deep bool) (VerifyResult, error) {
 // verifyWholeObjects feeds every live manifest's chunks, in the manifest's own
 // logical order, into one streaming SHA-256 per manifest -- never buffering the
 // reconstructed object -- and compares the result (and the streamed byte count,
-// against total_length) with what the manifest claims. Manifests are checked
-// concurrently; findings are reported in manifest UUID order.
+// against total_length) with what the manifest claims. Findings are reported in
+// manifest UUID order.
 //
 // A manifest with any chunk that already failed the scan is skipped: hashing
 // known-bad bytes would only add a redundant issue. A manifest of exactly one
 // chunk whose object_sha256 is that chunk's digest needs no second read: the
 // scan just proved, from the stored bytes, that they hash to that digest.
-// Every other chunk is read again and checked against its own digest as well as
-// folded into the object hash, so a copy that rots after the scan read it is
-// still found.
+// Every other chunk is read again in this pass and checked against its own
+// digest as well as folded into the object hash, so a copy that rots after the
+// scan read it is still found.
+//
+// The pass is one proof phase over a plan computed from the manifests alone
+// (DF87; ZFS's sorted scrub gathers block pointers before it issues reads).
+// Manifests that share chunks form a group, and a group's manifests advance in
+// lockstep by logical offset, so successive versions of an object want a shared
+// chunk at nearly the same time. A chunk read in this pass is checked against
+// its digest once and its bytes then serve every reference the plan assigns to
+// that read: verifyWholeReuseBudget bounds the bytes kept between uses, and the
+// plan keeps those whose next use is nearest (Belady's MIN over the known
+// reference sequence). A reference whose bytes were not kept reads the chunk
+// again. Nothing outlives the pass, and a failed read is never kept: every
+// reference planned on it reports the failure.
 func (s *Store) verifyWholeObjects(rr *reachabilityResult, res *VerifyResult) {
 	uuids := slices.Sorted(maps.Keys(rr.manifests))
 	bad := make([]bool, rr.tbl.len())
@@ -39669,56 +39691,547 @@ func (s *Store) verifyWholeObjects(rr *reachabilityResult, res *VerifyResult) {
 		bad[i] = true
 	}
 	found := make([][]VerifyIssue, len(uuids))
-	parallelForState(len(uuids), maintWorkers(), 4, func() *packHandles { return &packHandles{} }, (*packHandles).close,
-		func(h *packHandles, k int) {
-			id := uuids[k]
-			m := rr.manifests[id]
-			subject := "manifest " + id
-			add := func(kind, detail string) {
-				found[k] = append(found[k], VerifyIssue{Kind: kind, Subject: subject, Detail: detail})
-			}
-			if testHook != nil {
-				fireTestHook(hookVerifyWholeObj)
-			}
-			wantSum, herr := decodeHexSHA256(m.objSHA)
-			if herr != nil {
-				add("invalid", "object_sha256 is malformed: "+herr.Error())
-				return
-			}
-			n := len(m.ends)
-			for i := 0; i < n; i++ {
-				if idx := rr.tbl.find([32]byte(m.sums[i*32 : i*32+32])); idx < 0 || bad[idx] {
-					return
-				}
-			}
-			if n == 1 && [32]byte(m.sums[:32]) == wantSum {
-				return
-			}
-			hs := sha256.New()
-			var streamed int64
-			for i := 0; i < n; i++ {
-				sum := [32]byte(m.sums[i*32 : i*32+32])
-				data, rerr := s.casReadH(sum, nil, h)
-				if rerr != nil {
-					add("corrupt", "chunk "+hex.EncodeToString(sum[:])+" could not be re-read for whole-object verification: "+rerr.Error())
-					return
-				}
-				hs.Write(data)
-				streamed += int64(len(data))
-			}
-			if streamed != m.total {
-				add("corrupt", fmt.Sprintf("streamed %d chunk bytes, want total_length %d", streamed, m.total))
-				return
-			}
-			if got := [32]byte(hs.Sum(nil)); got != wantSum {
-				add("corrupt", "whole-object sha256 does not match manifest object_sha256")
-			}
+	if testHook != nil {
+		for range uuids { // once per manifest, before any read
+			fireTestHook(hookVerifyWholeObj)
+		}
+	}
+	// Members are collected from metadata in blocks on the workers, then
+	// joined in manifest order.
+	const blk = 1024
+	parts := make([][]wholeMember, (len(uuids)+blk-1)/blk)
+	forEachBounded(len(parts), maintWorkers(), func(b int) error {
+		var refBuf []uint32
+		for k := b * blk; k < min(len(uuids), (b+1)*blk); k++ {
+			parts[b] = s.wholeCollect(rr, bad, uuids[k], k, &refBuf, &found[k], parts[b])
+		}
+		return nil
+	})
+	var ms []wholeMember
+	for _, pt := range parts {
+		ms = append(ms, pt...)
+	}
+	if len(ms) > 0 {
+		p := planWhole(rr.tbl, ms, s.wholeOrder(rr.tbl, ms), verifyReuseBudget())
+		s.runWhole(rr.tbl, ms, p, maintWorkers(), func(j int, kind, detail string) {
+			k := ms[j].k
+			found[k] = append(found[k], VerifyIssue{Kind: kind, Subject: "manifest " + uuids[k], Detail: detail})
 		})
+	}
 	for _, fs := range found {
 		for _, iss := range fs {
 			res.addIssue(iss.Kind, iss.Subject, iss.Detail)
 		}
 	}
+}
+
+// wholeCollect appends manifest id (position k) to ms when the whole-object
+// pass must hash it, or records in *found what metadata alone settles.
+func (s *Store) wholeCollect(rr *reachabilityResult, bad []bool, id string, k int, refBuf *[]uint32, found *[]VerifyIssue, ms []wholeMember) []wholeMember {
+	m := rr.manifests[id]
+	wantSum, herr := decodeHexSHA256(m.objSHA)
+	if herr != nil {
+		*found = append(*found, VerifyIssue{Kind: "invalid", Subject: "manifest " + id, Detail: "object_sha256 is malformed: " + herr.Error()})
+		return ms
+	}
+	n := len(m.ends)
+	if len(*refBuf) < n {
+		*refBuf = make([]uint32, max(n, 4096))
+	}
+	refs := (*refBuf)[:n:n]
+	skip := false
+	for i := 0; i < n; i++ {
+		idx := rr.tbl.find([32]byte(m.sums[i*32 : i*32+32]))
+		if idx < 0 || bad[idx] {
+			skip = true
+			break
+		}
+		refs[i] = uint32(idx)
+	}
+	if skip || n == 1 && [32]byte(m.sums[:32]) == wantSum {
+		return ms
+	}
+	if n == 0 { // nothing to read: the empty stream is the whole object
+		switch {
+		case m.total != 0:
+			*found = append(*found, VerifyIssue{Kind: "corrupt", Subject: "manifest " + id, Detail: fmt.Sprintf("streamed %d chunk bytes, want total_length %d", 0, m.total)})
+		case sha256.Sum256(nil) != wantSum:
+			*found = append(*found, VerifyIssue{Kind: "corrupt", Subject: "manifest " + id, Detail: "whole-object sha256 does not match manifest object_sha256"})
+		}
+		return ms
+	}
+	*refBuf = (*refBuf)[n:]
+	return append(ms, wholeMember{k: int32(k), refs: refs, want: wantSum, total: m.total})
+}
+
+// verifyWholeReuseBudget bounds the decoded chunk bytes the whole-object pass
+// keeps between two references of the same chunk (DF87). A process memory limit
+// lowers it to an eighth of the limit; 0 reads every reference again.
+var verifyWholeReuseBudget int64 = 64 << 20
+
+// verifyReuseBudget is verifyWholeReuseBudget, at most an eighth of a set
+// memory limit.
+func verifyReuseBudget() int64 {
+	if lim := debug.SetMemoryLimit(-1); lim > 0 && lim < math.MaxInt64 {
+		return min(verifyWholeReuseBudget, lim/8)
+	}
+	return verifyWholeReuseBudget
+}
+
+// wholeMember is one manifest the whole-object pass hashes.
+type wholeMember struct {
+	k     int32    // position in the sorted manifest list
+	refs  []uint32 // digest-table positions, in manifest order
+	want  [32]byte
+	total int64
+}
+
+// wholePlan is the schedule of one whole-object pass: the reference sequence
+// (member and the read whose bytes it hashes) and the fresh reads, numbered in
+// order of first use.
+type wholePlan struct {
+	seqM  []uint32 // per reference: member
+	seqR  []int32  // per reference: read
+	reads []uint32 // per read: digest-table position
+	uses  []int32  // per read: references it serves
+	peak  int64    // most bytes kept between uses
+}
+
+// wholeOrder gives each member the physical position of its first chunk, so
+// groups are visited in pack order.
+func (s *Store) wholeOrder(tbl *digestTable, ms []wholeMember) []packLoc {
+	st := s.packSnap()
+	at := make([]packLoc, len(ms))
+	for j := range ms {
+		if loc, ok := st.lookup(tbl.keys[ms[j].refs[0]]); ok {
+			at[j] = loc
+			at[j].pack++
+		}
+	}
+	return at
+}
+
+// planWhole groups the members that share chunks (union-find), orders the
+// groups by the physical position of their first chunks, merges each group's
+// references by logical offset, and decides with a byte budget which reads are
+// kept for their next use.
+func planWhole(tbl *digestTable, ms []wholeMember, at []packLoc, budget int64) *wholePlan {
+	parent := make([]int32, len(ms))
+	for j := range parent {
+		parent[j] = int32(j)
+	}
+	var root func(j int32) int32
+	root = func(j int32) int32 {
+		for parent[j] != j {
+			parent[j] = parent[parent[j]]
+			j = parent[j]
+		}
+		return j
+	}
+	owner := make([]int32, tbl.len())
+	for i := range owner {
+		owner[i] = -1
+	}
+	nrefs := 0
+	for j := range ms {
+		nrefs += len(ms[j].refs)
+		for _, c := range ms[j].refs {
+			if o := owner[c]; o < 0 {
+				owner[c] = int32(j)
+			} else if a, b := root(o), root(int32(j)); a != b {
+				parent[max(a, b)] = min(a, b)
+			}
+		}
+	}
+	// group members by root; a group sorts at its earliest first chunk
+	groups := map[int32][]int32{}
+	for j := range ms {
+		r := root(int32(j))
+		groups[r] = append(groups[r], int32(j))
+	}
+	keys := slices.Collect(maps.Keys(groups))
+	first := func(g []int32) packLoc {
+		b := at[g[0]]
+		for _, j := range g[1:] {
+			if a := at[j]; a.pack < b.pack || a.pack == b.pack && a.off < b.off {
+				b = a
+			}
+		}
+		return b
+	}
+	pos := make(map[int32]packLoc, len(keys))
+	for _, r := range keys {
+		pos[r] = first(groups[r])
+	}
+	slices.SortFunc(keys, func(a, b int32) int {
+		pa, pb := pos[a], pos[b]
+		return cmp.Or(cmp.Compare(pa.pack, pb.pack), cmp.Compare(pa.off, pb.off), cmp.Compare(a, b))
+	})
+	p := &wholePlan{seqM: make([]uint32, 0, nrefs), seqR: make([]int32, 0, nrefs)}
+	seqC := make([]uint32, 0, nrefs)
+	type cur struct {
+		off int64
+		j   int32
+		i   int32
+	}
+	var h []cur // min-heap by (off, j)
+	less := func(a, b cur) bool { return a.off < b.off || a.off == b.off && a.j < b.j }
+	down := func(i int) {
+		for {
+			l := 2*i + 1
+			if l >= len(h) {
+				return
+			}
+			if r := l + 1; r < len(h) && less(h[r], h[l]) {
+				l = r
+			}
+			if !less(h[l], h[i]) {
+				return
+			}
+			h[i], h[l] = h[l], h[i]
+			i = l
+		}
+	}
+	for _, r := range keys {
+		h = h[:0]
+		for _, j := range groups[r] {
+			h = append(h, cur{0, j, 0})
+		}
+		for i := len(h)/2 - 1; i >= 0; i-- {
+			down(i)
+		}
+		for len(h) > 0 {
+			c := &h[0]
+			m := &ms[c.j]
+			ci := m.refs[c.i]
+			p.seqM = append(p.seqM, uint32(c.j))
+			seqC = append(seqC, ci)
+			c.off += tbl.lens[ci]
+			if c.i++; int(c.i) == len(m.refs) {
+				h[0] = h[len(h)-1]
+				h = h[:len(h)-1]
+			}
+			down(0)
+		}
+	}
+	// next use of the same chunk, for each reference
+	const never = math.MaxInt32
+	next := make([]int32, len(seqC))
+	last := owner // reuse: last position of each chunk, from the end
+	for i := range last {
+		last[i] = never
+	}
+	for q := len(seqC) - 1; q >= 0; q-- {
+		c := seqC[q]
+		next[q] = last[c]
+		last[c] = int32(q)
+	}
+	// Belady's MIN with a byte budget: keep a read's bytes while its next use is
+	// among the nearest; evict the farthest next use first.
+	kept := last // reuse: read kept for each chunk, or -1
+	for i := range kept {
+		kept[i] = -1
+	}
+	keptNext := make(map[uint32]int32)
+	var far wholeFar
+	var used int64
+	for q, c := range seqC {
+		r := kept[c]
+		if r < 0 {
+			r = int32(len(p.reads))
+			p.reads = append(p.reads, c)
+			p.uses = append(p.uses, 0)
+		}
+		p.seqR = append(p.seqR, r)
+		p.uses[r]++
+		nu := next[q]
+		switch {
+		case nu == never:
+			if kept[c] >= 0 {
+				kept[c] = -1
+				delete(keptNext, c)
+				used -= tbl.lens[c]
+			}
+		case kept[c] >= 0:
+			keptNext[c] = nu
+			heap.Push(&far, wholeFarEnt{nu, c})
+		case tbl.lens[c] <= budget:
+			kept[c] = r
+			keptNext[c] = nu
+			used += tbl.lens[c]
+			heap.Push(&far, wholeFarEnt{nu, c})
+			for used > budget {
+				e := heap.Pop(&far).(wholeFarEnt)
+				if kept[e.c] < 0 || keptNext[e.c] != e.next {
+					continue // stale
+				}
+				kept[e.c] = -1
+				delete(keptNext, e.c)
+				used -= tbl.lens[e.c]
+			}
+			p.peak = max(p.peak, used)
+		}
+	}
+	return p
+}
+
+type wholeFarEnt struct {
+	next int32
+	c    uint32
+}
+
+// wholeFar is a max-heap of kept chunks by next use.
+type wholeFar []wholeFarEnt
+
+func (f wholeFar) Len() int           { return len(f) }
+func (f wholeFar) Less(i, j int) bool { return f[i].next > f[j].next }
+func (f wholeFar) Swap(i, j int)      { f[i], f[j] = f[j], f[i] }
+func (f *wholeFar) Push(x any)        { *f = append(*f, x.(wholeFarEnt)) }
+func (f *wholeFar) Pop() any {
+	old := *f
+	e := old[len(old)-1]
+	*f = old[:len(old)-1]
+	return e
+}
+
+// wholePrefetch tells the remote page cache which offloaded records the plan
+// reads next (DF87). The pass reads chunks out of any one object's order (a
+// kept chunk is skipped, readers run ahead in parallel), so the sequential
+// readahead of DF80 would see no stream and fetch record by record; the plan
+// knows its reads, as manifestReader.prefetchRemote knows a range's. Once the
+// pass reaches the middle of what was planned, the next aheadBytes are posted.
+type wholePrefetch struct {
+	s         *Store
+	st        *packState
+	ahead     int64
+	next, mid int
+	plan      remotePlan
+	pages     map[wholePage]struct{}
+}
+
+type wholePage struct {
+	b  *remoteBody
+	pg int64
+}
+
+func (s *Store) newWholePrefetch() *wholePrefetch {
+	if !remoteReadahead || remoteBodyCount.Load() == 0 {
+		return nil // planned prefetch is read-ahead: off under its control
+	}
+	f := &wholePrefetch{s: s, st: s.packSnap(), ahead: remoteAheadBytes, pages: map[wholePage]struct{}{}}
+	if rs, err := remoteStoreFor(s.root); err == nil {
+		f.ahead = rs.aheadBytes()
+	}
+	// remoteStore.prefetch drops ranges past half the cache; with the window
+	// posted again at its middle, up to 1.5 windows are in flight, so a
+	// third of the cache keeps every planned range admitted.
+	f.ahead = max(min(f.ahead, remoteCacheBytes/3), remotePageBytes)
+	return f
+}
+
+// at is called as the pass reaches read r of p.
+func (f *wholePrefetch) at(tbl *digestTable, p *wholePlan, r int) {
+	if f == nil || r < f.mid {
+		return
+	}
+	var planned int64
+	half := -1
+	j := max(r, f.next)
+	var locs [4]packLoc
+	for ; j < len(p.reads) && planned < f.ahead; j++ {
+		if half < 0 && planned >= f.ahead/2 {
+			half = j
+		}
+		l := f.st.appendLocs(locs[:0], tbl.keys[p.reads[j]])
+		if len(l) == 0 || int(l[0].pack) >= len(f.st.packs) {
+			continue
+		}
+		pk := &f.st.packs[l[0].pack]
+		if b := remoteBodyAt(pk.path); b != nil {
+			// Counted as the cache holds it: the distinct pages planned.
+			lo, hi := int64(l[0].off)-pk.recHdr(), int64(l[0].off)+int64(l[0].stored)
+			for pg := (b.side.Offset + lo) / remotePageBytes; pg <= (b.side.Offset+hi-1)/remotePageBytes; pg++ {
+				if _, ok := f.pages[wholePage{b, pg}]; !ok {
+					f.pages[wholePage{b, pg}] = struct{}{}
+					planned += remotePageBytes
+				}
+			}
+			f.plan.add(b, lo, hi)
+		}
+	}
+	clear(f.pages)
+	f.next, f.mid = j, j
+	if half >= 0 {
+		f.mid = half
+	}
+	// Each run of adjacent pages is posted on its own: remoteStore.prefetch
+	// would bridge gaps of up to gapBytes, and with a cache smaller than the
+	// pass's spread the bridged ranges outgrow its budget and are dropped
+	// whole, leaving the reads to fetch page by page.
+	for b, rs := range f.plan.ranges {
+		delete(f.plan.ranges, b)
+		st, err := remoteStoreFor(b.root)
+		if err != nil {
+			continue
+		}
+		st.noteObject(b.side)
+		slices.SortFunc(rs, func(x, y [2]int64) int { return cmp.Compare(x[0], y[0]) })
+		run := rs[0]
+		for _, x := range rs[1:] {
+			if x[0]/remotePageBytes <= (run[1]-1)/remotePageBytes+1 {
+				run[1] = max(run[1], x[1])
+				continue
+			}
+			st.prefetch(b.side.Key, b.side.ObjectSize, [][2]int64{run})
+			run = x
+		}
+		st.prefetch(b.side.Key, b.side.ObjectSize, [][2]int64{run})
+	}
+}
+
+// runWhole executes a plan: reads run ahead of their first use on up to
+// workers goroutines (a window of 2*workers reads, each at most one chunk),
+// and every member is hashed in order by one of workers hashers. report is
+// called by the member's hasher, at most once per member.
+func (s *Store) runWhole(tbl *digestTable, ms []wholeMember, p *wholePlan, workers int, report func(j int, kind, detail string)) {
+	type state struct {
+		hs       hash.Hash
+		streamed int64
+		i        int32
+		failed   bool
+	}
+	states := make([]state, len(ms))
+	feed := func(j int, data []byte, err error) {
+		st := &states[j]
+		m := &ms[j]
+		i := st.i
+		st.i++
+		if st.failed {
+			return
+		}
+		if err != nil {
+			st.failed, st.hs = true, nil
+			report(j, "corrupt", "chunk "+hex.EncodeToString(tbl.keys[m.refs[i]][:])+" could not be re-read for whole-object verification: "+err.Error())
+			return
+		}
+		if st.hs == nil {
+			st.hs = sha256.New()
+		}
+		st.hs.Write(data)
+		st.streamed += int64(len(data))
+		if int(st.i) < len(m.refs) {
+			return
+		}
+		switch {
+		case st.streamed != m.total:
+			report(j, "corrupt", fmt.Sprintf("streamed %d chunk bytes, want total_length %d", st.streamed, m.total))
+		case [32]byte(st.hs.Sum(nil)) != m.want:
+			report(j, "corrupt", "whole-object sha256 does not match manifest object_sha256")
+		}
+		st.hs = nil
+	}
+	data := make([][]byte, len(p.reads))
+	errs := make([]error, len(p.reads))
+	left := slices.Clone(p.uses)
+	pre := s.newWholePrefetch()
+	if workers <= 1 {
+		h := &packHandles{}
+		defer h.close()
+		next := int32(0)
+		for q, j := range p.seqM {
+			r := p.seqR[q]
+			if r == next {
+				pre.at(tbl, p, int(r))
+				data[r], errs[r] = s.casReadH(tbl.keys[p.reads[r]], nil, h)
+				next++
+			}
+			feed(int(j), data[r], errs[r])
+			if left[r]--; left[r] == 0 {
+				data[r] = nil
+			}
+		}
+		return
+	}
+	// readers: claim reads in order, at most window ahead of the first use
+	var mu sync.Mutex
+	cond := sync.NewCond(&mu)
+	ready := make([]bool, len(p.reads))
+	var claimed, consumed int
+	stop := false
+	window := 2 * workers
+	var wg sync.WaitGroup
+	for w := 0; w < min(workers, len(p.reads)); w++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			h := &packHandles{}
+			defer h.close()
+			for {
+				mu.Lock()
+				for !stop && claimed < len(p.reads) && claimed >= consumed+window {
+					cond.Wait()
+				}
+				if stop || claimed >= len(p.reads) {
+					mu.Unlock()
+					return
+				}
+				r := claimed
+				claimed++
+				mu.Unlock()
+				d, err := s.casReadH(tbl.keys[p.reads[r]], nil, h)
+				mu.Lock()
+				data[r], errs[r], ready[r] = d, err, true
+				cond.Broadcast()
+				mu.Unlock()
+			}
+		}()
+	}
+	// hashers: member j belongs to hasher j % workers
+	type job struct {
+		j    int32
+		data []byte
+		err  error
+	}
+	chans := make([]chan job, workers)
+	var hw sync.WaitGroup
+	for w := range chans {
+		chans[w] = make(chan job, 4)
+		hw.Add(1)
+		go func(c chan job) {
+			defer hw.Done()
+			for jb := range c {
+				feed(int(jb.j), jb.data, jb.err)
+			}
+		}(chans[w])
+	}
+	next := int32(0)
+	for q, j := range p.seqM {
+		r := p.seqR[q]
+		if r == next {
+			pre.at(tbl, p, int(r))
+			mu.Lock()
+			for !ready[r] {
+				cond.Wait()
+			}
+			consumed = int(r) + 1
+			cond.Broadcast()
+			mu.Unlock()
+			next++
+		}
+		chans[int(j)%workers] <- job{int32(j), data[r], errs[r]}
+		if left[r]--; left[r] == 0 {
+			data[r] = nil
+		}
+	}
+	for _, c := range chans {
+		close(c)
+	}
+	hw.Wait()
+	mu.Lock()
+	stop = true
+	cond.Broadcast()
+	mu.Unlock()
+	wg.Wait()
 }
 
 // =============================================================================
@@ -49859,6 +50372,58 @@ type RemoteStatsSnapshot struct {
 	DiskBytes     int64   `json:"disk_bytes"`
 }
 
+// remoteFills counts background prefetch fills by the epoch they started in,
+// so settle can wait for the fills already started without waiting for those
+// that later readers start (DF87).
+type remoteFills struct {
+	mu     sync.Mutex
+	cond   *sync.Cond
+	epoch  uint64
+	active map[uint64]int
+}
+
+func (f *remoteFills) start() uint64 {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.active == nil {
+		f.active = map[uint64]int{}
+	}
+	f.active[f.epoch]++
+	return f.epoch
+}
+
+func (f *remoteFills) done(e uint64) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.active[e]--; f.active[e] == 0 {
+		delete(f.active, e)
+	}
+	if f.cond != nil {
+		f.cond.Broadcast()
+	}
+}
+
+// settle returns once every fill started before the call has finished.
+func (f *remoteFills) settle() {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.cond == nil {
+		f.cond = sync.NewCond(&f.mu)
+	}
+	e := f.epoch
+	f.epoch++
+	for {
+		pending := false
+		for k := range f.active {
+			pending = pending || k <= e
+		}
+		if !pending {
+			return
+		}
+		f.cond.Wait()
+	}
+}
+
 // remoteStore is one store's remote bucket: a signed client, a fan-out bound
 // shared by every request, and the page cache.
 type remoteStore struct {
@@ -49871,6 +50436,7 @@ type remoteStore struct {
 	// waits on a miss (DF80; Patterson et al. forward prefetches only while
 	// fewer than two requests are outstanding, to keep demand ahead).
 	bg    chan struct{}
+	fills remoteFills // background prefetch fills in flight
 	stats remoteStats
 	link  remoteLink
 	disk  *remoteDiskCache // nil: memory cache only
@@ -50699,7 +51265,9 @@ func (r *remoteStore) prefetch(key string, size int64, ranges [][2]int64) {
 		}
 		pages, owned := r.acquire(key, first, last)
 		r.stats.PrefetchPages.Add(int64(len(owned)))
+		e := r.fills.start()
 		go func() {
+			defer r.fills.done(e)
 			defer r.ahead.Add(-bytes)
 			if len(owned) > 0 {
 				r.fill(remoteBackgroundCtx, key, size, pages, owned, first)
@@ -79585,12 +80153,25 @@ func (s *Store) verifyRepresentationsDeep(rr reachabilityResult, res *VerifyResu
 		skipped      bool
 	}
 	out := make([]outcome, len(uuids))
+	// One listing of the roots directory stands in for an open per manifest
+	// (DF87: 120k failed opens cost 0.3 CPU-s on a store without roots); a
+	// manifest without a root file is skipped either way. If the listing
+	// fails, every manifest is opened as before.
+	var listed map[string]bool
+	if ents, err := os.ReadDir(s.repRootsDir()); err == nil || os.IsNotExist(err) {
+		listed = make(map[string]bool, len(ents))
+		for _, e := range ents {
+			if u, ok := strings.CutSuffix(e.Name(), ".root"); ok {
+				listed[u] = true
+			}
+		}
+	}
 	// Roots are independent: each reconstructs through its own Source. They run
 	// on the P3 maintenance pool (ZEROS3_MAINT_WORKERS=1 gives the serial proof); results are
 	// folded in sorted order so the report does not depend on scheduling.
 	forEachBounded(len(uuids), maintWorkers(), func(i int) error {
 		uuid := uuids[i]
-		if _, bad := rr.RepFaults[uuid]; bad {
+		if _, bad := rr.RepFaults[uuid]; bad || listed != nil && !listed[uuid] {
 			out[i].skipped = true
 			return nil
 		}
@@ -93883,7 +94464,9 @@ type authCtx struct {
 	st       authReadStats
 	// cc, when set, is the store's chunk cache: served reads share the verified chunks their dependencies
 	// revisit (base chunks are read by every dependent). Proofs, verification and pricing read storage.
-	cc      *chunkCache
+	cc *chunkCache
+	// vp (deep verify only) holds chunks this verify pass already read and checked, for its other bodies (DF87).
+	vp      *authPiecePool
 	ccEpoch uint64
 	// tag is the journal digest of the manifest a served read resolved (DF50; zero otherwise): the chunk and
 	// program cache entries it inserts carry it, so a prune of that manifest evicts them.
@@ -94189,7 +94772,7 @@ func (c *authCtx) readPieceOwned(p authPiece, probe bool, mine chan struct{}) ([
 	}
 	if shared = shared && int64(len(data)) == p.Len; shared {
 		c.st.sharedHits.Add(1)
-	} else {
+	} else if data = c.vp.get(&p.SHA, p.Len); data == nil {
 		var err error
 		if data, err = c.s.casReadWin(p.SHA, c.win); err != nil {
 			return nil, err
@@ -94197,6 +94780,7 @@ func (c *authCtx) readPieceOwned(p authPiece, probe bool, mine chan struct{}) ([
 		if int64(len(data)) != p.Len {
 			return nil, fmt.Errorf("%w: chunk %x is %d bytes, record says %d", errAuthCorrupt, p.SHA[:6], len(data), p.Len)
 		}
+		c.vp.put(&p.SHA, data)
 	}
 	return c.keepPiece(p, data, shared), nil
 }
@@ -96415,36 +96999,67 @@ func (a *authReachCtx) finish() {
 }
 
 // verifyBodiesDeep reconstructs every live body through the production
-// resolver (no cache) and compares length and SHA-256.
+// resolver (no store cache) and compares length and SHA-256.
+//
+// Each body is proved by its own context, with the publication proof's window
+// and frame caches (DF87: the scan context re-decoded each windowed base ~3x).
+// Bodies run on the maintenance workers, at most half of them windowed at once,
+// and findings are reported in the order of rr.AuthLive. Dependents of one base
+// are visited together, and a chunk one body read and checked during this pass
+// serves the others from an authPiecePool of half verifyReuseBudget, which
+// stands in for each context's piece cache; a failed read is never kept.
 func (s *Store) verifyBodiesDeep(rr reachabilityResult, res *VerifyResult) {
-	for _, hx := range rr.AuthLive {
-		sha, _ := decodeHexSHA256(hx)
-		ctx := s.newAuthScanCtx()
-		body, _, err := ctx.body(sha, 0, 1)
-		if err == nil {
-			h := sha256.New()
-			var n int64
-			buf := make([]byte, authReadPiece)
-			for off := int64(0); off < body.Size() && err == nil; {
-				k := int(min(int64(len(buf)), body.Size()-off))
-				var rk int
-				rk, err = body.ReadAt(buf[:k], off)
-				if rk == k {
-					err = nil
-				}
-				h.Write(buf[:rk])
-				n += int64(rk)
-				off += int64(rk)
-			}
-			if err == nil {
-				var got [32]byte
-				copy(got[:], h.Sum(nil))
-				if n != body.Size() || got != sha {
-					err = errAuthMismatch
-				}
+	n := len(rr.AuthLive)
+	type job struct {
+		sha  [32]byte
+		rec  *authRecord
+		base [32]byte // first base, the visiting key
+	}
+	jobs := make([]job, n)
+	order := make([]int, n)
+	for i, hx := range rr.AuthLive {
+		jobs[i].sha, _ = decodeHexSHA256(hx)
+		if rec, err := s.authLoad(jobs[i].sha); err == nil && rec != nil {
+			jobs[i].rec = rec
+			if len(rec.Bases) > 0 {
+				jobs[i].base = rec.Bases[0].SHA
 			}
 		}
-		ctx.close()
+		order[i] = i
+	}
+	slices.SortStableFunc(order, func(a, b int) int { return bytes.Compare(jobs[a].base[:], jobs[b].base[:]) })
+	// The pass pool, not each context, keeps verified pieces: one copy serves
+	// every body (half the reuse budget; DF87 py-a/pyc-a: a 32 MiB pool with
+	// scan-sized contexts used less CPU and 40% less peak memory than 32 MiB
+	// proof caches per body).
+	pool := newAuthPiecePool(verifyReuseBudget() / 2)
+	workers := maintWorkers()
+	// A windowed body holds a proof window (16 MiB) and its decode state: up to
+	// half the workers do, one under a memory limit below 1 GiB.
+	wn := max(1, workers/2)
+	if lim := debug.SetMemoryLimit(-1); lim > 0 && lim < 1<<30 {
+		wn = 1
+	}
+	wide := make(chan struct{}, wn)
+	errs := make([]error, n)
+	forEachBounded(n, workers, func(k int) error {
+		i := order[k]
+		ctx := s.newAuthScanCtx()
+		defer ctx.close()
+		ctx.vp = pool
+		if rec := jobs[i].rec; rec != nil {
+			ctx.sizeForProof(rec.Size)
+			ctx.pieceCap = authScanPieceBytes
+			if rec.Size > authWindowMin {
+				wide <- struct{}{}
+				defer func() { <-wide }()
+			}
+		}
+		errs[i] = s.verifyBodyIn(ctx, jobs[i].sha)
+		return nil
+	})
+	for i, hx := range rr.AuthLive {
+		err := errs[i]
 		subject := "authority " + hx[:12]
 		switch {
 		case err == nil:
@@ -96454,6 +97069,95 @@ func (s *Store) verifyBodiesDeep(rr reachabilityResult, res *VerifyResult) {
 		default:
 			res.addIssue("corrupt", subject, "reconstruction failed: "+err.Error())
 		}
+	}
+}
+
+// verifyBodyIn reconstructs one body through ctx and checks its length and digest.
+func (s *Store) verifyBodyIn(ctx *authCtx, sha [32]byte) error {
+	body, _, err := ctx.body(sha, 0, 1)
+	if err != nil {
+		return err
+	}
+	scanInOrder(body)
+	h := sha256.New()
+	var n int64
+	buf := make([]byte, authReadPiece)
+	for off := int64(0); off < body.Size() && err == nil; {
+		k := int(min(int64(len(buf)), body.Size()-off))
+		var rk int
+		rk, err = body.ReadAt(buf[:k], off)
+		if rk == k {
+			err = nil
+		}
+		h.Write(buf[:rk])
+		n += int64(rk)
+		off += int64(rk)
+	}
+	if err != nil {
+		return err
+	}
+	if n != body.Size() || [32]byte(h.Sum(nil)) != sha {
+		return errAuthMismatch
+	}
+	return nil
+}
+
+// authPiecePool is one deep verify's byte-bounded LRU of chunks a body's context
+// read from physical storage and checked against their digests during the pass
+// (DF87). It never outlives the pass and never holds a failed read. A nil pool
+// keeps nothing.
+type authPiecePool struct {
+	mu        sync.Mutex
+	at        map[[32]byte]*list.Element
+	lru       list.List // of *authPoolEnt, least recent first
+	used, cap int64
+}
+
+type authPoolEnt struct {
+	sha  [32]byte
+	data []byte
+}
+
+func newAuthPiecePool(cap int64) *authPiecePool {
+	return &authPiecePool{at: map[[32]byte]*list.Element{}, cap: cap}
+}
+
+// get returns the kept bytes of sha when they have the expected length.
+func (p *authPiecePool) get(sha *[32]byte, n int64) []byte {
+	if p == nil {
+		return nil
+	}
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	e := p.at[*sha]
+	if e == nil {
+		return nil
+	}
+	p.lru.MoveToBack(e)
+	if d := e.Value.(*authPoolEnt).data; int64(len(d)) == n {
+		return d
+	}
+	return nil
+}
+
+// put keeps verified bytes, evicting the least recently used beyond cap.
+func (p *authPiecePool) put(sha *[32]byte, data []byte) {
+	if p == nil || int64(len(data)) > p.cap {
+		return
+	}
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if p.at[*sha] != nil {
+		return
+	}
+	p.at[*sha] = p.lru.PushBack(&authPoolEnt{*sha, data})
+	p.used += int64(len(data))
+	for p.used > p.cap {
+		e := p.lru.Front()
+		v := e.Value.(*authPoolEnt)
+		p.lru.Remove(e)
+		delete(p.at, v.sha)
+		p.used -= int64(len(v.data))
 	}
 }
 
@@ -97109,6 +97813,25 @@ func authCandidateOverlay(rec *authRecord, pins map[[32]byte]*authRecord) (map[[
 	return overlay, nil
 }
 
+// sizeForProof sizes a scan context for one in-order proof of a body of size
+// bytes (publication and deep verify). A windowed body re-reads nearby base
+// windows and chunks while it is checked: keep them for this one proof. Every
+// chunk is still read from physical storage and verified once, by this context.
+func (c *authCtx) sizeForProof(size int64) {
+	if size > authWindowMin {
+		c.wc, c.pieceCap = newAuthWinCache(authProofWinBytes), authProofPieceBytes
+	}
+	c.frameCap = authProofFrames
+}
+
+// scanInOrder prepares a body for one in-order scan: it reuses its last output
+// buffer and caches only base windows.
+func scanInOrder(body authBody) {
+	if b, ok := body.(*authWinBody); ok {
+		b.wc = nil
+	}
+}
+
 func (s *Store) authProveContext(runCtx context.Context, rec *authRecord, pins map[[32]byte]*authRecord, probes int) (fetched int64, probeFetched float64, err error) {
 	return s.authProveWithOutput(runCtx, rec, pins, probes, nil)
 }
@@ -97132,20 +97855,12 @@ func (s *Store) authProveWithOutput(runCtx context.Context, rec *authRecord, pin
 			ctx.gzipReplay.ForegroundBusy = func() bool { return s.fg.n.Load() > 0 }
 		}
 	}
-	if rec.Size > authWindowMin {
-		// A windowed body re-reads nearby base windows and chunks while it is checked: keep them for this one
-		// proof. Every chunk is still read from physical storage and verified once, by this context.
-		ctx.wc, ctx.pieceCap = newAuthWinCache(authProofWinBytes), authProofPieceBytes
-	}
-	ctx.frameCap = authProofFrames
+	ctx.sizeForProof(rec.Size)
 	body, _, err := ctx.body(rec.SHA, 0, 1)
 	if err != nil {
 		return 0, 0, err
 	}
-	// The candidate is scanned in order. Reuse its last output buffer and cache only base windows.
-	if b, ok := body.(*authWinBody); ok {
-		b.wc = nil
-	}
+	scanInOrder(body)
 	h := sha256.New()
 	buf := make([]byte, authReadPiece)
 	for off := int64(0); off < body.Size(); {
