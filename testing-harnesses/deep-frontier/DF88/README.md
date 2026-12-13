@@ -38,4 +38,9 @@ into per-worker buffers, so 20k small objects verify in -26% CPU and -79% alloca
 -12% CPU. Not attempted: physically sorted remote issue and dependency-ordered bodies (IDEAS.md).
 
 **Tests.** New tests are in zeros3_df88_test.go; no existing test, assertion or lane was changed. Targeted race
-runs are clean (raw/*race*). Focused regression, freeze and lanes: see STATE.md and raw/final-*.
+runs are clean (raw/*race*). Frozen engine 96896bd3 (zeros3.go blob 534f2779; source map 55/55, test map 40/40,
+producer identity verified). Focused regression of 528 tests (raw/final-focus.txt): clean natively; under
+retire-all the only failures are the 47 TestAuthority* tests, which run outside their lane and fail the same
+way on the pin. Targeted race (raw/final-race.txt): clean. Single runs: `validate.sh fast` PASS (1958 pass,
+292 skip, 0 fail); `validate.sh authority` PASS (strict: retire-all 2170 pass, 282 skip, 0 fail; native 109
+pass, 11 skip, 0 fail) (raw/final-fast.txt, raw/final-authority.txt). Not run: authority-race, broad race, root.
