@@ -20,6 +20,7 @@ func TestMA2833Reload(t *testing.T) {
 	if e != nil {
 		t.Skip("native reload comparison only")
 	}
+	useLooseLayout(t, "keep fixture manifest publication outside the sealed-pack inventory")
 	raw := ma2777SourceCorpus(t, os.Getenv("MA2777_ARCHIVES"))
 	dir := t.TempDir()
 	w, e := OpenStore(dir)
@@ -56,6 +57,11 @@ func TestMA2833Reload(t *testing.T) {
 	mustOK(t, e)
 	_, e = w.commitObjectRootChecked("audit", "seed", id, d, m, nil)
 	mustOK(t, e)
+	// Complete fixture publication and settle the inventory before timing.
+	mustOK(t, w.reloadPacks())
+	if st := w.packSnap(); len(st.packs) != n || st.gone != nil {
+		t.Fatalf("fixture inventory changed after manifest publication: %d", len(st.packs))
+	}
 	before := hashTree(t, dst)
 	runtime.GC()
 	var a, z runtime.MemStats
