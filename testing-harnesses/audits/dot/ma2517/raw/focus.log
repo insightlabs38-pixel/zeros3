@@ -1,0 +1,62 @@
+=== RUN   TestMA2517FusedScanExact
+    ma2517_test.go:66: MA2517 lane=empty rep=0 arm=0 refs=0 ns=1855 bytes=232 allocs=4
+    ma2517_test.go:66: MA2517 lane=empty rep=0 arm=1 refs=0 ns=1864 bytes=285 allocs=4
+    ma2517_test.go:66: MA2517 lane=empty rep=0 arm=2 refs=0 ns=1847 bytes=274 allocs=5
+    ma2517_test.go:66: MA2517 lane=empty rep=1 arm=1 refs=0 ns=1920 bytes=268 allocs=4
+    ma2517_test.go:66: MA2517 lane=empty rep=1 arm=2 refs=0 ns=1881 bytes=256 allocs=5
+    ma2517_test.go:66: MA2517 lane=empty rep=1 arm=0 refs=0 ns=1849 bytes=283 allocs=4
+    ma2517_test.go:66: MA2517 lane=empty rep=2 arm=2 refs=0 ns=1924 bytes=275 allocs=5
+    ma2517_test.go:66: MA2517 lane=empty rep=2 arm=0 refs=0 ns=1822 bytes=232 allocs=4
+    ma2517_test.go:66: MA2517 lane=empty rep=2 arm=1 refs=0 ns=1865 bytes=286 allocs=4
+    ma2517_test.go:66: MA2517 lane=tiny rep=0 arm=0 refs=1 ns=3079 bytes=744 allocs=10
+    ma2517_test.go:66: MA2517 lane=tiny rep=0 arm=1 refs=1 ns=2513 bytes=672 allocs=10
+    ma2517_test.go:66: MA2517 lane=tiny rep=0 arm=2 refs=1 ns=2421 bytes=639 allocs=8
+    ma2517_test.go:66: MA2517 lane=tiny rep=1 arm=1 refs=1 ns=2472 bytes=673 allocs=10
+    ma2517_test.go:66: MA2517 lane=tiny rep=1 arm=2 refs=1 ns=2691 bytes=659 allocs=8
+    ma2517_test.go:66: MA2517 lane=tiny rep=1 arm=0 refs=1 ns=2775 bytes=701 allocs=10
+    ma2517_test.go:66: MA2517 lane=tiny rep=2 arm=2 refs=1 ns=2435 bytes=639 allocs=8
+    ma2517_test.go:66: MA2517 lane=tiny rep=2 arm=0 refs=1 ns=2557 bytes=700 allocs=10
+    ma2517_test.go:66: MA2517 lane=tiny rep=2 arm=1 refs=1 ns=2665 bytes=747 allocs=10
+    ma2517_test.go:66: MA2517 lane=repeated rep=0 arm=0 refs=64 ns=20758046 bytes=18272 allocs=144
+    ma2517_test.go:66: MA2517 lane=repeated rep=0 arm=1 refs=64 ns=25339430 bytes=18316 allocs=145
+    ma2517_test.go:66: MA2517 lane=repeated rep=0 arm=2 refs=64 ns=21303928 bytes=203442 allocs=138
+    ma2517_test.go:66: MA2517 lane=repeated rep=1 arm=1 refs=64 ns=20552783 bytes=193042 allocs=145
+    ma2517_test.go:66: MA2517 lane=repeated rep=1 arm=2 refs=64 ns=22699965 bytes=290872 allocs=139
+    ma2517_test.go:66: MA2517 lane=repeated rep=1 arm=0 refs=64 ns=20608805 bytes=18272 allocs=144
+    ma2517_test.go:66: MA2517 lane=repeated rep=2 arm=2 refs=64 ns=20275853 bytes=28672 allocs=137
+    ma2517_test.go:66: MA2517 lane=repeated rep=2 arm=0 refs=64 ns=24180151 bytes=280472 allocs=146
+    ma2517_test.go:66: MA2517 lane=repeated rep=2 arm=1 refs=64 ns=75739838 bytes=18448 allocs=146
+    ma2517_test.go:66: MA2517 lane=varied rep=0 arm=0 refs=17 ns=3336645 bytes=22115 allocs=54
+    ma2517_test.go:66: MA2517 lane=varied rep=0 arm=1 refs=17 ns=9204486 bytes=73116 allocs=54
+    ma2517_test.go:66: MA2517 lane=varied rep=0 arm=2 refs=17 ns=1643999 bytes=3768 allocs=42
+    ma2517_test.go:66: MA2517 lane=varied rep=1 arm=1 refs=17 ns=1196407 bytes=20033 allocs=54
+    ma2517_test.go:66: MA2517 lane=varied rep=1 arm=2 refs=17 ns=1048789 bytes=3766 allocs=42
+    ma2517_test.go:66: MA2517 lane=varied rep=1 arm=0 refs=17 ns=1080175 bytes=7549 allocs=54
+    ma2517_test.go:66: MA2517 lane=varied rep=2 arm=2 refs=17 ns=1013057 bytes=13848 allocs=42
+    ma2517_test.go:66: MA2517 lane=varied rep=2 arm=0 refs=17 ns=1040437 bytes=18035 allocs=54
+    ma2517_test.go:66: MA2517 lane=varied rep=2 arm=1 refs=17 ns=1097505 bytes=7549 allocs=54
+    ma2517_test.go:66: MA2517 lane=curl rep=0 arm=0 refs=80 ns=4766568 bytes=85329 allocs=184
+    ma2517_test.go:66: MA2517 lane=curl rep=0 arm=1 refs=80 ns=4612130 bytes=32898 allocs=184
+    ma2517_test.go:66: MA2517 lane=curl rep=0 arm=2 refs=80 ns=6021620 bytes=19258 allocs=169
+    ma2517_test.go:66: MA2517 lane=curl rep=1 arm=1 refs=80 ns=4722155 bytes=32898 allocs=184
+    ma2517_test.go:66: MA2517 lane=curl rep=1 arm=2 refs=80 ns=4703640 bytes=71689 allocs=169
+    ma2517_test.go:66: MA2517 lane=curl rep=1 arm=0 refs=80 ns=4890635 bytes=32898 allocs=184
+    ma2517_test.go:66: MA2517 lane=curl rep=2 arm=2 refs=80 ns=4597400 bytes=71689 allocs=169
+    ma2517_test.go:66: MA2517 lane=curl rep=2 arm=0 refs=80 ns=4932111 bytes=32898 allocs=184
+    ma2517_test.go:66: MA2517 lane=curl rep=2 arm=1 refs=80 ns=4452161 bytes=76586 allocs=184
+    ma2517_test.go:66: MA2517 lane=cmake rep=0 arm=0 refs=185 ns=19864387 bytes=244978 allocs=397
+    ma2517_test.go:66: MA2517 lane=cmake rep=0 arm=1 refs=185 ns=16244319 bytes=244978 allocs=397
+    ma2517_test.go:66: MA2517 lane=cmake rep=0 arm=2 refs=185 ns=17497405 bytes=35448 allocs=378
+    ma2517_test.go:66: MA2517 lane=cmake rep=1 arm=1 refs=185 ns=15220246 bytes=70208 allocs=396
+    ma2517_test.go:66: MA2517 lane=cmake rep=1 arm=2 refs=185 ns=16093437 bytes=35448 allocs=378
+    ma2517_test.go:66: MA2517 lane=cmake rep=1 arm=0 refs=185 ns=15471930 bytes=201264 allocs=397
+    ma2517_test.go:66: MA2517 lane=cmake rep=2 arm=2 refs=185 ns=14683908 bytes=166504 allocs=379
+    ma2517_test.go:66: MA2517 lane=cmake rep=2 arm=0 refs=185 ns=15277855 bytes=244978 allocs=397
+    ma2517_test.go:66: MA2517 lane=cmake rep=2 arm=1 refs=185 ns=15539603 bytes=244978 allocs=397
+--- PASS: TestMA2517FusedScanExact (3.52s)
+=== RUN   TestDF86DirSyncWindowsMatchPerFile
+--- PASS: TestDF86DirSyncWindowsMatchPerFile (0.25s)
+=== RUN   TestDF86DirSyncWindowsShareDeliveredChunks
+--- PASS: TestDF86DirSyncWindowsShareDeliveredChunks (0.39s)
+PASS
+ok  	zeros3	4.193s
