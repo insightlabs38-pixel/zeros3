@@ -11,3 +11,27 @@ The three libarchive fixture byte hashes are in
 phase on Go 1.27 using its existing input receipt. A paused desktop status or
 a partial local log is not proof of success. Branch writes remain connector
 commits on `audit/dot`, with the expected parent and the established identity.
+
+## Prepare the audit queue on a fresh machine
+
+Use a read-only checkout or archive of this audit commit, the exact GitHub
+source tar for the pinned base above, the three original libarchive release
+tarballs (compressed bytes preserved), and the official unpacked Go 1.27.0.
+Run these from the audit branch artifact directory:
+
+```sh
+python3 recovery-pack-audit/prepare.py BASE.tar.gz FIXTURE_DIR /path/to/go /new/parent/run
+# Only needed to generate a new source-stamped standalone patch:
+bash recovery-pack-audit/build-updater.sh /new/parent/run
+# For an unfinished phase only, for example:
+cd /new/parent/run
+bash ma2820/run.sh
+```
+
+Preparation checks the queue's 34 blob inputs, the archived fixture digests
+and the pinned Go source tree; it neither runs tests nor restores old
+passing markers into the new workspace. Reuse a surviving native phase's
+marker only with the input key and final log intact. When only published
+receipts remain, read them instead of rerunning those phases. The smoke
+receipt covers preparation, idempotence and divergent input refusal,
+not a fresh engine validation.
