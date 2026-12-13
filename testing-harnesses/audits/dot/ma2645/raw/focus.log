@@ -1,0 +1,10 @@
+=== RUN   TestMA2645ProjectedDestinationAvoidsEnvelopeSplit
+=== RUN   TestMA2645ProjectedDestinationAvoidsEnvelopeSplit/legacy
+    ma2645_test.go:79: MA2645 mode=legacy described=3 oversized=1 destination_wire=18272632 commits=2 point=0 result=200
+=== RUN   TestMA2645ProjectedDestinationAvoidsEnvelopeSplit/projected
+    ma2645_test.go:79: MA2645 mode=projected described=1 oversized=0 destination_wire=86319 commits=1 point=0 result=200
+--- PASS: TestMA2645ProjectedDestinationAvoidsEnvelopeSplit (1.40s)
+    --- PASS: TestMA2645ProjectedDestinationAvoidsEnvelopeSplit/legacy (0.90s)
+    --- PASS: TestMA2645ProjectedDestinationAvoidsEnvelopeSplit/projected (0.40s)
+PASS
+ok  	zeros3	1.412s
