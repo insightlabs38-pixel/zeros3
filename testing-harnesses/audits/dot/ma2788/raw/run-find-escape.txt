@@ -1,0 +1,5 @@
+TEXT zeros3.(*packState).runFind(SB) zeros3.go
+  zeros3.go:6567	0x94bf4a		e811faffff		CALL zeros3.(*locRunLevel).rows(SB)	
+  zeros3.go:6569	0x94bf75		e86666ffff		CALL zeros3.(*packState).find(SB)	
+  zeros3.go:6573	0x94bfe0		e81b9dadff		CALL runtime.mallocgcSmallNoScanSC6(SB)	
+  zeros3.go:6565	0x94c036		e82593b4ff		CALL runtime.morestack_noctxt.abi0(SB)	

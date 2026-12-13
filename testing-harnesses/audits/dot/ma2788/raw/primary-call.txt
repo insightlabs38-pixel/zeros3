@@ -1,0 +1,7 @@
+TEXT zeros3.packPrimary(SB) zeros3.go
+  zeros3.go:76957	0xb95438		e8a3dedaff		CALL zeros3.(*packState).lookup(SB)	
+  zeros3.go:76958	0xb954b0		e8eb4587ff		CALL runtime.mapaccess1_fast32(SB)	
+  zeros3.go:76962	0xb954ea		e8b1c1d8ff		CALL zeros3.(*Store).chunkPath(SB)	
+  zeros3.go:76962	0xb954ef		e8ac5494ff		CALL os.Lstat(SB)			
+  error.go:91		0xb95511		e8ead293ff		CALL os.underlyingErrorIs(SB)		
+  zeros3.go:76956	0xb955b9		e8a2fd8fff		CALL runtime.morestack_noctxt.abi0(SB)	
