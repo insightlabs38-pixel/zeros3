@@ -1,0 +1,33 @@
+# Pack writer and segment seal audit
+
+Read-only base engine: `fdb3c553890488ad1c9da2f38c94a96513e60944`.
+Audit artifacts only; no pack format or persisted byte changes.
+
+## Ordinary pack construction
+
+- [MA2806](ma2806/README.md): isolate the index + footer stage;
+  120 exact complete packs in V1/V2. 65,536 rows saved 3.35 MB
+  allocated and 27–31% CPU in that isolated finish stage.
+- [MA2808](ma2808/README.md): exact owner/placebo + limited
+  threshold of 8,192. 108 complete packs and 1,296 exact signed
+  reads. Full dense construction saved 36.5% allocation and
+  17–26% CPU. Publication-only timings did not establish a speedup.
+- [MA2810](ma2810/README.md) is the standalone source-stamped producer patch and native
+  replay. Apply it independently; its source stamp identifies this
+  exact base and no other optional patch combination.
+
+## Active segment sealing
+
+- [MA2811](ma2811/README.md): reserve 64 bytes of footer capacity
+  in the existing index allocation, preserving single write/sync.
+  At 65,536 rows this saved 4.26 MB (44%) with exact sealed bytes.
+- The segmented write variant saved more memory but changed write
+  granularity. Its diagnostic is archived, not selected; it must
+  separately qualify partial-tail recovery before broad use.
+
+## Locator scratch not bundled
+
+[MA2809](ma2809/README.md) and [MA2812](ma2812/README.md)
+found repeatable fewer allocations but inconsistent publication
+timing, including one fresh-input loss that did not reproduce.
+Use a larger exact workload before choosing either scratch design.
