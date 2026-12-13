@@ -40,3 +40,10 @@ When disk space gets tight, the guarded helper only ages out files matching
 Go's compiler-cache layout in this audit's dedicated cache. It never
 touches source, fixtures, stored native receipts or Git. Use it at a
 serialized boundary; `--dry-run` reports what it would reclaim.
+
+For longer new matrices, `run-pairs.sh` retains a receipt per **completed
+matched pair**, not per arm. The companion shell test interrupts the second
+pair, verifies only that whole pair is repeated, and verifies a changed
+fixture key invalidates reuse. Preserve the native run cohort and use a
+real placebo control; receipt recovery alone does not make timing across
+different machines comparable.
