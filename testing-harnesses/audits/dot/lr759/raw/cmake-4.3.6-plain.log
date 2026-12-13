@@ -1,0 +1,29 @@
+=== RUN   TestLR759File
+    pipeline_file_test.go:66: LR759 mode=plain rep=0 arm=0 logical=84152320 chunks=658 elapsed_ns=91939093 cpu_ns=92318000 alloc=90784
+    pipeline_file_test.go:66: LR759 mode=plain rep=0 arm=1 logical=84152320 chunks=658 elapsed_ns=95085946 cpu_ns=95371000 alloc=615096
+    pipeline_file_test.go:66: LR759 mode=plain rep=0 arm=2 logical=84152320 chunks=658 elapsed_ns=265692608 cpu_ns=401255000 alloc=616712
+    pipeline_file_test.go:66: LR759 mode=plain rep=0 arm=3 logical=84152320 chunks=658 elapsed_ns=95313534 cpu_ns=146321000 alloc=1141144
+    pipeline_file_test.go:66: LR759 mode=plain rep=0 arm=4 logical=84152320 chunks=658 elapsed_ns=53712342 cpu_ns=100487000 alloc=1666504
+    pipeline_file_test.go:66: LR759 mode=plain rep=1 arm=1 logical=84152320 chunks=658 elapsed_ns=92499192 cpu_ns=93041000 alloc=615096
+    pipeline_file_test.go:66: LR759 mode=plain rep=1 arm=2 logical=84152320 chunks=658 elapsed_ns=61282985 cpu_ns=103012000 alloc=616408
+    pipeline_file_test.go:66: LR759 mode=plain rep=1 arm=3 logical=84152320 chunks=658 elapsed_ns=52578243 cpu_ns=92161000 alloc=1141736
+    pipeline_file_test.go:66: LR759 mode=plain rep=1 arm=4 logical=84152320 chunks=658 elapsed_ns=52811973 cpu_ns=98755000 alloc=1666520
+    pipeline_file_test.go:66: LR759 mode=plain rep=1 arm=0 logical=84152320 chunks=658 elapsed_ns=91704022 cpu_ns=92026000 alloc=615096
+    pipeline_file_test.go:66: LR759 mode=plain rep=2 arm=2 logical=84152320 chunks=658 elapsed_ns=71297328 cpu_ns=119197000 alloc=616488
+    pipeline_file_test.go:66: LR759 mode=plain rep=2 arm=3 logical=84152320 chunks=658 elapsed_ns=54737833 cpu_ns=95239000 alloc=1141256
+    pipeline_file_test.go:66: LR759 mode=plain rep=2 arm=4 logical=84152320 chunks=658 elapsed_ns=59352819 cpu_ns=106434000 alloc=1666504
+    pipeline_file_test.go:66: LR759 mode=plain rep=2 arm=0 logical=84152320 chunks=658 elapsed_ns=90792887 cpu_ns=91176000 alloc=615096
+    pipeline_file_test.go:66: LR759 mode=plain rep=2 arm=1 logical=84152320 chunks=658 elapsed_ns=92017716 cpu_ns=92890000 alloc=90784
+    pipeline_file_test.go:66: LR759 mode=plain rep=3 arm=3 logical=84152320 chunks=658 elapsed_ns=67363740 cpu_ns=108635000 alloc=1141256
+    pipeline_file_test.go:66: LR759 mode=plain rep=3 arm=4 logical=84152320 chunks=658 elapsed_ns=58739339 cpu_ns=107016000 alloc=1666616
+    pipeline_file_test.go:66: LR759 mode=plain rep=3 arm=0 logical=84152320 chunks=658 elapsed_ns=99522435 cpu_ns=100111000 alloc=615096
+    pipeline_file_test.go:66: LR759 mode=plain rep=3 arm=1 logical=84152320 chunks=658 elapsed_ns=89372134 cpu_ns=90225000 alloc=615096
+    pipeline_file_test.go:66: LR759 mode=plain rep=3 arm=2 logical=84152320 chunks=658 elapsed_ns=61760575 cpu_ns=105881000 alloc=616008
+    pipeline_file_test.go:66: LR759 mode=plain rep=4 arm=4 logical=84152320 chunks=658 elapsed_ns=60322054 cpu_ns=110080000 alloc=1666504
+    pipeline_file_test.go:66: LR759 mode=plain rep=4 arm=0 logical=84152320 chunks=658 elapsed_ns=93138782 cpu_ns=93752000 alloc=615096
+    pipeline_file_test.go:66: LR759 mode=plain rep=4 arm=1 logical=84152320 chunks=658 elapsed_ns=89511813 cpu_ns=90433000 alloc=615112
+    pipeline_file_test.go:66: LR759 mode=plain rep=4 arm=2 logical=84152320 chunks=658 elapsed_ns=73790398 cpu_ns=126590000 alloc=616488
+    pipeline_file_test.go:66: LR759 mode=plain rep=4 arm=3 logical=84152320 chunks=658 elapsed_ns=65333399 cpu_ns=113686000 alloc=1142104
+--- PASS: TestLR759File (2.21s)
+PASS
+ok  	command-line-arguments	2.221s
