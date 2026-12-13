@@ -1,0 +1,54 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA2712SequenceReuse/2048/false/stock-2         	    2547	     56465 ns/op	   76395 B/op	      41 allocs/op
+BenchmarkMA2712SequenceReuse/2048/false/stock-2         	    2180	     54821 ns/op	   76392 B/op	      41 allocs/op
+BenchmarkMA2712SequenceReuse/2048/false/stock-2         	    2371	    132747 ns/op	   76394 B/op	      41 allocs/op
+BenchmarkMA2712SequenceReuse/2048/false/stock-2         	    2432	     67063 ns/op	   76392 B/op	      41 allocs/op
+BenchmarkMA2712SequenceReuse/2048/false/reuse-2         	    2664	     57759 ns/op	   68200 B/op	      40 allocs/op
+BenchmarkMA2712SequenceReuse/2048/false/reuse-2         	    2718	     48234 ns/op	   68200 B/op	      40 allocs/op
+BenchmarkMA2712SequenceReuse/2048/false/reuse-2         	    3162	     49174 ns/op	   68200 B/op	      40 allocs/op
+BenchmarkMA2712SequenceReuse/2048/false/reuse-2         	    2980	     52128 ns/op	   68200 B/op	      40 allocs/op
+BenchmarkMA2712SequenceReuse/2048/true/stock-2          	     381	    357404 ns/op	  147115 B/op	      49 allocs/op
+BenchmarkMA2712SequenceReuse/2048/true/stock-2          	     392	    364883 ns/op	  147117 B/op	      49 allocs/op
+BenchmarkMA2712SequenceReuse/2048/true/stock-2          	     366	    359247 ns/op	  147112 B/op	      49 allocs/op
+BenchmarkMA2712SequenceReuse/2048/true/stock-2          	     400	    370902 ns/op	  147112 B/op	      49 allocs/op
+BenchmarkMA2712SequenceReuse/2048/true/reuse-2          	     412	    344066 ns/op	  122536 B/op	      48 allocs/op
+BenchmarkMA2712SequenceReuse/2048/true/reuse-2          	     366	   1051864 ns/op	  122536 B/op	      48 allocs/op
+BenchmarkMA2712SequenceReuse/2048/true/reuse-2          	     312	    407512 ns/op	  122538 B/op	      48 allocs/op
+BenchmarkMA2712SequenceReuse/2048/true/reuse-2          	     427	    354844 ns/op	  122537 B/op	      48 allocs/op
+BenchmarkMA2712SequenceReuse/65536/false/stock-2        	      73	   1958810 ns/op	 3397781 B/op	      66 allocs/op
+BenchmarkMA2712SequenceReuse/65536/false/stock-2        	      80	   1708239 ns/op	 3397742 B/op	      66 allocs/op
+BenchmarkMA2712SequenceReuse/65536/false/stock-2        	      85	   1702422 ns/op	 3397741 B/op	      66 allocs/op
+BenchmarkMA2712SequenceReuse/65536/false/stock-2        	      73	   1713410 ns/op	 3397742 B/op	      66 allocs/op
+BenchmarkMA2712SequenceReuse/65536/false/reuse-2        	      79	   1635433 ns/op	 3135597 B/op	      65 allocs/op
+BenchmarkMA2712SequenceReuse/65536/false/reuse-2        	      82	   1838109 ns/op	 3135597 B/op	      65 allocs/op
+BenchmarkMA2712SequenceReuse/65536/false/reuse-2        	      76	   1756855 ns/op	 3135597 B/op	      65 allocs/op
+BenchmarkMA2712SequenceReuse/65536/false/reuse-2        	      56	   7859260 ns/op	 3135597 B/op	      65 allocs/op
+BenchmarkMA2712SequenceReuse/65536/true/stock-2         	       9	  14045809 ns/op	 5499054 B/op	      73 allocs/op
+BenchmarkMA2712SequenceReuse/65536/true/stock-2         	      10	  16332799 ns/op	 5499056 B/op	      73 allocs/op
+BenchmarkMA2712SequenceReuse/65536/true/stock-2         	       9	  13791847 ns/op	 5499056 B/op	      73 allocs/op
+BenchmarkMA2712SequenceReuse/65536/true/stock-2         	      12	  12092462 ns/op	 5499056 B/op	      73 allocs/op
+BenchmarkMA2712SequenceReuse/65536/true/reuse-2         	      10	  11896932 ns/op	 4712620 B/op	      72 allocs/op
+BenchmarkMA2712SequenceReuse/65536/true/reuse-2         	      12	  14736639 ns/op	 4712624 B/op	      72 allocs/op
+BenchmarkMA2712SequenceReuse/65536/true/reuse-2         	      10	  12032647 ns/op	 4712624 B/op	      72 allocs/op
+BenchmarkMA2712SequenceReuse/65536/true/reuse-2         	      10	  13355771 ns/op	 4712624 B/op	      72 allocs/op
+BenchmarkMA2712SequenceReuse/131072/false/stock-2       	       1	 196038979 ns/op	 7149680 B/op	      72 allocs/op
+BenchmarkMA2712SequenceReuse/131072/false/stock-2       	      30	   4571633 ns/op	 7149685 B/op	      72 allocs/op
+BenchmarkMA2712SequenceReuse/131072/false/stock-2       	      37	   3786173 ns/op	 7149679 B/op	      72 allocs/op
+BenchmarkMA2712SequenceReuse/131072/false/stock-2       	      34	   3792099 ns/op	 7149684 B/op	      72 allocs/op
+BenchmarkMA2712SequenceReuse/131072/false/reuse-2       	      36	   3593005 ns/op	 6625390 B/op	      71 allocs/op
+BenchmarkMA2712SequenceReuse/131072/false/reuse-2       	      31	   3764579 ns/op	 6625390 B/op	      71 allocs/op
+BenchmarkMA2712SequenceReuse/131072/false/reuse-2       	      31	   4085326 ns/op	 6625390 B/op	      71 allocs/op
+BenchmarkMA2712SequenceReuse/131072/false/reuse-2       	      38	   3385516 ns/op	 6625391 B/op	      71 allocs/op
+BenchmarkMA2712SequenceReuse/131072/true/stock-2        	       5	  24004120 ns/op	11348144 B/op	      79 allocs/op
+BenchmarkMA2712SequenceReuse/131072/true/stock-2        	       5	  24562709 ns/op	11348144 B/op	      79 allocs/op
+BenchmarkMA2712SequenceReuse/131072/true/stock-2        	       5	  76516576 ns/op	11348144 B/op	      79 allocs/op
+BenchmarkMA2712SequenceReuse/131072/true/stock-2        	       5	  27384596 ns/op	11348144 B/op	      79 allocs/op
+BenchmarkMA2712SequenceReuse/131072/true/reuse-2        	       5	  25903256 ns/op	 9775280 B/op	      78 allocs/op
+BenchmarkMA2712SequenceReuse/131072/true/reuse-2        	       6	  24084221 ns/op	 9775280 B/op	      78 allocs/op
+BenchmarkMA2712SequenceReuse/131072/true/reuse-2        	       5	  25463275 ns/op	 9775280 B/op	      78 allocs/op
+BenchmarkMA2712SequenceReuse/131072/true/reuse-2        	       6	  24230064 ns/op	 9775280 B/op	      78 allocs/op
+PASS
+ok  	zeros3	11.218s

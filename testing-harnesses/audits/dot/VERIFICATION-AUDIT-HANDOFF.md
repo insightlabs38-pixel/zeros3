@@ -16,6 +16,11 @@ Patch only the matching blobs; none of this changes an owner branch.
   entries. The smaller timing control is slower; don't call it a
   uniform speedup. Refresh the source stamp when composing it.
 
+- [MA2712](ma2712/README.md) saves one 4-byte-per-reference planner
+  array, with exact schedules and scratch contents. Controlled 393,216
+  references allocate 1.57 MB less in the shared case. Timing is mixed
+  on small controls; this is a planner memory change.
+
 ## Scheduling is separate
 
 - [LR790](lr790/README.md): normal curl/CMake release pairs tie;

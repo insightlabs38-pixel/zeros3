@@ -1,0 +1,68 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -40128,7 +40128,6 @@
+ 		}
+ 	}
+ 	p := &wholePlan{seqM: make([]uint32, 0, nrefs), seqR: make([]int32, 0, nrefs)}
+-	seqC := make([]uint32, 0, nrefs)
+ 	type cur struct {
+ 		off int64
+ 		j   int32
+@@ -40165,7 +40164,7 @@
+ 			m := &ms[c.j]
+ 			ci := m.refs[c.i]
+ 			p.seqM = append(p.seqM, uint32(c.j))
+-			seqC = append(seqC, ci)
++			p.seqR = append(p.seqR, int32(ci))
+ 			c.off += tbl.lens[ci]
+ 			if c.i++; int(c.i) == len(m.refs) {
+ 				h[0] = h[len(h)-1]
+@@ -40176,21 +40175,21 @@
+ 	}
+ 	// next use of the same chunk, for each reference
+ 	const never = math.MaxInt32
+-	next := make([]int32, len(seqC))
++	next := make([]int32, len(p.seqR))
+ 	last := scratch // last position of each chunk, from the end
+-	for _, c := range seqC {
+-		last[c] = never
++	for _, c := range p.seqR {
++		last[uint32(c)] = never
+ 	}
+-	for q := len(seqC) - 1; q >= 0; q-- {
+-		c := seqC[q]
++	for q := len(p.seqR) - 1; q >= 0; q-- {
++		c := uint32(p.seqR[q])
+ 		next[q] = last[c]
+ 		last[c] = int32(q)
+ 	}
+ 	// Belady's MIN with a byte budget: keep a read's bytes while its next use is
+ 	// among the nearest; evict the farthest next use first.
+ 	kept := scratch // reuse: read kept for each chunk, or -1
+-	for _, c := range seqC {
+-		kept[c] = -1
++	for _, c := range p.seqR {
++		kept[uint32(c)] = -1
+ 	}
+ 	defer func() {
+ 		for _, c := range p.reads {
+@@ -40200,14 +40199,17 @@
+ 	keptNext := make(map[uint32]int32)
+ 	var far wholeFar
+ 	var used int64
+-	for q, c := range seqC {
++	// Until a slot is assigned its final read number, it holds the
++	// digest index. All later slots are untouched during this pass.
++	for q, c0 := range p.seqR {
++		c := uint32(c0)
+ 		r := kept[c]
+ 		if r < 0 {
+ 			r = int32(len(p.reads))
+ 			p.reads = append(p.reads, c)
+ 			p.uses = append(p.uses, 0)
+ 		}
+-		p.seqR = append(p.seqR, r)
++		p.seqR[q] = r
+ 		p.uses[r]++
+ 		nu := next[q]
+ 		switch {
