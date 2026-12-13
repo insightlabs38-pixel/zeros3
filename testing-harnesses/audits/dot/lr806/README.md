@@ -1,31 +1,34 @@
-# LR806: Exact copy-budget selection gives little beyond greedy here
+# LR806: lossless metadata compression on actual raw packs
 
-Using the native-priced tar and member-tree traces from curl and
-libarchive, compare the model's greedy least-live-ratio pack selector
-with exact per-epoch reclaimed bytes under a live-copy byte cap. Both
-use identical 50% eligibility, pack geometry and open-head bounds.
-Fully dead packs need no copy budget. The solver discards dominated
-weight/gain states and falls back to greedy above 4,096 states, with
-deterministic ties and no future information.
+[Git pack indexes](https://git-scm.com/docs/pack-format) separate smaller
+common offsets from overflow offsets. [RocksDB format v4](https://rocksdb.org/blog/2019/03/08/format-version-4.html)
+derives contiguous index handles between restart points. Its [2026
+interpolation work](https://rocksdb.org/blog/2026/05/04/interpolation-search.html)
+also illustrates that cheaper space and faster lookup are independent.
+ZeroS3 already uses contiguous record payloads; full chunk hashes still
+have to survive every candidate.
 
-| Check | Result |
-|---|---:|
-| Independent brute-force cases | 200 exact |
-| Replay pairs / modeled decisions | 144 / 411 |
-| Improved local decisions / changed final footprints | 6 / 6 |
-| Largest additional final reclaimed bytes | 31,385 |
-| Largest observed frontier / fallbacks | 8 / 0 |
+Read 34 native V2 files without modifying them. Validate the body digest,
+index/footer CRCs and every record header first. All 395,073 canonical
+index rows round-tripped byte for byte through fixed compact rows and a
+32-row anchored layout. Also price 32-row DEFLATE frames (directory,
+check and raw-fallback flag charged) and a nonrandom-access whole index.
 
-Only three changed pairs improved final footprint without increasing
-write, peak or pack-touch costs; some ordinary FIFO/fixed rows coincide.
-The largest local gap was 32,010 bytes, and no libarchive or 4 MiB
-case changed final footprint. This does not justify a selector change on
-these histories. The comparison is to the experimental ratio model,
-not ZeroS3's source-pack-count rule or a global trajectory optimum.
+| Actual native cohort | Full pack bytes | 43-byte fixed | Anchored | Framed DEFLATE | Whole-index control |
+|---|---:|---:|---:|---:|---:|
+| Archive-derived 64-byte chunks | 17,304,064 | −6.82% | −9.66% | −10.78% | −12.72% |
+| MA2498 small-object native fixture | 55,824,299 | −4.26% | −6.03% | −6.18% | −7.54% |
 
-[HATS, FAST '26](https://www.usenix.org/system/files/fast26-ren.pdf) shows
-why background reclaim must be evaluated with foreground interference;
-this replay tests no request latency. [DisCoGC, FAST '26](https://www.usenix.org/system/files/fast26-bian.pdf)
-targets dead ranges without rewriting live data. ZeroS3's existing
-pack body digest prevents mutating old pack bytes in place. LR804's
-separate read-only block estimate is an upper bound, not a discard path.
+Percentages are byte accounting against complete native files, not new
+files written or ext4 allocations. All files were raw V2. For ordinary
+uncoded CDC records at 16 KiB or larger, even saving ~13 bytes per row is
+under 0.1% before other overhead. Do not generalize the tiny-record
+result or replace the current format. A real format change would
+change pack IDs and need feature fencing, remote/stub and decoder
+coverage, range economics, and physical allocation after repack.
+[MA2835](../ma2835/PLAN.md) first prices exact cached ordinal/scan cost.
+
+Reproduce the tiny cohort with MA2815's hash-checked MA2777 fixture;
+the other two files come from the native MA2498 fixture. JSON records
+every input's complete SHA-256, version, row count and pricing. The script
+takes the cohort label followed by read-only pack paths.
