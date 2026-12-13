@@ -11,10 +11,11 @@ These are independent patches and studies, not a merged AG bundle.
   preserving only deciding frames. Allocation fell 66% on sparse
   and 30% on denser victims, all 12 identical, qualified separately.
   Heap delta was sampled just before append, not whole-process peak.
-- A native small-record fixture saw zero-dead groups repeatedly
-  rewritten because the denominator included seal/index overhead.
-  MA2750 is testing the default group size and growth/tomb controls
-  before recommending an exact narrower guard.
+- [MA2750](ma2750/README.md) confirmed unnecessary rewriting
+  at the default 1 MiB size: 15.7 MB copied across three all-live
+  passes at stock versus zero with the full-group guard. Growth
+  regrouping and real retirement still occur with the same final
+  layout and exact records; standalone qualification follows.
 - [LR811](lr811/README.md) confirms that consecutive repetitions of an
   older group ID are not consumed by the tomb proof. Slice capacity
   98.3 KB→3.50 KB on key-local bursts, to 24.6 KB on stripes,
