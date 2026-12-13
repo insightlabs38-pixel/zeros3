@@ -21,3 +21,5 @@ cells, with independent deep replay and exact file IDs. Any next clean
 artifact should keep the expected-index helper out of the raw dispatch
 and independently bracket the raw controls before claiming a win.
 [Paired log](raw/paired.log.gz) · [summary](raw/summary.json).
+
+[Caller scope](../PACK-THRESHOLD-SCOPE.md) also rules out this guard for ordinary non-holding CDC PUTs. Target a demonstrated eligible lifecycle before revisiting it.

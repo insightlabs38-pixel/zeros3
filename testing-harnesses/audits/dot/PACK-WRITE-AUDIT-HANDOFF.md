@@ -3,6 +3,9 @@
 Read-only base engine: `fdb3c553890488ad1c9da2f38c94a96513e60944`.
 Audit artifacts only; no pack format or persisted byte changes.
 
+[Caller scope](PACK-THRESHOLD-SCOPE.md) distinguishes dense audit fixtures
+from ordinary CDC PUTs, which cannot enter the 8,192-row writer guard.
+
 ## Ordinary pack construction
 
 - [MA2806](ma2806/README.md): isolate the index + footer stage;
