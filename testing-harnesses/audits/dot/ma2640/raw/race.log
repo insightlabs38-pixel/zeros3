@@ -1,0 +1,19 @@
+=== RUN   TestMA2640SignedPlainSpoolFallback
+=== RUN   TestMA2640SignedPlainSpoolFallback/stock
+    ma2640_test.go:85: MA2640 mode=stock size=12988399 puts=1 staged=0 exact_digest=5f5ec0f2ca66b77bbf283279d2970b8dcf80d0423add634a9046f193aaf286ef
+=== RUN   TestMA2640SignedPlainSpoolFallback/staged
+    ma2640_test.go:85: MA2640 mode=staged size=12988399 puts=1 staged=12988399 exact_digest=5f5ec0f2ca66b77bbf283279d2970b8dcf80d0423add634a9046f193aaf286ef
+=== RUN   TestMA2640SignedPlainSpoolFallback/empty
+    ma2640_test.go:85: MA2640 mode=empty size=0 puts=1 staged=0 exact_digest=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+=== RUN   TestMA2640SignedPlainSpoolFallback/failed_put
+    ma2640_test.go:85: MA2640 mode=failed_put size=12988399 puts=1 staged=12988399 exact_digest=5f5ec0f2ca66b77bbf283279d2970b8dcf80d0423add634a9046f193aaf286ef
+=== RUN   TestMA2640SignedPlainSpoolFallback/failed_spool
+    ma2640_test.go:85: MA2640 mode=failed_spool size=12988399 puts=0 staged=0 exact_digest=5f5ec0f2ca66b77bbf283279d2970b8dcf80d0423add634a9046f193aaf286ef
+--- PASS: TestMA2640SignedPlainSpoolFallback (2.11s)
+    --- PASS: TestMA2640SignedPlainSpoolFallback/stock (1.00s)
+    --- PASS: TestMA2640SignedPlainSpoolFallback/staged (0.50s)
+    --- PASS: TestMA2640SignedPlainSpoolFallback/empty (0.00s)
+    --- PASS: TestMA2640SignedPlainSpoolFallback/failed_put (0.55s)
+    --- PASS: TestMA2640SignedPlainSpoolFallback/failed_spool (0.02s)
+PASS
+ok  	zeros3	3.153s

@@ -1,0 +1,131 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -59928,16 +59928,18 @@
+ // tests can inject an httptest.Server's client and a captured buffer;
+ // CLI use (runSync) leaves them at http.DefaultClient and os.Stdout.
+ type syncClientConfig struct {
+-	LocalPath   string
+-	Endpoint    string
+-	Bucket      string
+-	Key         string
+-	Creds       Credentials
+-	Region      string
+-	ContentType string
+-	Metadata    map[string]string
+-	HTTPClient  *http.Client
+-	Out         io.Writer
++	// Audit-only opt-in. The public CLI continues its current default.
++	spoolPlainFallback bool
++	LocalPath          string
++	Endpoint           string
++	Bucket             string
++	Key                string
++	Creds              Credentials
++	Region             string
++	ContentType        string
++	Metadata           map[string]string
++	HTTPClient         *http.Client
++	Out                io.Writer
+ 
+ 	// Workers bounds how many of this operation's independent missing-
+ 	// chunk transfers may run concurrently. Zero means "use
+@@ -60824,20 +60826,72 @@
+ 	}
+ }
+ 
++// stagePlainPut creates one immutable, seekable request body. A retry
++// or redirect reads the captured bytes, not a reopened source path.
++func stagePlainPut(path string) (file *os.File, n int64, sum [32]byte, err error) {
++	in, err := os.Open(path)
++	if err != nil {
++		return nil, 0, sum, err
++	}
++	defer in.Close()
++	f, err := os.CreateTemp("", "zeros3-sync-plain-*.tmp")
++	if err != nil {
++		return nil, 0, sum, err
++	}
++	ok := false
++	defer func() {
++		if !ok {
++			f.Close()
++			os.Remove(f.Name())
++		}
++	}()
++	h := sha256.New()
++	n, err = io.CopyBuffer(io.MultiWriter(f, h), struct{ io.Reader }{in}, make([]byte, 128<<10))
++	if err != nil {
++		return nil, 0, sum, err
++	}
++	copy(sum[:], h.Sum(nil))
++	ok = true
++	return f, n, sum, nil
++}
++
+ // doPlainPutFallback is B5's non-ZeroS3 behavior: an ordinary,
+ // whole-object PutObject, sent only after discovery has already failed --
+ // never a proprietary chunk-upload/negotiate/commit request against an
+ // endpoint that never proved it understands them.
+ func doPlainPutFallback(cfg syncClientConfig) (syncStats, error) {
+-	data, err := os.ReadFile(cfg.LocalPath)
+-	if err != nil {
+-		return syncStats{}, fmt.Errorf("sync: %w", err)
++	var bodyReader io.Reader
++	var openBody func() (io.ReadCloser, error)
++	var length int64
++	var digest [32]byte
++	if cfg.spoolPlainFallback {
++		f, n, sum, err := stagePlainPut(cfg.LocalPath)
++		if err != nil {
++			return syncStats{}, fmt.Errorf("sync: staging fallback PUT: %w", err)
++		}
++		defer os.Remove(f.Name())
++		defer f.Close()
++		length, digest = n, sum
++		openBody = func() (io.ReadCloser, error) {
++			if n == 0 {
++				return http.NoBody, nil
++			}
++			return io.NopCloser(io.NewSectionReader(f, 0, n)), nil
++		}
++		bodyReader, _ = openBody()
++	} else {
++		data, err := os.ReadFile(cfg.LocalPath)
++		if err != nil {
++			return syncStats{}, fmt.Errorf("sync: %w", err)
++		}
++		length, digest = int64(len(data)), sha256.Sum256(data)
++		bodyReader = bytes.NewReader(data)
+ 	}
+ 	contentType := cfg.ContentType
+ 	if contentType == "" {
+ 		contentType = "application/octet-stream"
+ 	}
+-	req, err := http.NewRequest(http.MethodPut, strings.TrimRight(cfg.Endpoint, "/")+syncObjectPath(cfg.Bucket, cfg.Key), bytes.NewReader(data))
++	req, err := http.NewRequest(http.MethodPut, strings.TrimRight(cfg.Endpoint, "/")+syncObjectPath(cfg.Bucket, cfg.Key), bodyReader)
+ 	if err != nil {
+ 		return syncStats{}, err
+ 	}
+@@ -60845,8 +60899,11 @@
+ 	for k, v := range cfg.Metadata {
+ 		req.Header.Set("x-amz-meta-"+k, v)
+ 	}
+-	sum := sha256.Sum256(data)
+-	if err := signSigV4Request(req, cfg.Creds, cfg.Region, hex.EncodeToString(sum[:]), time.Now()); err != nil {
++	if openBody != nil {
++		req.ContentLength = length
++		req.GetBody = openBody
++	}
++	if err := signSigV4Request(req, cfg.Creds, cfg.Region, hex.EncodeToString(digest[:]), time.Now()); err != nil {
+ 		return syncStats{}, err
+ 	}
+ 	resp, err := cfg.client().Do(req)
+@@ -60859,7 +60916,7 @@
+ 	if resp.StatusCode != http.StatusOK {
+ 		return syncStats{}, fmt.Errorf("fallback PutObject failed: status %d: %s", resp.StatusCode, body)
+ 	}
+-	stats := syncStats{LogicalBytes: int64(len(data)), UploadedBytes: int64(len(data)), FellBackToPlainPut: true}
++	stats := syncStats{LogicalBytes: length, UploadedBytes: length, FellBackToPlainPut: true}
+ 	if cfg.Out != nil {
+ 		printSyncStats(cfg.Out, stats)
+ 	}
