@@ -1,0 +1,31 @@
+=== RUN   TestMA2526DescribeLinkDomains
+=== RUN   TestMA2526DescribeLinkDomains/curl-8.24.0
+    ma2526_test.go:69: MA2526 lane=curl-8.24.0 mode=local rep=0 ns=9283353 source=187991 dest=188111 unchanged=24
+    ma2526_test.go:69: MA2526 lane=curl-8.24.0 mode=separate rep=0 ns=44369149 source=187991 dest=188111 unchanged=24
+    ma2526_test.go:69: MA2526 lane=curl-8.24.0 mode=shared rep=0 ns=77521569 source=187991 dest=188111 unchanged=24
+    ma2526_test.go:69: MA2526 lane=curl-8.24.0 mode=destination rep=0 ns=42494755 source=187991 dest=188111 unchanged=24
+    ma2526_test.go:69: MA2526 lane=curl-8.24.0 mode=separate rep=1 ns=41905342 source=187991 dest=188111 unchanged=24
+    ma2526_test.go:69: MA2526 lane=curl-8.24.0 mode=shared rep=1 ns=78937537 source=187991 dest=188111 unchanged=24
+    ma2526_test.go:69: MA2526 lane=curl-8.24.0 mode=destination rep=1 ns=105921809 source=187991 dest=188111 unchanged=24
+    ma2526_test.go:69: MA2526 lane=curl-8.24.0 mode=local rep=1 ns=140748200 source=187991 dest=188111 unchanged=24
+    ma2526_test.go:69: MA2526 lane=curl-8.24.0 mode=shared rep=2 ns=109973823 source=187991 dest=188111 unchanged=24
+    ma2526_test.go:69: MA2526 lane=curl-8.24.0 mode=destination rep=2 ns=47470702 source=187991 dest=188111 unchanged=24
+    ma2526_test.go:69: MA2526 lane=curl-8.24.0 mode=local rep=2 ns=8522074 source=187991 dest=188111 unchanged=24
+    ma2526_test.go:69: MA2526 lane=curl-8.24.0 mode=separate rep=2 ns=42495239 source=187991 dest=188111 unchanged=24
+=== RUN   TestMA2526DescribeLinkDomains/cmake-4.3.6
+    ma2526_test.go:69: MA2526 lane=cmake-4.3.6 mode=local rep=0 ns=12475852 source=422975 dest=423095 unchanged=24
+    ma2526_test.go:69: MA2526 lane=cmake-4.3.6 mode=separate rep=0 ns=90751895 source=422975 dest=423095 unchanged=24
+    ma2526_test.go:69: MA2526 lane=cmake-4.3.6 mode=shared rep=0 ns=174331473 source=422975 dest=423095 unchanged=24
+    ma2526_test.go:69: MA2526 lane=cmake-4.3.6 mode=destination rep=0 ns=90515617 source=422975 dest=423095 unchanged=24
+    ma2526_test.go:69: MA2526 lane=cmake-4.3.6 mode=separate rep=1 ns=162103993 source=422975 dest=423095 unchanged=24
+    ma2526_test.go:69: MA2526 lane=cmake-4.3.6 mode=shared rep=1 ns=197903116 source=422975 dest=423095 unchanged=24
+    ma2526_test.go:69: MA2526 lane=cmake-4.3.6 mode=destination rep=1 ns=100087226 source=422975 dest=423095 unchanged=24
+    ma2526_test.go:69: MA2526 lane=cmake-4.3.6 mode=local rep=1 ns=11611513 source=422975 dest=423095 unchanged=24
+    ma2526_test.go:69: MA2526 lane=cmake-4.3.6 mode=shared rep=2 ns=170395281 source=422975 dest=423095 unchanged=24
+    ma2526_test.go:69: MA2526 lane=cmake-4.3.6 mode=destination rep=2 ns=90977658 source=422975 dest=423095 unchanged=24
+    ma2526_test.go:69: MA2526 lane=cmake-4.3.6 mode=local rep=2 ns=10250410 source=422975 dest=423095 unchanged=24
+    ma2526_test.go:69: MA2526 lane=cmake-4.3.6 mode=separate rep=2 ns=92175161 source=422975 dest=423095 unchanged=24
+--- PASS: TestMA2526DescribeLinkDomains (4.94s)
+    --- PASS: TestMA2526DescribeLinkDomains/curl-8.24.0 (1.61s)
+    --- PASS: TestMA2526DescribeLinkDomains/cmake-4.3.6 (3.33s)
+PASS
