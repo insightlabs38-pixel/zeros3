@@ -1,0 +1,52 @@
+=== RUN   TestMA2509Method
+    frame_test.go:181: MA2509 row lane=small-files refs=8 rep=0 arm=0 wire=63191 ns=158406 bytes=70211 allocs=259
+    frame_test.go:181: MA2509 row lane=small-files refs=8 rep=0 arm=1 wire=63191 ns=156955 bytes=70133 allocs=259
+    frame_test.go:181: MA2509 row lane=small-files refs=8 rep=0 arm=2 wire=63191 ns=126068 bytes=119578 allocs=450
+    frame_test.go:181: MA2509 row lane=small-files refs=8 rep=1 arm=1 wire=63191 ns=164589 bytes=70185 allocs=259
+    frame_test.go:181: MA2509 row lane=small-files refs=8 rep=1 arm=2 wire=63191 ns=129470 bytes=119578 allocs=450
+    frame_test.go:181: MA2509 row lane=small-files refs=8 rep=1 arm=0 wire=63191 ns=156063 bytes=70148 allocs=259
+    frame_test.go:181: MA2509 row lane=small-files refs=8 rep=2 arm=2 wire=63191 ns=234025 bytes=119584 allocs=450
+    frame_test.go:181: MA2509 row lane=small-files refs=8 rep=2 arm=0 wire=63191 ns=1311186 bytes=72121 allocs=259
+    frame_test.go:181: MA2509 row lane=small-files refs=8 rep=2 arm=1 wire=63191 ns=440741 bytes=69707 allocs=259
+    frame_test.go:181: MA2509 row lane=small-files refs=8 rep=3 arm=0 wire=63191 ns=173285 bytes=70216 allocs=259
+    frame_test.go:181: MA2509 row lane=small-files refs=8 rep=3 arm=1 wire=63191 ns=160159 bytes=69706 allocs=259
+    frame_test.go:181: MA2509 row lane=small-files refs=8 rep=3 arm=2 wire=63191 ns=130550 bytes=119579 allocs=450
+    frame_test.go:181: MA2509 row lane=mixed refs=128 rep=0 arm=0 wire=194087 ns=410508 bytes=205874 allocs=67
+    frame_test.go:181: MA2509 row lane=mixed refs=128 rep=0 arm=1 wire=194087 ns=403008 bytes=201662 allocs=67
+    frame_test.go:181: MA2509 row lane=mixed refs=128 rep=0 arm=2 wire=194087 ns=171021 bytes=216252 allocs=114
+    frame_test.go:181: MA2509 row lane=mixed refs=128 rep=1 arm=1 wire=194087 ns=361080 bytes=201083 allocs=67
+    frame_test.go:181: MA2509 row lane=mixed refs=128 rep=1 arm=2 wire=194087 ns=133248 bytes=216239 allocs=114
+    frame_test.go:181: MA2509 row lane=mixed refs=128 rep=1 arm=0 wire=194087 ns=369123 bytes=204583 allocs=67
+    frame_test.go:181: MA2509 row lane=mixed refs=128 rep=2 arm=2 wire=194087 ns=126950 bytes=216238 allocs=114
+    frame_test.go:181: MA2509 row lane=mixed refs=128 rep=2 arm=0 wire=194087 ns=366449 bytes=204291 allocs=67
+    frame_test.go:181: MA2509 row lane=mixed refs=128 rep=2 arm=1 wire=194087 ns=394253 bytes=197749 allocs=67
+    frame_test.go:181: MA2509 row lane=mixed refs=128 rep=3 arm=0 wire=194087 ns=371315 bytes=201499 allocs=67
+    frame_test.go:181: MA2509 row lane=mixed refs=128 rep=3 arm=1 wire=194087 ns=369434 bytes=197729 allocs=67
+    frame_test.go:181: MA2509 row lane=mixed refs=128 rep=3 arm=2 wire=194087 ns=155907 bytes=216245 allocs=114
+    frame_test.go:181: MA2509 row lane=large refs=4096 rep=0 arm=0 wire=3043295 ns=16303476 bytes=5846989 allocs=44
+    frame_test.go:181: MA2509 row lane=large refs=4096 rep=0 arm=1 wire=3043295 ns=6801788 bytes=3048155 allocs=36
+    frame_test.go:181: MA2509 row lane=large refs=4096 rep=0 arm=2 wire=3043295 ns=1729075 bytes=3192754 allocs=60
+    frame_test.go:181: MA2509 row lane=large refs=4096 rep=1 arm=1 wire=3043295 ns=7822312 bytes=4447637 allocs=40
+    frame_test.go:181: MA2509 row lane=large refs=4096 rep=1 arm=2 wire=3043295 ns=1455142 bytes=3192890 allocs=61
+    frame_test.go:181: MA2509 row lane=large refs=4096 rep=1 arm=0 wire=3043295 ns=51564132 bytes=19841988 allocs=90
+    frame_test.go:181: MA2509 row lane=large refs=4096 rep=2 arm=2 wire=3043295 ns=11024968 bytes=3193171 allocs=64
+    frame_test.go:181: MA2509 row lane=large refs=4096 rep=2 arm=0 wire=3043295 ns=113485142 bytes=19842248 allocs=94
+    frame_test.go:181: MA2509 row lane=large refs=4096 rep=2 arm=1 wire=3043295 ns=64471026 bytes=3048428 allocs=39
+    frame_test.go:181: MA2509 row lane=large refs=4096 rep=3 arm=0 wire=3043295 ns=28800406 bytes=8646264 allocs=56
+    frame_test.go:181: MA2509 row lane=large refs=4096 rep=3 arm=1 wire=3043295 ns=7778122 bytes=3048200 allocs=36
+    frame_test.go:181: MA2509 row lane=large refs=4096 rep=3 arm=2 wire=3043295 ns=1545500 bytes=3192883 allocs=61
+    frame_test.go:181: MA2509 row lane=release refs=658 rep=0 arm=0 wire=247163 ns=458948 bytes=259868 allocs=19
+    frame_test.go:181: MA2509 row lane=release refs=658 rep=0 arm=1 wire=247163 ns=457987 bytes=265314 allocs=19
+    frame_test.go:181: MA2509 row lane=release refs=658 rep=0 arm=2 wire=247163 ns=256503 bytes=265090 allocs=30
+    frame_test.go:181: MA2509 row lane=release refs=658 rep=1 arm=1 wire=247163 ns=545004 bytes=266627 allocs=19
+    frame_test.go:181: MA2509 row lane=release refs=658 rep=1 arm=2 wire=247163 ns=230209 bytes=265072 allocs=30
+    frame_test.go:181: MA2509 row lane=release refs=658 rep=1 arm=0 wire=247163 ns=504165 bytes=266688 allocs=19
+    frame_test.go:181: MA2509 row lane=release refs=658 rep=2 arm=2 wire=247163 ns=240569 bytes=265074 allocs=30
+    frame_test.go:181: MA2509 row lane=release refs=658 rep=2 arm=0 wire=247163 ns=513847 bytes=260763 allocs=19
+    frame_test.go:181: MA2509 row lane=release refs=658 rep=2 arm=1 wire=247163 ns=473391 bytes=259739 allocs=19
+    frame_test.go:181: MA2509 row lane=release refs=658 rep=3 arm=0 wire=247163 ns=493663 bytes=260471 allocs=19
+    frame_test.go:181: MA2509 row lane=release refs=658 rep=3 arm=1 wire=247163 ns=518776 bytes=254320 allocs=19
+    frame_test.go:181: MA2509 row lane=release refs=658 rep=3 arm=2 wire=247163 ns=234140 bytes=265086 allocs=30
+--- PASS: TestMA2509Method (5.03s)
+PASS
+ok  	command-line-arguments	5.031s

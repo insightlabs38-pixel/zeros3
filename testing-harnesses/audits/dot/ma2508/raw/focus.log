@@ -1,0 +1,70 @@
+=== RUN   TestMA2483CleanWarmAndColdPrefetch
+2026/12/12 19:45:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 19:45:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 19:45:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 19:45:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 19:45:01 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2483_test.go:43: MA2483 method rep=0 mode=2 ns=589928 bytes=131072 allocs=4096
+    ma2483_test.go:50: MA2483 full rep=0 mode=2 ns=22445823 gets=36 bytes=4465871
+    ma2483_test.go:43: MA2483 method rep=1 mode=2 ns=680864 bytes=131072 allocs=4096
+    ma2483_test.go:50: MA2483 full rep=1 mode=2 ns=11753381 gets=36 bytes=4465871
+--- PASS: TestMA2483CleanWarmAndColdPrefetch (0.16s)
+=== RUN   TestMA2484CleanMixedRootProof
+--- PASS: TestMA2484CleanMixedRootProof (0.03s)
+=== RUN   TestMA2491LargeSignedCommitExactEncoding
+--- PASS: TestMA2491LargeSignedCommitExactEncoding (0.12s)
+=== RUN   TestDF86DirSyncWindowsMatchPerFile
+--- PASS: TestDF86DirSyncWindowsMatchPerFile (0.17s)
+=== RUN   TestDF86DirSyncSharedFailureFallsBackPerFile
+=== RUN   TestDF86DirSyncSharedFailureFallsBackPerFile/v3/describe
+=== RUN   TestDF86DirSyncSharedFailureFallsBackPerFile/v2/negotiate
+=== RUN   TestDF86DirSyncSharedFailureFallsBackPerFile/v2/chunks/upload
+=== RUN   TestDF86DirSyncSharedFailureFallsBackPerFile/v3/commit
+--- PASS: TestDF86DirSyncSharedFailureFallsBackPerFile (0.87s)
+    --- PASS: TestDF86DirSyncSharedFailureFallsBackPerFile/v3/describe (0.02s)
+    --- PASS: TestDF86DirSyncSharedFailureFallsBackPerFile/v2/negotiate (0.02s)
+    --- PASS: TestDF86DirSyncSharedFailureFallsBackPerFile/v2/chunks/upload (0.53s)
+    --- PASS: TestDF86DirSyncSharedFailureFallsBackPerFile/v3/commit (0.27s)
+=== RUN   TestDF86ReplicationWindowsOverlap
+--- PASS: TestDF86ReplicationWindowsOverlap (0.03s)
+=== RUN   TestDF87WholePlanCoversEveryReference
+=== RUN   TestDF87WholePlanCoversEveryReference/loose
+2026/12/12 19:45:03 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestDF87WholePlanCoversEveryReference/production
+--- PASS: TestDF87WholePlanCoversEveryReference (0.56s)
+    --- PASS: TestDF87WholePlanCoversEveryReference/loose (0.29s)
+    --- PASS: TestDF87WholePlanCoversEveryReference/production (0.27s)
+=== RUN   TestDF87WholeDamageAfterScanEqualsIncumbent
+=== RUN   TestDF87WholeDamageAfterScanEqualsIncumbent/corrupt
+=== RUN   TestDF87WholeDamageAfterScanEqualsIncumbent/corrupt/loose
+2026/12/12 19:45:03 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 19:45:03 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 19:45:04 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 19:45:04 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 19:45:04 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 19:45:04 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestDF87WholeDamageAfterScanEqualsIncumbent/corrupt/production
+=== RUN   TestDF87WholeDamageAfterScanEqualsIncumbent/remove
+=== RUN   TestDF87WholeDamageAfterScanEqualsIncumbent/remove/loose
+2026/12/12 19:45:05 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 19:45:06 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 19:45:06 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 19:45:06 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 19:45:06 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/12 19:45:06 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestDF87WholeDamageAfterScanEqualsIncumbent/remove/production
+--- PASS: TestDF87WholeDamageAfterScanEqualsIncumbent (4.29s)
+    --- PASS: TestDF87WholeDamageAfterScanEqualsIncumbent/corrupt (2.10s)
+        --- PASS: TestDF87WholeDamageAfterScanEqualsIncumbent/corrupt/loose (0.85s)
+        --- PASS: TestDF87WholeDamageAfterScanEqualsIncumbent/corrupt/production (1.25s)
+    --- PASS: TestDF87WholeDamageAfterScanEqualsIncumbent/remove (2.19s)
+        --- PASS: TestDF87WholeDamageAfterScanEqualsIncumbent/remove/loose (0.88s)
+        --- PASS: TestDF87WholeDamageAfterScanEqualsIncumbent/remove/production (1.31s)
+=== RUN   TestFB11SnapshotPagesAndPortableCompatibility
+    zeros3_fb11_test.go:181: reused 5 of 7 original pages and preserved exact portable bytes; corrupted page blocked GC
+--- PASS: TestFB11SnapshotPagesAndPortableCompatibility (0.05s)
+=== RUN   TestP4DeepVerifyParallelEqualsSerial
+2026/12/12 19:45:08 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+--- PASS: TestP4DeepVerifyParallelEqualsSerial (0.24s)
+PASS
+ok  	zeros3	6.527s
