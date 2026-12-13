@@ -17,8 +17,8 @@ Five-run allocation medians, bytes per cold build:
 | 4,096 | 4,956,968 | 6,363,888 | 4,957,048 |
 
 The dispatcher had effectively identical allocation counts; mixed warm
-medians varied by scope (banked 7–16% slower in five of seven lanes, with
-one smaller and one faster exception). This is a microbenchmark, not
+medians varied by scope (banked 4–16% slower in six of seven lanes,
+and 8% faster at 4,096 paths). This is a microbenchmark, not
 signed request latency. Tiny-only avoids large build overhead but drops
 useful medium-case savings. At 4,096 paths, 3,974 distinct leaves fill
 2,600 banks: the old predictor starts sparse and then promotes while

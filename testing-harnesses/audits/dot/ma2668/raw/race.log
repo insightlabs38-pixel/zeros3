@@ -1,0 +1,44 @@
+=== RUN   TestMA2668ExactBundleRecordsAcrossReaderVariants
+=== RUN   TestMA2668ExactBundleRecordsAcrossReaderVariants/false
+    bundle_buffers_test.go:102: MA2668 codec=false arm=stock exact_records=242 logical=18137947 wire_sum=4ca5c7d29375d4274351af5a158324a8453497c66f503a22df44bcd3f7bac3c2
+    bundle_buffers_test.go:102: MA2668 codec=false arm=rawScratch exact_records=242 logical=18137947 wire_sum=4ca5c7d29375d4274351af5a158324a8453497c66f503a22df44bcd3f7bac3c2
+    bundle_buffers_test.go:102: MA2668 codec=false arm=lazyLabels exact_records=242 logical=18137947 wire_sum=4ca5c7d29375d4274351af5a158324a8453497c66f503a22df44bcd3f7bac3c2
+    bundle_buffers_test.go:102: MA2668 codec=false arm=both exact_records=242 logical=18137947 wire_sum=4ca5c7d29375d4274351af5a158324a8453497c66f503a22df44bcd3f7bac3c2
+=== RUN   TestMA2668ExactBundleRecordsAcrossReaderVariants/true
+    bundle_buffers_test.go:102: MA2668 codec=true arm=stock exact_records=242 logical=18137947 wire_sum=862881304c17853861969677153abe9ba78f53ac7fee9e5990162ab9b94ce50c
+    bundle_buffers_test.go:102: MA2668 codec=true arm=rawScratch exact_records=242 logical=18137947 wire_sum=862881304c17853861969677153abe9ba78f53ac7fee9e5990162ab9b94ce50c
+    bundle_buffers_test.go:102: MA2668 codec=true arm=lazyLabels exact_records=242 logical=18137947 wire_sum=862881304c17853861969677153abe9ba78f53ac7fee9e5990162ab9b94ce50c
+    bundle_buffers_test.go:102: MA2668 codec=true arm=both exact_records=242 logical=18137947 wire_sum=862881304c17853861969677153abe9ba78f53ac7fee9e5990162ab9b94ce50c
+--- PASS: TestMA2668ExactBundleRecordsAcrossReaderVariants (4.94s)
+    --- PASS: TestMA2668ExactBundleRecordsAcrossReaderVariants/false (1.26s)
+    --- PASS: TestMA2668ExactBundleRecordsAcrossReaderVariants/true (3.68s)
+=== RUN   TestDF89DF90SnapshotBundleRestoreLifecycle
+=== RUN   TestDF89DF90SnapshotBundleRestoreLifecycle/paged=false
+=== RUN   TestDF89DF90SnapshotBundleRestoreLifecycle/paged=false/segment-dest
+=== RUN   TestDF89DF90SnapshotBundleRestoreLifecycle/paged=true
+=== RUN   TestDF89DF90SnapshotBundleRestoreLifecycle/paged=true/segment-dest
+--- PASS: TestDF89DF90SnapshotBundleRestoreLifecycle (9.03s)
+    --- PASS: TestDF89DF90SnapshotBundleRestoreLifecycle/paged=false (2.23s)
+    --- PASS: TestDF89DF90SnapshotBundleRestoreLifecycle/paged=false/segment-dest (2.16s)
+    --- PASS: TestDF89DF90SnapshotBundleRestoreLifecycle/paged=true (2.42s)
+    --- PASS: TestDF89DF90SnapshotBundleRestoreLifecycle/paged=true/segment-dest (2.23s)
+=== RUN   TestDF90ImportFormatEffects
+=== RUN   TestDF90ImportFormatEffects/fresh
+=== RUN   TestDF90ImportFormatEffects/packed
+=== RUN   TestDF90ImportFormatEffects/compressed
+=== RUN   TestDF90ImportFormatEffects/segment
+=== RUN   TestDF90ImportFormatEffects/segment-spill
+=== RUN   TestDF90ImportFormatEffects/segment-features
+--- PASS: TestDF90ImportFormatEffects (4.80s)
+    --- PASS: TestDF90ImportFormatEffects/fresh (0.41s)
+    --- PASS: TestDF90ImportFormatEffects/packed (0.84s)
+    --- PASS: TestDF90ImportFormatEffects/compressed (0.70s)
+    --- PASS: TestDF90ImportFormatEffects/segment (0.69s)
+    --- PASS: TestDF90ImportFormatEffects/segment-spill (1.22s)
+    --- PASS: TestDF90ImportFormatEffects/segment-features (0.71s)
+=== RUN   TestDF90ReaderPipelineOrderAndErrorPrecedence
+--- PASS: TestDF90ReaderPipelineOrderAndErrorPrecedence (1.26s)
+=== RUN   TestDF90ExportCanonicalAcrossStoreHistories
+--- PASS: TestDF90ExportCanonicalAcrossStoreHistories (3.28s)
+PASS
+ok  	zeros3	24.373s

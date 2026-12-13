@@ -1,0 +1,77 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -72439,6 +72439,17 @@
+ 	return nil
+ }
+ 
++// readBundleChunkPayload formats the digest only if a record is short.
++func readBundleChunkPayload(r io.Reader, dst []byte, sum [32]byte) error {
++	if _, err := io.ReadFull(r, dst); err != nil {
++		if err == io.EOF || err == io.ErrUnexpectedEOF {
++			return bundleErr("truncated chunk %x payload", sum)
++		}
++		return err
++	}
++	return nil
++}
++
+ // bundleReadN reads n bytes in bounded steps so a lying length on a short
+ // file fails before a large allocation.
+ func bundleReadN(r io.Reader, n int, what string) ([]byte, error) {
+@@ -72585,7 +72596,7 @@
+ 
+ // slot returns the slot for the next record, sized for stored bytes, first
+ // delivering the oldest records while the pipe is full.
+-func (p *bundleRecordPipe) slot(stored, logical uint32) (*bundleRecordSlot, error) {
++func (p *bundleRecordPipe) slot(stored, logical uint32, codec byte) (*bundleRecordSlot, error) {
+ 	for p.tail-p.head >= len(p.slots) || p.tail > p.head && p.bytes+int(stored)+int(logical) > bundleRecordInflightBytes {
+ 		if err := p.deliverHead(); err != nil {
+ 			return nil, err
+@@ -72596,7 +72607,9 @@
+ 		r.payload = make([]byte, stored, max(stored, 64<<10))
+ 	}
+ 	r.payload = r.payload[:stored]
+-	if cap(r.buf) < int(logical) {
++	// Raw chunks verify in the payload buffer itself. Charge the same
++	// conservative inflight bytes but do not allocate unused decode scratch.
++	if codec != packCodecRaw && cap(r.buf) < int(logical) {
+ 		r.buf = make([]byte, 0, max(logical, 64<<10))
+ 	}
+ 	return r, nil
+@@ -72800,11 +72813,11 @@
+ 		if err := checkPackLengths(codec, stored, logical); err != nil {
+ 			return BundleStats{}, pipe.fail(bundleErr("chunk %x: %v", sum, err))
+ 		}
+-		r, err := pipe.slot(stored, logical)
++		r, err := pipe.slot(stored, logical, codec)
+ 		if err != nil {
+ 			return BundleStats{}, err
+ 		}
+-		if err := bundleReadFull(hr, r.payload, fmt.Sprintf("chunk %x payload", sum)); err != nil {
++		if err := readBundleChunkPayload(hr, r.payload, sum); err != nil {
+ 			return BundleStats{}, pipe.fail(err)
+ 		}
+ 		r.sum, r.logical, r.codec, r.ref = sum, logical, codec, false
+@@ -74251,7 +74264,7 @@
+ 	reuse := func(sum [32]byte, logical uint32) error {
+ 		st.BaseReusedChunks++
+ 		st.BaseReusedLogicalBytes += int64(logical)
+-		r, err := pipe.slot(0, 0)
++		r, err := pipe.slot(0, 0, packCodecRaw)
+ 		if err != nil {
+ 			return err
+ 		}
+@@ -74308,11 +74321,11 @@
+ 		if inBase {
+ 			return BundleStats{}, pipe.fail(bundleErr("chunk %x is held by the base snapshot but carried as payload", sum))
+ 		}
+-		r, err := pipe.slot(stored, logical)
++		r, err := pipe.slot(stored, logical, codec)
+ 		if err != nil {
+ 			return BundleStats{}, err
+ 		}
+-		if err := bundleReadFull(hr, r.payload, fmt.Sprintf("chunk %x payload", sum)); err != nil {
++		if err := readBundleChunkPayload(hr, r.payload, sum); err != nil {
+ 			return BundleStats{}, pipe.fail(err)
+ 		}
+ 		r.sum, r.logical, r.codec, r.ref = sum, logical, codec, false

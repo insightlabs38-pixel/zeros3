@@ -1,0 +1,66 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA2668VerifiedRead/raw/stock-2         	       7	  15125004 ns/op	1200.51 MB/s	       242.0 records	18974987 B/op	     972 allocs/op
+BenchmarkMA2668VerifiedRead/raw/stock-2         	       7	  16704275 ns/op	1087.01 MB/s	       242.0 records	18975675 B/op	     973 allocs/op
+BenchmarkMA2668VerifiedRead/raw/stock-2         	       7	  14991949 ns/op	1211.16 MB/s	       242.0 records	18974978 B/op	     972 allocs/op
+BenchmarkMA2668VerifiedRead/raw/stock-2         	       8	  15656095 ns/op	1159.78 MB/s	       242.0 records	18975330 B/op	     972 allocs/op
+BenchmarkMA2668VerifiedRead/raw/stock-2         	       7	  15934667 ns/op	1139.51 MB/s	       242.0 records	18976507 B/op	     976 allocs/op
+BenchmarkMA2668VerifiedRead/raw/rawScratch-2    	       7	  15340191 ns/op	1183.67 MB/s	       242.0 records	10061708 B/op	     891 allocs/op
+BenchmarkMA2668VerifiedRead/raw/rawScratch-2    	       7	  15066081 ns/op	1205.20 MB/s	       242.0 records	10061005 B/op	     890 allocs/op
+BenchmarkMA2668VerifiedRead/raw/rawScratch-2    	       7	  15635723 ns/op	1161.29 MB/s	       242.0 records	10061013 B/op	     891 allocs/op
+BenchmarkMA2668VerifiedRead/raw/rawScratch-2    	       7	  14833715 ns/op	1224.08 MB/s	       242.0 records	10061922 B/op	     893 allocs/op
+BenchmarkMA2668VerifiedRead/raw/rawScratch-2    	       8	  16141820 ns/op	1124.88 MB/s	       242.0 records	10060836 B/op	     890 allocs/op
+BenchmarkMA2668VerifiedRead/raw/lazyLabels-2    	       7	  15915983 ns/op	1140.85 MB/s	       242.0 records	18940501 B/op	     244 allocs/op
+BenchmarkMA2668VerifiedRead/raw/lazyLabels-2    	       7	  15469365 ns/op	1173.78 MB/s	       242.0 records	18939699 B/op	     242 allocs/op
+BenchmarkMA2668VerifiedRead/raw/lazyLabels-2    	       7	  14738110 ns/op	1232.02 MB/s	       242.0 records	18940533 B/op	     244 allocs/op
+BenchmarkMA2668VerifiedRead/raw/lazyLabels-2    	       6	  82205031 ns/op	 220.88 MB/s	       242.0 records	18938290 B/op	     238 allocs/op
+BenchmarkMA2668VerifiedRead/raw/lazyLabels-2    	       6	  17071203 ns/op	1063.64 MB/s	       242.0 records	18940088 B/op	     243 allocs/op
+BenchmarkMA2668VerifiedRead/raw/both-2          	       7	  14536321 ns/op	1249.13 MB/s	       242.0 records	10025994 B/op	     162 allocs/op
+BenchmarkMA2668VerifiedRead/raw/both-2          	       7	  14920807 ns/op	1216.94 MB/s	       242.0 records	10025925 B/op	     162 allocs/op
+BenchmarkMA2668VerifiedRead/raw/both-2          	       8	  14807499 ns/op	1226.25 MB/s	       242.0 records	10025042 B/op	     160 allocs/op
+BenchmarkMA2668VerifiedRead/raw/both-2          	       8	  14850868 ns/op	1222.67 MB/s	       242.0 records	10025744 B/op	     162 allocs/op
+BenchmarkMA2668VerifiedRead/raw/both-2          	       8	  14018413 ns/op	1295.27 MB/s	       242.0 records	10025744 B/op	     162 allocs/op
+BenchmarkMA2668VerifiedRead/mixed/stock-2       	       5	  22255800 ns/op	 656.95 MB/s	       242.0 records	18297468 B/op	     977 allocs/op
+BenchmarkMA2668VerifiedRead/mixed/stock-2       	       5	  20563335 ns/op	 711.02 MB/s	       242.0 records	18292038 B/op	     980 allocs/op
+BenchmarkMA2668VerifiedRead/mixed/stock-2       	       5	  22087889 ns/op	 661.94 MB/s	       242.0 records	18292003 B/op	     979 allocs/op
+BenchmarkMA2668VerifiedRead/mixed/stock-2       	       5	  83893596 ns/op	 174.28 MB/s	       242.0 records	18299896 B/op	     985 allocs/op
+BenchmarkMA2668VerifiedRead/mixed/stock-2       	       5	  23164356 ns/op	 631.18 MB/s	       242.0 records	18294249 B/op	     986 allocs/op
+BenchmarkMA2668VerifiedRead/mixed/rawScratch-2  	       4	  25013691 ns/op	 584.51 MB/s	       242.0 records	13727562 B/op	     951 allocs/op
+BenchmarkMA2668VerifiedRead/mixed/rawScratch-2  	       5	  23053443 ns/op	 634.22 MB/s	       242.0 records	13722025 B/op	     944 allocs/op
+BenchmarkMA2668VerifiedRead/mixed/rawScratch-2  	       5	  23694584 ns/op	 617.05 MB/s	       242.0 records	13715294 B/op	     942 allocs/op
+BenchmarkMA2668VerifiedRead/mixed/rawScratch-2  	       4	  25125486 ns/op	 581.91 MB/s	       242.0 records	13726334 B/op	     947 allocs/op
+BenchmarkMA2668VerifiedRead/mixed/rawScratch-2  	       5	  21265294 ns/op	 687.55 MB/s	       242.0 records	13715294 B/op	     942 allocs/op
+BenchmarkMA2668VerifiedRead/mixed/lazyLabels-2  	       5	  24728416 ns/op	 591.26 MB/s	       242.0 records	18265579 B/op	     257 allocs/op
+BenchmarkMA2668VerifiedRead/mixed/lazyLabels-2  	       5	  23654903 ns/op	 618.09 MB/s	       242.0 records	18257849 B/op	     253 allocs/op
+BenchmarkMA2668VerifiedRead/mixed/lazyLabels-2  	       3	 117261837 ns/op	 124.69 MB/s	       242.0 records	18268957 B/op	     261 allocs/op
+BenchmarkMA2668VerifiedRead/mixed/lazyLabels-2  	       4	  25534784 ns/op	 572.59 MB/s	       242.0 records	18260848 B/op	     253 allocs/op
+BenchmarkMA2668VerifiedRead/mixed/lazyLabels-2  	       5	  23660097 ns/op	 617.95 MB/s	       242.0 records	18249072 B/op	     247 allocs/op
+BenchmarkMA2668VerifiedRead/mixed/both-2        	       5	  22914453 ns/op	 638.06 MB/s	       242.0 records	13685518 B/op	     210 allocs/op
+BenchmarkMA2668VerifiedRead/mixed/both-2        	       6	  24122432 ns/op	 606.11 MB/s	       242.0 records	13694866 B/op	     213 allocs/op
+BenchmarkMA2668VerifiedRead/mixed/both-2        	       5	  23744690 ns/op	 615.75 MB/s	       242.0 records	13685483 B/op	     210 allocs/op
+BenchmarkMA2668VerifiedRead/mixed/both-2        	       5	  22917031 ns/op	 637.99 MB/s	       242.0 records	13685590 B/op	     211 allocs/op
+BenchmarkMA2668VerifiedRead/mixed/both-2        	       5	  23801131 ns/op	 614.29 MB/s	       242.0 records	13686552 B/op	     213 allocs/op
+BenchmarkMA2668VerifiedRead/many/stock-2        	       4	  26435208 ns/op	 589.43 MB/s	       626.0 records	19574238 B/op	    6388 allocs/op
+BenchmarkMA2668VerifiedRead/many/stock-2        	       2	 190773352 ns/op	  81.68 MB/s	       626.0 records	19567456 B/op	    6392 allocs/op
+BenchmarkMA2668VerifiedRead/many/stock-2        	       5	  22805535 ns/op	 683.24 MB/s	       626.0 records	19591355 B/op	    6385 allocs/op
+BenchmarkMA2668VerifiedRead/many/stock-2        	       5	  26041274 ns/op	 598.34 MB/s	       626.0 records	19583657 B/op	    6382 allocs/op
+BenchmarkMA2668VerifiedRead/many/stock-2        	       4	  28076000 ns/op	 554.98 MB/s	       626.0 records	19582342 B/op	    6388 allocs/op
+BenchmarkMA2668VerifiedRead/many/rawScratch-2   	       4	  26039492 ns/op	 598.38 MB/s	       626.0 records	14462144 B/op	    6337 allocs/op
+BenchmarkMA2668VerifiedRead/many/rawScratch-2   	       4	  25092586 ns/op	 620.97 MB/s	       626.0 records	14477190 B/op	    6335 allocs/op
+BenchmarkMA2668VerifiedRead/many/rawScratch-2   	       4	  25676876 ns/op	 606.84 MB/s	       626.0 records	14478726 B/op	    6340 allocs/op
+BenchmarkMA2668VerifiedRead/many/rawScratch-2   	       4	  25937578 ns/op	 600.74 MB/s	       626.0 records	14477280 B/op	    6335 allocs/op
+BenchmarkMA2668VerifiedRead/many/rawScratch-2   	       4	  25575336 ns/op	 609.24 MB/s	       626.0 records	14460698 B/op	    6333 allocs/op
+BenchmarkMA2668VerifiedRead/many/lazyLabels-2   	       3	 118280242 ns/op	 131.73 MB/s	       626.0 records	19485840 B/op	    4504 allocs/op
+BenchmarkMA2668VerifiedRead/many/lazyLabels-2   	       4	  26814165 ns/op	 581.10 MB/s	       626.0 records	19483658 B/op	    4506 allocs/op
+BenchmarkMA2668VerifiedRead/many/lazyLabels-2   	       4	  26619774 ns/op	 585.34 MB/s	       626.0 records	19473976 B/op	    4501 allocs/op
+BenchmarkMA2668VerifiedRead/many/lazyLabels-2   	       4	  26060507 ns/op	 597.90 MB/s	       626.0 records	19491806 B/op	    4506 allocs/op
+BenchmarkMA2668VerifiedRead/many/lazyLabels-2   	       4	  27303889 ns/op	 570.67 MB/s	       626.0 records	19493252 B/op	    4511 allocs/op
+BenchmarkMA2668VerifiedRead/many/both-2         	       5	  25732834 ns/op	 605.52 MB/s	       626.0 records	14369241 B/op	    4455 allocs/op
+BenchmarkMA2668VerifiedRead/many/both-2         	       4	  25389273 ns/op	 613.71 MB/s	       626.0 records	14386678 B/op	    4453 allocs/op
+BenchmarkMA2668VerifiedRead/many/both-2         	       4	  25110360 ns/op	 620.53 MB/s	       626.0 records	14378530 B/op	    4454 allocs/op
+BenchmarkMA2668VerifiedRead/many/both-2         	       4	  26172578 ns/op	 595.34 MB/s	       626.0 records	14368848 B/op	    4448 allocs/op
+BenchmarkMA2668VerifiedRead/many/both-2         	       3	 121139527 ns/op	 128.63 MB/s	       626.0 records	14406800 B/op	    4457 allocs/op
+PASS
+ok  	zeros3	13.808s
