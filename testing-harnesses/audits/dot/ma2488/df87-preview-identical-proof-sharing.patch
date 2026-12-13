@@ -1,0 +1,110 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -39790,11 +39790,12 @@
+ // (member and the read whose bytes it hashes) and the fresh reads, numbered in
+ // order of first use.
+ type wholePlan struct {
+-	seqM  []uint32 // per reference: member
+-	seqR  []int32  // per reference: read
+-	reads []uint32 // per read: digest-table position
+-	uses  []int32  // per read: references it serves
+-	peak  int64    // most bytes kept between uses
++	distinct int
++	seqM     []uint32 // per reference: member
++	seqR     []int32  // per reference: read
++	reads    []uint32 // per read: digest-table position
++	uses     []int32  // per read: references it serves
++	peak     int64    // most bytes kept between uses
+ }
+ 
+ // wholeOrder gives each member the physical position of its first chunk, so
+@@ -39832,12 +39833,13 @@
+ 	for i := range owner {
+ 		owner[i] = -1
+ 	}
+-	nrefs := 0
++	nrefs, distinct := 0, 0
+ 	for j := range ms {
+ 		nrefs += len(ms[j].refs)
+ 		for _, c := range ms[j].refs {
+ 			if o := owner[c]; o < 0 {
+ 				owner[c] = int32(j)
++				distinct++
+ 			} else if a, b := root(o), root(int32(j)); a != b {
+ 				parent[max(a, b)] = min(a, b)
+ 			}
+@@ -39867,7 +39869,7 @@
+ 		pa, pb := pos[a], pos[b]
+ 		return cmp.Or(cmp.Compare(pa.pack, pb.pack), cmp.Compare(pa.off, pb.off), cmp.Compare(a, b))
+ 	})
+-	p := &wholePlan{seqM: make([]uint32, 0, nrefs), seqR: make([]int32, 0, nrefs)}
++	p := &wholePlan{distinct: distinct, seqM: make([]uint32, 0, nrefs), seqR: make([]int32, 0, nrefs)}
+ 	seqC := make([]uint32, 0, nrefs)
+ 	type cur struct {
+ 		off int64
+@@ -40094,6 +40096,43 @@
+ // and every member is hashed in order by one of workers hashers. report is
+ // called by the member's hasher, at most once per member.
+ func (s *Store) runWhole(tbl *digestTable, ms []wholeMember, p *wholePlan, workers int, report func(j int, kind, detail string)) {
++	// Only share a hash when every physical read was already assigned
++	// to one read identity in the original plan. All scheduled reads
++	// and all use counts execute unchanged, including repeated reads.
++	var lead []int32
++	followers := map[int][]int(nil)
++	if len(p.reads) == p.distinct && len(p.seqM) > len(p.reads) {
++		byDigest := make(map[[32]byte]int32)
++		for j, m := range ms {
++			if k, ok := byDigest[m.want]; ok {
++				other := ms[k]
++				if m.total == other.total && slices.Equal(m.refs, other.refs) {
++					if lead == nil {
++						lead = make([]int32, len(ms))
++						for i := range lead {
++							lead[i] = int32(i)
++						}
++						followers = make(map[int][]int)
++					}
++					lead[j] = k
++					followers[int(k)] = append(followers[int(k)], j)
++					continue
++				}
++			} else {
++				byDigest[m.want] = int32(j)
++			}
++		}
++	}
++	if lead != nil {
++		in := report
++		report = func(j int, kind, detail string) {
++			in(j, kind, detail)
++			for _, k := range followers[j] {
++				in(k, kind, detail)
++			}
++		}
++	}
++
+ 	type state struct {
+ 		hs       hash.Hash
+ 		streamed int64
+@@ -40145,7 +40184,9 @@
+ 				data[r], errs[r] = s.casReadH(tbl.keys[p.reads[r]], nil, h)
+ 				next++
+ 			}
+-			feed(int(j), data[r], errs[r])
++			if lead == nil || lead[j] == int32(j) {
++				feed(int(j), data[r], errs[r])
++			}
+ 			if left[r]--; left[r] == 0 {
+ 				data[r] = nil
+ 			}
+@@ -40218,7 +40259,9 @@
+ 			mu.Unlock()
+ 			next++
+ 		}
+-		chans[int(j)%workers] <- job{int32(j), data[r], errs[r]}
++		if lead == nil || lead[j] == int32(j) {
++			chans[int(j)%workers] <- job{int32(j), data[r], errs[r]}
++		}
+ 		if left[r]--; left[r] == 0 {
+ 			data[r] = nil
+ 		}
