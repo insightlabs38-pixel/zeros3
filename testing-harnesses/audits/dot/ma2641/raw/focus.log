@@ -1,0 +1,13 @@
+=== RUN   TestMA2641PlainFallbackSameEndpointReplay
+=== RUN   TestMA2641PlainFallbackSameEndpointReplay/stock_redirect
+    ma2641_test.go:78: MA2641 lane=stock_redirect puts=2 bytes=2097152 stopped=false
+=== RUN   TestMA2641PlainFallbackSameEndpointReplay/spool_redirect
+    ma2641_test.go:78: MA2641 lane=spool_redirect puts=2 bytes=2097152 stopped=false
+=== RUN   TestMA2641PlainFallbackSameEndpointReplay/spool_corrupted_capture
+    ma2641_test.go:78: MA2641 lane=spool_corrupted_capture puts=2 bytes=0 stopped=true
+--- PASS: TestMA2641PlainFallbackSameEndpointReplay (0.07s)
+    --- PASS: TestMA2641PlainFallbackSameEndpointReplay/stock_redirect (0.03s)
+    --- PASS: TestMA2641PlainFallbackSameEndpointReplay/spool_redirect (0.02s)
+    --- PASS: TestMA2641PlainFallbackSameEndpointReplay/spool_corrupted_capture (0.01s)
+PASS
+ok  	zeros3	0.072s
