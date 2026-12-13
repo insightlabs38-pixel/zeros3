@@ -36,3 +36,7 @@ Current reusable patches: [grouped audit handoff](AUTH-GROUP-AUDIT-HANDOFF.md).
   composition and light controls still matter.
 - [MA2779](ma2779/README.md) did not clear the original decoder
   light-holdout concern. Extent-only remains selected.
+- [MA2781](ma2781/README.md) matched all 150 clean/native placebo
+  replays: whole-history allocation decreased 30–35%, and both
+  clean forms passed the light and signed gate. Seal the combined
+  path instead of the generic decoder trial.
