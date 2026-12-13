@@ -1,0 +1,198 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -112,41 +112,41 @@
+ //    33710    Multipart upload
+ //    35638    Stats and reachability scanning
+ //    39673    Verify
+-//    40560    Store locking and safe offline GC
+-//    40892    Offline compaction (`zeros3 compact`)
+-//    42552    Pack reclamation and repacking (`zeros3 repack`)
+-//    44659    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+-//    45119    Online maintenance: epochs, pins, live GC and repack (B4)
+-//    48198    Optimization scheduling: dirty families, bounded slices (DF27)
+-//    48710    Physical tiers: status and pack movement (`zeros3 tier`)
+-//    49223    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+-//    50435    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+-//    54469    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+-//    56992    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+-//    57950    Delta sync client, credentials, and parallel transfer
+-//    61359    Bulk logical-chunk transport (v2)
+-//    62273    Recursive directory sync
+-//    63267    Remote replication (`zeros3 replicate`)
+-//    64473    Peer-assisted corruption repair (`zeros3 repair`)
+-//    65175    Namespace (prefix/bucket) replication
+-//    67658    Copy-on-write namespace fork (`zeros3 fork`)
+-//    67866    Snapshots and restore
+-//    69796    Structural diff and inspect (introspection)
+-//    72416    Portable snapshot bundles (`zeros3 bundle`)
+-//    74280    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    75160    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    94515    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   106299    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   113555    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   114641    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   115775    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   116955    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   117899    Verified decoded-window cache (B9)
+-//   120185    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   121475    Windowed and estimated similarity deltas (extracted dcore)
+-//   123656    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   131777    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   138049    CLI dispatch, HTTP server/startup, and main
++//    40601    Store locking and safe offline GC
++//    40933    Offline compaction (`zeros3 compact`)
++//    42593    Pack reclamation and repacking (`zeros3 repack`)
++//    44700    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
++//    45160    Online maintenance: epochs, pins, live GC and repack (B4)
++//    48239    Optimization scheduling: dirty families, bounded slices (DF27)
++//    48751    Physical tiers: status and pack movement (`zeros3 tier`)
++//    49264    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
++//    50476    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
++//    54510    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
++//    57033    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
++//    57991    Delta sync client, credentials, and parallel transfer
++//    61400    Bulk logical-chunk transport (v2)
++//    62314    Recursive directory sync
++//    63308    Remote replication (`zeros3 replicate`)
++//    64514    Peer-assisted corruption repair (`zeros3 repair`)
++//    65216    Namespace (prefix/bucket) replication
++//    67699    Copy-on-write namespace fork (`zeros3 fork`)
++//    67907    Snapshots and restore
++//    69837    Structural diff and inspect (introspection)
++//    72457    Portable snapshot bundles (`zeros3 bundle`)
++//    74321    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    75201    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//    94556    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   106340    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   113596    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   114682    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   115816    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   116996    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   117940    Verified decoded-window cache (B9)
++//   120226    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   121516    Windowed and estimated similarity deltas (extracted dcore)
++//   123697    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   131818    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   138090    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -40427,9 +40427,18 @@
+ 		}
+ 		st.hs = nil
+ 	}
+-	data := make([][]byte, len(p.reads))
+-	errs := make([]error, len(p.reads))
+-	left := slices.Clone(p.uses)
++	// With no shared read, each entry is consumed exactly once in order.
++	// Only switch to the bounded window with parallel readers. Preserve
++	// the incumbent serial execution path.
++	noReuse := workers > 1 && len(p.reads) == len(p.seqR)
++	var data [][]byte
++	var errs []error
++	var left []int32
++	if !noReuse {
++		data = make([][]byte, len(p.reads))
++		errs = make([]error, len(p.reads))
++		left = slices.Clone(p.uses)
++	}
+ 	pre := s.newWholePrefetch()
+ 	// hooks[r] counts the members whose earliest read is r: their
+ 	// hookVerifyWholeObj fires just before read r is issued (tests only).
+@@ -40476,10 +40485,21 @@
+ 	// readers: claim reads in order, at most window ahead of the first use
+ 	var mu sync.Mutex
+ 	cond := sync.NewCond(&mu)
+-	ready := make([]bool, len(p.reads))
+ 	var claimed, consumed int
+ 	stop := false
+ 	window := 2 * workers
++	type readSlot struct {
++		data  []byte
++		err   error
++		ready bool
++	}
++	var ring []readSlot
++	var ready []bool
++	if noReuse {
++		ring = make([]readSlot, min(window, len(p.reads)))
++	} else {
++		ready = make([]bool, len(p.reads))
++	}
+ 	var wg sync.WaitGroup
+ 	for w := 0; w < min(workers, len(p.reads)); w++ {
+ 		wg.Add(1)
+@@ -40502,7 +40522,11 @@
+ 				mu.Unlock()
+ 				d, err := s.casReadH(tbl.keys[p.reads[r]], nil, h)
+ 				mu.Lock()
+-				data[r], errs[r], ready[r] = d, err, true
++				if noReuse {
++					ring[r%len(ring)] = readSlot{d, err, true}
++				} else {
++					data[r], errs[r], ready[r] = d, err, true
++				}
+ 				cond.Broadcast()
+ 				mu.Unlock()
+ 			}
+@@ -40526,23 +40550,40 @@
+ 			}
+ 		}(chans[w])
+ 	}
+-	next := int32(0)
+-	for q, j := range p.seqM {
+-		r := p.seqR[q]
+-		if r == next {
+-			pre.at(tbl, p, int(r))
++	if noReuse {
++		for r, j := range p.seqM {
++			pre.at(tbl, p, r)
+ 			mu.Lock()
+-			for !ready[r] {
++			slot := &ring[r%len(ring)]
++			for !slot.ready {
+ 				cond.Wait()
+ 			}
+-			consumed = int(r) + 1
++			d, err := slot.data, slot.err
++			*slot = readSlot{}
++			consumed = r + 1
+ 			cond.Broadcast()
+ 			mu.Unlock()
+-			next++
++			chans[int(j)%workers] <- job{int32(j), d, err}
+ 		}
+-		chans[int(j)%workers] <- job{int32(j), data[r], errs[r]}
+-		if left[r]--; left[r] == 0 {
+-			data[r] = nil
++	} else {
++		next := int32(0)
++		for q, j := range p.seqM {
++			r := p.seqR[q]
++			if r == next {
++				pre.at(tbl, p, int(r))
++				mu.Lock()
++				for !ready[r] {
++					cond.Wait()
++				}
++				consumed = int(r) + 1
++				cond.Broadcast()
++				mu.Unlock()
++				next++
++			}
++			chans[int(j)%workers] <- job{int32(j), data[r], errs[r]}
++			if left[r]--; left[r] == 0 {
++				data[r] = nil
++			}
+ 		}
+ 	}
+ 	for _, c := range chans {
+@@ -111882,7 +111923,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "c0500aa23a729df9c50a0e11611d2589d64ec6700cf4429d4e482447973ede65"
++const rgProducerSource = "982451068b4925a8f0bbde4f6dff658a45ab085be6d1d52cbf166ef8b3e88de6"
+ 
+ // END rgProducerSource
+ 
