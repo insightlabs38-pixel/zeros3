@@ -1,0 +1,108 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -21498,6 +21498,7 @@
+ }
+ 
+ type Store struct {
++	remoteLease *remoteRootLease
+ 	// DF78 background prefix digests (mpPrefix): started under mu while
+ 	// prefixClosed is false; Close sets it under mu and waits.
+ 	prefixWG              sync.WaitGroup
+@@ -21819,13 +21820,16 @@
+ 	if err != nil {
+ 		return nil, fmt.Errorf("store: taking the writer lock: %w", err)
+ 	}
++	lease := takeRemoteRootLease(root)
+ 	s, err := openStoreLocked(root, ownSegments, useCheckpoint, locatorCache, locatorTags, research.locatorOrdinals)
+ 	if err != nil {
+ 		if lock != nil {
+ 			lock.release()
+ 		}
++		lease.release()
+ 		return nil, err
+ 	}
++	s.remoteLease = lease
+ 	if ownSegments {
+ 		s.writerLock, s.maintOwner, s.openedAt = lock, maintain, time.Now()
+ 	} else {
+@@ -27724,7 +27728,11 @@
+ 	}
+ 	s.locMergeStop()
+ 	defer s.fds.close()
+-	defer closeRemoteStore(s.root) // the page cache and client live with the open store
++	if s.remoteLease != nil {
++		defer s.remoteLease.release()
++	} else {
++		defer closeRemoteStore(s.root)
++	}
+ 	if s.locRuns != nil {
+ 		defer s.locRuns.close()
+ 	}
+@@ -50566,6 +50574,67 @@
+ 
+ var remoteStores sync.Map // filepath.Clean(store root) -> *remoteStore
+ 
++// A remote client is shared by local Store handles for the same root.
++// Retiring a nonfinal handle cannot cancel another handle's reads.
++// A new handle for this root waits out the last drain; different roots
++// do not share that wait. Explicit administrative config rotation still
++// uses closeRemoteStore independently.
++type remoteRootLease struct {
++	root string
++	once sync.Once
++}
++
++type remoteRootUse struct {
++	open     int
++	draining chan struct{}
++}
++
++var remoteRootUses = struct {
++	sync.Mutex
++	roots map[string]*remoteRootUse
++}{roots: make(map[string]*remoteRootUse)}
++
++func takeRemoteRootLease(root string) *remoteRootLease {
++	root = filepath.Clean(root)
++	for {
++		remoteRootUses.Lock()
++		u := remoteRootUses.roots[root]
++		if u == nil {
++			u = &remoteRootUse{}
++			remoteRootUses.roots[root] = u
++		}
++		if done := u.draining; done != nil {
++			remoteRootUses.Unlock()
++			<-done
++			continue
++		}
++		u.open++
++		remoteRootUses.Unlock()
++		return &remoteRootLease{root: root}
++	}
++}
++
++func (l *remoteRootLease) release() {
++	l.once.Do(func() {
++		remoteRootUses.Lock()
++		u := remoteRootUses.roots[l.root]
++		u.open--
++		if u.open != 0 {
++			remoteRootUses.Unlock()
++			return
++		}
++		u.draining = make(chan struct{})
++		remoteRootUses.Unlock()
++		defer func() {
++			remoteRootUses.Lock()
++			delete(remoteRootUses.roots, l.root)
++			close(u.draining)
++			remoteRootUses.Unlock()
++		}()
++		closeRemoteStore(l.root)
++	})
++}
++
+ func newRemoteStore(cfg remoteConfig) *remoteStore {
+ 	r := &remoteStore{
+ 		cfg:   cfg,

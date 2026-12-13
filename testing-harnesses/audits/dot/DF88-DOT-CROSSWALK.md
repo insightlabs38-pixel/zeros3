@@ -31,3 +31,9 @@ versus zero of three at the predecessor. The researcher-controlled
 field frequency. The surviving handle fetched the correct object
 bytes afterward. Isolate same-root handle lifetimes before using
 the new cancellation as evidence that all shutdown cases are fixed.
+
+The independent [MA2575 fix](ma2575/README.md) preserves the shared
+client across nonfinal handle close and leaves the final tracked
+drain in place. In the exact preview, the peer's cached signed read
+finished with the correct bytes in both focus rounds and under the
+race detector; disk restart and targeted fault checks passed.

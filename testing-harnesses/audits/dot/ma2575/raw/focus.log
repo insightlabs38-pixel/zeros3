@@ -1,0 +1,28 @@
+=== RUN   TestMA2575RootLeaseWaitsOnlyForOwnDrain
+--- PASS: TestMA2575RootLeaseWaitsOnlyForOwnDrain (0.00s)
+=== RUN   TestMA2575SharedReaderWhileClosingOtherHandle
+    shared_test.go:122: MA2575 arm=fixed gated_request_canceled=false initial_success=true error=<nil> subsequent_exact=true
+--- PASS: TestMA2575SharedReaderWhileClosingOtherHandle (0.17s)
+=== RUN   TestDF22RemoteRangeFaults
+--- PASS: TestDF22RemoteRangeFaults (1.13s)
+=== RUN   TestDF23DiskCacheRestart
+    zeros3_df23_test.go:509: cold: 6 GETs, 2420006 bytes; warm restart: 149 disk hits, 0 GETs
+--- PASS: TestDF23DiskCacheRestart (0.23s)
+=== RUN   TestDF55DeepVerifyIndependentOfRemoteCache
+    zeros3_df55_remote_test.go:45: verify -deep: ok=false corrupt=12 chunks=105; remote GETs 72, disk hits 2
+--- PASS: TestDF55DeepVerifyIndependentOfRemoteCache (0.25s)
+=== RUN   TestMA2575RootLeaseWaitsOnlyForOwnDrain
+--- PASS: TestMA2575RootLeaseWaitsOnlyForOwnDrain (0.00s)
+=== RUN   TestMA2575SharedReaderWhileClosingOtherHandle
+    shared_test.go:122: MA2575 arm=fixed gated_request_canceled=false initial_success=true error=<nil> subsequent_exact=true
+--- PASS: TestMA2575SharedReaderWhileClosingOtherHandle (0.15s)
+=== RUN   TestDF22RemoteRangeFaults
+--- PASS: TestDF22RemoteRangeFaults (1.21s)
+=== RUN   TestDF23DiskCacheRestart
+    zeros3_df23_test.go:509: cold: 5 GETs, 2420006 bytes; warm restart: 149 disk hits, 0 GETs
+--- PASS: TestDF23DiskCacheRestart (0.19s)
+=== RUN   TestDF55DeepVerifyIndependentOfRemoteCache
+    zeros3_df55_remote_test.go:45: verify -deep: ok=false corrupt=12 chunks=105; remote GETs 68, disk hits 2
+--- PASS: TestDF55DeepVerifyIndependentOfRemoteCache (0.25s)
+PASS
+ok  	zeros3	3.589s
