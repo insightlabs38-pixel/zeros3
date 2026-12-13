@@ -1,0 +1,40 @@
+=== RUN   TestMA2690DeltaExportExact
+=== RUN   TestMA2690DeltaExportExact/self
+    delta_classification_test.go:111: MA2690 self changes=false compress=false payload=0 refs=90 bytes=43276 exact
+    delta_classification_test.go:111: MA2690 self changes=false compress=true payload=0 refs=90 bytes=43276 exact
+    delta_classification_test.go:111: MA2690 self changes=true compress=false payload=0 refs=90 bytes=526 exact
+    delta_classification_test.go:111: MA2690 self changes=true compress=true payload=0 refs=90 bytes=526 exact
+=== RUN   TestMA2690DeltaExportExact/no-new-records
+    delta_classification_test.go:111: MA2690 no-new-records changes=false compress=false payload=0 refs=90 bytes=43277 exact
+    delta_classification_test.go:111: MA2690 no-new-records changes=false compress=true payload=0 refs=90 bytes=43277 exact
+    delta_classification_test.go:111: MA2690 no-new-records changes=true compress=false payload=0 refs=90 bytes=527 exact
+    delta_classification_test.go:111: MA2690 no-new-records changes=true compress=true payload=0 refs=90 bytes=527 exact
+=== RUN   TestMA2690DeltaExportExact/partial
+    delta_classification_test.go:111: MA2690 partial changes=false compress=false payload=20 refs=90 bytes=69596 exact
+    delta_classification_test.go:111: MA2690 partial changes=false compress=true payload=20 refs=90 bytes=62107 exact
+    delta_classification_test.go:111: MA2690 partial changes=true compress=false payload=20 refs=90 bytes=28048 exact
+    delta_classification_test.go:111: MA2690 partial changes=true compress=true payload=20 refs=90 bytes=20559 exact
+=== RUN   TestMA2690DeltaExportExact/disjoint
+    delta_classification_test.go:111: MA2690 disjoint changes=false compress=false payload=70 refs=0 bytes=101382 exact
+    delta_classification_test.go:111: MA2690 disjoint changes=false compress=true payload=70 refs=0 bytes=71557 exact
+    delta_classification_test.go:111: MA2690 disjoint changes=true compress=false payload=70 refs=0 bytes=109730 exact
+    delta_classification_test.go:111: MA2690 disjoint changes=true compress=true payload=70 refs=0 bytes=79905 exact
+--- PASS: TestMA2690DeltaExportExact (0.81s)
+    --- PASS: TestMA2690DeltaExportExact/self (0.08s)
+    --- PASS: TestMA2690DeltaExportExact/no-new-records (0.12s)
+    --- PASS: TestMA2690DeltaExportExact/partial (0.18s)
+    --- PASS: TestMA2690DeltaExportExact/disjoint (0.21s)
+=== RUN   TestDF89DF90SnapshotBundleRestoreLifecycle
+=== RUN   TestDF89DF90SnapshotBundleRestoreLifecycle/paged=false
+=== RUN   TestDF89DF90SnapshotBundleRestoreLifecycle/paged=false/segment-dest
+=== RUN   TestDF89DF90SnapshotBundleRestoreLifecycle/paged=true
+=== RUN   TestDF89DF90SnapshotBundleRestoreLifecycle/paged=true/segment-dest
+--- PASS: TestDF89DF90SnapshotBundleRestoreLifecycle (10.59s)
+    --- PASS: TestDF89DF90SnapshotBundleRestoreLifecycle/paged=false (3.03s)
+    --- PASS: TestDF89DF90SnapshotBundleRestoreLifecycle/paged=false/segment-dest (2.29s)
+    --- PASS: TestDF89DF90SnapshotBundleRestoreLifecycle/paged=true (2.48s)
+    --- PASS: TestDF89DF90SnapshotBundleRestoreLifecycle/paged=true/segment-dest (2.78s)
+=== RUN   TestDF90ExportCanonicalAcrossStoreHistories
+--- PASS: TestDF90ExportCanonicalAcrossStoreHistories (2.95s)
+PASS
+ok  	zeros3	15.390s

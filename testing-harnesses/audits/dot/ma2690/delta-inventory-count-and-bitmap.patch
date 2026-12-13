@@ -1,0 +1,77 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -74001,6 +74001,27 @@
+ 	return s.exportDeltaMode(baseID, targetID, w, compress, false)
+ }
+ 
++// deltaCountAndBits reuses the checked inventory merge for dispatch. The
++// bitmap is private to the export and stays read-only while workers use it.
++func deltaCountAndBits(target, base []bundleChunkDesc) (deltaCounts, []uint64, error) {
++	var n deltaCounts
++	var i int
++	baseBits := make([]uint64, (len(target)+63)/64)
++	err := deltaClassify(target, base, func(c bundleChunkDesc, in bool) error {
++		if in {
++			baseBits[i/64] |= uint64(1) << uint(i%64)
++			n.refChunks++
++			n.refBytes += int64(c.length)
++		} else {
++			n.payloadChunks++
++			n.payloadBytes += int64(c.length)
++		}
++		i++
++		return nil
++	})
++	return n, baseBits, err
++}
++
+ func (s *Store) exportDeltaMode(baseID, targetID string, w io.Writer, compress, changesOnly bool) (BundleStats, error) {
+ 	tp, err := s.planBundleSnapshot(targetID)
+ 	if err != nil {
+@@ -74013,7 +74034,7 @@
+ 		}
+ 	}
+ 	baseSHA := sha256.Sum256(bp.frame)
+-	cnt, err := deltaCount(tp.plan, bp.plan)
++	cnt, baseBits, err := deltaCountAndBits(tp.plan, bp.plan)
+ 	if err != nil {
+ 		return BundleStats{}, err
+ 	}
+@@ -74060,13 +74081,8 @@
+ 	if err := s.writeBundleManifestRecords(hw, refs); err != nil {
+ 		return BundleStats{}, err
+ 	}
+-	inBase := make([]bool, len(tp.plan))
+-	k := 0
+-	if err := deltaClassify(tp.plan, bp.plan, func(_ bundleChunkDesc, in bool) error { inBase[k] = in; k++; return nil }); err != nil {
+-		return BundleStats{}, err
+-	}
+ 	rec := make([]byte, bundleChunkHdr)
+-	err = s.codeBundleChunks(tp.plan, func(i int) bool { return !inBase[i] }, compress, func(i int, c *bundleCodedChunk) error {
++	emit := func(i int, c *bundleCodedChunk) error {
+ 		if c == nil {
+ 			if changesOnly {
+ 				return nil
+@@ -74083,8 +74099,20 @@
+ 			st.RawRecords++
+ 		}
+ 		return nil
+-	})
+-	if err != nil {
++	}
++	if cnt.payloadChunks == 0 {
++		// A changes-only delta with no payload has no chunk records.
++		// A full-target delta still writes its base reference records.
++		if !changesOnly {
++			for i := range tp.plan {
++				if err := emit(i, nil); err != nil {
++					return BundleStats{}, err
++				}
++			}
++		}
++	} else if err := s.codeBundleChunks(tp.plan, func(i int) bool {
++		return baseBits[i/64]&(uint64(1)<<uint(i%64)) == 0
++	}, compress, emit); err != nil {
+ 		return BundleStats{}, err
+ 	}
+ 	foot := make([]byte, deltaFooterSize)

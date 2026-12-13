@@ -1,0 +1,36 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA2690DeltaClassify/0/false-2         	       8	  16738388 ns/op	  524288 B/op	       1 allocs/op
+BenchmarkMA2690DeltaClassify/0/false-2         	       8	  17451386 ns/op	  524288 B/op	       1 allocs/op
+BenchmarkMA2690DeltaClassify/0/false-2         	       9	  16222124 ns/op	  524288 B/op	       1 allocs/op
+BenchmarkMA2690DeltaClassify/0/false-2         	       9	  15919983 ns/op	  524288 B/op	       1 allocs/op
+BenchmarkMA2690DeltaClassify/0/false-2         	       9	  19313653 ns/op	  524288 B/op	       1 allocs/op
+BenchmarkMA2690DeltaClassify/0/true-2          	      19	  38599960 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA2690DeltaClassify/0/true-2          	      18	   8043898 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA2690DeltaClassify/0/true-2          	      19	   8244997 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA2690DeltaClassify/0/true-2          	      19	   8028387 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA2690DeltaClassify/0/true-2          	      18	   7965888 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA2690DeltaClassify/50/false-2        	       8	  17478691 ns/op	  524288 B/op	       1 allocs/op
+BenchmarkMA2690DeltaClassify/50/false-2        	       8	  17108703 ns/op	  524288 B/op	       1 allocs/op
+BenchmarkMA2690DeltaClassify/50/false-2        	       8	  18048220 ns/op	  524288 B/op	       1 allocs/op
+BenchmarkMA2690DeltaClassify/50/false-2        	       7	  19119829 ns/op	  524288 B/op	       1 allocs/op
+BenchmarkMA2690DeltaClassify/50/false-2        	       6	  21495498 ns/op	  524288 B/op	       1 allocs/op
+BenchmarkMA2690DeltaClassify/50/true-2         	      16	  39751849 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA2690DeltaClassify/50/true-2         	      18	   8692983 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA2690DeltaClassify/50/true-2         	      18	   8606900 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA2690DeltaClassify/50/true-2         	      14	  10116972 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA2690DeltaClassify/50/true-2         	      14	  11951595 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA2690DeltaClassify/100/false-2       	       7	  20009785 ns/op	  524288 B/op	       1 allocs/op
+BenchmarkMA2690DeltaClassify/100/false-2       	       6	  22151772 ns/op	  524288 B/op	       1 allocs/op
+BenchmarkMA2690DeltaClassify/100/false-2       	       6	  23233556 ns/op	  524288 B/op	       1 allocs/op
+BenchmarkMA2690DeltaClassify/100/false-2       	       7	  22239573 ns/op	  524288 B/op	       1 allocs/op
+BenchmarkMA2690DeltaClassify/100/false-2       	       7	  19907521 ns/op	  524288 B/op	       1 allocs/op
+BenchmarkMA2690DeltaClassify/100/true-2        	      14	  10661754 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA2690DeltaClassify/100/true-2        	      13	  61488191 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA2690DeltaClassify/100/true-2        	      14	  10456171 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA2690DeltaClassify/100/true-2        	      15	  10269845 ns/op	   65536 B/op	       1 allocs/op
+BenchmarkMA2690DeltaClassify/100/true-2        	      15	   9660166 ns/op	   65536 B/op	       1 allocs/op
+PASS
+ok  	zeros3	7.182s
