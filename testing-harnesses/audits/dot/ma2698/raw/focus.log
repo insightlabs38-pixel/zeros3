@@ -1,0 +1,44 @@
+=== RUN   TestMA2698ExactNextUseTraces
+    heaps_test.go:210: MA2698 real-releases bytes=0 arm=reap exact reads=20000 heap_stock=0 heap_new=0
+    heaps_test.go:210: MA2698 real-releases bytes=0 arm=index exact reads=20000 heap_stock=0 heap_new=0
+    heaps_test.go:210: MA2698 real-releases bytes=16384 arm=reap exact reads=9147 heap_stock=10853 heap_new=127
+    heaps_test.go:210: MA2698 real-releases bytes=16384 arm=index exact reads=9147 heap_stock=10853 heap_new=36
+    heaps_test.go:210: MA2698 real-releases bytes=65536 arm=reap exact reads=9089 heap_stock=10911 heap_new=132
+    heaps_test.go:210: MA2698 real-releases bytes=65536 arm=index exact reads=9089 heap_stock=10911 heap_new=49
+    heaps_test.go:210: MA2698 real-releases bytes=1048576 arm=reap exact reads=9089 heap_stock=10911 heap_new=132
+    heaps_test.go:210: MA2698 real-releases bytes=1048576 arm=index exact reads=9089 heap_stock=10911 heap_new=49
+    heaps_test.go:210: MA2698 real-releases bytes=20971520 arm=reap exact reads=9089 heap_stock=10911 heap_new=132
+    heaps_test.go:210: MA2698 real-releases bytes=20971520 arm=index exact reads=9089 heap_stock=10911 heap_new=49
+    heaps_test.go:210: MA2698 dominant bytes=0 arm=reap exact reads=131072 heap_stock=0 heap_new=0
+    heaps_test.go:210: MA2698 dominant bytes=0 arm=index exact reads=131072 heap_stock=0 heap_new=0
+    heaps_test.go:210: MA2698 dominant bytes=16384 arm=reap exact reads=131041 heap_stock=31 heap_new=31
+    heaps_test.go:210: MA2698 dominant bytes=16384 arm=index exact reads=131041 heap_stock=31 heap_new=6
+    heaps_test.go:210: MA2698 dominant bytes=65536 arm=reap exact reads=1300 heap_stock=129772 heap_new=76
+    heaps_test.go:210: MA2698 dominant bytes=65536 arm=index exact reads=1300 heap_stock=129772 heap_new=6
+    heaps_test.go:210: MA2698 dominant bytes=1048576 arm=reap exact reads=948 heap_stock=130124 heap_new=148
+    heaps_test.go:210: MA2698 dominant bytes=1048576 arm=index exact reads=948 heap_stock=130124 heap_new=43
+    heaps_test.go:210: MA2698 dominant bytes=20971520 arm=reap exact reads=481 heap_stock=130591 heap_new=630
+    heaps_test.go:210: MA2698 dominant bytes=20971520 arm=index exact reads=481 heap_stock=130591 heap_new=284
+    heaps_test.go:210: MA2698 varied bytes=0 arm=reap exact reads=131072 heap_stock=0 heap_new=0
+    heaps_test.go:210: MA2698 varied bytes=0 arm=index exact reads=131072 heap_stock=0 heap_new=0
+    heaps_test.go:210: MA2698 varied bytes=16384 arm=reap exact reads=127350 heap_stock=3722 heap_new=75
+    heaps_test.go:210: MA2698 varied bytes=16384 arm=index exact reads=127350 heap_stock=3722 heap_new=8
+    heaps_test.go:210: MA2698 varied bytes=65536 arm=reap exact reads=123996 heap_stock=7076 heap_new=77
+    heaps_test.go:210: MA2698 varied bytes=65536 arm=index exact reads=123996 heap_stock=7076 heap_new=10
+    heaps_test.go:210: MA2698 varied bytes=1048576 arm=reap exact reads=90790 heap_stock=40282 heap_new=152
+    heaps_test.go:210: MA2698 varied bytes=1048576 arm=index exact reads=90790 heap_stock=40282 heap_new=49
+    heaps_test.go:210: MA2698 varied bytes=20971520 arm=reap exact reads=512 heap_stock=130560 heap_new=1088
+    heaps_test.go:210: MA2698 varied bytes=20971520 arm=index exact reads=512 heap_stock=130560 heap_new=512
+    heaps_test.go:210: MA2698 mostly-unique bytes=0 arm=reap exact reads=131072 heap_stock=0 heap_new=0
+    heaps_test.go:210: MA2698 mostly-unique bytes=0 arm=index exact reads=131072 heap_stock=0 heap_new=0
+    heaps_test.go:210: MA2698 mostly-unique bytes=16384 arm=reap exact reads=130769 heap_stock=303 heap_new=73
+    heaps_test.go:210: MA2698 mostly-unique bytes=16384 arm=index exact reads=130769 heap_stock=303 heap_new=8
+    heaps_test.go:210: MA2698 mostly-unique bytes=65536 arm=reap exact reads=130459 heap_stock=613 heap_new=73
+    heaps_test.go:210: MA2698 mostly-unique bytes=65536 arm=index exact reads=130459 heap_stock=613 heap_new=9
+    heaps_test.go:210: MA2698 mostly-unique bytes=1048576 arm=reap exact reads=127397 heap_stock=3675 heap_new=141
+    heaps_test.go:210: MA2698 mostly-unique bytes=1048576 arm=index exact reads=127397 heap_stock=3675 heap_new=45
+    heaps_test.go:210: MA2698 mostly-unique bytes=20971520 arm=reap exact reads=113996 heap_stock=17076 heap_new=1388
+    heaps_test.go:210: MA2698 mostly-unique bytes=20971520 arm=index exact reads=113996 heap_stock=17076 heap_new=675
+--- PASS: TestMA2698ExactNextUseTraces (0.99s)
+PASS
+ok  	command-line-arguments	0.990s
