@@ -22,3 +22,12 @@ DF88's section-1 implementation is active at `d393d9458c` (engine
 models the counter race and its guarded abstract counterpart; it
 does not reproduce a native failure, validate DF88's cache-lifetime
 fence, or change the owner's source.
+
+[MA2570](ma2570/README.md) independently confirmed a lifecycle
+regression in exactly d393d9458c: closing one local handle canceled
+another open handle's admitted cached range in three of three trials,
+versus zero of three at the predecessor. The researcher-controlled
+40 ms grace makes the ordering deterministic; it does not estimate
+field frequency. The surviving handle fetched the correct object
+bytes afterward. Isolate same-root handle lifetimes before using
+the new cancellation as evidence that all shutdown cases are fixed.
