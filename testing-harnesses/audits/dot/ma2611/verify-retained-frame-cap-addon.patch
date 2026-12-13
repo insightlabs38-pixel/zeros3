@@ -1,0 +1,96 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -95144,7 +95144,10 @@
+ 	// frameCap is how many decoded frames each in-memory delta body keeps (0: 16); a proof or a planning reader
+ 	// walking a chain of deltas revisits the frames of its bases.
+ 	frameCap int
+-	st       authReadStats
++	// Proof frame retention is budgeted across all bodies in this
++	// context; nil preserves the planner and served-read policies.
++	proofFrames *authProofFrameBudget
++	st          authReadStats
+ 	// cc, when set, is the store's chunk cache: served reads share the verified chunks their dependencies
+ 	// revisit (base chunks are read by every dependent). Proofs, verification and pricing read storage.
+ 	cc *chunkCache
+@@ -95171,6 +95174,18 @@
+ 	trace func(kind byte, sha [32]byte, off, n int64)
+ }
+ 
++type authProofFrameBudget struct {
++	mu          sync.Mutex
++	limit, used int64
++}
++
++func proofFrameLimit(rec *authRecord) int64 {
++	if len(rec.Bases) == 0 {
++		return 0
++	}
++	return min(authProofFrames*authSegmentSize, rec.Size)
++}
++
+ // authReadStats counts the reconstruction work of one context (pricing, tests and traces).
+ type authReadStats struct {
+ 	pieceReads, pieceBytes atomic.Int64 // CAS chunk reads that missed the context cache, repeats after eviction included
+@@ -96463,16 +96478,37 @@
+ // retainFrame caches a decoded frame's operations in the body.
+ func (d *authDeltaBody) retainFrame(i int, ops []xdOp) {
+ 	f := d.hdr.frames[i]
+-	// A proof or planning reader keeps frameCap frames; a served read keeps 16, and more while they hold
+-	// at most authServedFrameBytes.
+ 	n := xdFrameBytes(f, ops)
++	g := d.c.proofFrames
++	if g != nil {
++		if n > g.limit {
++			return // decoded for the caller only; cannot retain this frame
++		}
++		g.mu.Lock()
++		defer g.mu.Unlock()
++	}
++	// In addition to the existing per-body count/serve limits, a
++	// deep proof charges all of its bodies against one byte budget.
++	// Evict only from this body so another body never has its cache
++	// changed from the side while it is being read.
+ 	for len(d.order) > 0 && (d.c.frameCap > 0 && len(d.order) >= d.c.frameCap ||
+-		d.c.frameCap == 0 && len(d.order) >= 16 && d.held+n > authServedFrameBytes) {
++		d.c.frameCap == 0 && len(d.order) >= 16 && d.held+n > authServedFrameBytes ||
++		g != nil && g.used+n > g.limit) {
+ 		old := d.order[0]
+-		d.held -= xdFrameBytes(d.hdr.frames[old], d.frames[old])
++		freed := xdFrameBytes(d.hdr.frames[old], d.frames[old])
++		d.held -= freed
++		if g != nil {
++			g.used -= freed
++		}
+ 		delete(d.frames, old)
+ 		d.order = d.order[1:]
+ 	}
++	if g != nil {
++		if g.used+n > g.limit {
++			return
++		}
++		g.used += n
++	}
+ 	d.frames[i] = ops
+ 	d.order = append(d.order, i)
+ 	d.held += n
+@@ -97754,6 +97790,9 @@
+ 		if rec != nil {
+ 			ctx.sizeForProof(rec.Size)
+ 			ctx.pieceCap = authScanPieceBytes
++			if limit := proofFrameLimit(rec); limit > 0 {
++				ctx.proofFrames = &authProofFrameBudget{limit: limit}
++			}
+ 		}
+ 		buf := bufs.Get().(*[]byte)
+ 		errs[i] = s.verifyBodyIn(ctx, jobs[i].sha, *buf)
+@@ -97780,9 +97819,7 @@
+ // read buffer.
+ func bodyProofBytes(rec *authRecord) int64 {
+ 	n := min(int64(authScanPieceBytes), rec.Size)
+-	if len(rec.Bases) > 0 {
+-		n += min(authProofFrames*authSegmentSize, rec.Size)
+-	}
++	n += proofFrameLimit(rec)
+ 	if rec.Size > authWindowMin {
+ 		n += authProofWinBytes + 2<<20
+ 	}
