@@ -61,3 +61,8 @@ DF86/87 close: all 354 root Go/module inputs and the precise engine
 are unchanged. [MA2538](ma2538/README.md) qualifies the typed describe
 dispatch independently over MA2527, with exact signed bodies and much
 less allocation. These add-ons remain separate from research/next.
+
+The final unchanged-wire dispatch/roster/digest composition is
+[MA2549](ma2549/README.md), a sealed add-on over MA2527 with native
+interaction checks and both Linux builds. It does not include projections,
+gzip, or the separate Verify-memory research.
