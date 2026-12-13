@@ -1,0 +1,24 @@
+=== RUN   TestMA2714PairedHasherReuse
+    hasher_reuse_test.go:141: MA2714 workers=1 pair=0 mode=stock elapsed_ns=12263851 alloc=4129272
+    hasher_reuse_test.go:141: MA2714 workers=1 pair=0 mode=reuse elapsed_ns=11854322 alloc=3474216
+    hasher_reuse_test.go:141: MA2714 workers=1 pair=1 mode=reuse elapsed_ns=14060661 alloc=3474216
+    hasher_reuse_test.go:141: MA2714 workers=1 pair=1 mode=stock elapsed_ns=23428519 alloc=4129272
+    hasher_reuse_test.go:141: MA2714 workers=1 pair=2 mode=stock elapsed_ns=22836683 alloc=4129272
+    hasher_reuse_test.go:141: MA2714 workers=1 pair=2 mode=reuse elapsed_ns=16224786 alloc=3474216
+    hasher_reuse_test.go:141: MA2714 workers=1 pair=3 mode=reuse elapsed_ns=13274400 alloc=3474216
+    hasher_reuse_test.go:141: MA2714 workers=1 pair=3 mode=stock elapsed_ns=11947893 alloc=4129272
+    hasher_reuse_test.go:141: MA2714 workers=1 pair=4 mode=stock elapsed_ns=12888656 alloc=4129384
+    hasher_reuse_test.go:141: MA2714 workers=1 pair=4 mode=reuse elapsed_ns=12052492 alloc=3474440
+    hasher_reuse_test.go:141: MA2714 workers=4 pair=0 mode=stock elapsed_ns=15563405 alloc=4149216
+    hasher_reuse_test.go:141: MA2714 workers=4 pair=0 mode=reuse elapsed_ns=15787234 alloc=3496656
+    hasher_reuse_test.go:141: MA2714 workers=4 pair=1 mode=reuse elapsed_ns=14221123 alloc=3494736
+    hasher_reuse_test.go:141: MA2714 workers=4 pair=1 mode=stock elapsed_ns=15569985 alloc=4149104
+    hasher_reuse_test.go:141: MA2714 workers=4 pair=2 mode=stock elapsed_ns=14813941 alloc=4150800
+    hasher_reuse_test.go:141: MA2714 workers=4 pair=2 mode=reuse elapsed_ns=15009407 alloc=3497168
+    hasher_reuse_test.go:141: MA2714 workers=4 pair=3 mode=reuse elapsed_ns=17845328 alloc=3496656
+    hasher_reuse_test.go:141: MA2714 workers=4 pair=3 mode=stock elapsed_ns=14174594 alloc=4150320
+    hasher_reuse_test.go:141: MA2714 workers=4 pair=4 mode=stock elapsed_ns=15031539 alloc=4149840
+    hasher_reuse_test.go:141: MA2714 workers=4 pair=4 mode=reuse elapsed_ns=22171126 alloc=3497136
+--- PASS: TestMA2714PairedHasherReuse (0.40s)
+PASS
+ok  	zeros3	0.408s

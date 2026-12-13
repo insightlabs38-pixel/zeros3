@@ -1,0 +1,87 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -40410,7 +40410,19 @@
+ 		failed   bool
+ 	}
+ 	states := make([]state, len(ms))
+-	feed := func(j int, data []byte, err error) {
++	type hashWork struct {
++		free [8]hash.Hash
++		n    int
++		sum  [sha256.Size]byte
++	}
++	release := func(w *hashWork, st *state) {
++		if st.hs != nil && w.n < len(w.free) {
++			w.free[w.n] = st.hs
++			w.n++
++		}
++		st.hs = nil
++	}
++	feed := func(w *hashWork, j int, data []byte, err error) {
+ 		st := &states[j]
+ 		m := &ms[j]
+ 		i := st.i
+@@ -40419,12 +40431,20 @@
+ 			return
+ 		}
+ 		if err != nil {
+-			st.failed, st.hs = true, nil
++			st.failed = true
++			release(w, st)
+ 			report(j, "corrupt", "chunk "+hex.EncodeToString(tbl.keys[m.refs[i]][:])+" could not be re-read for whole-object verification: "+err.Error())
+ 			return
+ 		}
+ 		if st.hs == nil {
+-			st.hs = sha256.New()
++			if w.n == 0 {
++				st.hs = sha256.New()
++			} else {
++				w.n--
++				st.hs = w.free[w.n]
++				w.free[w.n] = nil
++				st.hs.Reset()
++			}
+ 		}
+ 		st.hs.Write(data)
+ 		st.streamed += int64(len(data))
+@@ -40434,10 +40454,10 @@
+ 		switch {
+ 		case st.streamed != m.total:
+ 			report(j, "corrupt", fmt.Sprintf("streamed %d chunk bytes, want total_length %d", st.streamed, m.total))
+-		case [32]byte(st.hs.Sum(nil)) != m.want:
++		case [32]byte(st.hs.Sum(w.sum[:0])) != m.want:
+ 			report(j, "corrupt", "whole-object sha256 does not match manifest object_sha256")
+ 		}
+-		st.hs = nil
++		release(w, st)
+ 	}
+ 	data := make([][]byte, len(p.reads))
+ 	errs := make([]error, len(p.reads))
+@@ -40469,6 +40489,7 @@
+ 	if workers <= 1 {
+ 		h := &packHandles{}
+ 		defer h.close()
++		var hw hashWork
+ 		next := int32(0)
+ 		for q, j := range p.seqM {
+ 			r := p.seqR[q]
+@@ -40478,7 +40499,7 @@
+ 				data[r], errs[r] = s.casReadH(tbl.keys[p.reads[r]], nil, h)
+ 				next++
+ 			}
+-			feed(int(j), data[r], errs[r])
++			feed(&hw, int(j), data[r], errs[r])
+ 			if left[r]--; left[r] == 0 {
+ 				data[r] = nil
+ 			}
+@@ -40533,8 +40554,9 @@
+ 		hw.Add(1)
+ 		go func(c chan job) {
+ 			defer hw.Done()
++			var w hashWork
+ 			for jb := range c {
+-				feed(int(jb.j), jb.data, jb.err)
++				feed(&w, int(jb.j), jb.data, jb.err)
+ 			}
+ 		}(chans[w])
+ 	}
