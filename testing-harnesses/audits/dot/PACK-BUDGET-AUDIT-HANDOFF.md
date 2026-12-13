@@ -95,3 +95,7 @@ allocated filesystem blocks or remote request latency.
   seven focused and seven race controls; native pass retires 66 packs
   and deep-verifies reopen. Isolated 65K/2K 662→2.84 ms, not a
   foreground p99 claim. Independent of MA2729.
+- [MA2736](ma2736/README.md) reproduced all 144 raw-pricing reports
+  in one diagnostic binary but could not attribute the deployed
+  serial slowdown. The old/old timing difference matches the apparent
+  small-sampler gain. Keep the bundle unselected.
