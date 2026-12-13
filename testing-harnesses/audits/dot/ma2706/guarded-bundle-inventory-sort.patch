@@ -1,0 +1,72 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -72428,11 +72428,68 @@
+ 	length uint32
+ }
+ 
++// sortBundleInventory selects the stock sorter for small, already mostly
++// ordered or prefix-skewed inputs. Both paths sort the exact full digest.
++func sortBundleInventory(ds []bundleChunkDesc) {
++	cmpDigest := func(a, b bundleChunkDesc) int { return bytes.Compare(a.sha[:], b.sha[:]) }
++	if len(ds) >= 1024 {
++		first := ds[0]
++		prev := first
++		var descents, same int
++		for i := 1; i <= 32; i++ {
++			cur := ds[(len(ds)-1)*i/32]
++			if first.sha[0] == cur.sha[0] {
++				same++
++			}
++			if cmpDigest(prev, cur) > 0 {
++				descents++
++			}
++			prev = cur
++		}
++		if descents >= 4 && same < 28 && sortBundlePrefix(ds, cmpDigest) {
++			return
++		}
++	}
++	slices.SortFunc(ds, cmpDigest)
++}
++
++func sortBundlePrefix(ds []bundleChunkDesc, cmpDigest func(bundleChunkDesc, bundleChunkDesc) int) bool {
++	var end, next [256]int
++	for _, d := range ds {
++		end[d.sha[0]]++
++	}
++	var n int
++	for i, count := range end {
++		if count > len(ds)*3/4 {
++			return false
++		}
++		next[i], n = n, n+count
++		end[i] = n
++	}
++	start := 0
++	for k, stop := range end {
++		for i := next[k]; i < stop; {
++			dest := ds[i].sha[0]
++			if int(dest) == k {
++				i++
++				next[k] = i
++				continue
++			}
++			to := next[dest]
++			ds[to], ds[i] = ds[i], ds[to]
++			next[dest]++
++		}
++		slices.SortFunc(ds[start:stop], cmpDigest)
++		start = stop
++	}
++	return true
++}
++
+ // planBundleChunks sorts descs by digest and removes repeats in place,
+ // rejecting a digest recorded with two different lengths. The result is the
+ // bundle's chunk record order.
+ func planBundleChunks(descs []bundleChunkDesc) ([]bundleChunkDesc, error) {
+-	slices.SortFunc(descs, func(a, b bundleChunkDesc) int { return bytes.Compare(a.sha[:], b.sha[:]) })
++	sortBundleInventory(descs)
+ 	out := descs[:0]
+ 	for _, d := range descs {
+ 		if n := len(out); n > 0 && out[n-1].sha == d.sha {
