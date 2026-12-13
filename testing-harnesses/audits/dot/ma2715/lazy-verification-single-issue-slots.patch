@@ -1,0 +1,97 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -39823,6 +39823,38 @@
+ 	return res, nil
+ }
+ 
++const wholeIssueSlotBlock = 1024
++
++// wholeIssueSlots keeps manifest order without an entry for each healthy
++// manifest. Collection settles a manifest with at most one issue; only
++// unsettled manifests join runWhole, which reports at most once per member.
++// A concurrent hasher owns its slot, but can race to publish the page.
++type wholeIssueSlotPage []*VerifyIssue
++
++type wholeIssueSlots struct {
++	n     int
++	pages []atomic.Pointer[wholeIssueSlotPage]
++}
++
++func newWholeIssueSlots(n int) wholeIssueSlots {
++	return wholeIssueSlots{n: n, pages: make([]atomic.Pointer[wholeIssueSlotPage], (n+wholeIssueSlotBlock-1)/wholeIssueSlotBlock)}
++}
++
++func (p wholeIssueSlots) add(k int, issue *VerifyIssue) {
++	page, slot := k/wholeIssueSlotBlock, k%wholeIssueSlotBlock
++	cell := &p.pages[page]
++	loaded := cell.Load()
++	if loaded == nil {
++		next := make(wholeIssueSlotPage, min(wholeIssueSlotBlock, p.n-page*wholeIssueSlotBlock))
++		if cell.CompareAndSwap(nil, &next) {
++			loaded = &next
++		} else {
++			loaded = cell.Load()
++		}
++	}
++	(*loaded)[slot] = issue
++}
++
+ // verifyWholeObjects feeds every live manifest's chunks, in the manifest's own
+ // logical order, into one streaming SHA-256 per manifest -- never buffering the
+ // reconstructed object -- and compares the result (and the streamed byte count,
+@@ -39857,15 +39889,19 @@
+ 			bad[i] = true
+ 		}
+ 	}
+-	found := make([][]VerifyIssue, len(uuids))
++	found := newWholeIssueSlots(len(uuids))
+ 	// Members are collected from metadata in blocks on the workers, then
+ 	// joined in manifest order.
+-	const blk = 1024
++	const blk = wholeIssueSlotBlock
+ 	parts := make([][]wholeMember, (len(uuids)+blk-1)/blk)
+ 	forEachBounded(len(parts), maintWorkers(), func(b int) error {
+ 		var refBuf []uint32
+ 		for k := b * blk; k < min(len(uuids), (b+1)*blk); k++ {
+-			parts[b] = s.wholeCollect(rr, bad, uuids[k], k, &refBuf, &found[k], parts[b])
++			var issues []VerifyIssue
++			parts[b] = s.wholeCollect(rr, bad, uuids[k], k, &refBuf, &issues, parts[b])
++			if len(issues) != 0 {
++				found.add(k, &issues[0])
++			}
+ 		}
+ 		return nil
+ 	})
+@@ -39910,14 +39946,18 @@
+ 			p := planWholeGroups(rr.tbl, win, wg, budget, scratch)
+ 			s.runWhole(rr.tbl, win, p, workers, func(j int, kind, detail string) {
+ 				k := win[j].k
+-				found[k] = append(found[k], VerifyIssue{Kind: kind, Subject: "manifest " + uuids[k], Detail: detail})
++				found.add(int(k), &VerifyIssue{Kind: kind, Subject: "manifest " + uuids[k], Detail: detail})
+ 			})
+ 			start = end
+ 		}
+ 	}
+-	for _, fs := range found {
+-		for _, iss := range fs {
+-			res.addIssue(iss.Kind, iss.Subject, iss.Detail)
++	for i := range found.pages {
++		if p := found.pages[i].Load(); p != nil {
++			for _, iss := range *p {
++				if iss != nil {
++					res.addIssue(iss.Kind, iss.Subject, iss.Detail)
++				}
++			}
+ 		}
+ 	}
+ }
+@@ -39944,7 +39984,8 @@
+ }
+ 
+ // wholeCollect appends manifest id (position k) to ms when the whole-object
+-// pass must hash it, or records in *found what metadata alone settles.
++// pass must hash it, or records at most one issue in *found when
++// metadata alone settles it.
+ func (s *Store) wholeCollect(rr *reachabilityResult, bad []bool, id string, k int, refBuf *[]uint32, found *[]VerifyIssue, ms []wholeMember) []wholeMember {
+ 	m := rr.manifests[id]
+ 	wantSum, herr := decodeHexSHA256(m.objSHA)

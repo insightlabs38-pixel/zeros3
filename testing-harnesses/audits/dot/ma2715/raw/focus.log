@@ -1,0 +1,59 @@
+=== RUN   TestMA2715IssueSlotsStableAndParallel
+--- PASS: TestMA2715IssueSlotsStableAndParallel (0.02s)
+=== RUN   TestMA2715ConcurrentReportsSharePage
+--- PASS: TestMA2715ConcurrentReportsSharePage (0.00s)
+=== RUN   TestDF87WholeLogicalDamageEqualsIncumbent
+--- PASS: TestDF87WholeLogicalDamageEqualsIncumbent (0.34s)
+=== RUN   TestDF87WholeDamageAfterScanEqualsIncumbent
+=== RUN   TestDF87WholeDamageAfterScanEqualsIncumbent/corrupt
+=== RUN   TestDF87WholeDamageAfterScanEqualsIncumbent/corrupt/loose
+2026/12/13 07:36:20 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 07:36:20 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 07:36:20 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 07:36:20 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 07:36:20 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 07:36:21 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestDF87WholeDamageAfterScanEqualsIncumbent/corrupt/production
+=== RUN   TestDF87WholeDamageAfterScanEqualsIncumbent/remove
+=== RUN   TestDF87WholeDamageAfterScanEqualsIncumbent/remove/loose
+2026/12/13 07:36:22 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 07:36:22 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 07:36:22 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 07:36:23 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 07:36:23 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 07:36:23 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestDF87WholeDamageAfterScanEqualsIncumbent/remove/production
+--- PASS: TestDF87WholeDamageAfterScanEqualsIncumbent (4.81s)
+    --- PASS: TestDF87WholeDamageAfterScanEqualsIncumbent/corrupt (2.22s)
+        --- PASS: TestDF87WholeDamageAfterScanEqualsIncumbent/corrupt/loose (1.00s)
+        --- PASS: TestDF87WholeDamageAfterScanEqualsIncumbent/corrupt/production (1.23s)
+    --- PASS: TestDF87WholeDamageAfterScanEqualsIncumbent/remove (2.59s)
+        --- PASS: TestDF87WholeDamageAfterScanEqualsIncumbent/remove/loose (1.16s)
+        --- PASS: TestDF87WholeDamageAfterScanEqualsIncumbent/remove/production (1.42s)
+=== RUN   TestDF88WholeDamageBetweenReads
+=== RUN   TestDF88WholeDamageBetweenReads/loose
+2026/12/13 07:36:24 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 07:36:25 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 07:36:25 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 07:36:25 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 07:36:25 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 07:36:25 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 07:36:25 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 07:36:26 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 07:36:26 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 07:36:26 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 07:36:26 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+2026/12/13 07:36:27 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestDF88WholeDamageBetweenReads/production
+--- PASS: TestDF88WholeDamageBetweenReads (4.40s)
+    --- PASS: TestDF88WholeDamageBetweenReads/loose (2.30s)
+    --- PASS: TestDF88WholeDamageBetweenReads/production (2.10s)
+=== RUN   TestDF88WholeWindowsEqualOnePlan
+=== RUN   TestDF88WholeWindowsEqualOnePlan/loose
+2026/12/13 07:36:29 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+=== RUN   TestDF88WholeWindowsEqualOnePlan/production
+--- PASS: TestDF88WholeWindowsEqualOnePlan (1.24s)
+    --- PASS: TestDF88WholeWindowsEqualOnePlan/loose (0.65s)
+    --- PASS: TestDF88WholeWindowsEqualOnePlan/production (0.58s)
+PASS
+ok  	zeros3	10.818s

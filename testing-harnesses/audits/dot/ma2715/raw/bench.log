@@ -1,0 +1,38 @@
+goos: linux
+goarch: amd64
+pkg: zeros3
+cpu: AMD EPYC 9V74 80-Core Processor                
+BenchmarkMA2715IssueTables/healthy/false-2         	     100	   8037056 ns/op	25165825 B/op	       1 allocs/op
+BenchmarkMA2715IssueTables/healthy/false-2         	      78	   3375842 ns/op	25165824 B/op	       1 allocs/op
+BenchmarkMA2715IssueTables/healthy/false-2         	      68	   3108641 ns/op	25165824 B/op	       1 allocs/op
+BenchmarkMA2715IssueTables/healthy/false-2         	      66	   3603170 ns/op	25165824 B/op	       1 allocs/op
+BenchmarkMA2715IssueTables/healthy/true-2          	   46098	      2630 ns/op	    9472 B/op	       1 allocs/op
+BenchmarkMA2715IssueTables/healthy/true-2          	   53840	      2323 ns/op	    9472 B/op	       1 allocs/op
+BenchmarkMA2715IssueTables/healthy/true-2          	   53728	      2665 ns/op	    9472 B/op	       1 allocs/op
+BenchmarkMA2715IssueTables/healthy/true-2          	   50230	      2538 ns/op	    9472 B/op	       1 allocs/op
+BenchmarkMA2715IssueTables/clustered/false-2       	      33	  16386704 ns/op	25167648 B/op	      39 allocs/op
+BenchmarkMA2715IssueTables/clustered/false-2       	      66	   3372365 ns/op	25167648 B/op	      39 allocs/op
+BenchmarkMA2715IssueTables/clustered/false-2       	      73	   3706560 ns/op	25167648 B/op	      39 allocs/op
+BenchmarkMA2715IssueTables/clustered/false-2       	      76	   3473078 ns/op	25167648 B/op	      39 allocs/op
+BenchmarkMA2715IssueTables/clustered/true-2        	   18093	      6639 ns/op	   21400 B/op	      41 allocs/op
+BenchmarkMA2715IssueTables/clustered/true-2        	   22368	      5570 ns/op	   21400 B/op	      41 allocs/op
+BenchmarkMA2715IssueTables/clustered/true-2        	   25784	      6805 ns/op	   21400 B/op	      41 allocs/op
+BenchmarkMA2715IssueTables/clustered/true-2        	   16309	     19895 ns/op	   21400 B/op	      41 allocs/op
+BenchmarkMA2715IssueTables/every-page/false-2      	      14	  12984010 ns/op	25214976 B/op	    1025 allocs/op
+BenchmarkMA2715IssueTables/every-page/false-2      	      37	   3381708 ns/op	25214976 B/op	    1025 allocs/op
+BenchmarkMA2715IssueTables/every-page/false-2      	      37	   3784411 ns/op	25214976 B/op	    1025 allocs/op
+BenchmarkMA2715IssueTables/every-page/false-2      	      37	   3372124 ns/op	25214976 B/op	    1025 allocs/op
+BenchmarkMA2715IssueTables/every-page/true-2       	     100	   3539783 ns/op	 9798913 B/op	    3073 allocs/op
+BenchmarkMA2715IssueTables/every-page/true-2       	      67	   2195108 ns/op	 9798912 B/op	    3073 allocs/op
+BenchmarkMA2715IssueTables/every-page/true-2       	     100	   1929754 ns/op	 9798912 B/op	    3073 allocs/op
+BenchmarkMA2715IssueTables/every-page/true-2       	     100	   2286886 ns/op	 9798912 B/op	    3073 allocs/op
+BenchmarkMA2715IssueTables/dense/false-2           	     100	   2573359 ns/op	 1179648 B/op	   16385 allocs/op
+BenchmarkMA2715IssueTables/dense/false-2           	     148	   1030592 ns/op	 1179648 B/op	   16385 allocs/op
+BenchmarkMA2715IssueTables/dense/false-2           	     100	   1275251 ns/op	 1179648 B/op	   16385 allocs/op
+BenchmarkMA2715IssueTables/dense/false-2           	     100	   1244487 ns/op	 1179649 B/op	   16385 allocs/op
+BenchmarkMA2715IssueTables/dense/true-2            	     178	   1043925 ns/op	 1200640 B/op	   16417 allocs/op
+BenchmarkMA2715IssueTables/dense/true-2            	     144	   1052583 ns/op	 1200640 B/op	   16417 allocs/op
+BenchmarkMA2715IssueTables/dense/true-2            	     166	    884420 ns/op	 1200640 B/op	   16417 allocs/op
+BenchmarkMA2715IssueTables/dense/true-2            	     170	    893666 ns/op	 1200641 B/op	   16417 allocs/op
+PASS
+ok  	zeros3	9.342s

@@ -74,3 +74,11 @@ a separate remote-tier holdout are not implied.
   results and race checks passed, but the 8-worker unique and
   4-worker shared controls were slower in all five pairs. Keep the
   incumbent broadcaster; do not replace it with a shared single signal.
+
+## Issue reports
+
+- [MA2715](ma2715/README.md) supersedes the MA2711 issue-page experiment.
+  Atomic publication prevents two workers from losing same-page
+  reports. Healthy tables drop 25.17 MB to 9.5 KB; sparse reports
+  across every page also improve. Separate from the first sealed
+  verification bundle pending composition and build checks.
