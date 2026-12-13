@@ -1,0 +1,1460 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -102,51 +102,51 @@
+ //    17192    Manifests (immutable, JSON)
+ //    18907    Visibility journal (append-only, checksummed)
+ //    21468    Store: format, namespace, and object CRUD
+-//    22327    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+-//    28688    Version history/restore, history pruning, ListObjectsV2
+-//    29327    SigV4 authentication (header and presigned-URL)
+-//    30568    Request payload checksums and S3-shaped XML error/response types
+-//    31293    HTTP routing and S3 operation handlers
+-//    32154    Conditional operations (PUT/GET/HEAD preconditions)
+-//    33416    CopyObject
+-//    33702    Multipart upload
+-//    35623    Stats and reachability scanning
+-//    39658    Verify
+-//    40487    Store locking and safe offline GC
+-//    40819    Offline compaction (`zeros3 compact`)
+-//    42479    Pack reclamation and repacking (`zeros3 repack`)
+-//    44586    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+-//    45046    Online maintenance: epochs, pins, live GC and repack (B4)
+-//    48125    Optimization scheduling: dirty families, bounded slices (DF27)
+-//    48637    Physical tiers: status and pack movement (`zeros3 tier`)
+-//    49150    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+-//    50362    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+-//    54335    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+-//    56858    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+-//    57816    Delta sync client, credentials, and parallel transfer
+-//    61101    Bulk logical-chunk transport (v2)
+-//    62015    Recursive directory sync
+-//    62945    Remote replication (`zeros3 replicate`)
+-//    64125    Peer-assisted corruption repair (`zeros3 repair`)
+-//    64827    Namespace (prefix/bucket) replication
+-//    67120    Copy-on-write namespace fork (`zeros3 fork`)
+-//    67328    Snapshots and restore
+-//    69206    Structural diff and inspect (introspection)
+-//    71826    Portable snapshot bundles (`zeros3 bundle`)
+-//    73647    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    74527    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    93882    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   105624    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   112880    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   113966    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   115100    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   116280    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   117224    Verified decoded-window cache (B9)
+-//   119510    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   120800    Windowed and estimated similarity deltas (extracted dcore)
+-//   122981    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   131102    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   137374    CLI dispatch, HTTP server/startup, and main
++//    22331    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
++//    28696    Version history/restore, history pruning, ListObjectsV2
++//    29335    SigV4 authentication (header and presigned-URL)
++//    30576    Request payload checksums and S3-shaped XML error/response types
++//    31301    HTTP routing and S3 operation handlers
++//    32162    Conditional operations (PUT/GET/HEAD preconditions)
++//    33424    CopyObject
++//    33710    Multipart upload
++//    35631    Stats and reachability scanning
++//    39666    Verify
++//    40509    Store locking and safe offline GC
++//    40841    Offline compaction (`zeros3 compact`)
++//    42501    Pack reclamation and repacking (`zeros3 repack`)
++//    44608    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
++//    45068    Online maintenance: epochs, pins, live GC and repack (B4)
++//    48147    Optimization scheduling: dirty families, bounded slices (DF27)
++//    48659    Physical tiers: status and pack movement (`zeros3 tier`)
++//    49172    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
++//    50384    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
++//    54418    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
++//    56941    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
++//    57899    Delta sync client, credentials, and parallel transfer
++//    61308    Bulk logical-chunk transport (v2)
++//    62222    Recursive directory sync
++//    63216    Remote replication (`zeros3 replicate`)
++//    64422    Peer-assisted corruption repair (`zeros3 repair`)
++//    65124    Namespace (prefix/bucket) replication
++//    67511    Copy-on-write namespace fork (`zeros3 fork`)
++//    67719    Snapshots and restore
++//    69597    Structural diff and inspect (introspection)
++//    72217    Portable snapshot bundles (`zeros3 bundle`)
++//    74038    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    74918    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//    94273    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   106057    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   113313    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   114399    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   115533    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   116713    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   117657    Verified decoded-window cache (B9)
++//   119943    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   121233    Windowed and estimated similarity deltas (extracted dcore)
++//   123414    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   131535    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   137807    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -21572,6 +21572,7 @@
+ }
+ 
+ type Store struct {
++	remoteLease *remoteRootLease
+ 	// DF78 background prefix digests (mpPrefix): started under mu while
+ 	// prefixClosed is false; Close sets it under mu and waits.
+ 	prefixWG              sync.WaitGroup
+@@ -21898,13 +21899,16 @@
+ 	if err != nil {
+ 		return nil, fmt.Errorf("store: taking the writer lock: %w", err)
+ 	}
++	lease := takeRemoteRootLease(root)
+ 	s, err := openStoreLocked(root, ownSegments, useCheckpoint, locatorCache, locatorTags, research.locatorOrdinals)
+ 	if err != nil {
+ 		if lock != nil {
+ 			lock.release()
+ 		}
++		lease.release()
+ 		return nil, err
+ 	}
++	s.remoteLease = lease
+ 	if ownSegments {
+ 		s.writerLock, s.maintOwner, s.openedAt = lock, maintain, time.Now()
+ 	} else {
+@@ -27803,7 +27807,11 @@
+ 	}
+ 	s.locMergeStop()
+ 	defer s.fds.close()
+-	defer closeRemoteStore(s.root) // the page cache and client live with the open store
++	if s.remoteLease != nil {
++		defer s.remoteLease.release()
++	} else {
++		defer closeRemoteStore(s.root)
++	}
+ 	if s.locRuns != nil {
+ 		defer s.locRuns.close()
+ 	}
+@@ -39871,31 +39879,24 @@
+ 		groups := wholeGroups(rr.tbl, ms, s.wholeOrder(rr.tbl, ms))
+ 		scratch := wholeScratch(rr.tbl)
+ 		budget, workers := verifyReuseBudget(), maintWorkers()
+-		var win []wholeMember
+-		var wg [][]int32
+-		refs := 0
+-		flush := func() {
++		for start := 0; start < len(groups); {
++			end := wholeGroupWindowEnd(ms, groups, start, wholePlanRefs)
++			var win []wholeMember
++			wg := make([][]int32, 0, end-start)
++			for _, g := range groups[start:end] {
++				local := make([]int32, len(g))
++				for i, j := range g {
++					local[i] = int32(len(win))
++					win = append(win, ms[j])
++				}
++				wg = append(wg, local)
++			}
+ 			p := planWholeGroups(rr.tbl, win, wg, budget, scratch)
+ 			s.runWhole(rr.tbl, win, p, workers, func(j int, kind, detail string) {
+ 				k := win[j].k
+ 				found[k] = append(found[k], VerifyIssue{Kind: kind, Subject: "manifest " + uuids[k], Detail: detail})
+ 			})
+-			win, wg, refs = nil, nil, 0
+-		}
+-		for _, g := range groups {
+-			local := make([]int32, len(g))
+-			for i, j := range g {
+-				local[i] = int32(len(win))
+-				win = append(win, ms[j])
+-				refs += len(ms[j].refs)
+-			}
+-			wg = append(wg, local)
+-			if refs >= wholePlanRefs {
+-				flush()
+-			}
+-		}
+-		if len(win) > 0 {
+-			flush()
++			start = end
+ 		}
+ 	}
+ 	for _, fs := range found {
+@@ -39905,6 +39906,27 @@
+ 	}
+ }
+ 
++// wholeGroupWindowEnd admits complete groups prospectively. A group
++// larger than the limit still runs, but alone, with no smaller neighbors.
++func wholeGroupWindowEnd(ms []wholeMember, groups [][]int32, start, limit int) int {
++	end, refs := start, 0
++	for ; end < len(groups); end++ {
++		n := 0
++		for _, j := range groups[end] {
++			n += len(ms[j].refs)
++		}
++		if end > start && n > limit-refs {
++			break
++		}
++		refs += n
++		if refs >= limit {
++			end++
++			break
++		}
++	}
++	return end
++}
++
+ // wholeCollect appends manifest id (position k) to ms when the whole-object
+ // pass must hash it, or records in *found what metadata alone settles.
+ func (s *Store) wholeCollect(rr *reachabilityResult, bad []bool, id string, k int, refBuf *[]uint32, found *[]VerifyIssue, ms []wholeMember) []wholeMember {
+@@ -50827,6 +50849,67 @@
+ 
+ var remoteStores sync.Map // filepath.Clean(store root) -> *remoteStore
+ 
++// A remote client is shared by local Store handles for the same root.
++// Retiring a nonfinal handle cannot cancel another handle's reads.
++// A new handle for this root waits out the last drain; different roots
++// do not share that wait. Explicit administrative config rotation still
++// uses closeRemoteStore independently.
++type remoteRootLease struct {
++	root string
++	once sync.Once
++}
++
++type remoteRootUse struct {
++	open     int
++	draining chan struct{}
++}
++
++var remoteRootUses = struct {
++	sync.Mutex
++	roots map[string]*remoteRootUse
++}{roots: make(map[string]*remoteRootUse)}
++
++func takeRemoteRootLease(root string) *remoteRootLease {
++	root = filepath.Clean(root)
++	for {
++		remoteRootUses.Lock()
++		u := remoteRootUses.roots[root]
++		if u == nil {
++			u = &remoteRootUse{}
++			remoteRootUses.roots[root] = u
++		}
++		if done := u.draining; done != nil {
++			remoteRootUses.Unlock()
++			<-done
++			continue
++		}
++		u.open++
++		remoteRootUses.Unlock()
++		return &remoteRootLease{root: root}
++	}
++}
++
++func (l *remoteRootLease) release() {
++	l.once.Do(func() {
++		remoteRootUses.Lock()
++		u := remoteRootUses.roots[l.root]
++		u.open--
++		if u.open != 0 {
++			remoteRootUses.Unlock()
++			return
++		}
++		u.draining = make(chan struct{})
++		remoteRootUses.Unlock()
++		defer func() {
++			remoteRootUses.Lock()
++			delete(remoteRootUses.roots, l.root)
++			close(u.draining)
++			remoteRootUses.Unlock()
++		}()
++		closeRemoteStore(l.root)
++	})
++}
++
+ func newRemoteStore(cfg remoteConfig) *remoteStore {
+ 	r := &remoteStore{
+ 		cfg:   cfg,
+@@ -57931,13 +58014,14 @@
+ // syncDiscoveryResponse is GET /_zeros3/v1/info's body: the complete
+ // version 1 capability set, deliberately small (per SYNC_PROTOCOL.md).
+ type syncDiscoveryResponse struct {
+-	Protocol          int    `json:"protocol"`
+-	CDC               string `json:"cdc"`
+-	Hash              string `json:"hash"`
+-	DeltaSync         bool   `json:"delta_sync"`
+-	MaxHashesPerBatch int    `json:"max_hashes_per_batch"`
+-	MaxBatchBytes     int64  `json:"max_batch_bytes"`
+-	MaxChunkBytes     int    `json:"max_chunk_bytes"`
++	NativeIdentityBatch bool   `json:"native_identity_batch,omitempty"`
++	Protocol            int    `json:"protocol"`
++	CDC                 string `json:"cdc"`
++	Hash                string `json:"hash"`
++	DeltaSync           bool   `json:"delta_sync"`
++	MaxHashesPerBatch   int    `json:"max_hashes_per_batch"`
++	MaxBatchBytes       int64  `json:"max_batch_bytes"`
++	MaxChunkBytes       int    `json:"max_chunk_bytes"`
+ 
+ 	// Additive identification: lets a client tell a ZeroS3 endpoint from a
+ 	// generic S3 one, and which Core Client Profile it serves (S3_COMPAT.md).
+@@ -57954,10 +58038,12 @@
+ 	AuthorityGzipBase bool      `json:"authority_gzip_base,omitempty"`
+ 	// CommitIfUnchanged: the commit honours syncCommitRequest.IfUnchanged
+ 	// (FB-02 M-A5).
+-	CommitIfUnchanged  bool `json:"commit_if_unchanged,omitempty"`
+-	NativeBatchVersion int  `json:"native_batch_version,omitempty"`
+-	MaxBatchObjects    int  `json:"max_batch_objects,omitempty"`
+-	NativeStream       bool `json:"native_stream,omitempty"`
++	CommitIfUnchanged         bool `json:"commit_if_unchanged,omitempty"`
++	CommitExpectedVersion     bool `json:"commit_expected_version,omitempty"`
++	CommitExpectedPublication bool `json:"commit_expected_publication,omitempty"`
++	NativeBatchVersion        int  `json:"native_batch_version,omitempty"`
++	MaxBatchObjects           int  `json:"max_batch_objects,omitempty"`
++	NativeStream              bool `json:"native_stream,omitempty"`
+ }
+ 
+ // syncChunkDescriptor unambiguously identifies one expected chunk: its
+@@ -58003,11 +58089,13 @@
+ // replicateObject's doc comment for the consistency semantics this
+ // enables).
+ type syncObjectDescriptor struct {
++	NativeIdentityOnly  bool                  `json:"native_identity_only,omitempty"`
+ 	Protocol            int                   `json:"protocol"`
+ 	CDC                 string                `json:"cdc"`
+ 	Hash                string                `json:"hash"`
+ 	Bucket              string                `json:"bucket"`
+ 	Key                 string                `json:"key"`
++	PublicationSequence uint64                `json:"publication_sequence,string,omitempty"`
+ 	VersionID           string                `json:"version_id"`
+ 	RetainedVersion     string                `json:"retained_version,omitempty"`
+ 	ObjectSHA256        string                `json:"object_sha256,omitempty"`
+@@ -58028,16 +58116,18 @@
+ // conflict precondition (section 15's ExpectAbsent/ExpectedETag -- see
+ // commitObjectRootChecked).
+ type syncCommitRequest struct {
+-	Protocol     int                   `json:"protocol"`
+-	CDC          string                `json:"cdc"`
+-	Hash         string                `json:"hash"`
+-	Bucket       string                `json:"bucket"`
+-	Key          string                `json:"key"`
+-	ContentType  string                `json:"content_type"`
+-	Metadata     map[string]string     `json:"metadata"`
+-	Chunks       []syncChunkDescriptor `json:"chunks"`
+-	ExpectAbsent bool                  `json:"expect_absent"`
+-	ExpectedETag string                `json:"expected_etag"`
++	Protocol            int                   `json:"protocol"`
++	CDC                 string                `json:"cdc"`
++	Hash                string                `json:"hash"`
++	Bucket              string                `json:"bucket"`
++	Key                 string                `json:"key"`
++	ContentType         string                `json:"content_type"`
++	Metadata            map[string]string     `json:"metadata"`
++	Chunks              []syncChunkDescriptor `json:"chunks"`
++	ExpectAbsent        bool                  `json:"expect_absent"`
++	ExpectedETag        string                `json:"expected_etag"`
++	ExpectedVersion     string                `json:"expected_version,omitempty"`
++	ExpectedPublication uint64                `json:"expected_publication,string,omitempty"`
+ 	// IfUnchanged (FB-02 M-A5, additive) asks for the explicit idempotent
+ 	// commit: when the destination already holds a version equivalent to
+ 	// this one (syncIdentity), nothing is written and that version is
+@@ -58139,6 +58229,7 @@
+ }
+ 
+ type nativeBatchObject struct {
++	IdentityOnly    bool   `json:"identity_only,omitempty"`
+ 	Bucket          string `json:"bucket"`
+ 	Key             string `json:"key"`
+ 	RetainedVersion string `json:"retained_version,omitempty"`
+@@ -58226,11 +58317,17 @@
+ 				return
+ 			}
+ 			query := url.Values{"bucket": {item.Bucket}, "key": {item.Key}, "retained-version": {item.RetainedVersion}}
++			if item.IdentityOnly {
++				query.Set("native-identity-only", "1")
++			}
+ 			var captured nativeBatchWriter
+ 			srv.handleSyncDescribeObject(&captured, &http.Request{URL: &url.URL{RawQuery: query.Encode()}})
+ 			budget -= len(captured.item.Body)
+ 			if budget < 0 {
+-				writeSyncError(w, http.StatusRequestEntityTooLarge, "BatchTooLarge", "split this batch to fit the descriptor response limit")
++				writeSyncJSON(w, http.StatusRequestEntityTooLarge, nativeDescribeBatchLimitReply{
++					syncErrorBody: syncErrorBody{Code: "BatchTooLarge", Message: "split this batch to fit the descriptor response limit"},
++					FittingPrefix: i,
++				})
+ 				return
+ 			}
+ 			reply.Items[i] = captured.item
+@@ -58617,9 +58714,15 @@
+ 		}
+ 		return
+ 	}
+-	chunks := make([]syncChunkDescriptor, len(man.Chunks))
+-	for i, c := range man.Chunks {
+-		chunks[i] = syncChunkDescriptor{SHA256: c.SHA256, Length: c.Length}
++	// Identity and authority-hint callers never consume the full chunk list.
++	// Omit only when requested; existing clients still see the full descriptor.
++	projectBatch := r.URL.Query().Get("native-identity-only") == "1"
++	var chunks []syncChunkDescriptor
++	if r.URL.Query().Get("identity-only") != "1" && !projectBatch {
++		chunks = make([]syncChunkDescriptor, len(man.Chunks))
++		for i, c := range man.Chunks {
++			chunks[i] = syncChunkDescriptor{SHA256: c.SHA256, Length: c.Length}
++		}
+ 	}
+ 	metadata := make(map[string]string, len(man.Metadata))
+ 	for _, kv := range man.Metadata {
+@@ -58671,12 +58774,12 @@
+ 	}
+ 	writeSyncJSON(w, http.StatusOK, syncObjectDescriptor{
+ 		Protocol: zeros3SyncProtocolVersion, CDC: zeros3SyncCDCFormat, Hash: zeros3SyncHashAlgorithm,
+-		Bucket: bucket, Key: key, VersionID: entry.manifestUUID,
++		Bucket: bucket, Key: key, VersionID: entry.manifestUUID, PublicationSequence: entry.seq,
+ 		RetainedVersion: version,
+ 		ObjectSHA256:    man.ObjectSHA256,
+ 		Authoritative:   authoritative != nil, AuthorityComponents: held, AuthorityBases: bases,
+ 		Size: entry.size, ETag: entry.etag, ContentType: entry.contentType,
+-		Metadata: metadata, Chunks: chunks,
++		Metadata: metadata, Chunks: chunks, NativeIdentityOnly: projectBatch,
+ 	})
+ }
+ 
+@@ -58908,23 +59011,26 @@
+ func (srv *Server) handleSyncDiscovery(w http.ResponseWriter) {
+ 	authority := srv.store.AuthorityCaps()
+ 	d := syncDiscoveryResponse{
+-		Protocol:          zeros3SyncProtocolVersion,
+-		CDC:               zeros3SyncCDCFormat,
+-		Hash:              zeros3SyncHashAlgorithm,
+-		DeltaSync:         true,
+-		MaxHashesPerBatch: maxSyncBatchDescriptors,
+-		MaxBatchBytes:     maxSyncBatchBytes,
+-		MaxChunkBytes:     maxSyncChunkBytes,
+-		Implementation:    "zeros3",
+-		CoreS3Profile:     coreS3ProfileVersion,
+-		AuthorityExport:   &authority,
+-		AuthorityImport:   &authority,
+-		AuthorityGzipBase: true,
+-		CommitIfUnchanged: true,
++		Protocol:                  zeros3SyncProtocolVersion,
++		CDC:                       zeros3SyncCDCFormat,
++		Hash:                      zeros3SyncHashAlgorithm,
++		DeltaSync:                 true,
++		MaxHashesPerBatch:         maxSyncBatchDescriptors,
++		MaxBatchBytes:             maxSyncBatchBytes,
++		MaxChunkBytes:             maxSyncChunkBytes,
++		Implementation:            "zeros3",
++		CoreS3Profile:             coreS3ProfileVersion,
++		AuthorityExport:           &authority,
++		AuthorityImport:           &authority,
++		AuthorityGzipBase:         true,
++		CommitIfUnchanged:         true,
++		CommitExpectedVersion:     true,
++		CommitExpectedPublication: true,
+ 	}
+ 	d.BulkProtocol, d.MaxBulkChunks, d.MaxBulkBytes = zeros3BulkProtocolVersion, maxBulkRecords, maxBulkBytes
+ 	d.NativeBatchVersion, d.MaxBatchObjects = nativeBatchVersion, maxNativeBatchObjects
+ 	d.NativeStream = true
++	d.NativeIdentityBatch = true
+ 	writeSyncJSON(w, http.StatusOK, d)
+ }
+ 
+@@ -59512,6 +59618,12 @@
+ 			}
+ 			return nil
+ 		}
++		if req.ExpectedPublication != 0 && (!exists || cur.seq != req.ExpectedPublication) {
++			return errSyncConflict
++		}
++		if req.ExpectedVersion != "" && (!exists || cur.manifestUUID != req.ExpectedVersion) {
++			return errSyncConflict
++		}
+ 		if expectedETag != "" && (!exists || cur.etag != expectedETag) {
+ 			return errSyncConflict
+ 		}
+@@ -60574,17 +60686,53 @@
+ // describe a source gets, its object SHA-256, size, content type and
+ // metadata (FB-02 M-A5). It replaces a HEAD, so it costs no extra request.
+ func describeSyncDestination(cfg syncClientConfig) (exists bool, etag string, id syncIdentity, err error) {
+-	d, err := requestSyncDescriptor(cfg, false, false, "")
++	d, exists, err := readSyncDestinationIdentity(cfg)
++	if err != nil || !exists {
++		return false, "", syncIdentity{}, err
++	}
++	return true, d.ETag, descriptorIdentity(d), nil
++}
++
++func readSyncDestinationIdentity(cfg syncClientConfig) (d syncObjectDescriptor, exists bool, err error) {
++	d, err = requestSyncIdentityDescriptor(cfg, false, false)
+ 	if errors.Is(err, errSyncDescriptorMissing) {
+-		return false, "", syncIdentity{}, nil
++		return syncObjectDescriptor{}, false, nil
+ 	}
+ 	if err != nil {
+-		return false, "", syncIdentity{}, fmt.Errorf("describe destination failed: %w", err)
++		return syncObjectDescriptor{}, false, fmt.Errorf("describe destination failed: %w", err)
+ 	}
+ 	if d.Bucket != cfg.Bucket || d.Key != cfg.Key {
+-		return false, "", syncIdentity{}, errors.New("describe destination: descriptor names another object")
++		return syncObjectDescriptor{}, false, errors.New("describe destination: descriptor names another object")
+ 	}
+-	return true, d.ETag, descriptorIdentity(d), nil
++	return d, true, nil
++}
++
++// pointSyncPrecondition leaves ordinary S3 HEAD/If-Match and old peer
++// semantics alone. A peer explicitly advertising the native generation
++// check can expose its existing manifest ID through signed native describe.
++func pointSyncPrecondition(cfg syncClientConfig, versionGuard, publicationGuard bool) (syncPrecondition, error) {
++	if !versionGuard && !publicationGuard {
++		exists, etag, err := headSyncDestination(cfg)
++		return syncPrecondition{expectAbsent: !exists, expectedETag: etag}, err
++	}
++	d, exists, err := readSyncDestinationIdentity(cfg)
++	if err != nil {
++		return syncPrecondition{}, err
++	}
++	pre := syncPrecondition{expectAbsent: !exists, expectedETag: d.ETag}
++	if exists && versionGuard {
++		if d.VersionID == "" {
++			return syncPrecondition{}, errors.New("describe destination: peer omitted its version")
++		}
++		pre.expectedVersion = d.VersionID
++	}
++	if exists && publicationGuard {
++		if d.PublicationSequence == 0 {
++			return syncPrecondition{}, errors.New("describe destination: peer omitted its publication sequence")
++		}
++		pre.expectedPublication = d.PublicationSequence
++	}
++	return pre, nil
+ }
+ 
+ // syncObjectPath returns the request-target path for an ordinary S3
+@@ -60607,10 +60755,14 @@
+ // "absent"; any other non-200 is reported as an error rather than
+ // silently treated as absent.
+ func headSyncDestination(cfg syncClientConfig) (exists bool, etag string, err error) {
+-	resp, _, err := cfg.signAndDo(context.Background(), http.MethodHead, syncObjectPath(cfg.Bucket, cfg.Key), nil, nil)
++	// HEAD's Content-Length describes the hypothetical GET response, not
++	// an actual response body. Inspect only status and headers; body-size
++	// limits for payload-bearing endpoints must not constrain object size.
++	resp, err := cfg.signAndDoStream(context.Background(), http.MethodHead, syncObjectPath(cfg.Bucket, cfg.Key), nil, nil)
+ 	if err != nil {
+ 		return false, "", fmt.Errorf("HEAD destination failed: %w", err)
+ 	}
++	defer resp.Body.Close()
+ 	switch resp.StatusCode {
+ 	case http.StatusOK:
+ 		return true, strings.Trim(resp.Header.Get("Etag"), `"`), nil
+@@ -60639,13 +60791,27 @@
+ // server-side chunking of the same bytes would produce (A2's required
+ // equivalence -- proven directly by TestSync_CDCEquivalence). Memory use
+ // is bounded to one chunk (at most cdcMaxChunkSize bytes) at a time.
+-func scanLocalFileForSync(path string) (chunks []syncLocalChunk, total int64, err error) {
++func scanLocalFileForSync(path string) ([]syncLocalChunk, int64, error) {
++	return scanLocalFileForSyncSize(path, -1)
++}
++
++func scanLocalFileForSyncSize(path string, expected int64) ([]syncLocalChunk, int64, error) {
+ 	f, err := os.Open(path)
+ 	if err != nil {
+ 		return nil, 0, err
+ 	}
+ 	defer f.Close()
+-	c := newCDCChunker(f)
++	return scanSyncReader(f, expected)
++}
++
++// A directory-window file's pre-scan size is its provisional charge.
++// Discover any size drift before retaining its expanded plan. The
++// extra byte distinguishes normal EOF from a growing source.
++func scanSyncReader(r io.Reader, expected int64) (chunks []syncLocalChunk, total int64, err error) {
++	if expected >= 0 && expected < math.MaxInt64 {
++		r = io.LimitReader(r, expected+1)
++	}
++	c := newCDCChunker(r)
+ 	defer c.release()
+ 	var offset int64
+ 	for {
+@@ -60656,10 +60822,16 @@
+ 		if err != nil {
+ 			return nil, 0, err
+ 		}
++		if expected >= 0 && int64(len(chunk)) > expected-offset {
++			return nil, 0, fmt.Errorf("%w: local file grew during scan", errSyncLocalMutation)
++		}
+ 		sum := sha256.Sum256(chunk)
+ 		chunks = append(chunks, syncLocalChunk{SHA256: hex.EncodeToString(sum[:]), Length: int64(len(chunk)), Offset: offset})
+ 		offset += int64(len(chunk))
+ 	}
++	if expected >= 0 && offset != expected {
++		return nil, 0, fmt.Errorf("%w: local file shrank during scan", errSyncLocalMutation)
++	}
+ 	return chunks, offset, nil
+ }
+ 
+@@ -60699,12 +60871,10 @@
+ 
+ func buildSyncPlan(chunks []syncLocalChunk, total int64) syncPlan {
+ 	plan := syncPlan{ordered: chunks, offsetBySHA: make(map[string]int64, len(chunks)), logicalBytes: total}
+-	seen := make(map[string]bool, len(chunks))
+ 	for _, c := range chunks {
+-		if seen[c.SHA256] {
++		if _, present := plan.offsetBySHA[c.SHA256]; present {
+ 			continue
+ 		}
+-		seen[c.SHA256] = true
+ 		plan.unique = append(plan.unique, syncChunkDescriptor{SHA256: c.SHA256, Length: c.Length})
+ 		plan.offsetBySHA[c.SHA256] = c.Offset
+ 	}
+@@ -60843,9 +61013,11 @@
+ // syncPrecondition carries the safe-mode conflict precondition from
+ // headSyncDestination's observation through to commitSyncObject.
+ type syncPrecondition struct {
+-	expectAbsent bool
+-	expectedETag string
+-	ifUnchanged  bool // syncCommitRequest.IfUnchanged
++	expectAbsent        bool
++	expectedETag        string
++	expectedVersion     string
++	expectedPublication uint64
++	ifUnchanged         bool // syncCommitRequest.IfUnchanged
+ }
+ 
+ // commitSyncObject performs A6's atomic commit: the complete ordered
+@@ -60864,7 +61036,7 @@
+ 	reqBody, err := json.Marshal(syncCommitRequest{
+ 		Protocol: zeros3SyncProtocolVersion, CDC: zeros3SyncCDCFormat, Hash: zeros3SyncHashAlgorithm,
+ 		Bucket: cfg.Bucket, Key: cfg.Key, ContentType: contentType, Metadata: cfg.Metadata,
+-		Chunks: chunks, ExpectAbsent: pre.expectAbsent, ExpectedETag: pre.expectedETag, IfUnchanged: pre.ifUnchanged,
++		Chunks: chunks, ExpectAbsent: pre.expectAbsent, ExpectedETag: pre.expectedETag, ExpectedVersion: pre.expectedVersion, ExpectedPublication: pre.expectedPublication, IfUnchanged: pre.ifUnchanged,
+ 	})
+ 	if err != nil {
+ 		return syncCommitResponse{}, err
+@@ -60986,6 +61158,24 @@
+ 	return stats, nil
+ }
+ 
++// scanObservedSyncSource binds the native point scan to the file observed
++// before discovery and bounds the scan even if that file grows after open.
++func scanObservedSyncSource(path string, before os.FileInfo) ([]syncLocalChunk, int64, error) {
++	f, err := os.Open(path)
++	if err != nil {
++		return nil, 0, fmt.Errorf("%w: opening source: %v", errSyncLocalMutation, err)
++	}
++	defer f.Close()
++	seen, err := f.Stat()
++	if err != nil {
++		return nil, 0, fmt.Errorf("%w: stat open source: %v", errSyncLocalMutation, err)
++	}
++	if !sameSyncLocalFile(before, seen) {
++		return nil, 0, errSyncLocalMutation
++	}
++	return scanSyncReader(f, before.Size())
++}
++
+ // syncFile is the complete M6A/M6B client pipeline: discover (A1, falling
+ // back per B5 on failure) -> HEAD destination for the conflict
+ // precondition (B2) -> local CDC scan (A2/A3) -> negotiate (A4) -> upload
+@@ -61007,25 +61197,43 @@
+ 		return doPlainPutFallback(cfg)
+ 	}
+ 
+-	exists, etag, herr := headSyncDestination(cfg)
++	pre, herr := pointSyncPrecondition(cfg, discovery.CommitExpectedVersion, discovery.CommitExpectedPublication)
+ 	if herr != nil {
+ 		return syncStats{}, fmt.Errorf("sync: %w", herr)
+ 	}
+ 
+-	chunks, total, serr := scanLocalFileForSync(cfg.LocalPath)
++	chunks, total, serr := scanObservedSyncSource(cfg.LocalPath, before)
+ 	if serr != nil {
+ 		return syncStats{}, fmt.Errorf("sync: scanning local file: %w", serr)
+ 	}
+ 	plan := buildSyncPlan(chunks, total)
+ 
++	stats, _, err := finishScannedSyncFile(cfg, discovery, before, plan, func() error {
++		_, err := commitSyncObject(cfg, plan, pre)
++		return err
++	})
++	return stats, err
++}
++
++// sameSyncLocalFile supplements the exact size/time check with an
++// identity check, so a replacement at the same path that carries
++// the same timestamp is not mistaken for the original file.
++func sameSyncLocalFile(before, after os.FileInfo) bool {
++	return os.SameFile(before, after) && before.Size() == after.Size() && before.ModTime().Equal(after.ModTime())
++}
++
++// finishScannedSyncFile completes the same plan whose descriptors were
++// negotiated. A directory upload retry must not rescan and then charge the
++// older plan's sent chunks to a different file version.
++func finishScannedSyncFile(cfg syncClientConfig, discovery syncDiscoveryResponse, before os.FileInfo, plan syncPlan, commit func() error) (syncStats, map[string]bool, error) {
+ 	missing, nerr := negotiateSyncMissing(cfg, discovery, plan.unique)
+ 	if nerr != nil {
+-		return syncStats{}, fmt.Errorf("sync: %w", nerr)
++		return syncStats{}, nil, fmt.Errorf("sync: %w", nerr)
+ 	}
+ 
+ 	uploadedBytes, uerr := transferMissingSyncChunks(cfg, discovery, plan, missing)
+ 	if uerr != nil {
+-		return syncStats{}, fmt.Errorf("sync: %w", uerr)
++		return syncStats{}, nil, fmt.Errorf("sync: %w", uerr)
+ 	}
+ 
+ 	// syncTestHookBeforeMutationCheck is nil (a no-op) in every real code
+@@ -61045,15 +61253,14 @@
+ 	// See STATUS.md.
+ 	after, aerr := os.Stat(cfg.LocalPath)
+ 	if aerr != nil {
+-		return syncStats{}, fmt.Errorf("%w: %v", errSyncLocalMutation, aerr)
++		return syncStats{}, nil, fmt.Errorf("%w: %v", errSyncLocalMutation, aerr)
+ 	}
+-	if after.Size() != before.Size() || !after.ModTime().Equal(before.ModTime()) {
+-		return syncStats{}, errSyncLocalMutation
++	if !sameSyncLocalFile(before, after) {
++		return syncStats{}, nil, errSyncLocalMutation
+ 	}
+ 
+-	pre := syncPrecondition{expectAbsent: !exists, expectedETag: etag}
+-	if _, cerr := commitSyncObject(cfg, plan, pre); cerr != nil {
+-		return syncStats{}, fmt.Errorf("sync: %w", cerr)
++	if cerr := commit(); cerr != nil {
++		return syncStats{}, nil, fmt.Errorf("sync: %w", cerr)
+ 	}
+ 
+ 	missingOccur := 0
+@@ -61063,18 +61270,18 @@
+ 		}
+ 	}
+ 	stats := syncStats{
+-		LogicalBytes:         total,
++		LogicalBytes:         plan.logicalBytes,
+ 		TotalChunks:          len(plan.ordered),
+ 		MissingChunkOccur:    missingOccur,
+ 		ChunksReused:         len(plan.ordered) - missingOccur,
+ 		UniqueChunksUploaded: len(missing),
+ 		UploadedBytes:        uploadedBytes,
+-		BytesAvoided:         total - uploadedBytes,
++		BytesAvoided:         plan.logicalBytes - uploadedBytes,
+ 	}
+ 	if cfg.Out != nil {
+ 		printSyncStats(cfg.Out, stats)
+ 	}
+-	return stats, nil
++	return stats, missing, nil
+ }
+ 
+ // parseS3URI parses the "s3://bucket/key" destination form single-file
+@@ -62077,13 +62284,14 @@
+ // persisted, and no persistent format changed to support it -- see
+ // STATUS.md.
+ type dirSyncResult struct {
+-	Discovered int // total files encountered below the root: Synced+Skipped+Failed
+-	Synced     int
+-	Skipped    int
+-	Failed     int
+-	Failures   []dirSyncFailure
+-	Skips      []dirSyncSkip
+-	Stats      syncStats
++	PlainFallbacks int
++	Discovered     int // total files encountered below the root: Synced+Skipped+Failed
++	Synced         int
++	Skipped        int
++	Failed         int
++	Failures       []dirSyncFailure
++	Skips          []dirSyncSkip
++	Stats          syncStats
+ }
+ 
+ // OK reports whether every discovered, eligible file synced successfully.
+@@ -62206,6 +62414,9 @@
+ 			return
+ 		}
+ 		result.Synced++
++		if stats.FellBackToPlainPut {
++			result.PlainFallbacks++
++		}
+ 		result.Stats.LogicalBytes += stats.LogicalBytes
+ 		result.Stats.TotalChunks += stats.TotalChunks
+ 		result.Stats.ChunksReused += stats.ChunksReused
+@@ -62231,15 +62442,18 @@
+ // list, the destination precondition, and its outcome. A job lives only
+ // while its window does.
+ type dirSyncJob struct {
+-	cfg     syncClientConfig
+-	before  os.FileInfo
+-	ordered []syncLocalChunk // the scanned chunks, in file order (the commit's chunk list)
+-	logical int64
+-	pre     syncPrecondition
+-	solo    bool // synced alone through syncFile
+-	stats   syncStats
+-	err     error
+-	done    bool
++	cfg                 syncClientConfig
++	before              os.FileInfo
++	ordered             []syncLocalChunk // the scanned chunks, in file order (the commit's chunk list)
++	logical             int64
++	pre                 syncPrecondition
++	observedVersion     string
++	expectedVersion     string
++	expectedPublication uint64
++	solo                bool // synced alone through syncFile
++	stats               syncStats
++	err                 error
++	done                bool
+ }
+ 
+ // Directory sync windows (DF86). A window closes at the server's batch
+@@ -62393,7 +62607,7 @@
+ 				if job.done || job.solo {
+ 					return
+ 				}
+-				chunks, total, err := scanLocalFileForSync(job.cfg.LocalPath)
++				chunks, total, err := scanLocalFileForSyncSize(job.cfg.LocalPath, job.before.Size())
+ 				if err != nil {
+ 					job.err, job.done = fmt.Errorf("sync: scanning local file: %w", err), true
+ 					return
+@@ -62417,13 +62631,13 @@
+ 	go func() {
+ 		defer close(planned)
+ 		for w := range scanned {
+-			w.failed = planDirSyncWindow(w, caps)
++			w.failed = planDirSyncWindow(w, caps, disc.CommitExpectedVersion, disc.CommitExpectedPublication)
+ 			planned <- w
+ 		}
+ 	}()
+ 	var previous map[string]bool // chunks the previous window delivered after this one negotiated
+ 	for w := range planned {
+-		previous = runDirSyncWindow(w, caps, previous)
++		previous = runDirSyncWindow(w, disc, caps, previous)
+ 		w.release()
+ 		for _, job := range w.jobs {
+ 			fold(job.cfg, job.stats, job.err)
+@@ -62445,7 +62659,7 @@
+ // planDirSyncWindow captures each destination's precondition with one
+ // batched describe (the same identity a HEAD gives: absent, or present
+ // with its ETag) and negotiates the window's distinct chunks once.
+-func planDirSyncWindow(w *dirSyncWindow, caps bulkCaps) error {
++func planDirSyncWindow(w *dirSyncWindow, caps bulkCaps, versionGuard, publicationGuard bool) error {
+ 	var live []*dirSyncJob
+ 	for _, job := range w.jobs {
+ 		if !job.done && !job.solo {
+@@ -62483,6 +62697,21 @@
+ 						continue
+ 					}
+ 					job.pre = syncPrecondition{expectedETag: desc.ETag}
++					job.observedVersion = desc.VersionID
++					if publicationGuard {
++						if desc.PublicationSequence == 0 {
++							job.err, job.done = errors.New("sync: destination omitted its publication sequence"), true
++							continue
++						}
++						job.expectedPublication = desc.PublicationSequence
++					}
++					if versionGuard {
++						if desc.VersionID == "" {
++							job.err, job.done = errors.New("sync: destination omitted its version"), true
++							continue
++						}
++						job.expectedVersion = desc.VersionID
++					}
+ 				case http.StatusNotFound:
+ 					job.pre = syncPrecondition{expectAbsent: true}
+ 				default:
+@@ -62528,44 +62757,82 @@
+ // otherwise someone else wrote it, and the file reports the conflict a
+ // per-file sync would. It returns nil when the file is committed.
+ func resolveDirSyncCommit(job *dirSyncJob, req syncCommitRequest) error {
+-	body, err := json.Marshal(req)
+-	if err != nil {
+-		return fmt.Errorf("sync: %w", err)
+-	}
+-	resp, out, err := job.cfg.signAndDo(context.Background(), http.MethodPost, zeros3SyncCommitPath, body, map[string]string{"Content-Type": "application/json"})
+-	if err != nil {
+-		return fmt.Errorf("sync: commit request failed: %w", err)
+-	}
+-	switch resp.StatusCode {
+-	case http.StatusOK:
+-		var cr syncCommitResponse
+-		if err := json.Unmarshal(out, &cr); err != nil {
+-			return fmt.Errorf("sync: commit response not understood: %w", err)
++	// For existing objects ETags are not unique version identifiers.
++	// An older peer does not promise to compare the original generation
++	// at its journal commit point, so do not replay an ambiguous write on
++	// that peer. A fresh descriptor can still prove the version advanced.
++	canReplay := req.ExpectAbsent || req.ExpectedPublication != 0
++	if canReplay {
++		body, err := json.Marshal(req)
++		if err != nil {
++			return fmt.Errorf("sync: %w", err)
++		}
++		resp, out, err := job.cfg.signAndDo(context.Background(), http.MethodPost, zeros3SyncCommitPath, body, map[string]string{"Content-Type": "application/json"})
++		if err != nil {
++			return fmt.Errorf("sync: commit request failed: %w", err)
++		}
++		switch resp.StatusCode {
++		case http.StatusOK:
++			var cr syncCommitResponse
++			if err := json.Unmarshal(out, &cr); err != nil || cr.Bucket != req.Bucket || cr.Key != req.Key || cr.VersionID == "" {
++				return errors.New("sync: commit response not understood")
++			}
++			return nil
++		case http.StatusPreconditionFailed:
++		default:
++			return fmt.Errorf("sync: commit failed: status %d: %s", resp.StatusCode, out)
+ 		}
+-		return nil
+-	case http.StatusPreconditionFailed:
+-	default:
+-		return fmt.Errorf("sync: commit failed: status %d: %s", resp.StatusCode, out)
+ 	}
+ 	obj := nativeBatchObject{Bucket: req.Bucket, Key: req.Key}
+ 	items, err := nativeBatchItems(job.cfg, nativeBatchDescribe, []nativeBatchObject{obj})
+ 	if err != nil {
+ 		return fmt.Errorf("sync: describe destination failed: %w", err)
+ 	}
+-	if desc, err := nativeObjectDescription(items[0], obj); err == nil && desc.ContentType == req.ContentType &&
+-		maps.Equal(desc.Metadata, req.Metadata) && slices.Equal(desc.Chunks, req.Chunks) {
++	if desc, err := nativeObjectDescription(items[0], obj); err == nil && desc.VersionID != "" &&
++		(req.ExpectAbsent || job.observedVersion != "" && desc.VersionID != job.observedVersion) &&
++		desc.ContentType == req.ContentType && maps.Equal(desc.Metadata, req.Metadata) && slices.Equal(desc.Chunks, req.Chunks) {
+ 		return nil
+ 	}
++	if !canReplay {
++		return errors.New("sync: existing destination commit outcome unknown; peer lacks publication-checked replay")
++	}
+ 	return fmt.Errorf("sync: %w", errSyncRemoteConflict)
+ }
+ 
++// dirSyncInput owns the one open source descriptor used by a transfer
++// worker. Its path is meaningful only while the descriptor is open.
++type dirSyncInput struct {
++	file *os.File
++	path string
++}
++
++func (in *dirSyncInput) close() {
++	if in.file != nil {
++		in.file.Close()
++	}
++	in.file, in.path = nil, ""
++}
++
++func (in *dirSyncInput) forPath(path string) (*os.File, error) {
++	if in.file != nil && in.path == path {
++		return in.file, nil
++	}
++	in.close()
++	f, err := os.Open(path)
++	if err != nil {
++		return nil, err
++	}
++	in.file, in.path = f, path
++	return f, nil
++}
++
+ // runDirSyncWindow transfers, checks and commits one planned window and
+ // returns the chunks it delivered, which the next window (negotiated while
+ // this one transferred) need not send again.
+ // errDirSyncUploadStopped is a window's batch not started because another of its uploads failed.
+ var errDirSyncUploadStopped = errors.New("sync: upload not started after another batch failed")
+ 
+-func runDirSyncWindow(w *dirSyncWindow, caps bulkCaps, previous map[string]bool) map[string]bool {
++func runDirSyncWindow(w *dirSyncWindow, discovery syncDiscoveryResponse, caps bulkCaps, previous map[string]bool) map[string]bool {
+ 	for _, job := range w.jobs {
+ 		if !job.done && (job.solo || w.failed != nil) {
+ 			job.stats, job.err = syncFile(job.cfg)
+@@ -62637,24 +62904,12 @@
+ 			buf := getBulkFrame(size)
+ 			defer putBulkFrame(buf)
+ 			frame := appendBulkHeader(buf, bulkKindData, 0, 0)
+-			var open *os.File
+-			var openPath string
+-			defer func() {
+-				if open != nil {
+-					open.Close()
+-				}
+-			}()
++			var input dirSyncInput
++			defer input.close()
+ 			read := func(h dirSyncHolder, sum [32]byte, dst []byte) error {
+-				if openPath != h.job.cfg.LocalPath {
+-					if open != nil {
+-						open.Close()
+-						open = nil
+-					}
+-					f, err := os.Open(h.job.cfg.LocalPath)
+-					if err != nil {
+-						return fmt.Errorf("%w: re-reading chunks for upload: %v", errSyncLocalMutation, err)
+-					}
+-					open, openPath = f, h.job.cfg.LocalPath
++				open, err := input.forPath(h.job.cfg.LocalPath)
++				if err != nil {
++					return fmt.Errorf("%w: re-reading chunks for upload: %v", errSyncLocalMutation, err)
+ 				}
+ 				if _, err := open.ReadAt(dst, h.off); err != nil {
+ 					return fmt.Errorf("%w: re-reading chunk for upload: %v", errSyncLocalMutation, err)
+@@ -62727,13 +62982,26 @@
+ 			if job.done {
+ 				continue
+ 			}
+-			job.stats, job.err = syncFile(job.cfg)
+ 			job.done = true
+-			if job.err != nil || job.stats.FellBackToPlainPut {
++			now, err := os.Stat(job.cfg.LocalPath)
++			if err != nil || !sameSyncLocalFile(job.before, now) {
++				job.err = errSyncLocalMutation
++				continue
++			}
++			plan := buildSyncPlan(job.ordered, job.logical)
++			pre := job.pre
++			pre.expectedVersion = job.expectedVersion
++			pre.expectedPublication = job.expectedPublication
++			var missingNow map[string]bool
++			job.stats, missingNow, job.err = finishScannedSyncFile(job.cfg, discovery, job.before, plan, func() error {
++				_, err := commitSyncObject(job.cfg, plan, pre)
++				return err
++			})
++			if job.err != nil {
+ 				continue
+ 			}
+ 			for _, c := range job.ordered {
+-				if !sent[c.SHA256] {
++				if !sent[c.SHA256] || missingNow[c.SHA256] {
+ 					continue
+ 				}
+ 				if credited[c.SHA256] == nil {
+@@ -62768,14 +63036,14 @@
+ 			job.err, job.done = fmt.Errorf("%w: %v", errSyncLocalMutation, err), true
+ 			continue
+ 		}
+-		if after.Size() != job.before.Size() || !after.ModTime().Equal(job.before.ModTime()) {
++		if !sameSyncLocalFile(job.before, after) {
+ 			job.err, job.done = errSyncLocalMutation, true
+ 			continue
+ 		}
+ 		commits = append(commits, syncCommitRequest{
+ 			Protocol: zeros3SyncProtocolVersion, CDC: zeros3SyncCDCFormat, Hash: zeros3SyncHashAlgorithm,
+ 			Bucket: job.cfg.Bucket, Key: job.cfg.Key, ContentType: cmp.Or(job.cfg.ContentType, "application/octet-stream"),
+-			Metadata: job.cfg.Metadata, Chunks: job.commitChunks(), ExpectAbsent: job.pre.expectAbsent, ExpectedETag: job.pre.expectedETag,
++			Metadata: job.cfg.Metadata, Chunks: job.commitChunks(), ExpectAbsent: job.pre.expectAbsent, ExpectedETag: job.pre.expectedETag, ExpectedVersion: job.expectedVersion, ExpectedPublication: job.expectedPublication,
+ 		})
+ 		committing = append(committing, job)
+ 	}
+@@ -62844,6 +63112,9 @@
+ 	fmt.Fprintf(w, "Files synced:      %d\n", r.Synced)
+ 	fmt.Fprintf(w, "Files skipped:     %d\n", r.Skipped)
+ 	fmt.Fprintf(w, "Files failed:      %d\n", r.Failed)
++	if r.PlainFallbacks != 0 {
++		fmt.Fprintf(w, "Files synced using ordinary PutObject fallback: %d\n", r.PlainFallbacks)
++	}
+ 	fmt.Fprintln(w)
+ 	printSyncStats(w, r.Stats)
+ 	if len(r.Skips) > 0 {
+@@ -63041,7 +63312,20 @@
+ }
+ 
+ func requestSyncDescriptorContext(ctx context.Context, cfg syncClientConfig, components, bases bool, version string) (syncObjectDescriptor, error) {
++	return requestSyncDescriptorView(ctx, cfg, components, bases, version, false)
++}
++
++func requestSyncIdentityDescriptor(cfg syncClientConfig, components, bases bool) (syncObjectDescriptor, error) {
++	// Old peers may ignore the query flag and reply with the full list.
++	// The ordinary decoder accepts either response.
++	return requestSyncDescriptorView(context.Background(), cfg, components, bases, "", true)
++}
++
++func requestSyncDescriptorView(ctx context.Context, cfg syncClientConfig, components, bases bool, version string, identityOnly bool) (syncObjectDescriptor, error) {
+ 	q := url.Values{"bucket": {cfg.Bucket}, "key": {cfg.Key}}
++	if identityOnly {
++		q.Set("identity-only", "1")
++	}
+ 	if components {
+ 		q.Set("closure", "1")
+ 	}
+@@ -63253,10 +63537,14 @@
+ 		return replicationPlan{}, fmt.Errorf("replicate: %w", err)
+ 	}
+ 
+-	exists, etag, destID, err := describeSyncDestination(cfg.Dest)
++	dst, exists, err := readSyncDestinationIdentity(cfg.Dest)
+ 	if err != nil {
+ 		return replicationPlan{}, fmt.Errorf("replicate: %w", err)
+ 	}
++	if exists && destDiscovery.CommitExpectedVersion && dst.VersionID == "" {
++		return replicationPlan{}, errors.New("replicate: destination omitted its version")
++	}
++	etag, destID := dst.ETag, descriptorIdentity(dst)
+ 
+ 	// pre/action classify the observed state. Equivalence is syncIdentity
+ 	// (FB-02 M-A5), never the ETag: the ETag only serves as the "unchanged
+@@ -63290,6 +63578,15 @@
+ 			action = destActionEquivalent
+ 		}
+ 	}
++	if exists && !pre.expectAbsent && destDiscovery.CommitExpectedVersion {
++		pre.expectedVersion = dst.VersionID
++	}
++	if exists && !pre.expectAbsent && destDiscovery.CommitExpectedPublication {
++		if dst.PublicationSequence == 0 {
++			return replicationPlan{}, errors.New("replicate: destination omitted its publication sequence")
++		}
++		pre.expectedPublication = dst.PublicationSequence
++	}
+ 	skip := cfg.IfUnchanged && exists && equivalent
+ 
+ 	chunks := make([]syncLocalChunk, len(desc.Chunks))
+@@ -63426,7 +63723,7 @@
+ 	var derived *authBaseIdentity
+ 	canDerive := p.cfg.DeriveAuthorityBase && p.destDiscovery.AuthorityGzipBase && p.wouldTransferBytes > 0
+ 	if p.destExists {
+-		dst, err := requestSyncDescriptor(p.cfg.Dest, true, p.cfg.AuthorityBaseKey == p.cfg.Dest.Key, "")
++		dst, err := requestSyncIdentityDescriptor(p.cfg.Dest, true, p.cfg.AuthorityBaseKey == p.cfg.Dest.Key)
+ 		if err != nil {
+ 			return nil, stats, false, err
+ 		}
+@@ -63444,12 +63741,12 @@
+ 	commit := authImportRequest{Version: authXferVersion, SHA256: p.desc.ObjectSHA256, syncCommitRequest: syncCommitRequest{
+ 		Protocol: zeros3SyncProtocolVersion, CDC: zeros3SyncCDCFormat, Hash: zeros3SyncHashAlgorithm,
+ 		Bucket: p.cfg.Dest.Bucket, Key: p.cfg.Dest.Key, ContentType: p.desc.ContentType, Metadata: p.desc.Metadata,
+-		Chunks: p.desc.Chunks, ExpectAbsent: p.pre.expectAbsent, ExpectedETag: p.pre.expectedETag, IfUnchanged: p.pre.ifUnchanged,
++		Chunks: p.desc.Chunks, ExpectAbsent: p.pre.expectAbsent, ExpectedETag: p.pre.expectedETag, ExpectedVersion: p.pre.expectedVersion, ExpectedPublication: p.pre.expectedPublication, IfUnchanged: p.pre.ifUnchanged,
+ 	}}
+ 	if key := p.cfg.AuthorityBaseKey; key != "" && key != p.cfg.Dest.Key {
+ 		base := p.cfg.Dest
+ 		base.Key = key
+-		hint, err := requestSyncDescriptor(base, true, true, "")
++		hint, err := requestSyncIdentityDescriptor(base, true, true)
+ 		if err != nil && !errors.Is(err, errSyncDescriptorMissing) {
+ 			return nil, stats, false, err
+ 		}
+@@ -66490,6 +66787,24 @@
+ 
+ var errNativeBatchSize = errors.New("native batch exceeds the control message limit")
+ 
++type nativeDescribeBatchLimitReply struct {
++	syncErrorBody
++	FittingPrefix int `json:"fitting_prefix,omitempty"`
++}
++
++type nativeDescribeBatchSizeError struct{ prefix int }
++
++func (e *nativeDescribeBatchSizeError) Error() string { return errNativeBatchSize.Error() }
++func (e *nativeDescribeBatchSizeError) Unwrap() error { return errNativeBatchSize }
++
++func nativeDescribeRetryWidth(err error, n int) int {
++	var h *nativeDescribeBatchSizeError
++	if errors.As(err, &h) && h.prefix > 0 && h.prefix < n {
++		return h.prefix
++	}
++	return max(1, n/2)
++}
++
+ func nativeBatchCall[T, R any](cfg syncClientConfig, path string, items []T) (R, error) {
+ 	var output R
+ 	body, err := json.Marshal(nativeBatchEnvelope[T]{Version: nativeBatchVersion, Items: items})
+@@ -66505,6 +66820,13 @@
+ 		return output, err
+ 	}
+ 	if resp.StatusCode == http.StatusRequestEntityTooLarge {
++		if path == nativeBatchDescribe {
++			var hint nativeDescribeBatchLimitReply
++			if json.Unmarshal(reply, &hint) == nil && hint.Code == "BatchTooLarge" &&
++				hint.FittingPrefix > 0 && hint.FittingPrefix < len(items) {
++				return output, &nativeDescribeBatchSizeError{hint.FittingPrefix}
++			}
++		}
+ 		return output, errNativeBatchSize
+ 	}
+ 	if resp.StatusCode != http.StatusOK {
+@@ -66772,6 +67094,12 @@
+ 	if err := validateSyncProtocolFields(desc.Protocol, desc.CDC, desc.Hash); err != nil {
+ 		return desc, err
+ 	}
++	if desc.NativeIdentityOnly {
++		if !requested.IdentityOnly || desc.Chunks != nil || desc.Size < 0 {
++			return desc, errors.New("native identity descriptor does not match the requested projection")
++		}
++		return desc, nil
++	}
+ 	var bytes int64
+ 	for i := range desc.Chunks {
+ 		c := &desc.Chunks[i]
+@@ -66813,9 +67141,9 @@
+ 		for start := 0; start < len(objects); {
+ 			n := min(width, len(objects)-start)
+ 			w := &nativeReplWindow{objects: objects[start : start+n]}
+-			w.err = planNativeReplWindow(cfg, w)
++			w.err = planNativeReplWindow(cfg, dst, w)
+ 			if errors.Is(w.err, errNativeBatchSize) && n > 1 {
+-				width = n / 2
++				width = nativeDescribeRetryWidth(w.err, n)
+ 				continue
+ 			}
+ 			planned <- w
+@@ -66850,12 +67178,12 @@
+ 		n := min(width, len(objects)-start)
+ 		w := &nativeReplWindow{objects: objects[start : start+n]}
+ 		window := *result
+-		err := planNativeReplWindow(cfg, w)
++		err := planNativeReplWindow(cfg, dst, w)
+ 		if err == nil {
+ 			_, err = runNativeReplWindow(cfg, src, dst, workers, w, nil, &window)
+ 		}
+ 		if errors.Is(err, errNativeBatchSize) && n > 1 {
+-			width = n / 2
++			width = nativeDescribeRetryWidth(err, n)
+ 			continue
+ 		}
+ 		if err != nil {
+@@ -66890,7 +67218,40 @@
+ 
+ // planNativeReplWindow describes both sides of a window (concurrently),
+ // decides each object's commit or skip, and negotiates the distinct chunks.
+-func planNativeReplWindow(cfg namespaceReplicateConfig, w *nativeReplWindow) error {
++func nativeCommitTextBound(s string) uint64 {
++	var n uint64
++	for i := 0; i < len(s); i++ {
++		b := s[i]
++		switch {
++		case b == '"' || b == '\\':
++			n += 2
++		case b < 32 || b > 126 || b == '<' || b == '>' || b == '&':
++			n += 6
++		default:
++			n++
++		}
++	}
++	return n
++}
++
++// Upper bound for already validated native chunk descriptors (64 lowercase
++// hex bytes and a positive length at most 1 MiB). Strings/metadata can be
++// arbitrary. Generic or unvalidated descriptor input is not accepted.
++func nativeValidatedCommitBound(items []syncCommitRequest) uint64 {
++	const envelope = 64 // fixed version, items key, delimiters
++	const fields = 512  // row field names, commas, quotes, braces, bools and integers
++	const perChunk = 98 // two field keys, hex digest, bounded decimal, separators
++	var bound uint64 = envelope
++	for _, x := range items {
++		bound += fields + uint64(len(x.Chunks))*perChunk
++		bound += nativeCommitTextBound(x.CDC) + nativeCommitTextBound(x.Hash) + nativeCommitTextBound(x.Bucket) + nativeCommitTextBound(x.Key) + nativeCommitTextBound(x.ContentType) + nativeCommitTextBound(x.ExpectedETag) + nativeCommitTextBound(x.ExpectedVersion) + nativeCommitTextBound(x.ObjectSHA256)
++		for k, v := range x.Metadata {
++			bound += 8 + nativeCommitTextBound(k) + nativeCommitTextBound(v)
++		}
++	}
++	return bound
++}
++func planNativeReplWindow(cfg namespaceReplicateConfig, dst syncDiscoveryResponse, w *nativeReplWindow) error {
+ 	source, dest := make([]nativeBatchObject, len(w.objects)), make([]nativeBatchObject, len(w.objects))
+ 	for i, item := range w.objects {
+ 		key, err := namespaceDestKey(cfg.SourcePrefix, cfg.DestPrefix, item.Key)
+@@ -66900,15 +67261,27 @@
+ 		source[i], dest[i] = nativeBatchObject{Bucket: cfg.Source.Bucket, Key: item.Key}, nativeBatchObject{Bucket: cfg.Dest.Bucket, Key: key}
+ 	}
+ 	w.source, w.dest = source, dest
++	// Keep the true destination keys full-capability. Any later
++	// lost-reply settlement must ask for the ordered chunk list.
++	destView := dest
++	if dst.NativeIdentityBatch {
++		destView = slices.Clone(dest)
++		for i := range destView {
++			destView[i].IdentityOnly = true
++		}
++	}
+ 	var to []nativeBatchItem
+ 	var toErr error
+ 	described := make(chan struct{})
+ 	go func() {
+ 		defer close(described)
+-		to, toErr = nativeBatchItems(cfg.Dest, nativeBatchDescribe, dest)
++		to, toErr = nativeBatchItems(cfg.Dest, nativeBatchDescribe, destView)
+ 	}()
+ 	from, err := nativeBatchItems(cfg.Source, nativeBatchDescribe, source)
+ 	<-described
++	if errors.Is(err, errNativeBatchSize) && errors.Is(toErr, errNativeBatchSize) {
++		return &nativeDescribeBatchSizeError{min(nativeDescribeRetryWidth(err, len(source)), nativeDescribeRetryWidth(toErr, len(dest)))}
++	}
+ 	if err != nil {
+ 		return err
+ 	}
+@@ -66932,7 +67305,7 @@
+ 			IfUnchanged: cfg.IfUnchanged, ExpectAbsent: to[i].Status == http.StatusNotFound,
+ 			ObjectSHA256: desc.ObjectSHA256}
+ 		if !commit.ExpectAbsent {
+-			previous, err := nativeObjectDescription(to[i], dest[i])
++			previous, err := nativeObjectDescription(to[i], destView[i])
+ 			if err != nil {
+ 				markFailure(i, err)
+ 				continue
+@@ -66942,6 +67315,20 @@
+ 				continue
+ 			}
+ 			commit.ExpectedETag = previous.ETag
++			if dst.CommitExpectedVersion {
++				if previous.VersionID == "" {
++					markFailure(i, errors.New("native replication destination omitted its version"))
++					continue
++				}
++				commit.ExpectedVersion = previous.VersionID
++			}
++			if dst.CommitExpectedPublication {
++				if previous.PublicationSequence == 0 {
++					markFailure(i, errors.New("native replication destination omitted its publication sequence"))
++					continue
++				}
++				commit.ExpectedPublication = previous.PublicationSequence
++			}
+ 		}
+ 		for _, chunk := range commit.Chunks {
+ 			if n, ok := seen[chunk.SHA256]; ok {
+@@ -66957,12 +67344,16 @@
+ 		w.commitIndex = append(w.commitIndex, i)
+ 	}
+ 	// Bound the commit envelope before transferring any payload for this window.
+-	control, err := json.Marshal(nativeBatchEnvelope[syncCommitRequest]{Version: nativeBatchVersion, Items: w.commits})
+-	if err != nil {
+-		return err
+-	}
+-	if len(control) > maxNativeBatchBytes {
+-		return errNativeBatchSize
++	if nativeValidatedCommitBound(w.commits) <= maxNativeBatchBytes {
++		// Already validated, canonical chunk descriptors have a safe bound.
++	} else {
++		control, err := json.Marshal(nativeBatchEnvelope[syncCommitRequest]{Version: nativeBatchVersion, Items: w.commits})
++		if err != nil {
++			return err
++		}
++		if len(control) > maxNativeBatchBytes {
++			return errNativeBatchSize
++		}
+ 	}
+ 	w.missing = make(map[string]bool)
+ 	for len(unique) != 0 {
+@@ -96253,7 +96644,10 @@
+ 	// frameCap is how many decoded frames each in-memory delta body keeps (0: 16); a proof or a planning reader
+ 	// walking a chain of deltas revisits the frames of its bases.
+ 	frameCap int
+-	st       authReadStats
++	// Proof frame retention is budgeted across all bodies in this
++	// context; nil preserves the planner and served-read policies.
++	proofFrames *authProofFrameBudget
++	st          authReadStats
+ 	// cc, when set, is the store's chunk cache: served reads share the verified chunks their dependencies
+ 	// revisit (base chunks are read by every dependent). Proofs, verification and pricing read storage.
+ 	cc *chunkCache
+@@ -96280,6 +96674,18 @@
+ 	trace func(kind byte, sha [32]byte, off, n int64)
+ }
+ 
++type authProofFrameBudget struct {
++	mu          sync.Mutex
++	limit, used int64
++}
++
++func proofFrameLimit(rec *authRecord) int64 {
++	if len(rec.Bases) == 0 {
++		return 0
++	}
++	return min(authProofFrames*authSegmentSize, rec.Size)
++}
++
+ // authReadStats counts the reconstruction work of one context (pricing, tests and traces).
+ type authReadStats struct {
+ 	pieceReads, pieceBytes atomic.Int64 // CAS chunk reads that missed the context cache, repeats after eviction included
+@@ -97572,16 +97978,37 @@
+ // retainFrame caches a decoded frame's operations in the body.
+ func (d *authDeltaBody) retainFrame(i int, ops []xdOp) {
+ 	f := d.hdr.frames[i]
+-	// A proof or planning reader keeps frameCap frames; a served read keeps 16, and more while they hold
+-	// at most authServedFrameBytes.
+ 	n := xdFrameBytes(f, ops)
++	g := d.c.proofFrames
++	if g != nil {
++		if n > g.limit {
++			return // decoded for the caller only; cannot retain this frame
++		}
++		g.mu.Lock()
++		defer g.mu.Unlock()
++	}
++	// In addition to the existing per-body count/serve limits, a
++	// deep proof charges all of its bodies against one byte budget.
++	// Evict only from this body so another body never has its cache
++	// changed from the side while it is being read.
+ 	for len(d.order) > 0 && (d.c.frameCap > 0 && len(d.order) >= d.c.frameCap ||
+-		d.c.frameCap == 0 && len(d.order) >= 16 && d.held+n > authServedFrameBytes) {
++		d.c.frameCap == 0 && len(d.order) >= 16 && d.held+n > authServedFrameBytes ||
++		g != nil && g.used+n > g.limit) {
+ 		old := d.order[0]
+-		d.held -= xdFrameBytes(d.hdr.frames[old], d.frames[old])
++		freed := xdFrameBytes(d.hdr.frames[old], d.frames[old])
++		d.held -= freed
++		if g != nil {
++			g.used -= freed
++		}
+ 		delete(d.frames, old)
+ 		d.order = d.order[1:]
+ 	}
++	if g != nil {
++		if g.used+n > g.limit {
++			return
++		}
++		g.used += n
++	}
+ 	d.frames[i] = ops
+ 	d.order = append(d.order, i)
+ 	d.held += n
+@@ -98847,17 +99274,25 @@
+ 	errs := make([]error, n)
+ 	forEachBounded(n, workers, func(k int) error {
+ 		i := order[k]
++		rec := jobs[i].rec
++		if rec != nil {
++			if rec.Size > authWindowMin {
++				wide <- struct{}{}
++				defer func() { <-wide }()
++			}
++			defer held.acquire(bodyProofBytes(rec))()
++		}
++		// A context and its prefetches own the charged bytes until close
++		// finishes. Register close after admission so it runs first.
+ 		ctx := s.newAuthScanCtx()
+ 		defer ctx.close()
+ 		ctx.vp = pool
+-		if rec := jobs[i].rec; rec != nil {
++		if rec != nil {
+ 			ctx.sizeForProof(rec.Size)
+ 			ctx.pieceCap = authScanPieceBytes
+-			if rec.Size > authWindowMin {
+-				wide <- struct{}{}
+-				defer func() { <-wide }()
++			if limit := proofFrameLimit(rec); limit > 0 {
++				ctx.proofFrames = &authProofFrameBudget{limit: limit}
+ 			}
+-			defer held.acquire(bodyProofBytes(rec))()
+ 		}
+ 		buf := bufs.Get().(*[]byte)
+ 		errs[i] = s.verifyBodyIn(ctx, jobs[i].sha, *buf)
+@@ -98884,9 +99319,7 @@
+ // read buffer.
+ func bodyProofBytes(rec *authRecord) int64 {
+ 	n := min(int64(authScanPieceBytes), rec.Size)
+-	if len(rec.Bases) > 0 {
+-		n += min(authProofFrames*authSegmentSize, rec.Size)
+-	}
++	n += proofFrameLimit(rec)
+ 	if rec.Size > authWindowMin {
+ 		n += authProofWinBytes + 2<<20
+ 	}
+@@ -111207,7 +111640,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "c1d288b816958bcf97e378eae1c1eb58deec36d23b2186eed10588f2bb48e350"
++const rgProducerSource = "1a5dd8c640f021ee373fd7d5a67592ee802da98531883056388dd1aafe4a2243"
+ 
+ // END rgProducerSource
+ 
