@@ -30,3 +30,9 @@ Current reusable patches: [grouped audit handoff](AUTH-GROUP-AUDIT-HANDOFF.md).
 - [MA2776](ma2776/README.md) confirms the large-history
   combined allocation win but misses the light libarchive
   whole-verify gate. Retain MA2775 alone; repeat with placebo.
+- [MA2778](ma2778/README.md) streamed exact seal equality without
+  reducing any physical read or validation. Combined with
+  extents it saved 30–35% whole-history allocations. Exact-owner
+  composition and light controls still matter.
+- [MA2779](ma2779/README.md) did not clear the original decoder
+  light-holdout concern. Extent-only remains selected.
