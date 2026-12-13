@@ -1,0 +1,375 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -112,41 +112,41 @@
+ //    33710    Multipart upload
+ //    35638    Stats and reachability scanning
+ //    39673    Verify
+-//    40560    Store locking and safe offline GC
+-//    40892    Offline compaction (`zeros3 compact`)
+-//    42552    Pack reclamation and repacking (`zeros3 repack`)
+-//    44659    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+-//    45119    Online maintenance: epochs, pins, live GC and repack (B4)
+-//    48198    Optimization scheduling: dirty families, bounded slices (DF27)
+-//    48710    Physical tiers: status and pack movement (`zeros3 tier`)
+-//    49223    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+-//    50435    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+-//    54469    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+-//    56992    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+-//    57950    Delta sync client, credentials, and parallel transfer
+-//    61359    Bulk logical-chunk transport (v2)
+-//    62273    Recursive directory sync
+-//    63267    Remote replication (`zeros3 replicate`)
+-//    64473    Peer-assisted corruption repair (`zeros3 repair`)
+-//    65175    Namespace (prefix/bucket) replication
+-//    67658    Copy-on-write namespace fork (`zeros3 fork`)
+-//    67866    Snapshots and restore
+-//    69796    Structural diff and inspect (introspection)
+-//    72416    Portable snapshot bundles (`zeros3 bundle`)
+-//    74280    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    75160    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    94515    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   106299    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   113555    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   114641    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   115775    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   116955    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   117899    Verified decoded-window cache (B9)
+-//   120185    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   121475    Windowed and estimated similarity deltas (extracted dcore)
+-//   123656    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   131777    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   138049    CLI dispatch, HTTP server/startup, and main
++//    40624    Store locking and safe offline GC
++//    40956    Offline compaction (`zeros3 compact`)
++//    42616    Pack reclamation and repacking (`zeros3 repack`)
++//    44723    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
++//    45183    Online maintenance: epochs, pins, live GC and repack (B4)
++//    48262    Optimization scheduling: dirty families, bounded slices (DF27)
++//    48774    Physical tiers: status and pack movement (`zeros3 tier`)
++//    49287    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
++//    50499    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
++//    54533    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
++//    57056    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
++//    58014    Delta sync client, credentials, and parallel transfer
++//    61423    Bulk logical-chunk transport (v2)
++//    62337    Recursive directory sync
++//    63331    Remote replication (`zeros3 replicate`)
++//    64537    Peer-assisted corruption repair (`zeros3 repair`)
++//    65239    Namespace (prefix/bucket) replication
++//    67722    Copy-on-write namespace fork (`zeros3 fork`)
++//    67930    Snapshots and restore
++//    69860    Structural diff and inspect (introspection)
++//    72480    Portable snapshot bundles (`zeros3 bundle`)
++//    74344    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    75224    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//    94579    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   106363    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   113619    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   114705    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   115839    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   117019    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   117963    Verified decoded-window cache (B9)
++//   120249    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   121539    Windowed and estimated similarity deltas (extracted dcore)
++//   123720    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   131841    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   138113    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -39850,9 +39850,12 @@
+ // reference planned on it reports the failure.
+ func (s *Store) verifyWholeObjects(rr *reachabilityResult, res *VerifyResult) {
+ 	uuids := slices.Sorted(maps.Keys(rr.manifests))
+-	bad := make([]bool, rr.tbl.len())
+-	for _, i := range rr.invalidChunks {
+-		bad[i] = true
++	var bad []bool
++	if len(rr.invalidChunks) != 0 {
++		bad = make([]bool, rr.tbl.len())
++		for _, i := range rr.invalidChunks {
++			bad[i] = true
++		}
+ 	}
+ 	found := make([][]VerifyIssue, len(uuids))
+ 	// Members are collected from metadata in blocks on the workers, then
+@@ -39866,7 +39869,11 @@
+ 		}
+ 		return nil
+ 	})
+-	var ms []wholeMember
++	var count int
++	for _, pt := range parts {
++		count += len(pt)
++	}
++	ms := make([]wholeMember, 0, count)
+ 	for _, pt := range parts {
+ 		ms = append(ms, pt...)
+ 	}
+@@ -39883,8 +39890,10 @@
+ 		// The plan and its execution state grow with references (DF88): they
+ 		// are made for one window of groups at a time, of about wholePlanRefs
+ 		// references (a larger group alone), in the order of one whole plan.
+-		groups := wholeGroups(rr.tbl, ms, s.wholeOrder(rr.tbl, ms))
+-		scratch := wholeScratch(rr.tbl)
++		scratch := make([]int32, rr.tbl.len())
++		groups := wholeGroupsInto(ms, s.wholeOrder(rr.tbl, ms), scratch)
++		// The planner initializes the touched scratch entries for every
++		// window, regardless of the old grouping values.
+ 		budget, workers := verifyReuseBudget(), maintWorkers()
+ 		for start := 0; start < len(groups); {
+ 			end := wholeGroupWindowEnd(ms, groups, start, wholePlanRefs)
+@@ -39951,7 +39960,7 @@
+ 	skip := false
+ 	for i := 0; i < n; i++ {
+ 		idx := rr.tbl.find([32]byte(m.sums[i*32 : i*32+32]))
+-		if idx < 0 || bad[idx] {
++		if idx < 0 || bad != nil && bad[idx] {
+ 			skip = true
+ 			break
+ 		}
+@@ -40029,7 +40038,8 @@
+ // references by logical offset, and decides with a byte budget which reads are
+ // kept for their next use.
+ func planWhole(tbl *digestTable, ms []wholeMember, at []packLoc, budget int64) *wholePlan {
+-	return planWholeGroups(tbl, ms, wholeGroups(tbl, ms, at), budget, wholeScratch(tbl))
++	scratch := make([]int32, tbl.len())
++	return planWholeGroups(tbl, ms, wholeGroupsInto(ms, at, scratch), budget, scratch)
+ }
+ 
+ // wholeScratch is planWholeGroups' per-digest scratch: -1 everywhere.
+@@ -40044,6 +40054,12 @@
+ // wholeGroups is planWhole's grouping: members that share a chunk, transitively,
+ // in one group, groups in the physical order of their first chunks.
+ func wholeGroups(tbl *digestTable, ms []wholeMember, at []packLoc) [][]int32 {
++	return wholeGroupsInto(ms, at, make([]int32, tbl.len()))
++}
++
++// wholeGroupsInto uses zeroed caller-owned scratch. Its 1-based member
++// ordinals are not retained, so whole planning can reuse the same array.
++func wholeGroupsInto(ms []wholeMember, at []packLoc, owner []int32) [][]int32 {
+ 	parent := make([]int32, len(ms))
+ 	for j := range parent {
+ 		parent[j] = int32(j)
+@@ -40056,17 +40072,13 @@
+ 		}
+ 		return j
+ 	}
+-	owner := make([]int32, tbl.len())
+-	for i := range owner {
+-		owner[i] = -1
+-	}
+ 	nrefs := 0
+ 	for j := range ms {
+ 		nrefs += len(ms[j].refs)
+ 		for _, c := range ms[j].refs {
+-			if o := owner[c]; o < 0 {
+-				owner[c] = int32(j)
+-			} else if a, b := root(o), root(int32(j)); a != b {
++			if o := owner[c]; o == 0 {
++				owner[c] = int32(j) + 1
++			} else if a, b := root(o-1), root(int32(j)); a != b {
+ 				parent[max(a, b)] = min(a, b)
+ 			}
+ 		}
+@@ -40116,7 +40128,6 @@
+ 		}
+ 	}
+ 	p := &wholePlan{seqM: make([]uint32, 0, nrefs), seqR: make([]int32, 0, nrefs)}
+-	seqC := make([]uint32, 0, nrefs)
+ 	type cur struct {
+ 		off int64
+ 		j   int32
+@@ -40153,7 +40164,7 @@
+ 			m := &ms[c.j]
+ 			ci := m.refs[c.i]
+ 			p.seqM = append(p.seqM, uint32(c.j))
+-			seqC = append(seqC, ci)
++			p.seqR = append(p.seqR, int32(ci))
+ 			c.off += tbl.lens[ci]
+ 			if c.i++; int(c.i) == len(m.refs) {
+ 				h[0] = h[len(h)-1]
+@@ -40164,21 +40175,21 @@
+ 	}
+ 	// next use of the same chunk, for each reference
+ 	const never = math.MaxInt32
+-	next := make([]int32, len(seqC))
++	next := make([]int32, len(p.seqR))
+ 	last := scratch // last position of each chunk, from the end
+-	for _, c := range seqC {
+-		last[c] = never
++	for _, c := range p.seqR {
++		last[uint32(c)] = never
+ 	}
+-	for q := len(seqC) - 1; q >= 0; q-- {
+-		c := seqC[q]
++	for q := len(p.seqR) - 1; q >= 0; q-- {
++		c := uint32(p.seqR[q])
+ 		next[q] = last[c]
+ 		last[c] = int32(q)
+ 	}
+ 	// Belady's MIN with a byte budget: keep a read's bytes while its next use is
+ 	// among the nearest; evict the farthest next use first.
+ 	kept := scratch // reuse: read kept for each chunk, or -1
+-	for _, c := range seqC {
+-		kept[c] = -1
++	for _, c := range p.seqR {
++		kept[uint32(c)] = -1
+ 	}
+ 	defer func() {
+ 		for _, c := range p.reads {
+@@ -40188,14 +40199,17 @@
+ 	keptNext := make(map[uint32]int32)
+ 	var far wholeFar
+ 	var used int64
+-	for q, c := range seqC {
++	// Until a slot is assigned its final read number, it holds the
++	// digest index. All later slots are untouched during this pass.
++	for q, c0 := range p.seqR {
++		c := uint32(c0)
+ 		r := kept[c]
+ 		if r < 0 {
+ 			r = int32(len(p.reads))
+ 			p.reads = append(p.reads, c)
+ 			p.uses = append(p.uses, 0)
+ 		}
+-		p.seqR = append(p.seqR, r)
++		p.seqR[q] = r
+ 		p.uses[r]++
+ 		nu := next[q]
+ 		switch {
+@@ -40427,9 +40441,18 @@
+ 		}
+ 		st.hs = nil
+ 	}
+-	data := make([][]byte, len(p.reads))
+-	errs := make([]error, len(p.reads))
+-	left := slices.Clone(p.uses)
++	// With no shared read, each entry is consumed exactly once in order.
++	// A serial caller needs no table; a parallel reader only needs slots
++	// for the bounded claimed-but-not-consumed window.
++	noReuse := len(p.reads) == len(p.seqR)
++	var data [][]byte
++	var errs []error
++	var left []int32
++	if !noReuse {
++		data = make([][]byte, len(p.reads))
++		errs = make([]error, len(p.reads))
++		left = slices.Clone(p.uses)
++	}
+ 	pre := s.newWholePrefetch()
+ 	// hooks[r] counts the members whose earliest read is r: their
+ 	// hookVerifyWholeObj fires just before read r is issued (tests only).
+@@ -40457,6 +40480,15 @@
+ 	if workers <= 1 {
+ 		h := &packHandles{}
+ 		defer h.close()
++		if noReuse {
++			for r, j := range p.seqM {
++				pre.at(tbl, p, r)
++				fire(r)
++				d, err := s.casReadH(tbl.keys[p.reads[r]], nil, h)
++				feed(int(j), d, err)
++			}
++			return
++		}
+ 		next := int32(0)
+ 		for q, j := range p.seqM {
+ 			r := p.seqR[q]
+@@ -40476,10 +40508,21 @@
+ 	// readers: claim reads in order, at most window ahead of the first use
+ 	var mu sync.Mutex
+ 	cond := sync.NewCond(&mu)
+-	ready := make([]bool, len(p.reads))
+ 	var claimed, consumed int
+ 	stop := false
+ 	window := 2 * workers
++	type readSlot struct {
++		data  []byte
++		err   error
++		ready bool
++	}
++	var ring []readSlot
++	var ready []bool
++	if noReuse {
++		ring = make([]readSlot, min(window, len(p.reads)))
++	} else {
++		ready = make([]bool, len(p.reads))
++	}
+ 	var wg sync.WaitGroup
+ 	for w := 0; w < min(workers, len(p.reads)); w++ {
+ 		wg.Add(1)
+@@ -40502,7 +40545,11 @@
+ 				mu.Unlock()
+ 				d, err := s.casReadH(tbl.keys[p.reads[r]], nil, h)
+ 				mu.Lock()
+-				data[r], errs[r], ready[r] = d, err, true
++				if noReuse {
++					ring[r%len(ring)] = readSlot{d, err, true}
++				} else {
++					data[r], errs[r], ready[r] = d, err, true
++				}
+ 				cond.Broadcast()
+ 				mu.Unlock()
+ 			}
+@@ -40526,23 +40573,40 @@
+ 			}
+ 		}(chans[w])
+ 	}
+-	next := int32(0)
+-	for q, j := range p.seqM {
+-		r := p.seqR[q]
+-		if r == next {
+-			pre.at(tbl, p, int(r))
++	if noReuse {
++		for r, j := range p.seqM {
++			pre.at(tbl, p, r)
+ 			mu.Lock()
+-			for !ready[r] {
++			slot := &ring[r%len(ring)]
++			for !slot.ready {
+ 				cond.Wait()
+ 			}
+-			consumed = int(r) + 1
++			d, err := slot.data, slot.err
++			*slot = readSlot{}
++			consumed = r + 1
+ 			cond.Broadcast()
+ 			mu.Unlock()
+-			next++
++			chans[int(j)%workers] <- job{int32(j), d, err}
+ 		}
+-		chans[int(j)%workers] <- job{int32(j), data[r], errs[r]}
+-		if left[r]--; left[r] == 0 {
+-			data[r] = nil
++	} else {
++		next := int32(0)
++		for q, j := range p.seqM {
++			r := p.seqR[q]
++			if r == next {
++				pre.at(tbl, p, int(r))
++				mu.Lock()
++				for !ready[r] {
++					cond.Wait()
++				}
++				consumed = int(r) + 1
++				cond.Broadcast()
++				mu.Unlock()
++				next++
++			}
++			chans[int(j)%workers] <- job{int32(j), data[r], errs[r]}
++			if left[r]--; left[r] == 0 {
++				data[r] = nil
++			}
+ 		}
+ 	}
+ 	for _, c := range chans {
+@@ -111882,7 +111946,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "c0500aa23a729df9c50a0e11611d2589d64ec6700cf4429d4e482447973ede65"
++const rgProducerSource = "8b2a9f7d0a592e881ab4d4bf29b24a0e96910d1b0ef7e7fdc66c9cc92c10035c"
+ 
+ // END rgProducerSource
+ 

@@ -4,6 +4,15 @@ Read-only owner base: `690e79c4d9efcb166cc3f7a03fb5f9cc4a39c1bd`.
 The starting sealed verification engine is MA2682 `f49307ea…`.
 Patch only the matching blobs; none of this changes an owner branch.
 
+## Qualified combined patch
+
+[MA2717](ma2717/README.md) contains the three exact bookkeeping
+additions on a sealed MA2705 base. Source blob `93d57e92…`; 11
+focused groups, seven race groups, Linux amd64 and arm64 builds.
+Per-stage allocation savings established; whole-command timing and
+a separate remote-tier holdout are not implied.
+
+
 ## Exact bookkeeping
 
 - [MA2705](ma2705/README.md) bounds stale next-use heap work. Its
