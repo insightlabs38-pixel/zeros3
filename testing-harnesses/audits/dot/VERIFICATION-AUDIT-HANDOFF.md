@@ -21,6 +21,11 @@ Patch only the matching blobs; none of this changes an owner branch.
   references allocate 1.57 MB less in the shared case. Timing is mixed
   on small controls; this is a planner memory change.
 
+- [MA2713](ma2713/README.md) bounds result bookkeeping when every
+  read has one consumer. The 32,768-record fixture allocates about
+  1.45 MB less. Four-worker warmed elapsed improves in all five
+  pairs; serial timing is mixed. Plans with shared reads use stock.
+
 ## Scheduling is separate
 
 - [LR790](lr790/README.md): normal curl/CMake release pairs tie;

@@ -1,0 +1,24 @@
+=== RUN   TestMA2713PairedNoReuseExecution
+    read_ring_test.go:118: MA2713 workers=1 pair=0 mode=stock elapsed_ns=157750790 alloc=38931632
+    read_ring_test.go:118: MA2713 workers=1 pair=0 mode=ring elapsed_ns=157667817 alloc=37489888
+    read_ring_test.go:118: MA2713 workers=1 pair=1 mode=ring elapsed_ns=155046198 alloc=37490112
+    read_ring_test.go:118: MA2713 workers=1 pair=1 mode=stock elapsed_ns=174614295 alloc=38931856
+    read_ring_test.go:118: MA2713 workers=1 pair=2 mode=stock elapsed_ns=181474878 alloc=38931632
+    read_ring_test.go:118: MA2713 workers=1 pair=2 mode=ring elapsed_ns=487818775 alloc=37489888
+    read_ring_test.go:118: MA2713 workers=1 pair=3 mode=ring elapsed_ns=198790372 alloc=37489888
+    read_ring_test.go:118: MA2713 workers=1 pair=3 mode=stock elapsed_ns=180595797 alloc=38931632
+    read_ring_test.go:118: MA2713 workers=1 pair=4 mode=stock elapsed_ns=178019037 alloc=38931632
+    read_ring_test.go:118: MA2713 workers=1 pair=4 mode=ring elapsed_ns=183864196 alloc=37489888
+    read_ring_test.go:118: MA2713 workers=4 pair=0 mode=stock elapsed_ns=120348923 alloc=38966640
+    read_ring_test.go:118: MA2713 workers=4 pair=0 mode=ring elapsed_ns=115219880 alloc=37492432
+    read_ring_test.go:118: MA2713 workers=4 pair=1 mode=ring elapsed_ns=114310810 alloc=37492432
+    read_ring_test.go:118: MA2713 workers=4 pair=1 mode=stock elapsed_ns=124822464 alloc=38966976
+    read_ring_test.go:118: MA2713 workers=4 pair=2 mode=stock elapsed_ns=124927941 alloc=38967200
+    read_ring_test.go:118: MA2713 workers=4 pair=2 mode=ring elapsed_ns=115381252 alloc=37492768
+    read_ring_test.go:118: MA2713 workers=4 pair=3 mode=ring elapsed_ns=103733244 alloc=37492432
+    read_ring_test.go:118: MA2713 workers=4 pair=3 mode=stock elapsed_ns=419727219 alloc=38966640
+    read_ring_test.go:118: MA2713 workers=4 pair=4 mode=stock elapsed_ns=126492444 alloc=38966752
+    read_ring_test.go:118: MA2713 workers=4 pair=4 mode=ring elapsed_ns=116904248 alloc=37493104
+--- PASS: TestMA2713PairedNoReuseExecution (6.49s)
+PASS
+ok  	zeros3	6.498s

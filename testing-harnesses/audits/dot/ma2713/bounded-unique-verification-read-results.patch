@@ -1,0 +1,128 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -40439,9 +40439,18 @@
+ 		}
+ 		st.hs = nil
+ 	}
+-	data := make([][]byte, len(p.reads))
+-	errs := make([]error, len(p.reads))
+-	left := slices.Clone(p.uses)
++	// With no shared read, each entry is consumed exactly once in order.
++	// A serial caller needs no table; a parallel reader only needs slots
++	// for the bounded claimed-but-not-consumed window.
++	noReuse := len(p.reads) == len(p.seqR)
++	var data [][]byte
++	var errs []error
++	var left []int32
++	if !noReuse {
++		data = make([][]byte, len(p.reads))
++		errs = make([]error, len(p.reads))
++		left = slices.Clone(p.uses)
++	}
+ 	pre := s.newWholePrefetch()
+ 	// hooks[r] counts the members whose earliest read is r: their
+ 	// hookVerifyWholeObj fires just before read r is issued (tests only).
+@@ -40469,6 +40478,15 @@
+ 	if workers <= 1 {
+ 		h := &packHandles{}
+ 		defer h.close()
++		if noReuse {
++			for r, j := range p.seqM {
++				pre.at(tbl, p, r)
++				fire(r)
++				d, err := s.casReadH(tbl.keys[p.reads[r]], nil, h)
++				feed(int(j), d, err)
++			}
++			return
++		}
+ 		next := int32(0)
+ 		for q, j := range p.seqM {
+ 			r := p.seqR[q]
+@@ -40488,10 +40506,21 @@
+ 	// readers: claim reads in order, at most window ahead of the first use
+ 	var mu sync.Mutex
+ 	cond := sync.NewCond(&mu)
+-	ready := make([]bool, len(p.reads))
+ 	var claimed, consumed int
+ 	stop := false
+ 	window := 2 * workers
++	type readSlot struct {
++		data  []byte
++		err   error
++		ready bool
++	}
++	var ring []readSlot
++	var ready []bool
++	if noReuse {
++		ring = make([]readSlot, min(window, len(p.reads)))
++	} else {
++		ready = make([]bool, len(p.reads))
++	}
+ 	var wg sync.WaitGroup
+ 	for w := 0; w < min(workers, len(p.reads)); w++ {
+ 		wg.Add(1)
+@@ -40514,7 +40543,11 @@
+ 				mu.Unlock()
+ 				d, err := s.casReadH(tbl.keys[p.reads[r]], nil, h)
+ 				mu.Lock()
+-				data[r], errs[r], ready[r] = d, err, true
++				if noReuse {
++					ring[r%len(ring)] = readSlot{d, err, true}
++				} else {
++					data[r], errs[r], ready[r] = d, err, true
++				}
+ 				cond.Broadcast()
+ 				mu.Unlock()
+ 			}
+@@ -40538,23 +40571,40 @@
+ 			}
+ 		}(chans[w])
+ 	}
+-	next := int32(0)
+-	for q, j := range p.seqM {
+-		r := p.seqR[q]
+-		if r == next {
+-			pre.at(tbl, p, int(r))
++	if noReuse {
++		for r, j := range p.seqM {
++			pre.at(tbl, p, r)
+ 			mu.Lock()
+-			for !ready[r] {
++			slot := &ring[r%len(ring)]
++			for !slot.ready {
+ 				cond.Wait()
+ 			}
+-			consumed = int(r) + 1
++			d, err := slot.data, slot.err
++			*slot = readSlot{}
++			consumed = r + 1
+ 			cond.Broadcast()
+ 			mu.Unlock()
+-			next++
++			chans[int(j)%workers] <- job{int32(j), d, err}
+ 		}
+-		chans[int(j)%workers] <- job{int32(j), data[r], errs[r]}
+-		if left[r]--; left[r] == 0 {
+-			data[r] = nil
++	} else {
++		next := int32(0)
++		for q, j := range p.seqM {
++			r := p.seqR[q]
++			if r == next {
++				pre.at(tbl, p, int(r))
++				mu.Lock()
++				for !ready[r] {
++					cond.Wait()
++				}
++				consumed = int(r) + 1
++				cond.Broadcast()
++				mu.Unlock()
++				next++
++			}
++			chans[int(j)%workers] <- job{int32(j), data[r], errs[r]}
++			if left[r]--; left[r] == 0 {
++				data[r] = nil
++			}
+ 		}
+ 	}
+ 	for _, c := range chans {
