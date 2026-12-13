@@ -94,7 +94,7 @@ for src,dst,digest in items:
 goalias.parent.mkdir(parents=True, exist_ok=True)
 if not goalias.exists():
     goalias.symlink_to(goroot, target_is_directory=True)
-for i in range(2814,2844):
+for i in range(2814,2845):
     for d in ("raw","tmp","src","owner","broad","scoped","expected"):
         (root / f"ma{i}" / d).mkdir(parents=True, exist_ok=True)
 (root / "ma2567/tmp").mkdir(parents=True, exist_ok=True)
