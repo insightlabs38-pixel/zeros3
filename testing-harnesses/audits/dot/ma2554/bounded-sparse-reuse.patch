@@ -1,0 +1,150 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -40093,17 +40093,36 @@
+ // workers goroutines (a window of 2*workers reads, each at most one chunk),
+ // and every member is hashed in order by one of workers hashers. report is
+ // called by the member's hasher, at most once per member.
+-// wholeRunReadSlots selects bounded storage only for a strictly ordered
+-// one-use schedule. Reused reads or small schedules keep the old arrays.
++// wholeRunReadSlots bounds fresh slots only when a large schedule is
++// ordered by first use and repeated reads are sufficiently sparse.
++// The old all-indexed path remains the dense-retention fallback.
+ func wholeRunReadSlots(p *wholePlan, workers int) (int, bool) {
+ 	n := len(p.reads)
+-	if n < 256 || n != len(p.seqR) {
++	if n < 256 || len(p.uses) != n {
+ 		return n, false
+ 	}
+-	for i, r := range p.seqR {
+-		if int(r) != i {
++	reused := 0
++	for _, uses := range p.uses {
++		if uses <= 0 {
+ 			return n, false
+ 		}
++		if uses > 1 {
++			reused++
++		}
++	}
++	if reused > n/8 {
++		return n, false
++	}
++	first := 0
++	for _, r := range p.seqR {
++		if int(r) == first {
++			first++
++		} else if r < 0 || int(r) >= first {
++			return n, false
++		}
++	}
++	if first != n {
++		return n, false
+ 	}
+ 	if workers <= 1 {
+ 		return 1, true
+@@ -40148,19 +40167,48 @@
+ 		}
+ 		st.hs = nil
+ 	}
+-	nslots, once := wholeRunReadSlots(p, workers)
++	nslots, slotted := wholeRunReadSlots(p, workers)
+ 	data := make([][]byte, nslots)
+ 	errs := make([]error, nslots)
+ 	var left []int32
+-	if !once {
++	if !slotted {
+ 		left = slices.Clone(p.uses)
+ 	}
+ 	slotOf := func(r int32) int {
+-		if once {
++		if slotted {
+ 			return int(r) % nslots
+ 		}
+ 		return int(r)
+ 	}
++	// The scheduler owns these few repeated entries. Readers still write
++	// only the first-use ring. Entries outlive a ring slot, not their
++	// final reference.
++	type repeatRead struct {
++		data []byte
++		err error
++		left int32
++	}
++	var held map[int32]repeatRead
++	remember := func(r int32, data []byte, err error) {
++		if p.uses[r] > 1 {
++			if held == nil {
++				held = make(map[int32]repeatRead)
++			}
++			held[r] = repeatRead{data, err, p.uses[r]-1}
++		}
++	}
++	repeat := func(r int32) ([]byte, error) {
++		v, ok := held[r]
++		if !ok {
++			return nil, errors.New("whole proof schedule has no retained read")
++		}
++		if v.left--; v.left == 0 {
++			delete(held, r)
++		} else {
++			held[r] = v
++		}
++		return v.data, v.err
++	}
+ 	pre := s.newWholePrefetch()
+ 	if workers <= 1 {
+ 		h := &packHandles{}
+@@ -40168,6 +40216,11 @@
+ 		next := int32(0)
+ 		for q, j := range p.seqM {
+ 			r := p.seqR[q]
++			if slotted && r != next {
++				d, err := repeat(r)
++				feed(int(j), d, err)
++				continue
++			}
+ 			k := slotOf(r)
+ 			if r == next {
+ 				pre.at(tbl, p, int(r))
+@@ -40175,7 +40228,8 @@
+ 				next++
+ 			}
+ 			feed(int(j), data[k], errs[k])
+-			if once {
++			if slotted {
++				remember(r, data[k], errs[k])
+ 				data[k], errs[k] = nil, nil
+ 			} else if left[r]--; left[r] == 0 {
+ 				data[k] = nil
+@@ -40241,13 +40295,14 @@
+ 		r := p.seqR[q]
+ 		k := slotOf(r)
+ 		var item job
+-		if r == next {
++		fresh := r == next
++		if fresh {
+ 			pre.at(tbl, p, int(r))
+ 			mu.Lock()
+ 			for !ready[k] {
+ 				cond.Wait()
+ 			}
+-			if once {
++			if slotted {
+ 				// Copy the result before releasing the claim window. A
+ 				// newer reader can then reuse this slot without racing
+ 				// the hasher, whose job has its own data/error values.
+@@ -40259,7 +40314,13 @@
+ 			mu.Unlock()
+ 			next++
+ 		}
+-		if once {
++		if slotted {
++			if fresh {
++				remember(r, item.data, item.err)
++			} else {
++				d, err := repeat(r)
++				item = job{int32(j), d, err}
++			}
+ 			chans[int(j)%workers] <- item
+ 			continue
+ 		}

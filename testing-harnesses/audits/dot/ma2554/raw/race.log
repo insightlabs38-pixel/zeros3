@@ -1,0 +1,11 @@
+=== RUN   TestMA2554SparseReuseThroughRing
+2026/12/12 20:54:46 zeros3: publication units are not used on this store (small-object segments are off); it publishes with the split writer
+    ma2554_test.go:102: MA2554 lane=healthy workers=1 reads=791 reused=7 slots=1 issues=0
+    ma2554_test.go:102: MA2554 lane=healthy workers=3 reads=791 reused=7 slots=6 issues=0
+    ma2554_test.go:102: MA2554 lane=reused-late-removal workers=1 reads=791 reused=7 slots=1 issues=4
+    ma2554_test.go:102: MA2554 lane=reused-late-removal workers=3 reads=791 reused=7 slots=6 issues=4
+--- PASS: TestMA2554SparseReuseThroughRing (4.54s)
+=== RUN   TestDF87WholeLogicalDamageEqualsIncumbent
+--- PASS: TestDF87WholeLogicalDamageEqualsIncumbent (1.38s)
+PASS
+ok  	zeros3	7.028s
