@@ -102,3 +102,7 @@ These are independent patches and studies, not a merged AG bundle.
 - [MA2772](ma2772/README.md) established material whole-verify
   allocation savings on a real 56,832-frame history:
   about 15% shallow and 17% deep, exact across all runs.
+- [MA2773](ma2773/README.md): extent and decoder reuse are
+  independent; together they cut historical whole-verify
+  allocation 26–31%. Smaller real whole-verify gains remain
+  about 1%; decoder-only is not recommended.
