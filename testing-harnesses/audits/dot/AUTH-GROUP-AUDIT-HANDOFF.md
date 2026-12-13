@@ -29,3 +29,7 @@ These are independent patches and studies, not a merged AG bundle.
   reliable elapsed win. Don't alias MA2748's owned reusable buffer.
 - [MA2751](ma2751/README.md): exact fused seal bytes; 8K isolated
   allocations 2.26 MB→344 KB. Native sealing/reopen test follows.
+- [MA2754](ma2754/README.md) is the sealed all-live group guard,
+  including no repeated writes after reopen, growth/tomb controls,
+  B9 focus/race checks and both Linux builds. Apply independently
+  or wait for the MA2755 composition holdout.
