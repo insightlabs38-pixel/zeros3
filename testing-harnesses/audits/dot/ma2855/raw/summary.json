@@ -1,0 +1,66 @@
+[
+  {
+    "packs": "3",
+    "pairs": 7,
+    "alternatives": {
+      "empty-fast": {
+        "cpu": {
+          "ratio": 0.98893,
+          "wins": 4,
+          "candidate": 3274000,
+          "baseline": 3341000
+        },
+        "wall": {
+          "ratio": 0.98849,
+          "wins": 4,
+          "candidate": 3218245,
+          "baseline": 3255841
+        },
+        "alloc": {
+          "ratio": 0.99977,
+          "wins": 7,
+          "candidate": 2929280,
+          "baseline": 2929952
+        },
+        "mallocs": {
+          "ratio": 0.97183,
+          "wins": 7,
+          "candidate": 207,
+          "baseline": 213
+        }
+      }
+    }
+  },
+  {
+    "packs": "32",
+    "pairs": 7,
+    "alternatives": {
+      "empty-fast": {
+        "cpu": {
+          "ratio": 0.96037,
+          "wins": 4,
+          "candidate": 38831000,
+          "baseline": 39770000
+        },
+        "wall": {
+          "ratio": 0.95653,
+          "wins": 4,
+          "candidate": 26448913,
+          "baseline": 27329533
+        },
+        "alloc": {
+          "ratio": 0.99946,
+          "wins": 7,
+          "candidate": 23653256,
+          "baseline": 23666368
+        },
+        "mallocs": {
+          "ratio": 0.98339,
+          "wins": 7,
+          "candidate": 1479,
+          "baseline": 1504
+        }
+      }
+    }
+  }
+]

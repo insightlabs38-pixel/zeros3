@@ -5,9 +5,10 @@
 - Owner token: ecabad89-94f5-4bb3-8ceb-f886da478015; heartbeat 2026-12-13T23:36:26+00:00; expires 2026-12-14T00:21:26+00:00.
 - [Pack audit portfolio](PACK-AUDIT-PORTFOLIO.md) ranks the independently tested patches and holds.
 - [LR807](lr807/README.md) measured exact temporary prefix fences with full construction charged. Next qualify in native binding; no format change.
+- [MA2857](ma2857/PLAN.md) applies the LR807 static routing study to actual pack binding.
 - [MA2856](ma2856/PLAN.md) stages independent header/footer scratch ownership and prices fresh vs cached physical pack identity.
-- [MA2855](ma2855/PLAN.md) isolates empty-manifest binding overhead in complete native loads, with a writable rebuild control.
-- [MA2854](ma2854/PLAN.md) stages the inventory-ordinal locator binding probe with exact native dense/sparse/empty and stale/duplicate inventory controls. No patch selected.
+- [MA2855](ma2855/README.md) held the independent no-run shortcut after full native reload was near parity, with exact writable fallback.
+- [MA2854](ma2854/README.md) validated exact ordinal accounts: 15–18% less dense bind CPU, but an empty-inventory regression and sparse allocation increase. No default.
 - Read-only base: `research/next` at `690e79c4d9efcb166cc3f7a03fb5f9cc4a39c1bd`, engine `fdb3c553890488ad1c9da2f38c94a96513e60944`. Publish only to `audit/dot`.
 - [MA2814](ma2814/README.md) sealed the independent patch. The [recovery kit](recovery-pack-audit/README.md) reconciles an older cloud snapshot with the exact Git tree and verified archive fixtures.
 - [MA2816](ma2816/README.md) held the CRC reuse optimization after native tests: both formats exact, no consistent CPU benefit. [LR804](lr804/README.md) bounds unpublished-stage restart economics without replacing a native or integrity test.
