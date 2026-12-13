@@ -1,0 +1,19 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/..";d="$(dirname "$PWD")"
+exec 9>native-stage-0329.lock;flock -w 1800 9
+[ ! -f ma2581/run.exit ]||exit 0
+tmp="$(mktemp -d /tmp/zeros3-build.XXXXXX)";trap 'rm -rf -- "$tmp"' EXIT
+export TMPDIR="$PWD/ma2581/tmp" GOTMPDIR="$tmp" GOTOOLCHAIN=local GOCACHE="$d/cache" PATH="$d/toolchain/go/bin:$PATH" GOMAXPROCS=2 GOGC=72 GOMEMLIMIT=3000MiB GOFLAGS="-p=1 -buildvcs=false"
+. ./run-tools/run_phase.sh
+base="$PWD/ma2508/tmp/base"
+test "$(git hash-object "$base/zeros3.go")" = 537af41e4a1f5121cfc9756e4c127202643f7f05
+python3 ma2581/generate.py "$base/zeros3.go" ma2581/src/zeros3.go
+for f in "$base"/{go.mod,*_test.go};do ln -sf "$f" ma2581/src/;done
+cp ma2581/ma2581_test.go ma2581/src/
+gofmt -w ma2581/src/{zeros3.go,ma2581*test.go}
+export AUDIT_INPUT_KEY="$(go version);$(sha256sum ma2541/raw/final-root.json ma2581/src/{zeros3.go,ma2581_test.go});$GOMAXPROCS"
+git hash-object ma2581/src/zeros3.go >ma2581/raw/engine.blob
+(cd ma2581/src;run_phase focus ../raw/focus.log go test -short -v -run '^(TestMA2581TransferInputValidDescriptor|TestDF86DirSyncWindowsMatchPerFile|TestDF86DirSyncMutationFailsOnlyThatFile|TestDF86DirSyncSharedFailureFallsBackPerFile)$' -count=1 -timeout=240s)
+(cd ma2581/src;run_phase race ../raw/race.log go test -race -short -v -run '^(TestMA2581TransferInputValidDescriptor|TestDF86DirSyncMutationFailsOnlyThatFile)$' -count=1 -timeout=150s)
+printf '0\n' >ma2581/run.exit

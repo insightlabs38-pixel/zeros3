@@ -1,0 +1,66 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -62008,6 +62008,33 @@
+ 	return nil
+ }
+ 
++// dirSyncInput owns the one open source descriptor used by a transfer
++// worker. Its path is meaningful only while the descriptor is open.
++type dirSyncInput struct {
++	file *os.File
++	path string
++}
++
++func (in *dirSyncInput) close() {
++	if in.file != nil {
++		in.file.Close()
++	}
++	in.file, in.path = nil, ""
++}
++
++func (in *dirSyncInput) forPath(path string) (*os.File, error) {
++	if in.file != nil && in.path == path {
++		return in.file, nil
++	}
++	in.close()
++	f, err := os.Open(path)
++	if err != nil {
++		return nil, err
++	}
++	in.file, in.path = f, path
++	return f, nil
++}
++
+ // runDirSyncWindow transfers, checks and commits one planned window and
+ // returns the chunks it delivered, which the next window (negotiated while
+ // this one transferred) need not send again.
+@@ -62068,24 +62095,12 @@
+ 			buf := getBulkFrame(size)
+ 			defer putBulkFrame(buf)
+ 			frame := appendBulkHeader(buf, bulkKindData, 0, 0)
+-			var open *os.File
+-			var openPath string
+-			defer func() {
+-				if open != nil {
+-					open.Close()
+-				}
+-			}()
++			var input dirSyncInput
++			defer input.close()
+ 			read := func(job *dirSyncJob, d syncChunkDescriptor, sum [32]byte, dst []byte) error {
+-				if openPath != job.cfg.LocalPath {
+-					if open != nil {
+-						open.Close()
+-						open = nil
+-					}
+-					f, err := os.Open(job.cfg.LocalPath)
+-					if err != nil {
+-						return fmt.Errorf("%w: re-reading chunks for upload: %v", errSyncLocalMutation, err)
+-					}
+-					open, openPath = f, job.cfg.LocalPath
++				open, err := input.forPath(job.cfg.LocalPath)
++				if err != nil {
++					return fmt.Errorf("%w: re-reading chunks for upload: %v", errSyncLocalMutation, err)
+ 				}
+ 				offset := job.plan.offsetBySHA[d.SHA256]
+ 				if _, err := open.ReadAt(dst, offset); err != nil {
