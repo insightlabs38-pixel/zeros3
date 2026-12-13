@@ -13,7 +13,7 @@ or deployed transport effects.
 Result: all four actual responses reconstructed byte-for-byte.
 Gzip alone reduced 188.4→5.7 KB on curl and 423.4→20.4 KB on CMake,
 costing ~0.19 and ~0.52 ms warm encoding. On the raw wide release,
-25–60 KB rosters exceeded the short repetition distance that gzip
+the roughly 62 KB roster exceeded the short repetition distance that gzip
 can exploit across rows: 248→104 KB gzip alone, or 26.3 KB with the
 exact roster table and gzip. The table made distinct small rows
 worse (11.5→14.1 KB with gzip). Do not introduce a new roster format
