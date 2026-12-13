@@ -129,3 +129,7 @@ allocated filesystem blocks or remote request latency.
   experimentally: 576 new concurrent writes/duplicates and all exact
   reopens at 8K, eight focused and eight race groups. Use MA2742
   to judge lock tails; not part of the MA2738 standalone claim.
+- [MA2742](ma2742/README.md): outside-lock builds lowered p95
+  lock wait for four writers but not the required held-p99 or
+  whole publication time, and repeated more hint builds.
+  Keep the simpler measured MA2738 patch.
