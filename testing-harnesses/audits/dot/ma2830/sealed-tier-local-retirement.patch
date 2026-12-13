@@ -1,0 +1,171 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -117,36 +117,36 @@
+ //    42479    Pack reclamation and repacking (`zeros3 repack`)
+ //    44586    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+ //    45046    Online maintenance: epochs, pins, live GC and repack (B4)
+-//    48125    Optimization scheduling: dirty families, bounded slices (DF27)
+-//    48637    Physical tiers: status and pack movement (`zeros3 tier`)
+-//    49150    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+-//    50362    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+-//    54335    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+-//    56858    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+-//    57816    Delta sync client, credentials, and parallel transfer
+-//    61101    Bulk logical-chunk transport (v2)
+-//    62015    Recursive directory sync
+-//    62945    Remote replication (`zeros3 replicate`)
+-//    64125    Peer-assisted corruption repair (`zeros3 repair`)
+-//    64827    Namespace (prefix/bucket) replication
+-//    67120    Copy-on-write namespace fork (`zeros3 fork`)
+-//    67328    Snapshots and restore
+-//    69206    Structural diff and inspect (introspection)
+-//    71826    Portable snapshot bundles (`zeros3 bundle`)
+-//    73647    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+-//    74527    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+-//    93882    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+-//   105624    Global representation-graph optimization: closure cost, search, transitions (B6)
+-//   112880    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+-//   113966    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+-//   115100    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+-//   116280    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+-//   117224    Verified decoded-window cache (B9)
+-//   119510    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+-//   120800    Windowed and estimated similarity deltas (extracted dcore)
+-//   122981    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+-//   131102    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+-//   137374    CLI dispatch, HTTP server/startup, and main
++//    48177    Optimization scheduling: dirty families, bounded slices (DF27)
++//    48689    Physical tiers: status and pack movement (`zeros3 tier`)
++//    49202    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
++//    50414    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
++//    54387    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
++//    56910    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
++//    57868    Delta sync client, credentials, and parallel transfer
++//    61153    Bulk logical-chunk transport (v2)
++//    62067    Recursive directory sync
++//    62997    Remote replication (`zeros3 replicate`)
++//    64177    Peer-assisted corruption repair (`zeros3 repair`)
++//    64879    Namespace (prefix/bucket) replication
++//    67172    Copy-on-write namespace fork (`zeros3 fork`)
++//    67380    Snapshots and restore
++//    69258    Structural diff and inspect (introspection)
++//    71878    Portable snapshot bundles (`zeros3 bundle`)
++//    73699    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
++//    74579    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
++//    93934    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
++//   105676    Global representation-graph optimization: closure cost, search, transitions (B6)
++//   112932    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
++//   114018    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
++//   115152    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
++//   116332    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
++//   117276    Verified decoded-window cache (B9)
++//   119562    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
++//   120852    Windowed and estimated similarity deltas (extracted dcore)
++//   123033    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
++//   131154    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
++//   137426    CLI dispatch, HTTP server/startup, and main
+ // =============================================================================
+ 
+ // =============================================================================
+@@ -47292,20 +47292,8 @@
+ 	ts := time.Now()
+ 	s.packMu.Lock()
+ 	st := s.packSnap()
+-	var idx []int32
+ 	s.retire.mu.Lock()
+-	for _, u := range carry.doomed {
+-		e := s.retire.m[[2]string{u.Tier, u.ID}]
+-		if e == nil {
+-			continue // republished meanwhile: the file is a live pack again
+-		}
+-		for i, p := range st.packs {
+-			if p.tier == u.tier && p.id == u.ID && !st.isGone(uint32(i)) {
+-				idx = append(idx, int32(i))
+-			}
+-		}
+-		e.swapped = true
+-	}
++	idx := st.maintRetireOrdinals(&s.retire, carry.doomed)
+ 	s.retire.mu.Unlock()
+ 	s.packSt.Store(st.withoutPacks(idx))
+ 	s.packMu.Unlock()
+@@ -47319,6 +47307,70 @@
+ 	return nil
+ }
+ 
++func (st *packState) maintRetireOrdinals(retired *retireSet, doomed []packUsage) []int32 {
++	// Keep tiny plans on the direct search. For larger ones, a single
++	// descriptor scan against per-tier IDs avoids per-descriptor hashing.
++	if len(doomed) < 8 || len(st.packs) < 4096 {
++		return st.maintRetireDirect(retired, doomed)
++	}
++	// Small tier lists have no ID hashing in the descriptor scan.
++	var small [numTiers][8]string
++	var wanted [numTiers][]string
++	n := 0
++	for _, u := range doomed {
++		e := retired.m[[2]string{u.Tier, u.ID}]
++		if e == nil {
++			continue
++		}
++		if u.tier >= numTiers {
++			return st.maintRetireDirect(retired, doomed)
++		}
++		if wanted[u.tier] == nil {
++			wanted[u.tier] = small[u.tier][:0]
++		}
++		wanted[u.tier] = append(wanted[u.tier], u.ID)
++		e.swapped = true
++		n++
++	}
++	if n == 0 {
++		return nil
++	}
++	if n <= 2 {
++		return st.maintRetireDirect(retired, doomed)
++	}
++	var idx []int32
++	for i := range st.packs {
++		p := &st.packs[i]
++		if p.tier >= numTiers {
++			continue
++		}
++		for _, id := range wanted[p.tier] {
++			if p.id == id && !st.isGone(uint32(i)) {
++				idx = append(idx, int32(i))
++				break
++			}
++		}
++	}
++	return idx
++}
++
++func (st *packState) maintRetireDirect(retired *retireSet, doomed []packUsage) []int32 {
++	var idx []int32
++	for _, u := range doomed {
++		e := retired.m[[2]string{u.Tier, u.ID}]
++		if e == nil {
++			continue // republished meanwhile: the file is a live pack again
++		}
++		for i, p := range st.packs {
++			if p.tier == u.tier && p.id == u.ID && !st.isGone(uint32(i)) {
++				idx = append(idx, int32(i))
++			}
++		}
++		e.swapped = true
++	}
++	return idx
++}
++
+ // maintUnlinkFiles removes the condemned files in batches. Pins of a batch
+ // wait while it is unlinked; a revived file is kept.
+ func (s *Store) maintUnlinkFiles(ep *maintEpoch, files []doomedFile, rep *MaintReport) error {
+@@ -111207,7 +111259,7 @@
+ // from. Do not edit by hand.
+ //
+ // BEGIN rgProducerSource
+-const rgProducerSource = "c1d288b816958bcf97e378eae1c1eb58deec36d23b2186eed10588f2bb48e350"
++const rgProducerSource = "c4d4101183f968b02a8c346d7baf97d659392862920e9d22358b77ed9f3b9ade"
+ 
+ // END rgProducerSource
+ 

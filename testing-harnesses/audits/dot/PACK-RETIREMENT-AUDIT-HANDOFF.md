@@ -12,8 +12,8 @@ The pinned online default selects at most eight source packs. The
 - [MA2826](ma2826/README.md): hashing is useful at high target counts,
   but slower at low counts. Not a blanket replacement.
 - [MA2828](ma2828/README.md): one tier-local list scan improves the
-  middle; keep the direct path for tiny plans. [MA2830](ma2830/PLAN.md)
-  isolates the tier-local candidate without bundling high-count hashing.
+  middle; keep the direct path for tiny plans. [MA2830](ma2830/README.md)
+  qualifies the tier-local candidate without bundling high-count hashing.
 - [MA2829](ma2829/README.md): independent no-op snapshot issue.
   An empty or cancelled retirement must not look like a dirty generation.
   [MA2831](ma2831/PLAN.md) isolates the guard.
