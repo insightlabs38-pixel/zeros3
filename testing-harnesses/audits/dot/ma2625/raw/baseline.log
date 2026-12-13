@@ -1,0 +1,28 @@
+=== RUN   TestMA2625RestoreWhileReplyIsLost
+    ma2625_test.go:65: MA2625 hit=true original_seq=2 restore_seq=5 final_seq=6 restore_current=false after_exact=true synced=2 failed=0
+    ma2625_test.go:70: lost-reply recovery replaced the subsequent restore: {Discovered:2 Synced:2 Skipped:0 Failed:0 Failures:[] Skips:[] Stats:{LogicalBytes:400000 TotalChunks:8 ChunksReused:0 MissingChunkOccur:8 UniqueChunksUploaded:8 UploadedBytes:400000 BytesAvoided:0 FellBackToPlainPut:false AuthorityBytes:0 AuthorityProbeBytes:0 Unchanged:0}}
+--- FAIL: TestMA2625RestoreWhileReplyIsLost (0.02s)
+=== RUN   TestDF88DirSyncAmbiguousCommit
+=== RUN   TestDF88DirSyncAmbiguousCommit/committed-reply-lost
+=== RUN   TestDF88DirSyncAmbiguousCommit/partial-other-writer
+=== RUN   TestDF88DirSyncAmbiguousCommit/never-arrived
+--- PASS: TestDF88DirSyncAmbiguousCommit (0.08s)
+    --- PASS: TestDF88DirSyncAmbiguousCommit/committed-reply-lost (0.02s)
+    --- PASS: TestDF88DirSyncAmbiguousCommit/partial-other-writer (0.02s)
+    --- PASS: TestDF88DirSyncAmbiguousCommit/never-arrived (0.02s)
+=== RUN   TestMA2625RestoreWhileReplyIsLost
+    ma2625_test.go:65: MA2625 hit=true original_seq=2 restore_seq=5 final_seq=6 restore_current=false after_exact=true synced=2 failed=0
+    ma2625_test.go:70: lost-reply recovery replaced the subsequent restore: {Discovered:2 Synced:2 Skipped:0 Failed:0 Failures:[] Skips:[] Stats:{LogicalBytes:400000 TotalChunks:8 ChunksReused:0 MissingChunkOccur:8 UniqueChunksUploaded:8 UploadedBytes:400000 BytesAvoided:0 FellBackToPlainPut:false AuthorityBytes:0 AuthorityProbeBytes:0 Unchanged:0}}
+--- FAIL: TestMA2625RestoreWhileReplyIsLost (0.01s)
+=== RUN   TestDF88DirSyncAmbiguousCommit
+=== RUN   TestDF88DirSyncAmbiguousCommit/committed-reply-lost
+=== RUN   TestDF88DirSyncAmbiguousCommit/partial-other-writer
+=== RUN   TestDF88DirSyncAmbiguousCommit/never-arrived
+--- PASS: TestDF88DirSyncAmbiguousCommit (0.08s)
+    --- PASS: TestDF88DirSyncAmbiguousCommit/committed-reply-lost (0.02s)
+    --- PASS: TestDF88DirSyncAmbiguousCommit/partial-other-writer (0.02s)
+    --- PASS: TestDF88DirSyncAmbiguousCommit/never-arrived (0.02s)
+FAIL
+exit status 1
+FAIL	zeros3	0.188s
+MA2625 test_exit=1
