@@ -95,58 +95,58 @@ import (
 //        1    Package overview, imports, constants, and shared utilities
 //      619    Content-defined chunking (CDC)
 //      896    Content-addressed chunk storage (CAS)
-//     2963    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
-//    11470    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
-//    14707    Small-object segments (inline manifests, store level 11)
-//    16408    Unified publication units: one-barrier commit groups, journal redo (DF56)
-//    17134    Manifests (immutable, JSON)
-//    18849    Visibility journal (append-only, checksummed)
-//    21410    Store: format, namespace, and object CRUD
-//    22269    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
-//    28630    Version history/restore, history pruning, ListObjectsV2
-//    29269    SigV4 authentication (header and presigned-URL)
-//    30510    Request payload checksums and S3-shaped XML error/response types
-//    31235    HTTP routing and S3 operation handlers
-//    32096    Conditional operations (PUT/GET/HEAD preconditions)
-//    33358    CopyObject
-//    33644    Multipart upload
-//    35565    Stats and reachability scanning
-//    39600    Verify
-//    40429    Store locking and safe offline GC
-//    40761    Offline compaction (`zeros3 compact`)
-//    42409    Pack reclamation and repacking (`zeros3 repack`)
-//    44516    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
-//    44976    Online maintenance: epochs, pins, live GC and repack (B4)
-//    48055    Optimization scheduling: dirty families, bounded slices (DF27)
-//    48567    Physical tiers: status and pack movement (`zeros3 tier`)
-//    49080    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
-//    50292    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
-//    54265    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
-//    56788    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
-//    57746    Delta sync client, credentials, and parallel transfer
-//    61031    Bulk logical-chunk transport (v2)
-//    61945    Recursive directory sync
-//    62875    Remote replication (`zeros3 replicate`)
-//    64055    Peer-assisted corruption repair (`zeros3 repair`)
-//    64757    Namespace (prefix/bucket) replication
-//    67050    Copy-on-write namespace fork (`zeros3 fork`)
-//    67258    Snapshots and restore
-//    69136    Structural diff and inspect (introspection)
-//    71756    Portable snapshot bundles (`zeros3 bundle`)
-//    73007    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
-//    73879    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
-//    93234    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
-//   104976    Global representation-graph optimization: closure cost, search, transitions (B6)
-//   112232    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
-//   113318    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
-//   114452    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
-//   115632    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
-//   116576    Verified decoded-window cache (B9)
-//   118862    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
-//   120152    Windowed and estimated similarity deltas (extracted dcore)
-//   122333    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
-//   130454    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
-//   136726    CLI dispatch, HTTP server/startup, and main
+//     2987    Packed CAS (immutable packs, DEFLATE and restartable records, locator index, coalesced reads)
+//    11528    LZRC: native LZ77 with adaptive binary range coding for cold records (DF23)
+//    14765    Small-object segments (inline manifests, store level 11)
+//    16466    Unified publication units: one-barrier commit groups, journal redo (DF56)
+//    17192    Manifests (immutable, JSON)
+//    18907    Visibility journal (append-only, checksummed)
+//    21468    Store: format, namespace, and object CRUD
+//    22327    Compact namespace generations: paged tables, sorted overlays, consolidation (B3)
+//    28688    Version history/restore, history pruning, ListObjectsV2
+//    29327    SigV4 authentication (header and presigned-URL)
+//    30568    Request payload checksums and S3-shaped XML error/response types
+//    31293    HTTP routing and S3 operation handlers
+//    32154    Conditional operations (PUT/GET/HEAD preconditions)
+//    33416    CopyObject
+//    33702    Multipart upload
+//    35623    Stats and reachability scanning
+//    39658    Verify
+//    40487    Store locking and safe offline GC
+//    40819    Offline compaction (`zeros3 compact`)
+//    42479    Pack reclamation and repacking (`zeros3 repack`)
+//    44586    Reconstruction-ordered pack layout: co-access probes, anchors, estimator (B5)
+//    45046    Online maintenance: epochs, pins, live GC and repack (B4)
+//    48125    Optimization scheduling: dirty families, bounded slices (DF27)
+//    48637    Physical tiers: status and pack movement (`zeros3 tier`)
+//    49150    Content-aware tier policy and rebalance (`zeros3 tier policy|rebalance`)
+//    50362    Remote pack bodies: index stubs, read indexes, ranged-GET and disk page caches, offload/recall/collect (`zeros3 remote`)
+//    54335    Managed remote repository: registry, protected backup roots, owner fence, backup create/verify/release/restore (DF38)
+//    56858    Streaming object reads (full and ranged GET), verified chunk cache, pipelining
+//    57816    Delta sync client, credentials, and parallel transfer
+//    61101    Bulk logical-chunk transport (v2)
+//    62015    Recursive directory sync
+//    62945    Remote replication (`zeros3 replicate`)
+//    64125    Peer-assisted corruption repair (`zeros3 repair`)
+//    64827    Namespace (prefix/bucket) replication
+//    67120    Copy-on-write namespace fork (`zeros3 fork`)
+//    67328    Snapshots and restore
+//    69206    Structural diff and inspect (introspection)
+//    71826    Portable snapshot bundles (`zeros3 bundle`)
+//    73647    Delta (thin) snapshot bundles (`zeros3 bundle export -base-snapshot`)
+//    74527    Structured representations: optional tar/SQLite/CAR/Merkle storage (Z3-I0)
+//    93882    Representation-authoritative bodies: pin/representation/delta, closure, revert (Z4-C1)
+//   105624    Global representation-graph optimization: closure cost, search, transitions (B6)
+//   112880    Region-aware similarity discovery: positional fingerprints, posting index, complementary bases (B7)
+//   113966    Cross-format canonical streams: body references, ZIP replay, canonical graph nodes (B8)
+//   115100    Grouped authority records: group log, tombs, seal indexes, compaction (B9)
+//   116280    Reversible executable normalization: ELF/PE parse, Go units, x86 slots, kind 15 (B9)
+//   117224    Verified decoded-window cache (B9)
+//   119510    Deep canonical streams: nested containers, page and block splices, kind 16 (B10)
+//   120800    Windowed and estimated similarity deltas (extracted dcore)
+//   122981    ZN7 model container and ggml quantizers (extracted numcore/qcore) and ZN7 authoritative bodies
+//   131102    Exact Brotli and LZ4 replay (extracted brotliz3/lz4z3): Parquet pages and SST blocks of the hard codecs
+//   137374    CLI dispatch, HTTP server/startup, and main
 // =============================================================================
 
 // =============================================================================
@@ -2216,7 +2216,17 @@ func (s *Store) newPackSink(size int64) *packSink {
 	return p
 }
 
-func (p *packSink) Put(sum [32]byte, chunk []byte) error {
+func (p *packSink) Put(sum [32]byte, chunk []byte) error { return p.put(sum, chunk, nil, 0) }
+
+// putEncoded is Put for a chunk whose stored form is already chosen: payload
+// is chunk's verified raw or DEFLATE coding (a bundle record), written as the
+// pack record without coding the chunk again. The staged pack is verified
+// record by record before it is published, as every pack is.
+func (p *packSink) putEncoded(sum [32]byte, chunk, payload []byte, codec byte) error {
+	return p.put(sum, chunk, payload, codec)
+}
+
+func (p *packSink) put(sum [32]byte, chunk, payload []byte, codec byte) error {
 	rest := p.stream - p.offered
 	p.offered += int64(len(chunk))
 	if _, ok := p.pending[sum]; ok {
@@ -2252,7 +2262,11 @@ func (p *packSink) Put(sum [32]byte, chunk []byte) error {
 		}
 		p.cur = b
 	}
-	p.cur.Add(sum, chunk)
+	if payload != nil {
+		p.cur.addVerified(sum, len(chunk), payload, codec)
+	} else {
+		p.cur.Add(sum, chunk)
+	}
 	p.pending[sum] = struct{}{}
 	if !p.hold && p.cur.LogicalBytes() >= directPackTarget {
 		return p.publish()
@@ -2298,6 +2312,16 @@ func (p *packSink) publish() error {
 func (p *packSink) finishPack(b *packBuilder) error {
 	path, entries, err := b.Finish()
 	if err != nil {
+		return err
+	}
+	if !b.decodeVerify && !ingestAblate.fullVerify && !allRawEntries(entries) {
+		// Every encoded record was proven before it was written.
+		info, verr := verifyPackStaged(path, entries, b.sum, packVerifyBody)
+		if verr != nil {
+			os.Remove(path)
+			return fmt.Errorf("staged pack failed validation: %w", verr)
+		}
+		_, err = p.s.publishCheckedPack(tierHot, path, entries, info, nil)
 		return err
 	}
 	_, err = p.s.publishPackExact(tierHot, path, entries, &b.sum)
@@ -4017,13 +4041,29 @@ func verifyPackFileSeed(path string, accept func(packEntry, []byte, []byte) bool
 // other codec must use verifyPackFile. Payload runs are checked on several
 // goroutines. Memory is one read buffer per goroutine.
 func verifyPackExact(path string, entries []packEntry, bodySHA [32]byte) (packInfo, error) {
-	return verifyPackStaged(path, entries, bodySHA, true)
+	return verifyPackStaged(path, entries, bodySHA, packVerifyRaw)
 }
 
-// verifyPackStaged is verifyPackExact; without records it proves everything but
-// the record bytes (header, index, footer, length), for a caller that proved
-// those from the same durable file before writing the index (segment seal).
-func verifyPackStaged(path string, entries []packEntry, bodySHA [32]byte, records bool) (packInfo, error) {
+// packVerifyMode says how verifyPackStaged proves a staged pack's record bytes.
+type packVerifyMode int
+
+const (
+	// packVerifyLayout proves everything but the record bytes (header, index,
+	// footer, length), for a caller that proved those from the same durable
+	// file before writing the index (segment seal).
+	packVerifyLayout packVerifyMode = iota
+	// packVerifyRaw also hashes every (raw) record to its digest.
+	packVerifyRaw
+	// packVerifyBody re-hashes the whole body read back from the file and
+	// compares it with the body SHA-256 computed as it was written. It proves
+	// the file holds exactly the bytes written, so it fits a pack whose
+	// encoded records were each proven, before they were written, to decode
+	// to their digests (packBuilder.addVerified): a bundle import's records.
+	packVerifyBody
+)
+
+// verifyPackStaged is verifyPackExact with an explicit record proof.
+func verifyPackStaged(path string, entries []packEntry, bodySHA [32]byte, mode packVerifyMode) (packInfo, error) {
 	f, err := openPackScan(path)
 	if err != nil {
 		return packInfo{}, err
@@ -4039,7 +4079,7 @@ func verifyPackStaged(path string, entries []packEntry, bodySHA [32]byte, record
 	var seen packDigestSet
 	n := 0
 	footerSHA, err := scanPackLayout(f, st.Size(), nil, func(c uint64) { seen.reset(c) }, func(i uint64, e *packEntry) error {
-		if i >= uint64(len(entries)) || *e != entries[i] || e.codec != packCodecRaw {
+		if i >= uint64(len(entries)) || *e != entries[i] || e.codec != packCodecRaw && mode != packVerifyBody {
 			return disagree
 		}
 		seen.add(&e.sha)
@@ -4096,7 +4136,17 @@ func verifyPackStaged(path string, entries []packEntry, bodySHA [32]byte, record
 			return info, fmt.Errorf("pack: staged %s differs from what was written", r.name)
 		}
 	}
-	if !records {
+	switch mode {
+	case packVerifyLayout:
+		return info, nil
+	case packVerifyBody:
+		h := sha256.New()
+		if _, err := io.Copy(h, io.NewSectionReader(f, 0, footerOff)); err != nil {
+			return info, fmt.Errorf("pack: re-reading staged body: %w", err)
+		}
+		if [32]byte(h.Sum(nil)) != bodySHA {
+			return info, fmt.Errorf("pack: staged body differs from what was written (%w)", errChunkCorrupt)
+		}
 		return info, nil
 	}
 
@@ -9935,8 +9985,16 @@ func (st *packState) readPackedT(sum [32]byte, loc packLoc, h *packHandles, tr *
 }
 
 func (st *packState) readPackedRecord(sum [32]byte, loc packLoc, h *packHandles, tr *packTrace, deferRawHash bool) ([]byte, error) {
+	data, _, err := st.readPackedRecordP(sum, loc, h, tr, deferRawHash)
+	return data, err
+}
+
+// readPackedRecordP is readPackedRecord also returning the record's stored
+// payload: the exact bytes that decoded to the verified data (valid as long as
+// the data is).
+func (st *packState) readPackedRecordP(sum [32]byte, loc packLoc, h *packHandles, tr *packTrace, deferRawHash bool) ([]byte, []byte, error) {
 	if int(loc.pack) >= len(st.packs) {
-		return nil, fmt.Errorf("pack: locator for chunk %x is from a replaced pack set", sum)
+		return nil, nil, fmt.Errorf("pack: locator for chunk %x is from a replaced pack set", sum)
 	}
 	var f *packFile
 	var err error
@@ -9946,7 +10004,7 @@ func (st *packState) readPackedRecord(sum [32]byte, loc packLoc, h *packHandles,
 		defer f.Close()
 	}
 	if err != nil {
-		return nil, fmt.Errorf("pack: %w", err)
+		return nil, nil, fmt.Errorf("pack: %w", err)
 	}
 	var t0 time.Time
 	if tr != nil && tr.OnRecord != nil {
@@ -9963,7 +10021,7 @@ func (st *packState) readPackedRecord(sum [32]byte, loc packLoc, h *packHandles,
 	}
 	if _, err := f.ReadAt(buf, int64(loc.off)-rh); err != nil {
 		h.close()
-		return nil, fmt.Errorf("pack: reading chunk %x: %w", sum, err)
+		return nil, nil, fmt.Errorf("pack: reading chunk %x: %w", sum, err)
 	}
 	if !t0.IsZero() {
 		t1 := time.Now()
@@ -9974,10 +10032,10 @@ func (st *packState) readPackedRecord(sum [32]byte, loc packLoc, h *packHandles,
 	if !packRecordHeaderOK(buf, e) && !f.refetch(buf, int64(loc.off)-rh, func() bool {
 		return packRecordHeaderOK(buf, e)
 	}) {
-		return nil, fmt.Errorf("pack: record header for chunk %x disagrees with the index", sum)
+		return nil, nil, fmt.Errorf("pack: record header for chunk %x disagrees with the index", sum)
 	}
 	if deferRawHash && loc.codec == packCodecRaw {
-		return buf[rh:], nil // only a private pack builder may consume these bytes
+		return buf[rh:], buf[rh:], nil // only a private pack builder may consume these bytes
 	}
 	// Maintenance and verification read through handles and also prove a blocked record's table.
 	maint := h != nil && h.fds == nil
@@ -9989,12 +10047,12 @@ func (st *packState) readPackedRecord(sum [32]byte, loc packLoc, h *packHandles,
 		err = nil
 	}
 	if err != nil {
-		return nil, fmt.Errorf("pack: %w", err)
+		return nil, nil, fmt.Errorf("pack: %w", err)
 	}
 	if h != nil && h.scratch && (isBlockedCodec(loc.codec) || loc.codec == packCodecDeflate || loc.codec == packCodecPreset) && cap(data) > cap(h.out) {
 		h.out = data[:0] // decoded into dst, or a larger buffer made for it: the next decode reuses it
 	}
-	return data, nil
+	return data, buf[rh:], nil
 }
 
 // decodePackPayload turns one record's stored payload into its verified
@@ -15603,7 +15661,7 @@ func (m *segMgr) sealOnce(seg *segment) error {
 		return err
 	}
 	fireTestHook(hookSegSealSynced)
-	if _, err := verifyPackStaged(seg.path, seg.entries, bodySHA, false); err != nil {
+	if _, err := verifyPackStaged(seg.path, seg.entries, bodySHA, packVerifyLayout); err != nil {
 		return fmt.Errorf("sealed segment failed validation: %w", err)
 	}
 	packDir, err := s.ensurePackDir()
@@ -41487,6 +41545,9 @@ type packBuilder struct {
 	limitBytes int64
 	limitHit   bool
 	v2         bool // writes pack format 2 (16-byte record headers)
+	// decodeVerify: an encoded record was added that nobody has decoded yet,
+	// so publication must decode every record (verifyPackFile).
+	decodeVerify bool
 }
 
 // packWriteV1 (ZEROS3_PACK_FORMAT=1) makes new stores keep pack format 1 and
@@ -41538,6 +41599,15 @@ func (b *packBuilder) Add(sum [32]byte, data []byte) {
 // addEncoded appends a record whose payload is already encoded (data of
 // logical bytes, stored as payload under codec).
 func (b *packBuilder) addEncoded(sum [32]byte, logical int, payload []byte, codec byte) {
+	b.decodeVerify = b.decodeVerify || codec != packCodecRaw
+	b.addVerified(sum, logical, payload, codec)
+}
+
+// addVerified is addEncoded for a payload the caller has already decoded and
+// proven to be sum's logical bytes (a bundle record): publication then needs
+// only to prove the file holds the bytes written (packVerifyBody), not to
+// decode the record again.
+func (b *packBuilder) addVerified(sum [32]byte, logical int, payload []byte, codec byte) {
 	rh := packRecHdr(b.v2)
 	if b.limitBytes > 0 && int64(b.off)+int64(len(b.entries))*packIndexEntrySize+
 		int64(len(payload))+rh+packIndexEntrySize+packFooterSize > b.limitBytes {
@@ -72070,6 +72140,158 @@ func (s *Store) writeBundleManifestRecords(w io.Writer, refs []bundleManifestRef
 	return nil
 }
 
+// Export data path (DF90). Chunk records are read, verified and coded by
+// bounded workers while one writer emits them in plan (digest) order: at most
+// bundleExportInflight coded records wait for the writer, so memory is
+// bounded by that count times the largest chunk, and a slow writer stalls the
+// workers instead of growing a queue. Every record is read through the
+// ordinary verified CAS path, which decodes the copy it serves and checks its
+// SHA-256, and is then coded by its worker's own compressor. A stored DEFLATE
+// pack record is never carried in its stored coding: a store holds records
+// written by older encoders (compress/flate small records before DF44), by
+// carries and by imported bundles of other exporters, with no record of which
+// encoder produced them, so carrying would make `-compression auto` output
+// depend on the store's history (DF90 closure; BUNDLE_FORMAT.md determinism).
+const (
+	bundleExportInflight   = 64
+	bundleExportMaxWorkers = 8
+)
+
+var errBundleExportStopped = errors.New("bundle export stopped")
+
+// bundleCodedChunk is one chunk record's payload and codec.
+type bundleCodedChunk struct {
+	payload []byte
+	codec   byte
+}
+
+// codeBundleChunk reads c through h, verifies it and returns its record
+// payload in buf (appended from buf[:0]).
+func (s *Store) codeBundleChunk(c bundleChunkDesc, comp *packCompressor, h *packHandles, buf []byte) (bundleCodedChunk, error) {
+	data, _, err := s.casReadOrVirtualH(c.sha, h)
+	if err != nil {
+		return bundleCodedChunk{}, fmt.Errorf("bundle export: chunk %x: %w", c.sha, err)
+	}
+	if len(data) != int(c.length) {
+		return bundleCodedChunk{}, bundleErr("chunk %x is %d bytes in the store but %d in its manifest", c.sha, len(data), c.length)
+	}
+	payload, codec := comp.encode(data)
+	return bundleCodedChunk{payload: append(buf[:0], payload...), codec: codec}, nil
+}
+
+// codeBundleChunks codes every chunk of plan for which want(i) holds and calls
+// emit for every chunk in plan order, with the coded record when wanted (nil
+// otherwise). The first error stops dispatch; workers finish what they hold
+// and every goroutine has returned before codeBundleChunks does.
+func (s *Store) codeBundleChunks(plan []bundleChunkDesc, want func(i int) bool, compress bool, emit func(i int, rec *bundleCodedChunk) error) error {
+	type slot struct {
+		rec   bundleCodedChunk
+		err   error
+		panic any
+		done  chan struct{}
+	}
+	type job struct{ i, n int }
+	ring := make([]slot, bundleExportInflight)
+	free := make(chan struct{}, len(ring))
+	for i := range ring {
+		ring[i].done = make(chan struct{}, 1)
+		free <- struct{}{}
+	}
+	jobs := make(chan job, len(ring))
+	quit := make(chan struct{})
+	var wg sync.WaitGroup
+	wg.Add(1)
+	go func() { // dispatch wanted chunks in plan order, one free slot each
+		defer wg.Done()
+		defer close(jobs)
+		n := 0
+		for i := range plan {
+			if !want(i) {
+				continue
+			}
+			select {
+			case <-free:
+			case <-quit:
+				return
+			}
+			jobs <- job{i, n}
+			n++
+		}
+	}()
+	for range min(max(runtime.GOMAXPROCS(0), 1), bundleExportMaxWorkers) {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			comp := newCompressor(compress)
+			h := &packHandles{scratch: true}
+			defer h.close()
+			for j := range jobs {
+				sl := &ring[j.n%len(ring)]
+				select {
+				case <-quit: // stopped: settle the slot without reading
+					sl.err = errBundleExportStopped
+					sl.done <- struct{}{}
+					continue
+				default:
+				}
+				func() {
+					defer func() { sl.panic = recover() }()
+					sl.rec, sl.err = s.codeBundleChunk(plan[j.i], comp, h, sl.rec.payload)
+				}()
+				sl.done <- struct{}{}
+			}
+		}()
+	}
+	err := func() error {
+		n := 0
+		for i := range plan {
+			if !want(i) {
+				if err := emit(i, nil); err != nil {
+					return err
+				}
+				continue
+			}
+			sl := &ring[n%len(ring)]
+			<-sl.done
+			n++
+			if sl.panic != nil {
+				p := sl.panic
+				close(quit)
+				for range jobs { // workers stop taking jobs once quit drains them
+				}
+				wg.Wait()
+				panic(p)
+			}
+			if sl.err != nil {
+				return sl.err
+			}
+			if err := emit(i, &sl.rec); err != nil {
+				return err
+			}
+			free <- struct{}{}
+		}
+		return nil
+	}()
+	if err != nil {
+		close(quit)
+	}
+	wg.Wait()
+	return err
+}
+
+// writeBundleChunkRecord writes one chunk record (header and payload) to w.
+func writeBundleChunkRecord(w io.Writer, rec []byte, c bundleChunkDesc, payload []byte, codec byte) error {
+	copy(rec, c.sha[:])
+	binary.BigEndian.PutUint32(rec[32:], c.length)
+	binary.BigEndian.PutUint32(rec[36:], uint32(len(payload)))
+	rec[40] = codec
+	if _, err := w.Write(rec[:bundleChunkHdr]); err != nil {
+		return err
+	}
+	_, err := w.Write(payload)
+	return err
+}
+
 // exportBundle streams snapshot id as a bundle to w. Planning keeps only
 // compact descriptors; payloads are read, optionally compressed and written
 // one chunk at a time.
@@ -72100,33 +72322,21 @@ func (s *Store) exportBundle(id string, w io.Writer, compress bool) (BundleStats
 	if err := s.writeBundleManifestRecords(hw, refs); err != nil {
 		return BundleStats{}, err
 	}
-	comp := newCompressor(compress)
-	for _, c := range plan {
-		data, _, err := s.casReadOrVirtual(c.sha)
-		if err != nil {
-			return BundleStats{}, fmt.Errorf("bundle export: chunk %x: %w", c.sha, err)
+	rec := make([]byte, bundleChunkHdr)
+	err = s.codeBundleChunks(plan, func(int) bool { return true }, compress, func(i int, c *bundleCodedChunk) error {
+		if err := writeBundleChunkRecord(hw, rec, plan[i], c.payload, c.codec); err != nil {
+			return err
 		}
-		if len(data) != int(c.length) {
-			return BundleStats{}, bundleErr("chunk %x is %d bytes in the store but %d in its manifest", c.sha, len(data), c.length)
-		}
-		payload, codec := comp.encode(data)
-		rec := make([]byte, bundleChunkHdr)
-		copy(rec, c.sha[:])
-		binary.BigEndian.PutUint32(rec[32:], c.length)
-		binary.BigEndian.PutUint32(rec[36:], uint32(len(payload)))
-		rec[40] = codec
-		if _, err := hw.Write(rec); err != nil {
-			return BundleStats{}, err
-		}
-		if _, err := hw.Write(payload); err != nil {
-			return BundleStats{}, err
-		}
-		st.StoredPayloadBytes += int64(len(payload))
-		if codec == bundleCodecDeflate {
+		st.StoredPayloadBytes += int64(len(c.payload))
+		if c.codec == bundleCodecDeflate {
 			st.CompressedRecords++
 		} else {
 			st.RawRecords++
 		}
+		return nil
+	})
+	if err != nil {
+		return BundleStats{}, err
 	}
 	foot := make([]byte, 32)
 	copy(foot, bundleFooterMagic)
@@ -72284,6 +72494,172 @@ type bundleSink struct {
 	descriptor func(d snapshotDescriptorV1, frame []byte) error
 	manifest   func(uuid string, data []byte) error
 	chunk      func(sum [32]byte, data []byte) error
+	// payload, when set, learns the declared logical bytes of the chunk
+	// payloads before the first chunk record is read (a sizing hint only).
+	payload func(n int64)
+	// record, when set, is called for each chunk instead of chunk with the
+	// verified logical bytes and the record's stored payload and codec (raw or
+	// DEFLATE): the payload was decoded under the length rule into data, whose
+	// SHA-256 equals sum.
+	record func(sum [32]byte, data, payload []byte, codec byte) error
+}
+
+// deliverBundleChunk hands one verified chunk record to record, else chunk.
+func deliverBundleChunk(record func([32]byte, []byte, []byte, byte) error, chunk func([32]byte, []byte) error, sum [32]byte, data, payload []byte, codec byte) error {
+	if record != nil {
+		return record(sum, data, payload, codec)
+	}
+	if chunk != nil {
+		return chunk(sum, data)
+	}
+	return nil
+}
+
+// bundleRecordPipe decodes and checks chunk records on worker goroutines while
+// the reader goes on reading the stream. Records are delivered strictly in
+// stream order and a failure is reported for the earliest record that has
+// one, so sinks and callers see exactly what a serial reader shows: the
+// reader calls fail with a stream error only after every earlier record has
+// been delivered. A sink's data and payload slices are valid only during its
+// call, as before.
+type bundleRecordPipe struct {
+	slots   []bundleRecordSlot
+	work    chan *bundleRecordSlot
+	wg      sync.WaitGroup
+	head    int // oldest undelivered record
+	tail    int // next record to read
+	bytes   int // stored+logical bytes of the records in flight
+	started bool
+	closed  bool
+	deliver func(r *bundleRecordSlot) error
+}
+
+type bundleRecordSlot struct {
+	sum     [32]byte
+	logical uint32
+	codec   byte
+	ref     bool   // a base reference: nothing to decode
+	size    int    // bytes it holds in flight (0 for a base reference)
+	payload []byte // stored bytes, read by the reader
+	buf     []byte // decode buffer
+	data    []byte
+	err     error
+	done    chan struct{}
+}
+
+const (
+	bundleRecordInflight      = 32
+	bundleRecordInflightBytes = 16 << 20
+	bundleRecordWorkers       = 4
+)
+
+func newBundleRecordPipe(deliver func(r *bundleRecordSlot) error) *bundleRecordPipe {
+	p := &bundleRecordPipe{slots: make([]bundleRecordSlot, bundleRecordInflight), deliver: deliver}
+	for i := range p.slots {
+		p.slots[i].done = make(chan struct{}, 1)
+	}
+	return p
+}
+
+func (p *bundleRecordPipe) start() {
+	p.started = true
+	p.work = make(chan *bundleRecordSlot, bundleRecordInflight)
+	for range max(1, min(runtime.GOMAXPROCS(0)-1, bundleRecordWorkers)) {
+		p.wg.Add(1)
+		go func() {
+			defer p.wg.Done()
+			for r := range p.work {
+				func() {
+					defer func() {
+						if v := recover(); v != nil {
+							r.data, r.err = nil, fmt.Errorf("chunk %x: decoder panic: %v", r.sum, v)
+						}
+						r.done <- struct{}{}
+					}()
+					r.data, r.err = decodePackPayload(r.codec, r.payload, r.logical, r.sum, r.buf)
+				}()
+			}
+		}()
+	}
+}
+
+// slot returns the slot for the next record, sized for stored bytes, first
+// delivering the oldest records while the pipe is full.
+func (p *bundleRecordPipe) slot(stored, logical uint32) (*bundleRecordSlot, error) {
+	for p.tail-p.head >= len(p.slots) || p.tail > p.head && p.bytes+int(stored)+int(logical) > bundleRecordInflightBytes {
+		if err := p.deliverHead(); err != nil {
+			return nil, err
+		}
+	}
+	r := &p.slots[p.tail%len(p.slots)]
+	if cap(r.payload) < int(stored) {
+		r.payload = make([]byte, stored, max(stored, 64<<10))
+	}
+	r.payload = r.payload[:stored]
+	if cap(r.buf) < int(logical) {
+		r.buf = make([]byte, 0, max(logical, 64<<10))
+	}
+	return r, nil
+}
+
+// submit queues the slot returned by the last call to slot, filled.
+func (p *bundleRecordPipe) submit(r *bundleRecordSlot) {
+	p.tail++
+	r.size = 0
+	if !r.ref {
+		r.size = len(r.payload) + int(r.logical)
+	}
+	p.bytes += r.size
+	if r.ref {
+		r.done <- struct{}{}
+		return
+	}
+	if !p.started {
+		p.start()
+	}
+	p.work <- r
+}
+
+func (p *bundleRecordPipe) deliverHead() error {
+	r := &p.slots[p.head%len(p.slots)]
+	<-r.done
+	p.head++
+	p.bytes -= r.size
+	if r.err != nil {
+		return bundleErr("%v", r.err)
+	}
+	return p.deliver(r)
+}
+
+// flush delivers every record read so far.
+func (p *bundleRecordPipe) flush() error {
+	for p.head < p.tail {
+		if err := p.deliverHead(); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// fail returns the error of the earliest undelivered record if there is one,
+// else delivers them all and returns err (a stream error found after them).
+func (p *bundleRecordPipe) fail(err error) error {
+	if ferr := p.flush(); ferr != nil {
+		return ferr
+	}
+	return err
+}
+
+// close stops the workers once the records in flight are decoded.
+func (p *bundleRecordPipe) close() {
+	if p.closed {
+		return
+	}
+	p.closed = true
+	if p.started {
+		close(p.work)
+		p.wg.Wait()
+	}
 }
 
 // readBundleManifests reads exactly refs' manifest records (in UUID order),
@@ -72392,51 +72768,56 @@ func readBundle(r io.Reader, sink bundleSink) (BundleStats, error) {
 		return BundleStats{}, bundleErr("header declares %d unique chunk bytes but the manifests require %d", hdr.uniqueBytes, uniqueBytes)
 	}
 	st.UniqueChunks, st.UniqueLogicalBytes = int64(len(plan)), uniqueBytes
+	if sink.payload != nil {
+		sink.payload(uniqueBytes)
+	}
 
 	crec := make([]byte, bundleChunkHdr)
-	payload := make([]byte, cdcMaxChunkSize)
-	decoded := make([]byte, cdcMaxChunkSize)
+	pipe := newBundleRecordPipe(func(r *bundleRecordSlot) error {
+		return deliverBundleChunk(sink.record, sink.chunk, r.sum, r.data, r.payload, r.codec)
+	})
+	defer pipe.close()
 	for i, want := range plan {
 		if err := bundleReadFull(hr, crec, "chunk record"); err != nil {
-			return BundleStats{}, err
+			return BundleStats{}, pipe.fail(err)
 		}
 		sum := [32]byte(crec[:32])
 		if sum != want.sha {
 			if i > 0 && sum == plan[i-1].sha {
-				return BundleStats{}, bundleErr("duplicate chunk record %x", sum)
+				return BundleStats{}, pipe.fail(bundleErr("duplicate chunk record %x", sum))
 			}
 			if _, ok := slices.BinarySearchFunc(plan, sum, func(c bundleChunkDesc, s [32]byte) int { return bytes.Compare(c.sha[:], s[:]) }); !ok {
-				return BundleStats{}, bundleErr("chunk %x is not required by any manifest", sum)
+				return BundleStats{}, pipe.fail(bundleErr("chunk %x is not required by any manifest", sum))
 			}
-			return BundleStats{}, bundleErr("chunk record %x is out of order or %x is missing", sum, want.sha)
+			return BundleStats{}, pipe.fail(bundleErr("chunk record %x is out of order or %x is missing", sum, want.sha))
 		}
 		logical := binary.BigEndian.Uint32(crec[32:])
 		stored := binary.BigEndian.Uint32(crec[36:])
 		codec := crec[40]
 		if logical != want.length {
-			return BundleStats{}, bundleErr("chunk %x declares length %d but its manifests record %d", sum, logical, want.length)
+			return BundleStats{}, pipe.fail(bundleErr("chunk %x declares length %d but its manifests record %d", sum, logical, want.length))
 		}
 		if err := checkPackLengths(codec, stored, logical); err != nil {
-			return BundleStats{}, bundleErr("chunk %x: %v", sum, err)
+			return BundleStats{}, pipe.fail(bundleErr("chunk %x: %v", sum, err))
 		}
-		if err := bundleReadFull(hr, payload[:stored], fmt.Sprintf("chunk %x payload", sum)); err != nil {
+		r, err := pipe.slot(stored, logical)
+		if err != nil {
 			return BundleStats{}, err
 		}
-		data, err := decodePackPayload(codec, payload[:stored], logical, sum, decoded)
-		if err != nil {
-			return BundleStats{}, bundleErr("%v", err)
+		if err := bundleReadFull(hr, r.payload, fmt.Sprintf("chunk %x payload", sum)); err != nil {
+			return BundleStats{}, pipe.fail(err)
 		}
+		r.sum, r.logical, r.codec, r.ref = sum, logical, codec, false
+		pipe.submit(r)
 		st.StoredPayloadBytes += int64(stored)
 		if codec == bundleCodecDeflate {
 			st.CompressedRecords++
 		} else {
 			st.RawRecords++
 		}
-		if sink.chunk != nil {
-			if err := sink.chunk(sum, data); err != nil {
-				return BundleStats{}, err
-			}
-		}
+	}
+	if err := pipe.flush(); err != nil {
+		return BundleStats{}, err
 	}
 
 	foot := make([]byte, 32)
@@ -72566,19 +72947,81 @@ type bundleImporter struct {
 	frame              []byte
 	haveSnap           bool
 	staged             []stagedManifest
-	batch              *casBatch
-	committed          bool
-	manifests          []string // optional backfill; includes reused manifests
+	// sink stages new chunks: the bundle's own records go into packs when the
+	// store's write policy packs small objects (smallObjectSegments), its
+	// ingest would pack a request of the declared payload (directPackMinBytes)
+	// and the store is already at the compressed-pack level, else loose
+	// through casBatch. It is created at the first new chunk.
+	sink         importSink
+	payloadBytes int64
+	committed    bool
+	manifests    []bundleManifestRef // optional backfill; includes reused manifests
+	// inline holds new manifests that become inline manifest records (segment
+	// records named by the SHA-256 of their exact bytes, as publishManifest
+	// stores small manifests) instead of manifests/<uuid>.json files: one group
+	// commit and one fsync per batch instead of a file, fsync and rename each.
+	// Used when the store writes segments; a record is content-addressed, so a
+	// batch committed before the stream ends is unreferenced until the
+	// snapshot is published, like the chunks.
+	// The store must already be at the segment level: an import never raises
+	// the store format (builds before that level read manifest files only).
+	inlineOK    bool
+	inline      []segRecord
+	inlineUUIDs []string // inline[i]'s manifest UUID (for spillInline)
+	inlineBytes int
+	inlined     int
+	pr          *importProofs // started at the first existing or base-referenced chunk
 }
 
+// bundleManifestBatchBytes bounds the inline manifest records an import keeps
+// in memory before committing them as one segment batch. A variable so tests
+// can force several batches.
+var bundleManifestBatchBytes = segSinkMaxBytes
+
 func (s *Store) newBundleImporter() *bundleImporter {
-	return &bundleImporter{s: s, batch: s.newCASBatch()}
+	return &bundleImporter{s: s, inlineOK: s.segmentsEnabled() && levelHasSegments(s.formatSnapshot().StoreFormatVersion)}
+}
+
+// importSink is where an import stages the chunks the store lacks; nothing is
+// durable or visible to CAS lookups before Flush returns nil.
+type importSink interface {
+	putRecord(sum [32]byte, data, payload []byte, codec byte) error
+	Flush() error
+	Abort()
+}
+
+type looseImportSink struct{ *casBatch }
+
+func (l looseImportSink) putRecord(sum [32]byte, data, _ []byte, _ byte) error {
+	_, err := l.add(sum, data)
+	return err
+}
+
+type packImportSink struct{ *packSink }
+
+func (p packImportSink) putRecord(sum [32]byte, data, payload []byte, codec byte) error {
+	return p.putEncoded(sum, data, payload, codec)
+}
+
+func (im *bundleImporter) newSink() importSink {
+	// Packs only where publishing one changes no FORMAT.json: the store is
+	// already at the compressed-pack level (an import never raises the store
+	// format; pack headers follow the store's existing packhdr2 feature).
+	if smallObjectSegments && im.s.formatSnapshot().StoreFormatVersion >= storeFormatVersionCompressed &&
+		im.s.packFor(ingestOptions{size: im.payloadBytes}) {
+		p := &packSink{s: im.s, pending: map[[32]byte]struct{}{}, sync: ingestAblate.syncPublish, flushMin: directPackFlushMin(im.payloadBytes)}
+		return packImportSink{p}
+	}
+	return looseImportSink{im.s.newCASBatch()}
 }
 
 // close discards uncommitted batch state and unpublished staged manifests.
 func (im *bundleImporter) close() {
-	if !im.committed {
-		im.batch.Abort()
+	if im.pr != nil {
+		im.pr.stop()
+	}
+	if !im.committed && im.sink != nil {
+		im.sink.Abort()
 	}
 	for _, m := range im.staged {
 		if m.tmp != "" {
@@ -72598,7 +73041,8 @@ func (im *bundleImporter) descriptor(d snapshotDescriptorV1, f []byte) error {
 		for _, entry := range d.Entries {
 			if !seen[entry.ManifestUUID] {
 				seen[entry.ManifestUUID] = true
-				im.manifests = append(im.manifests, entry.ManifestUUID)
+				sum, _ := decodeHexSHA256(entry.ManifestSHA256)
+				im.manifests = append(im.manifests, bundleManifestRef{uuid: entry.ManifestUUID, sha: sum})
 			}
 		}
 	}
@@ -72625,15 +73069,39 @@ func (im *bundleImporter) manifest(uuid string, data []byte) error {
 	}
 	path := filepath.Join(im.s.root, "manifests", uuid+".json")
 	existing, rerr := os.ReadFile(path)
+	sum := sha256.Sum256(data)
 	switch {
 	case rerr == nil:
-		if sha256.Sum256(existing) != sha256.Sum256(data) {
+		if sha256.Sum256(existing) != sum {
 			return fmt.Errorf("bundle import: manifest %s already exists with different content (identity collision)", uuid)
 		}
 		im.res.ManifestsReused++
 		return nil
 	case !os.IsNotExist(rerr):
 		return rerr
+	}
+	if im.inlineOK && len(data) <= segInlineManifestMax {
+		im.s.mpin(sum)
+		if _, ok := im.s.packLookup(sum); ok {
+			if _, err := im.s.casRead(sum); err == nil {
+				im.res.ManifestsReused++
+				return nil
+			}
+			// Every inline copy is unreadable: readers fall back to the file.
+		} else {
+			im.inline = append(im.inline, segRecord{sum: sum, data: slices.Clone(data)})
+			im.inlineUUIDs = append(im.inlineUUIDs, uuid)
+			im.inlineBytes += len(data)
+			if im.inlineBytes >= bundleManifestBatchBytes {
+				if !im.featuresRecorded() {
+					// Committing now would record the manifest features before
+					// the stream is verified; stage the batch as files instead.
+					return im.spillInline()
+				}
+				return im.commitInline()
+			}
+			return nil
+		}
 	}
 	tmp, serr := im.s.casStage(data)
 	if serr != nil {
@@ -72643,26 +73111,35 @@ func (im *bundleImporter) manifest(uuid string, data []byte) error {
 	return nil
 }
 
-func (im *bundleImporter) chunk(sum [32]byte, data []byte) error {
+func (im *bundleImporter) record(sum [32]byte, data, payload []byte, codec byte) error {
 	s := im.s
 	im.res.LogicalBytes += int64(len(data))
 	if _, serr := s.casStat(sum); serr == nil {
-		if _, rerr := s.casRead(sum); rerr == nil {
-			im.res.ChunksReused++
-		} else {
+		d := slices.Clone(data)
+		if err := im.proofs().submit(func(p *importProofs, h *packHandles) error {
+			if _, rerr := s.casReadH(sum, nil, h); rerr == nil {
+				p.reused.Add(1)
+				return nil
+			}
 			// Every existing copy is corrupt: add a verified loose copy.
-			if perr := s.casRepairPublish(sum, data); perr != nil {
+			if perr := s.casRepairPublish(sum, d); perr != nil {
 				return perr
 			}
 			if _, rerr := s.casRead(sum); rerr != nil {
 				return fmt.Errorf("bundle import: chunk %x is still unreadable after repair: %w", sum, rerr)
 			}
-			im.res.ChunksRepaired++
+			p.repaired.Add(1)
+			return nil
+		}); err != nil {
+			return err
 		}
 	} else if !os.IsNotExist(serr) {
 		return serr
 	} else {
-		if _, aerr := im.batch.add(sum, data); aerr != nil {
+		if im.sink == nil {
+			im.sink = im.newSink()
+		}
+		if aerr := im.sink.putRecord(sum, data, payload, codec); aerr != nil {
 			return aerr
 		}
 		im.res.ChunksImported++
@@ -72671,35 +73148,198 @@ func (im *bundleImporter) chunk(sum [32]byte, data []byte) error {
 	return nil
 }
 
-// publish runs after the whole stream verified: chunks, then manifests, then
-// -- last and atomically -- the snapshot descriptor.
-func (im *bundleImporter) publish() (BundleImportResult, error) {
-	s, res := im.s, &im.res
+func (im *bundleImporter) setPayload(n int64) { im.payloadBytes = n }
+
+func (im *bundleImporter) proofs() *importProofs {
+	if im.pr == nil {
+		im.pr = newImportProofs()
+	}
+	return im.pr
+}
+
+// importProofs verifies, off the stream goroutine, what an import relies on
+// but does not write: the existing copies of bundle chunks (repaired from the
+// verified record when every copy is unreadable) and a delta's base-referenced
+// chunks. The queue is bounded; wait returns the first failure, and an import
+// publishes nothing before wait has returned nil. After a failure, submit
+// returns it, so a bad base fails the stream early.
+type importProofs struct {
+	jobs     chan func(*importProofs, *packHandles) error
+	wg       sync.WaitGroup
+	stopOnce sync.Once
+	mu       sync.Mutex
+	err      error
+	pan      any // a recovered panic (test crash hooks), re-raised by wait
+	failed   atomic.Bool
+	reused   atomic.Int64
+	repaired atomic.Int64
+}
+
+const importProofWorkers = 4
+
+func newImportProofs() *importProofs {
+	p := &importProofs{jobs: make(chan func(*importProofs, *packHandles) error, 2*importProofWorkers)}
+	for range max(1, min(runtime.GOMAXPROCS(0), importProofWorkers)) {
+		p.wg.Add(1)
+		go p.work()
+	}
+	return p
+}
+
+func (p *importProofs) work() {
+	defer p.wg.Done()
+	h := &packHandles{scratch: true}
+	defer h.close()
+	for job := range p.jobs {
+		if p.failed.Load() {
+			continue
+		}
+		func() {
+			defer func() {
+				if r := recover(); r != nil {
+					p.fail(nil, r)
+				}
+			}()
+			if err := job(p, h); err != nil {
+				p.fail(err, nil)
+			}
+		}()
+	}
+}
+
+func (p *importProofs) fail(err error, pan any) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if p.err == nil && p.pan == nil {
+		p.err, p.pan = err, pan
+	}
+	p.failed.Store(true)
+}
+
+func (p *importProofs) submit(job func(*importProofs, *packHandles) error) error {
+	if p.failed.Load() {
+		return p.wait()
+	}
+	p.jobs <- job
+	return nil
+}
+
+// wait finishes every queued proof and returns the first failure; a panic
+// raised by a proof is re-raised here, on the importing goroutine.
+func (p *importProofs) wait() error {
+	p.stop()
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if p.pan != nil {
+		pan := p.pan
+		p.pan = nil
+		panic(pan)
+	}
+	return p.err
+}
+
+func (p *importProofs) stop() {
+	p.stopOnce.Do(func() {
+		close(p.jobs)
+		p.wg.Wait()
+	})
+}
+
+// commitInline makes the queued inline manifest records durable and visible
+// as one segment batch. The store records the manifest features first, so no
+// record of a newer manifest encoding is ever on disk without them.
+func (im *bundleImporter) commitInline() error {
+	if len(im.inline) == 0 {
+		return nil
+	}
+	if err := im.ensureFeatures(); err != nil {
+		return err
+	}
+	if err := im.s.segs.commit(im.inline); err != nil {
+		return err
+	}
+	im.inlined += len(im.inline)
+	im.inline, im.inlineUUIDs, im.inlineBytes = nil, nil, 0
+	fireTestHook(hookBundleManifestPublished)
+	return nil
+}
+
+// spillInline stages the queued inline manifests as manifests/<uuid>.json
+// files published with the snapshot, keeping the batch's memory bounded
+// without committing records whose encoding features the store lacks.
+func (im *bundleImporter) spillInline() error {
+	for i, r := range im.inline {
+		tmp, err := im.s.casStage(r.data)
+		if err != nil {
+			return err
+		}
+		im.staged = append(im.staged, stagedManifest{uuid: im.inlineUUIDs[i], tmp: tmp})
+	}
+	im.inline, im.inlineUUIDs, im.inlineBytes = nil, nil, 0
+	return nil
+}
+
+// featuresRecorded reports whether FORMAT.json already carries every
+// manifest feature the import has seen, so committing records before the
+// stream is verified changes no FORMAT.json (the baseline records them only
+// after verification).
+func (im *bundleImporter) featuresRecorded() bool {
+	f := im.s.formatSnapshot().Features
+	return (!im.binaryManifests || slices.Contains(f, manifestBinFeature)) &&
+		(!im.compactManifests || slices.Contains(f, manifestCompactFeature)) &&
+		(!im.ingestProvenance || slices.Contains(f, multipartAdoptFeature))
+}
+
+func (im *bundleImporter) ensureFeatures() error {
+	s := im.s
 	if im.binaryManifests {
 		if err := s.ensureFeature(manifestBinFeature); err != nil {
-			return *res, err
+			return err
 		}
 	}
 	if im.compactManifests {
 		if err := s.ensureFeature(manifestCompactFeature); err != nil {
-			return *res, err
+			return err
 		}
 	}
 	if im.ingestProvenance {
 		if err := s.ensureFeature(multipartAdoptFeature); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// publish runs after the whole stream verified: chunks, then manifests, then
+// -- last and atomically -- the snapshot descriptor.
+func (im *bundleImporter) publish() (BundleImportResult, error) {
+	s, res := im.s, &im.res
+	if im.pr != nil {
+		err := im.pr.wait()
+		res.ChunksReused += im.pr.reused.Load()
+		res.ChunksRepaired += im.pr.repaired.Load()
+		if err != nil {
 			return *res, err
 		}
 	}
-	if err := im.batch.Flush(); err != nil {
+	if err := im.ensureFeatures(); err != nil {
 		return *res, err
+	}
+	if im.sink != nil {
+		if err := im.sink.Flush(); err != nil {
+			return *res, err
+		}
 	}
 	im.committed = true
 	fireTestHook(hookBundleChunksDone)
 
+	if err := im.commitInline(); err != nil {
+		return *res, err
+	}
 	if err := s.commitStagedManifests(im.staged); err != nil {
 		return *res, err
 	}
-	res.ManifestsImported = len(im.staged)
+	res.ManifestsImported = len(im.staged) + im.inlined
 	fireTestHook(hookBundleManifestsDone)
 
 	if err := func() error {
@@ -72729,10 +73369,10 @@ func (im *bundleImporter) publish() (BundleImportResult, error) {
 	}(); err != nil {
 		return *res, err
 	}
-	for _, uuid := range im.manifests {
-		man, _, err := s.readManifest(uuid)
+	for _, ref := range im.manifests {
+		man, _, err := s.readManifestSHA(ref.uuid, ref.sha)
 		if err != nil {
-			log.Printf("zeros3: optional representation for imported manifest %s skipped: %v", uuid, err)
+			log.Printf("zeros3: optional representation for imported manifest %s skipped: %v", ref.uuid, err)
 			continue
 		}
 		s.tryBuildRep(man)
@@ -72748,7 +73388,7 @@ func (im *bundleImporter) publish() (BundleImportResult, error) {
 func (s *Store) importBundle(r io.Reader) (BundleImportResult, error) {
 	im := s.newBundleImporter()
 	defer im.close()
-	st, err := readBundle(r, bundleSink{descriptor: im.descriptor, manifest: im.manifest, chunk: im.chunk})
+	st, err := readBundle(r, bundleSink{descriptor: im.descriptor, manifest: im.manifest, record: im.record, payload: im.setPayload})
 	if err != nil {
 		return im.res, err
 	}
@@ -73322,7 +73962,12 @@ func (s *Store) resolveDeltaBase(h deltaHeader) (bundleSnapshotPlan, error) {
 // verifies the digest of whichever copy it serves, so a locator entry whose
 // every physical copy is missing or corrupt fails here.
 func (s *Store) checkBaseRef(sum [32]byte, length uint32) error {
-	data, _, err := s.casReadOrVirtual(sum)
+	return s.checkBaseRefH(sum, length, nil)
+}
+
+// checkBaseRefH is checkBaseRef reading packed copies through h.
+func (s *Store) checkBaseRefH(sum [32]byte, length uint32, h *packHandles) error {
+	data, _, err := s.casReadOrVirtualH(sum, h)
 	if err != nil {
 		return fmt.Errorf("base chunk %x is declared by the base snapshot but unreadable (a delta carries no payload to repair it): %w", sum, err)
 	}
@@ -73399,38 +74044,24 @@ func (s *Store) exportDeltaMode(baseID, targetID string, w io.Writer, compress, 
 	if err := s.writeBundleManifestRecords(hw, refs); err != nil {
 		return BundleStats{}, err
 	}
-	comp := newCompressor(compress)
+	inBase := make([]bool, len(tp.plan))
+	k := 0
+	if err := deltaClassify(tp.plan, bp.plan, func(_ bundleChunkDesc, in bool) error { inBase[k] = in; k++; return nil }); err != nil {
+		return BundleStats{}, err
+	}
 	rec := make([]byte, bundleChunkHdr)
-	err = deltaClassify(tp.plan, bp.plan, func(c bundleChunkDesc, inBase bool) error {
-		copy(rec, c.sha[:])
-		binary.BigEndian.PutUint32(rec[32:], c.length)
-		if inBase {
+	err = s.codeBundleChunks(tp.plan, func(i int) bool { return !inBase[i] }, compress, func(i int, c *bundleCodedChunk) error {
+		if c == nil {
 			if changesOnly {
 				return nil
 			}
-			binary.BigEndian.PutUint32(rec[36:], 0)
-			rec[40] = deltaCodecBaseRef
-			_, err := hw.Write(rec)
+			return writeBundleChunkRecord(hw, rec, tp.plan[i], nil, deltaCodecBaseRef)
+		}
+		if err := writeBundleChunkRecord(hw, rec, tp.plan[i], c.payload, c.codec); err != nil {
 			return err
 		}
-		data, _, err := s.casReadOrVirtual(c.sha)
-		if err != nil {
-			return fmt.Errorf("delta export: chunk %x: %w", c.sha, err)
-		}
-		if len(data) != int(c.length) {
-			return bundleErr("chunk %x is %d bytes in the store but %d in its manifest", c.sha, len(data), c.length)
-		}
-		payload, codec := comp.encode(data)
-		binary.BigEndian.PutUint32(rec[36:], uint32(len(payload)))
-		rec[40] = codec
-		if _, err := hw.Write(rec); err != nil {
-			return err
-		}
-		if _, err := hw.Write(payload); err != nil {
-			return err
-		}
-		st.StoredPayloadBytes += int64(len(payload))
-		if codec == bundleCodecDeflate {
+		st.StoredPayloadBytes += int64(len(c.payload))
+		if c.codec == bundleCodecDeflate {
 			st.CompressedRecords++
 		} else {
 			st.RawRecords++
@@ -73489,6 +74120,8 @@ type deltaSink struct {
 	descriptor   func(d snapshotDescriptorV1, frame []byte) error
 	manifest     func(uuid string, data []byte) error
 	chunk        func(sum [32]byte, data []byte) error
+	payload      func(n int64)                                              // as bundleSink.payload: the header's payload bytes
+	record       func(sum [32]byte, data, payload []byte, codec byte) error // as bundleSink.record
 	baseRef      func(sum [32]byte, length uint32) error
 	baseManifest func(bundleManifestRef) ([]byte, manifestV1, error)
 }
@@ -73599,17 +74232,31 @@ func readDeltaBundleWithBase(r io.Reader, resolve func(deltaHeader) (bundleSnaps
 		return BundleStats{}, bundleErr("header declares %d target chunk bytes but the manifests require %d", hdr.uniqueBytes, uniqueBytes)
 	}
 	st.UniqueChunks, st.UniqueLogicalBytes = int64(len(plan)), uniqueBytes
+	if sink.payload != nil {
+		sink.payload(int64(hdr.payloadBytes))
+	}
 
 	crec := make([]byte, bundleChunkHdr)
-	payload := make([]byte, cdcMaxChunkSize)
-	decoded := make([]byte, cdcMaxChunkSize)
 	base := bp.plan
+	pipe := newBundleRecordPipe(func(r *bundleRecordSlot) error {
+		if r.ref {
+			if sink.baseRef != nil {
+				return sink.baseRef(r.sum, r.logical)
+			}
+			return nil
+		}
+		return deliverBundleChunk(sink.record, sink.chunk, r.sum, r.data, r.payload, r.codec)
+	})
+	defer pipe.close()
 	reuse := func(sum [32]byte, logical uint32) error {
 		st.BaseReusedChunks++
 		st.BaseReusedLogicalBytes += int64(logical)
-		if sink.baseRef != nil {
-			return sink.baseRef(sum, logical)
+		r, err := pipe.slot(0, 0)
+		if err != nil {
+			return err
 		}
+		r.sum, r.logical, r.codec, r.ref, r.data, r.err = sum, logical, deltaCodecBaseRef, true, nil, nil
+		pipe.submit(r)
 		return nil
 	}
 	j := 0
@@ -73619,7 +74266,7 @@ func readDeltaBundleWithBase(r io.Reader, resolve func(deltaHeader) (bundleSnaps
 		}
 		inBase := j < len(base) && base[j].sha == want.sha
 		if inBase && base[j].length != want.length {
-			return BundleStats{}, bundleErr("chunk %x has length %d in the delta but %d in the base snapshot", want.sha, want.length, base[j].length)
+			return BundleStats{}, pipe.fail(bundleErr("chunk %x has length %d in the delta but %d in the base snapshot", want.sha, want.length, base[j].length))
 		}
 		if inBase && hdr.version == deltaChangesVersion {
 			if err := reuse(want.sha, want.length); err != nil {
@@ -73628,30 +74275,30 @@ func readDeltaBundleWithBase(r io.Reader, resolve func(deltaHeader) (bundleSnaps
 			continue
 		}
 		if err := bundleReadFull(hr, crec, "chunk record"); err != nil {
-			return BundleStats{}, err
+			return BundleStats{}, pipe.fail(err)
 		}
 		sum := [32]byte(crec[:32])
 		if sum != want.sha {
 			if i > 0 && sum == plan[i-1].sha {
-				return BundleStats{}, bundleErr("duplicate chunk record %x", sum)
+				return BundleStats{}, pipe.fail(bundleErr("duplicate chunk record %x", sum))
 			}
 			if _, ok := slices.BinarySearchFunc(plan, sum, func(c bundleChunkDesc, s [32]byte) int { return bytes.Compare(c.sha[:], s[:]) }); !ok {
-				return BundleStats{}, bundleErr("chunk %x is not required by any manifest", sum)
+				return BundleStats{}, pipe.fail(bundleErr("chunk %x is not required by any manifest", sum))
 			}
-			return BundleStats{}, bundleErr("chunk record %x is out of order or %x is missing", sum, want.sha)
+			return BundleStats{}, pipe.fail(bundleErr("chunk record %x is out of order or %x is missing", sum, want.sha))
 		}
 		logical := binary.BigEndian.Uint32(crec[32:])
 		stored := binary.BigEndian.Uint32(crec[36:])
 		codec := crec[40]
 		if logical != want.length {
-			return BundleStats{}, bundleErr("chunk %x declares length %d but its manifests record %d", sum, logical, want.length)
+			return BundleStats{}, pipe.fail(bundleErr("chunk %x declares length %d but its manifests record %d", sum, logical, want.length))
 		}
 		if err := checkDeltaLengths(codec, stored, logical); err != nil {
-			return BundleStats{}, bundleErr("chunk %x: %v", sum, err)
+			return BundleStats{}, pipe.fail(bundleErr("chunk %x: %v", sum, err))
 		}
 		if codec == deltaCodecBaseRef {
 			if !inBase {
-				return BundleStats{}, bundleErr("chunk %x is a base reference but the base snapshot does not hold it", sum)
+				return BundleStats{}, pipe.fail(bundleErr("chunk %x is a base reference but the base snapshot does not hold it", sum))
 			}
 			if err := reuse(sum, logical); err != nil {
 				return BundleStats{}, err
@@ -73659,15 +74306,17 @@ func readDeltaBundleWithBase(r io.Reader, resolve func(deltaHeader) (bundleSnaps
 			continue
 		}
 		if inBase {
-			return BundleStats{}, bundleErr("chunk %x is held by the base snapshot but carried as payload", sum)
+			return BundleStats{}, pipe.fail(bundleErr("chunk %x is held by the base snapshot but carried as payload", sum))
 		}
-		if err := bundleReadFull(hr, payload[:stored], fmt.Sprintf("chunk %x payload", sum)); err != nil {
+		r, err := pipe.slot(stored, logical)
+		if err != nil {
 			return BundleStats{}, err
 		}
-		data, err := decodePackPayload(codec, payload[:stored], logical, sum, decoded)
-		if err != nil {
-			return BundleStats{}, bundleErr("%v", err)
+		if err := bundleReadFull(hr, r.payload, fmt.Sprintf("chunk %x payload", sum)); err != nil {
+			return BundleStats{}, pipe.fail(err)
 		}
+		r.sum, r.logical, r.codec, r.ref = sum, logical, codec, false
+		pipe.submit(r)
 		st.StoredPayloadBytes += int64(stored)
 		st.PayloadChunks++
 		st.PayloadLogicalBytes += int64(logical)
@@ -73676,11 +74325,9 @@ func readDeltaBundleWithBase(r io.Reader, resolve func(deltaHeader) (bundleSnaps
 		} else {
 			st.RawRecords++
 		}
-		if sink.chunk != nil {
-			if err := sink.chunk(sum, data); err != nil {
-				return BundleStats{}, err
-			}
-		}
+	}
+	if err := pipe.flush(); err != nil {
+		return BundleStats{}, err
 	}
 	if uint64(st.PayloadChunks) != hdr.payloadChunks || uint64(st.PayloadLogicalBytes) != hdr.payloadBytes {
 		return BundleStats{}, bundleErr("header declares %d payload chunks / %d bytes but the records carry %d / %d",
@@ -73825,10 +74472,11 @@ func (s *Store) importDeltaBundle(r io.Reader) (BundleImportResult, error) {
 	st, err := readDeltaBundleWithBase(r, resolve, deltaSink{
 		descriptor:   im.descriptor,
 		manifest:     im.manifest,
-		chunk:        im.chunk,
+		record:       im.record,
+		payload:      im.setPayload,
 		baseManifest: s.readBundleManifest,
 		baseRef: func(sum [32]byte, n uint32) error {
-			if err := s.checkBaseRef(sum, n); err != nil {
+			if err := im.proofs().submit(func(_ *importProofs, h *packHandles) error { return s.checkBaseRefH(sum, n, h) }); err != nil {
 				return err
 			}
 			im.res.BaseRefChunks++
@@ -110559,7 +111207,7 @@ var rgProducerSums = map[byte]string{
 // from. Do not edit by hand.
 //
 // BEGIN rgProducerSource
-const rgProducerSource = "2763900d6f7f70493f7536994b2a72cf7a883bcecbe5316a777e6564319aebf5"
+const rgProducerSource = "c1d288b816958bcf97e378eae1c1eb58deec36d23b2186eed10588f2bb48e350"
 
 // END rgProducerSource
 
