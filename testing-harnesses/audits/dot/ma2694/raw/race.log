@@ -1,0 +1,24 @@
+=== RUN   TestMA2688PlannerOrderExact
+--- PASS: TestMA2688PlannerOrderExact (6.19s)
+=== RUN   TestMA2694GuardedSortExact
+    guard_test.go:128: MA2694 cmake-2048 1894 exact rows
+    guard_test.go:128: MA2694 clustered-repeat 392 exact rows
+    guard_test.go:128: MA2694 repeat-then-unique 99492 exact rows
+    guard_test.go:128: MA2694 one-digest 1 exact rows
+    guard_test.go:128: MA2694 curl-other 4093 exact rows
+    guard_test.go:128: MA2694 cmake-64 64 exact rows
+    guard_test.go:128: MA2694 cmake-768 614 exact rows
+    guard_test.go:128: MA2694 one-swap-99998 100000 exact rows
+    guard_test.go:128: MA2694 real-small 7577 exact rows
+    guard_test.go:128: MA2694 uniform-unique 100000 exact rows
+    guard_test.go:128: MA2694 spread-repeat 7577 exact rows
+    guard_test.go:128: MA2694 all-equal-prefix 100000 exact rows
+    guard_test.go:128: MA2694 already-sorted 100000 exact rows
+    guard_test.go:128: MA2694 cmake-256 256 exact rows
+    guard_test.go:128: MA2694 cmake-1024 870 exact rows
+    guard_test.go:128: MA2694 unique-then-repeat 516 exact rows
+    guard_test.go:128: MA2694 cmake-other 3875 exact rows
+    guard_test.go:128: MA2694 one-swap-1 100000 exact rows
+--- PASS: TestMA2694GuardedSortExact (10.44s)
+PASS
+ok  	command-line-arguments	17.661s
