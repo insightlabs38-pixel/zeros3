@@ -57,3 +57,9 @@ independent consumer to test; no format has been adopted.
 scanner shape and verified every record against the native disk worker.
 Its memory-buffer scan improved 19–29%, while actual locator building
 attenuated the benefit. [MA2841](../ma2841/PLAN.md) tests file transfer.
+
+[MA2841](../ma2841/README.md) confirmed cheaper warm scanning but not
+cheaper full locator formation. [MA2842](../ma2842/README.md) additionally
+removed a duplicated raw header field in a lab file, reaching
+7.6–12.0% fewer physically allocated bytes while retaining the digest
+anchor and exact payloads. No production format is selected.

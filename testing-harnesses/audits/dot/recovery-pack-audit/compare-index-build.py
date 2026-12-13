@@ -4,7 +4,7 @@ from pathlib import Path
 from statistics import median
 
 study=sys.argv[1]
-assert study in ("2839","2840")
+assert study in ("2839","2840","2841")
 d=defaultdict(dict)
 for f in sys.argv[2:]:
     for l in Path(f).read_text().splitlines():
