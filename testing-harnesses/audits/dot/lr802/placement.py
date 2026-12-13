@@ -35,7 +35,7 @@ def read_history(paths):
     return sizes, versions
 
 
-def experiment(sizes, arrivals, target, cap, head_cap, placement, streams):
+def experiment(sizes, arrivals, target, cap, head_cap, placement, streams, overhead=0):
     resident, active, rec_age, rec_class = {}, {}, {}, {}
     uses, packs, heads = Counter(), {}, {}
     lifetime = defaultdict(list)
@@ -70,7 +70,8 @@ def experiment(sizes, arrivals, target, cap, head_cap, placement, streams):
         n = sizes[k]
         p = heads.get(lane)
         if p is None or p.size+n>target:
-            p=Pack(next_id,[])
+            p=Pack(next_id,[],overhead)
+            footprint+=overhead
             next_id+=1
             heads[lane]=p
             packs[p.id]=p
@@ -91,10 +92,10 @@ def experiment(sizes, arrivals, target, cap, head_cap, placement, streams):
         physical={k:i for i,p in packs.items() for k in p.records}
         assert len(physical)==sum(len(p.records) for p in packs.values())
         assert physical==resident
-        assert sum(p.size for p in packs.values())==footprint==initial-reclaimed
+        assert sum(p.size for p in packs.values())==footprint==initial-reclaimed+next_id*overhead
         assert all(k in resident for k in uses)
         assert all(v>0 for v in uses.values())
-        assert all(p.size==sum(sizes[k] for k in p.records) for p in packs.values())
+        assert all(p.size==overhead+sum(sizes[k] for k in p.records) for p in packs.values())
 
     by_time=defaultdict(list)
     for t,r,du,refs in arrivals:
@@ -172,6 +173,7 @@ def scenarios(versions):
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("--labels",required=True)
+    p.add_argument("--pack-overhead",type=int,default=0)
     p.add_argument("refs",type=Path,nargs="+")
     args=p.parse_args()
     sizes,v=read_history(args.refs)
@@ -183,7 +185,7 @@ def main():
             for cap in (target,4*target):
                 for head_cap in (target,3*target):
                     for mode,lanes in [("fifo",1),("fixed",2),("fixed",3),("online",2),("online",3),("oracle",2),("oracle",3)]:
-                        row=experiment(sizes,arr,target,cap,head_cap,mode,lanes)
+                        row=experiment(sizes,arr,target,cap,head_cap,mode,lanes,args.pack_overhead)
                         out.writerow((args.labels,scenario,target,cap,head_cap,mode,lanes,*row))
 
 
