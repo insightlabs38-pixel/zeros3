@@ -44,3 +44,6 @@ These are independent patches and studies, not a merged AG bundle.
   after reopen; libarchive allocated 4% less, history flat.
   No sustained timing loss on either lane; neither showed the
   deliberately targeted all-live repeat-copy pathology.
+- [MA2757](ma2757/README.md) exact native inventory/regroup
+  projections cut allocations without changing files. The two
+  changes are separate candidates, not part of MA2755.
