@@ -109,3 +109,7 @@ allocated filesystem blocks or remote request latency.
   hint at 65K records. Proven no false negatives and 2,080 native
   pack reopens; synchronous prefix construction and actual write
   timing remain a separate gate (MA2740).
+- [LR809](lr809/README.md) corrected LR808's graded-worker coverage:
+  eight actual two-worker windows in each light run, exact outputs,
+  but only four of six paired wall wins met the threshold. Keep
+  the stock optional fan-out policy.
