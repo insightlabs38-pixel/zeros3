@@ -1,0 +1,20 @@
+=== RUN   TestDF88AuthorityPipelineEquivalent
+=== RUN   TestDF88AuthorityPipelineEquivalent/base=true
+=== RUN   TestDF88AuthorityPipelineEquivalent/base=false
+--- PASS: TestDF88AuthorityPipelineEquivalent (2.10s)
+    --- PASS: TestDF88AuthorityPipelineEquivalent/base=true (0.36s)
+    --- PASS: TestDF88AuthorityPipelineEquivalent/base=false (0.17s)
+=== RUN   TestDF88AuthorityPipelineLegacyDestination
+--- PASS: TestDF88AuthorityPipelineLegacyDestination (0.94s)
+=== RUN   TestDF88AuthorityPipelineConflictAndFailure
+--- PASS: TestDF88AuthorityPipelineConflictAndFailure (1.71s)
+=== RUN   TestReplicate_SourceDescriptor_EmptyObjectEndToEnd
+--- PASS: TestReplicate_SourceDescriptor_EmptyObjectEndToEnd (0.01s)
+=== RUN   TestReplicate_Stats_DuplicateChunkReferencesNotDoubleCounted
+--- PASS: TestReplicate_Stats_DuplicateChunkReferencesNotDoubleCounted (0.01s)
+=== RUN   TestReplicate_DestinationConflict_ConcurrentWriteDuringReplicationRejectedSafely
+--- PASS: TestReplicate_DestinationConflict_ConcurrentWriteDuringReplicationRejectedSafely (0.02s)
+=== RUN   TestReplicate_SourceOverwrittenDuringReplicationDoesNotProduceMixedRevision
+--- PASS: TestReplicate_SourceOverwrittenDuringReplicationDoesNotProduceMixedRevision (0.07s)
+PASS
+ok  	zeros3	5.892s

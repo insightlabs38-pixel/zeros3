@@ -1,0 +1,266 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -60712,6 +60712,15 @@
+ 	for i, c := range plan.ordered {
+ 		chunks[i] = syncChunkDescriptor{SHA256: c.SHA256, Length: c.Length}
+ 	}
++	return commitSyncChunks(cfg, chunks, pre)
++}
++
++func commitSyncChunks(cfg syncClientConfig, chunks []syncChunkDescriptor, pre syncPrecondition) (syncCommitResponse, error) {
++	// The old builder always wrote [] for an empty object, even if the
++	// source sent null. Preserve the exact commit wire representation.
++	if chunks == nil {
++		chunks = []syncChunkDescriptor{}
++	}
+ 	contentType := cfg.ContentType
+ 	if contentType == "" {
+ 		contentType = "application/octet-stream"
+@@ -63051,12 +63060,39 @@
+ // destination's *current* state at commit time (unchanged from M8A) --
+ // exactly the same conflict detection non-dry-run replication has always
+ // had, not weakened by dry-run's existence.
++// uniqueReplicaChunks preserves the first occurrence and reuses the
++// source descriptor on the all-distinct path. Replica plans never
++// reread a local file and do not need any SHA-to-offset map.
++func uniqueReplicaChunks(src []syncChunkDescriptor) []syncChunkDescriptor {
++	if len(src) < 2 {
++		return src
++	}
++	seen := make(map[string]struct{}, min(len(src), 256))
++	var out []syncChunkDescriptor
++	for i, c := range src {
++		if _, exists := seen[c.SHA256]; exists {
++			if out == nil {
++				out = slices.Clone(src[:i])
++			}
++			continue
++		}
++		seen[c.SHA256] = struct{}{}
++		if out != nil {
++			out = append(out, c)
++		}
++	}
++	if out == nil {
++		return src
++	}
++	return out
++}
++
+ type replicationPlan struct {
+ 	cfg           replicateConfig
+ 	desc          syncObjectDescriptor
+ 	srcDiscovery  syncDiscoveryResponse
+ 	destDiscovery syncDiscoveryResponse
+-	plan          syncPlan
++	unique        []syncChunkDescriptor
+ 	missing       map[string]bool
+ 	pre           syncPrecondition
+ 
+@@ -63068,7 +63104,7 @@
+ 	skip bool
+ 
+ 	// missingOccur/wouldTransferBytes are computed once, here, from the
+-	// exact same plan.ordered/plan.unique/missing values
++	// exact same desc.Chunks/unique/missing values
+ 	// executeReplicationPlan will use for its own accounting -- this is
+ 	// what makes A7's prediction-vs-execution proof exact rather than
+ 	// approximate: on a quiescent store, executeReplicationPlan's
+@@ -63147,43 +63183,39 @@
+ 	}
+ 	skip := cfg.IfUnchanged && exists && equivalent
+ 
+-	chunks := make([]syncLocalChunk, len(desc.Chunks))
+-	for i, c := range desc.Chunks {
+-		chunks[i] = syncLocalChunk{SHA256: c.SHA256, Length: c.Length}
+-	}
+-	plan := buildSyncPlan(chunks, desc.Size)
++	unique := uniqueReplicaChunks(desc.Chunks)
+ 
+ 	// A skipped object transfers nothing, so there is nothing to negotiate.
+ 	missing := map[string]bool{}
+ 	if !skip {
+-		missing, err = negotiateSyncMissing(cfg.Dest, destDiscovery, plan.unique)
++		missing, err = negotiateSyncMissing(cfg.Dest, destDiscovery, unique)
+ 		if err != nil {
+ 			return replicationPlan{}, fmt.Errorf("replicate: %w", err)
+ 		}
+ 	}
+ 
+-	// wouldTransferBytes sums plan.unique (already de-duplicated to one
++	// wouldTransferBytes sums unique (already de-duplicated to one
+ 	// entry per distinct digest by buildSyncPlan) rather than
+-	// plan.ordered, so a digest occurring multiple times in the source
++	// desc.Chunks, so a digest occurring multiple times in the source
+ 	// manifest is counted exactly once here -- matching the real
+ 	// protocol's own one-PUT-per-unique-digest behavior (A6).
+-	wouldTransferBytes, missingOccur := missingTotals(plan, missing)
++	wouldTransferBytes, missingOccur := missingTotals(unique, desc.Chunks, missing)
+ 
+ 	return replicationPlan{
+-		cfg: cfg, desc: desc, srcDiscovery: srcDiscovery, destDiscovery: destDiscovery, plan: plan, missing: missing, pre: pre,
++		cfg: cfg, desc: desc, srcDiscovery: srcDiscovery, destDiscovery: destDiscovery, unique: unique, missing: missing, pre: pre,
+ 		destExists: exists, destETag: etag, action: action, skip: skip,
+ 		missingOccur: missingOccur, wouldTransferBytes: wouldTransferBytes,
+ 	}, nil
+ }
+ 
+ // missingTotals is the bytes and occurrences of plan's chunks in missing.
+-func missingTotals(plan syncPlan, missing map[string]bool) (wouldTransferBytes int64, missingOccur int) {
+-	for _, d := range plan.unique {
++func missingTotals(unique, ordered []syncChunkDescriptor, missing map[string]bool) (wouldTransferBytes int64, missingOccur int) {
++	for _, d := range unique {
+ 		if missing[d.SHA256] {
+ 			wouldTransferBytes += d.Length
+ 		}
+ 	}
+-	for _, c := range plan.ordered {
++	for _, c := range ordered {
+ 		if missing[c.SHA256] {
+ 			missingOccur++
+ 		}
+@@ -63193,12 +63225,12 @@
+ 
+ // renegotiate refreshes the plan's missing chunks (DF88: a plan made ahead of earlier objects' commits).
+ func (p *replicationPlan) renegotiate() error {
+-	missing, err := negotiateSyncMissing(p.cfg.Dest, p.destDiscovery, p.plan.unique)
++	missing, err := negotiateSyncMissing(p.cfg.Dest, p.destDiscovery, p.unique)
+ 	if err != nil {
+ 		return fmt.Errorf("replicate: %w", err)
+ 	}
+ 	p.missing = missing
+-	p.wouldTransferBytes, p.missingOccur = missingTotals(p.plan, missing)
++	p.wouldTransferBytes, p.missingOccur = missingTotals(p.unique, p.desc.Chunks, missing)
+ 	return nil
+ }
+ 
+@@ -63505,7 +63537,7 @@
+ 		return syncStats{}, fmt.Errorf("replicate: %w", err)
+ 	}
+ 	if p.skip {
+-		stats := syncStats{LogicalBytes: p.desc.Size, TotalChunks: len(p.plan.ordered), ChunksReused: len(p.plan.ordered),
++		stats := syncStats{LogicalBytes: p.desc.Size, TotalChunks: len(p.desc.Chunks), ChunksReused: len(p.desc.Chunks),
+ 			BytesAvoided: p.desc.Size, Unchanged: 1}
+ 		if cfg.Out != nil {
+ 			printSyncStats(cfg.Out, stats)
+@@ -63534,7 +63566,7 @@
+ 		return syncStats{}, fmt.Errorf("replicate: %w", err)
+ 	}
+ 	var want []syncChunkDescriptor
+-	for _, d := range p.plan.unique {
++	for _, d := range p.unique {
+ 		if p.missing[d.SHA256] {
+ 			want = append(want, d)
+ 		}
+@@ -63554,7 +63586,7 @@
+ 	destCommitCfg := cfg.Dest
+ 	destCommitCfg.ContentType = p.desc.ContentType
+ 	destCommitCfg.Metadata = p.desc.Metadata
+-	committed, commitErr := commitSyncObject(destCommitCfg, p.plan, p.pre)
++	committed, commitErr := commitSyncChunks(destCommitCfg, p.desc.Chunks, p.pre)
+ 	// A killed fork client may leave a server-side commit in flight. One
+ 	// equivalent-content recheck closes that resume race, while the retried
+ 	// commit still atomically rejects a later writer. Ordinary sync is unchanged.
+@@ -63565,9 +63597,9 @@
+ 		case descErr != nil:
+ 			commitErr = descErr
+ 		case exists && equivalent:
+-			committed, commitErr = commitSyncObject(destCommitCfg, p.plan, syncPrecondition{expectedETag: etag, ifUnchanged: cfg.IfUnchanged})
++			committed, commitErr = commitSyncChunks(destCommitCfg, p.desc.Chunks, syncPrecondition{expectedETag: etag, ifUnchanged: cfg.IfUnchanged})
+ 		case exists && !known && !p.pre.ifUnchanged:
+-			committed, commitErr = commitSyncObject(destCommitCfg, p.plan, syncPrecondition{expectAbsent: true, ifUnchanged: true})
++			committed, commitErr = commitSyncChunks(destCommitCfg, p.desc.Chunks, syncPrecondition{expectAbsent: true, ifUnchanged: true})
+ 		}
+ 	}
+ 	if commitErr != nil {
+@@ -63576,9 +63608,9 @@
+ 
+ 	stats := syncStats{
+ 		LogicalBytes:         p.desc.Size,
+-		TotalChunks:          len(p.plan.ordered),
++		TotalChunks:          len(p.desc.Chunks),
+ 		MissingChunkOccur:    p.missingOccur,
+-		ChunksReused:         len(p.plan.ordered) - p.missingOccur,
++		ChunksReused:         len(p.desc.Chunks) - p.missingOccur,
+ 		UniqueChunksUploaded: len(p.missing),
+ 		UploadedBytes:        relayedBytes + native.UploadedBytes,
+ 		BytesAvoided:         p.desc.Size - relayedBytes - native.UploadedBytes,
+@@ -63805,8 +63837,8 @@
+ 	fmt.Fprintf(w, "Destination object:   s3://%s/%s\n", p.cfg.Dest.Bucket, p.cfg.Dest.Key)
+ 	fmt.Fprintln(w)
+ 	fmt.Fprintf(w, "Logical bytes:        %s\n", humanBytes(p.desc.Size))
+-	fmt.Fprintf(w, "Source chunks:        %d\n", len(p.plan.ordered))
+-	fmt.Fprintf(w, "Chunks already in CAS:%d\n", len(p.plan.ordered)-p.missingOccur)
++	fmt.Fprintf(w, "Source chunks:        %d\n", len(p.desc.Chunks))
++	fmt.Fprintf(w, "Chunks already in CAS:%d\n", len(p.desc.Chunks)-p.missingOccur)
+ 	fmt.Fprintf(w, "Chunks missing:       %d\n", p.missingOccur)
+ 	fmt.Fprintln(w)
+ 	avoided := p.desc.Size - p.wouldTransferBytes
+@@ -63920,17 +63952,17 @@
+ 			result.WouldPublish++
+ 		}
+ 		result.LogicalBytes += p.desc.Size
+-		result.SourceChunks += len(p.plan.ordered)
++		result.SourceChunks += len(p.desc.Chunks)
+ 
+ 		effectiveMissing := map[string]bool{}
+-		for _, d := range p.plan.unique {
++		for _, d := range p.unique {
+ 			if p.missing[d.SHA256] && !simulatedPresent[d.SHA256] {
+ 				effectiveMissing[d.SHA256] = true
+ 				result.WouldTransferBytes += d.Length
+ 				simulatedPresent[d.SHA256] = true
+ 			}
+ 		}
+-		for _, c := range p.plan.ordered {
++		for _, c := range p.desc.Chunks {
+ 			if effectiveMissing[c.SHA256] {
+ 				result.ChunksMissing++
+ 			}
+@@ -66246,13 +66278,19 @@
+ 	}()
+ 	// recent holds the plans of the last authReplLookahead objects: every object finished after a plan was
+ 	// made is among them, because a plan starts only once the object authReplLookahead before it finished.
+-	recent := make([]*authReplStep, authReplLookahead)
++	// Staleness consumes only the last successful unique digest slices.
++	// Keep neither the completed closure nor the negotiation and commit state.
++	recent := make([][]syncChunkDescriptor, authReplLookahead)
+ 	for i := range objects {
+ 		st := <-order
+ 		<-st.ready
+ 		st.finish(recent, i)
+ 		result.add(st.key, st.dstKey, st.stats, st.err)
+-		recent[i%len(recent)] = st
++		if st.err == nil {
++			recent[i%len(recent)] = st.p.unique
++		} else {
++			recent[i%len(recent)] = nil
++		}
+ 		finished.Add(1)
+ 		<-slots
+ 	}
+@@ -66261,13 +66299,9 @@
+ // stale reports whether an object finished after st's plan was made (steps st.epoch..i-1) carried a
+ // chunk st's plan found missing: the destination may hold it now, as it would have when a sequential run
+ // planned st.
+-func (st *authReplStep) stale(recent []*authReplStep, i int) bool {
++func (st *authReplStep) stale(recent [][]syncChunkDescriptor, i int) bool {
+ 	for j := max(st.epoch, i-len(recent)); j < i; j++ {
+-		prev := recent[j%len(recent)]
+-		if prev == nil || prev.err != nil {
+-			continue
+-		}
+-		for _, d := range prev.p.plan.unique {
++		for _, d := range recent[j%len(recent)] {
+ 			if st.p.missing[d.SHA256] {
+ 				return true
+ 			}
+@@ -66308,7 +66342,7 @@
+ // a closure is sent only if it is smaller than the chunks still missing (tryReplicateAuthority's budget);
+ // otherwise the chunks go (a stale plan only overstates what is missing, so a declined closure stays
+ // declined).
+-func (st *authReplStep) finish(recent []*authReplStep, i int) {
++func (st *authReplStep) finish(recent [][]syncChunkDescriptor, i int) {
+ 	if st.final {
+ 		return
+ 	}
