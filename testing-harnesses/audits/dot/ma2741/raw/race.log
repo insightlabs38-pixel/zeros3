@@ -1,0 +1,28 @@
+=== RUN   TestMA2741PrefixAdoption
+--- PASS: TestMA2741PrefixAdoption (0.01s)
+=== RUN   TestMA2741ConcurrentPackPublish
+    outside_prefix_test.go:95: MA2741 concurrent published=576 full_rows=8768 hint_rows=8709
+--- PASS: TestMA2741ConcurrentPackPublish (0.78s)
+=== RUN   TestMA2738PackHintTransitions
+--- PASS: TestMA2738PackHintTransitions (0.01s)
+=== RUN   TestMA2738NativeManyPackPublication
+    pack_id_test.go:137: MA2738 native_packs=2080 filtered_prefix=2048 exact_reads=2080
+--- PASS: TestMA2738NativeManyPackPublication (1.39s)
+=== RUN   TestB4InFlightPutAcrossPass
+=== RUN   TestB4InFlightPutAcrossPass/before-mark=false
+=== RUN   TestB4InFlightPutAcrossPass/before-mark=true
+--- PASS: TestB4InFlightPutAcrossPass (0.53s)
+    --- PASS: TestB4InFlightPutAcrossPass/before-mark=false (0.22s)
+    --- PASS: TestB4InFlightPutAcrossPass/before-mark=true (0.31s)
+=== RUN   TestB4OldReadersSurviveRetirement
+--- PASS: TestB4OldReadersSurviveRetirement (0.42s)
+=== RUN   TestDF67AdoptedSegmentSeals
+--- PASS: TestDF67AdoptedSegmentSeals (0.27s)
+=== RUN   TestP3_SharedOpenerFindsSegmentDuringSeal
+=== RUN   TestP3_SharedOpenerFindsSegmentDuringSeal/seg-read-only-scanned
+=== RUN   TestP3_SharedOpenerFindsSegmentDuringSeal/seg-before-rename
+--- PASS: TestP3_SharedOpenerFindsSegmentDuringSeal (0.01s)
+    --- PASS: TestP3_SharedOpenerFindsSegmentDuringSeal/seg-read-only-scanned (0.01s)
+    --- PASS: TestP3_SharedOpenerFindsSegmentDuringSeal/seg-before-rename (0.00s)
+PASS
+ok  	zeros3	4.452s

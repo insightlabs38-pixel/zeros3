@@ -1,0 +1,72 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -5644,13 +5644,16 @@
+ 
+ // withPackF is withPack leaving the levels in frozen to a background merge.
+ func (st *packState) withPackF(info packInfo, entries []packEntry, frozen map[*locIndex]bool) (*packState, error) {
+-	prefix := st.packIDs
++	// Keep the helper usable without a Store. Temporary segment IDs do
++	// not trigger an in-lock rebuild.
++	return st.withPackFHint(info, entries, frozen, st.packIDs, !info.open)
++}
++
++func (st *packState) withPackFHint(info packInfo, entries []packEntry, frozen map[*locIndex]bool, prefix *packIDPrefix, rebuild bool) (*packState, error) {
+ 	if packIDAlreadyPresent(st, prefix, info) {
+ 		return st, nil
+ 	}
+-	// Do not build or refresh on an identity hit: the current snapshot
+-	// would not retain the new filter anyway.
+-	if len(st.packs) >= packIDMinPacks && (prefix == nil || len(st.packs)-prefix.rows >= max(packIDMinTail, len(st.packs)/128)) {
++	if rebuild && packIDPrefixNeedsBuild(st, prefix) {
+ 		prefix = newPackIDPrefix(st.packs)
+ 	}
+ 	if len(st.packs) >= packIdxMask {
+@@ -9493,12 +9496,38 @@
+ 	return &packState{}
+ }
+ 
++func packIDPrefixNeedsBuild(st *packState, f *packIDPrefix) bool {
++	return len(st.packs) >= packIDMinPacks && (f == nil || len(st.packs)-f.rows >= max(packIDMinTail, len(st.packs)/128))
++}
++
++// The old snapshot stays referenced throughout this check. The registry
++// publishes immutable descriptors: append may preserve the backing array,
++// but a changed descriptor, reorder or reload creates another slice.
++func canAdoptPackIDPrefix(base, cur *packState, f *packIDPrefix) bool {
++	return f != nil && f.rows > 0 && f.rows == len(base.packs) &&
++		len(cur.packs) >= f.rows && &base.packs[0] == &cur.packs[0] &&
++		(cur.packIDs == nil || cur.packIDs.rows < f.rows)
++}
++
+ // addPack folds one validated pack into the locator by swapping in a new
+-// snapshot.
++// snapshot. Build a missing or stale negative hint without holding packMu.
+ func (s *Store) addPack(info packInfo, entries []packEntry) error {
++	base := s.packSnap()
++	var built *packIDPrefix
++	if packIDPrefixNeedsBuild(base, base.packIDs) && s.packIDPreparing.CompareAndSwap(false, true) {
++		defer s.packIDPreparing.Store(false)
++		if !packIDAlreadyPresent(base, base.packIDs, info) {
++			built = newPackIDPrefix(base.packs)
++		}
++	}
+ 	s.packMu.Lock()
+ 	defer s.packMu.Unlock()
+-	next, err := s.packSnap().withPackF(info, entries, s.loc.frozen)
++	cur := s.packSnap()
++	prefix := cur.packIDs
++	if canAdoptPackIDPrefix(base, cur, built) {
++		prefix = built
++	}
++	next, err := cur.withPackFHint(info, entries, s.loc.frozen, prefix, false)
+ 	if err != nil {
+ 		return err
+ 	}
+@@ -21731,6 +21760,7 @@
+ 	// packMu serializes the writers that replace it, which only run in the
+ 	// process holding exclusive ownership while compacting.
+ 	packMu             sync.Mutex
++	packIDPreparing    atomic.Bool // one optional prefix build outside packMu
+ 	packSt             atomic.Pointer[packState]
+ 	loc                locMerger   // background locator merges (section 4c)
+ 	fds                packFDCache // pack files the serving path keeps open (section 4c)

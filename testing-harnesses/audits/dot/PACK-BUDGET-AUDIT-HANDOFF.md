@@ -125,3 +125,7 @@ allocated filesystem blocks or remote request latency.
   to 1–3 in a native isolated namespace test, but saved only
   about 0.22–0.24 ms per cohort on this ext4 fixture. No new
   production publication protocol or power-loss claim.
+- [MA2741](ma2741/README.md) qualifies an outside-lock prefix builder
+  experimentally: 576 new concurrent writes/duplicates and all exact
+  reopens at 8K, eight focused and eight race groups. Use MA2742
+  to judge lock tails; not part of the MA2738 standalone claim.
