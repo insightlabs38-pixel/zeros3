@@ -28,3 +28,7 @@ Keep hashes and all current read checks. Test real in-flight duplication
 and native window sizing before changing even the opt-in path.
 MA2793 separately traces a normal three-version archived store; planted
 contiguity is not a substitute for that negative control.
+
+[MA2793](../ma2793/README.md) closed the natural control: 288 observed
+range callbacks on 216 signed reads stayed at 288 zero-gap extents
+in serving order. Do not generalize the planted contiguous layout.
