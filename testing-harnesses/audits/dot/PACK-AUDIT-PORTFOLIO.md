@@ -36,12 +36,12 @@ generated stamps. Use a tested combination where available.
   workload did not reproduce the isolated no-op scan win.
 - Current follow-through: [MA2848](ma2848/README.md) descriptor lookup amortization and
   [MA2849](ma2849/README.md) snapshot ownership. The initial
-  candidate is held pending [MA2851](ma2851/PLAN.md).
+  prototype is superseded by the independently qualified [MA2853](ma2853/README.md).
   [MA2847](ma2847/README.md) rejected the word-decode gain after an
   applied identical-path placebo.
   [Recovery kit](recovery-pack-audit/README.md) restores exact inputs.
 
 [MA2850](ma2850/README.md) confirmed the descriptor-column CPU gain
-in real serial publication, but it is still held for the independent
-[segment replacement amortization](ma2852/README.md) and
-[closed-pack guard qualification](ma2853/PLAN.md).
+in real serial publication. The reusable [MA2853 patch](ma2853/README.md)
+qualifies the closed-pack guard and immutable snapshot lifetime.
+[MA2852](ma2852/README.md) holds eager initialization under segment churn.
