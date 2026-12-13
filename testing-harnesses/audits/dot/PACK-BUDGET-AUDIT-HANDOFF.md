@@ -70,3 +70,14 @@ allocated filesystem blocks or remote request latency.
   elapsed/CPU, identical five output packs and 32,768 survivors
   rehashed on every reopen. The large isolated batching ratio is
   not a whole-repack speedup.
+
+- [MA2729](ma2729/README.md): exact owner-base four-patch composite,
+  15 focused checks, nine race checks and both Linux builds.
+  [MA2732](ma2732/README.md) verified 72 exact report/pack pairs,
+  but serial raw pricing missed the performance gate (9.6% elapsed
+  and 9.4% CPU slower in five of six pairs). Do not land the bundle
+  as-is. Preserve and qualify its independent changes.
+- [MA2730](ma2730/README.md): keep-unchanged shape preflight reuses
+  the carry index but still verifies actual encoded bytes and pack
+  identity. Isolated 32K-record run dropped ~2.39 MB of allocation;
+  no full-repack throughput claim, not part of MA2729.

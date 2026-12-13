@@ -100,3 +100,9 @@ a separate remote-tier holdout are not implied.
   the performance gate in a different lane. The original serial
   failure did not repeat for the full bundle; attribution remains
   unresolved. Keep the incumbent and test the parallel ring alone.
+
+- [MA2731](ma2731/README.md) isolated the parallel ring: 72 exact
+  reports. A new libarchive serial holdout failed the gate even
+  though it bypasses the ring. Keep the candidate unselected and use
+  identical-executable controls to distinguish timing noise or binary
+  layout from a changed algorithm.
