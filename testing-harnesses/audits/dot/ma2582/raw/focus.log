@@ -1,0 +1,23 @@
+=== RUN   TestMA2582HolderRosterIdentity
+    ma2582_test.go:58: MA2582 jobs=0 digests=0 holder_refs=0 index_bytes=4
+    ma2582_test.go:58: MA2582 jobs=1 digests=16 holder_refs=16 index_bytes=100
+    ma2582_test.go:58: MA2582 jobs=32 digests=512 holder_refs=512 index_bytes=3076
+    ma2582_test.go:58: MA2582 jobs=128 digests=1593 holder_refs=2048 index_bytes=10472
+    ma2582_test.go:58: MA2582 jobs=1000 digests=11185 holder_refs=16000 index_bytes=76744
+--- PASS: TestMA2582HolderRosterIdentity (0.02s)
+=== RUN   TestDF86DirSyncWindowsMatchPerFile
+--- PASS: TestDF86DirSyncWindowsMatchPerFile (0.27s)
+=== RUN   TestDF86DirSyncMutationFailsOnlyThatFile
+--- PASS: TestDF86DirSyncMutationFailsOnlyThatFile (0.00s)
+=== RUN   TestDF86DirSyncSharedFailureFallsBackPerFile
+=== RUN   TestDF86DirSyncSharedFailureFallsBackPerFile/v3/describe
+=== RUN   TestDF86DirSyncSharedFailureFallsBackPerFile/v2/negotiate
+=== RUN   TestDF86DirSyncSharedFailureFallsBackPerFile/v2/chunks/upload
+=== RUN   TestDF86DirSyncSharedFailureFallsBackPerFile/v3/commit
+--- PASS: TestDF86DirSyncSharedFailureFallsBackPerFile (0.58s)
+    --- PASS: TestDF86DirSyncSharedFailureFallsBackPerFile/v3/describe (0.02s)
+    --- PASS: TestDF86DirSyncSharedFailureFallsBackPerFile/v2/negotiate (0.02s)
+    --- PASS: TestDF86DirSyncSharedFailureFallsBackPerFile/v2/chunks/upload (0.51s)
+    --- PASS: TestDF86DirSyncSharedFailureFallsBackPerFile/v3/commit (0.02s)
+PASS
+ok  	zeros3	0.882s

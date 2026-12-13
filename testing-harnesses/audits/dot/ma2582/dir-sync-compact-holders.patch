@@ -1,0 +1,114 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -62035,6 +62035,59 @@
+ 	return f, nil
+ }
+ 
++// dirChunkRoster groups source file ordinals by wanted digest. The
++// native window caps live files at maxNativeBatchObjects (1,000).
++type dirChunkRoster struct {
++	want   []syncChunkDescriptor
++	idx    map[string]int
++	start  []uint32
++	holder []uint16
++}
++
++func makeDirChunkRoster(live []*dirSyncJob, missing, previous map[string]bool) dirChunkRoster {
++	r := dirChunkRoster{idx: make(map[string]int), start: []uint32{0}}
++	for _, job := range live {
++		for _, d := range job.plan.unique {
++			if !missing[d.SHA256] || previous[d.SHA256] {
++				continue
++			}
++			at, found := r.idx[d.SHA256]
++			if !found {
++				at = len(r.want)
++				r.idx[d.SHA256] = at
++				r.want = append(r.want, d)
++				r.start = append(r.start, 0)
++			}
++			r.start[at+1]++
++		}
++	}
++	for i := 1; i < len(r.start); i++ {
++		r.start[i] += r.start[i-1]
++	}
++	r.holder = make([]uint16, r.start[len(r.start)-1])
++	// Fill from the end, so the exclusive ends can serve as cursors
++	// and still produce the original earliest-file holder order.
++	for i := len(live) - 1; i >= 0; i-- {
++		for _, d := range live[i].plan.unique {
++			if at, ok := r.idx[d.SHA256]; ok {
++				r.start[at+1]--
++				r.holder[r.start[at+1]] = uint16(i)
++			}
++		}
++	}
++	copy(r.start, r.start[1:])
++	r.start[len(r.start)-1] = uint32(len(r.holder))
++	return r
++}
++
++func (r *dirChunkRoster) files(digest string) []uint16 {
++	at, ok := r.idx[digest]
++	if !ok {
++		return nil
++	}
++	return r.holder[r.start[at]:r.start[at+1]]
++}
++
+ // runDirSyncWindow transfers, checks and commits one planned window and
+ // returns the chunks it delivered, which the next window (negotiated while
+ // this one transferred) need not send again.
+@@ -62056,16 +62109,7 @@
+ 	}
+ 	cfg := live[0].cfg
+ 	workers, _ := resolveTransferWorkers(cfg.Workers)
+-	var want []syncChunkDescriptor
+-	queued := make(map[string]bool)
+-	for _, job := range live {
+-		for _, d := range job.plan.unique {
+-			if w.missing[d.SHA256] && !previous[d.SHA256] && !queued[d.SHA256] {
+-				queued[d.SHA256] = true
+-				want = append(want, d)
+-			}
+-		}
+-	}
++	roster := makeDirChunkRoster(live, w.missing, previous)
+ 	// A chunk is read from the first live file holding it; a file whose
+ 	// bytes no longer match its scan fails alone, and the chunk is read
+ 	// from the next file holding it.
+@@ -62084,7 +62128,7 @@
+ 		return !job.done
+ 	}
+ 	var items []transferWork
+-	for _, batch := range planBulkBatches(want, bulkPolicyFor(caps)) {
++	for _, batch := range planBulkBatches(roster.want, bulkPolicyFor(caps)) {
+ 		items = append(items, transferWork{SHA256: batch[0].SHA256, Length: bulkDescriptorBytes(batch), Do: func(ctx context.Context) error {
+ 			size := bulkFrameSize(bulkKindData, batch)
+ 			release, err := bulkBudget.acquire(ctx, size)
+@@ -62122,7 +62166,8 @@
+ 				frame = appendBulkDesc(frame, sum, int(d.Length))
+ 				frame = frame[:len(frame)+int(d.Length)]
+ 				placed := false
+-				for _, job := range live {
++				for _, index := range roster.files(d.SHA256) {
++					job := live[index]
+ 					if _, ok := job.plan.offsetBySHA[d.SHA256]; !ok || !alive(job) {
+ 						continue
+ 					}
+@@ -62161,9 +62206,11 @@
+ 		}
+ 		return nil
+ 	}
+-	delivered := queued
+-	for sum := range dropped {
+-		delete(delivered, sum)
++	delivered := make(map[string]bool, len(roster.want)-len(dropped))
++	for _, d := range roster.want {
++		if !dropped[d.SHA256] {
++			delivered[d.SHA256] = true
++		}
+ 	}
+ 	var commits []syncCommitRequest
+ 	var committing []*dirSyncJob

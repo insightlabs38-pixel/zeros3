@@ -1,0 +1,11 @@
+=== RUN   TestMA2582HolderRosterIdentity
+    ma2582_test.go:58: MA2582 jobs=0 digests=0 holder_refs=0 index_bytes=4
+    ma2582_test.go:58: MA2582 jobs=1 digests=16 holder_refs=16 index_bytes=100
+    ma2582_test.go:58: MA2582 jobs=32 digests=512 holder_refs=512 index_bytes=3076
+    ma2582_test.go:58: MA2582 jobs=128 digests=1593 holder_refs=2048 index_bytes=10472
+    ma2582_test.go:58: MA2582 jobs=1000 digests=11185 holder_refs=16000 index_bytes=76744
+--- PASS: TestMA2582HolderRosterIdentity (0.11s)
+=== RUN   TestDF86DirSyncMutationFailsOnlyThatFile
+--- PASS: TestDF86DirSyncMutationFailsOnlyThatFile (0.04s)
+PASS
+ok  	zeros3	1.189s
