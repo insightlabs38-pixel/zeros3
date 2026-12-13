@@ -27,3 +27,18 @@ confirmed the allocation improvement over repeated real 3,073-root
 proofs; complete-phase wall time did not reliably change. The slot
 model found 414→17 logical intervals in an authentic stored release
 cohort, a narrower one-use ring opportunity (LR747/MA2552).
+
+[MA2552](ma2552/README.md) now independently qualifies the one-use
+ring: 862 actual distinct reads used one serial slot or six with
+three workers, and late physical errors matched the stock proof.
+Retained reads use the old path. Future candidates can expose the
+measured sparse repeat profile (LR748) and, separately, encode
+one-use plan ordinals/counts implicitly. Removing dense executor
+arrays does not itself remove the existing plan's stored sequence.
+
+**Sealed conservative handoff:** apply the [MA2557 patch](ma2557/README.md)
+over sealed [MA2549](ma2549/README.md). The identical unstamped logic
+passed all seven focus groups and three race groups in [MA2556](ma2556/README.md);
+MA2557 refreshed only generated metadata and passed compiled producer
+identity and both Linux builds. [MA2554](ma2554/README.md) is a separate
+optional ring for sparse reused reads backed by native late-error tests.
