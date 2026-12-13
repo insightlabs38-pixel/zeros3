@@ -1,0 +1,99 @@
+--- a/zeros3.go
++++ b/zeros3.go
+@@ -65911,7 +65911,35 @@
+ 	return encodeSnapshotPageIndex(snapshotPageIndex{root: root.sum, legacy: sha256.Sum256(legacy), rows: root.rows, head: head}), nil
+ }
+ 
++// Hash the exact legacy frame without making a second copy of its JSON payload.
++func snapshotPortableIdentityHash(d snapshotDescriptorV1) ([32]byte, error) {
++	var sum [32]byte
++	payload, err := json.Marshal(d)
++	if err != nil {
++		return sum, err
++	}
++	if len(payload) > maxSnapshotPayload {
++		return sum, fmt.Errorf("snapshot descriptor payload of %d bytes exceeds max %d", len(payload), maxSnapshotPayload)
++	}
++	var head [snapshotHeaderSize]byte
++	copy(head[0:4], snapshotMagic)
++	binary.BigEndian.PutUint16(head[4:6], snapshotFormatVersion)
++	binary.BigEndian.PutUint32(head[6:10], uint32(len(payload)))
++	crc := crc32.Update(crc32.Update(0, castagnoliTable, head[:]), castagnoliTable, payload)
++	var tail [4]byte
++	binary.BigEndian.PutUint32(tail[:], crc)
++	h := sha256.New()
++	h.Write(head[:])
++	h.Write(payload)
++	h.Write(tail[:])
++	_ = h.Sum(sum[:0])
++	return sum, nil
++}
+ func (s *Store) decodeStoredSnapshot(data []byte, notePage func([32]byte)) (snapshotDescriptorV1, []byte, error) {
++	return s.decodeStoredSnapshotMode(data, notePage, true)
++}
++
++func (s *Store) decodeStoredSnapshotMode(data []byte, notePage func([32]byte), needPortable bool) (snapshotDescriptorV1, []byte, error) {
+ 	if !bytes.HasPrefix(data, []byte(snapshotPagesMagic)) {
+ 		d, err := decodeSnapshotDescriptor(data)
+ 		return d, data, err
+@@ -65945,6 +65973,13 @@
+ 	if err != nil || rows != i.rows {
+ 		return d, nil, fmt.Errorf("%w: invalid snapshot page tree: %v", errSnapshotCorrupt, err)
+ 	}
++	if !needPortable {
++		sum, err := snapshotPortableIdentityHash(d)
++		if err != nil || sum != i.legacy {
++			return d, nil, fmt.Errorf("%w: paged snapshot disagrees with its portable identity", errSnapshotCorrupt)
++		}
++		return d, nil, nil
++	}
+ 	legacy, err := encodeSnapshotDescriptor(d)
+ 	if err != nil || sha256.Sum256(legacy) != i.legacy {
+ 		return d, nil, fmt.Errorf("%w: paged snapshot disagrees with its portable identity", errSnapshotCorrupt)
+@@ -65999,7 +66034,11 @@
+ 	return s.scanSnapshotsWithPages(nil)
+ }
+ 
+-func (s *Store) scanSnapshotsWithPages(notePage func([32]byte)) (valid []snapshotDescriptorV1, issues []VerifyIssue) {
++func (s *Store) scanSnapshotsWithPages(notePage func([32]byte)) ([]snapshotDescriptorV1, []VerifyIssue) {
++	return s.scanSnapshotPagesMode(notePage, true)
++}
++
++func (s *Store) scanSnapshotPagesMode(notePage func([32]byte), keep bool) (valid []snapshotDescriptorV1, issues []VerifyIssue) {
+ 	dir := filepath.Join(s.root, "snapshots")
+ 	ents, err := os.ReadDir(dir)
+ 	if err != nil {
+@@ -66024,7 +66063,7 @@
+ 			issues = append(issues, VerifyIssue{Kind: "missing", Subject: "snapshot:" + id, Detail: rerr.Error()})
+ 			continue
+ 		}
+-		d, _, derr := s.decodeStoredSnapshot(data, notePage)
++		d, _, derr := s.decodeStoredSnapshotMode(data, notePage, false)
+ 		if derr != nil {
+ 			issues = append(issues, VerifyIssue{Kind: "corrupt", Subject: "snapshot:" + id, Detail: derr.Error()})
+ 			continue
+@@ -66033,9 +66072,13 @@
+ 			issues = append(issues, VerifyIssue{Kind: "corrupt", Subject: "snapshot:" + id, Detail: "descriptor's snapshot_id does not match its own file name"})
+ 			continue
+ 		}
+-		valid = append(valid, d)
++		if keep {
++			valid = append(valid, d)
++		}
++	}
++	if keep {
++		sort.Slice(valid, func(i, j int) bool { return valid[i].SnapshotID < valid[j].SnapshotID })
+ 	}
+-	sort.Slice(valid, func(i, j int) bool { return valid[i].SnapshotID < valid[j].SnapshotID })
+ 	return valid, issues
+ }
+ 
+@@ -66078,7 +66121,7 @@
+ 		return report, err
+ 	}
+ 	live := map[[32]byte]struct{}{}
+-	_, issues := s.scanSnapshotsWithPages(func(digest [32]byte) { live[digest] = struct{}{} })
++	_, issues := s.scanSnapshotPagesMode(func(digest [32]byte) { live[digest] = struct{}{} }, false)
+ 	if len(issues) != 0 {
+ 		return report, fmt.Errorf("%w: %s: %s", errSnapshotCorrupt, issues[0].Subject, issues[0].Detail)
+ 	}
