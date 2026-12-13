@@ -77,3 +77,6 @@ These are independent patches and studies, not a merged AG bundle.
 - [MA2760](ma2760/README.md): no-victim sort skip cut healthy
   maintenance allocation, but all six dense-rewrite elapsed
   pairs were slower. Retain the existing traversal.
+- [MA2764](ma2764/README.md): grouping default-size input buffers
+  and sizing entries saved 21–27% allocation together. The
+  individual timing controls are mixed; repeat before selecting.
