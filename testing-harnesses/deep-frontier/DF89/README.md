@@ -47,3 +47,23 @@ verified). Targeted race (memo, restore pipeline, FB02 sessions) is clean (raw/r
 regression (snapshot, FB02/FB11, DF48-50, DF82, bundle, restore, prune, history; raw/focus-*.log): native
 clean, 862 pass. Under ZEROS3_G1_RETIRE_ALL the only failures are TestAuthorityRevertRestoresCDC and
 TestAuthorityZN7ModelHistory, native-lane tests that fail the same way on the pin.
+
+## DF89/DF90 integration (recovery integrator)
+
+Both original sessions hit a usage cap; a recovery owner took over the expired leases (DF90 finished and
+DF90_READY 7bc7a8e9, see DF90/README.md). research/df89-90-integration merges DF89 (905f682e) and DF90
+(7199ebc0) on DF88 7359d680; only the source-map header and rgProducerSource conflicted (regenerated: source
+map 55/55, test map 40/40, producer sums unchanged). Reviewed: DF89's catalog memo keys on the SHA-256 of stored
+frame bytes, so imported snapshots (published through publishSnapshotFrame, frames unchanged by DF90) only miss
+once; DF90 keeps readSnapshotFrame and portable frame bytes. zeros3_df89_90_test.go (recovered from the
+transcript; access key restored from the existing sync fixture) runs full + changes-only delta import, rejected
+imports, three namespace restores, reopen, history prune, two GC passes and re-export, legacy and paged, fresh and
+segment-level destinations (packed + inline import), with an added deep Verify at every check.
+
+**Qualification on frozen integrated tree f040c7f5** (zeros3.go blob fdb3c553): combined affected regression,
+303 tests (DF89 focus set + DF90 set + lifecycle; raw/integration-focus-*.txt): native 296 pass / 7 skip / 0 fail,
+ZEROS3_G1_RETIRE_ALL 290 / 6 / 0. `validate.sh fast` PASS (1978 pass, 292 skip, 0 fail). `validate.sh authority`
+PASS (strict: retire-all 2190 pass, 282 skip, 0 fail; native 109 pass, 11 skip, 0 fail). Representative
+performance: DF90 go/py13 panels on the integrated binary match the DF90 candidate (artifact and root sums
+identical; raw/integration-df90-panel.txt); DF89 catalog lab allocations match DF89's candidate
+(raw/integration-catalog.txt). Not run (by policy): authority-race, broad race, root, qualify.
