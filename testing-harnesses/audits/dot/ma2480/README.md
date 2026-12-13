@@ -1,0 +1,3 @@
+# MA2480: validate the wide-bundle GET saving under controlled latency
+
+MA2475 reproduced fewer backend GETs for a native-owner wide bundle but showed no consistent local timing improvement, and the default-sized layout never triggered. On the newer exact cbc3466 preview with prefetch settlement, repeat under native owner cohorts and a signed loopback server with 0 or 15 ms deterministic added delay per ranged GET. Retain zero latency and default layout controls, 4/64 MiB page caps, two stock arms, complete report identity and final settled I/O counts. This is a narrow delay experiment, not a cloud-region latency or cost claim. Do not change the default bundle configuration.
