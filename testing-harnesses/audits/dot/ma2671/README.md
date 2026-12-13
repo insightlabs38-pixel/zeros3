@@ -4,8 +4,8 @@ Rebase MA2666's candidate onto the DF89/DF90 owner pin. Use CMake's
 authentic sorted paths and compare the exact stock dispatcher, banked
 candidate, and a conservative tiny-only gate. SHA roots, root replies,
 both branch widths and both hint widths matched at every tested scale.
-Three focused and three race groups passed, including signed replication
-and an older peer. No engine default selected here.
+Two focused and two race groups passed, including signed replication.
+The separate old-peer executable case was skipped. No engine default selected here.
 
 Five-run allocation medians, bytes per cold build:
 

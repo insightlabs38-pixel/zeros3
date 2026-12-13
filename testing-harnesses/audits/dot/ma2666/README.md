@@ -16,8 +16,8 @@ Cold native build allocations, five-run medians:
 
 The harness compared every branch reply at both widths with the exact
 stock layout, including empty banks, repeated dry/committed transitions,
-and sparse-to-dense promotion. Four focused and four race test groups
-passed, including the existing signed namespace and old-peer controls.
+and sparse-to-dense promotion. Three focused and three race test groups passed, including the signed
+namespace control. The separate old-peer executable case was skipped.
 Warm dry folds were close. Isolated branch serialization ran slower in
 the candidate, but its control bypassed the full query dispatcher, so
 do not use that timing to infer a production regression or neutrality.
