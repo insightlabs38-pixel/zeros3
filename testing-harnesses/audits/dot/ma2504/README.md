@@ -1,0 +1,3 @@
+# MA2504: price the local read identity check, not merely the fast path
+
+MA2501 isolated the benefit of positional reads without per-request reopen. Test a more conservative variant that checks the named source's identity before each shared-descriptor read. Exercise healthy concurrent exact ranges and a normal atomic replacement in a disposable folder; a byte-identical replacement must still be detected. Compare guarded and unguarded candidates with duplicate stock on real archive bytes. This validates method behavior and overhead only. A production change must preserve existing per-chunk hashing, final local mutation checks, signer behavior and zero-missing semantics.
