@@ -13,3 +13,9 @@ descriptors and 128 targets. Measure Go CPU and allocations before
 choosing any threshold. Existing B4 native old-reader, retirement and
 concurrent workload tests are correctness controls, not lock hold time
 or end-to-end benchmarks. No selected default.
+
+Use SHA-256-shaped IDs rather than zero-padded integers; long shared
+prefixes would bias the stock string-comparison path. The separate
+mostly-hot lane uses unique IDs (except the intentional duplicate
+descriptor) so the short-circuiting tier check does not hide byte
+comparison work.

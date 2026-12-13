@@ -1,6 +1,8 @@
 package main
 
 import (
+	"crypto/sha256"
+	"encoding/binary"
 	"fmt"
 	"os"
 	"runtime"
@@ -11,7 +13,16 @@ import (
 func ma2826Fixture(n, d int) (*packState, *retireSet, []packUsage) {
 	st := &packState{packs: make([]packInfo, n), gone: make([]uint64, (n+63)/64)}
 	for i := range st.packs {
-		st.packs[i] = packInfo{id: fmt.Sprintf("%064x", i/3), tier: tier(i % 3)}
+		t, key := tier(i%3), uint64(i/3)
+		if os.Getenv("MA2826_SHAPE") == "mostly-hot" {
+			key = uint64(i)
+			if i < n*9/10 {
+				t = tierHot
+			}
+		}
+		var seed [8]byte
+		binary.LittleEndian.PutUint64(seed[:], key)
+		st.packs[i] = packInfo{id: fmt.Sprintf("%x", sha256.Sum256(seed[:])), tier: t}
 		if i%9 == 4 {
 			st.gone[i>>6] |= 1 << (i & 63)
 		}
@@ -74,6 +85,8 @@ func TestMA2826Costs(t *testing.T) {
 		n, d, reps = 65536, 1, 32
 	case "medium":
 		n, d, reps = 4096, 8, 256
+	case "mostly-hot":
+		n, d, reps = 65536, 8, 16
 	case "large":
 		n, d, reps = 65536, 32, 12
 	case "many":
